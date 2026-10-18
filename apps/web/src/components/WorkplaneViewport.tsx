@@ -4,6 +4,8 @@ import { shapeFlare } from "@/lib/shapeFlare";
 import { useViewBarHidden, VIEW_BAR_COMMAND_EVENT } from "@/lib/viewBarHidden";
 import { useViewBarTwoColumns } from "@/lib/viewBarLayout";
 import { pressedKey } from "@/lib/keyPressed";
+import { axisDistanceNearestRay, axisLockDirection, axisLockForKey, distanceAlongAxis, pointOnAxis, snapAxisDistance, toggleAxisLock, type AxisLock } from "@/lib/axisLock";
+import { showAxisLockLine } from "@/components/workplane/axisLockLine";
 import { polygonCornerDragPatch } from "@/lib/roundedPolygonGeometry";
 import { holdsShapeLock } from "@/lib/shapeLock";
 import type { TextBlockOptions } from "@/lib/textBlock";
@@ -754,6 +756,8 @@ type DragState = {
   started?: boolean;
   /** The axis a Shift drag settled on; kept until Shift is let go (#909). */
   axisLatch?: DragAxis | null;
+  /** X or Y tapped during the drag: the move stays on that axis of the workplane (x, or z for Y) until the drop. */
+  axisKey?: DragAxis;
   /**
    * Alt was held when the drag began: what moves is a copy. Until the drop
    * creates it, the dragged shapes stand for the copy and these stand-ins
@@ -819,6 +823,8 @@ export type ViewportToolMemory = {
 type TapePointDragState = {
   pointId: string;
   pointerId: number;
+  /** Where the dragged end stood when the drag began: an axis lock runs through it. */
+  origin: { x: number; y: number; z: number };
 };
 
 type ShapeUpdatePatch = Partial<WorkplaneShape> & { bakeTransform?: boolean };
@@ -2945,6 +2951,16 @@ export function WorkplaneViewport({
   };
   const tapePointDragRef = useRef<TapePointDragState | null>(null);
   const tapeModelRef = useRef(tapeModel);
+  // X, Y or Z tapped while a measurement is drawn or an end is dragged holds the point to that axis through
+  // where it started, as in Blender; the next point starts free.
+  const [tapeAxisLock, setTapeAxisLockState] = useState<{ axis: AxisLock; origin: { x: number; y: number; z: number } } | null>(null);
+  const tapeAxisLockRef = useRef(tapeAxisLock);
+  const setTapeAxisLock = useCallback((next: { axis: AxisLock; origin: { x: number; y: number; z: number } } | null) => {
+    tapeAxisLockRef.current = next;
+    setTapeAxisLockState(next);
+  }, []);
+  const tapePointerRef = useRef<{ clientX: number; clientY: number } | null>(null);
+  const [bodyDragAxisLock, setBodyDragAxisLock] = useState<AxisLock | null>(null);
   const notesRef = useRef(notes);
   const noteModeRef = useRef(noteMode);
   const rotationPivotRef = useRef<PivotPoint | null>(rotationPivot);
@@ -5388,11 +5404,13 @@ export function WorkplaneViewport({
   }, [cruiseAsset, moveCruiseGhost, placementWorkplane, drawRound]);
 
   const storeTapeModel = useCallback((next: TapeModel) => {
+    // A new first point, or none, ends an axis lock: it held the point after the old one.
+    if (next.startPointId !== tapeModelRef.current.startPointId && !tapePointDragRef.current) setTapeAxisLock(null);
     // Whether the measurements are shown is kept unless the change says otherwise (an explicit true or false).
     const kept = "hidden" in next ? next : { ...next, hidden: tapeModelRef.current.hidden };
     tapeModelRef.current = kept;
     setTapeModel(kept);
-  }, []);
+  }, [setTapeAxisLock]);
 
   // Hidden measurements stay in the design and come back with the button (#881).
   const setTapeHidden = useCallback((hidden: boolean) => {
@@ -5552,7 +5570,7 @@ export function WorkplaneViewport({
     setProtractorActive(false);
   }, [cruiseAsset, editorPickActive, setProtractorActive, setTapeActive]);
 
-  const resolveTapeCandidate = useCallback(
+  const resolveFreeTapeCandidate = useCallback(
     (
       clientX: number,
       clientY: number,
@@ -5746,6 +5764,42 @@ export function WorkplaneViewport({
     [toRawPlanePoint],
   );
 
+  // With an axis lock the point stays on the line through where it started. A corner, an edge or a measuring
+  // point under the pointer gives how far along it - point at the top corner of another part and the end
+  // lands at that height. A face does not catch: it is what the lock is there to look past. Anywhere else the
+  // pointer's ray picks the spot on the line, on the grid, so the plate's height is in reach from any corner.
+  const resolveTapeCandidate = useCallback(
+    (
+      clientX: number,
+      clientY: number,
+      ignoredPointId?: string,
+      wholeEdges: boolean = tapeWholeEdgesRef.current,
+      shiftKey = false,
+      quickDeleteModifier = false,
+    ): TapeCandidate | null => {
+      const free = resolveFreeTapeCandidate(clientX, clientY, ignoredPointId, wholeEdges, shiftKey, quickDeleteModifier);
+      const lock = tapeAxisLockRef.current;
+      const state = threeRef.current;
+      if (!lock || !state || quickDeleteModifier) return free;
+      const direction = axisLockDirection(lock.axis);
+      const caught = free && (free.pointId || free.attachment?.kind === "vertex" || free.attachment?.kind === "edge") ? free : null;
+      let distance: number | null;
+      if (caught) {
+        distance = distanceAlongAxis(lock.origin, direction, caught);
+      } else {
+        aimPickRay(state, clientX, clientY);
+        const { origin: rayOrigin, direction: rayDirection } = state.raycaster.ray;
+        const nearest = axisDistanceNearestRay(lock.origin, direction, rayOrigin, rayDirection);
+        distance = nearest === null ? null : snapAxisDistance(lock.origin, direction, nearest, snapStep(snapRef.current));
+      }
+      if (distance === null) return null;
+      const placed = pointOnAxis(lock.origin, direction, distance);
+      const existing = tapeModelRef.current.points.find((point) => point.id !== ignoredPointId && !point.attachment && Math.hypot(point.x - placed.x, point.y - placed.y, point.z - placed.z) < 0.001);
+      return { ...placed, pointId: existing?.id };
+    },
+    [resolveFreeTapeCandidate],
+  );
+
   const selectTapeCandidate = useCallback(
     (candidate: TapeCandidate, pick?: { clientX: number; clientY: number }) => {
       const current = tapeModelRef.current;
@@ -5880,6 +5934,7 @@ export function WorkplaneViewport({
       if (!tapeModeRef.current) {
         return;
       }
+      tapePointerRef.current = { clientX, clientY };
       const candidate = resolveTapeCandidate(
         clientX,
         clientY,
@@ -9919,8 +9974,11 @@ export function WorkplaneViewport({
       // Shift keeps the move on one axis of the workplane: the one the pointer
       // has travelled further along once it has gone a few pixels. The axis is then
       // kept until Shift is let go, so crossing the diagonal does not switch it (#909).
+      // X or Y tapped during the drag picks the axis itself, and wins over Shift.
       let axisLock: ReturnType<typeof dragAxisLock> | null = null;
-      if (event.shiftKey) {
+      if (drag.axisKey) {
+        axisLock = dragAxisLock(drag.workplane, deltaX, deltaY, deltaZ, drag.axisKey);
+      } else if (event.shiftKey) {
         const dominant = dragAxisLock(drag.workplane, deltaX, deltaY, deltaZ);
         const choice = latchedDragAxis(drag.axisLatch ?? null, dominant.along, Math.hypot(event.clientX - drag.startClient.x, event.clientY - drag.startClient.y));
         drag.axisLatch = choice.latched;
@@ -10119,6 +10177,7 @@ export function WorkplaneViewport({
         }
       });
       dragRef.current = null;
+      setBodyDragAxisLock(null);
       setSegmentPaused(false);
       clearMoveDimensions();
       if (state) {
@@ -10504,6 +10563,7 @@ export function WorkplaneViewport({
         clearMoveDimensions();
       }
       dragRef.current = null;
+      setBodyDragAxisLock(null);
       setSegmentPaused(false);
       if (state) {
         syncMoveDimensionOverlay(
@@ -11117,8 +11177,13 @@ export function WorkplaneViewport({
       if (tapeMoveModeRef.current) {
         event.preventDefault();
         event.stopPropagation();
+        const dragged = tapeModelRef.current.points.find((candidate) => candidate.id === pointId);
+        if (!dragged) return;
+        const state = threeRef.current;
+        const start = state ? tapePointWorld(state, dragged) : new THREE.Vector3(dragged.x, dragged.y, dragged.z);
         capturePointer(event.currentTarget, event.pointerId);
-        tapePointDragRef.current = { pointId, pointerId: event.pointerId };
+        tapePointDragRef.current = { pointId, pointerId: event.pointerId, origin: { x: start.x, y: start.y, z: start.z } };
+        tapePointerRef.current = { clientX: event.clientX, clientY: event.clientY };
         return;
       }
       if (!tapeModeRef.current) {
@@ -11130,20 +11195,23 @@ export function WorkplaneViewport({
       }
       event.preventDefault();
       event.stopPropagation();
+      // An axis lock holds the second point to its line: a measuring point clicked off the line gives only its place along it.
+      if (tapeAxisLockRef.current) {
+        const locked = resolveTapeCandidate(event.clientX, event.clientY);
+        if (locked) selectTapeCandidate(locked);
+        return;
+      }
       const state = threeRef.current;
       const world = state ? tapePointWorld(state, point) : new THREE.Vector3(point.x, point.y, point.z);
       selectTapeCandidate({ x: world.x, y: world.y, z: world.z, pointId, attachment: point.attachment });
     },
-    [removeTapePoint, selectTapeCandidate],
+    [removeTapePoint, resolveTapeCandidate, selectTapeCandidate],
   );
 
-  const handleTapePointPointerMove = useCallback(
-    (event: ReactPointerEvent<SVGCircleElement>, pointId: string) => {
-      const drag = tapePointDragRef.current;
-      if (!tapeMoveModeRef.current || !drag || drag.pointId !== pointId || drag.pointerId !== event.pointerId) return;
-      event.preventDefault();
-      event.stopPropagation();
-      const candidate = resolveTapeCandidate(event.clientX, event.clientY, pointId, undefined, event.shiftKey);
+  const moveTapePointTo = useCallback(
+    (pointId: string, clientX: number, clientY: number, shiftKey: boolean) => {
+      tapePointerRef.current = { clientX, clientY };
+      const candidate = resolveTapeCandidate(clientX, clientY, pointId, undefined, shiftKey);
       if (!candidate) return;
       const current = tapeModelRef.current;
       storeTapeModel({
@@ -11162,6 +11230,17 @@ export function WorkplaneViewport({
     [resolveTapeCandidate, storeTapeModel],
   );
 
+  const handleTapePointPointerMove = useCallback(
+    (event: ReactPointerEvent<SVGCircleElement>, pointId: string) => {
+      const drag = tapePointDragRef.current;
+      if (!tapeMoveModeRef.current || !drag || drag.pointId !== pointId || drag.pointerId !== event.pointerId) return;
+      event.preventDefault();
+      event.stopPropagation();
+      moveTapePointTo(pointId, event.clientX, event.clientY, event.shiftKey);
+    },
+    [moveTapePointTo],
+  );
+
   const handleTapePointPointerUp = useCallback(
     (event: ReactPointerEvent<SVGCircleElement>, pointId: string) => {
       const drag = tapePointDragRef.current;
@@ -11170,10 +11249,11 @@ export function WorkplaneViewport({
       event.stopPropagation();
       if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId);
       tapePointDragRef.current = null;
+      setTapeAxisLock(null);
       const current = tapeModelRef.current;
       storeTapeModel({ ...current, hover: null });
     },
-    [storeTapeModel],
+    [setTapeAxisLock, storeTapeModel],
   );
 
   /** A reference point in the middle of a measurement: the centre of a round edge or of a diameter (#323). */
@@ -11265,6 +11345,38 @@ export function WorkplaneViewport({
   }, [viewEscapeRef]);
 
   useEffect(() => {
+    // X, Y or Z while a measurement is drawn or one of its ends is dragged, X or Y while a body is moved:
+    // the point or the body keeps to that axis. The same key again lets go.
+    const tapAxisLock = (event: KeyboardEvent) => {
+      if (event.ctrlKey || event.metaKey || event.altKey) return false;
+      const axis = axisLockForKey(pressedKey(event), true);
+      if (!axis) return false;
+      const drag = dragRef.current;
+      if (drag?.started) {
+        if (axis === "z") return false;
+        if (!event.repeat) {
+          const next = toggleAxisLock(drag.axisKey === "x" ? "x" : drag.axisKey === "z" ? "y" : null, axis);
+          drag.axisKey = next === "x" ? "x" : next === "y" ? "z" : undefined;
+          setBodyDragAxisLock(next);
+        }
+        return true;
+      }
+      const state = threeRef.current;
+      const pointDrag = tapeMoveModeRef.current ? tapePointDragRef.current : null;
+      const model = tapeModelRef.current;
+      const start = !pointDrag && tapeModeRef.current && model.startPointId ? model.points.find((point) => point.id === model.startPointId) : undefined;
+      if (!state || (!pointDrag && !start)) return false;
+      if (event.repeat) return true;
+      const next = toggleAxisLock(tapeAxisLockRef.current?.axis ?? null, axis);
+      const startWorld = start ? tapePointWorld(state, start) : null;
+      const origin = pointDrag ? pointDrag.origin : { x: startWorld?.x ?? 0, y: startWorld?.y ?? 0, z: startWorld?.z ?? 0 };
+      setTapeAxisLock(next ? { axis: next, origin } : null);
+      const pointer = tapePointerRef.current;
+      if (pointer && pointDrag) moveTapePointTo(pointDrag.pointId, pointer.clientX, pointer.clientY, event.shiftKey);
+      else if (pointer) updateTapeHover(pointer.clientX, pointer.clientY, false, event.shiftKey);
+      return true;
+    };
+
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.isComposing || event.keyCode === 229) return;
       // An open dialog holds the keys: the view behind it is not turned and nothing in it is moved. Nor behind the start
@@ -11284,6 +11396,10 @@ export function WorkplaneViewport({
       }
 
       const key = pressedKey(event);
+      if (tapAxisLock(event)) {
+        event.preventDefault();
+        return;
+      }
       let nextSnap: GridSize | null;
       if (event.key === "Escape" && (transformRef.current || dragRef.current || marqueeRef.current || paintBrushRef.current || paintLassoRef.current || gridfinityDividerDragRef.current)) {
         event.preventDefault();
@@ -11353,7 +11469,22 @@ export function WorkplaneViewport({
 
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [chooseSnapGrid, focusSelection, lookOntoWorkplane, onNotice, resetPlacementWorkplane, resetView, tapeToolsOpen, sectionViewOpen, setPlacementWorkplaneAtSelection, setProtractorActive, setTapeActive, setViewCubeFace, showDimensions, togglePlacementWorkplane, toggleProjection, zoomCamera]);
+  }, [chooseSnapGrid, focusSelection, lookOntoWorkplane, moveTapePointTo, onNotice, resetPlacementWorkplane, resetView, tapeToolsOpen, sectionViewOpen, setPlacementWorkplaneAtSelection, setProtractorActive, setTapeActive, setTapeAxisLock, setViewCubeFace, showDimensions, togglePlacementWorkplane, toggleProjection, updateTapeHover, zoomCamera]);
+
+  // The locked axis, drawn through where the point started.
+  useEffect(() => {
+    const state = threeRef.current;
+    if (!state || !tapeAxisLock) return;
+    const reach = 4 * Math.max(workspaceRef.current.width, workspaceRef.current.depth, 100);
+    return showAxisLockLine(state, tapeAxisLock.axis, tapeAxisLock.origin, reach);
+  }, [tapeAxisLock]);
+
+  // Leaving the tape measure lets go of a lock.
+  useEffect(() => {
+    if (!tapeMode && !tapeMoveMode) setTapeAxisLock(null);
+  }, [setTapeAxisLock, tapeMode, tapeMoveMode]);
+
+  const shownAxisLock = tapeAxisLock?.axis ?? bodyDragAxisLock;
 
   // What each of those buttons does, under the same conditions as in the bar.
   viewBarActionsRef.current = {
@@ -11867,6 +11998,7 @@ export function WorkplaneViewport({
   const transformOverlayShown = !workplaneMode && !splitActive && !pivotPickMode && !layFlatPickMode && !mateFacePick && !matePointPick?.picking && !cadFacePick && !paintPick && !surfaceRegionDrawing && Boolean(transformOverlay) && !alignMode && !mirrorMode && !tapeMode && !tapeDeleteMode && !tapeMoveMode && !modifierActive;
   return (
     <main className="workplane-stage">
+      {shownAxisLock ? <div className={`axis-lock-badge axis-${shownAxisLock}`} role="status">{t("axisLock.badge", { axis: shownAxisLock.toUpperCase() })}</div> : null}
       <ViewCube getRig={getViewCubeRig} cubeRef={viewCubeRef} />
       {/* Scrollbars that slide the view, switched in the view bar (Discussion #1241). */}
       {viewScrollbarsOn && !pickOnly ? <ViewScrollbars threeRef={threeRef} /> : null}
