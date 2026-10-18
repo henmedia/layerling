@@ -1951,6 +1951,7 @@ export const MESSAGES_ES: Partial<Record<MessageKey, string>> = {
   "transform.slideX": "Mover solo a lo largo de X",
   "transform.slideY": "Mover solo a lo largo de Y",
   "sketch.modeBadge": "Vista de boceto",
+  "axisLock.badge": "Bloqueado en {axis}: pulsa {axis} otra vez para liberarlo",
   "sketch.modeBadgeRevolve": "Boceto de revolución",
   "status.sketchUpdated": "Boceto actualizado",
   "status.sketchUpdatedEdgesLost": "Boceto actualizado. El cuerpo se ha construido de nuevo y ha perdido sus redondeos, chaflanes y vaciados; «Deshacer» los recupera.",

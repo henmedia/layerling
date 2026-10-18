@@ -1859,6 +1859,7 @@ export const MESSAGES_PT_PT: Partial<Record<MessageKey, string>> = {
   "transform.slideX": "Mover só ao longo de X",
   "transform.slideY": "Mover só ao longo de Y",
   "sketch.modeBadge": "Vista de esboço",
+  "axisLock.badge": "Bloqueado em {axis} - prima {axis} outra vez para libertar",
   "sketch.modeBadgeRevolve": "Esboço de revolução",
   "status.sketchUpdated": "Esboço atualizado",
   "status.sketchUpdatedEdgesLost": "Esboço atualizado. O corpo foi reconstruído de novo, pelo que os seus arredondamentos, chanfros e esvaziamentos desapareceram; Desfazer traz tudo de volta.",

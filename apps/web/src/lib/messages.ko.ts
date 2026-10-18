@@ -1859,6 +1859,7 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "transform.slideX": "X축으로만 이동",
   "transform.slideY": "Y축으로만 이동",
   "sketch.modeBadge": "스케치 보기",
+  "axisLock.badge": "{axis}축에 고정됨 - {axis}를 다시 누르면 해제",
   "sketch.modeBadgeRevolve": "회전 스케치",
   "status.sketchUpdated": "스케치가 업데이트되었습니다",
   "status.sketchUpdatedEdgesLost": "스케치가 업데이트되었습니다. 바디가 새로 생성되어 기존 모깎기, 모따기, 속 비우기가 제거되었습니다. 실행 취소로 되돌릴 수 있습니다.",

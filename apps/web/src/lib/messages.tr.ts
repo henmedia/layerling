@@ -1859,6 +1859,7 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "transform.slideX": "Yalnızca X boyunca taşı",
   "transform.slideY": "Yalnızca Y boyunca taşı",
   "sketch.modeBadge": "Eskiz görünümü",
+  "axisLock.badge": "{axis} eksenine kilitli - serbest bırakmak için {axis} tuşuna yeniden basın",
   "sketch.modeBadgeRevolve": "Döndürme eskizi",
   "status.sketchUpdated": "Eskiz güncellendi",
   "status.sketchUpdatedEdgesLost": "Eskiz güncellendi. Gövde yeniden oluşturulduğu için yuvarlatmaları, pahları ve iç boşaltması silindi; Geri al ile bunları geri getirebilirsiniz.",

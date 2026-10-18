@@ -1867,6 +1867,7 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "transform.slideX": "X方向にのみ移動",
   "transform.slideY": "Y方向にのみ移動",
   "sketch.modeBadge": "スケッチ表示",
+  "axisLock.badge": "{axis}に固定中 - もう一度{axis}を押すと解除",
   "sketch.modeBadgeRevolve": "回転体スケッチ",
   "status.sketchUpdated": "スケッチを更新しました",
   "status.sketchUpdatedEdgesLost": "スケッチを更新しました。ボディを作り直したため、フィレット、面取り、中空はなくなりました。「元に戻す」でもどせます。",

@@ -1870,6 +1870,7 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "transform.slideX": "Alleen langs X verplaatsen",
   "transform.slideY": "Alleen langs Y verplaatsen",
   "sketch.modeBadge": "Schetsweergave",
+  "axisLock.badge": "Vast op {axis} - druk nogmaals op {axis} om los te laten",
   "sketch.modeBadgeRevolve": "Omwentelingsschets",
   "status.sketchUpdated": "Schets bijgewerkt",
   "status.sketchUpdatedEdgesLost": "Schets bijgewerkt. Het lichaam is opnieuw opgebouwd, dus de afrondingen, afschuiningen en uithollingen zijn weg; 'Ongedaan maken' haalt ze terug.",

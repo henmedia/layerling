@@ -1596,6 +1596,7 @@ export const MESSAGES_SL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "transform.slideX": "Premakni samo vzdolž X",
   "transform.slideY": "Premakni samo vzdolž Y",
   "sketch.modeBadge": "Pogled skice",
+  "axisLock.badge": "Zaklenjeno na {axis} - znova pritisnite {axis} za sprostitev",
   "sketch.modeBadgeRevolve": "Skica za vrtenje",
   "status.sketchUpdated": "Skica posodobljena",
   "status.sketchUpdatedEdgesLost": "Skica posodobljena. Telo je bilo zgrajeno na novo, zato zaokrožitev, posnetij in izdolbitev ni več; »Razveljavi« jih povrne.",

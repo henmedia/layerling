@@ -1941,6 +1941,7 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "transform.slideX": "Sposta solo lungo X",
   "transform.slideY": "Sposta solo lungo Y",
   "sketch.modeBadge": "Vista schizzo",
+  "axisLock.badge": "Bloccato su {axis} - premi di nuovo {axis} per sbloccare",
   "sketch.modeBadgeRevolve": "Schizzo di rivoluzione",
   "status.sketchUpdated": "Schizzo aggiornato",
   "status.sketchUpdatedEdgesLost": "Schizzo aggiornato. Il corpo è stato ricostruito e ha perso raccordi, smussi e svuotamenti; \"Annulla\" li ripristina.",

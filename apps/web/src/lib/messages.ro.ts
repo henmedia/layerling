@@ -1897,6 +1897,7 @@ export const MESSAGES_RO: Partial<Record<MessageKey | PluralMessageKey, string>>
   "transform.slideX": "Mută doar pe X",
   "transform.slideY": "Mută doar pe Y",
   "sketch.modeBadge": "Vedere schiță",
+  "axisLock.badge": "Blocat pe {axis} - apasă din nou {axis} pentru a elibera",
   "sketch.modeBadgeRevolve": "Schiță de revoluție",
   "status.sketchUpdated": "Schiță actualizată",
   "status.sketchUpdatedEdgesLost": "Schiță actualizată. Corpul a fost construit din nou, așa că rotunjirile, teșiturile și scobirea lui au dispărut; Anulează le readuce.",

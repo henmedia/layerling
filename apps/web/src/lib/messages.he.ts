@@ -1906,6 +1906,7 @@ export const MESSAGES_HE: Partial<Record<MessageKey | PluralMessageKey, string>>
   "transform.slideX": "הזזה לאורך X בלבד",
   "transform.slideY": "הזזה לאורך Y בלבד",
   "sketch.modeBadge": "תצוגת סקיצה",
+  "axisLock.badge": "נעול על {axis} - לחצו שוב על {axis} כדי לשחרר",
   "sketch.modeBadgeRevolve": "סקיצת סיבוב",
   "status.sketchUpdated": "הסקיצה עודכנה",
   "status.sketchUpdatedEdgesLost": "הסקיצה עודכנה. הגוף נבנה מחדש, ולכן עיגולי הפינה, השיפועים והחלול שלו נעלמו; «ביטול פעולה» מחזיר אותם.",

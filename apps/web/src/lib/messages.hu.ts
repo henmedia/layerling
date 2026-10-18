@@ -1865,6 +1865,7 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "transform.slideX": "Mozgatás csak X mentén",
   "transform.slideY": "Mozgatás csak Y mentén",
   "sketch.modeBadge": "Vázlatnézet",
+  "axisLock.badge": "{axis} tengelyre rögzítve – nyomd meg újra a(z) {axis} billentyűt a feloldáshoz",
   "sketch.modeBadgeRevolve": "Forgatási vázlat",
   "status.sketchUpdated": "Vázlat frissítve",
   "status.sketchUpdatedEdgesLost": "Vázlat frissítve. A test újraépült, így a lekerekítések, letörések és az üregesítés elvesztek; a Visszavonás visszaállítja őket.",

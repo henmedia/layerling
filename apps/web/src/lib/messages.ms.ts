@@ -1859,6 +1859,7 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "transform.slideX": "Gerak sepanjang X sahaja",
   "transform.slideY": "Gerak sepanjang Y sahaja",
   "sketch.modeBadge": "Paparan lakaran",
+  "axisLock.badge": "Dikunci pada {axis} - tekan {axis} sekali lagi untuk melepaskannya",
   "sketch.modeBadgeRevolve": "Lakaran putaran",
   "status.sketchUpdated": "Lakaran dikemas kini",
   "status.sketchUpdatedEdgesLost": "Lakaran dikemas kini. Badan dibina semula, jadi fillet, chamfer dan rongga telah hilang; Buat asal akan memulihkannya.",

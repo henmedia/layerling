@@ -1960,6 +1960,7 @@ export const MESSAGES_RU: Partial<Record<MessageKey | PluralMessageKey, string>>
   "transform.slideX": "Двигать только по X",
   "transform.slideY": "Двигать только по Y",
   "sketch.modeBadge": "Вид эскиза",
+  "axisLock.badge": "Привязано к {axis} - нажмите {axis} ещё раз, чтобы освободить",
   "sketch.modeBadgeRevolve": "Эскиз вращения",
   "status.sketchUpdated": "Эскиз обновлён",
   "status.sketchUpdatedEdgesLost": "Эскиз обновлён. Тело построено заново, поэтому скругления, фаски и оболочка исчезли; «Отменить» вернёт их.",

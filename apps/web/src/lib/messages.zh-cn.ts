@@ -1827,6 +1827,7 @@ export const MESSAGES_ZH_CN: Partial<Record<MessageKey, string>> = {
   "transform.slideX": "仅沿 X 移动",
   "transform.slideY": "仅沿 Y 移动",
   "sketch.modeBadge": "草图视图",
+  "axisLock.badge": "已锁定到 {axis} - 再按一次 {axis} 解除",
   "sketch.modeBadgeRevolve": "旋转草图",
   "status.sketchUpdated": "草图已更新",
   "status.sketchUpdatedEdgesLost": "草图已更新。实体已重新生成，圆角、倒角和抽壳已丢失；“撤销”可以恢复。",

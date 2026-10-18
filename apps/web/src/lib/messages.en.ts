@@ -1871,6 +1871,7 @@ export const MESSAGES_EN = {
   "transform.slideX": "Move along X only",
   "transform.slideY": "Move along Y only",
   "sketch.modeBadge": "Sketch view",
+  "axisLock.badge": "Locked to {axis} - press {axis} again to free it",
   "sketch.modeBadgeRevolve": "Revolve sketch",
   "status.sketchUpdated": "Sketch updated",
   "status.sketchUpdatedEdgesLost": "Sketch updated. The body was built anew, so its fillets, chamfers and hollowing are gone; Undo brings them back.",

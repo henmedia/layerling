@@ -2049,6 +2049,7 @@ export const MESSAGES_AR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "transform.slideX": "تحريك على المحور X فقط",
   "transform.slideY": "تحريك على المحور Y فقط",
   "sketch.modeBadge": "عرض الرسم التخطيطي",
+  "axisLock.badge": "مقفل على {axis} - اضغط {axis} مرة أخرى لتحريره",
   "sketch.modeBadgeRevolve": "رسم تخطيطي للدوران",
   "status.sketchUpdated": "تم تحديث الرسم التخطيطي",
   "status.sketchUpdatedEdgesLost": "تم تحديث الرسم التخطيطي. بُني الجسم من جديد، فزال تنعيمه وشطفه وتفريغه؛ «تراجع» يعيدها.",

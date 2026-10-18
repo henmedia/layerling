@@ -2113,6 +2113,7 @@ export const MESSAGES_CS: Record<MessageKey, string> & Partial<Record<PluralMess
   "transform.slideX": "Posunout jen ve směru X",
   "transform.slideY": "Posunout jen ve směru Y",
   "sketch.modeBadge": "Pohled náčrtu",
+  "axisLock.badge": "Zamčeno na {axis} – dalším stiskem {axis} uvolníte",
   "sketch.modeBadgeRevolve": "Rotační náčrt",
   "status.sketchUpdated": "Náčrt byl upraven",
   "status.sketchUpdatedEdgesLost": "Náčrt aktualizován. Těleso vzniklo znovu, takže zaoblení, zkosení a dutiny zmizely; „Zpět“ je vrátí.",

@@ -1859,6 +1859,7 @@ export const MESSAGES_TH: Partial<Record<MessageKey, string>> = {
   "transform.slideX": "ย้ายตาม X เท่านั้น",
   "transform.slideY": "ย้ายตาม Y เท่านั้น",
   "sketch.modeBadge": "มุมมองสเก็ตช์",
+  "axisLock.badge": "ล็อกที่ {axis} - กด {axis} อีกครั้งเพื่อปลดล็อก",
   "sketch.modeBadgeRevolve": "สเก็ตช์หมุนขึ้นรูป",
   "status.sketchUpdated": "อัปเดตสเก็ตช์แล้ว",
   "status.sketchUpdatedEdgesLost": "อัปเดตสเก็ตช์แล้ว ชิ้นงานถูกสร้างใหม่ มุมโค้ง มุมเฉียง และการเจาะกลวงจึงหายไป เลิกทำจะนำกลับมา",

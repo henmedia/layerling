@@ -1861,6 +1861,7 @@ export const MESSAGES_FR: Partial<Record<MessageKey, string>> = {
   "transform.slideX": "Déplacer uniquement le long de X",
   "transform.slideY": "Déplacer uniquement le long de Y",
   "sketch.modeBadge": "Vue d'esquisse",
+  "axisLock.badge": "Verrouillé sur {axis} - appuyez à nouveau sur {axis} pour libérer",
   "sketch.modeBadgeRevolve": "Esquisse de révolution",
   "status.sketchUpdated": "Esquisse mise à jour",
   "status.sketchUpdatedEdgesLost": "Esquisse mise à jour. Le corps a été reconstruit : ses congés, ses chanfreins et ses creux ont disparu ; « Annuler » les rétablit.",

@@ -1870,6 +1870,7 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "transform.slideX": "Nur entlang X verschieben",
   "transform.slideY": "Nur entlang Y verschieben",
   "sketch.modeBadge": "Skizzenansicht",
+  "axisLock.badge": "Auf {axis} festgelegt - {axis} noch einmal drücken zum Lösen",
   "sketch.modeBadgeRevolve": "Rotationsskizze",
   "status.sketchUpdated": "Skizze aktualisiert",
   "status.sketchUpdatedEdgesLost": "Skizze aktualisiert. Der Körper ist neu entstanden, seine Rundungen, Fasen und Aushöhlungen sind dabei entfallen; „Rückgängig“ holt sie zurück.",

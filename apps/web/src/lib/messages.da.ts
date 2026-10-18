@@ -2704,6 +2704,7 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "transform.slideX": "Flyt kun langs X",
   "transform.slideY": "Flyt kun langs Y",
   "sketch.modeBadge": "Skitsevisning",
+  "axisLock.badge": "Låst til {axis} - tryk {axis} igen for at frigøre",
   "sketch.modeBadgeRevolve": "Revolvér skitse",
   "status.sketchUpdated": "Skitse opdateret",
   "status.sketchUpdatedEdgesLost": "Skitsen er opdateret. Formen blev bygget på ny, så dens afrundinger, affasninger og udhulninger er væk; \"Fortryd\" henter dem tilbage.",

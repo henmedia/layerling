@@ -1859,6 +1859,7 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "transform.slideX": "Siirrä vain X-suunnassa",
   "transform.slideY": "Siirrä vain Y-suunnassa",
   "sketch.modeBadge": "Luonnosnäkymä",
+  "axisLock.badge": "Lukittu akselille {axis} - paina {axis} uudelleen vapauttaaksesi",
   "sketch.modeBadgeRevolve": "Pyöräytysluonnos",
   "status.sketchUpdated": "Luonnos päivitetty",
   "status.sketchUpdatedEdgesLost": "Luonnos päivitetty. Kappale rakennettiin uudelleen, joten sen pyöristykset, viisteet ja ontoksi koverrus katosivat; Kumoa palauttaa ne.",

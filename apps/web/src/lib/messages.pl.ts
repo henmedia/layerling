@@ -1897,6 +1897,7 @@ export const MESSAGES_PL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "transform.slideX": "Przesuń tylko wzdłuż X",
   "transform.slideY": "Przesuń tylko wzdłuż Y",
   "sketch.modeBadge": "Widok szkicu",
+  "axisLock.badge": "Zablokowano na {axis} - naciśnij {axis} ponownie, aby zwolnić",
   "sketch.modeBadgeRevolve": "Obróć szkic",
   "status.sketchUpdated": "Szkic zaktualizowany",
   "status.sketchUpdatedEdgesLost": "Szkic zaktualizowany. Bryła powstała od nowa, więc zaokrąglenia, fazy i wydrążenia zniknęły; „Cofnij” je przywraca.",

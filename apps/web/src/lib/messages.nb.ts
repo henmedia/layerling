@@ -1859,6 +1859,7 @@ export const MESSAGES_NB: Partial<Record<MessageKey, string>> = {
   "transform.slideX": "Flytt bare langs X",
   "transform.slideY": "Flytt bare langs Y",
   "sketch.modeBadge": "Skissevisning",
+  "axisLock.badge": "Låst til {axis} - trykk {axis} igjen for å frigjøre",
   "sketch.modeBadgeRevolve": "Roter skisse",
   "status.sketchUpdated": "Skisse oppdatert",
   "status.sketchUpdatedEdgesLost": "Skisse oppdatert. Legemet ble bygget på nytt, så avrundinger, faser og uthuling er borte; «Angre» henter dem tilbake.",

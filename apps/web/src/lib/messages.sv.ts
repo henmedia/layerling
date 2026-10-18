@@ -1943,6 +1943,7 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "transform.slideX": "Flytta bara längs X",
   "transform.slideY": "Flytta bara längs Y",
   "sketch.modeBadge": "Skissvy",
+  "axisLock.badge": "Låst till {axis} - tryck {axis} igen för att släppa",
   "sketch.modeBadgeRevolve": "Rotationsskiss",
   "status.sketchUpdated": "Skiss uppdaterad",
   "status.sketchUpdatedEdgesLost": "Skissen uppdaterad. Kroppen byggdes om, så avrundningar, fasningar och urgröpningar är borta; ”Ångra” hämtar tillbaka dem.",
