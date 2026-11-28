@@ -2168,6 +2168,7 @@ export const MESSAGES_EN = {
   "status.paintNoGaps": "No patches that small to fill",
   "paint.color": "Colour",
   "paint.customColor": "A colour of your own",
+  "paint.basicColors": "Basic colours",
   "paint.eraser": "Eraser",
   "paint.eraserHint": "Takes the paint off again where you click or draw; the body's own colour shows there.",
   "paint.angle": "Stop at edges sharper than",

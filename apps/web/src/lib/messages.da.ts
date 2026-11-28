@@ -6156,6 +6156,7 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "status.paintNoGaps": "Ingen så små flader at fylde",
   "paint.color": "Farve",
   "paint.customColor": "Egen farve",
+  "paint.basicColors": "Grundfarver",
   "paint.eraser": "Viskelæder",
   "paint.eraserHint": "Tager malingen af igen, hvor du klikker eller tegner; der ses kroppens egen farve igen.",
   "paint.angle": "Stop ved kanter skarpere end",

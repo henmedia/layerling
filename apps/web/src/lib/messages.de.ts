@@ -2167,6 +2167,7 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "status.paintNoGaps": "Keine so kleinen Flecken zum Füllen",
   "paint.color": "Farbe",
   "paint.customColor": "Eigene Farbe",
+  "paint.basicColors": "Grundfarben",
   "paint.eraser": "Radierer",
   "paint.eraserHint": "Nimmt die Farbe wieder ab, wo du klickst oder zeichnest; dort zeigt sich wieder die eigene Farbe des Körpers.",
   "paint.angle": "Halt an Kanten ab",

@@ -2090,6 +2090,7 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "status.paintNoGaps": "埋めるほど小さい部分はありません",
   "paint.color": "色",
   "paint.customColor": "自分の色",
+  "paint.basicColors": "基本色",
   "paint.eraser": "消しゴム",
   "paint.eraserHint": "クリックしたり囲んだりしたところの色を消します。そこにはボディのもとの色が出ます。",
   "paint.angle": "止めるエッジの角度",

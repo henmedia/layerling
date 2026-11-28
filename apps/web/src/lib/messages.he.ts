@@ -2086,6 +2086,7 @@ export const MESSAGES_HE: Partial<Record<MessageKey, string>> = {
   "status.paintNoGaps": "אין כתמים קטנים כאלה למלא",
   "paint.color": "צבע",
   "paint.customColor": "צבע משלך",
+  "paint.basicColors": "צבעי בסיס",
   "paint.eraser": "מחק",
   "paint.eraserHint": "מסיר את הצבע היכן שלוחצים או מציירים; הצבע המקורי של הגוף נראה שם.",
   "paint.angle": "עצירה בקצוות חדים מ-",

@@ -2321,6 +2321,7 @@ export const MESSAGES_CS: Record<MessageKey, string> = {
   "status.paintNoGaps": "Žádné tak malé plochy k vyplnění",
   "paint.color": "Barva",
   "paint.customColor": "Vlastní barva",
+  "paint.basicColors": "Základní barvy",
   "paint.eraser": "Guma",
   "paint.eraserHint": "Sejme barvu tam, kam kliknete nebo kreslíte; znovu se tam ukáže vlastní barva tělesa.",
   "paint.angle": "Zastavit na hranách ostřejších než",

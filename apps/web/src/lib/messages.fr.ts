@@ -2157,6 +2157,7 @@ export const MESSAGES_FR: Partial<Record<MessageKey, string>> = {
   "status.paintNoGaps": "Aucune zone aussi petite à combler",
   "paint.color": "Couleur",
   "paint.customColor": "Une couleur à vous",
+  "paint.basicColors": "Couleurs de base",
   "paint.eraser": "Gomme",
   "paint.eraserHint": "Retire la peinture là où vous cliquez ou dessinez ; la couleur propre du corps y réapparaît.",
   "paint.angle": "S'arrêter aux arêtes de plus de",

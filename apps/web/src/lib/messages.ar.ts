@@ -2252,6 +2252,7 @@ export const MESSAGES_AR: Partial<Record<MessageKey, string>> = {
   "status.paintNoGaps": "لا توجد مساحات بهذا الصغر لملئها",
   "paint.color": "اللون",
   "paint.customColor": "لون خاص بك",
+  "paint.basicColors": "الألوان الأساسية",
   "paint.eraser": "الممحاة",
   "paint.eraserHint": "تزيل اللون حيث تنقر أو ترسم؛ فيظهر هناك لون الجسم نفسه من جديد.",
   "paint.angle": "التوقف عند الحواف الأحدّ من",

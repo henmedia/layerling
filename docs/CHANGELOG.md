@@ -6,6 +6,7 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+- **Paint: basic colours in the window:** The swatches were only the colours of the design, so a design in few colours offered few. The basic colours of a shape's colour card now follow under them. Asked by @hlmodtech in #2210.
 - **STEP export: the torus goes in as an exact body:** A torus had no exact body in the STEP export and was left out of the file. It now goes in as a true torus, also turned, lifted, or grown or shrunk with Offset; a torus whose tube is wider than its ring (the spindle torus, #2187) goes in as the turned arc it is. One the height squashes stays out, as that is a mesh.
 - **Centre the faces: two faces that only meet in a corner stay two faces:** The middle of the clicked face took in every face of the same plane that touched it, also one that met it in a single corner only, so the part landed between the two. Faces now count as one where they share a side. Looking for the face is also quicker on bodies of many triangles.
 - **Save as default keeps a capsule's smaller end and a cove's radius and edge thickness:** The three settings were saved but dropped when the defaults were read, so a new capsule or cove started without them. A latch saved as default starts in the box its width, grip and spacing give, and a pin spacing smaller than the latch can be built with is stored as the one that is built. A tube, ring or bent tube saved as default with its bore cutting through starts that way too.

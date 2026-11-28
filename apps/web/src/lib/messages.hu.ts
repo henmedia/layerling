@@ -833,6 +833,7 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "paint.hint.erase.lasso": "Radír: rajzold körbe a területet, hogy levedd a festékét.",
   "paint.color": "Szín",
   "paint.customColor": "Saját szín",
+  "paint.basicColors": "Alapszínek",
   "paint.eraser": "Radír",
   "paint.eraserHint": "Ahol kattintasz vagy rajzolsz, ott újra leveszi a festéket; ott a test saját színe látszik.",
   "paint.angle": "Megállás ennél élesebb éleknél",

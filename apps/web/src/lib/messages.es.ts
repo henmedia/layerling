@@ -2247,6 +2247,7 @@ export const MESSAGES_ES: Partial<Record<MessageKey, string>> = {
   "status.paintNoGaps": "No hay zonas tan pequeñas que rellenar",
   "paint.color": "Color",
   "paint.customColor": "Un color propio",
+  "paint.basicColors": "Colores básicos",
   "paint.eraser": "Borrador",
   "paint.eraserHint": "Quita la pintura donde haces clic o dibujas; ahí vuelve a verse el color propio del cuerpo.",
   "paint.angle": "Parar en aristas de más de",

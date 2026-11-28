@@ -2123,6 +2123,7 @@ export const MESSAGES_ZH_CN: Partial<Record<MessageKey, string>> = {
   "status.paintNoGaps": "没有这么小的区域可填补",
   "paint.color": "颜色",
   "paint.customColor": "自定义颜色",
+  "paint.basicColors": "基本颜色",
   "paint.eraser": "橡皮擦",
   "paint.eraserHint": "在点击或绘制的地方去掉颜色，那里重新显示实体本身的颜色。",
   "paint.angle": "在大于此角度的边缘停止",

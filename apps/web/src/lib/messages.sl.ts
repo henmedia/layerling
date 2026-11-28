@@ -5682,6 +5682,7 @@ export const MESSAGES_SL: Partial<Record<MessageKey, string>> = {
   "status.paintNoGaps": "Ni tako majhnih ploskev za zapolnitev",
   "paint.color": "Barva",
   "paint.customColor": "Lastna barva",
+  "paint.basicColors": "Osnovne barve",
   "paint.eraser": "Radirka",
   "paint.eraserHint": "Odstrani barvo, kjer klikneš ali rišeš; tam se spet pokaže lastna barva telesa.",
   "paint.angle": "Ustavi se na robovih, ostrejših od",

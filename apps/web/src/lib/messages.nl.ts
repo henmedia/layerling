@@ -2167,6 +2167,7 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "status.paintNoGaps": "Geen zo kleine vlakken om te vullen",
   "paint.color": "Kleur",
   "paint.customColor": "Eigen kleur",
+  "paint.basicColors": "Basiskleuren",
   "paint.eraser": "Gum",
   "paint.eraserHint": "Haalt de verf weer weg waar je klikt of tekent; daar komt de eigen kleur van het lichaam terug.",
   "paint.angle": "Stoppen bij randen scherper dan",

@@ -2239,6 +2239,7 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "status.paintNoGaps": "Inga så små ytor att fylla",
   "paint.color": "Färg",
   "paint.customColor": "En egen färg",
+  "paint.basicColors": "Grundfärger",
   "paint.eraser": "Suddgummi",
   "paint.eraserHint": "Tar bort färgen igen där du klickar eller ritar; kroppens egen färg syns där.",
   "paint.angle": "Stanna vid kanter skarpare än",

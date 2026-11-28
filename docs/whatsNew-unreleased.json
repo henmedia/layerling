@@ -69,6 +69,23 @@
   },
   {
     "topic": {
+      "de": "Bemalen",
+      "en": "Paint"
+    },
+    "title": {
+      "de": "Bemalen: Grundfarben direkt im Fenster",
+      "en": "Paint: basic colours right in the window"
+    },
+    "body": {
+      "de": "Das Fenster zum Bemalen bot bisher nur die Farben deines Entwurfs an. Unter ihnen stehen jetzt die Grundfarben, dieselben wie auf der Farbkarte der Formen.",
+      "en": "The Paint window offered only the colours of your design. Under them it now has the basic colours, the same as on the colour card of a shape."
+    },
+    "guide": {
+      "section": "paint"
+    }
+  },
+  {
+    "topic": {
       "de": "Export",
       "en": "Export"
     },

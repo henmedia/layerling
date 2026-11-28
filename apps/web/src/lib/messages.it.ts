@@ -2236,6 +2236,7 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "status.paintNoGaps": "Nessuna zona così piccola da riempire",
   "paint.color": "Colore",
   "paint.customColor": "Un colore tuo",
+  "paint.basicColors": "Colori di base",
   "paint.eraser": "Gomma",
   "paint.eraserHint": "Toglie la vernice dove fai clic o disegni; lì torna a vedersi il colore proprio del solido.",
   "paint.angle": "Fermati agli spigoli oltre",

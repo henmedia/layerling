@@ -1952,6 +1952,7 @@ export const MESSAGES_PT_PT: Partial<Record<MessageKey, string>> = {
   "status.paintNoGaps": "Não há zonas tão pequenas para preencher",
   "paint.color": "Cor",
   "paint.customColor": "Cor personalizada",
+  "paint.basicColors": "Cores básicas",
   "paint.eraser": "Borracha",
   "paint.eraserHint": "Remove a pintura onde clicares ou desenhares, voltando a mostrar a cor original do sólido.",
   "paint.angle": "Parar em arestas com um ângulo superior a",

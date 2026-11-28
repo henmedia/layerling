@@ -2164,6 +2164,7 @@ export const MESSAGES_RU: Partial<Record<MessageKey, string>> = {
   "status.paintNoGaps": "Нет таких маленьких участков",
   "paint.color": "Цвет",
   "paint.customColor": "Свой цвет",
+  "paint.basicColors": "Основные цвета",
   "paint.eraser": "Ластик",
   "paint.eraserHint": "Снимает краску там, где вы щёлкаете или рисуете; там снова виден собственный цвет тела.",
   "paint.angle": "Останавливаться на рёбрах острее",

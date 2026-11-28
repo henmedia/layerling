@@ -2131,6 +2131,7 @@ export const MESSAGES_PL: Partial<Record<MessageKey, string>> = {
   "status.paintNoGaps": "Brak tak małych obszarów do wypełnienia",
   "paint.color": "Kolor",
   "paint.customColor": "Własny kolor",
+  "paint.basicColors": "Kolory podstawowe",
   "paint.eraser": "Gumka",
   "paint.eraserHint": "Zdejmuje farbę tam, gdzie klikasz lub rysujesz; widać tam znowu własny kolor bryły.",
   "paint.angle": "Zatrzymaj na krawędziach ostrzejszych niż",
