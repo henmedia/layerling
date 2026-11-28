@@ -5,6 +5,23 @@
       "en": "Sketch"
     },
     "title": {
+      "de": "Neu: Skizze aus Umriss",
+      "en": "New: Sketch from outline"
+    },
+    "body": {
+      "de": "Neben „Skizze aus Fläche“ gibt es „Skizze aus Umriss“: Wähle ein oder mehrere Objekte aus und klicke darauf. Ihr ganzer Umriss, gerade auf die Arbeitsebene gesehen, wird eine neue Skizze darauf, mit den Löchern, die ganz durchgehen.\n\nAuf der Platte ist das der Umriss von oben. Für die Ansicht von der Seite lege die Arbeitsebene vorher auf eine Seitenfläche.",
+      "en": "Next to \"Sketch from face\" there is now \"Sketch from outline\": select one or more objects and click it. Their whole outline, seen straight onto the workplane, becomes a new sketch on it, with the holes that go right through.\n\nOn the plate that is the outline from above. For the view from the side, put the workplane on a side face first."
+    },
+    "guide": {
+      "chapter": "view"
+    }
+  },
+  {
+    "topic": {
+      "de": "Skizze",
+      "en": "Sketch"
+    },
+    "title": {
       "de": "Skizze: Nulllinien in Rot und Grün",
       "en": "Sketch: the zero lines in red and green",
       "da": "Skitse: nul-linjerne i rødt og grønt"

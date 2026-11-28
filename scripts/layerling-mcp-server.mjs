@@ -324,6 +324,8 @@ async function callTool(name, args) {
       return bridgeCommand("sketch_from_section", args);
     case "layerling_sketch_from_face":
       return bridgeCommand("sketch_from_face", args);
+    case "layerling_sketch_from_outline":
+      return bridgeCommand("sketch_from_outline", args);
     case "layerling_export_drawing":
       return bridgeCommand("export_drawing", args);
     case "layerling_export_mesh": {

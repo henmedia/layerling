@@ -30,6 +30,7 @@ code still carries it - so a lower number further down is older, not newer.
 
 ### Sketch
 
+- **New: Sketch from outline (Discussion #2127, wished by @kherrmann79):** A button next to **Sketch from face** takes whole objects instead of one face: select one or more and click it, and their outline seen straight onto the workplane becomes a new sketch lying on the workplane, with the holes that go right through, round parts as true arcs and circles. With the workplane on the plate that is the outline from above; on a side face it is the view from that side, so X, Y or Z is picked by where the workplane lies. Several objects give one joined outline; hidden ones stay out, and a selected hole cuts the others as in the export. Until now this took an SVG export and importing it again, and **Sketch from cut** took every part the cut ran through. `lib/outlineSketch.ts`, unit tests `outlineSketch`. MCP: `layerling_sketch_from_outline` (ids, optional height to build the body at once). Texts in every language, guide chapters 2 and 14, the MCP skill and the READMEs.
 - **Sketch: the zero lines in red and green:** Both had the grid's colour, only a little wider, and got lost in some colour schemes. With **Axis arrows** on (as it is to begin with), the line across is red for X and the one up green for Y, as on the 3D workplane, in every theme. Wished by Making Layers.
 
 ### Snapping

@@ -5,7 +5,7 @@ import { holdsShapeLock } from "@/lib/shapeLock";
 import type { TextBlockOptions } from "@/lib/textBlock";
 import type { SurfaceTextureFace, SurfaceTextureRegion, SurfaceTextureSettings } from "@/lib/surfaceTexture";
 import { markEscapeHandled } from "@/lib/escapeHandled";
-import { ArrowDownToLine, Check, SquareDashedMousePointer, ChevronLeft, Crosshair, Cuboid, Download, Eye, EyeOff, FlipHorizontal, GripVertical, Home, Layers, Minus, Move, MousePointer2, PanelsTopLeft, Pointer, ScanEye, PencilLine, PictureInPicture2, Plus, PointerOff, Rotate3d, RotateCcw, RotateCw, Ruler, RulerDimensionLine, Scaling, Slice, Spline, Trash2, X } from "lucide-react";
+import { ArrowDownToLine, Check, SquareDashedMousePointer, ChevronLeft, Crosshair, Cuboid, Download, Eye, EyeOff, FlipHorizontal, GripVertical, Home, Layers, Minus, Move, MousePointer2, PanelsTopLeft, Pointer, ScanEye, PencilLine, PictureInPicture2, Plus, PointerOff, Rotate3d, RotateCcw, RotateCw, Ruler, RulerDimensionLine, Scaling, Scan, Slice, Spline, Trash2, X } from "lucide-react";
 import { loadTouchHandleMode, nextTouchHandleMode, saveTouchHandleMode, touchModeMovesBody, type TouchHandleMode } from "@/lib/touchHandleMode";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type Dispatch, type DragEvent, type MutableRefObject, type PointerEvent as ReactPointerEvent, type ReactNode, type SetStateAction, type WheelEvent as ReactWheelEvent } from "react";
 import { boxEdgeTargets, objectSnapOffset, shiftSnapBox, wallLines, type EdgeSnapTarget, type MoveWallSnap, type ObjectSnapGuide, type SnapBox } from "@/lib/objectSnap";
@@ -205,6 +205,8 @@ type WorkplaneViewportProps = {
   /** The workplane tool's click starts "Sketch from face" instead (#2127). */
   faceSketchPick?: boolean;
   onToggleFaceSketchTool?: () => void;
+  /** "Sketch from outline" (Discussion #2127): the selected objects' outline seen straight onto the workplane as a new sketch. */
+  onSketchFromOutline?: () => void;
   onSketchFromFace?: (workplane: PlacementWorkplane, shapeId: string | null, point: [number, number, number] | null) => void;
   initialSnap?: GridSize;
   initialWorkspace?: WorkplaneWorkspaceSettings;
@@ -1871,6 +1873,7 @@ export function WorkplaneViewport({
   workplaneMode,
   faceSketchPick = false,
   onToggleFaceSketchTool,
+  onSketchFromOutline,
   onSketchFromFace,
   initialSnap,
   initialWorkspace,
@@ -10587,6 +10590,16 @@ export function WorkplaneViewport({
                   onClick={toggleFaceSketchTool}
                 >
                   <SquareDashedMousePointer size={24} strokeWidth={2.1} aria-hidden="true" />
+                </button>
+              ) : null}
+              {onSketchFromOutline ? (
+                <button
+                  aria-label={t("camera.sketchFromOutline")}
+                  title={selectedIds.length > 0 ? t("camera.sketchFromOutlineHint") : t("status.outlineSketchSelect")}
+                  disabled={splitActive || selectedIds.length === 0}
+                  onClick={onSketchFromOutline}
+                >
+                  <Scan size={23} strokeWidth={2.1} aria-hidden="true" />
                 </button>
               ) : null}
               <button

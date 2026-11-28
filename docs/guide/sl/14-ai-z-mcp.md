@@ -203,6 +203,7 @@ Umetna inteligenca dela z istimi funkcijami kot ti, teče po isti poti kot tvoje
 | `layerling_export_section_svg` | izda obrise na ravnini prereza kot SVG v merilu 1:1, iz istih teles kot izvoz |
 | `layerling_sketch_from_section` | naredi skico iz obrisov na ravnini prereza, ki leži na prerezu: odprto v urejevalniku za spreminjanje ali takoj zgrajeno v telo podane višine |
 | `layerling_sketch_from_face` | naredi skico iz obrisa ravne strani predmeta, skupaj z luknjami, ki leži na tej strani: odprto v urejevalniku za spreminjanje ali takoj zgrajeno v telo podane višine |
+| `layerling_sketch_from_outline` | naredi skico iz obrisa celih predmetov, gledanih naravnost na trenutno delovno ravnino, ki leži na njej: odprto v urejevalniku za spreminjanje ali takoj zgrajeno v telo dane višine |
 | `layerling_set_workplane` | položi delovno ravnino na stran telesa, jo ponastavi na osnovno ploščo ali jo skrije in prikaže |
 | `layerling_capture_image` | posname sliko pogleda, od spredaj, zgoraj, s strani, poševno z vogala in več |
 

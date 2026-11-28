@@ -2660,6 +2660,20 @@ export const tools = [
     },
   },
   {
+    name: "layerling_sketch_from_outline",
+    description: "Make a sketch from the outline of whole objects seen straight onto the current workplane, like \"Sketch from outline\" next to the workplane button in the editor (Discussion #2127, \"project\" in other CAD programs): everything of the objects that shows when you look along the workplane's normal - its silhouette, holes that go right through included - becomes the lines of a new extruded sketch lying on the workplane. Not one face and not a cut: with the workplane on the plate it is the outline from above, with it on a side face (layerling_set_workplane) the view from that side. Several objects give one joined outline; hidden objects stay out, and holes among the ids cut the others as in the export. Round parts come back as true arcs and circles, free curves as arcs within 0.01 mm. ids defaults to the selection. With height (mm) the body is built at once on the workplane and returned as object; without it the sketch opens in the editor to be changed and finished by hand (fails while another sketch is open). Returns outlines, segments and object or sketchOpened. Fails with a message when nothing gives an outline or it has more than 2500 lines and curves.",
+    inputSchema: {
+      ...editorTargetSchema,
+      properties: {
+        ...editorTargetSchema.properties,
+        ids: { type: "array", items: { type: "string" }, description: "The objects whose outline is taken. Defaults to the selection." },
+        height: { type: "number", description: "Build the body at once, this many mm out of the workplane (more than 0, at most 1000). Left out, the sketch opens in the editor instead." },
+        name: { type: "string", description: "Name of the new body (with height)." },
+        color: { type: "string", description: "Colour of the new body (with height)." },
+      },
+    },
+  },
+  {
     name: "layerling_export_drawing",
     description: "Make the editor's \"Drawing\" export: front, top and right-side views in first-angle layout on an ISO sheet at 1:1, with the overall size of each view, hidden edges and a table of the round bores that run parallel to a view axis (diameter and position from the lower-left corner of the view). Same bodies as the export: visible solids only, holes already taken off. ids limits it to those objects (loose holes still cut them); without ids it is the whole design. Returns sheet (\"ISO A3\" and so on, or \"custom\"), widthMm and heightMm of the one sheet, pdfPages (the PDF's pages: sheet, widthMm, heightMm - the one sheet, or pages of `paper` with the views split over them), views (id F, T or R, size, bore count), bores (id, view, diameterMm, xMm, yMm) and, by format, svg (the drawing as SVG text, the default) or pdfBase64 (the vector PDF, base64). The title block names the design, the drawing number and revision kept with the design, the name of whoever drew it and the day of the export; drawingNumber, revision and drawnBy fill those for this drawing only (an empty string leaves a dash), otherwise the ones typed in the export window go in. Threads, depths, tolerances and bores at an angle are not dimensioned. Fails with a message when there is no visible solid or the design is too complex (over 100,000 triangles, 200 bores, 5,080 mm).",
     inputSchema: {

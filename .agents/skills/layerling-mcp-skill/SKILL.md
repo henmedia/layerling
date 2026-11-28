@@ -122,7 +122,7 @@ Creating
 - `shape_settings` - the settings of a shape kind; ask before using any beyond the ones `create_shape` shows.
 - `create_shape` - every shape of the editor: basics, threads, springs, gears, Hirth joints, pulleys, hinges, Gridfinity, screw holes, ports, enclosure parts, loft, vase, pattern plate, text, sketch.
 - `text_block` (several lines), `layer_text` / `layer_icon` (layered multicolour text or SVG icon tag), `create_qr_code`, `create_sbc_board` (Raspberry Pi, ESP32, Arduino ... true to size), `create_fan`, `reference_image`.
-- `sweep_sketch` (a section along a path), `loft_sketches` (between two sketch bodies), `sketch_from_section`, `sketch_from_face` (start a mating part from an outline).
+- `sweep_sketch` (a section along a path), `loft_sketches` (between two sketch bodies), `sketch_from_section`, `sketch_from_face` (start a mating part from an outline), `sketch_from_outline` (whole objects seen onto the workplane).
 - `import_file` (STL, OBJ, 3MF, STEP, SVG, DXF, ZIP), `import_mesh` (raw triangles), `add_font` / `list_fonts`.
 - `save_custom_shape`, `list_custom_shapes`, `insert_custom_shape`, `delete_custom_shape` - bodies kept for later designs.
 
