@@ -73,6 +73,7 @@ summary: 在场景中移动、正对着观察，以及把新形状放到任意�
 - 选择平面横跨的轴：X（宽度）、Y（深度）或 Z（高度），与位置字段中的相同。平面从设计的中间开始。
 - {{ui:camera.sectionOrientation}} 设定这些轴跟随什么。{{ui:camera.sectionOrientationWorld}} 采用设计的坐标轴。{{ui:camera.sectionOrientationWorkplane}} 采用工作平面的坐标轴：此时 Z 平行于它切割，X 和 Y 与它垂直，位置从它的原点算起。工作平面位于斜面时，你就平行于该面切割，移动工作平面时切口也会跟着移动。{{ui:camera.sectionOrientationView}} 把平面转向屏幕：它去掉前方遮挡的部分，滑块则沿视线把平面推入设计更深处，例如为了够到被埋住的零件并点击它。转动视图时，切口随之转动；缩放和平移视图不会移动它。关闭 {{ui:camera.sectionFollowView}} 可让切口保持不动，从侧面查看剖切面。
 - {{ui:camera.sectionCoarse}} 让平面横跨整个设计移动，{{ui:camera.sectionFine}} 让它在当前位置两侧小幅移动，以十分之一毫米为单位。也可以直接输入位置。
+- 位置旁的 {{ui:camera.sectionTop}} 和 {{ui:camera.sectionBottom}} 会把剖切面放在所选对象顶部或底部的稍内侧（未选择时为整个设计），例如用来正好在边沿处测量。在 X 和 Y 上以及使用视图的轴时，它们显示为 {{ui:camera.sectionMax}} 和 {{ui:camera.sectionMin}}。
 - 坐标轴旁的按钮显示切口的另一侧，{{ui:camera.sectionReset}} 把平面放回中间，{{ui:camera.sectionShowPlane}} 隐藏蓝色平面。
 - 你可以点击并选中切口露出的内容，包括内壁。
 - {{ui:camera.sectionWorkplane}} 把工作平面放到切口上。它位于剖面上，朝向保留下来的实体外侧，就像切割留下的面。如果你随后切换到草图，草图会正好从那里开始，淡淡的轮廓显示切口，你可以沿着它绘制并吸附。例如，这就是给用剖视图打开的空腔配一个盖子的画法。坐标轴旁的按钮选择保留哪一侧，也就决定了工作平面朝哪个方向。像平常一样，可以把工作平面放回底板。

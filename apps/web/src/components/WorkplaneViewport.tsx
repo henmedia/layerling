@@ -12,7 +12,7 @@ import { boxEdgeTargets, objectSnapOffset, shiftSnapBox, wallLines, type EdgeSna
 import { dragReach } from "@/lib/dragReach";
 import { useMovablePanel, type MovablePanelOptions } from "@/lib/useMovablePanel";
 import { useViewBars } from "@/lib/viewBars";
-import { computeSectionPlaneVector, DEFAULT_SECTION_SETTINGS, getSectionBounds, SECTION_AXES_SHOWN, sectionAxisLetter, sectionAxisVector, sectionFineWindow, sectionFrameFromView, sectionFrameFromWorkplane, sectionOffsetInFrame, sectionPlacementWorkplane, sectionPointFromFrame, sectionPointToFrame, type SectionFrame, type SectionOrientation, type SectionPlaneAxis, type SectionPlaneSettings } from "@/lib/sectionView";
+import { computeSectionPlaneVector, DEFAULT_SECTION_SETTINGS, getSectionBounds, SECTION_AXES_SHOWN, sectionAxisLetter, sectionAxisVector, sectionFineWindow, sectionFrameFromView, sectionFrameFromWorkplane, sectionOffsetAtEnd, sectionOffsetInFrame, sectionPlacementWorkplane, sectionPointFromFrame, sectionPointToFrame, type SectionFrame, type SectionOrientation, type SectionPlaneAxis, type SectionPlaneSettings } from "@/lib/sectionView";
 import { projectSectionPoint, type SectionBody, type SectionLoop, type SectionPoint } from "@/lib/sectionSvg";
 import { normalizeSectionCutFace, SECTION_CUT_FACES, sectionCapMesh, sectionHatchSpacing, sectionHatchTexture, sectionHatchTurned, sectionHatchUvs, type SectionCutFace } from "@/lib/sectionCaps";
 import { sectionMeasurement, sectionPointToWorld, snapSectionPoint, type SectionSnap } from "@/lib/sectionMeasure";
@@ -10095,6 +10095,28 @@ export function WorkplaneViewport({
                   <div className="section-popover-slider-row">
                     <div className="section-slider-head">
                       <span className="section-label">{t("camera.sectionOffset")}</span>
+                      {/* Top and Bottom (#2123): the cut just inside the end of the selection, or of the whole design. */}
+                      <div className="section-end-buttons">
+                        {(["high", "low"] as const).map((end) => {
+                          const upright = sectionSettings.axis === "y" && sectionSettings.orientation !== "view";
+                          const label = upright ? (end === "high" ? "camera.sectionTop" : "camera.sectionBottom") : end === "high" ? "camera.sectionMax" : "camera.sectionMin";
+                          return (
+                            <button
+                              key={end}
+                              type="button"
+                              className="section-action-btn section-end-btn"
+                              onClick={() => {
+                                const chosen = shapes.filter((shape) => selectedIds.includes(shape.id) && !shape.hidden);
+                                const offset = sectionOffsetAtEnd(chosen.length ? chosen : shapes, sectionSettings.axis, end, sectionSettings.frame ?? null);
+                                if (offset !== null) handleSectionOffsetChange(offset);
+                              }}
+                              title={t(`${label}Hint` as "camera.sectionTopHint")}
+                            >
+                              {t(label)}
+                            </button>
+                          );
+                        })}
+                      </div>
                       <div className="section-number-wrap">
                         {/* Text, not a number input: such a field reads the decimal mark by the
                             browser's language, and a German one refused "12.5" (#210). */}

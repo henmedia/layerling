@@ -1,6 +1,23 @@
 [
   {
     "topic": {
+      "de": "Ansicht",
+      "en": "View"
+    },
+    "title": {
+      "de": "Schnittansicht: Oben und Unten",
+      "en": "Section view: Top and Bottom"
+    },
+    "body": {
+      "de": "Neben der Position der Schnittansicht stehen zwei neue Knöpfe: „Oben“ legt die Ebene knapp unter die Oberkante der Auswahl, „Unten“ knapp über die Unterkante, ohne Auswahl des ganzen Entwurfs. So misst du genau an einem Rand, ohne die Regler zu schieben.\n\nBei X und Y heißen sie „Max“ und „Min“.",
+      "en": "Beside the position in the section view there are two new buttons: \"Top\" puts the plane just under the top of the selection, \"Bottom\" just over its bottom, or of the whole design if nothing is selected. So you can measure right at a rim without dragging the sliders.\n\nOn X and Y they read \"Max\" and \"Min\"."
+    },
+    "guide": {
+      "chapter": "view"
+    }
+  },
+  {
+    "topic": {
       "de": "Skizze",
       "en": "Sketch"
     },

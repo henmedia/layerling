@@ -12,6 +12,7 @@ code still carries it - so a lower number further down is older, not newer.
 
 ### Measuring
 
+- **Section view: Top and Bottom (Discussion #2123, wished by @Cowski4444):** Two buttons beside the position put the cutting plane 0.01 mm inside the top or the bottom of the selection, or of the whole design when nothing is selected, so a rim can be measured right where it is without dragging the sliders. On X and Y, and with the axes of the view, they read Max and Min and go to the end with the higher or lower number in the position field.
 - **Tape measure: a diameter stays when the hole is resized (Discussion #2213, wished by @BigToyBox):** A measured point was dropped as soon as it no longer lay on an edge of its body, so changing a group's hole diameter removed the Ø on every changed hole. A whole round edge is now looked for again round the same middle and in the same plane, and the measurement moves onto it and shows the new value. With two such circles it takes the one clearly nearest in size, and drops the measurement when it cannot tell. A single point on a rim, without the whole edge, is still dropped when the rim moves.
 
 ### Translations

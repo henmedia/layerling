@@ -8336,6 +8336,20 @@ html[data-theme="dark"] .panel-grip:hover {
   color: #2b1f14;
 }
 
+/* Top and Bottom next to the position (#2123). */
+.section-end-buttons {
+  display: flex;
+  gap: 4px;
+  margin-left: auto;
+}
+
+.camera-controls .section-tool-popover .section-end-btn {
+  height: 24px;
+  min-height: 24px;
+  padding: 0 7px;
+  font-size: 11px;
+}
+
 .inspector-bundle-note {
   margin: 0;
   padding: 10px 12px;
