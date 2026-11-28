@@ -6,6 +6,10 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+### Groups
+
+- **Multicolor: flush parts keep their own colours (#2212, reported by @MethylBromide):** Where two parts of a group lie flush on top of each other, such as two discs from an SVG laid across each other, long triangles of the joined face reach over the overlap and one part's own ground. Round parts had too many edges to cut those triangles along, so each took the colour found at its middle, and one colour ran into the other with a straight edge. A triangle now goes to the part that covers all of it, the cuts follow only the outline of the parts where it crosses the triangle, and the overlap takes the colour of the part higher in the Objects list. The 3MF export gives each part's own ground its colour the same way.
+
 ### Guide
 
 - **Frequent questions: a hole in the middle of a triangle:** New answer in every guide language: Align goes by the box around a shape, and on a triangle with equal sides the point equally far from the corners lies a sixth of its length nearer the flat side. Asked in the Facebook group.

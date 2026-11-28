@@ -8,6 +8,7 @@ import type { ManifoldToplevel } from "manifold-3d";
 import { loadedManifoldRuntime } from "@/lib/manifoldHandle";
 import { ADDITION, Brush, Evaluator, HOLLOW_INTERSECTION, HOLLOW_SUBTRACTION, INTERSECTION, SUBTRACTION, type CSGOperation } from "three-bvh-csg";
 import * as THREE from "three";
+import { ownerCoveringTriangle } from "@/lib/partColorCover";
 import { numberLocale, t } from "@/lib/i18n";
 import { currentLengthUnitLabel, formatLengthMm } from "@/lib/measurementUnits";
 import { sphereTessellation } from "@/lib/sphereTessellation";
@@ -1967,11 +1968,17 @@ export function exportFaceColors(mesh: MeshData, solids: PartColorSolid[], fallb
     if (area < 1e-12) return fallback;
     normal.divideScalar(area);
     point.addVectors(a, b).add(c).multiplyScalar(1 / 3).addScaledVector(normal, -0.02);
-    for (const solid of solids) {
-      if (!solid.box.containsPoint(point)) continue;
+    const containing = solids.filter((solid) => {
+      if (!solid.box.containsPoint(point)) return false;
       raycaster.set(point, PART_COLOR_PROBE);
-      if (raycaster.intersectObject(solid.probe, false).length % 2 === 1) return solid.color;
+      return raycaster.intersectObject(solid.probe, false).length % 2 === 1;
+    });
+    // Flush faces of two parts: the kernel can lay one triangle over their overlap and one part's own ground. The part
+    // covering all of it owns it, as in the view; between equals the first, the one higher in the Objects list (#2212).
+    if (containing.length > 1) {
+      return ownerCoveringTriangle(containing, a, b, c, normal, 0.02, raycaster, (left, right) => solids.indexOf(left) - solids.indexOf(right)).color;
     }
+    if (containing.length === 1) return containing[0].color;
     let best: PartColorSolid | null = null;
     let bestDistance = near;
     for (const solid of solids) {
