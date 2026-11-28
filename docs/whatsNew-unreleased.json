@@ -66,5 +66,22 @@
     "guide": {
       "chapter": "start"
     }
+  },
+  {
+    "topic": {
+      "de": "Export",
+      "en": "Export"
+    },
+    "title": {
+      "de": "STEP: Der Torus ist jetzt dabei",
+      "en": "STEP: the torus is now included"
+    },
+    "body": {
+      "de": "Ein Torus fehlte bisher in der STEP-Datei. Er wird jetzt als exakter Körper exportiert, auch gedreht, angehoben oder mit Offset vergrößert oder verkleinert, und auch der Torus, dessen Wulst breiter ist als der Ring.\n\nEin Torus, den die Höhe staucht oder streckt, ist ein Netz und bleibt weiter draußen.",
+      "en": "A torus used to be missing from the STEP file. It is now exported as an exact body, also turned, lifted, or grown or shrunk with Offset, and so is the torus whose tube is wider than its ring.\n\nA torus that the height squashes or stretches is a mesh and still stays out."
+    },
+    "guide": {
+      "section": "exporting"
+    }
   }
 ]
