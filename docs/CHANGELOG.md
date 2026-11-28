@@ -18,6 +18,10 @@ code still carries it - so a lower number further down is older, not newer.
 
 - **Sketch: the zero lines in red and green:** Both had the grid's colour, only a little wider, and got lost in some colour schemes. With **Axis arrows** on (as it is to begin with), the line across is red for X and the one up green for Y, as on the 3D workplane, in every theme. Wished by Making Layers.
 
+### Snapping
+
+- **Custom snap grids in your own order (Discussion #2122, PR #2202, by @rmpel):** The custom snap grids in the settings kept the order they were added in, so the snap menu listed e.g. 10, 20, 50 and then 12 mm. They can now be dragged by a grip or moved with arrows, and **Sort by size** puts them all from small to large at once; the snap menu lists them in that order after the standard steps, with a line between the two. A long menu scrolls its steps while the **Snap to shapes** switch stays in sight. Texts in every language, guide chapter 2. Wished by @PabloJonesUK.
+
 ## 1.181.0
 
 ### Building with an AI
