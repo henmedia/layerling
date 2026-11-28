@@ -104,7 +104,7 @@ import { CUSTOM_THREAD_INSERT, THREAD_INSERT_DEFAULT, THREAD_INSERT_SIZES, threa
 import { makeThreadInsertHole, measureThreadInsert, threadInsertSurfaceCenter, type ThreadInsertFace } from "@/lib/threadInsertGeometry";
 import { MagnetPocketPanel, type MagnetPartnerState } from "./workplane/MagnetPocketPanel";
 import { MAGNET_POCKET_DEFAULTS, magnetPocketMeasures, magnetSizeName, normalizeMagnetPocketSpec, type MagnetPocketSpec } from "@/lib/magnetPocket";
-import { boxNearPoint, findMagnetPartnerSpot, magnetInsertSpec, makeMagnetPocketHole } from "@/lib/magnetPocketGeometry";
+import { boxNearPoint, findMagnetPartnerSpot, groupMagnetPartner, magnetInsertSpec, makeMagnetPocketHole } from "@/lib/magnetPocketGeometry";
 import { PAINT_VIEW_SIDES, paintBrushStroke, paintedBodyMesh, paintedExportFaceColors, paintLassoStroke, paintSideLasso, paintStrokeAt, paintSurfaceNormalAt, rebasePaintStrokes, type PaintBrushSample, type PaintLassoView } from "@/lib/paintMesh";
 import { canPaintShape, DEFAULT_PAINT_TOOL, designPaintColors, normalizePaintStroke, normalizePaintTool, paintColors, paintStartColor, PAINT_MAX_STROKES, type PaintStroke, type PaintToolSettings } from "@/lib/paint";
 import { normalizeHexColor } from "@/lib/coloredImport";
@@ -322,7 +322,8 @@ import type { CadFaceInfo, CadModifierComponentMesh, CadModifierDeflection, CadM
 import { getSectionBounds, sectionAxisLetter, sectionFrameFromWorkplane, sectionMeshInFrame, sectionPlacementWorkplane, sectionPointFromFrame, sectionPointToFrame, type SectionFrame, type SectionOrientation, type SectionPlaneAxis, type SectionPlaneSettings } from "@/lib/sectionView";
 import { SECTION_CUT_FACES, type SectionCutFace } from "@/lib/sectionCaps";
 import { faceSketchLoops } from "@/lib/faceSketchOutline";
-import { FACE_SKETCH_DEPTH, MAX_SECTION_SKETCH_SEGMENTS, sectionSketchProfile } from "@/lib/sectionSketch";
+import { FACE_SKETCH_DEPTH, MAX_SECTION_SKETCH_SEGMENTS, outlineSketchProfile, sectionSketchProfile } from "@/lib/sectionSketch";
+import { workplaneOutlineLoops } from "@/lib/outlineSketch";
 import { FOOTPRINT_CUT_HEIGHT, footprintCutOffset, projectSectionPoint, SECTION_VIEW_FACE, sectionSvgDocument, sliceMeshContours } from "@/lib/sectionSvg";
 import type { AlignAxis, AlignHandleStatus, AlignSpread, AlignTarget, EdgeTreatmentFeature, EdgeTreatmentHistoryEntry, GridSize, ParametricSource, ProjectAsset, ProjectAttachment, ShapeAsset, ShapeCustomization, ShapeKind, SketchImage, SketchOperation, SketchPoint, SketchProfile, SketchRevolveSettings, SketchSegment, ShellEdges, ShellOpenings, ShellSide, SweepAnchor, WorkplaneNote, WorkplaneShape, WorkplaneWorkspaceSettings } from "@/types/layerling";
 import { type MeshData, type Cuboid, type ShapeUpdatePatch, type ManifoldSolid, MIN_SHAPE_DIMENSION, resetManifoldRuntime, cleanModelDimension, getManifoldRuntime, meshForShape, meshReachAlong, formatTriangleCount, boundsForShapes, boundsForCuboids, meshAabb, boundsForPositions, quantizedPointKey, sameShapeApartFromPlacement } from "@/lib/editorMeshCore";
@@ -12127,7 +12128,7 @@ export function LayerlingEditor({
     try {
       const built = await buildGroupedShapeOffThread([live, makeMagnetPocketHole(tool.face, spec)], workspaceSettingsRef.current.booleanTriangleLimit, geometryAbortRef.current?.signal);
       const builtPartner = partner && built.group
-        ? await buildGroupedShapeOffThread([partner.live, makeMagnetPocketHole(partner.state.face, spec)], workspaceSettingsRef.current.booleanTriangleLimit, geometryAbortRef.current?.signal)
+        ? await groupMagnetPartner(partner.live, makeMagnetPocketHole(partner.state.face, spec), (parts) => buildGroupedShapeOffThread(parts, workspaceSettingsRef.current.booleanTriangleLimit, geometryAbortRef.current?.signal))
         : null;
       if (projectInfoRef.current.projectId !== projectId || fingerprint !== projectShapesFingerprint(shapesRef.current)) {
         setThreadInsertTool(null);
@@ -15912,6 +15913,45 @@ export function LayerlingEditor({
     }
   }, [beginSketch, faceSketchAt, sketchActive]);
 
+  /**
+   * "Sketch from outline" (Discussion #2127): the outline of the objects `ids`, seen straight onto `workplane`, as a
+   * sketch lying on it, holes and all, round parts as true arcs and circles. The whole object counts, not one face
+   * and not a cut: with the workplane on the plate it is the outline from above, on a side face the view from that
+   * side. Hidden objects stay out; holes among them cut the others, as in the export.
+   */
+  const outlineSketchAt = useCallback(async (ids: readonly string[], workplane: PlacementWorkplane) => {
+    const wanted = new Set(ids);
+    const { visible } = visibleExportShapes(shapesRef.current.filter((shape) => wanted.has(shape.id)));
+    const { meshes } = await exportBodiesWithLooseHoles(visible);
+    if (meshes.length === 0) throw new Error(t("status.outlineSketchNothing"));
+    const loops = workplaneOutlineLoops(await getManifoldRuntime(), meshes, workplane);
+    if (loops.length === 0) throw new Error(t("status.outlineSketchNothing"));
+    const made = outlineSketchProfile(loops);
+    if (made.tooMany) throw new Error(t("status.sectionSketchTooMany", { count: MAX_SECTION_SKETCH_SEGMENTS }));
+    if (!made.profile) throw new Error(t("status.outlineSketchNothing"));
+    return { profile: made.profile, outlines: made.outlines, workplane };
+  }, []);
+
+  const sketchFromOutline = useCallback(async () => {
+    if (sketchActive) {
+      setNotice(t("status.sectionSketchFinishFirst"), true);
+      return;
+    }
+    const ids = selectedIdsRef.current;
+    if (ids.length === 0) {
+      setNotice(t("status.outlineSketchSelect"), true);
+      return;
+    }
+    setNotice(t("status.buildingSectionSketch"), true);
+    try {
+      const made = await outlineSketchAt(ids, placementWorkplaneRef.current);
+      beginSketch("extrude", made.profile, null, undefined, made.workplane);
+      setNotice(t("status.outlineSketchStarted", { count: made.outlines }));
+    } catch (error) {
+      setNotice(error instanceof Error ? localizedError(error.message) : t("status.sectionSketchFailed"), true);
+    }
+  }, [beginSketch, outlineSketchAt, sketchActive]);
+
   // Der Dateiimport steht weiter unten; die MCP-Aktion nimmt denselben Weg.
   const importFilesRef = useRef<((files: File[], fileHandle?: LylFileHandle, options?: { keepSvgPage?: boolean; svgWidth?: number | null; svgHeight?: number | null; keepMeshPosition?: boolean; color?: string; splitColourChanges?: boolean }) => Promise<{ importedIds: string[]; failures: Array<{ fileName: string; reason: string }>; warning?: string }>) | null>(null);
 
@@ -17388,7 +17428,7 @@ export function LayerlingEditor({
         }
         const built = await buildGroupedShapeOffThread([target, makeMagnetPocketHole(face, spec)], workspaceSettingsRef.current.booleanTriangleLimit, geometryAbortRef.current?.signal);
         const builtPartner = partner?.allowed && built.group
-          ? await buildGroupedShapeOffThread([partner.shape, makeMagnetPocketHole(partner.face, spec)], workspaceSettingsRef.current.booleanTriangleLimit, geometryAbortRef.current?.signal)
+          ? await groupMagnetPartner(partner.shape, makeMagnetPocketHole(partner.face, spec), (parts) => buildGroupedShapeOffThread(parts, workspaceSettingsRef.current.booleanTriangleLimit, geometryAbortRef.current?.signal))
           : null;
         if (projectInfoRef.current.projectId !== sourceProjectId || projectShapesFingerprint(currentShapes()) !== sourceFingerprint) {
           throw new Error("The scene changed while the pocket was made; run the command again");
@@ -19940,6 +19980,33 @@ export function LayerlingEditor({
         return { ...counts, object: mcpShapeSummary(placed) };
       }
 
+      if (command.action === "sketch_from_outline") {
+        // "Sketch from outline" (Discussion #2127): the objects' outline seen straight onto the current workplane.
+        const ids = Array.isArray(params.ids) ? params.ids.filter((id): id is string => typeof id === "string") : selectedIdsRef.current;
+        if (ids.length === 0) throw new Error("ids is required when nothing is selected");
+        const missing = ids.find((id) => !shapesRef.current.some((shape) => shape.id === id));
+        if (missing) throw new Error(`No object with id ${missing}`);
+        const height = params.height === undefined ? null : mcpNumber(params.height, 0);
+        if (height !== null && !(height > 0 && height <= 1000)) throw new Error("height must be more than 0 and at most 1000 mm");
+        if (height === null && sketchActive) throw new Error("A sketch is open in the editor: finish or cancel it first");
+        const made = await outlineSketchAt(ids, placementWorkplaneRef.current);
+        const counts = { outlines: made.outlines, segments: made.profile.segments.length };
+        if (height === null) {
+          beginSketch("extrude", made.profile, null, undefined, made.workplane);
+          setNotice(t("status.outlineSketchStarted", { count: made.outlines }));
+          return { ...counts, sketchOpened: true };
+        }
+        const extrusion = await cadShapeFromSketchProfile(made.profile, height, null);
+        const named = {
+          ...extrusion,
+          ...(typeof params.name === "string" && params.name.trim() ? { name: params.name.trim().slice(0, 60) } : {}),
+          ...(typeof params.color === "string" && params.color.trim() ? { color: params.color.trim() } : {}),
+        };
+        const placed = placeSketchShape(named, made.workplane, null);
+        commitShapes([...currentShapes(), placed], placed.id, t("status.exactSketchCreated"));
+        return { ...counts, object: mcpShapeSummary(placed) };
+      }
+
       if (command.action === "sketch_from_section") {
         // The cut's outlines as a sketch on the cut (#1022), the plane resolved as for the section SVG.
         const axisParam = params.axis === undefined ? undefined : mcpString(params.axis, "x").toLowerCase();
@@ -20226,7 +20293,7 @@ export function LayerlingEditor({
     holePatternGroup,
     alignSizeLimit,
     buildSectionSvg,
-    sectionSketchAt, faceSketchAt,
+    sectionSketchAt, faceSketchAt, outlineSketchAt,
     beginSketch,
     sketchActive,
     rebuildSketchBodyFill,
@@ -23121,6 +23188,7 @@ export function LayerlingEditor({
           workplaneMode={workplaneMode}
           faceSketchPick={faceSketchPick}
           onToggleFaceSketchTool={activateFaceSketchTool}
+          onSketchFromOutline={() => void sketchFromOutline()}
           onSketchFromFace={(workplane, shapeId, point) => void sketchFromFace(workplane, shapeId, point)}
           initialSnap={snapGrid}
           initialWorkspace={workspaceSettings}

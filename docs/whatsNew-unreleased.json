@@ -53,5 +53,22 @@
     "guide": {
       "chapter": "measuring"
     }
+  },
+  {
+    "topic": {
+      "de": "Magnete",
+      "en": "Magnets"
+    },
+    "title": {
+      "de": "Magnet-Tasche: das versteckte Gegenstück bleibt erhalten",
+      "en": "Magnet pocket: the hidden partner stays where it was"
+    },
+    "body": {
+      "de": "War das anliegende Teil versteckt, verschwand es beim Setzen der Taschen aus den versteckten Objekten, und nur sein Loch blieb sichtbar. Jetzt bekommt es seine Tasche und bleibt versteckt. In einem schon betroffenen Entwurf bringt es Gruppierung aufheben am übrig gebliebenen Loch zurück.",
+      "en": "If the part that meets the face was hidden, making the pockets took it out of the hidden objects and left only its hole showing. Now it gets its pocket and stays hidden. In a design that is already affected, Ungroup on the leftover hole brings it back."
+    },
+    "guide": {
+      "section": "magnetPocket"
+    }
   }
 ]

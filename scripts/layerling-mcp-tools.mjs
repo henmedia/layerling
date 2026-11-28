@@ -917,7 +917,7 @@ export const tools = [
   },
   {
     name: "layerling_magnet_pocket",
-    description: "Make a pocket for a round magnet in a flat face, or in the outside wall of a cylinder or tube, of a solid body - the editor's Magnet pocket tool. Figure painters set magnets into the joints of a multi-part figure so it comes apart for painting and shipping: the pocket is the magnet's diameter with gap round it and 0.2 mm deeper than the magnet, with a narrower glue well 1 mm deep below it, so the glue has room and the magnet rests on a ledge (an inverted top hat). Before cutting, the tool checks that the part has a 1 mm wall beside the pocket and its depth behind it, as layerling_thread_insert does. With partner (default true) the part that meets the face there - the other half of the joint, standing where it fits, at most 1 mm away, hidden or not - gets the same pocket facing it, so the two magnets meet; if that part has no room there it is left as it is and the answer says why. Each pocket is an ordinary hole grouped with its part (layerling_ungroup frees it). Press the magnets in so each pair attracts. Returns the pocket's measures, wall, materialDepth, allowed, partner (id, name, allowed) or partnerNote, and the objects made.",
+    description: "Make a pocket for a round magnet in a flat face, or in the outside wall of a cylinder or tube, of a solid body - the editor's Magnet pocket tool. Figure painters set magnets into the joints of a multi-part figure so it comes apart for painting and shipping: the pocket is the magnet's diameter with gap round it and 0.2 mm deeper than the magnet, with a narrower glue well 1 mm deep below it, so the glue has room and the magnet rests on a ledge (an inverted top hat). Before cutting, the tool checks that the part has a 1 mm wall beside the pocket and its depth behind it, as layerling_thread_insert does. With partner (default true) the part that meets the face there - the other half of the joint, standing where it fits, at most 1 mm away, hidden or not (a hidden one stays hidden) - gets the same pocket facing it, so the two magnets meet; if that part has no room there it is left as it is and the answer says why. Each pocket is an ordinary hole grouped with its part (layerling_ungroup frees it). Press the magnets in so each pair attracts. Returns the pocket's measures, wall, materialDepth, allowed, partner (id, name, allowed) or partnerNote, and the objects made.",
     inputSchema: {
       ...editorTargetSchema,
       properties: {
@@ -2654,6 +2654,20 @@ export const tools = [
         id: { type: "string", description: "The object whose side is sketched." },
         face: { type: "string", enum: ["top", "bottom", "left", "right", "front", "back"], description: "Which side of the object, in its own frame. Defaults to top." },
         height: { type: "number", description: "Build the body at once, this many mm out of the side (more than 0, at most 1000). Left out, the sketch opens in the editor instead." },
+        name: { type: "string", description: "Name of the new body (with height)." },
+        color: { type: "string", description: "Colour of the new body (with height)." },
+      },
+    },
+  },
+  {
+    name: "layerling_sketch_from_outline",
+    description: "Make a sketch from the outline of whole objects seen straight onto the current workplane, like \"Sketch from outline\" next to the workplane button in the editor (Discussion #2127, \"project\" in other CAD programs): everything of the objects that shows when you look along the workplane's normal - its silhouette, holes that go right through included - becomes the lines of a new extruded sketch lying on the workplane. Not one face and not a cut: with the workplane on the plate it is the outline from above, with it on a side face (layerling_set_workplane) the view from that side. Several objects give one joined outline; hidden objects stay out, and holes among the ids cut the others as in the export. Round parts come back as true arcs and circles, free curves as arcs within 0.01 mm. ids defaults to the selection. With height (mm) the body is built at once on the workplane and returned as object; without it the sketch opens in the editor to be changed and finished by hand (fails while another sketch is open). Returns outlines, segments and object or sketchOpened. Fails with a message when nothing gives an outline or it has more than 2500 lines and curves.",
+    inputSchema: {
+      ...editorTargetSchema,
+      properties: {
+        ...editorTargetSchema.properties,
+        ids: { type: "array", items: { type: "string" }, description: "The objects whose outline is taken. Defaults to the selection." },
+        height: { type: "number", description: "Build the body at once, this many mm out of the workplane (more than 0, at most 1000). Left out, the sketch opens in the editor instead." },
         name: { type: "string", description: "Name of the new body (with height)." },
         color: { type: "string", description: "Colour of the new body (with height)." },
       },

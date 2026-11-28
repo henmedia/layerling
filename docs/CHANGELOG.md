@@ -6,6 +6,10 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+### Magnets
+
+- **Magnet pocket: a hidden partner is no longer swallowed (#2218, reported by @patrickbrintn):** The guide says to hide the part that covers the face, and it still gets its pocket. It was grouped with its hole while still hidden, and a hidden part is left out of a group's cut, so the result was a shown group of the hole alone with the part tucked inside it. The part is now cut as if shown and the finished group stays hidden. The same goes for the MCP tool `layerling_magnet_pocket`. In an affected design, Ungroup on the leftover hole brings the part back as a hidden object.
+
 ### Measuring
 
 - **Tape measure: a diameter stays when the hole is resized (Discussion #2213, wished by @BigToyBox):** A measured point was dropped as soon as it no longer lay on an edge of its body, so changing a group's hole diameter removed the Ø on every changed hole. A whole round edge is now looked for again round the same middle and in the same plane, and the measurement moves onto it and shows the new value. With two such circles it takes the one clearly nearest in size, and drops the measurement when it cannot tell. A single point on a rim, without the whole edge, is still dropped when the rim moves.
