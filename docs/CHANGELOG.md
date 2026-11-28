@@ -6,6 +6,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+## 1.181.0
+
 ### Building with an AI
 
 - **MCP: an AI needs far fewer tokens:** The AI guide (`SKILL.md`) is a short guide to the workflow with a line for every tool, 19,800 characters instead of 183,000; what only it said about a tool moved into that tool's description. The editor fields every tool repeats are described in a few words. In four test builds with Claude Code (box with lid, bolt and nut, Gridfinity bin, sign) loading the guide took about 11,000 tokens instead of 71,000, and the context at the end of a build was about 55,000 to 60,000 tokens smaller; all four parts came out as before. A test now limits the size of the guide and the tool descriptions.
