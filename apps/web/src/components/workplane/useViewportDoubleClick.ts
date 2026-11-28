@@ -64,6 +64,18 @@ export function viewCentreAt(state: ThreeState, clientX: number, clientY: number
 }
 
 /**
+ * Where "Paste here" and Ctrl+Shift+V set the pasted parts (Discussion #2203): the drawn workplane, moved so its
+ * origin is the spot under the pointer - beside the plate too, as on the other plates. Null where the ray runs along
+ * the plane or meets it out of reach.
+ */
+export function pasteWorkplaneAt(state: ThreeState, clientX: number, clientY: number, drawn: PlacementWorkplane): PlacementWorkplane | null {
+  aimPickRay(state, clientX, clientY);
+  const point = workplanePointOnRay(state.raycaster.ray, drawn);
+  if (!point || point.distanceTo(state.controls.target) > CAMERA_MAX_DISTANCE) return null;
+  return { ...drawn, origin: { x: point.x, y: point.y, z: point.z } };
+}
+
+/**
  * Listens for double clicks on the 3D view. Returns the spot where the last left press on empty
  * space began a selection frame; the view's pointer handler sets it, and clears it for any other
  * press, so a double click meant for a tool (the tape measure, a note, a pick) never moves the view.

@@ -34,7 +34,7 @@ layerling 是一款直接在瀏覽器中執行的 3D 列印設計程式。你用
 
 ### 貼上
 
-{{ui:editor.tool.paste}}（[[Ctrl]]+[[V]]）會把用 {{ui:editor.tool.copy}} 複製的內容加入設計。{{ui:common.duplicate}} 則一步完成複製與貼上。 貼上時，每個零件會放在原位置稍旁邊一點。來自其他程式的零件可能落在離平台很遠的地方，為此設定中 {{ui:workspace.controls}} 下有 {{ui:workspace.pasteCentered}}：貼上時，這些零件會一起放到工作平面中央並落在上面。
+{{ui:editor.tool.paste}}（[[Ctrl]]+[[V]]）會把用 {{ui:editor.tool.copy}} 複製的內容加入設計。{{ui:common.duplicate}} 則一步完成複製與貼上。 貼上時，每個零件會放在原位置稍旁邊一點。來自其他程式的零件可能落在離平台很遠的地方，為此設定中 {{ui:workspace.controls}} 下有 {{ui:workspace.pasteCentered}}：貼上時，這些零件會一起放到工作平面中央並落在上面。要貼上到某個位置，在那裡按右鍵並選擇 {{ui:contextMenu.pasteHere}}，或把指標指向那裡並按 [[Ctrl]]+[[Shift]]+[[V]]。各零件會一起以中心對準該位置，並立在工作平面上。
 
 ### 刪除
 

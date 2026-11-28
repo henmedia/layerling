@@ -3326,6 +3326,7 @@ export const MESSAGES_PT_BR: Partial<Record<MessageKey, string>> = {
   "shortcuts.copy": "Copiar",
   "shortcuts.cut": "Recortar",
   "shortcuts.paste": "Colar",
+  "shortcuts.pasteHere": "Colar no ponteiro",
   "shortcuts.duplicate": "Duplicar",
   "shortcuts.undo": "Desfazer",
   "shortcuts.redo": "Refazer",
@@ -4533,6 +4534,7 @@ export const MESSAGES_PT_BR: Partial<Record<MessageKey, string>> = {
 
   "contextMenu.label": "Comandos para a seleção",
   "contextMenu.paste": "Colar",
+  "contextMenu.pasteHere": "Colar aqui",
   "contextMenu.selectAll": "Selecionar tudo",
   "contextMenu.selectMultiple": "Selecionar vários",
   "contextMenu.selectOther": "Selecionar outro…",

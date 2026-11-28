@@ -49,5 +49,22 @@
       "de": "Mesh vereinfachen konnte einen geschlossenen Körper an einzelnen Stellen falten: zwei Dreiecke übereinander, mit einer Kante zwischen vier Dreiecken. Versatz, Aushöhlen und die anderen Werkzeuge lehnten ihn dann als offen ab. Solche Falten werden jetzt entfernt.\n\nEin Mesh mit Dreiecken ohne Fläche bricht bei einer Anzahl knapp unter der vollen nicht mehr mit „Assertion failed“ ab. Lässt sich eine Anzahl doch nicht berechnen, sagt das Fenster das, statt weiter „rechnet…“ zu zeigen, und ein leeres Feld behält seine Zahl.",
       "en": "Simplify mesh could fold a closed body over in places: two triangles on top of each other, with an edge between four triangles. Offset, Hollow and the other tools then refused it as open. Those folds are now taken out.\n\nA mesh with triangles without area no longer fails with \"Assertion failed\" at a count just below the full one. If a count still can't be worked out, the panel says so instead of staying at \"working…\", and a field left empty keeps its number."
     }
+  },
+  {
+    "topic": {
+      "de": "Einfügen",
+      "en": "Paste"
+    },
+    "title": {
+      "de": "Hier einfügen",
+      "en": "Paste here"
+    },
+    "body": {
+      "de": "Ein Rechtsklick in der 3D-Ansicht bietet jetzt „Hier einfügen“, und Strg+Umschalt+V fügt dort ein, wo der Mauszeiger über der Ansicht steht. Die Teile kommen zusammen mit ihrer Mitte an diese Stelle und stehen auf der Arbeitsebene.\n\nStrg+V legt jedes Teil weiter ein Stück neben seine alte Stelle.",
+      "en": "A right-click in the 3D view now offers \"Paste here\", and Ctrl+Shift+V pastes where the pointer stands over the view. The parts come together with their middle to that spot and stand on the workplane.\n\nCtrl+V still puts each part a little beside where it was."
+    },
+    "guide": {
+      "chapter": "start"
+    }
   }
 ]

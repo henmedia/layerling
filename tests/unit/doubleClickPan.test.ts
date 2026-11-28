@@ -1,9 +1,11 @@
 import * as THREE from "three";
 import { describe, expect, it } from "vitest";
 import { panCameraTo, stepCameraTurn, type CameraRig } from "@/components/workplane/cameraRig";
-import { nearestWorkplanePoint, viewCentreAt, workplanePointOnRay } from "@/components/workplane/useViewportDoubleClick";
+import { nearestWorkplanePoint, pasteWorkplaneAt, viewCentreAt, workplanePointOnRay } from "@/components/workplane/useViewportDoubleClick";
 import type { ThreeState } from "@/components/workplane/ViewportOverlays";
 import { RENDER_LAYER_SHAPES } from "@/components/workplane/viewportPicking";
+import { meshAabb } from "@/lib/editorMeshCore";
+import { pasteCenteringShift } from "@/lib/pasteCentering";
 import { horizontalPlacementWorkplane, type PlacementWorkplane } from "@/lib/placementWorkplane";
 import { pivotSlide, pivotSlidePoint, VIEW_CUBE_TURN_MS } from "@/lib/viewCubeTransition";
 
@@ -123,5 +125,26 @@ describe("Centre the view here, from the right-click menu (Discussion #2198)", (
     const state = scene(new THREE.Plane(new THREE.Vector3(-1, 0, 0), 25));
     const at = screenOf(state, 30, 0);
     expect(viewCentreAt(state, at.x, at.y, flat, 256, 256)?.y).toBeCloseTo(0, 6);
+  });
+  // Discussion #2203: "Paste here" and Ctrl+Shift+V set the parts on the workplane under the pointer.
+  it("pastes onto the workplane under the pointer, through a body too", () => {
+    const state = scene();
+    const at = screenOf(state, 30, 0);
+    const workplane = pasteWorkplaneAt(state, at.x, at.y, flat)!;
+    expect([workplane.origin.x, workplane.origin.y, workplane.origin.z].map((v) => Math.round(v * 1e6) / 1e6)).toEqual([30, 0, 0]);
+    const part = { id: "a", name: "a", kind: "box", color: "#ff0000", x: -200, z: 150, elevation: 40, size: 20, width: 20, depth: 10, height: 6, rotation: 0 } as const;
+    const shift = pasteCenteringShift([part], workplane)!;
+    const moved = meshAabb({ ...part, x: part.x + shift.x, z: part.z + shift.z, elevation: part.elevation + shift.y });
+    expect((moved.minX + moved.maxX) / 2).toBeCloseTo(30, 6);
+    expect((moved.minZ + moved.maxZ) / 2).toBeCloseTo(0, 6);
+    expect(moved.minY).toBeCloseTo(0, 6);
+  });
+
+  it("pastes beside the plate too", () => {
+    const state = scene();
+    const at = screenOf(state, -45, 40);
+    const workplane = pasteWorkplaneAt(state, at.x, at.y, flat)!;
+    expect(workplane.origin.x).toBeCloseTo(-45, 6);
+    expect(workplane.origin.z).toBeCloseTo(40, 6);
   });
 });
