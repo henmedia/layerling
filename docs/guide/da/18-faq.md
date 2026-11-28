@@ -242,6 +242,12 @@ Mere: [Redigering af en gruppe](chapter:solids-and-holes#redigering-af-en-gruppe
 
 Mere: [Se tilbage: historikvisningen](chapter:select-and-arrange#se-tilbage-historikvisningen)
 
+### Hvordan sætter jeg et hul midt i en trekant?
+
+{{ui:editor.tool.align}} centrerer efter rammen om en form. På en trekant er midten af den ramme ikke det punkt, der ligger lige langt fra alle tre hjørner, og det er dér, en aksel eller skrue skal sidde. For en {{ui:shape.polygon}} med tre lige lange sider: centrér hullet med {{ui:editor.tool.align}} fra venstre mod højre og forfra og bagud, og flyt det så {{ui:prop.length}} divideret med 6 mod den flade side, der løber langs {{ui:prop.width}}. Gør det, før du drejer trekanten. De tre sider er lige lange, når {{ui:prop.length}} er {{ui:prop.width}} gange 0,866: med en bredde på 30 mm giver det en længde på 25,98 mm, og hullet flyttes 4,33 mm.
+
+Mere: [Placering og justering af former](chapter:shapes)
+
 ## Print og eksport
 
 ### STL, 3MF, OBJ eller STEP: hvilken skal jeg vælge?

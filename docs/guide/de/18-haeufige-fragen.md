@@ -242,6 +242,12 @@ Mehr dazu: [Eine Gruppe bearbeiten](chapter:koerper-und-aussparungen#eine-gruppe
 
 Mehr dazu: [Zurückschauen: die Verlaufsansicht](chapter:auswaehlen-und-anordnen#zurueckschauen-die-verlaufsansicht)
 
+### Wie setze ich ein Loch in die Mitte eines Dreiecks?
+
+{{ui:editor.tool.align}} richtet nach dem Rahmen um eine Form aus. Beim Dreieck ist die Mitte dieses Rahmens nicht der Punkt, der von allen drei Ecken gleich weit entfernt ist, und dort gehört eine Welle oder Schraube hin. Bei einem {{ui:shape.polygon}} mit drei gleich langen Seiten: Zentriere das Loch mit {{ui:editor.tool.align}} von links nach rechts und von vorn nach hinten, und verschiebe es dann um {{ui:prop.length}} geteilt durch 6 zu der flachen Seite, die entlang der {{ui:prop.width}} läuft. Tu das, bevor du das Dreieck drehst. Alle drei Seiten sind gleich lang, wenn die {{ui:prop.length}} das 0,866-Fache der {{ui:prop.width}} ist: Bei 30 mm Breite ist das eine Länge von 25,98 mm, und das Loch wandert 4,33 mm.
+
+Mehr dazu: [Formen setzen und einstellen](chapter:formen)
+
 ## Drucken und Export
 
 ### STL, 3MF, OBJ oder STEP: Was nehme ich?

@@ -242,6 +242,12 @@ Nyisd meg az előzménynézetet, húzd a csúszkát arra az állapotra, amelyben
 
 Bővebben: [Visszatekintés: az előzménynézet](chapter:select-and-arrange#visszatekintes-az-elozmenynezet)
 
+### Hogyan teszek lyukat egy háromszög közepére?
+
+Az {{ui:editor.tool.align}} az alakzatot körülvevő keret szerint igazít középre. Háromszögnél ennek a keretnek a közepe nem az a pont, amely mindhárom csúcstól egyforma messze van, pedig oda való a tengely vagy a csavar. Három egyenlő oldalú {{ui:shape.polygon}} esetén: igazítsd a lyukat az {{ui:editor.tool.align}} eszközzel balról jobbra és elölről hátra középre, majd told el a(z) {{ui:prop.length}} hatodával az egyenes oldal felé, amely a(z) {{ui:prop.width}} mentén fut. Ezt még a háromszög elforgatása előtt tedd meg. A három oldal akkor egyenlő, ha a(z) {{ui:prop.length}} a(z) {{ui:prop.width}} 0,866-szorosa: 30 mm szélességnél a hossz 25,98 mm, és a lyuk 4,33 mm-t mozdul.
+
+Bővebben: [Alakzatok elhelyezése és beállítása](chapter:shapes)
+
 ## Nyomtatás és exportálás
 
 ### STL, 3MF, OBJ vagy STEP: melyiket válasszam?

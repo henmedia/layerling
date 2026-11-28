@@ -242,6 +242,12 @@ Otwórz widok historii, przesuń suwak na stan, w którym ta część jeszcze by
 
 Więcej: [Spojrzenie wstecz: widok historii](chapter:select-and-arrange#spojrzenie-wstecz-widok-historii)
 
+### Jak umieścić otwór na środku trójkąta?
+
+{{ui:editor.tool.align}} centruje według ramki otaczającej kształt. W trójkącie środek tej ramki nie jest punktem równo oddalonym od wszystkich trzech rogów, a właśnie tam powinien trafić wałek lub śruba. Dla kształtu {{ui:shape.polygon}} o trzech równych bokach: wyśrodkuj otwór za pomocą {{ui:editor.tool.align}} od lewej do prawej i od przodu do tyłu, a potem przesuń go o {{ui:prop.length}} podzielone przez 6 w stronę płaskiego boku biegnącego wzdłuż wymiaru {{ui:prop.width}}. Zrób to, zanim obrócisz trójkąt. Boki są równe, gdy {{ui:prop.length}} to {{ui:prop.width}} razy 0,866: przy szerokości 30 mm długość wynosi 25,98 mm, a otwór przesuwa się o 4,33 mm.
+
+Więcej: [Umieszczanie i dopasowywanie kształtów](chapter:shapes)
+
 ## Druk i eksport
 
 ### STL, 3MF, OBJ czy STEP: co wybrać?

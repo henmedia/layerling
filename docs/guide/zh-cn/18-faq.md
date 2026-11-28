@@ -242,6 +242,12 @@ STL、OBJ 和 3MF 只带来三角形，而边缘工具只能处理最多 4,000 �
 
 更多：[回看：历史记录视图](chapter:select-and-arrange#looking-back-the-history-view)
 
+### 怎样在三角形正中间开孔？
+
+{{ui:editor.tool.align}}是按包住形状的外框来居中的。对三角形来说，这个外框的中心并不是到三个角距离相等的点，而轴或螺丝正应该放在那一点。对于三条边相等的{{ui:shape.polygon}}：先用{{ui:editor.tool.align}}让孔在左右和前后方向居中，再把孔朝沿{{ui:prop.width}}方向的那条平边移动{{ui:prop.length}}除以 6 的距离。请在旋转三角形之前完成。当{{ui:prop.length}}等于{{ui:prop.width}}乘以 0.866 时三条边相等：宽 30 mm 时长为 25.98 mm，孔移动 4.33 mm。
+
+更多：[放置与调整形状](chapter:shapes)
+
 ## 打印与导出
 
 ### STL、3MF、OBJ 还是 STEP：该选哪个？

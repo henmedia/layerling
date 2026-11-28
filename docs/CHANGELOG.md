@@ -6,6 +6,10 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+### Guide
+
+- **Frequent questions: a hole in the middle of a triangle:** New answer in every guide language: Align goes by the box around a shape, and on a triangle with equal sides the point equally far from the corners lies a sixth of its length nearer the flat side. Asked in the Facebook group.
+
 ### Sketch
 
 - **Sketch: the zero lines in red and green:** Both had the grid's colour, only a little wider, and got lost in some colour schemes. With **Axis arrows** on (as it is to begin with), the line across is red for X and the one up green for Y, as on the 3D workplane, in every theme. Wished by Making Layers.
