@@ -246,7 +246,7 @@ Meer: [Terugkijken: de geschiedenisweergave](chapter:selecteren-en-schikken#teru
 
 {{ui:editor.tool.align}} lijnt uit op het kader om een vorm. Bij een driehoek is het midden van dat kader niet het punt dat even ver van alle drie de hoeken ligt, en daar hoort een as of schroef. Voor een {{ui:shape.polygon}} met drie even lange zijden: centreer het gat met {{ui:editor.tool.align}} van links naar rechts en van voor naar achter, en schuif het dan over {{ui:prop.length}} gedeeld door 6 naar de vlakke zijde die langs {{ui:prop.width}} loopt. Doe dit voordat je de driehoek draait. De drie zijden zijn even lang als {{ui:prop.length}} gelijk is aan {{ui:prop.width}} maal 0,866: bij een breedte van 30 mm is dat een lengte van 25,98 mm, en het gat schuift 4,33 mm op.
 
-Meer: [Vormen plaatsen en aanpassen](chapter:vormen)
+Meer: [Vormen plaatsen en aanpassen](chapter:vormen#een-vorm-toevoegen)
 
 ## Printen en exporteren
 

@@ -246,7 +246,7 @@ Mer: [Se bakåt: historikvyn](chapter:select-and-arrange#se-bakat-historikvyn)
 
 {{ui:editor.tool.align}} centrerar efter ramen runt en form. På en triangel är mitten av den ramen inte den punkt som ligger lika långt från alla tre hörnen, och det är där en axel eller skruv ska sitta. För en {{ui:shape.polygon}} med tre lika långa sidor: centrera hålet med {{ui:editor.tool.align}} från vänster till höger och framifrån och bakåt, och flytta det sedan {{ui:prop.length}} delat med 6 mot den plana sida som går längs {{ui:prop.width}}. Gör det innan du vrider triangeln. De tre sidorna är lika långa när {{ui:prop.length}} är {{ui:prop.width}} gånger 0,866: med 30 mm bredd blir längden 25,98 mm, och hålet flyttas 4,33 mm.
 
-Mer: [Placera och anpassa former](chapter:shapes)
+Mer: [Placera och anpassa former](chapter:shapes#laegga-till-en-form)
 
 ## Utskrift och export
 

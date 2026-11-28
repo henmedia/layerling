@@ -246,7 +246,7 @@ Mais informações: [Olhar para trás: a vista do histórico](chapter:select-and
 
 {{ui:editor.tool.align}} centra pela caixa em volta de uma forma. Num triângulo, o meio dessa caixa não é o ponto que está à mesma distância dos três cantos, que é onde fica um veio ou um parafuso. Para um {{ui:shape.polygon}} com três lados iguais: centre o furo com {{ui:editor.tool.align}} da esquerda para a direita e da frente para trás, e depois mova-o {{ui:prop.length}} a dividir por 6 na direção do lado reto que acompanha {{ui:prop.width}}. Faça isto antes de rodar o triângulo. Os três lados são iguais quando {{ui:prop.length}} é {{ui:prop.width}} vezes 0,866: com 30 mm de largura, o comprimento é 25,98 mm e o furo move-se 4,33 mm.
 
-Mais informações: [Formas](chapter:shapes)
+Mais informações: [Formas](chapter:shapes#adding-a-shape)
 
 ## Impressão e exportação
 

@@ -246,7 +246,7 @@ Per saperne di più: [Rivedere la cronologia](chapter:select-and-arrange#riveder
 
 {{ui:editor.tool.align}} centra in base al riquadro che racchiude una forma. In un triangolo, il centro di quel riquadro non è il punto alla stessa distanza dai tre vertici, dove va un albero o una vite. Per un {{ui:shape.polygon}} con tre lati uguali: centra il foro con {{ui:editor.tool.align}} da sinistra a destra e da davanti a dietro, poi spostalo di {{ui:prop.length}} diviso 6 verso il lato piatto che corre lungo {{ui:prop.width}}. Fallo prima di ruotare il triangolo. I tre lati sono uguali quando {{ui:prop.length}} è {{ui:prop.width}} per 0,866: con una larghezza di 30 mm la lunghezza è 25,98 mm e il foro si sposta di 4,33 mm.
 
-Per saperne di più: [Inserire e modificare le forme](chapter:shapes)
+Per saperne di più: [Inserire e modificare le forme](chapter:shapes#aggiungere-una-forma)
 
 ## Stampa ed esportazione
 

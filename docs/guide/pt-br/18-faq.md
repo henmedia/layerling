@@ -246,7 +246,7 @@ Saiba mais: [Olhando para trás: a visualização do histórico](chapter:select-
 
 {{ui:editor.tool.align}} centraliza pela caixa ao redor de uma forma. Num triângulo, o meio dessa caixa não é o ponto que fica à mesma distância dos três cantos, que é onde vai um eixo ou um parafuso. Para um {{ui:shape.polygon}} com três lados iguais: centralize o furo com {{ui:editor.tool.align}} da esquerda para a direita e da frente para trás, depois mova-o {{ui:prop.length}} dividido por 6 em direção ao lado reto que acompanha {{ui:prop.width}}. Faça isso antes de girar o triângulo. Os três lados são iguais quando {{ui:prop.length}} é {{ui:prop.width}} vezes 0,866: com 30 mm de largura, o comprimento é 25,98 mm e o furo se move 4,33 mm.
 
-Saiba mais: [Formas](chapter:shapes)
+Saiba mais: [Formas](chapter:shapes#adding-a-shape)
 
 ## Impressão e exportação
 

@@ -246,7 +246,7 @@ STL、OBJ 和 3MF 只帶來三角形，而邊緣工具只能處理最多 4,000 �
 
 {{ui:editor.tool.align}}是依照包住形狀的外框來置中的。對三角形來說，這個外框的中心並不是到三個角距離相等的點，而軸或螺絲正應該放在那一點。對於三邊相等的{{ui:shape.polygon}}：先用{{ui:editor.tool.align}}讓孔在左右和前後方向置中，再把孔朝沿{{ui:prop.width}}方向的那條平邊移動{{ui:prop.length}}除以 6 的距離。請在旋轉三角形之前完成。當{{ui:prop.length}}等於{{ui:prop.width}}乘以 0.866 時三邊相等：寬 30 mm 時長為 25.98 mm，孔移動 4.33 mm。
 
-更多：[放置與調整形狀](chapter:shapes)
+更多：[放置與調整形狀](chapter:shapes#adding-a-shape)
 
 ## 列印與匯出
 

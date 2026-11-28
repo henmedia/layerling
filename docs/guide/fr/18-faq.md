@@ -246,7 +246,7 @@ Pour en savoir plus : [Rétrospective : la vue historique](chapter:select-and-a
 
 {{ui:editor.tool.align}} centre d'après le cadre qui entoure une forme. Sur un triangle, le milieu de ce cadre n'est pas le point situé à égale distance des trois sommets, là où doit passer un axe ou une vis. Pour un {{ui:shape.polygon}} à trois côtés égaux : centrez le trou avec {{ui:editor.tool.align}} de gauche à droite et d'avant en arrière, puis déplacez-le de {{ui:prop.length}} divisé par 6 vers le côté plat qui suit {{ui:prop.width}}. Faites-le avant de tourner le triangle. Les trois côtés sont égaux quand {{ui:prop.length}} vaut {{ui:prop.width}} multiplié par 0,866 : pour une largeur de 30 mm, cela donne une longueur de 25,98 mm, et le trou se déplace de 4,33 mm.
 
-Pour en savoir plus : [Placer et ajuster les formes](chapter:shapes)
+Pour en savoir plus : [Placer et ajuster les formes](chapter:shapes#ajouter-une-forme)
 
 ## Impression et export
 

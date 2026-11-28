@@ -246,7 +246,7 @@ More: [Looking back: the history view](chapter:select-and-arrange#looking-back-t
 
 {{ui:editor.tool.align}} centres on the box around a shape. On a triangle, the middle of that box is not the point that is the same distance from all three corners, which is where a shaft or a screw belongs. For a {{ui:shape.polygon}} with three equal sides, centre the hole with {{ui:editor.tool.align}} left to right and front to back, then move it by {{ui:prop.length}} divided by 6 towards the flat side that runs along {{ui:prop.width}}. Do this before you turn the triangle. All three sides are equal when {{ui:prop.length}} is {{ui:prop.width}} times 0.866: with a width of 30 mm that is a length of 25.98 mm, and the hole moves 4.33 mm.
 
-More: [Placing and adjusting shapes](chapter:shapes)
+More: [Placing and adjusting shapes](chapter:shapes#adding-a-shape)
 
 ## Printing and export
 

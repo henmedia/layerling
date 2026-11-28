@@ -246,7 +246,7 @@ Více: [Prohlížení historie](chapter:select-and-arrange#prohlizeni-historie)
 
 {{ui:editor.tool.align}} centruje podle rámečku kolem tvaru. U trojúhelníku není střed tohoto rámečku bodem stejně vzdáleným od všech tří rohů, a právě tam patří hřídel nebo šroub. Pro {{ui:shape.polygon}} se třemi stejnými stranami: vycentrujte díru pomocí {{ui:editor.tool.align}} zleva doprava a zepředu dozadu a potom ji posuňte o {{ui:prop.length}} děleno 6 směrem k rovné straně, která vede podél rozměru {{ui:prop.width}}. Udělejte to dřív, než trojúhelník otočíte. Všechny tři strany jsou stejné, když {{ui:prop.length}} je {{ui:prop.width}} krát 0,866: při šířce 30 mm je délka 25,98 mm a díra se posune o 4,33 mm.
 
-Více: [Vkládání a úpravy tvarů](chapter:shapes)
+Více: [Vkládání a úpravy tvarů](chapter:shapes#pridani-tvaru)
 
 ## Tisk a export
 
