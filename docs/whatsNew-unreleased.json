@@ -6,11 +6,13 @@
     },
     "title": {
       "de": "Skizze: Nulllinien in Rot und Grün",
-      "en": "Sketch: the zero lines in red and green"
+      "en": "Sketch: the zero lines in red and green",
+      "da": "Skitse: nul-linjerne i rødt og grønt"
     },
     "body": {
       "de": "In der Skizze hatten die beiden Nulllinien die Farbe des Rasters und gingen darin leicht unter. Jetzt sind sie wie auf der Arbeitsebene rot (X) und grün (Y), solange „Achsenpfeile“ in den Einstellungen an ist.",
-      "en": "In the sketch, the two zero lines had the grid's colour and were easy to lose in it. Now they are red (X) and green (Y) as on the workplane, as long as \"Axis arrows\" is on in the settings."
+      "en": "In the sketch, the two zero lines had the grid's colour and were easy to lose in it. Now they are red (X) and green (Y) as on the workplane, as long as \"Axis arrows\" is on in the settings.",
+      "da": "I skitsen havde de to nul-linjer gitterets farve og var lette at miste i det. Nu er de røde (X) og grønne (Y) som på arbejdsplanen, så længe \"Aksepile\" er slået til i indstillingerne."
     },
     "guide": {
       "chapter": "view"
@@ -23,14 +25,16 @@
     },
     "title": {
       "de": "Eigene Einrastraster in deiner Reihenfolge",
-      "en": "Custom snap grids in your own order"
+      "en": "Custom snap grids in your own order",
+      "da": "Egne snapgitre i din egen rækkefølge"
     },
     "guide": {
       "section": "settingsMeasurement"
     },
     "body": {
       "de": "Die eigenen Einrastraster in den Einstellungen lassen sich jetzt ordnen: Zieh eines am Griff davor, oder verschieb es mit den Pfeilen daneben. „Nach Größe sortieren“ ordnet alle auf einmal von klein nach groß.\n\nDas Rastermenü zeigt sie in dieser Reihenfolge, wie bisher nach den festen Schritten.",
-      "en": "Your custom snap grids in the settings can now be put in order: drag one by the grip in front of it, or move it with the arrows beside it. \"Sort by size\" puts them all from small to large at once.\n\nThe snap menu lists them in that order, after the standard steps as before."
+      "en": "Your custom snap grids in the settings can now be put in order: drag one by the grip in front of it, or move it with the arrows beside it. \"Sort by size\" puts them all from small to large at once.\n\nThe snap menu lists them in that order, after the standard steps as before.",
+      "da": "Dine egne snapgitre i indstillingerne kan nu sættes i rækkefølge: træk et i grebet foran det, eller flyt det med pilene ved siden af. \"Sortér efter størrelse\" sætter dem alle fra små til store på én gang.\n\nSnap-menuen viser dem i den rækkefølge, efter standardtrinene som før."
     }
   }
 ]
