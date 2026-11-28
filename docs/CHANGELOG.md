@@ -8,6 +8,7 @@ code still carries it - so a lower number further down is older, not newer.
 
 ### Translations
 
+- **Danish (PR #2215, by @Henrikth12):** 26 release-note cards in Danish: those of 1.181.0 and 1.180.1, 11 of 1.180.0 and the two first cards of the next release.
 - **Arabic (PR #2214, by @sevagjb):** The release notes of 1.169.0 to 1.181.0 in Arabic with their topic names, 37 corrections to the interface texts (latch, pin, fillet, shaped pocket, honeycomb and finger scoop, each now with one term), the same terms in chapters 3, 4 and 9 of the guide, and the README.
 
 ### Groups
