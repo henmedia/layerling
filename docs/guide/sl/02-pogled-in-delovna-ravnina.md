@@ -173,7 +173,7 @@ Skicirni pogled ima lastne barve: {{ui:workspace.sketchBackground}} za okno okol
 
 ### Videz: puščice osi in robne črte
 
-{{ui:workspace.showAxes}} (sprva vklopljeno) nariše v zadnjem levem kotu plošče tri puščice: **X** rdeče v desno, **Y** zeleno nazaj in **Z** modro navzgor, tako kot štejejo polja za lego. To je pravilo desne roke, ki ga uporabljajo tudi Tinkercad, CAD-programi in rezalniki. Če delovna ravnina leži na ploskvi, se puščice premaknejo z njo. Tu jih izklopiš, če te motijo. Dokler so puščice vklopljene, ima tudi sredinski križ mreže njihove barve: črta vzdolž X rdečo, črta vzdolž Y zeleno, tako da tudi pri majhnem delu takoj vidite, kam gre katera os.
+{{ui:workspace.showAxes}} (sprva vklopljeno) nariše v zadnjem levem kotu plošče tri puščice: **X** rdeče v desno, **Y** zeleno nazaj in **Z** modro navzgor, tako kot štejejo polja za lego. To je pravilo desne roke, ki ga uporabljajo tudi Tinkercad, CAD-programi in rezalniki. Če delovna ravnina leži na ploskvi, se puščice premaknejo z njo. Tu jih izklopiš, če te motijo. Dokler so puščice vklopljene, ima tudi sredinski križ mreže njihove barve: črta vzdolž X rdečo, črta vzdolž Y zeleno, tako da tudi pri majhnem delu takoj vidite, kam gre katera os. Tudi v skici imata ničelni črti ti barvi.
 
 {{ui:workspace.edgeLines}} nariše na vsakem telesu obrisno črto v barvi {{ui:workspace.edgeColor}} (sprva črno, kot v Tinkercadu): to pomaga, ko se temne barve zlijejo. Sprva je izklopljeno, zelo veliki uvoženi modeli (mreže) pa so izvzeti.
 

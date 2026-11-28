@@ -174,7 +174,7 @@ Widok szkicu ma własne kolory: {{ui:workspace.sketchBackground}} dla okna wokó
 
 ### Wygląd: strzałki osi i linie krawędzi
 
-{{ui:workspace.showAxes}} (domyślnie włączone) rysuje trzy strzałki w lewym tylnym narożniku płyty: **X** na czerwono w prawo, **Y** na zielono do tyłu i **Z** na niebiesko w górę, tak jak liczą pola pozycji. To reguła prawej dłoni, której używają też Tinkercad, programy CAD i slicery. Gdy płaszczyzna robocza leży na ścianie, strzałki podążają za nią. Jeśli przeszkadzają, wyłącz je tutaj. Dopóki strzałki są włączone, krzyż środkowy siatki też przyjmuje ich kolory: linia wzdłuż X jest czerwona, a wzdłuż Y zielona, więc nawet przy małej części od razu widać, w którą stronę biegnie każda oś.
+{{ui:workspace.showAxes}} (domyślnie włączone) rysuje trzy strzałki w lewym tylnym narożniku płyty: **X** na czerwono w prawo, **Y** na zielono do tyłu i **Z** na niebiesko w górę, tak jak liczą pola pozycji. To reguła prawej dłoni, której używają też Tinkercad, programy CAD i slicery. Gdy płaszczyzna robocza leży na ścianie, strzałki podążają za nią. Jeśli przeszkadzają, wyłącz je tutaj. Dopóki strzałki są włączone, krzyż środkowy siatki też przyjmuje ich kolory: linia wzdłuż X jest czerwona, a wzdłuż Y zielona, więc nawet przy małej części od razu widać, w którą stronę biegnie każda oś. Także w szkicu obie linie zerowe przyjmują te kolory.
 
 {{ui:workspace.edgeLines}} rysuje obrys na każdej bryle w kolorze {{ui:workspace.edgeColor}} (na początek czarnym, jak w Tinkercadzie). Pomaga, gdy ciemne kolory zlewają się ze sobą. Domyślnie jest wyłączone, a bardzo duże zaimportowane siatki są pomijane.
 

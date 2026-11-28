@@ -1955,7 +1955,7 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "workspace.gridLinesGrow": "Gitterlinjer vokser ved zoom",
   "workspace.gridLinesGrowHint": "Gitterlinjerne ligger også på pladen som bånd der bliver tykkere når du zoomer ind, som i Tinkercad. Fra er de en pixel brede ved hvert zoom, som i skitsen.",
   "workspace.showPlateLabelsHint": "Skriver designets navn på pladen, og printerens navn og byggevolumen når der er valgt en printer.",
-  "workspace.showAxesHint": "Viser pile for X (rød, til højre), Y (grøn, bagud) og Z (blå, op) ved pladens forreste venstre hjørne – den måde tallene tæller på.",
+  "workspace.showAxesHint": "Viser pile for X (rød, til højre), Y (grøn, bagud) og Z (blå, op) ved pladens forreste venstre hjørne – den måde tallene tæller på. I skitsen får de to nullinjer også disse farver.",
   "workspace.edgeLines": "Kantlinjer på alle former",
   "workspace.edgeLinesHint": "Tegner et omrids på hver form, så mørke farver ikke løber sammen. Meget store importerede meshes udelades.",
   "workspace.strongHoles": "Vis huller tydeligere",

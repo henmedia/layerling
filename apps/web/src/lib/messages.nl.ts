@@ -725,7 +725,7 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "workspace.gridLinesGrow": "Rasterlijnen groeien mee bij zoomen",
   "workspace.gridLinesGrowHint": "De rasterlijnen liggen ook als banden op de plaat die dikker worden naarmate je inzoomt, zoals in Tinkercad. Uit blijven ze bij elke zoom één pixel breed, zoals in de schets.",
   "workspace.showPlateLabelsHint": "Schrijft de naam van het ontwerp op de plaat, en de naam en het bouwvolume van de printer als er een printer gekozen is.",
-  "workspace.showAxesHint": "Toont pijlen voor X (rood, naar rechts), Y (groen, naar achteren) en Z (blauw, omhoog) in de linkervoorhoek van de plaat - zoals de getallen tellen.",
+  "workspace.showAxesHint": "Toont pijlen voor X (rood, naar rechts), Y (groen, naar achteren) en Z (blauw, omhoog) in de linkervoorhoek van de plaat - zoals de getallen tellen. Ook in de schets krijgen de twee nullijnen deze kleuren.",
   "workspace.edgeLines": "Randlijnen op alle lichamen",
   "workspace.edgeLinesHint": "Tekent een omtrek om elk lichaam, zodat donkere kleuren niet in elkaar overlopen. Zeer grote geïmporteerde meshes worden overgeslagen.",
   "workspace.strongHoles": "Gaten duidelijker tonen",

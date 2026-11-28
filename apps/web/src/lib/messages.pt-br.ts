@@ -2287,7 +2287,7 @@ export const MESSAGES_PT_BR: Partial<Record<MessageKey, string>> = {
   "workspace.gridLinesGrow": "Linhas da grade engrossam com o zoom",
   "workspace.gridLinesGrowHint": "As linhas da grade também ficam na mesa como faixas que engrossam conforme você aproxima, como no Tinkercad. Desligado, elas ficam com um pixel de largura em qualquer zoom, como no esboço.",
   "workspace.showPlateLabelsHint": "Escreve o nome do projeto na mesa, e o nome da impressora e o volume de impressão quando uma impressora está escolhida.",
-  "workspace.showAxesHint": "Mostra setas para X (vermelho, para a direita), Y (verde, para trás) e Z (azul, para cima) no canto frontal esquerdo da mesa - no sentido em que os números contam.",
+  "workspace.showAxesHint": "Mostra setas para X (vermelho, para a direita), Y (verde, para trás) e Z (azul, para cima) no canto frontal esquerdo da mesa - no sentido em que os números contam. No esboço, as duas linhas zero também ficam com essas cores.",
   "workspace.edgeLines": "Linhas de aresta em todos os sólidos",
   "workspace.edgeLinesHint": "Desenha um contorno em cada sólido, para que cores escuras não se confundam. Malhas importadas muito grandes ficam de fora.",
   "workspace.strongHoles": "Destacar os buracos",

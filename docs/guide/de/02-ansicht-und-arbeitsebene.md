@@ -173,7 +173,7 @@ Die Skizzenansicht hat eigene Farben: {{ui:workspace.sketchBackground}} für das
 
 ### Darstellung: Achsenpfeile und Kantenlinien
 
-{{ui:workspace.showAxes}} (zunächst an) zeichnet am hinteren linken Eck der Platte drei Pfeile: **X** in Rot nach rechts, **Y** in Grün nach hinten und **Z** in Blau nach oben, so wie die Positionsfelder zählen. Das ist die Rechte-Hand-Regel, die auch Tinkercad, CAD-Programme und die Slicer nutzen. Liegt die Arbeitsebene auf einer Fläche, wandern sie mit. Hier schaltest du sie aus, wenn sie stören. Solange die Pfeile an sind, trägt auch das Mittelkreuz des Rasters ihre Farben: die Linie entlang X rot, die entlang Y grün. So siehst du auch an einem kleinen Teil sofort, wohin welche Achse läuft.
+{{ui:workspace.showAxes}} (zunächst an) zeichnet am hinteren linken Eck der Platte drei Pfeile: **X** in Rot nach rechts, **Y** in Grün nach hinten und **Z** in Blau nach oben, so wie die Positionsfelder zählen. Das ist die Rechte-Hand-Regel, die auch Tinkercad, CAD-Programme und die Slicer nutzen. Liegt die Arbeitsebene auf einer Fläche, wandern sie mit. Hier schaltest du sie aus, wenn sie stören. Solange die Pfeile an sind, trägt auch das Mittelkreuz des Rasters ihre Farben: die Linie entlang X rot, die entlang Y grün. So siehst du auch an einem kleinen Teil sofort, wohin welche Achse läuft. Auch in der Skizze bekommen die beiden Nulllinien diese Farben.
 
 {{ui:workspace.edgeLines}} zeichnet an jedem Körper eine Umrisslinie in der Farbe von {{ui:workspace.edgeColor}} (zunächst Schwarz, wie bei Tinkercad): Das hilft, wenn dunkle Farben ineinander verschwimmen. Es ist zunächst aus, und sehr große importierte Netze bleiben ausgenommen.
 

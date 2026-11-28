@@ -684,7 +684,7 @@ export const MESSAGES_ZH_CN: Partial<Record<MessageKey, string>> = {
   "workspace.gridLinesGrow": "缩放时网格线变粗",
   "workspace.gridLinesGrowHint": "网格线也铺在平台上，放大时会像 Tinkercad 那样变粗；关闭后，无论怎样缩放都保持一个像素宽，与草图中一致。",
   "workspace.showPlateLabelsHint": "在平台上显示设计名称；选择打印机后，还显示打印机名称和构建体积。",
-  "workspace.showAxesHint": "在平台前左角显示 X（红色，向右）、Y（绿色，向后）和 Z（蓝色，向上）箭头，与数值计数方向一致。",
+  "workspace.showAxesHint": "在平台前左角显示 X（红色，向右）、Y（绿色，向后）和 Z（蓝色，向上）箭头，与数值计数方向一致。草图中的两条零线也使用这些颜色。",
   "workspace.edgeLines": "所有实体显示边线",
   "workspace.edgeLinesHint": "为每个实体绘制轮廓，避免深色彼此混在一起。超大的导入网格不绘制。",
   "workspace.strongHoles": "更清晰地显示孔",

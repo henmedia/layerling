@@ -718,7 +718,7 @@ export const MESSAGES_FR: Partial<Record<MessageKey, string>> = {
   "workspace.gridLinesGrow": "Les lignes de la grille s'agrandissent lors du zoom",
   "workspace.gridLinesGrowHint": "Les lignes de la grille se trouvent également sur la plaque sous forme de bandes qui s'épaississent à mesure que vous zoomez, comme dans Tinkercad. Désactivés, ils restent d'un pixel de large à chaque zoom, comme dans l'esquisse.",
   "workspace.showPlateLabelsHint": "Écrit le nom du motif sur la plaque, ainsi que le nom de l'imprimante et le volume de construction lorsqu'une imprimante est choisie.",
-  "workspace.showAxesHint": "Affiche des flèches pour X (rouge, vers la droite), Y (vert, vers l'arrière) et Z (bleu, vers le haut) dans le coin avant gauche de la plaque – la façon dont les chiffres comptent.",
+  "workspace.showAxesHint": "Affiche des flèches pour X (rouge, vers la droite), Y (vert, vers l'arrière) et Z (bleu, vers le haut) dans le coin avant gauche de la plaque – la façon dont les chiffres comptent. Dans l'esquisse, les deux lignes zéro prennent aussi ces couleurs.",
   "workspace.edgeLines": "Lignes de bord sur tous les corps",
   "workspace.edgeLinesHint": "Dessine un contour sur chaque corps, afin que les couleurs sombres ne se croisent pas. Les très grandes mailles importées sont laissées de côté.",
   "workspace.strongHoles": "Afficher les trous plus nettement",

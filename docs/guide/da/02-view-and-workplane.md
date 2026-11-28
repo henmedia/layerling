@@ -175,7 +175,7 @@ Skitsevisningen har sine egne farver: {{ui:workspace.sketchBackground}} for vind
 
 ### Udseende: aksepile og kantlinjer
 
-{{ui:workspace.showAxes}} (til som standard) tegner tre pile ved pladens bagerste venstre hjørne: **X** i rød til højre, **Y** i grøn bagud og **Z** i blå opad, den måde positionsfelterne tæller på. Det er højrehåndsreglen Tinkercad, CAD-programmer og slicerne også bruger. Med arbejdsplanet på en flade følger de den. Slå dem fra her hvis de er i vejen. Så længe pilene er slået til, får gitterets midterkors også deres farver: linjen langs X rød, den langs Y grøn, så du selv på en lille del straks kan se, hvilken vej hver akse går.
+{{ui:workspace.showAxes}} (til som standard) tegner tre pile ved pladens bagerste venstre hjørne: **X** i rød til højre, **Y** i grøn bagud og **Z** i blå opad, den måde positionsfelterne tæller på. Det er højrehåndsreglen Tinkercad, CAD-programmer og slicerne også bruger. Med arbejdsplanet på en flade følger de den. Slå dem fra her hvis de er i vejen. Så længe pilene er slået til, får gitterets midterkors også deres farver: linjen langs X rød, den langs Y grøn, så du selv på en lille del straks kan se, hvilken vej hver akse går. I skitsen får de to nullinjer også disse farver.
 
 {{ui:workspace.edgeLines}} tegner et omrids på hvert legeme, i farven {{ui:workspace.edgeColor}} (sort til at begynde med, som i Tinkercad): det hjælper når mørke farver løber sammen. Det er fra som standard, og meget store importerede meshes udelades.
 

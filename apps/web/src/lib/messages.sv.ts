@@ -721,7 +721,7 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "workspace.gridLinesGrow": "Rutnätslinjer blir tjockare vid zoomning",
   "workspace.gridLinesGrowHint": "Rutnätslinjerna ligger också på plattan som band som blir tjockare när du zoomar in, som i Tinkercad. Avstängt förblir de en pixel breda vid varje zoomnivå, som i skissen.",
   "workspace.showPlateLabelsHint": "Skriver designens namn på plattan, samt skrivarens namn och byggvolym när en skrivare är vald.",
-  "workspace.showAxesHint": "Visar pilar för X (röd, åt höger), Y (grön, bakåt) och Z (blå, uppåt) vid plattans främre vänstra hörn – åt det håll siffrorna räknas.",
+  "workspace.showAxesHint": "Visar pilar för X (röd, åt höger), Y (grön, bakåt) och Z (blå, uppåt) vid plattans främre vänstra hörn – åt det håll siffrorna räknas. Även i skissen får de två nollinjerna dessa färger.",
   "workspace.edgeLines": "Kantlinjer på alla kroppar",
   "workspace.edgeLinesHint": "Ritar en konturlinje på varje kropp så att mörka färger inte flyter ihop med varandra. Mycket stora importerade meshar hoppas över.",
   "workspace.strongHoles": "Visa hål tydligare",

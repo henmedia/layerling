@@ -618,7 +618,7 @@ export const MESSAGES_PT_PT: Partial<Record<MessageKey, string>> = {
   "workspace.gridLinesGrow": "Espessar linhas da grelha ao ampliar",
   "workspace.gridLinesGrowHint": "As linhas da grelha também aparecem sobre a base como faixas que ficam mais espessas ao ampliar, como no Tinkercad. Com esta opção desativada, mantêm a largura de um píxel em qualquer nível de ampliação, como no esboço.",
   "workspace.showPlateLabelsHint": "Apresenta o nome do projeto na base e, quando está selecionada uma impressora, o respetivo nome e volume de impressão.",
-  "workspace.showAxesHint": "Mostra setas para X (vermelho, para a direita), Y (verde, para trás) e Z (azul, para cima) no canto dianteiro esquerdo da base, indicando o sentido em que os valores aumentam.",
+  "workspace.showAxesHint": "Mostra setas para X (vermelho, para a direita), Y (verde, para trás) e Z (azul, para cima) no canto dianteiro esquerdo da base, indicando o sentido em que os valores aumentam. No esboço, as duas linhas zero também ficam com estas cores.",
   "workspace.edgeLines": "Linhas das arestas em todos os sólidos",
   "workspace.edgeLinesHint": "Desenha um contorno em cada sólido para permitir distinguir os sólidos de cores escuras entre si. Não se aplica a malhas importadas muito grandes.",
   "workspace.strongHoles": "Mostrar formas de corte com maior clareza",

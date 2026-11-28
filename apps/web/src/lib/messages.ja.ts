@@ -697,7 +697,7 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "workspace.gridLinesGrow": "ズームでグリッド線を太くする",
   "workspace.gridLinesGrowHint": "Tinkercadのように、グリッド線をプレート上の帯としても描き、ズームインするほど太くなります。オフにすると、スケッチと同じようにどのズームでも1ピクセル幅のままです。",
   "workspace.showPlateLabelsHint": "デザインの名前をプレートに書き込みます。プリンターを選んでいる場合はプリンター名と造形サイズも表示します。",
-  "workspace.showAxesHint": "プレートの左前の角に、X（赤、右へ）、Y（緑、奥へ）、Z（青、上へ）の矢印を表示します。数値が増える方向です。",
+  "workspace.showAxesHint": "プレートの左前の角に、X（赤、右へ）、Y（緑、奥へ）、Z（青、上へ）の矢印を表示します。数値が増える方向です。スケッチでも、2本のゼロ線がこの色になります。",
   "workspace.edgeLines": "すべてのボディにエッジ線",
   "workspace.edgeLinesHint": "すべてのボディに輪郭線を描き、暗い色同士が溶け合わないようにします。非常に大きな読みこみメッシュには付きません。",
   "workspace.strongHoles": "穴をはっきり表示",

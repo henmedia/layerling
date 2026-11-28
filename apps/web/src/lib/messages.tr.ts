@@ -506,7 +506,7 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "workspace.gridLinesGrow": "Yakınlaştırınca ızgara çizgileri kalınlaşır",
   "workspace.gridLinesGrowHint": "Izgara çizgileri tablada, Tinkercad'deki gibi yakınlaştırdıkça kalınlaşan şeritler olarak da durur. Kapalıyken eskizdeki gibi her yakınlaştırmada bir piksel genişlikte kalır.",
   "workspace.showPlateLabelsHint": "Tasarımın adını ve bir yazıcı seçildiğinde yazıcının adını ve baskı hacmini tablaya yazar.",
-  "workspace.showAxesHint": "Tablanın ön sol köşesinde X (kırmızı, sağa), Y (yeşil, arkaya) ve Z (mavi, yukarı) okları gösterir - sayıların saydığı yönde.",
+  "workspace.showAxesHint": "Tablanın ön sol köşesinde X (kırmızı, sağa), Y (yeşil, arkaya) ve Z (mavi, yukarı) okları gösterir - sayıların saydığı yönde. Eskizde iki sıfır çizgisi de bu renkleri alır.",
   "workspace.edgeLines": "Tüm gövdelerde kenar çizgileri",
   "workspace.edgeLinesHint": "Her gövdeye bir dış hat çizer, böylece koyu renkler birbirine karışmaz. Çok büyük içe aktarılmış ağlar hariç tutulur.",
   "workspace.strongHoles": "Delikleri daha belirgin göster",

@@ -173,7 +173,7 @@ Skissläget har sina egna färger: {{ui:workspace.sketchBackground}} för områd
 
 ### Utseende: axelpilar och kantlinjer
 
-{{ui:workspace.showAxes}} (påslaget som standard) ritar tre pilar i bakre vänstra hörnet på plattan: **X** i rött åt höger, **Y** i grönt bakåt och **Z** i blått uppåt, åt samma håll som positionsfälten räknar. Det är samma högerhandsregel som Tinkercad, CAD-program och slicers använder. Med arbetsytan lagd på en yta följer pilarna med den. Slå av dem här om de stör. Så länge pilarna är på får även rutnätets mittkors deras färger: linjen längs X röd, den längs Y grön, så att du även på en liten del direkt ser åt vilket håll varje axel går.
+{{ui:workspace.showAxes}} (påslaget som standard) ritar tre pilar i bakre vänstra hörnet på plattan: **X** i rött åt höger, **Y** i grönt bakåt och **Z** i blått uppåt, åt samma håll som positionsfälten räknar. Det är samma högerhandsregel som Tinkercad, CAD-program och slicers använder. Med arbetsytan lagd på en yta följer pilarna med den. Slå av dem här om de stör. Så länge pilarna är på får även rutnätets mittkors deras färger: linjen längs X röd, den längs Y grön, så att du även på en liten del direkt ser åt vilket håll varje axel går. Även i skissen får de två nollinjerna dessa färger.
 
 {{ui:workspace.edgeLines}} ritar konturlinjer på varje kropp i färgen från {{ui:workspace.edgeColor}} (svart som standard, som i Tinkercad): det hjälper när mörka färger annars flyter ihop. Det är avslaget från start, och mycket stora importerade nät hoppas över.
 

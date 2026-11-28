@@ -682,7 +682,7 @@ export const MESSAGES_PL: Partial<Record<MessageKey, string>> = {
   "workspace.gridLinesGrow": "Linie siatki grubieją przy przybliżaniu",
   "workspace.gridLinesGrowHint": "Linie siatki leżą na stole jako pasy, które grubieją przy przybliżaniu, jak w Tinkercadzie. Po wyłączeniu mają zawsze szerokość jednego piksela, jak w szkicu.",
   "workspace.showPlateLabelsHint": "Wypisuje na stole nazwę projektu, a po wybraniu drukarki także jej nazwę i obszar roboczy.",
-  "workspace.showAxesHint": "Pokazuje strzałki X (czerwona, w prawo), Y (zielona, do tyłu) i Z (niebieska, w górę) w lewym przednim narożniku stołu, zgodnie z kierunkiem liczenia wartości.",
+  "workspace.showAxesHint": "Pokazuje strzałki X (czerwona, w prawo), Y (zielona, do tyłu) i Z (niebieska, w górę) w lewym przednim narożniku stołu, zgodnie z kierunkiem liczenia wartości. Także w szkicu obie linie zerowe przyjmują te kolory.",
   "workspace.edgeLines": "Linie krawędzi na wszystkich bryłach",
   "workspace.edgeLinesHint": "Rysuje obrys każdej bryły, żeby ciemne kolory się nie zlewały. Bardzo duże zaimportowane siatki są pomijane.",
   "workspace.strongHoles": "Wyraźniej pokazuj otwory",

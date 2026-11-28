@@ -1,1 +1,19 @@
-[]
+[
+  {
+    "topic": {
+      "de": "Skizze",
+      "en": "Sketch"
+    },
+    "title": {
+      "de": "Skizze: Nulllinien in Rot und Grün",
+      "en": "Sketch: the zero lines in red and green"
+    },
+    "body": {
+      "de": "In der Skizze hatten die beiden Nulllinien die Farbe des Rasters und gingen darin leicht unter. Jetzt sind sie wie auf der Arbeitsebene rot (X) und grün (Y), solange „Achsenpfeile“ in den Einstellungen an ist.",
+      "en": "In the sketch, the two zero lines had the grid's colour and were easy to lose in it. Now they are red (X) and green (Y) as on the workplane, as long as \"Axis arrows\" is on in the settings."
+    },
+    "guide": {
+      "chapter": "view"
+    }
+  }
+]

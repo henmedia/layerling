@@ -173,7 +173,7 @@ De schetsweergave heeft eigen kleuren: {{ui:workspace.sketchBackground}} voor he
 
 ### Weergave: aspijlen en randlijnen
 
-{{ui:workspace.showAxes}} (standaard aan) tekent drie pijlen in de linkerachterhoek van de plaat: **X** in rood naar rechts, **Y** in groen naar achteren en **Z** in blauw omhoog, zoals de positievelden tellen. Dat is de rechterhandregel die ook Tinkercad, CAD-programma's en de slicers gebruiken. Met het werkvlak op een vlak volgen ze dat. Zet ze hier uit als ze je in de weg zitten. Zolang de pijlen aan staan, krijgt ook het middenkruis van het raster hun kleuren: de lijn langs X rood, die langs Y groen. Zo zie je ook bij een klein onderdeel meteen welke kant elke as op loopt.
+{{ui:workspace.showAxes}} (standaard aan) tekent drie pijlen in de linkerachterhoek van de plaat: **X** in rood naar rechts, **Y** in groen naar achteren en **Z** in blauw omhoog, zoals de positievelden tellen. Dat is de rechterhandregel die ook Tinkercad, CAD-programma's en de slicers gebruiken. Met het werkvlak op een vlak volgen ze dat. Zet ze hier uit als ze je in de weg zitten. Zolang de pijlen aan staan, krijgt ook het middenkruis van het raster hun kleuren: de lijn langs X rood, die langs Y groen. Zo zie je ook bij een klein onderdeel meteen welke kant elke as op loopt. Ook in de schets krijgen de twee nullijnen deze kleuren.
 
 {{ui:workspace.edgeLines}} tekent een omtrek op elk lichaam, in de kleur van {{ui:workspace.edgeColor}} (eerst zwart, zoals in Tinkercad): dat helpt als donkere kleuren in elkaar overlopen. Het staat standaard uit, en zeer grote geïmporteerde meshes worden overgeslagen.
 

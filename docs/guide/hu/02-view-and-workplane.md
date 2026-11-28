@@ -173,7 +173,7 @@ A(z) {{ui:workspace.classicLook}} úgy állítja be a munkaterületet, ahogy a T
 
 ### Megjelenés: tengelynyilak és élvonalak
 
-A {{ui:workspace.showAxes}} (alapból bekapcsolva) három nyilat rajzol a tárgyasztal bal hátsó sarkába: az **X** pirosan jobbra, az **Y** zölden hátra, a **Z** kéken felfelé mutat, ahogy a helyzetmezők számolnak. Ez a jobbkéz-szabály, amelyet a Tinkercad, a CAD-programok és a szeletelők is használnak. Ha a munkasík egy lapon van, követik. Itt kapcsolhatod ki őket, ha útban vannak. Amíg a nyilak be vannak kapcsolva, a rács középkeresztje is az ő színüket kapja: az X menti vonal piros, az Y menti zöld, így egy kis alkatrésznél is rögtön látod, merre fut melyik tengely.
+A {{ui:workspace.showAxes}} (alapból bekapcsolva) három nyilat rajzol a tárgyasztal bal hátsó sarkába: az **X** pirosan jobbra, az **Y** zölden hátra, a **Z** kéken felfelé mutat, ahogy a helyzetmezők számolnak. Ez a jobbkéz-szabály, amelyet a Tinkercad, a CAD-programok és a szeletelők is használnak. Ha a munkasík egy lapon van, követik. Itt kapcsolhatod ki őket, ha útban vannak. Amíg a nyilak be vannak kapcsolva, a rács középkeresztje is az ő színüket kapja: az X menti vonal piros, az Y menti zöld, így egy kis alkatrésznél is rögtön látod, merre fut melyik tengely. A vázlatban a két nullvonal is ezeket a színeket kapja.
 
 A(z) {{ui:workspace.edgeLines}} minden testre körvonalat rajzol {{ui:workspace.edgeColor}} színnel (először feketével, mint a Tinkercad): segít, ha a sötét színek összefolynak. Alapból ki van kapcsolva, a nagyon nagy importált hálók pedig kimaradnak.
 
