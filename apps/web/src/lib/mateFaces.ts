@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { joinedOverEdges } from "@/lib/rotationPivot";
 import type { RoundFaceAxis } from "@/lib/roundFaceAxis";
 import { convexHull } from "@/lib/screenHull";
 
@@ -107,33 +108,30 @@ export function faceCentre(
     flat.push({ corners, keys: corners.map((entry) => `${Math.round(entry.x * 1000)},${Math.round(entry.y * 1000)},${Math.round(entry.z * 1000)}`) });
   }
   if (seed < 0) return null;
-  // Joined along a side, two corners in common: two faces of the plane that only meet in a corner stay two faces.
-  const side = (a: string, b: string) => (a < b ? `${a}|${b}` : `${b}|${a}`);
-  const bySide = new Map<string, number[]>();
-  flat.forEach((entry, index) => entry.keys.forEach((key, at) => {
-    const name = side(key, entry.keys[(at + 1) % 3]);
-    const list = bySide.get(name);
-    if (list) list.push(index);
-    else bySide.set(name, [index]);
+  // Joined along a side, two corners in common, or along the stretch of one that a corner of the other splits (#2173):
+  // two faces of the plane that only meet in a corner stay two faces.
+  const ids = new Map<string, number>();
+  const coords: number[] = [];
+  const cornersOf = flat.flatMap((entry) => entry.keys.map((key, at) => {
+    let id = ids.get(key);
+    if (id === undefined) {
+      id = ids.size;
+      ids.set(key, id);
+      coords.push(entry.corners[at].x, entry.corners[at].y, entry.corners[at].z);
+    }
+    return id;
   }));
-  const joined = new Set([seed]);
-  const queue = [seed];
+  const faceOf = joinedOverEdges(cornersOf, coords, [along.x, along.y, along.z], FACE_PLANE_TOLERANCE);
   const seen = new Set<string>();
   const outline: THREE.Vector3[] = [];
-  while (queue.length) {
-    const entry = flat[queue.pop() as number];
-    entry.keys.forEach((key, index) => {
-      for (const other of bySide.get(side(key, entry.keys[(index + 1) % 3])) ?? []) {
-        if (!joined.has(other)) {
-          joined.add(other);
-          queue.push(other);
-        }
-      }
+  flat.forEach((entry, index) => {
+    if (faceOf[index] !== faceOf[seed]) return;
+    entry.keys.forEach((key, at) => {
       if (seen.has(key)) return;
       seen.add(key);
-      outline.push(entry.corners[index]);
+      outline.push(entry.corners[at]);
     });
-  }
+  });
   const helper = Math.abs(along.x) < 0.9 ? new THREE.Vector3(1, 0, 0) : new THREE.Vector3(0, 1, 0);
   const u = helper.cross(along).normalize();
   const v = new THREE.Vector3().crossVectors(along, u);

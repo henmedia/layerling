@@ -26,6 +26,7 @@ import {
   type RoundWallOutline,
 } from "@/lib/holePattern";
 import { placementPatchForNewShape, type PlacementWorkplane } from "@/lib/placementWorkplane";
+import { facetOfCurvedSurface } from "@/lib/protractor";
 import { nearestFaceTriangle, planarFaceTriangles } from "@/lib/rotationPivot";
 import { roundFaceTriangles, type RoundFaceAxis } from "@/lib/roundFaceAxis";
 import { screwHoleFields, screwHoleSizesFor, type ScrewHoleSize } from "@/lib/screwHoleSizes";
@@ -62,8 +63,9 @@ export type FaceReadResult =
 /**
  * The flat face around a click. `positions` holds the body's world triangles
  * (nine numbers each); the face is the one whose triangle lies nearest to
- * `point` among those that face `normal`. A face of a single facet is a
- * curved surface, not a face to perforate.
+ * `point` among those that face `normal`. A face of a single facet is part of
+ * a curved surface, not a face to perforate, when a neighbour bends gently
+ * away from it; else it is a whole flat face of one triangle (#2173).
  */
 export function readPerforableFace(positions: ArrayLike<number>, point: Vec, normal: Vec): FaceReadResult {
   const triangleCount = Math.floor(positions.length / 9);
@@ -76,7 +78,7 @@ export function readPerforableFace(positions: ArrayLike<number>, point: Vec, nor
   if (hit < 0) return { ok: false, reason: "noFace" };
 
   const face = planarFaceTriangles(positions, hit);
-  if (!face || face.triangles.length < 2) return { ok: false, reason: face ? "curved" : "noFace" };
+  if (!face || (face.triangles.length < 2 && facetOfCurvedSurface(positions, face.triangles))) return { ok: false, reason: face ? "curved" : "noFace" };
   // A facet of a round wall is two triangles in one plane, but the wall is curved: not a flat face (#1393).
   if (flatOrRoundFaceTriangles(positions, hit)?.round) return { ok: false, reason: "curved" };
 

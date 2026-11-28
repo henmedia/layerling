@@ -121,5 +121,22 @@
     "guide": {
       "section": "magnetPocket"
     }
+  },
+  {
+    "topic": {
+      "de": "Flächen",
+      "en": "Faces"
+    },
+    "title": {
+      "de": "Zwei Flächen, die sich an einer Ecke berühren, bleiben zwei",
+      "en": "Two faces that touch at a corner stay two"
+    },
+    "body": {
+      "de": "Zwei Dreiecke in einer Ebene, die sich nur an einer Ecke treffen, leuchteten unter dem Zeiger zusammen auf und waren für das Werkzeug „Fläche“ und das Lochmuster eine einzige Fläche.\n\nJetzt endet eine Fläche dort, wo sie eine andere nur an einer Ecke berührt. Auch eine Fläche aus einem einzigen Dreieck, etwa das Ende eines Keils, geht jetzt mit diesen Werkzeugen.",
+      "en": "Two triangles in one plane that meet at just one corner lit up together under the pointer and were one face for the Face tool and the hole pattern.\n\nNow a face ends where it only touches another at a corner. A face of a single triangle, such as the end of a wedge, now works in these tools too."
+    },
+    "guide": {
+      "section": "faceTool"
+    }
   }
 ]

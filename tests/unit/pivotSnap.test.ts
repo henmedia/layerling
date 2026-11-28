@@ -31,8 +31,8 @@ function cylinder(cx: number, cz: number, bottom: number, top: number, radius: n
 }
 
 /** A standing cone: side triangles to the tip first, then the base. */
-function cone(cx: number, cz: number, base: number, tip: number, radius: number): number[] {
-  const rim = ring(cx, base, cz, radius);
+function cone(cx: number, cz: number, base: number, tip: number, radius: number, segments = 32): number[] {
+  const rim = ring(cx, base, cz, radius, segments);
   const side: number[] = [];
   rim.forEach((a, index) => side.push(...a, ...rim[(index + 1) % rim.length], cx, tip, cz));
   return [...side, ...cap(rim)];
@@ -76,10 +76,32 @@ describe("pivot snap to the centre of a face (#1065)", () => {
 
   it("finds the tip of a cone from its sloping side", () => {
     expectNear(pivotSnapCentre(cone(3, 3, 0, 15, 4), 11), [3, 15, 3]);
+    // With 12 sides each side turns too far from the next to count as curved, and still the cone has its tip.
+    expectNear(pivotSnapCentre(cone(3, 3, 0, 15, 4, 12), 5), [3, 15, 3]);
   });
 
   it("finds the tip of a cone sitting on a box, with the box in the same mesh", () => {
     const mesh = [...cone(10, 5, 6, 20, 3), ...box([0, 0, 0], [20, 6, 10])];
     expectNear(pivotSnapCentre(mesh, 4), [10, 20, 5]);
+  });
+
+  // Issue #2173: two triangles in one plane that meet at one corner are two faces, each with its own middle.
+  it("takes the middle of a face of one triangle, not of it and the one touching its corner", () => {
+    const bowTie = [0, 0, 0, 0, 0, 9, 9, 0, 0, 0, 0, 0, 0, 0, -9, -9, 0, 0];
+    expectNear(pivotSnapCentre(bowTie, 0), [3, 0, 3]);
+  });
+
+  it("gives a facet of a gently twisted strip no middle, as it has no tip either", () => {
+    // A strip of 16 triangles that turns 8° about its length at each step: a facet bends gently away from the next, no
+    // corner is shared by enough of them to be a tip, and the strip is no round face.
+    const edge = (step: number, side: number): Point => {
+      const turn = (step * 8 * Math.PI) / 180;
+      return [step * 4, Math.sin(turn) * side, Math.cos(turn) * side];
+    };
+    const strip: number[] = [];
+    for (let step = 0; step < 8; step += 1) {
+      strip.push(...edge(step, -5), ...edge(step + 1, -5), ...edge(step, 5), ...edge(step, 5), ...edge(step + 1, -5), ...edge(step + 1, 5));
+    }
+    expect(pivotSnapCentre(strip, 8)).toBeNull();
   });
 });
