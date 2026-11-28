@@ -533,7 +533,8 @@ export async function readToolIcons() {
 export async function readShortcutGroups() {
   const source = await readFile(join(root, "apps", "web", "src", "components", "workplane", "ShortcutsModal.tsx"), "utf8");
   const groups = [];
-  const token = /title:\s*"(shortcuts\.group\.\w+)"|\{\s*combos:\s*\[([^\]]*)\],\s*label:\s*"((?:shortcuts|sketch)\.\w+)"\s*\}/g;
+  // A group's title is any message key (the split and paint tools take their own names), and a combo may be "[" or "]".
+  const token = /title:\s*"([\w.]+)"|\{\s*combos:\s*\[((?:\s*"[^"]*"\s*,?)*)\],\s*label:\s*"((?:shortcuts|sketch)\.\w+)"\s*\}/g;
   for (const match of source.matchAll(token)) {
     if (match[1]) {
       groups.push({ title: match[1], entries: [] });
@@ -550,7 +551,8 @@ export function renderShortcuts(groups, messages, language) {
   // The mouse as the in-app dialog names it (keyLabel in ShortcutsModal.tsx), where the language has no key name of its own.
   const mouse = { Click: "shortcuts.click", RightClick: "shortcuts.rightClick", MiddleClick: "shortcuts.middleClick", Drag: "shortcuts.drag", Wheel: "shortcuts.wheel" };
   const fallback = { PgUp: "Page Up", PgDn: "Page Down" };
-  const keyName = (name) => names[name] ?? (mouse[name] ? messages[mouse[name]] : undefined) ?? (fallback[name] ? names[fallback[name]] : undefined) ?? name;
+  // The mouse first, as keyLabel does (lib/keyNames.ts), so the dialog and this page name a click alike.
+  const keyName = (name) => (mouse[name] ? messages[mouse[name]] : undefined) ?? names[name] ?? (fallback[name] ? names[fallback[name]] : undefined) ?? name;
   // "PgUp / PgDn" and "← / → / ↑ / ↓" are keys side by side: each is named on its own.
   const key = (name) => (name.includes(" / ") ? name.split(" / ").map((part) => key(part.trim())).join(" / ") : `<kbd>${escapeHtml(keyName(name))}</kbd>`);
   const combo = (text) => (text === "+" || text === "−" ? key(text) : text.includes("+") ? `<span dir="ltr">${text.split("+").map((part) => key(part.trim())).join("+")}</span>` : key(text.trim()));
@@ -679,8 +681,8 @@ table.keys td:first-child { width: 42%; }
 th, td { padding: 7px 12px; border-bottom: 1px solid var(--edge); text-align: start; vertical-align: top; }
 th { color: var(--muted); font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; }
 /* Where a link from the program lands, the section is outlined from its heading to its end. */
-.guide-part:has(> :is(h2, h3):target) { outline: 3px solid var(--accent); outline-offset: 10px; border-radius: 6px; }
-:is(h2, h3):target { scroll-margin-top: 24px; }
+.guide-part:has(> :is(h2, h3):is(:target, :has(.heading-alias:target))) { outline: 3px solid var(--accent); outline-offset: 10px; border-radius: 6px; }
+:is(h2, h3):is(:target, :has(.heading-alias:target)), .heading-alias:target { scroll-margin-top: 24px; }
 .toc { margin: 0 0 24px; padding: 12px 16px; border: 1px solid var(--edge); border-radius: 8px; background: var(--card); font-size: 14.5px; }
 .toc b { display: block; margin-bottom: 4px; color: var(--muted); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; }
 .toc ul { margin: 0; padding-inline-start: 18px; }

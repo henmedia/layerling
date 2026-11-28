@@ -199,9 +199,10 @@ type GuideShape = {
   qrCode?: unknown;
   sbcBoard?: unknown;
   imagePlate?: unknown;
+  fan?: unknown;
 };
 
-export function guideSectionForShape(shape: GuideShape): GuideSection | undefined {
+export function guideSectionForShape(shape: GuideShape): GuideSection {
   // A name tag (#215) is a bundle, but its panel is explained with the text.
   if (shape.layeredText && shape.groupedShapes?.length) return "textLayers";
   // An icon tag is a bundle too; its card is explained next to the name tag.
@@ -212,6 +213,8 @@ export function guideSectionForShape(shape: GuideShape): GuideSection | undefine
   if (shape.sbcBoard) return "sbcBoard";
   // A reference image (#680) is explained with the other measuring aids.
   if (shape.imagePlate) return "referenceImage";
+  // A fan is a group, but it comes from the shape library and is named where the library is explained.
+  if (shape.fan) return "addShape";
   if (shape.groupedShapes?.length) {
     if (shape.groupOperation === "bundle") return "bundling";
     // A loft between two sketches is explained next to the hull and the cookie cutter.
@@ -282,40 +285,5 @@ export function guideSectionForShape(shape: GuideShape): GuideSection | undefine
 /** Which chapter explains a shape - the one its question mark opens. */
 export function guideChapterForShape(shape: GuideShape): GuideChapter {
   // The chapter always matches the section the question mark jumps to.
-  const section = guideSectionForShape(shape);
-  if (section) return GUIDE_SECTIONS[section].chapter;
-  if (shape.groupedShapes?.length) return "solids";
-  switch (shape.kind) {
-    case "text":
-      return "text";
-    case "thread":
-    case "spring":
-    case "gear":
-    case "hirth":
-    case "pulley":
-    case "bentTube":
-    case "loft":
-    case "gridfinity":
-    case "hinge":
-    case "knurl":
-    case "dovetail":
-    case "screwBoss":
-    case "snapFit":
-    case "latch":
-    case "rib":
-    case "teardrop":
-    case "port":
-    case "counterbore":
-    case "countersink":
-    case "doubleCountersink":
-    case "finishingWasher":
-      return "threads";
-    case "ruler":
-      return "measuring";
-    case "sketch":
-    case "scribble":
-      return "sketches";
-    default:
-      return "shapes";
-  }
+  return GUIDE_SECTIONS[guideSectionForShape(shape)].chapter;
 }

@@ -128,12 +128,19 @@ export function matchingEdgeIds(
     to.line ? meanToLine(from.points, to.line) : meanNearest(from.points, to.points)
   );
   const candidates = newEdges.filter((edge) => candidateIds.includes(edge.id)).map((edge) => ({ id: edge.id, ...placed(edge, newPlace) }));
+  // Every old edge placed once, and only when `along` asks for the others: each picked edge is held against all of them.
+  let oldPlaced: Map<number, ReturnType<typeof placed>> | null = null;
+  const placedOld = (edge: CadModifierEdge) => {
+    if (!along) return placed(edge, oldPlace);
+    oldPlaced ??= new Map(oldEdges.map((entry) => [entry.id, placed(entry, oldPlace)]));
+    return oldPlaced.get(edge.id) ?? placed(edge, oldPlace);
+  };
   const taken = new Set<number>();
   const matched: number[] = [];
   for (const id of pickedIds) {
     const old = oldEdges.find((edge) => edge.id === id);
     if (!old) return null;
-    const own = placed(old, oldPlace);
+    const own = placedOld(old);
     let best: { id: number; distance: number } | null = null;
     for (const candidate of candidates) {
       if (taken.has(candidate.id)) continue;
@@ -146,7 +153,7 @@ export function matchingEdgeIds(
       const found = candidates.find((candidate) => candidate.id === best!.id)!;
       const nearer = oldEdges.some((other) => {
         if (other.id === id) return false;
-        const theirs = placed(other, oldPlace);
+        const theirs = placedOld(other);
         return apart(theirs, found) + apart(found, theirs) < best!.distance - 1e-9;
       });
       if (nearer) return null;

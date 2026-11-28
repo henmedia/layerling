@@ -9603,6 +9603,11 @@ export function WorkplaneViewport({
       if (!prev.enabled || prev.orientation !== "view" || prev.followView === false) return;
       const frame = sectionFrameForOrientationRef.current("view");
       if (!frame) return;
+      // The controls report every zoom and pan step too. Those leave the plane where it is: with the axes as they
+      // were, the frame and offset kept already say the same plane, and the whole viewport need not draw again.
+      const before = prev.frame;
+      const turned = (a: { x: number; y: number; z: number }, b: { x: number; y: number; z: number }) => Math.abs(a.x - b.x) > 1e-7 || Math.abs(a.y - b.y) > 1e-7 || Math.abs(a.z - b.z) > 1e-7;
+      if (before && !turned(before.xAxis, frame.xAxis) && !turned(before.yAxis, frame.yAxis) && !turned(before.zAxis, frame.zAxis)) return;
       const offset = prev.frame ? sectionOffsetInFrame(prev.axis, prev.offset, prev.frame, frame) : prev.offset;
       const next = { ...prev, frame, offset };
       sectionSettingsRef.current = next;

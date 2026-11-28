@@ -1443,10 +1443,12 @@ function handle_move(string $root, string $folder, string $requestedTarget): voi
     }
 
     $targetPath = $target . DIRECTORY_SEPARATOR . $fileName;
+    // The target name is locked before it is asked for, as the Node route does: a save under that name could
+    // otherwise land between the question and the rename, and be overwritten by it.
+    acquire_lock($targetPath);
     if (regular_file_stat($targetPath) !== null || is_dir($targetPath)) {
         fail('A project of that name is already in that folder', 409);
     }
-    acquire_lock($targetPath);
     if (!@rename($filePath, $targetPath)) {
         fail('The project could not be moved', 500);
     }
@@ -1513,10 +1515,11 @@ function handle_rename_file(string $root, string $folder, string $requestedName)
     if ($expectedRevision !== $currentRevision) {
         fail('The shared project changed after you loaded it. Refresh the shared projects list and try again.', 409, ['currentRevision' => $currentRevision]);
     }
+    // Locked before it is asked for, so a save under the new name cannot slip in between.
+    acquire_lock($newPath);
     if (regular_file_stat($newPath) !== null || is_dir($newPath)) {
         fail('A project of that name is already in this folder', 409);
     }
-    acquire_lock($newPath);
     if (!@rename($filePath, $newPath)) {
         fail('The project could not be renamed', 500);
     }
@@ -1585,12 +1588,12 @@ function handle_copy(string $root, string $folder, string $requestedName): void
     }
 
     $copyPath = $folder . DIRECTORY_SEPARATOR . $copyFileName;
+    // The lock is taken before the question, so a save under the same name cannot
+    // slip in between the question below and the write after it.
+    acquire_lock($copyPath);
     if (regular_file_stat($copyPath) !== null || is_dir($copyPath)) {
         fail('A project of that name is already in that folder', 409);
     }
-    // The lock is taken before the copy, so a save under the same name cannot
-    // slip in between the question above and the write below.
-    acquire_lock($copyPath);
     if (!@copy($filePath, $copyPath)) {
         fail('The project could not be duplicated', 500);
     }

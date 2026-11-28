@@ -16,19 +16,31 @@ export function torusSolid(cad: OcctKernel, majorRadius: number, minorRadius: nu
   }
   if (majorRadius >= minorRadius) {
     const raw = cad.makeTorus(majorRadius, minorRadius);
-    const solid = cad.transform(raw, ROTATE_Z_TO_Y);
-    cad.release(raw);
-    return solid;
+    try {
+      return cad.transform(raw, ROTATE_Z_TO_Y);
+    } finally {
+      cad.release(raw);
+    }
   }
   if (majorRadius <= minorRadius * 1e-9) return cad.makeSphere(minorRadius);
   // Where the circle about (R, 0) of radius r crosses the axis.
   const reach = Math.sqrt(minorRadius * minorRadius - majorRadius * majorRadius);
   const bottom = { x: 0, y: -reach, z: 0 };
   const top = { x: 0, y: reach, z: 0 };
-  const arc = cad.makeArcEdge(bottom, { x: majorRadius + minorRadius, y: 0, z: 0 }, top);
-  const axis = cad.makeLineEdge(top, bottom);
-  const face = cad.makeFace(cad.makeWire([arc, axis]));
-  return cad.revolve(face, Y_AXIS, 2 * Math.PI);
+  // The edges, the wire and the face are only the way to the solid: let go of whatever was made, also when a step fails.
+  const made: ShapeHandle[] = [];
+  const keep = (handle: ShapeHandle) => {
+    made.push(handle);
+    return handle;
+  };
+  try {
+    const arc = keep(cad.makeArcEdge(bottom, { x: majorRadius + minorRadius, y: 0, z: 0 }, top));
+    const axis = keep(cad.makeLineEdge(top, bottom));
+    const face = keep(cad.makeFace(keep(cad.makeWire([arc, axis]))));
+    return cad.revolve(face, Y_AXIS, 2 * Math.PI);
+  } finally {
+    for (const handle of made) cad.release(handle);
+  }
 }
 
 /**

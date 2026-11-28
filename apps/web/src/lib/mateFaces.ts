@@ -84,13 +84,18 @@ export function faceCentre(
   const at = vector(point);
   const level = at.dot(along);
   const corner = (index: number) => new THREE.Vector3(...(vertices[index] as [number, number, number]));
+  // Asked of every triangle of the body, so with plain numbers: only those in the plane get corners made for them.
+  const offPlane = (index: number) => {
+    const vertex = vertices[index];
+    return Math.abs(vertex[0] * along.x + vertex[1] * along.y + vertex[2] * along.z - level) > FACE_PLANE_TOLERANCE;
+  };
   const flat: Array<{ corners: THREE.Vector3[]; keys: string[] }> = [];
   let seed = -1;
   let nearest = Number.POSITIVE_INFINITY;
   const triangle = new THREE.Triangle();
   for (const face of faces) {
+    if (offPlane(face[0]) || offPlane(face[1]) || offPlane(face[2])) continue;
     const corners = face.map(corner);
-    if (corners.some((entry) => Math.abs(entry.dot(along) - level) > FACE_PLANE_TOLERANCE)) continue;
     triangle.set(corners[0], corners[1], corners[2]);
     if (triangle.getNormal(new THREE.Vector3()).dot(along) < FACE_NORMAL_COS) continue;
     const distance = triangle.closestPointToPoint(at, new THREE.Vector3()).distanceTo(at);
@@ -102,11 +107,14 @@ export function faceCentre(
     flat.push({ corners, keys: corners.map((entry) => `${Math.round(entry.x * 1000)},${Math.round(entry.y * 1000)},${Math.round(entry.z * 1000)}`) });
   }
   if (seed < 0) return null;
-  const byCorner = new Map<string, number[]>();
-  flat.forEach((entry, index) => entry.keys.forEach((key) => {
-    const list = byCorner.get(key);
+  // Joined along a side, two corners in common: two faces of the plane that only meet in a corner stay two faces.
+  const side = (a: string, b: string) => (a < b ? `${a}|${b}` : `${b}|${a}`);
+  const bySide = new Map<string, number[]>();
+  flat.forEach((entry, index) => entry.keys.forEach((key, at) => {
+    const name = side(key, entry.keys[(at + 1) % 3]);
+    const list = bySide.get(name);
     if (list) list.push(index);
-    else byCorner.set(key, [index]);
+    else bySide.set(name, [index]);
   }));
   const joined = new Set([seed]);
   const queue = [seed];
@@ -115,15 +123,15 @@ export function faceCentre(
   while (queue.length) {
     const entry = flat[queue.pop() as number];
     entry.keys.forEach((key, index) => {
-      if (seen.has(key)) return;
-      seen.add(key);
-      outline.push(entry.corners[index]);
-      for (const other of byCorner.get(key) ?? []) {
+      for (const other of bySide.get(side(key, entry.keys[(index + 1) % 3])) ?? []) {
         if (!joined.has(other)) {
           joined.add(other);
           queue.push(other);
         }
       }
+      if (seen.has(key)) return;
+      seen.add(key);
+      outline.push(entry.corners[index]);
     });
   }
   const helper = Math.abs(along.x) < 0.9 ? new THREE.Vector3(1, 0, 0) : new THREE.Vector3(0, 1, 0);

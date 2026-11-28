@@ -325,6 +325,16 @@ describe("guide content", () => {
     const groups = await readShortcutGroups();
     expect(groups.length).toBeGreaterThan(6);
     expect(groups.flatMap((group: { entries: unknown[] }) => group.entries).length).toBeGreaterThan(30);
+    // Groups named by a tool's own key, and a combo that is a bracket: both were lost, the split and paint keys
+    // landed in the table before them and the brush size in none.
+    const titles = groups.map((group: { title: string }) => group.title);
+    expect(titles).toContain("editor.tool.split");
+    expect(titles).toContain("paint.title");
+    const paint = groups.find((group: { title: string }) => group.title === "paint.title");
+    expect(paint.entries).toContainEqual({ combos: ["[", "]", "Ctrl+Wheel"], label: "shortcuts.paintBrushSize" });
+    // Every group in the program is one here: no title is read that is not a group's.
+    const source = readFileSync(join(root, "apps", "web", "src", "components", "workplane", "ShortcutsModal.tsx"), "utf8");
+    expect(groups.length).toBe((source.match(/shortcuts: \[/g) ?? []).length);
   });
 
   it("has a chapter behind every question mark in the program", async () => {

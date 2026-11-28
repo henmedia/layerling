@@ -27,6 +27,12 @@ describe("graphite theme", () => {
     expect(readFileSync(path.join(root, GRAPHITE_TARGET), "utf8")).toBe(graphiteThemeCss(source));
   });
 
+  it("has no dark rule that asks for a second themed element inside the page", () => {
+    // A rule written `[data-theme="dark"] .x` instead of `html[data-theme="dark"] .x` came out as
+    // `:where(html[...][data-palette="graphite"]) [data-theme="dark"] .x`, which matches nothing.
+    expect(graphiteThemeCss(source)).not.toContain(") [data-theme=");
+  });
+
   it("turns warm neutrals grey and leaves accents and cool colours alone", () => {
     expect(graphiteColors("#2b2116")).toBe("#262626");
     expect(graphiteColors("#f5f0e8")).toBe("#efefef");

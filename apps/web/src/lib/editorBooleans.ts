@@ -798,7 +798,14 @@ function primitiveManifoldForShape(runtime: ManifoldToplevel, shape: WorkplaneSh
  */
 function onMeshGrid(runtime: ManifoldToplevel, solid: ManifoldSolid | null, created: ManifoldSolid[]) {
   if (!solid || solid.status() !== "NoError" || solid.numTri() < 1) return solid;
-  const snapped = runtime.Manifold.ofMesh(solid.getMesh());
+  const mesh = solid.getMesh();
+  let snapped: ManifoldSolid;
+  try {
+    snapped = runtime.Manifold.ofMesh(mesh);
+  } finally {
+    // The mesh is the kernel's own memory and only the way to the snapped solid.
+    disposeManifold(mesh);
+  }
   created.push(snapped);
   return snapped.status() === "NoError" && snapped.numTri() > 0 ? snapped : solid;
 }

@@ -9380,47 +9380,47 @@ html[data-theme="dark"] .corner-ruler-tick-label {
   background: #ffffff;
 }
 
-[data-theme="dark"] .corner-ruler-mode-toggle {
+html[data-theme="dark"] .corner-ruler-mode-toggle {
   color: #81c784;
   background: rgba(30, 40, 30, 0.95);
   border-color: rgba(76, 175, 80, 0.5);
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
 }
 
-[data-theme="dark"] .corner-ruler-mode-toggle:hover {
+html[data-theme="dark"] .corner-ruler-mode-toggle:hover {
   background: rgba(46, 125, 50, 0.35);
   border-color: #81c784;
 }
 
-[data-theme="dark"] .corner-ruler-arm-toggle.axis-x { --corner-ruler-arm-axis: #ff6b70; }
-[data-theme="dark"] .corner-ruler-arm-toggle.axis-y { --corner-ruler-arm-axis: #5fd47c; }
-[data-theme="dark"] .corner-ruler-arm-toggle.axis-z { --corner-ruler-arm-axis: #6aa0ff; }
+html[data-theme="dark"] .corner-ruler-arm-toggle.axis-x { --corner-ruler-arm-axis: #ff6b70; }
+html[data-theme="dark"] .corner-ruler-arm-toggle.axis-y { --corner-ruler-arm-axis: #5fd47c; }
+html[data-theme="dark"] .corner-ruler-arm-toggle.axis-z { --corner-ruler-arm-axis: #6aa0ff; }
 
-[data-theme="dark"] .corner-ruler-arm-toggle {
+html[data-theme="dark"] .corner-ruler-arm-toggle {
   color: var(--corner-ruler-arm-axis);
   border-color: var(--corner-ruler-arm-axis);
 }
 
-[data-theme="dark"] .corner-ruler-arm-toggle.active,
-[data-theme="dark"] .corner-ruler-arm-toggle.active:hover {
+html[data-theme="dark"] .corner-ruler-arm-toggle.active,
+html[data-theme="dark"] .corner-ruler-arm-toggle.active:hover {
   color: #14110e;
   background: var(--corner-ruler-arm-axis);
   border-color: var(--corner-ruler-arm-axis);
 }
 
-[data-theme="dark"] .ruler-coordinate-badge {
+html[data-theme="dark"] .ruler-coordinate-badge {
   color: #a5d6a7;
   background: rgba(24, 32, 24, 0.95);
   border-color: #66bb6a;
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
 }
 
-[data-theme="dark"] .ruler-coordinate-badge:hover {
+html[data-theme="dark"] .ruler-coordinate-badge:hover {
   background: rgba(46, 125, 50, 0.4);
   border-color: #a5d6a7;
 }
 
-[data-theme="dark"] .dimension-input.ruler-coordinate-input {
+html[data-theme="dark"] .dimension-input.ruler-coordinate-input {
   color: #a5d6a7;
   border-color: #66bb6a;
   background: #1e281e;

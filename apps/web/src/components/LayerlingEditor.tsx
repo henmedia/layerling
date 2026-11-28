@@ -11075,7 +11075,8 @@ export function LayerlingEditor({
       amount: params.amount ?? feature.amount,
       ...(params.maxAmount !== undefined ? { maxAmount: params.maxAmount } : {}),
       ...(feature.kind !== "fillet" ? { chamferAngle: params.chamferAngle ?? feature.chamferAngle ?? 45 } : {}),
-      ...(feature.kind === "fillet" && (params.endAmount ?? feature.endAmount) !== undefined && params.endAmount !== null ? { endAmount: params.endAmount ?? feature.endAmount } : {}),
+      // 0 (or null) takes the second radius away again: the fillet then has one radius along the whole edge.
+      ...(feature.kind === "fillet" && (params.endAmount ?? feature.endAmount) !== undefined && params.endAmount !== null && params.endAmount !== 0 ? { endAmount: params.endAmount ?? feature.endAmount } : {}),
       ...(feature.concave ? { concave: true } : {}),
     }, (modified) => { rebuilt = modified; });
     if (!rebuilt) throw new Error("The edge treatment returned nothing");
@@ -11102,7 +11103,7 @@ export function LayerlingEditor({
     );
     return {
       object: mcpShapeSummary(changed),
-      changed: { index, kind: feature.kind, amount: changedFeature?.amount ?? params.amount, ...(changedFeature?.chamferAngle !== undefined ? { chamferAngle: changedFeature.chamferAngle } : {}) },
+      changed: { index, kind: feature.kind, amount: changedFeature?.amount ?? params.amount, ...(changedFeature?.chamferAngle !== undefined ? { chamferAngle: changedFeature.chamferAngle } : {}), ...(changedFeature?.endAmount !== undefined ? { endAmount: changedFeature.endAmount } : {}) },
       relaid: newer.length - skipped,
       skipped,
     };
@@ -22153,7 +22154,9 @@ export function LayerlingEditor({
         return;
       }
 
-      if (shortcut && key === "z") {
+      // The Ctrl keys below are without Alt: Ctrl+Alt is AltGr on many keyboards and Cmd+Option the browser's. Copy,
+      // cut, duplicate, select all and redo are without Shift too, so Ctrl+Shift+C stays the browser's inspector.
+      if (shortcut && !event.altKey && key === "z") {
         event.preventDefault();
         if (event.shiftKey) {
           redo();
@@ -22163,13 +22166,13 @@ export function LayerlingEditor({
         return;
       }
 
-      if (shortcut && key === "y") {
+      if (shortcut && !event.altKey && !event.shiftKey && key === "y") {
         event.preventDefault();
         redo();
         return;
       }
 
-      if (shortcut && key === "c") {
+      if (shortcut && !event.altKey && !event.shiftKey && key === "c") {
         event.preventDefault();
         copySelected();
         return;
@@ -22190,13 +22193,13 @@ export function LayerlingEditor({
         return;
       }
 
-      if (shortcut && key === "x") {
+      if (shortcut && !event.altKey && !event.shiftKey && key === "x") {
         event.preventDefault();
         cutSelected();
         return;
       }
 
-      if (shortcut && key === "v") {
+      if (shortcut && !event.altKey && key === "v") {
         // The browser's own paste follows the key and brings the system clipboard with it, unasked (#1548); the
         // paste listener below takes it. Should it not come, the paste runs as from the Paste button.
         const press = pasteKeyPressRef.current + 1;
@@ -22213,26 +22216,26 @@ export function LayerlingEditor({
         return;
       }
 
-      if (shortcut && key === "d") {
+      if (shortcut && !event.altKey && !event.shiftKey && key === "d") {
         event.preventDefault();
         duplicateSelected();
         return;
       }
 
-      if (shortcut && key === "a") {
+      if (shortcut && !event.altKey && !event.shiftKey && key === "a") {
         event.preventDefault();
         setSelectedIds(shapes.filter((shape) => !shape.hidden && !shape.imagePlate).map((shape) => shape.id));
         setNotice(t("status.selectedAllVisible"));
         return;
       }
 
-      if (shortcut && key === "b" && !event.shiftKey) {
+      if (shortcut && !event.altKey && key === "b" && !event.shiftKey) {
         event.preventDefault();
         bundleSelected();
         return;
       }
 
-      if (shortcut && key === "g") {
+      if (shortcut && !event.altKey && key === "g") {
         event.preventDefault();
         if (event.shiftKey) {
           ungroupSelected();
@@ -22242,7 +22245,7 @@ export function LayerlingEditor({
         return;
       }
 
-      if (shortcut && key === "l") {
+      if (shortcut && !event.altKey && key === "l") {
         event.preventDefault();
         // Ctrl+Shift+L locks the shape only (#1277): the part still moves, turns and groups.
         if (event.shiftKey) toggleShapeLocked();
@@ -22250,7 +22253,7 @@ export function LayerlingEditor({
         return;
       }
 
-      if (shortcut && key === "h") {
+      if (shortcut && !event.altKey && key === "h") {
         event.preventDefault();
         if (event.shiftKey) {
           showHidden();
@@ -22323,7 +22326,7 @@ export function LayerlingEditor({
       } else if (event.key === "ArrowDown") {
         event.preventDefault();
         nudge(0, step, 0);
-      } else if ((key === "d" || (event.altKey && event.code === "KeyD")) && hasSelection) {
+      } else if (!shortcut && (key === "d" || (event.altKey && event.code === "KeyD")) && hasSelection) {
         event.preventDefault();
         // Shift+D drops the top of the selection to the workplane, the body below it (#940); with Alt the selection
         // drops as one piece (#1509). The key code catches Alt+D on a Mac, where Option turns the key into another letter.

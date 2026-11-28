@@ -87,18 +87,31 @@ export function edgesAlong(cad: OcctKernel, body: ShapeHandle, picked: ShapeHand
   const edges = cad.getSubShapes(body, "edge");
   const along: ShapeHandle[] = [];
   const rest: { edge: ShapeHandle; start: Vec3; end: Vec3; length: number }[] = [];
-  for (const edge of edges) {
-    const range = cad.curveParameters(edge);
-    const samples = [0, 0.25, 0.5, 0.75, 1].map((share) => cad.curvePointAtParam(edge, range.first + (range.last - range.first) * share));
-    if (samples.every((point) => distanceToPicked(point) <= tolerance)) along.push(edge);
-    else rest.push({ edge, start: samples[0], end: samples[4], length: cad.curveLength(edge) });
+  let connectors: ShapeHandle[];
+  try {
+    for (const edge of edges) {
+      const range = cad.curveParameters(edge);
+      const samples = [0, 0.25, 0.5, 0.75, 1].map((share) => cad.curvePointAtParam(edge, range.first + (range.last - range.first) * share));
+      if (samples.every((point) => distanceToPicked(point) <= tolerance)) along.push(edge);
+      else rest.push({ edge, start: samples[0], end: samples[4], length: cad.curveLength(edge) });
+    }
+    const ends = along.flatMap((edge) => {
+      const range = cad.curveParameters(edge);
+      return [cad.curvePointAtParam(edge, range.first), cad.curvePointAtParam(edge, range.last)];
+    });
+    const touches = (point: Vec3) => ends.some((end) => distance(end, point) <= tolerance);
+    connectors = rest.filter((entry) => entry.length <= connectorLength && touches(entry.start) && touches(entry.end)).map((entry) => entry.edge);
+  } catch (error) {
+    // A curve the kernel cannot measure: none of the edges is handed on, so all of them go here.
+    for (const edge of edges) {
+      try {
+        cad.release(edge);
+      } catch (releaseError) {
+        if (isKernelMemoryFault(releaseError)) throw releaseError;
+      }
+    }
+    throw error;
   }
-  const ends = along.flatMap((edge) => {
-    const range = cad.curveParameters(edge);
-    return [cad.curvePointAtParam(edge, range.first), cad.curvePointAtParam(edge, range.last)];
-  });
-  const touches = (point: Vec3) => ends.some((end) => distance(end, point) <= tolerance);
-  const connectors = rest.filter((entry) => entry.length <= connectorLength && touches(entry.start) && touches(entry.end)).map((entry) => entry.edge);
   // The caller releases what it is given; the edges that are neither stay ours to release, on every slider move.
   const kept = new Set(connectors);
   for (const entry of rest) {

@@ -30,7 +30,7 @@ const MIN_OPENING_AREA = 1;
 const FLAT = 1e-4;
 
 /** The kernel's calls that hand back new shapes, so each can be let go of afterwards. */
-const MAKING = new Set(["makeFace", "offsetWire2D", "translate", "extrude", "makeBoxFromCorners", "common", "getSubShapes", "cut", "cutAll", "fuseAll", "makeCircleEdge", "makeWire", "simplify", "transform"]);
+const MAKING = new Set(["makeFace", "offsetWire2D", "translate", "extrude", "makeBoxFromCorners", "common", "getSubShapes", "cut", "cutAll", "fuseAll", "makeCircleEdge", "makeWire", "simplify", "transform", "draftPrism", "fuse", "makeLineEdge", "makeArcEdge", "loft", "makeCylinder", "makeCone", "unifySameDomain", "fixShape"]);
 
 /** The kernel, with every shape its making calls hand back noted in `made`. */
 export function tracking(cad: OcctKernel, made: ShapeHandle[]): OcctKernel {
