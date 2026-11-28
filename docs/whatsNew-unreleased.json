@@ -15,5 +15,22 @@
     "guide": {
       "chapter": "view"
     }
+  },
+  {
+    "topic": {
+      "de": "Raster",
+      "en": "Snapping"
+    },
+    "title": {
+      "de": "Eigene Einrastraster in deiner Reihenfolge",
+      "en": "Custom snap grids in your own order"
+    },
+    "guide": {
+      "section": "settingsMeasurement"
+    },
+    "body": {
+      "de": "Die eigenen Einrastraster in den Einstellungen lassen sich jetzt ordnen: Zieh eines am Griff davor, oder verschieb es mit den Pfeilen daneben. „Nach Größe sortieren“ ordnet alle auf einmal von klein nach groß.\n\nDas Rastermenü zeigt sie in dieser Reihenfolge, wie bisher nach den festen Schritten.",
+      "en": "Your custom snap grids in the settings can now be put in order: drag one by the grip in front of it, or move it with the arrows beside it. \"Sort by size\" puts them all from small to large at once.\n\nThe snap menu lists them in that order, after the standard steps as before."
+    }
   }
 ]
