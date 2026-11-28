@@ -5,6 +5,7 @@ import { GuideHelpLink } from "@/components/GuideHelpLink";
 import { MovableToolPanel } from "@/components/workplane/MovableToolPanel";
 import { ArchiveRestore, CloudUpload, Download, Send, EyeOff, FilePlus2, FolderOpen, ImagePlus, Info, Server, X, RotateCcw } from "lucide-react";
 import { OPEN_FILE_BACKUPS_EVENT } from "@/lib/fileBackups";
+import { similarColorPairs } from "@/lib/exportColors";
 import { DRAWING_INFO_MAX_LENGTH, drawingPrintPaper, readDesignDrawingInfo, readDrawingPrintPaper, readDrawnBy, writeDesignDrawingInfo, writeDrawingPrintPaper, writeDrawnBy, type DesignDrawingInfo, type DrawingInfo, type DrawingPrintPaper } from "@/lib/drawingInfo";
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { t, type MessageKey } from "@/lib/i18n";
@@ -48,6 +49,8 @@ export function TopActionPanel({
   onSelectAll,
   onlyHoles,
   hiddenCount = 0,
+  exportColors = [],
+  onMergeExportColors,
   estimateShapes,
   onEstimatePrint,
   onClose,
@@ -92,6 +95,10 @@ export function TopActionPanel({
   onlyHoles?: boolean;
   /** Ausgeblendete Teile, die der Export auslaesst - gesagt, bevor er laeuft. */
   hiddenCount?: number;
+  /** The colours of a 3MF in the order the slicer turns them into filaments 1, 2, 3 ... (exportColorOrder). */
+  exportColors?: readonly string[];
+  /** Makes two colours that look nearly alike one, so they print with one filament; left out where nothing can change. */
+  onMergeExportColors?: (a: string, b: string) => void;
   /** Was exportiert wuerde - daraus Volumen, Gewicht und Filament. */
   estimateShapes: readonly WorkplaneShape[];
   onEstimatePrint: (shapes: readonly WorkplaneShape[]) => Promise<ExportSolidVolume>;
@@ -671,6 +678,35 @@ export function TopActionPanel({
                 </select>
               </label>
               <StencilBridgeControls on={bridgesOn} options={bridges} onToggle={setBridgesOn} onChange={setBridges} />
+            </section>
+          ) : null}
+
+          {exportFormat === "3mf" && exportColors.length > 1 ? (
+            <section className="export-setting-section export-colors-section" data-help-section="exporting">
+              <div className="export-section-heading">
+                <div>
+                  <strong>{t("export.colors.title")}</strong>
+                  <span>{t("export.colors.hint", { count: exportColors.length })}</span>
+                </div>
+              </div>
+              <ol className="export-color-list">
+                {exportColors.map((color, index) => (
+                  <li key={color} title={color}>
+                    <span className="export-color-number">{index + 1}</span>
+                    <span className="export-color-swatch" style={{ background: color }} aria-hidden="true" />
+                    <span className="export-color-code">{color}</span>
+                  </li>
+                ))}
+              </ol>
+              {/* Two colours nearly alike become two filaments all the same: five colours on a printer with four heads. */}
+              {similarColorPairs(exportColors).map(([a, b]) => (
+                <div key={`${a}-${b}`} className="export-holes-only-warning export-color-similar" role="status">
+                  <span>{t("export.colors.similar", { a, b })}</span>
+                  {onMergeExportColors ? (
+                    <button type="button" className="export-select-all-button" onClick={() => onMergeExportColors(a, b)}>{t("export.colors.merge")}</button>
+                  ) : null}
+                </div>
+              ))}
             </section>
           ) : null}
 

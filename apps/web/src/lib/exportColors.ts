@@ -1,0 +1,98 @@
+/**
+ * The colours of a 3MF export as the slicer gets them (Discussion of HL ModTech's keychain, 28.11.2026): a slicer
+ * turns colour 1 into filament 1, colour 2 into filament 2 and so on, and two colours that look almost the same
+ * still become two filaments - five colours on a printer with four heads. The export window lists them in that
+ * order and points out the pairs that are nearly alike.
+ */
+import type { WorkplaneShape } from "@/types/layerling";
+
+/** "#RRGGBB" in capitals, as the 3MF file writes it; null for anything else. */
+export function exportColorKey(color: string | undefined | null) {
+  return color && /^#[0-9a-f]{6}$/i.test(color) ? color.toUpperCase() : null;
+}
+
+function lab(color: string): [number, number, number] {
+  const channel = (start: number) => {
+    const value = parseInt(color.slice(start, start + 2), 16) / 255;
+    return value > 0.04045 ? ((value + 0.055) / 1.055) ** 2.4 : value / 12.92;
+  };
+  const [r, g, b] = [channel(1), channel(3), channel(5)];
+  const x = (r * 0.4124 + g * 0.3576 + b * 0.1805) / 0.95047;
+  const y = r * 0.2126 + g * 0.7152 + b * 0.0722;
+  const z = (r * 0.0193 + g * 0.1192 + b * 0.9505) / 1.08883;
+  const f = (v: number) => (v > 0.008856 ? Math.cbrt(v) : 7.787 * v + 16 / 116);
+  return [116 * f(y) - 16, 500 * (f(x) - f(y)), 200 * (f(y) - f(z))];
+}
+
+/** How far apart two colours look (CIE76 ΔE): about 2 is barely seen, 12 two yellows a slicer still keeps apart. */
+export function colorDifference(a: string, b: string) {
+  const [l1, a1, b1] = lab(a);
+  const [l2, a2, b2] = lab(b);
+  return Math.hypot(l1 - l2, a1 - a2, b1 - b2);
+}
+
+/** Two colours closer than this are pointed out: #FFC800 and #FFDD00 are 12.4 apart, a plain red and a dark one 30. */
+export const SIMILAR_COLOR_DIFFERENCE = 15;
+
+/** The pairs of colours that look nearly alike, each pair once, in the order of the list. */
+export function similarColorPairs(colors: readonly string[], limit = SIMILAR_COLOR_DIFFERENCE): Array<[string, string]> {
+  const pairs: Array<[string, string]> = [];
+  colors.forEach((a, index) => {
+    colors.slice(index + 1).forEach((b) => {
+      if (colorDifference(a, b) < limit) pairs.push([a, b]);
+    });
+  });
+  return pairs;
+}
+
+/** How many bodies, parts and paint strokes carry each colour: the one used more is the one two similar colours become. */
+export function colorUses(shapes: readonly WorkplaneShape[]) {
+  const uses = new Map<string, number>();
+  const add = (color: string | undefined | null) => {
+    const key = exportColorKey(color);
+    if (key) uses.set(key, (uses.get(key) ?? 0) + 1);
+  };
+  const walk = (shape: WorkplaneShape) => {
+    add(shape.color);
+    if (shape.gridfinityLabelColor) add(shape.gridfinityLabelColor);
+    shape.paint?.forEach((stroke) => add(stroke.color));
+    shape.groupedShapes?.forEach(walk);
+  };
+  shapes.forEach(walk);
+  return uses;
+}
+
+/**
+ * The design with one colour turned into another: bodies and parts of groups, the letters of a Gridfinity bin and
+ * paint strokes, all the way down. What does not change keeps its object, so nothing else is redrawn.
+ */
+export function shapesWithColorReplaced(shapes: readonly WorkplaneShape[], from: string, to: string): WorkplaneShape[] {
+  const source = exportColorKey(from);
+  if (!source) return [...shapes];
+  const same = (color: string | undefined | null) => exportColorKey(color) === source;
+  const change = (shape: WorkplaneShape): WorkplaneShape => {
+    let next = shape;
+    const patch = (fields: Partial<WorkplaneShape>) => { next = { ...next, ...fields }; };
+    if (same(shape.color)) patch({ color: to });
+    if (same(shape.gridfinityLabelColor)) patch({ gridfinityLabelColor: to });
+    if (shape.paint?.some((stroke) => same(stroke.color))) patch({ paint: shape.paint.map((stroke) => (same(stroke.color) ? { ...stroke, color: to } : stroke)) });
+    if (shape.groupedShapes?.length) {
+      const parts = shape.groupedShapes.map(change);
+      if (parts.some((part, index) => part !== shape.groupedShapes![index])) patch({ groupedShapes: parts });
+    }
+    return next;
+  };
+  return shapes.map(change);
+}
+
+/** What the AI bridge's 3MF export says about the colours: the filaments in order and the pairs nearly alike. */
+export function exportColorsAnswer(colors: readonly string[]) {
+  const similar = similarColorPairs(colors);
+  return { colors: [...colors], ...(similar.length ? { similarColors: similar } : {}) };
+}
+
+/** Of two similar colours, the one both become: the one more bodies, parts and strokes carry, else the first. */
+export function mergedColorTarget(shapes: readonly WorkplaneShape[], a: string, b: string) {
+  const uses = colorUses(shapes);
+  return (uses.get(exportColorKey(b) ?? "") ?? 0) > (uses.get(exportColorKey(a) ?? "") ?? 0) ? { from: a, to: b } : { from: b, to: a };
+}

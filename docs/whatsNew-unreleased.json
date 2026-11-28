@@ -83,5 +83,22 @@
     "guide": {
       "section": "exporting"
     }
+  },
+  {
+    "topic": {
+      "de": "Export",
+      "en": "Export"
+    },
+    "title": {
+      "de": "Farben als Filamente",
+      "en": "Colours as filaments"
+    },
+    "body": {
+      "de": "Beim Export als 3MF zeigt das Fenster jetzt die Farben unter „Farben und Filamente“, nummeriert so, wie der Slicer daraus die Filamente 1, 2, 3 … macht. Kommen im Druck Farben vertauscht heraus, siehst du so, welches Filament welche Nummer braucht.\n\nZwei fast gleiche Farben werden trotzdem zwei Filamente. Das Fenster weist darauf hin, und „Zu einer machen“ gibt beiden dieselbe Farbe.",
+      "en": "When you export a 3MF, the window now lists the colours under \"Colours and filaments\", numbered the way the slicer turns them into filaments 1, 2, 3 … If colours come out swapped in the print, you can see which filament each number needs.\n\nTwo colours that look nearly alike still become two filaments. The window points them out, and \"Make them one\" gives both the same colour."
+    },
+    "guide": {
+      "chapter": "files"
+    }
   }
 ]

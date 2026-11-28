@@ -256,6 +256,7 @@ import { NUT_POCKET_SIZE_ORDER, isNutPocketSize, nutPocketFields } from "@/lib/n
 import { importedShapeFromStl } from "@/lib/stlImport";
 import { exportMeshesToStl } from "@/lib/stlExport";
 import { exportMeshesTo3mfAsync, THREE_MF_MEDIA_TYPE } from "@/lib/threemfExport";
+import { exportColorsAnswer, mergedColorTarget, shapesWithColorReplaced } from "@/lib/exportColors";
 import { importedShapeFromSvg, invalidSvgMeshReason } from "@/lib/svgImport";
 import { toSvgProjection, toSvgTopEdges, toSvgViewEdges, type SvgProjectionLayer } from "@/lib/svgExport";
 import { leaveGuardReleased } from "@/lib/leaveGuard";
@@ -332,7 +333,7 @@ import { roundedAlignedValue } from "@/lib/alignRounding";
 import { buildSketchLoftFromSelection, canSketchLoft } from "@/lib/sketchLoft";
 import { alignBounds, sizeAlignmentState, sizedShapesForSelection } from "@/lib/alignSize";
 import { ALIGN_PLATE_ID, alignPlateShape, distributedShapesForSelection, distributionState, type DistributeProblem, type DistributeResult } from "@/lib/alignDistribute";
-import { cloneAsGroupChild, meshDataToManifoldMesh, shapeToManifoldSolid, withClosedHolesNote, withConnectorsNote, stretchNotice, stretchLengthLabel, type RebuildStretchedGroup, MAX_STRETCH_LENGTH, DEFAULT_STRETCH_LENGTH, unionOverlappingExportMeshes, exportBodiesWithLooseHoles, formatSectionOffset, SECTION_SEEN_FROM_KEYS, visibleExportShapes, multicolorExportSolids, exportFaceColors, colorSeparatedExportMeshes, disposeManifold, canIntersectShapes, buildIntersectionShapeFromSelection, canHullShapes, buildHullShapeFromSelection, groupedShape, quaternionForShape, rotationFromQuaternion, cleanShapePatch, restoreGroupedChildren, restoreGroupedChildrenForEdges, openEdgesAddedByEdgeTreatment } from "@/lib/editorBooleans";
+import { cloneAsGroupChild, meshDataToManifoldMesh, shapeToManifoldSolid, withClosedHolesNote, withConnectorsNote, stretchNotice, stretchLengthLabel, type RebuildStretchedGroup, MAX_STRETCH_LENGTH, DEFAULT_STRETCH_LENGTH, unionOverlappingExportMeshes, exportBodiesWithLooseHoles, formatSectionOffset, SECTION_SEEN_FROM_KEYS, visibleExportShapes, multicolorExportSolids, exportFaceColors, colorSeparatedExportMeshes, exportColorOrder, disposeManifold, canIntersectShapes, buildIntersectionShapeFromSelection, canHullShapes, buildHullShapeFromSelection, groupedShape, quaternionForShape, rotationFromQuaternion, cleanShapePatch, restoreGroupedChildren, restoreGroupedChildrenForEdges, openEdgesAddedByEdgeTreatment } from "@/lib/editorBooleans";
 import { handleViewArrowKey } from "@/lib/viewArrowKeys";
 import { createKeyRepeatBatch } from "@/lib/keyRepeatBatch";
 import { shapeAxisKeyHeld } from "@/lib/shapeAxisKey";
@@ -4686,6 +4687,8 @@ export function LayerlingEditor({
   );
   const exportableShapeCount = useMemo(() => exportTargetShapes.filter((shape) => !shape.hole && !shape.hidden).length, [exportTargetShapes]);
   const exportHiddenCount = useMemo(() => exportTargetShapes.filter((shape) => shape.hidden).length, [exportTargetShapes]);
+  // The colours of a 3MF in the order of the slicer's filaments, shown in the export window.
+  const exportColors = useMemo(() => exportColorOrder(exportTargetShapes), [exportTargetShapes]);
   const exportHolesOnly = useMemo(() => exportTargetShapes.length > 0 && exportTargetShapes.every((shape) => shape.hole), [exportTargetShapes]);
   const exportScopeLabel = exportSelectionScoped ? "selected" : "total";
   /**
@@ -20103,7 +20106,7 @@ export function LayerlingEditor({
             faceColors: partFaceColors(mesh, joined.quellen[index]),
           }));
           bytes = format === "3mf"
-            ? await exportMeshesTo3mfAsync(bodies, { title: projectName })
+            ? await exportMeshesTo3mfAsync(bodies, { title: projectName, colorOrder: exportColorOrder(visible) })
             : new TextEncoder().encode(exportMeshesToObj(bodies));
         }
         let binary = "";
@@ -20117,6 +20120,8 @@ export function LayerlingEditor({
           mergedBodies: joined.verschmolzen,
           failedMerges: joined.gescheitert + holeCutsFailed,
           loosePiecesLeftOut: joined.splinters,
+          // The colours as the slicer's filaments 1, 2, 3 ..., and the pairs that look nearly alike (two filaments all the same).
+          ...(format === "3mf" ? exportColorsAnswer(exportColorOrder(visible)) : {}),
           base64: btoa(binary),
         };
       }
@@ -20858,7 +20863,8 @@ export function LayerlingEditor({
             const source = bodiesWritten[quellen[index]];
             return { ...mesh, name: source?.name || mesh.name, color: source?.color, faceColors: partFaceColors(mesh, quellen[index]) };
           });
-          const bytes = await exportMeshesTo3mfAsync(bodies, { title: exportName.trim() || projectName });
+          // The colours in the order the export window lists them: the slicer's filaments 1, 2, 3 ...
+          const bytes = await exportMeshesTo3mfAsync(bodies, { title: exportName.trim() || projectName, colorOrder: exportColorOrder(sourceShapes) });
           await writeExport(projectExportFileName(exportName, "3mf"), bytes, THREE_MF_MEDIA_TYPE);
         } else {
           const bodies = fertig.map((mesh, index) => ({ ...mesh, color: bodiesWritten[quellen[index]]?.color, faceColors: partFaceColors(mesh, quellen[index]) }));
@@ -24084,6 +24090,12 @@ export function LayerlingEditor({
           onSelectAll={selectAllVisible}
           onlyHoles={exportHolesOnly}
           hiddenCount={exportHiddenCount}
+          exportColors={exportColors}
+          onMergeExportColors={historyViewState ? undefined : (a, b) => {
+            // Two colours nearly alike become the one more bodies and strokes carry: one filament instead of two.
+            const { from, to } = mergedColorTarget(shapesRef.current, a, b);
+            commitShapes(shapesWithColorReplaced(shapesRef.current, from, to), selectedIds, t("status.exportColorsMerged", { from, to }));
+          }}
           estimateShapes={exportTargetShapes}
           onEstimatePrint={exportSolidVolumeOffThread}
           onClose={() => setTopPanel(null)}

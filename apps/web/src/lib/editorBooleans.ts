@@ -1853,6 +1853,31 @@ function showsOwnPartColors(shape: WorkplaneShape) {
   return !shape.hole && Boolean(shape.groupedShapes?.length) && groupShowsPartColors(shape);
 }
 
+/**
+ * The colours of a 3MF export in the order the file lists them, and so the order of the slicer's filaments: body by
+ * body as they are exported, each with its letters and its paint, a group that shows its parts' colours with those.
+ * The export window shows this list, and the 3MF writer follows it, so the numbers there are the filaments.
+ */
+export function exportColorOrder(source: readonly WorkplaneShape[]): string[] {
+  const order: string[] = [];
+  const add = (color: string | undefined) => {
+    const key = color && /^#[0-9a-f]{6}$/i.test(color) ? color.toUpperCase() : null;
+    if (key && !order.includes(key)) order.push(key);
+  };
+  const visit = (shape: WorkplaneShape) => {
+    if (shape.hole || shape.hidden) return;
+    if (showsOwnPartColors(shape)) {
+      shape.groupedShapes!.forEach(visit);
+      return;
+    }
+    add(shape.color);
+    add(gridfinityLabelColor(shape));
+    shape.paint?.forEach((stroke) => add(stroke.color));
+  };
+  visibleExportShapes(source).visible.forEach(visit);
+  return order;
+}
+
 /** The colours a group shows, down through the groups and bundles inside it that show their parts' colours too. */
 function collectPartColors(shape: WorkplaneShape, into: Set<string>) {
   (shape.groupedShapes ?? []).filter((part) => !part.hole && !part.hidden).forEach((part) => {

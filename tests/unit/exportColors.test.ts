@@ -1,0 +1,61 @@
+import { strFromU8, unzipSync } from "fflate";
+import { describe, expect, it } from "vitest";
+import { exportColorOrder } from "@/lib/editorBooleans";
+import { colorDifference, exportColorsAnswer, mergedColorTarget, shapesWithColorReplaced, similarColorPairs } from "@/lib/exportColors";
+import { exportMeshesTo3mf } from "@/lib/threemfExport";
+import type { WorkplaneShape } from "@/types/layerling";
+
+const box = (id: string, color: string, extra: Partial<WorkplaneShape> = {}): WorkplaneShape => ({
+  id, name: id, kind: "box", color, x: 0, z: 0, elevation: 0, size: 10, width: 10, depth: 10, height: 2, rotation: 0, ...extra,
+});
+const stroke = (color?: string) => ({ mode: "circle" as const, color, size: [10, 2, 10] as [number, number, number], point: [0, 2, 0] as [number, number, number], normal: [0, 1, 0] as [number, number, number], diameter: 3 });
+
+// HL ModTech's keychain (28.11.2026): five colours, two of them yellows a slicer still keeps apart.
+describe("the colours of a 3MF as the slicer's filaments", () => {
+  const design = [
+    box("base", "#ffffff", { paint: [stroke("#ffc800"), stroke("#014d00"), stroke()] }),
+    box("lines", "#0008ff", { paint: [stroke("#014d00")] }),
+    box("stream", "#ffdd00"),
+    box("hole", "#ff0000", { hole: true }),
+    box("hidden", "#00ffff", { hidden: true }),
+  ];
+
+  it("lists them body by body, each with its paint, holes and hidden bodies left out", () => {
+    expect(exportColorOrder(design)).toEqual(["#FFFFFF", "#FFC800", "#014D00", "#0008FF", "#FFDD00"]);
+  });
+
+  it("points out the two yellows, and no pair that only shares a hue", () => {
+    expect(colorDifference("#FFC800", "#FFDD00")).toBeLessThan(15);
+    expect(similarColorPairs(exportColorOrder(design))).toEqual([["#FFC800", "#FFDD00"]]);
+    expect(similarColorPairs(["#014D00", "#00A000", "#0008FF", "#2040FF"])).toEqual([]);
+    expect(exportColorsAnswer(["#FFFFFF", "#0008FF"])).toEqual({ colors: ["#FFFFFF", "#0008FF"] });
+  });
+
+  it("makes the two one: the colour more bodies and strokes carry, paint and group parts too", () => {
+    const grouped = [...design, box("group", "#00ff00", { kind: "group", groupedShapes: [box("part", "#ffdd00")] })];
+    const { from, to } = mergedColorTarget(grouped, "#FFC800", "#FFDD00");
+    expect({ from, to }).toEqual({ from: "#FFC800", to: "#FFDD00" });
+    const merged = shapesWithColorReplaced(grouped, from, to);
+    // The group shows its part's colour, so its own green does not go into the file.
+    expect(exportColorOrder(merged)).toEqual(["#FFFFFF", "#FFDD00", "#014D00", "#0008FF"]);
+    expect(merged[5].groupedShapes![0]).toBe(grouped[5].groupedShapes![0]);
+    expect(merged[0].paint![0].color).toBe("#FFDD00");
+    expect(merged[0].paint![2].color).toBeUndefined();
+    // What does not carry the colour keeps its object.
+    expect(merged[1]).toBe(grouped[1]);
+  });
+
+  it("writes the colours into the file in that order", () => {
+    const triangle = { vertices: [[0, 0, 0], [1, 0, 0], [0, 0, 1]] as [number, number, number][], faces: [[0, 1, 2]] as [number, number, number][] };
+    const meshes = [
+      { ...triangle, name: "lines", color: "#0008ff" },
+      { ...triangle, name: "base", color: "#ffffff" },
+    ];
+    const read = (order?: string[]) => {
+      const model = strFromU8(unzipSync(exportMeshesTo3mf(meshes, { colorOrder: order }))["3D/3dmodel.model"]);
+      return [...model.matchAll(/<base name="[^"]*" displaycolor="(#[0-9A-F]{6})"/g)].map((match) => match[1]);
+    };
+    expect(read()).toEqual(["#0008FF", "#FFFFFF"]);
+    expect(read(["#FFFFFF", "#FFC800", "#0008FF"])).toEqual(["#FFFFFF", "#0008FF"]);
+  });
+});

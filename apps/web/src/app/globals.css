@@ -19599,6 +19599,45 @@ html[data-theme="dark"] .plate-bar-per-row {
   font-size: 12px;
 }
 
+/* The colours of a 3MF as the slicer's filaments (export window). */
+.export-color-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.export-color-list li {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+}
+
+.export-color-number {
+  min-width: 1.2em;
+  font-weight: 700;
+  text-align: right;
+}
+
+.export-color-swatch {
+  width: 16px;
+  height: 16px;
+  border: 1px solid rgba(0, 0, 0, 0.35);
+  border-radius: 4px;
+}
+
+.export-color-code {
+  opacity: 0.75;
+  font-variant-numeric: tabular-nums;
+}
+
+.export-color-similar {
+  margin-top: 8px;
+}
+
 html[data-theme="dark"] .plate-bar {
   color: #ede4d4;
   background: rgba(40, 30, 20, 0.97);
