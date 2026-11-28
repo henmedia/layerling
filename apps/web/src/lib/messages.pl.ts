@@ -1602,7 +1602,7 @@ export const MESSAGES_PL: Partial<Record<MessageKey, string>> = {
   "shortcuts.axisLockDrag": "Przytrzymaj podczas przeciągania: ruch tylko w osi X lub Y",
   "shortcuts.duplicateDrag": "Przeciągnij kopię, oryginał zostaje na miejscu",
   "shortcuts.pauseObjectSnap": "Naciśnięty raz podczas przeciągania: wstrzymaj przyciąganie do innych kształtów",
-  "shortcuts.sizeAroundCenter": "Wpisywanie rozmiaru obok kształtu: rośnie wokół środka zamiast od przeciwległej krawędzi",
+  "shortcuts.sizeAroundCenter": "Wpisywanie rozmiaru obok kształtu lub we właściwościach: rośnie wokół środka we wszystkich trzech kierunkach zamiast od przeciwległej krawędzi",
   "shortcuts.sizeProportional": "Wpisując wymiar obok kształtu: pozostałe dwa wymiary zmieniają się w tej samej proporcji",
   "shortcuts.copy": "Kopiuj",
   "shortcuts.cut": "Wytnij",

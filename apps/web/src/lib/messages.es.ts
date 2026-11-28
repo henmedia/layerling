@@ -1726,7 +1726,7 @@ export const MESSAGES_ES: Partial<Record<MessageKey, string>> = {
   "shortcuts.axisLockDrag": "Mantener pulsado al arrastrar: mover solo en X o en Y",
   "shortcuts.duplicateDrag": "Arrastrar una copia; el original se queda en su sitio",
   "shortcuts.pauseObjectSnap": "Pulsado una vez durante el arrastre: pausar el ajuste a otras formas",
-  "shortcuts.sizeAroundCenter": "Al escribir una medida junto a la forma: crecer desde el centro en lugar de desde el lado opuesto",
+  "shortcuts.sizeAroundCenter": "Al escribir una medida junto a la forma o en las propiedades: crecer desde el centro en las tres direcciones en lugar de desde el lado opuesto",
   "shortcuts.sizeProportional": "Al escribir una medida junto a la forma: las otras dos medidas cambian en la misma proporción",
   "shortcuts.copy": "Copiar",
   "shortcuts.cut": "Cortar",

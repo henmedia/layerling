@@ -1321,7 +1321,7 @@ export const MESSAGES_SL: Partial<Record<MessageKey, string>> = {
   "shortcuts.axisLockDrag": "Drži med vlečenjem: premik samo po X ali Y",
   "shortcuts.duplicateDrag": "Odvleci kopijo, izvirnik ostane na mestu",
   "shortcuts.pauseObjectSnap": "Pritisni med vlečenjem: začasno izklopi pripenjanje na druge oblike",
-  "shortcuts.sizeAroundCenter": "Vpis mere ob obliki: raste okoli sredine namesto od nasprotnega roba",
+  "shortcuts.sizeAroundCenter": "Vpis mere ob obliki ali v lastnostih: raste okoli sredine v vseh treh smereh namesto od nasprotnega roba",
   "shortcuts.sizeProportional": "Vnos mere ob obliki: drugi dve meri se spremenita v enakem razmerju",
   "shortcuts.copy": "Kopiraj",
   "shortcuts.cut": "Izreži",

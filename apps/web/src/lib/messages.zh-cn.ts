@@ -1603,7 +1603,7 @@ export const MESSAGES_ZH_CN: Partial<Record<MessageKey, string>> = {
   "shortcuts.axisLockDrag": "拖动时按住：仅沿 X 或 Y 移动",
   "shortcuts.duplicateDrag": "拖动副本，原对象保持不动",
   "shortcuts.pauseObjectSnap": "拖动时按下：暂停吸附到其他形状",
-  "shortcuts.sizeAroundCenter": "在形状旁输入尺寸时：以中心为基准扩大，而不是从对边扩展",
+  "shortcuts.sizeAroundCenter": "在形状旁或属性中输入尺寸时：在三个方向上都以中心为基准扩大，而不是从对边扩展",
   "shortcuts.sizeProportional": "在形状旁输入尺寸时：另外两个尺寸按相同比例变化",
   "shortcuts.copy": "复制",
   "shortcuts.cut": "剪切",

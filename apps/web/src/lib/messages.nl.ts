@@ -1646,7 +1646,7 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "shortcuts.axisLockDrag": "Ingedrukt houden tijdens slepen: alleen langs X of Y verplaatsen",
   "shortcuts.duplicateDrag": "Een kopie slepen, het origineel blijft staan",
   "shortcuts.pauseObjectSnap": "Eenmaal indrukken tijdens slepen: snappen aan andere vormen pauzeren",
-  "shortcuts.sizeAroundCenter": "Een maat naast de vorm typen: rond het midden groeien in plaats van vanaf de tegenoverliggende rand",
+  "shortcuts.sizeAroundCenter": "Een maat naast de vorm of in de eigenschappen typen: in alle drie de richtingen rond het midden groeien in plaats van vanaf de tegenoverliggende rand",
   "shortcuts.sizeProportional": "Een maat naast de vorm typen: de andere twee maten veranderen in dezelfde verhouding mee",
   "shortcuts.copy": "Kopiëren",
   "shortcuts.cut": "Knippen",

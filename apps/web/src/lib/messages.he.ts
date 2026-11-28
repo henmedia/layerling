@@ -1579,7 +1579,7 @@ export const MESSAGES_HE: Partial<Record<MessageKey, string>> = {
   "shortcuts.axisLockDrag": "להחזיק בזמן גרירה: הזזה רק לאורך X או Y",
   "shortcuts.duplicateDrag": "גרירת עותק, המקור נשאר במקום",
   "shortcuts.pauseObjectSnap": "לחיצה אחת בזמן גרירה: השהיית ההצמדה לצורות אחרות",
-  "shortcuts.sizeAroundCenter": "הקלדת גודל ליד הצורה: גדילה סביב המרכז במקום מהקצה הנגדי",
+  "shortcuts.sizeAroundCenter": "הקלדת גודל ליד הצורה או במאפיינים: גדילה סביב המרכז בכל שלושת הכיוונים במקום מהקצה הנגדי",
   "shortcuts.sizeProportional": "הקלדת גודל ליד הצורה: שני הממדים האחרים משתנים באותו יחס",
   "shortcuts.copy": "העתקה",
   "shortcuts.cut": "גזירה",

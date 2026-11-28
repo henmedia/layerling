@@ -46,7 +46,7 @@ import { readViewScrollbars, storeViewScrollbars } from "@/lib/viewScroll";
 import { openSecondViewWindow, SecondViewWindow, useSecondViewSupported } from "@/components/workplane/SecondViewWindow";
 import { starSettingsForSize } from "@/lib/starGeometry";
 import { carriedOntoFace } from "@/lib/carryOntoFace";
-import { keepsProportionsForUpdate, keepsProportionsOnAxis, proportionsKeptOnce } from "@/lib/keepProportions";
+import { centerKeptOnce, keepsProportionsForUpdate, keepsProportionsOnAxis, proportionsKeptOnce } from "@/lib/keepProportions";
 import type { GroupHoleChange } from "@/lib/groupHoles";
 import { useWheelField } from "@/lib/useWheelField";
 import { wheelBaseStep, wheelNextValue } from "@/lib/wheelValueStep";
@@ -149,7 +149,7 @@ import { lidPreviewBounds, syncLidPreviewOverlay, type LidPreviewPart } from "./
 import { EMPTY_PROTRACTOR, pickProtractorFace, protractorFaceFromWorld, protractorReading, protractorStraightView, ProtractorOverlay, syncProtractorOverlay, type ProtractorKind, type ProtractorModel, type ProtractorOverlayState } from "./workplane/viewportProtractor";
 import { tapeAttachmentFromWorld, TAPE_PERPENDICULAR_SNAP_PIXELS, pickModelTapeCandidate, tapeCentresNear, sameTapeCentres, distanceToScreenSegment, SectionMeasureModel, SectionMeasureOverlayState, syncSectionMeasureOverlay } from "./workplane/viewportTape";
 export type { LayFlatPick } from "@/components/workplane/viewportPicking";
-import { MIN_ELEVATION, MAX_ELEVATION, ResizeSigns, ResizeAnchorMemory, TransformDragState, TransformDragItem, ResizeSnapSide, cornerKeepsBothSides, snapResizeSides, snapValue, selectionWorldYBounds, resizeSignsForHandle, resizeAnchorPointForFrame, resizeCenterFromAnchor, resizeSignsForDimension, patchWithResizeAnchor, patchWithUniformHeightScale, resizeShapeFromFrameHandle, resizeShapeAlongFrameNormal, resizeSelectionFromHandle, scaleSelectionItems } from "./workplane/viewportResize";
+import { MIN_ELEVATION, MAX_ELEVATION, ResizeSigns, ResizeAnchorMemory, TransformDragState, TransformDragItem, ResizeSnapSide, cornerKeepsBothSides, snapResizeSides, snapValue, selectionWorldYBounds, resizeSignsForHandle, resizeAnchorPointForFrame, resizeCenterFromAnchor, resizeSignsForDimension, patchKeepingWorldCenter, patchWithResizeAnchor, patchWithUniformHeightScale, resizeShapeFromFrameHandle, resizeShapeAlongFrameNormal, resizeSelectionFromHandle, scaleSelectionItems } from "./workplane/viewportResize";
 import { pulleySizedPatch } from "@/lib/pulleyGeometry";
 import { setPickRayFromCamera } from "@/lib/cameraRay";
 
@@ -6287,7 +6287,8 @@ export function WorkplaneViewport({
       applyTypedSelectionSize([{ axis: edit.axis, text: edit.value }], keepProportions);
     } else {
       const patch = dimensionPatchFor(shape, edit.axis, edit.value, keepProportions);
-      if (patch) onUpdateShape(id, patch);
+      // Alt+Enter keeps the middle up and down too, not only sideways (Discussion #2000).
+      if (patch) onUpdateShape(id, aroundCenter ? patchKeepingWorldCenter(shape, patch) : patch);
     }
     setEditingDimension(null);
     setPinnedMeasureKey(null);
@@ -10880,7 +10881,9 @@ export function WorkplaneViewport({
             const inspected = shapeWithParametricSource(selectedShape);
             // Shift+Enter in a size field keeps the proportions for that one change, as on the body (#1872).
             const resized = (proportionLockRef.current || proportionsKeptOnce()) && keepsProportionsForUpdate(inspected, options) ? patchWithKeptProportions(inspected, patch, options?.resizeAxis) : patch;
-            onUpdateShape(selectedShape.id, patchWithResizeAnchor(inspected, resized, options?.resizeAxis, lastResizeAnchorRef.current));
+            // Alt+Enter in a size field: the body grows round its middle in all three directions (Discussion #2000).
+            const anchored = centerKeptOnce() && options?.resizeAxis ? patchKeepingWorldCenter(inspected, resized) : patchWithResizeAnchor(inspected, resized, options?.resizeAxis, lastResizeAnchorRef.current);
+            onUpdateShape(selectedShape.id, anchored);
           }}
           proportionLock={proportionLock}
           onProportionLockChange={changeProportionLock}

@@ -842,7 +842,7 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "shortcuts.axisLockDrag": "Sürüklerken basılı tut: sadece X veya Y boyunca taşı",
   "shortcuts.duplicateDrag": "Bir kopya sürükle, orijinal yerinde kalır",
   "shortcuts.pauseObjectSnap": "Sürüklerken bir kez bas: diğer şekillere yapışmayı durdur",
-  "shortcuts.sizeAroundCenter": "Şeklin yanında boyut yazarken: karşı kenardan değil ortadan büyüt",
+  "shortcuts.sizeAroundCenter": "Şeklin yanında veya özelliklerde boyut yazarken: karşı kenardan değil, üç yönde de ortadan büyüt",
   "shortcuts.sizeProportional": "Şeklin yanına ölçü yazarken: diğer iki ölçü aynı oranda değişir",
   "shortcuts.copy": "Kopyala",
   "shortcuts.cut": "Kes",

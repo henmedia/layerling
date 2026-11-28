@@ -1646,7 +1646,7 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "shortcuts.axisLockDrag": "Beim Ziehen gedrückt halten: nur entlang X oder Y bewegen",
   "shortcuts.duplicateDrag": "Eine Kopie ziehen, das Original bleibt stehen",
   "shortcuts.pauseObjectSnap": "Erst während des Ziehens gedrückt: Fangen an anderen Formen aussetzen",
-  "shortcuts.sizeAroundCenter": "Eine Größe neben der Form tippen: um die Mitte wachsen statt von der Gegenkante",
+  "shortcuts.sizeAroundCenter": "Eine Größe neben der Form oder in den Eigenschaften tippen: in allen drei Richtungen um die Mitte wachsen statt von der Gegenkante",
   "shortcuts.sizeProportional": "Eine Größe neben der Form tippen: die anderen beiden Maße ziehen im selben Verhältnis mit",
   "shortcuts.copy": "Kopieren",
   "shortcuts.cut": "Ausschneiden",

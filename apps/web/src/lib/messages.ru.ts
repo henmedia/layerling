@@ -1643,7 +1643,7 @@ export const MESSAGES_RU: Partial<Record<MessageKey, string>> = {
   "shortcuts.axisLockDrag": "Держать при перетаскивании: движение только по X или Y",
   "shortcuts.duplicateDrag": "Перетащить копию, оригинал остаётся на месте",
   "shortcuts.pauseObjectSnap": "Нажать во время перетаскивания: приостановить привязку к другим фигурам",
-  "shortcuts.sizeAroundCenter": "Ввод размера рядом с фигурой: растёт от середины, а не от противоположной кромки",
+  "shortcuts.sizeAroundCenter": "Ввод размера рядом с фигурой или в свойствах: растёт от середины во всех трёх направлениях, а не от противоположной кромки",
   "shortcuts.sizeProportional": "При вводе размера рядом с формой: два других размера меняются в той же пропорции",
   "shortcuts.copy": "Копировать",
   "shortcuts.cut": "Вырезать",

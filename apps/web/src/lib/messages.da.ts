@@ -2319,7 +2319,7 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "shortcuts.axisLockDrag": "Hold under træk: flyt kun langs X eller Y",
   "shortcuts.duplicateDrag": "Træk en kopi, originalen bliver",
   "shortcuts.pauseObjectSnap": "Trykket én gang under træk: pause snap til andre former",
-  "shortcuts.sizeAroundCenter": "Tast en størrelse ved siden af formen: voks omkring midten i stedet for fra den modsatte kant",
+  "shortcuts.sizeAroundCenter": "Tast en størrelse ved siden af formen eller i egenskaberne: voks omkring midten i alle tre retninger i stedet for fra den modsatte kant",
   "shortcuts.sizeProportional": "Skriv et mål ved siden af formen: de to andre mål følger med i samme forhold",
   "shortcuts.copy": "Kopiér",
   "shortcuts.cut": "Klip",

@@ -1484,7 +1484,7 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "shortcuts.axisLockDrag": "Húzás közben nyomva tartva: mozgatás csak X vagy Y irányban",
   "shortcuts.duplicateDrag": "Másolat húzása, az eredeti a helyén marad",
   "shortcuts.pauseObjectSnap": "Húzás közben egyszer megnyomva: a más alakzatokhoz való illesztés szüneteltetése",
-  "shortcuts.sizeAroundCenter": "Méret begépelésekor az alakzat mellett: a középpont körül nő, nem a szemközti éltől",
+  "shortcuts.sizeAroundCenter": "Méret begépelésekor az alakzat mellett vagy a tulajdonságokban: mindhárom irányban a középpont körül nő, nem a szemközti éltől",
   "shortcuts.sizeProportional": "Méret beírása az alakzat mellett: a másik két méret azonos arányban változik",
   "shortcuts.copy": "Másolás",
   "shortcuts.cut": "Kivágás",

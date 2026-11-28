@@ -1723,7 +1723,7 @@ export const MESSAGES_AR: Partial<Record<MessageKey, string>> = {
   "shortcuts.axisLockDrag": "اضغط باستمرار أثناء السحب: الحركة على X أو Y فقط",
   "shortcuts.duplicateDrag": "سحب نسخة، الأصل يبقى في مكانه",
   "shortcuts.pauseObjectSnap": "اضغط مرة أثناء السحب: إيقاف الالتقاط إلى الأشكال الأخرى مؤقتًا",
-  "shortcuts.sizeAroundCenter": "عند كتابة حجم بجانب الشكل: ينمو حول المنتصف بدلًا من الحافة المقابلة",
+  "shortcuts.sizeAroundCenter": "عند كتابة حجم بجانب الشكل أو في الخصائص: ينمو حول المنتصف في الاتجاهات الثلاثة بدلًا من الحافة المقابلة",
   "shortcuts.sizeProportional": "عند كتابة مقاس بجانب الشكل: يتغير البعدان الآخران بالنسبة نفسها",
   "shortcuts.copy": "نسخ",
   "shortcuts.cut": "قص",

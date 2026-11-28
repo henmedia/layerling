@@ -187,6 +187,26 @@ export function patchWithPreservedWorldYEdge(shape: WorkplaneShape, patch: Parti
   };
 }
 
+/**
+ * Alt+Enter on a size (Discussion #2000): the body grows round its middle in all three directions. Keeping only the
+ * bottom edge made a hole lying on its side climb as it got wider.
+ */
+export function patchKeepingWorldCenter(shape: WorkplaneShape, patch: Partial<WorkplaneShape>) {
+  const startFrame = selectionFrameForShapes([shape], [shape.id]);
+  const draftShape = { ...shape, ...patch };
+  const draftFrame = selectionFrameForShapes([draftShape], [shape.id]);
+  if (!startFrame || !draftFrame) {
+    return patch;
+  }
+  const delta = startFrame.center.clone().sub(draftFrame.center);
+  return {
+    ...patch,
+    x: cleanNearZero(draftShape.x + delta.x, 0.0005),
+    z: cleanNearZero(draftShape.z + delta.z, 0.0005),
+    elevation: cleanNearZero(clamp((draftShape.elevation ?? 0) + delta.y, MIN_ELEVATION, MAX_ELEVATION), 0.0005),
+  };
+}
+
 export function patchWithPreservedWorldBottom(shape: WorkplaneShape, patch: Partial<WorkplaneShape>) {
   return patchWithPreservedWorldYEdge(shape, patch, "bottom");
 }

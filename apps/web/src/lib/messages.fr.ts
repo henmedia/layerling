@@ -1637,7 +1637,7 @@ export const MESSAGES_FR: Partial<Record<MessageKey, string>> = {
   "shortcuts.axisLockDrag": "Maintenir en faisant glisser : se déplacer le long de X ou Y uniquement",
   "shortcuts.duplicateDrag": "Faites glisser une copie, l'original reste en place",
   "shortcuts.pauseObjectSnap": "Appuyé une fois en faisant glisser : interrompre l'accrochage à d'autres formes",
-  "shortcuts.sizeAroundCenter": "Saisir une taille à côté de la forme : grandir autour du milieu plutôt qu'à partir du bord opposé",
+  "shortcuts.sizeAroundCenter": "Saisir une taille à côté de la forme ou dans les propriétés : grandir autour du milieu dans les trois directions plutôt qu'à partir du bord opposé",
   "shortcuts.sizeProportional": "En saisissant une dimension à côté de la forme : les deux autres suivent dans la même proportion",
   "shortcuts.copy": "Copier",
   "shortcuts.cut": "Couper",

@@ -1652,7 +1652,7 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "shortcuts.axisLockDrag": "ドラッグ中に押したまま: XまたはY方向だけに移動",
   "shortcuts.duplicateDrag": "コピーをドラッグし、元はそのまま残す",
   "shortcuts.pauseObjectSnap": "ドラッグ中に1回押す: 他のシェイプへのスナップを一時停止",
-  "shortcuts.sizeAroundCenter": "シェイプのそばでサイズを入力するとき: 反対側のエッジからではなく、真ん中を中心に大きくする",
+  "shortcuts.sizeAroundCenter": "シェイプのそばやプロパティでサイズを入力するとき: 反対側のエッジからではなく、3方向すべてで真ん中を中心に大きくする",
   "shortcuts.sizeProportional": "形状の横に寸法を入力するとき：他の2つの寸法も同じ比率で変わります",
   "shortcuts.copy": "コピー",
   "shortcuts.cut": "切り取り",

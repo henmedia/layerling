@@ -1718,7 +1718,7 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "shortcuts.axisLockDrag": "Håll nere medan du drar: flytta bara längs X eller Y",
   "shortcuts.duplicateDrag": "Dra en kopia, originalet stannar kvar",
   "shortcuts.pauseObjectSnap": "Tryckt en gång medan du drar: pausa fästning mot andra former",
-  "shortcuts.sizeAroundCenter": "När du skriver ett mått bredvid formen: väx runt mitten i stället för från motsatt kant",
+  "shortcuts.sizeAroundCenter": "När du skriver ett mått bredvid formen eller i egenskaperna: väx runt mitten i alla tre riktningar i stället för från motsatt kant",
   "shortcuts.sizeProportional": "Skriv ett mått bredvid formen: de andra två måtten följer med i samma förhållande",
   "shortcuts.copy": "Kopiera",
   "shortcuts.cut": "Klipp ut",

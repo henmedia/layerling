@@ -12,7 +12,7 @@ export const MESSAGES_CS: Record<MessageKey, string> = {
   "welcome.moreDrawingBody": "Export → Výkres: nárys, půdorys a bokorys v měřítku 1:1 na formátu ISO, s celkovými rozměry, skrytými hranami a tabulkou kruhových otvorů. Uložte jako PDF nebo SVG pro tisk či práci u soustruhu a frézky. Půdorys jako SVG nebo DXF jde do laserové řezačky, volitelně se šablonovými můstky, které drží střed písmen o nebo b. Vytiskněte PDF na papír a přiložte skutečný díl: tak ověříte rozměry před 3D tiskem. SVG také nakreslí pohled, na který se díváte, jako čáry, se skrytými hranami čárkovaně nebo jen obrys, pro ilustraci nebo perový plotr.",
   "sketch.shapeRotated": "Výběr otočen",
   "sketch.rotateSelection": "Otočit výběr (uvnitř kruhu po 22,5°, venku po 1°, se Shiftem po 15°)",
-  "shortcuts.sizeAroundCenter": "Při zadávání rozměru vedle tělesa: změnit velikost vůči středu místo protějšího okraje",
+  "shortcuts.sizeAroundCenter": "Při zadávání rozměru vedle tělesa nebo ve vlastnostech: změnit velikost vůči středu ve všech třech směrech místo protějšího okraje",
   "shortcuts.sizeProportional": "Zadání rozměru vedle tvaru: ostatní dva rozměry se změní ve stejném poměru",
   "status.pointsRemoved": "Odstraněné referenční body: {count}",
   "status.alreadyWrapped": "Tento tvar už je obtočený kolem válce. Nejprve zrušte obtočení nebo začněte znovu z rovinného tvaru.",

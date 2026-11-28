@@ -1716,7 +1716,7 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "shortcuts.axisLockDrag": "Tieni premuto durante il trascinamento: sposta solo lungo X o Y",
   "shortcuts.duplicateDrag": "Trascina una copia lasciando l'originale al suo posto",
   "shortcuts.pauseObjectSnap": "Premi una volta durante il trascinamento per sospendere l'aggancio alle altre forme",
-  "shortcuts.sizeAroundCenter": "Inserendo una dimensione accanto alla forma, ingrandisce dal centro anziché dal bordo opposto",
+  "shortcuts.sizeAroundCenter": "Inserendo una dimensione accanto alla forma o nelle proprietà, ingrandisce dal centro in tutte e tre le direzioni anziché dal bordo opposto",
   "shortcuts.sizeProportional": "Digitando una misura accanto alla forma: le altre due misure seguono nella stessa proporzione",
   "shortcuts.copy": "Copia",
   "shortcuts.cut": "Taglia",
