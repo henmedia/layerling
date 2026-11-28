@@ -6267,6 +6267,7 @@ export function ShapeInspector({
           type="button"
           aria-expanded={propertiesOpen}
           aria-controls={`properties-${shape.id}`}
+          data-linked-card="properties"
           onClick={() => setPropertiesOpen((open) => !open)}
         >
           <span className="property-card-title"><SlidersHorizontal size={20} strokeWidth={2.4} aria-hidden="true" />{t("inspector.properties")}</span>
@@ -6515,6 +6516,7 @@ export function ShapeInspector({
           type="button"
           aria-expanded={positionOpen}
           aria-controls={`position-${shape.id}`}
+          data-linked-card="position"
           onClick={() => setPositionOpen((open) => !open)}
         >
           <span className="property-card-title"><Move3d size={20} strokeWidth={2.4} aria-hidden="true" />{t("inspector.position")}</span>
@@ -6552,6 +6554,7 @@ export function ShapeInspector({
           type="button"
           aria-expanded={rotationOpen}
           aria-controls={`rotation-${shape.id}`}
+          data-linked-card="rotation"
           onClick={() => setRotationOpen((open) => !open)}
         >
           <span className="property-card-title"><Rotate3d size={20} strokeWidth={2.4} aria-hidden="true" />{t("inspector.rotation")}</span>
@@ -10415,7 +10418,7 @@ function RangeProperty({
     setDraft(formatShown(next));
   };
   const row = (
-    <label className="range-property" htmlFor={numberInputId} style={{ "--slider-pos": `${position}%` } as CSSProperties}>
+    <label className="range-property" data-property={id} htmlFor={numberInputId} style={{ "--slider-pos": `${position}%` } as CSSProperties}>
       <span className="range-property-header">
         <span
           className={`range-property-name${scrubbable ? " scrubbable" : ""}`}

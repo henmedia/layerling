@@ -6,6 +6,10 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+### Handles
+
+- **The field that belongs to a handle is framed (Discussion #2219, wished by @MartinShake):** While a handle or a number beside the shape is pointed at, dragged or typed in, the matching field in the properties on the right gets an orange frame: a corner frames length and width, an edge one of them, the top the height, the lift arrow Z, a curved arrow its turn and the X/Y arrows their position. A folded card frames its header instead. Taking a handle or opening a number scrolls the panel to the field; only pointing does not. Nothing is focused there, so the keys stay with the shape.
+
 ### Magnets
 
 - **Magnet pocket: a hidden partner is no longer swallowed (#2218, reported by @patrickbrintn):** The guide says to hide the part that covers the face, and it still gets its pocket. It was grouped with its hole while still hidden, and a hidden part is left out of a group's cut, so the result was a shown group of the hole alone with the part tucked inside it. The part is now cut as if shown and the finished group stays hidden. The same goes for the MCP tool `layerling_magnet_pocket`. In an affected design, Ungroup on the leftover hole brings the part back as a hidden object.

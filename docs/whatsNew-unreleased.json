@@ -1,6 +1,23 @@
 [
   {
     "topic": {
+      "de": "Formen",
+      "en": "Shapes"
+    },
+    "title": {
+      "de": "Das passende Feld rechts wird eingerahmt",
+      "en": "The matching field on the right is framed"
+    },
+    "body": {
+      "de": "Zeigst du auf einen Anfasser oder eine Zahl an der Form, ziehst daran oder tippst darin, bekommt das passende Feld rechts in den Eigenschaften einen orangen Rahmen: die Höhe für den Anfasser oben, Länge und Breite für eine Ecke, Z für den Hebepfeil, die Drehung für einen gebogenen Pfeil. So siehst du sofort, welchen Wert du änderst.\n\nGreifst du den Anfasser, rollt die Leiste zu dem Feld.",
+      "en": "Point at a handle or a number on the shape, drag it or type in it, and the matching field in the properties on the right gets an orange frame: the height for the handle on top, length and width for a corner, Z for the lift arrow, the turn for a curved arrow. So you see at once which value you are changing.\n\nWhen you take the handle, the panel scrolls to the field."
+    },
+    "guide": {
+      "chapter": "shapes"
+    }
+  },
+  {
+    "topic": {
       "de": "Ansicht",
       "en": "View"
     },
