@@ -95,6 +95,42 @@ describe("the colour is part of a shape's defaults (#483)", () => {
   });
 });
 
+describe("what is saved as default comes back in a new shape", () => {
+  // Saved, read back from the settings and used for a new shape: a field has to be wired at all three ends. A
+  // capsule's smaller end and a cove's radius and edge thickness were saved and then dropped on the way.
+  const roundTrip = (kind: Parameters<typeof shapeDefaultsAsset>[0], patch: Record<string, unknown>) => {
+    const entry = shapeDefaultsFromShape(shapeOf(kind, patch));
+    expect(entry, `${kind}: nothing saved`).not.toBeNull();
+    const settings = normalizeWorkspaceSettings({ shapeCustomizations: { [kind]: entry } });
+    const read = settings.shapeCustomizations[kind];
+    expect(read, `${kind}: lost when the settings are read`).toBeDefined();
+    return makeShapeFromAsset(shapeDefaultsAsset(kind)!, undefined, read) as unknown as Record<string, unknown>;
+  };
+
+  it.each<[Parameters<typeof shapeDefaultsAsset>[0], Record<string, unknown>]>([
+    ["slot", { slotEndRatio: 0.5 }],
+    ["cove", { coveLand: 2 }],
+    ["cove", { coveRadius: 14 }],
+    ["tube", { tubeBoreHole: true }],
+    ["spring", { springForm: "flat", springPattern: "spiral", springEnds: "tab" }],
+    ["torus", { torusTubeRatio: 0.35 }],
+    ["star", { starPoints: 8 }],
+    ["polygon", { cornerFillet: 2 }],
+    ["latch", { latchWidth: 30 }],
+    ["snapFit", { snapFitUndercut: 1.5 }],
+    ["knurl", { knurlCount: 40 }],
+  ])("%s keeps %o", (kind, patch) => {
+    const made = roundTrip(kind, patch);
+    for (const [key, value] of Object.entries(patch)) expect(made[key], `${kind}.${key}`).toEqual(value);
+  });
+
+  it("starts a latch saved wider in the box that width gives", () => {
+    const made = roundTrip("latch", { latchWidth: 30 });
+    const standard = makeShapeFromAsset(shapeDefaultsAsset("latch")!);
+    expect(made.width as number).toBeGreaterThan(standard.width);
+  });
+});
+
 describe("Save as default reaches new designs (#483)", () => {
   const memoryStorage = () => {
     const data = new Map<string, string>();

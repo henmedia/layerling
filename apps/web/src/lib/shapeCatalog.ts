@@ -1383,6 +1383,8 @@ export function makeShapeFromAsset(
     textKerning: asset.kind === "text" ? customization.textKerning ?? true : undefined,
     steps: asset.kind === "box" ? 10 : asset.kind === "sphere" ? customization.steps ?? 24 : asset.kind === "halfSphere" || asset.kind === "paraboloid" ? customization.steps ?? 32 : asset.kind === "torus" ? customization.steps : undefined,
     torusTubeRatio: asset.kind === "torus" ? customization.torusTubeRatio ?? torusTubeRatio({ width, depth, height }) : undefined,
+    // A tube saved as default with its bore cutting through what it stands in starts that way.
+    tubeBoreHole: (asset.kind === "tube" || asset.kind === "ring" || asset.kind === "bentTube") && customization.tubeBoreHole ? true : undefined,
     // Saved as default: a capsule's smaller end (two equal ends are no setting), a cove's edge thickness and radius.
     slotEndRatio: asset.kind === "slot" && customization.slotEndRatio !== undefined && normalizeSlotEndRatio(customization.slotEndRatio) < 1 ? normalizeSlotEndRatio(customization.slotEndRatio) : undefined,
     coveLand: asset.kind === "cove" ? normalizeCoveLand(width, height, customization.coveLand) : undefined,

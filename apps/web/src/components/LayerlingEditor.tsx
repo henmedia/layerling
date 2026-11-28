@@ -21954,7 +21954,7 @@ export function LayerlingEditor({
       }
 
       if (isTypingTarget(event.target)) {
-        if (isNonTextControl(event.target) && shortcut && (key === "z" || key === "y")) {
+        if (isNonTextControl(event.target) && shortcut && !event.altKey && (key === "z" || key === "y")) {
           event.preventDefault();
           (event.target as HTMLElement).blur();
           const { key: eventKey, ctrlKey, metaKey, shiftKey } = event;
@@ -22282,7 +22282,7 @@ export function LayerlingEditor({
         return;
       }
 
-      if (shortcut && (key === "o" || key === "O") && event.shiftKey) {
+      if (shortcut && !event.altKey && (key === "o" || key === "O") && event.shiftKey) {
         event.preventDefault();
         setOutlinerOpen((open) => !open);
         return;
