@@ -18,36 +18,36 @@
   },
   {
     "topic": {
-      "de": "Teilen",
-      "en": "Split"
+      "de": "Export",
+      "en": "Export"
     },
     "title": {
-      "de": "Schwalbenschwanz: Richtung selbst festlegen",
-      "en": "Dovetail: set the direction yourself"
-    },
-    "guide": {
-      "section": "splitting"
+      "de": "Farben als Filamente",
+      "en": "Colours as filaments"
     },
     "body": {
-      "de": "Beim Teilen hat der Schwalbenschwanz jetzt den Schalter „Richtung automatisch“. Er ist anfangs an: Die Leisten laufen längs, wo sie passen, und quer, wo nicht.\n\nAusgeschaltet gilt der Regler „Richtung“, und 0 heißt wirklich längs. Vorher stand 0 auch für automatisch.",
-      "en": "In Split, the dovetail now has an \"Automatic direction\" switch. It is on to begin with: the tongues run lengthwise where they fit, and across where they don't.\n\nSwitched off, the \"Direction\" slider applies, and 0 really means lengthwise. Before, 0 also stood for automatic."
+      "de": "Beim Export als 3MF zeigt das Fenster jetzt die Farben unter „Farben und Filamente“, nummeriert so, wie der Slicer daraus die Filamente 1, 2, 3 … macht. Kommen im Druck Farben vertauscht heraus, siehst du so, welches Filament welche Nummer braucht.\n\nZwei fast gleiche Farben werden trotzdem zwei Filamente. Das Fenster weist darauf hin, und „Zu einer machen“ gibt beiden dieselbe Farbe.",
+      "en": "When you export a 3MF, the window now lists the colours under \"Colours and filaments\", numbered the way the slicer turns them into filaments 1, 2, 3 … If colours come out swapped in the print, you can see which filament each number needs.\n\nTwo colours that look nearly alike still become two filaments. The window points them out, and \"Make them one\" gives both the same colour."
+    },
+    "guide": {
+      "chapter": "files"
     }
   },
   {
     "topic": {
-      "de": "Mesh vereinfachen",
-      "en": "Simplify mesh"
+      "de": "Export",
+      "en": "Export"
     },
     "title": {
-      "de": "Ein geschlossener Körper bleibt geschlossen",
-      "en": "A closed body stays closed"
-    },
-    "guide": {
-      "section": "simplifyMesh"
+      "de": "STEP: Der Torus ist jetzt dabei",
+      "en": "STEP: the torus is now included"
     },
     "body": {
-      "de": "Mesh vereinfachen konnte einen geschlossenen Körper an einzelnen Stellen falten: zwei Dreiecke übereinander, mit einer Kante zwischen vier Dreiecken. Versatz, Aushöhlen und die anderen Werkzeuge lehnten ihn dann als offen ab. Solche Falten werden jetzt entfernt.\n\nEin Mesh mit Dreiecken ohne Fläche bricht bei einer Anzahl knapp unter der vollen nicht mehr mit „Assertion failed“ ab. Lässt sich eine Anzahl doch nicht berechnen, sagt das Fenster das, statt weiter „rechnet…“ zu zeigen, und ein leeres Feld behält seine Zahl.",
-      "en": "Simplify mesh could fold a closed body over in places: two triangles on top of each other, with an edge between four triangles. Offset, Hollow and the other tools then refused it as open. Those folds are now taken out.\n\nA mesh with triangles without area no longer fails with \"Assertion failed\" at a count just below the full one. If a count still can't be worked out, the panel says so instead of staying at \"working…\", and a field left empty keeps its number."
+      "de": "Ein Torus fehlte bisher in der STEP-Datei. Er wird jetzt als exakter Körper exportiert, auch gedreht, angehoben oder mit Offset vergrößert oder verkleinert, und auch der Torus, dessen Wulst breiter ist als der Ring.\n\nEin Torus, den die Höhe staucht oder streckt, ist ein Netz und bleibt weiter draußen.",
+      "en": "A torus used to be missing from the STEP file. It is now exported as an exact body, also turned, lifted, or grown or shrunk with Offset, and so is the torus whose tube is wider than its ring.\n\nA torus that the height squashes or stretches is a mesh and still stays out."
+    },
+    "guide": {
+      "section": "exporting"
     }
   },
   {
@@ -86,36 +86,78 @@
   },
   {
     "topic": {
-      "de": "Export",
-      "en": "Export"
+      "de": "Teilen",
+      "en": "Split"
     },
     "title": {
-      "de": "STEP: Der Torus ist jetzt dabei",
-      "en": "STEP: the torus is now included"
-    },
-    "body": {
-      "de": "Ein Torus fehlte bisher in der STEP-Datei. Er wird jetzt als exakter Körper exportiert, auch gedreht, angehoben oder mit Offset vergrößert oder verkleinert, und auch der Torus, dessen Wulst breiter ist als der Ring.\n\nEin Torus, den die Höhe staucht oder streckt, ist ein Netz und bleibt weiter draußen.",
-      "en": "A torus used to be missing from the STEP file. It is now exported as an exact body, also turned, lifted, or grown or shrunk with Offset, and so is the torus whose tube is wider than its ring.\n\nA torus that the height squashes or stretches is a mesh and still stays out."
+      "de": "Schwalbenschwanz: Richtung selbst festlegen",
+      "en": "Dovetail: set the direction yourself"
     },
     "guide": {
-      "section": "exporting"
+      "section": "splitting"
+    },
+    "body": {
+      "de": "Beim Teilen hat der Schwalbenschwanz jetzt den Schalter „Richtung automatisch“. Er ist anfangs an: Die Leisten laufen längs, wo sie passen, und quer, wo nicht.\n\nAusgeschaltet gilt der Regler „Richtung“, und 0 heißt wirklich längs. Vorher stand 0 auch für automatisch.",
+      "en": "In Split, the dovetail now has an \"Automatic direction\" switch. It is on to begin with: the tongues run lengthwise where they fit, and across where they don't.\n\nSwitched off, the \"Direction\" slider applies, and 0 really means lengthwise. Before, 0 also stood for automatic."
     }
   },
   {
     "topic": {
-      "de": "Export",
-      "en": "Export"
+      "de": "Messen, Tippen und Ausrichten",
+      "en": "Measuring, typing and aligning"
     },
     "title": {
-      "de": "Farben als Filamente",
-      "en": "Colours as filaments"
+      "de": "Alt+Enter behält die Mitte auch in der Höhe",
+      "en": "Alt+Enter keeps the middle up and down too"
     },
     "body": {
-      "de": "Beim Export als 3MF zeigt das Fenster jetzt die Farben unter „Farben und Filamente“, nummeriert so, wie der Slicer daraus die Filamente 1, 2, 3 … macht. Kommen im Druck Farben vertauscht heraus, siehst du so, welches Filament welche Nummer braucht.\n\nZwei fast gleiche Farben werden trotzdem zwei Filamente. Das Fenster weist darauf hin, und „Zu einer machen“ gibt beiden dieselbe Farbe.",
-      "en": "When you export a 3MF, the window now lists the colours under \"Colours and filaments\", numbered the way the slicer turns them into filaments 1, 2, 3 … If colours come out swapped in the print, you can see which filament each number needs.\n\nTwo colours that look nearly alike still become two filaments. The window points them out, and \"Make them one\" gives both the same colour."
+      "de": "Ein getipptes Maß, mit Alt+Enter bestätigt, wuchs bisher nur seitlich um die Mitte. Die Unterkante blieb stehen, sodass eine liegende Bohrung beim Vergrößern nach oben wanderte. Jetzt bleibt die Mitte in allen drei Richtungen, auch in den Größenfeldern der Eigenschaften.",
+      "en": "A typed size confirmed with Alt+Enter grew round the middle only sideways. The bottom edge stayed put, so a hole lying on its side climbed as it got wider. Now the middle stays in all three directions, in the size fields of the properties too."
+    }
+  },
+  {
+    "topic": {
+      "de": "Messen, Tippen und Ausrichten",
+      "en": "Measuring, typing and aligning"
+    },
+    "title": {
+      "de": "Flächen zentrieren: Eine Ecke verbindet keine Flächen",
+      "en": "Centre the faces: a corner doesn't join two faces"
+    },
+    "body": {
+      "de": "Zwei Flächen in derselben Ebene, die sich nur in einer Ecke berühren, galten als eine, und das Teil landete dazwischen. Jetzt zählen sie nur als eine, wenn sie eine Kante teilen.",
+      "en": "Two faces in the same plane that met in a single corner counted as one, so the part landed between them. Now they count as one only where they share a side."
+    }
+  },
+  {
+    "topic": {
+      "de": "Messen, Tippen und Ausrichten",
+      "en": "Measuring, typing and aligning"
+    },
+    "title": {
+      "de": "Maßband: keine Linien mehr quer durch die Ansicht",
+      "en": "Tape measure: no more lines across the view"
+    },
+    "body": {
+      "de": "Lag beim nahen Heranzoomen ein Teil einer Messung hinter der Kamera, zog sie lange gespiegelte Linien durch die Ansicht. Jetzt wird nur gezeichnet, was vor der Kamera liegt.",
+      "en": "With part of a measurement behind the camera while zoomed in close, it drew long mirrored lines across the view. Now only what lies in front of the camera is drawn."
+    }
+  },
+  {
+    "topic": {
+      "de": "Mesh vereinfachen",
+      "en": "Simplify mesh"
+    },
+    "title": {
+      "de": "Ein geschlossener Körper bleibt geschlossen",
+      "en": "A closed body stays closed"
     },
     "guide": {
-      "chapter": "files"
+      "section": "simplifyMesh"
+    },
+    "body": {
+      "de": "Mesh vereinfachen konnte einen geschlossenen Körper an einzelnen Stellen falten: zwei Dreiecke übereinander, mit einer Kante zwischen vier Dreiecken. Versatz, Aushöhlen und die anderen Werkzeuge lehnten ihn dann als offen ab. Solche Falten werden jetzt entfernt.\n\nEin Mesh mit Dreiecken ohne Fläche bricht bei einer Anzahl knapp unter der vollen nicht mehr mit „Assertion failed“ ab. Lässt sich eine Anzahl doch nicht berechnen, sagt das Fenster das, statt weiter „rechnet…“ zu zeigen, und ein leeres Feld behält seine Zahl.",
+      "en": "Simplify mesh could fold a closed body over in places: two triangles on top of each other, with an edge between four triangles. Offset, Hollow and the other tools then refused it as open. Those folds are now taken out.\n\nA mesh with triangles without area no longer fails with \"Assertion failed\" at a count just below the full one. If a count still can't be worked out, the panel says so instead of staying at \"working…\", and a field left empty keeps its number."
     }
   }
 ]
