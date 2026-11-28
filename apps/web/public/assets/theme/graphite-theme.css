@@ -9027,6 +9027,10 @@ html[data-theme="dark"]:where([data-palette="graphite"]) .plate-bar-per-row {
   background: rgba(90, 57, 23, 0.18);
 }
 
+:where(html[data-theme="dark"][data-palette="graphite"]) .export-color-swatch {
+  border: 1px solid rgba(0, 0, 0, 0.35);
+}
+
 html[data-theme="dark"]:where([data-palette="graphite"]) .plate-bar {
   color: #e1e1e1;
   background: rgba(36, 36, 36, 0.97);
