@@ -6,6 +6,10 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+### Translations
+
+- **Arabic (PR #2214, by @sevagjb):** The release notes of 1.169.0 to 1.181.0 in Arabic with their topic names, 37 corrections to the interface texts (latch, pin, fillet, shaped pocket, honeycomb and finger scoop, each now with one term), the same terms in chapters 3, 4 and 9 of the guide, and the README.
+
 ### Groups
 
 - **Multicolor: flush parts keep their own colours (#2212, reported by @MethylBromide):** Where two parts of a group lie flush on top of each other, such as two discs from an SVG laid across each other, long triangles of the joined face reach over the overlap and one part's own ground. Round parts had too many edges to cut those triangles along, so each took the colour found at its middle, and one colour ran into the other with a straight edge. A triangle now goes to the part that covers all of it, the cuts follow only the outline of the parts where it crosses the triangle, and the overlap takes the colour of the part higher in the Objects list. The 3MF export gives each part's own ground its colour the same way.
