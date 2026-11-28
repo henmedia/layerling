@@ -11,12 +11,14 @@
         "title": {
           "ar": "الذكاء الاصطناعي يحتاج إلى رموز أقل بكثير",
           "de": "Die KI braucht deutlich weniger Tokens",
-          "en": "The AI needs far fewer tokens"
+          "en": "The AI needs far fewer tokens",
+          "da": "AI'en bruger langt færre tokens"
         },
         "body": {
           "ar": "البناء بالذكاء الاصطناعي في layerling يستهلك الآن رموزًا (Tokens) أقل بكثير:\n– اختُصر دليل الذكاء الاصطناعي إلى ما يحتاج إليه فقط.\n– لا يبحث الذكاء الاصطناعي عن إعدادات الشكل إلا عندما يحتاج إليها. وبذلك صارت أوصاف جميع الأدوات معًا أصغر بأكثر من الثلث.\n\nمقدار ما توفّره يعتمد على برنامج الذكاء الاصطناعي الذي تستخدمه.\n\nحدّث نسختك المحلية كالمعتاد وأعد تشغيل برنامج الذكاء الاصطناعي ليحمّل الأدوات الجديدة.",
           "de": "Wer mit einer KI in layerling baut, verbraucht jetzt deutlich weniger Tokens:\n– Die Anleitung für die KI ist auf das Nötige gekürzt.\n– Die Einstellungen der einzelnen Formen schlägt die KI erst nach, wenn sie sie braucht. Die Beschreibungen aller Werkzeuge sind dadurch gut ein Drittel kleiner.\n\nWie viel du sparst, hängt von deinem KI-Programm ab.\n\nDazu die lokale Kopie wie gewohnt aktualisieren und das KI-Programm neu starten, damit es die neuen Werkzeuge lädt.",
-          "en": "Building with an AI in layerling now takes far fewer tokens:\n– The guide for the AI is cut down to what it needs.\n– The AI looks up the settings of a shape only when it needs them. That makes the descriptions of all tools together over a third smaller.\n\nHow much you save depends on your AI program.\n\nUpdate your local copy as usual and restart your AI program, so that it loads the new tools."
+          "en": "Building with an AI in layerling now takes far fewer tokens:\n– The guide for the AI is cut down to what it needs.\n– The AI looks up the settings of a shape only when it needs them. That makes the descriptions of all tools together over a third smaller.\n\nHow much you save depends on your AI program.\n\nUpdate your local copy as usual and restart your AI program, so that it loads the new tools.",
+          "da": "At bygge med en AI i layerling kræver nu langt færre tokens:\n– Vejledningen til AI'en er skåret ned til det, den har brug for.\n– AI'en slår en forms indstillinger op først, når den får brug for dem. Dermed bliver beskrivelserne af alle værktøjerne tilsammen over en tredjedel mindre.\n\nHvor meget du sparer, afhænger af dit AI-program.\n\nOpdatér din lokale kopi som sædvanlig, og genstart dit AI-program, så det indlæser de nye værktøjer."
         },
         "guide": {
           "chapter": "ai"
@@ -31,12 +33,14 @@
         "title": {
           "ar": "الألوان كخيوط",
           "de": "Farben als Filamente",
-          "en": "Colours as filaments"
+          "en": "Colours as filaments",
+          "da": "Farver som filamenter"
         },
         "body": {
           "ar": "عند تصدير ملف 3MF تعرض النافذة الآن الألوان تحت «الألوان والخيوط»، مرقّمةً بالطريقة التي يحوّلها بها برنامج التقطيع إلى الخيوط 1 و2 و3 … فإذا خرجت الألوان متبادلة في الطباعة، ترى أي خيط يحتاج إليه كل رقم.\n\nاللونان المتشابهان جدًا يصبحان مع ذلك خيطين اثنين. تنبّهك النافذة إليهما، و«اجعلهما لونًا واحدًا» يعطيهما اللون نفسه.",
           "de": "Beim Export als 3MF zeigt das Fenster jetzt die Farben unter „Farben und Filamente“, nummeriert so, wie der Slicer daraus die Filamente 1, 2, 3 … macht. Kommen im Druck Farben vertauscht heraus, siehst du so, welches Filament welche Nummer braucht.\n\nZwei fast gleiche Farben werden trotzdem zwei Filamente. Das Fenster weist darauf hin, und „Zu einer machen“ gibt beiden dieselbe Farbe.",
-          "en": "When you export a 3MF, the window now lists the colours under \"Colours and filaments\", numbered the way the slicer turns them into filaments 1, 2, 3 … If colours come out swapped in the print, you can see which filament each number needs.\n\nTwo colours that look nearly alike still become two filaments. The window points them out, and \"Make them one\" gives both the same colour."
+          "en": "When you export a 3MF, the window now lists the colours under \"Colours and filaments\", numbered the way the slicer turns them into filaments 1, 2, 3 … If colours come out swapped in the print, you can see which filament each number needs.\n\nTwo colours that look nearly alike still become two filaments. The window points them out, and \"Make them one\" gives both the same colour.",
+          "da": "Når du eksporterer en 3MF, viser vinduet nu farverne under \"Farver og filamenter\" og nummererer dem, som sliceren gør dem til filament 1, 2, 3 … Kommer farverne byttet om i printet, kan du se hvilket filament hvert tal skal have.\n\nTo farver, der næsten ligner hinanden, bliver stadig to filamenter. Vinduet peger dem ud, og \"Gør dem til én\" giver dem begge samme farve."
         },
         "guide": {
           "chapter": "files"
@@ -51,12 +55,14 @@
         "title": {
           "ar": "STEP: الطارة صارت ضمن الملف",
           "de": "STEP: Der Torus ist jetzt dabei",
-          "en": "STEP: the torus is now included"
+          "en": "STEP: the torus is now included",
+          "da": "STEP: torusen er nu med"
         },
         "body": {
           "ar": "كانت الطارة (Torus) تغيب عن ملف STEP. الآن تُصدَّر جسمًا دقيقًا، حتى إن كانت مدوّرة أو مرفوعة أو مكبّرة أو مصغّرة بـ«إزاحة»، وكذلك الطارة التي يكون أنبوبها أعرض من حلقتها.\n\nأما الطارة التي يضغطها الارتفاع أو يمطّها فهي شبكة، وتبقى خارج الملف كما كانت.",
           "de": "Ein Torus fehlte bisher in der STEP-Datei. Er wird jetzt als exakter Körper exportiert, auch gedreht, angehoben oder mit Offset vergrößert oder verkleinert, und auch der Torus, dessen Wulst breiter ist als der Ring.\n\nEin Torus, den die Höhe staucht oder streckt, ist ein Netz und bleibt weiter draußen.",
-          "en": "A torus used to be missing from the STEP file. It is now exported as an exact body, also turned, lifted, or grown or shrunk with Offset, and so is the torus whose tube is wider than its ring.\n\nA torus that the height squashes or stretches is a mesh and still stays out."
+          "en": "A torus used to be missing from the STEP file. It is now exported as an exact body, also turned, lifted, or grown or shrunk with Offset, and so is the torus whose tube is wider than its ring.\n\nA torus that the height squashes or stretches is a mesh and still stays out.",
+          "da": "En torus manglede før i STEP-filen. Den eksporteres nu som et eksakt legeme, også drejet, hævet eller forstørret og formindsket med Forskydning, og det gælder også den torus, hvis rør er bredere end ringen.\n\nEn torus, som højden trykker sammen eller strækker, er et mesh og bliver stadig ude."
         },
         "guide": {
           "section": "exporting"
@@ -71,12 +77,14 @@
         "title": {
           "ar": "الصق هنا",
           "de": "Hier einfügen",
-          "en": "Paste here"
+          "en": "Paste here",
+          "da": "Indsæt her"
         },
         "body": {
           "ar": "النقر بالزر الأيمن في العرض ثلاثي الأبعاد يعرض الآن «الصق هنا»، وCtrl+Shift+V يلصق حيث يقف المؤشر فوق العرض. تأتي القطع معًا بحيث يقع منتصفها في تلك النقطة، وتقف على سطح العمل.\n\nأما Ctrl+V فيضع كل قطعة كما كان بجانب مكانها الأصلي قليلًا.",
           "de": "Ein Rechtsklick in der 3D-Ansicht bietet jetzt „Hier einfügen“, und Strg+Umschalt+V fügt dort ein, wo der Mauszeiger über der Ansicht steht. Die Teile kommen zusammen mit ihrer Mitte an diese Stelle und stehen auf der Arbeitsebene.\n\nStrg+V legt jedes Teil weiter ein Stück neben seine alte Stelle.",
-          "en": "A right-click in the 3D view now offers \"Paste here\", and Ctrl+Shift+V pastes where the pointer stands over the view. The parts come together with their middle to that spot and stand on the workplane.\n\nCtrl+V still puts each part a little beside where it was."
+          "en": "A right-click in the 3D view now offers \"Paste here\", and Ctrl+Shift+V pastes where the pointer stands over the view. The parts come together with their middle to that spot and stand on the workplane.\n\nCtrl+V still puts each part a little beside where it was.",
+          "da": "Et højreklik i 3D-visningen tilbyder nu \"Indsæt her\", og Ctrl+Shift+V indsætter der, hvor markøren står over visningen. Delene kommer sammen med deres midte til det sted og står på arbejdsplanen.\n\nCtrl+V lægger stadig hver del lidt ved siden af, hvor den var."
         },
         "guide": {
           "chapter": "start"
@@ -91,12 +99,14 @@
         "title": {
           "ar": "التلوين: الألوان الأساسية في النافذة مباشرة",
           "de": "Bemalen: Grundfarben direkt im Fenster",
-          "en": "Paint: basic colours right in the window"
+          "en": "Paint: basic colours right in the window",
+          "da": "Mal: grundfarver direkte i vinduet"
         },
         "body": {
           "ar": "كانت نافذة «التلوين» تعرض ألوان تصميمك فقط. الآن تجد تحتها الألوان الأساسية أيضًا، وهي نفسها الموجودة في بطاقة اللون للشكل.",
           "de": "Das Fenster zum Bemalen bot bisher nur die Farben deines Entwurfs an. Unter ihnen stehen jetzt die Grundfarben, dieselben wie auf der Farbkarte der Formen.",
-          "en": "The Paint window offered only the colours of your design. Under them it now has the basic colours, the same as on the colour card of a shape."
+          "en": "The Paint window offered only the colours of your design. Under them it now has the basic colours, the same as on the colour card of a shape.",
+          "da": "Mal-vinduet tilbød kun farverne i dit design. Under dem har det nu grundfarverne, de samme som på farvekortet."
         },
         "guide": {
           "section": "paint"
@@ -111,7 +121,8 @@
         "title": {
           "ar": "ذيل الحمامة: حدّد الاتجاه بنفسك",
           "de": "Schwalbenschwanz: Richtung selbst festlegen",
-          "en": "Dovetail: set the direction yourself"
+          "en": "Dovetail: set the direction yourself",
+          "da": "Svalehale: sæt retningen selv"
         },
         "guide": {
           "section": "splitting"
@@ -119,7 +130,8 @@
         "body": {
           "ar": "في «تقسيم» صار لذيل الحمامة مفتاح «اتجاه تلقائي». يكون مفعّلًا في البداية: تمتد الألسنة بالطول حيث تتسع، وبالعرض حيث لا تتسع.\n\nعند إيقافه يُطبَّق منزلق «الاتجاه»، والقيمة 0 تعني فعلًا بالطول. سابقًا كانت 0 تعني أيضًا «تلقائي».",
           "de": "Beim Teilen hat der Schwalbenschwanz jetzt den Schalter „Richtung automatisch“. Er ist anfangs an: Die Leisten laufen längs, wo sie passen, und quer, wo nicht.\n\nAusgeschaltet gilt der Regler „Richtung“, und 0 heißt wirklich längs. Vorher stand 0 auch für automatisch.",
-          "en": "In Split, the dovetail now has an \"Automatic direction\" switch. It is on to begin with: the tongues run lengthwise where they fit, and across where they don't.\n\nSwitched off, the \"Direction\" slider applies, and 0 really means lengthwise. Before, 0 also stood for automatic."
+          "en": "In Split, the dovetail now has an \"Automatic direction\" switch. It is on to begin with: the tongues run lengthwise where they fit, and across where they don't.\n\nSwitched off, the \"Direction\" slider applies, and 0 really means lengthwise. Before, 0 also stood for automatic.",
+          "da": "I Del har svalehalen nu en mulighed for \"Retning automatisk\". Den er tændt til at begynde med: listerne løber på langs, hvor de passer, og på tværs, hvor de ikke gør.\n\nMed den slået fra gælder skyderen \"Retning\", og 0 betyder virkelig på langs. Før betød 0 også automatisk."
         }
       },
       {
@@ -131,12 +143,14 @@
         "title": {
           "ar": "Alt+Enter يحافظ على المنتصف للأعلى والأسفل أيضًا",
           "de": "Alt+Enter behält die Mitte auch in der Höhe",
-          "en": "Alt+Enter keeps the middle up and down too"
+          "en": "Alt+Enter keeps the middle up and down too",
+          "da": "Alt+Enter holder også midten op og ned"
         },
         "body": {
           "ar": "المقاس المكتوب والمؤكَّد بـAlt+Enter كان يكبر حول المنتصف جانبيًا فقط. وكانت الحافة السفلية تبقى في مكانها، فيرتفع الثقب المستلقي على جانبه كلما صار أعرض. الآن يبقى المنتصف ثابتًا في الاتجاهات الثلاثة، وفي حقول المقاس في «الخصائص» أيضًا.",
           "de": "Ein getipptes Maß, mit Alt+Enter bestätigt, wuchs bisher nur seitlich um die Mitte. Die Unterkante blieb stehen, sodass eine liegende Bohrung beim Vergrößern nach oben wanderte. Jetzt bleibt die Mitte in allen drei Richtungen, auch in den Größenfeldern der Eigenschaften.",
-          "en": "A typed size confirmed with Alt+Enter grew round the middle only sideways. The bottom edge stayed put, so a hole lying on its side climbed as it got wider. Now the middle stays in all three directions, in the size fields of the properties too."
+          "en": "A typed size confirmed with Alt+Enter grew round the middle only sideways. The bottom edge stayed put, so a hole lying on its side climbed as it got wider. Now the middle stays in all three directions, in the size fields of the properties too.",
+          "da": "Et indtastet mål, der bekræftes med Alt+Enter, voksede før kun til siden om midten. Bundkanten blev liggende, så et hul på siden rejste sig op, mens det blev bredere. Nu holder midten i alle tre retninger, også i størrelsesfelterne i egenskaberne."
         }
       },
       {
@@ -148,12 +162,14 @@
         "title": {
           "ar": "توسيط الوجهين: الزاوية لا تصل وجهين",
           "de": "Flächen zentrieren: Eine Ecke verbindet keine Flächen",
-          "en": "Centre the faces: a corner doesn't join two faces"
+          "en": "Centre the faces: a corner doesn't join two faces",
+          "da": "Centrer fladerne: et hjørne forbinder ikke to flader"
         },
         "body": {
           "ar": "الوجهان الواقعان في المستوى نفسه واللذان يلتقيان في زاوية واحدة فقط كانا يُعدّان وجهًا واحدًا، فتستقر القطعة بينهما. الآن لا يُعدّان وجهًا واحدًا إلا إذا اشتركا في ضلع.",
           "de": "Zwei Flächen in derselben Ebene, die sich nur in einer Ecke berühren, galten als eine, und das Teil landete dazwischen. Jetzt zählen sie nur als eine, wenn sie eine Kante teilen.",
-          "en": "Two faces in the same plane that met in a single corner counted as one, so the part landed between them. Now they count as one only where they share a side."
+          "en": "Two faces in the same plane that met in a single corner counted as one, so the part landed between them. Now they count as one only where they share a side.",
+          "da": "To flader i samme plan, der kun mødtes i ét hjørne, blev talt som én, så delen landede imellem dem. Nu tæller de kun som én, der hvor de deler en side."
         }
       },
       {
@@ -165,12 +181,14 @@
         "title": {
           "ar": "شريط القياس: لا مزيد من الخطوط عبر العرض",
           "de": "Maßband: keine Linien mehr quer durch die Ansicht",
-          "en": "Tape measure: no more lines across the view"
+          "en": "Tape measure: no more lines across the view",
+          "da": "Målebånd: ingen linjer mere tværs over visningen"
         },
         "body": {
           "ar": "عندما يقع جزء من القياس خلف الكاميرا أثناء التكبير الشديد، كان يرسم خطوطًا طويلة معكوسة عبر العرض. الآن لا يُرسم إلا ما يقع أمام الكاميرا.",
           "de": "Lag beim nahen Heranzoomen ein Teil einer Messung hinter der Kamera, zog sie lange gespiegelte Linien durch die Ansicht. Jetzt wird nur gezeichnet, was vor der Kamera liegt.",
-          "en": "With part of a measurement behind the camera while zoomed in close, it drew long mirrored lines across the view. Now only what lies in front of the camera is drawn."
+          "en": "With part of a measurement behind the camera while zoomed in close, it drew long mirrored lines across the view. Now only what lies in front of the camera is drawn.",
+          "da": "Når en del af en måling lå bag kameraet ved tæt zoom, trak den lange spejlede linjer tværs over visningen. Nu tegnes kun det, der ligger foran kameraet."
         }
       },
       {
@@ -182,7 +200,8 @@
         "title": {
           "ar": "الجسم المغلق يبقى مغلقًا",
           "de": "Ein geschlossener Körper bleibt geschlossen",
-          "en": "A closed body stays closed"
+          "en": "A closed body stays closed",
+          "da": "Et lukket legeme forbliver lukket"
         },
         "guide": {
           "section": "simplifyMesh"
@@ -190,7 +209,8 @@
         "body": {
           "ar": "كان «تبسيط الشبكة» قد يطوي جسمًا مغلقًا على نفسه في بعض المواضع: مثلثان فوق بعضهما، وحافة بين أربعة مثلثات. فكانت «إزاحة» و«تفريغ» والأدوات الأخرى ترفضه لأنه مفتوح. هذه الطيّات تُزال الآن.\n\nوالشبكة التي فيها مثلثات بلا مساحة لم تعد تفشل برسالة «Assertion failed» عند عدد أقل بقليل من العدد الكامل. وإذا تعذّر حساب عدد ما، تقول اللوحة ذلك بدل أن تبقى على «جارٍ العمل…»، والحقل الذي يُترك فارغًا يحتفظ برقمه.",
           "de": "Mesh vereinfachen konnte einen geschlossenen Körper an einzelnen Stellen falten: zwei Dreiecke übereinander, mit einer Kante zwischen vier Dreiecken. Versatz, Aushöhlen und die anderen Werkzeuge lehnten ihn dann als offen ab. Solche Falten werden jetzt entfernt.\n\nEin Mesh mit Dreiecken ohne Fläche bricht bei einer Anzahl knapp unter der vollen nicht mehr mit „Assertion failed“ ab. Lässt sich eine Anzahl doch nicht berechnen, sagt das Fenster das, statt weiter „rechnet…“ zu zeigen, und ein leeres Feld behält seine Zahl.",
-          "en": "Simplify mesh could fold a closed body over in places: two triangles on top of each other, with an edge between four triangles. Offset, Hollow and the other tools then refused it as open. Those folds are now taken out.\n\nA mesh with triangles without area no longer fails with \"Assertion failed\" at a count just below the full one. If a count still can't be worked out, the panel says so instead of staying at \"working…\", and a field left empty keeps its number."
+          "en": "Simplify mesh could fold a closed body over in places: two triangles on top of each other, with an edge between four triangles. Offset, Hollow and the other tools then refused it as open. Those folds are now taken out.\n\nA mesh with triangles without area no longer fails with \"Assertion failed\" at a count just below the full one. If a count still can't be worked out, the panel says so instead of staying at \"working…\", and a field left empty keeps its number.",
+          "da": "Forenkl mesh kunne folder et lukket legeme sammen i stumper: to trekanter oven på hinanden med en kant mellem fire trekanter. Forskydning, Hul og de andre værktøjer afviste det så som våbent. Sådanne folder er nu fjernet.\n\nEt mesh med trekanter uden areal fejler ikke længere med \"Assertion failed\" ved et antal lidt under det fulde. Kan et antal stadig ikke beregnes, siger panelet det i stedet for at blive stående på \"arbejder …\", og et felt, der står tomt, beholder sit tal."
         }
       }
     ]
@@ -207,12 +227,14 @@
         "title": {
           "ar": "جديد: الأسئلة الشائعة",
           "de": "Neu: Häufige Fragen",
-          "en": "New: frequent questions"
+          "en": "New: frequent questions",
+          "da": "Nyt: ofte stillede spørgsmål"
         },
         "body": {
           "ar": "في الدليل فصل جديد فيه 41 إجابة قصيرة عن أكثر ما يسأل عنه الناس: الحفظ والنسخ الاحتياطي، والنماذج الكبيرة والذاكرة، والتنعيم، والذكاء الاصطناعي، والطباعة والتصدير. الفصل متوفر بلغات الدليل الثماني عشرة كلها.\n\nكل إجابة بضع جمل وتقودك إلى الشرح الكامل. تجد الفصل في صفحة البداية وفي تذييل الصفحة وفي أعلى الدليل.\n\nوعندما يعرض layerling رسالة لها إجابة هناك، مثل «لا توجد مساحة تخزين متبقية» أو تنعيم لا يتسع، يأخذك «اقرأ المزيد» إليها مباشرة.",
           "de": "Die Anleitung hat ein neues Kapitel mit 41 kurzen Antworten auf das, was am häufigsten gefragt wird: Speichern und Sicherungen, große Modelle und Arbeitsspeicher, Verrundungen, KI, Druck und Export. Es gibt das Kapitel in allen 18 Sprachen der Anleitung.\n\nJede Antwort ist ein paar Sätze lang und führt zur ausführlichen Erklärung. Du findest das Kapitel auf der Startseite, in der Fußzeile und oben in der Anleitung.\n\nZeigt layerling eine Meldung, zu der es dort eine Antwort gibt, etwa „kein Speicherplatz mehr“ oder eine Verrundung, die nicht passt, führt „Mehr dazu“ direkt hin.",
-          "en": "The guide has a new chapter with 41 short answers to what people ask most: saving and backups, large models and memory, fillets, AI, printing and export. The chapter is there in all 18 languages of the guide.\n\nEach answer is a few sentences long and leads to the full explanation. You find the chapter on the start page, in the footer and at the top of the guide.\n\nWhen layerling shows a message that has an answer there, such as \"no storage space left\" or a fillet that does not fit, \"Read more\" takes you straight to it."
+          "en": "The guide has a new chapter with 41 short answers to what people ask most: saving and backups, large models and memory, fillets, AI, printing and export. The chapter is there in all 18 languages of the guide.\n\nEach answer is a few sentences long and leads to the full explanation. You find the chapter on the start page, in the footer and at the top of the guide.\n\nWhen layerling shows a message that has an answer there, such as \"no storage space left\" or a fillet that does not fit, \"Read more\" takes you straight to it.",
+          "da": "Vejledningen har fået et nyt kapitel med 41 korte svar på det, folk spørger mest om: lagring og sikkerhedskopier, store modeller og hukommelse, runder, AI, print og eksport. Kapitlet findes i alle 18 sprog i vejledningen.\n\nHvert svar er nogle få sætninger langt og fører videre til den fulde forklaring. Du finder kapitlet på startsiden, i sidefoden og øverst i vejledningen.\n\nNår layerling viser en besked, der har et svar dér, fx \"Browseren har ikke mere plads til dette design\" eller en runde, der ikke passer, fører \"Læs mere\" dig direkte til det."
         },
         "guide": {
           "chapter": "faq"
@@ -227,12 +249,14 @@
         "title": {
           "ar": "النص الخلفي يتكيّف الآن مع البطاقة",
           "de": "Rückseitentext passt sich dem Schild an",
-          "en": "Back text now fits itself to the tag"
+          "en": "Back text now fits itself to the tag",
+          "da": "Tekst på bagsiden passer nu sig selv til mærket"
         },
         "body": {
           "ar": "كان النص على ظهر بطاقات الأسماء وبطاقات الأيقونات يُقصّ بسهولة. الآن يتحرك أولًا إلى الأعلى أو الأسفل. وإذا لم يكفِ ذلك، تصغر الحروف حتى 2.5 مم، وتذكر البطاقة الارتفاع الذي وصلت إليه.\n\nارتفاع الحروف الذي تضبطه صار هو الحد الأقصى. ولا يُقصّ إلا النص الذي لا يتسع حتى بارتفاع 2.5 مم. أما بطاقة الأيقونة القديمة فتتغير عندما تعدّلها.",
           "de": "Text auf der Rückseite von Namens- und Symbolschildern wurde schnell abgeschnitten. Jetzt rückt er zuerst nach oben oder unten. Reicht das nicht, wird die Schrift kleiner, bis 2,5 mm, und die Karte nennt die Höhe.\n\nDie eingestellte Buchstabenhöhe ist damit das Höchstmaß. Abgeschnitten wird nur noch, was selbst mit 2,5 mm nicht passt. Ein älteres Symbolschild ändert sich erst, wenn du es bearbeitest.",
-          "en": "Text on the back of name tags and icon tags was easily cut off. Now it first moves up or down. If that is not enough, the letters get smaller, down to 2.5 mm, and the card says at which height.\n\nThe letter height you set is now the largest. Only text that does not fit even at 2.5 mm is cut off. An older icon tag changes once you edit it."
+          "en": "Text on the back of name tags and icon tags was easily cut off. Now it first moves up or down. If that is not enough, the letters get smaller, down to 2.5 mm, and the card says at which height.\n\nThe letter height you set is now the largest. Only text that does not fit even at 2.5 mm is cut off. An older icon tag changes once you edit it.",
+          "da": "Tekst på bagsiden af navneskilte og ikon-tags blev let skåret af. Nu flytter den sig først op eller ned. Er det ikke nok, bliver bogstaverne mindre, ned til 2,5 mm, og kortet siger, hvilken højde.\n\nDen bogstavhøjde, du sætter, er nu det største. Kun tekst, der ikke engang passer ved 2,5 mm, skæres af. Et ældre ikon-tag ændrer sig, når du redigerer det."
         },
         "guide": {
           "section": "textLayers"
@@ -247,12 +271,14 @@
         "title": {
           "ar": "توسيط العرض هنا",
           "de": "Ansicht hierher zentrieren",
-          "en": "Centre the view here"
+          "en": "Centre the view here",
+          "da": "Centrér visningen her"
         },
         "body": {
           "ar": "النقر بالزر الأيمن في العرض ثلاثي الأبعاد يعرض الآن «توسيط العرض هنا». تنتقل النقطة التي تحت المؤشر إلى المنتصف، وتبقى الزاوية والمسافة كما هما، ثم يدور العرض حول تلك النقطة. وهكذا يمكنك التكبير في ذلك الموضع بالضبط.\n\nيعمل ذلك على سطح الجسم كما يعمل على سطح العمل. لم تعد بحاجة إلى شكل مساعد لتوسيط العرض على نقطة.",
           "de": "Ein Rechtsklick in der 3D-Ansicht bietet jetzt „Ansicht hierher zentrieren“. Die Stelle unter dem Zeiger rückt in die Mitte, Blickwinkel und Abstand bleiben, und die Ansicht dreht sich danach um diesen Punkt. So zoomst du genau dort hinein.\n\nDas geht auf der Oberfläche eines Körpers ebenso wie auf der Arbeitsebene. Eine Hilfsform, um eine Stelle zu zentrieren, brauchst du nicht mehr.",
-          "en": "A right-click in the 3D view now offers \"Centre the view here\". The spot under the pointer moves to the middle, the angle and distance stay, and the view then turns around that point. So you can zoom in exactly there.\n\nIt works on the surface of a body as well as on the workplane. You no longer need a helper shape to centre on a spot."
+          "en": "A right-click in the 3D view now offers \"Centre the view here\". The spot under the pointer moves to the middle, the angle and distance stay, and the view then turns around that point. So you can zoom in exactly there.\n\nIt works on the surface of a body as well as on the workplane. You no longer need a helper shape to centre on a spot.",
+          "da": "Et højreklik i 3D-visningen tilbyder nu \"Centrér visningen her\". Stedet under markøren flyttes til midten, vinklen og afstanden bliver som de er, og visningen drejer derefter omkring det punkt. Så kan du zoome ind lige præcis der.\n\nDet virker på overfladen af et legeme lige så vel som på arbejdsplanen. Du har ikke længere brug for en hjælpeform for at centrere på et sted."
         },
         "guide": {
           "chapter": "view"
@@ -272,12 +298,14 @@
         "title": {
           "ar": "الشفة: قسّم أنبوبًا وادفع نصفيه معًا",
           "de": "Muffe: Rohre teilen und zusammenstecken",
-          "en": "Lip: split a pipe and push it together"
+          "en": "Lip: split a pipe and push it together",
+          "da": "Muffe: del et rør og skub det sammen"
         },
         "body": {
           "ar": "في «تقسيم» وصلة جديدة هي الشفة. وهي للقطع المجوفة مثل أنبوب طويل أو ناي لا يتسعان على سرير الطباعة.\n\nحلقة حول الفتحة تقف على أحد النصفين وتدخل في الآخر. ويبقى الداخل أملس. يمكنك ضبط العمق والعرض والخلوص؛ وبعرض 0 يختار layerling عرضًا يناسب الجدار.",
           "de": "Beim Teilen gibt es einen neuen Verbinder, die Muffe. Sie ist für hohle Teile wie ein langes Rohr oder eine Flöte, die nicht aufs Druckbett passen.\n\nEin Ring um die Öffnung steht auf der einen Hälfte und steckt in der anderen. Innen bleibt alles glatt. Tiefe, Breite und Spiel kannst du einstellen; bei der Breite 0 wählt layerling sie passend zur Wand.",
-          "en": "Split has a new connector, the lip. It is for hollow parts such as a long pipe or a flute that don't fit the print bed.\n\nA ring round the opening stands on one half and goes into the other. The inside stays smooth. You can set depth, width and clearance; with a width of 0 layerling picks it to suit the wall."
+          "en": "Split has a new connector, the lip. It is for hollow parts such as a long pipe or a flute that don't fit the print bed.\n\nA ring round the opening stands on one half and goes into the other. The inside stays smooth. You can set depth, width and clearance; with a width of 0 layerling picks it to suit the wall.",
+          "da": "Del har fået en ny samling, muffen. Den er til hule dele som et langt rør eller en fløjte, der ikke passer på printpladen.\n\nEn ring omkring åbningen står på den ene halvdel og går ind i den anden. Indersiden forbliver glat. Du kan sætte dybde, bredde og spillerum; med bredden på 0 vælger layerling den, så den passer til væggen."
         },
         "guide": {
           "section": "splitting"
@@ -292,12 +320,14 @@
         "title": {
           "ar": "3MF مباشرة إلى مجلد مشروعك",
           "de": "3MF direkt in deinen Projektordner",
-          "en": "3MF straight into your project folder"
+          "en": "3MF straight into your project folder",
+          "da": "3MF direkte i din projektmappe"
         },
         "body": {
           "ar": "في Chrome وEdge يسألك الآن أول تصدير 3MF للتصميم أين تريد الحفظ، تمامًا كما في STL. ويذهب الملف مباشرة إلى مجلد مشروعك بدل مجلد التنزيلات.\n\nعمليات تصدير 3MF اللاحقة تكتب في ذلك الملف من جديد، و«حفظ باسم» في نافذة التصدير يختار ملفًا آخر. تفضّل التنزيل كما كان من قبل؟ فعّل «حفظ STL/3MF كتنزيل» في الإعدادات. أما Firefox وSafari فينزّلان الملف كالمعتاد.",
           "de": "In Chrome und Edge fragt der erste 3MF-Export eines Entwurfs jetzt, wohin gespeichert werden soll, genau wie beim STL. So landet die Datei gleich in deinem Projektordner statt in den Downloads.\n\nJeder weitere 3MF-Export schreibt wieder in diese Datei, „Speichern unter“ im Exportfenster wählt eine andere. Lieber wie bisher als Download? Dann schalte in den Einstellungen „STL und 3MF als Download speichern“ ein. Firefox und Safari laden wie gewohnt herunter.",
-          "en": "In Chrome and Edge the first 3MF export of a design now asks where to save, just like STL. The file goes straight into your project folder instead of Downloads.\n\nLater 3MF exports write into that file again, and Save as in the export window picks another. Rather have a download as before? Switch on \"Save STL and 3MF as a download\" in the settings. Firefox and Safari download as usual."
+          "en": "In Chrome and Edge the first 3MF export of a design now asks where to save, just like STL. The file goes straight into your project folder instead of Downloads.\n\nLater 3MF exports write into that file again, and Save as in the export window picks another. Rather have a download as before? Switch on \"Save STL and 3MF as a download\" in the settings. Firefox and Safari download as usual.",
+          "da": "I Chrome og Edge spørger den første 3MF-eksport af et design nu, hvor filen skal gemmes, ligesom ved STL. Filen lander så direkte i din projektmappe i stedet for i Downloads.\n\nSenere 3MF-eksporter skriver igen ind i den samme fil, og \"Gem som\" i eksportvinduet vælger en anden. Vil du hellere have en download som før? Slå \"Gem STL/3MF som download\" til i indstillingerne. Firefox og Safari downloader som sædvanlig."
         },
         "guide": {
           "chapter": "files"
@@ -312,12 +342,14 @@
         "title": {
           "ar": "شبكة الرسم التخطيطي: الخطوط الأغمق بلون خاص بها",
           "de": "Skizzenraster: dunklere Linien in eigener Farbe",
-          "en": "Sketch grid: darker lines in a colour of their own"
+          "en": "Sketch grid: darker lines in a colour of their own",
+          "da": "Skitsens gitter: mørkere linjer i en farve af deres egen"
         },
         "body": {
           "ar": "في الرسم التخطيطي كان يصعب أحيانًا تمييز خطوط الشبكة الأغمق من الخطوط الدقيقة. الآن يمكنك أن تعطيها لونًا خاصًا بها في الإعدادات تحت «المظهر». ويأخذه «الرسم التخطيطي مثل منطقة العمل» معه.",
           "de": "In der Skizze waren die dunkleren Rasterlinien manchmal kaum von den feinen zu unterscheiden. Jetzt kannst du ihnen in den Einstellungen unter „Darstellung“ eine eigene Farbe geben. „Skizze wie Arbeitsbereich“ übernimmt sie gleich mit.",
-          "en": "In the sketch the darker grid lines were sometimes hard to tell from the fine ones. Now you can give them a colour of their own in the settings under Appearance. \"Sketch like work area\" takes it along."
+          "en": "In the sketch the darker grid lines were sometimes hard to tell from the fine ones. Now you can give them a colour of their own in the settings under Appearance. \"Sketch like work area\" takes it along.",
+          "da": "I skitsen var de mørkere gitterlinjer nogle gange svære at skelne fra de fine. Nu kan du give dem en farve af deres egen i indstillingerne under Udseende. \"Skitse som arbejdsområde\" tager den med."
         },
         "guide": {
           "chapter": "view"
@@ -332,12 +364,14 @@
         "title": {
           "ar": "الرسم التخطيطي: لا خطوط تختفي دون أن تلاحظ",
           "de": "Skizze: Keine Linien verschwinden mehr unbemerkt",
-          "en": "Sketch: no lines go missing unnoticed any more"
+          "en": "Sketch: no lines go missing unnoticed any more",
+          "da": "Skitse: ingen linjer forsvinder længere u bemærket"
         },
         "body": {
           "ar": "حيث تلتقي ثلاثة خطوط أو أكثر في رسم تخطيطي، كان جزء منها قد يختفي ببساطة بعد «إنهاء».\n\nالآن لا يبني layerling شيئًا عندما لا يكون الحد الخارجي واضحًا، ويحيط النقاط بدوائر حمراء ويقول ما يجب فعله. وحيث تبقى خطوط منفردة، تذكر الرسالة عدد الخطوط التي ليست في الجسم. ولم يعد سحب نقطة فوق جارتها ينتهي بخطأ أيضًا.",
           "de": "Trafen sich in einer Skizze drei oder mehr Linien, konnte beim Fertigstellen ein Teil davon einfach fehlen.\n\nJetzt baut layerling nichts, wenn der Umriss nicht eindeutig ist, kreist die Treffpunkte rot ein und sagt, was zu tun ist. Bleiben einzelne Linien übrig, sagt die Meldung, wie viele nicht im Körper sind. Auch ein auf seinen Nachbarn gezogener Punkt führt nicht mehr zu einem Fehler.",
-          "en": "Where three or more lines met in a sketch, part of them could simply be missing after Finish.\n\nNow layerling builds nothing when the outline isn't clear, rings the points in red and says what to do. Where single lines are left over, the message says how many are not in the body. A point dragged onto its neighbour no longer ends in an error either."
+          "en": "Where three or more lines met in a sketch, part of them could simply be missing after Finish.\n\nNow layerling builds nothing when the outline isn't clear, rings the points in red and says what to do. Where single lines are left over, the message says how many are not in the body. A point dragged onto its neighbour no longer ends in an error either.",
+          "da": "Hvor tre eller flere linjer mødtes i en skitse, kunne nogle af dem bare mangle, da skitsen blev afsluttet.\n\nNu bygger layerling intet, når omridset ikke er entydigt, markerer punkterne med røde ringe og siger, hvad du skal gøre. Står der enkelte linjer tilbage, siger meddelelsen, hvor mange der ikke er med i legemet. Et punkt, du trækker hen på sin nabo, ender heller ikke længere i en fejl."
         },
         "guide": {
           "chapter": "sketches"
@@ -352,12 +386,14 @@
         "title": {
           "ar": "النص المنحني: إطار حول الحروف",
           "de": "Gebogener Text: Rahmen um die Buchstaben",
-          "en": "Curved text: a box round the letters"
+          "en": "Curved text: a box round the letters",
+          "da": "Buet tekst: en ramme om bogstaverne"
         },
         "body": {
           "ar": "صار إطار النص المنحني يحيط بالحروف، لا بالدائرة كلها. فالاسم على قوس كبير كان له إطار ضخم، وكان layerling يقول إنه لا يتسع على الطابعة.\n\nالمقاسات والمقابض والمحاذاة وفحص حجم الطباعة صارت تعتمد على ما يُطبع فعلًا. ولكتابة حروف حول قرص أو حلقة، ضع النص عليه وانقر «توسيط على الجسم الدائري» في إعداداته: فتقع دائرته تمامًا في منتصف الجسم. التصاميم الأقدم تُفتح بالإطار الأصغر، وتبقى الحروف في مكانها.",
           "de": "Der Rahmen von gebogenem Text passt jetzt um die Buchstaben, nicht mehr um den ganzen Kreis. Ein Name auf einem großen Bogen hatte vorher einen riesigen Rahmen, und layerling meldete, er passe nicht in den Drucker.\n\nMaße, Griffe, Ausrichten und die Bauraumprüfung beziehen sich jetzt auf das, was gedruckt wird. Soll die Schrift um eine Scheibe oder einen Ring laufen, lege den Text darauf und klicke in seinen Einstellungen „Auf runden Körper zentrieren“: Sein Kreis rückt dann genau auf die Mitte des Körpers. Ältere Entwürfe öffnen mit dem kleineren Rahmen; die Buchstaben bleiben, wo sie waren.",
-          "en": "The box of curved text now fits round the letters, not round the whole circle. A name on a large arc used to have a huge box, and layerling said it did not fit the printer.\n\nMeasures, handles, aligning and the build-volume check now refer to what is printed. For lettering round a disc or ring, lay the text on it and click \"Centre on the round body\" in its settings: its circle then sits exactly on the middle of the body. Older designs open with the smaller box; the letters stay where they were."
+          "en": "The box of curved text now fits round the letters, not round the whole circle. A name on a large arc used to have a huge box, and layerling said it did not fit the printer.\n\nMeasures, handles, aligning and the build-volume check now refer to what is printed. For lettering round a disc or ring, lay the text on it and click \"Centre on the round body\" in its settings: its circle then sits exactly on the middle of the body. Older designs open with the smaller box; the letters stay where they were.",
+          "da": "Rammen om buet tekst passer nu om bogstaverne og ikke om hele cirklen. Et navn på en stor bue havde før en enorm ramme, og layerling sagde, at den ikke passede til printeren.\n\nMål, håndtag, justering og kontrollen mod printerens byggevolumen gælder nu det, der bliver printet. Skal skriften løbe rundt om en skive eller en ring, lægger du teksten på den og klikker \"Centrér på det runde legeme\" i dens indstillinger: så sidder dens cirkel præcis midt i legemet. Ældre designs åbner med den mindre ramme; bogstaverne bliver, hvor de var."
         },
         "guide": {
           "chapter": "text"
@@ -372,12 +408,14 @@
         "title": {
           "ar": "طارة بلا ثقب، وإزاحة لكل طارة",
           "de": "Torus ohne Loch und Versatz für jeden Torus",
-          "en": "A torus without a hole, and an offset for every torus"
+          "en": "A torus without a hole, and an offset for every torus",
+          "da": "En torus uden hul, og en forskydning for enhver torus"
         },
         "body": {
           "ar": "يمكن الآن أن يكون أنبوب الطارة بسماكة المقاس الخارجي كله. بعد تجاوز النصف ينغلق الثقب، وتبقى غمازة في الأعلى والأسفل، وفي النهاية تصبح كرة.\n\nوصارت «إزاحة» تعمل على الطارة عند أي مسافة أيضًا.",
           "de": "Das Rohr eines Torus darf jetzt so dick sein wie der ganze Außendurchmesser. Ab der Hälfte schließt sich das Loch, oben und unten bleibt eine Delle, und ganz am Ende wird daraus eine Kugel.\n\nAuch „Versatz“ funktioniert beim Torus jetzt mit jedem Abstand.",
-          "en": "The tube of a torus can now be as thick as the whole outer size. Past half of it the hole closes, a dimple stays on top and below, and at the very end it becomes a sphere.\n\nOffset now works on a torus at every distance, too."
+          "en": "The tube of a torus can now be as thick as the whole outer size. Past half of it the hole closes, a dimple stays on top and below, and at the very end it becomes a sphere.\n\nOffset now works on a torus at every distance, too.",
+          "da": "Røret i en torus må nu være lige så tykt som hele den udvendige størrelse. Over halvdelen lukker hullet, en fordybning bliver oven på og nedenunder, og helt til sidst bliver den til en kugle.\n\nForskydning virker nu også på en torus ved enhver afstand."
         },
         "guide": {
           "chapter": "shapes"
@@ -392,12 +430,14 @@
         "title": {
           "ar": "بطاقة الاسم المعدّلة الحجم تحتفظ بمقاسها عند التجميع",
           "de": "Gezogenes Namensschild behält beim Gruppieren seine Größe",
-          "en": "A resized name tag keeps its size when grouped"
+          "en": "A resized name tag keeps its size when grouped",
+          "da": "Et nedskaleret navneskilt beholder sin størrelse, når det grupperes"
         },
         "body": {
           "ar": "إذا سحبت بطاقة اسم إلى شكل آخر ثم جمّعتها مع ثقوب لمغناطيسات، كانت الحروف تعود إلى نسبها القديمة وتتغير مقاسات البطاقة فجأة.\n\nالآن تبقى كما تراها. و«فك التجميع» يعيد إليك البطاقة بنصها قابلًا للتعديل.",
           "de": "Hattest du ein Namensschild in eine andere Form gezogen und dann mit Löchern für Magnete gruppiert, sprangen die Buchstaben auf ihre alten Proportionen zurück und das Schild hatte plötzlich andere Maße.\n\nJetzt bleibt es so, wie du es siehst. Beim Aufheben der Gruppe bekommst du das Schild mit bearbeitbarem Text zurück.",
-          "en": "If you pulled a name tag into another shape and then grouped it with holes for magnets, the letters jumped back to their old proportions and the tag suddenly had other measures.\n\nNow it stays as you see it. Ungroup gives you the tag back with its text to edit."
+          "en": "If you pulled a name tag into another shape and then grouped it with holes for magnets, the letters jumped back to their old proportions and the tag suddenly had other measures.\n\nNow it stays as you see it. Ungroup gives you the tag back with its text to edit.",
+          "da": "Truk du et navneskilt ind i en anden form og grupperede det sammen med huller til magneter, sprang bogstaverne tilbage til deres gamle proportioner, og skiltet fik pludselig andre mål.\n\nNu bliver det, som du ser det. Opdel gruppe giver dig skiltet tilbage med sin tekst, du kan redigere."
         }
       },
       {
@@ -431,12 +471,14 @@
         "title": {
           "ar": "مدوَّرة ومنعَّمة: فك التجميع يترك كل شيء في مكانه",
           "de": "Gedreht und verrundet: Auflösen lässt alles an seinem Platz",
-          "en": "Turned and filleted: ungrouping leaves everything in place"
+          "en": "Turned and filleted: ungrouping leaves everything in place",
+          "da": "Drejet og rundet: opdel gruppe lader alt blive på plads"
         },
         "body": {
           "ar": "عندما كانت مجموعة منعَّمة تُدوَّر ثم تُنعَّم مرة أخرى، كانت بعض الأجزاء تعود عند فك التجميع غير مدوَّرة ومضغوطة. الآن يبقى كل جزء مدوَّرًا في مكانه.",
           "de": "Wurde eine verrundete Gruppe gedreht und danach noch einmal verrundet, kamen beim Auflösen manche Teile ungedreht und verzerrt zurück. Jetzt bleiben alle Teile gedreht dort, wo sie waren.",
-          "en": "When a filleted group was turned and then filleted again, some parts came back unturned and squashed when it was ungrouped. Now every part stays turned where it was."
+          "en": "When a filleted group was turned and then filleted again, some parts came back unturned and squashed when it was ungrouped. Now every part stays turned where it was.",
+          "da": "Når en rundet gruppe blev drejet og derefter rundet igen, kom nogle dele tilbage uden drejningen og mast, da gruppen blev opløst. Nu bliver hver del drejet, som den var."
         }
       },
       {
@@ -448,12 +490,14 @@
         "title": {
           "ar": "التنعيم: ثلاث حواف تلتقي في زاوية تعمل من جديد",
           "de": "Verrunden: Drei Rundungen in einer Ecke gehen wieder",
-          "en": "Fillets: three meeting in a corner work again"
+          "en": "Fillets: three meeting in a corner work again",
+          "da": "Runder: tre i et hjørne virker igen"
         },
         "body": {
           "ar": "تنعيم إطار صندوق مجمَّع مع حوافه العمودية كان يُرفض برسالة «فجوات في سطحه»، حتى بمقاس صغير. الآن يعمل ذلك من جديد.\n\nوعند وجود فجوة حقيقية، تقترح الرسالة مقاسًا آخر أو حوافًا أقل، وتذكر اسم الزر الذي يجد أكبر مقاس يتسع.",
           "de": "Den Rand einer gruppierten Dose samt senkrechten Kanten zu verrunden, lehnte layerling mit „Lücken in der Oberfläche“ ab, auch bei kleinem Maß. Das geht jetzt wieder.\n\nBei einer echten Lücke rät die Meldung zu einem anderen Maß oder weniger Kanten und nennt den Knopf, der die größte passende Größe sucht.",
-          "en": "Filleting the rim of a grouped box together with its vertical edges was refused with \"gaps in its surface\", even at a small size. That works again.\n\nFor a real gap the message suggests another size or fewer edges and names the button that finds the largest size that fits."
+          "en": "Filleting the rim of a grouped box together with its vertical edges was refused with \"gaps in its surface\", even at a small size. That works again.\n\nFor a real gap the message suggests another size or fewer edges and names the button that finds the largest size that fits.",
+          "da": "At runde kanten på en grupperet kasse sammen med dens lodrette kanter blev afvist med \"huller i overfladen\", også ved en lille størrelse. Det virker igen.\n\nVed et ægte hul foreslår meddelelsen en anden størrelse eller færre kanter og nævner knappen, der finder den største størrelse, der passer."
         },
         "guide": {
           "section": "edgeTreatment"
@@ -468,12 +512,14 @@
         "title": {
           "ar": "القياس على المقطع: النقطة الثانية تبقى",
           "de": "Messen am Schnitt: Der zweite Punkt bleibt",
-          "en": "Measuring on the cut: the second point stays"
+          "en": "Measuring on the cut: the second point stays",
+          "da": "Mål på snittet: det andet punkt bliver"
         },
         "body": {
           "ar": "كان النقر المزدوج على النقطة الثانية يبدأ القياس التالي فورًا، فلا يظهر أي رقم. الآن يُعدّ نقرة واحدة.\n\nتُمسح النقاط عند مغادرة «قياس»، وزر عليه سلة مهملات بجانب الرقم يمسحها أيضًا. كما صار الالتقاط يعمل بشكل أفضل عندما تنظر إلى المقطع بزاوية مائلة.",
           "de": "Ein Doppelklick beim zweiten Messpunkt startete sofort die nächste Messung, und es erschien kein Maß. Jetzt zählt er als ein Klick.\n\nDie Messpunkte verschwinden, wenn du das Messen verlässt, und ein Knopf mit Papierkorb neben dem Maß löscht sie. Auch bei schräger Sicht rasten die Punkte besser ein.",
-          "en": "A double click on the second point used to start the next measurement at once, and no number showed. It now counts as one click.\n\nThe points are cleared when you leave Measure, and a button with a bin beside the number clears them too. Snapping also works better when you look at the cut from a slant."
+          "en": "A double click on the second point used to start the next measurement at once, and no number showed. It now counts as one click.\n\nThe points are cleared when you leave Measure, and a button with a bin beside the number clears them too. Snapping also works better when you look at the cut from a slant.",
+          "da": "Et dobbeltklik på det andet punkt startede før den næste måling med det samme, og der kom intet tal frem. Nu tæller det som ét klik.\n\nPunkterne ryddes, når du forlader Mål, og en knap med en papirkurv ved siden af tallet rydder dem også. Snapping fungerer også bedre, når du ser snittet fra en skrå vinkel."
         },
         "guide": {
           "section": "sectionView"
@@ -488,12 +534,14 @@
         "title": {
           "ar": "«تحديد جسم آخر» يبيّن أي شكل هو ثقب",
           "de": "„Anderes auswählen“ zeigt, was eine Aussparung ist",
-          "en": "\"Select other\" shows which shape is a hole"
+          "en": "\"Select other\" shows which shape is a hole",
+          "da": "\"Vælg et andet\" viser, hvilken form der er et hul"
         },
         "body": {
           "ar": "عندما تتراكب الأشكال، يعرض «تحديد جسم آخر» في قائمة النقر بالزر الأيمن كل شكل تحت المؤشر. وكان الثقب يظهر هناك بنقطة لونه فيبدو تمامًا مثل جسمه.\n\nالآن له النقطة المخططة التي في قائمة الأجسام، ويذكر كل سطر على اليمين ما إذا كان صلبًا أو ثقبًا.",
           "de": "Liegen Formen übereinander, listet „Anderes auswählen“ im Rechtsklick-Menü alle unter dem Zeiger. Eine Aussparung hatte dort bisher den Punkt ihrer Farbe und sah aus wie ihr Körper.\n\nJetzt hat sie den gestreiften Punkt aus der Objektliste, und jede Zeile sagt rechts, ob es ein Körper oder eine Aussparung ist.",
-          "en": "When shapes lie on top of each other, \"Select other\" in the right-click menu lists every one under the pointer. A hole used to have the dot of its colour there and looked just like its body.\n\nNow it has the striped dot of the object list, and each row says on the right whether it is a solid or a hole."
+          "en": "When shapes lie on top of each other, \"Select other\" in the right-click menu lists every one under the pointer. A hole used to have the dot of its colour there and looked just like its body.\n\nNow it has the striped dot of the object list, and each row says on the right whether it is a solid or a hole.",
+          "da": "Ligger former oven på hinanden, lister \"Vælg et andet\" i højreklikmenuen alle under markøren. Et hul havde før sin egen farves prik der og så ud præcis som sin krop.\n\nNu har det den stribede prik fra objektlisten, og hver linje siger til højre, om den er en solid eller et hul."
         },
         "guide": {
           "section": "selecting"
