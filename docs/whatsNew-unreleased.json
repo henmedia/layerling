@@ -36,5 +36,22 @@
       "en": "Your custom snap grids in the settings can now be put in order: drag one by the grip in front of it, or move it with the arrows beside it. \"Sort by size\" puts them all from small to large at once.\n\nThe snap menu lists them in that order, after the standard steps as before.",
       "da": "Dine egne snapgitre i indstillingerne kan nu sættes i rækkefølge: træk et i grebet foran det, eller flyt det med pilene ved siden af. \"Sortér efter størrelse\" sætter dem alle fra små til store på én gang.\n\nSnap-menuen viser dem i den rækkefølge, efter standardtrinene som før."
     }
+  },
+  {
+    "topic": {
+      "de": "Messen",
+      "en": "Measuring"
+    },
+    "title": {
+      "de": "Maßband: Durchmesser bleiben beim Ändern der Bohrung",
+      "en": "Tape measure: diameters stay when a hole is resized"
+    },
+    "body": {
+      "de": "Wer den Bohrungsdurchmesser einer Gruppe änderte, verlor die Durchmesser-Maße an diesen Löchern. Jetzt wandert so ein Maß auf den neuen Rand und zeigt den neuen Wert, solange die Mitte dieselbe bleibt. Rückgängig führt es wieder zurück.",
+      "en": "Changing a group's hole diameter took the diameter measurements off those holes. Now such a measurement moves to the new edge and shows the new value, as long as the middle stays where it is. Undo takes it back too."
+    },
+    "guide": {
+      "chapter": "measuring"
+    }
   }
 ]

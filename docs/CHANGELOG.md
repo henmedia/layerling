@@ -6,6 +6,10 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+### Measuring
+
+- **Tape measure: a diameter stays when the hole is resized (Discussion #2213, wished by @BigToyBox):** A measured point was dropped as soon as it no longer lay on an edge of its body, so changing a group's hole diameter removed the Ø on every changed hole. A whole round edge is now looked for again round the same middle and in the same plane, and the measurement moves onto it and shows the new value. With two such circles it takes the one clearly nearest in size, and drops the measurement when it cannot tell. A single point on a rim, without the whole edge, is still dropped when the rim moves.
+
 ### Translations
 
 - **Danish (PR #2215, by @Henrikth12):** 26 release-note cards in Danish: those of 1.181.0 and 1.180.1, 11 of 1.180.0 and the two first cards of the next release.
