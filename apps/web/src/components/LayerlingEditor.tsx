@@ -23425,7 +23425,11 @@ export function LayerlingEditor({
         <div className="unsaved-design-banner" role="alert">
           <strong>{t("notice.designNotSavedTitle")}</strong>
           {/* Refused with most of the room free, the browser's storage for the site is broken: "no room left" would send people deleting designs, which does not help (#1639, Facebook). */}
-          <span>{projectUnsaved.broken ? t("notice.storageBroken", { backupAll: t("dashboard.backupAll") }) : projectUnsaved.message} {projectUnsaved.broken ? null : <NoticeHelpLink message={projectUnsaved.message} />}</span>
+          {/* Both lead to their own answer in the FAQ (Facebook, 29.11.2026). */}
+          {(() => {
+            const shown = projectUnsaved.broken ? t("notice.storageBroken", { backupAll: t("dashboard.backupAll") }) : projectUnsaved.message;
+            return <span>{shown} <NoticeHelpLink message={shown} /></span>;
+          })()}
           {/* Lighter meshes help only where size or memory was the reason; a design of a few plates is refused all the same (#1639). */}
           <span>{t(projectUnsaved.kind === "outOfMemory" || projectUnsaved.kind === "tooLarge" ? "notice.designNotSavedHint" : "notice.designNotSavedHintCopy")}</span>
           {/* The browser's own words and its storage figures, so a screenshot tells why (#1639). */}

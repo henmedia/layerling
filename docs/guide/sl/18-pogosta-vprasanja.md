@@ -146,6 +146,12 @@ Zavihka ne zapiraj in ga ne nalagaj znova: tvoje najnovejše spremembe so samo v
 
 Več: [Vaši projekti, vaša varnostna kopija](chapter:datoteke-in-shranjevanje#vasi-projekti-vasa-varnostna-kopija)
 
+### Načrt se ne shrani, čeprav je shramba skoraj prazna. Kaj zdaj?
+
+Potem je shramba brskalnika za layerling.com poškodovana: zavrne vsako pisanje, čeprav je prostor, in ne pomaga ne brisanje načrtov ne posodobitev. Najprej si shrani načrte: tega z izvozom v .lyl, ostale z {{ui:dashboard.backupAll}} na začetni strani. Nato v nastavitvah brskalnika izbriši podatke spletnega mesta layerling.com (v Chromu pod `chrome://settings/content/all`; to velja tudi za nameščeno aplikacijo), znova odpri layerling in vse vrni z {{ui:dashboard.restoreBackup}}. Če se sporočilo vrne, preveri, koliko prostora je še prostega na disku.
+
+Več: [Vaši projekti, vaša varnostna kopija](chapter:datoteke-in-shranjevanje#vasi-projekti-vasa-varnostna-kopija)
+
 ### Moj načrt je prevelik za shranjevanje. Kaj zdaj?
 
 Njegova zgodovina in mreže skupaj zasedejo preveč prostora. Preden layerling to sporoči, je že poskusil z manj koraki zgodovine. Izbriši zgodovino v pogledu zgodovine, poenostavi najtežje uvožene mreže ali shrani .lyl samo s trenutnim stanjem.

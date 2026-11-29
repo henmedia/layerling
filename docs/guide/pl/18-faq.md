@@ -146,6 +146,12 @@ Nie zamykaj ani nie odświeżaj karty: Twoje najnowsze zmiany są tylko w niej. 
 
 Więcej: [Twoje projekty, twoja kopia](chapter:files-and-saving#twoje-projekty-twoja-kopia)
 
+### Projekt się nie zapisuje, chociaż pamięć jest prawie pusta. Co teraz?
+
+Wtedy pamięć przeglądarki dla layerling.com jest uszkodzona: odrzuca każdy zapis, choć jest miejsce, i nie pomaga ani usuwanie projektów, ani aktualizacja. Najpierw zabezpiecz projekty: ten, eksportując go jako .lyl, pozostałe przyciskiem {{ui:dashboard.backupAll}} na stronie startowej. Potem usuń dane witryny layerling.com w ustawieniach przeglądarki (w Chrome w `chrome://settings/content/all`; dotyczy to też zainstalowanej aplikacji), otwórz layerling ponownie i przywróć wszystko przyciskiem {{ui:dashboard.restoreBackup}}. Jeśli komunikat wróci, sprawdź, ile wolnego miejsca zostało na dysku.
+
+Więcej: [Twoje projekty, twoja kopia](chapter:files-and-saving#twoje-projekty-twoja-kopia)
+
 ### Mój projekt jest za duży, żeby go zapisać. Co teraz?
 
 Jego historia i siatki razem zajmują za dużo miejsca. Zanim layerling o tym powie, próbował już z mniejszą liczbą kroków historii. Usuń historię w widoku historii, uprość najcięższe zaimportowane siatki albo zapisz .lyl tylko z obecnym stanem.

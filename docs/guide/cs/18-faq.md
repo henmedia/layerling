@@ -146,6 +146,12 @@ Nezavírejte kartu ani ji nenačítejte znovu: vaše nejnovější změny jsou j
 
 Více: [Vaše návrhy, vaše záloha](chapter:files-and-saving#vase-navrhy-vase-zaloha)
 
+### Návrh se neukládá, i když je úložiště skoro prázdné. Co teď?
+
+Pak je úložiště prohlížeče pro layerling.com poškozené: odmítá každý zápis, přestože je místo, a nepomůže ani mazání návrhů, ani aktualizace. Nejprve si uschovejte návrhy: tento exportem do .lyl, ostatní pomocí {{ui:dashboard.backupAll}} na úvodní stránce. Potom v nastavení prohlížeče smažte data webu layerling.com (v Chrome pod `chrome://settings/content/all`; platí to i pro nainstalovanou aplikaci), znovu otevřete layerling a vše vraťte pomocí {{ui:dashboard.restoreBackup}}. Pokud se hlášení vrátí, zkontrolujte, kolik místa zbývá na disku.
+
+Více: [Vaše návrhy, vaše záloha](chapter:files-and-saving#vase-navrhy-vase-zaloha)
+
 ### Můj návrh je příliš velký na uložení. Co teď?
 
 Jeho historie a sítě dohromady zabírají příliš mnoho místa. Než to layerling oznámí, už to zkusil s menším počtem kroků historie. Smažte historii v prohlížení historie, zjednodušte největší importované sítě nebo uložte .lyl jen s aktuálním stavem.

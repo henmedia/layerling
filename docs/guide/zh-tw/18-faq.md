@@ -146,6 +146,12 @@ STL 是由三角形組成的網格，非常大的網格會讓編輯器變慢、�
 
 更多：[你的設計，你的備份](chapter:files-and-saving#your-designs-your-backup)
 
+### 儲存空間幾乎是空的，設計卻存不了，怎麼辦？
+
+這表示瀏覽器替 layerling.com 保留的儲存空間已經損壞：即使還有空間，它也會拒絕每一次寫入，刪除設計或更新都沒有幫助。先保住你的設計：目前這個用匯出為 .lyl 的方式，其他的用開始頁上的 {{ui:dashboard.backupAll}}。接著在瀏覽器設定中刪除 layerling.com 的網站資料（Chrome 中在 `chrome://settings/content/all`；已安裝的應用程式也包含在內），重新開啟 layerling，再用 {{ui:dashboard.restoreBackup}} 把一切找回來。如果訊息再次出現，請檢查磁碟上還剩多少可用空間。
+
+更多：[你的設計，你的備份](chapter:files-and-saving#your-designs-your-backup)
+
 ### 我的設計太大，存不進去。怎麼辦？
 
 它的歷史記錄和網格加起來佔用太多空間。在出現這個訊息之前，layerling 已經試過用較少的歷史步驟儲存。請在歷史記錄檢視中刪除歷史記錄、簡化佔用最大的匯入網格，或儲存一個只含目前狀態的 .lyl。

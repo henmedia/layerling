@@ -146,6 +146,12 @@ Den Tab nicht schließen und nicht neu laden: Deine neuesten Änderungen liegen 
 
 Mehr dazu: [Deine Daten, deine Sicherung](chapter:dateien-und-speichern#deine-daten-deine-sicherung)
 
+### Der Entwurf wird nicht gespeichert, obwohl der Speicher fast leer ist. Was nun?
+
+Dann ist der Speicher des Browsers für layerling.com beschädigt: Er lehnt jedes Schreiben ab, obwohl Platz frei ist, und weder das Löschen von Entwürfen noch ein Update hilft. Sichere zuerst deine Entwürfe: diesen über den Export als .lyl, die anderen mit {{ui:dashboard.backupAll}} auf der Startseite. Lösche dann in den Einstellungen des Browsers die Websitedaten von layerling.com (in Chrome unter `chrome://settings/content/all`; das gilt auch für die installierte App), öffne layerling wieder und hole alles mit {{ui:dashboard.restoreBackup}} zurück. Kommt die Meldung wieder, sieh nach, wie viel Platz auf der Festplatte noch frei ist.
+
+Mehr dazu: [Deine Daten, deine Sicherung](chapter:dateien-und-speichern#deine-daten-deine-sicherung)
+
 ### Mein Entwurf ist zu groß zum Speichern. Was nun?
 
 Sein Verlauf und seine Netze brauchen zusammen zu viel Platz. layerling hat es schon mit weniger Verlaufsschritten versucht, bevor es das meldet. Lösche den Verlauf in der Verlaufsansicht, vereinfache die schwersten importierten Netze, oder speichere eine .lyl nur mit dem aktuellen Stand.

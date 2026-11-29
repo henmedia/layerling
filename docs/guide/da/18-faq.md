@@ -146,6 +146,12 @@ Luk eller genindlæs ikke fanen: dine nyeste ændringer findes kun dér. Gem fø
 
 Mere: [Dine designs, din sikkerhedskopi](chapter:files-and-saving#dine-designs-din-sikkerhedskopi)
 
+### Designet bliver ikke gemt, selv om lageret næsten er tomt. Hvad nu?
+
+Så er browserens lager for layerling.com beskadiget: det afviser enhver skrivning, selv om der er plads, og hverken at slette designs eller en opdatering hjælper. Gem først dine designs: dette ved at eksportere som .lyl, de andre med {{ui:dashboard.backupAll}} på startsiden. Slet så webstedsdata for layerling.com i browserens indstillinger (i Chrome under `chrome://settings/content/all`; det gælder også den installerede app), åbn layerling igen, og hent det hele tilbage med {{ui:dashboard.restoreBackup}}. Kommer beskeden igen, så tjek, hvor meget ledig plads der er tilbage på disken.
+
+Mere: [Dine designs, din sikkerhedskopi](chapter:files-and-saving#dine-designs-din-sikkerhedskopi)
+
 ### Mit design er for stort til at blive gemt. Hvad nu?
 
 Dets historik og dets mesh fylder tilsammen for meget. layerling har allerede prøvet med færre historiktrin, før det siger det. Slet historikken i historikvisningen, forenkl de tungeste importerede mesh, eller gem en .lyl med kun den nuværende tilstand.
