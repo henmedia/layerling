@@ -69,8 +69,8 @@
   },
   {
     "topic": {
-      "de": "Entwürfe öffnen",
-      "en": "Opening designs"
+      "de": "Importieren und Öffnen",
+      "en": "Importing and opening"
     },
     "title": {
       "de": "Entwürfe mit einem UTF-16-SVG lassen sich wieder öffnen",
@@ -79,6 +79,34 @@
     "body": {
       "de": "Manche Programme, etwa CorelDRAW, speichern SVG-Dateien als UTF-16. Steckte eine solche Datei in einem Entwurf, ließ er sich nicht mehr öffnen und meldete „Die Datei ist kein gültiges SVG“, aus der .lyl-Datei, aus dem Browser und aus der Sicherung.\n\nDie Daten waren nicht verloren: Betroffene Entwürfe und Dateien lassen sich jetzt so, wie sie sind, wieder öffnen.",
       "en": "Some programs, CorelDRAW for one, save SVG files as UTF-16. A design that kept such a file could not be opened again and said the file is not valid SVG, from the .lyl file, from the browser and from a backup alike.\n\nThe data was not lost: affected designs and files open again now, just as they are."
+    }
+  },
+  {
+    "topic": {
+      "de": "Importieren und Öffnen",
+      "en": "Importing and opening"
+    },
+    "title": {
+      "de": "Nachgezeichnete Bilder kommen wieder als Skizzenkörper",
+      "en": "Traced pictures come in as sketch bodies again"
+    },
+    "body": {
+      "de": "Kreuzen sich in einem nachgezeichneten Bild die Umrisse um Haaresbreite, kam das SVG als Netz an, ohne Fülleinstellungen und ohne „In Schichten aufteilen“. Solche Umrisse werden jetzt entwirrt, und es entsteht wieder ein Skizzenkörper. Kommt ein SVG doch als Netz, sagt der Editor es dir.",
+      "en": "When the outlines of a traced picture crossed by a hair, the SVG came in as a mesh, without fill settings and without Make layers. Such outlines are now untangled and you get a sketch body again. When an SVG still comes in as a mesh, the editor tells you."
+    }
+  },
+  {
+    "topic": {
+      "de": "Griffe",
+      "en": "Handles"
+    },
+    "title": {
+      "de": "Die Griffe eines Zylinders markieren den Durchmesser",
+      "en": "A cylinder's handles frame its Diameter"
+    },
+    "body": {
+      "de": "Der orangefarbene Rahmen um das Feld, das ein Griff ändert, fehlte bei Zylinder, Vase und rundem Rohr und saß bei rechtwinklig gedrehten Körpern auf dem falschen Feld. Jetzt steht er immer auf dem Wert, den der Griff ändert.",
+      "en": "The orange frame round the field a handle changes was missing on a cylinder, a vase and a round tube, and sat on the wrong field on bodies turned by right angles. It is now always on the value the handle changes."
     }
   }
 ]
