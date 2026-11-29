@@ -6,11 +6,13 @@
     },
     "title": {
       "de": "Teilen: in mehrere gleich lange Stücke auf einmal",
-      "en": "Split: into several pieces of the same length at once"
+      "en": "Split: into several pieces of the same length at once",
+      "da": "Del: i flere lige lange stykker på én gang"
     },
     "body": {
       "de": "Im Teilen-Fenster stellst du bei „Stücke“ ein, in wie viele Teile geteilt werden soll, 2 bis 10. Die Ebenen stehen dann in gleichen Abständen über die ganze Auswahl: 4 bei einem 100 mm hohen Quader ergibt vier 25 mm hohe Stücke.\n\nAlle Ebenen sind in der Ansicht zu sehen, jeder Schnitt bekommt die eingestellten Verbinder, und die Stücke heißen nach dem Körper, zum Beispiel „Quader (1/4)“ bis „Quader (4/4)“. Ein Rückgängig nimmt alles zurück.",
-      "en": "In the Split panel, Pieces sets how many parts to cut into, 2 to 10. The planes then stand evenly spaced across the whole selection: 4 on a box 100 mm tall gives four pieces 25 mm tall.\n\nAll planes show in the view, every cut gets the connectors you set, and the pieces are named after the body, for example \"Box (1/4)\" to \"Box (4/4)\". One Undo takes it all back."
+      "en": "In the Split panel, Pieces sets how many parts to cut into, 2 to 10. The planes then stand evenly spaced across the whole selection: 4 on a box 100 mm tall gives four pieces 25 mm tall.\n\nAll planes show in the view, every cut gets the connectors you set, and the pieces are named after the body, for example \"Box (1/4)\" to \"Box (4/4)\". One Undo takes it all back.",
+      "da": "I Del-værktøjet sætter du under Stykker, hvor mange dele der skal skæres i, 2 til 10. Planerne står så jævnt fordelt over hele markeringen: 4 på en kasse 100 mm høj giver fire stykker 25 mm høje.\n\nAlle planer vises i visningen, hvert snit får de samlinger, du har valgt, og stykkerne navngives efter legemet, for eksempel \"Kasse (1/4)\" til \"Kasse (4/4)\". Én Fortryd tager det hele tilbage."
     },
     "guide": {
       "section": "splitting"
@@ -23,11 +25,13 @@
     },
     "title": {
       "de": "Gridfinity: Trennwände in geteilten Fächern ziehen",
-      "en": "Gridfinity: drag the walls inside a split compartment"
+      "en": "Gridfinity: drag the walls inside a split compartment",
+      "da": "Gridfinity: træk væggene i et delt rum"
     },
     "body": {
       "de": "Die Wände zwischen den Teilen eines geteilten Fachs haben jetzt in der Ansicht Griffe wie die Trennwände des Behälters. Ziehst du an einem Griff, verschiebt sich die Wand in Schritten von 0,5 mm, mit Alt von 0,1 mm, und die Teile zeigen ihre Größe, sobald sie groß genug sind; Esc stellt die Wand zurück.\n\nStellst du bei „Teilen quer“ oder „Teilen tief“ eine neue Zahl ein, stehen die Wände in dieser Richtung wieder gleichmäßig.",
-      "en": "The walls between the parts of a split compartment now have grips in the view, as the bin's dividers do. Drag a grip and the wall moves in steps of 0.5 mm, 0.1 mm with Alt, and the parts show their sizes once they are large enough; Esc puts the wall back.\n\nSet a new number under Split across or Split deep and the walls that way are evenly spaced again."
+      "en": "The walls between the parts of a split compartment now have grips in the view, as the bin's dividers do. Drag a grip and the wall moves in steps of 0.5 mm, 0.1 mm with Alt, and the parts show their sizes once they are large enough; Esc puts the wall back.\n\nSet a new number under Split across or Split deep and the walls that way are evenly spaced again.",
+      "da": "Væggene mellem delene i et delt rum har nu greb i visningen, som bakkens skillevægge har. Trækker du et greb, flyttes væggen i trin på 0,5 mm, 0,1 mm med Alt, og delene viser deres størrelse, når de er store nok; Esc sætter væggen tilbage.\n\nSætter du et nyt tal under \"Del på tværs\" eller \"Del i dybden\", står væggene i den retning igen jævnt fordelt."
     },
     "guide": {
       "section": "gridfinity"
