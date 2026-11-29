@@ -2077,6 +2077,16 @@ function validateShapeDefinition(definition: Record<string, unknown>, label: str
           const value = finiteNumber(entry[key], `${entryLabel}.${key}`);
           if (value < 0 || value > 1e6) throw new Error(`${entryLabel}.${key} is outside the supported range`);
         }
+        for (const key of ["positionsX", "positionsZ"] as const) {
+          if (entry[key] === undefined) continue;
+          if (!Array.isArray(entry[key])) throw new Error(`${entryLabel}.${key} must be an array`);
+          const positions = entry[key] as unknown[];
+          if (positions.length > 64) throw new Error(`${entryLabel}.${key} has an unsupported number of walls`);
+          positions.forEach((raw, index) => {
+            const position = finiteNumber(raw, `${entryLabel}.${key}[${index}]`);
+            if (position < 0 || position > 1e6) throw new Error(`${entryLabel}.${key}[${index}] is outside the supported range`);
+          });
+        }
       });
     }
     if (definition.gridfinityPuzzleSides !== undefined) {

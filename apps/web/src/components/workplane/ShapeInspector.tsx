@@ -9690,7 +9690,10 @@ function GridfinityCompartmentsCard({
       const max = gridfinityCompartmentPartsMax(fields, column, row, axis);
       // A compartment too small to split is offered no row, unless it is split already that way.
       if (max < 2 && parts[axis] < 2) return;
-      properties.push({ id, label: t(label), value: parts[axis], min: 1, max: Math.max(max, parts[axis]), step: 1, hint: axis === "z" ? t("gridfinity.compartmentSplitHint") : undefined, onChange: (value) => onUpdate(gridfinityCompartmentSplitPatch(fields, column, row, axis, clamp(Math.round(value), 1, Math.max(max, parts[axis])))) });
+      // A split compartment's last row says its walls are dragged in the view (#1799).
+      const last = axis === "z" || (parts.z < 2 && gridfinityCompartmentPartsMax(fields, column, row, "z") < 2);
+      const hint = [axis === "z" ? t("gridfinity.compartmentSplitHint") : "", last && (parts.x > 1 || parts.z > 1) ? t("gridfinity.partDragHint") : ""].filter(Boolean).join(" ");
+      properties.push({ id, label: t(label), value: parts[axis], min: 1, max: Math.max(max, parts[axis]), step: 1, hint: hint || undefined, onChange: (value) => onUpdate(gridfinityCompartmentSplitPatch(fields, column, row, axis, clamp(Math.round(value), 1, Math.max(max, parts[axis])))) });
     });
   }
 

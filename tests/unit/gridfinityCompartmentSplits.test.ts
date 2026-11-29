@@ -13,10 +13,15 @@ import {
   gridfinityLabelTextPlaces,
   gridfinityLabelledTriangles,
   gridfinityListPatch,
+  gridfinityPartPositionPatch,
+  gridfinityPartPositions,
   gridfinityPlan,
   normalizeGridfinityCompartmentSplits,
 } from "@/lib/gridfinityGeometry";
+import { editorHistoryEntry } from "@/lib/editorHistory";
+import { exportLylProject, importLylProject } from "@/lib/lylProject";
 import { mcpGridfinityListParams } from "@/lib/mcpShapeSettings";
+import { DEFAULT_SNAP_GRID, DEFAULT_WORKPLANE_WORKSPACE } from "@/lib/workplaneSettings";
 import { canonicalizeShape, workplaneShapesEqual } from "@/lib/workplaneShapes";
 import type { WorkplaneShape } from "@/types/layerling";
 
@@ -172,6 +177,90 @@ describe("Gridfinity compartments split further (#1799)", () => {
     const split = [{ column: 1, row: 0, x: 2 }];
     expect(gridfinityListPatch(mcpGridfinityListParams({ gridfinityCompartmentSplits: JSON.stringify(split) }))).toStrictEqual({ gridfinityCompartmentSplits: split });
     expect(gridfinityListPatch({ gridfinityCompartmentSplits: [] })).toStrictEqual({ gridfinityCompartmentSplits: undefined });
+  });
+
+  it("builds the walls between a compartment's parts where they were moved to, each part kept 6 mm wide", () => {
+    // The middle compartment runs from -13.2 to 13.2: a wall 8 mm from its left face leaves 8 - 0.6 = 7.4 mm and 17.8 mm.
+    const moved = gridfinityCompartments(bin({ gridfinityCompartmentSplits: [{ column: 1, row: 0, x: 2, positionsX: [8] }] }))!.cells.filter((cell) => cell.column === 1 && cell.row === 0);
+    expect(moved.map((cell) => [cell.x0, cell.x1].map(round))).toEqual([[-13.2, -5.8], [-4.6, 13.2]]);
+    // 3 mm is too near the face: held at 6.6, a part of 6 mm. Of three parts, the second wall is pushed a divider and 6 mm past the first.
+    const widths = (positionsX: number[], x: number) => gridfinityCompartments(bin({ gridfinityCompartmentSplits: [{ column: 1, row: 0, x, positionsX }] }))!.cells.filter((cell) => cell.column === 1 && cell.row === 0).map((cell) => round(cell.x1 - cell.x0));
+    expect(widths([3], 2)).toEqual([6, 19.2]);
+    expect(widths([7.5, 7], 3)).toEqual([6.4, 6, 11.6]);
+    // Deep: the back compartment runs from -19.8 to -0.6, a wall 7 mm from its back face.
+    expect(gridfinityCompartments(bin({ gridfinityCompartmentSplits: [{ column: 0, row: 0, z: 2, positionsZ: [7] }] }))!.cells.filter((cell) => cell.column === 0 && cell.row === 0).map((cell) => [cell.z0, cell.z1].map(round))).toEqual([[-19.8, -13.4], [-12.2, -0.6]]);
+  });
+
+  it("builds evenly spaced parts as before without moved walls, or with a list that does not fit their number", () => {
+    const even = gridfinityCompartments(bin({ gridfinityCompartmentSplits: [{ column: 1, row: 0, x: 3 }] }))!.cells;
+    for (const positionsX of [[], [8], [8, 12, 16], [8, Number.NaN]]) {
+      expect(gridfinityCompartments(bin({ gridfinityCompartmentSplits: [{ column: 1, row: 0, x: 3, positionsX }] }))!.cells, JSON.stringify(positionsX)).toEqual(even);
+    }
+    // A compartment dragged too narrow for its parts builds fewer, evenly spaced, and its walls come back once it is wide again.
+    const narrow = bin({ gridfinityDividerPositionsX: [27, 41], gridfinityCompartmentSplits: [{ column: 1, row: 0, x: 2, positionsX: [8] }] });
+    expect(gridfinityCompartmentParts(narrow, 1, 0)).toEqual({ x: 1, z: 1 });
+    const wide = gridfinityCompartments({ ...narrow, gridfinityDividerPositionsX: [27, 54.6] })!.cells.filter((cell) => cell.column === 1 && cell.row === 0);
+    expect(wide.map((cell) => round(cell.x1 - cell.x0))).toEqual([7.4, 17.8]);
+  });
+
+  it("keeps a compartment's moved walls when its parts the other way change, and puts them back evenly spaced when its own do", () => {
+    const shape = bin({ gridfinityCompartmentSplits: [{ column: 1, row: 0, x: 2, z: 2, positionsX: [8], positionsZ: [7] }] });
+    expect(gridfinityCompartmentSplitPatch(shape, 1, 0, "z", 1)).toStrictEqual({ gridfinityCompartmentSplits: [{ column: 1, row: 0, x: 2, positionsX: [8] }] });
+    expect(gridfinityCompartmentSplitPatch(shape, 1, 0, "x", 3)).toStrictEqual({ gridfinityCompartmentSplits: [{ column: 1, row: 0, x: 3, z: 2, positionsZ: [7] }] });
+    expect(gridfinityCompartmentSplitPatch(shape, 1, 0, "x", 2)).toStrictEqual({ gridfinityCompartmentSplits: [{ column: 1, row: 0, x: 2, z: 2, positionsX: [8], positionsZ: [7] }] });
+    // A list on an axis built whole goes, and an axis kept without a list writes none.
+    expect(gridfinityCompartmentSplitPatch(bin({ gridfinityCompartmentSplits: [{ column: 1, row: 0, z: 2, positionsX: [8] }] }), 1, 0, "x", 1)).toStrictEqual({ gridfinityCompartmentSplits: [{ column: 1, row: 0, z: 2 }] });
+    expect(gridfinityCompartmentSplitPatch(bin({ gridfinityCompartmentSplits: [{ column: 1, row: 0, x: 2 }] }), 1, 0, "z", 2)).toStrictEqual({ gridfinityCompartmentSplits: [{ column: 1, row: 0, x: 2, z: 2 }] });
+  });
+
+  it("moves one wall between a compartment's parts and leaves the others where they are built", () => {
+    const shape = bin({ gridfinityCompartmentSplits: [{ column: 1, row: 0, x: 3 }, { column: 0, row: 1, z: 2 }] });
+    // Three parts of (26.4 - 2.4) / 3 = 8 mm: walls at 8.6 and 17.8; the second goes to 17, and from 10 is held 7.2 past the first.
+    expect(gridfinityPartPositionPatch(shape, 1, 0, "x", 1, 17)).toStrictEqual({ gridfinityCompartmentSplits: [{ column: 1, row: 0, x: 3, positionsX: [8.6, 17] }, { column: 0, row: 1, z: 2 }] });
+    expect(gridfinityPartPositionPatch(shape, 1, 0, "x", 1, 10).gridfinityCompartmentSplits![0].positionsX!.map(round)).toEqual([8.6, 15.8]);
+    // Moved walls not dragged keep their numbers exactly: the front left compartment, its parts not round its middle.
+    const moved = bin({ gridfinityCompartmentSplits: [{ column: 0, row: 1, x: 3, positionsX: [8.3, 17.1] }] });
+    expect(gridfinityPartPositionPatch(moved, 0, 1, "x", 1, 18).gridfinityCompartmentSplits![0].positionsX).toStrictEqual([8.3, 18]);
+    // Moved walls are read in order and kept a divider and 6 mm apart, as the build reads them.
+    expect(gridfinityPartPositions(bin({ gridfinityCompartmentSplits: [{ column: 1, row: 0, x: 3, positionsX: [17.8, 8.6] }] }), 1, 0, "x").map(round)).toEqual([8.6, 17.8]);
+    // Nothing for a wall the compartment does not have, a compartment the bin does not have, or a place that is no number.
+    expect(gridfinityPartPositionPatch(shape, 1, 0, "x", 2, 15)).toStrictEqual({});
+    expect(gridfinityPartPositionPatch(shape, 2, 0, "x", 0, 15)).toStrictEqual({});
+    expect(gridfinityPartPositionPatch(bin({ gridfinityCompartmentSplits: [{ column: 5, row: 0, x: 2 }] }), 5, 0, "x", 0, 10)).toStrictEqual({});
+    expect(gridfinityPartPositionPatch(shape, 1, 0, "x", 0, Number.NaN)).toStrictEqual({});
+  });
+
+  it("reads moved walls from outside, tells them apart for undo and saves them in a project", async () => {
+    // A list on an axis not split that way is dropped, and so is an empty one.
+    expect(normalizeGridfinityCompartmentSplits([{ column: 0, row: 0, x: 2, positionsX: [] }])).toStrictEqual([{ column: 0, row: 0, x: 2 }]);
+    expect(normalizeGridfinityCompartmentSplits([{ column: 0, row: 0, x: 2, positionsX: [8, "a", 1e9, 3, 4, 5, 6, 7], positionsZ: [] }, { column: 1, row: 0, z: 2, positionsX: [8], positionsZ: "no list" }])).toStrictEqual([
+      { column: 0, row: 0, x: 2, positionsX: [8, 1e6, 3, 4, 5] },
+      { column: 1, row: 0, z: 2 },
+    ]);
+    const shape = canonicalizeShape({ id: "g", name: "bin", kind: "gridfinity", x: 0, z: 0, elevation: 0, size: 83.5, width: 83.5, depth: 41.5, height: 25.4, rotation: 0, color: "#4f7fa8", gridfinityType: "bin", gridfinityCompartmentsX: 3, gridfinityCompartmentSplits: [{ column: 1, row: 0, x: 2, positionsX: [8] }] } as WorkplaneShape);
+    for (const change of [[{ column: 1, row: 0, x: 2 }], [{ column: 1, row: 0, x: 2, positionsX: [9] }], [{ column: 1, row: 0, x: 2, positionsX: [8], positionsZ: [7] }]]) {
+      expect(workplaneShapesEqual(shape, { ...shape, gridfinityCompartmentSplits: change }), JSON.stringify(change)).toBe(false);
+    }
+    expect(workplaneShapesEqual(shape, { ...shape, gridfinityCompartmentSplits: [{ column: 1, row: 0, x: 2, positionsX: [8] }] })).toBe(true);
+    const save = (shapes: WorkplaneShape[]) => exportLylProject({
+      projectId: "splits",
+      projectName: "Splits",
+      createdAt: 1_700_000_000_000,
+      modifiedAt: 1_700_000_100_000,
+      shapes,
+      history: [editorHistoryEntry(shapes, [])],
+      historyIndex: 0,
+      assets: [],
+      workspace: DEFAULT_WORKPLANE_WORKSPACE,
+      snapGrid: DEFAULT_SNAP_GRID,
+      placementElevation: 0,
+    });
+    const [loaded] = (await importLylProject(await save([shape]))).shapes;
+    expect(workplaneShapesEqual(loaded, shape)).toBe(true);
+    for (const positionsX of [["x"], 20, [-1], [2e6], Array(65).fill(10)]) {
+      const wrong = { ...shape, gridfinityCompartmentSplits: [{ column: 1, row: 0, x: 2, positionsX }] } as unknown as WorkplaneShape;
+      await expect(importLylProject(await save([wrong])), JSON.stringify(positionsX)).rejects.toThrow();
+    }
   });
 
   it("tells splits apart for undo and the scene", () => {

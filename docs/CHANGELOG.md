@@ -6,6 +6,10 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+### Gridfinity
+
+- **Gridfinity: the walls inside a split compartment are dragged in the view as well (Discussion #1799, wished by @GolfVadda):** The parts of a compartment split further were always equal, so the walls between them had no grip. They now have one, as the bin's dividers do: a wall moves in steps of 0.5 mm from the compartment's side, 0.1 mm with Alt, every part stays at least 6 mm wide and, when large enough in the view, shows its size; Esc puts it back and a whole drag is one step to undo. The Compartments card says so under the split. A compartment keeps where its walls stand only once one of them is moved, so a bin saved before builds as it did, as @marcus040473 asked; a new number of parts spaces that way's walls evenly again. Texts in every language, guide chapter 9 in 16 languages. MCP: `positionsX` and `positionsZ` in `gridfinityCompartmentSplits`. Unit tests in `gridfinityCompartmentSplits.test.ts` and `gridfinityDividerGrips.test.ts`, panel tests in `gridfinityDividersOverlay.e2e.ts` and `gridfinityCompartmentSplitPanel.e2e.ts`. Contributed by @mlugo-apx.
+
 ## 1.183.0
 
 - **Dovetail: tongues up a standing cut face, so they print without supports (Discussion #2129, reported by @BigToyBox):** with Automatic direction on, a cut face that stands (within 30 degrees of upright) gets its tongues running up it, made smaller as far as needed, and only turns them across when even the smallest has no room upright. Before, a narrow standing face such as a 10 mm wall got its tongues across, standing out sideways, and the part could not be printed without supports under them. A lying cut face is placed as before, and so is a direction set by hand; the panel says when the tongues run up the face.

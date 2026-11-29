@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { GRIDFINITY_LIP_HEIGHT } from "@/lib/gridfinityGeometry";
-import { gridfinityDividerDragged, gridfinityDividerGrips } from "@/lib/gridfinityDividerGrips";
+import { gridfinityDividerDragged, gridfinityDividerGrips, gridfinityPartDragged } from "@/lib/gridfinityDividerGrips";
 import { projectShapesFingerprint } from "@/lib/editorHistory";
 import type { WorkplaneShape } from "@/types/layerling";
 
@@ -67,12 +67,20 @@ describe("gridfinity divider grips", () => {
     expect(grips.dividers.map((divider) => point(divider.grip))).toEqual([[-13.8, -10.2], [13.8, 0]]);
   });
 
-  it("draws the walls between the parts of a split compartment without grips, and gives each part its size", () => {
-    // The middle compartment, 26.4 across, split in two: parts of (26.4 - 1.2) / 2 = 12.6 with a wall at the middle.
+  it("gives each wall between the parts of a split compartment a grip, and each part its size", () => {
+    // The middle compartment, 26.4 across from -13.2, split in two: parts of (26.4 - 1.2) / 2 = 12.6 with a wall at the
+    // middle, 13.2 from the compartment's left face, its grip half way along it.
     const grips = gridfinityDividerGrips(bin({ gridfinityCompartmentsX: 3, gridfinityCompartmentSplits: [{ column: 1, row: 0, x: 2 }] }))!;
     expect(grips.dividers).toHaveLength(2);
-    expect(grips.parts.map((part) => [point(part.from), point(part.to)])).toEqual([[[0, -19.8], [0, 19.8]]]);
+    expect(grips.parts.map((part) => [part.axis, part.compartment, part.index, Number(part.position.toFixed(6)), point(part.from), point(part.to), point(part.grip)])).toEqual([["x", { column: 1, row: 0 }, 0, 13.2, [0, -19.8], [0, 19.8], [0, 0]]]);
     expect(sizes(bin({ gridfinityCompartmentsX: 3, gridfinityCompartmentSplits: [{ column: 1, row: 0, x: 2 }] }))).toEqual([[26.4, 39.6], [12.6, 39.6], [12.6, 39.6], [26.4, 39.6]]);
+  });
+
+  it("keeps the grips of a compartment split both ways off the walls' crossing", () => {
+    // The back left compartment of a 2 x 2 bin, 40.2 each way from -40.8, split 2 x 2: parts of 19.5 and walls 20.1 from
+    // its faces, at -20.7; each grip in the middle of the wall's back or left half, at -40.8 + 19.5 / 2 = -31.05.
+    const grips = gridfinityDividerGrips(bin({ ...square, gridfinityCompartmentsX: 2, gridfinityCompartmentsZ: 2, gridfinityCompartmentSplits: [{ column: 0, row: 0, x: 2, z: 2 }] }))!;
+    expect(grips.parts.map((part) => [part.axis, part.index, Number(part.position.toFixed(6)), point(part.grip)])).toEqual([["x", 0, 20.1, [-20.7, -31.05]], ["z", 0, 20.1, [-31.05, -20.7]]]);
   });
 
   it("sets everything off by the overhang a solid overhang moves the bin by, and spreads a plain overhang's inside", () => {
@@ -114,6 +122,60 @@ describe("gridfinity divider grips", () => {
       expect(gridfinityDividerGrips(shape), JSON.stringify(shape)).toBeNull();
     }
     expect(gridfinityDividerGrips(bin({ ...three, gridfinityType: "tray", width: 80, depth: 40, height: 20 }))).not.toBeNull();
+  });
+});
+
+describe("gridfinity part wall dragged", () => {
+  /** The middle compartment of three across split in two: its wall 13.2 from its left face, at most 19.8 and at least 6.6. */
+  const split = (fields: Record<string, unknown> = {}) => bin({ gridfinityCompartmentsX: 3, gridfinityCompartmentSplits: [{ column: 1, row: 0, x: 2, ...fields }] });
+  const middle = { column: 1, row: 0 };
+  const wallDragged = (shape: WorkplaneShape, start: { position: number; kept: number[] | undefined }, offset: number, step?: number) => gridfinityPartDragged(shape, "x", 0, middle, start, offset, step);
+
+  it("moves the wall onto steps of 0.5 mm from the compartment's face and writes only that compartment's list", () => {
+    const shape = bin({ gridfinityCompartmentsX: 3, gridfinityCompartmentsZ: 2, gridfinityCompartmentSplits: [{ column: 1, row: 0, x: 2 }, { column: 0, row: 1, z: 2 }] });
+    expect(wallDragged(shape, { position: 13.2, kept: undefined }, 5)).toEqual({ gridfinityCompartmentSplits: [{ column: 1, row: 0, x: 2, positionsX: [18] }, { column: 0, row: 1, z: 2 }] });
+    expect(wallDragged(shape, { position: 13.2, kept: undefined }, 0.33, 0.1)!.gridfinityCompartmentSplits![0].positionsX).toEqual([13.5]);
+    // 6 mm from the next divider and from the compartment's face.
+    expect(wallDragged(split(), { position: 13.2, kept: undefined }, 30)!.gridfinityCompartmentSplits![0].positionsX![0]).toBeCloseTo(19.8, 9);
+    expect(wallDragged(split(), { position: 13.2, kept: undefined }, -30)!.gridfinityCompartmentSplits![0].positionsX![0]).toBeCloseTo(6.6, 9);
+    expect(wallDragged(split({ positionsX: [19.8] }), { position: 19.8, kept: [19.8] }, 10)).toBeNull();
+  });
+
+  it("moves a wall from half a step, and changes nothing once its compartment is no longer split", () => {
+    expect(wallDragged(split(), { position: 13.2, kept: undefined }, 0.25)?.gridfinityCompartmentSplits![0].positionsX).toEqual([13.5]);
+    expect(wallDragged(split(), { position: 13.2, kept: undefined }, 0.3)?.gridfinityCompartmentSplits![0].positionsX).toEqual([13.5]);
+    for (const offset of [0, 2]) expect(wallDragged(bin({ gridfinityCompartmentsX: 3 }), { position: 13.2, kept: undefined }, offset), String(offset)).toBeNull();
+  });
+
+  it("sets a wall's grip off by a solid overhang as the wall is", () => {
+    const grips = gridfinityDividerGrips(bin({ width: 93.75, gridfinityOverhangLeft: 10, gridfinityOverhangSolid: true, gridfinityCompartmentsX: 3, gridfinityCompartmentSplits: [{ column: 1, row: 0, x: 2 }] }))!;
+    expect(grips.parts[0].grip.x).toBeCloseTo(grips.parts[0].from.x, 9);
+    expect(point(grips.parts[0].from)).toEqual([5.125, -19.8]);
+  });
+
+  it("moves a wall deep from the compartment's back face", () => {
+    // The back left compartment runs from -19.8 to -0.6, 19.2 deep: two parts of 9 and the wall 9.6 from its back face;
+    // 2 mm to the front lands on 11.5, at most 19.2 - 6.6 = 12.6.
+    const deep = bin({ gridfinityCompartmentsX: 3, gridfinityCompartmentsZ: 2, gridfinityCompartmentSplits: [{ column: 0, row: 0, z: 2 }] });
+    const back = { column: 0, row: 0 };
+    expect(gridfinityPartDragged(deep, "z", 0, back, { position: 9.6, kept: undefined }, 2)).toEqual({ gridfinityCompartmentSplits: [{ column: 0, row: 0, z: 2, positionsZ: [11.5] }] });
+    expect(gridfinityPartDragged(deep, "z", 0, back, { position: 9.6, kept: undefined }, 9)!.gridfinityCompartmentSplits![0].positionsZ![0]).toBeCloseTo(12.6, 9);
+  });
+
+  it("gives the compartment back the list it had when the pointer comes back within half a step, none if its parts were even", () => {
+    expect(wallDragged(split(), { position: 13.2, kept: undefined }, 0.2)).toBeNull();
+    const out = { ...split(), ...wallDragged(split(), { position: 13.2, kept: undefined }, 2) } as WorkplaneShape;
+    expect(out.gridfinityCompartmentSplits).toEqual([{ column: 1, row: 0, x: 2, positionsX: [15] }]);
+    const back = wallDragged(out, { position: 13.2, kept: undefined }, -0.1)!;
+    expect(back).toEqual({ gridfinityCompartmentSplits: [{ column: 1, row: 0, x: 2 }] });
+    expect(projectShapesFingerprint([{ ...out, ...back }])).toBe(projectShapesFingerprint([split()]));
+    // The other compartments' splits stay as they are.
+    const two = bin({ gridfinityCompartmentsX: 3, gridfinityCompartmentsZ: 2, gridfinityCompartmentSplits: [{ column: 1, row: 0, x: 2, positionsX: [15] }, { column: 0, row: 1, z: 2 }] });
+    expect(wallDragged(two, { position: 13.2, kept: undefined }, 0)).toEqual({ gridfinityCompartmentSplits: [{ column: 1, row: 0, x: 2 }, { column: 0, row: 1, z: 2 }] });
+    const kept = split({ positionsX: [10.3] });
+    const moved = { ...kept, ...wallDragged(kept, { position: 10.3, kept: [10.3] }, 4) } as WorkplaneShape;
+    expect(moved.gridfinityCompartmentSplits![0].positionsX).toEqual([14.5]);
+    expect(wallDragged(moved, { position: 10.3, kept: [10.3] }, 0.1)).toEqual({ gridfinityCompartmentSplits: [{ column: 1, row: 0, x: 2, positionsX: [10.3] }] });
   });
 });
 
