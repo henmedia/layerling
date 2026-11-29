@@ -2360,7 +2360,7 @@ export const MESSAGES_CS: Record<MessageKey, string> = {
   "welcome.moreFaceTitle": "Vytlačit plochu",
   "welcome.moreFaceBody": "vytáhněte rovnou plochu tělesa ven nebo do ní vyřízněte kapsu, s odsazením od okraje, zaoblenými rohy a hloubkou, s náhledem - i u importovaných STL.",
   "welcome.moreTextureTitle": "Povrchová textura",
-  "welcome.moreTextureBody": "naneste na libovolné těleso reliéf pro lepší úchop nebo vzhled - vroubkování, drážky, plástev, dřevěnou kresbu, lano, obrázek jako výškovou mapu nebo text, kolem kulatých těles nebo rovně podél osy. Až šest vzorů na jednom tělese, každý na vlastních plochách. Pro tisk ve dvou barvách se vzor může stát i samostatným dílem s vlastní barvou.",
+  "welcome.moreTextureBody": "naneste na libovolné těleso reliéf pro lepší úchop nebo vzhled - vroubkování, drážky, plástev, dřevěnou kresbu, dřevěný obklad, vrstevnice jako na mapě, lano, obrázek jako výškovou mapu nebo text, kolem kulatých těles nebo rovně podél osy. Až šest vzorů na jednom tělese, každý na vlastních plochách. Pro tisk ve dvou barvách se vzor může stát i samostatným dílem s vlastní barvou.",
   "welcome.moreVaseTitle": "Vázy a květináče",
   "welcome.moreVaseBody": "samostatný tvar pro vázy, květináče a stínidla: tvar těla, průřez, zkroucení, vzory, odtokové otvory, podmiska a víko - plný pro režim vázy ve sliceru nebo dutý. Víko konvice je horní část samotné vázy a vzor pokračuje přes spáru.",
   "welcome.moreOffsetTitle": "Odsazení a vyříznutí",

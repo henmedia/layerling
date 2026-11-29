@@ -17,22 +17,50 @@ code still carries it - so a lower number further down is older, not newer.
 - **Lid: the slider gets into its rail (Discussion #2170, reported by @PabloJonesUK):** The bump that keeps a slide latch's slider in stood across the mouth of the slot, where the slider's key has to pass. There are now two short bumps, one above and one below the slot, which the slider clicks over; they stand out as far as the slider's play asks for. In an existing design, make the lid again. By @marcus040473 in PR #2225.
 - **Hollow: dividers in a box whose rounded side is open (#2172, reported by @SargeRooster):** A rounded box cut in two, the half lying with its rounded side up and that side left open, could come out with its cavity sealed inside, so Dividers answered that only the top may be open; the next try could work, and the one after that not. The same body is now hollowed the same way every time, with its walls kept under the rounding. By @marcus040473 in PR #2226.
 
-### Updates
+### Sketch
 
-- **A copy on your own computer is told how it updates (asked in the Facebook group):** On a copy started with "Start layerling" or `npm run dev`, the update notice at the top of the start page led to "Release notes & download", where the only thing to download was the source as a zip. It now says that the copy fetches the update by itself and how: close the "layerling server" window and start layerling again with the shortcut. Its link and the one in the footer lead to the frequent question "How does my own copy get updates?", which now also says that the shortcut only reopens a layerling that is still running, and that the window it opens tells whether the update was skipped.
-
-### Handles
-
-- **The field that belongs to a handle is framed (Discussion #2219, wished by @MartinShake):** While a handle or a number beside the shape is pointed at, dragged or typed in, the matching field in the properties on the right gets an orange frame: a corner frames length and width, an edge one of them, the top the height, the lift arrow Z, a curved arrow its turn and the X/Y arrows their position. A folded card frames its header instead. Taking a handle or opening a number scrolls the panel to the field; only pointing does not. Nothing is focused there, so the keys stay with the shape.
-
-### Magnets
-
-- **Magnet pocket: a hidden partner is no longer swallowed (#2218, reported by @patrickbrintn):** The guide says to hide the part that covers the face, and it still gets its pocket. It was grouped with its hole while still hidden, and a hidden part is left out of a group's cut, so the result was a shown group of the hole alone with the part tucked inside it. The part is now cut as if shown and the finished group stays hidden. The same goes for the MCP tool `layerling_magnet_pocket`. In an affected design, Ungroup on the leftover hole brings the part back as a hidden object.
+- **New: Sketch from outline (Discussion #2127, wished by @kherrmann79):** A button next to **Sketch from face** takes whole objects instead of one face: select one or more and click it, and their outline seen straight onto the workplane becomes a new sketch lying on the workplane, with the holes that go right through, round parts as true arcs and circles. With the workplane on the plate that is the outline from above; on a side face it is the view from that side, so X, Y or Z is picked by where the workplane lies. Several objects give one joined outline; hidden ones stay out, and a selected hole cuts the others as in the export. Until now this took an SVG export and importing it again, and **Sketch from cut** took every part the cut ran through. `lib/outlineSketch.ts`, unit tests `outlineSketch`. MCP: `layerling_sketch_from_outline` (ids, optional height to build the body at once). Texts in every language, guide chapters 2 and 14, the MCP skill and the READMEs.
+- **Sketch: the zero lines in red and green:** Both had the grid's colour, only a little wider, and got lost in some colour schemes. With **Axis arrows** on (as it is to begin with), the line across is red for X and the one up green for Y, as on the 3D workplane, in every theme. Wished by Making Layers.
 
 ### Measuring
 
 - **Section view: Top and Bottom (Discussion #2123, wished by @Cowski4444):** Two buttons beside the position put the cutting plane 0.01 mm inside the top or the bottom of the selection, or of the whole design when nothing is selected, so a rim can be measured right where it is without dragging the sliders. On X and Y, and with the axes of the view, they read Max and Min and go to the end with the higher or lower number in the position field.
 - **Tape measure: a diameter stays when the hole is resized (Discussion #2213, wished by @BigToyBox):** A measured point was dropped as soon as it no longer lay on an edge of its body, so changing a group's hole diameter removed the Ø on every changed hole. A whole round edge is now looked for again round the same middle and in the same plane, and the measurement moves onto it and shows the new value. With two such circles it takes the one clearly nearest in size, and drops the measurement when it cannot tell. A single point on a rim, without the whole edge, is still dropped when the rim moves.
+
+### View
+
+- **View bar: one column on a lower view (Discussion #2220, asked by @BigToyBox):** The bar went into two columns at a fixed height of the 3D view, also with the measuring tools in a bar of their own, where it is three buttons shorter. Each control size now has limits of its own, with and without the measuring tools, so the bar stays in one column on a lower window. With medium and large controls the old limits had also grown too low, and the bar could run out at the bottom.
+
+### Handles
+
+- **The field that belongs to a handle is framed (Discussion #2219, wished by @MartinShake):** While a handle or a number beside the shape is pointed at, dragged or typed in, the matching field in the properties on the right gets an orange frame: a corner frames length and width, an edge one of them, the top the height, the lift arrow Z, a curved arrow its turn and the X/Y arrows their position. A folded card frames its header instead. Taking a handle or opening a number scrolls the panel to the field; only pointing does not. Nothing is focused there, so the keys stay with the shape.
+
+### Snapping
+
+- **Custom snap grids in your own order (Discussion #2122, PR #2202, by @rmpel):** The custom snap grids in the settings kept the order they were added in, so the snap menu listed e.g. 10, 20, 50 and then 12 mm. They can now be dragged by a grip or moved with arrows, and **Sort by size** puts them all from small to large at once; the snap menu lists them in that order after the standard steps, with a line between the two. A long menu scrolls its steps while the **Snap to shapes** switch stays in sight. Texts in every language, guide chapter 2. Wished by @PabloJonesUK.
+
+### Magnets
+
+- **Magnet pocket: a hidden partner is no longer swallowed (#2218, reported by @patrickbrintn):** The guide says to hide the part that covers the face, and it still gets its pocket. It was grouped with its hole while still hidden, and a hidden part is left out of a group's cut, so the result was a shown group of the hole alone with the part tucked inside it. The part is now cut as if shown and the finished group stays hidden. The same goes for the MCP tool `layerling_magnet_pocket`. In an affected design, Ungroup on the leftover hole brings the part back as a hidden object.
+
+### Faces
+
+- **A face no longer runs on into one that only touches it at a corner (Issue #2173, reported by @MethylBromide):** On the body in the report, two triangles of the top lie in one plane and meet at one corner. The Face tool took both as one face, and so did the hole pattern, the thread insert, the magnet pocket, the support rib, the light under the pointer, the pivot, **Mark the centre of this face**, the tape measure's middle of a face and a shape dropped into the middle of a face, which read a face the same way; **Centre the faces** in Mate faces, which keeps two faces that only meet in a corner apart since 1.181.0, now also takes in a face that hangs together with it only where a corner splits an edge. A face is now what hangs together over edges, as for Sketch from face; where the corner of one triangle lies on the edge of the next, the face still hangs together across that edge; only the tape measure still takes two closed bodies that merely lie against each other along an edge as two faces. `layerling_push_face`, `layerling_perforate_face`, `layerling_thread_insert`, `layerling_magnet_pocket` and `layerling_support_rib` read faces the same way. Contributed by @mlugo-apx in PR #2222.
+- **A face of a single triangle works like any flat face (Issue #2173):** Until now a face of a single triangle, such as the end of a wedge, the side of a pyramid or each of the two triangles in the report, counted as a facet of a curved surface: the Face tool, the hole pattern, the thread insert, the magnet pocket and the support rib refused it, and the pivot's Shift snap and **Mark the centre of this face** found no middle on it. It now works like any flat face. A triangle whose neighbour bends away by less than 20° still counts as curved, and the Shift snap still takes the tip of a cone where it found one before. Contributed by @mlugo-apx.
+
+### Groups
+
+- **Multicolor: flush parts keep their own colours (#2212, reported by @MethylBromide):** Where two parts of a group lie flush on top of each other, such as two discs from an SVG laid across each other, long triangles of the joined face reach over the overlap and one part's own ground. Round parts had too many edges to cut those triangles along, so each took the colour found at its middle, and one colour ran into the other with a straight edge. A triangle now goes to the part that covers all of it, the cuts follow only the outline of the parts where it crosses the triangle, and the overlap takes the colour of the part higher in the Objects list. The 3MF export gives each part's own ground its colour the same way.
+
+### Updates
+
+- **A copy on your own computer is told how it updates (asked in the Facebook group):** On a copy started with "Start layerling" or `npm run dev`, the update notice at the top of the start page led to "Release notes & download", where the only thing to download was the source as a zip. It now says that the copy fetches the update by itself and how: close the "layerling server" window and start layerling again with the shortcut. Its link and the one in the footer lead to the frequent question "How does my own copy get updates?", which now also says that the shortcut only reopens a layerling that is still running, and that the window it opens tells whether the update was skipped.
+
+### Guide
+
+- **Frequent questions: Brave writes into your files too:** The answer on browsers says, in every guide language, that Brave can save into your own files and use the backup folder once **File System Access API** is set to Enabled under `brave://flags` and Brave is relaunched; it is off there to begin with. Tried on Brave by @lambrettali150s-art and @uggyuggy in Discussion #2012.
+- **Frequent questions: a hole in the middle of a triangle:** New answer in every guide language: Align goes by the box around a shape, and on a triangle with equal sides the point equally far from the corners lies a sixth of its length nearer the flat side. Asked in the Facebook group.
+- **Frequent questions: the view bar in two columns, an unsaved design, backup ZIPs:** New answers in every guide language: why the view bar stands in two columns (Discussion #2220); what to do when a design is not saved although the storage is nearly empty, which the red warning's **Read more** now leads to (asked in the Facebook group); and which backup ZIPs to keep (Discussion #2200).
 
 ### Translations
 
@@ -40,29 +68,7 @@ code still carries it - so a lower number further down is older, not newer.
 - **Danish (PR #2224, by @Henrikth12):** Five more release-note cards of the next release in Danish.
 - **Danish (PR #2215, by @Henrikth12):** 26 release-note cards in Danish: those of 1.181.0 and 1.180.1, 11 of 1.180.0 and the two first cards of the next release.
 - **Arabic (PR #2214, by @sevagjb):** The release notes of 1.169.0 to 1.181.0 in Arabic with their topic names, 37 corrections to the interface texts (latch, pin, fillet, shaped pocket, honeycomb and finger scoop, each now with one term), the same terms in chapters 3, 4 and 9 of the guide, and the README.
-
-### Faces
-
-- **A face no longer runs on into one that only touches it at a corner (Issue #2173, reported by @MethylBromide):** On the body in the report, two triangles of the top lie in one plane and meet at one corner. The Face tool took both as one face, and so did the hole pattern, the thread insert, the magnet pocket, the support rib, the light under the pointer, the pivot, **Mark the centre of this face**, the tape measure's middle of a face and a shape dropped into the middle of a face, which read a face the same way; **Centre the faces** in Mate faces, which keeps two faces that only meet in a corner apart since 1.181.0, now also takes in a face that hangs together with it only where a corner splits an edge. A face is now what hangs together over edges, as for Sketch from face; where the corner of one triangle lies on the edge of the next, the face still hangs together across that edge; only the tape measure still takes two closed bodies that merely lie against each other along an edge as two faces. `layerling_push_face`, `layerling_perforate_face`, `layerling_thread_insert`, `layerling_magnet_pocket` and `layerling_support_rib` read faces the same way. Contributed by @mlugo-apx.
-- **A face of a single triangle works like any flat face (Issue #2173):** Until now a face of a single triangle, such as the end of a wedge, the side of a pyramid or each of the two triangles in the report, counted as a facet of a curved surface: the Face tool, the hole pattern, the thread insert, the magnet pocket and the support rib refused it, and the pivot's Shift snap and **Mark the centre of this face** found no middle on it. It now works like any flat face. A triangle whose neighbour bends away by less than 20° still counts as curved, and the Shift snap still takes the tip of a cone where it found one before. Contributed by @mlugo-apx.
-
-### Groups
-
-- **Multicolor: flush parts keep their own colours (#2212, reported by @MethylBromide):** Where two parts of a group lie flush on top of each other, such as two discs from an SVG laid across each other, long triangles of the joined face reach over the overlap and one part's own ground. Round parts had too many edges to cut those triangles along, so each took the colour found at its middle, and one colour ran into the other with a straight edge. A triangle now goes to the part that covers all of it, the cuts follow only the outline of the parts where it crosses the triangle, and the overlap takes the colour of the part higher in the Objects list. The 3MF export gives each part's own ground its colour the same way.
-
-### Guide
-
-- **Frequent questions: Brave writes into your files too:** The answer on browsers says, in every guide language, that Brave can save into your own files and use the backup folder once **File System Access API** is set to Enabled under `brave://flags` and Brave is relaunched; it is off there to begin with. Tried on Brave by @lambrettali150s-art and @uggyuggy in Discussion #2012.
-- **Frequent questions: a hole in the middle of a triangle:** New answer in every guide language: Align goes by the box around a shape, and on a triangle with equal sides the point equally far from the corners lies a sixth of its length nearer the flat side. Asked in the Facebook group.
-
-### Sketch
-
-- **New: Sketch from outline (Discussion #2127, wished by @kherrmann79):** A button next to **Sketch from face** takes whole objects instead of one face: select one or more and click it, and their outline seen straight onto the workplane becomes a new sketch lying on the workplane, with the holes that go right through, round parts as true arcs and circles. With the workplane on the plate that is the outline from above; on a side face it is the view from that side, so X, Y or Z is picked by where the workplane lies. Several objects give one joined outline; hidden ones stay out, and a selected hole cuts the others as in the export. Until now this took an SVG export and importing it again, and **Sketch from cut** took every part the cut ran through. `lib/outlineSketch.ts`, unit tests `outlineSketch`. MCP: `layerling_sketch_from_outline` (ids, optional height to build the body at once). Texts in every language, guide chapters 2 and 14, the MCP skill and the READMEs.
-- **Sketch: the zero lines in red and green:** Both had the grid's colour, only a little wider, and got lost in some colour schemes. With **Axis arrows** on (as it is to begin with), the line across is red for X and the one up green for Y, as on the 3D workplane, in every theme. Wished by Making Layers.
-
-### Snapping
-
-- **Custom snap grids in your own order (Discussion #2122, PR #2202, by @rmpel):** The custom snap grids in the settings kept the order they were added in, so the snap menu listed e.g. 10, 20, 50 and then 12 mm. They can now be dragged by a grip or moved with arrows, and **Sort by size** puts them all from small to large at once; the snap menu lists them in that order after the standard steps, with a line between the two. A long menu scrolls its steps while the **Snap to shapes** switch stays in sight. Texts in every language, guide chapter 2. Wished by @PabloJonesUK.
+- **Translating (Discussion #2223):** `docs/TRANSLATING.md` no longer asks for two readers before a language goes into a release.
 
 ## 1.181.0
 

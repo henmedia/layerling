@@ -2162,7 +2162,7 @@ export const MESSAGES_ZH_CN: Partial<Record<MessageKey, string>> = {
   "welcome.moreFaceTitle": "推拉面",
   "welcome.moreFaceBody": "把实体的平面向外推出或切出凹槽，可设置离边距离、圆角和深度，并实时预览——导入的 STL 也可以。",
   "welcome.moreTextureTitle": "表面纹理",
-  "welcome.moreTextureBody": "把一层浮雕铺到任意实体上，用来防滑或装饰——滚花、沟槽、蜂巢、砖纹、碳纤维、树皮、木纹、绳索、作为高度图的图片或文字，可以围着圆形实体铺，也可以沿轴平铺。一个实体上最多可放六种图案，各占自己的面。如需双色打印，图案还可以成为一个单独的零件，并使用自己的颜色。",
+  "welcome.moreTextureBody": "把一层浮雕铺到任意实体上，用来防滑或装饰——滚花、沟槽、蜂巢、砖纹、木板墙、地图般的等高线、碳纤维、树皮、木纹、绳索、作为高度图的图片或文字，可以围着圆形实体铺，也可以沿轴平铺。一个实体上最多可放六种图案，各占自己的面。如需双色打印，图案还可以成为一个单独的零件，并使用自己的颜色。",
   "welcome.moreVaseTitle": "花瓶与花盆",
   "welcome.moreVaseBody": "为花瓶、花盆和灯罩提供专门的形状：主体造型、截面、扭转、图案、排水孔、接水盘和盖子——可以是实心的，用于切片软件的花瓶模式，也可以是空心的。茶壶盖就是花瓶自己的顶部，图案会越过接缝继续。",
   "welcome.moreOffsetTitle": "偏移与挖出",

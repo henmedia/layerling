@@ -86,44 +86,6 @@
   },
   {
     "topic": {
-      "de": "Formen",
-      "en": "Shapes"
-    },
-    "title": {
-      "de": "Das passende Feld rechts wird eingerahmt",
-      "en": "The matching field on the right is framed",
-      "da": "Det tilhørende felt får en orange ramme"
-    },
-    "body": {
-      "de": "Zeigst du auf einen Anfasser oder eine Zahl an der Form, ziehst daran oder tippst darin, bekommt das passende Feld rechts in den Eigenschaften einen orangen Rahmen: die Höhe für den Anfasser oben, Länge und Breite für eine Ecke, Z für den Hebepfeil, die Drehung für einen gebogenen Pfeil. So siehst du sofort, welchen Wert du änderst.\n\nGreifst du den Anfasser, rollt die Leiste zu dem Feld.",
-      "en": "Point at a handle or a number on the shape, drag it or type in it, and the matching field in the properties on the right gets an orange frame: the height for the handle on top, length and width for a corner, Z for the lift arrow, the turn for a curved arrow. So you see at once which value you are changing.\n\nWhen you take the handle, the panel scrolls to the field.",
-      "da": "Mens du peger på et håndtag eller et tal på formen, trækker i det eller skriver i det, får det tilhørende felt i egenskaberne til højre en orange ramme: højden for håndtaget oven på, længden og bredden for et hjørne, Z for pilen over og drejningen for de buede pile. Så ser du med det samme, hvilken værdi du er ved at ændre.\n\nNår du tager fat i håndtaget, ruller panelen hen til feltet."
-    },
-    "guide": {
-      "chapter": "shapes"
-    }
-  },
-  {
-    "topic": {
-      "de": "Ansicht",
-      "en": "View"
-    },
-    "title": {
-      "de": "Schnittansicht: Oben und Unten",
-      "en": "Section view: Top and Bottom",
-      "da": "Snitvisning: Top og Bund"
-    },
-    "body": {
-      "de": "Neben der Position der Schnittansicht stehen zwei neue Knöpfe: „Oben“ legt die Ebene knapp unter die Oberkante der Auswahl, „Unten“ knapp über die Unterkante, ohne Auswahl des ganzen Entwurfs. So misst du genau an einem Rand, ohne die Regler zu schieben.\n\nBei X und Y heißen sie „Max“ und „Min“.",
-      "en": "Beside the position in the section view there are two new buttons: \"Top\" puts the plane just under the top of the selection, \"Bottom\" just over its bottom, or of the whole design if nothing is selected. So you can measure right at a rim without dragging the sliders.\n\nOn X and Y they read \"Max\" and \"Min\".",
-      "da": "Ved positionen i snitvisningen er der nu to nye knapper: \"Top\" lægger planet lige inden for toppen af markeringen, \"Bund\" lige inden for bunden, eller af hele designet, hvis intet er markeret. Så kan du måle lige ved en kant uden at trække i skyderne.\n\nPå X og Y hedder de \"Maks\" og \"Min\"."
-    },
-    "guide": {
-      "chapter": "view"
-    }
-  },
-  {
-    "topic": {
       "de": "Skizze",
       "en": "Sketch"
     },
@@ -158,6 +120,61 @@
     },
     "guide": {
       "chapter": "view"
+    }
+  },
+  {
+    "topic": {
+      "de": "Ansicht",
+      "en": "View"
+    },
+    "title": {
+      "de": "Schnittansicht: Oben und Unten",
+      "en": "Section view: Top and Bottom",
+      "da": "Snitvisning: Top og Bund"
+    },
+    "body": {
+      "de": "Neben der Position der Schnittansicht stehen zwei neue Knöpfe: „Oben“ legt die Ebene knapp unter die Oberkante der Auswahl, „Unten“ knapp über die Unterkante, ohne Auswahl des ganzen Entwurfs. So misst du genau an einem Rand, ohne die Regler zu schieben.\n\nBei X und Y heißen sie „Max“ und „Min“.",
+      "en": "Beside the position in the section view there are two new buttons: \"Top\" puts the plane just under the top of the selection, \"Bottom\" just over its bottom, or of the whole design if nothing is selected. So you can measure right at a rim without dragging the sliders.\n\nOn X and Y they read \"Max\" and \"Min\".",
+      "da": "Ved positionen i snitvisningen er der nu to nye knapper: \"Top\" lægger planet lige inden for toppen af markeringen, \"Bund\" lige inden for bunden, eller af hele designet, hvis intet er markeret. Så kan du måle lige ved en kant uden at trække i skyderne.\n\nPå X og Y hedder de \"Maks\" og \"Min\"."
+    },
+    "guide": {
+      "chapter": "view"
+    }
+  },
+  {
+    "topic": {
+      "de": "Ansicht",
+      "en": "View"
+    },
+    "title": {
+      "de": "Ansichtsleiste: länger einspaltig",
+      "en": "View bar: one column for longer"
+    },
+    "body": {
+      "de": "Stehen die Messwerkzeuge in einer eigenen Leiste, ist die Ansichtsleiste kürzer und bleibt jetzt auch in einem niedrigeren Fenster einspaltig. Bei mittleren und großen Bedienelementen läuft sie außerdem nicht mehr unten hinaus.",
+      "en": "With the measuring tools in a bar of their own the view bar is shorter, and it now stays in one column in a lower window too. With medium and large controls it also no longer runs out at the bottom."
+    },
+    "guide": {
+      "section": "cameraBar"
+    }
+  },
+  {
+    "topic": {
+      "de": "Formen",
+      "en": "Shapes"
+    },
+    "title": {
+      "de": "Das passende Feld rechts wird eingerahmt",
+      "en": "The matching field on the right is framed",
+      "da": "Det tilhørende felt får en orange ramme"
+    },
+    "body": {
+      "de": "Zeigst du auf einen Anfasser oder eine Zahl an der Form, ziehst daran oder tippst darin, bekommt das passende Feld rechts in den Eigenschaften einen orangen Rahmen: die Höhe für den Anfasser oben, Länge und Breite für eine Ecke, Z für den Hebepfeil, die Drehung für einen gebogenen Pfeil. So siehst du sofort, welchen Wert du änderst.\n\nGreifst du den Anfasser, rollt die Leiste zu dem Feld.",
+      "en": "Point at a handle or a number on the shape, drag it or type in it, and the matching field in the properties on the right gets an orange frame: the height for the handle on top, length and width for a corner, Z for the lift arrow, the turn for a curved arrow. So you see at once which value you are changing.\n\nWhen you take the handle, the panel scrolls to the field.",
+      "da": "Mens du peger på et håndtag eller et tal på formen, trækker i det eller skriver i det, får det tilhørende felt i egenskaberne til højre en orange ramme: højden for håndtaget oven på, længden og bredden for et hjørne, Z for pilen over og drejningen for de buede pile. Så ser du med det samme, hvilken værdi du er ved at ændre.\n\nNår du tager fat i håndtaget, ruller panelen hen til feltet."
+    },
+    "guide": {
+      "chapter": "shapes"
     }
   },
   {
@@ -249,6 +266,23 @@
     },
     "guide": {
       "section": "shapeSettings"
+    }
+  },
+  {
+    "topic": {
+      "de": "Updates",
+      "en": "Updates"
+    },
+    "title": {
+      "de": "Kopie auf deinem Computer: so kommt das Update",
+      "en": "A copy on your computer: how it updates"
+    },
+    "body": {
+      "de": "Läuft layerling als Kopie auf deinem Computer, sagt der Update-Hinweis auf der Startseite jetzt, wie sie sich aktualisiert: Schließe das Fenster „layerling server“ und starte layerling mit der Verknüpfung neu. Ein Download ist nicht nötig.",
+      "en": "If layerling runs as a copy on your computer, the update notice on the start page now says how it updates: close the \"layerling server\" window and start layerling again with the shortcut. There is nothing to download."
+    },
+    "guide": {
+      "section": "faqOwnCopyUpdates"
     }
   }
 ]

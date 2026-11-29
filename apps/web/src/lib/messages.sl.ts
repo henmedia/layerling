@@ -5753,7 +5753,7 @@ export const MESSAGES_SL: Partial<Record<MessageKey, string>> = {
   "welcome.moreFaceTitle": "Potisni ploskev",
   "welcome.moreFaceBody": "ravno ploskev telesa izvleci navzven ali vanjo izreži žep, z odmikom od roba, zaobljenimi vogali in globino, s predogledom - tudi pri uvoženih STL.",
   "welcome.moreTextureTitle": "Površinska tekstura",
-  "welcome.moreTextureBody": "na katero koli telo položi relief, za oprijem ali za videz - narebričenje, utore, satovje, lesno žilo, vrv, sliko kot višinsko karto ali besedilo, okoli okroglih teles ali ravno vzdolž osi. Do šest vzorcev na enem telesu, vsak na svojih ploskvah. Za tisk v dveh barvah lahko vzorec postane tudi samostojen del v lastni barvi.",
+  "welcome.moreTextureBody": "na katero koli telo položi relief, za oprijem ali za videz - narebričenje, utore, satovje, leseno oblogo, plastnice kot na zemljevidu, lesno žilo, vrv, sliko kot višinsko karto ali besedilo, okoli okroglih teles ali ravno vzdolž osi. Do šest vzorcev na enem telesu, vsak na svojih ploskvah. Za tisk v dveh barvah lahko vzorec postane tudi samostojen del v lastni barvi.",
   "welcome.moreVaseTitle": "Vaze in lonci",
   "welcome.moreVaseBody": "lastna oblika za vaze, lonce in senčnike: oblika telesa, prerez, zasuk, vzorci, odtočne luknje, podstavek in pokrov - polna za način vaze v rezalniku ali votla. Pokrov čajnika je vrh same vaze, vzorec pa teče naprej čez spoj.",
   "welcome.moreOffsetTitle": "Odmik in izrez",

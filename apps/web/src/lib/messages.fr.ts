@@ -2196,7 +2196,7 @@ export const MESSAGES_FR: Partial<Record<MessageKey, string>> = {
   "welcome.moreFaceTitle": "Pousser une face",
   "welcome.moreFaceBody": "sortir une face plane d'un corps ou y creuser une poche, avec un retrait depuis le bord, des coins arrondis et une profondeur, en aperçu - aussi sur des STL importés.",
   "welcome.moreTextureTitle": "Texture de surface",
-  "welcome.moreTextureBody": "posez un relief sur n'importe quel corps, pour la prise en main ou pour l'aspect - moletage, rainures, nid d'abeille, veinage du bois, corde, une image comme carte de hauteur ou du texte, autour des corps ronds ou à plat le long d'un axe. Jusqu'à six motifs sur un même corps, chacun sur ses propres faces. Pour une impression en deux couleurs, le motif peut aussi devenir une pièce à part, dans sa propre couleur.",
+  "welcome.moreTextureBody": "posez un relief sur n'importe quel corps, pour la prise en main ou pour l'aspect - moletage, rainures, nid d'abeille, bardage en bois, courbes de niveau comme sur une carte, veinage du bois, corde, une image comme carte de hauteur ou du texte, autour des corps ronds ou à plat le long d'un axe. Jusqu'à six motifs sur un même corps, chacun sur ses propres faces. Pour une impression en deux couleurs, le motif peut aussi devenir une pièce à part, dans sa propre couleur.",
   "welcome.moreVaseTitle": "Vases et pots",
   "welcome.moreVaseBody": "une forme à part pour les vases, pots et abat-jour : forme du corps, section, torsion, motifs, trous de drainage, soucoupe et couvercle - plein pour le mode vase du trancheur ou creux. Un couvercle de théière reprend le haut du vase lui-même, le motif se poursuivant par-delà le joint.",
   "welcome.moreOffsetTitle": "Décaler et découper",

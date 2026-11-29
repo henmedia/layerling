@@ -2170,7 +2170,7 @@ export const MESSAGES_PL: Partial<Record<MessageKey, string>> = {
   "welcome.moreFaceTitle": "Wypychanie ściany",
   "welcome.moreFaceBody": "wypchnij płaską ścianę bryły na zewnątrz lub wytnij w niej kieszeń, z odsunięciem od krawędzi, zaokrąglonymi narożnikami i głębokością, z podglądem - także w importowanych plikach STL.",
   "welcome.moreTextureTitle": "Tekstura powierzchni",
-  "welcome.moreTextureBody": "nakładaj relief na dowolną bryłę, dla chwytu albo dla wyglądu: radełko, rowki, plaster miodu, cegły, włókno węglowe, kora drzewa, słoje drewna, lina, obraz jako mapa wysokości albo tekst, wokół brył okrągłych albo płasko wzdłuż osi. Do sześciu wzorów na jednej bryle, każdy na własnych ścianach. Do druku w dwóch kolorach wzór może też stać się osobną częścią we własnym kolorze.",
+  "welcome.moreTextureBody": "nakładaj relief na dowolną bryłę, dla chwytu albo dla wyglądu: radełko, rowki, plaster miodu, cegły, szalunek drewniany, poziomice jak na mapie, włókno węglowe, kora drzewa, słoje drewna, lina, obraz jako mapa wysokości albo tekst, wokół brył okrągłych albo płasko wzdłuż osi. Do sześciu wzorów na jednej bryle, każdy na własnych ścianach. Do druku w dwóch kolorach wzór może też stać się osobną częścią we własnym kolorze.",
   "welcome.moreVaseTitle": "Wazony i doniczki",
   "welcome.moreVaseBody": "osobny kształt do wazonów, doniczek i abażurów: forma bryły, przekrój, skręt, wzory, otwory odpływowe, podstawka i pokrywka, pełny do trybu wazy w slicerze albo pusty w środku. Pokrywka jak w czajniku to górna część samego wazonu, a wzór biegnie dalej przez złącze.",
   "welcome.moreOffsetTitle": "Odsunięcie i wycięcie",

@@ -2162,7 +2162,7 @@ export const MESSAGES_ZH_TW: Partial<Record<MessageKey, string>> = {
   "welcome.moreFaceTitle": "推拉面",
   "welcome.moreFaceBody": "把實體的平面往外推出或切出凹槽，可設定離邊距離、圓角和深度，並即時預覽——匯入的 STL 也可以。",
   "welcome.moreTextureTitle": "表面紋理",
-  "welcome.moreTextureBody": "把一層浮雕鋪到任意實體上，用來防滑或裝飾——滾花、溝槽、蜂巢、磚紋、碳纖維、樹皮、木紋、繩索、作為高度圖的圖片或文字，可以圍著圓形實體鋪，也可以沿軸平鋪。一個實體上最多可放六種圖樣，各占自己的面。如需雙色列印，圖樣也可以成為一個獨立的零件，並使用自己的顏色。",
+  "welcome.moreTextureBody": "把一層浮雕鋪到任意實體上，用來防滑或裝飾——滾花、溝槽、蜂巢、磚紋、木板牆、地圖般的等高線、碳纖維、樹皮、木紋、繩索、作為高度圖的圖片或文字，可以圍著圓形實體鋪，也可以沿軸平鋪。一個實體上最多可放六種圖樣，各占自己的面。如需雙色列印，圖樣也可以成為一個獨立的零件，並使用自己的顏色。",
   "welcome.moreVaseTitle": "花瓶與花盆",
   "welcome.moreVaseBody": "為花瓶、花盆和燈罩提供專門的形狀：主體造型、截面、扭轉、圖樣、排水孔、接水盤和蓋子——可以是實心的，用於切片軟體的花瓶模式，也可以是空心的。茶壺蓋就是花瓶自己的頂部，圖樣會越過接縫繼續。",
   "welcome.moreOffsetTitle": "偏移與挖出",

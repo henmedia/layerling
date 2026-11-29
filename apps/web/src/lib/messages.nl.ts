@@ -2206,7 +2206,7 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "welcome.moreFaceTitle": "Vlak uitduwen",
   "welcome.moreFaceBody": "duw een plat vlak van een lichaam naar buiten of snijd er een uitsparing in, met een inspringing vanaf de rand, ronde hoeken en een diepte, als voorbeeld getoond - ook op geïmporteerde STL's.",
   "welcome.moreTextureTitle": "Oppervlaktetextuur",
-  "welcome.moreTextureBody": "een reliëf op elk lichaam leggen, voor grip of voor het uiterlijk - kartel, groeven, honingraat, houtnerf, touw, een afbeelding als hoogtekaart of tekst, rond ronde lichamen of vlak langs een as. Tot zes patronen op één lichaam, elk op eigen vlakken. Voor een print in twee kleuren kan het patroon ook een eigen onderdeel worden, in een eigen kleur.",
+  "welcome.moreTextureBody": "een reliëf op elk lichaam leggen, voor grip of voor het uiterlijk - kartel, groeven, honingraat, houten gevelbekleding, hoogtelijnen zoals op een kaart, houtnerf, touw, een afbeelding als hoogtekaart of tekst, rond ronde lichamen of vlak langs een as. Tot zes patronen op één lichaam, elk op eigen vlakken. Voor een print in twee kleuren kan het patroon ook een eigen onderdeel worden, in een eigen kleur.",
   "welcome.moreVaseTitle": "Vazen en potten",
   "welcome.moreVaseBody": "een eigen vorm voor vazen, potten en lampenkappen: lichaamsvorm, doorsnede, draaiing, patronen, afvoergaten, een schotel en een deksel - massief voor de vaasmodus van de slicer of hol. Een theepotdeksel is de bovenkant van de vaas zelf, het patroon loopt over de naad door.",
   "welcome.moreOffsetTitle": "Verschuiven en uitsnijden",

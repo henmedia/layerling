@@ -2278,7 +2278,7 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "welcome.moreFaceTitle": "Tryck ut en yta",
   "welcome.moreFaceBody": "dra ut en plan yta på en kropp eller skär in en ficka i den, med indrag från kanten, rundade hörn och ett djup, visat som förhandsvisning – även på importerade STL-filer.",
   "welcome.moreTextureTitle": "Ytstruktur",
-  "welcome.moreTextureBody": "lägg en relief på valfri kropp, för grepp eller utseende – lettring, spår, bikaka, tegelstenar, kolfiber, trädbark, träådring, rep, en bild som höjdkarta eller text, runt runda kroppar eller plant längs en axel. Upp till sex mönster ryms på en kropp, vart och ett på sina egna ytor. För en utskrift i två färger kan mönstret också bli en egen del i en egen färg.",
+  "welcome.moreTextureBody": "lägg en relief på valfri kropp, för grepp eller utseende – lettring, spår, bikaka, tegelstenar, träpanel, höjdkurvor som på en karta, kolfiber, trädbark, träådring, rep, en bild som höjdkarta eller text, runt runda kroppar eller plant längs en axel. Upp till sex mönster ryms på en kropp, vart och ett på sina egna ytor. För en utskrift i två färger kan mönstret också bli en egen del i en egen färg.",
   "welcome.moreVaseTitle": "Vaser och krukor",
   "welcome.moreVaseBody": "en egen form för vaser, krukor och lampskärmar: kroppsform, tvärsnitt, vridning, mönster, dräneringshål, fat och lock – solid för slicerns vasläge eller ihålig. Ett tekannelock tar över vasens egen överkant så att mönstret löper vidare över skarven.",
   "welcome.moreOffsetTitle": "Förskjut och skär ut",
