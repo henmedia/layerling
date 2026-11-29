@@ -18,13 +18,13 @@ El cuadro de la parte superior de la ventana busca en la lista: deja solo los at
 - La búsqueda entiende igual la palabra en castellano que en inglés o en alemán, y no distingue mayúsculas, tildes ni diéresis: «aushoehlen» encuentra {{ui:editor.tool.hollow}}. La búsqueda funciona con cualquier escritura: un nombre se encuentra tal como aparece en el idioma de la interfaz («円柱» en japonés). Los caracteres de ancho completo y de medio ancho, el katakana y el hiragana, y los acentos cuentan como iguales.
 - Cada entrada muestra las teclas que hacen lo mismo y el grupo de la cinta en el que está, para que aprendas dónde se encuentra.
 - Las entradas en gris no se pueden ejecutar en ese momento, casi siempre porque no hay nada seleccionado. Siguen en la lista para que la búsqueda te diga igualmente dónde está la herramienta.
-
-La guía que estás leyendo también tiene un cuadro de búsqueda, arriba en cada página: escribe una o dos palabras y te mostrará las secciones que las contienen todas, con las coincidencias resaltadas. Haz clic en una, o pulsa [[Intro]] para ir a la primera, y llegarás directamente. La página que se abre marca cada lugar donde aparecen tus palabras y se desplaza al primero de esa sección; [[Esc]] o un clic en una marca las quita. Las palabras entre comillas se buscan como frase exacta: solo aparecen las secciones donde están seguidas y en ese orden, y una sola palabra entre comillas solo se encuentra entera, no como parte de otra más larga.
 - El nombre de una forma añade esa forma a la zona de trabajo, igual que si hicieras clic en ella en el menú de formas.
 - Con el campo vacío, la búsqueda muestra arriba los últimos comandos que has usado.
 - El nombre de un cuerpo de tu diseño encuentra ese cuerpo y lo selecciona, algo muy útil en un diseño con muchas piezas. Los cuerpos solo aparecen cuando empiezas a escribir.
 - Una forma personalizada que guardaste también se encuentra por su nombre en cuanto escribes, y un clic la inserta en el diseño como en el panel de formas.
 - También funciona en el modo de boceto, con las herramientas de boceto.
+
+La guía que estás leyendo también tiene un cuadro de búsqueda, arriba en cada página: escribe una o dos palabras y te mostrará las secciones que las contienen todas, con las coincidencias resaltadas. Haz clic en una, o pulsa [[Intro]] para ir a la primera, y llegarás directamente. La página que se abre marca cada lugar donde aparecen tus palabras y se desplaza al primero de esa sección; [[Esc]] o un clic en una marca las quita. Las palabras entre comillas se buscan como frase exacta: solo aparecen las secciones donde están seguidas y en ese orden, y una sola palabra entre comillas solo se encuentra entera, no como parte de otra más larga.
 
 ## Tus propias teclas
 

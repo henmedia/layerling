@@ -18,13 +18,13 @@ Kan du ikke finde et værktøj? Tryk [[Ctrl]]+[[K]] eller klik forstørrelsesgla
 - Søgningen forstår både det engelske og det tyske ord og ignorerer store bogstaver og omlyd: "aushoehlen" finder {{ui:editor.tool.hollow}}. Søgningen virker i alle skriftsystemer: et navn findes, som det står på grænsefladens sprog ("円柱" på japansk). Tegn i fuld og halv bredde, katakana og hiragana samt accenter regnes for ens.
 - Hver post viser de taster der gør det samme og den gruppe i båndet den bor i, så du lærer hvor den er.
 - Poster der er grået ud kan ikke køres lige nu, for det meste fordi intet er valgt. De bliver i listen så søgningen stadig fortæller dig hvor værktøjet er.
-
-Vejledningen du læser har også en søgeboks, øverst på hver side: tast et ord eller to, og den lister de sektioner der indeholder dem alle, med de matchende ord markeret. Klik én, eller tryk [[Enter]] for den første, for at springe direkte derhen. Siden der åbner, markerer hvert sted dine ord står, og ruller til det første i den valgte sektion; [[Esc]] eller et klik på en markering fjerner dem igen. Ord i anførselstegn søges som en præcis ordlyd: kun de sektioner hvor de står lige efter hinanden i den rækkefølge bliver listet, og et enkelt ord i anførselstegn findes kun som helt ord, ikke som del af et længere.
 - En forms navn tilføjer den form til arbejdsplanet, ligesom at klikke den i formmenuen.
 - Med et tomt felt lister søgningen de kommandoer du brugte sidst øverst.
 - Navnet på en form i dit design finder den form og vælger den, hvilket hjælper i et design med mange dele. Former vises først når du taster.
 - En egen form, du har gemt, findes også på sit navn, så snart du skriver, og et klik sætter den ind i designet som i formpanelet.
 - Det virker også i skitsetilstand, med skitseværktøjerne.
+
+Vejledningen du læser har også en søgeboks, øverst på hver side: tast et ord eller to, og den lister de sektioner der indeholder dem alle, med de matchende ord markeret. Klik én, eller tryk [[Enter]] for den første, for at springe direkte derhen. Siden der åbner, markerer hvert sted dine ord står, og ruller til det første i den valgte sektion; [[Esc]] eller et klik på en markering fjerner dem igen. Ord i anførselstegn søges som en præcis ordlyd: kun de sektioner hvor de står lige efter hinanden i den rækkefølge bliver listet, og et enkelt ord i anførselstegn findes kun som helt ord, ikke som del af et længere.
 
 ## Dine egne taster
 
