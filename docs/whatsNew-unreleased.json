@@ -233,5 +233,22 @@
     "guide": {
       "section": "faceTool"
     }
+  },
+  {
+    "topic": {
+      "de": "Gruppen",
+      "en": "Groups"
+    },
+    "title": {
+      "de": "Mehrfarbig: bündige Teile behalten ihre Farben",
+      "en": "Multicolor: flush parts keep their colours"
+    },
+    "body": {
+      "de": "Lagen zwei Teile einer Gruppe bündig aufeinander, etwa zwei Scheiben aus einer SVG, lief in der Ansicht „Mehrfarbig“ eine Farbe mit gerader Kante in die andere.\n\nJetzt behält jedes Teil auf seinem eigenen Bereich seine Farbe. Wo sie sich überlappen, zählt das Teil, das in der Liste „Objekte“ weiter oben steht. Der 3MF-Export färbt genauso.",
+      "en": "Where two parts of a group lay flush on each other, such as two discs from an SVG, in Multicolor one colour ran into the other with a straight edge.\n\nNow each part keeps its colour on its own ground. Where they overlap, the part higher in the Objects list counts. The 3MF export colours them the same way."
+    },
+    "guide": {
+      "section": "shapeSettings"
+    }
   }
 ]
