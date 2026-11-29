@@ -52,6 +52,23 @@
   },
   {
     "topic": {
+      "de": "Formen",
+      "en": "Shapes"
+    },
+    "title": {
+      "de": "Schwalbenschwanz ohne Stützen",
+      "en": "Dovetails without supports"
+    },
+    "body": {
+      "de": "Beim Teilen mit Schwalbenschwanz laufen die Leisten an einer stehenden Schnittfläche jetzt aufrecht, wenn „Richtung automatisch“ an ist. Wo nötig, werden sie dafür kleiner. Quer über eine stehende Fläche standen sie seitlich heraus und brauchten Stützen.\n\nAuf einer liegenden Schnittfläche bleibt alles wie bisher.",
+      "en": "When you split with a dovetail and Automatic direction is on, the tongues on a standing cut face now run upright, made smaller where needed. Running across a standing face, they stuck out sideways and needed supports.\n\nOn a lying cut face nothing changes."
+    },
+    "guide": {
+      "section": "splitting"
+    }
+  },
+  {
+    "topic": {
       "de": "Menüband",
       "en": "Ribbon"
     },

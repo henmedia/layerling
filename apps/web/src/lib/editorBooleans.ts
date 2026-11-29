@@ -1101,7 +1101,7 @@ export type SplitConnectorPreview = {
   points: Array<[number, number, number]>;
   holes: number;
   tongues?: SplitTongueOutline[];
-  dovetail?: { dovetailWidth: number; dovetailDepth: number; turned: boolean };
+  dovetail?: { dovetailWidth: number; dovetailDepth: number; turned: boolean; upright?: boolean };
   /** The outlines of the lips on the plane, in the world. */
   lips?: Array<Array<[number, number, number]>>;
 };

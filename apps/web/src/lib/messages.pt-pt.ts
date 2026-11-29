@@ -5719,7 +5719,7 @@ export const MESSAGES_PT_PT: Partial<Record<MessageKey, string>> = {
   "split.dovetailAngle": "Ângulo dos flancos",
   "split.dovetailTurn": "Direção",
   "split.dovetailAutoTurn": "Direção automática",
-  "split.dovetailAutoTurnHint": "No comprimento onde as linguetas cabem, atravessadas onde não.",
+  "split.dovetailAutoTurnHint": "Para cima numa face de corte em pé, para imprimir sem suportes; numa deitada, no comprimento onde as linguetas cabem, atravessadas onde não.",
   "split.connectorsFinding": "A procurar espaço na face de corte …",
   "split.connectorsFitOne": "Espaço para {count} na face de corte.",
   "split.connectorsFitMany": "Espaço para {count} em {faces} faces de corte.",

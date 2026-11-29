@@ -75,7 +75,7 @@ export type SplitConnectorPreviewState =
     tongues?: SplitTongueOutline[];
     lips?: Array<Array<[number, number, number]>>;
     /** The size a dovetail's tongues were given and whether they turned across, where the face had no room as set. */
-    dovetail?: { dovetailWidth: number; dovetailDepth: number; turned: boolean };
+    dovetail?: { dovetailWidth: number; dovetailDepth: number; turned: boolean; upright?: boolean };
   };
 
 /**
@@ -101,7 +101,8 @@ export function splitConnectorSummary(
     lines.push(tally.faces === 1 ? t("split.connectorsFitOne", { count: tally.placed }) : t("split.connectorsFitMany", { count: tally.placed, faces: tally.faces }));
     // Where the face had no room for the tongues as set, what they were made instead (Discussion #2129).
     const chosen = dovetail ? preview.dovetail : undefined;
-    if (chosen?.turned) lines.push(t("split.dovetailTurnedAcross"));
+    if (chosen?.upright) lines.push(t("split.dovetailUpright"));
+    else if (chosen?.turned) lines.push(t("split.dovetailTurnedAcross"));
     if (chosen && asSet && (chosen.dovetailWidth < asSet.dovetailWidth - 1e-6 || chosen.dovetailDepth < asSet.dovetailDepth - 1e-6)) {
       lines.push(t("split.dovetailMadeSmaller", { width: chosen.dovetailWidth.toFixed(1), depth: chosen.dovetailDepth.toFixed(1) }));
     }

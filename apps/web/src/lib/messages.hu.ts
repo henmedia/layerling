@@ -969,7 +969,7 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "split.dovetailAngle": "Oldalszög",
   "split.dovetailTurn": "Irány",
   "split.dovetailAutoTurn": "Automatikus irány",
-  "split.dovetailAutoTurnHint": "Hosszában, ahol a lécek elférnek, és keresztben, ahol nem.",
+  "split.dovetailAutoTurnHint": "Felfelé az álló vágott lapon, így támasz nélkül nyomtathatók; fekvőn hosszában, ahol elférnek, máshol keresztben.",
   "split.connectorsFinding": "Hely keresése a vágott lapon …",
   "split.connectorsFitOne": "A vágott lapon ennyinek van hely: {count}.",
   "split.connectorsFitMany": "Ennyinek van hely: {count}, vágott lapok: {faces}.",

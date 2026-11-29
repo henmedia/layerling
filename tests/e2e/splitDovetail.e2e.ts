@@ -443,7 +443,8 @@ describe("a thin plate (Discussion #1986)", () => {
     const preview = await previewSplitConnectors([plate], plane, dovetail);
     expect(preview.tally).toMatchObject({ faces: 1, tooSmall: 0, tooThin: 0 });
     expect(preview.tally.placed).toBeGreaterThan(0);
-    expect(preview.dovetail).toEqual({ dovetailWidth: dovetail.dovetailWidth, dovetailDepth: dovetail.dovetailDepth, turned: true });
+    // The face stands, so the tongues run up it, through the plate, as they did when they turned across (Discussion #2129).
+    expect(preview.dovetail).toEqual({ dovetailWidth: dovetail.dovetailWidth, dovetailDepth: dovetail.dovetailDepth, turned: false, upright: true });
     const result = await splitShapeByPlane(plate, plane, dovetail);
     expect(result.connectors).toEqual(preview.tally);
     expect(result.parts).toHaveLength(2);
@@ -460,6 +461,37 @@ describe("a thin plate (Discussion #1986)", () => {
       expect(overlapWhenMoved(first, second, [0, -lift, 0], created)).toBeLessThan(1e-3);
     }
     // Pulled apart across the cut, the tongues catch in their grooves.
+    expect(overlapWhenMoved(first, second, [1, 0, 0], created) + overlapWhenMoved(first, second, [-1, 0, 0], created)).toBeGreaterThan(1);
+    dispose(created);
+  });
+});
+
+describe("a standing wall (Discussion #2129)", () => {
+  // An 80 mm long wall, 10 mm thick and 60 mm tall, split across: the cut face stands, 60 mm up and 10 mm across.
+  const wall = box(80, 10, 60);
+  const plane = { axis: "x" as const, normal: [1, 0, 0] as Vec3, position: 0 };
+  const dovetail = options({ kind: "dovetail", clearance: 0 });
+
+  it("runs the tongue up the face, made smaller, instead of across it where it would need supports", async () => {
+    const preview = await previewSplitConnectors([wall], plane, dovetail);
+    expect(preview.tally).toMatchObject({ placed: 1, tooSmall: 0, tooThin: 0 });
+    expect(preview.dovetail).toMatchObject({ turned: false, upright: true });
+    expect(preview.dovetail!.dovetailWidth).toBeLessThan(6);
+    const [{ foot }] = preview.tongues!;
+    // The tongue's foot runs up the face: its length is along y.
+    const along = foot[1].map((value, index) => value - foot[0][index]);
+    expect(Math.abs(along[1])).toBeGreaterThan(50);
+    expect(Math.abs(along[0]) + Math.abs(along[2])).toBeLessThan(1e-6);
+  });
+
+  it("slides together from above, and cannot be pulled apart across the cut", async () => {
+    const result = await splitShapeByPlane(wall, plane, dovetail);
+    expect(result.connectors).toMatchObject({ placed: 1, tooThin: 0 });
+    const created: ManifoldSolid[] = [];
+    const [first, second] = result.parts!.map((part) => solidOf(part, created));
+    for (const lift of [5, 30, 61]) {
+      expect(overlapWhenMoved(first, second, [0, lift, 0], created)).toBeLessThan(1e-3);
+    }
     expect(overlapWhenMoved(first, second, [1, 0, 0], created) + overlapWhenMoved(first, second, [-1, 0, 0], created)).toBeGreaterThan(1);
     dispose(created);
   });
@@ -486,7 +518,7 @@ describe("when no dovetail fits", () => {
     const across = await previewSplitConnectors([thin], plane, dovetail);
     // Across, the 60 mm face has room for two side by side.
     expect(across.tally).toMatchObject({ placed: 2, tooSmall: 0 });
-    expect(across.dovetail).toEqual({ dovetailWidth: 6, dovetailDepth: 4, turned: true });
+    expect(across.dovetail).toEqual({ dovetailWidth: 6, dovetailDepth: 4, turned: true, upright: false });
     // 13 by 13: turned or not, only a smaller tongue fits; the split makes it as the preview showed.
     const square = box(13, 13, 40);
     const smaller = await previewSplitConnectors([square], plane, dovetail);

@@ -933,6 +933,22 @@ export function dovetailSizesToTry(options: Pick<SplitConnectorOptions, "count" 
   return sizes;
 }
 
+/** How far a cut face's normal may lean from level for the face to count as standing: up to 30 degrees from upright. */
+const STANDING_FACE_LEAN = 0.5;
+
+/**
+ * The way up a cut face in the plane's frame, in degrees from u towards v, when the face stands - its normal within 30
+ * degrees of level, so the face is within 30 degrees of upright - and null for a face that lies or leans further. Up is
+ * the world's y, the plate's normal, the way the part prints (Discussion #2129).
+ */
+export function uprightTongueAngle(frame: SplitPlaneFrame): number | null {
+  if (Math.abs(frame.n[1]) > STANDING_FACE_LEAN) return null;
+  const a = frame.u[1];
+  const b = frame.v[1];
+  if (Math.hypot(a, b) < 1e-9) return null;
+  return foldLineAngle((Math.atan2(b, a) * 180) / Math.PI);
+}
+
 /**
  * The tongues of every piece of the cut face, all running one way - the pieces' long way, turned by `dovetailTurn` - in
  * a fixed order whatever order the pieces came in: by where the pieces lie, then each piece's own across it. With
@@ -945,13 +961,34 @@ export function dovetailSizesToTry(options: Pick<SplitConnectorOptions, "count" 
  * size and turns across before it is made smaller. The first try that gives every piece a tongue is taken; when none
  * does, the one that gives the most pieces one. `dovetailWidth` and `dovetailDepth` say the size taken, `turned` whether
  * it runs across where lengthwise was asked.
+ *
+ * `upright`, given for a cut face that stands (uprightTongueAngle), is the way up the face in the plane's frame. Left to
+ * the face, the tongues then run that way first, made smaller as far as needed (Discussion #2129): a tongue running up a
+ * standing face prints as it is, one running across it stands out sideways and needs supports under it. Only when even
+ * the smallest has no room upright are the ways above tried. `upright` in the answer says the tongues run up the face.
  */
-export function placeSplitDovetails(pieces: ReadonlyArray<readonly SectionRing[]>, options: Pick<SplitConnectorOptions, "count" | "dovetailTurn" | "dovetailAutoTurn"> & DovetailMeasures) {
+export function placeSplitDovetails(pieces: ReadonlyArray<readonly SectionRing[]>, options: Pick<SplitConnectorOptions, "count" | "dovetailTurn" | "dovetailAutoTurn"> & DovetailMeasures, upright: number | null = null) {
   const ordered = orderedPieces(pieces);
   const longWay = cutFaceLongWay(ordered);
   const turns = options.dovetailAutoTurn ? [0, 90] : [options.dovetailTurn];
-  type Placed = { angle: number; tongues: SplitTongue[]; faces: number; tooSmall: number; dovetailWidth: number; dovetailDepth: number; turned: boolean };
+  type Placed = { angle: number; tongues: SplitTongue[]; faces: number; tooSmall: number; dovetailWidth: number; dovetailDepth: number; turned: boolean; upright: boolean };
   let best: Placed | null = null;
+  if (options.dovetailAutoTurn && upright !== null) {
+    const angle = foldLineAngle(upright);
+    for (const size of dovetailSizesToTry(options)) {
+      const measures = { ...options, ...size };
+      const tongues: SplitTongue[] = [];
+      let tooSmall = 0;
+      for (const rings of ordered) {
+        const placed = placeDovetailsOnPiece(rings, measures, angle);
+        if (!placed.length) tooSmall += 1;
+        tongues.push(...placed);
+      }
+      const tried: Placed = { angle, tongues, faces: ordered.length, tooSmall, ...size, turned: false, upright: true };
+      if (tooSmall === 0) return tried;
+      if (!best || tooSmall < best.tooSmall) best = tried;
+    }
+  }
   for (const size of dovetailSizesToTry(options)) {
     for (const turn of turns) {
       const measures = { ...options, ...size };
@@ -963,7 +1000,7 @@ export function placeSplitDovetails(pieces: ReadonlyArray<readonly SectionRing[]
         if (!placed.length) tooSmall += 1;
         tongues.push(...placed);
       }
-      const tried: Placed = { angle, tongues, faces: ordered.length, tooSmall, ...size, turned: options.dovetailAutoTurn && turn !== 0 };
+      const tried: Placed = { angle, tongues, faces: ordered.length, tooSmall, ...size, turned: options.dovetailAutoTurn && turn !== 0, upright: false };
       if (tooSmall === 0) return tried;
       if (!best || tooSmall < best.tooSmall) best = tried;
     }

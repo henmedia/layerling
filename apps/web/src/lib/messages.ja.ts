@@ -5914,7 +5914,7 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "split.dovetailAngle": "わきの角度",
   "split.dovetailTurn": "向き",
   "split.dovetailAutoTurn": "向きを自動にする",
-  "split.dovetailAutoTurnHint": "舌が収まるところは長手方向に、収まらないところは横方向に置きます。",
+  "split.dovetailAutoTurnHint": "立っている切り口では上向きにして、サポートなしで印刷できるようにします。寝ている切り口では、舌が収まるところは長手方向に、収まらないところは横方向に置きます。",
   "split.connectorsFinding": "切り口に場所をさがしています …",
   "split.connectorsFitOne": "切り口に{count}個入ります。",
   "split.connectorsFitMany": "{faces}個の切り口に{count}個入ります。",

@@ -5940,7 +5940,7 @@ export const MESSAGES_HE: Partial<Record<MessageKey, string>> = {
   "split.dovetailAngle": "זווית הדופן",
   "split.dovetailTurn": "כיוון",
   "split.dovetailAutoTurn": "כיוון אוטומטי",
-  "split.dovetailAutoTurnHint": "לאורך כשהלשוניות נכנסות, ולרוחב כשלא.",
+  "split.dovetailAutoTurnHint": "במעלה פאת חיתוך עומדת, כך שהן מודפסות בלי תמיכות; על פאה שוכבת לאורך כשהלשוניות נכנסות, ולרוחב כשלא.",
   "split.connectorsFinding": "מחפש מקום בפאת החיתוך…",
   "split.connectorsFitOne": "מקום ל-{count} בפאת החיתוך.",
   "split.connectorsFitMany": "מקום ל-{count} ב-{faces} פאות חיתוך.",
