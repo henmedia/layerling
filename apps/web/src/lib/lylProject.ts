@@ -69,7 +69,13 @@ export const LYL_ATTACHMENTS_FORMAT_VERSION = 3;
 // of ATTACHMENT_TYPES in projectAttachments.ts.
 export const LYL_FILE_TYPES_FORMAT_VERSION = 4;
 /** The newest format this layerling reads. */
-export const LYL_NEWEST_READABLE_FORMAT_VERSION = LYL_FILE_TYPES_FORMAT_VERSION;
+// Version 5 keeps one's own height picture of a surface texture or a vase (settings `imageOwn` and `patternImage`,
+// up to 350 KB of text each) as a file of the package, stored once, instead of in every body that has it in every
+// undo state: a hundred states with one such body were 70 MB of project.json, past its limit. A layerling that
+// reads version 4 would find the settings without their picture, so it refuses the package. Written only for a
+// design that has such a picture; every other design stays the version it was.
+export const LYL_SETTING_PICTURES_FORMAT_VERSION = 5;
+export const LYL_NEWEST_READABLE_FORMAT_VERSION = LYL_SETTING_PICTURES_FORMAT_VERSION;
 export const LYL_OLDEST_READABLE_FORMAT_VERSION = 1;
 export const LYL_CREATED_WITH_VERSION = "1.182.1";
 export const LYL_MEDIA_TYPE = "application/vnd.layerling.project+zip";
@@ -216,7 +222,7 @@ function validateFonts(fonts: unknown) {
 
 export type LylProjectDocumentV1 = {
   schema: typeof LYL_SCHEMA_ID | typeof LEGACY_LYL_SCHEMA_ID;
-  formatVersion: 1 | 2 | 3 | 4;
+  formatVersion: 1 | 2 | 3 | 4 | 5;
   minimumReaderVersion: number;
   createdWithVersion: string;
   metadata: {
@@ -401,6 +407,44 @@ function safeArchivePath(path: string) {
     && path.split("/").every((part) => part && part !== "." && part !== "..");
 }
 
+/** One's own height picture of a setting, as the text the setting holds (Base64 of its grey values). */
+const SETTING_PICTURE_MEDIA_TYPE = "application/vnd.layerling.setting-picture";
+/** The settings that hold such a picture, wherever they lie in a body's definition (a texture's layers, a vase). */
+const SETTING_PICTURE_KEYS = new Set(["imageOwn", "patternImage"]);
+/** A shorter text stays where it is: a file of its own would not be worth its entry. */
+const SETTING_PICTURE_MIN_CHARS = 2048;
+
+/**
+ * `value` with the text of every picture of a setting taken out into a file of the package (`dataAssetId` names it).
+ * What holds no such picture comes back as it is, the very object; nothing given is changed.
+ */
+async function withSettingPicturesStored<T>(value: T, builder: LylArchiveBuilder): Promise<T> {
+  if (!value || typeof value !== "object") return value;
+  if (Array.isArray(value)) {
+    let changed = false;
+    const items: unknown[] = [];
+    for (const item of value) {
+      const next = await withSettingPicturesStored(item, builder);
+      if (next !== item) changed = true;
+      items.push(next);
+    }
+    return changed ? items as T : value;
+  }
+  let copy: Record<string, unknown> | null = null;
+  for (const [key, entry] of Object.entries(value as Record<string, unknown>)) {
+    let next: unknown;
+    const picture = SETTING_PICTURE_KEYS.has(key) && entry && typeof entry === "object" && !Array.isArray(entry) ? entry as Record<string, unknown> : null;
+    if (picture && typeof picture.data === "string" && picture.data.length >= SETTING_PICTURE_MIN_CHARS && picture.dataAssetId === undefined) {
+      const { data, ...rest } = picture;
+      next = { ...rest, dataAssetId: (await builder.addTextAsset("image", data as string, SETTING_PICTURE_MEDIA_TYPE)).id };
+    } else {
+      next = await withSettingPicturesStored(entry, builder);
+    }
+    if (next !== entry) (copy ??= { ...(value as Record<string, unknown>) })[key] = next;
+  }
+  return (copy ?? value) as T;
+}
+
 function extensionForAsset(kind: LylAssetKind, mediaType: string, sourceFormat?: ProjectAssetSourceFormat) {
   if (kind === "source" && sourceFormat) return sourceFormat === "step" ? "step" : sourceFormat;
   if (kind === "derived-mesh") return "lylmesh";
@@ -412,6 +456,7 @@ function extensionForAsset(kind: LylAssetKind, mediaType: string, sourceFormat?:
   if (mediaType.includes("webp")) return "webp";
   if (mediaType.includes("svg")) return "svg";
   if (mediaType.includes("gif")) return "gif";
+  if (mediaType === SETTING_PICTURE_MEDIA_TYPE) return "lylpicture";
   return "bin";
 }
 
@@ -862,7 +907,7 @@ async function serializeShapeNode(
     cadDisplayEdges,
     ...baseDefinition
   } = canonicalizeShape(shape);
-  const definition: Record<string, unknown> = { ...baseDefinition };
+  const definition: Record<string, unknown> = await withSettingPicturesStored({ ...baseDefinition } as Record<string, unknown>, builder);
   // Display edges are the largest part of a CAD object and stay identical across
   // undo states, so they live in a deduplicated asset instead of in every state.
   const cadDisplayEdgesAssetId = cadDisplayEdges?.length ? (await builder.addDisplayEdges(cadDisplayEdges)).id : undefined;
@@ -942,7 +987,7 @@ async function serializeShapeNode(
     serializedEdgeHistory.push({
       id: entry.id,
       createdAt: entry.createdAt,
-      feature: { ...entry.feature },
+      feature: await withSettingPicturesStored({ ...entry.feature }, builder),
       ...(entry.appliedFrame ? { appliedFrame: { ...entry.appliedFrame } } : {}),
       beforeNodeId,
     });
@@ -1241,14 +1286,16 @@ export async function exportLylProject(input: LylProjectExportInput) {
   const cornerRulers = normalizeSavedCornerRulers(input.cornerRulers === undefined ? readCornerRulers(input.projectId) : input.cornerRulers);
   const tapeMeasurements = normalizeSavedTape(input.tapeMeasurements === undefined ? readTape(input.projectId) : input.tapeMeasurements);
   const selectedWorkplaneId = placementWorkplaneIsBase(placementWorkplane) ? "workplane-base" : "workplane-active";
+  const settingPicturesVersion = builder.assets.some((asset) => asset.mediaType === SETTING_PICTURE_MEDIA_TYPE) ? LYL_SETTING_PICTURES_FORMAT_VERSION : 0;
   const document: Omit<LylProjectDocumentV1, "states"> & { states: typeof STATES_PLACEHOLDER } = {
     schema: LYL_SCHEMA_ID,
     // Only a design that has attachments is a version 3 package, or version 4 when one of them is of a
     // type that came with version 4: a layerling that does not know them refuses it (see
     // LYL_ATTACHMENTS_FORMAT_VERSION and LYL_FILE_TYPES_FORMAT_VERSION) instead of dropping the files
     // at its next save. Every other design is written exactly as before.
-    formatVersion: attachmentsFormatVersion(attachments) ?? LYL_FORMAT_VERSION,
-    minimumReaderVersion: attachmentsFormatVersion(attachments) ?? LYL_MINIMUM_READER_VERSION,
+    // A design with a picture of a setting kept as a file is a version 5 package (LYL_SETTING_PICTURES_FORMAT_VERSION).
+    formatVersion: Math.max(attachmentsFormatVersion(attachments) ?? LYL_FORMAT_VERSION, settingPicturesVersion) as LylProjectDocumentV1["formatVersion"],
+    minimumReaderVersion: Math.max(attachmentsFormatVersion(attachments) ?? LYL_MINIMUM_READER_VERSION, settingPicturesVersion),
     createdWithVersion: LYL_CREATED_WITH_VERSION,
     metadata: {
       ...(input.projectId ? { projectId: input.projectId } : {}),
@@ -2430,6 +2477,37 @@ function archiveText(files: ArchiveFiles, key: string, make: () => string) {
 }
 
 const archiveBrepText = (files: ArchiveFiles, record: LylAssetRecordV1) => archiveText(files, `text:${record.path}`, () => strFromU8(files[record.path]));
+const archiveSettingPicture = (files: ArchiveFiles, record: LylAssetRecordV1) => archiveText(files, `text:${record.path}`, () => strFromU8(files[record.path]));
+
+/** `value` with every picture of a setting that was stored as a file given its text back; see withSettingPicturesStored. */
+function withSettingPicturesRestored<T>(value: T, assetById: Map<string, LylAssetRecordV1>, files: ArchiveFiles, label: string): T {
+  if (!value || typeof value !== "object") return value;
+  if (Array.isArray(value)) {
+    let changed = false;
+    const items = value.map((item) => {
+      const next = withSettingPicturesRestored(item as unknown, assetById, files, label);
+      if (next !== item) changed = true;
+      return next;
+    });
+    return changed ? items as T : value;
+  }
+  let copy: Record<string, unknown> | null = null;
+  for (const [key, entry] of Object.entries(value as Record<string, unknown>)) {
+    let next: unknown;
+    const picture = SETTING_PICTURE_KEYS.has(key) && entry && typeof entry === "object" && !Array.isArray(entry) ? entry as Record<string, unknown> : null;
+    if (picture && picture.dataAssetId !== undefined) {
+      const record = typeof picture.dataAssetId === "string" ? assetById.get(picture.dataAssetId) : undefined;
+      if (!record || record.kind !== "image" || record.mediaType !== SETTING_PICTURE_MEDIA_TYPE || !files[record.path]) throw new Error(`Object '${label}' has a missing picture of a setting`);
+      const { dataAssetId: _dataAssetId, ...rest } = picture;
+      next = { ...rest, data: archiveSettingPicture(files, record) };
+    } else {
+      next = withSettingPicturesRestored(entry, assetById, files, label);
+    }
+    if (next !== entry) (copy ??= { ...(value as Record<string, unknown>) })[key] = next;
+  }
+  return (copy ?? value) as T;
+}
+
 const archiveDataUrl = (files: ArchiveFiles, record: LylAssetRecordV1) => archiveText(files, `url:${record.mediaType}:${record.path}`, () => bytesToDataUrl(files[record.path], record.mediaType));
 
 function sharedImportedMesh(decoded: object, reference: string, create: () => ImportedMesh) {
@@ -2481,7 +2559,7 @@ async function restoreShapeFromNode(
   const node = nodeById.get(nodeId);
   if (!node) throw new Error(`Missing shape node '${nodeId}'`);
   restoring.add(nodeId);
-  const definition = { ...node.definition } as Record<string, unknown>;
+  const definition = withSettingPicturesRestored({ ...node.definition } as Record<string, unknown>, assetById, files, node.objectId);
   const serializedPlate = definition.imagePlate as (Record<string, unknown> & { assetId?: string }) | undefined;
   if (serializedPlate?.assetId) {
     const record = assetById.get(serializedPlate.assetId);
@@ -2566,7 +2644,7 @@ async function restoreShapeFromNode(
     ? await Promise.all(node.edgeTreatmentHistory.map(async (entry) => ({
         id: entry.id,
         createdAt: entry.createdAt,
-        feature: entry.feature as NonNullable<WorkplaneShape["edgeTreatmentHistory"]>[number]["feature"],
+        feature: withSettingPicturesRestored(entry.feature, assetById, files, node.objectId) as NonNullable<WorkplaneShape["edgeTreatmentHistory"]>[number]["feature"],
         before: await restoreShapeFromNode(entry.beforeNodeId, nodeById, assetById, files, runtimeAssetByArchiveId, sourceMeshCache, derivedMeshCache, displayEdgeCache, sourceImporter, new Set(restoring)),
         ...(entry.appliedFrame ? { appliedFrame: entry.appliedFrame as NonNullable<WorkplaneShape["edgeTreatmentHistory"]>[number]["appliedFrame"] } : {}),
       })))
