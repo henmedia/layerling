@@ -26,6 +26,12 @@ Meer: [Jouw ontwerpen, jouw back-up](chapter:bestanden-en-opslaan#jouw-ontwerpen
 
 Meer: [Eerdere versies](chapter:bestanden-en-opslaan#eerdere-versies)
 
+### Welke back-up-ZIP's moet ik bewaren?
+
+Elke ZIP van {{ui:dashboard.backupAll}} bevat alle ontwerpen van deze browser op dat moment, met hun mappen en je eigen vormen, dus de nieuwste alleen haalt alles terug. Oudere ZIP's heb je alleen nodig voor een ontwerp dat je sindsdien hebt verwijderd of voor een oudere stand van een ontwerp. De laatste paar en één per maand bewaren is ruim voldoende.
+
+Meer: [Back-up maken en doorgeven](chapter:bestanden-en-opslaan#back-up-maken-en-doorgeven)
+
 ### Hoe neem ik een ontwerp mee naar een andere computer of browser?
 
 Sla het vanuit het exportvenster op als .lyl-bestand en open dat bestand op de andere computer vanaf de startpagina. Voor alle ontwerpen tegelijk gebruik je hier {{ui:dashboard.backupAll}} en daar {{ui:dashboard.restoreBackup}}; ontwerpen die er al zijn, worden niet twee keer toegevoegd.

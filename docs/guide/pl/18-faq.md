@@ -26,6 +26,12 @@ Więcej: [Twoje projekty, twoja kopia](chapter:files-and-saving#twoje-projekty-t
 
 Więcej: [Wcześniejsze wersje](chapter:files-and-saving#wczesniejsze-wersje)
 
+### Które pliki ZIP z kopią zapasową muszę zachować?
+
+Każdy ZIP z {{ui:dashboard.backupAll}} zawiera wszystkie projekty tej przeglądarki z danej chwili, z ich folderami i Twoimi własnymi kształtami, więc najnowszy sam przywraca wszystko. Starsze ZIP-y są potrzebne tylko dla projektu usuniętego w międzyczasie albo dla wcześniejszego stanu projektu. Zachowanie kilku ostatnich i jednego na miesiąc w zupełności wystarczy.
+
+Więcej: [Kopie zapasowe i przekazywanie](chapter:files-and-saving#backing-up-and-passing-on)
+
 ### Jak przenieść projekt na inny komputer lub do innej przeglądarki?
 
 Zapisz go w oknie eksportu jako plik .lyl i otwórz ten plik na drugim komputerze ze strony startowej. Aby przenieść wszystkie projekty naraz, użyj tutaj {{ui:dashboard.backupAll}}, a tam {{ui:dashboard.restoreBackup}}; projekty, które już tam są, nie zostaną dodane drugi raz.

@@ -26,6 +26,12 @@ Pour en savoir plus : [Vos dessins, votre sauvegarde](chapter:files-and-saving#v
 
 Pour en savoir plus : [Versions précédentes](chapter:files-and-saving#versions-precedentes)
 
+### Quels ZIP de sauvegarde dois-je garder ?
+
+Chaque ZIP de {{ui:dashboard.backupAll}} contient toutes les créations de ce navigateur à ce moment-là, avec leurs dossiers et vos formes personnelles : le plus récent suffit donc à tout récupérer. Les ZIP plus anciens ne servent que pour une création supprimée depuis ou pour un état antérieur d'une création. Garder les derniers et un par mois suffit largement.
+
+Pour en savoir plus : [Sauvegarde et transmission](chapter:files-and-saving#backing-up-and-passing-on)
+
 ### Comment emmener un design sur un autre ordinateur ou dans un autre navigateur ?
 
 Enregistrez-le comme fichier .lyl depuis la fenêtre d'export, puis ouvrez ce fichier sur l'autre ordinateur depuis la page d'accueil. Pour tous les designs à la fois, utilisez {{ui:dashboard.backupAll}} ici et {{ui:dashboard.restoreBackup}} là-bas ; les designs déjà présents ne sont pas ajoutés deux fois.

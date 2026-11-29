@@ -26,6 +26,12 @@ Saiba mais: [Seus projetos, seu backup](chapter:files-and-saving#your-designs-yo
 
 Saiba mais: [Versões anteriores](chapter:files-and-saving#earlier-versions)
 
+### Quais ZIPs de backup preciso guardar?
+
+Cada ZIP de {{ui:dashboard.backupAll}} contém todos os designs deste navegador naquele momento, com suas pastas e suas formas próprias, então o mais recente sozinho traz tudo de volta. ZIPs mais antigos só são necessários para um design que você apagou depois ou para um estado anterior de um design. Guardar os últimos e um por mês é mais do que suficiente.
+
+Saiba mais: [Backing up and passing on](chapter:files-and-saving#backing-up-and-passing-on)
+
 ### Como levo um projeto para outro computador ou navegador?
 
 Salve-o como arquivo .lyl pela janela de exportação e abra esse arquivo no outro computador pela página inicial. Para todos os projetos de uma vez, use {{ui:dashboard.backupAll}} aqui e {{ui:dashboard.restoreBackup}} lá; os projetos que já existem não são adicionados duas vezes.

@@ -26,6 +26,12 @@ Mehr dazu: [Deine Daten, deine Sicherung](chapter:dateien-und-speichern#deine-da
 
 Mehr dazu: [Frühere Fassungen](chapter:dateien-und-speichern#fruehere-fassungen)
 
+### Welche Sicherungs-ZIPs muss ich aufheben?
+
+Jede ZIP aus {{ui:dashboard.backupAll}} enthält alle Entwürfe dieses Browsers zu diesem Zeitpunkt, mit ihren Ordnern und deinen eigenen Formen; die neueste allein holt also alles zurück. Ältere ZIPs braucht man nur für einen Entwurf, den du seitdem gelöscht hast, oder für einen älteren Stand eines Entwurfs. Die letzten paar und eine pro Monat aufzuheben, reicht reichlich.
+
+Mehr dazu: [Sichern und Weitergeben](chapter:dateien-und-speichern#sichern-und-weitergeben)
+
 ### Wie bekomme ich einen Entwurf auf einen anderen Rechner oder in einen anderen Browser?
 
 Speichere ihn im Exportfenster als .lyl-Datei und öffne diese Datei auf dem anderen Rechner von der Startseite aus. Für alle Entwürfe auf einmal: hier {{ui:dashboard.backupAll}}, dort {{ui:dashboard.restoreBackup}}; Entwürfe, die schon da sind, kommen nicht doppelt.

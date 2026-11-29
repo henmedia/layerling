@@ -26,6 +26,12 @@ A kezdőlapon a {{ui:dashboard.backupAll}} az összes tervet egyetlen ZIP-fájlb
 
 Bővebben: [Korábbi változatok](chapter:files-and-saving#korabbi-valtozatok)
 
+### Mely biztonsági ZIP-fájlokat kell megtartanom?
+
+A(z) {{ui:dashboard.backupAll}} minden ZIP-je az adott pillanatban tartalmazza a böngésző összes tervét, a mappáikkal és a saját alakzataiddal együtt, így a legújabb egymagában mindent visszahoz. A régebbi ZIP-ekre csak egy azóta törölt tervhez vagy egy terv korábbi állapotához van szükség. Bőven elég az utolsó néhányat és havonta egyet megtartani.
+
+Bővebben: [Biztonsági mentés és továbbadás](chapter:files-and-saving#backing-up-and-passing-on)
+
 ### Hogyan vihetek át egy tervet másik számítógépre vagy böngészőbe?
 
 Mentsd az exportablakban .lyl-fájlként, és nyisd meg ezt a fájlt a másik számítógépen a kezdőlapról. Ha az összes tervet egyszerre akarod átvinni, itt használd a {{ui:dashboard.backupAll}}, ott pedig a {{ui:dashboard.restoreBackup}} gombot; a már meglévő tervek nem kerülnek be még egyszer.

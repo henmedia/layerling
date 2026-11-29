@@ -26,6 +26,12 @@ Más información: [Tus diseños, tu copia de seguridad](chapter:files-and-savin
 
 Más información: [Versiones anteriores](chapter:files-and-saving#versiones-anteriores)
 
+### ¿Qué ZIP de copia de seguridad tengo que guardar?
+
+Cada ZIP de {{ui:dashboard.backupAll}} contiene todos los diseños de este navegador en ese momento, con sus carpetas y tus formas propias, así que el más reciente basta para recuperarlo todo. Los ZIP más antiguos solo hacen falta para un diseño que hayas borrado desde entonces o para un estado anterior de un diseño. Guardar los últimos y uno por mes es más que suficiente.
+
+Más información: [Hacer copias de seguridad y compartir](chapter:files-and-saving#backing-up-and-passing-on)
+
 ### ¿Cómo llevo un diseño a otro ordenador o navegador?
 
 Guárdalo como archivo .lyl desde la ventana de exportación y abre ese archivo en el otro ordenador desde la página de inicio. Para todos los diseños a la vez, usa {{ui:dashboard.backupAll}} aquí y {{ui:dashboard.restoreBackup}} allí; los diseños que ya estén no se añaden dos veces.

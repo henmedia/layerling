@@ -26,6 +26,12 @@ Více: [Vaše návrhy, vaše záloha](chapter:files-and-saving#vase-navrhy-vase-
 
 Více: [Dřívější verze](chapter:files-and-saving#drivejsi-verze)
 
+### Které záložní soubory ZIP si musím nechat?
+
+Každý ZIP z {{ui:dashboard.backupAll}} obsahuje všechny návrhy tohoto prohlížeče v daném okamžiku, s jejich složkami a vašimi vlastními tvary, takže nejnovější sám vrátí všechno. Starší ZIPy potřebujete jen pro návrh, který jste mezitím smazali, nebo pro starší stav návrhu. Nechat si posledních pár a jeden za měsíc bohatě stačí.
+
+Více: [Zálohování a předávání](chapter:files-and-saving#backing-up-and-passing-on)
+
 ### Jak přenesu návrh na jiný počítač nebo do jiného prohlížeče?
 
 V exportním okně ho uložte jako soubor .lyl a tento soubor otevřete na druhém počítači z úvodní stránky. Pro všechny návrhy najednou použijte zde {{ui:dashboard.backupAll}} a tam {{ui:dashboard.restoreBackup}}; návrhy, které už tam jsou, se nepřidají podruhé.

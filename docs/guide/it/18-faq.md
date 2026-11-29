@@ -26,6 +26,12 @@ Per saperne di più: [I tuoi progetti, il tuo backup](chapter:files-and-saving#i
 
 Per saperne di più: [Versioni precedenti](chapter:files-and-saving#versioni-precedenti)
 
+### Quali ZIP di backup devo conservare?
+
+Ogni ZIP di {{ui:dashboard.backupAll}} contiene tutti i progetti di questo browser in quel momento, con le loro cartelle e le tue forme personalizzate, quindi il più recente da solo riporta indietro tutto. Gli ZIP più vecchi servono solo per un progetto che hai eliminato nel frattempo o per uno stato precedente di un progetto. Tenere gli ultimi e uno al mese è più che sufficiente.
+
+Per saperne di più: [Fare copie di sicurezza e condividere i progetti](chapter:files-and-saving#backing-up-and-passing-on)
+
 ### Come porto un progetto su un altro computer o browser?
 
 Salvalo come file .lyl dalla finestra di esportazione e apri quel file sull’altro computer dalla pagina iniziale. Per tutti i progetti insieme, usa {{ui:dashboard.backupAll}} qui e {{ui:dashboard.restoreBackup}} là; i progetti già presenti non vengono aggiunti due volte.
