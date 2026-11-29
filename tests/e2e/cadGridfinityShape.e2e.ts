@@ -125,6 +125,13 @@ describe("exact Gridfinity bodies", () => {
       expect(taken, JSON.stringify(part)).toBeGreaterThan(0.999);
       expect(taken, JSON.stringify(part)).toBeLessThan(1.001);
     }
+    // A side whose half cells reach it is cut for its pockets and notches as well (Discussion #2236): two of each at the
+    // back of 2 x 1 units, about 111 and 100 mm3 each, against the same plate 0.01 mm deeper there, whose side has none.
+    const joining = { gridfinitySwallowtail: true, gridfinityClipNotches: true, gridfinityHalfCells: true };
+    const reaching = expectBuilt(plate({ depth: 63, gridfinityPaddingBack: 21, ...joining }));
+    const deeper = gridfinityPartSolid(cad, plate({ depth: 63.01, gridfinityPaddingBack: 21.01, ...joining }));
+    expect(Math.abs(cad.getVolume(deeper)) - Math.abs(cad.getVolume(reaching))).toBeGreaterThan(400);
+    expectBuilt(plate({ width: 84, depth: 84, gridfinityPaddingBack: 21, gridfinityPaddingFront: 21, gridfinityPaddingLeft: 21, gridfinityPaddingRight: 21, ...joining }));
     // 0.01 mm left outside a row: a border that thin has edges shorter than 0.01 mm at the corners, as a padding of
     // 0.01 mm has, but the plate is still one valid solid with the mesh's volume.
     for (const thin of [
