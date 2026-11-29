@@ -140,7 +140,7 @@ Body features
 - `list_edges`, `apply_edge_treatment`, `change_edge_treatment` - chamfer, fillet, chamfillet.
 - `hollow_object` (walls, stacking foot, dividers, Gridfinity floor), `make_lid` (plug, cap, screw, bayonet, slide lid, hinges, latches, magnets), `list_faces` / `delete_faces`.
 - `push_face` (pull a face out or pocket it), `perforate_face` (hole patterns), `thread_insert` (heat-set insert hole), `magnet_pocket`, `make_cable_channel`.
-- `paint` (multicolour regions), `texture_surface` (grip and decorative reliefs), `wrap_around_cylinder` (logo or text onto a cup).
+- `paint` (multicolour regions), `texture_surface` (grip and decorative reliefs, a map's contour lines or terraces), `wrap_around_cylinder` (logo or text onto a cup).
 - `support_rib` (hold a part printed tilted), `stencil_bridges`, `cookie_cutter`, `flexi_joints` (flexi links), `make_mold` (mould or die from a master).
 - `make_exact` (mesh to exact CAD body), `simplify_mesh` (fewer triangles).
 
