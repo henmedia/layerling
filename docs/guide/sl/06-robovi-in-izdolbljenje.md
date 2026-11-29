@@ -98,6 +98,8 @@ Ko je zgornja stran edina odprta stran, {{ui:shell.shelf}} naredi rob po vsej no
 
 {{ui:shell.shelfCount}} doda več robov višje po steni, do pet, na primer za nadstropja stavbe za železniško maketo. Najnižji leži na višini zgoraj, vsak naslednji za {{ui:shell.shelfSpacing}} višje (sprva 40 mm, od 10 do 200 mm) in za 1 mm ožji od spodnjega. Tako talna plošča, odrezana za nižji rob, od zgoraj gre mimo višjih. Najožji rob ostane širok vsaj 0,5 mm: pri 1,5 mm sta prostora za dva, pri 4,5 mm za pet. Vsak rob mora ležati vsaj 1 mm pod zgornjim robom.
 
+Robove dobi tudi škatla, ki je namesto tega odprta spredaj, kot knjižna polica ali hišica za punčke: z eno stranico kot edino odprto stranjo ali z dvema nasprotnima stranicama in z zaprtim vrhom. Robovi takrat tečejo vzdolž preostalih sten in se končajo poravnano z odprto stranjo, plošče pa se od tam vstavijo vodoravno. Zato vsak rob ohrani polno širino, {{ui:shell.shelfCount}} pa gre do 20. Vsak rob mora ležati vsaj 1 mm pod notranjo stranjo vrha.
+
 ![Rezultat: lupina s steno 3 mm, zgoraj odprta.](shot:hollow-result)
 
 ![Isti kvader, odprt samo na sprednji strani: reža za predal.](shot:hollow-sides)

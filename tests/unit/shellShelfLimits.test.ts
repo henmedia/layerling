@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { DEFAULT_SHELL_SHELF_SPACING, SHELL_SHELF_MAX_COUNT, SHELL_SHELF_RIB, SHELL_SHELF_SLOPE_FRONT, SHELL_SHELF_STEP, clampShellShelfCount, clampShellShelfSpacing, shellShelfDrop, shellShelfLevels, shellShelfMaxCount } from "@/lib/shellShelfLimits";
+import { DEFAULT_SHELL_SHELF_SPACING, SHELL_SHELF_MAX_COUNT, SHELL_SHELF_MAX_COUNT_SIDE, SHELL_SHELF_RIB, SHELL_SHELF_SLOPE_FRONT, SHELL_SHELF_STEP, clampShellShelfCount, clampShellShelfSpacing, shellShelfDrop, shellShelfEntry, shellShelfLevels, shellShelfMaxCount } from "@/lib/shellShelfLimits";
 
 describe("how far the shelf ledge reaches down the wall (#1981)", () => {
   it("is the ledge's thickness without the slope, whatever its width", () => {
@@ -41,5 +41,30 @@ describe("several shelf ledges up the wall (#2065)", () => {
     expect(clampShellShelfSpacing(undefined)).toBe(DEFAULT_SHELL_SHELF_SPACING);
     expect(clampShellShelfSpacing(2)).toBe(10);
     expect(shellShelfLevels(1.5, 20, 4, 30)).toHaveLength(2);
+  });
+});
+
+describe("shelf ledges for plates slid in from an open side (#2188)", () => {
+  it("takes the top alone, one side alone or two sides facing each other, and nothing else", () => {
+    expect(shellShelfEntry(["top"])).toBe("top");
+    for (const side of ["front", "back", "left", "right"] as const) expect(shellShelfEntry([side])).toBe("side");
+    expect(shellShelfEntry(["front", "back"])).toBe("side");
+    expect(shellShelfEntry(["right", "left"])).toBe("side");
+    expect(shellShelfEntry([])).toBeNull();
+    expect(shellShelfEntry(["bottom"])).toBeNull();
+    expect(shellShelfEntry(["top", "front"])).toBeNull();
+    expect(shellShelfEntry(["front", "left"])).toBeNull();
+    expect(shellShelfEntry(["top", "bottom"])).toBeNull();
+  });
+
+  it("keeps every ledge the full width and lets in far more than five, whatever the width", () => {
+    expect(shellShelfMaxCount(0.5, "side")).toBe(SHELL_SHELF_MAX_COUNT_SIDE);
+    expect(shellShelfMaxCount(5, "side")).toBe(SHELL_SHELF_MAX_COUNT_SIDE);
+    expect(clampShellShelfCount(8, 1.5, "side")).toBe(8);
+    expect(clampShellShelfCount(99, 1.5, "side")).toBe(SHELL_SHELF_MAX_COUNT_SIDE);
+    expect(shellShelfLevels(1.5, 20, 4, 30, "side")).toEqual([{ width: 1.5, height: 20 }, { width: 1.5, height: 50 }, { width: 1.5, height: 80 }, { width: 1.5, height: 110 }]);
+    // From the top nothing changes.
+    expect(shellShelfLevels(1.5, 20, 4, 30)).toHaveLength(2);
+    expect(shellShelfLevels(1.5, 20, 4, 30, "top")).toHaveLength(2);
   });
 });
