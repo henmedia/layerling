@@ -78,7 +78,7 @@ Mere: [Opdateringer](chapter:offline-and-install#opdateringer)
 
 ### Hvilke browsere og tablets virker?
 
-Chrome, Edge, Firefox og Safari, på en computer, en tablet eller en telefon; 3D-visningen kræver WebGL. Et par ting kan kun Chrome og Edge: skrive i dine egne filer og mapper, mappen til sikkerhedskopier og åbne .lyl-filer med et dobbeltklik. På en tablet gør en finger det, som venstre museknap gør.
+Chrome, Edge, Firefox og Safari, på en computer, en tablet eller en telefon; 3D-visningen kræver WebGL. Et par ting kan kun Chrome og Edge: skrive i dine egne filer og mapper, mappen til sikkerhedskopier og åbne .lyl-filer med et dobbeltklik. På en tablet gør en finger det, som venstre museknap gør. Brave kan også skrive i dine egne filer og backupmappen, når du åbner `brave://flags`, sætter **File System Access API** til Enabled og genstarter Brave; der er det slået fra fra starten.
 
 Mere: [Fingre og pen](chapter:tablet-and-touch#fingre-og-pen)
 

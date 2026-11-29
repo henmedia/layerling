@@ -78,7 +78,7 @@ Pour en savoir plus : [Mises à jour](chapter:offline-and-install#mises-a-jour)
 
 ### Quels navigateurs et quelles tablettes conviennent ?
 
-Chrome, Edge, Firefox et Safari, sur un ordinateur, une tablette ou un téléphone ; la vue 3D a besoin de WebGL. Seuls Chrome et Edge savent faire certaines choses : écrire dans vos propres fichiers et dossiers, utiliser le dossier de sauvegarde et ouvrir les fichiers .lyl par un double-clic. Sur une tablette, un doigt fait ce que fait le bouton gauche de la souris.
+Chrome, Edge, Firefox et Safari, sur un ordinateur, une tablette ou un téléphone ; la vue 3D a besoin de WebGL. Seuls Chrome et Edge savent faire certaines choses : écrire dans vos propres fichiers et dossiers, utiliser le dossier de sauvegarde et ouvrir les fichiers .lyl par un double-clic. Sur une tablette, un doigt fait ce que fait le bouton gauche de la souris. Brave peut aussi écrire dans vos fichiers et le dossier de sauvegarde si vous ouvrez `brave://flags`, mettez **File System Access API** sur Enabled et relancez Brave ; c'est désactivé au départ.
 
 Pour en savoir plus : [Doigts et stylet](chapter:tablet-and-touch#doigts-et-stylet)
 

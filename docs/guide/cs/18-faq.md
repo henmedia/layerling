@@ -78,7 +78,7 @@ Více: [Aktualizace](chapter:offline-and-install#aktualizace)
 
 ### Které prohlížeče a tablety fungují?
 
-Chrome, Edge, Firefox a Safari, na počítači, tabletu nebo telefonu; 3D zobrazení potřebuje WebGL. Několik věcí umějí jen Chrome a Edge: zapisovat do vašich souborů a složek, složku pro zálohy a otevírání souborů .lyl dvojklikem. Na tabletu dělá prst to, co levé tlačítko myši.
+Chrome, Edge, Firefox a Safari, na počítači, tabletu nebo telefonu; 3D zobrazení potřebuje WebGL. Několik věcí umějí jen Chrome a Edge: zapisovat do vašich souborů a složek, složku pro zálohy a otevírání souborů .lyl dvojklikem. Na tabletu dělá prst to, co levé tlačítko myši. Brave umí také zapisovat do vašich souborů a do složky záloh, když otevřete `brave://flags`, nastavíte **File System Access API** na Enabled a Brave restartujete; ve výchozím stavu je to tam vypnuté.
 
 Více: [Prsty a stylus](chapter:tablet-and-touch#prsty-a-stylus)
 

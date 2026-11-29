@@ -78,7 +78,7 @@ Mer: [Uppdateringar](chapter:offline-and-install#uppdateringar)
 
 ### Vilka webbläsare och surfplattor fungerar?
 
-Chrome, Edge, Firefox och Safari, på en dator, en surfplatta eller en telefon; 3D-vyn kräver WebGL. Några saker kan bara Chrome och Edge: skriva i dina egna filer och mappar, säkerhetskopieringsmappen och att öppna .lyl-filer med ett dubbelklick. På en surfplatta gör ett finger det som vänster musknapp gör.
+Chrome, Edge, Firefox och Safari, på en dator, en surfplatta eller en telefon; 3D-vyn kräver WebGL. Några saker kan bara Chrome och Edge: skriva i dina egna filer och mappar, säkerhetskopieringsmappen och att öppna .lyl-filer med ett dubbelklick. På en surfplatta gör ett finger det som vänster musknapp gör. Brave kan också skriva i dina egna filer och säkerhetskopiemappen om du öppnar `brave://flags`, sätter **File System Access API** till Enabled och startar om Brave; där är det avstängt från början.
 
 Mer: [Fingrar och pekpenna](chapter:tablet-and-touch#fingrar-och-pekpenna)
 

@@ -78,7 +78,7 @@ Per saperne di più: [Aggiornamenti](chapter:offline-and-install#aggiornamenti)
 
 ### Quali browser e tablet funzionano?
 
-Chrome, Edge, Firefox e Safari, su computer, tablet o telefono; la vista 3D richiede WebGL. Alcune cose le sanno fare solo Chrome ed Edge: scrivere nei tuoi file e nelle tue cartelle, usare la cartella di backup e aprire i file .lyl con un doppio clic. Su un tablet un dito fa quello che fa il tasto sinistro del mouse.
+Chrome, Edge, Firefox e Safari, su computer, tablet o telefono; la vista 3D richiede WebGL. Alcune cose le sanno fare solo Chrome ed Edge: scrivere nei tuoi file e nelle tue cartelle, usare la cartella di backup e aprire i file .lyl con un doppio clic. Su un tablet un dito fa quello che fa il tasto sinistro del mouse. Anche Brave può scrivere nei tuoi file e nella cartella dei backup se apri `brave://flags`, imposti **File System Access API** su Enabled e riavvii Brave; lì all'inizio è disattivato.
 
 Per saperne di più: [Dita e stilo](chapter:tablet-and-touch#dita-e-stilo)
 

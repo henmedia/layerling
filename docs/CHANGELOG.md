@@ -31,6 +31,7 @@ code still carries it - so a lower number further down is older, not newer.
 
 ### Guide
 
+- **Frequent questions: Brave writes into your files too:** The answer on browsers says, in every guide language, that Brave can save into your own files and use the backup folder once **File System Access API** is set to Enabled under `brave://flags` and Brave is relaunched; it is off there to begin with. Tried on Brave by @lambrettali150s-art and @uggyuggy in Discussion #2012.
 - **Frequent questions: a hole in the middle of a triangle:** New answer in every guide language: Align goes by the box around a shape, and on a triangle with equal sides the point equally far from the corners lies a sixth of its length nearer the flat side. Asked in the Facebook group.
 
 ### Sketch

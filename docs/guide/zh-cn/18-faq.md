@@ -78,7 +78,7 @@ layerling 从浏览器中安装：安装后它有自己的图标和窗口，没�
 
 ### 支持哪些浏览器和平板电脑？
 
-电脑、平板电脑或手机上的 Chrome、Edge、Firefox 和 Safari；3D 视图需要 WebGL。有几件事只有 Chrome 和 Edge 能做：写入你自己的文件和文件夹、备份文件夹，以及双击打开 .lyl 文件。在平板电脑上，手指的作用相当于鼠标左键。
+电脑、平板电脑或手机上的 Chrome、Edge、Firefox 和 Safari；3D 视图需要 WebGL。有几件事只有 Chrome 和 Edge 能做：写入你自己的文件和文件夹、备份文件夹，以及双击打开 .lyl 文件。在平板电脑上，手指的作用相当于鼠标左键。 Brave 也可以写入你自己的文件和备份文件夹：打开 `brave://flags`，把 **File System Access API** 设为 Enabled，然后重启 Brave；它在 Brave 中默认是关闭的。
 
 更多：[手指与触控笔](chapter:tablet-and-touch#fingers-and-a-stylus)
 

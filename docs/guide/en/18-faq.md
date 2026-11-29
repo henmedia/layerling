@@ -78,7 +78,7 @@ More: [Updates](chapter:offline-and-install#updates)
 
 ### Which browsers and tablets work?
 
-Chrome, Edge, Firefox and Safari, on a computer, a tablet or a phone; the 3D view needs WebGL. A few things only Chrome and Edge can do: writing into your own files and folders, the backup folder and opening .lyl files with a double-click. On a tablet a finger does what the left mouse button does.
+Chrome, Edge, Firefox and Safari, on a computer, a tablet or a phone; the 3D view needs WebGL. A few things only Chrome and Edge can do: writing into your own files and folders, the backup folder and opening .lyl files with a double-click. On a tablet a finger does what the left mouse button does. Brave can write into your own files and the backup folder too once you open `brave://flags`, set **File System Access API** to Enabled and relaunch Brave; it is switched off there to begin with.
 
 More: [Fingers and a stylus](chapter:tablet-and-touch#fingers-and-a-stylus)
 

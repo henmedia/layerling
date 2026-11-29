@@ -78,7 +78,7 @@ Mehr dazu: [Aktualisierungen](chapter:offline-und-installieren#aktualisierungen)
 
 ### Welche Browser und Tablets gehen?
 
-Chrome, Edge, Firefox und Safari, am Rechner, auf dem Tablet oder dem Telefon; die 3D-Ansicht braucht WebGL. Ein paar Dinge können nur Chrome und Edge: in eigene Dateien und Ordner schreiben, der Sicherungsordner und das Öffnen von .lyl-Dateien per Doppelklick. Auf dem Tablet tut ein Finger, was sonst die linke Maustaste tut.
+Chrome, Edge, Firefox und Safari, am Rechner, auf dem Tablet oder dem Telefon; die 3D-Ansicht braucht WebGL. Ein paar Dinge können nur Chrome und Edge: in eigene Dateien und Ordner schreiben, der Sicherungsordner und das Öffnen von .lyl-Dateien per Doppelklick. Auf dem Tablet tut ein Finger, was sonst die linke Maustaste tut. Brave kann auch in deine Dateien und den Sicherungsordner schreiben, wenn du `brave://flags` öffnest, **File System Access API** auf Enabled stellst und Brave neu startest; dort ist es anfangs ausgeschaltet.
 
 Mehr dazu: [Finger und Stift](chapter:tablet-und-touch#finger-und-stift)
 
