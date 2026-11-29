@@ -1,1 +1,53 @@
-[]
+[
+  {
+    "topic": {
+      "de": "Formen",
+      "en": "Shapes"
+    },
+    "title": {
+      "de": "Ein Klick auf einen Anfasser öffnet sein Feld",
+      "en": "A click on a handle opens its field"
+    },
+    "body": {
+      "de": "Klickst du auf den Anfasser oben, an einer Seite oder auf einen X- oder Y-Pfeil, ohne zu ziehen, steht der Cursor im passenden Feld rechts, die Zahl ist schon markiert. Mit den Pfeiltasten ↑ und ↓ änderst du den Wert dann Schritt für Schritt, mit Umschalt, Strg oder Alt in anderen Schritten, wie mit dem Mausrad. So lässt sich ein Maß bequem feinjustieren.\n\nEsc oder ein Klick in die Ansicht gibt die Tasten wieder an die Form zurück. Ecke, Hebepfeil und Drehpfeile öffnen beim Klick wie bisher ihre Zahl an der Form.",
+      "en": "Click the handle on top, on a side or an X or Y arrow without dragging, and the cursor stands in the matching field on the right with its number already selected. The arrow keys ↑ and ↓ then change the value step by step, with Shift, Ctrl or Alt in other steps, as with the mouse wheel. That makes fine-tuning a measure easy.\n\nEsc or a click in the view gives the keys back to the shape. A corner, the lift arrow and the curved arrows still open their number on the shape when clicked."
+    },
+    "guide": {
+      "chapter": "shapes"
+    }
+  },
+  {
+    "topic": {
+      "de": "Menüband",
+      "en": "Ribbon"
+    },
+    "title": {
+      "de": "Zwischenablage und Verlauf vorn in der Skizze",
+      "en": "Clipboard and History at the front in the sketch"
+    },
+    "body": {
+      "de": "In der Skizze stehen Zwischenablage und Verlauf jetzt ganz vorn im Menüband, an derselben Stelle wie im 3D-Editor. Hast du sie in den Einstellungen im 3D-Menüband hinter Formen geschoben, bleiben sie in der Skizze hinter Auswahl.",
+      "en": "In the sketch, Clipboard and History now stand at the front of the ribbon, in the same place as in the 3D editor. If you moved them behind Shapes in the 3D ribbon in the settings, they stay behind Select in the sketch."
+    },
+    "guide": {
+      "chapter": "sketches"
+    }
+  },
+  {
+    "topic": {
+      "de": "Ansicht",
+      "en": "View"
+    },
+    "title": {
+      "de": "Die Messleiste bleibt einspaltig",
+      "en": "The measure bar stays in one column"
+    },
+    "body": {
+      "de": "Stehen die Messwerkzeuge in ihrer eigenen Leiste, wurde diese seit 1.182.0 auf einer niedrigen Ansicht zweispaltig, zusammen mit der Ansichtsleiste. Sie bleibt jetzt wieder eine Spalte.",
+      "en": "With the measuring tools in a bar of their own, that bar went into two columns on a low view since 1.182.0, along with the view bar. It stays in one column again."
+    },
+    "guide": {
+      "section": "cameraBar"
+    }
+  }
+]

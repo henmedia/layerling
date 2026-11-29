@@ -59,6 +59,20 @@ export function ribbonSectionOrders(order: readonly RibbonGroupName[]): Record<R
   return orders;
 }
 
+/**
+ * The CSS `order` of Clipboard and History in the sketch ribbon (Discussion #2233): each stands where it stands in the 3D
+ * ribbon, seen from Shapes. Before Shapes there (as shipped) it comes first in the sketch ribbon, ahead of Draw, in the 3D
+ * ribbon's order; after Shapes it keeps its place behind Select (0, the order of the markup).
+ */
+export function sketchRibbonSectionOrders(order: readonly RibbonGroupName[]): Record<"clipboard" | "history", number> {
+  const shapes = order.indexOf("shapes");
+  const place = (group: "clipboard" | "history") => {
+    const slot = order.indexOf(group);
+    return slot >= 0 && shapes >= 0 && slot < shapes ? slot - order.length : 0;
+  };
+  return { clipboard: place("clipboard"), history: place("history") };
+}
+
 /** The order after moving `group` one place up (-1) or down (1); the same order when it is already at that end. */
 export function moveRibbonGroup(order: readonly RibbonGroupName[], group: RibbonGroupName, step: -1 | 1): RibbonGroupName[] {
   const index = order.indexOf(group);

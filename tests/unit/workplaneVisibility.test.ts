@@ -95,14 +95,22 @@ describe("hiding the workplane from the camera bar", () => {
     expect(viewport).toContain('viewBars.measureBar ? "without-measure-tools" : ""');
     const css = read("apps/web/src/app/globals.css");
     for (const size of ['html[data-toolbar-size="small"]', "html:not([data-toolbar-size])", 'html[data-toolbar-size="large"]']) {
-      const withTools = `${size} .camera-controls:not(.without-measure-tools)`;
+      const withTools = `${size} .camera-controls:not(.without-measure-tools):not(.measure-bar)`;
       const withoutTools = `${size} .camera-controls.without-measure-tools`;
       expect(css).toContain(withTools + " {\n    display: grid");
       expect(css).toContain(withoutTools + " {\n    display: grid");
     }
     // Large, measured: 1160 px of view with the tools, 1005 without; each threshold a little above.
-    expect(css).toMatch(/@media \(min-height: 1036px\) \{\n@container workplane \(max-height: 1170px\) \{\n  html\[data-toolbar-size="large"\] \.camera-controls:not\(\.without-measure-tools\)/);
+    expect(css).toMatch(/@media \(min-height: 1036px\) \{\n@container workplane \(max-height: 1170px\) \{\n  html\[data-toolbar-size="large"\] \.camera-controls:not\(\.without-measure-tools\):not\(\.measure-bar\)/);
     expect(css).toMatch(/@media \(min-height: 1036px\) \{\n@container workplane \(max-height: 1015px\) \{\n  html\[data-toolbar-size="large"\] \.camera-controls\.without-measure-tools/);
+  });
+
+  it("keeps the measuring tools' own bar in one column: the view bar's rules leave it out (Discussion #2220)", () => {
+    const css = read("apps/web/src/app/globals.css");
+    // The measure bar is a .camera-controls without the class without-measure-tools; every rule for a view bar with the
+    // tools must leave it out, or it weighs more than its own one-column rule and folds into two columns.
+    expect(css).not.toMatch(/\.camera-controls:not\(\.without-measure-tools\)(?!:not\(\.measure-bar\))/);
+    expect(css).toContain(".workplane-stage > .camera-controls.measure-bar {\n  display: flex;");
   });
 });
 

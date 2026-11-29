@@ -8,6 +8,7 @@ code still carries it - so a lower number further down is older, not newer.
 
 ### Fixes
 
+- **The measure bar stays in one column again (Discussion #2220, reported by @BigToyBox):** Since 1.182.0 the measuring tools' own bar folded into two columns on a low view along with the view bar: the new rules for a view bar with the measuring tools also caught the measure bar, which is a view bar without them, and weighed more than its own one-column rule.
 - **Keys no longer work on the design behind an open window:** with the settings open, Delete, Ctrl+Z, Ctrl+D, the arrow keys, the view keys 1 to 6 and the letter shortcuts still changed the design behind them, and Escape took the selection away instead of closing the settings. The same went for the questions about height colours of a 3MF, clearing the tape measure and the layer steps of a tag: Delete behind the tape question deleted the selection. While a window that waits for an answer is open, the editor and the view now leave every key alone (Ctrl+S still saves); the settings take the focus when they open and Escape closes them, in a colour picker only the picker.
 - **Escape closes the questions on the start page:** deleting, renaming and moving designs and folders, cutting a history, taking a shared design: ten questions had no key of their own.
 - **The export window waits for a running export:** STL, 3MF, OBJ, SVG and DXF could be started a second time while the first was still being made, two downloads or two writes into the same linked file at once.
@@ -30,6 +31,14 @@ code still carries it - so a lower number further down is older, not newer.
   - **One's own height picture** of a surface texture or a vase (up to 350 KB of text) stood in the saved design wherever its settings stand: on the body, on its texture step, in each layer, and again in every undo state. It is one file of the package now: 20 states of a textured body with a layer were 21 MB of `project.json`, now 34 KB and the picture once. Such a design is a version 5 file (`docs/LYL_PROJECT_FORMAT.md`), which a layerling before this one refuses with "requires a newer layerling"; designs without such a picture are written as before, and older files open as before.
   - **Small things:** two places in the surface texture that could overflow the stack on a very large body, the lid preview's edges without text keys, and a picture's bitmap that is closed also when drawing it fails.
   - Proposed by Antigravity and checked against the code first; left out on purpose: Gridfinity (a few milliseconds beside a far longer chain, deep in code that must stay watertight) and the hole diameters of a group (only slow with 48 holes of one size while a handle is dragged).
+
+### Handles
+
+- **A click on a handle puts the cursor into its field (Discussion #2231, wished by @MartinShake):** A click without dragging on the handle on top, on an edge or on an X or Y arrow puts the cursor into the matching field in the properties on the right, its number selected, so the arrow keys change that value at once, with Shift, Ctrl or Alt in other steps as with the mouse wheel. Esc or a click in the view gives the keys back to the shape. A corner, the lift arrow and the curved arrows still open their numbers beside the shape on a click; a drag focuses nothing.
+
+### Ribbon
+
+- **Clipboard and History at the front of the sketch ribbon (Discussion #2233, wished by @BigToyBox):** They stood behind Select; now they stand first, as in the 3D ribbon. Moved behind Shapes in the 3D ribbon's settings, they stay behind Select in the sketch.
 
 ## 1.182.1
 

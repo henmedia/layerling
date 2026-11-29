@@ -98,3 +98,29 @@ export function setLinkedFields(layer: Layer, ids: readonly LinkedFieldId[], scr
   const changed = linkedFieldsShown().join(" ") !== before;
   if (changed || scroll) apply(scroll && ids.length > 0);
 }
+
+/** How far the pointer may travel, and how long it may stay down, for a press on a handle to count as a click. */
+export const HANDLE_CLICK_MAX_PX = 4;
+export const HANDLE_CLICK_MAX_MS = 500;
+
+/**
+ * Whether a press on a handle was a click and not a drag (Discussion #2231): it ended within a few pixels of where it
+ * started and soon enough.
+ */
+export function isHandleClick(down: { x: number; y: number; time: number }, up: { x: number; y: number; time: number }): boolean {
+  return Math.hypot(up.x - down.x, up.y - down.y) <= HANDLE_CLICK_MAX_PX && up.time - down.time <= HANDLE_CLICK_MAX_MS;
+}
+
+/**
+ * Puts the cursor into the first of these fields on the right, its number selected (Discussion #2231): a click on a
+ * handle hands the keys to that field, so the arrow keys (with Shift, Ctrl or Alt for other steps) change that value. Esc
+ * or a click in the view gives them back to the shape. A field of a folded card is not there: nothing happens then.
+ */
+export function focusLinkedField(ids: readonly LinkedFieldId[]): boolean {
+  if (typeof document === "undefined" || !ids.length) return false;
+  const input = document.querySelector<HTMLInputElement>(`.range-property[data-property="${ids[0]}"] .range-value-control input`);
+  if (!input || input.disabled) return false;
+  input.scrollIntoView({ block: "nearest", inline: "nearest" });
+  input.focus({ preventScroll: true });
+  return document.activeElement === input;
+}

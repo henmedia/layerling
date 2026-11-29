@@ -5,6 +5,8 @@ import {
   linkedFieldsForMeasure,
   linkedFieldsForRotateHandle,
   linkedFieldsRule,
+  focusLinkedField,
+  isHandleClick,
   linkedFieldsShown,
   setLinkedFields,
 } from "@/lib/linkedInspectorFields";
@@ -75,5 +77,30 @@ describe("linked inspector fields", () => {
     setLinkedFields("drag", ["height"], true);
     expect(scrolled).toBe(1);
     expect(document.activeElement).toBe(document.body);
+  });
+});
+
+// A click on a handle hands the keys to its field on the right (Discussion #2231).
+describe("a click on a handle focuses its field", () => {
+  afterEach(() => {
+    document.body.innerHTML = "";
+  });
+
+  it("tells a click from a drag", () => {
+    expect(isHandleClick({ x: 10, y: 10, time: 0 }, { x: 12, y: 13, time: 200 })).toBe(true);
+    expect(isHandleClick({ x: 10, y: 10, time: 0 }, { x: 20, y: 10, time: 200 })).toBe(false);
+    expect(isHandleClick({ x: 10, y: 10, time: 0 }, { x: 10, y: 10, time: 900 })).toBe(false);
+  });
+
+  it("puts the cursor into the first field and leaves a missing or disabled one alone", () => {
+    document.body.innerHTML = `
+      <label class="range-property" data-property="height"><span class="range-value-control"><input type="text" value="7.32"></span></label>
+      <label class="range-property" data-property="width"><span class="range-value-control"><input type="text" value="47.32" disabled></span></label>`;
+    Element.prototype.scrollIntoView = () => {};
+    expect(focusLinkedField(["height"])).toBe(true);
+    expect((document.activeElement as HTMLInputElement).value).toBe("7.32");
+    expect(focusLinkedField(["width"])).toBe(false);
+    expect(focusLinkedField(["positionZ"])).toBe(false);
+    expect(focusLinkedField([])).toBe(false);
   });
 });
