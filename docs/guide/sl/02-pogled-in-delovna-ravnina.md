@@ -52,6 +52,8 @@ Ob levem robu je ozka vrstica. Od zgoraj navzdol:
 
 Z majhno puščico čisto na vrhu vrstice jo lahko skriješ, če te moti.
 
+Kadar pogled ni dovolj visok za vrstico v enem stolpcu, se vrstica postavi v dva, da noben gumb ne zdrsne pod spodnji rob. Večji kontrolniki ({{ui:workspace.toolbarSize}}) potrebujejo več višine; z vklopljenim {{ui:workspace.measureBar}} je vrstica krajša za tri gumbe in ostane v enem stolpcu tudi na nižjem pogledu.
+
 Načrt se odpre tako, kot si ga zapustil: zorni kot, povečava in izrez pogleda ostanejo z njim v tem brskalniku, zato nadaljuješ tam, kjer si nehal, tudi po »Domov« ali po zaprtju strani. Shranjena datoteka (.lyl) vzame pogled s seboj, zato se odpre tako tudi drugje. Pogled ne spada v zgodovino razveljavitev.
 
 V vsakem načrtu lahko shraniš tudi štiri lastne poglede. [[Shift]]+[[7]], [[Shift]]+[[8]], [[Shift]]+[[9]] ali [[Shift]]+[[0]] shrani pogled natanko takšen, kot je - zorni kot, izrez, povečavo ter raven ali perspektivni pogled - pod to tipko, sama tipka ([[7]], [[8]], [[9]] ali [[0]]) pa ga vrne. Sporočilo spodaj potrdi shranjevanje; ponovno shranjevanje pod isto tipko pogled zamenja. Tako kot zgornji pogled ostanejo shranjeni pogledi z načrtom v tem brskalniku in gredo s seboj v shranjeni datoteki (.lyl); ne spadajo v zgodovino razveljavitev.

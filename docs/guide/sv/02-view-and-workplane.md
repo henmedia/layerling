@@ -52,6 +52,8 @@ Längs vänsterkanten sitter en smal list. Uppifrån och ned:
 
 Den lilla pilen högst upp på fältet fäller in det om det är i vägen. Samma knapp går att dra för att flytta vyfältet var som helst i redigeraren, även i skissläget; ett dubbelklick sätter tillbaka det. 3D-förhandsgranskningen i en rotationsskiss flyttas på samma sätt i sin rubrik.
 
+När vyn inte är hög nog för fältet i en kolumn ställer sig fältet i två, så att ingen knapp hamnar under nederkanten. Större reglage ({{ui:workspace.toolbarSize}}) behöver mer höjd; med {{ui:workspace.measureBar}} påslaget är fältet tre knappar kortare och stannar i en kolumn även i en lägre vy.
+
 En design öppnas precis som du lämnade den: vinkel, zoom och position sparas med den i webbläsaren så att du fortsätter där du slutade, även efter att ha gått hem eller stängt sidan. En sparad `.lyl`-fil tar med sig vyn så att den öppnas likadant på andra håll. Vyn ingår inte i ångra-historiken.
 
 Du kan dessutom spara fyra egna vyer i varje design. [[Shift]]+[[7]], [[Shift]]+[[8]], [[Shift]]+[[9]] eller [[Shift]]+[[0]] sparar vyn precis som den är – vinkel, position, zoom samt ortografisk eller perspektiv – på den tangenten, och själva siffertangenten ([[7]], [[8]], [[9]] eller [[0]]) tar fram den igen. Ett meddelande längst ned bekräftar att vyn sparats; att spara på samma tangent igen skriver över den gamla. Precis som den senast visade vyn stannar de sparade vyerna kvar med designen i webbläsaren, följer med i `.lyl`-filen och ingår inte i ångra-historiken.

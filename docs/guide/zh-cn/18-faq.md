@@ -82,6 +82,12 @@ layerling 从浏览器中安装：安装后它有自己的图标和窗口，没�
 
 更多：[手指与触控笔](chapter:tablet-and-touch#fingers-and-a-stylus)
 
+### 为什么我的视图栏排成两列？
+
+因为 3D 视图的高度放不下一列；排成两列后，没有按钮会落到下边缘之外。控件越大（{{ui:workspace.toolbarSize}}）需要的高度越多：排成一列时，中号控件需要约 1030 px 高的浏览器窗口，大号控件约 1430 px。打开 {{ui:workspace.measureBar}} 后，视图栏少三个按钮，中号控件从约 920 px、大号控件从约 1270 px 起就保持一列。
+
+更多：[视图栏](chapter:view-and-workplane#the-view-bar)
+
 ## AI
 
 ### 设置 AI 最简单的方法是什么？

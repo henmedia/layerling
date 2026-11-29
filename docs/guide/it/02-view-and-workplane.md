@@ -51,6 +51,8 @@ Sul bordo sinistro trovi una barra sottile. Dall’alto:
 
 La piccola freccia in cima alla barra la nasconde se è d’ingombro.
 
+Quando la vista non è abbastanza alta per la barra su una colonna, la barra si dispone su due, così nessun pulsante finisce sotto il bordo inferiore. Controlli più grandi ({{ui:workspace.toolbarSize}}) richiedono più altezza; con {{ui:workspace.measureBar}} attivo, la barra ha tre pulsanti in meno e resta su una colonna anche in una vista più bassa.
+
 Quando riapri un progetto, la vista è come l’avevi lasciata: in questo browser vengono conservati angolazione, zoom e posizione, così puoi riprendere da dove ti eri fermato anche dopo aver premuto Home o chiuso la pagina. Anche il file salvato (.lyl) memorizza la vista, che ritroverai aprendolo altrove. La vista non fa parte della cronologia delle operazioni annullabili.
 
 Puoi salvare anche quattro viste personalizzate in ogni progetto. [[Shift]]+[[7]], [[Shift]]+[[8]], [[Shift]]+[[9]] o [[Shift]]+[[0]] salva la vista esattamente com’è — angolazione, posizione, zoom e modalità piatta o prospettica — associandola a quel tasto; premendo il tasto da solo ([[7]], [[8]], [[9]] o [[0]]) la richiami. Un messaggio in fondo conferma il salvataggio; salvando di nuovo sulla stessa combinazione, la vista precedente viene sostituita. Come la vista abituale, anche le viste salvate restano associate al progetto in questo browser e vengono incluse nel file .lyl salvato; non fanno parte della cronologia delle operazioni annullabili.

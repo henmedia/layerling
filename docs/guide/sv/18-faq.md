@@ -82,6 +82,12 @@ Chrome, Edge, Firefox och Safari, på en dator, en surfplatta eller en telefon; 
 
 Mer: [Fingrar och pekpenna](chapter:tablet-and-touch#fingrar-och-pekpenna)
 
+### Varför står mitt vyfält i två kolumner?
+
+För att 3D-vyn inte är hög nog för en kolumn; i två hamnar ingen knapp under nederkanten. Större reglage ({{ui:workspace.toolbarSize}}) behöver mer höjd: i en kolumn vill fältet ha ett webbläsarfönster som är ungefär 1030 px högt med mellanstora reglage och ungefär 1430 px med stora. Med {{ui:workspace.measureBar}} påslaget är fältet tre knappar kortare och stannar i en kolumn redan från ungefär 920 px (mellan) eller 1270 px (stor).
+
+Mer: [Vyfältet](chapter:view-and-workplane#the-view-bar)
+
 ## AI
 
 ### Vad är det enklaste sättet att ställa in en AI?

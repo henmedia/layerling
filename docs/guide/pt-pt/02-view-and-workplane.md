@@ -52,6 +52,8 @@ Na margem esquerda existe uma barra estreita. De cima para baixo:
 
 A pequena seta no topo da barra permite ocultá-la se estiver a atrapalhar. Arrastar esse mesmo botão move a barra para qualquer local do editor, incluindo no modo de esboço; um duplo clique repõe a posição original. A pré-visualização 3D de um esboço de revolução pode ser movida da mesma forma, arrastando o respetivo título.
 
+Quando a vista não é suficientemente alta para a barra numa coluna, a barra passa a duas, para que nenhum botão fique abaixo do limite inferior. Controlos maiores ({{ui:workspace.toolbarSize}}) precisam de mais altura; com {{ui:workspace.measureBar}} ativado, a barra tem menos três botões e fica numa coluna também numa vista mais baixa.
+
 Um projeto abre tal como o deixaste: o ângulo, o zoom e a posição da vista são guardados com ele neste navegador, permitindo continuar de onde paraste, mesmo depois de regressares à página inicial ou fechares a página. Um ficheiro guardado (.lyl) também inclui a vista, pelo que o projeto abre da mesma forma noutro local. A vista não faz parte do histórico de ações que podem ser anuladas.
 
 Também podes guardar quatro vistas próprias em cada projeto. [[Shift]]+[[7]], [[Shift]]+[[8]], [[Shift]]+[[9]] ou [[Shift]]+[[0]] guarda a vista exatamente como está — ângulo, posição, zoom e modo ortográfico ou de perspetiva — nessa tecla. Premir apenas a tecla ([[7]], [[8]], [[9]] ou [[0]]) recupera a vista. Uma mensagem na parte inferior confirma que foi guardada; voltar a guardar na mesma tecla substitui a vista anterior. Tal como a vista descrita acima, as vistas guardadas permanecem associadas ao projeto neste navegador, acompanham o ficheiro guardado (.lyl) e não fazem parte do histórico de ações que podem ser anuladas.

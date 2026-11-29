@@ -48,6 +48,8 @@ Sur le bord gauche se trouve une barre étroite. Du haut :
 
 La petite flèche tout en haut de la barre la cache si elle gêne.
 
+Quand la vue n'est pas assez haute pour la barre sur une colonne, la barre passe sur deux, pour qu'aucun bouton ne disparaisse sous le bord inférieur. Des commandes plus grandes ({{ui:workspace.toolbarSize}}) demandent plus de hauteur ; avec {{ui:workspace.measureBar}} activé, la barre compte trois boutons de moins et reste sur une colonne dans une vue plus basse.
+
 Un design s'ouvre comme vous l'avez laissé : l'angle, le zoom et la position de la vue sont conservés avec lui dans ce navigateur, de sorte que vous continuez là où vous vous êtes arrêté, même après être retourné à Home ou avoir fermé la page. Un fichier enregistré (.lyl) emporte la vue, elle s'y ouvre donc également ailleurs. La vue ne fait pas partie de l'historique d'annulation.
 
 Vous pouvez aussi garder quatre vues à vous dans chaque design. [[Shift]]+[[7]], [[Shift]]+[[8]], [[Shift]]+[[9]] ou [[Shift]]+[[0]] enregistre la vue exactement telle qu'elle est - angle, position, zoom, et vue plate ou en perspective - sous cette touche, et la touche seule ([[7]], [[8]], [[9]] ou [[0]]) la ramène. Un message en bas confirme l'enregistrement ; enregistrer à nouveau sous la même touche remplace la vue. Comme la vue ci-dessus, les vues enregistrées restent avec le design dans ce navigateur et voyagent dans un fichier enregistré (.lyl) ; elles ne font pas partie de l'historique d'annulation.

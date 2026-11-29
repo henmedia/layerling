@@ -82,6 +82,12 @@ layerling 是從瀏覽器安裝的：安裝後它有自己的圖示和視窗，�
 
 更多：[手指與觸控筆](chapter:tablet-and-touch#fingers-and-a-stylus)
 
+### 為什麼我的檢視列排成兩欄？
+
+因為 3D 檢視的高度放不下一欄；排成兩欄後，沒有按鈕會落到下緣之外。控制項越大（{{ui:workspace.toolbarSize}}）需要的高度越多：排成一欄時，中型控制項需要約 1030 px 高的瀏覽器視窗，大型控制項約 1430 px。開啟 {{ui:workspace.measureBar}} 後，檢視列少三個按鈕，中型從約 920 px、大型從約 1270 px 起就維持一欄。
+
+更多：[檢視列](chapter:view-and-workplane#the-view-bar)
+
 ## AI
 
 ### 設定 AI 最簡單的方法是什麼？

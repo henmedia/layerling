@@ -50,6 +50,8 @@ U levého okraje je úzká lišta. Shora obsahuje:
 
 Malá šipka úplně nahoře lištu skryje, pokud překáží.
 
+Když pohled není na lištu v jednom sloupci dost vysoký, postaví se lišta do dvou sloupců, aby žádné tlačítko nezmizelo pod spodním okrajem. Větší ovládací prvky ({{ui:workspace.toolbarSize}}) potřebují víc výšky; se zapnutým {{ui:workspace.measureBar}} je lišta o tři tlačítka kratší a zůstane v jednom sloupci i na nižším pohledu.
+
 Projekt se otevírá s naposledy použitým úhlem, přiblížením a polohou pohledu. Pokračujete tak na stejném místě i po návratu na přehled projektů či zavření stránky. Pohled se přenáší také v souboru `.lyl`. Není součástí historie kroků zpět.
 
 V každém projektu si také můžete uložit čtyři vlastní pohledy. [[Shift]]+[[7]], [[Shift]]+[[8]], [[Shift]]+[[9]] nebo [[Shift]]+[[0]] uloží pohled přesně tak, jak je - úhel, polohu, přiblížení a kolmé či perspektivní zobrazení - pod tuto klávesu, a samotná klávesa ([[7]], [[8]], [[9]] nebo [[0]]) ho vrátí. Uložení potvrdí zpráva dole; nové uložení pod stejnou klávesu pohled nahradí. Stejně jako pohled výše zůstávají uložené pohledy s projektem v tomto prohlížeči a přenášejí se v uloženém souboru `.lyl`. Nejsou součástí historie kroků zpět.

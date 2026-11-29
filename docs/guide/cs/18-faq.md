@@ -82,6 +82,12 @@ Chrome, Edge, Firefox a Safari, na počítači, tabletu nebo telefonu; 3D zobraz
 
 Více: [Prsty a stylus](chapter:tablet-and-touch#prsty-a-stylus)
 
+### Proč je moje lišta pohledu ve dvou sloupcích?
+
+Protože 3D pohled není na jeden sloupec dost vysoký; ve dvou sloupcích žádné tlačítko nezmizí pod spodním okrajem. Větší ovládací prvky ({{ui:workspace.toolbarSize}}) potřebují víc výšky: v jednom sloupci chce lišta okno prohlížeče vysoké asi 1030 px u středních prvků a asi 1430 px u velkých. Když je zapnuto {{ui:workspace.measureBar}}, je lišta o tři tlačítka kratší a zůstane v jednom sloupci už od asi 920 px (střední) nebo 1270 px (velké).
+
+Více: [Lišta pohledu](chapter:view-and-workplane#the-view-bar)
+
 ## AI
 
 ### Jak AI nastavím nejsnáze?

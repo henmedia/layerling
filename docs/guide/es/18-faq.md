@@ -82,6 +82,12 @@ Chrome, Edge, Firefox y Safari, en un ordenador, una tableta o un teléfono; la 
 
 Más información: [Dedos y lápiz](chapter:tablet-and-touch#dedos-y-lapiz)
 
+### ¿Por qué mi barra de vista está en dos columnas?
+
+Porque la vista 3D no es lo bastante alta para una sola columna; en dos, ningún botón queda bajo el borde inferior. Los controles más grandes ({{ui:workspace.toolbarSize}}) necesitan más altura: en una columna la barra pide una ventana del navegador de unos 1030 px de alto con controles medianos y unos 1430 px con grandes. Con {{ui:workspace.measureBar}} activado, la barra tiene tres botones menos y queda en una columna ya desde unos 920 px (medianos) o 1270 px (grandes).
+
+Más información: [La barra de vista](chapter:view-and-workplane#the-view-bar)
+
 ## IA
 
 ### ¿Cuál es la forma más fácil de configurar una IA?

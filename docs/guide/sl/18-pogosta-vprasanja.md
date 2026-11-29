@@ -82,6 +82,12 @@ Chrome, Edge, Firefox in Safari, na računalniku, tablici ali telefonu; 3D-pogle
 
 Več: [Prsti in pisalo](chapter:tablica-in-dotik#prsti-in-pisalo)
 
+### Zakaj je moja vrstica pogleda v dveh stolpcih?
+
+Ker 3D-pogled ni dovolj visok za en stolpec; v dveh noben gumb ne zdrsne pod spodnji rob. Večji kontrolniki ({{ui:workspace.toolbarSize}}) potrebujejo več višine: v enem stolpcu vrstica želi okno brskalnika, visoko približno 1030 px pri srednjih kontrolnikih in približno 1430 px pri velikih. Ko je vklopljeno {{ui:workspace.measureBar}}, je vrstica krajša za tri gumbe in ostane v enem stolpcu že od približno 920 px (srednji) ali 1270 px (veliki).
+
+Več: [Vrstica pogleda](chapter:pogled-in-delovna-ravnina#vrstica-pogleda)
+
 ## Umetna inteligenca
 
 ### Kako najlažje nastavim umetno inteligenco?

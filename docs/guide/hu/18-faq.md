@@ -82,6 +82,12 @@ A Chrome, az Edge, a Firefox és a Safari számítógépen, táblagépen vagy te
 
 Bővebben: [Ujjak és érintőtoll](chapter:tablet-and-touch#fingers-and-a-stylus)
 
+### Miért áll két oszlopban a nézetsávom?
+
+Mert a 3D nézet nem elég magas egy oszlophoz; két oszlopban egyik gomb sem csúszik az alsó szél alá. A nagyobb kezelőelemek ({{ui:workspace.toolbarSize}}) több magasságot kérnek: egy oszlopban a sáv nagyjából 1030 px magas böngészőablakot kíván közepes elemekkel és nagyjából 1430 px-et nagyokkal. Ha a(z) {{ui:workspace.measureBar}} be van kapcsolva, a sáv három gombbal rövidebb, és már nagyjából 920 px-től (közepes) vagy 1270 px-től (nagy) egy oszlopban marad.
+
+Bővebben: [A nézetsáv](chapter:view-and-workplane#the-view-bar)
+
 ## MI
 
 ### Hogyan állíthatok be egy MI-t a legegyszerűbben?

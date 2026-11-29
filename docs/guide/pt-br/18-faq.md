@@ -82,6 +82,12 @@ Chrome, Edge, Firefox e Safari, em um computador, um tablet ou um celular; a vis
 
 Saiba mais: [Dedos e caneta](chapter:tablet-and-touch#fingers-and-a-stylus)
 
+### Por que minha barra de visualização está em duas colunas?
+
+Porque a vista 3D não é alta o bastante para uma coluna só; em duas, nenhum botão fica abaixo da borda inferior. Controles maiores ({{ui:workspace.toolbarSize}}) precisam de mais altura: em uma coluna, a barra pede uma janela do navegador com cerca de 1030 px de altura com controles médios e cerca de 1430 px com grandes. Com {{ui:workspace.measureBar}} ligado, a barra tem três botões a menos e fica em uma coluna já a partir de cerca de 920 px (médios) ou 1270 px (grandes).
+
+Saiba mais: [The view bar](chapter:view-and-workplane#the-view-bar)
+
 ## IA
 
 ### Qual é o jeito mais fácil de configurar uma IA?

@@ -82,6 +82,12 @@ Chrome, Edge, Firefox and Safari, on a computer, a tablet or a phone; the 3D vie
 
 More: [Fingers and a stylus](chapter:tablet-and-touch#fingers-and-a-stylus)
 
+### Why is my view bar in two columns?
+
+Because the 3D view is not tall enough for it in one column; in two, none of its buttons ends up under the bottom edge. Larger controls ({{ui:workspace.toolbarSize}}) need more height: in one column the bar wants a browser window about 1030 px tall with medium controls and about 1430 px with large ones. With {{ui:workspace.measureBar}} switched on, the bar is three buttons shorter and stays in one column from about 920 px with medium controls and about 1270 px with large ones.
+
+More: [The view bar](chapter:view-and-workplane#the-view-bar)
+
 ## AI
 
 ### What is the easiest way to set up an AI?

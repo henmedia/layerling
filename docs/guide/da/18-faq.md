@@ -82,6 +82,12 @@ Chrome, Edge, Firefox og Safari, på en computer, en tablet eller en telefon; 3D
 
 Mere: [Fingre og pen](chapter:tablet-and-touch#fingre-og-pen)
 
+### Hvorfor står min visningsbjælke i to kolonner?
+
+Fordi 3D-visningen ikke er høj nok til én kolonne; i to kolonner havner ingen af knapperne under den nederste kant. Større betjeningselementer ({{ui:workspace.toolbarSize}}) kræver mere højde: i én kolonne vil bjælken have et browservindue på ca. 1030 px med mellemstore elementer og ca. 1430 px med store. Med {{ui:workspace.measureBar}} slået til er bjælken tre knapper kortere og bliver i én kolonne allerede fra ca. 920 px (mellem) eller 1270 px (stor).
+
+Mere: [Visningsbjælken](chapter:view-and-workplane#the-view-bar)
+
 ## AI
 
 ### Hvad er den nemmeste måde at sætte en AI op på?

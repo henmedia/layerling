@@ -82,6 +82,12 @@ Chrome, Edge, Firefox e Safari, su computer, tablet o telefono; la vista 3D rich
 
 Per saperne di più: [Dita e stilo](chapter:tablet-and-touch#dita-e-stilo)
 
+### Perché la mia barra della vista è su due colonne?
+
+Perché la vista 3D non è abbastanza alta per una sola colonna; su due, nessun pulsante finisce sotto il bordo inferiore. Controlli più grandi ({{ui:workspace.toolbarSize}}) richiedono più altezza: su una colonna la barra vuole una finestra del browser alta circa 1030 px con controlli medi e circa 1430 px con quelli grandi. Con {{ui:workspace.measureBar}} attivo, la barra ha tre pulsanti in meno e resta su una colonna già da circa 920 px (medi) o 1270 px (grandi).
+
+Per saperne di più: [La barra della vista](chapter:view-and-workplane#the-view-bar)
+
 ## IA
 
 ### Qual è il modo più semplice per configurare un’IA?

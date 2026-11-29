@@ -82,6 +82,12 @@ Chrome, Edge, Firefox i Safari, na komputerze, tablecie lub telefonie; widok 3D 
 
 Więcej: [Palce i rysik](chapter:tablet-and-touch#palce-i-rysik)
 
+### Dlaczego mój pasek widoku stoi w dwóch kolumnach?
+
+Bo widok 3D nie jest dość wysoki na jedną kolumnę; w dwóch żaden przycisk nie znika pod dolną krawędzią. Większe elementy sterujące ({{ui:workspace.toolbarSize}}) potrzebują więcej wysokości: w jednej kolumnie pasek chce okna przeglądarki o wysokości około 1030 px przy średnich elementach i około 1430 px przy dużych. Gdy włączone jest {{ui:workspace.measureBar}}, pasek jest krótszy o trzy przyciski i zostaje w jednej kolumnie już od około 920 px (średnie) lub 1270 px (duże).
+
+Więcej: [Pasek widoku](chapter:view-and-workplane#the-view-bar)
+
 ## AI
 
 ### Jak najprościej skonfigurować AI?

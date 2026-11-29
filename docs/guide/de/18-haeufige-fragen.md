@@ -82,6 +82,12 @@ Chrome, Edge, Firefox und Safari, am Rechner, auf dem Tablet oder dem Telefon; d
 
 Mehr dazu: [Finger und Stift](chapter:tablet-und-touch#finger-und-stift)
 
+### Warum steht meine Ansichtsleiste in zwei Spalten?
+
+Weil die 3D-Ansicht für eine Spalte nicht hoch genug ist; in zwei Spalten rutscht keiner ihrer Knöpfe unter den unteren Rand. Größere Bedienelemente ({{ui:workspace.toolbarSize}}) brauchen mehr Höhe: Einspaltig will die Leiste ein Browserfenster von etwa 1030 px Höhe bei mittleren Bedienelementen und etwa 1430 px bei großen. Ist {{ui:workspace.measureBar}} eingeschaltet, ist die Leiste drei Knöpfe kürzer und bleibt schon ab etwa 920 px (mittel) bzw. 1270 px (groß) einspaltig.
+
+Mehr dazu: [Die Ansichtsleiste](chapter:ansicht-und-arbeitsebene#die-ansichtsleiste)
+
 ## KI
 
 ### Wie richte ich eine KI am einfachsten ein?

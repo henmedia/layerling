@@ -82,6 +82,12 @@ Chrome, Edge, Firefox et Safari, sur un ordinateur, une tablette ou un télépho
 
 Pour en savoir plus : [Doigts et stylet](chapter:tablet-and-touch#doigts-et-stylet)
 
+### Pourquoi ma barre de vue est-elle sur deux colonnes ?
+
+Parce que la vue 3D n'est pas assez haute pour une seule colonne ; sur deux, aucun bouton ne passe sous le bord inférieur. Des commandes plus grandes ({{ui:workspace.toolbarSize}}) demandent plus de hauteur : sur une colonne, la barre veut une fenêtre de navigateur d'environ 1030 px de haut avec des commandes moyennes et d'environ 1430 px avec des grandes. Avec {{ui:workspace.measureBar}} activé, la barre compte trois boutons de moins et reste sur une colonne dès environ 920 px (moyennes) ou 1270 px (grandes).
+
+Pour en savoir plus : [La barre de vue](chapter:view-and-workplane#the-view-bar)
+
 ## IA
 
 ### Quelle est la façon la plus simple de mettre en place une IA ?

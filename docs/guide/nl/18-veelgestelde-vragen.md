@@ -82,6 +82,12 @@ Chrome, Edge, Firefox en Safari, op een computer, tablet of telefoon; de 3D-weer
 
 Meer: [Vingers en een stylus](chapter:tablet-en-touch#vingers-en-een-stylus)
 
+### Waarom staat mijn weergavebalk in twee kolommen?
+
+Omdat de 3D-weergave niet hoog genoeg is voor één kolom; in twee kolommen verdwijnt geen enkele knop onder de onderrand. Grotere bedieningselementen ({{ui:workspace.toolbarSize}}) hebben meer hoogte nodig: in één kolom wil de balk een browservenster van ongeveer 1030 px hoog bij middelgrote elementen en ongeveer 1430 px bij grote. Met {{ui:workspace.measureBar}} aan is de balk drie knoppen korter en blijft hij al vanaf ongeveer 920 px (middel) of 1270 px (groot) in één kolom.
+
+Meer: [De weergavebalk](chapter:weergave-en-werkvlak#de-weergavebalk)
+
 ## AI
 
 ### Wat is de makkelijkste manier om een AI in te stellen?
