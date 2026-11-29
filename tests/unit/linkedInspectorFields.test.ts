@@ -10,6 +10,7 @@ import {
   linkedFieldsShown,
   setLinkedFields,
 } from "@/lib/linkedInspectorFields";
+import { measureRuns, orientedMeasures } from "@/lib/orientedMeasures";
 
 // The field on the right that belongs to a handle or measure in the view (Discussion #2219).
 describe("linked inspector fields", () => {
@@ -58,8 +59,9 @@ describe("linked inspector fields", () => {
   it("writes one style rule for the fields' ids, so a panel drawn anew keeps the frame", () => {
     setLinkedFields("drag", ["length", "width"]);
     const rule = document.getElementById("linked-inspector-fields")?.textContent ?? "";
-    expect(rule).toContain('.range-property[data-property="length"]');
-    expect(rule).toContain('.range-property[data-property="width"]');
+    expect(rule).toContain('.range-property[data-runs~="length"]');
+    expect(rule).toContain('.range-property[data-runs~="width"]');
+    expect(linkedFieldsRule(["positionX"])).toContain('.range-property[data-property="positionX"]');
     // A folded card shows no fields, so its header is framed instead.
     expect(rule).toContain('.property-card.collapsed > .property-card-header[data-linked-card="properties"]');
     expect(linkedFieldsRule(["positionZ"])).toContain('[data-linked-card="position"]');
@@ -68,7 +70,7 @@ describe("linked inspector fields", () => {
   });
 
   it("brings the field into view only when asked, and never focuses it", () => {
-    document.body.innerHTML = '<label class="range-property" data-property="height"><input /></label>';
+    document.body.innerHTML = '<label class="range-property" data-property="height" data-runs="height"><input /></label>';
     const field = document.querySelector<HTMLElement>("label")!;
     let scrolled = 0;
     field.scrollIntoView = () => { scrolled += 1; };
@@ -94,13 +96,69 @@ describe("a click on a handle focuses its field", () => {
 
   it("puts the cursor into the first field and leaves a missing or disabled one alone", () => {
     document.body.innerHTML = `
-      <label class="range-property" data-property="height"><span class="range-value-control"><input type="text" value="7.32"></span></label>
-      <label class="range-property" data-property="width"><span class="range-value-control"><input type="text" value="47.32" disabled></span></label>`;
+      <label class="range-property" data-property="height" data-runs="height"><span class="range-value-control"><input type="text" value="7.32"></span></label>
+      <label class="range-property" data-property="width" data-runs="width"><span class="range-value-control"><input type="text" value="47.32" disabled></span></label>`;
     Element.prototype.scrollIntoView = () => {};
     expect(focusLinkedField(["height"])).toBe(true);
     expect((document.activeElement as HTMLInputElement).value).toBe("7.32");
     expect(focusLinkedField(["width"])).toBe(false);
     expect(focusLinkedField(["positionZ"])).toBe(false);
     expect(focusLinkedField([])).toBe(false);
+  });
+});
+
+// A handle changes a direction of the scene and frames the field that runs in it (Discussion #2245).
+describe("a size is found by the way it runs", () => {
+  afterEach(() => {
+    setLinkedFields("hover", []);
+    setLinkedFields("drag", []);
+    document.body.innerHTML = "";
+  });
+
+  // A cylinder's rows as the panel writes them, and a group's hole diameter that no handle changes.
+  const panel = (diameterRuns: string, heightRuns: string) => `
+    <label class="range-property" data-property="diameter" data-runs="${diameterRuns}"><span class="range-value-control"><input type="text" value="20"></span></label>
+    <label class="range-property" data-property="height" data-runs="${heightRuns}"><span class="range-value-control"><input type="text" value="30"></span></label>
+    <label class="range-property" data-property="diameter" id="hole"><span class="range-value-control"><input type="text" value="3"></span></label>`;
+  const framedBy = (ids: Parameters<typeof linkedFieldsRule>[0]) =>
+    [...document.querySelectorAll(linkedFieldsRule(ids).replace(/\s*\{[^}]*\}\s*$/, ""))].map((row) => row.id || row.getAttribute("data-property"));
+
+  it("says which way each size runs: a diameter both ways across, a turned body by where its own measures point", () => {
+    const upright = orientedMeasures({ rotation: 0, rotationX: 0, rotationZ: 0 });
+    expect(measureRuns("diameter", upright)).toEqual(["width", "length"]);
+    expect(measureRuns("outerDiameter", upright)).toEqual(["width", "length"]);
+    expect(measureRuns("height", upright)).toEqual(["height"]);
+    expect(measureRuns("sides", upright)).toEqual([]);
+    // Laid on its side about X: the own height runs along Y, the round outline along X and up.
+    const lying = orientedMeasures({ rotation: 0, rotationX: 90, rotationZ: 0 });
+    expect(measureRuns("height", lying)).toEqual(["length"]);
+    expect(measureRuns("diameter", lying).sort()).toEqual(["height", "width"]);
+    // Turned some other way no direction fits: the own names stay.
+    expect(measureRuns("height", orientedMeasures({ rotation: 0, rotationX: 30, rotationZ: 0 }))).toEqual(["height"]);
+  });
+
+  it("frames a standing cylinder's Diameter from an edge and a corner, its Height from the top", () => {
+    document.body.innerHTML = panel("width length", "height");
+    expect(framedBy(["width"])).toEqual(["diameter"]);
+    expect(framedBy(["length", "width"])).toEqual(["diameter"]);
+    expect(framedBy(["height"])).toEqual(["height"]);
+  });
+
+  it("frames a lying cylinder's length from the edge along it, its Diameter from the top", () => {
+    document.body.innerHTML = panel("width height", "length");
+    expect(framedBy(["length"])).toEqual(["height"]);
+    expect(framedBy(["width"])).toEqual(["diameter"]);
+    expect(framedBy(["height"])).toEqual(["diameter"]);
+  });
+
+  it("scrolls to the field and gives it the cursor on a click, though the shape has no Width", () => {
+    document.body.innerHTML = panel("width length", "height");
+    let scrolled = 0;
+    Element.prototype.scrollIntoView = function scroll(this: Element) { if (this.getAttribute("data-property") === "diameter" && !this.id) scrolled += 1; };
+    setLinkedFields("drag", ["length", "width"], true);
+    expect(scrolled).toBe(1);
+    Element.prototype.scrollIntoView = () => {};
+    expect(focusLinkedField(["width"])).toBe(true);
+    expect((document.activeElement as HTMLInputElement).value).toBe("20");
   });
 });

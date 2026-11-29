@@ -463,7 +463,7 @@ import { rememberGroupMulticolor } from "@/lib/groupColorsMemory";
 import { groupCanKeepParts, offersGroupResize } from "@/lib/groupScale";
 import { shapePivotFromWorld, shapePivotWorld } from "@/lib/rotationPivot";
 import { signedDegrees } from "@/lib/geometryRotation";
-import { isPlainMeasure, orientedMeasures, withOrientedMeasures } from "@/lib/orientedMeasures";
+import { isPlainMeasure, measureRuns, orientedMeasures, withOrientedMeasures } from "@/lib/orientedMeasures";
 import { shapeIsTurned } from "@/lib/rotationPivot";
 import { rememberTubeTyped, tubeAfterTyped, tubeInnerDiameter, tubeKeptMeasure, tubeTyped, type TubeMeasure } from "@/lib/tubeDiameters";
 import { WASHER_SIZE_ORDER, isWasherSize, washerSizeFor, washerTubeFields } from "@/lib/washerSizes";
@@ -730,6 +730,8 @@ type RangePropertyConfig = {
   note?: string;
   /** Values the row skips, in millimetres for a length (#1126): one inside goes on to the end it moves towards. */
   gap?: { from: number; to: number };
+  /** The directions of the scene this size runs in ("width length"): the handles of those frame the row (Discussion #2245). */
+  runs?: string;
   onChange: (value: number) => void;
 };
 
@@ -5227,7 +5229,12 @@ function getShapeProperties(shape: WorkplaneShape, onUpdate: ShapeInspectorUpdat
   const oriented = orientedMeasures(shape);
   const printer = printerPresetById(workspace.printer);
   const own = getShapePropertiesWithAppLimits(shape, onUpdate, { ...view, bed: printer ? { width: printer.width, depth: printer.depth } : null });
-  const properties = withOrientedMeasures(own, oriented, MEASURE_LABELS());
+  // Each size says which way it runs now, so the handle that changes it finds its row (Discussion #2245).
+  const properties = withOrientedMeasures(own, oriented, MEASURE_LABELS()).map((property) => {
+    if (property.type && property.type !== "range") return property;
+    const runs = measureRuns(property.id, oriented).join(" ");
+    return runs ? { ...property, runs } : property;
+  });
   if (customLimit === undefined) return properties;
   return properties.map((property) => {
     if (property.type === "text" || property.type === "select") return property;
@@ -10268,6 +10275,7 @@ function RangeProperty({
   hint,
   note,
   gap,
+  runs,
   workspace,
   disabled,
   onChange,
@@ -10455,7 +10463,7 @@ function RangeProperty({
     setDraft(formatShown(next));
   };
   const row = (
-    <label className="range-property" data-property={id} htmlFor={numberInputId} style={{ "--slider-pos": `${position}%` } as CSSProperties}>
+    <label className="range-property" data-property={id} data-runs={runs} htmlFor={numberInputId} style={{ "--slider-pos": `${position}%` } as CSSProperties}>
       <span className="range-property-header">
         <span
           className={`range-property-name${scrubbable ? " scrubbable" : ""}`}
