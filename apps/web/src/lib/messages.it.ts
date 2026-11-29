@@ -6187,6 +6187,8 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "split.position": "Posizione del piano",
   "split.positionAria": "Posizione del piano di divisione",
   "split.positionSliderAria": "Cursore della posizione del piano di divisione",
+  "split.pieces": "Pezzi",
+  "split.piecesHelp": "{count} pezzi della stessa lunghezza nella direzione del piano, su tutta la selezione, ogni taglio con i connettori qui sotto. La posizione del piano non viene usata; una faccia scelta dà solo la direzione.",
   "split.positionValue": "{value} {unit}",
   "split.pickFace": "Seleziona faccia",
   "split.pickFaceHint": "Seleziona faccia: fai clic su una faccia per posizionarvi il piano",

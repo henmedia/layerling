@@ -16,6 +16,12 @@ export type ModelSplitPlane = {
   size: number;
   /** The translucent rectangle the viewport draws: it fits the part on the plane, see `splitPlanePreview`. */
   preview: SplitPlanePreview;
+  /**
+   * Cutting into more than two pieces (Discussion #2244): the further planes after this one, the lowest first, each as
+   * far from the one before as this one is from `min`. The view draws them all and leaves out the arrow, as they stand
+   * where the count puts them.
+   */
+  others?: ModelSplitPlane[];
 };
 
 /**
@@ -323,6 +329,41 @@ export function splitPositionAlongWorkplane(points: readonly Point3[], centered:
   const through = pointProjection(workplaneOrigin, centered.normal);
   const crosses = through > centered.min + 1e-6 && through < centered.max - 1e-6;
   return crosses ? snapSplitPositionToVertices(points, centered.normal, through) : centered.position;
+}
+
+/** The most pieces Split cuts into at once (Discussion #2244). */
+export const MAX_SPLIT_PIECES = 10;
+
+/** A piece count as Split takes it: a whole number from 2 (one plane, the plain split) to `MAX_SPLIT_PIECES`. */
+export function clampSplitPieces(pieces: unknown) {
+  const value = typeof pieces === "number" && Number.isFinite(pieces) ? Math.round(pieces) : 2;
+  return Math.min(MAX_SPLIT_PIECES, Math.max(2, value));
+}
+
+/**
+ * Where the planes go to cut into `pieces` of the same length along the plane's normal (Discussion #2244): `pieces - 1`
+ * positions spread evenly between `min` and `max`, the selection's reach along the normal, the lowest first.
+ */
+export function splitPiecePositions(min: number, max: number, pieces: number) {
+  const count = clampSplitPieces(pieces);
+  if (!Number.isFinite(min) || !Number.isFinite(max) || max <= min) return [];
+  return Array.from({ length: count - 1 }, (_, index) => min + ((max - min) * (index + 1)) / count);
+}
+
+/**
+ * The planes that cut the points into `pieces` of the same length (Discussion #2244): the lowest, with the rest in its
+ * `others`. Null for two pieces or fewer, where the one plane the panel sets cuts as always.
+ */
+export function modelSplitPieces(points: readonly Point3[], axis: AlignAxis, pieces: number, rotation: SplitRotation = NO_SPLIT_ROTATION): ModelSplitPlane | null {
+  if (clampSplitPieces(pieces) <= 2) return null;
+  const range = modelSplitPlane(points, axis, undefined, rotation);
+  if (!range) return null;
+  const planes = splitPiecePositions(range.min, range.max, pieces)
+    .map((position) => modelSplitPlane(points, axis, position, rotation))
+    .filter((plane): plane is ModelSplitPlane => plane !== null);
+  if (planes.length < 2) return null;
+  const [first, ...others] = planes;
+  return { ...first, others };
 }
 
 export function splitPlaneIntersectsPoints(points: readonly Point3[], normal: Point3, position: number, tolerance = 1e-5) {

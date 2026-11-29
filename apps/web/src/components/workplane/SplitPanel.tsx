@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { useWheelField } from "@/lib/useWheelField";
 import { wheelBaseStep, wheelNextValue } from "@/lib/wheelValueStep";
 import { displayStepFromMillimeters, displayToMillimeters, formatMeasurementNumber, lengthDisplayUnit, millimetersToDisplay, parseMeasurementInput } from "@/lib/measurementUnits";
-import { SPLIT_AXIS_DISPLAY_ORDER, splitAxisLabel, splitRotationAxes, type SplitRotation } from "@/lib/modelSplit";
+import { MAX_SPLIT_PIECES, SPLIT_AXIS_DISPLAY_ORDER, clampSplitPieces, splitAxisLabel, splitRotationAxes, type SplitRotation } from "@/lib/modelSplit";
 import { GuideHelpLink } from "@/components/GuideHelpLink";
 import { EdgeModifierSlider } from "@/components/workplane/EdgeModifierPanel";
 import { MovableToolPanel } from "@/components/workplane/MovableToolPanel";
@@ -129,6 +129,8 @@ export function SplitPanel({
   connectorPreview,
   mode = "split",
   stretch = 10,
+  pieces = 2,
+  onPiecesChange = () => undefined,
   onModeChange = () => undefined,
   onStretchChange = () => undefined,
   onPickToggle,
@@ -157,6 +159,9 @@ export function SplitPanel({
   mode?: SplitMode;
   /** How much longer the bodies get at the plane in Stretch, in mm; minus makes them shorter. */
   stretch?: number;
+  /** How many pieces Split cuts into (Discussion #2244): 2 is the one plane, more spreads the planes evenly. */
+  pieces?: number;
+  onPiecesChange?: (pieces: number) => void;
   onModeChange?: (mode: SplitMode) => void;
   onStretchChange?: (stretch: number) => void;
   onPickToggle: () => void;
@@ -181,6 +186,9 @@ export function SplitPanel({
   const unit = lengthDisplayUnit(workspace).label;
   const formattedPosition = formatMeasurementNumber(displayPosition, workspace.accuracy, displayStep);
   const rotationAxes = splitRotationAxes(axis);
+  // Into more pieces the planes stand where the count puts them, so the position is not used (Discussion #2244).
+  const evenly = mode === "split" && pieces > 2;
+  const positionLocked = busy || evenly;
   const [positionEditing, setPositionEditing] = useState(false);
   const [positionDraft, setPositionDraft] = useState(formattedPosition);
   const applyDisplayPosition = (value: number) => {
@@ -289,7 +297,7 @@ export function SplitPanel({
               value={positionEditing ? positionDraft : formattedPosition}
               aria-label={t("split.positionAria")}
               aria-describedby="split-position-unit"
-              disabled={busy}
+              disabled={positionLocked}
               onFocus={(event) => {
                 positionWheelShownRef.current = null;
                 setPositionDraft(formattedPosition);
@@ -337,7 +345,7 @@ export function SplitPanel({
           value={displayPosition}
           aria-label={t("split.positionSliderAria")}
           aria-valuetext={t("split.positionValue", { value: formattedPosition, unit })}
-          disabled={busy}
+          disabled={positionLocked}
           onChange={(event) => applyDisplayPosition(event.currentTarget.valueAsNumber)}
         />
       </div>
@@ -352,6 +360,21 @@ export function SplitPanel({
           onChange={(value) => onRotationChange(index as 0 | 1, rotationAxis === "z" ? -value || 0 : value)}
         />
       ))}
+
+      {mode === "split" ? (<>
+        <EdgeModifierSlider
+          label={t("split.pieces")}
+          value={pieces}
+          min={2}
+          max={MAX_SPLIT_PIECES}
+          step={1}
+          decimals={0}
+          workspace={workspace}
+          disabled={busy}
+          onChange={(value) => onPiecesChange(clampSplitPieces(value))}
+        />
+        {evenly ? <p className="split-panel-help">{t("split.piecesHelp", { count: pieces })}</p> : null}
+      </>) : null}
 
       {mode === "stretch" ? (<>
         <EdgeModifierSlider

@@ -1331,6 +1331,8 @@ export function syncSplitPlane(state: ThreeState | null, plane: ModelSplitPlane 
   cross.renderOrder = 902;
   root.add(cross);
 
+  // Into more pieces the planes stand where the count puts them (Discussion #2244): no arrow to drag them by.
+  const evenly = Boolean(plane.others?.length);
   const normalLength = Math.max(8, size * 0.18);
   const headLength = Math.max(2.5, normalLength * 0.18);
   const normalGuide = new THREE.ArrowHelper(
@@ -1347,7 +1349,7 @@ export function syncSplitPlane(state: ThreeState | null, plane: ModelSplitPlane 
     });
   });
   normalGuide.renderOrder = 903;
-  root.add(normalGuide);
+  if (!evenly) root.add(normalGuide);
 
   // The cone alone is a small target; this invisible ball around it takes the
   // pointer for dragging the plane along its normal.
@@ -1357,7 +1359,7 @@ export function syncSplitPlane(state: ThreeState | null, plane: ModelSplitPlane 
   );
   handleHit.position.set(0, 0, normalLength / 2 - headLength / 2);
   handleHit.userData.splitPlaneHandle = true;
-  root.add(handleHit);
+  if (!evenly) root.add(handleHit);
 
   // Stretch (Discussion #2235): a second, dashed outline on the arrow's side, as far from the plane as the length. Made
   // longer, the moved side's cut ends up there and the gap between the two is filled; made shorter, the slice between
@@ -1387,7 +1389,30 @@ export function syncSplitPlane(state: ThreeState | null, plane: ModelSplitPlane 
   root.traverse((child) => child.layers.set(RENDER_LAYER_PREVIEWS));
   state.splitLayer.add(root);
 
-  const outlinePoints = splitCutOutlinePoints(state, plane, selectedIds);
+  // The further planes of a cut into more pieces, each drawn as the first one, without the arrow.
+  plane.others?.forEach((other) => {
+    const { center: otherCenter, u: otherU, v: otherV, width: otherWidth, height: otherHeight } = other.preview;
+    const group = new THREE.Group();
+    group.name = "SplitPiecePlane";
+    group.position.set(...otherCenter);
+    group.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(
+      new THREE.Vector3(...otherU),
+      new THREE.Vector3(...otherV),
+      new THREE.Vector3(...other.normal).normalize(),
+    ));
+    const otherSurface = new THREE.Mesh(new THREE.PlaneGeometry(otherWidth, otherHeight), surface.material);
+    otherSurface.renderOrder = 900;
+    const otherBorderGeometry = new THREE.EdgesGeometry(otherSurface.geometry);
+    const otherBorderBehind = new THREE.LineSegments(otherBorderGeometry, borderBehind.material);
+    otherBorderBehind.renderOrder = 900;
+    const otherBorder = new THREE.LineSegments(otherBorderGeometry, border.material);
+    otherBorder.renderOrder = 901;
+    group.add(otherSurface, otherBorderBehind, otherBorder);
+    group.traverse((child) => child.layers.set(RENDER_LAYER_PREVIEWS));
+    state.splitLayer.add(group);
+  });
+
+  const outlinePoints = [plane, ...(plane.others ?? [])].flatMap((each) => splitCutOutlinePoints(state, each, selectedIds));
   if (outlinePoints.length) {
     const outlineGeometry = new THREE.BufferGeometry();
     outlineGeometry.setAttribute("position", new THREE.Float32BufferAttribute(outlinePoints, 3));

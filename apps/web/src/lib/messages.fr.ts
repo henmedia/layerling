@@ -6109,6 +6109,8 @@ export const MESSAGES_FR: Partial<Record<MessageKey, string>> = {
   "split.position": "Position de l'avion",
   "split.positionAria": "Position du plan divisé",
   "split.positionSliderAria": "Curseur de position du plan divisé",
+  "split.pieces": "Morceaux",
+  "split.piecesHelp": "{count} morceaux de même longueur dans la direction du plan, sur toute la sélection, chaque coupe avec les connecteurs ci-dessous. La position du plan n'est pas utilisée ; une face choisie ne donne que la direction.",
   "split.positionValue": "{value} {unit}",
   "split.pickFace": "Choisir un visage",
   "split.pickFaceHint": "Choisir une face : cliquez sur une face pour y poser le plan",

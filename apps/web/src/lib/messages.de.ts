@@ -6130,6 +6130,8 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "split.position": "Ebenenlage",
   "split.positionAria": "Lage der Teilungsebene",
   "split.positionSliderAria": "Schieberegler für die Lage der Teilungsebene",
+  "split.pieces": "Stücke",
+  "split.piecesHelp": "{count} gleich lange Stücke in Richtung der Ebene, über die ganze Auswahl, jeder Schnitt mit den Verbindern darunter. Die Ebenenlage gilt dabei nicht; eine gewählte Fläche setzt nur die Richtung.",
   "split.positionValue": "{value} {unit}",
   "split.pickFace": "Fläche wählen",
   "split.pickFaceHint": "Fläche wählen: eine Fläche anklicken, um die Ebene darauf zu legen",

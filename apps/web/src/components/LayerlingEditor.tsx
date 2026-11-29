@@ -160,7 +160,7 @@ import { plateDisplayLabel, useBuildPlates } from "@/components/workplane/useBui
 import { zipSync } from "fflate";
 import { PlateBar } from "@/components/workplane/PlateBar";
 import { SplitPanel, type SplitConnectorPreviewState, type SplitMode, type SplitWorkplaneDirection } from "./workplane/SplitPanel";
-import { NO_SPLIT_ROTATION, modelSplitPlane, snapSplitPositionToVertices, splitOrientationForNormal, splitPositionAlongWorkplane, splitAxisFromLabel, splitAxisLabel, splitRotationAxes, type SplitRotation } from "@/lib/modelSplit";
+import { MAX_SPLIT_PIECES, NO_SPLIT_ROTATION, clampSplitPieces, modelSplitPieces, modelSplitPlane, snapSplitPositionToVertices, splitOrientationForNormal, splitPositionAlongWorkplane, splitAxisFromLabel, splitAxisLabel, splitRotationAxes, type SplitRotation } from "@/lib/modelSplit";
 import { connectorHoleRadius, filamentDowelLength, filamentDowels, normalizeSplitConnectorOptions, splitConnectorDefaults, splitMagnetPocket, DOWEL_FILAMENT_DIAMETER, SPLIT_CONNECTOR_KINDS, type SplitConnectorOptions } from "@/lib/splitConnectors";
 import { AttachmentViewer } from "./workplane/AttachmentViewer";
 import { GuideModal } from "./workplane/GuideModal";
@@ -332,7 +332,7 @@ import { roundedAlignedValue } from "@/lib/alignRounding";
 import { buildSketchLoftFromSelection, canSketchLoft } from "@/lib/sketchLoft";
 import { alignBounds, sizeAlignmentState, sizedShapesForSelection } from "@/lib/alignSize";
 import { ALIGN_PLATE_ID, alignPlateShape, distributedShapesForSelection, distributionState, type DistributeProblem, type DistributeResult } from "@/lib/alignDistribute";
-import { cloneAsGroupChild, meshDataToManifoldMesh, shapeToManifoldSolid, withClosedHolesNote, withConnectorsNote, stretchNotice, stretchLengthLabel, type RebuildStretchedGroup, MAX_STRETCH_LENGTH, DEFAULT_STRETCH_LENGTH, exportBodiesWithLooseHoles, formatSectionOffset, SECTION_SEEN_FROM_KEYS, visibleExportShapes, colorSeparatedExportMeshes, exportColorOrder, disposeManifold, canIntersectShapes, buildIntersectionShapeFromSelection, canHullShapes, buildHullShapeFromSelection, groupedShape, quaternionForShape, rotationFromQuaternion, cleanShapePatch, restoreGroupedChildren, restoreGroupedChildrenForEdges, openEdgesAddedByEdgeTreatment } from "@/lib/editorBooleans";
+import { cloneAsGroupChild, meshDataToManifoldMesh, shapeToManifoldSolid, splitShapesIntoPieces, mergeSplitConnectorPreviews, withClosedHolesNote, withConnectorsNote, stretchNotice, stretchLengthLabel, type RebuildStretchedGroup, MAX_STRETCH_LENGTH, DEFAULT_STRETCH_LENGTH, exportBodiesWithLooseHoles, formatSectionOffset, SECTION_SEEN_FROM_KEYS, visibleExportShapes, colorSeparatedExportMeshes, exportColorOrder, disposeManifold, canIntersectShapes, buildIntersectionShapeFromSelection, canHullShapes, buildHullShapeFromSelection, groupedShape, quaternionForShape, rotationFromQuaternion, cleanShapePatch, restoreGroupedChildren, restoreGroupedChildrenForEdges, openEdgesAddedByEdgeTreatment } from "@/lib/editorBooleans";
 import { handleViewArrowKey } from "@/lib/viewArrowKeys";
 import { createKeyRepeatBatch } from "@/lib/keyRepeatBatch";
 import { shapeAxisKeyHeld } from "@/lib/shapeAxisKey";
@@ -528,6 +528,8 @@ type SplitSession = {
   /** Cut in two, or make each body longer at the plane by `stretch` mm (Discussions #506, #1569; minus: shorter). */
   mode: SplitMode;
   stretch: number;
+  /** How many pieces Split cuts into, 2 for the one plane (Discussion #2244); more spreads the planes evenly. */
+  pieces: number;
 };
 
 type EdgeModifierComponentPreview = {
@@ -4524,8 +4526,12 @@ export function LayerlingEditor({
   );
   const splitTargetPoints = useMemo(() => splitTargetShapes.flatMap((shape) => meshForShape(shape).vertices), [splitTargetShapes]);
   const splitPlane = useMemo(
-    () => splitSession ? modelSplitPlane(splitTargetPoints, splitSession.axis, splitSession.position, splitSession.rotation) : null,
-    [splitSession?.axis, splitSession?.position, splitSession?.rotation[0], splitSession?.rotation[1], splitTargetPoints],
+    // More than two pieces spread their planes evenly over the selection (Discussion #2244); the position is not used then.
+    () => splitSession
+      ? (splitSession.mode === "split" ? modelSplitPieces(splitTargetPoints, splitSession.axis, splitSession.pieces, splitSession.rotation) : null)
+        ?? modelSplitPlane(splitTargetPoints, splitSession.axis, splitSession.position, splitSession.rotation)
+      : null,
+    [splitSession?.axis, splitSession?.position, splitSession?.rotation[0], splitSession?.rotation[1], splitSession?.mode, splitSession?.pieces, splitTargetPoints],
   );
   // Another tool opening ends a split in progress, without a notice of its own.
   const closeSplit = useCallback(() => {
@@ -8160,6 +8166,7 @@ export function LayerlingEditor({
       connectors: splitConnectorDefaults(getPrinterPlay()),
       mode: "split",
       stretch: DEFAULT_STRETCH_LENGTH,
+      pieces: 2,
     });
     setNotice(t("status.splitReady"));
   }, [refuseLockedSelection, cancelSplit, canSplitSelection, invalidateCadModifierSession, selectedShapes, splitSession, refuseBodyLockedSelection]);
@@ -8229,6 +8236,10 @@ export function LayerlingEditor({
     setNotice(t("status.splitReady"));
   }, [splitTargetPoints]);
 
+  const changeSplitPieces = useCallback((pieces: number) => {
+    setSplitSession((current) => current && !current.busy ? { ...current, pieces: clampSplitPieces(pieces), error: null } : current);
+  }, []);
+
   const changeSplitConnectors = useCallback((patch: Partial<SplitConnectorOptions>) => {
     setSplitSession((current) => current && !current.busy ? { ...current, connectors: normalizeSplitConnectorOptions(patch, current.connectors), error: null } : current);
   }, []);
@@ -8241,7 +8252,7 @@ export function LayerlingEditor({
   const [splitConnectorPreview, setSplitConnectorPreview] = useState<SplitConnectorPreviewState>({ state: "idle" });
   const splitConnectorAbortRef = useRef<AbortController | null>(null);
   const splitConnectorQuestion = splitSession && !splitSession.busy && splitSession.mode === "split" && splitSession.connectors.kind !== "none" && splitPlane
-    ? JSON.stringify([splitSession.connectors, splitPlane.normal, splitPlane.position, splitSession.targetIds, splitSession.sourceFingerprint])
+    ? JSON.stringify([splitSession.connectors, splitPlane.normal, splitPlane.position, splitPlane.others?.map((other) => other.position), splitSession.targetIds, splitSession.sourceFingerprint])
     : "";
   useEffect(() => {
     splitConnectorAbortRef.current?.abort();
@@ -8254,11 +8265,13 @@ export function LayerlingEditor({
     const controller = new AbortController();
     splitConnectorAbortRef.current = controller;
     const { connectors } = splitSession;
-    const plane = { axis: splitPlane.axis, normal: splitPlane.normal, position: splitPlane.position };
+    // Into more pieces, every plane's connectors, added up (Discussion #2244): each plane meets the selection where it
+    // meets the piece it will cut.
+    const planes = [splitPlane, ...(splitPlane.others ?? [])].map((plane) => ({ axis: plane.axis, normal: plane.normal, position: plane.position }));
     const targets = splitTargetShapes;
     const timer = window.setTimeout(() => {
-      previewSplitConnectorsOffThread(targets, plane, connectors, controller.signal).then((preview) => {
-        if (!controller.signal.aborted) setSplitConnectorPreview({ state: "done", ...preview });
+      Promise.all(planes.map((plane) => previewSplitConnectorsOffThread(targets, plane, connectors, controller.signal))).then((previews) => {
+        if (!controller.signal.aborted) setSplitConnectorPreview({ state: "done", ...mergeSplitConnectorPreviews(previews) });
       }, () => {
         if (!controller.signal.aborted) setSplitConnectorPreview({ state: "idle" });
       });
@@ -8349,7 +8362,11 @@ export function LayerlingEditor({
     splitAbortRef.current = splitAbort;
     const stretch = session.mode === "stretch" ? session.stretch : undefined;
     const connectors = stretch !== undefined || session.connectors.kind === "none" ? undefined : session.connectors;
-    const outcome = await splitShapesByPlaneOffThread(splitTargetShapes, plane, () => splitRunRef.current === runId && sourceContextIsCurrent(), splitAbort.signal, connectors, stretch, rebuildStretchedGroupRef.current);
+    const stillCurrent = () => splitRunRef.current === runId && sourceContextIsCurrent();
+    // Into more pieces, one plane after the other, the lowest first, all in one undo step (Discussion #2244).
+    const outcome = stretch === undefined && plane.others?.length
+      ? await splitShapesIntoPieces(splitTargetShapes, [plane, ...plane.others], (targets, next) => splitShapesByPlaneOffThread(targets, next, stillCurrent, splitAbort.signal, connectors, undefined, rebuildStretchedGroupRef.current))
+      : await splitShapesByPlaneOffThread(splitTargetShapes, plane, stillCurrent, splitAbort.signal, connectors, stretch, rebuildStretchedGroupRef.current);
     if (splitRunRef.current !== runId) return;
     if (outcome.status === "stale" || !sourceContextIsCurrent()) {
       splitRunRef.current += 1;
@@ -18970,6 +18987,13 @@ export function LayerlingEditor({
         const stretch = params.stretch === undefined ? undefined : params.stretch as number;
         if (stretch !== undefined && (Math.abs(stretch) < 0.001 || Math.abs(stretch) > MAX_STRETCH_LENGTH)) throw new Error(`stretch must be between -${MAX_STRETCH_LENGTH} and ${MAX_STRETCH_LENGTH} mm, and not 0`);
         if (stretch !== undefined && connectorKind !== "none") throw new Error("A stretch keeps each body whole and takes no connectors - leave out connectors");
+        // Into more pieces of the same length, with the planes spread evenly (Discussion #2244), as the panel's Pieces.
+        if (params.pieces !== undefined && !(typeof params.pieces === "number" && Number.isInteger(params.pieces) && params.pieces >= 2 && params.pieces <= MAX_SPLIT_PIECES)) {
+          throw new Error(`pieces must be a whole number from 2 to ${MAX_SPLIT_PIECES}`);
+        }
+        const pieces = params.pieces === undefined ? 2 : params.pieces as number;
+        if (pieces > 2 && stretch !== undefined) throw new Error("pieces goes with a split, not with stretch");
+        if (pieces > 2 && params.position !== undefined) throw new Error("pieces spreads the planes evenly over the objects - leave out position");
         const connectors = normalizeSplitConnectorOptions({
           dowelBase: params.dowelBase,
           dowelFilament: params.dowelFilament,
@@ -19011,18 +19035,14 @@ export function LayerlingEditor({
         if (requestedPosition !== undefined && (requestedPosition <= range.min || requestedPosition >= range.max)) {
           throw new Error(`position must lie inside the objects, between ${Number(range.min.toFixed(3))} and ${Number(range.max.toFixed(3))}`);
         }
-        const plane = modelSplitPlane(points, axis, requestedPosition, rotation) ?? range;
+        const plane = (pieces > 2 ? modelSplitPieces(points, axis, pieces, rotation) : null) ?? modelSplitPlane(points, axis, requestedPosition, rotation) ?? range;
         const sourceFingerprint = projectShapesFingerprint(currentShapes());
         const sourceProjectId = projectInfoRef.current.projectId;
-        const outcome = await splitShapesByPlaneOffThread(
-          targets,
-          plane,
-          () => projectInfoRef.current.projectId === sourceProjectId && projectShapesFingerprint(currentShapes()) === sourceFingerprint,
-          geometryAbortRef.current?.signal,
-          connectors.kind === "none" ? undefined : connectors,
-          stretch,
-          rebuildStretchedGroupRef.current,
-        );
+        const stillCurrent = () => projectInfoRef.current.projectId === sourceProjectId && projectShapesFingerprint(currentShapes()) === sourceFingerprint;
+        const asked = connectors.kind === "none" ? undefined : connectors;
+        const outcome = plane.others?.length
+          ? await splitShapesIntoPieces(targets, [plane, ...plane.others], (cutTargets, next) => splitShapesByPlaneOffThread(cutTargets, next, stillCurrent, geometryAbortRef.current?.signal, asked, undefined, rebuildStretchedGroupRef.current))
+          : await splitShapesByPlaneOffThread(targets, plane, stillCurrent, geometryAbortRef.current?.signal, asked, stretch, rebuildStretchedGroupRef.current);
         if (outcome.status === "stale") throw new Error("The scene changed while splitting; run the command again");
         if (outcome.status === "failed") throw new Error(t(stretch === undefined ? "split.error.failed" : "split.error.stretchFailed", { name: outcome.shape.name, detail: outcome.error }));
         if (outcome.splitCount === 0) throw new Error("The plane does not cut through any of the objects - move it with position");
@@ -19056,6 +19076,7 @@ export function LayerlingEditor({
           axis: splitAxisLabel(axis).toLowerCase(),
           ...Object.fromEntries(rotationAxes.map((rotationAxis, index) => [`rotation${splitAxisLabel(rotationAxis)}`, rotation[index]])),
           position: plane.position,
+          ...(plane.others?.length ? { pieces, positions: [plane, ...plane.others].map((each) => each.position) } : {}),
           min: plane.min,
           max: plane.max,
           splitIds: [...outcome.replacements.keys()],
@@ -24096,6 +24117,8 @@ export function LayerlingEditor({
           connectorPreview={splitConnectorPreview}
           mode={splitSession.mode}
           stretch={splitSession.stretch}
+          pieces={splitSession.pieces}
+          onPiecesChange={changeSplitPieces}
           onModeChange={(mode) => setSplitSession((current) => current && !current.busy ? { ...current, mode, error: null } : current)}
           onStretchChange={(value) => setSplitSession((current) => current && !current.busy ? { ...current, stretch: Math.max(-MAX_STRETCH_LENGTH, Math.min(MAX_STRETCH_LENGTH, value)), error: null } : current)}
           onPickToggle={toggleSplitPick}

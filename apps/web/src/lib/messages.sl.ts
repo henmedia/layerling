@@ -4687,6 +4687,8 @@ export const MESSAGES_SL: Partial<Record<MessageKey, string>> = {
   "split.position": "Položaj ravnine",
   "split.positionAria": "Položaj ravnine razdelitve",
   "split.positionSliderAria": "Drsnik položaja ravnine razdelitve",
+  "split.pieces": "Kosi",
+  "split.piecesHelp": "{count} enako dolgih kosov v smeri ravnine, čez ves izbor, vsak rez s spojniki spodaj. Lega ravnine se ne uporabi; izbrana ploskev določi le smer.",
   "split.positionValue": "{value} {unit}",
   "split.pickFace": "Izberi ploskev",
   "split.pickFaceHint": "Izberi ploskev: klikni ploskev, da nanjo položiš ravnino",

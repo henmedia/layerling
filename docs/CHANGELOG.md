@@ -6,6 +6,10 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+### Split
+
+- **Split into more pieces at once (Discussion #2244, asked by @mjfvapro-tech):** Split always cut in two, so a part in three or four equal pieces took a split per cut, with the plane's position worked out by hand each time. **Pieces** in the Split panel, 2 to 10, now spreads that many minus one parallel planes evenly along the plane's direction over the whole selection, so 4 on a box 100 mm tall cut level gives four pieces 25 mm tall; the same length means the same distance between the planes, not the same volume. All planes show in the view, without the arrow; the plane position is not used then, and Pick face only sets the direction. The cuts go one after the other from the lowest plane, each with the connectors set (the panel adds up what fits on all cut faces), so a loose dowel is never cut again, and the dowels of the later cuts stand on the first set's floor in a row in front of it. The pieces are named after the body and counted along the plane's direction, "Box (1/4)" to "Box (4/4)", a body only some planes cross gets as many pieces as they make, and one Undo takes the whole split back. MCP: `layerling_split_objects` takes `pieces` and returns the planes' `positions`. Texts in 15 languages, guide chapter 5 in 17 languages and all three SKILL.md. Tests in `splitPieces.test.ts` and `splitPanelConnectors.e2e.ts`.
+
 ### Starting layerling
 
 - **The start shortcut says what its update check found:** "Start layerling" (scripts/start-layerling.cmd, and start-layerling.sh on Linux and macOS) printed a line only when an update came in, so a start without one looked as if it had skipped the check. It now says "layerling is up to date - version 1.183.0", or "layerling was updated from 1.182.1 to 1.183.0" before it installs the dependencies.
