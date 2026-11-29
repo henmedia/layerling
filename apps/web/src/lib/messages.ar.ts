@@ -3661,6 +3661,7 @@ export const MESSAGES_AR: Partial<Record<MessageKey, string>> = {
   "nameTag.cardHint": "الحروف في الأعلى، كل صف أسفلها هو طبقة بلونها الخاص. كل تغيير يظهر على الفور.",
   "nameTag.letterSize": "حجم الحرف",
   "nameTag.letterSizeHint": "ارتفاع الحروف الكبيرة على اللوحة، منظورًا إليها من الأعلى.",
+  "nameTag.finishedWidthHint": "عرض الشارة النهائية عند أوسع نقطة فيها، دون لسان حلقة المفاتيح. تكبر الحروف أو تصغر لتناسبه.",
   "nameTag.layers": "الطبقات",
   "nameTag.addLayer": "إضافة طبقة في الأسفل",
   "nameTag.removeLayer": "إزالة الطبقة السفلى",

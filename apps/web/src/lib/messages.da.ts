@@ -3971,6 +3971,7 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "nameTag.cardHint": "Bogstaverne øverst, hver række nedenunder er ét lag i sin egen farve. Hver ændring vises med det samme.",
   "nameTag.letterSize": "Bogstavstørrelse",
   "nameTag.letterSizeHint": "Hvor høje store bogstaver er på pladen, set fra oven.",
+  "nameTag.finishedWidthHint": "Hvor bred den færdige skilt er på det bredeste sted, uden nøglering-øret. Bogstaverne bliver større eller mindre.",
   "nameTag.layers": "Lag",
   "nameTag.addLayer": "Tilføj et lag forneden",
   "nameTag.removeLayer": "Fjern det nederste lag",

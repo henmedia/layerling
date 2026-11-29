@@ -3646,6 +3646,7 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "nameTag.cardHint": "Bokstäverna överst, varje rad under är ett lager i sin egen färg. Varje ändring syns direkt.",
   "nameTag.letterSize": "Bokstavsstorlek",
   "nameTag.letterSizeHint": "Hur höga de stora bokstäverna är på plattan, sett uppifrån.",
+  "nameTag.finishedWidthHint": "Hur bred den färdiga skylten är på det bredaste stället, utan nyckelringsörat. Bokstäverna blir större eller mindre.",
   "nameTag.layers": "Lager",
   "nameTag.addLayer": "Lägg till ett lager längst ner",
   "nameTag.removeLayer": "Ta bort det nedersta lagret",

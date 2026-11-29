@@ -3575,6 +3575,7 @@ export const MESSAGES_EN = {
   "nameTag.cardHint": "The letters on top, each row below is one layer in its own colour. Every change shows at once.",
   "nameTag.letterSize": "Letter size",
   "nameTag.letterSizeHint": "How tall the capital letters are on the plate, seen from above.",
+  "nameTag.finishedWidthHint": "How wide the finished tag is at its widest point, without the key ring tab. The letters get bigger or smaller to match.",
   "nameTag.layers": "Layers",
   "nameTag.addLayer": "Add a layer at the bottom",
   "nameTag.removeLayer": "Remove the bottom layer",

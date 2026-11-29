@@ -3575,6 +3575,7 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "nameTag.cardHint": "De letters bovenop, elke rij hieronder is één laag in een eigen kleur. Elke wijziging is direct zichtbaar.",
   "nameTag.letterSize": "Lettergrootte",
   "nameTag.letterSizeHint": "Hoe hoog de hoofdletters op het bed zijn, van bovenaf gezien.",
+  "nameTag.finishedWidthHint": "Hoe breed het afgewerkte label is op zijn breedste punt, zonder het sleutelringlipje. De letters worden groter of kleiner.",
   "nameTag.layers": "Lagen",
   "nameTag.addLayer": "Laag onderaan toevoegen",
   "nameTag.removeLayer": "Onderste laag verwijderen",

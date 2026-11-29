@@ -3574,6 +3574,7 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "nameTag.cardHint": "Oben die Buchstaben, jede Zeile darunter ist eine Schicht in eigener Farbe. Jede Änderung siehst du sofort.",
   "nameTag.letterSize": "Buchstabengröße",
   "nameTag.letterSizeHint": "Wie hoch die Großbuchstaben auf der Platte sind, von oben gesehen.",
+  "nameTag.finishedWidthHint": "Wie breit das fertige Schild an seiner breitesten Stelle ist, ohne die Lasche. Die Buchstaben werden entsprechend größer oder kleiner.",
   "nameTag.layers": "Schichten",
   "nameTag.addLayer": "Unten eine Schicht anfügen",
   "nameTag.removeLayer": "Unterste Schicht entfernen",

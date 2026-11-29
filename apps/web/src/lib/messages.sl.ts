@@ -5825,6 +5825,7 @@ export const MESSAGES_SL: Partial<Record<MessageKey, string>> = {
   "nameTag.cardHint": "Črke zgoraj, vsaka vrstica spodaj je ena plast v svoji barvi. Vsaka sprememba se vidi takoj.",
   "nameTag.letterSize": "Velikost črk",
   "nameTag.letterSizeHint": "Kako visoke so velike črke na plošči, gledano od zgoraj.",
+  "nameTag.finishedWidthHint": "Kako široka je dokončana ploščica na najširšem mestu, brez ušesca za obesek. Črke postanejo večje ali manjše.",
   "nameTag.layers": "Plasti",
   "nameTag.addLayer": "Dodaj plast na dnu",
   "nameTag.removeLayer": "Odstrani spodnjo plast",

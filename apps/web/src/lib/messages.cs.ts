@@ -3652,6 +3652,7 @@ export const MESSAGES_CS: Record<MessageKey, string> = {
   "nameTag.cardHint": "Nahoře písmena, každý řádek níže představuje vrstvu ve vlastní barvě. Změny se zobrazují okamžitě.",
   "nameTag.letterSize": "Velikost písmen",
   "nameTag.letterSizeHint": "Výška velkých písmen na podložce při pohledu shora.",
+  "nameTag.finishedWidthHint": "Jak široký je hotový štítek v nejširším místě, bez ouška na klíče. Písmena se tomu přizpůsobí.",
   "nameTag.layers": "Vrstvy",
   "nameTag.addLayer": "Přidat vrstvu dospod",
   "nameTag.removeLayer": "Odebrat spodní vrstvu",

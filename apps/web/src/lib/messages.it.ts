@@ -3639,6 +3639,7 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "nameTag.cardHint": "Le lettere sono in alto; ogni strato sottostante ha un colore proprio. Ogni modifica viene mostrata immediatamente.",
   "nameTag.letterSize": "Dimensione delle lettere",
   "nameTag.letterSizeHint": "Altezza delle lettere maiuscole sulla piastra, viste dall'alto.",
+  "nameTag.finishedWidthHint": "Quanto è larga l'etichetta finita nel punto più largo, senza l'aletta del portachiavi. Le lettere diventano più grandi o più piccole.",
   "nameTag.layers": "Strati",
   "nameTag.addLayer": "Aggiungi uno strato in basso",
   "nameTag.removeLayer": "Rimuovi lo strato inferiore",
