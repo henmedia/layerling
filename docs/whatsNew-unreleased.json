@@ -66,5 +66,19 @@
     "guide": {
       "section": "textLayers"
     }
+  },
+  {
+    "topic": {
+      "de": "Entwürfe öffnen",
+      "en": "Opening designs"
+    },
+    "title": {
+      "de": "Entwürfe mit einem UTF-16-SVG lassen sich wieder öffnen",
+      "en": "Designs with a UTF-16 SVG open again"
+    },
+    "body": {
+      "de": "Manche Programme, etwa CorelDRAW, speichern SVG-Dateien als UTF-16. Steckte eine solche Datei in einem Entwurf, ließ er sich nicht mehr öffnen und meldete „Die Datei ist kein gültiges SVG“, aus der .lyl-Datei, aus dem Browser und aus der Sicherung.\n\nDie Daten waren nicht verloren: Betroffene Entwürfe und Dateien lassen sich jetzt so, wie sie sind, wieder öffnen.",
+      "en": "Some programs, CorelDRAW for one, save SVG files as UTF-16. A design that kept such a file could not be opened again and said the file is not valid SVG, from the .lyl file, from the browser and from a backup alike.\n\nThe data was not lost: affected designs and files open again now, just as they are."
+    }
   }
 ]
