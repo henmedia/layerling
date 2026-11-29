@@ -1,5 +1,120 @@
 [
   {
+    "version": "1.184.0",
+    "items": [
+      {
+        "topic": {
+          "de": "Teilen",
+          "en": "Split"
+        },
+        "title": {
+          "de": "Teilen: in mehrere gleich lange Stücke auf einmal",
+          "en": "Split: into several pieces of the same length at once"
+        },
+        "body": {
+          "de": "Im Teilen-Fenster stellst du bei „Stücke“ ein, in wie viele Teile geteilt werden soll, 2 bis 10. Die Ebenen stehen dann in gleichen Abständen über die ganze Auswahl: 4 bei einem 100 mm hohen Quader ergibt vier 25 mm hohe Stücke.\n\nAlle Ebenen sind in der Ansicht zu sehen, jeder Schnitt bekommt die eingestellten Verbinder, und die Stücke heißen nach dem Körper, zum Beispiel „Quader (1/4)“ bis „Quader (4/4)“. Ein Rückgängig nimmt alles zurück.",
+          "en": "In the Split panel, Pieces sets how many parts to cut into, 2 to 10. The planes then stand evenly spaced across the whole selection: 4 on a box 100 mm tall gives four pieces 25 mm tall.\n\nAll planes show in the view, every cut gets the connectors you set, and the pieces are named after the body, for example \"Box (1/4)\" to \"Box (4/4)\". One Undo takes it all back."
+        },
+        "guide": {
+          "section": "splitting"
+        }
+      },
+      {
+        "topic": {
+          "de": "Gridfinity",
+          "en": "Gridfinity"
+        },
+        "title": {
+          "de": "Gridfinity: Trennwände in geteilten Fächern ziehen",
+          "en": "Gridfinity: drag the walls inside a split compartment"
+        },
+        "body": {
+          "de": "Die Wände zwischen den Teilen eines geteilten Fachs haben jetzt in der Ansicht Griffe wie die Trennwände des Behälters. Ziehst du an einem Griff, verschiebt sich die Wand in Schritten von 0,5 mm, mit Alt von 0,1 mm, und die Teile zeigen ihre Größe, sobald sie groß genug sind; Esc stellt die Wand zurück.\n\nStellst du bei „Teilen quer“ oder „Teilen tief“ eine neue Zahl ein, stehen die Wände in dieser Richtung wieder gleichmäßig.",
+          "en": "The walls between the parts of a split compartment now have grips in the view, as the bin's dividers do. Drag a grip and the wall moves in steps of 0.5 mm, 0.1 mm with Alt, and the parts show their sizes once they are large enough; Esc puts the wall back.\n\nSet a new number under Split across or Split deep and the walls that way are evenly spaced again."
+        },
+        "guide": {
+          "section": "gridfinity"
+        }
+      },
+      {
+        "topic": {
+          "de": "Gridfinity",
+          "en": "Gridfinity"
+        },
+        "title": {
+          "de": "Gridfinity: Platten an ihren halben Zellen verbinden",
+          "en": "Gridfinity: join plates at their half cells"
+        },
+        "body": {
+          "de": "Hat eine Bodenplatte mit halben Zellen an einer Seite genau 21 mm Ausgleich, reicht ihre Reihe halber Zellen dort bis an die Seite der Platte. Mit „Swallowtail“ oder „Clip-Kerben“ bekommt diese Seite jetzt ihre Taschen und Kerben wie eine Seite ohne Ausgleich, in der Mitte der 42-mm-Zellen des Rasters.\n\nSo lässt sie sich mit einer gewöhnlichen Platte oder einer ebensolchen Seite verbinden. Eine Seite mit mehr Ausgleich zeigt wie bisher zur Wand der Schublade und hat keine.",
+          "en": "With half cells on, a baseplate side with exactly 21 mm of padding is filled by its row of half cells right out to the plate's side. With \"Swallowtail\" or \"Clip notches\" on, that side now gets their pockets and notches too, at the middles of the grid's cells, as a side without padding does.\n\nSo it joins a plain plate or another such side. A side with more padding faces the drawer's wall and has none, as before."
+        },
+        "guide": {
+          "section": "gridfinity"
+        }
+      },
+      {
+        "topic": {
+          "de": "Namens- und Icon-Schilder",
+          "en": "Name tags and icon tags"
+        },
+        "title": {
+          "de": "Schilder: eigene Schrift für die Rückseite",
+          "en": "Tags: a font of its own for the back"
+        },
+        "body": {
+          "de": "Unter „Schrift der Rückseite“ wählst du auf der Rückseite eines Namens- oder Icon-Schilds eine eigene Schrift. Beim Namensschild bleibt es bei „Wie die Vorderseite“, bis du eine andere wählst. Eine schlichte Schrift hilft, wenn eine Schreibschrift eine E-Mail-Adresse zu breit macht.\n\nEine einzelne Zeile bleibt jetzt genau in der Mitte und wird kleiner, wenn sie dort nicht passt. Zwei oder mehr Zeilen rücken wie bisher nach oben oder unten.",
+          "en": "Under Font of the back you can pick a font of its own for the back of a name tag or an icon tag. A name tag stays with Same as the front until you pick another one. A plain font helps where a script font makes an e-mail address too wide.\n\nA single line now stays exactly in the middle and is made smaller where it does not fit there. Two or more lines move up or down as before."
+        },
+        "guide": {
+          "section": "textLayers"
+        }
+      },
+      {
+        "topic": {
+          "de": "Importieren und Öffnen",
+          "en": "Importing and opening"
+        },
+        "title": {
+          "de": "Entwürfe mit einem UTF-16-SVG lassen sich wieder öffnen",
+          "en": "Designs with a UTF-16 SVG open again"
+        },
+        "body": {
+          "de": "Manche Programme, etwa CorelDRAW, speichern SVG-Dateien als UTF-16. Steckte eine solche Datei in einem Entwurf, ließ er sich nicht mehr öffnen und meldete „Die Datei ist kein gültiges SVG“, aus der .lyl-Datei, aus dem Browser und aus der Sicherung.\n\nDie Daten waren nicht verloren: Betroffene Entwürfe und Dateien lassen sich jetzt so, wie sie sind, wieder öffnen.",
+          "en": "Some programs, CorelDRAW for one, save SVG files as UTF-16. A design that kept such a file could not be opened again and said the file is not valid SVG, from the .lyl file, from the browser and from a backup alike.\n\nThe data was not lost: affected designs and files open again now, just as they are."
+        }
+      },
+      {
+        "topic": {
+          "de": "Importieren und Öffnen",
+          "en": "Importing and opening"
+        },
+        "title": {
+          "de": "Nachgezeichnete Bilder kommen wieder als Skizzenkörper",
+          "en": "Traced pictures come in as sketch bodies again"
+        },
+        "body": {
+          "de": "Kreuzen sich in einem nachgezeichneten Bild die Umrisse um Haaresbreite, kam das SVG als Netz an, ohne Fülleinstellungen und ohne „In Schichten aufteilen“. Solche Umrisse werden jetzt entwirrt, und es entsteht wieder ein Skizzenkörper. Kommt ein SVG doch als Netz, sagt der Editor es dir.",
+          "en": "When the outlines of a traced picture crossed by a hair, the SVG came in as a mesh, without fill settings and without Make layers. Such outlines are now untangled and you get a sketch body again. When an SVG still comes in as a mesh, the editor tells you."
+        }
+      },
+      {
+        "topic": {
+          "de": "Griffe",
+          "en": "Handles"
+        },
+        "title": {
+          "de": "Die Griffe eines Zylinders markieren den Durchmesser",
+          "en": "A cylinder's handles frame its Diameter"
+        },
+        "body": {
+          "de": "Der orangefarbene Rahmen um das Feld, das ein Griff ändert, fehlte bei Zylinder, Vase und rundem Rohr und saß bei rechtwinklig gedrehten Körpern auf dem falschen Feld. Jetzt steht er immer auf dem Wert, den der Griff ändert.",
+          "en": "The orange frame round the field a handle changes was missing on a cylinder, a vase and a round tube, and sat on the wrong field on bodies turned by right angles. It is now always on the value the handle changes."
+        }
+      }
+    ]
+  },
+  {
     "version": "1.183.0",
     "items": [
       {
