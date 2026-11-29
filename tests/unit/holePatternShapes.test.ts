@@ -11,6 +11,16 @@ function boxTriangles(w: number, h: number, d: number) {
   return Array.from(geometry.getAttribute("position").array as Float32Array);
 }
 
+/** World triangles of a prism standing on y = 0 whose top at `height` is the triangle of `corners` (x, z), wound to look up. */
+function prismTriangles(corners: [number, number][], height: number) {
+  const top = ([x, z]: [number, number]) => [x, height, z];
+  const bottom = ([x, z]: [number, number]) => [x, 0, z];
+  const [a, b, c] = corners;
+  const triangles = [top(a), top(b), top(c), bottom(a), bottom(c), bottom(b)];
+  for (const [p, q] of [[a, b], [b, c], [c, a]]) triangles.push(bottom(p), top(q), top(p), bottom(p), bottom(q), top(q));
+  return triangles.flat();
+}
+
 describe("hole pattern shapes", () => {
   const positions = boxTriangles(100, 60, 20);
   const settings = { ...DEFAULT_HOLE_PATTERN, form: "hexagon" as const, size: 6, spacing: 9, arrangement: "staggered" as const, margin: 4, depth: null };
@@ -64,5 +74,22 @@ describe("hole pattern shapes", () => {
     const sphere = new THREE.SphereGeometry(10, 16, 12).toNonIndexed();
     const curved = readPerforableFace(Array.from(sphere.getAttribute("position").array as Float32Array), { x: 0, y: 10, z: 0 }, { x: 0, y: 1, z: 0 });
     expect(curved.ok).toBe(false);
+  });
+
+  it("still takes a facet of one triangle on a curved surface as curved", () => {
+    const ball = new THREE.IcosahedronGeometry(10, 3).toNonIndexed();
+    const positions = Array.from(ball.getAttribute("position").array as Float32Array);
+    const centre = new THREE.Vector3(positions[0] + positions[3] + positions[6], positions[1] + positions[4] + positions[7], positions[2] + positions[5] + positions[8]).divideScalar(3);
+    expect(readPerforableFace(positions, centre, centre.clone().normalize())).toEqual({ ok: false, reason: "curved" });
+  });
+
+  // Issue #2173: two triangular prisms whose tops lie in one plane and meet at one corner, as on the body in the report.
+  it("takes a top of one triangle as a whole face, without the one that touches it at a corner", () => {
+    const wedges = [...prismTriangles([[0, 0], [0, 10], [10, 0]], 5), ...prismTriangles([[0, 0], [0, -10], [-10, 0]], 5)];
+    const read = readPerforableFace(wedges, { x: 3, y: 5, z: 3 }, { x: 0, y: 1, z: 0 });
+    expect(read.ok).toBe(true);
+    if (!read.ok) return;
+    expect(read.face.outline.loops).toHaveLength(1);
+    expect(read.face.outline.loops[0]).toHaveLength(3);
   });
 });
