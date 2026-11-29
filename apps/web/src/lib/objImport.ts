@@ -89,21 +89,6 @@ function orientTriangleToObjNormals(
     : triangle;
 }
 
-function generatedFaceNormals(positions: readonly number[]) {
-  const normals: number[] = [];
-  for (let index = 0; index + 8 < positions.length; index += 9) {
-    const a = new THREE.Vector3(positions[index], positions[index + 1], positions[index + 2]);
-    const b = new THREE.Vector3(positions[index + 3], positions[index + 4], positions[index + 5]);
-    const c = new THREE.Vector3(positions[index + 6], positions[index + 7], positions[index + 8]);
-    const normal = new THREE.Vector3()
-      .subVectors(b, a)
-      .cross(new THREE.Vector3().subVectors(c, a));
-    if (normal.lengthSq() > 1e-20) normal.normalize();
-    for (let vertex = 0; vertex < 3; vertex += 1) normals.push(normal.x, normal.y, normal.z);
-  }
-  return normals;
-}
-
 function objShapeName(fileName: string) {
   return fileName.replace(/\.[^.]+$/, "") || "Imported OBJ";
 }
@@ -154,9 +139,9 @@ function importedObjShapeFromTriangles(
     );
   }
 
-  const normals = rawNormals?.length === rawPositions.length
-    ? [...rawNormals]
-    : generatedFaceNormals(rawPositions);
+  // The file's own normals, when every corner has one. Without them none are kept, as for an STL: the view works
+  // out the same flat ones, and three more numbers per corner would only fill the memory and the saved design.
+  const normals = rawNormals?.length === rawPositions.length ? rawNormals : undefined;
   const width = reportedMeshExtent(sizeX);
   const height = reportedMeshExtent(sizeY);
   const depth = reportedMeshExtent(sizeZ);
@@ -177,7 +162,7 @@ function importedObjShapeFromTriangles(
     rotationZ: 0,
     importedMesh: {
       positions,
-      normals,
+      ...(normals ? { normals } : {}),
       baseWidth: width,
       baseDepth: depth,
       baseHeight: height,
