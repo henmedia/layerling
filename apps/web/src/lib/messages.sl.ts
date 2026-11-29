@@ -5853,6 +5853,8 @@ export const MESSAGES_SL: Partial<Record<MessageKey, string>> = {
   "tagBack.fillHint": "Črke se zapolnijo s to barvo v ravnini s spodnjo stranjo: menjava barve v prvih plasteh tiska.",
   "tagBack.clipped": "Del besedila ne gre na oznako: odreže se 1 mm od roba. Pomagajo manjša višina črk ali krajše vrstice.",
   "tagBack.fitted": "Pomanjšano, da gre na ploščico: višina črk {size} mm.",
+  "tagBack.font": "Pisava zadnje strani",
+  "tagBack.fontSame": "Enaka kot na sprednji strani",
   "nameTag.flushDepth": "Globina intarzije",
   "nameTag.flushDepthHint": "Priporočeno: 0,8 mm (štiri plasti po 0,2 mm) pri PLA – takrat temna barva običajno ne presveti več skozi svetlo. Bolj prosojen filament (PETG, nekatere bele) potrebuje več: natisni preizkus.",
   "nameTag.flushHint": "Vse barve se končajo v eni ravni ploskvi: natisni jo z licem navzdol na podlago. Višina spodnje plasti je debelina celotne oznake; višino plasti nad njo določa globina intarzije.",

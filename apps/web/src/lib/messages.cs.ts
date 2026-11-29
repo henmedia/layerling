@@ -3680,6 +3680,8 @@ export const MESSAGES_CS: Record<MessageKey, string> = {
   "tagBack.fillHint": "Písmena se vyplní touto barvou zároveň se spodní stranou: změna barvy v prvních vrstvách tisku.",
   "tagBack.clipped": "Část textu se nevejde: je oříznuta 1 mm od okraje. Pomůže menší výška písma nebo kratší řádky.",
   "tagBack.fitted": "Zmenšeno, aby se vešlo: výška písma {size} mm.",
+  "tagBack.font": "Písmo zadní strany",
+  "tagBack.fontSame": "Stejné jako na přední straně",
   "nameTag.flushDepth": "Hloubka intarzie",
   "nameTag.flushDepthHint": "Doporučeno: 0,8 mm (čtyři vrstvy po 0,2 mm) u PLA – tam tmavá barva obvykle už neprosvítá světlou. Průsvitnější filament (PETG, některé bílé) potřebuje víc: vytiskni zkoušku.",
   "nameTag.flushHint": "Všechny barvy končí v jedné rovné ploše: tiskni ji lícem dolů na podložku. Výška spodní vrstvy je tloušťka celé jmenovky; výšku vrstev nad ní dává hloubka intarzie.",

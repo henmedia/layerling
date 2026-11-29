@@ -60,7 +60,7 @@ function backRoom(keep: (section: CrossSection) => CrossSection, region: CrossSe
 
 /**
  * The back text kept inside `room`, and whether some of it was cut off there (the card then says it does not fit).
- * Null when nothing of it is left.
+ * Null when nothing of it is left. `moves`: false for a single line, which is never moved off the middle.
  *
  * The text is centred on the letters' box, but a name tag's outline is not as high everywhere: over small letters its
  * top edge is lower than over capitals, so the first line was cut off while there was room below the last one. Where
@@ -69,9 +69,14 @@ function backRoom(keep: (section: CrossSection) => CrossSection, region: CrossSe
  * tried, so text wider or taller than the room is known not to fit at once. Where it fits nowhere and `most` is set,
  * it goes where clearly more of it stays (its middle within the room's height).
  */
-function backInRoom(keep: (section: CrossSection) => CrossSection, back: CrossSection | null, room: CrossSection, most: boolean): { region: CrossSection | null; clipped: boolean } {
+function backInRoom(keep: (section: CrossSection) => CrossSection, back: CrossSection | null, room: CrossSection, most: boolean, moves: boolean): { region: CrossSection | null; clipped: boolean } {
   if (!back || back.isEmpty()) return { region: null, clipped: false };
   const whole = back.area();
+  // A single line stays exactly in the middle: moved up or down, it plainly looked off-centre. It is made smaller instead.
+  if (moves === false) {
+    const inside = keep(back.intersect(room));
+    return { region: inside.area() > 0 ? inside : null, clipped: inside.area() < whole * 0.995 };
+  }
   const inRoom = (dz: number) => keep(keep(dz ? back.translate([0, dz]) : back).intersect(room));
   const centred = inRoom(0);
   const centredKept = centred.area();
@@ -139,27 +144,28 @@ export type BackInside = { region: CrossSection | null; clipped: boolean; size?:
  */
 export function fittedBackInside(runtime: ManifoldToplevel, keep: (section: CrossSection) => CrossSection, back: TagBack, middle: { x: number; z: number }, plate: CrossSection): BackInside {
   const room = backRoom(keep, plate);
+  const moves = tagBackLines(back.text).length > 1;
   const text = (tenths: number) => tagBackRegion(runtime, keep, { ...back, size: tenths / 10 }, middle);
   const askedText = tagBackRegion(runtime, keep, back, middle);
-  const asked = backInRoom(keep, askedText, room, false);
+  const asked = backInRoom(keep, askedText, room, false, moves);
   const top = Math.floor(back.size * 10 + 1e-6);
   const floor = Math.min(top, Math.round(MIN_FITTED_BACK_SIZE * 10));
   if (!asked.clipped) return asked;
-  if (floor >= top || !askedText) return backInRoom(keep, askedText, room, true);
+  if (floor >= top || !askedText) return backInRoom(keep, askedText, room, true, moves);
   // The box grows with the letter height: no larger than where it would just fit the room's box.
   const box = askedText.bounds();
   const roomBox = room.bounds();
   const scale = Math.min((roomBox.max[0] - roomBox.min[0]) / (box.max[0] - box.min[0]), (roomBox.max[1] - roomBox.min[1]) / (box.max[1] - box.min[1]));
   let high = Math.min(back.size * 10 > top ? top + 1 : top, Math.floor(back.size * 10 * scale) + 2);
-  if (high <= floor) return { ...backInRoom(keep, text(floor), room, true), size: floor / 10 };
-  const smallest = backInRoom(keep, text(floor), room, false);
-  if (smallest.clipped) return { ...backInRoom(keep, text(floor), room, true), size: floor / 10 };
+  if (high <= floor) return { ...backInRoom(keep, text(floor), room, true, moves), size: floor / 10 };
+  const smallest = backInRoom(keep, text(floor), room, false, moves);
+  if (smallest.clipped) return { ...backInRoom(keep, text(floor), room, true, moves), size: floor / 10 };
   // Fits at `low`, not at `high`: halved until they meet.
   let low = floor;
   let fits = smallest;
   while (high - low > 1) {
     const tenths = Math.floor((low + high) / 2);
-    const tried = backInRoom(keep, text(tenths), room, false);
+    const tried = backInRoom(keep, text(tenths), room, false, moves);
     if (tried.clipped) {
       high = tenths;
     } else {
@@ -189,11 +195,15 @@ export function normalizeTagBack(value: unknown): TagBack | undefined {
   const size = Number(raw.size);
   const depth = Number(raw.depth);
   const fill = typeof raw.fill === "string" && /^#[0-9a-f]{6}$/i.test(raw.fill) ? raw.fill.toLowerCase() : undefined;
+  const ownFont = typeof raw.ownFont === "string" && raw.ownFont ? raw.ownFont : undefined;
+  const font = ownFont ?? (typeof raw.font === "string" && raw.font ? raw.font : undefined);
   return {
     text,
     size: round(Number.isFinite(size) ? Math.min(MAX_BACK_SIZE, Math.max(MIN_BACK_SIZE, size)) : DEFAULT_BACK_SIZE),
     depth: round(Number.isFinite(depth) ? Math.min(MAX_BACK_DEPTH, Math.max(MIN_BACK_DEPTH, depth)) : DEFAULT_BACK_DEPTH),
-    ...(typeof raw.font === "string" && raw.font ? { font: raw.font } : {}),
+    // The font the back was picked in wins over the tag's (ownFont); without one the tag's, or the usual, is used.
+    ...(font ? { font } : {}),
+    ...(ownFont ? { ownFont } : {}),
     ...(fill ? { fill } : {}),
     ...(raw.clipped === true ? { clipped: true } : {}),
     ...(typeof raw.fitted === "number" && Number.isFinite(raw.fitted) && raw.fitted >= MIN_BACK_SIZE && raw.fitted < size ? { fitted: round(raw.fitted) } : {}),
@@ -226,6 +236,7 @@ export function tagBackArgument(value: unknown, current: TagBack | null): { back
     size: raw.size ?? current?.size ?? DEFAULT_BACK_SIZE,
     depth: raw.depth ?? current?.depth ?? DEFAULT_BACK_DEPTH,
     ...(current?.font ? { font: current.font } : {}),
+    ...(current?.ownFont ? { ownFont: current.ownFont } : {}),
     ...(fill ? { fill } : {}),
   });
   return { back: back ?? null };

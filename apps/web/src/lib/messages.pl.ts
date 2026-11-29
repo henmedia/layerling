@@ -3568,6 +3568,8 @@ export const MESSAGES_PL: Partial<Record<MessageKey, string>> = {
   "tagBack.fillHint": "Litery są wypełnione tym kolorem równo ze spodem: zmiana koloru w pierwszych warstwach wydruku.",
   "tagBack.clipped": "Część tekstu się nie mieści: zostaje ucięta 1 mm od krawędzi. Pomoże mniejsza wysokość liter lub krótsze wiersze.",
   "tagBack.fitted": "Zmniejszono, aby się zmieścił: wysokość liter {size} mm.",
+  "tagBack.font": "Czcionka tyłu",
+  "tagBack.fontSame": "Taka jak z przodu",
   "nameTag.flushDepth": "Głębokość intarsji",
   "nameTag.flushDepthHint": "Zalecane: 0,8 mm (cztery warstwy po 0,2 mm) dla PLA - wtedy ciemny kolor zwykle nie prześwituje już przez jasny. Bardziej półprzezroczysty filament (PETG, niektóre biele) potrzebuje więcej: wydrukuj próbkę.",
   "nameTag.flushHint": "Wszystkie kolory kończą się na jednej płaskiej powierzchni: drukuj ją stroną do płyty. Wysokość dolnej warstwy to grubość całej zawieszki; wysokość warstw nad nią wyznacza głębokość intarsji.",

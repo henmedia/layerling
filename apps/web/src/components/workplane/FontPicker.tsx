@@ -129,7 +129,7 @@ export function FontPicker({
   }, [options]);
 
   const words = (option: FontPickerOption) => (sample.trim() ? sample : option.label);
-  const isFont = (option: FontPickerOption) => option.value !== FONT_MANAGER_OPTION;
+  const isFont = (option: FontPickerOption) => option.value !== FONT_MANAGER_OPTION && option.value !== "";
 
   const onKeyDown = (event: React.KeyboardEvent) => {
     // The editor listens for keys on the window: while this list is in use they stop here.

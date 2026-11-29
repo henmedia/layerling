@@ -3602,6 +3602,8 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "tagBack.fillHint": "Die Buchstaben werden bündig mit der Unterseite in dieser Farbe gefüllt: ein Farbwechsel in den ersten Druckschichten.",
   "tagBack.clipped": "Ein Teil des Textes passt nicht: Er wird 1 mm vor dem Rand abgeschnitten. Eine kleinere Buchstabenhöhe oder kürzere Zeilen helfen.",
   "tagBack.fitted": "Verkleinert, damit er passt: {size} mm Buchstabenhöhe.",
+  "tagBack.font": "Schrift der Rückseite",
+  "tagBack.fontSame": "Wie die Vorderseite",
   "nameTag.flushDepth": "Intarsientiefe",
   "nameTag.flushDepthHint": "Empfohlen: 0,8 mm (vier Lagen zu 0,2 mm) bei PLA - dann scheint eine dunkle Farbe meist nicht mehr durch eine helle. Durchscheinenderes Filament (PETG, manche Weißtöne) braucht mehr: einen Test drucken.",
   "nameTag.flushHint": "Alle Farben enden in einer ebenen Fläche: mit dieser Seite nach unten auf die Platte drucken. Die Höhe der untersten Schicht ist die Dicke des ganzen Schilds; die Höhe der Schichten darüber gibt die Intarsientiefe.",

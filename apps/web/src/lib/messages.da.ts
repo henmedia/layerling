@@ -3999,6 +3999,8 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "tagBack.fillHint": "Bogstaverne fyldes i plan med undersiden i denne farve: et farveskift i de første lag af printet.",
   "tagBack.clipped": "Noget af teksten passer ikke: den skæres af 1 mm inden for kanten. En mindre bogstavhøjde eller kortere linjer hjælper.",
   "tagBack.fitted": "Gjort mindre, så den passer: bogstavhøjde {size} mm.",
+  "tagBack.font": "Skrifttype på bagsiden",
+  "tagBack.fontSame": "Samme som forsiden",
   "nameTag.flushDepth": "Intarsiadybde",
   "nameTag.flushDepthHint": "Anbefalet: 0,8 mm (fire lag à 0,2 mm) til PLA - så skinner en mørk farve som regel ikke længere igennem en lys. Et mere gennemsigtigt filament (PETG, nogle hvide) kræver mere: print en test.",
   "nameTag.flushHint": "Alle farver ender i én plan flade: print med denne side ned mod pladen. Højden på det nederste lag er tykkelsen på hele skiltet; højden på lagene over det bestemmes af intarsiadybden.",
