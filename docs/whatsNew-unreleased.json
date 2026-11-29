@@ -6,11 +6,13 @@
     },
     "title": {
       "de": "Das passende Feld rechts wird eingerahmt",
-      "en": "The matching field on the right is framed"
+      "en": "The matching field on the right is framed",
+      "da": "Det tilhørende felt får en orange ramme"
     },
     "body": {
       "de": "Zeigst du auf einen Anfasser oder eine Zahl an der Form, ziehst daran oder tippst darin, bekommt das passende Feld rechts in den Eigenschaften einen orangen Rahmen: die Höhe für den Anfasser oben, Länge und Breite für eine Ecke, Z für den Hebepfeil, die Drehung für einen gebogenen Pfeil. So siehst du sofort, welchen Wert du änderst.\n\nGreifst du den Anfasser, rollt die Leiste zu dem Feld.",
-      "en": "Point at a handle or a number on the shape, drag it or type in it, and the matching field in the properties on the right gets an orange frame: the height for the handle on top, length and width for a corner, Z for the lift arrow, the turn for a curved arrow. So you see at once which value you are changing.\n\nWhen you take the handle, the panel scrolls to the field."
+      "en": "Point at a handle or a number on the shape, drag it or type in it, and the matching field in the properties on the right gets an orange frame: the height for the handle on top, length and width for a corner, Z for the lift arrow, the turn for a curved arrow. So you see at once which value you are changing.\n\nWhen you take the handle, the panel scrolls to the field.",
+      "da": "Mens du peger på et håndtag eller et tal på formen, trækker i det eller skriver i det, får det tilhørende felt i egenskaberne til højre en orange ramme: højden for håndtaget oven på, længden og bredden for et hjørne, Z for pilen over og drejningen for de buede pile. Så ser du med det samme, hvilken værdi du er ved at ændre.\n\nNår du tager fat i håndtaget, ruller panelen hen til feltet."
     },
     "guide": {
       "chapter": "shapes"
@@ -23,11 +25,13 @@
     },
     "title": {
       "de": "Schnittansicht: Oben und Unten",
-      "en": "Section view: Top and Bottom"
+      "en": "Section view: Top and Bottom",
+      "da": "Snitvisning: Top og Bund"
     },
     "body": {
       "de": "Neben der Position der Schnittansicht stehen zwei neue Knöpfe: „Oben“ legt die Ebene knapp unter die Oberkante der Auswahl, „Unten“ knapp über die Unterkante, ohne Auswahl des ganzen Entwurfs. So misst du genau an einem Rand, ohne die Regler zu schieben.\n\nBei X und Y heißen sie „Max“ und „Min“.",
-      "en": "Beside the position in the section view there are two new buttons: \"Top\" puts the plane just under the top of the selection, \"Bottom\" just over its bottom, or of the whole design if nothing is selected. So you can measure right at a rim without dragging the sliders.\n\nOn X and Y they read \"Max\" and \"Min\"."
+      "en": "Beside the position in the section view there are two new buttons: \"Top\" puts the plane just under the top of the selection, \"Bottom\" just over its bottom, or of the whole design if nothing is selected. So you can measure right at a rim without dragging the sliders.\n\nOn X and Y they read \"Max\" and \"Min\".",
+      "da": "Ved positionen i snitvisningen er der nu to nye knapper: \"Top\" lægger planet lige inden for toppen af markeringen, \"Bund\" lige inden for bunden, eller af hele designet, hvis intet er markeret. Så kan du måle lige ved en kant uden at trække i skyderne.\n\nPå X og Y hedder de \"Maks\" og \"Min\"."
     },
     "guide": {
       "chapter": "view"
@@ -40,11 +44,13 @@
     },
     "title": {
       "de": "Neu: Skizze aus Umriss",
-      "en": "New: Sketch from outline"
+      "en": "New: Sketch from outline",
+      "da": "Nyt: Skitse fra omrids"
     },
     "body": {
       "de": "Neben „Skizze aus Fläche“ gibt es „Skizze aus Umriss“: Wähle ein oder mehrere Objekte aus und klicke darauf. Ihr ganzer Umriss, gerade auf die Arbeitsebene gesehen, wird eine neue Skizze darauf, mit den Löchern, die ganz durchgehen.\n\nAuf der Platte ist das der Umriss von oben. Für die Ansicht von der Seite lege die Arbeitsebene vorher auf eine Seitenfläche.",
-      "en": "Next to \"Sketch from face\" there is now \"Sketch from outline\": select one or more objects and click it. Their whole outline, seen straight onto the workplane, becomes a new sketch on it, with the holes that go right through.\n\nOn the plate that is the outline from above. For the view from the side, put the workplane on a side face first."
+      "en": "Next to \"Sketch from face\" there is now \"Sketch from outline\": select one or more objects and click it. Their whole outline, seen straight onto the workplane, becomes a new sketch on it, with the holes that go right through.\n\nOn the plate that is the outline from above. For the view from the side, put the workplane on a side face first.",
+      "da": "Ved siden af \"Skitse fra flade\" er der nu \"Skitse fra omrids\": vælg et eller flere objekter og klik på den. Deres hele omrids, set lige ned på arbejdsplanet, bliver en ny skitse på arbejdsplanet, med de huller der går helt igennem.\n\nLigger arbejdsplanet på pladen, er det omridset ovenfra. Læg først arbejdsplanet på en sideflade for at få visningen fra den side."
     },
     "guide": {
       "chapter": "view"
@@ -95,11 +101,13 @@
     },
     "title": {
       "de": "Maßband: Durchmesser bleiben beim Ändern der Bohrung",
-      "en": "Tape measure: diameters stay when a hole is resized"
+      "en": "Tape measure: diameters stay when a hole is resized",
+      "da": "Målebånd: diametre bliver stående, når et hul ændrer størrelse"
     },
     "body": {
       "de": "Wer den Bohrungsdurchmesser einer Gruppe änderte, verlor die Durchmesser-Maße an diesen Löchern. Jetzt wandert so ein Maß auf den neuen Rand und zeigt den neuen Wert, solange die Mitte dieselbe bleibt. Rückgängig führt es wieder zurück.",
-      "en": "Changing a group's hole diameter took the diameter measurements off those holes. Now such a measurement moves to the new edge and shows the new value, as long as the middle stays where it is. Undo takes it back too."
+      "en": "Changing a group's hole diameter took the diameter measurements off those holes. Now such a measurement moves to the new edge and shows the new value, as long as the middle stays where it is. Undo takes it back too.",
+      "da": "At ændre en gruppes huldiameter tog diametermålingerne på de huller væk. Nu flytter en sådan måling med ud til den nye kant og viser den nye værdi, så længe midten bliver, hvor den er. Fortryd tager den også tilbage."
     },
     "guide": {
       "chapter": "measuring"
@@ -112,11 +120,13 @@
     },
     "title": {
       "de": "Magnet-Tasche: das versteckte Gegenstück bleibt erhalten",
-      "en": "Magnet pocket: the hidden partner stays where it was"
+      "en": "Magnet pocket: the hidden partner stays where it was",
+      "da": "Magnetlomme: den skjulte del bliver, hvor den var"
     },
     "body": {
       "de": "War das anliegende Teil versteckt, verschwand es beim Setzen der Taschen aus den versteckten Objekten, und nur sein Loch blieb sichtbar. Jetzt bekommt es seine Tasche und bleibt versteckt. In einem schon betroffenen Entwurf bringt es Gruppierung aufheben am übrig gebliebenen Loch zurück.",
-      "en": "If the part that meets the face was hidden, making the pockets took it out of the hidden objects and left only its hole showing. Now it gets its pocket and stays hidden. In a design that is already affected, Ungroup on the leftover hole brings it back."
+      "en": "If the part that meets the face was hidden, making the pockets took it out of the hidden objects and left only its hole showing. Now it gets its pocket and stays hidden. In a design that is already affected, Ungroup on the leftover hole brings it back.",
+      "da": "Var den del, der lå op ad fladen, skjult, tog lommerne den ud af de skjulte objekter og lod kun dens hul stå tilbage. Nu får den sin lomme og bliver skjult. I et design, der allerede er ramt, henter du den tilbage med \"Opdel gruppe\" på det tilbageblevne hul."
     },
     "guide": {
       "section": "magnetPocket"
