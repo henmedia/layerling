@@ -283,6 +283,7 @@ Mehr dazu: [Exportieren](chapter:dateien-und-speichern#exportieren)
 ### Wie kommen meine Farben in den Slicer?
 
 Exportiere 3MF. Jeder Körper behält seine Farbe, und ein Körper, der in mehreren Farben bemalt ist, trägt die Bemalung auf seinen Flächen. Bambu Studio und OrcaSlicer fragen beim Öffnen, wie die Farben deinen Filamenten zugeordnet werden. Das Exportfenster zeigt die Farben unter {{ui:export.colors.title}}, nummeriert in der Reihenfolge, in der der Slicer daraus die Filamente 1, 2, 3 … macht: Kommen im Druck Farben vertauscht heraus, sieh nach, welches Filament jede Nummer bekommen hat. Zwei fast gleiche Farben werden trotzdem zwei Filamente; {{ui:export.colors.merge}} macht eine daraus.
+Zwei beliebige andere legst du unter {{ui:export.colors.combine}} zusammen: Wähle die Farbe, die wegfällt, und die, zu der sie wird. So verschwindet auch eine Farbe, die du fast überall übermalt hast und deren letzte Krümel trotzdem ein eigenes Filament wurden.
 
 Mehr dazu: [In mehreren Farben bemalen](chapter:formen#in-mehreren-farben-bemalen)
 

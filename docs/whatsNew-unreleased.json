@@ -1,6 +1,23 @@
 [
   {
     "topic": {
+      "de": "Export",
+      "en": "Export"
+    },
+    "title": {
+      "de": "Zwei beliebige Farben zu einer machen",
+      "en": "Make any two colours one"
+    },
+    "body": {
+      "de": "Unter „Farben und Filamente“ im 3MF-Export wählst du jetzt bei „Zwei Farben als eine“ eine Farbe, die wegfällt, und eine, zu der sie wird. Jeder Körper, jedes Teil und jeder Pinselstrich der ersten Farbe bekommt dann die zweite, und der Slicer braucht ein Filament weniger.\n\nDas hilft auch, wenn du eine Farbe fast überall übermalt hast und ein paar übrige Krümel trotzdem ein eigenes Filament werden. Strg+Z nimmt es zurück.",
+      "en": "Under “Colours and filaments” in the 3MF export, “Two colours as one” now lets you pick a colour that goes and the one it becomes. Every body, part and paint stroke in the first colour then takes the second, and the slicer needs one filament fewer.\n\nThis also helps when you painted over a colour almost everywhere and a few specks left over still became a filament of their own. Ctrl+Z takes it back."
+    },
+    "guide": {
+      "section": "exporting"
+    }
+  },
+  {
+    "topic": {
       "de": "Formen",
       "en": "Shapes"
     },
@@ -48,6 +65,23 @@
     },
     "guide": {
       "section": "cameraBar"
+    }
+  },
+  {
+    "topic": {
+      "de": "Ansicht",
+      "en": "View"
+    },
+    "title": {
+      "de": "Die Maßband-Leiste bleibt, wo du sie hinlegst",
+      "en": "The tape measure's buttons stay where you put them"
+    },
+    "body": {
+      "de": "Hattest du die Knöpfe des Maßbands von ihrem Platz weggezogen und danach die Messleiste oder die Ansichtsleiste verschoben, wanderten sie mit und konnten über den Rand der Ansicht rutschen, als wären sie weg. Jetzt bleiben sie stehen. Dasselbe gilt für das Winkellineal und die Schnittansicht.",
+      "en": "If you had dragged the tape measure's buttons away from their place and then moved the measure bar or the view bar, they moved along and could slip past the edge of the view, as if they were gone. Now they stay put. The same goes for the protractor and the section view."
+    },
+    "guide": {
+      "section": "tapeMeasure"
     }
   }
 ]

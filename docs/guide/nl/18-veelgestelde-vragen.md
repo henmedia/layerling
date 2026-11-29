@@ -283,6 +283,7 @@ Meer: [Exporteren](chapter:bestanden-en-opslaan#exporteren)
 ### Hoe komen mijn kleuren in de slicer?
 
 Exporteer 3MF. Elk lichaam houdt zijn kleur, en een lichaam dat in meerdere kleuren is beschilderd, heeft de verf op zijn vlakken. Bambu Studio en OrcaSlicer vragen bij het openen hoe de kleuren aan je filamenten moeten worden gekoppeld. Het exportvenster toont de kleuren onder {{ui:export.colors.title}}, genummerd in de volgorde waarin de slicer er filament 1, 2, 3 … van maakt: komen kleuren in de print verwisseld uit, kijk dan welk filament elk nummer kreeg. Twee bijna gelijke kleuren worden toch twee filamenten; {{ui:export.colors.merge}} maakt er één van.
+Twee willekeurige andere voeg je samen onder {{ui:export.colors.combine}}: kies de kleur die verdwijnt en de kleur die het wordt. Zo verdwijnt ook een kleur die je bijna overal hebt overgeschilderd, maar waarvan de laatste spikkels toch een eigen filament werden.
 
 Meer: [In meerdere kleuren beschilderen](chapter:vormen#in-meerdere-kleuren-beschilderen)
 

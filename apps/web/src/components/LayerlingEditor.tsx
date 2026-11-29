@@ -24200,6 +24200,10 @@ export function LayerlingEditor({
             const { from, to } = mergedColorTarget(shapesRef.current, a, b);
             commitShapes(shapesWithColorReplaced(shapesRef.current, from, to), selectedIds, t("status.exportColorsMerged", { from, to }));
           }}
+          onReplaceExportColor={historyViewState ? undefined : (from, to) => {
+            // Any two colours as one, the first given up for the second (Discussion #2210).
+            commitShapes(shapesWithColorReplaced(shapesRef.current, from, to), selectedIds, t("status.exportColorsMerged", { from, to }));
+          }}
           estimateShapes={exportTargetShapes}
           onEstimatePrint={exportSolidVolumeOffThread}
           onClose={() => setTopPanel(null)}

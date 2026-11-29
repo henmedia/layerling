@@ -20022,6 +20022,24 @@ html[data-theme="dark"] .plate-bar-per-row {
   margin-top: 8px;
 }
 
+.export-color-combine {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+  font-size: 12px;
+}
+
+.export-color-combine select {
+  font-variant-numeric: tabular-nums;
+}
+
+.export-color-combine button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
 html[data-theme="dark"] .plate-bar {
   color: #ede4d4;
   background: rgba(40, 30, 20, 0.97);

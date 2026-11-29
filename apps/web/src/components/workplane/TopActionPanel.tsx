@@ -51,6 +51,7 @@ export function TopActionPanel({
   hiddenCount = 0,
   exportColors = [],
   onMergeExportColors,
+  onReplaceExportColor,
   estimateShapes,
   onEstimatePrint,
   onClose,
@@ -100,6 +101,11 @@ export function TopActionPanel({
   exportColors?: readonly string[];
   /** Makes two colours that look nearly alike one, so they print with one filament; left out where nothing can change. */
   onMergeExportColors?: (a: string, b: string) => void;
+  /**
+   * Gives every body, part and paint stroke of one colour another, any two (Discussion #2210): a leftover of a colour
+   * painted over almost everywhere, a few hidden triangles, still became a filament of its own.
+   */
+  onReplaceExportColor?: (from: string, to: string) => void;
   /** Was exportiert wuerde - daraus Volumen, Gewicht und Filament. */
   estimateShapes: readonly WorkplaneShape[];
   onEstimatePrint: (shapes: readonly WorkplaneShape[]) => Promise<ExportSolidVolume>;
@@ -142,6 +148,8 @@ export function TopActionPanel({
 }) {
   const [serverDesignsOpen, setServerDesignsOpen] = useState(false);
   const [keepSvgPage, setKeepSvgPage] = useState(false);
+  const [combineFrom, setCombineFrom] = useState("");
+  const [combineTo, setCombineTo] = useState("");
   useEffect(() => setKeepSvgPage(readKeepSvgPage()), []);
   const [keepMeshPosition, setKeepMeshPosition] = useState(false);
   const [importColor, setImportColor] = useState(DEFAULT_IMPORT_COLOR);
@@ -710,6 +718,32 @@ export function TopActionPanel({
                   ) : null}
                 </div>
               ))}
+              {onReplaceExportColor ? (
+                <div className="export-color-combine" title={t("export.colors.combineHint")}>
+                  <span>{t("export.colors.combine")}</span>
+                  <select aria-label={t("export.colors.combineFrom")} value={exportColors.includes(combineFrom) ? combineFrom : ""} onChange={(event) => setCombineFrom(event.target.value)}>
+                    <option value="">{t("export.colors.pick")}</option>
+                    {exportColors.map((color, index) => <option key={color} value={color}>{`${index + 1}  ${color}`}</option>)}
+                  </select>
+                  <span aria-hidden="true">→</span>
+                  <select aria-label={t("export.colors.combineTo")} value={exportColors.includes(combineTo) ? combineTo : ""} onChange={(event) => setCombineTo(event.target.value)}>
+                    <option value="">{t("export.colors.pick")}</option>
+                    {exportColors.filter((color) => color !== combineFrom).map((color) => <option key={color} value={color}>{`${exportColors.indexOf(color) + 1}  ${color}`}</option>)}
+                  </select>
+                  <button
+                    type="button"
+                    className="export-select-all-button"
+                    disabled={!exportColors.includes(combineFrom) || !exportColors.includes(combineTo) || combineFrom === combineTo}
+                    onClick={() => {
+                      onReplaceExportColor(combineFrom, combineTo);
+                      setCombineFrom("");
+                      setCombineTo("");
+                    }}
+                  >
+                    {t("export.colors.merge")}
+                  </button>
+                </div>
+              ) : null}
             </section>
           ) : null}
 
