@@ -6,6 +6,17 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+### Textures
+
+- **Surface texture: Topographic (Discussion #1892, wished by @MadManx-TheShit):** A new pattern after the lines of equal height on a map. **Contour lines** raises them, close together on steep ground and wide apart on gentle ground, each the same width everywhere; **Terraces** lays the land itself in eight steps. Line distance and line width are set in the window, and another number under Arrangement gives another landscape; round a cup the lines close without a seam. MCP: `layerling_texture_surface` takes `pattern: "topographic"` and `topoStyle`. Contributed by @marcus040473 in PR #2227.
+- **Surface texture: Siding for model buildings (Discussion #2147, wished by @HarryKilpatrick):** Wooden boards beside Bricks and Half-timbering, level or upright, with board width, overlap (100 % for clapboards, 0 % for flat boards with only a joint), joint width and depth. Level boards begin at the body's bottom. With upright boards a joint can still fall close to a corner. MCP: `sidingBoards`, `sidingLap`, `sidingGap`. Contributed by @marcus040473 in PR #2228.
+
+### Boxes and lids
+
+- **Lid: a screw lid's body flush with its cap (Discussion #2148, wished by @tmorgan003):** The switch **Body flush with the cap** widens the body below the cap to the cap's width, down to its foot, so lid and container close flush; until now that took a tube added by hand. A rounded or narrower foot is filled out to the straight face. It goes with screw lids only, and not together with a tether. MCP: `layerling_make_lid` takes `flushBase`. Contributed by @marcus040473 in PR #2229.
+- **Lid: the slider gets into its rail (Discussion #2170, reported by @PabloJonesUK):** The bump that keeps a slide latch's slider in stood across the mouth of the slot, where the slider's key has to pass. There are now two short bumps, one above and one below the slot, which the slider clicks over; they stand out as far as the slider's play asks for. In an existing design, make the lid again. By @marcus040473 in PR #2225.
+- **Hollow: dividers in a box whose rounded side is open (#2172, reported by @SargeRooster):** A rounded box cut in two, the half lying with its rounded side up and that side left open, could come out with its cavity sealed inside, so Dividers answered that only the top may be open; the next try could work, and the one after that not. The same body is now hollowed the same way every time, with its walls kept under the rounding. By @marcus040473 in PR #2226.
+
 ### Updates
 
 - **A copy on your own computer is told how it updates (asked in the Facebook group):** On a copy started with "Start layerling" or `npm run dev`, the update notice at the top of the start page led to "Release notes & download", where the only thing to download was the source as a zip. It now says that the copy fetches the update by itself and how: close the "layerling server" window and start layerling again with the shortcut. Its link and the one in the footer lead to the frequent question "How does my own copy get updates?", which now also says that the shortcut only reopens a layerling that is still running, and that the window it opens tells whether the update was skipped.
@@ -26,6 +37,7 @@ code still carries it - so a lower number further down is older, not newer.
 ### Translations
 
 - **Arabic guide (PR #2216, by @sevagjb):** 121 headings and the link texts in the frequent questions no longer carry the English title in brackets. The heading anchors now come from the English headings section by section, as in the Chinese guides.
+- **Danish (PR #2224, by @Henrikth12):** Five more release-note cards of the next release in Danish.
 - **Danish (PR #2215, by @Henrikth12):** 26 release-note cards in Danish: those of 1.181.0 and 1.180.1, 11 of 1.180.0 and the two first cards of the next release.
 - **Arabic (PR #2214, by @sevagjb):** The release notes of 1.169.0 to 1.181.0 in Arabic with their topic names, 37 corrections to the interface texts (latch, pin, fillet, shaped pocket, honeycomb and finger scoop, each now with one term), the same terms in chapters 3, 4 and 9 of the guide, and the README.
 

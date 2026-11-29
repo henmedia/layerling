@@ -1,6 +1,91 @@
 [
   {
     "topic": {
+      "de": "Texturen",
+      "en": "Textures"
+    },
+    "title": {
+      "de": "Neue Oberflächentextur: Topografie",
+      "en": "New surface texture: Topographic"
+    },
+    "body": {
+      "de": "Unter „Oberflächentextur“ gibt es das Muster „Topografie“, nach den Höhenlinien einer Landkarte. Bei „Höhenlinien“ stehen die Linien erhaben, eng an steilen und weit an sanften Hängen. Bei „Terrassen“ liegt das Gelände selbst in Stufen.\n\nLinienabstand und Linienbreite stellst du ein, und eine andere Zahl bei „Anordnung“ gibt eine andere Landschaft. Rund um eine Tasse schließen die Linien ohne Naht.",
+      "en": "In \"Surface texture\" there is a new pattern \"Topographic\", after the contour lines of a map. With \"Contour lines\" the lines stand raised, close together on steep ground and wide apart on gentle ground. With \"Terraces\" the land itself lies in steps.\n\nYou set the line distance and the line width, and another number under Arrangement gives another landscape. Round a cup the lines close without a seam."
+    },
+    "guide": {
+      "section": "surfaceTexture"
+    }
+  },
+  {
+    "topic": {
+      "de": "Texturen",
+      "en": "Textures"
+    },
+    "title": {
+      "de": "Neue Oberflächentextur: Holzverkleidung",
+      "en": "New surface texture: Siding"
+    },
+    "body": {
+      "de": "Für Modellhäuser gibt es neben Ziegeln und Fachwerk Bretter, waagerecht oder senkrecht. Brettbreite, Überlappung, Fugenbreite und Tiefe stellst du ein: Bei 100 % Überlappung entstehen Stülpschalungen, bei 0 % flache Bretter mit einer Fuge.\n\nWaagerechte Bretter beginnen unten am Körper. Bei senkrechten kann eine Fuge nah an einer Ecke liegen.",
+      "en": "For model houses there are boards beside bricks and half-timbering, level or upright. You set board width, overlap, joint width and depth: 100 % overlap gives clapboards, 0 % flat boards with a joint.\n\nLevel boards begin at the bottom of the body. With upright ones a joint can fall close to a corner."
+    },
+    "guide": {
+      "section": "surfaceTexture"
+    }
+  },
+  {
+    "topic": {
+      "de": "Kisten und Deckel",
+      "en": "Boxes and lids"
+    },
+    "title": {
+      "de": "Schraubdeckel: Körper bündig zum Deckel",
+      "en": "Screw lid: body flush with the cap"
+    },
+    "body": {
+      "de": "Beim Schraubdeckel gibt es den Haken „Körper bündig zum Deckel“. Der Körper wird dann unterhalb des Deckels so breit wie der Deckel, bis hinunter zum Fuß, und beide schließen bündig ab.\n\nEin abgerundeter oder schmalerer Fuß wird dabei aufgefüllt. Mit einem Halteband geht es nicht zusammen.",
+      "en": "The screw lid has a new switch \"Body flush with the cap\". The body is then widened below the cap to the cap's width, down to its foot, so the two close flush.\n\nA rounded or narrower foot is filled out. It does not go together with a tether."
+    },
+    "guide": {
+      "section": "lid"
+    }
+  },
+  {
+    "topic": {
+      "de": "Kisten und Deckel",
+      "en": "Boxes and lids"
+    },
+    "title": {
+      "de": "Schiebe-Verschluss: der Schieber passt in seine Schiene",
+      "en": "Slide latch: the slider gets into its rail"
+    },
+    "body": {
+      "de": "Die Noppe, die den Schieber halten soll, stand quer vor dem Eingang der Schiene. Jetzt sitzt je eine kleine Noppe über und unter der Nut, und der Schieber rastet darüber ein.\n\nBei einem vorhandenen Entwurf machst du den Deckel neu.",
+      "en": "The bump that keeps the slider in stood across the entrance of the rail. There is now a small bump above and below the slot, and the slider clicks over them.\n\nIn an existing design, make the lid again."
+    },
+    "guide": {
+      "section": "lid"
+    }
+  },
+  {
+    "topic": {
+      "de": "Kisten und Deckel",
+      "en": "Boxes and lids"
+    },
+    "title": {
+      "de": "Aushöhlen: Trennwände bei offener gerundeter Seite",
+      "en": "Hollow: dividers with a rounded side open"
+    },
+    "body": {
+      "de": "Bei einer halbierten, abgerundeten Box mit der Rundung oben meldeten die Trennwände manchmal, nur die Oberseite dürfe offen sein, obwohl sie offen war. Der Körper wird jetzt jedes Mal gleich ausgehöhlt.",
+      "en": "On a rounded box cut in two, with the rounded side up, Dividers sometimes said that only the top may be open although it was. The body is now hollowed the same way every time."
+    },
+    "guide": {
+      "section": "hollowing"
+    }
+  },
+  {
+    "topic": {
       "de": "Formen",
       "en": "Shapes"
     },
