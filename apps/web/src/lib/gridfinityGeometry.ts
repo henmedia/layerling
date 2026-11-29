@@ -122,7 +122,9 @@ import type { GridfinityCompartmentLabel, GridfinityCompartmentSplit, Gridfinity
  * whole one is from its 42 mm, against the grid and lined up with it, two to
  * each unit, so a bin on the half-size grid stands in the row or reaches from
  * the grid into it. Where two rows meet, a cell fills the corner; what is left of
- * the padding stays solid outside the row. The half-size grid and these cells
+ * the padding stays solid outside the row. With exactly 21 mm the row reaches
+ * the plate's side, which then takes the Swallowtail pockets and clip notches of
+ * a side without padding (Discussion #2236). The half-size grid and these cells
  * are not in the specification.
  *
  * A bin can overhang its grid on any side, out over a baseplate's padding to
@@ -145,22 +147,23 @@ import type { GridfinityCompartmentLabel, GridfinityCompartmentSplit, Gridfinity
  *
  * A baseplate can also stand on a 2.4 mm floor (Swallowtail, #1061), so plates
  * printed side by side click together: under the middle of each cell along a
- * side without padding the floor has half a dovetail pocket, 2 mm deep. Its
- * bottom 0.6 mm is a lip along its sides from where the key's slots begin, 2.5 mm
- * in, growing to 0.2 mm at its end; the seam is open. A printed key, two pocket
- * halves back to back with a slot into each end, smaller by the plate's clearance
- * on every side, is pressed into the pockets across a seam from below and held by
- * the lips. With Corner pockets only (Discussion #1859) only the first and last
- * cell of each side have a pocket. A plate fitted into an outline has none.
+ * side without padding, or whose half cells reach it (Discussion #2236), the
+ * floor has half a dovetail pocket, 2 mm deep. Its bottom 0.6 mm is a lip along
+ * its sides from where the key's slots begin, 2.5 mm in, growing to 0.2 mm at
+ * its end; the seam is open. A printed key, two pocket halves back to back with
+ * a slot into each end, smaller by the plate's clearance on every side, is
+ * pressed into the pockets across a seam from below and held by the lips. With
+ * Corner pockets only (Discussion #1859) only the first and last cell of each
+ * side have a pocket. A plate fitted into an outline has none.
  *
  * A baseplate can also have clip notches, for the wall clips of ostat's
  * Gridfinity Extended baseplates (Connector_Clip, size 10, tolerance 0.1), so
  * plates of either make join: at the middle of each cell along a side without
- * padding the rim is cut away 10.2 mm wide from 0.05 mm under where the
- * socket's wall turns upright, but for a wall 1 mm thick and 1.5 mm tall at the
- * plate's side. Two plates side by side leave a wall of 2 mm there, and the clip,
- * a piece of the rim with a slot for that wall, is pressed over it from above. A
- * plate fitted into an outline has none.
+ * padding, or whose half cells reach it, the rim is cut away 10.2 mm wide from
+ * 0.05 mm under where the socket's wall turns upright, but for a wall 1 mm thick
+ * and 1.5 mm tall at the plate's side. Two plates side by side leave a wall of
+ * 2 mm there, and the clip, a piece of the rim with a slot for that wall, is
+ * pressed over it from above. A plate fitted into an outline has none.
  *
  * The lip's top can be chamfered (#780) as the edge tool would: the chamfer
  * takes its size off the outer wall and off the slope a stacked bin's feet rest
@@ -1151,16 +1154,20 @@ function gridfinityPlanOf(shape: GridfinityShapeFields) {
       }
     }
   }
-  // A Swallowtail pocket at the middle of each cell's side on a side of the plate without padding (#1061).
+  // Half cells (Discussion #2078): not on an outline plate.
+  const halved = type === "baseplate" && !outline && shape.gridfinityHalfCells === true;
+  // A Swallowtail pocket at the middle of each cell's side on a side of the plate without padding (#1061), or whose row of
+  // half cells reaches it (Discussion #2236).
+  const joins = (side: GridfinityWall) => padding[side] === 0 || (halved && padding[side] === HALF_CELL);
   const sideMiddles: GridfinityPocket[] = [];
   // Clip notches at the same places, for ostat's wall clips: not on an outline plate either.
   const clipNotches = type === "baseplate" && !outline && shape.gridfinityClipNotches === true;
   if (swallowtail || clipNotches) {
     cells.forEach((c) => {
-      if (c.j === 0 && padding.back === 0) sideMiddles.push({ side: "back", x: c.x, z: -size.depth / 2 });
-      if (c.j === count.z - 1 && padding.front === 0) sideMiddles.push({ side: "front", x: c.x, z: size.depth / 2 });
-      if (c.i === 0 && padding.left === 0) sideMiddles.push({ side: "left", x: -size.width / 2, z: c.z });
-      if (c.i === count.x - 1 && padding.right === 0) sideMiddles.push({ side: "right", x: size.width / 2, z: c.z });
+      if (c.j === 0 && joins("back")) sideMiddles.push({ side: "back", x: c.x, z: -size.depth / 2 });
+      if (c.j === count.z - 1 && joins("front")) sideMiddles.push({ side: "front", x: c.x, z: size.depth / 2 });
+      if (c.i === 0 && joins("left")) sideMiddles.push({ side: "left", x: -size.width / 2, z: c.z });
+      if (c.i === count.x - 1 && joins("right")) sideMiddles.push({ side: "right", x: size.width / 2, z: c.z });
     });
   }
   // Corner pockets only (Discussion #1859): only under the first and last cell of each side, whose x or z the pockets copy
@@ -1169,9 +1176,8 @@ function gridfinityPlanOf(shape: GridfinityShapeFields) {
   const pockets = !swallowtail ? [] : shape.gridfinitySwallowtailCorners !== true ? sideMiddles
     : sideMiddles.filter(({ side, x, z }) => ends.some((cell) => (side === "back" || side === "front" ? cell.x === x : cell.z === z)));
   const clips = clipNotches ? sideMiddles : [];
-  // Half cells (Discussion #2078): not on an outline plate either.
   const halfCells: GridfinityOutlinePoint[] = [];
-  if (type === "baseplate" && !outline && shape.gridfinityHalfCells === true) {
+  if (halved) {
     const grid = { left: centre.x - (count.x * pitch) / 2, right: centre.x + (count.x * pitch) / 2, back: centre.z - (count.z * pitch) / 2, front: centre.z + (count.z * pitch) / 2 };
     const row = { back: grid.back - HALF_CELL / 2, front: grid.front + HALF_CELL / 2, left: grid.left - HALF_CELL / 2, right: grid.right + HALF_CELL / 2 };
     const along = (from: number, units: number) => Array.from({ length: 2 * units }, (_, k) => from + HALF_CELL / 2 + k * HALF_CELL);

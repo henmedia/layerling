@@ -32,5 +32,22 @@
     "guide": {
       "section": "gridfinity"
     }
+  },
+  {
+    "topic": {
+      "de": "Gridfinity",
+      "en": "Gridfinity"
+    },
+    "title": {
+      "de": "Gridfinity: Platten an ihren halben Zellen verbinden",
+      "en": "Gridfinity: join plates at their half cells"
+    },
+    "body": {
+      "de": "Hat eine Bodenplatte mit halben Zellen an einer Seite genau 21 mm Ausgleich, reicht ihre Reihe halber Zellen dort bis an die Seite der Platte. Mit „Swallowtail“ oder „Clip-Kerben“ bekommt diese Seite jetzt ihre Taschen und Kerben wie eine Seite ohne Ausgleich, in der Mitte der 42-mm-Zellen des Rasters.\n\nSo lässt sie sich mit einer gewöhnlichen Platte oder einer ebensolchen Seite verbinden. Eine Seite mit mehr Ausgleich zeigt wie bisher zur Wand der Schublade und hat keine.",
+      "en": "With half cells on, a baseplate side with exactly 21 mm of padding is filled by its row of half cells right out to the plate's side. With \"Swallowtail\" or \"Clip notches\" on, that side now gets their pockets and notches too, at the middles of the grid's cells, as a side without padding does.\n\nSo it joins a plain plate or another such side. A side with more padding faces the drawer's wall and has none, as before."
+    },
+    "guide": {
+      "section": "gridfinity"
+    }
   }
 ]
