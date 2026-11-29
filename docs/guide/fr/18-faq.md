@@ -98,7 +98,7 @@ Pour en savoir plus : [La barre de vue](chapter:view-and-workplane#the-view-bar)
 
 ### Quelle est la façon la plus simple de mettre en place une IA ?
 
-Donnez à une IA capable de travailler sur votre ordinateur l'adresse `https://github.com/henmedia/layerling` et demandez-lui d'installer pour vous layerling avec son serveur MCP. Il lui faut un programme tel que l'onglet Code de l'application Claude, Claude Code, Codex, Antigravity, Gemini CLI ou Grok Build. Pour Windows et Mac, le guide donne aussi les étapes une par une.
+Donnez à une IA capable de travailler sur votre ordinateur l'adresse `https://github.com/henmedia/layerling` et demandez-lui d'installer pour vous layerling avec son serveur MCP. Il lui faut un programme tel que l'onglet Code de l'application Claude, Claude Code, Codex, Antigravity ou Grok Build. Pour Windows et Mac, le guide donne aussi les étapes une par une.
 
 Pour en savoir plus : [Pas à pas pour débutants](chapter:ai-with-mcp#pas-a-pas-pour-debutants)
 
@@ -116,9 +116,15 @@ Pour en savoir plus : [Configuration](chapter:ai-with-mcp#configuration)
 
 ### Quelle IA convient, et combien cela coûte-t-il ?
 
-N'importe quel programme qui parle MCP ; le guide décrit Claude, Codex, Gemini, Antigravity et Grok Build. Un chat sur un site web ou dans une application mobile ne peut pas atteindre layerling, car il ne peut rien lancer sur votre ordinateur. layerling lui-même ne coûte rien. Le coût de l'IA dépend de son fournisseur : l'onglet Code de l'application Claude, par exemple, fait partie des abonnements Claude payants.
+N'importe quel programme qui parle MCP ; le guide décrit Claude, Codex, Antigravity et Grok Build. Un chat sur un site web ou dans une application mobile ne peut pas atteindre layerling, car il ne peut rien lancer sur votre ordinateur. layerling lui-même ne coûte rien. Le coût de l'IA dépend de son fournisseur : l'onglet Code de l'application Claude, par exemple, fait partie des abonnements Claude payants.
 
 Pour en savoir plus : [Configuration](chapter:ai-with-mcp#configuration)
+
+### Gemini CLI ne fonctionne plus : que faire ?
+
+Depuis juin 2026, Google ne permet plus aux comptes personnels d'utiliser Gemini CLI. Prenez plutôt Google Antigravity, l'application ou son outil en ligne de commande `agy` : il trouve tout seul la skill de layerling dans le dossier du projet, et le serveur MCP s'inscrit dans sa configuration globale.
+
+Pour en savoir plus : [Antigravity](chapter:ai-with-mcp#antigravity)
 
 ### Comment ma propre copie reçoit-elle les mises à jour ?
 

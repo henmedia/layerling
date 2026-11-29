@@ -9,7 +9,7 @@ Most med odjemalcem z umetno inteligenco in urejevalnikom teče **lokalno na tvo
 
 > **Pomembno:** Most MCP je v razvojnem strežniku, ki ga sam zaženeš na svojem računalniku. Na layerling.com in v namestitvah s statičnim gostovanjem je izklopljen. Kopija, ki jo upravljaš sam, na primer slika Docker na NAS, ga lahko vklopi z dostopnim ključem; glej »Kopija na NAS ali strežniku« spodaj.
 
-> **Najlažje: vprašaj svojo umetno inteligenco.** Svojemu pomočniku z umetno inteligenco daj naslov tega projekta, `https://github.com/henmedia/layerling`, in napiši: »S tabo bi rad gradil 3D-modele v layerlingu prek njegovega strežnika MCP. Prosim, vse nastavi na mojem računalniku.« Prenese in namesti layerling, se sama poveže s strežnikom MCP in ti pove, ko je vse pripravljeno. Za to potrebuješ umetno inteligenco, ki lahko dela na tvojem računalniku, na primer zavihek Code v aplikaciji Claude, Claude Code, Codex, Antigravity, Gemini CLI ali Grok Build; klepet v brskalniku ne more ničesar namestiti. Če ne gre, sledi spodnjim korakom.
+> **Najlažje: vprašaj svojo umetno inteligenco.** Svojemu pomočniku z umetno inteligenco daj naslov tega projekta, `https://github.com/henmedia/layerling`, in napiši: »S tabo bi rad gradil 3D-modele v layerlingu prek njegovega strežnika MCP. Prosim, vse nastavi na mojem računalniku.« Prenese in namesti layerling, se sama poveže s strežnikom MCP in ti pove, ko je vse pripravljeno. Za to potrebuješ umetno inteligenco, ki lahko dela na tvojem računalniku, na primer zavihek Code v aplikaciji Claude, Claude Code, Codex, Antigravity ali Grok Build; klepet v brskalniku ne more ničesar namestiti. Če ne gre, sledi spodnjim korakom.
 
 ## Korak za korakom za začetnike
 
@@ -65,9 +65,9 @@ Claude Desktop ne bere datotek projekta. Strežnik vpiši v njegovo lastno konfi
 
 Veščino iz `docs/skills/layerling-mcp-skill` kopiraj v svojo mapo veščin Codex, strežnik vpiši v svojo konfiguracijo Codex po `docs/mcp/codex-config.example.toml` in Codex znova zaženi.
 
-### Gemini & Antigravity
+### Antigravity
 
-Antigravity samodejno najde veščino delovnega prostora v `.agents/skills/layerling-mcp-skill`. Za Gemini CLI kopiraj veščino iz `docs/skills/layerling-mcp-skill` v svojo globalno mapo veščin (`~/.gemini/skills/`), strežnik dodaj v svoje nastavitve po `docs/mcp/gemini-config.example.json` in odjemalca znova zaženi.
+Google Antigravity (aplikacija in v ukazni vrstici `agy`) sam najde veščino v mapi projekta, v `.agents/skills/layerling-mcp-skill`. Strežnik vpiši v globalne nastavitve Antigravity, `~/.gemini/config/mcp_config.json` (v aplikaciji pod Customizations › Installed › MCP Servers), po predlogi `docs/mcp/antigravity-config.example.json` z absolutno potjo do skripta na tvojem računalniku; datoteke s strežnikom v mapi projekta Antigravity ne prebere. Nato začni nov pogovor, in če se orodja ne pokažejo, Antigravity znova zaženi. Gemini CLI od junija 2026 ne deluje več z osebnimi računi Google; nadomešča ga Antigravity.
 
 ### Grok Build
 

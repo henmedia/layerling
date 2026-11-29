@@ -45,6 +45,10 @@ code still carries it - so a lower number further down is older, not newer.
 
 - **Clipboard and History at the front of the sketch ribbon (Discussion #2233, wished by @BigToyBox):** They stood behind Select; now they stand first, as in the 3D ribbon. Moved behind Shapes in the 3D ribbon's settings, they stay behind Select in the sketch.
 
+### Building with an AI
+
+- **Antigravity instead of Gemini CLI:** Google has switched Gemini CLI off for personal accounts (free, AI Pro and Ultra) since 18 June 2026. The READMEs, the AI chapter of the guide and the skill now describe Google Antigravity, the app and its command-line tool `agy`: it finds the skill in the project folder by itself, and the server goes into its global `~/.gemini/config/mcp_config.json` with an absolute path. Tried with Antigravity 2.26: it reads no server file from the project folder, so the repo ships none. The template is now `docs/mcp/antigravity-config.example.json`, the FAQ answers "Gemini CLI no longer works – what now?", and the Czech, French, Dutch and Russian chapters get the Antigravity section they were missing. Old links to the "Gemini & Antigravity" section still land.
+
 ## 1.182.1
 
 ### Large designs

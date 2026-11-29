@@ -9,7 +9,7 @@ Broen mellem AI-klient og editor kører **lokalt på din computer**. Husk dog: h
 
 > **Vigtigt:** MCP-broen findes i udviklingsserveren som du selv starter på din computer. På layerling.com og i installationer med statisk hosting er den slået fra. En kopi du selv hoster, såsom Docker-imaget på en NAS, kan slå den til med et adgangstoken; se "En kopi på en NAS eller server" nedenunder.
 
-> **Den nemmeste vej: spørg din AI.** Giv din AI-assistent adressen på dette projekt, `https://github.com/henmedia/layerling`, og skriv: "Jeg vil bygge 3D-modeller med dig i layerling gennem dens MCP-server. Sæt venligst det hele op på min computer." Den henter og installerer layerling, forbinder sig selv til MCP-serveren og siger til, når alt er klar. Det kræver en AI, der kan arbejde på din computer, for eksempel fanen Code i Claude-appen, Claude Code, Codex, Antigravity, Gemini CLI eller Grok Build; en chat i browseren kan ikke installere noget. Virker det ikke, så følg trinene nedenfor.
+> **Den nemmeste vej: spørg din AI.** Giv din AI-assistent adressen på dette projekt, `https://github.com/henmedia/layerling`, og skriv: "Jeg vil bygge 3D-modeller med dig i layerling gennem dens MCP-server. Sæt venligst det hele op på min computer." Den henter og installerer layerling, forbinder sig selv til MCP-serveren og siger til, når alt er klar. Det kræver en AI, der kan arbejde på din computer, for eksempel fanen Code i Claude-appen, Claude Code, Codex, Antigravity eller Grok Build; en chat i browseren kan ikke installere noget. Virker det ikke, så følg trinene nedenfor.
 
 ## Trin for trin for begyndere
 
@@ -65,9 +65,9 @@ Claude Desktop læser ikke projektfiler. Indtast serveren i dens egen konfigurat
 
 Kopiér skillen fra `docs/skills/layerling-mcp-skill` ind i din Codex skills-mappe, indtast serveren i din Codex-konfiguration ved hjælp af `docs/mcp/codex-config.example.toml`, og genstart Codex.
 
-### Gemini & Antigravity
+### Antigravity
 
-Antigravity finder automatisk skillen i arbejdsområdet, som ligger i `.agents/skills/layerling-mcp-skill`. Til Gemini CLI kopierer du skillen fra `docs/skills/layerling-mcp-skill` ind i din globale skills-mappe (`~/.gemini/skills/`), tilføjer serveren til dine indstillinger med `docs/mcp/gemini-config.example.json`, og genstarter klienten.
+Google Antigravity (appen, og `agy` på kommandolinjen) finder selv skillen i projektmappen under `.agents/skills/layerling-mcp-skill`. Serveren skriver du ind i Antigravitys globale konfiguration, `~/.gemini/config/mcp_config.json` (i appen under Customizations › Installed › MCP Servers), med `docs/mcp/antigravity-config.example.json` som skabelon og den absolutte sti til scriptet på din computer; en serverfil i projektmappen læser Antigravity ikke. Start derefter en ny samtale, og genstart Antigravity, hvis værktøjerne ikke dukker op. Gemini CLI virker siden juni 2026 ikke længere med private Google-konti; Antigravity afløser det.
 
 ### Grok Build
 

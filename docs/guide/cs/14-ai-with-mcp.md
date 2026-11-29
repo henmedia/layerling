@@ -9,7 +9,7 @@ Most mezi AI klientem a editorem běží **lokálně na vašem počítači**. Co
 
 > **Důležité:** MCP je dostupné ve vývojovém serveru, který si spustíte sami. Na layerling.com a statickém hostingu je vypnuté. Vlastní server, například Docker na NASu, jej může zpřístupnit s přístupovým tokenem; viz část o instalaci na NASu níže.
 
-> **Nejjednodušší cesta: zeptejte se své AI.** Dejte svému AI asistentovi adresu tohoto projektu, `https://github.com/henmedia/layerling`, a napište: „Chci s tebou stavět 3D modely v layerlingu přes jeho MCP server. Prosím, nastav všechno na mém počítači.“ AI stáhne a nainstaluje layerling, sama se připojí k MCP serveru a řekne vám, až bude vše připravené. Potřebujete k tomu AI, která umí pracovat na vašem počítači, například záložku Code v aplikaci Claude, Claude Code, Codex, Antigravity, Gemini CLI nebo Grok Build; chat v prohlížeči nic nainstalovat nemůže. Pokud to nevyjde, postupujte podle kroků níže.
+> **Nejjednodušší cesta: zeptejte se své AI.** Dejte svému AI asistentovi adresu tohoto projektu, `https://github.com/henmedia/layerling`, a napište: „Chci s tebou stavět 3D modely v layerlingu přes jeho MCP server. Prosím, nastav všechno na mém počítači.“ AI stáhne a nainstaluje layerling, sama se připojí k MCP serveru a řekne vám, až bude vše připravené. Potřebujete k tomu AI, která umí pracovat na vašem počítači, například záložku Code v aplikaci Claude, Claude Code, Codex, Antigravity nebo Grok Build; chat v prohlížeči nic nainstalovat nemůže. Pokud to nevyjde, postupujte podle kroků níže.
 
 ## Krok za krokem pro začátečníky
 
@@ -64,6 +64,10 @@ Claude Desktop nečte konfiguraci projektu. Zapište server do jeho vlastní kon
 ### Codex
 
 Zkopírujte dovednost z `docs/skills/layerling-mcp-skill` do složky dovedností Codexu, zaregistrujte server podle `docs/mcp/codex-config.example.toml` a Codex restartujte.
+
+### Antigravity
+
+Google Antigravity (aplikace a v příkazovém řádku `agy`) najde skill ve složce projektu v `.agents/skills/layerling-mcp-skill` sám. Server zapište do globální konfigurace Antigravity, `~/.gemini/config/mcp_config.json` (v aplikaci v Customizations › Installed › MCP Servers), podle šablony `docs/mcp/antigravity-config.example.json` s absolutní cestou ke skriptu na vašem počítači; soubor se serverem ve složce projektu Antigravity nečte. Pak začněte novou konverzaci, a pokud se nástroje neobjeví, Antigravity restartujte. Gemini CLI od června 2026 s osobními účty Google nefunguje; nahrazuje ho Antigravity.
 
 ### Grok Build
 

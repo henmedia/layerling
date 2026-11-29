@@ -98,7 +98,7 @@ Más información: [La barra de vista](chapter:view-and-workplane#the-view-bar)
 
 ### ¿Cuál es la forma más fácil de configurar una IA?
 
-Dale a una IA que pueda trabajar en tu ordenador la dirección `https://github.com/henmedia/layerling` y pídele que instale y configure para ti layerling con su servidor MCP. Necesita un programa como la pestaña Code de la aplicación de Claude, Claude Code, Codex, Antigravity, Gemini CLI o Grok Build. Para Windows y Mac, la guía tiene además los pasos uno por uno.
+Dale a una IA que pueda trabajar en tu ordenador la dirección `https://github.com/henmedia/layerling` y pídele que instale y configure para ti layerling con su servidor MCP. Necesita un programa como la pestaña Code de la aplicación de Claude, Claude Code, Codex, Antigravity o Grok Build. Para Windows y Mac, la guía tiene además los pasos uno por uno.
 
 Más información: [Paso a paso para principiantes](chapter:ai-with-mcp#paso-a-paso-para-principiantes)
 
@@ -116,9 +116,15 @@ Más información: [Configuración](chapter:ai-with-mcp#configuracion)
 
 ### ¿Qué IA sirve y cuánto cuesta?
 
-Cualquier programa que hable MCP; la guía describe Claude, Codex, Gemini, Antigravity y Grok Build. Un chat en una web o en una app del móvil no llega a layerling, porque no puede iniciar nada en tu ordenador. layerling no cuesta nada. Lo que cueste la IA depende de su proveedor: la pestaña Code de la aplicación de Claude, por ejemplo, forma parte de los planes de pago de Claude.
+Cualquier programa que hable MCP; la guía describe Claude, Codex, Antigravity y Grok Build. Un chat en una web o en una app del móvil no llega a layerling, porque no puede iniciar nada en tu ordenador. layerling no cuesta nada. Lo que cueste la IA depende de su proveedor: la pestaña Code de la aplicación de Claude, por ejemplo, forma parte de los planes de pago de Claude.
 
 Más información: [Configuración](chapter:ai-with-mcp#configuracion)
+
+### Gemini CLI ya no funciona: ¿y ahora qué?
+
+Desde junio de 2026, Google ya no deja usar Gemini CLI con cuentas personales. Usa en su lugar Google Antigravity, la aplicación o su herramienta de línea de comandos `agy`: encuentra por sí solo la skill de layerling en la carpeta del proyecto, y el servidor MCP va en su configuración global.
+
+Más información: [Antigravity](chapter:ai-with-mcp#antigravity)
 
 ### ¿Cómo se actualiza mi propia copia?
 

@@ -98,7 +98,7 @@ Meer: [De weergavebalk](chapter:weergave-en-werkvlak#de-weergavebalk)
 
 ### Wat is de makkelijkste manier om een AI in te stellen?
 
-Geef een AI die op je computer kan werken het adres `https://github.com/henmedia/layerling` en vraag haar om layerling met de MCP-server voor je in te stellen. Daarvoor is een programma nodig zoals het tabblad Code van de Claude-app, Claude Code, Codex, Antigravity, Gemini CLI of Grok Build. Voor Windows en Mac staan in de handleiding ook de stappen een voor een.
+Geef een AI die op je computer kan werken het adres `https://github.com/henmedia/layerling` en vraag haar om layerling met de MCP-server voor je in te stellen. Daarvoor is een programma nodig zoals het tabblad Code van de Claude-app, Claude Code, Codex, Antigravity of Grok Build. Voor Windows en Mac staan in de handleiding ook de stappen een voor een.
 
 Meer: [Stap voor stap voor beginners](chapter:ai-met-mcp#stap-voor-stap-voor-beginners)
 
@@ -116,9 +116,15 @@ Meer: [Instellen](chapter:ai-met-mcp#instellen)
 
 ### Welke AI werkt, en wat kost het?
 
-Elk programma dat MCP spreekt; de handleiding beschrijft Claude, Codex, Gemini, Antigravity en Grok Build. Een chat op een website of in een telefoonapp kan layerling niet bereiken, omdat die niets op je computer kan starten. layerling zelf kost niets. Wat de AI kost, bepaalt de aanbieder: het tabblad Code van de Claude-app hoort bijvoorbeeld bij de betaalde Claude-abonnementen.
+Elk programma dat MCP spreekt; de handleiding beschrijft Claude, Codex, Antigravity en Grok Build. Een chat op een website of in een telefoonapp kan layerling niet bereiken, omdat die niets op je computer kan starten. layerling zelf kost niets. Wat de AI kost, bepaalt de aanbieder: het tabblad Code van de Claude-app hoort bijvoorbeeld bij de betaalde Claude-abonnementen.
 
 Meer: [Instellen](chapter:ai-met-mcp#instellen)
+
+### Gemini CLI werkt niet meer – wat nu?
+
+Sinds juni 2026 laat Google persoonlijke accounts Gemini CLI niet meer gebruiken. Neem in plaats daarvan Google Antigravity, de app of het opdrachtregelprogramma `agy`: het vindt de layerling-skill in de projectmap vanzelf, en de MCP-server komt in de globale configuratie.
+
+Meer: [Antigravity](chapter:ai-met-mcp#antigravity)
 
 ### Hoe krijgt mijn eigen kopie updates?
 

@@ -98,7 +98,7 @@ Več: [Vrstica pogleda](chapter:pogled-in-delovna-ravnina#vrstica-pogleda)
 
 ### Kako najlažje nastavim umetno inteligenco?
 
-Umetni inteligenci, ki lahko dela na tvojem računalniku, daj naslov `https://github.com/henmedia/layerling` in jo prosi, naj zate nastavi layerling z njegovim strežnikom MCP. Za to potrebuje program, na primer zavihek Code v aplikaciji Claude, Claude Code, Codex, Antigravity, Gemini CLI ali Grok Build. Za Windows in Mac so v priročniku tudi posamezni koraki.
+Umetni inteligenci, ki lahko dela na tvojem računalniku, daj naslov `https://github.com/henmedia/layerling` in jo prosi, naj zate nastavi layerling z njegovim strežnikom MCP. Za to potrebuje program, na primer zavihek Code v aplikaciji Claude, Claude Code, Codex, Antigravity ali Grok Build. Za Windows in Mac so v priročniku tudi posamezni koraki.
 
 Več: [Korak za korakom za začetnike](chapter:ai-z-mcp#korak-za-korakom-za-zacetnike)
 
@@ -116,9 +116,15 @@ Več: [Nastavitev](chapter:ai-z-mcp#nastavitev)
 
 ### Katera umetna inteligenca deluje in koliko stane?
 
-Vsak program, ki zna MCP; priročnik opisuje Claude, Codex, Gemini, Antigravity in Grok Build. Klepet na spletni strani ali v aplikaciji za telefon ne doseže layerlinga, ker na tvojem računalniku ne more ničesar zagnati. Sam layerling ne stane nič. Koliko stane umetna inteligenca, določa njen ponudnik: zavihek Code v aplikaciji Claude je na primer del plačljivih naročnin Claude.
+Vsak program, ki zna MCP; priročnik opisuje Claude, Codex, Antigravity in Grok Build. Klepet na spletni strani ali v aplikaciji za telefon ne doseže layerlinga, ker na tvojem računalniku ne more ničesar zagnati. Sam layerling ne stane nič. Koliko stane umetna inteligenca, določa njen ponudnik: zavihek Code v aplikaciji Claude je na primer del plačljivih naročnin Claude.
 
 Več: [Nastavitev](chapter:ai-z-mcp#nastavitev)
+
+### Gemini CLI ne deluje več – kaj zdaj?
+
+Od junija 2026 Google osebnim računom ne dovoli več uporabe Gemini CLI. Namesto njega uporabi Google Antigravity, aplikacijo ali njeno orodje za ukazno vrstico `agy`: veščino layerling najde v mapi projekta sam, strežnik MCP pa vpišeš v njegove globalne nastavitve.
+
+Več: [Antigravity](chapter:ai-z-mcp#antigravity)
 
 ### Kako dobi moja lastna kopija posodobitve?
 

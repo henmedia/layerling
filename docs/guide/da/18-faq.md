@@ -98,7 +98,7 @@ Mere: [Visningsbjælken](chapter:view-and-workplane#the-view-bar)
 
 ### Hvad er den nemmeste måde at sætte en AI op på?
 
-Giv en AI, der kan arbejde på din computer, adressen `https://github.com/henmedia/layerling`, og bed den om at sætte layerling op med dets MCP-server for dig. Den skal bruge et program som fanen Code i Claude-appen, Claude Code, Codex, Antigravity, Gemini CLI eller Grok Build. Til Windows og Mac har vejledningen også trinene et for et.
+Giv en AI, der kan arbejde på din computer, adressen `https://github.com/henmedia/layerling`, og bed den om at sætte layerling op med dets MCP-server for dig. Den skal bruge et program som fanen Code i Claude-appen, Claude Code, Codex, Antigravity eller Grok Build. Til Windows og Mac har vejledningen også trinene et for et.
 
 Mere: [Trin for trin for begyndere](chapter:ai-with-mcp#trin-for-trin-for-begyndere)
 
@@ -116,9 +116,15 @@ Mere: [Opsætning](chapter:ai-with-mcp#ops-tning)
 
 ### Hvilken AI virker, og hvad koster det?
 
-Ethvert program, der taler MCP; vejledningen beskriver Claude, Codex, Gemini, Antigravity og Grok Build. En chat på en hjemmeside eller i en mobilapp kan ikke nå layerling, fordi den ikke kan starte noget på din computer. layerling selv koster ikke noget. Hvad AI'en koster, bestemmer dens udbyder: fanen Code i Claude-appen er for eksempel en del af de betalte Claude-abonnementer.
+Ethvert program, der taler MCP; vejledningen beskriver Claude, Codex, Antigravity og Grok Build. En chat på en hjemmeside eller i en mobilapp kan ikke nå layerling, fordi den ikke kan starte noget på din computer. layerling selv koster ikke noget. Hvad AI'en koster, bestemmer dens udbyder: fanen Code i Claude-appen er for eksempel en del af de betalte Claude-abonnementer.
 
 Mere: [Opsætning](chapter:ai-with-mcp#ops-tning)
+
+### Gemini CLI virker ikke længere – hvad nu?
+
+Siden juni 2026 lader Google ikke længere private konti bruge Gemini CLI. Brug i stedet Google Antigravity, appen eller dens kommandolinjeværktøj `agy`: den finder selv layerling-skillen i projektmappen, og MCP-serveren skrives ind i dens globale konfiguration.
+
+Mere: [Antigravity](chapter:ai-with-mcp#antigravity)
 
 ### Hvordan får min egen kopi opdateringer?
 

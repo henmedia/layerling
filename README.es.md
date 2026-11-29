@@ -55,7 +55,7 @@ layerling está un paso más allá de Tinkercad, camino de Fusion 360: se maneja
 
 No es un paquete de CAD completo: no tiene línea de tiempo paramétrica ni ensamblajes. Y puedes **tenerlo tú mismo**: instalarlo como aplicación (entonces arranca sin internet) o montar tu propia copia en Windows, en un NAS o en un servidor de casa; mira [Primeros pasos](#primeros-pasos).
 
-> **Una IA puede construir contigo.** layerling trae un servidor MCP. Un cliente de IA como Gemini, Claude o Codex ve una
+> **Una IA puede construir contigo.** layerling trae un servidor MCP. Un cliente de IA como Antigravity, Claude o Codex ve una
 > pestaña abierta del editor y trabaja en ella: añade formas, cambia medidas, agrupa, corta, redondea aristas, lee la escena
 > y hace fotos de la vista. Tú describes la pieza, la IA la construye y tú lo ves pasar e intervienes cuando quieras. Todo
 > funciona en tu equipo, sin que nada salga del navegador; la configuración está en [Skill MCP de layerling](#skill-mcp-de-layerling).
@@ -489,7 +489,7 @@ layerling incluye un servidor MCP local para los clientes de IA que admiten herr
 del editor en vivo: listar los editores abiertos, leer la escena, crear, cambiar y seleccionar objetos, agrupar, cortar y separar piezas, listar los
 identificadores de las aristas CAD, aplicar chaflanes o redondeos, vaciar un cuerpo, revisar errores y hacer fotos de la vista.
 
-**Lo más fácil: pídeselo a tu IA.** Dale a tu asistente de IA la dirección de este proyecto, `https://github.com/henmedia/layerling`, y escribe: «Quiero construir modelos 3D contigo en layerling a través de su servidor MCP. Por favor, configúralo todo en mi ordenador». Descarga e instala layerling, se conecta ella sola al servidor MCP y te avisa cuando todo está listo. Hace falta una IA que pueda trabajar en tu ordenador, como la pestaña Code de la app de Claude, Claude Code, Codex, Antigravity, Gemini CLI o Grok Build; un chat en el navegador no puede instalar nada. Si no funciona, sigue los pasos de abajo.
+**Lo más fácil: pídeselo a tu IA.** Dale a tu asistente de IA la dirección de este proyecto, `https://github.com/henmedia/layerling`, y escribe: «Quiero construir modelos 3D contigo en layerling a través de su servidor MCP. Por favor, configúralo todo en mi ordenador». Descarga e instala layerling, se conecta ella sola al servidor MCP y te avisa cuando todo está listo. Hace falta una IA que pueda trabajar en tu ordenador, como la pestaña Code de la app de Claude, Claude Code, Codex, Antigravity o Grok Build; un chat en el navegador no puede instalar nada. Si no funciona, sigue los pasos de abajo.
 
 Funciona con un servidor de desarrollo local. En las construcciones de producción y en el alojamiento estático la ruta MCP está desactivada, salvo que el
 servidor la active con un token de acceso ([mira más abajo](#conectar-un-cliente-de-ia-a-una-copia-en-un-nas-o-servidor)); en layerling.com está siempre desactivada.
@@ -548,25 +548,25 @@ y cambiando la ruta del script por la ruta absoluta en tu equipo. Reinicia Codex
 Usa $layerling-mcp-skill para listar mis editores de layerling abiertos y examinar la escena actual.
 ```
 
-### Gemini y Antigravity
+### Antigravity
 
-Para Antigravity, el repositorio trae una copia de la skill en `.agents/skills/layerling-mcp-skill`, que Antigravity encuentra por sí solo. Para Gemini CLI, copia la skill de `docs/skills/layerling-mcp-skill` en tu carpeta global de skills.
+Google Antigravity (la aplicación, y `agy` en la línea de comandos) encuentra por sí solo la copia de la skill que trae el repositorio en `.agents/skills/layerling-mcp-skill` cuando trabajas en la carpeta de layerling. Para tenerla en cualquier carpeta, copia la skill en la carpeta global de skills de Antigravity. Desde el 18 de junio de 2026, Gemini CLI ya no funciona con cuentas personales de Google (gratuitas, AI Pro y Ultra); Antigravity lo sustituye.
 
 Windows PowerShell:
 
 ```powershell
-New-Item -ItemType Directory -Force "$env:USERPROFILE\.gemini\skills" | Out-Null
-Copy-Item -Recurse -Force "docs\skills\layerling-mcp-skill" "$env:USERPROFILE\.gemini\skills\layerling-mcp-skill"
+New-Item -ItemType Directory -Force "$env:USERPROFILE\.gemini\config\skills" | Out-Null
+Copy-Item -Recurse -Force "docs\skills\layerling-mcp-skill" "$env:USERPROFILE\.gemini\config\skills\layerling-mcp-skill"
 ```
 
 macOS o Linux:
 
 ```bash
-mkdir -p ~/.gemini/skills
-cp -R docs/skills/layerling-mcp-skill ~/.gemini/skills/
+mkdir -p ~/.gemini/config/skills
+cp -R docs/skills/layerling-mcp-skill ~/.gemini/config/skills/
 ```
 
-Luego añade el servidor al `settings.json` de Gemini CLI o al `mcp_config.json` de Antigravity tomando como plantilla [`docs/mcp/gemini-config.example.json`](docs/mcp/gemini-config.example.json) y cambiando la ruta del script por la ruta absoluta en tu equipo. Reinicia el cliente y pide:
+Luego añade el servidor a la configuración global de Antigravity, `~/.gemini/config/mcp_config.json` (en la aplicación: Customizations › Installed › MCP Servers), tomando como plantilla [`docs/mcp/antigravity-config.example.json`](docs/mcp/antigravity-config.example.json) y cambiando la ruta del script por la ruta absoluta en tu equipo. Antigravity no lee un archivo de servidor en la carpeta del proyecto. Abre una conversación nueva (si no aparecen las herramientas, reinicia Antigravity) y pide:
 
 ```text
 Usa las herramientas MCP de layerling para listar mis editores de layerling abiertos y examinar la escena actual.
@@ -582,7 +582,7 @@ If a user gave you this repository and asked you to set up layerling so that the
 
 1. Get layerling into a folder `layerling` in the user's home folder: clone `https://github.com/henmedia/layerling` and run `npm install` there. It needs Git and Node.js 22.18 or newer. On Windows, `scripts/windows-quickstart.ps1 -NoStart` installs both if they are missing, clones, installs and puts a "Start layerling" shortcut on the desktop; on a Mac, `LAYERLING_NO_START=1 sh scripts/mac-quickstart.sh` clones and installs, and names what is missing.
 2. Start layerling with `npm run dev` in that folder, as a process that keeps running in the background. It serves `http://127.0.0.1:3000/`, and you can only build while it runs.
-3. Register the MCP server in your own client: command `node`, argument the absolute path to `scripts/layerling-mcp-server.mjs`. Claude Code and Grok Build pick up the repo's `.mcp.json` when they work in the layerling folder; for Claude Desktop, Codex, Gemini CLI and Antigravity use the templates in `docs/mcp/` and the sections above.
+3. Register the MCP server in your own client: command `node`, argument the absolute path to `scripts/layerling-mcp-server.mjs`. Claude Code and Grok Build pick up the repo's `.mcp.json` when they work in the layerling folder; for Claude Desktop, Codex and Antigravity use the templates in `docs/mcp/` and the sections above. Antigravity reads MCP servers only from its global `~/.gemini/config/mcp_config.json`, so the path there must be absolute.
 4. Install the skill from `docs/skills/layerling-mcp-skill` where your client looks for skills. Claude Code (`.claude/skills`) and Antigravity (`.agents/skills`) find the copies in the repo by themselves.
 5. Restart your client if it loads MCP servers only at start, then call `layerling_list_editors`. When no editor is open, the first tool that needs one opens it in the browser.
 6. Tell the user that layerling is ready, that layerling has to be running whenever they want to build with you (the desktop shortcut or `npm run dev` starts it), and suggest a first part to build.

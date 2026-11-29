@@ -9,7 +9,7 @@ Az MI-kliens és a szerkesztő közötti híd **helyben, a számítógépeden** 
 
 > **Fontos:** Az MCP-híd abban a fejlesztői szerverben létezik, amelyet magad indítasz el a számítógépeden. A layerling.com-on és a statikus tárhelyű telepítésekben ki van kapcsolva. Egy magad üzemeltetett példány, például a NAS-on futó Docker-image, hozzáférési tokennel bekapcsolhatja; lásd lent az „Egy példány NAS-on vagy szerveren” részt.
 
-> **A legegyszerűbb: kérd meg az MI-det.** Add meg az MI-asszisztensednek ennek a projektnek a címét, `https://github.com/henmedia/layerling`, és írd: „Veled szeretnék 3D-modelleket építeni a layerlingben az MCP-szerverén keresztül. Kérlek, állíts be mindent a számítógépemen.” Letölti és telepíti a layerlinget, maga csatlakozik az MCP-szerverhez, és szól, ha minden kész. Ehhez olyan MI kell, amely a számítógépeden tud dolgozni, például a Claude alkalmazás Code lapja, a Claude Code, a Codex, az Antigravity, a Gemini CLI vagy a Grok Build; egy böngészőbeli chat semmit sem tud telepíteni. Ha nem sikerül, kövesd az alábbi lépéseket.
+> **A legegyszerűbb: kérd meg az MI-det.** Add meg az MI-asszisztensednek ennek a projektnek a címét, `https://github.com/henmedia/layerling`, és írd: „Veled szeretnék 3D-modelleket építeni a layerlingben az MCP-szerverén keresztül. Kérlek, állíts be mindent a számítógépemen.” Letölti és telepíti a layerlinget, maga csatlakozik az MCP-szerverhez, és szól, ha minden kész. Ehhez olyan MI kell, amely a számítógépeden tud dolgozni, például a Claude alkalmazás Code lapja, a Claude Code, a Codex, az Antigravity vagy a Grok Build; egy böngészőbeli chat semmit sem tud telepíteni. Ha nem sikerül, kövesd az alábbi lépéseket.
 
 ## Lépésről lépésre kezdőknek
 
@@ -65,9 +65,9 @@ A Claude Desktop nem olvassa a projektfájlokat. Add meg a szervert a saját kon
 
 Másold a skillt a `docs/skills/layerling-mcp-skill` mappából a Codex skills mappájába, add meg a szervert a Codex konfigurációjában a `docs/mcp/codex-config.example.toml` alapján, és indítsd újra a Codexet.
 
-### Gemini & Antigravity
+### Antigravity
 
-Az Antigravity magától megtalálja a munkaterület skilljét a `.agents/skills/layerling-mcp-skill` mappában. A Gemini CLI-hez másold a skillt a `docs/skills/layerling-mcp-skill` mappából a globális skills mappádba (`~/.gemini/skills/`), add hozzá a szervert a beállításaidhoz a `docs/mcp/gemini-config.example.json` alapján, és indítsd újra a klienst.
+A Google Antigravity (az alkalmazás, illetve parancssorban az `agy`) magától megtalálja a skillt a projektmappában, a `.agents/skills/layerling-mcp-skill` alatt. A szervert az Antigravity globális beállításaiba írd be, a `~/.gemini/config/mcp_config.json` fájlba (az alkalmazásban: Customizations › Installed › MCP Servers), a `docs/mcp/antigravity-config.example.json` mintája alapján, a szkript abszolút elérési útjával a számítógépeden; a projektmappában lévő szerverfájlt az Antigravity nem olvassa be. Ezután kezdj új beszélgetést, és ha nem jelennek meg az eszközök, indítsd újra az Antigravityt. A Gemini CLI 2026 júniusa óta nem működik személyes Google-fiókokkal; helyette az Antigravity használható.
 
 ### Grok Build
 

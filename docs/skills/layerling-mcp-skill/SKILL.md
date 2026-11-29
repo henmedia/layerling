@@ -33,7 +33,7 @@ Claude Code reads this same file directly from the repo: it looks for skills und
 
 Claude Desktop does not read either kind of skill file, but it can use the same `scripts/layerling-mcp-server.mjs` MCP server through Claude's `mcpServers` JSON config. Use the repository README for client setup examples.
 
-Gemini CLI and Antigravity can use this MCP server as tools. For Antigravity, the skill is auto-discovered in `.agents/skills/layerling-mcp-skill`, or can be installed globally under `~/.gemini/config/skills/layerling-mcp-skill` (or `~/.gemini/skills/layerling-mcp-skill` for Gemini CLI). Configure the server in `settings.json` or `mcp_config.json`.
+Antigravity (the app, and `agy` on the command line) can use this MCP server as tools. The skill is auto-discovered in `.agents/skills/layerling-mcp-skill`, or can be installed globally under `~/.gemini/config/skills/layerling-mcp-skill`. Configure the server in Antigravity's global `~/.gemini/config/mcp_config.json` with the absolute path to `scripts/layerling-mcp-server.mjs` (template: `docs/mcp/antigravity-config.example.json`); Antigravity does not read an MCP config from the workspace. Gemini CLI no longer works for personal Google accounts since June 2026.
 
 ## Targeting Editors
 

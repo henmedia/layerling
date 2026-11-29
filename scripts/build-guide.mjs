@@ -345,6 +345,7 @@ function fallbackHeadingId(context, position) {
  * out earlier still land.
  */
 const FORMER_HEADING_IDS = {
+  "antigravity": ["gemini-antigravity", "gemini-y-antigravity", "gemini-e-antigravity", "gemini-i-antigravity"],
   "ribbon-size-and-buttons": ["appearance-buttons-in-the-ribbon"],
   "controls-selecting-and-moving": ["appearance-selecting-and-moving"],
   "appearance-theme-and-view-cube": ["appearance-theme-toolbar-and-view-cube"],
