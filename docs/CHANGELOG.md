@@ -6,6 +6,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+## 1.182.0
+
 ### Textures
 
 - **Surface texture: Topographic (Discussion #1892, wished by @MadManx-TheShit):** A new pattern after the lines of equal height on a map. **Contour lines** raises them, close together on steep ground and wide apart on gentle ground, each the same width everywhere; **Terraces** lays the land itself in eight steps. Line distance and line width are set in the window, and another number under Arrangement gives another landscape; round a cup the lines close without a seam. MCP: `layerling_texture_surface` takes `pattern: "topographic"` and `topoStyle`. Contributed by @marcus040473 in PR #2227.
