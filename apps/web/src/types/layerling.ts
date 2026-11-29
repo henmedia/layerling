@@ -895,13 +895,17 @@ export type GridfinityCompartmentLabel = {
 /**
  * One compartment of a Gridfinity bin with dividers split further (#1799): column 0 is the left, row 0 the back, as for
  * a label. `x` is how many parts it is split into across and `z` how many deep, each a whole number from 1 (missing is
- * 1); the parts are evenly spaced, with dividers as thick and as high as the bin's between them.
+ * 1); the parts are evenly spaced, with dividers as thick and as high as the bin's between them, unless their walls were
+ * moved: `positionsX` and `positionsZ` are then each wall's middle in mm from the compartment's left or back face, as
+ * `gridfinityDividerPositionsX` and `Z` are the bin's dividers'.
  */
 export type GridfinityCompartmentSplit = {
   column: number;
   row: number;
   x?: number;
   z?: number;
+  positionsX?: number[];
+  positionsZ?: number[];
 };
 
 /**
@@ -1544,7 +1548,7 @@ export type WorkplaneShape = {
   gridfinityDividerPositionsZ?: number[];
   /** Gridfinity bin with dividers: the compartments' labels, one for each compartment that has one. */
   gridfinityCompartmentLabels?: GridfinityCompartmentLabel[];
-  /** Gridfinity bin with dividers: the compartments split further into evenly spaced parts (#1799), one entry for each split compartment. */
+  /** Gridfinity bin with dividers: the compartments split further into parts (#1799), one entry for each split compartment. */
   gridfinityCompartmentSplits?: GridfinityCompartmentSplit[];
   /** Gridfinity bin: how far each side switched open is opened (#455), one entry a side; missing is the whole side. */
   gridfinityOpenings?: GridfinityOpening[];

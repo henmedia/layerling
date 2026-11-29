@@ -134,5 +134,22 @@
     "guide": {
       "section": "edgeTreatment"
     }
+  },
+  {
+    "topic": {
+      "de": "Gridfinity",
+      "en": "Gridfinity"
+    },
+    "title": {
+      "de": "Gridfinity: Trennwände in geteilten Fächern ziehen",
+      "en": "Gridfinity: drag the walls inside a split compartment"
+    },
+    "body": {
+      "de": "Die Wände zwischen den Teilen eines geteilten Fachs haben jetzt in der Ansicht Griffe wie die Trennwände des Behälters. Ziehst du an einem Griff, verschiebt sich die Wand in Schritten von 0,5 mm, mit Alt von 0,1 mm, und die Teile zeigen ihre Größe, sobald sie groß genug sind; Esc stellt die Wand zurück.\n\nStellst du bei „Teilen quer“ oder „Teilen tief“ eine neue Zahl ein, stehen die Wände in dieser Richtung wieder gleichmäßig.",
+      "en": "The walls between the parts of a split compartment now have grips in the view, as the bin's dividers do. Drag a grip and the wall moves in steps of 0.5 mm, 0.1 mm with Alt, and the parts show their sizes once they are large enough; Esc puts the wall back.\n\nSet a new number under Split across or Split deep and the walls that way are evenly spaced again."
+    },
+    "guide": {
+      "section": "gridfinity"
+    }
   }
 ]

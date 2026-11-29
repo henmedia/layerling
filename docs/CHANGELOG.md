@@ -57,6 +57,10 @@ code still carries it - so a lower number further down is older, not newer.
 
 - **Antigravity instead of Gemini CLI:** Google has switched Gemini CLI off for personal accounts (free, AI Pro and Ultra) since 18 June 2026. The READMEs, the AI chapter of the guide and the skill now describe Google Antigravity, the app and its command-line tool `agy`: it finds the skill in the project folder by itself, and the server goes into its global `~/.gemini/config/mcp_config.json` with an absolute path. Tried with Antigravity 2.26: it reads no server file from the project folder, so the repo ships none. The template is now `docs/mcp/antigravity-config.example.json`, the FAQ answers "Gemini CLI no longer works – what now?", and the Czech, French, Dutch and Russian chapters get the Antigravity section they were missing. Old links to the "Gemini & Antigravity" section still land.
 
+### Gridfinity
+
+- **Gridfinity: the walls inside a split compartment are dragged in the view as well (Discussion #1799, wished by @GolfVadda):** The parts of a compartment split further were always equal, so the walls between them had no grip. They now have one, as the bin's dividers do: a wall moves in steps of 0.5 mm from the compartment's side, 0.1 mm with Alt, every part stays at least 6 mm wide and, when large enough in the view, shows its size; Esc puts it back and a whole drag is one step to undo. The Compartments card says so under the split. A compartment keeps where its walls stand only once one of them is moved, so a bin saved before builds as it did, as @marcus040473 asked; a new number of parts spaces that way's walls evenly again. Texts in every language, guide chapter 9 in 16 languages. MCP: `positionsX` and `positionsZ` in `gridfinityCompartmentSplits`. Unit tests in `gridfinityCompartmentSplits.test.ts` and `gridfinityDividerGrips.test.ts`, panel tests in `gridfinityDividersOverlay.e2e.ts` and `gridfinityCompartmentSplitPanel.e2e.ts`. Contributed by @mlugo-apx.
+
 ## 1.182.1
 
 ### Large designs
