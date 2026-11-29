@@ -49,5 +49,22 @@
     "guide": {
       "section": "gridfinity"
     }
+  },
+  {
+    "topic": {
+      "de": "Namens- und Icon-Schilder",
+      "en": "Name tags and icon tags"
+    },
+    "title": {
+      "de": "Schilder: eigene Schrift für die Rückseite",
+      "en": "Tags: a font of its own for the back"
+    },
+    "body": {
+      "de": "Unter „Schrift der Rückseite“ wählst du auf der Rückseite eines Namens- oder Icon-Schilds eine eigene Schrift. Beim Namensschild bleibt es bei „Wie die Vorderseite“, bis du eine andere wählst. Eine schlichte Schrift hilft, wenn eine Schreibschrift eine E-Mail-Adresse zu breit macht.\n\nEine einzelne Zeile bleibt jetzt genau in der Mitte und wird kleiner, wenn sie dort nicht passt. Zwei oder mehr Zeilen rücken wie bisher nach oben oder unten.",
+      "en": "Under Font of the back you can pick a font of its own for the back of a name tag or an icon tag. A name tag stays with Same as the front until you pick another one. A plain font helps where a script font makes an e-mail address too wide.\n\nA single line now stays exactly in the middle and is made smaller where it does not fit there. Two or more lines move up or down as before."
+    },
+    "guide": {
+      "section": "textLayers"
+    }
   }
 ]
