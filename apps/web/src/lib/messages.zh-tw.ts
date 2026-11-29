@@ -6183,7 +6183,7 @@ export const MESSAGES_ZH_TW: Partial<Record<MessageKey, string>> = {
   "split.stretchSubtitle": "擺放平面，然後在該處加長實體",
   "split.stretchTargetHint": "每個相交的物件仍是一個實體，並變成網格。",
   "split.stretchLength": "加長（負值：縮短）",
-  "split.stretchHelp": "箭頭所指一側的部分移開這段長度，實體在平面處的截面會填滿空隙：直的壁變長，其餘部分維持原尺寸。負值會在箭頭一側去掉這麼厚的一片，並把其餘部分移回來。",
+  "split.stretchHelp": "箭頭所指一側的部分移開這段長度，實體在平面處的截面會填滿空隙：直的壁變長，其餘部分維持原尺寸。負值會在箭頭一側去掉這麼厚的一片，並把其餘部分移回來。修改長度時，虛線輪廓會顯示移動的一側落到哪裡，片刻後拉長後的部分會以半透明顯示。",
   "split.stretchApply": "拉長",
   "split.stretchApplying": "正在拉長",
   "split.error.stretchZero": "請輸入實體要加長或縮短多少。",

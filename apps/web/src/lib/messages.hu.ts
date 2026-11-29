@@ -990,7 +990,7 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "split.stretchSubtitle": "Állítsd be a síkot, aztán ott hosszabbítsd meg a testet",
   "split.stretchTargetHint": "Minden elmetszett objektum egy test marad, és hálóvá válik.",
   "split.stretchLength": "Hosszabb ennyivel (mínusz: rövidebb)",
-  "split.stretchHelp": "A rész azon az oldalon, amerre a nyíl mutat, ennyivel távolabb kerül, és a testen a síknál átmenő metszet kitölti a rést: az egyenes falak hosszabbak lesznek, minden más megtartja a méretét. Mínusz érték ilyen vastag szeletet vesz ki a nyíl felőli oldalon, és visszahúzza a maradékot.",
+  "split.stretchHelp": "A rész azon az oldalon, amerre a nyíl mutat, ennyivel távolabb kerül, és a testen a síknál átmenő metszet kitölti a rést: az egyenes falak hosszabbak lesznek, minden más megtartja a méretét. Mínusz érték ilyen vastag szeletet vesz ki a nyíl felőli oldalon, és visszahúzza a maradékot. Amíg a hosszt módosítod, szaggatott körvonal mutatja, hová kerül az elmozdított oldal, és egy pillanattal később a megnyújtott rész áttetszően látszik.",
   "split.stretchApply": "Nyújtás",
   "split.stretchApplying": "Nyújtás",
   "split.error.stretchZero": "Add meg, mennyivel legyen hosszabb vagy rövidebb a test.",

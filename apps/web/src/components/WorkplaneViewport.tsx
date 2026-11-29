@@ -146,7 +146,7 @@ import { ClearanceMarkOverlay, clearanceFocusBox, syncClearanceMarkOverlay, type
 import { clipThinWallOverlay, syncThinWallOverlay, type PrintCheckView } from "./workplane/ThinWallOverlay";
 import { restoreLayerViewCamera, saveLayerViewCamera, syncLayerViewOverlay, type LayerView } from "./workplane/LayerViewOverlay";
 import { moldHandleDirection, pickMoldHandle, pickMoldOpening, syncMoldPreviewOverlay, type MoldOpeningPick, type MoldPreview } from "./workplane/MoldPreviewOverlay";
-import { lidPreviewBounds, syncLidPreviewOverlay, type LidPreviewPart } from "./workplane/LidPreviewOverlay";
+import { lidPreviewBounds, syncLidPreviewOverlay, syncStretchPreviewOverlay, type LidPreviewPart } from "./workplane/LidPreviewOverlay";
 import { EMPTY_PROTRACTOR, pickProtractorFace, protractorFaceFromWorld, protractorReading, protractorStraightView, ProtractorOverlay, syncProtractorOverlay, type ProtractorKind, type ProtractorModel, type ProtractorOverlayState } from "./workplane/viewportProtractor";
 import { tapeAttachmentFromWorld, tapeWorldPaths, TAPE_PERPENDICULAR_SNAP_PIXELS, pickModelTapeCandidate, tapeCentresNear, sameTapeCentres, distanceToScreenSegment, SectionMeasureModel, SectionMeasureOverlayState, syncSectionMeasureOverlay } from "./workplane/viewportTape";
 export type { LayFlatPick } from "@/components/workplane/viewportPicking";
@@ -193,6 +193,10 @@ type WorkplaneViewportProps = {
   splitPlane?: ModelSplitPlane | null;
   /** Where the split's connectors would go, as rings of the holes' size on the plane, or a dovetail's tongues as their outlines (Discussion #832). */
   splitConnectorMarks?: SplitConnectorMarks | null;
+  /** Stretch's length while the Split panel is in Stretch, for the dashed end plane (Discussion #2235); null otherwise. */
+  splitStretchLength?: number | null;
+  /** The stretched parts, see-through, once the worker has them (Discussion #2235). */
+  splitStretchPreview?: readonly WorkplaneShape[] | null;
   /** Dragging the plane's arrow head moves the plane along its normal. */
   onSplitPositionChange?: (position: number) => void;
   /** The next click on a face sets the split plane there; a blue plane follows the faces under the pointer. */
@@ -1867,6 +1871,8 @@ export function WorkplaneViewport({
   pickOnly = null,
   splitPlane = null,
   splitConnectorMarks = null,
+  splitStretchLength = null,
+  splitStretchPreview = null,
   onSplitPositionChange,
   splitSurfacePick = false,
   onSplitSurfacePick,
@@ -2841,6 +2847,8 @@ export function WorkplaneViewport({
   splitPlaneRef.current = splitPlane;
   const splitConnectorMarksRef = useRef(splitConnectorMarks);
   splitConnectorMarksRef.current = splitConnectorMarks;
+  const splitStretchLengthRef = useRef(splitStretchLength);
+  splitStretchLengthRef.current = splitStretchLength;
   const onSplitPositionChangeRef = useRef(onSplitPositionChange);
   onSplitPositionChangeRef.current = onSplitPositionChange;
   const splitSurfacePickRef = useRef(splitSurfacePick);
@@ -3921,8 +3929,8 @@ export function WorkplaneViewport({
   }, [splitSurfacePick]);
 
   useEffect(() => {
-    syncSplitPlane(threeRef.current, splitPlane, splitHandleState !== null, selectedIds, splitConnectorMarks);
-  }, [splitHandleState, splitPlane, selectedIds, splitConnectorMarks]);
+    syncSplitPlane(threeRef.current, splitPlane, splitHandleState !== null, selectedIds, splitConnectorMarks, splitStretchLength);
+  }, [splitHandleState, splitPlane, selectedIds, splitConnectorMarks, splitStretchLength]);
 
   useLayoutEffect(() => {
     // The plane label carries the project name, so a rename has to redraw it.
@@ -4166,7 +4174,7 @@ export function WorkplaneViewport({
     perfRef.current.lastSample = performance.now();
     resetCamera(state);
     rebuildShapes(state, shapesRef.current, shapeOutlineIds(), false, placementWorkplaneRef.current);
-    syncSplitPlane(state, splitPlaneRef.current, false, selectedIdsRef.current, splitConnectorMarksRef.current);
+    syncSplitPlane(state, splitPlaneRef.current, false, selectedIdsRef.current, splitConnectorMarksRef.current, splitStretchLengthRef.current);
 
     // The camera's glide brakes by the time since the last frame, not per frame (Discussion #1143).
     let lastFrameAt = performance.now();
@@ -6749,8 +6757,16 @@ export function WorkplaneViewport({
     const state = threeRef.current;
     if (state) syncLidPreviewOverlay(state, lidPreview, resolvedTheme === "dark");
   }, [lidPreview, resolvedTheme]);
+  // Stretch's see-through result while the Split panel is in Stretch (Discussion #2235).
+  useEffect(() => {
+    const state = threeRef.current;
+    if (state) syncStretchPreviewOverlay(state, splitStretchPreview, resolvedTheme === "dark");
+  }, [splitStretchPreview, resolvedTheme]);
   useEffect(() => () => {
-    if (threeRef.current) syncLidPreviewOverlay(threeRef.current, null);
+    if (threeRef.current) {
+      syncLidPreviewOverlay(threeRef.current, null);
+      syncStretchPreviewOverlay(threeRef.current, null);
+    }
   }, []);
   useEffect(() => {
     const state = threeRef.current;

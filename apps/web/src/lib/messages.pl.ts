@@ -6205,7 +6205,7 @@ export const MESSAGES_PL: Partial<Record<MessageKey, string>> = {
   "split.stretchSubtitle": "Ustaw płaszczyznę, potem wydłuż bryłę w tym miejscu",
   "split.stretchTargetHint": "Każdy przecięty obiekt pozostaje jedną bryłą i staje się siatką.",
   "split.stretchLength": "Dłuższe o (minus: krótsze)",
-  "split.stretchHelp": "Część po stronie, w którą wskazuje strzałka, odsuwa się o tę długość, a przekrój bryły na płaszczyźnie wypełnia lukę: proste ściany się wydłużają, reszta zachowuje swój rozmiar. Wartość ujemna usuwa po stronie strzałki plaster tej grubości i przysuwa resztę.",
+  "split.stretchHelp": "Część po stronie, w którą wskazuje strzałka, odsuwa się o tę długość, a przekrój bryły na płaszczyźnie wypełnia lukę: proste ściany się wydłużają, reszta zachowuje swój rozmiar. Wartość ujemna usuwa po stronie strzałki plaster tej grubości i przysuwa resztę. Gdy zmieniasz długość, przerywany kontur pokazuje, gdzie trafi przesunięta strona, a chwilę później wydłużona część pojawia się półprzezroczyście.",
   "split.stretchApply": "Rozciągnij",
   "split.stretchApplying": "Rozciąganie",
   "split.error.stretchZero": "Podaj, o ile bryła ma być dłuższa lub krótsza.",

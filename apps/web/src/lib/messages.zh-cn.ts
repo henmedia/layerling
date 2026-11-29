@@ -6183,7 +6183,7 @@ export const MESSAGES_ZH_CN: Partial<Record<MessageKey, string>> = {
   "split.stretchSubtitle": "摆放平面，然后在该处加长实体",
   "split.stretchTargetHint": "每个相交的对象仍是一个实体，并变成网格。",
   "split.stretchLength": "加长（负值：缩短）",
-  "split.stretchHelp": "箭头所指一侧的部分移开这段长度，实体在平面处的截面填满空隙：直的壁变长，其余部分保持原尺寸。负值会在箭头一侧去掉这么厚的一片，并把其余部分移回来。",
+  "split.stretchHelp": "箭头所指一侧的部分移开这段长度，实体在平面处的截面填满空隙：直的壁变长，其余部分保持原尺寸。负值会在箭头一侧去掉这么厚的一片，并把其余部分移回来。修改长度时，虚线轮廓会显示移动的一侧落到哪里，片刻后拉长后的部分会以半透明显示。",
   "split.stretchApply": "拉长",
   "split.stretchApplying": "正在拉长",
   "split.error.stretchZero": "请输入实体要加长或缩短多少。",

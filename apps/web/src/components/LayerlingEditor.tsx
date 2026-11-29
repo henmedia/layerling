@@ -327,7 +327,7 @@ import type { AlignAxis, AlignHandleStatus, AlignSpread, AlignTarget, EdgeTreatm
 import { type MeshData, type Cuboid, type ShapeUpdatePatch, type ManifoldSolid, MIN_SHAPE_DIMENSION, resetManifoldRuntime, cleanModelDimension, getManifoldRuntime, meshForShape, forEachShapeWorldPoint, importedMeshWorldPositions, meshReachAlong, formatTriangleCount, boundsForShapes, boundsForCuboids, meshAabb, boundsForPositions, quantizedPointKey, sameShapeApartFromPlacement } from "@/lib/editorMeshCore";
 import { meshPartCount, meshPartCountOfPositions } from "@/lib/meshPartCount";
 import { splitBoltOffThread } from "@/lib/geometryWorker";
-import { buildGroupedShapeOffThread, exportSolidVolumeOffThread, callOffFaceRead, faceReadInWorker, createFaceReadKeeper, faceReadPositionsOffThread, simplifyTrianglePositionsOffThread, splitShapesByPlaneOffThread, previewSplitConnectorsOffThread, articulateShapesOffThread, lidForShapesOffThread, lidPreviewOffThread, meshExportFileOffThread, lidTopOffThread, lidRoomsOffThread, checkClearanceOffThread, checkPrintOffThread, moldForShapesOffThread, analyseMoldOffThread, checkLayersOffThread, subscribeGeometryBusy, warmGeometryWorker } from "@/lib/geometryWorker";
+import { buildGroupedShapeOffThread, exportSolidVolumeOffThread, callOffFaceRead, faceReadInWorker, createFaceReadKeeper, faceReadPositionsOffThread, simplifyTrianglePositionsOffThread, splitShapesByPlaneOffThread, previewSplitConnectorsOffThread, previewStretchOffThread, articulateShapesOffThread, lidForShapesOffThread, lidPreviewOffThread, meshExportFileOffThread, lidTopOffThread, lidRoomsOffThread, checkClearanceOffThread, checkPrintOffThread, moldForShapesOffThread, analyseMoldOffThread, checkLayersOffThread, subscribeGeometryBusy, warmGeometryWorker } from "@/lib/geometryWorker";
 import { roundedAlignedValue } from "@/lib/alignRounding";
 import { buildSketchLoftFromSelection, canSketchLoft } from "@/lib/sketchLoft";
 import { alignBounds, sizeAlignmentState, sizedShapesForSelection } from "@/lib/alignSize";
@@ -8277,6 +8277,33 @@ export function LayerlingEditor({
     const radius = splitSession.connectors.kind === "magnets" ? splitMagnetPocket(splitSession.connectors).pocketDiameter / 2 : connectorHoleRadius(splitSession.connectors);
     return splitConnectorPreview.points.length ? { points: splitConnectorPreview.points, radius } : null;
   }, [splitConnectorPreview, splitSession]);
+
+  /*
+   * Stretch's see-through result (Discussion #2235): worked out in the worker as Stretch will work it out, a moment after
+   * the length or the plane stops changing, and drawn over the parts. A newer question calls off the one before; the
+   * dashed end plane shows the length at once meanwhile.
+   */
+  const [splitStretchPreview, setSplitStretchPreview] = useState<WorkplaneShape[] | null>(null);
+  const splitStretchQuestion = splitSession && !splitSession.busy && splitSession.mode === "stretch" && Math.abs(splitSession.stretch) >= 0.001 && splitPlane
+    ? JSON.stringify([splitSession.stretch, splitPlane.normal, splitPlane.position, splitSession.targetIds, splitSession.sourceFingerprint])
+    : "";
+  useEffect(() => {
+    setSplitStretchPreview(null);
+    if (!splitStretchQuestion || !splitSession || !splitPlane) return;
+    const controller = new AbortController();
+    const length = splitSession.stretch;
+    const plane = { axis: splitPlane.axis, normal: splitPlane.normal, position: splitPlane.position };
+    const targets = splitTargetShapes;
+    const timer = window.setTimeout(() => {
+      previewStretchOffThread(targets, plane, length, controller.signal).then((parts) => {
+        if (!controller.signal.aborted) setSplitStretchPreview(parts);
+      }, () => undefined);
+    }, 300);
+    return () => {
+      window.clearTimeout(timer);
+      controller.abort();
+    };
+  }, [splitStretchQuestion]); // eslint-disable-line react-hooks/exhaustive-deps -- the question names everything it reads
 
   const changeSplitRotation = useCallback((index: 0 | 1, rotation: number) => {
     const angle = Math.max(-180, Math.min(180, rotation));
@@ -23176,6 +23203,8 @@ export function LayerlingEditor({
           splitActive={Boolean(splitSession) || historyViewState !== null}
           splitPlane={splitPlane}
           splitConnectorMarks={splitConnectorMarks}
+          splitStretchLength={splitSession && splitSession.mode === "stretch" ? splitSession.stretch : null}
+          splitStretchPreview={splitSession && splitSession.mode === "stretch" ? splitStretchPreview : null}
           onSplitPositionChange={changeSplitPosition}
           splitSurfacePick={Boolean(splitSession?.picking)}
           onSplitSurfacePick={pickSplitSurface}

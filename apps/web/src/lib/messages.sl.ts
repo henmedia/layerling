@@ -4756,7 +4756,7 @@ export const MESSAGES_SL: Partial<Record<MessageKey, string>> = {
   "split.stretchSubtitle": "Postavi ravnino, nato telo tam podaljšaj",
   "split.stretchTargetHint": "Vsak presekan objekt ostane eno telo in postane mreža.",
   "split.stretchLength": "Daljše za (minus: krajše)",
-  "split.stretchHelp": "Del na strani, kamor kaže puščica, se odmakne za to dolžino, prerez telesa ob ravnini pa zapolni vrzel: ravne stene se podaljšajo, vse drugo obdrži svojo velikost. Negativna vrednost na strani puščice odvzame rezino te debeline in preostanek pomakne nazaj.",
+  "split.stretchHelp": "Del na strani, kamor kaže puščica, se odmakne za to dolžino, prerez telesa ob ravnini pa zapolni vrzel: ravne stene se podaljšajo, vse drugo obdrži svojo velikost. Negativna vrednost na strani puščice odvzame rezino te debeline in preostanek pomakne nazaj. Medtem ko spreminjaš dolžino, črtkan obris pokaže, kam pride premaknjena stran, malo zatem pa se podaljšani del prikaže prosojno.",
   "split.stretchApply": "Raztegni",
   "split.stretchApplying": "Raztezanje",
   "split.error.stretchZero": "Vnesi, za koliko naj bo telo daljše ali krajše.",

@@ -268,10 +268,10 @@ export function buildGroupedShapeOffThread(selected: WorkplaneShape[], triangleL
 
 type SplitPlane = Pick<ModelSplitPlane, "axis" | "normal" | "position">;
 
-function splitShapeOffThread(shape: WorkplaneShape, plane: SplitPlane, connectors: SplitConnectorOptions | undefined, stretch: number | undefined, signal?: AbortSignal) {
+function splitShapeOffThread(shape: WorkplaneShape, plane: SplitPlane, connectors: SplitConnectorOptions | undefined, stretch: number | undefined, signal?: AbortSignal, quiet = false) {
   const onPage = () => splitShapeIfCrossed(shape, plane, connectors, stretch);
   if (containsText([shape])) return onPage();
-  return runGeometryTask<Awaited<ReturnType<typeof splitShapeIfCrossed>>>("split", { shape, plane, ...(connectors ? { connectors } : {}), ...(stretch !== undefined ? { stretch } : {}) }, onPage, () => ({ parts: null, error: t("status.computeTimedOut") }), signal);
+  return runGeometryTask<Awaited<ReturnType<typeof splitShapeIfCrossed>>>("split", { shape, plane, ...(connectors ? { connectors } : {}), ...(stretch !== undefined ? { stretch } : {}) }, onPage, () => ({ parts: null, error: t("status.computeTimedOut") }), signal, quiet);
 }
 
 /**
@@ -280,6 +280,19 @@ function splitShapeOffThread(shape: WorkplaneShape, plane: SplitPlane, connector
  */
 export function splitShapesByPlaneOffThread(targets: readonly WorkplaneShape[], plane: SplitPlane, stillCurrent: () => boolean, signal?: AbortSignal, connectors?: SplitConnectorOptions, stretch?: number, rebuildGroup?: RebuildStretchedGroup): Promise<SplitShapesOutcome> {
   return splitShapesByPlane(targets, plane, stillCurrent, (shape, shapePlane, asked, length) => splitShapeOffThread(shape, shapePlane, asked, length, signal), connectors, stretch, rebuildGroup);
+}
+
+/**
+ * What Stretch would make, off the page and quietly, for its see-through preview while the length or the plane changes
+ * (Discussion #2235): the stretched parts, or null when it cannot be shown (text, which is built on the page and would
+ * hold it up on every keystroke; a part the plane misses; a failure). Groups are stretched as one body here, which looks
+ * the same as part by part. A preview the signal calls off never answers.
+ */
+export async function previewStretchOffThread(targets: readonly WorkplaneShape[], plane: SplitPlane, length: number, signal: AbortSignal): Promise<WorkplaneShape[] | null> {
+  if (containsText([...targets])) return null;
+  const outcome = await splitShapesByPlane(targets, plane, () => !signal.aborted, (shape, shapePlane, asked, stretch) => splitShapeOffThread(shape, shapePlane, asked, stretch, signal, true), undefined, length);
+  if (outcome.status !== "done" || outcome.splitCount === 0) return null;
+  return [...outcome.replacements.values()].flat();
 }
 
 /**

@@ -6279,7 +6279,7 @@ export const MESSAGES_ES: Partial<Record<MessageKey, string>> = {
   "split.stretchSubtitle": "Coloca el plano y alarga el cuerpo ahí",
   "split.stretchTargetHint": "Cada objeto cortado sigue siendo un solo cuerpo y se convierte en una malla.",
   "split.stretchLength": "Más largo en (menos: más corto)",
-  "split.stretchHelp": "La parte del lado al que apunta la flecha se aleja esta distancia, y el corte del cuerpo por el plano rellena el hueco: las paredes rectas se alargan y todo lo demás conserva su tamaño. Un valor negativo quita una rodaja de ese grosor del lado de la flecha y acerca el resto.",
+  "split.stretchHelp": "La parte del lado al que apunta la flecha se aleja esta distancia, y el corte del cuerpo por el plano rellena el hueco: las paredes rectas se alargan y todo lo demás conserva su tamaño. Un valor negativo quita una rodaja de ese grosor del lado de la flecha y acerca el resto. Mientras cambias la longitud, un contorno discontinuo muestra dónde acaba el lado desplazado y, un momento después, la pieza alargada se muestra semitransparente.",
   "split.stretchApply": "Estirar",
   "split.stretchApplying": "Estirando",
   "split.error.stretchZero": "Indica cuánto más largo o más corto debe quedar el cuerpo.",

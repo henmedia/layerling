@@ -1270,7 +1270,7 @@ export type SplitConnectorMarks = {
   tongues?: ReadonlyArray<{ foot: ReadonlyArray<readonly [number, number, number]>; top: ReadonlyArray<readonly [number, number, number]>; rise: readonly [number, number, number] }>;
 };
 
-export function syncSplitPlane(state: ThreeState | null, plane: ModelSplitPlane | null, handleActive = false, selectedIds: readonly string[] = [], connectorMarks: SplitConnectorMarks | null = null) {
+export function syncSplitPlane(state: ThreeState | null, plane: ModelSplitPlane | null, handleActive = false, selectedIds: readonly string[] = [], connectorMarks: SplitConnectorMarks | null = null, stretchLength: number | null = null) {
   if (!state) return;
   disposeChildren(state.splitLayer);
   if (!plane) {
@@ -1358,6 +1358,31 @@ export function syncSplitPlane(state: ThreeState | null, plane: ModelSplitPlane 
   handleHit.position.set(0, 0, normalLength / 2 - headLength / 2);
   handleHit.userData.splitPlaneHandle = true;
   root.add(handleHit);
+
+  // Stretch (Discussion #2235): a second, dashed outline on the arrow's side, as far from the plane as the length. Made
+  // longer, the moved side's cut ends up there and the gap between the two is filled; made shorter, the slice between
+  // the two comes out. It moves with the length at once, before the stretched part itself is worked out.
+  if (stretchLength !== null && Math.abs(stretchLength) >= 0.001) {
+    const end = new THREE.Group();
+    end.name = "SplitStretchEnd";
+    end.position.set(0, 0, Math.abs(stretchLength));
+    const endFill = new THREE.Mesh(
+      surface.geometry,
+      new THREE.MeshBasicMaterial({ color: "#d07313", transparent: true, opacity: 0.1, side: THREE.DoubleSide, depthWrite: false }),
+    );
+    endFill.raycast = () => {};
+    endFill.renderOrder = 900;
+    end.add(endFill);
+    const endBorder = new THREE.LineSegments(
+      borderGeometry,
+      new THREE.LineDashedMaterial({ color: "#b35f07", transparent: true, opacity: 0.95, dashSize: Math.max(1, size * 0.03), gapSize: Math.max(0.6, size * 0.02) }),
+    );
+    endBorder.computeLineDistances();
+    endBorder.raycast = () => {};
+    endBorder.renderOrder = 901;
+    end.add(endBorder);
+    root.add(end);
+  }
 
   root.traverse((child) => child.layers.set(RENDER_LAYER_PREVIEWS));
   state.splitLayer.add(root);

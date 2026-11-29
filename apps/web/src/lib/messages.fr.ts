@@ -6178,7 +6178,7 @@ export const MESSAGES_FR: Partial<Record<MessageKey, string>> = {
   "split.stretchSubtitle": "Positionnez le plan, puis allongez le corps à cet endroit",
   "split.stretchTargetHint": "Chaque objet intersecté reste un seul corps et devient un maillage.",
   "split.stretchLength": "Plus long de (moins : plus court)",
-  "split.stretchHelp": "La partie du côté où pointe la flèche s'écarte de cette longueur, et la coupe du corps au niveau du plan comble l'espace : les parois droites s'allongent, tout le reste garde sa taille. Une valeur négative retire une tranche de cette épaisseur du côté de la flèche et rapproche le reste.",
+  "split.stretchHelp": "La partie du côté où pointe la flèche s'écarte de cette longueur, et la coupe du corps au niveau du plan comble l'espace : les parois droites s'allongent, tout le reste garde sa taille. Une valeur négative retire une tranche de cette épaisseur du côté de la flèche et rapproche le reste. Pendant que vous modifiez la longueur, un contour en pointillés montre où arrive le côté déplacé, et un instant plus tard la pièce étirée s'affiche en transparence.",
   "split.stretchApply": "Étirer",
   "split.stretchApplying": "Étirement",
   "split.error.stretchZero": "Indiquez de combien le corps doit s'allonger ou se raccourcir.",

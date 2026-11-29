@@ -6,6 +6,7 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+- **Stretch shows its result before it is applied (Discussion #2235, asked by @BigToyBox):** while the Split panel is in Stretch, a dashed outline on the arrow's side shows at once, as far from the plane as the length, where the moved side ends up (or, for a minus length, where the slice that comes out ends); a moment after the length or the plane stops changing, the stretched part itself is drawn see-through in grey over the part as it is. It is worked out in the geometry worker as Stretch works it out, and a newer length calls off the one before; text is left to the outline, as it is built on the page.
 - **Any two colours as one in the 3MF export (Discussion #2210, asked by @hlmodtech):** Under "Colours and filaments", "Two colours as one" takes a colour that goes and the one it becomes; every body, part and paint stroke of the first gets the second, one filament fewer, and Ctrl+Z takes it back. Until now only two colours that look nearly alike could be made one. It also clears a colour painted over almost everywhere: in the design that asked for it, nine hidden triangles of grey, 0.16 mm² in all, still made a fifth filament.
 - **Video list:** The playlist "LAYERLING TUTORIAL" by 3D BOE is new, in German: the basics and step-by-step projects. It takes the place of the 3D Jesus video, which is no longer listed. In the start page list, the guide in every language, the READMEs and the first post of Discussion #296.
 

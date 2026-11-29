@@ -35,6 +35,23 @@
   },
   {
     "topic": {
+      "de": "Formen",
+      "en": "Shapes"
+    },
+    "title": {
+      "de": "Strecken zeigt das Ergebnis vorher",
+      "en": "Stretch shows the result first"
+    },
+    "body": {
+      "de": "Im Modus „Strecken“ von Teilen siehst du jetzt, was herauskommt, bevor du klickst: Sobald du die Länge tippst oder ziehst, zeigt ein gestrichelter Rahmen auf der Pfeilseite, wo die verschobene Seite landet. Einen Moment später steht das gestreckte Teil durchscheinend über dem Original.\n\nSo prüfst du die Länge, bevor du „Strecken“ drückst.",
+      "en": "In the Stretch mode of Split you now see what comes out before you click: as soon as you type or drag the length, a dashed outline on the arrow's side shows where the moved side ends up. A moment later the stretched part appears see-through over the original.\n\nSo you can check the length before you press Stretch."
+    },
+    "guide": {
+      "section": "splitting"
+    }
+  },
+  {
+    "topic": {
       "de": "Menüband",
       "en": "Ribbon"
     },

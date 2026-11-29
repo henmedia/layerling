@@ -6200,7 +6200,7 @@ export const MESSAGES_EN = {
   "split.stretchSubtitle": "Position the plane, then make the body longer there",
   "split.stretchTargetHint": "Each intersected object stays one body and becomes a mesh.",
   "split.stretchLength": "Longer by (minus: shorter)",
-  "split.stretchHelp": "The part on the side the arrow points to moves this far away, and the cut through the body at the plane fills the gap: straight walls get longer, everything else keeps its size. A minus value takes out a slice that thick on the arrow's side and moves the rest back.",
+  "split.stretchHelp": "The part on the side the arrow points to moves this far away, and the cut through the body at the plane fills the gap: straight walls get longer, everything else keeps its size. A minus value takes out a slice that thick on the arrow's side and moves the rest back. While you change the length, a dashed outline shows where the moved side ends up, and a moment later the stretched part is shown see-through.",
   "split.stretchApply": "Stretch",
   "split.stretchApplying": "Stretching",
   "split.error.stretchZero": "Enter how much longer or shorter the body should get.",
