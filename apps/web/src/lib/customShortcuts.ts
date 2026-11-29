@@ -123,7 +123,8 @@ export function expandShortcutCombo(combo: string): string[] {
 const EDITOR_KEYS: readonly string[] = [
   // Q with Shift too: Shift+Q shows and hides the handles (shortcuts.toggleHandles).
   ..."BDEFHLMNOQRSTW".split("").flatMap((letter) => [letter, `Shift+${letter}`]),
-  ..."CP".split(""),
+  // V held shows every detail of the view (shortcuts.showAllDetails).
+  ..."CPV".split(""),
   ..."ABCDEGHILOSVXYZ".split("").flatMap((letter) => [`Ctrl+${letter}`, `Ctrl+Shift+${letter}`]),
   "Alt+W",
   // J held moves along the shape's own axes: a key of your own on J would take the press and the hold never starts.

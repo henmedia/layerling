@@ -127,3 +127,47 @@ export function sectionSketchProfile(
     tooMany: false,
   };
 }
+
+/**
+ * A mesh's points for "Sketch from outline" (Discussion #2127): in the workplane's own terms, turned so that the
+ * kernel's projection, which looks along its z axis, looks straight along the workplane's normal. A point comes out as
+ * [x on the workplane, z on the workplane, minus its height over it]: a turn, not a mirror, so the triangles keep
+ * their way round for a workplane whose axes run as the plate's do (x, normal, z). One whose axes are mirrored gets its
+ * triangles turned round (`flip`), or the kernel would take the body for an inside-out one.
+ */
+export function meshOnWorkplane(vertices: ReadonlyArray<readonly [number, number, number]>, workplane: PlacementWorkplane) {
+  const { xAxis: x, normal: n, zAxis: z } = workplane;
+  const determinant = x.x * (n.y * z.z - n.z * z.y) - x.y * (n.x * z.z - n.z * z.x) + x.z * (n.x * z.y - n.y * z.x);
+  return {
+    vertices: vertices.map(([px, py, pz]): [number, number, number] => {
+      const local = placementWorkplaneCoordinates(workplane, { x: px, y: py, z: pz });
+      return [local.x, local.z, -local.y];
+    }),
+    flip: determinant < 0,
+  };
+}
+
+/**
+ * The outline of bodies seen straight onto the workplane (Discussion #2127) as a sketch on it. `loops` are the
+ * closed outlines of the projection in the workplane's x and z, outer ones and holes alike, as the kernel's
+ * cross-section gives them; round parts are found again as true arcs and circles, as for a cut.
+ */
+export function outlineSketchProfile(loops: ReadonlyArray<ReadonlyArray<readonly [number, number]>>): SectionSketch {
+  const rings: SketchPiece[][] = [];
+  let total = 0;
+  for (const loop of loops) {
+    if (loop.length < 3) continue;
+    const ring = outlinePieces(dxfLoopEntities(loop.map(([x, z]): DxfPoint => [x, z])));
+    if (ring.length < 3) continue;
+    total += ring.length;
+    if (total > MAX_SECTION_SKETCH_SEGMENTS) return { profile: null, outlines: 0, openLeftOut: 0, tooMany: true };
+    rings.push(ring);
+  }
+  if (!rings.length) return { profile: null, outlines: 0, openLeftOut: 0, tooMany: false };
+  return {
+    profile: sketchFromPieceRings(rings, ({ x, y }) => ({ x, z: y }), "outline"),
+    outlines: rings.length,
+    openLeftOut: 0,
+    tooMany: false,
+  };
+}

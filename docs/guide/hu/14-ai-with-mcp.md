@@ -9,11 +9,11 @@ Az MI-kliens és a szerkesztő közötti híd **helyben, a számítógépeden** 
 
 > **Fontos:** Az MCP-híd abban a fejlesztői szerverben létezik, amelyet magad indítasz el a számítógépeden. A layerling.com-on és a statikus tárhelyű telepítésekben ki van kapcsolva. Egy magad üzemeltetett példány, például a NAS-on futó Docker-image, hozzáférési tokennel bekapcsolhatja; lásd lent az „Egy példány NAS-on vagy szerveren” részt.
 
+> **A legegyszerűbb: kérd meg az MI-det.** Add meg az MI-asszisztensednek ennek a projektnek a címét, `https://github.com/henmedia/layerling`, és írd: „Veled szeretnék 3D-modelleket építeni a layerlingben az MCP-szerverén keresztül. Kérlek, állíts be mindent a számítógépemen.” Letölti és telepíti a layerlinget, maga csatlakozik az MCP-szerverhez, és szól, ha minden kész. Ehhez olyan MI kell, amely a számítógépeden tud dolgozni, például a Claude alkalmazás Code lapja, a Claude Code, a Codex, az Antigravity, a Gemini CLI vagy a Grok Build; egy böngészőbeli chat semmit sem tud telepíteni. Ha nem sikerül, kövesd az alábbi lépéseket.
+
 ## Lépésről lépésre kezdőknek
 
 Ehhez semmit nem kell tudnod a programozásról.
-
-**A legrövidebb út:** add meg kedvenc MI-dnek a projekt címét, `https://github.com/henmedia/layerling`, és kérd meg: „Állítsd be a layerlinget a számítógépemen, hogy az MCP-szerverén keresztül 3D-modelleket építhessek veled.” Mindent maga tölt le és telepít, és szól, ha kész. Ez olyan MI-vel működik, amely a számítógépeden tud dolgozni, például a Claude alkalmazás Code lapjával, a Codexszel, az Antigravityvel vagy a Gemini CLI-vel. Egy böngészőbeli chat erre nem képes, mert nem tud semmit telepíteni a számítógépedre.
 
 **Vagy csináld magad, Windowson a Claude alkalmazással, öt lépésben:**
 
@@ -47,6 +47,8 @@ Ha a Git vagy a Node.js hiányzik, megmondja, mit telepíts (a Gitet a macOS egy
 
 ## Beállítás
 
+Először próbáld ki a fejezet elején leírt legegyszerűbb utat: add meg az MI-dnek a projekt címét, és hagyd, hogy mindent beállítson. Az alábbi lépések a kézi beállításhoz valók, vagy arra az esetre, ha az nem sikerül.
+
 1. Töltsd le a layerlinget a [GitHubról](https://github.com/henmedia/layerling), és indítsd el a projekt mappájában az `npm run dev` paranccsal. Ehhez telepítve kell lennie a Node.js-nek. Windowson a README gyorsindító sora ezt elintézi.
 2. Nyiss meg egy szerkesztőlapot, például a `http://127.0.0.1:3000/?editor=1` címet. Ezt az MI-re is bízhatod: ha nincs nyitott szerkesztő, az első eszköz, amelynek kell egy, elindítja a böngésződet egy szerkesztővel, és megvárja, amíg csatlakozik. Ez a saját számítógépeden futó layerlingnél működik; egy NAS-on vagy szerveren lévő példánynál a szerkesztőt neked kell megnyitnod. Az MCP-szervernél a `LAYERLING_MCP_OPEN_EDITOR=0` beállítással kikapcsolhatod.
 3. Csatlakoztasd az MI-kliensedet az MCP-szerverhez. A kliens maga indítja el a `node scripts/layerling-mcp-server.mjs` paranccsal.
@@ -66,6 +68,10 @@ Másold a skillt a `docs/skills/layerling-mcp-skill` mappából a Codex skills m
 ### Gemini & Antigravity
 
 Az Antigravity magától megtalálja a munkaterület skilljét a `.agents/skills/layerling-mcp-skill` mappában. A Gemini CLI-hez másold a skillt a `docs/skills/layerling-mcp-skill` mappából a globális skills mappádba (`~/.gemini/skills/`), add hozzá a szervert a beállításaidhoz a `docs/mcp/gemini-config.example.json` alapján, és indítsd újra a klienst.
+
+### Grok Build
+
+A Grok Build, az xAI parancssori eszköze (`grok`), a projekt `.mcp.json` fájlját is beolvassa: indítsd el a layerling mappájában, és a szerver máris ott van. Máshol a `grok mcp add layerling -- node /path/to/layerling/scripts/layerling-mcp-server.mjs` paranccsal veheted fel, a számítógépeden érvényes teljes útvonallal. A Grok csevegője a weboldalon, az alkalmazásában vagy az X-en erre nem képes, mert nem tud semmit elindítani a számítógépeden. A Grok Buildet magunk még nem próbáltuk ki.
 
 Az egyes kliensek részletes leírása a [GitHubon lévő README-ben](https://github.com/henmedia/layerling/blob/main/README.md#layerling-mcp-skill) található.
 
@@ -90,6 +96,7 @@ Az MI ugyanazokkal a funkciókkal dolgozik, mint te, ugyanazon az úton, mint a 
 | `layerling_hide_others` | a kijelölésen vagy a megadott objektumokon kívül mindent elrejt, egyetlen visszavonási lépésben |
 | `layerling_delete_objects` | objektumokat töröl |
 | `layerling_move_object` | áthelyez egy objektumot az objektumlista egy másik helyére |
+| `layerling_shape_settings` | megadja egy vagy több alakzatfajta beállításait mértékegységekkel és határokkal; az MI előbb lekérdezi őket, aztán állítja be |
 | `layerling_create_shape` | alakzatot hoz létre: dobozt, hengert, szöveget (íveset is), menetet, fogaskereket, vázlattestet és az összes többit |
 | `layerling_import_file` | fájlt importál, ahogy az importálási ablak: egy színes OBJ-t vagy 3MF-et színenként egy testként, egy több objektumot tartalmazó 3MF-et objektumonként egy testként |
 | `layerling_add_font` | saját betűtípust ad hozzá szöveghez egy TrueType, OpenType vagy WOFF fájlból; a böngészőben marad, egy terv csak az általa használt betűket tartja meg |
@@ -187,6 +194,7 @@ Az MI ugyanazokkal a funkciókkal dolgozik, mint te, ugyanazon az úton, mint a 
 | `layerling_export_section_svg` | 1:1 méretarányú SVG-ként adja vissza egy vágósík körvonalait, ugyanazokból a testekből, mint az export |
 | `layerling_sketch_from_section` | vázlatot készít egy vágósík körvonalaiból, amely a metszeten fekszik: a szerkesztőben megnyitva módosításra, vagy azonnal megadott magasságú testté építve |
 | `layerling_sketch_from_face` | vázlatot készít egy objektum sík oldalának körvonalából, a furataival együtt, amely azon az oldalon fekszik: a szerkesztőben megnyitva módosításra, vagy azonnal megadott magasságú testté építve |
+| `layerling_sketch_from_outline` | vázlatot készít egész objektumok körvonalából, az aktuális munkasíkra merőlegesen nézve, a munkasíkon: a szerkesztőben megnyitva módosításra, vagy azonnal megadott magasságú testté építve |
 | `layerling_export_drawing` | elkészíti a „2D” export műhelyrajzát: három nézet 1:1 méretarányban ISO lapon, befoglaló méretekkel és a kerek furatok táblázatával, SVG-szövegként vagy PDF-ként |
 | `layerling_export_mesh` | az exportablak fájlját STL, 3MF, OBJ, SVG (felülnézet, felfekvési felület, látható élek vagy az aktuális nézet vonalakként) vagy lézervágáshoz DXF formában írja ki ugyanazokból a testekből; ezen a számítógépen megadott helyre vagy base64-ként |
 | `layerling_save_project` | elmenti a teljes szerkeszthető tervet .lyl fájlként egy útvonalra azon a gépen, amelyen az MCP-kiszolgáló fut, párbeszédablak nélkül; meglévő fájlt csak az `overwrite` cserél le, ideiglenes fájlon át íródik, és a Ctrl+S célja a szerkesztőben változatlan marad |

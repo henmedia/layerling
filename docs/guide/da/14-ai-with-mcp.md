@@ -9,11 +9,11 @@ Broen mellem AI-klient og editor kører **lokalt på din computer**. Husk dog: h
 
 > **Vigtigt:** MCP-broen findes i udviklingsserveren som du selv starter på din computer. På layerling.com og i installationer med statisk hosting er den slået fra. En kopi du selv hoster, såsom Docker-imaget på en NAS, kan slå den til med et adgangstoken; se "En kopi på en NAS eller server" nedenunder.
 
+> **Den nemmeste vej: spørg din AI.** Giv din AI-assistent adressen på dette projekt, `https://github.com/henmedia/layerling`, og skriv: "Jeg vil bygge 3D-modeller med dig i layerling gennem dens MCP-server. Sæt venligst det hele op på min computer." Den henter og installerer layerling, forbinder sig selv til MCP-serveren og siger til, når alt er klar. Det kræver en AI, der kan arbejde på din computer, for eksempel fanen Code i Claude-appen, Claude Code, Codex, Antigravity, Gemini CLI eller Grok Build; en chat i browseren kan ikke installere noget. Virker det ikke, så følg trinene nedenfor.
+
 ## Trin for trin for begyndere
 
 Du behøver ikke at kunne programmere for at gøre det.
-
-**Den korteste vej:** giv din foretrukne AI adressen på projektet, `https://github.com/henmedia/layerling`, og bed den: "Sæt layerling op på min computer, så jeg kan bygge 3D-modeller med dig gennem dens MCP-server." Den henter og installerer selv det hele og siger til, når den er færdig. Det virker med en AI, der kan arbejde på din computer, for eksempel fanen Code i Claude-appen, Codex, Antigravity eller Gemini CLI. En chat i browseren kan ikke gøre det, fordi den ikke kan installere noget på din computer.
 
 **Eller gør det selv, på Windows med Claude-appen, i fem trin:**
 
@@ -47,6 +47,8 @@ Mangler Git eller Node.js, fortæller den dig, hvad du skal installere (macOS ti
 
 ## Opsætning
 
+Prøv først den nemmeste vej øverst i dette kapitel: giv din AI projektets adresse, og lad den sætte det hele op. Trinene nedenfor er til at gøre det i hånden, eller hvis det ikke virker.
+
 1. Hent layerling fra [GitHub](https://github.com/henmedia/layerling) og start det i projektmappen med `npm run dev`. Node.js skal være installeret. På Windows tager hurtigstart-linjen i README sig af det.
 2. Åbn en editor-fane, for eksempel `http://127.0.0.1:3000/?editor=1`. Du kan lade AI'en gøre det: når ingen editor er åben, starter det første værktøj der har brug for en din browser med en editor og venter indtil den har forbundet. Det virker for en layerling på din egen computer; en kopi på en NAS eller server kræver at du åbner editoren. Sæt `LAYERLING_MCP_OPEN_EDITOR=0` for at slå det fra i MCP-serveren.
 3. Forbind din AI-klient til MCP-serveren. Klienten starter den selv med `node scripts/layerling-mcp-server.mjs`.
@@ -66,6 +68,10 @@ Kopiér skillen fra `docs/skills/layerling-mcp-skill` ind i din Codex skills-map
 ### Gemini & Antigravity
 
 Antigravity finder automatisk skillen i arbejdsområdet, som ligger i `.agents/skills/layerling-mcp-skill`. Til Gemini CLI kopierer du skillen fra `docs/skills/layerling-mcp-skill` ind i din globale skills-mappe (`~/.gemini/skills/`), tilføjer serveren til dine indstillinger med `docs/mcp/gemini-config.example.json`, og genstarter klienten.
+
+### Grok Build
+
+Grok Build, xAI's kommandolinjeværktøj (`grok`), læser også projektets `.mcp.json`: start det i layerling-mappen, så er serveren der. Andre steder tilføjer du den med `grok mcp add layerling -- node /path/to/layerling/scripts/layerling-mcp-server.mjs` med den fulde sti på din computer. Grok-chatten på hjemmesiden, i dens app eller på X kan ikke det, fordi den ikke kan starte noget på din computer. Vi har ikke selv prøvet Grok Build endnu.
 
 De detaljerede instruktioner for alle tre er i [README på GitHub](https://github.com/henmedia/layerling/blob/main/README.md#layerling-mcp-skill).
 
@@ -90,6 +96,7 @@ AI'en arbejder med de samme funktioner som dig, gennem den samme vej som din han
 | `layerling_hide_others` | skjuler alt undtagen markeringen eller de angivne objekter, i ét fortryd-trin |
 | `layerling_delete_objects` | sletter objekter |
 | `layerling_move_object` | flytter et objekt til et andet sted i objektlisten |
+| `layerling_shape_settings` | giver indstillingerne for en eller flere slags former med enheder og grænser; AI'en slår dem op, før den sætter dem |
 | `layerling_create_shape` | skaber en form: kasse, cylinder, tekst (også buet), gevind, tandhjul, skitseform og alle de andre |
 | `layerling_import_file` | importerer en fil som importvinduet gør, en farvet OBJ eller 3MF som én form pr. farve, en 3MF med flere objekter som én form pr. objekt |
 | `layerling_add_font` | tilføjer en font du selv har til tekst fra en TrueType-, OpenType- eller WOFF-fil; den bliver i browseren, et design beholder kun de bogstaver det bruger |
@@ -187,6 +194,7 @@ AI'en arbejder med de samme funktioner som dig, gennem den samme vej som din han
 | `layerling_export_section_svg` | returnerer omridsene på et skæreplan som en SVG i 1:1, fra de samme former som eksporten |
 | `layerling_sketch_from_section` | laver en skitse ud fra omridsene på et skæreplan, liggende på snittet: åbnet i editoren til at rette, eller bygget med det samme som en form med en given højde |
 | `layerling_sketch_from_face` | laver en skitse ud fra omridset af en plan side af et objekt, med dens huller, liggende på den side: åbnet i editoren til at rette, eller bygget med det samme som en form med en given højde |
+| `layerling_sketch_from_outline` | laver en skitse af omridset af hele objekter set lige ned på det aktuelle arbejdsplan, liggende på det: åbnet i editoren til ændring eller bygget med det samme som et legeme i en given højde |
 | `layerling_export_drawing` | laver værkstedstegningen fra "2D"-eksporten: tre visninger i 1:1 på et ISO-ark med samlede størrelser og en tabel over de runde boringer, som SVG-tekst eller PDF |
 | `layerling_export_mesh` | skriver eksportvinduets fil som STL, 3MF, OBJ, SVG (topvisning, fodaftryk, synlige kanter eller den aktuelle visning som linjer) eller DXF til laserskæring af de samme legemer; til en sti på denne computer eller som base64 |
 | `layerling_save_project` | gemmer hele det redigerbare design som en .lyl-fil på en sti på den computer, hvor MCP-serveren kører, uden dialog; en eksisterende fil erstattes kun med `overwrite`, der skrives via en midlertidig fil, og målet for Ctrl+S i editoren bliver, som det var |

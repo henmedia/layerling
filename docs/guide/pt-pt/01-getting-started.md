@@ -34,7 +34,7 @@ Passa o ponteiro sobre um botão para veres o respetivo nome. Se não souberes o
 
 ### Colar
 
-{{ui:editor.tool.paste}} ([[Ctrl]]+[[V]]) adiciona ao projeto o que copiaste com {{ui:editor.tool.copy}}. A opção {{ui:common.duplicate}} copia e cola num único passo. Ao colar, cada peça fica um pouco ao lado de onde estava. Peças vindas de outro programa podem aparecer longe da base, e para essas existe {{ui:workspace.pasteCentered}} nas definições, em {{ui:workspace.controls}}: ao colar, as peças ficam juntas no meio do plano de trabalho e assentam nele.
+{{ui:editor.tool.paste}} ([[Ctrl]]+[[V]]) adiciona ao projeto o que copiaste com {{ui:editor.tool.copy}}. A opção {{ui:common.duplicate}} copia e cola num único passo. Ao colar, cada peça fica um pouco ao lado de onde estava. Peças vindas de outro programa podem aparecer longe da base, e para essas existe {{ui:workspace.pasteCentered}} nas definições, em {{ui:workspace.controls}}: ao colar, as peças ficam juntas no meio do plano de trabalho e assentam nele. Para colar num sítio certo, clica aí com o botão direito e escolhe {{ui:contextMenu.pasteHere}}, ou aponta para o sítio e prime [[Ctrl]]+[[Shift]]+[[V]]. As peças vão juntas, com o centro, para esse sítio e ficam assentes no plano de trabalho.
 
 ### Eliminar
 

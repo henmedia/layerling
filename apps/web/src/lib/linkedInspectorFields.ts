@@ -1,0 +1,100 @@
+/**
+ * The field in the panel on the right that belongs to the handle or measure in the view (Discussion #2219): while a
+ * handle is hovered or dragged, or its number beside the body is being typed, that field gets a frame, so a beginner
+ * sees which value they are changing. Nothing is focused there: the keys stay with the view and its number.
+ *
+ * The frame is a style rule for the fields' ids, not a class on the fields, so it survives the panel drawing itself
+ * anew while a handle is dragged.
+ */
+
+/** The ids of the panel's fields (as in ShapeInspector): length is the depth, width the width. */
+export type LinkedFieldId = "length" | "width" | "height" | "positionX" | "positionY" | "positionZ" | "rotateX" | "rotateY" | "rotateZ";
+
+/** The user's axis in a handle's class (axis-x, axis-y, axis-z), if it has one. */
+function userAxisOf(className: string): "x" | "y" | "z" | null {
+  const match = /(?:^|\s)axis-([xyz])(?:\s|$)/.exec(className);
+  return match ? (match[1] as "x" | "y" | "z") : null;
+}
+
+/**
+ * The fields a handle changes: a corner both sizes on the plate, an edge one of them, the top the height, the lift
+ * arrow the height above the plate, a turn arrow its turn, an X or Y arrow its position. The slope, narrowing and
+ * corner-radius grips have no field of these.
+ */
+export function linkedFieldsForHandle(kind: string, key: string, className: string): LinkedFieldId[] {
+  const axis = userAxisOf(className);
+  if (kind === "scale") {
+    if (className.split(/\s+/).includes("corner")) return ["length", "width"];
+    return axis === "x" ? ["width"] : axis === "y" ? ["length"] : [];
+  }
+  if (kind === "height") return axis === "z" ? ["height"] : [];
+  if (kind === "lift") return ["positionZ"];
+  if (kind === "rotate") return linkedFieldsForRotateHandle(key, className);
+  if (kind === "slide") return axis === "x" ? ["positionX"] : axis === "y" ? ["positionY"] : [];
+  return [];
+}
+
+/** A turn arrow's field, from its class or, without one, its key (as the view names them). */
+export function linkedFieldsForRotateHandle(key: string, className = ""): LinkedFieldId[] {
+  const axis = userAxisOf(className) ?? (key === "rotate-left" ? "x" : key === "rotate-right" ? "y" : key === "rotate-bottom" ? "z" : null);
+  return axis === "x" ? ["rotateX"] : axis === "y" ? ["rotateY"] : axis === "z" ? ["rotateZ"] : [];
+}
+
+/** The field of a measure beside the body: its size, or the height above the plate. */
+export function linkedFieldsForMeasure(axis: "width" | "depth" | "height" | "elevation"): LinkedFieldId[] {
+  if (axis === "width") return ["width"];
+  if (axis === "depth") return ["length"];
+  if (axis === "height") return ["height"];
+  return ["positionZ"];
+}
+
+type Layer = "hover" | "drag" | "edit";
+const layers: Record<Layer, LinkedFieldId[]> = { hover: [], drag: [], edit: [] };
+const STYLE_ID = "linked-inspector-fields";
+
+/** The fields framed now: what is typed beats what is dragged, which beats what is only hovered. */
+export function linkedFieldsShown(): LinkedFieldId[] {
+  return layers.edit.length ? layers.edit : layers.drag.length ? layers.drag : layers.hover;
+}
+
+/** The card a field sits in: its header is framed instead while the card is folded up. */
+export function linkedCardOf(id: LinkedFieldId): "properties" | "position" | "rotation" {
+  return id.startsWith("position") ? "position" : id.startsWith("rotate") ? "rotation" : "properties";
+}
+
+/** The style rule that frames the fields, or the header of a folded card that holds one. */
+export function linkedFieldsRule(ids: readonly LinkedFieldId[]): string {
+  if (!ids.length) return "";
+  const cards = [...new Set(ids.map(linkedCardOf))];
+  const selectors = [
+    ...ids.map((id) => `.range-property[data-property="${id}"]`),
+    ...cards.map((card) => `.property-card.collapsed > .property-card-header[data-linked-card="${card}"]`),
+  ];
+  return `${selectors.join(",\n")} { outline: 2px solid var(--linked-field-colour, #d56100); outline-offset: 4px; border-radius: 6px; }`;
+}
+
+function apply(scroll: boolean) {
+  if (typeof document === "undefined") return;
+  const ids = linkedFieldsShown();
+  let style = document.getElementById(STYLE_ID) as HTMLStyleElement | null;
+  if (!style) {
+    style = document.createElement("style");
+    style.id = STYLE_ID;
+    document.head.appendChild(style);
+  }
+  const rule = linkedFieldsRule(ids);
+  if (style.textContent !== rule) style.textContent = rule;
+  if (!scroll || !ids.length) return;
+  // Only when a handle is taken or a number opened, not while the pointer only passes over: the panel stays put then.
+  const field = document.querySelector<HTMLElement>(`.range-property[data-property="${ids[0]}"]`)
+    ?? document.querySelector<HTMLElement>(`.property-card.collapsed > .property-card-header[data-linked-card="${linkedCardOf(ids[0])}"]`);
+  field?.scrollIntoView({ block: "nearest", inline: "nearest" });
+}
+
+/** Sets one layer's fields; scroll brings the first into view in the panel if it is out of sight. */
+export function setLinkedFields(layer: Layer, ids: readonly LinkedFieldId[], scroll = false) {
+  const before = linkedFieldsShown().join(" ");
+  layers[layer] = [...ids];
+  const changed = linkedFieldsShown().join(" ") !== before;
+  if (changed || scroll) apply(scroll && ids.length > 0);
+}

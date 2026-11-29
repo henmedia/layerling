@@ -6,30 +6,162 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
-### Sketch outlines
+### Handles
 
-- **Sketch: no more outlines that go missing without a word (reported by Making Layers):** Finishing a sketch followed the first line at every point where three or more met; whatever did not close from there was dropped, and the message said the sketch was built. An outline joined to a rectangle by one line vanished that way. A sketch whose lines all end up on closed outlines is built as before, outlines pushed over each other too. Where lines would go missing, now each plain ring is an outline of its own, also two that share one point. Where the lines leave open which of them form the outline, nothing is built, the points are ringed in red and the message says why. Lines on no closed outline are left out as before, and the message now says how many, also with the step notices off. A saved sketch body that had silently lost a plain outline gets it back the next time it is built from its sketch.
-- **Sketch: a point dragged onto its neighbour no longer fails with "makeLineEdge: construction failed":** The side of no length is folded away and the two points count as one.
+- **The field that belongs to a handle is framed (Discussion #2219, wished by @MartinShake):** While a handle or a number beside the shape is pointed at, dragged or typed in, the matching field in the properties on the right gets an orange frame: a corner frames length and width, an edge one of them, the top the height, the lift arrow Z, a curved arrow its turn and the X/Y arrows their position. A folded card frames its header instead. Taking a handle or opening a number scrolls the panel to the field; only pointing does not. Nothing is focused there, so the keys stay with the shape.
+
+### Magnets
+
+- **Magnet pocket: a hidden partner is no longer swallowed (#2218, reported by @patrickbrintn):** The guide says to hide the part that covers the face, and it still gets its pocket. It was grouped with its hole while still hidden, and a hidden part is left out of a group's cut, so the result was a shown group of the hole alone with the part tucked inside it. The part is now cut as if shown and the finished group stays hidden. The same goes for the MCP tool `layerling_magnet_pocket`. In an affected design, Ungroup on the leftover hole brings the part back as a hidden object.
+
+### Measuring
+
+- **Section view: Top and Bottom (Discussion #2123, wished by @Cowski4444):** Two buttons beside the position put the cutting plane 0.01 mm inside the top or the bottom of the selection, or of the whole design when nothing is selected, so a rim can be measured right where it is without dragging the sliders. On X and Y, and with the axes of the view, they read Max and Min and go to the end with the higher or lower number in the position field.
+- **Tape measure: a diameter stays when the hole is resized (Discussion #2213, wished by @BigToyBox):** A measured point was dropped as soon as it no longer lay on an edge of its body, so changing a group's hole diameter removed the Ø on every changed hole. A whole round edge is now looked for again round the same middle and in the same plane, and the measurement moves onto it and shows the new value. With two such circles it takes the one clearly nearest in size, and drops the measurement when it cannot tell. A single point on a rim, without the whole edge, is still dropped when the rim moves.
+
+### Translations
+
+- **Arabic guide (PR #2216, by @sevagjb):** 121 headings and the link texts in the frequent questions no longer carry the English title in brackets. The heading anchors now come from the English headings section by section, as in the Chinese guides.
+- **Danish (PR #2215, by @Henrikth12):** 26 release-note cards in Danish: those of 1.181.0 and 1.180.1, 11 of 1.180.0 and the two first cards of the next release.
+- **Arabic (PR #2214, by @sevagjb):** The release notes of 1.169.0 to 1.181.0 in Arabic with their topic names, 37 corrections to the interface texts (latch, pin, fillet, shaped pocket, honeycomb and finger scoop, each now with one term), the same terms in chapters 3, 4 and 9 of the guide, and the README.
+
+### Groups
+
+- **Multicolor: flush parts keep their own colours (#2212, reported by @MethylBromide):** Where two parts of a group lie flush on top of each other, such as two discs from an SVG laid across each other, long triangles of the joined face reach over the overlap and one part's own ground. Round parts had too many edges to cut those triangles along, so each took the colour found at its middle, and one colour ran into the other with a straight edge. A triangle now goes to the part that covers all of it, the cuts follow only the outline of the parts where it crosses the triangle, and the overlap takes the colour of the part higher in the Objects list. The 3MF export gives each part's own ground its colour the same way.
+
+### Guide
+
+- **Frequent questions: a hole in the middle of a triangle:** New answer in every guide language: Align goes by the box around a shape, and on a triangle with equal sides the point equally far from the corners lies a sixth of its length nearer the flat side. Asked in the Facebook group.
 
 ### Sketch
 
-- **Sketch: a colour of its own for the darker grid lines (wished by Making Layers):** The sketch had one grid colour, drawn at 46 % for the fine lines and 68 % for every fifth or tenth, so with a 1 mm grid the two were hard to tell apart. **Sketch: darker line colour** in the settings now gives those lines a colour, drawn as chosen; without one nothing changes. **Sketch like work area** takes the work area's darker line colour along.
+- **New: Sketch from outline (Discussion #2127, wished by @kherrmann79):** A button next to **Sketch from face** takes whole objects instead of one face: select one or more and click it, and their outline seen straight onto the workplane becomes a new sketch lying on the workplane, with the holes that go right through, round parts as true arcs and circles. With the workplane on the plate that is the outline from above; on a side face it is the view from that side, so X, Y or Z is picked by where the workplane lies. Several objects give one joined outline; hidden ones stay out, and a selected hole cuts the others as in the export. Until now this took an SVG export and importing it again, and **Sketch from cut** took every part the cut ran through. `lib/outlineSketch.ts`, unit tests `outlineSketch`. MCP: `layerling_sketch_from_outline` (ids, optional height to build the body at once). Texts in every language, guide chapters 2 and 14, the MCP skill and the READMEs.
+- **Sketch: the zero lines in red and green:** Both had the grid's colour, only a little wider, and got lost in some colour schemes. With **Axis arrows** on (as it is to begin with), the line across is red for X and the one up green for Y, as on the 3D workplane, in every theme. Wished by Making Layers.
+
+### Snapping
+
+- **Custom snap grids in your own order (Discussion #2122, PR #2202, by @rmpel):** The custom snap grids in the settings kept the order they were added in, so the snap menu listed e.g. 10, 20, 50 and then 12 mm. They can now be dragged by a grip or moved with arrows, and **Sort by size** puts them all from small to large at once; the snap menu lists them in that order after the standard steps, with a line between the two. A long menu scrolls its steps while the **Snap to shapes** switch stays in sight. Texts in every language, guide chapter 2. Wished by @PabloJonesUK.
+
+## 1.181.0
+
+### Building with an AI
+
+- **MCP: an AI needs far fewer tokens:** The AI guide (`SKILL.md`) is a short guide to the workflow with a line for every tool, 19,800 characters instead of 183,000; what only it said about a tool moved into that tool's description. The editor fields every tool repeats are described in a few words. In four test builds with Claude Code (box with lid, bolt and nut, Gridfinity bin, sign) loading the guide took about 11,000 tokens instead of 71,000, and the context at the end of a build was about 55,000 to 60,000 tokens smaller; all four parts came out as before. A test now limits the size of the guide and the tool descriptions.
+- **MCP: shape settings are looked up when needed:** New tool `layerling_shape_settings` gives the settings of the kinds asked, with units and limits. `layerling_create_shape` and `layerling_update_object` show only `sides`, `steps`, `text`, `font` and `threadSize` and take everything else in a `settings` object; settings given directly are still accepted. An unknown name is refused with similar names and those of the kind. Gridfinity answers by topic. All tool descriptions together shrink from 560,000 to 355,000 characters, the two shape tools from 240,000 to 33,000. Tried with Antigravity (Gemini): four test builds came out right. The editor is unchanged. After updating, restart your AI program so that it loads the new tools.
+- **MCP:** `layerling_change_edge_treatment` takes `endAmount: 0` to take a fillet's second radius away again and reports the `endAmount` it left; `layerling_hollow_object` listed `dividerInsert` and `insertPlay` twice. A latch's `latchSpacing` set through `layerling_update_object` or `layerling_create_shape` is kept as the spacing that is built, measured against that latch's own width and grip.
+- **Frequent questions: is the installed app a local copy?** New answer under AI in all eighteen guide languages: an app installed from layerling.com is still layerling.com in its own window; a local copy has a small server on your computer, through which the AI talks to the editor using MCP. Asked in the Facebook group.
+
+### Export
+
+- **Export 3MF: colours as filaments, similar colours made one:** The export window lists the colours of a 3MF under **Colours and filaments**, numbered in the order the slicer turns them into filaments 1, 2, 3 ..., and the file now follows that order (body by body as they are exported, each with its letters and paint, a group in Multicolor with its parts' colours). A print with its colours swapped is then a matter of which filament each number got. Two colours that look nearly alike (CIE ΔE under 15, such as #FFC800 and #FFDD00) are pointed out, since they still become two filaments - five colours on a printer with four heads; **Make them one** gives both the colour more bodies, parts and paint strokes carry, as one undo step. MCP: `layerling_export_mesh` answers with `colors` and `similarColors` for 3MF. Texts in 21 languages, guide chapter 12 and the frequent question on colours in the slicer in every guide language that has them. From a keychain HL ModTech printed.
+- **STEP export: the torus goes in as an exact body:** A torus had no exact body in the STEP export and was left out of the file. It now goes in as a true torus, also turned, lifted, or grown or shrunk with Offset; a torus whose tube is wider than its ring (the spindle torus, #2187) goes in as the turned arc it is. One the height squashes stays out, as that is a mesh.
+
+### Paste
+
+- **Paste here (Discussion #2203, wished by @alansusee):** The right-click menu in the 3D view has **Paste here**, and **Ctrl+Shift+V** pastes where the pointer stands over the view. The pasted parts come together, with their middle, to that spot on the workplane and stand on it, keeping their places to each other; beside the plate and on the other plates too, and on a workplane set on a face. Ctrl+V still sets each part a little beside where it was. Listed under Keyboard shortcuts; guide chapter 1 in every guide language.
+
+### Paint
+
+- **Paint: basic colours in the window:** The swatches were only the colours of the design, so a design in few colours offered few. The basic colours of a shape's colour card now follow under them. Asked by @hlmodtech in #2210.
+
+### Split
+
+- **Split, dovetail: a switch for the automatic direction:** **Automatic direction** (on to begin with) runs the tongues lengthwise where they fit and across where they do not. Switched off, **Direction** holds as set, and 0 really is lengthwise; before, 0 also meant automatic, so a lengthwise tongue could not be asked for. MCP: a `dovetailDirection` left out is automatic, a given 0 is lengthwise. Guide chapter 5 in 18 languages, texts in 19. Asked for by KorbenDev (Discussion #2201).
+
+### Measuring, typing and aligning
+
+- **Alt+Enter keeps the middle up and down too (Discussion #2000, reported by @MartinShake):** A size typed beside the shape and confirmed with Alt+Enter grew round the middle only sideways: the bottom edge stayed put, so a hole lying on its side, such as a tone hole across a flute, climbed as it got wider. Now the middle stays in all three directions. Alt+Enter in a size field of the properties does the same; without Alt the fields keep the middle sideways and the bottom edge, as before.
+- **Centre the faces: two faces that only meet in a corner stay two faces:** The middle of the clicked face took in every face of the same plane that touched it, also one that met it in a single corner only, so the part landed between the two. Faces now count as one where they share a side. Looking for the face is also quicker on bodies of many triangles.
+- **Tape measure: no lines across the view when zoomed in close (Discussion #2204, reported by @BigToyBox):** A measurement with a part behind the camera, most often the circle of a measured hole off to the side, drew long mirrored lines across the view when zooming in close to other parts. The lines of the tape measure are now cut off just in front of the camera, as the corner ruler's are: only what lies in front is drawn, a circle half behind the camera shows its front half, and a point behind the camera is not drawn.
+
+### Simplify mesh
+
+- **Simplify mesh: a closed body stays closed (#1562, #2163):** Simplifying could fold the surface back onto itself, two triangles on the same three points with an edge between four triangles, and Offset, Hollow and the other tools then refused the mesh as open. Those folds are now taken out. A mesh with triangles without area no longer fails with "Assertion failed" at a count just below the full one; a count that cannot be worked out is said so instead of staying at "working…", and an empty field keeps its number. By @rmpel in PR #2205.
+
+### Other fixes
+
+- **Save as default keeps a capsule's smaller end and a cove's radius and edge thickness:** The three settings were saved but dropped when the defaults were read, so a new capsule or cove started without them. A latch saved as default starts in the box its width, grip and spacing give, and a pin spacing smaller than the latch can be built with is stored as the one that is built. A tube, ring or bent tube saved as default with its bore cutting through starts that way too.
+- **Deleting a design takes its unfinished sketch along:** A sketch left half drawn stayed in the browser's storage after its design was deleted.
+- **Shortcuts tidied:** Ctrl+Shift+C is left to the browser's inspector, and Ctrl+Shift+X, D, A and Y no longer copy, cut, duplicate, select all or redo by accident; none of the Ctrl keys answers with Alt held (AltGr on many keyboards), and Ctrl+Alt+D no longer drops the selection to the workplane. In the layer view, Ctrl+N and Ctrl+Page Up are the browser's again. V (show all details) is kept free of shortcuts of your own. The messages about a locked sketch image name Ctrl+L, the key that unlocks it, and the sketch tools Line, Bezier, Smooth, Refine and Add image show their keys when you point at them; all tooltips name keys as your keyboard does (Strg, Maj).
+- **Guide, keyboard shortcuts:** The chapter had lost the headings **Split** and **Paint** in every language, their keys stood in the table of Chamfer and fillet, and the brush size keys ([, ] and Ctrl+wheel) were missing. A link into a section of a translated chapter by its English name now outlines the section as other links do. The quick help says where the section button and the thread insert are now, that a sketch edited again keeps its fillets and chamfers, and what **Centre the faces** does. The question mark of a fan opens the shape library's section.
+- **Section view following the view: no redraw while zooming and panning:** With the plane facing the screen, every zoom and pan step set the plane anew and drew the whole viewport again, although the plane had not turned.
+- **3D mouse: no idle loop:** With a SpaceMouse connected over WebHID that the browser also lists as a game controller, a loop ran every frame without doing anything.
+- **Graphite theme: corner ruler and coordinate badges:** Eleven dark rules for the corner ruler's buttons and the ruler's coordinate badge were written so that their graphite versions matched nothing, and kept the brown tones of the dark theme.
+- **Shared projects on PHP servers: the target name is locked before it is checked:** Moving, renaming and duplicating a shared project asked whether the target name was free and locked it only afterwards (`store.php`); a save under that name could land in between and be overwritten. The Node server already locked first.
+
+### Under the hood
+
+- **Kernel memory:** Bodies made on the way are let go at once in the checked hole cut, the fuzzy fuse, the spindle torus, the stacking foot, the Gridfinity floor and the inner corners, instead of at the end of the edge tool's session; Manifold meshes read for an insert and for snapping to the mesh grid are freed too.
+
+## 1.180.1
+
+### Guide
+
+- **New: frequent questions:** The guide has a new chapter, **Frequent questions**, with 41 short answers in nine groups: saving and backups, installing and updates, AI, memory, speed and history, imported models, fillets and chamfers, groups, printing and export, and layerling itself. Each answer is a few sentences and ends with a link into the chapter that explains it in full; the contents list at the top names every question, and the search finds them. It is linked from the start page, the footer next to the bug report and the top of the guide's overview. The chapter is written in all eighteen languages of the guide; in Hebrew, Japanese and Turkish, which have no guide of their own, it shows in English.
+- **Messages lead to the answer:** Where layerling shows a message the new chapter answers, **Read more** behind it opens that answer: storage full, design too large to save, out of memory, history saved shorter, a cut or a group that fails on an open mesh, a fillet that does not fit, edges of a dense imported mesh, fillets left out after a sketch change, the CAD kernel restarted, a part that does not fit the printer, and the window shown when the 3D view cannot start. In the status line, the edge, cut-out, punch, offset, delete-face and hollow windows, the "not saved" notice and the start page.
+- **Guide: links into a section, questions in the contents list:** A chapter can link straight to a section of another chapter (`chapter:slug#heading`), and with `contents: questions` in its head "On this page" lists its sub-headings too. An English chapter shown in a language that has not translated it now links to that language's own chapters instead of to English names that do not exist there.
+
+### Text
+
+- **Back text: made to fit the tag (#2180):** Text on the back of a name tag or an icon tag that does not fit in the middle is now moved up or down, where there is often room: a name tag's outline is lower over small letters than over capitals, so the first of two lines was cut off. Text that still does not fit is made smaller, a tenth of a millimetre at a time, to the largest height at which all of it fits, never under 2.5 mm and never larger than asked; **Letter height** is now the largest, and the card says at which height the text was made. Only what does not fit even then is cut off, as before. A name tag saved earlier is worked out again when it opens; an icon tag keeps what was built until it is changed. MCP: the answer for `back` reports `fitted`. Guide chapter 8 in every guide language that has it. Wished by @dave57000 in #2180. By @plazmabokor in PRs #2185 and #2191.
+
+### View
+
+- **Centre the view here (Discussion #2198, wished by @manmac3):** The right-click menu in the 3D view has **Centre the view here**. The view slides so the spot under the pointer comes to the middle, from the same angle and distance, and then turns around it, so you can zoom in on exactly that point. It works on the surface of a body as well as on the workplane or beside the plate; before, only a double-click on empty workplane did that, and a body needed a helper shape and **Center view**. Guide chapter 2 in every guide language.
+
+## 1.180.0
 
 ### Split
 
 - **Split: a lip that joins the halves of a hollow part (Discussion #2181, wished by @forrrge):** A new connector, **Lip**, for a long pipe, a flute or a hollow box that is too big for the bed. A ring round the opening stands on the minus half and goes into a recess in the plus half. It is made of the inner part of the wall, so the bore stays smooth and the outside keeps its shape. **Lip depth** (the recess; the ring is 0.3 mm shorter, with a 0.3 mm step at its tip and a wider mouth), **Lip width** (0: half the thinnest wall round the opening, at most 3 mm) and the clearance, which starts from the printer's play. Each hollow piece of the cut face gets its own; a solid face, or one with less than about 1.8 mm of wall, gets none and the panel says so. The preview shows the ring's two edges on the plane. MCP: `connectors: "lip"`, `lipWidth`. Tests: `splitLip.test.ts`.
 
-### Resizing groups
+### Export
 
+- **3MF into your own folder, like STL (asked by mail):** In Chrome and Edge the first 3MF export of a design now opens the save dialog, so the file can go into the project folder instead of Downloads; later 3MF exports of the design write into that file, and **Save as…** in the export window picks another. STL and 3MF each keep their own file and share the folder the dialog remembers. "Save STL and 3MF as a download" in the settings (before: "Save STL as a download") keeps both as plain downloads. Firefox and Safari download as before.
+
+### Sketch
+
+- **Sketch: a colour of its own for the darker grid lines (wished by Making Layers):** The sketch had one grid colour, drawn at 46 % for the fine lines and 68 % for every fifth or tenth, so with a 1 mm grid the two were hard to tell apart. **Sketch: darker line colour** in the settings now gives those lines a colour, drawn as chosen; without one nothing changes. **Sketch like work area** takes the work area's darker line colour along.
+- **Sketch: no more outlines that go missing without a word (reported by Making Layers):** Finishing a sketch followed the first line at every point where three or more met; whatever did not close from there was dropped, and the message said the sketch was built. An outline joined to a rectangle by one line vanished that way. A sketch whose lines all end up on closed outlines is built as before, outlines pushed over each other too. Where lines would go missing, now each plain ring is an outline of its own, also two that share one point. Where the lines leave open which of them form the outline, nothing is built, the points are ringed in red and the message says why. Lines on no closed outline are left out as before, and the message now says how many, also with the step notices off. A saved sketch body that had silently lost a plain outline gets it back the next time it is built from its sketch.
+- **Sketch: a point dragged onto its neighbour no longer fails with "makeLineEdge: construction failed":** The side of no length is folded away and the two points count as one.
+
+### Text
+
+- **Curved text has a box round its letters (#2196):** The box of curved text was symmetric about the circle's centre, so a name on a 330 mm arc ("Along the bottom") had a box 664 mm deep, the measures and handles stood on empty room and the editor said it did not fit a P1S. The box is now the letters' own and its middle is theirs: measures, handles, aligning and the build-volume check refer to what is printed. A text that closes its circle keeps the circle's centre as its middle, so it still centres concentric on a ring; any other curved text goes round a disc or ring with the new "Centre on the round body" button in its settings, which moves the text so its circle is centred on the body it lies on. Curved text in designs saved earlier opens with the new box, its letters staying where they were; one with a fillet or chamfer keeps the old box, as its body was made in that frame.
+
+### Shapes
+
+- **A torus without a hole, and an offset that grows any torus (#2187):** The tube could be at most half the outer size, where the hole just closes, and Offset failed on such a torus at every distance with "The body could not be grown or shrunk by this distance": growing makes the tube wider than the ring, the surface runs through itself, and the kernel's offset gives up. The tube thickness now goes up to the whole outer size. Past half of it the tube is wider than the ring, and only the part of the tube outside the axis is turned (a spindle torus): round outside, with a dimple on top and below where the hole was, and at the whole outer size a sphere. It is an exact body, one surface of revolution (`torusSolid` in `lib/cadTorus.ts`), and the view draws it the same way, its dimples closing at one point on the axis (`torusBaseGeometry`, `torusSectionPoints`). Offset of a plain torus no longer asks the kernel: the result is the torus with its tube grown or shrunk by the distance (`offsetTorusRadii`), with round or sharp corners alike, also as a hole copy and on a torus placed at another even scale; a shrink that leaves no tube is refused as before. Designs with a tube over half the outer size, which drew a torus running through itself, now show the spindle torus. MCP: `torusTubeRatio` takes 0.01 to 1. Guide (Shapes) in every guide language. Unit tests in `torusTube.test.ts`, kernel test in `cadTorusSpindle.e2e.ts`. Reported by @MethylBromide in #2187.
+
+### Groups
+
+- **Groups: a resized name tag keeps its size when it is grouped (#2192):** A tag pulled to another shape and grouped with holes for magnets came out with its letters at their old proportions, 100 × 50 mm turning into 100 × 26.6 mm. The cut took the tag apart and built every layer again as a text. A resized bundle with text is now cut as the view and the export show it (as in #1899); cutting, intersecting and splitting take it the same way. The group still holds the tag itself, so Ungroup gives it back with its text to edit.
 - **Keep holes and small parts reaches into groups inside the group (Discussion #2171, reported by @BigToyBox):** Holes grouped together inside a part counted as one part. Where that inner group reached across nine tenths of the part or more, it stretched, and every round hole in it turned oval (3.3 mm holes became 3.3 by 4.75 mm when the reported part went from 50 to 70 mm). A group inside that the resize stretches is now built again by the same rule, as deep as the groups go. An inner group that was stretched before it was grouped, or that is mirrored, deformed, filleted or textured, stretches as before.
+- **A group filleted, then turned and filleted again ungroups in place (#2190, reported by @ddemtlapps):** A fillet or chamfer laid on a turned body bakes the turn into the mesh. Ungrouping went straight back to the group as it was before the first fillet, so the turn was lost and the swapped measures read as a stretch: the solids of the group came back unturned and squashed, while the holes beside them stayed where they were. Every later treatment laid on the turned body is now taken back first, newest first, each against its own frame, so the turn comes back with it. The same holds for taking back or changing an older treatment and for a filleted tube's bore. Tests: `groupBeforeEdgeTreatments.test.ts`.
+
+### Edges
+
+- **Three fillets meeting in a corner apply again (#2195):** A fillet round the rim of a grouped box together with its vertical edges was refused with "the result would have gaps in its surface (4 open edges)", even at 0.8 mm on a 2 mm wall. Where three fillets meet, the kernel leaves a triangle with two corners on one point; its edge of no length counted as a gap since 1.179.0. Such triangles are left out when the gaps are counted. The note for a real gap no longer points to grouping but to another size, fewer edges or "Find the largest size that fits".
+
+### Section view
+
+- **Measuring on the cut: the second point is not lost to a double click, and the points can be cleared (#2123):** A double click on the second point placed it and at once started the next measurement with the second press, so only a new first point was left and no number showed. A press within 450 ms and a few pixels of the last one now counts as that one. Leaving Measure (its button, Esc, closing the section view) clears the points, which used to come back the next time Measure was switched on, and a button with a bin beside the number clears them while measuring. The snapping reach is worked out along both directions of the plane: seen at a slant, the foreshortened one got a reach of only a few pixels. Guide chapter 2 in every guide language that has it. Reported by @Cowski4444 in #2123.
 
 ### Selecting
 
 - **Select other tells a hole from a solid (#2184, reported by @MethylBromide):** The list of every shape under the pointer gave a hole the dot of its colour, so a body and its copy made a hole looked the same. A hole now has the striped dot of the object list, and each row says on the right whether the shape is a solid or a hole.
 
+### Documentation
+
+- **MCP: let your AI set it up:** The READMEs and guide chapter 14 now start with the easiest way: give your AI assistant the link to the project and ask it to set everything up. A new part of the README lists the steps for the assistant.
+
 ### Danish
 
 - **Danish: release cards and the dashed ring (PRs #2182, #2183 by @Henrikth12):** The nine cards of 1.179.0 that were still missing in Danish and one waiting card, and the sentence in chapter 02 of the guide about the dashed ring that marks the point across a circle.
+
+### Under the hood
+
+- **Make exact: no more chunk warning in the build (#2194):** The worker behind the offer imported from the file that starts it, so every build warned about a circular dependency. Its part now has a file of its own; nothing changes in the app. By @bam5253 in #2194.
 
 ## 1.179.0
 

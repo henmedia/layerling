@@ -193,7 +193,7 @@ Figurmålare sätter små runda magneter i fogarna på en figur i flera delar i 
 
 1. Välj {{ui:magnetPocket.size}}, från 2 × 1 till 12 × 3 mm, eller skriv magnetens diameter och höjd. {{ui:magnetPocket.gap}} börjar på 0,1 mm; {{ui:magnetPocket.well}} är påslagen.
 2. Klicka på platsen, en plan yta eller ytterväggen på en cylinder eller ett rör, som för gänginsatsen. En ring visar fickan: grön där delen har 1 mm vägg bredvid och djupet bakom, röd där den inte har det, med orsaken. Dra den, skriv dess läge eller flytta den till mitten av ytan.
-3. {{ui:magnetPocket.both}} (påslagen från början) letar efter delen som ligger an mot ytan där, högst 1 mm bort: andra halvan av fogen, placerad som den passar. Den får samma ficka mittemot, så att magneterna möts; en andra ring visar den, och en rad säger varför en del inte får någon. För att nå en yta som den andra delen täcker, dölj den delen: den får ändå sin ficka.
+3. {{ui:magnetPocket.both}} (påslagen från början) letar efter delen som ligger an mot ytan där, högst 1 mm bort: andra halvan av fogen, placerad som den passar. Den får samma ficka mittemot, så att magneterna möts; en andra ring visar den, och en rad säger varför en del inte får någon. För att nå en yta som den andra delen täcker, dölj den delen: den får ändå sin ficka. Den förblir dold tills du visar den igen.
 4. Först {{ui:magnetPocket.apply}} skär fickorna.
 
 Varje ficka är ett vanligt hål grupperat med sin del; {{ui:editor.tool.ungroup}} frigör det. Håll ihop varje par magneter så att de drar till sig varandra och märk utsidan innan du trycker i dem. Även Dela-verktyget har magneter som förbindning. En AI gör samma sak med `layerling_magnet_pocket` (se kapitlet [AI med MCP](chapter:ai-with-mcp)).

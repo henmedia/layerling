@@ -1,4 +1,4 @@
-import { useRef, type CSSProperties } from "react";
+import { useEffect, useRef, type CSSProperties } from "react";
 import { Lock } from "lucide-react";
 import { t } from "@/lib/i18n";
 import * as THREE from "three";
@@ -45,6 +45,7 @@ export {
 } from "@/components/workplane/transformOverlayTypes";
 import { sizeDimensionAxis } from "@/lib/dimensionAxisColors";
 import { selectWholeValue } from "@/lib/numberField";
+import { linkedFieldsForHandle, linkedFieldsForMeasure, linkedFieldsForRotateHandle, setLinkedFields } from "@/lib/linkedInspectorFields";
 import { angleBadgePoint } from "@/lib/rotateArrowSpacing";
 import { touchModeShowsHandle } from "@/lib/touchHandleMode";
 import { useTouchSecondTap } from "@/lib/touchSecondTap";
@@ -127,6 +128,33 @@ export function TransformOverlay({
     : box.alwaysVisibleDimensionKeys.flatMap((key) => (box.dimensions[key] ?? []).filter((mark) => !mark.labelOnly));
   const visibleMarks = (hideDimensionMarks ? [] : marks).filter((mark) => mark.key !== editingDimension?.key && !editingCorner?.entries.some((entry) => entry.key === mark.key));
   const handleMeasureKey = (handle: TransformOverlayState["handles"][number]) => measureKeyForHandle(handle.kind, handle.key, box);
+  // The field on the right that belongs to the number being typed beside the body (Discussion #2219).
+  const editedFields = editingDimension
+    ? linkedFieldsForMeasure(editingDimension.axis)
+    : editingCorner
+      ? [...new Set(editingCorner.entries.flatMap((entry) => linkedFieldsForMeasure(entry.axis)))]
+      : editingRotation
+        ? linkedFieldsForRotateHandle(editingRotation.handleKey)
+        : [];
+  const editedFieldsKey = editedFields.join(" ");
+  useEffect(() => {
+    // The number that was hovered goes away when it opens, without telling the pointer it left.
+    if (editedFieldsKey) setLinkedFields("hover", []);
+    setLinkedFields("edit", editedFieldsKey ? (editedFieldsKey.split(" ") as typeof editedFields) : [], true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [editedFieldsKey]);
+  // Nothing stays framed once the handles are gone.
+  useEffect(() => () => {
+    setLinkedFields("hover", []);
+    setLinkedFields("drag", []);
+    setLinkedFields("edit", []);
+  }, []);
+  const finishTransform = (event: Parameters<typeof onFinishTransform>[0]) => {
+    // A handle can be drawn anew under the pointer while it is dragged, so its hover is let go too.
+    setLinkedFields("hover", []);
+    setLinkedFields("drag", []);
+    onFinishTransform(event);
+  };
   // A tick for every step the turn snaps to: 22.5°, and 11.25° while Shift is held inside the wheel.
   const tickStep = rotationReadout?.fine ? ROTATION_WHEEL_SHIFT_SNAP_DEGREES : ROTATION_WHEEL_SNAP_DEGREES;
   const protractorTicks = Array.from({ length: Math.round(360 / tickStep) }, (_, index) => {
@@ -247,6 +275,8 @@ export function TransformOverlay({
           style={overlayPoint(keepVisible, mark.labelX, mark.labelY)}
           disabled={locked || sizeLocked}
           onPointerDown={(event) => event.stopPropagation()}
+          onPointerEnter={() => setLinkedFields("hover", linkedFieldsForMeasure(mark.axis))}
+          onPointerLeave={() => setLinkedFields("hover", [])}
           onClick={() => { if (accept(mark.key)) onBeginDimensionEdit(mark); }}
         >
           {mark.label}
@@ -343,18 +373,23 @@ export function TransformOverlay({
               return;
             }
             onHoverMeasure(handle.kind === "lift" ? null : handleMeasureKey(handle));
+            setLinkedFields("hover", linkedFieldsForHandle(handle.kind, handle.key, handle.className));
           }}
-          onPointerLeave={() => onHoverMeasure(null)}
+          onPointerLeave={() => {
+            onHoverMeasure(null);
+            setLinkedFields("hover", []);
+          }}
           onPointerDown={(event) => {
             if (event.button !== 0 || locked) {
               return;
             }
             onPinMeasure(handleMeasureKey(handle));
+            setLinkedFields("drag", linkedFieldsForHandle(handle.kind, handle.key, handle.className), true);
             onBeginTransform(handle.kind, handle.key, event);
           }}
           onPointerMove={(event) => onMoveTransform(event.clientX, event.clientY, event.shiftKey, event.altKey)}
-          onPointerUp={onFinishTransform}
-          onPointerCancel={onFinishTransform}
+          onPointerUp={finishTransform}
+          onPointerCancel={finishTransform}
           onClick={(event) => {
             if (locked) {
               event.stopPropagation();
@@ -380,14 +415,17 @@ export function TransformOverlay({
             "--rotate-room": `${handle.room}px`,
           } as CSSProperties}
           title={locked ? t("status.objectLocked") : t("transform.rotateHandle")}
+          onPointerEnter={() => setLinkedFields("hover", linkedFieldsForHandle("rotate", handle.key, handle.className))}
+          onPointerLeave={() => setLinkedFields("hover", [])}
           onPointerDown={(event) => {
             if (event.button === 0 && !locked) {
+              setLinkedFields("drag", linkedFieldsForHandle("rotate", handle.key, handle.className), true);
               onBeginTransform("rotate", handle.key, event);
             }
           }}
           onPointerMove={(event) => onMoveTransform(event.clientX, event.clientY, event.shiftKey, event.altKey)}
-          onPointerUp={onFinishTransform}
-          onPointerCancel={onFinishTransform}
+          onPointerUp={finishTransform}
+          onPointerCancel={finishTransform}
           onClick={(event) => {
             event.stopPropagation();
             if (!locked) {
@@ -415,15 +453,20 @@ export function TransformOverlay({
           } as CSSProperties}
           title={handle.title}
           aria-label={handle.title}
-          onPointerEnter={() => onHoverMeasure(null)}
+          onPointerEnter={() => {
+            onHoverMeasure(null);
+            setLinkedFields("hover", linkedFieldsForHandle("slide", handle.key, handle.className));
+          }}
+          onPointerLeave={() => setLinkedFields("hover", [])}
           onPointerDown={(event) => {
             if (event.button === 0) {
+              setLinkedFields("drag", linkedFieldsForHandle("slide", handle.key, handle.className), true);
               onBeginTransform("slide", handle.key, event);
             }
           }}
           onPointerMove={(event) => onMoveTransform(event.clientX, event.clientY, event.shiftKey, event.altKey)}
-          onPointerUp={onFinishTransform}
-          onPointerCancel={onFinishTransform}
+          onPointerUp={finishTransform}
+          onPointerCancel={finishTransform}
           onClick={(event) => event.stopPropagation()}
         >
           <MoveArrowIcon />

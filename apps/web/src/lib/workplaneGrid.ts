@@ -334,6 +334,14 @@ export function shadowBlurRadius(softness: number) {
 export const AXIS_ARROW_COLORS = { x: "#e5484d", y: "#3fae5a", z: "#3b82f6" } as const;
 
 /**
+ * A zero line of the sketch's grid in its axis arrow's colour, as on the 3D workplane: the line across the sheet is the
+ * X axis, the one up the sheet the Y axis. None for any other line, nor with "Axis arrows" off: the stylesheet colours it.
+ */
+export function sketchZeroLineStyle(coordinate: number, axis: "x" | "y", showAxes: boolean) {
+  return showAxes && Math.abs(coordinate) < 0.0001 ? { stroke: AXIS_ARROW_COLORS[axis] } : undefined;
+}
+
+/**
  * Where the axis arrows stand and how long they are: at the front left corner of the plate, so
  * that X and Y both run along its edges and stay on it, long enough to read at a glance and never
  * longer than a fifth of the smaller side. The arrows point along the numbers' directions,
