@@ -109,11 +109,6 @@ export function syncStretchPreviewOverlay(state: ThreeState, parts: readonly Wor
   state.needsRender = true;
 }
 
-/** Stretch's preview group, for tests. */
-export function stretchPreviewGroup(state: ThreeState) {
-  return stretchGroups.get(state) ?? null;
-}
-
 /** The box round what the preview shows, or null when it shows nothing. */
 export function lidPreviewBounds(state: ThreeState): THREE.Box3 | null {
   const group = groups.get(state);
