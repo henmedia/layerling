@@ -3603,6 +3603,8 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "tagBack.fillHint": "De letters worden gelijk met de onderkant in deze kleur gevuld: een kleurwissel in de eerste printlagen.",
   "tagBack.clipped": "Een deel van de tekst past niet: het wordt 1 mm binnen de rand afgesneden. Een kleinere letterhoogte of kortere regels helpen.",
   "tagBack.fitted": "Kleiner gemaakt zodat het past: letterhoogte {size} mm.",
+  "tagBack.font": "Lettertype van de achterkant",
+  "tagBack.fontSame": "Zelfde als de voorkant",
   "nameTag.flushDepth": "Inlegdiepte",
   "nameTag.flushDepthHint": "Aanbevolen: 0,8 mm (vier lagen van 0,2 mm) bij PLA - dan schijnt een donkere kleur meestal niet meer door een lichte heen. Doorschijnender filament (PETG, sommige witte) heeft meer nodig: print een test.",
   "nameTag.flushHint": "Alle kleuren eindigen in één vlak: print het met die kant naar beneden op het bed. De hoogte van de onderste laag is de dikte van het hele label; de hoogte van de lagen erboven volgt uit de inlegdiepte.",

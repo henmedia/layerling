@@ -3667,6 +3667,8 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "tagBack.fillHint": "Le lettere vengono riempite a filo della faccia inferiore con questo colore: un cambio di colore nei primi strati della stampa.",
   "tagBack.clipped": "Parte del testo non ci sta: viene tagliata a 1 mm dal bordo. Aiutano lettere più basse o righe più corte.",
   "tagBack.fitted": "Rimpicciolito per starci: altezza delle lettere {size} mm.",
+  "tagBack.font": "Carattere del retro",
+  "tagBack.fontSame": "Come il fronte",
   "nameTag.flushDepth": "Profondità dell'intarsio",
   "nameTag.flushDepthHint": "Consigliato: 0,8 mm (quattro strati da 0,2 mm) per il PLA: così un colore scuro di solito non traspare più sotto uno chiaro. Un filamento più traslucido (PETG, alcuni bianchi) ne richiede di più: stampa una prova.",
   "nameTag.flushHint": "Tutti i colori finiscono su un'unica faccia piana: stampala rivolta verso il piatto. L'altezza dello strato inferiore è lo spessore dell'intera targhetta; l'altezza degli strati sopra è data dalla profondità dell'intarsio.",

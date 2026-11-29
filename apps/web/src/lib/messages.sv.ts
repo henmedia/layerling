@@ -3674,6 +3674,8 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "tagBack.fillHint": "Bokstäverna fylls i denna färg i nivå med undersidan: ett färgbyte i utskriftens första lager.",
   "tagBack.clipped": "En del av texten får inte plats: den kapas 1 mm innanför kanten. En lägre bokstavshöjd eller kortare rader hjälper.",
   "tagBack.fitted": "Gjord mindre så att den får plats: bokstavshöjd {size} mm.",
+  "tagBack.font": "Teckensnitt på baksidan",
+  "tagBack.fontSame": "Samma som framsidan",
   "nameTag.flushDepth": "Inläggningsdjup",
   "nameTag.flushDepthHint": "Rekommenderat: 0,8 mm (fyra lager à 0,2 mm) för PLA - då lyser en mörk färg oftast inte längre igenom en ljus. Ett mer genomskinligt filament (PETG, vissa vita) behöver mer: skriv ut ett test.",
   "nameTag.flushHint": "Alla färger slutar i en och samma plana yta: skriv ut den med den sidan nedåt mot plattan. Det nedersta lagrets höjd är hela skyltens tjocklek; höjden på lagren ovanför ges av inläggningsdjupet.",

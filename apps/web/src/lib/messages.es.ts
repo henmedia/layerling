@@ -3682,6 +3682,8 @@ export const MESSAGES_ES: Partial<Record<MessageKey, string>> = {
   "tagBack.fillHint": "Las letras se rellenan a ras de la cara inferior con este color: un cambio de color en las primeras capas de la impresión.",
   "tagBack.clipped": "Parte del texto no cabe: se corta a 1 mm del borde. Ayuda una altura de letra menor o líneas más cortas.",
   "tagBack.fitted": "Reducido para que quepa: altura de letra {size} mm.",
+  "tagBack.font": "Fuente del reverso",
+  "tagBack.fontSame": "La misma que la del anverso",
   "nameTag.flushDepth": "Profundidad de la incrustación",
   "nameTag.flushDepthHint": "Recomendado: 0,8 mm (cuatro capas de 0,2 mm) para PLA: así un color oscuro normalmente ya no se transparenta bajo uno claro. Un filamento más translúcido (PETG, algunos blancos) necesita más: imprime una prueba.",
   "nameTag.flushHint": "Todos los colores terminan en una cara plana: imprímela boca abajo sobre la placa. La altura de la capa inferior es el grosor de toda la etiqueta; la altura de las capas superiores la fija la profundidad de la incrustación.",

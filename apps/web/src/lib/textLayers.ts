@@ -318,7 +318,7 @@ export function textLayerShapes(source: WorkplaneShape, layers: readonly TextLay
   // Curved text has no key ring hole.
   const keyrings = layerKeyrings(letters, layers, letters.textCurved ? null : keyring);
   const flushes = flushLayersFor(layers, flush);
-  // Text on the back (tagBack.ts), in the tag's own font; curved text has none.
+  // Text on the back (tagBack.ts), in the font picked for it, else the tag's own; curved text has none.
   const backText = back && !letters.textCurved ? normalizeTagBack({ ...back, font: letters.font ?? back.font }) ?? null : null;
   const bottomUp = [...layers].reverse();
   let below = 0;
@@ -377,7 +377,7 @@ function withTagBack(topDown: WorkplaneShape[], back: TagBack, pocketDepth: numb
   const bottom = topDown[topDown.length - 1];
   const height = bottom.textFlush?.height ?? bottom.height;
   const depth = tagBackDepthFor(back.depth, height, pocketDepth);
-  const sunk: TagBack = { text: back.text, size: back.size, depth, ...(back.font ? { font: back.font } : {}), ...(back.fill ? { fill: back.fill } : {}) };
+  const sunk: TagBack = { text: back.text, size: back.size, depth, ...(back.font ? { font: back.font } : {}), ...(back.ownFont ? { ownFont: back.ownFont } : {}), ...(back.fill ? { fill: back.fill } : {}) };
   let carrier: WorkplaneShape = { ...bottom, textBack: sunk };
   // Text that does not fit is made smaller, and what is past the layer's outline even then cut off; the card says which (tagBack.ts).
   const runtime = loadedManifoldRuntime();

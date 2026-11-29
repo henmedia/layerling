@@ -3554,6 +3554,8 @@ export const MESSAGES_ZH_CN: Partial<Record<MessageKey, string>> = {
   "tagBack.fillHint": "字母用这种颜色填充至与底面齐平：在打印的最初几层换色。",
   "tagBack.clipped": "部分文字放不下：会在距边缘 1 毫米处被裁掉。减小字母高度或缩短各行会有帮助。",
   "tagBack.fitted": "已缩小以放下：字母高度 {size} 毫米。",
+  "tagBack.font": "背面字体",
+  "tagBack.fontSame": "与正面相同",
   "nameTag.flushDepth": "镶嵌深度",
   "nameTag.flushDepthHint": "PLA 建议 0.8 毫米（四层，每层 0.2 毫米）——这样深色通常不会再透过浅色显现出来。更透光的耗材（PETG、部分白色）需要更深：先打印一个试件。",
   "nameTag.flushHint": "所有颜色终止于同一个平面：打印时让这一面朝下贴在打印板上。最底层的高度就是整个标牌的厚度；上面各层的高度由镶嵌深度决定。",
