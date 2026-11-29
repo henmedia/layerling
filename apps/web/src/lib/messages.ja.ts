@@ -2715,6 +2715,8 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "status.draftRenamedToFile": "デザインの名前を {name} に変更しました",
   "status.saveFileFailed": "{name}に書き込めませんでした。エクスポートの「名前を付けて保存」でファイルを選び直してください。",
   "status.fileNotWritable": "{name}を変更する権限がありません。エクスポートの「名前を付けて保存」でファイルを選び直してください。",
+  "status.fileChangedElsewhere": "保存していません。{name}は、ここで開くか保存したあとに、ほかの場所（たとえば別のパソコン）で変更されています。両方のバージョンを残すには、エクスポートの「名前を付けて保存」で別の名前で保存してください。",
+  "status.overwriteChangedFile": "それでも上書きする",
   "status.saveProjectFailed": "layerlingデザインを保存できませんでした",
   "status.importNoneFailed": "選択した{total}個のファイルをどれも読みこめませんでした。{summary}",
   "status.sketchSelectedOne": "スケッチの項目を1個選択しました",

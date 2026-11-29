@@ -2345,6 +2345,8 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "status.draftRenamedToFile": "A terv új neve: {name}",
   "status.saveFileFailed": "Nem sikerült írni ebbe: {name}. Válaszd ki újra a fájlt az Exportálás, Mentés másként menüvel.",
   "status.fileNotWritable": "Nincs jogosultság módosítani ezt: {name}. Válaszd ki újra a fájlt az Exportálás, Mentés másként menüvel.",
+  "status.fileChangedElsewhere": "Nincs mentve: a(z) {name} fájl máshol megváltozott, mióta itt megnyitottad vagy mentetted, például egy másik számítógépen. Ha mindkét változatot meg szeretnéd tartani, mentsd más néven az Exportálás, Mentés másként menüvel.",
+  "status.overwriteChangedFile": "Felülírás mégis",
   "status.saveProjectFailed": "Nem sikerült menteni a layerling tervet",
   "status.importNoneFailed": "A kijelölt fájlok közül egyet sem sikerült importálni (összesen: {total}).{summary}",
   "status.sketchSelectedOne": "1 vázlatelem kijelölve",

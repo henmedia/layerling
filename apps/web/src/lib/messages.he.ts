@@ -2723,6 +2723,8 @@ export const MESSAGES_HE: Partial<Record<MessageKey, string>> = {
   "status.draftRenamedToFile": "שם העיצוב שונה ל-{name}",
   "status.saveFileFailed": "לא ניתן היה לכתוב אל {name}. יש לבחור את הקובץ שוב עם ייצוא, שמירה בשם.",
   "status.fileNotWritable": "אין הרשאה לשנות את {name}. יש לבחור את הקובץ שוב עם ייצוא, שמירה בשם.",
+  "status.fileChangedElsewhere": "לא נשמר: {name} שונה במקום אחר מאז שנפתח או נשמר כאן, למשל במחשב אחר. כדי לשמור את שתי הגרסאות, יש לשמור בשם אחר עם ייצוא, שמירה בשם.",
+  "status.overwriteChangedFile": "לדרוס בכל זאת",
   "status.saveProjectFailed": "לא ניתן היה לשמור את עיצוב ה-layerling",
   "status.importNoneFailed": "לא ניתן היה לייבא אף אחד מ-{total} הקבצים שנבחרו.{summary}",
   "status.sketchSelectedOne": "נבחר פריט סקיצה אחד",

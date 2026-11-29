@@ -2832,6 +2832,8 @@ export const MESSAGES_RU: Partial<Record<MessageKey, string>> = {
   "status.draftRenamedToFile": "Проект переименован в {name}",
   "status.saveFileFailed": "Не удалось записать в {name}. Выберите файл заново в окне «Экспорт» через «Сохранить как…».",
   "status.fileNotWritable": "Нет прав на изменение {name}. Выберите файл заново в окне «Экспорт» через «Сохранить как…».",
+  "status.fileChangedElsewhere": "Не сохранено: файл {name} был изменён в другом месте с тех пор, как его открыли или сохранили здесь, например на другом компьютере. Чтобы оставить обе версии, сохраните под другим именем в окне «Экспорт» через «Сохранить как…».",
+  "status.overwriteChangedFile": "Всё равно перезаписать",
   "status.saveProjectFailed": "Не удалось сохранить проект layerling",
   "status.importNoneFailed": "Не удалось импортировать ни один выбранный файл (всего {total}).{summary}",
   "status.sketchSelectedOne": "Выделен 1 элемент эскиза",

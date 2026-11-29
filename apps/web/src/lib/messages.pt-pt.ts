@@ -2547,6 +2547,8 @@ export const MESSAGES_PT_PT: Partial<Record<MessageKey, string>> = {
   "status.draftRenamedToFile": "Projeto renomeado para {name}",
   "status.saveFileFailed": "Não foi possível escrever em {name}. Escolhe novamente o ficheiro em Exportar, Guardar como.",
   "status.fileNotWritable": "Sem permissão para alterar {name}. Escolhe novamente o ficheiro em Exportar, Guardar como.",
+  "status.fileChangedElsewhere": "Não foi guardado: {name} foi alterado noutro local desde que foi aberto ou guardado aqui, por exemplo noutro computador. Para manter as duas versões, guarda com outro nome em Exportar, Guardar como.",
+  "status.overwriteChangedFile": "Substituir mesmo assim",
   "status.saveProjectFailed": "Não foi possível guardar o projeto do layerling",
   "status.importNoneFailed": "Não foi possível importar nenhum dos {total} ficheiros selecionados.{summary}",
   "status.sketchSelectedOne": "1 elemento do esboço selecionado",

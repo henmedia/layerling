@@ -1692,6 +1692,8 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "status.draftRenamedToFile": "Tasarımın adı {name} olarak değiştirildi",
   "status.saveFileFailed": "{name} dosyasına yazılamadı. Dosyayı Dışa aktar, Farklı kaydet ile yeniden seç.",
   "status.fileNotWritable": "{name} dosyasını değiştirme izni yok. Dosyayı Dışa aktar, Farklı kaydet ile yeniden seç.",
+  "status.fileChangedElsewhere": "Kaydedilmedi: {name} burada açıldığından veya kaydedildiğinden beri başka bir yerde değiştirildi, örneğin başka bir bilgisayarda. İki sürümü de saklamak için Dışa aktar, Farklı kaydet ile başka bir adla kaydet.",
+  "status.overwriteChangedFile": "Yine de üzerine yaz",
   "status.saveProjectFailed": "layerling tasarımı kaydedilemedi",
   "status.importNoneFailed": "Seçilen {total} dosyanın hiçbiri içe aktarılamadı.{summary}",
   "status.sketchSelectedOne": "1 eskiz öğesi seçildi",

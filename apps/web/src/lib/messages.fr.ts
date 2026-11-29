@@ -2825,6 +2825,8 @@ export const MESSAGES_FR: Partial<Record<MessageKey, string>> = {
   "status.draftRenamedToFile": "Conception renommée en {name}",
   "status.saveFileFailed": "Impossible d'écrire dans {name}. Choisissez à nouveau le fichier avec Exporter, Enregistrer sous.",
   "status.fileNotWritable": "Aucune autorisation pour modifier {name}. Choisissez à nouveau le fichier avec Exporter, Enregistrer sous.",
+  "status.fileChangedElsewhere": "Non enregistré : {name} a été modifié ailleurs depuis son ouverture ou son enregistrement ici, par exemple sur un autre ordinateur. Pour garder les deux versions, enregistrez sous un autre nom avec Exporter, Enregistrer sous.",
+  "status.overwriteChangedFile": "Écraser quand même",
   "status.saveProjectFailed": "Impossible d'enregistrer la conception layerling",
   "status.importNoneFailed": "Impossible d'importer les fichiers {total} sélectionnés.{summary}",
   "status.sketchSelectedOne": "1 élément d'esquisse sélectionné",

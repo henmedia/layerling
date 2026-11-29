@@ -2913,6 +2913,8 @@ export const MESSAGES_AR: Partial<Record<MessageKey, string>> = {
   "status.draftRenamedToFile": "تمت إعادة تسمية التصميم إلى {name}",
   "status.saveFileFailed": "تعذر الكتابة إلى {name}. اختر الملف من جديد عبر تصدير ← حفظ باسم.",
   "status.fileNotWritable": "لا يوجد إذن بتغيير {name}. اختر الملف من جديد عبر تصدير ← حفظ باسم.",
+  "status.fileChangedElsewhere": "لم يُحفظ: تغيّر {name} في مكان آخر منذ فتحه أو حفظه هنا، على حاسوب آخر مثلًا. للاحتفاظ بالنسختين، احفظ باسم آخر عبر تصدير ← حفظ باسم.",
+  "status.overwriteChangedFile": "الكتابة فوقه على أي حال",
   "status.saveAsDownload": "تنزيل بدلاً من ذلك",
   "status.saveProjectFailed": "تعذر حفظ تصميم layerling",
   "status.importNoneFailed": "تعذر استيراد أي من الملفات المحددة ({total}).{summary}",

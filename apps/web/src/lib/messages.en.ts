@@ -2838,6 +2838,8 @@ export const MESSAGES_EN = {
   "status.draftRenamedToFile": "Design renamed to {name}",
   "status.saveFileFailed": "Could not write to {name}. Choose the file again with Export, Save as.",
   "status.fileNotWritable": "No permission to change {name}. Choose the file again with Export, Save as.",
+  "status.fileChangedElsewhere": "Not saved: {name} was changed somewhere else since it was opened or saved here, at another computer for example. To keep both versions, save under another name with Export, Save as.",
+  "status.overwriteChangedFile": "Overwrite anyway",
   "status.saveProjectFailed": "Could not save layerling design",
   "status.importNoneFailed": "Could not import any of the {total} selected files.{summary}",
   "status.sketchSelectedOne": "Selected 1 sketch item",

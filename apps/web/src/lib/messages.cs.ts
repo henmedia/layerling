@@ -2931,6 +2931,8 @@ export const MESSAGES_CS: Record<MessageKey, string> = {
   "status.draftRenamedToFile": "Projekt přejmenován na {name}",
   "status.saveFileFailed": "Do {name} nelze zapisovat. Vyberte soubor znovu v Export → Uložit jako.",
   "status.fileNotWritable": "Nemáte oprávnění měnit {name}. Vyberte soubor znovu v Export → Uložit jako.",
+  "status.fileChangedElsewhere": "Neuloženo: soubor {name} se od otevření nebo uložení zde změnil jinde, například na jiném počítači. Chcete-li zachovat obě verze, uložte jej pod jiným názvem v Export → Uložit jako.",
+  "status.overwriteChangedFile": "Přesto přepsat",
   "status.saveProjectFailed": "Projekt layerlingu se nepodařilo uložit",
   "status.importNoneFailed": "Nepodařilo se importovat žádný z {total} vybraných souborů.{summary}",
   "status.sketchSelectedOne": "Vybrán 1 prvek náčrtu",

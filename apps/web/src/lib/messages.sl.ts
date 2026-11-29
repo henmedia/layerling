@@ -6119,6 +6119,8 @@ export const MESSAGES_SL: Partial<Record<MessageKey, string>> = {
   "status.draftRenamedToFile": "Projekt preimenovan v {name}",
   "status.saveFileFailed": "V {name} ni bilo mogoče pisati. Datoteko znova izberi z Izvoz, Shrani kot.",
   "status.fileNotWritable": "Ni dovoljenja za spreminjanje {name}. Datoteko znova izberi z Izvoz, Shrani kot.",
+  "status.fileChangedElsewhere": "Ni shranjeno: datoteka {name} je bila spremenjena drugje, odkar je bila tukaj odprta ali shranjena, na primer na drugem računalniku. Če želiš obdržati obe različici, shrani pod drugim imenom z Izvoz, Shrani kot.",
+  "status.overwriteChangedFile": "Vseeno prepiši",
   "newVersion.titleMismatch": "Del te strani je iz druge različice",
   "newVersion.bodyMismatch": "Datoteka, ki jo je stran naložila pozneje, ne ustreza ostalim, običajno po posodobitvi ali pri shranjeni kopiji starejše različice. Naloži znova za popravek – tvoji načrti ostanejo v tem brskalniku, tisti, ki ga imaš odprtega, se najprej shrani in se vrne točno takšen, kot je.",
   "sketch.filletAppliedMany": "Zaobljenih oglišč: {count}",
