@@ -6,6 +6,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+- **Video list:** The playlist "LAYERLING TUTORIAL" by 3D BOE is new, in German: the basics and step-by-step projects. It takes the place of the 3D Jesus video, which is no longer listed. In the start page list, the guide in every language, the READMEs and the first post of Discussion #296.
+
 ### Fixes
 
 - **The measure bar stays in one column again (Discussion #2220, reported by @BigToyBox):** Since 1.182.0 the measuring tools' own bar folded into two columns on a low view along with the view bar: the new rules for a view bar with the measuring tools also caught the measure bar, which is a view bar without them, and weighed more than its own one-column rule.
