@@ -1178,24 +1178,35 @@ function formatFilamentLength(length: number) {
 /**
  * A split's status message with what its connectors came to (Discussion #832): the dowels to print beside the halves,
  * or the pieces of filament to cut for them (`filament`: their length in mm, Discussion #1986), the plugs that line them up, the dovetails that hold them and how they go together, the magnets to press in, or that none fit and the parts
- * were split without. Nothing for a split without connectors, or one that only cut holes.
+ * were split without. Nothing for a split without connectors, or one that only cut holes. `pieces` for a split into more
+ * than two pieces (Discussion #2244): the messages then speak of the pieces and the cut faces, not of two halves.
  */
-export function withConnectorsNote(message: string, kind: SplitConnectorKind, tally?: SplitConnectorTally, filament?: number) {
+export function withConnectorsNote(message: string, kind: SplitConnectorKind, tally?: SplitConnectorTally, filament?: number, pieces = false) {
   if (kind === "none" || !tally || tally.faces === 0) return message;
   const count = tally.placed;
   const note = count === 0
-    ? t(kind === "dovetail" ? "status.splitNoDovetail" : kind === "lip" ? "status.splitNoLip" : "status.splitNoConnectors")
+    ? (pieces
+      ? t(kind === "dovetail" ? "status.splitNoDovetailPieces" : kind === "lip" ? "status.splitNoLipPieces" : "status.splitNoConnectorsPieces")
+      : t(kind === "dovetail" ? "status.splitNoDovetail" : kind === "lip" ? "status.splitNoLip" : "status.splitNoConnectors"))
     : kind === "lip"
-      ? (count === 1 ? t("status.splitLipOne") : t("status.splitLipMany", { count }))
+      ? (pieces
+        ? (count === 1 ? t("status.splitLipOnePieces") : t("status.splitLipManyPieces", { count }))
+        : (count === 1 ? t("status.splitLipOne") : t("status.splitLipMany", { count })))
     : kind === "dowels" && filament !== undefined
       ? (count === 1 ? t("status.splitFilamentOne", { length: formatFilamentLength(filament) }) : t("status.splitFilamentMany", { count, length: formatFilamentLength(filament) }))
     : kind === "dowels"
-      ? (count === 1 ? t("status.splitDowelsOne") : t("status.splitDowelsMany", { count }))
+      ? (pieces
+        ? (count === 1 ? t("status.splitDowelsOnePieces") : t("status.splitDowelsManyPieces", { count }))
+        : (count === 1 ? t("status.splitDowelsOne") : t("status.splitDowelsMany", { count })))
       : kind === "magnets"
         ? (count === 1 ? t("status.splitMagnetsOne") : t("status.splitMagnetsMany", { count, magnets: 2 * count }))
       : kind === "dovetail"
-        ? (count === 1 ? t("status.splitDovetailOne") : t("status.splitDovetailMany", { count }))
-        : (count === 1 ? t("status.splitPlugsOne") : t("status.splitPlugsMany", { count }));
+        ? (pieces
+          ? (count === 1 ? t("status.splitDovetailOnePieces") : t("status.splitDovetailManyPieces", { count }))
+          : (count === 1 ? t("status.splitDovetailOne") : t("status.splitDovetailMany", { count })))
+        : pieces
+          ? (count === 1 ? t("status.splitPlugsOnePieces") : t("status.splitPlugsManyPieces", { count }))
+          : (count === 1 ? t("status.splitPlugsOne") : t("status.splitPlugsMany", { count }));
   return `${/[.!?。]$/.test(message) ? message : `${message}.`} ${note}`;
 }
 
