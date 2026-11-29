@@ -83,5 +83,22 @@
     "guide": {
       "section": "tapeMeasure"
     }
+  },
+  {
+    "topic": {
+      "de": "Kanten",
+      "en": "Edges"
+    },
+    "title": {
+      "de": "Beim Verrunden und Fasen bis ganz nach oben schieben",
+      "en": "Pan all the way up while filleting or chamfering"
+    },
+    "body": {
+      "de": "Mit „Kanten verrunden“ oder „Kanten fasen“ offen ließ sich die Ansicht an einem hohen Körper nur bis etwa 120 mm über der Platte schieben, die Kanten weiter oben erreichte man nur herausgezoomt. Jetzt reicht die Ansicht wieder bis zum höchsten Körper, wie ohne das Werkzeug.",
+      "en": "With Fillet edges or Chamfer edges open, the view on a tall body could only be panned to about 120 mm above the plate, and the edges higher up were only reachable zoomed out. Now the view reaches the highest body again, as without the tool."
+    },
+    "guide": {
+      "section": "edgeTreatment"
+    }
   }
 ]

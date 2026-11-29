@@ -96,6 +96,11 @@ export type ThreeState = {
   /** The pivot the user set for rotating; the rotation wheels sit on its axes. */
   rotationPivot?: THREE.Vector3 | null;
   officialShapeLayerActive: boolean;
+  /**
+   * The bodies drawn while the edge tools show them anew (officialShapeLayerActive): shapeRecords is empty then, and
+   * the camera pivot took its reach from it, held to 120 mm above the plate (#2234).
+   */
+  officialShapes?: readonly WorkplaneShape[];
   raycaster: THREE.Raycaster;
   pointer: THREE.Vector2;
   dragPlane: THREE.Plane;
