@@ -6,6 +6,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+## 1.182.1
+
 ### Large designs
 
 - **Large meshes and heavy designs: less memory, saved more reliably:** A pass over everything that copied a whole mesh, wrote it out as text or kept it for good. Measured on a fast PC:

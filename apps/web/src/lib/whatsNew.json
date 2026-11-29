@@ -1,5 +1,27 @@
 [
   {
+    "version": "1.182.1",
+    "items": [
+      {
+        "topic": {
+          "de": "Große Entwürfe",
+          "en": "Large designs"
+        },
+        "title": {
+          "de": "Große Entwürfe: schneller, sparsamer und verlässlicher gespeichert",
+          "en": "Large designs: faster, lighter and saved more reliably"
+        },
+        "body": {
+          "de": "Entwürfe mit großen importierten Netzen und langem Verlauf brauchen weniger Arbeitsspeicher, öffnen schneller und werden verlässlicher gespeichert. Die Zahlen sind auf einem schnellen PC gemessen:\n\n– Öffnen eines Entwurfs mit 100 Verlaufsschritten, einem exakten Körper (3 MB) und einem Bild (2 MB): 0,8 statt 5,7 Sekunden, 16 statt 887 MB Speicher.\n– Verlaufsansicht nach dem Duplizieren eines Netzes mit einer Million Dreiecken: ein Schritt braucht unter 1 Millisekunde statt 2 Sekunden.\n– Prüfung, ob ein Netz mit einer Million Dreiecken auf eine runde Druckplatte passt: 41 statt 644 Millisekunden.\n– Kantenbearbeitung an einem Netz mit 300.000 Dreiecken: Den Stand davor zu merken dauert unter 1 statt 436 Millisekunden.\n– Speichern eines vollen Verlaufs (100 Schritte, 300 Körper): 130 statt 215 Millisekunden.\n– Import von STL und 3MF: Das Netz braucht nur noch halb so viel Speicher, bei 300.000 Dreiecken 21 statt 41 MB.\n– Export als 3MF oder OBJ: bei einer Million Dreiecken in der Spitze 600 MB weniger Speicher, die Datei ist dieselbe.\n– Netze, die nicht mehr gezeichnet werden, und Entwürfe, die nicht mehr offen sind, geben ihren Speicher frei.\n\nAuch das Speichern ist verlässlicher:\n\n– Der rote Hinweis „Dieser Entwurf ist nicht gespeichert“ hat jetzt den Knopf „Verlauf löschen“. Du musst die Verlaufsansicht dafür nicht mehr öffnen.\n– Entwürfe auf dem Server und die automatischen Schnappschüsse werden mit weniger Verlaufsschritten gespeichert, wenn sie mit dem ganzen Verlauf zu groß sind. Bisher scheiterte das Speichern dort immer wieder.\n– Liegt ein riesiges Netz nur noch in älteren Schritten, weil du es inzwischen vereinfacht hast, wird der Entwurf ohne diese Schritte gespeichert. Ist ein einzelnes Netz selbst zu groß, sagt die Meldung das jetzt.",
+          "en": "Designs with large imported meshes and a long history need less memory, open faster and are saved more reliably. The figures were measured on a fast PC:\n\n– Opening a design with 100 history steps, an exact body (3 MB) and a picture (2 MB): 0.8 instead of 5.7 seconds, 16 instead of 887 MB of memory.\n– History view after duplicating a mesh of a million triangles: a step takes under 1 millisecond instead of 2 seconds.\n– Checking whether a mesh of a million triangles fits a round build plate: 41 instead of 644 milliseconds.\n– Edge treatment on a mesh of 300,000 triangles: remembering the state before takes under 1 instead of 436 milliseconds.\n– Saving a full history (100 steps, 300 bodies): 130 instead of 215 milliseconds.\n– STL and 3MF import: the mesh takes only half the memory, 21 instead of 41 MB for 300,000 triangles.\n– 3MF and OBJ export: 600 MB less memory at the peak for a million triangles, and the file is the same.\n– Meshes that are no longer drawn and designs that are no longer open give their memory back.\n\nSaving is more reliable too:\n\n– The red note \"This design is not saved\" now has the button \"Delete history\". You no longer have to open the History view for it.\n– Designs on the server and the automatic snapshots are saved with fewer history steps when they are too big with the whole history. Until now saving failed there again and again.\n– When a huge mesh is only in older steps, because you have simplified it since, the design is saved without those steps. When a single mesh is too big by itself, the message now says so."
+        },
+        "guide": {
+          "section": "faqTooLarge"
+        }
+      }
+    ]
+  },
+  {
     "version": "1.182.0",
     "items": [
       {
