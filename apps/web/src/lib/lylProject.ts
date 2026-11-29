@@ -180,8 +180,8 @@ export type LylFontV1 = { id: string; name: string; typeface: unknown };
 const LYL_MAX_FONTS = 64;
 
 /**
- * The letters each font of one's own needs in these states: every character of every text and of
- * every Gridfinity bin's shelves that use it, in every undo state, so going back in the history
+ * The letters each font of one's own needs in these states: every character of every text, of the text on a tag's
+ * back and of every Gridfinity bin's shelves that use it, in every undo state, so going back in the history
  * still finds its letters.
  */
 function embeddedFonts(states: WorkplaneShape[][]): LylFontV1[] {
@@ -194,6 +194,9 @@ function embeddedFonts(states: WorkplaneShape[][]): LylFontV1[] {
   };
   const visit = (shape: WorkplaneShape) => {
     if (isCustomFontId(shape.font) && shape.kind === "text") use(shape.font, [shape.text ?? "TEXT"]);
+    // The text on a tag's back has a font of its own, or the tag's: its letters travel with the design as well, also where
+    // the same font is on both sides (the letters of both are kept).
+    if (shape.textBack && isCustomFontId(shape.textBack.font)) use(shape.textBack.font, [shape.textBack.text]);
     // A bin's letters (#1308) and the H their size is measured on: without it they would come out another size elsewhere.
     if (isCustomFontId(shape.gridfinityLabelFont) && shape.kind === "gridfinity") {
       use(shape.gridfinityLabelFont, ["H", ...Object.values(GRIDFINITY_LABEL_TEXT_KEYS).map((key) => shape[key] ?? ""), ...(shape.gridfinityCompartmentLabels ?? []).map((label) => label.text ?? "")]);

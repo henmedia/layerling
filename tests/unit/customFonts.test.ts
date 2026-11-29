@@ -188,6 +188,30 @@ describe("fonts of one's own", () => {
     expect(customFontEntry(typeface.id)?.complete).toBe(true);
   });
 
+  it("keeps the letters of the text on a tag's back as well, also where front and back share one font of one's own", async () => {
+    const typeface = await typefaceFromFontFile(fileBytes(notoPath), "noto.ttf", runtime);
+    registerCustomFont(typeface, true);
+    const tag = (font: string, back: string | undefined, backFont: string | undefined): WorkplaneShape => ({
+      id: "t", name: "Tag", kind: "text", color: "#000", x: 0, z: 0, size: 40, width: 40, depth: 10, height: 3, rotation: 0, text: "Abc", font,
+      ...(back ? { textBack: { text: back, size: 4, depth: 0.6, font: backFont } } : {}),
+    } as WorkplaneShape);
+    const exported = async (shapes: WorkplaneShape[]) => {
+      const bytes = await exportLylProject({
+        projectName: "Fonts", createdAt: 1_700_000_000_000, modifiedAt: 1_700_000_100_000, shapes,
+        history: [editorHistoryEntry(shapes, [])], historyIndex: 0, assets: [], workspace: DEFAULT_WORKPLANE_WORKSPACE, snapGrid: DEFAULT_SNAP_GRID, placementElevation: 0,
+      });
+      const document = JSON.parse(strFromU8(unzipSync(bytes)["project.json"])) as LylProjectDocumentV1;
+      return (document.fonts ?? []).map((font) => Object.keys((font.typeface as { glyphs: object }).glyphs).sort());
+    };
+    // Sans in front, a font of one's own on the back (two lines): its letters travel, the line break does not.
+    expect(await exported([tag("Sans", "Zug\n12", typeface.id)])).toEqual([[" ", "1", "2", "Z", "g", "u"]]);
+    // The same font of one's own on both sides: the letters of both.
+    expect(await exported([tag(typeface.id, "Zug", typeface.id)])).toEqual([[" ", "A", "Z", "b", "c", "g", "u"]]);
+    // A back in a font that is not of one's own adds none, and a tag without a back is as before.
+    expect(await exported([tag("Sans", "Zug", "Sans")])).toEqual([]);
+    expect(await exported([tag(typeface.id, undefined, undefined)])).toEqual([[" ", "A", "b", "c"]]);
+  });
+
   it("refuses a design whose font outline holds anything but outline commands", () => {
     const good = { resolution: 1000, boundingBox: { xMin: 0, yMin: 0, xMax: 1, yMax: 1 }, underlineThickness: 50, glyphs: { A: { ha: 600, x_min: 0, x_max: 500, o: "m 0 0 l 10 0 l 10 10" } } };
     expect(() => checkedTypefaceData(good, "font")).not.toThrow();
