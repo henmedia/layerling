@@ -110,7 +110,7 @@ Mehr dazu: [Einrichten](chapter:ki-mit-mcp#einrichten)
 
 ### Wie bekommt meine eigene Kopie Updates?
 
-Startest du sie über die Verknüpfung „Start layerling“, holt sie bei jedem Start die neueste Version, samt MCP-Server. Wurde sie anders gestartet, etwa von der KI mit `npm run dev`, bleibt sie, wie sie ist: Starte sie dann künftig über die Verknüpfung, oder bitte die KI, layerling zu aktualisieren (`git pull` und `npm install`) und neu zu starten. Starte danach auch den KI-Client neu, damit er neue Werkzeuge sieht.
+Startest du sie über die Verknüpfung „Start layerling“, holt sie bei jedem Start die neueste Version, samt MCP-Server. Wurde sie anders gestartet, etwa von der KI mit `npm run dev`, bleibt sie, wie sie ist: Starte sie dann künftig über die Verknüpfung, oder bitte die KI, layerling zu aktualisieren (`git pull` und `npm install`) und neu zu starten. Starte danach auch den KI-Client neu, damit er neue Werkzeuge sieht. Läuft layerling noch, öffnet die Verknüpfung es nur wieder: Schließe zuerst das Fenster „layerling server“. Das Fenster, das die Verknüpfung öffnet, sagt, ob es aktualisiert hat oder warum es das Update übersprungen hat, etwa weil Dateien im Ordner geändert wurden. Die ZIP-Datei aus den Versionshinweisen brauchst du nicht.
 
 Mehr dazu: [Einrichten](chapter:ki-mit-mcp#einrichten)
 

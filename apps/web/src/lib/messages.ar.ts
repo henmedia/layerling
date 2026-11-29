@@ -102,6 +102,8 @@ export const MESSAGES_AR: Partial<Record<MessageKey, string>> = {
   "dashboard.updateLocalHint": "أنت تشغّل layerling على هذا الكمبيوتر: اختصار \"Start layerling\" يجلب التحديث عند التشغيل التالي. انقر لمعرفة الخطوات.",
   "dashboard.updateBannerText": "يتوفر إصدار أحدث من layerling: {latest} (المثبت: {current})",
   "dashboard.updateBannerLink": "ملاحظات الإصدار والتنزيل",
+  "dashboard.updateBannerLocal": "نسختك تعمل على هذا الحاسوب وتجلب التحديث بنفسها: أغلق نافذة \"layerling server\" وشغّل layerling من جديد عبر \"Start layerling\" على سطح المكتب.",
+  "dashboard.updateBannerLocalLink": "طريقة التحديث",
   "tabs.newerVersion": "تبويب آخر يشغل بالفعل layerling {version}، بينما هذا التبويب لا يزال {current}. أعد تحميله وإلا سيستمر بالحفظ بالإصدار القديم.",
   "tabs.alreadyOpen": "layerling مفتوح بالفعل في تبويب آخر. يفضل الاستمرار في العمل هناك وإغلاق هذا التبويب.",
   "tabs.closeRefused": "المتصفح لا يسمح لهذا التبويب بإغلاق نفسه. أغلقه باستخدام Ctrl+W أو علامة الإغلاق في التبويب.",

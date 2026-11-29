@@ -90,6 +90,8 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "dashboard.updateLocalHint": "Stai eseguendo layerling su questo computer: la scorciatoia «Start layerling» scarica l'aggiornamento al prossimo avvio. Clicca per vedere i passaggi.",
   "dashboard.updateBannerText": "È disponibile una versione più recente di layerling: {latest} (installata: {current})",
   "dashboard.updateBannerLink": "Note di rilascio e download",
+  "dashboard.updateBannerLocal": "La tua copia gira su questo computer e scarica l'aggiornamento da sola: chiudi la finestra \"layerling server\" e riavvia layerling con \"Start layerling\" sul desktop.",
+  "dashboard.updateBannerLocalLink": "Come aggiornare",
   "tabs.newerVersion": "In un'altra scheda è già aperta una versione più recente di layerling ({version}), mentre qui è ancora in uso la versione {current}. Ricarica questa scheda, altrimenti continuerà a salvare i progetti con la versione precedente.",
   "tabs.alreadyOpen": "layerling è già aperto in un'altra scheda. Ti consigliamo di continuare a lavorare con quella e chiudere questa.",
   "tabs.closeRefused": "Il browser non consente a questa scheda di chiudersi da sola. Chiudila con Ctrl+W oppure cliccando sulla X della scheda.",

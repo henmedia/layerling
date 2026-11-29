@@ -6,6 +6,10 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+### Updates
+
+- **A copy on your own computer is told how it updates (asked in the Facebook group):** On a copy started with "Start layerling" or `npm run dev`, the update notice at the top of the start page led to "Release notes & download", where the only thing to download was the source as a zip. It now says that the copy fetches the update by itself and how: close the "layerling server" window and start layerling again with the shortcut. Its link and the one in the footer lead to the frequent question "How does my own copy get updates?", which now also says that the shortcut only reopens a layerling that is still running, and that the window it opens tells whether the update was skipped.
+
 ### Handles
 
 - **The field that belongs to a handle is framed (Discussion #2219, wished by @MartinShake):** While a handle or a number beside the shape is pointed at, dragged or typed in, the matching field in the properties on the right gets an orange frame: a corner frames length and width, an edge one of them, the top the height, the lift arrow Z, a curved arrow its turn and the X/Y arrows their position. A folded card frames its header instead. Taking a handle or opening a number scrolls the panel to the field; only pointing does not. Nothing is focused there, so the keys stay with the shape.

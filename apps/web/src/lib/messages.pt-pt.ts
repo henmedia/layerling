@@ -84,6 +84,8 @@ export const MESSAGES_PT_PT: Partial<Record<MessageKey, string>> = {
   "dashboard.updateLocalHint": "Estás a executar o layerling neste computador: o atalho \"Start layerling\" obtém a atualização no próximo arranque. Clica para ver os passos.",
   "dashboard.updateBannerText": "Está disponível uma versão mais recente do layerling: {latest} (instalada: {current})",
   "dashboard.updateBannerLink": "Notas da versão e transferência",
+  "dashboard.updateBannerLocal": "A tua cópia corre neste computador e vai buscar a atualização sozinha: fecha a janela \"layerling server\" e volta a iniciar o layerling com \"Start layerling\" no ambiente de trabalho.",
+  "dashboard.updateBannerLocalLink": "Como atualizar",
   "tabs.newerVersion": "Outro separador já está a executar o layerling {version}, mas este ainda está na versão {current}. Recarrega este separador para evitar que continue a guardar com a versão antiga.",
   "tabs.alreadyOpen": "O layerling já está aberto noutro separador. É preferível continuares a trabalhar nesse separador e fechares este.",
   "tabs.closeRefused": "O navegador não permite que este separador se feche automaticamente. Fecha-o com Ctrl+W ou com a cruz no separador.",

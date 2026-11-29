@@ -100,6 +100,8 @@ export const MESSAGES_PL: Partial<Record<MessageKey, string>> = {
   "dashboard.updateLocalHint": "Uruchamiasz layerling na tym komputerze: skrót „Start layerling” pobierze aktualizację przy następnym uruchomieniu. Kliknij, aby zobaczyć kroki.",
   "dashboard.updateBannerText": "Dostępna jest nowsza wersja layerling: {latest} (zainstalowana: {current})",
   "dashboard.updateBannerLink": "Informacje o wersji i pobieranie",
+  "dashboard.updateBannerLocal": "Twoja kopia działa na tym komputerze i sama pobiera aktualizację: zamknij okno „layerling server” i uruchom layerling ponownie przez „Start layerling” na pulpicie.",
+  "dashboard.updateBannerLocalLink": "Jak zaktualizować",
   "tabs.newerVersion": "W innej karcie działa już layerling {version}, a ta karta ma jeszcze {current}. Odśwież ją, bo inaczej będzie zapisywać starą wersją.",
   "tabs.alreadyOpen": "layerling jest już otwarty w innej karcie. Najlepiej pracuj tam i zamknij tę kartę.",
   "tabs.closeRefused": "Przeglądarka nie pozwala tej karcie zamknąć się samej. Zamknij ją skrótem Ctrl+W albo krzyżykiem na karcie.",

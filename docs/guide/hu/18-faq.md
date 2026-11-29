@@ -110,7 +110,7 @@ Bővebben: [Beállítás](chapter:ai-with-mcp#beallitas)
 
 ### Hogyan frissül a saját példányom?
 
-Ha a „Start layerling” parancsikonnal indítod, minden indításkor letölti a legújabb verziót, az MCP-szerverrel együtt. Ha másképp indult, például az MI indította `npm run dev` paranccsal, akkor úgy marad, ahogy van: ezután a parancsikonnal indítsd, vagy kérd meg az MI-t, hogy frissítse a layerlinget (`git pull` és `npm install`), és indítsa újra. Utána az MI-klienst is indítsd újra, hogy lássa az új eszközöket.
+Ha a „Start layerling” parancsikonnal indítod, minden indításkor letölti a legújabb verziót, az MCP-szerverrel együtt. Ha másképp indult, például az MI indította `npm run dev` paranccsal, akkor úgy marad, ahogy van: ezután a parancsikonnal indítsd, vagy kérd meg az MI-t, hogy frissítse a layerlinget (`git pull` és `npm install`), és indítsa újra. Utána az MI-klienst is indítsd újra, hogy lássa az új eszközöket. Amíg a layerling még fut, a parancsikon csak újra megnyitja: előbb zárd be a „layerling server” ablakot. A parancsikon által megnyitott ablak megmondja, frissített-e, vagy miért hagyta ki a frissítést, például mert a mappában fájlok változtak. A kiadási megjegyzések zip-fájljára nincs szükséged.
 
 Bővebben: [Beállítás](chapter:ai-with-mcp#beallitas)
 

@@ -110,7 +110,7 @@ Pour en savoir plus : [Configuration](chapter:ai-with-mcp#configuration)
 
 ### Comment ma propre copie reçoit-elle les mises à jour ?
 
-Si vous la lancez avec le raccourci « Start layerling », elle récupère la dernière version à chaque démarrage, serveur MCP compris. Si elle a été lancée autrement, par exemple par l'IA avec `npm run dev`, elle reste telle quelle : lancez-la désormais avec le raccourci, ou demandez à l'IA de mettre layerling à jour (`git pull` et `npm install`) et de le relancer. Relancez ensuite aussi le client IA pour qu'il voie les nouveaux outils.
+Si vous la lancez avec le raccourci « Start layerling », elle récupère la dernière version à chaque démarrage, serveur MCP compris. Si elle a été lancée autrement, par exemple par l'IA avec `npm run dev`, elle reste telle quelle : lancez-la désormais avec le raccourci, ou demandez à l'IA de mettre layerling à jour (`git pull` et `npm install`) et de le relancer. Relancez ensuite aussi le client IA pour qu'il voie les nouveaux outils. Tant que layerling tourne encore, le raccourci ne fait que le rouvrir : fermez d'abord la fenêtre « layerling server ». La fenêtre qu'ouvre le raccourci indique s'il a fait la mise à jour ou pourquoi il l'a sautée, par exemple parce que des fichiers du dossier ont été modifiés. Vous n'avez pas besoin du zip des notes de version.
 
 Pour en savoir plus : [Configuration](chapter:ai-with-mcp#configuration)
 

@@ -110,7 +110,7 @@ Więcej: [Konfiguracja](chapter:ai-with-mcp#konfiguracja)
 
 ### Jak moja własna kopia dostaje aktualizacje?
 
-Jeśli uruchamiasz ją skrótem „Start layerling”, przy każdym starcie pobiera najnowszą wersję, razem z serwerem MCP. Jeśli została uruchomiona inaczej, na przykład przez AI poleceniem `npm run dev`, zostaje taka, jaka jest: uruchamiaj ją odtąd skrótem albo poproś AI, żeby zaktualizowała layerling (`git pull` i `npm install`) i uruchomiła go ponownie. Potem uruchom ponownie także klienta AI, żeby widział nowe narzędzia.
+Jeśli uruchamiasz ją skrótem „Start layerling”, przy każdym starcie pobiera najnowszą wersję, razem z serwerem MCP. Jeśli została uruchomiona inaczej, na przykład przez AI poleceniem `npm run dev`, zostaje taka, jaka jest: uruchamiaj ją odtąd skrótem albo poproś AI, żeby zaktualizowała layerling (`git pull` i `npm install`) i uruchomiła go ponownie. Potem uruchom ponownie także klienta AI, żeby widział nowe narzędzia. Dopóki layerling działa, skrót tylko otwiera go ponownie: najpierw zamknij okno „layerling server”. Okno otwierane przez skrót mówi, czy zaktualizował, czy dlaczego pominął aktualizację, na przykład bo pliki w folderze zostały zmienione. Plik zip z informacji o wydaniu nie jest potrzebny.
 
 Więcej: [Konfiguracja](chapter:ai-with-mcp#konfiguracja)
 

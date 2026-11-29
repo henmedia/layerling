@@ -78,6 +78,8 @@ export const MESSAGES_SL: Partial<Record<MessageKey, string>> = {
   "dashboard.updateLocalHint": "layerling poganjaš na tem računalniku: bližnjica »Start layerling« prenese posodobitev ob naslednjem zagonu. Klikni za postopek.",
   "dashboard.updateBannerText": "Na voljo je novejša različica programa layerling: {latest} (nameščena: {current})",
   "dashboard.updateBannerLink": "Opombe ob izdaji in prenos",
+  "dashboard.updateBannerLocal": "Tvoja kopija teče na tem računalniku in posodobitev prenese sama: zapri okno »layerling server« in znova zaženi layerling z »Start layerling« na namizju.",
+  "dashboard.updateBannerLocalLink": "Kako posodobiti",
   "tabs.newerVersion": "V drugem zavihku že teče layerling {version}, ta pa je še na {current}. Znova ga naloži, sicer shranjuje s staro različico.",
   "tabs.alreadyOpen": "layerling je že odprt v drugem zavihku. Bolje je delati tam in zapreti ta zavihek.",
   "tabs.closeRefused": "Program ne dovoli, da se ta zavihek zapre sam. Zapri ga s Ctrl+W ali s križcem na zavihku.",

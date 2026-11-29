@@ -91,6 +91,8 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "dashboard.updateLocalHint": "A layerlinget ezen a gépen futtatod: a „Start layerling” parancsikon a következő indításkor letölti a frissítést. Kattints a lépésekért.",
   "dashboard.updateBannerText": "Elérhető a layerling egy újabb verziója: {latest} (telepítve: {current})",
   "dashboard.updateBannerLink": "Kiadási megjegyzések és letöltés",
+  "dashboard.updateBannerLocal": "A példányod ezen a számítógépen fut, és magától letölti a frissítést: zárd be a „layerling server” ablakot, és indítsd újra a layerlinget az asztali „Start layerling” ikonnal.",
+  "dashboard.updateBannerLocalLink": "Így frissíts",
   "tabs.newerVersion": "Egy másik lapon már a layerling {version} fut, ez a lap még ezt használja: {current}. Töltsd újra, különben a régi verzióval ment tovább.",
   "tabs.alreadyOpen": "A layerling már nyitva van egy másik lapon. A legjobb, ha ott dolgozol tovább, ezt pedig bezárod.",
   "tabs.closeRefused": "A böngésző nem engedi, hogy ez a lap bezárja magát. Zárd be a Ctrl+W billentyűkkel vagy a lapon lévő ×-szel.",

@@ -269,6 +269,8 @@ export const MESSAGES_CS: Record<MessageKey, string> = {
   "dashboard.updateLocalHint": "Layerling běží na tomto počítači: zástupce „Start layerling“ stáhne aktualizaci při příštím spuštění. Kliknutím zobrazíte postup.",
   "dashboard.updateBannerText": "Je dostupná novější verze layerlingu: {latest} (nainstalováno: {current})",
   "dashboard.updateBannerLink": "Poznámky k vydání a stažení",
+  "dashboard.updateBannerLocal": "Tvoje kopie běží na tomto počítači a aktualizaci si stáhne sama: zavři okno „layerling server“ a spusť layerling znovu přes „Start layerling“ na ploše.",
+  "dashboard.updateBannerLocalLink": "Jak aktualizovat",
   "tabs.newerVersion": "V jiné kartě už běží layerling {version}, zatímco tato stále používá {current}. Načtěte ji znovu, jinak bude dál ukládat starou verzí.",
   "tabs.alreadyOpen": "Layerling už je otevřený v jiné kartě. Doporučujeme pokračovat tam a tuto kartu zavřít.",
   "tabs.closeRefused": "Prohlížeč nedovoluje, aby se karta sama zavřela. Zavřete ji pomocí Ctrl+W nebo křížku na kartě.",

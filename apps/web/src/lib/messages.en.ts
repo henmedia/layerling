@@ -94,6 +94,8 @@ export const MESSAGES_EN = {
   "dashboard.updateLocalHint": "You run layerling on this computer: the \"Start layerling\" shortcut fetches the update at the next start. Click for the steps.",
   "dashboard.updateBannerText": "A newer version of layerling is available: {latest} (installed: {current})",
   "dashboard.updateBannerLink": "Release notes & download",
+  "dashboard.updateBannerLocal": "Your copy runs on this computer and fetches the update by itself: close the \"layerling server\" window and start layerling again with \"Start layerling\" on your desktop.",
+  "dashboard.updateBannerLocalLink": "How to update",
   "tabs.newerVersion": "Another tab already runs layerling {version}, this one is still {current}. Reload it, or it keeps saving with the old version.",
   "tabs.alreadyOpen": "layerling is already open in another tab. Best keep working there and close this one.",
   "tabs.closeRefused": "The browser does not let this tab close itself. Close it with Ctrl+W or the cross on the tab.",

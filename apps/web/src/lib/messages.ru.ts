@@ -99,6 +99,8 @@ export const MESSAGES_RU: Partial<Record<MessageKey, string>> = {
   "dashboard.updateLocalHint": "Вы запускаете layerling на этом компьютере: ярлык «Start layerling» загрузит обновление при следующем запуске. Нажмите, чтобы увидеть шаги.",
   "dashboard.updateBannerText": "Доступна более новая версия layerling: {latest} (установлена: {current})",
   "dashboard.updateBannerLink": "Заметки о выпуске и скачивание",
+  "dashboard.updateBannerLocal": "Ваша копия работает на этом компьютере и сама загружает обновление: закройте окно «layerling server» и снова запустите layerling ярлыком «Start layerling» на рабочем столе.",
+  "dashboard.updateBannerLocalLink": "Как обновить",
   "tabs.newerVersion": "В другой вкладке уже работает layerling {version}, а в этой пока {current}. Перезагрузите её, иначе сохранение продолжится в старой версии.",
   "tabs.alreadyOpen": "layerling уже открыт в другой вкладке. Лучше продолжить работу там, а эту вкладку закрыть.",
   "tabs.closeRefused": "Браузер не даёт вкладке закрыться самой. Закройте её сочетанием Ctrl+W или крестиком на вкладке.",

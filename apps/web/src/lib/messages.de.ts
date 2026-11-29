@@ -93,6 +93,8 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "dashboard.updateLocalHint": "Du betreibst layerling auf diesem Computer: Die Verknüpfung „Start layerling“ holt das Update beim nächsten Start. Klick für die Schritte.",
   "dashboard.updateBannerText": "Eine neuere Version von layerling ist verfügbar: {latest} (installiert: {current})",
   "dashboard.updateBannerLink": "Versionshinweise & Download",
+  "dashboard.updateBannerLocal": "Deine Kopie läuft auf diesem Computer und holt das Update selbst: Schließe das Fenster „layerling server“ und starte layerling mit „Start layerling“ auf dem Desktop neu.",
+  "dashboard.updateBannerLocalLink": "So geht das Update",
   "tabs.newerVersion": "In einem anderen Tab läuft schon layerling {version}, dieser hier ist noch {current}. Lade ihn neu, sonst speichert er mit dem alten Stand weiter.",
   "tabs.alreadyOpen": "layerling ist schon in einem anderen Tab offen. Am besten arbeitest du dort weiter und schließt diesen hier.",
   "tabs.closeRefused": "Der Browser lässt diesen Tab nicht von selbst schließen. Schließ ihn mit Strg+W oder dem Kreuz am Tab.",

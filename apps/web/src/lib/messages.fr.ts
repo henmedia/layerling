@@ -88,6 +88,8 @@ export const MESSAGES_FR: Partial<Record<MessageKey, string>> = {
   "dashboard.updateLocalHint": "Vous exécutez layerling sur cet ordinateur : le raccourci \"Démarrer layerling\" récupère la mise à jour au prochain démarrage. Cliquez pour les étapes.",
   "dashboard.updateBannerText": "Une version plus récente de layerling est disponible : {latest} (installée : {current})",
   "dashboard.updateBannerLink": "Notes de version et téléchargement",
+  "dashboard.updateBannerLocal": "Votre copie tourne sur cet ordinateur et récupère la mise à jour toute seule : fermez la fenêtre « layerling server » et relancez layerling avec « Start layerling » sur le bureau.",
+  "dashboard.updateBannerLocalLink": "Comment mettre à jour",
   "tabs.newerVersion": "Un autre onglet exécute déjà le layering {version}, celui-ci est toujours {current}. Rechargez-le, ou il continue de sauvegarder avec l'ancienne version.",
   "tabs.alreadyOpen": "le layerling est déjà ouvert dans un autre onglet. Mieux vaut continuer à travailler là-bas et fermer celui-ci.",
   "tabs.closeRefused": "Le navigateur ne laisse pas cet onglet se fermer. Fermez-le avec Ctrl+W ou la croix sur l'onglet.",

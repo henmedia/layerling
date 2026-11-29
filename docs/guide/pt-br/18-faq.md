@@ -110,7 +110,7 @@ Saiba mais: [Configuração](chapter:ai-with-mcp#setting-up)
 
 ### Como minha própria cópia recebe atualizações?
 
-Se você a inicia pelo atalho "Start layerling", ela baixa a versão mais recente toda vez que inicia, incluindo o servidor MCP. Se ela foi iniciada de outro jeito, por exemplo pela IA com `npm run dev`, ela continua como está: a partir daí, inicie pelo atalho ou peça para a IA atualizar o layerling (`git pull` e `npm install`) e iniciá-lo de novo. Depois, reinicie também o cliente de IA para ele ver as ferramentas novas.
+Se você a inicia pelo atalho "Start layerling", ela baixa a versão mais recente toda vez que inicia, incluindo o servidor MCP. Se ela foi iniciada de outro jeito, por exemplo pela IA com `npm run dev`, ela continua como está: a partir daí, inicie pelo atalho ou peça para a IA atualizar o layerling (`git pull` e `npm install`) e iniciá-lo de novo. Depois, reinicie também o cliente de IA para ele ver as ferramentas novas. Enquanto o layerling ainda estiver rodando, o atalho só o abre de novo: feche primeiro a janela "layerling server". A janela que o atalho abre diz se atualizou ou por que pulou a atualização, por exemplo porque arquivos da pasta foram alterados. Você não precisa do zip das notas de versão.
 
 Saiba mais: [Configuração](chapter:ai-with-mcp#setting-up)
 

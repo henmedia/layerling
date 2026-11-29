@@ -89,6 +89,8 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "dashboard.updateLocalHint": "Du kör layerling på den här datorn: genvägen ”Start layerling” hämtar uppdateringen nästa gång du startar. Klicka för stegen.",
   "dashboard.updateBannerText": "En nyare version av layerling finns tillgänglig: {latest} (installerad: {current})",
   "dashboard.updateBannerLink": "Versionsanteckningar & hämtning",
+  "dashboard.updateBannerLocal": "Din kopia körs på den här datorn och hämtar uppdateringen själv: stäng fönstret \"layerling server\" och starta layerling igen med \"Start layerling\" på skrivbordet.",
+  "dashboard.updateBannerLocalLink": "Så uppdaterar du",
   "tabs.newerVersion": "En annan flik kör redan layerling {version}, den här har fortfarande {current}. Ladda om den, annars fortsätter den spara med den gamla versionen.",
   "tabs.alreadyOpen": "layerling är redan öppet i en annan flik. Det är bäst att fortsätta arbeta där och stänga den här.",
   "tabs.closeRefused": "Webbläsaren låter inte den här fliken stänga sig själv. Stäng den med Ctrl+W eller krysset på fliken.",

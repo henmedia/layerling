@@ -94,6 +94,8 @@ export const MESSAGES_ZH_CN: Partial<Record<MessageKey, string>> = {
   "dashboard.updateLocalHint": "你在这台电脑上运行 layerling：下次启动时，“启动 layerling”快捷方式会获取更新。点击查看步骤。",
   "dashboard.updateBannerText": "layerling 有更新的版本可用：{latest}（已安装：{current}）",
   "dashboard.updateBannerLink": "发行说明与下载",
+  "dashboard.updateBannerLocal": "你的副本运行在这台电脑上，会自己获取更新：关闭“layerling server”窗口，然后用桌面上的“Start layerling”重新启动 layerling。",
+  "dashboard.updateBannerLocalLink": "如何更新",
   "tabs.newerVersion": "另一个标签页已在运行 layerling {version}，此标签页仍是 {current}。请重新加载它，否则它会继续用旧版本保存。",
   "tabs.alreadyOpen": "layerling 已在另一个标签页中打开。最好在那里继续工作，并关闭此标签页。",
   "tabs.closeRefused": "浏览器不允许此标签页自行关闭。请用 Ctrl+W 或标签页上的叉号关闭它。",

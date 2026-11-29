@@ -10,6 +10,8 @@ import { AppFooter } from "@/components/AppFooter";
 import { LanguageSwitch } from "@/components/LanguageSwitch";
 import { ThemeSwitch } from "@/components/ThemeSwitch";
 import { useAppUpdate } from "@/lib/useAppUpdate";
+import { runsOnThisComputer } from "@/lib/appUpdate";
+import { guideHref } from "@/lib/guideLinks";
 import { sharedProjectSaveTarget } from "@/lib/sharedProjectTarget";
 import { storeFolderNameProblem, suggestStoreFolderName } from "@/lib/storeFolderName";
 import { folderNameParts } from "@/lib/folderEmoji";
@@ -3751,6 +3753,9 @@ function Dashboard({
   const activeSection: DashboardSection = !sharedProjectsEnabled ? "home" : showBrowserTab ? dashboardSection : "shared";
   const offlineOk = useOfflineAvailable();
   const { update, isDismissed, dismiss: dismissUpdate } = useAppUpdate(LYL_CREATED_WITH_VERSION);
+  // Known only in the browser, so the first render matches the server's.
+  const [updateRunsLocally, setUpdateRunsLocally] = useState(false);
+  useEffect(() => setUpdateRunsLocally(runsOnThisComputer()), []);
   const whatsNew = useWhatsNew(LYL_CREATED_WITH_VERSION);
   const announcements = useAnnouncements();
   const simpleMode = useSimpleMode();
@@ -4157,9 +4162,18 @@ function Dashboard({
             >
               <div className="dashboard-update-notice-content">
                 <Sparkles size={18} className="dashboard-update-icon" aria-hidden="true" />
-                <span>{t("dashboard.updateBannerText", { current: LYL_CREATED_WITH_VERSION, latest: update.latestVersion })}</span>
-                <a href={update.releaseUrl} target="_blank" rel="noreferrer" className="dashboard-update-link">
-                  {t("dashboard.updateBannerLink")}
+                <span>
+                  {t("dashboard.updateBannerText", { current: LYL_CREATED_WITH_VERSION, latest: update.latestVersion })}
+                  {/* A copy on this computer updates itself when started again: no zip from the release notes there. */}
+                  {updateRunsLocally ? <> {t("dashboard.updateBannerLocal")}</> : null}
+                </span>
+                <a
+                  href={updateRunsLocally ? guideHref(language, undefined, "faqOwnCopyUpdates") : update.releaseUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="dashboard-update-link"
+                >
+                  {t(updateRunsLocally ? "dashboard.updateBannerLocalLink" : "dashboard.updateBannerLink")}
                 </a>
               </div>
               <button

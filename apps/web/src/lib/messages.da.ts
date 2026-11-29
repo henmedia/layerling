@@ -1355,6 +1355,8 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "dashboard.updateLocalHint": "Du kører layerling på denne computer: \"Start layerling\"-genvejen henter opdateringen ved næste start. Klik for vejledningen.",
   "dashboard.updateBannerText": "En nyere version af layerling er tilgængelig: {latest} (installeret: {current})",
   "dashboard.updateBannerLink": "Udgivelsesnoter og download",
+  "dashboard.updateBannerLocal": "Din kopi kører på denne computer og henter selv opdateringen: luk vinduet \"layerling server\", og start layerling igen med \"Start layerling\" på skrivebordet.",
+  "dashboard.updateBannerLocalLink": "Sådan opdaterer du",
   "tabs.newerVersion": "En anden fane kører allerede layerling {version}, denne er stadig {current}. Genindlæs den, ellers bliver den ved med at gemme med den gamle version.",
   "tabs.alreadyOpen": "layerling er allerede åben i en anden fane. Fortsæt arbejdet der og luk denne.",
   "tabs.closeRefused": "Browseren lader ikke denne fane lukke sig selv. Luk den med Ctrl+W eller krydset på fanen.",

@@ -93,6 +93,8 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "dashboard.updateLocalHint": "Je draait layerling op deze computer: de snelkoppeling “layerling starten” haalt de update op bij de volgende start. Klik voor de stappen.",
   "dashboard.updateBannerText": "Er is een nieuwere versie van layerling beschikbaar: {latest} (geïnstalleerd: {current})",
   "dashboard.updateBannerLink": "Release notes & download",
+  "dashboard.updateBannerLocal": "Je kopie draait op deze computer en haalt de update zelf op: sluit het venster \"layerling server\" en start layerling opnieuw met \"Start layerling\" op je bureaublad.",
+  "dashboard.updateBannerLocalLink": "Zo werk je bij",
   "tabs.newerVersion": "Een ander tabblad draait al layerling {version}, dit tabblad nog {current}. Herlaad het, anders blijft het opslaan met de oude versie.",
   "tabs.alreadyOpen": "layerling is al open in een ander tabblad. Werk daar het beste verder en sluit dit tabblad.",
   "tabs.closeRefused": "De browser laat dit tabblad zichzelf niet sluiten. Sluit het met Ctrl+W of het kruisje op het tabblad.",
