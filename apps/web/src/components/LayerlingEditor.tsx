@@ -148,7 +148,7 @@ import { disposeBoundsTree } from "three-mesh-bvh";
 import { clampShellStackHeight, normalizeShellStackFoot, shellStackFloor, type ShellStackFoot } from "@/lib/shellStackLimits";
 import { GRIDFINITY_GRID } from "@/lib/gridfinityGeometry";
 import { magnetsGridLeastSize, magnetsMeetGridCells } from "@/lib/shellGridMagnets";
-import { DIVIDERS_WITH_GRID_MESSAGE, shellGridFloor, SHELL_GRID_PLAY, MAX_SHELL_GRID_CELLS, normalizeShellDividers, normalizeShellGrid, shellGridEstimate, SHELL_DIVIDER_THICKNESS, type ShellDividerWall, type ShellDividers, type ShellGrid, type ShellScoop, MAX_SHELL_POCKETS, shellSettingsList } from "@/lib/shellGridLimits";
+import { DIVIDERS_WITH_GRID_MESSAGE, shellGridFloor, SHELL_GRID_PLAY, MAX_SHELL_GRID_CELLS, normalizeShellDividers, normalizeShellGrid, shellDividerCount, shellGridEstimate, SHELL_DIVIDER_THICKNESS, type ShellDividerWall, type ShellDividers, type ShellGrid, type ShellScoop, MAX_SHELL_POCKETS, shellSettingsList } from "@/lib/shellGridLimits";
 import { shellPocketOutlines } from "@/lib/shellWalls";
 import { DEFAULT_SHELL_SHELF_HEIGHT, DEFAULT_SHELL_SHELF_SPACING, clampShellShelfCount, clampShellShelfHeight, clampShellShelfSpacing, clampShellShelfWidth } from "@/lib/shellShelfLimits";
 import { loftShellCavity } from "@/lib/loftShellCavity";
@@ -431,9 +431,9 @@ function shellDividerFullHeight(body: Pick<WorkplaneShape, "height">, tool: { th
 }
 
 /** A status line with what became of the body's lids and of its loose insert: made again, taken away, or why not. */
-function partsRemadeNote(message: string, parts: { remade: number; failed: string | null; insert?: "made" | "remade" | "removed" | null; insertFailed?: string | null }) {
+function partsRemadeNote(message: string, parts: { remade: number; failed: string | null; insert?: "made" | "remade" | "removed" | null; insertFailed?: string | null; insertPlain?: boolean }) {
   const more = [
-    ...(parts.insert ? [t(parts.insert === "made" ? "status.insertMade" : parts.insert === "remade" ? "status.insertRemade" : "status.insertRemoved")] : []),
+    ...(parts.insert ? [t(parts.insert === "made" ? (parts.insertPlain ? "status.trayMade" : "status.insertMade") : parts.insert === "remade" ? "status.insertRemade" : parts.insertPlain ? "status.trayRemoved" : "status.insertRemoved")] : []),
     ...(parts.insertFailed ? [t("status.insertFailed", { reason: parts.insertFailed })] : []),
     ...(parts.remade ? [t(parts.remade === 1 ? "status.lidRemadeOne" : "status.lidRemadeMany", { count: parts.remade })] : []),
     ...(parts.failed !== null ? [t("status.lidNotRemade", { reason: parts.failed })] : []),
@@ -9541,7 +9541,8 @@ export function LayerlingEditor({
     const feature = shellRebuildEntry(body)?.feature;
     const dividers = feature?.shellDividers;
     const rehollow = rehollowRef.current;
-    if (!feature || !dividers?.insert || !rehollow) return Promise.resolve(null);
+    // A loose tray without dividers leaves the box as it is: there is no other box to work anything out from.
+    if (!feature || !dividers?.insert || !rehollow || shellDividerCount(dividers) === 0) return Promise.resolve(null);
     // The same box under another id (the box inside a lid's group) is the same box.
     const key = projectShapesFingerprint([{ ...body, id: "box", name: "box" }]);
     const kept = dividedTwinsRef.current.get(key);
@@ -9572,7 +9573,8 @@ export function LayerlingEditor({
   /**
    * `list` with the loose insert of the box `body` made again: a box whose dividers Hollow makes a loose insert gets that
    * insert - laid in front of it the first time, afterwards in the old one's place under its id and name - cut clear of
-   * what a lid put into the box (posts for magnets); a box whose dividers are fixed again loses it.
+   * what a lid put into the box (posts for magnets); a box whose dividers are fixed again loses it. Without dividers the
+   * insert is a plain tray (Discussion #2193), which rests on the box's shelf ledge where it has one.
    */
   const withInsertRemade = useCallback(async (list: WorkplaneShape[], body: WorkplaneShape, how: { clear?: boolean } = {}) => {
     let shapes = list;
@@ -9580,12 +9582,17 @@ export function LayerlingEditor({
     const dividers = shellRebuildEntry(body)?.feature.shellDividers;
     let insert: "made" | "remade" | "removed" | null = null;
     let insertFailed: string | null = null;
+    // No dividers: a tray, and none to go back into the box when it is taken away.
+    const plain = shellDividerCount(dividers) === 0;
     if (dividers?.insert) {
       const standing = shapes.find((shape) => shape.id === body.id) ?? body;
-      const twin = await dividedTwin(body);
+      const feature = shellRebuildEntry(body)?.feature;
+      const twin = plain ? body : await dividedTwin(body);
       const made = twin
         ? await shellInsertForShapes(twin, body, {
-          play: dividers.insertPlay, name: t("shell.insertName", { name: displayShapeName(body) }), ...(standing.groupedShapes?.length ? { also: standing } : {}),
+          play: dividers.insertPlay, name: t(plain ? "shell.trayName" : "shell.insertName", { name: displayShapeName(body) }), ...(standing.groupedShapes?.length ? { also: standing } : {}),
+          // A tray stands as high as the dividers would, and rests on the lowest shelf ledge, whose top is that high over the floor.
+          ...(plain ? { plain: true, height: dividers.height, seat: feature?.shellShelf ? feature.shellShelfHeight ?? DEFAULT_SHELL_SHELF_HEIGHT : 0 } : {}),
           // Its own wall as thick as the dividers, ending below the lip of the box's lid: an ordinary lip's room, or a deeper one's.
           wall: dividers.thickness ?? SHELL_DIVIDER_THICKNESS,
           lidRoom: Math.max(SHELL_INSERT_LID_ROOM, ...shapes.filter((shape) => shape.lidFor?.body === body.id).map((lid) => {
@@ -9595,7 +9602,7 @@ export function LayerlingEditor({
         })
         : { error: "kernel" as const };
       if ("error" in made) {
-        insertFailed = t(made.error === "notOpen" ? "shell.insertError.notOpen" : made.error === "noDividers" ? "shell.insertError.noDividers" : made.error === "tooSmall" ? "shell.insertError.tooSmall" : "shell.insertError.kernel");
+        insertFailed = t(made.error === "notOpen" ? "shell.insertError.notOpen" : made.error === "noDividers" ? "shell.insertError.noDividers" : made.error === "tooSmall" ? (plain ? "shell.insertError.trayTooSmall" : "shell.insertError.tooSmall") : "shell.insertError.kernel");
       } else {
         const box = boundsForShapes([standing]);
         const fresh = shellInsertLaid(made.insert, box);
@@ -9616,7 +9623,7 @@ export function LayerlingEditor({
       shapes = shapes.filter((shape) => !gone.has(shape.id));
       insert = "removed";
     }
-    return { shapes, insert, insertFailed };
+    return { shapes, insert, insertFailed, insertPlain: plain };
   }, [dividedTwin]);
 
   /**
@@ -23967,6 +23974,8 @@ export function LayerlingEditor({
           // The dividers' full height over the floor: the body's height less its floor (the Gridfinity floor's 6.2 mm, or the wall).
           // Under a shelf ledge, up to its top: the ledge's height is measured from the wall's floor.
           dividerFullHeight={shellDividerFullHeight(shellBody, shellTool)}
+          // A loose tray without dividers: from the floor, or from the shelf ledge it rests on, up to where a lid's lip begins.
+          trayFullHeight={Math.max(0, Math.round((shellBody.height - shellTool.thickness - ((shellTool.shelf ?? 0) > 0 ? shellTool.shelfHeight ?? DEFAULT_SHELL_SHELF_HEIGHT : 0) - SHELL_INSERT_LID_ROOM) * 10) / 10)}
           // A Gridfinity floor takes the dividers away: its bins fill the cells, with no room for a divider.
           onGridChange={(cells, fit) => setShellTool((current) => current ? { ...current, gridCells: cells, gridFit: fit, ...(cells > 0 ? { dividers: null } : {}), error: null } : current)}
           onDividersChange={(value) => setShellTool((current) => current ? { ...current, dividers: value, error: null } : current)}

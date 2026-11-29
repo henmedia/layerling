@@ -76,6 +76,48 @@ describe("the Hollow panel with the dividers as a loose insert", () => {
   });
 });
 
+describe("the Hollow panel with a loose tray without dividers (Discussion #2193)", () => {
+  it("offers the tray where there are no dividers, with its play and its height, and switches it on and off", () => {
+    const none = mount(null, { trayFullHeight: 28.5 });
+    const box = find(none.panel, "shell-tray") as HTMLInputElement;
+    expect(box.checked).toBe(false);
+    expect(none.panel.textContent).toContain("Loose tray without dividers");
+    expect(none.panel.textContent).not.toContain("Tray height");
+    act(() => box.click());
+    expect(none.changes.at(-1)).toEqual({ x: 0, z: 0, insert: true });
+    act(() => root?.unmount());
+    const tray = mount({ x: 0, z: 0, insert: true, height: 12 }, { trayFullHeight: 28.5 });
+    expect((find(tray.panel, "shell-tray") as HTMLInputElement).checked).toBe(true);
+    // The dividers' own switch is not shown with it, and scoops and shaped pockets are left out as with any insert.
+    expect(find(tray.panel, "shell-insert")).toBeNull();
+    expect(find(tray.panel, "shell-scoops")).toBeNull();
+    expect(tray.panel.textContent).toContain("Play round the insert");
+    expect(tray.panel.textContent).toContain("Tray height");
+    expect(tray.panel.textContent).toContain("On Apply a tray to lift out is laid in front of the box");
+    expect(tray.panel.textContent).not.toContain("the tray rests on the ledge");
+    act(() => find(tray.panel, "shell-tray")!.click());
+    expect(tray.changes.at(-1)).toBeNull();
+  });
+
+  it("keeps scoops when the tray is switched off, says where it rests with a shelf ledge, and gives way to dividers", () => {
+    const scoops = [{ x: 10, z: 10, side: "front" as const }];
+    const tray = mount({ x: 0, z: 0, insert: true, scoops }, { trayFullHeight: 8.5, shelf: 2 });
+    expect(tray.panel.textContent).toContain("With a shelf ledge the tray rests on the ledge");
+    act(() => find(tray.panel, "shell-tray")!.click());
+    expect(tray.changes.at(-1)).toEqual({ x: 0, z: 0, insert: undefined, scoops });
+    // A box too low for a tray of any height to choose from has no height slider.
+    act(() => root?.unmount());
+    expect(mount({ x: 0, z: 0, insert: true }, { trayFullHeight: 2 }).panel.textContent).not.toContain("Tray height");
+    // With dividers the tray's switch makes way for theirs; with a Gridfinity floor there is neither.
+    act(() => root?.unmount());
+    const divided = mount({ x: 1, z: 1, insert: true });
+    expect(find(divided.panel, "shell-tray")).toBeNull();
+    expect(find(divided.panel, "shell-insert")).not.toBeNull();
+    act(() => root?.unmount());
+    expect(find(mount(null, { gridCells: 1 }).panel, "shell-tray")).toBeNull();
+  });
+});
+
 describe("the Hollow panel's step on to the lid", () => {
   it("offers to apply and go on to the lid with the top open, and not without", () => {
     let asked = 0;
