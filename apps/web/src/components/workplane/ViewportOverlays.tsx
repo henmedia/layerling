@@ -217,7 +217,7 @@ export type TapeModel = {
 
 export type TapeOverlayState = {
   /** `coordinates`: where the point is, as X, Y and Z read in the editor, for its hover tip. */
-  points: Array<TapePoint & { screenX: number; screenY: number; coordinates: string }>;
+  points: Array<TapePoint & { screenX: number; screenY: number; coordinates: string; behind?: boolean }>;
   /**
    * `editable`: a straight measurement with a body at one end at least that typing a length can move (#823).
    * `lengthHint`: what pointing at the label says about that: which body a typed length moves, or why none does (Discussion #610).
@@ -225,7 +225,7 @@ export type TapeOverlayState = {
    * `midX`/`midY`: where a reference point in its middle would go. `occluded`: mostly behind a body, so its label fades.
    */
   segments: Array<TapeSegment & {
-    x1: number; y1: number; x2: number; y2: number; screenPoints?: string; labelX: number; labelY: number; label: string; editable: boolean;
+    x1: number; y1: number; x2: number; y2: number; screenPath: string; labelX: number; labelY: number; label: string; editable: boolean;
     lengthHint: string; axes: string; deltas: string; midX: number; midY: number; occluded: boolean;
   }>;
   /**
@@ -235,7 +235,7 @@ export type TapeOverlayState = {
   hover: {
     screenX: number;
     screenY: number;
-    edgeScreenPoints?: string;
+    edgeScreenPath?: string;
     preview?: string;
     centre?: TapeCentreKind;
     centres?: Array<{ screenX: number; screenY: number }>;
@@ -344,6 +344,49 @@ export function projectSegmentToScreen(a: THREE.Vector3, b: THREE.Vector3, state
   const start = projectToScreen(from, state);
   const end = projectToScreen(to, state);
   return { x1: start.x, y1: start.y, x2: end.x, y2: end.y };
+}
+
+/**
+ * The screen runs of a world polyline, each cut off where it passes behind a perspective camera (Discussion #2204): a
+ * measured hole circle partly behind the camera drew long mirrored lines across the view. Empty when all of it is behind.
+ */
+export function projectPolylineToScreenRuns(points: readonly THREE.Vector3[], state: ThreeState) {
+  const runs: Array<Array<{ x: number; y: number }>> = [];
+  let run: Array<{ x: number; y: number }> = [];
+  for (let index = 0; index + 1 < points.length; index += 1) {
+    const piece = projectSegmentToScreen(points[index], points[index + 1], state);
+    if (!piece) {
+      if (run.length > 1) runs.push(run);
+      run = [];
+      continue;
+    }
+    const last = run[run.length - 1];
+    if (!last || Math.abs(last.x - piece.x1) > 1e-6 || Math.abs(last.y - piece.y1) > 1e-6) {
+      if (run.length > 1) runs.push(run);
+      run = [{ x: piece.x1, y: piece.y1 }];
+    }
+    run.push({ x: piece.x2, y: piece.y2 });
+  }
+  if (run.length > 1) runs.push(run);
+  // A closed circle begun in front comes out as two runs that meet where it began: one again.
+  const first = runs[0];
+  const final = runs[runs.length - 1];
+  if (runs.length > 1 && Math.abs(final[final.length - 1].x - first[0].x) < 1e-6 && Math.abs(final[final.length - 1].y - first[0].y) < 1e-6) {
+    runs[0] = [...final, ...first.slice(1)];
+    runs.pop();
+  }
+  return runs;
+}
+
+/** SVG path data drawing each run on its own. */
+export function screenRunsPath(runs: ReadonlyArray<ReadonlyArray<{ x: number; y: number }>>) {
+  return runs.map((run) => `M${run.map((point) => `${point.x},${point.y}`).join(" L")}`).join(" ");
+}
+
+function screenRunLength(run: ReadonlyArray<{ x: number; y: number }>) {
+  let length = 0;
+  for (let index = 0; index + 1 < run.length; index += 1) length += Math.hypot(run[index + 1].x - run[index].x, run[index + 1].y - run[index].y);
+  return length;
 }
 
 export function syncMoveDimensionWorldLines(
@@ -626,13 +669,6 @@ function tapePolylineLength(points: THREE.Vector3[]) {
   return length;
 }
 
-function tapeScreenPointList(points: THREE.Vector3[], state: ThreeState) {
-  return points.map((point) => {
-    const screen = projectToScreen(point, state);
-    return `${screen.x},${screen.y}`;
-  }).join(" ");
-}
-
 /** The axes a measurement runs along and, when there are two or more, its reach along each; one axis needs no breakdown. */
 function tapeAxesText(points: THREE.Vector3[], accuracy: MeasurementAccuracy) {
   const spans = tapeAxisSpans(points);
@@ -699,7 +735,9 @@ export function syncTapeOverlay(
     const screen = projectToScreen(world, state);
     const projected = { screenX: screen.x, screenY: screen.y };
     projectedPoints.set(point.id, projected);
-    return { ...point, ...projected, coordinates: tapeCoordinates(world, accuracy) };
+    // Behind the camera a point would show at a mirrored place (Discussion #2204).
+    const behind = depthInFrontOfCamera(world, state) <= 0;
+    return { ...point, ...projected, coordinates: tapeCoordinates(world, accuracy), ...(behind ? { behind } : {}) };
   });
   const measured = (model.hidden ? [] : model.segments).flatMap((segment) => {
     const start = model.points.find((point) => point.id === segment.startId);
@@ -713,9 +751,13 @@ export function syncTapeOverlay(
     const endWorld = tapePointWorld(state, end);
     const attachedEdgePoints = segment.edge ? tapeEdgeWorldPoints(state, segment.edge) : [];
     const worldPoints = attachedEdgePoints.length >= 2 ? attachedEdgePoints : [startWorld, endWorld];
-    const screenLine = worldPoints.map((point) => projectToScreen(point, state));
+    // Cut off at the camera, so nothing behind it is drawn mirrored across the view (Discussion #2204).
+    const runs = projectPolylineToScreenRuns(worldPoints, state);
+    if (runs.length === 0) return [];
+    const screenLine = runs.reduce((longest, run) => (screenRunLength(run) > screenRunLength(longest) ? run : longest));
     const middle = measurementMiddle(worldPoints);
-    const midScreen = middle ? projectToScreen(new THREE.Vector3(middle.x, middle.y, middle.z), state) : screenPolylineMiddle(screenLine).point;
+    const middleWorld = middle ? new THREE.Vector3(middle.x, middle.y, middle.z) : null;
+    const midScreen = middleWorld && depthInFrontOfCamera(middleWorld, state) > 0 ? projectToScreen(middleWorld, state) : screenPolylineMiddle(screenLine).point;
     // A measurement across one body (its thickness, one of its edges) runs inside or along it and is not hidden by it.
     const ownShapeId = segment.edge?.shapeId ?? (start.attachment && start.attachment.shapeId === end.attachment?.shapeId ? start.attachment.shapeId : undefined);
     // A whole round edge says its diameter, an arc its radius; the length along it shows over the label.
@@ -723,17 +765,17 @@ export function syncTapeOverlay(
     if (round) {
       const label = round.full ? `Ø ${formatMeasure(round.diameter, accuracy)}` : `R ${formatMeasure(round.radius, accuracy)}`;
       const deltas = `${round.full ? `${t("edge.radius")} ${formatMeasure(round.radius, accuracy)}   ` : ""}${t("prop.length")} ${formatMeasure(round.length, accuracy)}`;
-      return [{ segment, startScreen, endScreen, worldPoints, screenLine, midScreen, ownShapeId, label, axes: "", deltas }];
+      return [{ segment, startScreen, endScreen, worldPoints, runs, screenLine, midScreen, ownShapeId, label, axes: "", deltas }];
     }
-    return [{ segment, startScreen, endScreen, worldPoints, screenLine, midScreen, ownShapeId, label: formatMeasure(tapePolylineLength(worldPoints), accuracy), ...tapeAxesText(worldPoints, accuracy) }];
+    return [{ segment, startScreen, endScreen, worldPoints, runs, screenLine, midScreen, ownShapeId, label: formatMeasure(tapePolylineLength(worldPoints), accuracy), ...tapeAxesText(worldPoints, accuracy) }];
   });
   // Labels go beside their line, clear of the other lines, the points, the middle marks and the labels placed before.
-  const lines = measured.map((entry) => entry.screenLine);
+  const lines = measured.flatMap((entry) => entry.runs);
   const taken = [
     ...points.map((point) => ({ x: point.screenX, y: point.screenY, w: 12, h: 12 })),
     ...measured.map((entry) => ({ x: entry.midScreen.x, y: entry.midScreen.y, w: 12, h: 12 })),
   ];
-  const segments = measured.map(({ segment, startScreen, endScreen, worldPoints, screenLine, axes, deltas, midScreen, ownShapeId, label }) => {
+  const segments = measured.map(({ segment, startScreen, endScreen, worldPoints, runs, screenLine, axes, deltas, midScreen, ownShapeId, label }) => {
     const { point, direction } = screenPolylineMiddle(screenLine);
     const size = tapeLabelSize(label, axes);
     const labelScreen = placeTapeLabel(point, direction, size, lines, taken);
@@ -745,7 +787,7 @@ export function syncTapeOverlay(
       y1: startScreen.screenY,
       x2: endScreen.screenX,
       y2: endScreen.screenY,
-      screenPoints: segment.edge && worldPoints.length >= 2 ? screenLine.map((screen) => `${screen.x},${screen.y}`).join(" ") : undefined,
+      screenPath: screenRunsPath(runs),
       labelX: labelScreen.x,
       labelY: labelScreen.y,
       label,
@@ -788,7 +830,7 @@ export function syncTapeOverlay(
     hover: hoverScreen ? {
       screenX: hoverScreen.x,
       screenY: hoverScreen.y,
-      edgeScreenPoints: hoverEdgePoints.length >= 2 ? tapeScreenPointList(hoverEdgePoints, state) : undefined,
+      edgeScreenPath: hoverEdgePoints.length >= 2 ? screenRunsPath(projectPolylineToScreenRuns(hoverEdgePoints, state)) || undefined : undefined,
       preview,
       ...(model.hover?.centre ? { centre: model.hover.centre } : {}),
       ...(centres.length ? { centres } : {}),
@@ -817,7 +859,7 @@ export function syncTapeOverlay(
         && segment.occluded === candidate.occluded
         && Math.abs(segment.midX - candidate.midX) < 0.2
         && Math.abs(segment.midY - candidate.midY) < 0.2
-        && segment.screenPoints === candidate.screenPoints
+        && segment.screenPath === candidate.screenPath
         && Math.abs(segment.x1 - candidate.x1) < 0.2
         && Math.abs(segment.y1 - candidate.y1) < 0.2
         && Math.abs(segment.x2 - candidate.x2) < 0.2
@@ -827,7 +869,7 @@ export function syncTapeOverlay(
     }) &&
     ((!previous.hover && !next.hover) ||
       (previous.hover && next.hover
-        && previous.hover.edgeScreenPoints === next.hover.edgeScreenPoints
+        && previous.hover.edgeScreenPath === next.hover.edgeScreenPath
         && previous.hover.preview === next.hover.preview
         && previous.hover.thickness?.text === next.hover.thickness?.text
         && Math.abs((previous.hover.thickness?.screenX ?? 0) - (next.hover.thickness?.screenX ?? 0)) < 0.2
@@ -1300,30 +1342,12 @@ export function TapeOverlay({
       <svg className="tape-guides" width="100%" height="100%" aria-hidden="true">
         {overlay.segments.map((segment) => (
           <g key={segment.id} className={`tape-segment-group ${hoverClass(segment)}`}>
-            {segment.screenPoints ? (
-              <>
-                <polyline className="tape-segment-casing" points={segment.screenPoints} fill="none" />
-                <polyline className="tape-segment" points={segment.screenPoints} fill="none" />
-                <polyline className="tape-segment-hit" points={segment.screenPoints} fill="none" onPointerDown={(event) => onSegmentPointerDown(event, segment.id)} {...hoverSegment(segment.id, false)} />
-              </>
-            ) : (
-              <>
-                <line className="tape-segment-casing" x1={segment.x1} y1={segment.y1} x2={segment.x2} y2={segment.y2} />
-                <line className="tape-segment" x1={segment.x1} y1={segment.y1} x2={segment.x2} y2={segment.y2} />
-                <line
-                  className="tape-segment-hit"
-                  x1={segment.x1}
-                  y1={segment.y1}
-                  x2={segment.x2}
-                  y2={segment.y2}
-                  onPointerDown={(event) => onSegmentPointerDown(event, segment.id)}
-                  {...hoverSegment(segment.id, false)}
-                />
-              </>
-            )}
+            <path className="tape-segment-casing" d={segment.screenPath} fill="none" />
+            <path className="tape-segment" d={segment.screenPath} fill="none" />
+            <path className="tape-segment-hit" d={segment.screenPath} fill="none" onPointerDown={(event) => onSegmentPointerDown(event, segment.id)} {...hoverSegment(segment.id, false)} />
           </g>
         ))}
-        {overlay.points.map((point) => (
+        {overlay.points.filter((point) => !point.behind).map((point) => (
           <circle
             key={point.id}
             className={`tape-point ${point.id === startPointId ? "pending" : ""}`}
@@ -1338,7 +1362,7 @@ export function TapeOverlay({
             onPointerLeave={() => setHoveredPointId((current) => (current === point.id ? null : current))}
           />
         ))}
-        {active && overlay.hover?.edgeScreenPoints ? <polyline className="tape-hover-edge" points={overlay.hover.edgeScreenPoints} fill="none" /> : null}
+        {active && overlay.hover?.edgeScreenPath ? <path className="tape-hover-edge" d={overlay.hover.edgeScreenPath} fill="none" /> : null}
         {/* A centre on offer is a cross in a circle, unlike a corner; the one the point sits on is drawn in full (Discussion #610). */}
         {/* Through the body from the point under the pointer to where the material ends: the thickness read there (Discussion #1820). */}
         {active && overlay.hover?.thickness ? (

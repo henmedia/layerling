@@ -149,6 +149,30 @@ export function tapeAxisLengthShift(start: THREE.Vector3, end: THREE.Vector3, ax
 }
 
 /**
+ * The round edge a measured one has become after the body changed, such as the rim of a hole given another diameter
+ * (Discussion #2213): a whole circle among `paths` round the same middle and in the same plane. `old` is the measured
+ * edge as it was. With several such circles (a tube's two rims) the one nearest in size counts, and only when it is
+ * clearly the one: within a quarter of the old radius, and the next at least twice as far off. Null otherwise.
+ */
+export function resizedRoundEdge(old: readonly THREE.Vector3[], paths: ReadonlyArray<readonly THREE.Vector3[]>) {
+  if (!roundEdgeMeasure(old)?.full) return null;
+  const before = circleOfEdgePoints(old)!;
+  // The middle of a polygon's circle is exact; the room is for the rounding of a stored place.
+  const reach = Math.max(0.02, before.radius * 0.002);
+  const found = paths.flatMap((points) => {
+    if (!roundEdgeMeasure(points)?.full) return [];
+    const circle = circleOfEdgePoints(points)!;
+    if (circle.center.distanceTo(before.center) > reach || Math.abs(circle.normal.dot(before.normal)) < 0.999) return [];
+    return [{ points, circle, off: Math.abs(circle.radius - before.radius) }];
+  }).sort((a, b) => a.off - b.off);
+  const best = found[0];
+  if (!best) return null;
+  const other = found.find((entry) => Math.abs(entry.circle.radius - best.circle.radius) > reach);
+  if (other && (best.off > before.radius * 0.25 || other.off < best.off * 2)) return null;
+  return best;
+}
+
+/**
  * What a whole round edge measures (asked for in the Facebook group): a full circle its diameter, an arc its radius,
  * each with the length along the edge. A circle's polyline may stop one side short of where it began, so a gap no
  * longer than its longest side still counts as closed. Null for any edge that is not round.

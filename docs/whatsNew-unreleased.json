@@ -1,69 +1,33 @@
 [
   {
     "topic": {
-      "de": "Teilen",
-      "en": "Split"
+      "de": "Formen",
+      "en": "Shapes"
     },
     "title": {
-      "de": "Muffe: Rohre teilen und zusammenstecken",
-      "en": "Lip: split a pipe and push it together"
+      "de": "Das passende Feld rechts wird eingerahmt",
+      "en": "The matching field on the right is framed"
     },
     "body": {
-      "de": "Beim Teilen gibt es einen neuen Verbinder, die Muffe. Sie ist für hohle Teile wie ein langes Rohr oder eine Flöte, die nicht aufs Druckbett passen.\n\nEin Ring um die Öffnung steht auf der einen Hälfte und steckt in der anderen. Innen bleibt alles glatt. Tiefe, Breite und Spiel kannst du einstellen; bei der Breite 0 wählt layerling sie passend zur Wand.",
-      "en": "Split has a new connector, the lip. It is for hollow parts such as a long pipe or a flute that don't fit the print bed.\n\nA ring round the opening stands on one half and goes into the other. The inside stays smooth. You can set depth, width and clearance; with a width of 0 layerling picks it to suit the wall."
+      "de": "Zeigst du auf einen Anfasser oder eine Zahl an der Form, ziehst daran oder tippst darin, bekommt das passende Feld rechts in den Eigenschaften einen orangen Rahmen: die Höhe für den Anfasser oben, Länge und Breite für eine Ecke, Z für den Hebepfeil, die Drehung für einen gebogenen Pfeil. So siehst du sofort, welchen Wert du änderst.\n\nGreifst du den Anfasser, rollt die Leiste zu dem Feld.",
+      "en": "Point at a handle or a number on the shape, drag it or type in it, and the matching field in the properties on the right gets an orange frame: the height for the handle on top, length and width for a corner, Z for the lift arrow, the turn for a curved arrow. So you see at once which value you are changing.\n\nWhen you take the handle, the panel scrolls to the field."
     },
     "guide": {
-      "section": "splitting"
+      "chapter": "shapes"
     }
   },
   {
     "topic": {
-      "de": "Gruppen",
-      "en": "Groups"
+      "de": "Ansicht",
+      "en": "View"
     },
     "title": {
-      "de": "Gruppierte Löcher bleiben beim Verlängern rund",
-      "en": "Grouped holes stay round when a part gets longer",
-      "da": "Grupperede huller holder sig runde, når en del bliver længere"
+      "de": "Schnittansicht: Oben und Unten",
+      "en": "Section view: Top and Bottom"
     },
     "body": {
-      "de": "Mit „Löcher und kleine Teile behalten“ wurden Löcher trotzdem oval, wenn sie im Teil zu einer eigenen Gruppe zusammengefasst waren, die fast über das ganze Teil reichte. Die Regel gilt jetzt auch in solchen Untergruppen.",
-      "en": "With \"Keep holes and small parts\", holes still turned oval when they were grouped together inside the part and that group reached across nearly all of it. The rule now holds inside such groups too.",
-      "da": "Med \"Bevar huller og små dele\" blev huller stadig ovale, når de var grupperet sammen inde i delen, og gruppen nåede næsten hele delen. Reglen gælder nu også i sådanne grupper."
-    },
-    "guide": {
-      "section": "groupResize"
-    }
-  },
-  {
-    "topic": {
-      "de": "Auswählen",
-      "en": "Selecting"
-    },
-    "title": {
-      "de": "„Anderes auswählen“ zeigt, was eine Aussparung ist",
-      "en": "\"Select other\" shows which shape is a hole"
-    },
-    "body": {
-      "de": "Liegen Formen übereinander, listet „Anderes auswählen“ im Rechtsklick-Menü alle unter dem Zeiger. Eine Aussparung hatte dort bisher den Punkt ihrer Farbe und sah aus wie ihr Körper.\n\nJetzt hat sie den gestreiften Punkt aus der Objektliste, und jede Zeile sagt rechts, ob es ein Körper oder eine Aussparung ist.",
-      "en": "When shapes lie on top of each other, \"Select other\" in the right-click menu lists every one under the pointer. A hole used to have the dot of its colour there and looked just like its body.\n\nNow it has the striped dot of the object list, and each row says on the right whether it is a solid or a hole."
-    },
-    "guide": {
-      "section": "selecting"
-    }
-  },
-  {
-    "topic": {
-      "de": "Skizze",
-      "en": "Sketch"
-    },
-    "title": {
-      "de": "Skizzenraster: dunklere Linien in eigener Farbe",
-      "en": "Sketch grid: darker lines in a colour of their own"
-    },
-    "body": {
-      "de": "In der Skizze waren die dunkleren Rasterlinien manchmal kaum von den feinen zu unterscheiden. Jetzt kannst du ihnen in den Einstellungen unter „Darstellung“ eine eigene Farbe geben. „Skizze wie Arbeitsbereich“ übernimmt sie gleich mit.",
-      "en": "In the sketch the darker grid lines were sometimes hard to tell from the fine ones. Now you can give them a colour of their own in the settings under Appearance. \"Sketch like work area\" takes it along."
+      "de": "Neben der Position der Schnittansicht stehen zwei neue Knöpfe: „Oben“ legt die Ebene knapp unter die Oberkante der Auswahl, „Unten“ knapp über die Unterkante, ohne Auswahl des ganzen Entwurfs. So misst du genau an einem Rand, ohne die Regler zu schieben.\n\nBei X und Y heißen sie „Max“ und „Min“.",
+      "en": "Beside the position in the section view there are two new buttons: \"Top\" puts the plane just under the top of the selection, \"Bottom\" just over its bottom, or of the whole design if nothing is selected. So you can measure right at a rim without dragging the sliders.\n\nOn X and Y they read \"Max\" and \"Min\"."
     },
     "guide": {
       "chapter": "view"
@@ -75,15 +39,87 @@
       "en": "Sketch"
     },
     "title": {
-      "de": "Skizze: Keine Linien verschwinden mehr unbemerkt",
-      "en": "Sketch: no lines go missing unnoticed any more"
+      "de": "Neu: Skizze aus Umriss",
+      "en": "New: Sketch from outline"
     },
     "body": {
-      "de": "Trafen sich in einer Skizze drei oder mehr Linien, konnte beim Fertigstellen ein Teil davon einfach fehlen.\n\nJetzt baut layerling nichts, wenn der Umriss nicht eindeutig ist, kreist die Treffpunkte rot ein und sagt, was zu tun ist. Bleiben einzelne Linien übrig, sagt die Meldung, wie viele nicht im Körper sind. Auch ein auf seinen Nachbarn gezogener Punkt führt nicht mehr zu einem Fehler.",
-      "en": "Where three or more lines met in a sketch, part of them could simply be missing after Finish.\n\nNow layerling builds nothing when the outline isn't clear, rings the points in red and says what to do. Where single lines are left over, the message says how many are not in the body. A point dragged onto its neighbour no longer ends in an error either."
+      "de": "Neben „Skizze aus Fläche“ gibt es „Skizze aus Umriss“: Wähle ein oder mehrere Objekte aus und klicke darauf. Ihr ganzer Umriss, gerade auf die Arbeitsebene gesehen, wird eine neue Skizze darauf, mit den Löchern, die ganz durchgehen.\n\nAuf der Platte ist das der Umriss von oben. Für die Ansicht von der Seite lege die Arbeitsebene vorher auf eine Seitenfläche.",
+      "en": "Next to \"Sketch from face\" there is now \"Sketch from outline\": select one or more objects and click it. Their whole outline, seen straight onto the workplane, becomes a new sketch on it, with the holes that go right through.\n\nOn the plate that is the outline from above. For the view from the side, put the workplane on a side face first."
     },
     "guide": {
-      "chapter": "sketches"
+      "chapter": "view"
+    }
+  },
+  {
+    "topic": {
+      "de": "Skizze",
+      "en": "Sketch"
+    },
+    "title": {
+      "de": "Skizze: Nulllinien in Rot und Grün",
+      "en": "Sketch: the zero lines in red and green",
+      "da": "Skitse: nul-linjerne i rødt og grønt"
+    },
+    "body": {
+      "de": "In der Skizze hatten die beiden Nulllinien die Farbe des Rasters und gingen darin leicht unter. Jetzt sind sie wie auf der Arbeitsebene rot (X) und grün (Y), solange „Achsenpfeile“ in den Einstellungen an ist.",
+      "en": "In the sketch, the two zero lines had the grid's colour and were easy to lose in it. Now they are red (X) and green (Y) as on the workplane, as long as \"Axis arrows\" is on in the settings.",
+      "da": "I skitsen havde de to nul-linjer gitterets farve og var lette at miste i det. Nu er de røde (X) og grønne (Y) som på arbejdsplanen, så længe \"Aksepile\" er slået til i indstillingerne."
+    },
+    "guide": {
+      "chapter": "view"
+    }
+  },
+  {
+    "topic": {
+      "de": "Raster",
+      "en": "Snapping"
+    },
+    "title": {
+      "de": "Eigene Einrastraster in deiner Reihenfolge",
+      "en": "Custom snap grids in your own order",
+      "da": "Egne snapgitre i din egen rækkefølge"
+    },
+    "guide": {
+      "section": "settingsMeasurement"
+    },
+    "body": {
+      "de": "Die eigenen Einrastraster in den Einstellungen lassen sich jetzt ordnen: Zieh eines am Griff davor, oder verschieb es mit den Pfeilen daneben. „Nach Größe sortieren“ ordnet alle auf einmal von klein nach groß.\n\nDas Rastermenü zeigt sie in dieser Reihenfolge, wie bisher nach den festen Schritten.",
+      "en": "Your custom snap grids in the settings can now be put in order: drag one by the grip in front of it, or move it with the arrows beside it. \"Sort by size\" puts them all from small to large at once.\n\nThe snap menu lists them in that order, after the standard steps as before.",
+      "da": "Dine egne snapgitre i indstillingerne kan nu sættes i rækkefølge: træk et i grebet foran det, eller flyt det med pilene ved siden af. \"Sortér efter størrelse\" sætter dem alle fra små til store på én gang.\n\nSnap-menuen viser dem i den rækkefølge, efter standardtrinene som før."
+    }
+  },
+  {
+    "topic": {
+      "de": "Messen",
+      "en": "Measuring"
+    },
+    "title": {
+      "de": "Maßband: Durchmesser bleiben beim Ändern der Bohrung",
+      "en": "Tape measure: diameters stay when a hole is resized"
+    },
+    "body": {
+      "de": "Wer den Bohrungsdurchmesser einer Gruppe änderte, verlor die Durchmesser-Maße an diesen Löchern. Jetzt wandert so ein Maß auf den neuen Rand und zeigt den neuen Wert, solange die Mitte dieselbe bleibt. Rückgängig führt es wieder zurück.",
+      "en": "Changing a group's hole diameter took the diameter measurements off those holes. Now such a measurement moves to the new edge and shows the new value, as long as the middle stays where it is. Undo takes it back too."
+    },
+    "guide": {
+      "chapter": "measuring"
+    }
+  },
+  {
+    "topic": {
+      "de": "Magnete",
+      "en": "Magnets"
+    },
+    "title": {
+      "de": "Magnet-Tasche: das versteckte Gegenstück bleibt erhalten",
+      "en": "Magnet pocket: the hidden partner stays where it was"
+    },
+    "body": {
+      "de": "War das anliegende Teil versteckt, verschwand es beim Setzen der Taschen aus den versteckten Objekten, und nur sein Loch blieb sichtbar. Jetzt bekommt es seine Tasche und bleibt versteckt. In einem schon betroffenen Entwurf bringt es Gruppierung aufheben am übrig gebliebenen Loch zurück.",
+      "en": "If the part that meets the face was hidden, making the pockets took it out of the hidden objects and left only its hole showing. Now it gets its pocket and stays hidden. In a design that is already affected, Ungroup on the leftover hole brings it back."
+    },
+    "guide": {
+      "section": "magnetPocket"
     }
   }
 ]

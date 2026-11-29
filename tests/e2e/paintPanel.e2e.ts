@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { PaintPanel } from "@/components/workplane/PaintPanel";
 import { setLanguage } from "@/lib/i18n";
 import { DEFAULT_PAINT_TOOL, normalizePaintTool, type PaintToolSettings } from "@/lib/paint";
+import { SOLID_COLORS } from "@/lib/solidColors";
 import { DEFAULT_WORKPLANE_WORKSPACE } from "@/lib/workplaneSettings";
 
 /**
@@ -119,10 +120,15 @@ describe("the paint tool's window", () => {
 
   it("picks a colour of the design, its own colour, or the eraser", () => {
     const { panel, calls } = mount();
-    const swatches = [...panel.querySelectorAll<HTMLButtonElement>(".color-grid button")];
+    const [design, basic] = [...panel.querySelectorAll<HTMLElement>(".color-grid")];
+    const swatches = [...design.querySelectorAll<HTMLButtonElement>("button")];
     expect(swatches.map((entry) => entry.title)).toEqual(["#1C7ED6", "#2F9E44", "#FFFFFF"]);
     expect(swatches.map((entry) => entry.getAttribute("aria-checked"))).toEqual(["false", "true", "false"]);
+    // The basic colours stand under them, whatever the design holds (Discussion #2210).
+    expect(basic.getAttribute("aria-label")).toBe("Basic colours");
+    expect([...basic.querySelectorAll("button")].map((entry) => entry.title)).toEqual(SOLID_COLORS.map((color) => color.toUpperCase()));
     click(swatches[2]);
+    click(basic.querySelector("button[title='#D41721']"));
     const own = panel.querySelector<HTMLInputElement>("input[type=color]")!;
     expect(own.value).toBe("#2f9e44");
     act(() => {
@@ -132,6 +138,7 @@ describe("the paint tool's window", () => {
     click(button(panel, "Eraser"));
     expect(calls).toEqual([
       JSON.stringify({ color: "#ffffff", erase: false }),
+      JSON.stringify({ color: "#d41721", erase: false }),
       JSON.stringify({ color: "#ae3ec9", erase: false }),
       JSON.stringify({ erase: true }),
     ]);

@@ -1,6 +1,8 @@
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import * as THREE from "three";
 import { describe, expect, it } from "vitest";
-import { projectSegmentToScreen, syncCornerRulerToolOverlay } from "@/components/workplane/ViewportOverlays";
+import { projectPolylineToScreenRuns, projectSegmentToScreen, screenRunsPath, syncCornerRulerToolOverlay, syncTapeOverlay, TapeOverlay, type TapeModel, type TapeOverlayState } from "@/components/workplane/ViewportOverlays";
 import type { CornerRulerInstance, CornerRulerOverlayState, ThreeState } from "@/components/workplane/ViewportOverlays";
 import { cornerRulerTicks } from "@/lib/rulerDimensions";
 
@@ -47,6 +49,72 @@ describe("projectSegmentToScreen", () => {
     ortho.position.set(0, 20, 0);
     ortho.lookAt(100, 0, 0);
     expect(projectSegmentToScreen(new THREE.Vector3(-100, 0, 0), new THREE.Vector3(100, 0, 0), stateFor(ortho))).not.toBeNull();
+  });
+});
+
+// Discussion #2204: a measured hole circle partly behind the camera drew long mirrored lines across the view.
+describe("a measured circle partly behind the camera", () => {
+  const camera = new THREE.PerspectiveCamera(45, 800 / 600, 0.1, 1000);
+  camera.position.set(0, 5, 0);
+  camera.lookAt(100, 5, 0);
+  const state = stateFor(camera);
+  // A circle of 20 mm round the camera's foot: half of it lies behind the camera.
+  const circle = Array.from({ length: 65 }, (_, index) => {
+    const angle = (index / 64) * Math.PI * 2;
+    return new THREE.Vector3(Math.cos(angle) * 20, 0, Math.sin(angle) * 20);
+  });
+
+  it("draws only the part in front, nothing mirrored from behind", () => {
+    const runs = projectPolylineToScreenRuns(circle, state);
+    expect(runs.length).toBe(1);
+    // Every drawn point lies below the horizon, in the lower half of the view, as the floor in front does.
+    for (const point of runs[0]) {
+      expect(Number.isFinite(point.x + point.y)).toBe(true);
+      expect(point.y).toBeGreaterThan(300);
+    }
+    expect(screenRunsPath(runs).startsWith("M")).toBe(true);
+  });
+
+  it("draws nothing of a circle wholly behind the camera", () => {
+    const behind = circle.map((point) => point.clone().add(new THREE.Vector3(-60, 0, 0)));
+    expect(projectPolylineToScreenRuns(behind, state)).toEqual([]);
+    expect(screenRunsPath([])).toBe("");
+  });
+
+  it("is drawn by the tape measure without lines across the view", () => {
+    const body = new THREE.Group();
+    body.userData.tapeDimensions = [1, 1, 1];
+    body.updateMatrixWorld(true);
+    const tapeState = { ...state, shapeRecords: new Map([["tube", { object: body }]]), shapeLayer: new THREE.Group(), raycaster: new THREE.Raycaster() } as unknown as ThreeState;
+    const normalizedPoints = circle.map((point) => [point.x, point.y, point.z] as [number, number, number]);
+    const model: TapeModel = {
+      points: [
+        { id: "a", x: 20, y: 0, z: 0, attachment: { shapeId: "tube", normalized: [20, 0, 0] } },
+        { id: "b", x: -20, y: 0, z: 0, attachment: { shapeId: "tube", normalized: [-20, 0, 0] } },
+      ],
+      segments: [{ id: "hole", startId: "a", endId: "b", edge: { key: "rim", shapeId: "tube", normalizedPoints } }],
+      startPointId: null,
+      hover: null,
+    };
+    let overlay: TapeOverlayState | null = null;
+    syncTapeOverlay(tapeState, model, { current: null }, (next) => { overlay = next as TapeOverlayState; }, 2 as never, { shapes: [], selectedIds: [] });
+    const drawn = overlay as unknown as TapeOverlayState;
+    expect(drawn.segments).toHaveLength(1);
+    expect(drawn.segments[0].label).toBe("Ø 40.00");
+    const numbers = drawn.segments[0].screenPath.match(/-?[0-9.]+(e[-+]?[0-9]+)?/g)!.map(Number);
+    // Every point of the line lies in the lower half of the view, below the horizon: nothing mirrored up across it.
+    numbers.forEach((value, index) => { if (index % 2 === 1) expect(value).toBeGreaterThan(300); });
+    const markup = renderToStaticMarkup(createElement(TapeOverlay, { overlay: drawn, startPointId: null, active: false, deleteMode: false, moveMode: false, onPointPointerDown: () => {}, onPointPointerMove: () => {}, onPointPointerUp: () => {}, onSegmentPointerDown: () => {} }));
+    // The point behind the camera is not drawn; the one in front is.
+    expect(markup.match(/class="tape-point /g)).toHaveLength(1);
+    expect(markup).toContain('class="tape-segment"');
+  });
+
+  it("keeps a circle wholly in front in one piece", () => {
+    const ahead = circle.map((point) => point.clone().add(new THREE.Vector3(80, 0, 0)));
+    const runs = projectPolylineToScreenRuns(ahead, state);
+    expect(runs.length).toBe(1);
+    expect(runs[0].length).toBe(65);
   });
 });
 

@@ -9,6 +9,7 @@ import {
   perpendicularFootOnPlane,
   perpendicularFootOnSegment,
   perpendicularPointsOnCircle,
+  resizedRoundEdge,
   pointAcrossCircle,
   pointOnCircle,
   roundEdgeMeasure,
@@ -230,5 +231,32 @@ describe("a corner on a cylinder's rim gives way to the rim (Making Layers, 1.14
     expect(closedRoundEdge(arc)).toBeNull();
     // A straight edge, as a box has them (the tape splits edges at corners, so a box's outline never comes as one).
     expect(closedRoundEdge([new THREE.Vector3(0, 0, 0), new THREE.Vector3(5, 0, 0), new THREE.Vector3(10, 0, 0), new THREE.Vector3(15, 0, 0), new THREE.Vector3(20, 0, 0)])).toBeNull();
+  });
+});
+
+describe("a measured round edge whose body made it wider or narrower (Discussion #2213)", () => {
+  const middle = new THREE.Vector3(10, 3, -5);
+  const old = ring(middle, 2, 48);
+
+  it("finds the circle round the same middle in the same plane, not the hole's other rim or the next hole", () => {
+    const wider = ring(middle, 2.1, 40);
+    const paths = [ring(middle.clone().setY(0), 2.1, 40), ring(middle.clone().setX(20), 2.1, 40), wider];
+    expect(resizedRoundEdge(old, paths)?.points).toBe(wider);
+    // The only circle there counts however much it grew: the hole's diameter can be dragged far.
+    expect(resizedRoundEdge(old, [ring(middle, 6, 64)])?.circle.radius).toBeCloseTo(6);
+  });
+
+  it("takes the clearly nearer of two rims round one middle, and none when it cannot tell", () => {
+    const bore = ring(middle, 2.2, 48);
+    expect(resizedRoundEdge(old, [ring(middle, 8, 64), bore])?.points).toBe(bore);
+    expect(resizedRoundEdge(old, [ring(middle, 1.7, 48), ring(middle, 2.35, 48)])).toBeNull();
+    expect(resizedRoundEdge(old, [ring(middle, 6, 64), ring(middle, 11, 64)])).toBeNull();
+  });
+
+  it("gives up when the hole moved, tipped or is gone, and for an arc", () => {
+    expect(resizedRoundEdge(old, [ring(middle.clone().setX(10.5), 2.1, 48)])).toBeNull();
+    expect(resizedRoundEdge(old, [ring(middle, 2.1, 48, true, new THREE.Vector3(1, 1, 0))])).toBeNull();
+    expect(resizedRoundEdge(old, [])).toBeNull();
+    expect(resizedRoundEdge(ring(middle, 2, 24, false, new THREE.Vector3(0, 1, 0), Math.PI), [ring(middle, 2.1, 48)])).toBeNull();
   });
 });

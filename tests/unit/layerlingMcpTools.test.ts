@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
+import { readFileSync } from "node:fs";
 // @ts-expect-error - die Brücke ist einfaches JavaScript und trägt keine Typen.
-import { creatableShapeKinds, shapeSettingSchema, threadProfiles, threadSizeNames, tools } from "../../scripts/layerling-mcp-tools.mjs";
+import { creatableShapeKinds, lookupSettingSchema, shapeSettingSchema, threadProfiles, threadSizeNames, tools } from "../../scripts/layerling-mcp-tools.mjs";
 import { toolbarShapeAssets } from "@/lib/shapeCatalog";
 import { MCP_SHAPE_SETTING_KEYS } from "@/lib/mcpShapeSettings";
 import { THREAD_SIZES } from "@/lib/threadGeometry";
@@ -23,6 +24,7 @@ type ToolDefinition = {
 
 const toolList = tools as ToolDefinition[];
 const kinds = creatableShapeKinds as string[];
+const lookup = lookupSettingSchema as Record<string, unknown>;
 const settingKeys = Object.keys(shapeSettingSchema as Record<string, unknown>);
 
 function toolByName(name: string) {
@@ -57,9 +59,10 @@ describe("the settings both shape tools accept", () => {
   it("lets every setting that can be created be changed again", () => {
     const create = toolByName("layerling_create_shape").inputSchema.properties ?? {};
     const update = toolByName("layerling_update_object").inputSchema.properties ?? {};
-    const createMissing = settingKeys.filter((key) => !(key in create));
-    const updateMissing = settingKeys.filter((key) => !(key in update));
-    expect({ createMissing, updateMissing }).toEqual({ createMissing: [], updateMissing: [] });
+    // Beide nehmen das settings-Objekt, und was darin stehen darf, laesst sich nachschlagen.
+    expect(create.settings).toBeDefined();
+    expect(update.settings).toBe(create.settings);
+    expect(settingKeys.filter((key) => !(key in lookup))).toEqual([]);
   });
 
   it("accepts every setting it hands out", () => {
@@ -109,6 +112,32 @@ describe("the thread sizes and profiles the MCP bridge offers", () => {
   });
 });
 
+/*
+ * Alles hier liegt im Kontext der KI und kostet ihre Nutzer Tokens: die Anleitung, sobald sie geladen wird, und die
+ * Werkzeugbeschreibungen je nach Programm einzeln oder alle auf einmal. Die Anleitung war auf 183.000 Zeichen
+ * gewachsen (gemessen rund 71.000 Tokens), weil jede neue Funktion ihren Absatz auch dort bekam. Einzelheiten
+ * gehoeren zum Werkzeug; die Anleitung sagt, wie man vorgeht und welches Werkzeug wofuer da ist.
+ * Reicht eine Grenze nicht mehr, erst kuerzen, dann bewusst anheben.
+ */
+describe("what the MCP bridge costs an AI", () => {
+  const skill = readFileSync(".claude/skills/layerling-mcp-skill/SKILL.md", "utf8").replace(/\r\n/g, "\n");
+
+  it("keeps the AI guide a short guide to the workflow", () => {
+    expect(skill.length).toBeLessThan(26_000);
+  });
+
+  it("keeps the tool descriptions from growing unnoticed", () => {
+    expect(JSON.stringify(toolList).length).toBeLessThan(575_000);
+  });
+
+  it("names every tool in the guide, so an AI finds the right one", () => {
+    const missing = toolList
+      .map((tool) => tool.name)
+      .filter((name) => !skill.includes(`\`${name}\``) && !skill.includes(`\`${name.replace("layerling_", "")}\``));
+    expect(missing).toEqual([]);
+  });
+});
+
 describe("tool schemas every MCP client can load (#1285)", () => {
   // A list of types ("type": ["object", "string"]) is legal JSON Schema, but some clients drop the whole tool for it:
   // create_shape and update_object went missing that way. anyOf with one type per branch says the same.
@@ -132,7 +161,7 @@ describe("tool schemas every MCP client can load (#1285)", () => {
   });
 
   it("still takes a vase as settings or as JSON text, and a trace as true or settings", () => {
-    const vase = toolByName("layerling_create_shape").inputSchema.properties?.vase as { anyOf: { type: string }[] };
+    const vase = lookup.vase as { anyOf: { type: string }[] };
     expect(vase.anyOf.map((branch) => branch.type)).toEqual(["object", "string"]);
     const trace = toolByName("layerling_reference_image").inputSchema.properties?.trace as { anyOf: { type: string; properties?: Record<string, unknown> }[] };
     expect(trace.anyOf.map((branch) => branch.type)).toEqual(["object", "boolean"]);

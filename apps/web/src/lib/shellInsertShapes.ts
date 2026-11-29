@@ -28,9 +28,14 @@ export async function shellInsertForShapes(divided: WorkplaneShape, smooth: Work
     created.push(result.insert);
     const mesh = result.insert.getMesh();
     const positions: number[] = [];
-    for (let index = 0; index < mesh.triVerts.length; index += 1) {
-      const offset = mesh.triVerts[index] * mesh.numProp;
-      positions.push(mesh.vertProperties[offset], mesh.vertProperties[offset + 1], mesh.vertProperties[offset + 2]);
+    try {
+      for (let index = 0; index < mesh.triVerts.length; index += 1) {
+        const offset = mesh.triVerts[index] * mesh.numProp;
+        positions.push(mesh.vertProperties[offset], mesh.vertProperties[offset + 1], mesh.vertProperties[offset + 2]);
+      }
+    } finally {
+      // The mesh is the kernel's own memory, like the solid it came from.
+      disposeManifold(mesh);
     }
     const shape = splitShapeFromWorldPositions(smooth, positions, createLocalId(`${smooth.id}-insert`), options.name);
     if (!shape) return { error: "tooSmall" };

@@ -233,6 +233,7 @@ export type LayerlingMcpCommandName =
   | "export_section_svg"
   | "sketch_from_section"
   | "sketch_from_face"
+  | "sketch_from_outline"
   | "export_drawing"
   | "export_mesh"
   | "save_project"
