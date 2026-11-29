@@ -1,7 +1,8 @@
 import type { OcctKernel, ShapeHandle } from "occt-wasm";
 import type { WorkplaneShape } from "@/types/layerling";
 import { shapeDepth, shapeHasShapeDeform, shapeWidth } from "@/lib/workplaneShapes";
-import { cadBrepTransformForShape } from "@/lib/cadBakeMetadata";
+import { cadBrepTransformForShape, cadModifierPrimitiveForAnalyticShape } from "@/lib/cadBakeMetadata";
+import { torusSolid } from "@/lib/cadTorus";
 import { dropOcctKernel, loadBrepWithOcct, occtKernel, type Brep, type BrepSolid } from "@/lib/brepKernel";
 import { asDesignedRound, cadModifierEnclosureForShape, cadModifierGridfinityForShape, cadModifierHelicalGearForShape, cadModifierHirthForShape, cadModifierProfileForShape, cadModifierSpringForShape, cadModifierThreadForShape, textGlyphProfiles } from "@/lib/cadProfileExtrusion";
 import { threadPartSolid } from "@/lib/threadSolid";
@@ -138,6 +139,21 @@ function hasExactGridfinity(shape: WorkplaneShape) {
   }
 }
 
+/**
+ * A torus as the exact body the edge tool gets: the kernel's torus, a spindle torus where the tube is wider than the
+ * ring (#2187), also after an offset, which only changes its tube. Null for one the height squashes, which is a mesh.
+ */
+function exactTorusPart(shape: WorkplaneShape) {
+  if (shape.kind !== "torus" || shape.cadBrep) return null;
+  try {
+    // Round shapes go out round, as they always have, whatever their side count.
+    const part = cadModifierPrimitiveForAnalyticShape(asDesignedRound(shape));
+    return part?.kind === "torus" ? part : null;
+  } catch {
+    return null;
+  }
+}
+
 export function stepSourceForShape(shape: WorkplaneShape): StepSource {
   // A taper or lean is no part of the primitives: the box would go out as a
   // plain box. A tapered, leaning or twisted prism goes out as its loft. A
@@ -153,6 +169,7 @@ export function stepSourceForShape(shape: WorkplaneShape): StepSource {
   // A drilled hole (Discussion #621) is no plain cylinder: it goes out turned from its section, the drill point with it.
   const drilled = shapeDrillPointAngle(shape) !== undefined;
   if (EXACT_KINDS.has(shape.kind) && !oval && !drilled) return "primitive";
+  if (exactTorusPart(shape)) return "primitive";
   if (shape.cadBrep) return "baked";
   if (hasExactProfile(shape)) return "profile";
   if (hasExactThread(shape)) return "thread";
@@ -185,6 +202,9 @@ type BuildOutcome = { solid: BrepSolid } | { skip: string };
 // Builds the shape in Layerling's Y-up world frame (Y is the vertical/height
 // axis). The caller converts the whole assembly to CAD Z-up afterwards.
 function buildExactSolid(brep: Brep, shape: WorkplaneShape): BuildOutcome {
+  // A torus is built and placed by the kernel, as the CAD worker does it; its part carries the placement.
+  const torus = exactTorusPart(shape);
+  if (torus) return buildPlacedBody(brep, torus, (kernel) => torusSolid(kernel, torus.majorRadius, torus.minorRadius), "torus");
   const width = shapeWidth(shape);
   const depth = shapeDepth(shape);
   const height = shape.height;

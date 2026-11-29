@@ -196,7 +196,7 @@ Figurmalere sætter små runde magneter i samlingerne på en figur i flere dele 
 
 1. Vælg {{ui:magnetPocket.size}}, fra 2 × 1 til 12 × 3 mm, eller skriv magnetens diameter og højde. {{ui:magnetPocket.gap}} starter på 0,1 mm; {{ui:magnetPocket.well}} er slået til.
 2. Klik på stedet, en plan flade eller ydervæggen på en cylinder eller et rør, som ved gevindindsatsen. En ring viser lommen: grøn, hvor delen har 1 mm væg ved siden af og dybden bagved, rød, hvor ikke, med grunden. Træk den, skriv dens placering eller flyt den til midten af fladen.
-3. {{ui:magnetPocket.both}} (slået til fra start) leder efter den del, der ligger op ad fladen dér, højst 1 mm væk: den anden halvdel af samlingen, placeret som den passer. Den får samme lomme lige overfor, så magneterne mødes; en anden ring viser den, og en linje siger, hvorfor en del ingen får. For at nå en flade, som den anden del dækker, så skjul den del: den får stadig sin lomme.
+3. {{ui:magnetPocket.both}} (slået til fra start) leder efter den del, der ligger op ad fladen dér, højst 1 mm væk: den anden halvdel af samlingen, placeret som den passer. Den får samme lomme lige overfor, så magneterne mødes; en anden ring viser den, og en linje siger, hvorfor en del ingen får. For at nå en flade, som den anden del dækker, så skjul den del: den får stadig sin lomme. Den forbliver skjult, indtil du viser den igen.
 4. Først {{ui:magnetPocket.apply}} skærer lommerne.
 
 Hver lomme er et almindeligt hul grupperet med sin del; {{ui:editor.tool.ungroup}} frigør det. Hold hvert par magneter sammen, så de tiltrækker hinanden, og marker ydersiden, før du trykker dem i. Del-værktøjet har også magneter som forbindelse. En AI gør det samme med `layerling_magnet_pocket` (se kapitlet [AI med MCP](chapter:ai-with-mcp)).

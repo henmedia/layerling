@@ -9,11 +9,11 @@ AI 客户端与编辑器之间的桥梁**在你的电脑上本地运行**。但�
 
 > **重要：** MCP 桥梁只存在于你在自己电脑上启动的开发服务器中。在 layerling.com 以及使用静态托管的安装中，它是关闭的。你自己托管的副本（例如 NAS 上的 Docker 镜像）可以用访问令牌开启它；参见下文“NAS 或服务器上的副本”。
 
+> **最简单的方法：让你的 AI 来做。**把这个项目的地址 `https://github.com/henmedia/layerling` 发给你的 AI 助手，然后写：“我想通过 layerling 的 MCP 服务器和你一起搭建 3D 模型。请在我的电脑上把一切设置好。”它会下载并安装 layerling，自己连接到 MCP 服务器，准备好后告诉你。这需要一个能在你电脑上工作的 AI，例如 Claude 应用的 Code 标签页、Claude Code、Codex、Antigravity、Gemini CLI 或 Grok Build；浏览器里的聊天无法安装任何东西。如果不成功，请按照下面的步骤操作。
+
 ## 新手分步指南
 
 你不需要懂任何编程知识。
-
-**最简单的方法：**把项目地址 `https://github.com/henmedia/layerling` 发给你喜欢的 AI，并请它：“在我的电脑上设置好 layerling，让我能通过它的 MCP 服务器和你一起搭建 3D 模型。”它会自己下载并安装所有内容，完成后告诉你。这需要一个能在你电脑上工作的 AI，例如 Claude 应用的 Code 标签页、Codex、Antigravity 或 Gemini CLI。浏览器里的聊天做不到，因为它无法在你的电脑上安装任何东西。
 
 **或者自己动手，在 Windows 上用 Claude 应用，分五步：**
 
@@ -47,6 +47,8 @@ curl -fsSL https://raw.githubusercontent.com/henmedia/layerling/main/scripts/mac
 
 ## 设置
 
+请先试试本章开头最简单的方法：把项目地址交给你的 AI，让它把一切设置好。下面的步骤用于手动设置，或在那样不成功时使用。
+
 1. 从 [GitHub](https://github.com/henmedia/layerling) 获取 layerling，并在项目文件夹中用 `npm run dev` 启动。必须安装 Node.js。在 Windows 上，README 里的快速开始命令会帮你装好。
 2. 打开一个编辑器标签页，例如 `http://127.0.0.1:3000/?editor=1`。也可以交给 AI：没有编辑器打开时，第一个需要编辑器的工具会启动你的浏览器并打开编辑器，然后等待它连接。这适用于你自己电脑上的 layerling；NAS 或服务器上的副本需要你手动打开编辑器。把 `LAYERLING_MCP_OPEN_EDITOR=0` 设给 MCP 服务器即可关闭这一行为。
 3. 把你的 AI 客户端连接到 MCP 服务器。客户端会用 `node scripts/layerling-mcp-server.mjs` 自行启动它。
@@ -66,6 +68,10 @@ Claude Desktop 不读取项目文件。要在它自己的配置中输入服务�
 ### Gemini & Antigravity
 
 Antigravity 会自动发现 `.agents/skills/layerling-mcp-skill` 中的工作区技能。对于 Gemini CLI，把 `docs/skills/layerling-mcp-skill` 中的技能复制到全局技能文件夹（`~/.gemini/skills/`），参照 `docs/mcp/gemini-config.example.json` 把服务器加入设置，然后重启客户端。
+
+### Grok Build
+
+Grok Build 是 xAI 的命令行工具（`grok`），它也会读取项目里的 `.mcp.json`：在 layerling 文件夹中启动它，服务器就已接好。在其他位置，用 `grok mcp add layerling -- node /path/to/layerling/scripts/layerling-mcp-server.mjs` 添加，并换成你电脑上的完整路径。网页上、其应用里或 X 上的 Grok 聊天做不到这一点，因为它无法在你的电脑上启动任何程序。我们自己还没有试过 Grok Build。
 
 各客户端的详细说明见 [GitHub 上的 README](https://github.com/henmedia/layerling/blob/main/README.md#layerling-mcp-skill)。
 
@@ -90,6 +96,7 @@ AI 使用与你相同的功能，走的是与你在编辑器中的操作相同�
 | `layerling_hide_others` | 隐藏除选择或指定对象之外的所有内容，只占一步撤销 |
 | `layerling_delete_objects` | 删除对象 |
 | `layerling_move_object` | 把对象移到对象列表中的另一个位置 |
+| `layerling_shape_settings` | 给出一种或多种形状的设置项及其单位和限制；AI 在设置之前先查询 |
 | `layerling_create_shape` | 创建形状：长方体、圆柱体、文字（也支持弯曲）、螺纹、齿轮、草图实体以及其他所有形状 |
 | `layerling_import_file` | 像导入窗口一样导入文件：彩色 OBJ 或 3MF 按颜色各成一个实体，含多个对象的 3MF 按对象各成一个实体 |
 | `layerling_add_font` | 为文字添加自己的字体，支持 TrueType、OpenType 或 WOFF 文件；字体保存在浏览器中，设计只保留用到的字母 |
@@ -187,6 +194,7 @@ AI 使用与你相同的功能，走的是与你在编辑器中的操作相同�
 | `layerling_export_section_svg` | 以 1:1 的 SVG 返回剖切平面上的轮廓，所用实体与导出相同 |
 | `layerling_sketch_from_section` | 用剖切平面上的轮廓创建一个位于切口上的草图：在编辑器中打开以便修改，或立即构建为给定高度的实体 |
 | `layerling_sketch_from_face` | 用对象某个平整侧面的轮廓（包括其中的孔）创建一个位于该侧面上的草图：在编辑器中打开以便修改，或立即构建为给定高度的实体 |
+| `layerling_sketch_from_outline` | 用整个对象垂直投影到当前工作平面上的轮廓创建位于该平面上的草图：在编辑器中打开以便修改，或直接按给定高度生成实体 |
 | `layerling_export_drawing` | 制作“2D”导出的工作图：在 ISO 图纸上以 1:1 绘制三个视图，标注总体尺寸并列出圆孔表格，可输出 SVG 文本或 PDF |
 | `layerling_export_mesh` | 按导出窗口写出 STL、3MF、OBJ、SVG（顶视图、轮廓、可见边或当前视图的线条）或用于激光切割的 DXF文件，所用实体相同；可写到这台电脑上的路径，或写成 base64 |
 | `layerling_save_project` | 把整个可编辑设计保存为 .lyl 文件，写到运行 MCP 服务器的电脑上的路径，不弹出对话框；只有给出 `overwrite` 才会替换已有文件，写入会经过临时文件，编辑器中 Ctrl+S 的目标保持不变 |

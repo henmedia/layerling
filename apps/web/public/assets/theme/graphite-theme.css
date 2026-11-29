@@ -1442,6 +1442,11 @@ html[data-theme="dark"]:where([data-palette="graphite"]) .cable-channel-status.w
   color: #ff8a80;
 }
 
+:where(html[data-theme="dark"][data-palette="graphite"]) .notice-help-link {
+  color: inherit;
+  text-decoration: underline;
+}
+
 :where(html[data-theme="dark"][data-palette="graphite"]) .edge-modifier-error {
   color: #9f2730;
   background: #fff0f1;
@@ -3749,55 +3754,55 @@ html[data-theme="dark"]:where([data-palette="graphite"]) .corner-ruler-tick-labe
   background: #ffffff;
 }
 
-:where(html[data-theme="dark"][data-palette="graphite"]) [data-theme="dark"] .corner-ruler-mode-toggle {
+html[data-theme="dark"]:where([data-palette="graphite"]) .corner-ruler-mode-toggle {
   color: #81c784;
   background: rgba(30, 40, 30, 0.95);
   border-color: rgba(76, 175, 80, 0.5);
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
 }
 
-:where(html[data-theme="dark"][data-palette="graphite"]) [data-theme="dark"] .corner-ruler-mode-toggle:hover {
+html[data-theme="dark"]:where([data-palette="graphite"]) .corner-ruler-mode-toggle:hover {
   background: rgba(46, 125, 50, 0.35);
   border-color: #81c784;
 }
 
-:where(html[data-theme="dark"][data-palette="graphite"]) [data-theme="dark"] .corner-ruler-arm-toggle.axis-x {
+html[data-theme="dark"]:where([data-palette="graphite"]) .corner-ruler-arm-toggle.axis-x {
   --corner-ruler-arm-axis: #ff6b70;
 }
 
-:where(html[data-theme="dark"][data-palette="graphite"]) [data-theme="dark"] .corner-ruler-arm-toggle.axis-y {
+html[data-theme="dark"]:where([data-palette="graphite"]) .corner-ruler-arm-toggle.axis-y {
   --corner-ruler-arm-axis: #5fd47c;
 }
 
-:where(html[data-theme="dark"][data-palette="graphite"]) [data-theme="dark"] .corner-ruler-arm-toggle.axis-z {
+html[data-theme="dark"]:where([data-palette="graphite"]) .corner-ruler-arm-toggle.axis-z {
   --corner-ruler-arm-axis: #6aa0ff;
 }
 
-:where(html[data-theme="dark"][data-palette="graphite"]) [data-theme="dark"] .corner-ruler-arm-toggle {
+html[data-theme="dark"]:where([data-palette="graphite"]) .corner-ruler-arm-toggle {
   color: var(--corner-ruler-arm-axis);
   border-color: var(--corner-ruler-arm-axis);
 }
 
-:where(html[data-theme="dark"][data-palette="graphite"]) [data-theme="dark"] .corner-ruler-arm-toggle.active,
-:where(html[data-theme="dark"][data-palette="graphite"]) [data-theme="dark"] .corner-ruler-arm-toggle.active:hover {
+html[data-theme="dark"]:where([data-palette="graphite"]) .corner-ruler-arm-toggle.active,
+html[data-theme="dark"]:where([data-palette="graphite"]) .corner-ruler-arm-toggle.active:hover {
   color: #181818;
   background: var(--corner-ruler-arm-axis);
   border-color: var(--corner-ruler-arm-axis);
 }
 
-:where(html[data-theme="dark"][data-palette="graphite"]) [data-theme="dark"] .ruler-coordinate-badge {
+html[data-theme="dark"]:where([data-palette="graphite"]) .ruler-coordinate-badge {
   color: #a5d6a7;
   background: rgba(24, 32, 24, 0.95);
   border-color: #66bb6a;
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
 }
 
-:where(html[data-theme="dark"][data-palette="graphite"]) [data-theme="dark"] .ruler-coordinate-badge:hover {
+html[data-theme="dark"]:where([data-palette="graphite"]) .ruler-coordinate-badge:hover {
   background: rgba(46, 125, 50, 0.4);
   border-color: #a5d6a7;
 }
 
-:where(html[data-theme="dark"][data-palette="graphite"]) [data-theme="dark"] .dimension-input.ruler-coordinate-input {
+html[data-theme="dark"]:where([data-palette="graphite"]) .dimension-input.ruler-coordinate-input {
   color: #a5d6a7;
   border-color: #66bb6a;
   background: #1e281e;
@@ -5616,6 +5621,10 @@ html[data-theme="dark"]:where([data-palette="graphite"]) .pattern-picker-empty {
   background: #f3f3f3;
 }
 
+:where(html[data-theme="dark"][data-palette="graphite"]) .snap-menu-separator {
+  border-top: 1px solid var(--border);
+}
+
 :where(html[data-theme="dark"][data-palette="graphite"]) .snap-object-toggle {
   color: #4f4f4f;
   border-top: 1px solid var(--border);
@@ -5946,6 +5955,16 @@ html[data-theme="dark"]:where([data-palette="graphite"]) .pattern-picker-empty {
   color: #595959;
 }
 
+:where(html[data-theme="dark"][data-palette="graphite"]) .workspace-custom-snap-row {
+  border-bottom: 1px solid #e8e8e8;
+}
+
+:where(html[data-theme="dark"][data-palette="graphite"]) .workspace-custom-snap-row .workspace-custom-snap-order .workspace-custom-snap-grip {
+  color: #797979;
+  background: transparent;
+  border-color: transparent;
+}
+
 :where(html[data-theme="dark"][data-palette="graphite"]) .workspace-custom-snap-row input {
   color: #4a4a4a;
   background: #fff;
@@ -5963,14 +5982,21 @@ html[data-theme="dark"]:where([data-palette="graphite"]) .pattern-picker-empty {
   border: 1px solid #cecece;
 }
 
-:where(html[data-theme="dark"][data-palette="graphite"]) .workspace-custom-snap-row button:hover,
-:where(html[data-theme="dark"][data-palette="graphite"]) .workspace-custom-snap-add:hover {
+:where(html[data-theme="dark"][data-palette="graphite"]) .workspace-custom-snap-row button:not(:disabled):hover,
+:where(html[data-theme="dark"][data-palette="graphite"]) .workspace-custom-snap-add:not(:disabled):hover {
   background: #f3f3f3;
   border-color: #d1995e;
 }
 
-html[data-theme="dark"]:where([data-palette="graphite"]) .workspace-custom-snap {
+html[data-theme="dark"]:where([data-palette="graphite"]) .workspace-custom-snap,
+html[data-theme="dark"]:where([data-palette="graphite"]) .workspace-custom-snap-row {
   border-color: #3d3d3d;
+}
+
+html[data-theme="dark"]:where([data-palette="graphite"]) .workspace-custom-snap-row .workspace-custom-snap-order .workspace-custom-snap-grip {
+  color: #909090;
+  background: transparent;
+  border-color: transparent;
 }
 
 html[data-theme="dark"]:where([data-palette="graphite"]) .workspace-custom-snap-heading span,
@@ -5986,8 +6012,8 @@ html[data-theme="dark"]:where([data-palette="graphite"]) .workspace-custom-snap-
   border-color: #4d4d4d;
 }
 
-html[data-theme="dark"]:where([data-palette="graphite"]) .workspace-custom-snap-row button:hover,
-html[data-theme="dark"]:where([data-palette="graphite"]) .workspace-custom-snap-add:hover {
+html[data-theme="dark"]:where([data-palette="graphite"]) .workspace-custom-snap-row button:not(:disabled):hover,
+html[data-theme="dark"]:where([data-palette="graphite"]) .workspace-custom-snap-add:not(:disabled):hover {
   background: #353535;
 }
 
@@ -9020,6 +9046,10 @@ html[data-theme="dark"]:where([data-palette="graphite"]) .plate-bar-per-row {
 
 :where(html[data-theme="dark"][data-palette="graphite"]) .plate-bar-separator {
   background: rgba(90, 57, 23, 0.18);
+}
+
+:where(html[data-theme="dark"][data-palette="graphite"]) .export-color-swatch {
+  border: 1px solid rgba(0, 0, 0, 0.35);
 }
 
 html[data-theme="dark"]:where([data-palette="graphite"]) .plate-bar {

@@ -58,6 +58,7 @@ const SHORTCUT_GROUPS: ShortcutGroup[] = [
       { combos: ["Ctrl+C"], label: "shortcuts.copy" },
       { combos: ["Ctrl+X"], label: "shortcuts.cut" },
       { combos: ["Ctrl+V"], label: "shortcuts.paste" },
+      { combos: ["Ctrl+Shift+V"], label: "shortcuts.pasteHere" },
       { combos: ["Ctrl+D"], label: "shortcuts.duplicate" },
     ],
   },

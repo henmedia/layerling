@@ -67,6 +67,19 @@ export const PRINT_ALL_PAGE = "print-all.html";
 const SOURCE_CODE = "https://github.com/henmedia/layerling";
 
 /**
+ * Where this installation's donation links lead, or "" when it has none. Same rule as the program: an address of the
+ * operator's own wins, otherwise the project's support page, unless NEXT_PUBLIC_SUPPORT_HINT=off. The project's page
+ * and a page of the installation's own are told the language.
+ */
+export function supportUrl(environment, language) {
+  const own = environment.NEXT_PUBLIC_SPONSOR_URL?.trim();
+  const off = environment.NEXT_PUBLIC_SUPPORT_HINT?.trim().toLowerCase() === "off";
+  const url = own || (off ? "" : "https://layerling.com/support.html");
+  if (!url || (own && !url.startsWith("/"))) return url;
+  return `${url}${url.includes("?") ? "&" : "?"}lang=${language}`;
+}
+
+/**
  * The footer of the program, for the guide's pages: the same links from the
  * same settings (apps/web/.env.local), so an installation shows its own legal
  * notice and privacy policy here too. Entries that are not set are left out.
@@ -77,13 +90,8 @@ export function renderFooter({ language, messages, environment, version }) {
   const external = ' rel="noopener"';
   const fallback = LANGUAGE_INFO[language].legal;
   const left = [];
-  // Same rule as the program: an address of the operator's own wins, otherwise
-  // the project's support page, unless NEXT_PUBLIC_SUPPORT_HINT=off.
-  const ownSponsorUrl = environment.NEXT_PUBLIC_SPONSOR_URL?.trim();
-  const supportOff = environment.NEXT_PUBLIC_SUPPORT_HINT?.trim().toLowerCase() === "off";
-  const sponsorUrl = ownSponsorUrl || (supportOff ? "" : "https://layerling.com/support.html");
-  const sponsorNeedsLang = !ownSponsorUrl || sponsorUrl.startsWith("/");
-  if (sponsorUrl) left.push(link(sponsorNeedsLang ? `${sponsorUrl}${sponsorUrl.includes("?") ? "&" : "?"}lang=${language}` : sponsorUrl, environment.NEXT_PUBLIC_SPONSOR_LABEL?.trim() || messages["dashboard.sponsor"], external));
+  const sponsorUrl = supportUrl(environment, language);
+  if (sponsorUrl) left.push(link(sponsorUrl, environment.NEXT_PUBLIC_SPONSOR_LABEL?.trim() || messages["dashboard.sponsor"], external));
   left.push(link(GUIDE_LANGUAGES[language].forumUrl, messages["dashboard.forum"], external));
   const imprintUrl = environment.NEXT_PUBLIC_IMPRINT_URL?.trim();
   if (imprintUrl) left.push(link(imprintUrl, environment.NEXT_PUBLIC_IMPRINT_LABEL?.trim() || fallback.imprint));
@@ -194,11 +202,18 @@ export function renderInline(text, context) {
     return parts.length > 1 || /<\/kbd>\+<kbd>/.test(html) ? `<span dir="ltr">${html}</span>` : html;
   });
   work = work.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (_, label, target) => {
-    const chapter = /^chapter:([\w-]+)$/.exec(target);
+    // chapter:slug is a chapter, chapter:slug#heading-id one of its sections (the FAQ points into the chapters).
+    const chapter = /^chapter:([\w-]+)(#[\w-]+)?$/.exec(target);
     if (chapter) {
       context.references?.chapters.add(chapter[1]);
-      return `<a href="/${GUIDE_LANGUAGES[context.language].dir}/${chapter[1]}.html">${label}</a>`;
+      if (chapter[2]) context.references?.sections?.add(`${chapter[1]}${chapter[2]}`);
+      // An English chapter shown in a language that has not translated it names the other chapters in English: the
+      // link goes to that chapter under the language's own name (its headings answer to the English ids as well).
+      const slug = context.chapterSlug?.(chapter[1]) ?? chapter[1];
+      return `<a href="/${GUIDE_LANGUAGES[context.language].dir}/${slug}.html${chapter[2] ?? ""}">${label}</a>`;
     }
+    // "support:" is this installation's donation page; a paragraph with it is left out where there is none.
+    if (target === "support:") return `<a href="${escapeHtml(supportUrl(context.environment ?? {}, context.language))}" rel="noopener">${label}</a>`;
     const external = /^https?:\/\//.test(target);
     return `<a href="${target}"${external ? ' rel="noopener"' : ""}>${label}</a>`;
   });
@@ -268,7 +283,9 @@ export function renderCard(head, body, context) {
  */
 /** The ids the headings of a chapter get, in order: what slugify makes of each, outside code blocks. */
 export function headingIds(markdown) {
-  return headingEntries(markdown).map((entry) => entry.id);
+  const ids = headingEntries(markdown).map((entry) => entry.id);
+  // A repeated id is no id of its own: renderBlocks gives that heading the English one instead.
+  return ids.map((id, position) => (ids.indexOf(id) === position ? id : ""));
 }
 
 /** The headings of a chapter in order, each with its id and level. */
@@ -389,8 +406,16 @@ export function renderBlocks(markdown, context) {
     if (heading) {
       const level = heading[1].length;
       const position = context.headingCount.value++;
-      const id = slugify(heading[2]) || fallbackHeadingId(context, position);
-      if (level === 2) headings.push({ id, text: renderInline(heading[2], { ...context, references: undefined }).replace(/<[^>]+>/g, "") });
+      // A second heading with the same id (in Arabic or Chinese only a Latin word such as "AI" is left of it)
+      // counts as one without an id of its own, or the contents list would lead to the first of them.
+      context.usedHeadingIds ??= new Set();
+      const own = slugify(heading[2]);
+      const id = own && !context.usedHeadingIds.has(own) ? own : fallbackHeadingId(context, position);
+      context.usedHeadingIds.add(id);
+      const plain = () => renderInline(heading[2], { ...context, references: undefined }).replace(/<[^>]+>/g, "");
+      if (level === 2) headings.push({ id, text: plain(), children: [] });
+      // The sub-headings of a section, for a chapter whose contents list names them too (the FAQ: every question).
+      else if (level === 3 && headings.length) headings[headings.length - 1].children.push({ id, text: plain() });
       // The English id as a second anchor, so a help link that knows only the English name of a section still lands on it.
       const alias = [...new Set([...(context.englishHeadingIds?.[position] ?? []), ...(FORMER_HEADING_IDS[id] ?? [])])]
         .filter((englishId) => englishId !== id && !context.ownHeadingIds?.has(englishId))
@@ -477,7 +502,9 @@ export function renderBlocks(markdown, context) {
     const paragraph = [line.trim()];
     index += 1;
     while (index < lines.length && lines[index].trim() && !startsBlock(lines[index])) { paragraph.push(lines[index].trim()); index += 1; }
-    html.push(`<p>${renderInline(paragraph.join(" "), context)}</p>`);
+    const written = paragraph.join(" ");
+    if (written.includes("](support:)") && !supportUrl(context.environment ?? {}, context.language)) continue;
+    html.push(`<p>${renderInline(written, context)}</p>`);
   }
   return { html: html.join("\n"), headings };
 }
@@ -506,7 +533,8 @@ export async function readToolIcons() {
 export async function readShortcutGroups() {
   const source = await readFile(join(root, "apps", "web", "src", "components", "workplane", "ShortcutsModal.tsx"), "utf8");
   const groups = [];
-  const token = /title:\s*"(shortcuts\.group\.\w+)"|\{\s*combos:\s*\[([^\]]*)\],\s*label:\s*"((?:shortcuts|sketch)\.\w+)"\s*\}/g;
+  // A group's title is any message key (the split and paint tools take their own names), and a combo may be "[" or "]".
+  const token = /title:\s*"([\w.]+)"|\{\s*combos:\s*\[((?:\s*"[^"]*"\s*,?)*)\],\s*label:\s*"((?:shortcuts|sketch)\.\w+)"\s*\}/g;
   for (const match of source.matchAll(token)) {
     if (match[1]) {
       groups.push({ title: match[1], entries: [] });
@@ -523,7 +551,8 @@ export function renderShortcuts(groups, messages, language) {
   // The mouse as the in-app dialog names it (keyLabel in ShortcutsModal.tsx), where the language has no key name of its own.
   const mouse = { Click: "shortcuts.click", RightClick: "shortcuts.rightClick", MiddleClick: "shortcuts.middleClick", Drag: "shortcuts.drag", Wheel: "shortcuts.wheel" };
   const fallback = { PgUp: "Page Up", PgDn: "Page Down" };
-  const keyName = (name) => names[name] ?? (mouse[name] ? messages[mouse[name]] : undefined) ?? (fallback[name] ? names[fallback[name]] : undefined) ?? name;
+  // The mouse first, as keyLabel does (lib/keyNames.ts), so the dialog and this page name a click alike.
+  const keyName = (name) => (mouse[name] ? messages[mouse[name]] : undefined) ?? names[name] ?? (fallback[name] ? names[fallback[name]] : undefined) ?? name;
   // "PgUp / PgDn" and "← / → / ↑ / ↓" are keys side by side: each is named on its own.
   const key = (name) => (name.includes(" / ") ? name.split(" / ").map((part) => key(part.trim())).join(" / ") : `<kbd>${escapeHtml(keyName(name))}</kbd>`);
   const combo = (text) => (text === "+" || text === "−" ? key(text) : text.includes("+") ? `<span dir="ltr">${text.split("+").map((part) => key(part.trim())).join("+")}</span>` : key(text.trim()));
@@ -652,11 +681,17 @@ table.keys td:first-child { width: 42%; }
 th, td { padding: 7px 12px; border-bottom: 1px solid var(--edge); text-align: start; vertical-align: top; }
 th { color: var(--muted); font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; }
 /* Where a link from the program lands, the section is outlined from its heading to its end. */
-.guide-part:has(> :is(h2, h3):target) { outline: 3px solid var(--accent); outline-offset: 10px; border-radius: 6px; }
-:is(h2, h3):target { scroll-margin-top: 24px; }
+.guide-part:has(> :is(h2, h3):is(:target, :has(.heading-alias:target))) { outline: 3px solid var(--accent); outline-offset: 10px; border-radius: 6px; }
+:is(h2, h3):is(:target, :has(.heading-alias:target)), .heading-alias:target { scroll-margin-top: 24px; }
 .toc { margin: 0 0 24px; padding: 12px 16px; border: 1px solid var(--edge); border-radius: 8px; background: var(--card); font-size: 14.5px; }
 .toc b { display: block; margin-bottom: 4px; color: var(--muted); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; }
 .toc ul { margin: 0; padding-inline-start: 18px; }
+.toc-deep > ul > li { margin-top: 8px; font-weight: 600; }
+.toc-deep ul ul { font-weight: 400; }
+.faq-link { margin: 0 0 18px; }
+.faq-link a { display: block; padding: 12px 16px; border: 1px solid var(--accent); border-radius: 8px; background: var(--card); text-decoration: none; }
+.faq-link b { display: block; }
+.faq-link span { color: var(--muted); font-size: 14.5px; }
 .pager { display: flex; justify-content: space-between; gap: 12px; margin-top: 44px; padding-top: 18px; border-top: 1px solid var(--edge); }
 .pager a { display: block; max-width: 48%; padding: 10px 14px; border: 1px solid var(--edge); border-radius: 8px; background: var(--card); text-decoration: none; color: var(--ink); }
 .pager a small { display: block; color: var(--muted); font-size: 12px; }
@@ -984,7 +1019,8 @@ export async function readChapters(language) {
   for (const file of files) {
     const [, number, slug] = /^(\d+)-(.+)\.md$/.exec(file);
     const { meta, body } = parseFrontMatter(await readFile(join(directory, file), "utf8"));
-    chapters.push({ file, number, slug, title: meta.title ?? slug, summary: meta.summary ?? "", body });
+    // `contents: questions` in the head of a chapter lists its sub-headings in "On this page" as well.
+    chapters.push({ file, number, slug, title: meta.title ?? slug, summary: meta.summary ?? "", body, deepContents: meta.contents === "questions" });
   }
   return chapters;
 }
@@ -1085,6 +1121,7 @@ export async function buildGuide({ log = console.log } = {}) {
     for (const [position, chapter] of chapters.entries()) {
       const context = {
         language,
+        environment,
         messages,
         values,
         shortcutsHtml,
@@ -1094,6 +1131,12 @@ export async function buildGuide({ log = console.log } = {}) {
         references: { uiKeys: new Set(), shots: new Set(), chapters: new Set() },
         englishHeadingIds: englishHeadingIdsFor(chapter),
         ownHeadingIds: new Set(headingIds(chapter.body)),
+        chapterSlug: chapter.fallback
+          ? (englishSlug) => {
+              const number = chaptersByLanguage.en.find((entry) => entry.slug === englishSlug)?.number;
+              return number === undefined ? undefined : chapters.find((entry) => entry.number === number)?.slug;
+            }
+          : undefined,
       };
       let rendered;
       try {
@@ -1115,7 +1158,7 @@ export async function buildGuide({ log = console.log } = {}) {
       const previous = chapters[position - 1];
       const next = chapters[position + 1];
       const toc = rendered.headings.length > 2
-        ? `<div class="toc"><b>${escapeHtml(strings.onThisPage)}</b><ul>${rendered.headings.map((heading) => `<li><a href="#${heading.id}">${heading.text}</a></li>`).join("")}</ul></div>`
+        ? `<div class="toc${chapter.deepContents ? " toc-deep" : ""}"><b>${escapeHtml(strings.onThisPage)}</b><ul>${rendered.headings.map((heading) => `<li><a href="#${heading.id}">${heading.text}</a>${chapter.deepContents && heading.children?.length ? `<ul>${heading.children.map((child) => `<li><a href="#${child.id}">${child.text}</a></li>`).join("")}</ul>` : ""}</li>`).join("")}</ul></div>`
         : "";
       const pager = `<div class="pager">${previous ? `<a href="/${strings.dir}/${previous.slug}.html"><small>${escapeHtml(strings.previous)}</small>${escapeHtml(previous.title)}</a>` : ""}${next ? `<a class="next" href="/${strings.dir}/${next.slug}.html"><small>${escapeHtml(strings.next)}</small>${escapeHtml(next.title)}</a>` : ""}</div>`;
       const notice = chapter.fallback ? `<p class="not-translated" role="note" lang="${strings.htmlLang}">${escapeHtml(strings.notTranslated)}</p>\n` : "";
@@ -1136,12 +1179,15 @@ export async function buildGuide({ log = console.log } = {}) {
     const cards = chapters
       .map((chapter) => `<li><a href="/${strings.dir}/${chapter.slug}.html"><b>${escapeHtml(chapter.title)}</b><span>${escapeHtml(chapter.summary)}</span></a></li>`)
       .join("");
+    // The frequent questions, named above the chapters too: who comes with a question need not find the last card.
+    const faq = chapters.find((chapter) => chapter.deepContents);
+    const faqLink = faq ? `<p class="faq-link"><a href="/${strings.dir}/${faq.slug}.html"><b>${escapeHtml(faq.title)}</b><span>${escapeHtml(faq.summary)}</span></a></p>\n` : "";
     const indexPath = `/${strings.dir}/index.html`;
     const indexAlternates = Object.fromEntries(LANGUAGE_CODES.map((code) => [GUIDE_LANGUAGES[code].htmlLang, `/${GUIDE_LANGUAGES[code].dir}/index.html`]));
     const indexPage = pageShell({
       language, title: strings.site, description: strings.overviewLead, path: indexPath,
       alternates: indexAlternates, chapters, current: "", footer,
-      body: `<h1>${escapeHtml(strings.site)}</h1>\n<p class="lead">${escapeHtml(strings.overviewLead)}</p>\n${printLink(strings, "in-page")}\n<ul class="cards">${cards}</ul>`,
+      body: `<h1>${escapeHtml(strings.site)}</h1>\n<p class="lead">${escapeHtml(strings.overviewLead)}</p>\n${faqLink}${printLink(strings, "in-page")}\n<ul class="cards">${cards}</ul>`,
       languageLinks: languageLinksFor(null),
     });
     await writeFile(join(outputRoot, "index.html"), indexPage);

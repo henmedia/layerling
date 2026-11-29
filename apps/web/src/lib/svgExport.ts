@@ -158,9 +158,18 @@ function joinedLooseEnds(segments: ReadonlyArray<readonly [DrawingPoint, Drawing
   const degree = new Map<DrawingPoint, number>();
   segments.forEach(([a, b]) => [a, b].forEach((point) => degree.set(point, (degree.get(point) ?? 0) + 1)));
   const ends = [...degree].filter(([, count]) => count === 1).map(([point]) => point);
-  const pairs = ends.flatMap((a, index) => ends.slice(index + 1).map((b) => ({ a, b, gap: Math.hypot(b[0] - a[0], b[1] - a[1]) })))
-    .filter(({ gap }) => gap <= reach)
-    .sort((first, second) => first.gap - second.gap);
+  // Only the pairs within reach are kept: a drawing of many loose ends made a list of every pair of them first.
+  const pairs: Array<{ a: DrawingPoint; b: DrawingPoint; gap: number }> = [];
+  for (let first = 0; first < ends.length; first += 1) {
+    const a = ends[first];
+    for (let second = first + 1; second < ends.length; second += 1) {
+      const b = ends[second];
+      if (Math.abs(b[0] - a[0]) > reach || Math.abs(b[1] - a[1]) > reach) continue;
+      const gap = Math.hypot(b[0] - a[0], b[1] - a[1]);
+      if (gap <= reach) pairs.push({ a, b, gap });
+    }
+  }
+  pairs.sort((first, second) => first.gap - second.gap);
   const joined = new Set<DrawingPoint>();
   const bridges: Array<readonly [DrawingPoint, DrawingPoint]> = [];
   for (const { a, b } of pairs) {

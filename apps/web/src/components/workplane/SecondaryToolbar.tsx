@@ -1216,7 +1216,7 @@ export function SecondaryToolbar({
         data-layerling-tool={inFold ? undefined : id}
         data-collapse-action={inFold ? true : undefined}
         aria-label={label}
-        title={`${hint ? `${label}: ${hint}` : label}${COMMAND_SHORTCUTS[id] ? ` (${COMMAND_SHORTCUTS[id]})` : ""}`}
+        title={`${hint ? `${label}: ${hint}` : label}${COMMAND_SHORTCUTS[id] ? ` (${comboLabel(COMMAND_SHORTCUTS[id])})` : ""}`}
         onPointerEnter={onHover}
         onFocus={onHover}
         onClick={enabled ? action : undefined}
@@ -1416,14 +1416,14 @@ export function SecondaryToolbar({
   const renderFileButton = (tool: { id: string }) => {
     if (tool.id === "import") {
       return (
-        <button key="import" className="action-icon-button" aria-label={t("editor.import")} title={`${t("editor.import")} (${COMMAND_SHORTCUTS.import})`} onClick={() => onTopPanel("import")} disabled={historyViewActive}>
+        <button key="import" className="action-icon-button" aria-label={t("editor.import")} title={`${t("editor.import")} (${comboLabel(COMMAND_SHORTCUTS.import)})`} onClick={() => onTopPanel("import")} disabled={historyViewActive}>
             <ToolbarImportIcon />
           </button>
       );
     }
     if (tool.id === "export") {
       return (
-        <button key="export" className="action-icon-button" aria-label={t("editor.export")} title={`${t("editor.export")} (${COMMAND_SHORTCUTS.export})`} onClick={() => onTopPanel("export")}>
+        <button key="export" className="action-icon-button" aria-label={t("editor.export")} title={`${t("editor.export")} (${comboLabel(COMMAND_SHORTCUTS.export)})`} onClick={() => onTopPanel("export")}>
             <ToolbarVectorExportIcon />
           </button>
       );
@@ -1690,16 +1690,16 @@ export function SecondaryToolbar({
                 <div className="toolbar-section sketch-create-section" data-group="draw">
                   <div className="toolbar-section-label">{t("sketch.group.draw")}</div>
                   <div className="toolbar-section-tools">
-                    <button className={`toolbar-icon sketch-tool-icon ${sketchTool === "line" ? "active" : ""}`} type="button" aria-label={t("sketch.line")} title={t("sketch.line")} onClick={() => onSketchTool("line")}>
+                    <button className={`toolbar-icon sketch-tool-icon ${sketchTool === "line" ? "active" : ""}`} type="button" aria-label={t("sketch.line")} title={`${t("sketch.line")} (${comboLabel(COMMAND_SHORTCUTS["sketch-line"])})`} aria-keyshortcuts={COMMAND_SHORTCUTS["sketch-line"]} onClick={() => onSketchTool("line")}>
                       <SketchReferenceIcon name="line" />
                     </button>
                     <button className={`toolbar-icon sketch-tool-icon ${sketchTool === "arc" ? "active" : ""}`} type="button" aria-label={t("sketch.arc")} title={t("status.sketchTool.arc")} onClick={() => onSketchTool("arc")}>
                       <SketchReferenceIcon name="arc" />
                     </button>
-                    <button className={`toolbar-icon sketch-tool-icon ${sketchTool === "bezier" ? "active" : ""}`} type="button" aria-label={t("sketch.bezier")} title={t("sketch.bezier")} onClick={() => onSketchTool("bezier")}>
+                    <button className={`toolbar-icon sketch-tool-icon ${sketchTool === "bezier" ? "active" : ""}`} type="button" aria-label={t("sketch.bezier")} title={`${t("sketch.bezier")} (${comboLabel(COMMAND_SHORTCUTS["sketch-bezier"])})`} aria-keyshortcuts={COMMAND_SHORTCUTS["sketch-bezier"]} onClick={() => onSketchTool("bezier")}>
                       <SketchReferenceIcon name="bezier" />
                     </button>
-                    <button className={`toolbar-icon sketch-tool-icon ${sketchTool === "smooth" ? "active" : ""}`} type="button" aria-label={t("sketch.smooth")} title={t("sketch.smooth")} onClick={() => onSketchTool("smooth")}>
+                    <button className={`toolbar-icon sketch-tool-icon ${sketchTool === "smooth" ? "active" : ""}`} type="button" aria-label={t("sketch.smooth")} title={`${t("sketch.smooth")} (${comboLabel(COMMAND_SHORTCUTS["sketch-smooth"])})`} aria-keyshortcuts={COMMAND_SHORTCUTS["sketch-smooth"]} onClick={() => onSketchTool("smooth")}>
                       <SketchReferenceIcon name="smooth" />
                     </button>
                     <button className={`toolbar-icon sketch-tool-icon ${sketchTool === "freehand" ? "active" : ""}`} type="button" aria-label={t("sketch.freehand")} title={`${t("status.sketchTool.freehand")} (5)`} aria-keyshortcuts="5" onClick={() => onSketchTool("freehand")}>
@@ -1793,12 +1793,12 @@ export function SecondaryToolbar({
                       className="toolbar-icon sketch-tool-icon"
                       type="button"
                       aria-label={t("sketch.addImage")}
-                      title={t("sketch.addImageReady")}
+                      title={`${t("sketch.addImageReady")} (${comboLabel(COMMAND_SHORTCUTS["sketch-image"])})`}
                       onClick={onSketchImage}
                     >
                       <SketchReferenceIcon name="image" />
                     </button>
-                    <button className={`toolbar-icon sketch-tool-icon ${sketchTool === "refine" ? "active" : ""}`} type="button" aria-label={t("sketch.refine")} title={t("sketch.refine")} onClick={() => onSketchTool("refine")}>
+                    <button className={`toolbar-icon sketch-tool-icon ${sketchTool === "refine" ? "active" : ""}`} type="button" aria-label={t("sketch.refine")} title={`${t("sketch.refine")} (${comboLabel(COMMAND_SHORTCUTS["sketch-refine"])})`} aria-keyshortcuts={COMMAND_SHORTCUTS["sketch-refine"]} onClick={() => onSketchTool("refine")}>
                       <SketchReferenceIcon name="refine" />
                     </button>
                     <button
@@ -1841,10 +1841,10 @@ export function SecondaryToolbar({
                   <div className="toolbar-section-label">{t("editor.group.history")}</div>
                   {collapseBox(t("editor.group.history"), ToolbarUndoIcon, { id: "sketch-undo", label: t("sketch.undo"), icon: ToolbarUndoIcon, action: onSketchUndo, enabled: sketchCanUndo })}
                   <div className="toolbar-section-tools">
-                    <button className={`toolbar-icon ${sketchCanUndo ? "" : "disabled"}`} type="button" aria-label={t("sketch.undo")} title={`${t("status.undo")} (${COMMAND_SHORTCUTS["sketch-undo"]})`} onClick={onSketchUndo} disabled={!sketchCanUndo}>
+                    <button className={`toolbar-icon ${sketchCanUndo ? "" : "disabled"}`} type="button" aria-label={t("sketch.undo")} title={`${t("status.undo")} (${comboLabel(COMMAND_SHORTCUTS["sketch-undo"])})`} onClick={onSketchUndo} disabled={!sketchCanUndo}>
                       <ToolbarUndoIcon />
                     </button>
-                    <button className={`toolbar-icon ${sketchCanRedo ? "" : "disabled"}`} type="button" aria-label={t("sketch.redo")} title={`${t("status.redo")} (${COMMAND_SHORTCUTS["sketch-redo"]})`} onClick={onSketchRedo} disabled={!sketchCanRedo}>
+                    <button className={`toolbar-icon ${sketchCanRedo ? "" : "disabled"}`} type="button" aria-label={t("sketch.redo")} title={`${t("status.redo")} (${comboLabel(COMMAND_SHORTCUTS["sketch-redo"])})`} onClick={onSketchRedo} disabled={!sketchCanRedo}>
                       <ToolbarRedoIcon />
                     </button>
                   </div>
@@ -2012,7 +2012,7 @@ export function SecondaryToolbar({
               <button className="action-icon-button" type="button" aria-label={t("editor.keyboardShortcuts")} title={t("editor.keyboardShortcuts")} onClick={onShortcuts}>
                 <ToolbarKeyboardIcon />
               </button>
-              <button className={`action-icon-button ${interactiveHelpActive ? "active" : ""}`} type="button" aria-label={t("interactiveHelp.title")} title={`${t("interactiveHelp.title")} (${COMMAND_SHORTCUTS["interactive-help"]})`} aria-pressed={interactiveHelpActive} data-layerling-tool="interactive-help" data-help-exempt onClick={onInteractiveHelp}>
+              <button className={`action-icon-button ${interactiveHelpActive ? "active" : ""}`} type="button" aria-label={t("interactiveHelp.title")} title={`${t("interactiveHelp.title")} (${comboLabel(COMMAND_SHORTCUTS["interactive-help"])})`} aria-pressed={interactiveHelpActive} data-layerling-tool="interactive-help" data-help-exempt onClick={onInteractiveHelp}>
                 <CircleHelp className="toolbar-search-icon" aria-hidden="true" />
               </button>
             </div>

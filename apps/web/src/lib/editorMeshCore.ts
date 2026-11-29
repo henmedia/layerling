@@ -6,6 +6,7 @@ import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeom
 import { numberLocale } from "@/lib/i18n";
 import { sphereTessellation } from "@/lib/sphereTessellation";
 import { torusTessellation } from "@/lib/torusTessellation";
+import { torusBaseGeometry } from "@/lib/torusGeometry";
 import { torusRadii, torusTubeRatio } from "@/lib/torusShape";
 import { createGearGeometry } from "@/lib/gearGeometry";
 import { createHirthGeometry } from "@/lib/hirthGeometry";
@@ -407,8 +408,7 @@ function createBooleanWedgeGeometry(width: number, height: number, depth: number
 function createBooleanTorusGeometry(width: number, height: number, depth: number, shape: Pick<WorkplaneShape, "sides" | "steps" | "torusTubeRatio">) {
   const { tubeRadius, majorRadius, outerDiameter, verticalScale } = torusRadii(width, depth, height, torusTubeRatio({ ...shape, width, depth, height }));
   const { ringSides, tubeSteps } = torusTessellation(shape, width, depth, height);
-  const geometry = new THREE.TorusGeometry(majorRadius, tubeRadius, tubeSteps, ringSides);
-  geometry.rotateX(Math.PI / 2);
+  const geometry = torusBaseGeometry(majorRadius, tubeRadius, tubeSteps, ringSides);
   geometry.scale(width / Math.max(0.001, outerDiameter), verticalScale, depth / Math.max(0.001, outerDiameter));
   return geometry;
 }
@@ -1247,6 +1247,12 @@ export function positionsBoundaryEdges(positions: number[], tolerance = 0.0005) 
     const a: Vec3 = [positions[i], positions[i + 1], positions[i + 2]];
     const b: Vec3 = [positions[i + 3], positions[i + 4], positions[i + 5]];
     const c: Vec3 = [positions[i + 6], positions[i + 7], positions[i + 8]];
+    // A triangle with two corners on one point covers nothing and closes nothing (Issue #2195): the kernel leaves one
+    // where three fillets meet in a corner, and its edge of no length counted as a gap, so the fillet was refused.
+    const ak = quantizedPointKey(a, tolerance);
+    const bk = quantizedPointKey(b, tolerance);
+    const ck = quantizedPointKey(c, tolerance);
+    if (ak === bk || bk === ck || ck === ak) continue;
     addBoundaryEdge(edges, a, b, tolerance);
     addBoundaryEdge(edges, b, c, tolerance);
     addBoundaryEdge(edges, c, a, tolerance);

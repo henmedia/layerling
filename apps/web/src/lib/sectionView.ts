@@ -179,10 +179,32 @@ export function getSectionBounds(
     return { min: -workspaceDepth / 2, max: workspaceDepth / 2, center: 0, step: 0.5 };
   }
 
+  const { min, max } = getSectionExtent(visible, axis, frame)!;
+
+  const span = Math.max(max - min, 1);
+  const padding = Math.max(span * 0.05, 1);
+  const paddedMin = Math.round((min - padding) * 10) / 10;
+  const paddedMax = Math.round((max + padding) * 10) / 10;
+  const center = Math.round(((min + max) / 2) * 10) / 10;
+
+  return {
+    min: paddedMin,
+    max: paddedMax,
+    center,
+    step: 0.5,
+  };
+}
+
+/**
+ * How far the shapes reach along the axis, without the slider's margin: from the lowest to the highest point of the
+ * box around each shape as it is turned. Null without shapes.
+ */
+export function getSectionExtent(shapes: WorkplaneShape[], axis: SectionPlaneAxis, frame: SectionFrame | null = null): { min: number; max: number } | null {
+  if (shapes.length === 0) return null;
   let min = Number.POSITIVE_INFINITY;
   let max = Number.NEGATIVE_INFINITY;
 
-  visible.forEach((shape) => {
+  shapes.forEach((shape) => {
     // The box around the turned shape: a part turned or tipped reaches
     // further along some axes than its width, depth and height say.
     const half = new THREE.Vector3(shapeWidth(shape) / 2, shape.height / 2, shapeDepth(shape) / 2);
@@ -197,18 +219,24 @@ export function getSectionBounds(
     max = Math.max(max, center + reach);
   });
 
-  const span = Math.max(max - min, 1);
-  const padding = Math.max(span * 0.05, 1);
-  const paddedMin = Math.round((min - padding) * 10) / 10;
-  const paddedMax = Math.round((max + padding) * 10) / 10;
-  const center = Math.round(((min + max) / 2) * 10) / 10;
+  return { min, max };
+}
 
-  return {
-    min: paddedMin,
-    max: paddedMax,
-    center,
-    step: 0.5,
-  };
+/** How far inside the edge the Top and Bottom buttons put the cut: right on the edge there is no cut to see (#2123). */
+export const SECTION_EDGE_INSET = 0.01;
+
+/**
+ * The offset just inside one end of the shapes (#2123): "high" is the end with the higher number in the position
+ * field, which for Y counts the other way round than the offset; null without shapes. A body thinner than twice the
+ * inset is cut through its middle.
+ */
+export function sectionOffsetAtEnd(shapes: WorkplaneShape[], axis: SectionPlaneAxis, end: "high" | "low", frame: SectionFrame | null = null): number | null {
+  const extent = getSectionExtent(shapes.filter((shape) => !shape.hidden), axis, frame);
+  if (!extent) return null;
+  // The field shows the offset turned round for the Y cut (internally z), see the panel.
+  const towardsMax = (end === "high") === (axis !== "z");
+  const inset = Math.min(SECTION_EDGE_INSET, (extent.max - extent.min) / 2);
+  return towardsMax ? extent.max - inset : extent.min + inset;
 }
 
 /**

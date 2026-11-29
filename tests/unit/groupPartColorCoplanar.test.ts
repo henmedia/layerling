@@ -132,12 +132,12 @@ describe("part colours on coplanar tops", () => {
     }
   });
 
-  it("gives the same colours whichever part was picked first", async () => {
+  it("colours each part's own ground right whichever part comes first", async () => {
+    // Where the parts overlap, the one higher in the Objects list wins (Issue #2212), so the order may change that
+    // ground; the rest stays each part's own.
     for (const placement of PLACEMENTS.slice(0, 3)) {
-      const first = await buildColoured(placement, "cube-first");
       const second = await buildColoured(placement, "polygon-first");
       expect(surfaceReport(second.geometry, second.parts).wrongShare).toBeLessThan(1e-6);
-      expect(second.geometry.getAttribute("position").count).toBe(first.geometry.getAttribute("position").count);
     }
   });
 
@@ -153,5 +153,92 @@ describe("part colours on coplanar tops", () => {
     expect(surface.geometry.getAttribute("color")).toBeTruthy();
     const plain = new THREE.EdgesGeometry(getImportedMeshGeometry(mesh), NORMAL_IMPORTED_SELECTION_EDGE_ANGLE);
     expect(lines[0].geometry.getAttribute("position").count).toBe(plain.getAttribute("position").count);
+  });
+});
+
+// Issue #2212: two round discs of the same height lying across each other. The kernel lays long triangles over the
+// overlap and one disc's own ground; with many sides there were too many edges to cut along, and such a triangle took
+// the colour found at its middle, which lies in the overlap.
+describe("part colours of flush discs lying across each other (Issue #2212)", () => {
+  const YELLOW = "#ffdd55";
+  const BLACK = "#1a1a1a";
+
+  async function discs(order: "yellow-first" | "black-first") {
+    const yellow = { ...part("yellow", "cylinder", 0, 0, YELLOW, 44, 4), sides: 96 } as WorkplaneShape;
+    const black = { ...part("black", "cylinder", 2, 22, BLACK, 32, 4), sides: 96 } as WorkplaneShape;
+    const built = await buildGroupedShapeFromSelection(order === "yellow-first" ? [yellow, black] : [black, yellow], 100_000);
+    const group = built.group!;
+    const mesh = buildGroupDisplayMesh(group)!;
+    const geometry = buildPartColoredMeshGeometry(mesh, group.groupedShapes!)!;
+    return { group, geometry, parts: group.groupedShapes! };
+  }
+
+  /** The parts as solids to ask "is this point inside". */
+  function insideTests(parts: WorkplaneShape[]) {
+    const raycaster = new THREE.Raycaster();
+    raycaster.layers.enableAll();
+    const direction = new THREE.Vector3(0.5774, 0.5773, 0.5775).normalize();
+    return parts.map((entry) => {
+      const object = createShapeObject(entry, false, undefined, false);
+      object.updateMatrixWorld(true);
+      const meshes: THREE.Mesh[] = [];
+      object.traverse((node) => { if (node instanceof THREE.Mesh && node.visible) meshes.push(node); });
+      return (point: THREE.Vector3) => {
+        raycaster.set(point, direction);
+        return raycaster.intersectObjects(meshes, false).length % 2 === 1;
+      };
+    });
+  }
+
+  /** Top-face triangles, each with the parts whose own ground it reaches (sampled a hair below the top). */
+  function topTriangles(geometry: THREE.BufferGeometry, parts: WorkplaneShape[]) {
+    const inside = insideTests(parts);
+    const position = geometry.getAttribute("position");
+    const color = geometry.getAttribute("color");
+    let top = -Infinity;
+    for (let index = 0; index < position.count; index += 1) top = Math.max(top, position.getY(index));
+    const result: Array<{ corners: THREE.Vector3[]; color: THREE.Color; own: Set<number> }> = [];
+    for (let offset = 0; offset < position.count; offset += 3) {
+      const corners = [0, 1, 2].map((corner) => new THREE.Vector3().fromBufferAttribute(position, offset + corner));
+      if (corners.some((corner) => Math.abs(corner.y - top) > 1e-4)) continue;
+      const own = new Set<number>();
+      for (let i = 0; i <= 8; i += 1) {
+        for (let j = 0; j <= 8 - i; j += 1) {
+          const u = (i + 0.3) / 9.5;
+          const v = (j + 0.3) / 9.5;
+          const point = corners[0].clone().multiplyScalar(1 - u - v).addScaledVector(corners[1], u).addScaledVector(corners[2], v);
+          point.y -= 0.05;
+          const holders = inside.map((test, index) => (test(point) ? index : -1)).filter((index) => index >= 0);
+          if (holders.length === 1) own.add(holders[0]);
+        }
+      }
+      result.push({ corners, color: new THREE.Color(color.getX(offset), color.getY(offset), color.getZ(offset)), own });
+    }
+    return result;
+  }
+
+  it("keeps each disc's own ground in its own colour", async () => {
+    for (const order of ["yellow-first", "black-first"] as const) {
+      const { geometry, parts } = await discs(order);
+      const triangles = topTriangles(geometry, parts);
+      expect(triangles.some((triangle) => triangle.own.size === 1)).toBe(true);
+      const wrong = triangles.filter((triangle) => triangle.own.size === 1 && triangle.color.getHexString() !== new THREE.Color(parts[[...triangle.own][0]].color).getHexString());
+      expect(wrong.length).toBe(0);
+    }
+  });
+
+  it("gives the overlap to the part higher in the Objects list", async () => {
+    for (const order of ["yellow-first", "black-first"] as const) {
+      const { geometry, parts } = await discs(order);
+      const yellow = parts.find((entry) => entry.color === YELLOW)!;
+      const black = parts.find((entry) => entry.color === BLACK)!;
+      // Between the two middles, where both discs reach.
+      const point = new THREE.Vector3(yellow.x + (black.x - yellow.x) * 0.6, 0, yellow.z + (black.z - yellow.z) * 0.6);
+      const hit = topTriangles(geometry, parts).find((triangle) => new THREE.Triangle(
+        ...(triangle.corners.map((corner) => new THREE.Vector3(corner.x, 0, corner.z)) as [THREE.Vector3, THREE.Vector3, THREE.Vector3]),
+      ).containsPoint(point));
+      expect(hit).toBeTruthy();
+      expect(hit!.color.getHexString()).toBe(new THREE.Color(parts[0].color).getHexString());
+    }
   });
 });
