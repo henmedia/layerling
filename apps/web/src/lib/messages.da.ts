@@ -2992,6 +2992,7 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "status.importObjectParts": "{name} indeholder {objects} objekter og kommer ind som {count} former, hver på sin plads og valgt sammen.",
   "status.importStepParts": "{name} indeholder {count} solider; hver kommer ind som en form under sit eget navn, på sin plads og valgt sammen.",
   "status.importSvgSkipped": "{count} form(er) af {name} blev ikke bygget til en solid og blev udeladt. Saml overlappende stykker i tegneprogrammet, luk omridset og gem SVG'en igen.",
+  "status.importSvgAsMesh": "{name} kom ind som et net, fordi dets omrids ikke kunne bygges til et nøjagtigt legeme. Et net har ingen fyldindstillinger og ingen „Lav lag“. Luk omridsene i tegneprogrammet, og gem SVG-filen igen.",
   "status.importDxfUnit": "{name} er tegnet i enheden „{unit}“; den blev omregnet til millimeter.",
   "status.importDxfUnitless": "{name} angiver ingen enhed, så den blev læst som millimeter. Tjek størrelsen.",
   "status.importDxfOpen": "{name}: omrids der ikke blev lukket, er sprunget over: {count}.",

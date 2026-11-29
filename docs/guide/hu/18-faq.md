@@ -222,7 +222,7 @@ Bővebben: [A nyomtatás ellenőrzése](chapter:printing#a-nyomtatas-ellenorzese
 
 ### Hogyan importáljak helyesen egy SVG-t?
 
-Az SVG 4 mm magas vázlattestként érkezik, és a pontjai vázlatmódban módosíthatók. Importálás előtt írd be az importablakba a szélességet milliméterben; szám nélkül megtartja a saját méretét. Az önmagukat keresztező körvonalakból nem lehet test, ezért kimaradnak, és a program megszámolja őket: a rajzprogramban egyesítsd az átfedő darabokat, zárd be a körvonalakat, majd importáld újra.
+Az SVG 4 mm magas vázlattestként érkezik, és a pontjai vázlatmódban módosíthatók. Importálás előtt írd be az importablakba a szélességet milliméterben; szám nélkül megtartja a saját méretét. Az önmagukat keresztező körvonalakból nem lehet test, ezért kimaradnak, és a program megszámolja őket: a rajzprogramban egyesítsd az átfedő darabokat, zárd be a körvonalakat, majd importáld újra. Ha a körvonalakból nem épül pontos test, az SVG hálóként érkezik, és a szerkesztő ezt jelzi: a hálónak nincs kitöltési beállítása és nincs {{ui:nameTag.makeLayers}}.
 
 Bővebben: [Importálás](chapter:files-and-saving#importalas)
 

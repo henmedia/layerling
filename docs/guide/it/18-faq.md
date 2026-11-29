@@ -222,7 +222,7 @@ Per saperne di più: [Controllare la stampa](chapter:printing#controllare-la-sta
 
 ### Come importo correttamente un SVG?
 
-Un SVG arriva come corpo da schizzo, alto 4 mm, e i suoi punti si possono modificare in modalità Schizzo. Scrivi la larghezza in millimetri nella finestra di importazione prima di importare; senza un numero mantiene le proprie dimensioni. I contorni che si incrociano da soli non possono diventare un solido: vengono lasciati fuori e contati. Unisci le parti sovrapposte e chiudi i contorni nel programma di disegno, poi importa di nuovo.
+Un SVG arriva come corpo da schizzo, alto 4 mm, e i suoi punti si possono modificare in modalità Schizzo. Scrivi la larghezza in millimetri nella finestra di importazione prima di importare; senza un numero mantiene le proprie dimensioni. I contorni che si incrociano da soli non possono diventare un solido: vengono lasciati fuori e contati. Unisci le parti sovrapposte e chiudi i contorni nel programma di disegno, poi importa di nuovo. Se i contorni non formano un corpo esatto, l'SVG viene importato come mesh e l'editor lo segnala: una mesh non ha impostazioni di riempimento né {{ui:nameTag.makeLayers}}.
 
 Per saperne di più: [Importare](chapter:files-and-saving#importare)
 

@@ -323,6 +323,8 @@ export async function importModelFiles(
           result.importedFileNames.push(file.name);
           continue;
         }
+        // The mesh stays: say so, or the fill settings and Make layers are missing without a word (Discussion #2210).
+        if (options.svgAsSketch) result.notes.push(t("status.importSvgAsMesh", { name: file.name }));
       } else {
         // Read off the page (lib/geometryWorker.ts), loaded only when a file needs it.
         shape = await (await import("@/lib/geometryWorker")).importedShapeFromStlOffThread(file.name, buffer, placement);

@@ -222,7 +222,7 @@ Pour en savoir plus : [Vérifier l'impression](chapter:printing#verifier-l-impre
 
 ### Comment bien importer un SVG ?
 
-Un SVG arrive sous forme de corps d'esquisse, haut de 4 mm, et ses points peuvent être modifiés en mode esquisse. Saisissez la largeur en millimètres dans la fenêtre d'import avant d'importer ; sans nombre, il garde sa propre taille. Les contours qui se croisent eux-mêmes ne peuvent pas devenir un solide ; ils sont laissés de côté et comptés : réunissez les morceaux qui se chevauchent et fermez les contours dans le logiciel de dessin, puis importez de nouveau.
+Un SVG arrive sous forme de corps d'esquisse, haut de 4 mm, et ses points peuvent être modifiés en mode esquisse. Saisissez la largeur en millimètres dans la fenêtre d'import avant d'importer ; sans nombre, il garde sa propre taille. Les contours qui se croisent eux-mêmes ne peuvent pas devenir un solide ; ils sont laissés de côté et comptés : réunissez les morceaux qui se chevauchent et fermez les contours dans le logiciel de dessin, puis importez de nouveau. Si les contours ne forment pas un corps exact, le SVG arrive sous forme de maillage, et l'éditeur le signale : un maillage n'a ni réglages de remplissage ni {{ui:nameTag.makeLayers}}.
 
 Pour en savoir plus : [Importation](chapter:files-and-saving#importation)
 

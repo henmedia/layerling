@@ -2514,6 +2514,7 @@ export const MESSAGES_ES: Partial<Record<MessageKey, string>> = {
   "status.importObjectParts": "{name} contiene {objects} objetos y entra como {count} cuerpos, cada uno en su sitio y seleccionados juntos.",
   "status.importStepParts": "{name} contiene {count} sólidos; cada uno entra como un cuerpo con su propio nombre, en su sitio y seleccionados juntos.",
   "status.importSvgSkipped": "{count} forma(s) de {name} no se han podido convertir en sólido y se han dejado fuera. Une las piezas solapadas en el programa de dibujo, cierra los contornos y vuelve a guardar el SVG.",
+  "status.importSvgAsMesh": "{name} entró como malla, porque sus contornos no se pudieron construir como un cuerpo exacto. Una malla no tiene ajustes de relleno ni «Crear capas». Cierra los contornos en el programa de dibujo y vuelve a guardar el SVG.",
   "status.importDxfUnit": "{name} está dibujado en “{unit}” y se convirtió a milímetros.",
   "status.importDxfUnitless": "{name} no indica unidad, así que se leyó en milímetros. Comprueba el tamaño.",
   "status.importDxfOpen": "{name}: contornos no cerrados que se dejaron fuera: {count}.",

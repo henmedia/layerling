@@ -277,7 +277,7 @@ import { alignNaturalCenter, type AlignPoint } from "@/lib/alignCenter";
 import { cylinderToEllipsePatch } from "@/lib/cylinderToEllipse";
 import { sketchBodyStretch, stretchedSketchProfile } from "@/lib/sketchResize";
 import { silhouetteSketchProfile } from "@/lib/sketchCadProfile";
-import { svgSketchIsClosed, svgSketchMatchesMesh, withoutSliverRings } from "@/lib/svgSketch";
+import { svgSketchIsClosed, svgSketchMatchesMesh, untangledSketchProfile, withoutSliverRings } from "@/lib/svgSketch";
 import { imageTraceProfile, sketchGeometryFromTrace, type TracedSize } from "@/lib/sketchImageTrace";
 import type { PictureTrace } from "@/lib/pictureTrace";
 import type { RasterPart } from "@/lib/rasterTrace";
@@ -21738,15 +21738,26 @@ export function LayerlingEditor({
       // A DXF comes in as sketch bodies of its outlines, its holes loose holes beside them (#774).
       sketchFromProfile: async (profile, height) => canonicalizeShape(await cadShapeFromSketchProfile(profile, height)),
       svgAsSketch: async (mesh, profile) => {
-        let built = await cadShapeFromSketchProfile(profile, mesh.height);
-        if (!svgSketchIsClosed(built)) {
-          // A sliver left over in the drawing leaves the body open (#2045): without it, or else the mesh stays.
-          const cleaned = withoutSliverRings(profile);
-          if (!cleaned) return null;
-          built = await cadShapeFromSketchProfile(cleaned, mesh.height);
-          if (!svgSketchIsClosed(built)) return null;
+        const closedBody = async (source: SketchProfile) => {
+          const body = await cadShapeFromSketchProfile(source, mesh.height).catch(() => null);
+          return body && svgSketchIsClosed(body) ? body : null;
+        };
+        let built = await closedBody(profile);
+        // A sliver left over in the drawing leaves the body open (#2045): without it.
+        const cleaned = built ? null : withoutSliverRings(profile);
+        if (cleaned) built = await closedBody(cleaned);
+        let area: number | undefined;
+        if (!built) {
+          // Outlines that cross one another, as a traced picture can bring, the kernel refuses (Discussion #2210): untangled,
+          // and held to the area they fill even-odd, since the mesh fills them otherwise.
+          const untangled = untangledSketchProfile(await getManifoldRuntime(), profile);
+          if (untangled) {
+            built = await closedBody(untangled.profile);
+            area = untangled.area;
+          }
         }
-        if (!svgSketchMatchesMesh(built, mesh)) return null;
+        // Or else the mesh stays.
+        if (!built || !svgSketchMatchesMesh(built, mesh, area)) return null;
         return canonicalizeShape({ ...built, name: mesh.name, color: mesh.color, x: mesh.x, z: mesh.z });
       },
       // A STEP file can keep the kernel busy for minutes: its message stays until the import ends (#286).

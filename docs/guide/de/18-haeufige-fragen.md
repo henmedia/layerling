@@ -222,7 +222,7 @@ Mehr dazu: [Druck prüfen](chapter:drucken#druck-pruefen)
 
 ### Wie importiere ich eine SVG richtig?
 
-Eine SVG kommt als Skizzenkörper herein, 4 mm hoch, und ihre Punkte lassen sich im Skizzenmodus ändern. Trage vor dem Import im Importfenster die Breite in Millimetern ein; ohne Zahl behält sie ihre eigene Größe. Umrisse, die sich selbst kreuzen, können kein Körper werden und werden ausgelassen und gezählt: Füge überlappende Stücke im Zeichenprogramm zusammen, schließe die Umrisse und importiere erneut.
+Eine SVG kommt als Skizzenkörper herein, 4 mm hoch, und ihre Punkte lassen sich im Skizzenmodus ändern. Trage vor dem Import im Importfenster die Breite in Millimetern ein; ohne Zahl behält sie ihre eigene Größe. Umrisse, die sich selbst kreuzen, können kein Körper werden und werden ausgelassen und gezählt: Füge überlappende Stücke im Zeichenprogramm zusammen, schließe die Umrisse und importiere erneut. Lassen sich die Umrisse nicht zu einem exakten Körper bauen, kommt die SVG als Netz herein, und der Editor sagt es: Ein Netz hat keine Füllung zum Einstellen und kein {{ui:nameTag.makeLayers}}.
 
 Mehr dazu: [Importieren](chapter:dateien-und-speichern#importieren)
 

@@ -222,7 +222,7 @@ Več: [Preverjanje tiska](chapter:tiskanje#preverjanje-tiska)
 
 ### Kako pravilno uvozim SVG?
 
-SVG pride v načrt kot telo iz skice, visoko 4 mm, njegove točke pa lahko spreminjaš v skicirnem načinu. Pred uvozom v oknu za uvoz vpiši širino v milimetrih; brez številke ohrani svojo velikost. Obrisi, ki se križajo sami s seboj, ne morejo postati telo, zato so izpuščeni in prešteti: v risarskem programu združi prekrivajoče se kose, zapri obrise in uvozi znova.
+SVG pride v načrt kot telo iz skice, visoko 4 mm, njegove točke pa lahko spreminjaš v skicirnem načinu. Pred uvozom v oknu za uvoz vpiši širino v milimetrih; brez številke ohrani svojo velikost. Obrisi, ki se križajo sami s seboj, ne morejo postati telo, zato so izpuščeni in prešteti: v risarskem programu združi prekrivajoče se kose, zapri obrise in uvozi znova. Če se obrisi ne dajo zgraditi v natančno telo, pride SVG kot mreža, in urejevalnik to pove: mreža nima nastavitev polnila in ne {{ui:nameTag.makeLayers}}.
 
 Več: [Uvoz](chapter:datoteke-in-shranjevanje#uvoz)
 

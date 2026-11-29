@@ -2389,6 +2389,7 @@ export const MESSAGES_ZH_CN: Partial<Record<MessageKey, string>> = {
   "status.importObjectParts": "{name} 包含 {objects} 个对象，将作为 {count} 个实体导入，各自位于原位并一起选中。",
   "status.importStepParts": "{name} 包含 {count} 个实体；每个都以自己的名字导入为一个实体，保持原位并一起选中。",
   "status.importSvgSkipped": "{count} 个形状（{name}）未能生成实体，已被略过。请在绘图软件中合并重叠的图形、闭合轮廓，然后重新保存 SVG。",
+  "status.importSvgAsMesh": "{name} 以网格形式导入，因为它的轮廓无法构建成精确实体。网格没有填充设置，也没有“生成分层”。请在绘图程序中闭合轮廓，然后重新保存 SVG。",
   "status.importDxfUnit": "{name} 使用的单位是“{unit}”；已转换为毫米。",
   "status.importDxfUnitless": "{name} 没有标明单位，因此按毫米读取。请检查尺寸。",
   "status.importDxfOpen": "{name}：未闭合的轮廓被略去：{count}。",

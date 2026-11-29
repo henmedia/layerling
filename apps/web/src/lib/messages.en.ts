@@ -2435,6 +2435,7 @@ export const MESSAGES_EN = {
   "status.importObjectParts": "{name} holds {objects} objects and comes in as {count} bodies, each in its place and selected together.",
   "status.importStepParts": "{name} holds {count} solids; each comes in as a body under its own name, in its place and selected together.",
   "status.importSvgSkipped": "{count} shape(s) of {name} did not build into a solid and were left out. Join overlapping pieces in the drawing program, close the outlines and save the SVG again.",
+  "status.importSvgAsMesh": "{name} came in as a mesh, because its outlines did not build into an exact body. A mesh has no fill settings and no Make layers. Close the outlines in the drawing program and save the SVG again.",
   "status.importDxfUnit": "{name} is drawn in the unit “{unit}”; it was converted to millimetres.",
   "status.importDxfUnitless": "{name} states no unit, so it was read as millimetres. Check the size.",
   "status.importDxfOpen": "{name}: outlines that do not close were left out: {count}.",

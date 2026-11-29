@@ -222,7 +222,7 @@ Více: [Kontrola tisku](chapter:printing#kontrola-tisku)
 
 ### Jak správně importuji SVG?
 
-SVG se vloží jako těleso z náčrtu o výšce 4 mm a jeho body lze upravovat v režimu náčrtu. Před importem zadejte v importním okně šířku v milimetrech; bez čísla si ponechá vlastní velikost. Obrysy, které kříží samy sebe, se nemohou stát tělesem, proto se vynechají a spočítají: v kreslicím programu spojte překrývající se části, uzavřete obrysy a importujte znovu.
+SVG se vloží jako těleso z náčrtu o výšce 4 mm a jeho body lze upravovat v režimu náčrtu. Před importem zadejte v importním okně šířku v milimetrech; bez čísla si ponechá vlastní velikost. Obrysy, které kříží samy sebe, se nemohou stát tělesem, proto se vynechají a spočítají: v kreslicím programu spojte překrývající se části, uzavřete obrysy a importujte znovu. Když se obrysy nedají sestavit do přesného tělesa, načte se SVG jako síť a editor to oznámí: síť nemá nastavení výplně ani {{ui:nameTag.makeLayers}}.
 
 Více: [Import](chapter:files-and-saving#import)
 

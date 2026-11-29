@@ -222,7 +222,7 @@ Mere: [Tjek printet](chapter:printing#tjek-printet)
 
 ### Hvordan importerer jeg en SVG på den rigtige måde?
 
-En SVG kommer ind som en skitseform, 4 mm høj, og dens punkter kan ændres i skitsetilstand. Tast bredden i millimeter i importvinduet, før du importerer; uden et tal beholder den sin egen størrelse. Omrids, der krydser sig selv, kan ikke blive til en solid; de udelades og tælles: saml overlappende stykker, og luk omridsene i tegneprogrammet, og importér så igen.
+En SVG kommer ind som en skitseform, 4 mm høj, og dens punkter kan ændres i skitsetilstand. Tast bredden i millimeter i importvinduet, før du importerer; uden et tal beholder den sin egen størrelse. Omrids, der krydser sig selv, kan ikke blive til en solid; de udelades og tælles: saml overlappende stykker, og luk omridsene i tegneprogrammet, og importér så igen. Kan omridsene ikke bygges til et nøjagtigt legeme, kommer SVG-filen ind som et net, og editoren siger det: et net har ingen fyldindstillinger og ingen {{ui:nameTag.makeLayers}}.
 
 Mere: [Import](chapter:files-and-saving#import)
 

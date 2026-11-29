@@ -2390,6 +2390,7 @@ export const MESSAGES_PL: Partial<Record<MessageKey, string>> = {
   "status.importObjectParts": "Obiekty w {name}: {objects}. Plik trafia jako bryły ({count}), każda na swoim miejscu, zaznaczone razem.",
   "status.importStepParts": "Brył w {name}: {count}. Każda trafia jako bryła pod własną nazwą, na swoim miejscu, a wszystkie są zaznaczone razem.",
   "status.importSvgSkipped": "Kształty z {name} ({count}) nie dały się zbudować w bryłę i zostały pominięte. Połącz nakładające się elementy w programie graficznym, zamknij kontury i zapisz SVG ponownie.",
+  "status.importSvgAsMesh": "{name} wczytano jako siatkę, bo jego kontury nie dały się zbudować w dokładną bryłę. Siatka nie ma ustawień wypełnienia ani opcji „Utwórz warstwy”. Zamknij kontury w programie graficznym i zapisz SVG ponownie.",
   "status.importDxfUnit": "{name} jest narysowany w jednostkach „{unit}” i przeliczony na milimetry.",
   "status.importDxfUnitless": "{name} nie podaje jednostki, więc odczytano go w milimetrach. Sprawdź rozmiar.",
   "status.importDxfOpen": "{name}: pominięto niezamknięte obrysy: {count}.",

@@ -2502,6 +2502,7 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "status.importObjectParts": "{name} contiene {objects} oggetti ed è stato importato come {count} corpi, ciascuno nella propria posizione e selezionati insieme.",
   "status.importStepParts": "{name} contiene {count} solidi: ciascuno viene importato come corpo separato, con il proprio nome e nella posizione originale. Tutti vengono selezionati insieme.",
   "status.importSvgSkipped": "{count} forme di {name} non sono state convertite in solidi e sono state escluse. Unisci le parti sovrapposte nel programma di disegno, chiudi i contorni e salva nuovamente l'SVG.",
+  "status.importSvgAsMesh": "{name} è stato importato come mesh, perché i suoi contorni non hanno formato un corpo esatto. Una mesh non ha impostazioni di riempimento né «Crea strati». Chiudi i contorni nel programma di disegno e salva di nuovo l'SVG.",
   "status.importDxfUnit": "{name} è disegnato in “{unit}” ed è stato convertito in millimetri.",
   "status.importDxfUnitless": "{name} non indica un'unità, quindi è stato letto in millimetri. Controlla le dimensioni.",
   "status.importDxfOpen": "{name}: contorni non chiusi tralasciati: {count}.",

@@ -6143,6 +6143,7 @@ export const MESSAGES_SL: Partial<Record<MessageKey, string>> = {
   "status.selectionTransparent": "Izbor je zdaj prosojen",
   "status.selectionOpaque": "Izbor je zdaj neprosojen",
   "status.importSvgSkipped": "{count} oblik iz {name} se ni dalo sestaviti v telo in so izpuščene. V risalnem programu združi prekrivajoče se dele, zapri obrise in znova shrani SVG.",
+  "status.importSvgAsMesh": "{name} je prišel kot mreža, ker se njegovi obrisi niso dali zgraditi v natančno telo. Mreža nima nastavitev polnila in ne „Naredi plasti“. Zapri obrise v risarskem programu in znova shrani SVG.",
   "status.importDxfUnit": "{name} je narisan v enotah »{unit}« in pretvorjen v milimetre.",
   "status.importDxfUnitless": "{name} ne navaja enote, zato je prebran v milimetrih. Preverite velikost.",
   "status.importDxfOpen": "{name}: izpuščeni nesklenjeni obrisi: {count}.",

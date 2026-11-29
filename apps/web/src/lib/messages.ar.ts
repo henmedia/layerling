@@ -2511,6 +2511,7 @@ export const MESSAGES_AR: Partial<Record<MessageKey, string>> = {
   "status.importObjectParts": "{name} يحتوي على {objects} جسمًا، ويدخل كأجسام عددها {count}، كل منها في مكانه، ومحددة معًا.",
   "status.importStepParts": "يحتوي {name} على أجسام صلبة عددها: {count}؛ يأتي كل منها كجسم باسمه، في مكانه، ومحددة معًا.",
   "status.importSvgSkipped": "أشكال من {name} ({count}) لم تتحول إلى جسم صلب واستُبعدت. ادمج القطع المتداخلة في برنامج الرسم، وأغلق الحدود الخارجية، واحفظ ملف SVG مرة أخرى.",
+  "status.importSvgAsMesh": "دخل {name} كشبكة، لأن خطوطه الخارجية لم تُبنَ جسمًا دقيقًا. لا توجد للشبكة إعدادات تعبئة ولا «إنشاء طبقات». أغلق الخطوط الخارجية في برنامج الرسم واحفظ ملف SVG من جديد.",
   "status.importDxfUnit": "{name} مرسوم بالوحدة «{unit}»؛ وقد حُوِّل إلى المليمترات.",
   "status.importDxfUnitless": "{name} لا يذكر أي وحدة، لذا قُرئ بالمليمترات. تحقّق من المقاس.",
   "status.importDxfOpen": "{name}: تُركت الحدود الخارجية غير المغلقة: {count}.",

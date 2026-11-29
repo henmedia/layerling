@@ -108,6 +108,7 @@ export const MESSAGES_CS: Record<MessageKey, string> = {
   "status.selectionTransparent": "Výběr byl zprůhledněn",
   "status.selectionOpaque": "Výběr je opět neprůhledný",
   "status.importSvgSkipped": "{count} tvarů ze souboru {name} se nepodařilo vytvořit jako tělesa a byly vynechány. V kreslicím programu spojte překrývající se části, uzavřete obrysy a SVG znovu uložte.",
+  "status.importSvgAsMesh": "{name} se načetl jako síť, protože se jeho obrysy nedaly sestavit do přesného tělesa. Síť nemá nastavení výplně ani „Vytvořit vrstvy“. Uzavři obrysy v kreslicím programu a ulož SVG znovu.",
   "status.importDxfUnit": "{name} je kreslen v jednotkách „{unit}“ a byl převeden na milimetry.",
   "status.importDxfUnitless": "{name} neuvádí jednotku, a proto byl načten v milimetrech. Zkontrolujte velikost.",
   "status.importDxfOpen": "{name}: vynechané neuzavřené obrysy: {count}.",

@@ -2506,6 +2506,7 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "status.importObjectParts": "{name} innehåller {objects} objekt och kommer in som {count} kroppar, var och en på sin plats och markerade tillsammans.",
   "status.importStepParts": "{name} innehåller {count} solider; var och en kommer in som en kropp under sitt eget namn, på sin plats och markerade tillsammans.",
   "status.importSvgSkipped": "{count} form(er) i {name} kunde inte byggas till en solid och utelämnades. Slå ihop överlappande delar i ritprogrammet, slut konturerna och spara SVG-filen igen.",
+  "status.importSvgAsMesh": "{name} kom in som ett nät, eftersom dess konturer inte gick att bygga till en exakt kropp. Ett nät har inga fyllningsinställningar och inget ”Skapa lager”. Stäng konturerna i ritprogrammet och spara SVG-filen igen.",
   "status.importDxfUnit": "{name} är ritad i enheten ”{unit}”; den konverterades till millimeter.",
   "status.importDxfUnitless": "{name} anger ingen enhet, så den lästes in som millimeter. Kontrollera storleken.",
   "status.importDxfOpen": "{name}: konturer som inte sluter sig utelämnades: {count}.",
