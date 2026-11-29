@@ -232,6 +232,19 @@ function ellipticalPieces(center: DxfImportPoint, major: DxfImportPoint, minor: 
   return pieces;
 }
 
+/**
+ * How far an arc turns from its start to its end angle: more than nothing, once round at most. A file may give an
+ * end angle a billion turns off, or one so large that adding a turn no longer changes it: stepping there turn by
+ * turn never ended, and the arc was cut into a piece for every quarter of all those turns.
+ */
+function arcSweep(sweep: number, least = 0) {
+  const turn = Math.PI * 2;
+  if (sweep > least && sweep <= turn) return sweep;
+  if (!Number.isFinite(sweep)) return turn;
+  const within = ((sweep % turn) + turn) % turn;
+  return within > least ? within : turn;
+}
+
 function arcPieces(center: DxfImportPoint, radius: number, startAngle: number, sweep: number) {
   return ellipticalPieces(center, { x: radius, y: 0 }, { x: 0, y: radius }, startAngle, sweep);
 }
@@ -400,8 +413,7 @@ function collect(drawing: Drawing, entities: readonly Entity[], matrix: Matrix, 
         break;
       case "ARC": {
         const start = (num(first(entity, 50)) * Math.PI) / 180;
-        let sweep = (num(first(entity, 51)) * Math.PI) / 180 - start;
-        while (sweep <= 0) sweep += Math.PI * 2;
+        const sweep = arcSweep((num(first(entity, 51)) * Math.PI) / 180 - start);
         add(arcPieces(point(10, 20), num(first(entity, 40)), start, sweep), false);
         break;
       }
@@ -411,8 +423,7 @@ function collect(drawing: Drawing, entities: readonly Entity[], matrix: Matrix, 
         const ratio = num(first(entity, 40), 1);
         const minor = { x: -major.y * ratio, y: major.x * ratio };
         const t0 = num(first(entity, 41), 0);
-        let sweep = num(first(entity, 42), Math.PI * 2) - t0;
-        while (sweep <= 1e-12) sweep += Math.PI * 2;
+        const sweep = arcSweep(num(first(entity, 42), Math.PI * 2) - t0, 1e-12);
         const whole = Math.abs(sweep - Math.PI * 2) < 1e-9;
         add(ellipticalPieces(center, major, minor, t0, whole ? Math.PI * 2 : sweep), whole);
         break;

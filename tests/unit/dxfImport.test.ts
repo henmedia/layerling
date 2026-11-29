@@ -243,3 +243,48 @@ describe("a DXF that multiplies its blocks", () => {
     expect(result.seconds).toBeLessThan(2);
   });
 });
+
+describe("a DXF arc whose end angle lies many turns off", () => {
+  const closing = ["  0", "LINE", "  8", "0", " 10", "-10", " 20", "0", " 11", "10", " 21", "0"];
+  const arc = (end: number) => ["  0", "ARC", "  8", "0", " 10", "0", " 20", "0", " 40", "10", " 50", "0", " 51", String(end)];
+  const ellipse = (end: number) => ["  0", "ELLIPSE", "  8", "0", " 10", "0", " 20", "0", " 11", "10", " 21", "0", " 40", "0.5", " 41", "0", " 42", String(end)];
+  const drawing = (...entities: string[][]) => ["  0", "SECTION", "  2", "ENTITIES", ...entities.flat(), "  0", "ENDSEC", "  0", "EOF", ""].join("\n");
+  const timed = (text: string) => {
+    const started = Date.now();
+    let outlines = 0;
+    let reason = "";
+    try {
+      const result = sketchProfileFromDxf(text);
+      outlines = result.outlines;
+      reason = `${result.profile.segments.length} pieces`;
+    } catch (error) {
+      reason = error instanceof DxfImportError ? error.reason : String(error);
+    }
+    return { outlines, reason, seconds: (Date.now() - started) / 1000 };
+  };
+
+  it("reads a half circle the same, however many whole turns its end angle adds or takes away", () => {
+    const plain = timed(drawing(arc(180), closing));
+    expect(plain).toMatchObject({ outlines: 1, reason: "3 pieces" });
+    for (const end of [180 + 360e6, 180 - 360e6]) {
+      const far = timed(drawing(arc(end), closing));
+      expect(far).toMatchObject({ outlines: 1, reason: "3 pieces" });
+      expect(far.seconds).toBeLessThan(2);
+    }
+  });
+
+  it("does the same for an ellipse, whose end is in radians", () => {
+    for (const end of [Math.PI, Math.PI + 2e6 * Math.PI, Math.PI - 2e6 * Math.PI]) {
+      const result = timed(drawing(ellipse(end), closing));
+      expect(result).toMatchObject({ outlines: 1, reason: "3 pieces" });
+      expect(result.seconds).toBeLessThan(2);
+    }
+  });
+
+  it("ends at once for an end angle so large that a turn more no longer changes it", () => {
+    for (const end of [1e300, -1e300, -1e12]) {
+      expect(timed(drawing(arc(end), closing)).seconds).toBeLessThan(2);
+      expect(timed(drawing(ellipse(end), closing)).seconds).toBeLessThan(2);
+    }
+  });
+});

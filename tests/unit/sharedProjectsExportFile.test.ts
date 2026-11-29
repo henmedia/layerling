@@ -39,6 +39,19 @@ describe("saving an export file on the server", () => {
     await fs.rm(sharedProjectsRoot, { recursive: true, force: true });
   });
 
+  it("refuses an SVG above 32 MB as too large, as store.php does: it is checked as one string", async () => {
+    const path33 = `<svg xmlns="http://www.w3.org/2000/svg">${'<path d="M0 0L1 1"/>'.repeat(1_700_000)}</svg>`;
+    expect(path33.length).toBeGreaterThan(32 * 1024 * 1024);
+    const response = await POST(exportRequest("Huge.svg", path33));
+    expect(response.status).toBe(413);
+    expect((await response.json()).error).toMatch(/32 MB/);
+    expect(await fs.readdir(sharedProjectsRoot)).not.toContain("Huge.svg");
+    // A mesh of that size is still taken.
+    expect((await POST(exportRequest("Large.stl", `solid x
+${" ".repeat(33 * 1024 * 1024)}endsolid x
+`))).status).toBe(201);
+  });
+
   it("writes the file into the folder and says where", async () => {
     await fs.mkdir(path.join(sharedProjectsRoot, "Prints"));
 
