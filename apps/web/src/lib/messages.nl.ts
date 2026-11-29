@@ -6133,6 +6133,8 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "split.positionSliderAria": "Schuifregelaar voor positie van het splitsvlak",
   "split.pieces": "Stukken",
   "split.piecesHelp": "{count} even lange stukken in de richting van het vlak, over de hele selectie, elke snede met de verbinders hieronder. De positie van het vlak telt dan niet; een gekozen zijvlak bepaalt alleen de richting.",
+  "split.piecesSubtitle": "Stel de richting in en deel in {count} stukken",
+  "split.piecesTargetHint": "Elk object dat de vlakken doorsnijden, wordt tot {count} gesloten meshes.",
   "split.positionValue": "{value} {unit}",
   "split.pickFace": "Vlak kiezen",
   "split.pickFaceHint": "Vlak kiezen: klik op een vlak om het splitsvlak erop te leggen",

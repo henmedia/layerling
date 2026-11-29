@@ -6138,6 +6138,8 @@ export const MESSAGES_PL: Partial<Record<MessageKey, string>> = {
   "split.positionSliderAria": "Suwak położenia płaszczyzny podziału",
   "split.pieces": "Części",
   "split.piecesHelp": "{count} części tej samej długości w kierunku płaszczyzny, na całym zaznaczeniu, każde cięcie z łącznikami poniżej. Położenie płaszczyzny nie jest używane; wybrana ściana ustala tylko kierunek.",
+  "split.piecesSubtitle": "Ustaw kierunek, potem potnij na {count} części",
+  "split.piecesTargetHint": "Każdy obiekt przecięty przez płaszczyzny staje się nawet {count} zamkniętymi siatkami.",
   "split.positionValue": "{value} {unit}",
   "split.pickFace": "Wybierz ścianę",
   "split.pickFaceHint": "Wybierz ścianę: kliknij ścianę, aby położyć na niej płaszczyznę",

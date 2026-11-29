@@ -6116,6 +6116,8 @@ export const MESSAGES_ZH_CN: Partial<Record<MessageKey, string>> = {
   "split.positionSliderAria": "分割平面位置滑块",
   "split.pieces": "块数",
   "split.piecesHelp": "沿平面方向在整个选择范围内切成 {count} 块等长的部分，每个切口都使用下面的连接件。不使用平面位置；拾取的面只决定方向。",
+  "split.piecesSubtitle": "设置方向，然后切成 {count} 块",
+  "split.piecesTargetHint": "平面穿过的每个对象最多变成 {count} 个封闭网格。",
   "split.positionValue": "{value} {unit}",
   "split.pickFace": "拾取面",
   "split.pickFaceHint": "拾取面：点击一个面，将平面放在该面上",

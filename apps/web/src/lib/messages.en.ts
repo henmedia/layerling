@@ -6133,6 +6133,8 @@ export const MESSAGES_EN = {
   "split.positionSliderAria": "Split plane position slider",
   "split.pieces": "Pieces",
   "split.piecesHelp": "{count} pieces of the same length along the plane's direction, across the whole selection, each cut with the connectors below. The plane position is not used; a picked face only sets the direction.",
+  "split.piecesSubtitle": "Set the direction, then cut into {count} pieces",
+  "split.piecesTargetHint": "Each object the planes cross becomes up to {count} closed meshes.",
   "split.positionValue": "{value} {unit}",
   "split.pickFace": "Pick face",
   "split.pickFaceHint": "Pick face: click a face to lay the plane on it",

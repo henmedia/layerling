@@ -230,6 +230,10 @@ describe("the Split panel's connectors", () => {
     expect(position().disabled).toBe(true);
     expect(panel.querySelector<HTMLInputElement>(".split-position-control input[type='range']")!.disabled).toBe(true);
     expect(text(panel)).toContain("4 pieces of the same length along the plane's direction");
+    // The header and the target line no longer speak of two bodies.
+    expect(text(panel)).toContain("Set the direction, then cut into 4 pieces");
+    expect(text(panel)).toContain("becomes up to 4 closed meshes");
+    expect(text(panel)).not.toContain("create two bodies");
     render(4, "stretch");
     expect(labels()).not.toContain("Pieces");
     expect(position().disabled).toBe(false);

@@ -6219,6 +6219,8 @@ export const MESSAGES_AR: Partial<Record<MessageKey, string>> = {
   "split.positionSliderAria": "شريط تمرير موضع مستوى التقسيم",
   "split.pieces": "القطع",
   "split.piecesHelp": "{count} قطع بالطول نفسه على اتجاه المستوى، عبر التحديد كله، وكل قطع بالموصلات أدناه. لا يُستخدم موضع المستوى؛ الوجه المختار يحدد الاتجاه فقط.",
+  "split.piecesSubtitle": "اضبط الاتجاه، ثم اقطع إلى {count} قطع",
+  "split.piecesTargetHint": "كل جسم تعبره المستويات يصبح حتى {count} شبكات مغلقة.",
   "split.positionValue": "{value} {unit}",
   "split.pickFace": "اختيار وجه",
   "split.pickFaceHint": "اختيار وجه: انقر على وجه لوضع المستوى عليه",

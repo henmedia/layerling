@@ -227,7 +227,7 @@ export function SplitPanel({
       <div className="split-panel-header movable" title={t("panel.moveHint")} {...handleProps}>
         <div>
           <strong id="split-panel-title">{t("split.title")}</strong>
-          <span>{t(mode === "stretch" ? "split.stretchSubtitle" : "split.subtitle")}</span>
+          <span>{evenly ? t("split.piecesSubtitle", { count: pieces }) : t(mode === "stretch" ? "split.stretchSubtitle" : "split.subtitle")}</span>
         </div>
         <div className="panel-header-actions">
           <GuideHelpLink section="splitting" />
@@ -237,7 +237,7 @@ export function SplitPanel({
 
       <div className="split-panel-target">
         <strong>{targetCount === 1 ? t("split.targetOne") : t("split.targetMany", { count: targetCount })}</strong>
-        <span>{t(mode === "stretch" ? "split.stretchTargetHint" : "split.targetHint")}</span>
+        <span>{evenly ? t("split.piecesTargetHint", { count: pieces }) : t(mode === "stretch" ? "split.stretchTargetHint" : "split.targetHint")}</span>
       </div>
 
       <fieldset className="split-axis-control split-mode-control" disabled={busy}>

@@ -6212,6 +6212,8 @@ export const MESSAGES_ES: Partial<Record<MessageKey, string>> = {
   "split.positionSliderAria": "Control deslizante de la posición del plano de división",
   "split.pieces": "Piezas",
   "split.piecesHelp": "{count} piezas de la misma longitud en la dirección del plano, a lo largo de toda la selección, cada corte con los conectores de abajo. La posición del plano no se usa; una cara elegida solo fija la dirección.",
+  "split.piecesSubtitle": "Fija la dirección y corta en {count} piezas",
+  "split.piecesTargetHint": "Cada objeto que cruzan los planos se convierte en hasta {count} mallas cerradas.",
   "split.positionValue": "{value} {unit}",
   "split.pickFace": "Elegir cara",
   "split.pickFaceHint": "Elegir cara: haz clic en una cara para colocar el plano sobre ella",

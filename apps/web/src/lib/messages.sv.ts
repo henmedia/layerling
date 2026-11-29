@@ -6204,6 +6204,8 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "split.positionSliderAria": "Reglage för delningsplanets position",
   "split.pieces": "Bitar",
   "split.piecesHelp": "{count} lika långa bitar i planets riktning, över hela markeringen, varje snitt med kopplingarna nedan. Planets läge används inte; en vald yta anger bara riktningen.",
+  "split.piecesSubtitle": "Ställ in riktningen och dela i {count} bitar",
+  "split.piecesTargetHint": "Varje objekt som planen korsar blir upp till {count} slutna nät.",
   "split.positionValue": "{value} {unit}",
   "split.pickFace": "Välj yta",
   "split.pickFaceHint": "Välj yta: klicka på en yta för att lägga planet på den",

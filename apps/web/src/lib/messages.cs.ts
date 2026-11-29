@@ -6104,6 +6104,8 @@ export const MESSAGES_CS: Record<MessageKey, string> = {
   "split.positionSliderAria": "Posuvník polohy řezné roviny",
   "split.pieces": "Kusy",
   "split.piecesHelp": "{count} stejně dlouhých kusů ve směru roviny přes celý výběr, každý řez se spojkami níže. Poloha roviny se nepoužije; vybraná plocha určí jen směr.",
+  "split.piecesSubtitle": "Nastavte směr a rozdělte na {count} kusů",
+  "split.piecesTargetHint": "Každý objekt, kterým roviny procházejí, se rozdělí až na {count} uzavřených sítí.",
   "split.positionValue": "{value} {unit}",
   "split.pickFace": "Vybrat plochu",
   "split.pickFaceHint": "Vybrat plochu: kliknutím na plochu na ni položte řeznou rovinu",

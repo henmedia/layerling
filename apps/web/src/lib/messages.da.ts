@@ -5828,6 +5828,8 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "split.positionSliderAria": "Snitplans-position skyder",
   "split.pieces": "Stykker",
   "split.piecesHelp": "{count} lige lange stykker i planets retning, hen over hele markeringen, hvert snit med samlingerne nedenfor. Planets position bruges ikke; en valgt flade sætter kun retningen.",
+  "split.piecesSubtitle": "Sæt retningen, og del i {count} stykker",
+  "split.piecesTargetHint": "Hvert objekt planerne skærer bliver til op til {count} lukkede meshes.",
   "split.positionValue": "{value} {unit}",
   "split.pickFace": "Vælg flade",
   "split.pickFaceHint": "Vælg flade: klik en flade for at lægge planet på den",
