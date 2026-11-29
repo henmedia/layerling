@@ -6,6 +6,10 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+### Starting layerling
+
+- **The start shortcut says what its update check found:** "Start layerling" (scripts/start-layerling.cmd, and start-layerling.sh on Linux and macOS) printed a line only when an update came in, so a start without one looked as if it had skipped the check. It now says "layerling is up to date - version 1.183.0", or "layerling was updated from 1.182.1 to 1.183.0" before it installs the dependencies.
+
 ### Gridfinity
 
 - **Gridfinity: the walls inside a split compartment are dragged in the view as well (Discussion #1799, wished by @GolfVadda):** The parts of a compartment split further were always equal, so the walls between them had no grip. They now have one, as the bin's dividers do: a wall moves in steps of 0.5 mm from the compartment's side, 0.1 mm with Alt, every part stays at least 6 mm wide and, when large enough in the view, shows its size; Esc puts it back and a whole drag is one step to undo. The Compartments card says so under the split. A compartment keeps where its walls stand only once one of them is moved, so a bin saved before builds as it did, as @marcus040473 asked; a new number of parts spaces that way's walls evenly again. Texts in every language, guide chapter 9 in 16 languages. MCP: `positionsX` and `positionsZ` in `gridfinityCompartmentSplits`. Unit tests in `gridfinityCompartmentSplits.test.ts` and `gridfinityDividerGrips.test.ts`, panel tests in `gridfinityDividersOverlay.e2e.ts` and `gridfinityCompartmentSplitPanel.e2e.ts`. Contributed by @mlugo-apx.

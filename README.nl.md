@@ -219,7 +219,7 @@ het uitvoert, of het downloaden en lokaal uitvoeren in plaats van het naar Power
 De regel hierboven zet ook een snelkoppeling met de naam **“Start layerling”** op je bureaublad. Dubbelklik erop wanneer
 je layerling weer wilt openen – geen PowerShell, niet opnieuw installeren, niet opnieuw downloaden, alleen de server die
 start en je browser die vanzelf opent. Hij **werkt layerling ook eerst bij** (als de map geen eigen wijzigingen bevat) en opent de
-browser pas als de server echt klaar is. Draait layerling al, dan start hij geen tweede server en werkt hij niet bij onder
+browser pas als de server echt klaar is. Het venster laat zien wat de controle opleverde, bijvoorbeeld “layerling is up to date - version 1.183.0”. Draait layerling al, dan start hij geen tweede server en werkt hij niet bij onder
 de draaiende server - hij opent alleen de pagina. Wil je layerling ergens anders hebben, bijvoorbeeld op een andere schijf? Voer het script dan uit met
 de map die je wilt:
 

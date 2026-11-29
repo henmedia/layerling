@@ -218,7 +218,7 @@ go uruchomisz, albo pobrać go i uruchomić lokalnie, zamiast przekazywać go do
 Powyższy wiersz zostawia też na pulpicie skrót o nazwie **„Start layerling”**. Kliknij go dwukrotnie, gdy tylko
 chcesz znowu otworzyć layerling: bez PowerShell, bez ponownej instalacji, bez ponownego pobierania, po prostu serwer się
 uruchamia, a przeglądarka otwiera się sama. Skrót **najpierw aktualizuje layerling** (gdy w folderze nie ma Twoich własnych zmian) i otwiera
-przeglądarkę dopiero wtedy, gdy serwer naprawdę jest gotowy. Jeśli layerling już działa, nie uruchamia drugiego serwera i nie
+przeglądarkę dopiero wtedy, gdy serwer naprawdę jest gotowy. W oknie widać, co wykazało sprawdzenie, na przykład „layerling is up to date - version 1.183.0”. Jeśli layerling już działa, nie uruchamia drugiego serwera i nie
 aktualizuje działającego, tylko otwiera stronę. Chcesz mieć layerling gdzie indziej, na przykład na innym dysku? Uruchom skrypt z
 wybranym folderem:
 

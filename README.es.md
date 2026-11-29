@@ -218,7 +218,7 @@ ejecutarlo, o descargarlo y ejecutarlo en tu equipo en vez de pasárselo a Power
 La línea de arriba también deja en tu escritorio un acceso directo llamado **«Start layerling»**. Haz doble clic en él
 cada vez que quieras volver a abrir layerling: sin PowerShell, sin reinstalar y sin volver a descargar; solo arranca el
 servidor y se abre el navegador por sí solo. Además, **primero actualiza layerling** (si la carpeta no tiene cambios
-tuyos) y abre el navegador solo cuando el servidor está listo de verdad. Si layerling ya está en marcha, no arranca un
+tuyos) y abre el navegador solo cuando el servidor está listo de verdad. La ventana dice qué encontró la comprobación, por ejemplo «layerling is up to date - version 1.183.0». Si layerling ya está en marcha, no arranca un
 segundo servidor ni actualiza por debajo del que está funcionando: solo abre la página. ¿Querías layerling en otro sitio,
 por ejemplo en otra unidad? Ejecuta el script con la carpeta que quieras:
 

@@ -218,7 +218,7 @@ running it, or download it and run it locally instead of piping it into PowerShe
 The one-liner above also leaves a shortcut named **“Start layerling”** on your desktop. Double-click it whenever you
 want to open layerling again – no PowerShell, no re-installing, no re-downloading, just the server starting and your
 browser opening on its own. It also **updates layerling first** (when the folder has no changes of your own) and opens the
-browser only once the server is really ready. If layerling is already running, it starts no second server and does not
+browser only once the server is really ready. Its window says what the update check found, for example “layerling is up to date - version 1.183.0”. If layerling is already running, it starts no second server and does not
 update underneath the running one - it just opens the page. Wanted layerling somewhere else, say on another drive? Run the script with
 the folder you want:
 

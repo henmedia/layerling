@@ -209,7 +209,7 @@ Kör exakt samma rad igen när du vill **uppdatera** layerling – den märker d
 
 #### Öppna det igen senare
 
-Enradskommando ovan lägger också en genväg med namnet **”Start layerling”** på ditt skrivbord. Dubbelklicka på den när du vill öppna layerling igen – inget PowerShell, ingen ominstallation, ingen ny nedladdning, utan bara servern som startar och webbläsaren som öppnas av sig själv. Den **uppdaterar också layerling först** (när mappen inte har några egna ändringar) och öppnar webbläsaren först när servern verkligen är redo. Om layerling redan körs startar den ingen andra server och uppdaterar inte under den pågående – den öppnar bara sidan. Vill du ha layerling någon annanstans, till exempel på en annan enhet? Kör skriptet med den mapp du vill ha:
+Enradskommando ovan lägger också en genväg med namnet **”Start layerling”** på ditt skrivbord. Dubbelklicka på den när du vill öppna layerling igen – inget PowerShell, ingen ominstallation, ingen ny nedladdning, utan bara servern som startar och webbläsaren som öppnas av sig själv. Den **uppdaterar också layerling först** (när mappen inte har några egna ändringar) och öppnar webbläsaren först när servern verkligen är redo. Fönstret visar vad uppdateringskontrollen hittade, till exempel ”layerling is up to date - version 1.183.0”. Om layerling redan körs startar den ingen andra server och uppdaterar inte under den pågående – den öppnar bara sidan. Vill du ha layerling någon annanstans, till exempel på en annan enhet? Kör skriptet med den mapp du vill ha:
 
 ```powershell
 & ([scriptblock]::Create((irm https://raw.githubusercontent.com/henmedia/layerling/main/scripts/windows-quickstart.ps1))) -InstallPath "D:\3DPrinter\Layerling"

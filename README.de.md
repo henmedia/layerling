@@ -221,7 +221,7 @@ du es ausführst, oder es herunterladen und lokal starten, statt es in PowerShel
 Die Zeile von oben legt außerdem eine Verknüpfung namens **„Start layerling“** auf deinem Desktop an. Einfach
 doppelklicken, um layerling erneut zu öffnen – kein PowerShell, keine Neuinstallation, kein erneuter Download: Der
 Server startet von selbst, und der Browser öffnet sich gleich mit. Außerdem **aktualisiert** die Verknüpfung layerling zuerst (sofern der Ordner keine eigenen
-Änderungen enthält) und öffnet den Browser erst, wenn der Server wirklich bereit ist. Läuft layerling schon, startet sie keinen zweiten Server
+Änderungen enthält) und öffnet den Browser erst, wenn der Server wirklich bereit ist. Im Fenster steht, was die Prüfung ergeben hat, etwa „layerling is up to date - version 1.183.0“. Läuft layerling schon, startet sie keinen zweiten Server
 und aktualisiert nicht unter dem laufenden, sondern öffnet nur die Seite. Soll layerling woanders liegen, etwa auf
 einem anderen Laufwerk? Dann das Skript mit dem gewünschten Ordner starten:
 
