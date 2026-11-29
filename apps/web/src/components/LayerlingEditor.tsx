@@ -274,7 +274,7 @@ import { findShapeInHistoryState } from "@/lib/historyRestore";
 import { noteAnchorFromWorld, notesAfterShapeChange, notesPinnedTo, notesPutBack } from "@/lib/noteAnchoring";
 import { noticeReportsLastChange, showsNotice } from "@/lib/noticeTiming";
 import { referencePointsForBox, unionReferenceBoxes, type ReferencePointSpot, type ReferencePosition } from "@/lib/referencePoints";
-import { normalizePlacementWorkplane, placementPatchForNewShape, placementWorkplaneCoordinates, placementWorkplaneFingerprint, placementWorkplaneFromSurface, placementWorkplaneIsBase, placementWorkplanePlateShift, placementWorkplanePoint, horizontalPlacementWorkplane, translationToWorkplane, type PlacementPoint, REVOLVE_REFERENCE_WORKPLANE, revolveBodyStandsUpright, type PlacementWorkplane } from "@/lib/placementWorkplane";
+import { normalizePlacementWorkplane, placementPatchForNewShape, placementWorkplaneCoordinates, placementWorkplaneFingerprint, placementWorkplaneFromSurface, placementWorkplaneIsBase, placementWorkplanePlateShift, placementWorkplanePoint, horizontalPlacementWorkplane, translationToWorkplaneOfPoints, type PlacementPoint, REVOLVE_REFERENCE_WORKPLANE, revolveBodyStandsUpright, type PlacementWorkplane } from "@/lib/placementWorkplane";
 import { localizedError } from "@/lib/userErrors";
 import { alignNaturalCenter, type AlignPoint } from "@/lib/alignCenter";
 import { cylinderToEllipsePatch } from "@/lib/cylinderToEllipse";
@@ -327,8 +327,8 @@ import { FACE_SKETCH_DEPTH, MAX_SECTION_SKETCH_SEGMENTS, outlineSketchProfile, s
 import { workplaneOutlineLoops } from "@/lib/outlineSketch";
 import { FOOTPRINT_CUT_HEIGHT, footprintCutOffset, projectSectionPoint, SECTION_VIEW_FACE, sectionSvgDocument, sliceMeshContours } from "@/lib/sectionSvg";
 import type { AlignAxis, AlignHandleStatus, AlignSpread, AlignTarget, EdgeTreatmentFeature, EdgeTreatmentHistoryEntry, GridSize, ParametricSource, ProjectAsset, ProjectAttachment, ShapeAsset, ShapeCustomization, ShapeKind, SketchImage, SketchOperation, SketchPoint, SketchProfile, SketchRevolveSettings, SketchSegment, ShellEdges, ShellOpenings, ShellSide, SweepAnchor, WorkplaneNote, WorkplaneShape, WorkplaneWorkspaceSettings } from "@/types/layerling";
-import { type MeshData, type Cuboid, type ShapeUpdatePatch, type ManifoldSolid, MIN_SHAPE_DIMENSION, resetManifoldRuntime, cleanModelDimension, getManifoldRuntime, meshForShape, meshReachAlong, formatTriangleCount, boundsForShapes, boundsForCuboids, meshAabb, boundsForPositions, quantizedPointKey, sameShapeApartFromPlacement } from "@/lib/editorMeshCore";
-import { meshPartCount } from "@/lib/meshPartCount";
+import { type MeshData, type Cuboid, type ShapeUpdatePatch, type ManifoldSolid, MIN_SHAPE_DIMENSION, resetManifoldRuntime, cleanModelDimension, getManifoldRuntime, meshForShape, forEachShapeWorldPoint, importedMeshWorldPositions, meshReachAlong, formatTriangleCount, boundsForShapes, boundsForCuboids, meshAabb, boundsForPositions, quantizedPointKey, sameShapeApartFromPlacement } from "@/lib/editorMeshCore";
+import { meshPartCount, meshPartCountOfPositions } from "@/lib/meshPartCount";
 import { splitBoltOffThread } from "@/lib/geometryWorker";
 import { buildGroupedShapeOffThread, exportSolidVolumeOffThread, callOffFaceRead, faceReadInWorker, createFaceReadKeeper, faceReadPositionsOffThread, simplifyTrianglePositionsOffThread, splitShapesByPlaneOffThread, previewSplitConnectorsOffThread, articulateShapesOffThread, lidForShapesOffThread, lidPreviewOffThread, lidTopOffThread, lidRoomsOffThread, checkClearanceOffThread, checkPrintOffThread, moldForShapesOffThread, analyseMoldOffThread, checkLayersOffThread, subscribeGeometryBusy, warmGeometryWorker } from "@/lib/geometryWorker";
 import { roundedAlignedValue } from "@/lib/alignRounding";
@@ -351,7 +351,7 @@ import { drawingLabelsInLanguage } from "@/lib/drawingLabels";
 import { DEFAULT_TEXT_BLOCK_GAP, offersTextBlock, TEXT_BLOCK_ALIGNS, textBlockFor, textBlockLines, type TextBlockAlign, type TextBlockOptions } from "@/lib/textBlock";
 import { offersTextLayers, textLayerStack, layeredTextShape, nameTagSource, nameTagsFor, offersIconLayers, iconLayerStack, iconTagArea, layeredIconShape, iconTagCopies, svgIconArea, iconTagFromSvg, recoloredTagLayers, keyringTabShape, keyringTabTag, keyringTabAt, keyringTabPlace, textFreeKeyring, textFreeKeyringPlace, iconFreeKeyring, iconFreeKeyringPlace } from "@/lib/editorTextTags";
 import { groupMarksOf } from "@/lib/groupMarks";
-import { isNonTextControl, isTypingTarget } from "@/lib/editorKeyTargets";
+import { isNonTextControl, isTypingTarget, modalHoldsKeys } from "@/lib/editorKeyTargets";
 import { isFocusModeKey, useFocusMode } from "@/lib/focusMode";
 import { DEFAULT_KEYRING_DIAMETER } from "@/lib/textGeometry";
 import { TopPanel, DirectExportFormat, SvgExportView, DxfExportView, ViewImageOptions, LylHistoryLimit, LylExportTarget, TopActionPanel, type ExportDestination } from "./workplane/TopActionPanel";
@@ -2051,10 +2051,7 @@ function laidFlatShapes(shapes: WorkplaneShape[], movable: WorkplaneShape[], nor
     canonicalizeShape(bakeShapeTransformIntoMesh(canonicalizeShape({ ...shape, ...rotatedGeometryShapePatch(shape, rotation, pivot) }))),
   ]));
   // One translation for the whole selection, so it stays together as it lands.
-  const translation = translationToWorkplane(
-    workplane,
-    [...turned.values()].flatMap((shape) => meshForShape(shape).vertices.map(([x, y, z]) => ({ x, y, z }))),
-  );
+  const translation = translationToWorkplaneOfPoints(workplane, (visit) => turned.forEach((shape) => forEachShapeWorldPoint(shape, visit)));
   return shapes.map((shape) => {
     const next = turned.get(shape.id);
     if (!next) return shape;
@@ -2776,7 +2773,9 @@ function separablePartCount(shape: WorkplaneShape) {
   }
   const cached = importedPartCounts.get(shape.importedMesh);
   if (cached !== undefined) return cached;
-  const count = meshPartCount(meshForShape(shape), SEPARATE_PARTS_VERTEX_TOLERANCE);
+  // An import is counted on its numbers as they lie: the first click on a mesh of a million triangles took a second.
+  const flat = importedMeshWorldPositions(shape);
+  const count = flat ? meshPartCountOfPositions(flat, SEPARATE_PARTS_VERTEX_TOLERANCE) : meshPartCount(meshForShape(shape), SEPARATE_PARTS_VERTEX_TOLERANCE);
   importedPartCounts.set(shape.importedMesh, count);
   return count;
 }
@@ -11730,16 +11729,17 @@ export function LayerlingEditor({
     }
     if (refuseLockedSelection()) return;
     const selected = new Set(selectedIds);
-    const vertices = (shape: WorkplaneShape) => meshForShape(shape).vertices.map(([x, y, z]) => ({ x, y, z }));
     // Alt+D drops the selection as one piece, so the parts keep their heights to each other, as grouping, dropping and
     // ungrouping did before (Discussion #1509); D drops every part on its own.
     const shared = modifiers?.together === true
-      ? translationToWorkplane(placementWorkplane, shapes.filter((shape) => selected.has(shape.id) && !shape.locked).flatMap(vertices), top)
+      ? translationToWorkplaneOfPoints(placementWorkplane, (visit) => shapes.forEach((shape) => {
+        if (selected.has(shape.id) && !shape.locked) forEachShapeWorldPoint(shape, visit);
+      }), top)
       : null;
     commitShapes(
       shapes.map((shape) => {
         if (!selected.has(shape.id) || shape.locked) return shape;
-        const translation = shared ?? translationToWorkplane(placementWorkplane, vertices(shape), top);
+        const translation = shared ?? translationToWorkplaneOfPoints(placementWorkplane, (visit) => forEachShapeWorldPoint(shape, visit), top);
         return {
           ...shape,
           x: cleanNearZero(shape.x + translation.x),
@@ -20805,7 +20805,7 @@ export function LayerlingEditor({
       // For a laser cutting shop (#774): lines, arcs and circles on layer 0, in millimetres. The edges view would
       // turn inner edges into cuts, so it draws the silhouette.
       setNotice(t("status.buildingDxf"), true);
-      void exportDxf(sourceShapes, svgView === "footprint" ? "footprint" : "silhouette", bridges)
+      await exportDxf(sourceShapes, svgView === "footprint" ? "footprint" : "silhouette", bridges)
         .then(async (result) => {
           await deliver(projectExportFileName(exportName, "dxf"), result.dxf, "application/dxf");
           finishNotice("DXF", dxfExportNote(result));
@@ -20816,7 +20816,7 @@ export function LayerlingEditor({
     if (format === "svg" && svgView === "silhouette" && bridges) {
       // A stencil for a plotter or a laser: one joined area, the parts that would fall out held by bridges.
       setNotice(t("status.buildingSvg"), true);
-      void stencilSvg(sourceShapes, exportName.trim() || projectName, bridges)
+      await stencilSvg(sourceShapes, exportName.trim() || projectName, bridges)
         .then(async (result) => {
           await deliver(projectExportFileName(exportName, "svg"), result.svg, "image/svg+xml;charset=utf-8");
           // The bridges sentence follows "… as SVG", which has no full stop of its own; the language supplies it.
@@ -20828,7 +20828,7 @@ export function LayerlingEditor({
     if (format === "svg" && svgView === "footprint") {
       // Only what stands on the workplane: the section a hair above the lowest point (#692).
       setNotice(t("status.buildingSvg"), true);
-      void footprintSvg(sourceShapes, exportName.trim() || projectName)
+      await footprintSvg(sourceShapes, exportName.trim() || projectName)
         .then((result) => deliver(projectExportFileName(exportName, "svg"), result.svg, "image/svg+xml;charset=utf-8"))
         .then(() => finishNotice("SVG"))
         .catch((error: unknown) => failNotice("SVG", error));
@@ -20839,7 +20839,7 @@ export function LayerlingEditor({
     if (format === "svg" && (svgView === "view" || svgView === "viewHidden" || svgView === "viewOutline" || svgView === "viewMesh")) {
       // The current view as lines (Discussion #2103); a design too large for them is refused with the reason.
       setNotice(t("status.buildingSvg"), true);
-      void currentViewSvg(sourceShapes, exportName.trim() || projectName, svgView)
+      await currentViewSvg(sourceShapes, exportName.trim() || projectName, svgView)
         .then(async (content) => {
           if (content === null) throw new Error(t("status.svgViewTooComplex"));
           await deliver(projectExportFileName(exportName, "svg"), content, "image/svg+xml;charset=utf-8");
@@ -20851,7 +20851,7 @@ export function LayerlingEditor({
     if (format === "svg" && svgView === "edges") {
       // The edges seen from above (#591); a design too large for them gets the silhouette, and the notice says so.
       setNotice(t("status.buildingSvg"), true);
-      void visibleEdgesSvg(sourceShapes, exportName.trim() || projectName)
+      await visibleEdgesSvg(sourceShapes, exportName.trim() || projectName)
         .then(async (edges) => {
           const content = edges ?? await silhouetteSvg();
           await deliver(projectExportFileName(exportName, "svg"), content, "image/svg+xml;charset=utf-8");
@@ -20862,7 +20862,7 @@ export function LayerlingEditor({
     }
     if (format === "svg") {
       setNotice(t("status.buildingSvg"), true);
-      void silhouetteSvg()
+      await silhouetteSvg()
         .then((content) => deliver(projectExportFileName(exportName, "svg"), content, "image/svg+xml;charset=utf-8"))
         .then(() => finishNotice("SVG"))
         .catch((error: unknown) => failNotice("SVG", error));
@@ -20970,6 +20970,21 @@ export function LayerlingEditor({
   }, [bedPrinter, buildPlates.count, buildPlates.exportPlate, deliverExportFile, exportSource, hasSelection, projectId, projectName]);
   const exportDesignRef = useRef<typeof exportDesign | null>(null);
   exportDesignRef.current = exportDesign;
+  // The export window's buttons while a file is being made: a second click during an export of several seconds
+  // started it again, two downloads or two writes into the same linked file at once.
+  const [fileExporting, setFileExporting] = useState(false);
+  const fileExportingRef = useRef(false);
+  const exportDesignOnce = useCallback(async (...args: Parameters<typeof exportDesign>) => {
+    if (fileExportingRef.current) return;
+    fileExportingRef.current = true;
+    setFileExporting(true);
+    try {
+      await exportDesign(...args);
+    } finally {
+      fileExportingRef.current = false;
+      setFileExporting(false);
+    }
+  }, [exportDesign]);
 
   /**
    * The plate bar's export (Discussion #2073): the active plate as a 3MF in one click, whatever is selected, under the
@@ -22062,6 +22077,9 @@ export function LayerlingEditor({
           return;
         }
       }
+
+      // An open dialog holds every other key: the design behind it is not worked on (saving above still goes).
+      if (modalHoldsKeys()) return;
 
       if (isTypingTarget(event.target)) {
         if (isNonTextControl(event.target) && shortcut && !event.altKey && (key === "z" || key === "y")) {
@@ -24244,7 +24262,8 @@ export function LayerlingEditor({
           estimateShapes={exportTargetShapes}
           onEstimatePrint={exportSolidVolumeOffThread}
           onClose={() => setTopPanel(null)}
-          onExport={(format, exportName, chooseFile, svgView, destination, bridges) => void exportDesign(format, exportName, chooseFile, svgView, destination, bridges)}
+          onExport={(format, exportName, chooseFile, svgView, destination, bridges) => void exportDesignOnce(format, exportName, chooseFile, svgView, destination, bridges)}
+          fileExporting={fileExporting}
           linkedFileNames={topPanel === "export" && !workspaceSettings.stlAsDownload ? { stl: linkedExportFile(projectId ?? "", "stl")?.name ?? null, "3mf": linkedExportFile(projectId ?? "", "3mf")?.name ?? null } : null}
           onExportLyl={exportLylDesign}
           lylSelectedCount={exportSelectionScoped ? selectedShapes.length : 0}

@@ -418,6 +418,8 @@ export function SecondViewWindow({ popup, threeRef, projectId, getSelectedIds, o
       controls.dispose();
       disposeCutPreviewResources(renderer);
       renderer.dispose();
+      // Browsers keep only a handful of WebGL contexts: this one is given up at once, not when the canvas is collected.
+      renderer.forceContextLoss();
       canvas.remove();
       rigRef.current = null;
     };

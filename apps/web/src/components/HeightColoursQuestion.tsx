@@ -29,9 +29,10 @@ export function useHeightColoursQuestion() {
       aria-labelledby="height-colours-title"
       aria-describedby="height-colours-body"
       onKeyDown={(event) => {
+        // No key reaches the editor behind the question.
+        event.stopPropagation();
         if (event.key !== "Escape") return;
         event.preventDefault();
-        event.stopPropagation();
         answer(false);
       }}
     >

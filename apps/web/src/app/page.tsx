@@ -4103,6 +4103,34 @@ function Dashboard({
     setProjectNameDraft("");
   };
 
+  // Escape closes the question that is open, as its Cancel does (they had no key of their own, and the focus
+  // stayed on the page behind them).
+  const closeOpenQuestion: (() => void) | null =
+    selectionDeletePending && selectedCount > 0 ? () => setSelectionDeletePending(false)
+      : projectPendingHistoryCut ? () => setProjectPendingHistoryCutId(null)
+      : projectPendingDelete ? () => setProjectPendingDeleteId(null)
+      : sharedProjectPendingTake ? () => setSharedProjectPendingTake(null)
+      : sharedProjectPendingDelete ? () => setSharedProjectPendingDeleteKey(null)
+      : projectPendingRename ? closeProjectRename
+      : projectPendingMove ? () => setProjectPendingMoveKey(null)
+      : folderPendingDelete ? () => setFolderPendingDeleteName(null)
+      : localFolderPendingDelete ? () => setLocalFolderPendingDeleteId(null)
+      : designPendingMove ? () => setDesignPendingMoveId(null)
+      : null;
+  const closeOpenQuestionRef = useRef(closeOpenQuestion);
+  closeOpenQuestionRef.current = closeOpenQuestion;
+  const questionOpen = closeOpenQuestion !== null;
+  useEffect(() => {
+    if (!questionOpen) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== "Escape" || event.defaultPrevented || event.isComposing) return;
+      event.preventDefault();
+      closeOpenQuestionRef.current?.();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [questionOpen]);
+
   const confirmProjectRename = () => {
     if (!projectPendingRename || !projectNameDraft.trim()) return;
     onRenameProject(projectPendingRename.id, projectNameDraft);

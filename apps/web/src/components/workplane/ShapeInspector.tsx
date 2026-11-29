@@ -7407,9 +7407,10 @@ function useLayerStepsGuard(layerSteps: boolean) {
       aria-modal="true"
       aria-labelledby="tag-steps-title"
       onKeyDown={(event) => {
+        // No key reaches the editor behind the question.
+        event.stopPropagation();
         if (event.key !== "Escape") return;
         event.preventDefault();
-        event.stopPropagation();
         cancel();
       }}
     >

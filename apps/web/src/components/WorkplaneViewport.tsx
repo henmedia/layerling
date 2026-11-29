@@ -137,7 +137,7 @@ import { RENDER_LAYER_HELPERS, setObjectRenderLayer, type PointCardOffset, type 
 import { MIN_SHAPE_SIZE, RENDER_LAYER_PREVIEWS, overhangUniforms, setEdgeLineStyle, setStrongHoles, setTextureLookShape, setRulerInchScale, MODIFIER_EDGE_DEPTH_PULL, clamp, selectionFrameForShapes, refreshFrozenObjectMatrix, updateShapeObjectTransform, applySectionClipping, rebuildShapes, rebuildModifierEdges, setModifierEdgeHover, rebuildSelectionHelpers, cadFacePickLayerMesh, syncCadFaceLayer, syncBentTubeSegment, TRANSPARENT_SOLID_OPACITY, createShapeObject, onGroupDisplayReady, tagsShownTurnedNow, turnTagsShown } from "./workplane/viewportShapeObjects";
 import { movePivotToDepthUnder, WorkspaceSettings, createThreeScene, rebuildWorkplane, showWorkplanePlates, syncWorkplaneHoverPreview, syncShapeWorkplanePreview, updateSectionPlaneHelper, syncSplitPlane, type SplitConnectorMarks } from "./workplane/viewportScene";
 import { pointInsideOutline } from "@/lib/screenHull";
-import { isNonTextControl, isTypingTarget } from "@/lib/editorKeyTargets";
+import { isNonTextControl, isTypingTarget, modalHoldsKeys } from "@/lib/editorKeyTargets";
 import { liftHandleOffset, screenAngle, framePoint, selectionFrameCorners, workplaneFootprintY, syncTransformOverlay, syncAlignOverlay, syncMirrorOverlay, syncLayFlatHover } from "./workplane/viewportTransformOverlays";
 import { ShellWallsOverlay, syncShellWallsOverlay, type ShellWallsOverlayState, type ShellWallsSource } from "./workplane/ShellWallsOverlay";
 import type { ShellWallsPick } from "./workplane/ShellWallsPlan";
@@ -640,6 +640,8 @@ type MoveDimensionOverlayState = MoveDimensionOverlayData & {
 };
 
 type SplitPlaneDragState = {
+  /** The position told last, so the same tenth of a millimetre is not told again. */
+  lastPosition?: number;
   pointerId: number;
   axisOrigin: THREE.Vector3;
   axisNormal: THREE.Vector3;
@@ -8536,6 +8538,9 @@ export function WorkplaneViewport({
           if (parameter === null) return;
           // The panel's slider steps in tenths of a millimetre; the drag keeps to them.
           const position = Math.round((drag.startPosition + parameter - drag.startParameter) * 10) / 10;
+          // Only a new tenth is told: the pointer moves many times within one.
+          if (position === drag.lastPosition) return;
+          drag.lastPosition = position;
           onSplitPositionChangeRef.current?.(position);
         } else if (event.buttons === 0) {
           const hovering = pickSplitPlaneHandle(state, event.clientX, event.clientY);
@@ -9866,6 +9871,8 @@ export function WorkplaneViewport({
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
+      // An open dialog holds the keys: the view behind it is not turned and nothing in it is moved.
+      if (modalHoldsKeys()) return;
       // Shift turns the digit into "!" and the like on most layouts, so the
       // view comes from the key's position then.
       const shortcutView = !event.ctrlKey && !event.metaKey && !event.altKey
@@ -11143,10 +11150,10 @@ export function WorkplaneViewport({
           aria-modal="true"
           aria-labelledby="clear-tape-title"
           onKeyDown={(event) => {
-            // Escape only closes the question, not the tape measure behind it.
+            // No key reaches the editor behind the question; Escape only closes the question, not the tape measure.
+            event.stopPropagation();
             if (event.key !== "Escape") return;
             event.preventDefault();
-            event.stopPropagation();
             setTapeClearPending(false);
           }}
         >

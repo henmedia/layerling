@@ -67,6 +67,7 @@ export function TopActionPanel({
   sendTarget = null,
   lylExporting,
   stepExporting,
+  fileExporting = false,
   onImportFiles,
   onPickFile,
   onPickProjectFile,
@@ -120,6 +121,8 @@ export function TopActionPanel({
   sendTarget?: EmbedHost | null;
   lylExporting: boolean;
   stepExporting: boolean;
+  /** A direct export (STL, 3MF, OBJ, SVG, DXF) is being made: the export buttons wait for it. */
+  fileExporting?: boolean;
   onImportFiles: (files: FileList | File[]) => void;
   onPickFile: () => void;
   onPickProjectFile: () => void;
@@ -368,7 +371,7 @@ export function TopActionPanel({
   const linkedFileName = linkedSlicerFormat ? linkedFileNames?.[linkedSlicerFormat] ?? null : null;
   const sendsToHost = sendTarget !== null && writtenExtension !== null && hostAcceptsFile(sendTarget, `file.${writtenExtension}`);
   const runSelectedExport = (destination: ExportDestination = "download") => {
-    if (drawingExporting || stepExporting || lylExporting) return;
+    if (drawingExporting || stepExporting || lylExporting || fileExporting) return;
     // The fields as they stand go with the export, also for a design that has no place to keep them yet.
     if (exportFormat === "drawing") onExportDrawing(exportName, drawingFormat, destination, { ...drawingInfo, drawnBy }, printPaper);
     else if (exportFormat === "step") onExportStep(exportName, destination);
@@ -570,7 +573,7 @@ export function TopActionPanel({
                 onChange={(event) => setExportName(event.target.value)}
                 onFocus={(event) => event.currentTarget.select()}
                 onKeyDown={(event) => {
-                  if (event.key === "Enter" && (shapeCount > 0 || !exportsBodies) && !stepExporting && !lylExporting && !drawingExporting) runSelectedExport();
+                  if (event.key === "Enter" && (shapeCount > 0 || !exportsBodies) && !stepExporting && !lylExporting && !drawingExporting && !fileExporting) runSelectedExport();
                 }}
               />
               <span>.{exportFormat === "drawing" ? drawingFormat : exportFormat}</span>
@@ -940,7 +943,7 @@ export function TopActionPanel({
                   className="export-shared-button"
                   type="button"
                   onClick={() => onExportLyl(exportName, lylHistoryLimit, "shared", lylSelectedOnly)}
-                  disabled={lylExporting || stepExporting || drawingExporting}
+                  disabled={lylExporting || stepExporting || drawingExporting || fileExporting}
                 >
                   <CloudUpload />
                   <span>{t("export.saveToShared")}</span>
@@ -952,7 +955,7 @@ export function TopActionPanel({
                   type="button"
                   title={t("export.saveFileToServerHint")}
                   onClick={() => runSelectedExport("server")}
-                  disabled={(shapeCount === 0 && exportsBodies) || stepExporting || lylExporting || drawingExporting}
+                  disabled={(shapeCount === 0 && exportsBodies) || stepExporting || lylExporting || drawingExporting || fileExporting}
                 >
                   <CloudUpload />
                   <span>{t("export.saveToShared")}</span>
@@ -964,13 +967,13 @@ export function TopActionPanel({
                   type="button"
                   title={t("export.sendToHostHint", { name: sendTarget.name })}
                   onClick={() => runSelectedExport("host")}
-                  disabled={(shapeCount === 0 && exportsBodies) || stepExporting || lylExporting || drawingExporting}
+                  disabled={(shapeCount === 0 && exportsBodies) || stepExporting || lylExporting || drawingExporting || fileExporting}
                 >
                   <Send />
                   <span>{t("export.sendToHost", { name: sendTarget.name })}</span>
                 </button>
               ) : null}
-              <button className="export-primary-button" onClick={() => runSelectedExport()} disabled={(shapeCount === 0 && exportsBodies) || stepExporting || lylExporting || drawingExporting}>
+              <button className="export-primary-button" onClick={() => runSelectedExport()} disabled={(shapeCount === 0 && exportsBodies) || stepExporting || lylExporting || drawingExporting || fileExporting}>
                 <Download />
                 {exportFormat === "lyl" ? (lylExporting ? t("export.savingProject") : t("export.saveProject")) : null}
                 <span hidden={exportFormat === "lyl"}>

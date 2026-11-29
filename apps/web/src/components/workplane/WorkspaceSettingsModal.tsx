@@ -808,12 +808,36 @@ export function WorkspaceSettingsModal({
     patchWorkspace({ historyLimit: next });
   };
 
+  // The window takes the focus when it opens, so its keys are its own from the first one on.
+  useEffect(() => {
+    movable.panelRef.current?.focus();
+    // Once, when the window opens.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   return (
-    <div className="workspace-modal" role="dialog" aria-modal="true" aria-label={t("workspace.title")}>
+    <div
+      className="workspace-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-label={t("workspace.title")}
+      // Editor and viewport both listen for keys on the window; while the settings are open no key works on the
+      // design behind them, and Escape closes the settings (in the search field it empties the search first).
+      onKeyDown={(event) => {
+        // Saving stays with the editor.
+        if ((event.ctrlKey || event.metaKey) && !event.shiftKey && !event.altKey && event.key.toLowerCase() === "s") return;
+        event.stopPropagation();
+        if (event.key === "Escape" && !event.nativeEvent.isComposing) {
+          event.preventDefault();
+          onClose();
+        }
+      }}
+    >
       <div
         ref={movable.panelRef}
         className={`workspace-modal-card ${movable.moved ? "floating" : ""} ${movable.dragging ? "moving" : ""}`}
         style={movable.style}
+        tabIndex={-1}
         onPointerDown={(event) => event.stopPropagation()}
       >
         <header className="workspace-modal-header movable" title={t("panel.moveHint")} {...movable.handleProps}>
@@ -2151,6 +2175,8 @@ function ColorSettingControl({
         aria-label={label}
         onKeyDown={(event) => {
           if (event.key === "Escape") {
+            // Only the colour picker closes, not the settings behind it.
+            event.stopPropagation();
             setOpen(false);
             triggerRef.current?.focus();
           }
@@ -2227,7 +2253,10 @@ function ColorSettingControl({
         className="workspace-color-control"
         ref={rootRef}
         onKeyDown={(event) => {
-          if (event.key === "Escape") setOpen(false);
+          if (event.key !== "Escape" || !open) return;
+          // Only the open colour picker closes, not the settings behind it.
+          event.stopPropagation();
+          setOpen(false);
         }}
       >
         <button

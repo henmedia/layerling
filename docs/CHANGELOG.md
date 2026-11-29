@@ -6,8 +6,21 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+### Fixes
+
+- **Keys no longer work on the design behind an open window:** with the settings open, Delete, Ctrl+Z, Ctrl+D, the arrow keys, the view keys 1 to 6 and the letter shortcuts still changed the design behind them, and Escape took the selection away instead of closing the settings. The same went for the questions about height colours of a 3MF, clearing the tape measure and the layer steps of a tag: Delete behind the tape question deleted the selection. While a window that waits for an answer is open, the editor and the view now leave every key alone (Ctrl+S still saves); the settings take the focus when they open and Escape closes them, in a colour picker only the picker.
+- **Escape closes the questions on the start page:** deleting, renaming and moving designs and folders, cutting a history, taking a shared design: ten questions had no key of their own.
+- **The export window waits for a running export:** STL, 3MF, OBJ, SVG and DXF could be started a second time while the first was still being made, two downloads or two writes into the same linked file at once.
+- **WebGL contexts are given back at once** when the preview of a revolved sketch or the second view closes. Browsers keep only a handful, and one left to the garbage collector each time could cost the main view its own.
+
 ### Large designs
 
+- **Large imports in the editor's own tools:** measured on a mesh of a million triangles, proposed by Antigravity and checked against the code first:
+  - **The box of an import** (aligning, dropping, snapping to the grid, the position card, finding a free place) was read through ten million small arrays each time: 0.64 s to 0.2 s. Dropping with D and Lay flat read the corners as a list of three million points; they are handed over one by one now.
+  - **Whether an import can be separated** is counted on its numbers as they lie, at the first click on it: 1.05 s to 0.3 s.
+  - **Split:** while the plane is dragged, only its position changes. The points were gone through anew twice a step (three times when turning it); now once per direction, and a step costs nothing. The view tells a position only when it moved to another tenth of a millimetre.
+  - **OBJ and 3MF export** weld the corners without a list per corner and per cell: 0.66 s to 0.52 s, the same points and faces in the same order.
+  - Left out: the calm edge lines in one pass (imports above 100,000 triangles do not get them) and rebuilding the revolve preview less often (it waits 90 ms already and keeps its view).
 - **Large meshes in the contributed tools: less work, less memory:** A second pass, this time over the tools that came as contributions. Measured on a fast PC, on a mesh of a million triangles unless said otherwise:
   - **Simplify mesh** (by @rmpel): the worker reads the mesh once and keeps what it made of it (corners welded, sharp edges split); the next rest of the slider sends only the count. 2.2 s to 0.7 s per rest with edges kept, and the mesh is no longer packed and sent each time (4 MB per rest for 57,000 triangles, now once). A count called off runs to its end instead of stopping the worker. Above 250,000 triangles the panel opens without the lines of the mesh, which took 48 MB and as much graphics memory for two million triangles; the box still shows them.
   - **The overhang line** (by @marcus040473) read every body's mesh twice, 200 ms after each change: once for what covers what, once for the overhang. Read once now: 3.5 s to 3.0 s, 0.9 s to 0.6 s for 250,000 triangles. While an edge is tried out on the plate, the body before it is read once instead of at every step.

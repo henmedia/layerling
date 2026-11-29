@@ -119,6 +119,10 @@ export function SketchRevolvePreview({ positions }: { positions: number[] | null
       geometry.dispose();
       material.dispose();
       renderer.dispose();
+      // The canvas is gone with the preview: its WebGL context is given up at once. Browsers keep only a handful, and
+      // one left to the garbage collector each time the preview closed could cost the main view its own. While the
+      // canvas stays (the sketch changed), the next renderer takes the same context, which must live on.
+      if (!canvas.isConnected) renderer.forceContextLoss();
     };
   }, [positions]);
 

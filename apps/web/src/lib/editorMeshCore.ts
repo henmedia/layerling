@@ -1058,6 +1058,44 @@ export function importedMeshWorldPositions(shape: WorkplaneShape): Float64Array 
   return world;
 }
 
+/**
+ * Every corner of an imported mesh where it stands in the world, handed to `visit` one after the other with nothing
+ * made per corner; false, and nothing visited, for a body this short way does not know (importedMeshWorldPositions).
+ * The numbers are meshForShape's to the last bit.
+ */
+export function forEachImportedMeshWorldPoint(shape: WorkplaneShape, visit: (x: number, y: number, z: number) => void): boolean {
+  const mesh = shape.importedMesh;
+  if (shape.kind !== "mesh" || !mesh || mesh.positions.length < 9) return false;
+  if (shapeHasTaper(shape) || shapeHasExtrudeDeform(shape) || shapeHasAlongDeform(shape)) return false;
+  const positions = resizedImportedMeshPositions(shape);
+  const matrix = new THREE.Matrix4().makeRotationFromEuler(
+    new THREE.Euler(
+      THREE.MathUtils.degToRad(shape.rotationX ?? 0),
+      THREE.MathUtils.degToRad(meshYawDegrees(shape)),
+      THREE.MathUtils.degToRad(shape.rotationZ ?? 0),
+      "XYZ",
+    ),
+  );
+  const mirrorX = mirrorSign(shape.mirrorX);
+  const mirrorY = mirrorSign(shape.mirrorY);
+  const mirrorZ = mirrorSign(shape.mirrorZ);
+  const centerY = shape.height / 2;
+  const count = Math.floor(positions.length / 9) * 9;
+  const vertex = new THREE.Vector3();
+  for (let index = 0; index < count; index += 3) {
+    vertex.set(positions[index] * mirrorX, (positions[index + 1] - centerY) * mirrorY, positions[index + 2] * mirrorZ).applyMatrix4(matrix);
+    visit(vertex.x + shape.x, vertex.y + (shape.elevation ?? 0) + centerY, vertex.z + shape.z);
+  }
+  return true;
+}
+
+/** Every corner of a body's mesh in the world: an import read in place, every other body through meshForShape. */
+export function forEachShapeWorldPoint(shape: WorkplaneShape, visit: (x: number, y: number, z: number) => void) {
+  if (forEachImportedMeshWorldPoint(shape, visit)) return;
+  const vertices = meshForShape(shape).vertices;
+  for (let index = 0; index < vertices.length; index += 1) visit(vertices[index][0], vertices[index][1], vertices[index][2]);
+}
+
 function importedMeshForShape(shape: WorkplaneShape): MeshData {
   const mesh = shape.importedMesh;
   if (!mesh || mesh.positions.length < 9) {
@@ -1128,10 +1166,6 @@ function aabbOfShape(shape: WorkplaneShape, ofVertices: boolean): Cuboid {
   // A wrapped body covers only an arc; its box around the cylinder's axis is what
   // makes "centre on the cylinder" put it on that cylinder's wall (#106).
   if (shape.cylinderWrap && shape.importedMesh && !ofVertices) return shapeAabb(shape);
-  const mesh = meshForShape(shape);
-  if (mesh.vertices.length === 0) {
-    return shapeAabb(shape);
-  }
 
   let minX = Number.POSITIVE_INFINITY;
   let minY = Number.POSITIVE_INFINITY;
@@ -1139,15 +1173,23 @@ function aabbOfShape(shape: WorkplaneShape, ofVertices: boolean): Cuboid {
   let maxX = Number.NEGATIVE_INFINITY;
   let maxY = Number.NEGATIVE_INFINITY;
   let maxZ = Number.NEGATIVE_INFINITY;
-
-  mesh.vertices.forEach(([x, y, z]) => {
+  const widen = (x: number, y: number, z: number) => {
     minX = Math.min(minX, x);
     minY = Math.min(minY, y);
     minZ = Math.min(minZ, z);
     maxX = Math.max(maxX, x);
     maxY = Math.max(maxY, y);
     maxZ = Math.max(maxZ, z);
-  });
+  };
+  // An import is read in place: as a mesh of corners and triangles, a million triangles made ten million small
+  // arrays for the six numbers of its box, at every alignment, drop and snap.
+  if (!forEachImportedMeshWorldPoint(shape, widen)) {
+    const mesh = meshForShape(shape);
+    if (mesh.vertices.length === 0) {
+      return shapeAabb(shape);
+    }
+    mesh.vertices.forEach(([x, y, z]) => widen(x, y, z));
+  }
 
   if (![minX, minY, minZ, maxX, maxY, maxZ].every(Number.isFinite)) {
     return shapeAabb(shape);
