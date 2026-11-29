@@ -2824,7 +2824,7 @@ export const MESSAGES_HE: Partial<Record<MessageKey, string>> = {
   "status.ungroupedEdgesTakenBack": "פורק אחרי ביטול טיפולי הקצה (Ctrl+Z מחזיר אותם)",
   "status.ungroupedMany": "{count} קבוצות פורקו",
   "status.ungroupedAll": "כל הרמות פורקו, חלקים: {count}",
-  "status.exactSketchCreated": "נוצרה סקיצה מדויקת בגובה 10 מ״מ",
+  "status.exactSketchCreated": "נוצר גוף מהסקיצה בגובה {height}. את הגובה אפשר לשנות במאפיינים.",
   "status.groupedHoleConsumed": "קובץ: החור בלע את הגוף המלא",
   "status.intersectionEmpty": "החיתוך המשותף ריק",
   "status.mcpBooleanCut": "החיתוך הבוליאני של MCP הושלם",

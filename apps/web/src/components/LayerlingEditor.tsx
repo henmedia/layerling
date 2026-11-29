@@ -7098,7 +7098,7 @@ export function LayerlingEditor({
         ? t("status.revolveCreated")
         : sketchOperation === "sweep"
           ? t("status.sweepCreated")
-          : t("status.exactSketchCreated");
+          : t("status.exactSketchCreated", { height: `${formatLengthMm(resolved.height, workspaceSettings.accuracy)} ${lengthDisplayUnit(workspaceSettings).label}` });
     commitShapes(nextShapes, resolved.id, built);
     // Lines on no closed outline are not part of the body. It says how many, also with the step notices switched off,
     // so none goes missing unnoticed.
@@ -20037,7 +20037,7 @@ export function LayerlingEditor({
           ...(typeof params.color === "string" && params.color.trim() ? { color: params.color.trim() } : {}),
         };
         const placed = placeSketchShape(named, made.workplane, null);
-        commitShapes([...currentShapes(), placed], placed.id, t("status.exactSketchCreated"));
+        commitShapes([...currentShapes(), placed], placed.id, t("status.exactSketchCreated", { height: `${formatLengthMm(placed.height, workspaceSettings.accuracy)} ${lengthDisplayUnit(workspaceSettings).label}` }));
         return { ...counts, object: mcpShapeSummary(placed) };
       }
 
@@ -20064,7 +20064,7 @@ export function LayerlingEditor({
           ...(typeof params.color === "string" && params.color.trim() ? { color: params.color.trim() } : {}),
         };
         const placed = placeSketchShape(named, made.workplane, null);
-        commitShapes([...currentShapes(), placed], placed.id, t("status.exactSketchCreated"));
+        commitShapes([...currentShapes(), placed], placed.id, t("status.exactSketchCreated", { height: `${formatLengthMm(placed.height, workspaceSettings.accuracy)} ${lengthDisplayUnit(workspaceSettings).label}` }));
         return { ...counts, object: mcpShapeSummary(placed) };
       }
 
@@ -20099,7 +20099,7 @@ export function LayerlingEditor({
           ...(typeof params.color === "string" && params.color.trim() ? { color: params.color.trim() } : {}),
         };
         const placed = placeSketchShape(named, made.workplane, null);
-        commitShapes([...currentShapes(), placed], placed.id, t("status.exactSketchCreated"));
+        commitShapes([...currentShapes(), placed], placed.id, t("status.exactSketchCreated", { height: `${formatLengthMm(placed.height, workspaceSettings.accuracy)} ${lengthDisplayUnit(workspaceSettings).label}` }));
         return { ...counts, object: mcpShapeSummary(placed) };
       }
 

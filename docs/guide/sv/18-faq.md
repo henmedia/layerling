@@ -278,6 +278,12 @@ Mer: [Se bakåt: historikvyn](chapter:select-and-arrange#se-bakat-historikvyn)
 
 Mer: [Placera och anpassa former](chapter:shapes#laegga-till-en-form)
 
+### Hur hög blir en kropp från en skiss, och hur ändrar jag det?
+
+Det finns inget eget steg för att dra upp konturen. {{ui:sketch.extrude}} anger bara vad konturen ska bli, och {{ui:sketch.finishSketch}} bygger sedan kroppen 10 mm hög. Markera den och ändra {{ui:prop.height}} bland dess egenskaper, som för vilken annan form som helst.
+
+Mer: [Göra en kropp av skissen](chapter:sketches#goera-en-kropp-av-skissen)
+
 ## Utskrift och export
 
 ### STL, 3MF, OBJ eller STEP: vilken ska jag välja?

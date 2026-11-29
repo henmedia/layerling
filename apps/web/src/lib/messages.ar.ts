@@ -3030,7 +3030,7 @@ export const MESSAGES_AR: Partial<Record<MessageKey, string>> = {
   "status.ungroupedEdgesTakenBack": "فُكّت المجموعة بعد التراجع عن معالجات الحواف (Ctrl+Z يعيدها)",
   "status.ungroupedMany": "تم فك تجميع المجموعات: {count}",
   "status.ungroupedAll": "تم فك تجميع كل المستويات، عدد الأجزاء: {count}",
-  "status.exactSketchCreated": "تم إنشاء رسم تخطيطي دقيق عند ارتفاع 10 مم",
+  "status.exactSketchCreated": "تم إنشاء جسم من الرسم التخطيطي بارتفاع {height}. يمكنك تغيير ارتفاعه في الخصائص.",
   "status.groupedHoleConsumed": "تم التجميع: الثقب أزال الجسم الصلب بالكامل",
   "status.intersectionEmpty": "التقاطع فارغ",
   "status.mcpBooleanCut": "اكتمل القطع (Boolean) بواسطة MCP",

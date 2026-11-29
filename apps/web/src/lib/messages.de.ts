@@ -2943,7 +2943,7 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "status.ungroupedEdgesTakenBack": "Aufgelöst, nachdem die Kantenmerkmale zurückgenommen wurden (Strg+Z holt sie zurück)",
   "status.ungroupedMany": "{count} Gruppen aufgelöst",
   "status.ungroupedAll": "Alle Ebenen aufgelöst, Teile: {count}",
-  "status.exactSketchCreated": "Exakte Skizze in 10 mm Höhe erzeugt",
+  "status.exactSketchCreated": "Skizzenkörper mit {height} Höhe erzeugt. Die Höhe änderst du in den Eigenschaften.",
   "status.groupedHoleConsumed": "Gruppiert: Die Aussparung hat den Körper aufgezehrt",
   "status.intersectionEmpty": "Die Schnittmenge ist leer",
   "status.mcpBooleanCut": "MCP-Schnitt abgeschlossen",

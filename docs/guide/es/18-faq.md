@@ -278,6 +278,12 @@ Más información: [Mirar atrás: la vista del historial](chapter:select-and-arr
 
 Más información: [Colocar y ajustar formas](chapter:shapes#anadir-una-forma)
 
+### ¿Qué altura tiene un cuerpo hecho a partir de un boceto y cómo la cambio?
+
+No hay un paso aparte para estirar el contorno hacia arriba. {{ui:sketch.extrude}} solo indica en qué se convertirá el contorno, y {{ui:sketch.finishSketch}} crea entonces el cuerpo con 10 mm de altura. Selecciónalo y cambia {{ui:prop.height}} en sus propiedades, como con cualquier otra forma.
+
+Más información: [Convertirlo en un cuerpo](chapter:sketches#convertirlo-en-un-cuerpo)
+
 ## Impresión y exportación
 
 ### STL, 3MF, OBJ o STEP: ¿cuál elijo?

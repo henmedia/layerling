@@ -2930,7 +2930,7 @@ export const MESSAGES_FR: Partial<Record<MessageKey, string>> = {
   "status.ungroupedEdgesTakenBack": "Groupe dissocié après avoir annulé les arrondis et chanfreins (Ctrl+Z les rétablit)",
   "status.ungroupedMany": "{count} groupes dégroupés",
   "status.ungroupedAll": "Tous les niveaux dissociés, pièces : {count}",
-  "status.exactSketchCreated": "Croquis exact créé à 10 mm de hauteur",
+  "status.exactSketchCreated": "Corps créé à partir du croquis, haut de {height}. Vous pouvez changer sa hauteur dans les propriétés.",
   "status.groupedHoleConsumed": "Groupé : trou consommé solide",
   "status.intersectionEmpty": "L'intersection est vide",
   "status.mcpBooleanCut": "Coupe booléenne MCP terminée",

@@ -278,6 +278,12 @@ Več: [Pogled nazaj: pogled zgodovine](chapter:izbiranje-in-razporejanje#pogled-
 
 Več: [Postavljanje in nastavljanje oblik](chapter:oblike#dodaj-obliko)
 
+### Kako visoko je telo iz skice in kako to spremenim?
+
+Posebnega koraka za vlečenje obrisa navzgor ni. {{ui:sketch.extrude}} določi le, kaj bo nastalo iz obrisa, {{ui:sketch.finishSketch}} pa nato naredi 10 mm visoko telo. Izberi ga in v lastnostih spremeni {{ui:prop.height}}, kot pri vsaki drugi obliki.
+
+Več: [Iz tega narediti telo](chapter:skice#iz-tega-narediti-telo)
+
 ## Tiskanje in izvoz
 
 ### STL, 3MF, OBJ ali STEP: kaj izbrati?

@@ -2937,7 +2937,7 @@ export const MESSAGES_RU: Partial<Record<MessageKey, string>> = {
   "status.ungroupedEdgesTakenBack": "Группа разгруппирована после отмены обработки рёбер (Ctrl+Z вернёт её)",
   "status.ungroupedMany": "Разгруппировано групп: {count}",
   "status.ungroupedAll": "Разгруппированы все уровни, деталей: {count}",
-  "status.exactSketchCreated": "Точный эскиз создан на высоте 10 мм",
+  "status.exactSketchCreated": "Из эскиза создано тело высотой {height}. Высоту можно изменить в свойствах.",
   "status.groupedHoleConsumed": "Сгруппировано: отверстие поглотило тело",
   "status.intersectionEmpty": "Пересечение пусто",
   "status.mcpBooleanCut": "Булево вычитание через MCP выполнено",

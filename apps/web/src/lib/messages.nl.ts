@@ -2943,7 +2943,7 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "status.ungroupedEdgesTakenBack": "Opgeheven nadat de randbewerkingen zijn teruggenomen (Ctrl+Z haalt ze terug)",
   "status.ungroupedMany": "{count} groepen opgeheven",
   "status.ungroupedAll": "Alle niveaus opgeheven, onderdelen: {count}",
-  "status.exactSketchCreated": "Exacte schets gemaakt op 10 mm hoogte",
+  "status.exactSketchCreated": "Lichaam uit de schets gemaakt, {height} hoog. De hoogte pas je aan bij de eigenschappen.",
   "status.groupedHoleConsumed": "Gegroepeerd: gat heeft het massieve lichaam weggesneden",
   "status.intersectionEmpty": "Doorsnijding is leeg",
   "status.mcpBooleanCut": "MCP-booleaanse uitsnijding voltooid",

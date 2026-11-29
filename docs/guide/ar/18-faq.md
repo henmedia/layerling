@@ -278,6 +278,12 @@ Chrome وEdge وFirefox وSafari، على كمبيوتر أو جهاز لوحي 
 
 للمزيد: [وضع الأشكال وضبطها](chapter:shapes#adding-a-shape)
 
+### ما ارتفاع الجسم الناتج عن رسم تخطيطي، وكيف أغيّره؟
+
+لا توجد خطوة منفصلة لسحب المحيط إلى الأعلى. يحدد {{ui:sketch.extrude}} فقط ما سيصبح عليه المحيط، ثم يبني {{ui:sketch.finishSketch}} الجسم بارتفاع 10 مم. حدّده وغيّر {{ui:prop.height}} في خصائصه، كما في أي شكل آخر.
+
+للمزيد: [صنع جسم منه](chapter:sketches#making-a-body-from-it)
+
 ## الطباعة والتصدير
 
 ### STL أم 3MF أم OBJ أم STEP: أيها أختار؟

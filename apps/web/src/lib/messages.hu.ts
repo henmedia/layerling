@@ -2438,7 +2438,7 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "status.ungroupedEdgesTakenBack": "A csoport feloldva, miután az élmunkákat visszavontuk (a Ctrl+Z visszahozza őket)",
   "status.ungroupedMany": "{count} csoport felbontva",
   "status.ungroupedAll": "Minden szint felbontva, részek: {count}",
-  "status.exactSketchCreated": "Pontos vázlat létrehozva 10 mm magasságban",
+  "status.exactSketchCreated": "A vázlatból {height} magas test készült. A magasságot a tulajdonságoknál módosíthatod.",
   "status.groupedHoleConsumed": "Csoportosítva: a lyuk elfogyasztotta a tömör testet",
   "status.intersectionEmpty": "A metszet üres",
   "status.mcpBooleanCut": "Az MCP logikai kivonása kész",

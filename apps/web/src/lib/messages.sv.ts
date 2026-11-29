@@ -3015,7 +3015,7 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "status.ungroupedEdgesTakenBack": "Delade upp gruppen efter att kantbearbetningarna tagits tillbaka (Ctrl+Z hämtar dem igen)",
   "status.ungroupedMany": "Delade upp {count} grupper",
   "status.ungroupedAll": "Alla nivåer uppdelade, delar: {count}",
-  "status.exactSketchCreated": "Exakt skiss skapad på 10 mm höjd",
+  "status.exactSketchCreated": "Kropp skapad från skissen, {height} hög. Höjden ändrar du bland egenskaperna.",
   "status.groupedHoleConsumed": "Grupperad: hålet tog bort hela soliden",
   "status.intersectionEmpty": "Snittet är tomt",
   "status.mcpBooleanCut": "MCP booleskt snitt slutfört",

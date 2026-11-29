@@ -278,6 +278,12 @@ Mehr dazu: [Zurückschauen: die Verlaufsansicht](chapter:auswaehlen-und-anordnen
 
 Mehr dazu: [Formen setzen und einstellen](chapter:formen#eine-form-hinzufuegen)
 
+### Wie hoch wird ein Körper aus einer Skizze, und wie ändere ich das?
+
+Einen eigenen Schritt zum Hochziehen gibt es nicht. {{ui:sketch.extrude}} legt nur fest, was aus dem Umriss wird, und {{ui:sketch.finishSketch}} baut den Körper dann 10 mm hoch. Wähle ihn aus und ändere in seinen Eigenschaften {{ui:prop.height}}, wie bei jeder anderen Form.
+
+Mehr dazu: [Ein Körper daraus machen](chapter:skizzen#ein-koerper-daraus-machen)
+
 ## Drucken und Export
 
 ### STL, 3MF, OBJ oder STEP: Was nehme ich?

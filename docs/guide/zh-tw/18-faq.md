@@ -278,6 +278,12 @@ STL、OBJ 和 3MF 只帶來三角形，而邊緣工具只能處理最多 4,000 �
 
 更多：[放置與調整形狀](chapter:shapes#adding-a-shape)
 
+### 由草圖產生的實體有多高，要怎麼修改？
+
+沒有另外把輪廓向上拉伸的步驟。{{ui:sketch.extrude}}只決定輪廓會變成什麼，接著{{ui:sketch.finishSketch}}會建立高 10 mm 的實體。選取它，在屬性中修改{{ui:prop.height}}，和其他形狀一樣。
+
+更多：[用它生成實體](chapter:sketches#making-a-body-from-it)
+
 ## 列印與匯出
 
 ### STL、3MF、OBJ 還是 STEP：該選哪一個？

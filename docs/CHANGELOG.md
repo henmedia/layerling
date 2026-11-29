@@ -29,6 +29,7 @@ code still carries it - so a lower number further down is older, not newer.
 
 ### Fixes
 
+- **A new sketch body says where its height is changed (Discussion #2246, reported by @BigToyBox):** Finish sketch builds the body 10 mm tall, and it was not apparent how to extrude the outline: the status only said that an exact sketch had been created at 10 mm height. It now says how tall the body is, in the design's unit, and that the height is changed in the properties (all interface languages). A sketch body the AI makes with a height of its own names that height, not 10 mm. New FAQ question about the height of a sketch body in 18 languages.
 - **A cylinder's handles frame its Diameter (Discussion #2245, reported by @MartinShake):** the orange frame for the field a handle changes looked for a field called Length or Width, which a cylinder, a vase and a round tube do not have: their corner and edge handles framed nothing, and a click on an edge put the cursor nowhere. They now frame and focus the Diameter. On a body turned by right angles the frame went to the wrong field as well, because the fields are renamed by the way they run there: a box laid on its side framed its own Length when the top handle changed the field now called Height. The frame now follows the direction each field runs in, so it is always on the value the handle changes; on a lying cylinder the handle on top frames the Diameter and the edge along it the length.
 
 ## 1.183.0

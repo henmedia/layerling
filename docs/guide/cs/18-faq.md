@@ -278,6 +278,12 @@ Více: [Prohlížení historie](chapter:select-and-arrange#prohlizeni-historie)
 
 Více: [Vkládání a úpravy tvarů](chapter:shapes#pridani-tvaru)
 
+### Jak vysoké je těleso z náčrtu a jak to změním?
+
+Samostatný krok pro vytažení obrysu nahoru neexistuje. {{ui:sketch.extrude}} jen určuje, co z obrysu bude, a {{ui:sketch.finishSketch}} pak vytvoří těleso vysoké 10 mm. Vyberte ho a ve vlastnostech změňte {{ui:prop.height}}, jako u každého jiného tvaru.
+
+Více: [Vytvoření tělesa](chapter:sketches#vytvoreni-telesa)
+
 ## Tisk a export
 
 ### STL, 3MF, OBJ, nebo STEP: co zvolit?

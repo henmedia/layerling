@@ -278,6 +278,12 @@ Per saperne di più: [Rivedere la cronologia](chapter:select-and-arrange#riveder
 
 Per saperne di più: [Inserire e modificare le forme](chapter:shapes#aggiungere-una-forma)
 
+### Quanto è alto un corpo ricavato da uno schizzo, e come lo cambio?
+
+Non c'è un passaggio a parte per tirare su il contorno. {{ui:sketch.extrude}} stabilisce solo che cosa diventa il contorno, poi {{ui:sketch.finishSketch}} crea il corpo alto 10 mm. Selezionalo e cambia {{ui:prop.height}} nelle sue proprietà, come per qualsiasi altra forma.
+
+Per saperne di più: [Trasformare lo schizzo in un corpo](chapter:sketches#trasformare-lo-schizzo-in-un-corpo)
+
 ## Stampa ed esportazione
 
 ### STL, 3MF, OBJ o STEP: quale scelgo?

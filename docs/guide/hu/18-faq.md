@@ -278,6 +278,12 @@ Az {{ui:editor.tool.align}} az alakzatot körülvevő keret szerint igazít köz
 
 Bővebben: [Alakzatok elhelyezése és beállítása](chapter:shapes#alakzat-hozzaadasa)
 
+### Milyen magas a vázlatból készült test, és hogyan változtathatom meg?
+
+Nincs külön lépés a körvonal felhúzására. A {{ui:sketch.extrude}} csak azt adja meg, mi lesz a körvonalból, majd a {{ui:sketch.finishSketch}} 10 mm magas testet épít. Jelöld ki, és módosítsd a tulajdonságai között ezt: {{ui:prop.height}}, mint bármely más alakzatnál.
+
+Bővebben: [Test készítése belőle](chapter:sketches#test-keszitese-belole)
+
 ## Nyomtatás és exportálás
 
 ### STL, 3MF, OBJ vagy STEP: melyiket válasszam?

@@ -3480,7 +3480,7 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "status.ungroupedEdgesTakenBack": "Gruppen er opløst efter at kantbehandlingerne er taget tilbage (Ctrl+Z henter dem igen)",
   "status.ungroupedMany": "Opdelte {count} grupper",
   "status.ungroupedAll": "Alle niveauer opdelt, dele: {count}",
-  "status.exactSketchCreated": "Eksakt skitse oprettet ved 10 mm højde",
+  "status.exactSketchCreated": "Legeme fra skitsen oprettet med højden {height}. Højden ændrer du under egenskaberne.",
   "status.groupedHoleConsumed": "Grupperet: hul forbrugt solid",
   "status.intersectionEmpty": "Fælles er tom",
   "status.mcpBooleanCut": "MCP boolsk snit færdigt",

@@ -278,6 +278,12 @@ Mais informações: [Olhar para trás: a vista do histórico](chapter:select-and
 
 Mais informações: [Formas](chapter:shapes#adding-a-shape)
 
+### Que altura tem um corpo feito a partir de um esboço, e como a altero?
+
+Não há um passo à parte para puxar o contorno para cima. {{ui:sketch.extrude}} define apenas em que se transforma o contorno, e {{ui:sketch.finishSketch}} cria então o corpo com 10 mm de altura. Selecione-o e altere {{ui:prop.height}} nas propriedades, como em qualquer outra forma.
+
+Mais informações: [Esboços](chapter:sketches#making-a-body-from-it)
+
 ## Impressão e exportação
 
 ### STL, 3MF, OBJ ou STEP: qual escolho?

@@ -2817,7 +2817,7 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "status.ungroupedEdgesTakenBack": "エッジの処理を元に戻してから、グループ解除しました（Ctrl+Zでもどせます）",
   "status.ungroupedMany": "グループを{count}個解除しました",
   "status.ungroupedAll": "すべての階層を解除しました（部品: {count}）",
-  "status.exactSketchCreated": "高さ10 mmの正確なスケッチを作成しました",
+  "status.exactSketchCreated": "高さ{height}のボディをスケッチから作成しました。高さはプロパティで変更できます。",
   "status.groupedHoleConsumed": "グループ化: 穴がソリッドを全部けずって、ソリッドがなくなりました",
   "status.intersectionEmpty": "交差部分が空です",
   "status.mcpBooleanCut": "MCPのブーリアン切り抜きが終わりました",

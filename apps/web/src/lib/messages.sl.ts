@@ -2032,7 +2032,7 @@ export const MESSAGES_SL: Partial<Record<MessageKey, string>> = {
   "status.ungroupedEdgesTakenBack": "Skupina razdružena, potem ko so bile obdelave robov razveljavljene (Ctrl+Z jih vrne)",
   "status.ungroupedMany": "Razdruženih skupin: {count}",
   "status.ungroupedAll": "Vse ravni razdružene, delov: {count}",
-  "status.exactSketchCreated": "Natančna skica ustvarjena na višini 10 mm",
+  "status.exactSketchCreated": "Iz skice je nastalo telo, visoko {height}. Višino spremeniš v lastnostih.",
   "status.groupedHoleConsumed": "Združeno: luknja je odstranila trdno telo",
   "status.intersectionEmpty": "Presek je prazen",
   "status.mcpBooleanCut": "MCP je končal logični odrez",

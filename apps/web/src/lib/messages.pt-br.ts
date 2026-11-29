@@ -4543,7 +4543,7 @@ export const MESSAGES_PT_BR: Partial<Record<MessageKey, string>> = {
   "status.ungroupedEdgesTakenBack": "Desagrupado depois de desfazer os tratamentos de aresta (Ctrl+Z os traz de volta)",
   "status.ungroupedMany": "{count} grupos desagrupados",
   "status.ungroupedAll": "Todos os níveis desagrupados, peças: {count}",
-  "status.exactSketchCreated": "Esboço exato criado a 10 mm de altura",
+  "status.exactSketchCreated": "Corpo criado a partir do esboço com {height} de altura. Você pode mudar a altura nas propriedades.",
   "status.groupedHoleConsumed": "Agrupado: o buraco consumiu o sólido",
   "status.intersectionEmpty": "A interseção está vazia",
   "status.mcpBooleanCut": "Corte booleano do MCP concluído",

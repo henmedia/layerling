@@ -278,6 +278,12 @@ STL、OBJ 和 3MF 只带来三角形，而边缘工具只能处理最多 4,000 �
 
 更多：[放置与调整形状](chapter:shapes#adding-a-shape)
 
+### 由草图生成的实体有多高，怎样修改？
+
+没有单独把轮廓向上拉伸的步骤。{{ui:sketch.extrude}}只决定轮廓会变成什么，随后{{ui:sketch.finishSketch}}会生成高 10 mm 的实体。选中它，在属性中修改{{ui:prop.height}}，和其他形状一样。
+
+更多：[用它生成实体](chapter:sketches#making-a-body-from-it)
+
 ## 打印与导出
 
 ### STL、3MF、OBJ 还是 STEP：该选哪个？

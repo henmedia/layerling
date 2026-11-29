@@ -278,6 +278,12 @@ More: [Looking back: the history view](chapter:select-and-arrange#looking-back-t
 
 More: [Placing and adjusting shapes](chapter:shapes#adding-a-shape)
 
+### How tall is a body from a sketch, and how do I change that?
+
+There is no separate step for pulling the outline up. {{ui:sketch.extrude}} only says what the outline becomes, and {{ui:sketch.finishSketch}} then builds the body 10 mm tall. Select it and change {{ui:prop.height}} in its properties, as with any other shape.
+
+More: [Making a body from it](chapter:sketches#making-a-body-from-it)
+
 ## Printing and export
 
 ### STL, 3MF, OBJ or STEP: which one?

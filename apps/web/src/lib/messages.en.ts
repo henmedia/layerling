@@ -2944,7 +2944,7 @@ export const MESSAGES_EN = {
   "status.ungroupedEdgesTakenBack": "Ungrouped after taking back the edge features (Ctrl+Z brings them back)",
   "status.ungroupedMany": "Ungrouped {count} groups",
   "status.ungroupedAll": "Ungrouped all levels, parts: {count}",
-  "status.exactSketchCreated": "Exact sketch created at 10 mm height",
+  "status.exactSketchCreated": "Sketch body created, {height} tall. You can change its height in the properties.",
   "status.groupedHoleConsumed": "Grouped: hole consumed solid",
   "status.intersectionEmpty": "Intersection is empty",
   "status.mcpBooleanCut": "MCP boolean cut complete",

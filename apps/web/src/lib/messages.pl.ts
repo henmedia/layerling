@@ -2909,7 +2909,7 @@ export const MESSAGES_PL: Partial<Record<MessageKey, string>> = {
   "status.ungroupedEdgesTakenBack": "Grupa rozdzielona po cofnięciu obróbki krawędzi (Ctrl+Z ją przywraca)",
   "status.ungroupedMany": "Rozgrupowano grupy: {count}",
   "status.ungroupedAll": "Rozgrupowano wszystkie poziomy, części: {count}",
-  "status.exactSketchCreated": "Utworzono dokładny szkic o wysokości 10 mm",
+  "status.exactSketchCreated": "Utworzono bryłę ze szkicu o wysokości {height}. Wysokość zmienisz we właściwościach.",
   "status.groupedHoleConsumed": "Zgrupowano: otwór pochłonął bryłę",
   "status.intersectionEmpty": "Część wspólna jest pusta",
   "status.mcpBooleanCut": "MCP zakończył cięcie logiczne",

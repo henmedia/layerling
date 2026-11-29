@@ -278,6 +278,12 @@ Pour en savoir plus : [Rétrospective : la vue historique](chapter:select-and-a
 
 Pour en savoir plus : [Placer et ajuster les formes](chapter:shapes#ajouter-une-forme)
 
+### Quelle est la hauteur d'un corps issu d'un croquis, et comment la changer ?
+
+Il n'y a pas d'étape à part pour tirer le contour vers le haut. {{ui:sketch.extrude}} indique seulement ce que devient le contour, puis {{ui:sketch.finishSketch}} crée le corps avec 10 mm de hauteur. Sélectionnez-le et changez {{ui:prop.height}} dans ses propriétés, comme pour toute autre forme.
+
+Pour en savoir plus : [En faire un corps](chapter:sketches#en-faire-un-corps)
+
 ## Impression et export
 
 ### STL, 3MF, OBJ ou STEP : lequel choisir ?

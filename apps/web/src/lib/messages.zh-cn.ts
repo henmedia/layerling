@@ -2896,7 +2896,7 @@ export const MESSAGES_ZH_CN: Partial<Record<MessageKey, string>> = {
   "status.ungroupedEdgesTakenBack": "已取消分组，边特征已收回（Ctrl+Z 可恢复）",
   "status.ungroupedMany": "已取消分组（{count} 个）",
   "status.ungroupedAll": "已取消所有层级的分组，部件：{count}",
-  "status.exactSketchCreated": "已在 10 mm 高度创建精确草图",
+  "status.exactSketchCreated": "已由草图创建高 {height} 的实体。可在属性中修改高度。",
   "status.groupedHoleConsumed": "已分组：孔已从实体中挖去材料",
   "status.intersectionEmpty": "交集为空",
   "status.mcpBooleanCut": "MCP 布尔切割完成",

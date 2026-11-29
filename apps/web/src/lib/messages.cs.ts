@@ -3030,7 +3030,7 @@ export const MESSAGES_CS: Record<MessageKey, string> = {
   "status.ungroupedEdgesTakenBack": "Skupina rozpuštěna po vrácení úprav hran (Ctrl+Z je vrátí)",
   "status.ungroupedMany": "Rozdělená sloučení: {count}",
   "status.ungroupedAll": "Všechny úrovně rozděleny, částí: {count}",
-  "status.exactSketchCreated": "Vytvořeno přesné těleso z náčrtu s výškou 10 mm",
+  "status.exactSketchCreated": "Těleso z náčrtu vytvořeno s výškou {height}. Výšku změníte ve vlastnostech.",
   "status.groupedHoleConsumed": "Sloučeno: výřez odstranil celé plné těleso",
   "status.intersectionEmpty": "Průnik je prázdný",
   "status.mcpBooleanCut": "MCP dokončilo odečtení těles",

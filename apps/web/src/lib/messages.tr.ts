@@ -1780,7 +1780,7 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "status.ungroupedOne": "1 grup çözüldü",
   "status.ungroupedMany": "{count} grup çözüldü",
   "status.ungroupedAll": "Tüm düzeyler çözüldü, parça: {count}",
-  "status.exactSketchCreated": "10 mm yükseklikte tam eskiz oluşturuldu",
+  "status.exactSketchCreated": "Eskizden {height} yüksekliğinde bir gövde oluşturuldu. Yüksekliği özelliklerden değiştirebilirsiniz.",
   "status.groupedHoleConsumed": "Gruplandı: delik katıyı tamamen yok etti",
   "status.intersectionEmpty": "Kesişim boş",
   "status.mcpBooleanCut": "MCP boolean kesimi tamamlandı",

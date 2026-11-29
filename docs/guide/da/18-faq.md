@@ -278,6 +278,12 @@ Mere: [Se tilbage: historikvisningen](chapter:select-and-arrange#se-tilbage-hist
 
 Mere: [Placering og justering af former](chapter:shapes#tilf-j-en-form)
 
+### Hvor højt bliver et legeme fra en skitse, og hvordan ændrer jeg det?
+
+Der er ikke et særskilt trin, hvor man trækker omridset op. {{ui:sketch.extrude}} bestemmer kun, hvad omridset bliver til, og {{ui:sketch.finishSketch}} bygger så legemet 10 mm højt. Markér det, og ret {{ui:prop.height}} under dets egenskaber, som ved enhver anden form.
+
+Mere: [Lav en form af det](chapter:sketches#lav-en-form-af-det)
+
 ## Print og eksport
 
 ### STL, 3MF, OBJ eller STEP: hvilken skal jeg vælge?

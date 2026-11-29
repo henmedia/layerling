@@ -3009,7 +3009,7 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "status.ungroupedEdgesTakenBack": "Gruppo separato dopo aver annullato le lavorazioni dei bordi (Ctrl+Z le ripristina)",
   "status.ungroupedMany": "Separati {count} gruppi",
   "status.ungroupedAll": "Separati tutti i livelli, parti: {count}",
-  "status.exactSketchCreated": "Schizzo esatto creato con altezza di 10 mm",
+  "status.exactSketchCreated": "Corpo creato dallo schizzo, alto {height}. Puoi cambiarne l'altezza nelle proprietà.",
   "status.groupedHoleConsumed": "Raggruppamento eseguito: il foro ha assorbito il solido",
   "status.intersectionEmpty": "L'intersezione è vuota",
   "status.mcpBooleanCut": "Taglio booleano MCP completato",
