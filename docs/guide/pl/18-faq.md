@@ -160,13 +160,13 @@ Więcej: [Twoje projekty, twoja kopia](chapter:files-and-saving#twoje-projekty-t
 
 ### Mój projekt jest za duży, żeby go zapisać. Co teraz?
 
-Jego historia i siatki razem zajmują za dużo miejsca. Zanim layerling o tym powie, próbował już z mniejszą liczbą kroków historii. Usuń historię w widoku historii, uprość najcięższe zaimportowane siatki albo zapisz .lyl tylko z obecnym stanem.
+Jego historia i siatki razem zajmują za dużo miejsca. Zanim layerling o tym powie, próbował już z mniejszą liczbą kroków historii. Usuń historię w widoku historii, uprość najcięższe zaimportowane siatki albo zapisz .lyl tylko z obecnym stanem. Czerwona informacja w edytorze ma przycisk {{ui:historyView.delete}}, więc nie trzeba w tym celu otwierać widoku historii. Jeśli komunikat mówi, że jeden obiekt jest zbyt duży, to pojedyncza siatka lub zaimportowany plik jest większy, niż mieści plik projektu: wtedy to nie historia przeszkadza i pomaga tylko uproszczenie tej siatki albo usunięcie obiektu.
 
 Więcej: [Kopie zapasowe i przekazywanie](chapter:files-and-saving#kopie-zapasowe-i-przekazywanie) i [Upraszczanie zaimportowanej siatki](chapter:files-and-saving#upraszczanie-zaimportowanej-siatki)
 
 ### Przeglądarce zabrakło pamięci. Co pomaga?
 
-Dzieje się tak przy siatkach z milionami trójkątów, gdy jeden krok potrzebuje więcej pamięci, niż dostaje karta przeglądarki. Zmniejsz liczbę trójkątów w zaimportowanych siatkach za pomocą {{ui:editor.tool.simplify}}, zamknij inne karty i spróbuj ponownie. Jeśli dzieje się to przy zapisywaniu, pomaga też krótsza historia.
+Dzieje się tak przy siatkach z milionami trójkątów, gdy jeden krok potrzebuje więcej pamięci, niż dostaje karta przeglądarki. Zmniejsz liczbę trójkątów w zaimportowanych siatkach za pomocą {{ui:editor.tool.simplify}}, zamknij inne karty i spróbuj ponownie. Jeśli dzieje się to przy zapisywaniu, pomaga też krótsza historia. Czerwona informacja w edytorze oferuje do tego {{ui:historyView.delete}}.
 
 Więcej: [Duże siatki](chapter:files-and-saving#duze-siatki)
 

@@ -5998,6 +5998,7 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "notice.projectShapesLoadFailed": "デザインのシェイプを読みこめませんでした",
   "notice.projectShapesSaveFailed": "デザインのシェイプを保存できませんでした",
   "error.projectTooLarge": "このデザインは大きすぎて保存できません。履歴とメッシュが場所を取りすぎています。「履歴」で履歴を削除するか、いちばん重いボディを簡略化してください。",
+  "error.projectPartTooLarge": "このデザインのオブジェクトの 1 つが大きすぎて保存できません。1 つのメッシュ、そのエッジ、またはインポートしたファイルが、プロジェクトファイルに入る大きさを超えています。「メッシュを簡略化」でそのメッシュを軽くするか、オブジェクトを取り除いてください。履歴を削除しても解決しません。",
   "error.storageFull": "このデザインを保存する場所が、ブラウザーに残っていません。「履歴」で履歴を削除するか、いらないデザインを消すか、先にバックアップしてください。",
   "notice.projectShapesSaveFailedWhy": "デザインのシェイプを保存できませんでした: {reason}",
   "notice.designNotSavedTitle": "このデザインは保存されていません",

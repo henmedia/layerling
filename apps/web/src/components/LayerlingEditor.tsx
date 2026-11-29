@@ -202,7 +202,7 @@ import { HISTORY_PAGE_STEPS } from "@/lib/historyStepping";
 import { historyViewMcpCommand } from "./workplane/historyViewMcp";
 import { attachmentsFingerprint } from "@/lib/projectAttachments";
 import { ATTACHMENT_MCP_READ_ACTIONS, attachmentMcpCommand, attachmentMcpList } from "@/lib/projectAttachmentsMcp";
-import { appendEditorHistorySnapshot, boundedEditorHistoryState, continuesKeyRun, type KeyRun, editorHistoryBranch, editorHistoryEntry, editorHistoryForExport, historyStateAt, historyWithUnfinishedState, hydrateEditorHistoryState, notesForHistoryIndex, projectSceneFingerprint, projectShapesFingerprint, workplaneForHistoryIndex, type EditorHistoryEntry, type EditorHistoryState } from "@/lib/editorHistory";
+import { appendEditorHistorySnapshot, boundedEditorHistoryState, canonicalShapeList, continuesKeyRun, type KeyRun, editorHistoryBranch, editorHistoryEntry, editorHistoryForExport, historyStateAt, historyWithUnfinishedState, hydrateEditorHistoryState, notesForHistoryIndex, projectSceneFingerprint, projectShapesFingerprint, workplaneForHistoryIndex, type EditorHistoryEntry, type EditorHistoryState } from "@/lib/editorHistory";
 import { deleteHistoryEntries, formatHistoryBytes, historyFreedBytes, historyIndexAfterDelete } from "@/lib/historyStepSizes";
 import { snapShapeFootprintToVisibleGrid, visibleGridStep } from "@/lib/gridSnap";
 import { composedShapeRotation, geometryRotationDegreesForShortcut, geometryRotationDelta, rotatedGeometryShapePatch } from "@/lib/geometryRotation";
@@ -211,7 +211,7 @@ import { createLocalId } from "@/lib/localIds";
 import { canEditGroupAtLevel, mcpOpenGroupSummary, openGroupLevelsStillOpen, trackOpenGroupLevels, type OpenGroupLevel } from "@/lib/openGroupParts";
 import type { TapeMeasurementsAnswer, TapeMeasurementsRequest } from "@/lib/tapeLengthEdit";
 import { exportNameAsksForNewFile, plateExportName, projectExportFileName } from "@/lib/exportNames";
-import { exportMeshesToObj } from "@/lib/objExport";
+import { exportMeshesToObjBytes } from "@/lib/objExport";
 import { useEditorNotice } from "@/components/workplane/useEditorNotice";
 import { rotateSketchPoints, selectedClosedSketchPoints } from "@/lib/sketchRotation";
 import { PROJECT_THUMBNAIL_IDLE_MS, projectThumbnailSceneChanged, type ProjectThumbnailSceneKey } from "@/lib/projectThumbnail";
@@ -221,6 +221,7 @@ import { normalizeCoveLand, normalizeCoveRadius } from "@/lib/coveGeometry";
 import { normalizeSlotEndRatio } from "@/lib/slotGeometry";
 import { importFailureReason, importFailureSummary, importModelFiles } from "@/lib/modelImport";
 import { dedupeProjectAssets } from "@/lib/projectAssets";
+import { keepReferencedProjectAssets } from "@/lib/projectAssetPruning";
 import { useCustomShapes } from "@/lib/useCustomShapes";
 import { packBackup } from "@/lib/projectBackup";
 import { MyShapesSection } from "@/components/workplane/MyShapesSection";
@@ -241,7 +242,7 @@ import { exportLylProject, LYL_CREATED_WITH_VERSION, LYL_MEDIA_TYPE, lylThumbnai
 import { projectThumbnailPngBytes } from "@/lib/backupDownload";
 import { isBuildMessage, reportWorkerBuild } from "@/lib/buildStamp";
 import { createKernelGate, isKernelStatusMessage, warmKernelMessage, type KernelGate } from "@/lib/cadKernelGate";
-import { saveWithLessHistoryIfNeeded } from "@/lib/historyTrim";
+import { saveWithLessHistoryIfNeeded, serverSaveRetryDelay } from "@/lib/historyTrim";
 import { dropEmptyFile, ensureLylFileWritable, forgetExportFile, forgetLylFile, isSlicerExportFormat, linkedExportFile, linkedLylFile, lylFileAccessSupported, pickExportFileToSave, pickLylFileToOpen, pickLylFileToSave, rememberExportFile, rememberLylFile, writeLylFile, type LylFileHandle } from "@/lib/lylFileAccess";
 import { addFileBackup, allowBackupFolder, allowBackupFolderForSave, fileBackupsOfDesign, listFileBackups, OPEN_FILE_BACKUPS_EVENT, readFileBackupBytes, readFileBackupSettings } from "@/lib/fileBackups";
 import { backupFileBeforeOverwrite, takeEditorBackupReminder } from "@/components/workplane/fileBackupEditor";
@@ -3805,6 +3806,8 @@ export function LayerlingEditor({
   const placeFanRef = useRef<((point?: PlacementPoint, onFace?: PlacementWorkplane) => Promise<void>) | null>(null);
   const notesRef = useRef(notes);
   const projectAssetsRef = useRef(projectAssets);
+  /** The imported files a state of this design has named so far (projectAssetPruning.ts). */
+  const namedProjectAssetsRef = useRef(new Set<string>());
   const projectAttachmentsRef = useRef(projectAttachments);
   const selectedIdsRef = useRef(selectedIds);
   const workspaceSettingsRef = useRef(workspaceSettings);
@@ -5355,6 +5358,12 @@ export function LayerlingEditor({
       lastProjectShapesSyncRef.current = serialized;
       lastProjectShapesEchoRef.current = serialized;
       const stored = historyToStore(canonicalNext, serialized);
+      // A file no body and no history step names any more leaves memory too; a save has left it out all along.
+      const neededAssets = keepReferencedProjectAssets(projectAssetsRef.current, [canonicalNext, ...historyRef.current.map((entry) => entry.shapes)], namedProjectAssetsRef.current);
+      if (neededAssets !== projectAssetsRef.current) {
+        projectAssetsRef.current = neededAssets;
+        setProjectAssets(neededAssets);
+      }
       onProjectShapesChange({
         projectId,
         shapes: canonicalNext,
@@ -5422,7 +5431,7 @@ export function LayerlingEditor({
         heldProjectSyncTimerRef.current = window.setTimeout(flushHeldProjectShapes, PROJECT_SYNC_HELD_MAX_MS);
         return;
       }
-      const canonicalNext = nextShapes.map(canonicalizeShape);
+      const canonicalNext = canonicalShapeList(nextShapes);
       const serialized = projectShapesFingerprint(canonicalNext);
       if (!force && lastProjectShapesSyncRef.current === serialized) {
         return;
@@ -5666,7 +5675,8 @@ export function LayerlingEditor({
         setNotice(t("status.historyViewBlocksEdits"));
         return;
       }
-      const canonicalNext = next.map(canonicalizeShape);
+      // A list of its own, as before, so the editor draws again even when the same list is committed twice.
+      const canonicalNext = canonicalShapeList(next.slice());
       // Lock shape (#1277): whatever tool got this far, a part of locked shape keeps its size, name and parts.
       if (!openGroupTransitionRef.current) {
         const held = shapeLockBroken(shapesRef.current, canonicalNext);
@@ -7128,6 +7138,7 @@ export function LayerlingEditor({
       lastProjectShapesEchoRef.current = null;
       const nextAssets = dedupeProjectAssets(initialAssets);
       projectAssetsRef.current = nextAssets;
+      namedProjectAssetsRef.current = new Set();
       setProjectAssets(nextAssets);
       const nextAttachments = initialAttachments ?? NO_ATTACHMENTS;
       projectAttachmentsRef.current = nextAttachments;
@@ -7136,7 +7147,7 @@ export function LayerlingEditor({
       setPlacementElevation(nextPlacementElevation);
       setPlacementWorkplane(normalizePlacementWorkplane(initialPlacementWorkplane, nextPlacementElevation));
     }
-    const incoming = initialShapes.map(canonicalizeShape);
+    const incoming = canonicalShapeList(initialShapes);
     const incomingSerialized = projectShapesFingerprint(incoming);
     // The parent echoes shapes after a local save; rehydrating that echo can reset active transform state.
     if (!projectChanged && lastProjectShapesEchoRef.current !== null && incomingSerialized === lastProjectShapesEchoRef.current) {
@@ -15986,6 +15997,8 @@ export function LayerlingEditor({
    * Throws away every earlier step of the design: it keeps the state it has now, as its only one
    * (#246 - a file to share without its history, or a design to start the undo steps over).
    */
+  /** Whether the note "This design is not saved" is asking before it deletes the history. */
+  const [unsavedDeleteAsked, setUnsavedDeleteAsked] = useState(false);
   const clearHistory = useCallback(() => {
     if (projectInteractionActiveRef.current) {
       setNotice(t("status.finishBeforeHistory"));
@@ -20177,7 +20190,7 @@ export function LayerlingEditor({
           }));
           bytes = format === "3mf"
             ? await exportMeshesTo3mfAsync(bodies, { title: projectName, colorOrder: exportColorOrder(visible) })
-            : new TextEncoder().encode(exportMeshesToObj(bodies));
+            : exportMeshesToObjBytes(bodies);
         }
         let binary = "";
         for (let index = 0; index < bytes.length; index += 8192) binary += String.fromCharCode(...bytes.subarray(index, index + 8192));
@@ -20938,7 +20951,7 @@ export function LayerlingEditor({
           await writeExport(projectExportFileName(exportName, "3mf"), bytes, THREE_MF_MEDIA_TYPE);
         } else {
           const bodies = fertig.map((mesh, index) => ({ ...mesh, color: bodiesWritten[quellen[index]]?.color, faceColors: partFaceColors(mesh, quellen[index]) }));
-          await deliver(projectExportFileName(exportName, "obj"), exportMeshesToObj(bodies), "text/plain");
+          await deliver(projectExportFileName(exportName, "obj"), new Blob([exportMeshesToObjBytes(bodies) as BlobPart], { type: "text/plain" }), "text/plain");
         }
         // The file is written either way; the notice below only adds a caveat.
         setTopPanel(null);
@@ -21290,16 +21303,20 @@ export function LayerlingEditor({
     if (!snapshotProjectId) return;
     const storedHistory = historyToStore();
     const exportedHistory = editorHistoryForExport(storedHistory.entries, storedHistory.index, workspaceSettingsRef.current.historyLimit);
-    const bytes = await exportLylProject({
+    const extraFiles = lylThumbnailFiles(await projectThumbnailPngBytes(await capturedDesignPicture()));
+    // Too big with the whole history, or out of memory packing it: the snapshot keeps the newest steps that fit, as
+    // the copy in the browser does. It used to fail without a word, and was packed whole again every half minute.
+    const packed: { bytes?: Awaited<ReturnType<typeof exportLylProject>> } = {};
+    await saveWithLessHistoryIfNeeded(exportedHistory.entries, exportedHistory.index, (entries, index) => exportLylProject({
       projectId: snapshotProjectId,
       projectName,
       createdAt: projectCreatedAt,
       modifiedAt: Date.now(),
-      extraFiles: lylThumbnailFiles(await projectThumbnailPngBytes(await capturedDesignPicture())),
+      extraFiles,
       shapes: shapesRef.current,
       notes: notesRef.current,
-      history: exportedHistory.entries,
-      historyIndex: exportedHistory.index,
+      history: entries,
+      historyIndex: index,
       assets: projectAssetsRef.current,
       attachments: projectAttachmentsRef.current,
       workspace: workspaceSettingsRef.current,
@@ -21307,7 +21324,11 @@ export function LayerlingEditor({
       placementElevation,
       placementWorkplane,
       sketchPlacementWorkplane: placementWorkplane,
+    }), async (bytes) => {
+      packed.bytes = bytes;
     });
+    const bytes = packed.bytes;
+    if (!bytes) return;
     const result = await addFileBackup({ kind: "snapshot", bytes, projectId: snapshotProjectId, projectName });
     // The folder wants its permission again: asked once per session, with a button, since only a click may grant it.
     if (result.folder === "noPermission" && !backupFolderAskedRef.current) {
@@ -21346,7 +21367,11 @@ export function LayerlingEditor({
             snapshotSourceRef.current = source;
             snapshotAtRef.current = Date.now();
           })
-          .catch(() => undefined)
+          // A snapshot that cannot be made is not tried again every half minute - packing a heavy design that
+          // often is what makes it stutter - but when the next one is due.
+          .catch(() => {
+            snapshotAtRef.current = Date.now();
+          })
           .finally(() => {
             snapshotRunningRef.current = false;
           });
@@ -21469,6 +21494,8 @@ export function LayerlingEditor({
   const serverSavePendingRef = useRef(false);
   const serverSaveRunningRef = useRef(false);
   const serverSaveStoppedRef = useRef(false);
+  /** How many saves to the server failed in a row: each waits twice as long as the one before (serverSaveRetryDelay). */
+  const serverSaveFailuresRef = useRef(0);
   const serverSaveProjectRef = useRef<string | null>(null);
   /**
    * Der Stand, der auf dem Server liegt - daran haengt, ob es etwas zu tun gibt.
@@ -21512,16 +21539,20 @@ export function LayerlingEditor({
         return;
       }
       const exportedHistory = historyToStore();
-      const bytes = await exportLylProject({
+      const extraFiles = lylThumbnailFiles(await projectThumbnailPngBytes(thumbnailDataUrl));
+      // Too big with the whole history, or out of memory packing it: the newest steps that fit go to the server,
+      // as into the browser's copy and a saved file. Without this such a design was packed whole every five
+      // seconds, failed every time and never reached the server at all.
+      const { historyTrimmed } = await saveWithLessHistoryIfNeeded(exportedHistory.entries, exportedHistory.index, (entries, index) => exportLylProject({
         projectId: projectInfoRef.current.projectId,
         projectName,
         createdAt: projectCreatedAt,
         modifiedAt: Date.now(),
-        extraFiles: lylThumbnailFiles(await projectThumbnailPngBytes(thumbnailDataUrl)),
+        extraFiles,
         shapes: shapesRef.current,
         notes: notesRef.current,
-        history: exportedHistory.entries,
-        historyIndex: exportedHistory.index,
+        history: entries,
+        historyIndex: index,
         assets: projectAssetsRef.current,
         attachments: projectAttachmentsRef.current,
         workspace: workspaceSettingsRef.current,
@@ -21529,9 +21560,13 @@ export function LayerlingEditor({
         placementElevation,
         placementWorkplane,
         sketchPlacementWorkplane: placementWorkplane,
+      }), async (bytes) => {
+        await onSaveSharedProject({ exportName: projectName, bytes, thumbnailDataUrl, targetFileName: serverFileName });
       });
-      await onSaveSharedProject({ exportName: projectName, bytes, thumbnailDataUrl, targetFileName: serverFileName });
-      setNotice(t("status.serverSaved"));
+      serverSaveFailuresRef.current = 0;
+      setNotice(historyTrimmed
+        ? `${t("status.serverSaved")} ${t("status.savedWithLessHistory", { kept: historyTrimmed.kept, total: historyTrimmed.total })}`
+        : t("status.serverSaved"), Boolean(historyTrimmed));
     } catch (error) {
       const conflict = Boolean((error as Error & { conflict?: boolean }).conflict);
       if (conflict) {
@@ -21541,8 +21576,11 @@ export function LayerlingEditor({
       } else {
         // A hiccup on the way, not a decision: keep the change pending and say
         // plainly what the server answered instead of falling silent.
+        // Tried again, each time after twice the wait (5 s, 10 s ... 5 min): a design that cannot be packed
+        // at all was packed every five seconds for as long as the editor stayed open.
         serverSavePendingRef.current = true;
-        scheduleServerSaveRetry(SERVER_SAVE_IDLE_MS);
+        serverSaveFailuresRef.current += 1;
+        scheduleServerSaveRetry(serverSaveRetryDelay(SERVER_SAVE_IDLE_MS, serverSaveFailuresRef.current));
         setNotice(error instanceof Error ? localizedError(error.message) : t("status.serverSaveRetry"));
       }
     } finally {
@@ -21574,6 +21612,8 @@ export function LayerlingEditor({
     if (fingerprint === serverSavedFingerprintRef.current?.fingerprint) return;
     serverSavedFingerprintRef.current = { projectId: projectId ?? null, fingerprint };
     serverSavePendingRef.current = true;
+    // A change is a new design to save: it is tried at once again, not after the wait of the last failure.
+    serverSaveFailuresRef.current = 0;
     if (serverSaveTimerRef.current !== null) window.clearTimeout(serverSaveTimerRef.current);
     serverSaveTimerRef.current = window.setTimeout(() => {
       serverSaveTimerRef.current = null;
@@ -23434,9 +23474,39 @@ export function LayerlingEditor({
             return <span>{shown} <NoticeHelpLink message={shown} /></span>;
           })()}
           {/* Lighter meshes help only where size or memory was the reason; a design of a few plates is refused all the same (#1639). */}
-          <span>{t(projectUnsaved.kind === "outOfMemory" || projectUnsaved.kind === "tooLarge" ? "notice.designNotSavedHint" : "notice.designNotSavedHintCopy")}</span>
+          <span>{t(projectUnsaved.kind === "outOfMemory" || projectUnsaved.kind === "tooLarge" || projectUnsaved.kind === "partTooLarge" ? "notice.designNotSavedHint" : "notice.designNotSavedHintCopy")}</span>
           {/* The browser's own words and its storage figures, so a screenshot tells why (#1639). */}
           {projectUnsaved.detail ? <small className="unsaved-design-detail">{t("notice.designNotSavedDetail", { detail: projectUnsaved.detail })}</small> : null}
+          {/* The history goes from here, without the History view: opening that on a design this heavy could take the
+              tab down, and the earlier steps are what fills the memory (it asks first, as the History view does). */}
+          {!projectUnsaved.broken && projectUnsaved.kind !== "other" && projectUnsaved.kind !== "partTooLarge" && history.length > 1 ? (
+            unsavedDeleteAsked ? (
+              <div className="unsaved-design-actions" role="alertdialog" aria-labelledby="unsaved-delete-title" aria-describedby="unsaved-delete-body">
+                <strong id="unsaved-delete-title">{t("historyView.deleteTitle")}</strong>
+                <span id="unsaved-delete-body">{t("historyView.deleteBody")}</span>
+                <div className="unsaved-design-buttons">
+                  <button type="button" autoFocus onClick={() => setUnsavedDeleteAsked(false)}>{t("common.cancel")}</button>
+                  <button
+                    type="button"
+                    className="danger"
+                    data-testid="unsaved-design-confirm-delete-history"
+                    onClick={() => {
+                      setUnsavedDeleteAsked(false);
+                      clearHistory();
+                    }}
+                  >
+                    {t("historyView.deleteConfirm")}
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <div className="unsaved-design-buttons">
+                <button type="button" data-testid="unsaved-design-delete-history" title={t("historyView.deleteHint")} onClick={() => setUnsavedDeleteAsked(true)}>
+                  {t("historyView.delete")}
+                </button>
+              </div>
+            )
+          ) : null}
         </div>
       ) : null}
       {openGroup ? (

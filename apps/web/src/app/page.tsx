@@ -79,7 +79,7 @@ import {
 } from "@/lib/placementWorkplane";
 import { dedupeProjectAssets } from "@/lib/projectAssets";
 import { formatFileSize } from "@/lib/formatFileSize";
-import { hydrateProjectShapeState, nextProjectRevision, reconcileLoadedProjectShapeCacheEntry, type ImportedMeshResource } from "@/lib/projectShapePersistence";
+import { hydrateProjectShapeState, idleStoredProjectIds, nextProjectRevision, reconcileLoadedProjectShapeCacheEntry, type ImportedMeshResource } from "@/lib/projectShapePersistence";
 import { ToolbarHistoryIcon, ToolbarImportIcon } from "@/components/toolbarIcons";
 import { writeDesignView, writeSavedViews } from "@/lib/designView";
 import { writeSelectionSets } from "@/lib/selectionSets";
@@ -89,7 +89,7 @@ import { readDesignDrawingInfo, writeDesignDrawingInfo } from "@/lib/drawingInfo
 import { useFileAccept } from "@/lib/fileAccept";
 import { deleteSketchDraft } from "@/lib/sketchDraftStore";
 import { dropBackupTarget, forgetExportFile, forgetLylFile, linkedLylFile, lylFileAccessSupported, onLylFilesLaunched, pickBackupTarget, pickFilesToImport, rememberLylFile, writeBackupTarget, type LylFileHandle } from "@/lib/lylFileAccess";
-import { exportLylProject, importLylProject, inspectLylProjectPackage, LYL_CREATED_WITH_VERSION, LYL_MEDIA_TYPE, withLylProjectName, withLylThumbnail } from "@/lib/lylProject";
+import { exportLylProject, forgetProjectPackingCaches, importLylProject, inspectLylProjectPackage, LYL_CREATED_WITH_VERSION, LYL_MEDIA_TYPE, withLylProjectName, withLylThumbnail } from "@/lib/lylProject";
 import { relieveOverFineCadMeshes, type RemeshCadBrep } from "@/lib/cadMeshRelief";
 import { backupDesignAlreadyThere, backupRefillsDesign, backupEntryPaths, backupFileName, backupFolderPaths, backupNamePrefix, backupThumbnailPath, unpackBackupFolders, isBackupFileName, createBackupWriter, unpackBackup, unpackBackupSettingsText, SETTINGS_BACKUP_FILE, zipHoldsDesigns } from "@/lib/projectBackup";
 import { applySettingsFile, browserSettingsFile } from "@/lib/applySettingsFile";
@@ -1061,6 +1061,11 @@ export default function Home() {
   const [projectShapesById, setProjectShapesById] = useState<Record<string, ProjectShapeCacheEntry>>({});
   const projectShapesByIdRef = useRef(projectShapesById);
   projectShapesByIdRef.current = projectShapesById;
+  /**
+   * The entries of projectShapesById that are in the browser's storage as they stand: read from it, or written
+   * to it. Only such an entry may leave memory (releaseIdleProjectShapes); one that is not yet stored stays.
+   */
+  const storedShapeEntriesRef = useRef(new WeakSet<ProjectShapeCacheEntry>());
   const projectsJsonRef = useRef("");
   const sharedPathRef = useRef("");
   // Where a new design goes is known only once the server has answered: its defaults (LAYERLING_NEW_DESIGNS_ON_SERVER)
@@ -1471,6 +1476,7 @@ export default function Home() {
         const revision = Math.max(activeProject.revision ?? 0, loadedRevision, 1);
         const loadedEntry = projectShapeCacheEntry(Math.max(loadedRevision, 1), record?.shapes ?? [], record?.history, record?.historyIndex, record?.assets, record?.attachments);
         const entry = loadedEntry.revision === revision ? loadedEntry : { ...loadedEntry, revision };
+        storedShapeEntriesRef.current.add(entry);
         setProjectShapesById((current) => {
           // IndexedDB reads are asynchronous. A local edit/import can update the live
           // cache while this older read is still in flight; never let that stale read
@@ -1690,6 +1696,37 @@ export default function Home() {
     }
   }, []);
 
+  /**
+   * Lets the designs that are not open leave memory. Every design opened in a session stayed here whole - its
+   * bodies, up to a hundred history states and the files it was imported from - until the tab was closed: a few
+   * heavy designs looked at one after the other filled the memory of the tab. A design goes only when the browser's
+   * storage holds exactly what is here (storedShapeEntriesRef), nothing of it is waiting to be saved and no save of
+   * it has failed; opening it again reads it from the storage, as after a reload.
+   */
+  const activeProjectIdRef = useRef(activeProjectId);
+  activeProjectIdRef.current = activeProjectId;
+  const releaseIdleProjectShapes = useCallback(() => {
+    setProjectShapesById((current) => {
+      const idle = idleStoredProjectIds(Object.keys(current), {
+        active: activeProjectIdRef.current,
+        saving: (id) => id in projectShapeSaveQueuesRef.current,
+        unsaved: (id) => unsavedProjectsRef.current.has(id),
+        stored: (id) => storedShapeEntriesRef.current.has(current[id]),
+      });
+      if (idle.length === 0) return current;
+      const next = { ...current };
+      for (const id of idle) delete next[id];
+      return next;
+    });
+  }, []);
+  const releaseIdleProjectShapesRef = useRef(releaseIdleProjectShapes);
+  releaseIdleProjectShapesRef.current = releaseIdleProjectShapes;
+  useEffect(() => {
+    releaseIdleProjectShapes();
+    // What packing the last design kept ready is of no use to the next one.
+    forgetProjectPackingCaches();
+  }, [activeProjectId, releaseIdleProjectShapes]);
+
   const updateProjectShapes = useCallback((snapshot: {
     projectId: string;
     shapes: WorkplaneShape[];
@@ -1743,6 +1780,8 @@ export default function Home() {
     void queuedSave
       .then((result) => {
         setProjectSaveFailure(null);
+        // Stored with the whole history only: a copy stored with fewer steps is not what memory holds.
+        if (!result?.historyTrimmed) storedShapeEntriesRef.current.add(entry);
         // A save that got through holds every change up to its revision, the failed one before it too.
         const failedAt = unsavedProjectsRef.current.get(snapshot.projectId);
         if (failedAt !== undefined && failedAt <= revision) {
@@ -1770,7 +1809,7 @@ export default function Home() {
           // An error of such a kind may come without any text (#1639); the reason is then the kind's own sentence.
           const kind = saveFailureKind(error);
           const raw = error instanceof Error ? localizedError(error.message) : "";
-          const reason = kind === "storageFull" ? t("error.storageFull") : kind === "outOfMemory" ? raw || t("error.outOfMemory") : kind === "tooLarge" ? raw : "";
+          const reason = kind === "storageFull" ? t("error.storageFull") : kind === "outOfMemory" ? raw || t("error.outOfMemory") : kind === "tooLarge" || kind === "partTooLarge" ? raw : "";
           const message = reason ? t("notice.projectShapesSaveFailedWhy", { reason }) : t("notice.projectShapesSaveFailed");
           setDashboardNotice(message);
           setProjectSaveFailure({ message, at: Date.now() });
@@ -1788,6 +1827,7 @@ export default function Home() {
         if (projectShapeSaveQueuesRef.current[snapshot.projectId] === queuedSave) {
           delete projectShapeSaveQueuesRef.current[snapshot.projectId];
         }
+        releaseIdleProjectShapesRef.current();
       });
   }, [diagnoseSaveFailure]);
 

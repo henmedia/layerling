@@ -6,6 +6,23 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+### Large designs
+
+- **Large meshes and heavy designs: less memory, saved more reliably:** A pass over everything that copied a whole mesh, wrote it out as text or kept it for good. Measured on a fast PC:
+  - **History:** telling that a step duplicated a body wrote both bodies out as JSON text, the mesh with them: 2 s for a mesh of a million triangles, and past half a gigabyte of text the History view fell over. Compared field by field now, under 1 ms when the copy shares its mesh.
+  - **The note "This design is not saved"** has the button **Delete history**, with the question the History view asks, so a design too heavy to open that view on can still be made lighter.
+  - **Saving to the server and snapshots** keep the newest history steps that fit, as the copy in the browser and a saved file do. Such a design was packed whole every five seconds, failed every time and never reached the server; a save that fails is now tried again after 5 s, 10 s, 20 s ... up to five minutes.
+  - **One piece too big for the file** (a mesh, a body's display edges, a stored file): when it lies in older steps only, the design is saved without them. When it is in the design as it stands, the message says so in words of its own (`error.projectPartTooLarge`) instead of advising to delete the history. A write that runs out of memory is tried with fewer steps too.
+  - **A history at its limit** drops its oldest step with every new one, so every state moved down a place and none was found in the save's cache again: 215 ms instead of 130 ms per save for 100 states of 300 bodies. The state's id is put in when the file is written; the file is byte for byte the same.
+  - **Opening:** the text of an exact body and the address of a picture were made anew for every history state that names them. A design of 100 states with a body of 3 MB and a picture of 2 MB: 5.7 s and 887 MB before, 0.8 s and 16 MB now.
+  - **STL and 3MF import** no longer stores a flat normal for every corner (the view works them out from the positions): half the numbers in memory and in a saved derived mesh (41 MB to 21 MB for 300,000 triangles).
+  - **The round plate's check** reads an imported mesh in place: 41 ms instead of 644 ms for a million triangles.
+  - **A remembered "before" of an edge treatment** shares its mesh with the body instead of going through JSON text: 436 ms to under 1 ms for 300,000 triangles.
+  - **3MF and OBJ export** write their text piece by piece into bytes: the same file byte for byte, 600 MB less memory at the peak for a million triangles, and no single text that can pass the browser's limit.
+  - **Graphics memory:** the geometry of an imported mesh, of a merged group and of their edges was kept in a cache and never disposed, so the buffers of every mesh a session had shown stayed until the tab was closed. They are given back a moment after nothing draws them.
+  - **Memory:** a design that is no longer open leaves memory once it is stored as it stands, and an imported file that no body and no history step names any more is dropped (a save had left it out all along).
+  - Proposed by Antigravity and checked against the code first; left out on purpose: the Float32 mesh format (older versions could not open the file) and paint and surface texture in the compact history keys (they are small).
+
 ## 1.182.0
 
 ### Textures

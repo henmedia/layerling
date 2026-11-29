@@ -160,13 +160,13 @@ Mer: [Dina designer, din säkerhetskopia](chapter:files-and-saving#dina-designer
 
 ### Min design är för stor för att sparas. Vad gör jag nu?
 
-Dess historik och mesh tar tillsammans för mycket plats. layerling har redan försökt med färre historiksteg innan det säger det. Ta bort historiken i historikvyn, förenkla de tyngsta importerade mesharna, eller spara en .lyl med bara det aktuella läget.
+Dess historik och mesh tar tillsammans för mycket plats. layerling har redan försökt med färre historiksteg innan det säger det. Ta bort historiken i historikvyn, förenkla de tyngsta importerade mesharna, eller spara en .lyl med bara det aktuella läget. Den röda noteringen i redigeraren har knappen {{ui:historyView.delete}}, så du behöver inte öppna historikvyn för det. Om meddelandet säger att ett objekt är för stort är ett enda nät eller en importerad fil mer än en projektfil rymmer: då är det inte historiken som står i vägen, och det hjälper bara att förenkla nätet eller ta bort objektet.
 
 Mer: [Säkerhetskopiera och dela](chapter:files-and-saving#saekerhetskopiera-och-dela) och [Förenkla en importerad mesh](chapter:files-and-saving#foerenkla-en-importerad-mesh)
 
 ### Webbläsaren har slut på minne. Vad hjälper?
 
-Det händer med mesh på miljontals trianglar, där ett enda steg behöver mer minne än en webbläsarflik får. Minska antalet trianglar i importerade mesh med {{ui:editor.tool.simplify}}, stäng andra flikar och försök igen. En kortare historik hjälper också om det händer när du sparar.
+Det händer med mesh på miljontals trianglar, där ett enda steg behöver mer minne än en webbläsarflik får. Minska antalet trianglar i importerade mesh med {{ui:editor.tool.simplify}}, stäng andra flikar och försök igen. En kortare historik hjälper också om det händer när du sparar. Den röda noteringen i redigeraren erbjuder {{ui:historyView.delete}} för det.
 
 Mer: [Stora mesh](chapter:files-and-saving#stora-mesh)
 

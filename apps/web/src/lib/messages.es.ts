@@ -6344,6 +6344,7 @@ export const MESSAGES_ES: Partial<Record<MessageKey, string>> = {
   "notice.projectShapesLoadFailed": "No se han podido cargar las formas del diseño",
   "notice.projectShapesSaveFailed": "No se han podido guardar las formas del diseño",
   "error.projectTooLarge": "Este diseño es demasiado grande para guardarlo: su historial y sus mallas ocupan demasiado. Borra el historial en la vista del historial o simplifica los cuerpos más pesados.",
+  "error.projectPartTooLarge": "Un objeto de este diseño es demasiado grande para guardarlo: una sola malla, sus aristas o un archivo importado supera lo que cabe en el archivo del proyecto. Aligera esa malla con Simplificar malla o quita el objeto; borrar el historial no ayuda aquí.",
   "error.storageFull": "El navegador no tiene espacio para guardar este diseño. Borra el historial en la vista del historial, elimina los diseños que no necesites o haz antes una copia de seguridad de ellos.",
   "notice.projectShapesSaveFailedWhy": "No se han podido guardar las formas del diseño: {reason}",
   "notice.designNotSavedTitle": "Este diseño no está guardado",

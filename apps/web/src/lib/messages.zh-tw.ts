@@ -6246,6 +6246,7 @@ export const MESSAGES_ZH_TW: Partial<Record<MessageKey, string>> = {
   "notice.projectShapesLoadFailed": "無法載入設計形狀",
   "notice.projectShapesSaveFailed": "無法儲存設計形狀",
   "error.projectTooLarge": "此設計太大，無法儲存：歷史記錄與網格佔用太多空間。請在歷史記錄視圖中刪除歷史記錄，或簡化最佔空間的實體。",
+  "error.projectPartTooLarge": "此設計中的一個物件太大，無法儲存：單一網格、其邊線或一個匯入的檔案超出了專案檔所能容納的大小。請用「簡化網格」減輕該網格，或移除該物件；刪除歷史記錄在這裡沒有幫助。",
   "error.storageFull": "瀏覽器已沒有空間儲存此設計。請在歷史記錄視圖中刪除歷史記錄、移除不需要的設計，或先備份。",
   "notice.projectShapesSaveFailedWhy": "無法儲存設計形狀：{reason}",
   "notice.designNotSavedTitle": "此設計尚未儲存",

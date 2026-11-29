@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { meshForShape } from "@/lib/editorMeshCore";
+import { importedMeshPlateReach, meshForShape } from "@/lib/editorMeshCore";
 import { quaternionForShape } from "@/lib/geometryRotation";
 import { PRINTER_PRESETS, type PrinterPreset } from "@/lib/printerPresets.generated";
 import { isNonSolidShape, shapeDepth, shapeWidth } from "@/lib/workplaneShapes";
@@ -122,6 +122,9 @@ function roundBedReach(shape: WorkplaneShape, footprint: BedFootprint, radius: n
   const box = Math.max(...[footprint.minX, footprint.maxX].flatMap((x) => [footprint.minZ, footprint.maxZ].map((z) => Math.hypot(x, z))));
   if (box <= radius + BED_EDGE_TOLERANCE) return box;
   try {
+    // An imported mesh is read in place; a million triangles took seconds and a gigabyte through meshForShape.
+    const direct = importedMeshPlateReach(shape);
+    if (direct !== null) return Math.min(box, direct);
     const { vertices } = meshForShape(shape);
     if (!vertices.length) return box;
     let reach = 0;

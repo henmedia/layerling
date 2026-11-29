@@ -6241,6 +6241,7 @@ export const MESSAGES_FR: Partial<Record<MessageKey, string>> = {
   "notice.projectShapesLoadFailed": "Impossible de charger les formes de conception",
   "notice.projectShapesSaveFailed": "Impossible d'enregistrer les formes de conception",
   "error.projectTooLarge": "Cette conception est trop grande pour être enregistrée : l'historique et les maillages prennent trop de place. Supprimez l'historique dans la vue de l'historique ou simplifiez les corps les plus lourds.",
+  "error.projectPartTooLarge": "Un objet de cette conception est trop grand pour être enregistré : un seul maillage, ses arêtes ou un fichier importé dépasse ce que le fichier de projet peut contenir. Allégez ce maillage avec Simplifier le maillage ou retirez l'objet ; supprimer l'historique n'aide pas ici.",
   "error.storageFull": "Le navigateur n'a plus de place pour cette conception. Supprimez l'historique dans la vue de l'historique, retirez les conceptions inutiles ou sauvegardez-les d'abord.",
   "notice.projectShapesSaveFailedWhy": "Impossible d'enregistrer les formes de conception : {reason}",
   "notice.designNotSavedTitle": "Ce design n'est pas enregistré",

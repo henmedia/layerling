@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { buildImportedMeshGeometry } from "@/lib/importedMeshDisplay";
 import { importedShapeFromStl } from "@/lib/stlImport";
 
 function boxStl(width: number, ySize: number, zSize: number, name = "box") {
@@ -42,8 +43,11 @@ describe("STL import orientation", () => {
 
   it("works out the normals from the triangles when the file's are 0 0 0 (#988)", () => {
     const mesh = importedShapeFromStl("zero-normals.stl", boxStl(80, 60, 20)).importedMesh!;
-    const positions = mesh.positions;
-    const normals = mesh.normals!;
+    // Not stored with the mesh (29.11.2026): the view works them out from the triangles when it builds the geometry.
+    expect(mesh.normals).toBeUndefined();
+    const geometry = buildImportedMeshGeometry(mesh);
+    const positions = Array.from(geometry.getAttribute("position").array);
+    const normals = Array.from(geometry.getAttribute("normal").array);
     expect(normals).toHaveLength(positions.length);
     const centre = [0, 0, 0];
     for (let i = 0; i < positions.length; i += 3) for (let axis = 0; axis < 3; axis += 1) centre[axis] += positions[i + axis] / (positions.length / 3);

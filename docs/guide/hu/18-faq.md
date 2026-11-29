@@ -160,13 +160,13 @@ Bővebben: [A terveid, a te biztonsági mentésed](chapter:files-and-saving#a-te
 
 ### Túl nagy a tervem a mentéshez. Mit tegyek?
 
-Az előzményei és a hálói együtt túl sok helyet foglalnak. A layerling már kevesebb előzménylépéssel is megpróbálta, mielőtt ezt jelezte. Töröld az előzményeket az előzménynézetben, egyszerűsítsd a legnehezebb importált hálókat, vagy ments .lyl-t csak a jelenlegi állapottal.
+Az előzményei és a hálói együtt túl sok helyet foglalnak. A layerling már kevesebb előzménylépéssel is megpróbálta, mielőtt ezt jelezte. Töröld az előzményeket az előzménynézetben, egyszerűsítsd a legnehezebb importált hálókat, vagy ments .lyl-t csak a jelenlegi állapottal. A szerkesztő piros üzenetében ott a {{ui:historyView.delete}} gomb, így ehhez nem kell megnyitnod az előzménynézetet. Ha az üzenet azt mondja, hogy egy objektum túl nagy, akkor egyetlen háló vagy egy importált fájl több, mint amennyi egy projektfájlba belefér: ilyenkor nem az előzmények vannak útban, és csak a háló egyszerűsítése vagy az objektum eltávolítása segít.
 
 Bővebben: [Biztonsági mentés és továbbadás](chapter:files-and-saving#biztonsagi-mentes-es-tovabbadas) és [Importált háló egyszerűsítése](chapter:files-and-saving#importalt-halo-egyszerusitese)
 
 ### Elfogyott a böngésző memóriája. Mi segít?
 
-Ez milliónyi háromszögből álló hálóknál fordul elő, amikor egyetlen lépéshez több memória kell, mint amennyit egy böngészőlap kap. Csökkentsd az importált hálók háromszögeit ezzel: {{ui:editor.tool.simplify}}, zárd be a többi lapot, és próbáld újra. Ha mentés közben történik, a rövidebb előzmények is segítenek.
+Ez milliónyi háromszögből álló hálóknál fordul elő, amikor egyetlen lépéshez több memória kell, mint amennyit egy böngészőlap kap. Csökkentsd az importált hálók háromszögeit ezzel: {{ui:editor.tool.simplify}}, zárd be a többi lapot, és próbáld újra. Ha mentés közben történik, a rövidebb előzmények is segítenek. A szerkesztő piros üzenete ehhez felkínálja a {{ui:historyView.delete}} gombot.
 
 Bővebben: [Nagy hálók](chapter:files-and-saving#nagy-halok)
 

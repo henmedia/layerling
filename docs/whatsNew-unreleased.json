@@ -1,1 +1,11 @@
-[]
+[
+  {
+    "topic": { "de": "Große Entwürfe", "en": "Large designs" },
+    "title": { "de": "Große Netze und schwere Entwürfe: sparsamer und verlässlicher gespeichert", "en": "Large meshes and heavy designs: lighter and saved more reliably" },
+    "body": {
+      "de": "Entwürfe mit großen importierten Netzen und langem Verlauf brauchen weniger Arbeitsspeicher, öffnen schneller und werden verlässlicher gespeichert.\n\n– Der rote Hinweis „Dieser Entwurf ist nicht gespeichert“ hat jetzt den Knopf „Verlauf löschen“. Du musst die Verlaufsansicht dafür nicht mehr öffnen.\n– Entwürfe auf dem Server und die automatischen Schnappschüsse werden mit weniger Verlaufsschritten gespeichert, wenn sie mit dem ganzen Verlauf zu groß sind. Bisher scheiterte das Speichern dort immer wieder.\n– Liegt ein riesiges Netz nur noch in älteren Schritten, weil du es inzwischen vereinfacht hast, wird der Entwurf ohne diese Schritte gespeichert. Ist ein einzelnes Netz selbst zu groß, sagt die Meldung das jetzt.\n– Ein Entwurf mit vielen Verlaufsschritten und exakten Körpern oder Bildern öffnet deutlich schneller und belegt viel weniger Speicher.\n– Netze, die nicht mehr gezeichnet werden, und Entwürfe, die nicht mehr offen sind, geben ihren Speicher frei.",
+      "en": "Designs with large imported meshes and a long history need less memory, open faster and are saved more reliably.\n\n– The red note \"This design is not saved\" now has the button \"Delete history\". You no longer have to open the History view for it.\n– Designs on the server and the automatic snapshots are saved with fewer history steps when they are too big with the whole history. Until now saving failed there again and again.\n– When a huge mesh is only in older steps, because you have simplified it since, the design is saved without those steps. When a single mesh is too big by itself, the message now says so.\n– A design with many history steps and exact bodies or pictures opens much faster and takes far less memory.\n– Meshes that are no longer drawn and designs that are no longer open give their memory back."
+    },
+    "guide": { "section": "faqTooLarge" }
+  }
+]

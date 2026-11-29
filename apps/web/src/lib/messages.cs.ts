@@ -6236,6 +6236,7 @@ export const MESSAGES_CS: Record<MessageKey, string> = {
   "notice.projectShapesLoadFailed": "Tvary projektu se nepodařilo načíst",
   "notice.projectShapesSaveFailed": "Tvary projektu se nepodařilo uložit",
   "error.projectTooLarge": "Tento projekt je příliš velký pro uložení: historie a sítě zabírají příliš mnoho místa. Smažte historii v zobrazení historie nebo zjednodušte nejtěžší tělesa.",
+  "error.projectPartTooLarge": "Jeden objekt v tomto projektu je příliš velký pro uložení: jediná síť, její hrany nebo importovaný soubor je víc, než soubor projektu pojme. Odlehčete tuto síť funkcí Zjednodušit síť nebo objekt odeberte; smazání historie zde nepomůže.",
   "error.storageFull": "V prohlížeči už není místo pro tento projekt. Smažte historii v zobrazení historie, odstraňte projekty, které nepotřebujete, nebo je nejdřív zálohujte.",
   "notice.projectShapesSaveFailedWhy": "Tvary projektu se nepodařilo uložit: {reason}",
   "notice.designNotSavedTitle": "Tento návrh není uložen",

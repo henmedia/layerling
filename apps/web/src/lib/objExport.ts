@@ -1,4 +1,5 @@
 import { layerlingToZUp, type MeshPoint } from "@/lib/meshCoordinates";
+import { TextChunks } from "@/lib/textChunks";
 
 export type ObjExportMesh = {
   name: string;
@@ -105,10 +106,12 @@ function objVertexColor(color: string | undefined) {
   return ` ${channel(1)} ${channel(3)} ${channel(5)}`;
 }
 
-export function exportMeshesToObj(meshes: readonly ObjExportMesh[]) {
+/** Writes the OBJ line by line; the first line has no line break before it, as in a text joined by line breaks. */
+function writeObj(meshes: readonly ObjExportMesh[], line: (text: string) => void) {
   // Z up, like STL and 3MF: slicers (Cura, Creality Print) read an OBJ as it is and stand a Y-up file
   // on its side (#541). layerling's own import knows the "Z-up" line and turns such a file back.
-  const lines = ["# Layerling OBJ export", "# Z-up, millimetres"];
+  line("# Layerling OBJ export");
+  line("# Z-up, millimetres");
   let offset = 1;
 
   meshes.forEach((mesh) => {
@@ -123,14 +126,32 @@ export function exportMeshesToObj(meshes: readonly ObjExportMesh[]) {
         face.forEach((point) => { pointColors[point] ??= faceColor; });
       });
     }
-    lines.push(`o ${mesh.name}`);
+    line(`o ${mesh.name}`);
     welded.vertices.forEach((vertex, index) => {
       const [x, y, z] = layerlingToZUp(vertex);
-      lines.push(`v ${objNumber(x)} ${objNumber(y)} ${objNumber(z)}${pointColors[index] ?? color}`);
+      line(`v ${objNumber(x)} ${objNumber(y)} ${objNumber(z)}${pointColors[index] ?? color}`);
     });
-    welded.faces.forEach(([a, b, c]) => lines.push(`f ${a + offset} ${b + offset} ${c + offset}`));
+    welded.faces.forEach(([a, b, c]) => line(`f ${a + offset} ${b + offset} ${c + offset}`));
     offset += welded.vertices.length;
   });
+}
 
+export function exportMeshesToObj(meshes: readonly ObjExportMesh[]) {
+  const lines: string[] = [];
+  writeObj(meshes, (text) => lines.push(text));
   return lines.join("\n");
+}
+
+/**
+ * The same file as bytes, written piece by piece (textChunks.ts): what the editor saves. A mesh of a million
+ * triangles made a line of text for each point and triangle and then one text of all of them.
+ */
+export function exportMeshesToObjBytes(meshes: readonly ObjExportMesh[]): Uint8Array {
+  const chunks = new TextChunks();
+  let first = true;
+  writeObj(meshes, (text) => {
+    chunks.write(first ? text : `\n${text}`);
+    first = false;
+  });
+  return chunks.bytes();
 }

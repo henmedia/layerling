@@ -160,13 +160,13 @@ Mehr dazu: [Deine Daten, deine Sicherung](chapter:dateien-und-speichern#deine-da
 
 ### Mein Entwurf ist zu groß zum Speichern. Was nun?
 
-Sein Verlauf und seine Netze brauchen zusammen zu viel Platz. layerling hat es schon mit weniger Verlaufsschritten versucht, bevor es das meldet. Lösche den Verlauf in der Verlaufsansicht, vereinfache die schwersten importierten Netze, oder speichere eine .lyl nur mit dem aktuellen Stand.
+Sein Verlauf und seine Netze brauchen zusammen zu viel Platz. layerling hat es schon mit weniger Verlaufsschritten versucht, bevor es das meldet. Lösche den Verlauf in der Verlaufsansicht, vereinfache die schwersten importierten Netze, oder speichere eine .lyl nur mit dem aktuellen Stand. Der rote Hinweis dazu im Editor hat den Knopf {{ui:historyView.delete}}, du musst die Verlaufsansicht dafür nicht öffnen. Sagt die Meldung, dass ein Objekt zu groß ist, dann ist ein einzelnes Netz oder eine importierte Datei mehr, als eine Projektdatei fassen kann: Dann steht nicht der Verlauf im Weg, und es hilft nur, dieses Netz zu vereinfachen oder das Objekt herauszunehmen.
 
 Mehr dazu: [Sichern und Weitergeben](chapter:dateien-und-speichern#sichern-und-weitergeben) und [Ein importiertes Netz vereinfachen](chapter:dateien-und-speichern#ein-importiertes-netz-vereinfachen)
 
 ### Dem Browser geht der Arbeitsspeicher aus. Was hilft?
 
-Das passiert bei Netzen mit Millionen von Dreiecken, bei denen ein Schritt mehr Speicher braucht, als ein Browser-Tab bekommt. Verringere die Dreiecke importierter Netze mit {{ui:editor.tool.simplify}}, schließe andere Tabs und versuche es noch einmal. Passiert es beim Speichern, hilft auch ein kürzerer Verlauf.
+Das passiert bei Netzen mit Millionen von Dreiecken, bei denen ein Schritt mehr Speicher braucht, als ein Browser-Tab bekommt. Verringere die Dreiecke importierter Netze mit {{ui:editor.tool.simplify}}, schließe andere Tabs und versuche es noch einmal. Passiert es beim Speichern, hilft auch ein kürzerer Verlauf. Der rote Hinweis im Editor bietet dafür {{ui:historyView.delete}} an.
 
 Mehr dazu: [Große Netze](chapter:dateien-und-speichern#grosse-netze)
 

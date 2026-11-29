@@ -5958,6 +5958,7 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "notice.projectShapesLoadFailed": "Kunne ikke indlæse designformer",
   "notice.projectShapesSaveFailed": "Kunne ikke gemme designformer",
   "error.projectTooLarge": "Dette design er for stort til at blive gemt: historikken og mesherne fylder for meget. Slet historikken i historikvisningen, eller forenkl de tungeste legemer.",
+  "error.projectPartTooLarge": "Et objekt i dette design er for stort til at blive gemt: et enkelt mesh, dets kanter eller en importeret fil er mere, end projektfilen kan rumme. Gør det mesh lettere med Forenkl mesh, eller fjern objektet; det hjælper ikke her at slette historikken.",
   "error.storageFull": "Browseren har ikke mere plads til dette design. Slet historikken i historikvisningen, fjern designs du ikke har brug for, eller tag en sikkerhedskopi først.",
   "notice.projectShapesSaveFailedWhy": "Kunne ikke gemme designformer: {reason}",
   "notice.designNotSavedTitle": "Dette design er ikke gemt",

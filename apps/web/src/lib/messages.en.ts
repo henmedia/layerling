@@ -6265,6 +6265,7 @@ export const MESSAGES_EN = {
   "notice.projectShapesLoadFailed": "Could not load design shapes",
   "notice.projectShapesSaveFailed": "Could not save design shapes",
   "error.projectTooLarge": "This design is too big to save: its history and its meshes take too much room. Delete the history in the History view or simplify the heaviest bodies.",
+  "error.projectPartTooLarge": "One object in this design is too big to save: a single mesh, its edges or an imported file is more than the project file can hold. Make that mesh lighter with Simplify mesh or take the object out; deleting the history does not help here.",
   "error.storageFull": "The browser has no room left to save this design. Delete the history in the History view, remove designs you do not need, or back them up first.",
   "notice.projectShapesSaveFailedWhy": "Could not save design shapes: {reason}",
   "notice.designNotSavedTitle": "This design is not saved",

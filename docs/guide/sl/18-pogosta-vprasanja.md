@@ -160,13 +160,13 @@ Več: [Vaši projekti, vaša varnostna kopija](chapter:datoteke-in-shranjevanje#
 
 ### Moj načrt je prevelik za shranjevanje. Kaj zdaj?
 
-Njegova zgodovina in mreže skupaj zasedejo preveč prostora. Preden layerling to sporoči, je že poskusil z manj koraki zgodovine. Izbriši zgodovino v pogledu zgodovine, poenostavi najtežje uvožene mreže ali shrani .lyl samo s trenutnim stanjem.
+Njegova zgodovina in mreže skupaj zasedejo preveč prostora. Preden layerling to sporoči, je že poskusil z manj koraki zgodovine. Izbriši zgodovino v pogledu zgodovine, poenostavi najtežje uvožene mreže ali shrani .lyl samo s trenutnim stanjem. Rdeče obvestilo v urejevalniku ima gumb {{ui:historyView.delete}}, zato za to ni treba odpirati pogleda zgodovine. Če sporočilo pravi, da je prevelik en predmet, je ena sama mreža ali uvožena datoteka več, kot lahko vsebuje projektna datoteka: takrat ni v napoto zgodovina in pomaga le poenostaviti to mrežo ali odstraniti predmet.
 
 Več: [Varnostno kopiranje in deljenje](chapter:datoteke-in-shranjevanje#varnostno-kopiranje-in-deljenje) in [Poenostavitev uvožene mreže](chapter:datoteke-in-shranjevanje#poenostavitev-uvozene-mreze)
 
 ### Brskalniku zmanjkuje pomnilnika. Kaj pomaga?
 
-To se zgodi pri mrežah z milijoni trikotnikov, ko en korak potrebuje več pomnilnika, kot ga dobi zavihek brskalnika. Zmanjšaj število trikotnikov uvoženih mrež z orodjem {{ui:editor.tool.simplify}}, zapri druge zavihke in poskusi znova. Če se to zgodi pri shranjevanju, pomaga tudi krajša zgodovina.
+To se zgodi pri mrežah z milijoni trikotnikov, ko en korak potrebuje več pomnilnika, kot ga dobi zavihek brskalnika. Zmanjšaj število trikotnikov uvoženih mrež z orodjem {{ui:editor.tool.simplify}}, zapri druge zavihke in poskusi znova. Če se to zgodi pri shranjevanju, pomaga tudi krajša zgodovina. Rdeče obvestilo v urejevalniku za to ponuja {{ui:historyView.delete}}.
 
 Več: [Velike mreže](chapter:datoteke-in-shranjevanje#velike-mreze)
 

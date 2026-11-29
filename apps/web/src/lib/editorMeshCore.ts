@@ -984,6 +984,44 @@ export function appendMeshData(vertices: Vec3[], faces: [number, number, number]
   }
 }
 
+/**
+ * How far from the plate's middle an imported mesh reaches, seen from above, read off its positions in one
+ * pass with nothing made per corner, or null for a body this short way does not know: one with a taper, a
+ * twist or a slope, which move its corners first (transformMesh). meshForShape gives the same number, but
+ * makes an array for every corner and every triangle on the way - ten million small arrays for a million
+ * triangles - only for the round plate to read one number off them (printBed.ts roundBedReach). The steps
+ * are those of importedMeshForShape and the end of transformMesh; printBed.test.ts holds the two together.
+ */
+export function importedMeshPlateReach(shape: WorkplaneShape): number | null {
+  const mesh = shape.importedMesh;
+  if (shape.kind !== "mesh" || !mesh || mesh.positions.length < 9) return null;
+  if (shapeHasTaper(shape) || shapeHasExtrudeDeform(shape) || shapeHasAlongDeform(shape)) return null;
+  const positions = resizedImportedMeshPositions(shape);
+  const e = new THREE.Matrix4().makeRotationFromEuler(
+    new THREE.Euler(
+      THREE.MathUtils.degToRad(shape.rotationX ?? 0),
+      THREE.MathUtils.degToRad(meshYawDegrees(shape)),
+      THREE.MathUtils.degToRad(shape.rotationZ ?? 0),
+      "XYZ",
+    ),
+  ).elements;
+  const mirrorX = mirrorSign(shape.mirrorX);
+  const mirrorY = mirrorSign(shape.mirrorY);
+  const mirrorZ = mirrorSign(shape.mirrorZ);
+  const centerY = shape.height / 2;
+  let reach = 0;
+  for (let index = 0; index + 2 < positions.length; index += 3) {
+    const x = positions[index] * mirrorX;
+    const y = (positions[index + 1] - centerY) * mirrorY;
+    const z = positions[index + 2] * mirrorZ;
+    const worldX = e[0] * x + e[4] * y + e[8] * z + shape.x;
+    const worldZ = e[2] * x + e[6] * y + e[10] * z + shape.z;
+    const distance = worldX * worldX + worldZ * worldZ;
+    if (distance > reach) reach = distance;
+  }
+  return Math.sqrt(reach);
+}
+
 function importedMeshForShape(shape: WorkplaneShape): MeshData {
   const mesh = shape.importedMesh;
   if (!mesh || mesh.positions.length < 9) {

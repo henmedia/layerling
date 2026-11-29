@@ -4819,6 +4819,7 @@ export const MESSAGES_SL: Partial<Record<MessageKey, string>> = {
   "notice.projectShapesLoadFailed": "Oblik projekta ni bilo mogoče naložiti",
   "notice.projectShapesSaveFailed": "Oblik projekta ni bilo mogoče shraniti",
   "error.projectTooLarge": "Ta projekt je prevelik za shranjevanje: zgodovina in mreže zavzemajo preveč prostora. Izbrišite zgodovino v pogledu zgodovine ali poenostavite najtežja telesa.",
+  "error.projectPartTooLarge": "En predmet v tem projektu je prevelik za shranjevanje: ena sama mreža, njeni robovi ali uvožena datoteka presega to, kar lahko vsebuje projektna datoteka. Olajšajte to mrežo z ukazom Poenostavi mrežo ali odstranite predmet; brisanje zgodovine tukaj ne pomaga.",
   "error.storageFull": "V brskalniku ni več prostora za ta projekt. Izbrišite zgodovino v pogledu zgodovine, odstranite projekte, ki jih ne potrebujete, ali jih najprej varnostno kopirajte.",
   "notice.projectShapesSaveFailedWhy": "Oblik projekta ni bilo mogoče shraniti: {reason}",
   "notice.designNotSavedTitle": "Ta načrt ni shranjen",

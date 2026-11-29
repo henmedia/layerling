@@ -160,13 +160,13 @@ More: [Your designs, your backup](chapter:files-and-saving#your-designs-your-bac
 
 ### My design is too large to save. What now?
 
-Its history and its meshes take too much room together. layerling has already tried with fewer history steps before it says so. Delete the history in the history view, simplify the heaviest imported meshes, or save a .lyl with the current state only.
+Its history and its meshes take too much room together. layerling has already tried with fewer history steps before it says so. Delete the history in the history view, simplify the heaviest imported meshes, or save a .lyl with the current state only. The red note about it in the editor has the button {{ui:historyView.delete}}, so you need not open the history view for it. If the message says that one object is too big, a single mesh or an imported file is more than a project file can hold: then the history is not in the way, and only simplifying that mesh or taking the object out helps.
 
 More: [Backing up and passing on](chapter:files-and-saving#backing-up-and-passing-on) and [Simplifying an imported mesh](chapter:files-and-saving#simplifying-an-imported-mesh)
 
 ### The browser has run out of memory. What helps?
 
-This happens with meshes of millions of triangles, where one step needs more memory than a browser tab gets. Reduce the triangles of imported meshes with {{ui:editor.tool.simplify}}, close other tabs and try again. A shorter history helps as well when it happens while saving.
+This happens with meshes of millions of triangles, where one step needs more memory than a browser tab gets. Reduce the triangles of imported meshes with {{ui:editor.tool.simplify}}, close other tabs and try again. A shorter history helps as well when it happens while saving. The red note in the editor offers {{ui:historyView.delete}} for that.
 
 More: [Large meshes](chapter:files-and-saving#large-meshes)
 

@@ -160,13 +160,13 @@ Saiba mais: [Seus projetos, seu backup](chapter:files-and-saving#your-designs-yo
 
 ### Meu projeto está grande demais para salvar. E agora?
 
-O histórico e as malhas dele ocupam juntos espaço demais. Antes de avisar, o layerling já tentou com menos passos no histórico. Exclua o histórico na visualização do histórico, simplifique as malhas importadas mais pesadas ou salve um .lyl só com o estado atual.
+O histórico e as malhas dele ocupam juntos espaço demais. Antes de avisar, o layerling já tentou com menos passos no histórico. Exclua o histórico na visualização do histórico, simplifique as malhas importadas mais pesadas ou salve um .lyl só com o estado atual. O aviso vermelho no editor tem o botão {{ui:historyView.delete}}, então não é preciso abrir a visualização do histórico para isso. Se a mensagem diz que um objeto é grande demais, uma única malha ou um arquivo importado ultrapassa o que um arquivo de projeto comporta: aí não é o histórico que atrapalha, e só ajuda simplificar essa malha ou retirar o objeto.
 
 Saiba mais: [Fazer backup e compartilhar](chapter:files-and-saving#backing-up-and-passing-on) e [Simplificando uma malha importada](chapter:files-and-saving#simplifying-an-imported-mesh)
 
 ### O navegador ficou sem memória. O que ajuda?
 
-Isso acontece com malhas de milhões de triângulos, em que um único passo precisa de mais memória do que uma aba do navegador recebe. Reduza os triângulos das malhas importadas com {{ui:editor.tool.simplify}}, feche outras abas e tente de novo. Quando acontece ao salvar, um histórico mais curto também ajuda.
+Isso acontece com malhas de milhões de triângulos, em que um único passo precisa de mais memória do que uma aba do navegador recebe. Reduza os triângulos das malhas importadas com {{ui:editor.tool.simplify}}, feche outras abas e tente de novo. Quando acontece ao salvar, um histórico mais curto também ajuda. O aviso vermelho no editor oferece {{ui:historyView.delete}} para isso.
 
 Saiba mais: [Malhas grandes](chapter:files-and-saving#large-meshes)
 

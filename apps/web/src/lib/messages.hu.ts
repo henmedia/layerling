@@ -5188,6 +5188,7 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "notice.projectShapesLoadFailed": "Nem sikerült betölteni a terv alakzatait",
   "notice.projectShapesSaveFailed": "Nem sikerült menteni a terv alakzatait",
   "error.projectTooLarge": "Ez a terv túl nagy a mentéshez: az előzmények és a hálók túl sok helyet foglalnak. Töröld az előzményeket az előzménynézetben, vagy egyszerűsítsd a legnehezebb testeket.",
+  "error.projectPartTooLarge": "A terv egyik objektuma túl nagy a mentéshez: egyetlen háló, annak élei vagy egy importált fájl több, mint amennyi a projektfájlba belefér. Könnyítsd a hálót a Háló egyszerűsítése funkcióval, vagy vedd ki az objektumot; az előzmények törlése itt nem segít.",
   "error.storageFull": "A böngészőben nincs több hely ehhez a tervhez. Töröld az előzményeket az előzménynézetben, távolítsd el a nem használt terveket, vagy előbb készíts róluk biztonsági mentést.",
   "notice.projectShapesSaveFailedWhy": "Nem sikerült menteni a terv alakzatait: {reason}",
   "notice.projectHistoryTrimmed": "Ez a terv nagy: a böngészőben mentett másolat csak az utolsó {kept} előzménylépést őrzi meg a(z) {total} közül. Hogy könnyebb legyen, töröld a legnagyobb lépéseket az előzmények listájában, vagy az összes előzményt.",

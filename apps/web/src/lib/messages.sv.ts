@@ -6336,6 +6336,7 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "notice.projectShapesLoadFailed": "Kunde inte läsa in designens former",
   "notice.projectShapesSaveFailed": "Kunde inte spara designens former",
   "error.projectTooLarge": "Den här designen är för stor för att sparas: dess historik och nät tar för mycket plats. Ta bort historiken i Historikvyn eller förenkla de tyngsta kropparna.",
+  "error.projectPartTooLarge": "Ett objekt i den här designen är för stort för att sparas: ett enda nät, dess kanter eller en importerad fil är mer än projektfilen rymmer. Gör nätet lättare med Förenkla nät eller ta bort objektet; att ta bort historiken hjälper inte här.",
   "error.storageFull": "Webbläsaren har inget utrymme kvar för att spara den här designen. Ta bort historiken i Historikvyn, radera designer du inte behöver eller säkerhetskopiera dem först.",
   "notice.projectShapesSaveFailedWhy": "Kunde inte spara designens former: {reason}",
   "notice.designNotSavedTitle": "Den här designen är inte sparad",

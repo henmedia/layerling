@@ -18397,6 +18397,46 @@ html[data-theme="dark"] .export-holes-only-warning svg {
   user-select: text;
 }
 
+/* Delete the history from the note itself, and the question before it does. */
+.unsaved-design-banner .unsaved-design-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px solid rgba(255, 255, 255, 0.35);
+}
+
+.unsaved-design-banner .unsaved-design-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.unsaved-design-banner .unsaved-design-buttons button {
+  min-height: 30px;
+  padding: 4px 12px;
+  color: #8f1522;
+  font: inherit;
+  font-weight: 600;
+  background: #fff;
+  border: 1px solid #fff;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.unsaved-design-banner .unsaved-design-buttons button.danger {
+  color: #fff;
+  background: #7d101c;
+  border-color: #fff;
+}
+
+.unsaved-design-banner .unsaved-design-buttons button:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
 .open-group-banner {
   position: fixed;
   bottom: calc(88px + var(--plate-bar-room, 0px));

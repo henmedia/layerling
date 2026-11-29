@@ -6265,6 +6265,7 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "notice.projectShapesLoadFailed": "Kon de vormen van het ontwerp niet laden",
   "notice.projectShapesSaveFailed": "Kon de vormen van het ontwerp niet opslaan",
   "error.projectTooLarge": "Dit ontwerp is te groot om op te slaan: geschiedenis en netten nemen te veel ruimte in. Verwijder de geschiedenis in de geschiedenisweergave of vereenvoudig de zwaarste lichamen.",
+  "error.projectPartTooLarge": "Eén object in dit ontwerp is te groot om op te slaan: een enkele mesh, de randen ervan of een geïmporteerd bestand is meer dan het projectbestand kan bevatten. Maak die mesh lichter met Mesh vereenvoudigen of haal het object eruit; de geschiedenis verwijderen helpt hier niet.",
   "error.storageFull": "De browser heeft geen ruimte meer voor dit ontwerp. Verwijder de geschiedenis in de geschiedenisweergave, verwijder ontwerpen die je niet nodig hebt of maak er eerst een back-up van.",
   "notice.projectShapesSaveFailedWhy": "Kon de vormen van het ontwerp niet opslaan: {reason}",
   "notice.designNotSavedTitle": "Dit ontwerp is niet opgeslagen",

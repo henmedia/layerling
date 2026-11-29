@@ -5,7 +5,18 @@
 
 /** Whether a failed save was refused for the size of the package, not for another reason. */
 export function isProjectTooLargeError(error: unknown): boolean {
-  return error instanceof Error && /exceeds the 64 MB project file limit|too many stored assets for the project format/i.test(error.message);
+  return error instanceof Error && /exceeds the 64 MB project file limit|too many stored assets for the project format|too many undo states for the project format/i.test(error.message);
+}
+
+/**
+ * Whether a failed save was refused for one piece too big for the format: a mesh, a body's display edges or a
+ * stored file. A smaller history lets the save through when that piece lies in an older step only - a mesh of
+ * millions of triangles simplified since - so it is tried; the design as it stands is always kept, and when the
+ * piece is in it the save fails with this error, which has a text of its own (error.projectPartTooLarge):
+ * deleting the history would not help there.
+ */
+export function isProjectPartTooLargeError(error: unknown): boolean {
+  return error instanceof Error && /(Imported mesh|Display edges) (is|are) too large for a layerling project file|exceeds the per-asset size limit/i.test(error.message);
 }
 
 /**
@@ -22,7 +33,7 @@ export function isOutOfMemoryError(error: unknown): boolean {
 
 /** Whether a smaller history may let the save through: the package was too big, or packing it ran out of memory. */
 export function isRetriedWithLessHistory(error: unknown): boolean {
-  return isProjectTooLargeError(error) || isOutOfMemoryError(error);
+  return isProjectTooLargeError(error) || isProjectPartTooLargeError(error) || isOutOfMemoryError(error);
 }
 
 /** Whether the browser said it has no room left (the name is the standard one; the texts differ between browsers). */
@@ -30,6 +41,14 @@ export function isStorageFullError(error: unknown): boolean {
   if (!error || typeof error !== "object") return false;
   const { name, message } = error as { name?: unknown; message?: unknown };
   return name === "QuotaExceededError" || (typeof message === "string" && /quota/i.test(message));
+}
+
+/**
+ * How long to wait before a failed save is tried again: the usual wait after the first failure, twice as long
+ * after each further one, five minutes at most. A save that fails for the design itself fails every time.
+ */
+export function serverSaveRetryDelay(baseMs: number, failures: number): number {
+  return Math.min(5 * 60_000, baseMs * 2 ** Math.max(0, Math.min(failures, 12) - 1));
 }
 
 /**
@@ -61,8 +80,10 @@ export function historyTrimSteps(total: number): number[] {
  * Packs and writes a design, and when that fails for its size packs and writes it again with fewer history steps,
  * so the design is saved at all: the package too big for the format or for the memory of the tab (#475, Discussion
  * #1652), or the browser refusing to store it (#1728) - Chrome on a Mac turned down one large write with a
- * QuotaExceededError while a small test write and 3 % of its room in use said nothing was full. Any other error,
- * or no smaller history left to try, fails the save as before.
+ * QuotaExceededError while a small test write and 3 % of its room in use said nothing was full. A write that runs
+ * out of memory (Chrome: UnknownError, "Failed to allocate") is tried smaller too; any other failed write is not,
+ * since storage that refuses every write (#1639) would cost the history for nothing. Any other error, or no
+ * smaller history left to try, fails the save as before.
  */
 export async function saveWithLessHistoryIfNeeded<T, P>(
   history: readonly T[],
@@ -70,7 +91,7 @@ export async function saveWithLessHistoryIfNeeded<T, P>(
   pack: (history: T[], historyIndex: number) => Promise<P>,
   write: (pack: P) => Promise<void>,
 ): Promise<{ historyTrimmed?: { kept: number; total: number } }> {
-  const shrinks = (error: unknown, writing: boolean) => (writing ? isStorageFullError(error) : isRetriedWithLessHistory(error));
+  const shrinks = (error: unknown, writing: boolean) => (writing ? isStorageFullError(error) || isOutOfMemoryError(error) : isRetriedWithLessHistory(error));
   let firstError: unknown;
   let writing = false;
   try {

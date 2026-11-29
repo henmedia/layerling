@@ -160,13 +160,13 @@ Mere: [Dine designs, din sikkerhedskopi](chapter:files-and-saving#dine-designs-d
 
 ### Mit design er for stort til at blive gemt. Hvad nu?
 
-Dets historik og dets mesh fylder tilsammen for meget. layerling har allerede prøvet med færre historiktrin, før det siger det. Slet historikken i historikvisningen, forenkl de tungeste importerede mesh, eller gem en .lyl med kun den nuværende tilstand.
+Dets historik og dets mesh fylder tilsammen for meget. layerling har allerede prøvet med færre historiktrin, før det siger det. Slet historikken i historikvisningen, forenkl de tungeste importerede mesh, eller gem en .lyl med kun den nuværende tilstand. Den røde besked i editoren har knappen {{ui:historyView.delete}}, så du behøver ikke åbne historikvisningen for det. Hvis meddelelsen siger, at ét objekt er for stort, er et enkelt mesh eller en importeret fil mere, end en projektfil kan rumme: så er det ikke historikken, der står i vejen, og det hjælper kun at forenkle det mesh eller fjerne objektet.
 
 Mere: [Sikkerhedskopiér og giv videre](chapter:files-and-saving#sikkerhedskopier-og-giv-videre) og [Forenkling af et importeret mesh](chapter:files-and-saving#forenkling-af-et-importeret-mesh)
 
 ### Browseren er løbet tør for hukommelse. Hvad hjælper?
 
-Det sker med mesh på millioner af trekanter, hvor ét trin kræver mere hukommelse, end en browserfane får. Reducér antallet af trekanter i importerede mesh med {{ui:editor.tool.simplify}}, luk andre faner, og prøv igen. En kortere historik hjælper også, når det sker, mens der gemmes.
+Det sker med mesh på millioner af trekanter, hvor ét trin kræver mere hukommelse, end en browserfane får. Reducér antallet af trekanter i importerede mesh med {{ui:editor.tool.simplify}}, luk andre faner, og prøv igen. En kortere historik hjælper også, når det sker, mens der gemmes. Den røde besked i editoren tilbyder {{ui:historyView.delete}} til det.
 
 Mere: [Store mesh](chapter:files-and-saving#store-mesh)
 

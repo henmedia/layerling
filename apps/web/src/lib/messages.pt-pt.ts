@@ -5782,6 +5782,7 @@ export const MESSAGES_PT_PT: Partial<Record<MessageKey, string>> = {
   "notice.projectShapesLoadFailed": "Não foi possível carregar as formas do projeto",
   "notice.projectShapesSaveFailed": "Não foi possível guardar as formas do projeto",
   "error.projectTooLarge": "Este projeto é demasiado grande para guardar: o histórico e as malhas ocupam demasiado espaço. Elimina o histórico na vista do histórico ou simplifica os sólidos mais pesados.",
+  "error.projectPartTooLarge": "Um objeto deste projeto é demasiado grande para guardar: uma única malha, as suas arestas ou um ficheiro importado ultrapassa o que o ficheiro do projeto comporta. Torna essa malha mais leve com Simplificar malha ou retira o objeto; eliminar o histórico não ajuda aqui.",
   "error.storageFull": "O navegador já não tem espaço para guardar este projeto. Elimina o histórico na vista do histórico, remove projetos de que não precisas ou faz primeiro uma cópia de segurança.",
   "notice.projectShapesSaveFailedWhy": "Não foi possível guardar as formas do projeto: {reason}",
   "notice.projectHistoryTrimmed": "Este projeto é grande: a cópia guardada no navegador mantém apenas os últimos {kept} de {total} passos do histórico. Para reduzir o tamanho, elimina os maiores passos na lista do histórico, ou o histórico inteiro.",

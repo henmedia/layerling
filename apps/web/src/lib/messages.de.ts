@@ -6264,6 +6264,7 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "notice.projectShapesLoadFailed": "Die Formen des Entwurfs konnten nicht geladen werden",
   "notice.projectShapesSaveFailed": "Die Formen des Entwurfs konnten nicht gespeichert werden",
   "error.projectTooLarge": "Dieser Entwurf ist zu groß zum Speichern: Verlauf und Netze brauchen zu viel Platz. Lösche den Verlauf in der Verlaufsansicht oder vereinfache die schwersten Körper.",
+  "error.projectPartTooLarge": "Ein Objekt in diesem Entwurf ist zu groß zum Speichern: Ein einzelnes Netz, seine Kanten oder eine importierte Datei ist mehr, als die Projektdatei fassen kann. Mach dieses Netz mit „Netz vereinfachen“ leichter oder nimm das Objekt heraus; den Verlauf zu löschen hilft hier nicht.",
   "error.storageFull": "Der Browser hat keinen Platz mehr für diesen Entwurf. Lösche den Verlauf in der Verlaufsansicht, entferne Entwürfe, die du nicht brauchst, oder sichere sie vorher.",
   "notice.projectShapesSaveFailedWhy": "Die Formen des Entwurfs konnten nicht gespeichert werden: {reason}",
   "notice.designNotSavedTitle": "Dieser Entwurf ist nicht gespeichert",

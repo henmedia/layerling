@@ -10,7 +10,7 @@ const NOTICE_HELP: ReadonlyArray<{ section: GuideSection; keys: readonly Message
   { section: "faqHistoryShorter", keys: ["notice.projectHistoryTrimmed", "status.savedWithLessHistory"] },
   { section: "faqStorageFull", keys: ["error.storageFull"] },
   { section: "faqStorageBroken", keys: ["notice.storageBroken"] },
-  { section: "faqTooLarge", keys: ["error.projectTooLarge"] },
+  { section: "faqTooLarge", keys: ["error.projectTooLarge", "error.projectPartTooLarge"] },
   { section: "faqOutOfMemory", keys: ["error.outOfMemory"] },
   { section: "faqOpensSlowly", keys: ["notice.projectShapesLoadFailed", "notice.openWithoutHistoryFailed"] },
   { section: "faqStandsStill", keys: ["edge.errorKernelRestart", "status.edgeKernelReopened", "shell.errorTooSlow"] },

@@ -2,7 +2,7 @@ import { checkedTypefaceData, customFontName, isCustomFontId, textCharacters, ty
 import { normalizeFlushLayer } from "@/lib/flushLayers";
 import { customFontEntry, registerCustomFont } from "@/lib/textFonts";
 import { strFromU8, strToU8, unzip } from "fflate";
-import { boundedProjectZip } from "@/lib/boundedProjectZip";
+import { boundedProjectZip, forgetDeflatedProjectEntries } from "@/lib/boundedProjectZip";
 import { editorHistoryEntry, hydrateEditorHistoryState, type EditorHistoryEntry } from "@/lib/editorHistory";
 import { normalizePlacementWorkplane, placementWorkplaneIsBase, type PlacementWorkplane } from "@/lib/placementWorkplane";
 import { importedShapeFromObj } from "@/lib/objImport";
@@ -608,17 +608,51 @@ function encodedTextPayload(text: string) {
   return pending;
 }
 
+/**
+ * Lets go of what packing kept to save work on the next save: the encoded texts of exact bodies and the
+ * deflated files, up to some 150 MB together. They belong to the design that was open; the page calls this
+ * when another one is opened, whose saves would only push them out piece by piece.
+ */
+export function forgetProjectPackingCaches() {
+  encodedTextPayloads.clear();
+  encodedTextChars = 0;
+  forgetDeflatedProjectEntries();
+}
+
 const STATES_PLACEHOLDER = "@@layerling-states-placeholder-7f3a1c@@";
+const PROJECT_TOO_LARGE_TEXT = "Project data exceeds the 64 MB project file limit. Export with fewer history steps or simplify the project.";
+
+/**
+ * Stands in a remembered state's text where the id of the state goes. A state is called by its place in the
+ * history ("state-7"), and its id is in the id of each of its nodes. A history at its limit drops its oldest
+ * step with every new one, so each state moves down a place with every change: remembered under its id, not
+ * one of a hundred states was ever found again and all were serialized anew at every save. The text is kept
+ * with this in place of the id and the id of the day is put in when the file is written, which gives the very
+ * text as before.
+ */
+const STATE_ID_PLACEHOLDER = "@@layerling-state-id-5b9e2d@@";
 
 /** The serialized text of a history state and the assets it used, remembered per history entry. */
 const serializedStateCache = new WeakMap<object, {
-  stateId: string;
   sourceKey: string;
+  /** The text with STATE_ID_PLACEHOLDER where the id of the state stands. */
   json: string;
   used: Array<{ record: LylAssetRecordV1; bytes: Uint8Array }>;
-  /** The indexes of the project file when this state is the active one, worked out the first time it is. */
-  indexes?: ReturnType<typeof activeProjectIndexes>;
+  /** The indexes of the project file when this state is the active one, worked out the first time it is under an id. */
+  indexes?: { stateId: string; value: ReturnType<typeof activeProjectIndexes> };
 }>();
+
+/** Gives a state serialized under one id another: its own id and the ids of its nodes, which begin with it. */
+function renameSerializedState(state: LylStateV1, from: string, to: string) {
+  const renamed = (nodeId: string) => (nodeId.startsWith(from) ? to + nodeId.slice(from.length) : nodeId);
+  state.id = to;
+  state.rootNodeIds = state.rootNodeIds.map(renamed);
+  for (const node of state.nodes) {
+    node.nodeId = renamed(node.nodeId);
+    if (node.groupedShapeNodeIds) node.groupedShapeNodeIds = node.groupedShapeNodeIds.map(renamed);
+    for (const entry of node.edgeTreatmentHistory ?? []) entry.beforeNodeId = renamed(entry.beforeNodeId);
+  }
+}
 
 class LylArchiveBuilder {
   readonly files: ArchiveFiles = {};
@@ -944,8 +978,10 @@ async function serializeState(
   builder: LylArchiveBuilder,
   sourceAssetsByArchiveId: Map<string, LylAssetRecordV1>,
   notes: WorkplaneNote[] = [],
+  /** What the state is called in an error, when `id` is a placeholder. */
+  label = id,
 ): Promise<LylStateV1> {
-  assertUniqueRuntimeObjectIds(shapes, id);
+  assertUniqueRuntimeObjectIds(shapes, label);
   const nodes: LylShapeNodeV1[] = [];
   const rootNodeIds: string[] = [];
   for (const shape of shapes) {
@@ -1146,22 +1182,32 @@ export async function exportLylProject(input: LylProjectExportInput) {
   const stateIdByFingerprint = new Map<string, string>();
   const historyEntries: LylProjectDocumentV1["history"]["entries"] = [];
   const reusedStates = new Map<string, NonNullable<ReturnType<typeof serializedStateCache.get>>>();
+  let stateChars = 0;
+  const addStateText = (json: string, stateId: string) => {
+    const text = json.replaceAll(STATE_ID_PLACEHOLDER, stateId);
+    stateChars += text.length + 1;
+    // Text is never fewer bytes than characters: a history already past the limit here is refused before its
+    // states are joined into one text and encoded, which took several times its size in memory to say the same.
+    if (stateChars > LYL_LIMITS.projectJsonBytes) throw new Error(PROJECT_TOO_LARGE_TEXT);
+    stateTexts.push(text);
+  };
 
   for (const entry of exportEntries) {
     let stateId = stateIdByFingerprint.get(entry.fingerprint);
     if (!stateId) {
       stateId = `state-${stateTexts.length + 1}`;
       const cached = serializedStateCache.get(entry);
-      if (cached && cached.stateId === stateId && cached.sourceKey === sourceKey) {
+      if (cached && cached.sourceKey === sourceKey) {
         builder.adopt(cached.used);
-        stateTexts.push(cached.json);
+        addStateText(cached.json, stateId);
         reusedStates.set(stateId, cached);
       } else {
-        const { result: state, used } = await builder.recording(() => serializeState(stateId as string, entry.shapes, builder, sourceAssetsByArchiveId, normalizeNotes(entry.notes)));
+        const { result: state, used } = await builder.recording(() => serializeState(STATE_ID_PLACEHOLDER, entry.shapes, builder, sourceAssetsByArchiveId, normalizeNotes(entry.notes), stateId as string));
         const json = JSON.stringify(state);
-        serializedStateCache.set(entry, { stateId, sourceKey, json, used });
+        serializedStateCache.set(entry, { sourceKey, json, used });
+        addStateText(json, stateId);
+        renameSerializedState(state, STATE_ID_PLACEHOLDER, stateId);
         freshStates.set(stateId, state);
-        stateTexts.push(json);
       }
       stateIdByFingerprint.set(entry.fingerprint, stateId);
     }
@@ -1182,7 +1228,9 @@ export async function exportLylProject(input: LylProjectExportInput) {
   const indexes = freshActive
     ? activeProjectIndexes(freshActive)
     : reusedActive
-      ? (reusedActive.indexes ??= activeProjectIndexes(JSON.parse(reusedActive.json) as LylStateV1))
+      ? (reusedActive.indexes?.stateId === sceneStateId
+        ? reusedActive.indexes
+        : (reusedActive.indexes = { stateId: sceneStateId, value: activeProjectIndexes(JSON.parse(stateTexts[activeStateIndex]) as LylStateV1) })).value
       : activeProjectIndexes(JSON.parse(stateTexts[activeStateIndex]) as LylStateV1);
   const now = Date.now();
   const sketchPlacementWorkplane = normalizePlacementWorkplane(input.sketchPlacementWorkplane);
@@ -1241,9 +1289,7 @@ export async function exportLylProject(input: LylProjectExportInput) {
   // The states are already text; put them in where the placeholder stands. The
   // result is the same text JSON.stringify would give for the whole document.
   const projectJson = strToU8(JSON.stringify(document).replace(`"states":${JSON.stringify(STATES_PLACEHOLDER)}`, () => `"states":[${stateTexts.join(",")}]`));
-  if (projectJson.byteLength > LYL_LIMITS.projectJsonBytes) {
-    throw new Error("Project data exceeds the 64 MB project file limit. Export with fewer history steps or simplify the project.");
-  }
+  if (projectJson.byteLength > LYL_LIMITS.projectJsonBytes) throw new Error(PROJECT_TOO_LARGE_TEXT);
   builder.files["project.json"] = projectJson;
   for (const [path, bytes] of Object.entries(input.extraFiles ?? {})) {
     if (path in builder.files || !safeArchivePath(path)) throw new Error(`Cannot add '${path}' to the project package`);
@@ -2367,6 +2413,25 @@ type ImportedMesh = NonNullable<WorkplaneShape["importedMesh"]>;
 // their work per object, do that work once instead of once per undo state.
 const sharedImportedMeshes = new WeakMap<object, Map<string, ImportedMesh>>();
 
+/**
+ * The text of a stored body or the address of a stored picture, made once for each archive that is read. Every
+ * history state names the same file, and each made its own copy of the text: a body of a few megabytes stood in
+ * memory a hundred times after loading a design with a full history. The archive's files are the key, so the
+ * texts go when the archive does.
+ */
+const archiveTexts = new WeakMap<ArchiveFiles, Map<string, string>>();
+
+function archiveText(files: ArchiveFiles, key: string, make: () => string) {
+  let texts = archiveTexts.get(files);
+  if (!texts) archiveTexts.set(files, texts = new Map());
+  let text = texts.get(key);
+  if (text === undefined) texts.set(key, text = make());
+  return text;
+}
+
+const archiveBrepText = (files: ArchiveFiles, record: LylAssetRecordV1) => archiveText(files, `text:${record.path}`, () => strFromU8(files[record.path]));
+const archiveDataUrl = (files: ArchiveFiles, record: LylAssetRecordV1) => archiveText(files, `url:${record.mediaType}:${record.path}`, () => bytesToDataUrl(files[record.path], record.mediaType));
+
 function sharedImportedMesh(decoded: object, reference: string, create: () => ImportedMesh) {
   let byReference = sharedImportedMeshes.get(decoded);
   if (!byReference) {
@@ -2422,7 +2487,7 @@ async function restoreShapeFromNode(
     const record = assetById.get(serializedPlate.assetId);
     if (!record || record.kind !== "image") throw new Error(`Object '${node.objectId}' has a missing image asset`);
     const { assetId: _assetId, ...plate } = serializedPlate;
-    definition.imagePlate = { ...plate, dataUrl: bytesToDataUrl(files[record.path], record.mediaType) };
+    definition.imagePlate = { ...plate, dataUrl: archiveDataUrl(files, record) };
   }
   const serializedProfile = definition.sketchProfile as (Record<string, unknown> & { images?: Array<Record<string, unknown> & { assetId?: string }> }) | undefined;
   if (serializedProfile?.images) {
@@ -2432,7 +2497,7 @@ async function restoreShapeFromNode(
         const record = image.assetId ? assetById.get(image.assetId) : undefined;
         if (!record || record.kind !== "image") throw new Error(`Sketch '${node.objectId}' has a missing image asset`);
         const { assetId: _assetId, ...rest } = image;
-        return { ...rest, dataUrl: bytesToDataUrl(files[record.path], record.mediaType) };
+        return { ...rest, dataUrl: archiveDataUrl(files, record) };
       }),
     };
   }
@@ -2490,7 +2555,7 @@ async function restoreShapeFromNode(
       baseHeight: reference.baseHeight,
       triangleCount: reference.triangleCount,
       sourceFormat: reference.sourceFormat,
-      ...(brepRecord ? { brepStep: strFromU8(files[brepRecord.path]) } : {}),
+      ...(brepRecord ? { brepStep: archiveBrepText(files, brepRecord) } : {}),
     }));
   }
 
@@ -2515,7 +2580,7 @@ async function restoreShapeFromNode(
     ...(importedMesh ? { importedMesh } : {}),
     ...(groupedShapes ? { groupedShapes } : {}),
     ...(edgeTreatmentHistory ? { edgeTreatmentHistory } : {}),
-    ...(cadBrepRecord ? { cadBrep: strFromU8(files[cadBrepRecord.path]) } : {}),
+    ...(cadBrepRecord ? { cadBrep: archiveBrepText(files, cadBrepRecord) } : {}),
   }));
 }
 

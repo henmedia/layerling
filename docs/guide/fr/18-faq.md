@@ -160,13 +160,13 @@ Pour en savoir plus : [Vos dessins, votre sauvegarde](chapter:files-and-saving#v
 
 ### Mon design est trop volumineux pour être enregistré. Que faire ?
 
-Son historique et ses maillages prennent ensemble trop de place. layerling a déjà essayé avec moins d'étapes d'historique avant de vous le dire. Supprimez l'historique dans la vue historique, simplifiez les maillages importés les plus lourds, ou enregistrez un .lyl avec seulement l'état actuel.
+Son historique et ses maillages prennent ensemble trop de place. layerling a déjà essayé avec moins d'étapes d'historique avant de vous le dire. Supprimez l'historique dans la vue historique, simplifiez les maillages importés les plus lourds, ou enregistrez un .lyl avec seulement l'état actuel. La note rouge dans l'éditeur comporte le bouton {{ui:historyView.delete}} : inutile d'ouvrir la vue de l'historique pour cela. Si le message dit qu'un objet est trop grand, un seul maillage ou un fichier importé dépasse ce qu'un fichier de projet peut contenir : ce n'est alors pas l'historique qui gêne, et seul le fait de simplifier ce maillage ou de retirer l'objet aide.
 
 Pour en savoir plus : [Sauvegarde et transmission](chapter:files-and-saving#sauvegarde-et-transmission) et [Simplifier un maillage importé](chapter:files-and-saving#simplifier-un-maillage-importe)
 
 ### Le navigateur n'a plus de mémoire. Qu'est-ce qui aide ?
 
-Cela arrive avec des maillages de plusieurs millions de triangles, quand une seule étape demande plus de mémoire que n'en reçoit un onglet du navigateur. Réduisez les triangles des maillages importés avec {{ui:editor.tool.simplify}}, fermez les autres onglets et réessayez. Si cela se produit pendant l'enregistrement, un historique plus court aide aussi.
+Cela arrive avec des maillages de plusieurs millions de triangles, quand une seule étape demande plus de mémoire que n'en reçoit un onglet du navigateur. Réduisez les triangles des maillages importés avec {{ui:editor.tool.simplify}}, fermez les autres onglets et réessayez. Si cela se produit pendant l'enregistrement, un historique plus court aide aussi. La note rouge dans l'éditeur propose {{ui:historyView.delete}} pour cela.
 
 Pour en savoir plus : [Gros maillages](chapter:files-and-saving#gros-maillages)
 

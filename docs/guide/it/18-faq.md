@@ -160,13 +160,13 @@ Per saperne di più: [I tuoi progetti, il tuo backup](chapter:files-and-saving#i
 
 ### Il mio progetto è troppo grande per essere salvato. E adesso?
 
-La sua cronologia e le sue mesh insieme occupano troppo spazio. Prima di dirtelo, layerling ha già provato con meno passaggi di cronologia. Elimina la cronologia nella vista cronologia, semplifica le mesh importate più pesanti, oppure salva un .lyl con il solo stato attuale.
+La sua cronologia e le sue mesh insieme occupano troppo spazio. Prima di dirtelo, layerling ha già provato con meno passaggi di cronologia. Elimina la cronologia nella vista cronologia, semplifica le mesh importate più pesanti, oppure salva un .lyl con il solo stato attuale. La nota rossa nell'editor ha il pulsante {{ui:historyView.delete}}, quindi non serve aprire la vista cronologia. Se il messaggio dice che un oggetto è troppo grande, una singola mesh o un file importato supera ciò che un file di progetto può contenere: allora non è la cronologia a essere d'intralcio, e aiuta solo semplificare quella mesh o togliere l'oggetto.
 
 Per saperne di più: [Fare copie di sicurezza e condividere i progetti](chapter:files-and-saving#fare-copie-di-sicurezza-e-condividere-i-progetti) e [Semplificare una mesh importata](chapter:files-and-saving#semplificare-una-mesh-importata)
 
 ### Il browser ha esaurito la memoria. Che cosa aiuta?
 
-Succede con mesh di milioni di triangoli, quando un solo passaggio richiede più memoria di quella che riceve una scheda del browser. Riduci i triangoli delle mesh importate con {{ui:editor.tool.simplify}}, chiudi le altre schede e riprova. Se succede durante il salvataggio, aiuta anche una cronologia più corta.
+Succede con mesh di milioni di triangoli, quando un solo passaggio richiede più memoria di quella che riceve una scheda del browser. Riduci i triangoli delle mesh importate con {{ui:editor.tool.simplify}}, chiudi le altre schede e riprova. Se succede durante il salvataggio, aiuta anche una cronologia più corta. La nota rossa nell'editor offre {{ui:historyView.delete}} per questo.
 
 Per saperne di più: [Mesh grandi](chapter:files-and-saving#mesh-grandi)
 

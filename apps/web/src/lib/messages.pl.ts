@@ -6270,6 +6270,7 @@ export const MESSAGES_PL: Partial<Record<MessageKey, string>> = {
   "notice.projectShapesLoadFailed": "Nie udało się wczytać kształtów projektu",
   "notice.projectShapesSaveFailed": "Nie udało się zapisać kształtów projektu",
   "error.projectTooLarge": "Ten projekt jest zbyt duży, by go zapisać: historia i siatki zajmują za dużo miejsca. Usuń historię w widoku historii lub uprość najcięższe bryły.",
+  "error.projectPartTooLarge": "Jeden obiekt w tym projekcie jest zbyt duży, by go zapisać: pojedyncza siatka, jej krawędzie lub zaimportowany plik to więcej, niż mieści plik projektu. Odchudź tę siatkę funkcją Uprość siatkę albo usuń obiekt; usunięcie historii tutaj nie pomoże.",
   "error.storageFull": "W przeglądarce nie ma już miejsca na ten projekt. Usuń historię w widoku historii, usuń niepotrzebne projekty albo najpierw zrób ich kopię zapasową.",
   "notice.projectShapesSaveFailedWhy": "Nie udało się zapisać kształtów projektu: {reason}",
   "notice.designNotSavedTitle": "Ten projekt nie jest zapisany",

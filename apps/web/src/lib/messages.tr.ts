@@ -3620,6 +3620,7 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "notice.projectShapesLoadFailed": "Tasarım şekilleri yüklenemedi",
   "notice.projectShapesSaveFailed": "Tasarım şekilleri kaydedilemedi",
   "error.projectTooLarge": "Bu tasarım kaydedilemeyecek kadar büyük: geçmişi ve ağları çok fazla yer kaplıyor. Geçmiş görünümünde geçmişi sil veya en ağır gövdeleri sadeleştir.",
+  "error.projectPartTooLarge": "Bu tasarımdaki bir nesne kaydedilemeyecek kadar büyük: tek bir ağ, onun kenarları ya da içe aktarılan bir dosya, proje dosyasının alabileceğinden fazla. O ağı Ağı sadeleştir ile hafiflet ya da nesneyi çıkar; geçmişi silmek burada işe yaramaz.",
   "error.storageFull": "Tarayıcıda bu tasarımı kaydedecek yer kalmadı. Geçmiş görünümünde geçmişi sil, ihtiyacın olmayan tasarımları kaldır veya önce onları yedekle.",
   "notice.projectShapesSaveFailedWhy": "Tasarım şekilleri kaydedilemedi: {reason}",
   "notice.projectHistoryTrimmed": "Bu tasarım büyük: tarayıcıdaki kayıtlı kopya {total} geçmiş adımından sadece son {kept} tanesini tutuyor. Hafifletmek için geçmiş listesindeki en büyük adımları ya da tüm geçmişi sil.",

@@ -282,8 +282,35 @@ export function historyEntryResources(shapes: WorkplaneShape[]): { sceneBytes: n
   return { sceneBytes: serialized.length * 2, resources };
 }
 
+/**
+ * The lists of shapes known to be canonical already, and the signature worked out for a list. One change of
+ * the design went through canonicalizeShape and the fingerprint three or four times - for the history step,
+ * for the save and again when the page handed the same list back - each walking every body and every part
+ * of every group. A list is never changed once it is a state of the design, so what was worked out for it
+ * holds; the signature is kept with the shapes it was made of and counts only while the list still holds
+ * those very shapes.
+ */
+const canonicalShapeLists = new WeakSet<readonly WorkplaneShape[]>();
+const sceneSignatures = new WeakMap<readonly WorkplaneShape[], { shapes: WorkplaneShape[]; signature: ReturnType<typeof serializedSceneSignature> }>();
+
+/** The shapes in their canonical form; the list itself when it is known to be canonical. */
+export function canonicalShapeList(shapes: WorkplaneShape[]): WorkplaneShape[] {
+  if (canonicalShapeLists.has(shapes)) return shapes;
+  const canonical = shapes.map(canonicalizeShape);
+  canonicalShapeLists.add(canonical);
+  return canonical;
+}
+
+function sceneSignature(shapes: WorkplaneShape[]) {
+  const known = sceneSignatures.get(shapes);
+  if (known && known.shapes.length === shapes.length && known.shapes.every((shape, index) => shape === shapes[index])) return known.signature;
+  const signature = serializedSceneSignature(shapes);
+  sceneSignatures.set(shapes, { shapes: [...shapes], signature });
+  return signature;
+}
+
 export function projectShapesFingerprint(shapes: WorkplaneShape[]) {
-  return serializedSceneSignature(shapes).fingerprint;
+  return sceneSignature(shapes).fingerprint;
 }
 
 /** Koerper, Notizen und Arbeitsebene in einem Fingerabdruck - ein Stand ist alles zusammen. */
@@ -317,11 +344,11 @@ export function editorHistoryEntry(
   workplane?: PlacementWorkplane,
   at?: number,
 ): EditorHistoryEntry {
-  const canonicalShapes = shapes.map(canonicalizeShape);
+  const canonicalShapes = canonicalShapeList(shapes);
   const validSelection = selectedIds.filter((id, index) => selectedIds.indexOf(id) === index && canonicalShapes.some((shape) => shape.id === id));
   const canonicalNotes = normalizeNotes(notes);
   const normalizedWorkplane = workplane ? normalizePlacementWorkplane(workplane) : undefined;
-  const signature = serializedSceneSignature(canonicalShapes);
+  const signature = sceneSignature(canonicalShapes);
   // Die Notizen gehen in den Fingerabdruck ein, sonst haelt das Paketformat
   // zwei Staende, die sich nur in einer Notiz unterscheiden, fuer denselben und
   // legt sie zusammen - die Notiz waere dann beim naechsten Oeffnen weg.

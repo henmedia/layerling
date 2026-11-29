@@ -6351,6 +6351,7 @@ export const MESSAGES_AR: Partial<Record<MessageKey, string>> = {
   "notice.projectShapesLoadFailed": "تعذر تحميل أشكال التصميم",
   "notice.projectShapesSaveFailed": "تعذر حفظ أشكال التصميم",
   "error.projectTooLarge": "هذا التصميم أكبر من أن يُحفظ: يشغل السجل والشبكات مساحة كبيرة. احذف السجل في عرض السجل أو بسّط أثقل الأجسام.",
+  "error.projectPartTooLarge": "أحد الأجسام في هذا التصميم أكبر من أن يُحفظ: شبكة واحدة أو حوافها أو ملف مستورد يتجاوز ما يتسع له ملف المشروع. خفّف هذه الشبكة عبر «تبسيط الشبكة» أو أزل الجسم؛ حذف السجل لا يفيد هنا.",
   "error.storageFull": "لم تعد هناك مساحة في المتصفح لهذا التصميم. احذف السجل في عرض السجل، أو أزل التصاميم التي لا تحتاجها، أو انسخها احتياطيًا أولًا.",
   "notice.projectShapesSaveFailedWhy": "تعذر حفظ أشكال التصميم: {reason}",
   "notice.designNotSavedTitle": "هذا التصميم غير محفوظ",

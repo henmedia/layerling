@@ -160,13 +160,13 @@ Más información: [Tus diseños, tu copia de seguridad](chapter:files-and-savin
 
 ### Mi diseño es demasiado grande para guardarlo. ¿Y ahora qué?
 
-Su historial y sus mallas ocupan juntos demasiado espacio. layerling ya lo ha intentado con menos pasos del historial antes de avisarte. Borra el historial en la vista del historial, simplifica las mallas importadas más pesadas o guarda un .lyl solo con el estado actual.
+Su historial y sus mallas ocupan juntos demasiado espacio. layerling ya lo ha intentado con menos pasos del historial antes de avisarte. Borra el historial en la vista del historial, simplifica las mallas importadas más pesadas o guarda un .lyl solo con el estado actual. El aviso rojo del editor tiene el botón {{ui:historyView.delete}}, así que no hace falta abrir la vista del historial para ello. Si el mensaje dice que un objeto es demasiado grande, una sola malla o un archivo importado supera lo que cabe en un archivo de proyecto: entonces el historial no es el obstáculo, y solo ayuda simplificar esa malla o quitar el objeto.
 
 Más información: [Hacer copias de seguridad y compartir](chapter:files-and-saving#hacer-copias-de-seguridad-y-compartir) y [Simplificar una malla importada](chapter:files-and-saving#simplificar-una-malla-importada)
 
 ### El navegador se ha quedado sin memoria. ¿Qué ayuda?
 
-Esto pasa con mallas de millones de triángulos, en las que un solo paso necesita más memoria de la que recibe una pestaña del navegador. Reduce los triángulos de las mallas importadas con {{ui:editor.tool.simplify}}, cierra otras pestañas y vuelve a intentarlo. Si ocurre al guardar, un historial más corto también ayuda.
+Esto pasa con mallas de millones de triángulos, en las que un solo paso necesita más memoria de la que recibe una pestaña del navegador. Reduce los triángulos de las mallas importadas con {{ui:editor.tool.simplify}}, cierra otras pestañas y vuelve a intentarlo. Si ocurre al guardar, un historial más corto también ayuda. El aviso rojo del editor ofrece {{ui:historyView.delete}} para ello.
 
 Más información: [Mallas grandes](chapter:files-and-saving#mallas-grandes)
 

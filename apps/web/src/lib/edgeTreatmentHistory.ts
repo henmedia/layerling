@@ -19,8 +19,60 @@ export function edgeTreatmentAppliedFrame(shape: WorkplaneShape): NonNullable<Ed
   };
 }
 
+type HeavyParts = {
+  importedMesh?: WorkplaneShape["importedMesh"];
+  cadDisplayEdges?: WorkplaneShape["cadDisplayEdges"];
+  groupedShapes?: HeavyParts[];
+  before?: HeavyParts[];
+};
+
+/**
+ * A shape with a stand-in where its mesh and its display edges are, all the way down, and those apart, in the
+ * same layout. The stand-in keeps the place of the key, so the copy lists its fields in the order the shape does.
+ */
+function withoutHeavyParts(shape: WorkplaneShape): { light: WorkplaneShape; heavy: HeavyParts } {
+  const light = { ...shape } as WorkplaneShape & Record<string, unknown>;
+  const heavy: HeavyParts = {};
+  if (shape.importedMesh) {
+    heavy.importedMesh = shape.importedMesh;
+    light.importedMesh = 0 as unknown as WorkplaneShape["importedMesh"];
+  }
+  if (shape.cadDisplayEdges) {
+    heavy.cadDisplayEdges = shape.cadDisplayEdges;
+    light.cadDisplayEdges = 0 as unknown as WorkplaneShape["cadDisplayEdges"];
+  }
+  if (shape.groupedShapes) {
+    const parts = shape.groupedShapes.map(withoutHeavyParts);
+    light.groupedShapes = parts.map((part) => part.light);
+    heavy.groupedShapes = parts.map((part) => part.heavy);
+  }
+  if (shape.edgeTreatmentHistory) {
+    const befores = shape.edgeTreatmentHistory.map((entry) => withoutHeavyParts(entry.before));
+    light.edgeTreatmentHistory = shape.edgeTreatmentHistory.map((entry, index) => ({ ...entry, before: befores[index].light }));
+    heavy.before = befores.map((before) => before.heavy);
+  }
+  return { light, heavy };
+}
+
+function putHeavyPartsBack(shape: WorkplaneShape, heavy: HeavyParts) {
+  if (heavy.importedMesh) shape.importedMesh = heavy.importedMesh;
+  if (heavy.cadDisplayEdges) shape.cadDisplayEdges = heavy.cadDisplayEdges;
+  heavy.groupedShapes?.forEach((part, index) => putHeavyPartsBack(shape.groupedShapes![index], part));
+  heavy.before?.forEach((before, index) => putHeavyPartsBack(shape.edgeTreatmentHistory![index].before, before));
+}
+
+/**
+ * A copy of a shape that shares nothing that changes with it. It used to go through JSON text whole, the mesh
+ * and the display edges with it: a body of 300,000 triangles was written out as millions of numbers and read
+ * back at every call, and every remembered "before" kept a mesh of its own, which the save then hashed and
+ * stored again. A mesh and a list of display edges are never changed once made - every history state shares
+ * them - so the copy takes those two as they are and only the rest goes through JSON.
+ */
 function cloneJsonShape(shape: WorkplaneShape): WorkplaneShape {
-  return JSON.parse(JSON.stringify(canonicalizeShape(shape))) as WorkplaneShape;
+  const { light, heavy } = withoutHeavyParts(canonicalizeShape(shape));
+  const copy = JSON.parse(JSON.stringify(light)) as WorkplaneShape;
+  putHeavyPartsBack(copy, heavy);
+  return copy;
 }
 
 function compactSnapshotHistory(shape: WorkplaneShape, stripOwnHistory: boolean): WorkplaneShape {

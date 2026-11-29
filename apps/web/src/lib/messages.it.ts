@@ -6319,6 +6319,7 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "notice.projectShapesLoadFailed": "Impossibile caricare le forme del progetto",
   "notice.projectShapesSaveFailed": "Impossibile salvare le forme del progetto",
   "error.projectTooLarge": "Questo progetto è troppo grande per essere salvato: la cronologia e le mesh occupano troppo spazio. Elimina la cronologia nella vista cronologia o semplifica i corpi più pesanti.",
+  "error.projectPartTooLarge": "Un oggetto di questo progetto è troppo grande per essere salvato: una singola mesh, i suoi spigoli o un file importato supera ciò che il file di progetto può contenere. Alleggerisci quella mesh con Semplifica mesh o togli l'oggetto; eliminare la cronologia qui non aiuta.",
   "error.storageFull": "Il browser non ha più spazio per questo progetto. Elimina la cronologia nella vista cronologia, rimuovi i progetti che non ti servono o salvali prima in un backup.",
   "notice.projectShapesSaveFailedWhy": "Impossibile salvare le forme del progetto: {reason}",
   "notice.designNotSavedTitle": "Questo progetto non è salvato",
