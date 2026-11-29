@@ -667,6 +667,7 @@ export function importedShapesFrom3mf(fileName: string, buffer: ArrayBuffer, pla
   const droppedColors = gradients.size > 0;
   const order: Array<{ item: number; key: string }> = [];
   const byGroup = new Map<string, number[]>();
+  const groupOf: number[][] = new Array(triangles.keys.length);
   triangles.keys.forEach((ownKey, index) => {
     const item = triangles.items[index];
     const key = gradients.has(item) ? "" : ownKey;
@@ -677,8 +678,15 @@ export function importedShapesFrom3mf(fileName: string, buffer: ArrayBuffer, pla
       byGroup.set(group, positions);
       order.push({ item, key });
     }
-    for (let offset = index * 9; offset < index * 9 + 9; offset += 1) positions.push(triangles.positions[offset]);
+    groupOf[index] = positions;
   });
+  // A file of one body in one colour is taken as it was read: its triangles are not copied into a group first
+  // (36 MB for half a million triangles, thrown away at once).
+  if (order.length > 1) {
+    groupOf.forEach((positions, index) => {
+      for (let offset = index * 9; offset < index * 9 + 9; offset += 1) positions.push(triangles.positions[offset]);
+    });
+  }
   const objects = new Set(order.map((group) => group.item)).size;
 
   if (order.length <= 1) {

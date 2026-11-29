@@ -56,6 +56,25 @@ export async function simplifyTrianglePositions(positions: ArrayLike<number>, ta
   }
 
   await MeshoptSimplifier.ready;
+  return simplifySource(readSource(positions), targetTriangles, options);
+}
+
+/**
+ * A mesh as the simplifier takes it, read once: its corners welded, and what each way of simplifying makes of them
+ * first (splitAtEdges, compacted). None of it depends on the count asked for, and for a large mesh it is most of the
+ * work: at every rest of the slider it was all done again.
+ */
+type SimplifySource = {
+  positions: ArrayLike<number>;
+  cornerCount: number;
+  vertices: Float32Array;
+  welded: number[];
+  edges?: ReturnType<typeof splitAtEdges>;
+  plain?: ReturnType<typeof compacted>;
+};
+
+function readSource(positions: ArrayLike<number>): SimplifySource {
+  const cornerCount = Math.floor(positions.length / 9) * 3;
   const vertices = new Float32Array(cornerCount * 3);
   for (let index = 0; index < vertices.length; index += 1) vertices[index] = positions[index];
 
@@ -68,6 +87,40 @@ export async function simplifyTrianglePositions(positions: ArrayLike<number>, ta
     const c = weld[corner + 2];
     // A triangle folded onto a line or a point has no area to keep.
     if (a !== b && b !== c && a !== c) welded.push(a, b, c);
+  }
+  return { positions, cornerCount, vertices, welded };
+}
+
+const keptSources = new Map<number, SimplifySource>();
+
+/**
+ * simplifyTrianglePositions for a mesh that is asked about again and again (the panel's slider): read under `key`
+ * the first time, found there afterwards, when `positions` may be left out. One mesh is kept, the last one. Without
+ * the positions and with nothing kept under the key, the answer is `missing` and the caller sends them.
+ */
+export async function simplifyKeptSource(key: number, positions: ArrayLike<number> | undefined, targetTriangles: number, options: SimplifyOptions = {}): Promise<SimplifiedMesh | { missing: true }> {
+  let source = keptSources.get(key);
+  if (!source) {
+    if (!positions) return { missing: true };
+    await MeshoptSimplifier.ready;
+    source = readSource(positions);
+    keptSources.clear();
+    keptSources.set(key, source);
+  }
+  return simplifySource(source, targetTriangles, options);
+}
+
+/** The mesh kept for the panel is let go (the panel closed). */
+export function forgetSimplifySources() {
+  keptSources.clear();
+}
+
+function simplifySource(source: SimplifySource, targetTriangles: number, options: SimplifyOptions): SimplifiedMesh {
+  const { positions, cornerCount, vertices, welded } = source;
+  const sourceTriangles = cornerCount / 3;
+  const target = Math.max(4, Math.min(sourceTriangles, Math.round(targetTriangles)));
+  if (sourceTriangles <= 4 || target >= sourceTriangles) {
+    return { positions: Array.from(positions).slice(0, cornerCount * 3), triangleCount: sourceTriangles };
   }
   // The simplifier refuses a target above the triangles it is given: with the ones without area gone, a target
   // just below the soup's count can be more than is left (#2163). Then there is nothing to take but those.
@@ -83,7 +136,7 @@ export async function simplifyTrianglePositions(positions: ArrayLike<number>, ta
     return { positions: result, triangleCount: weldedTriangles };
   }
 
-  const prepared = options.keepEdges ? splitAtEdges(welded, vertices) : compacted(welded, vertices);
+  const prepared = options.keepEdges ? (source.edges ??= splitAtEdges(welded, vertices)) : (source.plain ??= compacted(welded, vertices));
   const [kept] = options.keepEdges
     // Round faces may only move by a small share of the mesh's size: a bore stays a fine cylinder, not a few wide
     // strips across it, and flat faces, which lose nothing by it, still lose most of their triangles.

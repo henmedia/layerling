@@ -8,7 +8,7 @@ import { leftButtonCameraAction } from "@/lib/cameraMouseButtons";
 import { AlertTriangle, Check, LoaderCircle, X } from "lucide-react";
 import { GuideHelpLink } from "@/components/GuideHelpLink";
 import { numberLocale, t } from "@/lib/i18n";
-import { simplifyTrianglePositionsOffThread } from "@/lib/geometryWorker";
+import { forgetSimplifySourceOffThread, simplifyKeptSourceOffThread } from "@/lib/geometryWorker";
 import { simplifyStoppedShort, type SimplifiedMesh } from "@/lib/meshSimplify";
 import { displayShapeName } from "@/lib/shapeCatalog";
 import { useLanguage } from "@/lib/useLanguage";
@@ -30,6 +30,8 @@ type CompareState = {
 const MIN_KEEP_PERCENT = 1;
 const MAX_KEEP_PERCENT = 99;
 const KEEP_EDGES_KEY = "layerling.editor.simplifyKeepEdges";
+/** Above this many triangles the panel opens without the lines of the mesh; the box still shows them. */
+const WIRE_FROM_START_TRIANGLES = 250_000;
 
 /** "Keep edges and holes" is on until it is switched off once; then it stays off for the next mesh too. */
 function storedKeepEdges() {
@@ -103,7 +105,11 @@ export function MeshSimplifyPanel({
   const [busy, setBusy] = useState(true);
   // The last count asked for could not be worked out: the panel says so instead of working on forever (#2163).
   const [failed, setFailed] = useState(false);
-  const [showTriangles, setShowTriangles] = useState(true);
+  // The lines of a large mesh take a list of six numbers per triangle from the view (48 MB and as much graphics memory
+  // for two million triangles) and blur into grey anyway: they start switched off there.
+  const [showTriangles, setShowTriangles] = useState(() => sourceTriangles <= WIRE_FROM_START_TRIANGLES);
+  // The worker keeps the mesh between two counts; it lets it go with the panel.
+  useEffect(() => forgetSimplifySourceOffThread, []);
   const [keepEdges, setKeepEdges] = useState(storedKeepEdges);
   // The panel leaves the settings panel free, so the body's name and size stay in view.
   const [rightInset, setRightInset] = useState(16);
@@ -125,7 +131,7 @@ export function MeshSimplifyPanel({
     setFailed(false);
     // The slider reports every step of a drag; only where it rests is worked out.
     const timer = window.setTimeout(() => {
-      simplifyTrianglePositionsOffThread(positions, target, controller.signal, { keepEdges })
+      simplifyKeptSourceOffThread(positions, target, controller.signal, { keepEdges })
         .then((next) => {
           if (stale) return;
           setResult(next);

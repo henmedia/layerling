@@ -3,7 +3,7 @@ import type { PreparedImportedMeshDisplay } from "@/lib/importedMeshDisplay";
 import type { WorkplaneShape } from "@/types/layerling";
 
 /** What the page asks the geometry worker (workers/geometry.worker.ts) to work out. */
-export type GeometryTask = "group" | "split" | "splitConnectors" | "stl" | "obj" | "step" | "stepExport" | "estimate" | "simplify" | "face" | "flexi" | "lid" | "lidTop" | "lidRooms" | "boltSplit" | "mold" | "moldCheck" | "clearance" | "printCheck" | "layerCheck" | "warm";
+export type GeometryTask = "group" | "split" | "splitConnectors" | "stl" | "obj" | "step" | "stepExport" | "estimate" | "simplify" | "simplifyForget" | "face" | "flexi" | "lid" | "lidTop" | "lidRooms" | "boltSplit" | "heightBands" | "mold" | "moldCheck" | "clearance" | "printCheck" | "layerCheck" | "warm";
 
 export interface GeometryWorkerRequest {
   requestId: number;
@@ -38,6 +38,7 @@ export function resultMeshes(task: GeometryTask, result: unknown): Array<Importe
   if (task === "group") return [(result as { group?: WorkplaneShape | null }).group?.importedMesh];
   if (task === "split") return ((result as { parts?: WorkplaneShape[] | null }).parts ?? []).map((part) => part.importedMesh);
   if (task === "flexi") return ((result as { links?: WorkplaneShape[] | null }).links ?? []).map((link) => link.importedMesh);
+  if (task === "heightBands") return ((result as { parts?: WorkplaneShape[] | null }).parts ?? []).map((part) => part.importedMesh);
   if (task === "boltSplit") return ((result as { parts?: WorkplaneShape[] | null }).parts ?? []).map((part) => part.importedMesh);
   if (task === "lid") {
     const made = result as { lid?: WorkplaneShape | null; magnets?: { posts?: WorkplaneShape[] } };
@@ -47,6 +48,7 @@ export function resultMeshes(task: GeometryTask, result: unknown): Array<Importe
   if (task === "stl") return [(result as WorkplaneShape).importedMesh];
   if (task === "obj" || task === "step") return ((result as { shapes?: WorkplaneShape[] }).shapes ?? []).map((shape) => shape.importedMesh);
   // A simplified mesh becomes a body with exactly these positions and no normals of its own.
-  if (task === "simplify") return [{ positions: (result as { positions: number[] }).positions } as ImportedMesh];
+  // (A mesh the worker no longer keeps is answered with `missing` and no positions.)
+  if (task === "simplify") return (result as { positions?: number[] }).positions ? [{ positions: (result as { positions: number[] }).positions } as ImportedMesh] : [];
   return [];
 }

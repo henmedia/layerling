@@ -1022,6 +1022,42 @@ export function importedMeshPlateReach(shape: WorkplaneShape): number | null {
   return Math.sqrt(reach);
 }
 
+/**
+ * An imported mesh's corners where they stand in the world, one after the other (x, y, z, ...), three corners a
+ * triangle, or null for a body this short way does not know (see importedMeshPlateReach). The same numbers as
+ * meshForShape's vertices, without an array for every corner and every triangle; a mirrored body's triangles keep
+ * their order here, which only matters to who reads which way they face.
+ */
+export function importedMeshWorldPositions(shape: WorkplaneShape): Float64Array | null {
+  const mesh = shape.importedMesh;
+  if (shape.kind !== "mesh" || !mesh || mesh.positions.length < 9) return null;
+  if (shapeHasTaper(shape) || shapeHasExtrudeDeform(shape) || shapeHasAlongDeform(shape)) return null;
+  const positions = resizedImportedMeshPositions(shape);
+  const matrix = new THREE.Matrix4().makeRotationFromEuler(
+    new THREE.Euler(
+      THREE.MathUtils.degToRad(shape.rotationX ?? 0),
+      THREE.MathUtils.degToRad(meshYawDegrees(shape)),
+      THREE.MathUtils.degToRad(shape.rotationZ ?? 0),
+      "XYZ",
+    ),
+  );
+  const mirrorX = mirrorSign(shape.mirrorX);
+  const mirrorY = mirrorSign(shape.mirrorY);
+  const mirrorZ = mirrorSign(shape.mirrorZ);
+  const centerY = shape.height / 2;
+  const count = Math.floor(positions.length / 9) * 9;
+  const world = new Float64Array(count);
+  const vertex = new THREE.Vector3();
+  for (let index = 0; index < count; index += 3) {
+    // The very steps of transformMesh, so the numbers are the same to the last bit.
+    vertex.set(positions[index] * mirrorX, (positions[index + 1] - centerY) * mirrorY, positions[index + 2] * mirrorZ).applyMatrix4(matrix);
+    world[index] = vertex.x + shape.x;
+    world[index + 1] = vertex.y + (shape.elevation ?? 0) + centerY;
+    world[index + 2] = vertex.z + shape.z;
+  }
+  return world;
+}
+
 function importedMeshForShape(shape: WorkplaneShape): MeshData {
   const mesh = shape.importedMesh;
   if (!mesh || mesh.positions.length < 9) {

@@ -50,7 +50,7 @@ type CoveringPart = { key: string; min: Point; max: Point; vertices: Vec3[]; fac
  * sunk into a plate, or a plate printed upside down on its letters. Such a face becomes the inside of what prints and
  * needs no supports. Each part of a bundle counts on its own, so a group of a plate and its text reads the same.
  */
-export type OverhangCover = { parts: CoveringPart[] };
+export type OverhangCover = { parts: CoveringPart[]; byKey?: Map<string, CoveringPart> };
 
 function partKeys(shape: WorkplaneShape) {
   return expandBundles([shape]).filter((part) => !part.hole && !part.hidden).map((part, index) => ({ part, key: `${shape.id}/${index}` }));
@@ -74,7 +74,7 @@ export function overhangCover(shapes: readonly WorkplaneShape[]): OverhangCover 
       parts.push({ key, min, max, vertices: mesh.vertices, faces: mesh.faces, bvh: null });
     }
   }
-  return { parts };
+  return { parts, byKey: new Map(parts.map((part) => [part.key, part])) };
 }
 
 function coveringTree(part: CoveringPart) {
@@ -148,15 +148,18 @@ export function bodyOverhang(shape: WorkplaneShape, angle: number, startsWithinM
   const rest = parts.filter(({ part }) => !standsOnBreakawayBase(part));
   // Which part each triangle comes from, as runs: the first triangle of each part and its key.
   type Mesh = { vertices: Vec3[]; faces: [number, number, number][]; footMm: number; owners: Array<{ from: number; key: string }> };
-  const meshes: Mesh[] = onBase.map(({ part, key }) => ({ ...meshForShape(part), footMm: BREAKAWAY_FOOT_MM, owners: [{ from: 0, key }] }));
-  if (rest.length === 1) meshes.push({ ...meshForShape(rest[0].part), footMm: 0, owners: [{ from: 0, key: rest[0].key }] });
+  // The cover has read each part's mesh already: read again, an imported mesh of a million triangles made ten million
+  // small arrays a second time, on the thread the editor runs on.
+  const meshOf = (part: WorkplaneShape, key: string): { vertices: Vec3[]; faces: [number, number, number][] } => cover?.byKey?.get(key) ?? meshForShape(part);
+  const meshes: Mesh[] = onBase.map(({ part, key }) => ({ ...meshOf(part, key), footMm: BREAKAWAY_FOOT_MM, owners: [{ from: 0, key }] }));
+  if (rest.length === 1) meshes.push({ ...meshOf(rest[0].part, rest[0].key), footMm: 0, owners: [{ from: 0, key: rest[0].key }] });
   else if (rest.length > 1) {
     const vertices: Vec3[] = [];
     const faces: [number, number, number][] = [];
     const owners: Mesh["owners"] = [];
     rest.forEach(({ part, key }) => {
       owners.push({ from: faces.length, key });
-      appendMeshData(vertices, faces, meshForShape(part));
+      appendMeshData(vertices, faces, { name: "", ...meshOf(part, key) });
     });
     meshes.push({ vertices, faces, footMm: 0, owners });
   }
@@ -201,10 +204,14 @@ const PLATE_EDGE_AREA_GROWTH = 2;
  * treatment adds counts, so a ball that overhangs there anyway says nothing about its edges. Null when the treated
  * edge prints as it is.
  */
+let plateBefore: { shape: WorkplaneShape; angle: number; found: BodyOverhang } | null = null;
+
 export function plateEdgeOverhang(before: WorkplaneShape, after: WorkplaneShape, angle: number): PlateEdgeOverhang | null {
   const treated = bodyOverhang(after, angle, OVERHANG_PLATE_TOLERANCE);
   if (treated.steepestDegrees === null || treated.areaMm2 <= 0) return null;
-  const untreated = bodyOverhang(before, angle, OVERHANG_PLATE_TOLERANCE);
+  // The body before does not change while its edges are tried out: read once, not at every step of the preview.
+  if (plateBefore?.shape !== before || plateBefore.angle !== angle) plateBefore = { shape: before, angle, found: bodyOverhang(before, angle, OVERHANG_PLATE_TOLERANCE) };
+  const untreated = plateBefore.found;
   if (treated.areaMm2 <= untreated.areaMm2 * PLATE_EDGE_AREA_GROWTH + PLATE_EDGE_AREA_NOISE) return null;
   return { angle, degrees: treated.steepestDegrees };
 }

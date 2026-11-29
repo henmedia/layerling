@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { fastEdgesGeometry } from "@/lib/fastEdgesGeometry";
 import { RENDER_LAYER_HELPERS, disposeObject, releaseSharedShapeMaterials, setObjectRenderLayer, type ThreeState } from "@/components/workplane/ViewportOverlays";
 import { createShapeObject } from "@/components/workplane/viewportShapeObjects";
 import type { LidPreviewPart } from "@/lib/lidTool";
@@ -41,7 +42,7 @@ function flatten(object: THREE.Object3D, opacity: number, dark: boolean) {
     // body is drawn, not the two flickering through each other.
     mesh.material = new THREE.MeshLambertMaterial({ color: fill, transparent: true, opacity, depthWrite: false, side: THREE.DoubleSide, flatShading: true, polygonOffset: true, polygonOffsetFactor: 2, polygonOffsetUnits: 2 });
     mesh.renderOrder = 900;
-    const lines = new THREE.LineSegments(new THREE.EdgesGeometry(mesh.geometry, EDGE_ANGLE), new THREE.LineBasicMaterial({ color: edge, transparent: true, opacity: 0.55, depthWrite: false }));
+    const lines = new THREE.LineSegments(fastEdgesGeometry(mesh.geometry, EDGE_ANGLE), new THREE.LineBasicMaterial({ color: edge, transparent: true, opacity: 0.55, depthWrite: false }));
     lines.raycast = () => {};
     lines.renderOrder = 901;
     mesh.add(lines);

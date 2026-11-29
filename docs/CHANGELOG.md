@@ -6,6 +6,16 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+### Large designs
+
+- **Large meshes in the contributed tools: less work, less memory:** A second pass, this time over the tools that came as contributions. Measured on a fast PC, on a mesh of a million triangles unless said otherwise:
+  - **Simplify mesh** (by @rmpel): the worker reads the mesh once and keeps what it made of it (corners welded, sharp edges split); the next rest of the slider sends only the count. 2.2 s to 0.7 s per rest with edges kept, and the mesh is no longer packed and sent each time (4 MB per rest for 57,000 triangles, now once). A count called off runs to its end instead of stopping the worker. Above 250,000 triangles the panel opens without the lines of the mesh, which took 48 MB and as much graphics memory for two million triangles; the box still shows them.
+  - **The overhang line** (by @marcus040473) read every body's mesh twice, 200 ms after each change: once for what covers what, once for the overhang. Read once now: 3.5 s to 3.0 s, 0.9 s to 0.6 s for 250,000 triangles. While an edge is tried out on the plate, the body before it is read once instead of at every step.
+  - **The print check's open edges** (by @marcus040473) read an import where its numbers lie instead of as ten million small arrays: 1.2 s to 0.8 s.
+  - **3MF with colour changes by height** (by @plazmabokor): the cut into a band per colour runs in the worker instead of holding the page, and a file of one body in one colour is no longer copied a second time while it is read (36 MB for half a million triangles).
+  - **Small things:** two places in the surface texture that could overflow the stack on a very large body, the lid preview's edges without text keys, and a picture's bitmap that is closed also when drawing it fails.
+  - Proposed by Antigravity and checked against the code first; left out on purpose: Gridfinity (a few milliseconds beside a far longer chain, deep in code that must stay watertight) and the hole diameters of a group (only slow with 48 holes of one size while a handle is dragged).
+
 ## 1.182.1
 
 ### Large designs

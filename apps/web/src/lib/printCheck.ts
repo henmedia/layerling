@@ -3,8 +3,8 @@ import { MeshBVH } from "three-mesh-bvh";
 import { BREAKAWAY_FOOT_MM, standsOnBreakawayBase } from "@/lib/breakawayBase";
 import { clearanceBoxesNear, clearancePartName, clearanceSourceShapes, closestPointGeometry, separateParts, type ClearanceBox, type ClearanceVec3 } from "@/lib/clearanceCheck";
 import { disposeManifold, shapeToManifoldSolid } from "@/lib/editorBooleans";
-import { getManifoldRuntime, meshForShape } from "@/lib/editorMeshCore";
-import { weldOnGrid } from "@/lib/gridWeld";
+import { getManifoldRuntime, importedMeshWorldPositions, meshForShape } from "@/lib/editorMeshCore";
+import { weldFlatOnGrid, weldOnGrid } from "@/lib/gridWeld";
 import { t } from "@/lib/i18n";
 import type { ManifoldSolid } from "@/lib/manifoldSplit";
 import { overhangFigures, type OverhangFigures } from "@/lib/overhangFigures";
@@ -376,21 +376,51 @@ export function printCheckOpenMeshes(shapes: readonly WorkplaneShape[]): PrintCh
   const found: PrintCheckOpenMesh[] = [];
   for (const shape of shapes) {
     if (!shape.importedMesh) continue;
-    const mesh = meshForShape(shape);
-    if (!mesh.faces.length) continue;
-    const { ids, count } = weldOnGrid(mesh.vertices, 1e-4);
-    const corners: number[] = [];
-    for (const [a, b, c] of mesh.faces) {
-      // A triangle folded onto a line has no edges of its own.
-      if (ids[a] !== ids[b] && ids[b] !== ids[c] && ids[c] !== ids[a]) corners.push(ids[a], ids[b], ids[c]);
-    }
-    const report = surfaceMeshReport(Uint32Array.from(corners), count);
-    if (!report.openEdges && !report.nonManifoldEdges) continue;
+    // An import is read where its numbers lie: as a mesh of corners and triangles, a million triangles made ten
+    // million small arrays first. Only a tapered, twisted or sloped one still goes that way.
+    const flat = importedMeshWorldPositions(shape);
+    let ids: Int32Array;
+    let count: number;
+    let corners: Uint32Array;
     const box: ClearanceBox = { min: [Infinity, Infinity, Infinity], max: [-Infinity, -Infinity, -Infinity] };
-    for (const vertex of mesh.vertices) {
-      for (let axis = 0; axis < 3; axis += 1) {
-        box.min[axis] = Math.min(box.min[axis], vertex[axis]);
-        box.max[axis] = Math.max(box.max[axis], vertex[axis]);
+    if (flat) {
+      if (!flat.length) continue;
+      ({ ids, count } = weldFlatOnGrid(flat, 1e-4));
+      corners = new Uint32Array(ids.length);
+      let kept = 0;
+      for (let a = 0; a + 2 < ids.length; a += 3) {
+        // A triangle folded onto a line has no edges of its own.
+        if (ids[a] !== ids[a + 1] && ids[a + 1] !== ids[a + 2] && ids[a + 2] !== ids[a]) {
+          corners[kept] = ids[a];
+          corners[kept + 1] = ids[a + 1];
+          corners[kept + 2] = ids[a + 2];
+          kept += 3;
+        }
+      }
+      corners = corners.subarray(0, kept);
+    } else {
+      const mesh = meshForShape(shape);
+      if (!mesh.faces.length) continue;
+      ({ ids, count } = weldOnGrid(mesh.vertices, 1e-4));
+      const list: number[] = [];
+      for (const [a, b, c] of mesh.faces) {
+        if (ids[a] !== ids[b] && ids[b] !== ids[c] && ids[c] !== ids[a]) list.push(ids[a], ids[b], ids[c]);
+      }
+      corners = Uint32Array.from(list);
+      for (const vertex of mesh.vertices) {
+        for (let axis = 0; axis < 3; axis += 1) {
+          box.min[axis] = Math.min(box.min[axis], vertex[axis]);
+          box.max[axis] = Math.max(box.max[axis], vertex[axis]);
+        }
+      }
+    }
+    const report = surfaceMeshReport(corners, count);
+    if (!report.openEdges && !report.nonManifoldEdges) continue;
+    if (flat) {
+      for (let index = 0; index < flat.length; index += 1) {
+        const axis = index % 3;
+        if (flat[index] < box.min[axis]) box.min[axis] = flat[index];
+        if (flat[index] > box.max[axis]) box.max[axis] = flat[index];
       }
     }
     found.push({ id: shape.id, name: displayShapeName(shape), openEdges: report.openEdges, nonManifoldEdges: report.nonManifoldEdges, box });

@@ -8240,8 +8240,11 @@ export function patternPartBody(before: ArrayLike<number>, after: ArrayLike<numb
         if (length > 0) sunk.set(at, [0, 1, 2].map((k) => from[point * 3 + k] - (normal[k] / length) * PART_TOUCH_SINK));
       });
     });
-    from.push(...copies);
-    to.push(...copies);
+    // One by one, not push(...copies): a large body has more points than a call can take (a worker's stack is small).
+    for (let i = 0; i < copies.length; i += 1) {
+      from.push(copies[i]);
+      to.push(copies[i]);
+    }
   }
   const n = from.length / 3;
   const way = new Float64Array(n * 3);

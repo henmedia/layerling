@@ -79,9 +79,13 @@ export async function picturePixels(source: Blob | string): Promise<RasterPixels
   canvas.width = width;
   canvas.height = height;
   const context = canvas.getContext("2d");
-  if (!context) throw new Error(PICTURE_UNREADABLE);
-  context.drawImage(bitmap, 0, 0, width, height);
-  bitmap.close?.();
+  try {
+    if (!context) throw new Error(PICTURE_UNREADABLE);
+    context.drawImage(bitmap, 0, 0, width, height);
+  } finally {
+    // Also when the drawing fails: a bitmap holds its picture until it is closed.
+    bitmap.close?.();
+  }
   const { data } = context.getImageData(0, 0, width, height);
   return { width, height, data };
 }
