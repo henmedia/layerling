@@ -65,7 +65,7 @@ layerling 會提醒你。上一次 {{ui:dashboard.backupAll}} 越久遠，此瀏
 
 **儲存視窗什麼也沒儲存時。** 如果視窗關閉時沒有選定檔案，頂部訊息會說明並提供 {{ui:status.saveAsDownload}}：設計會像在 Firefox 中一樣進入「下載」資料夾。瀏覽器對按「取消」關閉的視窗和無法使用的視窗回報方式相同，所以在儲存視窗對每個資料夾都失敗的電腦上，可以用這種方式繼續儲存。如果已選擇檔案但無法寫入（例如被防毒軟體封鎖），也會出現同一個按鈕；保持空白的檔案會被刪除。
 
-如果 STL 匯出的視窗沒有傳回檔案，也會顯示同樣的訊息與按鈕。想完全跳過儲存視窗，請在設定的 {{ui:workspace.output}} 下開啟 {{ui:workspace.lylAsDownload}}：這樣 {{ui:export.saveProject}} 與 [[Ctrl]]+[[S]] 一律把設計儲存為下載，{{ui:workspace.stlAsDownload}} 對 STL 也是一樣。
+如果 STL 匯出的視窗沒有傳回檔案，也會顯示同樣的訊息與按鈕。想完全跳過儲存視窗，請在設定的 {{ui:workspace.output}} 下開啟 {{ui:workspace.lylAsDownload}}：這樣 {{ui:export.saveProject}} 與 [[Ctrl]]+[[S]] 一律把設計儲存為下載，{{ui:workspace.stlAsDownload}} 對 STL/3MF 也是一樣。
 
 ## 附件
 
@@ -92,7 +92,7 @@ layerling 會提醒你。上一次 {{ui:dashboard.backupAll}} 越久遠，此瀏
 | 格式 | 用途 | 注意事項 |
 | --- | --- | --- |
 | **STL** | 切片軟體與 3D 列印 | 三角網格。最簡單、最普遍的格式。STL 沒有部件之分：重疊的實體會合併成一個網格。若要保留成獨立部件，請匯出 3MF。在 Chrome 與 Edge 中，第一次匯出 STL 會詢問儲存位置，之後這個設計的 STL 匯出都會寫入該檔案，直到你在檔名欄位輸入別的名字，或按 {{ui:export.stlSaveAs}}。 |
-| **3MF** | 帶顏色的切片軟體 | 每個實體都會保持為獨立部件，並帶有名稱與顏色。重疊的實體只有在顏色相同時才會合併；當某個形狀位於另一種顏色的實體內部時（例如板子上的標誌），先建立的實體會讓出空間給後建立的。適合 PrusaSlicer、Bambu Studio、OrcaSlicer 與 Cura。Bambu Studio 與 OrcaSlicer 開啟時會詢問如何把顏色對應到你的線材，並稱這個檔案「不是來自 Bambu」——這則訊息沒有影響。不過，OrcaSlicer 以及基於它的切片軟體不讀取每個面的顏色。因此，如果檔案中有一個多種顏色的實體（例如文字有單獨顏色的 Gridfinity 收納盒，或開啟了{{ui:inspector.multicolor}}的群組），檔案中的每個面還會像在切片軟體中塗色那樣，用其顏色對應的線材塗色：這樣 OrcaSlicer 和 PrusaSlicer 2.9 會用各自的線材列印每種顏色（PrusaSlicer 最多 15 種顏色），而 Bambu Studio 2.9 會直接從塗色中取得線材，不再詢問。 |
+| **3MF** | 帶顏色的切片軟體 | 每個實體都會保持為獨立部件，並帶有名稱與顏色。重疊的實體只有在顏色相同時才會合併；當某個形狀位於另一種顏色的實體內部時（例如板子上的標誌），先建立的實體會讓出空間給後建立的。適合 PrusaSlicer、Bambu Studio、OrcaSlicer 與 Cura。Bambu Studio 與 OrcaSlicer 開啟時會詢問如何把顏色對應到你的線材，並稱這個檔案「不是來自 Bambu」——這則訊息沒有影響。不過，OrcaSlicer 以及基於它的切片軟體不讀取每個面的顏色。因此，如果檔案中有一個多種顏色的實體（例如文字有單獨顏色的 Gridfinity 收納盒，或開啟了{{ui:inspector.multicolor}}的群組），檔案中的每個面還會像在切片軟體中塗色那樣，用其顏色對應的線材塗色：這樣 OrcaSlicer 和 PrusaSlicer 2.9 會用各自的線材列印每種顏色（PrusaSlicer 最多 15 種顏色），而 Bambu Studio 2.9 會直接從塗色中取得線材，不再詢問。在 {{ui:export.colors.title}} 下，匯出視窗依切片軟體替線材編號的順序列出顏色，並指出幾乎一樣的兩種顏色：{{ui:export.colors.merge}} 會讓兩者都用較常用的那種顏色。 |
 | **OBJ** | 建模與交換 | 廣泛支援的網格格式。顏色以頂點色儲存在同一個檔案裡，不需要額外的 `.mtl`。Bambu Studio 與 OrcaSlicer 能讀取這些顏色，並像 3MF 一樣詢問如何對應到線材；其他程式只會看到形狀。與 3MF 相同，重疊的實體只有在顏色相同時才會合併。 |
 | **STEP** | 完整的 CAD 程式 | 把方塊、圓柱、球體與圓錐保留為精確幾何，因此也包含由輪廓建立的形狀（星形、心形、橢圓、管、半球、圓弧屋頂、圓角方塊、燕尾、孔等）、彎管、楔形、角錐、拋物面體、彎曲圓錐、螺紋、彈簧與齒輪，以及圓角與倒角。每個工作階段第一次匯出 STEP 時，會載入一次 CAD 核心（約 22 MB）。 |
 | **SVG** | 雷射切割機與繪圖儀 | 以公釐為單位的乾淨俯視圖，包含孔與曲線輪廓。在 {{ui:export.svg.view}} 底下，{{ui:export.svg.viewFootprint}} 只會輸出物件立在工作平面上的輪廓。{{ui:export.svg.viewEdges}} 把從上方看到的邊輸出為線條，每個實體用它自己的顏色；見下文。 |
@@ -104,6 +104,8 @@ layerling 會提醒你。上一次 {{ui:dashboard.backupAll}} 越久遠，此瀏
 **會掉出來的部分用連接橋（DXF 與 SVG）。** 用雷射或繪圖儀切割帶文字的板時，o、a、b 這類字母的中間會掉出來。在 DXF 的匯出視窗中，或在使用俯視圖的 SVG 的匯出視窗中勾選 {{ui:export.bridges}}，小小的連接橋就會像鏤空模板那樣把這些部分連在周圍的材料上：旁邊可設定 {{ui:export.bridgeWidth}}（0.5 到 3 mm）與 {{ui:export.bridgeCount}}（1 到 4）。連接橋從不碰到其他輪廓或其他橋，也從不留下窄到無法切割的縫；只能互相支撐的部分也會被連到板上。如果某個部分在所選寬度下得不到連接橋，匯出後的訊息會說明有幾個。不勾選時什麼都不會改變。
 
 **把 STL 存到你自己的資料夾（Chrome 與 Edge）。** 在那裡，一個設計的第一次 STL 匯出會開啟系統的儲存對話框，你可以自己選資料夾與名稱，也可以取代既有檔案。之後該設計的每次 STL 匯出都會不經對話框直接寫入同一個檔案；匯出視窗會顯示是哪個檔案，匯出按鈕旁的 **另存新檔…** 可另選一個。對話框會記住它自己的資料夾，與設計的資料夾分開，這樣切片檔案可以留在切片軟體旁邊。重新載入頁面後，設計會忘記它的 STL 檔案，下次匯出會再次詢問。Firefox 與 Safari 仍像以前一樣下載檔案。如果你比較希望每個 STL 都是一般下載，讓瀏覽器像 Tinkercad 那樣替已用過的名稱編號（`name (1).stl`、`name (2).stl`），請在設定的 {{ui:workspace.output}} 下開啟 {{ui:workspace.stlAsDownload}}。
+
+**3MF** 也是一樣：第一次匯出會詢問儲存位置，之後該設計的 3MF 匯出都寫入那個檔案，{{ui:workspace.stlAsDownload}} 也會讓它變成下載。STL 與 3MF 各自記住自己的檔案，使用同一個記住的資料夾。
 
 沒有群組的孔，在你匯出時會從它接觸到的每個實體上挖除，與視圖顯示的一致。所以不必在每次匯出前先群組。有選取項目時，只有選取的孔會計入。孔不能單獨匯出；layerling 會指出這一點。
 

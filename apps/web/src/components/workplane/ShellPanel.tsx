@@ -1,6 +1,7 @@
 "use client";
 
 import { MAX_SHELL_INSERT_PLAY, MIN_SHELL_INSERT_PLAY, SHELL_INSERT_PLAY } from "@/lib/shellInsert";
+import { NoticeHelpLink } from "@/components/NoticeHelpLink";
 import { useState } from "react";
 import { GuideHelpLink } from "@/components/GuideHelpLink";
 import { MovableToolPanel, ToolDockToggle } from "@/components/workplane/MovableToolPanel";
@@ -807,7 +808,7 @@ export function ShellPanel({
           </button>
         </div>
       ) : null}
-      {error ? <div className="edge-modifier-error" role="alert">{shellErrorMessage(error, roundedEdgesHint)}</div> : busy ? <ToolStatus state="working" text={t("shell.working")} /> : previewBusy ? <ToolStatus state="working" text={t("edge.previewBusy")} /> : null}
+      {error ? <div className="edge-modifier-error" role="alert">{shellErrorMessage(error, roundedEdgesHint)} <NoticeHelpLink message={shellErrorMessage(error, roundedEdgesHint)} /></div> : busy ? <ToolStatus state="working" text={t("shell.working")} /> : previewBusy ? <ToolStatus state="working" text={t("edge.previewBusy")} /> : null}
       <div className="edge-modifier-footer">
         <ToolCancel onClick={onCancel} />
         <ToolApply label={t("shell.apply")} busy={busy} busyLabel={t("shell.working")} disabled={busy} onClick={onApply} />

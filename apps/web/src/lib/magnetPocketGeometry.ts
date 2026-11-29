@@ -111,3 +111,18 @@ export function boxNearPoint(box: { minX: number; maxX: number; minY: number; ma
     && point.y >= box.minY - reach && point.y <= box.maxY + reach
     && point.z >= box.minZ - reach && point.z <= box.maxZ + reach;
 }
+
+/**
+ * The partner grouped with its pocket. A hidden partner is the usual case - it covers the face the spot is picked on -
+ * and a hidden part is left out of a group's cut (#1323): grouped as it stood, the group showed the hole alone, with
+ * the part tucked inside it and gone from the hidden objects (#2218). It is cut as if shown, and the group made of it
+ * stays hidden, as the part was.
+ */
+export async function groupMagnetPartner<R extends { group: WorkplaneShape | null }>(
+  partner: WorkplaneShape,
+  hole: WorkplaneShape,
+  build: (parts: WorkplaneShape[]) => Promise<R>,
+): Promise<R> {
+  const built = await build([partner.hidden ? { ...partner, hidden: false } : partner, hole]);
+  return partner.hidden && built.group ? { ...built, group: { ...built.group, hidden: true } } : built;
+}

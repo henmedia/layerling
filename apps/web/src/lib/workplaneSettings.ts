@@ -1,5 +1,6 @@
 import { DEFAULT_OVERHANG_ANGLE, normalizeOverhangAngle } from "@/lib/overhangLimits";
-import { MAX_LATCH_GRIP, MAX_LATCH_SPACING, MAX_LATCH_WIDTH, MIN_LATCH_GRIP, MIN_LATCH_WIDTH } from "@/lib/latchShape";
+import { latchPlan, MAX_LATCH_GRIP, MAX_LATCH_SPACING, MAX_LATCH_WIDTH, MIN_LATCH_GRIP, MIN_LATCH_WIDTH } from "@/lib/latchShape";
+import { MIN_SLOT_END_RATIO } from "@/lib/slotGeometry";
 import type { CustomSnapGrid, CustomSnapGridSize, GridSize, HistoryRetentionLimit, MeasurementAccuracy, ShapeCustomization, ShapeCustomizationMap, ShapeKind, WorkplaneWorkspaceSettings } from "@/types/layerling";
 import { normalizeScaleForUnits } from "@/lib/measurementUnits";
 import { DEFAULT_IMPERIAL_GRID_BLOCK_PRESET, DEFAULT_METRIC_GRID_BLOCK_PRESET, DEFAULT_EDGE_LINE_COLOR, DEFAULT_LIGHT_AZIMUTH, DEFAULT_LIGHT_ELEVATION, DEFAULT_SKETCH_BACKGROUND, DEFAULT_SKETCH_GRID_COLOR, DEFAULT_SKETCH_PLATE_COLOR, DEFAULT_WORKPLANE_BACKGROUND, DEFAULT_WORKPLANE_GRID_COLOR, DEFAULT_WORKPLANE_SURFACE_COLOR, inchGridPresetMm } from "@/lib/workplaneGrid";
@@ -244,6 +245,23 @@ export function normalizeCustomSnapGrids(value: unknown, fallback: CustomSnapGri
   return grids;
 }
 
+/**
+ * The custom measures with the one at `from` moved to `to`. Their order is the order the snap menu lists them in,
+ * after the fixed steps (Discussion #2122).
+ */
+export function moveCustomSnapGrid<T>(grids: readonly T[], from: number, to: number): T[] {
+  const moved = [...grids];
+  if (from < 0 || from >= moved.length) return moved;
+  const [grid] = moved.splice(from, 1);
+  moved.splice(Math.max(0, Math.min(to, moved.length)), 0, grid);
+  return moved;
+}
+
+/** The custom measures from small to large, once, as "Sort by size" does (Discussion #2122); equal sizes keep their order. */
+export function sortCustomSnapGridsBySize(grids: readonly CustomSnapGrid[]): CustomSnapGrid[] {
+  return [...grids].sort((a, b) => a.size - b.size);
+}
+
 /** The snap steps offered for a unit system: inch fractions for Imperial, millimetres otherwise. */
 export function snapGridOptionsForUnits(units: string): GridSize[] {
   return units === "Imperial" ? IMPERIAL_SNAP_GRIDS : METRIC_SNAP_GRIDS;
@@ -463,6 +481,15 @@ export function normalizeShapeCustomizations(value: unknown, fallback: ShapeCust
       entry.heartTipFillet = optionalShapeNumber(source.heartTipFillet, fallbackEntry?.heartTipFillet, 0, MAX_CUSTOM_SHAPE_DIMENSION);
       entry.heartQuality = optionalShapeNumber(source.heartQuality, fallbackEntry?.heartQuality, 16, 64, true);
     }
+    // A capsule's smaller end and a cove's radius and edge thickness: "Save as default" kept them, and they were dropped here.
+    if (kind === "slot") {
+      entry.slotEndRatio = optionalShapeNumber(source.slotEndRatio, fallbackEntry?.slotEndRatio, MIN_SLOT_END_RATIO, 1);
+    }
+    if (kind === "cove") {
+      // In mm; makeShapeFromAsset fits them to the sides the new strip gets.
+      entry.coveRadius = optionalShapeNumber(source.coveRadius, fallbackEntry?.coveRadius, 0, MAX_CUSTOM_SHAPE_DIMENSION);
+      entry.coveLand = optionalShapeNumber(source.coveLand, fallbackEntry?.coveLand, 0, MAX_CUSTOM_SHAPE_DIMENSION);
+    }
     if (kind === "sector") {
       entry.sectorAngle = optionalShapeNumber(source.sectorAngle, fallbackEntry?.sectorAngle, 1, 360);
       entry.sectorInnerDiameter = optionalShapeNumber(source.sectorInnerDiameter, fallbackEntry?.sectorInnerDiameter, 0, MAX_CUSTOM_SHAPE_DIMENSION);
@@ -643,7 +670,9 @@ export function normalizeShapeCustomizations(value: unknown, fallback: ShapeCust
       entry.latchPart = source.latchPart === "both" || source.latchPart === "pins" || source.latchPart === "clip" ? source.latchPart : fallbackEntry?.latchPart;
       entry.latchWidth = optionalShapeNumber(source.latchWidth, fallbackEntry?.latchWidth, MIN_LATCH_WIDTH, MAX_LATCH_WIDTH);
       entry.latchGrip = optionalShapeNumber(source.latchGrip, fallbackEntry?.latchGrip, MIN_LATCH_GRIP, MAX_LATCH_GRIP);
-      entry.latchSpacing = optionalShapeNumber(source.latchSpacing, fallbackEntry?.latchSpacing, 1, MAX_LATCH_SPACING);
+      // The pins are never nearer than this width and grip allow: a smaller spacing kept would be reported, not built.
+      const latchSpacing = optionalShapeNumber(source.latchSpacing, fallbackEntry?.latchSpacing, 1, MAX_LATCH_SPACING);
+      entry.latchSpacing = latchSpacing === undefined ? undefined : Math.max(latchSpacing, latchPlan({ latchPart: entry.latchPart, latchWidth: entry.latchWidth, latchGrip: entry.latchGrip }).minSpacing);
     }
     if (kind === "rib") {
       entry.ribStyle = source.ribStyle === "straight" || source.ribStyle === "gusset" ? source.ribStyle : fallbackEntry?.ribStyle;

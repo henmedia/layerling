@@ -9,11 +9,11 @@ The bridge between AI client and editor runs **locally on your computer**. Keep 
 
 > **Important:** The MCP bridge exists in the development server that you start yourself on your computer. On layerling.com and in installations with static hosting it is switched off. A copy you host yourself, such as the Docker image on a NAS, can switch it on with an access token; see "A copy on a NAS or server" below.
 
+> **The easiest way: ask your AI.** Give your AI assistant the address of this project, `https://github.com/henmedia/layerling`, and write: "I want to build 3D models with you in layerling through its MCP server. Please set everything up on my computer." It downloads and installs layerling, connects itself to the MCP server and tells you when it is ready. This needs an AI that can work on your computer, such as the Code tab of the Claude app, Claude Code, Codex, Antigravity, Gemini CLI or Grok Build; a chat in the browser cannot install anything. If it does not work, follow the steps below.
+
 ## Step by step for beginners
 
 You do not need to know anything about programming for this.
-
-**The shortest way:** give your favourite AI the address of the project, `https://github.com/henmedia/layerling`, and ask it: "Set up layerling on my computer so that I can build 3D models with you through its MCP server." It downloads and installs everything itself and tells you when it is done. This works with an AI that can work on your computer, such as the Code tab of the Claude app, Codex, Antigravity or Gemini CLI. A chat in the browser cannot do it, because it cannot install anything on your computer.
 
 **Or do it yourself, on Windows with the Claude app, in five steps:**
 
@@ -47,6 +47,8 @@ If Git or Node.js is missing, it tells you what to install (macOS offers Git in 
 
 ## Setting up
 
+Try the easiest way at the top of this chapter first: give your AI the project's address and let it set everything up. The steps below are for doing it by hand, or for when that does not work.
+
 1. Get layerling from [GitHub](https://github.com/henmedia/layerling) and start it in the project folder with `npm run dev`. Node.js must be installed. On Windows the quick-start line in the README takes care of that.
 2. Open an editor tab, for example `http://127.0.0.1:3000/?editor=1`. You can leave that to the AI: when no editor is open, the first tool that needs one starts your browser with an editor and waits until it has connected. That works for a layerling on your own computer; a copy on a NAS or server needs you to open the editor. Set `LAYERLING_MCP_OPEN_EDITOR=0` for the MCP server to switch it off.
 3. Connect your AI client to the MCP server. The client starts it itself with `node scripts/layerling-mcp-server.mjs`.
@@ -66,6 +68,10 @@ Copy the skill from `docs/skills/layerling-mcp-skill` into your Codex skills fol
 ### Gemini & Antigravity
 
 Antigravity auto-discovers the workspace skill in `.agents/skills/layerling-mcp-skill`. For Gemini CLI, copy the skill from `docs/skills/layerling-mcp-skill` into your global skills folder (`~/.gemini/skills/`), add the server to your settings using `docs/mcp/gemini-config.example.json`, and restart the client.
+
+### Grok Build
+
+Grok Build, xAI's command-line tool (`grok`), also reads the project's `.mcp.json`: start it in the layerling folder and the server is there. Anywhere else, add it with `grok mcp add layerling -- node /path/to/layerling/scripts/layerling-mcp-server.mjs`, using the absolute path on your computer. The Grok chat on the website, in its app or on X cannot do this, because it cannot start anything on your computer. We have not tried Grok Build ourselves yet.
 
 The detailed instructions for each client are in the [README on GitHub](https://github.com/henmedia/layerling/blob/main/README.md#layerling-mcp-skill).
 
@@ -90,6 +96,7 @@ The AI works with the same functions as you, through the same path as your opera
 | `layerling_hide_others` | hides everything but the selection or the given objects, in one undo step |
 | `layerling_delete_objects` | deletes objects |
 | `layerling_move_object` | moves an object to another place in the object list |
+| `layerling_shape_settings` | gives the settings of one or more kinds of shape, with units and limits; the AI looks them up before it sets them |
 | `layerling_create_shape` | creates a shape: box, cylinder, text (also curved), thread, gear, sketch body and all the others |
 | `layerling_import_file` | imports a file as the import window does, a coloured OBJ or 3MF as one body per colour, a 3MF with several objects as one body per object |
 | `layerling_add_font` | adds a font of one's own for text from a TrueType, OpenType or WOFF file; it stays in the browser, a design keeps only the letters it uses |
@@ -188,6 +195,7 @@ The AI works with the same functions as you, through the same path as your opera
 | `layerling_export_section_svg` | returns the outlines on a cutting plane as an SVG at 1:1, from the same bodies as the export |
 | `layerling_sketch_from_section` | makes a sketch from the outlines on a cutting plane, lying on the cut: opened in the editor to change, or built at once into a body of a given height |
 | `layerling_sketch_from_face` | makes a sketch from the outline of one flat side of an object, holes included, lying on that side: opened in the editor to change, or built at once into a body of a given height |
+| `layerling_sketch_from_outline` | makes a sketch from the outline of whole objects seen straight onto the current workplane, lying on it: opened in the editor to change, or built at once into a body of a given height |
 | `layerling_export_drawing` | makes the workshop drawing of the "2D" export: three views at 1:1 on an ISO sheet with overall sizes and a table of the round bores, as SVG text or PDF |
 | `layerling_export_mesh` | writes the file of the export window as STL, 3MF, OBJ, SVG (top view, footprint, visible edges or the current view as lines) or DXF for laser cutting, from the same bodies; to a path on this computer, or as base64 |
 | `layerling_save_project` | saves the whole editable design as a .lyl file at a path on the computer where the MCP server runs, without a dialog; an existing file is only replaced with `overwrite`, it is written through a temporary file, and the target of Ctrl+S in the editor stays as it is |

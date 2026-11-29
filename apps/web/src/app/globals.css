@@ -3964,6 +3964,20 @@ html[data-theme="dark"] .cable-channel-status.warning {
   color: #ff8a80;
 }
 
+/* "Read more" behind a message the guide's FAQ answers: in the message's own colour, so it sits in an error box, the
+   status line and the start page alike. */
+.notice-help-link {
+  color: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  white-space: nowrap;
+}
+
+.editor-status-help {
+  flex: none;
+  margin: 0 2px 0 6px;
+}
+
 .edge-modifier-error {
   margin-top: 12px;
   padding: 8px 9px;
@@ -8322,6 +8336,20 @@ html[data-theme="dark"] .panel-grip:hover {
   color: #2b1f14;
 }
 
+/* Top and Bottom next to the position (#2123). */
+.section-end-buttons {
+  display: flex;
+  gap: 4px;
+  margin-left: auto;
+}
+
+.camera-controls .section-tool-popover .section-end-btn {
+  height: 24px;
+  min-height: 24px;
+  padding: 0 7px;
+  font-size: 11px;
+}
+
 .inspector-bundle-note {
   margin: 0;
   padding: 10px 12px;
@@ -9366,47 +9394,47 @@ html[data-theme="dark"] .corner-ruler-tick-label {
   background: #ffffff;
 }
 
-[data-theme="dark"] .corner-ruler-mode-toggle {
+html[data-theme="dark"] .corner-ruler-mode-toggle {
   color: #81c784;
   background: rgba(30, 40, 30, 0.95);
   border-color: rgba(76, 175, 80, 0.5);
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
 }
 
-[data-theme="dark"] .corner-ruler-mode-toggle:hover {
+html[data-theme="dark"] .corner-ruler-mode-toggle:hover {
   background: rgba(46, 125, 50, 0.35);
   border-color: #81c784;
 }
 
-[data-theme="dark"] .corner-ruler-arm-toggle.axis-x { --corner-ruler-arm-axis: #ff6b70; }
-[data-theme="dark"] .corner-ruler-arm-toggle.axis-y { --corner-ruler-arm-axis: #5fd47c; }
-[data-theme="dark"] .corner-ruler-arm-toggle.axis-z { --corner-ruler-arm-axis: #6aa0ff; }
+html[data-theme="dark"] .corner-ruler-arm-toggle.axis-x { --corner-ruler-arm-axis: #ff6b70; }
+html[data-theme="dark"] .corner-ruler-arm-toggle.axis-y { --corner-ruler-arm-axis: #5fd47c; }
+html[data-theme="dark"] .corner-ruler-arm-toggle.axis-z { --corner-ruler-arm-axis: #6aa0ff; }
 
-[data-theme="dark"] .corner-ruler-arm-toggle {
+html[data-theme="dark"] .corner-ruler-arm-toggle {
   color: var(--corner-ruler-arm-axis);
   border-color: var(--corner-ruler-arm-axis);
 }
 
-[data-theme="dark"] .corner-ruler-arm-toggle.active,
-[data-theme="dark"] .corner-ruler-arm-toggle.active:hover {
+html[data-theme="dark"] .corner-ruler-arm-toggle.active,
+html[data-theme="dark"] .corner-ruler-arm-toggle.active:hover {
   color: #14110e;
   background: var(--corner-ruler-arm-axis);
   border-color: var(--corner-ruler-arm-axis);
 }
 
-[data-theme="dark"] .ruler-coordinate-badge {
+html[data-theme="dark"] .ruler-coordinate-badge {
   color: #a5d6a7;
   background: rgba(24, 32, 24, 0.95);
   border-color: #66bb6a;
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
 }
 
-[data-theme="dark"] .ruler-coordinate-badge:hover {
+html[data-theme="dark"] .ruler-coordinate-badge:hover {
   background: rgba(46, 125, 50, 0.4);
   border-color: #a5d6a7;
 }
 
-[data-theme="dark"] .dimension-input.ruler-coordinate-input {
+html[data-theme="dark"] .dimension-input.ruler-coordinate-input {
   color: #a5d6a7;
   border-color: #66bb6a;
   background: #1e281e;
@@ -14392,13 +14420,27 @@ html[data-theme="dark"] .pattern-picker-empty {
   z-index: 8;
   min-width: 92px;
   width: max-content;
+  display: flex;
+  flex-direction: column;
   padding: 4px 0;
-  /* On a low window the menu scrolls instead of running off the top (#616). */
-  max-height: calc(100vh - 190px);
-  overflow-y: auto;
+  /* On a low window the menu scrolls instead of running off the top (#616), and it never takes more than 70% of the
+     window; only the steps scroll, the title and the switch below them stay (Discussion #2122). */
+  max-height: min(70vh, calc(100vh - 190px));
+  overflow: hidden;
   background: white;
   border: 1px solid var(--border);
   box-shadow: var(--shadow);
+}
+
+.snap-menu-steps {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.snap-menu-title,
+.snap-object-toggle {
+  flex: none;
 }
 
 .snap-menu button {
@@ -14414,6 +14456,12 @@ html[data-theme="dark"] .pattern-picker-empty {
 .snap-menu button:hover,
 .snap-menu .selected {
   background: #f8f4ed;
+}
+
+/* Between the fixed steps and the user's own (Discussion #2122). */
+.snap-menu-separator {
+  margin: 4px 0;
+  border-top: 1px solid var(--border);
 }
 
 .snap-object-toggle {
@@ -14438,7 +14486,7 @@ html[data-theme="dark"] .pattern-picker-empty {
   right: auto;
   bottom: auto;
   z-index: 90;
-  max-height: calc(100vh - 16px);
+  max-height: min(70vh, calc(100vh - 16px));
 }
 
 /* The mm / in switch in the title of the snap menu at the pointer (Discussion #1933): the menu's own buttons are wide
@@ -15326,10 +15374,86 @@ html[data-theme="dark"] .pattern-picker-empty {
   font-weight: 650;
 }
 
+/* Two lines a measure: order, name, size and remove; then its switch and the steps it gives. */
 .workspace-custom-snap-row {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, auto) 26px;
+  grid-template-columns: auto minmax(0, 1fr) auto 26px;
+  grid-template-areas:
+    "order name size remove"
+    "order parts steps steps";
   align-items: center;
+  gap: 4px 8px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid #f0eae0;
+}
+
+.workspace-custom-snap-row > input {
+  grid-area: name;
+}
+
+.workspace-custom-snap-row > label:not(.workspace-custom-snap-parts) {
+  grid-area: size;
+}
+
+.workspace-custom-snap-row > .workspace-custom-snap-steps {
+  grid-area: steps;
+  justify-self: end;
+}
+
+.workspace-custom-snap-row > .workspace-custom-snap-parts {
+  grid-area: parts;
+  justify-self: start;
+  font-weight: 650;
+}
+
+.workspace-custom-snap-row > button {
+  grid-area: remove;
+}
+
+.workspace-custom-snap-row input[type="checkbox"] {
+  width: auto;
+  height: auto;
+}
+
+/* The order: a grip to drag (the arrow keys move it too) and a step up or down (Discussion #2122). */
+.workspace-custom-snap-order {
+  grid-area: order;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.workspace-custom-snap-row .workspace-custom-snap-order button {
+  width: 20px;
+  height: 26px;
+  padding: 0;
+}
+
+.workspace-custom-snap-row .workspace-custom-snap-order .workspace-custom-snap-grip {
+  color: #9c8a78;
+  background: transparent;
+  border-color: transparent;
+  cursor: grab;
+  touch-action: none;
+}
+
+.workspace-custom-snap-row.dragging {
+  opacity: 0.6;
+}
+
+.workspace-custom-snap-row.dragging .workspace-custom-snap-grip {
+  cursor: grabbing;
+}
+
+.workspace-custom-snap-row button:disabled,
+.workspace-custom-snap-add:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.workspace-custom-snap-actions {
+  display: flex;
+  flex-wrap: wrap;
   gap: 8px;
 }
 
@@ -15387,14 +15511,21 @@ html[data-theme="dark"] .pattern-picker-empty {
   padding: 0 10px;
 }
 
-.workspace-custom-snap-row button:hover,
-.workspace-custom-snap-add:hover {
+.workspace-custom-snap-row button:not(:disabled):hover,
+.workspace-custom-snap-add:not(:disabled):hover {
   background: #f8f4ed;
   border-color: #d1995e;
 }
 
-html[data-theme="dark"] .workspace-custom-snap {
+html[data-theme="dark"] .workspace-custom-snap,
+html[data-theme="dark"] .workspace-custom-snap-row {
   border-color: #4a3a2a;
+}
+
+html[data-theme="dark"] .workspace-custom-snap-row .workspace-custom-snap-order .workspace-custom-snap-grip {
+  color: #b9a58f;
+  background: transparent;
+  border-color: transparent;
 }
 
 html[data-theme="dark"] .workspace-custom-snap-heading span,
@@ -15410,8 +15541,8 @@ html[data-theme="dark"] .workspace-custom-snap-add {
   border-color: #5e4c3a;
 }
 
-html[data-theme="dark"] .workspace-custom-snap-row button:hover,
-html[data-theme="dark"] .workspace-custom-snap-add:hover {
+html[data-theme="dark"] .workspace-custom-snap-row button:not(:disabled):hover,
+html[data-theme="dark"] .workspace-custom-snap-add:not(:disabled):hover {
   background: #403021;
 }
 
@@ -21572,6 +21703,45 @@ html[data-theme="dark"] .plate-bar-per-row {
   margin: 6px 0 0;
   opacity: 0.75;
   font-size: 12px;
+}
+
+/* The colours of a 3MF as the slicer's filaments (export window). */
+.export-color-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.export-color-list li {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+}
+
+.export-color-number {
+  min-width: 1.2em;
+  font-weight: 700;
+  text-align: right;
+}
+
+.export-color-swatch {
+  width: 16px;
+  height: 16px;
+  border: 1px solid rgba(0, 0, 0, 0.35);
+  border-radius: 4px;
+}
+
+.export-color-code {
+  opacity: 0.75;
+  font-variant-numeric: tabular-nums;
+}
+
+.export-color-similar {
+  margin-top: 8px;
 }
 
 html[data-theme="dark"] .plate-bar {

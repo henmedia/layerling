@@ -1,6 +1,7 @@
 "use client";
 
 import { getEditorProfile } from "@/lib/editorProfile";
+import { NoticeHelpLink } from "@/components/NoticeHelpLink";
 import { GuideHelpLink } from "@/components/GuideHelpLink";
 import { MovableToolPanel, ToolDockToggle } from "@/components/workplane/MovableToolPanel";
 import { ToolAdvanced, ToolApply, ToolCancel, ToolHelp, ToolSection, ToolSelection, ToolStatus } from "@/components/workplane/ToolPanelParts";
@@ -602,7 +603,7 @@ export function EdgeModifierPanel({
         </label>
       </ToolAdvanced>
 
-      {error ? <div ref={errorRef} className="edge-modifier-error" role="alert">{cadModifierUserErrorMessage(error)}</div> : (
+      {error ? <div ref={errorRef} className="edge-modifier-error" role="alert">{cadModifierUserErrorMessage(error)} <NoticeHelpLink message={cadModifierUserErrorMessage(error)} /></div> : (
         <ToolStatus
           state={!prepared || busy ? "working" : selectedCount === 0 ? "needed" : "ready"}
           text={!prepared ? t("edge.loading") : busy ? t("edge.previewBusy") : selectedCount === 0 ? t("toolSidebar.pickEdges") : t("toolSidebar.ready")}

@@ -193,7 +193,7 @@ Slikarji figuric v spoje figure iz več delov namesto lepila vstavijo majhne okr
 
 1. Izberi {{ui:magnetPocket.size}}, od 2 × 1 do 12 × 3 mm, ali vpiši premer in višino magneta. {{ui:magnetPocket.gap}} je na začetku 0,1 mm; {{ui:magnetPocket.well}} je vklopljena.
 2. Klikni mesto, ravno ploskev ali zunanjo steno valja ali cevi, kot pri navojni vložki. Obroč kaže ležišče: zelen, kjer ima del ob njem 1 mm stene in za njim globino, rdeč, kjer ne, z razlogom. Povleci ga, vpiši položaj ali ga postavi na sredino ploskve.
-3. {{ui:magnetPocket.both}} (na začetku vklopljeno) poišče del, ki se na tem mestu dotika ploskve, največ 1 mm stran: drugo polovico spoja, postavljeno tako, kot se prilega. Dobi enako ležišče nasproti, da se magneta srečata; kaže ga drugi obroč, vrstica pa pove, zakaj del ležišča ne dobi. Da dosežeš ploskev, ki jo pokriva drugi del, ta del skrij: ležišče vseeno dobi.
+3. {{ui:magnetPocket.both}} (na začetku vklopljeno) poišče del, ki se na tem mestu dotika ploskve, največ 1 mm stran: drugo polovico spoja, postavljeno tako, kot se prilega. Dobi enako ležišče nasproti, da se magneta srečata; kaže ga drugi obroč, vrstica pa pove, zakaj del ležišča ne dobi. Da dosežeš ploskev, ki jo pokriva drugi del, ta del skrij: ležišče vseeno dobi. Ostane skrit, dokler ga znova ne prikažeš.
 4. Šele {{ui:magnetPocket.apply}} izreže ležišči.
 
 Vsako ležišče je navadna luknja, združena s svojim delom; {{ui:editor.tool.ungroup}} jo sprosti. Pred vtiskanjem vsak par magnetov sestavi, da se privlači, in označi zunanjo stran. Tudi orodje Razdeli ima magnete kot spojnik. UI naredi isto z `layerling_magnet_pocket` (glej poglavje [UI z MCP](chapter:ai-z-mcp)).

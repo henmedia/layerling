@@ -93,7 +93,7 @@ function coordinate(value: number) {
  * colour group's order, up to 32; past that a face is left unpainted and prints
  * with filament 1. A file without such a body stays as it was.
  */
-export function exportMeshesTo3mf(meshes: readonly ThreeMfExportMesh[], metadata: { title?: string } = {}): Uint8Array {
+export function exportMeshesTo3mf(meshes: readonly ThreeMfExportMesh[], metadata: ThreeMfMetadata = {}): Uint8Array {
   return zipSync(threeMfPackageFiles(meshes, metadata), THREE_MF_ZIP_OPTIONS);
 }
 
@@ -101,7 +101,7 @@ export function exportMeshesTo3mf(meshes: readonly ThreeMfExportMesh[], metadata
  * The same file, packed by fflate's workers: for a 300,000-triangle export packing took 1.3 s of
  * the page's main thread. Where those workers cannot start, it is packed here as before.
  */
-export async function exportMeshesTo3mfAsync(meshes: readonly ThreeMfExportMesh[], metadata: { title?: string } = {}): Promise<Uint8Array> {
+export async function exportMeshesTo3mfAsync(meshes: readonly ThreeMfExportMesh[], metadata: ThreeMfMetadata = {}): Promise<Uint8Array> {
   const files = threeMfPackageFiles(meshes, metadata);
   try {
     return await new Promise<Uint8Array>((resolve, reject) => {
@@ -114,8 +114,16 @@ export async function exportMeshesTo3mfAsync(meshes: readonly ThreeMfExportMesh[
 
 const THREE_MF_ZIP_OPTIONS = { level: 6 } as const;
 
-function threeMfPackageFiles(meshes: readonly ThreeMfExportMesh[], metadata: { title?: string }) {
-  const colors = [...new Set(meshes.flatMap((mesh) => [displayColor(mesh.color), ...(mesh.faceColors ?? []).map(displayColor)]))];
+/**
+ * `colorOrder`: the order the colours go into the file, and so the slicer's filaments (exportColorOrder): the order the
+ * export window shows. Colours it does not name come after them, as they turn up.
+ */
+export type ThreeMfMetadata = { title?: string; colorOrder?: readonly string[] };
+
+function threeMfPackageFiles(meshes: readonly ThreeMfExportMesh[], metadata: ThreeMfMetadata) {
+  const found = [...new Set(meshes.flatMap((mesh) => [displayColor(mesh.color), ...(mesh.faceColors ?? []).map(displayColor)]))];
+  const ordered = [...new Set((metadata.colorOrder ?? []).map((color) => displayColor(color)))].filter((color) => found.includes(color));
+  const colors = [...ordered, ...found.filter((color) => !ordered.includes(color))];
   const objects: string[] = [];
   const items: string[] = [];
   const colorGroupId = meshes.length + 2; // after the material group (1) and the objects (2...)

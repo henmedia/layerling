@@ -42,3 +42,23 @@ export function withProportionsKeptOnce<T>(run: () => T): T {
 export function proportionsKeptOnce() {
   return typedWithShift;
 }
+
+let typedWithAlt = false;
+
+/**
+ * Alt+Enter in a size field of the properties (Discussion #2000): the body grows round its middle in all three
+ * directions for this one change, as Alt+Enter does in the size box on the body. Without it the bottom edge stays put.
+ */
+export function withCenterKeptOnce<T>(run: () => T): T {
+  typedWithAlt = true;
+  try {
+    return run();
+  } finally {
+    typedWithAlt = false;
+  }
+}
+
+/** Whether the change being handed on right now was confirmed with Alt+Enter. */
+export function centerKeptOnce() {
+  return typedWithAlt;
+}

@@ -9,11 +9,11 @@ Le pont entre le client AI et l'éditeur s'exécute **localement sur votre ordin
 
 > **Important :** Le pont MCP existe dans le serveur de développement que vous démarrez vous-même sur votre ordinateur. Sur layerling.com et dans les installations avec hébergement statique, il est désactivé. Une copie que vous hébergez vous-même, comme l'image Docker sur un NAS, peut l'activer avec un jeton d'accès ; voir « Une copie sur un NAS ou un serveur » ci-dessous.
 
+> **Le plus simple : demandez à votre IA.** Donnez à votre assistant IA l'adresse de ce projet, `https://github.com/henmedia/layerling`, et écrivez : « Je veux construire des modèles 3D avec toi dans layerling grâce à son serveur MCP. Installe tout sur mon ordinateur, s'il te plaît. » Elle télécharge et installe layerling, se connecte elle-même au serveur MCP et vous prévient quand tout est prêt. Il faut pour cela une IA qui peut travailler sur votre ordinateur, comme l'onglet Code de l'application Claude, Claude Code, Codex, Antigravity, Gemini CLI ou Grok Build ; un chat dans le navigateur ne peut rien installer. Si cela ne fonctionne pas, suivez les étapes ci-dessous.
+
 ## Pas à pas pour débutants
 
 Vous n'avez besoin d'aucune connaissance en programmation pour cela.
-
-**Le chemin le plus court :** donnez à votre IA préférée l'adresse du projet, `https://github.com/henmedia/layerling`, et demandez-lui : « Installe layerling sur mon ordinateur pour que je puisse construire des modèles 3D avec toi grâce à son serveur MCP. » Elle télécharge et installe tout elle-même et vous prévient quand c'est prêt. Cela fonctionne avec une IA qui peut travailler sur votre ordinateur, comme l'onglet Code de l'application Claude, Codex, Antigravity ou Gemini CLI. Un chat dans le navigateur ne le peut pas, car il ne peut rien installer sur votre ordinateur.
 
 **Ou faites-le vous-même, sous Windows avec l'application Claude, en cinq étapes :**
 
@@ -47,6 +47,8 @@ Si Git ou Node.js manque, elle te dit quoi installer (macOS propose Git dans une
 
 ## Configuration
 
+Essayez d'abord le chemin le plus simple, en haut de ce chapitre : donnez à votre IA l'adresse du projet et laissez-la tout installer. Les étapes ci-dessous servent à le faire à la main, ou si cela ne fonctionne pas.
+
 1. Obtenez layerling depuis [GitHub](https://github.com/henmedia/layerling) et démarrez-le dans le dossier du projet avec `npm run dev`. Node.js doit être installé. Sous Windows, la ligne de démarrage rapide du README s'en charge.
 2. Ouvrez un onglet d'éditeur, par exemple `http://127.0.0.1:3000/?editor=1`. Vous pouvez laisser cela à l'IA : lorsqu'aucun éditeur n'est ouvert, le premier outil qui en a besoin démarre votre navigateur avec un éditeur et attend qu'il se connecte. Cela fonctionne pour une instance de layerling sur votre propre ordinateur ; une copie sur un NAS ou un serveur nécessite que vous ouvriez l'éditeur. Définissez `LAYERLING_MCP_OPEN_EDITOR=0` pour que le serveur MCP le désactive.
 3. Connectez votre client AI au serveur MCP. Le client le démarre lui-même avec `node scripts/layerling-mcp-server.mjs`.
@@ -62,6 +64,10 @@ Claude Desktop ne lit pas les fichiers de projet. Entrez le serveur dans sa prop
 ### Codex
 
 Copiez la compétence de `docs/skills/layerling-mcp-skill` dans votre dossier de compétences Codex, entrez le serveur dans votre configuration Codex à l'aide de `docs/mcp/codex-config.example.toml` et redémarrez le Codex.
+
+### Grok Build
+
+Grok Build, l'outil en ligne de commande de xAI (`grok`), lit aussi le fichier `.mcp.json` du projet : lancez-le dans le dossier layerling et le serveur est là. Ailleurs, ajoutez-le avec `grok mcp add layerling -- node /path/to/layerling/scripts/layerling-mcp-server.mjs`, avec le chemin complet sur votre ordinateur. Le chat Grok sur le site, dans son application ou sur X ne le peut pas, car il ne peut rien lancer sur votre ordinateur. Nous n'avons pas encore essayé Grok Build nous-mêmes.
 
 Les instructions détaillées pour les trois se trouvent dans le [README sur GitHub](https://github.com/henmedia/layerling/blob/main/README.md#layerling-mcp-skill).
 
@@ -86,6 +92,7 @@ L'IA fonctionne avec les mêmes fonctions que vous, via le même chemin que votr
 | `layerling_hide_others` | masque tout sauf la sélection ou les objets indiqués, en une seule étape d'annulation |
 | `layerling_delete_objects` | supprime des objets |
 | `layerling_move_object` | déplace un objet à un autre endroit de la liste des objets |
+| `layerling_shape_settings` | donne les réglages d'un ou plusieurs types de formes, avec unités et limites ; l'IA les consulte avant de les régler |
 | `layerling_create_shape` | crée une forme : boîte, cylindre, texte (également courbé), fil, engrenage, corps d'esquisse et tous les autres |
 | `layerling_import_file` | importe un fichier comme le fait la fenêtre d'import, un OBJ ou 3MF coloré comme un corps par couleur, un 3MF avec plusieurs objets comme un corps par objet |
 | `layerling_add_font` | ajoute sa propre police pour le texte d'un fichier TrueType, OpenType ou WOFF ; il reste dans le navigateur, un design ne conserve que les lettres qu'il utilise |
@@ -184,6 +191,7 @@ L'IA fonctionne avec les mêmes fonctions que vous, via le même chemin que votr
 | `layerling_export_section_svg` | renvoie les contours sur un plan de coupe au format SVG à 1:1, à partir des mêmes corps que l'export |
 | `layerling_sketch_from_section` | crée une esquisse à partir des contours sur un plan de coupe, posée sur la coupe : ouverte dans l'éditeur pour la modifier, ou construite aussitôt en un corps d'une hauteur donnée |
 | `layerling_sketch_from_face` | crée une esquisse à partir du contour d'une face plane d'un objet, trous compris, posée sur cette face : ouverte dans l'éditeur pour la modifier, ou construite aussitôt en un corps d'une hauteur donnée |
+| `layerling_sketch_from_outline` | crée une esquisse à partir du contour d'objets entiers vus perpendiculairement au plan de travail actuel, posée dessus : ouverte dans l'éditeur pour la modifier, ou construite aussitôt en corps d'une hauteur donnée |
 | `layerling_export_drawing` | réalise le dessin d'atelier de l'export "2D": trois vues au 1:1 sur une feuille ISO avec les dimensions hors tout et un tableau des alésages ronds, en texte SVG ou PDF |
 | `layerling_export_mesh` | écrit le fichier de la fenêtre d'export en STL, 3MF, OBJ, SVG (vue de dessus, empreinte, arêtes visibles ou la vue actuelle en lignes) ou DXF pour la découpe laser, à partir des mêmes corps ; vers un chemin de cet ordinateur ou en base64 |
 | `layerling_save_project` | enregistre toute la conception modifiable comme fichier .lyl à un chemin de l'ordinateur où tourne le serveur MCP, sans boîte de dialogue ; un fichier existant n'est remplacé qu'avec `overwrite`, l'écriture passe par un fichier temporaire, et la cible de Ctrl+S dans l'éditeur reste inchangée |

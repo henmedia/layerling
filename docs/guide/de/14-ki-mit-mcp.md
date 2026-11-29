@@ -9,11 +9,11 @@ Die Brücke zwischen KI-Client und Editor läuft **lokal auf deinem Rechner**. B
 
 > **Wichtig:** Die MCP-Brücke gibt es im Entwicklungsserver, den du selbst auf deinem Rechner startest. Auf layerling.com und in Installationen mit statischem Hosting ist sie abgeschaltet. Eine Kopie, die du selbst betreibst, etwa das Docker-Image auf einer NAS, kann sie mit einem Zugriffsschlüssel einschalten; siehe „Eine Kopie auf NAS oder Server“ unten.
 
+> **Am einfachsten: Frag deine KI.** Gib deiner KI die Adresse dieses Projekts, `https://github.com/henmedia/layerling`, und schreib: „Ich möchte mit dir in layerling über seinen MCP-Server 3D-Modelle bauen. Bitte richte alles auf meinem Computer ein.“ Sie lädt und installiert layerling, verbindet sich selbst mit dem MCP-Server und sagt dir, wenn alles bereit ist. Das braucht eine KI, die auf deinem Computer arbeiten kann, etwa den Code-Tab der Claude-App, Claude Code, Codex, Antigravity, Gemini CLI oder Grok Build; ein Chat im Browser kann nichts installieren. Klappt es nicht, folge den Schritten unten.
+
 ## Schritt für Schritt für Einsteiger
 
 Programmieren musst du dafür nicht können.
-
-**Der kürzeste Weg:** Gib deiner Lieblings-KI die Adresse des Projekts, `https://github.com/henmedia/layerling`, und bitte sie: „Richte layerling auf meinem Computer ein, damit ich mit dir über seinen MCP-Server 3D-Modelle bauen kann.“ Sie lädt und installiert alles selbst und sagt dir, wenn sie fertig ist. Das geht mit einer KI, die auf deinem Computer arbeiten kann, etwa dem Code-Tab der Claude-App, Codex, Antigravity oder Gemini CLI. Ein Chat im Browser kann das nicht, weil er auf deinem Computer nichts installieren kann.
 
 **Oder mach es selbst, unter Windows mit der Claude-App, in fünf Schritten:**
 
@@ -47,6 +47,8 @@ Fehlt Git oder Node.js, sagt sie dir, was du installieren sollst (Git bietet mac
 
 ## Einrichten
 
+Versuch zuerst den einfachsten Weg oben in diesem Kapitel: Gib deiner KI die Adresse des Projekts und lass sie alles einrichten. Die Schritte unten sind für das Einrichten von Hand oder für den Fall, dass das nicht klappt.
+
 1. Lade layerling von [GitHub](https://github.com/henmedia/layerling) und starte es im Projektordner mit `npm run dev`. Node.js muss installiert sein. Unter Windows erledigt das die Schnellstart-Zeile in der README.
 2. Öffne einen Editor-Tab, zum Beispiel `http://127.0.0.1:3000/?editor=1`. Das kannst du auch der KI überlassen: Ist kein Editor offen, startet das erste Werkzeug, das einen braucht, deinen Browser mit einem Editor und wartet, bis er verbunden ist. Das geht bei einem layerling auf deinem eigenen Rechner; bei einer Kopie auf einem NAS oder Server öffnest du den Editor selbst. Mit `LAYERLING_MCP_OPEN_EDITOR=0` am MCP-Server schaltest du es ab.
 3. Verbinde deinen KI-Client mit dem MCP-Server. Er wird vom Client selbst mit `node scripts/layerling-mcp-server.mjs` gestartet.
@@ -66,6 +68,10 @@ Kopiere den Skill aus `docs/skills/layerling-mcp-skill` in deinen Codex-Skill-Or
 ### Gemini & Antigravity
 
 Antigravity findet den Skill im Arbeitsordner unter `.agents/skills/layerling-mcp-skill` von selbst. Für die Gemini CLI kopierst du den Skill aus `docs/skills/layerling-mcp-skill` in deinen globalen Skill-Ordner (`~/.gemini/skills/`), trägst den Server anhand von `docs/mcp/gemini-config.example.json` in deine Einstellungen ein und startest den Client neu.
+
+### Grok Build
+
+Grok Build, das Kommandozeilenprogramm von xAI (`grok`), liest auch die `.mcp.json` des Projekts: Startest du es im layerling-Ordner, ist der Server da. Anderswo trägst du ihn mit `grok mcp add layerling -- node /pfad/zu/layerling/scripts/layerling-mcp-server.mjs` ein, mit dem vollständigen Pfad auf deinem Rechner. Der Grok-Chat auf der Website, in seiner App oder auf X kann das nicht, weil er auf deinem Rechner nichts starten kann. Selbst ausprobiert haben wir Grok Build noch nicht.
 
 Die ausführliche Anleitung für jeden Client steht in der [README auf GitHub](https://github.com/henmedia/layerling/blob/main/README.de.md#layerling-mcp-skill).
 
@@ -90,6 +96,7 @@ Die KI arbeitet mit denselben Funktionen wie du, sie läuft über denselben Weg 
 | `layerling_hide_others` | blendet alles außer der Auswahl oder den genannten Objekten aus, in einem Rückgängig-Schritt |
 | `layerling_delete_objects` | löscht Objekte |
 | `layerling_move_object` | verschiebt ein Objekt an eine andere Stelle der Objektliste |
+| `layerling_shape_settings` | nennt die Einstellungen einer oder mehrerer Formarten mit Einheiten und Grenzen; die KI schlägt sie nach, bevor sie sie setzt |
 | `layerling_create_shape` | legt eine Form an: Quader, Zylinder, Text (auch gebogen), Gewinde, Zahnrad, Skizzenkörper und alle anderen |
 | `layerling_import_file` | importiert eine Datei wie das Importfenster, eine farbige OBJ oder 3MF als ein Körper je Farbe, eine 3MF mit mehreren Objekten als ein Körper je Objekt |
 | `layerling_add_font` | fügt eine eigene Schrift für Text hinzu, aus einer TrueType-, OpenType- oder WOFF-Datei; sie bleibt im Browser, ein Entwurf behält nur die benutzten Buchstaben |
@@ -188,6 +195,7 @@ Die KI arbeitet mit denselben Funktionen wie du, sie läuft über denselben Weg 
 | `layerling_export_section_svg` | liefert die Umrisse auf einer Schnittebene als SVG im Maßstab 1:1, aus denselben Körpern wie der Export |
 | `layerling_sketch_from_section` | macht aus den Umrissen auf einer Schnittebene eine Skizze, die auf dem Schnitt liegt: im Editor geöffnet zum Ändern, oder gleich als Körper mit einer angegebenen Höhe gebaut |
 | `layerling_sketch_from_face` | macht aus dem Umriss einer ebenen Seite eines Objekts, mit ihren Löchern, eine Skizze, die auf dieser Seite liegt: im Editor geöffnet zum Ändern, oder gleich als Körper mit einer angegebenen Höhe gebaut |
+| `layerling_sketch_from_outline` | macht aus dem Umriss ganzer Objekte, gerade auf die aktuelle Arbeitsebene gesehen, eine Skizze darauf: im Editor geöffnet zum Ändern oder gleich als Körper in einer angegebenen Höhe gebaut |
 | `layerling_export_drawing` | macht die Werkstattzeichnung des Exports „2D“: drei Ansichten im Maßstab 1:1 auf einem ISO-Blatt mit Gesamtmaßen und einer Tabelle der runden Bohrungen, als SVG-Text oder PDF |
 | `layerling_export_mesh` | schreibt die Datei des Exportfensters als STL, 3MF, OBJ, SVG (Draufsicht, Aufstandsfläche, sichtbare Kanten oder die aktuelle Ansicht als Linien) oder DXF für den Laserschnitt, aus denselben Körpern; an einen Pfad auf diesem Rechner oder als Base64 |
 | `layerling_save_project` | speichert den ganzen bearbeitbaren Entwurf als .lyl-Datei an einem Pfad auf dem Rechner, auf dem der MCP-Server läuft, ohne Dialog; eine vorhandene Datei wird nur mit `overwrite` ersetzt, geschrieben wird über eine temporäre Datei, und das Ziel von Strg+S im Editor bleibt, wie es war |

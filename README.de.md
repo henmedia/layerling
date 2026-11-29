@@ -60,6 +60,8 @@ Ein vollständiges CAD-Paket ist es nicht: Es gibt keine parametrische Zeitleist
 > auslesen, Bilder der Ansicht aufnehmen. Du beschreibst das Teil, die KI baut es, du siehst zu und greifst jederzeit ein.
 > Das läuft lokal, ohne dass etwas den Browser verlässt – wie das eingerichtet wird, steht unter
 > [layerling-MCP-Skill](#layerling-mcp-skill).
+>
+> Am einfachsten richtest du es ein, indem du deiner KI den Link zu diesem Projekt gibst und sie bittest, alles einzurichten.
 
 ## Was es kann
 
@@ -164,7 +166,7 @@ Ein vollständiges CAD-Paket ist es nicht: Es gibt keine parametrische Zeitleist
 - **Fenster nach Wunsch** – Objektliste, Einstellungen, Schnittansicht, Maßband und die Werkzeugfenster für Kanten, Aushöhlen und Muster lassen sich an ihrer Titelleiste frei verschieben und öffnen sich dort wieder; ein Doppelklick dockt sie an.
 - **Rechtsklick-Menü** – ein kurzer Rechtsklick auf einen Körper bringt die häufigsten Befehle: duplizieren, Aussparung oder Körper, gruppieren, Fase, Rundung und Aushöhlen für einen Körper, spiegeln und um Prozent skalieren, ausblenden, sperren, Form sperren (lässt sich weiter verschieben, drehen und gruppieren, behält aber Größe und Einstellungen), auf die Arbeitsebene setzen, löschen. Ziehen mit der rechten Taste dreht weiter die Ansicht.
 - **Andere ausblenden und Auswahl umkehren** – um an ein paar Teilen tief im Entwurf zu arbeiten, wählst du sie aus und blendest alles andere in einem Schritt aus (Rechtsklick-Menü oder Sichtbarkeitsmenü; Strg+Z oder Strg+Umschalt+H holt es zurück), oder du kehrst die Auswahl um, sodass jedes andere sichtbare Teil ausgewählt ist.
-- **Schnittansicht** – die Ansicht entlang einer Ebene quer zu X, Y oder Z aufschneiden, um Wände, Hohlräume und ineinandergreifende Teile zu sehen, mit grobem und feinem Regler. Geschnitten wird nur die Ansicht: Entwurf und jeder Export bleiben ganz. Der Schnitt ist wie eine Zeichnung schraffiert, ein Körper in einem anderen andersherum; er lässt sich auch einfarbig füllen oder offen lassen. Den Schnitt selbst speichert „Schnitt als SVG“ im Maßstab 1:1, etwa für einen Laser oder eine Schablone, „Messen“ liest Wandstärken und Spalte direkt auf dem Schnitt ab, im rechten Winkel zur Wand eingerastet, und „Skizze aus Schnitt“ beginnt eine Skizze direkt auf dem Schnitt mit seinen Umrissen darin (Löcher als echte Kreise), für einen Deckel, einen Einsatz oder eine Dichtung, die passt. „Skizze aus Fläche“ neben dem Knopf der Arbeitsebene macht dasselbe mit einem Klick auf eine ebene Fläche eines Teils, ohne Schnittansicht, etwa für eine Platte, die zu den Schraubenlöchern eines anderen Teils passen muss.
+- **Schnittansicht** – die Ansicht entlang einer Ebene quer zu X, Y oder Z aufschneiden, um Wände, Hohlräume und ineinandergreifende Teile zu sehen, mit grobem und feinem Regler. Geschnitten wird nur die Ansicht: Entwurf und jeder Export bleiben ganz. Der Schnitt ist wie eine Zeichnung schraffiert, ein Körper in einem anderen andersherum; er lässt sich auch einfarbig füllen oder offen lassen. Den Schnitt selbst speichert „Schnitt als SVG“ im Maßstab 1:1, etwa für einen Laser oder eine Schablone, „Messen“ liest Wandstärken und Spalte direkt auf dem Schnitt ab, im rechten Winkel zur Wand eingerastet, und „Skizze aus Schnitt“ beginnt eine Skizze direkt auf dem Schnitt mit seinen Umrissen darin (Löcher als echte Kreise), für einen Deckel, einen Einsatz oder eine Dichtung, die passt. „Skizze aus Fläche“ neben dem Knopf der Arbeitsebene macht dasselbe mit einem Klick auf eine ebene Fläche eines Teils, ohne Schnittansicht, etwa für eine Platte, die zu den Schraubenlöchern eines anderen Teils passen muss. **Skizze aus Umriss** daneben nimmt ganze ausgewählte Objekte: Ihr Umriss, gerade auf die Arbeitsebene gesehen, wird die Skizze, von oben mit der Arbeitsebene auf der Platte, von der Seite mit ihr auf einer Seitenfläche.
 - **Arbeitsebene auf jeder Fläche** – W drücken und eine Fläche anklicken, um darauf zu bauen; ein Klick nahe einer Ecke setzt sie genau auf die Ecke, nahe einer Kante auf die Kante mit dem Raster an ihr entlang, und auf der freien Platte dorthin, wo du klickst. Ein Auge blendet die Ebene für freie Sicht aus, sie gilt trotzdem weiter. Auch eine KI kann sie auf eine Fläche legen.
 - **Maustasten wie im Slicer, und eine 3D-Maus** – in den Einstellungen lassen sich die Maustasten wie in Bambu Studio und OrcaSlicer belegen: Ziehen mit links auf leerer Fläche dreht die Ansicht, die rechte Taste verschiebt sie, und Umschalt mit Ziehen links spannt den Auswahlrahmen. Eine SpaceMouse oder eine andere 3D-Maus dreht, verschiebt und zoomt die Ansicht in Chrome und Edge, sobald sie dort einmal verbunden ist.
 - **Auf einem Tablet** – ein Finger arbeitet am Entwurf, genau wie die linke Maustaste: Antippen wählt aus, Ziehen verschiebt, Ziehen auf leerer Fläche spannt den Auswahlrahmen. **Zwei Finger gehören der Ansicht**: Spreizen und Zusammenziehen zoomt, gemeinsames Schieben verschiebt die Arbeitsfläche. Setzt der zweite Finger auf, wird zurückgenommen, was der erste angefangen hatte; ein Zoom verschiebt also nie versehentlich ein Teil. Fürs Drehen gibt es keine eigene Geste, dafür einen Umschalter in der Ansichtsleiste, der nur auf einem Berührungsbildschirm erscheint: Solange er an ist, dreht ein Finger die Ansicht, statt auszuwählen. Zahlenfelder geben beim Antippen ihren ganzen Wert zum Überschreiben frei – eine Dezimaltastatur hat keine Pfeiltasten, mit denen sich der Schreibzeiger setzen ließe. Ein Finger greift zu Skizzenpunkten, Linien, Griffen, Messpunkten und Kanten etwas weiter als eine Maus, aber **auf einem Tablet ist ein Stift das bessere Werkzeug**: feiner, und er verdeckt nicht, was du treffen willst.
@@ -505,6 +507,8 @@ laufenden Editor-Tab untersuchen und steuern: offene Editoren auflisten, die Sze
 auswählen, Teile gruppieren, schneiden und trennen, CAD-Kanten-IDs auflisten, Kanten fasen oder verrunden, Körper
 aushöhlen, Fehler einsehen und Bilder der Ansicht aufnehmen.
 
+**Am einfachsten: Frag deine KI.** Gib deiner KI die Adresse dieses Projekts, `https://github.com/henmedia/layerling`, und schreib: „Ich möchte mit dir in layerling über seinen MCP-Server 3D-Modelle bauen. Bitte richte alles auf meinem Computer ein.“ Sie lädt und installiert layerling, verbindet sich selbst mit dem MCP-Server und sagt dir, wenn alles bereit ist. Das braucht eine KI, die auf deinem Computer arbeiten kann, etwa den Code-Tab der Claude-App, Claude Code, Codex, Antigravity, Gemini CLI oder Grok Build; ein Chat im Browser kann nichts installieren. Klappt es nicht, folge den Schritten unten.
+
 Das funktioniert mit einem lokalen Entwicklungsserver. In Produktions-Builds und beim statischen Hosting ist die
 MCP-Route abgeschaltet, es sei denn, der Server schaltet sie mit einem Zugriffsschlüssel ein
 ([siehe unten](#eine-ki-an-eine-kopie-auf-nas-oder-server-lassen)); auf layerling.com ist sie immer aus.
@@ -515,7 +519,7 @@ MCP-Route abgeschaltet, es sei denn, der Server schaltet sie mit einem Zugriffss
    `node scripts/layerling-mcp-server.mjs`.
 
 Die wichtigsten Werkzeugnamen sind `layerling_list_editors`, `layerling_read_scene`, `layerling_list_objects`,
-`layerling_create_shape`, `layerling_update_object`, `layerling_list_edges`, `layerling_apply_edge_treatment`,
+`layerling_shape_settings`, `layerling_create_shape`, `layerling_update_object`, `layerling_list_edges`, `layerling_apply_edge_treatment`,
 `layerling_hollow_object`, `layerling_offset_object`, `layerling_cut_out`, `layerling_punch`, `layerling_make_lid`, `layerling_make_mold`, `layerling_array_objects`, `layerling_set_section_view` und `layerling_capture_image`.
 
 ### Claude Code
@@ -591,6 +595,21 @@ absoluten Pfad auf deinem Rechner ersetzt. Den Client neu starten und bitten:
 ```text
 Use the layerling MCP tools to list my open layerling editors and inspect the current scene.
 ```
+
+### Grok Build
+
+Grok Build, das Kommandozeilenprogramm von xAI (`grok`), liest auch die `.mcp.json` des Projekts: Startest du es im layerling-Ordner, ist der Server da. Anderswo trägst du ihn mit `grok mcp add layerling -- node /pfad/zu/layerling/scripts/layerling-mcp-server.mjs` ein, mit dem vollständigen Pfad auf deinem Rechner. Der Grok-Chat auf der Website, in seiner App oder auf X kann das nicht, weil er auf deinem Rechner nichts starten kann. Selbst ausprobiert haben wir Grok Build noch nicht.
+
+### For AI assistants setting this up
+
+If a user gave you this repository and asked you to set up layerling so that they can build with you through MCP:
+
+1. Get layerling into a folder `layerling` in the user's home folder: clone `https://github.com/henmedia/layerling` and run `npm install` there. It needs Git and Node.js 22.18 or newer. On Windows, `scripts/windows-quickstart.ps1 -NoStart` installs both if they are missing, clones, installs and puts a "Start layerling" shortcut on the desktop; on a Mac, `LAYERLING_NO_START=1 sh scripts/mac-quickstart.sh` clones and installs, and names what is missing.
+2. Start layerling with `npm run dev` in that folder, as a process that keeps running in the background. It serves `http://127.0.0.1:3000/`, and you can only build while it runs.
+3. Register the MCP server in your own client: command `node`, argument the absolute path to `scripts/layerling-mcp-server.mjs`. Claude Code and Grok Build pick up the repo's `.mcp.json` when they work in the layerling folder; for Claude Desktop, Codex, Gemini CLI and Antigravity use the templates in `docs/mcp/` and the sections above.
+4. Install the skill from `docs/skills/layerling-mcp-skill` where your client looks for skills. Claude Code (`.claude/skills`) and Antigravity (`.agents/skills`) find the copies in the repo by themselves.
+5. Restart your client if it loads MCP servers only at start, then call `layerling_list_editors`. When no editor is open, the first tool that needs one opens it in the browser.
+6. Tell the user that layerling is ready, that layerling has to be running whenever they want to build with you (the desktop shortcut or `npm run dev` starts it), and suggest a first part to build.
 
 ### Eine KI an eine Kopie auf NAS oder Server lassen
 

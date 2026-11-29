@@ -1,6 +1,7 @@
 "use client";
 
 import { GuideHelpLink } from "@/components/GuideHelpLink";
+import { NoticeHelpLink } from "@/components/NoticeHelpLink";
 import { MovableToolPanel, ToolDockToggle } from "@/components/workplane/MovableToolPanel";
 import { ArrowLeftRight, X } from "lucide-react";
 import { EdgeModifierSlider } from "@/components/workplane/EdgeModifierPanel";
@@ -97,7 +98,7 @@ export function CutOutPanel({
         <ToolHint text={t("cutOut.clearanceHint")} />
       </ToolSection>
 
-      {error ? <div className="edge-modifier-error" role="alert">{cadModifierUserErrorMessage(error)}</div> : busy ? <ToolStatus state="working" text={t("cutOut.working")} /> : null}
+      {error ? <div className="edge-modifier-error" role="alert">{cadModifierUserErrorMessage(error)} <NoticeHelpLink message={cadModifierUserErrorMessage(error)} /></div> : busy ? <ToolStatus state="working" text={t("cutOut.working")} /> : null}
       <div className="edge-modifier-footer">
         <ToolOutcome text={t("cutOut.outcome", { host: hostName, part: partName })} />
         <ToolCancel onClick={onCancel} />

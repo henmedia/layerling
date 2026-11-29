@@ -189,7 +189,7 @@ Malíři figurek vkládají do spojů vícedílné figurky malé kulaté magnety
 
 1. Zvolte {{ui:magnetPocket.size}}, od 2 × 1 do 12 × 3 mm, nebo zadejte průměr a výšku magnetu. {{ui:magnetPocket.gap}} je zpočátku 0,1 mm; {{ui:magnetPocket.well}} je zapnutá.
 2. Klikněte na místo, rovnou plochu nebo vnější stěnu válce či trubky, jako u závitové vložky. Kroužek ukazuje kapsu: zelený, když má díl vedle 1 mm stěny a za ní hloubku, červený, když ne, s důvodem. Táhněte jím, zadejte jeho polohu nebo jej dejte doprostřed plochy.
-3. {{ui:magnetPocket.both}} (zpočátku zapnuto) hledá díl, který v tom místě přiléhá k ploše, nejvýš 1 mm daleko: druhou polovinu spoje, postavenou tak, jak pasuje. Dostane stejnou kapsu naproti, aby se magnety potkaly; ukáže ji druhý kroužek a řádek řekne, proč díl kapsu nedostane. Chcete-li se dostat k ploše, kterou zakrývá druhý díl, skryjte jej: kapsu přesto dostane.
+3. {{ui:magnetPocket.both}} (zpočátku zapnuto) hledá díl, který v tom místě přiléhá k ploše, nejvýš 1 mm daleko: druhou polovinu spoje, postavenou tak, jak pasuje. Dostane stejnou kapsu naproti, aby se magnety potkaly; ukáže ji druhý kroužek a řádek řekne, proč díl kapsu nedostane. Chcete-li se dostat k ploše, kterou zakrývá druhý díl, skryjte jej: kapsu přesto dostane. Zůstane skrytý, dokud ho znovu nezobrazíte.
 4. Teprve {{ui:magnetPocket.apply}} kapsy vyřízne.
 
 Každá kapsa je obyčejný otvor seskupený se svým dílem; {{ui:editor.tool.ungroup}} jej uvolní. Před vtlačením přiložte každý pár magnetů k sobě, aby se přitahoval, a označte vnější stranu. Nástroj Rozdělit má magnety také jako spojku. AI udělá totéž přes `layerling_magnet_pocket` (viz kapitola [AI s MCP](chapter:ai-with-mcp)).

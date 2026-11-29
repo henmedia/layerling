@@ -1,4 +1,6 @@
 import { canonicalizeShape } from "@/lib/workplaneShapes";
+import { curvedTextPatch } from "@/lib/textGeometry";
+import { textFontsLoaded } from "@/lib/textFonts";
 import { polygonFlatAngle, regularPolygonAspect } from "@/lib/regularPolygonFootprint";
 import { normalizePolygonCornerRadius } from "@/lib/roundedPolygonGeometry";
 import { normalizePyramidTop } from "@/lib/pyramidGeometry";
@@ -117,7 +119,9 @@ import {
   DEFAULT_SLOT_WIDTH,
   DEFAULT_SLOT_DEPTH,
   DEFAULT_SLOT_HEIGHT,
+  normalizeSlotEndRatio,
 } from "@/lib/slotGeometry";
+import { normalizeCoveLand, normalizeCoveRadius } from "@/lib/coveGeometry";
 import {
   DEFAULT_COUNTERBORE_HEIGHT,
   DEFAULT_COUNTERBORE_WIDTH,
@@ -1170,6 +1174,7 @@ export function sceneShape(shape: Partial<WorkplaneShape> & Pick<WorkplaneShape,
     textSize: shape.textSize,
     textInward: shape.textInward,
     textFlipped: shape.textFlipped,
+    textArcTight: shape.textArcTight,
     cylinderWrap: shape.cylinderWrap,
     surfaceTexture: shape.surfaceTexture,
     surfaceTextureLayers: shape.surfaceTextureLayers,
@@ -1234,7 +1239,9 @@ export function makeShapeFromAsset(
   const defaults = asset.kind === "spring" && customization.springForm === "flat" ? (customization.springPattern === "spiral" ? spiralSpringDimensions(customization) : FLAT_SPRING_DIMENSIONS)
     : asset.kind === "polygon" && customization.polygonFlat ? flatPolygonDefaultDimensions(customization.sides)
       : vaseStart?.size ? { width: vaseStart.size.width, depth: vaseStart.size.width, height: vaseStart.size.height }
-        : shapeAssetDefaultDimensions(asset.kind);
+        // A latch's box follows its width, grip and spacing: one saved as default starts in the box those give.
+        : asset.kind === "latch" ? latchBox(customization)
+          : shapeAssetDefaultDimensions(asset.kind);
   // Ein Gewinde bekommt seinen Platzbedarf aus Durchmesser und Art. Eine
   // eingetragene Breite waere hier nicht nur ueberfluessig, sondern falsch:
   // sie wuerde spaeter als Zug am Anfasser gelesen und den Durchmesser
@@ -1391,7 +1398,7 @@ export function makeShapeFromAsset(
     : asset.kind === "hirth" ? normalizeHirthToothHeight(customization.toothSize, width, depth, height, hirthTeeth) : undefined;
   const threadDiameter = asset.kind === "thread" ? normalizeThreadDiameter(customization.threadDiameter ?? DEFAULT_THREAD_DIAMETER) : undefined;
 
-  return {
+  const made: WorkplaneShape = {
     id: createLocalId(asset.id),
     name: asset.name,
     kind: asset.kind,
@@ -1421,6 +1428,12 @@ export function makeShapeFromAsset(
     textKerning: asset.kind === "text" ? customization.textKerning ?? true : undefined,
     steps: asset.kind === "box" ? 10 : asset.kind === "sphere" ? customization.steps ?? 24 : asset.kind === "halfSphere" || asset.kind === "paraboloid" ? customization.steps ?? 32 : asset.kind === "torus" ? customization.steps : undefined,
     torusTubeRatio: asset.kind === "torus" ? customization.torusTubeRatio ?? torusTubeRatio({ width, depth, height }) : undefined,
+    // A tube saved as default with its bore cutting through what it stands in starts that way.
+    tubeBoreHole: (asset.kind === "tube" || asset.kind === "ring" || asset.kind === "bentTube") && customization.tubeBoreHole ? true : undefined,
+    // Saved as default: a capsule's smaller end (two equal ends are no setting), a cove's edge thickness and radius.
+    slotEndRatio: asset.kind === "slot" && customization.slotEndRatio !== undefined && normalizeSlotEndRatio(customization.slotEndRatio) < 1 ? normalizeSlotEndRatio(customization.slotEndRatio) : undefined,
+    coveLand: asset.kind === "cove" ? normalizeCoveLand(width, height, customization.coveLand) : undefined,
+    coveRadius: asset.kind === "cove" ? normalizeCoveRadius(width, height, customization.coveRadius, normalizeCoveLand(width, height, customization.coveLand) ?? 0) : undefined,
     sides: asset.kind === "cylinder" || asset.kind === "ellipse" || asset.kind === "slot" || asset.kind === "cone" || asset.kind === "curvedCone" || asset.kind === "tube" || asset.kind === "ring" || asset.kind === "counterbore" || asset.kind === "countersink" || asset.kind === "doubleCountersink" || asset.kind === "finishingWasher" || asset.kind === "teardrop" || asset.kind === "torus" ? customization.sides : asset.kind === "roundRoof" ? customization.sides ?? 64 : asset.kind === "pyramid" ? customization.sides ?? 4 : asset.kind === "polygon" ? customization.sides ?? 6 : undefined,
     bevel: asset.kind === "cylinder" || asset.kind === "ellipse" || asset.kind === "slot" ? 0 : asset.kind === "tube" || asset.kind === "ring" ? customization.bevel ?? 4 : asset.kind === "text" ? customization.bevel : undefined,
     segments: asset.kind === "cylinder" || asset.kind === "ellipse" || asset.kind === "slot" ? 1 : asset.kind === "text" ? customization.segments : undefined,
@@ -1659,6 +1672,12 @@ export function makeShapeFromAsset(
     locked: false,
     hidden: false,
   };
+  // Curved text from saved defaults gets its box from its letters (#2196), as switching the curve on does; with the
+  // fonts not loaded yet (a test, a worker) it is laid out once it is first changed.
+  if (made.kind === "text" && made.textCurved && textFontsLoaded()) {
+    return { ...made, ...curvedTextPatch({ ...made, textCurved: false }, { textCurved: true, textRadius: made.textRadius, textSize: made.textSize }) };
+  }
+  return made;
 }
 
 /**

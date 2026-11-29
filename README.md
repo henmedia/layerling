@@ -59,6 +59,8 @@ It is not a full CAD package: there is no parametric timeline and no assemblies.
 > editor tab and works in it: add shapes, change measurements, group, cut, round edges, read the scene back, take pictures
 > of the viewport. You describe the part, the AI builds it, you watch it happen and step in whenever you want. This runs
 > locally, with nothing leaving the browser – see [layerling MCP Skill](#layerling-mcp-skill) for the setup.
+>
+> The easiest setup: give your AI assistant the link to this project and ask it to set everything up.
 
 ## What It Does
 
@@ -163,7 +165,7 @@ It is not a full CAD package: there is no parametric timeline and no assemblies.
 - **Panels where you want them** – the object list, the settings, the section view, the tape measure and the tool panels for edges, hollowing and patterns move by their title bar and open there again; a double-click docks them.
 - **Right-click menu** – a short right click on a body brings up the most used commands: duplicate, hole or solid, group, chamfer, fillet and hollow for one body, mirror and scale by percent, hide, lock, lock shape (it still moves, turns and groups, but keeps its size and settings), drop to the workplane, delete. Dragging with the right button still turns the view.
 - **Hide others and invert selection** – to work on a few parts deep inside a design, select them and hide everything else in one step (right-click menu or the Visibility menu; Ctrl+Z or Ctrl+Shift+H brings it back), or turn the selection round so every other visible part is selected.
-- **Section view** – cut the view open along a plane across X, Y or Z to look at walls, cavities and parts that fit into each other, with a coarse and a fine slider. Only the view is cut: the design and every export stay whole. The cut is hatched like a drawing, a body inside another the other way; it can also be filled plain or left open. "Section as SVG" saves the cut itself at 1:1, for a laser or a template, "Measure" reads wall thickness and gaps right on the cut, snapping square to the wall, and "Sketch from cut" starts a sketch right on the cut with its outlines in it (holes as true circles), for a lid, an insert or a gasket that fits. "Sketch from face", next to the workplane button, does the same with one click on a flat face of a part, without the section view, for a plate that has to line up with another part's bolt holes.
+- **Section view** – cut the view open along a plane across X, Y or Z to look at walls, cavities and parts that fit into each other, with a coarse and a fine slider. Only the view is cut: the design and every export stay whole. The cut is hatched like a drawing, a body inside another the other way; it can also be filled plain or left open. "Section as SVG" saves the cut itself at 1:1, for a laser or a template, "Measure" reads wall thickness and gaps right on the cut, snapping square to the wall, and "Sketch from cut" starts a sketch right on the cut with its outlines in it (holes as true circles), for a lid, an insert or a gasket that fits. "Sketch from face", next to the workplane button, does the same with one click on a flat face of a part, without the section view, for a plate that has to line up with another part's bolt holes. **Sketch from outline** beside it takes whole selected objects: their outline seen straight onto the workplane becomes the sketch, from above with the workplane on the plate, from the side with it on a side face.
 - **Workplane on any face** – press W and click a face to build on it; a click near a corner puts it exactly on the corner, near an edge on the edge with the grid running along it, and on the empty plate where you click. An eye hides the plane for a clear view while it keeps applying. An AI can set it on a face too.
 - **Mouse buttons as in your slicer, and a 3D mouse** – in the settings, the mouse buttons can work as in Bambu Studio and OrcaSlicer: a left drag on empty space turns the view, the right button shifts it, and Shift with a left drag draws the selection box. A SpaceMouse or another 3D mouse turns, shifts and zooms the view in Chrome and Edge once it is connected there.
 - **On a tablet** – one finger works the design, exactly as the left mouse button does: tap to select, drag to move, drag on empty space for a selection box. **Two fingers belong to the view**: spread or pinch them to zoom, move them together to shift the workplane. Putting a second finger down takes back whatever the first one had started, so a pinch never nudges a part. Turning the view has no gesture of its own; the view bar carries a switch for it, shown only on a touch screen, and while it is on, one finger orbits instead of selecting. Number fields hand you their whole value when you tap them, ready to be overwritten – a decimal keypad has no arrow keys to move the caret with. A finger reaches a little further to sketch points, lines, handles, measuring points and edges than a mouse does, but **a stylus is the better tool on a tablet**: finer, and it does not cover what you aim at.
@@ -493,6 +495,8 @@ layerling includes a local MCP server for AI clients that support MCP tools. It 
 editor tab: list open editors, read the scene, create, update and select objects, group, cut and separate parts, list CAD
 edge ids, apply chamfer or fillet, hollow a body, inspect errors and capture viewport images.
 
+**The easiest way: ask your AI.** Give your AI assistant the address of this project, `https://github.com/henmedia/layerling`, and write: "I want to build 3D models with you in layerling through its MCP server. Please set everything up on my computer." It downloads and installs layerling, connects itself to the MCP server and tells you when it is ready. This needs an AI that can work on your computer, such as the Code tab of the Claude app, Claude Code, Codex, Antigravity, Gemini CLI or Grok Build; a chat in the browser cannot install anything. If it does not work, follow the steps below.
+
 It works against a local development server. In production builds and static hosting the MCP route is disabled, unless the
 server switches it on with an access token ([see below](#letting-an-ai-client-reach-a-copy-on-a-nas-or-server)); on layerling.com it is always off.
 
@@ -502,7 +506,7 @@ server switches it on with an access token ([see below](#letting-an-ai-client-re
    `node scripts/layerling-mcp-server.mjs`.
 
 The main tool names are `layerling_list_editors`, `layerling_read_scene`, `layerling_list_objects`,
-`layerling_create_shape`, `layerling_update_object`, `layerling_list_edges`, `layerling_apply_edge_treatment`,
+`layerling_shape_settings`, `layerling_create_shape`, `layerling_update_object`, `layerling_list_edges`, `layerling_apply_edge_treatment`,
 `layerling_hollow_object`, `layerling_make_lid`, `layerling_make_mold`, `layerling_offset_object`, `layerling_cut_out`, `layerling_punch`, `layerling_array_objects`, `layerling_set_section_view` and `layerling_capture_image`.
 
 ### Claude Code
@@ -573,6 +577,21 @@ Then add the server to your Gemini CLI `settings.json` or Antigravity `mcp_confi
 ```text
 Use the layerling MCP tools to list my open layerling editors and inspect the current scene.
 ```
+
+### Grok Build
+
+Grok Build, xAI's command-line tool (`grok`), also reads the project's `.mcp.json`: start it in the layerling folder and the server is there. Anywhere else, add it with `grok mcp add layerling -- node /path/to/layerling/scripts/layerling-mcp-server.mjs`, using the absolute path on your computer. The Grok chat on the website, in its app or on X cannot do this, because it cannot start anything on your computer. We have not tried Grok Build ourselves yet.
+
+### For AI assistants setting this up
+
+If a user gave you this repository and asked you to set up layerling so that they can build with you through MCP:
+
+1. Get layerling into a folder `layerling` in the user's home folder: clone `https://github.com/henmedia/layerling` and run `npm install` there. It needs Git and Node.js 22.18 or newer. On Windows, `scripts/windows-quickstart.ps1 -NoStart` installs both if they are missing, clones, installs and puts a "Start layerling" shortcut on the desktop; on a Mac, `LAYERLING_NO_START=1 sh scripts/mac-quickstart.sh` clones and installs, and names what is missing.
+2. Start layerling with `npm run dev` in that folder, as a process that keeps running in the background. It serves `http://127.0.0.1:3000/`, and you can only build while it runs.
+3. Register the MCP server in your own client: command `node`, argument the absolute path to `scripts/layerling-mcp-server.mjs`. Claude Code and Grok Build pick up the repo's `.mcp.json` when they work in the layerling folder; for Claude Desktop, Codex, Gemini CLI and Antigravity use the templates in `docs/mcp/` and the sections above.
+4. Install the skill from `docs/skills/layerling-mcp-skill` where your client looks for skills. Claude Code (`.claude/skills`) and Antigravity (`.agents/skills`) find the copies in the repo by themselves.
+5. Restart your client if it loads MCP servers only at start, then call `layerling_list_editors`. When no editor is open, the first tool that needs one opens it in the browser.
+6. Tell the user that layerling is ready, that layerling has to be running whenever they want to build with you (the desktop shortcut or `npm run dev` starts it), and suggest a first part to build.
 
 ### Letting an AI client reach a copy on a NAS or server
 

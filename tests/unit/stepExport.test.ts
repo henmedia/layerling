@@ -89,6 +89,13 @@ describe("stepSourceForShape", () => {
     expect(stepSourceForShape(shape({ kind: "cone" }))).toBe("primitive");
   });
 
+  it("builds a torus from its sizes, the spindle torus too, and leaves a squashed one out", () => {
+    expect(stepSourceForShape(shape({ kind: "torus", width: 40, depth: 40, size: 40, height: 10, torusTubeRatio: 0.25 }))).toBe("primitive");
+    expect(stepSourceForShape(shape({ kind: "torus", width: 40, depth: 40, size: 40, height: 32, torusTubeRatio: 0.8 }))).toBe("primitive");
+    // The height squashes the tube: no torus any more, and nothing exact to build it from.
+    expect(stepSourceForShape(shape({ kind: "torus", width: 40, depth: 40, size: 40, height: 5, torusTubeRatio: 0.25 }))).toBe("unsupported");
+  });
+
   it("nimmt bei einem bearbeiteten Koerper das abgelegte B-Rep", () => {
     const verrundet = shape({ kind: "mesh", cadBrep: "DBRep_DrawableShape …" });
     expect(stepSourceForShape(verrundet)).toBe("baked");

@@ -8,6 +8,7 @@ import type { ManifoldToplevel } from "manifold-3d";
 import { loadedManifoldRuntime } from "@/lib/manifoldHandle";
 import { ADDITION, Brush, Evaluator, HOLLOW_INTERSECTION, HOLLOW_SUBTRACTION, INTERSECTION, SUBTRACTION, type CSGOperation } from "three-bvh-csg";
 import * as THREE from "three";
+import { ownerCoveringTriangle } from "@/lib/partColorCover";
 import { numberLocale, t } from "@/lib/i18n";
 import { currentLengthUnitLabel, formatLengthMm } from "@/lib/measurementUnits";
 import { sphereTessellation } from "@/lib/sphereTessellation";
@@ -798,7 +799,14 @@ function primitiveManifoldForShape(runtime: ManifoldToplevel, shape: WorkplaneSh
  */
 function onMeshGrid(runtime: ManifoldToplevel, solid: ManifoldSolid | null, created: ManifoldSolid[]) {
   if (!solid || solid.status() !== "NoError" || solid.numTri() < 1) return solid;
-  const snapped = runtime.Manifold.ofMesh(solid.getMesh());
+  const mesh = solid.getMesh();
+  let snapped: ManifoldSolid;
+  try {
+    snapped = runtime.Manifold.ofMesh(mesh);
+  } finally {
+    // The mesh is the kernel's own memory and only the way to the snapped solid.
+    disposeManifold(mesh);
+  }
   created.push(snapped);
   return snapped.status() === "NoError" && snapped.numTri() > 0 ? snapped : solid;
 }
@@ -1235,7 +1243,7 @@ async function stretchGroupByParts(
   rebuildGroup: RebuildStretchedGroup,
   offset: Vec3,
 ): Promise<StretchPartsResult> {
-  const children = restoreGroupedChildren(group);
+  const children = openedParts(group);
   const next: WorkplaneShape[] = [];
   let crossed = false;
   let beyondCount = 0;
@@ -1289,7 +1297,7 @@ async function splitGroupByParts(
   splitOne: typeof splitShapeIfCrossed,
   rebuildGroup: RebuildStretchedGroup,
 ): Promise<{ parts: WorkplaneShape[]; closedHoles: number } | null> {
-  const children = restoreGroupedChildren(group);
+  const children = openedParts(group);
   const holesCut = group.groupOperation !== "bundle" && children.some((child) => !child.hole);
   const positive: WorkplaneShape[] = [];
   const negative: WorkplaneShape[] = [];
@@ -1747,8 +1755,25 @@ function bundleExportParts(bundle: WorkplaneShape): WorkplaneShape[] {
     if (child.kind !== "text") return part;
     const local = meshForShape(child);
     const world = transformMesh({ name: local.name, vertices: scaleGroupedVertices(local.vertices, stretch) as Vec3[], faces: local.faces }, bundle);
-    return stretchedPartMeshShape(part, world) ?? part;
+    const stretched = stretchedPartMeshShape(part, world);
+    if (stretched) stretchedTextBodies.add(stretched);
+    return stretched ?? part;
   });
+}
+
+/**
+ * The stretched letters bundleExportParts makes. They are layerling's own shapes drawn as meshes, not an imported
+ * mesh: a cut does not count them against the triangle limit, and a group without holes stays a plain group.
+ */
+const stretchedTextBodies = new WeakSet<WorkplaneShape>();
+
+/**
+ * A group's parts as a cut, a split or a stretch takes them: those of a bundle as the export writes them, so a
+ * resized name tag keeps its size there too (Issue #2192). The group itself still holds the bundle, so taking the
+ * group apart gives the tag back as it was, texts and all.
+ */
+function openedParts(group: WorkplaneShape): WorkplaneShape[] {
+  return group.groupOperation === "bundle" ? bundleExportParts(group) : restoreGroupedChildren(group);
 }
 
 /** A part of a resized bundle as a mesh body standing where `world` has it, with the part's id, name, colour and whether it is a hole. */
@@ -1827,6 +1852,31 @@ export function multicolorExportSolids(shape: WorkplaneShape): PartColorSolid[] 
  */
 function showsOwnPartColors(shape: WorkplaneShape) {
   return !shape.hole && Boolean(shape.groupedShapes?.length) && groupShowsPartColors(shape);
+}
+
+/**
+ * The colours of a 3MF export in the order the file lists them, and so the order of the slicer's filaments: body by
+ * body as they are exported, each with its letters and its paint, a group that shows its parts' colours with those.
+ * The export window shows this list, and the 3MF writer follows it, so the numbers there are the filaments.
+ */
+export function exportColorOrder(source: readonly WorkplaneShape[]): string[] {
+  const order: string[] = [];
+  const add = (color: string | undefined) => {
+    const key = color && /^#[0-9a-f]{6}$/i.test(color) ? color.toUpperCase() : null;
+    if (key && !order.includes(key)) order.push(key);
+  };
+  const visit = (shape: WorkplaneShape) => {
+    if (shape.hole || shape.hidden) return;
+    if (showsOwnPartColors(shape)) {
+      shape.groupedShapes!.forEach(visit);
+      return;
+    }
+    add(shape.color);
+    add(gridfinityLabelColor(shape));
+    shape.paint?.forEach((stroke) => add(stroke.color));
+  };
+  visibleExportShapes(source).visible.forEach(visit);
+  return order;
 }
 
 /** The colours a group shows, down through the groups and bundles inside it that show their parts' colours too. */
@@ -1918,11 +1968,17 @@ export function exportFaceColors(mesh: MeshData, solids: PartColorSolid[], fallb
     if (area < 1e-12) return fallback;
     normal.divideScalar(area);
     point.addVectors(a, b).add(c).multiplyScalar(1 / 3).addScaledVector(normal, -0.02);
-    for (const solid of solids) {
-      if (!solid.box.containsPoint(point)) continue;
+    const containing = solids.filter((solid) => {
+      if (!solid.box.containsPoint(point)) return false;
       raycaster.set(point, PART_COLOR_PROBE);
-      if (raycaster.intersectObject(solid.probe, false).length % 2 === 1) return solid.color;
+      return raycaster.intersectObject(solid.probe, false).length % 2 === 1;
+    });
+    // Flush faces of two parts: the kernel can lay one triangle over their overlap and one part's own ground. The part
+    // covering all of it owns it, as in the view; between equals the first, the one higher in the Objects list (#2212).
+    if (containing.length > 1) {
+      return ownerCoveringTriangle(containing, a, b, c, normal, 0.02, raycaster, (left, right) => solids.indexOf(left) - solids.indexOf(right)).color;
     }
+    if (containing.length === 1) return containing[0].color;
     let best: PartColorSolid | null = null;
     let bestDistance = near;
     for (const solid of solids) {
@@ -2312,7 +2368,7 @@ export function buildGroupDisplayMesh(shape: WorkplaneShape): NonNullable<Workpl
 
 /** All parts of a bundle with the bundles in it opened too, so their holes and solids count as the bundle's own. */
 function bundleParts(bundle: WorkplaneShape): WorkplaneShape[] {
-  return restoreGroupedChildren(bundle).filter((part) => !part.hidden).flatMap((part) => (
+  return openedParts(bundle).filter((part) => !part.hidden).flatMap((part) => (
     part.groupOperation === "bundle" && part.groupedShapes?.length ? bundleParts(part) : expandGroupsForBoolean([part])
   ));
 }
@@ -3233,7 +3289,7 @@ function expandGroupsForBoolean(selection: WorkplaneShape[]): WorkplaneShape[] {
     if (shape.importedMesh) {
       return [shape];
     }
-    return shape.groupedShapes?.length ? restoreGroupedChildren(shape) : [shape];
+    return shape.groupedShapes?.length ? openedParts(shape) : [shape];
   }).flatMap(splitBoreTube).filter(shownInCut);
 }
 
@@ -3248,7 +3304,7 @@ function shownInCut(shape: WorkplaneShape) {
 
 function expandGroupsForBoxBoolean(selection: WorkplaneShape[]): WorkplaneShape[] {
   // An intersection or a hull is not the sum of its parts: opened, a hull of four boxes would be cut as the four boxes (#863).
-  return selection.filter(shownInCut).flatMap((shape) => (shape.groupedShapes?.length && shape.groupOperation !== "intersection" && shape.groupOperation !== "hull" && shape.groupOperation !== "loft" ? restoreGroupedChildren(shape) : [shape])).flatMap(splitBoreTube).filter(shownInCut);
+  return selection.filter(shownInCut).flatMap((shape) => (shape.groupedShapes?.length && shape.groupOperation !== "intersection" && shape.groupOperation !== "hull" && shape.groupOperation !== "loft" ? openedParts(shape) : [shape])).flatMap(splitBoreTube).filter(shownInCut);
 }
 
 /** The solids hidden among the parts of a group, where they stand, also those hidden inside a group among them. */
@@ -3387,7 +3443,7 @@ export function openEdgesAddedByEdgeTreatment(base: WorkplaneShape, result: Work
 
 /** An imported or baked mesh, or a bundle holding one. */
 function carriesImportedMesh(shape: WorkplaneShape): boolean {
-  return Boolean(shape.importedMesh) || (shape.groupOperation === "bundle" && Boolean(shape.groupedShapes?.some(carriesImportedMesh)));
+  return (Boolean(shape.importedMesh) && !stretchedTextBodies.has(shape)) || (shape.groupOperation === "bundle" && Boolean(shape.groupedShapes?.some(carriesImportedMesh)));
 }
 
 /**
@@ -3414,7 +3470,7 @@ export async function buildGroupedShapeFromSelection(selected: WorkplaneShape[],
   // A bundle's hole can sit in a bundle inside it, one level deeper than the selection is opened here: then the group
   // was made as a plain one and cut nothing, while a second bundle with its hole on top made the same group cut (#1528).
   const hasHole = booleanSelection.some((shape) => shape.hole) || selected.some(isBundleWithHole);
-  const hasImportedMesh = booleanSelection.some((shape) => Boolean(shape.importedMesh));
+  const hasImportedMesh = booleanSelection.some((shape) => Boolean(shape.importedMesh) && !stretchedTextBodies.has(shape));
   const boxBooleanSelection = hasSolid && hasHole ? expandGroupsForBoxBoolean(selected) : [];
   // Der Boolesche Kern rechnet auf der geflachten Auswahl, aber das Ergebnis
   // soll trotzdem die urspruenglichen, ungeflachten Formen als seine

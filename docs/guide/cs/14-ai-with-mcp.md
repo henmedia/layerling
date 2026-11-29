@@ -9,11 +9,11 @@ Most mezi AI klientem a editorem běží **lokálně na vašem počítači**. Co
 
 > **Důležité:** MCP je dostupné ve vývojovém serveru, který si spustíte sami. Na layerling.com a statickém hostingu je vypnuté. Vlastní server, například Docker na NASu, jej může zpřístupnit s přístupovým tokenem; viz část o instalaci na NASu níže.
 
+> **Nejjednodušší cesta: zeptejte se své AI.** Dejte svému AI asistentovi adresu tohoto projektu, `https://github.com/henmedia/layerling`, a napište: „Chci s tebou stavět 3D modely v layerlingu přes jeho MCP server. Prosím, nastav všechno na mém počítači.“ AI stáhne a nainstaluje layerling, sama se připojí k MCP serveru a řekne vám, až bude vše připravené. Potřebujete k tomu AI, která umí pracovat na vašem počítači, například záložku Code v aplikaci Claude, Claude Code, Codex, Antigravity, Gemini CLI nebo Grok Build; chat v prohlížeči nic nainstalovat nemůže. Pokud to nevyjde, postupujte podle kroků níže.
+
 ## Krok za krokem pro začátečníky
 
 Nemusíte k tomu umět programovat.
-
-**Nejkratší cesta:** dejte své oblíbené AI adresu projektu, `https://github.com/henmedia/layerling`, a požádejte ji: „Nastav layerling na mém počítači, abych s tebou mohl přes jeho MCP server stavět 3D modely.“ AI vše sama stáhne a nainstaluje a řekne vám, až bude hotová. Funguje to s AI, která umí pracovat na vašem počítači, například záložka Code v aplikaci Claude, Codex, Antigravity nebo Gemini CLI. Chat v prohlížeči to nezvládne, protože na váš počítač nic nainstaluje.
 
 **Nebo to udělejte sami, ve Windows s aplikací Claude, v pěti krocích:**
 
@@ -47,6 +47,8 @@ Pokud chybí Git nebo Node.js, řekne ti, co nainstalovat (Git nabídne macOS v 
 
 ## Nastavení
 
+Nejdřív zkuste nejjednodušší cestu na začátku této kapitoly: dejte své AI adresu projektu a nechte ji vše nastavit. Kroky níže jsou pro ruční nastavení, nebo když to nevyjde.
+
 1. Stáhněte Layerling z [GitHubu](https://github.com/henmedia/layerling) a ve složce projektu spusťte `npm run dev`. Je potřeba Node.js. Ve Windows jeho instalaci zajistí příkaz pro rychlé spuštění z README.
 2. Otevřete editor, například `http://127.0.0.1:3000/?editor=1`. Může to udělat i AI: první nástroj vyžadující editor otevře prohlížeč a počká na připojení. Funguje to pro místní instalaci; na NASu či serveru musíte editor otevřít sami. Automatické otevření vypnete nastavením `LAYERLING_MCP_OPEN_EDITOR=0` pro MCP server.
 3. Připojte AI klienta k MCP serveru. Klient jej spouští příkazem `node scripts/layerling-mcp-server.mjs`.
@@ -62,6 +64,10 @@ Claude Desktop nečte konfiguraci projektu. Zapište server do jeho vlastní kon
 ### Codex
 
 Zkopírujte dovednost z `docs/skills/layerling-mcp-skill` do složky dovedností Codexu, zaregistrujte server podle `docs/mcp/codex-config.example.toml` a Codex restartujte.
+
+### Grok Build
+
+Grok Build, nástroj příkazové řádky od xAI (`grok`), čte také soubor `.mcp.json` projektu: spusťte ho ve složce layerling a server je k dispozici. Jinde ho přidáte příkazem `grok mcp add layerling -- node /path/to/layerling/scripts/layerling-mcp-server.mjs` s úplnou cestou na vašem počítači. Chat Grok na webu, v jeho aplikaci nebo na X to neumí, protože na vašem počítači nemůže nic spustit. Sami jsme Grok Build zatím nevyzkoušeli.
 
 Podrobné návody pro všechny tři klienty jsou v [README na GitHubu](https://github.com/henmedia/layerling/blob/main/README.md#layerling-mcp-skill).
 
@@ -86,6 +92,7 @@ AI používá stejné funkce a stejné zpracování příkazů jako ruční ovl�
 | `layerling_hide_others` | skryje vše kromě výběru nebo zadaných objektů, v jednom kroku zpět |
 | `layerling_delete_objects` | odstraní objekty |
 | `layerling_move_object` | přesune objekt na jiné místo v seznamu objektů |
+| `layerling_shape_settings` | vrátí nastavení jednoho nebo více druhů tvarů s jednotkami a mezemi; AI se na ně zeptá, než je nastaví |
 | `layerling_create_shape` | vytvoří kvádr, válec, text i po oblouku, závit, ozubené kolo, těleso z náčrtu a další tvary |
 | `layerling_import_file` | importuje soubor stejně jako okno importu; barevné OBJ či 3MF po barvách, víceobjektové 3MF po objektech |
 | `layerling_add_font` | přidá vlastní písmo TrueType, OpenType nebo WOFF; zůstane v prohlížeči, projekt uchová jen použité znaky |
@@ -184,6 +191,7 @@ AI používá stejné funkce a stejné zpracování příkazů jako ruční ovl�
 | `layerling_export_section_svg` | vrátí obrysy řezu jako SVG v měřítku 1:1 ze stejných těles jako běžný export |
 | `layerling_sketch_from_section` | vytvoří z obrysů na rovině řezu náčrt ležící na řezu: otevřený v editoru k úpravě, nebo rovnou postavený jako těleso zadané výšky |
 | `layerling_sketch_from_face` | vytvoří z obrysu rovné strany objektu, včetně otvorů, náčrt ležící na této straně: otevřený v editoru k úpravě, nebo rovnou postavený jako těleso zadané výšky |
+| `layerling_sketch_from_outline` | vytvoří z obrysu celých objektů při pohledu kolmo na aktuální pracovní rovinu skicu na ní: otevřenou v editoru k úpravě, nebo rovnou postavenou jako těleso zadané výšky |
 | `layerling_export_drawing` | vytvoří technický výkres tří pohledů v měřítku 1:1 na listu ISO s celkovými rozměry a tabulkou kruhových otvorů, jako SVG nebo PDF |
 | `layerling_export_mesh` | zapíše soubor exportního okna jako STL, 3MF, OBJ, SVG (pohled shora, půdorys, viditelné hrany nebo aktuální pohled jako čáry) nebo DXF pro laserové řezání ze stejných těles; na cestu v tomto počítači nebo jako base64 |
 | `layerling_save_project` | uloží celý upravitelný návrh jako soubor .lyl na cestu v počítači, kde běží server MCP, bez dialogu; existující soubor se nahradí jen s `overwrite`, zapisuje se přes dočasný soubor a cíl Ctrl+S v editoru zůstává, jaký byl |

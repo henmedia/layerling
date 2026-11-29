@@ -227,7 +227,8 @@ export function LayerCheckPanel({
   }, [count, onView, view.layer, view.playing, view.speed]);
 
   const key = (event: KeyboardEvent<HTMLElement>) => {
-    if (!count) return;
+    // With Ctrl, Cmd or Alt the keys are the browser's (Ctrl+N, Ctrl+Page Up), not the layers'.
+    if (!count || event.ctrlKey || event.metaKey || event.altKey) return;
     const go = (layer: number) => {
       event.preventDefault();
       event.stopPropagation();
