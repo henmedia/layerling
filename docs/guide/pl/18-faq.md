@@ -164,6 +164,12 @@ Wtedy pamięć przeglądarki dla layerling.com jest uszkodzona: odrzuca każdy z
 
 Więcej: [Twoje projekty, twoja kopia](chapter:files-and-saving#twoje-projekty-twoja-kopia)
 
+### Jak duży może być projekt?
+
+Nie ma jednej liczby; zależy to od tego, gdzie projekt jest przechowywany. W przeglądarce limit ustala przeglądarka, nie layerling: Chrome i Edge pozwalają stronie zająć do 60 % dysku, zwykle wiele gigabajtów na wszystkie projekty razem. Jeden projekt, jako .lyl lub zapisany w jednym kawałku, może mieć do 512 MB spakowany i 1 GB rozpakowany, a pojedyncza zaimportowana siatka do około 3,3 miliona trójkątów. Z pamięcią na własnym serwerze także 512 MB na projekt. Projekt rośnie głównie przez historię, bo każdy krok zachowuje swoje siatki.
+
+Więcej: [Kopie zapasowe i przekazywanie](chapter:files-and-saving#kopie-zapasowe-i-przekazywanie)
+
 ### Mój projekt jest za duży, żeby go zapisać. Co teraz?
 
 Jego historia i siatki razem zajmują za dużo miejsca. Zanim layerling o tym powie, próbował już z mniejszą liczbą kroków historii. Usuń historię w widoku historii, uprość najcięższe zaimportowane siatki albo zapisz .lyl tylko z obecnym stanem. Czerwona informacja w edytorze ma przycisk {{ui:historyView.delete}}, więc nie trzeba w tym celu otwierać widoku historii. Jeśli komunikat mówi, że jeden obiekt jest zbyt duży, to pojedyncza siatka lub zaimportowany plik jest większy, niż mieści plik projektu: wtedy to nie historia przeszkadza i pomaga tylko uproszczenie tej siatki albo usunięcie obiektu.

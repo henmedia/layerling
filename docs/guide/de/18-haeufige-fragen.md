@@ -164,6 +164,12 @@ Dann ist der Speicher des Browsers für layerling.com beschädigt: Er lehnt jede
 
 Mehr dazu: [Deine Daten, deine Sicherung](chapter:dateien-und-speichern#deine-daten-deine-sicherung)
 
+### Wie groß darf ein Entwurf sein?
+
+Eine einzige Zahl gibt es nicht; es kommt darauf an, wo der Entwurf liegt. Im Browser setzt der Browser die Grenze, nicht layerling: Chrome und Edge geben einer Seite bis zu 60 % der Festplatte, meist viele Gigabyte für alle Entwürfe zusammen. Ein einzelner Entwurf, als .lyl oder in einem Stück gespeichert, darf gepackt bis 512 MB und entpackt bis 1 GB groß sein, ein einzelnes importiertes Netz bis rund 3,3 Millionen Dreiecke. Mit Serverspeicher auf deinem eigenen Server sind es ebenfalls 512 MB je Entwurf. Groß wird ein Entwurf meist durch seinen Verlauf, denn jeder Schritt behält seine Netze.
+
+Mehr dazu: [Sichern und Weitergeben](chapter:dateien-und-speichern#sichern-und-weitergeben)
+
 ### Mein Entwurf ist zu groß zum Speichern. Was nun?
 
 Sein Verlauf und seine Netze brauchen zusammen zu viel Platz. layerling hat es schon mit weniger Verlaufsschritten versucht, bevor es das meldet. Lösche den Verlauf in der Verlaufsansicht, vereinfache die schwersten importierten Netze, oder speichere eine .lyl nur mit dem aktuellen Stand. Der rote Hinweis dazu im Editor hat den Knopf {{ui:historyView.delete}}, du musst die Verlaufsansicht dafür nicht öffnen. Sagt die Meldung, dass ein Objekt zu groß ist, dann ist ein einzelnes Netz oder eine importierte Datei mehr, als eine Projektdatei fassen kann: Dann steht nicht der Verlauf im Weg, und es hilft nur, dieses Netz zu vereinfachen oder das Objekt herauszunehmen.

@@ -164,6 +164,12 @@ Dan is de opslag van de browser voor layerling.com beschadigd: hij weigert elke 
 
 Meer: [Jouw ontwerpen, jouw back-up](chapter:bestanden-en-opslaan#jouw-ontwerpen-jouw-back-up)
 
+### Hoe groot mag een ontwerp zijn?
+
+Er is niet één getal; het hangt ervan af waar het ontwerp staat. In de browser bepaalt de browser de grens, niet layerling: Chrome en Edge laten een site tot 60 % van de schijf gebruiken, meestal vele gigabytes voor al je ontwerpen samen. Eén ontwerp, als .lyl of in één stuk opgeslagen, mag ingepakt tot 512 MB en uitgepakt tot 1 GB zijn, en één geïmporteerde mesh tot ongeveer 3,3 miljoen driehoeken. Met serveropslag op je eigen server is het ook 512 MB per ontwerp. Wat een ontwerp groot maakt, is meestal de geschiedenis, want elke stap houdt zijn meshes.
+
+Meer: [Back-up maken en doorgeven](chapter:bestanden-en-opslaan#back-up-maken-en-doorgeven)
+
 ### Mijn ontwerp is te groot om op te slaan. Wat nu?
 
 De geschiedenis en de meshes nemen samen te veel ruimte in. layerling heeft het al met minder geschiedenisstappen geprobeerd voordat het dit meldt. Verwijder de geschiedenis in de geschiedenisweergave, vereenvoudig de zwaarste geïmporteerde meshes, of sla een .lyl op met alleen de huidige stand. De rode melding in de editor heeft de knop {{ui:historyView.delete}}, dus je hoeft daarvoor de geschiedenisweergave niet te openen. Zegt de melding dat één object te groot is, dan is een enkele mesh of een geïmporteerd bestand meer dan een projectbestand kan bevatten: dan staat niet de geschiedenis in de weg, en helpt alleen die mesh vereenvoudigen of het object eruit halen.

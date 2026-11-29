@@ -164,6 +164,12 @@ Então o armazenamento do navegador para layerling.com está danificado: recusa 
 
 Mais informações: [Os teus projetos, a tua cópia de segurança](chapter:files-and-saving#your-designs-your-backup)
 
+### Qual o tamanho máximo de um projeto?
+
+Não há um único número; depende de onde o projeto fica. No navegador, quem define o limite é o navegador, não o layerling: o Chrome e o Edge deixam um site usar até 60 % do disco, normalmente muitos gigabytes para todos os teus projetos juntos. Um projeto, como .lyl ou guardado numa só peça, pode ter até 512 MB comprimido e 1 GB descomprimido, e uma malha importada até cerca de 3,3 milhões de triângulos. Com armazenamento no teu próprio servidor, também 512 MB por projeto. O que mais aumenta um projeto costuma ser o histórico, porque cada passo guarda as suas malhas.
+
+Mais informações: [Fazer cópias de segurança e partilhar](chapter:files-and-saving#backing-up-and-passing-on)
+
 ### O meu projeto é demasiado grande para ser guardado. E agora?
 
 O histórico e as malhas dele ocupam em conjunto demasiado espaço. Antes de te avisar, o layerling já tentou com menos passos de histórico. Elimina o histórico na vista do histórico, simplifica as malhas importadas mais pesadas ou guarda um .lyl apenas com o estado atual. O aviso vermelho no editor tem o botão {{ui:historyView.delete}}, por isso não é preciso abrir a vista do histórico para isso. Se a mensagem diz que um objeto é demasiado grande, uma única malha ou um ficheiro importado ultrapassa o que um ficheiro de projeto comporta: aí não é o histórico que atrapalha, e só ajuda simplificar essa malha ou retirar o objeto.

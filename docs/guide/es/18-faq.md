@@ -164,6 +164,12 @@ Entonces el almacenamiento del navegador para layerling.com está dañado: recha
 
 Más información: [Tus diseños, tu copia de seguridad](chapter:files-and-saving#tus-disenos-tu-copia-de-seguridad)
 
+### ¿Qué tamaño puede tener un diseño?
+
+No hay un único número; depende de dónde se guarde el diseño. En el navegador, el límite lo pone el navegador, no layerling: Chrome y Edge dejan a un sitio usar hasta el 60 % del disco, normalmente muchos gigabytes para todos tus diseños juntos. Un diseño, como .lyl o guardado de una pieza, puede ocupar hasta 512 MB comprimido y 1 GB descomprimido, y una malla importada hasta unos 3,3 millones de triángulos. Con almacenamiento en tu propio servidor, también 512 MB por diseño. Lo que más agranda un diseño suele ser su historial, porque cada paso guarda sus mallas.
+
+Más información: [Hacer copias de seguridad y compartir](chapter:files-and-saving#hacer-copias-de-seguridad-y-compartir)
+
 ### Mi diseño es demasiado grande para guardarlo. ¿Y ahora qué?
 
 Su historial y sus mallas ocupan juntos demasiado espacio. layerling ya lo ha intentado con menos pasos del historial antes de avisarte. Borra el historial en la vista del historial, simplifica las mallas importadas más pesadas o guarda un .lyl solo con el estado actual. El aviso rojo del editor tiene el botón {{ui:historyView.delete}}, así que no hace falta abrir la vista del historial para ello. Si el mensaje dice que un objeto es demasiado grande, una sola malla o un archivo importado supera lo que cabe en un archivo de proyecto: entonces el historial no es el obstáculo, y solo ayuda simplificar esa malla o quitar el objeto.

@@ -164,6 +164,12 @@ Le stockage du navigateur pour layerling.com est alors endommagé : il refuse to
 
 Pour en savoir plus : [Vos dessins, votre sauvegarde](chapter:files-and-saving#vos-dessins-votre-sauvegarde)
 
+### Quelle taille peut avoir un projet ?
+
+Il n'y a pas un seul chiffre ; cela dépend de l'endroit où le projet est conservé. Dans le navigateur, c'est le navigateur qui fixe la limite, pas layerling : Chrome et Edge laissent un site utiliser jusqu'à 60 % du disque, en général plusieurs gigaoctets pour tous tes projets ensemble. Un projet, en .lyl ou enregistré d'un seul tenant, peut faire jusqu'à 512 Mo compressé et 1 Go décompressé, et un maillage importé jusqu'à environ 3,3 millions de triangles. Avec le stockage serveur sur ton propre serveur, 512 Mo par projet aussi. Ce qui grossit un projet, c'est surtout son historique, car chaque étape garde ses maillages.
+
+Pour en savoir plus : [Sauvegarde et transmission](chapter:files-and-saving#sauvegarde-et-transmission)
+
 ### Mon design est trop volumineux pour être enregistré. Que faire ?
 
 Son historique et ses maillages prennent ensemble trop de place. layerling a déjà essayé avec moins d'étapes d'historique avant de vous le dire. Supprimez l'historique dans la vue historique, simplifiez les maillages importés les plus lourds, ou enregistrez un .lyl avec seulement l'état actuel. La note rouge dans l'éditeur comporte le bouton {{ui:historyView.delete}} : inutile d'ouvrir la vue de l'historique pour cela. Si le message dit qu'un objet est trop grand, un seul maillage ou un fichier importé dépasse ce qu'un fichier de projet peut contenir : ce n'est alors pas l'historique qui gêne, et seul le fait de simplifier ce maillage ou de retirer l'objet aide.

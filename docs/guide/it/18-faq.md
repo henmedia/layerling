@@ -164,6 +164,12 @@ Allora lo spazio di archiviazione del browser per layerling.com è danneggiato: 
 
 Per saperne di più: [I tuoi progetti, il tuo backup](chapter:files-and-saving#i-tuoi-progetti-il-tuo-backup)
 
+### Quanto può essere grande un progetto?
+
+Non c'è un solo numero; dipende da dove si trova il progetto. Nel browser il limite lo decide il browser, non layerling: Chrome ed Edge permettono a un sito fino al 60 % del disco, di solito molti gigabyte per tutti i tuoi progetti insieme. Un progetto, come .lyl o salvato in un pezzo solo, può arrivare a 512 MB compresso e 1 GB decompresso, e una singola mesh importata a circa 3,3 milioni di triangoli. Con l'archivio su un tuo server, anche lì 512 MB per progetto. A far crescere un progetto è soprattutto la cronologia, perché ogni passo conserva le sue mesh.
+
+Per saperne di più: [Fare copie di sicurezza e condividere i progetti](chapter:files-and-saving#fare-copie-di-sicurezza-e-condividere-i-progetti)
+
 ### Il mio progetto è troppo grande per essere salvato. E adesso?
 
 La sua cronologia e le sue mesh insieme occupano troppo spazio. Prima di dirtelo, layerling ha già provato con meno passaggi di cronologia. Elimina la cronologia nella vista cronologia, semplifica le mesh importate più pesanti, oppure salva un .lyl con il solo stato attuale. La nota rossa nell'editor ha il pulsante {{ui:historyView.delete}}, quindi non serve aprire la vista cronologia. Se il messaggio dice che un oggetto è troppo grande, una singola mesh o un file importato supera ciò che un file di progetto può contenere: allora non è la cronologia a essere d'intralcio, e aiuta solo semplificare quella mesh o togliere l'oggetto.

@@ -164,6 +164,12 @@ Then the browser's storage for layerling.com is damaged: it refuses every write 
 
 More: [Your designs, your backup](chapter:files-and-saving#your-designs-your-backup)
 
+### How large can a design be?
+
+There is no single number; it depends on where the design is kept. In the browser, the browser sets the limit, not layerling: Chrome and Edge let a site use up to 60 % of the disk, usually many gigabytes for all your designs together. One design, as a .lyl or saved in one piece, can be up to 512 MB packed and 1 GB unpacked, and a single imported mesh up to about 3.3 million triangles. With server storage on your own server, 512 MB per design. What makes a design big is mostly its history, as every step keeps its meshes.
+
+More: [Backing up and passing on](chapter:files-and-saving#backing-up-and-passing-on)
+
 ### My design is too large to save. What now?
 
 Its history and its meshes take too much room together. layerling has already tried with fewer history steps before it says so. Delete the history in the history view, simplify the heaviest imported meshes, or save a .lyl with the current state only. The red note about it in the editor has the button {{ui:historyView.delete}}, so you need not open the history view for it. If the message says that one object is too big, a single mesh or an imported file is more than a project file can hold: then the history is not in the way, and only simplifying that mesh or taking the object out helps.

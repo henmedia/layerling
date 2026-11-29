@@ -164,6 +164,12 @@ Då är webbläsarens lagring för layerling.com skadad: den vägrar varje skriv
 
 Mer: [Dina designer, din säkerhetskopia](chapter:files-and-saving#dina-designer-din-saekerhetskopia)
 
+### Hur stor får en design vara?
+
+Det finns inget enskilt tal; det beror på var designen ligger. I webbläsaren sätter webbläsaren gränsen, inte layerling: Chrome och Edge låter en webbplats använda upp till 60 % av disken, oftast många gigabyte för alla dina designer tillsammans. En design, som .lyl eller sparad i ett stycke, får vara upp till 512 MB packad och 1 GB uppackad, och ett enskilt importerat nät upp till ungefär 3,3 miljoner trianglar. Med serverlagring på din egen server är det också 512 MB per design. Det som gör en design stor är oftast historiken, eftersom varje steg behåller sina nät.
+
+Mer: [Säkerhetskopiera och dela](chapter:files-and-saving#saekerhetskopiera-och-dela)
+
 ### Min design är för stor för att sparas. Vad gör jag nu?
 
 Dess historik och mesh tar tillsammans för mycket plats. layerling har redan försökt med färre historiksteg innan det säger det. Ta bort historiken i historikvyn, förenkla de tyngsta importerade mesharna, eller spara en .lyl med bara det aktuella läget. Den röda noteringen i redigeraren har knappen {{ui:historyView.delete}}, så du behöver inte öppna historikvyn för det. Om meddelandet säger att ett objekt är för stort är ett enda nät eller en importerad fil mer än en projektfil rymmer: då är det inte historiken som står i vägen, och det hjälper bara att förenkla nätet eller ta bort objektet.

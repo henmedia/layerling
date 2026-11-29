@@ -164,6 +164,12 @@ Så er browserens lager for layerling.com beskadiget: det afviser enhver skrivni
 
 Mere: [Dine designs, din sikkerhedskopi](chapter:files-and-saving#dine-designs-din-sikkerhedskopi)
 
+### Hvor stort må et design være?
+
+Der er ikke ét tal; det afhænger af, hvor designet ligger. I browseren sætter browseren grænsen, ikke layerling: Chrome og Edge lader et websted bruge op til 60 % af disken, som regel mange gigabyte til alle dine designs tilsammen. Ét design, som .lyl eller gemt i ét stykke, må være op til 512 MB pakket og 1 GB udpakket, og ét importeret mesh op til omkring 3,3 millioner trekanter. Med serverlager på din egen server er det også 512 MB pr. design. Det, der gør et design stort, er mest dets historik, for hvert trin beholder sine meshes.
+
+Mere: [Sikkerhedskopiér og giv videre](chapter:files-and-saving#sikkerhedskopier-og-giv-videre)
+
 ### Mit design er for stort til at blive gemt. Hvad nu?
 
 Dets historik og dets mesh fylder tilsammen for meget. layerling har allerede prøvet med færre historiktrin, før det siger det. Slet historikken i historikvisningen, forenkl de tungeste importerede mesh, eller gem en .lyl med kun den nuværende tilstand. Den røde besked i editoren har knappen {{ui:historyView.delete}}, så du behøver ikke åbne historikvisningen for det. Hvis meddelelsen siger, at ét objekt er for stort, er et enkelt mesh eller en importeret fil mere, end en projektfil kan rumme: så er det ikke historikken, der står i vejen, og det hjælper kun at forenkle det mesh eller fjerne objektet.
