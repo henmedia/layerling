@@ -105,7 +105,7 @@ import { makeThreadInsertHole, measureThreadInsert, threadInsertSurfaceCenter, t
 import { MagnetPocketPanel, type MagnetPartnerState } from "./workplane/MagnetPocketPanel";
 import { MAGNET_POCKET_DEFAULTS, magnetPocketMeasures, magnetSizeName, normalizeMagnetPocketSpec, type MagnetPocketSpec } from "@/lib/magnetPocket";
 import { boxNearPoint, findMagnetPartnerSpot, groupMagnetPartner, magnetInsertSpec, makeMagnetPocketHole } from "@/lib/magnetPocketGeometry";
-import { PAINT_VIEW_SIDES, paintBrushStroke, paintedBodyMesh, paintedExportFaceColors, paintLassoStroke, paintSideLasso, paintStrokeAt, paintSurfaceNormalAt, rebasePaintStrokes, type PaintBrushSample, type PaintLassoView } from "@/lib/paintMesh";
+import { PAINT_VIEW_SIDES, paintBrushStroke, paintedBodyMesh, paintLassoStroke, paintSideLasso, paintStrokeAt, paintSurfaceNormalAt, rebasePaintStrokes, type PaintBrushSample, type PaintLassoView } from "@/lib/paintMesh";
 import { canPaintShape, DEFAULT_PAINT_TOOL, designPaintColors, normalizePaintStroke, normalizePaintTool, paintColors, paintStartColor, PAINT_MAX_STROKES, type PaintStroke, type PaintToolSettings } from "@/lib/paint";
 import { normalizeHexColor } from "@/lib/coloredImport";
 import { PaintPanel } from "./workplane/PaintPanel";
@@ -144,7 +144,6 @@ import { MODEL_SCALE_RATIO_MAX, MODEL_SCALE_RATIO_MIN, modelScalePercent, type M
 import { isSameSize, resizedCopy, SAME_SIZE, shapeSize, sizeFactorsBetween, type ShapeSize, type SizeFactors } from "@/lib/duplicateResize";
 import { canToggleGroupColors, colorForParts, groupShowsPartColors } from "@/lib/groupColors";
 import { rememberGroupMulticolor, withRememberedMulticolor } from "@/lib/groupColorsMemory";
-import { disposeBoundsTree } from "three-mesh-bvh";
 import { clampShellStackHeight, normalizeShellStackFoot, shellStackFloor, type ShellStackFoot } from "@/lib/shellStackLimits";
 import { GRIDFINITY_GRID } from "@/lib/gridfinityGeometry";
 import { magnetsGridLeastSize, magnetsMeetGridCells } from "@/lib/shellGridMagnets";
@@ -211,7 +210,6 @@ import { createLocalId } from "@/lib/localIds";
 import { canEditGroupAtLevel, mcpOpenGroupSummary, openGroupLevelsStillOpen, trackOpenGroupLevels, type OpenGroupLevel } from "@/lib/openGroupParts";
 import type { TapeMeasurementsAnswer, TapeMeasurementsRequest } from "@/lib/tapeLengthEdit";
 import { exportNameAsksForNewFile, plateExportName, projectExportFileName } from "@/lib/exportNames";
-import { exportMeshesToObjBytes } from "@/lib/objExport";
 import { useEditorNotice } from "@/components/workplane/useEditorNotice";
 import { rotateSketchPoints, selectedClosedSketchPoints } from "@/lib/sketchRotation";
 import { PROJECT_THUMBNAIL_IDLE_MS, projectThumbnailSceneChanged, type ProjectThumbnailSceneKey } from "@/lib/projectThumbnail";
@@ -255,8 +253,7 @@ import { WASHER_SIZE_ORDER, isWasherSize, washerTubeFields } from "@/lib/washerS
 import { finishingWasherFields, finishingWasherSizes, isFinishingWasherSize, isScrewHoleSize, screwHoleFields, screwHoleSizesFor, type ScrewHoleSize } from "@/lib/screwHoleSizes";
 import { NUT_POCKET_SIZE_ORDER, isNutPocketSize, nutPocketFields } from "@/lib/nutPocketSizes";
 import { importedShapeFromStl } from "@/lib/stlImport";
-import { exportMeshesToStl } from "@/lib/stlExport";
-import { exportMeshesTo3mfAsync, THREE_MF_MEDIA_TYPE } from "@/lib/threemfExport";
+import { THREE_MF_MEDIA_TYPE } from "@/lib/threemfExport";
 import { exportColorsAnswer, mergedColorTarget, shapesWithColorReplaced } from "@/lib/exportColors";
 import { importedShapeFromSvg, invalidSvgMeshReason } from "@/lib/svgImport";
 import { toSvgProjection, toSvgTopEdges, toSvgViewEdges, type SvgProjectionLayer } from "@/lib/svgExport";
@@ -330,12 +327,12 @@ import type { AlignAxis, AlignHandleStatus, AlignSpread, AlignTarget, EdgeTreatm
 import { type MeshData, type Cuboid, type ShapeUpdatePatch, type ManifoldSolid, MIN_SHAPE_DIMENSION, resetManifoldRuntime, cleanModelDimension, getManifoldRuntime, meshForShape, forEachShapeWorldPoint, importedMeshWorldPositions, meshReachAlong, formatTriangleCount, boundsForShapes, boundsForCuboids, meshAabb, boundsForPositions, quantizedPointKey, sameShapeApartFromPlacement } from "@/lib/editorMeshCore";
 import { meshPartCount, meshPartCountOfPositions } from "@/lib/meshPartCount";
 import { splitBoltOffThread } from "@/lib/geometryWorker";
-import { buildGroupedShapeOffThread, exportSolidVolumeOffThread, callOffFaceRead, faceReadInWorker, createFaceReadKeeper, faceReadPositionsOffThread, simplifyTrianglePositionsOffThread, splitShapesByPlaneOffThread, previewSplitConnectorsOffThread, articulateShapesOffThread, lidForShapesOffThread, lidPreviewOffThread, lidTopOffThread, lidRoomsOffThread, checkClearanceOffThread, checkPrintOffThread, moldForShapesOffThread, analyseMoldOffThread, checkLayersOffThread, subscribeGeometryBusy, warmGeometryWorker } from "@/lib/geometryWorker";
+import { buildGroupedShapeOffThread, exportSolidVolumeOffThread, callOffFaceRead, faceReadInWorker, createFaceReadKeeper, faceReadPositionsOffThread, simplifyTrianglePositionsOffThread, splitShapesByPlaneOffThread, previewSplitConnectorsOffThread, articulateShapesOffThread, lidForShapesOffThread, lidPreviewOffThread, meshExportFileOffThread, lidTopOffThread, lidRoomsOffThread, checkClearanceOffThread, checkPrintOffThread, moldForShapesOffThread, analyseMoldOffThread, checkLayersOffThread, subscribeGeometryBusy, warmGeometryWorker } from "@/lib/geometryWorker";
 import { roundedAlignedValue } from "@/lib/alignRounding";
 import { buildSketchLoftFromSelection, canSketchLoft } from "@/lib/sketchLoft";
 import { alignBounds, sizeAlignmentState, sizedShapesForSelection } from "@/lib/alignSize";
 import { ALIGN_PLATE_ID, alignPlateShape, distributedShapesForSelection, distributionState, type DistributeProblem, type DistributeResult } from "@/lib/alignDistribute";
-import { cloneAsGroupChild, meshDataToManifoldMesh, shapeToManifoldSolid, withClosedHolesNote, withConnectorsNote, stretchNotice, stretchLengthLabel, type RebuildStretchedGroup, MAX_STRETCH_LENGTH, DEFAULT_STRETCH_LENGTH, unionOverlappingExportMeshes, exportBodiesWithLooseHoles, formatSectionOffset, SECTION_SEEN_FROM_KEYS, visibleExportShapes, multicolorExportSolids, exportFaceColors, colorSeparatedExportMeshes, exportColorOrder, disposeManifold, canIntersectShapes, buildIntersectionShapeFromSelection, canHullShapes, buildHullShapeFromSelection, groupedShape, quaternionForShape, rotationFromQuaternion, cleanShapePatch, restoreGroupedChildren, restoreGroupedChildrenForEdges, openEdgesAddedByEdgeTreatment } from "@/lib/editorBooleans";
+import { cloneAsGroupChild, meshDataToManifoldMesh, shapeToManifoldSolid, withClosedHolesNote, withConnectorsNote, stretchNotice, stretchLengthLabel, type RebuildStretchedGroup, MAX_STRETCH_LENGTH, DEFAULT_STRETCH_LENGTH, exportBodiesWithLooseHoles, formatSectionOffset, SECTION_SEEN_FROM_KEYS, visibleExportShapes, colorSeparatedExportMeshes, exportColorOrder, disposeManifold, canIntersectShapes, buildIntersectionShapeFromSelection, canHullShapes, buildHullShapeFromSelection, groupedShape, quaternionForShape, rotationFromQuaternion, cleanShapePatch, restoreGroupedChildren, restoreGroupedChildrenForEdges, openEdgesAddedByEdgeTreatment } from "@/lib/editorBooleans";
 import { handleViewArrowKey } from "@/lib/viewArrowKeys";
 import { createKeyRepeatBatch } from "@/lib/keyRepeatBatch";
 import { shapeAxisKeyHeld } from "@/lib/shapeAxisKey";
@@ -20161,48 +20158,19 @@ export function LayerlingEditor({
           for (let index = 0; index < svgBytes.length; index += 8192) svgBinary += String.fromCharCode(...svgBytes.subarray(index, index + 8192));
           return { format, view: svgView, fileName: projectExportFileName(projectName, "svg"), bytes: svgBytes.length, ...(outlines === undefined ? {} : { outlines }), ...(fellBack ? { fellBack } : {}), base64: btoa(svgBinary) };
         }
-        const { solids: cutSolids, meshes, cut: wasCut, holeCutsFailed } = await exportBodiesWithLooseHoles(visible, { painted: format !== "stl" });
-        const joined = await (format === "stl" ? unionOverlappingExportMeshes(cutSolids, meshes, wasCut) : colorSeparatedExportMeshes(cutSolids, meshes, wasCut));
-        // A group showing its parts in their own colours keeps them in 3MF and OBJ (#153), a painted body its paint.
-        const partFaceColors = (mesh: MeshData, sourceIndex: number) => {
-          const source = cutSolids[sourceIndex];
-          const painted = paintedExportFaceColors(mesh, source);
-          if (painted) return painted;
-          const solids = source ? multicolorExportSolids(source) : null;
-          if (!source || !solids) return undefined;
-          const colors = exportFaceColors(mesh, solids, source.color);
-          solids.forEach(({ probe }) => {
-            disposeBoundsTree.call(probe.geometry);
-            probe.geometry.dispose();
-            (probe.material as THREE.Material).dispose();
-          });
-          return colors;
-        };
-        let bytes: Uint8Array;
-        if (format === "stl") {
-          bytes = new Uint8Array(exportMeshesToStl(joined.meshes));
-        } else {
-          const bodies = joined.meshes.map((mesh, index) => ({
-            ...mesh,
-            ...(format === "3mf" ? { name: cutSolids[joined.quellen[index]]?.name || mesh.name } : {}),
-            color: cutSolids[joined.quellen[index]]?.color,
-            faceColors: partFaceColors(mesh, joined.quellen[index]),
-          }));
-          bytes = format === "3mf"
-            ? await exportMeshesTo3mfAsync(bodies, { title: projectName, colorOrder: exportColorOrder(visible) })
-            : exportMeshesToObjBytes(bodies);
-        }
+        // Made in the worker, as the export window's file is (meshExportFile).
+        const { bytes, bodies, triangles, merged, failed, splinters } = await meshExportFileOffThread(visible, format, projectName);
         let binary = "";
         for (let index = 0; index < bytes.length; index += 8192) binary += String.fromCharCode(...bytes.subarray(index, index + 8192));
         return {
           format,
           fileName: projectExportFileName(projectName, format),
           bytes: bytes.length,
-          bodies: joined.meshes.length,
-          triangles: joined.meshes.reduce((total, mesh) => total + mesh.faces.length, 0),
-          mergedBodies: joined.verschmolzen,
-          failedMerges: joined.gescheitert + holeCutsFailed,
-          loosePiecesLeftOut: joined.splinters,
+          bodies,
+          triangles,
+          mergedBodies: merged,
+          failedMerges: failed,
+          loosePiecesLeftOut: splinters,
           // The colours as the slicer's filaments 1, 2, 3 ..., and the pairs that look nearly alike (two filaments all the same).
           ...(format === "3mf" ? exportColorsAnswer(exportColorOrder(visible)) : {}),
           base64: btoa(binary),
@@ -20869,23 +20837,6 @@ export function LayerlingEditor({
       return;
     }
     const label = format === "stl" ? "STL" : format === "3mf" ? "3MF" : "OBJ";
-    // Loose holes cut the bodies they reach first (#203); a body cut away entirely drops out.
-    let bodiesWritten: WorkplaneShape[] = exportable;
-    // A group showing its parts in their own colours keeps them in 3MF and OBJ (#153), a painted body its paint.
-    const partFaceColors = (mesh: MeshData, sourceIndex: number) => {
-      const source = bodiesWritten[sourceIndex];
-      const painted = paintedExportFaceColors(mesh, source);
-      if (painted) return painted;
-      const solids = source ? multicolorExportSolids(source) : null;
-      if (!source || !solids) return undefined;
-      const colors = exportFaceColors(mesh, solids, source.color);
-      solids.forEach(({ probe }) => {
-        disposeBoundsTree.call(probe.geometry);
-        probe.geometry.dispose();
-        (probe.material as THREE.Material).dispose();
-      });
-      return colors;
-    };
     // Chrome and Edge ask once where an STL or 3MF goes, then write into that file again, like a design
     // (#251; 3MF asked by mail, 28.11.2026). The browser asks only in answer to the click, so this comes
     // before the slow part; where it cannot ask, the download stays.
@@ -20932,26 +20883,16 @@ export function LayerlingEditor({
       rememberExportFile(designId, slicerFormat, file);
     };
     // Awaited, so "One file per plate" (#456) writes the plates one after the other.
-    await exportBodiesWithLooseHoles(sourceShapes, { painted: format !== "stl" })
-      .then(async ({ solids: cutSolids, meshes, cut: wasCut, holeCutsFailed }) => {
-        bodiesWritten = cutSolids;
-        const joined = await (format === "stl" ? unionOverlappingExportMeshes(cutSolids, meshes, wasCut) : colorSeparatedExportMeshes(cutSolids, meshes, wasCut));
-        return { ...joined, gescheitert: joined.gescheitert + holeCutsFailed };
-      })
-      .then(async ({ meshes: fertig, quellen, verschmolzen, gescheitert, splinters }) => {
+    // Loose holes cut the bodies they reach first (#203), a group keeps its parts' colours in 3MF and OBJ (#153) and a
+    // painted body its paint: all of it in the worker (meshExportFile), so the editor stays free while the file is made.
+    await meshExportFileOffThread(sourceShapes, format, exportName.trim() || projectName)
+      .then(async ({ bytes, merged: verschmolzen, failed: gescheitert, splinters }) => {
         if (format === "stl") {
-          await writeExport(projectExportFileName(exportName, "stl"), new Uint8Array(exportMeshesToStl(fertig)), "model/stl");
+          await writeExport(projectExportFileName(exportName, "stl"), bytes, "model/stl");
         } else if (format === "3mf") {
-          const bodies = fertig.map((mesh, index) => {
-            const source = bodiesWritten[quellen[index]];
-            return { ...mesh, name: source?.name || mesh.name, color: source?.color, faceColors: partFaceColors(mesh, quellen[index]) };
-          });
-          // The colours in the order the export window lists them: the slicer's filaments 1, 2, 3 ...
-          const bytes = await exportMeshesTo3mfAsync(bodies, { title: exportName.trim() || projectName, colorOrder: exportColorOrder(sourceShapes) });
           await writeExport(projectExportFileName(exportName, "3mf"), bytes, THREE_MF_MEDIA_TYPE);
         } else {
-          const bodies = fertig.map((mesh, index) => ({ ...mesh, color: bodiesWritten[quellen[index]]?.color, faceColors: partFaceColors(mesh, quellen[index]) }));
-          await deliver(projectExportFileName(exportName, "obj"), new Blob([exportMeshesToObjBytes(bodies) as BlobPart], { type: "text/plain" }), "text/plain");
+          await deliver(projectExportFileName(exportName, "obj"), new Blob([bytes as BlobPart], { type: "text/plain" }), "text/plain");
         }
         // The file is written either way; the notice below only adds a caveat.
         setTopPanel(null);

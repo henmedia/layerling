@@ -13,6 +13,7 @@ import { getManifoldRuntime, setManifoldAssetBase } from "@/lib/editorMeshCore";
 import { packValue, packedTransfer, unpackValue } from "@/lib/geometryTransfer";
 import { resultMeshes, type GeometryWorkerRequest, type GeometryWorkerResponse } from "@/lib/geometryWorkerTypes";
 import type { HeightColourPlan } from "@/lib/threemfImport";
+import { meshExportFile, type MeshExportFormat } from "@/lib/meshExportFile";
 import { prepareImportedMeshDisplay } from "@/lib/importedMeshDisplay";
 import { forgetSimplifySources, simplifyKeptSource, simplifyTrianglePositions, type SimplifyOptions } from "@/lib/meshSimplify";
 import { importedShapesFromObj } from "@/lib/objImport";
@@ -110,6 +111,9 @@ self.onmessage = async (event: MessageEvent<GeometryWorkerRequest>) => {
       const { exportShapesToStep } = await import("@/lib/stepExport");
       const { blob, exportedCount, skipped } = await exportShapesToStep(shapes);
       result = { text: await blob.text(), exportedCount, skipped };
+    } else if (request.task === "meshExport") {
+      const { shapes, format, title } = args as { shapes: WorkplaneShape[]; format: MeshExportFormat; title: string };
+      result = await meshExportFile(shapes, format, title);
     } else if (request.task === "estimate") {
       const { source } = args as { source: WorkplaneShape[] };
       result = await exportSolidVolume(source);

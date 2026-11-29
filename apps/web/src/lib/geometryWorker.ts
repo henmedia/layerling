@@ -13,6 +13,7 @@ import { gridfinityHasLabelText } from "@/lib/gridfinityGeometry";
 import { rememberPreparedDisplay } from "@/lib/importedMeshDisplay";
 import { getLanguage, t } from "@/lib/i18n";
 import type { HeightColourPlan } from "@/lib/threemfImport";
+import type { MeshExportFile, MeshExportFormat } from "@/lib/meshExportFile";
 import type { ModelSplitPlane } from "@/lib/modelSplit";
 import type { SplitConnectorOptions } from "@/lib/splitConnectors";
 import { simplifyTrianglePositions, type SimplifiedMesh, type SimplifyOptions } from "@/lib/meshSimplify";
@@ -445,6 +446,26 @@ export async function exportShapesToStepOffThread(shapes: readonly WorkplaneShap
     throw new Error(t("status.computeTimedOut"));
   }, undefined, true);
   return { blob: new Blob([result.text], { type: "application/STEP" }), exportedCount: result.exportedCount, skipped: result.skipped };
+}
+
+/**
+ * An STL, 3MF or OBJ file made off the page (meshExportFile in lib/meshExportFile.ts): cutting the loose holes,
+ * joining the bodies, welding the corners and writing the file held the page for seconds on a large design, after
+ * the file had been picked. A design with text in it is written on the page, where the fonts are; so is one the
+ * worker fails on, so an export never goes wrong only because it was moved.
+ */
+export async function meshExportFileOffThread(shapes: readonly WorkplaneShape[], format: MeshExportFormat, title: string): Promise<MeshExportFile> {
+  const onPage = async () => (await import("@/lib/meshExportFile")).meshExportFile([...shapes], format, title);
+  if (containsText(shapes)) return onPage();
+  const timedOut = new Error(t("status.computeTimedOut"));
+  try {
+    return await runGeometryTask<MeshExportFile>("meshExport", { shapes: [...shapes], format, title }, onPage, () => {
+      throw timedOut;
+    });
+  } catch (error) {
+    if (error === timedOut) throw error;
+    return onPage();
+  }
 }
 
 /** An OBJ file read off the page (importedShapesFromObj in lib/objImport.ts). */
