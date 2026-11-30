@@ -65,9 +65,9 @@ function viewOf(shapes: WorkplaneShape[], camera: THREE.Camera = fromAbove()) {
   } as unknown as ThreeState;
 }
 
-function overlayOf(shape: WorkplaneShape, camera?: THREE.Camera, dragged: GridfinityDividerDrag | null = null) {
+function overlayOf(shape: WorkplaneShape, camera?: THREE.Camera, dragged: GridfinityDividerDrag | null = null, arrows: { x: number; y: number }[] = []) {
   let overlay: GridfinityDividersOverlayState | null = null;
-  syncGridfinityDividersOverlay(viewOf([shape], camera), shape, { current: null }, (next) => { overlay = next as GridfinityDividersOverlayState | null; }, dragged);
+  syncGridfinityDividersOverlay(viewOf([shape], camera), shape, { current: null }, (next) => { overlay = next as GridfinityDividersOverlayState | null; }, dragged, arrows);
   return overlay as GridfinityDividersOverlayState | null;
 }
 
@@ -149,6 +149,20 @@ describe("gridfinity dividers dragged in the view", () => {
     // In whole millimetres, as Hollow's sizes are: 26.4 x 19.2.
     expect(overlay.compartments.map((entry) => entry.text)).toEqual(Array.from({ length: 6 }, () => "26 × 19"));
     expect(overlay.compartments[0].at).toEqual(near({ x: 89.6, y: 159.2 }));
+  });
+
+  it("moves a size the move arrows would cover just clear of them inside its compartment, or leaves it out (Discussion #1799)", () => {
+    // The back middle compartment runs from 120.8 to 197.6 on the screen, its size at 200, 159.2. An arrow at 200, 150 puts
+    // the size 31 px under it (22 px clear of the arrow's middle and half the 18 px label), as above it would leave the compartment.
+    const plain = overlayOf(bin())!.compartments;
+    const middle = plain.findIndex((entry) => Math.abs(entry.at.x - 200) < 1 && Math.abs(entry.at.y - 159.2) < 1);
+    const moved = overlayOf(bin(), undefined, null, [{ x: 200, y: 150 }])!.compartments;
+    expect(moved[middle].at).toEqual(near({ x: 200, y: 181 }));
+    expect(moved.filter((_, index) => index !== middle)).toEqual(plain.filter((_, index) => index !== middle));
+    // With arrows above and below its middle there is no room left in the compartment, and the size is left out.
+    expect(overlayOf(bin(), undefined, null, [{ x: 200, y: 140 }, { x: 200, y: 180 }])!.compartments).toEqual(plain.filter((_, index) => index !== middle));
+    // An arrow 20 px past the end of the size's box (7 characters, 61 px with its padding) covers it as well.
+    expect(overlayOf(bin(), undefined, null, [{ x: 250, y: 159.2 }])!.compartments).toEqual(plain.filter((_, index) => index !== middle));
   });
 
   it("shows the sizes in inches in an inch workspace, to the nearest eighth or to two decimals", () => {
