@@ -36,6 +36,20 @@
       "en": "Faster and lighter"
     },
     "title": {
+      "de": "Große Netze: Überhänge schneller, die Seite bleibt frei",
+      "en": "Large meshes: overhangs faster, the page stays free"
+    },
+    "body": {
+      "de": "Überhänge, Druckprüfung und Volumen eines großen Netzes rechnen etwa doppelt so schnell und brauchen viel weniger Speicher: bei einer Million Dreiecken 1,7 statt 3,1 Sekunden und rund 500 MB weniger.\n\nIst „Überhänge zeigen“ an, wird die Zeile unter der Ansicht jetzt im Hintergrund berechnet. Die Seite bleibt dabei bedienbar, auch bei sehr großen Körpern.\n\nGussform: Zugabe, Mischverhältnis, Preis und Dichte ändern nur das Mischblatt und das Gewicht. Die Zahlen folgen jetzt sofort, die Form wird dafür nicht mehr neu berechnet.",
+      "en": "Overhangs, the print check and the volume of a large mesh work out about twice as fast and need far less memory: 1.7 instead of 3.1 seconds for a million triangles, and about 500 MB less.\n\nWith Show overhangs on, the line under the view is now worked out in the background. The page stays usable meanwhile, even with very large bodies.\n\nMold: allowance, mixing ratio, price and density only change the mixing sheet and the weight. The numbers now follow at once, and the mold is no longer built again for them."
+    }
+  },
+  {
+    "topic": {
+      "de": "Schneller und sparsamer",
+      "en": "Faster and lighter"
+    },
+    "title": {
       "de": "Kantenwerkzeuge und Schnitte: schneller, weniger Speicher",
       "en": "Edge tools and cuts: faster, less memory"
     },

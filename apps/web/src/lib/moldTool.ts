@@ -382,6 +382,8 @@ export type MoldMix = {
   cost: number | null;
   /** The allowance the figures hold, %. */
   allowance: number;
+  /** What is poured without the allowance, ml: what the sheet is worked out from again when only its settings change. */
+  poured: number;
 };
 
 /**
@@ -393,10 +395,27 @@ export function moldMix(volume: number, options: Pick<MoldOptions, "kind" | "cas
   const material = moldPouredMaterial(options);
   const cast = options.kind === "twoPart" || options.kind === "tray" || options.kind === "core";
   const density = cast ? options.density : MOLD_CAST_MATERIAL_DATA[material].density;
-  const withAllowance = Math.max(0, volume) * (1 + options.allowance / 100);
+  const poured = Math.max(0, volume);
+  const withAllowance = poured * (1 + options.allowance / 100);
   const totalG = withAllowance * density;
   const share = options.mixA + options.mixB > 0 ? options.mixA / (options.mixA + options.mixB) : 1;
-  return { material, volume: withAllowance, totalG, aG: totalG * share, bG: totalG * (1 - share), cost: options.price > 0 ? (totalG / 1000) * options.price : null, allowance: options.allowance };
+  return { material, volume: withAllowance, totalG, aG: totalG * share, bG: totalG * (1 - share), cost: options.price > 0 ? (totalG / 1000) * options.price : null, allowance: options.allowance, poured };
+}
+
+/** The settings that change the mixing sheet and the cast's weight and nothing about the mold itself. */
+export const MOLD_SHEET_SETTINGS = ["allowance", "mixA", "mixB", "price", "density"] as const satisfies ReadonlyArray<keyof MoldOptions>;
+
+/**
+ * The cast's weight and the mixing sheet of a check for the settings as they are now. The allowance, the mixing ratio,
+ * the price and the density change these numbers and no body, so the mold panel's live check is not run again for them
+ * (it builds the whole mold each time): the numbers are worked out here from what the last check poured, and come out
+ * the same as a new check would give them.
+ */
+export function moldSheetFor<A extends { volume: number; weightG: number } | null, F extends { mix: MoldMix | null } | null>(analysis: A, figures: F, options: MoldOptions): { analysis: A; figures: F } {
+  return {
+    analysis: analysis ? { ...analysis, weightG: analysis.volume * options.density } : analysis,
+    figures: figures && figures.mix ? { ...figures, mix: moldMix(figures.mix.poured, options) } : figures,
+  };
 }
 
 /** How one opening direction does: the parting found (or set) and how much undercut and too-steep surface it leaves. */

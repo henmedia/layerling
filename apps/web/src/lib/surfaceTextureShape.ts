@@ -374,10 +374,10 @@ export function surfaceTextureInput(shape: WorkplaneShape) {
 export function textureSurfacePositions(positions: Float64Array, settings: SurfaceTextureSettings, maxTriangles?: number): SurfaceTextureOutcome {
   const result = applySurfaceTexture(positions, settings, maxTriangles ? { maxTriangles } : {});
   return {
-    positions: Float64Array.from(surfaceTexturePositions(result)),
+    positions: surfaceTexturePositions(result),
     stats: result.stats,
-    fill: result.fill ? Float64Array.from(surfaceTexturePositions(result.fill)) : null,
-    part: result.part ? Float64Array.from(surfaceTexturePositions(result.part)) : null,
+    fill: result.fill ? surfaceTexturePositions(result.fill) : null,
+    part: result.part ? surfaceTexturePositions(result.part) : null,
   };
 }
 
