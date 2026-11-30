@@ -13,6 +13,10 @@ code still carries it - so a lower number further down is older, not newer.
 - **Open edges of a kernel mesh: three to seven times as fast:** After every fillet, chamfer and hollow preview, after every sketch body and for a ruled strip, `cadMeshHasOpenEdges` asks whether the kernel's mesh is closed, with a text of each corner's three numbers and a Map entry per edge. It now hashes the numbers as they are, every bit of them, so two corners are still one only when they are the same number (-0 as 0, NaN as NaN), and counts the edges in the flat edge table, stopping at the first edge with a third triangle. 200,700 triangles with shared corners take 29 ms instead of 91 ms; with the corners written out per triangle, as the kernel hands them over at its faces' rims, 42 ms instead of 305 ms. Tests in `cadMeshOpenEdges.test.ts`.
 - **Every STL, 3MF and OBJ export: the search for loose splinters four to eight times as fast:** `removeLooseSplinters` goes through the whole body at every export, with a text per corner, and counted the triangles of every piece in a Map even when the body is in one piece. The corners are numbered on the grid (`weldScaled`), and a body in one piece, which nearly every export is, is done after one count in a flat list. A torus of 300,390 triangles takes 18 ms instead of 69 ms with shared corners and 44 ms instead of 339 ms with the corners written out per triangle. What is removed has not changed. Tests in `meshSplinters.test.ts` and `gridWeld.test.ts`.
 
+### Guide
+
+- **Frequent questions: a 3D mouse:** New answer in every guide language: what to do when a 3D mouse is not picked up or turns the wrong way: Connect 3D mouse in Chrome or Edge, or the mouse taken up as a game controller, and the directions to tick.
+
 ## 1.185.0
 
 ### Name tags
