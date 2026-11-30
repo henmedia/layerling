@@ -6,6 +6,24 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+### Hollow
+
+- **A loose tray without dividers (PR #2277, by @marcus040473, Discussion #2193):** Hollow has a switch **Loose tray without dividers** where the box has no dividers. On Apply it lays a plain tray beside the box, a plate and a wall of its own, the play smaller than the inside, with a height of your own if wanted. In a box with a shelf ledge it rests on the ledge, so there is room under it. It follows its box like the loose insert does, and switching on Dividers turns it into that insert. MCP: `dividerInsert` without dividers.
+- **The tray as a drawer, with a knob or a grip bar (PR #2274, by @marcus040473, Discussion #2221):** A box that is open at one upright side as well as the top now gets its loose tray as a drawer, which closes the open side with its own wall. It can carry a **Round knob** or a **Grip bar** of 8 to 40 mm that print without supports. MCP: `insertKnob` and `insertKnobSize`.
+- **Shelf ledges in a box open at the front (PR #2276, by @marcus040473, Discussion #2188):** A box hollowed with one side open instead of the top, or with two facing sides open, now takes shelf ledges too, like a bookcase. The plates slide in level, so every ledge keeps the full width and there can be up to 20 of them. With the top open nothing changes.
+
+### Split
+
+- **Dowels, filament dowels and plugs show as see-through pins in the preview (PR #2272, by @marcus040473, Discussion #2251):** Each connector was only marked as the ring of its hole on the cut plane, which is hardly to be seen on a thin plate. It now also lies through the plane as the see-through body it will be. The guide says that with the number per cut face at 0 a shorter cut can get one connector fewer.
+
+### Files
+
+- **Save asks before writing over a design file that was changed elsewhere (PR #2275, by @marcus040473):** In Chrome and Edge, layerling remembers the size and time of a linked `.lyl` file. If they differ at the next Save, say after work on a second computer through a synced folder, nothing is written; the message stays and offers **Overwrite anyway**, and Save as keeps both.
+
+### Large designs
+
+- **The mold panel's live check after a change is almost three times as fast (PR #2273, by @marcus040473, Discussion #2232):** The geometry worker keeps the master's solid and the ratings of the opening directions while the panel is open, so a change of a wall, a key or a sprue no longer builds and rates the master anew. Two-part mold of 124,000 triangles: 1.8 s for the first check, 0.65 s for each after it; 492,000 triangles: 7.1 s and 2.5 s. What a check says is unchanged.
+
 ## 1.186.0
 
 ### Large designs
