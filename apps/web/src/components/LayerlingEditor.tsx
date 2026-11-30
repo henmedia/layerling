@@ -72,7 +72,7 @@ import { SKETCH_POLYGON_DEFAULT_SIDES, SKETCH_STAR_DEFAULT_INNER_PERCENT, sketch
 import { cloneSketchProfile, orderedSketchPaths, sketchWithPointMode, withSmoothHandlesAfterRemoval, withSmoothSketchHandles } from "@/lib/sketchSmoothHandles";
 import { curveThroughPoints } from "@/lib/sketchCurveThroughPoints";
 import { addFreehandStroke, FREEHAND_CLOSE_PX, FREEHAND_TOLERANCE_PX, freehandStroke } from "@/lib/sketchFreehand";
-import { changesLockedOutline, setSketchPointsLocked, sketchLockState } from "@/lib/sketchLock";
+import { changesLockedOutline, setSketchPointsLocked, sketchLockState, withoutDanglingSegments } from "@/lib/sketchLock";
 import { curveSketchSegment, isSegmentCurved, straightenSketchSegment } from "@/lib/sketchSegmentCurve";
 import { chordHandles, withBezierHandles, withBezierStartHandle } from "@/lib/sketchBezierHandles";
 import { sketchProfileWithoutPoint } from "@/lib/sketchPointRemoval";
@@ -5973,7 +5973,9 @@ export function LayerlingEditor({
   const sketchKeyRunRef = useRef<KeyRun | null>(null);
 
   const commitSketchProfile = useCallback(
-    (next: SketchProfile, message?: string, keyRunKey?: string) => {
+    (rawNext: SketchProfile, message?: string, keyRunKey?: string): boolean => {
+      // No line without both its points gets into the sketch, whatever tool built the change (#2259).
+      const next = withoutDanglingSegments(rawNext);
       const current = sketchHistoryRef.current;
       const currentIndex = Math.min(sketchHistoryIndexRef.current, Math.max(0, current.length - 1));
       const trimmed = current.slice(0, currentIndex + 1);
@@ -5990,11 +5992,11 @@ export function LayerlingEditor({
       // A locked outline (#653) stays as it is, whatever tool tried to change it.
       if (latest && changesLockedOutline(latest, snapshot)) {
         setNotice(t("status.sketchOutlineLocked"));
-        return;
+        return false;
       }
       setSketchProfile(snapshot);
       if (latest && JSON.stringify(latest) === JSON.stringify(snapshot)) {
-        return;
+        return true;
       }
       const now = Date.now();
       const replaceLatest = keyRunKey !== undefined && trimmed.length > 1 && continuesKeyRun(sketchKeyRunRef.current, keyRunKey, now, latest, true);
@@ -6009,6 +6011,7 @@ export function LayerlingEditor({
       setSketchHistory(nextHistory);
       setSketchHistoryIndex(sketchHistoryIndexRef.current);
       if (message) setNotice(message);
+      return true;
     },
     [],
   );
@@ -6378,7 +6381,8 @@ export function LayerlingEditor({
     (pointId: string, profile = sketchProfile) => {
       if (!["line", "bezier", "smooth"].includes(sketchTool)) return profile;
       const curveKind = sketchTool as NonNullable<SketchSegment["kind"]>;
-      if (!sketchActivePointId) {
+      // A start the sketch does not have (#2259) is no start: the line begins at this point instead.
+      if (!sketchActivePointId || !profile.points.some((point) => point.id === sketchActivePointId)) {
         setSketchActivePointId(pointId);
         setSketchSelection({ kind: "point", id: pointId });
         return profile;
@@ -6453,9 +6457,9 @@ export function LayerlingEditor({
             { id: createLocalId("sketch-segment"), startId: far.id, endId: middle.id, ...kind },
           ],
         };
-        commitSketchProfile(through, t("status.sketchSegmentAdded"));
+        const taken = commitSketchProfile(through, t("status.sketchSegmentAdded"));
         setSketchActivePointId(null);
-        setSketchSelection({ kind: "point", id: point.id });
+        if (taken) setSketchSelection({ kind: "point", id: point.id });
         return;
       }
       const next: SketchProfile = { ...sketchProfile, points: [...sketchProfile.points, point] };
@@ -6463,7 +6467,9 @@ export function LayerlingEditor({
         next.segments = [...next.segments, { id: createLocalId("sketch-segment"), startId: sketchActivePointId, endId: point.id, kind: curveKind, ...(sketchConstruction ? { construction: true } : {}) }];
       }
       const prepared = sketchTool === "smooth" ? withSmoothSketchHandles(next) : sketchTool === "bezier" ? withBezierStartHandle(next, sketchActivePointId, position) : next;
-      commitSketchProfile(prepared, sketchActivePointId ? t("status.sketchPointSegmentAdded") : t("status.sketchPointAdded"));
+      // A line drawn across a locked outline is refused (#653), and its end is then not in the sketch.
+      // The next line must not start there (#2259): it was saved without a start, and the project no longer opened.
+      if (!commitSketchProfile(prepared, sketchActivePointId ? t("status.sketchPointSegmentAdded") : t("status.sketchPointAdded"))) return;
       setSketchActivePointId(point.id);
       setSketchSelection({ kind: "point", id: point.id });
     },

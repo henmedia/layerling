@@ -1443,6 +1443,7 @@ function validateSketchProfile(value: unknown, label: string) {
     if (point.locked !== undefined && typeof point.locked !== "boolean") throw new Error(`${label}.points[${index}].locked must be true or false`);
   });
   const segmentIds = new Set<string>();
+  const dangling = new Set<unknown>();
   profile.segments.forEach((rawSegment, index) => {
     const segment = objectRecord(rawSegment, `${label}.segments[${index}]`);
     const id = stringValue(segment.id, `${label}.segments[${index}].id`);
@@ -1450,9 +1451,12 @@ function validateSketchProfile(value: unknown, label: string) {
     segmentIds.add(id);
     const startId = stringValue(segment.startId, `${label}.segments[${index}].startId`);
     const endId = stringValue(segment.endId, `${label}.segments[${index}].endId`);
-    if (!pointIds.has(startId) || !pointIds.has(endId)) throw new Error(`${label} contains a segment with a missing point reference`);
+    if (!pointIds.has(startId) || !pointIds.has(endId)) dangling.add(rawSegment);
     if (segment.construction !== undefined && typeof segment.construction !== "boolean") throw new Error(`${label}.segments[${index}].construction must be true or false`);
   });
+  // A line that ends at a point the sketch does not have (#2259: the editor once saved such lines)
+  // never drew anything. It is left out here, so the project opens instead of being refused whole.
+  if (dangling.size) profile.segments = profile.segments.filter((segment) => !dangling.has(segment));
   if (profile.silhouette !== undefined && typeof profile.silhouette !== "boolean") throw new Error(`${label}.silhouette must be true or false`);
   if (profile.flush !== undefined && !normalizeFlushLayer(profile.flush)) throw new Error(`${label}.flush must be { depth, height } above 0 and, if it has one, a pocket { grow, join, silhouette }`);
   // Text on an icon tag's back, and the part that fills it.
