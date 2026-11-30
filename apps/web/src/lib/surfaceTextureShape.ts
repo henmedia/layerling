@@ -374,10 +374,10 @@ export function surfaceTextureInput(shape: WorkplaneShape) {
 export function textureSurfacePositions(positions: Float64Array, settings: SurfaceTextureSettings, maxTriangles?: number): SurfaceTextureOutcome {
   const result = applySurfaceTexture(positions, settings, maxTriangles ? { maxTriangles } : {});
   return {
-    positions: Float64Array.from(surfaceTexturePositions(result)),
+    positions: surfaceTexturePositions(result),
     stats: result.stats,
-    fill: result.fill ? Float64Array.from(surfaceTexturePositions(result.fill)) : null,
-    part: result.part ? Float64Array.from(surfaceTexturePositions(result.part)) : null,
+    fill: result.fill ? surfaceTexturePositions(result.fill) : null,
+    part: result.part ? surfaceTexturePositions(result.part) : null,
   };
 }
 
@@ -726,6 +726,15 @@ export function textureSurfaceOffThread(positions: Float64Array, settings: Surfa
     const timer = window.setTimeout(() => {
       pending.delete(requestId);
       reject(new Error("The surface texture took too long"));
+      // The worker is still at it and would keep every later texture waiting behind it until each of them ran out of
+      // time as well: it is ended, and the next texture starts a new one. What else it was to do went with it.
+      if (worker === target) worker = null;
+      target.terminate();
+      pending.forEach((entry) => {
+        window.clearTimeout(entry.timer);
+        entry.reject(new Error("The surface texture worker stopped"));
+      });
+      pending.clear();
     }, SURFACE_TEXTURE_TIMEOUT_MS);
     pending.set(requestId, { resolve, reject, timer });
     const request: SurfaceTextureWorkerRequest = { requestId, positions, settings, ...(maxTriangles ? { maxTriangles } : {}) };

@@ -2822,8 +2822,20 @@ export function createRulerTickTexture(length: number, crossWidth: number, baseC
   return texture;
 }
 
+/**
+ * A copy of a side material that belongs to the object alone. clone() copies userData too, and with it the marks of
+ * the shared cache (sharedShapeMaterial); a copy that kept them was never disposed of, as disposeMaterialResource
+ * leaves cached materials alone.
+ */
+export function cloneOwnMaterial<T extends THREE.Material>(material: T): T {
+  const copy = material.clone() as T;
+  delete copy.userData.cached;
+  delete copy.userData.sharedShapeMaterialKey;
+  return copy;
+}
+
 export function createRulerMaterials(shape: WorkplaneShape, sideMaterial: THREE.MeshStandardMaterial) {
-  const sideMaterials = Array.from({ length: 5 }, (_, index) => (index === 0 ? sideMaterial : sideMaterial.clone()));
+  const sideMaterials = Array.from({ length: 5 }, (_, index) => (index === 0 ? sideMaterial : cloneOwnMaterial(sideMaterial)));
   const topMaterial = new THREE.MeshStandardMaterial({ color: "#ffffff", roughness: 0.55, metalness: 0 });
   const texture = createRulerTickTexture(shapeWidth(shape), shapeDepth(shape), shape.color, rulerInchScale);
   if (texture) topMaterial.map = texture;
@@ -2831,13 +2843,13 @@ export function createRulerMaterials(shape: WorkplaneShape, sideMaterial: THREE.
 }
 
 export function createImagePlateMaterials(shape: WorkplaneShape, sideMaterial: THREE.MeshStandardMaterial, onTextureReady?: () => void) {
-  const sideMaterials = Array.from({ length: 5 }, (_, index) => (index === 0 ? sideMaterial : sideMaterial.clone()));
+  const sideMaterials = Array.from({ length: 5 }, (_, index) => (index === 0 ? sideMaterial : cloneOwnMaterial(sideMaterial)));
   // A reference image (#680) is drawn as see-through as it is set; its thin sides go with it.
   const opacity = referenceImageOpacity(shape);
   const seeThrough = opacity < 0.999;
   if (seeThrough) {
     sideMaterials.forEach((side, index) => {
-      const faded = index === 0 ? side.clone() : side;
+      const faded = index === 0 ? cloneOwnMaterial(side) : side;
       faded.transparent = true;
       faded.opacity = Math.min(faded.opacity, opacity);
       faded.depthWrite = false;

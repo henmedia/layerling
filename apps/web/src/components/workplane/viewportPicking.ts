@@ -272,19 +272,82 @@ export function pickImagePoint(state: ThreeState, shapeId: string, clientX: numb
 
 export type LayFlatPick = { shapeId: string; normal: { x: number; y: number; z: number }; point: { x: number; y: number; z: number }; axis?: RoundFaceAxis | null };
 
-/** The mesh's triangles in world space, nine numbers per triangle, as the face searches take them. */
+/** What the world triangles of a geometry were read from, to tell whether they still hold. */
+type WorldTriangles = {
+  position: unknown;
+  positionArray: unknown;
+  positionVersion: number;
+  index: unknown;
+  indexArray: unknown;
+  indexVersion: number;
+  tree: unknown;
+  matrix: number[];
+  positions: Float64Array;
+};
+
+const worldTriangles = new WeakMap<THREE.BufferGeometry, WorldTriangles>();
+/** The one geometry whose triangles are kept: 72 bytes a triangle (29 MB for 400,000) are too many to keep for every body touched. */
+let worldTrianglesOf: WeakRef<THREE.BufferGeometry> | null = null;
+/** So many corners, spread over the mesh, are read again and compared before kept triangles are handed out. */
+const WORLD_TRIANGLE_PROBES = 16;
+
+/**
+ * The mesh's triangles in world space, nine numbers per triangle, as the face searches take them. Nobody writes
+ * into the list: asked again for the same geometry in the same place (a pointer moving over one body), the same
+ * list comes back. It is read anew when the geometry's corners or its index were swapped or marked as changed,
+ * when it got another picking tree (building one sorts the index in place), or when the body moved.
+ */
 export function worldTrianglePositions(mesh: THREE.Mesh<THREE.BufferGeometry>): Float64Array {
   mesh.updateWorldMatrix(true, false);
-  const position = mesh.geometry.getAttribute("position");
-  const index = mesh.geometry.getIndex();
+  const geometry = mesh.geometry;
+  const position = geometry.getAttribute("position");
+  const index = geometry.getIndex();
   const cornerCount = index ? index.count : position.count;
-  const positions = new Float64Array(cornerCount * 3);
+  const tree = (geometry as THREE.BufferGeometry & { boundsTree?: unknown }).boundsTree;
   const corner = new THREE.Vector3();
+  const read = (offset: number) => corner.fromBufferAttribute(position, index ? index.getX(offset) : offset).applyMatrix4(mesh.matrixWorld);
+  // Only plain attributes count their changes in `version`.
+  const plain = position instanceof THREE.BufferAttribute && (!index || index instanceof THREE.BufferAttribute);
+  const positionVersion = position instanceof THREE.BufferAttribute ? position.version : -1;
+  const kept = plain ? worldTriangles.get(geometry) : undefined;
+  if (
+    kept &&
+    kept.position === position && kept.positionArray === position.array && kept.positionVersion === positionVersion &&
+    kept.index === index && kept.indexArray === (index ? index.array : null) && kept.indexVersion === (index ? index.version : -1) &&
+    kept.tree === tree &&
+    kept.positions.length === cornerCount * 3 &&
+    kept.matrix.every((value, at) => Object.is(value, mesh.matrixWorld.elements[at]))
+  ) {
+    let same = true;
+    const step = Math.max(1, Math.floor(cornerCount / WORLD_TRIANGLE_PROBES));
+    for (let offset = 0; offset < cornerCount && same; offset += step) {
+      read(offset);
+      same = Object.is(kept.positions[offset * 3], corner.x) && Object.is(kept.positions[offset * 3 + 1], corner.y) && Object.is(kept.positions[offset * 3 + 2], corner.z);
+    }
+    if (same) return kept.positions;
+  }
+  const positions = new Float64Array(cornerCount * 3);
   for (let offset = 0; offset < cornerCount; offset += 1) {
-    corner.fromBufferAttribute(position, index ? index.getX(offset) : offset).applyMatrix4(mesh.matrixWorld);
+    read(offset);
     positions[offset * 3] = corner.x;
     positions[offset * 3 + 1] = corner.y;
     positions[offset * 3 + 2] = corner.z;
+  }
+  if (plain && typeof WeakRef === "function") {
+    const before = worldTrianglesOf?.deref();
+    if (before && before !== geometry) worldTriangles.delete(before);
+    worldTriangles.set(geometry, {
+      position,
+      positionArray: position.array,
+      positionVersion,
+      index,
+      indexArray: index ? index.array : null,
+      indexVersion: index ? index.version : -1,
+      tree,
+      matrix: mesh.matrixWorld.elements.slice(),
+      positions,
+    });
+    if (before !== geometry) worldTrianglesOf = new WeakRef(geometry);
   }
   return positions;
 }
@@ -315,7 +378,20 @@ export function pickFaceCentre(state: ThreeState, clientX: number, clientY: numb
   const positions = worldTrianglePositions(hit.object as THREE.Mesh<THREE.BufferGeometry>);
   const face = planarFaceTriangles(positions, hit.faceIndex);
   if (!face || (face.triangles.length < 2 && facetOfCurvedSurface(positions, face.triangles))) return null;
-  return planarFaceCentroid(positions, hit.faceIndex);
+  // planarFaceCentroid's sums over the face already found, in its order, in place of a second search for it.
+  let weight = 0;
+  let cx = 0;
+  let cy = 0;
+  let cz = 0;
+  face.triangles.forEach((triangle) => {
+    const o = triangle * 9;
+    const area = face.areas[triangle];
+    weight += area;
+    cx += area * (positions[o] + positions[o + 3] + positions[o + 6]) / 3;
+    cy += area * (positions[o + 1] + positions[o + 4] + positions[o + 7]) / 3;
+    cz += area * (positions[o + 2] + positions[o + 5] + positions[o + 8]) / 3;
+  });
+  return { x: cx / weight, y: cy / weight, z: cz / weight };
 }
 
 /** A face for "Align faces": as for Lay flat, and for a round face (a hole, a pin) its axis as well. */

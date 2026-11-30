@@ -94,6 +94,12 @@ Omdat de 3D-weergave niet hoog genoeg is voor één kolom; in twee kolommen verd
 
 Meer: [De weergavebalk](chapter:weergave-en-werkvlak#de-weergavebalk)
 
+### Mijn 3D-muis wordt niet herkend of draait verkeerd om. Wat kan ik doen?
+
+Open in Chrome of Edge de instellingen, klik onder {{ui:workspace.controls}} op {{ui:workspace.spaceMouseConnect}} en kies het apparaat; dit hoeft maar één keer. Sommige 3D-muizen vindt de browser ook als gamecontroller: layerling neemt de muis dan in gebruik zodra je de dop beweegt, zonder die klik. Een richting die verkeerd om voelt, vink je onder de knop aan; beide manieren onthouden hun vinkjes apart. De extra knoppen van de muis worden niet gebruikt.
+
+Meer: [Rondkijken](chapter:weergave-en-werkvlak#rondkijken)
+
 ## AI
 
 ### Wat is de makkelijkste manier om een AI in te stellen?

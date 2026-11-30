@@ -116,7 +116,7 @@ function sphereSoup(rings: number, center: Vertex, radius: number, next: () => n
 function expectSame(vertices: Vertex[], faces: Face[]) {
   const expected = reference(vertices, faces);
   const actual = closedMeshFaceOrientation(vertices, faces);
-  expect(actual.flip).toEqual(expected.flip);
+  expect(Array.from(actual.flip)).toEqual(expected.flip);
   expect(actual.pieceVolume.length).toBe(expected.pieceVolume.length);
   actual.pieceVolume.forEach((volume, index) => expect(Object.is(volume, expected.pieceVolume[index])).toBe(true));
 }

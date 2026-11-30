@@ -6,6 +6,7 @@ import { projectToScreen, type ThreeState } from "@/components/workplane/Viewpor
 import { pointerRayFor } from "@/components/workplane/viewportPicking";
 import { dragHasStarted } from "@/lib/dragStart";
 import { gridfinityDividerDragged, gridfinityDividerGrips, gridfinityPartDragged, type GridfinityCompartmentAt, type GridfinityDividerStart } from "@/lib/gridfinityDividerGrips";
+import { gridfinitySizeLabelPlace } from "@/lib/gridfinitySizeLabel";
 import type { GridfinityAxis } from "@/lib/gridfinityGeometry";
 import { t } from "@/lib/i18n";
 import { formatCurrentLengthShort } from "@/lib/measurementUnits";
@@ -32,7 +33,7 @@ export type GridfinityDividersOverlayState = {
   shapeId: string;
   dividers: { axis: GridfinityAxis; index: number; from: Screen; to: Screen; grip: Screen }[];
   parts: { axis: GridfinityAxis; index: number; compartment: GridfinityCompartmentAt; from: Screen; to: Screen; grip: Screen }[];
-  /** The sizes of the compartments wide enough on screen for their label. */
+  /** The sizes of the compartments wide enough on screen for their label, kept clear of the move arrows. */
   compartments: { at: Screen; text: string }[];
   signature: string;
 };
@@ -93,6 +94,7 @@ export function syncGridfinityDividersOverlay(
   overlayRef: MutableRefObject<GridfinityDividersOverlayState | null>,
   setOverlay: Dispatch<SetStateAction<GridfinityDividersOverlayState | null>>,
   dragged: GripKey | null,
+  arrows: readonly Screen[],
 ) {
   const frame = shape ? frameOf(state, shape) : null;
   const clear = () => {
@@ -123,11 +125,18 @@ export function syncGridfinityDividersOverlay(
       if (!inFront(flat)) return [];
       const corners = flat.map(screen);
       const wide = Math.max(...corners.map((corner) => corner.x)) - Math.min(...corners.map((corner) => corner.x));
-      const high = Math.max(...corners.map((corner) => corner.y)) - Math.min(...corners.map((corner) => corner.y));
+      const top = Math.min(...corners.map((corner) => corner.y));
+      const bottom = Math.max(...corners.map((corner) => corner.y));
       // Rounded as Hollow's are (#2099): whole millimetres, inches to the nearest eighth or to two decimals.
       const text = `${formatCurrentLengthShort(width)} × ${formatCurrentLengthShort(depth)}`;
       // A size wider than its compartment on screen would lie over the next one; it shows once there is room, about 7 px a character.
-      return wide >= Math.max(48, text.length * 7) && high >= 22 ? [{ at: screen(centre), text }] : [];
+      const long = text.length * 7;
+      if (wide < Math.max(48, long) || bottom - top < 22) return [];
+      // Under the move arrows it is moved up or down clear of them, or left out where its compartment has no room (Discussion
+      // #1799): its box is the text and 6 px of padding each side, about 18 px high (11 px type on a 1.4 line; 13 px type on
+      // a touch screen makes it a little larger).
+      const at = gridfinitySizeLabelPlace(screen(centre), { width: long + 12, height: 18 }, { top, bottom }, arrows);
+      return at ? [{ at, text }] : [];
     }),
     signature: "",
   };

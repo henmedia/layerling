@@ -10,9 +10,9 @@ self.onmessage = (event: MessageEvent<SurfaceTextureWorkerRequest>) => {
   const { requestId, positions, settings, maxTriangles } = event.data;
   try {
     const result = applySurfaceTexture(positions, settings, maxTriangles ? { maxTriangles } : {});
-    const fill = result.fill ? Float64Array.from(surfaceTexturePositions(result.fill)) : null;
-    const part = result.part ? Float64Array.from(surfaceTexturePositions(result.part)) : null;
-    const response: SurfaceTextureWorkerResponse = { requestId, positions: Float64Array.from(surfaceTexturePositions(result)), stats: result.stats, fill, part };
+    const fill = result.fill ? surfaceTexturePositions(result.fill) : null;
+    const part = result.part ? surfaceTexturePositions(result.part) : null;
+    const response: SurfaceTextureWorkerResponse = { requestId, positions: surfaceTexturePositions(result), stats: result.stats, fill, part };
     self.postMessage(response, { transfer: [response.positions, fill, part].flatMap((list) => (list ? [list.buffer] : [])) });
   } catch (error) {
     const response: SurfaceTextureWorkerResponse = { requestId, error: error instanceof Error ? error.message : String(error) };

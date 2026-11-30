@@ -94,6 +94,12 @@ Mert a 3D nézet nem elég magas egy oszlophoz; két oszlopban egyik gomb sem cs
 
 Bővebben: [A nézetsáv](chapter:view-and-workplane#the-view-bar)
 
+### A 3D egeremet nem ismeri fel, vagy fordítva forgat. Mit tehetek?
+
+Chrome-ban vagy Edge-ben nyisd meg a beállításokat, a(z) {{ui:workspace.controls}} alatt kattints a(z) {{ui:workspace.spaceMouseConnect}} gombra, és válaszd ki az eszközt; ezt csak egyszer kell megtenned. Egyes 3D-egereket a böngésző játékvezérlőként is megtalál: ilyenkor a layerling használatba veszi az egeret, amint megmozdítod a kupakot, kattintás nélkül. A fordítva működő irányt a gomb alatt jelöld be; a két mód külön jegyzi meg a bejelöléseket. Az egér további gombjait a program nem használja.
+
+Bővebben: [Mozgás a jelenetben](chapter:view-and-workplane#moving-around)
+
 ## MI
 
 ### Hogyan állíthatok be egy MI-t a legegyszerűbben?

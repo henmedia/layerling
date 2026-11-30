@@ -94,6 +94,12 @@ Porque a vista 3D não é alta o bastante para uma coluna só; em duas, nenhum b
 
 Saiba mais: [The view bar](chapter:view-and-workplane#the-view-bar)
 
+### Meu mouse 3D não é reconhecido ou gira ao contrário. O que posso fazer?
+
+No Chrome ou no Edge, abra as configurações, clique em {{ui:workspace.spaceMouseConnect}} em {{ui:workspace.controls}} e escolha o dispositivo; isso só é necessário uma vez. O navegador também reconhece alguns mouses 3D como controle de jogo: nesse caso, o layerling passa a usar o mouse assim que você mexe na tampa, sem esse clique. Uma direção invertida é marcada abaixo do botão; cada uma das duas formas guarda suas marcações separadamente. Os botões extras do mouse não são usados.
+
+Saiba mais: [Moving around](chapter:view-and-workplane#moving-around)
+
 ## IA
 
 ### Qual é o jeito mais fácil de configurar uma IA?

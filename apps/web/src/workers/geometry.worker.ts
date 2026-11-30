@@ -7,6 +7,7 @@ import { articulateShapes, type FlexiOptions } from "@/lib/flexiJoints";
 import { lidForShapes, lidRoomsForShapes, lidTopForShapes, type LidOptions } from "@/lib/lidTool";
 import { analyseKeptMoldMaster, analyseMoldForShapes, forgetMoldMaster, moldForShapes, type MoldOptions } from "@/lib/moldTool";
 import { checkPrint, type PrintCheckOptions } from "@/lib/printCheck";
+import { overhangFigures } from "@/lib/overhangFigures";
 import { checkLayers, type LayerCheckOptions } from "@/lib/layerCheck";
 import { buildGroupedShapeFromSelection, exportSolidVolume, faceReadPositions, previewSplitConnectors, splitShapeIfCrossed, splitShapeIntoHeightBands } from "@/lib/editorBooleans";
 import { getManifoldRuntime, setManifoldAssetBase } from "@/lib/editorMeshCore";
@@ -93,6 +94,9 @@ self.onmessage = async (event: MessageEvent<GeometryWorkerRequest>) => {
     } else if (request.task === "boltSplit") {
       const { shape, options } = args as { shape: WorkplaneShape; options: Partial<BoltSplitOptions> };
       result = await splitBoltForShape(shape, options);
+    } else if (request.task === "overhangFigures") {
+      const { shapes, angle } = args as { shapes: WorkplaneShape[]; angle: number };
+      result = overhangFigures(shapes, angle);
     } else if (request.task === "lidTop") {
       const { targets } = args as { targets: WorkplaneShape[] };
       result = await lidTopForShapes(targets);

@@ -3,6 +3,8 @@ import type manifoldModule from "manifold-3d";
 import type { ManifoldToplevel } from "manifold-3d";
 import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
+import { EdgeTable } from "@/lib/edgeTable";
+import { weldFlatOnGrid } from "@/lib/gridWeld";
 import { numberLocale } from "@/lib/i18n";
 import { sphereTessellation } from "@/lib/sphereTessellation";
 import { torusTessellation } from "@/lib/torusTessellation";
@@ -1337,43 +1339,52 @@ export function geometryDiffersFromMeshData(geometry: THREE.BufferGeometry, mesh
   return positionsDifferFromMeshData(positionsFromGeometryDrawRange(geometry), mesh, tolerance);
 }
 
-function sortedEdgeKey(a: Vec3, b: Vec3, tolerance: number) {
-  const ak = quantizedPointKey(a, tolerance);
-  const bk = quantizedPointKey(b, tolerance);
-  return ak < bk ? `${ak}|${bk}` : `${bk}|${ak}`;
-}
-
-function edgeMidpoint(a: Vec3, b: Vec3): Vec3 {
-  return [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2];
-}
-
-function addBoundaryEdge(edges: Map<string, { count: number; midpoint: Vec3 }>, a: Vec3, b: Vec3, tolerance: number) {
-  const key = sortedEdgeKey(a, b, tolerance);
-  const existing = edges.get(key);
-  if (existing) {
-    existing.count += 1;
-  } else {
-    edges.set(key, { count: 1, midpoint: edgeMidpoint(a, b) });
-  }
-}
-
-export function positionsBoundaryEdges(positions: number[], tolerance = 0.0005) {
-  const edges = new Map<string, { count: number; midpoint: Vec3 }>();
-  for (let i = 0; i + 8 < positions.length; i += 9) {
-    const a: Vec3 = [positions[i], positions[i + 1], positions[i + 2]];
-    const b: Vec3 = [positions[i + 3], positions[i + 4], positions[i + 5]];
-    const c: Vec3 = [positions[i + 6], positions[i + 7], positions[i + 8]];
+/**
+ * The edges only one triangle uses, each with its middle, in the order they first come: the open rim of a mesh given
+ * as triangle corners one after the other. Corners count as one point where `quantizedPointKey` gives them one text.
+ * The corners are numbered on the grid and the edges counted in flat lists; a text per corner and an entry per edge
+ * took 1.2 s for 300,000 triangles.
+ */
+export function positionsBoundaryEdges(positions: ArrayLike<number>, tolerance = 0.0005) {
+  const triangles = Math.floor(positions.length / 9);
+  const { ids } = weldFlatOnGrid(positions, tolerance);
+  const table = new EdgeTable(triangles * 3);
+  const uses = new Uint8Array(table.capacity);
+  // The two corners the edge had when it first came, and the edges in the order they came.
+  const from = new Int32Array(table.capacity);
+  const to = new Int32Array(table.capacity);
+  const order = new Int32Array(triangles * 3);
+  let edges = 0;
+  for (let triangle = 0; triangle < triangles; triangle += 1) {
+    const first = triangle * 3;
+    const a = ids[first], b = ids[first + 1], c = ids[first + 2];
     // A triangle with two corners on one point covers nothing and closes nothing (Issue #2195): the kernel leaves one
     // where three fillets meet in a corner, and its edge of no length counted as a gap, so the fillet was refused.
-    const ak = quantizedPointKey(a, tolerance);
-    const bk = quantizedPointKey(b, tolerance);
-    const ck = quantizedPointKey(c, tolerance);
-    if (ak === bk || bk === ck || ck === ak) continue;
-    addBoundaryEdge(edges, a, b, tolerance);
-    addBoundaryEdge(edges, b, c, tolerance);
-    addBoundaryEdge(edges, c, a, tolerance);
+    if (a === b || b === c || c === a) continue;
+    for (let corner = 0; corner < 3; corner += 1) {
+      const start = first + corner;
+      const end = first + (corner + 1) % 3;
+      const slot = table.slot(ids[start], ids[end]);
+      if (table.added) {
+        from[slot] = start;
+        to[slot] = end;
+        order[edges] = slot;
+        edges += 1;
+        uses[slot] = 1;
+      } else if (uses[slot] === 1) {
+        uses[slot] = 2;
+      }
+    }
   }
-  return Array.from(edges.values()).filter((edge) => edge.count === 1);
+  const open: Array<{ count: number; midpoint: Vec3 }> = [];
+  for (let edge = 0; edge < edges; edge += 1) {
+    const slot = order[edge];
+    if (uses[slot] !== 1) continue;
+    const a = from[slot] * 3;
+    const b = to[slot] * 3;
+    open.push({ count: 1, midpoint: [(positions[a] + positions[b]) / 2, (positions[a + 1] + positions[b + 1]) / 2, (positions[a + 2] + positions[b + 2]) / 2] });
+  }
+  return open;
 }
 
 export function meshDataPositions(mesh: MeshData) {

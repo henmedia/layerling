@@ -94,6 +94,12 @@ Fordi 3D-visningen ikke er høj nok til én kolonne; i to kolonner havner ingen 
 
 Mere: [Visningsbjælken](chapter:view-and-workplane#the-view-bar)
 
+### Min 3D-mus bliver ikke fundet eller drejer den forkerte vej. Hvad kan jeg gøre?
+
+I Chrome eller Edge åbner du indstillingerne, klikker under {{ui:workspace.controls}} på {{ui:workspace.spaceMouseConnect}} og vælger enheden; det skal kun gøres én gang. Nogle 3D-mus finder browseren også som en spilcontroller: så tager layerling musen i brug, så snart du flytter hætten, uden det klik. Føles en retning forkert, sætter du kryds ved den under knappen; de to måder husker deres krydser hver for sig. Musens ekstra knapper bruges ikke.
+
+Mere: [Bevæge dig rundt](chapter:view-and-workplane#moving-around)
+
 ## AI
 
 ### Hvad er den nemmeste måde at sætte en AI op på?

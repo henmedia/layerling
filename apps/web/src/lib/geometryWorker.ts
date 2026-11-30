@@ -7,6 +7,7 @@ import { articulateShapes, type FlexiOptions, type FlexiShapesResult } from "@/l
 import { lidForShapes, lidRoomsForShapes, lidTopForShapes, type LidOptions, type LidShapeResult } from "@/lib/lidTool";
 import { analyseMoldForShapes, moldForShapes, type MoldAnalysisResult, type MoldOptions, type MoldShapeResult } from "@/lib/moldTool";
 import { checkPrint, type PrintCheckOptions, type PrintCheckResult } from "@/lib/printCheck";
+import { overhangFigures, type OverhangFigures } from "@/lib/overhangFigures";
 import { checkLayers, type LayerCheckOptions, type LayerCheckResult } from "@/lib/layerCheck";
 import { resultMeshes, type GeometryTask, type GeometryWorkerRequest, type GeometryWorkerResponse } from "@/lib/geometryWorkerTypes";
 import { gridfinityHasLabelText } from "@/lib/gridfinityGeometry";
@@ -52,6 +53,11 @@ type Pending = {
   task: GeometryTask;
   /** Told how far the task got, when it says so. */
   progress?: (fraction: number) => void;
+  /**
+   * Stops listening to the caller's signal. The editor hands one signal to every task of a visit, so a listener
+   * left on it kept each finished task's arguments - the meshes it worked on - until the editor closed.
+   */
+  stopListening?: () => void;
 };
 
 let worker: Worker | null = null;
@@ -81,6 +87,7 @@ function settle(requestId: number) {
   const entry = pending.get(requestId);
   if (!entry) return null;
   clearTimeout(entry.timer);
+  entry.stopListening?.();
   pending.delete(requestId);
   notifyBusy();
   return entry;
@@ -214,14 +221,15 @@ async function runGeometryTask<T>(task: GeometryTask, args: unknown, fallback: (
         reject(error instanceof Error ? error : new Error(String(error)));
       }
     }, GEOMETRY_WORKER_TIMEOUT_MS);
-    pending.set(requestId, { resolve: resolve as (value: unknown) => void, reject, fallback, timer, sharedLists: packed.lists, quiet, task, ...(progress ? { progress } : {}) });
-    notifyBusy();
-    signal?.addEventListener("abort", () => {
+    const onAbort = () => {
       if (!settle(requestId)) return;
       // Nothing else waits on it: stop the work instead of letting it run on. A task that keeps something in the
       // worker for the next one (`finishCalledOff`: the mesh the simplify panel reads once) runs to its end instead.
       if (pending.size === 0 && !finishCalledOff) dropWorker(false);
-    }, { once: true });
+    };
+    pending.set(requestId, { resolve: resolve as (value: unknown) => void, reject, fallback, timer, sharedLists: packed.lists, quiet, task, ...(progress ? { progress } : {}), ...(signal ? { stopListening: () => signal.removeEventListener("abort", onAbort) } : {}) });
+    notifyBusy();
+    signal?.addEventListener("abort", onAbort, { once: true });
     try {
       ready.postMessage(request, packedTransfer(packed));
     } catch {
@@ -365,6 +373,17 @@ export function splitBoltOffThread(shape: WorkplaneShape, options: Partial<BoltS
 export async function splitShapeIntoHeightBandsOffThread(shape: WorkplaneShape, plan: HeightColourPlan): Promise<WorkplaneShape[] | null> {
   const onPage = async () => ({ parts: await (await import("@/lib/editorBooleans")).splitShapeIntoHeightBands(shape, plan) });
   return (await runGeometryTask<{ parts: WorkplaneShape[] | null }>("heightBands", { shape, plan }, onPage, () => ({ parts: null }))).parts;
+}
+
+/**
+ * overhangFigures (lib/overhangFigures.ts) off the page, quietly: the line under the view while "Show overhangs" is on,
+ * worked out again after every change. On a million triangles it held the page for seconds each time. Called off (a
+ * newer change), it never answers; one that times out has no figures.
+ */
+export function overhangFiguresOffThread(shapes: readonly WorkplaneShape[], angle: number, signal?: AbortSignal): Promise<OverhangFigures | null> {
+  const onPage = async () => overhangFigures([...shapes], angle);
+  if (containsText([...shapes])) return onPage();
+  return runGeometryTask<OverhangFigures | null>("overhangFigures", { shapes: [...shapes], angle }, onPage, () => null, signal, true);
 }
 
 /** The master the worker keeps for the mold panel: the shapes it was built from, and the key it is kept under. */

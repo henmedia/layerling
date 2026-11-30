@@ -112,7 +112,16 @@ self.onmessage = async (event: MessageEvent<SketchCadBuildRequest>) => {
     const message = error instanceof Error ? error.message : String(error ?? "The CAD kernel could not build this sketch");
     post({ type: "error", requestId: request.requestId, message });
     // "WebAssembly" too: here any exception that came out of the kernel unnamed costs it, as it always has.
-    if (isKernelMemoryFault(error) || /WebAssembly/i.test(message)) kernelPromise = null;
+    if (isKernelMemoryFault(error) || /WebAssembly/i.test(message)) {
+      // Taken down, not only let go: the old kernel holds its own WebAssembly memory until it is disposed of.
+      try {
+        cad?.[Symbol.dispose]();
+      } catch {
+        // A kernel that no longer answers cannot be taken down either.
+      }
+      cad = null;
+      kernelPromise = null;
+    }
   } finally {
     try {
       cad?.releaseAll();

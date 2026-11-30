@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import Module from "manifold-3d";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { MOLD_DEFAULTS, moldForSolid, moldMix, moldNotes, normalizeMoldOptions, type MoldOptions, type MoldPartRole } from "@/lib/moldTool";
+import { MOLD_DEFAULTS, MOLD_SHEET_SETTINGS, moldForSolid, moldMix, moldNotes, moldSheetFor, normalizeMoldOptions, type MoldOptions, type MoldPartRole } from "@/lib/moldTool";
 
 /*
  * The mold tool's further kinds and ways: the silicone skin mold with its shell, the core mold for a vessel, the two
@@ -470,4 +470,31 @@ describe("what to mix", () => {
     expect(wax.bG).toBe(0);
     expect(wax.cost).toBeNull();
   });
+
+  it("gives the sheet and the weight of a new check from the last one when only the sheet's settings change", () => withKernel((kernel, keep) => {
+    // The mold panel does not run its check again for these settings (MOLD_SHEET_SETTINGS); it works the numbers out
+    // from what the last check poured. They must be the numbers a new check gives, to the last digit, and no body may change.
+    expect([...MOLD_SHEET_SETTINGS].sort()).toEqual(["allowance", "density", "mixA", "mixB", "price"]);
+    const body = scene(keep(kernel.Manifold.cube([30, 20, 10], true).translate([0, 0, 5])), keep);
+    const before = { allowance: 10, mixA: 100, mixB: 100, price: 0, density: 1.1 };
+    const after = { allowance: 25, mixA: 100, mixB: 12, price: 34.5, density: 2.3 };
+    const cases: Array<Partial<MoldOptions>> = [
+      { kind: "twoPart", direction: "z" },
+      { kind: "twoPart", direction: "x", pour: "seam" },
+      { kind: "box", gap: 10, above: 12 },
+      { kind: "halves", moldMaterial: "plaster" },
+      { kind: "tray" },
+    ];
+    cases.forEach((given) => {
+      const name = JSON.stringify(given);
+      const first = made(kernel, keep, body, { ...given, ...before }).result;
+      const second = made(kernel, keep, body, { ...given, ...after }).result;
+      const sheet = moldSheetFor(first.analysis ?? null, { mix: first.mix ?? null }, normalizeMoldOptions({ ...MOLD_DEFAULTS, shrinkage: 0, ...given, ...after }));
+      expect(first.mix, name).toBeTruthy();
+      expect(sheet.figures.mix, name).toEqual(second.mix);
+      if (second.analysis) expect(sheet.analysis?.weightG, name).toBe(second.analysis.weightG);
+      expect(first.parts.map((part) => (part.solid as Body).volume()), name).toEqual(second.parts.map((part) => (part.solid as Body).volume()));
+      expect(first.volume, name).toBe(second.volume);
+    });
+  }));
 });

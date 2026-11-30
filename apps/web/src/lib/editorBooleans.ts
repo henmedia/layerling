@@ -203,12 +203,15 @@ function holeShapeBounds(shape: WorkplaneShape): Cuboid {
   return bounds;
 }
 
-function pointInsideHoleShape(point: Vec3, shape: WorkplaneShape, strictInterior = false) {
-  if (shape.importedMesh || shape.groupedShapes?.length) {
-    return pointInsideCuboid(point, holeShapeBounds(shape), strictInterior ? CUTTER_RESIDUAL_INSET : -POINT_TOLERANCE);
-  }
+/**
+ * The turn that takes a point back into a cutter's own axes, kept per shape object like the box above: the check
+ * below asks once per triangle of the body and per cutter, and built the same matrix each time.
+ */
+const holeShapeInverseRotationCache = new WeakMap<WorkplaneShape, THREE.Matrix4>();
 
-  const centerY = shape.height / 2;
+function holeShapeInverseRotation(shape: WorkplaneShape) {
+  const cached = holeShapeInverseRotationCache.get(shape);
+  if (cached) return cached;
   const inverse = new THREE.Matrix4()
     .makeRotationFromEuler(
       new THREE.Euler(
@@ -219,7 +222,22 @@ function pointInsideHoleShape(point: Vec3, shape: WorkplaneShape, strictInterior
       ),
     )
     .invert();
-  const local = new THREE.Vector3(point[0] - shape.x, point[1] - (shape.elevation ?? 0) - centerY, point[2] - shape.z).applyMatrix4(inverse);
+  holeShapeInverseRotationCache.set(shape, inverse);
+  return inverse;
+}
+
+/** One vector for every ask: nothing below keeps it or asks again while it is in use. */
+const holeShapeLocalPoint = new THREE.Vector3();
+
+function pointInsideHoleShape(point: Vec3, shape: WorkplaneShape, strictInterior = false) {
+  if (shape.importedMesh || shape.groupedShapes?.length) {
+    return pointInsideCuboid(point, holeShapeBounds(shape), strictInterior ? CUTTER_RESIDUAL_INSET : -POINT_TOLERANCE);
+  }
+
+  const centerY = shape.height / 2;
+  const local = holeShapeLocalPoint
+    .set(point[0] - shape.x, point[1] - (shape.elevation ?? 0) - centerY, point[2] - shape.z)
+    .applyMatrix4(holeShapeInverseRotation(shape));
   const localY = local.y + centerY;
   const halfWidth = shapeWidth(shape) / 2;
   const halfDepth = shapeDepth(shape) / 2;
@@ -3573,9 +3591,10 @@ export async function buildGroupedShapeFromSelection(selected: WorkplaneShape[],
   const cutLimit = [...booleanSelection, ...selected.filter((shape) => shape.groupOperation === "bundle")].some(carriesImportedMesh) ? triangleLimit : Number.POSITIVE_INFINITY;
   const bundleCutGroup = hasSolid && hasHole ? await manifoldBundleCutShape(selected, cutLimit, groupable) : null;
   const cleanBoxGroup = !bundleCutGroup && canUseBoxBoolean(boxBooleanSelection) ? boxedBooleanMeshShape(boxBooleanSelection, groupable) : null;
-  const manifoldCutGroup = hasSolid && hasHole ? bundleCutGroup ?? await manifoldBooleanMeshShape(booleanSelection, cutLimit, { requireImported: false }, groupable) : null;
+  // Boxes cut by boxes are already done (cleanBoxGroup is what is taken below): the kernel is not asked for a result nobody reads.
+  const manifoldCutGroup = hasSolid && hasHole && !cleanBoxGroup ? bundleCutGroup ?? await manifoldBooleanMeshShape(booleanSelection, cutLimit, { requireImported: false }, groupable) : null;
   const manifoldImportedMerge = hasImportedMesh && hasSolid && !hasHole ? await manifoldUnionMeshShape(booleanSelection, triangleLimit, groupable) : null;
-  const exactImportedGroup = hasImportedMesh && hasSolid && hasHole ? manifoldCutGroup ?? importedBooleanMeshShape(booleanSelection, groupable) : null;
+  const exactImportedGroup = hasImportedMesh && hasSolid && hasHole && !cleanBoxGroup ? manifoldCutGroup ?? importedBooleanMeshShape(booleanSelection, groupable) : null;
   const bakedImportedMerge = hasImportedMesh && !(hasSolid && hasHole) ? manifoldImportedMerge ?? mergedMeshShape(booleanSelection, groupable) : null;
   const fallbackCutGroup = hasSolid && hasHole && !hasImportedMesh && !cleanBoxGroup && !manifoldCutGroup
     ? booleanMeshShape(booleanSelection, groupable)

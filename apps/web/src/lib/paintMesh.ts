@@ -26,7 +26,8 @@ import * as THREE from "three";
 import type { CrossSection, Manifold, ManifoldToplevel } from "manifold-3d";
 import { MeshBVH } from "three-mesh-bvh";
 import { meshForShape, sameShapeApartFromPlacement, type MeshData, type Vec3 } from "@/lib/editorMeshCore";
-import { weldOnGrid } from "@/lib/gridWeld";
+import { DirectedEdgeTable } from "@/lib/edgeTable";
+import { weldFlatOnGrid } from "@/lib/gridWeld";
 import { loadedManifoldRuntime, manifoldRevision, requestManifoldRuntime } from "@/lib/manifoldHandle";
 import { canPaintShape, normalizePaintStroke, pressureDiameter, type PaintStroke, type PaintToolSettings, type PaintVec3 } from "@/lib/paint";
 import { mirroredAxisCount, mirrorSign, shapeDepth, shapeWidth } from "@/lib/workplaneShapes";
@@ -273,22 +274,28 @@ export function rebasePaintStrokes(strokes: readonly PaintStroke[], from: Workpl
 }
 
 /** Whether every edge of the faces is used once each way: a closed mesh, turned consistently. */
-export function meshIsClosed(faces: ReadonlyArray<ArrayLike<number>> | ArrayLike<number>, vertexCount?: number) {
+export function meshIsClosed(faces: ReadonlyArray<ArrayLike<number>> | ArrayLike<number>, _vertexCount?: number) {
   const flat = flatFaces(faces);
-  const count = vertexCount ?? flat.reduce((most, index) => Math.max(most, index + 1), 0);
-  const edges = new Map<number, number>();
-  for (let index = 0; index < flat.length; index += 3) {
+  if (flat.length < 3) return false;
+  // Each edge counted the way it runs, in a flat table: twice the same way is not closed, and so is one without its partner.
+  const edges = new DirectedEdgeTable(flat.length);
+  const twice = new Uint8Array(edges.capacity);
+  for (let index = 0; index + 2 < flat.length; index += 3) {
     for (let corner = 0; corner < 3; corner += 1) {
-      const key = flat[index + corner] * count + flat[index + ((corner + 1) % 3)];
-      edges.set(key, (edges.get(key) ?? 0) + 1);
+      const slot = edges.slot(flat[index + corner], flat[index + ((corner + 1) % 3)]);
+      if (!edges.added) twice[slot] = 1;
     }
   }
-  for (const [key, uses] of edges) {
-    const from = Math.floor(key / count);
-    const to = key - from * count;
-    if (uses !== 1 || edges.get(to * count + from) !== 1) return false;
+  for (let index = 0; index + 2 < flat.length; index += 3) {
+    for (let corner = 0; corner < 3; corner += 1) {
+      const from = flat[index + corner];
+      const to = flat[index + ((corner + 1) % 3)];
+      if (twice[edges.find(from, to)]) return false;
+      const back = edges.find(to, from);
+      if (back < 0 || twice[back]) return false;
+    }
   }
-  return edges.size > 0;
+  return true;
 }
 
 function flatFaces(faces: ReadonlyArray<ArrayLike<number>> | ArrayLike<number>): number[] {
@@ -303,61 +310,112 @@ function flatFaces(faces: ReadonlyArray<ArrayLike<number>> | ArrayLike<number>):
  * file). `source` says for every face left which face it came from.
  */
 export function closeSeams(positions: ArrayLike<number>, faces: ArrayLike<number>, tolerance = PAINT_WELD) {
-  const vertexCount = positions.length / 3;
-  const points: number[][] = [];
-  for (let index = 0; index < vertexCount; index += 1) points.push([positions[index * 3], positions[index * 3 + 1], positions[index * 3 + 2]]);
-  const welded = weldOnGrid(points, tolerance);
-  const ids = Array.from(welded.ids);
-  let corners = welded.first.map((first) => points[first]);
-  let triangles: number[][] = [];
+  // Corners and faces in flat lists, the edges in a flat table and the loose corners looked up by x: a list per corner
+  // and per face, a Set of edges and every loose corner held against every other took 0.4 s for 200,000 triangles.
+  const welded = weldFlatOnGrid(positions, tolerance);
+  const ids = welded.ids;
+  const cornerCount = welded.count;
+  const cx = new Float64Array(cornerCount);
+  const cy = new Float64Array(cornerCount);
+  const cz = new Float64Array(cornerCount);
+  for (let corner = 0; corner < cornerCount; corner += 1) {
+    const first = welded.first[corner] * 3;
+    cx[corner] = positions[first];
+    cy[corner] = positions[first + 1];
+    cz[corner] = positions[first + 2];
+  }
+  // Three corners per face, one after the other.
+  let triangles: number[] = [];
   let source: number[] = [];
   for (let face = 0; face * 3 < faces.length; face += 1) {
     const a = ids[faces[face * 3]];
     const b = ids[faces[face * 3 + 1]];
     const c = ids[faces[face * 3 + 2]];
     if (a === b || b === c || c === a) continue;
-    triangles.push([a, b, c]);
+    triangles.push(a, b, c);
     source.push(face);
   }
+  /** The edges without a partner running the other way, four numbers each: face, from, to, the face's third corner. */
   const openEdges = () => {
-    const edges = new Set<number>();
-    const count = corners.length;
-    triangles.forEach(([a, b, c]) => {
-      edges.add(a * count + b);
-      edges.add(b * count + c);
-      edges.add(c * count + a);
-    });
-    const open: Array<{ face: number; from: number; to: number; other: number }> = [];
-    triangles.forEach(([a, b, c], face) => {
-      [[a, b, c], [b, c, a], [c, a, b]].forEach(([from, to, other]) => {
-        if (!edges.has(to * count + from)) open.push({ face, from, to, other });
-      });
-    });
+    const edges = new DirectedEdgeTable(triangles.length);
+    for (let at = 0; at < triangles.length; at += 3) {
+      edges.slot(triangles[at], triangles[at + 1]);
+      edges.slot(triangles[at + 1], triangles[at + 2]);
+      edges.slot(triangles[at + 2], triangles[at]);
+    }
+    const open: number[] = [];
+    for (let at = 0; at < triangles.length; at += 3) {
+      for (let corner = 0; corner < 3; corner += 1) {
+        const from = triangles[at + corner];
+        const to = triangles[at + ((corner + 1) % 3)];
+        if (edges.find(to, from) < 0) open.push(at / 3, from, to, triangles[at + ((corner + 2) % 3)]);
+      }
+    }
     return open;
+  };
+  const rank = new Int32Array(cornerCount);
+  /** The corners of the open edges in the order they come, each once, and the same ones sorted by x. */
+  const looseCorners = (open: number[]) => {
+    rank.fill(-1);
+    const loose: number[] = [];
+    for (let at = 0; at < open.length; at += 4) {
+      for (const corner of [open[at + 1], open[at + 2]]) {
+        if (rank[corner] !== -1) continue;
+        rank[corner] = loose.length;
+        loose.push(corner);
+      }
+    }
+    // A corner without a place (not a number) is near nothing and stays out of the search.
+    const byX = loose.filter((corner) => cx[corner] === cx[corner]).sort((left, right) => cx[left] - cx[right]);
+    const xs = new Float64Array(byX.length);
+    for (let index = 0; index < byX.length; index += 1) xs[index] = cx[byX[index]];
+    return { loose, byX, xs };
+  };
+  /** The first place in `xs` that is not below `value`. */
+  const firstNotBelow = (xs: Float64Array, value: number) => {
+    let low = 0;
+    let high = xs.length;
+    while (low < high) {
+      const middle = (low + high) >> 1;
+      if (xs[middle] < value) low = middle + 1;
+      else high = middle;
+    }
+    return low;
   };
   // Two corners the grid put either side of a line of it are welded by hand: they lie on open edges.
   let open = openEdges();
   if (open.length) {
-    const loose = [...new Set(open.flatMap((edge) => [edge.from, edge.to]))];
-    const merged = new Map<number, number>();
+    const { loose, byX, xs } = looseCorners(open);
+    const merged = new Int32Array(cornerCount).fill(-1);
+    let any = false;
+    const reach = tolerance * 2;
     for (let i = 0; i < loose.length; i += 1) {
-      if (merged.has(loose[i])) continue;
-      for (let j = i + 1; j < loose.length; j += 1) {
-        if (merged.has(loose[j])) continue;
-        const p = corners[loose[i]];
-        const q = corners[loose[j]];
-        if (Math.abs(p[0] - q[0]) <= tolerance * 2 && Math.abs(p[1] - q[1]) <= tolerance * 2 && Math.abs(p[2] - q[2]) <= tolerance * 2) merged.set(loose[j], loose[i]);
+      const corner = loose[i];
+      if (merged[corner] !== -1) continue;
+      const px = cx[corner], py = cy[corner], pz = cz[corner];
+      if (px !== px) continue;
+      // A little wider than the reach, so the rounding of the bounds leaves no corner out; the test itself is as before.
+      const slack = reach * 1e-6 + Math.abs(px) * 1e-12;
+      for (let at = firstNotBelow(xs, px - reach - slack); at < byX.length && xs[at] <= px + reach + slack; at += 1) {
+        const other = byX[at];
+        if (rank[other] <= i || merged[other] !== -1) continue;
+        if (Math.abs(px - cx[other]) <= reach && Math.abs(py - cy[other]) <= reach && Math.abs(pz - cz[other]) <= reach) {
+          merged[other] = corner;
+          any = true;
+        }
       }
     }
-    if (merged.size) {
-      const keptTriangles: number[][] = [];
+    if (any) {
+      const keptTriangles: number[] = [];
       const keptSource: number[] = [];
-      triangles.forEach((triangle, index) => {
-        const next = triangle.map((corner) => merged.get(corner) ?? corner);
-        if (next[0] === next[1] || next[1] === next[2] || next[2] === next[0]) return;
-        keptTriangles.push(next);
-        keptSource.push(source[index]);
-      });
+      for (let at = 0; at < triangles.length; at += 3) {
+        const a = merged[triangles[at]] === -1 ? triangles[at] : merged[triangles[at]];
+        const b = merged[triangles[at + 1]] === -1 ? triangles[at + 1] : merged[triangles[at + 1]];
+        const c = merged[triangles[at + 2]] === -1 ? triangles[at + 2] : merged[triangles[at + 2]];
+        if (a === b || b === c || c === a) continue;
+        keptTriangles.push(a, b, c);
+        keptSource.push(source[at / 3]);
+      }
       triangles = keptTriangles;
       source = keptSource;
       open = openEdges();
@@ -365,57 +423,81 @@ export function closeSeams(positions: ArrayLike<number>, faces: ArrayLike<number
   }
   // A corner on one side's edge that the other side tidied away: the face along that edge is split at it.
   for (let pass = 0; pass < 8 && open.length; pass += 1) {
-    const loose = [...new Set(open.flatMap((edge) => [edge.from, edge.to]))];
-    const replaced = new Map<number, number[][]>();
-    for (const edge of open) {
-      if (replaced.has(edge.face)) continue;
-      const from = corners[edge.from];
-      const to = corners[edge.to];
-      const along = [to[0] - from[0], to[1] - from[1], to[2] - from[2]];
-      const lengthSq = along[0] ** 2 + along[1] ** 2 + along[2] ** 2;
+    const { loose, byX, xs } = looseCorners(open);
+    const replaced = new Map<number, number[]>();
+    const near: number[] = [];
+    for (let at = 0; at < open.length; at += 4) {
+      const face = open[at];
+      if (replaced.has(face)) continue;
+      const edgeFrom = open[at + 1];
+      const edgeTo = open[at + 2];
+      const fx = cx[edgeFrom], fy = cy[edgeFrom], fz = cz[edgeFrom];
+      const ax = cx[edgeTo] - fx, ay = cy[edgeTo] - fy, az = cz[edgeTo] - fz;
+      const lengthSq = ax ** 2 + ay ** 2 + az ** 2;
       if (lengthSq < 1e-24) continue;
+      // Only the loose corners in the edge's box, a tolerance wider, can lie on it; taken in the order they came.
+      const slack = tolerance * 1e-6 + (Math.abs(fx) + Math.abs(ax)) * 1e-12;
+      const lowX = Math.min(fx, fx + ax) - tolerance - slack;
+      const highX = Math.max(fx, fx + ax) + tolerance + slack;
+      near.length = 0;
+      for (let index = firstNotBelow(xs, lowX); index < byX.length && xs[index] <= highX; index += 1) near.push(rank[byX[index]]);
+      near.sort((left, right) => left - right);
       const between: Array<[number, number]> = [];
-      for (const corner of loose) {
-        if (corner === edge.from || corner === edge.to) continue;
-        const point = corners[corner];
-        const t = ((point[0] - from[0]) * along[0] + (point[1] - from[1]) * along[1] + (point[2] - from[2]) * along[2]) / lengthSq;
+      for (const place of near) {
+        const corner = loose[place];
+        if (corner === edgeFrom || corner === edgeTo) continue;
+        const t = ((cx[corner] - fx) * ax + (cy[corner] - fy) * ay + (cz[corner] - fz) * az) / lengthSq;
         if (t <= 1e-9 || t >= 1 - 1e-9) continue;
-        const off = Math.hypot(from[0] + along[0] * t - point[0], from[1] + along[1] * t - point[1], from[2] + along[2] * t - point[2]);
+        const off = Math.hypot(fx + ax * t - cx[corner], fy + ay * t - cy[corner], fz + az * t - cz[corner]);
         if (off <= tolerance) between.push([t, corner]);
       }
       if (!between.length) continue;
       between.sort((left, right) => left[0] - right[0]);
-      const chain = [edge.from, ...between.map(([, corner]) => corner), edge.to];
-      replaced.set(edge.face, chain.slice(0, -1).map((corner, index) => [corner, chain[index + 1], edge.other]));
+      const other = open[at + 3];
+      const pieces: number[] = [];
+      let before = edgeFrom;
+      for (const [, corner] of between) {
+        pieces.push(before, corner, other);
+        before = corner;
+      }
+      pieces.push(before, edgeTo, other);
+      replaced.set(face, pieces);
     }
     if (!replaced.size) break;
-    const nextTriangles: number[][] = [];
+    const nextTriangles: number[] = [];
     const nextSource: number[] = [];
-    triangles.forEach((triangle, index) => {
-      (replaced.get(index) ?? [triangle]).forEach((piece) => {
-        nextTriangles.push(piece);
-        nextSource.push(source[index]);
-      });
-    });
+    for (let at = 0; at < triangles.length; at += 3) {
+      const pieces = replaced.get(at / 3);
+      if (!pieces) {
+        nextTriangles.push(triangles[at], triangles[at + 1], triangles[at + 2]);
+        nextSource.push(source[at / 3]);
+        continue;
+      }
+      for (let piece = 0; piece < pieces.length; piece += 3) {
+        nextTriangles.push(pieces[piece], pieces[piece + 1], pieces[piece + 2]);
+        nextSource.push(source[at / 3]);
+      }
+    }
     triangles = nextTriangles;
     source = nextSource;
     open = openEdges();
   }
   // Only the corners still used are kept.
-  const used = new Map<number, number>();
+  const used = new Int32Array(cornerCount).fill(-1);
+  let usedCount = 0;
   const kept: number[] = [];
   const outFaces: number[] = [];
-  triangles.forEach((triangle) => triangle.forEach((corner) => {
-    let index = used.get(corner);
-    if (index === undefined) {
-      index = used.size;
-      used.set(corner, index);
-      kept.push(corners[corner][0], corners[corner][1], corners[corner][2]);
+  for (const corner of triangles) {
+    let index = used[corner];
+    if (index === -1) {
+      index = usedCount;
+      usedCount += 1;
+      used[corner] = index;
+      kept.push(cx[corner], cy[corner], cz[corner]);
     }
     outFaces.push(index);
-  }));
-  corners = [];
-  return { positions: kept, faces: outFaces, source, closed: open.length === 0 && meshIsClosed(outFaces, used.size) };
+  }
+  return { positions: kept, faces: outFaces, source, closed: open.length === 0 && meshIsClosed(outFaces, usedCount) };
 }
 
 function faceNormals(mesh: WorkMesh) {
@@ -450,16 +532,17 @@ function centroid(mesh: WorkMesh, face: number, target: THREE.Vector3) {
 /** For each face, the faces across its three edges (-1 where there is none). */
 function faceNeighbours(mesh: WorkMesh) {
   const count = mesh.faces.length / 3;
-  const vertexCount = mesh.positions.length / 3;
-  const byEdge = new Map<number, number>();
+  // The face at each edge the way it runs, in a flat table; where two faces run an edge the same way, the later one stays.
+  const edges = new DirectedEdgeTable(mesh.faces.length);
+  const faceAt = new Int32Array(edges.capacity);
   for (let face = 0; face < count; face += 1) {
-    for (let corner = 0; corner < 3; corner += 1) byEdge.set(mesh.faces[face * 3 + corner] * vertexCount + mesh.faces[face * 3 + ((corner + 1) % 3)], face);
+    for (let corner = 0; corner < 3; corner += 1) faceAt[edges.slot(mesh.faces[face * 3 + corner], mesh.faces[face * 3 + ((corner + 1) % 3)])] = face;
   }
   const neighbours = new Int32Array(count * 3).fill(-1);
   for (let face = 0; face < count; face += 1) {
     for (let corner = 0; corner < 3; corner += 1) {
-      const across = byEdge.get(mesh.faces[face * 3 + ((corner + 1) % 3)] * vertexCount + mesh.faces[face * 3 + corner]);
-      if (across !== undefined) neighbours[face * 3 + corner] = across;
+      const across = edges.find(mesh.faces[face * 3 + ((corner + 1) % 3)], mesh.faces[face * 3 + corner]);
+      if (across >= 0) neighbours[face * 3 + corner] = faceAt[across];
     }
   }
   return neighbours;
@@ -768,13 +851,19 @@ function fillGaps(mesh: WorkMesh, limit: number) {
   return changed;
 }
 
+const brushFrom = new THREE.Vector3();
+const brushTo = new THREE.Vector3();
+const brushClosest = new THREE.Vector3();
+const brushSegment = new THREE.Line3();
+
 /** Whether a point in the stroke's frame lies within a brush line: no further from it than half its width there. */
 function nearBrush(stroke: PaintStroke, point: THREE.Vector3) {
   const path = stroke.path ?? [];
-  const from = new THREE.Vector3();
-  const to = new THREE.Vector3();
-  const closest = new THREE.Vector3();
-  const segment = new THREE.Line3();
+  // Asked once per face of the body: the four helpers are made once, not for each face.
+  const from = brushFrom;
+  const to = brushTo;
+  const closest = brushClosest;
+  const segment = brushSegment;
   for (let index = 0; index < path.length; index += 1) {
     from.set(...path[index]);
     if (index + 1 >= path.length) {
@@ -832,12 +921,19 @@ function lassoVolume(runtime: ManifoldToplevel, stroke: PaintStroke, frameBox: T
 
 /** Whether a point in the stroke's frame lies in the lasso's shape as seen from its eye (winding count, as the kernel fills it). */
 function insideLasso(stroke: PaintStroke, point: THREE.Vector3) {
-  const relative = point.clone().sub(new THREE.Vector3(...stroke.origin!));
-  const depth = relative.dot(new THREE.Vector3(...stroke.forward!));
+  // Asked once per face of the body, so worked out in plain numbers: four vectors were made for each face.
+  const [originX, originY, originZ] = stroke.origin!;
+  const [forwardX, forwardY, forwardZ] = stroke.forward!;
+  const [rightX, rightY, rightZ] = stroke.right!;
+  const [upX, upY, upZ] = stroke.up!;
+  const relativeX = point.x - originX;
+  const relativeY = point.y - originY;
+  const relativeZ = point.z - originZ;
+  const depth = relativeX * forwardX + relativeY * forwardY + relativeZ * forwardZ;
   if (stroke.perspective && depth <= 1e-9) return false;
   const scale = stroke.perspective ? 1 / depth : 1;
-  const x = relative.dot(new THREE.Vector3(...stroke.right!)) * scale;
-  const y = relative.dot(new THREE.Vector3(...stroke.up!)) * scale;
+  const x = (relativeX * rightX + relativeY * rightY + relativeZ * rightZ) * scale;
+  const y = (relativeX * upX + relativeY * upY + relativeZ * upZ) * scale;
   const outline = stroke.outline!;
   let winding = 0;
   for (let index = 0; index < outline.length; index += 1) {

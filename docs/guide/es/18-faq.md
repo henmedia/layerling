@@ -94,6 +94,12 @@ Porque la vista 3D no es lo bastante alta para una sola columna; en dos, ningún
 
 Más información: [La barra de vista](chapter:view-and-workplane#the-view-bar)
 
+### Mi ratón 3D no se detecta o gira al revés. ¿Qué puedo hacer?
+
+En Chrome o Edge, abre los ajustes, haz clic dentro de {{ui:workspace.controls}} en {{ui:workspace.spaceMouseConnect}} y elige el dispositivo; solo hace falta una vez. A algunos ratones 3D el navegador también los encuentra como un mando de juego: layerling usa entonces el ratón en cuanto mueves la tapa, sin ese clic. Una dirección que va al revés se marca debajo del botón; cada una de las dos formas guarda sus marcas por separado. Los botones adicionales del ratón no se usan.
+
+Más información: [Moverse por la escena](chapter:view-and-workplane#moving-around)
+
 ## IA
 
 ### ¿Cuál es la forma más fácil de configurar una IA?

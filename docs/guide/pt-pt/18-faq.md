@@ -94,6 +94,12 @@ Porque a vista 3D não é suficientemente alta para uma só coluna; em duas, nen
 
 Mais informações: [A barra de vistas](chapter:view-and-workplane#the-view-bar)
 
+### O meu rato 3D não é reconhecido ou roda ao contrário. O que posso fazer?
+
+No Chrome ou no Edge, abre as definições, clica em {{ui:workspace.spaceMouseConnect}} em {{ui:workspace.controls}} e escolhe o dispositivo; só é necessário fazê-lo uma vez. Alguns ratos 3D também são reconhecidos pelo navegador como comandos de jogo: nesse caso, o layerling passa a usar o rato assim que moves o manípulo, sem esse clique. Uma direção invertida assinala-se por baixo do botão; cada uma das duas formas guarda as suas marcações à parte. Os botões adicionais do rato não são usados.
+
+Mais informações: [Navegar pela cena](chapter:view-and-workplane#moving-around)
+
 ## IA
 
 ### Qual é a forma mais fácil de configurar uma IA?

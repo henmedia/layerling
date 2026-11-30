@@ -185,22 +185,49 @@ function softValues(entry, level) {
   let total = 0
   for (let k = -reach; k <= reach; k++) total += kernel[k + reach] = Math.exp(-(k * k) / (2 * sigma * sigma))
   for (let k = 0; k < kernel.length; k++) kernel[k] /= total
-  const wrap = (i) => ((i % n) + n) % n
-  const across = new Float32Array(n * n)
-  for (let y = 0; y < n; y++) {
-    for (let x = 0; x < n; x++) {
-      let sum = 0
-      for (let k = -reach; k <= reach; k++) sum += kernel[k + reach] * raw[y * n + wrap(x + k)]
-      across[y * n + x] = sum
+  // One row or column of the tile at a time, laid out with `reach` points more at both ends (the tile repeats): the sums
+  // then read straight along it, without wrapping an index per point. Every sum adds the same products in the same
+  // order as one written point by point (from -reach to reach), so the numbers are the same to the last bit; four
+  // neighbouring sums run side by side only because each of them has to wait for its own last addition.
+  const taps = kernel.length
+  const from = new Int32Array(n + 2 * reach)
+  for (let j = 0; j < from.length; j++) from[j] = (((j - reach) % n) + n) % n
+  const line = new Float64Array(n + 2 * reach)
+  const sums = new Float64Array(n)
+  const soften = () => {
+    let x = 0
+    for (; x + 4 <= n; x += 4) {
+      let a = 0, b = 0, c = 0, d = 0
+      for (let k = 0; k < taps; k++) {
+        const w = kernel[k], j = x + k
+        a += w * line[j]
+        b += w * line[j + 1]
+        c += w * line[j + 2]
+        d += w * line[j + 3]
+      }
+      sums[x] = a
+      sums[x + 1] = b
+      sums[x + 2] = c
+      sums[x + 3] = d
+    }
+    for (; x < n; x++) {
+      let a = 0
+      for (let k = 0; k < taps; k++) a += kernel[k] * line[x + k]
+      sums[x] = a
     }
   }
-  out = new Float32Array(n * n)
+  const across = new Float32Array(n * n)
   for (let y = 0; y < n; y++) {
-    for (let x = 0; x < n; x++) {
-      let sum = 0
-      for (let k = -reach; k <= reach; k++) sum += kernel[k + reach] * across[wrap(y + k) * n + x]
-      out[y * n + x] = sum
-    }
+    const row = y * n
+    for (let j = 0; j < line.length; j++) line[j] = raw[row + from[j]]
+    soften()
+    for (let x = 0; x < n; x++) across[row + x] = sums[x]
+  }
+  out = new Float32Array(n * n)
+  for (let x = 0; x < n; x++) {
+    for (let j = 0; j < line.length; j++) line[j] = across[from[j] * n + x]
+    soften()
+    for (let y = 0; y < n; y++) out[y * n + x] = sums[y]
   }
   levels[level] = out
   return out

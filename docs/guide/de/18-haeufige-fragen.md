@@ -94,6 +94,12 @@ Weil die 3D-Ansicht für eine Spalte nicht hoch genug ist; in zwei Spalten rutsc
 
 Mehr dazu: [Die Ansichtsleiste](chapter:ansicht-und-arbeitsebene#die-ansichtsleiste)
 
+### Meine 3D-Maus wird nicht erkannt oder dreht falsch herum. Was kann ich tun?
+
+Klicke in Chrome oder Edge in den Einstellungen unter {{ui:workspace.controls}} auf {{ui:workspace.spaceMouseConnect}} und wähle das Gerät; das ist nur einmal nötig. Manche 3D-Mäuse findet der Browser auch als Spielcontroller: Dann nimmt layerling die Maus auf, sobald du die Kappe bewegst, ohne diesen Klick. Eine verkehrte Richtung hakst du unter dem Knopf an; beide Wege merken sich ihre Haken getrennt. Die Zusatztasten der Maus werden nicht ausgewertet.
+
+Mehr dazu: [Sich bewegen](chapter:ansicht-und-arbeitsebene#sich-bewegen)
+
 ## KI
 
 ### Wie richte ich eine KI am einfachsten ein?

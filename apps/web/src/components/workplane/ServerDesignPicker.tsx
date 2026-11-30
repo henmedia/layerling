@@ -22,6 +22,8 @@ export function ServerDesignPicker({ onInsertFile }: { onInsertFile: (file: File
       if (!current) return;
       setListing(result);
       setFailed(result === null);
+    }).catch(() => {
+      if (current) setFailed(true);
     });
     return () => {
       current = false;
@@ -30,10 +32,16 @@ export function ServerDesignPicker({ onInsertFile }: { onInsertFile: (file: File
 
   const insert = async (fileName: string) => {
     setBusy(true);
-    const file = await fetchServerDesignFile(path, fileName);
-    if (file) await onInsertFile(file);
-    else setFailed(true);
-    setBusy(false);
+    // Whatever goes wrong on the way, the designs can be clicked again.
+    try {
+      const file = await fetchServerDesignFile(path, fileName);
+      if (file) await onInsertFile(file);
+      else setFailed(true);
+    } catch {
+      setFailed(true);
+    } finally {
+      setBusy(false);
+    }
   };
 
   return (

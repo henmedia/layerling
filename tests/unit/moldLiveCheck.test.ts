@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import Module from "manifold-3d";
 import {
-  MOLD_DEFAULTS, MOLD_SHEET_OPTIONS, moldForSolid, moldSheetForOptions, normalizeMoldOptions,
+  MOLD_DEFAULTS, MOLD_SHEET_SETTINGS, moldForSolid, moldSheetFor, normalizeMoldOptions,
   type MoldFigures, type MoldOptions, type MoldRatingMemo,
 } from "@/lib/moldTool";
 
@@ -99,7 +99,7 @@ describe("the ratings kept between two checks of a mold", () => {
 
 describe("the mixing sheet without a check", () => {
   it("names the settings that change nothing of the mold", () => {
-    expect([...MOLD_SHEET_OPTIONS].sort()).toEqual(["allowance", "density", "mixA", "mixB", "price"]);
+    expect([...MOLD_SHEET_SETTINGS].sort()).toEqual(["allowance", "density", "mixA", "mixB", "price"]);
   });
 
   it("gives the sheet and the weight a check with the new settings would give", async () => {
@@ -110,7 +110,7 @@ describe("the mixing sheet without a check", () => {
         const figures: MoldFigures = { volume: before.volume, mix: before.mix ?? null, warnings: before.warnings };
         const now = normalizeMoldOptions({ ...MOLD_DEFAULTS, kind, density: 1.6, allowance: 25, mixA: 100, mixB: 70, price: 32 });
         const after = check(kernel, body, now, keep);
-        const sheet = moldSheetForOptions(figures, before.analysis, now);
+        const sheet = moldSheetFor(before.analysis ?? null, figures, now);
         expect(sheet.figures?.mix?.material).toBe(after.mix?.material);
         for (const field of ["volume", "totalG", "aG", "bG", "cost", "allowance"] as const) expect(sheet.figures?.mix?.[field], `${kind} ${field}`).toBeCloseTo(after.mix?.[field] as number, 6);
         expect(sheet.figures?.warnings).toBe(figures.warnings);
@@ -120,7 +120,7 @@ describe("the mixing sheet without a check", () => {
         expect(after.volume).toBeCloseTo(before.volume, 9);
         expect(after.analysis?.ratings).toEqual(before.analysis?.ratings);
       }
-      expect(moldSheetForOptions(null, null, MOLD_DEFAULTS)).toEqual({ figures: null, analysis: null });
+      expect(moldSheetFor(null, null, normalizeMoldOptions(MOLD_DEFAULTS))).toEqual({ figures: null, analysis: null });
     });
   });
 });

@@ -755,9 +755,23 @@ async function renameProjectFile(root: string, folder: string, requestedName: st
     if (expectedRevision !== currentRevision) {
       throw new RequestFailure("The shared project changed after you loaded it. Refresh the shared projects list and try again.", 409, { currentRevision });
     }
-    newLock = await acquireLock(newPath);
-    if (await fs.stat(newPath).then(() => true, () => false)) {
-      throw new RequestFailure("A project of that name is already in this folder", 409);
+    // Only the spelling changes ("box" to "Box"): a file system that ignores case finds the file itself under the
+    // new name, and its lock under the new name's lock, and answered "being changed by someone else" every time.
+    // One that minds case may hold a second file of exactly that name, which rename() would overwrite without a
+    // word - so the folder's own listing decides, not the question whether the name is found.
+    let sameFile = false;
+    if (newFileName.toLowerCase() === fileName.toLowerCase()) {
+      if ((await fs.readdir(folder)).includes(newFileName)) {
+        throw new RequestFailure("A project of that name is already in this folder", 409);
+      }
+      // Not listed, yet found: the name is this very file, and the lock held on it covers it.
+      sameFile = await fs.stat(newPath).then(() => true, () => false);
+    }
+    if (!sameFile) {
+      newLock = await acquireLock(newPath);
+      if (await fs.stat(newPath).then(() => true, () => false)) {
+        throw new RequestFailure("A project of that name is already in this folder", 409);
+      }
     }
     await fs.rename(filePath, newPath);
 

@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { drawingInfoText, type DrawingInfo, type DrawingPrintPaper } from "@/lib/drawingInfo";
+import { GridWelder } from "@/lib/gridWeld";
 import { drawingRotation, projectDrawingMeshes, type DrawingMesh, type DrawingPoint, type DrawingPoint3, type DrawingProjection } from "@/lib/drawingProjection";
 
 export type DrawingHole = { center: DrawingPoint; diameter: number };
@@ -55,24 +56,65 @@ export function findDrawingHoles(meshes: readonly DrawingMesh[], rotation: Drawi
   const matrix = drawingRotation(rotation);
   const holes: DrawingHole[] = [];
   for (const mesh of meshes) {
-    const vertices = mesh.vertices.map((p) => new THREE.Vector3(...p).applyMatrix4(matrix).sub(new THREE.Vector3(...center)));
-    const weld = new Map<string, number>();
-    const ids = vertices.map((p, i) => {
-      const key = p.toArray().map((v) => Math.round(v * 100000)).join(",");
-      if (!weld.has(key)) weld.set(key, i);
-      return weld.get(key)!;
-    });
+    // The corners turned into the view and moved to its middle, in flat lists and number for number as
+    // THREE.Vector3.applyMatrix4 and sub give them: a vector per corner and two more per triangle, and a text per
+    // corner to weld them, were most of the time here, three times per drawing and with up to 400,000 triangles.
+    const e = matrix.elements;
+    const count = mesh.vertices.length;
+    const vx = new Float64Array(count);
+    const vy = new Float64Array(count);
+    const vz = new Float64Array(count);
+    for (let i = 0; i < count; i += 1) {
+      const point = mesh.vertices[i]!;
+      const x = point[0], y = point[1], z = point[2];
+      const w = 1 / (e[3]! * x + e[7]! * y + e[11]! * z + e[15]!);
+      vx[i] = (e[0]! * x + e[4]! * y + e[8]! * z + e[12]!) * w - center[0];
+      vy[i] = (e[1]! * x + e[5]! * y + e[9]! * z + e[13]!) * w - center[1];
+      vz[i] = (e[2]! * x + e[6]! * y + e[10]! * z + e[14]!) * w - center[2];
+    }
+    // The upright wall triangles first; a body without any (most bodies seen from most sides) is done here.
+    const wallFaces: number[] = [];
+    const wallNormals: THREE.Vector3[] = [];
+    const wallMidpoints: THREE.Vector3[] = [];
+    for (let f = 0; f < mesh.faces.length; f += 1) {
+      const face = mesh.faces[f]!;
+      const ia = face[0], ib = face[1], ic = face[2];
+      const ux = vx[ib]! - vx[ia]!, uy = vy[ib]! - vy[ia]!, uz = vz[ib]! - vz[ia]!;
+      const wx = vx[ic]! - vx[ia]!, wy = vy[ic]! - vy[ia]!, wz = vz[ic]! - vz[ia]!;
+      const nx = uy * wz - uz * wy, ny = uz * wx - ux * wz, nz = ux * wy - uy * wx;
+      const lengthSq = nx * nx + ny * ny + nz * nz;
+      if (lengthSq < 1e-18) continue;
+      const scale = 1 / (Math.sqrt(lengthSq) || 1);
+      if (Math.abs(nz * scale) > 1e-5) continue;
+      wallFaces.push(f);
+      wallNormals.push(new THREE.Vector3(nx * scale, ny * scale, nz * scale));
+      wallMidpoints.push(new THREE.Vector3((vx[ia]! + vx[ib]! + vx[ic]!) * (1 / 3), (vy[ia]! + vy[ib]! + vy[ic]!) * (1 / 3), (vz[ia]! + vz[ib]! + vz[ic]!) * (1 / 3)));
+    }
+    if (wallFaces.length === 0) continue;
+    // Corners at the same place (to 1/100000 mm) are one: the first of them, counted over all corners of the mesh.
+    const welder = new GridWelder(count);
+    const firstOf: number[] = [];
+    const ids = new Int32Array(count);
+    for (let i = 0; i < count; i += 1) {
+      const id = welder.id(Math.round(vx[i]! * 100000), Math.round(vy[i]! * 100000), Math.round(vz[i]! * 100000));
+      if (welder.added) firstOf.push(i);
+      ids[i] = firstOf[id]!;
+    }
+    const corner = new Map<number, THREE.Vector3>();
+    const vertices = (id: number) => {
+      let point = corner.get(id);
+      if (!point) {
+        point = new THREE.Vector3(vx[id], vy[id], vz[id]);
+        corner.set(id, point);
+      }
+      return point;
+    };
     const walls: { ids: number[]; normal: THREE.Vector3; midpoint: THREE.Vector3 }[] = [];
     const adjacent = new Map<number, number[]>();
-    mesh.faces.forEach((face) => {
-      const [a, b, c] = face.map((i) => vertices[i]!);
-      const normal = b.clone().sub(a).cross(c.clone().sub(a));
-      if (normal.lengthSq() < 1e-18) return;
-      normal.normalize();
-      if (Math.abs(normal.z) > 1e-5) return;
-      const index = walls.length;
-      const faceIds = face.map((i) => ids[i]!);
-      walls.push({ ids: faceIds, normal, midpoint: a.clone().add(b).add(c).multiplyScalar(1 / 3) });
+    wallFaces.forEach((f, index) => {
+      const face = mesh.faces[f]!;
+      const faceIds = [ids[face[0]]!, ids[face[1]]!, ids[face[2]]!];
+      walls.push({ ids: faceIds, normal: wallNormals[index]!, midpoint: wallMidpoints[index]! });
       faceIds.forEach((id) => { const list = adjacent.get(id) ?? []; list.push(index); adjacent.set(id, list); });
     });
     const visited = new Set<number>();
@@ -86,7 +128,7 @@ export function findDrawingHoles(meshes: readonly DrawingMesh[], rotation: Drawi
       }
       const points = new Map<string, THREE.Vector3>();
       component.forEach((i) => walls[i]!.ids.forEach((id) => {
-        const p = vertices[id]!;
+        const p = vertices(id);
         points.set(`${Math.round(p.x * 100000)},${Math.round(p.y * 100000)}`, p);
       }));
       const ring = [...points.values()];

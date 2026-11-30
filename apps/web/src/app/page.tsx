@@ -79,7 +79,7 @@ import {
 } from "@/lib/placementWorkplane";
 import { dedupeProjectAssets } from "@/lib/projectAssets";
 import { formatFileSize } from "@/lib/formatFileSize";
-import { hydrateProjectShapeState, idleStoredProjectIds, nextProjectRevision, reconcileLoadedProjectShapeCacheEntry, type ImportedMeshResource } from "@/lib/projectShapePersistence";
+import { hydrateProjectShapeState, idleStoredProjectIds, nextProjectRevision, reconcileLoadedProjectShapeCacheEntry, settledProjectSaves, type ImportedMeshResource } from "@/lib/projectShapePersistence";
 import { ToolbarHistoryIcon, ToolbarImportIcon } from "@/components/toolbarIcons";
 import { writeDesignView, writeSavedViews } from "@/lib/designView";
 import { writeSelectionSets } from "@/lib/selectionSets";
@@ -2805,8 +2805,12 @@ export default function Home() {
     const restoredProjects: DashboardProject[] = [];
     // Cards that were here but empty and got their content back from the backup; they keep their place and folder.
     const refilledProjects: DashboardProject[] = [];
-    const restoredEntries: Record<string, ProjectShapeCacheEntry> = {};
     let restoredFolders = designFolders;
+    // Only the folders a restored design is in are made, and the empty folders the backup holds;
+    // a folder of designs that were already here is not.
+    const usedFolders = new Set<string>();
+    const keptFolders = () => restoredFolders.filter((folder) => designFolders.some((existing) => existing.id === folder.id)
+      || [...usedFolders].some((used) => folderTrail(restoredFolders, used).some((onTheWay) => onTheWay.id === folder.id)));
     let failed = 0;
     let alreadyThere = 0;
     // Of those, the ones whose card here is bound to a file on the server: the notice says where they are (#1572).
@@ -2816,7 +2820,27 @@ export default function Home() {
     const toServer = (dashboardSection === "shared" && sharedEnabledRef.current) || newDesignsGoToServer();
     const serverBase = sharedPathRef.current;
     let serverProblem = "";
-    const restoredThumbnails: { projectId: string; image: string; shapes: number }[] = [];
+    // Each design goes on its card as soon as it is stored, with its picture, and is not kept in memory beyond its
+    // turn (#1945): an iPad's Safari ends a page that holds a whole backup's designs at once, and a restore cut off
+    // there left the designs stored but none of them on the list. A design is read from storage when it is opened.
+    const showRestored = async (project: DashboardProject, refilled: boolean, thumbnail: Uint8Array | null | undefined, shapes: number) => {
+      if (refilled) {
+        refilledProjects.push(project);
+        setProjects((current) => current.map((existing) => existing.id === project.id ? project : existing));
+      } else {
+        restoredProjects.push(project);
+        if (project.folderId) usedFolders.add(project.folderId);
+        const mine = new Set(restoredProjects.map((restored) => restored.id));
+        setProjects((current) => [
+          ...current.filter((existing) => mine.has(existing.id) && existing.id !== project.id),
+          project,
+          ...current.filter((existing) => !mine.has(existing.id)),
+        ]);
+        const folders = keptFolders();
+        if (folders.length !== designFolders.length) setDesignFolders(folders);
+      }
+      if (thumbnail) await updateProjectSnapshot({ projectId: project.id, image: pngDataUrl(thumbnail), shapes }).catch(() => undefined);
+    };
     for (let index = 0; index < entries.length; index += 1) {
       setDashboardNotice(t("notice.restoringBackup", { index: index + 1, total: entries.length }));
       try {
@@ -2852,10 +2876,7 @@ export default function Home() {
             if (restored.drawingInfo) writeDesignDrawingInfo(refilled.id, restored.drawingInfo);
             if (restored.cornerRulers) writeCornerRulers(refilled.id, restored.cornerRulers);
             if (restored.tapeMeasurements) writeTape(refilled.id, restored.tapeMeasurements);
-            refilledProjects.push(refilled);
-            restoredEntries[refilled.id] = entry;
-            const thumbnail = design.thumbnail;
-            if (thumbnail) restoredThumbnails.push({ projectId: refilled.id, image: pngDataUrl(thumbnail), shapes: restored.shapes.length });
+            await showRestored(refilled, true, design.thumbnail, restored.shapes.length);
             continue;
           }
           if (backupDesignAlreadyThere(projects.filter((project) => !project.sharedProject), { name: restoredName, createdAt: restored.createdAt })) alreadyThere += 1;
@@ -2894,23 +2915,11 @@ export default function Home() {
         if (restored.drawingInfo) writeDesignDrawingInfo(project.id, restored.drawingInfo);
         if (restored.cornerRulers) writeCornerRulers(project.id, restored.cornerRulers);
         if (restored.tapeMeasurements) writeTape(project.id, restored.tapeMeasurements);
-        restoredProjects.push(project);
-        restoredEntries[project.id] = entry;
-        if (thumbnail) restoredThumbnails.push({ projectId: project.id, image: pngDataUrl(thumbnail), shapes: restored.shapes.length });
+        await showRestored(project, false, thumbnail, restored.shapes.length);
       } catch {
         failed += 1;
       }
     }
-    setProjectShapesById((current) => ({ ...current, ...restoredEntries }));
-    setProjects((current) => [
-      ...restoredProjects,
-      ...current.map((project) => refilledProjects.find((refilled) => refilled.id === project.id) ?? project),
-    ]);
-    // The pictures the backup holds go back on their cards; a design without one gets it when opened.
-    for (const snapshot of restoredThumbnails) await updateProjectSnapshot(snapshot).catch(() => undefined);
-    // Only the folders a restored design is in are made, and the empty folders the backup holds;
-    // a folder of designs that were already here is not.
-    const usedFolders = new Set(restoredProjects.map((project) => project.folderId).filter(Boolean) as string[]);
     for (const path of emptyFolderPaths) {
       if (toServer) {
         await storeFolderPath(serverBase, path);
@@ -2921,9 +2930,8 @@ export default function Home() {
       if (placed.folderId) usedFolders.add(placed.folderId);
     }
     if (toServer) void refreshSharedProjects();
-    const keptFolders = restoredFolders.filter((folder) => designFolders.some((existing) => existing.id === folder.id)
-      || [...usedFolders].some((used) => folderTrail(restoredFolders, used).some((onTheWay) => onTheWay.id === folder.id)));
-    if (keptFolders.length !== designFolders.length) setDesignFolders(keptFolders);
+    const folders = keptFolders();
+    if (folders.length !== designFolders.length) setDesignFolders(folders);
     const onServerNote = onServer > 0 ? ` ${t("notice.backupOnServerToo", { count: onServer })}` : "";
     const restoredCount = restoredProjects.length + refilledProjects.length;
     if (restoredCount === 0 && failed === 0 && alreadyThere + onServer > 0) {
@@ -3072,11 +3080,14 @@ export default function Home() {
     deleted.forEach((project) => {
       const projectId = project.id;
       if (!STATIC_EXPORT_BUILD) {
-        void fetch(`/api/project-thumbnail?projectId=${encodeURIComponent(projectId)}`, { method: "DELETE" });
+        void fetch(`/api/project-thumbnail?projectId=${encodeURIComponent(projectId)}`, { method: "DELETE" }).catch(() => undefined);
       }
       knownDesignThumbnails.delete(projectId);
       void deleteDesignThumbnail(projectId);
-      void deleteProjectShapes(projectId)
+      // The last save on the way out may still be writing; removing first would let it bring the design back, and
+      // the next visit would find it as a design without a card and put it on the start page again.
+      void settledProjectSaves(projectShapeSaveQueuesRef.current, projectId)
+        .then(() => deleteProjectShapes(projectId))
         .then(() => deleteHiddenCopies(project, remainingIds))
         .catch(() => {
           setDashboardNotice(t("notice.projectShapesDeleteFailed"));

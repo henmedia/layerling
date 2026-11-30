@@ -76,4 +76,20 @@ describe("points that lie almost on each other (Discussion #1648)", () => {
     const base = prepareSurfaceBase(revolved(rows));
     expect(base.vertices.length / 3).toBe(6 * 48 + 2);
   });
+
+  it("takes a point within reach of two kept points to the older one", () => {
+    // Three triangles whose first corners lie in one cell of the weld (0.02 mm): the first and the second too far
+    // apart to be one (0.031 mm), the third within reach of both (0.016 mm). The cell's points are gone through from
+    // the oldest on, so it goes to the first; the chain that holds them now must keep that order.
+    const base = prepareSurfaceBase(Float64Array.from([
+      0.001, 0.001, 0.001, 10, 0, 0, 0, 10, 0,
+      0.019, 0.019, 0.019, -10, 0.5, 0, 0.5, -10, 0,
+      0.01, 0.01, 0.01, 0.3, 0.4, 10, -9, -9, 3,
+    ]));
+    expect(base.vertices.length / 3).toBe(8);
+    expect(Array.from(base.indices)).toEqual([0, 1, 2, 3, 4, 5, 0, 6, 7]);
+    expect(Array.from(base.vertices.slice(0, 3))).toEqual([0.001, 0.001, 0.001]);
+    // The lists are as long as what they hold, nothing of the longer working list behind them.
+    expect(base.vertices.buffer.byteLength).toBe(8 * 3 * 8);
+  });
 });

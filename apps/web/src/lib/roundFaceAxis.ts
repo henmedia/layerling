@@ -1,3 +1,5 @@
+import { cornerTriangles, type CornerTriangles } from "@/lib/cornerTriangles";
+
 type Vec = { x: number; y: number; z: number };
 
 /** The axis of a round face: a point on it (half way along the face), its direction and the radius. */
@@ -26,7 +28,14 @@ const SAME_FACET = Math.cos((1 * Math.PI) / 180);
 export function roundFaceTriangles(positions: ArrayLike<number>, hitTriangle: number): { triangles: number[]; axis: RoundFaceAxis } | null {
   const triangleCount = Math.floor(positions.length / 9);
   if (hitTriangle < 0 || hitTriangle >= triangleCount) return null;
+  return roundFaceFromGraph(roundFaceGraph(positions), positions, hitTriangle);
+}
 
+/** What every search for a round face on the same triangles needs: their normals, their areas and which meet at each corner. */
+type RoundFaceGraph = { normals: Float64Array; areas: Float64Array; corners: CornerTriangles };
+
+function roundFaceGraph(positions: ArrayLike<number>): RoundFaceGraph {
+  const triangleCount = Math.floor(positions.length / 9);
   const normals = new Float64Array(triangleCount * 3);
   const areas = new Float64Array(triangleCount);
   let extent = 1;
@@ -57,89 +66,144 @@ export function roundFaceTriangles(positions: ArrayLike<number>, hitTriangle: nu
       }
     }
   }
-  if (!(areas[hitTriangle] > 0)) return null;
   extent = Math.max(extent, high[0] - low[0], high[1] - low[1], high[2] - low[2]);
   // Corners closer than this count as one; the mesh stores float32 positions.
   const weld = extent * 1e-6;
-  const cornerKey = (triangle: number, corner: number) => {
-    const o = triangle * 9 + corner * 3;
-    return `${Math.round(positions[o] / weld)},${Math.round(positions[o + 1] / weld)},${Math.round(positions[o + 2] / weld)}`;
-  };
-  const trianglesAtCorner = new Map<string, number[]>();
-  for (let triangle = 0; triangle < triangleCount; triangle += 1) {
-    if (!(areas[triangle] > 0)) continue;
-    for (let corner = 0; corner < 3; corner += 1) {
-      const key = cornerKey(triangle, corner);
-      const list = trianglesAtCorner.get(key);
-      if (list) list.push(triangle);
-      else trianglesAtCorner.set(key, [triangle]);
-    }
-  }
-  const neighbours = (triangle: number) => {
-    const found = new Set<number>();
-    for (let corner = 0; corner < 3; corner += 1) {
-      trianglesAtCorner.get(cornerKey(triangle, corner))?.forEach((other) => { if (other !== triangle) found.add(other); });
-    }
-    return found;
-  };
+  return { normals, areas, corners: cornerTriangles(positions, triangleCount, weld, (triangle) => areas[triangle] > 0) };
+}
+
+/** Normals as good as the same: the triangles of one flat face, whatever the last bits of their normals say. */
+const ONE_PLANE = 1 - 1e-10;
+/** Neighbours that turn this nearly alike are equally good first guesses of the axis; which one is met first depends on the triangle the search started on. */
+const SEED_TIE = 1e-9;
+
+/** The list the floods of one search mark their triangles in, used again from try to try: `mark[triangle] === stamp` is "seen in this flood". */
+type FloodMarks = { mark: Int32Array; stamp: number };
+
+/**
+ * roundFaceTriangles on a graph made once: the facets nearest a point are tried one after the other on the same triangles.
+ *
+ * The neighbours of a triangle are read straight from the lists of the graph, in the order a Set of them had (a triangle
+ * met twice changes nothing), and what a flood has seen is marked in one list of numbers; a Set per triangle and one per
+ * flood took most of the time on a large flat face.
+ *
+ * `flatMiss`, when given, is told the triangles of a flat face no triangle of which leads to a round face, so a search
+ * by a point need not flood that face again from each of its triangles. That is said only when it holds whichever
+ * triangle the search starts on: the strip is one plane (ONE_PLANE, not merely SAME_FACET, which a slow curve passes
+ * step by step), and either no neighbour turns little enough to begin a round face, or every neighbour that could be
+ * taken for the first guess - which of several equally good ones is taken depends on where the search starts - fails.
+ */
+function roundFaceFromGraph(graph: RoundFaceGraph, positions: ArrayLike<number>, hitTriangle: number, marks?: FloodMarks, flatMiss?: { strip: number[] | null }): { triangles: number[]; axis: RoundFaceAxis } | null {
+  const { normals, areas } = graph;
+  if (!(areas[hitTriangle] > 0)) return null;
+  const { cornerId, start, around } = graph.corners;
+  const seen = marks ?? { mark: new Int32Array(areas.length), stamp: 0 };
+  const mark = seen.mark;
   const dot = (a: number, b: number) =>
     normals[a * 3] * normals[b * 3] + normals[a * 3 + 1] * normals[b * 3 + 1] + normals[a * 3 + 2] * normals[b * 3 + 2];
 
   // The first guess of the axis comes from the neighbour that turns least, so a
   // chamfer at the rim (a bigger turn) does not set it.
-  const strip = new Set<number>([hitTriangle]);
+  let stamp = (seen.stamp += 1);
+  const strip = [hitTriangle];
+  mark[hitTriangle] = stamp;
+  let onePlane = true;
   const stripQueue = [hitTriangle];
   while (stripQueue.length) {
     const triangle = stripQueue.pop() as number;
-    neighbours(triangle).forEach((other) => {
-      if (!strip.has(other) && dot(other, hitTriangle) >= SAME_FACET) {
-        strip.add(other);
+    for (let corner = 0; corner < 3; corner += 1) {
+      const id = cornerId[triangle * 3 + corner];
+      for (let at = start[id]; at < start[id + 1]; at += 1) {
+        const other = around[at];
+        if (mark[other] === stamp) continue;
+        const turn = dot(other, hitTriangle);
+        if (turn < SAME_FACET) continue;
+        if (turn < ONE_PLANE) onePlane = false;
+        mark[other] = stamp;
+        strip.push(other);
         stripQueue.push(other);
       }
-    });
+    }
   }
   let seed = -1;
   let seedDot = -Infinity;
-  strip.forEach((triangle) => {
-    neighbours(triangle).forEach((other) => {
-      const turn = dot(other, hitTriangle);
-      if (turn < SAME_FACET && turn >= MAX_FACET_TURN && turn > seedDot) {
-        seed = other;
-        seedDot = turn;
+  for (const triangle of strip) {
+    for (let corner = 0; corner < 3; corner += 1) {
+      const id = cornerId[triangle * 3 + corner];
+      for (let at = start[id]; at < start[id + 1]; at += 1) {
+        const other = around[at];
+        const turn = dot(other, hitTriangle);
+        if (turn < SAME_FACET && turn >= MAX_FACET_TURN && turn > seedDot) {
+          seed = other;
+          seedDot = turn;
+        }
       }
-    });
-  });
-  if (seed < 0) return null;
-  let axis = normalize(cross(normalAt(normals, hitTriangle), normalAt(normals, seed)));
-  if (!axis) return null;
+    }
+  }
+  if (seed < 0) {
+    if (flatMiss && onePlane) flatMiss.strip = strip;
+    return null;
+  }
 
   const grow = (direction: Vec) => {
     const square = (triangle: number) => Math.abs(normals[triangle * 3] * direction.x + normals[triangle * 3 + 1] * direction.y + normals[triangle * 3 + 2] * direction.z) <= MAX_AXIS_LEAN;
-    const region = new Set<number>([hitTriangle]);
+    stamp = seen.stamp += 1;
+    const region = [hitTriangle];
+    mark[hitTriangle] = stamp;
     const queue = [hitTriangle];
     while (queue.length) {
       const triangle = queue.pop() as number;
-      neighbours(triangle).forEach((other) => {
-        if (region.has(other) || dot(other, triangle) < MAX_FACET_TURN || !square(other)) return;
-        region.add(other);
-        queue.push(other);
-      });
+      for (let corner = 0; corner < 3; corner += 1) {
+        const id = cornerId[triangle * 3 + corner];
+        for (let at = start[id]; at < start[id + 1]; at += 1) {
+          const other = around[at];
+          if (mark[other] === stamp || dot(other, triangle) < MAX_FACET_TURN || !square(other)) continue;
+          mark[other] = stamp;
+          region.push(other);
+          queue.push(other);
+        }
+      }
     }
-    return [...region];
+    return region;
   };
 
-  // Grow, refit the direction from every normal of the face, grow again with it.
-  let triangles = grow(axis);
-  for (let pass = 0; pass < 2; pass += 1) {
-    const refined = leastNormalDirection(normals, areas, triangles, axis);
-    if (!refined) return null;
-    axis = refined;
-    triangles = grow(axis);
+  const fromSeed = (first: number) => {
+    let axis = normalize(cross(normalAt(normals, hitTriangle), normalAt(normals, first)));
+    if (!axis) return null;
+    // Grow, refit the direction from every normal of the face, grow again with it.
+    let triangles = grow(axis);
+    for (let pass = 0; pass < 2; pass += 1) {
+      const refined = leastNormalDirection(normals, areas, triangles, axis);
+      if (!refined) return null;
+      axis = refined;
+      triangles = grow(axis);
+    }
+    const circle = fitCircle(positions, triangles, axis);
+    if (!circle) return null;
+    if (widestFacetSpan(positions, normals, triangles, circle) > MAX_FACET_SPAN) return null;
+    return { triangles, axis: circle };
+  };
+
+  const found = fromSeed(seed);
+  if (found || !flatMiss || !onePlane) return found;
+  // A flat face that failed with this first guess. Started on another of its triangles, the search may meet another
+  // neighbour first that turns just as little - the chamfer on another side - and that one may lead somewhere.
+  const failed = [seed];
+  for (const triangle of strip) {
+    for (let corner = 0; corner < 3; corner += 1) {
+      const id = cornerId[triangle * 3 + corner];
+      for (let at = start[id]; at < start[id + 1]; at += 1) {
+        const other = around[at];
+        const turn = dot(other, hitTriangle);
+        if (turn >= SAME_FACET || turn < seedDot - SEED_TIE) continue;
+        if (failed.some((tried) => dot(tried, other) >= ONE_PLANE)) continue;
+        if (fromSeed(other)) return null;
+        failed.push(other);
+      }
+    }
   }
-  const circle = fitCircle(positions, triangles, axis);
-  if (!circle) return null;
-  if (widestFacetSpan(positions, normals, triangles, circle) > MAX_FACET_SPAN) return null;
-  return { triangles, axis: circle };
+  flatMiss.strip = strip;
+  return null;
 }
 
 /**
@@ -353,14 +417,22 @@ export function roundFaceNear(mesh: { vertices: readonly (readonly number[])[]; 
     return { triangle, distance: cx * cx + cy * cy + cz * cz };
   });
   distances.sort((a, b) => a.distance - b.distance);
-  const tried = new Set<number>();
+  const tried = new Uint8Array(mesh.faces.length);
+  // Normals and neighbours once for all the tries: each try built them anew, up to 400 times over the whole mesh.
+  const graph = roundFaceGraph(positions);
+  const marks: FloodMarks = { mark: new Int32Array(mesh.faces.length), stamp: 0 };
+  const flatMiss: { strip: number[] | null } = { strip: null };
   for (const { triangle } of distances.slice(0, NEAR_TRIES)) {
-    if (tried.has(triangle)) continue;
-    const round = roundFaceTriangles(positions, triangle);
+    if (tried[triangle]) continue;
+    flatMiss.strip = null;
+    const round = roundFaceFromGraph(graph, positions, triangle, marks, flatMiss);
     // Only a round face the point belongs to: on its wall, inside it or on its axis, not one across the part.
     if (round && distanceToAxis(round.axis, point) <= round.axis.radius + Math.max(1, round.axis.radius * 0.5)) return round.axis;
-    round?.triangles.forEach((member) => tried.add(member));
-    tried.add(triangle);
+    round?.triangles.forEach((member) => { tried[member] = 1; });
+    // A flat face that leads nowhere from any of its triangles: a point on a large one flooded it for each of the 400 tries.
+    const missed = flatMiss.strip as number[] | null;
+    if (missed) for (const member of missed) tried[member] = 1;
+    tried[triangle] = 1;
   }
   return null;
 }

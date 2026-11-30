@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { changesLockedOutline, setSketchPointsLocked, sketchLockState } from "@/lib/sketchLock";
+import { changesLockedOutline, setSketchPointsLocked, sketchLockState, withoutDanglingSegments } from "@/lib/sketchLock";
 import { resizeSketchPoints, resizeSketchPointsToSize, type SelectionBounds } from "@/lib/sketchSelectionResize";
 import type { SketchProfile } from "@/types/layerling";
 
@@ -69,5 +69,18 @@ describe("keeping the proportions of a sketch selection (#653)", () => {
   it("scales a typed size both ways while the proportions are kept", () => {
     expect(extent(resizeSketchPointsToSize(points, bounds, "x", 15))).toMatchObject({ width: 15, depth: 10 });
     expect(extent(resizeSketchPointsToSize(points, bounds, "z", 4, true))).toMatchObject({ width: 4, depth: 4 });
+  });
+});
+
+describe("lines without their points (#2259)", () => {
+  it("leaves a whole sketch as it is", () => {
+    expect(withoutDanglingSegments(square)).toBe(square);
+  });
+
+  it("drops a line whose start or end the sketch does not have, and nothing else", () => {
+    const broken = { ...square, segments: [...square.segments, { id: "xa", startId: "gone", endId: "a" }, { id: "ay", startId: "a", endId: "lost" }] };
+    const mended = withoutDanglingSegments(broken);
+    expect(mended.segments).toEqual(square.segments);
+    expect(mended.points).toBe(square.points);
   });
 });

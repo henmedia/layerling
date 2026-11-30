@@ -8272,7 +8272,8 @@ export function applySurfaceTexture(positions: ArrayLike<number>, settings: unkn
 /** A result as a flat list of triangles (nine numbers each), as an imported mesh keeps it. */
 export function surfaceTexturePositions(result: Pick<SurfaceTextureResult, "vertices" | "indices">) {
   const { vertices, indices } = result;
-  const out = new Array<number>(indices.length * 3);
+  // Written straight into the list that goes to the page: a plain list first cost a second copy of every corner.
+  const out = new Float64Array(indices.length * 3);
   for (let t = 0; t < indices.length; t += 1) {
     const s = indices[t] * 3;
     out[t * 3] = vertices[s];

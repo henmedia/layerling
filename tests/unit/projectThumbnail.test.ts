@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   projectThumbnailDimensions,
   projectThumbnailSceneChanged,
+  viewCanBePictured,
 } from "@/lib/projectThumbnail";
 
 describe("project thumbnails", () => {
@@ -17,5 +18,14 @@ describe("project thumbnails", () => {
     expect(projectThumbnailSceneChanged(original, original)).toBe(false);
     expect(projectThumbnailSceneChanged(original, { ...original, fingerprint: "scene-b" })).toBe(true);
     expect(projectThumbnailSceneChanged(original, { projectId: "project-2", fingerprint: "scene-b" })).toBe(false);
+  });
+
+  it("takes no picture of a hidden view shrunk to one pixel (Discussion #2264)", () => {
+    expect(viewCanBePictured(1280, 720, 2560, 1440)).toBe(true);
+    // Behind the start page: display none, no layout size, a drawing buffer of one pixel.
+    expect(viewCanBePictured(0, 0, 1, 1)).toBe(false);
+    expect(viewCanBePictured(1280, 720, 1, 1)).toBe(false);
+    expect(viewCanBePictured(0, 0, 2560, 1440)).toBe(false);
+    expect(viewCanBePictured(Number.NaN, 720, 2560, 1440)).toBe(false);
   });
 });
