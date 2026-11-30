@@ -10,6 +10,14 @@ export function releaseNotesUrl(sourceCodeUrl: string = SOURCE_CODE_URL) {
   return `${sourceCodeUrl.replace(/\/+$/, "")}/releases`;
 }
 
+/**
+ * Whether this layerling runs on the computer it is shown on: a copy started with "Start layerling" or npm run dev.
+ * Such a copy updates itself when it starts again, so a download from the release notes is no use there.
+ */
+export function runsOnThisComputer(hostname: string = typeof window === "undefined" ? "" : window.location.hostname) {
+  return ["localhost", "127.0.0.1", "[::1]"].includes(hostname);
+}
+
 export type Semver = {
   major: number;
   minor: number;

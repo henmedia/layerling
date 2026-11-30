@@ -52,6 +52,8 @@ summary: 在場景中移動、正對著觀察，以及把新形狀放到任何�
 
 列最頂端的小箭頭可在它擋住畫面時將它收起。拖曳同一個按鈕，可以把列移到編輯器中的任意位置，在草圖中也可以；按兩下可讓它回到原位。旋轉草圖的 3D 預覽也可以這樣拖曳其標題來移動。
 
+當檢視的高度放不下一欄檢視列時，它會排成兩欄，這樣沒有按鈕會落到下緣之外。控制項越大（{{ui:workspace.toolbarSize}}）需要的高度越多；開啟 {{ui:workspace.measureBar}} 後，檢視列少三個按鈕，在較矮的檢視中也能維持一欄。
+
 設計會以你離開時的樣子開啟：檢視的角度、縮放與位置會隨設計儲存在這個瀏覽器中，因此你可以從停下的地方繼續，即使回過首頁或關閉過頁面也一樣。儲存的檔案（.lyl）會一併帶上檢視，所以在其他地方開啟時也是這個視角。檢視不屬於復原歷史。
 
 每個設計中還可以儲存四個自己的檢視。[[Shift]]+[[7]]、[[Shift]]+[[8]]、[[Shift]]+[[9]] 或 [[Shift]]+[[0]] 會將目前檢視原樣儲存到該鍵下——包括角度、位置、縮放，以及平面或透視——只按該鍵（[[7]]、[[8]]、[[9]] 或 [[0]]）即可叫回。底部會出現訊息確認儲存；在同一鍵下再次儲存會取代原本的檢視。與上述檢視一樣，儲存的檢視會隨設計留在這個瀏覽器中，並隨儲存的檔案（.lyl）一起帶走，它們同樣不屬於復原歷史。
@@ -153,7 +155,7 @@ X 與 [[Esc]] 會關閉視窗；若正在量測，[[Esc]] 會先結束量測。�
 
 {{ui:workspace.ribbonButtons}} 把你從不使用的群組和按鈕從功能區中移除。按一下群組開啟它的清單：{{ui:workspace.ribbonGroupShown}} 移除整個群組，按鈕旁的勾選框只移除這一個按鈕。{{ui:workspace.ribbonShowAll}} 把一切恢復。沒有按鈕的群組會消失，其他群組隨之前移，一列就能放下更多功能區。
 
-移除的內容只是不在功能區中：命令搜尋（[[Ctrl]]+[[K]]）仍能找到它，它的快速鍵仍能執行它。群組旁邊的箭頭會把它在清單中上移或下移，也就是在功能區中移動；{{ui:workspace.ribbonResetOrder}}會恢復原來的順序。按鈕旁邊的箭頭以同樣方式在其群組內移動它。「說明」始終保留。「形狀」群組可以像其他群組一樣移動和移除；移除後，它的面板仍可從命令搜尋開啟。這個瀏覽器會記住你的選擇，它也會寫入 {{ui:workspace.exportSettings}} 的檔案。它適用於 3D 編輯器；草圖有自己的工具列。
+移除的內容只是不在功能區中：命令搜尋（[[Ctrl]]+[[K]]）仍能找到它，它的快速鍵仍能執行它。群組旁邊的箭頭會把它在清單中上移或下移，也就是在功能區中移動；{{ui:workspace.ribbonResetOrder}}會恢復原來的順序。按鈕旁邊的箭頭以同樣方式在其群組內移動它。「說明」始終保留。「形狀」群組可以像其他群組一樣移動和移除；移除後，它的面板仍可從命令搜尋開啟。這個瀏覽器會記住你的選擇，它也會寫入 {{ui:workspace.exportSettings}} 的檔案。它適用於 3D 編輯器；草圖有自己的工具列。在那裡，只要 {{ui:editor.group.clipboard}} 和 {{ui:editor.group.history}} 在 3D 功能區中位於 {{ui:editor.group.shapes}} 之前，它們就排在最前面；移到 {{ui:editor.group.shapes}} 之後，它們就留在 {{ui:sketch.group.select}} 之後。
 
 群組清單中 {{ui:workspace.ribbonGroupShown}} 下方的 {{ui:workspace.ribbonFold}} 決定視窗放不下所有群組時這個群組怎麼做。{{ui:workspace.ribbonFoldAuto}} 是預設設定：最少用到的群組先摺疊。{{ui:workspace.ribbonFoldAlways}} 讓這個群組即使在寬視窗中也摺疊成一個按鈕，佔用空間很少，又隨手可用。{{ui:workspace.ribbonFoldKeep}} 讓它在其他所有群組之後才摺疊。{{ui:workspace.ribbonResetOrder}} 也會恢復這項選擇。{{ui:editor.section.mirrorPattern}}、{{ui:editor.section.splitShape}}、{{ui:editor.section.edgesWalls}} 與 {{ui:editor.section.surface}} 是四個獨立的群組：每個都可以單獨移動、摺疊和移除。
 

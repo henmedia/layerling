@@ -194,7 +194,7 @@ import { localizedError } from "@/lib/userErrors";
 import { normalizeHexColor } from "@/lib/coloredImport";
 import { displayShapeName, makeShapeFromAsset, renamedShapeName, shapeAssetDefaultDimensions } from "@/lib/shapeCatalog";
 import { cylinderToEllipsePatch } from "@/lib/cylinderToEllipse";
-import { normalizeSurfaceTexture, SURFACE_TEXTURE_AXES, SURFACE_TEXTURE_CAP_EDGES, SURFACE_TEXTURE_CAP_STYLES, SURFACE_TEXTURE_CARBON_WEAVES, SURFACE_TEXTURE_BARK_TYPES, SURFACE_TEXTURE_BRICK_BONDS, SURFACE_TEXTURE_BUMP_GRIDS, SURFACE_TEXTURE_CRACK_STARTS, SURFACE_TEXTURE_CRACK_STYLES, SURFACE_TEXTURE_DEFAULTS, SURFACE_TEXTURE_DETAILS, SURFACE_TEXTURE_DIRECTIONS, SURFACE_TEXTURE_IMAGES, SURFACE_TEXTURE_LIMITS, SURFACE_TEXTURE_MASK_MODES, SURFACE_TEXTURE_PROFILES, SURFACE_TEXTURE_PROJECTIONS, SURFACE_TEXTURE_STARTERS, SURFACE_TEXTURE_TILINGS, SURFACE_TEXTURE_TIMBER_BRACINGS, SURFACE_TEXTURE_WOOD_CUTS, SURFACE_TEXTURE_WOOD_TYPES, surfaceTextureImageTile, type SurfaceTextureFace, type SurfaceTextureMaskMode, type SurfaceTexturePattern, type SurfaceTextureRegion, type SurfaceTextureSettings } from "@/lib/surfaceTexture";
+import { normalizeSurfaceTexture, SURFACE_TEXTURE_AXES, SURFACE_TEXTURE_CAP_EDGES, SURFACE_TEXTURE_CAP_STYLES, SURFACE_TEXTURE_CARBON_WEAVES, SURFACE_TEXTURE_BARK_TYPES, SURFACE_TEXTURE_BRICK_BONDS, SURFACE_TEXTURE_BUMP_GRIDS, SURFACE_TEXTURE_CRACK_STARTS, SURFACE_TEXTURE_TOPO_DEPTH, SURFACE_TEXTURE_TOPO_STYLES, SURFACE_TEXTURE_CRACK_STYLES, SURFACE_TEXTURE_DEFAULTS, SURFACE_TEXTURE_DETAILS, SURFACE_TEXTURE_DIRECTIONS, SURFACE_TEXTURE_IMAGES, SURFACE_TEXTURE_LIMITS, SURFACE_TEXTURE_MASK_MODES, SURFACE_TEXTURE_PROFILES, SURFACE_TEXTURE_PROJECTIONS, SURFACE_TEXTURE_STARTERS, SURFACE_TEXTURE_TILINGS, SURFACE_TEXTURE_SIDING_BOARDS, SURFACE_TEXTURE_TIMBER_BRACINGS, SURFACE_TEXTURE_WOOD_CUTS, SURFACE_TEXTURE_WOOD_TYPES, surfaceTextureImageTile, type SurfaceTextureFace, type SurfaceTextureMaskMode, type SurfaceTexturePattern, type SurfaceTextureRegion, type SurfaceTextureSettings } from "@/lib/surfaceTexture";
 import { SURFACE_TEXTURE_OWN_IMAGE_SIZE, surfaceTextureOwnImage } from "@/lib/surfaceTextureImages";
 import { ownImageOutline, SURFACE_IMAGE_OUTLINE_RASTER } from "@/lib/surfaceImageOutline";
 import { BARK_STARTS, WOOD_RINGS } from "@/lib/surfaceTextureWood";
@@ -500,7 +500,7 @@ import { rememberGroupMulticolor } from "@/lib/groupColorsMemory";
 import { groupCanKeepParts, offersGroupResize } from "@/lib/groupScale";
 import { shapePivotFromWorld, shapePivotWorld } from "@/lib/rotationPivot";
 import { signedDegrees } from "@/lib/geometryRotation";
-import { isPlainMeasure, orientedMeasures, withOrientedMeasures } from "@/lib/orientedMeasures";
+import { isPlainMeasure, measureRuns, orientedMeasures, withOrientedMeasures } from "@/lib/orientedMeasures";
 import { shapeIsTurned } from "@/lib/rotationPivot";
 import { rememberTubeTyped, tubeAfterTyped, tubeInnerDiameter, tubeKeptMeasure, tubeTyped, type TubeMeasure } from "@/lib/tubeDiameters";
 import { WASHER_SIZE_ORDER, isWasherSize, washerSizeFor, washerTubeFields } from "@/lib/washerSizes";
@@ -767,6 +767,8 @@ type RangePropertyConfig = {
   note?: string;
   /** Values the row skips, in millimetres for a length (#1126): one inside goes on to the end it moves towards. */
   gap?: { from: number; to: number };
+  /** The directions of the scene this size runs in ("width length"): the handles of those frame the row (Discussion #2245). */
+  runs?: string;
   onChange: (value: number) => void;
 };
 
@@ -5527,7 +5529,12 @@ function getShapeProperties(shape: WorkplaneShape, onUpdate: ShapeInspectorUpdat
   const oriented = orientedMeasures(shape);
   const printer = printerPresetById(workspace.printer);
   const own = getShapePropertiesWithAppLimits(shape, onUpdate, { ...view, bed: printer ? { width: printer.width, depth: printer.depth } : null });
-  const properties = withOrientedMeasures(own, oriented, MEASURE_LABELS());
+  // Each size says which way it runs now, so the handle that changes it finds its row (Discussion #2245).
+  const properties = withOrientedMeasures(own, oriented, MEASURE_LABELS()).map((property) => {
+    if (property.type && property.type !== "range") return property;
+    const runs = measureRuns(property.id, oriented).join(" ");
+    return runs ? { ...property, runs } : property;
+  });
   if (customLimit === undefined) return properties;
   return properties.map((property) => {
     if (property.type === "text" || property.type === "select") return property;
@@ -7381,12 +7388,14 @@ function TagSideSwitch({ side, hasBack, onChange }: { side: "front" | "back"; ha
  * lines are centred), the capitals' height, how deep the letters are sunk in and, if wanted, a colour that fills them.
  * Without any text the measures are greyed out.
  */
-function TagBackFields({ back, layers, flush, font, workspace, disabled, onChange, onInteractionActiveChange }: {
+function TagBackFields({ back, layers, flush, font, followsTag, workspace, disabled, onChange, onInteractionActiveChange }: {
   back: TagBack | null;
   layers: TextLayer[];
   flush: TagFlush | null;
   /** The name tag's own font; the icon tag's back takes the usual one. */
   font?: string;
+  /** A name tag's back takes the tag's font unless one is picked for the back itself: the list then starts with that choice. */
+  followsTag?: boolean;
   workspace: WorkplaneWorkspaceSettings;
   disabled: boolean;
   onChange: (back: TagBack | null) => void;
@@ -7394,12 +7403,12 @@ function TagBackFields({ back, layers, flush, font, workspace, disabled, onChang
 }) {
   const [draft, setDraft] = useState(back?.text ?? "");
   // What the text, size, depth and fill are once the text is written, kept while the box is empty.
-  const [kept, setKept] = useState({ size: back?.size ?? DEFAULT_BACK_SIZE, depth: back?.depth ?? DEFAULT_BACK_DEPTH, fill: back?.fill });
+  const [kept, setKept] = useState({ size: back?.size ?? DEFAULT_BACK_SIZE, depth: back?.depth ?? DEFAULT_BACK_DEPTH, fill: back?.fill, ownFont: back?.ownFont });
   const timer = useRef<number | null>(null);
   useEffect(() => {
     setDraft(back?.text ?? "");
-    if (back) setKept({ size: back.size, depth: back.depth, fill: back.fill });
-  }, [back?.text, back?.size, back?.depth, back?.fill]); // eslint-disable-line react-hooks/exhaustive-deps
+    if (back) setKept({ size: back.size, depth: back.depth, fill: back.fill, ownFont: back.ownFont });
+  }, [back?.text, back?.size, back?.depth, back?.fill, back?.ownFont]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => () => { if (timer.current !== null) window.clearTimeout(timer.current); }, []);
   const bottomHeight = layers[layers.length - 1]?.height ?? 0;
   const pocket = flush && layers.length > 1 ? flushDepthFor(flush.depth, bottomHeight) : 0;
@@ -7409,7 +7418,7 @@ function TagBackFields({ back, layers, flush, font, workspace, disabled, onChang
       if (back) onChange(null);
       return;
     }
-    const next: TagBack = { text, size: settings.size, depth: settings.depth, ...(font ? { font } : {}), ...(settings.fill ? { fill: settings.fill } : {}) };
+    const next: TagBack = { text, size: settings.size, depth: settings.depth, ...(settings.ownFont ? { font: settings.ownFont, ownFont: settings.ownFont } : font ? { font } : {}), ...(settings.fill ? { fill: settings.fill } : {}) };
     if (back && JSON.stringify({ ...back, font: undefined, clipped: undefined, fitted: undefined }) === JSON.stringify({ ...next, font: undefined, clipped: undefined, fitted: undefined })) return;
     onChange(next);
   };
@@ -7440,6 +7449,11 @@ function TagBackFields({ back, layers, flush, font, workspace, disabled, onChang
     }, 250);
   };
   const empty = !tagBackLines(draft).length;
+  // The font of the back: the tag's own unless another is picked here ("" in the list), shown in the words of the text.
+  const fontProperty = textFontProperty({ font: kept.ownFont ?? (followsTag ? "" : undefined), text: tagBackLines(draft)[0] ?? "" } as WorkplaneShape, (patch) => {
+    if (typeof patch.font === "string") change({ ownFont: patch.font || undefined });
+  });
+  if (followsTag && fontProperty.type === "select") fontProperty.options = [{ value: "", label: t("tagBack.fontSame") }, ...fontProperty.options.filter((option) => option.value !== "")];
   return (
     <div className="tag-back">
         <>
@@ -7460,6 +7474,7 @@ function TagBackFields({ back, layers, flush, font, workspace, disabled, onChang
             />
             <small>{t("tagBack.textHint")}</small>
           </label>
+          <ShapePropertyRows properties={[{ ...fontProperty, id: "tagBackFont", label: t("tagBack.font") }]} workspace={workspace} disabled={disabled || empty} onInteractionActiveChange={onInteractionActiveChange} />
           {back?.clipped && !empty ? <p className="name-tag-hint icon-tag-card-error" role="alert">{t("tagBack.clipped")}</p> : null}
           {back?.fitted !== undefined && !back.clipped && !empty ? <p className="name-tag-hint">{t("tagBack.fitted", { size: plainNumber(back.fitted) })}</p> : null}
           <RangeProperty id="tagBackSize" label={t("tagBack.size")} value={kept.size} min={MIN_BACK_SIZE} max={MAX_BACK_SIZE} step={0.5} hint={t("tagBack.sizeHint")} workspace={workspace} disabled={disabled || empty} onChange={(size) => change({ size })} onInteractionActiveChange={onInteractionActiveChange} />
@@ -7599,9 +7614,10 @@ function useLayerStepsGuard(layerSteps: boolean) {
       aria-modal="true"
       aria-labelledby="tag-steps-title"
       onKeyDown={(event) => {
+        // No key reaches the editor behind the question.
+        event.stopPropagation();
         if (event.key !== "Escape") return;
         event.preventDefault();
-        event.stopPropagation();
         cancel();
       }}
     >
@@ -7686,7 +7702,7 @@ function NameTagCard({
         <div key={steps.resetKey} className="property-list text-layers-body name-tag-body" id={`name-tag-${shapeId}`}>
           {source.textCurved ? null : <TagSideSwitch side={tagSide.side} hasBack={Boolean(stack.back)} onChange={tagSide.choose} />}
           {tagSide.side === "back" && !source.textCurved ? (
-            <TagBackFields back={stack.back} layers={layers} flush={stack.flush} font={source.font} workspace={workspace} disabled={disabled} onChange={(back) => onLayerText({ back })} onInteractionActiveChange={onInteractionActiveChange} />
+            <TagBackFields back={stack.back} layers={layers} flush={stack.flush} font={source.font} followsTag workspace={workspace} disabled={disabled} onChange={(back) => onLayerText({ back })} onInteractionActiveChange={onInteractionActiveChange} />
           ) : (
             <ShapePropertyRows properties={properties} workspace={workspace} disabled={disabled} onInteractionActiveChange={onInteractionActiveChange} />
           )}
@@ -8471,6 +8487,7 @@ const BUMP_SHAPES = ["dome", "pointed", "round", "flat"] as const;
 const SURFACE_SPACING_LABEL: Partial<Record<SurfaceTexturePattern, MessageKey>> = {
   cells: "inspector.surfaceSpacingCells",
   bricks: "inspector.surfaceSpacingBricks",
+  siding: "inspector.surfaceSpacingSiding",
   timber: "inspector.surfaceSpacingTimber",
   stones: "inspector.surfaceSpacingStones",
   squares: "inspector.surfaceSpacingSquares",
@@ -8481,11 +8498,13 @@ const SURFACE_SPACING_LABEL: Partial<Record<SurfaceTexturePattern, MessageKey>> 
   carbon: "inspector.surfaceSpacingCarbon",
   bark: "inspector.surfaceSpacingBark",
   grain: "inspector.surfaceSpacingGrain",
+  topographic: "inspector.surfaceSpacingTopographic",
   image: "inspector.surfaceSpacingImage",
 };
 const SURFACE_COVERAGE_LABEL: Partial<Record<SurfaceTexturePattern, MessageKey>> = {
   cells: "inspector.surfaceCoverageCells",
   hammered: "inspector.surfaceCoverageHammered",
+  topographic: "inspector.surfaceCoverageTopographic",
   knit: "inspector.surfaceCoverageKnit",
   rope: "inspector.surfaceCoverageRope",
   weave: "inspector.surfaceCoverageWeave",
@@ -8904,6 +8923,8 @@ export function SurfaceTextureCard({
   const bricks = settings.pattern === "bricks";
   // Squares and triangles: the gap in mm, and the first row at the bottom edge if wanted.
   const tiles = settings.pattern === "squares" || settings.pattern === "triangles";
+  // Siding: which way the boards run, how far they lean out over each other, and the joint in mm.
+  const siding = settings.pattern === "siding";
   // Half-timbering: its bracing, a storey's height, the beams' width (the depth is their height), rails and grain.
   const timber = settings.pattern === "timber";
   // A natural stone wall: how different and how round its stones are, the joint in mm, and its arrangement.
@@ -9076,7 +9097,7 @@ export function SurfaceTextureCard({
         ? (once ? [t("inspector.surfaceImageBlur")] : [t("inspector.surfaceImageTurn"), t("inspector.surfaceImageBlur")])
         : bricks
           ? [t("inspector.surfaceBrickVary")]
-          : text || grain || timber || stones
+          : text || grain || siding || timber || stones
             ? []
             : [t(SURFACE_COVERAGE_LABEL[settings.pattern] ?? "inspector.surfaceCoverage"), ...(settings.pattern === "bumps" ? [] : [t("inspector.surfaceProfile")])]
   ).concat(placedHere ? [] : [t("inspector.surfaceZones")], [t("inspector.surfaceFade"), t("inspector.surfaceDetail")]).join(", ");
@@ -9135,6 +9156,17 @@ export function SurfaceTextureCard({
       disabled={disabled || busy}
       onChange={(value) => set(surfaceSettingsForPattern(settings, value))}
     />
+    {settings.pattern === "topographic" ? (
+      <SelectProperty
+        type="select"
+        label={t("inspector.surfaceCrackStyle")}
+        value={settings.topoStyle}
+        options={options(SURFACE_TEXTURE_TOPO_STYLES, (value) => t(SURFACE_TEXTURE_LABELS.topoStyle[value]))}
+        disabled={disabled || busy}
+        // Each style with the depth it starts at: a line two layers high, terraces a layer a step.
+        onChange={(value) => set({ topoStyle: value as SurfaceTextureSettings["topoStyle"], depth: SURFACE_TEXTURE_TOPO_DEPTH[value as SurfaceTextureSettings["topoStyle"]] })}
+      />
+    ) : null}
     {cracks ? (
       <>
         <SelectProperty
@@ -9231,6 +9263,16 @@ export function SurfaceTextureCard({
             hint={t(SURFACE_TEXTURE_LABELS.brickBondHint[settings.brickBond])}
             disabled={disabled || busy}
             onChange={(value) => set({ brickBond: value as SurfaceTextureSettings["brickBond"] })}
+          />
+        ) : null}
+        {siding ? (
+          <SelectProperty
+            type="select"
+            label={t("inspector.surfaceSidingBoards")}
+            value={settings.sidingBoards}
+            options={options(SURFACE_TEXTURE_SIDING_BOARDS, (value) => t(SURFACE_TEXTURE_LABELS.sidingBoards[value]))}
+            disabled={disabled || busy}
+            onChange={(value) => set({ sidingBoards: value as SurfaceTextureSettings["sidingBoards"] })}
           />
         ) : null}
         {timber ? (
@@ -9335,6 +9377,13 @@ export function SurfaceTextureCard({
             <ToolHint className="cylinder-wrap-hint" text={t("inspector.surfaceBrickHint")} />
           </>
         ) : null}
+        {siding ? (
+          <>
+            {percent("surfaceSidingLap", t("inspector.surfaceSidingLap"), settings.sidingLap, (sidingLap) => set({ sidingLap }))}
+            {range("surfaceSidingGap", t("inspector.surfaceSidingGap"), settings.sidingGap, [SURFACE_TEXTURE_LIMITS.sidingGap[0], 3], 0.05, (sidingGap) => set({ sidingGap }))}
+            <ToolHint className="cylinder-wrap-hint" text={t("inspector.surfaceSidingHint")} />
+          </>
+        ) : null}
         {timber ? (
           <>
             {range("surfaceTimberHeight", t("inspector.surfaceTimberHeight"), settings.timberHeight, [SURFACE_TEXTURE_LIMITS.timberHeight[0], 100], 0.5, (timberHeight) => set({ timberHeight }))}
@@ -9363,10 +9412,10 @@ export function SurfaceTextureCard({
             <ToolHint className="cylinder-wrap-hint" text={t("inspector.surfaceTileHint")} />
           </>
         ) : null}
-        {settings.pattern === "cells" || settings.pattern === "hammered" || grain ? (
+        {settings.pattern === "cells" || settings.pattern === "hammered" || settings.pattern === "topographic" || grain ? (
           <>
             {range("surfaceSeed", t("inspector.surfaceSeed"), settings.seed, [1, 999], 1, (seed) => set({ seed }))}
-            <ToolHint className="cylinder-wrap-hint" text={t(settings.pattern === "hammered" ? "inspector.surfaceHammeredHint" : "inspector.surfaceSeedHint")} />
+            <ToolHint className="cylinder-wrap-hint" text={t(settings.pattern === "hammered" ? "inspector.surfaceHammeredHint" : settings.pattern === "topographic" ? "inspector.surfaceTopographicHint" : "inspector.surfaceSeedHint")} />
           </>
         ) : null}
       </>
@@ -9434,7 +9483,7 @@ export function SurfaceTextureCard({
           </>
         ) : null}
       </>
-    ) : tiles || timber || stones ? null : (
+    ) : tiles || siding || timber || stones ? null : (
       range(
         "surfaceCoverage",
         t(SURFACE_COVERAGE_LABEL[settings.pattern] ?? "inspector.surfaceCoverage"),
@@ -9446,7 +9495,7 @@ export function SurfaceTextureCard({
     )}
     {placedHere ? null : (
       <>
-        {settings.pattern === "bumps" || grain || image || bark || wood || timber || stones ? null : (
+        {settings.pattern === "bumps" || grain || image || bark || wood || siding || timber || stones ? null : (
           <SelectProperty
             type="select"
             label={t("inspector.surfaceProfile")}
@@ -10060,7 +10109,10 @@ function GridfinityCompartmentsCard({
       const max = gridfinityCompartmentPartsMax(fields, column, row, axis);
       // A compartment too small to split is offered no row, unless it is split already that way.
       if (max < 2 && parts[axis] < 2) return;
-      properties.push({ id, label: t(label), value: parts[axis], min: 1, max: Math.max(max, parts[axis]), step: 1, hint: axis === "z" ? t("gridfinity.compartmentSplitHint") : undefined, onChange: (value) => onUpdate(gridfinityCompartmentSplitPatch(fields, column, row, axis, clamp(Math.round(value), 1, Math.max(max, parts[axis])))) });
+      // A split compartment's last row says its walls are dragged in the view (#1799).
+      const last = axis === "z" || (parts.z < 2 && gridfinityCompartmentPartsMax(fields, column, row, "z") < 2);
+      const hint = [axis === "z" ? t("gridfinity.compartmentSplitHint") : "", last && (parts.x > 1 || parts.z > 1) ? t("gridfinity.partDragHint") : ""].filter(Boolean).join(" ");
+      properties.push({ id, label: t(label), value: parts[axis], min: 1, max: Math.max(max, parts[axis]), step: 1, hint: hint || undefined, onChange: (value) => onUpdate(gridfinityCompartmentSplitPatch(fields, column, row, axis, clamp(Math.round(value), 1, Math.max(max, parts[axis])))) });
     });
   }
 
@@ -10853,6 +10905,7 @@ function RangeProperty({
   hint,
   note,
   gap,
+  runs,
   workspace,
   disabled,
   onChange,
@@ -11041,7 +11094,7 @@ function RangeProperty({
     setDraft(formatShown(next));
   };
   const row = (
-    <label className={primary ? "range-property primary" : "range-property"} data-property={id} htmlFor={numberInputId} style={{ "--slider-pos": `${position}%` } as CSSProperties}>
+    <label className={primary ? "range-property primary" : "range-property"} data-property={id} data-runs={runs} htmlFor={numberInputId} style={{ "--slider-pos": `${position}%` } as CSSProperties}>
       <span className="range-property-header">
         <span
           className={`range-property-name${scrubbable ? " scrubbable" : ""}`}

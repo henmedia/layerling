@@ -73,6 +73,15 @@ Version 4 adds more types of attachment and larger limits for them, and nothing 
 - Each type has its own size limit: 16 MB for a picture and 32 MB for a PDF, while `.md` and `.txt` keep their 2 MB. A design holds up to 32 files and 64 MB together.
 - Pictures and PDF files are compressed already, so they are stored in the ZIP as they are (method 0, `compressed` in the type table); text is deflated as before. A reader takes either method.
 
+
+## Version 5: one's own height pictures as files
+
+A surface texture or a vase can take its relief from a picture of one's own. The settings keep it as its size and the Base64 text of its grey values (`imageOwn` of a surface texture and of each of its layers, `patternImage` of a vase), up to 350 KB of text. Up to version 4 that text stood in `project.json` wherever the settings stand: on the body, on the history step of its texture, in each layer, and all of that again in every undo state - 70 MB for a hundred states of one textured body, past the limit of `project.json`.
+
+- In a version 5 package the text is a file under `assets/image/<sha256>.lylpicture` (media type `application/vnd.layerling.setting-picture`, asset kind `image`), stored once however many settings hold it. The setting keeps everything but `data` and names the file with `dataAssetId` instead. This goes for `imageOwn` and `patternImage` anywhere in a node's `definition` and in the `feature` of its `edgeTreatmentHistory` entries. A text shorter than 2048 characters stays inline.
+- Version 5 is written **only for a design that has such a picture**: it is a `formatVersion` 5 package with `minimumReaderVersion` 5, and every other design is written as before. A layerling that reads version 4 refuses it with its usual "requires a newer layerling" message instead of opening the settings without their picture.
+- A reader puts the file's text back as `data`. A `dataAssetId` that names no such asset refuses the package. Packages of version 4 and below with the text inline are read as written.
+
 ## What is preserved
 
 - All current native shape kinds and their editable parameters
@@ -110,7 +119,7 @@ back writes a `.lyl`.
 
 ## Compatibility and migrations
 
-A design is written as version 2, as version 3 when it has text attachments, or as version 4 when it has a picture or a PDF attached (see above); the newest version this layerling reads is 4. Readers refuse a higher `formatVersion` or `minimumReaderVersion` instead of partially loading it. Version 2 moves display edges out of every state into deduplicated `display-edges` assets; version 1 packages are still opened, and their inline `definition.cadDisplayEdges` is read as written. The importer also contains an explicit migration for the documented version 0 pure-JSON prototype and preserves its object IDs and valid history. An installation that only knows version 1 refuses a version 2 package, so a project shared with an older installation has to be exported from that older installation. In the same way an installation that knows version 2 only refuses a version 3 package: a design with attachments has to be opened in a current layerling, and its attachments removed, before an older one can open it. Likewise a layerling that knows version 3 only refuses a version 4 package, until its pictures and PDF files are removed.
+A design is written as version 2, as version 3 when it has text attachments, as version 4 when it has a picture or a PDF attached, or as version 5 when a surface texture or a vase in it has a picture of one's own (see above); the newest version this layerling reads is 5. Readers refuse a higher `formatVersion` or `minimumReaderVersion` instead of partially loading it. Version 2 moves display edges out of every state into deduplicated `display-edges` assets; version 1 packages are still opened, and their inline `definition.cadDisplayEdges` is read as written. The importer also contains an explicit migration for the documented version 0 pure-JSON prototype and preserves its object IDs and valid history. An installation that only knows version 1 refuses a version 2 package, so a project shared with an older installation has to be exported from that older installation. In the same way an installation that knows version 2 only refuses a version 3 package: a design with attachments has to be opened in a current layerling, and its attachments removed, before an older one can open it. Likewise a layerling that knows version 3 only refuses a version 4 package, until its pictures and PDF files are removed.
 
 Future schema changes should add a version-to-version migration, run validation after every migration, and never mutate the user's original file.
 

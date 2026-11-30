@@ -268,15 +268,30 @@ export function translationToWorkplane(
   /** The top of the shape goes to the workplane, below it, in place of the base on it (#940). */
   top = false,
 ): PlacementPoint {
-  if (worldVertices.length === 0) return { x: 0, y: 0, z: 0 };
-  const origin = vector(workplane.origin);
+  return translationToWorkplaneOfPoints(workplane, (visit) => worldVertices.forEach((vertex) => visit(vertex.x, vertex.y, vertex.z)), top);
+}
+
+/**
+ * translationToWorkplane for corners that are handed over one after the other (`each` calls `visit` for every one),
+ * so a large mesh need not become a list of points first: three million of them for a million triangles.
+ */
+export function translationToWorkplaneOfPoints(
+  workplane: PlacementWorkplane,
+  each: (visit: (x: number, y: number, z: number) => void) => void,
+  top = false,
+): PlacementPoint {
+  const { origin } = workplane;
   const normal = vector(workplane.normal);
-  const distance = worldVertices.reduce(
-    (reached, vertex) => (top ? Math.max(reached, vector(vertex).sub(origin).dot(normal)) : Math.min(reached, vector(vertex).sub(origin).dot(normal))),
-    top ? Number.NEGATIVE_INFINITY : Number.POSITIVE_INFINITY,
-  );
-  const translation = normal.multiplyScalar(-distance);
-  return point(translation);
+  let distance = top ? Number.NEGATIVE_INFINITY : Number.POSITIVE_INFINITY;
+  let seen = false;
+  each((x, y, z) => {
+    seen = true;
+    // The numbers a vector's sub and dot give.
+    const reached = (x - origin.x) * normal.x + (y - origin.y) * normal.y + (z - origin.z) * normal.z;
+    distance = top ? Math.max(distance, reached) : Math.min(distance, reached);
+  });
+  if (!seen) return { x: 0, y: 0, z: 0 };
+  return point(normal.multiplyScalar(-distance));
 }
 
 export function placementWorkplaneIsBase(workplane: PlacementWorkplane) {

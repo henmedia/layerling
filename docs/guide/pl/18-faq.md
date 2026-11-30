@@ -26,6 +26,12 @@ Więcej: [Twoje projekty, twoja kopia](chapter:files-and-saving#twoje-projekty-t
 
 Więcej: [Wcześniejsze wersje](chapter:files-and-saving#wczesniejsze-wersje)
 
+### Które pliki ZIP z kopią zapasową muszę zachować?
+
+Każdy ZIP z {{ui:dashboard.backupAll}} zawiera wszystkie projekty tej przeglądarki z danej chwili, z ich folderami i Twoimi własnymi kształtami, więc najnowszy sam przywraca wszystko. Starsze ZIP-y są potrzebne tylko dla projektu usuniętego w międzyczasie albo dla wcześniejszego stanu projektu. Zachowanie kilku ostatnich i jednego na miesiąc w zupełności wystarczy.
+
+Więcej: [Kopie zapasowe i przekazywanie](chapter:files-and-saving#backing-up-and-passing-on)
+
 ### Jak przenieść projekt na inny komputer lub do innej przeglądarki?
 
 Zapisz go w oknie eksportu jako plik .lyl i otwórz ten plik na drugim komputerze ze strony startowej. Aby przenieść wszystkie projekty naraz, użyj tutaj {{ui:dashboard.backupAll}}, a tam {{ui:dashboard.restoreBackup}}; projekty, które już tam są, nie zostaną dodane drugi raz.
@@ -78,15 +84,21 @@ Więcej: [Aktualizacje](chapter:offline-and-install#aktualizacje)
 
 ### Jakie przeglądarki i tablety działają?
 
-Chrome, Edge, Firefox i Safari, na komputerze, tablecie lub telefonie; widok 3D wymaga WebGL. Kilka rzeczy potrafią tylko Chrome i Edge: zapisywanie do Twoich własnych plików i folderów, folder kopii oraz otwieranie plików .lyl dwukrotnym kliknięciem. Na tablecie palec robi to, co lewy przycisk myszy.
+Chrome, Edge, Firefox i Safari, na komputerze, tablecie lub telefonie; widok 3D wymaga WebGL. Kilka rzeczy potrafią tylko Chrome i Edge: zapisywanie do Twoich własnych plików i folderów, folder kopii oraz otwieranie plików .lyl dwukrotnym kliknięciem. Na tablecie palec robi to, co lewy przycisk myszy. Brave też potrafi zapisywać do twoich plików i folderu kopii zapasowych, gdy otworzysz `brave://flags`, ustawisz **File System Access API** na Enabled i uruchomisz Brave ponownie; domyślnie jest to tam wyłączone.
 
 Więcej: [Palce i rysik](chapter:tablet-and-touch#palce-i-rysik)
+
+### Dlaczego mój pasek widoku stoi w dwóch kolumnach?
+
+Bo widok 3D nie jest dość wysoki na jedną kolumnę; w dwóch żaden przycisk nie znika pod dolną krawędzią. Większe elementy sterujące ({{ui:workspace.toolbarSize}}) potrzebują więcej wysokości: w jednej kolumnie pasek chce okna przeglądarki o wysokości około 1030 px przy średnich elementach i około 1430 px przy dużych. Gdy włączone jest {{ui:workspace.measureBar}}, pasek jest krótszy o trzy przyciski i zostaje w jednej kolumnie już od około 920 px (średnie) lub 1270 px (duże).
+
+Więcej: [Pasek widoku](chapter:view-and-workplane#the-view-bar)
 
 ## AI
 
 ### Jak najprościej skonfigurować AI?
 
-Podaj AI, która potrafi pracować na Twoim komputerze, adres `https://github.com/henmedia/layerling` i poproś, żeby skonfigurowała dla Ciebie layerling z jego serwerem MCP. Potrzebuje do tego programu, na przykład karty Code w aplikacji Claude, Claude Code, Codex, Antigravity, Gemini CLI albo Grok Build. Dla Windows i Maca przewodnik zawiera też poszczególne kroki.
+Podaj AI, która potrafi pracować na Twoim komputerze, adres `https://github.com/henmedia/layerling` i poproś, żeby skonfigurowała dla Ciebie layerling z jego serwerem MCP. Potrzebuje do tego programu, na przykład karty Code w aplikacji Claude, Claude Code, Codex, Antigravity albo Grok Build. Dla Windows i Maca przewodnik zawiera też poszczególne kroki.
 
 Więcej: [Krok po kroku dla początkujących](chapter:ai-with-mcp#krok-po-kroku-dla-poczatkujacych)
 
@@ -104,13 +116,19 @@ Więcej: [Konfiguracja](chapter:ai-with-mcp#konfiguracja)
 
 ### Która AI działa i ile to kosztuje?
 
-Każdy program, który obsługuje MCP; przewodnik opisuje Claude, Codex, Gemini, Antigravity i Grok Build. Czat na stronie internetowej lub w aplikacji na telefon nie dotrze do layerlinga, bo nie może niczego uruchomić na Twoim komputerze. Sam layerling nic nie kosztuje. O cenie AI decyduje jej dostawca: na przykład karta Code w aplikacji Claude należy do płatnych planów Claude.
+Każdy program, który obsługuje MCP; przewodnik opisuje Claude, Codex, Antigravity i Grok Build. Czat na stronie internetowej lub w aplikacji na telefon nie dotrze do layerlinga, bo nie może niczego uruchomić na Twoim komputerze. Sam layerling nic nie kosztuje. O cenie AI decyduje jej dostawca: na przykład karta Code w aplikacji Claude należy do płatnych planów Claude.
 
 Więcej: [Konfiguracja](chapter:ai-with-mcp#konfiguracja)
 
+### Gemini CLI już nie działa – co teraz?
+
+Od czerwca 2026 Google nie pozwala już używać Gemini CLI z prywatnymi kontami. Zamiast tego użyj Google Antigravity, aplikacji lub jej narzędzia wiersza poleceń `agy`: sam znajduje umiejętność layerlinga w folderze projektu, a serwer MCP wpisuje się do jego globalnej konfiguracji.
+
+Więcej: [Antigravity](chapter:ai-with-mcp#antigravity)
+
 ### Jak moja własna kopia dostaje aktualizacje?
 
-Jeśli uruchamiasz ją skrótem „Start layerling”, przy każdym starcie pobiera najnowszą wersję, razem z serwerem MCP. Jeśli została uruchomiona inaczej, na przykład przez AI poleceniem `npm run dev`, zostaje taka, jaka jest: uruchamiaj ją odtąd skrótem albo poproś AI, żeby zaktualizowała layerling (`git pull` i `npm install`) i uruchomiła go ponownie. Potem uruchom ponownie także klienta AI, żeby widział nowe narzędzia.
+Jeśli uruchamiasz ją skrótem „Start layerling”, przy każdym starcie pobiera najnowszą wersję, razem z serwerem MCP. Jeśli została uruchomiona inaczej, na przykład przez AI poleceniem `npm run dev`, zostaje taka, jaka jest: uruchamiaj ją odtąd skrótem albo poproś AI, żeby zaktualizowała layerling (`git pull` i `npm install`) i uruchomiła go ponownie. Potem uruchom ponownie także klienta AI, żeby widział nowe narzędzia. Dopóki layerling działa, skrót tylko otwiera go ponownie: najpierw zamknij okno „layerling server”. Okno otwierane przez skrót mówi, czy zaktualizował, czy dlaczego pominął aktualizację, na przykład bo pliki w folderze zostały zmienione. Plik zip z informacji o wydaniu nie jest potrzebny.
 
 Więcej: [Konfiguracja](chapter:ai-with-mcp#konfiguracja)
 
@@ -140,15 +158,27 @@ Nie zamykaj ani nie odświeżaj karty: Twoje najnowsze zmiany są tylko w niej. 
 
 Więcej: [Twoje projekty, twoja kopia](chapter:files-and-saving#twoje-projekty-twoja-kopia)
 
+### Projekt się nie zapisuje, chociaż pamięć jest prawie pusta. Co teraz?
+
+Wtedy pamięć przeglądarki dla layerling.com jest uszkodzona: odrzuca każdy zapis, choć jest miejsce, i nie pomaga ani usuwanie projektów, ani aktualizacja. Najpierw zabezpiecz projekty: ten, eksportując go jako .lyl, pozostałe przyciskiem {{ui:dashboard.backupAll}} na stronie startowej. Potem usuń dane witryny layerling.com w ustawieniach przeglądarki (w Chrome w `chrome://settings/content/all`; dotyczy to też zainstalowanej aplikacji), otwórz layerling ponownie i przywróć wszystko przyciskiem {{ui:dashboard.restoreBackup}}. Jeśli komunikat wróci, sprawdź, ile wolnego miejsca zostało na dysku.
+
+Więcej: [Twoje projekty, twoja kopia](chapter:files-and-saving#twoje-projekty-twoja-kopia)
+
+### Jak duży może być projekt?
+
+Nie ma jednej liczby; zależy to od tego, gdzie projekt jest przechowywany. W przeglądarce limit ustala przeglądarka, nie layerling: Chrome i Edge pozwalają stronie zająć do 60 % dysku, zwykle wiele gigabajtów na wszystkie projekty razem. Jeden projekt, jako .lyl lub zapisany w jednym kawałku, może mieć do 512 MB spakowany i 1 GB rozpakowany, a pojedyncza zaimportowana siatka do około 3,3 miliona trójkątów. Z pamięcią na własnym serwerze także 512 MB na projekt. Projekt rośnie głównie przez historię, bo każdy krok zachowuje swoje siatki.
+
+Więcej: [Kopie zapasowe i przekazywanie](chapter:files-and-saving#kopie-zapasowe-i-przekazywanie)
+
 ### Mój projekt jest za duży, żeby go zapisać. Co teraz?
 
-Jego historia i siatki razem zajmują za dużo miejsca. Zanim layerling o tym powie, próbował już z mniejszą liczbą kroków historii. Usuń historię w widoku historii, uprość najcięższe zaimportowane siatki albo zapisz .lyl tylko z obecnym stanem.
+Jego historia i siatki razem zajmują za dużo miejsca. Zanim layerling o tym powie, próbował już z mniejszą liczbą kroków historii. Usuń historię w widoku historii, uprość najcięższe zaimportowane siatki albo zapisz .lyl tylko z obecnym stanem. Czerwona informacja w edytorze ma przycisk {{ui:historyView.delete}}, więc nie trzeba w tym celu otwierać widoku historii. Jeśli komunikat mówi, że jeden obiekt jest zbyt duży, to pojedyncza siatka lub zaimportowany plik jest większy, niż mieści plik projektu: wtedy to nie historia przeszkadza i pomaga tylko uproszczenie tej siatki albo usunięcie obiektu.
 
 Więcej: [Kopie zapasowe i przekazywanie](chapter:files-and-saving#kopie-zapasowe-i-przekazywanie) i [Upraszczanie zaimportowanej siatki](chapter:files-and-saving#upraszczanie-zaimportowanej-siatki)
 
 ### Przeglądarce zabrakło pamięci. Co pomaga?
 
-Dzieje się tak przy siatkach z milionami trójkątów, gdy jeden krok potrzebuje więcej pamięci, niż dostaje karta przeglądarki. Zmniejsz liczbę trójkątów w zaimportowanych siatkach za pomocą {{ui:editor.tool.simplify}}, zamknij inne karty i spróbuj ponownie. Jeśli dzieje się to przy zapisywaniu, pomaga też krótsza historia.
+Dzieje się tak przy siatkach z milionami trójkątów, gdy jeden krok potrzebuje więcej pamięci, niż dostaje karta przeglądarki. Zmniejsz liczbę trójkątów w zaimportowanych siatkach za pomocą {{ui:editor.tool.simplify}}, zamknij inne karty i spróbuj ponownie. Jeśli dzieje się to przy zapisywaniu, pomaga też krótsza historia. Czerwona informacja w edytorze oferuje do tego {{ui:historyView.delete}}.
 
 Więcej: [Duże siatki](chapter:files-and-saving#duze-siatki)
 
@@ -192,7 +222,7 @@ Więcej: [Sprawdzanie wydruku](chapter:printing#sprawdzanie-wydruku)
 
 ### Jak poprawnie zaimportować SVG?
 
-SVG trafia do projektu jako bryła ze szkicu o wysokości 4 mm, a jej punkty można zmieniać w trybie szkicu. Przed importem wpisz w oknie importu szerokość w milimetrach; bez liczby zachowa własny rozmiar. Kontury, które przecinają same siebie, nie mogą stać się bryłą, więc są pomijane i liczone: połącz nakładające się kawałki i zamknij kontury w programie graficznym, a potem zaimportuj ponownie.
+SVG trafia do projektu jako bryła ze szkicu o wysokości 4 mm, a jej punkty można zmieniać w trybie szkicu. Przed importem wpisz w oknie importu szerokość w milimetrach; bez liczby zachowa własny rozmiar. Kontury, które przecinają same siebie, nie mogą stać się bryłą, więc są pomijane i liczone: połącz nakładające się kawałki i zamknij kontury w programie graficznym, a potem zaimportuj ponownie. Jeśli z konturów nie da się zbudować dokładnej bryły, SVG wczytuje się jako siatka, a edytor o tym mówi: siatka nie ma ustawień wypełnienia ani opcji {{ui:nameTag.makeLayers}}.
 
 Więcej: [Import](chapter:files-and-saving#import)
 
@@ -248,6 +278,12 @@ Więcej: [Spojrzenie wstecz: widok historii](chapter:select-and-arrange#spojrzen
 
 Więcej: [Umieszczanie i dopasowywanie kształtów](chapter:shapes#dodawanie-ksztaltu)
 
+### Jak wysoka jest bryła ze szkicu i jak to zmienić?
+
+Nie ma osobnego kroku wyciągania konturu w górę. {{ui:sketch.extrude}} określa tylko, czym stanie się kontur, a {{ui:sketch.finishSketch}} buduje potem bryłę o wysokości 10 mm. Zaznacz ją i zmień {{ui:prop.height}} we właściwościach, jak przy każdym innym kształcie.
+
+Więcej: [Robienie z tego bryły](chapter:sketches#robienie-z-tego-bryly)
+
 ## Druk i eksport
 
 ### STL, 3MF, OBJ czy STEP: co wybrać?
@@ -259,6 +295,7 @@ Więcej: [Eksport](chapter:files-and-saving#eksport)
 ### Jak przenieść moje kolory do slicera?
 
 Wyeksportuj 3MF. Każda bryła zachowuje swój kolor, a bryła pomalowana w kilku kolorach ma te kolory na swoich powierzchniach. Bambu Studio i OrcaSlicer pytają przy otwieraniu, jak przypisać kolory do Twoich filamentów. Okno eksportu pokazuje kolory w sekcji {{ui:export.colors.title}}, ponumerowane w kolejności, w jakiej slicer zrobi z nich filamenty 1, 2, 3 …: jeśli na wydruku kolory wyjdą zamienione, sprawdź, jaki filament dostał każdy numer. Dwa prawie takie same kolory to nadal dwa filamenty; {{ui:export.colors.merge}} łączy je w jeden.
+Dowolne dwa inne połączysz w {{ui:export.colors.combine}}: wybierz kolor, który znika, i ten, którym się stanie. Tak znika też kolor zamalowany prawie wszędzie, którego ostatnie okruchy i tak stawały się osobnym filamentem.
 
 Więcej: [Malowanie w wielu kolorach](chapter:shapes#malowanie-w-wielu-kolorach)
 

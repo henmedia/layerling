@@ -26,6 +26,12 @@ A kezdőlapon a {{ui:dashboard.backupAll}} az összes tervet egyetlen ZIP-fájlb
 
 Bővebben: [Korábbi változatok](chapter:files-and-saving#korabbi-valtozatok)
 
+### Mely biztonsági ZIP-fájlokat kell megtartanom?
+
+A(z) {{ui:dashboard.backupAll}} minden ZIP-je az adott pillanatban tartalmazza a böngésző összes tervét, a mappáikkal és a saját alakzataiddal együtt, így a legújabb egymagában mindent visszahoz. A régebbi ZIP-ekre csak egy azóta törölt tervhez vagy egy terv korábbi állapotához van szükség. Bőven elég az utolsó néhányat és havonta egyet megtartani.
+
+Bővebben: [Biztonsági mentés és továbbadás](chapter:files-and-saving#backing-up-and-passing-on)
+
 ### Hogyan vihetek át egy tervet másik számítógépre vagy böngészőbe?
 
 Mentsd az exportablakban .lyl-fájlként, és nyisd meg ezt a fájlt a másik számítógépen a kezdőlapról. Ha az összes tervet egyszerre akarod átvinni, itt használd a {{ui:dashboard.backupAll}}, ott pedig a {{ui:dashboard.restoreBackup}} gombot; a már meglévő tervek nem kerülnek be még egyszer.
@@ -78,15 +84,21 @@ Bővebben: [Frissítések](chapter:offline-and-install#frissitesek)
 
 ### Mely böngészők és táblagépek működnek?
 
-A Chrome, az Edge, a Firefox és a Safari számítógépen, táblagépen vagy telefonon; a 3D nézethez WebGL kell. Néhány dolgot csak a Chrome és az Edge tud: a saját fájljaidba és mappáidba írást, a mentési mappát és a .lyl-fájlok dupla kattintással való megnyitását. Táblagépen az ujj azt teszi, amit a bal egérgomb.
+A Chrome, az Edge, a Firefox és a Safari számítógépen, táblagépen vagy telefonon; a 3D nézethez WebGL kell. Néhány dolgot csak a Chrome és az Edge tud: a saját fájljaidba és mappáidba írást, a mentési mappát és a .lyl-fájlok dupla kattintással való megnyitását. Táblagépen az ujj azt teszi, amit a bal egérgomb. A Brave is tud írni a saját fájljaidba és a biztonsági mentés mappájába, ha megnyitod a `brave://flags` oldalt, a **File System Access API** beállítást Enabled értékre állítod, és újraindítod a Brave-et; ott alapból ki van kapcsolva.
 
 Bővebben: [Ujjak és érintőtoll](chapter:tablet-and-touch#fingers-and-a-stylus)
+
+### Miért áll két oszlopban a nézetsávom?
+
+Mert a 3D nézet nem elég magas egy oszlophoz; két oszlopban egyik gomb sem csúszik az alsó szél alá. A nagyobb kezelőelemek ({{ui:workspace.toolbarSize}}) több magasságot kérnek: egy oszlopban a sáv nagyjából 1030 px magas böngészőablakot kíván közepes elemekkel és nagyjából 1430 px-et nagyokkal. Ha a(z) {{ui:workspace.measureBar}} be van kapcsolva, a sáv három gombbal rövidebb, és már nagyjából 920 px-től (közepes) vagy 1270 px-től (nagy) egy oszlopban marad.
+
+Bővebben: [A nézetsáv](chapter:view-and-workplane#the-view-bar)
 
 ## MI
 
 ### Hogyan állíthatok be egy MI-t a legegyszerűbben?
 
-Adj egy olyan MI-nek, amely a számítógépeden tud dolgozni, a `https://github.com/henmedia/layerling` címet, és kérd meg, hogy állítsa be neked a layerlinget az MCP-szerverével együtt. Ehhez egy program kell, például a Claude alkalmazás Code lapja, a Claude Code, a Codex, az Antigravity, a Gemini CLI vagy a Grok Build. Windowshoz és Machez az útmutató a lépéseket egyenként is leírja.
+Adj egy olyan MI-nek, amely a számítógépeden tud dolgozni, a `https://github.com/henmedia/layerling` címet, és kérd meg, hogy állítsa be neked a layerlinget az MCP-szerverével együtt. Ehhez egy program kell, például a Claude alkalmazás Code lapja, a Claude Code, a Codex, az Antigravity vagy a Grok Build. Windowshoz és Machez az útmutató a lépéseket egyenként is leírja.
 
 Bővebben: [Lépésről lépésre kezdőknek](chapter:ai-with-mcp#lepesrol-lepesre-kezdoknek)
 
@@ -104,13 +116,19 @@ Bővebben: [Beállítás](chapter:ai-with-mcp#beallitas)
 
 ### Melyik MI működik, és mennyibe kerül?
 
-Bármely program, amely ismeri az MCP-t; az útmutató a Claude-ot, a Codexet, a Geminit, az Antigravityt és a Grok Buildet írja le. Egy weboldalon vagy telefonos alkalmazásban futó csevegő nem éri el a layerlinget, mert semmit sem tud elindítani a számítógépeden. Maga a layerling semmibe sem kerül. Az MI árát a szolgáltatója határozza meg: a Claude alkalmazás Code lapja például a fizetős Claude-csomagok része.
+Bármely program, amely ismeri az MCP-t; az útmutató a Claude-ot, a Codexet, az Antigravityt és a Grok Buildet írja le. Egy weboldalon vagy telefonos alkalmazásban futó csevegő nem éri el a layerlinget, mert semmit sem tud elindítani a számítógépeden. Maga a layerling semmibe sem kerül. Az MI árát a szolgáltatója határozza meg: a Claude alkalmazás Code lapja például a fizetős Claude-csomagok része.
 
 Bővebben: [Beállítás](chapter:ai-with-mcp#beallitas)
 
+### A Gemini CLI már nem működik – most mi legyen?
+
+2026 júniusa óta a Google nem engedi a Gemini CLI használatát személyes fiókokkal. Használd helyette a Google Antigravityt, az alkalmazást vagy a parancssori `agy` eszközt: magától megtalálja a layerling skilljét a projektmappában, az MCP-szervert pedig a globális beállításaiba kell beírni.
+
+Bővebben: [Antigravity](chapter:ai-with-mcp#antigravity)
+
 ### Hogyan frissül a saját példányom?
 
-Ha a „Start layerling” parancsikonnal indítod, minden indításkor letölti a legújabb verziót, az MCP-szerverrel együtt. Ha másképp indult, például az MI indította `npm run dev` paranccsal, akkor úgy marad, ahogy van: ezután a parancsikonnal indítsd, vagy kérd meg az MI-t, hogy frissítse a layerlinget (`git pull` és `npm install`), és indítsa újra. Utána az MI-klienst is indítsd újra, hogy lássa az új eszközöket.
+Ha a „Start layerling” parancsikonnal indítod, minden indításkor letölti a legújabb verziót, az MCP-szerverrel együtt. Ha másképp indult, például az MI indította `npm run dev` paranccsal, akkor úgy marad, ahogy van: ezután a parancsikonnal indítsd, vagy kérd meg az MI-t, hogy frissítse a layerlinget (`git pull` és `npm install`), és indítsa újra. Utána az MI-klienst is indítsd újra, hogy lássa az új eszközöket. Amíg a layerling még fut, a parancsikon csak újra megnyitja: előbb zárd be a „layerling server” ablakot. A parancsikon által megnyitott ablak megmondja, frissített-e, vagy miért hagyta ki a frissítést, például mert a mappában fájlok változtak. A kiadási megjegyzések zip-fájljára nincs szükséged.
 
 Bővebben: [Beállítás](chapter:ai-with-mcp#beallitas)
 
@@ -140,15 +158,27 @@ Ne zárd be és ne töltsd újra a lapot: a legújabb változtatásaid csak ott 
 
 Bővebben: [A terveid, a te biztonsági mentésed](chapter:files-and-saving#a-terveid-a-te-biztonsagi-mentesed)
 
+### Nem mentődik a terv, pedig a tárhely szinte üres. Mit tegyek?
+
+Ilyenkor a böngésző tárhelye a layerling.com számára megsérült: minden írást elutasít, pedig van hely, és sem a tervek törlése, sem egy frissítés nem segít. Először mentsd el a terveidet: ezt .lyl-exporttal, a többit a kezdőlapon a(z) {{ui:dashboard.backupAll}} gombbal. Aztán töröld a layerling.com webhelyadatait a böngésző beállításaiban (Chrome-ban: `chrome://settings/content/all`; ez a telepített alkalmazásra is vonatkozik), nyisd meg újra a layerlinget, és hozz vissza mindent a(z) {{ui:dashboard.restoreBackup}} gombbal. Ha az üzenet visszatér, nézd meg, mennyi szabad hely maradt a lemezen.
+
+Bővebben: [A terveid, a te biztonsági mentésed](chapter:files-and-saving#a-terveid-a-te-biztonsagi-mentesed)
+
+### Mekkora lehet egy terv?
+
+Nincs egyetlen szám; attól függ, hol van a terv. A böngészőben a böngésző szabja meg a határt, nem a layerling: a Chrome és az Edge a lemez akár 60 %-át is engedi egy oldalnak, ez általában sok gigabájt az összes tervednek együtt. Egy terv .lyl-ként vagy egy darabban mentve tömörítve legfeljebb 512 MB, kicsomagolva 1 GB lehet, egy importált háló pedig nagyjából 3,3 millió háromszög. A saját szervereden futó szervertárolóval szintén 512 MB tervenként. Egy tervet főleg az előzményei tesznek naggyá, mert minden lépés megtartja a hálóit.
+
+Bővebben: [Biztonsági mentés és továbbadás](chapter:files-and-saving#biztonsagi-mentes-es-tovabbadas)
+
 ### Túl nagy a tervem a mentéshez. Mit tegyek?
 
-Az előzményei és a hálói együtt túl sok helyet foglalnak. A layerling már kevesebb előzménylépéssel is megpróbálta, mielőtt ezt jelezte. Töröld az előzményeket az előzménynézetben, egyszerűsítsd a legnehezebb importált hálókat, vagy ments .lyl-t csak a jelenlegi állapottal.
+Az előzményei és a hálói együtt túl sok helyet foglalnak. A layerling már kevesebb előzménylépéssel is megpróbálta, mielőtt ezt jelezte. Töröld az előzményeket az előzménynézetben, egyszerűsítsd a legnehezebb importált hálókat, vagy ments .lyl-t csak a jelenlegi állapottal. A szerkesztő piros üzenetében ott a {{ui:historyView.delete}} gomb, így ehhez nem kell megnyitnod az előzménynézetet. Ha az üzenet azt mondja, hogy egy objektum túl nagy, akkor egyetlen háló vagy egy importált fájl több, mint amennyi egy projektfájlba belefér: ilyenkor nem az előzmények vannak útban, és csak a háló egyszerűsítése vagy az objektum eltávolítása segít.
 
 Bővebben: [Biztonsági mentés és továbbadás](chapter:files-and-saving#biztonsagi-mentes-es-tovabbadas) és [Importált háló egyszerűsítése](chapter:files-and-saving#importalt-halo-egyszerusitese)
 
 ### Elfogyott a böngésző memóriája. Mi segít?
 
-Ez milliónyi háromszögből álló hálóknál fordul elő, amikor egyetlen lépéshez több memória kell, mint amennyit egy böngészőlap kap. Csökkentsd az importált hálók háromszögeit ezzel: {{ui:editor.tool.simplify}}, zárd be a többi lapot, és próbáld újra. Ha mentés közben történik, a rövidebb előzmények is segítenek.
+Ez milliónyi háromszögből álló hálóknál fordul elő, amikor egyetlen lépéshez több memória kell, mint amennyit egy böngészőlap kap. Csökkentsd az importált hálók háromszögeit ezzel: {{ui:editor.tool.simplify}}, zárd be a többi lapot, és próbáld újra. Ha mentés közben történik, a rövidebb előzmények is segítenek. A szerkesztő piros üzenete ehhez felkínálja a {{ui:historyView.delete}} gombot.
 
 Bővebben: [Nagy hálók](chapter:files-and-saving#nagy-halok)
 
@@ -192,7 +222,7 @@ Bővebben: [A nyomtatás ellenőrzése](chapter:printing#a-nyomtatas-ellenorzese
 
 ### Hogyan importáljak helyesen egy SVG-t?
 
-Az SVG 4 mm magas vázlattestként érkezik, és a pontjai vázlatmódban módosíthatók. Importálás előtt írd be az importablakba a szélességet milliméterben; szám nélkül megtartja a saját méretét. Az önmagukat keresztező körvonalakból nem lehet test, ezért kimaradnak, és a program megszámolja őket: a rajzprogramban egyesítsd az átfedő darabokat, zárd be a körvonalakat, majd importáld újra.
+Az SVG 4 mm magas vázlattestként érkezik, és a pontjai vázlatmódban módosíthatók. Importálás előtt írd be az importablakba a szélességet milliméterben; szám nélkül megtartja a saját méretét. Az önmagukat keresztező körvonalakból nem lehet test, ezért kimaradnak, és a program megszámolja őket: a rajzprogramban egyesítsd az átfedő darabokat, zárd be a körvonalakat, majd importáld újra. Ha a körvonalakból nem épül pontos test, az SVG hálóként érkezik, és a szerkesztő ezt jelzi: a hálónak nincs kitöltési beállítása és nincs {{ui:nameTag.makeLayers}}.
 
 Bővebben: [Importálás](chapter:files-and-saving#importalas)
 
@@ -248,6 +278,12 @@ Az {{ui:editor.tool.align}} az alakzatot körülvevő keret szerint igazít köz
 
 Bővebben: [Alakzatok elhelyezése és beállítása](chapter:shapes#alakzat-hozzaadasa)
 
+### Milyen magas a vázlatból készült test, és hogyan változtathatom meg?
+
+Nincs külön lépés a körvonal felhúzására. A {{ui:sketch.extrude}} csak azt adja meg, mi lesz a körvonalból, majd a {{ui:sketch.finishSketch}} 10 mm magas testet épít. Jelöld ki, és módosítsd a tulajdonságai között ezt: {{ui:prop.height}}, mint bármely más alakzatnál.
+
+Bővebben: [Test készítése belőle](chapter:sketches#test-keszitese-belole)
+
 ## Nyomtatás és exportálás
 
 ### STL, 3MF, OBJ vagy STEP: melyiket válasszam?
@@ -259,6 +295,7 @@ Bővebben: [Exportálás](chapter:files-and-saving#exportalas)
 ### Hogyan jutnak el a színeim a szeletelőbe?
 
 Exportálj 3MF-et. Minden test megtartja a színét, a több színnel festett testnél pedig a festés a lapokon marad. A Bambu Studio és az OrcaSlicer megnyitáskor megkérdezi, hogyan rendelje a színeket a filamentjeidhez. Az exportablak a {{ui:export.colors.title}} alatt mutatja a színeket, abban a sorrendben számozva, ahogy a szeletelő 1., 2., 3. … filamentet csinál belőlük: ha a nyomatban felcserélődnek a színek, nézd meg, melyik szám melyik filamentet kapta. Két majdnem egyforma szín mégis két filament lesz; a {{ui:export.colors.merge}} eggyé teszi őket.
+Bármely két másik színt a {{ui:export.colors.combine}} alatt vonhatsz össze: válaszd ki a megszűnő színt és azt, amivé válik. Így eltűnik az a szín is, amelyet szinte mindenhol átfestettél, de az utolsó morzsái mégis külön filamentet kaptak.
 
 Bővebben: [Festés több színben](chapter:shapes#festes-toebb-szinben)
 

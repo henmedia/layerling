@@ -26,6 +26,12 @@ Mais informações: [Os teus projetos, a tua cópia de segurança](chapter:files
 
 Mais informações: [Versões anteriores](chapter:files-and-saving#earlier-versions)
 
+### Que ZIPs de cópia de segurança preciso de guardar?
+
+Cada ZIP de {{ui:dashboard.backupAll}} contém todos os designs deste navegador nesse momento, com as suas pastas e as suas formas próprias, por isso o mais recente sozinho recupera tudo. Os ZIPs mais antigos só são precisos para um design que entretanto apagou ou para um estado anterior de um design. Guardar os últimos e um por mês é mais do que suficiente.
+
+Mais informações: [Backing up and passing on](chapter:files-and-saving#backing-up-and-passing-on)
+
 ### Como levo um projeto para outro computador ou navegador?
 
 Guarda-o como ficheiro .lyl a partir da janela de exportação e abre esse ficheiro no outro computador a partir da página inicial. Para todos os projetos de uma vez, usa {{ui:dashboard.backupAll}} aqui e {{ui:dashboard.restoreBackup}} lá; os projetos que já existam não são adicionados duas vezes.
@@ -78,15 +84,21 @@ Mais informações: [Atualizações](chapter:offline-and-install#updates)
 
 ### Que navegadores e tablets funcionam?
 
-Chrome, Edge, Firefox e Safari, num computador, num tablet ou num telemóvel; a vista 3D precisa de WebGL. Há algumas coisas que só o Chrome e o Edge conseguem fazer: gravar nos teus próprios ficheiros e pastas, usar a pasta de cópias de segurança e abrir ficheiros .lyl com um duplo clique. Num tablet, um dedo faz o que faz o botão esquerdo do rato.
+Chrome, Edge, Firefox e Safari, num computador, num tablet ou num telemóvel; a vista 3D precisa de WebGL. Há algumas coisas que só o Chrome e o Edge conseguem fazer: gravar nos teus próprios ficheiros e pastas, usar a pasta de cópias de segurança e abrir ficheiros .lyl com um duplo clique. Num tablet, um dedo faz o que faz o botão esquerdo do rato. O Brave também consegue gravar nos teus ficheiros e na pasta de cópias, se abrires `brave://flags`, puseres **File System Access API** em Enabled e reiniciares o Brave; aí vem desligado de início.
 
 Mais informações: [Dedos e caneta](chapter:tablet-and-touch#fingers-and-a-stylus)
+
+### Porque é que a minha barra de vistas está em duas colunas?
+
+Porque a vista 3D não é suficientemente alta para uma só coluna; em duas, nenhum botão fica abaixo do limite inferior. Controlos maiores ({{ui:workspace.toolbarSize}}) precisam de mais altura: numa coluna, a barra pede uma janela do navegador com cerca de 1030 px de altura com controlos médios e cerca de 1430 px com grandes. Com {{ui:workspace.measureBar}} ativado, a barra tem menos três botões e fica numa coluna logo a partir de cerca de 920 px (médios) ou 1270 px (grandes).
+
+Mais informações: [A barra de vistas](chapter:view-and-workplane#the-view-bar)
 
 ## IA
 
 ### Qual é a forma mais fácil de configurar uma IA?
 
-Dá a uma IA que possa trabalhar no teu computador o endereço `https://github.com/henmedia/layerling` e pede-lhe que configure por ti o layerling com o respetivo servidor MCP. Precisa de um programa como o separador Code da aplicação Claude, o Claude Code, o Codex, o Antigravity, o Gemini CLI ou o Grok Build. Para Windows e Mac, o guia também apresenta os passos um a um.
+Dá a uma IA que possa trabalhar no teu computador o endereço `https://github.com/henmedia/layerling` e pede-lhe que configure por ti o layerling com o respetivo servidor MCP. Precisa de um programa como o separador Code da aplicação Claude, o Claude Code, o Codex, o Antigravity ou o Grok Build. Para Windows e Mac, o guia também apresenta os passos um a um.
 
 Mais informações: [Passo a passo para principiantes](chapter:ai-with-mcp#step-by-step-for-beginners)
 
@@ -104,13 +116,19 @@ Mais informações: [Configuração](chapter:ai-with-mcp#setting-up)
 
 ### Que IA funciona, e quanto custa?
 
-Qualquer programa que fale MCP; o guia descreve o Claude, o Codex, o Gemini, o Antigravity e o Grok Build. Um chat num site ou numa aplicação de telemóvel não chega ao layerling, porque não consegue iniciar nada no teu computador. O layerling em si não custa nada. O custo da IA depende do respetivo fornecedor: o separador Code da aplicação Claude, por exemplo, faz parte dos planos pagos do Claude.
+Qualquer programa que fale MCP; o guia descreve o Claude, o Codex, o Antigravity e o Grok Build. Um chat num site ou numa aplicação de telemóvel não chega ao layerling, porque não consegue iniciar nada no teu computador. O layerling em si não custa nada. O custo da IA depende do respetivo fornecedor: o separador Code da aplicação Claude, por exemplo, faz parte dos planos pagos do Claude.
 
 Mais informações: [Configuração](chapter:ai-with-mcp#setting-up)
 
+### O Gemini CLI deixou de funcionar. E agora?
+
+Desde junho de 2026, a Google deixou de permitir que contas pessoais usem o Gemini CLI. Usa antes o Google Antigravity, a aplicação ou a ferramenta de linha de comandos `agy`: encontra sozinho a skill do layerling na pasta do projeto, e o servidor MCP vai para a configuração global dele.
+
+Mais informações: [Antigravity](chapter:ai-with-mcp#antigravity)
+
 ### Como é que a minha própria cópia recebe atualizações?
 
-Se a iniciares pelo atalho "Start layerling", ela descarrega a versão mais recente sempre que arranca, incluindo o servidor MCP. Se foi iniciada de outra forma, por exemplo pela IA com `npm run dev`, fica como está: a partir daí, inicia-a pelo atalho ou pede à IA que atualize o layerling (`git pull` e `npm install`) e o volte a iniciar. Depois, reinicia também o cliente de IA para que veja as novas ferramentas.
+Se a iniciares pelo atalho "Start layerling", ela descarrega a versão mais recente sempre que arranca, incluindo o servidor MCP. Se foi iniciada de outra forma, por exemplo pela IA com `npm run dev`, fica como está: a partir daí, inicia-a pelo atalho ou pede à IA que atualize o layerling (`git pull` e `npm install`) e o volte a iniciar. Depois, reinicia também o cliente de IA para que veja as novas ferramentas. Enquanto o layerling ainda estiver a correr, o atalho só o volta a abrir: fecha primeiro a janela "layerling server". A janela que o atalho abre diz se atualizou ou porque saltou a atualização, por exemplo porque foram alterados ficheiros na pasta. Não precisas do zip das notas de versão.
 
 Mais informações: [Configuração](chapter:ai-with-mcp#setting-up)
 
@@ -140,15 +158,27 @@ Não feches nem recarregues o separador: as tuas alterações mais recentes só 
 
 Mais informações: [Os teus projetos, a tua cópia de segurança](chapter:files-and-saving#your-designs-your-backup)
 
+### O projeto não é guardado, embora o armazenamento esteja quase vazio. E agora?
+
+Então o armazenamento do navegador para layerling.com está danificado: recusa qualquer escrita apesar de haver espaço, e nem eliminar projetos nem uma atualização ajudam. Guarda primeiro os teus projetos: este exportando como .lyl, os outros com {{ui:dashboard.backupAll}} na página inicial. Depois elimina os dados do site layerling.com nas definições do navegador (no Chrome em `chrome://settings/content/all`; isto vale também para a app instalada), abre o layerling de novo e recupera tudo com {{ui:dashboard.restoreBackup}}. Se a mensagem voltar, vê quanto espaço livre resta no disco.
+
+Mais informações: [Os teus projetos, a tua cópia de segurança](chapter:files-and-saving#your-designs-your-backup)
+
+### Qual o tamanho máximo de um projeto?
+
+Não há um único número; depende de onde o projeto fica. No navegador, quem define o limite é o navegador, não o layerling: o Chrome e o Edge deixam um site usar até 60 % do disco, normalmente muitos gigabytes para todos os teus projetos juntos. Um projeto, como .lyl ou guardado numa só peça, pode ter até 512 MB comprimido e 1 GB descomprimido, e uma malha importada até cerca de 3,3 milhões de triângulos. Com armazenamento no teu próprio servidor, também 512 MB por projeto. O que mais aumenta um projeto costuma ser o histórico, porque cada passo guarda as suas malhas.
+
+Mais informações: [Fazer cópias de segurança e partilhar](chapter:files-and-saving#backing-up-and-passing-on)
+
 ### O meu projeto é demasiado grande para ser guardado. E agora?
 
-O histórico e as malhas dele ocupam em conjunto demasiado espaço. Antes de te avisar, o layerling já tentou com menos passos de histórico. Elimina o histórico na vista do histórico, simplifica as malhas importadas mais pesadas ou guarda um .lyl apenas com o estado atual.
+O histórico e as malhas dele ocupam em conjunto demasiado espaço. Antes de te avisar, o layerling já tentou com menos passos de histórico. Elimina o histórico na vista do histórico, simplifica as malhas importadas mais pesadas ou guarda um .lyl apenas com o estado atual. O aviso vermelho no editor tem o botão {{ui:historyView.delete}}, por isso não é preciso abrir a vista do histórico para isso. Se a mensagem diz que um objeto é demasiado grande, uma única malha ou um ficheiro importado ultrapassa o que um ficheiro de projeto comporta: aí não é o histórico que atrapalha, e só ajuda simplificar essa malha ou retirar o objeto.
 
 Mais informações: [Fazer cópias de segurança e partilhar](chapter:files-and-saving#backing-up-and-passing-on) e [Simplificar uma malha importada](chapter:files-and-saving#simplifying-an-imported-mesh)
 
 ### O navegador ficou sem memória. O que ajuda?
 
-Isto acontece com malhas de milhões de triângulos, em que um único passo precisa de mais memória do que a que um separador do navegador recebe. Reduz os triângulos das malhas importadas com {{ui:editor.tool.simplify}}, fecha outros separadores e tenta novamente. Quando acontece ao guardar, um histórico mais curto também ajuda.
+Isto acontece com malhas de milhões de triângulos, em que um único passo precisa de mais memória do que a que um separador do navegador recebe. Reduz os triângulos das malhas importadas com {{ui:editor.tool.simplify}}, fecha outros separadores e tenta novamente. Quando acontece ao guardar, um histórico mais curto também ajuda. O aviso vermelho no editor oferece {{ui:historyView.delete}} para isso.
 
 Mais informações: [Malhas grandes](chapter:files-and-saving#large-meshes)
 
@@ -192,7 +222,7 @@ Mais informações: [Verificar a impressão](chapter:printing#checking-the-print
 
 ### Como importo corretamente um SVG?
 
-Um SVG entra como um sólido de esboço, com 4 mm de altura, e os seus pontos podem ser alterados no modo de esboço. Escreve a largura em milímetros na janela de importação antes de importar; sem um número, mantém o seu próprio tamanho. Os contornos que se cruzam consigo próprios não podem tornar-se um sólido; ficam de fora e são contados: junta as partes sobrepostas e fecha os contornos no programa de desenho e importa novamente.
+Um SVG entra como um sólido de esboço, com 4 mm de altura, e os seus pontos podem ser alterados no modo de esboço. Escreve a largura em milímetros na janela de importação antes de importar; sem um número, mantém o seu próprio tamanho. Os contornos que se cruzam consigo próprios não podem tornar-se um sólido; ficam de fora e são contados: junta as partes sobrepostas e fecha os contornos no programa de desenho e importa novamente. Se os contornos não formam um corpo exato, o SVG entra como malha, e o editor avisa: uma malha não tem definições de preenchimento nem {{ui:nameTag.makeLayers}}.
 
 Mais informações: [Importar](chapter:files-and-saving#importing)
 
@@ -248,6 +278,12 @@ Mais informações: [Olhar para trás: a vista do histórico](chapter:select-and
 
 Mais informações: [Formas](chapter:shapes#adding-a-shape)
 
+### Que altura tem um corpo feito a partir de um esboço, e como a altero?
+
+Não há um passo à parte para puxar o contorno para cima. {{ui:sketch.extrude}} define apenas em que se transforma o contorno, e {{ui:sketch.finishSketch}} cria então o corpo com 10 mm de altura. Selecione-o e altere {{ui:prop.height}} nas propriedades, como em qualquer outra forma.
+
+Mais informações: [Esboços](chapter:sketches#making-a-body-from-it)
+
 ## Impressão e exportação
 
 ### STL, 3MF, OBJ ou STEP: qual escolho?
@@ -259,6 +295,7 @@ Mais informações: [Exportar](chapter:files-and-saving#exporting)
 ### Como passam as minhas cores para o fatiador?
 
 Exporta em 3MF. Cada sólido mantém a sua cor, e um sólido pintado com várias cores leva a pintura nas faces. Ao abrir, o Bambu Studio e o OrcaSlicer perguntam como as cores correspondem aos teus filamentos. A janela de exportação mostra as cores em {{ui:export.colors.title}}, numeradas pela ordem em que o laminador as transforma nos filamentos 1, 2, 3 …: se as cores saírem trocadas na impressão, vê que filamento recebeu cada número. Duas cores quase iguais continuam a dar dois filamentos; {{ui:export.colors.merge}} junta-as numa só.
+Outras duas cores quaisquer juntam-se em {{ui:export.colors.combine}}: escolhe a cor que sai e a cor em que se torna. Assim desaparece também uma cor que pintaste por cima quase em todo o lado e cujos últimos restos ainda davam um filamento próprio.
 
 Mais informações: [Pintar com várias cores](chapter:shapes#painting-in-several-colours)
 

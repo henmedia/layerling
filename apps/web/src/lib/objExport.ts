@@ -1,4 +1,5 @@
 import { layerlingToZUp, type MeshPoint } from "@/lib/meshCoordinates";
+import { TextChunks } from "@/lib/textChunks";
 
 export type ObjExportMesh = {
   name: string;
@@ -20,70 +21,87 @@ function cellHash(x: number, y: number, z: number) {
   return (Math.imul(x, 73856093) ^ Math.imul(y, 19349663) ^ Math.imul(z, 83492791)) | 0;
 }
 
-/** The cells to look in along one axis: its own, and the next one on a side the point is close to. */
-function cellOffsets(value: number, cell: number) {
-  const inside = value - cell * OBJ_WELD_CELL;
-  const offsets: number[] = [];
-  if (inside <= OBJ_WELD_TOLERANCE * 2) offsets.push(-1);
-  offsets.push(0);
-  if (OBJ_WELD_CELL - inside <= OBJ_WELD_TOLERANCE * 2) offsets.push(1);
-  return offsets;
-}
-
+/**
+ * Corners that lie within OBJ_WELD_TOLERANCE of each other on every axis become one point: the first of them that
+ * came. The points are looked up by the cell they lie in, and in the next cell on every side a point is close to.
+ *
+ * Nothing is made per corner but the points that stay: a corner's own copy, the three lists of cells to look in
+ * and a list per cell were twelve million small arrays for a million triangles. The cells' points hang in chains
+ * (`next`), in the order they came, so the same point is found first as before and the result is the same.
+ */
 export function weldMeshVertices(mesh: ObjExportMesh) {
+  const source = mesh.vertices;
   const vertices: Array<[number, number, number]> = [];
-  const buckets = new Map<number, number[]>();
-  const remappedIndices: number[] = [];
+  // Per cell (by its hash, so cells that share one share a chain, as they shared a list): its first and last point.
+  const first = new Map<number, number>();
+  const last = new Map<number, number>();
+  const next: number[] = [];
+  const remappedIndices = new Int32Array(source.length);
+  const close = OBJ_WELD_TOLERANCE * 2;
 
-  mesh.vertices.forEach((sourceVertex) => {
+  for (let index = 0; index < source.length; index += 1) {
     // The points are welded in layerling's own coordinates; exportMeshesToObj turns them to Z up
     // when it writes them.
-    const vertex: [number, number, number] = [sourceVertex[0], sourceVertex[1], sourceVertex[2]];
-    const cellX = Math.floor(vertex[0] / OBJ_WELD_CELL);
-    const cellY = Math.floor(vertex[1] / OBJ_WELD_CELL);
-    const cellZ = Math.floor(vertex[2] / OBJ_WELD_CELL);
-    const offsetsX = cellOffsets(vertex[0], cellX);
-    const offsetsY = cellOffsets(vertex[1], cellY);
-    const offsetsZ = cellOffsets(vertex[2], cellZ);
-    let weldedIndex: number | undefined;
+    const vx = source[index][0];
+    const vy = source[index][1];
+    const vz = source[index][2];
+    const cellX = Math.floor(vx / OBJ_WELD_CELL);
+    const cellY = Math.floor(vy / OBJ_WELD_CELL);
+    const cellZ = Math.floor(vz / OBJ_WELD_CELL);
+    // The cells to look in along each axis: its own, and the next one on a side the point is close to.
+    const insideX = vx - cellX * OBJ_WELD_CELL;
+    const insideY = vy - cellY * OBJ_WELD_CELL;
+    const insideZ = vz - cellZ * OBJ_WELD_CELL;
+    const fromX = insideX <= close ? -1 : 0, toX = OBJ_WELD_CELL - insideX <= close ? 1 : 0;
+    const fromY = insideY <= close ? -1 : 0, toY = OBJ_WELD_CELL - insideY <= close ? 1 : 0;
+    const fromZ = insideZ <= close ? -1 : 0, toZ = OBJ_WELD_CELL - insideZ <= close ? 1 : 0;
+    let weldedIndex = -1;
 
-    for (let x = 0; x < offsetsX.length && weldedIndex === undefined; x += 1) {
-      for (let y = 0; y < offsetsY.length && weldedIndex === undefined; y += 1) {
-        for (let z = 0; z < offsetsZ.length && weldedIndex === undefined; z += 1) {
-          const candidates = buckets.get(cellHash(cellX + offsetsX[x], cellY + offsetsY[y], cellZ + offsetsZ[z]));
-          if (!candidates) continue;
-          weldedIndex = candidates.find((candidateIndex) => {
+    for (let x = fromX; x <= toX && weldedIndex < 0; x += 1) {
+      for (let y = fromY; y <= toY && weldedIndex < 0; y += 1) {
+        for (let z = fromZ; z <= toZ && weldedIndex < 0; z += 1) {
+          let candidateIndex = first.get(cellHash(cellX + x, cellY + y, cellZ + z)) ?? -1;
+          while (candidateIndex >= 0) {
             const candidate = vertices[candidateIndex];
-            return (
-              Math.abs(candidate[0] - vertex[0]) <= OBJ_WELD_TOLERANCE &&
-              Math.abs(candidate[1] - vertex[1]) <= OBJ_WELD_TOLERANCE &&
-              Math.abs(candidate[2] - vertex[2]) <= OBJ_WELD_TOLERANCE
-            );
-          });
+            if (
+              Math.abs(candidate[0] - vx) <= OBJ_WELD_TOLERANCE &&
+              Math.abs(candidate[1] - vy) <= OBJ_WELD_TOLERANCE &&
+              Math.abs(candidate[2] - vz) <= OBJ_WELD_TOLERANCE
+            ) {
+              weldedIndex = candidateIndex;
+              break;
+            }
+            candidateIndex = next[candidateIndex];
+          }
         }
       }
     }
 
-    if (weldedIndex === undefined) {
+    if (weldedIndex < 0) {
       weldedIndex = vertices.length;
-      vertices.push(vertex);
+      vertices.push([vx, vy, vz]);
+      next.push(-1);
       const key = cellHash(cellX, cellY, cellZ);
-      const own = buckets.get(key);
-      if (own) own.push(weldedIndex);
-      else buckets.set(key, [weldedIndex]);
+      const tail = last.get(key);
+      if (tail === undefined) first.set(key, weldedIndex);
+      else next[tail] = weldedIndex;
+      last.set(key, weldedIndex);
     }
-    remappedIndices.push(weldedIndex);
-  });
+    remappedIndices[index] = weldedIndex;
+  }
 
   const faces: Array<[number, number, number]> = [];
   // Which source face each kept face was, so per-face colours stay with their face.
   const kept: number[] = [];
-  mesh.faces.forEach(([a, b, c], index) => {
-    const face: [number, number, number] = [remappedIndices[a], remappedIndices[b], remappedIndices[c]];
-    if (face[0] === face[1] || face[1] === face[2] || face[2] === face[0]) return;
-    faces.push(face);
+  for (let index = 0; index < mesh.faces.length; index += 1) {
+    const sourceFace = mesh.faces[index];
+    const a = remappedIndices[sourceFace[0]];
+    const b = remappedIndices[sourceFace[1]];
+    const c = remappedIndices[sourceFace[2]];
+    if (a === b || b === c || c === a) continue;
+    faces.push([a, b, c]);
     kept.push(index);
-  });
+  }
 
   return { vertices, faces, kept };
 }
@@ -105,10 +123,12 @@ function objVertexColor(color: string | undefined) {
   return ` ${channel(1)} ${channel(3)} ${channel(5)}`;
 }
 
-export function exportMeshesToObj(meshes: readonly ObjExportMesh[]) {
+/** Writes the OBJ line by line; the first line has no line break before it, as in a text joined by line breaks. */
+function writeObj(meshes: readonly ObjExportMesh[], line: (text: string) => void) {
   // Z up, like STL and 3MF: slicers (Cura, Creality Print) read an OBJ as it is and stand a Y-up file
   // on its side (#541). layerling's own import knows the "Z-up" line and turns such a file back.
-  const lines = ["# Layerling OBJ export", "# Z-up, millimetres"];
+  line("# Layerling OBJ export");
+  line("# Z-up, millimetres");
   let offset = 1;
 
   meshes.forEach((mesh) => {
@@ -123,14 +143,32 @@ export function exportMeshesToObj(meshes: readonly ObjExportMesh[]) {
         face.forEach((point) => { pointColors[point] ??= faceColor; });
       });
     }
-    lines.push(`o ${mesh.name}`);
+    line(`o ${mesh.name}`);
     welded.vertices.forEach((vertex, index) => {
       const [x, y, z] = layerlingToZUp(vertex);
-      lines.push(`v ${objNumber(x)} ${objNumber(y)} ${objNumber(z)}${pointColors[index] ?? color}`);
+      line(`v ${objNumber(x)} ${objNumber(y)} ${objNumber(z)}${pointColors[index] ?? color}`);
     });
-    welded.faces.forEach(([a, b, c]) => lines.push(`f ${a + offset} ${b + offset} ${c + offset}`));
+    welded.faces.forEach(([a, b, c]) => line(`f ${a + offset} ${b + offset} ${c + offset}`));
     offset += welded.vertices.length;
   });
+}
 
+export function exportMeshesToObj(meshes: readonly ObjExportMesh[]) {
+  const lines: string[] = [];
+  writeObj(meshes, (text) => lines.push(text));
   return lines.join("\n");
+}
+
+/**
+ * The same file as bytes, written piece by piece (textChunks.ts): what the editor saves. A mesh of a million
+ * triangles made a line of text for each point and triangle and then one text of all of them.
+ */
+export function exportMeshesToObjBytes(meshes: readonly ObjExportMesh[]): Uint8Array {
+  const chunks = new TextChunks();
+  let first = true;
+  writeObj(meshes, (text) => {
+    chunks.write(first ? text : `\n${text}`);
+    first = false;
+  });
+  return chunks.bytes();
 }

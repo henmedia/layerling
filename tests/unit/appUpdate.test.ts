@@ -179,3 +179,22 @@ describe("fetchLatestGitHubRelease and checkAppUpdate", () => {
     expect(update?.currentVersion).toBe("1.11.0");
   });
 });
+
+// A copy started with "Start layerling" updates itself when started again; its notice leads to the steps, not to a zip
+// from the release notes (Facebook group, 29.11.2026).
+describe("an update for a copy on this computer", () => {
+  it("knows a copy on this computer by its address", async () => {
+    const { runsOnThisComputer } = await import("@/lib/appUpdate");
+    expect(runsOnThisComputer("localhost")).toBe(true);
+    expect(runsOnThisComputer("127.0.0.1")).toBe(true);
+    expect(runsOnThisComputer("[::1]")).toBe(true);
+    expect(runsOnThisComputer("layerling.com")).toBe(false);
+    expect(runsOnThisComputer("192.168.0.5")).toBe(false);
+  });
+
+  it("leads to the FAQ answer about updating one's own copy, in each language", async () => {
+    const { guideHref } = await import("@/lib/guideLinks");
+    expect(guideHref("en", undefined, "faqOwnCopyUpdates")).toContain("#how-does-my-own-copy-get-updates");
+    expect(guideHref("de", undefined, "faqOwnCopyUpdates")).toContain("#wie-bekommt-meine-eigene-kopie-updates");
+  });
+});

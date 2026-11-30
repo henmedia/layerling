@@ -9,7 +9,7 @@ De brug tussen AI-client en editor draait **lokaal op je computer**. Houd er wel
 
 > **Belangrijk:** De MCP-brug zit in de ontwikkelserver die je zelf op je computer start. Op layerling.com en in installaties met statische hosting staat hij uit. Een kopie die je zelf host, zoals de Docker-image op een NAS, kan hem aanzetten met een toegangstoken; zie "Een kopie op een NAS of server" hieronder.
 
-> **Het makkelijkst: vraag het je AI.** Geef je AI-assistent het adres van dit project, `https://github.com/henmedia/layerling`, en schrijf: "Ik wil met jou 3D-modellen bouwen in layerling via de MCP-server. Zet alsjeblieft alles op mijn computer klaar." De AI downloadt en installeert layerling, verbindt zichzelf met de MCP-server en zegt het als alles klaar is. Daarvoor heb je een AI nodig die op je computer kan werken, zoals het tabblad Code van de Claude-app, Claude Code, Codex, Antigravity, Gemini CLI of Grok Build; een chat in de browser kan niets installeren. Lukt het niet, volg dan de stappen hieronder.
+> **Het makkelijkst: vraag het je AI.** Geef je AI-assistent het adres van dit project, `https://github.com/henmedia/layerling`, en schrijf: "Ik wil met jou 3D-modellen bouwen in layerling via de MCP-server. Zet alsjeblieft alles op mijn computer klaar." De AI downloadt en installeert layerling, verbindt zichzelf met de MCP-server en zegt het als alles klaar is. Daarvoor heb je een AI nodig die op je computer kan werken, zoals het tabblad Code van de Claude-app, Claude Code, Codex, Antigravity of Grok Build; een chat in de browser kan niets installeren. Lukt het niet, volg dan de stappen hieronder.
 
 ## Stap voor stap voor beginners
 
@@ -64,6 +64,10 @@ Claude Desktop leest geen projectbestanden. Voer de server in zijn eigen configu
 ### Codex
 
 Kopieer de skill uit `docs/skills/layerling-mcp-skill` naar je map met Codex-skills, voer de server in je Codex-configuratie in met behulp van `docs/mcp/codex-config.example.toml`, en start Codex opnieuw.
+
+### Antigravity
+
+Google Antigravity (de app, en `agy` op de opdrachtregel) vindt de skill in de projectmap onder `.agents/skills/layerling-mcp-skill` vanzelf. De server zet je in de globale configuratie van Antigravity, `~/.gemini/config/mcp_config.json` (in de app onder Customizations › Installed › MCP Servers), met `docs/mcp/antigravity-config.example.json` als sjabloon en het absolute pad naar het script op je computer; een serverbestand in de projectmap leest Antigravity niet. Begin daarna een nieuw gesprek en herstart Antigravity als de gereedschappen niet verschijnen. Gemini CLI werkt sinds juni 2026 niet meer met persoonlijke Google-accounts; Antigravity vervangt het.
 
 ### Grok Build
 

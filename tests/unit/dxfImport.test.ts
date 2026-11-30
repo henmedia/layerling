@@ -193,3 +193,98 @@ describe("DXF import (#774): a part outline as a sketch", () => {
     expect(() => sketchProfileFromDxf("not a dxf\nat all\n")).toThrow(DxfImportError);
   });
 });
+
+describe("a DXF that multiplies its blocks", () => {
+  const circle = ["  0", "CIRCLE", "  8", "0", " 10", "0", " 20", "0", " 40", "1"];
+  const block = (name: string, entities: string[]) => ["  0", "BLOCK", "  2", name, " 10", "0", " 20", "0", ...entities, "  0", "ENDBLK"];
+  const insert = (name: string, columns = 1, rows = 1) => ["  0", "INSERT", "  8", "0", "  2", name, " 10", "0", " 20", "0", " 70", String(columns), " 71", String(rows), " 44", "5", " 45", "5"];
+  const drawing = (blocks: string[], entities: string[]) =>
+    ["  0", "SECTION", "  2", "BLOCKS", ...blocks, "  0", "ENDSEC", "  0", "SECTION", "  2", "ENTITIES", ...entities, "  0", "ENDSEC", "  0", "EOF", ""].join("\n");
+  const refused = (text: string) => {
+    const started = Date.now();
+    let reason = "";
+    try {
+      sketchProfileFromDxf(text);
+    } catch (error) {
+      reason = error instanceof DxfImportError ? error.reason : String(error);
+    }
+    return { reason, seconds: (Date.now() - started) / 1000 };
+  };
+
+  it("still takes a small array of a block", () => {
+    expect(sketchProfileFromDxf(drawing(block("HOLE", circle), insert("HOLE", 3, 2))).outlines).toBe(6);
+  });
+
+  it("refuses an array of a million by a million at once instead of working through it", () => {
+    const result = refused(drawing(block("HOLE", circle), insert("HOLE", 1_000_000, 1_000_000)));
+    expect(result.reason).toBe("tooComplex");
+    expect(result.seconds).toBeLessThan(2);
+  });
+
+  it("refuses an array that brings more pieces than any sketch takes", () => {
+    // 300 x 300 circles of four arcs each: 360 000 pieces, far past the limit, each insert within it.
+    const result = refused(drawing(block("HOLE", circle), insert("HOLE", 300, 300)));
+    expect(result.reason).toBe("tooComplex");
+    expect(result.seconds).toBeLessThan(5);
+  });
+
+  it("refuses blocks that insert each other in arrays, level upon level", () => {
+    // Ten inserts of the level below at each of eight levels: 10^8 circles.
+    const blocks = [...block("L0", circle)];
+    for (let level = 1; level <= 8; level += 1) blocks.push(...block(`L${level}`, insert(`L${level - 1}`, 10, 1)));
+    const result = refused(drawing(blocks, insert("L8")));
+    expect(result.reason).toBe("tooComplex");
+    expect(result.seconds).toBeLessThan(5);
+  });
+
+  it("does nothing for an array of an empty block, however large", () => {
+    const result = refused(drawing(block("EMPTY", []), [...insert("EMPTY", 1_000_000, 1_000_000), ...circle]));
+    expect(result.reason).toBe("");
+    expect(result.seconds).toBeLessThan(2);
+  });
+});
+
+describe("a DXF arc whose end angle lies many turns off", () => {
+  const closing = ["  0", "LINE", "  8", "0", " 10", "-10", " 20", "0", " 11", "10", " 21", "0"];
+  const arc = (end: number) => ["  0", "ARC", "  8", "0", " 10", "0", " 20", "0", " 40", "10", " 50", "0", " 51", String(end)];
+  const ellipse = (end: number) => ["  0", "ELLIPSE", "  8", "0", " 10", "0", " 20", "0", " 11", "10", " 21", "0", " 40", "0.5", " 41", "0", " 42", String(end)];
+  const drawing = (...entities: string[][]) => ["  0", "SECTION", "  2", "ENTITIES", ...entities.flat(), "  0", "ENDSEC", "  0", "EOF", ""].join("\n");
+  const timed = (text: string) => {
+    const started = Date.now();
+    let outlines = 0;
+    let reason = "";
+    try {
+      const result = sketchProfileFromDxf(text);
+      outlines = result.outlines;
+      reason = `${result.profile.segments.length} pieces`;
+    } catch (error) {
+      reason = error instanceof DxfImportError ? error.reason : String(error);
+    }
+    return { outlines, reason, seconds: (Date.now() - started) / 1000 };
+  };
+
+  it("reads a half circle the same, however many whole turns its end angle adds or takes away", () => {
+    const plain = timed(drawing(arc(180), closing));
+    expect(plain).toMatchObject({ outlines: 1, reason: "3 pieces" });
+    for (const end of [180 + 360e6, 180 - 360e6]) {
+      const far = timed(drawing(arc(end), closing));
+      expect(far).toMatchObject({ outlines: 1, reason: "3 pieces" });
+      expect(far.seconds).toBeLessThan(2);
+    }
+  });
+
+  it("does the same for an ellipse, whose end is in radians", () => {
+    for (const end of [Math.PI, Math.PI + 2e6 * Math.PI, Math.PI - 2e6 * Math.PI]) {
+      const result = timed(drawing(ellipse(end), closing));
+      expect(result).toMatchObject({ outlines: 1, reason: "3 pieces" });
+      expect(result.seconds).toBeLessThan(2);
+    }
+  });
+
+  it("ends at once for an end angle so large that a turn more no longer changes it", () => {
+    for (const end of [1e300, -1e300, -1e12]) {
+      expect(timed(drawing(arc(end), closing)).seconds).toBeLessThan(2);
+      expect(timed(drawing(ellipse(end), closing)).seconds).toBeLessThan(2);
+    }
+  });
+});

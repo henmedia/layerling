@@ -1455,6 +1455,11 @@ export function applySectionClipping(state: ThreeState | null, plane: THREE.Plan
   state.needsRender = true;
 }
 
+/** The bodies the view shows now, also while the edge tools draw them on their own (#2234). */
+export function shownShapes(state: Pick<ThreeState, "shapeRecords" | "officialShapeLayerActive" | "officialShapes">): readonly WorkplaneShape[] {
+  return state.officialShapeLayerActive ? state.officialShapes ?? [] : Array.from(state.shapeRecords.values(), (record) => record.shape);
+}
+
 export function rebuildShapes(
   state: ThreeState | null,
   shapes: WorkplaneShape[],
@@ -1473,6 +1478,7 @@ export function rebuildShapes(
     disposeChildren(state.shapeLayer);
     state.shapeRecords.clear();
     state.officialShapeLayerActive = true;
+    state.officialShapes = visibleShapes;
     visibleShapes.forEach((shape) => {
       const object = createShapeObject(shape, selected.has(shape.id), () => {
         state.needsRender = true;
@@ -1491,6 +1497,7 @@ export function rebuildShapes(
     disposeChildren(state.shapeLayer);
     state.shapeRecords.clear();
     state.officialShapeLayerActive = false;
+    state.officialShapes = undefined;
   }
 
   const visibleIds = new Set(visibleShapes.map((shape) => shape.id));

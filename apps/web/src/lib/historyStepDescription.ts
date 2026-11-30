@@ -198,10 +198,29 @@ function groupedBaseIds(shape: WorkplaneShape) {
   return new Set((shape.groupedShapes ?? []).map((part) => localIdBase(part.id)));
 }
 
-/** A shape's content apart from its id and where it stands: the same for a copy and its source. */
-function contentSignature(shape: WorkplaneShape): string {
-  const { id: _id, x: _x, z: _z, elevation: _elevation, groupedShapes, ...rest } = shape;
-  return JSON.stringify({ ...rest, groupedShapes: groupedShapes?.map(contentSignature) });
+const PLACEMENT_FIELDS = new Set(["id", "x", "z", "elevation", "groupedShapes"]);
+
+/**
+ * Whether two shapes hold the same content apart from their ids and where they stand: true for a copy and its
+ * source. It used to write both out as JSON text and compare the texts; a duplicated mesh of a million
+ * triangles made that a text of some hundred megabytes for each of them, past what the browser can hold as one
+ * string, and the History view fell over. Compared field by field it stops at the first difference, and a mesh
+ * the copy shares with its source is the same object and is not walked at all.
+ */
+function sameContent(a: WorkplaneShape, b: WorkplaneShape): boolean {
+  if (a === b) return true;
+  const left = a as unknown as Record<string, unknown>;
+  const right = b as unknown as Record<string, unknown>;
+  for (const key of Object.keys(left)) {
+    if (!PLACEMENT_FIELDS.has(key) && left[key] !== undefined && !sameValue(left[key], right[key])) return false;
+  }
+  for (const key of Object.keys(right)) {
+    if (!PLACEMENT_FIELDS.has(key) && right[key] !== undefined && left[key] === undefined) return false;
+  }
+  const leftParts = a.groupedShapes;
+  const rightParts = b.groupedShapes;
+  if (!leftParts || !rightParts) return leftParts === rightParts;
+  return leftParts.length === rightParts.length && leftParts.every((part, index) => sameContent(part, rightParts[index]));
 }
 
 /**
@@ -211,20 +230,11 @@ function contentSignature(shape: WorkplaneShape): string {
  * compared in full, so a step with large meshes stays quick.
  */
 function copySources(before: WorkplaneShape[], added: WorkplaneShape[]): WorkplaneShape[] | null {
-  const signatures = new Map<WorkplaneShape, string>();
-  const signature = (shape: WorkplaneShape) => {
-    let known = signatures.get(shape);
-    if (known === undefined) {
-      known = contentSignature(shape);
-      signatures.set(shape, known);
-    }
-    return known;
-  };
   const sources: WorkplaneShape[] = [];
   for (const copy of added) {
     const source = before.find((candidate) => candidate.kind === copy.kind
       && candidate.width === copy.width && candidate.depth === copy.depth && candidate.height === copy.height
-      && signature(candidate) === signature(copy));
+      && sameContent(candidate, copy));
     if (!source) return null;
     sources.push(source);
   }

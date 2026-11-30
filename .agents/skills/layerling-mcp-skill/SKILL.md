@@ -33,7 +33,7 @@ Claude Code reads this same file directly from the repo: it looks for skills und
 
 Claude Desktop does not read either kind of skill file, but it can use the same `scripts/layerling-mcp-server.mjs` MCP server through Claude's `mcpServers` JSON config. Use the repository README for client setup examples.
 
-Gemini CLI and Antigravity can use this MCP server as tools. For Antigravity, the skill is auto-discovered in `.agents/skills/layerling-mcp-skill`, or can be installed globally under `~/.gemini/config/skills/layerling-mcp-skill` (or `~/.gemini/skills/layerling-mcp-skill` for Gemini CLI). Configure the server in `settings.json` or `mcp_config.json`.
+Antigravity (the app, and `agy` on the command line) can use this MCP server as tools. The skill is auto-discovered in `.agents/skills/layerling-mcp-skill`, or can be installed globally under `~/.gemini/config/skills/layerling-mcp-skill`. Configure the server in Antigravity's global `~/.gemini/config/mcp_config.json` with the absolute path to `scripts/layerling-mcp-server.mjs` (template: `docs/mcp/antigravity-config.example.json`); Antigravity does not read an MCP config from the workspace. Gemini CLI no longer works for personal Google accounts since June 2026.
 
 ## Targeting Editors
 
@@ -134,13 +134,13 @@ Changing and placing
 Combining and cutting
 - `group_objects`, `ungroup_objects`, `boolean_cut`, `intersect_objects`, `hull_objects`, `bundle_objects` (hold together without merging).
 - `open_group` / `close_group`, `add_to_group` / `take_out_of_group`.
-- `separate_parts`, `split_objects` (cut in two with a plane, with dowels, plugs or a dovetail), `split_bolt` (a printed screw split for printing), `cut_out` (one solid out of another so they fit), `punch` (an outline through another body), `offset_object`.
+- `separate_parts`, `split_objects` (cut in two with a plane, with dowels, plugs or a dovetail, or with `pieces` into up to 10 pieces of the same length), `split_bolt` (a printed screw split for printing), `cut_out` (one solid out of another so they fit), `punch` (an outline through another body), `offset_object`.
 
 Body features
 - `list_edges`, `apply_edge_treatment`, `change_edge_treatment` - chamfer, fillet, chamfillet.
-- `hollow_object` (walls, stacking foot, dividers, Gridfinity floor), `make_lid` (plug, cap, screw, bayonet, slide lid, hinges, latches, magnets), `list_faces` / `delete_faces`.
+- `hollow_object` (walls, stacking foot, dividers, Gridfinity floor), `make_lid` (plug, cap, screw (also with a flush base), bayonet, slide lid, hinges, latches, magnets), `list_faces` / `delete_faces`.
 - `push_face` (pull a face out or pocket it), `perforate_face` (hole patterns), `thread_insert` (heat-set insert hole), `magnet_pocket`, `make_cable_channel`.
-- `paint` (multicolour regions), `texture_surface` (grip and decorative reliefs), `wrap_around_cylinder` (logo or text onto a cup).
+- `paint` (multicolour regions), `texture_surface` (grip and decorative reliefs, a map's contour lines or terraces, siding for model buildings), `wrap_around_cylinder` (logo or text onto a cup).
 - `support_rib` (hold a part printed tilted), `stencil_bridges`, `cookie_cutter`, `flexi_joints` (flexi links), `make_mold` (mould or die from a master).
 - `make_exact` (mesh to exact CAD body), `simplify_mesh` (fewer triangles).
 

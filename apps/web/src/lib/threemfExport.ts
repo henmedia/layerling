@@ -1,6 +1,7 @@
 import { strToU8, zip, zipSync } from "fflate";
 import { layerlingToZUp, type MeshPoint } from "@/lib/meshCoordinates";
 import { weldMeshVertices } from "@/lib/objExport";
+import { TextChunks } from "@/lib/textChunks";
 
 // ---------------------------------------------------------------------------
 // 3MF export - the counterpart of threemfImport.ts.
@@ -124,65 +125,63 @@ function threeMfPackageFiles(meshes: readonly ThreeMfExportMesh[], metadata: Thr
   const found = [...new Set(meshes.flatMap((mesh) => [displayColor(mesh.color), ...(mesh.faceColors ?? []).map(displayColor)]))];
   const ordered = [...new Set((metadata.colorOrder ?? []).map((color) => displayColor(color)))].filter((color) => found.includes(color));
   const colors = [...ordered, ...found.filter((color) => !ordered.includes(color))];
-  const objects: string[] = [];
   const items: string[] = [];
   const colorGroupId = meshes.length + 2; // after the material group (1) and the objects (2...)
   const painted = meshes.some(({ faceColors = [] }) => faceColors.some((color) => color !== faceColors[0] && displayColor(color) !== displayColor(faceColors[0])));
   const paints = painted ? colors.map((_, index) => paintColor(index + 1)) : [];
-
-  meshes.forEach((mesh, index) => {
-    const welded = weldMeshVertices(mesh);
-    if (welded.faces.length === 0) return;
-    const id = index + 2; // 1 is the material group
-    const vertices = welded.vertices
-      .map((vertex) => {
-        const [x, y, z] = layerlingToZUp(vertex);
-        return `<vertex x="${coordinate(x)}" y="${coordinate(y)}" z="${coordinate(z)}"/>`;
-      })
-      .join("");
-    const colorIndex = colors.indexOf(displayColor(mesh.color));
-    const triangles = welded.faces
-      .map(([a, b, c], index) => {
-        const faceColor = mesh.faceColors?.[welded.kept[index]];
-        const triangleColor = faceColor ? colors.indexOf(displayColor(faceColor)) : colorIndex;
-        const paint = paints[triangleColor];
-        return `<triangle v1="${a}" v2="${b}" v3="${c}" pid="${colorGroupId}" p1="${triangleColor}"${paint ? ` paint_color="${paint}"` : ""}/>`;
-      })
-      .join("");
-    const name = escapeXml(mesh.name || `Body ${index + 1}`);
-    objects.push(
-      `  <object id="${id}" type="model" name="${name}" pid="1" pindex="${colorIndex}">` +
-        `<mesh><vertices>${vertices}</vertices><triangles>${triangles}</triangles></mesh></object>`,
-    );
-    items.push(`  <item objectid="${id}"/>`);
-  });
-
-  if (objects.length === 0) {
-    throw new Error("3MF export needs at least one body with triangles");
-  }
 
   const materials = colors
     .map((color, index) => `<base name="${escapeXml(`Color ${index + 1}`)}" displaycolor="${color}"/>`)
     .join("");
   const colorGroup = colors.map((color) => `<m:color color="${color}FF"/>`).join("");
   const title = metadata.title?.trim() ? `  <metadata name="Title">${escapeXml(metadata.title.trim())}</metadata>\n` : "";
-  const model = `<?xml version="1.0" encoding="UTF-8"?>
+  // Written piece by piece into bytes (textChunks.ts): the model of a large mesh is not held as one text.
+  const model = new TextChunks();
+  model.write(`<?xml version="1.0" encoding="UTF-8"?>
 <model unit="millimeter" xml:lang="en-US" xmlns="${CORE_NAMESPACE}" xmlns:m="${MATERIAL_NAMESPACE}">
 ${title}  <metadata name="Application">layerling</metadata>
  <resources>
   <basematerials id="1">${materials}</basematerials>
   <m:colorgroup id="${colorGroupId}">${colorGroup}</m:colorgroup>
-${objects.join("\n")}
+`);
+
+  meshes.forEach((mesh, index) => {
+    const welded = weldMeshVertices(mesh);
+    if (welded.faces.length === 0) return;
+    const id = index + 2; // 1 is the material group
+    const colorIndex = colors.indexOf(displayColor(mesh.color));
+    const name = escapeXml(mesh.name || `Body ${index + 1}`);
+    model.write(`${items.length ? "\n" : ""}  <object id="${id}" type="model" name="${name}" pid="1" pindex="${colorIndex}"><mesh><vertices>`);
+    for (const vertex of welded.vertices) {
+      const [x, y, z] = layerlingToZUp(vertex);
+      model.write(`<vertex x="${coordinate(x)}" y="${coordinate(y)}" z="${coordinate(z)}"/>`);
+    }
+    model.write("</vertices><triangles>");
+    welded.faces.forEach(([a, b, c], face) => {
+      const faceColor = mesh.faceColors?.[welded.kept[face]];
+      const triangleColor = faceColor ? colors.indexOf(displayColor(faceColor)) : colorIndex;
+      const paint = paints[triangleColor];
+      model.write(`<triangle v1="${a}" v2="${b}" v3="${c}" pid="${colorGroupId}" p1="${triangleColor}"${paint ? ` paint_color="${paint}"` : ""}/>`);
+    });
+    model.write("</triangles></mesh></object>");
+    items.push(`  <item objectid="${id}"/>`);
+  });
+
+  if (items.length === 0) {
+    throw new Error("3MF export needs at least one body with triangles");
+  }
+
+  model.write(`
  </resources>
  <build>
 ${items.join("\n")}
  </build>
 </model>
-`;
+`);
 
   return {
     "[Content_Types].xml": strToU8(CONTENT_TYPES),
     "_rels/.rels": strToU8(ROOT_RELATIONSHIPS),
-    [MODEL_PATH]: strToU8(model),
+    [MODEL_PATH]: model.bytes(),
   };
 }

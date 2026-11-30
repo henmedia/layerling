@@ -125,7 +125,7 @@ Het is geen volledig CAD-pakket: er is geen parametrische tijdlijn en er zijn ge
 - **Verschuiven en uitsnijden** – laat een exact lichaam langs al zijn vlakken 0,01 tot 10 mm groeien of krimpen, of alleen zijwaarts zodat het zijn hoogte houdt, voor de speling van een klemmende passing of een kliksluiting, of snijd in één stap een onderdeel met speling rondom uit een ander, terwijl het onderdeel blijft staan.
 - **Ponsen** – snijd de omtrek van een lichaam langs X, Y of Z recht door een ander, waar de stempel er ook voor staat: het silhouet van een theepot door een bord, een logo door een deksel. De stempel blijft om te verschuiven en opnieuw te gebruiken, speling laat een geprint onderdeel erdoorheen, en de opening is een exact schetslichaam.
 - **Speling controleren** – voordat je onderdelen print die moeten bewegen, een ter plekke geprint scharnier, een flexi-figuur, een deksel in zijn doos: controleer de selectie of alle zichtbare objecten paar voor paar op overlappen, raken, te krap of goed tegen een minimale speling die je instelt, tussen lagen of naast elkaar; een klik op een paar toont de plek. Door @marcus040473.
-- **Oppervlaktestructuur** – leg een reliëf op elk lichaam, voor grip of voor het uiterlijk: groeven, kartels, honingraat, noppen, Voronoi-cellen, bakstenen, breisel, touw, mandvlechtwerk, koolstofvezel, boomschors, houtnerf, scheuren, een afbeelding als hoogtekaart, getegeld of één keer opgedrukt, of tekst, rond ronde lichamen of plat langs een as. Tot zes patronen op één lichaam, elk op eigen vlakken: bakstenen op de wanden en kartels bovenop. Voor een print in twee kleuren kan het patroon ook een eigen onderdeel worden, in een eigen kleur. Door @marcus040473.
+- **Oppervlaktestructuur** – leg een reliëf op elk lichaam, voor grip of voor het uiterlijk: groeven, kartels, honingraat, noppen, Voronoi-cellen, hoogtelijnen of terrassen zoals op een kaart, bakstenen, houten gevelbekleding, breisel, touw, mandvlechtwerk, koolstofvezel, boomschors, houtnerf, scheuren, een afbeelding als hoogtekaart, getegeld of één keer opgedrukt, of tekst, rond ronde lichamen of plat langs een as. Tot zes patronen op één lichaam, elk op eigen vlakken: bakstenen op de wanden en kartels bovenop. Voor een print in twee kleuren kan het patroon ook een eigen onderdeel worden, in een eigen kleur. Door @marcus040473.
 - **Vlak verwijderen** – klik op de vlakken van een afronding, een gat of een nok en verwijder ze: de vlakken eromheen groeien en sluiten de opening, en het lichaam blijft exact voor meer afrondingen en de STEP-export.
 - **Eigen vormen** – zet lichamen die je steeds weer nodig hebt bovenaan in de vormenbibliotheek en voeg ze met een klik of door te slepen in elk ontwerp in; in de browser, of met de gedeelde opslag op de server voor elk apparaat. "Alles back-uppen" neemt ze mee.
 - **Gatenpatroon** – perforeer een vlak oppervlak van een lichaam of de ronde wand van een cilinder, buis of boring (elk gat wijst naar de as, de rijen gaan helemaal rond): kies het vlak, kies ronde, vierkante, rechthoekige, zeshoekige of slobgaten, stel maat, tussenafstand, raster, verspringend of een krans langs de rand (op afstand of aantal, een gat op elke hoek), gewone gaten, cilindrische of verzonken boringen (met metrische schroefmaten) of een eigen vorm uit de scène (klinknagels, traanplaat, opgezet of ingesneden), de marge tot de rand en de diepte (door het hele onderdeel of tot een vaste diepte) in, en zie de gaten als voorbeeld voordat je ze maakt. Het blijven gewone gaten, gegroepeerd met het lichaam, dus degroeperen maakt ze weer los.
@@ -182,7 +182,7 @@ Gemaakt door anderen, niet door dit project:
 - [Layerling CAD Videos](https://www.youtube.com/playlist?list=PLc09BHr_6nn8) – Printology (Engels). Een afspeellijst over layerling, tot nu toe met ‘I'm 100% In on Layerling - The Next Big Free CAD’ en ‘Layerling Features That Blow Tinkercad Out Of The Water’.
 - [I Tried Layerling After Tinkercad… Is It REALLY Better?](https://youtu.be/5DpOxdoNwqs) – Maker Mates Studio 3D Printing (Engels). Iemand die van Tinkercad komt, probeert layerling uit en vergelijkt de twee.
 - [Print by Layer](https://www.youtube.com/playlist?list=PLejZBz4L7CGQ) – Print N Repeat (Engels). Een afspeellijst over layerling, tot nu toe met ‘The EASIEST Way to Design Hinges in Layerling’ en ‘The EASIEST Way to 3D Model Threads!’.
-- [Tinkercad Too Basic? Fusion 360 Too Much? Meet Layerling for 3D Printing](https://youtu.be/kzV7fQ3rXhw) – 3D Jesus | 3D Printing & Design (Engels). Een eerste test van layerling zonder enige handleiding: afrondingen en afschuiningen, uithollen, schroefdraad, schetsen, omwentelingslichamen, patronen, importeren en printerprofielen.
+- [LAYERLING TUTORIAL](https://www.youtube.com/playlist?list=PLeO8WpNAyBw8) – 3D BOE (Duits). Een afspeellijst in het Duits om te beginnen en te oefenen: de basis en uithollen, plus projecten stap voor stap, zoals doosjes met deksel, scharnier en sluiting, flessen met schroefdop, sleutelhangers, schaakstukken en koekjesuitstekers.
 - [Layerling en español | Del primer contacto al proyecto completo](https://www.youtube.com/playlist?list=PLVWA8wsStnyw) – Random Maker (Spaans). Een afspeellijst in het Spaans, van een eerste kennismaking met layerling tot complete projecten: hoe het verschilt van Tinkercad, een vergelijking punt voor punt en projecten overzetten.
 - [Proyectos en Layerling](https://www.youtube.com/playlist?list=PLTEdmvVC2bxs) – Fulcro 1900 (Spaans). Een afspeellijst met projecten in layerling, tot nu toe met een kennismaking met layerling als gratis programma dat completer is dan Tinkercad, bureauaccessoires (drie modellen), een telefoonhoesje en een draadstang, moer en bout.
 - [Layerling](https://www.youtube.com/playlist?list=PLQuXPoMXTnRQ) – Werkplaats Marc (Nederlands). Een afspeellijst over layerling, tot nu toe met een eerste kennismaking voor Tinkercad-gebruikers (‘Layerling - De Gratis Tussenstap van Tinkercad naar Fusion 360’) en een tutorial over schetsen: een foto natekenen, omwentelen en langs een pad (‘Schetsen Uitgelegd’).
@@ -219,7 +219,7 @@ het uitvoert, of het downloaden en lokaal uitvoeren in plaats van het naar Power
 De regel hierboven zet ook een snelkoppeling met de naam **“Start layerling”** op je bureaublad. Dubbelklik erop wanneer
 je layerling weer wilt openen – geen PowerShell, niet opnieuw installeren, niet opnieuw downloaden, alleen de server die
 start en je browser die vanzelf opent. Hij **werkt layerling ook eerst bij** (als de map geen eigen wijzigingen bevat) en opent de
-browser pas als de server echt klaar is. Draait layerling al, dan start hij geen tweede server en werkt hij niet bij onder
+browser pas als de server echt klaar is. Het venster laat zien wat de controle opleverde, bijvoorbeeld “layerling is up to date - version 1.183.0”. Draait layerling al, dan start hij geen tweede server en werkt hij niet bij onder
 de draaiende server - hij opent alleen de pagina. Wil je layerling ergens anders hebben, bijvoorbeeld op een andere schijf? Voer het script dan uit met
 de map die je wilt:
 
@@ -474,7 +474,7 @@ editortabblad inspecteren en besturen: open editors opsommen, de scène lezen, o
 onderdelen groeperen, snijden en scheiden, CAD-rand-id's opsommen, afschuining of afronding toepassen, een lichaam uithollen,
 fouten inspecteren en afbeeldingen van de weergave maken.
 
-**Het makkelijkst: vraag het je AI.** Geef je AI-assistent het adres van dit project, `https://github.com/henmedia/layerling`, en schrijf: "Ik wil met jou 3D-modellen bouwen in layerling via de MCP-server. Zet alsjeblieft alles op mijn computer klaar." De AI downloadt en installeert layerling, verbindt zichzelf met de MCP-server en zegt het als alles klaar is. Daarvoor heb je een AI nodig die op je computer kan werken, zoals het tabblad Code van de Claude-app, Claude Code, Codex, Antigravity, Gemini CLI of Grok Build; een chat in de browser kan niets installeren. Lukt het niet, volg dan de stappen hieronder.
+**Het makkelijkst: vraag het je AI.** Geef je AI-assistent het adres van dit project, `https://github.com/henmedia/layerling`, en schrijf: "Ik wil met jou 3D-modellen bouwen in layerling via de MCP-server. Zet alsjeblieft alles op mijn computer klaar." De AI downloadt en installeert layerling, verbindt zichzelf met de MCP-server en zegt het als alles klaar is. Daarvoor heb je een AI nodig die op je computer kan werken, zoals het tabblad Code van de Claude-app, Claude Code, Codex, Antigravity of Grok Build; een chat in de browser kan niets installeren. Lukt het niet, volg dan de stappen hieronder.
 
 Het werkt met een lokale ontwikkelserver. In productiebuilds en bij statische hosting staat de MCP-route uit, tenzij de
 server hem aanzet met een toegangstoken ([zie hieronder](#een-ai-client-toegang-geven-tot-een-kopie-op-een-nas-of-server)); op layerling.com staat hij altijd uit.
@@ -533,28 +533,25 @@ als sjabloon, en vervang het scriptpad door het absolute pad op je computer. Her
 Use $layerling-mcp-skill to list my open layerling editors and inspect the current scene.
 ```
 
-### Gemini & Antigravity
+### Antigravity
 
-Voor Antigravity bevat de repo een kopie van de skill in `.agents/skills/layerling-mcp-skill`, die Antigravity zelf
-vindt. Kopieer voor Gemini CLI de skill uit `docs/skills/layerling-mcp-skill` naar je globale skillsmap.
+Google Antigravity (de app, en `agy` op de opdrachtregel) vindt de kopie van de skill in de repo onder `.agents/skills/layerling-mcp-skill` vanzelf als je in de layerling-map werkt. Wil je hem in elke map hebben, kopieer de skill dan naar de globale skillsmap van Antigravity. Gemini CLI werkt sinds 18 juni 2026 niet meer met persoonlijke Google-accounts (gratis, AI Pro en Ultra); Antigravity vervangt het.
 
 Windows PowerShell:
 
 ```powershell
-New-Item -ItemType Directory -Force "$env:USERPROFILE\.gemini\skills" | Out-Null
-Copy-Item -Recurse -Force "docs\skills\layerling-mcp-skill" "$env:USERPROFILE\.gemini\skills\layerling-mcp-skill"
+New-Item -ItemType Directory -Force "$env:USERPROFILE\.gemini\config\skills" | Out-Null
+Copy-Item -Recurse -Force "docs\skills\layerling-mcp-skill" "$env:USERPROFILE\.gemini\config\skills\layerling-mcp-skill"
 ```
 
 macOS of Linux:
 
 ```bash
-mkdir -p ~/.gemini/skills
-cp -R docs/skills/layerling-mcp-skill ~/.gemini/skills/
+mkdir -p ~/.gemini/config/skills
+cp -R docs/skills/layerling-mcp-skill ~/.gemini/config/skills/
 ```
 
-Voeg daarna de server toe aan de `settings.json` van Gemini CLI of de `mcp_config.json` van Antigravity, met
-[`docs/mcp/gemini-config.example.json`](docs/mcp/gemini-config.example.json) als sjabloon, en vervang het scriptpad door
-het absolute pad op je computer. Herstart de client en vraag:
+Voeg daarna de server toe aan de globale configuratie van Antigravity, `~/.gemini/config/mcp_config.json` (in de app: Customizations › Installed › MCP Servers), met [`docs/mcp/antigravity-config.example.json`](docs/mcp/antigravity-config.example.json) als sjabloon, en vervang het scriptpad door het absolute pad op je computer. Een serverbestand in de projectmap leest Antigravity niet. Begin een nieuw gesprek (herstart Antigravity als de gereedschappen niet verschijnen) en vraag:
 
 ```text
 Use the layerling MCP tools to list my open layerling editors and inspect the current scene.
@@ -570,7 +567,7 @@ If a user gave you this repository and asked you to set up layerling so that the
 
 1. Get layerling into a folder `layerling` in the user's home folder: clone `https://github.com/henmedia/layerling` and run `npm install` there. It needs Git and Node.js 22.18 or newer. On Windows, `scripts/windows-quickstart.ps1 -NoStart` installs both if they are missing, clones, installs and puts a "Start layerling" shortcut on the desktop; on a Mac, `LAYERLING_NO_START=1 sh scripts/mac-quickstart.sh` clones and installs, and names what is missing.
 2. Start layerling with `npm run dev` in that folder, as a process that keeps running in the background. It serves `http://127.0.0.1:3000/`, and you can only build while it runs.
-3. Register the MCP server in your own client: command `node`, argument the absolute path to `scripts/layerling-mcp-server.mjs`. Claude Code and Grok Build pick up the repo's `.mcp.json` when they work in the layerling folder; for Claude Desktop, Codex, Gemini CLI and Antigravity use the templates in `docs/mcp/` and the sections above.
+3. Register the MCP server in your own client: command `node`, argument the absolute path to `scripts/layerling-mcp-server.mjs`. Claude Code and Grok Build pick up the repo's `.mcp.json` when they work in the layerling folder; for Claude Desktop, Codex and Antigravity use the templates in `docs/mcp/` and the sections above. Antigravity reads MCP servers only from its global `~/.gemini/config/mcp_config.json`, so the path there must be absolute.
 4. Install the skill from `docs/skills/layerling-mcp-skill` where your client looks for skills. Claude Code (`.claude/skills`) and Antigravity (`.agents/skills`) find the copies in the repo by themselves.
 5. Restart your client if it loads MCP servers only at start, then call `layerling_list_editors`. When no editor is open, the first tool that needs one opens it in the browser.
 6. Tell the user that layerling is ready, that layerling has to be running whenever they want to build with you (the desktop shortcut or `npm run dev` starts it), and suggest a first part to build.

@@ -178,12 +178,46 @@ export function createBackupWriter(modified = new Date()) {
 export function unpackBackup(bytes: Uint8Array): BackupDesign[] {
   const files = unzipSync(bytes, { filter: (file) => /\.(lyl|skf|png)$/i.test(file.name) && !inCustomShapesFolder(file.name) });
   return Object.entries(files).filter(([path]) => /\.(lyl|skf)$/i.test(path)).map(([path, data]) => {
-    const parts = path.split("/").filter(Boolean);
-    const name = parts.pop() ?? path;
-    const folder = parts[0] === DESIGN_FOLDERS_BACKUP_ROOT ? parts.slice(1) : [];
     const thumbnail = files[backupThumbnailPath(path)];
-    return thumbnail?.length ? { name, bytes: data, folder, thumbnail } : { name, bytes: data, folder };
+    return thumbnail?.length ? { ...designPlace(path), bytes: data, thumbnail } : { ...designPlace(path), bytes: data };
   });
+}
+
+/** A design's file name and the folders it was in, from its path in the ZIP. */
+function designPlace(path: string) {
+  const parts = path.split("/").filter(Boolean);
+  const name = parts.pop() ?? path;
+  return { name, folder: parts[0] === DESIGN_FOLDERS_BACKUP_ROOT ? parts.slice(1) : [] };
+}
+
+/** A design a backup holds, by its path in the ZIP: named and placed, not unpacked yet. */
+export type BackupDesignEntry = { path: string; name: string; folder: string[] };
+
+/**
+ * The designs inside a backup as unpackBackup gives them, in the same order, but only their names: nothing is
+ * unpacked. A restore reads them one at a time with readBackupDesign, so beside the ZIP itself only the design at
+ * hand is in memory, not every design of the backup once more.
+ */
+export function listBackupDesigns(bytes: Uint8Array): BackupDesignEntry[] {
+  const paths: string[] = [];
+  unzipSync(bytes, {
+    filter: (file) => {
+      if (/\.(lyl|skf)$/i.test(file.name) && !inCustomShapesFolder(file.name)) paths.push(file.name);
+      return false;
+    },
+  });
+  // A path that is in the ZIP twice is one design, as for unpackBackup.
+  return [...new Set(paths)].map((path) => ({ path, ...designPlace(path) }));
+}
+
+/** One design of a backup, with the picture of its card when the backup holds one. */
+export function readBackupDesign(bytes: Uint8Array, entry: BackupDesignEntry): BackupDesign {
+  const thumbnailPath = backupThumbnailPath(entry.path);
+  const files = unzipSync(bytes, { filter: (file) => file.name === entry.path || file.name === thumbnailPath });
+  const data = files[entry.path];
+  if (!data) throw new Error("The backup no longer holds that design");
+  const thumbnail = files[thumbnailPath];
+  return thumbnail?.length ? { name: entry.name, bytes: data, folder: entry.folder, thumbnail } : { name: entry.name, bytes: data, folder: entry.folder };
 }
 
 /** The custom shapes inside a backup: their packages by file name, and the list that names them. */

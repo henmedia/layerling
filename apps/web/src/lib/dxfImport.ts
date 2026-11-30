@@ -71,6 +71,13 @@ export const MAX_DXF_SKETCH_SEGMENTS = 2500;
 export const DXF_JOIN_TOLERANCE = 0.01;
 /** A straight piece shorter than this, in mm, is no piece: the CAD kernel cannot make an edge of it. */
 const DXF_MIN_PIECE = 1e-6;
+/**
+ * As many pieces, and as many entities looked at, as a DXF may bring before they are joined. Far more than any sketch
+ * takes (lines that close nothing are dropped later), and still little work: a block inserted as an array of a million
+ * by a million, or blocks that insert each other sixteen deep, stopped the page for good instead of being refused.
+ */
+export const MAX_DXF_COLLECTED_PIECES = 200_000;
+const MAX_DXF_ENTITY_VISITS = 1_000_000;
 
 /** $INSUNITS: millimetres per unit and the unit's name. 0 is "unitless". */
 const UNITS: Record<number, [number, string]> = {
@@ -225,6 +232,19 @@ function ellipticalPieces(center: DxfImportPoint, major: DxfImportPoint, minor: 
   return pieces;
 }
 
+/**
+ * How far an arc turns from its start to its end angle: more than nothing, once round at most. A file may give an
+ * end angle a billion turns off, or one so large that adding a turn no longer changes it: stepping there turn by
+ * turn never ended, and the arc was cut into a piece for every quarter of all those turns.
+ */
+function arcSweep(sweep: number, least = 0) {
+  const turn = Math.PI * 2;
+  if (sweep > least && sweep <= turn) return sweep;
+  if (!Number.isFinite(sweep)) return turn;
+  const within = ((sweep % turn) + turn) % turn;
+  return within > least ? within : turn;
+}
+
 function arcPieces(center: DxfImportPoint, radius: number, startAngle: number, sweep: number) {
   return ellipticalPieces(center, { x: radius, y: 0 }, { x: 0, y: radius }, startAngle, sweep);
 }
@@ -345,7 +365,9 @@ function ocsMatrix(entity: Entity): Matrix | null {
   return nz < 0 ? [-1, 0, 0, 1, 0, 0] : IDENTITY;
 }
 
-type Collected = { loops: Piece[][]; open: Piece[][]; skipped: Record<string, number> };
+type Collected = { loops: Piece[][]; open: Piece[][]; skipped: Record<string, number>; pieces: number; visits: number };
+
+const tooComplex = () => new DxfImportError("tooComplex", "The DXF has too many lines and curves for a sketch");
 
 const OUTLINE_TYPES = new Set(["LINE", "ARC", "CIRCLE", "ELLIPSE", "LWPOLYLINE", "POLYLINE", "SPLINE", "INSERT"]);
 
@@ -362,6 +384,7 @@ function collect(drawing: Drawing, entities: readonly Entity[], matrix: Matrix, 
     out.skipped[type] = (out.skipped[type] ?? 0) + 1;
   };
   for (const entity of entities) {
+    if ((out.visits += 1) > MAX_DXF_ENTITY_VISITS) throw tooComplex();
     // Paper space (a sheet with its frame) and layers that are off or frozen are not the part.
     if (num(first(entity, 67)) === 1) continue;
     if (drawing.layersOff.has((first(entity, 8) ?? "0").toUpperCase())) continue;
@@ -376,6 +399,7 @@ function collect(drawing: Drawing, entities: readonly Entity[], matrix: Matrix, 
     }
     const place = multiply(matrix, ocs);
     const add = (pieces: Piece[], closed: boolean) => {
+      if ((out.pieces += pieces.length) > MAX_DXF_COLLECTED_PIECES) throw tooComplex();
       const placed = pieces.map((piece) => transformPiece(place, piece));
       if (placed.length) (closed ? out.loops : out.open).push(placed);
     };
@@ -389,8 +413,7 @@ function collect(drawing: Drawing, entities: readonly Entity[], matrix: Matrix, 
         break;
       case "ARC": {
         const start = (num(first(entity, 50)) * Math.PI) / 180;
-        let sweep = (num(first(entity, 51)) * Math.PI) / 180 - start;
-        while (sweep <= 0) sweep += Math.PI * 2;
+        const sweep = arcSweep((num(first(entity, 51)) * Math.PI) / 180 - start);
         add(arcPieces(point(10, 20), num(first(entity, 40)), start, sweep), false);
         break;
       }
@@ -400,8 +423,7 @@ function collect(drawing: Drawing, entities: readonly Entity[], matrix: Matrix, 
         const ratio = num(first(entity, 40), 1);
         const minor = { x: -major.y * ratio, y: major.x * ratio };
         const t0 = num(first(entity, 41), 0);
-        let sweep = num(first(entity, 42), Math.PI * 2) - t0;
-        while (sweep <= 1e-12) sweep += Math.PI * 2;
+        const sweep = arcSweep(num(first(entity, 42), Math.PI * 2) - t0, 1e-12);
         const whole = Math.abs(sweep - Math.PI * 2) < 1e-9;
         add(ellipticalPieces(center, major, minor, t0, whole ? Math.PI * 2 : sweep), whole);
         break;
@@ -449,7 +471,7 @@ function collect(drawing: Drawing, entities: readonly Entity[], matrix: Matrix, 
       }
       case "INSERT": {
         const block = drawing.blocks.get((first(entity, 2) ?? "").toUpperCase());
-        if (!block || depth > 16) break;
+        if (!block || depth > 16 || block.entities.length === 0) break;
         const at = point(10, 20);
         const sx = num(first(entity, 41), 1);
         const sy = num(first(entity, 42), 1);
@@ -458,6 +480,8 @@ function collect(drawing: Drawing, entities: readonly Entity[], matrix: Matrix, 
         const rows = Math.max(1, Math.round(num(first(entity, 71), 1)));
         const columnSpacing = num(first(entity, 44));
         const rowSpacing = num(first(entity, 45));
+        // Every copy looks at one entity at least: more copies than that are refused before the first is made.
+        if (rows * columns > MAX_DXF_ENTITY_VISITS) throw tooComplex();
         const cos = Math.cos(angle);
         const sin = Math.sin(angle);
         for (let row = 0; row < rows; row += 1) {
@@ -637,7 +661,7 @@ export function sketchProfileFromDxf(text: string): DxfImportResult {
   const drawing = readDrawing(text);
   const unitEntry = drawing.units !== null ? UNITS[drawing.units] : undefined;
   const scale = unitEntry ? unitEntry[0] : 1;
-  const out: Collected = { loops: [], open: [], skipped: {} };
+  const out: Collected = { loops: [], open: [], skipped: {}, pieces: 0, visits: 0 };
   collect(drawing, drawing.entities, [scale, 0, 0, scale, 0, 0], out, 0);
   const tolerance = DXF_JOIN_TOLERANCE;
   const clean = (run: Piece[]) => run.filter((piece) => distance(piece.start, piece.end) > 1e-9 || Boolean(piece.c1));
@@ -660,7 +684,7 @@ export function sketchProfileFromDxf(text: string): DxfImportResult {
     .map(atLeastThree);
   const total = rings.reduce((sum, ring) => sum + ring.length, 0);
   if (rings.length === 0) throw new DxfImportError("empty", "The DXF holds no closed outline");
-  if (total > MAX_DXF_SKETCH_SEGMENTS) throw new DxfImportError("tooComplex", "The DXF has too many lines and curves for a sketch");
+  if (total > MAX_DXF_SKETCH_SEGMENTS) throw tooComplex();
 
   let minX = Number.POSITIVE_INFINITY;
   let maxX = Number.NEGATIVE_INFINITY;

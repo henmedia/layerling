@@ -56,6 +56,14 @@ export type MovablePanelOptions = {
 type Placement = { position: PanelPosition; origin: PanelPosition; scale: number; areaHeight: number; keptHeight: number };
 
 /**
+ * Sent on the window after a panel was dragged, dropped, docked or put somewhere, once the page shows it there. A
+ * panel that hangs inside another one (the tape measure's buttons on the measure bar or the view bar) keeps its spot in
+ * the area, but counts its left and top from the bar's corner: moving the bar carried it along, up past the area's
+ * edge, where it was cut off and seemed gone (Discussion #2220). On this event it measures that corner again.
+ */
+export const PANEL_MOVED_EVENT = "layerling:panel-moved";
+
+/**
  * Lets a docked panel be moved by its title bar, inside its area, and docked
  * again. Docked, the stylesheet places it; moved, it floats where it was
  * dropped. The spot is remembered in this browser under `storageKey`.
@@ -84,6 +92,8 @@ export function useMovablePanel<T extends HTMLElement = HTMLDivElement>(storageK
    * toolbar grows for a moment while it fits itself again, and a panel pushed down under it then stayed down (#1525).
    */
   const wantedRef = useRef<PanelPosition | null>(null);
+  /** Set when this panel was moved by hand or by `moveTo`: the panels inside it are told once the page shows it. */
+  const announceRef = useRef(false);
 
   /**
    * The area, where the panel stands in it, and where the corner its own
@@ -203,6 +213,29 @@ export function useMovablePanel<T extends HTMLElement = HTMLDivElement>(storageK
     };
   }, [place]);
 
+  // This panel moved: tell the others, after the page has laid it out at its new spot.
+  useLayoutEffect(() => {
+    if (!announceRef.current) return;
+    announceRef.current = false;
+    window.dispatchEvent(new CustomEvent(PANEL_MOVED_EVENT, { detail: panelRef.current }));
+  }, [placement]);
+
+  // Another panel moved: a panel of this one's that floats measures the corner its left and top count from again, and
+  // stays where it was put in the area.
+  useEffect(() => {
+    const onPanelMoved = (event: Event) => {
+      const current = placementRef.current;
+      const panel = panelRef.current;
+      if (!current || !panel || (event as CustomEvent).detail === panel) return;
+      const next = place(wantedRef.current ?? current.position);
+      if (!next) return;
+      if (next.origin.left === current.origin.left && next.origin.top === current.origin.top && next.scale === current.scale) return;
+      setPlacement(next);
+    };
+    window.addEventListener(PANEL_MOVED_EVENT, onPanelMoved);
+    return () => window.removeEventListener(PANEL_MOVED_EVENT, onPanelMoved);
+  }, [place]);
+
   /**
    * Where the panel stands in its area right now, in screen pixels, and the scale between its own pixels and the
    * screen's - for a panel that is pulled larger from its left edge and has to move with it.
@@ -217,6 +250,7 @@ export function useMovablePanel<T extends HTMLElement = HTMLDivElement>(storageK
     const placed = place(next, screenWidth);
     if (placed) {
       wantedRef.current = placed.position;
+      announceRef.current = true;
       setPlacement(placed);
     }
     return placed?.position ?? null;
@@ -257,6 +291,7 @@ export function useMovablePanel<T extends HTMLElement = HTMLDivElement>(storageK
   const onPointerMove = useCallback((event: PointerEvent<HTMLElement>) => {
     const drag = dragRef.current;
     if (!drag || drag.pointerId !== event.pointerId) return;
+    announceRef.current = true;
     setPlacement(place({ left: drag.left + event.clientX - drag.startX, top: drag.top + event.clientY - drag.startY }));
   }, [place]);
 
@@ -274,6 +309,7 @@ export function useMovablePanel<T extends HTMLElement = HTMLDivElement>(storageK
       : dockRef.current;
     if (dock && isNearDock(dropped, dock)) {
       wantedRef.current = null;
+      announceRef.current = true;
       setPlacement(null);
       store(null);
       return;
@@ -285,6 +321,7 @@ export function useMovablePanel<T extends HTMLElement = HTMLDivElement>(storageK
   const onDoubleClick = useCallback((event: MouseEvent<HTMLElement>) => {
     if (event.target instanceof Element && event.target.closest(handleIgnores)) return;
     wantedRef.current = null;
+    announceRef.current = placementRef.current !== null;
     setPlacement(null);
     store(null);
   }, [store, handleIgnores]);

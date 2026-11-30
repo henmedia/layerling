@@ -26,6 +26,12 @@ Več: [Vaši projekti, vaša varnostna kopija](chapter:datoteke-in-shranjevanje#
 
 Več: [Prejšnje različice](chapter:datoteke-in-shranjevanje#prejsnje-razlicice)
 
+### Katere varnostne datoteke ZIP moram obdržati?
+
+Vsak ZIP iz {{ui:dashboard.backupAll}} vsebuje vse načrte tega brskalnika v tistem trenutku, z njihovimi mapami in vašimi lastnimi oblikami, zato najnovejši sam povrne vse. Starejše datoteke ZIP potrebujete le za načrt, ki ste ga medtem izbrisali, ali za starejše stanje načrta. Obdržati zadnjih nekaj in eno na mesec je povsem dovolj.
+
+Več: [Varnostno kopiranje in deljenje](chapter:datoteke-in-shranjevanje#varnostno-kopiranje-in-deljenje)
+
 ### Kako prenesem načrt na drug računalnik ali v drug brskalnik?
 
 V oknu za izvoz ga shrani kot datoteko .lyl in to datoteko na drugem računalniku odpri z začetne strani. Za vse načrte naenkrat uporabi tukaj {{ui:dashboard.backupAll}} in tam {{ui:dashboard.restoreBackup}}; načrti, ki so že tam, se ne dodajo še enkrat.
@@ -78,15 +84,21 @@ Več: [Posodobitve](chapter:offline-in-namestitev#posodobitve)
 
 ### Kateri brskalniki in tablice delujejo?
 
-Chrome, Edge, Firefox in Safari, na računalniku, tablici ali telefonu; 3D-pogled potrebuje WebGL. Nekaj stvari zmoreta samo Chrome in Edge: pisanje v tvoje datoteke in mape, mapo za varnostne kopije in odpiranje datotek .lyl z dvoklikom. Na tablici prst naredi to, kar sicer leva miškina tipka.
+Chrome, Edge, Firefox in Safari, na računalniku, tablici ali telefonu; 3D-pogled potrebuje WebGL. Nekaj stvari zmoreta samo Chrome in Edge: pisanje v tvoje datoteke in mape, mapo za varnostne kopije in odpiranje datotek .lyl z dvoklikom. Na tablici prst naredi to, kar sicer leva miškina tipka. Tudi Brave lahko piše v tvoje datoteke in mapo varnostnih kopij, če odpreš `brave://flags`, nastaviš **File System Access API** na Enabled in znova zaženeš Brave; tam je sprva izklopljeno.
 
 Več: [Prsti in pisalo](chapter:tablica-in-dotik#prsti-in-pisalo)
+
+### Zakaj je moja vrstica pogleda v dveh stolpcih?
+
+Ker 3D-pogled ni dovolj visok za en stolpec; v dveh noben gumb ne zdrsne pod spodnji rob. Večji kontrolniki ({{ui:workspace.toolbarSize}}) potrebujejo več višine: v enem stolpcu vrstica želi okno brskalnika, visoko približno 1030 px pri srednjih kontrolnikih in približno 1430 px pri velikih. Ko je vklopljeno {{ui:workspace.measureBar}}, je vrstica krajša za tri gumbe in ostane v enem stolpcu že od približno 920 px (srednji) ali 1270 px (veliki).
+
+Več: [Vrstica pogleda](chapter:pogled-in-delovna-ravnina#vrstica-pogleda)
 
 ## Umetna inteligenca
 
 ### Kako najlažje nastavim umetno inteligenco?
 
-Umetni inteligenci, ki lahko dela na tvojem računalniku, daj naslov `https://github.com/henmedia/layerling` in jo prosi, naj zate nastavi layerling z njegovim strežnikom MCP. Za to potrebuje program, na primer zavihek Code v aplikaciji Claude, Claude Code, Codex, Antigravity, Gemini CLI ali Grok Build. Za Windows in Mac so v priročniku tudi posamezni koraki.
+Umetni inteligenci, ki lahko dela na tvojem računalniku, daj naslov `https://github.com/henmedia/layerling` in jo prosi, naj zate nastavi layerling z njegovim strežnikom MCP. Za to potrebuje program, na primer zavihek Code v aplikaciji Claude, Claude Code, Codex, Antigravity ali Grok Build. Za Windows in Mac so v priročniku tudi posamezni koraki.
 
 Več: [Korak za korakom za začetnike](chapter:ai-z-mcp#korak-za-korakom-za-zacetnike)
 
@@ -104,13 +116,19 @@ Več: [Nastavitev](chapter:ai-z-mcp#nastavitev)
 
 ### Katera umetna inteligenca deluje in koliko stane?
 
-Vsak program, ki zna MCP; priročnik opisuje Claude, Codex, Gemini, Antigravity in Grok Build. Klepet na spletni strani ali v aplikaciji za telefon ne doseže layerlinga, ker na tvojem računalniku ne more ničesar zagnati. Sam layerling ne stane nič. Koliko stane umetna inteligenca, določa njen ponudnik: zavihek Code v aplikaciji Claude je na primer del plačljivih naročnin Claude.
+Vsak program, ki zna MCP; priročnik opisuje Claude, Codex, Antigravity in Grok Build. Klepet na spletni strani ali v aplikaciji za telefon ne doseže layerlinga, ker na tvojem računalniku ne more ničesar zagnati. Sam layerling ne stane nič. Koliko stane umetna inteligenca, določa njen ponudnik: zavihek Code v aplikaciji Claude je na primer del plačljivih naročnin Claude.
 
 Več: [Nastavitev](chapter:ai-z-mcp#nastavitev)
 
+### Gemini CLI ne deluje več – kaj zdaj?
+
+Od junija 2026 Google osebnim računom ne dovoli več uporabe Gemini CLI. Namesto njega uporabi Google Antigravity, aplikacijo ali njeno orodje za ukazno vrstico `agy`: veščino layerling najde v mapi projekta sam, strežnik MCP pa vpišeš v njegove globalne nastavitve.
+
+Več: [Antigravity](chapter:ai-z-mcp#antigravity)
+
 ### Kako dobi moja lastna kopija posodobitve?
 
-Če jo zaženeš z bližnjico »Start layerling«, ob vsakem zagonu prenese najnovejšo različico, skupaj s strežnikom MCP. Če jo je zagnalo kaj drugega, na primer umetna inteligenca z `npm run dev`, ostane takšna, kot je: od takrat jo zaganjaj z bližnjico ali prosi umetno inteligenco, naj layerling posodobi (`git pull` in `npm install`) in ga znova zažene. Nato znova zaženi tudi odjemalca umetne inteligence, da vidi nova orodja.
+Če jo zaženeš z bližnjico »Start layerling«, ob vsakem zagonu prenese najnovejšo različico, skupaj s strežnikom MCP. Če jo je zagnalo kaj drugega, na primer umetna inteligenca z `npm run dev`, ostane takšna, kot je: od takrat jo zaganjaj z bližnjico ali prosi umetno inteligenco, naj layerling posodobi (`git pull` in `npm install`) in ga znova zažene. Nato znova zaženi tudi odjemalca umetne inteligence, da vidi nova orodja. Dokler layerling še teče, ga bližnjica le znova odpre: najprej zapri okno »layerling server«. Okno, ki ga odpre bližnjica, pove, ali je posodobil ali zakaj je posodobitev preskočil, na primer ker so se datoteke v mapi spremenile. Datoteke zip iz opomb ob izdaji ne potrebuješ.
 
 Več: [Nastavitev](chapter:ai-z-mcp#nastavitev)
 
@@ -140,15 +158,27 @@ Zavihka ne zapiraj in ga ne nalagaj znova: tvoje najnovejše spremembe so samo v
 
 Več: [Vaši projekti, vaša varnostna kopija](chapter:datoteke-in-shranjevanje#vasi-projekti-vasa-varnostna-kopija)
 
+### Načrt se ne shrani, čeprav je shramba skoraj prazna. Kaj zdaj?
+
+Potem je shramba brskalnika za layerling.com poškodovana: zavrne vsako pisanje, čeprav je prostor, in ne pomaga ne brisanje načrtov ne posodobitev. Najprej si shrani načrte: tega z izvozom v .lyl, ostale z {{ui:dashboard.backupAll}} na začetni strani. Nato v nastavitvah brskalnika izbriši podatke spletnega mesta layerling.com (v Chromu pod `chrome://settings/content/all`; to velja tudi za nameščeno aplikacijo), znova odpri layerling in vse vrni z {{ui:dashboard.restoreBackup}}. Če se sporočilo vrne, preveri, koliko prostora je še prostega na disku.
+
+Več: [Vaši projekti, vaša varnostna kopija](chapter:datoteke-in-shranjevanje#vasi-projekti-vasa-varnostna-kopija)
+
+### Kako velik je lahko načrt?
+
+Ene same številke ni; odvisno je od tega, kje je načrt shranjen. V brskalniku mejo določa brskalnik, ne layerling: Chrome in Edge spletnemu mestu dovolita do 60 % diska, običajno veliko gigabajtov za vse načrte skupaj. En načrt, kot .lyl ali shranjen v enem kosu, je lahko stisnjen do 512 MB in razširjen do 1 GB, ena uvožena mreža pa do približno 3,3 milijona trikotnikov. S strežniško shrambo na lastnem strežniku prav tako 512 MB na načrt. Načrt največkrat poveča zgodovina, saj vsak korak obdrži svoje mreže.
+
+Več: [Varnostno kopiranje in deljenje](chapter:datoteke-in-shranjevanje#varnostno-kopiranje-in-deljenje)
+
 ### Moj načrt je prevelik za shranjevanje. Kaj zdaj?
 
-Njegova zgodovina in mreže skupaj zasedejo preveč prostora. Preden layerling to sporoči, je že poskusil z manj koraki zgodovine. Izbriši zgodovino v pogledu zgodovine, poenostavi najtežje uvožene mreže ali shrani .lyl samo s trenutnim stanjem.
+Njegova zgodovina in mreže skupaj zasedejo preveč prostora. Preden layerling to sporoči, je že poskusil z manj koraki zgodovine. Izbriši zgodovino v pogledu zgodovine, poenostavi najtežje uvožene mreže ali shrani .lyl samo s trenutnim stanjem. Rdeče obvestilo v urejevalniku ima gumb {{ui:historyView.delete}}, zato za to ni treba odpirati pogleda zgodovine. Če sporočilo pravi, da je prevelik en predmet, je ena sama mreža ali uvožena datoteka več, kot lahko vsebuje projektna datoteka: takrat ni v napoto zgodovina in pomaga le poenostaviti to mrežo ali odstraniti predmet.
 
 Več: [Varnostno kopiranje in deljenje](chapter:datoteke-in-shranjevanje#varnostno-kopiranje-in-deljenje) in [Poenostavitev uvožene mreže](chapter:datoteke-in-shranjevanje#poenostavitev-uvozene-mreze)
 
 ### Brskalniku zmanjkuje pomnilnika. Kaj pomaga?
 
-To se zgodi pri mrežah z milijoni trikotnikov, ko en korak potrebuje več pomnilnika, kot ga dobi zavihek brskalnika. Zmanjšaj število trikotnikov uvoženih mrež z orodjem {{ui:editor.tool.simplify}}, zapri druge zavihke in poskusi znova. Če se to zgodi pri shranjevanju, pomaga tudi krajša zgodovina.
+To se zgodi pri mrežah z milijoni trikotnikov, ko en korak potrebuje več pomnilnika, kot ga dobi zavihek brskalnika. Zmanjšaj število trikotnikov uvoženih mrež z orodjem {{ui:editor.tool.simplify}}, zapri druge zavihke in poskusi znova. Če se to zgodi pri shranjevanju, pomaga tudi krajša zgodovina. Rdeče obvestilo v urejevalniku za to ponuja {{ui:historyView.delete}}.
 
 Več: [Velike mreže](chapter:datoteke-in-shranjevanje#velike-mreze)
 
@@ -192,7 +222,7 @@ Več: [Preverjanje tiska](chapter:tiskanje#preverjanje-tiska)
 
 ### Kako pravilno uvozim SVG?
 
-SVG pride v načrt kot telo iz skice, visoko 4 mm, njegove točke pa lahko spreminjaš v skicirnem načinu. Pred uvozom v oknu za uvoz vpiši širino v milimetrih; brez številke ohrani svojo velikost. Obrisi, ki se križajo sami s seboj, ne morejo postati telo, zato so izpuščeni in prešteti: v risarskem programu združi prekrivajoče se kose, zapri obrise in uvozi znova.
+SVG pride v načrt kot telo iz skice, visoko 4 mm, njegove točke pa lahko spreminjaš v skicirnem načinu. Pred uvozom v oknu za uvoz vpiši širino v milimetrih; brez številke ohrani svojo velikost. Obrisi, ki se križajo sami s seboj, ne morejo postati telo, zato so izpuščeni in prešteti: v risarskem programu združi prekrivajoče se kose, zapri obrise in uvozi znova. Če se obrisi ne dajo zgraditi v natančno telo, pride SVG kot mreža, in urejevalnik to pove: mreža nima nastavitev polnila in ne {{ui:nameTag.makeLayers}}.
 
 Več: [Uvoz](chapter:datoteke-in-shranjevanje#uvoz)
 
@@ -248,6 +278,12 @@ Več: [Pogled nazaj: pogled zgodovine](chapter:izbiranje-in-razporejanje#pogled-
 
 Več: [Postavljanje in nastavljanje oblik](chapter:oblike#dodaj-obliko)
 
+### Kako visoko je telo iz skice in kako to spremenim?
+
+Posebnega koraka za vlečenje obrisa navzgor ni. {{ui:sketch.extrude}} določi le, kaj bo nastalo iz obrisa, {{ui:sketch.finishSketch}} pa nato naredi 10 mm visoko telo. Izberi ga in v lastnostih spremeni {{ui:prop.height}}, kot pri vsaki drugi obliki.
+
+Več: [Iz tega narediti telo](chapter:skice#iz-tega-narediti-telo)
+
 ## Tiskanje in izvoz
 
 ### STL, 3MF, OBJ ali STEP: kaj izbrati?
@@ -259,6 +295,7 @@ Več: [Izvoz](chapter:datoteke-in-shranjevanje#izvoz)
 ### Kako spravim svoje barve v rezalnik?
 
 Izvozi 3MF. Vsako telo ohrani svojo barvo, telo, pobarvano z več barvami, pa ima barve na svojih ploskvah. Bambu Studio in OrcaSlicer ob odpiranju vprašata, kako se barve ujemajo s tvojimi filamenti. Okno za izvoz pokaže barve pod {{ui:export.colors.title}}, oštevilčene v vrstnem redu, v katerem jih rezalnik spremeni v filamente 1, 2, 3 …: če pridejo barve v tisku zamenjane, poglej, kateri filament je dobila katera številka. Dve skoraj enaki barvi sta kljub temu dva filamenta; {{ui:export.colors.merge}} ju združi v eno.
+Kateri koli drugi dve barvi združiš pod {{ui:export.colors.combine}}: izberi barvo, ki izgine, in tisto, v katero se spremeni. Tako izgine tudi barva, ki si jo skoraj povsod prebarval, a so njeni zadnji ostanki še vedno postali svoj filament.
 
 Več: [Barvanje v več barvah](chapter:oblike#barvanje-v-vec-barvah)
 

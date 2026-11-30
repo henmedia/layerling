@@ -4,6 +4,7 @@ import { useLayoutEffect, useRef, useState, type Dispatch, type MutableRefObject
 import type { CameraTurn } from "@/lib/viewCubeTransition";
 import * as THREE from "three";
 import { disposeBoundsTree } from "three-mesh-bvh";
+import { noteCachedGeometryReleased } from "@/lib/cachedGeometryRelease";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { LineMaterial } from "three/examples/jsm/lines/LineMaterial.js";
 import { LineSegments2 } from "three/examples/jsm/lines/LineSegments2.js";
@@ -95,6 +96,11 @@ export type ThreeState = {
   /** The pivot the user set for rotating; the rotation wheels sit on its axes. */
   rotationPivot?: THREE.Vector3 | null;
   officialShapeLayerActive: boolean;
+  /**
+   * The bodies drawn while the edge tools show them anew (officialShapeLayerActive): shapeRecords is empty then, and
+   * the camera pivot took its reach from it, held to 120 mm above the plate (#2234).
+   */
+  officialShapes?: readonly WorkplaneShape[];
   raycaster: THREE.Raycaster;
   pointer: THREE.Vector2;
   dragPlane: THREE.Plane;
@@ -2683,6 +2689,9 @@ export function disposeObject(object: THREE.Object3D) {
           disposeBoundsTree.call(mesh.geometry);
         }
         mesh.geometry.dispose();
+      } else {
+        // Kept in a cache, perhaps drawn by another object: its buffers go once nothing draws it (cachedGeometryRelease.ts).
+        noteCachedGeometryReleased(mesh.geometry);
       }
     }
     if ("material" in mesh && mesh.material) {

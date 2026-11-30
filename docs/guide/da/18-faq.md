@@ -26,6 +26,12 @@ Mere: [Dine designs, din sikkerhedskopi](chapter:files-and-saving#dine-designs-d
 
 Mere: [Tidligere versioner](chapter:files-and-saving#tidligere-versioner)
 
+### Hvilke backup-ZIP-filer skal jeg gemme?
+
+Hver ZIP fra {{ui:dashboard.backupAll}} indeholder alle denne browsers designs på det tidspunkt, med deres mapper og dine egne former, så den nyeste alene henter det hele tilbage. Ældre ZIP-filer skal du kun bruge til et design, du har slettet siden, eller til en ældre udgave af et design. Det rækker rigeligt at gemme de seneste par stykker og én om måneden.
+
+Mere: [Sikkerhedskopiér og giv videre](chapter:files-and-saving#backing-up-and-passing-on)
+
 ### Hvordan tager jeg et design med til en anden computer eller browser?
 
 Gem det som en .lyl-fil fra eksportvinduet, og åbn filen på den anden computer fra startsiden. For alle designs på én gang bruger du {{ui:dashboard.backupAll}} her og {{ui:dashboard.restoreBackup}} dér; designs, der allerede findes, tilføjes ikke to gange.
@@ -78,15 +84,21 @@ Mere: [Opdateringer](chapter:offline-and-install#opdateringer)
 
 ### Hvilke browsere og tablets virker?
 
-Chrome, Edge, Firefox og Safari, på en computer, en tablet eller en telefon; 3D-visningen kræver WebGL. Et par ting kan kun Chrome og Edge: skrive i dine egne filer og mapper, mappen til sikkerhedskopier og åbne .lyl-filer med et dobbeltklik. På en tablet gør en finger det, som venstre museknap gør.
+Chrome, Edge, Firefox og Safari, på en computer, en tablet eller en telefon; 3D-visningen kræver WebGL. Et par ting kan kun Chrome og Edge: skrive i dine egne filer og mapper, mappen til sikkerhedskopier og åbne .lyl-filer med et dobbeltklik. På en tablet gør en finger det, som venstre museknap gør. Brave kan også skrive i dine egne filer og backupmappen, når du åbner `brave://flags`, sætter **File System Access API** til Enabled og genstarter Brave; der er det slået fra fra starten.
 
 Mere: [Fingre og pen](chapter:tablet-and-touch#fingre-og-pen)
+
+### Hvorfor står min visningsbjælke i to kolonner?
+
+Fordi 3D-visningen ikke er høj nok til én kolonne; i to kolonner havner ingen af knapperne under den nederste kant. Større betjeningselementer ({{ui:workspace.toolbarSize}}) kræver mere højde: i én kolonne vil bjælken have et browservindue på ca. 1030 px med mellemstore elementer og ca. 1430 px med store. Med {{ui:workspace.measureBar}} slået til er bjælken tre knapper kortere og bliver i én kolonne allerede fra ca. 920 px (mellem) eller 1270 px (stor).
+
+Mere: [Visningsbjælken](chapter:view-and-workplane#the-view-bar)
 
 ## AI
 
 ### Hvad er den nemmeste måde at sætte en AI op på?
 
-Giv en AI, der kan arbejde på din computer, adressen `https://github.com/henmedia/layerling`, og bed den om at sætte layerling op med dets MCP-server for dig. Den skal bruge et program som fanen Code i Claude-appen, Claude Code, Codex, Antigravity, Gemini CLI eller Grok Build. Til Windows og Mac har vejledningen også trinene et for et.
+Giv en AI, der kan arbejde på din computer, adressen `https://github.com/henmedia/layerling`, og bed den om at sætte layerling op med dets MCP-server for dig. Den skal bruge et program som fanen Code i Claude-appen, Claude Code, Codex, Antigravity eller Grok Build. Til Windows og Mac har vejledningen også trinene et for et.
 
 Mere: [Trin for trin for begyndere](chapter:ai-with-mcp#trin-for-trin-for-begyndere)
 
@@ -104,13 +116,19 @@ Mere: [Opsætning](chapter:ai-with-mcp#ops-tning)
 
 ### Hvilken AI virker, og hvad koster det?
 
-Ethvert program, der taler MCP; vejledningen beskriver Claude, Codex, Gemini, Antigravity og Grok Build. En chat på en hjemmeside eller i en mobilapp kan ikke nå layerling, fordi den ikke kan starte noget på din computer. layerling selv koster ikke noget. Hvad AI'en koster, bestemmer dens udbyder: fanen Code i Claude-appen er for eksempel en del af de betalte Claude-abonnementer.
+Ethvert program, der taler MCP; vejledningen beskriver Claude, Codex, Antigravity og Grok Build. En chat på en hjemmeside eller i en mobilapp kan ikke nå layerling, fordi den ikke kan starte noget på din computer. layerling selv koster ikke noget. Hvad AI'en koster, bestemmer dens udbyder: fanen Code i Claude-appen er for eksempel en del af de betalte Claude-abonnementer.
 
 Mere: [Opsætning](chapter:ai-with-mcp#ops-tning)
 
+### Gemini CLI virker ikke længere – hvad nu?
+
+Siden juni 2026 lader Google ikke længere private konti bruge Gemini CLI. Brug i stedet Google Antigravity, appen eller dens kommandolinjeværktøj `agy`: den finder selv layerling-skillen i projektmappen, og MCP-serveren skrives ind i dens globale konfiguration.
+
+Mere: [Antigravity](chapter:ai-with-mcp#antigravity)
+
 ### Hvordan får min egen kopi opdateringer?
 
-Starter du den med genvejen "Start layerling", henter den den nyeste version, hver gang den starter, MCP-serveren med. Er den startet på en anden måde, for eksempel af AI'en med `npm run dev`, forbliver den, som den er: start den fremover med genvejen, eller bed AI'en om at opdatere layerling (`git pull` og `npm install`) og starte den igen. Genstart bagefter også AI-klienten, så den ser nye værktøjer.
+Starter du den med genvejen "Start layerling", henter den den nyeste version, hver gang den starter, MCP-serveren med. Er den startet på en anden måde, for eksempel af AI'en med `npm run dev`, forbliver den, som den er: start den fremover med genvejen, eller bed AI'en om at opdatere layerling (`git pull` og `npm install`) og starte den igen. Genstart bagefter også AI-klienten, så den ser nye værktøjer. Kører layerling stadig, åbner genvejen det bare igen: luk først vinduet "layerling server". Vinduet, som genvejen åbner, fortæller, om det opdaterede, eller hvorfor det sprang opdateringen over, for eksempel fordi filer i mappen er ændret. Du skal ikke bruge zip-filen fra udgivelsesnoterne.
 
 Mere: [Opsætning](chapter:ai-with-mcp#ops-tning)
 
@@ -140,15 +158,27 @@ Luk eller genindlæs ikke fanen: dine nyeste ændringer findes kun dér. Gem fø
 
 Mere: [Dine designs, din sikkerhedskopi](chapter:files-and-saving#dine-designs-din-sikkerhedskopi)
 
+### Designet bliver ikke gemt, selv om lageret næsten er tomt. Hvad nu?
+
+Så er browserens lager for layerling.com beskadiget: det afviser enhver skrivning, selv om der er plads, og hverken at slette designs eller en opdatering hjælper. Gem først dine designs: dette ved at eksportere som .lyl, de andre med {{ui:dashboard.backupAll}} på startsiden. Slet så webstedsdata for layerling.com i browserens indstillinger (i Chrome under `chrome://settings/content/all`; det gælder også den installerede app), åbn layerling igen, og hent det hele tilbage med {{ui:dashboard.restoreBackup}}. Kommer beskeden igen, så tjek, hvor meget ledig plads der er tilbage på disken.
+
+Mere: [Dine designs, din sikkerhedskopi](chapter:files-and-saving#dine-designs-din-sikkerhedskopi)
+
+### Hvor stort må et design være?
+
+Der er ikke ét tal; det afhænger af, hvor designet ligger. I browseren sætter browseren grænsen, ikke layerling: Chrome og Edge lader et websted bruge op til 60 % af disken, som regel mange gigabyte til alle dine designs tilsammen. Ét design, som .lyl eller gemt i ét stykke, må være op til 512 MB pakket og 1 GB udpakket, og ét importeret mesh op til omkring 3,3 millioner trekanter. Med serverlager på din egen server er det også 512 MB pr. design. Det, der gør et design stort, er mest dets historik, for hvert trin beholder sine meshes.
+
+Mere: [Sikkerhedskopiér og giv videre](chapter:files-and-saving#sikkerhedskopier-og-giv-videre)
+
 ### Mit design er for stort til at blive gemt. Hvad nu?
 
-Dets historik og dets mesh fylder tilsammen for meget. layerling har allerede prøvet med færre historiktrin, før det siger det. Slet historikken i historikvisningen, forenkl de tungeste importerede mesh, eller gem en .lyl med kun den nuværende tilstand.
+Dets historik og dets mesh fylder tilsammen for meget. layerling har allerede prøvet med færre historiktrin, før det siger det. Slet historikken i historikvisningen, forenkl de tungeste importerede mesh, eller gem en .lyl med kun den nuværende tilstand. Den røde besked i editoren har knappen {{ui:historyView.delete}}, så du behøver ikke åbne historikvisningen for det. Hvis meddelelsen siger, at ét objekt er for stort, er et enkelt mesh eller en importeret fil mere, end en projektfil kan rumme: så er det ikke historikken, der står i vejen, og det hjælper kun at forenkle det mesh eller fjerne objektet.
 
 Mere: [Sikkerhedskopiér og giv videre](chapter:files-and-saving#sikkerhedskopier-og-giv-videre) og [Forenkling af et importeret mesh](chapter:files-and-saving#forenkling-af-et-importeret-mesh)
 
 ### Browseren er løbet tør for hukommelse. Hvad hjælper?
 
-Det sker med mesh på millioner af trekanter, hvor ét trin kræver mere hukommelse, end en browserfane får. Reducér antallet af trekanter i importerede mesh med {{ui:editor.tool.simplify}}, luk andre faner, og prøv igen. En kortere historik hjælper også, når det sker, mens der gemmes.
+Det sker med mesh på millioner af trekanter, hvor ét trin kræver mere hukommelse, end en browserfane får. Reducér antallet af trekanter i importerede mesh med {{ui:editor.tool.simplify}}, luk andre faner, og prøv igen. En kortere historik hjælper også, når det sker, mens der gemmes. Den røde besked i editoren tilbyder {{ui:historyView.delete}} til det.
 
 Mere: [Store mesh](chapter:files-and-saving#store-mesh)
 
@@ -192,7 +222,7 @@ Mere: [Tjek printet](chapter:printing#tjek-printet)
 
 ### Hvordan importerer jeg en SVG på den rigtige måde?
 
-En SVG kommer ind som en skitseform, 4 mm høj, og dens punkter kan ændres i skitsetilstand. Tast bredden i millimeter i importvinduet, før du importerer; uden et tal beholder den sin egen størrelse. Omrids, der krydser sig selv, kan ikke blive til en solid; de udelades og tælles: saml overlappende stykker, og luk omridsene i tegneprogrammet, og importér så igen.
+En SVG kommer ind som en skitseform, 4 mm høj, og dens punkter kan ændres i skitsetilstand. Tast bredden i millimeter i importvinduet, før du importerer; uden et tal beholder den sin egen størrelse. Omrids, der krydser sig selv, kan ikke blive til en solid; de udelades og tælles: saml overlappende stykker, og luk omridsene i tegneprogrammet, og importér så igen. Kan omridsene ikke bygges til et nøjagtigt legeme, kommer SVG-filen ind som et net, og editoren siger det: et net har ingen fyldindstillinger og ingen {{ui:nameTag.makeLayers}}.
 
 Mere: [Import](chapter:files-and-saving#import)
 
@@ -248,6 +278,12 @@ Mere: [Se tilbage: historikvisningen](chapter:select-and-arrange#se-tilbage-hist
 
 Mere: [Placering og justering af former](chapter:shapes#tilf-j-en-form)
 
+### Hvor højt bliver et legeme fra en skitse, og hvordan ændrer jeg det?
+
+Der er ikke et særskilt trin, hvor man trækker omridset op. {{ui:sketch.extrude}} bestemmer kun, hvad omridset bliver til, og {{ui:sketch.finishSketch}} bygger så legemet 10 mm højt. Markér det, og ret {{ui:prop.height}} under dets egenskaber, som ved enhver anden form.
+
+Mere: [Lav en form af det](chapter:sketches#lav-en-form-af-det)
+
 ## Print og eksport
 
 ### STL, 3MF, OBJ eller STEP: hvilken skal jeg vælge?
@@ -259,6 +295,7 @@ Mere: [Eksport](chapter:files-and-saving#eksport)
 ### Hvordan får jeg mine farver ind i sliceren?
 
 Eksportér 3MF. Hvert legeme beholder sin farve, og et legeme, der er malet i flere farver, har malingen på sine flader. Bambu Studio og OrcaSlicer spørger ved åbning, hvordan farverne skal mappes til dine filamenter. Eksportvinduet viser farverne under {{ui:export.colors.title}}, nummereret i den rækkefølge, sliceren gør dem til filament 1, 2, 3 …: kommer farverne byttet om i printet, så tjek hvilket filament hvert nummer fik. To næsten ens farver bliver stadig to filamenter; {{ui:export.colors.merge}} gør dem til én.
+To vilkårlige andre lægger du sammen under {{ui:export.colors.combine}}: vælg den farve, der forsvinder, og den, den bliver til. Så forsvinder også en farve, du har malet over næsten overalt, men hvis sidste små pletter stadig blev et filament for sig.
 
 Mere: [Mal i flere farver](chapter:shapes#mal-i-flere-farver)
 

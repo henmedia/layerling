@@ -339,7 +339,7 @@ export type ShapeCustomization = {
   gridfinityHalfGrid?: boolean;
   /** Gridfinity baseplate: up to 12 units across and deep instead of 6, for print beds over 256 mm (#1061); missing means 6. */
   gridfinityLargePlate?: boolean;
-  /** Gridfinity baseplate: Swallowtail, on a 2.4 mm floor with a pocket for a key under each side without padding (#1061); missing means off. */
+  /** Gridfinity baseplate: Swallowtail, on a 2.4 mm floor with a pocket for a key under each side without padding or whose half cells reach it (#1061, Discussion #2236); missing means off. */
   gridfinitySwallowtail?: boolean;
   /** Gridfinity baseplate: notches in its sides for ostat's wall clips, which join plates printed in pieces. */
   gridfinityClipNotches?: boolean;
@@ -837,7 +837,7 @@ export type SketchStrokeCap = "flat" | "square" | "round";
  * a capital's height in mm, at the most (text that does not fit is made smaller, `fitted`); `font` the letters' typeface (the name tag's own, else the usual one). With `fill`, a part
  * in that colour fills the letters flush with the underside. Kept on the bottom layer, the fill part flagged as such.
  */
-export type TagBack = { text: string; size: number; depth: number; font?: string; fill?: string; /** Set by the build: some letters reached past the bottom layer's outline and were cut off. */ clipped?: boolean; /** Set by the build: the smaller letter height the text was made at to fit. */ fitted?: number };
+export type TagBack = { text: string; size: number; depth: number; font?: string; /** The font picked for the back itself; without it a name tag's back takes the tag's own font. */ ownFont?: string; fill?: string; /** Set by the build: some letters reached past the bottom layer's outline and were cut off. */ clipped?: boolean; /** Set by the build: the smaller letter height the text was made at to fit. */ fitted?: number };
 
 export type FlushLayer = {
   depth: number;
@@ -945,13 +945,17 @@ export type GridfinityCompartmentLabel = {
 /**
  * One compartment of a Gridfinity bin with dividers split further (#1799): column 0 is the left, row 0 the back, as for
  * a label. `x` is how many parts it is split into across and `z` how many deep, each a whole number from 1 (missing is
- * 1); the parts are evenly spaced, with dividers as thick and as high as the bin's between them.
+ * 1); the parts are evenly spaced, with dividers as thick and as high as the bin's between them, unless their walls were
+ * moved: `positionsX` and `positionsZ` are then each wall's middle in mm from the compartment's left or back face, as
+ * `gridfinityDividerPositionsX` and `Z` are the bin's dividers'.
  */
 export type GridfinityCompartmentSplit = {
   column: number;
   row: number;
   x?: number;
   z?: number;
+  positionsX?: number[];
+  positionsZ?: number[];
 };
 
 /**
@@ -1462,7 +1466,7 @@ export type WorkplaneShape = {
   gridfinityHalfGrid?: boolean;
   /** Gridfinity baseplate: up to 12 units across and deep instead of 6, for print beds over 256 mm (#1061); missing means 6. */
   gridfinityLargePlate?: boolean;
-  /** Gridfinity baseplate: Swallowtail, on a 2.4 mm floor with a pocket for a key under each side without padding (#1061); missing means off. */
+  /** Gridfinity baseplate: Swallowtail, on a 2.4 mm floor with a pocket for a key under each side without padding or whose half cells reach it (#1061, Discussion #2236); missing means off. */
   gridfinitySwallowtail?: boolean;
   /** Gridfinity baseplate: notches in its sides for ostat's wall clips, which join plates printed in pieces. */
   gridfinityClipNotches?: boolean;
@@ -1594,7 +1598,7 @@ export type WorkplaneShape = {
   gridfinityDividerPositionsZ?: number[];
   /** Gridfinity bin with dividers: the compartments' labels, one for each compartment that has one. */
   gridfinityCompartmentLabels?: GridfinityCompartmentLabel[];
-  /** Gridfinity bin with dividers: the compartments split further into evenly spaced parts (#1799), one entry for each split compartment. */
+  /** Gridfinity bin with dividers: the compartments split further into parts (#1799), one entry for each split compartment. */
   gridfinityCompartmentSplits?: GridfinityCompartmentSplit[];
   /** Gridfinity bin: how far each side switched open is opened (#455), one entry a side; missing is the whole side. */
   gridfinityOpenings?: GridfinityOpening[];

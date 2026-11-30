@@ -2,6 +2,7 @@
 
 import { sectionPointFromFrame, sectionPointToFrame, type SectionPlaneSettings } from "@/lib/sectionView";
 import * as THREE from "three";
+import { watchCachedGeometries } from "@/lib/cachedGeometryRelease";
 import { installSafariBufferUploads } from "@/lib/safariBufferUploads";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { cameraButtonsFor, leftButtonCameraAction } from "@/lib/cameraMouseButtons";
@@ -87,6 +88,7 @@ export function createThreeScene(host: HTMLDivElement): ThreeState {
 
   const scene = new THREE.Scene();
   scene.background = new THREE.Color("#f8fbfc");
+  watchCachedGeometries(scene);
 
   const camera = new THREE.PerspectiveCamera(CAMERA_FOV, host.clientWidth / Math.max(1, host.clientHeight), 0.1, 6000);
   camera.layers.enable(RENDER_LAYER_SHAPES);
@@ -1268,7 +1270,7 @@ export type SplitConnectorMarks = {
   tongues?: ReadonlyArray<{ foot: ReadonlyArray<readonly [number, number, number]>; top: ReadonlyArray<readonly [number, number, number]>; rise: readonly [number, number, number] }>;
 };
 
-export function syncSplitPlane(state: ThreeState | null, plane: ModelSplitPlane | null, handleActive = false, selectedIds: readonly string[] = [], connectorMarks: SplitConnectorMarks | null = null) {
+export function syncSplitPlane(state: ThreeState | null, plane: ModelSplitPlane | null, handleActive = false, selectedIds: readonly string[] = [], connectorMarks: SplitConnectorMarks | null = null, stretchLength: number | null = null) {
   if (!state) return;
   disposeChildren(state.splitLayer);
   if (!plane) {
@@ -1329,6 +1331,8 @@ export function syncSplitPlane(state: ThreeState | null, plane: ModelSplitPlane 
   cross.renderOrder = 902;
   root.add(cross);
 
+  // Into more pieces the planes stand where the count puts them (Discussion #2244): no arrow to drag them by.
+  const evenly = Boolean(plane.others?.length);
   const normalLength = Math.max(8, size * 0.18);
   const headLength = Math.max(2.5, normalLength * 0.18);
   const normalGuide = new THREE.ArrowHelper(
@@ -1345,7 +1349,7 @@ export function syncSplitPlane(state: ThreeState | null, plane: ModelSplitPlane 
     });
   });
   normalGuide.renderOrder = 903;
-  root.add(normalGuide);
+  if (!evenly) root.add(normalGuide);
 
   // The cone alone is a small target; this invisible ball around it takes the
   // pointer for dragging the plane along its normal.
@@ -1355,12 +1359,60 @@ export function syncSplitPlane(state: ThreeState | null, plane: ModelSplitPlane 
   );
   handleHit.position.set(0, 0, normalLength / 2 - headLength / 2);
   handleHit.userData.splitPlaneHandle = true;
-  root.add(handleHit);
+  if (!evenly) root.add(handleHit);
+
+  // Stretch (Discussion #2235): a second, dashed outline on the arrow's side, as far from the plane as the length. Made
+  // longer, the moved side's cut ends up there and the gap between the two is filled; made shorter, the slice between
+  // the two comes out. It moves with the length at once, before the stretched part itself is worked out.
+  if (stretchLength !== null && Math.abs(stretchLength) >= 0.001) {
+    const end = new THREE.Group();
+    end.name = "SplitStretchEnd";
+    end.position.set(0, 0, Math.abs(stretchLength));
+    const endFill = new THREE.Mesh(
+      surface.geometry,
+      new THREE.MeshBasicMaterial({ color: "#d07313", transparent: true, opacity: 0.1, side: THREE.DoubleSide, depthWrite: false }),
+    );
+    endFill.raycast = () => {};
+    endFill.renderOrder = 900;
+    end.add(endFill);
+    const endBorder = new THREE.LineSegments(
+      borderGeometry,
+      new THREE.LineDashedMaterial({ color: "#b35f07", transparent: true, opacity: 0.95, dashSize: Math.max(1, size * 0.03), gapSize: Math.max(0.6, size * 0.02) }),
+    );
+    endBorder.computeLineDistances();
+    endBorder.raycast = () => {};
+    endBorder.renderOrder = 901;
+    end.add(endBorder);
+    root.add(end);
+  }
 
   root.traverse((child) => child.layers.set(RENDER_LAYER_PREVIEWS));
   state.splitLayer.add(root);
 
-  const outlinePoints = splitCutOutlinePoints(state, plane, selectedIds);
+  // The further planes of a cut into more pieces, each drawn as the first one, without the arrow.
+  plane.others?.forEach((other) => {
+    const { center: otherCenter, u: otherU, v: otherV, width: otherWidth, height: otherHeight } = other.preview;
+    const group = new THREE.Group();
+    group.name = "SplitPiecePlane";
+    group.position.set(...otherCenter);
+    group.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(
+      new THREE.Vector3(...otherU),
+      new THREE.Vector3(...otherV),
+      new THREE.Vector3(...other.normal).normalize(),
+    ));
+    const otherSurface = new THREE.Mesh(new THREE.PlaneGeometry(otherWidth, otherHeight), surface.material);
+    otherSurface.renderOrder = 900;
+    const otherBorderGeometry = new THREE.EdgesGeometry(otherSurface.geometry);
+    const otherBorderBehind = new THREE.LineSegments(otherBorderGeometry, borderBehind.material);
+    otherBorderBehind.renderOrder = 900;
+    const otherBorder = new THREE.LineSegments(otherBorderGeometry, border.material);
+    otherBorder.renderOrder = 901;
+    group.add(otherSurface, otherBorderBehind, otherBorder);
+    group.traverse((child) => child.layers.set(RENDER_LAYER_PREVIEWS));
+    state.splitLayer.add(group);
+  });
+
+  const outlinePoints = [plane, ...(plane.others ?? [])].flatMap((each) => splitCutOutlinePoints(state, each, selectedIds));
   if (outlinePoints.length) {
     const outlineGeometry = new THREE.BufferGeometry();
     outlineGeometry.setAttribute("position", new THREE.Float32BufferAttribute(outlinePoints, 3));

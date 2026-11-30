@@ -1,4 +1,4 @@
-import { isOutOfMemoryError, isProjectTooLargeError, isStorageFullError } from "@/lib/historyTrim";
+import { isOutOfMemoryError, isProjectPartTooLargeError, isProjectTooLargeError, isStorageFullError } from "@/lib/historyTrim";
 
 /**
  * Why a design could not be stored in the browser, told so that a screenshot of the editor answers it (#1639). One
@@ -8,11 +8,13 @@ import { isOutOfMemoryError, isProjectTooLargeError, isStorageFullError } from "
  */
 
 /** What kind of failure it is; it decides the reason in the note and the advice under it. */
-export type SaveFailureKind = "storageFull" | "outOfMemory" | "tooLarge" | "other";
+/** "partTooLarge": one mesh, one body's edges or one file is too big by itself; a lighter history does not help. */
+export type SaveFailureKind = "storageFull" | "outOfMemory" | "tooLarge" | "partTooLarge" | "other";
 
 export function saveFailureKind(error: unknown): SaveFailureKind {
   if (isStorageFullError(error)) return "storageFull";
   if (isProjectTooLargeError(error)) return "tooLarge";
+  if (isProjectPartTooLargeError(error)) return "partTooLarge";
   if (isOutOfMemoryError(error)) return "outOfMemory";
   return "other";
 }

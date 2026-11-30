@@ -26,6 +26,12 @@ contents: questions
 
 更多：[早期版本](chapter:files-and-saving#earlier-versions)
 
+### 備份 ZIP 需要保留哪些？
+
+{{ui:dashboard.backupAll}} 產生的每個 ZIP 都包含此瀏覽器當時的全部設計，連同資料夾和你的自訂形狀，所以只用最新的一個就能還原一切。較舊的 ZIP 只在需要找回之後刪除的設計或某個設計的較早狀態時才用得上。保留最近幾個，再每月留一個，就足夠了。
+
+更多：[備份與轉交](chapter:files-and-saving#backing-up-and-passing-on)
+
 ### 怎樣把設計帶到另一台電腦或另一個瀏覽器？
 
 在匯出視窗中把它存成 .lyl 檔案，再到另一台電腦的起始頁開啟該檔案。要一次帶走所有設計，在這邊使用 {{ui:dashboard.backupAll}}，在那邊使用 {{ui:dashboard.restoreBackup}}；已經存在的設計不會重複加入。
@@ -78,15 +84,21 @@ layerling 是從瀏覽器安裝的：安裝後它有自己的圖示和視窗，�
 
 ### 支援哪些瀏覽器和平板電腦？
 
-電腦、平板電腦或手機上的 Chrome、Edge、Firefox 和 Safari；3D 檢視需要 WebGL。有幾件事只有 Chrome 和 Edge 做得到：寫入你自己的檔案和資料夾、備份資料夾，以及雙擊開啟 .lyl 檔案。在平板電腦上，手指的作用等同滑鼠左鍵。
+電腦、平板電腦或手機上的 Chrome、Edge、Firefox 和 Safari；3D 檢視需要 WebGL。有幾件事只有 Chrome 和 Edge 做得到：寫入你自己的檔案和資料夾、備份資料夾，以及雙擊開啟 .lyl 檔案。在平板電腦上，手指的作用等同滑鼠左鍵。 Brave 也可以寫入你自己的檔案和備份資料夾：開啟 `brave://flags`，把 **File System Access API** 設為 Enabled，然後重新啟動 Brave；它在 Brave 中預設是關閉的。
 
 更多：[手指與觸控筆](chapter:tablet-and-touch#fingers-and-a-stylus)
+
+### 為什麼我的檢視列排成兩欄？
+
+因為 3D 檢視的高度放不下一欄；排成兩欄後，沒有按鈕會落到下緣之外。控制項越大（{{ui:workspace.toolbarSize}}）需要的高度越多：排成一欄時，中型控制項需要約 1030 px 高的瀏覽器視窗，大型控制項約 1430 px。開啟 {{ui:workspace.measureBar}} 後，檢視列少三個按鈕，中型從約 920 px、大型從約 1270 px 起就維持一欄。
+
+更多：[檢視列](chapter:view-and-workplane#the-view-bar)
 
 ## AI
 
 ### 設定 AI 最簡單的方法是什麼？
 
-把網址 `https://github.com/henmedia/layerling` 交給能在你電腦上工作的 AI，請它幫你設定好 layerling 和它的 MCP 伺服器。它需要這類程式：Claude 應用程式的 Code 分頁、Claude Code、Codex、Antigravity、Gemini CLI 或 Grok Build。針對 Windows 和 Mac，指南裡也有逐步說明。
+把網址 `https://github.com/henmedia/layerling` 交給能在你電腦上工作的 AI，請它幫你設定好 layerling 和它的 MCP 伺服器。它需要這類程式：Claude 應用程式的 Code 分頁、Claude Code、Codex、Antigravity 或 Grok Build。針對 Windows 和 Mac，指南裡也有逐步說明。
 
 更多：[新手逐步指南](chapter:ai-with-mcp#step-by-step-for-beginners)
 
@@ -104,13 +116,19 @@ AI 和編輯器之間的橋接只存在於在你自己電腦上執行的 layerli
 
 ### 哪種 AI 可以用？要花多少錢？
 
-任何支援 MCP 的程式都可以；指南介紹了 Claude、Codex、Gemini、Antigravity 和 Grok Build。網頁或手機應用程式裡的聊天無法連上 layerling，因為它無法在你的電腦上啟動任何程式。layerling 本身不收費。AI 收多少錢由它的供應商決定：例如，Claude 應用程式的 Code 分頁屬於 Claude 的付費方案。
+任何支援 MCP 的程式都可以；指南介紹了 Claude、Codex、Antigravity 和 Grok Build。網頁或手機應用程式裡的聊天無法連上 layerling，因為它無法在你的電腦上啟動任何程式。layerling 本身不收費。AI 收多少錢由它的供應商決定：例如，Claude 應用程式的 Code 分頁屬於 Claude 的付費方案。
 
 更多：[設定](chapter:ai-with-mcp#setting-up)
 
+### Gemini CLI 不能用了，怎麼辦？
+
+自 2026 年 6 月起，Google 不再允許個人帳號使用 Gemini CLI。請改用 Google Antigravity，也就是它的應用程式或命令列工具 `agy`：它會在專案資料夾裡自動找到 layerling 技能，MCP 伺服器則寫入它的全域設定。
+
+更多：[Antigravity](chapter:ai-with-mcp#antigravity)
+
 ### 我自己的副本怎麼更新？
 
-如果你用捷徑「Start layerling」啟動它，它每次啟動時都會先取得最新版本，MCP 伺服器也一併更新。如果它是以別的方式啟動的，例如由 AI 用 `npm run dev` 啟動，它就維持原樣：之後改用捷徑啟動，或請 AI 更新 layerling（`git pull` 和 `npm install`）並重新啟動。之後也請重新啟動 AI 用戶端，讓它看到新工具。
+如果你用捷徑「Start layerling」啟動它，它每次啟動時都會先取得最新版本，MCP 伺服器也一併更新。如果它是以別的方式啟動的，例如由 AI 用 `npm run dev` 啟動，它就維持原樣：之後改用捷徑啟動，或請 AI 更新 layerling（`git pull` 和 `npm install`）並重新啟動。之後也請重新啟動 AI 用戶端，讓它看到新工具。 如果 layerling 仍在執行，捷徑只會再次開啟它：請先關閉「layerling server」視窗。捷徑開啟的視窗會說明是否已更新，或為何跳過了更新，例如因為資料夾中的檔案被改動過。你不需要版本說明裡的 zip 檔。
 
 更多：[設定](chapter:ai-with-mcp#setting-up)
 
@@ -140,15 +158,27 @@ STL 是由三角形組成的網格，非常大的網格會讓編輯器變慢、�
 
 更多：[你的設計，你的備份](chapter:files-and-saving#your-designs-your-backup)
 
+### 儲存空間幾乎是空的，設計卻存不了，怎麼辦？
+
+這表示瀏覽器替 layerling.com 保留的儲存空間已經損壞：即使還有空間，它也會拒絕每一次寫入，刪除設計或更新都沒有幫助。先保住你的設計：目前這個用匯出為 .lyl 的方式，其他的用開始頁上的 {{ui:dashboard.backupAll}}。接著在瀏覽器設定中刪除 layerling.com 的網站資料（Chrome 中在 `chrome://settings/content/all`；已安裝的應用程式也包含在內），重新開啟 layerling，再用 {{ui:dashboard.restoreBackup}} 把一切找回來。如果訊息再次出現，請檢查磁碟上還剩多少可用空間。
+
+更多：[你的設計，你的備份](chapter:files-and-saving#your-designs-your-backup)
+
+### 一個設計最大能有多大？
+
+沒有統一的數字，取決於設計存放在哪裡。在瀏覽器中，上限由瀏覽器決定，而不是 layerling：Chrome 和 Edge 允許一個網站使用最多 60 % 的磁碟空間，通常所有設計加起來有好幾個 GB。單一設計（.lyl 或整體儲存）壓縮後最大 512 MB，解壓後最大 1 GB，單一匯入網格最多約 330 萬個三角形。在自己的伺服器上使用伺服器儲存時，每個設計同樣為 512 MB。設計變大的主要原因通常是歷史紀錄，因為每一步都保留自己的網格。
+
+更多：[備份與轉交](chapter:files-and-saving#backing-up-and-passing-on)
+
 ### 我的設計太大，存不進去。怎麼辦？
 
-它的歷史記錄和網格加起來佔用太多空間。在出現這個訊息之前，layerling 已經試過用較少的歷史步驟儲存。請在歷史記錄檢視中刪除歷史記錄、簡化佔用最大的匯入網格，或儲存一個只含目前狀態的 .lyl。
+它的歷史記錄和網格加起來佔用太多空間。在出現這個訊息之前，layerling 已經試過用較少的歷史步驟儲存。請在歷史記錄檢視中刪除歷史記錄、簡化佔用最大的匯入網格，或儲存一個只含目前狀態的 .lyl。編輯器裡的紅色提示帶有 {{ui:historyView.delete}} 按鈕，因此不必為此開啟歷史記錄視圖。如果訊息說某一個物件太大，那就是單一網格或一個匯入的檔案超出了專案檔所能容納的大小：這時礙事的不是歷史記錄，只有簡化該網格或移除該物件才有用。
 
 更多：[備份與轉交](chapter:files-and-saving#backing-up-and-passing-on)和[簡化匯入的網格](chapter:files-and-saving#simplifying-an-imported-mesh)
 
 ### 瀏覽器記憶體不足。有什麼辦法？
 
-這種情況發生在有數百萬個三角形的網格上，其中某一步需要的記憶體超過一個瀏覽器分頁能取得的量。用 {{ui:editor.tool.simplify}} 減少匯入網格的三角形、關閉其他分頁，然後再試一次。如果是在儲存時發生，縮短歷史記錄也有幫助。
+這種情況發生在有數百萬個三角形的網格上，其中某一步需要的記憶體超過一個瀏覽器分頁能取得的量。用 {{ui:editor.tool.simplify}} 減少匯入網格的三角形、關閉其他分頁，然後再試一次。如果是在儲存時發生，縮短歷史記錄也有幫助。編輯器裡的紅色提示為此提供了 {{ui:historyView.delete}}。
 
 更多：[大型網格](chapter:files-and-saving#large-meshes)
 
@@ -192,7 +222,7 @@ STL 是由三角形組成的網格，非常大的網格會讓編輯器變慢、�
 
 ### 怎樣正確匯入 SVG？
 
-SVG 匯入後是一個高 4 mm 的草圖實體，它的點可以在草圖模式中修改。匯入前請在匯入視窗中輸入以公釐為單位的寬度；不填數字就保留它原本的大小。自我交叉的輪廓無法成為實體，會被略過並計數：請在繪圖程式中合併重疊的部分並封閉輪廓，然後重新匯入。
+SVG 匯入後是一個高 4 mm 的草圖實體，它的點可以在草圖模式中修改。匯入前請在匯入視窗中輸入以公釐為單位的寬度；不填數字就保留它原本的大小。自我交叉的輪廓無法成為實體，會被略過並計數：請在繪圖程式中合併重疊的部分並封閉輪廓，然後重新匯入。如果輪廓無法建成精確實體，SVG 會以網格形式匯入，編輯器會提示：網格沒有填充設定，也沒有 {{ui:nameTag.makeLayers}}。
 
 更多：[匯入](chapter:files-and-saving#importing)
 
@@ -248,6 +278,12 @@ STL、OBJ 和 3MF 只帶來三角形，而邊緣工具只能處理最多 4,000 �
 
 更多：[放置與調整形狀](chapter:shapes#adding-a-shape)
 
+### 由草圖產生的實體有多高，要怎麼修改？
+
+沒有另外把輪廓向上拉伸的步驟。{{ui:sketch.extrude}}只決定輪廓會變成什麼，接著{{ui:sketch.finishSketch}}會建立高 10 mm 的實體。選取它，在屬性中修改{{ui:prop.height}}，和其他形狀一樣。
+
+更多：[用它生成實體](chapter:sketches#making-a-body-from-it)
+
 ## 列印與匯出
 
 ### STL、3MF、OBJ 還是 STEP：該選哪一個？
@@ -259,6 +295,7 @@ STL、OBJ 和 3MF 只帶來三角形，而邊緣工具只能處理最多 4,000 �
 ### 怎樣把我的顏色帶進切片軟體？
 
 匯出 3MF。每個實體都保留自己的顏色，上了多種顏色的實體，其面上帶有上色資訊。Bambu Studio 和 OrcaSlicer 在開啟時會詢問這些顏色如何對應到你的線材。匯出視窗在 {{ui:export.colors.title}} 下列出各顏色，編號順序就是切片軟體把它們設為線材 1、2、3 … 的順序：如果印出來顏色對調了，請檢查每個編號對應的線材。兩種幾乎一樣的顏色仍會成為兩種線材；{{ui:export.colors.merge}} 會把它們合併為一種。
+任意另外兩種顏色可在 {{ui:export.colors.combine}} 下合併：選擇要去掉的顏色和它變成的顏色。這樣也能去掉一種幾乎處處都被塗蓋、最後一點殘留卻仍成為單獨線材的顏色。
 
 更多：[多色上色](chapter:shapes#painting-in-several-colours)
 

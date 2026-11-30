@@ -17,6 +17,7 @@ import { projectSectionPoint, type SectionBody, type SectionLoop, type SectionPo
 import { normalizeSectionCutFace, SECTION_CUT_FACES, sectionCapMesh, sectionHatchSpacing, sectionHatchTexture, sectionHatchTurned, sectionHatchUvs, type SectionCutFace } from "@/lib/sectionCaps";
 import { sectionMeasurement, sectionPointToWorld, snapSectionPoint, type SectionSnap } from "@/lib/sectionMeasure";
 import * as THREE from "three";
+import { unwatchCachedGeometries } from "@/lib/cachedGeometryRelease";
 import { triangleTouchesRect, type ScreenRect } from "@/lib/screenRectHit";
 import { FramingSquareIcon } from "@/components/FramingSquareIcon";
 import { ProtractorIcon } from "@/components/ProtractorIcon";
@@ -133,10 +134,10 @@ import { pasteWorkplaneAt, useViewportDoubleClick, viewCentreAt } from "@/compon
 import { aimPickRay, firstShapeHit, moveSnapWalls, paintLassoInView, pickImagePoint, pickLayFlatFace, pickMateFace, pickPaintFace, pickFaceCentre, pickRotationPivot, pickShapeAt, pointerRayFor, shapesUnderPointer, rayPointOnRotationPlane, RENDER_LAYER_SHAPES, splitAxisParameter, usePickOnlyPointer, WALL_RAYS_ACROSS, WALL_RAYS_UP, wallRaySkip, wallSnapForSelection, worldTrianglePositions, type LayFlatPick, type PickOnlySelection } from "@/components/workplane/viewportPicking";
 import { fastEdgesGeometry } from "@/lib/fastEdgesGeometry";
 import { RENDER_LAYER_HELPERS, setObjectRenderLayer, type PointCardOffset, type ThreeState, type MoveDimensionSession, type NoteOverlayState, type TapePoint, type TapeAttachment, type TapeEdgeAttachment, type TapeModel, type TapeOverlayState, type TapeCandidate, type DragItem, quaternionForShape, projectToScreen, syncMoveDimensionWorldLines, tapeShapeDimensions, tapePointWorld, tapeEdgeWorldPoints, tapeSegmentWorldPoints, tapeLengthMoverOf, tapeLengthRefusalText, syncTapeOverlay, tapeSegmentLengths, syncNoteOverlay, NoteOverlay, TapeOverlay, type RulerDimensionOverlayItem, type RulerDimensionOverlayState, syncRulerDimensionOverlay, RulerDimensionOverlay, type CornerRulerInstance, type CornerRulerOverlayState, syncCornerRulerToolOverlay, CornerRulerToolOverlay, syncOriginDimensionWorldLines, shapeCenter, shapeLocalExtents, projectShapeExtent, projectShapesExtent, type OriginDimensionFrame, formatMeasure, findShapeObject, releaseSharedShapeMaterials, disposeChildren, disposeObject } from "@/components/workplane/ViewportOverlays";
-import { MIN_SHAPE_SIZE, RENDER_LAYER_PREVIEWS, overhangUniforms, setEdgeLineStyle, setStrongHoles, setTextureLookShape, setRulerInchScale, MODIFIER_EDGE_DEPTH_PULL, clamp, selectionFrameForShapes, refreshFrozenObjectMatrix, updateShapeObjectTransform, applySectionClipping, rebuildShapes, rebuildModifierEdges, setModifierEdgeHover, rebuildSelectionHelpers, cadFacePickLayerMesh, syncCadFaceLayer, syncBentTubeSegment, TRANSPARENT_SOLID_OPACITY, createShapeObject, onGroupDisplayReady, tagsShownTurnedNow, turnTagsShown } from "./workplane/viewportShapeObjects";
+import { MIN_SHAPE_SIZE, RENDER_LAYER_PREVIEWS, overhangUniforms, setEdgeLineStyle, setStrongHoles, setTextureLookShape, setRulerInchScale, MODIFIER_EDGE_DEPTH_PULL, clamp, selectionFrameForShapes, refreshFrozenObjectMatrix, updateShapeObjectTransform, applySectionClipping, rebuildShapes, rebuildModifierEdges, setModifierEdgeHover, rebuildSelectionHelpers, cadFacePickLayerMesh, syncCadFaceLayer, syncBentTubeSegment, TRANSPARENT_SOLID_OPACITY, createShapeObject, onGroupDisplayReady, tagsShownTurnedNow, turnTagsShown, shownShapes } from "./workplane/viewportShapeObjects";
 import { movePivotToDepthUnder, WorkspaceSettings, createThreeScene, rebuildWorkplane, showWorkplanePlates, syncWorkplaneHoverPreview, syncShapeWorkplanePreview, updateSectionPlaneHelper, syncSplitPlane, type SplitConnectorMarks } from "./workplane/viewportScene";
 import { pointInsideOutline } from "@/lib/screenHull";
-import { isNonTextControl, isTypingTarget } from "@/lib/editorKeyTargets";
+import { isNonTextControl, isTypingTarget, modalHoldsKeys } from "@/lib/editorKeyTargets";
 import { liftHandleOffset, screenAngle, framePoint, selectionFrameCorners, workplaneFootprintY, syncTransformOverlay, syncAlignOverlay, syncMirrorOverlay, syncLayFlatHover } from "./workplane/viewportTransformOverlays";
 import { BoxWallsOverlay, boxWallsEditable, syncBoxWallsOverlay, type BoxWallsOverlayState } from "./workplane/BoxWallsOverlay";
 import type { BoxWallsPick } from "./workplane/BoxWallsPlan";
@@ -147,7 +148,7 @@ import { ClearanceMarkOverlay, clearanceFocusBox, syncClearanceMarkOverlay, type
 import { clipThinWallOverlay, syncThinWallOverlay, type PrintCheckView } from "./workplane/ThinWallOverlay";
 import { restoreLayerViewCamera, saveLayerViewCamera, syncLayerViewOverlay, type LayerView } from "./workplane/LayerViewOverlay";
 import { moldHandleDirection, pickMoldHandle, pickMoldOpening, syncMoldPreviewOverlay, type MoldOpeningPick, type MoldPreview } from "./workplane/MoldPreviewOverlay";
-import { lidPreviewBounds, syncLidPreviewOverlay, type LidPreviewPart } from "./workplane/LidPreviewOverlay";
+import { lidPreviewBounds, syncLidPreviewOverlay, syncStretchPreviewOverlay, type LidPreviewPart } from "./workplane/LidPreviewOverlay";
 import { EMPTY_PROTRACTOR, pickProtractorFace, protractorFaceFromWorld, protractorReading, protractorStraightView, ProtractorOverlay, syncProtractorOverlay, type ProtractorKind, type ProtractorModel, type ProtractorOverlayState } from "./workplane/viewportProtractor";
 import { tapeAttachmentFromWorld, tapeWorldPaths, TAPE_PERPENDICULAR_SNAP_PIXELS, pickModelTapeCandidate, tapeCentresNear, sameTapeCentres, distanceToScreenSegment, SectionMeasureModel, SectionMeasureOverlayState, syncSectionMeasureOverlay } from "./workplane/viewportTape";
 export type { LayFlatPick } from "@/components/workplane/viewportPicking";
@@ -194,6 +195,10 @@ type WorkplaneViewportProps = {
   splitPlane?: ModelSplitPlane | null;
   /** Where the split's connectors would go, as rings of the holes' size on the plane, or a dovetail's tongues as their outlines (Discussion #832). */
   splitConnectorMarks?: SplitConnectorMarks | null;
+  /** Stretch's length while the Split panel is in Stretch, for the dashed end plane (Discussion #2235); null otherwise. */
+  splitStretchLength?: number | null;
+  /** The stretched parts, see-through, once the worker has them (Discussion #2235). */
+  splitStretchPreview?: readonly WorkplaneShape[] | null;
   /** Dragging the plane's arrow head moves the plane along its normal. */
   onSplitPositionChange?: (position: number) => void;
   /** The next click on a face sets the split plane there; a blue plane follows the faces under the pointer. */
@@ -647,6 +652,8 @@ type MoveDimensionOverlayState = MoveDimensionOverlayData & {
 };
 
 type SplitPlaneDragState = {
+  /** The position told last, so the same tenth of a millimetre is not told again. */
+  lastPosition?: number;
   pointerId: number;
   axisOrigin: THREE.Vector3;
   axisNormal: THREE.Vector3;
@@ -1872,6 +1879,8 @@ export function WorkplaneViewport({
   pickOnly = null,
   splitPlane = null,
   splitConnectorMarks = null,
+  splitStretchLength = null,
+  splitStretchPreview = null,
   onSplitPositionChange,
   splitSurfacePick = false,
   onSplitSurfacePick,
@@ -2855,6 +2864,8 @@ export function WorkplaneViewport({
   splitPlaneRef.current = splitPlane;
   const splitConnectorMarksRef = useRef(splitConnectorMarks);
   splitConnectorMarksRef.current = splitConnectorMarks;
+  const splitStretchLengthRef = useRef(splitStretchLength);
+  splitStretchLengthRef.current = splitStretchLength;
   const onSplitPositionChangeRef = useRef(onSplitPositionChange);
   onSplitPositionChangeRef.current = onSplitPositionChange;
   const splitSurfacePickRef = useRef(splitSurfacePick);
@@ -3938,8 +3949,8 @@ export function WorkplaneViewport({
   }, [splitSurfacePick]);
 
   useEffect(() => {
-    syncSplitPlane(threeRef.current, splitPlane, splitHandleState !== null, selectedIds, splitConnectorMarks);
-  }, [splitHandleState, splitPlane, selectedIds, splitConnectorMarks]);
+    syncSplitPlane(threeRef.current, splitPlane, splitHandleState !== null, selectedIds, splitConnectorMarks, splitStretchLength);
+  }, [splitHandleState, splitPlane, selectedIds, splitConnectorMarks, splitStretchLength]);
 
   useLayoutEffect(() => {
     // The plane label carries the project name, so a rename has to redraw it.
@@ -4183,7 +4194,7 @@ export function WorkplaneViewport({
     perfRef.current.lastSample = performance.now();
     resetCamera(state);
     rebuildShapes(state, shapesRef.current, shapeOutlineIds(), false, placementWorkplaneRef.current);
-    syncSplitPlane(state, splitPlaneRef.current, false, selectedIdsRef.current, splitConnectorMarksRef.current);
+    syncSplitPlane(state, splitPlaneRef.current, false, selectedIdsRef.current, splitConnectorMarksRef.current, splitStretchLengthRef.current);
 
     // The camera's glide brakes by the time since the last frame, not per frame (Discussion #1143).
     let lastFrameAt = performance.now();
@@ -4318,6 +4329,7 @@ export function WorkplaneViewport({
       }
       clearSectionCaps(state);
       disposeCutPreviewResources(state.renderer);
+      unwatchCachedGeometries(state.scene);
       state.renderer.dispose();
       host.replaceChildren();
       if (window.layerlingCaptureCanvas) {
@@ -6777,8 +6789,16 @@ export function WorkplaneViewport({
     const state = threeRef.current;
     if (state) syncLidPreviewOverlay(state, lidPreview, resolvedTheme === "dark");
   }, [lidPreview, resolvedTheme]);
+  // Stretch's see-through result while the Split panel is in Stretch (Discussion #2235).
+  useEffect(() => {
+    const state = threeRef.current;
+    if (state) syncStretchPreviewOverlay(state, splitStretchPreview, resolvedTheme === "dark");
+  }, [splitStretchPreview, resolvedTheme]);
   useEffect(() => () => {
-    if (threeRef.current) syncLidPreviewOverlay(threeRef.current, null);
+    if (threeRef.current) {
+      syncLidPreviewOverlay(threeRef.current, null);
+      syncStretchPreviewOverlay(threeRef.current, null);
+    }
   }, []);
   useEffect(() => {
     const state = threeRef.current;
@@ -8566,6 +8586,9 @@ export function WorkplaneViewport({
           if (parameter === null) return;
           // The panel's slider steps in tenths of a millimetre; the drag keeps to them.
           const position = Math.round((drag.startPosition + parameter - drag.startParameter) * 10) / 10;
+          // Only a new tenth is told: the pointer moves many times within one.
+          if (position === drag.lastPosition) return;
+          drag.lastPosition = position;
           onSplitPositionChangeRef.current?.(position);
         } else if (event.buttons === 0) {
           const hovering = pickSplitPlaneHandle(state, event.clientX, event.clientY);
@@ -9905,6 +9928,8 @@ export function WorkplaneViewport({
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
+      // An open dialog holds the keys: the view behind it is not turned and nothing in it is moved.
+      if (modalHoldsKeys()) return;
       // Shift turns the digit into "!" and the like on most layouts, so the
       // view comes from the key's position then.
       const shortcutView = !event.ctrlKey && !event.metaKey && !event.altKey
@@ -10492,7 +10517,7 @@ export function WorkplaneViewport({
       {viewBars.viewBar ? (
       <div
         ref={cameraBarMove.panelRef}
-        className={`camera-controls ${cameraControlsCollapsed ? "collapsed" : ""} ${cameraBarMove.dragging ? "moving" : ""}`}
+        className={`camera-controls ${viewBars.measureBar ? "without-measure-tools" : ""} ${cameraControlsCollapsed ? "collapsed" : ""} ${cameraBarMove.dragging ? "moving" : ""}`}
         style={cameraBarMove.style}
         aria-label={t("camera.controls")}
         data-help-section="cameraBar"
@@ -11198,10 +11223,10 @@ export function WorkplaneViewport({
           aria-modal="true"
           aria-labelledby="clear-tape-title"
           onKeyDown={(event) => {
-            // Escape only closes the question, not the tape measure behind it.
+            // No key reaches the editor behind the question; Escape only closes the question, not the tape measure.
+            event.stopPropagation();
             if (event.key !== "Escape") return;
             event.preventDefault();
-            event.stopPropagation();
             setTapeClearPending(false);
           }}
         >
@@ -11240,7 +11265,9 @@ function plateLabel(workspace: WorkspaceSettings, index: number) {
 function constrainCamera(state: ThreeState, workspace: WorkspaceSettings) {
   // The pivot stays on the plate, but as far out as the part "Center view" went to, so that part can be centred (#352).
   const reach = state.focusReach;
-  const bodies = Array.from(state.shapeRecords.values(), ({ shape }) => ({ x: shape.x, z: shape.z, elevation: shape.elevation ?? 0, extent: Math.max(shape.height, shapeWidth(shape), shapeDepth(shape)) }));
+  // shownShapes, not shapeRecords alone: with the fillet or chamfer open the records are empty, and the pivot was held
+  // to 120 mm, below the top of a tall body (#2234).
+  const bodies = shownShapes(state).map((shape) => ({ x: shape.x, z: shape.z, elevation: shape.elevation ?? 0, extent: Math.max(shape.height, shapeWidth(shape), shapeDepth(shape)) }));
   // Sideways the pivot reaches the farthest body too, not only the part "Center view" last went to: parts
   // parked far beside the plate could not be panned to with the mouse (#502).
   const { halfWidth, halfDepth } = pivotPlateReach(bodies, {

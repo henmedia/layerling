@@ -8,6 +8,7 @@ import {
   normalizeRibbonOrder,
   readRibbonOrder,
   ribbonSectionOrders,
+  sketchRibbonSectionOrders,
   writeRibbonOrder,
 } from "@/lib/ribbonOrder";
 
@@ -64,5 +65,24 @@ describe("the order of the ribbon's groups", () => {
     expect(readRibbonOrder()[0]).toBe("arrange");
     writeRibbonOrder(RIBBON_GROUP_ORDER);
     expect(window.localStorage.getItem(RIBBON_ORDER_STORAGE_KEY)).toBeNull();
+  });
+});
+
+describe("Clipboard and History in the sketch ribbon (Discussion #2233)", () => {
+  it("puts them first, in the 3D ribbon's order, while they stand before Shapes there", () => {
+    const shipped = sketchRibbonSectionOrders(RIBBON_GROUP_ORDER);
+    expect(shipped.clipboard).toBeLessThan(0);
+    expect(shipped.history).toBeLessThan(0);
+    expect(shipped.clipboard).toBeLessThan(shipped.history);
+    const swapped = sketchRibbonSectionOrders(normalizeRibbonOrder(["history", "clipboard", "shapes"]));
+    expect(swapped.history).toBeLessThan(swapped.clipboard);
+  });
+
+  it("leaves a group behind Select when it was moved behind Shapes in the 3D ribbon", () => {
+    const moved = sketchRibbonSectionOrders(normalizeRibbonOrder(["shapes", "clipboard", "visibility", "history"]));
+    expect(moved).toEqual({ clipboard: 0, history: 0 });
+    const one = sketchRibbonSectionOrders(normalizeRibbonOrder(["history", "shapes", "clipboard"]));
+    expect(one.history).toBeLessThan(0);
+    expect(one.clipboard).toBe(0);
   });
 });

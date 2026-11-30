@@ -1,0 +1,96 @@
+// @vitest-environment jsdom
+import { act, createElement, useEffect } from "react";
+import { createRoot } from "react-dom/client";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { useMovablePanel } from "@/lib/useMovablePanel";
+
+(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+
+// jsdom lays nothing out. The editor area is 1000 x 700 at the window's corner; the measure bar stands docked at
+// 20, 400; the tape measure's buttons hang in the bar and count their left and top from its corner (Discussion #2220).
+const DOCKED = { left: 20, top: 400 };
+const px = (value: string, fallback: number) => (value ? Number.parseFloat(value) : fallback);
+const ownLeft = (el: HTMLElement) => (el.dataset.role === "bar" ? px(el.style.left, DOCKED.left) : px(el.style.left, 0));
+const ownTop = (el: HTMLElement) => (el.dataset.role === "bar" ? px(el.style.top, DOCKED.top) : px(el.style.top, 0));
+
+function screenBox(el: HTMLElement): { left: number; top: number } {
+  if (el.dataset.role === "stage") return { left: 0, top: 0 };
+  const parent = el.parentElement!;
+  const corner = screenBox(parent);
+  return { left: corner.left + ownLeft(el), top: corner.top + ownTop(el) };
+}
+
+let host: HTMLDivElement | null = null;
+let moveBar: ((to: { left: number; top: number }) => void) | null = null;
+
+beforeEach(() => {
+  vi.spyOn(HTMLElement.prototype, "offsetParent", "get").mockImplementation(function (this: HTMLElement) {
+    return this.dataset.role === "stage" ? null : this.parentElement;
+  });
+  vi.spyOn(HTMLElement.prototype, "offsetLeft", "get").mockImplementation(function (this: HTMLElement) { return ownLeft(this); });
+  vi.spyOn(HTMLElement.prototype, "offsetTop", "get").mockImplementation(function (this: HTMLElement) { return ownTop(this); });
+  vi.spyOn(HTMLElement.prototype, "offsetWidth", "get").mockImplementation(function (this: HTMLElement) {
+    return this.dataset.role === "stage" ? 1000 : 40;
+  });
+  vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockImplementation(function (this: HTMLElement) {
+    return this.dataset.role === "stage" ? 1000 : 40;
+  });
+  vi.spyOn(HTMLElement.prototype, "clientHeight", "get").mockImplementation(function (this: HTMLElement) {
+    return this.dataset.role === "stage" ? 700 : 40;
+  });
+  vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (this: HTMLElement) {
+    const { left, top } = screenBox(this);
+    const width = this.dataset.role === "stage" ? 1000 : 40;
+    const height = this.dataset.role === "stage" ? 700 : 40;
+    return { left, top, right: left + width, bottom: top + height, x: left, y: top, width, height, toJSON: () => ({}) } as DOMRect;
+  });
+});
+
+afterEach(() => {
+  host?.remove();
+  host = null;
+  moveBar = null;
+  window.localStorage.clear();
+  vi.restoreAllMocks();
+});
+
+function Tape() {
+  const move = useMovablePanel<HTMLDivElement>("test.tape", { area: (panel) => panel.closest<HTMLElement>("[data-role=stage]") });
+  return createElement("div", { ref: move.panelRef, "data-role": "tape", style: move.style });
+}
+
+function Bar() {
+  const move = useMovablePanel<HTMLDivElement>("test.bar");
+  useEffect(() => { moveBar = (to) => move.moveTo(to); });
+  return createElement("div", { ref: move.panelRef, "data-role": "bar", style: move.style }, createElement(Tape));
+}
+
+function open() {
+  // The tape measure's buttons were dragged up into the area, to 300, 50.
+  window.localStorage.setItem("test.tape", JSON.stringify({ left: 300, top: 50 }));
+  host = document.createElement("div");
+  host.dataset.role = "stage";
+  document.body.appendChild(host);
+  act(() => createRoot(host!).render(createElement(Bar)));
+  return host.querySelector<HTMLElement>("[data-role=tape]")!;
+}
+
+describe("the tape measure's buttons, moved away from the measure bar", () => {
+  it("stand where they were put", () => {
+    expect(screenBox(open())).toEqual({ left: 300, top: 50 });
+  });
+
+  it("stay there when the measure bar is moved up, instead of going along past the area's top", () => {
+    const tape = open();
+    act(() => moveBar!({ left: 100, top: 100 }));
+    expect(screenBox(host!.querySelector<HTMLElement>("[data-role=bar]")!)).toEqual({ left: 100, top: 100 });
+    expect(screenBox(tape)).toEqual({ left: 300, top: 50 });
+  });
+
+  it("stay there when the measure bar is moved again", () => {
+    const tape = open();
+    act(() => moveBar!({ left: 100, top: 100 }));
+    act(() => moveBar!({ left: 600, top: 500 }));
+    expect(screenBox(tape)).toEqual({ left: 300, top: 50 });
+  });
+});

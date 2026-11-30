@@ -934,3 +934,74 @@ describe("history timestamps", () => {
     expect(restored.history[1].at).toBe(Date.UTC(2026, 9, 7, 12, 30));
   });
 });
+
+// A history at its limit drops its oldest step with every new one, and every state moves down a place (29.11.2026).
+describe("a history that rolls on", () => {
+  const stateOf = (index: number) => [shape("box", "box-1", { x: index }), shape("cylinder", "cylinder-1", { z: index * 2, cadBrep: `BREP of state ${index}` })];
+  const serializedStates = (spy: ReturnType<typeof vi.spyOn>) => spy.mock.calls.filter(([value]) => Boolean(value) && typeof value === "object" && "rootNodeIds" in (value as object)).length;
+
+  it("serializes only the new state, and writes the very file a first save of that history writes", async () => {
+    const entries = [0, 1, 2, 3, 4].map((index) => editorHistoryEntry(stateOf(index), []));
+    const first = entries.slice(0, 4);
+    await exportLylProject(input(first[3].shapes, { history: first, historyIndex: 3 }));
+    // One step on: the oldest is gone, so every state that stays has moved down a place.
+    const rolled = entries.slice(1, 5);
+    const stringify = vi.spyOn(JSON, "stringify");
+    const warm = await exportLylProject(input(rolled[3].shapes, { history: rolled, historyIndex: 3 }));
+    expect(serializedStates(stringify)).toBe(1);
+    stringify.mockRestore();
+    // The same history from shapes nothing has seen yet: nothing remembered, everything made anew.
+    const fresh = [1, 2, 3, 4].map((index) => editorHistoryEntry(stateOf(index), []));
+    const cold = await exportLylProject(input(fresh[3].shapes, { history: fresh, historyIndex: 3 }));
+    const warmFiles = unzipSync(warm);
+    const coldFiles = unzipSync(cold);
+    expect(Object.keys(warmFiles).sort()).toEqual(Object.keys(coldFiles).sort());
+    expect(strFromU8(warmFiles["project.json"])).toBe(strFromU8(coldFiles["project.json"]));
+    const { document } = packageDocument(warm);
+    expect(document.states.map((state) => state.id)).toEqual(["state-1", "state-2", "state-3", "state-4"]);
+    expect(document.states.every((state) => state.nodes.every((node) => node.nodeId.startsWith(`${state.id}/object/`)))).toBe(true);
+    expect(document.sceneStateId).toBe("state-4");
+    const restored = await importLylProject(warm);
+    expect(restored.history.map((entry) => entry.shapes[0].x)).toEqual([1, 2, 3, 4]);
+  });
+
+  it("keeps the indexes of the active state right when it is active again under another id", async () => {
+    const sketchState = (index: number) => [shape("box", "box-1", { x: index }), shape("box", "group-1", { groupedShapes: [shape("box", "part-a"), shape("cylinder", "part-b", { hole: true })] })];
+    const entries = [0, 1, 2].map((index) => editorHistoryEntry(sketchState(index), []));
+    // Active as the third state first, then - one step dropped - as the second.
+    await exportLylProject(input(entries[2].shapes, { history: entries, historyIndex: 2 }));
+    await exportLylProject(input(entries[2].shapes, { history: entries, historyIndex: 2 }));
+    const rolled = entries.slice(1);
+    const { document } = packageDocument(await exportLylProject(input(rolled[1].shapes, { history: rolled, historyIndex: 1 })));
+    expect(document.sceneStateId).toBe("state-2");
+    expect(document.groups.length).toBeGreaterThan(0);
+    expect(document.groups.every((group) => group.nodeId.startsWith("state-2/") && group.memberNodeIds.every((id) => id.startsWith("state-2/")))).toBe(true);
+  });
+});
+
+describe("a design read back shares what its history states share", () => {
+  it("makes the text of a stored body and the address of a stored picture once, however many states name them", async () => {
+    const brep = `BREP ${"exact body ".repeat(4000)}`;
+    const dataUrl = `data:image/png;base64,${Buffer.from(Uint8Array.from({ length: 6000 }, (_unused, index) => index % 251)).toString("base64")}`;
+    const stateOf = (index: number) => [
+      shape("box", "body-1", { x: index, cadBrep: brep }),
+      shape("box", "plate-1", { z: index, imagePlate: { dataUrl, mimeType: "image/png", pixelWidth: 2, pixelHeight: 2 } }),
+    ];
+    const entries = [0, 1, 2, 3, 4, 5].map((index) => editorHistoryEntry(stateOf(index), []));
+    const bytes = await exportLylProject(input(entries[5].shapes, { history: entries, historyIndex: 5 }));
+    const decode = vi.spyOn(TextDecoder.prototype, "decode");
+    const encode = vi.spyOn(globalThis, "btoa");
+    const restored = await importLylProject(bytes);
+    const brepDecodes = decode.mock.results.filter((result) => result.value === brep).length;
+    const pictureEncodes = encode.mock.results.filter((result) => typeof result.value === "string" && dataUrl.endsWith(result.value)).length;
+    decode.mockRestore();
+    encode.mockRestore();
+    expect(restored.history).toHaveLength(6);
+    for (const entry of restored.history) {
+      expect(entry.shapes[0].cadBrep).toBe(brep);
+      expect(entry.shapes[1].imagePlate?.dataUrl).toBe(dataUrl);
+    }
+    expect(brepDecodes).toBe(1);
+    expect(pictureEncodes).toBe(1);
+  });
+});

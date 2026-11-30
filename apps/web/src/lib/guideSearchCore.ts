@@ -14,7 +14,8 @@
  * position in the real one), want every word of the query somewhere in a section, and rank a word
  * in the heading above one in the chapter's title above one in the text. "ss" and the sharp s are
  * the same to them, whichever one is typed and whichever one the text has; where people write "ae",
- * "oe" and "ue" for the umlauts, those find them too.
+ * "oe" and "ue" for the umlauts, those find them too. American and British spellings of the English
+ * words the guide uses ("color" and "colour") find each other.
  *
  * Words between quotation marks are one exact phrase (#1841): the words as typed, next to each
  * other and whole, so "arc" in quotes finds "an arc" and not "search". Such a phrase travels through
@@ -43,6 +44,12 @@ export function guideForms(word: string, umlauts: boolean): string[] {
   if (umlauts) { var plain = word.split("ae").join("a").split("oe").join("o").split("ue").join("u"); if (plain !== word) forms.push(plain); }
   if (word.indexOf("ss") >= 0) forms.push(word.split("ss").join(String.fromCharCode(223)));
   if (word.indexOf(String.fromCharCode(223)) >= 0) forms.push(word.split(String.fromCharCode(223)).join("ss"));
+  // The English guide is written in British English, and "select by color" has to find "colour" (Discussion #2210).
+  var spellings = ["color colour", "gray grey", "center centre", "centered centred", "centering centring", "meter metre", "neighbor neighbour", "license licence", "labeled labelled", "modeled modelled", "modeling modelling", "canceled cancelled", "beveled bevelled", "mold mould", "fiber fibre", "miter mitre"];
+  for (var s = 0; s < spellings.length; s++) {
+    var pair = spellings[s].split(" ");
+    for (var side = 0; side < 2; side++) if (word.indexOf(pair[side]) >= 0) forms.push(word.split(pair[side]).join(pair[1 - side]));
+  }
   return forms;
 }
 

@@ -26,6 +26,12 @@ Meer: [Jouw ontwerpen, jouw back-up](chapter:bestanden-en-opslaan#jouw-ontwerpen
 
 Meer: [Eerdere versies](chapter:bestanden-en-opslaan#eerdere-versies)
 
+### Welke back-up-ZIP's moet ik bewaren?
+
+Elke ZIP van {{ui:dashboard.backupAll}} bevat alle ontwerpen van deze browser op dat moment, met hun mappen en je eigen vormen, dus de nieuwste alleen haalt alles terug. Oudere ZIP's heb je alleen nodig voor een ontwerp dat je sindsdien hebt verwijderd of voor een oudere stand van een ontwerp. De laatste paar en één per maand bewaren is ruim voldoende.
+
+Meer: [Back-up maken en doorgeven](chapter:bestanden-en-opslaan#back-up-maken-en-doorgeven)
+
 ### Hoe neem ik een ontwerp mee naar een andere computer of browser?
 
 Sla het vanuit het exportvenster op als .lyl-bestand en open dat bestand op de andere computer vanaf de startpagina. Voor alle ontwerpen tegelijk gebruik je hier {{ui:dashboard.backupAll}} en daar {{ui:dashboard.restoreBackup}}; ontwerpen die er al zijn, worden niet twee keer toegevoegd.
@@ -78,15 +84,21 @@ Meer: [Updates](chapter:offline-en-installeren#updates)
 
 ### Welke browsers en tablets werken?
 
-Chrome, Edge, Firefox en Safari, op een computer, tablet of telefoon; de 3D-weergave heeft WebGL nodig. Een paar dingen kunnen alleen Chrome en Edge: in je eigen bestanden en mappen schrijven, de back-upmap en .lyl-bestanden openen met een dubbelklik. Op een tablet doet een vinger wat de linkermuisknop doet.
+Chrome, Edge, Firefox en Safari, op een computer, tablet of telefoon; de 3D-weergave heeft WebGL nodig. Een paar dingen kunnen alleen Chrome en Edge: in je eigen bestanden en mappen schrijven, de back-upmap en .lyl-bestanden openen met een dubbelklik. Op een tablet doet een vinger wat de linkermuisknop doet. Brave kan ook in je eigen bestanden en de back-upmap schrijven als je `brave://flags` opent, **File System Access API** op Enabled zet en Brave opnieuw start; daar staat het in het begin uit.
 
 Meer: [Vingers en een stylus](chapter:tablet-en-touch#vingers-en-een-stylus)
+
+### Waarom staat mijn weergavebalk in twee kolommen?
+
+Omdat de 3D-weergave niet hoog genoeg is voor één kolom; in twee kolommen verdwijnt geen enkele knop onder de onderrand. Grotere bedieningselementen ({{ui:workspace.toolbarSize}}) hebben meer hoogte nodig: in één kolom wil de balk een browservenster van ongeveer 1030 px hoog bij middelgrote elementen en ongeveer 1430 px bij grote. Met {{ui:workspace.measureBar}} aan is de balk drie knoppen korter en blijft hij al vanaf ongeveer 920 px (middel) of 1270 px (groot) in één kolom.
+
+Meer: [De weergavebalk](chapter:weergave-en-werkvlak#de-weergavebalk)
 
 ## AI
 
 ### Wat is de makkelijkste manier om een AI in te stellen?
 
-Geef een AI die op je computer kan werken het adres `https://github.com/henmedia/layerling` en vraag haar om layerling met de MCP-server voor je in te stellen. Daarvoor is een programma nodig zoals het tabblad Code van de Claude-app, Claude Code, Codex, Antigravity, Gemini CLI of Grok Build. Voor Windows en Mac staan in de handleiding ook de stappen een voor een.
+Geef een AI die op je computer kan werken het adres `https://github.com/henmedia/layerling` en vraag haar om layerling met de MCP-server voor je in te stellen. Daarvoor is een programma nodig zoals het tabblad Code van de Claude-app, Claude Code, Codex, Antigravity of Grok Build. Voor Windows en Mac staan in de handleiding ook de stappen een voor een.
 
 Meer: [Stap voor stap voor beginners](chapter:ai-met-mcp#stap-voor-stap-voor-beginners)
 
@@ -104,13 +116,19 @@ Meer: [Instellen](chapter:ai-met-mcp#instellen)
 
 ### Welke AI werkt, en wat kost het?
 
-Elk programma dat MCP spreekt; de handleiding beschrijft Claude, Codex, Gemini, Antigravity en Grok Build. Een chat op een website of in een telefoonapp kan layerling niet bereiken, omdat die niets op je computer kan starten. layerling zelf kost niets. Wat de AI kost, bepaalt de aanbieder: het tabblad Code van de Claude-app hoort bijvoorbeeld bij de betaalde Claude-abonnementen.
+Elk programma dat MCP spreekt; de handleiding beschrijft Claude, Codex, Antigravity en Grok Build. Een chat op een website of in een telefoonapp kan layerling niet bereiken, omdat die niets op je computer kan starten. layerling zelf kost niets. Wat de AI kost, bepaalt de aanbieder: het tabblad Code van de Claude-app hoort bijvoorbeeld bij de betaalde Claude-abonnementen.
 
 Meer: [Instellen](chapter:ai-met-mcp#instellen)
 
+### Gemini CLI werkt niet meer – wat nu?
+
+Sinds juni 2026 laat Google persoonlijke accounts Gemini CLI niet meer gebruiken. Neem in plaats daarvan Google Antigravity, de app of het opdrachtregelprogramma `agy`: het vindt de layerling-skill in de projectmap vanzelf, en de MCP-server komt in de globale configuratie.
+
+Meer: [Antigravity](chapter:ai-met-mcp#antigravity)
+
 ### Hoe krijgt mijn eigen kopie updates?
 
-Start je hem met de snelkoppeling "Start layerling", dan haalt hij bij elke start de nieuwste versie op, de MCP-server inbegrepen. Is hij op een andere manier gestart, bijvoorbeeld door de AI met `npm run dev`, dan blijft hij zoals hij is: start hem voortaan met de snelkoppeling, of vraag de AI om layerling bij te werken (`git pull` en `npm install`) en opnieuw te starten. Start daarna ook de AI-client opnieuw, zodat die de nieuwe tools ziet.
+Start je hem met de snelkoppeling "Start layerling", dan haalt hij bij elke start de nieuwste versie op, de MCP-server inbegrepen. Is hij op een andere manier gestart, bijvoorbeeld door de AI met `npm run dev`, dan blijft hij zoals hij is: start hem voortaan met de snelkoppeling, of vraag de AI om layerling bij te werken (`git pull` en `npm install`) en opnieuw te starten. Start daarna ook de AI-client opnieuw, zodat die de nieuwe tools ziet. Draait layerling nog, dan opent de snelkoppeling het alleen opnieuw: sluit eerst het venster "layerling server". Het venster dat de snelkoppeling opent, zegt of het heeft bijgewerkt of waarom het de update heeft overgeslagen, bijvoorbeeld omdat bestanden in de map zijn gewijzigd. Het zip-bestand uit de release notes heb je niet nodig.
 
 Meer: [Instellen](chapter:ai-met-mcp#instellen)
 
@@ -140,15 +158,27 @@ Sluit het tabblad niet en herlaad het niet: je nieuwste wijzigingen staan alleen
 
 Meer: [Jouw ontwerpen, jouw back-up](chapter:bestanden-en-opslaan#jouw-ontwerpen-jouw-back-up)
 
+### Het ontwerp wordt niet opgeslagen, hoewel de opslag bijna leeg is. Wat nu?
+
+Dan is de opslag van de browser voor layerling.com beschadigd: hij weigert elke schrijfactie terwijl er ruimte is, en ontwerpen verwijderen of een update helpt niet. Bewaar eerst je ontwerpen: dit ontwerp door het als .lyl te exporteren, de andere met {{ui:dashboard.backupAll}} op de startpagina. Verwijder daarna in de instellingen van de browser de sitegegevens van layerling.com (in Chrome onder `chrome://settings/content/all`; dat geldt ook voor de geïnstalleerde app), open layerling opnieuw en haal alles terug met {{ui:dashboard.restoreBackup}}. Komt de melding terug, kijk dan hoeveel vrije ruimte er nog op de schijf is.
+
+Meer: [Jouw ontwerpen, jouw back-up](chapter:bestanden-en-opslaan#jouw-ontwerpen-jouw-back-up)
+
+### Hoe groot mag een ontwerp zijn?
+
+Er is niet één getal; het hangt ervan af waar het ontwerp staat. In de browser bepaalt de browser de grens, niet layerling: Chrome en Edge laten een site tot 60 % van de schijf gebruiken, meestal vele gigabytes voor al je ontwerpen samen. Eén ontwerp, als .lyl of in één stuk opgeslagen, mag ingepakt tot 512 MB en uitgepakt tot 1 GB zijn, en één geïmporteerde mesh tot ongeveer 3,3 miljoen driehoeken. Met serveropslag op je eigen server is het ook 512 MB per ontwerp. Wat een ontwerp groot maakt, is meestal de geschiedenis, want elke stap houdt zijn meshes.
+
+Meer: [Back-up maken en doorgeven](chapter:bestanden-en-opslaan#back-up-maken-en-doorgeven)
+
 ### Mijn ontwerp is te groot om op te slaan. Wat nu?
 
-De geschiedenis en de meshes nemen samen te veel ruimte in. layerling heeft het al met minder geschiedenisstappen geprobeerd voordat het dit meldt. Verwijder de geschiedenis in de geschiedenisweergave, vereenvoudig de zwaarste geïmporteerde meshes, of sla een .lyl op met alleen de huidige stand.
+De geschiedenis en de meshes nemen samen te veel ruimte in. layerling heeft het al met minder geschiedenisstappen geprobeerd voordat het dit meldt. Verwijder de geschiedenis in de geschiedenisweergave, vereenvoudig de zwaarste geïmporteerde meshes, of sla een .lyl op met alleen de huidige stand. De rode melding in de editor heeft de knop {{ui:historyView.delete}}, dus je hoeft daarvoor de geschiedenisweergave niet te openen. Zegt de melding dat één object te groot is, dan is een enkele mesh of een geïmporteerd bestand meer dan een projectbestand kan bevatten: dan staat niet de geschiedenis in de weg, en helpt alleen die mesh vereenvoudigen of het object eruit halen.
 
 Meer: [Back-up maken en doorgeven](chapter:bestanden-en-opslaan#back-up-maken-en-doorgeven) en [Een geïmporteerde mesh vereenvoudigen](chapter:bestanden-en-opslaan#een-geimporteerde-mesh-vereenvoudigen)
 
 ### De browser heeft geen geheugen meer. Wat helpt?
 
-Dit gebeurt bij meshes met miljoenen driehoeken, waarbij één stap meer geheugen nodig heeft dan een browsertabblad krijgt. Verminder de driehoeken van geïmporteerde meshes met {{ui:editor.tool.simplify}}, sluit andere tabbladen en probeer het opnieuw. Gebeurt het tijdens het opslaan, dan helpt ook een kortere geschiedenis.
+Dit gebeurt bij meshes met miljoenen driehoeken, waarbij één stap meer geheugen nodig heeft dan een browsertabblad krijgt. Verminder de driehoeken van geïmporteerde meshes met {{ui:editor.tool.simplify}}, sluit andere tabbladen en probeer het opnieuw. Gebeurt het tijdens het opslaan, dan helpt ook een kortere geschiedenis. De rode melding in de editor biedt daarvoor {{ui:historyView.delete}} aan.
 
 Meer: [Grote meshes](chapter:bestanden-en-opslaan#grote-meshes)
 
@@ -192,7 +222,7 @@ Meer: [De print controleren](chapter:printen#de-print-controleren)
 
 ### Hoe importeer ik een SVG op de juiste manier?
 
-Een SVG komt binnen als schetslichaam van 4 mm hoog, en de punten ervan kun je in de schetsmodus wijzigen. Typ vóór het importeren de breedte in millimeters in het importvenster; zonder getal houdt het zijn eigen grootte. Omtrekken die zichzelf kruisen, kunnen geen massief lichaam worden; ze worden weggelaten en geteld: voeg overlappende stukken in het tekenprogramma samen, sluit de omtrekken en importeer opnieuw.
+Een SVG komt binnen als schetslichaam van 4 mm hoog, en de punten ervan kun je in de schetsmodus wijzigen. Typ vóór het importeren de breedte in millimeters in het importvenster; zonder getal houdt het zijn eigen grootte. Omtrekken die zichzelf kruisen, kunnen geen massief lichaam worden; ze worden weggelaten en geteld: voeg overlappende stukken in het tekenprogramma samen, sluit de omtrekken en importeer opnieuw. Vormen de omtrekken geen exact lichaam, dan komt de SVG binnen als mesh, en de editor meldt dat: een mesh heeft geen vulinstellingen en geen {{ui:nameTag.makeLayers}}.
 
 Meer: [Importeren](chapter:bestanden-en-opslaan#importeren)
 
@@ -248,6 +278,12 @@ Meer: [Terugkijken: de geschiedenisweergave](chapter:selecteren-en-schikken#teru
 
 Meer: [Vormen plaatsen en aanpassen](chapter:vormen#een-vorm-toevoegen)
 
+### Hoe hoog wordt een lichaam uit een schets, en hoe verander ik dat?
+
+Er is geen aparte stap om de omtrek omhoog te trekken. {{ui:sketch.extrude}} bepaalt alleen wat er van de omtrek wordt, en {{ui:sketch.finishSketch}} bouwt het lichaam daarna 10 mm hoog. Selecteer het en pas bij de eigenschappen {{ui:prop.height}} aan, zoals bij elke andere vorm.
+
+Meer: [Er een lichaam van maken](chapter:schetsen#er-een-lichaam-van-maken)
+
 ## Printen en exporteren
 
 ### STL, 3MF, OBJ of STEP: welke kies ik?
@@ -259,6 +295,7 @@ Meer: [Exporteren](chapter:bestanden-en-opslaan#exporteren)
 ### Hoe komen mijn kleuren in de slicer?
 
 Exporteer 3MF. Elk lichaam houdt zijn kleur, en een lichaam dat in meerdere kleuren is beschilderd, heeft de verf op zijn vlakken. Bambu Studio en OrcaSlicer vragen bij het openen hoe de kleuren aan je filamenten moeten worden gekoppeld. Het exportvenster toont de kleuren onder {{ui:export.colors.title}}, genummerd in de volgorde waarin de slicer er filament 1, 2, 3 … van maakt: komen kleuren in de print verwisseld uit, kijk dan welk filament elk nummer kreeg. Twee bijna gelijke kleuren worden toch twee filamenten; {{ui:export.colors.merge}} maakt er één van.
+Twee willekeurige andere voeg je samen onder {{ui:export.colors.combine}}: kies de kleur die verdwijnt en de kleur die het wordt. Zo verdwijnt ook een kleur die je bijna overal hebt overgeschilderd, maar waarvan de laatste spikkels toch een eigen filament werden.
 
 Meer: [In meerdere kleuren beschilderen](chapter:vormen#in-meerdere-kleuren-beschilderen)
 

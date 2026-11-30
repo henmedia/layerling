@@ -9,7 +9,8 @@ import { getLanguage, translate, type Language, type MessageKey } from "@/lib/i1
 const NOTICE_HELP: ReadonlyArray<{ section: GuideSection; keys: readonly MessageKey[] }> = [
   { section: "faqHistoryShorter", keys: ["notice.projectHistoryTrimmed", "status.savedWithLessHistory"] },
   { section: "faqStorageFull", keys: ["error.storageFull"] },
-  { section: "faqTooLarge", keys: ["error.projectTooLarge"] },
+  { section: "faqStorageBroken", keys: ["notice.storageBroken"] },
+  { section: "faqTooLarge", keys: ["error.projectTooLarge", "error.projectPartTooLarge"] },
   { section: "faqOutOfMemory", keys: ["error.outOfMemory"] },
   { section: "faqOpensSlowly", keys: ["notice.projectShapesLoadFailed", "notice.openWithoutHistoryFailed"] },
   { section: "faqStandsStill", keys: ["edge.errorKernelRestart", "status.edgeKernelReopened", "shell.errorTooSlow"] },

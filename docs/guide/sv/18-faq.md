@@ -26,6 +26,12 @@ Mer: [Dina designer, din säkerhetskopia](chapter:files-and-saving#dina-designer
 
 Mer: [Tidigare versioner](chapter:files-and-saving#tidigare-versioner)
 
+### Vilka säkerhetskopior i ZIP behöver jag spara?
+
+Varje ZIP från {{ui:dashboard.backupAll}} innehåller alla designer i den här webbläsaren vid det tillfället, med sina mappar och dina egna former, så den senaste ensam tar tillbaka allt. Äldre ZIP-filer behövs bara för en design du har tagit bort sedan dess eller för ett äldre läge av en design. Att spara de senaste och en per månad räcker gott.
+
+Mer: [Säkerhetskopiera och dela](chapter:files-and-saving#backing-up-and-passing-on)
+
 ### Hur tar jag med en design till en annan dator eller webbläsare?
 
 Spara den som en .lyl-fil från exportfönstret och öppna filen på den andra datorn från startsidan. För alla designer på en gång använder du {{ui:dashboard.backupAll}} här och {{ui:dashboard.restoreBackup}} där; designer som redan finns läggs inte till två gånger.
@@ -78,15 +84,21 @@ Mer: [Uppdateringar](chapter:offline-and-install#uppdateringar)
 
 ### Vilka webbläsare och surfplattor fungerar?
 
-Chrome, Edge, Firefox och Safari, på en dator, en surfplatta eller en telefon; 3D-vyn kräver WebGL. Några saker kan bara Chrome och Edge: skriva i dina egna filer och mappar, säkerhetskopieringsmappen och att öppna .lyl-filer med ett dubbelklick. På en surfplatta gör ett finger det som vänster musknapp gör.
+Chrome, Edge, Firefox och Safari, på en dator, en surfplatta eller en telefon; 3D-vyn kräver WebGL. Några saker kan bara Chrome och Edge: skriva i dina egna filer och mappar, säkerhetskopieringsmappen och att öppna .lyl-filer med ett dubbelklick. På en surfplatta gör ett finger det som vänster musknapp gör. Brave kan också skriva i dina egna filer och säkerhetskopiemappen om du öppnar `brave://flags`, sätter **File System Access API** till Enabled och startar om Brave; där är det avstängt från början.
 
 Mer: [Fingrar och pekpenna](chapter:tablet-and-touch#fingrar-och-pekpenna)
+
+### Varför står mitt vyfält i två kolumner?
+
+För att 3D-vyn inte är hög nog för en kolumn; i två hamnar ingen knapp under nederkanten. Större reglage ({{ui:workspace.toolbarSize}}) behöver mer höjd: i en kolumn vill fältet ha ett webbläsarfönster som är ungefär 1030 px högt med mellanstora reglage och ungefär 1430 px med stora. Med {{ui:workspace.measureBar}} påslaget är fältet tre knappar kortare och stannar i en kolumn redan från ungefär 920 px (mellan) eller 1270 px (stor).
+
+Mer: [Vyfältet](chapter:view-and-workplane#the-view-bar)
 
 ## AI
 
 ### Vad är det enklaste sättet att ställa in en AI?
 
-Ge en AI som kan arbeta på din dator adressen `https://github.com/henmedia/layerling` och be den att ställa in layerling med dess MCP-server åt dig. Den behöver ett program som fliken Code i Claude-appen, Claude Code, Codex, Antigravity, Gemini CLI eller Grok Build. För Windows och Mac har handboken också stegen ett i taget.
+Ge en AI som kan arbeta på din dator adressen `https://github.com/henmedia/layerling` och be den att ställa in layerling med dess MCP-server åt dig. Den behöver ett program som fliken Code i Claude-appen, Claude Code, Codex, Antigravity eller Grok Build. För Windows och Mac har handboken också stegen ett i taget.
 
 Mer: [Steg för steg för nybörjare](chapter:ai-with-mcp#steg-foer-steg-foer-nyboerjare)
 
@@ -104,13 +116,19 @@ Mer: [Ställa in](chapter:ai-with-mcp#staella-in)
 
 ### Vilken AI fungerar, och vad kostar det?
 
-Alla program som talar MCP; handboken beskriver Claude, Codex, Gemini, Antigravity och Grok Build. En chatt på en webbplats eller i en mobilapp når inte layerling, eftersom den inte kan starta något på din dator. layerling självt kostar ingenting. Vad AI:n kostar bestämmer dess leverantör: fliken Code i Claude-appen ingår till exempel i de betalda Claude-abonnemangen.
+Alla program som talar MCP; handboken beskriver Claude, Codex, Antigravity och Grok Build. En chatt på en webbplats eller i en mobilapp når inte layerling, eftersom den inte kan starta något på din dator. layerling självt kostar ingenting. Vad AI:n kostar bestämmer dess leverantör: fliken Code i Claude-appen ingår till exempel i de betalda Claude-abonnemangen.
 
 Mer: [Ställa in](chapter:ai-with-mcp#staella-in)
 
+### Gemini CLI fungerar inte längre – vad nu?
+
+Sedan juni 2026 låter Google inte längre privata konton använda Gemini CLI. Ta Google Antigravity i stället, appen eller dess kommandoradsverktyg `agy`: det hittar layerling-skillen i projektmappen av sig självt, och MCP-servern läggs in i dess globala konfiguration.
+
+Mer: [Antigravity](chapter:ai-with-mcp#antigravity)
+
 ### Hur får min egen kopia uppdateringar?
 
-Startar du den med genvägen "Start layerling" hämtar den den senaste versionen varje gång den startar, MCP-servern inräknad. Har den startats på annat sätt, till exempel av AI:n med `npm run dev`, förblir den som den är: starta den med genvägen från och med nu, eller be AI:n uppdatera layerling (`git pull` och `npm install`) och starta den igen. Starta sedan om AI-klienten också, så att den ser nya verktyg.
+Startar du den med genvägen "Start layerling" hämtar den den senaste versionen varje gång den startar, MCP-servern inräknad. Har den startats på annat sätt, till exempel av AI:n med `npm run dev`, förblir den som den är: starta den med genvägen från och med nu, eller be AI:n uppdatera layerling (`git pull` och `npm install`) och starta den igen. Starta sedan om AI-klienten också, så att den ser nya verktyg. Medan layerling fortfarande körs öppnar genvägen det bara igen: stäng först fönstret "layerling server". Fönstret som genvägen öppnar säger om det uppdaterade eller varför uppdateringen hoppades över, till exempel för att filer i mappen ändrats. Du behöver inte zip-filen från versionsinformationen.
 
 Mer: [Ställa in](chapter:ai-with-mcp#staella-in)
 
@@ -140,15 +158,27 @@ Stäng inte fliken och ladda inte om den: dina senaste ändringar finns bara dä
 
 Mer: [Dina designer, din säkerhetskopia](chapter:files-and-saving#dina-designer-din-saekerhetskopia)
 
+### Designen sparas inte, fast lagringen är nästan tom. Vad gör jag nu?
+
+Då är webbläsarens lagring för layerling.com skadad: den vägrar varje skrivning fast det finns plats, och varken att ta bort designer eller en uppdatering hjälper. Spara först dina designer: den här genom att exportera som .lyl, de andra med {{ui:dashboard.backupAll}} på startsidan. Ta sedan bort webbplatsdata för layerling.com i webbläsarens inställningar (i Chrome under `chrome://settings/content/all`; det gäller även den installerade appen), öppna layerling igen och hämta tillbaka allt med {{ui:dashboard.restoreBackup}}. Kommer meddelandet tillbaka, kontrollera hur mycket ledigt utrymme som finns kvar på disken.
+
+Mer: [Dina designer, din säkerhetskopia](chapter:files-and-saving#dina-designer-din-saekerhetskopia)
+
+### Hur stor får en design vara?
+
+Det finns inget enskilt tal; det beror på var designen ligger. I webbläsaren sätter webbläsaren gränsen, inte layerling: Chrome och Edge låter en webbplats använda upp till 60 % av disken, oftast många gigabyte för alla dina designer tillsammans. En design, som .lyl eller sparad i ett stycke, får vara upp till 512 MB packad och 1 GB uppackad, och ett enskilt importerat nät upp till ungefär 3,3 miljoner trianglar. Med serverlagring på din egen server är det också 512 MB per design. Det som gör en design stor är oftast historiken, eftersom varje steg behåller sina nät.
+
+Mer: [Säkerhetskopiera och dela](chapter:files-and-saving#saekerhetskopiera-och-dela)
+
 ### Min design är för stor för att sparas. Vad gör jag nu?
 
-Dess historik och mesh tar tillsammans för mycket plats. layerling har redan försökt med färre historiksteg innan det säger det. Ta bort historiken i historikvyn, förenkla de tyngsta importerade mesharna, eller spara en .lyl med bara det aktuella läget.
+Dess historik och mesh tar tillsammans för mycket plats. layerling har redan försökt med färre historiksteg innan det säger det. Ta bort historiken i historikvyn, förenkla de tyngsta importerade mesharna, eller spara en .lyl med bara det aktuella läget. Den röda noteringen i redigeraren har knappen {{ui:historyView.delete}}, så du behöver inte öppna historikvyn för det. Om meddelandet säger att ett objekt är för stort är ett enda nät eller en importerad fil mer än en projektfil rymmer: då är det inte historiken som står i vägen, och det hjälper bara att förenkla nätet eller ta bort objektet.
 
 Mer: [Säkerhetskopiera och dela](chapter:files-and-saving#saekerhetskopiera-och-dela) och [Förenkla en importerad mesh](chapter:files-and-saving#foerenkla-en-importerad-mesh)
 
 ### Webbläsaren har slut på minne. Vad hjälper?
 
-Det händer med mesh på miljontals trianglar, där ett enda steg behöver mer minne än en webbläsarflik får. Minska antalet trianglar i importerade mesh med {{ui:editor.tool.simplify}}, stäng andra flikar och försök igen. En kortare historik hjälper också om det händer när du sparar.
+Det händer med mesh på miljontals trianglar, där ett enda steg behöver mer minne än en webbläsarflik får. Minska antalet trianglar i importerade mesh med {{ui:editor.tool.simplify}}, stäng andra flikar och försök igen. En kortare historik hjälper också om det händer när du sparar. Den röda noteringen i redigeraren erbjuder {{ui:historyView.delete}} för det.
 
 Mer: [Stora mesh](chapter:files-and-saving#stora-mesh)
 
@@ -192,7 +222,7 @@ Mer: [Kontrollera utskriften](chapter:printing#kontrollera-utskriften)
 
 ### Hur importerar jag en SVG på rätt sätt?
 
-En SVG kommer in som en skisskropp, 4 mm hög, och dess punkter kan ändras i skissläget. Skriv in bredden i millimeter i importfönstret före importen; utan ett tal behåller den sin egen storlek. Konturer som korsar sig själva kan inte bli en solid; de utelämnas och räknas: slå ihop överlappande delar och slut konturerna i ritprogrammet, och importera sedan igen.
+En SVG kommer in som en skisskropp, 4 mm hög, och dess punkter kan ändras i skissläget. Skriv in bredden i millimeter i importfönstret före importen; utan ett tal behåller den sin egen storlek. Konturer som korsar sig själva kan inte bli en solid; de utelämnas och räknas: slå ihop överlappande delar och slut konturerna i ritprogrammet, och importera sedan igen. Går konturerna inte att bygga till en exakt kropp kommer SVG-filen in som ett nät, och redigeraren säger det: ett nät har inga fyllningsinställningar och inget {{ui:nameTag.makeLayers}}.
 
 Mer: [Importera](chapter:files-and-saving#importera)
 
@@ -248,6 +278,12 @@ Mer: [Se bakåt: historikvyn](chapter:select-and-arrange#se-bakat-historikvyn)
 
 Mer: [Placera och anpassa former](chapter:shapes#laegga-till-en-form)
 
+### Hur hög blir en kropp från en skiss, och hur ändrar jag det?
+
+Det finns inget eget steg för att dra upp konturen. {{ui:sketch.extrude}} anger bara vad konturen ska bli, och {{ui:sketch.finishSketch}} bygger sedan kroppen 10 mm hög. Markera den och ändra {{ui:prop.height}} bland dess egenskaper, som för vilken annan form som helst.
+
+Mer: [Göra en kropp av skissen](chapter:sketches#goera-en-kropp-av-skissen)
+
 ## Utskrift och export
 
 ### STL, 3MF, OBJ eller STEP: vilken ska jag välja?
@@ -259,6 +295,7 @@ Mer: [Exportera](chapter:files-and-saving#exportera)
 ### Hur får jag in mina färger i slicern?
 
 Exportera 3MF. Varje kropp behåller sin färg, och en kropp som är målad i flera färger har målningen på sina ytor. Bambu Studio och OrcaSlicer frågar vid öppning hur färgerna ska fördelas på dina filament. Exportfönstret visar färgerna under {{ui:export.colors.title}}, numrerade i den ordning slicern gör dem till filament 1, 2, 3 …: kommer färgerna ombytta i utskriften, kontrollera vilket filament varje nummer fick. Två nästan likadana färger blir ändå två filament; {{ui:export.colors.merge}} gör dem till en.
+Två valfria andra slår du ihop under {{ui:export.colors.combine}}: välj färgen som försvinner och den den blir. Så försvinner också en färg som du har målat över nästan överallt men vars sista fläckar ändå blev ett eget filament.
 
 Mer: [Måla i flera färger](chapter:shapes#mala-i-flera-faerger)
 

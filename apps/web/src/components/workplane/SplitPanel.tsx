@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { useWheelField } from "@/lib/useWheelField";
 import { wheelBaseStep, wheelNextValue } from "@/lib/wheelValueStep";
 import { displayStepFromMillimeters, displayToMillimeters, formatMeasurementNumber, lengthDisplayUnit, millimetersToDisplay, parseMeasurementInput } from "@/lib/measurementUnits";
-import { SPLIT_AXIS_DISPLAY_ORDER, splitAxisLabel, splitRotationAxes, type SplitRotation } from "@/lib/modelSplit";
+import { MAX_SPLIT_PIECES, SPLIT_AXIS_DISPLAY_ORDER, clampSplitPieces, splitAxisLabel, splitRotationAxes, type SplitRotation } from "@/lib/modelSplit";
 import { GuideHelpLink } from "@/components/GuideHelpLink";
 import { EdgeModifierSlider } from "@/components/workplane/EdgeModifierPanel";
 import { MovableToolPanel, ToolDockToggle } from "@/components/workplane/MovableToolPanel";
@@ -76,7 +76,7 @@ export type SplitConnectorPreviewState =
     tongues?: SplitTongueOutline[];
     lips?: Array<Array<[number, number, number]>>;
     /** The size a dovetail's tongues were given and whether they turned across, where the face had no room as set. */
-    dovetail?: { dovetailWidth: number; dovetailDepth: number; turned: boolean };
+    dovetail?: { dovetailWidth: number; dovetailDepth: number; turned: boolean; upright?: boolean };
   };
 
 /**
@@ -102,7 +102,8 @@ export function splitConnectorSummary(
     lines.push(tally.faces === 1 ? t("split.connectorsFitOne", { count: tally.placed }) : t("split.connectorsFitMany", { count: tally.placed, faces: tally.faces }));
     // Where the face had no room for the tongues as set, what they were made instead (Discussion #2129).
     const chosen = dovetail ? preview.dovetail : undefined;
-    if (chosen?.turned) lines.push(t("split.dovetailTurnedAcross"));
+    if (chosen?.upright) lines.push(t("split.dovetailUpright"));
+    else if (chosen?.turned) lines.push(t("split.dovetailTurnedAcross"));
     if (chosen && asSet && (chosen.dovetailWidth < asSet.dovetailWidth - 1e-6 || chosen.dovetailDepth < asSet.dovetailDepth - 1e-6)) {
       lines.push(t("split.dovetailMadeSmaller", { width: chosen.dovetailWidth.toFixed(1), depth: chosen.dovetailDepth.toFixed(1) }));
     }
@@ -129,6 +130,8 @@ export function SplitPanel({
   connectorPreview,
   mode = "split",
   stretch = 10,
+  pieces = 2,
+  onPiecesChange = () => undefined,
   onModeChange = () => undefined,
   onStretchChange = () => undefined,
   onPickToggle,
@@ -157,6 +160,9 @@ export function SplitPanel({
   mode?: SplitMode;
   /** How much longer the bodies get at the plane in Stretch, in mm; minus makes them shorter. */
   stretch?: number;
+  /** How many pieces Split cuts into (Discussion #2244): 2 is the one plane, more spreads the planes evenly. */
+  pieces?: number;
+  onPiecesChange?: (pieces: number) => void;
   onModeChange?: (mode: SplitMode) => void;
   onStretchChange?: (stretch: number) => void;
   onPickToggle: () => void;
@@ -181,6 +187,9 @@ export function SplitPanel({
   const unit = lengthDisplayUnit(workspace).label;
   const formattedPosition = formatMeasurementNumber(displayPosition, workspace.accuracy, displayStep);
   const rotationAxes = splitRotationAxes(axis);
+  // Into more pieces the planes stand where the count puts them, so the position is not used (Discussion #2244).
+  const evenly = mode === "split" && pieces > 2;
+  const positionLocked = busy || evenly;
   const [positionEditing, setPositionEditing] = useState(false);
   const [positionDraft, setPositionDraft] = useState(formattedPosition);
   const applyDisplayPosition = (value: number) => {
@@ -219,7 +228,7 @@ export function SplitPanel({
       <div className="split-panel-header movable" title={t("panel.moveHint")} {...handleProps}>
         <div>
           <strong id="split-panel-title">{t("split.title")}</strong>
-          <span>{t(mode === "stretch" ? "split.stretchSubtitle" : "split.subtitle")}</span>
+          <span>{evenly ? t("split.piecesSubtitle", { count: pieces }) : t(mode === "stretch" ? "split.stretchSubtitle" : "split.subtitle")}</span>
         </div>
         <div className="panel-header-actions">
           <ToolDockToggle />
@@ -229,7 +238,7 @@ export function SplitPanel({
       </div>
 
       <ToolSection title={t("toolSidebar.selection")}>
-        <ToolSelection ready={targetCount > 0} text={targetCount === 1 ? t("split.targetOne") : t("split.targetMany", { count: targetCount })} detail={t(mode === "stretch" ? "split.stretchTargetHint" : "split.targetHint")} />
+        <ToolSelection ready={targetCount > 0} text={targetCount === 1 ? t("split.targetOne") : t("split.targetMany", { count: targetCount })} detail={evenly ? t("split.piecesTargetHint", { count: pieces }) : t(mode === "stretch" ? "split.stretchTargetHint" : "split.targetHint")} />
       </ToolSection>
 
       <ToolSection title={t("toolSidebar.settings")}>
@@ -289,7 +298,7 @@ export function SplitPanel({
                 value={positionEditing ? positionDraft : formattedPosition}
                 aria-label={t("split.positionAria")}
                 aria-describedby="split-position-unit"
-                disabled={busy}
+                disabled={positionLocked}
                 onFocus={(event) => {
                   positionWheelShownRef.current = null;
                   setPositionDraft(formattedPosition);
@@ -337,7 +346,7 @@ export function SplitPanel({
             value={displayPosition}
             aria-label={t("split.positionSliderAria")}
             aria-valuetext={t("split.positionValue", { value: formattedPosition, unit })}
-            disabled={busy}
+            disabled={positionLocked}
             onChange={(event) => applyDisplayPosition(event.currentTarget.valueAsNumber)}
           />
         </div>
@@ -352,6 +361,21 @@ export function SplitPanel({
             onChange={(value) => onRotationChange(index as 0 | 1, rotationAxis === "z" ? -value || 0 : value)}
           />
         ))}
+
+        {mode === "split" ? (<>
+          <EdgeModifierSlider
+            label={t("split.pieces")}
+            value={pieces}
+            min={2}
+            max={MAX_SPLIT_PIECES}
+            step={1}
+            decimals={0}
+            workspace={workspace}
+            disabled={busy}
+            onChange={(value) => onPiecesChange(clampSplitPieces(value))}
+          />
+          {evenly ? <ToolHint text={t("split.piecesHelp", { count: pieces })} /> : null}
+        </>) : null}
 
         {mode === "stretch" ? (<>
           <EdgeModifierSlider

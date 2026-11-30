@@ -1,15 +1,15 @@
 ---
 title: 用 AI 搭建（MCP）
-summary: Gemini、Claude 或 Codex 等 AI 助手如何在已打开的编辑器中创建和修改形状、对它们分组，并为视图拍照。
+summary: Antigravity、Claude 或 Codex 等 AI 助手如何在已打开的编辑器中创建和修改形状、对它们分组，并为视图拍照。
 ---
 
-layerling 自带一个 MCP 服务器。MCP 是一项标准，AI 助手可通过它使用其他程序中的工具。借助它，Gemini、Claude 或 Codex 等 AI 客户端能看到一个已打开的编辑器标签页并在其中工作：创建形状、修改尺寸、分组、切割、给边做圆角、读取场景并为视图拍照。你描述零件，AI 负责搭建，你在旁边观看，随时可以接手。
+layerling 自带一个 MCP 服务器。MCP 是一项标准，AI 助手可通过它使用其他程序中的工具。借助它，Antigravity、Claude 或 Codex 等 AI 客户端能看到一个已打开的编辑器标签页并在其中工作：创建形状、修改尺寸、分组、切割、给边做圆角、读取场景并为视图拍照。你描述零件，AI 负责搭建，你在旁边观看，随时可以接手。
 
 AI 客户端与编辑器之间的桥梁**在你的电脑上本地运行**。但要注意：AI 读取的内容，也就是场景和视图图片，会像其他任何输入一样发送给你的 AI 服务商。
 
 > **重要：** MCP 桥梁只存在于你在自己电脑上启动的开发服务器中。在 layerling.com 以及使用静态托管的安装中，它是关闭的。你自己托管的副本（例如 NAS 上的 Docker 镜像）可以用访问令牌开启它；参见下文“NAS 或服务器上的副本”。
 
-> **最简单的方法：让你的 AI 来做。**把这个项目的地址 `https://github.com/henmedia/layerling` 发给你的 AI 助手，然后写：“我想通过 layerling 的 MCP 服务器和你一起搭建 3D 模型。请在我的电脑上把一切设置好。”它会下载并安装 layerling，自己连接到 MCP 服务器，准备好后告诉你。这需要一个能在你电脑上工作的 AI，例如 Claude 应用的 Code 标签页、Claude Code、Codex、Antigravity、Gemini CLI 或 Grok Build；浏览器里的聊天无法安装任何东西。如果不成功，请按照下面的步骤操作。
+> **最简单的方法：让你的 AI 来做。**把这个项目的地址 `https://github.com/henmedia/layerling` 发给你的 AI 助手，然后写：“我想通过 layerling 的 MCP 服务器和你一起搭建 3D 模型。请在我的电脑上把一切设置好。”它会下载并安装 layerling，自己连接到 MCP 服务器，准备好后告诉你。这需要一个能在你电脑上工作的 AI，例如 Claude 应用的 Code 标签页、Claude Code、Codex、Antigravity 或 Grok Build；浏览器里的聊天无法安装任何东西。如果不成功，请按照下面的步骤操作。
 
 ## 新手分步指南
 
@@ -65,9 +65,9 @@ Claude Desktop 不读取项目文件。要在它自己的配置中输入服务�
 
 把 `docs/skills/layerling-mcp-skill` 中的技能复制到 Codex 的技能文件夹，参照 `docs/mcp/codex-config.example.toml` 在 Codex 配置中输入服务器，然后重启 Codex。
 
-### Gemini & Antigravity
+### Antigravity
 
-Antigravity 会自动发现 `.agents/skills/layerling-mcp-skill` 中的工作区技能。对于 Gemini CLI，把 `docs/skills/layerling-mcp-skill` 中的技能复制到全局技能文件夹（`~/.gemini/skills/`），参照 `docs/mcp/gemini-config.example.json` 把服务器加入设置，然后重启客户端。
+Google Antigravity（应用程序，以及命令行工具 `agy`）会自动在项目文件夹的 `.agents/skills/layerling-mcp-skill` 中找到技能。服务器要写入 Antigravity 的全局配置 `~/.gemini/config/mcp_config.json`（在应用中位于 Customizations › Installed › MCP Servers），以 `docs/mcp/antigravity-config.example.json` 为模板，并填入脚本在你电脑上的绝对路径；Antigravity 不会读取项目文件夹里的服务器文件。然后开始一个新对话；如果工具没有出现，请重启 Antigravity。自 2026 年 6 月起，Gemini CLI 已不能再用于个人 Google 账号，由 Antigravity 取代。
 
 ### Grok Build
 

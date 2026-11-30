@@ -26,6 +26,12 @@ More: [Your designs, your backup](chapter:files-and-saving#your-designs-your-bac
 
 More: [Earlier versions](chapter:files-and-saving#earlier-versions)
 
+### Which backup ZIPs do I need to keep?
+
+Each ZIP from {{ui:dashboard.backupAll}} holds every design of this browser at that moment, with its folders and your custom shapes, so the newest one alone brings everything back. Older ZIPs are only needed for a design you have deleted since or for an older state of a design. Keeping the last few and one per month is plenty.
+
+More: [Backing up and passing on](chapter:files-and-saving#backing-up-and-passing-on)
+
 ### How do I take a design to another computer or browser?
 
 Save it as a .lyl file from the export window and open that file on the other computer from the start page. For all designs at once, use {{ui:dashboard.backupAll}} here and {{ui:dashboard.restoreBackup}} there; designs that are already present are not added twice.
@@ -78,15 +84,21 @@ More: [Updates](chapter:offline-and-install#updates)
 
 ### Which browsers and tablets work?
 
-Chrome, Edge, Firefox and Safari, on a computer, a tablet or a phone; the 3D view needs WebGL. A few things only Chrome and Edge can do: writing into your own files and folders, the backup folder and opening .lyl files with a double-click. On a tablet a finger does what the left mouse button does.
+Chrome, Edge, Firefox and Safari, on a computer, a tablet or a phone; the 3D view needs WebGL. A few things only Chrome and Edge can do: writing into your own files and folders, the backup folder and opening .lyl files with a double-click. On a tablet a finger does what the left mouse button does. Brave can write into your own files and the backup folder too once you open `brave://flags`, set **File System Access API** to Enabled and relaunch Brave; it is switched off there to begin with.
 
 More: [Fingers and a stylus](chapter:tablet-and-touch#fingers-and-a-stylus)
+
+### Why is my view bar in two columns?
+
+Because the 3D view is not tall enough for it in one column; in two, none of its buttons ends up under the bottom edge. Larger controls ({{ui:workspace.toolbarSize}}) need more height: in one column the bar wants a browser window about 1030 px tall with medium controls and about 1430 px with large ones. With {{ui:workspace.measureBar}} switched on, the bar is three buttons shorter and stays in one column from about 920 px with medium controls and about 1270 px with large ones.
+
+More: [The view bar](chapter:view-and-workplane#the-view-bar)
 
 ## AI
 
 ### What is the easiest way to set up an AI?
 
-Give an AI that can work on your computer the address `https://github.com/henmedia/layerling` and ask it to set up layerling with its MCP server for you. It needs a program such as the Code tab of the Claude app, Claude Code, Codex, Antigravity, Gemini CLI or Grok Build. For Windows and Mac the guide also has the steps one by one.
+Give an AI that can work on your computer the address `https://github.com/henmedia/layerling` and ask it to set up layerling with its MCP server for you. It needs a program such as the Code tab of the Claude app, Claude Code, Codex, Antigravity or Grok Build. For Windows and Mac the guide also has the steps one by one.
 
 More: [Step by step for beginners](chapter:ai-with-mcp#step-by-step-for-beginners)
 
@@ -104,13 +116,19 @@ More: [Setting up](chapter:ai-with-mcp#setting-up)
 
 ### Which AI works, and what does it cost?
 
-Any program that speaks MCP; the guide describes Claude, Codex, Gemini, Antigravity and Grok Build. A chat on a website or in a phone app cannot reach layerling, as it cannot start anything on your computer. layerling itself costs nothing. What the AI costs is up to its provider: the Code tab of the Claude app, for one, is part of the paid Claude plans.
+Any program that speaks MCP; the guide describes Claude, Codex, Antigravity and Grok Build. A chat on a website or in a phone app cannot reach layerling, as it cannot start anything on your computer. layerling itself costs nothing. What the AI costs is up to its provider: the Code tab of the Claude app, for one, is part of the paid Claude plans.
 
 More: [Setting up](chapter:ai-with-mcp#setting-up)
 
+### Gemini CLI no longer works – what now?
+
+Since June 2026 Google no longer lets personal accounts use Gemini CLI. Take Google Antigravity instead, the app or its command-line tool `agy`: it finds the layerling skill in the project folder by itself, and the MCP server goes into its global configuration.
+
+More: [Antigravity](chapter:ai-with-mcp#antigravity)
+
 ### How does my own copy get updates?
 
-If you start it with the "Start layerling" shortcut, it fetches the newest version each time it starts, the MCP server included. If it was started another way, for example by the AI with `npm run dev`, it stays as it is: start it with the shortcut from then on, or ask the AI to update layerling (`git pull` and `npm install`) and start it again. Restart the AI client afterwards so it sees new tools.
+If you start it with the "Start layerling" shortcut, it fetches the newest version each time it starts, the MCP server included. If it was started another way, for example by the AI with `npm run dev`, it stays as it is: start it with the shortcut from then on, or ask the AI to update layerling (`git pull` and `npm install`) and start it again. Restart the AI client afterwards so it sees new tools. While layerling is still running, the shortcut only opens it again: close the "layerling server" window first. The window that the shortcut opens says whether it updated, or why it skipped the update, for example because files in the folder were changed. You do not need the zip from the release notes.
 
 More: [Setting up](chapter:ai-with-mcp#setting-up)
 
@@ -140,15 +158,27 @@ Do not close or reload the tab: your newest changes are only there. Keep a copy 
 
 More: [Your designs, your backup](chapter:files-and-saving#your-designs-your-backup)
 
+### The design is not saved, although the storage is nearly empty. What now?
+
+Then the browser's storage for layerling.com is damaged: it refuses every write although there is room, and neither deleting designs nor an update helps. Keep your designs first: this one with the export as .lyl, the others with {{ui:dashboard.backupAll}} on the start page. Then delete the site data of layerling.com in the browser's settings (in Chrome under `chrome://settings/content/all`; that also covers the installed app), open layerling again and bring everything back with {{ui:dashboard.restoreBackup}}. If the message comes back, check how much free space is left on the disk.
+
+More: [Your designs, your backup](chapter:files-and-saving#your-designs-your-backup)
+
+### How large can a design be?
+
+There is no single number; it depends on where the design is kept. In the browser, the browser sets the limit, not layerling: Chrome and Edge let a site use up to 60 % of the disk, usually many gigabytes for all your designs together. One design, as a .lyl or saved in one piece, can be up to 512 MB packed and 1 GB unpacked, and a single imported mesh up to about 3.3 million triangles. With server storage on your own server, 512 MB per design. What makes a design big is mostly its history, as every step keeps its meshes.
+
+More: [Backing up and passing on](chapter:files-and-saving#backing-up-and-passing-on)
+
 ### My design is too large to save. What now?
 
-Its history and its meshes take too much room together. layerling has already tried with fewer history steps before it says so. Delete the history in the history view, simplify the heaviest imported meshes, or save a .lyl with the current state only.
+Its history and its meshes take too much room together. layerling has already tried with fewer history steps before it says so. Delete the history in the history view, simplify the heaviest imported meshes, or save a .lyl with the current state only. The red note about it in the editor has the button {{ui:historyView.delete}}, so you need not open the history view for it. If the message says that one object is too big, a single mesh or an imported file is more than a project file can hold: then the history is not in the way, and only simplifying that mesh or taking the object out helps.
 
 More: [Backing up and passing on](chapter:files-and-saving#backing-up-and-passing-on) and [Simplifying an imported mesh](chapter:files-and-saving#simplifying-an-imported-mesh)
 
 ### The browser has run out of memory. What helps?
 
-This happens with meshes of millions of triangles, where one step needs more memory than a browser tab gets. Reduce the triangles of imported meshes with {{ui:editor.tool.simplify}}, close other tabs and try again. A shorter history helps as well when it happens while saving.
+This happens with meshes of millions of triangles, where one step needs more memory than a browser tab gets. Reduce the triangles of imported meshes with {{ui:editor.tool.simplify}}, close other tabs and try again. A shorter history helps as well when it happens while saving. The red note in the editor offers {{ui:historyView.delete}} for that.
 
 More: [Large meshes](chapter:files-and-saving#large-meshes)
 
@@ -192,7 +222,7 @@ More: [Checking the print](chapter:printing#checking-the-print)
 
 ### How do I import an SVG the right way?
 
-An SVG comes in as a sketch body, 4 mm high, and its points can be changed in sketch mode. Type the width in millimetres into the import window before importing; without a number it keeps its own size. Outlines that cross themselves cannot become a solid and are left out and counted: join overlapping pieces and close the outlines in the drawing program, then import again.
+An SVG comes in as a sketch body, 4 mm high, and its points can be changed in sketch mode. Type the width in millimetres into the import window before importing; without a number it keeps its own size. Outlines that cross themselves cannot become a solid and are left out and counted: join overlapping pieces and close the outlines in the drawing program, then import again. Outlines that do not build into an exact body bring the SVG in as a mesh, and the editor says so: a mesh has no fill settings and no {{ui:nameTag.makeLayers}}.
 
 More: [Importing](chapter:files-and-saving#importing)
 
@@ -248,6 +278,12 @@ More: [Looking back: the history view](chapter:select-and-arrange#looking-back-t
 
 More: [Placing and adjusting shapes](chapter:shapes#adding-a-shape)
 
+### How tall is a body from a sketch, and how do I change that?
+
+There is no separate step for pulling the outline up. {{ui:sketch.extrude}} only says what the outline becomes, and {{ui:sketch.finishSketch}} then builds the body 10 mm tall. Select it and change {{ui:prop.height}} in its properties, as with any other shape.
+
+More: [Making a body from it](chapter:sketches#making-a-body-from-it)
+
 ## Printing and export
 
 ### STL, 3MF, OBJ or STEP: which one?
@@ -259,6 +295,7 @@ More: [Exporting](chapter:files-and-saving#exporting)
 ### How do my colours get into the slicer?
 
 Export 3MF. Every body keeps its colour, and a body painted in several colours carries the paint on its faces. Bambu Studio and OrcaSlicer ask on opening how the colours map to your filaments. The export window lists the colours under {{ui:export.colors.title}}, numbered in the order the slicer makes them filaments 1, 2, 3 …: if colours come out swapped in the print, check which filament each number got. Two colours that look nearly alike still become two filaments; {{ui:export.colors.merge}} makes them one.
+Any other two go together under {{ui:export.colors.combine}}: pick the colour that goes and the one it becomes. That also clears a colour you painted over almost everywhere, whose last few specks still made a filament of their own.
 
 More: [Painting in several colours](chapter:shapes#painting-in-several-colours)
 

@@ -18,14 +18,13 @@ Hittar du inte ett verktyg? Tryck [[Ctrl]]+[[K]] eller klicka på förstoringsgl
 - Sökningen förstår både svenska, engelska och tyska ord och bryr sig inte om versaler eller prickar: ”aushoehlen” hittar {{ui:editor.tool.hollow}}. Sökningen fungerar i alla skriftsystem: ett namn hittas så som det står på gränssnittets språk (”円柱” på japanska). Tecken med full och halv bredd, katakana och hiragana samt accenter räknas som lika.
 - Varje rad visar vilka tangenter som gör samma sak och vilken grupp i verktygsfältet verktyget bor i, så att du lär dig var det finns.
 - Poster som är nedtonade kan inte köras just nu, oftast för att inget är markerat. De ligger ändå kvar i listan så att sökningen alltid visar var verktyget finns.
-
-Handboken du läser har också en sökruta högst upp på varje sida: skriv ett ord eller två så listar den avsnitten där alla orden förekommer, med träffarna markerade. Klicka på en träff, eller tryck [[Enter]] för den första, för att hoppa direkt dit. Sidan som öppnas markerar varje ställe där dina ord står och rullar ned till första träffen i avsnittet; [[Esc]] eller ett klick på en markering rensar markeringarna. Ord inom citattecken söks som en exakt fras: bara avsnitt där de står direkt efter varandra i den ordningen listas, och ett enstaka ord inom citattecken hittas bara som helt ord, inte som del av ett längre.
-
 - Namnet på en form lägger till formen på arbetsytan, precis som ett klick i formmenyn.
 - När fältet är tomt listar sökningen de kommandon du använde senast överst.
 - Namnet på en kropp i din design hittar kroppen och markerar den, vilket är praktiskt i designer med många delar. Kroppar dyker upp först när du börjar skriva.
 - En egen form som du har sparat hittas också på sitt namn när du skriver, och ett klick sätter in den i designen precis som via formpanelen.
 - Det fungerar i skissläget också, med skissverktygen.
+
+Handboken du läser har också en sökruta högst upp på varje sida: skriv ett ord eller två så listar den avsnitten där alla orden förekommer, med träffarna markerade. Klicka på en träff, eller tryck [[Enter]] för den första, för att hoppa direkt dit. Sidan som öppnas markerar varje ställe där dina ord står och rullar ned till första träffen i avsnittet; [[Esc]] eller ett klick på en markering rensar markeringarna. Ord inom citattecken söks som en exakt fras: bara avsnitt där de står direkt efter varandra i den ordningen listas, och ett enstaka ord inom citattecken hittas bara som helt ord, inte som del av ett längre.
 
 ## Egna tangenter
 

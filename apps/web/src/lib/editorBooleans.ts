@@ -1101,7 +1101,7 @@ export type SplitConnectorPreview = {
   points: Array<[number, number, number]>;
   holes: number;
   tongues?: SplitTongueOutline[];
-  dovetail?: { dovetailWidth: number; dovetailDepth: number; turned: boolean };
+  dovetail?: { dovetailWidth: number; dovetailDepth: number; turned: boolean; upright?: boolean };
   /** The outlines of the lips on the plane, in the world. */
   lips?: Array<Array<[number, number, number]>>;
 };
@@ -1146,6 +1146,23 @@ export async function previewSplitConnectors(targets: readonly WorkplaneShape[],
   return { tally, points, holes, ...(connectors.kind === "dovetail" ? { tongues, ...(dovetail ? { dovetail } : {}) } : {}), ...(connectors.kind === "lip" ? { lips } : {}) };
 }
 
+/**
+ * The previews of several planes as one (Discussion #2244): their connectors added up and all their marks; a dovetail's
+ * size from the first plane that has tongues.
+ */
+export function mergeSplitConnectorPreviews(previews: readonly SplitConnectorPreview[]): SplitConnectorPreview {
+  const [first, ...rest] = previews;
+  if (!first) return { tally: NO_CONNECTORS, points: [], holes: 0 };
+  return rest.reduce<SplitConnectorPreview>((merged, next) => ({
+    tally: addConnectorTallies(merged.tally, next.tally),
+    points: [...merged.points, ...next.points],
+    holes: Math.max(merged.holes, next.holes),
+    ...(merged.tongues || next.tongues ? { tongues: [...(merged.tongues ?? []), ...(next.tongues ?? [])] } : {}),
+    ...(merged.dovetail ?? next.dovetail ? { dovetail: merged.dovetail ?? next.dovetail } : {}),
+    ...(merged.lips || next.lips ? { lips: [...(merged.lips ?? []), ...(next.lips ?? [])] } : {}),
+  }), first);
+}
+
 /** A status message with the note that small holes of the mesh were closed first (#791). */
 export function withClosedHolesNote(message: string, closedHoles = 0) {
   if (closedHoles < 1) return message;
@@ -1161,24 +1178,35 @@ function formatFilamentLength(length: number) {
 /**
  * A split's status message with what its connectors came to (Discussion #832): the dowels to print beside the halves,
  * or the pieces of filament to cut for them (`filament`: their length in mm, Discussion #1986), the plugs that line them up, the dovetails that hold them and how they go together, the magnets to press in, or that none fit and the parts
- * were split without. Nothing for a split without connectors, or one that only cut holes.
+ * were split without. Nothing for a split without connectors, or one that only cut holes. `pieces` for a split into more
+ * than two pieces (Discussion #2244): the messages then speak of the pieces and the cut faces, not of two halves.
  */
-export function withConnectorsNote(message: string, kind: SplitConnectorKind, tally?: SplitConnectorTally, filament?: number) {
+export function withConnectorsNote(message: string, kind: SplitConnectorKind, tally?: SplitConnectorTally, filament?: number, pieces = false) {
   if (kind === "none" || !tally || tally.faces === 0) return message;
   const count = tally.placed;
   const note = count === 0
-    ? t(kind === "dovetail" ? "status.splitNoDovetail" : kind === "lip" ? "status.splitNoLip" : "status.splitNoConnectors")
+    ? (pieces
+      ? t(kind === "dovetail" ? "status.splitNoDovetailPieces" : kind === "lip" ? "status.splitNoLipPieces" : "status.splitNoConnectorsPieces")
+      : t(kind === "dovetail" ? "status.splitNoDovetail" : kind === "lip" ? "status.splitNoLip" : "status.splitNoConnectors"))
     : kind === "lip"
-      ? (count === 1 ? t("status.splitLipOne") : t("status.splitLipMany", { count }))
+      ? (pieces
+        ? (count === 1 ? t("status.splitLipOnePieces") : t("status.splitLipManyPieces", { count }))
+        : (count === 1 ? t("status.splitLipOne") : t("status.splitLipMany", { count })))
     : kind === "dowels" && filament !== undefined
       ? (count === 1 ? t("status.splitFilamentOne", { length: formatFilamentLength(filament) }) : t("status.splitFilamentMany", { count, length: formatFilamentLength(filament) }))
     : kind === "dowels"
-      ? (count === 1 ? t("status.splitDowelsOne") : t("status.splitDowelsMany", { count }))
+      ? (pieces
+        ? (count === 1 ? t("status.splitDowelsOnePieces") : t("status.splitDowelsManyPieces", { count }))
+        : (count === 1 ? t("status.splitDowelsOne") : t("status.splitDowelsMany", { count })))
       : kind === "magnets"
         ? (count === 1 ? t("status.splitMagnetsOne") : t("status.splitMagnetsMany", { count, magnets: 2 * count }))
       : kind === "dovetail"
-        ? (count === 1 ? t("status.splitDovetailOne") : t("status.splitDovetailMany", { count }))
-        : (count === 1 ? t("status.splitPlugsOne") : t("status.splitPlugsMany", { count }));
+        ? (pieces
+          ? (count === 1 ? t("status.splitDovetailOnePieces") : t("status.splitDovetailManyPieces", { count }))
+          : (count === 1 ? t("status.splitDovetailOne") : t("status.splitDovetailMany", { count })))
+        : pieces
+          ? (count === 1 ? t("status.splitPlugsOnePieces") : t("status.splitPlugsManyPieces", { count }))
+          : (count === 1 ? t("status.splitPlugsOne") : t("status.splitPlugsMany", { count }));
   return `${/[.!?。]$/.test(message) ? message : `${message}.`} ${note}`;
 }
 
@@ -1381,6 +1409,68 @@ export async function splitShapesByPlane(
     if (tally && "connectors" in result && result.connectors) tally = addConnectorTallies(tally, result.connectors);
   }
   return { status: "done", replacements, splitCount, closedHoles, ...(tally ? { connectors: tally } : {}) };
+}
+
+/**
+ * Cuts the targets into pieces with several parallel planes (Discussion #2244), the lowest plane first: each cut takes
+ * the side its plane's normal points to on to the next plane and leaves the other side as a finished piece, so a loose
+ * part a cut makes (the dowels) is never cut again, and a target one plane misses waits for the next. `runCut` makes one
+ * cut of a list of targets, as `splitShapesByPlane` does. The pieces of each target are named after it and counted
+ * along the normal, "Box (1/4)" to "Box (4/4)"; the dowels follow them. Nothing is committed in between, so the caller
+ * makes it one undo step.
+ */
+export async function splitShapesIntoPieces(
+  targets: readonly WorkplaneShape[],
+  planes: readonly SplitPlaneArgs[],
+  runCut: (targets: WorkplaneShape[], plane: SplitPlaneArgs) => Promise<SplitShapesOutcome>,
+): Promise<SplitShapesOutcome> {
+  type Pending = { shape: WorkplaneShape; source: WorkplaneShape };
+  let pending: Pending[] = targets.map((shape) => ({ shape, source: shape }));
+  const pieces = new Map<string, WorkplaneShape[]>();
+  const loose = new Map<string, WorkplaneShape[]>();
+  let closedHoles = 0;
+  let tally: SplitConnectorTally | undefined;
+  for (const plane of planes) {
+    if (!pending.length) break;
+    const outcome = await runCut(pending.map((entry) => entry.shape), plane);
+    if (outcome.status !== "done") {
+      // A failure names the target it was cut from, not the piece it had come to.
+      if (outcome.status === "failed") {
+        const source = pending.find((entry) => entry.shape.id === outcome.shape.id)?.source ?? outcome.shape;
+        return { ...outcome, shape: source };
+      }
+      return outcome;
+    }
+    closedHoles += outcome.closedHoles;
+    if (outcome.connectors) tally = addConnectorTallies(tally ?? NO_CONNECTORS, outcome.connectors);
+    pending = pending.map((entry) => {
+      const parts = outcome.replacements.get(entry.shape.id);
+      if (!parts || parts.length < 2) return entry;
+      const [positive, negative, ...rest] = parts;
+      pieces.set(entry.source.id, [...(pieces.get(entry.source.id) ?? []), negative]);
+      if (rest.length) loose.set(entry.source.id, [...(loose.get(entry.source.id) ?? []), ...rest]);
+      return { shape: positive, source: entry.source };
+    });
+  }
+  const replacements = new Map<string, WorkplaneShape[]>();
+  pending.forEach(({ shape, source }) => {
+    const below = pieces.get(source.id);
+    if (!below) return;
+    const all = [...below, shape];
+    const named = all.map((piece, index) => ({ ...piece, name: `${source.name} (${index + 1}/${all.length})` }));
+    // Each cut lays its dowels beside the piece it cut, on that piece's floor, all in the same spot: the later sets go
+    // down to the first one's floor and stand in a row in front of it, 3 mm apart.
+    const looseParts = loose.get(source.id) ?? [];
+    const floor = Math.min(...looseParts.map((part) => part.elevation ?? 0));
+    let shift = 0;
+    const dowels = looseParts.map((part) => {
+      const moved = { ...part, name: t("split.dowelsName", { name: source.name }), elevation: floor, z: part.z + shift };
+      shift += part.depth + 3;
+      return moved;
+    });
+    replacements.set(source.id, [...named, ...dowels]);
+  });
+  return { status: "done", replacements, splitCount: replacements.size, closedHoles, ...(tally ? { connectors: tally } : {}) };
 }
 
 function manifoldMeshToPositions(mesh: InstanceType<ManifoldToplevel["Mesh"]>) {

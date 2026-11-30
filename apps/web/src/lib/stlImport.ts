@@ -47,10 +47,12 @@ export function importedShapeFromTriangleSoup(
 ): WorkplaneShape {
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute("position", new THREE.Float32BufferAttribute(rawPositions, 3));
+  // Normals are kept only when the file brought its own (an OBJ's smooth ones). Without, each triangle's flat
+  // normal used to be worked out here and stored with the mesh: as many numbers again as the positions, in
+  // memory, in every fingerprint and in the saved design, for what the view works out by itself from the
+  // positions (buildImportedMeshGeometry, putGeometryOnBase).
   if (rawNormals?.length === rawPositions.length) {
     geometry.setAttribute("normal", new THREE.Float32BufferAttribute(rawNormals, 3));
-  } else {
-    geometry.computeVertexNormals();
   }
   geometry.computeBoundingBox();
 

@@ -28,6 +28,17 @@ export function reconcileLoadedProjectShapeCacheEntry<T extends { revision: numb
   return { ...existing, revision: loaded.revision };
 }
 
+/**
+ * The designs whose shapes may leave memory: every one that is not open, has nothing waiting to be saved, no
+ * failed save, and is in the browser's storage exactly as memory holds it. See releaseIdleProjectShapes (page.tsx).
+ */
+export function idleStoredProjectIds(
+  ids: readonly string[],
+  is: { active: string | null; saving: (id: string) => boolean; unsaved: (id: string) => boolean; stored: (id: string) => boolean },
+): string[] {
+  return ids.filter((id) => id !== is.active && !is.saving(id) && !is.unsaved(id) && is.stored(id));
+}
+
 type CompactProjectShapeState = {
   shapes: WorkplaneShape[];
   history: EditorHistoryEntry[];

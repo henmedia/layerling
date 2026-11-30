@@ -26,6 +26,12 @@ Více: [Vaše návrhy, vaše záloha](chapter:files-and-saving#vase-navrhy-vase-
 
 Více: [Dřívější verze](chapter:files-and-saving#drivejsi-verze)
 
+### Které záložní soubory ZIP si musím nechat?
+
+Každý ZIP z {{ui:dashboard.backupAll}} obsahuje všechny návrhy tohoto prohlížeče v daném okamžiku, s jejich složkami a vašimi vlastními tvary, takže nejnovější sám vrátí všechno. Starší ZIPy potřebujete jen pro návrh, který jste mezitím smazali, nebo pro starší stav návrhu. Nechat si posledních pár a jeden za měsíc bohatě stačí.
+
+Více: [Zálohování a předávání](chapter:files-and-saving#backing-up-and-passing-on)
+
 ### Jak přenesu návrh na jiný počítač nebo do jiného prohlížeče?
 
 V exportním okně ho uložte jako soubor .lyl a tento soubor otevřete na druhém počítači z úvodní stránky. Pro všechny návrhy najednou použijte zde {{ui:dashboard.backupAll}} a tam {{ui:dashboard.restoreBackup}}; návrhy, které už tam jsou, se nepřidají podruhé.
@@ -78,15 +84,21 @@ Více: [Aktualizace](chapter:offline-and-install#aktualizace)
 
 ### Které prohlížeče a tablety fungují?
 
-Chrome, Edge, Firefox a Safari, na počítači, tabletu nebo telefonu; 3D zobrazení potřebuje WebGL. Několik věcí umějí jen Chrome a Edge: zapisovat do vašich souborů a složek, složku pro zálohy a otevírání souborů .lyl dvojklikem. Na tabletu dělá prst to, co levé tlačítko myši.
+Chrome, Edge, Firefox a Safari, na počítači, tabletu nebo telefonu; 3D zobrazení potřebuje WebGL. Několik věcí umějí jen Chrome a Edge: zapisovat do vašich souborů a složek, složku pro zálohy a otevírání souborů .lyl dvojklikem. Na tabletu dělá prst to, co levé tlačítko myši. Brave umí také zapisovat do vašich souborů a do složky záloh, když otevřete `brave://flags`, nastavíte **File System Access API** na Enabled a Brave restartujete; ve výchozím stavu je to tam vypnuté.
 
 Více: [Prsty a stylus](chapter:tablet-and-touch#prsty-a-stylus)
+
+### Proč je moje lišta pohledu ve dvou sloupcích?
+
+Protože 3D pohled není na jeden sloupec dost vysoký; ve dvou sloupcích žádné tlačítko nezmizí pod spodním okrajem. Větší ovládací prvky ({{ui:workspace.toolbarSize}}) potřebují víc výšky: v jednom sloupci chce lišta okno prohlížeče vysoké asi 1030 px u středních prvků a asi 1430 px u velkých. Když je zapnuto {{ui:workspace.measureBar}}, je lišta o tři tlačítka kratší a zůstane v jednom sloupci už od asi 920 px (střední) nebo 1270 px (velké).
+
+Více: [Lišta pohledu](chapter:view-and-workplane#the-view-bar)
 
 ## AI
 
 ### Jak AI nastavím nejsnáze?
 
-Dejte AI, která umí pracovat na vašem počítači, adresu `https://github.com/henmedia/layerling` a požádejte ji, aby vám nastavila layerling s jeho MCP serverem. Potřebuje k tomu program, například záložku Code v aplikaci Claude, Claude Code, Codex, Antigravity, Gemini CLI nebo Grok Build. Pro Windows a Mac najdete v příručce také jednotlivé kroky.
+Dejte AI, která umí pracovat na vašem počítači, adresu `https://github.com/henmedia/layerling` a požádejte ji, aby vám nastavila layerling s jeho MCP serverem. Potřebuje k tomu program, například záložku Code v aplikaci Claude, Claude Code, Codex, Antigravity nebo Grok Build. Pro Windows a Mac najdete v příručce také jednotlivé kroky.
 
 Více: [Krok za krokem pro začátečníky](chapter:ai-with-mcp#krok-za-krokem-pro-zacatecniky)
 
@@ -104,13 +116,19 @@ Více: [Nastavení](chapter:ai-with-mcp#nastaveni)
 
 ### Která AI funguje a kolik to stojí?
 
-Jakýkoli program, který umí MCP; příručka popisuje Claude, Codex, Gemini, Antigravity a Grok Build. Chat na webu nebo v mobilní aplikaci se k layerlingu nedostane, protože na vašem počítači nemůže nic spustit. Samotný layerling nic nestojí. Cenu AI určuje její poskytovatel: například záložka Code v aplikaci Claude je součástí placených tarifů Claude.
+Jakýkoli program, který umí MCP; příručka popisuje Claude, Codex, Antigravity a Grok Build. Chat na webu nebo v mobilní aplikaci se k layerlingu nedostane, protože na vašem počítači nemůže nic spustit. Samotný layerling nic nestojí. Cenu AI určuje její poskytovatel: například záložka Code v aplikaci Claude je součástí placených tarifů Claude.
 
 Více: [Nastavení](chapter:ai-with-mcp#nastaveni)
 
+### Gemini CLI už nefunguje – co teď?
+
+Od června 2026 Google nedovoluje používat Gemini CLI s osobními účty. Použijte místo něj Google Antigravity, aplikaci nebo její nástroj příkazového řádku `agy`: skill layerlingu najde ve složce projektu sám a MCP server se zapisuje do jeho globální konfigurace.
+
+Více: [Antigravity](chapter:ai-with-mcp#antigravity)
+
 ### Jak se aktualizuje moje vlastní kopie?
 
-Když ji spouštíte zástupcem „Start layerling“, při každém spuštění si stáhne nejnovější verzi, včetně MCP serveru. Pokud byla spuštěna jinak, například AI příkazem `npm run dev`, zůstane, jak je: spouštějte ji od té doby zástupcem, nebo požádejte AI, aby layerling aktualizovala (`git pull` a `npm install`) a znovu spustila. Potom restartujte i AI klienta, aby viděl nové nástroje.
+Když ji spouštíte zástupcem „Start layerling“, při každém spuštění si stáhne nejnovější verzi, včetně MCP serveru. Pokud byla spuštěna jinak, například AI příkazem `npm run dev`, zůstane, jak je: spouštějte ji od té doby zástupcem, nebo požádejte AI, aby layerling aktualizovala (`git pull` a `npm install`) a znovu spustila. Potom restartujte i AI klienta, aby viděl nové nástroje. Dokud layerling běží, zástupce ho jen znovu otevře: nejdřív zavřete okno „layerling server“. Okno, které zástupce otevře, řekne, zda aktualizoval, nebo proč aktualizaci přeskočil, třeba protože se ve složce změnily soubory. Soubor zip z poznámek k vydání nepotřebujete.
 
 Více: [Nastavení](chapter:ai-with-mcp#nastaveni)
 
@@ -140,15 +158,27 @@ Nezavírejte kartu ani ji nenačítejte znovu: vaše nejnovější změny jsou j
 
 Více: [Vaše návrhy, vaše záloha](chapter:files-and-saving#vase-navrhy-vase-zaloha)
 
+### Návrh se neukládá, i když je úložiště skoro prázdné. Co teď?
+
+Pak je úložiště prohlížeče pro layerling.com poškozené: odmítá každý zápis, přestože je místo, a nepomůže ani mazání návrhů, ani aktualizace. Nejprve si uschovejte návrhy: tento exportem do .lyl, ostatní pomocí {{ui:dashboard.backupAll}} na úvodní stránce. Potom v nastavení prohlížeče smažte data webu layerling.com (v Chrome pod `chrome://settings/content/all`; platí to i pro nainstalovanou aplikaci), znovu otevřete layerling a vše vraťte pomocí {{ui:dashboard.restoreBackup}}. Pokud se hlášení vrátí, zkontrolujte, kolik místa zbývá na disku.
+
+Více: [Vaše návrhy, vaše záloha](chapter:files-and-saving#vase-navrhy-vase-zaloha)
+
+### Jak velký může být návrh?
+
+Jedno číslo neexistuje; záleží na tom, kde návrh leží. V prohlížeči určuje hranici prohlížeč, ne layerling: Chrome a Edge dovolí stránce až 60 % disku, obvykle mnoho gigabajtů pro všechny návrhy dohromady. Jeden návrh, jako .lyl nebo uložený vcelku, může mít zabalený až 512 MB a rozbalený až 1 GB, jedna importovaná síť až zhruba 3,3 milionu trojúhelníků. Se serverovým úložištěm na vlastním serveru je to také 512 MB na návrh. Velký bývá návrh hlavně kvůli historii, protože každý krok si drží své sítě.
+
+Více: [Zálohování a předávání](chapter:files-and-saving#zalohovani-a-predavani)
+
 ### Můj návrh je příliš velký na uložení. Co teď?
 
-Jeho historie a sítě dohromady zabírají příliš mnoho místa. Než to layerling oznámí, už to zkusil s menším počtem kroků historie. Smažte historii v prohlížení historie, zjednodušte největší importované sítě nebo uložte .lyl jen s aktuálním stavem.
+Jeho historie a sítě dohromady zabírají příliš mnoho místa. Než to layerling oznámí, už to zkusil s menším počtem kroků historie. Smažte historii v prohlížení historie, zjednodušte největší importované sítě nebo uložte .lyl jen s aktuálním stavem. Červené upozornění v editoru má tlačítko {{ui:historyView.delete}}, takže kvůli tomu nemusíte otevírat zobrazení historie. Pokud zpráva říká, že je příliš velký jeden objekt, je jediná síť nebo importovaný soubor víc, než soubor projektu pojme: pak nepřekáží historie a pomůže jen tuto síť zjednodušit nebo objekt odebrat.
 
 Více: [Zálohování a předávání](chapter:files-and-saving#zalohovani-a-predavani) a [Zjednodušení importované sítě](chapter:files-and-saving#zjednoduseni-importovane-site)
 
 ### Prohlížeči došla paměť. Co pomůže?
 
-To se stává u sítí s miliony trojúhelníků, kdy jeden krok potřebuje víc paměti, než karta prohlížeče dostane. Snižte počet trojúhelníků importovaných sítí pomocí {{ui:editor.tool.simplify}}, zavřete ostatní karty a zkuste to znovu. Stane-li se to při ukládání, pomůže také kratší historie.
+To se stává u sítí s miliony trojúhelníků, kdy jeden krok potřebuje víc paměti, než karta prohlížeče dostane. Snižte počet trojúhelníků importovaných sítí pomocí {{ui:editor.tool.simplify}}, zavřete ostatní karty a zkuste to znovu. Stane-li se to při ukládání, pomůže také kratší historie. Červené upozornění v editoru k tomu nabízí {{ui:historyView.delete}}.
 
 Více: [Velké sítě](chapter:files-and-saving#velke-site)
 
@@ -192,7 +222,7 @@ Více: [Kontrola tisku](chapter:printing#kontrola-tisku)
 
 ### Jak správně importuji SVG?
 
-SVG se vloží jako těleso z náčrtu o výšce 4 mm a jeho body lze upravovat v režimu náčrtu. Před importem zadejte v importním okně šířku v milimetrech; bez čísla si ponechá vlastní velikost. Obrysy, které kříží samy sebe, se nemohou stát tělesem, proto se vynechají a spočítají: v kreslicím programu spojte překrývající se části, uzavřete obrysy a importujte znovu.
+SVG se vloží jako těleso z náčrtu o výšce 4 mm a jeho body lze upravovat v režimu náčrtu. Před importem zadejte v importním okně šířku v milimetrech; bez čísla si ponechá vlastní velikost. Obrysy, které kříží samy sebe, se nemohou stát tělesem, proto se vynechají a spočítají: v kreslicím programu spojte překrývající se části, uzavřete obrysy a importujte znovu. Když se obrysy nedají sestavit do přesného tělesa, načte se SVG jako síť a editor to oznámí: síť nemá nastavení výplně ani {{ui:nameTag.makeLayers}}.
 
 Více: [Import](chapter:files-and-saving#import)
 
@@ -248,6 +278,12 @@ Více: [Prohlížení historie](chapter:select-and-arrange#prohlizeni-historie)
 
 Více: [Vkládání a úpravy tvarů](chapter:shapes#pridani-tvaru)
 
+### Jak vysoké je těleso z náčrtu a jak to změním?
+
+Samostatný krok pro vytažení obrysu nahoru neexistuje. {{ui:sketch.extrude}} jen určuje, co z obrysu bude, a {{ui:sketch.finishSketch}} pak vytvoří těleso vysoké 10 mm. Vyberte ho a ve vlastnostech změňte {{ui:prop.height}}, jako u každého jiného tvaru.
+
+Více: [Vytvoření tělesa](chapter:sketches#vytvoreni-telesa)
+
 ## Tisk a export
 
 ### STL, 3MF, OBJ, nebo STEP: co zvolit?
@@ -259,6 +295,7 @@ Více: [Export](chapter:files-and-saving#export)
 ### Jak dostanu své barvy do sliceru?
 
 Exportujte 3MF. Každé těleso si ponechá barvu a těleso pomalované více barvami nese malbu na svých plochách. Bambu Studio a OrcaSlicer se při otevření zeptají, jak barvy přiřadit k vašim filamentům. Okno exportu ukazuje barvy pod {{ui:export.colors.title}}, očíslované v pořadí, v jakém z nich slicer udělá filamenty 1, 2, 3 …: pokud výtisk vyjde s prohozenými barvami, zkontrolujte, jaký filament dostalo které číslo. Dvě skoro stejné barvy jsou přesto dva filamenty; {{ui:export.colors.merge}} z nich udělá jednu.
+Jakékoli jiné dvě barvy spojíš pod {{ui:export.colors.combine}}: vyber barvu, která zmizí, a tu, kterou se stane. Tak zmizí i barva, kterou jsi skoro všude přemaloval a jejíž poslední drobky přesto tvořily vlastní filament.
 
 Více: [Malování více barvami](chapter:shapes#malovani-vice-barvami)
 

@@ -51,6 +51,7 @@ export function TopActionPanel({
   hiddenCount = 0,
   exportColors = [],
   onMergeExportColors,
+  onReplaceExportColor,
   estimateShapes,
   onEstimatePrint,
   onClose,
@@ -67,6 +68,7 @@ export function TopActionPanel({
   sendTarget = null,
   lylExporting,
   stepExporting,
+  fileExporting = false,
   onImportFiles,
   onPickFile,
   onPickProjectFile,
@@ -99,6 +101,11 @@ export function TopActionPanel({
   exportColors?: readonly string[];
   /** Makes two colours that look nearly alike one, so they print with one filament; left out where nothing can change. */
   onMergeExportColors?: (a: string, b: string) => void;
+  /**
+   * Gives every body, part and paint stroke of one colour another, any two (Discussion #2210): a leftover of a colour
+   * painted over almost everywhere, a few hidden triangles, still became a filament of its own.
+   */
+  onReplaceExportColor?: (from: string, to: string) => void;
   /** Was exportiert wuerde - daraus Volumen, Gewicht und Filament. */
   estimateShapes: readonly WorkplaneShape[];
   onEstimatePrint: (shapes: readonly WorkplaneShape[]) => Promise<ExportSolidVolume>;
@@ -120,6 +127,8 @@ export function TopActionPanel({
   sendTarget?: EmbedHost | null;
   lylExporting: boolean;
   stepExporting: boolean;
+  /** A direct export (STL, 3MF, OBJ, SVG, DXF) is being made: the export buttons wait for it. */
+  fileExporting?: boolean;
   onImportFiles: (files: FileList | File[]) => void;
   onPickFile: () => void;
   onPickProjectFile: () => void;
@@ -139,6 +148,8 @@ export function TopActionPanel({
 }) {
   const [serverDesignsOpen, setServerDesignsOpen] = useState(false);
   const [keepSvgPage, setKeepSvgPage] = useState(false);
+  const [combineFrom, setCombineFrom] = useState("");
+  const [combineTo, setCombineTo] = useState("");
   useEffect(() => setKeepSvgPage(readKeepSvgPage()), []);
   const [keepMeshPosition, setKeepMeshPosition] = useState(false);
   const [importColor, setImportColor] = useState(DEFAULT_IMPORT_COLOR);
@@ -368,7 +379,7 @@ export function TopActionPanel({
   const linkedFileName = linkedSlicerFormat ? linkedFileNames?.[linkedSlicerFormat] ?? null : null;
   const sendsToHost = sendTarget !== null && writtenExtension !== null && hostAcceptsFile(sendTarget, `file.${writtenExtension}`);
   const runSelectedExport = (destination: ExportDestination = "download") => {
-    if (drawingExporting || stepExporting || lylExporting) return;
+    if (drawingExporting || stepExporting || lylExporting || fileExporting) return;
     // The fields as they stand go with the export, also for a design that has no place to keep them yet.
     if (exportFormat === "drawing") onExportDrawing(exportName, drawingFormat, destination, { ...drawingInfo, drawnBy }, printPaper);
     else if (exportFormat === "step") onExportStep(exportName, destination);
@@ -570,7 +581,7 @@ export function TopActionPanel({
                 onChange={(event) => setExportName(event.target.value)}
                 onFocus={(event) => event.currentTarget.select()}
                 onKeyDown={(event) => {
-                  if (event.key === "Enter" && (shapeCount > 0 || !exportsBodies) && !stepExporting && !lylExporting && !drawingExporting) runSelectedExport();
+                  if (event.key === "Enter" && (shapeCount > 0 || !exportsBodies) && !stepExporting && !lylExporting && !drawingExporting && !fileExporting) runSelectedExport();
                 }}
               />
               <span>.{exportFormat === "drawing" ? drawingFormat : exportFormat}</span>
@@ -707,6 +718,32 @@ export function TopActionPanel({
                   ) : null}
                 </div>
               ))}
+              {onReplaceExportColor ? (
+                <div className="export-color-combine" title={t("export.colors.combineHint")}>
+                  <span>{t("export.colors.combine")}</span>
+                  <select aria-label={t("export.colors.combineFrom")} value={exportColors.includes(combineFrom) ? combineFrom : ""} onChange={(event) => setCombineFrom(event.target.value)}>
+                    <option value="">{t("export.colors.pick")}</option>
+                    {exportColors.map((color, index) => <option key={color} value={color}>{`${index + 1}  ${color}`}</option>)}
+                  </select>
+                  <span aria-hidden="true">→</span>
+                  <select aria-label={t("export.colors.combineTo")} value={exportColors.includes(combineTo) ? combineTo : ""} onChange={(event) => setCombineTo(event.target.value)}>
+                    <option value="">{t("export.colors.pick")}</option>
+                    {exportColors.filter((color) => color !== combineFrom).map((color) => <option key={color} value={color}>{`${exportColors.indexOf(color) + 1}  ${color}`}</option>)}
+                  </select>
+                  <button
+                    type="button"
+                    className="export-select-all-button"
+                    disabled={!exportColors.includes(combineFrom) || !exportColors.includes(combineTo) || combineFrom === combineTo}
+                    onClick={() => {
+                      onReplaceExportColor(combineFrom, combineTo);
+                      setCombineFrom("");
+                      setCombineTo("");
+                    }}
+                  >
+                    {t("export.colors.merge")}
+                  </button>
+                </div>
+              ) : null}
             </section>
           ) : null}
 
@@ -940,7 +977,7 @@ export function TopActionPanel({
                   className="export-shared-button"
                   type="button"
                   onClick={() => onExportLyl(exportName, lylHistoryLimit, "shared", lylSelectedOnly)}
-                  disabled={lylExporting || stepExporting || drawingExporting}
+                  disabled={lylExporting || stepExporting || drawingExporting || fileExporting}
                 >
                   <CloudUpload />
                   <span>{t("export.saveToShared")}</span>
@@ -952,7 +989,7 @@ export function TopActionPanel({
                   type="button"
                   title={t("export.saveFileToServerHint")}
                   onClick={() => runSelectedExport("server")}
-                  disabled={(shapeCount === 0 && exportsBodies) || stepExporting || lylExporting || drawingExporting}
+                  disabled={(shapeCount === 0 && exportsBodies) || stepExporting || lylExporting || drawingExporting || fileExporting}
                 >
                   <CloudUpload />
                   <span>{t("export.saveToShared")}</span>
@@ -964,13 +1001,13 @@ export function TopActionPanel({
                   type="button"
                   title={t("export.sendToHostHint", { name: sendTarget.name })}
                   onClick={() => runSelectedExport("host")}
-                  disabled={(shapeCount === 0 && exportsBodies) || stepExporting || lylExporting || drawingExporting}
+                  disabled={(shapeCount === 0 && exportsBodies) || stepExporting || lylExporting || drawingExporting || fileExporting}
                 >
                   <Send />
                   <span>{t("export.sendToHost", { name: sendTarget.name })}</span>
                 </button>
               ) : null}
-              <button className="export-primary-button" onClick={() => runSelectedExport()} disabled={(shapeCount === 0 && exportsBodies) || stepExporting || lylExporting || drawingExporting}>
+              <button className="export-primary-button" onClick={() => runSelectedExport()} disabled={(shapeCount === 0 && exportsBodies) || stepExporting || lylExporting || drawingExporting || fileExporting}>
                 <Download />
                 {exportFormat === "lyl" ? (lylExporting ? t("export.savingProject") : t("export.saveProject")) : null}
                 <span hidden={exportFormat === "lyl"}>

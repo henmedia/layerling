@@ -8,12 +8,14 @@ import { lidForShapes, lidRoomsForShapes, lidTopForShapes, type LidOptions } fro
 import { analyseMoldForShapes, moldForShapes, type MoldOptions } from "@/lib/moldTool";
 import { checkPrint, type PrintCheckOptions } from "@/lib/printCheck";
 import { checkLayers, type LayerCheckOptions } from "@/lib/layerCheck";
-import { buildGroupedShapeFromSelection, exportSolidVolume, faceReadPositions, previewSplitConnectors, splitShapeIfCrossed } from "@/lib/editorBooleans";
+import { buildGroupedShapeFromSelection, exportSolidVolume, faceReadPositions, previewSplitConnectors, splitShapeIfCrossed, splitShapeIntoHeightBands } from "@/lib/editorBooleans";
 import { getManifoldRuntime, setManifoldAssetBase } from "@/lib/editorMeshCore";
 import { packValue, packedTransfer, unpackValue } from "@/lib/geometryTransfer";
 import { resultMeshes, type GeometryWorkerRequest, type GeometryWorkerResponse } from "@/lib/geometryWorkerTypes";
+import type { HeightColourPlan } from "@/lib/threemfImport";
+import { meshExportFile, type MeshExportFormat } from "@/lib/meshExportFile";
 import { prepareImportedMeshDisplay } from "@/lib/importedMeshDisplay";
-import { simplifyTrianglePositions, type SimplifyOptions } from "@/lib/meshSimplify";
+import { forgetSimplifySources, simplifyKeptSource, simplifyTrianglePositions, type SimplifyOptions } from "@/lib/meshSimplify";
 import { importedShapesFromObj } from "@/lib/objImport";
 import { importedShapeFromStl, type MeshPlacement, type StlReadOptions } from "@/lib/stlImport";
 import { importedShapesFromStepFile } from "@/lib/stepFileImport";
@@ -81,6 +83,9 @@ self.onmessage = async (event: MessageEvent<GeometryWorkerRequest>) => {
     } else if (request.task === "moldCheck") {
       const { targets, options } = args as { targets: WorkplaneShape[]; options: MoldOptions };
       result = await analyseMoldForShapes(targets, options);
+    } else if (request.task === "heightBands") {
+      const { shape, plan } = args as { shape: WorkplaneShape; plan: HeightColourPlan };
+      result = { parts: await splitShapeIntoHeightBands(shape, plan) };
     } else if (request.task === "boltSplit") {
       const { shape, options } = args as { shape: WorkplaneShape; options: Partial<BoltSplitOptions> };
       result = await splitBoltForShape(shape, options);
@@ -106,12 +111,19 @@ self.onmessage = async (event: MessageEvent<GeometryWorkerRequest>) => {
       const { exportShapesToStep } = await import("@/lib/stepExport");
       const { blob, exportedCount, skipped } = await exportShapesToStep(shapes);
       result = { text: await blob.text(), exportedCount, skipped };
+    } else if (request.task === "meshExport") {
+      const { shapes, format, title } = args as { shapes: WorkplaneShape[]; format: MeshExportFormat; title: string };
+      result = await meshExportFile(shapes, format, title);
     } else if (request.task === "estimate") {
       const { source } = args as { source: WorkplaneShape[] };
       result = await exportSolidVolume(source);
     } else if (request.task === "simplify") {
-      const { positions, target, options } = args as { positions: number[]; target: number; options?: SimplifyOptions };
-      result = await simplifyTrianglePositions(positions, target, options);
+      const { positions, sourceKey, target, options } = args as { positions?: number[]; sourceKey?: number; target: number; options?: SimplifyOptions };
+      // The panel's mesh is read once and kept under its key: the next count comes without the positions.
+      result = sourceKey !== undefined ? await simplifyKeptSource(sourceKey, positions, target, options) : await simplifyTrianglePositions(positions ?? [], target, options);
+    } else if (request.task === "simplifyForget") {
+      forgetSimplifySources();
+      result = null;
     } else if (request.task === "face") {
       const { shape } = args as { shape: WorkplaneShape };
       result = await faceReadPositions(shape);

@@ -297,6 +297,9 @@ function farHalfMaterial(material: THREE.MeshStandardMaterial) {
     half.onBeforeCompile = material.onBeforeCompile;
     half.customProgramCacheKey = material.customProgramCacheKey;
     farHalfMaterials.set(material, half);
+    // Its shader program goes when the material it was made from goes; the WeakMap alone only drops the object.
+    const clone = half;
+    material.addEventListener("dispose", () => clone.dispose());
   }
   half.color.copy(material.color);
   half.opacity = material.opacity;

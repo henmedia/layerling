@@ -6,6 +6,7 @@ import type { WorkplaneShape } from "@/types/layerling";
 import { projectShapesExtent, type ThreeState } from "@/components/workplane/ViewportOverlays";
 import { outwardFaceNormal } from "@/lib/layFlat";
 import type { PaintLassoView } from "@/lib/paintMesh";
+import { facetOfCurvedSurface } from "@/lib/protractor";
 import { planarFaceCentroid, planarFaceTriangles, snapsToWalls, type PivotPoint } from "@/lib/rotationPivot";
 import { roundFaceTriangles, type RoundFaceAxis } from "@/lib/roundFaceAxis";
 import { setPickRayFromCamera } from "@/lib/cameraRay";
@@ -304,7 +305,8 @@ export function pickRotationPivot(state: ThreeState, clientX: number, clientY: n
 
 /**
  * The middle of the flat face under the pointer, for a reference point on it (#881): the centre of the area of every
- * triangle in that plane joined to the one hit. A curved surface is no face with a middle, so a lone facet gives null.
+ * triangle in that plane joined to the one hit. A lone facet of a curved surface has no middle and gives null; a face of
+ * one triangle that no neighbour bends gently away from has its middle (#2173).
  */
 export function pickFaceCentre(state: ThreeState, clientX: number, clientY: number): PivotPoint | null {
   aimPickRay(state, clientX, clientY, RENDER_LAYER_SHAPES);
@@ -312,7 +314,7 @@ export function pickFaceCentre(state: ThreeState, clientX: number, clientY: numb
   if (!hit || hit.faceIndex === undefined || hit.faceIndex === null) return null;
   const positions = worldTrianglePositions(hit.object as THREE.Mesh<THREE.BufferGeometry>);
   const face = planarFaceTriangles(positions, hit.faceIndex);
-  if (!face || face.triangles.length < 2) return null;
+  if (!face || (face.triangles.length < 2 && facetOfCurvedSurface(positions, face.triangles))) return null;
   return planarFaceCentroid(positions, hit.faceIndex);
 }
 

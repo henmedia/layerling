@@ -26,6 +26,12 @@ Mehr dazu: [Deine Daten, deine Sicherung](chapter:dateien-und-speichern#deine-da
 
 Mehr dazu: [Frühere Fassungen](chapter:dateien-und-speichern#fruehere-fassungen)
 
+### Welche Sicherungs-ZIPs muss ich aufheben?
+
+Jede ZIP aus {{ui:dashboard.backupAll}} enthält alle Entwürfe dieses Browsers zu diesem Zeitpunkt, mit ihren Ordnern und deinen eigenen Formen; die neueste allein holt also alles zurück. Ältere ZIPs braucht man nur für einen Entwurf, den du seitdem gelöscht hast, oder für einen älteren Stand eines Entwurfs. Die letzten paar und eine pro Monat aufzuheben, reicht reichlich.
+
+Mehr dazu: [Sichern und Weitergeben](chapter:dateien-und-speichern#sichern-und-weitergeben)
+
 ### Wie bekomme ich einen Entwurf auf einen anderen Rechner oder in einen anderen Browser?
 
 Speichere ihn im Exportfenster als .lyl-Datei und öffne diese Datei auf dem anderen Rechner von der Startseite aus. Für alle Entwürfe auf einmal: hier {{ui:dashboard.backupAll}}, dort {{ui:dashboard.restoreBackup}}; Entwürfe, die schon da sind, kommen nicht doppelt.
@@ -78,15 +84,21 @@ Mehr dazu: [Aktualisierungen](chapter:offline-und-installieren#aktualisierungen)
 
 ### Welche Browser und Tablets gehen?
 
-Chrome, Edge, Firefox und Safari, am Rechner, auf dem Tablet oder dem Telefon; die 3D-Ansicht braucht WebGL. Ein paar Dinge können nur Chrome und Edge: in eigene Dateien und Ordner schreiben, der Sicherungsordner und das Öffnen von .lyl-Dateien per Doppelklick. Auf dem Tablet tut ein Finger, was sonst die linke Maustaste tut.
+Chrome, Edge, Firefox und Safari, am Rechner, auf dem Tablet oder dem Telefon; die 3D-Ansicht braucht WebGL. Ein paar Dinge können nur Chrome und Edge: in eigene Dateien und Ordner schreiben, der Sicherungsordner und das Öffnen von .lyl-Dateien per Doppelklick. Auf dem Tablet tut ein Finger, was sonst die linke Maustaste tut. Brave kann auch in deine Dateien und den Sicherungsordner schreiben, wenn du `brave://flags` öffnest, **File System Access API** auf Enabled stellst und Brave neu startest; dort ist es anfangs ausgeschaltet.
 
 Mehr dazu: [Finger und Stift](chapter:tablet-und-touch#finger-und-stift)
+
+### Warum steht meine Ansichtsleiste in zwei Spalten?
+
+Weil die 3D-Ansicht für eine Spalte nicht hoch genug ist; in zwei Spalten rutscht keiner ihrer Knöpfe unter den unteren Rand. Größere Bedienelemente ({{ui:workspace.toolbarSize}}) brauchen mehr Höhe: Einspaltig will die Leiste ein Browserfenster von etwa 1030 px Höhe bei mittleren Bedienelementen und etwa 1430 px bei großen. Ist {{ui:workspace.measureBar}} eingeschaltet, ist die Leiste drei Knöpfe kürzer und bleibt schon ab etwa 920 px (mittel) bzw. 1270 px (groß) einspaltig.
+
+Mehr dazu: [Die Ansichtsleiste](chapter:ansicht-und-arbeitsebene#die-ansichtsleiste)
 
 ## KI
 
 ### Wie richte ich eine KI am einfachsten ein?
 
-Gib einer KI, die auf deinem Rechner arbeiten kann, die Adresse `https://github.com/henmedia/layerling` und bitte sie, layerling mit seinem MCP-Server für dich einzurichten. Dafür braucht es ein Programm wie den Code-Tab der Claude-App, Claude Code, Codex, Antigravity, Gemini CLI oder Grok Build. Für Windows und Mac stehen die Schritte auch einzeln in der Anleitung.
+Gib einer KI, die auf deinem Rechner arbeiten kann, die Adresse `https://github.com/henmedia/layerling` und bitte sie, layerling mit seinem MCP-Server für dich einzurichten. Dafür braucht es ein Programm wie den Code-Tab der Claude-App, Claude Code, Codex, Antigravity oder Grok Build. Für Windows und Mac stehen die Schritte auch einzeln in der Anleitung.
 
 Mehr dazu: [Schritt für Schritt für Einsteiger](chapter:ki-mit-mcp#schritt-fuer-schritt-fuer-einsteiger)
 
@@ -104,13 +116,19 @@ Mehr dazu: [Einrichten](chapter:ki-mit-mcp#einrichten)
 
 ### Welche KI geht, und was kostet das?
 
-Jedes Programm, das MCP spricht; die Anleitung beschreibt Claude, Codex, Gemini, Antigravity und Grok Build. Ein Chat auf einer Website oder in einer Handy-App erreicht layerling nicht, weil er auf deinem Rechner nichts starten kann. layerling selbst kostet nichts. Was die KI kostet, bestimmt ihr Anbieter: Der Code-Tab der Claude-App zum Beispiel gehört zu den bezahlten Claude-Tarifen.
+Jedes Programm, das MCP spricht; die Anleitung beschreibt Claude, Codex, Antigravity und Grok Build. Ein Chat auf einer Website oder in einer Handy-App erreicht layerling nicht, weil er auf deinem Rechner nichts starten kann. layerling selbst kostet nichts. Was die KI kostet, bestimmt ihr Anbieter: Der Code-Tab der Claude-App zum Beispiel gehört zu den bezahlten Claude-Tarifen.
 
 Mehr dazu: [Einrichten](chapter:ki-mit-mcp#einrichten)
 
+### Die Gemini CLI geht nicht mehr – was nun?
+
+Seit Juni 2026 lässt Google private Konten die Gemini CLI nicht mehr nutzen. Nimm stattdessen Google Antigravity, die App oder ihr Kommandozeilenprogramm `agy`: Es findet den layerling-Skill im Projektordner von selbst, der MCP-Server kommt in seine globale Konfiguration.
+
+Mehr dazu: [Antigravity](chapter:ki-mit-mcp#antigravity)
+
 ### Wie bekommt meine eigene Kopie Updates?
 
-Startest du sie über die Verknüpfung „Start layerling“, holt sie bei jedem Start die neueste Version, samt MCP-Server. Wurde sie anders gestartet, etwa von der KI mit `npm run dev`, bleibt sie, wie sie ist: Starte sie dann künftig über die Verknüpfung, oder bitte die KI, layerling zu aktualisieren (`git pull` und `npm install`) und neu zu starten. Starte danach auch den KI-Client neu, damit er neue Werkzeuge sieht.
+Startest du sie über die Verknüpfung „Start layerling“, holt sie bei jedem Start die neueste Version, samt MCP-Server. Wurde sie anders gestartet, etwa von der KI mit `npm run dev`, bleibt sie, wie sie ist: Starte sie dann künftig über die Verknüpfung, oder bitte die KI, layerling zu aktualisieren (`git pull` und `npm install`) und neu zu starten. Starte danach auch den KI-Client neu, damit er neue Werkzeuge sieht. Läuft layerling noch, öffnet die Verknüpfung es nur wieder: Schließe zuerst das Fenster „layerling server“. Das Fenster, das die Verknüpfung öffnet, sagt, ob es aktualisiert hat oder warum es das Update übersprungen hat, etwa weil Dateien im Ordner geändert wurden. Die ZIP-Datei aus den Versionshinweisen brauchst du nicht.
 
 Mehr dazu: [Einrichten](chapter:ki-mit-mcp#einrichten)
 
@@ -140,15 +158,27 @@ Den Tab nicht schließen und nicht neu laden: Deine neuesten Änderungen liegen 
 
 Mehr dazu: [Deine Daten, deine Sicherung](chapter:dateien-und-speichern#deine-daten-deine-sicherung)
 
+### Der Entwurf wird nicht gespeichert, obwohl der Speicher fast leer ist. Was nun?
+
+Dann ist der Speicher des Browsers für layerling.com beschädigt: Er lehnt jedes Schreiben ab, obwohl Platz frei ist, und weder das Löschen von Entwürfen noch ein Update hilft. Sichere zuerst deine Entwürfe: diesen über den Export als .lyl, die anderen mit {{ui:dashboard.backupAll}} auf der Startseite. Lösche dann in den Einstellungen des Browsers die Websitedaten von layerling.com (in Chrome unter `chrome://settings/content/all`; das gilt auch für die installierte App), öffne layerling wieder und hole alles mit {{ui:dashboard.restoreBackup}} zurück. Kommt die Meldung wieder, sieh nach, wie viel Platz auf der Festplatte noch frei ist.
+
+Mehr dazu: [Deine Daten, deine Sicherung](chapter:dateien-und-speichern#deine-daten-deine-sicherung)
+
+### Wie groß darf ein Entwurf sein?
+
+Eine einzige Zahl gibt es nicht; es kommt darauf an, wo der Entwurf liegt. Im Browser setzt der Browser die Grenze, nicht layerling: Chrome und Edge geben einer Seite bis zu 60 % der Festplatte, meist viele Gigabyte für alle Entwürfe zusammen. Ein einzelner Entwurf, als .lyl oder in einem Stück gespeichert, darf gepackt bis 512 MB und entpackt bis 1 GB groß sein, ein einzelnes importiertes Netz bis rund 3,3 Millionen Dreiecke. Mit Serverspeicher auf deinem eigenen Server sind es ebenfalls 512 MB je Entwurf. Groß wird ein Entwurf meist durch seinen Verlauf, denn jeder Schritt behält seine Netze.
+
+Mehr dazu: [Sichern und Weitergeben](chapter:dateien-und-speichern#sichern-und-weitergeben)
+
 ### Mein Entwurf ist zu groß zum Speichern. Was nun?
 
-Sein Verlauf und seine Netze brauchen zusammen zu viel Platz. layerling hat es schon mit weniger Verlaufsschritten versucht, bevor es das meldet. Lösche den Verlauf in der Verlaufsansicht, vereinfache die schwersten importierten Netze, oder speichere eine .lyl nur mit dem aktuellen Stand.
+Sein Verlauf und seine Netze brauchen zusammen zu viel Platz. layerling hat es schon mit weniger Verlaufsschritten versucht, bevor es das meldet. Lösche den Verlauf in der Verlaufsansicht, vereinfache die schwersten importierten Netze, oder speichere eine .lyl nur mit dem aktuellen Stand. Der rote Hinweis dazu im Editor hat den Knopf {{ui:historyView.delete}}, du musst die Verlaufsansicht dafür nicht öffnen. Sagt die Meldung, dass ein Objekt zu groß ist, dann ist ein einzelnes Netz oder eine importierte Datei mehr, als eine Projektdatei fassen kann: Dann steht nicht der Verlauf im Weg, und es hilft nur, dieses Netz zu vereinfachen oder das Objekt herauszunehmen.
 
 Mehr dazu: [Sichern und Weitergeben](chapter:dateien-und-speichern#sichern-und-weitergeben) und [Ein importiertes Netz vereinfachen](chapter:dateien-und-speichern#ein-importiertes-netz-vereinfachen)
 
 ### Dem Browser geht der Arbeitsspeicher aus. Was hilft?
 
-Das passiert bei Netzen mit Millionen von Dreiecken, bei denen ein Schritt mehr Speicher braucht, als ein Browser-Tab bekommt. Verringere die Dreiecke importierter Netze mit {{ui:editor.tool.simplify}}, schließe andere Tabs und versuche es noch einmal. Passiert es beim Speichern, hilft auch ein kürzerer Verlauf.
+Das passiert bei Netzen mit Millionen von Dreiecken, bei denen ein Schritt mehr Speicher braucht, als ein Browser-Tab bekommt. Verringere die Dreiecke importierter Netze mit {{ui:editor.tool.simplify}}, schließe andere Tabs und versuche es noch einmal. Passiert es beim Speichern, hilft auch ein kürzerer Verlauf. Der rote Hinweis im Editor bietet dafür {{ui:historyView.delete}} an.
 
 Mehr dazu: [Große Netze](chapter:dateien-und-speichern#grosse-netze)
 
@@ -192,7 +222,7 @@ Mehr dazu: [Druck prüfen](chapter:drucken#druck-pruefen)
 
 ### Wie importiere ich eine SVG richtig?
 
-Eine SVG kommt als Skizzenkörper herein, 4 mm hoch, und ihre Punkte lassen sich im Skizzenmodus ändern. Trage vor dem Import im Importfenster die Breite in Millimetern ein; ohne Zahl behält sie ihre eigene Größe. Umrisse, die sich selbst kreuzen, können kein Körper werden und werden ausgelassen und gezählt: Füge überlappende Stücke im Zeichenprogramm zusammen, schließe die Umrisse und importiere erneut.
+Eine SVG kommt als Skizzenkörper herein, 4 mm hoch, und ihre Punkte lassen sich im Skizzenmodus ändern. Trage vor dem Import im Importfenster die Breite in Millimetern ein; ohne Zahl behält sie ihre eigene Größe. Umrisse, die sich selbst kreuzen, können kein Körper werden und werden ausgelassen und gezählt: Füge überlappende Stücke im Zeichenprogramm zusammen, schließe die Umrisse und importiere erneut. Lassen sich die Umrisse nicht zu einem exakten Körper bauen, kommt die SVG als Netz herein, und der Editor sagt es: Ein Netz hat keine Füllung zum Einstellen und kein {{ui:nameTag.makeLayers}}.
 
 Mehr dazu: [Importieren](chapter:dateien-und-speichern#importieren)
 
@@ -248,6 +278,12 @@ Mehr dazu: [Zurückschauen: die Verlaufsansicht](chapter:auswaehlen-und-anordnen
 
 Mehr dazu: [Formen setzen und einstellen](chapter:formen#eine-form-hinzufuegen)
 
+### Wie hoch wird ein Körper aus einer Skizze, und wie ändere ich das?
+
+Einen eigenen Schritt zum Hochziehen gibt es nicht. {{ui:sketch.extrude}} legt nur fest, was aus dem Umriss wird, und {{ui:sketch.finishSketch}} baut den Körper dann 10 mm hoch. Wähle ihn aus und ändere in seinen Eigenschaften {{ui:prop.height}}, wie bei jeder anderen Form.
+
+Mehr dazu: [Ein Körper daraus machen](chapter:skizzen#ein-koerper-daraus-machen)
+
 ## Drucken und Export
 
 ### STL, 3MF, OBJ oder STEP: Was nehme ich?
@@ -259,6 +295,7 @@ Mehr dazu: [Exportieren](chapter:dateien-und-speichern#exportieren)
 ### Wie kommen meine Farben in den Slicer?
 
 Exportiere 3MF. Jeder Körper behält seine Farbe, und ein Körper, der in mehreren Farben bemalt ist, trägt die Bemalung auf seinen Flächen. Bambu Studio und OrcaSlicer fragen beim Öffnen, wie die Farben deinen Filamenten zugeordnet werden. Das Exportfenster zeigt die Farben unter {{ui:export.colors.title}}, nummeriert in der Reihenfolge, in der der Slicer daraus die Filamente 1, 2, 3 … macht: Kommen im Druck Farben vertauscht heraus, sieh nach, welches Filament jede Nummer bekommen hat. Zwei fast gleiche Farben werden trotzdem zwei Filamente; {{ui:export.colors.merge}} macht eine daraus.
+Zwei beliebige andere legst du unter {{ui:export.colors.combine}} zusammen: Wähle die Farbe, die wegfällt, und die, zu der sie wird. So verschwindet auch eine Farbe, die du fast überall übermalt hast und deren letzte Krümel trotzdem ein eigenes Filament wurden.
 
 Mehr dazu: [In mehreren Farben bemalen](chapter:formen#in-mehreren-farben-bemalen)
 

@@ -225,12 +225,12 @@ export async function importModelFiles(
         if ("heightChanges" in colored && colored.heightChanges.size && options.askHeightColours
           && await options.askHeightColours(heightColourQuestion(file.name, colored.shapes, colored.heightChanges))) {
           if (options.cancelled?.()) return null;
-          const { splitShapeIntoHeightBands } = await import("@/lib/editorBooleans");
+          const { splitShapeIntoHeightBandsOffThread } = await import("@/lib/geometryWorker");
           const shapes: WorkplaneShape[] = [];
           let uncut = 0;
           for (const [shapeIndex, part] of colored.shapes.entries()) {
             const plan = colored.heightChanges.get(shapeIndex);
-            const bands = plan ? await splitShapeIntoHeightBands(part, plan) : null;
+            const bands = plan ? await splitShapeIntoHeightBandsOffThread(part, plan) : null;
             if (plan && !bands) uncut += 1;
             shapes.push(...(bands ?? [part]));
           }
@@ -323,6 +323,8 @@ export async function importModelFiles(
           result.importedFileNames.push(file.name);
           continue;
         }
+        // The mesh stays: say so, or the fill settings and Make layers are missing without a word (Discussion #2210).
+        if (options.svgAsSketch) result.notes.push(t("status.importSvgAsMesh", { name: file.name }));
       } else {
         // Read off the page (lib/geometryWorker.ts), loaded only when a file needs it.
         shape = await (await import("@/lib/geometryWorker")).importedShapeFromStlOffThread(file.name, buffer, placement);

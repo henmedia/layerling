@@ -5,7 +5,7 @@ import * as THREE from "three";
 import { projectToScreen, type ThreeState } from "@/components/workplane/ViewportOverlays";
 import { pointerRayFor } from "@/components/workplane/viewportPicking";
 import { dragHasStarted } from "@/lib/dragStart";
-import { gridfinityDividerDragged, gridfinityDividerGrips, type GridfinityDividerStart } from "@/lib/gridfinityDividerGrips";
+import { gridfinityDividerDragged, gridfinityDividerGrips, gridfinityPartDragged, type GridfinityCompartmentAt, type GridfinityDividerStart } from "@/lib/gridfinityDividerGrips";
 import type { GridfinityAxis } from "@/lib/gridfinityGeometry";
 import { t } from "@/lib/i18n";
 import { formatCurrentLengthShort } from "@/lib/measurementUnits";
@@ -13,10 +13,11 @@ import type { WorkplaneShape } from "@/types/layerling";
 
 /*
  * A Gridfinity bin's dividers dragged in the view (Discussion #1799), as Hollow's dividers by hand are (ShellWallsOverlay):
- * while one bin with dividers is selected, each divider from wall to wall has a grip on its top that moves it, and every
- * compartment shows its size, so the compartments a divider makes can be seen while it moves. Only the grips take the
- * pointer. The pointer is followed on the plane of the dividers' top, in the bin's own frame, so a divider moves under it
- * however the bin is turned, tilted or mirrored and wherever the camera looks.
+ * while one bin with dividers is selected, each divider from wall to wall and each wall between the parts of a split
+ * compartment has a grip on its top that moves it, and every compartment shows its size, so the compartments a divider
+ * makes can be seen while it moves. Only the grips take the pointer. The pointer is followed on the plane of the
+ * dividers' top, in the bin's own frame, so a divider moves under it however the bin is turned, tilted or mirrored and
+ * wherever the camera looks.
  */
 
 type Screen = { x: number; y: number };
@@ -30,17 +31,25 @@ const EDGE_ON = Math.sin(THREE.MathUtils.degToRad(20));
 export type GridfinityDividersOverlayState = {
   shapeId: string;
   dividers: { axis: GridfinityAxis; index: number; from: Screen; to: Screen; grip: Screen }[];
-  parts: { from: Screen; to: Screen }[];
+  parts: { axis: GridfinityAxis; index: number; compartment: GridfinityCompartmentAt; from: Screen; to: Screen; grip: Screen }[];
   /** The sizes of the compartments wide enough on screen for their label. */
   compartments: { at: Screen; text: string }[];
   signature: string;
 };
 
+/** Which grip: a divider, or with its compartment a wall between that compartment's parts. */
+type GripKey = { axis: GridfinityAxis; index: number; compartment?: GridfinityCompartmentAt };
+
 /**
- * A divider being dragged: where it and the pointer were as it began, how many dividers ran its way then, and whether the
- * pointer has gone far enough to move it.
+ * A divider or a wall between parts being dragged: where it and the pointer were as it began, how many ran its way then,
+ * and whether the pointer has gone far enough to move it.
  */
-export type GridfinityDividerDrag = { axis: GridfinityAxis; index: number; count: number; start: GridfinityDividerStart; at: { x: number; z: number }; client: Screen; pointer: number; started: boolean; grip: HTMLElement };
+export type GridfinityDividerDrag = GripKey & { count: number; start: GridfinityDividerStart; at: { x: number; z: number }; client: Screen; pointer: number; started: boolean; grip: HTMLElement };
+
+/** Whether a grip is the one dragged. */
+function isDragged(dragged: GripKey | null, grip: GripKey) {
+  return dragged?.axis === grip.axis && dragged.index === grip.index && dragged.compartment?.column === grip.compartment?.column && dragged.compartment?.row === grip.compartment?.row;
+}
 
 /**
  * The bin's frame in the scene: a point of its plan (x across, z deep from its middle) on the dividers' top. The shape's
@@ -83,7 +92,7 @@ export function syncGridfinityDividersOverlay(
   shape: WorkplaneShape | null,
   overlayRef: MutableRefObject<GridfinityDividersOverlayState | null>,
   setOverlay: Dispatch<SetStateAction<GridfinityDividersOverlayState | null>>,
-  dragged: { axis: GridfinityAxis; index: number } | null,
+  dragged: GripKey | null,
 ) {
   const frame = shape ? frameOf(state, shape) : null;
   const clear = () => {
@@ -105,9 +114,9 @@ export function syncGridfinityDividersOverlay(
   const screen = (point: { x: number; z: number }) => projectToScreen(toWorld(point.x, point.z), state);
   const next: GridfinityDividersOverlayState = {
     shapeId: shape.id,
-    // The divider being dragged stays, so its grip keeps the pointer until it is let go.
-    dividers: grips.dividers.filter((divider) => (dragged?.axis === divider.axis && dragged.index === divider.index) || (inFront([divider.from, divider.to]) && steep(divider.grip))).map((divider) => ({ axis: divider.axis, index: divider.index, from: screen(divider.from), to: screen(divider.to), grip: screen(divider.grip) })),
-    parts: grips.parts.filter((part) => inFront([part.from, part.to])).map((part) => ({ from: screen(part.from), to: screen(part.to) })),
+    // The divider or wall being dragged stays, so its grip keeps the pointer until it is let go.
+    dividers: grips.dividers.filter((divider) => isDragged(dragged, divider) || (inFront([divider.from, divider.to]) && steep(divider.grip))).map((divider) => ({ axis: divider.axis, index: divider.index, from: screen(divider.from), to: screen(divider.to), grip: screen(divider.grip) })),
+    parts: grips.parts.filter((part) => isDragged(dragged, part) || (inFront([part.from, part.to]) && steep(part.grip))).map((part) => ({ axis: part.axis, index: part.index, compartment: part.compartment, from: screen(part.from), to: screen(part.to), grip: screen(part.grip) })),
     compartments: grips.compartments.flatMap((compartment) => {
       const { centre, width, depth } = compartment;
       const flat = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([sx, sz]) => ({ x: centre.x + (sx * width) / 2, z: centre.z + (sz * depth) / 2 }));
@@ -123,14 +132,20 @@ export function syncGridfinityDividersOverlay(
     signature: "",
   };
   const rounded = (point: Screen) => `${Math.round(point.x)},${Math.round(point.y)}`;
-  next.signature = JSON.stringify([shape.id, next.dividers.map((divider) => [rounded(divider.from), rounded(divider.to), rounded(divider.grip)]), next.parts.map((part) => [rounded(part.from), rounded(part.to)]), next.compartments.map((entry) => [rounded(entry.at), entry.text])]);
+  next.signature = JSON.stringify([shape.id, next.dividers.map((divider) => [rounded(divider.from), rounded(divider.to), rounded(divider.grip)]), next.parts.map((part) => [rounded(part.from), rounded(part.to), rounded(part.grip)]), next.compartments.map((entry) => [rounded(entry.at), entry.text])]);
   if (overlayRef.current?.signature === next.signature) return;
   overlayRef.current = next;
   setOverlay(next);
 }
 
+/** The dividers that run a grip's way, or the walls that way in its compartment. */
+function alongOf(grips: NonNullable<ReturnType<typeof gridfinityDividerGrips>>, grip: GripKey) {
+  const { compartment } = grip;
+  return compartment ? grips.parts.filter((entry) => entry.axis === grip.axis && entry.compartment.column === compartment.column && entry.compartment.row === compartment.row) : grips.dividers.filter((entry) => entry.axis === grip.axis);
+}
+
 /**
- * Ends a divider drag, however it ends: the grip lets go of the pointer, and a drag that has started ends its
+ * Ends a divider's or a wall's drag, however it ends: the grip lets go of the pointer, and a drag that has started ends its
  * interaction, so the whole drag is one step in the history. With Esc (#440) the editor first puts the bin back as it
  * was when the drag began, and the drag leaves no step. Says whether there was a drag to end.
  */
@@ -164,7 +179,7 @@ export function GridfinityDividersOverlay({
   /** The bin the overlay is about, as it is now. */
   shape: WorkplaneShape;
   threeRef: MutableRefObject<ThreeState | null>;
-  /** The divider being dragged; the viewport holds it, so Esc can call the drag off. */
+  /** The divider or wall being dragged; the viewport holds it, so Esc can call the drag off. */
   dragRef: MutableRefObject<GridfinityDividerDrag | null>;
   onUpdateShape: (id: string, patch: Partial<WorkplaneShape>) => void;
   onInteractionActiveChange?: (active: boolean) => void;
@@ -179,15 +194,15 @@ export function GridfinityDividersOverlay({
   useEffect(() => () => {
     endGridfinityDividerDrag(dragRef, onInteractionActiveChangeRef.current);
   }, [dragRef]);
-  // So does a new number of dividers that way (the MCP, say): its places and list from the start no longer fit the bin.
+  // So does a new number of dividers or walls that way (the MCP, say): its places and list from the start no longer fit the bin.
   useEffect(() => {
     const current = dragRef.current;
-    if (current && grips?.dividers.filter((divider) => divider.axis === current.axis).length !== current.count) endGridfinityDividerDrag(dragRef, onInteractionActiveChangeRef.current);
+    if (current && (grips ? alongOf(grips, current).length : 0) !== current.count) endGridfinityDividerDrag(dragRef, onInteractionActiveChangeRef.current);
   }, [dragRef, grips]);
 
   if (overlay.shapeId !== shape.id || !grips) return null;
 
-  const begin = (event: ReactPointerEvent<HTMLButtonElement>, grip: { axis: GridfinityAxis; index: number }) => {
+  const begin = (event: ReactPointerEvent<HTMLButtonElement>, grip: GripKey) => {
     // Middle and right presses went to the view (onPointerDownCapture); back and forward do nothing.
     if (event.button > 0) return;
     event.stopPropagation();
@@ -198,11 +213,16 @@ export function GridfinityDividersOverlay({
       endGridfinityDividerDrag(dragRef, onInteractionActiveChange);
     }
     const state = threeRef.current;
-    const divider = grips.dividers.find((entry) => entry.axis === grip.axis && entry.index === grip.index);
-    if (!state || !divider) return;
+    const along = alongOf(grips, grip);
+    const pressed = along.find((entry) => entry.index === grip.index);
+    if (!state || !pressed) return;
     const at = pointerOnBin(state, shape, event.clientX, event.clientY);
     if (!at) return;
-    dragRef.current = { axis: divider.axis, index: divider.index, count: grips.dividers.filter((entry) => entry.axis === divider.axis).length, start: { position: divider.position, kept: divider.axis === "x" ? shape.gridfinityDividerPositionsX : shape.gridfinityDividerPositionsZ }, at, client: { x: event.clientX, y: event.clientY }, pointer: event.pointerId, started: false, grip: event.currentTarget };
+    // Where the drag began: the list the axis or the wall's compartment keeps that way.
+    const { compartment } = grip;
+    const split = compartment && shape.gridfinityCompartmentSplits?.find((entry) => entry.column === compartment.column && entry.row === compartment.row);
+    const kept = compartment ? (grip.axis === "x" ? split?.positionsX : split?.positionsZ) : grip.axis === "x" ? shape.gridfinityDividerPositionsX : shape.gridfinityDividerPositionsZ;
+    dragRef.current = { axis: grip.axis, index: grip.index, compartment, count: along.length, start: { position: pressed.position, kept }, at, client: { x: event.clientX, y: event.clientY }, pointer: event.pointerId, started: false, grip: event.currentTarget };
     try {
       event.currentTarget.setPointerCapture(event.pointerId);
     } catch {
@@ -222,7 +242,8 @@ export function GridfinityDividersOverlay({
     const at = pointerOnBin(state, shape, event.clientX, event.clientY);
     if (!at) return;
     const offset = current.axis === "x" ? at.x - current.at.x : at.z - current.at.z;
-    const patch = gridfinityDividerDragged(shape, current.axis, current.index, current.start, offset, event.altKey ? 0.1 : undefined);
+    const step = event.altKey ? 0.1 : undefined;
+    const patch = current.compartment ? gridfinityPartDragged(shape, current.axis, current.index, current.compartment, current.start, offset, step) : gridfinityDividerDragged(shape, current.axis, current.index, current.start, offset, step);
     if (patch) onUpdateShape(shape.id, patch);
   };
   const end = (event: ReactPointerEvent<HTMLButtonElement>) => {
@@ -230,6 +251,7 @@ export function GridfinityDividersOverlay({
     if (dragRef.current?.pointer === event.pointerId && dragRef.current.grip === event.currentTarget) endGridfinityDividerDrag(dragRef, onInteractionActiveChange);
   };
   const name = (divider: { axis: GridfinityAxis; index: number }) => t(divider.axis === "x" ? "gridfinity.dividerGripAcross" : "gridfinity.dividerGripDeep", { number: divider.index + 1 });
+  const partName = (part: { axis: GridfinityAxis; index: number }) => t(part.axis === "x" ? "gridfinity.partGripAcross" : "gridfinity.partGripDeep", { number: part.index + 1 });
 
   return (
     <div
@@ -265,6 +287,22 @@ export function GridfinityDividersOverlay({
           aria-label={name(divider)}
           data-testid="gridfinity-dividers-overlay-grip"
           onPointerDown={(event) => begin(event, divider)}
+          onPointerMove={move}
+          onPointerUp={end}
+          onPointerCancel={end}
+          onLostPointerCapture={end}
+        />
+      ))}
+      {overlay.parts.map((part) => (
+        <button
+          key={`part-grip-${part.compartment.column},${part.compartment.row}${part.axis}${part.index}`}
+          type="button"
+          className="shell-walls-overlay-grip move"
+          style={{ left: part.grip.x, top: part.grip.y }}
+          title={partName(part)}
+          aria-label={partName(part)}
+          data-testid="gridfinity-dividers-overlay-part-grip"
+          onPointerDown={(event) => begin(event, part)}
           onPointerMove={move}
           onPointerUp={end}
           onPointerCancel={end}

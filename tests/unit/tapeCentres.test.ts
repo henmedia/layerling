@@ -28,6 +28,16 @@ function triangleWhere(positions: Positions, index: ArrayLike<number> | null, te
   return -1;
 }
 
+/** A closed wedge 5 high standing on a triangle of the floor, its top first. */
+function wedge(corners: [number, number][]) {
+  const top = ([x, z]: [number, number]) => [x, 5, z];
+  const bottom = ([x, z]: [number, number]) => [x, 0, z];
+  const [a, b, c] = corners;
+  const triangles = [top(a), top(b), top(c), bottom(a), bottom(c), bottom(b)];
+  for (const [p, q] of [[a, b], [b, c], [c, a]]) triangles.push(bottom(p), top(q), top(p), bottom(p), bottom(q), top(q));
+  return triangles.flat();
+}
+
 function facesOf(geometry: THREE.BufferGeometry) {
   const positions = geometry.getAttribute("position").array;
   const index = geometry.index?.array ?? null;
@@ -185,6 +195,13 @@ describe("the centre of a flat face (Discussion #610)", () => {
     expect(face.area).toBeCloseTo(400 / Math.cos((0.25 * Math.PI) / 180), 6);
   });
 
+  it("keeps two open squares of one plane apart that share nothing", () => {
+    const square = (x: number) => [x, 0, 0, x, 0, 10, x + 10, 0, 10, x, 0, 0, x + 10, 0, 10, x + 10, 0, 0];
+    const faces = planarFaces([...square(0), ...square(10.5)], null)!;
+    expect(faces.faceOf(0)!.area).toBeCloseTo(100, 6);
+    expect(faces.faceOf(2)).not.toBe(faces.faceOf(0));
+  });
+
   it("keeps two separate faces in the same plane apart", () => {
     const left = new THREE.BoxGeometry(10, 10, 10).translate(-20, 5, 0).toNonIndexed();
     const right = new THREE.BoxGeometry(10, 10, 10).translate(20, 5, 0).toNonIndexed();
@@ -192,6 +209,107 @@ describe("the centre of a flat face (Discussion #610)", () => {
     const faces = planarFaces(positions, null)!;
     const tri = triangleWhere(positions, null, (x, y) => Math.abs(y - 10) < 1e-6 && x > 0);
     expect(faces.faceOf(tri)!.centre[0]).toBeCloseTo(20, 5);
+  });
+
+  // Issue #2173: two triangles in one plane that meet at one corner are two faces, each with its own middle.
+  it("keeps two triangles apart that touch only at a corner", () => {
+    const faces = planarFaces([0, 0, 0, 0, 0, 10, 10, 0, 0, 0, 0, 0, 0, 0, -10, -10, 0, 0], null)!;
+    const face = faces.faceOf(0)!;
+    expect(face.centre[0]).toBeCloseTo(10 / 3, 6);
+    expect(face.centre[2]).toBeCloseTo(10 / 3, 6);
+    expect(face.area).toBeCloseTo(50, 6);
+    // The other is no neighbour that bends away, as the facets of a round surface do: the face keeps its middle.
+    expect(face.curved).toBe(false);
+    expect(faces.faceOf(1)).not.toBe(face);
+    expect(faces.faceOf(1)!.centre[0]).toBeCloseTo(-10 / 3, 6);
+    expect(faces.faceOf(1)!.curved).toBe(false);
+  });
+
+  it("keeps the tops of two closed wedges apart that meet at a corner, as on the body in the issue", () => {
+    const faces = planarFaces([...wedge([[0, 0], [0, 10], [10, 0]]), ...wedge([[0, 0], [0, -10], [-10, 0]])], null)!;
+    const face = faces.faceOf(0)!;
+    expect(face.area).toBeCloseTo(50, 6);
+    expect(face.centre[0]).toBeCloseTo(10 / 3, 6);
+    expect(face.curved).toBe(false);
+    expect(faces.faceOf(8)).not.toBe(face);
+  });
+
+  it("keeps them apart when the second top is in the mesh twice", () => {
+    const second = wedge([[0, 0], [0, -10], [-10, 0]]);
+    const faces = planarFaces([...wedge([[0, 0], [0, 10], [10, 0]]), ...second, ...second.slice(0, 9)], null)!;
+    expect(faces.faceOf(0)!.area).toBeCloseTo(50, 6);
+    expect(faces.faceOf(8)).not.toBe(faces.faceOf(0));
+  });
+
+  it("takes in a sliver that lies along an edge two triangles share, touching them only at a corner", () => {
+    const faces = planarFaces([0, 0, 0, 0, 0, 10, 10, 0, 0, 0, 0, 0, 10, 0, 0, 5, 0, -5, 0, 0, 0, 4, 0, 0, 2, 0, -0.5], null)!;
+    expect(faces.faceOf(2)).toBe(faces.faceOf(0));
+    expect(faces.faceOf(0)!.area).toBeCloseTo(50 + 25 + 1, 6);
+    // So also when a triangle touching the corner from the other side has the plane sorted.
+    const touched = planarFaces([0, 0, 0, 0, 0, 10, 10, 0, 0, 0, 0, 0, 10, 0, 0, 5, 0, -5, 0, 0, 0, 4, 0, 0, 2, 0, -0.5, 0, 0, 0, -10, 0, -1, -10, 0, 1], null)!;
+    expect(touched.faceOf(2)).toBe(touched.faceOf(0));
+    expect(touched.faceOf(3)).not.toBe(touched.faceOf(0));
+  });
+
+  it("joins a face over an edge that its neighbours' corner splits", () => {
+    // The upper triangle's edge runs from x 0 to 10; under it two triangles meet it at x 5, and each other only there.
+    const faces = planarFaces([0, 0, 0, 5, 0, 10, 10, 0, 0, 0, 0, 0, 5, 0, 0, 2.5, 0, -5, 5, 0, 0, 10, 0, 0, 7.5, 0, -5], null)!;
+    expect(faces.faceOf(0)!.area).toBeCloseTo(75, 6);
+    expect(faces.faceOf(1)).toBe(faces.faceOf(0));
+    expect(faces.faceOf(2)).toBe(faces.faceOf(0));
+  });
+
+  it("joins a face over a split edge where the two sides share no corner", () => {
+    // A 10 x 10 top, and under its edge a 2 x 5 tab whose two corners lie on that edge.
+    const faces = planarFaces([0, 0, 0, 0, 0, 10, 10, 0, 10, 0, 0, 0, 10, 0, 10, 10, 0, 0, 4, 0, -5, 4, 0, 0, 6, 0, 0, 4, 0, -5, 6, 0, 0, 6, 0, -5], null)!;
+    const face = faces.faceOf(0)!;
+    expect(face.area).toBeCloseTo(110, 6);
+    expect(face.centre[2]).toBeCloseTo(475 / 110, 6);
+    expect(faces.faceOf(3)).toBe(face);
+  });
+
+  it("joins such a tab that is tilted by a hair, as the Face tool does", () => {
+    // The tab rises by 0.00002 mm over its 2 mm, still within the plane, but its normal leans the other way across 0.
+    const faces = planarFaces([0, 0, 0, 0, 0, 10, 10, 0, 10, 0, 0, 0, 10, 0, 10, 10, 0, 0, 4, 0, -5, 4, 0, 0, 6, 2e-5, 0, 4, 0, -5, 6, 2e-5, 0, 6, 2e-5, -5], null)!;
+    expect(faces.faceOf(0)!.area).toBeCloseTo(110, 6);
+    expect(faces.faceOf(3)).toBe(faces.faceOf(0));
+  });
+
+  it("joins a tab tilted as far as a plane allows, its normal some cells off the face's", () => {
+    // The tab is 0.004 mm wide and turned by a hundredth of a radian about its edge across, so it stays within the plane.
+    const top = [0, 0, 0, 0, 0, 10, 10, 0, 10, 0, 0, 0, 10, 0, 10, 10, 0, 0];
+    const tab = [4, 0, -0.002, 4, 0, 0, 4.004, -4e-5, 0, 4, 0, -0.002, 4.004, -4e-5, 0, 4.004, -4e-5, -0.002];
+    const faces = planarFaces([...top, ...tab], null)!;
+    const face = faces.faceOf(0);
+    expect(faces.faceOf(3)).toBe(face);
+  });
+
+  it("joins it too where its plane lies just across a border from the face's", () => {
+    // A small triangle 7.5 mm lower makes the mesh 15 mm across, so the top lies exactly 10 twentieths of that above
+    // the mesh's lowest corner, and the tilted tab a hair below.
+    const top = [0, 0, 0, 0, 0, 10, 10, 0, 10, 0, 0, 0, 10, 0, 10, 10, 0, 0, 4, 0, -5, 4, 0, 0, 6, 2e-5, 0, 4, 0, -5, 6, 2e-5, 0, 6, 2e-5, -5];
+    const faces = planarFaces([...top, 0, -7.5, 0, 1, -7.5, 0, 0, -7.5, 1], null)!;
+    expect(faces.faceOf(0)!.area).toBeCloseTo(110, 6);
+    expect(faces.faceOf(3)).toBe(faces.faceOf(0));
+  });
+
+  it("and where its plane lies just across the border on the other side", () => {
+    // The top a hair below a border this time, and the tab tilted down, so it lies in the next cell up.
+    const top = [0, 0, 0, 0, 0, 10, 10, 0, 10, 0, 0, 0, 10, 0, 10, 10, 0, 0, 4, 0, -5, 4, 0, 0, 6, -2e-5, 0, 4, 0, -5, 6, -2e-5, 0, 6, -2e-5, -5];
+    const faces = planarFaces([...top, 0, -7.49998, 0, 1, -7.49998, 0, 0, -7.49998, 1], null)!;
+    expect(faces.faceOf(0)!.area).toBeCloseTo(110, 6);
+    expect(faces.faceOf(3)).toBe(faces.faceOf(0));
+  });
+
+  it("does not take an edge as closed where only a triangle without area lies against it", () => {
+    // The same top and tab, the crack between them filled by two flat slivers and every other edge closed by walls.
+    type Point = [number, number, number];
+    const [a, b, c, d, p, q, t1, t2, apex]: Point[] = [[0, 0, 0], [10, 0, 0], [10, 0, 10], [0, 0, 10], [4, 0, 0], [6, 0, 0], [4, 0, -5], [6, 0, -5], [5, 10, 2.5]];
+    const triangles: Point[][] = [[a, d, c], [c, b, a], [t1, p, q], [t1, q, t2], [a, p, b], [p, q, b]];
+    for (const [from, to] of [[a, d], [d, c], [c, b], [a, p], [q, b], [t1, p], [q, t2], [t2, t1]]) triangles.push([to, from, apex]);
+    const faces = planarFaces(triangles.flat(2), null)!;
+    expect(faces.faceOf(0)!.area).toBeCloseTo(110, 6);
+    expect(faces.faceOf(2)).toBe(faces.faceOf(0));
   });
 
   it("is looked up, not searched again, while a mesh stays as it is", () => {

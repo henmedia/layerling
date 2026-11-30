@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { groupedShape, restoreGroupedChildren } from "@/lib/editorBooleans";
 import { editorHistoryEntry } from "@/lib/editorHistory";
 import { describeHistoryStep, historyStepsAround } from "@/lib/historyStepDescription";
@@ -205,5 +205,48 @@ describe("history step measures (#1023)", () => {
     const before = entry([box()]);
     const after = entry([box({ name: "Lid" })]);
     expect(describeHistoryStep(before, after)).toBe(describeHistoryStep(before, after));
+  });
+});
+
+// A duplicated mesh of a million triangles was written out as JSON text, twice, to see that the copy is one: past
+// what the browser holds as one string, and the History view fell over (29.11.2026).
+describe("a copy of a large mesh is known without writing the mesh out", () => {
+  const positions = Array.from({ length: 90_000 }, (_unused, index) => (index * 7919) % 1000 / 10);
+  const mesh = (overrides: Partial<WorkplaneShape> = {}) => box({
+    id: "mesh-1", name: "Part", kind: "mesh",
+    importedMesh: { positions, baseWidth: 20, baseDepth: 20, baseHeight: 20, triangleCount: 10_000, sourceFormat: "stl" },
+    ...overrides,
+  });
+
+  it("tells a duplicate and a pattern of it, with no text of the mesh made", () => {
+    const source = mesh();
+    const before = entry([source]);
+    const one = entry([source, mesh({ id: "mesh-2", x: 40 })]);
+    const many = entry([source, mesh({ id: "mesh-2", x: 40 }), mesh({ id: "mesh-3", x: 80 }), mesh({ id: "mesh-4", x: 120 })]);
+    const stringify = vi.spyOn(JSON, "stringify");
+    try {
+      expect(describeHistoryStep(before, one)).toEqual({ key: "historyStep.duplicatedOne", values: { name: "Part" } });
+      expect(describeHistoryStep(before, many)).toEqual({ key: "historyStep.copiesOf", values: { count: 3, name: "Part" } });
+      const longest = Math.max(0, ...stringify.mock.results.map((result) => (typeof result.value === "string" ? result.value.length : 0)));
+      expect(longest).toBeLessThan(10_000);
+    } finally {
+      stringify.mockRestore();
+    }
+  });
+
+  it("still tells a copy whose mesh is an equal one of its own, and an added body whose mesh differs", () => {
+    const source = mesh();
+    const equal = mesh({ id: "mesh-2", x: 40, importedMesh: { ...source.importedMesh!, positions: [...positions] } });
+    expect(step([source], [source, equal])).toEqual({ key: "historyStep.duplicatedOne", values: { name: "Part" } });
+    const other = mesh({ id: "mesh-2", x: 40, importedMesh: { ...source.importedMesh!, positions: positions.map((value, index) => (index === 4711 ? value + 1 : value)) } });
+    expect(step([source], [source, other])).toEqual({ key: "historyStep.addedOne", values: { name: "Part" } });
+  });
+
+  it("tells a copy of a group by its parts, whatever ids the copy gave them", () => {
+    const group = box({ id: "group-1", name: "Group", groupedShapes: [box({ id: "a" }), mesh({ id: "b", x: 5 })] });
+    const copy = { ...group, id: "group-2", x: 60, groupedShapes: [box({ id: "a-copy" }), mesh({ id: "b-copy", x: 5 })] };
+    expect(step([group], [group, copy])).toEqual({ key: "historyStep.duplicatedOne", values: { name: "Group" } });
+    const changed = { ...copy, groupedShapes: [box({ id: "a-copy", width: 21 }), mesh({ id: "b-copy", x: 5 })] };
+    expect(step([group], [group, changed])).toEqual({ key: "historyStep.addedOne", values: { name: "Group" } });
   });
 });

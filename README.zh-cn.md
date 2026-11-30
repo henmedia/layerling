@@ -55,7 +55,7 @@ layerling 站在 Tinkercad 之上、朝 Fusion 360 更近一步：操作方式�
 
 它不是完整的 CAD 套件：没有参数化时间线，也没有装配体。不过你可以**自己运行它**：把它安装成应用（之后没有网络也能启动），或者在 Windows、NAS 或家用服务器上托管自己的副本——见[快速上手](#快速上手)。
 
-> **AI 可以和你一起建模。** layerling 自带 MCP 服务器。Gemini、Claude 或 Codex 之类的 AI 客户端能看到打开的
+> **AI 可以和你一起建模。** layerling 自带 MCP 服务器。Antigravity、Claude 或 Codex 之类的 AI 客户端能看到打开的
 > 编辑器标签页并在其中操作：添加形状、修改尺寸、分组、切割、倒圆角、读回场景、截取视口图片。你描述零件，
 > AI 来搭建，你看着它完成，随时可以介入。这一切在本地运行，什么都不会离开浏览器——设置方法见
 > [layerling MCP Skill](#layerling-mcp-skill)。
@@ -124,7 +124,7 @@ layerling 站在 Tinkercad 之上、朝 Fusion 360 更近一步：操作方式�
 - **偏移与挖出** – 让精确实体沿所有面增大或缩小 0.01 到 10 mm，或只在侧向偏移以保持高度，用于压配或卡扣的间隙；或一步把一个零件从另一个零件中挖出并四周留隙，零件本身保持原位。
 - **冲孔** – 沿 X、Y 或 Z 方向，把一个实体的轮廓笔直冲穿另一个实体，无论冲头放在前面哪里：把茶壶的剪影冲穿标牌，把标志冲穿盖子。冲头保留，可移动后再次使用；设置间隙后打印件可以穿过；开口是精确的草图实体。
 - **检查间隙** – 打印需要活动的零件之前（一体打印的铰链、柔性玩具、盒中的盖子），逐对检查选中的或所有可见的对象：是否重叠、接触、相对你设定的最小间隙过紧或正常，分层间还是并排；点击一对即可显示位置。由 @marcus040473 贡献。
-- **表面纹理** – 在任何实体上加浮雕，用于防滑或美观：凹槽、滚花、蜂窝、凸点、Voronoi 单元、砖块、针织、绳纹、篮编、碳纤维、树皮、木纹、裂纹、作为高度图的图片（平铺或只压印一次）或文字，可绕圆形实体一周或沿某一轴平铺。一个实体上最多可放六种图案，各占自己的面：四壁砖块，顶部滚花。如需双色打印，图案还可以成为一个单独的零件，并使用自己的颜色。由 @marcus040473 贡献。
+- **表面纹理** – 在任何实体上加浮雕，用于防滑或美观：凹槽、滚花、蜂窝、凸点、Voronoi 单元、地图般的等高线或梯田、砖块、木板墙、针织、绳纹、篮编、碳纤维、树皮、木纹、裂纹、作为高度图的图片（平铺或只压印一次）或文字，可绕圆形实体一周或沿某一轴平铺。一个实体上最多可放六种图案，各占自己的面：四壁砖块，顶部滚花。如需双色打印，图案还可以成为一个单独的零件，并使用自己的颜色。由 @marcus040473 贡献。
 - **删除面**——点击圆角、孔或凸台的面并删除：周围的面会延伸过来补上缺口，实体仍保持精确，可以继续倒圆角并用于 STEP 导出。
 - **自定义形状**——把反复用到的实体保存在形状库顶部，点击或拖动即可插入任何设计；可以存在浏览器里，也可以放在服务器的共享存储中供所有设备使用。“全部备份”会把它们一起带上。
 - **孔阵列**——在实体的平面上打一排排孔：选择面，挑选圆形、方形、矩形、六边形或长圆孔，设置尺寸、间距、网格或交错排列、到边缘的边距和深度（贯穿整个零件或指定深度），创建前可预览孔的样子。它们仍是与实体分组的普通孔，取消分组后又能自由处理。
@@ -181,7 +181,7 @@ layerling 站在 Tinkercad 之上、朝 Fusion 360 更近一步：操作方式�
 - [Layerling CAD Videos](https://www.youtube.com/playlist?list=PLc09BHr_6nn8) – Printology（英语）。一个关于 layerling 的播放列表，目前包含“I'm 100% In on Layerling - The Next Big Free CAD”和“Layerling Features That Blow Tinkercad Out Of The Water”。
 - [I Tried Layerling After Tinkercad… Is It REALLY Better?](https://youtu.be/5DpOxdoNwqs) – Maker Mates Studio 3D Printing（英语）。一位 Tinkercad 用户试用 layerling，并对两者进行比较。
 - [Print by Layer](https://www.youtube.com/playlist?list=PLejZBz4L7CGQ) – Print N Repeat（英语）。一个关于 layerling 的播放列表，目前包含“The EASIEST Way to Design Hinges in Layerling”和“The EASIEST Way to 3D Model Threads!”。
-- [Tinkercad Too Basic? Fusion 360 Too Much? Meet Layerling for 3D Printing](https://youtu.be/kzV7fQ3rXhw) – 3D Jesus | 3D Printing & Design（英语）。在完全没有手册的情况下首次试用 layerling：圆角与倒角、抽壳、螺纹、草图、旋转实体、阵列、导入和打印机配置。
+- [LAYERLING TUTORIAL](https://www.youtube.com/playlist?list=PLeO8WpNAyBw8) – 3D BOE（德语）。一个德语播放列表，适合入门和练习：基础操作与抽壳，以及分步讲解的项目，例如带盖、铰链和卡扣的盒子、带螺旋盖的瓶子、钥匙扣、国际象棋棋子和饼干模具。
 - [Layerling en español | Del primer contacto al proyecto completo](https://www.youtube.com/playlist?list=PLVWA8wsStnyw) – Random Maker（西班牙语）。一个西班牙语播放列表，从初次接触 layerling 到完整项目：它与 Tinkercad 有何不同、逐项对比，以及如何在两者之间迁移项目。
 - [Proyectos en Layerling](https://www.youtube.com/playlist?list=PLTEdmvVC2bxs) – Fulcro 1900（西班牙语）。一个 layerling 项目播放列表，目前包括把 layerling 介绍为比 Tinkercad 更完整的免费工具、桌面配件（三个模型）、手机壳，以及螺杆、螺母和螺钉。
 - [Layerling](https://www.youtube.com/playlist?list=PLQuXPoMXTnRQ) – Werkplaats Marc（荷兰语）。一个关于 layerling 的播放列表，目前包含面向 Tinkercad 用户的初探（“Layerling - De Gratis Tussenstap van Tinkercad naar Fusion 360”）和草图教程：描摹照片、旋转和沿路径扫掠（“Schetsen Uitgelegd”）。
@@ -504,7 +504,7 @@ layerling 包含一个本地 MCP 服务器，供支持 MCP 工具的 AI 客户�
 编辑器标签页：列出打开的编辑器、读取场景、创建、更新和选择对象、分组、切割和分离零件、列出 CAD 边 ID、
 应用倒角或圆角、抽壳实体、检查错误并截取视口图片。
 
-**最简单的方法：让你的 AI 来做。**把这个项目的地址 `https://github.com/henmedia/layerling` 发给你的 AI 助手，然后写：“我想通过 layerling 的 MCP 服务器和你一起搭建 3D 模型。请在我的电脑上把一切设置好。”它会下载并安装 layerling，自己连接到 MCP 服务器，准备好后告诉你。这需要一个能在你电脑上工作的 AI，例如 Claude 应用的 Code 标签页、Claude Code、Codex、Antigravity、Gemini CLI 或 Grok Build；浏览器里的聊天无法安装任何东西。如果不成功，请按照下面的步骤操作。
+**最简单的方法：让你的 AI 来做。**把这个项目的地址 `https://github.com/henmedia/layerling` 发给你的 AI 助手，然后写：“我想通过 layerling 的 MCP 服务器和你一起搭建 3D 模型。请在我的电脑上把一切设置好。”它会下载并安装 layerling，自己连接到 MCP 服务器，准备好后告诉你。这需要一个能在你电脑上工作的 AI，例如 Claude 应用的 Code 标签页、Claude Code、Codex、Antigravity 或 Grok Build；浏览器里的聊天无法安装任何东西。如果不成功，请按照下面的步骤操作。
 
 它针对本地开发服务器工作。在生产构建和静态托管中，MCP 路由是禁用的，除非服务器用访问令牌开启它
 （[见下文](#让-ai-客户端访问-nas-或服务器上的副本)）；在 layerling.com 上它始终关闭。
@@ -562,28 +562,25 @@ cp -R docs/skills/layerling-mcp-skill ~/.codex/skills/
 Use $layerling-mcp-skill to list my open layerling editors and inspect the current scene.
 ```
 
-### Gemini 与 Antigravity
+### Antigravity
 
-对于 Antigravity，仓库在 `.agents/skills/layerling-mcp-skill` 附带了一份技能副本，Antigravity 会自动发现它。
-对于 Gemini CLI，把 `docs/skills/layerling-mcp-skill` 中的技能复制到你的全局技能文件夹。
+Google Antigravity（应用程序，以及命令行工具 `agy`）在 layerling 文件夹中工作时，会自动发现仓库里 `.agents/skills/layerling-mcp-skill` 的技能副本。若想在任何文件夹中都能使用，请把技能复制到 Antigravity 的全局技能文件夹。自 2026 年 6 月 18 日起，Gemini CLI 已不能再用于个人 Google 账号（免费、AI Pro 和 Ultra），由 Antigravity 取代。
 
 Windows PowerShell：
 
 ```powershell
-New-Item -ItemType Directory -Force "$env:USERPROFILE\.gemini\skills" | Out-Null
-Copy-Item -Recurse -Force "docs\skills\layerling-mcp-skill" "$env:USERPROFILE\.gemini\skills\layerling-mcp-skill"
+New-Item -ItemType Directory -Force "$env:USERPROFILE\.gemini\config\skills" | Out-Null
+Copy-Item -Recurse -Force "docs\skills\layerling-mcp-skill" "$env:USERPROFILE\.gemini\config\skills\layerling-mcp-skill"
 ```
 
 macOS 或 Linux：
 
 ```bash
-mkdir -p ~/.gemini/skills
-cp -R docs/skills/layerling-mcp-skill ~/.gemini/skills/
+mkdir -p ~/.gemini/config/skills
+cp -R docs/skills/layerling-mcp-skill ~/.gemini/config/skills/
 ```
 
-然后把这台服务器添加到 Gemini CLI 的 `settings.json` 或 Antigravity 的 `mcp_config.json`，以
-[`docs/mcp/gemini-config.example.json`](docs/mcp/gemini-config.example.json) 为模板，并把脚本路径替换为你机器上的绝对路径。
-重启客户端并提问：
+然后把这台服务器添加到 Antigravity 的全局配置 `~/.gemini/config/mcp_config.json`（在应用中：Customizations › Installed › MCP Servers），以 [`docs/mcp/antigravity-config.example.json`](docs/mcp/antigravity-config.example.json) 为模板，并把脚本路径替换为你机器上的绝对路径。Antigravity 不会读取项目文件夹里的服务器文件。开始一个新对话（如果工具没有出现，请重启 Antigravity）并提问：
 
 ```text
 Use the layerling MCP tools to list my open layerling editors and inspect the current scene.
@@ -599,7 +596,7 @@ If a user gave you this repository and asked you to set up layerling so that the
 
 1. Get layerling into a folder `layerling` in the user's home folder: clone `https://github.com/henmedia/layerling` and run `npm install` there. It needs Git and Node.js 22.18 or newer. On Windows, `scripts/windows-quickstart.ps1 -NoStart` installs both if they are missing, clones, installs and puts a "Start layerling" shortcut on the desktop; on a Mac, `LAYERLING_NO_START=1 sh scripts/mac-quickstart.sh` clones and installs, and names what is missing.
 2. Start layerling with `npm run dev` in that folder, as a process that keeps running in the background. It serves `http://127.0.0.1:3000/`, and you can only build while it runs.
-3. Register the MCP server in your own client: command `node`, argument the absolute path to `scripts/layerling-mcp-server.mjs`. Claude Code and Grok Build pick up the repo's `.mcp.json` when they work in the layerling folder; for Claude Desktop, Codex, Gemini CLI and Antigravity use the templates in `docs/mcp/` and the sections above.
+3. Register the MCP server in your own client: command `node`, argument the absolute path to `scripts/layerling-mcp-server.mjs`. Claude Code and Grok Build pick up the repo's `.mcp.json` when they work in the layerling folder; for Claude Desktop, Codex and Antigravity use the templates in `docs/mcp/` and the sections above. Antigravity reads MCP servers only from its global `~/.gemini/config/mcp_config.json`, so the path there must be absolute.
 4. Install the skill from `docs/skills/layerling-mcp-skill` where your client looks for skills. Claude Code (`.claude/skills`) and Antigravity (`.agents/skills`) find the copies in the repo by themselves.
 5. Restart your client if it loads MCP servers only at start, then call `layerling_list_editors`. When no editor is open, the first tool that needs one opens it in the browser.
 6. Tell the user that layerling is ready, that layerling has to be running whenever they want to build with you (the desktop shortcut or `npm run dev` starts it), and suggest a first part to build.

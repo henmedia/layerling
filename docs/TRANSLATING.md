@@ -55,8 +55,6 @@ A language is three things:
   the same `{placeholders}` as the English one. The tests check this for every language, finished or not.
 - A language marked `complete: true` in `languages.ts` has every sentence and every chapter, and the tests then
   insist on it. Mark it only when it is.
-- **Two readers** are wanted for a language before it goes into a release: people who speak it and have read each
-  other's work. It is a strong wish, not a rule; say in the discussion who has read it.
 
 ## What stays English
 

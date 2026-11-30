@@ -1,7 +1,9 @@
+import { fittedPlane, joinedAcross, joinedOverEdgesOf, oneFan, planarFaceTriangles } from "@/lib/rotationPivot";
+
 /**
- * The centre of the flat face a triangle belongs to: every triangle in the same plane that is
- * connected to it, weighted by area. A shape dropped on the top of a box or a cylinder lands
- * in the middle of that top, as in Tinkercad (#823). Works in the mesh's own coordinates.
+ * The centre of the flat face a triangle belongs to: every triangle in the same plane that hangs together with it
+ * over edges, as planarFaceTriangles takes the face (#2173), weighted by area. A shape dropped on the top of a box or
+ * a cylinder lands in the middle of that top, as in Tinkercad (#823). Works in the mesh's own coordinates.
  */
 export function planarFaceCentre(
   positions: ArrayLike<number>,
@@ -11,88 +13,35 @@ export function planarFaceCentre(
 ): { centre: [number, number, number]; radius: number; farthest: [number, number, number] } | null {
   const triangleCount = Math.floor((index ? index.length : positions.length / 3) / 3);
   if (triangle < 0 || triangle >= triangleCount || triangleCount > maxTriangles) return null;
-  const vertexOf = (tri: number, corner: number) => (index ? index[tri * 3 + corner] : tri * 3 + corner);
-  const point = (vertex: number): [number, number, number] => [positions[vertex * 3], positions[vertex * 3 + 1], positions[vertex * 3 + 2]];
-
-  const normals = new Float64Array(triangleCount * 3);
-  const areas = new Float64Array(triangleCount);
-  let minX = Infinity;
-  let maxX = -Infinity;
-  let minY = Infinity;
-  let maxY = -Infinity;
-  let minZ = Infinity;
-  let maxZ = -Infinity;
-  for (let tri = 0; tri < triangleCount; tri += 1) {
-    const a = point(vertexOf(tri, 0));
-    const b = point(vertexOf(tri, 1));
-    const c = point(vertexOf(tri, 2));
-    const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2];
-    const vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2];
-    const nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
-    const length = Math.hypot(nx, ny, nz);
-    areas[tri] = length / 2;
-    if (length > 0) {
-      normals[tri * 3] = nx / length;
-      normals[tri * 3 + 1] = ny / length;
-      normals[tri * 3 + 2] = nz / length;
+  // planarFaceTriangles takes nine numbers per triangle, as a mesh without an index has them.
+  let unindexed = positions;
+  if (index) {
+    const corners = new Float64Array(triangleCount * 9);
+    for (let slot = 0; slot < triangleCount * 3; slot += 1) {
+      corners[slot * 3] = positions[index[slot] * 3];
+      corners[slot * 3 + 1] = positions[index[slot] * 3 + 1];
+      corners[slot * 3 + 2] = positions[index[slot] * 3 + 2];
     }
-    for (const p of [a, b, c]) {
-      minX = Math.min(minX, p[0]); maxX = Math.max(maxX, p[0]);
-      minY = Math.min(minY, p[1]); maxY = Math.max(maxY, p[1]);
-      minZ = Math.min(minZ, p[2]); maxZ = Math.max(maxZ, p[2]);
-    }
+    unindexed = corners;
   }
-  if (areas[triangle] <= 0) return null;
-  const tolerance = Math.max(1e-6, Math.hypot(maxX - minX, maxY - minY, maxZ - minZ) * 1e-5);
-  const key = (p: [number, number, number]) => `${Math.round(p[0] / tolerance)},${Math.round(p[1] / tolerance)},${Math.round(p[2] / tolerance)}`;
-
-  // Triangles of the plane only, joined where they share a corner: separate faces that happen to
-  // lie in the same plane (two feet of a stand) stay apart.
-  const n = [normals[triangle * 3], normals[triangle * 3 + 1], normals[triangle * 3 + 2]];
-  const origin = point(vertexOf(triangle, 0));
-  const inPlane = (tri: number) => {
-    if (areas[tri] <= 0) return false;
-    if (normals[tri * 3] * n[0] + normals[tri * 3 + 1] * n[1] + normals[tri * 3 + 2] * n[2] < 0.9999) return false;
-    const p = point(vertexOf(tri, 0));
-    return Math.abs((p[0] - origin[0]) * n[0] + (p[1] - origin[1]) * n[1] + (p[2] - origin[2]) * n[2]) <= tolerance * 10;
-  };
-  const byCorner = new Map<string, number[]>();
-  for (let tri = 0; tri < triangleCount; tri += 1) {
-    if (!inPlane(tri)) continue;
-    for (let corner = 0; corner < 3; corner += 1) {
-      const k = key(point(vertexOf(tri, corner)));
-      const list = byCorner.get(k);
-      if (list) list.push(tri);
-      else byCorner.set(k, [tri]);
-    }
-  }
-
-  const seen = new Set<number>([triangle]);
-  const queue = [triangle];
+  // As much slack in the plane as the drop snap had (#823): on a turned part a small triangle's own plane is a little
+  // off, and the shape would land in the middle of a piece of the top.
+  const face = planarFaceTriangles(unindexed, triangle, 20);
+  if (!face) return null;
   let area = 0;
   const sum = [0, 0, 0];
-  while (queue.length) {
-    const tri = queue.pop()!;
-    const corners = [0, 1, 2].map((corner) => point(vertexOf(tri, corner)));
-    area += areas[tri];
-    for (let axis = 0; axis < 3; axis += 1) sum[axis] += areas[tri] * (corners[0][axis] + corners[1][axis] + corners[2][axis]) / 3;
-    for (const corner of corners) {
-      for (const next of byCorner.get(key(corner)) ?? []) {
-        if (seen.has(next)) continue;
-        seen.add(next);
-        queue.push(next);
-      }
-    }
+  for (const tri of face.triangles) {
+    area += face.areas[tri];
+    for (let axis = 0; axis < 3; axis += 1) sum[axis] += face.areas[tri] * (unindexed[tri * 9 + axis] + unindexed[tri * 9 + 3 + axis] + unindexed[tri * 9 + 6 + axis]) / 3;
   }
-  if (area <= 0) return null;
   const centre: [number, number, number] = [sum[0] / area, sum[1] / area, sum[2] / area];
   // How far the face reaches from its centre, so a pointer near the middle can be told from one near an edge.
   // The corner farthest out comes along too: a body stretched in the view is measured in the room through it.
   let radius = 0;
   let farthest = centre;
-  for (const tri of seen) {
-    for (let corner = 0; corner < 3; corner += 1) {
-      const p = point(vertexOf(tri, corner));
+  for (const tri of face.triangles) {
+    for (let corner = 0; corner < 9; corner += 3) {
+      const p: [number, number, number] = [unindexed[tri * 9 + corner], unindexed[tri * 9 + corner + 1], unindexed[tri * 9 + corner + 2]];
       const distance = Math.hypot(p[0] - centre[0], p[1] - centre[1], p[2] - centre[2]);
       if (distance > radius) {
         radius = distance;
@@ -126,8 +75,8 @@ export type PlanarFace = {
  * searches the whole mesh for the one face it is asked about, and the tape asks about another face whenever the
  * pointer crosses onto one: on an imported mesh of a few hundred thousand triangles that was a stutter at every move.
  * Here which triangles meet at which corner is worked out once per mesh; a face is then grown from its own triangles
- * the first time it is asked about, and kept. Faces are grown as planarFaceCentre grows them: the triangles in the
- * plane of the first one, joined where they share a corner. Null for a mesh above `maxTriangles` or without size.
+ * the first time it is asked about, and kept. Faces are taken as planarFaceCentre takes them: the triangles in the
+ * plane of the first one that hang together with it over edges. Null for a mesh above `maxTriangles` or without size.
  */
 export function planarFaces(
   positions: ArrayLike<number>,
@@ -165,6 +114,8 @@ export function planarFaces(
   // million corners of an imported mesh, this took longer than all the rest.
   const cell = extent * 1e-5;
   const welded = new Int32Array(vertexCount);
+  // A vertex of each corner, for where the corner lies.
+  const cornerVertex = new Int32Array(vertexCount);
   let size = 1024;
   while (size < vertexCount * 2) size *= 2;
   const slots = new Float64Array(size).fill(-1);
@@ -179,6 +130,7 @@ export function planarFaces(
     while (slots[slot] !== -1 && slots[slot] !== key) slot = (slot + 1) & (size - 1);
     if (slots[slot] === -1) {
       slots[slot] = key;
+      cornerVertex[cornerIds] = vertex;
       slotIds[slot] = cornerIds++;
     }
     welded[vertex] = slotIds[slot];
@@ -221,51 +173,187 @@ export function planarFaces(
   for (let slot = 0; slot < triangleCount * 3; slot += 1) atCorner[filled[corners[slot]]++] = Math.floor(slot / 3);
 
   const regionOf = new Int32Array(triangleCount).fill(-1);
-  const regions: Array<{ face: PlanarFace; triangles: number[]; checked: boolean }> = [];
+  const regions: Array<{ face: PlanarFace; triangles: number[]; inPlane: (triangle: number) => boolean; checked: boolean }> = [];
+
+  /** Whether no more than one triangle with an area uses the edge between two corners. */
+  const openEdge = (id: number, to: number) => {
+    let uses = 0;
+    for (let slot = atCornerStart[id]; slot < atCornerStart[id + 1]; slot += 1) {
+      const other = atCorner[slot];
+      if (areas[other] > 0 && (corners[other * 3] === to || corners[other * 3 + 1] === to || corners[other * 3 + 2] === to)) uses += 1;
+    }
+    return uses <= 1;
+  };
+  // Where each triangle's plane lies, worked out the first time a face has an open edge: the way it faces, and how far
+  // its plane lies from the mesh's lowest corner, the triangles filed by that distance. Normals of one plane differ by
+  // less than 0.015 along each axis (their dot product is at least 0.9999), and so their distances by less than 0.025 of
+  // the extent: a plane's triangles lie in the same cells or ones next to them. Distance cells run from 5 to 74, well
+  // inside the 128 the table has room for.
+  const normalCell = (axis: number) => Math.floor((axis + 1) / 0.02);
+  const distanceCell = (distance: number) => Math.floor(distance / (extent * 0.05)) + 40;
+  let planes: { facing: Int8Array; start: Int32Array; byDistance: Int32Array } | null = null;
+  const filePlanes = () => {
+    const facing = new Int8Array(triangleCount * 3);
+    const cellOf = new Uint8Array(triangleCount);
+    const start = new Int32Array(129);
+    for (let tri = 0; tri < triangleCount; tri += 1) {
+      const vertex = vertexOf(tri, 0);
+      const nx = normals[tri * 3];
+      const ny = normals[tri * 3 + 1];
+      const nz = normals[tri * 3 + 2];
+      facing[tri * 3] = normalCell(nx);
+      facing[tri * 3 + 1] = normalCell(ny);
+      facing[tri * 3 + 2] = normalCell(nz);
+      cellOf[tri] = distanceCell(nx * (positions[vertex * 3] - minX) + ny * (positions[vertex * 3 + 1] - minY) + nz * (positions[vertex * 3 + 2] - minZ));
+      start[cellOf[tri] + 1] += 1;
+    }
+    for (let cell = 0; cell < 128; cell += 1) start[cell + 1] += start[cell];
+    const byDistance = new Int32Array(triangleCount);
+    const next = start.slice(0, 128);
+    for (let tri = 0; tri < triangleCount; tri += 1) byDistance[next[cellOf[tri]]++] = tri;
+    return { facing, start, byDistance };
+  };
+
+  // For the corners of a face: whether one was looked at for this face, the far ends of its edges there, and at a
+  // corner of the rim its triangles, to tell whether they make one fan.
+  const cornerSeen = new Int32Array(cornerIds).fill(-1);
+  const endSeen = new Int32Array(cornerIds);
+  let stamp = 0;
+  const coordOf = (id: number, axis: number) => positions[cornerVertex[id] * 3 + axis];
+  const round: number[] = [];
+  /** Whether an edge of a face at one of its corners is open: no other triangle with an area uses it. */
+  const rimOpen = (id: number, region: number) => {
+    for (let slot = atCornerStart[id]; slot < atCornerStart[id + 1]; slot += 1) {
+      const tri = atCorner[slot];
+      if (regionOf[tri] !== region) continue;
+      for (let step = 0; step < 3; step += 1) if (corners[tri * 3 + step] !== id && openEdge(id, corners[tri * 3 + step])) return true;
+    }
+    return false;
+  };
 
   const grow = (seed: number) => {
     const region = regions.length;
-    const hx = normals[seed * 3];
-    const hy = normals[seed * 3 + 1];
-    const hz = normals[seed * 3 + 2];
-    const first = vertexOf(seed, 0);
-    const offset = hx * positions[first * 3] + hy * positions[first * 3 + 1] + hz * positions[first * 3 + 2];
+    // Fitted to the triangles round the seed, as in planarFaceTriangles: one small triangle's float32 normal on a turned
+    // part tilts enough that the far side of a large face falls outside the tolerance.
+    const [hx, hy, hz, offset] = fittedPlane(positions, vertexOf, normals, areas, seed, planeTolerance * 20);
     const inPlane = (tri: number) => {
       if (!(areas[tri] > 0)) return false;
-      if (normals[tri * 3] * hx + normals[tri * 3 + 1] * hy + normals[tri * 3 + 2] * hz < 0.9999) return false;
+      // As in planarFaceTriangles: a needle sliver's normal can tilt far on a turned part; its corners decide.
+      if (!(normals[tri * 3] * hx + normals[tri * 3 + 1] * hy + normals[tri * 3 + 2] * hz > 0)) return false;
       for (let corner = 0; corner < 3; corner += 1) {
         const vertex = vertexOf(tri, corner);
         if (Math.abs(hx * positions[vertex * 3] + hy * positions[vertex * 3 + 1] + hz * positions[vertex * 3 + 2] - offset) > planeTolerance) return false;
       }
       return true;
     };
-    const triangles = [seed];
+    // The triangles of the plane reached over shared corners, which make one face or more: a face is what hangs
+    // together over edges (#2173), so two faces that touch only at a corner are two.
+    const reached = [seed];
     regionOf[seed] = region;
-    let area = 0;
-    let sx = 0;
-    let sy = 0;
-    let sz = 0;
-    for (let next = 0; next < triangles.length; next += 1) {
-      const tri = triangles[next];
-      const a = vertexOf(tri, 0);
-      const b = vertexOf(tri, 1);
-      const c = vertexOf(tri, 2);
-      area += areas[tri];
-      sx += areas[tri] * (positions[a * 3] + positions[b * 3] + positions[c * 3]) / 3;
-      sy += areas[tri] * (positions[a * 3 + 1] + positions[b * 3 + 1] + positions[c * 3 + 1]) / 3;
-      sz += areas[tri] * (positions[a * 3 + 2] + positions[b * 3 + 2] + positions[c * 3 + 2]) / 3;
-      for (let corner = 0; corner < 3; corner += 1) {
-        const id = corners[tri * 3 + corner];
-        for (let slot = atCornerStart[id]; slot < atCornerStart[id + 1]; slot += 1) {
-          const neighbour = atCorner[slot];
-          if (regionOf[neighbour] !== -1 || !inPlane(neighbour)) continue;
-          regionOf[neighbour] = region;
-          triangles.push(neighbour);
+    // They are one face when at every corner they make a single fan: the triangles round the corner joined over the
+    // edges they share there. Otherwise, or where a corner of another triangle may lie on an open edge of their rim,
+    // they are sorted into faces over edges. Each corner is looked at once, with all the triangles of the plane round
+    // it; only a corner of the rim can have two fans, unless two bodies overlap. Two closed bodies that only lie against
+    // each other along an edge stay two faces here.
+    let split = false;
+    let open = false;
+    const walk = (from: number) => {
+      for (let next = from; next < reached.length; next += 1) {
+        for (let corner = 0; corner < 3; corner += 1) {
+          const id = corners[reached[next] * 3 + corner];
+          if (cornerSeen[id] === region) continue;
+          cornerSeen[id] = region;
+          stamp += 1;
+          let fan = 0;
+          let ends = 0;
+          for (let slot = atCornerStart[id]; slot < atCornerStart[id + 1]; slot += 1) {
+            const neighbour = atCorner[slot];
+            if (regionOf[neighbour] === -1 && inPlane(neighbour)) {
+              regionOf[neighbour] = region;
+              reached.push(neighbour);
+            }
+            if (regionOf[neighbour] !== region) continue;
+            fan += 1;
+            for (let step = 0; step < 3; step += 1) {
+              const end = corners[neighbour * 3 + step];
+              if (end === id || endSeen[end] === stamp) continue;
+              endSeen[end] = stamp;
+              ends += 1;
+            }
+          }
+          // A fan that closes round its corner has as many far ends as triangles; at a corner of the rim it has more.
+          if (ends > fan) {
+            if (!split) {
+              round.length = 0;
+              for (let slot = atCornerStart[id]; slot < atCornerStart[id + 1]; slot += 1) if (regionOf[atCorner[slot]] === region) round.push(atCorner[slot]);
+              split = !oneFan(id, round, ends, corners, coordOf, planeTolerance);
+            }
+            if (!open) open = rimOpen(id, region);
+          }
         }
       }
+    };
+    walk(0);
+    const walked = reached.length;
+    if (open) {
+      // A corner lying on an open edge of the rim belongs to a triangle of the plane with an open edge of its own.
+      planes ??= filePlanes();
+      const { facing, start, byDistance } = planes;
+      const cx = normalCell(hx);
+      const cy = normalCell(hy);
+      const cz = normalCell(hz);
+      const cell = distanceCell(offset - (hx * minX + hy * minY + hz * minZ));
+      for (let slot = start[cell - 1]; slot < start[cell + 2]; slot += 1) {
+        const tri = byDistance[slot];
+        if (regionOf[tri] !== -1 || Math.abs(facing[tri * 3] - cx) > 1 || Math.abs(facing[tri * 3 + 1] - cy) > 1 || Math.abs(facing[tri * 3 + 2] - cz) > 1) continue;
+        if (!inPlane(tri)) continue;
+        const a = corners[tri * 3];
+        const b = corners[tri * 3 + 1];
+        const c = corners[tri * 3 + 2];
+        if (!(openEdge(a, b) || openEdge(b, c) || openEdge(c, a))) continue;
+        regionOf[tri] = region;
+        reached.push(tri);
+      }
+      walk(walked);
     }
-    regions.push({ face: { centre: [sx / area, sy / area, sz / area], normal: [hx, hy, hz], area, curved: false }, triangles, checked: false });
-    return region;
+    // What the walk reached hangs together over edges unless a corner has two fans; then it is sorted into faces.
+    // Otherwise only what the search found is sorted against it: what a T-junction joins to it, and the faces of the rest.
+    // Every face among them is taken now, so the plane is searched once.
+    const faces = new Map<number, number[]>();
+    if (split) {
+      const faceOf = joinedOverEdgesOf(reached, (tri, corner) => corners[tri * 3 + corner], coordOf, [hx, hy, hz], planeTolerance);
+      for (let place = 0; place < reached.length; place += 1) {
+        const list = faces.get(faceOf[place]);
+        if (list) list.push(reached[place]);
+        else faces.set(faceOf[place], [reached[place]]);
+      }
+    } else {
+      const face = reached.slice(0, walked);
+      faces.set(-1, face);
+      const found = reached.slice(walked);
+      const sorted = joinedAcross(face, found, (tri, corner) => corners[tri * 3 + corner], coordOf, [hx, hy, hz], planeTolerance);
+      found.forEach((tri, index) => {
+        const list = faces.get(sorted[index]);
+        if (list) list.push(tri);
+        else faces.set(sorted[index], [tri]);
+      });
+    }
+    for (const triangles of faces.values()) {
+      const at = regions.length;
+      let area = 0;
+      const centre: [number, number, number] = [0, 0, 0];
+      for (const tri of triangles) {
+        regionOf[tri] = at;
+        const a = vertexOf(tri, 0);
+        const b = vertexOf(tri, 1);
+        const c = vertexOf(tri, 2);
+        area += areas[tri];
+        for (let axis = 0; axis < 3; axis += 1) centre[axis] += areas[tri] * (positions[a * 3 + axis] + positions[b * 3 + axis] + positions[c * 3 + axis]) / 3;
+      }
+      for (let axis = 0; axis < 3; axis += 1) centre[axis] /= area;
+      regions.push({ face: { centre, normal: [hx, hy, hz], area, curved: false }, triangles, inPlane, checked: false });
+    }
+    return regionOf[seed];
   };
 
   return {
@@ -274,7 +362,8 @@ export function planarFaces(
       const region = regionOf[triangle] >= 0 ? regionOf[triangle] : grow(triangle);
       const entry = regions[region];
       if (!entry.checked) {
-        // Only the neighbours that turn away slightly are grown into faces of their own, to weigh them.
+        // Only the neighbours that turn away slightly are grown into faces of their own, to weigh them. A face in the
+        // same plane that touches this one at a corner does not turn away (#2173).
         entry.checked = true;
         const [hx, hy, hz] = entry.face.normal;
         const seen = new Set<number>([region]);
@@ -285,7 +374,7 @@ export function planarFaces(
             const id = corners[tri * 3 + corner];
             for (let slot = atCornerStart[id]; slot < atCornerStart[id + 1]; slot += 1) {
               const neighbour = atCorner[slot];
-              if (seen.has(regionOf[neighbour]) || !(areas[neighbour] > 0)) continue;
+              if (seen.has(regionOf[neighbour]) || !(areas[neighbour] > 0) || entry.inPlane(neighbour)) continue;
               if (normals[neighbour * 3] * hx + normals[neighbour * 3 + 1] * hy + normals[neighbour * 3 + 2] * hz <= SMOOTH_TURN) continue;
               const other = regionOf[neighbour] >= 0 ? regionOf[neighbour] : grow(neighbour);
               seen.add(other);

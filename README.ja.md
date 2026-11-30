@@ -55,7 +55,7 @@ layerling は、Tinkercad から Fusion 360 のほうへ一歩進んだところ
 
 完全な CAD パッケージではありません：パラメトリックなタイムラインもアセンブリもありません。そして、**自分で動かす**こともできます：アプリとしてインストールする（そうするとインターネットなしで起動します）か、Windows、NAS、ホームサーバーで自分のコピーをホストします。[はじめに](#はじめに)を参照してください。
 
-> **AI がいっしょに作ってくれます。** layerling には MCP サーバーが付属しています。Gemini、Claude、Codex などの AI クライアントは、開いている
+> **AI がいっしょに作ってくれます。** layerling には MCP サーバーが付属しています。Antigravity、Claude、Codex などの AI クライアントは、開いている
 > エディターのタブを見て、その中で作業します：シェイプを追加し、寸法を変え、グループ化し、切り抜き、エッジを丸め、シーンを読み取り、ビューポートの
 > 画像を撮ります。あなたが部品を説明すると、AI がそれを作り、あなたはその様子を見ながら、いつでも手を出せます。これは
 > ローカルで動き、何もブラウザーの外に出ません。設定は [layerling MCP スキル](#layerling-mcp-スキル)を参照してください。
@@ -181,7 +181,7 @@ layerling は、Tinkercad から Fusion 360 のほうへ一歩進んだところ
 - [Layerling CAD Videos](https://www.youtube.com/playlist?list=PLc09BHr_6nn8) – Printology (English). A playlist about layerling, so far with “I'm 100% In on Layerling - The Next Big Free CAD” and “Layerling Features That Blow Tinkercad Out Of The Water”.
 - [I Tried Layerling After Tinkercad… Is It REALLY Better?](https://youtu.be/5DpOxdoNwqs) – Maker Mates Studio 3D Printing (English). Someone coming from Tinkercad tries layerling and compares the two.
 - [Print by Layer](https://www.youtube.com/playlist?list=PLejZBz4L7CGQ) – Print N Repeat (English). A playlist about layerling, so far with “The EASIEST Way to Design Hinges in Layerling” and “The EASIEST Way to 3D Model Threads!”.
-- [Tinkercad Too Basic? Fusion 360 Too Much? Meet Layerling for 3D Printing](https://youtu.be/kzV7fQ3rXhw) – 3D Jesus | 3D Printing & Design (English). A first test of layerling without any manual: fillets and chamfers, hollowing, threads, sketches, revolved bodies, patterns, import and printer profiles.
+- [LAYERLING TUTORIAL](https://www.youtube.com/playlist?list=PLeO8WpNAyBw8) – 3D BOE (German). A playlist in German for getting started and for practice: the basics and hollowing, plus step-by-step projects such as boxes with lid, hinge and latch, bottles with screw caps, keychains, chess pieces and cookie cutters.
 - [Layerling en español | Del primer contacto al proyecto completo](https://www.youtube.com/playlist?list=PLVWA8wsStnyw) – Random Maker (Spanish). A playlist in Spanish, from a first look at layerling to complete projects: how it differs from Tinkercad, a point-by-point comparison and moving projects over.
 - [Proyectos en Layerling](https://www.youtube.com/playlist?list=PLTEdmvVC2bxs) – Fulcro 1900 (Spanish). A playlist of projects in layerling, so far with an introduction to layerling as a free tool more complete than Tinkercad, desk accessories (three models), a phone case, and a threaded rod, nut and screw.
 - [Layerling](https://www.youtube.com/playlist?list=PLQuXPoMXTnRQ) – Werkplaats Marc (Dutch). A playlist about layerling, so far with a first look for Tinkercad users (“Layerling - De Gratis Tussenstap van Tinkercad naar Fusion 360”) and a tutorial on sketches: tracing a photo, revolve and sweep along a path (“Schetsen Uitgelegd”).
@@ -218,7 +218,7 @@ layerling を**更新**したいときは、いつでもまったく同じ行を
 上の 1 行は、デスクトップに **「Start layerling」** という名前のショートカットも残します。layerling をもう一度開きたいときは、
 いつでもそれをダブルクリックしてください。PowerShell も、再インストールも、再ダウンロードも要らず、サーバーが起動して
 ブラウザーが自動で開くだけです。また、**先に layerling を更新し**（フォルダーに自分の変更がない場合）、サーバーの
-準備が本当にできてからブラウザーを開きます。layerling がすでに動いている場合は、2 つ目のサーバーを起動せず、
+準備が本当にできてからブラウザーを開きます。ウィンドウには、更新の確認結果（例：「layerling is up to date - version 1.183.0」）が表示されます。layerling がすでに動いている場合は、2 つ目のサーバーを起動せず、
 動いているものの下で更新もしません。ページを開くだけです。layerling を別の場所、たとえば別のドライブに置きたいですか？
 使いたいフォルダーを指定してスクリプトを実行してください：
 
@@ -489,7 +489,7 @@ layerling には、MCP ツールに対応した AI クライアント向けの�
 エディターのタブを確認して操作できます：開いているエディターの一覧、シーンの読み取り、オブジェクトの作成・更新・選択、グループ化、部品の切り抜きと分離、CAD の
 エッジ id の一覧、面取りやフィレットの適用、本体の中空化、エラーの確認、ビューポートの画像の撮影ができます。
 
-**いちばん簡単な方法: AI に頼む。** AI アシスタントにこのプロジェクトのアドレス `https://github.com/henmedia/layerling` を渡して、「layerling の MCP サーバーを通して、あなたと一緒に 3D モデルを作りたいです。私のパソコンにすべてセットアップしてください。」と書きます。AI が layerling をダウンロードしてインストールし、自分で MCP サーバーに接続して、準備ができたら知らせてくれます。これには、あなたのパソコン上で作業できる AI が必要です。たとえば Claude アプリの Code タブ、Claude Code、Codex、Antigravity、Gemini CLI、Grok Build などです。ブラウザーのチャットでは何もインストールできません。うまくいかないときは、下の手順に従ってください。
+**いちばん簡単な方法: AI に頼む。** AI アシスタントにこのプロジェクトのアドレス `https://github.com/henmedia/layerling` を渡して、「layerling の MCP サーバーを通して、あなたと一緒に 3D モデルを作りたいです。私のパソコンにすべてセットアップしてください。」と書きます。AI が layerling をダウンロードしてインストールし、自分で MCP サーバーに接続して、準備ができたら知らせてくれます。これには、あなたのパソコン上で作業できる AI が必要です。たとえば Claude アプリの Code タブ、Claude Code、Codex、Antigravity、Grok Build などです。ブラウザーのチャットでは何もインストールできません。うまくいかないときは、下の手順に従ってください。
 
 ローカルの開発サーバーに対して動きます。本番のビルドと静的ホスティングでは、サーバーがアクセストークン付きでオンにしない限り
 MCP のルートは無効です（[下記を参照](#nas-やサーバー上のコピーに-ai-クライアントからアクセスさせる)）。layerling.com では常にオフです。
@@ -548,25 +548,25 @@ cp -R docs/skills/layerling-mcp-skill ~/.codex/skills/
 Use $layerling-mcp-skill to list my open layerling editors and inspect the current scene.
 ```
 
-### Gemini & Antigravity
+### Antigravity
 
-Antigravity 向けには、リポジトリの `.agents/skills/layerling-mcp-skill` にスキルのコピーがあり、Antigravity はそれを自動で見つけます。Gemini CLI 向けには、`docs/skills/layerling-mcp-skill` のスキルをグローバルなスキルのフォルダーにコピーします。
+Google Antigravity（アプリと、コマンドラインの `agy`）は、layerling のフォルダーで作業しているとき、リポジトリの `.agents/skills/layerling-mcp-skill` にあるスキルのコピーを自動で見つけます。どのフォルダーでも使えるようにするには、スキルを Antigravity のグローバルなスキルのフォルダーにコピーします。Gemini CLI は 2026 年 6 月 18 日から個人の Google アカウント（無料、AI Pro、Ultra）では使えなくなりました。代わりに Antigravity を使います。
 
 Windows PowerShell：
 
 ```powershell
-New-Item -ItemType Directory -Force "$env:USERPROFILE\.gemini\skills" | Out-Null
-Copy-Item -Recurse -Force "docs\skills\layerling-mcp-skill" "$env:USERPROFILE\.gemini\skills\layerling-mcp-skill"
+New-Item -ItemType Directory -Force "$env:USERPROFILE\.gemini\config\skills" | Out-Null
+Copy-Item -Recurse -Force "docs\skills\layerling-mcp-skill" "$env:USERPROFILE\.gemini\config\skills\layerling-mcp-skill"
 ```
 
 macOS または Linux：
 
 ```bash
-mkdir -p ~/.gemini/skills
-cp -R docs/skills/layerling-mcp-skill ~/.gemini/skills/
+mkdir -p ~/.gemini/config/skills
+cp -R docs/skills/layerling-mcp-skill ~/.gemini/config/skills/
 ```
 
-次に、[`docs/mcp/gemini-config.example.json`](docs/mcp/gemini-config.example.json) をテンプレートとして使い、スクリプトのパスを自分のマシン上の絶対パスに置き換えて、Gemini CLI の `settings.json` か Antigravity の `mcp_config.json` にサーバーを追加します。クライアントを再起動して、次のように頼みます：
+次に、[`docs/mcp/antigravity-config.example.json`](docs/mcp/antigravity-config.example.json) をテンプレートとして使い、スクリプトのパスを自分のマシン上の絶対パスに置き換えて、Antigravity のグローバル設定 `~/.gemini/config/mcp_config.json`（アプリでは Customizations › Installed › MCP Servers）にサーバーを追加します。Antigravity はプロジェクトフォルダー内のサーバー設定ファイルを読み込みません。新しい会話を始めて（ツールが表示されない場合は Antigravity を再起動して）、次のように頼みます：
 
 ```text
 Use the layerling MCP tools to list my open layerling editors and inspect the current scene.
@@ -582,7 +582,7 @@ If a user gave you this repository and asked you to set up layerling so that the
 
 1. Get layerling into a folder `layerling` in the user's home folder: clone `https://github.com/henmedia/layerling` and run `npm install` there. It needs Git and Node.js 22.18 or newer. On Windows, `scripts/windows-quickstart.ps1 -NoStart` installs both if they are missing, clones, installs and puts a "Start layerling" shortcut on the desktop; on a Mac, `LAYERLING_NO_START=1 sh scripts/mac-quickstart.sh` clones and installs, and names what is missing.
 2. Start layerling with `npm run dev` in that folder, as a process that keeps running in the background. It serves `http://127.0.0.1:3000/`, and you can only build while it runs.
-3. Register the MCP server in your own client: command `node`, argument the absolute path to `scripts/layerling-mcp-server.mjs`. Claude Code and Grok Build pick up the repo's `.mcp.json` when they work in the layerling folder; for Claude Desktop, Codex, Gemini CLI and Antigravity use the templates in `docs/mcp/` and the sections above.
+3. Register the MCP server in your own client: command `node`, argument the absolute path to `scripts/layerling-mcp-server.mjs`. Claude Code and Grok Build pick up the repo's `.mcp.json` when they work in the layerling folder; for Claude Desktop, Codex and Antigravity use the templates in `docs/mcp/` and the sections above. Antigravity reads MCP servers only from its global `~/.gemini/config/mcp_config.json`, so the path there must be absolute.
 4. Install the skill from `docs/skills/layerling-mcp-skill` where your client looks for skills. Claude Code (`.claude/skills`) and Antigravity (`.agents/skills`) find the copies in the repo by themselves.
 5. Restart your client if it loads MCP servers only at start, then call `layerling_list_editors`. When no editor is open, the first tool that needs one opens it in the browser.
 6. Tell the user that layerling is ready, that layerling has to be running whenever they want to build with you (the desktop shortcut or `npm run dev` starts it), and suggest a first part to build.

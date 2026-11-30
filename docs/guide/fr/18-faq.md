@@ -26,6 +26,12 @@ Pour en savoir plus : [Vos dessins, votre sauvegarde](chapter:files-and-saving#v
 
 Pour en savoir plus : [Versions précédentes](chapter:files-and-saving#versions-precedentes)
 
+### Quels ZIP de sauvegarde dois-je garder ?
+
+Chaque ZIP de {{ui:dashboard.backupAll}} contient toutes les créations de ce navigateur à ce moment-là, avec leurs dossiers et vos formes personnelles : le plus récent suffit donc à tout récupérer. Les ZIP plus anciens ne servent que pour une création supprimée depuis ou pour un état antérieur d'une création. Garder les derniers et un par mois suffit largement.
+
+Pour en savoir plus : [Sauvegarde et transmission](chapter:files-and-saving#backing-up-and-passing-on)
+
 ### Comment emmener un design sur un autre ordinateur ou dans un autre navigateur ?
 
 Enregistrez-le comme fichier .lyl depuis la fenêtre d'export, puis ouvrez ce fichier sur l'autre ordinateur depuis la page d'accueil. Pour tous les designs à la fois, utilisez {{ui:dashboard.backupAll}} ici et {{ui:dashboard.restoreBackup}} là-bas ; les designs déjà présents ne sont pas ajoutés deux fois.
@@ -78,15 +84,21 @@ Pour en savoir plus : [Mises à jour](chapter:offline-and-install#mises-a-jour)
 
 ### Quels navigateurs et quelles tablettes conviennent ?
 
-Chrome, Edge, Firefox et Safari, sur un ordinateur, une tablette ou un téléphone ; la vue 3D a besoin de WebGL. Seuls Chrome et Edge savent faire certaines choses : écrire dans vos propres fichiers et dossiers, utiliser le dossier de sauvegarde et ouvrir les fichiers .lyl par un double-clic. Sur une tablette, un doigt fait ce que fait le bouton gauche de la souris.
+Chrome, Edge, Firefox et Safari, sur un ordinateur, une tablette ou un téléphone ; la vue 3D a besoin de WebGL. Seuls Chrome et Edge savent faire certaines choses : écrire dans vos propres fichiers et dossiers, utiliser le dossier de sauvegarde et ouvrir les fichiers .lyl par un double-clic. Sur une tablette, un doigt fait ce que fait le bouton gauche de la souris. Brave peut aussi écrire dans vos fichiers et le dossier de sauvegarde si vous ouvrez `brave://flags`, mettez **File System Access API** sur Enabled et relancez Brave ; c'est désactivé au départ.
 
 Pour en savoir plus : [Doigts et stylet](chapter:tablet-and-touch#doigts-et-stylet)
+
+### Pourquoi ma barre de vue est-elle sur deux colonnes ?
+
+Parce que la vue 3D n'est pas assez haute pour une seule colonne ; sur deux, aucun bouton ne passe sous le bord inférieur. Des commandes plus grandes ({{ui:workspace.toolbarSize}}) demandent plus de hauteur : sur une colonne, la barre veut une fenêtre de navigateur d'environ 1030 px de haut avec des commandes moyennes et d'environ 1430 px avec des grandes. Avec {{ui:workspace.measureBar}} activé, la barre compte trois boutons de moins et reste sur une colonne dès environ 920 px (moyennes) ou 1270 px (grandes).
+
+Pour en savoir plus : [La barre de vue](chapter:view-and-workplane#the-view-bar)
 
 ## IA
 
 ### Quelle est la façon la plus simple de mettre en place une IA ?
 
-Donnez à une IA capable de travailler sur votre ordinateur l'adresse `https://github.com/henmedia/layerling` et demandez-lui d'installer pour vous layerling avec son serveur MCP. Il lui faut un programme tel que l'onglet Code de l'application Claude, Claude Code, Codex, Antigravity, Gemini CLI ou Grok Build. Pour Windows et Mac, le guide donne aussi les étapes une par une.
+Donnez à une IA capable de travailler sur votre ordinateur l'adresse `https://github.com/henmedia/layerling` et demandez-lui d'installer pour vous layerling avec son serveur MCP. Il lui faut un programme tel que l'onglet Code de l'application Claude, Claude Code, Codex, Antigravity ou Grok Build. Pour Windows et Mac, le guide donne aussi les étapes une par une.
 
 Pour en savoir plus : [Pas à pas pour débutants](chapter:ai-with-mcp#pas-a-pas-pour-debutants)
 
@@ -104,13 +116,19 @@ Pour en savoir plus : [Configuration](chapter:ai-with-mcp#configuration)
 
 ### Quelle IA convient, et combien cela coûte-t-il ?
 
-N'importe quel programme qui parle MCP ; le guide décrit Claude, Codex, Gemini, Antigravity et Grok Build. Un chat sur un site web ou dans une application mobile ne peut pas atteindre layerling, car il ne peut rien lancer sur votre ordinateur. layerling lui-même ne coûte rien. Le coût de l'IA dépend de son fournisseur : l'onglet Code de l'application Claude, par exemple, fait partie des abonnements Claude payants.
+N'importe quel programme qui parle MCP ; le guide décrit Claude, Codex, Antigravity et Grok Build. Un chat sur un site web ou dans une application mobile ne peut pas atteindre layerling, car il ne peut rien lancer sur votre ordinateur. layerling lui-même ne coûte rien. Le coût de l'IA dépend de son fournisseur : l'onglet Code de l'application Claude, par exemple, fait partie des abonnements Claude payants.
 
 Pour en savoir plus : [Configuration](chapter:ai-with-mcp#configuration)
 
+### Gemini CLI ne fonctionne plus : que faire ?
+
+Depuis juin 2026, Google ne permet plus aux comptes personnels d'utiliser Gemini CLI. Prenez plutôt Google Antigravity, l'application ou son outil en ligne de commande `agy` : il trouve tout seul la skill de layerling dans le dossier du projet, et le serveur MCP s'inscrit dans sa configuration globale.
+
+Pour en savoir plus : [Antigravity](chapter:ai-with-mcp#antigravity)
+
 ### Comment ma propre copie reçoit-elle les mises à jour ?
 
-Si vous la lancez avec le raccourci « Start layerling », elle récupère la dernière version à chaque démarrage, serveur MCP compris. Si elle a été lancée autrement, par exemple par l'IA avec `npm run dev`, elle reste telle quelle : lancez-la désormais avec le raccourci, ou demandez à l'IA de mettre layerling à jour (`git pull` et `npm install`) et de le relancer. Relancez ensuite aussi le client IA pour qu'il voie les nouveaux outils.
+Si vous la lancez avec le raccourci « Start layerling », elle récupère la dernière version à chaque démarrage, serveur MCP compris. Si elle a été lancée autrement, par exemple par l'IA avec `npm run dev`, elle reste telle quelle : lancez-la désormais avec le raccourci, ou demandez à l'IA de mettre layerling à jour (`git pull` et `npm install`) et de le relancer. Relancez ensuite aussi le client IA pour qu'il voie les nouveaux outils. Tant que layerling tourne encore, le raccourci ne fait que le rouvrir : fermez d'abord la fenêtre « layerling server ». La fenêtre qu'ouvre le raccourci indique s'il a fait la mise à jour ou pourquoi il l'a sautée, par exemple parce que des fichiers du dossier ont été modifiés. Vous n'avez pas besoin du zip des notes de version.
 
 Pour en savoir plus : [Configuration](chapter:ai-with-mcp#configuration)
 
@@ -140,15 +158,27 @@ Ne fermez pas et ne rechargez pas l'onglet : vos dernières modifications ne se 
 
 Pour en savoir plus : [Vos dessins, votre sauvegarde](chapter:files-and-saving#vos-dessins-votre-sauvegarde)
 
+### Le design n'est pas enregistré alors que le stockage est presque vide. Que faire ?
+
+Le stockage du navigateur pour layerling.com est alors endommagé : il refuse toute écriture alors qu'il reste de la place, et ni supprimer des designs ni une mise à jour n'y change rien. Mettez d'abord vos designs à l'abri : celui-ci avec l'export au format .lyl, les autres avec {{ui:dashboard.backupAll}} sur la page d'accueil. Supprimez ensuite les données du site layerling.com dans les paramètres du navigateur (dans Chrome sous `chrome://settings/content/all` ; cela vaut aussi pour l'application installée), rouvrez layerling et récupérez tout avec {{ui:dashboard.restoreBackup}}. Si le message revient, vérifiez l'espace libre restant sur le disque.
+
+Pour en savoir plus : [Vos dessins, votre sauvegarde](chapter:files-and-saving#vos-dessins-votre-sauvegarde)
+
+### Quelle taille peut avoir un projet ?
+
+Il n'y a pas un seul chiffre ; cela dépend de l'endroit où le projet est conservé. Dans le navigateur, c'est le navigateur qui fixe la limite, pas layerling : Chrome et Edge laissent un site utiliser jusqu'à 60 % du disque, en général plusieurs gigaoctets pour tous tes projets ensemble. Un projet, en .lyl ou enregistré d'un seul tenant, peut faire jusqu'à 512 Mo compressé et 1 Go décompressé, et un maillage importé jusqu'à environ 3,3 millions de triangles. Avec le stockage serveur sur ton propre serveur, 512 Mo par projet aussi. Ce qui grossit un projet, c'est surtout son historique, car chaque étape garde ses maillages.
+
+Pour en savoir plus : [Sauvegarde et transmission](chapter:files-and-saving#sauvegarde-et-transmission)
+
 ### Mon design est trop volumineux pour être enregistré. Que faire ?
 
-Son historique et ses maillages prennent ensemble trop de place. layerling a déjà essayé avec moins d'étapes d'historique avant de vous le dire. Supprimez l'historique dans la vue historique, simplifiez les maillages importés les plus lourds, ou enregistrez un .lyl avec seulement l'état actuel.
+Son historique et ses maillages prennent ensemble trop de place. layerling a déjà essayé avec moins d'étapes d'historique avant de vous le dire. Supprimez l'historique dans la vue historique, simplifiez les maillages importés les plus lourds, ou enregistrez un .lyl avec seulement l'état actuel. La note rouge dans l'éditeur comporte le bouton {{ui:historyView.delete}} : inutile d'ouvrir la vue de l'historique pour cela. Si le message dit qu'un objet est trop grand, un seul maillage ou un fichier importé dépasse ce qu'un fichier de projet peut contenir : ce n'est alors pas l'historique qui gêne, et seul le fait de simplifier ce maillage ou de retirer l'objet aide.
 
 Pour en savoir plus : [Sauvegarde et transmission](chapter:files-and-saving#sauvegarde-et-transmission) et [Simplifier un maillage importé](chapter:files-and-saving#simplifier-un-maillage-importe)
 
 ### Le navigateur n'a plus de mémoire. Qu'est-ce qui aide ?
 
-Cela arrive avec des maillages de plusieurs millions de triangles, quand une seule étape demande plus de mémoire que n'en reçoit un onglet du navigateur. Réduisez les triangles des maillages importés avec {{ui:editor.tool.simplify}}, fermez les autres onglets et réessayez. Si cela se produit pendant l'enregistrement, un historique plus court aide aussi.
+Cela arrive avec des maillages de plusieurs millions de triangles, quand une seule étape demande plus de mémoire que n'en reçoit un onglet du navigateur. Réduisez les triangles des maillages importés avec {{ui:editor.tool.simplify}}, fermez les autres onglets et réessayez. Si cela se produit pendant l'enregistrement, un historique plus court aide aussi. La note rouge dans l'éditeur propose {{ui:historyView.delete}} pour cela.
 
 Pour en savoir plus : [Gros maillages](chapter:files-and-saving#gros-maillages)
 
@@ -192,7 +222,7 @@ Pour en savoir plus : [Vérifier l'impression](chapter:printing#verifier-l-impre
 
 ### Comment bien importer un SVG ?
 
-Un SVG arrive sous forme de corps d'esquisse, haut de 4 mm, et ses points peuvent être modifiés en mode esquisse. Saisissez la largeur en millimètres dans la fenêtre d'import avant d'importer ; sans nombre, il garde sa propre taille. Les contours qui se croisent eux-mêmes ne peuvent pas devenir un solide ; ils sont laissés de côté et comptés : réunissez les morceaux qui se chevauchent et fermez les contours dans le logiciel de dessin, puis importez de nouveau.
+Un SVG arrive sous forme de corps d'esquisse, haut de 4 mm, et ses points peuvent être modifiés en mode esquisse. Saisissez la largeur en millimètres dans la fenêtre d'import avant d'importer ; sans nombre, il garde sa propre taille. Les contours qui se croisent eux-mêmes ne peuvent pas devenir un solide ; ils sont laissés de côté et comptés : réunissez les morceaux qui se chevauchent et fermez les contours dans le logiciel de dessin, puis importez de nouveau. Si les contours ne forment pas un corps exact, le SVG arrive sous forme de maillage, et l'éditeur le signale : un maillage n'a ni réglages de remplissage ni {{ui:nameTag.makeLayers}}.
 
 Pour en savoir plus : [Importation](chapter:files-and-saving#importation)
 
@@ -248,6 +278,12 @@ Pour en savoir plus : [Rétrospective : la vue historique](chapter:select-and-a
 
 Pour en savoir plus : [Placer et ajuster les formes](chapter:shapes#ajouter-une-forme)
 
+### Quelle est la hauteur d'un corps issu d'un croquis, et comment la changer ?
+
+Il n'y a pas d'étape à part pour tirer le contour vers le haut. {{ui:sketch.extrude}} indique seulement ce que devient le contour, puis {{ui:sketch.finishSketch}} crée le corps avec 10 mm de hauteur. Sélectionnez-le et changez {{ui:prop.height}} dans ses propriétés, comme pour toute autre forme.
+
+Pour en savoir plus : [En faire un corps](chapter:sketches#en-faire-un-corps)
+
 ## Impression et export
 
 ### STL, 3MF, OBJ ou STEP : lequel choisir ?
@@ -259,6 +295,7 @@ Pour en savoir plus : [Exportation](chapter:files-and-saving#exportation)
 ### Comment mes couleurs arrivent-elles dans le slicer ?
 
 Exportez en 3MF. Chaque corps garde sa couleur, et un corps peint en plusieurs couleurs porte la peinture sur ses faces. À l'ouverture, Bambu Studio et OrcaSlicer demandent comment faire correspondre les couleurs à vos filaments. La fenêtre d'export liste les couleurs sous {{ui:export.colors.title}}, numérotées dans l'ordre où le trancheur en fait les filaments 1, 2, 3 … : si des couleurs sortent inversées à l'impression, vérifiez quel filament chaque numéro a reçu. Deux couleurs presque identiques donnent quand même deux filaments ; {{ui:export.colors.merge}} les réunit en une seule.
+Deux autres couleurs quelconques se réunissent sous {{ui:export.colors.combine}} : choisis la couleur qui disparaît et celle qu'elle devient. Ainsi disparaît aussi une couleur repeinte presque partout dont les derniers restes faisaient encore un filament à part.
 
 Pour en savoir plus : [Peindre en plusieurs couleurs](chapter:shapes#peindre-en-plusieurs-couleurs)
 

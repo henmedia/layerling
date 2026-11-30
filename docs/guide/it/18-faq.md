@@ -26,6 +26,12 @@ Per saperne di più: [I tuoi progetti, il tuo backup](chapter:files-and-saving#i
 
 Per saperne di più: [Versioni precedenti](chapter:files-and-saving#versioni-precedenti)
 
+### Quali ZIP di backup devo conservare?
+
+Ogni ZIP di {{ui:dashboard.backupAll}} contiene tutti i progetti di questo browser in quel momento, con le loro cartelle e le tue forme personalizzate, quindi il più recente da solo riporta indietro tutto. Gli ZIP più vecchi servono solo per un progetto che hai eliminato nel frattempo o per uno stato precedente di un progetto. Tenere gli ultimi e uno al mese è più che sufficiente.
+
+Per saperne di più: [Fare copie di sicurezza e condividere i progetti](chapter:files-and-saving#backing-up-and-passing-on)
+
 ### Come porto un progetto su un altro computer o browser?
 
 Salvalo come file .lyl dalla finestra di esportazione e apri quel file sull’altro computer dalla pagina iniziale. Per tutti i progetti insieme, usa {{ui:dashboard.backupAll}} qui e {{ui:dashboard.restoreBackup}} là; i progetti già presenti non vengono aggiunti due volte.
@@ -78,15 +84,21 @@ Per saperne di più: [Aggiornamenti](chapter:offline-and-install#aggiornamenti)
 
 ### Quali browser e tablet funzionano?
 
-Chrome, Edge, Firefox e Safari, su computer, tablet o telefono; la vista 3D richiede WebGL. Alcune cose le sanno fare solo Chrome ed Edge: scrivere nei tuoi file e nelle tue cartelle, usare la cartella di backup e aprire i file .lyl con un doppio clic. Su un tablet un dito fa quello che fa il tasto sinistro del mouse.
+Chrome, Edge, Firefox e Safari, su computer, tablet o telefono; la vista 3D richiede WebGL. Alcune cose le sanno fare solo Chrome ed Edge: scrivere nei tuoi file e nelle tue cartelle, usare la cartella di backup e aprire i file .lyl con un doppio clic. Su un tablet un dito fa quello che fa il tasto sinistro del mouse. Anche Brave può scrivere nei tuoi file e nella cartella dei backup se apri `brave://flags`, imposti **File System Access API** su Enabled e riavvii Brave; lì all'inizio è disattivato.
 
 Per saperne di più: [Dita e stilo](chapter:tablet-and-touch#dita-e-stilo)
+
+### Perché la mia barra della vista è su due colonne?
+
+Perché la vista 3D non è abbastanza alta per una sola colonna; su due, nessun pulsante finisce sotto il bordo inferiore. Controlli più grandi ({{ui:workspace.toolbarSize}}) richiedono più altezza: su una colonna la barra vuole una finestra del browser alta circa 1030 px con controlli medi e circa 1430 px con quelli grandi. Con {{ui:workspace.measureBar}} attivo, la barra ha tre pulsanti in meno e resta su una colonna già da circa 920 px (medi) o 1270 px (grandi).
+
+Per saperne di più: [La barra della vista](chapter:view-and-workplane#the-view-bar)
 
 ## IA
 
 ### Qual è il modo più semplice per configurare un’IA?
 
-Dai a un’IA che può lavorare sul tuo computer l’indirizzo `https://github.com/henmedia/layerling` e chiedile di configurare per te layerling con il suo server MCP. Serve un programma come la scheda Code dell’app Claude, Claude Code, Codex, Antigravity, Gemini CLI o Grok Build. Per Windows e Mac la guida riporta anche i passaggi uno per uno.
+Dai a un’IA che può lavorare sul tuo computer l’indirizzo `https://github.com/henmedia/layerling` e chiedile di configurare per te layerling con il suo server MCP. Serve un programma come la scheda Code dell’app Claude, Claude Code, Codex, Antigravity o Grok Build. Per Windows e Mac la guida riporta anche i passaggi uno per uno.
 
 Per saperne di più: [Passo dopo passo per principianti](chapter:ai-with-mcp#passo-dopo-passo-per-principianti)
 
@@ -104,13 +116,19 @@ Per saperne di più: [Configurazione](chapter:ai-with-mcp#configurazione)
 
 ### Quale IA funziona, e quanto costa?
 
-Qualsiasi programma che parli MCP; la guida descrive Claude, Codex, Gemini, Antigravity e Grok Build. Una chat su un sito web o in un’app per telefono non raggiunge layerling, perché non può avviare nulla sul tuo computer. layerling in sé non costa nulla. Il costo dell’IA dipende dal suo fornitore: la scheda Code dell’app Claude, per esempio, fa parte dei piani Claude a pagamento.
+Qualsiasi programma che parli MCP; la guida descrive Claude, Codex, Antigravity e Grok Build. Una chat su un sito web o in un’app per telefono non raggiunge layerling, perché non può avviare nulla sul tuo computer. layerling in sé non costa nulla. Il costo dell’IA dipende dal suo fornitore: la scheda Code dell’app Claude, per esempio, fa parte dei piani Claude a pagamento.
 
 Per saperne di più: [Configurazione](chapter:ai-with-mcp#configurazione)
 
+### Gemini CLI non funziona più: e adesso?
+
+Da giugno 2026 Google non consente più agli account personali di usare Gemini CLI. Usa invece Google Antigravity, l’app o il suo strumento a riga di comando `agy`: trova da solo la skill di layerling nella cartella del progetto, e il server MCP va nella sua configurazione globale.
+
+Per saperne di più: [Antigravity](chapter:ai-with-mcp#antigravity)
+
 ### Come si aggiorna la mia copia?
 
-Se la avvii con il collegamento "Start layerling", a ogni avvio scarica la versione più recente, server MCP compreso. Se è stata avviata in un altro modo, per esempio dall’IA con `npm run dev`, resta com’è: da allora avviala con il collegamento, oppure chiedi all’IA di aggiornare layerling (`git pull` e `npm install`) e di riavviarlo. Poi riavvia anche il client dell’IA, così vede i nuovi strumenti.
+Se la avvii con il collegamento "Start layerling", a ogni avvio scarica la versione più recente, server MCP compreso. Se è stata avviata in un altro modo, per esempio dall’IA con `npm run dev`, resta com’è: da allora avviala con il collegamento, oppure chiedi all’IA di aggiornare layerling (`git pull` e `npm install`) e di riavviarlo. Poi riavvia anche il client dell’IA, così vede i nuovi strumenti. Finché layerling è ancora in esecuzione, il collegamento lo riapre soltanto: chiudi prima la finestra "layerling server". La finestra che apre il collegamento dice se ha aggiornato o perché ha saltato l'aggiornamento, per esempio perché dei file nella cartella sono stati modificati. Lo zip delle note di rilascio non ti serve.
 
 Per saperne di più: [Configurazione](chapter:ai-with-mcp#configurazione)
 
@@ -140,15 +158,27 @@ Non chiudere e non ricaricare la scheda: le tue ultime modifiche sono solo lì. 
 
 Per saperne di più: [I tuoi progetti, il tuo backup](chapter:files-and-saving#i-tuoi-progetti-il-tuo-backup)
 
+### Il progetto non viene salvato, anche se lo spazio di archiviazione è quasi vuoto. E adesso?
+
+Allora lo spazio di archiviazione del browser per layerling.com è danneggiato: rifiuta ogni scrittura anche se c’è posto, e non aiutano né l’eliminazione di progetti né un aggiornamento. Metti prima al sicuro i tuoi progetti: questo con l’esportazione in .lyl, gli altri con {{ui:dashboard.backupAll}} nella pagina iniziale. Poi elimina i dati del sito layerling.com nelle impostazioni del browser (in Chrome in `chrome://settings/content/all`; vale anche per l’app installata), riapri layerling e recupera tutto con {{ui:dashboard.restoreBackup}}. Se il messaggio torna, controlla quanto spazio libero resta sul disco.
+
+Per saperne di più: [I tuoi progetti, il tuo backup](chapter:files-and-saving#i-tuoi-progetti-il-tuo-backup)
+
+### Quanto può essere grande un progetto?
+
+Non c'è un solo numero; dipende da dove si trova il progetto. Nel browser il limite lo decide il browser, non layerling: Chrome ed Edge permettono a un sito fino al 60 % del disco, di solito molti gigabyte per tutti i tuoi progetti insieme. Un progetto, come .lyl o salvato in un pezzo solo, può arrivare a 512 MB compresso e 1 GB decompresso, e una singola mesh importata a circa 3,3 milioni di triangoli. Con l'archivio su un tuo server, anche lì 512 MB per progetto. A far crescere un progetto è soprattutto la cronologia, perché ogni passo conserva le sue mesh.
+
+Per saperne di più: [Fare copie di sicurezza e condividere i progetti](chapter:files-and-saving#fare-copie-di-sicurezza-e-condividere-i-progetti)
+
 ### Il mio progetto è troppo grande per essere salvato. E adesso?
 
-La sua cronologia e le sue mesh insieme occupano troppo spazio. Prima di dirtelo, layerling ha già provato con meno passaggi di cronologia. Elimina la cronologia nella vista cronologia, semplifica le mesh importate più pesanti, oppure salva un .lyl con il solo stato attuale.
+La sua cronologia e le sue mesh insieme occupano troppo spazio. Prima di dirtelo, layerling ha già provato con meno passaggi di cronologia. Elimina la cronologia nella vista cronologia, semplifica le mesh importate più pesanti, oppure salva un .lyl con il solo stato attuale. La nota rossa nell'editor ha il pulsante {{ui:historyView.delete}}, quindi non serve aprire la vista cronologia. Se il messaggio dice che un oggetto è troppo grande, una singola mesh o un file importato supera ciò che un file di progetto può contenere: allora non è la cronologia a essere d'intralcio, e aiuta solo semplificare quella mesh o togliere l'oggetto.
 
 Per saperne di più: [Fare copie di sicurezza e condividere i progetti](chapter:files-and-saving#fare-copie-di-sicurezza-e-condividere-i-progetti) e [Semplificare una mesh importata](chapter:files-and-saving#semplificare-una-mesh-importata)
 
 ### Il browser ha esaurito la memoria. Che cosa aiuta?
 
-Succede con mesh di milioni di triangoli, quando un solo passaggio richiede più memoria di quella che riceve una scheda del browser. Riduci i triangoli delle mesh importate con {{ui:editor.tool.simplify}}, chiudi le altre schede e riprova. Se succede durante il salvataggio, aiuta anche una cronologia più corta.
+Succede con mesh di milioni di triangoli, quando un solo passaggio richiede più memoria di quella che riceve una scheda del browser. Riduci i triangoli delle mesh importate con {{ui:editor.tool.simplify}}, chiudi le altre schede e riprova. Se succede durante il salvataggio, aiuta anche una cronologia più corta. La nota rossa nell'editor offre {{ui:historyView.delete}} per questo.
 
 Per saperne di più: [Mesh grandi](chapter:files-and-saving#mesh-grandi)
 
@@ -192,7 +222,7 @@ Per saperne di più: [Controllare la stampa](chapter:printing#controllare-la-sta
 
 ### Come importo correttamente un SVG?
 
-Un SVG arriva come corpo da schizzo, alto 4 mm, e i suoi punti si possono modificare in modalità Schizzo. Scrivi la larghezza in millimetri nella finestra di importazione prima di importare; senza un numero mantiene le proprie dimensioni. I contorni che si incrociano da soli non possono diventare un solido: vengono lasciati fuori e contati. Unisci le parti sovrapposte e chiudi i contorni nel programma di disegno, poi importa di nuovo.
+Un SVG arriva come corpo da schizzo, alto 4 mm, e i suoi punti si possono modificare in modalità Schizzo. Scrivi la larghezza in millimetri nella finestra di importazione prima di importare; senza un numero mantiene le proprie dimensioni. I contorni che si incrociano da soli non possono diventare un solido: vengono lasciati fuori e contati. Unisci le parti sovrapposte e chiudi i contorni nel programma di disegno, poi importa di nuovo. Se i contorni non formano un corpo esatto, l'SVG viene importato come mesh e l'editor lo segnala: una mesh non ha impostazioni di riempimento né {{ui:nameTag.makeLayers}}.
 
 Per saperne di più: [Importare](chapter:files-and-saving#importare)
 
@@ -248,6 +278,12 @@ Per saperne di più: [Rivedere la cronologia](chapter:select-and-arrange#riveder
 
 Per saperne di più: [Inserire e modificare le forme](chapter:shapes#aggiungere-una-forma)
 
+### Quanto è alto un corpo ricavato da uno schizzo, e come lo cambio?
+
+Non c'è un passaggio a parte per tirare su il contorno. {{ui:sketch.extrude}} stabilisce solo che cosa diventa il contorno, poi {{ui:sketch.finishSketch}} crea il corpo alto 10 mm. Selezionalo e cambia {{ui:prop.height}} nelle sue proprietà, come per qualsiasi altra forma.
+
+Per saperne di più: [Trasformare lo schizzo in un corpo](chapter:sketches#trasformare-lo-schizzo-in-un-corpo)
+
 ## Stampa ed esportazione
 
 ### STL, 3MF, OBJ o STEP: quale scelgo?
@@ -259,6 +295,7 @@ Per saperne di più: [Esportare](chapter:files-and-saving#esportare)
 ### Come arrivano i miei colori nello slicer?
 
 Esporta in 3MF. Ogni corpo mantiene il suo colore, e un corpo dipinto in più colori porta la pittura sulle sue facce. All’apertura, Bambu Studio e OrcaSlicer chiedono come abbinare i colori ai tuoi filamenti. La finestra di esportazione elenca i colori in {{ui:export.colors.title}}, numerati nell'ordine in cui lo slicer li trasforma nei filamenti 1, 2, 3 …: se nella stampa i colori escono scambiati, controlla quale filamento ha avuto ogni numero. Due colori quasi uguali diventano comunque due filamenti; {{ui:export.colors.merge}} li unisce in uno.
+Altri due colori qualsiasi si uniscono sotto {{ui:export.colors.combine}}: scegli il colore che sparisce e quello che diventa. Così sparisce anche un colore ridipinto quasi ovunque i cui ultimi residui diventavano ancora un filamento a sé.
 
 Per saperne di più: [Dipingere in più colori](chapter:shapes#dipingere-in-piu-colori)
 

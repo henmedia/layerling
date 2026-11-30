@@ -27,6 +27,7 @@ const MAX_PROJECT_BYTES   = 512 * 1024 * 1024;  // mirrors LYL_LIMITS.archiveByt
 /** The files an export may be called on the server (#779), as in route.ts. */
 const EXPORT_FILE_EXTENSIONS = ['stl', '3mf', 'obj', 'step', 'stp', 'svg', 'dxf', 'png', 'pdf'];
 const MAX_THUMBNAIL_BYTES = 5 * 1024 * 1024;
+const MAX_SVG_EXPORT_BYTES = 32 * 1024 * 1024; // an SVG is checked in memory, see handle_save_export
 const LYL_MEDIA_TYPE      = 'application/vnd.layerling.project+zip';
 /** A folder name may not look like a path, a hidden file, or carry control codes. */
 const FOLDER_NAME_UNSAFE = "<>:\"|?*/\\";
@@ -557,9 +558,10 @@ function same_origin(): bool
  * received for a form upload. Never held in memory as a whole (#588): with a surface texture a
  * design runs to hundreds of MB, and reading that into a string was the slow part of a save on a
  * small server - or ran past memory_limit. Checked where it lies; only a file that passes reaches
- * the store folder.
+ * the store folder. Of a body larger than the limit only one byte more than the limit is taken, so the
+ * size check after it still says "too large" and the temporary folder never fills with what is thrown away.
  */
-function received_file(?string $uploadedPath): string
+function received_file(?string $uploadedPath, int $maxBytes): string
 {
     if ($uploadedPath !== null) {
         return $uploadedPath;
@@ -571,7 +573,7 @@ function received_file(?string $uploadedPath): string
     cleanup_later($path);
     $input = fopen('php://input', 'rb');
     $output = fopen($path, 'wb');
-    if ($input === false || $output === false || stream_copy_to_stream($input, $output) === false) {
+    if ($input === false || $output === false || stream_copy_to_stream($input, $output, $maxBytes + 1) === false) {
         fail('The upload could not be received', 500);
     }
     fclose($input);
@@ -1055,7 +1057,7 @@ function handle_save(string $root, string $folder): void
             $code = (int) $_FILES['project']['error'];
             fail(upload_error_message($code, 'The project'), in_array($code, [UPLOAD_ERR_INI_SIZE, UPLOAD_ERR_FORM_SIZE], true) ? 413 : 400);
         }
-        $receivedPath = received_file((string) $_FILES['project']['tmp_name']);
+        $receivedPath = received_file((string) $_FILES['project']['tmp_name'], MAX_PROJECT_BYTES);
         if (!isset($_FILES['thumbnail'])) {
             fail('Shared project upload is missing its thumbnail', 400);
         }
@@ -1063,15 +1065,16 @@ function handle_save(string $root, string $folder): void
             $code = (int) $_FILES['thumbnail']['error'];
             fail(upload_error_message($code, 'The thumbnail'), in_array($code, [UPLOAD_ERR_INI_SIZE, UPLOAD_ERR_FORM_SIZE], true) ? 413 : 400);
         }
-        $thumbnailBytes = (string) file_get_contents($_FILES['thumbnail']['tmp_name']);
-        if (strlen($thumbnailBytes) > MAX_THUMBNAIL_BYTES) {
+        // Checked where it lies, before it is read into memory.
+        if (file_size_of((string) $_FILES['thumbnail']['tmp_name']) > MAX_THUMBNAIL_BYTES) {
             fail('Shared project thumbnail exceeds the 5 MB size limit', 413);
         }
+        $thumbnailBytes = (string) file_get_contents($_FILES['thumbnail']['tmp_name']);
         if (!is_png($thumbnailBytes)) {
             fail('Shared project thumbnail must be a PNG image', 400);
         }
     } else {
-        $receivedPath = received_file(null);
+        $receivedPath = received_file(null, MAX_PROJECT_BYTES);
     }
     $receivedBytes = file_size_of($receivedPath);
 
@@ -1237,7 +1240,7 @@ function handle_save_export(string $root, string $folder, string $requested): vo
         fail('That file type cannot be saved on the server', 400);
     }
     $declaredLength = (int) ($_SERVER['CONTENT_LENGTH'] ?? 0);
-    $receivedPath = received_file(null);
+    $receivedPath = received_file(null, MAX_PROJECT_BYTES);
     $receivedBytes = file_size_of($receivedPath);
     if ($declaredLength > 0 && $receivedBytes === 0) {
         fail('The upload was larger than this server accepts (post_max_size is ' . ini_get('post_max_size') . '). Raise post_max_size in php.ini.', 413);
@@ -1249,7 +1252,11 @@ function handle_save_export(string $root, string $folder, string $requested): vo
         fail('The file exceeds the shared storage size limit', 413);
     }
     $extension = strtolower((string) pathinfo($fileName, PATHINFO_EXTENSION));
-    // An SVG is read whole, it is checked tag by tag; every other kind only needs its first bytes.
+    // An SVG is read whole, it is checked tag by tag; every other kind only needs its first bytes. One too large
+    // to be read within memory_limit gets an answer instead of a failed request.
+    if ($extension === 'svg' && $receivedBytes > MAX_SVG_EXPORT_BYTES) {
+        fail('The SVG exceeds the 32 MB size limit for drawings', 413);
+    }
     $checked = $extension === 'svg' ? (string) file_get_contents($receivedPath) : file_head($receivedPath);
     if (!export_bytes_acceptable($extension, $checked)) {
         fail('That is not a ' . strtoupper($extension) . ' file layerling would write', 400);
@@ -1314,7 +1321,8 @@ function handle_save_settings(string $root, string $requested): void
         fail('Shared projects only accept same-origin saves', 403);
     }
     $filePath = settings_path($root, $requested);
-    $text = (string) file_get_contents('php://input');
+    // One byte more than the limit at most: enough to tell it is too large.
+    $text = (string) file_get_contents('php://input', false, null, 0, MAX_SETTINGS_BYTES + 1);
     if (strlen($text) > MAX_SETTINGS_BYTES) {
         fail('The settings are too large', 413);
     }

@@ -121,6 +121,16 @@ describe("the matching", () => {
     expect(search("hoehe", false)).toEqual([]);
   });
 
+  it("takes American and British spellings for each other (Discussion #2210)", () => {
+    const british = core.prepare([
+      { c: "Selecting", h: "The object list", u: "/guide/select.html#list", t: "The colour dot selects every visible shape of that colour. Greyed names are centred, 2 millimetres in." },
+    ]);
+    const urls = (query: string) => core.search(british, query).map((hit) => hit.entry.u);
+    for (const query of ["select color", "color", '"color dot"', "grayed", "centered", "millimeter"]) expect(urls(query)).toEqual(["/guide/select.html#list"]);
+    expect(core.search(prepared, "center").map((hit) => hit.entry.u)).toEqual(["/guide/selecting.html#align"]);
+    expect(core.ranges(core.fold("Colour"), "color")).toEqual([{ at: 0, len: 6 }]);
+  });
+
   it("finds a part of a word", () => {
     expect(find("palet")).toEqual(["/guide/shapes.html"]);
   });

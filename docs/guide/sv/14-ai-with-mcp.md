@@ -1,15 +1,15 @@
 ---
 title: Bygga med en AI (MCP)
-summary: Hur en AI-assistent som Gemini, Claude eller Codex skapar och ändrar former, grupperar dem och tar bilder av vyn i din öppna redigerare.
+summary: Hur en AI-assistent som Antigravity, Claude eller Codex skapar och ändrar former, grupperar dem och tar bilder av vyn i din öppna redigerare.
 ---
 
-layerling skickar med en MCP-server. MCP är en standard som låter en AI-assistent använda verktyg i andra program. Med den ser en AI-klient som Gemini, Claude eller Codex en öppen redigerarflik och arbetar i den: den skapar former, ändrar mått, grupperar, skär ut, rundar av kanter, läser av scenen och tar bilder av vyn. Du beskriver delen, AI:n bygger den, du ser på och kan kliva in när som helst.
+layerling skickar med en MCP-server. MCP är en standard som låter en AI-assistent använda verktyg i andra program. Med den ser en AI-klient som Antigravity, Claude eller Codex en öppen redigerarflik och arbetar i den: den skapar former, ändrar mått, grupperar, skär ut, rundar av kanter, läser av scenen och tar bilder av vyn. Du beskriver delen, AI:n bygger den, du ser på och kan kliva in när som helst.
 
 Bryggan mellan AI-klient och redigerare körs **lokalt på din dator**. Tänk dock på att det AI:n läser – alltså scenen och bilderna av vyn – skickas till leverantören av din AI-klient, precis som all annan indata där.
 
 > **Viktigt:** MCP-bryggan finns i utvecklingsservern som du själv startar på din dator. På layerling.com och i installationer med statisk hosting är den avstängd. En kopia som du driftar själv, till exempel Docker-avbildningen på en NAS, kan slå på den med en åtkomsttoken; se ”En kopia på en NAS eller server” nedan.
 
-> **Enklast: fråga din AI.** Ge din AI-assistent adressen till det här projektet, `https://github.com/henmedia/layerling`, och skriv: ”Jag vill bygga 3D-modeller med dig i layerling via dess MCP-server. Ställ in allt på min dator, tack.” Den laddar ner och installerar layerling, ansluter sig själv till MCP-servern och säger till när allt är klart. Det kräver en AI som kan arbeta på din dator, som fliken Code i Claude-appen, Claude Code, Codex, Antigravity, Gemini CLI eller Grok Build; en chatt i webbläsaren kan inte installera något. Om det inte fungerar följer du stegen nedan.
+> **Enklast: fråga din AI.** Ge din AI-assistent adressen till det här projektet, `https://github.com/henmedia/layerling`, och skriv: ”Jag vill bygga 3D-modeller med dig i layerling via dess MCP-server. Ställ in allt på min dator, tack.” Den laddar ner och installerar layerling, ansluter sig själv till MCP-servern och säger till när allt är klart. Det kräver en AI som kan arbeta på din dator, som fliken Code i Claude-appen, Claude Code, Codex, Antigravity eller Grok Build; en chatt i webbläsaren kan inte installera något. Om det inte fungerar följer du stegen nedan.
 
 ## Steg för steg för nybörjare
 
@@ -65,9 +65,9 @@ Claude Desktop läser inte projektfiler. Lägg in servern i dess egen konfigurat
 
 Kopiera skillen från `docs/skills/layerling-mcp-skill` till din Codex-mapp för skills, lägg in servern i din Codex-konfiguration med hjälp av `docs/mcp/codex-config.example.toml` och starta om Codex.
 
-### Gemini & Antigravity
+### Antigravity
 
-Antigravity hittar automatiskt arbetsytans skill i `.agents/skills/layerling-mcp-skill`. För Gemini CLI kopierar du skillen från `docs/skills/layerling-mcp-skill` till din globala mapp för skills (`~/.gemini/skills/`), lägger till servern i dina inställningar med `docs/mcp/gemini-config.example.json` och startar om klienten.
+Google Antigravity (appen, och `agy` på kommandoraden) hittar skillen i projektmappen under `.agents/skills/layerling-mcp-skill` av sig själv. Servern lägger du in i Antigravitys globala konfiguration, `~/.gemini/config/mcp_config.json` (i appen under Customizations › Installed › MCP Servers), med `docs/mcp/antigravity-config.example.json` som mall och den absoluta sökvägen till skriptet på din dator; en serverfil i projektmappen läser Antigravity inte. Starta sedan en ny konversation, och starta om Antigravity om verktygen inte syns. Gemini CLI fungerar sedan juni 2026 inte längre med privata Google-konton; Antigravity ersätter det.
 
 ### Grok Build
 

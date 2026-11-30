@@ -88,6 +88,23 @@ describe("splitting one compartment of a Gridfinity bin", () => {
     expect(updates).toEqual([{ gridfinityCompartmentSplits: [{ column: 0, row: 0, z: 2 }, { column: 2, row: 0, x: 2 }] }]);
   });
 
+  it("says the walls between the parts are dragged in the view only once the compartment is split, also when it can only be split across", () => {
+    const hint = "The dividers between the parts are moved by their grips in the view.";
+    expect(mount(bin).textContent).not.toContain(hint);
+    // A row's hint is the line after it: with both rows offered, only the last one, Split deep, says so.
+    const after = (panel: HTMLElement, name: string) => row(panel, name)!.nextElementSibling?.textContent ?? "";
+    const split = mount({ ...bin, gridfinityCompartmentSplits: [{ column: 0, row: 0, z: 2 }] });
+    expect(after(split, "Split deep")).toContain(hint);
+    expect(after(split, "Split across")).not.toContain(hint);
+    const across = mount({ ...bin, gridfinityCompartmentSplits: [{ column: 0, row: 0, x: 2 }] });
+    expect(after(across, "Split deep")).toContain(hint);
+    expect(after(across, "Split across")).not.toContain(hint);
+    // 3 rows deep leave 12.4 mm, too little for 2 parts: no Split deep row, the hint goes with Split across.
+    const shallow = mount({ ...bin, gridfinityCompartmentsZ: 3, gridfinityCompartmentSplits: [{ column: 0, row: 0, x: 2 }] });
+    expect(row(shallow, "Split deep")).toBeUndefined();
+    expect(after(shallow, "Split across")).toContain(hint);
+  });
+
   it("takes a compartment back to whole as no split at all", () => {
     const updates: Partial<WorkplaneShape>[] = [];
     const panel = mount({ ...bin, gridfinityCompartmentSplits: [{ column: 0, row: 0, x: 2 }] }, (patch) => updates.push(patch));

@@ -49,10 +49,11 @@ export const LAYERLING_VIDEOS = [
     url: "https://www.youtube.com/playlist?list=PLejZBz4L7CGQ",
   },
   {
-    title: "Tinkercad Too Basic? Fusion 360 Too Much? Meet Layerling for 3D Printing",
-    channel: "3D Jesus | 3D Printing & Design",
-    lang: "EN",
-    url: "https://youtu.be/kzV7fQ3rXhw",
+    // A whole playlist, so new videos in it arrive here without a release.
+    title: "LAYERLING TUTORIAL",
+    channel: "3D BOE",
+    lang: "DE",
+    url: "https://www.youtube.com/playlist?list=PLeO8WpNAyBw8",
   },
   {
     // A whole playlist, so new videos in it arrive here without a release.

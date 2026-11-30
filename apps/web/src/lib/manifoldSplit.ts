@@ -20,6 +20,7 @@ import {
   fromTongues,
   placeSplitConnectors,
   placeSplitDovetails,
+  uprightTongueAngle,
   plugHeight,
   splitMagnetPocket,
   splitPlaneFrame,
@@ -187,7 +188,7 @@ export type SplitConnectorPlan = {
    * The size a dovetail's tongues were given and whether they run across where lengthwise was asked, when the face had
    * no room for them as set (placeSplitDovetails, Discussion #2129); the split makes them so.
    */
-  dovetail?: { dovetailWidth: number; dovetailDepth: number; turned: boolean };
+  dovetail?: { dovetailWidth: number; dovetailDepth: number; turned: boolean; upright?: boolean };
   /** The lips instead (planSplitLips): each cut face's bore and how wide its ring is. */
   lips?: SplitLip[];
   tally: SplitConnectorTally;
@@ -547,7 +548,7 @@ function tongueBox(runtime: ManifoldToplevel, tongue: SplitTongue, position: num
  * sticking out. The tongue stands on its own half and needs only the face.
  */
 function planSplitDovetails(runtime: ManifoldToplevel, positive: ManifoldSolid, frame: SplitPlaneFrame, position: number, pieces: SectionRing[][], options: SplitConnectorOptions, created: Disposable[]): SplitConnectorPlan {
-  const found = placeSplitDovetails(pieces, options);
+  const found = placeSplitDovetails(pieces, options, uprightTongueAngle(frame));
   const placed = found;
   const measures = { ...options, dovetailWidth: found.dovetailWidth, dovetailDepth: found.dovetailDepth };
   let kept = placed.tongues;
@@ -570,7 +571,7 @@ function planSplitDovetails(runtime: ManifoldToplevel, positive: ManifoldSolid, 
     position,
     points: [],
     tongues: kept,
-    dovetail: { dovetailWidth: found.dovetailWidth, dovetailDepth: found.dovetailDepth, turned: found.turned },
+    dovetail: { dovetailWidth: found.dovetailWidth, dovetailDepth: found.dovetailDepth, turned: found.turned, upright: found.upright },
     tally: { placed: kept.length, faces: placed.faces, tooSmall: placed.tooSmall, tooThin: placed.tongues.length - kept.length },
   };
 }

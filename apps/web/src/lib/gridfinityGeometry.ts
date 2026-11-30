@@ -122,7 +122,9 @@ import type { GridfinityCompartmentLabel, GridfinityCompartmentSplit, Gridfinity
  * whole one is from its 42 mm, against the grid and lined up with it, two to
  * each unit, so a bin on the half-size grid stands in the row or reaches from
  * the grid into it. Where two rows meet, a cell fills the corner; what is left of
- * the padding stays solid outside the row. The half-size grid and these cells
+ * the padding stays solid outside the row. With exactly 21 mm the row reaches
+ * the plate's side, which then takes the Swallowtail pockets and clip notches of
+ * a side without padding (Discussion #2236). The half-size grid and these cells
  * are not in the specification.
  *
  * A bin can overhang its grid on any side, out over a baseplate's padding to
@@ -145,22 +147,23 @@ import type { GridfinityCompartmentLabel, GridfinityCompartmentSplit, Gridfinity
  *
  * A baseplate can also stand on a 2.4 mm floor (Swallowtail, #1061), so plates
  * printed side by side click together: under the middle of each cell along a
- * side without padding the floor has half a dovetail pocket, 2 mm deep. Its
- * bottom 0.6 mm is a lip along its sides from where the key's slots begin, 2.5 mm
- * in, growing to 0.2 mm at its end; the seam is open. A printed key, two pocket
- * halves back to back with a slot into each end, smaller by the plate's clearance
- * on every side, is pressed into the pockets across a seam from below and held by
- * the lips. With Corner pockets only (Discussion #1859) only the first and last
- * cell of each side have a pocket. A plate fitted into an outline has none.
+ * side without padding, or whose half cells reach it (Discussion #2236), the
+ * floor has half a dovetail pocket, 2 mm deep. Its bottom 0.6 mm is a lip along
+ * its sides from where the key's slots begin, 2.5 mm in, growing to 0.2 mm at
+ * its end; the seam is open. A printed key, two pocket halves back to back with
+ * a slot into each end, smaller by the plate's clearance on every side, is
+ * pressed into the pockets across a seam from below and held by the lips. With
+ * Corner pockets only (Discussion #1859) only the first and last cell of each
+ * side have a pocket. A plate fitted into an outline has none.
  *
  * A baseplate can also have clip notches, for the wall clips of ostat's
  * Gridfinity Extended baseplates (Connector_Clip, size 10, tolerance 0.1), so
  * plates of either make join: at the middle of each cell along a side without
- * padding the rim is cut away 10.2 mm wide from 0.05 mm under where the
- * socket's wall turns upright, but for a wall 1 mm thick and 1.5 mm tall at the
- * plate's side. Two plates side by side leave a wall of 2 mm there, and the clip,
- * a piece of the rim with a slot for that wall, is pressed over it from above. A
- * plate fitted into an outline has none.
+ * padding, or whose half cells reach it, the rim is cut away 10.2 mm wide from
+ * 0.05 mm under where the socket's wall turns upright, but for a wall 1 mm thick
+ * and 1.5 mm tall at the plate's side. Two plates side by side leave a wall of
+ * 2 mm there, and the clip, a piece of the rim with a slot for that wall, is
+ * pressed over it from above. A plate fitted into an outline has none.
  *
  * The lip's top can be chamfered (#780) as the edge tool would: the chamfer
  * takes its size off the outer wall and off the slope a stacked bin's feet rest
@@ -1151,16 +1154,20 @@ function gridfinityPlanOf(shape: GridfinityShapeFields) {
       }
     }
   }
-  // A Swallowtail pocket at the middle of each cell's side on a side of the plate without padding (#1061).
+  // Half cells (Discussion #2078): not on an outline plate.
+  const halved = type === "baseplate" && !outline && shape.gridfinityHalfCells === true;
+  // A Swallowtail pocket at the middle of each cell's side on a side of the plate without padding (#1061), or whose row of
+  // half cells reaches it (Discussion #2236).
+  const joins = (side: GridfinityWall) => padding[side] === 0 || (halved && padding[side] === HALF_CELL);
   const sideMiddles: GridfinityPocket[] = [];
   // Clip notches at the same places, for ostat's wall clips: not on an outline plate either.
   const clipNotches = type === "baseplate" && !outline && shape.gridfinityClipNotches === true;
   if (swallowtail || clipNotches) {
     cells.forEach((c) => {
-      if (c.j === 0 && padding.back === 0) sideMiddles.push({ side: "back", x: c.x, z: -size.depth / 2 });
-      if (c.j === count.z - 1 && padding.front === 0) sideMiddles.push({ side: "front", x: c.x, z: size.depth / 2 });
-      if (c.i === 0 && padding.left === 0) sideMiddles.push({ side: "left", x: -size.width / 2, z: c.z });
-      if (c.i === count.x - 1 && padding.right === 0) sideMiddles.push({ side: "right", x: size.width / 2, z: c.z });
+      if (c.j === 0 && joins("back")) sideMiddles.push({ side: "back", x: c.x, z: -size.depth / 2 });
+      if (c.j === count.z - 1 && joins("front")) sideMiddles.push({ side: "front", x: c.x, z: size.depth / 2 });
+      if (c.i === 0 && joins("left")) sideMiddles.push({ side: "left", x: -size.width / 2, z: c.z });
+      if (c.i === count.x - 1 && joins("right")) sideMiddles.push({ side: "right", x: size.width / 2, z: c.z });
     });
   }
   // Corner pockets only (Discussion #1859): only under the first and last cell of each side, whose x or z the pockets copy
@@ -1169,9 +1176,8 @@ function gridfinityPlanOf(shape: GridfinityShapeFields) {
   const pockets = !swallowtail ? [] : shape.gridfinitySwallowtailCorners !== true ? sideMiddles
     : sideMiddles.filter(({ side, x, z }) => ends.some((cell) => (side === "back" || side === "front" ? cell.x === x : cell.z === z)));
   const clips = clipNotches ? sideMiddles : [];
-  // Half cells (Discussion #2078): not on an outline plate either.
   const halfCells: GridfinityOutlinePoint[] = [];
-  if (type === "baseplate" && !outline && shape.gridfinityHalfCells === true) {
+  if (halved) {
     const grid = { left: centre.x - (count.x * pitch) / 2, right: centre.x + (count.x * pitch) / 2, back: centre.z - (count.z * pitch) / 2, front: centre.z + (count.z * pitch) / 2 };
     const row = { back: grid.back - HALF_CELL / 2, front: grid.front + HALF_CELL / 2, left: grid.left - HALF_CELL / 2, right: grid.right + HALF_CELL / 2 };
     const along = (from: number, units: number) => Array.from({ length: 2 * units }, (_, k) => from + HALF_CELL / 2 + k * HALF_CELL);
@@ -2649,10 +2655,24 @@ export function gridfinityDividerPositions(shape: GridfinityShapeFields, axis: G
   const length = insideLength(gridfinityPlan(shape), axis);
   const thickness = gridfinityDividerThickness(shape);
   const stored = axis === "x" ? shape.gridfinityDividerPositionsX : shape.gridfinityDividerPositionsZ;
-  if (!Array.isArray(stored) || stored.length !== n - 1 || !stored.every(Number.isFinite)) {
+  if (!movedPositionsFit(stored, n)) {
     const width = (length - (n - 1) * thickness) / n;
     return Array.from({ length: n - 1 }, (_, i) => (i + 1) * width + i * thickness + thickness / 2);
   }
+  return movedPositions(stored, length, thickness);
+}
+
+/** Whether a list of moved dividers or walls fits n compartments or parts: one fewer, all numbers. */
+function movedPositionsFit(stored: readonly number[] | undefined, n: number): stored is readonly number[] {
+  return Array.isArray(stored) && stored.length === n - 1 && stored.every(Number.isFinite);
+}
+
+/**
+ * Moved dividers or walls along a length as they are built: in order from its start, only pushed far enough from its
+ * ends and one another for every compartment between them to stay 6 mm wide.
+ */
+function movedPositions(stored: readonly number[], length: number, thickness: number) {
+  const n = stored.length + 1;
   const step = MIN_GRIDFINITY_COMPARTMENT + thickness;
   const positions: number[] = [];
   // Each within the room the walls leave it with all the others at their closest, and past the one before it;
@@ -2671,10 +2691,12 @@ export function gridfinityDividerPositions(shape: GridfinityShapeFields, axis: G
  * is, so the slider shows it and a range too narrow for a step keeps it. Null for a divider the bin does not have.
  */
 export function gridfinityDividerLimits(shape: GridfinityShapeFields, axis: GridfinityAxis, index: number) {
-  const positions = gridfinityDividerPositions(shape, axis);
+  return positionLimits(gridfinityDividerPositions(shape, axis), index, insideLength(gridfinityPlan(shape), axis), gridfinityDividerThickness(shape));
+}
+
+/** How far one of the dividers or walls along a length can be moved with the others where they are, as gridfinityDividerLimits gives it. */
+function positionLimits(positions: readonly number[], index: number, length: number, thickness: number) {
   if (!Number.isInteger(index) || index < 0 || index >= positions.length) return null;
-  const length = insideLength(gridfinityPlan(shape), axis);
-  const thickness = gridfinityDividerThickness(shape);
   const min = index === 0 ? MIN_GRIDFINITY_COMPARTMENT + thickness / 2 : positions[index - 1] + thickness + MIN_GRIDFINITY_COMPARTMENT;
   const max = index === positions.length - 1 ? length - MIN_GRIDFINITY_COMPARTMENT - thickness / 2 : positions[index + 1] - thickness - MIN_GRIDFINITY_COMPARTMENT;
   const position = positions[index];
@@ -2723,14 +2745,20 @@ export function gridfinityCompartments(shape: GridfinityShapeFields) {
   const cells: GridfinityCompartment[] = [];
   for (let row = 0; row < counts.z; row += 1) {
     for (let column = 0; column < counts.x; column += 1) {
-      const parts = splits.get(`${column},${row}`) ?? { x: 1, z: 1 };
-      // A compartment split further (#1799) is cut as its parts, each as wide as the others, with a divider between two.
-      const partSides = (from: number, to: number, n: number) => {
+      const split = splits.get(`${column},${row}`);
+      const parts = split ? { x: split.x, z: split.z } : { x: 1, z: 1 };
+      // A compartment split further (#1799) is cut as its parts, each as wide as the others, with a divider between two,
+      // unless its walls were moved and fit its parts.
+      const partSides = (from: number, to: number, n: number, moved: readonly number[] | undefined) => {
+        if (movedPositionsFit(moved, n)) {
+          const walls = movedPositions(moved, to - from, thickness).map((p) => from + p);
+          return Array.from({ length: n }, (_, i) => [i === 0 ? from : walls[i - 1] + thickness / 2, i === n - 1 ? to : walls[i] - thickness / 2] as const);
+        }
         const width = (to - from - (n - 1) * thickness) / n;
         return Array.from({ length: n }, (_, i) => [from + i * (width + thickness), from + i * (width + thickness) + width] as const);
       };
-      const xParts = partSides(across.from[column], across.to[column], parts.x);
-      const zParts = partSides(deep.from[row], deep.to[row], parts.z);
+      const xParts = partSides(across.from[column], across.to[column], parts.x, split?.positionsX);
+      const zParts = partSides(deep.from[row], deep.to[row], parts.z, split?.positionsZ);
       zParts.forEach(([z0, z1], partRow) => xParts.forEach(([x0, x1], partColumn) => {
         // Only the parts along the compartment's sides that are the bin's wall lie against the wall.
         const onWall = {
@@ -2755,11 +2783,11 @@ export function gridfinityCompartments(shape: GridfinityShapeFields) {
 }
 
 /**
- * How many parts each compartment split further (#1799) is built with, by "column,row": the first entry for a
- * compartment counts, one the bin does not have is left out, and each way it takes at most 6 parts and no more than leave
- * each 6 mm wide. With the bin's other compartments there are at most 40 in all; over that, the compartments are taken
- * from the back left row by row and the parts across are lowered first, then those deep, so a file or an MCP call over
- * it builds the same every time.
+ * How many parts each compartment split further (#1799) is built with, with its walls' places as kept, by "column,row":
+ * the first entry for a compartment counts, one the bin does not have is left out, and each way it takes at most 6
+ * parts and no more than leave each 6 mm wide. With the bin's other compartments there are at most 40 in all; over
+ * that, the compartments are taken from the back left row by row and the parts across are lowered first, then those
+ * deep, so a file or an MCP call over it builds the same every time.
  */
 function compartmentSplits(
   shape: GridfinityShapeFields,
@@ -2768,7 +2796,7 @@ function compartmentSplits(
   deep: { from: number[]; to: number[] },
   thickness: number,
 ) {
-  const built = new Map<string, { x: number; z: number }>();
+  const built = new Map<string, { x: number; z: number; positionsX?: number[]; positionsZ?: number[] }>();
   const stored = shape.gridfinityCompartmentSplits;
   if (!Array.isArray(stored) || stored.length === 0) return built;
   const wanted = new Map<string, GridfinityCompartmentSplit>();
@@ -2790,7 +2818,7 @@ function compartmentSplits(
       const z = along(split.z, Math.min(room(deep.to[row] - deep.from[row]), left));
       const x = along(split.x, Math.min(room(across.to[column] - across.from[column]), Math.floor(left / z)));
       if (x * z < 2) continue;
-      built.set(`${column},${row}`, { x, z });
+      built.set(`${column},${row}`, { x, z, positionsX: split.positionsX, positionsZ: split.positionsZ });
       total += x * z - 1;
     }
   }
@@ -2821,15 +2849,71 @@ export function gridfinityCompartmentPartsMax(shape: GridfinityShapeFields, colu
 
 /**
  * What a change of a compartment's parts writes (#1799): every other compartment's split as it is, this one's with the
- * new number along the axis, and none at all for one left whole, so a bin with no split saves as before.
+ * new number along the axis, its moved walls kept along an axis whose number of parts stays, and none at all for one
+ * left whole, so a bin with no split saves as before.
  */
 export function gridfinityCompartmentSplitPatch(shape: GridfinityShapeFields, column: number, row: number, axis: GridfinityAxis, count: number): Pick<GridfinityShapeFields, "gridfinityCompartmentSplits"> {
   const current = gridfinityCompartmentParts(shape, column, row);
   const next = { ...current, [axis]: Math.max(1, Math.round(count)) };
-  const rest = (shape.gridfinityCompartmentSplits ?? []).filter((split) => split.column !== column || split.row !== row);
-  const entry: GridfinityCompartmentSplit = { column, row, ...(next.x > 1 ? { x: next.x } : {}), ...(next.z > 1 ? { z: next.z } : {}) };
+  const stored = shape.gridfinityCompartmentSplits ?? [];
+  const own = stored.find((split) => split.column === column && split.row === row);
+  const rest = stored.filter((split) => split.column !== column || split.row !== row);
+  // Moved walls stay along an axis whose parts stay; a new number of parts puts them back evenly spaced.
+  const kept = (way: GridfinityAxis) => next[way] > 1 && next[way] === current[way];
+  const entry: GridfinityCompartmentSplit = { column, row, ...(next.x > 1 ? { x: next.x } : {}), ...(next.z > 1 ? { z: next.z } : {}), ...(own?.positionsX && kept("x") ? { positionsX: own.positionsX } : {}), ...(own?.positionsZ && kept("z") ? { positionsZ: own.positionsZ } : {}) };
   const all = (next.x > 1 || next.z > 1 ? [...rest, entry] : rest).sort((a, b) => a.row - b.row || a.column - b.column);
   return { gridfinityCompartmentSplits: all.length > 0 ? all : undefined };
+}
+
+/**
+ * A compartment's walls between its parts along an axis (#1799): each one's middle as it is built, in mm from the
+ * compartment's left or back face, with the compartment's length and the dividers' thickness; null for a compartment not
+ * split that way, or one the bin does not have.
+ */
+function compartmentWalls(shape: GridfinityShapeFields, column: number, row: number, axis: GridfinityAxis) {
+  const compartments = gridfinityCompartments(shape);
+  if (!compartments) return null;
+  const own = compartments.cells.filter((cell) => cell.column === column && cell.row === row);
+  if (own.length === 0 || own[0].parts[axis] < 2) return null;
+  const { thickness } = compartments;
+  const { start, end, walls } = gridfinityPartWalls(own, thickness, axis);
+  // Moved walls are read from their list, as the dividers' places are, so moving one leaves the others exactly as put.
+  const split = shape.gridfinityCompartmentSplits?.find((entry) => entry.column === column && entry.row === row);
+  const moved = axis === "x" ? split?.positionsX : split?.positionsZ;
+  const positions = movedPositionsFit(moved, own[0].parts[axis]) ? movedPositions(moved, end - start, thickness) : walls.map((wall) => wall - start);
+  return { positions, length: end - start, thickness };
+}
+
+/**
+ * A split compartment's sides and the middles of the walls between its parts along an axis, from its own parts (#1799):
+ * the parts along its back row or left column each begin half a divider past a wall.
+ */
+export function gridfinityPartWalls(own: readonly GridfinityCompartment[], thickness: number, axis: GridfinityAxis) {
+  const start = Math.min(...own.map((cell) => (axis === "x" ? cell.x0 : cell.z0)));
+  const end = Math.max(...own.map((cell) => (axis === "x" ? cell.x1 : cell.z1)));
+  const beyond = own.filter((cell) => (axis === "x" ? cell.part.row === 0 && cell.part.column > 0 : cell.part.column === 0 && cell.part.row > 0));
+  return { start, end, walls: beyond.map((cell) => (axis === "x" ? cell.x0 : cell.z0) - thickness / 2) };
+}
+
+/** Each wall's middle between a compartment's parts along an axis as it is built, in mm from its left or back face (#1799); none for one not split that way. */
+export function gridfinityPartPositions(shape: GridfinityShapeFields, column: number, row: number, axis: GridfinityAxis) {
+  return compartmentWalls(shape, column, row, axis)?.positions ?? [];
+}
+
+/**
+ * What moving one wall between a compartment's parts writes (#1799): its axis's whole list, the others where they are
+ * built and this one within the room they leave it, as gridfinityDividerPositionPatch does for the bin's dividers; the
+ * other compartments' splits as they are. Nothing for a wall the compartment does not have.
+ */
+export function gridfinityPartPositionPatch(shape: GridfinityShapeFields, column: number, row: number, axis: GridfinityAxis, index: number, value: number): Pick<GridfinityShapeFields, "gridfinityCompartmentSplits"> {
+  const walls = compartmentWalls(shape, column, row, axis);
+  const limits = walls && positionLimits(walls.positions, index, walls.length, walls.thickness);
+  if (!walls || !limits || !Number.isFinite(value)) return {};
+  const stored = shape.gridfinityCompartmentSplits ?? [];
+  // A compartment is built split only from its first entry.
+  const at = stored.findIndex((split) => split.column === column && split.row === row);
+  const positions = walls.positions.map((p, i) => (i === index ? clamp(value, limits.min, limits.max) : p));
+  return { gridfinityCompartmentSplits: stored.map((split, i) => (i !== at ? split : axis === "x" ? { ...split, positionsX: positions } : { ...split, positionsZ: positions })) };
 }
 
 /**
@@ -3295,8 +3379,9 @@ export function normalizeGridfinityCompartmentLabels(value: unknown): Gridfinity
 
 /**
  * Compartments split further from outside (#1799), a list of them: each with its compartment and its parts across and
- * deep where they are numbers, whole and at least 1; one with neither over 1 is left out, as is a second for the same
- * compartment. At most one for each compartment any count could give.
+ * deep where they are numbers, whole and at least 1, and its moved walls along an axis split that way as the bin's
+ * dividers are read; one with neither over 1 is left out, as is a second for the same compartment. At most one for each
+ * compartment any count could give.
  */
 export function normalizeGridfinityCompartmentSplits(value: unknown): GridfinityCompartmentSplit[] | undefined {
   if (!Array.isArray(value)) return undefined;
@@ -3304,7 +3389,7 @@ export function normalizeGridfinityCompartmentSplits(value: unknown): Gridfinity
   const splits: GridfinityCompartmentSplit[] = [];
   (value as unknown[]).forEach((entry) => {
     if (!entry || typeof entry !== "object") return;
-    const { column, row, x, z } = entry as Record<string, unknown>;
+    const { column, row, x, z, positionsX, positionsZ } = entry as Record<string, unknown>;
     if (!number(column) || !number(row)) return;
     const [c, r] = [Math.round(column), Math.round(row)];
     if (c < 0 || r < 0 || c > MAX_GRIDFINITY_DIVIDERS || r > MAX_GRIDFINITY_DIVIDERS) return;
@@ -3313,7 +3398,13 @@ export function normalizeGridfinityCompartmentSplits(value: unknown): Gridfinity
     const parts = (n: unknown) => (number(n) ? clamp(Math.round(n), 1, MAX_GRIDFINITY_COMPARTMENT_PARTS) : 1);
     const [px, pz] = [parts(x), parts(z)];
     if (px < 2 && pz < 2) return;
-    splits.push({ column: c, row: r, ...(px > 1 ? { x: px } : {}), ...(pz > 1 ? { z: pz } : {}) });
+    // Moved walls as the bin's dividers are read, at most one fewer than the most parts; none for an axis not split.
+    const walls = (list: unknown, n: number) => {
+      const positions = n > 1 ? normalizeGridfinityDividerPositions(list)?.slice(0, MAX_GRIDFINITY_COMPARTMENT_PARTS - 1) : undefined;
+      return positions && positions.length > 0 ? positions : undefined;
+    };
+    const [wx, wz] = [walls(positionsX, px), walls(positionsZ, pz)];
+    splits.push({ column: c, row: r, ...(px > 1 ? { x: px } : {}), ...(pz > 1 ? { z: pz } : {}), ...(wx ? { positionsX: wx } : {}), ...(wz ? { positionsZ: wz } : {}) });
   });
   return splits.slice(0, MAX_GRIDFINITY_COMPARTMENT_LABELS);
 }
@@ -3703,7 +3794,7 @@ export function gridfinityCompartmentLabelsEqual(a: readonly GridfinityCompartme
 export function gridfinityCompartmentSplitsEqual(a: readonly GridfinityCompartmentSplit[] | undefined, b: readonly GridfinityCompartmentSplit[] | undefined) {
   if (a === b) return true;
   if (!a || !b || a.length !== b.length) return false;
-  return a.every((split, i) => split.column === b[i].column && split.row === b[i].row && split.x === b[i].x && split.z === b[i].z);
+  return a.every((split, i) => split.column === b[i].column && split.row === b[i].row && split.x === b[i].x && split.z === b[i].z && gridfinityDividerPositionsEqual(split.positionsX, b[i].positionsX) && gridfinityDividerPositionsEqual(split.positionsZ, b[i].positionsZ));
 }
 
 /** Whether the bin has pieces joined to it, label shelves, finger scoops or dividers, or a side opened partly, or the plate is fitted into an outline or has Swallowtail pockets, clip notches or half cells in its padding: all need Manifold for the display mesh. */

@@ -55,7 +55,7 @@ layerling sits a step beyond Tinkercad towards Fusion 360: it is operated the sa
 
 It is not a full CAD package: there is no parametric timeline and no assemblies. And you can **run it yourself**: install it as an app (it then starts without internet), or host your own copy on Windows, a NAS or a home server – see [Getting Started](#getting-started).
 
-> **An AI can build along with you.** layerling ships an MCP server. An AI client such as Gemini, Claude or Codex sees an open
+> **An AI can build along with you.** layerling ships an MCP server. An AI client such as Antigravity, Claude or Codex sees an open
 > editor tab and works in it: add shapes, change measurements, group, cut, round edges, read the scene back, take pictures
 > of the viewport. You describe the part, the AI builds it, you watch it happen and step in whenever you want. This runs
 > locally, with nothing leaving the browser – see [layerling MCP Skill](#layerling-mcp-skill) for the setup.
@@ -111,7 +111,7 @@ It is not a full CAD package: there is no parametric timeline and no assemblies.
 - **Cookie cutter** – a wall and a flat rim round the outline of a sketch or an SVG, or of whatever a shape stands on, from one small window; the inside of an e or an a gets a wall of its own, held by bridges at the rim or by a plate over the whole outline, with small fillets so thin parts do not break off, and made lower it only presses a text into the dough instead of cutting it out. The outline is mirrored, so text and logos come out of the dough the right way round, and the wall runs up to a thin cutting edge. Wall thickness, cutting edge, height and rim are the sketch fill modes, so each can be changed afterwards.
 - **Flexi joints** – cut a flat body you drew yourself, a fish, a snake or a dragon, into links with a joint printed in place at every cut: an upright knuckle with 45° cones held in a socket of the next link, so the figure moves once printed, without support or assembly. Number of joints, clearance, swing and joint size can be set. Or the links fold up and down instead, like a flexi keychain: every cut becomes a flat hinge of knuckles with cones, across the body at half its height.
 - **Loft sketches** – two sketches or imported SVGs become one exact body, the outline of the lower one at the bottom and of the upper one at the top, with straight walls between them: a funnel, a square-to-round transition, or from two rings a tapered frame. Edit group opens the two sketches again.
-- **Split** – cut solids or holes in two with a plane; a hollowed body keeps its cavity. Turn the plane for an angled cut, drag its arrow, or lay it on any face with "Pick face". **Stretch** makes a body longer or shorter at the plane instead: the part beyond moves and the cut through the body fills the gap, so a downloaded case grows through its straight walls while its compartments and rounded corners keep their size. A group split without connectors becomes two groups that keep their parts. For a hollow part such as a long pipe, a lip joins the halves: a ring round the opening that goes into the other half, leaving the inside smooth.
+- **Split** – cut solids or holes in two with a plane; a hollowed body keeps its cavity. Turn the plane for an angled cut, drag its arrow, or lay it on any face with "Pick face". **Pieces** cuts into up to ten pieces of the same length at once, each cut with the connectors you set. **Stretch** makes a body longer or shorter at the plane instead: the part beyond moves and the cut through the body fills the gap, so a downloaded case grows through its straight walls while its compartments and rounded corners keep their size. A group split without connectors becomes two groups that keep their parts. For a hollow part such as a long pipe, a lip joins the halves: a ring round the opening that goes into the other half, leaving the inside smooth.
 
 ### Refining
 
@@ -124,7 +124,7 @@ It is not a full CAD package: there is no parametric timeline and no assemblies.
 - **Offset and cut out** – grow or shrink an exact body along all its faces by 0.01 to 10 mm, or only sideways so it keeps its height, for the clearance of a press fit or a snap joint, or cut one part out of another with a gap all round in one step, the part staying where it is.
 - **Punch** – cut the outline of one body straight through another, along X, Y or Z, wherever the punch stands in front of it: a teapot's silhouette through a sign, a logo through a lid. The punch stays to be moved and used again, a clearance lets a printed part pass through, and the opening is an exact sketch body.
 - **Check clearance** – before printing parts that should move, a hinge printed in place, a flexi toy, a lid in its box, check the selection or every visible object pair by pair: overlapping, touching, too tight or fine against a minimum gap you set, between layers or side by side; a click on a pair shows the spot. By @marcus040473.
-- **Surface texture** – lay a relief onto any body, for grip or for looks: grooves, knurling, honeycomb, bumps, Voronoi cells, bricks, knitting, rope, basket weave, carbon fibre, tree bark, wood grain, cracks, a picture as a height map, tiled or pressed on once, or text, around round bodies or flat along an axis. Up to six patterns go on one body, each on faces of its own: bricks round the walls and knurling on top. For a print in two colours, the pattern can also become a part of its own, in a colour of its own. By @marcus040473.
+- **Surface texture** – lay a relief onto any body, for grip or for looks: grooves, knurling, honeycomb, bumps, Voronoi cells, the contour lines or terraces of a map, bricks, wooden siding, knitting, rope, basket weave, carbon fibre, tree bark, wood grain, cracks, a picture as a height map, tiled or pressed on once, or text, around round bodies or flat along an axis. Up to six patterns go on one body, each on faces of its own: bricks round the walls and knurling on top. For a print in two colours, the pattern can also become a part of its own, in a colour of its own. By @marcus040473.
 - **Delete face** – click the faces of a fillet, a hole or a boss and delete them: the faces around them grow to close the gap, and the body stays exact for more fillets and the STEP export.
 - **Custom shapes** – keep bodies you need again and again at the top of the shape library and insert them into any design with a click or by dragging; in the browser, or with the shared store on the server for every device. "Back up all" takes them along.
 - **Hole pattern** – perforate a flat face of a body or the round wall of a cylinder, tube or bore (every hole pointing at the axis, the rows going all the way round): pick the face, choose round, square, rectangular, hexagonal or slot holes, set size, spacing, grid, staggered or a ring along the edge (by spacing or by number, a hole on every corner, one more in the middle of the face if you like), plain holes, counterbores or countersinks (with metric screw sizes) or a shape of your own from the scene (rivets, a diamond plate, raised or cut in), the margin to the edge and the depth (through the whole part or a set depth), and see the holes as a preview before creating them. They stay ordinary holes grouped with the body, so ungrouping frees them again.
@@ -181,7 +181,7 @@ Made by others, not by this project:
 - [Layerling CAD Videos](https://www.youtube.com/playlist?list=PLc09BHr_6nn8) – Printology (English). A playlist about layerling, so far with “I'm 100% In on Layerling - The Next Big Free CAD” and “Layerling Features That Blow Tinkercad Out Of The Water”.
 - [I Tried Layerling After Tinkercad… Is It REALLY Better?](https://youtu.be/5DpOxdoNwqs) – Maker Mates Studio 3D Printing (English). Someone coming from Tinkercad tries layerling and compares the two.
 - [Print by Layer](https://www.youtube.com/playlist?list=PLejZBz4L7CGQ) – Print N Repeat (English). A playlist about layerling, so far with “The EASIEST Way to Design Hinges in Layerling” and “The EASIEST Way to 3D Model Threads!”.
-- [Tinkercad Too Basic? Fusion 360 Too Much? Meet Layerling for 3D Printing](https://youtu.be/kzV7fQ3rXhw) – 3D Jesus | 3D Printing & Design (English). A first test of layerling without any manual: fillets and chamfers, hollowing, threads, sketches, revolved bodies, patterns, import and printer profiles.
+- [LAYERLING TUTORIAL](https://www.youtube.com/playlist?list=PLeO8WpNAyBw8) – 3D BOE (German). A playlist in German for getting started and for practice: the basics and hollowing, plus step-by-step projects such as boxes with lid, hinge and latch, bottles with screw caps, keychains, chess pieces and cookie cutters.
 - [Layerling en español | Del primer contacto al proyecto completo](https://www.youtube.com/playlist?list=PLVWA8wsStnyw) – Random Maker (Spanish). A playlist in Spanish, from a first look at layerling to complete projects: how it differs from Tinkercad, a point-by-point comparison and moving projects over.
 - [Proyectos en Layerling](https://www.youtube.com/playlist?list=PLTEdmvVC2bxs) – Fulcro 1900 (Spanish). A playlist of projects in layerling, so far with an introduction to layerling as a free tool more complete than Tinkercad, desk accessories (three models), a phone case, and a threaded rod, nut and screw.
 - [Layerling](https://www.youtube.com/playlist?list=PLQuXPoMXTnRQ) – Werkplaats Marc (Dutch). A playlist about layerling, so far with a first look for Tinkercad users (“Layerling - De Gratis Tussenstap van Tinkercad naar Fusion 360”) and a tutorial on sketches: tracing a photo, revolve and sweep along a path (“Schetsen Uitgelegd”).
@@ -218,7 +218,7 @@ running it, or download it and run it locally instead of piping it into PowerShe
 The one-liner above also leaves a shortcut named **“Start layerling”** on your desktop. Double-click it whenever you
 want to open layerling again – no PowerShell, no re-installing, no re-downloading, just the server starting and your
 browser opening on its own. It also **updates layerling first** (when the folder has no changes of your own) and opens the
-browser only once the server is really ready. If layerling is already running, it starts no second server and does not
+browser only once the server is really ready. Its window says what the update check found, for example “layerling is up to date - version 1.183.0”. If layerling is already running, it starts no second server and does not
 update underneath the running one - it just opens the page. Wanted layerling somewhere else, say on another drive? Run the script with
 the folder you want:
 
@@ -495,7 +495,7 @@ layerling includes a local MCP server for AI clients that support MCP tools. It 
 editor tab: list open editors, read the scene, create, update and select objects, group, cut and separate parts, list CAD
 edge ids, apply chamfer or fillet, hollow a body, inspect errors and capture viewport images.
 
-**The easiest way: ask your AI.** Give your AI assistant the address of this project, `https://github.com/henmedia/layerling`, and write: "I want to build 3D models with you in layerling through its MCP server. Please set everything up on my computer." It downloads and installs layerling, connects itself to the MCP server and tells you when it is ready. This needs an AI that can work on your computer, such as the Code tab of the Claude app, Claude Code, Codex, Antigravity, Gemini CLI or Grok Build; a chat in the browser cannot install anything. If it does not work, follow the steps below.
+**The easiest way: ask your AI.** Give your AI assistant the address of this project, `https://github.com/henmedia/layerling`, and write: "I want to build 3D models with you in layerling through its MCP server. Please set everything up on my computer." It downloads and installs layerling, connects itself to the MCP server and tells you when it is ready. This needs an AI that can work on your computer, such as the Code tab of the Claude app, Claude Code, Codex, Antigravity or Grok Build; a chat in the browser cannot install anything. If it does not work, follow the steps below.
 
 It works against a local development server. In production builds and static hosting the MCP route is disabled, unless the
 server switches it on with an access token ([see below](#letting-an-ai-client-reach-a-copy-on-a-nas-or-server)); on layerling.com it is always off.
@@ -554,25 +554,25 @@ as the template and replacing the script path with the absolute path on your mac
 Use $layerling-mcp-skill to list my open layerling editors and inspect the current scene.
 ```
 
-### Gemini & Antigravity
+### Antigravity
 
-For Antigravity, the repo ships a copy of the skill at `.agents/skills/layerling-mcp-skill`, which Antigravity discovers automatically. For Gemini CLI, copy the skill from `docs/skills/layerling-mcp-skill` into your global skills folder.
+Google Antigravity (the app, and `agy` on the command line) finds the copy of the skill in the repo at `.agents/skills/layerling-mcp-skill` by itself when you work in the layerling folder. To have it in every folder, copy the skill into Antigravity's global skills folder. Gemini CLI no longer works for personal Google accounts (free, AI Pro and Ultra) since 18 June 2026; Antigravity replaces it.
 
 Windows PowerShell:
 
 ```powershell
-New-Item -ItemType Directory -Force "$env:USERPROFILE\.gemini\skills" | Out-Null
-Copy-Item -Recurse -Force "docs\skills\layerling-mcp-skill" "$env:USERPROFILE\.gemini\skills\layerling-mcp-skill"
+New-Item -ItemType Directory -Force "$env:USERPROFILE\.gemini\config\skills" | Out-Null
+Copy-Item -Recurse -Force "docs\skills\layerling-mcp-skill" "$env:USERPROFILE\.gemini\config\skills\layerling-mcp-skill"
 ```
 
 macOS or Linux:
 
 ```bash
-mkdir -p ~/.gemini/skills
-cp -R docs/skills/layerling-mcp-skill ~/.gemini/skills/
+mkdir -p ~/.gemini/config/skills
+cp -R docs/skills/layerling-mcp-skill ~/.gemini/config/skills/
 ```
 
-Then add the server to your Gemini CLI `settings.json` or Antigravity `mcp_config.json`, using [`docs/mcp/gemini-config.example.json`](docs/mcp/gemini-config.example.json) as the template and replacing the script path with the absolute path on your machine. Restart the client and ask:
+Then add the server to Antigravity's global configuration `~/.gemini/config/mcp_config.json` (in the app: Customizations › Installed › MCP Servers), using [`docs/mcp/antigravity-config.example.json`](docs/mcp/antigravity-config.example.json) as the template and replacing the script path with the absolute path on your machine. Antigravity does not read a server file from the project folder. Start a new conversation (restart Antigravity if the tools do not show up) and ask:
 
 ```text
 Use the layerling MCP tools to list my open layerling editors and inspect the current scene.
@@ -588,7 +588,7 @@ If a user gave you this repository and asked you to set up layerling so that the
 
 1. Get layerling into a folder `layerling` in the user's home folder: clone `https://github.com/henmedia/layerling` and run `npm install` there. It needs Git and Node.js 22.18 or newer. On Windows, `scripts/windows-quickstart.ps1 -NoStart` installs both if they are missing, clones, installs and puts a "Start layerling" shortcut on the desktop; on a Mac, `LAYERLING_NO_START=1 sh scripts/mac-quickstart.sh` clones and installs, and names what is missing.
 2. Start layerling with `npm run dev` in that folder, as a process that keeps running in the background. It serves `http://127.0.0.1:3000/`, and you can only build while it runs.
-3. Register the MCP server in your own client: command `node`, argument the absolute path to `scripts/layerling-mcp-server.mjs`. Claude Code and Grok Build pick up the repo's `.mcp.json` when they work in the layerling folder; for Claude Desktop, Codex, Gemini CLI and Antigravity use the templates in `docs/mcp/` and the sections above.
+3. Register the MCP server in your own client: command `node`, argument the absolute path to `scripts/layerling-mcp-server.mjs`. Claude Code and Grok Build pick up the repo's `.mcp.json` when they work in the layerling folder; for Claude Desktop, Codex and Antigravity use the templates in `docs/mcp/` and the sections above. Antigravity reads MCP servers only from its global `~/.gemini/config/mcp_config.json`, so the path there must be absolute.
 4. Install the skill from `docs/skills/layerling-mcp-skill` where your client looks for skills. Claude Code (`.claude/skills`) and Antigravity (`.agents/skills`) find the copies in the repo by themselves.
 5. Restart your client if it loads MCP servers only at start, then call `layerling_list_editors`. When no editor is open, the first tool that needs one opens it in the browser.
 6. Tell the user that layerling is ready, that layerling has to be running whenever they want to build with you (the desktop shortcut or `npm run dev` starts it), and suggest a first part to build.

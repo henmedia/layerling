@@ -1,15 +1,15 @@
 ---
 title: Building with an AI (MCP)
-summary: How an AI assistant such as Gemini, Claude or Codex creates and changes shapes, groups them and takes pictures of the view in your open editor.
+summary: How an AI assistant such as Antigravity, Claude or Codex creates and changes shapes, groups them and takes pictures of the view in your open editor.
 ---
 
-layerling comes with an MCP server. MCP is a standard through which an AI assistant can use tools in other programs. With it an AI client such as Gemini, Claude or Codex sees an open editor tab and works in it: it creates shapes, changes dimensions, groups, cuts, rounds edges, reads out the scene and takes pictures of the view. You describe the part, the AI builds it, you watch and can step in at any moment.
+layerling comes with an MCP server. MCP is a standard through which an AI assistant can use tools in other programs. With it an AI client such as Antigravity, Claude or Codex sees an open editor tab and works in it: it creates shapes, changes dimensions, groups, cuts, rounds edges, reads out the scene and takes pictures of the view. You describe the part, the AI builds it, you watch and can step in at any moment.
 
 The bridge between AI client and editor runs **locally on your computer**. Keep in mind, though: what the AI reads, meaning the scene and the pictures of the view, goes to the provider of your AI client, like any other input there.
 
 > **Important:** The MCP bridge exists in the development server that you start yourself on your computer. On layerling.com and in installations with static hosting it is switched off. A copy you host yourself, such as the Docker image on a NAS, can switch it on with an access token; see "A copy on a NAS or server" below.
 
-> **The easiest way: ask your AI.** Give your AI assistant the address of this project, `https://github.com/henmedia/layerling`, and write: "I want to build 3D models with you in layerling through its MCP server. Please set everything up on my computer." It downloads and installs layerling, connects itself to the MCP server and tells you when it is ready. This needs an AI that can work on your computer, such as the Code tab of the Claude app, Claude Code, Codex, Antigravity, Gemini CLI or Grok Build; a chat in the browser cannot install anything. If it does not work, follow the steps below.
+> **The easiest way: ask your AI.** Give your AI assistant the address of this project, `https://github.com/henmedia/layerling`, and write: "I want to build 3D models with you in layerling through its MCP server. Please set everything up on my computer." It downloads and installs layerling, connects itself to the MCP server and tells you when it is ready. This needs an AI that can work on your computer, such as the Code tab of the Claude app, Claude Code, Codex, Antigravity or Grok Build; a chat in the browser cannot install anything. If it does not work, follow the steps below.
 
 ## Step by step for beginners
 
@@ -65,9 +65,9 @@ Claude Desktop does not read project files. Enter the server in its own configur
 
 Copy the skill from `docs/skills/layerling-mcp-skill` into your Codex skills folder, enter the server in your Codex configuration using `docs/mcp/codex-config.example.toml`, and restart Codex.
 
-### Gemini & Antigravity
+### Antigravity
 
-Antigravity auto-discovers the workspace skill in `.agents/skills/layerling-mcp-skill`. For Gemini CLI, copy the skill from `docs/skills/layerling-mcp-skill` into your global skills folder (`~/.gemini/skills/`), add the server to your settings using `docs/mcp/gemini-config.example.json`, and restart the client.
+Google Antigravity (the app, and `agy` on the command line) finds the skill in the project folder under `.agents/skills/layerling-mcp-skill` by itself. Enter the server in Antigravity's global configuration `~/.gemini/config/mcp_config.json` (in the app under Customizations › Installed › MCP Servers), using `docs/mcp/antigravity-config.example.json` as the template with the absolute path to the script on your computer; Antigravity does not read a server file from the project folder. Then start a new conversation, and restart Antigravity if the tools do not show up. Gemini CLI no longer works for personal Google accounts since June 2026; Antigravity replaces it.
 
 ### Grok Build
 

@@ -64,7 +64,8 @@ function mount(connectors: Partial<SplitConnectorOptions>, connectorPreview: Spl
 
 const text = (panel: HTMLElement) => panel.textContent ?? "";
 const kindButtons = (panel: HTMLElement) => [...panel.querySelectorAll<HTMLButtonElement>(".split-connector-control button")];
-const fieldLabels = (panel: HTMLElement) => [...panel.querySelectorAll(".split-panel .range-property-name")].map((label) => label.textContent);
+// The connectors' own fields: Pieces stands above them for every split (Discussion #2244).
+const fieldLabels = (panel: HTMLElement) => [...panel.querySelectorAll(".split-panel .range-property-name")].map((label) => label.textContent).filter((label) => label !== "Pieces");
 const summary = (panel: HTMLElement) => [...panel.querySelectorAll(".split-connector-summary span")].map((line) => line.textContent);
 const done = (tally: Partial<{ placed: number; faces: number; tooSmall: number; tooThin: number }>, holes = 0): SplitConnectorPreviewState => ({
   state: "done", tally: { placed: 0, faces: 1, tooSmall: 0, tooThin: 0, ...tally }, holes, points: [],
@@ -206,5 +207,37 @@ describe("the Split panel's connectors", () => {
     act(() => root?.unmount());
     const asSet = mount({ kind: "dovetail" }, { ...done({ placed: 1 }), dovetail: { dovetailWidth: 6, dovetailDepth: 4, turned: false } });
     expect(summary(asSet.panel)).toEqual(["Room for 1 on the cut face."]);
+  });
+
+  // Discussion #2244: a number of pieces, the planes spread evenly, so the plane's position is not used.
+  it("takes a number of pieces, and with more than two leaves the position alone and says why", () => {
+    const changes: number[] = [];
+    const render = (pieces: number, mode: "split" | "stretch" = "split") => act(() => {
+      root!.render(createElement(SplitPanel, {
+        axis: "y", rotation: [0, 0], position: 20, min: 0, max: 40, targetCount: 1, workspace: DEFAULT_WORKPLANE_WORKSPACE,
+        busy: false, error: null, picking: false, connectors: SPLIT_CONNECTOR_DEFAULTS, connectorPreview: { state: "idle" },
+        mode, pieces, onPiecesChange: (value: number) => changes.push(value),
+        onPickToggle: () => {}, onAxisChange: () => {}, onAlignToWorkplane: () => {}, onRotationChange: () => {},
+        onPositionChange: () => {}, onConnectorsChange: () => {}, onApply: () => {}, onCancel: () => {},
+      }));
+    });
+    const { panel } = mount({});
+    const labels = () => [...panel.querySelectorAll(".split-panel .range-property-name")].map((label) => label.textContent);
+    const position = () => panel.querySelector<HTMLInputElement>(".split-position-control input[type='text']")!;
+    render(2);
+    expect(labels()).toEqual(["Pieces"]);
+    expect(position().disabled).toBe(false);
+    expect(text(panel)).not.toContain("pieces of the same length");
+    render(4);
+    expect(position().disabled).toBe(true);
+    expect(panel.querySelector<HTMLInputElement>(".split-position-control input[type='range']")!.disabled).toBe(true);
+    expect(text(panel)).toContain("4 pieces of the same length along the plane's direction");
+    // The header and the target line no longer speak of two bodies.
+    expect(text(panel)).toContain("Set the direction, then cut into 4 pieces");
+    expect(text(panel)).toContain("becomes up to 4 closed meshes");
+    expect(text(panel)).not.toContain("create two bodies");
+    render(4, "stretch");
+    expect(labels()).not.toContain("Pieces");
+    expect(position().disabled).toBe(false);
   });
 });

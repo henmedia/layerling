@@ -7,7 +7,7 @@
  * anew while a handle is dragged.
  */
 
-/** The ids of the panel's fields (as in ShapeInspector): length is the depth, width the width. */
+/** The panel's fields: a size by the direction of the scene it runs in (length is along Y), the others by their ids in ShapeInspector. */
 export type LinkedFieldId = "length" | "width" | "height" | "positionX" | "positionY" | "positionZ" | "rotateX" | "rotateY" | "rotateZ";
 
 /** The user's axis in a handle's class (axis-x, axis-y, axis-z), if it has one. */
@@ -62,12 +62,32 @@ export function linkedCardOf(id: LinkedFieldId): "properties" | "position" | "ro
   return id.startsWith("position") ? "position" : id.startsWith("rotate") ? "rotation" : "properties";
 }
 
+/**
+ * Where a field is in the panel. A size is found by the direction of the scene it runs in now, which the panel writes
+ * on the row (Discussion #2245): a cylinder's Diameter runs along both sides of the plate, and on a body laid on its
+ * side the field called Height there is another of its own measures than the one it was standing.
+ */
+export function linkedFieldSelectors(id: LinkedFieldId): string[] {
+  return [id === "length" || id === "width" || id === "height" ? `.range-property[data-runs~="${id}"]` : `.range-property[data-property="${id}"]`];
+}
+
+/** The first of these fields that is in the panel now. */
+function linkedFieldElement(ids: readonly LinkedFieldId[]): HTMLElement | null {
+  for (const id of ids) {
+    for (const selector of linkedFieldSelectors(id)) {
+      const field = document.querySelector<HTMLElement>(selector);
+      if (field) return field;
+    }
+  }
+  return null;
+}
+
 /** The style rule that frames the fields, or the header of a folded card that holds one. */
 export function linkedFieldsRule(ids: readonly LinkedFieldId[]): string {
   if (!ids.length) return "";
   const cards = [...new Set(ids.map(linkedCardOf))];
   const selectors = [
-    ...ids.map((id) => `.range-property[data-property="${id}"]`),
+    ...new Set(ids.flatMap(linkedFieldSelectors)),
     ...cards.map((card) => `.property-card.collapsed > .property-card-header[data-linked-card="${card}"]`),
   ];
   return `${selectors.join(",\n")} { outline: 2px solid var(--linked-field-colour, #d56100); outline-offset: 4px; border-radius: 6px; }`;
@@ -86,7 +106,7 @@ function apply(scroll: boolean) {
   if (style.textContent !== rule) style.textContent = rule;
   if (!scroll || !ids.length) return;
   // Only when a handle is taken or a number opened, not while the pointer only passes over: the panel stays put then.
-  const field = document.querySelector<HTMLElement>(`.range-property[data-property="${ids[0]}"]`)
+  const field = linkedFieldElement(ids)
     ?? document.querySelector<HTMLElement>(`.property-card.collapsed > .property-card-header[data-linked-card="${linkedCardOf(ids[0])}"]`);
   field?.scrollIntoView({ block: "nearest", inline: "nearest" });
 }
@@ -97,4 +117,30 @@ export function setLinkedFields(layer: Layer, ids: readonly LinkedFieldId[], scr
   layers[layer] = [...ids];
   const changed = linkedFieldsShown().join(" ") !== before;
   if (changed || scroll) apply(scroll && ids.length > 0);
+}
+
+/** How far the pointer may travel, and how long it may stay down, for a press on a handle to count as a click. */
+export const HANDLE_CLICK_MAX_PX = 4;
+export const HANDLE_CLICK_MAX_MS = 500;
+
+/**
+ * Whether a press on a handle was a click and not a drag (Discussion #2231): it ended within a few pixels of where it
+ * started and soon enough.
+ */
+export function isHandleClick(down: { x: number; y: number; time: number }, up: { x: number; y: number; time: number }): boolean {
+  return Math.hypot(up.x - down.x, up.y - down.y) <= HANDLE_CLICK_MAX_PX && up.time - down.time <= HANDLE_CLICK_MAX_MS;
+}
+
+/**
+ * Puts the cursor into the first of these fields on the right, its number selected (Discussion #2231): a click on a
+ * handle hands the keys to that field, so the arrow keys (with Shift, Ctrl or Alt for other steps) change that value. Esc
+ * or a click in the view gives them back to the shape. A field of a folded card is not there: nothing happens then.
+ */
+export function focusLinkedField(ids: readonly LinkedFieldId[]): boolean {
+  if (typeof document === "undefined" || !ids.length) return false;
+  const input = linkedFieldElement(ids)?.querySelector<HTMLInputElement>(".range-value-control input");
+  if (!input || input.disabled) return false;
+  input.scrollIntoView({ block: "nearest", inline: "nearest" });
+  input.focus({ preventScroll: true });
+  return document.activeElement === input;
 }

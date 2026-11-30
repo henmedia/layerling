@@ -18016,48 +18016,275 @@ html[data-theme="dark"] .theme-check {
    nur gut 500 Pixel hoch, und die einspaltige Leiste (120 + 460 Pixel) lief
    unten aus dem Bild - samt dem Knopf, der eine eingeschaltete
    Schnittansicht anzeigt. */
-/* Verkleinert braucht die einspaltige Leiste seit dem Detailgrad 789 Pixel der Flaeche; bis 800 steht sie zweispaltig. */
-@container workplane (max-height: 800px) {
-  .camera-controls {
+/* Wann sie zweispaltig wird, haengt davon ab, wie lang die einspaltige Leiste ist (gemessen 29.11.2026, #2220, Flaeche
+   ab ihrer Oberkante, Leiste ab 120 px): mit den Messwerkzeugen bei Klein 760, Mittel 960, Gross 1160 px; stehen sie in
+   ihrer eigenen Leiste (Klasse without-measure-tools), fehlen drei Knoepfe und ein Rahmen: 665, 835, 1005 px. Bis 1035 px
+   Fensterhoehe (Mittel mit Messwerkzeugen bis 1125) ist sie auf 88 % verkleinert und braucht weniger (Mittel 859, Gross 1035; ohne Messwerkzeuge Klein 600,
+   Mittel 749, Gross 899; Klein mit ihnen 683). Jede Schwelle liegt rund zehn Pixel darueber. Vorher galten feste 800 und 1065 px, auch ohne Messwerkzeuge, und Mittel lief ab 1036 px Fensterhoehe
+   gut zehn Pixel unten heraus. Bei jedem neuen Knopf neu messen.
+   Die Regeln "mit Messwerkzeugen" nehmen die eigene Messleiste aus (:not(.measure-bar)): Sie ist selbst eine
+   .camera-controls ohne without-measure-tools und wog sonst schwerer als ihre einspaltige Regel (#2220, 1.182.0). */
+/* Jede Gruppe nimmt ganze Zeilen, zwei Knoepfe breit: Plus und Minus, Maßband und Winkellineal, Notiz und ihr Auge
+   bleiben so nebeneinander, und der Rahmen faellt mit der Gruppe zusammen. */
+/* Klein mit Messwerkzeugen, verkleinert */
+@media (max-height: 1035px) {
+@container workplane (max-height: 695px) {
+  html[data-toolbar-size="small"] .camera-controls:not(.without-measure-tools):not(.measure-bar) {
     display: grid;
     grid-template-columns: repeat(2, auto);
     transform: none;
   }
 
-  /* Jede Gruppe nimmt ganze Zeilen, zwei Knoepfe breit: Plus und Minus, Maßband und Winkellineal, Notiz und ihr Auge
-     bleiben so nebeneinander, und der Rahmen faellt mit der Gruppe zusammen. */
-  .camera-controls > .camera-group {
+  html[data-toolbar-size="small"] .camera-controls:not(.without-measure-tools):not(.measure-bar) > .camera-group {
     display: grid;
     grid-template-columns: repeat(2, auto);
     grid-column: 1 / -1;
     justify-content: start;
   }
 
-  .camera-controls > .camera-controls-handle {
+  html[data-toolbar-size="small"] .camera-controls:not(.without-measure-tools):not(.measure-bar) > .camera-controls-handle {
     grid-column: 1 / -1;
   }
 }
-
-/* At Large the column is a quarter taller, so it needs two columns from a taller
-   workplane on - 600 px was measured for Medium (#241). With the protractor (#1228)
-   and the detail level it needs 1045 px of the workplane at full size. */
-@container workplane (max-height: 1065px) {
-  html[data-toolbar-size="large"] .camera-controls {
+}
+/* Klein mit Messwerkzeugen, volle Groesse */
+@media (min-height: 1036px) {
+@container workplane (max-height: 770px) {
+  html[data-toolbar-size="small"] .camera-controls:not(.without-measure-tools):not(.measure-bar) {
     display: grid;
     grid-template-columns: repeat(2, auto);
     transform: none;
   }
 
-  html[data-toolbar-size="large"] .camera-controls > .camera-group {
+  html[data-toolbar-size="small"] .camera-controls:not(.without-measure-tools):not(.measure-bar) > .camera-group {
     display: grid;
     grid-template-columns: repeat(2, auto);
     grid-column: 1 / -1;
     justify-content: start;
   }
 
-  html[data-toolbar-size="large"] .camera-controls > .camera-controls-handle {
+  html[data-toolbar-size="small"] .camera-controls:not(.without-measure-tools):not(.measure-bar) > .camera-controls-handle {
     grid-column: 1 / -1;
   }
+}
+}
+/* Mittel mit Messwerkzeugen braucht ungeschrumpft 960 px Flaeche, die ein Fenster erst ab rund 1120 px hat: bis 1125 px
+   bleibt sie darum verkleinert, sonst sprang sie beim Hochziehen des Fensters von einer Spalte auf zwei und zurueck. */
+@media (min-height: 1036px) and (max-height: 1125px) {
+  html:not([data-toolbar-size]) .camera-controls:not(.without-measure-tools):not(.measure-bar) {
+    transform: scale(0.88);
+    transform-origin: top left;
+  }
+}
+/* Mittel mit Messwerkzeugen, verkleinert */
+@media (max-height: 1125px) {
+@container workplane (max-height: 870px) {
+  html:not([data-toolbar-size]) .camera-controls:not(.without-measure-tools):not(.measure-bar) {
+    display: grid;
+    grid-template-columns: repeat(2, auto);
+    transform: none;
+  }
+
+  html:not([data-toolbar-size]) .camera-controls:not(.without-measure-tools):not(.measure-bar) > .camera-group {
+    display: grid;
+    grid-template-columns: repeat(2, auto);
+    grid-column: 1 / -1;
+    justify-content: start;
+  }
+
+  html:not([data-toolbar-size]) .camera-controls:not(.without-measure-tools):not(.measure-bar) > .camera-controls-handle {
+    grid-column: 1 / -1;
+  }
+}
+}
+/* Mittel mit Messwerkzeugen, volle Groesse */
+@media (min-height: 1126px) {
+@container workplane (max-height: 970px) {
+  html:not([data-toolbar-size]) .camera-controls:not(.without-measure-tools):not(.measure-bar) {
+    display: grid;
+    grid-template-columns: repeat(2, auto);
+    transform: none;
+  }
+
+  html:not([data-toolbar-size]) .camera-controls:not(.without-measure-tools):not(.measure-bar) > .camera-group {
+    display: grid;
+    grid-template-columns: repeat(2, auto);
+    grid-column: 1 / -1;
+    justify-content: start;
+  }
+
+  html:not([data-toolbar-size]) .camera-controls:not(.without-measure-tools):not(.measure-bar) > .camera-controls-handle {
+    grid-column: 1 / -1;
+  }
+}
+}
+/* Gross mit Messwerkzeugen, verkleinert */
+@media (max-height: 1035px) {
+@container workplane (max-height: 1045px) {
+  html[data-toolbar-size="large"] .camera-controls:not(.without-measure-tools):not(.measure-bar) {
+    display: grid;
+    grid-template-columns: repeat(2, auto);
+    transform: none;
+  }
+
+  html[data-toolbar-size="large"] .camera-controls:not(.without-measure-tools):not(.measure-bar) > .camera-group {
+    display: grid;
+    grid-template-columns: repeat(2, auto);
+    grid-column: 1 / -1;
+    justify-content: start;
+  }
+
+  html[data-toolbar-size="large"] .camera-controls:not(.without-measure-tools):not(.measure-bar) > .camera-controls-handle {
+    grid-column: 1 / -1;
+  }
+}
+}
+/* Gross mit Messwerkzeugen, volle Groesse */
+@media (min-height: 1036px) {
+@container workplane (max-height: 1170px) {
+  html[data-toolbar-size="large"] .camera-controls:not(.without-measure-tools):not(.measure-bar) {
+    display: grid;
+    grid-template-columns: repeat(2, auto);
+    transform: none;
+  }
+
+  html[data-toolbar-size="large"] .camera-controls:not(.without-measure-tools):not(.measure-bar) > .camera-group {
+    display: grid;
+    grid-template-columns: repeat(2, auto);
+    grid-column: 1 / -1;
+    justify-content: start;
+  }
+
+  html[data-toolbar-size="large"] .camera-controls:not(.without-measure-tools):not(.measure-bar) > .camera-controls-handle {
+    grid-column: 1 / -1;
+  }
+}
+}
+/* Klein ohne Messwerkzeuge, verkleinert */
+@media (max-height: 1035px) {
+@container workplane (max-height: 610px) {
+  html[data-toolbar-size="small"] .camera-controls.without-measure-tools {
+    display: grid;
+    grid-template-columns: repeat(2, auto);
+    transform: none;
+  }
+
+  html[data-toolbar-size="small"] .camera-controls.without-measure-tools > .camera-group {
+    display: grid;
+    grid-template-columns: repeat(2, auto);
+    grid-column: 1 / -1;
+    justify-content: start;
+  }
+
+  html[data-toolbar-size="small"] .camera-controls.without-measure-tools > .camera-controls-handle {
+    grid-column: 1 / -1;
+  }
+}
+}
+/* Klein ohne Messwerkzeuge, volle Groesse */
+@media (min-height: 1036px) {
+@container workplane (max-height: 675px) {
+  html[data-toolbar-size="small"] .camera-controls.without-measure-tools {
+    display: grid;
+    grid-template-columns: repeat(2, auto);
+    transform: none;
+  }
+
+  html[data-toolbar-size="small"] .camera-controls.without-measure-tools > .camera-group {
+    display: grid;
+    grid-template-columns: repeat(2, auto);
+    grid-column: 1 / -1;
+    justify-content: start;
+  }
+
+  html[data-toolbar-size="small"] .camera-controls.without-measure-tools > .camera-controls-handle {
+    grid-column: 1 / -1;
+  }
+}
+}
+/* Mittel ohne Messwerkzeuge, verkleinert */
+@media (max-height: 1035px) {
+@container workplane (max-height: 760px) {
+  html:not([data-toolbar-size]) .camera-controls.without-measure-tools {
+    display: grid;
+    grid-template-columns: repeat(2, auto);
+    transform: none;
+  }
+
+  html:not([data-toolbar-size]) .camera-controls.without-measure-tools > .camera-group {
+    display: grid;
+    grid-template-columns: repeat(2, auto);
+    grid-column: 1 / -1;
+    justify-content: start;
+  }
+
+  html:not([data-toolbar-size]) .camera-controls.without-measure-tools > .camera-controls-handle {
+    grid-column: 1 / -1;
+  }
+}
+}
+/* Mittel ohne Messwerkzeuge, volle Groesse */
+@media (min-height: 1036px) {
+@container workplane (max-height: 845px) {
+  html:not([data-toolbar-size]) .camera-controls.without-measure-tools {
+    display: grid;
+    grid-template-columns: repeat(2, auto);
+    transform: none;
+  }
+
+  html:not([data-toolbar-size]) .camera-controls.without-measure-tools > .camera-group {
+    display: grid;
+    grid-template-columns: repeat(2, auto);
+    grid-column: 1 / -1;
+    justify-content: start;
+  }
+
+  html:not([data-toolbar-size]) .camera-controls.without-measure-tools > .camera-controls-handle {
+    grid-column: 1 / -1;
+  }
+}
+}
+/* Gross ohne Messwerkzeuge, verkleinert */
+@media (max-height: 1035px) {
+@container workplane (max-height: 910px) {
+  html[data-toolbar-size="large"] .camera-controls.without-measure-tools {
+    display: grid;
+    grid-template-columns: repeat(2, auto);
+    transform: none;
+  }
+
+  html[data-toolbar-size="large"] .camera-controls.without-measure-tools > .camera-group {
+    display: grid;
+    grid-template-columns: repeat(2, auto);
+    grid-column: 1 / -1;
+    justify-content: start;
+  }
+
+  html[data-toolbar-size="large"] .camera-controls.without-measure-tools > .camera-controls-handle {
+    grid-column: 1 / -1;
+  }
+}
+}
+/* Gross ohne Messwerkzeuge, volle Groesse */
+@media (min-height: 1036px) {
+@container workplane (max-height: 1015px) {
+  html[data-toolbar-size="large"] .camera-controls.without-measure-tools {
+    display: grid;
+    grid-template-columns: repeat(2, auto);
+    transform: none;
+  }
+
+  html[data-toolbar-size="large"] .camera-controls.without-measure-tools > .camera-group {
+    display: grid;
+    grid-template-columns: repeat(2, auto);
+    grid-column: 1 / -1;
+    justify-content: start;
+  }
+
+  html[data-toolbar-size="large"] .camera-controls.without-measure-tools > .camera-controls-handle {
+    grid-column: 1 / -1;
+  }
+}
 }
 
 /* ==========================================================================
@@ -19018,6 +19245,46 @@ html[data-theme="dark"] .export-holes-only-warning svg {
   opacity: 0.9;
   overflow-wrap: anywhere;
   user-select: text;
+}
+
+/* Delete the history from the note itself, and the question before it does. */
+.unsaved-design-banner .unsaved-design-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px solid rgba(255, 255, 255, 0.35);
+}
+
+.unsaved-design-banner .unsaved-design-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.unsaved-design-banner .unsaved-design-buttons button {
+  min-height: 30px;
+  padding: 4px 12px;
+  color: #8f1522;
+  font: inherit;
+  font-weight: 600;
+  background: #fff;
+  border: 1px solid #fff;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.unsaved-design-banner .unsaved-design-buttons button.danger {
+  color: #fff;
+  background: #7d101c;
+  border-color: #fff;
+}
+
+.unsaved-design-banner .unsaved-design-buttons button:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
 }
 
 .open-group-banner {
@@ -21742,6 +22009,24 @@ html[data-theme="dark"] .plate-bar-per-row {
 
 .export-color-similar {
   margin-top: 8px;
+}
+
+.export-color-combine {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+  font-size: 12px;
+}
+
+.export-color-combine select {
+  font-variant-numeric: tabular-nums;
+}
+
+.export-color-combine button:disabled {
+  opacity: 0.5;
+  cursor: default;
 }
 
 html[data-theme="dark"] .plate-bar {

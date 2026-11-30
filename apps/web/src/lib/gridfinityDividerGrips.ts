@@ -1,13 +1,13 @@
-import { gridfinityCompartments, gridfinityDividerPositionPatch, gridfinityDividerPositions, gridfinityDividerPositionsEqual, gridfinityPlan, type GridfinityAxis, type GridfinityShapeFields } from "@/lib/gridfinityGeometry";
+import { gridfinityCompartments, gridfinityDividerPositionPatch, gridfinityDividerPositions, gridfinityDividerPositionsEqual, gridfinityPartPositionPatch, gridfinityPartPositions, gridfinityPartWalls, gridfinityPlan, type GridfinityAxis, type GridfinityShapeFields } from "@/lib/gridfinityGeometry";
 import { bodyLocked } from "@/lib/shapeLock";
 import { shapeOverallFootprintDimensions } from "@/lib/workplaneShapes";
 import type { WorkplaneShape } from "@/types/layerling";
 
 /**
  * A Gridfinity bin's dividers dragged in the view (Discussion #1799), as Hollow's dividers by hand are: a grip on each
- * divider from wall to wall, and every compartment's size between the faces round it. The walls between the parts of a
- * split compartment stay evenly spaced, so they are drawn and measured but have no grip. All in the bin's own frame:
- * x across and z deep from the middle, y up from the bottom of its feet.
+ * divider from wall to wall and on each wall between the parts of a split compartment, and every compartment's size
+ * between the faces round it. All in the bin's own frame: x across and z deep from the middle, y up from the bottom of
+ * its feet.
  */
 
 type FlatPoint = { x: number; z: number };
@@ -15,12 +15,18 @@ type FlatPoint = { x: number; z: number };
 /** One divider from wall to wall: where it runs, its place as the Position field shows it, and where its grip stands. */
 type GridfinityDividerGrip = { axis: GridfinityAxis; index: number; position: number; from: FlatPoint; to: FlatPoint; grip: FlatPoint };
 
+/** One wall between the parts of a split compartment: as a divider's, with its place from the compartment's left or back face, and its compartment. */
+type GridfinityPartGrip = GridfinityDividerGrip & { compartment: GridfinityCompartmentAt };
+
+/** A compartment by its column and row. */
+export type GridfinityCompartmentAt = { column: number; row: number };
+
 type GridfinityDividerGrips = {
   /** The dividers' top, where the grips stand: lower than the bin's when the dividers are set lower (#1560). */
   top: number;
   dividers: GridfinityDividerGrip[];
   /** The walls between the parts of the compartments split further. */
-  parts: { from: FlatPoint; to: FlatPoint }[];
+  parts: GridfinityPartGrip[];
   compartments: { width: number; depth: number; centre: FlatPoint }[];
 };
 
@@ -68,8 +74,9 @@ function gripsOf(fields: GridfinityShapeFields): GridfinityDividerGrips | null {
   const { x0: left, z0: back } = cells[0];
   const { x1: right, z1: front } = cells[cells.length - 1];
 
-  // The walls between parts: one between each two parts of a compartment, across all of it.
-  const parts: { from: FlatPoint; to: FlatPoint }[] = [];
+  // The walls between parts: one between each two parts of a compartment, across all of it, its grip clear of the
+  // compartment's walls the other way.
+  const parts: GridfinityPartGrip[] = [];
   const split = new Map<string, typeof cells>();
   for (const cell of cells) {
     if (cell.parts.x === 1 && cell.parts.z === 1) continue;
@@ -79,12 +86,14 @@ function gripsOf(fields: GridfinityShapeFields): GridfinityDividerGrips | null {
     else split.set(key, [cell]);
   }
   split.forEach((own) => {
-    const x0 = Math.min(...own.map((cell) => cell.x0));
-    const x1 = Math.max(...own.map((cell) => cell.x1));
-    const z0 = Math.min(...own.map((cell) => cell.z0));
-    const z1 = Math.max(...own.map((cell) => cell.z1));
-    own.filter((cell) => cell.part.row === 0 && cell.part.column > 0).forEach((cell) => parts.push({ from: { x: cell.x0 - thickness / 2, z: z0 }, to: { x: cell.x0 - thickness / 2, z: z1 } }));
-    own.filter((cell) => cell.part.column === 0 && cell.part.row > 0).forEach((cell) => parts.push({ from: { x: x0, z: cell.z0 - thickness / 2 }, to: { x: x1, z: cell.z0 - thickness / 2 } }));
+    const { start: x0, end: x1, walls: across } = gridfinityPartWalls(own, thickness, "x");
+    const { start: z0, end: z1, walls: deep } = gridfinityPartWalls(own, thickness, "z");
+    const compartment = { column: own[0].column, row: own[0].row };
+    // gripAlong sorts what it is given: a copy each way, the same for every wall that way.
+    const acrossGrip = gripAlong(z0, z1, [...deep], thickness);
+    const deepGrip = gripAlong(x0, x1, [...across], thickness);
+    across.forEach((x, index) => parts.push({ axis: "x", compartment, index, position: x - x0, from: { x, z: z0 }, to: { x, z: z1 }, grip: { x, z: acrossGrip } }));
+    deep.forEach((z, index) => parts.push({ axis: "z", compartment, index, position: z - z0, from: { x: x0, z }, to: { x: x1, z }, grip: { x: deepGrip, z } }));
   });
 
   // What meets a divider: every divider the other way, and every wall between parts that ends on it.
@@ -103,7 +112,7 @@ function gripsOf(fields: GridfinityShapeFields): GridfinityDividerGrips | null {
   return {
     top: compartments.top,
     dividers: dividers.map((divider) => ({ ...divider, from: moved(divider.from), to: moved(divider.to), grip: moved(divider.grip) })),
-    parts: parts.map((part) => ({ from: moved(part.from), to: moved(part.to) })),
+    parts: parts.map((part) => ({ ...part, from: moved(part.from), to: moved(part.to), grip: moved(part.grip) })),
     compartments: cells.map((cell) => ({ width: cell.x1 - cell.x0, depth: cell.z1 - cell.z0, centre: moved(cell.centre) })),
   };
 }
@@ -123,9 +132,37 @@ export function gridfinityDividerDragged(shape: WorkplaneShape, axis: Gridfinity
     return axis === "x" ? { gridfinityDividerPositionsX: kept } : { gridfinityDividerPositionsZ: kept };
   }
   const fields = fieldsOf(shape);
-  // In whole tenths, so a step lands on 32.3 and not on 32.300000000000004.
-  const tenths = Math.round(step * 10);
-  const patch = gridfinityDividerPositionPatch(fields, axis, index, (Math.round(((start.position + offset) * 10) / tenths) * tenths) / 10);
+  const patch = gridfinityDividerPositionPatch(fields, axis, index, stepped(start.position + offset, step));
   const next = axis === "x" ? patch.gridfinityDividerPositionsX : patch.gridfinityDividerPositionsZ;
   return next && Math.abs(next[index] - gridfinityDividerPositions(fields, axis)[index]) >= 1e-9 ? patch : null;
+}
+
+/** A place on steps of `step` from where it is measured, in whole tenths, so a step lands on 32.3 and not on 32.300000000000004. */
+function stepped(position: number, step: number) {
+  const tenths = Math.round(step * 10);
+  return (Math.round((position * 10) / tenths) * tenths) / 10;
+}
+
+/**
+ * What a wall between a compartment's parts dragged `offset` mm from `start` writes (#1799), as gridfinityDividerDragged
+ * does for a divider: its place on steps of `step` from the compartment's face, held 6 mm from its neighbours, or, back
+ * within half a step, the list its compartment had that way. Null while the bin already has that.
+ */
+export function gridfinityPartDragged(shape: WorkplaneShape, axis: GridfinityAxis, index: number, compartment: GridfinityCompartmentAt, start: GridfinityDividerStart, offset: number, step = GRIDFINITY_DIVIDER_DRAG_STEP): Pick<GridfinityShapeFields, "gridfinityCompartmentSplits"> | null {
+  const { column, row } = compartment;
+  const key = axis === "x" ? "positionsX" : "positionsZ";
+  const splits = shape.gridfinityCompartmentSplits ?? [];
+  // The split may be gone (the MCP) before the drag is ended.
+  const at = splits.findIndex((split) => split.column === column && split.row === row);
+  if (at < 0) return null;
+  if (Math.abs(offset) < step / 2) {
+    if (gridfinityDividerPositionsEqual(splits[at][key], start.kept)) return null;
+    const kept = start.kept && [...start.kept];
+    const back = axis === "x" ? { ...splits[at], positionsX: kept } : { ...splits[at], positionsZ: kept };
+    return { gridfinityCompartmentSplits: splits.map((split, i) => (i === at ? back : split)) };
+  }
+  const fields = fieldsOf(shape);
+  const patch = gridfinityPartPositionPatch(fields, column, row, axis, index, stepped(start.position + offset, step));
+  const next = patch.gridfinityCompartmentSplits?.[at][key];
+  return next && Math.abs(next[index] - gridfinityPartPositions(fields, column, row, axis)[index]) >= 1e-9 ? patch : null;
 }

@@ -26,6 +26,12 @@ Más información: [Tus diseños, tu copia de seguridad](chapter:files-and-savin
 
 Más información: [Versiones anteriores](chapter:files-and-saving#versiones-anteriores)
 
+### ¿Qué ZIP de copia de seguridad tengo que guardar?
+
+Cada ZIP de {{ui:dashboard.backupAll}} contiene todos los diseños de este navegador en ese momento, con sus carpetas y tus formas propias, así que el más reciente basta para recuperarlo todo. Los ZIP más antiguos solo hacen falta para un diseño que hayas borrado desde entonces o para un estado anterior de un diseño. Guardar los últimos y uno por mes es más que suficiente.
+
+Más información: [Hacer copias de seguridad y compartir](chapter:files-and-saving#backing-up-and-passing-on)
+
 ### ¿Cómo llevo un diseño a otro ordenador o navegador?
 
 Guárdalo como archivo .lyl desde la ventana de exportación y abre ese archivo en el otro ordenador desde la página de inicio. Para todos los diseños a la vez, usa {{ui:dashboard.backupAll}} aquí y {{ui:dashboard.restoreBackup}} allí; los diseños que ya estén no se añaden dos veces.
@@ -78,15 +84,21 @@ Más información: [Actualizaciones](chapter:offline-and-install#actualizaciones
 
 ### ¿Qué navegadores y tabletas funcionan?
 
-Chrome, Edge, Firefox y Safari, en un ordenador, una tableta o un teléfono; la vista 3D necesita WebGL. Algunas cosas solo las pueden hacer Chrome y Edge: escribir en tus propios archivos y carpetas, la carpeta de copias de seguridad y abrir archivos .lyl con un doble clic. En una tableta, un dedo hace lo mismo que el botón izquierdo del ratón.
+Chrome, Edge, Firefox y Safari, en un ordenador, una tableta o un teléfono; la vista 3D necesita WebGL. Algunas cosas solo las pueden hacer Chrome y Edge: escribir en tus propios archivos y carpetas, la carpeta de copias de seguridad y abrir archivos .lyl con un doble clic. En una tableta, un dedo hace lo mismo que el botón izquierdo del ratón. Brave también puede escribir en tus archivos y en la carpeta de copias si abres `brave://flags`, pones **File System Access API** en Enabled y reinicias Brave; ahí viene desactivado de entrada.
 
 Más información: [Dedos y lápiz](chapter:tablet-and-touch#dedos-y-lapiz)
+
+### ¿Por qué mi barra de vista está en dos columnas?
+
+Porque la vista 3D no es lo bastante alta para una sola columna; en dos, ningún botón queda bajo el borde inferior. Los controles más grandes ({{ui:workspace.toolbarSize}}) necesitan más altura: en una columna la barra pide una ventana del navegador de unos 1030 px de alto con controles medianos y unos 1430 px con grandes. Con {{ui:workspace.measureBar}} activado, la barra tiene tres botones menos y queda en una columna ya desde unos 920 px (medianos) o 1270 px (grandes).
+
+Más información: [La barra de vista](chapter:view-and-workplane#the-view-bar)
 
 ## IA
 
 ### ¿Cuál es la forma más fácil de configurar una IA?
 
-Dale a una IA que pueda trabajar en tu ordenador la dirección `https://github.com/henmedia/layerling` y pídele que instale y configure para ti layerling con su servidor MCP. Necesita un programa como la pestaña Code de la aplicación de Claude, Claude Code, Codex, Antigravity, Gemini CLI o Grok Build. Para Windows y Mac, la guía tiene además los pasos uno por uno.
+Dale a una IA que pueda trabajar en tu ordenador la dirección `https://github.com/henmedia/layerling` y pídele que instale y configure para ti layerling con su servidor MCP. Necesita un programa como la pestaña Code de la aplicación de Claude, Claude Code, Codex, Antigravity o Grok Build. Para Windows y Mac, la guía tiene además los pasos uno por uno.
 
 Más información: [Paso a paso para principiantes](chapter:ai-with-mcp#paso-a-paso-para-principiantes)
 
@@ -104,13 +116,19 @@ Más información: [Configuración](chapter:ai-with-mcp#configuracion)
 
 ### ¿Qué IA sirve y cuánto cuesta?
 
-Cualquier programa que hable MCP; la guía describe Claude, Codex, Gemini, Antigravity y Grok Build. Un chat en una web o en una app del móvil no llega a layerling, porque no puede iniciar nada en tu ordenador. layerling no cuesta nada. Lo que cueste la IA depende de su proveedor: la pestaña Code de la aplicación de Claude, por ejemplo, forma parte de los planes de pago de Claude.
+Cualquier programa que hable MCP; la guía describe Claude, Codex, Antigravity y Grok Build. Un chat en una web o en una app del móvil no llega a layerling, porque no puede iniciar nada en tu ordenador. layerling no cuesta nada. Lo que cueste la IA depende de su proveedor: la pestaña Code de la aplicación de Claude, por ejemplo, forma parte de los planes de pago de Claude.
 
 Más información: [Configuración](chapter:ai-with-mcp#configuracion)
 
+### Gemini CLI ya no funciona: ¿y ahora qué?
+
+Desde junio de 2026, Google ya no deja usar Gemini CLI con cuentas personales. Usa en su lugar Google Antigravity, la aplicación o su herramienta de línea de comandos `agy`: encuentra por sí solo la skill de layerling en la carpeta del proyecto, y el servidor MCP va en su configuración global.
+
+Más información: [Antigravity](chapter:ai-with-mcp#antigravity)
+
 ### ¿Cómo se actualiza mi propia copia?
 
-Si la inicias con el acceso directo "Start layerling", descarga la versión más reciente cada vez que arranca, incluido el servidor MCP. Si se inició de otra forma, por ejemplo la IA con `npm run dev`, se queda como está: a partir de entonces inicíala con el acceso directo, o pide a la IA que actualice layerling (`git pull` y `npm install`) y lo vuelva a iniciar. Después reinicia también el cliente de IA para que vea las herramientas nuevas.
+Si la inicias con el acceso directo "Start layerling", descarga la versión más reciente cada vez que arranca, incluido el servidor MCP. Si se inició de otra forma, por ejemplo la IA con `npm run dev`, se queda como está: a partir de entonces inicíala con el acceso directo, o pide a la IA que actualice layerling (`git pull` y `npm install`) y lo vuelva a iniciar. Después reinicia también el cliente de IA para que vea las herramientas nuevas. Mientras layerling sigue en marcha, el acceso directo solo lo vuelve a abrir: cierra primero la ventana "layerling server". La ventana que abre el acceso directo dice si se actualizó o por qué se saltó la actualización, por ejemplo porque se cambiaron archivos de la carpeta. No necesitas el zip de las notas de la versión.
 
 Más información: [Configuración](chapter:ai-with-mcp#configuracion)
 
@@ -140,15 +158,27 @@ No cierres ni recargues la pestaña: tus últimos cambios solo están ahí. Prim
 
 Más información: [Tus diseños, tu copia de seguridad](chapter:files-and-saving#tus-disenos-tu-copia-de-seguridad)
 
+### El diseño no se guarda, aunque el almacenamiento está casi vacío. ¿Y ahora qué?
+
+Entonces el almacenamiento del navegador para layerling.com está dañado: rechaza cualquier escritura aunque haya sitio, y no sirve ni eliminar diseños ni actualizar. Pon primero tus diseños a salvo: este exportando como .lyl, los demás con {{ui:dashboard.backupAll}} en la página de inicio. Después elimina los datos del sitio layerling.com en la configuración del navegador (en Chrome en `chrome://settings/content/all`; esto incluye la app instalada), abre layerling de nuevo y recupéralo todo con {{ui:dashboard.restoreBackup}}. Si el mensaje vuelve, comprueba cuánto espacio libre queda en el disco.
+
+Más información: [Tus diseños, tu copia de seguridad](chapter:files-and-saving#tus-disenos-tu-copia-de-seguridad)
+
+### ¿Qué tamaño puede tener un diseño?
+
+No hay un único número; depende de dónde se guarde el diseño. En el navegador, el límite lo pone el navegador, no layerling: Chrome y Edge dejan a un sitio usar hasta el 60 % del disco, normalmente muchos gigabytes para todos tus diseños juntos. Un diseño, como .lyl o guardado de una pieza, puede ocupar hasta 512 MB comprimido y 1 GB descomprimido, y una malla importada hasta unos 3,3 millones de triángulos. Con almacenamiento en tu propio servidor, también 512 MB por diseño. Lo que más agranda un diseño suele ser su historial, porque cada paso guarda sus mallas.
+
+Más información: [Hacer copias de seguridad y compartir](chapter:files-and-saving#hacer-copias-de-seguridad-y-compartir)
+
 ### Mi diseño es demasiado grande para guardarlo. ¿Y ahora qué?
 
-Su historial y sus mallas ocupan juntos demasiado espacio. layerling ya lo ha intentado con menos pasos del historial antes de avisarte. Borra el historial en la vista del historial, simplifica las mallas importadas más pesadas o guarda un .lyl solo con el estado actual.
+Su historial y sus mallas ocupan juntos demasiado espacio. layerling ya lo ha intentado con menos pasos del historial antes de avisarte. Borra el historial en la vista del historial, simplifica las mallas importadas más pesadas o guarda un .lyl solo con el estado actual. El aviso rojo del editor tiene el botón {{ui:historyView.delete}}, así que no hace falta abrir la vista del historial para ello. Si el mensaje dice que un objeto es demasiado grande, una sola malla o un archivo importado supera lo que cabe en un archivo de proyecto: entonces el historial no es el obstáculo, y solo ayuda simplificar esa malla o quitar el objeto.
 
 Más información: [Hacer copias de seguridad y compartir](chapter:files-and-saving#hacer-copias-de-seguridad-y-compartir) y [Simplificar una malla importada](chapter:files-and-saving#simplificar-una-malla-importada)
 
 ### El navegador se ha quedado sin memoria. ¿Qué ayuda?
 
-Esto pasa con mallas de millones de triángulos, en las que un solo paso necesita más memoria de la que recibe una pestaña del navegador. Reduce los triángulos de las mallas importadas con {{ui:editor.tool.simplify}}, cierra otras pestañas y vuelve a intentarlo. Si ocurre al guardar, un historial más corto también ayuda.
+Esto pasa con mallas de millones de triángulos, en las que un solo paso necesita más memoria de la que recibe una pestaña del navegador. Reduce los triángulos de las mallas importadas con {{ui:editor.tool.simplify}}, cierra otras pestañas y vuelve a intentarlo. Si ocurre al guardar, un historial más corto también ayuda. El aviso rojo del editor ofrece {{ui:historyView.delete}} para ello.
 
 Más información: [Mallas grandes](chapter:files-and-saving#mallas-grandes)
 
@@ -192,7 +222,7 @@ Más información: [Comprobar la impresión](chapter:printing#comprobar-la-impre
 
 ### ¿Cómo importo bien un SVG?
 
-Un SVG entra como cuerpo de boceto, de 4 mm de alto, y sus puntos se pueden cambiar en el modo de boceto. Escribe la anchura en milímetros en la ventana de importación antes de importar; sin un número, conserva su propio tamaño. Los contornos que se cruzan consigo mismos no pueden convertirse en un sólido: se dejan fuera y se cuentan. Une en el programa de dibujo las partes que se solapan, cierra los contornos y vuelve a importar.
+Un SVG entra como cuerpo de boceto, de 4 mm de alto, y sus puntos se pueden cambiar en el modo de boceto. Escribe la anchura en milímetros en la ventana de importación antes de importar; sin un número, conserva su propio tamaño. Los contornos que se cruzan consigo mismos no pueden convertirse en un sólido: se dejan fuera y se cuentan. Une en el programa de dibujo las partes que se solapan, cierra los contornos y vuelve a importar. Si los contornos no se pueden construir como un cuerpo exacto, el SVG entra como malla y el editor lo dice: una malla no tiene ajustes de relleno ni {{ui:nameTag.makeLayers}}.
 
 Más información: [Importar](chapter:files-and-saving#importar)
 
@@ -248,6 +278,12 @@ Más información: [Mirar atrás: la vista del historial](chapter:select-and-arr
 
 Más información: [Colocar y ajustar formas](chapter:shapes#anadir-una-forma)
 
+### ¿Qué altura tiene un cuerpo hecho a partir de un boceto y cómo la cambio?
+
+No hay un paso aparte para estirar el contorno hacia arriba. {{ui:sketch.extrude}} solo indica en qué se convertirá el contorno, y {{ui:sketch.finishSketch}} crea entonces el cuerpo con 10 mm de altura. Selecciónalo y cambia {{ui:prop.height}} en sus propiedades, como con cualquier otra forma.
+
+Más información: [Convertirlo en un cuerpo](chapter:sketches#convertirlo-en-un-cuerpo)
+
 ## Impresión y exportación
 
 ### STL, 3MF, OBJ o STEP: ¿cuál elijo?
@@ -259,6 +295,7 @@ Más información: [Exportar](chapter:files-and-saving#exportar)
 ### ¿Cómo llegan mis colores al laminador?
 
 Exporta en 3MF. Cada cuerpo conserva su color, y un cuerpo pintado de varios colores lleva la pintura en sus caras. Al abrirlo, Bambu Studio y OrcaSlicer preguntan cómo se asignan los colores a tus filamentos. La ventana de exportación muestra los colores en {{ui:export.colors.title}}, numerados en el orden en que el laminador los convierte en los filamentos 1, 2, 3 …: si en la impresión salen colores cambiados, mira qué filamento recibió cada número. Dos colores casi iguales siguen siendo dos filamentos; {{ui:export.colors.merge}} los une en uno.
+Otros dos cualesquiera se unen en {{ui:export.colors.combine}}: elige el color que desaparece y el color en que se convierte. Así también desaparece un color que pintaste encima casi en todas partes y cuyos últimos restos seguían siendo un filamento propio.
 
 Más información: [Pintar en varios colores](chapter:shapes#pintar-en-varios-colores)
 

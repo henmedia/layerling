@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { historyTrimSteps, isOutOfMemoryError, isProjectTooLargeError, isRetriedWithLessHistory, isStorageFullError, saveWithLessHistoryIfNeeded, trimHistoryWindow } from "@/lib/historyTrim";
+import { historyTrimSteps, isOutOfMemoryError, isProjectPartTooLargeError, isProjectTooLargeError, isRetriedWithLessHistory, isStorageFullError, saveWithLessHistoryIfNeeded, serverSaveRetryDelay, trimHistoryWindow } from "@/lib/historyTrim";
+import { saveFailureKind } from "@/lib/saveFailureDiagnosis";
 import { localizedError } from "@/lib/userErrors";
 
 const steps = (count: number) => Array.from({ length: count }, (_, index) => `step-${index}`);
@@ -138,3 +139,77 @@ describe("a design saved to a file (Facebook, RD Evans)", () => {
   });
 });
 
+// One mesh, one body's edges or one stored file too big for the format (29.11.2026): when it lies in an older step
+// only - a mesh of millions of triangles simplified since - a smaller history lets the save through.
+describe("a design with one piece too big for the project file", () => {
+  const partErrors = [
+    "Imported mesh is too large for a layerling project file",
+    "Display edges are too large for a layerling project file",
+    "part.stl exceeds the per-asset size limit",
+  ];
+
+  it("knows the refusals by their text, apart from the package being too big as a whole", () => {
+    for (const text of partErrors) {
+      expect(isProjectPartTooLargeError(new Error(text))).toBe(true);
+      expect(isProjectTooLargeError(new Error(text))).toBe(false);
+      expect(isRetriedWithLessHistory(new Error(text))).toBe(true);
+      expect(saveFailureKind(new Error(text))).toBe("partTooLarge");
+    }
+    expect(isProjectTooLargeError(new Error("Project has too many undo states for the project format"))).toBe(true);
+    expect(isProjectPartTooLargeError(new Error("Could not save project shapes"))).toBe(false);
+  });
+
+  it("is saved with fewer steps when the piece lies in an older step only", async () => {
+    // Step 0 holds the huge mesh, step 1 the simplified one: every history that still reaches back to step 0 is refused.
+    const history = ["huge mesh", "simplified", "moved", "coloured"];
+    for (const text of partErrors) {
+      const written: string[][] = [];
+      const result = await saveWithLessHistoryIfNeeded(history, 3, async (kept) => {
+        if (kept.includes("huge mesh")) throw new Error(text);
+        return kept;
+      }, async (kept) => {
+        written.push(kept);
+      });
+      expect(result).toEqual({ historyTrimmed: { kept: 2, total: 4 } });
+      expect(written).toEqual([["moved", "coloured"]]);
+    }
+  });
+
+  it("fails with the refusal itself when the piece is in the design as it stands, and says so in words of its own", async () => {
+    const refusal = new Error(partErrors[0]);
+    await expect(saveWithLessHistoryIfNeeded(steps(6), 5, async () => { throw refusal; }, async () => undefined)).rejects.toBe(refusal);
+    expect(localizedError(partErrors[0])).toMatch(/one object in this design is too big/i);
+    expect(localizedError(partErrors[0])).toMatch(/deleting the history does not help/i);
+    expect(localizedError(partErrors[2])).toMatch(/one object in this design is too big/i);
+  });
+});
+
+describe("a write that runs out of memory", () => {
+  it("is tried with fewer steps, as a write the browser has no room for is", async () => {
+    const allocation = () => new DOMException("Failed to allocate memory for the value", "UnknownError");
+    const written: number[] = [];
+    const result = await saveWithLessHistoryIfNeeded(steps(40), 39, async (history) => history.length, async (size) => {
+      if (size > 10) throw allocation();
+      written.push(size);
+    });
+    expect(written).toEqual([10]);
+    expect(result).toEqual({ historyTrimmed: { kept: 10, total: 40 } });
+  });
+
+  it("is not tried smaller for a write that failed for another reason: storage that refuses every write would cost the history for nothing (#1639)", async () => {
+    const unknown = new DOMException("Internal error opening backing store for indexedDB.open.", "UnknownError");
+    let writes = 0;
+    await expect(saveWithLessHistoryIfNeeded(steps(40), 39, async (history) => history.length, async () => {
+      writes += 1;
+      throw unknown;
+    })).rejects.toBe(unknown);
+    expect(writes).toBe(1);
+  });
+});
+
+describe("a save to the server that keeps failing", () => {
+  it("waits twice as long after each failure, five minutes at most", () => {
+    expect([1, 2, 3, 4, 5, 6, 7, 8, 30].map((failures) => serverSaveRetryDelay(5000, failures))).toEqual([5000, 10_000, 20_000, 40_000, 80_000, 160_000, 300_000, 300_000, 300_000]);
+    expect(serverSaveRetryDelay(5000, 0)).toBe(5000);
+  });
+});

@@ -55,7 +55,7 @@
 
 ليس حزمة CAD كاملة: لا خط زمني بارامتري ولا تجميعات ميكانيكية (assemblies). ويمكنك **تشغيله بنفسك**: ثبّته كتطبيق (فيعمل بعدها دون إنترنت)، أو استضف نسختك الخاصة على Windows أو NAS أو خادم منزلي – انظر [البدء](#البدء).
 
-> **يمكن للذكاء الاصطناعي أن يبني معك.** يأتي layerling مع خادم MCP. يرى عميل ذكاء اصطناعي مثل Gemini أو Claude أو Codex علامة تبويب
+> **يمكن للذكاء الاصطناعي أن يبني معك.** يأتي layerling مع خادم MCP. يرى عميل ذكاء اصطناعي مثل Antigravity أو Claude أو Codex علامة تبويب
 > مفتوحة للمحرر ويعمل فيها: يضيف أشكالًا، ويغيّر المقاسات، ويجمّع، ويقطع، وينعّم الحواف، ويقرأ المشهد، ويلتقط صورًا
 > لمنطقة العرض. أنت تصف القطعة، والذكاء الاصطناعي يبنيها، وأنت تشاهد ذلك وتتدخل متى شئت. يعمل هذا
 > محليًا، ولا يغادر شيء المتصفح – انظر [layerling MCP Skill](#layerling-mcp-skill) لطريقة الإعداد.
@@ -124,7 +124,7 @@
 - **الإزاحة والقطع** – كبّر جسمًا دقيقًا أو صغّره على جميع أوجهه بمقدار 0.01 إلى 10 مم، أو جانبيًا فقط كي يحتفظ بارتفاعه، لخلوص تركيب بالضغط أو وصلة كبس، أو اقطع جزءًا من آخر بخلوص من كل الجهات في خطوة واحدة، مع بقاء الجزء في مكانه.
 - **التثقيب** – اقطع محيط جسم مستقيمًا عبر جسم آخر على طول X أو Y أو Z أينما وقف المِثقب أمامه: ظل إبريق شاي عبر لافتة، أو شعار عبر غطاء. يبقى المِثقب لتحريكه واستخدامه مرة أخرى، ويسمح الخلوص بمرور جزء مطبوع، والفتحة جسم رسم تخطيطي دقيق.
 - **فحص الخلوص** – قبل طباعة أجزاء يجب أن تتحرك، مفصلة تُطبع في مكانها أو لعبة فليكسي أو غطاء في علبته: افحص التحديد أو كل الكائنات الظاهرة زوجًا زوجًا، هل تتداخل أو تتلامس أو هي ضيقة جدًا أو سليمة مقارنة بفجوة دنيا تحددها، بين الطبقات أو جنبًا إلى جنب؛ والنقر على زوج يُظهر الموضع. من @marcus040473.
-- **نسيج السطح** – ضع نقشًا بارزًا على أي جسم، للقبضة أو للمظهر: أخاديد، تخريش، خلايا نحل، نتوءات، خلايا فورونوي، طوب، حياكة، حبل، نسج سلة، ألياف كربون، لحاء شجر، عروق خشب، شقوق، صورة كخريطة ارتفاع، مكررة أو مطبوعة مرة واحدة، أو نص، حول الأجسام المستديرة أو مسطحًا على طول محور. حتى ستة نقوش على جسم واحد، كل منها على أوجهه الخاصة: طوب على الجدران وتخريش في الأعلى. ولطباعة بلونين، يمكن أن يصبح النقش أيضًا جزءًا مستقلًا بلون خاص به. من @marcus040473.
+- **نسيج السطح** – ضع نقشًا بارزًا على أي جسم، للقبضة أو للمظهر: أخاديد، تخريش، خلايا نحل، نتوءات، خلايا فورونوي، خطوط كنتور أو مدرجات كما في الخرائط، طوب، كسوة خشبية، حياكة، حبل، نسج سلة، ألياف كربون، لحاء شجر، عروق خشب، شقوق، صورة كخريطة ارتفاع، مكررة أو مطبوعة مرة واحدة، أو نص، حول الأجسام المستديرة أو مسطحًا على طول محور. حتى ستة نقوش على جسم واحد، كل منها على أوجهه الخاصة: طوب على الجدران وتخريش في الأعلى. ولطباعة بلونين، يمكن أن يصبح النقش أيضًا جزءًا مستقلًا بلون خاص به. من @marcus040473.
 - **حذف وجه** – انقر على أوجه تنعيم أو ثقب أو نتوء واحذفها: تمتد الأوجه المحيطة بها لسد الفجوة، ويبقى الجسم دقيقًا لمزيد من التنعيم ولتصدير STEP.
 - **الأشكال المخصصة** – احتفظ بالأجسام التي تحتاجها مرارًا في أعلى مكتبة الأشكال، وأدرجها في أي تصميم بنقرة أو بالسحب؛ في المتصفح، أو بالمخزن المشترك على الخادم لكل الأجهزة. و«نسخ احتياطي للكل» يأخذها معه.
 - **نمط الثقوب** – اثقب وجهًا مسطحًا لجسم أو الجدار الدائري لأسطوانة أو أنبوب أو ثقب (كل ثقب يتجه نحو المحور، والصفوف تدور حوله بالكامل): اختر الوجه، واختر ثقوبًا دائرية أو مربعة أو مستطيلة أو سداسية أو شقوقًا، واضبط المقاس والتباعد، والشبكة أو الصفوف المتداخلة أو حلقة على طول الحافة (حسب المسافة أو العدد، مع ثقب عند كل زاوية)، وثقوبًا عادية أو بتجويف أو غاطسة (بمقاسات براغٍ مترية) أو شكلًا خاصًا من المشهد (مسامير، لوح مضلّع، بارزًا أو مقطوعًا)، والهامش حتى الحافة والعمق (عبر القطعة كلها أو عمقًا محددًا)، وشاهد الثقوب كمعاينة قبل إنشائها. تبقى ثقوبًا عادية مجمّعة مع الجسم، ففك التجميع يحررها من جديد.
@@ -181,7 +181,7 @@
 - [Layerling CAD Videos](https://www.youtube.com/playlist?list=PLc09BHr_6nn8) – Printology (بالإنجليزية). قائمة تشغيل عن layerling، فيها حتى الآن «I'm 100% In on Layerling - The Next Big Free CAD» و«Layerling Features That Blow Tinkercad Out Of The Water».
 - [I Tried Layerling After Tinkercad… Is It REALLY Better?](https://youtu.be/5DpOxdoNwqs) – Maker Mates Studio 3D Printing (بالإنجليزية). شخص قادم من Tinkercad يجرّب layerling ويقارن بينهما.
 - [Print by Layer](https://www.youtube.com/playlist?list=PLejZBz4L7CGQ) – Print N Repeat (بالإنجليزية). قائمة تشغيل عن layerling، فيها حتى الآن «The EASIEST Way to Design Hinges in Layerling» و«The EASIEST Way to 3D Model Threads!».
-- [Tinkercad Too Basic? Fusion 360 Too Much? Meet Layerling for 3D Printing](https://youtu.be/kzV7fQ3rXhw) – 3D Jesus | 3D Printing & Design (بالإنجليزية). أول تجربة لـlayerling دون أي دليل: التنعيم والشطف، والتفريغ، والأسنان اللولبية، والرسومات التخطيطية، والأجسام الدورانية، والأنماط، والاستيراد، وملفات تعريف الطابعات.
+- [LAYERLING TUTORIAL](https://www.youtube.com/playlist?list=PLeO8WpNAyBw8) – 3D BOE (بالألمانية). قائمة تشغيل بالألمانية للمبتدئين ولمن يريد التطبيق: الأساسيات والتفريغ، ثم مشاريع خطوة بخطوة مثل العلب ذات الغطاء والمفصلة والقفل، والزجاجات ذات الأغطية الملولبة، وميداليات المفاتيح، وقطع الشطرنج، وقوالب البسكويت.
 - [Layerling en español | Del primer contacto al proyecto completo](https://www.youtube.com/playlist?list=PLVWA8wsStnyw) – Random Maker (بالإسبانية). قائمة تشغيل بالإسبانية، من أول نظرة إلى layerling حتى المشاريع الكاملة: كيف يختلف عن Tinkercad، ومقارنة نقطة بنقطة، وكيفية نقل المشاريع من أحدهما إلى الآخر.
 - [Proyectos en Layerling](https://www.youtube.com/playlist?list=PLTEdmvVC2bxs) – Fulcro 1900 (بالإسبانية). قائمة تشغيل لمشاريع في layerling، فيها حتى الآن تعريف بـ layerling كأداة مجانية أكثر اكتمالًا من Tinkercad، وإكسسوارات للمكتب (ثلاثة نماذج)، وغطاء للهاتف، وقضيب ملولب مع صامولة وبرغي.
 - [Layerling](https://www.youtube.com/playlist?list=PLQuXPoMXTnRQ) – Werkplaats Marc (بالهولندية). قائمة تشغيل عن layerling، فيها حتى الآن نظرة أولى لمستخدمي Tinkercad («Layerling - De Gratis Tussenstap van Tinkercad naar Fusion 360») ودرس عن الرسومات التخطيطية: تتبّع صورة والدوران والسحب على مسار («Schetsen Uitgelegd»).
@@ -218,7 +218,7 @@ irm https://raw.githubusercontent.com/henmedia/layerling/main/scripts/windows-qu
 يترك السطر الواحد أعلاه أيضًا اختصارًا باسم **“Start layerling”** على سطح المكتب. انقر عليه نقرًا مزدوجًا متى
 أردت فتح layerling مرة أخرى – دون PowerShell، ودون إعادة تثبيت، ودون إعادة تنزيل، فقط يبدأ الخادم ويُفتح
 متصفحك من تلقاء نفسه. وهو أيضًا **يحدّث layerling أولًا** (عندما لا تكون في المجلد تغييرات خاصة بك) ولا يفتح
-المتصفح إلا بعد أن يصبح الخادم جاهزًا فعلًا. وإذا كان layerling يعمل بالفعل، فلا يبدأ خادمًا ثانيًا ولا
+المتصفح إلا بعد أن يصبح الخادم جاهزًا فعلًا. وتعرض نافذته ما وجده فحص التحديث، مثل “layerling is up to date - version 1.183.0”. وإذا كان layerling يعمل بالفعل، فلا يبدأ خادمًا ثانيًا ولا
 يحدّث تحت الخادم العامل - بل يفتح الصفحة فقط. تريد layerling في مكان آخر، على قرص آخر مثلًا؟ شغّل السكربت مع
 المجلد الذي تريده:
 
@@ -481,7 +481,7 @@ docker compose -f docker/compose.dev.yml up
 مباشرة للمحرر والتحكم فيها: سرد المحررات المفتوحة، وقراءة المشهد، وإنشاء الأجسام وتحديثها وتحديدها، والتجميع، وقطع الأجزاء وفصلها، وسرد
 معرّفات حواف CAD، وتطبيق الشطف أو التنعيم، وتفريغ جسم، وفحص الأخطاء، والتقاط صور لمنطقة العرض.
 
-**أسهل طريقة: اطلب من الذكاء الاصطناعي.** أعطِ مساعد الذكاء الاصطناعي عنوان هذا المشروع، `https://github.com/henmedia/layerling`، واكتب: «أريد أن أبني معك نماذج ثلاثية الأبعاد في layerling عبر خادم MCP الخاص به. من فضلك جهّز كل شيء على جهازي.» سيقوم بتنزيل layerling وتثبيته، ويتصل بنفسه بخادم MCP، ويخبرك عندما يصبح كل شيء جاهزًا. يحتاج هذا إلى ذكاء اصطناعي يستطيع العمل على جهازك، مثل تبويب Code في تطبيق Claude أو Claude Code أو Codex أو Antigravity أو Gemini CLI أو Grok Build؛ أما المحادثة في المتصفح فلا تستطيع تثبيت أي شيء. إذا لم ينجح ذلك، فاتبع الخطوات أدناه.
+**أسهل طريقة: اطلب من الذكاء الاصطناعي.** أعطِ مساعد الذكاء الاصطناعي عنوان هذا المشروع، `https://github.com/henmedia/layerling`، واكتب: «أريد أن أبني معك نماذج ثلاثية الأبعاد في layerling عبر خادم MCP الخاص به. من فضلك جهّز كل شيء على جهازي.» سيقوم بتنزيل layerling وتثبيته، ويتصل بنفسه بخادم MCP، ويخبرك عندما يصبح كل شيء جاهزًا. يحتاج هذا إلى ذكاء اصطناعي يستطيع العمل على جهازك، مثل تبويب Code في تطبيق Claude أو Claude Code أو Codex أو Antigravity أو Grok Build؛ أما المحادثة في المتصفح فلا تستطيع تثبيت أي شيء. إذا لم ينجح ذلك، فاتبع الخطوات أدناه.
 
 يعمل مع خادم تطوير محلي. في نسخ الإنتاج والاستضافة الثابتة يكون مسار MCP معطّلًا، ما لم
 يشغّله الخادم برمز وصول ([انظر أدناه](#السماح-لعميل-ذكاء-اصطناعي-بالوصول-إلى-نسخة-على-nas-أو-خادم))؛ وعلى layerling.com يكون متوقفًا دائمًا.
@@ -540,25 +540,25 @@ cp -R docs/skills/layerling-mcp-skill ~/.codex/skills/
 Use $layerling-mcp-skill to list my open layerling editors and inspect the current scene.
 ```
 
-### Gemini و Antigravity
+### Antigravity
 
-بالنسبة إلى Antigravity، يأتي المستودع مع نسخة من الـskill في `.agents/skills/layerling-mcp-skill`، يكتشفها Antigravity تلقائيًا. وبالنسبة إلى Gemini CLI، انسخ الـskill من `docs/skills/layerling-mcp-skill` إلى مجلد skills العام لديك.
+يعثر Google Antigravity (التطبيق، و`agy` في سطر الأوامر) بنفسه على نسخة الـskill الموجودة في المستودع ضمن `.agents/skills/layerling-mcp-skill` عندما تعمل في مجلد layerling. ولتتوفر في كل مجلد، انسخ الـskill إلى مجلد skills العام في Antigravity. لم يعد Gemini CLI يعمل مع حسابات Google الشخصية (المجانية وAI Pro وUltra) منذ 18 يونيو 2026، ويحل Antigravity محله.
 
 Windows PowerShell:
 
 ```powershell
-New-Item -ItemType Directory -Force "$env:USERPROFILE\.gemini\skills" | Out-Null
-Copy-Item -Recurse -Force "docs\skills\layerling-mcp-skill" "$env:USERPROFILE\.gemini\skills\layerling-mcp-skill"
+New-Item -ItemType Directory -Force "$env:USERPROFILE\.gemini\config\skills" | Out-Null
+Copy-Item -Recurse -Force "docs\skills\layerling-mcp-skill" "$env:USERPROFILE\.gemini\config\skills\layerling-mcp-skill"
 ```
 
 macOS أو Linux:
 
 ```bash
-mkdir -p ~/.gemini/skills
-cp -R docs/skills/layerling-mcp-skill ~/.gemini/skills/
+mkdir -p ~/.gemini/config/skills
+cp -R docs/skills/layerling-mcp-skill ~/.gemini/config/skills/
 ```
 
-ثم أضف الخادم إلى `settings.json` الخاص بـGemini CLI أو `mcp_config.json` الخاص بـAntigravity، مستخدمًا [`docs/mcp/gemini-config.example.json`](docs/mcp/gemini-config.example.json) كقالب، ومستبدلًا مسار السكربت بالمسار المطلق على جهازك. أعد تشغيل العميل واطلب:
+ثم أضف الخادم إلى إعدادات Antigravity العامة `~/.gemini/config/mcp_config.json` (في التطبيق: Customizations › Installed › MCP Servers)، مستخدمًا [`docs/mcp/antigravity-config.example.json`](docs/mcp/antigravity-config.example.json) كقالب، ومستبدلًا مسار السكربت بالمسار المطلق على جهازك. لا يقرأ Antigravity ملف خادم من مجلد المشروع. ابدأ محادثة جديدة (وأعد تشغيل Antigravity إذا لم تظهر الأدوات) واطلب:
 
 ```text
 Use the layerling MCP tools to list my open layerling editors and inspect the current scene.
@@ -574,7 +574,7 @@ If a user gave you this repository and asked you to set up layerling so that the
 
 1. Get layerling into a folder `layerling` in the user's home folder: clone `https://github.com/henmedia/layerling` and run `npm install` there. It needs Git and Node.js 22.18 or newer. On Windows, `scripts/windows-quickstart.ps1 -NoStart` installs both if they are missing, clones, installs and puts a "Start layerling" shortcut on the desktop; on a Mac, `LAYERLING_NO_START=1 sh scripts/mac-quickstart.sh` clones and installs, and names what is missing.
 2. Start layerling with `npm run dev` in that folder, as a process that keeps running in the background. It serves `http://127.0.0.1:3000/`, and you can only build while it runs.
-3. Register the MCP server in your own client: command `node`, argument the absolute path to `scripts/layerling-mcp-server.mjs`. Claude Code and Grok Build pick up the repo's `.mcp.json` when they work in the layerling folder; for Claude Desktop, Codex, Gemini CLI and Antigravity use the templates in `docs/mcp/` and the sections above.
+3. Register the MCP server in your own client: command `node`, argument the absolute path to `scripts/layerling-mcp-server.mjs`. Claude Code and Grok Build pick up the repo's `.mcp.json` when they work in the layerling folder; for Claude Desktop, Codex and Antigravity use the templates in `docs/mcp/` and the sections above. Antigravity reads MCP servers only from its global `~/.gemini/config/mcp_config.json`, so the path there must be absolute.
 4. Install the skill from `docs/skills/layerling-mcp-skill` where your client looks for skills. Claude Code (`.claude/skills`) and Antigravity (`.agents/skills`) find the copies in the repo by themselves.
 5. Restart your client if it loads MCP servers only at start, then call `layerling_list_editors`. When no editor is open, the first tool that needs one opens it in the browser.
 6. Tell the user that layerling is ready, that layerling has to be running whenever they want to build with you (the desktop shortcut or `npm run dev` starts it), and suggest a first part to build.

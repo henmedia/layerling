@@ -255,7 +255,8 @@ function weld(soup: Float64Array) {
       leader[p] = p;
       renumber[p] = p;
     }
-    kept.push(...verts);
+    // One by one: a large body has more points than a call can take.
+    for (let i = 0; i < verts.length; i += 1) kept.push(verts[i]);
   }
   const out: number[] = [];
   for (let t = 0; t < idx.length; t += 3) {

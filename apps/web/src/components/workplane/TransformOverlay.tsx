@@ -45,7 +45,7 @@ export {
 } from "@/components/workplane/transformOverlayTypes";
 import { sizeDimensionAxis } from "@/lib/dimensionAxisColors";
 import { selectWholeValue } from "@/lib/numberField";
-import { linkedFieldsForHandle, linkedFieldsForMeasure, linkedFieldsForRotateHandle, setLinkedFields } from "@/lib/linkedInspectorFields";
+import { focusLinkedField, isHandleClick, linkedFieldsForHandle, linkedFieldsForMeasure, linkedFieldsForRotateHandle, setLinkedFields, type LinkedFieldId } from "@/lib/linkedInspectorFields";
 import { angleBadgePoint } from "@/lib/rotateArrowSpacing";
 import { touchModeShowsHandle } from "@/lib/touchHandleMode";
 import { useTouchSecondTap } from "@/lib/touchSecondTap";
@@ -149,11 +149,23 @@ export function TransformOverlay({
     setLinkedFields("drag", []);
     setLinkedFields("edit", []);
   }, []);
+  // A press on a handle whose click opens nothing beside the body (an edge, the top, an X or Y arrow): let go where it
+  // was taken, it puts the cursor into the matching field on the right (Discussion #2231).
+  const handlePressRef = useRef<{ x: number; y: number; time: number; fields: LinkedFieldId[] } | null>(null);
+  const rememberHandlePress = (event: { clientX: number; clientY: number; timeStamp: number }, fields: LinkedFieldId[]) => {
+    handlePressRef.current = fields.length ? { x: event.clientX, y: event.clientY, time: event.timeStamp, fields } : null;
+  };
   const finishTransform = (event: Parameters<typeof onFinishTransform>[0]) => {
     // A handle can be drawn anew under the pointer while it is dragged, so its hover is let go too.
     setLinkedFields("hover", []);
     setLinkedFields("drag", []);
+    const press = handlePressRef.current;
+    handlePressRef.current = null;
     onFinishTransform(event);
+    if (press && event.type === "pointerup" && isHandleClick(press, { x: event.clientX, y: event.clientY, time: event.timeStamp })) {
+      // After the click that follows, so nothing gives the focus back to the button or the view.
+      window.setTimeout(() => focusLinkedField(press.fields), 0);
+    }
   };
   // A tick for every step the turn snaps to: 22.5°, and 11.25° while Shift is held inside the wheel.
   const tickStep = rotationReadout?.fine ? ROTATION_WHEEL_SHIFT_SNAP_DEGREES : ROTATION_WHEEL_SNAP_DEGREES;
@@ -384,7 +396,10 @@ export function TransformOverlay({
               return;
             }
             onPinMeasure(handleMeasureKey(handle));
-            setLinkedFields("drag", linkedFieldsForHandle(handle.kind, handle.key, handle.className), true);
+            const fields = linkedFieldsForHandle(handle.kind, handle.key, handle.className);
+            setLinkedFields("drag", fields, true);
+            // The lift arrow and a corner open their numbers beside the body on a click; the others hand it to the field.
+            rememberHandlePress(event, handle.kind === "lift" || handle.className.split(/\s+/).includes("corner") ? [] : fields);
             onBeginTransform(handle.kind, handle.key, event);
           }}
           onPointerMove={(event) => onMoveTransform(event.clientX, event.clientY, event.shiftKey, event.altKey)}
@@ -460,7 +475,9 @@ export function TransformOverlay({
           onPointerLeave={() => setLinkedFields("hover", [])}
           onPointerDown={(event) => {
             if (event.button === 0) {
-              setLinkedFields("drag", linkedFieldsForHandle("slide", handle.key, handle.className), true);
+              const fields = linkedFieldsForHandle("slide", handle.key, handle.className);
+              setLinkedFields("drag", fields, true);
+              rememberHandlePress(event, fields);
               onBeginTransform("slide", handle.key, event);
             }
           }}
