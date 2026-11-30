@@ -400,7 +400,7 @@ export const MESSAGES_EN = {
   "installHint.firefoxWindows": "In Firefox: the icon “Add tab to taskbar” on the right of the address bar (not in a private window).",
   "installHint.firefox": "Firefox cannot install apps here – layerling still starts offline in the tab.",
   "welcome.moreLanguagesTitle": "Your language",
-  "welcome.moreLanguagesBody": "the program and its guide speak English, German and 19 more languages; the language list is at the very top right, and in the settings on the start page.",
+  "welcome.moreLanguagesBody": "the program and its guide speak English, German and 20 more languages; the language list is at the very top right, and in the settings on the start page.",
   "welcome.moreOfflineTitle": "Works offline",
   "welcome.moreOfflineBody": "after the first visit layerling also starts without internet - install it like a normal program, your designs stay on your computer.",
   "welcome.moreAiTitle": "Build with AI",
