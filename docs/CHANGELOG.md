@@ -6,6 +6,10 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+### Languages
+
+- **Malay (PR #2255, by @pintar3d):** The interface can be read in Bahasa Melayu, chosen in the language list at the top right. Some newer sentences and the guide chapters are still in English. Corrections are welcome in Discussion #141.
+
 ### Name tags
 
 - **A name tag's finished width can be set in mm (Discussion #2059):** A name tag's width followed from the letter size, so a tag of a wanted width took trying sizes. **Finished width** on the name tag card, as on the icon tag, is the tag's widest point without the key ring tab; typing one makes the letters bigger or smaller so the tag comes out that wide, and a layer's extra width leaves the letters as they are. A line further down the card shows the finished size with the tab. Not for curved, stretched or top to bottom text. Texts in every language, guide chapter 8 in 17 languages. Tests in `nameTagFinishedWidth.test.ts`. By @plazmabokor in PR #2254.

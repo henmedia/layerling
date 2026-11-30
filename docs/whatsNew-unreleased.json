@@ -1,6 +1,20 @@
 [
   {
     "topic": {
+      "de": "Sprachen",
+      "en": "Languages"
+    },
+    "title": {
+      "de": "layerling auf Malaiisch",
+      "en": "layerling in Malay"
+    },
+    "body": {
+      "de": "Die Oberfläche gibt es jetzt auch auf Malaiisch (Bahasa Melayu). Du wählst die Sprache oben rechts. Einige neuere Texte und die Anleitung sind dort noch englisch.",
+      "en": "The interface now also comes in Malay (Bahasa Melayu). Choose the language at the top right. Some newer texts and the guide are still in English there."
+    }
+  },
+  {
+    "topic": {
       "de": "Namensschilder",
       "en": "Name tags"
     },
