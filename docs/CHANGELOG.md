@@ -6,6 +6,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+## 1.186.0
+
 ### Large designs
 
 - **A drawing of a large body: three times as fast:** The views of a drawing (`projectDrawingMeshes`, up to 400,000 triangles, once per view on the page) spent five sixths of their time gathering corners and edges: a text and a Map entry for every corner, every triangle and every edge, and two small vectors per triangle. Corners are now numbered on the grid without a text (`GridWelder`), edges kept in the flat edge table with the direction and the mesh of the first triangle that brought them, face normals in flat lists, and the table of which mesh a triangle is from is only filled for a precise view, the only one that reads it. A closed torus of 200,320 triangles with shared corners takes 175 ms instead of 572 ms per view; one of 60,000 triangles with the corners written out per triangle 64 ms instead of 179 ms. The lines are the same, number for number, in all four modes; the refusals of a bad corner or triangle come in the same order. Tests in `drawingProjectionEdges.test.ts`.
