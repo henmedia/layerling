@@ -21,6 +21,10 @@ code still carries it - so a lower number further down is older, not newer.
 
 - **Two new pictures:** chapter 5 shows the Split panel cutting a box into four pieces, chapter 8 a name tag turned over with the text on its back, in every language's chapter; and all pictures were taken again at the state after 1.185.0 (de, en, ar).
 
+### Languages
+
+- **Malay: wrong labels in the toolbar are gone (PR #2260, by @pintar3d, and a fix of ours):** In 1.185.0 the Malay interface showed texts that belong somewhere else: Copy, Delete, Undo and Group read like commands for the view, and the group names of the ribbon like colours; cookie cutter, flexi joints and cable channel were affected too. The seven group names are corrected (@pintar3d); 98 more wrong sentences are removed and show in English until they are translated again.
+
 ## 1.185.0
 
 ### Name tags
