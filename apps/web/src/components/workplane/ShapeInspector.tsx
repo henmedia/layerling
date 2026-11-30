@@ -130,6 +130,7 @@ import {
   MAX_STAR_QUALITY,
   normalizeStarQuality,
   starMaxFilletRadii,
+  starSettingsForSize,
 } from "@/lib/starGeometry";
 import {
   DEFAULT_HEART_TIP_FILLET,
@@ -218,7 +219,7 @@ import { MAX_DOVETAIL_CLEARANCE, maxDovetailNeckWidth, normalizeDovetailClearanc
 import { DEFAULT_SKETCH_STROKE, MAX_SKETCH_STROKE_WIDTH, MIN_SKETCH_STROKE_EDGE, MIN_SKETCH_STROKE_WIDTH, normalizeSketchStroke, SKETCH_STROKE_JOINS } from "@/lib/sketchStroke";
 import { isTextEdgeSide, MAX_EDGED_TEXT_LENGTH, MAX_TEXT_EDGE, maxTextEdgeSize, MIN_TEXT_EDGE, normalizeTextEdge, SLOW_BOTH_EDGES_LENGTH, TEXT_EDGE_SIDES, textAllowsEdge, textEdgeBuildsSlowly, textEdgeSide, textHasEdge } from "@/lib/textEdge";
 import { wheelBaseStep, wheelNextValue, wheelTurn } from "@/lib/wheelValueStep";
-import { withCenterKeptOnce, withProportionsKeptOnce } from "@/lib/keepProportions";
+import { proportionsKeptOnce, withCenterKeptOnce, withProportionsKeptOnce } from "@/lib/keepProportions";
 import { textEdgeFootFloats, textHasFill } from "@/lib/textFill";
 import { TEXT_FILL_CHOICES, textFillChoice, textLineSettingsInView, textStrokeForChoice, textStrokeWider, type TextFillChoice } from "@/lib/textFillChoice";
 import { MAX_TEXT_LAYERS, MAX_TEXT_LAYER_GROW, MIN_TEXT_LAYER_HEIGHT, nameTagKeyringAlongLimit, namesFromList, type NameTagKeyring, type TagFlush, type TextLayer } from "@/lib/textLayers";
@@ -967,6 +968,8 @@ type ShapePropertyView = {
   bed?: GridfinityBed;
   /** Lays so many clips out in front of a baseplate with clip notches and writes the count to it; 0 takes them away. */
   gridfinityClips?: (count: number) => void;
+  /** Whether "Keep proportions" is on, for sizes the frame does not scale along by itself (a star's points, Discussion #2267). */
+  keepProportions?: boolean;
 };
 const NO_PROPERTY_VIEW: ShapePropertyView = { loftSection: 0, setLoftSection: () => undefined };
 
@@ -1093,7 +1096,9 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
     const outerFilletMax = Math.max(1, Math.min(40, Math.ceil(maxLimits.maxOuterRadius * 10) / 10));
     const innerFilletMax = Math.max(1, Math.min(40, Math.ceil(maxLimits.maxInnerRadius * 10) / 10));
     const setStarOuterSize = (value: number) => {
-      onUpdate({ width: value, depth: value, size: value }, { resizeAxis: "width" });
+      // With Keep proportions the points grow along with the star, as when its frame is dragged (Discussion #2267).
+      const points = view.keepProportions || proportionsKeptOnce() ? starSettingsForSize({ ...shape, width: baseWidth, depth: baseDepth }, value, value) : {};
+      onUpdate({ width: value, depth: value, size: value, ...points }, { resizeAxis: "width" });
     };
     return [
       {
@@ -5499,7 +5504,7 @@ export function ShapeInspector({
       reportHold.current?.(true);
     } else endVaseDraft(() => reportHold.current?.(false));
   }, [shape.id]);
-  const properties = withFitTestNotes(getShapeProperties(shownShape, onUpdate, workspace, { loftSection, setLoftSection, portPresetWithScrewHoles: onPortPresetWithScrewHoles, gridfinityClips: onGridfinityClips }), shape.kind, printerPlay);
+  const properties = withFitTestNotes(getShapeProperties(shownShape, onUpdate, workspace, { loftSection, setLoftSection, portPresetWithScrewHoles: onPortPresetWithScrewHoles, gridfinityClips: onGridfinityClips, keepProportions: proportionLock }), shape.kind, printerPlay);
   const tiltedMeasures = orientedMeasures(shape).kind === "tilted";
   // A shape with settings of its own that got a fillet or chamfer shows only its measures now; the note names it
   // and says how its settings come back (#1689). A plain box had nothing more, so it gets no note.
@@ -5558,9 +5563,9 @@ export function ShapeInspector({
   const textFillMore = shape.kind === "text" ? properties.filter((property) => TEXT_FILL_MORE_IDS.has(property.id)) : [];
   const textFillEnd = primaryProperties.reduce((end, property, index) => (TEXT_FILL_IN_VIEW_IDS.has(property.id) ? index + 1 : end), 0);
   // Keep proportions goes right under the last size slider it governs, not above the whole list.
-  const showKeepProportions = Boolean(onProportionLockChange) && primaryProperties.some((property) => property.id === "height") && primaryProperties.some((property) => ["width", "length", "diameter", "outerDiameter"].includes(property.id));
+  const showKeepProportions = Boolean(onProportionLockChange) && primaryProperties.some((property) => property.id === "height") && primaryProperties.some((property) => ["width", "length", "diameter", "outerDiameter", "starOuterSize"].includes(property.id));
   // A counterbore's length below the head (#1670) is its height told another way, so it stays with Total length.
-  const keepProportionsAfter = primaryProperties.reduce((last, property, index) => (["height", "width", "length", "diameter", "outerDiameter", "screwHoleLengthBelowHead"].includes(property.id) ? index : last), -1) + 1;
+  const keepProportionsAfter = primaryProperties.reduce((last, property, index) => (["height", "width", "length", "diameter", "outerDiameter", "starOuterSize", "screwHoleLengthBelowHead"].includes(property.id) ? index : last), -1) + 1;
   const threadProperties = isThread
     ? properties.filter((property) => ["pitch", "threadsPerInch", "threadStarts", "threadHand", "threadProfile", "threadTaper", "threadFlankAngle", "threadDepth", "threadCoreDiameter", "clearance", "axialClearance", "boltClearance", "chamfer", "chamferBottom", "quality"].includes(property.id))
     : [];
