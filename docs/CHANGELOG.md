@@ -6,6 +6,10 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+### Guide
+
+- **Frequent questions: a part that disappears when grouped (asked in the Facebook group):** New answer in every guide language: a group's holes cut every solid in it, so a part that belongs inside a hole is grouped in a second step.
+
 ## 1.187.0
 
 ### Cut out

@@ -266,6 +266,12 @@ Buď některý díl není uzavřený, a hlášení ho jmenuje, nebo se dva díly
 
 Více: [Sloučení](chapter:solids-and-holes#slouceni)
 
+### Proč při seskupení zmizel některý díl?
+
+Ve skupině otvory vyřezávají každé plné těleso v ní, kterého se dotýkají. Díl, který patří dovnitř otvoru, třeba pouzdro do díry, se vyřízne také, když seskupíte všechno najednou. Skupinu znovu rozeberte pomocí [[Ctrl]]+[[Shift]]+[[G]], nejprve seskupte těleso s jeho otvory, pak vyberte tuto skupinu spolu s dílem a seskupte znovu. Otvory první skupiny pak řežou jen to, co je v ní.
+
+Více: [Sloučení](chapter:solids-and-holes#slouceni)
+
 ### Jak změním jeden díl uvnitř sloučení?
 
 Vyberte sloučení a stiskněte [[E]], nebo na něj dvakrát klikněte. Díly pak leží samostatně a lze je upravovat; po dokončení se sloučení postaví znovu. Zaoblení a zkosení použitá na celé sloučení se při novém sestavení ztratí.

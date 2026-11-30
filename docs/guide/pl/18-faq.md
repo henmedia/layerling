@@ -266,6 +266,12 @@ Albo któraś część nie jest zamknięta, o czym mówi komunikat, podając jej
 
 Więcej: [Grupowanie](chapter:solids-and-holes#grupowanie)
 
+### Dlaczego po zgrupowaniu zniknęła jedna z części?
+
+W grupie otwory wycinają każdą pełną bryłę z tej grupy, której dotykają. Część, która ma siedzieć w otworze, na przykład tulejka w wierceniu, też zostaje wycięta, jeśli zgrupujesz wszystko naraz. Rozgrupuj ponownie skrótem [[Ctrl]]+[[Shift]]+[[G]], najpierw zgrupuj bryłę z jej otworami, potem zaznacz tę grupę razem z częścią i zgrupuj jeszcze raz. Otwory pierwszej grupy wycinają wtedy tylko to, co w niej jest.
+
+Więcej: [Grupowanie](chapter:solids-and-holes#grupowanie)
+
 ### Jak zmienić jedną część wewnątrz grupy?
 
 Zaznacz grupę i naciśnij [[E]] albo kliknij ją dwukrotnie. Części leżą wtedy osobno i można je zmieniać; po zakończeniu grupa jest budowana od nowa. Zaokrąglenia i fazki nałożone na całą grupę przepadają przy jej ponownym budowaniu.

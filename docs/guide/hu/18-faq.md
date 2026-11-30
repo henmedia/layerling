@@ -266,6 +266,12 @@ Vagy valamelyik rész nem zárt, ezt az üzenet meg is nevezi, vagy két rész m
 
 Bővebben: [Csoportosítás](chapter:solids-and-holes#csoportositas)
 
+### Miért tűnt el egy alkatrész a csoportosításkor?
+
+Egy csoportban a furatok minden olyan tömör testet kivágnak a csoportból, amelyhez hozzáérnek. Az az alkatrész, amelynek egy furatban a helye, például egy persely egy lyukban, szintén kivágódik, ha mindent egy lépésben csoportosítasz. Bontsd fel a csoportot ezzel: [[Ctrl]]+[[Shift]]+[[G]], csoportosítsd először a testet a furataival, majd jelöld ki ezt a csoportot az alkatrésszel együtt, és csoportosíts újra. Az első csoport furatai ekkor csak azt vágják, ami benne van.
+
+Bővebben: [Csoportosítás](chapter:solids-and-holes#csoportositas)
+
 ### Hogyan módosíthatok egyetlen részt egy csoporton belül?
 
 Jelöld ki a csoportot, és nyomd meg az [[E]] billentyűt, vagy kattints rá duplán. A részek ekkor külön vannak, és módosíthatók; a befejezéskor a csoport újraépül. Az egész csoportra tett lekerekítések és letörések az újraépítéskor elvesznek.

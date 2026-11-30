@@ -266,6 +266,12 @@ Meer: [Een groep van formaat veranderen: gaten en kleine onderdelen behouden](ch
 
 Meer: [Groeperen](chapter:lichamen-en-gaten#groeperen)
 
+### Waarom verdween een onderdeel toen ik groepeerde?
+
+In een groep snijden de gaten elk massief lichaam in die groep dat ze raken. Een onderdeel dat in een gat hoort, bijvoorbeeld een bus in een boring, wordt ook weggesneden als je alles in één keer groepeert. Haal de groep weer uit elkaar met [[Ctrl]]+[[Shift]]+[[G]], groepeer eerst het lichaam met zijn gaten, selecteer dan die groep samen met het onderdeel en groepeer opnieuw. De gaten van de eerste groep snijden dan alleen wat erin zit.
+
+Meer: [Groeperen](chapter:lichamen-en-gaten#groeperen)
+
 ### Hoe wijzig ik één onderdeel binnen een groep?
 
 Selecteer de groep en druk op [[E]], of dubbelklik erop. De onderdelen liggen dan los en kun je wijzigen; als je klaar bent, wordt de groep opnieuw opgebouwd. Afrondingen en afschuiningen die op de hele groep waren aangebracht, gaan verloren bij het opnieuw opbouwen.

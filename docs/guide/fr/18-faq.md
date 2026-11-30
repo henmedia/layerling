@@ -266,6 +266,12 @@ Soit une pièce n'est pas fermée, et le message la nomme, soit deux pièces se 
 
 Pour en savoir plus : [Regroupement](chapter:solids-and-holes#grouping)
 
+### Pourquoi une pièce a-t-elle disparu quand j’ai groupé ?
+
+Dans un groupe, les trous découpent tous les solides du groupe qu’ils touchent. Une pièce qui doit se loger dans un trou, par exemple une bague dans un perçage, est elle aussi découpée si vous groupez tout en une seule fois. Dissociez le groupe avec [[Ctrl]]+[[Shift]]+[[G]], groupez d’abord le corps avec ses trous, puis sélectionnez ce groupe avec la pièce et groupez à nouveau. Les trous du premier groupe ne découpent alors que ce qu’il contient.
+
+Pour en savoir plus : [Regroupement](chapter:solids-and-holes#grouping)
+
 ### Comment modifier une pièce à l'intérieur d'un groupe ?
 
 Sélectionnez le groupe et appuyez sur [[E]], ou double-cliquez dessus. Les pièces sont alors séparées et peuvent être modifiées ; quand vous terminez, le groupe est reconstruit. Les congés et chanfreins qui avaient été appliqués au groupe entier sont perdus lors de sa reconstruction.

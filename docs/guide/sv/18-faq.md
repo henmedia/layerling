@@ -266,6 +266,12 @@ Antingen är en del inte sluten, och då anger meddelandet vilken, eller så mö
 
 Mer: [Gruppera](chapter:solids-and-holes#gruppera)
 
+### Varför försvann en del när jag grupperade?
+
+I en grupp skär hålen i varje solid kropp i gruppen som de rör vid. En del som hör hemma inuti ett hål, till exempel en bussning i ett borrhål, skärs också bort om du grupperar allt på en gång. Dela upp gruppen igen med [[Ctrl]]+[[Shift]]+[[G]], gruppera först kroppen med dess hål, markera sedan den gruppen tillsammans med delen och gruppera igen. Hålen i den första gruppen skär då bara i det som finns i den.
+
+Mer: [Gruppera](chapter:solids-and-holes#gruppera)
+
 ### Hur ändrar jag en del inuti en grupp?
 
 Markera gruppen och tryck [[E]], eller dubbelklicka på den. Delarna ligger då var för sig och kan ändras; när du avslutar byggs gruppen upp igen. Avrundningar och fasningar som lagts på hela gruppen går förlorade när den byggs om.

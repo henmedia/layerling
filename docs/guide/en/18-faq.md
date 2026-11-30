@@ -266,6 +266,12 @@ Either a part is not closed, which the message names, or two parts almost meet w
 
 More: [Grouping](chapter:solids-and-holes#grouping)
 
+### Why did a part disappear when I grouped it?
+
+In a group, the holes cut every solid in it that they touch. A part that belongs inside a hole, a bushing in a bore say, is cut away too if you group everything in one step. Take the group apart again with [[Ctrl]]+[[Shift]]+[[G]], group the body with its holes first, then select that group together with the part and group again. The holes of the first group then only cut what is in it.
+
+More: [Grouping](chapter:solids-and-holes#grouping)
+
 ### How do I change one part inside a group?
 
 Select the group and press [[E]], or double-click it. The parts then lie separately and can be changed; finishing builds the group again. Fillets and chamfers that were put on the whole group are lost when it is rebuilt.

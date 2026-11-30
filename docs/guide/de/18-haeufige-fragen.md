@@ -266,6 +266,12 @@ Entweder ist ein Teil nicht geschlossen, das nennt die Meldung, oder zwei Teile 
 
 Mehr dazu: [Gruppieren](chapter:koerper-und-aussparungen#gruppieren)
 
+### Warum ist beim Gruppieren ein Teil verschwunden?
+
+In einer Gruppe schneiden die Löcher jeden Körper darin, den sie berühren. Ein Teil, das in ein Loch gehört, etwa eine Buchse in eine Bohrung, wird mit weggeschnitten, wenn du alles in einem Schritt gruppierst. Löse die Gruppe mit [[Ctrl]]+[[Shift]]+[[G]] wieder auf, gruppiere zuerst den Körper mit seinen Löchern, wähle dann diese Gruppe zusammen mit dem Teil aus und gruppiere noch einmal. Die Löcher der ersten Gruppe schneiden dann nur, was in ihr ist.
+
+Mehr dazu: [Gruppieren](chapter:koerper-und-aussparungen#gruppieren)
+
 ### Wie ändere ich ein einzelnes Teil in einer Gruppe?
 
 Wähle die Gruppe und drücke [[E]], oder klicke sie doppelt an. Die Teile liegen dann einzeln da und lassen sich ändern; beim Beenden wird die Gruppe neu gebaut. Verrundungen und Fasen, die auf der ganzen Gruppe lagen, gehen beim Neubau verloren.

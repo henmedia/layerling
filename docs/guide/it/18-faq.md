@@ -266,6 +266,12 @@ O una parte non è chiusa, e il messaggio dice quale, oppure due parti quasi si 
 
 Per saperne di più: [Raggruppare](chapter:solids-and-holes#raggruppare)
 
+### Perché un pezzo è sparito quando ho raggruppato?
+
+In un gruppo i fori tagliano tutti i solidi del gruppo che toccano. Anche un pezzo che va dentro un foro, per esempio una boccola in un alesaggio, viene tagliato via se raggruppi tutto in un solo passaggio. Separa di nuovo il gruppo con [[Ctrl]]+[[Shift]]+[[G]], raggruppa prima il corpo con i suoi fori, poi seleziona quel gruppo insieme al pezzo e raggruppa di nuovo. I fori del primo gruppo tagliano allora solo ciò che contiene.
+
+Per saperne di più: [Raggruppare](chapter:solids-and-holes#raggruppare)
+
 ### Come modifico una parte all’interno di un gruppo?
 
 Seleziona il gruppo e premi [[E]], oppure fai doppio clic su di esso. Le parti si trovano allora separate e si possono modificare; quando termini, il gruppo viene ricostruito. I raccordi e gli smussi applicati al gruppo intero si perdono quando viene ricostruito.

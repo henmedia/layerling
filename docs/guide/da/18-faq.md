@@ -266,6 +266,12 @@ Enten er en del ikke lukket, og så nævner beskeden den, eller også mødes to 
 
 Mere: [Gruppering](chapter:solids-and-holes#gruppering)
 
+### Hvorfor forsvandt en del, da jeg grupperede?
+
+I en gruppe skærer hullerne i alle massive legemer i gruppen, som de rører. En del, der hører til inde i et hul, fx en bøsning i en boring, bliver også skåret væk, hvis du grupperer det hele på én gang. Ophæv gruppen igen med [[Ctrl]]+[[Shift]]+[[G]], gruppér først legemet med dets huller, markér derefter den gruppe sammen med delen, og gruppér igen. Hullerne i den første gruppe skærer så kun i det, der er i den.
+
+Mere: [Gruppering](chapter:solids-and-holes#gruppering)
+
 ### Hvordan ændrer jeg én del inde i en gruppe?
 
 Vælg gruppen, og tryk [[E]], eller dobbeltklik på den. Så ligger delene hver for sig og kan ændres; når du afslutter, bygges gruppen igen. Rundinger og faser, der var lagt på hele gruppen, går tabt, når den bygges igen.

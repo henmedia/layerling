@@ -266,6 +266,12 @@ Ou uma peça não está fechada, e a mensagem diz qual, ou duas peças quase se 
 
 Saiba mais: [Agrupando](chapter:solids-and-holes#agrupando)
 
+### Por que uma peça sumiu quando eu agrupei?
+
+Em um grupo, os furos cortam todos os sólidos do grupo que tocam. Uma peça que vai dentro de um furo, como uma bucha em uma furação, também é cortada se você agrupar tudo de uma vez. Desfaça o grupo com [[Ctrl]]+[[Shift]]+[[G]], agrupe primeiro o corpo com os furos dele, depois selecione esse grupo junto com a peça e agrupe de novo. Assim os furos do primeiro grupo só cortam o que está dentro dele.
+
+Saiba mais: [Agrupando](chapter:solids-and-holes#agrupando)
+
 ### Como altero uma peça dentro de um grupo?
 
 Selecione o grupo e pressione [[E]], ou dê um clique duplo nele. As peças então ficam separadas e podem ser alteradas; ao concluir, o grupo é construído de novo. Os arredondamentos e chanfros aplicados no grupo inteiro se perdem quando ele é reconstruído.
