@@ -199,6 +199,26 @@ export function textKerningPatch(shape: WorkplaneShape, kerning: boolean): Parti
 }
 
 /**
+ * A name tag's finished width: the letters' width and the widest layer's extra width either side - the bottom layer's width
+ * without a key ring tab, as for an icon tag (Discussion #2059). Null for a text it does not hold for: curved, stretched or set top to bottom (there the width is one letter's, not the tag's).
+ */
+export function nameTagFinishedWidth(source: WorkplaneShape, layers: readonly { grow: number }[]): number | null {
+  if (source.textCurved || source.textStretch || source.textVertical) return null;
+  return Math.round((source.width + 2 * Math.max(0, ...layers.map((layer) => layer.grow))) * 1000) / 1000;
+}
+
+/**
+ * The letter size that makes a name tag `finished` mm wide (nameTagFinishedWidth), kept within `min` to `max`: the letters'
+ * width grows with the letter size, so it follows from the width they have now. Null where there is no finished width.
+ */
+export function nameTagLetterSizeFor(source: WorkplaneShape, layers: readonly { grow: number }[], finished: number, min = MIN_LETTER_SIZE, max = MAX_LETTER_SIZE): number | null {
+  const now = nameTagFinishedWidth(source, layers);
+  const perSize = source.width / textLetterSize(source);
+  if (now === null || !(perSize > 0) || !Number.isFinite(perSize)) return null;
+  return Math.min(max, Math.max(min, (finished - (now - source.width)) / perSize));
+}
+
+/**
  * The change that makes the capitals of a text `size` mm tall: a straight text gets the box its
  * line needs at that size, the fill's and an ear's reach added, so other words or another font keep the
  * size; curved text takes it as its letter size.

@@ -3561,6 +3561,7 @@ export const MESSAGES_FR: Partial<Record<MessageKey, string>> = {
   "nameTag.cardHint": "Les lettres en haut, chaque rangée en dessous est une couche de sa propre couleur. Chaque changement apparaît en même temps.",
   "nameTag.letterSize": "Format lettre",
   "nameTag.letterSizeHint": "Quelle est la hauteur des lettres majuscules sur l’assiette, vue du dessus.",
+  "nameTag.finishedWidthHint": "La largeur de l'étiquette terminée à son point le plus large, sans l'oreille du porte-clés. Les lettres s'agrandissent ou rétrécissent.",
   "nameTag.layers": "Calques",
   "nameTag.addLayer": "Ajouter un calque en bas",
   "nameTag.removeLayer": "Retirez la couche inférieure",

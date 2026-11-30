@@ -3540,6 +3540,7 @@ export const MESSAGES_PL: Partial<Record<MessageKey, string>> = {
   "nameTag.cardHint": "Litery na górze, każdy wiersz poniżej to jedna warstwa we własnym kolorze. Każdą zmianę widać od razu.",
   "nameTag.letterSize": "Wielkość liter",
   "nameTag.letterSizeHint": "Wysokość wielkich liter na płycie, patrząc z góry.",
+  "nameTag.finishedWidthHint": "Jak szeroka jest gotowa zawieszka w najszerszym miejscu, bez uszka na breloczek. Litery stają się większe lub mniejsze.",
   "nameTag.layers": "Warstwy",
   "nameTag.addLayer": "Dodaj warstwę na dole",
   "nameTag.removeLayer": "Usuń dolną warstwę",

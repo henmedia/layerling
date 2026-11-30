@@ -3568,6 +3568,7 @@ export const MESSAGES_RU: Partial<Record<MessageKey, string>> = {
   "nameTag.cardHint": "Буквы сверху, каждый ряд ниже — слой своего цвета. Любое изменение сразу отображается.",
   "nameTag.letterSize": "Размер букв",
   "nameTag.letterSizeHint": "Высота заглавных букв на столе печати, если смотреть сверху.",
+  "nameTag.finishedWidthHint": "Ширина готовой бирки в самом широком месте, без ушка для кольца. Буквы становятся крупнее или мельче.",
   "nameTag.layers": "Слои",
   "nameTag.addLayer": "Добавить слой снизу",
   "nameTag.removeLayer": "Удалить нижний слой",

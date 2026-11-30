@@ -2830,6 +2830,7 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "nameTag.cardHint": "Felül a betűk, alattuk minden sor egy réteg a saját színében. Minden változás azonnal látszik.",
   "nameTag.letterSize": "Betűméret",
   "nameTag.letterSizeHint": "Milyen magasak a nagybetűk a tárgyasztalon, felülről nézve.",
+  "nameTag.finishedWidthHint": "Milyen széles a kész címke a legszélesebb pontján, kulcstartófül nélkül. A betűk ehhez igazodnak.",
   "nameTag.layers": "Rétegek",
   "nameTag.addLayer": "Réteg hozzáadása alulra",
   "nameTag.removeLayer": "Az alsó réteg eltávolítása",

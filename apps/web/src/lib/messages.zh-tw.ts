@@ -3526,6 +3526,7 @@ export const MESSAGES_ZH_TW: Partial<Record<MessageKey, string>> = {
   "nameTag.cardHint": "字母在上，下方每一列是一層，各有自己的顏色。每次變更都會立即顯示。",
   "nameTag.letterSize": "字母大小",
   "nameTag.letterSizeHint": "從上方看，平台上大寫字母的高度。",
+  "nameTag.finishedWidthHint": "成品標籤最寬處的寬度，不含鑰匙圈耳。字母會隨之變大或變小。",
   "nameTag.layers": "分層",
   "nameTag.addLayer": "在底部新增一層",
   "nameTag.removeLayer": "移除底層",
