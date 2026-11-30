@@ -7,6 +7,7 @@ import {
   holeFootprintSize,
   holeCenterOwnSize,
   holeHasHead,
+  holeHeadOnFarSide,
   holeHeadAngle,
   holeHeadDepth,
   holeHeadSize,
@@ -407,6 +408,15 @@ const FORM_KIND: Record<HolePatternSettings["form"], ShapeKind> = {
  * A hole's frame turned round its normal by `turn` radians from x towards z, as `holeTurn` gives it: a turned rectangle
  * or slot stands in it, its width along the new x. The turn stays in the face, so the frame keeps its handedness.
  */
+/** A frame turned over about its x axis: its normal points the other way, so a shape standing on it hangs down instead. */
+function turnedOver(workplane: PlacementWorkplane): PlacementWorkplane {
+  return {
+    ...workplane,
+    normal: { x: -workplane.normal.x, y: -workplane.normal.y, z: -workplane.normal.z },
+    zAxis: { x: -workplane.zAxis.x, y: -workplane.zAxis.y, z: -workplane.zAxis.z },
+  };
+}
+
 function turnedWorkplane(workplane: PlacementWorkplane, turn: number): PlacementWorkplane {
   if (turn === 0) return workplane;
   const x = new THREE.Vector3(workplane.xAxis.x, workplane.xAxis.y, workplane.xAxis.z);
@@ -623,6 +633,9 @@ export function holePatternShapes(
       : { screwHoleAngle: holeHeadAngle(settings), width: holeHeadSize(settings) + 2 * HOLE_OVERSHOOT * countersinkSlope(settings) }),
   } : null;
   const patternSize = head ? { width: head.width, height: head.width } : holeFootprintSize(settings);
+  // The head on the far side of the wall (Discussion #2256): the same shape turned over, its head HOLE_OVERSHOOT past the
+  // wall's inner surface and its shaft out through the face. Heads never slope, so the frame is the face's own turned over.
+  const farSide = holeHeadOnFarSide(settings) ? Math.max(0.5, face.wall ?? face.thickness) : null;
   const { workplane } = face;
   const normal = new THREE.Vector3(workplane.normal.x, workplane.normal.y, workplane.normal.z);
   const origin = new THREE.Vector3(workplane.origin.x, workplane.origin.y, workplane.origin.z);
@@ -655,6 +668,10 @@ export function holePatternShapes(
       top = onFace.clone().addScaledVector(out, sloped.cap);
       base = onFace.clone().addScaledVector(out, -(inside + (settings.depth === null ? sloped.cap : 0)));
       length = top.distanceTo(base);
+    } else if (farSide !== null) {
+      top = onFace.clone().addScaledVector(normal, -(farSide + HOLE_OVERSHOOT));
+      length = farSide + 2 * HOLE_OVERSHOOT;
+      base = onFace.clone().addScaledVector(normal, HOLE_OVERSHOOT);
     } else {
       top = onFace.clone().addScaledVector(normal, HOLE_OVERSHOOT);
       base = top.clone().addScaledVector(normal, -height);
@@ -671,7 +688,7 @@ export function holePatternShapes(
       },
     );
     const sized = { ...made, width: size.width, depth: size.height, height: length, size: Math.max(size.width, size.height) };
-    const placed = { ...sized, ...placementPatchForNewShape(sized, holeFrame, base), ...(previewIdPrefix ? { id: `${previewIdPrefix}-${index}` } : {}) };
+    const placed = { ...sized, ...placementPatchForNewShape(sized, farSide !== null ? turnedOver(holeFrame) : holeFrame, base), ...(previewIdPrefix ? { id: `${previewIdPrefix}-${index}` } : {}) };
     return canonicalizeShape(withHoleMode(placed, true));
   });
   const frame = edgeCut && edgeCut.border > 0 ? holePatternFrame(face, edgeCut.border, namePrefix, previewIdPrefix) : null;

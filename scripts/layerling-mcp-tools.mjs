@@ -896,6 +896,7 @@ export const tools = [
         screwSize: { type: "string", enum: ["M2", "M2.5", "M3", "M3.5", "M4", "M5", "M6", "M8", "M10", "M12", "M14", "M16", "M20", "M24", "M30", "#2", "#3", "#4", "#5", "#6", "#7", "#8", "#9", "#10", "#12", "#14"], description: "With holeType counterbore or countersink: shaft, head and depth for a metric screw of this size (clearance hole to ISO 273, counterbore to DIN 974-1, countersink to ISO 15065, which ends at M20; M3.5 with a countersink only). A countersink also takes the inch sizes #2 to #14 (ASME B18.6.1, a cone of 82 degrees)." },
         headSize: { type: "number", minimum: 1, maximum: 200, description: "Counterbore or countersink: the head's diameter at the face in millimetres (default twice the shaft)." },
         headDepth: { type: "number", minimum: 0.2, maximum: 200, description: "Counterbore only: how deep the pocket for the head reaches into the face in millimetres (default the shaft's diameter)." },
+        headOnFarSide: { type: "boolean", description: "Counterbore or countersink with through holes (depth omitted), flat faces only: the head on the far side of the wall instead of the face picked, as for a box screwed up from inside; the holes then go through that wall only (default false)." },
       },
     },
   },

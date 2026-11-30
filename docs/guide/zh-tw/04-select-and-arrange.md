@@ -162,7 +162,7 @@ summary: 選取形狀、在物件清單中找到它們、對齊、鏡像、旋�
    - **{{ui:holePattern.margin}}：** 孔與面邊緣之間的淨距離。只有完全位於「面減去此邊距」範圍內的孔才會製作；任何會超出該範圍的孔都會被略過。面中的開口周圍也會保留此邊距。邊距為 0 時，格狀或交錯排列中的普通通孔會被邊緣截斷，而不是被略過，因此格柵或蜂巢可以一直延伸到邊緣（只會擦到邊緣的孔仍會被略過；沉頭柱孔、沉頭錐孔、盲孔、自訂形狀與圓形側壁仍限於面內）。欄位下方有一行說明。
    - **{{ui:holePattern.edgeBorder}}：** 僅在邊距為 0 時顯示，範圍 0 到 10 mm。大於 0 時，沿邊緣與面上的開口周圍保留這麼寬的實心邊框，孔在邊框開始處被截斷，因此邊緣平整。邊框是一個獨立實體（「Frame」），厚度與面後方的實體相同，並與打孔後的實體編成一組。在鋪設孔格的各種方式中，選用留下比孔間壁更細的窄條最少的那一種；一行提示會統計剩下的窄條數量，稍微改變大小或間距可以讓它們移位。
    - **{{ui:holePattern.topLayer}}：** 用於平面與普通孔。勾選後給出 {{ui:holePattern.topLayerThickness}}（初始為 1 mm）與 {{ui:holePattern.topLayerColor}}：孔只穿過這一層。點擊「建立」後，實體變成由兩個實體組成的綁定：一個是所選顏色的網格（如有邊框也包含在內），另一個是去掉網格後的實體，保持自己的顏色，下部實心，並把網格的孔填滿到表面。這樣表面是平的，面朝下列印時兩種顏色都從最初幾層開始，無需架橋，孔格中也不需要支撐。3MF 中兩者為各自顏色的獨立實體。
-   - **{{ui:holePattern.depth}}：** {{ui:holePattern.depth.through}}（預設）會切穿整面壁。使用 {{ui:holePattern.depth.custom}} 時，以公釐為單位給出深度，例如用於凹槽。
+   - **{{ui:holePattern.depth}}：** {{ui:holePattern.depth.through}}（預設）會切穿整面壁。使用 {{ui:holePattern.depth.custom}} 時，以公釐為單位給出深度，例如用於凹槽。帶錐形沉頭孔或沉頭孔的通孔，可以用 {{ui:holePattern.headOnFarSide.countersink}} 或 {{ui:holePattern.headOnFarSide.counterbore}} 把頭部放到牆的內側，例如從裡面鎖緊的盒子：孔的位置不變，只穿過這面牆。
 3. 孔會立即在面上以預覽形式顯示，並跟隨每個數值變化。視窗會說明能容納多少個孔。{{ui:holePattern.repick}} 可選擇另一個面，[[Esc]] 關閉工具；和其他工具視窗一樣，可拖曳其標題列移動。
 4. 只有 {{ui:holePattern.apply}} 才會真正製作孔。
 
