@@ -59,6 +59,14 @@ describe("what the Gridfinity floor, the dividers and the stacking of a hollow b
     expect(normalizeShellDividers({ x: 0, z: 0, insert: true })).toEqual({ x: 0, z: 0, insert: true });
     expect(normalizeShellDividers({ insert: true, insertPlay: 0.4, height: 12 })).toEqual({ x: 0, z: 0, insert: true, insertPlay: 0.4, height: 12 });
     expect(normalizeShellDividers({ x: 0, z: 0, scoops: [{ x: 10, z: 10, side: "front" }], insert: true })?.insert).toBe(true);
+    // A tray's knob or grip bar (Discussion #2221): kept with the insert, its size where it is not the usual 16 mm, within 8 to 40.
+    expect(normalizeShellDividers({ insert: true, insertKnob: "knob" })).toEqual({ x: 0, z: 0, insert: true, insertKnob: "knob" });
+    expect(normalizeShellDividers({ insert: true, insertKnob: "bar", insertKnobSize: 12.26 })).toEqual({ x: 0, z: 0, insert: true, insertKnob: "bar", insertKnobSize: 12.3 });
+    expect(normalizeShellDividers({ insert: true, insertKnob: "knob", insertKnobSize: 16 })).toEqual({ x: 0, z: 0, insert: true, insertKnob: "knob" });
+    expect(normalizeShellDividers({ insert: true, insertKnob: "knob", insertKnobSize: 500 })?.insertKnobSize).toBe(40);
+    expect(normalizeShellDividers({ insert: true, insertKnob: "knob", insertKnobSize: 1 })?.insertKnobSize).toBe(8);
+    expect(normalizeShellDividers({ insert: true, insertKnob: "ring", insertKnobSize: 12 })).toEqual({ x: 0, z: 0, insert: true });
+    expect(normalizeShellDividers({ x: 1, z: 0, insertKnob: "knob" })).toEqual({ x: 1, z: 0 });
     // Nothing at all is still nothing.
     expect(normalizeShellDividers({ x: 0, z: 0 })).toBeNull();
     expect(normalizeShellDividers({ x: 0, z: 0, insertPlay: 0.4 })).toBeNull();

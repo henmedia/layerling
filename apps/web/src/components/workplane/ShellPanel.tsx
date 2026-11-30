@@ -1,6 +1,6 @@
 "use client";
 
-import { MAX_SHELL_INSERT_PLAY, MIN_SHELL_INSERT_PLAY, MIN_SHELL_TRAY_HEIGHT, SHELL_INSERT_PLAY } from "@/lib/shellInsert";
+import { MAX_SHELL_INSERT_KNOB_SIZE, MAX_SHELL_INSERT_PLAY, MIN_SHELL_INSERT_KNOB_SIZE, MIN_SHELL_INSERT_PLAY, MIN_SHELL_TRAY_HEIGHT, SHELL_INSERT_KNOB_KINDS, SHELL_INSERT_KNOB_SIZE, SHELL_INSERT_PLAY, shellInsertKnobSize } from "@/lib/shellInsert";
 import { NoticeHelpLink } from "@/components/NoticeHelpLink";
 import { useState } from "react";
 import { GuideHelpLink } from "@/components/GuideHelpLink";
@@ -184,6 +184,91 @@ export function ShellPanel({
   const openSides = shellOpenSides(openings);
   // Where the plates come in: from an open side every ledge keeps its width, so the count does not depend on it (#2188).
   const shelfEntry = shellShelfEntry(openSides) ?? "top";
+  // A box open at the top and at one upright side: its loose tray closes that side and is a drawer (Discussion #2221).
+  const drawerOffered = !stackOffered && openSides.length === 2 && openSides.includes("top") && !openSides.includes("bottom");
+  // Without dividers the insert is a plain tray to lift out (Discussion #2193); Dividers then gives it compartments. It is
+  // offered with the dividers, and by itself for a box open at one side as well as the top, where it is a drawer.
+  const trayFields = gridCells === 0 && !(dividers && (dividers.manual === true || dividers.x + dividers.z > 0)) ? (<>
+      <label className="edge-modifier-field offset-copy shell-insert">
+        <input
+          type="checkbox"
+          checked={dividers?.insert === true}
+          disabled={busy}
+          data-testid="shell-tray"
+          // Switched off, scoops and shaped pockets in a box without dividers stay as they are.
+          onChange={(event) => onDividersChange(event.target.checked
+            ? { ...(dividers ?? { x: 0, z: 0 }), insert: true }
+            : dividers?.scoops?.length || dividers?.pockets?.length ? { ...dividers, insert: undefined } : null)}
+        />
+        <span>{t("shell.tray")}</span>
+      </label>
+      {dividers?.insert ? (<>
+        <EdgeModifierSlider
+          label={t("shell.insertPlay")}
+          value={dividers.insertPlay ?? SHELL_INSERT_PLAY}
+          min={MIN_SHELL_INSERT_PLAY}
+          max={MAX_SHELL_INSERT_PLAY}
+          step={0.05}
+          workspace={workspace}
+          length
+          disabled={busy}
+          onChange={(value) => onDividersChange({ ...dividers, insertPlay: value })}
+        />
+        {trayFullHeight > MIN_SHELL_TRAY_HEIGHT ? (
+          <EdgeModifierSlider
+            label={t("shell.trayHeight")}
+            value={Math.min(dividers.height ?? trayFullHeight, trayFullHeight)}
+            min={MIN_SHELL_TRAY_HEIGHT}
+            max={trayFullHeight}
+            step={0.5}
+            workspace={workspace}
+            length
+            disabled={busy}
+            // Up at the full height it is the full height again, so the tray follows the box when the box changes.
+            onChange={(value) => {
+              const { height: _height, ...rest } = dividers;
+              onDividersChange(value >= trayFullHeight - 0.1 ? rest : { ...rest, height: value });
+            }}
+          />
+        ) : null}
+        <span className="shell-openings-summary">{t("shell.trayHint")}</span>
+        {shelf > 0 ? <span className="shell-openings-summary">{t("shell.trayOnShelfHint")}</span> : null}
+        {/* In a box open at one side as well the tray is a drawer, with a knob to pull it out by (Discussion #2221). */}
+        {openSides.includes("top") && openSides.some((side) => side !== "top" && side !== "bottom") ? (() => {
+          // The knob is no larger than the tray's wall is high; the slider ends there.
+          const tall = Math.min(dividers.height ?? trayFullHeight, trayFullHeight);
+          const largest = shellInsertKnobSize(MAX_SHELL_INSERT_KNOB_SIZE, tall);
+          return (<>
+            <span>{t("shell.trayKnob")}</span>
+            {/* Three choices side by side, where the other rows of this window have two. */}
+            <div className="shell-opening-options shell-tray-knob" role="group" aria-label={t("shell.trayKnob")} data-testid="shell-tray-knob" style={{ gridTemplateColumns: "repeat(3, minmax(0, 1fr))" }}>
+              {([null, ...SHELL_INSERT_KNOB_KINDS] as const).map((kind) => {
+                const pressed = (dividers.insertKnob ?? null) === kind;
+                return (
+                  <button key={kind ?? "none"} type="button" aria-pressed={pressed} className={pressed ? "active" : ""} disabled={busy} onClick={() => onDividersChange({ ...dividers, insertKnob: kind ?? undefined })}>
+                    {t(kind === "knob" ? "shell.trayKnob.knob" : kind === "bar" ? "shell.trayKnob.bar" : "shell.trayKnob.none")}
+                  </button>
+                );
+              })}
+            </div>
+            {dividers.insertKnob && largest > MIN_SHELL_INSERT_KNOB_SIZE ? (
+              <EdgeModifierSlider
+                label={t("shell.trayKnobSize")}
+                value={Math.min(dividers.insertKnobSize ?? SHELL_INSERT_KNOB_SIZE, largest)}
+                min={MIN_SHELL_INSERT_KNOB_SIZE}
+                max={largest}
+                step={0.5}
+                workspace={workspace}
+                length
+                disabled={busy}
+                onChange={(value) => onDividersChange({ ...dividers, insertKnobSize: value })}
+              />
+            ) : null}
+            <span className="shell-openings-summary">{t(dividers.insertKnob && largest <= 0 ? "shell.trayKnobNoRoomHint" : "shell.trayKnobHint")}</span>
+          </>);
+        })() : <span className="shell-openings-summary">{t("shell.trayDrawerHint")}</span>}
+      </>) : null}
+    </>) : null;
   const title = t("shell.title");
   return (
     <MovableToolPanel className="edge-modifier-panel shell-panel" ariaLabel={title}>
@@ -260,6 +345,12 @@ export function ShellPanel({
           <span className="shell-openings-summary">{openSides.length === 0 ? t("shell.sidesNone") : t("shell.sidesHint")}</span>
         </div>
       </>
+
+      {drawerOffered ? (
+        <div className="edge-modifier-field shell-openings shell-dividers" role="group" aria-label={t("shell.tray")} data-testid="shell-drawer">
+          {trayFields}
+        </div>
+      ) : null}
 
       {stackOffered ? (<>
         <div className="edge-modifier-field shell-openings shell-grid" role="group" aria-label={t("shell.grid")}>
@@ -464,54 +555,7 @@ export function ShellPanel({
               <span className="shell-openings-summary">{t("shell.insertHint")}</span>
             </>) : null}
           </>) : null}
-          {/* Without dividers the insert is a plain tray to lift out (Discussion #2193); Dividers then gives it compartments. */}
-          {gridCells === 0 && !(dividers && (dividers.manual === true || dividers.x + dividers.z > 0)) ? (<>
-            <label className="edge-modifier-field offset-copy shell-insert">
-              <input
-                type="checkbox"
-                checked={dividers?.insert === true}
-                disabled={busy}
-                data-testid="shell-tray"
-                // Switched off, scoops and shaped pockets in a box without dividers stay as they are.
-                onChange={(event) => onDividersChange(event.target.checked
-                  ? { ...(dividers ?? { x: 0, z: 0 }), insert: true }
-                  : dividers?.scoops?.length || dividers?.pockets?.length ? { ...dividers, insert: undefined } : null)}
-              />
-              <span>{t("shell.tray")}</span>
-            </label>
-            {dividers?.insert ? (<>
-              <EdgeModifierSlider
-                label={t("shell.insertPlay")}
-                value={dividers.insertPlay ?? SHELL_INSERT_PLAY}
-                min={MIN_SHELL_INSERT_PLAY}
-                max={MAX_SHELL_INSERT_PLAY}
-                step={0.05}
-                workspace={workspace}
-                length
-                disabled={busy}
-                onChange={(value) => onDividersChange({ ...dividers, insertPlay: value })}
-              />
-              {trayFullHeight > MIN_SHELL_TRAY_HEIGHT ? (
-                <EdgeModifierSlider
-                  label={t("shell.trayHeight")}
-                  value={Math.min(dividers.height ?? trayFullHeight, trayFullHeight)}
-                  min={MIN_SHELL_TRAY_HEIGHT}
-                  max={trayFullHeight}
-                  step={0.5}
-                  workspace={workspace}
-                  length
-                  disabled={busy}
-                  // Up at the full height it is the full height again, so the tray follows the box when the box changes.
-                  onChange={(value) => {
-                    const { height: _height, ...rest } = dividers;
-                    onDividersChange(value >= trayFullHeight - 0.1 ? rest : { ...rest, height: value });
-                  }}
-                />
-              ) : null}
-              <span className="shell-openings-summary">{t("shell.trayHint")}</span>
-              {shelf > 0 ? <span className="shell-openings-summary">{t("shell.trayOnShelfHint")}</span> : null}
-            </>) : null}
-          </>) : null}
+          {trayFields}
           <span className="shell-openings-summary">{t(gridCells > 0 ? "shell.dividersNoGrid" : "shell.dividersHint")}</span>
           {gridCells === 0 ? <span className="shell-openings-summary">{t("shell.onBoxHint")}</span> : null}
         </div>

@@ -116,6 +116,57 @@ describe("the Hollow panel with a loose tray without dividers (Discussion #2193)
     act(() => root?.unmount());
     expect(find(mount(null, { gridCells: 1 }).panel, "shell-tray")).toBeNull();
   });
+
+  it("offers a knob or a grip bar for the tray of a box open at a side as well, with its size (Discussion #2221)", () => {
+    // Open at the top alone: no knob to choose, and a line that says how the tray becomes a drawer.
+    const closed = mount({ x: 0, z: 0, insert: true }, { trayFullHeight: 28.5 });
+    expect(find(closed.panel, "shell-tray-knob")).toBeNull();
+    expect(closed.panel.textContent).toContain("For a drawer, leave the box open at the front as well as the top");
+    act(() => root?.unmount());
+    const open = mount({ x: 0, z: 0, insert: true }, { trayFullHeight: 28.5, openings: ["top", "front"] });
+    const kinds = () => Array.from(find(open.panel, "shell-tray-knob")!.querySelectorAll("button"));
+    expect(kinds().map((button) => button.textContent)).toEqual(["None", "Round knob", "Grip bar"]);
+    expect(kinds().map((button) => button.getAttribute("aria-pressed"))).toEqual(["true", "false", "false"]);
+    expect(open.panel.textContent).not.toContain("Knob size");
+    expect(open.panel.textContent).not.toContain("For a drawer, leave the box open");
+    expect(open.panel.textContent).toContain("to pull it out by like a drawer");
+    act(() => kinds()[1].click());
+    expect(open.changes.at(-1)).toEqual({ x: 0, z: 0, insert: true, insertKnob: "knob" });
+    act(() => kinds()[2].click());
+    expect(open.changes.at(-1)).toEqual({ x: 0, z: 0, insert: true, insertKnob: "bar" });
+    act(() => root?.unmount());
+    // Chosen, it has a size, up to what the tray's wall takes; None takes the knob away and keeps the size for the next time.
+    const knob = mount({ x: 0, z: 0, insert: true, insertKnob: "knob", insertKnobSize: 12 }, { trayFullHeight: 28.5, openings: ["top", "left"] });
+    expect(find(knob.panel, "shell-tray-knob")!.querySelectorAll("button")[1].getAttribute("aria-pressed")).toBe("true");
+    expect(knob.panel.textContent).toContain("Knob size");
+    const size = Array.from(knob.panel.querySelectorAll<HTMLInputElement>("input[type=range]")).at(-1)!;
+    expect(Number(size.max)).toBe(27.5);
+    expect(Number(size.value)).toBe(12);
+    act(() => find(knob.panel, "shell-tray-knob")!.querySelectorAll("button")[0].click());
+    expect(knob.changes.at(-1)).toEqual({ x: 0, z: 0, insert: true, insertKnob: undefined, insertKnobSize: 12 });
+    act(() => root?.unmount());
+    // A tray set lower than a knob needs says so and has no size to choose.
+    const low = mount({ x: 0, z: 0, insert: true, insertKnob: "knob", height: 6 }, { trayFullHeight: 28.5, openings: ["top", "front"] });
+    expect(low.panel.textContent).toContain("The tray is too low for a knob");
+    expect(low.panel.textContent).not.toContain("Knob size");
+    // Dividers, stacking and the Gridfinity floor are for a box open at the top alone; the tray is offered by itself for the drawer.
+    act(() => root?.unmount());
+    const drawer = mount(null, { trayFullHeight: 28.5, openings: ["top", "front"], stackOffered: false });
+    expect(drawer.panel.querySelector(".shell-grid")).toBeNull();
+    expect(find(drawer.panel, "shell-drawer")).not.toBeNull();
+    act(() => find(drawer.panel, "shell-tray")!.click());
+    expect(drawer.changes.at(-1)).toEqual({ x: 0, z: 0, insert: true });
+    act(() => root?.unmount());
+    expect(find(mount({ x: 0, z: 0, insert: true }, { trayFullHeight: 28.5, openings: ["top", "front"], stackOffered: false }).panel, "shell-tray-knob")).not.toBeNull();
+    // Not for a box open at two upright sides, or at none at the top.
+    act(() => root?.unmount());
+    expect(find(mount(null, { openings: ["top", "front", "back"], stackOffered: false }).panel, "shell-tray")).toBeNull();
+    act(() => root?.unmount());
+    expect(find(mount(null, { openings: ["front", "back"], stackOffered: false }).panel, "shell-tray")).toBeNull();
+    // Open at the bottom as well as the top is no side to pull a drawer out at.
+    act(() => root?.unmount());
+    expect(find(mount({ x: 0, z: 0, insert: true }, { trayFullHeight: 28.5, openings: "top-bottom" }).panel, "shell-tray-knob")).toBeNull();
+  });
 });
 
 describe("the Hollow panel's step on to the lid", () => {
