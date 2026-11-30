@@ -43,6 +43,20 @@
   },
   {
     "topic": {
+      "de": "Schneller und sparsamer",
+      "en": "Faster and lighter"
+    },
+    "title": {
+      "de": "Malen, Körperkanten in der Skizze und Exakt machen: 2- bis 5-mal schneller",
+      "en": "Painting, body edges in the sketcher and Make exact: 2 to 5 times faster"
+    },
+    "body": {
+      "de": "Noch einmal fünf Stellen, die bei großen Körpern Zeit kosteten. Am Ergebnis ändert sich nichts.\n\n– Malen: nach jedem Kreis, Pinselstrich und Lasso wird das Netz 4- bis 5-mal schneller wieder geschlossen (0,13 statt 0,55 Sekunden bei 200.000 Dreiecken).\n– Skizze mit eingeblendeten Körperkanten: die Kanten werden 4- bis 5-mal schneller berechnet (0,11 statt 0,5 Sekunden bei 200.000 Dreiecken).\n– Oberflächentextur: ebene Punkte werden etwa 2-mal schneller zusammengefasst (0,18 statt 0,34 Sekunden bei 120.000 Dreiecken).\n– Exakt machen: die Suche nach den Flächen ist bis zu einem Viertel schneller (4,8 statt 6,3 Sekunden bei einem abgerundeten Quader mit 79.000 Dreiecken).\n– Für KI-Assistenten: eine runde Fläche über einen Punkt zu benennen dauert bei Körpern mit großen ebenen Flächen 0,02 statt 24 Sekunden.",
+      "en": "Five more places that cost time with large bodies. The results are the same.\n\n– Painting: after every circle, brush line and lasso the mesh is closed again 4 to 5 times faster (0.13 instead of 0.55 seconds at 200,000 triangles).\n– Sketcher with the bodies' edges shown: the edges are worked out 4 to 5 times faster (0.11 instead of 0.5 seconds at 200,000 triangles).\n– Surface texture: flat points are merged about 2 times faster (0.18 instead of 0.34 seconds at 120,000 triangles).\n– Make exact: the search for the faces is up to a quarter faster (4.8 instead of 6.3 seconds for a rounded box of 79,000 triangles).\n– For AI assistants: naming a round face by a point takes 0.02 instead of 24 seconds on bodies with large flat faces."
+    }
+  },
+  {
+    "topic": {
       "de": "Sprachen",
       "en": "Languages"
     },

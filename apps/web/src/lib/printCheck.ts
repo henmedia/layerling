@@ -417,7 +417,7 @@ export function printCheckOpenMeshes(shapes: readonly WorkplaneShape[]): PrintCh
         }
       }
     }
-    const report = surfaceMeshReport(corners, count);
+    const report = surfaceMeshReport(corners, count, false);
     if (!report.openEdges && !report.nonManifoldEdges) continue;
     if (flat) {
       for (let index = 0; index < flat.length; index += 1) {

@@ -1,11 +1,9 @@
+import { EdgeTable } from "@/lib/edgeTable";
+import { GridWelder } from "@/lib/gridWeld";
 import type { SliceVertex } from "@/lib/sketchSlice";
 
 /** A path with more pieces than this is thinned: a see-through view of a huge mesh must stay drawable. */
 export const MAX_SEE_THROUGH_SEGMENTS = 30000;
-
-const keyOf = (x: number, h: number, z: number) => `${Math.round(x * 1000)},${Math.round(h * 1000)},${Math.round(z * 1000)}`;
-
-type EdgeUse = { a: number; b: number; first: number; second: number; more: boolean };
 
 /**
  * The edges of a body seen through, projected onto the sketch plane (#354): every edge where the surface
@@ -18,33 +16,37 @@ export function projectedEdgesPath(
   faces: ReadonlyArray<readonly [number, number, number]>,
   angleDegrees = 30,
 ): string {
-  // Weld by position first: the vertices of an imported mesh are often repeated for every triangle.
-  const welded = new Map<string, number>();
+  // Weld by position first: the vertices of an imported mesh are often repeated for every triangle. The corners are
+  // numbered on a grid of a thousandth as they come, and the edges kept in flat lists in the order they are first
+  // met - as a text per corner and a text per edge in two Maps did, which took most of the time on a large body.
+  const welder = new GridWelder(faces.length * 3);
   const place = (index: number) => {
     const vertex = vertices[index];
-    const key = keyOf(vertex.x, vertex.h, vertex.z);
-    let id = welded.get(key);
-    if (id === undefined) {
-      id = welded.size;
-      welded.set(key, id);
-    }
-    return id;
+    return welder.id(Math.round(vertex.x * 1000), Math.round(vertex.h * 1000), Math.round(vertex.z * 1000));
   };
   const points: SliceVertex[] = [];
-  const normals: Array<[number, number, number] | null> = [];
-  const edges = new Map<string, EdgeUse>();
-  faces.forEach(([ia, ib, ic], face) => {
-    if (!vertices[ia] || !vertices[ib] || !vertices[ic]) {
-      normals.push(null);
-      return;
-    }
-    const ids = [place(ia), place(ib), place(ic)];
-    [ia, ib, ic].forEach((index, corner) => {
-      if (points[ids[corner]] === undefined) points[ids[corner]] = vertices[index];
-    });
+  const normals = new Float64Array(faces.length * 3);
+  const hasNormal = new Uint8Array(faces.length);
+  const table = new EdgeTable(faces.length * 3);
+  /** The number of the edge at each place of the table, counted from one. */
+  const edgeAt = new Int32Array(table.capacity);
+  const edgeLow: number[] = [];
+  const edgeHigh: number[] = [];
+  const edgeFirst: number[] = [];
+  const edgeSecond: number[] = [];
+  const edgeMore: boolean[] = [];
+  for (let face = 0; face < faces.length; face += 1) {
+    const [ia, ib, ic] = faces[face];
     const a = vertices[ia];
     const b = vertices[ib];
     const c = vertices[ic];
+    if (!a || !b || !c) continue;
+    const idA = place(ia);
+    const idB = place(ib);
+    const idC = place(ic);
+    if (points[idA] === undefined) points[idA] = a;
+    if (points[idB] === undefined) points[idB] = b;
+    if (points[idC] === undefined) points[idC] = c;
     const ux = b.x - a.x;
     const uh = b.h - a.h;
     const uz = b.z - a.z;
@@ -55,41 +57,45 @@ export function projectedEdgesPath(
     let nh = uz * vx - ux * vz;
     let nz = ux * vh - uh * vx;
     const length = Math.hypot(nx, nh, nz);
-    if (length < 1e-12 || ids[0] === ids[1] || ids[1] === ids[2] || ids[0] === ids[2]) {
-      normals.push(null);
-      return;
-    }
+    if (length < 1e-12 || idA === idB || idB === idC || idA === idC) continue;
     nx /= length;
     nh /= length;
     nz /= length;
-    normals.push([nx, nh, nz]);
+    normals[face * 3] = nx;
+    normals[face * 3 + 1] = nh;
+    normals[face * 3 + 2] = nz;
+    hasNormal[face] = 1;
     for (let corner = 0; corner < 3; corner += 1) {
-      const from = ids[corner];
-      const to = ids[(corner + 1) % 3];
-      const key = from < to ? `${from}_${to}` : `${to}_${from}`;
-      const use = edges.get(key);
-      if (!use) edges.set(key, { a: Math.min(from, to), b: Math.max(from, to), first: face, second: -1, more: false });
-      else if (use.second < 0) use.second = face;
-      else use.more = true;
+      const from = corner === 0 ? idA : corner === 1 ? idB : idC;
+      const to = corner === 0 ? idB : corner === 1 ? idC : idA;
+      const slot = table.slot(from, to);
+      const edge = edgeAt[slot] - 1;
+      if (edge < 0) {
+        edgeAt[slot] = edgeLow.length + 1;
+        edgeLow.push(Math.min(from, to));
+        edgeHigh.push(Math.max(from, to));
+        edgeFirst.push(face);
+        edgeSecond.push(-1);
+        edgeMore.push(false);
+      } else if (edgeSecond[edge] < 0) edgeSecond[edge] = face;
+      else edgeMore[edge] = true;
     }
-  });
+  }
 
   const collect = (limit: number) => {
     const cosLimit = Math.cos((limit * Math.PI) / 180);
     const pieces: Array<[number, number]> = [];
-    edges.forEach((use) => {
-      let keep = use.second < 0 || use.more;
-      if (!keep) {
-        const n1 = normals[use.first];
-        const n2 = normals[use.second];
-        if (n1 && n2) {
-          const dot = n1[0] * n2[0] + n1[1] * n2[1] + n1[2] * n2[2];
-          // A turn sharper than the limit, or the outline of the body as seen from the plane: one side faces it, the other away.
-          keep = dot < cosLimit || n1[1] * n2[1] < -1e-9;
-        }
+    for (let edge = 0; edge < edgeLow.length; edge += 1) {
+      const first = edgeFirst[edge];
+      const second = edgeSecond[edge];
+      let keep = second < 0 || edgeMore[edge];
+      if (!keep && hasNormal[first] && hasNormal[second]) {
+        const dot = normals[first * 3] * normals[second * 3] + normals[first * 3 + 1] * normals[second * 3 + 1] + normals[first * 3 + 2] * normals[second * 3 + 2];
+        // A turn sharper than the limit, or the outline of the body as seen from the plane: one side faces it, the other away.
+        keep = dot < cosLimit || normals[first * 3 + 1] * normals[second * 3 + 1] < -1e-9;
       }
-      if (keep) pieces.push([use.a, use.b]);
-    });
+      if (keep) pieces.push([edgeLow[edge], edgeHigh[edge]]);
+    }
     return pieces;
   };
   let pieces = collect(angleDegrees);

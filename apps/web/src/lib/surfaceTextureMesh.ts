@@ -1466,77 +1466,134 @@ export function mergeFlatPoints(vertices: ArrayLike<number>, indices: Uint32Arra
   const has = (t: number, p: number) => tris[t * 3] === p || tris[t * 3 + 1] === p || tris[t * 3 + 2] === p;
   const dist2 = (a: number, b: number) =>
     (vertices[a * 3] - vertices[b * 3]) ** 2 + (vertices[a * 3 + 1] - vertices[b * 3 + 1]) ** 2 + (vertices[a * 3 + 2] - vertices[b * 3 + 2]) ** 2;
+  // Used again for every point, where each point made lists, a Map and two Sets of its own before: which of the (at
+  // most two) planes a triangle lies in, the points round the point in the order they are met, and what a neighbour sees.
+  const planeIdx = new Uint8Array(T);
+  const ringMark = new Int32Array(n);
+  let ringStamp = 0;
+  const ringList: number[] = [];
+  const seenMark = new Int32Array(n);
+  let seenStamp = 0;
+  const candidates: number[] = [];
   let merged = 0;
   for (let pass = 0; pass < 4; pass += 1) {
     let changed = 0;
     for (let v = 0; v < n; v += 1) {
-      const star = stars[v].filter((t) => alive[t]);
-      stars[v] = star;
-      if (star.length < 3) continue;
+      const star = stars[v];
+      let kept = 0;
+      for (let i = 0; i < star.length; i += 1) if (alive[star[i]]) star[kept++] = star[i];
+      star.length = kept;
+      if (kept < 3) continue;
       // The planes round the point: one (inside a flat piece) or two meeting along a straight line through it (a crease
       // between two flat pieces, as between a cylinder's facets). Triangles within FLAT_COS of a plane's normal lie in it.
-      const planes: number[] = [];
-      const planeOf = new Map<number, number>();
+      // A third plane ends it: the point is on a curved face or at a corner.
+      let planeCount = 0;
+      let p0x = 0, p0y = 0, p0z = 0, p1x = 0, p1y = 0, p1z = 0;
       let flat = true;
-      for (const t of star) {
-        const [x, y, z] = faceCross(vertices, tris[t * 3], tris[t * 3 + 1], tris[t * 3 + 2]);
+      for (let i = 0; i < kept; i += 1) {
+        const t = star[i];
+        const ia = tris[t * 3], ib = tris[t * 3 + 1], ic = tris[t * 3 + 2];
+        const ax = vertices[ia * 3], ay = vertices[ia * 3 + 1], az = vertices[ia * 3 + 2];
+        const ux = vertices[ib * 3] - ax, uy = vertices[ib * 3 + 1] - ay, uz = vertices[ib * 3 + 2] - az;
+        const wx = vertices[ic * 3] - ax, wy = vertices[ic * 3 + 1] - ay, wz = vertices[ic * 3 + 2] - az;
+        const x = uy * wz - uz * wy, y = uz * wx - ux * wz, z = ux * wy - uy * wx;
         const l = Math.hypot(x, y, z);
         if (l === 0) {
           flat = false;
           break;
         }
         let k = 0;
-        while (k < planes.length / 3 && (planes[k * 3] * x + planes[k * 3 + 1] * y + planes[k * 3 + 2] * z) / l < FLAT_COS) k += 1;
-        if (k === planes.length / 3) planes.push(x / l, y / l, z / l);
-        planeOf.set(t, k);
+        if (planeCount > 0 && (p0x * x + p0y * y + p0z * z) / l < FLAT_COS) {
+          k = 1;
+          if (planeCount > 1 && (p1x * x + p1y * y + p1z * z) / l < FLAT_COS) k = 2;
+        }
+        if (k === planeCount) {
+          if (k === 2) {
+            flat = false;
+            break;
+          }
+          if (k === 0) {
+            p0x = x / l; p0y = y / l; p0z = z / l;
+          } else {
+            p1x = x / l; p1y = y / l; p1z = z / l;
+          }
+          planeCount += 1;
+        }
+        planeIdx[t] = k;
       }
-      if (!flat || planes.length > 6) continue;
-      const ring = new Set<number>();
-      for (const t of star) for (let k = 0; k < 3; k += 1) ring.add(tris[t * 3 + k]);
-      ring.delete(v);
+      if (!flat) continue;
+      ringStamp += 1;
+      ringList.length = 0;
+      for (let i = 0; i < kept; i += 1) {
+        const t = star[i];
+        for (let k = 0; k < 3; k += 1) {
+          const x = tris[t * 3 + k];
+          if (x === v || ringMark[x] === ringStamp) continue;
+          ringMark[x] = ringStamp;
+          ringList.push(x);
+        }
+      }
       // On a crease the point may only go along it, to one of its two neighbours on the line.
-      let candidates = [...ring];
-      if (planes.length === 6) {
-        candidates = candidates.filter((x) => {
-          const sides = star.filter((t) => has(t, x)).map((t) => planeOf.get(t));
-          return sides.length === 2 && sides[0] !== sides[1];
-        });
+      candidates.length = 0;
+      if (planeCount === 2) {
+        for (const x of ringList) {
+          let sides = 0;
+          let first = 0;
+          let apart = false;
+          for (let i = 0; i < kept; i += 1) {
+            const t = star[i];
+            if (!has(t, x)) continue;
+            if (sides === 0) first = planeIdx[t];
+            else if (sides === 1) apart = planeIdx[t] !== first;
+            sides += 1;
+          }
+          if (sides === 2 && apart) candidates.push(x);
+        }
         if (candidates.length !== 2) continue;
+      } else {
+        for (const x of ringList) candidates.push(x);
       }
       const order = candidates.sort((a, b) => dist2(v, a) - dist2(v, b));
       for (const u of order) {
         // Inside the piece the edge has two triangles, and the points both ends see are just their tips.
         let atEdge = 0;
-        for (const t of star) if (has(t, u)) atEdge += 1;
+        for (let i = 0; i < kept; i += 1) if (has(star[i], u)) atEdge += 1;
         if (atEdge !== 2) continue;
         let common = 0;
-        const seen = new Set<number>();
+        seenStamp += 1;
         for (const t of stars[u]) {
           if (!alive[t]) continue;
           for (let k = 0; k < 3; k += 1) {
             const x = tris[t * 3 + k];
-            if (x === u || x === v || seen.has(x)) continue;
-            seen.add(x);
-            if (ring.has(x)) common += 1;
+            if (x === u || x === v || seenMark[x] === seenStamp) continue;
+            seenMark[x] = seenStamp;
+            if (ringMark[x] === ringStamp) common += 1;
           }
         }
         if (common !== 2) continue;
         // Every triangle keeps to its plane and its side, and does not get too low.
         let ok = true;
-        for (const t of star) {
+        for (let i = 0; i < kept; i += 1) {
+          const t = star[i];
           if (has(t, u)) continue;
-          const ids = [0, 1, 2].map((k) => (tris[t * 3 + k] === v ? u : tris[t * 3 + k]));
-          const [x, y, z] = faceCross(vertices, ids[0], ids[1], ids[2]);
-          const longest = Math.max(dist2(ids[0], ids[1]), dist2(ids[1], ids[2]), dist2(ids[2], ids[0]));
-          const k = planeOf.get(t)! * 3;
+          const i0 = tris[t * 3] === v ? u : tris[t * 3];
+          const i1 = tris[t * 3 + 1] === v ? u : tris[t * 3 + 1];
+          const i2 = tris[t * 3 + 2] === v ? u : tris[t * 3 + 2];
+          const ax = vertices[i0 * 3], ay = vertices[i0 * 3 + 1], az = vertices[i0 * 3 + 2];
+          const ux = vertices[i1 * 3] - ax, uy = vertices[i1 * 3 + 1] - ay, uz = vertices[i1 * 3 + 2] - az;
+          const wx = vertices[i2 * 3] - ax, wy = vertices[i2 * 3 + 1] - ay, wz = vertices[i2 * 3 + 2] - az;
+          const x = uy * wz - uz * wy, y = uz * wx - ux * wz, z = ux * wy - uy * wx;
+          const longest = Math.max(dist2(i0, i1), dist2(i1, i2), dist2(i2, i0));
           const l = Math.hypot(x, y, z);
-          if (l < FLAT_MIN_HEIGHT * Math.sqrt(longest) || (planes[k] * x + planes[k + 1] * y + planes[k + 2] * z) / l < FLAT_COS) {
+          const along = planeIdx[t] === 0 ? p0x * x + p0y * y + p0z * z : p1x * x + p1y * y + p1z * z;
+          if (l < FLAT_MIN_HEIGHT * Math.sqrt(longest) || along / l < FLAT_COS) {
             ok = false;
             break;
           }
         }
         if (!ok) continue;
-        for (const t of star) {
+        for (let i = 0; i < kept; i += 1) {
+          const t = star[i];
           if (has(t, u)) {
             alive[t] = 0;
             continue;
@@ -1610,21 +1667,25 @@ export function clampToBed(out: Float64Array, orig: Float64Array, I: Uint32Array
 /**
  * Check of an indexed mesh: separate bodies (joined over shared points), open edges (one face
  * only) and edges with more than two faces. A clean closed body has 1, 0, 0; several bodies are no fault.
+ * With `shells` false the bodies are not counted (0): the print check asks for the edges alone.
  */
-export function surfaceMeshReport(indices: Uint32Array, vertexCount: number) {
+export function surfaceMeshReport(indices: Uint32Array, vertexCount: number, shells = true) {
   const T = indices.length / 3;
-  const count = new Map<number, number>();
+  // The faces at each edge counted in a flat table, up to three; a Map with a number per edge took most of the time.
+  const edges = new FlatEdgeTable(indices.length);
+  const uses = new Uint8Array(edges.capacity);
+  let openEdges = 0, nonManifoldEdges = 0;
   for (let t = 0; t < T; t += 1) {
     for (let k = 0; k < 3; k += 1) {
-      const key = edgeKey(indices[t * 3 + k], indices[t * 3 + ((k + 1) % 3)]);
-      count.set(key, (count.get(key) ?? 0) + 1);
+      const slot = edges.slot(indices[t * 3 + k], indices[t * 3 + ((k + 1) % 3)]);
+      const used = uses[slot];
+      if (used === 0) openEdges += 1;
+      else if (used === 1) openEdges -= 1;
+      else if (used === 2) nonManifoldEdges += 1;
+      if (used < 3) uses[slot] = used + 1;
     }
   }
-  let openEdges = 0, nonManifoldEdges = 0;
-  count.forEach((c) => {
-    if (c === 1) openEdges += 1;
-    else if (c > 2) nonManifoldEdges += 1;
-  });
+  if (!shells) return { shells: 0, openEdges, nonManifoldEdges };
   const parent = new Int32Array(vertexCount);
   for (let i = 0; i < vertexCount; i += 1) parent[i] = i;
   const find = (i: number) => {
@@ -1639,9 +1700,16 @@ export function surfaceMeshReport(indices: Uint32Array, vertexCount: number) {
     parent[find(indices[t * 3 + 1])] = a;
     parent[find(indices[t * 3 + 2])] = find(a);
   }
-  const roots = new Set<number>();
-  for (let t = 0; t < T; t += 1) roots.add(find(indices[t * 3]));
-  return { shells: roots.size, openEdges, nonManifoldEdges };
+  const isRoot = new Uint8Array(vertexCount);
+  let roots = 0;
+  for (let t = 0; t < T; t += 1) {
+    const root = find(indices[t * 3]);
+    if (!isRoot[root]) {
+      isRoot[root] = 1;
+      roots += 1;
+    }
+  }
+  return { shells: roots, openEdges, nonManifoldEdges };
 }
 
 /**
