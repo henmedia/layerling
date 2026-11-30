@@ -2912,6 +2912,8 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "status.draftRenamedToFile": "Designen bytte namn till {name}",
   "status.saveFileFailed": "Kunde inte skriva till {name}. Välj filen igen via Exportera, Spara som.",
   "status.fileNotWritable": "Saknar behörighet att ändra {name}. Välj filen igen via Exportera, Spara som.",
+  "status.fileChangedElsewhere": "Inte sparat: {name} har ändrats någon annanstans sedan den öppnades eller sparades här, till exempel på en annan dator. Vill du behålla båda versionerna sparar du under ett annat namn via Exportera, Spara som.",
+  "status.overwriteChangedFile": "Skriv över ändå",
   "status.saveProjectFailed": "Kunde inte spara layerling-designen",
   "status.importNoneFailed": "Kunde inte importera någon av de {total} valda filerna.{summary}",
   "status.sketchSelectedOne": "Valde 1 skissobjekt",

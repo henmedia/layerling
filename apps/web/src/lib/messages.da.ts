@@ -3385,6 +3385,8 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "status.draftRenamedToFile": "Designet er omdøbt til {name}",
   "status.saveFileFailed": "Kunne ikke skrive til {name}. Vælg filen igen med Eksportér, Gem som.",
   "status.fileNotWritable": "Ingen tilladelse til at ændre {name}. Vælg filen igen med Eksportér, Gem som.",
+  "status.fileChangedElsewhere": "Ikke gemt: {name} er blevet ændret et andet sted, siden den blev åbnet eller gemt her, for eksempel på en anden computer. Vil du beholde begge versioner, så gem under et andet navn med Eksportér, Gem som.",
+  "status.overwriteChangedFile": "Overskriv alligevel",
   "status.saveProjectFailed": "Kunne ikke gemme layerling-design",
   "status.importNoneFailed": "Kunne ikke importere nogen af de {total} valgte filer.{summary}",
   "status.sketchSelectedOne": "Valgte 1 skitseelement",

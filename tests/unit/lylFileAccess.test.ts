@@ -9,10 +9,13 @@ import {
   linkedLylFile,
   linkedExportFile,
   lylFileAccessSupported,
+  lylFileChangedElsewhere,
+  lylFileStamp,
   pickBackupTarget,
   pickLylFileToOpen,
   pickLylFileToSave,
   pickExportFileToSave,
+  readLylFileStamp,
   rememberLylFile,
   rememberExportFile,
   writeBackupTarget,
@@ -233,6 +236,69 @@ describe("saving into a file of the user's choosing (#251)", () => {
 
     const refused = fakeHandle({ permission: "prompt", asks: "denied" });
     expect(await ensureLylFileWritable(refused.handle)).toBe(false);
+  });
+});
+
+describe("a design file that something else has changed since it was opened or saved here", () => {
+  /** A file handle whose file can be changed from outside, as a second computer does through a synced folder. */
+  function fileOnDisk(size: number, lastModified: number) {
+    const disk = { size, lastModified, gone: false };
+    const handle: LylFileHandle = {
+      name: "holder.lyl",
+      getFile: async () => {
+        if (disk.gone) throw new DOMException("gone", "NotFoundError");
+        return new File([new Uint8Array(disk.size)], "holder.lyl", { lastModified: disk.lastModified });
+      },
+      createWritable: async () => ({ write: async () => undefined, close: async () => undefined, abort: async () => undefined }),
+    };
+    return { handle, disk };
+  }
+
+  afterEach(() => forgetLylFile("a"));
+
+  it("takes the file as unchanged while it is as it was last seen", async () => {
+    const { handle } = fileOnDisk(120, 1000);
+    rememberLylFile("a", handle, await readLylFileStamp(handle));
+    expect(await lylFileChangedElsewhere("a", handle)).toBe(false);
+  });
+
+  it("notices a newer time and a different size", async () => {
+    const { handle, disk } = fileOnDisk(120, 1000);
+    rememberLylFile("a", handle, lylFileStamp(await handle.getFile()));
+    disk.lastModified = 2000;
+    expect(await lylFileChangedElsewhere("a", handle)).toBe(true);
+    disk.lastModified = 1000;
+    disk.size = 121;
+    expect(await lylFileChangedElsewhere("a", handle)).toBe(true);
+  });
+
+  it("is content again once the file is saved over and remembered anew", async () => {
+    const { handle, disk } = fileOnDisk(120, 1000);
+    rememberLylFile("a", handle, await readLylFileStamp(handle));
+    disk.lastModified = 2000;
+    rememberLylFile("a", handle, await readLylFileStamp(handle));
+    expect(await lylFileChangedElsewhere("a", handle)).toBe(false);
+  });
+
+  it("checks nothing where the file was never seen, belongs to another design or was let go", async () => {
+    const { handle, disk } = fileOnDisk(120, 1000);
+    rememberLylFile("a", handle);
+    disk.lastModified = 2000;
+    expect(await lylFileChangedElsewhere("a", handle)).toBe(false);
+    rememberLylFile("a", handle, { size: 120, lastModified: 1000 });
+    expect(await lylFileChangedElsewhere("b", handle)).toBe(false);
+    expect(await lylFileChangedElsewhere("a", fileOnDisk(5, 5).handle)).toBe(false);
+    forgetLylFile("a");
+    rememberLylFile("a", handle);
+    expect(await lylFileChangedElsewhere("a", handle)).toBe(false);
+  });
+
+  it("lets a file that is gone or cannot be read be saved anew", async () => {
+    const { handle, disk } = fileOnDisk(120, 1000);
+    rememberLylFile("a", handle, await readLylFileStamp(handle));
+    disk.gone = true;
+    expect(await readLylFileStamp(handle)).toBeNull();
+    expect(await lylFileChangedElsewhere("a", handle)).toBe(false);
   });
 });
 

@@ -2840,6 +2840,8 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "status.draftRenamedToFile": "Entwurf in {name} umbenannt",
   "status.saveFileFailed": "In {name} konnte nicht geschrieben werden. Wähle die Datei unter Exportieren, Speichern unter neu.",
   "status.fileNotWritable": "Keine Berechtigung, {name} zu ändern. Wähle die Datei unter Exportieren, Speichern unter neu.",
+  "status.fileChangedElsewhere": "Nicht gespeichert: {name} wurde woanders geändert, seit die Datei hier geöffnet oder gespeichert wurde, zum Beispiel an einem anderen Rechner. Um beide Fassungen zu behalten, speichere unter einem anderen Namen mit Exportieren, Speichern unter.",
+  "status.overwriteChangedFile": "Trotzdem überschreiben",
   "status.saveProjectFailed": "Der layerling-Entwurf konnte nicht gespeichert werden",
   "status.importNoneFailed": "Keine der {total} gewählten Dateien konnte importiert werden.{summary}",
   "status.sketchSelectedOne": "1 Skizzenelement ausgewählt",

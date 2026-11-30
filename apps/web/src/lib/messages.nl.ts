@@ -2840,6 +2840,8 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "status.draftRenamedToFile": "Ontwerp hernoemd naar {name}",
   "status.saveFileFailed": "Kon niet naar {name} schrijven. Kies het bestand opnieuw via Exporteren, Opslaan als.",
   "status.fileNotWritable": "Geen toestemming om {name} te wijzigen. Kies het bestand opnieuw via Exporteren, Opslaan als.",
+  "status.fileChangedElsewhere": "Niet opgeslagen: {name} is ergens anders gewijzigd sinds het hier is geopend of opgeslagen, bijvoorbeeld op een andere computer. Wil je beide versies bewaren, sla dan onder een andere naam op via Exporteren, Opslaan als.",
+  "status.overwriteChangedFile": "Toch overschrijven",
   "status.saveProjectFailed": "Kon layerling-ontwerp niet opslaan",
   "status.importNoneFailed": "Kon geen van de {total} geselecteerde bestanden importeren.{summary}",
   "status.sketchSelectedOne": "1 schetselement geselecteerd",

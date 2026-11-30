@@ -241,7 +241,7 @@ import { projectThumbnailPngBytes } from "@/lib/backupDownload";
 import { isBuildMessage, reportWorkerBuild } from "@/lib/buildStamp";
 import { createKernelGate, isKernelStatusMessage, warmKernelMessage, type KernelGate } from "@/lib/cadKernelGate";
 import { saveWithLessHistoryIfNeeded, serverSaveRetryDelay } from "@/lib/historyTrim";
-import { dropEmptyFile, ensureLylFileWritable, forgetExportFile, forgetLylFile, isSlicerExportFormat, linkedExportFile, linkedLylFile, lylFileAccessSupported, pickExportFileToSave, pickLylFileToOpen, pickLylFileToSave, rememberExportFile, rememberLylFile, writeLylFile, type LylFileHandle } from "@/lib/lylFileAccess";
+import { dropEmptyFile, ensureLylFileWritable, forgetExportFile, forgetLylFile, isSlicerExportFormat, linkedExportFile, linkedLylFile, lylFileAccessSupported, lylFileChangedElsewhere, pickExportFileToSave, pickLylFileToOpen, pickLylFileToSave, readLylFileStamp, rememberExportFile, rememberLylFile, writeLylFile, type LylFileHandle } from "@/lib/lylFileAccess";
 import { addFileBackup, allowBackupFolder, allowBackupFolderForSave, fileBackupsOfDesign, listFileBackups, OPEN_FILE_BACKUPS_EVENT, readFileBackupBytes, readFileBackupSettings } from "@/lib/fileBackups";
 import { backupFileBeforeOverwrite, takeEditorBackupReminder } from "@/components/workplane/fileBackupEditor";
 import { copyNamePatterns, shapeNamesIn, withCopyName } from "@/lib/shapeCopyName";
@@ -21172,7 +21172,7 @@ export function LayerlingEditor({
     }
   }, [deliverExportFile, exportSource, projectName, stepExporting]);
 
-  const exportLylDesign = useCallback(async (exportName: string, historyLimit: LylHistoryLimit, target: LylExportTarget = "download", selectedOnly = false) => {
+  const exportLylDesign = useCallback(async (exportName: string, historyLimit: LylHistoryLimit, target: LylExportTarget = "download", selectedOnly = false, overwriteChanged = false) => {
     if (lylExporting) return;
     // Only the selected objects, as a design of their own: without the rest, its history, notes or files, and never
     // tied to this design's file, so Ctrl+S still saves the whole design where it saved it before. Ctrl+S and the
@@ -21206,6 +21206,16 @@ export function LayerlingEditor({
           fileHandle = target === "file" ? linkedLylFile(projectId) : null;
           if (fileHandle && !(await ensureLylFileWritable(fileHandle))) {
             setNotice(t("status.fileNotWritable", { name: fileHandle.name }), true);
+            return;
+          }
+          // Changed by something else since it was opened or saved here - at a second computer, through a folder
+          // synced to the cloud, say. Saving would write this older state over that work, so it asks first; the
+          // message stays until it is answered, and its button saves over the file after all.
+          if (fileHandle && !overwriteChanged && (await lylFileChangedElsewhere(projectId, fileHandle))) {
+            setNotice(t("status.fileChangedElsewhere", { name: fileHandle.name }), "stay", {
+              label: t("status.overwriteChangedFile"),
+              run: () => void exportLylDesign(exportName, historyLimit, "file", selectedOnly, true),
+            });
             return;
           }
           if (!fileHandle) {
@@ -21319,7 +21329,8 @@ export function LayerlingEditor({
           writeFailed = true;
           throw new Error(t("status.saveFileFailed", { name: fileHandle.name }));
         }
-        if (!partShapes) rememberLylFile(projectId, fileHandle);
+        // With the file as it is now, so the next Save can tell when something else has changed it since.
+        if (!partShapes) rememberLylFile(projectId, fileHandle, await readLylFileStamp(fileHandle));
         // A different name typed into the file dialog may be on purpose (a version, a date), so
         // the draft only takes it on a click (#1035).
         const fileStem = fileHandle.name.replace(/\.(lyl|skf)$/i, "").trim();

@@ -2795,6 +2795,8 @@ export const MESSAGES_PL: Partial<Record<MessageKey, string>> = {
   "status.draftRenamedToFile": "Zmieniono nazwę projektu na {name}",
   "status.saveFileFailed": "Nie udało się zapisać do {name}. Wybierz plik ponownie przez Eksportuj, Zapisz jako.",
   "status.fileNotWritable": "Brak uprawnień do zmiany {name}. Wybierz plik ponownie przez Eksportuj, Zapisz jako.",
+  "status.fileChangedElsewhere": "Nie zapisano: plik {name} został zmieniony gdzie indziej, odkąd został tu otwarty lub zapisany, na przykład na innym komputerze. Aby zachować obie wersje, zapisz pod inną nazwą przez Eksportuj, Zapisz jako.",
+  "status.overwriteChangedFile": "Nadpisz mimo to",
   "status.saveAsDownload": "Zamiast tego pobierz",
   "status.saveProjectFailed": "Nie udało się zapisać projektu layerling",
   "status.importNoneFailed": "Nie udało się zaimportować żadnego z zaznaczonych plików ({total}).{summary}",

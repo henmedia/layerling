@@ -2906,6 +2906,8 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "status.draftRenamedToFile": "Progetto rinominato in {name}",
   "status.saveFileFailed": "Impossibile scrivere in {name}. Seleziona nuovamente il file con Esporta o Salva con nome.",
   "status.fileNotWritable": "Non disponi dei permessi per modificare {name}. Seleziona nuovamente il file con Esporta o Salva con nome.",
+  "status.fileChangedElsewhere": "Non salvato: {name} è stato modificato altrove da quando è stato aperto o salvato qui, per esempio su un altro computer. Per conservare entrambe le versioni, salva con un altro nome tramite Esporta, Salva con nome.",
+  "status.overwriteChangedFile": "Sovrascrivi comunque",
   "status.saveAsDownload": "Scarica invece",
   "status.saveProjectFailed": "Impossibile salvare il progetto layerling",
   "status.importNoneFailed": "Impossibile importare uno qualsiasi dei {total} file selezionati.{summary}",
