@@ -697,6 +697,74 @@ describe("geometry worker on the page's side", () => {
     });
   });
 
+  it("sends the mold panel's master once and checks it again without the shapes (Discussion #2232)", async () => {
+    const { analyseMoldOffThread, forgetMoldMasterOffThread } = await load();
+    type Posted = { requestId: number; task: string; payload: { targets?: unknown[]; masterKey: number; options: { wall: number } } };
+    const master = [{ id: "box", kind: "box" }] as unknown as WorkplaneShape[];
+    const options = { kind: "twoPart", wall: 6 } as never;
+    const first = analyseMoldOffThread(master, options);
+    const worker = FakeWorker.instances[0];
+    worker.hello();
+    await flush();
+    const posted = worker.posted as unknown as Posted[];
+    expect(posted[0].task).toBe("moldCheck");
+    expect(posted[0].payload.targets).toHaveLength(1);
+    worker.answer(posted[0].requestId, { analysis: null, notes: ["first"] });
+    expect(await first).toEqual({ analysis: null, notes: ["first"] });
+
+    // The same shapes in a new list: only the settings go over, under the same key.
+    const second = analyseMoldOffThread([...master], { kind: "twoPart", wall: 9 } as never);
+    await flush();
+    expect(posted[1].payload.targets).toBeUndefined();
+    expect(posted[1].payload.masterKey).toBe(posted[0].payload.masterKey);
+    expect(posted[1].payload.options.wall).toBe(9);
+    // A worker that keeps nothing says so, and is asked once more with the shapes.
+    worker.answer(posted[1].requestId, { missing: true });
+    await flush();
+    expect(posted[2].payload.targets).toHaveLength(1);
+    expect(posted[2].payload.masterKey).not.toBe(posted[0].payload.masterKey);
+    worker.answer(posted[2].requestId, { analysis: null, notes: ["second"] });
+    expect(await second).toEqual({ analysis: null, notes: ["second"] });
+
+    // A changed body is another object: its shapes go over under a new key.
+    void analyseMoldOffThread([{ ...master[0] }], options);
+    await flush();
+    expect(posted[3].payload.targets).toHaveLength(1);
+    expect(posted[3].payload.masterKey).not.toBe(posted[2].payload.masterKey);
+
+    // The panel closed: the worker lets the master go, and the next panel sends its shapes.
+    forgetMoldMasterOffThread();
+    await flush();
+    expect(posted[4].task).toBe("moldCheckForget");
+    forgetMoldMasterOffThread();
+    await flush();
+    expect(posted).toHaveLength(5);
+    void analyseMoldOffThread(master, options);
+    await flush();
+    expect(posted[5].payload.targets).toHaveLength(1);
+  });
+
+  it("lets a mold check called off run to its end, so the worker keeps the master", async () => {
+    const { analyseMoldOffThread } = await load();
+    const master = [{ id: "box", kind: "box" }] as unknown as WorkplaneShape[];
+    const controller = new AbortController();
+    let settled = false;
+    void analyseMoldOffThread(master, { kind: "twoPart" } as never, controller.signal).then(() => { settled = true; });
+    const worker = FakeWorker.instances[0];
+    worker.hello();
+    await flush();
+    controller.abort();
+    expect(worker.terminated).toBe(false);
+    worker.answer(worker.posted[0].requestId, { analysis: null, notes: [] });
+    await flush();
+    expect(settled).toBe(false);
+    // The check after it finds the master in the same worker.
+    void analyseMoldOffThread(master, { kind: "twoPart", wall: 9 } as never);
+    await flush();
+    expect(FakeWorker.instances).toHaveLength(1);
+    expect((worker.posted[1] as unknown as { payload: { targets?: unknown[] } }).payload.targets).toBeUndefined();
+  });
+
   it("reads in the worker only a group whose parts are joined and hold no text", async () => {
     const { faceReadInWorker } = await load();
     expect(faceReadInWorker(pair)).toBe(true);
