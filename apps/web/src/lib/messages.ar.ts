@@ -147,6 +147,7 @@ export const MESSAGES_AR: Partial<Record<MessageKey, string>> = {
   "dashboard.descriptionDialogTitle": "وصف {name}",
   "dashboard.descriptionLabel": "ما الذي يجب أن تعرفه عن هذا التصميم لاحقًا؟",
   "dashboard.descriptionPlaceholder": "المقاس، الخامة، الإصدار، هل طُبع، ملاحظات …",
+  "dashboard.descriptionMarkdownHint": "يمكنك استخدام Markdown: ‎**عريض**، قوائم، روابط، عناوين.",
   "dashboard.backupAll": "نسخ احتياطي للكل",
   "dashboard.tabBrowser": "المتصفح ({count})",
   "dashboard.tabServer": "الخادم ({count})",

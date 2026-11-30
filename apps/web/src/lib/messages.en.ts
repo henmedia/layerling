@@ -139,6 +139,7 @@ export const MESSAGES_EN = {
   "dashboard.descriptionDialogTitle": "Description of {name}",
   "dashboard.descriptionLabel": "What should you know about this design later?",
   "dashboard.descriptionPlaceholder": "Size, material, version, printed yet, notes …",
+  "dashboard.descriptionMarkdownHint": "Markdown works: **bold**, lists, links, headings.",
   "dashboard.backupAll": "Back up all",
   "dashboard.tabBrowser": "Browser ({count})",
   "dashboard.tabServer": "Server ({count})",

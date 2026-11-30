@@ -141,6 +141,7 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "dashboard.descriptionDialogTitle": "{name} の説明",
   "dashboard.descriptionLabel": "あとでこのデザインについて知っておきたいことは？",
   "dashboard.descriptionPlaceholder": "サイズ、素材、バージョン、印刷済みか、メモ …",
+  "dashboard.descriptionMarkdownHint": "Markdown が使えます：**太字**、リスト、リンク、見出し。",
   "dashboard.backupAll": "すべてバックアップ",
   "dashboard.tabBrowser": "ブラウザー ({count})",
   "dashboard.tabServer": "サーバー ({count})",

@@ -1430,6 +1430,7 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "dashboard.descriptionDialogTitle": "Beskrivelse af {name}",
   "dashboard.descriptionLabel": "Hvad skal du vide om dette design senere?",
   "dashboard.descriptionPlaceholder": "Størrelse, materiale, version, printet endnu, noter …",
+  "dashboard.descriptionMarkdownHint": "Markdown virker: **fed**, lister, links, overskrifter.",
   "dashboard.backupAll": "Sikkerhedskopiér alle",
   "dashboard.tabBrowser": "Browser ({count})",
   "dashboard.tabServer": "Server ({count})",

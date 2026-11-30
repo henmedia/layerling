@@ -138,6 +138,7 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "dashboard.descriptionDialogTitle": "Beschrijving van {name}",
   "dashboard.descriptionLabel": "Wat moet je later over dit ontwerp weten?",
   "dashboard.descriptionPlaceholder": "Afmetingen, materiaal, versie, al geprint, opmerkingen …",
+  "dashboard.descriptionMarkdownHint": "Markdown werkt: **vet**, lijsten, links, koppen.",
   "dashboard.backupAll": "Alles back-uppen",
   "dashboard.tabBrowser": "Browser ({count})",
   "dashboard.tabServer": "Server ({count})",

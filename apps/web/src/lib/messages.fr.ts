@@ -133,6 +133,7 @@ export const MESSAGES_FR: Partial<Record<MessageKey, string>> = {
   "dashboard.descriptionDialogTitle": "Description de {name}",
   "dashboard.descriptionLabel": "Que faudra-t-il savoir plus tard sur ce modèle ?",
   "dashboard.descriptionPlaceholder": "Taille, matériau, version, déjà imprimé, remarques …",
+  "dashboard.descriptionMarkdownHint": "Markdown est pris en charge : **gras**, listes, liens, titres.",
   "dashboard.backupAll": "Sauvegarder tout",
   "dashboard.tabBrowser": "Navigateur ({count})",
   "dashboard.tabServer": "Serveur ({count})",

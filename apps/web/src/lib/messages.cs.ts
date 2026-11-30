@@ -315,6 +315,7 @@ export const MESSAGES_CS: Record<MessageKey, string> = {
   "dashboard.descriptionDialogTitle": "Popis: {name}",
   "dashboard.descriptionLabel": "Co byste o tomto návrhu měli později vědět?",
   "dashboard.descriptionPlaceholder": "Velikost, materiál, verze, už vytištěno, poznámky …",
+  "dashboard.descriptionMarkdownHint": "Funguje Markdown: **tučné**, seznamy, odkazy, nadpisy.",
   "dashboard.backupAll": "Zálohovat vše",
   "dashboard.tabBrowser": "Prohlížeč ({count})",
   "dashboard.tabServer": "Server ({count})",

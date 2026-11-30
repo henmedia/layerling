@@ -145,6 +145,7 @@ export const MESSAGES_HE: Partial<Record<MessageKey, string>> = {
   "dashboard.descriptionDialogTitle": "תיאור של {name}",
   "dashboard.descriptionLabel": "מה כדאי לדעת על העיצוב הזה בהמשך?",
   "dashboard.descriptionPlaceholder": "גודל, חומר, גרסה, האם הודפס, הערות …",
+  "dashboard.descriptionMarkdownHint": "אפשר להשתמש ב-Markdown: **מודגש**, רשימות, קישורים, כותרות.",
   "dashboard.backupAll": "גיבוי הכול",
   "dashboard.tabBrowser": "דפדפן ({count})",
   "dashboard.tabServer": "שרת ({count})",

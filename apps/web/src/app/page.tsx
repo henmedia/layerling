@@ -87,6 +87,7 @@ import { seedStartCornerRuler, writeCornerRulers } from "@/lib/cornerRulerStore"
 import { readTape, writeTape } from "@/lib/tapeStore";
 import { readDesignDrawingInfo, writeDesignDrawingInfo } from "@/lib/drawingInfo";
 import { DESIGN_DESCRIPTION_MAX_LENGTH, readDesignDescription, writeDesignDescription } from "@/lib/designDescription";
+import { DesignDescriptionPopover } from "@/components/DesignDescriptionPopover";
 import { useFileAccept } from "@/lib/fileAccept";
 import { deleteSketchDraft } from "@/lib/sketchDraftStore";
 import { dropBackupTarget, forgetExportFile, forgetLylFile, linkedLylFile, lylFileAccessSupported, lylFileStamp, onLylFilesLaunched, pickBackupTarget, pickFilesToImport, rememberLylFile, writeBackupTarget, type LylFileHandle } from "@/lib/lylFileAccess";
@@ -4952,7 +4953,8 @@ function Dashboard({
                       className={`project-card${draggedProjectId === project.id ? " dragging" : ""}${selecting ? " selectable" : ""}${selecting && selectedKeys.has(localDesignKey(project.id)) ? " selected" : ""}`}
                       key={project.id}
                       draggable={!selecting}
-                      title={sharedProjectsEnabled ? t("dashboard.dragHintServerTab") : t("shared.dragHint")}
+                      // With a description the box beside the card takes the place of the browser's own tooltip.
+                      title={projectDescriptions.get(project.id) ? undefined : sharedProjectsEnabled ? t("dashboard.dragHintServerTab") : t("shared.dragHint")}
                       onDragStart={(event) => {
                         event.dataTransfer.effectAllowed = "move";
                         event.dataTransfer.setData("text/plain", project.name);
@@ -4975,7 +4977,6 @@ function Dashboard({
                         aria-pressed={selecting ? selectedKeys.has(localDesignKey(project.id)) : undefined}
                         aria-label={selecting ? t("dashboard.selectDesign", { name: project.name }) : undefined}
                         aria-description={projectDescriptions.get(project.id) || undefined}
-                        title={projectDescriptions.get(project.id) || undefined}
                         onClick={() => (selecting ? toggleSelected(localDesignKey(project.id)) : onOpenProject(project.id))}
                       >
                         <ProjectPreview accent={project.accent} thumbnailUrl={project.thumbnailUrl} />
@@ -4987,6 +4988,12 @@ function Dashboard({
                           {formatUpdated(project.updatedAt, language)} - {t("dashboard.shapeCount", { count: project.shapes })}
                         </span>
                       </button>
+                      {projectDescriptions.get(project.id) ? (
+                        <DesignDescriptionPopover
+                          text={projectDescriptions.get(project.id) ?? ""}
+                          disabled={openProjectMenuId === project.id || projectDescriptionId !== null || draggedProjectId !== null}
+                        />
+                      ) : null}
                       {/* A design found by the search says which folder it is in, and takes you there. */}
                       {localSearch && folderOfDesign(designFolders, project.folderId) ? (
                         <button
@@ -5319,6 +5326,7 @@ function Dashboard({
                 }}
               />
             </label>
+            <p className="dashboard-description-hint">{t("dashboard.descriptionMarkdownHint")}</p>
             <div className="dashboard-confirm-actions">
               <button className="dashboard-confirm-cancel" type="button" onClick={closeProjectDescription}>
                 {t("confirm.cancel")}

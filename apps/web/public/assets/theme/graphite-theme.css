@@ -1029,6 +1029,28 @@ html[data-theme="dark"]:where([data-palette="graphite"]) .height-colours-swatch 
   color: #b56614;
 }
 
+:where(html[data-theme="dark"][data-palette="graphite"]) .dashboard-description-hint {
+  color: #717171;
+}
+
+:where(html[data-theme="dark"][data-palette="graphite"]) .design-description-popover {
+  background: #ffffff;
+  border: 1px solid #cdcdcd;
+  box-shadow: 0 10px 28px rgba(55, 55, 55, 0.22);
+}
+
+:where(html[data-theme="dark"][data-palette="graphite"]) .design-description-popover .markdown-view a {
+  text-decoration: underline;
+}
+
+html[data-theme="dark"]:where([data-palette="graphite"]) .design-description-popover .markdown-view a {
+  color: #f3a452;
+}
+
+html[data-theme="dark"]:where([data-palette="graphite"]) .dashboard-description-hint {
+  color: #ababab;
+}
+
 :where(html[data-theme="dark"][data-palette="graphite"]) .project-empty {
   color: #717171;
   background: #ffffff;
@@ -6355,6 +6377,7 @@ html[data-theme="dark"]:where([data-palette="graphite"]) .dashboard-select,
 html[data-theme="dark"]:where([data-palette="graphite"]) .dashboard-segmented,
 html[data-theme="dark"]:where([data-palette="graphite"]) .project-empty,
 html[data-theme="dark"]:where([data-palette="graphite"]) .project-card-menu,
+html[data-theme="dark"]:where([data-palette="graphite"]) .design-description-popover,
 html[data-theme="dark"]:where([data-palette="graphite"]) .dashboard-confirm-dialog {
   color: #e1e1e1;
   background: #282828;

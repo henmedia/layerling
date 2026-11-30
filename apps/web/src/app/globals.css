@@ -2867,6 +2867,68 @@ html[data-theme="dark"] .height-colours-swatch {
   color: #b56614;
 }
 
+.dashboard-description-hint {
+  margin: 6px 0 0;
+  color: #96816a;
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+/* The description beside its card, formatted. It sets its place and its greatest height itself. */
+.design-description-popover {
+  position: fixed;
+  z-index: 60;
+  box-sizing: border-box;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 10px 12px;
+  background: #ffffff;
+  border: 1px solid #dccdbe;
+  border-radius: 8px;
+  box-shadow: 0 10px 28px rgba(71, 52, 31, 0.22);
+  text-align: start;
+}
+
+/* One view for each block the empty lines cut the text into; inside one, a line typed is a line. */
+.design-description-popover .markdown-view {
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.design-description-popover .markdown-view + .markdown-view {
+  margin-top: 9px;
+}
+
+.design-description-popover .markdown-view :is(p, ul, ol, blockquote, pre, .markdown-table) {
+  margin-top: 2px;
+  margin-bottom: 2px;
+}
+
+.design-description-popover .markdown-view :is(h1, h2, h3, h4, h5, h6) {
+  margin: 4px 0 2px;
+  font-size: 14px;
+}
+
+.design-description-popover .markdown-view h1 {
+  font-size: 15px;
+}
+
+.design-description-popover .markdown-view :is(h1, h2, h3, h4, h5, h6, strong) {
+  font-weight: 700;
+}
+
+.design-description-popover .markdown-view a {
+  text-decoration: underline;
+}
+
+html[data-theme="dark"] .design-description-popover .markdown-view a {
+  color: #f3a452;
+}
+
+html[data-theme="dark"] .dashboard-description-hint {
+  color: #bfae96;
+}
+
 .project-empty {
   display: grid;
   min-height: 190px;
@@ -15469,6 +15531,7 @@ html[data-theme="dark"] .dashboard-select,
 html[data-theme="dark"] .dashboard-segmented,
 html[data-theme="dark"] .project-empty,
 html[data-theme="dark"] .project-card-menu,
+html[data-theme="dark"] .design-description-popover,
 html[data-theme="dark"] .dashboard-confirm-dialog {
   color: #eee4d4;
   background: #2d2217;

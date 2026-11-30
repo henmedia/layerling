@@ -134,6 +134,7 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "dashboard.descriptionDialogTitle": "Beskrivning av {name}",
   "dashboard.descriptionLabel": "Vad behöver du veta om den här designen senare?",
   "dashboard.descriptionPlaceholder": "Storlek, material, version, utskriven än, anteckningar …",
+  "dashboard.descriptionMarkdownHint": "Markdown fungerar: **fet**, listor, länkar, rubriker.",
   "dashboard.backupAll": "Säkerhetskopiera alla",
   "dashboard.tabBrowser": "Webbläsare ({count})",
   "dashboard.tabServer": "Server ({count})",

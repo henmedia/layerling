@@ -126,6 +126,7 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "dashboard.descriptionDialogTitle": "Keterangan {name}",
   "dashboard.descriptionLabel": "Apa yang perlu anda tahu tentang reka bentuk ini kemudian?",
   "dashboard.descriptionPlaceholder": "Saiz, bahan, versi, sudah dicetak, catatan …",
+  "dashboard.descriptionMarkdownHint": "Markdown boleh digunakan: **tebal**, senarai, pautan, tajuk.",
   "dashboard.backupAll": "Sandarkan semua",
   "dashboard.tabBrowser": "Pelayar ({count})",
   "dashboard.tabServer": "Pelayan ({count})",

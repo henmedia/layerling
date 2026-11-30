@@ -4665,6 +4665,7 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "dashboard.descriptionDialogTitle": "{name} leírása",
   "dashboard.descriptionLabel": "Mit kell később tudnod erről a tervről?",
   "dashboard.descriptionPlaceholder": "Méret, anyag, verzió, kinyomtatva-e, megjegyzések …",
+  "dashboard.descriptionMarkdownHint": "Használhatsz Markdownt: **félkövér**, listák, hivatkozások, címsorok.",
   "storageNotice.overdue": "{days} napja nem volt biztonsági mentés (utoljára: {when}), és azóta tervek változtak. Ezek csak ebben a böngészőben vannak: mentsd őket egy fájlba, és tartsd azt egy második helyen is.",
   "storageNotice.urgentDays": "{days} napja nem volt biztonsági mentés (utoljára: {when}). Egy tönkrement meghajtó vagy törölt böngészőadatok, és az azóta végzett munka elvész. Kérlek, ments most, és tartsd a fájlt egy második helyen is.",
   "storageNotice.urgentNever": "Tervek: {count}, és még egyetlen biztonsági mentés sincs. Csak ebben a böngészőben vannak: egy tönkrement meghajtó vagy törölt böngészőadatok, és elvesznek. Kérlek, ments most, és tartsd a fájlt egy második helyen is.",

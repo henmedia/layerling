@@ -123,6 +123,7 @@ export const MESSAGES_SL: Partial<Record<MessageKey, string>> = {
   "dashboard.descriptionDialogTitle": "Opis: {name}",
   "dashboard.descriptionLabel": "Kaj boste morali kasneje vedeti o tem modelu?",
   "dashboard.descriptionPlaceholder": "Velikost, material, različica, že natisnjeno, opombe …",
+  "dashboard.descriptionMarkdownHint": "Deluje Markdown: **krepko**, seznami, povezave, naslovi.",
   "dashboard.newOnServer": "Novi načrti na strežniku",
   "dashboard.newOnServerTitle": "Novi načrti se začnejo v mapi na strežniku, zato se tam shranjujejo od prve spremembe naprej. Načrti tega brskalnika ostanejo, kakor so.",
   "dashboard.newOnServerLockedTitle": "Določil strežnik: vsak nov načrt se začne v mapi na strežniku.",

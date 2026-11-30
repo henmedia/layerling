@@ -139,6 +139,7 @@ export const MESSAGES_ZH_CN: Partial<Record<MessageKey, string>> = {
   "dashboard.descriptionDialogTitle": "{name} 的说明",
   "dashboard.descriptionLabel": "以后需要记住这个设计的哪些信息？",
   "dashboard.descriptionPlaceholder": "尺寸、材料、版本、是否已打印、备注 …",
+  "dashboard.descriptionMarkdownHint": "支持 Markdown：**粗体**、列表、链接、标题。",
   "dashboard.backupAll": "全部备份",
   "dashboard.tabBrowser": "浏览器 ({count})",
   "dashboard.tabServer": "服务器 ({count})",

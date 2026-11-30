@@ -18,6 +18,7 @@ export const MESSAGES_PT_BR: Partial<Record<MessageKey, string>> = {
   "dashboard.descriptionDialogTitle": "Descrição de {name}",
   "dashboard.descriptionLabel": "O que você deve saber sobre este design mais tarde?",
   "dashboard.descriptionPlaceholder": "Tamanho, material, versão, se já foi impresso, notas …",
+  "dashboard.descriptionMarkdownHint": "Você pode usar Markdown: **negrito**, listas, links, títulos.",
   "dashboard.sendToServer": "Enviar para o servidor",
   "dashboard.takeIntoBrowser": "Colocar neste navegador",
   "dashboard.takeIntoBrowserTitle": "Tira o design do servidor e o mantém só neste navegador. Os outros não o veem mais na pasta do servidor.",

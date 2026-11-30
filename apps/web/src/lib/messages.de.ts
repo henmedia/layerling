@@ -138,6 +138,7 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "dashboard.descriptionDialogTitle": "Beschreibung von {name}",
   "dashboard.descriptionLabel": "Was solltest du später über diesen Entwurf wissen?",
   "dashboard.descriptionPlaceholder": "Größe, Material, Version, schon gedruckt, Anmerkungen …",
+  "dashboard.descriptionMarkdownHint": "Markdown geht: **fett**, Listen, Links, Überschriften.",
   "dashboard.backupAll": "Alle sichern",
   "dashboard.tabBrowser": "Browser ({count})",
   "dashboard.tabServer": "Server ({count})",

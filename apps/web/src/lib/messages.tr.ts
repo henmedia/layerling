@@ -12,6 +12,7 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "dashboard.descriptionDialogTitle": "{name} açıklaması",
   "dashboard.descriptionLabel": "Bu tasarım hakkında sonra neyi bilmen gerekiyor?",
   "dashboard.descriptionPlaceholder": "Boyut, malzeme, sürüm, basıldı mı, notlar …",
+  "dashboard.descriptionMarkdownHint": "Markdown kullanabilirsiniz: **kalın**, listeler, bağlantılar, başlıklar.",
   "dashboard.sendToServer": "Sunucuya koy",
   "dashboard.folderDragHintServerTab": "Bu klasörü başka bir klasörün içine koymak için o klasörün üzerine, içindeki her şeyle sunucuya koymak için Sunucu sekmesine sürükleyin",
   "dashboard.takeIntoBrowser": "Bu tarayıcıya al",

@@ -144,6 +144,7 @@ export const MESSAGES_RU: Partial<Record<MessageKey, string>> = {
   "dashboard.descriptionDialogTitle": "Описание: {name}",
   "dashboard.descriptionLabel": "Что стоит знать об этом проекте потом?",
   "dashboard.descriptionPlaceholder": "Размер, материал, версия, напечатан ли, заметки …",
+  "dashboard.descriptionMarkdownHint": "Можно использовать Markdown: **жирный**, списки, ссылки, заголовки.",
   "dashboard.backupAll": "Создать резервную копию",
   "dashboard.tabBrowser": "Браузер ({count})",
   "dashboard.tabServer": "Сервер ({count})",
