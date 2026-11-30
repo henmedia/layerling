@@ -296,6 +296,12 @@ Markér teksten, og klik på {{ui:nameTag.makeLayers}} øverst i dens indstillin
 
 Mere: [Lag og navneskilte](chapter:text#lag-og-navneskilte)
 
+### Hvordan får jeg lige store mellemrum mellem mine dele?
+
+Markér tre eller flere dele, tryk [[L]] ({{ui:editor.tool.align}}), og klik på den bredere prik med en streg på hver side ved siden af midterprikken på en linje. Så er afstanden mellem nabokanterne den samme overalt, også når delene har forskellig størrelse; den første og den sidste bliver stående. Er den flade kasse, de står på, også markeret og længere i den retning end dem alle, bliver afstanden til dens kanter den samme. Vil du gentage én del med en afstand, du selv taster ind, så brug {{ui:editor.tool.array}}.
+
+Mere: [Lige store mellemrum](chapter:select-and-arrange#lige-store-mellemrum)
+
 ## Print og eksport
 
 ### STL, 3MF, OBJ eller STEP: hvilken skal jeg vælge?

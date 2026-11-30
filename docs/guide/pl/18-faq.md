@@ -296,6 +296,12 @@ Zaznacz tekst i kliknij {{ui:nameTag.makeLayers}} u góry jego ustawień: litery
 
 Więcej: [Warstwy i plakietki z imieniem](chapter:text#warstwy-i-plakietki-z-imieniem)
 
+### Jak uzyskać równe odstępy między częściami?
+
+Zaznacz co najmniej trzy części, naciśnij [[L]] ({{ui:editor.tool.align}}) i obok środkowej kropki na jednej z linii kliknij szerszą kropkę z kreską po obu stronach. Odstęp między sąsiednimi krawędziami jest wtedy wszędzie taki sam, nawet gdy części różnią się wielkością; pierwsza i ostatnia zostają na miejscu. Jeśli zaznaczony jest też płaski prostopadłościan, na którym stoją, i jest w tym kierunku dłuższy od wszystkich, taki sam jest również odstęp od jego brzegów. Aby powtórzyć jedną część z wpisanym rozstawem, użyj narzędzia {{ui:editor.tool.array}}.
+
+Więcej: [Równe odstępy](chapter:select-and-arrange#rowne-odstepy)
+
 ## Druk i eksport
 
 ### STL, 3MF, OBJ czy STEP: co wybrać?

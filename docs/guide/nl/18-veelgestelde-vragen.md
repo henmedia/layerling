@@ -296,6 +296,12 @@ Selecteer de tekst en klik bovenaan in de instellingen op {{ui:nameTag.makeLayer
 
 Meer: [Lagen en naambordjes](chapter:tekst#lagen-en-naambordjes)
 
+### Hoe krijg ik evenveel ruimte tussen mijn onderdelen?
+
+Selecteer drie of meer onderdelen, druk op [[L]] ({{ui:editor.tool.align}}) en klik naast het middelste punt van een lijn op het bredere punt met aan beide kanten een streepje. De ruimte tussen aangrenzende randen is dan overal gelijk, ook als de onderdelen verschillend groot zijn; het eerste en het laatste blijven staan. Is de platte balk waarop ze staan ook geselecteerd en is die in die richting langer dan alle onderdelen, dan is de afstand tot zijn randen ook gelijk. Wil je één onderdeel herhalen met een afstand die je zelf intypt, gebruik dan {{ui:editor.tool.array}}.
+
+Meer: [Gelijke tussenruimte](chapter:selecteren-en-schikken#gelijke-tussenruimte)
+
 ## Printen en exporteren
 
 ### STL, 3MF, OBJ of STEP: welke kies ik?

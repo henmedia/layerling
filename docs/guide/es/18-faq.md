@@ -296,6 +296,12 @@ Selecciona el texto y haz clic en {{ui:nameTag.makeLayers}} en la parte superior
 
 Más información: [Capas y placas con nombre](chapter:text#capas-y-placas-con-nombre)
 
+### ¿Cómo consigo el mismo espacio entre mis piezas?
+
+Selecciona tres piezas o más, pulsa [[L]] ({{ui:editor.tool.align}}) y haz clic en el punto más ancho con una raya a cada lado, junto al punto central de una línea. El espacio entre bordes contiguos queda igual en todas partes, aunque las piezas tengan tamaños distintos; la primera y la última no se mueven. Si también está seleccionada la caja plana sobre la que se apoyan y es más larga que todas en esa dirección, la distancia a sus bordes es la misma. Para repetir una pieza con una separación que escribes tú, usa {{ui:editor.tool.array}}.
+
+Más información: [Espaciado igual](chapter:select-and-arrange#espaciado-igual)
+
 ## Impresión y exportación
 
 ### STL, 3MF, OBJ o STEP: ¿cuál elijo?

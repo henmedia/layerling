@@ -296,6 +296,12 @@ Markiere den Text und klicke oben in seinen Einstellungen auf {{ui:nameTag.makeL
 
 Mehr dazu: [Schichten und Namensschilder](chapter:text#schichten-und-namensschilder)
 
+### Wie bekomme ich gleiche Abstände zwischen meinen Teilen?
+
+Wähle mindestens drei Teile aus, drücke [[L]] ({{ui:editor.tool.align}}) und klicke neben dem mittleren Punkt einer Linie auf den breiteren Punkt mit den Strichen an beiden Seiten. Dann ist der Platz zwischen benachbarten Kanten überall gleich, auch wenn die Teile verschieden groß sind; das erste und das letzte bleiben stehen. Ist der flache Quader, auf dem sie stehen, mit ausgewählt und in dieser Richtung länger als alle, ist auch der Abstand zu seinen Rändern gleich groß. Um ein Teil mit einem eingetippten Abstand zu wiederholen, nimmst du {{ui:editor.tool.array}}.
+
+Mehr dazu: [Gleiche Abstände](chapter:auswaehlen-und-anordnen#gleiche-abstaende)
+
 ## Drucken und Export
 
 ### STL, 3MF, OBJ oder STEP: Was nehme ich?

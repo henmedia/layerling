@@ -296,6 +296,12 @@ Jelöld ki a szöveget, és a beállításai tetején kattints erre: {{ui:nameTa
 
 Bővebben: [Rétegek és névcímkék](chapter:text#retegek-es-nevcimkek)
 
+### Hogyan lesz egyforma hely az alkatrészeim között?
+
+Jelölj ki legalább három alkatrészt, nyomd meg az [[L]] billentyűt ({{ui:editor.tool.align}}), majd egy vonalon a középső pont mellett kattints a szélesebb pontra, amelynek mindkét oldalán vonalka van. Így a szomszédos élek között mindenhol ugyanakkora a hely, akkor is, ha az alkatrészek különböző méretűek; az első és az utolsó a helyén marad. Ha az alattuk lévő lapos hasáb is ki van jelölve, és abban az irányban mindegyiknél hosszabb, a széleitől mért köz is ugyanakkora. Ha egy alkatrészt beírt osztásközzel szeretnél ismételni, ezt használd: {{ui:editor.tool.array}}.
+
+Bővebben: [Egyenlő közök](chapter:select-and-arrange#egyenlo-koezoek)
+
 ## Nyomtatás és exportálás
 
 ### STL, 3MF, OBJ vagy STEP: melyiket válasszam?

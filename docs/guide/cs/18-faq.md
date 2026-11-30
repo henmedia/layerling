@@ -296,6 +296,12 @@ Vyberte text a nahoře v jeho nastavení klikněte na {{ui:nameTag.makeLayers}}:
 
 Více: [Vrstvy a jmenovky](chapter:text#vrstvy-a-jmenovky)
 
+### Jak udělám mezi díly stejné mezery?
+
+Vyberte tři nebo více dílů, stiskněte [[L]] ({{ui:editor.tool.align}}) a vedle prostřední tečky na některé čáře klikněte na širší tečku s čárkou po obou stranách. Mezera mezi sousedními hranami je pak všude stejná, i když jsou díly různě velké; první a poslední zůstanou na místě. Je-li vybraný i plochý kvádr, na kterém stojí, a ten je v tomto směru delší než všechny, je stejná i mezera k jeho okrajům. K opakování jednoho dílu se zadanou roztečí slouží {{ui:editor.tool.array}}.
+
+Více: [Stejné mezery](chapter:select-and-arrange#stejne-mezery)
+
 ## Tisk a export
 
 ### STL, 3MF, OBJ, nebo STEP: co zvolit?

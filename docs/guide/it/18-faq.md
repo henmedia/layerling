@@ -296,6 +296,12 @@ Seleziona il testo e fai clic su {{ui:nameTag.makeLayers}} in cima alle sue impo
 
 Per saperne di più: [Livelli e cartellini con nome](chapter:text#livelli-e-cartellini-con-nome)
 
+### Come ottengo lo stesso spazio tra i miei pezzi?
+
+Seleziona tre o più pezzi, premi [[L]] ({{ui:editor.tool.align}}) e, accanto al punto centrale di una linea, fai clic sul punto più largo con un trattino su ogni lato. Lo spazio tra i bordi vicini diventa uguale ovunque, anche se i pezzi hanno dimensioni diverse; il primo e l’ultimo restano fermi. Se è selezionato anche il parallelepipedo piatto su cui poggiano ed è più lungo di tutti in quella direzione, anche la distanza dai suoi bordi è la stessa. Per ripetere un pezzo con una spaziatura che scrivi tu, usa {{ui:editor.tool.array}}.
+
+Per saperne di più: [Spaziatura uguale](chapter:select-and-arrange#spaziatura-uguale)
+
 ## Stampa ed esportazione
 
 ### STL, 3MF, OBJ o STEP: quale scelgo?

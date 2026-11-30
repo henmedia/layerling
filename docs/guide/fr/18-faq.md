@@ -296,6 +296,12 @@ Sélectionnez le texte et cliquez sur {{ui:nameTag.makeLayers}} en haut de ses r
 
 Pour en savoir plus : [Calques et balises de nom](chapter:text#calques-et-balises-de-nom)
 
+### Comment obtenir le même espace entre mes pièces ?
+
+Sélectionnez au moins trois pièces, appuyez sur [[L]] ({{ui:editor.tool.align}}) et cliquez, à côté du point central d’une ligne, sur le point plus large avec un trait de chaque côté. L’espace entre les bords voisins est alors le même partout, même si les pièces n’ont pas la même taille ; la première et la dernière restent en place. Si le pavé plat qui les porte est aussi sélectionné et qu’il est plus long qu’elles toutes dans cette direction, l’écart avec ses bords est le même. Pour répéter une pièce avec un espacement que vous saisissez, utilisez {{ui:editor.tool.array}}.
+
+Pour en savoir plus : [Espacement égal](chapter:select-and-arrange#espacement-egal)
+
 ## Impression et export
 
 ### STL, 3MF, OBJ ou STEP : lequel choisir ?

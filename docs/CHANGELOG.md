@@ -39,6 +39,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 - **Frequent questions: a border round a name (Discussion #2271, asked by @tracyb70):** New answer in every guide language for those who know LightBurn's offset: **Make layers** puts wider layers under a text, and **Offset** with **Sideways** grows only the outline of other bodies.
 
+- **Frequent questions: the same space between parts (asked by a member of the Facebook group):** New answer in every guide language: **Align** spaces three or more parts evenly with the wider dot next to the middle one, and **Pattern** repeats one part at a typed spacing.
+
 ### Settings
 
 - **Shape defaults have a colour field (Discussion #2280):** Under Settings → Shape defaults each shape now has a **Color** field, with presets, a hex field and a button back to the app's colour. It is the same value that **Save as default** in the shape's properties already keeps: both set the colour a new shape of that kind starts with, and the shape library shows it too. Guide chapter 2 in every language.

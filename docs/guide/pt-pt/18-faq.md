@@ -296,6 +296,12 @@ Selecione o texto e clique em {{ui:nameTag.makeLayers}} no topo das definições
 
 Mais informações: [Layers and name tags](chapter:text#layers-and-name-tags)
 
+### Como deixo o mesmo espaço entre as minhas peças?
+
+Seleciona três ou mais peças, prime [[L]] ({{ui:editor.tool.align}}) e clica no ponto mais largo com um traço de cada lado, junto ao ponto central de uma linha. O espaço entre arestas vizinhas fica igual em todo o lado, mesmo que as peças tenham tamanhos diferentes; a primeira e a última ficam onde estão. Se a caixa plana em que assentam também estiver selecionada e for mais comprida do que todas nessa direção, a distância até às bordas dela também fica igual. Para repetir uma peça com um espaçamento escrito por ti, usa {{ui:editor.tool.array}}.
+
+Mais informações: [Equal gaps](chapter:select-and-arrange#equal-gaps)
+
 ## Impressão e exportação
 
 ### STL, 3MF, OBJ ou STEP: qual escolho?

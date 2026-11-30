@@ -296,6 +296,12 @@ Select the text and click {{ui:nameTag.makeLayers}} at the top of its settings: 
 
 More: [Layers and name tags](chapter:text#layers-and-name-tags)
 
+### How do I get the same space between my parts?
+
+Select three or more parts, press [[L]] ({{ui:editor.tool.align}}) and click the wider dot with a bar on each side, next to the middle dot of a line. The space between neighbouring edges is then the same everywhere, even if the parts differ in size; the first and the last one stay where they are. If the flat box they stand on is selected too and is longer in that direction than all of them, the gap to its edges is the same as well. To repeat one part at a spacing you type in, use {{ui:editor.tool.array}}.
+
+More: [Equal gaps](chapter:select-and-arrange#equal-gaps)
+
 ## Printing and export
 
 ### STL, 3MF, OBJ or STEP: which one?

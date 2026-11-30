@@ -296,6 +296,12 @@ Izberite besedilo in na vrhu njegovih nastavitev kliknite {{ui:nameTag.makeLayer
 
 Več: [Plasti in napisi z imenom](chapter:besedilo#plasti-in-napisi-z-imenom)
 
+### Kako dobim enake razmike med deli?
+
+Izberi tri ali več delov, pritisni [[L]] ({{ui:editor.tool.align}}) in ob srednji piki na eni od črt klikni širšo piko s črtico na vsaki strani. Razmik med sosednjimi robovi je potem povsod enak, tudi če so deli različno veliki; prvi in zadnji ostaneta na mestu. Če je izbran tudi ploski kvader, na katerem stojijo, in je v tej smeri daljši od vseh, je enak tudi odmik od njegovih robov. Če želiš en del ponoviti z razmikom, ki ga vtipkaš, uporabi {{ui:editor.tool.array}}.
+
+Več: [Enaki razmiki](chapter:izbiranje-in-razporejanje#enaki-razmiki)
+
 ## Tiskanje in izvoz
 
 ### STL, 3MF, OBJ ali STEP: kaj izbrati?

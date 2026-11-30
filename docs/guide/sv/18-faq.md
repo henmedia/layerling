@@ -296,6 +296,12 @@ Markera texten och klicka på {{ui:nameTag.makeLayers}} överst i dess inställn
 
 Mer: [Lager och namnskyltar](chapter:text#lager-och-namnskyltar)
 
+### Hur får jag lika stora mellanrum mellan mina delar?
+
+Markera tre eller fler delar, tryck på [[L]] ({{ui:editor.tool.align}}) och klicka på den bredare punkten med ett streck på var sida, bredvid mittpunkten på en linje. Då är avståndet mellan intilliggande kanter lika stort överallt, även om delarna är olika stora; den första och den sista står kvar. Är den platta låda de står på också markerad och längre i den riktningen än alla delarna, blir avståndet till dess kanter lika stort. Vill du upprepa en del med ett avstånd som du skriver in, använd {{ui:editor.tool.array}}.
+
+Mer: [Lika mellanrum](chapter:select-and-arrange#lika-mellanrum)
+
 ## Utskrift och export
 
 ### STL, 3MF, OBJ eller STEP: vilken ska jag välja?
