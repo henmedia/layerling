@@ -284,7 +284,7 @@ Se a grelha tiver desaparecido, por exemplo porque lhe foi atribuída a mesma co
 
 ### Predefinições das formas
 
-Em {{ui:workspace.shapeDefaults}}, escolhes uma forma através de {{ui:workspace.shape}} e defines as dimensões com que é criada: largura, comprimento e altura. {{ui:workspace.useAppDefaults}} repõe os valores iniciais da aplicação para essa forma. As formas com definições específicas apresentam-nas em {{ui:workspace.shapeDetails}}.
+Em {{ui:workspace.shapeDefaults}}, escolhes uma forma através de {{ui:workspace.shape}} e defines como é criada: cor, largura, comprimento e altura. A cor é a mesma que {{ui:inspector.saveDefaults}} guarda nas propriedades da forma. {{ui:workspace.useAppDefaults}} repõe os valores iniciais da aplicação para essa forma. As formas com definições específicas apresentam-nas em {{ui:workspace.shapeDetails}}.
 
 Os valores aplicam-se às novas formas, não às que já estão na base. {{ui:workspace.customLimit}} permite definir um limite máximo personalizado para as dimensões que os controlos e as propriedades podem atribuir à forma; se o campo ficar vazio, mantêm-se os limites habituais.
 

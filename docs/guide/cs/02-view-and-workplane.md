@@ -257,7 +257,7 @@ Pokud mřížka zmizela, třeba proto, že byla barva nastavena na barvu podlož
 
 ### Výchozí hodnoty tvarů
 
-V {{ui:workspace.shapeDefaults}} vyberete tvar v {{ui:workspace.shape}} a nastavíte, s čím začne, když ho přidáte: jeho šířku, délku a výšku. {{ui:workspace.useAppDefaults}} vrátí tvar na hodnoty, se kterými ho začíná aplikace. Tvary s vlastním nastavením ho ukazují v {{ui:workspace.shapeDetails}}. Hodnoty platí pro nové tvary, ne pro ty, které už na podložce stojí. {{ui:workspace.customLimit}} nastaví vlastní horní mez toho, jak velký mohou tento tvar udělat úchyty a vlastnosti; ponecháte-li prázdné, platí obvyklé meze.
+V {{ui:workspace.shapeDefaults}} vyberete tvar v {{ui:workspace.shape}} a nastavíte, s čím začne, když ho přidáte: jeho barvu, šířku, délku a výšku. Barva je stejná, jakou ukládá {{ui:inspector.saveDefaults}} ve vlastnostech tvaru. {{ui:workspace.useAppDefaults}} vrátí tvar na hodnoty, se kterými ho začíná aplikace. Tvary s vlastním nastavením ho ukazují v {{ui:workspace.shapeDetails}}. Hodnoty platí pro nové tvary, ne pro ty, které už na podložce stojí. {{ui:workspace.customLimit}} nastaví vlastní horní mez toho, jak velký mohou tento tvar udělat úchyty a vlastnosti; ponecháte-li prázdné, platí obvyklé meze.
 
 ### Uložená historie
 

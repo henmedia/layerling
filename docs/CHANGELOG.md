@@ -10,6 +10,10 @@ code still carries it - so a lower number further down is older, not newer.
 
 - **Keep both pieces: one cutting shape cuts a body in two in place (Facebook group):** Cut out has a new switch **Keep both pieces**. With it on, the part is only a cutting shape: the body comes out as two pieces where it was, the one with the cavity (with the clearance, as before) and the piece that lay inside the cutting shape (its own size, from an intersection of the two), and the cutting shape is deleted. Before, that took six steps: duplicating both, intersecting the copies, hiding them, cutting out, deleting the cutting shape and showing the piece again. The cutting shape can be any solid, also a group or an imported mesh; a clearance still needs an exact body. MCP: `layerling_cut_out` takes `keepBoth` and returns the `piece`. Guide chapter 5 and the MCP list in chapter 14 in every language. Tests in `cutOutKeepBoth.e2e.ts`.
 
+### Settings
+
+- **Shape defaults have a colour field (Discussion #2280):** Under Settings → Shape defaults each shape now has a **Color** field, with presets, a hex field and a button back to the app's colour. It is the same value that **Save as default** in the shape's properties already keeps: both set the colour a new shape of that kind starts with, and the shape library shows it too. Guide chapter 2 in every language.
+
 ### Hollow
 
 - **A loose tray without dividers (PR #2277, by @marcus040473, Discussion #2193):** Hollow has a switch **Loose tray without dividers** where the box has no dividers. On **Hollow** it lays a plain tray beside the box, a plate and a wall of its own, the play smaller than the inside, with a height of your own if wanted. In a box with a shelf ledge it rests on the ledge, so there is room under it. It follows its box like the loose insert does, and switching on Dividers turns it into that insert. MCP: `dividerInsert` without dividers.

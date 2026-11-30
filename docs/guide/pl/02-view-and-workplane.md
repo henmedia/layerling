@@ -258,7 +258,7 @@ Jeśli siatka zniknęła, na przykład dlatego, że kolor ustawiono na kolor pł
 
 ### Domyślne kształtów
 
-W sekcji {{ui:workspace.shapeDefaults}} wybierasz kształt w polu {{ui:workspace.shape}} i ustawiasz, z czym startuje, gdy go dodajesz: jego szerokość, długość i wysokość. {{ui:workspace.useAppDefaults}} przywraca kształtowi wartości, z jakimi startuje w programie. Kształty z własnymi ustawieniami pokazują je w {{ui:workspace.shapeDetails}}. Wartości dotyczą nowych kształtów, a nie tych, które już stoją na płycie. {{ui:workspace.customLimit}} ustawia własny limit tego, jak duży mogą zrobić ten kształt uchwyty i właściwości. Gdy pole jest puste, zostają zwykłe limity.
+W sekcji {{ui:workspace.shapeDefaults}} wybierasz kształt w polu {{ui:workspace.shape}} i ustawiasz, z czym startuje, gdy go dodajesz: jego kolor, szerokość, długość i wysokość. Kolor jest tym samym, który zapisuje {{ui:inspector.saveDefaults}} we właściwościach kształtu. {{ui:workspace.useAppDefaults}} przywraca kształtowi wartości, z jakimi startuje w programie. Kształty z własnymi ustawieniami pokazują je w {{ui:workspace.shapeDetails}}. Wartości dotyczą nowych kształtów, a nie tych, które już stoją na płycie. {{ui:workspace.customLimit}} ustawia własny limit tego, jak duży mogą zrobić ten kształt uchwyty i właściwości. Gdy pole jest puste, zostają zwykłe limity.
 
 ### Zapisana historia
 

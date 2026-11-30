@@ -257,7 +257,7 @@ Om rutnätet har försvunnit, till exempel för att det fick samma färg som pla
 
 ### Formstandarder
 
-Under {{ui:workspace.shapeDefaults}} väljer du en form med {{ui:workspace.shape}} och anger vilka startmått den ska ha när du lägger till den: bredd, längd och höjd. {{ui:workspace.useAppDefaults}} återställer formen till appens ursprungliga mått. Former med egna specialinställningar visar dem under {{ui:workspace.shapeDetails}}. Värdena gäller för nya former, inte för de som redan ligger på plattan. {{ui:workspace.customLimit}} sätter en egen maxgräns för hur stor handtagen och egenskaperna kan göra formen; lämnas det tomt gäller de vanliga gränserna.
+Under {{ui:workspace.shapeDefaults}} väljer du en form med {{ui:workspace.shape}} och anger hur den börjar när du lägger till den: färg, bredd, längd och höjd. Färgen är densamma som {{ui:inspector.saveDefaults}} sparar i formens egenskaper. {{ui:workspace.useAppDefaults}} återställer formen till appens ursprungliga mått. Former med egna specialinställningar visar dem under {{ui:workspace.shapeDetails}}. Värdena gäller för nya former, inte för de som redan ligger på plattan. {{ui:workspace.customLimit}} sätter en egen maxgräns för hur stor handtagen och egenskaperna kan göra formen; lämnas det tomt gäller de vanliga gränserna.
 
 ### Sparad historik
 

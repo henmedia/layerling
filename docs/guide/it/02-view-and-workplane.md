@@ -256,7 +256,7 @@ Se la griglia è scomparsa, per esempio perché le è stato assegnato lo stesso 
 
 ### Impostazioni predefinite delle forme
 
-In {{ui:workspace.shapeDefaults}} scegli una forma con {{ui:workspace.shape}} e imposta le dimensioni iniziali con cui verrà aggiunta: larghezza, lunghezza e altezza. {{ui:workspace.useAppDefaults}} ripristina i valori iniziali dell’applicazione. Le forme con opzioni specifiche le mostrano sotto {{ui:workspace.shapeDetails}}. I valori si applicano alle nuove forme, non a quelle già presenti sulla piastra. {{ui:workspace.customLimit}} imposta un limite massimo personalizzato per le dimensioni raggiungibili con le maniglie e dal pannello delle proprietà; se il campo è vuoto, restano in vigore i limiti abituali.
+In {{ui:workspace.shapeDefaults}} scegli una forma con {{ui:workspace.shape}} e imposta come inizia quando la aggiungi: colore, larghezza, lunghezza e altezza. Il colore è lo stesso che {{ui:inspector.saveDefaults}} salva nelle proprietà della forma. {{ui:workspace.useAppDefaults}} ripristina i valori iniziali dell’applicazione. Le forme con opzioni specifiche le mostrano sotto {{ui:workspace.shapeDetails}}. I valori si applicano alle nuove forme, non a quelle già presenti sulla piastra. {{ui:workspace.customLimit}} imposta un limite massimo personalizzato per le dimensioni raggiungibili con le maniglie e dal pannello delle proprietà; se il campo è vuoto, restano in vigore i limiti abituali.
 
 ### Cronologia salvata
 
