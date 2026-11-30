@@ -2,6 +2,8 @@
 // commit 8728f4d7a36fd965d362eb4d6d76b32d96e04391 (AGPL-3.0).
 import * as THREE from "three";
 import { MeshBVH } from "three-mesh-bvh";
+import { EdgeTable } from "@/lib/edgeTable";
+import { GridWelder } from "@/lib/gridWeld";
 
 export type DrawingPoint = [number, number];
 export type DrawingPoint3 = [number, number, number];
@@ -48,39 +50,84 @@ export function projectDrawingMeshes(meshes: readonly DrawingMesh[], rotation: D
   const triangleCount = meshes.reduce((sum, mesh) => sum + mesh.faces.length, 0);
   if (!triangleCount) throw new Error("This view has no solid geometry");
   if (triangleCount > MAX_DRAWING_TRIANGLES) throw new DrawingTooComplexError(`Drawing views support up to ${MAX_DRAWING_TRIANGLES.toLocaleString("en-US")} triangles; these views have ${triangleCount.toLocaleString("en-US")}. Choose fewer or simpler objects.`);
-  if (meshes.reduce((sum, mesh) => sum + mesh.vertices.length, 0) > MAX_DRAWING_TRIANGLES * 3) throw new DrawingTooComplexError("Drawing source has too many vertices");
+  const vertexCount = meshes.reduce((sum, mesh) => sum + mesh.vertices.length, 0);
+  if (vertexCount > MAX_DRAWING_TRIANGLES * 3) throw new DrawingTooComplexError("Drawing source has too many vertices");
   const matrix = drawingRotation(rotation);
   const points: THREE.Vector3[] = [];
   const indices: number[] = [];
-  // Which mesh a triangle is from, by its corners: the BVH reorders the triangles, but keeps each one whole.
-  const triangleSource = new Map<string, number>();
-  const welded = new Map<string, number>();
-  const edges = new Map<string, { a: number; b: number; normals: THREE.Vector3[]; source: number }>();
-  const pointId = (point: DrawingPoint3) => {
-    if (point.length !== 3 || !point.every(Number.isFinite)) throw new Error("Drawing source contains invalid coordinates");
-    const key = point.map((v) => Math.round(v * 100000)).join(",");
-    const existing = welded.get(key);
-    if (existing !== undefined) return existing;
-    const id = points.length;
-    welded.set(key, id);
-    points.push(new THREE.Vector3(...point).applyMatrix4(matrix));
-    return id;
-  };
+  // Which mesh a triangle is from, by its corners: the BVH reorders the triangles, but keeps each one whole. Only a
+  // precise view asks for it.
+  const triangleSource = precise ? new Map<string, number>() : null;
+  // Corners and edges in flat tables, not a text and a Map entry each: that setup was five sixths of the time of a
+  // view of 200,000 triangles. Corners at the same place (to 1/100000 mm) are one, numbered as they first come.
+  const welder = new GridWelder(vertexCount);
+  // An edge is its two corners whichever way round, but it keeps the direction and the mesh of the first triangle
+  // that brought it (a precise view reads left and right from that), and the edges stay in the order they came.
+  const edgeTable = new EdgeTable(triangleCount * 3);
+  const slotToEdge = new Int32Array(edgeTable.capacity);
+  const edgeStart = new Int32Array(triangleCount * 3);
+  const edgeEnd = new Int32Array(triangleCount * 3);
+  const edgeSource = new Int32Array(triangleCount * 3);
+  // The first two triangles at an edge, how many there are (3 for more) and whether any of them faces the viewer.
+  const edgeFace0 = new Int32Array(triangleCount * 3);
+  const edgeFace1 = new Int32Array(triangleCount * 3);
+  const edgeUses = new Uint8Array(triangleCount * 3);
+  const edgeFront = new Uint8Array(triangleCount * 3);
+  let edgeCount = 0;
+  const faceNx = new Float64Array(triangleCount);
+  const faceNy = new Float64Array(triangleCount);
+  const faceNz = new Float64Array(triangleCount);
+  let faceCount = 0;
   for (const [source, mesh] of meshes.entries()) {
-    const ids = mesh.vertices.map(pointId);
+    const vertices = mesh.vertices;
+    const ids = new Int32Array(vertices.length).fill(-1);
+    for (let index = 0; index < vertices.length; index += 1) {
+      // A gap in the list is no corner; a triangle that names it is refused below.
+      if (!(index in vertices)) continue;
+      const point = vertices[index]!;
+      if (point.length !== 3 || !point.every(Number.isFinite)) throw new Error("Drawing source contains invalid coordinates");
+      ids[index] = welder.id(Math.round(point[0] * 100000), Math.round(point[1] * 100000), Math.round(point[2] * 100000));
+      if (welder.added) points.push(new THREE.Vector3(point[0], point[1], point[2]).applyMatrix4(matrix));
+    }
     for (const face of mesh.faces) {
-      const [a, b, c] = face.map((index) => ids[index]);
-      if (a === undefined || b === undefined || c === undefined) throw new Error("Drawing source contains an invalid triangle");
-      const normal = points[b]!.clone().sub(points[a]!).cross(points[c]!.clone().sub(points[a]!));
-      if (normal.lengthSq() < 1e-18) continue;
-      normal.normalize();
+      const a = ids[face[0]], b = ids[face[1]], c = ids[face[2]];
+      if (a === undefined || b === undefined || c === undefined || a < 0 || b < 0 || c < 0) throw new Error("Drawing source contains an invalid triangle");
+      // The normal as THREE.Vector3 works it out (cross, then times one over the length), number for number.
+      const pa = points[a]!, pb = points[b]!, pc = points[c]!;
+      const ux = pb.x - pa.x, uy = pb.y - pa.y, uz = pb.z - pa.z;
+      const wx = pc.x - pa.x, wy = pc.y - pa.y, wz = pc.z - pa.z;
+      const cx = uy * wz - uz * wy, cy = uz * wx - ux * wz, cz = ux * wy - uy * wx;
+      const lengthSq = cx * cx + cy * cy + cz * cz;
+      if (lengthSq < 1e-18) continue;
+      const scale = 1 / (Math.sqrt(lengthSq) || 1);
+      const nz = cz * scale;
+      const faceIndex = faceCount;
+      faceNx[faceIndex] = cx * scale;
+      faceNy[faceIndex] = cy * scale;
+      faceNz[faceIndex] = nz;
+      faceCount += 1;
       indices.push(a, b, c);
-      triangleSource.set(`${a},${b},${c}`, source);
-      for (const [start, end] of [[a, b], [b, c], [c, a]]) {
-        const key = start! < end! ? `${start}:${end}` : `${end}:${start}`;
-        const edge = edges.get(key) ?? { a: start!, b: end!, normals: [], source };
-        edge.normals.push(normal);
-        edges.set(key, edge);
+      triangleSource?.set(`${a},${b},${c}`, source);
+      for (let side = 0; side < 3; side += 1) {
+        const start = side === 0 ? a : side === 1 ? b : c;
+        const end = side === 0 ? b : side === 1 ? c : a;
+        const slot = edgeTable.slot(start, end);
+        let edge: number;
+        if (edgeTable.added) {
+          edge = edgeCount;
+          edgeCount += 1;
+          slotToEdge[slot] = edge;
+          edgeStart[edge] = start;
+          edgeEnd[edge] = end;
+          edgeSource[edge] = source;
+          edgeFace0[edge] = faceIndex;
+          edgeUses[edge] = 1;
+        } else {
+          edge = slotToEdge[slot];
+          if (edgeUses[edge] === 1) edgeFace1[edge] = faceIndex;
+          if (edgeUses[edge] < 3) edgeUses[edge] += 1;
+        }
+        if (nz > -1e-7) edgeFront[edge] = 1;
       }
     }
   }
@@ -91,15 +138,31 @@ export function projectDrawingMeshes(meshes: readonly DrawingMesh[], rotation: D
   const project = (p: THREE.Vector3): DrawingPoint => [p.x - center[0], center[1] - p.y];
   // A silhouette is where the surface turns from facing the viewer to facing away - or to running along the
   // view, as a rounded edge meets the wall below it: the outline of a filleted top seen from above.
-  const candidates = [...edges.values()].filter(({ normals }) => triangles
-    ? normals.some((n) => n.z > -1e-7)
-    : normals.length !== 2
-      || normals[0]!.dot(normals[1]!) < Math.cos(25 * Math.PI / 180)
-      || (normals.some((n) => n.z > 1e-7) && normals.some((n) => n.z < 1e-7)));
+  const sharpTurn = Math.cos(25 * Math.PI / 180);
+  const candidates: number[] = [];
+  for (let edge = 0; edge < edgeCount; edge += 1) {
+    let drawn: boolean;
+    if (triangles) drawn = edgeFront[edge] === 1;
+    else if (edgeUses[edge] !== 2) drawn = true;
+    else {
+      const first = edgeFace0[edge], second = edgeFace1[edge];
+      const firstZ = faceNz[first], secondZ = faceNz[second];
+      drawn = faceNx[first] * faceNx[second] + faceNy[first] * faceNy[second] + firstZ * secondZ < sharpTurn
+        || ((firstZ > 1e-7 || secondZ > 1e-7) && (firstZ < 1e-7 || secondZ < 1e-7));
+    }
+    if (drawn) candidates.push(edge);
+  }
   if (candidates.length > (triangles ? MAX_MESH_DRAWING_EDGES : MAX_DRAWING_EDGES)) throw new DrawingTooComplexError("This view has too many drawing edges. Choose fewer or simpler objects.");
   const geometry = new THREE.BufferGeometry();
   // Keep Float32 BVH coordinates near the origin for far-away parts.
-  geometry.setAttribute("position", new THREE.Float32BufferAttribute(points.flatMap((p) => [p.x - center[0], p.y - center[1], p.z - center[2]]), 3));
+  const positions = new Float32Array(points.length * 3);
+  for (let index = 0; index < points.length; index += 1) {
+    const p = points[index]!;
+    positions[index * 3] = p.x - center[0];
+    positions[index * 3 + 1] = p.y - center[1];
+    positions[index * 3 + 2] = p.z - center[2];
+  }
+  geometry.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
   geometry.setIndex(indices);
   const lines = new Map<string, DrawingLine>();
   try {
@@ -116,7 +179,7 @@ export function projectDrawingMeshes(meshes: readonly DrawingMesh[], rotation: D
     const seenAt = (x: number, y: number) => {
       ray.origin.set(x - center[0], y - center[1], top);
       const face = bvh.raycastFirst(ray, THREE.DoubleSide)?.face;
-      return face ? triangleSource.get(`${face.a},${face.b},${face.c}`) ?? null : null;
+      return face ? triangleSource?.get(`${face.a},${face.b},${face.c}`) ?? null : null;
     };
     const sideOffset = Math.max(tolerance * 20, 0.005);
     const emit = (a: THREE.Vector3, b: THREE.Vector3, source: number, isHidden: boolean, sides?: [number | null, number | null]) => {
@@ -170,7 +233,7 @@ export function projectDrawingMeshes(meshes: readonly DrawingMesh[], rotation: D
       const middle = looks[middleSample]!;
       emit(a, b, source, middle.hidden, middle.sides);
     };
-    candidates.forEach(({ a, b, source }) => add(points[a]!, points[b]!, source));
+    candidates.forEach((edge) => add(points[edgeStart[edge]]!, points[edgeEnd[edge]]!, edgeSource[edge]));
   } finally { geometry.dispose(); }
   return { lines: [...lines.values()], center, width: size.x, height: size.y };
 }

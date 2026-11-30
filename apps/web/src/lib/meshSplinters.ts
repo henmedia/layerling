@@ -1,4 +1,5 @@
 import type { MeshData } from "@/lib/editorMeshCore";
+import { weldScaled } from "@/lib/gridWeld";
 
 /**
  * Tiny loose pieces that a cut or the colour separation of an export leaves behind (#352): a closed shell of a
@@ -39,20 +40,10 @@ const DRAWN_BOX_SLACK = 2 / WELD;
 
 /** The loose pieces of a mesh: for every vertex the corner it is welded to, and for a corner the piece it belongs to. */
 function loosePieces(mesh: MeshData) {
-  // Corners at the same place are one corner, as a soup of triangles lists every corner again.
-  const keyToId = new Map<string, number>();
-  const corner = new Int32Array(mesh.vertices.length);
-  for (let index = 0; index < mesh.vertices.length; index += 1) {
-    const [x, y, z] = mesh.vertices[index];
-    const key = `${Math.round(x * WELD)},${Math.round(y * WELD)},${Math.round(z * WELD)}`;
-    let id = keyToId.get(key);
-    if (id === undefined) {
-      id = keyToId.size;
-      keyToId.set(key, id);
-    }
-    corner[index] = id;
-  }
-  const parent = new Int32Array(keyToId.size);
+  // Corners at the same place are one corner, as a soup of triangles lists every corner again. Numbered on the grid
+  // without a text per corner: every STL, 3MF and OBJ export comes through here with the whole body.
+  const { ids: corner, count } = weldScaled(mesh.vertices, WELD);
+  const parent = new Int32Array(count);
   for (let index = 0; index < parent.length; index += 1) parent[index] = index;
   const find = (start: number) => {
     let node = start;
@@ -67,7 +58,7 @@ function loosePieces(mesh: MeshData) {
     parent[find(corner[b])] = rootA;
     parent[find(corner[c])] = rootA;
   }
-  return { corner, find };
+  return { corner, find, count };
 }
 
 /** What every loose piece holds, signed, and the box round it as [minX, minY, minZ, maxX, maxY, maxZ]. */
@@ -129,10 +120,20 @@ export function removeLooseSplinters(mesh: MeshData, drawn: readonly DrawnMesh[]
   const pieces = loosePieces(mesh);
   const { corner, find } = pieces;
 
+  // Counted in a flat list first: a body in one piece, which nearly every export is, is done here.
+  const perRoot = new Int32Array(pieces.count);
+  let distinctRoots = 0;
+  for (const [a] of mesh.faces) {
+    const root = find(corner[a]);
+    if (perRoot[root] === 0) distinctRoots += 1;
+    perRoot[root] += 1;
+  }
+  if (distinctRoots <= 1) return { mesh, removed: 0 };
+  // The pieces in the order their first triangle comes, as before.
   const triangles = new Map<number, number>();
   for (const [a] of mesh.faces) {
     const root = find(corner[a]);
-    triangles.set(root, (triangles.get(root) ?? 0) + 1);
+    if (!triangles.has(root)) triangles.set(root, perRoot[root]);
   }
   const candidates = new Set<number>();
   triangles.forEach((_count, root) => candidates.add(root));

@@ -13,6 +13,8 @@
  * displayAxes.ts); surfaceTexture.ts turns the editor's inside frame into it.
  */
 
+// This file has an EdgeTable of its own (edges to numbers); the flat one only gives every edge a place.
+import { EdgeTable as FlatEdgeTable } from "@/lib/edgeTable";
 import { weldFlatScaled } from "@/lib/gridWeld";
 
 /** Triangles with less area (mm²) are dropped: every slicer deletes them, and each deleted one tears a hole. */
@@ -209,9 +211,21 @@ function weld(soup: Float64Array) {
   const count = verts.length / 3;
   const leader = new Uint32Array(count);
   const renumber = new Int32Array(count).fill(-1);
-  const kept: number[] = [];
+  let vertices = verts;
   if (tolerance > 1e-6) {
-    const cells = new Map<number, number[]>();
+    // The kept points lie in cells of the tolerance, found by the hash of their cell. The lists per cell are chains
+    // through flat tables (`head` and `tail` per bucket, `next` per point) instead of a Map of small lists, which took
+    // most of the time on a large body. A chain is walked from its oldest point on, as the list was, and holds the
+    // points of every cell that lands in its bucket: `cellHash` tells them apart, as the Map's key did.
+    let buckets = 16;
+    while (buckets < count * 2) buckets <<= 1;
+    const mask = buckets - 1;
+    const head = new Int32Array(buckets).fill(-1);
+    const tail = new Int32Array(buckets);
+    const next = new Int32Array(count);
+    const cellHash = new Uint32Array(count);
+    const kept = new Float64Array(verts.length);
+    let keptCount = 0;
     const cell = (c: number) => Math.floor(c / tolerance);
     const hash = (a: number, b: number, c: number) => (((a * 73856093) ^ (b * 19349663) ^ (c * 83492791)) >>> 0);
     for (let p = 0; p < count; p += 1) {
@@ -221,9 +235,9 @@ function weld(soup: Float64Array) {
       search: for (let dx = -1; dx <= 1; dx += 1) {
         for (let dy = -1; dy <= 1; dy += 1) {
           for (let dz = -1; dz <= 1; dz += 1) {
-            const list = cells.get(hash(cx + dx, cy + dy, cz + dz));
-            if (!list) continue;
-            for (const q of list) {
+            const h = hash(cx + dx, cy + dy, cz + dz);
+            for (let q = head[h & mask]; q !== -1; q = next[q]) {
+              if (cellHash[q] !== h) continue;
               if (Math.hypot(verts[q * 3] - x, verts[q * 3 + 1] - y, verts[q * 3 + 2] - z) < tolerance) {
                 found = q;
                 break search;
@@ -237,27 +251,39 @@ function weld(soup: Float64Array) {
         continue;
       }
       leader[p] = p;
-      renumber[p] = kept.length / 3;
-      kept.push(x, y, z);
+      renumber[p] = keptCount;
+      kept[keptCount * 3] = x;
+      kept[keptCount * 3 + 1] = y;
+      kept[keptCount * 3 + 2] = z;
+      keptCount += 1;
       const h = hash(cx, cy, cz);
-      const list = cells.get(h);
-      if (list) list.push(p);
-      else cells.set(h, [p]);
+      const bucket = h & mask;
+      cellHash[p] = h;
+      next[p] = -1;
+      if (head[bucket] === -1) head[bucket] = p;
+      else next[tail[bucket]] = p;
+      tail[bucket] = p;
     }
+    // A copy of its own length: nothing of the longer list stays behind it.
+    vertices = keptCount === count ? kept : kept.slice(0, keptCount * 3);
   } else {
     for (let p = 0; p < count; p += 1) {
       leader[p] = p;
       renumber[p] = p;
     }
-    // One by one: a large body has more points than a call can take.
-    for (let i = 0; i < verts.length; i += 1) kept.push(verts[i]);
   }
-  const out: number[] = [];
+  const out = new Uint32Array(idx.length);
+  let used = 0;
   for (let t = 0; t < idx.length; t += 3) {
     const a = renumber[leader[idx[t]]], b = renumber[leader[idx[t + 1]]], c = renumber[leader[idx[t + 2]]];
-    if (a !== b && b !== c && a !== c) out.push(a, b, c);
+    if (a !== b && b !== c && a !== c) {
+      out[used] = a;
+      out[used + 1] = b;
+      out[used + 2] = c;
+      used += 3;
+    }
   }
-  return { vertices: Float64Array.from(kept), indices: Uint32Array.from(out), dropped: soup.length / 9 - out.length / 3 };
+  return { vertices, indices: used === out.length ? out : out.slice(0, used), dropped: soup.length / 9 - used / 3 };
 }
 
 /**
@@ -269,14 +295,25 @@ function weld(soup: Float64Array) {
 export function closeTJunctions(v: Float64Array, indices: Uint32Array, passes = 8) {
   let I = indices;
   let closed = 0;
-  // Quick test with sorted edges instead of a set: every edge exactly twice - nothing to do.
+  // Quick test: every edge exactly twice - nothing to do. Counted in a flat table; sorting the edges took longer.
   {
-    const keys = new Float64Array(I.length);
-    for (let t = 0; t < I.length; t += 3) for (let k = 0; k < 3; k += 1) keys[t + k] = edgeKey(I[t + k], I[t + ((k + 1) % 3)]);
-    keys.sort();
-    let ok = keys.length % 2 === 0;
-    for (let i = 0; ok && i < keys.length; i += 2) ok = keys[i] === keys[i + 1] && (i + 2 >= keys.length || keys[i + 2] !== keys[i]);
-    if (ok) return { indices: I, closed };
+    const edges = new FlatEdgeTable(I.length);
+    const uses = new Uint8Array(edges.capacity);
+    let single = 0;
+    let ok = true;
+    count: for (let t = 0; t < I.length; t += 3) {
+      for (let k = 0; k < 3; k += 1) {
+        const slot = edges.slot(I[t + k], I[t + ((k + 1) % 3)]);
+        const now = uses[slot] + 1;
+        if (now > 2) {
+          ok = false;
+          break count;
+        }
+        uses[slot] = now;
+        single += now === 1 ? 1 : -1;
+      }
+    }
+    if (ok && single === 0) return { indices: I, closed };
   }
   const lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity];
   for (let i = 0; i < v.length; i += 3) {
@@ -390,7 +427,14 @@ export function prepareSurfaceBase(soup: ArrayLike<number>): SurfaceBase {
     }
   }
   let area = 0;
-  for (let t = 0; t < I.length; t += 3) area += Math.hypot(...faceCross(v, I[t], I[t + 1], I[t + 2])) / 2;
+  // faceCross written out: a list of three numbers per triangle was made and thrown away here.
+  for (let t = 0; t < I.length; t += 3) {
+    const a = I[t] * 3, b = I[t + 1] * 3, c = I[t + 2] * 3;
+    const ax = v[a], ay = v[a + 1], az = v[a + 2];
+    const ux = v[b] - ax, uy = v[b + 1] - ay, uz = v[b + 2] - az;
+    const wx = v[c] - ax, wy = v[c + 1] - ay, wz = v[c + 2] - az;
+    area += Math.hypot(uy * wz - uz * wy, uz * wx - ux * wz, ux * wy - uy * wx) / 2;
+  }
   return {
     vertices: v,
     indices: I,

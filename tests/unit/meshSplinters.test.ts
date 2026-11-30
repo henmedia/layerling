@@ -198,4 +198,20 @@ describe("small pieces a body was drawn with (Issue #1781)", () => {
       expect(removeLooseSplinters(body, [body]).removed).toBe(0);
     });
   });
+
+  it("hands a body in one piece back as it is, whether its corners are shared or written out per triangle", () => {
+    const shared: MeshData = { name: "one piece", ...prism(40, 10, 5) };
+    expect(removeLooseSplinters(shared).mesh).toBe(shared);
+    const vertices: Vec[] = [];
+    const faces: [number, number, number][] = [];
+    for (const [a, b, c] of shared.faces) {
+      // The same place as -0 and 0 is one corner.
+      for (const corner of [a, b, c]) vertices.push(shared.vertices[corner].map((value) => (value === 0 ? -0 : value)) as Vec);
+      faces.push([vertices.length - 3, vertices.length - 2, vertices.length - 1]);
+    }
+    const writtenOut: MeshData = { name: "one piece", vertices, faces };
+    const result = removeLooseSplinters(writtenOut);
+    expect(result.mesh).toBe(writtenOut);
+    expect(result.removed).toBe(0);
+  });
 });

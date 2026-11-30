@@ -1,1 +1,16 @@
-[]
+[
+  {
+    "topic": {
+      "de": "Schneller und sparsamer",
+      "en": "Faster and lighter"
+    },
+    "title": {
+      "de": "Zeichnung, Export und Kantenvorschau: bei großen Körpern 3- bis 8-mal schneller",
+      "en": "Drawing, export and edge preview: 3 to 8 times faster on large bodies"
+    },
+    "body": {
+      "de": "Vier Stellen, an denen große Körper Zeit kosteten, rechnen jetzt ein Vielfaches schneller. Am Ergebnis ändert sich nichts.\n\n– Zeichnung: gut 3-mal schneller. Jede Ansicht eines Körpers mit 200.000 Dreiecken braucht 0,17 statt 0,57 Sekunden.\n– Export als STL, 3MF oder OBJ: die Suche nach losen Splittern ist 4- bis 8-mal schneller (bei 300.000 Dreiecken 0,04 statt 0,34 Sekunden).\n– Verrunden, Fasen und Aushöhlen: die Prüfung nach jeder Vorschau, ob das Netz geschlossen ist, ist 3- bis 7-mal schneller (bei 200.000 Dreiecken 0,04 statt 0,3 Sekunden).\n– Oberflächentextur: ein großer Körper ist 2,5-mal schneller vorbereitet (0,19 statt 0,48 Sekunden bei 300.000 Dreiecken).",
+      "en": "Four places where large bodies cost time now work several times as fast. The results are the same.\n\n– Drawing: a good 3 times faster. Every view of a body of 200,000 triangles takes 0.17 instead of 0.57 seconds.\n– Export as STL, 3MF or OBJ: the search for loose splinters is 4 to 8 times faster (0.04 instead of 0.34 seconds at 300,000 triangles).\n– Fillet, chamfer and hollow: the check after every preview that the mesh is closed is 3 to 7 times faster (0.04 instead of 0.3 seconds at 200,000 triangles).\n– Surface texture: a large body is ready 2.5 times faster (0.19 instead of 0.48 seconds at 300,000 triangles)."
+    }
+  }
+]
