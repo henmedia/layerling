@@ -40,6 +40,7 @@ code still carries it - so a lower number further down is older, not newer.
 ### Languages
 
 - **Malay: wrong labels in the toolbar are gone (PR #2260, by @pintar3d, and a fix of ours):** In 1.185.0 the Malay interface showed texts that belong somewhere else: Copy, Delete, Undo and Group read like commands for the view, and the group names of the ribbon like colours; cookie cutter, flexi joints and cable channel were affected too. The seven group names are corrected (@pintar3d); 98 more wrong sentences are removed and show in English until they are translated again.
+- **Malay is complete (PR #2265, by @pintar3d):** 239 more texts, among them the 98 removed ones, checked line by line against the English. On top of the PR, the new help texts name buttons by their Malay labels, and two section headings of the ribbon keep their earlier words.
 
 ### Fixes
 

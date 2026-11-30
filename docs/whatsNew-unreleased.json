@@ -75,12 +75,12 @@
       "en": "Languages"
     },
     "title": {
-      "de": "Malaiisch: falsche Beschriftungen entfernt",
-      "en": "Malay: wrong labels removed"
+      "de": "Malaiisch: falsche Beschriftungen berichtigt",
+      "en": "Malay: wrong labels corrected"
     },
     "body": {
-      "de": "Im malaiischen Oberflächentext standen bei vielen Werkzeugen falsche Beschriftungen, etwa bei Kopieren, Löschen und Gruppieren. Die Gruppennamen der Leiste sind berichtigt. Die übrigen betroffenen Texte erscheinen vorerst auf Englisch.",
-      "en": "In Malay many tools had wrong labels, among them Copy, Delete and Group. The group names of the ribbon are corrected. The other affected texts show in English for now."
+      "de": "Im malaiischen Oberflächentext standen bei vielen Werkzeugen falsche Beschriftungen, etwa bei Kopieren, Löschen und Gruppieren. Sie sind berichtigt, und die Oberfläche ist jetzt vollständig auf Malaiisch. Danke an pintar3d.",
+      "en": "In Malay many tools had wrong labels, among them Copy, Delete and Group. They are corrected, and the interface is now complete in Malay. Thanks to pintar3d."
     }
   },
   {
