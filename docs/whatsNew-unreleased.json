@@ -134,6 +134,23 @@
   },
   {
     "topic": {
+      "de": "Einstellungen",
+      "en": "Settings"
+    },
+    "title": {
+      "de": "Formvorgaben: eine Farbe für jede Form",
+      "en": "Shape defaults: a colour for each shape"
+    },
+    "body": {
+      "de": "Unter Einstellungen → Formvorgaben hat jede Form jetzt ein Feld „Farbe“. Dort legst du fest, in welcher Farbe eine neue Form dieser Art beginnt, mit Farbvorlagen, HEX-Wert und einem Knopf zurück zur Farbe der App.\n\nEs ist derselbe Wert, den „Als Standard speichern“ in den Eigenschaften einer Form schon merkt. Die Formenbibliothek zeigt die Form gleich in dieser Farbe.",
+      "en": "Under Settings → Shape defaults each shape now has a Color field. It sets the colour a new shape of that kind starts with, with colour presets, a hex value and a button back to the app's colour.\n\nIt is the same value that “Save as default” in a shape's properties already keeps. The shape library shows the shape in that colour right away."
+    },
+    "guide": {
+      "section": "settingsSearch"
+    }
+  },
+  {
+    "topic": {
       "de": "Behoben",
       "en": "Fixed"
     },
