@@ -5980,6 +5980,7 @@ export const MESSAGES_ZH_TW: Partial<Record<MessageKey, string>> = {
   "error.storedBodyRestore": "無法還原已儲存的精確實體。請復原上一次邊處理，或選擇較小的值。",
   "error.exactBodyInvalid": "放置後精確實體無效。請稍微調整數值後再試一次。",
   "error.solidNotValid": "無法用這些數值建立有效實體。請稍微調整後再試一次。",
+  "error.meshTooDenseForEdges": "無法為邊工具建立精確實體，而網格的三角形太多，無法代替它。稍微改一下尺寸，常常就能建立出精確實體；減少細節（如齒、圈數或字母）會讓網格更輕。",
   "error.measuresOutOfRange": "數值超出範圍。",
   "error.threadChamferAxis": "螺紋的倒角觸及軸線。請選擇較小的倒角。",
   "error.gearHoleTeeth": "齒輪的中心孔觸及輪齒。請選擇較小的孔。",

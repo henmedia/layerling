@@ -5996,6 +5996,7 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "error.storedBodyRestore": "Het opgeslagen exacte lichaam kon niet worden hersteld. Maak de laatste randbewerking ongedaan of kies een kleinere waarde.",
   "error.exactBodyInvalid": "Het exacte lichaam is na het plaatsen niet geldig. Pas de maten een beetje aan en probeer het opnieuw.",
   "error.solidNotValid": "Met deze maten kon geen geldig lichaam worden gemaakt. Pas ze een beetje aan en probeer het opnieuw.",
+  "error.meshTooDenseForEdges": "Voor de randgereedschappen kon geen exact lichaam worden gebouwd, en de mesh heeft te veel driehoeken om ervoor in te vallen. Een kleine wijziging van de maten laat het exacte lichaam vaak lukken; minder details, zoals tanden, windingen of letters, maken de mesh lichter.",
   "error.measuresOutOfRange": "De maten vallen buiten het toegestane bereik.",
   "error.threadChamferAxis": "De afschuining van de schroefdraad reikt tot de as. Kies een kleinere.",
   "error.gearHoleTeeth": "Het middengat van het tandwiel reikt tot de tanden. Kies een kleiner gat.",

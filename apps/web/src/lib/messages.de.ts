@@ -5995,6 +5995,7 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "error.storedBodyRestore": "Der gespeicherte exakte Körper ließ sich nicht wiederherstellen. Mach die letzte Kantenbearbeitung rückgängig oder wähle einen kleineren Wert.",
   "error.exactBodyInvalid": "Der exakte Körper ist nach dem Platzieren nicht gültig. Ändere die Maße ein wenig und versuche es noch einmal.",
   "error.solidNotValid": "Mit diesen Maßen ließ sich kein gültiger Körper bauen. Ändere die Maße ein wenig und versuche es noch einmal.",
+  "error.meshTooDenseForEdges": "Für die Kantenwerkzeuge ließ sich kein exakter Körper bauen, und das Netz hat zu viele Dreiecke, um dafür einzuspringen. Eine kleine Änderung der Maße lässt den exakten Körper oft gelingen; weniger Einzelheiten wie Zähne, Windungen oder Buchstaben machen das Netz leichter.",
   "error.measuresOutOfRange": "Die Maße liegen außerhalb des zulässigen Bereichs.",
   "error.threadChamferAxis": "Die Fase des Gewindes reicht bis zur Achse. Wähle sie kleiner.",
   "error.gearHoleTeeth": "Das Mittelloch des Zahnrads reicht bis an die Zähne. Wähle es kleiner.",

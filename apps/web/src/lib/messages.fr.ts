@@ -5975,6 +5975,7 @@ export const MESSAGES_FR: Partial<Record<MessageKey, string>> = {
   "error.storedBodyRestore": "Le corps exact stocké n'a pas pu être restauré. Annulez le dernier traitement des bords ou choisissez une valeur plus petite.",
   "error.exactBodyInvalid": "Le corps exact n'est pas valide après l'avoir placé. Modifiez un peu les mesures et réessayez.",
   "error.solidNotValid": "Aucun corps valide ne pourrait être construit avec ces mesures. Changez-les un peu et réessayez.",
+  "error.meshTooDenseForEdges": "Aucun corps exact n'a pu être construit pour les outils d'arêtes, et le maillage a trop de triangles pour le remplacer. Un petit changement des cotes permet souvent de construire le corps exact ; moins de détails, comme des dents, des spires ou des lettres, allègent le maillage.",
   "error.measuresOutOfRange": "Les mesures sont hors de portée.",
   "error.threadChamferAxis": "Le chanfrein du filetage atteint son axe. Choisissez-en un plus petit.",
   "error.gearHoleTeeth": "Le trou central de l'engrenage atteint ses dents. Choisissez-en un plus petit.",

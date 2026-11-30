@@ -5697,6 +5697,7 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "error.storedBodyRestore": "Den gemte eksakte form kunne ikke gendannes. Fortryd den sidste kantbehandling eller vælg en mindre værdi.",
   "error.exactBodyInvalid": "Den eksakte form er ikke gyldig efter placering. Ændr målene lidt og prøv igen.",
   "error.solidNotValid": "Ingen gyldig form kunne bygges med disse mål. Ændr dem lidt og prøv igen.",
+  "error.meshTooDenseForEdges": "Der kunne ikke bygges et eksakt legeme til kantværktøjerne, og meshet har for mange trekanter til at træde i stedet. En lille ændring af målene får ofte det eksakte legeme til at lykkes; færre detaljer, som tænder, vindinger eller bogstaver, gør meshet lettere.",
   "error.measuresOutOfRange": "Målene er uden for området.",
   "error.threadChamferAxis": "Gevindets fas når sin akse. Vælg en mindre.",
   "error.gearHoleTeeth": "Tandhjulets centerhul når dets tænder. Vælg et mindre.",

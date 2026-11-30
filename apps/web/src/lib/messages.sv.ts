@@ -6067,6 +6067,7 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "error.storedBodyRestore": "Den lagrade exakta kroppen kunde inte återställas. Ångra den senaste kantbearbetningen eller välj ett mindre värde.",
   "error.exactBodyInvalid": "Den exakta kroppen är inte giltig efter placeringen. Ändra måtten något och försök igen.",
   "error.solidNotValid": "Ingen giltig kropp kunde byggas med de här måtten. Ändra dem något och försök igen.",
+  "error.meshTooDenseForEdges": "Ingen exakt kropp kunde byggas för kantverktygen, och nätet har för många trianglar för att ersätta den. En liten ändring av måtten låter ofta den exakta kroppen lyckas; färre detaljer, som kuggar, varv eller bokstäver, gör nätet lättare.",
   "error.measuresOutOfRange": "Måtten ligger utanför tillåtet intervall.",
   "error.threadChamferAxis": "Gängans fasning når ända in till axeln. Välj en mindre.",
   "error.gearHoleTeeth": "Kugghjulets centrumhål når ända ut till tänderna. Välj ett mindre.",

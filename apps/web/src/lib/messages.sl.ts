@@ -4562,6 +4562,7 @@ export const MESSAGES_SL: Partial<Record<MessageKey, string>> = {
   "error.storedBodyRestore": "Shranjenega točnega telesa ni bilo mogoče obnoviti. Razveljavi zadnjo obdelavo robov ali izberi manjšo vrednost.",
   "error.exactBodyInvalid": "Točno telo po postavitvi ni veljavno. Mere malo spremeni in poskusi znova.",
   "error.solidNotValid": "S temi merami ni bilo mogoče zgraditi veljavnega telesa. Malo jih spremeni in poskusi znova.",
+  "error.meshTooDenseForEdges": "Za orodja robov ni bilo mogoče zgraditi natančnega telesa, mreža pa ima preveč trikotnikov, da bi ga nadomestila. Majhna sprememba mer pogosto omogoči natančno telo; manj podrobnosti, kot so zobje, ovoji ali črke, naredi mrežo lažjo.",
   "error.measuresOutOfRange": "Mere so izven dovoljenega obsega.",
   "error.threadChamferAxis": "Posnetje navoja sega do njegove osi. Izberi manjše.",
   "error.gearHoleTeeth": "Središčna luknja zobnika sega do zob. Izberi manjšo.",

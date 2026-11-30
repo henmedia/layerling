@@ -5996,6 +5996,7 @@ export const MESSAGES_EN = {
   "error.storedBodyRestore": "The stored exact body could not be restored. Undo the last edge treatment or choose a smaller value.",
   "error.exactBodyInvalid": "The exact body is not valid after placing it. Change the measures a little and try again.",
   "error.solidNotValid": "No valid body could be built with these measures. Change them a little and try again.",
+  "error.meshTooDenseForEdges": "No exact body could be built for the edge tools, and the mesh has too many triangles to stand in for it. A small change to the measures often lets the exact body build; fewer details, such as teeth, turns or letters, make the mesh lighter.",
   "error.measuresOutOfRange": "The measures are out of range.",
   "error.threadChamferAxis": "The thread's chamfer reaches its axis. Choose a smaller one.",
   "error.gearHoleTeeth": "The gear's centre hole reaches its teeth. Choose a smaller one.",

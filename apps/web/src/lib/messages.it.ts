@@ -6053,6 +6053,7 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "error.storedBodyRestore": "Impossibile ripristinare il corpo esatto salvato. Annulla l'ultima lavorazione degli spigoli oppure scegli un valore più piccolo.",
   "error.exactBodyInvalid": "Il corpo esatto non è valido dopo il posizionamento. Modifica leggermente le misure e riprova.",
   "error.solidNotValid": "Non è stato possibile creare un corpo valido con queste misure. Modificale leggermente e riprova.",
+  "error.meshTooDenseForEdges": "Non è stato possibile costruire un corpo esatto per gli strumenti degli spigoli, e la mesh ha troppi triangoli per sostituirlo. Una piccola modifica alle misure spesso permette il corpo esatto; meno dettagli, come denti, spire o lettere, alleggeriscono la mesh.",
   "error.measuresOutOfRange": "Le misure sono fuori dall'intervallo consentito.",
   "error.threadChamferAxis": "Lo smusso della filettatura raggiunge il suo asse. Scegli un valore più piccolo.",
   "error.gearHoleTeeth": "Il foro centrale dell'ingranaggio raggiunge i denti. Scegli un valore più piccolo.",

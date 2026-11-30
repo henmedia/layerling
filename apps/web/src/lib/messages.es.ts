@@ -6075,6 +6075,7 @@ export const MESSAGES_ES: Partial<Record<MessageKey, string>> = {
   "error.storedBodyRestore": "No se ha podido restaurar el cuerpo exacto guardado. Deshaz el último tratamiento de aristas o elige un valor más pequeño.",
   "error.exactBodyInvalid": "El cuerpo exacto no es válido después de colocarlo. Cambia un poco las medidas y vuelve a intentarlo.",
   "error.solidNotValid": "No se ha podido construir un cuerpo válido con estas medidas. Cámbialas un poco y vuelve a intentarlo.",
+  "error.meshTooDenseForEdges": "No se pudo construir un cuerpo exacto para las herramientas de aristas, y la malla tiene demasiados triángulos para sustituirlo. Un pequeño cambio en las medidas suele permitir el cuerpo exacto; menos detalles, como dientes, vueltas o letras, aligeran la malla.",
   "error.measuresOutOfRange": "Las medidas están fuera del rango permitido.",
   "error.threadChamferAxis": "El chaflán de la rosca llega hasta su eje. Elige uno más pequeño.",
   "error.gearHoleTeeth": "El orificio central del engranaje llega hasta los dientes. Elige uno más pequeño.",

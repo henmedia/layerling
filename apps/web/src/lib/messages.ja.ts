@@ -5730,6 +5730,7 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "error.storedBodyRestore": "保存された正確なボディを復元できませんでした。最後のエッジ処理を元に戻すか、小さい値を選んでください。",
   "error.exactBodyInvalid": "配置後の正確なボディが正しくありません。寸法を少し変えて、もう一度試してください。",
   "error.solidNotValid": "この寸法では正しいボディを作れませんでした。少し変えて、もう一度試してください。",
+  "error.meshTooDenseForEdges": "エッジツール用の正確なボディを作れず、メッシュは三角形が多すぎて代わりに使えません。寸法を少し変えると正確なボディが作れることがよくあります。歯・巻き数・文字などの細部を減らすとメッシュが軽くなります。",
   "error.measuresOutOfRange": "寸法が範囲の外です。",
   "error.threadChamferAxis": "ねじの面取りが軸まで届いています。小さい値を選んでください。",
   "error.gearHoleTeeth": "歯車の中心の穴が歯まで届いています。小さい値を選んでください。",

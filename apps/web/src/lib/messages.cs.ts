@@ -5970,6 +5970,7 @@ export const MESSAGES_CS: Record<MessageKey, string> = {
   "error.storedBodyRestore": "Uložené přesné těleso se nepodařilo obnovit. Vraťte poslední úpravu hran nebo zvolte menší hodnotu.",
   "error.exactBodyInvalid": "Přesné těleso po umístění není platné. Mírně změňte rozměry a zkuste to znovu.",
   "error.solidNotValid": "S těmito rozměry nelze vytvořit platné těleso. Mírně je změňte a zkuste to znovu.",
+  "error.meshTooDenseForEdges": "Pro nástroje hran se nepodařilo postavit přesné těleso a síť má příliš mnoho trojúhelníků, aby ho nahradila. Malá změna rozměrů často umožní přesné těleso postavit; méně detailů, třeba zubů, závitů nebo písmen, síť odlehčí.",
   "error.measuresOutOfRange": "Rozměry jsou mimo povolený rozsah.",
   "error.threadChamferAxis": "Zkosení závitu zasahuje do jeho osy. Zvolte menší hodnotu.",
   "error.gearHoleTeeth": "Středový otvor ozubeného kola zasahuje do zubů. Zmenšete jej.",

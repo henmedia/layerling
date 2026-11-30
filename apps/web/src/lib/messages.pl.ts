@@ -6001,6 +6001,7 @@ export const MESSAGES_PL: Partial<Record<MessageKey, string>> = {
   "error.storedBodyRestore": "Nie udało się przywrócić zapisanej dokładnej bryły. Cofnij ostatnią obróbkę krawędzi albo wybierz mniejszą wartość.",
   "error.exactBodyInvalid": "Dokładna bryła po umieszczeniu nie jest poprawna. Zmień nieco wymiary i spróbuj ponownie.",
   "error.solidNotValid": "Z tymi wymiarami nie udało się zbudować poprawnej bryły. Zmień je nieco i spróbuj ponownie.",
+  "error.meshTooDenseForEdges": "Nie udało się zbudować dokładnej bryły dla narzędzi krawędzi, a siatka ma za dużo trójkątów, by ją zastąpić. Niewielka zmiana wymiarów często pozwala zbudować dokładną bryłę; mniej szczegółów, np. zębów, zwojów lub liter, odciąża siatkę.",
   "error.measuresOutOfRange": "Wymiary są poza zakresem.",
   "error.threadChamferAxis": "Fazka gwintu sięga jego osi. Wybierz mniejszą.",
   "error.gearHoleTeeth": "Otwór środkowy koła zębatego sięga zębów. Wybierz mniejszy.",
