@@ -12,9 +12,10 @@ export const SHELL_INSERT_SPACING = 10;
 /**
  * The loose insert (shellInsert.ts) for the box `smooth`, hollowed without its dividers, from `divided`, the same box
  * hollowed with them: a body of its own in the box's colour that remembers its box (`insertFor`), sitting in the box
- * where it goes. `shellInsertLaid` lays it in front of the box to print.
+ * where it goes. `shellInsertLaid` lays it in front of the box to print. With `plain` it is a tray without dividers,
+ * `height` high and lying `seat` above the floor (on a shelf ledge), and `divided` may be the box itself.
  */
-export async function shellInsertForShapes(divided: WorkplaneShape, smooth: WorkplaneShape, options: { play?: number; name: string; also?: WorkplaneShape; wall?: number; lidRoom?: number }): Promise<{ insert: WorkplaneShape; height: number; plate: number; play: number } | { error: ShellInsertError | "kernel" }> {
+export async function shellInsertForShapes(divided: WorkplaneShape, smooth: WorkplaneShape, options: { play?: number; name: string; also?: WorkplaneShape; wall?: number; lidRoom?: number; plain?: boolean; height?: number; seat?: number }): Promise<{ insert: WorkplaneShape; height: number; plate: number; play: number } | { error: ShellInsertError | "kernel" }> {
   const created: ManifoldSolid[] = [];
   try {
     const runtime = await getManifoldRuntime();
@@ -23,7 +24,7 @@ export async function shellInsertForShapes(divided: WorkplaneShape, smooth: Work
     // The box as it stands in the design, where a lid put posts for its magnets into its corners since.
     const also = options.also ? shapeToManifoldSolid(runtime, options.also, created) : null;
     if (!withWalls || !without) return { error: "kernel" };
-    const result = shellInsertForSolids(runtime, withWalls, without, { play: options.play, also, wall: options.wall, lidRoom: options.lidRoom });
+    const result = shellInsertForSolids(runtime, withWalls, without, { play: options.play, also, wall: options.wall, lidRoom: options.lidRoom, plain: options.plain, height: options.height, seat: options.seat });
     if ("error" in result) return result;
     created.push(result.insert);
     const mesh = result.insert.getMesh();

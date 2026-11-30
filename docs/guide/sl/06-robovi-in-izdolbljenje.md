@@ -92,6 +92,8 @@ Pregrade sledijo notranjosti same škatle, tudi kadar škatla stoji zasukana na 
 
 **{{ui:shell.insert}}:** {{ui:shell.insertHint}}
 
+**{{ui:shell.tray}}:** {{ui:shell.trayHint}} {{ui:shell.trayOnShelfHint}}
+
 Ko je zgornja stran edina odprta stran, {{ui:shell.shelf}} naredi rob po vsej notranji strani stene, na katerem lahko počiva plošča, na primer polica ali vmesno dno v škatli ({{ui:shell.shelfWidth}}, na začetku 1,5 mm, od 0,5 do 5 mm). {{ui:shell.shelfHeight}} se meri od notranje strani dna do zgornje ploskve roba (na začetku 20 mm). Rob je debel 2 mm in sledi obliki notranjosti, tudi zaobljenim kotom in okroglim škatlam. Potrebuje navpične stene in telo, ki je jasno višje od višine roba; pri vklopljenem {{ui:shell.stack}} se ovratnik zgradi okoli njega. Če ne gre, okno orodja pove, zakaj.
 
 {{ui:shell.shelfSlope}} spusti spodnjo stran roba pod kotom 45° od kratkega ravnega sprednjega roba do stene, zato se rob natisne brez podpor. Ob steni tedaj sega navzdol za svojo širino in še 0,5 mm, nikoli manj kot 2 mm, in toliko prostora potrebuje nad dnom.

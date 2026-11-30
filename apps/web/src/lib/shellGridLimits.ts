@@ -126,18 +126,25 @@ export function normalizeShellDividers(value: unknown): ShellDividers | null {
     out.pockets = cut;
     if (typeof pocketFill === "number" && Number.isFinite(pocketFill) && pocketFill > 0) out.pocketFill = Math.round(Math.min(1e4, Math.max(1, pocketFill)) * 1000) / 1000;
   }
-  // The dividers as a loose insert (shellInsert.ts): only where there are dividers. The box is then hollowed without them,
-  // and without scoops and shaped pockets, which need compartments that are part of the box; they stay stored.
+  // The dividers as a loose insert (shellInsert.ts). The box is then hollowed without them, and without scoops and
+  // shaped pockets, which need compartments that are part of the box; they stay stored. Without any dividers the insert
+  // is a plain tray (Discussion #2193), `height` then being how high its wall stands.
   const { insert, insertPlay } = value as Record<string, unknown>;
-  if (insert === true && (out.manual ? list.length : out.x + out.z) > 0) {
+  if (insert === true) {
     out.insert = true;
     if (typeof insertPlay === "number" && Number.isFinite(insertPlay)) {
       const play = Math.min(1, Math.max(0.05, Math.round(insertPlay * 1000) / 1000));
       if (Math.abs(play - 0.25) > 1e-9) out.insertPlay = play;
     }
   }
-  // Dividers there are, or scoops or shaped pockets alone in a box without dividers.
-  return (out.manual ? list.length : out.x + out.z) > 0 || dips.length > 0 || cut.length > 0 ? out : null;
+  // Dividers there are, or scoops or shaped pockets alone in a box without dividers, or a loose tray without dividers.
+  return shellDividerCount(out) > 0 || dips.length > 0 || cut.length > 0 || out.insert === true ? out : null;
+}
+
+/** How many dividers these settings stand for: the walls set by hand, or those across and along. */
+export function shellDividerCount(dividers: Pick<ShellDividers, "x" | "z" | "manual" | "walls"> | null | undefined) {
+  if (!dividers) return 0;
+  return dividers.manual ? dividers.walls?.length ?? 0 : dividers.x + dividers.z;
 }
 
 /** A list in the tool's settings as it was sent (walls, scoops, pockets): the list itself, or the text of one; anything else is no list. */
