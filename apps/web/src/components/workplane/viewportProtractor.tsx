@@ -136,6 +136,32 @@ export function protractorFaceFromWorld(state: ThreeState, shapeId: string | nul
   return { point: { id, x: point.x, y: point.y, z: point.z, ...(attachment ? { attachment } : {}) }, normal: [stored.x, stored.y, stored.z] };
 }
 
+/** Whether a triangle of a mesh lies in a flat face: one found in its plane that is no facet of a curved surface. */
+function inFlatFace(positions: ArrayLike<number>, triangle: number) {
+  const face = planarFaceTriangles(positions, triangle);
+  return Boolean(face) && !facetOfCurvedSurface(positions, face!.triangles);
+}
+
+/** Per list of triangles, what was found for each triangle asked about: 0 not asked yet, 1 in a flat face, 2 not. */
+const flatFaceAnswers = new WeakMap<object, Uint8Array>();
+
+/**
+ * inFlatFace, searched once for each triangle of a list: the pointer stays on one triangle for many moves, and both
+ * searches go through the whole mesh. The answers hang on the list itself, which worldTrianglePositions hands out
+ * again only while neither the geometry nor the body's place changed, so a changed body is searched anew.
+ */
+export function inFlatFaceKept(positions: ArrayLike<number>, triangle: number, search: (positions: ArrayLike<number>, triangle: number) => boolean = inFlatFace) {
+  const triangleCount = Math.floor(positions.length / 9);
+  if (!Number.isInteger(triangle) || triangle < 0 || triangle >= triangleCount) return search(positions, triangle);
+  let answers = flatFaceAnswers.get(positions);
+  if (!answers) {
+    answers = new Uint8Array(triangleCount);
+    flatFaceAnswers.set(positions, answers);
+  }
+  if (answers[triangle] === 0) answers[triangle] = search(positions, triangle) ? 1 : 2;
+  return answers[triangle] === 1;
+}
+
 /**
  * The flat face under the pointer, or `curved` when the pointer is on a body but not on a flat face: a
  * facet of a round surface has no angle worth reading.
@@ -146,8 +172,7 @@ export function pickProtractorFace(state: ThreeState, clientX: number, clientY: 
   if (!hit || hit.faceIndex === undefined || hit.faceIndex === null) return null;
   const mesh = hit.object as THREE.Mesh<THREE.BufferGeometry>;
   const positions = worldTrianglePositions(mesh);
-  const face = planarFaceTriangles(positions, hit.faceIndex);
-  if (!face || facetOfCurvedSurface(positions, face.triangles)) return "curved";
+  if (!inFlatFaceKept(positions, hit.faceIndex)) return "curved";
   const corner = (offset: number) => new THREE.Vector3().fromArray(positions, (hit.faceIndex! * 3 + offset) * 3);
   const normal = outwardFaceNormal(corner(0), corner(1), corner(2), state.raycaster.ray.direction);
   if (!normal) return "curved";

@@ -71,6 +71,20 @@
   },
   {
     "topic": {
+      "de": "Schneller und sparsamer",
+      "en": "Faster and lighter"
+    },
+    "title": {
+      "de": "Bild-Vase, Lochmuster und Winkelmesser: weniger Wartezeit",
+      "en": "Picture vase, hole pattern and protractor: less waiting"
+    },
+    "body": {
+      "de": "Noch einmal acht Stellen, an denen einzelne Rechenschritte lange dauerten oder Speicher liegen blieb. Die Ergebnisse sind dieselben.\n\n– Vase mit Bildmuster: der erste Aufbau ist bis zu 20-mal schneller (0,4 statt 8 Sekunden im Entwurf bei einem eigenen Bild, 0,4 statt 1,3 Sekunden in Standardqualität).\n– Lochmuster mit gedrehten Langlöchern oder Rechtecken: die Regler reagieren sofort (vorher bis zu einer halben Sekunde je Schritt).\n– Lochmuster auf runder Wand: eigene Formen etwa 4-mal schneller, Sacklöcher etwa ein Viertel.\n– Winkelmesser auf Flächen: der Zeiger über einem großen Körper hält die Seite nicht mehr an (bei 200.000 Dreiecken 0,08 statt 0,3 Sekunden je neuer Stelle, auf derselben Stelle gar keine Wartezeit).\n– Platte mit eckigen Löchern gruppieren: 5- bis 50-mal schneller.\n– Entwürfe mit mehr als 64 exakten Körpern: jede Änderung etwa 100-mal schneller verbucht (0,4 statt 41 Millisekunden bei 100 Körpern).\n– Aushöhlen von Übergangskörpern und der Deckel geben Speicher des Rechenkerns nach jeder Vorschau zurück.\n– Rissmuster der Oberflächentextur: große ebene Flächen kosten keinen Speicher mehr (bei einem gedrehten 400-mm-Würfel etwa 70 MB weniger).",
+      "en": "Eight more places where single steps of the work took long or memory was left behind. The results are the same.\n\n– Vase with a picture pattern: the first build is up to 20 times faster (0.4 instead of 8 seconds in draft quality with an own picture, 0.4 instead of 1.3 seconds in standard quality).\n– Hole pattern with turned slots or rectangles: the sliders respond at once (up to half a second per step before).\n– Hole pattern on a round wall: own shapes about 4 times faster, blind holes about a quarter.\n– Protractor on faces: the pointer over a large body no longer stops the page (0.08 instead of 0.3 seconds per new spot at 200,000 triangles, no wait at all on the same spot).\n– Grouping a plate with square holes: 5 to 50 times faster.\n– Designs with more than 64 exact bodies: every change is recorded about 100 times faster (0.4 instead of 41 milliseconds with 100 bodies).\n– Hollowing transition bodies and the lid give the kernel's memory back after every preview.\n– Crack pattern of the surface texture: large flat faces no longer cost memory (about 70 MB less for a turned 400 mm cube)."
+    }
+  },
+  {
+    "topic": {
       "de": "Sprachen",
       "en": "Languages"
     },
@@ -123,6 +137,20 @@
     "body": {
       "de": "Manchmal zeigte die Karte eines Entwurfs nach dem Verlassen des Editors nur eine graue Fläche statt des Modells. Das Bild war in dem Moment aufgenommen worden, in dem der Editor schon verborgen war. Jetzt wird dann kein Bild aufgenommen, und die Karte behält ihr Bild. Eine schon graue Karte zeigt das Modell wieder, sobald der Entwurf einmal geöffnet und verlassen wird.",
       "en": "Now and then a design's card showed only a grey area instead of the model after leaving the editor. The picture had been taken at a moment when the editor was already hidden. No picture is taken then any more, and the card keeps the one it had. A card that is grey already shows the model again once the design is opened and left."
+    }
+  },
+  {
+    "topic": {
+      "de": "Behebungen",
+      "en": "Fixes"
+    },
+    "title": {
+      "de": "Rückgängig führt nach dem Wiederöffnen zurück auf die Grundplatte",
+      "en": "Undo leads back to the base plate after reopening"
+    },
+    "body": {
+      "de": "Wer auf einer Fläche oder einer angehobenen Ebene arbeitete und den Entwurf speicherte oder neu öffnete, kam mit Rückgängig nicht mehr auf die Grundplatte zurück: die früheren Schritte hatten die neue Arbeitsebene übernommen. Jetzt behält jeder Schritt die Ebene, auf der er gemacht wurde. Entwürfe, die schon so gespeichert sind, bleiben in ihren alten Schritten unverändert.",
+      "en": "After working on a face or a raised plane and saving or reopening the design, Undo no longer led back to the base plate: the earlier steps had taken over the new workplane. Now every step keeps the plane it was made on. Designs already saved that way stay unchanged in their old steps."
     }
   }
 ]

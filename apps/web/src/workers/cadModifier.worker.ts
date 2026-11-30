@@ -892,6 +892,22 @@ function releaseHandles(cad: OcctKernel, handles: ShapeHandle[]) {
   });
 }
 
+/*
+ * Everything made since `mark` (a `cad.checkpoint()`) let go in one step: the edges, wires, faces and bodies a
+ * treatment makes on the way and loses track of, above all where it is refused half-way. A transition hollowed through
+ * its own inside left 27 to 182 handles behind with every preview, until the tool was closed. The kernel numbers its
+ * handles upwards and gives no number twice before `releaseAll`, which only a prepare or the end of the tool calls: the
+ * prepared body, its solids, edges and faces, all made before the mark, are not touched, and a handle already let go
+ * is passed over.
+ */
+function releaseSince(cad: OcctKernel, mark: number) {
+  try {
+    cad.releaseSince(mark);
+  } catch {
+    // A kernel that crashed in the middle answers nothing more; it is taken down by whoever hears of the crash.
+  }
+}
+
 function collectEdges(cad: OcctKernel, shape: ShapeHandle, sharpAngle: number, suppressTreatmentDetailEdges = false, retainEdgeHandles = false) {
   const handles = cad.getSubShapes(shape, "edge");
   const faces = cad.getSubShapes(shape, "face");
@@ -1187,6 +1203,8 @@ type EdgePreviewRequest = Extract<CadModifierWorkerRequest, { type: "preview" }>
 function treatmentHolds(cad: OcctKernel, request: EdgePreviewRequest, nearLimit = false) {
   const components: ShapeHandle[] = [];
   let result: ShapeHandle | null = null;
+  // Nothing made here outlives the answer.
+  const mark = cad.checkpoint();
   try {
     for (let owner = 0; owner < baseSolids.length; owner += 1) {
       const solid = baseSolids[owner];
@@ -1224,6 +1242,7 @@ function treatmentHolds(cad: OcctKernel, request: EdgePreviewRequest, nearLimit 
   } finally {
     releaseHandles(cad, components);
     if (result !== null && components.length > 1) cad.release(result);
+    releaseSince(cad, mark);
   }
 }
 
@@ -1370,6 +1389,8 @@ async function bearbeiteAnfrage(request: CadModifierWorkerRequest, halter: { cad
   // Sharp inner corners rounded or chamfered first so the picked edges went through, and the size they got.
   const innerCorners = { count: 0, amount: Infinity };
   let result: ShapeHandle | null = null;
+  // The preview leaves the kernel as a mesh, BREP text and edge points: no handle made from here on is kept.
+  const mark = activeCad.checkpoint();
   try {
     // The lid (#1154) is a new body made from the whole one, not a change to each of its solids.
     if (request.kind === "lid") {
@@ -1573,6 +1594,7 @@ async function bearbeiteAnfrage(request: CadModifierWorkerRequest, halter: { cad
   } finally {
     componentResults.forEach((component) => activeCad.release(component));
     if (result !== null && componentResults.length > 1) activeCad.release(result);
+    releaseSince(activeCad, mark);
   }
 }
 

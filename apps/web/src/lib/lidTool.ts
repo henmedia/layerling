@@ -4557,7 +4557,7 @@ function lidForStandingSolid(runtime: ManifoldToplevel, body: ManifoldSolid, giv
             const arrowZ = sz0 + 8.5;
             const arrowX0 = sx0 + 3;
             const arrowX1 = sx0 + sw - 5;
-            const arrow = keep(created, keep(created, keep(created, new runtime.CrossSection([[[arrowX0, arrowZ - 0.6], [arrowX1 - 2.5, arrowZ - 0.6], [arrowX1 - 2.5, arrowZ - 1.8], [arrowX1, arrowZ], [arrowX1 - 2.5, arrowZ + 1.8], [arrowX1 - 2.5, arrowZ + 0.6], [arrowX0, arrowZ + 0.6]]], "NonZero").extrude(1.2)).rotate([90, 0, 0])).translate([0, face + 0.6, 0]));
+            const arrow = keep(created, keep(created, keep(created, keep(created, new runtime.CrossSection([[[arrowX0, arrowZ - 0.6], [arrowX1 - 2.5, arrowZ - 0.6], [arrowX1 - 2.5, arrowZ - 1.8], [arrowX1, arrowZ], [arrowX1 - 2.5, arrowZ + 1.8], [arrowX1 - 2.5, arrowZ + 0.6], [arrowX0, arrowZ + 0.6]]], "NonZero")).extrude(1.2)).rotate([90, 0, 0])).translate([0, face + 0.6, 0]));
             slider = keep(created, slider.subtract(arrow));
             sliderMade = slider;
             // The label above the arrow, on the front: where the editor puts its text, in this frame.
@@ -4863,8 +4863,8 @@ function lidForStandingSolid(runtime: ManifoldToplevel, body: ManifoldSolid, giv
     let latch: LidLatch | undefined;
     if (latchBody && latchMeasures && clipsInPlace) {
       const body = latchBody.transform(UP_TO_SCENE);
-      const laid = keep(created, keep(created, clipsInPlace.transform(TURNED_OVER)).translate(shift)).transform(UP_TO_SCENE);
       handed.add(body);
+      const laid = keep(created, keep(created, clipsInPlace.transform(TURNED_OVER)).translate(shift)).transform(UP_TO_SCENE);
       handed.add(laid);
       latch = { body, clips: laid, count: latchCount, width: latchMeasures.width, pin: 2 * latchMeasures.pin, inPlace: true };
     } else if (latchBody && latchMeasures) {
@@ -4880,16 +4880,16 @@ function lidForStandingSolid(runtime: ManifoldToplevel, body: ManifoldSolid, giv
         box.min[2] - clipBox.min[2],
       ])));
       const body = latchBody.transform(UP_TO_SCENE);
-      const laid = unionOf(clips).transform(UP_TO_SCENE);
       handed.add(body);
+      const laid = unionOf(clips).transform(UP_TO_SCENE);
       handed.add(laid);
       latch = { body, clips: laid, count: latchCount, width: latchMeasures.width, pin: 2 * latchMeasures.pin };
     }
     if (latchBody && boltSolid) {
       // The bolts stay in their tubes, where they print; a body of their own.
       const body = latchBody.transform(UP_TO_SCENE);
-      const bolts = boltSolid.transform(UP_TO_SCENE);
       handed.add(body);
+      const bolts = boltSolid.transform(UP_TO_SCENE);
       handed.add(bolts);
       latch = {
         body, clips: bolts, count: latchCount, width: options.boltDiameter, pin: 0, style: "bolt", travel: options.boltTravel + 2,
@@ -4918,24 +4918,24 @@ function lidForStandingSolid(runtime: ManifoldToplevel, body: ManifoldSolid, giv
         }
       }
       const body = latchBody.transform(UP_TO_SCENE);
-      const laid = unionOf(sliders).transform(UP_TO_SCENE);
       handed.add(body);
+      const laid = unionOf(sliders).transform(UP_TO_SCENE);
       handed.add(laid);
       latch = { body, clips: laid, count: latchCount, width: sliderMeasures.width, pin: 0, style: "slider", travel: sliderMeasures.travel, labels };
     }
     if (latchBody && turnBars && turnMeasures) {
       // The bars stay where they print, on their pins; a body of their own.
       const body = latchBody.transform(UP_TO_SCENE);
-      const bars = turnBars.transform(UP_TO_SCENE);
       handed.add(body);
+      const bars = turnBars.transform(UP_TO_SCENE);
       handed.add(bars);
       latch = { body, clips: bars, count: latchCount, width: turnMeasures.length, pin: 2 * turnMeasures.pin, style: "turn" };
     }
     if (latchBody && drawParts) {
       // The levers and links stay where they print, on the box; a body of their own.
       const body = latchBody.transform(UP_TO_SCENE);
-      const parts = drawParts.transform(UP_TO_SCENE);
       handed.add(body);
+      const parts = drawParts.transform(UP_TO_SCENE);
       handed.add(parts);
       latch = { body, clips: parts, count: latchCount, width: drawWidth, pin: drawPin, style: "draw", clamp: options.drawClamp };
     }
@@ -4986,8 +4986,8 @@ function lidForStandingSolid(runtime: ManifoldToplevel, body: ManifoldSolid, giv
       const placedBox = placed.boundingBox();
       const laid = keep(created, tether.part.translate([placedBox.min[0], placedBox.max[1] + PIN_SPACING, box.min[2]]));
       const part = laid.transform(UP_TO_SCENE);
-      const bead = tether.bead.transform(UP_TO_SCENE);
       handed.add(part);
+      const bead = tether.bead.transform(UP_TO_SCENE);
       handed.add(bead);
       const { plan } = tether;
       tetherResult = { part, bead, strap: plan.strap, neckRing: 2 * plan.neckInner, capRing: 2 * plan.capInner };
@@ -5014,6 +5014,8 @@ function lidForStandingSolid(runtime: ManifoldToplevel, body: ManifoldSolid, giv
     }));
     return { lid, magnets: { posts, postParts, pockets }, ...(screws ? { cornerScrews: screws } : {}), ...extras };
   } catch (error) {
+    // Nothing is handed back now: what was set aside for it goes too, here, as the rest below passes it over.
+    handed.forEach((value) => (value as { delete?: () => void } | null)?.delete?.());
     return { error: { code: "kernel", message: error instanceof Error ? error.message : String(error ?? "") } };
   } finally {
     Array.from(new Set(created)).forEach((value) => {

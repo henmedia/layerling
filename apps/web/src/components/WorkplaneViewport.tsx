@@ -7474,12 +7474,14 @@ export function WorkplaneViewport({
     if (!state) return;
     const model = protractorModelRef.current;
     if (model.kind === "points") {
-      storeProtractorModel({ ...model, hoverPoint: model.points.length < 3 ? resolveProtractorPoint(clientX, clientY) : null });
+      const hoverPoint = model.points.length < 3 ? resolveProtractorPoint(clientX, clientY) : null;
+      // Nothing under the pointer before and now: the model stays as it is, with no overlay to work out and no frame to draw.
+      if (hoverPoint || model.hoverPoint) storeProtractorModel({ ...model, hoverPoint });
       return;
     }
     const face = model.faces.length < 2 ? pickProtractorFace(state, clientX, clientY) : null;
     const hoverFace = face && face !== "curved" ? protractorFaceFromWorld(state, face.shapeId, face.point, face.normal, "protractor-hover") : null;
-    storeProtractorModel({ ...model, hoverFace });
+    if (hoverFace || model.hoverFace) storeProtractorModel({ ...model, hoverFace });
   }, [resolveProtractorPoint, storeProtractorModel]);
 
   /** A click with the protractor: the next point or face; after a finished angle, the first of a new one. */

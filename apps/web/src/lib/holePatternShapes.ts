@@ -360,6 +360,30 @@ function nearestRayHit(triangles: Float64Array, origin: THREE.Vector3, direction
   return Number.isFinite(nearest) ? nearest : null;
 }
 
+/** The most places a wall remembers its thickness at; past that it starts over. */
+const REMEMBERED_THICKNESS_LIMIT = 20000;
+
+/** The thickness already measured on a wall, by the exact place: a pattern redrawn while its numbers change asks at the same places again. */
+const rememberedThickness = new WeakMap<RoundWall, Map<string, number>>();
+
+/** `roundWallThickness`, measured once for each place of a wall (the wall as it was read: nothing changes it afterwards). */
+function rememberedWallThickness(wall: RoundWall, u: number, v: number): number {
+  let known = rememberedThickness.get(wall);
+  if (!known) {
+    known = new Map();
+    rememberedThickness.set(wall, known);
+  }
+  // The numbers in full, and -0 apart from 0, so only the very same ray is taken as measured.
+  const key = `${Object.is(u, -0) ? "-0" : u}:${Object.is(v, -0) ? "-0" : v}`;
+  let thickness = known.get(key);
+  if (thickness === undefined) {
+    thickness = roundWallThickness(wall, u, v);
+    if (known.size >= REMEMBERED_THICKNESS_LIMIT) known.clear();
+    known.set(key, thickness);
+  }
+  return thickness;
+}
+
 /** How much wider a countersink's cone gets for each millimetre it rises: 1 at 90 degrees (Discussion #1534). */
 function countersinkSlope(settings: Partial<Pick<HolePatternSettings, "headAngle">>) {
   const angle = holeHeadAngle(settings);
@@ -525,9 +549,10 @@ export type HolePatternPlan = {
  * Where each hole of a round wall goes (#1393): one frame per hole, standing straight out of the wall (or into the
  * bore) at its place, x round the axis, z along it. `reach(halfWidth)` gives how far from the axis the hole's foot and
  * top lie so that a straight hole of that half width cuts the wall clean: the side of the wall that bends away from
- * the hole's flat end is reached at the hole's edges too, not only in its middle.
+ * the hole's flat end is reached at the hole's edges too, not only in its middle. The wall's thickness is only looked
+ * for when `measured` asks for it (a ray against every other triangle of the body); else it is 0.
  */
-function roundWallPlaces(face: RoundWallFace, centers: Point2[]) {
+function roundWallPlaces(face: RoundWallFace, centers: Point2[], measured: boolean) {
   const { round } = face;
   const axis = new THREE.Vector3(round.axis.x, round.axis.y, round.axis.z);
   const thicknessByRow = new Map<string, number>();
@@ -542,9 +567,9 @@ function roundWallPlaces(face: RoundWallFace, centers: Point2[]) {
     };
     // The wall is measured once per row and twelfth of the way round: enough for a tapered or off-centre bore.
     const rowKey = `${Math.round(center.u / round.radius / (Math.PI / 6))}:${Math.round(center.v * 1000)}`;
-    let thickness = thicknessByRow.get(rowKey);
+    let thickness = measured ? thicknessByRow.get(rowKey) : 0;
     if (thickness === undefined) {
-      thickness = roundWallThickness(round, center.u, center.v);
+      thickness = rememberedWallThickness(round, center.u, center.v);
       thicknessByRow.set(rowKey, thickness);
     }
     /** A point `distance` from the axis, straight out at this hole. */
@@ -810,7 +835,8 @@ function roundWallHoleShapes(
   const wall = { diameter: round.radius * 2, closed: round.outline.closed, ...(result.columns !== undefined ? { columns: result.columns, spacing: result.spacing } : {}) };
   if (settings.form === "custom" && !custom) return { holes: [], tooMany: false, wall };
   if (result.tooMany || result.centers.length === 0) return { holes: [], tooMany: result.tooMany, wall };
-  const places = roundWallPlaces(face, result.centers);
+  // Only a hole right through the wall reaches as far as the wall is thick; an own shape and a hole of a set depth do not ask.
+  const places = roundWallPlaces(face, result.centers, settings.form !== "custom" && settings.depth === null);
   const radius = round.radius;
   const inward = round.outside;
   /** Distance from the axis, measured the way the hole points into the body: in from the outside, out from a bore. */
