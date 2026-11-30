@@ -10,6 +10,10 @@ code still carries it - so a lower number further down is older, not newer.
 
 - **A name tag's finished width can be set in mm (Discussion #2059):** A name tag's width followed from the letter size, so a tag of a wanted width took trying sizes. **Finished width** on the name tag card, as on the icon tag, is the tag's widest point without the key ring tab; typing one makes the letters bigger or smaller so the tag comes out that wide, and a layer's extra width leaves the letters as they are. A line further down the card shows the finished size with the tab. Not for curved, stretched or top to bottom text. Texts in every language, guide chapter 8 in 17 languages. Tests in `nameTagFinishedWidth.test.ts`. By @plazmabokor in PR #2254.
 
+### Backups
+
+- **Restoring a large backup on an iPad no longer ends with no designs (#1945, reported by @Pretender69):** A restore kept every design it had brought back in memory, with its history, pictures and attached files, until the last one was done, and only then put them all on the list at once. An iPad's Safari ends a page that holds that much, so the restore stopped around 75 % with a white page, and after the restart the overview showed none of the designs, though they were stored. Now each design goes on its card, with its picture and in its folder, as soon as it is stored, and is read from storage again when it is opened. A restore that is cut off keeps every design it got to, and restoring the same backup again skips those and brings the rest. Restoring 30 real designs (133 MB) took the page's memory from 1.2 GB down to 0.3 GB at its peak.
+
 ## 1.184.0
 
 ### Split
