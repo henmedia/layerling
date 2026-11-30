@@ -98,6 +98,8 @@ Con la parte superiore come unico lato aperto, {{ui:shell.shelf}} crea un bordo 
 
 {{ui:shell.shelfCount}} aggiunge altri bordi più su lungo la parete, fino a cinque, per esempio per i piani di un edificio da plastico ferroviario. Il più basso sta all'altezza indicata sopra, ogni bordo successivo {{ui:shell.shelfSpacing}} più in alto (40 mm all'inizio, da 10 a 200 mm) e più stretto di 1 mm di quello sotto. Così una lastra di pavimento tagliata per poggiare su un bordo inferiore entra dall'alto passando accanto a quelli superiori. Il bordo più stretto resta largo almeno 0,5 mm: con 1,5 mm ce ne stanno due, con 4,5 mm cinque. Ogni bordo deve stare almeno 1 mm sotto il margine.
 
+Anche una scatola aperta invece sul davanti riceve i bordi, come una libreria o una casa delle bambole: con un lato come unico lato aperto, oppure due lati opposti, e la parte superiore chiusa. I bordi corrono allora lungo le pareti rimaste e finiscono a filo del lato aperto, e le lastre si infilano in piano da lì. Così ogni bordo mantiene tutta la larghezza, e {{ui:shell.shelfCount}} arriva fino a 20. Ogni bordo deve stare almeno 1 mm sotto l'interno della parte superiore.
+
 ![Il risultato: un guscio con pareti spesse 3 mm e apertura superiore.](shot:hollow-result)
 
 ![La stessa scatola con il solo lato anteriore aperto: un’apertura per un cassetto.](shot:hollow-sides)

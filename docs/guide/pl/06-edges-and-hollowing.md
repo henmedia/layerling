@@ -98,6 +98,8 @@ Gdy jedyną otwartą stroną jest góra, {{ui:shell.shelf}} układa dookoła wn�
 
 {{ui:shell.shelfCount}} dodaje kolejne występy wyżej na ściance, do pięciu, np. na piętra budynku do makiety kolejowej. Najniższy leży na wysokości podanej wyżej, każdy następny o {{ui:shell.shelfSpacing}} wyżej (na początek 40 mm, od 10 do 200 mm) i o 1 mm węższy od niższego. Płyta podłogi docięta na niższy występ przejdzie więc od góry obok wyższych. Najwęższy występ ma co najmniej 0,5 mm: przy 1,5 mm mieszczą się dwa, przy 4,5 mm pięć. Każdy występ musi leżeć co najmniej 1 mm poniżej krawędzi.
 
+Pudełko otwarte zamiast tego z przodu też dostaje występy, jak regał na książki albo domek dla lalek: z jednym bokiem jako jedyną otwartą stroną albo z dwoma przeciwległymi bokami, z zamkniętą górą. Występy biegną wtedy wzdłuż pozostałych ścian i kończą się równo z otwartą stroną, a płyty wsuwa się stamtąd poziomo. Każdy występ zachowuje więc pełną szerokość, a {{ui:shell.shelfCount}} sięga 20. Każdy występ musi leżeć co najmniej 1 mm poniżej wnętrza góry.
+
 ![Wynik: skorupa ze ścianką 3 mm, otwarta u góry.](shot:hollow-result)
 
 ![To samo pudełko z otwartym tylko przodem: wnęka na szufladę.](shot:hollow-sides)

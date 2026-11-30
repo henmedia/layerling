@@ -14,8 +14,8 @@ import { normalizeShellStackFoot, shellStackRoom } from "@/lib/shellStackLimits"
 import { GRIDFINITY_FLOOR } from "@/lib/gridfinityGeometry";
 import { shellDividersSolid, shellGridSolid } from "@/lib/cadShellGrid";
 import { DIVIDERS_NEEDS_TOP_MESSAGE, GRID_NEEDS_TOP_MESSAGE, normalizeShellDividers, normalizeShellGrid, shellGridFloor } from "@/lib/shellGridLimits";
-import { SHELF_NEEDS_TOP_MESSAGE, shellShelvesSolid } from "@/lib/cadShellShelf";
-import { DEFAULT_SHELL_SHELF_HEIGHT, clampShellShelfHeight, shellShelfLevels } from "@/lib/shellShelfLimits";
+import { SHELF_NEEDS_TOP_MESSAGE, shellShelvesSolid, shellSideShelvesSolid } from "@/lib/cadShellShelf";
+import { DEFAULT_SHELL_SHELF_HEIGHT, clampShellShelfHeight, shellShelfEntry, shellShelfLevels } from "@/lib/shellShelfLimits";
 import { shellOpenSides } from "@/lib/shellLimits";
 import { offsetTorusRadii, torusSolid } from "@/lib/cadTorus";
 import { CANNOT_OFFSET_MESSAGE, offsetSolid, offsetSolidSideways, orientedFaceNormal, shellLoftByCavity, shellSolid, shellThreadByCore, threadShellCoreOf, type ThreadShellCore } from "@/lib/cadShell";
@@ -1417,9 +1417,13 @@ async function bearbeiteAnfrage(request: CadModifierWorkerRequest, halter: { cad
         if (request.shellShelf && request.shellShelf > 0) {
           shelfTop = activeCad.getBoundingBox(component).ymin + request.amount + clampShellShelfHeight(request.shellShelfHeight ?? DEFAULT_SHELL_SHELF_HEIGHT);
           const open = shellOpenSides(request.shellOpenings);
-          if (open.length !== 1 || open[0] !== "top") throw new Error(SHELF_NEEDS_TOP_MESSAGE);
-          const levels = shellShelfLevels(request.shellShelf, request.shellShelfHeight ?? DEFAULT_SHELL_SHELF_HEIGHT, request.shellShelfCount, request.shellShelfSpacing);
-          const shelved = shellShelvesSolid(activeCad, component, levels, request.amount, request.shellShelfSlope === true);
+          // Open at the top the plates come in from above; open at the front or a side instead they slide in level (#2188).
+          const entry = shellShelfEntry(open);
+          if (!entry) throw new Error(SHELF_NEEDS_TOP_MESSAGE);
+          const levels = shellShelfLevels(request.shellShelf, request.shellShelfHeight ?? DEFAULT_SHELL_SHELF_HEIGHT, request.shellShelfCount, request.shellShelfSpacing, entry);
+          const shelved = entry === "top"
+            ? shellShelvesSolid(activeCad, component, levels, request.amount, request.shellShelfSlope === true)
+            : shellSideShelvesSolid(activeCad, component, levels, request.amount, request.shellShelfSlope === true, open);
           activeCad.release(component);
           component = shelved;
         }

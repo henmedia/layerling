@@ -98,6 +98,8 @@ Når toppen er den eneste åbne side, lægger {{ui:shell.shelf}} en kant hele ve
 
 {{ui:shell.shelfCount}} lægger flere kanter op ad væggen, op til fem, fx til etagerne i en bygning til modeljernbanen. Den nederste ligger i højden ovenfor, hver ny {{ui:shell.shelfSpacing}} højere (40 mm til at begynde med, 10 til 200 mm) og 1 mm smallere end den nedenunder. Så kan en gulvplade, der er skåret til en lavere kant, komme ned forbi de øverste fra toppen. Den smalleste kant er mindst 0,5 mm bred: en kant på 1,5 mm giver plads til to, en på 4,5 mm til fem. Hver kant skal ligge mindst 1 mm under kanten foroven.
 
+En kasse, der i stedet er åben foran, får også kanterne, som en bogreol eller et dukkehus: med én side som den eneste åbne side eller to modstående sider, og med toppen lukket. Kanterne løber så langs de vægge, der er tilbage, og ender plant med den åbne side, og pladerne skubbes vandret ind derfra. Derfor beholder hver kant den fulde bredde, og {{ui:shell.shelfCount}} går op til 20. Hver kant skal ligge mindst 1 mm under indersiden af toppen.
+
 ![Resultatet: en skal med 3 mm væg, åben foroven.](shot:hollow-result)
 
 ![Den samme kasse med kun forsiden åben: en slids til en skuffe.](shot:hollow-sides)

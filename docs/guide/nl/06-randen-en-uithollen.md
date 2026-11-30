@@ -97,6 +97,8 @@ Met de bovenkant als enige open zijde legt {{ui:shell.shelf}} een rand helemaal 
 
 {{ui:shell.shelfCount}} legt meer randen hoger tegen de wand, tot vijf, bijvoorbeeld voor de verdiepingen van een gebouw voor de modelspoorbaan. De onderste ligt op de hoogte hierboven, elke volgende {{ui:shell.shelfSpacing}} hoger (eerst 40 mm, 10 tot 200 mm) en 1 mm smaller dan die eronder. Zo past een vloerplaat voor een lagere rand van bovenaf langs de hogere. De smalste rand blijft minstens 0,5 mm breed: bij 1,5 mm passen er twee, bij 4,5 mm vijf. Elke rand moet minstens 1 mm onder de bovenrand liggen.
 
+Ook een doos die in plaats daarvan aan de voorkant open is, krijgt de randen, zoals een boekenkast of een poppenhuis: met één zijde als enige open zijde, of twee tegenoverliggende zijden, en de bovenkant dicht. De randen lopen dan langs de overgebleven wanden en eindigen gelijk met de open zijde, en de platen schuif je van daaruit vlak in. Daarom houdt elke rand de volle breedte, en {{ui:shell.shelfCount}} gaat tot 20. Elke rand moet minstens 1 mm onder de binnenkant van de bovenkant liggen.
+
 ![Het resultaat: een schaal met een wand van 3 mm, aan de bovenkant open.](shot:hollow-result)
 
 ![Hetzelfde blok met alleen de voorkant open: een sleuf voor een lade.](shot:hollow-sides)

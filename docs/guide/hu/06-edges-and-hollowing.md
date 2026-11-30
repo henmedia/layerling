@@ -98,6 +98,8 @@ A {{ui:shell.shelfSlope}} hatására a perem alsó oldala egy rövid, egyenes el
 
 {{ui:shell.shelfCount}} további peremeket tesz feljebb a falon, legfeljebb ötöt, például egy terepasztal-épület emeleteihez. A legalsó a fenti magasságban van, minden további {{ui:shell.shelfSpacing}} értékkel feljebb (kezdetben 40 mm, 10–200 mm) és 1 mm-rel keskenyebb az alatta lévőnél. Így egy alsó peremre szabott födémlap felülről elfér a felsők mellett. A legkeskenyebb perem legalább 0,5 mm széles marad: 1,5 mm-es peremnél kettő, 4,5 mm-esnél öt fér el. Minden peremnek legalább 1 mm-rel a felső él alatt kell lennie.
 
+Az a doboz is kap peremeket, amely ehelyett elöl nyitott, mint egy könyvespolc vagy egy babaház: egyetlen nyitott oldala egy oldalfal, vagy két szemközti oldala nyitott, a teteje pedig zárt. A peremek ilyenkor a megmaradt falak mentén futnak, és a nyitott oldallal egy síkban érnek véget, a lapokat pedig onnan vízszintesen lehet betolni. Így minden perem megtartja a teljes szélességét, és a {{ui:shell.shelfCount}} 20-ig mehet. Minden peremnek legalább 1 mm-rel a tető belső oldala alatt kell lennie.
+
 ![Az eredmény: 3 mm falú héj, felül nyitva.](shot:hollow-result)
 
 ![Ugyanaz a doboz csak az elülső oldalán nyitva: egy fióknak való nyílás.](shot:hollow-sides)

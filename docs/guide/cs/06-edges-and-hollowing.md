@@ -97,6 +97,8 @@ Je-li horní strana jedinou otevřenou stranou, {{ui:shell.shelf}} vytvoří po 
 
 {{ui:shell.shelfCount}} přidá další římsy výš po stěně, až pět, třeba pro patra budovy na modelovou železnici. Spodní leží ve výšce výše, každá další o {{ui:shell.shelfSpacing}} výš (zpočátku 40 mm, 10 až 200 mm) a o 1 mm užší než ta pod ní. Podlahová deska přiříznutá na nižší římsu tak projde shora kolem vyšších. Nejužší římsa zůstane aspoň 0,5 mm široká: u 1,5 mm se vejdou dvě, u 4,5 mm pět. Každá římsa musí ležet aspoň 1 mm pod okrajem.
 
+Římsy dostane i krabička, která je místo toho otevřená vpředu, jako knihovna nebo domeček pro panenky: s jednou boční stranou jako jedinou otevřenou stranou, nebo se dvěma protilehlými, a s uzavřeným vrškem. Římsy pak vedou podél zbylých stěn a končí v rovině s otevřenou stranou a desky se odtud zasouvají vodorovně. Každá římsa si proto ponechá plnou šířku a {{ui:shell.shelfCount}} jde až do 20. Každá římsa musí ležet aspoň 1 mm pod vnitřní stranou vršku.
+
 ![Výsledný kryt se stěnou 3 mm a otevřenou horní stranou.](shot:hollow-result)
 
 ![Stejná krabička s otevřenou přední stranou jako prostor pro zásuvku.](shot:hollow-sides)

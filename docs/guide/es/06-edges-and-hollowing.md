@@ -98,6 +98,8 @@ Con la parte superior como único lado abierto, {{ui:shell.shelf}} coloca un sal
 
 {{ui:shell.shelfCount}} coloca más salientes pared arriba, hasta cinco, por ejemplo para los pisos de un edificio de maqueta ferroviaria. El más bajo queda a la altura de arriba, cada uno más {{ui:shell.shelfSpacing}} más alto (40 mm al principio, de 10 a 200 mm) y 1 mm más estrecho que el de abajo. Así una placa de piso cortada para apoyarse en un saliente inferior entra desde arriba pasando junto a los superiores. El saliente más estrecho tiene al menos 0,5 mm: uno de 1,5 mm deja sitio para dos, uno de 4,5 mm para cinco. Cada saliente debe quedar al menos 1 mm por debajo del borde.
 
+Una caja abierta por delante en su lugar también admite los salientes, como una estantería o una casa de muñecas: con un lado como único lado abierto, o dos lados opuestos, y la parte superior cerrada. Los salientes recorren entonces las paredes que quedan y terminan a ras del lado abierto, y las placas entran en horizontal por ahí. Así cada saliente conserva todo su ancho, y {{ui:shell.shelfCount}} llega hasta 20. Cada saliente debe quedar al menos 1 mm por debajo del interior de la parte superior.
+
 ![El resultado: un cuerpo hueco con una pared de 3 mm, abierto por arriba.](shot:hollow-result)
 
 ![La misma caja con solo el lado delantero abierto: el hueco para un cajón.](shot:hollow-sides)
