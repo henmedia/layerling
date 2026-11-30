@@ -6374,6 +6374,7 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "notice.designNotSavedDetail": "Detaljer: {detail}",
   "notice.projectHistoryTrimmed": "Den här designen är stor: den sparade kopian i webbläsaren behåller bara de senaste {kept} av {total} historiksteg. Gör den lättare genom att ta bort de största stegen i historikens lista, eller hela historiken.",
   "notice.projectHistoryTrimmedOpen": "Visa steg",
+  "notice.historyLarge": "Den här designen bär på en stor ångrahistorik: omkring {size}. Det gör sparandet långsamt och kan få webbläsaren att nå sin minnesgräns. Ta bort de största stegen, eller hela historiken, när du inte längre behöver dem.",
   "notice.projectShapesMigrateFailed": "Kunde inte flytta designens former till större lagring",
   "notice.projectShapesPrepareFailed": "Kunde inte förbereda lagring för designens former",
   "notice.projectShapesDeleteFailed": "Kunde inte ta bort designens former från lokal lagring",

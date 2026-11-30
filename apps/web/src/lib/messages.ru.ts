@@ -6044,6 +6044,7 @@ export const MESSAGES_RU: Partial<Record<MessageKey, string>> = {
   "notice.designNotSavedDetail": "Подробности: {detail}",
   "notice.projectHistoryTrimmed": "Этот проект велик: сохранённая в браузере копия хранит только последние {kept} из {total} шагов истории. Чтобы облегчить проект, удалите самые большие шаги в списке истории или всю историю.",
   "notice.projectHistoryTrimmedOpen": "Показать шаги",
+  "notice.historyLarge": "У этой модели большая история отмены: около {size}. Из-за этого сохранение идёт медленно, а браузер может упереться в предел памяти. Удалите самые большие шаги или всю историю, когда они больше не нужны.",
   "notice.projectShapesMigrateFailed": "Не удалось перенести фигуры проекта в большее хранилище",
   "notice.projectShapesPrepareFailed": "Не удалось подготовить хранилище фигур проекта",
   "notice.projectShapesDeleteFailed": "Не удалось удалить фигуры проекта из локального хранилища",

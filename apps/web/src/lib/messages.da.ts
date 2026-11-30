@@ -5996,6 +5996,7 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "notice.designNotSavedDetail": "Detaljer: {detail}",
   "notice.projectHistoryTrimmed": "Dette design er stort: den gemte kopi i browseren beholder kun de sidste {kept} af {total} trin i historikken. Gør det lettere ved at slette de største trin i historikkens liste eller hele historikken.",
   "notice.projectHistoryTrimmedOpen": "Vis trin",
+  "notice.historyLarge": "Dette design har en stor fortrydelseshistorik: omkring {size}. Det gør gemning langsom og kan bringe browseren til sin hukommelsesgrænse. Slet de største trin, eller hele historikken, når du ikke længere har brug for dem.",
   "notice.projectShapesMigrateFailed": "Kunne ikke migrere designformer til større lager",
   "notice.projectShapesPrepareFailed": "Kunne ikke forberede lager til designformer",
   "notice.projectShapesDeleteFailed": "Kunne ikke slette designformer fra lokalt lager",

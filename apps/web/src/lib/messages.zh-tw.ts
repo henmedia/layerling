@@ -6284,6 +6284,7 @@ export const MESSAGES_ZH_TW: Partial<Record<MessageKey, string>> = {
   "notice.designNotSavedDetail": "詳細資訊：{detail}",
   "notice.projectHistoryTrimmed": "此設計較大：瀏覽器中儲存的副本只保留最後 {kept} 步歷史記錄（共 {total} 步）。要讓它更小，可在歷史記錄清單中刪除最大的步驟，或刪除全部歷史記錄。",
   "notice.projectHistoryTrimmedOpen": "顯示步驟",
+  "notice.historyLarge": "這個設計帶著很大的復原歷史：約 {size}。這會讓儲存變慢，還可能讓瀏覽器達到記憶體上限。不再需要時，刪除最大的步驟或整個歷史。",
   "notice.projectShapesMigrateFailed": "無法將設計形狀遷移到更大的儲存空間",
   "notice.projectShapesPrepareFailed": "無法準備設計形狀的儲存空間",
   "notice.projectShapesDeleteFailed": "無法從本機儲存空間刪除設計形狀",

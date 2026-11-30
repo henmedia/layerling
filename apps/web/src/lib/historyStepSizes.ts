@@ -86,6 +86,23 @@ export function historyFreedBytes(entries: readonly EditorHistoryEntry[], indice
   return bytes;
 }
 
+/**
+ * From this size of the whole history on, the editor says once that the design carries a large history, with a button
+ * to its steps (Discussion #2253: 52 steps of a textured vase held about 700 MB, the saved file 207 MB, and Safari
+ * reloaded the page). The number of steps says little about it: a few steps that bake a mesh outweigh hundreds of moves.
+ */
+export const LARGE_HISTORY_BYTES = 200 * 1024 * 1024;
+
+/**
+ * What the large-history note does now: "show" when the history reached LARGE_HISTORY_BYTES and the note was not
+ * shown for this design yet, "rearm" when it fell below again after it was shown (steps deleted), so it may come
+ * once more if the history grows back, else "none".
+ */
+export function largeHistoryNotice(totalBytes: number, shown: boolean): "show" | "rearm" | "none" {
+  if (totalBytes >= LARGE_HISTORY_BYTES) return shown ? "none" : "show";
+  return shown ? "rearm" : "none";
+}
+
 /** A step frees at least this much to count among the largest: one mesh of some thousand triangles. */
 export const LARGE_HISTORY_STEP_BYTES = 1024 * 1024;
 

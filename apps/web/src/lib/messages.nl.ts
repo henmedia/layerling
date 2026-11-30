@@ -6303,6 +6303,7 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "notice.designNotSavedDetail": "Details: {detail}",
   "notice.projectHistoryTrimmed": "Dit ontwerp is groot: de opgeslagen kopie in de browser bewaart alleen de laatste {kept} van {total} geschiedenisstappen. Verwijder om het lichter te maken de grootste stappen in de lijst van de geschiedenis, of de hele geschiedenis.",
   "notice.projectHistoryTrimmedOpen": "Stappen tonen",
+  "notice.historyLarge": "Dit ontwerp draagt een grote geschiedenis mee: ongeveer {size}. Daardoor gaat opslaan traag en kan de browser aan zijn geheugengrens komen. Verwijder de grootste stappen, of de hele geschiedenis, zodra je ze niet meer nodig hebt.",
   "notice.projectShapesMigrateFailed": "Kon de vormen van het ontwerp niet naar grotere opslag overzetten",
   "notice.projectShapesPrepareFailed": "Kon de opslag voor de vormen van het ontwerp niet voorbereiden",
   "notice.projectShapesDeleteFailed": "Kon de vormen van het ontwerp niet uit de lokale opslag verwijderen",

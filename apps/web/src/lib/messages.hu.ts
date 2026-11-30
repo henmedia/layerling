@@ -4898,6 +4898,7 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "notice.storageBroken": "A böngésző semmit sem hajlandó tárolni a layerlingnek, pedig a helye nagy része szabad: a webhelyhez tartozó tárhelye sérült, és tervek törlése nem segít. Mentsd ezt a tervet az Exportálás → LYL paranccsal, a többit pedig a kezdőlapon a „{backupAll}” gombbal. Utána töröld a layerling.com webhelyadatait a böngésző beállításaiban (Chrome-ban: chrome://settings/content/all), nyisd meg újra a layerlinget, és állítsd vissza a biztonsági mentést.",
   "notice.designNotSavedDetail": "Részletek: {detail}",
   "notice.projectHistoryTrimmedOpen": "Lépések megjelenítése",
+  "notice.historyLarge": "Ez a terv nagy visszavonási előzményt hordoz: kb. {size}. Ettől lassú a mentés, és a böngésző elérheti a memóriakorlátját. Töröld a legnagyobb lépéseket vagy az egész előzményt, ha már nincs rájuk szükséged.",
   "notice.stillOpening": "Még nyílik: {name}. A(z) {step}. lépés ({total} közül) {seconds} másodperce fut. Ha így marad, kérlek, küldj hibajelentést (a láblécben: „Hibajelentés”).",
   "notice.deletedDesigns": "Törölt tervek: {count}",
   "notice.openingWithoutHistory": "Megnyitás előzmények nélkül: {name} ...",

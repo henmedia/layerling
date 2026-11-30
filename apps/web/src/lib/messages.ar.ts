@@ -6389,6 +6389,7 @@ export const MESSAGES_AR: Partial<Record<MessageKey, string>> = {
   "notice.designNotSavedDetail": "التفاصيل: {detail}",
   "notice.projectHistoryTrimmed": "هذا التصميم كبير: النسخة المحفوظة في المتصفح تحتفظ فقط بآخر خطوات السجل ({kept} من {total}). لتخفيفه، احذف أكبر خطواته في قائمة السجل، أو السجل كله.",
   "notice.projectHistoryTrimmedOpen": "عرض الخطوات",
+  "notice.historyLarge": "يحمل هذا التصميم سجل تراجع كبيرًا: حوالي {size}. هذا يبطئ الحفظ وقد يوصل المتصفح إلى حد ذاكرته. احذف أكبر الخطوات، أو السجل كله، عندما لا تحتاج إليها.",
   "notice.projectShapesMigrateFailed": "تعذر نقل أشكال التصميم إلى مساحة تخزين أكبر",
   "notice.projectShapesPrepareFailed": "تعذر تجهيز تخزين أشكال التصميم",
   "notice.projectShapesDeleteFailed": "تعذر حذف أشكال التصميم من التخزين المحلي",

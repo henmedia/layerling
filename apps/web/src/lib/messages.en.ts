@@ -6303,6 +6303,7 @@ export const MESSAGES_EN = {
   "notice.designNotSavedDetail": "Details: {detail}",
   "notice.projectHistoryTrimmed": "This design is large: the saved copy in the browser keeps only the last {kept} of {total} history steps. To make it lighter, delete its largest steps in the history's list, or the whole history.",
   "notice.projectHistoryTrimmedOpen": "Show steps",
+  "notice.historyLarge": "This design carries a large undo history: about {size}. That makes saving slow and can bring the browser to its memory limit. Delete its largest steps, or the whole history, once you no longer need them.",
   "notice.projectShapesMigrateFailed": "Could not migrate design shapes to larger storage",
   "notice.projectShapesPrepareFailed": "Could not prepare design shape storage",
   "notice.projectShapesDeleteFailed": "Could not delete design shapes from local storage",

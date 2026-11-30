@@ -6357,6 +6357,7 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "notice.designNotSavedDetail": "Dettagli: {detail}",
   "notice.projectHistoryTrimmed": "Questo progetto è grande: la copia salvata nel browser conserva solo gli ultimi {kept} di {total} passaggi della cronologia. Per alleggerirlo, elimina i passaggi più grandi nell'elenco della cronologia, o tutta la cronologia.",
   "notice.projectHistoryTrimmedOpen": "Mostra passaggi",
+  "notice.historyLarge": "Questo progetto porta con sé una cronologia di annullamento grande: circa {size}. Il salvataggio diventa lento e il browser può arrivare al limite di memoria. Elimina i passi più grandi, o tutta la cronologia, quando non ti servono più.",
   "notice.projectShapesMigrateFailed": "Impossibile trasferire le forme del progetto in uno spazio di archiviazione più capiente",
   "notice.projectShapesPrepareFailed": "Impossibile preparare lo spazio di archiviazione delle forme del progetto",
   "notice.projectShapesDeleteFailed": "Impossibile eliminare le forme del progetto dall'archivio locale",

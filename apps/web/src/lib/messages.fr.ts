@@ -6279,6 +6279,7 @@ export const MESSAGES_FR: Partial<Record<MessageKey, string>> = {
   "notice.designNotSavedDetail": "Détails : {detail}",
   "notice.projectHistoryTrimmed": "Cette conception est grande : la copie enregistrée dans le navigateur ne garde que les {kept} dernières des {total} étapes de l'historique. Pour l'alléger, supprimez ses plus grandes étapes dans la liste de l'historique, ou tout l'historique.",
   "notice.projectHistoryTrimmedOpen": "Voir les étapes",
+  "notice.historyLarge": "Ce design porte un gros historique d'annulation : environ {size}. L'enregistrement devient lent et le navigateur peut atteindre sa limite de mémoire. Supprimez les plus grosses étapes, ou tout l'historique, quand vous n'en avez plus besoin.",
   "notice.projectShapesMigrateFailed": "Impossible de migrer les formes de conception vers un espace de stockage plus grand",
   "notice.projectShapesPrepareFailed": "Impossible de préparer le stockage des formes de conception",
   "notice.projectShapesDeleteFailed": "Impossible de supprimer les formes de conception du stockage local",

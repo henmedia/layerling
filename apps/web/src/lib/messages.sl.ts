@@ -4853,6 +4853,7 @@ export const MESSAGES_SL: Partial<Record<MessageKey, string>> = {
   "notice.designNotSavedDetail": "Podrobnosti: {detail}",
   "notice.projectHistoryTrimmed": "Ta projekt je velik: shranjena kopija v brskalniku obdrži samo zadnjih {kept} od {total} korakov zgodovine. Da bo lažji, izbrišite največje korake na seznamu zgodovine ali celotno zgodovino.",
   "notice.projectHistoryTrimmedOpen": "Pokaži korake",
+  "notice.historyLarge": "Ta načrt nosi veliko zgodovino razveljavitev: približno {size}. Shranjevanje je zato počasno in brskalnik lahko doseže mejo pomnilnika. Izbriši največje korake ali vso zgodovino, ko jih ne potrebuješ več.",
   "notice.projectShapesMigrateFailed": "Oblik projekta ni bilo mogoče prenesti v večjo shrambo",
   "notice.projectShapesPrepareFailed": "Shrambe oblik projekta ni bilo mogoče pripraviti",
   "notice.projectShapesDeleteFailed": "Oblik projekta ni bilo mogoče izbrisati iz lokalne shrambe",
