@@ -11,6 +11,7 @@ export const PER_DESIGN_STORAGE_PREFIXES = [
   "layerling.cornerRulers.",
   "layerling.tapeMeasurements.",
   "layerling.drawingInfo.",
+  "layerling.designDescription.",
 ] as const;
 
 /** Removes what the browser kept beside these designs. Storage that cannot be reached is left as it is. */

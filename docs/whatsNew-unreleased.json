@@ -97,5 +97,22 @@
       "de": "Änderst du im Fenster „Gussform & Prägestempel“ eine Einstellung wie „Wand“ oder „Kegelgröße“, ist die Live-Prüfung jetzt fast 3-mal schneller fertig: bei 124.000 Dreiecken in 0,65 statt 1,8 Sekunden. Nur die erste Prüfung dauert wie bisher. Am Ergebnis ändert sich nichts.",
       "en": "Change a setting in the Mold & die window, such as Wall or Key size, and the live check is now done almost 3 times faster: 0.65 instead of 1.8 seconds at 124,000 triangles. Only the first check takes as long as before. The results are the same."
     }
+  },
+  {
+    "topic": {
+      "de": "Startseite",
+      "en": "Start page"
+    },
+    "title": {
+      "de": "Eine Beschreibung für jeden Entwurf",
+      "en": "A description for each design"
+    },
+    "body": {
+      "de": "Im Menü einer Karte auf der Startseite, auch per Rechtsklick, gibt es jetzt „Beschreibung“: ein paar Zeilen zum Entwurf, etwa Größe, Material, Version und ob er schon gedruckt ist.\n\nEine Karte mit Beschreibung hat ein kleines Zeichen vor dem Datum. Fährst du mit der Maus darüber, steht der Text da, ohne dass du den Entwurf öffnest. Die Beschreibung steckt in der .lyl-Datei und reist mit in Sicherungen, auf den Server und in Kopien.",
+      "en": "A card's menu on the start page, also opened with a right click, now has “Description”: a few lines about the design, such as its size, the material, the version and whether it has been printed.\n\nA card with a description has a small mark in front of its date. Hover over it and the text shows, without opening the design. The description is kept in the .lyl file and travels into backups, onto the server and into copies."
+    },
+    "guide": {
+      "section": "backingUp"
+    }
   }
 ]

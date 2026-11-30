@@ -19,6 +19,7 @@ code still carries it - so a lower number further down is older, not newer.
 ### Files
 
 - **Save asks before writing over a design file that was changed elsewhere (PR #2275, by @marcus040473):** In Chrome and Edge, layerling remembers the size and time of a linked `.lyl` file. If they differ at the next Save, say after work on a second computer through a synced folder, nothing is written; the message stays and offers **Overwrite anyway**, and Save as keeps both.
+- **A description for each design on the start page (Discussion #2278):** A design's menu on the start page, also opened by a right click on its card, has a new entry **Description** for a few lines about the design: its size, the material, the version, whether it has been printed. A card with a description shows a small mark in front of its date, and hovering over the card shows the text without opening the design; on a tablet it is read in the same menu. The text goes into the design's `.lyl` file (`metadata.description`, which older versions pass over), so it travels into backups, onto the server and into a copy.
 
 ### Large designs
 

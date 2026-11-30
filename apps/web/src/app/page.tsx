@@ -4,7 +4,7 @@ import { requestPersistentStorage } from "@/lib/persistentStorage";
 import { NoticeHelpLink } from "@/components/NoticeHelpLink";
 import { clearDesignOpening, forgetDesignOpening, markDesignOpening, takeUnfinishedOpening } from "@/lib/openingDesignGuard";
 import { keepShownSelection, localDesignKey, selectionHasStale, serverDesignKey, toggleDesignSelection } from "@/lib/designSelection";
-import { Archive, ArchiveRestore, Check, History, CheckSquare, Clock3, Copy, CopyPlus, EllipsisVertical, Folder, FolderInput, FolderKanban, FolderPlus, FolderUp, Grid3X3, List, LoaderCircle, MonitorDown, Pencil, Plus, RefreshCw, Search, Server, Shapes, SlidersHorizontal, Sparkles, Trash2, X } from "lucide-react";
+import { Archive, ArchiveRestore, Check, History, CheckSquare, Clock3, Copy, CopyPlus, EllipsisVertical, FileText, Folder, FolderInput, FolderKanban, FolderPlus, FolderUp, Grid3X3, List, LoaderCircle, MonitorDown, Pencil, Plus, RefreshCw, Search, Server, Shapes, SlidersHorizontal, Sparkles, Trash2, X } from "lucide-react";
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState, type DragEvent } from "react";
 import { AppFooter } from "@/components/AppFooter";
 import { LanguageSwitch } from "@/components/LanguageSwitch";
@@ -86,6 +86,7 @@ import { writeSelectionSets } from "@/lib/selectionSets";
 import { seedStartCornerRuler, writeCornerRulers } from "@/lib/cornerRulerStore";
 import { readTape, writeTape } from "@/lib/tapeStore";
 import { readDesignDrawingInfo, writeDesignDrawingInfo } from "@/lib/drawingInfo";
+import { DESIGN_DESCRIPTION_MAX_LENGTH, readDesignDescription, writeDesignDescription } from "@/lib/designDescription";
 import { useFileAccept } from "@/lib/fileAccept";
 import { deleteSketchDraft } from "@/lib/sketchDraftStore";
 import { dropBackupTarget, forgetExportFile, forgetLylFile, linkedLylFile, lylFileAccessSupported, lylFileStamp, onLylFilesLaunched, pickBackupTarget, pickFilesToImport, rememberLylFile, writeBackupTarget, type LylFileHandle } from "@/lib/lylFileAccess";
@@ -586,7 +587,8 @@ function packProjectEntry(
 async function projectPackageBytes(project: DashboardProject): Promise<{ bytes: Uint8Array; missing: boolean }> {
   const stored = await loadProjectPackage(project.id);
   // Under the card's name: a rename on the start page leaves the old one in the saved package (#689).
-  if (stored) return { bytes: await withLylProjectName(stored, project.name), missing: false };
+  // The description written on the start page goes in the same way (Discussion #2278).
+  if (stored) return { bytes: await withLylProjectName(stored, project.name, readDesignDescription(project.id)), missing: false };
   // A record written before designs were kept as packages has its shapes beside it; packing nothing lost them.
   const record = await loadProjectShapes(project.id);
   const entry = projectShapeCacheEntry(project.updatedAt, record?.shapes ?? [], record?.history, record?.historyIndex, record?.assets, record?.attachments);
@@ -716,7 +718,13 @@ function saveProjectShapesWhenIdle(projectId: string, entry: ProjectShapeCacheEn
     // Hold back while someone is dragging or typing; a click that comes in during a save has to wait for it.
     watchUserInput();
     void waitForInputPause().then(() => {
-      if ("requestIdleCallback" in window && document.visibilityState !== "hidden") {
+      // The pause also ends when the window is hidden: then at once, as above. A timer in a hidden window is held
+      // back by the browser, and a frozen one never runs it.
+      if (document.visibilityState === "hidden") {
+        save();
+        return;
+      }
+      if ("requestIdleCallback" in window) {
         window.requestIdleCallback(save, { timeout: 1200 });
         return;
       }
@@ -1955,6 +1963,7 @@ export default function Home() {
       if (restored.savedViews && !existing) writeSavedViews(project.id, restored.savedViews);
       if (restored.selectionSets && !existing) writeSelectionSets(project.id, restored.selectionSets);
       if (restored.drawingInfo && !existing) writeDesignDrawingInfo(project.id, restored.drawingInfo);
+      if (restored.description && !existing) writeDesignDescription(project.id, restored.description);
       if (restored.cornerRulers && !existing) writeCornerRulers(project.id, restored.cornerRulers);
       if (restored.tapeMeasurements && !existing) writeTape(project.id, restored.tapeMeasurements);
       setProjectShapesById((current) => ({ ...current, [project.id]: entry }));
@@ -2205,6 +2214,7 @@ export default function Home() {
         if (restored.savedViews) writeSavedViews(project.id, restored.savedViews);
         if (restored.selectionSets) writeSelectionSets(project.id, restored.selectionSets);
         if (restored.drawingInfo) writeDesignDrawingInfo(project.id, restored.drawingInfo);
+        if (restored.description) writeDesignDescription(project.id, restored.description);
         if (restored.cornerRulers) writeCornerRulers(project.id, restored.cornerRulers);
         if (restored.tapeMeasurements) writeTape(project.id, restored.tapeMeasurements);
       }
@@ -2874,6 +2884,7 @@ export default function Home() {
             if (restored.savedViews) writeSavedViews(refilled.id, restored.savedViews);
             if (restored.selectionSets) writeSelectionSets(refilled.id, restored.selectionSets);
             if (restored.drawingInfo) writeDesignDrawingInfo(refilled.id, restored.drawingInfo);
+            if (restored.description) writeDesignDescription(refilled.id, restored.description);
             if (restored.cornerRulers) writeCornerRulers(refilled.id, restored.cornerRulers);
             if (restored.tapeMeasurements) writeTape(refilled.id, restored.tapeMeasurements);
             await showRestored(refilled, true, design.thumbnail, restored.shapes.length);
@@ -2913,6 +2924,7 @@ export default function Home() {
         if (restored.savedViews) writeSavedViews(project.id, restored.savedViews);
         if (restored.selectionSets) writeSelectionSets(project.id, restored.selectionSets);
         if (restored.drawingInfo) writeDesignDrawingInfo(project.id, restored.drawingInfo);
+        if (restored.description) writeDesignDescription(project.id, restored.description);
         if (restored.cornerRulers) writeCornerRulers(project.id, restored.cornerRulers);
         if (restored.tapeMeasurements) writeTape(project.id, restored.tapeMeasurements);
         await showRestored(project, false, thumbnail, restored.shapes.length);
@@ -3195,6 +3207,7 @@ export default function Home() {
       writeTape(copy.id, readTape(source.id));
       // The drawing number and revision go with it, to be changed for the copy's own drawings.
       writeDesignDrawingInfo(copy.id, readDesignDrawingInfo(source.id));
+      writeDesignDescription(copy.id, readDesignDescription(source.id));
       // With new designs on the server, the copy goes there too, beside a server original or into the open folder.
       const { project: placed, problem } = await placeNewDesign(copy, source.sharedProject?.path ?? sharedPathRef.current);
       setProjectShapesById((current) => ({ ...current, [placed.id]: entry }));
@@ -3830,6 +3843,11 @@ function Dashboard({
   const [draggedProjectId, setDraggedProjectId] = useState<string | null>(null);
   const [dropFolderPath, setDropFolderPath] = useState<string | null>(null);
   const [projectPendingRenameId, setProjectPendingRenameId] = useState<string | null>(null);
+  // The description of a design (Discussion #2278): which design's is being written, the text in the box, and a count
+  // that goes up when one is saved, so the cards read theirs again.
+  const [projectDescriptionId, setProjectDescriptionId] = useState<string | null>(null);
+  const [projectDescriptionDraft, setProjectDescriptionDraft] = useState("");
+  const [descriptionsChanged, setDescriptionsChanged] = useState(0);
   const [projectNameDraft, setProjectNameDraft] = useState("");
   // One dialog for both jobs: a new folder and a folder being renamed differ
   // in their heading and their button, not in what has to be typed.
@@ -3873,6 +3891,11 @@ function Dashboard({
   const projectPendingHistoryCut = projects.find((project) => project.id === projectPendingHistoryCutId) ?? null;
   const sharedProjectPendingDelete = shownSharedProjects.find((project) => sharedProjectKey(project) === sharedProjectPendingDeleteKey) ?? null;
   const projectPendingRename = projects.find((project) => project.id === projectPendingRenameId) ?? null;
+  const projectForDescription = projects.find((project) => project.id === projectDescriptionId) ?? null;
+  const projectDescriptions = useMemo(() => {
+    void descriptionsChanged;
+    return new Map(projects.map((project) => [project.id, readDesignDescription(project.id)]));
+  }, [projects, descriptionsChanged]);
 
   // What can be chosen is what the open list shows: the designs of this browser, or those of the server folder.
   const selectableKeys = activeSection === "shared"
@@ -3972,6 +3995,24 @@ function Dashboard({
     if (!sharedProjectPendingDelete) return;
     onDeleteSharedProject(sharedProjectPendingDelete);
     setSharedProjectPendingDeleteKey(null);
+  };
+
+  const startProjectDescription = (project: DashboardProject) => {
+    setOpenProjectMenuId(null);
+    setProjectDescriptionId(project.id);
+    setProjectDescriptionDraft(readDesignDescription(project.id));
+  };
+
+  const closeProjectDescription = () => {
+    setProjectDescriptionId(null);
+    setProjectDescriptionDraft("");
+  };
+
+  const confirmProjectDescription = () => {
+    if (!projectForDescription) return;
+    writeDesignDescription(projectForDescription.id, projectDescriptionDraft);
+    setDescriptionsChanged((count) => count + 1);
+    closeProjectDescription();
   };
 
   const startProjectRename = (project: DashboardProject) => {
@@ -4125,6 +4166,7 @@ function Dashboard({
       : sharedProjectPendingTake ? () => setSharedProjectPendingTake(null)
       : sharedProjectPendingDelete ? () => setSharedProjectPendingDeleteKey(null)
       : projectPendingRename ? closeProjectRename
+      : projectForDescription ? closeProjectDescription
       : projectPendingMove ? () => setProjectPendingMoveKey(null)
       : folderPendingDelete ? () => setFolderPendingDeleteName(null)
       : localFolderPendingDelete ? () => setLocalFolderPendingDeleteId(null)
@@ -4917,17 +4959,31 @@ function Dashboard({
                         setDraggedProjectId(project.id);
                       }}
                       onDragEnd={clearLocalDrag}
+                      onContextMenu={(event) => {
+                        // A right click opens the card's menu, where its description is too (Discussion #2278).
+                        if (selecting) return;
+                        event.preventDefault();
+                        setOpenSharedProjectMenuKey(null);
+                        setOpenFolderMenuName(null);
+                        setOpenLocalFolderMenuId(null);
+                        setOpenProjectMenuId(project.id);
+                      }}
                     >
                       <button
                         className="project-card-open"
                         type="button"
                         aria-pressed={selecting ? selectedKeys.has(localDesignKey(project.id)) : undefined}
                         aria-label={selecting ? t("dashboard.selectDesign", { name: project.name }) : undefined}
+                        aria-description={projectDescriptions.get(project.id) || undefined}
+                        title={projectDescriptions.get(project.id) || undefined}
                         onClick={() => (selecting ? toggleSelected(localDesignKey(project.id)) : onOpenProject(project.id))}
                       >
                         <ProjectPreview accent={project.accent} thumbnailUrl={project.thumbnailUrl} />
                         <span className="project-card-title" translate="no">{project.name}</span>
                         <span className="project-card-meta">
+                          {projectDescriptions.get(project.id) ? (
+                            <span className="project-card-description-mark" aria-hidden="true"><FileText size={12} /></span>
+                          ) : null}
                           {formatUpdated(project.updatedAt, language)} - {t("dashboard.shapeCount", { count: project.shapes })}
                         </span>
                       </button>
@@ -4970,6 +5026,10 @@ function Dashboard({
                           <button type="button" role="menuitem" onClick={() => startProjectRename(project)}>
                             <Pencil size={16} />
                             <span>{t("common.rename")}</span>
+                          </button>
+                          <button type="button" role="menuitem" title={t("dashboard.descriptionTitle")} onClick={() => startProjectDescription(project)}>
+                            <FileText size={16} />
+                            <span>{t("dashboard.description")}</span>
                           </button>
                           <button
                             type="button"
@@ -5219,6 +5279,51 @@ function Dashboard({
                 {t("confirm.cancel")}
               </button>
               <button className="dashboard-confirm-save" type="submit" disabled={!projectNameDraft.trim()}>
+                {t("common.save")}
+              </button>
+            </div>
+          </form>
+        </section>
+      ) : null}
+
+      {projectForDescription ? (
+        <section className="dashboard-confirm-overlay" role="dialog" aria-modal="true" aria-labelledby="describe-project-title">
+          <form
+            className="dashboard-confirm-dialog dashboard-rename-dialog dashboard-description-dialog"
+            onSubmit={(event) => {
+              event.preventDefault();
+              confirmProjectDescription();
+            }}
+          >
+            <header>
+              <strong id="describe-project-title">{t("dashboard.descriptionDialogTitle", { name: projectForDescription.name })}</strong>
+              <button type="button" aria-label={t("confirm.cancel")} onClick={closeProjectDescription}>
+                <X size={18} />
+              </button>
+            </header>
+            <label>
+              <span>{t("dashboard.descriptionLabel")}</span>
+              <textarea
+                autoFocus
+                rows={8}
+                maxLength={DESIGN_DESCRIPTION_MAX_LENGTH}
+                value={projectDescriptionDraft}
+                placeholder={t("dashboard.descriptionPlaceholder")}
+                onChange={(event) => setProjectDescriptionDraft(event.currentTarget.value)}
+                onKeyDown={(event) => {
+                  // Enter starts a new line; Ctrl+Enter saves.
+                  if (event.key === "Enter" && (event.ctrlKey || event.metaKey)) {
+                    event.preventDefault();
+                    confirmProjectDescription();
+                  }
+                }}
+              />
+            </label>
+            <div className="dashboard-confirm-actions">
+              <button className="dashboard-confirm-cancel" type="button" onClick={closeProjectDescription}>
+                {t("confirm.cancel")}
+              </button>
+              <button className="dashboard-confirm-save" type="submit">
                 {t("common.save")}
               </button>
             </div>

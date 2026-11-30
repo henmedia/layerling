@@ -2834,6 +2834,39 @@ html[data-theme="dark"] .height-colours-swatch {
   box-shadow: 0 0 0 3px rgba(126, 72, 14, 0.14);
 }
 
+/* The description of a design (Discussion #2278): a few lines, so a box that grows downwards. */
+.dashboard-description-dialog {
+  width: min(560px, calc(100vw - 32px));
+}
+
+.dashboard-description-dialog textarea {
+  width: 100%;
+  min-height: 160px;
+  padding: 10px 12px;
+  color: #48331d;
+  background: #ffffff;
+  border: 1px solid #c1aa92;
+  border-radius: 6px;
+  font: inherit;
+  font-weight: 400;
+  line-height: 1.45;
+  resize: vertical;
+  outline: none;
+}
+
+.dashboard-description-dialog textarea:focus {
+  border-color: #b56614;
+  box-shadow: 0 0 0 3px rgba(126, 72, 14, 0.14);
+}
+
+/* The mark in front of the date on a card that has a description; hovering shows the text. */
+.project-card-description-mark {
+  display: inline-flex;
+  margin-right: 4px;
+  vertical-align: -1px;
+  color: #b56614;
+}
+
 .project-empty {
   display: grid;
   min-height: 190px;
@@ -15685,6 +15718,7 @@ html[data-theme="dark"] .project-preview-loading {
 }
 
 html[data-theme="dark"] .dashboard-rename-dialog input,
+html[data-theme="dark"] .dashboard-description-dialog textarea,
 html[data-theme="dark"] .dashboard-confirm-cancel,
 html[data-theme="dark"] .dashboard-confirm-dialog header button {
   color: #f0e7d9;

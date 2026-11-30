@@ -25,7 +25,7 @@ project.lyl
 `project.json` contains these top-level sections:
 
 - `schema`, `formatVersion`, `minimumReaderVersion`, and `createdWithVersion`
-- `metadata`: project name, source project ID, units, and timestamps
+- `metadata`: project name, source project ID, units, timestamps, and the design's description from the start page when it has one (`description`, optional; older readers pass over it)
 - `assets`: path, type, byte length, SHA-256, source format, and media type
 - `states`: explicit root node IDs and editable object graphs for the active scene and undo/redo states
 - `history`: ordered state references, selection per state, the time each state was recorded (`recordedAt`, ISO 8601, optional - older packages carry none), and current undo/redo index
