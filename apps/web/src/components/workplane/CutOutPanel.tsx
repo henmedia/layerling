@@ -16,15 +16,19 @@ const CUT_OUT_STEP = 0.05;
 /**
  * Cut out (#927): two solids, one of them a part that has to fit into the other (a shaft in a collar, a
  * bolt in a case). A copy of the part, grown by the clearance, is cut out of the other body; the part stays.
+ * With Keep both pieces (Facebook group, 30.11.2026) the part is a cutting shape instead: the body comes out in two
+ * pieces in place, the one with the cavity and the piece the cutting shape held, and the cutting shape goes.
  */
 export function CutOutPanel({
   partName,
   hostName,
   clearance,
+  keepBoth,
   workspace,
   busy,
   error,
   onClearanceChange,
+  onKeepBothChange,
   onSwap,
   onApply,
   onCancel,
@@ -32,10 +36,12 @@ export function CutOutPanel({
   partName: string;
   hostName: string;
   clearance: number;
+  keepBoth: boolean;
   workspace: WorkplaneWorkspaceSettings;
   busy: boolean;
   error: string | null;
   onClearanceChange: (value: number) => void;
+  onKeepBothChange: (keepBoth: boolean) => void;
   onSwap: () => void;
   onApply: () => void;
   onCancel: () => void;
@@ -48,7 +54,7 @@ export function CutOutPanel({
       <div className="edge-modifier-header movable" title={t("panel.moveHint")} {...handleProps}>
         <div>
           <strong>{title}</strong>
-          <span>{t("cutOut.subtitle")}</span>
+          <span>{t(keepBoth ? "cutOut.keepBothSubtitle" : "cutOut.subtitle")}</span>
         </div>
         <div className="panel-header-actions">
           <GuideHelpLink section="cutOut" />
@@ -58,11 +64,11 @@ export function CutOutPanel({
 
       <div className="edge-modifier-target">
         <strong>{partName} → {hostName}</strong>
-        <span>{t("cutOut.help")}</span>
+        <span>{t(keepBoth ? "cutOut.keepBothHelp" : "cutOut.help")}</span>
       </div>
 
       <div className="edge-modifier-field tool-roles">
-        <span>{t("cutOut.part")}: <strong>{partName}</strong></span>
+        <span>{t(keepBoth ? "cutOut.cutter" : "cutOut.part")}: <strong>{partName}</strong></span>
         <span>{t("cutOut.host")}: <strong>{hostName}</strong></span>
         <button type="button" className="secondary" disabled={busy} onClick={onSwap}>
           <ArrowLeftRight size={16} /> {t("cutOut.swap")}
@@ -81,6 +87,11 @@ export function CutOutPanel({
         onChange={onClearanceChange}
       />
       <span className="shell-openings-summary">{t("cutOut.clearanceHint")}</span>
+
+      <label className="edge-modifier-field offset-copy">
+        <input type="checkbox" checked={keepBoth} disabled={busy} onChange={(event) => onKeepBothChange(event.currentTarget.checked)} />
+        <span>{t("cutOut.keepBoth")}</span>
+      </label>
 
       {error ? <div className="edge-modifier-error" role="alert">{cadModifierUserErrorMessage(error)} <NoticeHelpLink message={cadModifierUserErrorMessage(error)} /></div> : null}
       <div className="edge-modifier-footer">

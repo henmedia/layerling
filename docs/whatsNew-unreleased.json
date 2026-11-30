@@ -114,5 +114,22 @@
     "guide": {
       "section": "backingUp"
     }
+  },
+  {
+    "topic": {
+      "de": "Ausschneiden",
+      "en": "Cut out"
+    },
+    "title": {
+      "de": "Mit einer Form in zwei Teile schneiden",
+      "en": "Cut a body in two with any shape"
+    },
+    "body": {
+      "de": "In „Passend ausschneiden“ gibt es jetzt den Schalter „Beide Teile behalten“. Dann ist das kleinere Teil nur eine Schneidform: Der Körper zerfällt an seinem Platz in zwei Teile, den mit der Aussparung und das Stück, das in der Schneidform lag. Die Schneidform verschwindet.\n\nSo schneidest du mit einem Klick einen Abschnitt aus einem Rumpf oder einen Deckel von einer Dose. Mit Spiel wird nur die Aussparung größer, das Stück behält seine Maße.",
+      "en": "Cut out now has a switch “Keep both pieces”. Then the smaller part is only a cutting shape: the body comes apart in place into two pieces, the one with the cavity and the piece that lay inside the cutting shape. The cutting shape goes.\n\nSo one click cuts a section out of a fuselage or a lid off a box. With a clearance only the cavity grows; the piece keeps its size."
+    },
+    "guide": {
+      "section": "cutOut"
+    }
   }
 ]
