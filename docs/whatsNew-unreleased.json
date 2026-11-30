@@ -1,1 +1,19 @@
-[]
+[
+  {
+    "topic": {
+      "de": "Teilen",
+      "en": "Split"
+    },
+    "title": {
+      "de": "Abstand von der gewählten Fläche",
+      "en": "A distance from the picked face"
+    },
+    "body": {
+      "de": "Nach „Fläche wählen“ zeigt das Teilen-Fenster ein neues Feld „Von der Fläche“, das bei 0 beginnt. Gib -25 ein, und die Ebene liegt 25 mm unter der Fläche; die Ebenenlage darüber zeigt weiter die echte Höhe. So brauchst du für einen Schnitt in festem Abstand keine Rechnung mehr.\n\nAußerdem zeigt die Ebenenlage bei einem mittig liegenden Teil jetzt 0.00 statt Werten wie -0.00002.",
+      "en": "After “Pick face” the Split window shows a new field “From face”, starting at 0. Type -25 and the plane lies 25 mm below the face; the plane position above it keeps the real height. So a cut a set distance from a face needs no sums.\n\nAlso, the plane position of a centred part now reads 0.00 instead of values like -0.00002."
+    },
+    "guide": {
+      "section": "splitting"
+    }
+  }
+]

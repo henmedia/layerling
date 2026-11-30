@@ -531,6 +531,11 @@ type SplitSession = {
   stretch: number;
   /** How many pieces Split cuts into, 2 for the one plane (Discussion #2244); more spreads the planes evenly. */
   pieces: number;
+  /**
+   * The face Pick face last laid the plane on (Discussion #2282): while the plane keeps that turn, the panel shows how
+   * far it stands from the face and takes a distance from it, so "25 below the top" needs no sums.
+   */
+  pickedFace?: { axis: AlignAxis; rotation: SplitRotation; position: number } | null;
 };
 
 type EdgeModifierComponentPreview = {
@@ -8249,7 +8254,16 @@ export function LayerlingEditor({
       const picked = centeredPlane.normal[0] * point[0] + centeredPlane.normal[1] * point[1] + centeredPlane.normal[2] * point[2];
       const position = snapSplitPositionToVertices(splitTargetPoints, centeredPlane.normal, picked);
       const plane = modelSplitPlane(splitTargetPoints, orientation.axis, position, orientation.rotation);
-      return plane ? { ...current, axis: plane.axis, rotation: plane.rotation, position: plane.position, pivot: plane.origin, picking: false, error: null } : current;
+      return plane ? {
+        ...current,
+        axis: plane.axis,
+        rotation: plane.rotation,
+        position: plane.position,
+        pivot: plane.origin,
+        picking: false,
+        error: null,
+        pickedFace: { axis: plane.axis, rotation: plane.rotation, position: plane.position },
+      } : current;
     });
     setNotice(t("status.splitReady"));
   }, [splitTargetPoints]);
@@ -24286,6 +24300,12 @@ export function LayerlingEditor({
           axis={splitSession.axis}
           rotation={splitSession.rotation}
           position={splitPlane.position}
+          facePosition={splitSession.pickedFace
+            && splitSession.pickedFace.axis === splitSession.axis
+            && splitSession.pickedFace.rotation[0] === splitSession.rotation[0]
+            && splitSession.pickedFace.rotation[1] === splitSession.rotation[1]
+            ? splitSession.pickedFace.position
+            : null}
           min={splitPlane.min}
           max={splitPlane.max}
           targetCount={splitTargetShapes.length}

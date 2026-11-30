@@ -6,6 +6,10 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+### Split
+
+- **A distance from the picked face (Discussion #2282):** After **Pick face** the Split window shows a field **From face**, at 0: how far the plane stands from the face it was laid on. Type -25 and the plane goes 25 mm below the face, so a cut a set distance from a face needs no sums; the plane position above keeps the real height. The field goes when the plane takes another orientation or rotation. The plane position also drops the sums' last digits: a plane through a centred part reads 0.00 instead of -0.00002. Texts in 16 languages, guide chapter 5 in every language. Tests in `splitFaceOffset.test.ts`.
+
 ### Guide
 
 - **Frequent questions: a part that disappears when grouped (asked in the Facebook group):** New answer in every guide language: a group's holes cut every solid in it, so a part that belongs inside a hole is grouped in a second step.
