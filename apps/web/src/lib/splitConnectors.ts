@@ -299,6 +299,22 @@ export function plugHeight(options: Pick<SplitConnectorOptions, "depth">) {
   return options.depth - CONNECTOR_END_PLAY;
 }
 
+/**
+ * A connector's pin as the split's preview shows it, a see-through body standing through the cut face (Discussion #2251):
+ * its radius, and how far it reaches from the plane into the half the plane's normal points to (`above`) and into the
+ * other (`below`), in mm. A loose dowel and a piece of filament lie half in each half; a plug's peg stands on the half
+ * named with a minus and reaches into the other. Magnets, a lip and a dovetail have no pin. A ring on the cut face is
+ * hard to find where the face is seen from its edge, as a thin plate's is from above, and the ring of a hole for
+ * filament is under 2 mm wide; the pin shows from every side where the dowels go and how deep.
+ */
+export function connectorPinGhost(options: Pick<SplitConnectorOptions, "kind" | "diameter" | "depth"> & Partial<Pick<SplitConnectorOptions, "dowelFilament">>): { radius: number; above: number; below: number } | null {
+  if (options.kind === "plugs") return { radius: options.diameter / 2, above: plugHeight(options), below: 0 };
+  if (options.kind !== "dowels") return null;
+  const filament = filamentDowels(options);
+  const half = (filament ? filamentDowelLength(options) : dowelLength(options)) / 2;
+  return { radius: (filament ? DOWEL_FILAMENT_DIAMETER : options.diameter) / 2, above: half, below: half };
+}
+
 /** The chamfer on the ends of a pin or a peg, in mm: a tenth of its diameter, at most half a millimetre. */
 export function connectorChamfer(diameter: number) {
   return Math.min(0.5, diameter / 10);

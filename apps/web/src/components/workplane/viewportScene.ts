@@ -1265,6 +1265,8 @@ export function splitCutOutlinePoints(state: ThreeState, plane: ModelSplitPlane,
 export type SplitConnectorMarks = {
   points: ReadonlyArray<readonly [number, number, number]>;
   radius: number;
+  /** The pin at each point as a see-through body (connectorPinGhost): its radius and how far it reaches along the plane's normal and against it. */
+  pin?: { radius: number; above: number; below: number } | null;
   /** A lip's two edges on the plane, each a closed outline. */
   lips?: ReadonlyArray<ReadonlyArray<readonly [number, number, number]>>;
   tongues?: ReadonlyArray<{ foot: ReadonlyArray<readonly [number, number, number]>; top: ReadonlyArray<readonly [number, number, number]>; rise: readonly [number, number, number] }>;
@@ -1457,6 +1459,34 @@ export function syncSplitPlane(state: ThreeState | null, plane: ModelSplitPlane 
       });
     });
     state.splitLayer.add(marks);
+  }
+  /*
+   * Each dowel, piece of filament or peg also lies through the plane as the see-through body it will be, as a dovetail's
+   * tongue does (Discussion #2251): on a thin plate the cut face is seen from its edge and the rings on it are all but
+   * hidden, and a hole for filament is small. Its ends are outlined, so its length reads against the body.
+   */
+  const pin = connectorMarks?.pin;
+  if (connectorMarks?.points.length && pin && pin.radius > 0 && pin.above + pin.below > 0) {
+    const length = pin.above + pin.below;
+    // A cylinder is made along y: turned onto the normal, its middle moved to where the pin's middle lies.
+    const body = new THREE.CylinderGeometry(pin.radius, pin.radius, length, 32);
+    const bodyMaterial = new THREE.MeshBasicMaterial({ color: "#ffffff", transparent: true, opacity: 0.3, side: THREE.DoubleSide, depthTest: false, depthWrite: false });
+    const bodyEdgeMaterial = new THREE.LineBasicMaterial({ color: "#ffffff", transparent: true, opacity: 0.85, depthTest: false });
+    const bodyEdges = new THREE.EdgesGeometry(body);
+    const normal = new THREE.Vector3(...plane.normal).normalize();
+    const along = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), normal);
+    const ghosts = new THREE.Group();
+    ghosts.name = "SplitPinGhosts";
+    connectorMarks.points.forEach((point) => {
+      [new THREE.Mesh(body, bodyMaterial), new THREE.LineSegments(bodyEdges, bodyEdgeMaterial)].forEach((ghost) => {
+        ghost.position.set(point[0], point[1], point[2]).addScaledVector(normal, (pin.above - pin.below) / 2);
+        ghost.quaternion.copy(along);
+        ghost.renderOrder = 906;
+        ghost.layers.set(RENDER_LAYER_PREVIEWS);
+        ghosts.add(ghost);
+      });
+    });
+    state.splitLayer.add(ghosts);
   }
   if (connectorMarks?.lips?.length) {
     const lipMaterial = new THREE.LineBasicMaterial({ color: "#ffffff", transparent: true, opacity: 1, depthTest: false });
