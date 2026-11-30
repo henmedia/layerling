@@ -290,6 +290,12 @@ Der er ikke et særskilt trin, hvor man trækker omridset op. {{ui:sketch.extrud
 
 Mere: [Lav en form af det](chapter:sketches#lav-en-form-af-det)
 
+### Hvordan får jeg en kant rundt om et navn, som en offset i LightBurn?
+
+Markér teksten, og klik på {{ui:nameTag.makeLayers}} øverst i dens indstillinger: Bogstaverne bliver øverst, og under dem ligger bredere lag i deres egne farver. Vælg, hvor langt hvert lag rækker ud over bogstaverne, fjern lag med **–**, sæt flueben ved {{ui:nameTag.noHoles}} for en bund uden åbninger, og tilføj {{ui:nameTag.keyring}}, hvis du har brug for det. På andre emner gør {{ui:editor.tool.offset}} med {{ui:offset.sideways}} kun omridset større, og højden bliver den samme.
+
+Mere: [Lag og navneskilte](chapter:text#lag-og-navneskilte)
+
 ## Print og eksport
 
 ### STL, 3MF, OBJ eller STEP: hvilken skal jeg vælge?

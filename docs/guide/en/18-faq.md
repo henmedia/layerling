@@ -290,6 +290,12 @@ There is no separate step for pulling the outline up. {{ui:sketch.extrude}} only
 
 More: [Making a body from it](chapter:sketches#making-a-body-from-it)
 
+### How do I get a border round a name, like an offset in LightBurn?
+
+Select the text and click {{ui:nameTag.makeLayers}} at the top of its settings: the letters stay on top, and under them lie wider layers in colours of their own. Set how far each layer reaches past the letters, take layers away with **–**, tick {{ui:nameTag.noHoles}} for a backing without openings, and add a {{ui:nameTag.keyring}} if you need one. For other bodies, {{ui:editor.tool.offset}} with {{ui:offset.sideways}} ticked grows only the outline and keeps the height.
+
+More: [Layers and name tags](chapter:text#layers-and-name-tags)
+
 ## Printing and export
 
 ### STL, 3MF, OBJ or STEP: which one?

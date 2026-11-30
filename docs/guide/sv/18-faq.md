@@ -290,6 +290,12 @@ Det finns inget eget steg för att dra upp konturen. {{ui:sketch.extrude}} anger
 
 Mer: [Göra en kropp av skissen](chapter:sketches#goera-en-kropp-av-skissen)
 
+### Hur får jag en kant runt ett namn, som en offset i LightBurn?
+
+Markera texten och klicka på {{ui:nameTag.makeLayers}} överst i dess inställningar: bokstäverna ligger kvar överst och under dem ligger bredare lager i egna färger. Ställ in hur långt varje lager sticker ut utanför bokstäverna, ta bort lager med **–**, kryssa i {{ui:nameTag.noHoles}} för en botten utan öppningar och lägg till {{ui:nameTag.keyring}} vid behov. För andra kroppar gör {{ui:editor.tool.offset}} med {{ui:offset.sideways}} ikryssat bara konturen större och höjden blir kvar.
+
+Mer: [Lager och namnskyltar](chapter:text#lager-och-namnskyltar)
+
 ## Utskrift och export
 
 ### STL, 3MF, OBJ eller STEP: vilken ska jag välja?

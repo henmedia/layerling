@@ -290,6 +290,12 @@ No hay un paso aparte para estirar el contorno hacia arriba. {{ui:sketch.extrude
 
 Más información: [Convertirlo en un cuerpo](chapter:sketches#convertirlo-en-un-cuerpo)
 
+### ¿Cómo pongo un borde alrededor de un nombre, como un desplazamiento en LightBurn?
+
+Selecciona el texto y haz clic en {{ui:nameTag.makeLayers}} en la parte superior de sus ajustes: las letras quedan arriba y debajo hay capas más anchas con colores propios. Ajusta cuánto sobresale cada capa de las letras, quita capas con **–**, marca {{ui:nameTag.noHoles}} para una base sin aberturas y añade {{ui:nameTag.keyring}} si lo necesitas. En otros cuerpos, {{ui:editor.tool.offset}} con {{ui:offset.sideways}} marcado solo agranda el contorno y mantiene la altura.
+
+Más información: [Capas y placas con nombre](chapter:text#capas-y-placas-con-nombre)
+
 ## Impresión y exportación
 
 ### STL, 3MF, OBJ o STEP: ¿cuál elijo?

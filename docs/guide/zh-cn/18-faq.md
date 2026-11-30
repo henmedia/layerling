@@ -290,6 +290,12 @@ STL、OBJ 和 3MF 只带来三角形，而边缘工具只能处理最多 4,000 �
 
 更多：[用它生成实体](chapter:sketches#making-a-body-from-it)
 
+### 怎样像 LightBurn 的偏移那样，在名字周围加一圈边？
+
+选中文字，点击其设置顶部的{{ui:nameTag.makeLayers}}：字母保持在最上面，下面是各自颜色、更宽的分层。设置每一层超出字母多远，用 **–** 删去分层，勾选{{ui:nameTag.noHoles}}可得到没有孔洞的底板，需要时再添加{{ui:nameTag.keyring}}。对其他实体，使用{{ui:editor.tool.offset}}并勾选{{ui:offset.sideways}}，只扩大轮廓，高度不变。
+
+更多：[分层与名牌](chapter:text#layers-and-name-tags)
+
 ## 打印与导出
 
 ### STL、3MF、OBJ 还是 STEP：该选哪个？

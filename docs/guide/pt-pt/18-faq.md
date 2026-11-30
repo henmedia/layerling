@@ -290,6 +290,12 @@ Não há um passo à parte para puxar o contorno para cima. {{ui:sketch.extrude}
 
 Mais informações: [Esboços](chapter:sketches#making-a-body-from-it)
 
+### Como faço um rebordo à volta de um nome, como um desvio no LightBurn?
+
+Selecione o texto e clique em {{ui:nameTag.makeLayers}} no topo das definições: as letras ficam por cima e por baixo ficam camadas mais largas, cada uma com a sua cor. Defina quanto cada camada ultrapassa as letras, retire camadas com **–**, assinale {{ui:nameTag.noHoles}} para uma base sem aberturas e acrescente {{ui:nameTag.keyring}} se precisar. Noutros sólidos, {{ui:editor.tool.offset}} com {{ui:offset.sideways}} assinalado aumenta apenas o contorno e mantém a altura.
+
+Mais informações: [Layers and name tags](chapter:text#layers-and-name-tags)
+
 ## Impressão e exportação
 
 ### STL, 3MF, OBJ ou STEP: qual escolho?

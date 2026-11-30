@@ -290,6 +290,12 @@ Einen eigenen Schritt zum Hochziehen gibt es nicht. {{ui:sketch.extrude}} legt n
 
 Mehr dazu: [Ein Körper daraus machen](chapter:skizzen#ein-koerper-daraus-machen)
 
+### Wie bekomme ich einen Rand um einen Namen, wie mit dem Versatz in LightBurn?
+
+Markiere den Text und klicke oben in seinen Einstellungen auf {{ui:nameTag.makeLayers}}: Die Buchstaben bleiben oben, darunter liegen breitere Schichten in eigenen Farben. Stelle ein, wie weit jede Schicht über die Buchstaben hinausreicht, nimm mit **–** Schichten weg, setze {{ui:nameTag.noHoles}} für eine Unterlage ohne Öffnungen und schalte bei Bedarf {{ui:nameTag.keyring}} dazu. Bei anderen Körpern vergrößert {{ui:editor.tool.offset}} mit dem Haken {{ui:offset.sideways}} nur den Umriss, die Höhe bleibt.
+
+Mehr dazu: [Schichten und Namensschilder](chapter:text#schichten-und-namensschilder)
+
 ## Drucken und Export
 
 ### STL, 3MF, OBJ oder STEP: Was nehme ich?

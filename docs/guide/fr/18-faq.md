@@ -290,6 +290,12 @@ Il n'y a pas d'étape à part pour tirer le contour vers le haut. {{ui:sketch.ex
 
 Pour en savoir plus : [En faire un corps](chapter:sketches#en-faire-un-corps)
 
+### Comment obtenir une bordure autour d’un nom, comme un décalage dans LightBurn ?
+
+Sélectionnez le texte et cliquez sur {{ui:nameTag.makeLayers}} en haut de ses réglages : les lettres restent au-dessus et des calques plus larges, chacun de sa couleur, se placent en dessous. Réglez de combien chaque calque dépasse des lettres, retirez des calques avec **–**, cochez {{ui:nameTag.noHoles}} pour un fond sans ouvertures et ajoutez {{ui:nameTag.keyring}} au besoin. Pour les autres corps, {{ui:editor.tool.offset}} avec {{ui:offset.sideways}} coché n’agrandit que le contour et garde la hauteur.
+
+Pour en savoir plus : [Calques et balises de nom](chapter:text#calques-et-balises-de-nom)
+
 ## Impression et export
 
 ### STL, 3MF, OBJ ou STEP : lequel choisir ?

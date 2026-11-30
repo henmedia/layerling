@@ -290,6 +290,12 @@ Nincs külön lépés a körvonal felhúzására. A {{ui:sketch.extrude}} csak a
 
 Bővebben: [Test készítése belőle](chapter:sketches#test-keszitese-belole)
 
+### Hogyan készítek keretet egy név köré, mint az eltolás a LightBurnben?
+
+Jelöld ki a szöveget, és a beállításai tetején kattints erre: {{ui:nameTag.makeLayers}}. A betűk felül maradnak, alattuk szélesebb, saját színű rétegek lesznek. Állítsd be, mennyivel nyúljon túl egy-egy réteg a betűkön, a **–** gombbal vegyél el rétegeket, a nyílások nélküli alaphoz jelöld be ezt: {{ui:nameTag.noHoles}}, és ha kell, add hozzá ezt: {{ui:nameTag.keyring}}. Más testeknél a(z) {{ui:editor.tool.offset}} a(z) {{ui:offset.sideways}} bejelölésével csak a körvonalat növeli, a magasság marad.
+
+Bővebben: [Rétegek és névcímkék](chapter:text#retegek-es-nevcimkek)
+
 ## Nyomtatás és exportálás
 
 ### STL, 3MF, OBJ vagy STEP: melyiket válasszam?

@@ -25,6 +25,10 @@ code still carries it - so a lower number further down is older, not newer.
 
 - **The mold panel's live check after a change is almost three times as fast (PR #2273, by @marcus040473, Discussion #2232):** The geometry worker keeps the master's solid and the ratings of the opening directions while the panel is open, so a change of a wall, a key or a sprue no longer builds and rates the master anew. Two-part mold of 124,000 triangles: 1.8 s for the first check, 0.65 s for each after it; 492,000 triangles: 7.1 s and 2.5 s. What a check says is unchanged.
 
+### Guide
+
+- **Frequent questions: a border round a name (Discussion #2271, asked by @tracyb70):** New answer in every guide language for those who know LightBurn's offset: **Make layers** puts wider layers under a text, and **Offset** with **Sideways** grows only the outline of other bodies.
+
 ## 1.186.0
 
 ### Large designs

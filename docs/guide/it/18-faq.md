@@ -290,6 +290,12 @@ Non c'è un passaggio a parte per tirare su il contorno. {{ui:sketch.extrude}} s
 
 Per saperne di più: [Trasformare lo schizzo in un corpo](chapter:sketches#trasformare-lo-schizzo-in-un-corpo)
 
+### Come faccio un bordo intorno a un nome, come un offset in LightBurn?
+
+Seleziona il testo e fai clic su {{ui:nameTag.makeLayers}} in cima alle sue impostazioni: le lettere restano sopra e sotto compaiono livelli più larghi, ognuno con il suo colore. Imposta di quanto ogni livello sporge dalle lettere, togli livelli con **–**, spunta {{ui:nameTag.noHoles}} per una base senza aperture e aggiungi {{ui:nameTag.keyring}} se ti serve. Con altri solidi, {{ui:editor.tool.offset}} con {{ui:offset.sideways}} spuntato ingrandisce solo il contorno e lascia invariata l’altezza.
+
+Per saperne di più: [Livelli e cartellini con nome](chapter:text#livelli-e-cartellini-con-nome)
+
 ## Stampa ed esportazione
 
 ### STL, 3MF, OBJ o STEP: quale scelgo?

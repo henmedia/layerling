@@ -290,6 +290,12 @@ Posebnega koraka za vlečenje obrisa navzgor ni. {{ui:sketch.extrude}} določi l
 
 Več: [Iz tega narediti telo](chapter:skice#iz-tega-narediti-telo)
 
+### Kako naredim rob okoli imena, kot zamik v LightBurnu?
+
+Izberite besedilo in na vrhu njegovih nastavitev kliknite {{ui:nameTag.makeLayers}}: črke ostanejo zgoraj, pod njimi pa so širše plasti v svojih barvah. Nastavite, koliko vsaka plast sega čez črke, plasti odstranite z **–**, za podlago brez odprtin označite {{ui:nameTag.noHoles}} in po potrebi dodajte {{ui:nameTag.keyring}}. Pri drugih telesih {{ui:editor.tool.offset}} z označeno možnostjo {{ui:offset.sideways}} poveča samo obris, višina pa ostane.
+
+Več: [Plasti in napisi z imenom](chapter:besedilo#plasti-in-napisi-z-imenom)
+
 ## Tiskanje in izvoz
 
 ### STL, 3MF, OBJ ali STEP: kaj izbrati?

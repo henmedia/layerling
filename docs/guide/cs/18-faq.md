@@ -290,6 +290,12 @@ Samostatný krok pro vytažení obrysu nahoru neexistuje. {{ui:sketch.extrude}} 
 
 Více: [Vytvoření tělesa](chapter:sketches#vytvoreni-telesa)
 
+### Jak udělám okraj kolem jména, jako odsazení v LightBurnu?
+
+Vyberte text a nahoře v jeho nastavení klikněte na {{ui:nameTag.makeLayers}}: písmena zůstanou nahoře a pod nimi budou širší vrstvy ve vlastních barvách. Nastavte, jak daleko má každá vrstva přesahovat písmena, vrstvy odeberte tlačítkem **–**, pro podklad bez otvorů zaškrtněte {{ui:nameTag.noHoles}} a podle potřeby přidejte {{ui:nameTag.keyring}}. U jiných těles {{ui:editor.tool.offset}} se zaškrtnutou volbou {{ui:offset.sideways}} zvětší jen obrys a výška zůstane.
+
+Více: [Vrstvy a jmenovky](chapter:text#vrstvy-a-jmenovky)
+
 ## Tisk a export
 
 ### STL, 3MF, OBJ, nebo STEP: co zvolit?

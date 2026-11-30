@@ -290,6 +290,12 @@ Nie ma osobnego kroku wyciągania konturu w górę. {{ui:sketch.extrude}} okreś
 
 Więcej: [Robienie z tego bryły](chapter:sketches#robienie-z-tego-bryly)
 
+### Jak zrobić obwódkę wokół imienia, jak odsunięcie w LightBurn?
+
+Zaznacz tekst i kliknij {{ui:nameTag.makeLayers}} u góry jego ustawień: litery zostają na wierzchu, a pod nimi powstają szersze warstwy we własnych kolorach. Ustaw, jak daleko każda warstwa wystaje poza litery, usuń warstwy przyciskiem **–**, zaznacz {{ui:nameTag.noHoles}}, aby uzyskać podkład bez otworów, i w razie potrzeby dodaj {{ui:nameTag.keyring}}. Przy innych bryłach {{ui:editor.tool.offset}} z zaznaczoną opcją {{ui:offset.sideways}} powiększa tylko obrys, a wysokość zostaje.
+
+Więcej: [Warstwy i plakietki z imieniem](chapter:text#warstwy-i-plakietki-z-imieniem)
+
 ## Druk i eksport
 
 ### STL, 3MF, OBJ czy STEP: co wybrać?

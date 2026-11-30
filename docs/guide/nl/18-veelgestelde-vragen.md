@@ -290,6 +290,12 @@ Er is geen aparte stap om de omtrek omhoog te trekken. {{ui:sketch.extrude}} bep
 
 Meer: [Er een lichaam van maken](chapter:schetsen#er-een-lichaam-van-maken)
 
+### Hoe maak ik een rand om een naam, zoals een offset in LightBurn?
+
+Selecteer de tekst en klik bovenaan in de instellingen op {{ui:nameTag.makeLayers}}: de letters blijven bovenop en daaronder liggen bredere lagen in eigen kleuren. Stel in hoe ver elke laag buiten de letters uitsteekt, haal lagen weg met **–**, vink {{ui:nameTag.noHoles}} aan voor een onderlaag zonder openingen en voeg zo nodig {{ui:nameTag.keyring}} toe. Bij andere lichamen maakt {{ui:editor.tool.offset}} met {{ui:offset.sideways}} aangevinkt alleen de omtrek groter en blijft de hoogte gelijk.
+
+Meer: [Lagen en naambordjes](chapter:tekst#lagen-en-naambordjes)
+
 ## Printen en exporteren
 
 ### STL, 3MF, OBJ of STEP: welke kies ik?
