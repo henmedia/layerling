@@ -14,7 +14,27 @@ export function planeCutsMesh(heights: readonly number[], tolerance = SLICE_OFFS
   return low < -tolerance && high > tolerance;
 }
 
-const keyOf = (x: number, z: number) => `${Math.round(x * 2000)},${Math.round(z * 2000)}`;
+/**
+ * The same question asked of the corners themselves, before anything is built from them: most
+ * bodies are not cut by the workplane of a sketch, and for those the heights are all that is read.
+ */
+export function planeCutsPoints(
+  points: ReadonlyArray<readonly [number, number, number]>,
+  heightOf: (x: number, y: number, z: number) => number,
+  tolerance = SLICE_OFFSET,
+) {
+  let low = Number.POSITIVE_INFINITY;
+  let high = Number.NEGATIVE_INFINITY;
+  for (let index = 0; index < points.length; index += 1) {
+    const point = points[index];
+    const height = heightOf(point[0], point[1], point[2]);
+    low = Math.min(low, height);
+    high = Math.max(high, height);
+  }
+  return low < -tolerance && high > tolerance;
+}
+
+const keyOf =(x: number, z: number) => `${Math.round(x * 2000)},${Math.round(z * 2000)}`;
 
 type Point = { x: number; z: number };
 type Segment = { a: Point; b: Point };

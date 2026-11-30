@@ -999,6 +999,41 @@ function bucketEdges(outline) {
 }
 
 /**
+ * Edges by angle range for counting the crossings of a ray: every bucket holds, in rising order, at
+ * least every edge that castRay can take as hit by a ray in that bucket - so the count is the same
+ * as over all edges. (The buckets of bucketEdges are tighter: a ray just beside a corner can miss the
+ * edge that only the tolerance in castRay would still take.)
+ * The tolerance lets a ray pass an edge's end by a billionth of the edge; seen from the centre that is
+ * a tiny angle as long as the line of the edge keeps away from the centre, and two buckets of room
+ * on each side are far more than enough. An edge whose line runs close by the centre (or one without
+ * a usable length) is tested everywhere.
+ */
+function bucketEdgesForCount(outline, bucketOf) {
+  const m = outline.length
+  const buckets = Array.from({ length: BUCKETS }, () => [])
+  for (let i = 0; i < m; i++) {
+    const [x1, y1] = outline[i], [x2, y2] = outline[(i + 1) % m]
+    const ex = x2 - x1, ey = y2 - y1
+    const size = Math.abs(x1) + Math.abs(y1) + Math.abs(x2) + Math.abs(y2)
+    // Distance of the edge's line from the centre.
+    const off = Math.abs(x1 * ey - y1 * ex) / Math.hypot(ex, ey)
+    if (!(size > 1e-100 && size < 1e100 && off >= 1e-3 * size)) {
+      for (const b of buckets) b.push(i)
+      continue
+    }
+    const a1 = Math.atan2(y1, x1)
+    let span = Math.atan2(y2, x2) - a1
+    if (span > Math.PI) span -= 2 * Math.PI
+    if (span < -Math.PI) span += 2 * Math.PI
+    const from = span >= 0 ? a1 : a1 + span
+    const first = bucketOf(from) - 2 + BUCKETS
+    const count = Math.floor((Math.abs(span) / (2 * Math.PI)) * BUCKETS) + 5
+    for (let k = 0; k <= count; k++) buckets[(first + k) % BUCKETS].push(i)
+  }
+  return buckets
+}
+
+/**
  * Radius of the cross-section per angle (largest value 1) as a function `at(angle)`,
  * computed exactly: waves straight from the formula, outlines by a ray from the
  * centre (outermost crossing) - so polygon corners lie exactly on
@@ -1036,9 +1071,14 @@ export function sectionTable(p) {
     const outline = sectionOutline(p)
     const { buckets, bucketOf } = bucketEdges(outline)
     raw = (th) => castRay(outline, buckets[bucketOf(th)], th)[0]
-    max = Math.max(...outline.map(([x, y]) => Math.hypot(x, y)))
-    const all = outline.map((_, i) => i)
-    for (let k = 0; k < TABLE_SIZE && starShaped; k++) if (castRay(outline, all, (2 * Math.PI * k) / TABLE_SIZE)[1] > 1) starShaped = false
+    // (Not Math.max(...): an outline can have more points than a call takes arguments.)
+    max = -Infinity
+    for (const [x, y] of outline) max = Math.max(max, Math.hypot(x, y))
+    const near = bucketEdgesForCount(outline, bucketOf)
+    for (let k = 0; k < TABLE_SIZE && starShaped; k++) {
+      const th = (2 * Math.PI * k) / TABLE_SIZE
+      if (castRay(outline, near[bucketOf(th)], th)[1] > 1) starShaped = false
+    }
   } else raw = () => 1
   const table = new Float64Array(TABLE_SIZE)
   let min = Infinity, sum = 0

@@ -1,5 +1,7 @@
 import * as THREE from "three";
 import { SVGLoader } from "three/examples/jsm/loaders/SVGLoader.js";
+import { EdgeTable } from "@/lib/edgeTable";
+import { weldFlatOnGrid } from "@/lib/gridWeld";
 import { createLocalId } from "@/lib/localIds";
 import { loadedManifoldRuntime, manifoldLoaderKnown, onManifoldReady, requestManifoldRuntime } from "@/lib/manifoldHandle";
 import type { ManifoldToplevel } from "manifold-3d";
@@ -289,13 +291,46 @@ function closedChains(open: readonly THREE.Path[]): THREE.Path[] {
   let extent = 1;
   strokes.forEach(({ ends }) => ends.forEach((end) => { extent = Math.max(extent, Math.abs(end.x), Math.abs(end.y)); }));
   const near = (extent * 1e-6) ** 2;
-  const partner = (stroke: number, end: 0 | 1) => {
-    const found: Array<{ stroke: number; end: 0 | 1 }> = [];
-    strokes.forEach((other, index) => ([0, 1] as const).forEach((otherEnd) => {
-      if (index === stroke && otherEnd === end) return;
-      if (other.ends[otherEnd].distanceToSquared(strokes[stroke].ends[end]) <= near) found.push({ stroke: index, end: otherEnd });
+  // The ends sorted into squares four times as wide as two ends may lie apart: the ends that meet one are then in its
+  // square or one beside it, and a path of thousands of single strokes does not hold every end against every other.
+  // Ends that are not numbers have no square; the plain search answers for them.
+  const square = extent * 4e-6;
+  const squareKey = (column: number, row: number) => (column + 1048576) * 2097152 + (row + 1048576);
+  const squares = Number.isFinite(extent) ? new Map<number, number[]>() : null;
+  if (squares) {
+    strokes.forEach(({ ends }, index) => ends.forEach((end, which) => {
+      const key = squareKey(Math.floor(end.x / square), Math.floor(end.y / square));
+      const list = squares.get(key);
+      if (list) list.push(index * 2 + which);
+      else squares.set(key, [index * 2 + which]);
     }));
-    return found.length === 1 ? found[0] : null;
+  }
+  const partner = (stroke: number, end: 0 | 1) => {
+    const own = strokes[stroke].ends[end];
+    let found: { stroke: number; end: 0 | 1 } | null = null;
+    let count = 0;
+    const meet = (index: number, otherEnd: 0 | 1) => {
+      if (index === stroke && otherEnd === end) return;
+      if (!(strokes[index].ends[otherEnd].distanceToSquared(own) <= near)) return;
+      count += 1;
+      found = { stroke: index, end: otherEnd };
+    };
+    if (squares) {
+      const column = Math.floor(own.x / square);
+      const row = Math.floor(own.y / square);
+      for (let dx = -1; dx <= 1; dx += 1) {
+        for (let dy = -1; dy <= 1; dy += 1) {
+          for (const entry of squares.get(squareKey(column + dx, row + dy)) ?? []) meet(entry >> 1, (entry & 1) as 0 | 1);
+        }
+      }
+    } else {
+      for (let index = 0; index < strokes.length; index += 1) {
+        meet(index, 0);
+        meet(index, 1);
+      }
+    }
+    // Only an end that meets exactly one other is followed, so the order they were found in does not matter.
+    return count === 1 ? (found as { stroke: number; end: 0 | 1 } | null) : null;
   };
   const used = new Set<number>();
   const chains: THREE.Path[] = [];
@@ -400,20 +435,66 @@ function ringSamplePoint(points: THREE.Vector2[]) {
 }
 
 function pointOnSegment(point: THREE.Vector2, a: THREE.Vector2, b: THREE.Vector2, tolerance: number) {
-  const ab = b.clone().sub(a);
-  const ap = point.clone().sub(a);
+  // Plain numbers, in the order the vectors worked them out: no vector is made per edge.
+  const abX = b.x - a.x;
+  const abY = b.y - a.y;
+  const apX = point.x - a.x;
+  const apY = point.y - a.y;
+  const lengthSq = abX * abX + abY * abY;
   // A segment of no length holds only its own point - not every point along the line through it.
-  if (ab.lengthSq() <= tolerance * tolerance) return ap.length() <= tolerance;
-  const cross = Math.abs(ab.x * ap.y - ab.y * ap.x);
-  if (cross > tolerance * Math.max(1, ab.length())) return false;
-  const dot = ap.dot(ab);
-  return dot >= -tolerance && dot <= ab.lengthSq() + tolerance;
+  if (lengthSq <= tolerance * tolerance) return Math.sqrt(apX * apX + apY * apY) <= tolerance;
+  const cross = Math.abs(abX * apY - abY * apX);
+  if (cross > tolerance * Math.max(1, Math.sqrt(lengthSq))) return false;
+  const dot = apX * abX + apY * abY;
+  return dot >= -tolerance && dot <= lengthSq + tolerance;
 }
 
-function pointInRing(point: THREE.Vector2, ring: THREE.Vector2[]) {
+/** What the nesting test reads of a ring once instead of for every pair: its box, its size, and its shortest and longest edge. */
+type RingBox = {
+  minX: number;
+  minY: number;
+  maxX: number;
+  maxY: number;
+  extent: number;
+  shortest: number;
+  longestX: number;
+  longestY: number;
+};
+
+function ringBoxOf(points: THREE.Vector2[]): RingBox {
+  const box: RingBox = { minX: Infinity, minY: Infinity, maxX: -Infinity, maxY: -Infinity, extent: 1, shortest: Infinity, longestX: 0, longestY: 0 };
+  for (let index = 0; index < points.length; index += 1) {
+    const point = points[index];
+    const next = points[(index + 1) % points.length];
+    if (point.x < box.minX) box.minX = point.x;
+    if (point.x > box.maxX) box.maxX = point.x;
+    if (point.y < box.minY) box.minY = point.y;
+    if (point.y > box.maxY) box.maxY = point.y;
+    box.extent = Math.max(box.extent, Math.abs(point.x), Math.abs(point.y));
+    const dx = Math.abs(next.x - point.x);
+    const dy = Math.abs(next.y - point.y);
+    box.shortest = Math.min(box.shortest, Math.sqrt(dx * dx + dy * dy));
+    box.longestX = Math.max(box.longestX, dx);
+    box.longestY = Math.max(box.longestY, dy);
+  }
+  return box;
+}
+
+/**
+ * How far outside a ring's box a point can lie and still count as on one of its edges (pointOnSegment): the tolerance
+ * itself, but for an edge shorter than 1 up to the tolerance divided by its length, which stays below 1. Two and a half
+ * times that, to be on the safe side of the rounding, is what the boxes are widened by before they rule anything out.
+ */
+function ringReach(box: RingBox, tolerance: number) {
+  return 2.5 * Math.max(tolerance, Math.min(1, tolerance / box.shortest));
+}
+
+function pointInRing(point: THREE.Vector2, ring: THREE.Vector2[], box: RingBox) {
   let inside = false;
-  const extent = ring.reduce((largest, entry) => Math.max(largest, Math.abs(entry.x), Math.abs(entry.y)), 1);
-  const tolerance = extent * 1e-9;
+  const tolerance = box.extent * 1e-9;
+  // A point well outside the ring's box lies on none of its edges, and a ray from it crosses an even number of them.
+  const reach = ringReach(box, tolerance);
+  if (point.x < box.minX - reach || point.x > box.maxX + reach || point.y < box.minY - reach || point.y > box.maxY + reach) return false;
   for (let i = 0, j = ring.length - 1; i < ring.length; j = i, i += 1) {
     const a = ring[j];
     const b = ring[i];
@@ -427,15 +508,41 @@ function orientation(a: THREE.Vector2, b: THREE.Vector2, c: THREE.Vector2) {
   return (b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x);
 }
 
-function ringsIntersect(a: THREE.Vector2[], b: THREE.Vector2[]) {
-  const scale = [...a, ...b].reduce((largest, point) => Math.max(largest, Math.abs(point.x), Math.abs(point.y)), 1);
+function ringsIntersect(a: THREE.Vector2[], b: THREE.Vector2[], boxA: RingBox, boxB: RingBox) {
+  const scale = Math.max(boxA.extent, boxB.extent);
   const tolerance = scale * 1e-9;
+  // Two edges can only cross or touch where their boxes, widened by the reach, meet; the other pairs need no test. That
+  // holds as long as the side of an edge a point lies on is certain: the rounding of that product grows with the longest
+  // edge times the size of both rings, and where it could come near the tolerance (coordinates in the tens of thousands
+  // with edges as long as the drawing) nothing is ruled out and every pair is tested.
+  const width = Math.max(boxA.maxX, boxB.maxX) - Math.min(boxA.minX, boxB.minX);
+  const height = Math.max(boxA.maxY, boxB.maxY) - Math.min(boxA.minY, boxB.minY);
+  const certain = Math.max(boxA.longestX, boxB.longestX) * height + Math.max(boxA.longestY, boxB.longestY) * width <= tolerance * 2e14;
+  const reach = certain ? Math.max(ringReach(boxA, tolerance), ringReach(boxB, tolerance)) : Infinity;
+  if (boxA.minX - reach > boxB.maxX || boxB.minX - reach > boxA.maxX || boxA.minY - reach > boxB.maxY || boxB.minY - reach > boxA.maxY) return false;
+  // The edges of b that come near a at all.
+  const nearB: number[] = [];
+  for (let bi = 0; bi < b.length; bi += 1) {
+    const b0 = b[bi];
+    const b1 = b[(bi + 1) % b.length];
+    if (Math.min(b0.x, b1.x) - reach > boxA.maxX || boxA.minX - reach > Math.max(b0.x, b1.x)) continue;
+    if (Math.min(b0.y, b1.y) - reach > boxA.maxY || boxA.minY - reach > Math.max(b0.y, b1.y)) continue;
+    nearB.push(bi);
+  }
+  if (!nearB.length) return false;
   for (let ai = 0; ai < a.length; ai += 1) {
     const a0 = a[ai];
     const a1 = a[(ai + 1) % a.length];
-    for (let bi = 0; bi < b.length; bi += 1) {
+    const aMinX = Math.min(a0.x, a1.x) - reach;
+    const aMaxX = Math.max(a0.x, a1.x) + reach;
+    const aMinY = Math.min(a0.y, a1.y) - reach;
+    const aMaxY = Math.max(a0.y, a1.y) + reach;
+    if (aMinX > boxB.maxX || boxB.minX > aMaxX || aMinY > boxB.maxY || boxB.minY > aMaxY) continue;
+    for (let near = 0; near < nearB.length; near += 1) {
+      const bi = nearB[near];
       const b0 = b[bi];
       const b1 = b[(bi + 1) % b.length];
+      if (aMinX > Math.max(b0.x, b1.x) || Math.min(b0.x, b1.x) > aMaxX || aMinY > Math.max(b0.y, b1.y) || Math.min(b0.y, b1.y) > aMaxY) continue;
       const o1 = orientation(a0, a1, b0);
       const o2 = orientation(a0, a1, b1);
       const o3 = orientation(b0, b1, a0);
@@ -504,14 +611,21 @@ function composeNestedRings(shapes: THREE.Shape[]) {
   if (!rings.length) throw new Error("SVG has no readable filled paths");
   rings.sort((a, b) => b.area - a.area);
 
+  const boxes: RingBox[] = [];
   for (let index = 0; index < rings.length; index += 1) {
     const ring = rings[index];
     const sample = ringSamplePoint(ring.points);
+    // Read after the sample is taken: the triangulation drops a last point that repeats the first.
+    const box = ringBoxOf(ring.points);
+    boxes.push(box);
+    // The rings are sorted by area, so the candidates come smallest first and the first that holds the ring is its
+    // parent: none after it is smaller.
     for (let candidate = index - 1; candidate >= 0; candidate -= 1) {
       const possibleParent = rings[candidate];
-      if (possibleParent.area <= ring.area || !pointInRing(sample, possibleParent.points)) continue;
-      if (ringsIntersect(ring.points, possibleParent.points)) continue;
-      if (ring.parent === null || possibleParent.area < rings[ring.parent].area) ring.parent = candidate;
+      if (possibleParent.area <= ring.area || !pointInRing(sample, possibleParent.points, boxes[candidate])) continue;
+      if (ringsIntersect(ring.points, possibleParent.points, box, boxes[candidate])) continue;
+      ring.parent = candidate;
+      break;
     }
     ring.depth = ring.parent === null ? 0 : rings[ring.parent].depth + 1;
   }
@@ -538,10 +652,6 @@ function composeNestedRings(shapes: THREE.Shape[]) {
     shape.holes.push(hole);
   }
   return composed;
-}
-
-function edgeKey(a: number, b: number) {
-  return a < b ? `${a}:${b}` : `${b}:${a}`;
 }
 
 export function analyzeTriangleSoup(positions: readonly number[]): TriangleSoupAnalysis {
@@ -572,8 +682,10 @@ export function analyzeTriangleSoup(positions: readonly number[]): TriangleSoupA
   const areaTolerance = quantization * quantization;
   const volumeTolerance = Math.max(width * height * depth * 1e-9, quantization ** 3);
 
-  const vertexIds = new Map<string, number>();
-  const parent: number[] = [];
+  // Corners on the same point of the grid share a number, counted up as they first come; no text is made per corner or edge.
+  const { ids, count: vertexCount } = weldFlatOnGrid(positions, quantization);
+  const parent = new Int32Array(vertexCount);
+  for (let id = 0; id < vertexCount; id += 1) parent[id] = id;
   const find = (value: number): number => {
     let root = value;
     while (parent[root] !== root) root = parent[root];
@@ -589,22 +701,24 @@ export function analyzeTriangleSoup(positions: readonly number[]): TriangleSoupA
     const rootB = find(b);
     if (rootA !== rootB) parent[rootB] = rootA;
   };
-  const idForVertex = (x: number, y: number, z: number) => {
-    const key = `${Math.round(x / quantization)},${Math.round(y / quantization)},${Math.round(z / quantization)}`;
-    const existing = vertexIds.get(key);
-    if (existing !== undefined) return existing;
-    const id = vertexIds.size;
-    vertexIds.set(key, id);
-    parent.push(id);
-    return id;
-  };
 
-  const edges = new Map<string, number>();
-  const triangleComponents: Array<{ vertex: number; signedVolume: number }> = [];
+  const triangleCount = positions.length / 9;
+  const edges = new EdgeTable(triangleCount * 3);
+  const edgeUses = new Int32Array(edges.capacity);
+  let boundaryEdges = 0;
+  let nonManifoldEdges = 0;
+  // An edge is open while one triangle has it, neither with two, and shared by too many from the third on.
+  const useEdge = (a: number, b: number) => {
+    const uses = (edgeUses[edges.slot(a, b)] += 1);
+    if (uses === 1) boundaryEdges += 1;
+    else if (uses === 2) boundaryEdges -= 1;
+    else if (uses === 3) nonManifoldEdges += 1;
+  };
+  const signedVolumes = new Float64Array(triangleCount);
   let surfaceArea = 0;
   let degenerateTriangles = 0;
 
-  for (let index = 0; index < positions.length; index += 9) {
+  for (let index = 0, triangle = 0; index < positions.length; index += 9, triangle += 1) {
     const ax = positions[index];
     const ay = positions[index + 1];
     const az = positions[index + 2];
@@ -614,9 +728,9 @@ export function analyzeTriangleSoup(positions: readonly number[]): TriangleSoupA
     const cx = positions[index + 6];
     const cy = positions[index + 7];
     const cz = positions[index + 8];
-    const a = idForVertex(ax, ay, az);
-    const b = idForVertex(bx, by, bz);
-    const c = idForVertex(cx, cy, cz);
+    const a = ids[triangle * 3];
+    const b = ids[triangle * 3 + 1];
+    const c = ids[triangle * 3 + 2];
     union(a, b);
     union(b, c);
 
@@ -633,31 +747,33 @@ export function analyzeTriangleSoup(positions: readonly number[]): TriangleSoupA
     if (a === b || b === c || c === a || area <= areaTolerance) degenerateTriangles += 1;
     surfaceArea += area;
 
-    edges.set(edgeKey(a, b), (edges.get(edgeKey(a, b)) ?? 0) + 1);
-    edges.set(edgeKey(b, c), (edges.get(edgeKey(b, c)) ?? 0) + 1);
-    edges.set(edgeKey(c, a), (edges.get(edgeKey(c, a)) ?? 0) + 1);
-    const signedVolume = (ax * (by * cz - bz * cy) - ay * (bx * cz - bz * cx) + az * (bx * cy - by * cx)) / 6;
-    triangleComponents.push({ vertex: a, signedVolume });
+    useEdge(a, b);
+    useEdge(b, c);
+    useEdge(c, a);
+    signedVolumes[triangle] = (ax * (by * cz - bz * cy) - ay * (bx * cz - bz * cx) + az * (bx * cy - by * cx)) / 6;
   }
 
-  const componentVolumes = new Map<number, number>();
-  for (const triangle of triangleComponents) {
-    const root = find(triangle.vertex);
-    componentVolumes.set(root, (componentVolumes.get(root) ?? 0) + triangle.signedVolume);
+  // The volume of each connected part, added up triangle by triangle, and the parts in the order they first come:
+  // the sums then round as they always did.
+  const partVolumes = new Float64Array(vertexCount);
+  const partSeen = new Uint8Array(vertexCount);
+  const parts: number[] = [];
+  for (let triangle = 0; triangle < triangleCount; triangle += 1) {
+    const root = find(ids[triangle * 3]);
+    if (!partSeen[root]) {
+      partSeen[root] = 1;
+      parts.push(root);
+    }
+    partVolumes[root] += signedVolumes[triangle];
   }
-
-  let boundaryEdges = 0;
-  let nonManifoldEdges = 0;
-  for (const count of edges.values()) {
-    if (count === 1) boundaryEdges += 1;
-    else if (count !== 2) nonManifoldEdges += 1;
-  }
+  let volume = 0;
+  for (const root of parts) volume += Math.abs(partVolumes[root]);
 
   return {
-    triangleCount: positions.length / 9,
-    vertexCount: vertexIds.size,
+    triangleCount,
+    vertexCount,
     surfaceArea,
-    volume: [...componentVolumes.values()].reduce((total, value) => total + Math.abs(value), 0),
+    volume,
     degenerateTriangles,
     boundaryEdges,
     nonManifoldEdges,
@@ -690,8 +806,7 @@ export function validateClosedSolidTriangleSoup(positions: readonly number[], la
  * of no area is allowed - where two outlines meet at a single point the kernel's body has one, and it is
  * harmless (#420).
  */
-function validateKernelSolid(positions: readonly number[]) {
-  const analysis = analyzeTriangleSoup(positions);
+function validateKernelSolid(analysis: TriangleSoupAnalysis) {
   if (analysis.triangleCount > MAX_SVG_TRIANGLES) {
     throw new Error(`SVG is too complex (${analysis.triangleCount} triangles; maximum ${MAX_SVG_TRIANGLES})`);
   }
@@ -752,7 +867,10 @@ const SVG_TOUCH_CLOSING = 0.05;
 const SVG_TOUCH_SIMPLIFY = 0.002;
 const SVG_TOUCH_CLOSING_LARGER = [0.1, 0.2, 0.35];
 
-function extrudeShapesWithKernel(runtime: ManifoldToplevel, shapes: readonly THREE.Shape[]): { positions: number[]; skippedShapes: number } | null {
+function extrudeShapesWithKernel(
+  runtime: ManifoldToplevel,
+  shapes: readonly THREE.Shape[],
+): { positions: number[]; analysis: TriangleSoupAnalysis; skippedShapes: number } | null {
   const made: Array<{ delete(): void }> = [];
   try {
     const sections: InstanceType<typeof runtime.CrossSection>[] = [];
@@ -805,23 +923,25 @@ function extrudeShapesWithKernel(runtime: ManifoldToplevel, shapes: readonly THR
       }
       return result;
     };
-    const isClean = (candidate: number[]) => {
-      const analysis = analyzeTriangleSoup(candidate);
-      return analysis.boundaryEdges === 0 && analysis.nonManifoldEdges === 0;
-    };
+    // Each candidate is measured once and its measure goes back with it: the checks after this need not read every triangle again.
+    const isClean = (measured: TriangleSoupAnalysis) => measured.boundaryEdges === 0 && measured.nonManifoldEdges === 0;
     const positions = extrudeArea(closeBy(SVG_TOUCH_CLOSING));
     if (!positions) return null;
-    if (isClean(positions)) return { positions, skippedShapes };
+    const analysis = analyzeTriangleSoup(positions);
+    if (isClean(analysis)) return { positions, analysis, skippedShapes };
     // A drawing traced from a picture has many corners where outlines meet; a little more closing parts those that the
     // first one left as an edge of four triangles (#584). The picture loses a few hundredths of a millimetre at its thinnest.
     for (const closing of SVG_TOUCH_CLOSING_LARGER) {
       const wider = extrudeArea(closeBy(closing));
-      if (wider && isClean(wider)) return { positions: wider, skippedShapes };
+      if (!wider) continue;
+      const widerAnalysis = analyzeTriangleSoup(wider);
+      if (isClean(widerAnalysis)) return { positions: wider, analysis: widerAnalysis, skippedShapes };
     }
     // The closing can leave edges of four triangles on an outline with many fine holes (a stencil, #626) that the
     // plain join does not have. Then the joined outlines are used as they are; if they are no cleaner, the result stays as it was.
     const plain = extrudeArea(joined);
-    return { positions: plain && isClean(plain) ? plain : positions, skippedShapes };
+    const plainAnalysis = plain ? analyzeTriangleSoup(plain) : null;
+    return plain && plainAnalysis && isClean(plainAnalysis) ? { positions: plain, analysis: plainAnalysis, skippedShapes } : { positions, analysis, skippedShapes };
   } catch {
     return null;
   } finally {
@@ -850,7 +970,7 @@ export function buildSvgExtrusionFromPaths(paths: readonly THREE.ShapePath[]) {
   let kernelAnalysis: TriangleSoupAnalysis | null = null;
   if (kernelBuild) {
     try {
-      kernelAnalysis = validateKernelSolid(kernelBuild.positions);
+      kernelAnalysis = validateKernelSolid(kernelBuild.analysis);
     } catch {
       kernelAnalysis = null;
     }
@@ -898,7 +1018,8 @@ export function buildSvgExtrusionFromPaths(paths: readonly THREE.ShapePath[]) {
   }
 
   if (!rawPositions.length) throw new Error("SVG has no filled contours that can be converted into a solid");
-  const combinedAnalysis = analyzeTriangleSoup(rawPositions);
+  // A single accepted body is the whole, number for number, so its own measure is the measure of the whole.
+  const combinedAnalysis = acceptedAnalyses.length === 1 ? acceptedAnalyses[0] : analyzeTriangleSoup(rawPositions);
   const analysis: TriangleSoupAnalysis = {
     ...combinedAnalysis,
     surfaceArea: acceptedAnalyses.reduce((total, entry) => total + entry.surfaceArea, 0),
@@ -994,7 +1115,9 @@ export function svgColourGroups(paths: readonly THREE.ShapePath[]) {
   const groups = new Map<string, THREE.ShapePath[]>();
   for (const path of svgProfilePaths(paths)) {
     const colour = profilePathColour(path);
-    groups.set(colour, [...(groups.get(colour) ?? []), path]);
+    const group = groups.get(colour);
+    if (group) group.push(path);
+    else groups.set(colour, [path]);
   }
   return [...groups.entries()].map(([colour, profilePaths]) => ({ colour, paths: profilePaths }));
 }

@@ -896,9 +896,20 @@ function heightOver(mesh: { triVerts: Uint32Array; vertProperties: Float32Array;
 function reliefField(solid: ManifoldSolid, cell: number, x0: number, y0: number, x1: number, y1: number, bottom: number) {
   const nx = Math.max(1, Math.ceil((x1 - x0) / cell));
   const ny = Math.max(1, Math.ceil((y1 - y0) / cell));
-  const shifted = heightMap(solid, cell, x0, y0);
+  // The highest point over each cell, straight into a flat list: only the cells of the grid are asked for, so only
+  // they are gone through and kept.
+  const tops = new Float64Array(nx * ny);
+  const known = new Uint8Array(nx * ny);
+  topOverCells(solid, cell, x0, y0, (i, j, z) => {
+    if (!(i >= 0 && j >= 0 && i < nx && j < ny)) return;
+    const at = i * ny + j;
+    if (known[at] === 0 || z > tops[at]) {
+      known[at] = 1;
+      tops[at] = z;
+    }
+  }, nx - 1, ny - 1);
   const cells = new Float32Array(nx * ny);
-  for (let i = 0; i < nx; i += 1) for (let j = 0; j < ny; j += 1) cells[i * ny + j] = Math.max(0, (shifted.get(`${i},${j}`) ?? bottom) - bottom);
+  for (let at = 0; at < cells.length; at += 1) cells[at] = Math.max(0, (known[at] ? tops[at] : bottom) - bottom);
   const cellAt = (i: number, j: number) => (i < 0 || j < 0 || i >= nx || j >= ny ? 0 : cells[i * ny + j]);
   const node = (i: number, j: number) => Math.max(cellAt(i - 1, j - 1), cellAt(i, j - 1), cellAt(i - 1, j), cellAt(i, j));
   return {
@@ -906,24 +917,55 @@ function reliefField(solid: ManifoldSolid, cell: number, x0: number, y0: number,
     node,
     grown(t: number) {
       const reach = Math.ceil(t / cell);
-      const out = new Float32Array((nx + 1) * (ny + 1));
-      for (let i = 0; i <= nx; i += 1) {
-        for (let j = 0; j <= ny; j += 1) {
-          let best = t;
-          for (let di = -reach; di <= reach; di += 1) {
-            for (let dj = -reach; dj <= reach; dj += 1) {
-              const d = Math.hypot(di, dj) * cell;
-              if (d > t) continue;
-              const ii = i + di;
-              const jj = j + dj;
-              if (ii < 0 || jj < 0 || ii > nx || jj > ny) continue;
-              best = Math.max(best, node(ii, jj) + Math.sqrt(t * t - d * d));
-            }
-          }
-          out[i * (ny + 1) + j] = best;
+      const row = ny + 1;
+      // Every node's height once (a cell's height is a 32-bit number, and so is the highest of four of them).
+      const nodes = new Float32Array((nx + 1) * row);
+      for (let i = 0; i <= nx; i += 1) for (let j = 0; j <= ny; j += 1) nodes[i * row + j] = node(i, j);
+      // The ball's steps and how high it stands over a node at each of them, once for all nodes.
+      const stepsI: number[] = [];
+      const stepsJ: number[] = [];
+      const lifts: number[] = [];
+      for (let di = -reach; di <= reach; di += 1) {
+        for (let dj = -reach; dj <= reach; dj += 1) {
+          const d = Math.hypot(di, dj) * cell;
+          if (d > t) continue;
+          stepsI.push(di);
+          stepsJ.push(dj);
+          lifts.push(Math.sqrt(t * t - d * d));
         }
       }
-      return (i: number, j: number) => out[Math.min(nx, Math.max(0, i)) * (ny + 1) + Math.min(ny, Math.max(0, j))];
+      const stepI = Int32Array.from(stepsI);
+      const stepJ = Int32Array.from(stepsJ);
+      const lift = Float64Array.from(lifts);
+      const stepAt = Int32Array.from(stepsI, (di, k) => di * row + stepsJ[k]);
+      // Each node that stands above the ground lifts the nodes within the ball's reach; one on the ground cannot lift
+      // any above `t`, where they all start (the ball is nowhere higher over it than `t`). The highest is taken in
+      // full precision and rounded to 32 bits at the end, as when each node looked round itself.
+      const best = new Float64Array((nx + 1) * row).fill(t);
+      for (let ii = 0; ii <= nx; ii += 1) {
+        for (let jj = 0; jj <= ny; jj += 1) {
+          const high = nodes[ii * row + jj];
+          if (high === 0) continue;
+          if (ii >= reach && jj >= reach && ii + reach <= nx && jj + reach <= ny) {
+            // Far enough from the rim: every step stays on the grid.
+            const from = ii * row + jj;
+            for (let k = 0; k < lift.length; k += 1) {
+              const at = from - stepAt[k];
+              best[at] = Math.max(best[at], high + lift[k]);
+            }
+            continue;
+          }
+          for (let k = 0; k < lift.length; k += 1) {
+            const i = ii - stepI[k];
+            const j = jj - stepJ[k];
+            if (i < 0 || j < 0 || i > nx || j > ny) continue;
+            const at = i * row + j;
+            best[at] = Math.max(best[at], high + lift[k]);
+          }
+        }
+      }
+      const out = Float32Array.from(best);
+      return (i: number, j: number) => out[Math.min(nx, Math.max(0, i)) * row + Math.min(ny, Math.max(0, j))];
     },
   };
 }
@@ -989,13 +1031,22 @@ function unionOf(runtime: ManifoldToplevel, created: { delete?: () => void }[], 
 
 /** The master's top surface seen from above: the highest point of it over each cell of a grid `cell` mm wide. */
 function heightMap(solid: ManifoldSolid, cell: number, ox = 0, oy = 0) {
-  const mesh = solid.getMesh();
   const heights = new Map<string, number>();
-  const put = (i: number, j: number, z: number) => {
+  topOverCells(solid, cell, ox, oy, (i, j, z) => {
     const key = `${i},${j}`;
     const current = heights.get(key);
     if (current === undefined || z > current) heights.set(key, z);
-  };
+  });
+  return heights;
+}
+
+/**
+ * Goes through the master's top surface seen from above over a grid `cell` mm wide from (ox, oy): `put(i, j, z)` for
+ * each corner in its cell and for each cell whose middle a face lies over, with the face's height there. With `iMax`
+ * and `jMax` only the cells from 0 to there are gone through under a face (the corners still come as they are).
+ */
+function topOverCells(solid: ManifoldSolid, cell: number, ox: number, oy: number, put: (i: number, j: number, z: number) => void, iMax?: number, jMax?: number) {
+  const mesh = solid.getMesh();
   const at = (index: number) => {
     const offset = mesh.triVerts[index] * mesh.numProp;
     return [mesh.vertProperties[offset] - ox, mesh.vertProperties[offset + 1] - oy, mesh.vertProperties[offset + 2]];
@@ -1005,10 +1056,16 @@ function heightMap(solid: ManifoldSolid, cell: number, ox = 0, oy = 0) {
     for (const point of [a, b, c]) put(Math.floor(point[0] / cell), Math.floor(point[1] / cell), point[2]);
     const area = (b[0] - a[0]) * (c[1] - a[1]) - (c[0] - a[0]) * (b[1] - a[1]);
     if (Math.abs(area) < 1e-9) continue;
-    const i0 = Math.floor(Math.min(a[0], b[0], c[0]) / cell);
-    const i1 = Math.floor(Math.max(a[0], b[0], c[0]) / cell);
-    const j0 = Math.floor(Math.min(a[1], b[1], c[1]) / cell);
-    const j1 = Math.floor(Math.max(a[1], b[1], c[1]) / cell);
+    let i0 = Math.floor(Math.min(a[0], b[0], c[0]) / cell);
+    let i1 = Math.floor(Math.max(a[0], b[0], c[0]) / cell);
+    let j0 = Math.floor(Math.min(a[1], b[1], c[1]) / cell);
+    let j1 = Math.floor(Math.max(a[1], b[1], c[1]) / cell);
+    if (iMax !== undefined && jMax !== undefined) {
+      i0 = Math.max(i0, 0);
+      i1 = Math.min(i1, iMax);
+      j0 = Math.max(j0, 0);
+      j1 = Math.min(j1, jMax);
+    }
     for (let i = i0; i <= i1; i += 1) {
       for (let j = j0; j <= j1; j += 1) {
         const x = (i + 0.5) * cell;
@@ -1020,7 +1077,6 @@ function heightMap(solid: ManifoldSolid, cell: number, ox = 0, oy = 0) {
       }
     }
   }
-  return heights;
 }
 
 /**
