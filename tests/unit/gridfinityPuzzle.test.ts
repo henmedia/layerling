@@ -283,4 +283,32 @@ describe("gridfinity GridFlock puzzle settings", () => {
     // Saving keeps the sides as the geometry reads them.
     expect((await importLylProject(await save([{ ...shape, gridfinityPuzzleSides: ["top", "left"] } as unknown as WorkplaneShape]))).shapes[0].gridfinityPuzzleSides).toEqual(["left"]);
   });
+
+  it("builds the exact body of a plate with the puzzle at its box, the tabs in it, without a stretch (Discussion #2232)", () => {
+    // 168 + 1.19 on the right; 168 + 1.19 + 0.48 with the puzzle on every side.
+    for (const [sides, width, depth] of [[["right"], 169.19, 168], [ALL, 169.67, 169.67]] as const) {
+      const part = cadModifierGridfinityForShape(shapeOf(puzzled({ width: 168, depth: 168, gridfinityPuzzleSides: sides })))!;
+      expect(part, JSON.stringify(sides)).toMatchObject({ width, depth });
+      expect(part.transform, JSON.stringify(sides)).toBeUndefined();
+    }
+  });
+
+  it("builds the exact body of each piece of a plate split to fit the printer at the piece's box, without a stretch (Discussion #2232)", () => {
+    // 6 x 6 units on a 180 mm bed: four pieces, with tabs on some sides and fingers on others.
+    const shape = shapeOf({ width: 252, depth: 252, gridfinityPuzzle: true });
+    const pieces = gridfinityPlatePieces(shape, gridfinityPlateSplit(shape, { width: 180, depth: 180 })!, "Gridfinity", (() => { let n = 0; return () => `piece${(n += 1)}`; })(), () => []);
+    expect(pieces).toHaveLength(4);
+    for (const piece of pieces) {
+      const part = cadModifierGridfinityForShape(piece)!;
+      expect(part, JSON.stringify(piece.gridfinityPuzzleSides)).toMatchObject({ width: piece.width, depth: piece.depth });
+      // A piece stands away from the plate's middle, so its transform moves it; it must not scale it.
+      expect([0, 5, 10].map((i) => part.transform?.[i] ?? 1), JSON.stringify(piece.gridfinityPuzzleSides)).toEqual([1, 1, 1]);
+    }
+  });
+
+  it("builds a tray of a free size at that size, not rounded (Discussion #2232)", () => {
+    const tray = cadModifierGridfinityForShape(canonicalizeShape(shapeOf({ gridfinityType: "tray", width: 80.123, depth: 40.4567, height: 20 })))!;
+    expect(tray).toMatchObject({ width: 80.123, depth: 40.4567 });
+    expect(tray.transform).toBeUndefined();
+  });
 });

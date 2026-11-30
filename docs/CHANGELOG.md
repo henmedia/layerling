@@ -19,6 +19,10 @@ code still carries it - so a lower number further down is older, not newer.
 
 - **Frequent questions: a part that disappears when grouped (asked in the Facebook group):** New answer in every guide language: a group's holes cut every solid in it, so a part that belongs inside a hole is grouped in a second step.
 
+### Fixes
+
+- **Gridfinity: a baseplate with the GridFlock puzzle keeps its size in the exact body (Discussion #2232):** A plate's box takes in how far the puzzle's tabs and fingers reach past its sides, and the exact body was then stretched to that box as well: in it and in a STEP export, a split piece of 4 x 4 units with the puzzle on the right came out 170.378 mm wide instead of 169.180 mm, and two pieces that belong together were stretched by different amounts. The body now keeps its own size inside that box. A tray, or a baseplate fitted into an outline, of a free size such as 80.123 mm had its exact body rounded to 0.01 mm since the puzzle came in (PR #2061); it is built at its own size again. Tests in `gridfinityPuzzle.test.ts` and `cadGridfinityShape.e2e.ts`. Contributed by @mlugo-apx.
+
 ## 1.187.0
 
 ### Cut out
