@@ -79,7 +79,7 @@ import { plateCount, plateName, platesBounds, platesExtentX, platesExtentZ } fro
 import { GuideHelpLink } from "@/components/GuideHelpLink";
 import { heightWithFaceOnGrid, liftDeltaOnGrid, liftGeometryForFrame, type SelectionFrame } from "@/lib/liftGeometry";
 import { slideAxisForHandle, slideAxisVector } from "@/lib/slideArrows";
-import { projectThumbnailDimensions } from "@/lib/projectThumbnail";
+import { projectThumbnailDimensions, viewCanBePictured } from "@/lib/projectThumbnail";
 import { displayShapeName, libraryAssetCustomization, libraryAssetTurnX, makeShapeFromAsset, parseDroppedShapeAsset } from "@/lib/shapeCatalog";
 import { getPrinterPlay, withPrinterPlay } from "@/lib/printerPlay";
 import { planarFaceCentre } from "@/lib/faceCentre";
@@ -4033,6 +4033,12 @@ export function WorkplaneViewport({
     // in or out the work was done. The camera is put back at once; the screen is not shown in between.
     // With ids (a .lyl of only the selected objects) the picture shows just those: the others are left out for it.
     window.layerlingCaptureCanvasAsync = async (onlyIds?: readonly string[]) => {
+      // Behind the start page the editor stays mounted with display: none, and the view shrinks to one pixel. A picture
+      // taken then (the idle one, or the one on the way out after the start page was already shown) was that one pixel
+      // of background, and the card showed a plain grey area instead of the design (Discussion #2264). No picture is
+      // taken while the view is not on screen; the card keeps the one it had.
+      const canvas = state.renderer.domElement;
+      if (!viewCanBePictured(canvas.clientWidth, canvas.clientHeight, canvas.width, canvas.height) || state.renderer.getContext().isContextLost()) return "";
       const only = onlyIds?.length ? new Set(onlyIds) : null;
       // A tag shown from its Back is in the picture as it is.
       const turned = tagsShownTurnedNow();

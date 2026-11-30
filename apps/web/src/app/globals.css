@@ -821,6 +821,9 @@ button {
 .dashboard-shell {
   width: 100vw;
   height: 100vh;
+  /* The visible height (darkwingbreydin, forum 628399): 100vh on an iPad counts Safari's bars as page, so the end of the
+     scrolling page lay under them and the bin of the lowest design could not be reached in landscape. */
+  height: 100dvh;
   min-width: 320px;
   overflow: auto;
   background: #faf7f3;
@@ -960,6 +963,7 @@ button {
    the page six pixels too tall and put a scrollbar on content that fits. */
 .dashboard-layout {
   min-height: calc(100vh - var(--dashboard-topbar-height));
+  min-height: calc(100dvh - var(--dashboard-topbar-height));
 }
 
 .dashboard-main {

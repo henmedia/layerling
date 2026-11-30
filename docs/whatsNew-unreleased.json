@@ -96,5 +96,19 @@
       "de": "Ein Projekt im Projektordner von „box“ in „Box“ umzubenennen scheiterte auf Windows, macOS und Netzlaufwerken immer mit der Meldung, es werde gerade von jemand anderem geändert. Das geht jetzt.\n\nAußerdem:\n– Ein Entwurf, der gleich nach dem Verlassen des Editors gelöscht wurde, konnte beim nächsten Besuch wieder auf der Startseite stehen. Er bleibt jetzt gelöscht.\n– Gelenke, Flächenwerkzeug und Stützrippe blieben nach einem Fehler auf „arbeitet“ stehen. Sie melden den Fehler jetzt und lassen sich weiter benutzen.",
       "en": "Renaming a project in the project folder from \"box\" to \"Box\" always failed on Windows, macOS and network drives, saying it was being changed by someone else. That works now.\n\nAlso:\n– A design deleted right after leaving the editor could be back on the start page at the next visit. It stays deleted now.\n– Flexi joints, the Face tool and Support rib stayed on \"working\" after a failure. They now say what went wrong and can be used again."
     }
+  },
+  {
+    "topic": {
+      "de": "Behebungen",
+      "en": "Fixes"
+    },
+    "title": {
+      "de": "Startseite: keine grauen Vorschaubilder mehr",
+      "en": "Start page: no more grey design pictures"
+    },
+    "body": {
+      "de": "Manchmal zeigte die Karte eines Entwurfs nach dem Verlassen des Editors nur eine graue Fläche statt des Modells. Das Bild war in dem Moment aufgenommen worden, in dem der Editor schon verborgen war. Jetzt wird dann kein Bild aufgenommen, und die Karte behält ihr Bild. Eine schon graue Karte zeigt das Modell wieder, sobald der Entwurf einmal geöffnet und verlassen wird.",
+      "en": "Now and then a design's card showed only a grey area instead of the model after leaving the editor. The picture had been taken at a moment when the editor was already hidden. No picture is taken then any more, and the card keeps the one it had. A card that is grey already shows the model again once the design is opened and left."
+    }
   }
 ]
