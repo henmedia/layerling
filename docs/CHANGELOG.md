@@ -17,6 +17,10 @@ code still carries it - so a lower number further down is older, not newer.
 
 - **Frequent questions: a 3D mouse:** New answer in every guide language: what to do when a 3D mouse is not picked up or turns the wrong way: Connect 3D mouse in Chrome or Edge, or the mouse taken up as a game controller, and the directions to tick.
 
+### Guide
+
+- **Two new pictures:** chapter 5 shows the Split panel cutting a box into four pieces, chapter 8 a name tag turned over with the text on its back, in every language's chapter; and all pictures were taken again at the state after 1.185.0 (de, en, ar).
+
 ## 1.185.0
 
 ### Name tags
