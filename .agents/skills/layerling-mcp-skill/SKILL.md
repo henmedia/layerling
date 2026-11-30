@@ -138,7 +138,7 @@ Combining and cutting
 
 Body features
 - `list_edges`, `apply_edge_treatment`, `change_edge_treatment` - chamfer, fillet, chamfillet.
-- `hollow_object` (walls, stacking foot, dividers, Gridfinity floor), `make_lid` (plug, cap, screw (also with a flush base), bayonet, slide lid, hinges, latches, magnets), `list_faces` / `delete_faces`.
+- `hollow_object` (walls, stacking foot, dividers, a loose insert or, without dividers, a plain loose tray with `dividerInsert`, as a drawer with `insertKnob` and `insertKnobSize` in a box open at one side as well as the top, shelf ledges also with a side open instead of the top, Gridfinity floor), `make_lid` (plug, cap, screw (also with a flush base), bayonet, slide lid, hinges, latches, magnets), `list_faces` / `delete_faces`.
 - `push_face` (pull a face out or pocket it), `perforate_face` (hole patterns), `thread_insert` (heat-set insert hole), `magnet_pocket`, `make_cable_channel`.
 - `paint` (multicolour regions), `texture_surface` (grip and decorative reliefs, a map's contour lines or terraces, siding for model buildings), `wrap_around_cylinder` (logo or text onto a cup).
 - `support_rib` (hold a part printed tilted), `stencil_bridges`, `cookie_cutter`, `flexi_joints` (flexi links), `make_mold` (mould or die from a master).

@@ -187,7 +187,7 @@ export const MESSAGES_PT_BR: Partial<Record<MessageKey, string>> = {
   "welcome.step4Body": "Chanfro e arredondamento funcionam nas arestas em que você clica. Quando terminar, mande para o fatiador como STL ou 3MF, ou para o CAD como STEP.",
   "welcome.moreTitle": "O que mais dá para fazer",
   "welcome.moreHollowTitle": "Vazar",
-  "welcome.moreHollowBody": "sólidos com parede uniforme, abertos nos lados que você escolher (em cima, embaixo, frente, trás, esquerda, direita, também combinados) ou totalmente fechados - com arestas internas arredondadas ou vivas.",
+  "welcome.moreHollowBody": "sólidos com parede uniforme, abertos nos lados que você escolher (em cima, embaixo, frente, trás, esquerda, direita, também combinados) ou totalmente fechados - com arestas internas arredondadas ou vivas. Também uma bandeja solta para retirar, uma gaveta com puxador quando a frente também está aberta e apoios de prateleira para caixas abertas na frente.",
   "welcome.moreDeleteFaceTitle": "Excluir face",
   "welcome.moreDeleteFaceBody": "clique nas faces de um arredondamento, de um furo ou de um ressalto e exclua-as - as faces ao redor crescem para fechar o vão, e o sólido continua exato para mais arredondamentos e para a exportação STEP.",
   "welcome.moreSplitTitle": "Dividir",

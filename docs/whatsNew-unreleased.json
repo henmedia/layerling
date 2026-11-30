@@ -9,8 +9,8 @@
       "en": "A loose tray to lift out"
     },
     "body": {
-      "de": "Beim Aushöhlen einer Kiste ohne Trennstege gibt es jetzt den Schalter „Lose Schale ohne Trennstege“. Nach „Anwenden“ liegt eine passende Schale mit eigenem Boden und eigener Wand neben der Kiste, um das Spiel kleiner als der Innenraum. Die Höhe der Schale kannst du selbst einstellen.\n\nHat die Kiste eine Regalauflage, steht die Schale darauf, und darunter bleibt Platz. Änderst du die Kiste, passt sich die Schale an.",
-      "en": "When you hollow a box without dividers there is now a switch “Loose tray without dividers”. After Apply a matching tray with a floor and a wall of its own lies beside the box, smaller than the inside by the play. You can set the tray's height.\n\nIn a box with a shelf ledge the tray rests on it, with room below. When you change the box, the tray follows."
+      "de": "Beim Aushöhlen einer Kiste ohne Trennstege gibt es jetzt den Schalter „Lose Schale ohne Trennstege“. Nach „Aushöhlen“ liegt eine passende Schale mit eigenem Boden und eigener Wand neben der Kiste, um das Spiel kleiner als der Innenraum. Die Höhe der Schale kannst du selbst einstellen.\n\nHat die Kiste eine Regalauflage, steht die Schale darauf, und darunter bleibt Platz. Änderst du die Kiste, passt sich die Schale an.",
+      "en": "When you hollow a box without dividers there is now a switch “Loose tray without dividers”. After Hollow a matching tray with a floor and a wall of its own lies beside the box, smaller than the inside by the play. You can set the tray's height.\n\nIn a box with a shelf ledge the tray rests on it, with room below. When you change the box, the tray follows."
     },
     "guide": {
       "section": "hollowing"
@@ -77,8 +77,8 @@
       "en": "Save asks before writing over a changed file"
     },
     "body": {
-      "de": "Liegt deine Projektdatei in einem Ordner, der mit der Cloud abgeglichen wird, kannst du an einem zweiten Rechner weiterarbeiten. Wurde die Datei dort geändert, überschreibt Speichern sie jetzt nicht mehr stillschweigend: Eine Meldung sagt es und bleibt stehen, bis du antwortest. Mit „Trotzdem überschreiben“ speicherst du doch, mit „Speichern unter“ behältst du beide Fassungen. Das gilt für Chrome und Edge.",
-      "en": "If your project file lies in a folder synced to the cloud, you can go on working on a second computer. If the file was changed there, Save no longer writes over it without a word: a message says so and stays until you answer it. “Overwrite anyway” saves after all, and Save as keeps both. This is for Chrome and Edge."
+      "de": "Liegt deine Projektdatei in einem Ordner, der mit der Cloud abgeglichen wird, kannst du an einem zweiten Rechner weiterarbeiten. Wurde die Datei dort geändert, überschreibt Speichern sie jetzt nicht mehr stillschweigend: Eine Meldung sagt es und bleibt stehen, bis du antwortest. Mit „Trotzdem überschreiben“ speicherst du doch, mit „Exportieren“ und „Speichern unter …“ behältst du beide Fassungen. Das gilt für Chrome und Edge.",
+      "en": "If your project file lies in a folder synced to the cloud, you can go on working on a second computer. If the file was changed there, Save no longer writes over it without a word: a message says so and stays until you answer it. “Overwrite anyway” saves after all, and Export, then Save as, keeps both. This is for Chrome and Edge."
     },
     "guide": {
       "section": "fileBackups"
@@ -94,8 +94,8 @@
       "en": "Mold: the check after a change almost 3 times faster"
     },
     "body": {
-      "de": "Änderst du im Fenster „Gussform & Prägestempel“ eine Einstellung wie Wandstärke oder Passstifte, ist die Live-Prüfung jetzt fast 3-mal schneller fertig: bei 124.000 Dreiecken in 0,65 statt 1,8 Sekunden. Nur die erste Prüfung dauert wie bisher. Am Ergebnis ändert sich nichts.",
-      "en": "Change a setting in the Mold & die window, such as the wall or the keys, and the live check is now done almost 3 times faster: 0.65 instead of 1.8 seconds at 124,000 triangles. Only the first check takes as long as before. The results are the same."
+      "de": "Änderst du im Fenster „Gussform & Prägestempel“ eine Einstellung wie „Wand“ oder „Kegelgröße“, ist die Live-Prüfung jetzt fast 3-mal schneller fertig: bei 124.000 Dreiecken in 0,65 statt 1,8 Sekunden. Nur die erste Prüfung dauert wie bisher. Am Ergebnis ändert sich nichts.",
+      "en": "Change a setting in the Mold & die window, such as Wall or Key size, and the live check is now done almost 3 times faster: 0.65 instead of 1.8 seconds at 124,000 triangles. Only the first check takes as long as before. The results are the same."
     }
   }
 ]

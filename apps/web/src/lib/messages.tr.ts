@@ -156,7 +156,7 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "welcome.step4Body": "Pah ve yuvarlatma tıkladığın kenarlarda çalışır. Bitince dilimleyiciye STL veya 3MF, CAD programına STEP olarak gönder.",
   "welcome.moreTitle": "layerling'in yapabildiği başka şeyler",
   "welcome.moreHollowTitle": "İçini boşalt",
-  "welcome.moreHollowBody": "gövdeleri eşit et kalınlığıyla; istediğin taraflardan açık (üst, alt, ön, arka, sol, sağ, birlikte de) veya tamamen kapalı - iç kenarlar yuvarlak veya keskin.",
+  "welcome.moreHollowBody": "gövdeleri eşit et kalınlığıyla; istediğin taraflardan açık (üst, alt, ön, arka, sol, sağ, birlikte de) veya tamamen kapalı - iç kenarlar yuvarlak veya keskin. Ayrıca çıkarılabilen bir tepsi, ön yüz de açıksa topuzlu bir çekmece ve önü açık kutular için raf destekleri.",
   "welcome.moreDeleteFaceTitle": "Yüzey sil",
   "welcome.moreDeleteFaceBody": "bir yuvarlatmanın, deliğin veya çıkıntının yüzeylerine tıklayıp sil - çevredeki yüzeyler boşluğu kapatacak şekilde uzar ve gövde başka yuvarlatmalar ve STEP dışa aktarımı için tam kalır.",
   "welcome.moreSplitTitle": "Böl",
