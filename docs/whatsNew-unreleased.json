@@ -29,6 +29,20 @@
   },
   {
     "topic": {
+      "de": "Schneller und sparsamer",
+      "en": "Faster and lighter"
+    },
+    "title": {
+      "de": "Messen im Schnitt 40-mal schneller, und Speicher wird früher frei",
+      "en": "Measuring in the section view 40 times faster, and memory is given back sooner"
+    },
+    "body": {
+      "de": "– Messen in der Schnittansicht: jeder Schritt der Schnittebene ist rund 40-mal schneller (0,02 statt 0,87 Sekunden bei einem Entwurf mit 120.000 Dreiecken), weil die Körper nicht mehr bei jedem Schritt neu berechnet werden.\n– Die 3D-Ansicht gibt ihren Grafikspeicher sofort frei, wenn du in die Skizze wechselst oder einen anderen Entwurf öffnest.\n– Gruppieren, Schneiden und Teilen halten ihre Netze nicht mehr bis zum Schließen des Editors im Speicher fest.\n– Lineal und Referenzbild geben beim Ändern, etwa am Deckkraft-Regler, ihre alten Materialien frei.",
+      "en": "– Measuring in the section view: every step of the section plane is about 40 times faster (0.02 instead of 0.87 seconds for a design of 120,000 triangles), as the bodies are no longer worked out again at each step.\n– The 3D view gives its graphics memory back at once when you switch to the sketcher or open another design.\n– Grouping, cutting and splitting no longer keep their meshes in memory until the editor is closed.\n– The ruler and a reference image let go of their old materials when they change, for example at the opacity slider."
+    }
+  },
+  {
+    "topic": {
       "de": "Sprachen",
       "en": "Languages"
     },
@@ -53,6 +67,20 @@
     "body": {
       "de": "Brach eine Oberflächentextur nach zwei Minuten ab, rechnete sie im Hintergrund weiter. Jede weitere Textur wartete dahinter und brach ebenfalls ab, bis die Seite neu geladen wurde. Jetzt wird die hängende Berechnung beendet, und die nächste Textur startet sofort.\n\nAußerdem konnten Druckprüfung und Gussform in seltenen Fällen eine dünne Wand oder einen Hinterschnitt übersehen. Das ist behoben.",
       "en": "When a surface texture gave up after two minutes, it went on working in the background. Every later texture waited behind it and gave up as well, until the page was loaded again. The stuck one is ended now, and the next texture starts at once.\n\nAlso, the print check and the mold could in rare cases miss a thin wall or an undercut. That is fixed."
+    }
+  },
+  {
+    "topic": {
+      "de": "Behebungen",
+      "en": "Fixes"
+    },
+    "title": {
+      "de": "Projektordner: Groß- und Kleinschreibung eines Namens lässt sich ändern",
+      "en": "Project folder: the spelling of a name can be changed"
+    },
+    "body": {
+      "de": "Ein Projekt im Projektordner von „box“ in „Box“ umzubenennen scheiterte auf Windows, macOS und Netzlaufwerken immer mit der Meldung, es werde gerade von jemand anderem geändert. Das geht jetzt.\n\nAußerdem:\n– Ein Entwurf, der gleich nach dem Verlassen des Editors gelöscht wurde, konnte beim nächsten Besuch wieder auf der Startseite stehen. Er bleibt jetzt gelöscht.\n– Gelenke, Flächenwerkzeug und Stützrippe blieben nach einem Fehler auf „arbeitet“ stehen. Sie melden den Fehler jetzt und lassen sich weiter benutzen.",
+      "en": "Renaming a project in the project folder from \"box\" to \"Box\" always failed on Windows, macOS and network drives, saying it was being changed by someone else. That works now.\n\nAlso:\n– A design deleted right after leaving the editor could be back on the start page at the next visit. It stays deleted now.\n– Flexi joints, the Face tool and Support rib stayed on \"working\" after a failure. They now say what went wrong and can be used again."
     }
   }
 ]

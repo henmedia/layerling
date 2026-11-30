@@ -116,6 +116,52 @@ describe("renaming the file of a shared project", () => {
     expect(await fs.readFile(path.join(sharedProjectsRoot, "Alt.lyl"), "utf8")).toBe("mine");
   });
 
+  /** Whether this folder's file system finds "a" under "A" too (Windows, macOS, a network share), or minds case (Linux). */
+  async function ignoresCase() {
+    await fs.writeFile(path.join(sharedProjectsRoot, "case-probe"), "");
+    const found = await fs.stat(path.join(sharedProjectsRoot, "CASE-PROBE")).then(() => true, () => false);
+    await fs.unlink(path.join(sharedProjectsRoot, "case-probe"));
+    return found;
+  }
+
+  it("changes only the spelling of the name, and takes the picture along", async () => {
+    // Where case is ignored the file itself was "in the way", and so was its own lock: always 409.
+    const project = await createSharedProject("box.lyl", "the bytes");
+    await createThumbnail(project.fileName, project.revision);
+
+    const response = await POST(renameRequest(project.fileName, "Box", project.revision));
+
+    expect(response.status).toBe(200);
+    const payload = await response.json() as { project: { fileName: string; revision: string; thumbnailUrl?: string }; renamedFrom: string };
+    expect(payload.project.fileName).toBe("Box.lyl");
+    expect(payload.renamedFrom).toBe("box.lyl");
+    // By the folder's own listing: on a file system that ignores case, both spellings would be found.
+    const files = await fs.readdir(sharedProjectsRoot);
+    expect(files).toContain("Box.lyl");
+    expect(files).not.toContain("box.lyl");
+    expect(files.filter((name) => name.endsWith(".lock"))).toEqual([]);
+    expect(await fs.readFile(path.join(sharedProjectsRoot, "Box.lyl"), "utf8")).toBe("the bytes");
+    expect(payload.project.thumbnailUrl).toBeTruthy();
+    expect(await fs.readdir(path.join(sharedProjectsRoot, THUMBNAILS_DIRECTORY))).toEqual([`Box.lyl.${payload.project.revision}.png`]);
+    expect((await listProject("Box.lyl")).revision).toBe(payload.project.revision);
+  });
+
+  it("does not overwrite a second file that differs only in spelling, where the file system minds case", async () => {
+    if (await ignoresCase()) {
+      // No such second file can exist here; the test above covers this file system.
+      return;
+    }
+    const project = await createSharedProject("box.lyl", "mine");
+    await createSharedProject("Box.lyl", "somebody else's work");
+
+    const response = await POST(renameRequest(project.fileName, "Box", project.revision));
+
+    expect(response.status).toBe(409);
+    expect(await fs.readFile(path.join(sharedProjectsRoot, "Box.lyl"), "utf8")).toBe("somebody else's work");
+    expect(await fs.readFile(path.join(sharedProjectsRoot, "box.lyl"), "utf8")).toBe("mine");
+    expect((await fs.readdir(sharedProjectsRoot)).filter((name) => name.endsWith(".lock"))).toEqual([]);
+  });
+
   it("refuses the name the project already has", async () => {
     const project = await createSharedProject("Alt.lyl");
 

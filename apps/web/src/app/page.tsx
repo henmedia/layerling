@@ -79,7 +79,7 @@ import {
 } from "@/lib/placementWorkplane";
 import { dedupeProjectAssets } from "@/lib/projectAssets";
 import { formatFileSize } from "@/lib/formatFileSize";
-import { hydrateProjectShapeState, idleStoredProjectIds, nextProjectRevision, reconcileLoadedProjectShapeCacheEntry, type ImportedMeshResource } from "@/lib/projectShapePersistence";
+import { hydrateProjectShapeState, idleStoredProjectIds, nextProjectRevision, reconcileLoadedProjectShapeCacheEntry, settledProjectSaves, type ImportedMeshResource } from "@/lib/projectShapePersistence";
 import { ToolbarHistoryIcon, ToolbarImportIcon } from "@/components/toolbarIcons";
 import { writeDesignView, writeSavedViews } from "@/lib/designView";
 import { writeSelectionSets } from "@/lib/selectionSets";
@@ -3080,11 +3080,14 @@ export default function Home() {
     deleted.forEach((project) => {
       const projectId = project.id;
       if (!STATIC_EXPORT_BUILD) {
-        void fetch(`/api/project-thumbnail?projectId=${encodeURIComponent(projectId)}`, { method: "DELETE" });
+        void fetch(`/api/project-thumbnail?projectId=${encodeURIComponent(projectId)}`, { method: "DELETE" }).catch(() => undefined);
       }
       knownDesignThumbnails.delete(projectId);
       void deleteDesignThumbnail(projectId);
-      void deleteProjectShapes(projectId)
+      // The last save on the way out may still be writing; removing first would let it bring the design back, and
+      // the next visit would find it as a design without a card and put it on the start page again.
+      void settledProjectSaves(projectShapeSaveQueuesRef.current, projectId)
+        .then(() => deleteProjectShapes(projectId))
         .then(() => deleteHiddenCopies(project, remainingIds))
         .catch(() => {
           setDashboardNotice(t("notice.projectShapesDeleteFailed"));

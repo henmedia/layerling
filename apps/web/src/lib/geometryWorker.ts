@@ -53,6 +53,11 @@ type Pending = {
   task: GeometryTask;
   /** Told how far the task got, when it says so. */
   progress?: (fraction: number) => void;
+  /**
+   * Stops listening to the caller's signal. The editor hands one signal to every task of a visit, so a listener
+   * left on it kept each finished task's arguments - the meshes it worked on - until the editor closed.
+   */
+  stopListening?: () => void;
 };
 
 let worker: Worker | null = null;
@@ -82,6 +87,7 @@ function settle(requestId: number) {
   const entry = pending.get(requestId);
   if (!entry) return null;
   clearTimeout(entry.timer);
+  entry.stopListening?.();
   pending.delete(requestId);
   notifyBusy();
   return entry;
@@ -214,14 +220,15 @@ async function runGeometryTask<T>(task: GeometryTask, args: unknown, fallback: (
         reject(error instanceof Error ? error : new Error(String(error)));
       }
     }, GEOMETRY_WORKER_TIMEOUT_MS);
-    pending.set(requestId, { resolve: resolve as (value: unknown) => void, reject, fallback, timer, sharedLists: packed.lists, quiet, task, ...(progress ? { progress } : {}) });
-    notifyBusy();
-    signal?.addEventListener("abort", () => {
+    const onAbort = () => {
       if (!settle(requestId)) return;
       // Nothing else waits on it: stop the work instead of letting it run on. A task that keeps something in the
       // worker for the next one (`finishCalledOff`: the mesh the simplify panel reads once) runs to its end instead.
       if (pending.size === 0 && !finishCalledOff) dropWorker(false);
-    }, { once: true });
+    };
+    pending.set(requestId, { resolve: resolve as (value: unknown) => void, reject, fallback, timer, sharedLists: packed.lists, quiet, task, ...(progress ? { progress } : {}), ...(signal ? { stopListening: () => signal.removeEventListener("abort", onAbort) } : {}) });
+    notifyBusy();
+    signal?.addEventListener("abort", onAbort, { once: true });
     try {
       ready.postMessage(request, packedTransfer(packed));
     } catch {

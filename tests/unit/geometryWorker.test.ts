@@ -253,6 +253,41 @@ describe("geometry worker on the page's side", () => {
     expect(FakeWorker.instances[0].terminated).toBe(true);
   });
 
+  it("stops listening to the editor's signal once a task has answered, so it does not keep the task's meshes", async () => {
+    const { buildGroupedShapeOffThread } = await load();
+    // The editor hands the same signal to every task of a visit and calls it off only as it closes.
+    const controller = new AbortController();
+    const listening = new Set<unknown>();
+    const add = controller.signal.addEventListener.bind(controller.signal);
+    const remove = controller.signal.removeEventListener.bind(controller.signal);
+    controller.signal.addEventListener = ((type: string, listener: EventListener, options?: AddEventListenerOptions) => {
+      listening.add(listener);
+      add(type, listener, options);
+    }) as typeof controller.signal.addEventListener;
+    controller.signal.removeEventListener = ((type: string, listener: EventListener) => {
+      listening.delete(listener);
+      remove(type, listener);
+    }) as typeof controller.signal.removeEventListener;
+    const first = buildGroupedShapeOffThread(solidAndHole, 1000, controller.signal);
+    const worker = FakeWorker.instances[0];
+    worker.hello();
+    await flush();
+    expect(listening.size).toBe(1);
+    worker.answer(worker.posted[0].requestId, { group: { id: "first" } });
+    await first;
+    expect(listening.size).toBe(0);
+    for (let round = 1; round <= 3; round += 1) {
+      const next = buildGroupedShapeOffThread(solidAndHole, 1000, controller.signal);
+      await flush();
+      worker.answer(worker.posted[round].requestId, { group: { id: `round-${round}` } });
+      await next;
+    }
+    expect(listening.size).toBe(0);
+    // Calling the signal off afterwards finds nothing to stop: the warm worker stays.
+    controller.abort();
+    expect(worker.terminated).toBe(false);
+  });
+
   it("calls off a request: no answer, and the worker stops working on it", async () => {
     const { buildGroupedShapeOffThread, subscribeGeometryBusy } = await load();
     const busy: boolean[] = [];

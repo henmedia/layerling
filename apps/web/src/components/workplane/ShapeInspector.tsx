@@ -5861,7 +5861,7 @@ export function ShapeInspector({
   // Where X and Y measure from (#973): the middle of the body, or its left and front edges, as the angle ruler's
   // corner does. Z is its bottom either way. Kept in this browser with the cards.
   const [positionAtEdge, setPositionAtEdge] = useInspectorCard("positionAtEdge", false);
-  const edges = positionAtEdge && positionOpen ? meshAabb(shape) : null;
+  const edges = useMemo(() => (positionAtEdge && positionOpen ? meshAabb(shape) : null), [positionAtEdge, positionOpen, shape]);
   const shownPositionProperties = edges
     ? positionProperties.map((property): RangePropertyConfig => {
         if (property.id === "positionX") {

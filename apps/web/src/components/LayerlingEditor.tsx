@@ -9339,11 +9339,12 @@ export function LayerlingEditor({
       if (shape.groupOperation === "bundle") throw new Error("A bundle is not one body; group it (layerling_group_objects) first");
     }
     if (part.id === host.id) throw new Error("The part and the body to cut must be two different objects");
+    // Taken before the part is grown: the body to cut may change while that runs, too.
+    const sourceFingerprint = projectShapesFingerprint(shapesRef.current);
+    const sourceProjectId = projectInfoRef.current.projectId;
     const hole = clearance > 0.0001
       ? await offsetShape(part, clearance, false, "round", true)
       : withHoleMode(cloneWorkplaneShapeTreeWithFreshIds(part, "cutout"), true);
-    const sourceFingerprint = projectShapesFingerprint(shapesRef.current);
-    const sourceProjectId = projectInfoRef.current.projectId;
     const result = await buildGroupedShapeOffThread([host, hole], workspaceSettingsRef.current.booleanTriangleLimit, geometryAbortRef.current?.signal);
     if (projectInfoRef.current.projectId !== sourceProjectId || projectShapesFingerprint(shapesRef.current) !== sourceFingerprint) {
       throw new Error(t("status.cutOutChanged"));
@@ -9573,6 +9574,11 @@ export function LayerlingEditor({
     }, targets).then((result) => {
       if (result.ok) setFlexiTool(null);
       else setFlexiTool((current) => current ? { ...current, busy: false, error: result.message } : current);
+    }).catch((error: unknown) => {
+      // A build that threw (the worker, the kernel): the panel would stay busy for good, and held by the selection.
+      const message = localizedError(error instanceof Error ? error.message : String(error));
+      setNotice(message, true);
+      setFlexiTool((current) => current ? { ...current, busy: false, error: message } : current);
     });
   }, [flexiTool, makeFlexi]);
 
@@ -10755,18 +10761,21 @@ export function LayerlingEditor({
       edgeTreatmentHistory: undefined,
     });
     const placed = [...shapesRef.current, lid];
+    const sourceProjectId = projectInfoRef.current.projectId;
+    // Undone or another design opened while it was hollowed: there is no lid to put the result into.
+    const lidStillThere = () => projectInfoRef.current.projectId === sourceProjectId && shapesRef.current.some((candidate) => candidate.id === lid.id);
     commitShapes(placed, lid.id);
     setShellTool((current) => current ? { ...current, busy: true, error: null } : current);
     // A preview still at work comes back first: the CAD worker holds one body at a time.
     void shellPreviewRunnerRef.current.settled()
       .then(() => shellShape(lid, wall, "top", shellTool.edges, lid, undefined, { stack }))
       .then((made) => {
-        commitShapes(shapesRef.current.map((candidate) => candidate.id === lid.id ? made : candidate), made.id, t("status.shelled", { size: Number(wall.toFixed(2)) }));
+        if (lidStillThere()) commitShapes(shapesRef.current.map((candidate) => candidate.id === lid.id ? made : candidate), made.id, t("status.shelled", { size: Number(wall.toFixed(2)) }));
         setShellTool(null);
       })
       .catch((error: unknown) => {
         const message = error instanceof Error ? localizedError(error.message) : String(error);
-        commitShapes(shapesRef.current.filter((candidate) => candidate.id !== lid.id), target.id);
+        if (lidStillThere()) commitShapes(shapesRef.current.filter((candidate) => candidate.id !== lid.id), shapesRef.current.some((candidate) => candidate.id === target.id) ? target.id : null);
         setShellTool((current) => current ? { ...current, busy: false, error: message } : current);
       });
   }, [commitShapes, selectedShape, selectedShapes.length, shellShape, shellTool]);
@@ -12853,7 +12862,14 @@ export function LayerlingEditor({
       commitShapes([...shapesRef.current, body], body.id, createdMessage);
       return;
     }
-    const result = await buildGroupedShapeOffThread([source, body], workspaceSettingsRef.current.booleanTriangleLimit, geometryAbortRef.current?.signal);
+    let result: Awaited<ReturnType<typeof buildGroupedShapeOffThread>>;
+    try {
+      result = await buildGroupedShapeOffThread([source, body], workspaceSettingsRef.current.booleanTriangleLimit, geometryAbortRef.current?.signal);
+    } catch (error) {
+      setFaceTool((current) => (current ? { ...current, busy: false } : current));
+      setNotice(t("status.faceToolFailed", { message: localizedError(error instanceof Error ? error.message : String(error)) }), true);
+      return;
+    }
     if (projectInfoRef.current.projectId !== sourceProjectId || projectShapesFingerprint(shapesRef.current) !== sourceFingerprint) {
       setFaceTool(null);
       setNotice(t("status.groupChanged"));
@@ -13011,8 +13027,24 @@ export function LayerlingEditor({
     const source = shapesRef.current.find((shape) => shape.id === tool.sourceId);
     if (!source) return;
     setSupportRibTool({ ...tool, busy: true });
-    const runtime = await getManifoldRuntime();
-    const built = buildSupportRib(runtime, tool.face, tool.settings, source);
+    const sourceFingerprint = projectShapesFingerprint(shapesRef.current);
+    const sourceProjectId = projectInfoRef.current.projectId;
+    let built: ReturnType<typeof buildSupportRib>;
+    try {
+      const runtime = await getManifoldRuntime();
+      built = buildSupportRib(runtime, tool.face, tool.settings, source);
+    } catch {
+      // The kernel did not load or threw: the panel would stay busy for good.
+      setSupportRibTool((current) => (current ? { ...current, busy: false } : current));
+      setNotice(t("supportRib.reason.failed"), true);
+      return;
+    }
+    if (projectInfoRef.current.projectId !== sourceProjectId || projectShapesFingerprint(shapesRef.current) !== sourceFingerprint) {
+      // The design changed while the kernel loaded: the rib belongs to the body as it was.
+      setSupportRibTool(null);
+      setNotice(t("status.groupChanged"));
+      return;
+    }
     if (!built.ok) {
       setSupportRibTool((current) => (current ? { ...current, busy: false } : current));
       setNotice(t(`supportRib.reason.${built.reason}`));
@@ -15922,12 +15954,12 @@ export function LayerlingEditor({
 
   /** Die Umrisse des Schnitts fuer das Messen - dieselben Koerper wie beim SVG. */
   const sectionContours = useCallback(async (axis: SectionPlaneAxis, offset: number, frame: SectionFrame | null = null) => {
-    const { visible } = visibleExportShapes(shapesRef.current);
-    const { solids, meshes: cut, cut: wasCut } = await exportBodiesWithLooseHoles(visible);
+    // The bodies the section view keeps for as long as the design stays as it is: building them again for every
+    // step of the plane's slider cut the loose holes and joined the colours anew each time.
+    const { solids, meshes } = await sectionMeshes();
     if (solids.length === 0) return [];
-    const { meshes } = await colorSeparatedExportMeshes(solids, cut, wasCut);
     return meshes.flatMap((mesh) => sliceMeshContours(sectionMeshInFrame(mesh, frame), axis, offset));
-  }, []);
+  }, [sectionMeshes]);
 
   const exportSectionSvg = useCallback(async (axis: SectionPlaneAxis, offset: number, frame: SectionFrame | null = null) => {
     setNotice(t("status.buildingSectionSvg"), true);

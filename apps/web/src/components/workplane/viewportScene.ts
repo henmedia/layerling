@@ -2,7 +2,7 @@
 
 import { sectionPointFromFrame, sectionPointToFrame, type SectionPlaneSettings } from "@/lib/sectionView";
 import * as THREE from "three";
-import { watchCachedGeometries } from "@/lib/cachedGeometryRelease";
+import { unwatchCachedGeometries, watchCachedGeometries } from "@/lib/cachedGeometryRelease";
 import { installSafariBufferUploads } from "@/lib/safariBufferUploads";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { cameraButtonsFor, leftButtonCameraAction } from "@/lib/cameraMouseButtons";
@@ -1533,4 +1533,22 @@ export function syncSplitPlane(state: ThreeState | null, plane: ModelSplitPlane 
   }
   state.splitLayer.visible = true;
   state.needsRender = true;
+}
+
+/**
+ * The view is going: whatever still hangs on the scene is disposed of, and the renderer gives its WebGL context back.
+ *
+ * The layers are emptied by the view itself; this takes the rest - marks, guides and highlights that were hung on the
+ * scene directly - so their shared materials and geometries are counted as free again. Without forceContextLoss the
+ * browser keeps the context, and all it holds on the graphics card, until the canvas is collected some time later; a
+ * view is made anew for every visit to the sketcher and for every design opened.
+ */
+export function disposeViewportScene(scene: THREE.Object3D, renderer: Pick<THREE.WebGLRenderer, "dispose" | "forceContextLoss">) {
+  [...scene.children].forEach((child) => {
+    scene.remove(child);
+    disposeObject(child);
+  });
+  unwatchCachedGeometries(scene);
+  renderer.dispose();
+  renderer.forceContextLoss();
 }

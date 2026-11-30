@@ -1523,10 +1523,29 @@ function handle_rename_file(string $root, string $folder, string $requestedName)
     if ($expectedRevision !== $currentRevision) {
         fail('The shared project changed after you loaded it. Refresh the shared projects list and try again.', 409, ['currentRevision' => $currentRevision]);
     }
-    // Locked before it is asked for, so a save under the new name cannot slip in between.
-    acquire_lock($newPath);
-    if (regular_file_stat($newPath) !== null || is_dir($newPath)) {
-        fail('A project of that name is already in this folder', 409);
+    // Only the spelling changes ("box" to "Box"): a file system that ignores
+    // case finds the file itself under the new name, and its lock under the new
+    // name's lock, and answered "being changed by someone else" every time. One
+    // that minds case may hold a second file of exactly that name, which
+    // rename() would overwrite without a word - so the folder's own listing
+    // decides, not the question whether the name is found.
+    $sameFile = false;
+    $sameNameInOtherCase = function_exists('mb_strtolower')
+        ? mb_strtolower($newFileName, 'UTF-8') === mb_strtolower($fileName, 'UTF-8')
+        : strcasecmp($newFileName, $fileName) === 0;
+    if ($sameNameInOtherCase) {
+        if (in_array($newFileName, scandir($folder) ?: [], true)) {
+            fail('A project of that name is already in this folder', 409);
+        }
+        // Not listed, yet found: the name is this very file, and the lock held on it covers it.
+        $sameFile = file_exists($newPath);
+    }
+    if (!$sameFile) {
+        // Locked before it is asked for, so a save under the new name cannot slip in between.
+        acquire_lock($newPath);
+        if (regular_file_stat($newPath) !== null || is_dir($newPath)) {
+            fail('A project of that name is already in this folder', 409);
+        }
     }
     if (!@rename($filePath, $newPath)) {
         fail('The project could not be renamed', 500);
