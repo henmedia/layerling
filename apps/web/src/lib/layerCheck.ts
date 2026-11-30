@@ -1,4 +1,4 @@
-import type { CrossSection, ManifoldToplevel, Mat4 } from "manifold-3d";
+import type { CrossSection, ManifoldToplevel, Mat4, Rect } from "manifold-3d";
 import type { ClearanceBox, ClearanceVec3 } from "@/lib/clearanceCheck";
 import { clearanceSourceShapes } from "@/lib/clearanceCheck";
 import { disposeManifold, shapeToManifoldSolid } from "@/lib/editorBooleans";
@@ -360,10 +360,21 @@ export function checkLayersOfSolid(
       if ((raw.layer - run.from) % stride === 0 || run.regions.length < 4) run.regions.push(region);
     };
     let islandsHere: CrossSection[] = [];
+    // The box of each island of this layer, read once when the first place asks which island it lies on.
+    let islandBoxes: Rect[] | null = null;
     const rawOf = (kind: FindingKind, level: FindingLevel, layer: number, section: CrossSection, area: number, value: number, unit: FindingUnit): Raw => {
       const polygons = flatten(section);
       const b = section.bounds();
-      const group = islandsHere.length > 1 ? islandsHere.findIndex((island) => keep(island.intersect(section)).area() > area * 0.5) : 0;
+      let group = 0;
+      if (islandsHere.length > 1) {
+        const boxes = (islandBoxes ??= islandsHere.map((island) => island.bounds()));
+        group = islandsHere.findIndex((island, at) => {
+          // An island whose box lies apart from the place has nothing in common with it: no cut needed to know that.
+          const box = boxes[at];
+          if (box.min[0] > b.max[0] || box.max[0] < b.min[0] || box.min[1] > b.max[1] || box.max[1] < b.min[1]) return false;
+          return keep(island.intersect(section)).area() > area * 0.5;
+        });
+      }
       return { kind, level, layer, area, value, unit, rect: [b.min[0], b.min[1], b.max[0], b.max[1]], polygons, centroid: centroidOf(polygons), group };
     };
 
@@ -378,6 +389,7 @@ export function checkLayersOfSolid(
       const area = section.area();
       const islands = area > 0 ? section.decompose().map(keep) : [];
       islandsHere = islands;
+      islandBoxes = null;
       result.layers.push({ number: layer, bottom: index * layerHeight, top: Math.min(top, layer * layerHeight), areaMm2: area, islands: islands.length });
       result.outlines.push(area > 0 ? flatten(keep(section.simplify(0.01))) : []);
 
@@ -389,37 +401,43 @@ export function checkLayersOfSolid(
           const reach = below ? keep(below.offset(hintReach, "Round", 2, 32)) : null;
           const loose = reach ? keep(section.subtract(reach)) : section;
           if (loose.area() >= options.minArea) {
+            // The box of the layer below, read once when the first place of this layer needs it.
+            let belowBox: Rect | null = null;
             for (const place of loose.decompose().map(keep)) {
               const placeArea = place.area();
               if (placeArea < options.minArea) continue;
-              // How far it reaches out from what is under it: grown until the place is covered.
-              let d = hintReach;
-              let touching = false;
-              if (below) {
-                const b = place.bounds();
-                let hi = hintReach + Math.hypot(b.max[0] - b.min[0], b.max[1] - b.min[1]) + 1;
-                let lo = hintReach;
-                for (let step = 0; step < 10; step += 1) {
-                  const mid = (lo + hi) / 2;
-                  const rest = keep(place.subtract(keep(below.offset(mid, "Round", 2, 32))));
-                  if (rest.area() > 1e-4) lo = mid;
-                  else hi = mid;
-                }
-                d = hi;
-                const rim = keep(keep(place.offset(0.05, "Round", 2, 16)).subtract(place));
-                touching = keep(rim.intersect(reach!)).area() > 1e-5;
-              }
               // The lowest layer of a floating part: the floating finding says it already.
               if (!below && index === lowestLayer) continue;
-              const angle = Math.min(90, (Math.atan2(d, layerHeight) * 180) / Math.PI);
-              if (!below || !touching) {
+              // Its rim, and how much of that lies on what is under it: none, and it begins in the air.
+              const rim = below ? keep(keep(place.offset(0.05, "Round", 2, 16)).subtract(place)) : null;
+              const held = rim ? keep(rim.intersect(reach!)) : null;
+              if (!below || !rim || !held || !(held.area() > 1e-5)) {
                 report(rawOf("unsupported", "problem", layer, place, placeArea, 90, "deg"));
                 continue;
               }
+              // How far it reaches out from what is under it: grown until the place is covered.
+              const b = place.bounds();
+              let hi = hintReach + Math.hypot(b.max[0] - b.min[0], b.max[1] - b.min[1]) + 1;
+              let lo = hintReach;
+              // Only what lies within the furthest growth of the place can come to cover it, so the layer below is cut
+              // to a box that far around the place (and a little more: the cut sides grow outwards, away from it)
+              // and only that is grown. A box that takes in the whole layer below cuts nothing.
+              const far = hi + 0.5;
+              belowBox ??= below.bounds();
+              const within = b.min[0] - far <= belowBox.min[0] && b.min[1] - far <= belowBox.min[1] && b.max[0] + far >= belowBox.max[0] && b.max[1] + far >= belowBox.max[1];
+              const near = within ? below : keep(below.intersect(keep(runtime.CrossSection.ofPolygons([[
+                [b.min[0] - far, b.min[1] - far], [b.max[0] + far, b.min[1] - far], [b.max[0] + far, b.max[1] + far], [b.min[0] - far, b.max[1] + far],
+              ]]))));
+              for (let step = 0; step < 10; step += 1) {
+                const mid = (lo + hi) / 2;
+                const rest = keep(place.subtract(keep(near.offset(mid, "Round", 2, 32))));
+                if (rest.area() > 1e-4) lo = mid;
+                else hi = mid;
+              }
+              const d = hi;
+              const angle = Math.min(90, (Math.atan2(d, layerHeight) * 180) / Math.PI);
               if (d >= flatReach) {
                 // Flat: held on two sides or round its rim is a bridge, else a ledge in the air.
-                const rim = keep(keep(place.offset(0.05, "Round", 2, 16)).subtract(place));
-                const held = keep(rim.intersect(reach!));
                 const contacts = held.decompose().map(keep).filter((piece) => piece.area() > 1e-5).length;
                 const share = held.area() / Math.max(1e-9, rim.area());
                 if (contacts >= 2 || share >= BRIDGE_RIM_SHARE) {

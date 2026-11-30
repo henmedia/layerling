@@ -57,6 +57,20 @@
   },
   {
     "topic": {
+      "de": "Schneller und sparsamer",
+      "en": "Faster and lighter"
+    },
+    "title": {
+      "de": "Prägeform, SVG-Import und Schichtprüfung: 2- bis 11-mal schneller",
+      "en": "Relief die, SVG import and layer check: 2 to 11 times faster"
+    },
+    "body": {
+      "de": "Sieben weitere Stellen, an denen einzelne Rechenschritte lange dauerten. Am Ergebnis ändert sich nichts.\n\n– Gussform, Prägeform als Relief: bei dickem Material 4- bis 5-mal schneller (1,1 statt 5,3 Sekunden bei 5 mm, 1,0 statt 2,3 Sekunden bei 3 mm).\n– Schichtprüfung einer vollen Platte: 4- bis 11-mal schneller (0,5 statt 4,8 Sekunden bei 36 Teilen).\n– SVG-Import: eine Platte mit 400 Löchern ist 2- bis 3-mal schneller da (0,4 statt 1,1 bis 1,3 Sekunden), eine Schraffur aus 6.000 Einzelstrichen 40-mal schneller.\n– DXF und Schnitt als Skizze: lange Bögen etwa 30-mal schneller (0,01 statt 0,4 Sekunden bei 2.000 Ecken), und leicht unruhige gerade Stücke bremsen nicht mehr.\n– Kleine Löcher und Splitterspalten schließen (vor dem Verrechnen, nach Verrunden und Aushöhlen): 4- bis 9-mal schneller (0,07 statt 0,39 Sekunden bei 200.000 Dreiecken).\n– Vase mit gezeichnetem oder vieleckigem Querschnitt: etwa ein Drittel schneller gebaut (87 statt 125 Millisekunden).\n– Skizze auf einer Arbeitsebene: Körper, die die Ebene nicht schneidet, kosten kaum noch Zeit.",
+      "en": "Seven more places where single steps of the work took long. The results are the same.\n\n– Mold, die as a relief: 4 to 5 times faster with thick material (1.1 instead of 5.3 seconds at 5 mm, 1.0 instead of 2.3 seconds at 3 mm).\n– Layer check of a full plate: 4 to 11 times faster (0.5 instead of 4.8 seconds with 36 parts).\n– SVG import: a plate with 400 holes is there 2 to 3 times faster (0.4 instead of 1.1 to 1.3 seconds), a hatching of 6,000 single strokes 40 times faster.\n– DXF and Section as sketch: long arcs about 30 times faster (0.01 instead of 0.4 seconds at 2,000 corners), and slightly wobbly straight stretches no longer slow it down.\n– Closing small holes and sliver gaps (before booleans, after fillets and hollowing): 4 to 9 times faster (0.07 instead of 0.39 seconds at 200,000 triangles).\n– Vase with a drawn or polygon section: built about a third faster (87 instead of 125 milliseconds).\n– Sketch on a workplane: bodies the plane does not cut cost hardly any time."
+    }
+  },
+  {
+    "topic": {
       "de": "Sprachen",
       "en": "Languages"
     },

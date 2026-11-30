@@ -197,12 +197,22 @@ export function placementWorkplaneQuaternion(workplane: PlacementWorkplane) {
 }
 
 export function placementWorkplaneCoordinates(workplane: PlacementWorkplane, worldPoint: PlacementPoint) {
-  const relative = vector(worldPoint).sub(vector(workplane.origin));
+  // In plain numbers: this runs for every corner of every body when a sketch opens.
+  const { origin, xAxis, normal, zAxis } = workplane;
+  const dx = worldPoint.x - origin.x;
+  const dy = worldPoint.y - origin.y;
+  const dz = worldPoint.z - origin.z;
   return {
-    x: relative.dot(vector(workplane.xAxis)),
-    y: relative.dot(vector(workplane.normal)),
-    z: relative.dot(vector(workplane.zAxis)),
+    x: dx * xAxis.x + dy * xAxis.y + dz * xAxis.z,
+    y: dx * normal.x + dy * normal.y + dz * normal.z,
+    z: dx * zAxis.x + dy * zAxis.y + dz * zAxis.z,
   };
+}
+
+/** How far a point lies above the workplane: the `y` of `placementWorkplaneCoordinates`, alone. */
+export function placementWorkplaneHeight(workplane: PlacementWorkplane, x: number, y: number, z: number) {
+  const { origin, normal } = workplane;
+  return (x - origin.x) * normal.x + (y - origin.y) * normal.y + (z - origin.z) * normal.z;
 }
 
 /** A view tilted less than this towards the workplane sees it edge-on (#1744), as the sine of the angle. */
