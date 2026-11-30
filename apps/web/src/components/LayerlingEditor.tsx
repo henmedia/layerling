@@ -44,7 +44,7 @@ import { shellInsertForShapes, shellInsertLaid } from "@/lib/shellInsertShapes";
 import { SHELL_INSERT_LID_ROOM } from "@/lib/shellInsert";
 import { LID_DEFAULTS, groupedWithMagnets, lidTargetsWithoutCorners, lidHingedBefore, lidPanelAsk, lidPreviewParts, type LidPreviewPart, lidLabelHoles, lidLabelsFit, lidLabelsMoved, lidDefaults, lidNeckFit, lidNeckFitPatch, lidStandardThread, magnetPocketDepth, normalizeLidOptions, type LidOptions, type LidThreadStandard } from "@/lib/lidTool";
 import { boltSplitFits, boltSplitStatus, type BoltSplitOptions } from "@/lib/boltSplit";
-import { MOLD_CAST_MATERIAL_DATA, MOLD_DEFAULTS, moldOpeningAngles, moldOpeningAt, moldOpeningVector, moldPouredMaterial, normalizeMoldOpenings, normalizeMoldOptions, type MoldAnalysis, type MoldFigures, type MoldOpeningKind, type MoldOptions } from "@/lib/moldTool";
+import { MOLD_CAST_MATERIAL_DATA, MOLD_DEFAULTS, MOLD_SHEET_OPTIONS, moldOpeningAngles, moldOpeningAt, moldOpeningVector, moldPouredMaterial, moldSheetForOptions, normalizeMoldOpenings, normalizeMoldOptions, type MoldAnalysis, type MoldFigures, type MoldOpeningKind, type MoldOptions } from "@/lib/moldTool";
 import { readMoldSettings, writeMoldSettings } from "@/lib/moldSettings";
 import type { MoldOpeningPick, MoldPreview } from "./workplane/MoldPreviewOverlay";
 import { FIT_TEST_CLEARANCES, getPrinterPlay, MAX_PRINTER_PLAY, MIN_PRINTER_PLAY, normalizePrinterPlay, PRINTER_PLAY_SETTINGS, printerPlayPrinter, printerPlaySource, printerPlayStart, setPrinterPlay, setPrinterPlayPrinter, withPrinterPlay } from "@/lib/printerPlay";
@@ -327,7 +327,7 @@ import type { AlignAxis, AlignHandleStatus, AlignSpread, AlignTarget, EdgeTreatm
 import { type MeshData, type Cuboid, type ShapeUpdatePatch, type ManifoldSolid, MIN_SHAPE_DIMENSION, resetManifoldRuntime, cleanModelDimension, getManifoldRuntime, meshForShape, forEachShapeWorldPoint, importedMeshWorldPositions, meshReachAlong, formatTriangleCount, boundsForShapes, boundsForCuboids, meshAabb, boundsForPositions, quantizedPointKey, sameShapeApartFromPlacement } from "@/lib/editorMeshCore";
 import { meshPartCount, meshPartCountOfPositions } from "@/lib/meshPartCount";
 import { splitBoltOffThread } from "@/lib/geometryWorker";
-import { buildGroupedShapeOffThread, exportSolidVolumeOffThread, callOffFaceRead, faceReadInWorker, createFaceReadKeeper, faceReadPositionsOffThread, simplifyTrianglePositionsOffThread, splitShapesByPlaneOffThread, previewSplitConnectorsOffThread, previewStretchOffThread, articulateShapesOffThread, lidForShapesOffThread, lidPreviewOffThread, meshExportFileOffThread, lidTopOffThread, lidRoomsOffThread, checkClearanceOffThread, checkPrintOffThread, moldForShapesOffThread, analyseMoldOffThread, checkLayersOffThread, subscribeGeometryBusy, warmGeometryWorker } from "@/lib/geometryWorker";
+import { buildGroupedShapeOffThread, exportSolidVolumeOffThread, callOffFaceRead, faceReadInWorker, createFaceReadKeeper, faceReadPositionsOffThread, simplifyTrianglePositionsOffThread, splitShapesByPlaneOffThread, previewSplitConnectorsOffThread, previewStretchOffThread, articulateShapesOffThread, lidForShapesOffThread, lidPreviewOffThread, meshExportFileOffThread, lidTopOffThread, lidRoomsOffThread, checkClearanceOffThread, checkPrintOffThread, moldForShapesOffThread, analyseMoldOffThread, forgetMoldMasterOffThread, checkLayersOffThread, subscribeGeometryBusy, warmGeometryWorker } from "@/lib/geometryWorker";
 import { roundedAlignedValue } from "@/lib/alignRounding";
 import { buildSketchLoftFromSelection, canSketchLoft } from "@/lib/sketchLoft";
 import { alignBounds, sizeAlignmentState, sizedShapesForSelection } from "@/lib/alignSize";
@@ -10255,8 +10255,9 @@ export function LayerlingEditor({
   }, [makeMold, moldTool]);
 
   // The live check of a mold (every kind but the die): a moment after the last change, off the page; a newer change calls the older off.
+  // The settings of the mixing sheet change nothing of the mold and start no check: the sheet is worked out below.
   const moldCheckKey = moldTool && moldTool.kind !== "die"
-    ? JSON.stringify({ ...moldTool, busy: undefined, error: undefined, analysis: undefined, figures: undefined, analysing: undefined, replaceGroup: undefined, regenerateOf: undefined, output: undefined, openingKind: undefined, pendingOpenings: undefined })
+    ? JSON.stringify({ ...moldTool, ...Object.fromEntries(MOLD_SHEET_OPTIONS.map((option) => [option, undefined])), busy: undefined, error: undefined, analysis: undefined, figures: undefined, analysing: undefined, replaceGroup: undefined, regenerateOf: undefined, output: undefined, openingKind: undefined, pendingOpenings: undefined })
     : null;
   useEffect(() => {
     if (!moldCheckKey) return;
@@ -10281,6 +10282,14 @@ export function LayerlingEditor({
       controller.abort();
     };
   }, [moldCheckKey]);
+  // The worker keeps the master's solid between two checks; it lets it go when the panel closes.
+  const moldToolOpen = Boolean(moldTool);
+  useEffect(() => moldToolOpen ? forgetMoldMasterOffThread : undefined, [moldToolOpen]);
+  // The last check's figures with the mixing sheet and the weight of the settings as they are now.
+  const moldSheet = useMemo(
+    () => moldTool ? moldSheetForOptions(moldTool.figures, moldTool.kind === "twoPart" || moldTool.kind === "halves" ? moldTool.analysis : null, moldTool) : null,
+    [moldTool?.figures, moldTool?.analysis, moldTool?.kind, moldTool?.castMaterial, moldTool?.moldMaterial, moldTool?.density, moldTool?.allowance, moldTool?.mixA, moldTool?.mixB, moldTool?.price],
+  );
   // With a free direction the arrow follows the settings at once (the drag handle), the rest the analysis when it comes.
   const moldFree = moldTool?.kind === "twoPart" && moldTool.direction === "free";
   const moldPreview = useMemo<MoldPreview | null>(() => {
@@ -23923,8 +23932,8 @@ export function LayerlingEditor({
           workspace={workspaceSettings}
           busy={moldTool.busy}
           error={moldTool.error}
-          analysis={moldTool.kind === "twoPart" || moldTool.kind === "halves" ? moldTool.analysis ?? null : null}
-          figures={moldTool.figures ?? null}
+          analysis={moldSheet?.analysis ?? null}
+          figures={moldSheet?.figures ?? null}
           analysing={Boolean(moldTool.analysing)}
           regenerateOf={moldTool.regenerateOf ?? null}
           openingKind={moldTool.openingKind ?? "sprue"}

@@ -595,6 +595,29 @@ type FaceRating = {
 };
 
 /**
+ * The ratings of one master, kept from one live check to the next (Discussion #2232): rating a direction casts two
+ * rays per triangle and is more than half of a two-part mold's check, yet it depends on nothing but the master, the
+ * direction, the parting asked for and the draft limit. A wall, a key or a sprue that changes finds its ratings here.
+ * Whoever holds the memo empties it when the master changes.
+ */
+export type MoldRatingMemo = Map<string, FaceRating>;
+
+/** A rating holds nine numbers per triangle: the three directions, a free one, and one more of each are kept, the least lately used go. */
+const MOLD_RATING_MEMO_SIZE = 8;
+
+/** The rating under `key` from the memo, or worked out and kept there; without a memo it is worked out each time. */
+function rememberedRating(memo: MoldRatingMemo | undefined, key: string, rate: () => FaceRating): FaceRating {
+  if (!memo) return rate();
+  const known = memo.get(key);
+  const rating = known ?? rate();
+  // Set again, a rating that was asked for is the last to go.
+  memo.delete(key);
+  memo.set(key, rating);
+  while (memo.size > MOLD_RATING_MEMO_SIZE) memo.delete(memo.keys().next().value as string);
+  return rating;
+}
+
+/**
  * How a master (turned so the opening points up, z) comes out of its two halves. A face is free in the lower half when
  * it does not face up and nothing of the master lies straight below it (the half is pulled down), free in the upper half
  * when it does not face down and nothing lies straight above it: the sign of its normal alone would miss a face hidden
@@ -1533,7 +1556,7 @@ function topMiddle(solid: ManifoldSolid) {
  * The mold or die for `body` (in the scene's frame, y up). The parts come back in the scene's frame, laid out beside the
  * body on the workplane as they print; the body itself is not changed.
  */
-export function moldForSolid(runtime: ManifoldToplevel, body: ManifoldSolid, given: MoldOptions, layout = true): MoldResult {
+export function moldForSolid(runtime: ManifoldToplevel, body: ManifoldSolid, given: MoldOptions, layout = true, memo?: MoldRatingMemo): MoldResult {
   const created: { delete?: () => void }[] = [];
   const handed = new Set<unknown>();
   try {
@@ -1570,13 +1593,19 @@ export function moldForSolid(runtime: ManifoldToplevel, body: ManifoldSolid, giv
 
     // The band round the cavity of a two-part mold: the wall, and room for the keys.
     const sideMargin = Math.max(options.wall, options.keys ? options.keySize + 4 : 0);
+    // What a rating is kept under in the memo: the direction (a free one with its angles) and what else it depends on.
+    const turnKey = (candidate: MoldAxis) => candidate === "free" ? `free|${options.openTilt}|${options.openTurn}` : candidate;
+    const sidesKey = (candidate: MoldAxis) => `sides|${turnKey(candidate)}|${sideMargin}`;
     /** Every direction rated, and the one asked for or the best: for a mold in two halves, in four parts, or two cases. */
     const rateDirections = (free: boolean, four: boolean) => {
       const parting0 = options.autoParting ? null : options.parting;
       const candidates: MoldAxis[] = free ? [...MOLD_AXES, "free"] : [...MOLD_AXES];
       const rated = candidates.map((candidate) => {
         const oriented = keep(created, master.transform(openingFrame(candidate, options).to));
-        return { axis: candidate, oriented, faces: four ? rateSides(oriented, candidate, sideMargin) : rateFaces(runtime, oriented, candidate, parting0, options.draftLimit, created) };
+        const faces = four
+          ? rememberedRating(memo, sidesKey(candidate), () => rateSides(oriented, candidate, sideMargin))
+          : rememberedRating(memo, `faces|${turnKey(candidate)}|${parting0}|${options.draftLimit}`, () => rateFaces(runtime, oriented, candidate, parting0, options.draftLimit, created));
+        return { axis: candidate, oriented, faces };
       });
       const best = rated.filter((entry) => entry.axis !== "free").sort((a, b) => {
         const ua = a.faces.rating.undercutMm2;
@@ -2085,7 +2114,7 @@ export function moldForSolid(runtime: ManifoldToplevel, body: ManifoldSolid, giv
       // Two halves that would stick: how four parts would do, if clearly better.
       let fourParts: MoldAnalysis["fourParts"];
       if (!four && moldUndercutLevel(options.castMaterial, chosen.faces.rating.undercutPercent, chosen.faces.rating.undercutMm2) === "problem") {
-        const tried = MOLD_AXES.map((candidate) => rateSides(rated.find((entry) => entry.axis === candidate)!.oriented, candidate, sideMargin).rating).sort((a, b) => a.undercutMm2 - b.undercutMm2)[0];
+        const tried = MOLD_AXES.map((candidate) => rememberedRating(memo, sidesKey(candidate), () => rateSides(rated.find((entry) => entry.axis === candidate)!.oriented, candidate, sideMargin)).rating).sort((a, b) => a.undercutMm2 - b.undercutMm2)[0];
         if (tried.undercutMm2 < chosen.faces.rating.undercutMm2 * 0.5) fourParts = { axis: tried.axis, undercutPercent: tried.undercutPercent };
       }
       poured = volume + sprueVolume;
@@ -2452,6 +2481,19 @@ function moldFigures(result: Extract<MoldResult, { parts: unknown }>): MoldFigur
 export type MoldFigures = { volume: number; mix: MoldMix | null; saved?: number; outer?: [number, number, number]; warnings: MoldWarning[]; rimCut?: number };
 export type MoldAnalysisResult = { analysis: MoldAnalysis | null; notes: string[]; figures?: MoldFigures | null } | { analysis: null; error: string };
 
+/** The live check of a master's solid: the mold made as it would be, of which only the analysis and the figures come back. */
+function analyseMoldOfMaster(runtime: ManifoldToplevel, master: ManifoldSolid, options: MoldOptions, created: ManifoldSolid[], memo?: MoldRatingMemo): MoldAnalysisResult {
+  if (options.kind === "die") return { analysis: null, notes: [] };
+  const result = moldForSolid(runtime, master, { ...options, output: "assembled" }, false, memo);
+  if ("error" in result) return { analysis: null, error: moldErrorMessage(result.error, result.message) };
+  created.push(...result.parts.map((part) => part.solid));
+  return {
+    analysis: result.analysis ?? null,
+    notes: result.warnings.map((warning) => moldWarningText(warning, result.ownOpenings?.missed, result.rimCut)),
+    figures: moldFigures(result),
+  };
+}
+
 /**
  * What a mold of the selected master would be like, for the panel while its settings change: for a two-part mold and
  * the two cases the directions rated, the undercut and draft faces, the parting face, the high points and vents and the
@@ -2466,22 +2508,70 @@ export async function analyseMoldForShapes(targets: readonly WorkplaneShape[], g
     const runtime = await getManifoldRuntime();
     const master = masterOf(runtime, targets, created);
     if (!master) return { analysis: null, error: moldErrorMessage("notClosed") };
-    const options = normalizeMoldOptions(given);
-    if (options.kind === "die") return { analysis: null, notes: [] };
-    const result = moldForSolid(runtime, master, { ...options, output: "assembled" }, false);
-    if ("error" in result) return { analysis: null, error: moldErrorMessage(result.error, result.message) };
-    created.push(...result.parts.map((part) => part.solid));
-    return {
-      analysis: result.analysis ?? null,
-      notes: result.warnings.map((warning) => moldWarningText(warning, result.ownOpenings?.missed, result.rimCut)),
-      figures: moldFigures(result),
-    };
+    return analyseMoldOfMaster(runtime, master, normalizeMoldOptions(given), created);
   } catch (error) {
     return { analysis: null, error: moldErrorMessage("kernel", error instanceof Error ? error.message : String(error ?? "")) };
   } finally {
     Array.from(new Set(created)).forEach((value) => value.delete?.());
   }
 }
+
+/** The master the geometry worker keeps for the mold panel's live check: its solid, and the ratings of its directions. */
+let keptMoldMaster: { key: number; master: ManifoldSolid; memo: MoldRatingMemo } | null = null;
+
+/**
+ * analyseMoldForShapes for the panel, where the same master is checked after every change of a setting (Discussion
+ * #2232): the master's solid is built once and kept under `key` with the ratings of its directions, and the next check
+ * comes without the shapes. Before, each check read the shapes again, joined them and rated every direction anew.
+ * `targets` come with a new key; without them and without the master kept (the worker started anew), it says so.
+ */
+export async function analyseKeptMoldMaster(key: number, targets: readonly WorkplaneShape[] | undefined, given: MoldOptions): Promise<MoldAnalysisResult | { missing: true }> {
+  const created: ManifoldSolid[] = [];
+  try {
+    const runtime = await getManifoldRuntime();
+    if (keptMoldMaster?.key !== key) {
+      if (!targets) return { missing: true };
+      forgetMoldMaster();
+      if (!targets.some((shape) => !shape.hole && !isNonSolidShape(shape))) return { analysis: null, error: t("mold.error.needsBody") };
+      const parts: ManifoldSolid[] = [];
+      const master = masterOf(runtime, targets, parts);
+      // The bodies the master was joined from are not needed again; the master itself stays.
+      Array.from(new Set(parts)).filter((part) => part !== master).forEach((part) => part.delete?.());
+      if (!master) return { analysis: null, error: moldErrorMessage("notClosed") };
+      keptMoldMaster = { key, master, memo: new Map() };
+    }
+    return analyseMoldOfMaster(runtime, keptMoldMaster.master, normalizeMoldOptions(given), created, keptMoldMaster.memo);
+  } catch (error) {
+    return { analysis: null, error: moldErrorMessage("kernel", error instanceof Error ? error.message : String(error ?? "")) };
+  } finally {
+    Array.from(new Set(created)).forEach((value) => value.delete?.());
+  }
+}
+
+/** The master kept for the panel is let go (the panel closed, or another master is checked). */
+export function forgetMoldMaster() {
+  keptMoldMaster?.master.delete?.();
+  keptMoldMaster = null;
+}
+
+/**
+ * The figures and the analysis of the last check with the mixing sheet and the weight of the settings as they are now.
+ * The density, the allowance, the mixing ratio and the price change nothing of the mold, so the panel works them out
+ * itself instead of having the mold checked again (Discussion #2232).
+ */
+export function moldSheetForOptions<A extends Pick<MoldAnalysis, "volume" | "weightG">>(
+  figures: MoldFigures | null | undefined, analysis: A | null | undefined, options: Pick<MoldOptions, "kind" | "castMaterial" | "moldMaterial" | "density" | "allowance" | "mixA" | "mixB" | "price">,
+): { figures: MoldFigures | null; analysis: A | null } {
+  // The sheet holds the volume with the allowance it was made with: taken off again, it is what is poured.
+  const mix = figures?.mix ? moldMix(figures.mix.volume / (1 + figures.mix.allowance / 100), options) : null;
+  return {
+    figures: figures ? { ...figures, mix } : null,
+    analysis: analysis ? { ...analysis, weightG: analysis.volume * options.density } : null,
+  };
+}
+
+/** The settings that change the mixing sheet and the cast's weight, and nothing of the mold. */
+export const MOLD_SHEET_OPTIONS = ["density", "allowance", "mixA", "mixB", "price"] as const satisfies readonly (keyof MoldOptions)[];
 
 /** The mold or die for the selected shapes, as new bodies beside them; the shapes stay as they are. */
 export async function moldForShapes(targets: readonly WorkplaneShape[], given: MoldOptions): Promise<MoldShapeResult> {
