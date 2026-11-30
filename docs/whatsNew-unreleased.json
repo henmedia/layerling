@@ -90,12 +90,12 @@
       "en": "Faster and lighter"
     },
     "title": {
-      "de": "Gussform: die Prüfung nach einer Änderung fast 3-mal schneller",
-      "en": "Mold: the check after a change almost 3 times faster"
+      "de": "Lochmuster, Schablonenstege und mehr: schneller fertig",
+      "en": "Hole patterns, stencil bridges and more: done sooner"
     },
     "body": {
-      "de": "Änderst du im Fenster „Gussform & Prägestempel“ eine Einstellung wie „Wand“ oder „Kegelgröße“, ist die Live-Prüfung jetzt fast 3-mal schneller fertig: bei 124.000 Dreiecken in 0,65 statt 1,8 Sekunden. Nur die erste Prüfung dauert wie bisher. Am Ergebnis ändert sich nichts.",
-      "en": "Change a setting in the Mold & die window, such as Wall or Key size, and the live check is now done almost 3 times faster: 0.65 instead of 1.8 seconds at 124,000 triangles. Only the first check takes as long as before. The results are the same."
+      "de": "Einige Rechenschritte sind schneller geworden, am Ergebnis ändert sich nichts. Das betrifft einzelne Werkzeuge, nicht layerling insgesamt:\n\n– Lochmuster: rund 60-mal schneller, 969 Bohrungen in 0,01 statt 0,5 Sekunden, bei jeder Zahl, die du änderst.\n– Schablonenstege: bei einer Textzeile 3-mal schneller (0,04 statt 0,12 Sekunden).\n– Ausstecher: die Stege 8-mal schneller (0,09 statt 0,74 Sekunden bei einem feinen Umriss).\n– Oberflächentextur: „Flächen wählen“ 3-mal schneller (0,26 statt 0,8 Sekunden bei 350.000 Dreiecken).\n– Gussform: die Live-Prüfung nach einer Änderung fast 3-mal schneller (0,65 statt 1,8 Sekunden bei 124.000 Dreiecken).\n\nEtwas schneller sind auch Vasen mit Relief, die Verbinder beim Teilen, das Heben und Flachlegen großer importierter Körper und das Malen.",
+      "en": "Some steps of the work are faster now, with the same results. This is about single tools, not layerling as a whole:\n\n– Hole pattern: about 60 times faster, 969 holes in 0.01 instead of 0.5 seconds, at every number you change.\n– Stencil bridges: 3 times faster for a line of text (0.04 instead of 0.12 seconds).\n– Cookie cutter: the bars 8 times faster (0.09 instead of 0.74 seconds for a fine outline).\n– Surface texture: Choose faces 3 times faster (0.26 instead of 0.8 seconds at 350,000 triangles).\n– Mold: the live check after a change almost 3 times faster (0.65 instead of 1.8 seconds at 124,000 triangles).\n\nA little faster too: vases with a relief, the connectors of a split, lifting and laying flat large imported bodies, and painting."
     }
   },
   {
@@ -130,6 +130,20 @@
     },
     "guide": {
       "section": "cutOut"
+    }
+  },
+  {
+    "topic": {
+      "de": "Behoben",
+      "en": "Fixed"
+    },
+    "title": {
+      "de": "Gespiegelter Kegel im STEP, gespiegelte 3MF und weitere Fehler",
+      "en": "A mirrored cone in STEP, mirrored 3MF and other fixes"
+    },
+    "body": {
+      "de": "– STEP-Export: Ein senkrecht gespiegelter Kegel steht nicht mehr auf dem Kopf.\n– 3MF-Import: Ein gespiegelt eingesetztes Teil kommt nicht mehr umgestülpt herein.\n– Gruppen aus älteren Entwürfen behalten die Farben ihrer Teile.\n– Text mit Zeichenabstand zeigt japanische und chinesische Zeichen statt „?“.\n– Speichern auf dem Server: Eine Änderung kurz vor dem Wechsel zur Startseite geht nicht mehr verloren, und das Vorschaubild stammt immer vom richtigen Entwurf.\n– Runde Zahnstange ohne Haarlinien an den Stirnflächen, Blattfeder in einem zu kleinen Kasten, Schlitz und Sechskant im Flügel- und Sternkopf einer Schraube.",
+      "en": "– STEP export: a cone mirrored top to bottom no longer comes out upside down.\n– 3MF import: a part placed mirrored no longer comes in inside out.\n– Groups from older designs keep their parts' colours.\n– Text with letter spacing shows Japanese and Chinese characters instead of “?”.\n– Saving to the server: a change made just before going to the start page is no longer lost, and the preview picture is always the right design's.\n– A round rack without hairlines on its ends, a flat spring in a box too small for it, the slot and the hexagon in a screw's wing or star knob head."
     }
   }
 ]
