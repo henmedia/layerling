@@ -406,7 +406,7 @@ export const MESSAGES_HE: Partial<Record<MessageKey, string>> = {
   "installHint.firefoxWindows": "ב-Firefox: הסמל „הוספת לשונית לשורת המשימות” בצד שורת הכתובת (לא בחלון פרטי).",
   "installHint.firefox": "Firefox לא יכול להתקין כאן אפליקציות – layerling עדיין נפתח בכרטיסייה גם בלי אינטרנט.",
   "welcome.moreLanguagesTitle": "השפה שלך",
-  "welcome.moreLanguagesBody": "התוכנה והמדריך שלה מדברים אנגלית, גרמנית ועוד 19 שפות; רשימת השפות נמצאת בפינה העליונה הימנית, ובהגדרות בדף הפתיחה.",
+  "welcome.moreLanguagesBody": "התוכנה והמדריך שלה מדברים אנגלית, גרמנית ועוד 20 שפות; רשימת השפות נמצאת בפינה העליונה הימנית, ובהגדרות בדף הפתיחה.",
   "welcome.moreOfflineTitle": "עובד בלי אינטרנט",
   "welcome.moreOfflineBody": "אחרי הביקור הראשון layerling נפתח גם בלי אינטרנט - אפשר להתקין אותו כמו תוכנה רגילה, והעיצובים נשארים במחשב שלך.",
   "welcome.moreAiTitle": "בנייה עם בינה מלאכותית",
