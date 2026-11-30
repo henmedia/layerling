@@ -9598,7 +9598,7 @@ export function LayerlingEditor({
     const key = projectShapesFingerprint([{ ...body, id: "box", name: "box" }]);
     const kept = dividedTwinsRef.current.get(key);
     if (kept) return kept;
-    const { insert: _insert, insertPlay: _insertPlay, scoops: _scoops, scoopRadius: _scoopRadius, pockets: _pockets, pocketFill: _pocketFill, ...fixed } = dividers;
+    const { insert: _insert, insertPlay: _insertPlay, insertKnob: _insertKnob, insertKnobSize: _insertKnobSize, scoops: _scoops, scoopRadius: _scoopRadius, pockets: _pockets, pocketFill: _pocketFill, ...fixed } = dividers;
     const made = rehollow(body, null, {
       amount: feature.amount, openings: feature.openings ?? "top", edges: feature.shellEdges ?? "round",
       extras: {
@@ -9644,6 +9644,8 @@ export function LayerlingEditor({
           play: dividers.insertPlay, name: t(plain ? "shell.trayName" : "shell.insertName", { name: displayShapeName(body) }), ...(standing.groupedShapes?.length ? { also: standing } : {}),
           // A tray stands as high as the dividers would, and rests on the lowest shelf ledge, whose top is that high over the floor.
           ...(plain ? { plain: true, height: dividers.height, seat: feature?.shellShelf ? feature.shellShelfHeight ?? DEFAULT_SHELL_SHELF_HEIGHT : 0 } : {}),
+          // A tray in a box open at one side as well is pulled out there by its knob or grip bar (Discussion #2221).
+          ...(plain && dividers.insertKnob ? { knob: dividers.insertKnob, knobSize: dividers.insertKnobSize } : {}),
           // Its own wall as thick as the dividers, ending below the lip of the box's lid: an ordinary lip's room, or a deeper one's.
           wall: dividers.thickness ?? SHELL_DIVIDER_THICKNESS,
           lidRoom: Math.max(SHELL_INSERT_LID_ROOM, ...shapes.filter((shape) => shape.lidFor?.body === body.id).map((lid) => {
@@ -9653,7 +9655,7 @@ export function LayerlingEditor({
         })
         : { error: "kernel" as const };
       if ("error" in made) {
-        insertFailed = t(made.error === "notOpen" ? "shell.insertError.notOpen" : made.error === "noDividers" ? "shell.insertError.noDividers" : made.error === "tooSmall" ? (plain ? "shell.insertError.trayTooSmall" : "shell.insertError.tooSmall") : "shell.insertError.kernel");
+        insertFailed = t(made.error === "notOpen" ? "shell.insertError.notOpen" : made.error === "noDividers" ? "shell.insertError.noDividers" : made.error === "tooSmall" ? (plain ? "shell.insertError.trayTooSmall" : "shell.insertError.tooSmall") : made.error === "knobClosed" ? "shell.insertError.knobClosed" : made.error === "knobNoRoom" ? "shell.insertError.knobNoRoom" : "shell.insertError.kernel");
       } else {
         const box = boundsForShapes([standing]);
         const fresh = shellInsertLaid(made.insert, box);
@@ -10603,7 +10605,7 @@ export function LayerlingEditor({
       const insert = tool.dividers?.insert ? tool.dividers : null;
       const shown = insert
         ? (() => {
-          const { insert: _insert, insertPlay: _insertPlay, scoops: _scoops, scoopRadius: _scoopRadius, pockets: _pockets, pocketFill: _pocketFill, ...fixed } = insert;
+          const { insert: _insert, insertPlay: _insertPlay, insertKnob: _insertKnob, insertKnobSize: _insertKnobSize, scoops: _scoops, scoopRadius: _scoopRadius, pockets: _pockets, pocketFill: _pocketFill, ...fixed } = insert;
           return { ...tool, dividers: fixed };
         })()
         : tool;
@@ -19168,7 +19170,7 @@ export function LayerlingEditor({
         const edges: ShellEdges = params.edges === "sharp" ? "sharp" : "round";
         const stack = typeof params.stack === "number" && params.stack > 0 ? clampShellStackHeight(params.stack) : 0;
         const grid = normalizeShellGrid({ cells: params.gridCells, fit: params.gridFit === true, magnets: params.gridMagnets === true, screws: params.gridScrews === true });
-        const dividers = normalizeShellDividers({ x: params.dividersX, z: params.dividersZ, height: params.dividerHeight, thickness: params.dividerThickness, ...(params.dividerWalls !== undefined ? { manual: true, walls: shellSettingsList(params.dividerWalls) } : {}), ...(params.scoops !== undefined ? { scoops: shellSettingsList(params.scoops), scoopRadius: params.scoopRadius } : {}), ...(params.pockets !== undefined ? { pockets: shellSettingsList(params.pockets), pocketFill: params.pocketFill } : {}), ...(params.dividerInsert === true ? { insert: true, insertPlay: params.insertPlay } : {}) });
+        const dividers = normalizeShellDividers({ x: params.dividersX, z: params.dividersZ, height: params.dividerHeight, thickness: params.dividerThickness, ...(params.dividerWalls !== undefined ? { manual: true, walls: shellSettingsList(params.dividerWalls) } : {}), ...(params.scoops !== undefined ? { scoops: shellSettingsList(params.scoops), scoopRadius: params.scoopRadius } : {}), ...(params.pockets !== undefined ? { pockets: shellSettingsList(params.pockets), pocketFill: params.pocketFill } : {}), ...(params.dividerInsert === true ? { insert: true, insertPlay: params.insertPlay, insertKnob: params.insertKnob, insertKnobSize: params.insertKnobSize } : {}) });
         if (grid && dividers) throw new Error(DIVIDERS_WITH_GRID_MESSAGE);
         const stackFoot = stack > 0 ? normalizeShellStackFoot({ hollow: params.stackHollow === true, grip: params.stackGrip, gripDepth: params.stackGripDepth, gripSides: params.stackGripSides, gripHeight: params.stackGripHeight, gripAt: params.stackGripAt }) : null;
         const shelf = typeof params.shelf === "number" && params.shelf > 0
@@ -24051,7 +24053,10 @@ export function LayerlingEditor({
             // Stacking, the Gridfinity floor and the dividers are only for a box with the top as its one open side.
             const sides = shellOpenSides(value);
             const topOnly = sides.length === 1 && sides[0] === "top";
-            return { ...current, openings: value, thickness: Math.min(current.thickness, max), error: null, ...(topOnly ? {} : { stack: 0, gridCells: 0, gridFit: false, dividers: null }) };
+            // A loose tray without dividers stays for a box open at one upright side as well: there it is a drawer (Discussion #2221).
+            const drawer = sides.length === 2 && sides.includes("top") && !sides.includes("bottom") && current.dividers?.insert === true && shellDividerCount(current.dividers) === 0;
+            const tray = drawer && current.dividers ? { x: 0, z: 0, insert: true, ...(current.dividers.insertPlay !== undefined ? { insertPlay: current.dividers.insertPlay } : {}), ...(current.dividers.height !== undefined ? { height: current.dividers.height } : {}), ...(current.dividers.insertKnob ? { insertKnob: current.dividers.insertKnob } : {}), ...(current.dividers.insertKnobSize !== undefined ? { insertKnobSize: current.dividers.insertKnobSize } : {}) } : null;
+            return { ...current, openings: value, thickness: Math.min(current.thickness, max), error: null, ...(topOnly ? {} : { stack: 0, gridCells: 0, gridFit: false, dividers: tray }) };
           })}
           gridCells={shellTool.gridCells ?? 0}
           gridFit={shellTool.gridFit === true}
