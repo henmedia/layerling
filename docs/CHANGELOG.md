@@ -34,6 +34,10 @@ code still carries it - so a lower number further down is older, not newer.
 
 - **The note on a textured body names the surface texture, not the edge tools (Discussion #2253, reported by @sealyons):** A vase or other shape that became a mesh under a surface texture showed "Its own settings come back when the edge treatment is taken back: Fillet, Chamfer or Hollow", though it had none of them. The note now names the feature that made it a mesh, as the Undo an edge feature list shows it, for example "Surface texture (1 mm deep)" or "Fillet (2 mm, 4 edges)". Texts in every language.
 
+### CAD kernel
+
+- **CAD kernel occt-wasm 5.21.0 (from 5.18.6):** The kernel can now name a body's edges, faces and solids by their place in the body instead of by a hash that two of them can share (5.19.0 and 5.20.0), and its mesh buffers stay sound after a mesh call that failed (5.19.0). Checked as for every kernel: the herringbone gear fillet, the whole kernel test run, and an install with npm 10.
+
 ## 1.184.0
 
 ### Split
