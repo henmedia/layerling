@@ -6,6 +6,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+## 1.187.0
+
 ### Cut out
 
 - **Keep both pieces: one cutting shape cuts a body in two in place (Facebook group):** Cut out has a new switch **Keep both pieces**. With it on, the part is only a cutting shape: the body comes out as two pieces where it was, the one with the cavity (with the clearance, as before) and the piece that lay inside the cutting shape (its own size, from an intersection of the two), and the cutting shape is deleted. Before, that took six steps: duplicating both, intersecting the copies, hiding them, cutting out, deleting the cutting shape and showing the piece again. The cutting shape can be any solid, also a group or an imported mesh; a clearance still needs an exact body. MCP: `layerling_cut_out` takes `keepBoth` and returns the `piece`. Guide chapter 5 and the MCP list in chapter 14 in every language. Tests in `cutOutKeepBoth.e2e.ts`.
