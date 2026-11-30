@@ -1,5 +1,176 @@
 [
   {
+    "version": "1.185.0",
+    "items": [
+      {
+        "topic": {
+          "de": "Namensschilder",
+          "en": "Name tags"
+        },
+        "title": {
+          "de": "Namensschild: fertige Breite in mm",
+          "en": "Name tag: set the finished width in mm"
+        },
+        "body": {
+          "de": "Die Karte des Namensschilds hat jetzt „Fertige Breite“ wie das Icon-Schild: die breiteste Stelle des Schilds ohne die Lasche. Tippst du eine Breite ein, werden die Buchstaben größer oder kleiner, bis das Schild so breit ist. Weiter unten steht die fertige Größe mit Lasche.\n\nBei gebogenem, gestrecktem und senkrecht gesetztem Text gibt es das Feld nicht.",
+          "en": "The name tag card now has Finished width, as the icon tag does: the tag's widest point without the key ring tab. Type a width and the letters get bigger or smaller until the tag is that wide. Further down you see the finished size with the tab.\n\nCurved, stretched and top to bottom text has no such field."
+        },
+        "guide": {
+          "section": "textLayers"
+        }
+      },
+      {
+        "topic": {
+          "de": "Lochmuster",
+          "en": "Hole pattern"
+        },
+        "title": {
+          "de": "Lochmuster: Senkbohrung auf der Gegenseite der Wand",
+          "en": "Hole pattern: the countersink on the far side of the wall"
+        },
+        "body": {
+          "de": "Durchgangslöcher mit Senkbohrung oder Stufenbohrung haben unter der Tiefe jetzt „Senkbohrung auf der Gegenseite“ (oder „Stufenbohrung auf der Gegenseite“). Die Löcher bleiben dort, wo die äußere Fläche sie hinsetzt, der Schraubenkopf sitzt aber auf der Innenseite der Wand.\n\nDas hilft bei einer Kiste, die von innen unter eine Tischplatte geschraubt wird: du musst das Muster nicht mehr auf der kleineren Innenfläche setzen oder von Hand spiegeln. Die Löcher gehen nur durch diese eine Wand.",
+          "en": "Through holes with a countersink or counterbore now have \"Countersink on the far side\" under the depth. The holes stay where the outer face puts them, but the screw head sits on the inner side of the wall.\n\nThis helps with a box that is screwed up under a desk from inside: you no longer have to set the pattern on the smaller inner face or mirror it by hand. The holes go through that one wall only."
+        },
+        "guide": {
+          "section": "holePattern"
+        }
+      },
+      {
+        "topic": {
+          "de": "Sprachen",
+          "en": "Languages"
+        },
+        "title": {
+          "de": "layerling auf Malaiisch",
+          "en": "layerling in Malay"
+        },
+        "body": {
+          "de": "Die Oberfläche gibt es jetzt auch auf Malaiisch (Bahasa Melayu). Du wählst die Sprache oben rechts. Einige neuere Texte und die Anleitung sind dort noch englisch.",
+          "en": "The interface now also comes in Malay (Bahasa Melayu). Choose the language at the top right. Some newer texts and the guide are still in English there."
+        }
+      },
+      {
+        "topic": {
+          "de": "Verlauf",
+          "en": "History"
+        },
+        "title": {
+          "de": "Großer Verlauf: ein Hinweis mit Knopf zu den Schritten",
+          "en": "Large history: a note with a button to its steps"
+        },
+        "body": {
+          "de": "Wird der Verlauf eines Entwurfs sehr groß (ab etwa 200 MB), speichert er langsam, und Safari lädt die Seite manchmal neu. Bisher sagte dir das niemand.\n\nJetzt erscheint einmal je Entwurf ein Hinweis mit der Größe. „Schritte zeigen“ öffnet die Liste, in der du die größten Schritte oder den ganzen Verlauf löschen kannst. Groß wird der Verlauf durch wenige Schritte mit neuem Netz, etwa eine Oberflächentextur, nicht durch ihre Anzahl.",
+          "en": "When a design's history grows very large (from about 200 MB), it saves slowly and Safari sometimes reloads the page. Until now nothing told you why.\n\nA note now appears once per design and says how large the history is. \"Show steps\" opens the list where you can delete the largest steps or the whole history. A history grows large through a few steps that make a new mesh, such as a surface texture, not through their number."
+        },
+        "guide": {
+          "section": "historyView"
+        }
+      },
+      {
+        "topic": {
+          "de": "Sicherungen",
+          "en": "Backups"
+        },
+        "title": {
+          "de": "Große Sicherung auf dem iPad wiederherstellen",
+          "en": "Restoring a large backup on an iPad"
+        },
+        "body": {
+          "de": "Das Wiederherstellen einer großen Sicherung brach auf dem iPad bei etwa 75 % mit einer weißen Seite ab, und danach zeigte die Übersicht keinen der Entwürfe.\n\nJetzt erscheint jeder Entwurf sofort auf seiner Karte, sobald er gespeichert ist. Bricht das Wiederherstellen ab, bleibt alles bis dahin erhalten, und ein zweiter Durchlauf holt nur noch den Rest. Der Speicherbedarf sinkt dabei deutlich: bei 30 Entwürfen (133 MB) von 1,2 GB auf 0,3 GB.",
+          "en": "Restoring a large backup stopped on an iPad at about 75 % with a white page, and afterwards the overview showed none of the designs.\n\nEach design now appears on its card as soon as it is stored. If the restore is cut off, everything up to then is kept, and a second run only brings the rest. It also needs much less memory: with 30 designs (133 MB), 0.3 GB instead of 1.2 GB."
+        },
+        "guide": {
+          "section": "yourBackup"
+        }
+      },
+      {
+        "topic": {
+          "de": "Schneller und sparsamer",
+          "en": "Faster and lighter"
+        },
+        "title": {
+          "de": "Große Netze: Überhänge schneller, die Seite bleibt frei",
+          "en": "Large meshes: overhangs faster, the page stays free"
+        },
+        "body": {
+          "de": "Überhänge, Druckprüfung und Volumen eines großen Netzes rechnen etwa doppelt so schnell und brauchen viel weniger Speicher: bei einer Million Dreiecken 1,7 statt 3,1 Sekunden und rund 500 MB weniger.\n\nIst „Überhänge zeigen“ an, wird die Zeile unter der Ansicht jetzt im Hintergrund berechnet. Die Seite bleibt dabei bedienbar, auch bei sehr großen Körpern.\n\nGussform: Zugabe, Mischverhältnis, Preis und Dichte ändern nur das Mischblatt und das Gewicht. Die Zahlen folgen jetzt sofort, die Form wird dafür nicht mehr neu berechnet.",
+          "en": "Overhangs, the print check and the volume of a large mesh work out about twice as fast and need far less memory: 1.7 instead of 3.1 seconds for a million triangles, and about 500 MB less.\n\nWith Show overhangs on, the line under the view is now worked out in the background. The page stays usable meanwhile, even with very large bodies.\n\nMold: allowance, mixing ratio, price and density only change the mixing sheet and the weight. The numbers now follow at once, and the mold is no longer built again for them."
+        }
+      },
+      {
+        "topic": {
+          "de": "Schneller und sparsamer",
+          "en": "Faster and lighter"
+        },
+        "title": {
+          "de": "Kantenwerkzeuge und Schnitte: schneller, weniger Speicher",
+          "en": "Edge tools and cuts: faster, less memory"
+        },
+        "body": {
+          "de": "Der CAD-Kern ist neu (occt-wasm 5.21.0). Die Kantenwerkzeuge fragen ihn jetzt direkt, welche Flächen an einer Kante liegen und zu welchem Teil einer Gruppe sie gehört. Das geht rund zehnmal schneller als bisher (bei einer Platte mit 576 Löchern 0,8 statt 7,3 Millisekunden), und zwei Kanten können dabei nicht mehr verwechselt werden.\n\nDie Vorschau beim Verrunden und Fasen eines einzelnen Körpers schickt ihr Netz nur noch einmal statt zweimal (bei 200.000 Dreiecken rund 4,6 MB weniger). Beim Gruppieren mit Aussparungen läuft die Prüfung, welche Dreiecke in einer Aussparung liegen, knapp viermal so schnell.",
+          "en": "The CAD kernel is new (occt-wasm 5.21.0). The edge tools now ask it directly which faces meet at an edge and which part of a group it belongs to. That is about ten times faster than before (0.8 instead of 7.3 milliseconds on a plate with 576 holes), and two edges can no longer be mixed up.\n\nThe preview while rounding or chamfering a single body sends its mesh once instead of twice (about 4.6 MB less at 200,000 triangles). When grouping with holes, the check which triangles lie inside a hole runs nearly four times as fast."
+        }
+      },
+      {
+        "topic": {
+          "de": "Schneller und sparsamer",
+          "en": "Faster and lighter"
+        },
+        "title": {
+          "de": "Kantenvorschau und große Schnitte: bis zu zehnmal schneller geprüft",
+          "en": "Edge preview and large cuts: checked up to ten times faster"
+        },
+        "body": {
+          "de": "Nach jeder Vorschau beim Verrunden und Fasen und nach jedem Skizzenkörper prüft layerling, ob dem Netz eine Fläche fehlt. Bei 200.000 Dreiecken dauerte das 0,33 Sekunden, jetzt 0,03.\n\nBei großen Schnitten und Gruppen aus Importen werden die offenen Kanten zehnmal so schnell gezählt: 0,11 statt 1,07 Sekunden bei 300.000 Dreiecken.\n\nAuch die Oberflächentextur bereitet große Körper schneller vor, und Vase, Zahnrad, Feder und Gewinde werden etwas schneller schattiert.",
+          "en": "After every preview while rounding or chamfering, and after every sketch body, layerling checks whether the mesh is missing a face. For 200,000 triangles that took 0.33 seconds, now 0.03.\n\nIn large cuts and groups of imports, the open edges are counted ten times as fast: 0.11 instead of 1.07 seconds for 300,000 triangles.\n\nThe surface texture also prepares large bodies faster, and vase, gear, spring and thread are shaded a little faster."
+        }
+      },
+      {
+        "topic": {
+          "de": "Behebungen",
+          "en": "Fixes"
+        },
+        "title": {
+          "de": "Entwurf mit beschädigter Skizze öffnet wieder",
+          "en": "A design with a damaged sketch opens again"
+        },
+        "body": {
+          "de": "In einer Skizze mit gesperrtem Umriss konnte eine Linie entstehen, deren Anfangspunkt fehlte. Der Entwurf wurde so gespeichert und ließ sich danach nicht mehr öffnen („segment with a missing point reference“).\n\nSo eine Linie kann nicht mehr entstehen, und ein Entwurf, der schon eine enthält, öffnet wieder. Die Linie wird dabei weggelassen; sie hat nie etwas gezeichnet.",
+          "en": "In a sketch with a locked outline, a line could be made whose start point was missing. The design was saved like that and could then not be opened (\"segment with a missing point reference\").\n\nSuch a line can no longer be made, and a design that already has one opens again. The line is left out; it never drew anything."
+        }
+      },
+      {
+        "topic": {
+          "de": "Behebungen",
+          "en": "Fixes"
+        },
+        "title": {
+          "de": "Klarere Meldungen bei Kantenwerkzeugen und Textur",
+          "en": "Clearer messages for the edge tools and textures"
+        },
+        "body": {
+          "de": "Ist das Netz einer Form zu fein für die Kantenwerkzeuge, sagt die Meldung das jetzt, statt nur „Maße etwas ändern“. Oft hilft eine kleine Änderung der Maße oder weniger Details.\n\nDer Hinweis an einem Körper mit Oberflächentextur nennt jetzt die Textur. Vorher stand dort „Verrundung, Fase oder Aushöhlen“, obwohl der Körper nichts davon hatte.",
+          "en": "When a shape's mesh is too fine for the edge tools, the message now says so instead of only \"change the measures a little\". A small change to the measures or fewer details often helps.\n\nThe note on a body with a surface texture now names the texture. Before, it said \"Fillet, Chamfer or Hollow\", though the body had none of them."
+        }
+      },
+      {
+        "topic": {
+          "de": "Behebungen",
+          "en": "Fixes"
+        },
+        "title": {
+          "de": "Vom Server einfügen: die Liste bleibt bedienbar",
+          "en": "Insert from the server: the list stays usable"
+        },
+        "body": {
+          "de": "Schlug das Holen oder Einfügen eines Entwurfs vom Server fehl, blieb die Liste gesperrt. Jetzt kannst du es sofort noch einmal versuchen.",
+          "en": "If fetching or inserting a design from the server failed, the list stayed locked. You can now try again at once."
+        }
+      }
+    ]
+  },
+  {
     "version": "1.184.0",
     "items": [
       {

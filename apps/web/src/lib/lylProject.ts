@@ -77,7 +77,7 @@ export const LYL_FILE_TYPES_FORMAT_VERSION = 4;
 export const LYL_SETTING_PICTURES_FORMAT_VERSION = 5;
 export const LYL_NEWEST_READABLE_FORMAT_VERSION = LYL_SETTING_PICTURES_FORMAT_VERSION;
 export const LYL_OLDEST_READABLE_FORMAT_VERSION = 1;
-export const LYL_CREATED_WITH_VERSION = "1.184.0";
+export const LYL_CREATED_WITH_VERSION = "1.185.0";
 export const LYL_MEDIA_TYPE = "application/vnd.layerling.project+zip";
 
 export const LYL_LIMITS = {
