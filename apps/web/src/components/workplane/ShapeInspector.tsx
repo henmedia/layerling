@@ -227,7 +227,7 @@ import { iconKeyringAlongLimit } from "@/lib/sketchKeyring";
 import { DEFAULT_KEYRING_DIAMETER, curvedRadiusPatch, MAX_TEXT_LETTER_WIDTH, MAX_TEXT_SPACING, MIN_KEYRING_DIAMETER, MIN_TEXT_LETTER_WIDTH, MIN_TEXT_SPACING, TEXT_KEYRING_SIDES } from "@/lib/textGeometry";
 import { DEFAULT_TEXT_BLOCK_GAP, MAX_TEXT_BLOCK_GAP, MAX_TEXT_BLOCK_LINES, MAX_TEXT_BLOCK_STEP, MIN_TEXT_BLOCK_STEP, TEXT_BLOCK_ALIGNS, textBlockLines, type TextBlockAlign, type TextBlockOptions } from "@/lib/textBlock";
 import { limitedText, MAX_TEXT_LENGTH } from "@/lib/textLength";
-import { addTextLayer, MIN_LETTER_SIZE, MIN_NAME_TAG_LAYERS, NAME_TAG_GAP, NAME_TAG_LAYERS, NAME_TAG_LETTER_SIZE, removeTextLayer, tagHasLayerSteps, textBaselineKeepShift, textLetterSize, textLetterSizePatch, textKerningPatch, textSpacingPatch, type NameTagStack } from "@/lib/nameTag";
+import { addTextLayer, MIN_LETTER_SIZE, MIN_NAME_TAG_LAYERS, NAME_TAG_GAP, NAME_TAG_LAYERS, NAME_TAG_LETTER_SIZE, nameTagFinishedWidth, nameTagLetterSizeFor, removeTextLayer, tagHasLayerSteps, textBaselineKeepShift, textLetterSize, textLetterSizePatch, textKerningPatch, textSpacingPatch, type NameTagStack } from "@/lib/nameTag";
 import { FONT_MANAGER_OPTION, requestFontManager } from "@/lib/fontManagerEvents";
 import { FontPicker } from "@/components/workplane/FontPicker";
 import { SurfacePatternPicker } from "@/components/workplane/SurfacePatternPicker";
@@ -399,6 +399,7 @@ import { undersideOffset } from "@/lib/positionUnderside";
 import { plateOffsetOfShape, plateOffsetZOfShape } from "@/lib/buildPlates";
 import { isNonSolidShape, normalizeGroupResize, resizedShapeSize, shapeDepth, shapeHasTaper, shapeLocalOffset, shapeOverallFootprintDimensions, shapeSupportsTaper, shapeTaperDimensions, shapeWidth } from "@/lib/workplaneShapes";
 import { shapeBeforeEdgeTreatments, tubeBeforeEdgeTreatments } from "@/lib/edgeTreatmentHistory";
+import { edgeHistoryLabel } from "./EdgeModifierPanel";
 import { MAX_SKETCH_REVOLVE_TURNS, normalizeSketchRevolveSettings } from "@/lib/sketchRevolve";
 import { roundSideCount } from "@/lib/roundSideCount";
 import { normalizeCurvedConeBend, normalizeCurvedConeTop } from "@/lib/curvedCone";
@@ -5508,7 +5509,13 @@ export function ShapeInspector({
     const now = new Set(properties.map((property) => property.id));
     const own = getShapePropertiesWithAppLimits(before, () => undefined);
     if (!own.some((property) => !now.has(property.id))) return null;
-    return t(`shape.${before.kind}` as MessageKey) || before.kind;
+    // The feature that made it a mesh, the first in the list: taking it back takes back the newer ones too. It was always
+    // "Fillet, Chamfer or Hollow", also for a body with only a surface texture (Discussion #2253).
+    const first = shape.edgeTreatmentHistory![0].feature;
+    return {
+      shape: t(`shape.${before.kind}` as MessageKey) || before.kind,
+      feature: edgeHistoryLabel({ kind: first.kind, amount: first.amount, endAmount: first.endAmount, concave: first.concave, edgeCount: first.edgeCount, faceCount: first.faceCount }),
+    };
   })();
   // What each value would be on a shape of this kind made new, with the saved defaults: the
   // small arrow next to a changed value takes it back there.
@@ -5993,6 +6000,7 @@ export function ShapeInspector({
           shapeId={shape.id}
           stack={nameTagStack}
           layerSteps={tagHasLayerSteps(shape)}
+          size={{ width: shape.width, depth: shape.depth, height: shape.height }}
           workspace={workspace}
           disabled={frozen}
           onLayerText={onLayerText}
@@ -6424,10 +6432,8 @@ export function ShapeInspector({
             ) : null}
             {kindBeforeEdgeTreatments ? (
               <p className="cylinder-wrap-hint">{t("prop.settingsBeforeEdgeFeature", {
-                shape: kindBeforeEdgeTreatments,
-                fillet: t("editor.tool.fillet"),
-                chamfer: t("editor.tool.chamfer"),
-                hollow: t("editor.tool.hollow"),
+                shape: kindBeforeEdgeTreatments.shape,
+                feature: kindBeforeEdgeTreatments.feature,
                 list: t("edge.featureHistory"),
                 undo: t("edge.revertAction"),
               })}</p>
@@ -7455,6 +7461,7 @@ function NameTagCard({
   shapeId,
   stack,
   layerSteps,
+  size,
   workspace,
   disabled,
   onLayerText: layerText,
@@ -7463,6 +7470,8 @@ function NameTagCard({
 }: {
   shapeId: string;
   stack: NameTagStack;
+  /** The finished tag's own size as built, layers and key ring tab included: width, length (depth) and height, in mm. */
+  size: { width: number; depth: number; height: number };
   /** A layer has a step of its own (texture, edges, paint), which building the layers anew takes off (Discussion #1692). */
   layerSteps: boolean;
   workspace: WorkplaneWorkspaceSettings;
@@ -7484,11 +7493,16 @@ function NameTagCard({
   // A long text takes no letter edge (MAX_EDGED_TEXT_LENGTH): the buttons are greyed out and a line says why.
   const edgeAllowed = textAllowsEdge(source);
   const writeLayers = (next: TextLayer[]) => onLayerText({ layers: next });
+  const shown = (value: number) => formatPropertyNumber(millimetersToDisplay(value, workspace), workspace.accuracy, 0.1);
+  // The finished width, as for an icon tag (Discussion #2059): the letter size that gives it follows from the letters' width now.
+  const finishedNow = nameTagFinishedWidth(source, layers);
+  const finishedAt = (letters: number) => nameTagFinishedWidth({ ...source, width: (source.width / textLetterSize(source)) * letters }, layers);
   const changeLayer = (index: number, changes: Partial<TextLayer>) => writeLayers(layers.map((entry, position) => (position === index ? { ...entry, ...changes } : entry)));
   const properties: ShapePropertyConfig[] = [
     { type: "text", id: "nameTagText", label: t("prop.text"), value: source.text ?? "TEXT", maxLength: MAX_TEXT_LENGTH, onChange: (text) => onLayerText({ text: limitedText(text) }) },
     textFontProperty(source, (patch) => { if (typeof patch.font === "string") onLayerText({ font: patch.font }); }),
     { id: "letterSize", label: t("nameTag.letterSize"), value: textLetterSize(source), min: MIN_LETTER_SIZE, max: 60, step: 0.5, hint: t("nameTag.letterSizeHint"), onChange: (letterSize) => onLayerText({ letterSize }) },
+    ...(finishedNow !== null ? [{ id: "nameTagFinishedWidth", label: t("iconTag.iconWidth"), value: finishedNow, min: finishedAt(MIN_LETTER_SIZE)!, max: finishedAt(60)!, step: 0.5, hint: t("nameTag.finishedWidthHint"), onChange: (finished: number) => { const letterSize = nameTagLetterSizeFor(source, layers, finished, MIN_LETTER_SIZE, 60); if (letterSize !== null) onLayerText({ letterSize }); } } satisfies ShapePropertyConfig] : []),
     ...(source.textCurved ? [] : [{ type: "toggle", id: "nameTagVertical", label: t("prop.textVertical"), value: Boolean(source.textVertical), onChange: (vertical: boolean) => onLayerText({ vertical }) } satisfies ShapePropertyConfig]),
   ];
 
@@ -7575,6 +7589,11 @@ function NameTagCard({
               {!keyring.free ? <KeyringAlongProperty keyring={keyring} limit={nameTagKeyringAlongLimit(source, layers, keyring)} workspace={workspace} disabled={disabled} onChange={(next) => onLayerText({ keyring: next })} onInteractionActiveChange={onInteractionActiveChange} /> : null}
             </>
           ) : null}
+          {/* The finished tag as built, layers and key ring tab included (as on the icon tag card). */}
+          <p className="name-tag-finished-size" role="status">
+            <span>{t("iconTag.finishedSize")}</span>
+            <output>{t("iconTag.finishedSizeValue", { width: shown(size.width), length: shown(size.depth), height: shown(size.height), unit: currentLengthUnitLabel() })}</output>
+          </p>
           <NameListFields disabled={disabled} onTextTags={onTextTags} onInteractionActiveChange={onInteractionActiveChange} />
         </div>
       ) : null}

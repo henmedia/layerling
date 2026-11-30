@@ -1,1 +1,19 @@
-[]
+[
+  {
+    "topic": {
+      "de": "Namensschilder",
+      "en": "Name tags"
+    },
+    "title": {
+      "de": "Namensschild: fertige Breite in mm",
+      "en": "Name tag: set the finished width in mm"
+    },
+    "body": {
+      "de": "Die Karte des Namensschilds hat jetzt „Fertige Breite“ wie das Icon-Schild: die breiteste Stelle des Schilds ohne die Lasche. Tippst du eine Breite ein, werden die Buchstaben größer oder kleiner, bis das Schild so breit ist. Weiter unten steht die fertige Größe mit Lasche.\n\nBei gebogenem, gestrecktem und senkrecht gesetztem Text gibt es das Feld nicht.",
+      "en": "The name tag card now has Finished width, as the icon tag does: the tag's widest point without the key ring tab. Type a width and the letters get bigger or smaller until the tag is that wide. Further down you see the finished size with the tab.\n\nCurved, stretched and top to bottom text has no such field."
+    },
+    "guide": {
+      "section": "textLayers"
+    }
+  }
+]

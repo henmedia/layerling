@@ -51,7 +51,8 @@ export const ERROR_RULES: ErrorRule[] = [
   { pattern: /could not be restored as a valid solid/i, key: "error.storedBodyRestore" },
   { pattern: /The exact (profile body|thread body|spring body|gear body|Hirth joint|Gridfinity body|screw boss|snap-fit|rib) (is not|does not)|The pulley body is not a valid solid|The imported STEP body does not match/i, key: "error.exactBodyInvalid" },
   // No exact body, and the mesh too dense to stand in for it (cadModifier.worker.ts).
-  { pattern: /could not be (re)?built as an exact( CAD)? body, and its mesh is too dense|could not be restored for edge treatment, and its mesh is too dense/i, key: "error.solidNotValid" },
+  // Not "change the measures and try again" alone: the mesh that would stand in is too fine (champierre, review of PR #37).
+  { pattern: /could not be (re)?built as an exact( CAD)? body, and its mesh is too dense|could not be restored for edge treatment, and its mesh is too dense/i, key: "error.meshTooDenseForEdges" },
   { pattern: /The (thread|gear|ring gear|rack|spring) body is not a valid solid|The (Hirth joint|Gridfinity body) is not a valid solid/i, key: "error.solidNotValid" },
   // Enclosure parts (enclosureSolid.ts): screw boss, snap-fit and rib.
   { pattern: /The (screw boss|snap-fit|rib) is not a valid solid|The (screw boss|rib|gusset)[\w' ]{0,40} came out as \d+ solids|The snap-fit has neither hook nor catch/i, key: "error.solidNotValid" },

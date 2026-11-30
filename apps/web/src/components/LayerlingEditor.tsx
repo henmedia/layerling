@@ -202,7 +202,7 @@ import { historyViewMcpCommand } from "./workplane/historyViewMcp";
 import { attachmentsFingerprint } from "@/lib/projectAttachments";
 import { ATTACHMENT_MCP_READ_ACTIONS, attachmentMcpCommand, attachmentMcpList } from "@/lib/projectAttachmentsMcp";
 import { appendEditorHistorySnapshot, boundedEditorHistoryState, canonicalShapeList, continuesKeyRun, type KeyRun, editorHistoryBranch, editorHistoryEntry, editorHistoryForExport, historyStateAt, historyWithUnfinishedState, hydrateEditorHistoryState, notesForHistoryIndex, projectSceneFingerprint, projectShapesFingerprint, workplaneForHistoryIndex, type EditorHistoryEntry, type EditorHistoryState } from "@/lib/editorHistory";
-import { deleteHistoryEntries, formatHistoryBytes, historyFreedBytes, historyIndexAfterDelete } from "@/lib/historyStepSizes";
+import { deleteHistoryEntries, formatHistoryBytes, historyFreedBytes, historyIndexAfterDelete, historyStepSizes, largeHistoryNotice } from "@/lib/historyStepSizes";
 import { snapShapeFootprintToVisibleGrid, visibleGridStep } from "@/lib/gridSnap";
 import { composedShapeRotation, geometryRotationDegreesForShortcut, geometryRotationDelta, rotatedGeometryShapePatch } from "@/lib/geometryRotation";
 import { carryShapePivot, heightPatchKeepingBase, pivotAfterJoin, shapeIsTurned, shapePivotFromWorld, shapePivotWorld, type PivotPoint } from "@/lib/rotationPivot";
@@ -7897,6 +7897,30 @@ export function LayerlingEditor({
     requestHistoryStepList();
     openHistoryView();
   };
+
+  // A history grown large is said once per design, a few seconds after the last step so it does not cover that step's
+  // own message, with a button to the steps and their sizes (Discussion #2253). A message that stays (an error, a
+  // question) is left standing; the next step tries again.
+  const largeHistoryShownRef = useRef<{ projectId: string | null; shown: boolean }>({ projectId: null, shown: false });
+  const noticeStandsRef = useRef(false);
+  noticeStandsRef.current = Boolean(notice) && !noticeOrdinary;
+  useEffect(() => {
+    if (historyViewIndex !== null) return;
+    const timer = window.setTimeout(() => {
+      const key = projectId ?? null;
+      if (largeHistoryShownRef.current.projectId !== key) largeHistoryShownRef.current = { projectId: key, shown: false };
+      const total = historyStepSizes(historyRef.current).total;
+      const next = largeHistoryNotice(total, largeHistoryShownRef.current.shown);
+      if (next === "rearm") largeHistoryShownRef.current.shown = false;
+      if (next !== "show" || noticeStandsRef.current) return;
+      largeHistoryShownRef.current.shown = true;
+      setNotice(t("notice.historyLarge", { size: formatHistoryBytes(total, numberLocale()) }), "stay", {
+        label: t("notice.projectHistoryTrimmedOpen"),
+        run: () => openHistoryStepListRef.current(),
+      });
+    }, 4000);
+    return () => window.clearTimeout(timer);
+  }, [history, historyViewIndex, projectId, setNotice]);
 
   const closeHistoryView = useCallback(() => {
     setHistoryViewIndex(null);
@@ -17231,6 +17255,7 @@ export function LayerlingEditor({
           perimeterCorners: params.corners !== false,
           perimeterStart: mcpOptionalNumber(params.start),
           cornerToCenter: params.toCenter === true,
+          ...(params.headOnFarSide === true ? { headOnFarSide: true } : {}),
           ...(params.centerHole === true ? { centerHole: true, centerHoleSize: mcpOptionalNumber(params.centerHoleSize) } : {}),
           ...(arrangement === "corners" && count !== undefined ? { cornerCount: count } : {}),
           ...(arrangement === "corners" && params.rack === true ? { rack: true, rackUnits: mcpOptionalNumber(params.rackUnits) } : {}),

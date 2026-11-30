@@ -6,6 +6,30 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+### Name tags
+
+- **A name tag's finished width can be set in mm (Discussion #2059):** A name tag's width followed from the letter size, so a tag of a wanted width took trying sizes. **Finished width** on the name tag card, as on the icon tag, is the tag's widest point without the key ring tab; typing one makes the letters bigger or smaller so the tag comes out that wide, and a layer's extra width leaves the letters as they are. A line further down the card shows the finished size with the tab. Not for curved, stretched or top to bottom text. Texts in every language, guide chapter 8 in 17 languages. Tests in `nameTagFinishedWidth.test.ts`. By @plazmabokor in PR #2254.
+
+### Hole pattern
+
+- **The countersink or counterbore on the far side of the wall (Discussion #2256, wished by @Darrylmc63):** A hole pattern put a screw's head on the face picked, so a box to be screwed up under a desk from inside needed its holes set from the inner face, which is smaller by the wall, or mirrored by hand. Through holes with a countersink or counterbore now have **Countersink on the far side** (or **Counterbore on the far side**) under the depth: the holes stay where the outer face puts them, the head sits on the wall's inner side, and the holes go through that wall only, not on through the box. `layerling_perforate_face` takes it as `headOnFarSide`.
+
+### Backups
+
+- **Restoring a large backup on an iPad no longer ends with no designs (#1945, reported by @Pretender69):** A restore kept every design it had brought back in memory, with its history, pictures and attached files, until the last one was done, and only then put them all on the list at once. An iPad's Safari ends a page that holds that much, so the restore stopped around 75 % with a white page, and after the restart the overview showed none of the designs, though they were stored. Now each design goes on its card, with its picture and in its folder, as soon as it is stored, and is read from storage again when it is opened. A restore that is cut off keeps every design it got to, and restoring the same backup again skips those and brings the rest. Restoring 30 real designs (133 MB) took the page's memory from 1.2 GB down to 0.3 GB at its peak.
+
+### History
+
+- **A large undo history is said once, with a button to its steps (Discussion #2253, after a report by @sealyons):** A design whose history had grown to hundreds of MB, as 52 steps of a vase with a surface texture taken on and off, saved slowly and made Safari reload the page, with nothing in the editor saying why. Once the whole history reaches about 200 MB, counted as in the history's list (a mesh that several steps share once), a note says how large it is, once per design and a few seconds after the last step so it does not cover that step's own message, with **Show steps** opening the list where the largest steps or the whole history can be deleted. Deleted below that size and grown back, it comes once more. The saved number of steps stays at 100: the size comes from a few steps that make a new mesh, not from their number. Texts in every language, guide chapter 4 in 16 languages. Tests in `largeHistoryNotice.test.ts`.
+
+### Edge tools
+
+- **A shape whose mesh is too fine for the edge tools says so (review by @champierre):** When the edge tools could not build a shape as an exact body and its mesh had too many triangles to stand in, the message said "No valid body could be built with these measures. Change them a little and try again", which hid the real cause. It now says that the mesh is too fine to stand in, that a small change to the measures often lets the exact body build, and that fewer details make the mesh lighter. Texts in every language. Tests in `userErrors.test.ts`.
+
+### Surface texture
+
+- **The note on a textured body names the surface texture, not the edge tools (Discussion #2253, reported by @sealyons):** A vase or other shape that became a mesh under a surface texture showed "Its own settings come back when the edge treatment is taken back: Fillet, Chamfer or Hollow", though it had none of them. The note now names the feature that made it a mesh, as the Undo an edge feature list shows it, for example "Surface texture (1 mm deep)" or "Fillet (2 mm, 4 edges)". Texts in every language.
+
 ## 1.184.0
 
 ### Split

@@ -647,6 +647,13 @@ export function HolePatternPanel({
           ))}
         </div>
       </div>}
+      {/* Through holes with a head can have it on the far side of the wall (Discussion #2256), as for a box screwed up from inside. */}
+      {head && settings.depth === null && !wall && !custom && !netLayer ? (
+        <label className="edge-modifier-check" title={t("holePattern.headOnFarSideHint")}>
+          <input type="checkbox" checked={settings.headOnFarSide === true} onChange={(event) => onChange({ headOnFarSide: event.target.checked })} />
+          <span>{t(head === "counterbore" ? "holePattern.headOnFarSide.counterbore" : "holePattern.headOnFarSide.countersink")}</span>
+        </label>
+      ) : null}
       {settings.depth !== null && !custom && !netLayer ? (
         <EdgeModifierSlider
           label={t("holePattern.depthValue")}

@@ -53,6 +53,11 @@ export type HolePatternSettings = {
   headDepth?: number;
   /** The countersink's angle: 90 degrees unless an inch screw size set 82 (Discussion #1534). */
   headAngle?: number;
+  /**
+   * Through holes with a head only: the counterbore or countersink on the far side of the wall instead of the face
+   * picked (Discussion #2256), for a box screwed up from inside. The holes stay where the face puts them.
+   */
+  headOnFarSide?: boolean;
   /** Perimeter only: whether the holes keep to `spacing` or come to `perimeterCount`. */
   perimeterBy?: HolePerimeterBy;
   /** Perimeter only: how many holes go round the edge. */
@@ -146,6 +151,11 @@ export const DEFAULT_HOLE_PATTERN: HolePatternSettings = {
   margin: 4,
   depth: null,
 };
+
+/** Whether the heads go on the far side of the wall (Discussion #2256): through holes with a head only. */
+export function holeHeadOnFarSide(settings: Pick<HolePatternSettings, "form" | "depth"> & Partial<Pick<HolePatternSettings, "holeType" | "headOnFarSide">>) {
+  return settings.headOnFarSide === true && settings.depth === null && holeHasHead(settings);
+}
 
 /** Whether the holes have a head: round ones with a counterbore or countersink. */
 export function holeHasHead(settings: Pick<HolePatternSettings, "form"> & Partial<Pick<HolePatternSettings, "holeType">>) {
@@ -1802,6 +1812,7 @@ export function normalizeHolePattern(input: Partial<HolePatternSettings>): HoleP
     perimeterCorners: input.perimeterCorners !== false,
     perimeterStart: number(input.perimeterStart, 0, 0, HOLE_PATTERN_MAX_PERIMETER_START),
     ...(input.cornerToCenter === true ? { cornerToCenter: true } : {}),
+    ...(input.headOnFarSide === true ? { headOnFarSide: true } : {}),
     // Kept as given (3 to 40): a round face takes it as it is, a rectangle the even number at or below it.
     ...(typeof input.cornerCount === "number" && Number.isFinite(input.cornerCount) && Math.round(input.cornerCount) !== MIN_CORNER_COUNT ? { cornerCount: normalizeCornerCount(input.cornerCount, true) } : {}),
     ...(input.rack === true ? { rack: true } : {}),
