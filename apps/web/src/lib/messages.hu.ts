@@ -5525,7 +5525,7 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "prop.positionXEdge": "X (bal él)",
   "prop.positionYEdge": "Y (elülső él)",
   "prop.tiltedOverall": "Teljes méret a térben: {length} hosszú, {width} széles, {height} magas ({unit}).",
-  "prop.settingsBeforeEdgeFeature": "Ebből készült: {shape}. A saját beállításai visszajönnek, ha az élkezelést visszavonod: {fillet}, {chamfer} vagy {hollow}, majd {undo} itt: „{list}”.",
+  "prop.settingsBeforeEdgeFeature": "Ebből készült: {shape}. A saját beállításai visszajönnek, ha ezt visszavonod: {feature}. {undo} itt: „{list}”.",
   "prop.textSpacing": "Betűköz (%)",
   "prop.textSpacingHint": "A betűk közötti hely a betűtípus sajátján felül, a betűméret százalékában; 0 alatt szorosabb. A betűk megtartják a méretüket, a doboz követi őket.",
   "prop.textKerning": "Automatikus alávágás",

@@ -54,8 +54,11 @@ export type EdgeHistoryOption = {
   editKeepsNewer?: boolean;
 };
 
-/** Der gespeicherte Text ist englisch - fuer die Tafel wird er neu gesetzt. */
-function edgeHistoryLabel(option: EdgeHistoryOption) {
+/**
+ * Der gespeicherte Text ist englisch - fuer die Tafel wird er neu gesetzt. Also names the feature in the inspector's
+ * note on a body made from a shape (Discussion #2253).
+ */
+export function edgeHistoryLabel(option: Pick<EdgeHistoryOption, "kind" | "amount" | "endAmount" | "concave" | "edgeCount" | "faceCount">) {
   const size = option.endAmount !== undefined
     ? `${Number(option.amount.toFixed(2))}–${Number(option.endAmount.toFixed(2))}`
     : String(Number(option.amount.toFixed(2)));

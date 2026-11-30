@@ -399,6 +399,7 @@ import { undersideOffset } from "@/lib/positionUnderside";
 import { plateOffsetOfShape, plateOffsetZOfShape } from "@/lib/buildPlates";
 import { isNonSolidShape, normalizeGroupResize, resizedShapeSize, shapeDepth, shapeHasTaper, shapeLocalOffset, shapeOverallFootprintDimensions, shapeSupportsTaper, shapeTaperDimensions, shapeWidth } from "@/lib/workplaneShapes";
 import { shapeBeforeEdgeTreatments, tubeBeforeEdgeTreatments } from "@/lib/edgeTreatmentHistory";
+import { edgeHistoryLabel } from "./EdgeModifierPanel";
 import { MAX_SKETCH_REVOLVE_TURNS, normalizeSketchRevolveSettings } from "@/lib/sketchRevolve";
 import { roundSideCount } from "@/lib/roundSideCount";
 import { normalizeCurvedConeBend, normalizeCurvedConeTop } from "@/lib/curvedCone";
@@ -5508,7 +5509,13 @@ export function ShapeInspector({
     const now = new Set(properties.map((property) => property.id));
     const own = getShapePropertiesWithAppLimits(before, () => undefined);
     if (!own.some((property) => !now.has(property.id))) return null;
-    return t(`shape.${before.kind}` as MessageKey) || before.kind;
+    // The feature that made it a mesh, the first in the list: taking it back takes back the newer ones too. It was always
+    // "Fillet, Chamfer or Hollow", also for a body with only a surface texture (Discussion #2253).
+    const first = shape.edgeTreatmentHistory![0].feature;
+    return {
+      shape: t(`shape.${before.kind}` as MessageKey) || before.kind,
+      feature: edgeHistoryLabel({ kind: first.kind, amount: first.amount, endAmount: first.endAmount, concave: first.concave, edgeCount: first.edgeCount, faceCount: first.faceCount }),
+    };
   })();
   // What each value would be on a shape of this kind made new, with the saved defaults: the
   // small arrow next to a changed value takes it back there.
@@ -6425,10 +6432,8 @@ export function ShapeInspector({
             ) : null}
             {kindBeforeEdgeTreatments ? (
               <p className="cylinder-wrap-hint">{t("prop.settingsBeforeEdgeFeature", {
-                shape: kindBeforeEdgeTreatments,
-                fillet: t("editor.tool.fillet"),
-                chamfer: t("editor.tool.chamfer"),
-                hollow: t("editor.tool.hollow"),
+                shape: kindBeforeEdgeTreatments.shape,
+                feature: kindBeforeEdgeTreatments.feature,
                 list: t("edge.featureHistory"),
                 undo: t("edge.revertAction"),
               })}</p>

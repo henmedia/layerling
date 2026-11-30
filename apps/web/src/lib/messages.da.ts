@@ -4200,7 +4200,7 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "prop.tiltedMeasures": "Formen er tiltet: Længde, Bredde og Højde er dens egne mål, ikke retningerne i rummet.",
   "prop.fieldInputHint": "Talfelterne tager også procent (50 %) og regnestykker som 40+2 eller (140+2)/2.",
   "prop.tiltedOverall": "Samlet størrelse i rummet: {length} lang, {width} bred, {height} høj ({unit}).",
-  "prop.settingsBeforeEdgeFeature": "Lavet af: {shape}. Dens egne indstillinger kommer tilbage, når kantbehandlingen fortrydes: {fillet}, {chamfer} eller {hollow}, derefter {undo} under \"{list}\".",
+  "prop.settingsBeforeEdgeFeature": "Lavet af: {shape}. Dens egne indstillinger kommer tilbage, når {feature} fortrydes: {undo} under \"{list}\".",
   "prop.lengthOffset": "Længdeoffset",
   "font.manage": "Dine egne fonte …",
   "font.customGroup": "Dine egne fonte",

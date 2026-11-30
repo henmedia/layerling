@@ -3775,7 +3775,7 @@ export const MESSAGES_PL: Partial<Record<MessageKey, string>> = {
   "prop.tiltedMeasures": "Bryła jest pochylona: Długość, Szerokość i Wysokość to jej własne wymiary, a nie kierunki w przestrzeni.",
   "prop.fieldInputHint": "Pola liczbowe przyjmują też procenty (50 %) i działania, np. 40+2 albo (140+2)/2.",
   "prop.tiltedOverall": "Całkowity rozmiar w przestrzeni: długość {length}, szerokość {width}, wysokość {height} ({unit}).",
-  "prop.settingsBeforeEdgeFeature": "Powstało z: {shape}. Własne ustawienia wracają po cofnięciu obróbki krawędzi: {fillet}, {chamfer} lub {hollow}, potem {undo} w sekcji „{list}”.",
+  "prop.settingsBeforeEdgeFeature": "Powstało z: {shape}. Własne ustawienia wracają po cofnięciu: {feature}. {undo} w sekcji „{list}”.",
   "prop.lengthOffset": "Przesunięcie w długości",
   "font.manage": "Własne czcionki …",
   "font.customGroup": "Własne czcionki",

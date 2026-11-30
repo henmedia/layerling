@@ -3874,7 +3874,7 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "prop.tiltedMeasures": "Il corpo è inclinato: lunghezza, larghezza e altezza indicano le sue dimensioni proprie, non le direzioni nello spazio.",
   "prop.fieldInputHint": "I campi numerici accettano anche una percentuale (50 %) e calcoli come 40+2 o (140+2)/2.",
   "prop.tiltedOverall": "Dimensione complessiva nello spazio: {length} di lunghezza, {width} di larghezza, {height} di altezza ({unit}).",
-  "prop.settingsBeforeEdgeFeature": "Ricavato da: {shape}. Le sue impostazioni tornano quando si annulla la lavorazione degli spigoli: {fillet}, {chamfer} o {hollow}, poi {undo} sotto \"{list}\".",
+  "prop.settingsBeforeEdgeFeature": "Ricavato da: {shape}. Le sue impostazioni tornano quando si annulla {feature}: {undo} sotto \"{list}\".",
   "prop.lengthOffset": "Spostamento in lunghezza",
   "font.manage": "Gestisci i tuoi caratteri …",
   "font.customGroup": "I tuoi caratteri",

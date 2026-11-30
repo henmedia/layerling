@@ -14,6 +14,10 @@ code still carries it - so a lower number further down is older, not newer.
 
 - **Restoring a large backup on an iPad no longer ends with no designs (#1945, reported by @Pretender69):** A restore kept every design it had brought back in memory, with its history, pictures and attached files, until the last one was done, and only then put them all on the list at once. An iPad's Safari ends a page that holds that much, so the restore stopped around 75 % with a white page, and after the restart the overview showed none of the designs, though they were stored. Now each design goes on its card, with its picture and in its folder, as soon as it is stored, and is read from storage again when it is opened. A restore that is cut off keeps every design it got to, and restoring the same backup again skips those and brings the rest. Restoring 30 real designs (133 MB) took the page's memory from 1.2 GB down to 0.3 GB at its peak.
 
+### Surface texture
+
+- **The note on a textured body names the surface texture, not the edge tools (Discussion #2253, reported by @sealyons):** A vase or other shape that became a mesh under a surface texture showed "Its own settings come back when the edge treatment is taken back: Fillet, Chamfer or Hollow", though it had none of them. The note now names the feature that made it a mesh, as the Undo an edge feature list shows it, for example "Surface texture (1 mm deep)" or "Fillet (2 mm, 4 edges)". Texts in every language.
+
 ## 1.184.0
 
 ### Split

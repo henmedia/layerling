@@ -6028,7 +6028,7 @@ export const MESSAGES_PT_PT: Partial<Record<MessageKey, string>> = {
   "prop.loftTopWall": "Espessura da parede no topo",
   "loft.topWallHint": "A espessura da parede na extremidade superior. Mantém-se igual à da parede inferior até introduzires um valor diferente: por exemplo, 3 mm no retângulo da base e 1 mm no topo circular. Entre as duas extremidades, a espessura varia de forma uniforme.",
   "prop.tiltedOverall": "Dimensões totais no espaço: {length} de comprimento, {width} de largura e {height} de altura ({unit}).",
-  "prop.settingsBeforeEdgeFeature": "Criado a partir de: {shape}. As definições originais voltam a estar disponíveis quando anulas o tratamento das arestas: {fillet}, {chamfer} ou {hollow} e, depois, {undo} em «{list}».",
+  "prop.settingsBeforeEdgeFeature": "Criado a partir de: {shape}. As definições originais voltam a estar disponíveis quando anulas {feature}: {undo} em «{list}».",
   "prop.revolveSmoothness": "Suavidade",
   "prop.revolveSmoothnessStandard": "Normal",
   "prop.revolveSmoothnessFine": "Fina",

@@ -3761,7 +3761,7 @@ export const MESSAGES_ZH_CN: Partial<Record<MessageKey, string>> = {
   "prop.tiltedMeasures": "实体已倾斜：长度、宽度和高度是它自身的尺寸，而非空间方向上的尺寸。",
   "prop.fieldInputHint": "数字框也可以输入百分比（50 %）和算式，例如 40+2 或 (140+2)/2。",
   "prop.tiltedOverall": "空间中的总尺寸：长 {length}、宽 {width}、高 {height}（{unit}）。",
-  "prop.settingsBeforeEdgeFeature": "原始形状：{shape}。撤销边处理后，它自己的设置就会回来：{fillet}、{chamfer}或{hollow}，然后在“{list}”下点{undo}。",
+  "prop.settingsBeforeEdgeFeature": "原始形状：{shape}。撤销“{feature}”后，它自己的设置就会回来：在“{list}”下点{undo}。",
   "prop.lengthOffset": "长度偏移",
   "font.manage": "你自己的字体…",
   "font.customGroup": "你自己的字体",
