@@ -1,6 +1,8 @@
 // The polygon triangulation alone (mapbox/earcut), not three: the CAD workers load this file.
 import { Earcut } from "three/src/extras/Earcut.js";
+import { EdgeTable } from "@/lib/edgeTable";
 import type { MeshData, Vec3 } from "@/lib/editorMeshCore";
+import { weldFlatScaled } from "@/lib/gridWeld";
 
 /**
  * Which openings are closed on their own: a small one, its rim at most this share of the mesh's
@@ -61,6 +63,8 @@ export type IndexedMesh = { positions: Float32Array; normals: Float32Array; indi
  */
 export function closeFlatMeshGaps(mesh: IndexedMesh): IndexedMesh {
   if (mesh.triangleCount === 0) return mesh;
+  // Nearly every mesh is whole, and then it comes back as it is: found out on the flat lists, before anything is built.
+  if (everyEdgeTwice(mesh)) return mesh;
   const vertices: Vec3[] = [];
   for (let vertex = 0; vertex < mesh.vertexCount; vertex += 1) {
     vertices.push([mesh.positions[vertex * 3], mesh.positions[vertex * 3 + 1], mesh.positions[vertex * 3 + 2]]);
@@ -80,6 +84,34 @@ export function closeFlatMeshGaps(mesh: IndexedMesh): IndexedMesh {
   }
   if (!found || found.caps.length === 0) return mesh;
   return withCaps(mesh, found);
+}
+
+/**
+ * Whether every edge of the mesh is used by exactly two triangles, corners welded as `meshHoleCaps` welds them and
+ * triangles with two corners on one point left out as it leaves them out: the case in which it finds nothing to cap
+ * and the mesh is whole. It is asked for every edge preview and every sketch body, and building the corner and face
+ * lists and three text maps to find that out took 0.4 s for 200,000 triangles.
+ */
+function everyEdgeTwice(mesh: IndexedMesh) {
+  const { ids } = weldFlatScaled(mesh.positions, 1e5, mesh.vertexCount);
+  const table = new EdgeTable(mesh.triangleCount * 3);
+  const uses = new Uint8Array(table.capacity);
+  // How many edges are not used twice so far.
+  let odd = 0;
+  for (let triangle = 0; triangle < mesh.triangleCount; triangle += 1) {
+    const a = ids[mesh.indices[triangle * 3]];
+    const b = ids[mesh.indices[triangle * 3 + 1]];
+    const c = ids[mesh.indices[triangle * 3 + 2]];
+    if (a === b || b === c || c === a) continue;
+    for (let corner = 0; corner < 3; corner += 1) {
+      const slot = corner === 0 ? table.slot(a, b) : corner === 1 ? table.slot(b, c) : table.slot(c, a);
+      const count = uses[slot];
+      if (count === 3) continue;
+      uses[slot] = count + 1;
+      odd += count === 1 ? -1 : 1;
+    }
+  }
+  return odd === 0;
 }
 
 /** The kernel's mesh with caps of their own corners added, facing out. */

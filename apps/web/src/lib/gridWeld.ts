@@ -28,6 +28,17 @@ export function weldFlatOnGrid(positions: ArrayLike<number>, step: number) {
   return weldGrid(grid, total);
 }
 
+/**
+ * weldFlatOnGrid for a grid given as a factor: the same as a text key of `Math.round(value * scale)` joined with commas.
+ * `value * scale` and `value / step` do not always round alike, so a caller that multiplied before keeps multiplying.
+ * `total` corners are read, all of them when it is left out.
+ */
+export function weldFlatScaled(positions: ArrayLike<number>, scale: number, total = Math.floor(positions.length / 3)) {
+  const grid = new Float64Array(total * 3);
+  for (let index = 0; index < total * 3; index += 1) grid[index] = Math.round(positions[index] * scale) + 0;
+  return weldGrid(grid, total);
+}
+
 function weldGrid(grid: Float64Array, total: number) {
   let capacity = 1;
   while (capacity < total * 2) capacity <<= 1;
