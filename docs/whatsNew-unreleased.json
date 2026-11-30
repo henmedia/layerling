@@ -85,6 +85,20 @@
   },
   {
     "topic": {
+      "de": "Namensschild und Icon-Tag",
+      "en": "Name tag and icon tag"
+    },
+    "title": {
+      "de": "Grundfarben für jede Schicht",
+      "en": "Basic colours for every layer"
+    },
+    "body": {
+      "de": "Ein Klick auf das farbige Feld einer Schicht öffnet jetzt die Grundfarben direkt darunter. Eigene Farben wählst du dort über „Eigene“. Danke an plazmabokor.",
+      "en": "A click on the coloured square of a layer now opens the basic colours right under it. For a colour of your own, choose “Custom” there. Thanks to plazmabokor."
+    }
+  },
+  {
+    "topic": {
       "de": "Sprachen",
       "en": "Languages"
     },

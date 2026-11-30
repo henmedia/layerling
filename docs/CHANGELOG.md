@@ -40,6 +40,10 @@ code still carries it - so a lower number further down is older, not newer.
 - **Kernel handles are given back after every preview:** Hollowing a transition body through its own inside left 27 to 182 kernel handles behind with every preview, a hollowing that was refused one, until the tool was closed; 18,400 over a test run, none now (`checkpoint` before the preview, `releaseSince` after it, as the STEP export does). Fillet, chamfer, offset and lid left none behind before either. The lid tool (@marcus040473's) gives back the outline of the arrow on a slider latch, and everything made so far when the kernel fails half-way. The same answers for 1,028 worker requests and 123 lids.
 - **Surface texture, cracks: a large flat face no longer fills the search grid (by a review of the contributed tools; @marcus040473's):** `surfaceIndex` entered every triangle into every cell of its box, so the twelve triangles of a turned 400 mm cube made 869,264 entries (190 ms, about 70 MB), and far larger ones could exhaust the worker. A face spanning more than 256 cells is now kept beside the grid with the cells its box spans, and `project` meets it where the grid would have, also among equally near faces. Turned 400 mm cube: 191 -> 0.01 ms; turned box with a finely divided top, 20,010 faces: 229 -> 9 ms. The same answers for 382,160 `project` calls and 240 crack networks.
 
+### Name tags
+
+- **Basic colours for the layers of name tags and icon tags (PR #2269, by @plazmabokor, Discussion #2210):** The coloured square of a layer now opens the basic colours of a shape's colour card under its row, one row at a time. A basic colour changes that layer alone and closes them; **Custom** is the browser's own colour picker, which was all the square offered before. A locked tag opens nothing.
+
 ### Guide
 
 - **Frequent questions: a 3D mouse:** New answer in every guide language: what to do when a 3D mouse is not picked up or turns the wrong way: Connect 3D mouse in Chrome or Edge, or the mouse taken up as a game controller, and the directions to tick.
