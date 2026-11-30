@@ -5,82 +5,12 @@
       "en": "Faster and lighter"
     },
     "title": {
-      "de": "Zeichnung, Export und Kantenvorschau: bei großen Körpern 3- bis 8-mal schneller",
-      "en": "Drawing, export and edge preview: 3 to 8 times faster on large bodies"
+      "de": "Große Körper: viele Arbeitsschritte reagieren schneller",
+      "en": "Large bodies: many steps respond faster"
     },
     "body": {
-      "de": "Vier Stellen, an denen große Körper Zeit kosteten, rechnen jetzt ein Vielfaches schneller. Am Ergebnis ändert sich nichts.\n\n– Zeichnung: gut 3-mal schneller. Jede Ansicht eines Körpers mit 200.000 Dreiecken braucht 0,17 statt 0,57 Sekunden.\n– Export als STL, 3MF oder OBJ: die Suche nach losen Splittern ist 4- bis 8-mal schneller (bei 300.000 Dreiecken 0,04 statt 0,34 Sekunden).\n– Verrunden, Fasen und Aushöhlen: die Prüfung nach jeder Vorschau, ob das Netz geschlossen ist, ist 3- bis 7-mal schneller (bei 200.000 Dreiecken 0,04 statt 0,3 Sekunden).\n– Oberflächentextur: ein großer Körper ist 2,5-mal schneller vorbereitet (0,19 statt 0,48 Sekunden bei 300.000 Dreiecken).",
-      "en": "Four places where large bodies cost time now work several times as fast. The results are the same.\n\n– Drawing: a good 3 times faster. Every view of a body of 200,000 triangles takes 0.17 instead of 0.57 seconds.\n– Export as STL, 3MF or OBJ: the search for loose splinters is 4 to 8 times faster (0.04 instead of 0.34 seconds at 300,000 triangles).\n– Fillet, chamfer and hollow: the check after every preview that the mesh is closed is 3 to 7 times faster (0.04 instead of 0.3 seconds at 200,000 triangles).\n– Surface texture: a large body is ready 2.5 times faster (0.19 instead of 0.48 seconds at 300,000 triangles)."
-    }
-  },
-  {
-    "topic": {
-      "de": "Schneller und sparsamer",
-      "en": "Faster and lighter"
-    },
-    "title": {
-      "de": "SVG, Netz vereinfachen und Flächen unter dem Zeiger: 2- bis 200-mal schneller",
-      "en": "SVG, Simplify mesh and faces under the pointer: 2 to 200 times faster"
-    },
-    "body": {
-      "de": "Noch einmal fünf Stellen, die bei großen Körpern Zeit kosteten. Am Ergebnis ändert sich nichts.\n\n– SVG der Draufsicht und der Ansicht: übereinanderliegende Linien werden rund 200-mal schneller aussortiert (bei einer Platte 300 × 200 mm mit Bohrungen 0,001 statt 0,28 Sekunden, bei 400 × 400 mm 0,002 statt 1,4 Sekunden).\n– Netz vereinfachen: jeder Halt des Reglers ist etwa 2-mal schneller (0,10 statt 0,21 Sekunden bei 300.000 Dreiecken).\n– Zeichnung: Bohrungen werden 3- bis 40-mal schneller gefunden (0,07 statt 0,34 Sekunden bei 216.000 Dreiecken).\n– Flächen ausrichten, Lochmuster und Drehpunkt: die runde Fläche unter dem Zeiger wird 5-mal schneller erkannt (0,06 statt 0,29 Sekunden bei 216.000 Dreiecken).\n– 3MF-Dateien in einer Farbe öffnen schneller, weil die Datei nicht mehr zweimal ganz durchsucht wird.",
-      "en": "Five more places that cost time with large bodies. The results are the same.\n\n– SVG of the top view and of the view: lines lying on one another are sorted out about 200 times faster (0.001 instead of 0.28 seconds for a plate of 300 × 200 mm with bores, 0.002 instead of 1.4 seconds at 400 × 400 mm).\n– Simplify mesh: every stop of the slider is about 2 times faster (0.10 instead of 0.21 seconds at 300,000 triangles).\n– Drawing: bores are found 3 to 40 times faster (0.07 instead of 0.34 seconds at 216,000 triangles).\n– Align faces, hole pattern and pivot: the round face under the pointer is found 5 times faster (0.06 instead of 0.29 seconds at 216,000 triangles).\n– 3MF files in one colour open faster, as the file is no longer searched through twice."
-    }
-  },
-  {
-    "topic": {
-      "de": "Schneller und sparsamer",
-      "en": "Faster and lighter"
-    },
-    "title": {
-      "de": "Messen im Schnitt 40-mal schneller, und Speicher wird früher frei",
-      "en": "Measuring in the section view 40 times faster, and memory is given back sooner"
-    },
-    "body": {
-      "de": "– Messen in der Schnittansicht: jeder Schritt der Schnittebene ist rund 40-mal schneller (0,02 statt 0,87 Sekunden bei einem Entwurf mit 120.000 Dreiecken), weil die Körper nicht mehr bei jedem Schritt neu berechnet werden.\n– Die 3D-Ansicht gibt ihren Grafikspeicher sofort frei, wenn du in die Skizze wechselst oder einen anderen Entwurf öffnest.\n– Gruppieren, Schneiden und Teilen halten ihre Netze nicht mehr bis zum Schließen des Editors im Speicher fest.\n– Lineal und Referenzbild geben beim Ändern, etwa am Deckkraft-Regler, ihre alten Materialien frei.",
-      "en": "– Measuring in the section view: every step of the section plane is about 40 times faster (0.02 instead of 0.87 seconds for a design of 120,000 triangles), as the bodies are no longer worked out again at each step.\n– The 3D view gives its graphics memory back at once when you switch to the sketcher or open another design.\n– Grouping, cutting and splitting no longer keep their meshes in memory until the editor is closed.\n– The ruler and a reference image let go of their old materials when they change, for example at the opacity slider."
-    }
-  },
-  {
-    "topic": {
-      "de": "Schneller und sparsamer",
-      "en": "Faster and lighter"
-    },
-    "title": {
-      "de": "Malen, Körperkanten in der Skizze und Exakt machen: 2- bis 5-mal schneller",
-      "en": "Painting, body edges in the sketcher and Make exact: 2 to 5 times faster"
-    },
-    "body": {
-      "de": "Noch einmal fünf Stellen, die bei großen Körpern Zeit kosteten. Am Ergebnis ändert sich nichts.\n\n– Malen: nach jedem Kreis, Pinselstrich und Lasso wird das Netz 4- bis 5-mal schneller wieder geschlossen (0,13 statt 0,55 Sekunden bei 200.000 Dreiecken).\n– Skizze mit eingeblendeten Körperkanten: die Kanten werden 4- bis 5-mal schneller berechnet (0,11 statt 0,5 Sekunden bei 200.000 Dreiecken).\n– Oberflächentextur: ebene Punkte werden etwa 2-mal schneller zusammengefasst (0,18 statt 0,34 Sekunden bei 120.000 Dreiecken).\n– Exakt machen: die Suche nach den Flächen ist bis zu einem Viertel schneller (4,8 statt 6,3 Sekunden bei einem abgerundeten Quader mit 79.000 Dreiecken).\n– Für KI-Assistenten: eine runde Fläche über einen Punkt zu benennen dauert bei Körpern mit großen ebenen Flächen 0,02 statt 24 Sekunden.",
-      "en": "Five more places that cost time with large bodies. The results are the same.\n\n– Painting: after every circle, brush line and lasso the mesh is closed again 4 to 5 times faster (0.13 instead of 0.55 seconds at 200,000 triangles).\n– Sketcher with the bodies' edges shown: the edges are worked out 4 to 5 times faster (0.11 instead of 0.5 seconds at 200,000 triangles).\n– Surface texture: flat points are merged about 2 times faster (0.18 instead of 0.34 seconds at 120,000 triangles).\n– Make exact: the search for the faces is up to a quarter faster (4.8 instead of 6.3 seconds for a rounded box of 79,000 triangles).\n– For AI assistants: naming a round face by a point takes 0.02 instead of 24 seconds on bodies with large flat faces."
-    }
-  },
-  {
-    "topic": {
-      "de": "Schneller und sparsamer",
-      "en": "Faster and lighter"
-    },
-    "title": {
-      "de": "Prägeform, SVG-Import und Schichtprüfung: 2- bis 11-mal schneller",
-      "en": "Relief die, SVG import and layer check: 2 to 11 times faster"
-    },
-    "body": {
-      "de": "Sieben weitere Stellen, an denen einzelne Rechenschritte lange dauerten. Am Ergebnis ändert sich nichts.\n\n– Gussform, Prägeform als Relief: bei dickem Material 4- bis 5-mal schneller (1,1 statt 5,3 Sekunden bei 5 mm, 1,0 statt 2,3 Sekunden bei 3 mm).\n– Schichtprüfung einer vollen Platte: 4- bis 11-mal schneller (0,5 statt 4,8 Sekunden bei 36 Teilen).\n– SVG-Import: eine Platte mit 400 Löchern ist 2- bis 3-mal schneller da (0,4 statt 1,1 bis 1,3 Sekunden), eine Schraffur aus 6.000 Einzelstrichen 40-mal schneller.\n– DXF und Schnitt als Skizze: lange Bögen etwa 30-mal schneller (0,01 statt 0,4 Sekunden bei 2.000 Ecken), und leicht unruhige gerade Stücke bremsen nicht mehr.\n– Kleine Löcher und Splitterspalten schließen (vor dem Verrechnen, nach Verrunden und Aushöhlen): 4- bis 9-mal schneller (0,07 statt 0,39 Sekunden bei 200.000 Dreiecken).\n– Vase mit gezeichnetem oder vieleckigem Querschnitt: etwa ein Drittel schneller gebaut (87 statt 125 Millisekunden).\n– Skizze auf einer Arbeitsebene: Körper, die die Ebene nicht schneidet, kosten kaum noch Zeit.",
-      "en": "Seven more places where single steps of the work took long. The results are the same.\n\n– Mold, die as a relief: 4 to 5 times faster with thick material (1.1 instead of 5.3 seconds at 5 mm, 1.0 instead of 2.3 seconds at 3 mm).\n– Layer check of a full plate: 4 to 11 times faster (0.5 instead of 4.8 seconds with 36 parts).\n– SVG import: a plate with 400 holes is there 2 to 3 times faster (0.4 instead of 1.1 to 1.3 seconds), a hatching of 6,000 single strokes 40 times faster.\n– DXF and Section as sketch: long arcs about 30 times faster (0.01 instead of 0.4 seconds at 2,000 corners), and slightly wobbly straight stretches no longer slow it down.\n– Closing small holes and sliver gaps (before booleans, after fillets and hollowing): 4 to 9 times faster (0.07 instead of 0.39 seconds at 200,000 triangles).\n– Vase with a drawn or polygon section: built about a third faster (87 instead of 125 milliseconds).\n– Sketch on a workplane: bodies the plane does not cut cost hardly any time."
-    }
-  },
-  {
-    "topic": {
-      "de": "Schneller und sparsamer",
-      "en": "Faster and lighter"
-    },
-    "title": {
-      "de": "Bild-Vase, Lochmuster und Winkelmesser: weniger Wartezeit",
-      "en": "Picture vase, hole pattern and protractor: less waiting"
-    },
-    "body": {
-      "de": "Noch einmal neun Stellen, an denen einzelne Rechenschritte lange dauerten oder Speicher liegen blieb. Die Ergebnisse sind dieselben.\n\n– Vase mit Bildmuster: der erste Aufbau ist bis zu 20-mal schneller (0,4 statt 8 Sekunden im Entwurf bei einem eigenen Bild, 0,4 statt 1,3 Sekunden in Standardqualität).\n– Lochmuster mit gedrehten Langlöchern oder Rechtecken: die Regler reagieren sofort (vorher bis zu einer halben Sekunde je Schritt).\n– Lochmuster auf runder Wand: eigene Formen etwa 4-mal schneller, Sacklöcher etwa ein Viertel.\n– Winkelmesser auf Flächen: der Zeiger über einem großen Körper hält die Seite nicht mehr an (bei 200.000 Dreiecken 0,08 statt 0,3 Sekunden je neuer Stelle, auf derselben Stelle gar keine Wartezeit).\n– Zahnstange mit Schräg- oder Pfeilverzahnung: besteht aus einigen tausend statt bis zu einer Million Dreiecken und ist sofort da (0,01 statt 1,4 Sekunden bei 50 runden Zähnen und 45 Grad); Export und Druckprüfung werden entsprechend leichter.\n– Platte mit eckigen Löchern gruppieren: 5- bis 50-mal schneller.\n– Entwürfe mit mehr als 64 exakten Körpern: jede Änderung etwa 100-mal schneller verbucht (0,4 statt 41 Millisekunden bei 100 Körpern).\n– Aushöhlen von Übergangskörpern und der Deckel geben Speicher des Rechenkerns nach jeder Vorschau zurück.\n– Rissmuster der Oberflächentextur: große ebene Flächen kosten keinen Speicher mehr (bei einem gedrehten 400-mm-Würfel etwa 70 MB weniger).",
-      "en": "Nine more places where single steps of the work took long or memory was left behind. The results are the same.\n\n– Vase with a picture pattern: the first build is up to 20 times faster (0.4 instead of 8 seconds in draft quality with an own picture, 0.4 instead of 1.3 seconds in standard quality).\n– Hole pattern with turned slots or rectangles: the sliders respond at once (up to half a second per step before).\n– Hole pattern on a round wall: own shapes about 4 times faster, blind holes about a quarter.\n– Protractor on faces: the pointer over a large body no longer stops the page (0.08 instead of 0.3 seconds per new spot at 200,000 triangles, no wait at all on the same spot).\n– Rack with helical or herringbone teeth: made of a few thousand instead of up to a million triangles and there at once (0.01 instead of 1.4 seconds for 50 round teeth at 45 degrees); export and print check get lighter accordingly.\n– Grouping a plate with square holes: 5 to 50 times faster.\n– Designs with more than 64 exact bodies: every change is recorded about 100 times faster (0.4 instead of 41 milliseconds with 100 bodies).\n– Hollowing transition bodies and the lid give the kernel's memory back after every preview.\n– Crack pattern of the surface texture: large flat faces no longer cost memory (about 70 MB less for a turned 400 mm cube)."
+      "de": "Vor allem bei Körpern mit sehr vielen Dreiecken haben wir einzelne Rechenschritte beschleunigt. layerling wird dadurch nicht insgesamt um diese Faktoren schneller, aber an diesen Stellen wartest du spürbar kürzer. Die Ergebnisse sind dieselben.\n\n– Messen in der Schnittansicht: die Schnittebene lässt sich flüssig verschieben (0,02 statt 0,9 Sekunden je Schritt bei 120.000 Dreiecken).\n– Vase mit Bildmuster: der erste Aufbau ist bis zu 20-mal schneller (0,4 statt 8 Sekunden bei einem eigenen Bild in Entwurfsqualität).\n– Schichtprüfung einer vollen Platte: bis zu 11-mal schneller (0,5 statt 4,8 Sekunden bei 36 Teilen).\n– Gussform, Prägeform als Relief: bei 5 mm Material knapp 5-mal schneller (1,1 statt 5,3 Sekunden).\n– Zeichnung: jede Ansicht ist gut 3-mal schneller fertig (0,17 statt 0,57 Sekunden bei 200.000 Dreiecken).\n\nDazu Gewinne bei SVG und DXF, Malen, Export, Verrunden, Oberflächentextur, Lochmuster, Winkelmesser, Netz vereinfachen, Exakt machen und schrägen Zahnstangen. Außerdem gibt layerling Speicher früher frei.",
+      "en": "Mostly for bodies with very many triangles we made single steps of the work faster. That does not make layerling faster by these factors as a whole, but at these places you wait noticeably less. The results are the same.\n\n– Measuring in the section view: the section plane moves smoothly (0.02 instead of 0.9 seconds per step at 120,000 triangles).\n– Vase with a picture pattern: the first build is up to 20 times faster (0.4 instead of 8 seconds for an own picture in draft quality).\n– Layer check of a full plate: up to 11 times faster (0.5 instead of 4.8 seconds with 36 parts).\n– Mold, the die as a relief: almost 5 times faster with 5 mm material (1.1 instead of 5.3 seconds).\n– Drawing: every view is ready a good 3 times faster (0.17 instead of 0.57 seconds at 200,000 triangles).\n\nAlso gains in SVG and DXF, painting, export, fillets, surface texture, hole pattern, protractor, Simplify mesh, Make exact and slanted racks. And layerling gives memory back sooner."
     }
   },
   {
@@ -95,6 +25,20 @@
     "body": {
       "de": "Ein Klick auf das farbige Feld einer Schicht öffnet jetzt die Grundfarben direkt darunter. Eigene Farben wählst du dort über „Eigene“. Danke an plazmabokor.",
       "en": "A click on the coloured square of a layer now opens the basic colours right under it. For a colour of your own, choose “Custom” there. Thanks to plazmabokor."
+    }
+  },
+  {
+    "topic": {
+      "de": "Formen",
+      "en": "Shapes"
+    },
+    "title": {
+      "de": "Stern: Proportionen beibehalten",
+      "en": "Star: keep proportions"
+    },
+    "body": {
+      "de": "Der Stern hat jetzt unter der Höhe den Schalter „Proportionen beibehalten“ wie die anderen Formen. Ist er an, ändern sich beim Eintippen eines Außenmaßes Höhe, Innenmaß und die Rundungen der Spitzen mit, so wie beim Ziehen am Rahmen.",
+      "en": "The star now has Keep proportions under Height, like the other shapes. With it on, a typed outer dimension takes the height, the inner dimension and the roundings of the points along, as dragging the frame does."
     }
   },
   {
@@ -165,6 +109,34 @@
     "body": {
       "de": "Wer auf einer Fläche oder einer angehobenen Ebene arbeitete und den Entwurf speicherte oder neu öffnete, kam mit Rückgängig nicht mehr auf die Grundplatte zurück: die früheren Schritte hatten die neue Arbeitsebene übernommen. Jetzt behält jeder Schritt die Ebene, auf der er gemacht wurde. Entwürfe, die schon so gespeichert sind, bleiben in ihren alten Schritten unverändert.",
       "en": "After working on a face or a raised plane and saving or reopening the design, Undo no longer led back to the base plate: the earlier steps had taken over the new workplane. Now every step keeps the plane it was made on. Designs already saved that way stay unchanged in their old steps."
+    }
+  },
+  {
+    "topic": {
+      "de": "Behebungen",
+      "en": "Fixes"
+    },
+    "title": {
+      "de": "Gridfinity: Fachmaße nicht mehr hinter den Pfeilen",
+      "en": "Gridfinity: compartment sizes clear of the arrows"
+    },
+    "body": {
+      "de": "Das Maß eines Fachs in der Mitte der Box lag unter den Verschiebepfeilen. Verdecken die Pfeile ein Maß, rückt es jetzt innerhalb seines Fachs nach oben oder unten.",
+      "en": "The size of a compartment in the middle of a bin lay under the move arrows. A size the arrows would cover now moves up or down within its compartment."
+    }
+  },
+  {
+    "topic": {
+      "de": "Behebungen",
+      "en": "Fixes"
+    },
+    "title": {
+      "de": "iPad quer: unterste Entwürfe erreichbar",
+      "en": "iPad in landscape: the lowest designs can be reached"
+    },
+    "body": {
+      "de": "Auf dem iPad im Querformat lag das Ende der Startseite unter den Leisten von Safari, und der Papierkorb des untersten Entwurfs ließ sich nicht antippen. Die Startseite nutzt jetzt die wirklich sichtbare Höhe.",
+      "en": "On an iPad in landscape the end of the start page lay under Safari's bars, and the bin of the lowest design could not be tapped. The start page now takes the height that is really visible."
     }
   }
 ]
