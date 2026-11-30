@@ -37,6 +37,8 @@ code still carries it - so a lower number further down is older, not newer.
 ### CAD kernel
 
 - **CAD kernel occt-wasm 5.21.0 (from 5.18.6):** The kernel can now name a body's edges, faces and solids by their place in the body instead of by a hash that two of them can share (5.19.0 and 5.20.0), and its mesh buffers stay sound after a mesh call that failed (5.19.0). Checked as for every kernel: the herringbone gear fillet, the whole kernel test run, and an install with npm 10.
+- **The edge tools find faces, lines and solids by their place, not by a hash:** Which faces meet at an edge, which line is drawn for it and which part of a group an edge or face belongs to were looked up by the kernel's hash, which two edges or faces can share, with a second check behind it. They are now asked for by their place in the body, in one call each: no mix-up is possible, and it is about ten times faster (the faces round the edges of a plate with 576 holes in 0.8 ms, before 7.3 ms; the parts of 60 grouped bodies in 0.03 ms, before 1.9 ms). `cadEdgeFaces.e2e.ts` holds both ways against each other.
+- **Less memory and time in three small places:** The preview of an edge treatment on a single body sent its mesh to the page twice (about 4.6 MB more at 200,000 triangles); it now goes over once. A CAD kernel that is replaced after a fault is taken down at once, in the edge tools and in the sketch, and no longer waits for the browser to clear it away. A cut asks for every triangle whether it lies in a box or cylinder hole, and built the hole's rotation anew each time; it is now kept per hole (500,000 asks in 12 ms, before 46 ms).
 
 ## 1.184.0
 
