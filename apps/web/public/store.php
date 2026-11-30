@@ -80,9 +80,18 @@ function cleanup_now(string $path): void
     ));
 }
 
+/** The locks this request holds: lock path => the token written into the file, which says whose it is. */
+$GLOBALS['store_locks'] = [];
+
 register_shutdown_function(static function (): void {
     foreach ($GLOBALS['store_cleanup'] ?? [] as $path) {
         @unlink($path);
+    }
+    // A lock that was taken over as stale meanwhile is somebody else's and stays.
+    foreach ($GLOBALS['store_locks'] ?? [] as $lockPath => $token) {
+        if (@file_get_contents($lockPath) === $token) {
+            @unlink($lockPath);
+        }
     }
 });
 
@@ -640,24 +649,63 @@ function is_png(string $bytes): bool
     return strncmp($bytes, "\x89PNG\r\n\x1a\n", 8) === 0;
 }
 
+/** Creates the lock file with its owner's token in it, or says false when there already is one. */
+function write_lock(string $lockPath, string $token): bool
+{
+    $handle = @fopen($lockPath, 'x');
+    if ($handle === false) {
+        return false;
+    }
+    fwrite($handle, $token);
+    fclose($handle);
+    return true;
+}
+
+/**
+ * Takes a lock that looked stale. Two requests can both have seen the old lock: deleting it by its path
+ * let the second one delete the lock the first had just taken, and both went on. Moving it aside under a
+ * name of our own has one winner only, and what was moved is looked at again: if it is a fresh lock after
+ * all (another request replaced the old one in between), it is put back and this request gives way.
+ * The route of the Node server (lib/storeLock.ts) does the same.
+ */
+function take_over_stale_lock(string $lockPath, string $token): bool
+{
+    $asidePath = dirname($lockPath) . DIRECTORY_SEPARATOR . '.' . basename($lockPath) . '.' . $token . '.stale';
+    if (!@rename($lockPath, $asidePath)) {
+        return false;
+    }
+    clearstatcache(true, $asidePath);
+    $age = @filemtime($asidePath);
+    if ($age !== false && time() - $age <= 60) {
+        $theirs = @file_get_contents($asidePath);
+        if (write_lock($lockPath, $theirs === false ? '' : $theirs)) {
+            @touch($lockPath, $age);
+        }
+        @unlink($asidePath);
+        return false;
+    }
+    @unlink($asidePath);
+    return write_lock($lockPath, $token);
+}
+
 /** An exclusive lock file, so two browsers cannot write the same project at once. */
 function acquire_lock(string $filePath): string
 {
     $lockPath = $filePath . '.lock';
-    $handle = @fopen($lockPath, 'x');
-    if ($handle === false) {
+    $token = bin2hex(random_bytes(16));
+    $taken = write_lock($lockPath, $token);
+    if (!$taken) {
         // A lock older than a minute is a leftover from a crashed request.
+        clearstatcache(true, $lockPath);
         $age = @filemtime($lockPath);
         if ($age !== false && time() - $age > 60) {
-            @unlink($lockPath);
-            $handle = @fopen($lockPath, 'x');
+            $taken = take_over_stale_lock($lockPath, $token);
         }
     }
-    if ($handle === false) {
+    if (!$taken) {
         fail('This shared project is currently being changed by someone else', 409);
     }
-    fclose($handle);
-    cleanup_later($lockPath);
+    $GLOBALS['store_locks'][$lockPath] = $token;
     return $lockPath;
 }
 

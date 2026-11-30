@@ -2394,8 +2394,15 @@ export function buildVase(input, { part = 'body' } = {}) {
     }
     return radii
   }
+  const reliefQuads = Boolean(relief) && !lowpoly && !wall
   for (let i = 0; i < zsOuter.length - 1; i++) {
     if (zones.some((zn) => zn.z0 === zsOuter[i] && zn.z1 === zsOuter[i + 1])) continue
+    // What all quads of a row share is worked out once per row: the corners' distances from the axis (each corner
+    // belongs to four quads), the grid's turn at the middle and the middle's height. Asked per quad, the two rows'
+    // turns and the middle's pushed one another out of what is remembered per height (perHeight) every time.
+    const low = reliefQuads ? radiiOfRow(i) : null, high = reliefQuads ? radiiOfRow(i + 1) : null
+    const turn = reliefQuads && gridTurn ? (gridTurn(zsOuter[i]) + gridTurn(zsOuter[i + 1])) / 2 : 0
+    const zMiddle = (zsOuter[i] + zsOuter[i + 1]) / 2
     for (let j = 0; j < segments; j++) {
       const k = (j + 1) % segments
       if (wall) {
@@ -2409,17 +2416,18 @@ export function buildVase(input, { part = 'body' } = {}) {
       // A relief: each quad is split along the diagonal that comes nearer the real surface in the quad's middle, so a
       // relief's edge runs along the triangles' sides instead of across them - no fine staircase where an edge crosses
       // the grid at a slant or in a curve. Facets keep their own split.
-      if (relief && !lowpoly) {
-        const a = outer[i][j], b = outer[i][k], c = outer[i + 1][k], d = outer[i + 1][j]
-        // The corners' distances from the axis, worked out once per row: each corner belongs to four quads.
-        const low = radiiOfRow(i), high = radiiOfRow(i + 1)
-        // The diagonal whose middle lies nearer the real surface in the middle of the quad.
-        const turn = gridTurn ? (gridTurn(zsOuter[i]) + gridTurn(zsOuter[i + 1])) / 2 : 0
-        const middle = outerRadius((2 * Math.PI * (j + 0.5)) / segments + turn, (zsOuter[i] + zsOuter[i + 1]) / 2)
-        if (Math.abs((low[j] + high[k]) / 2 - middle) > Math.abs((low[k] + high[j]) / 2 - middle) + 1e-6) {
-          tris.push(a, b, d)
-          tris.push(b, c, d)
-          continue
+      if (reliefQuads) {
+        // The diagonal whose middle lies nearer the real surface in the middle of the quad. Two middles that lie
+        // within half the 1e-6 of one another can never differ by more than it in their distance from the surface
+        // (|x - m| - |y - m| <= |x - y|), so a flat quad keeps the usual split without the surface being asked.
+        const one = (low[j] + high[k]) / 2, other = (low[k] + high[j]) / 2
+        if (Math.abs(one - other) > 5e-7) {
+          const middle = outerRadius((2 * Math.PI * (j + 0.5)) / segments + turn, zMiddle)
+          if (Math.abs(one - middle) > Math.abs(other - middle) + 1e-6) {
+            tris.push(outer[i][j], outer[i][k], outer[i + 1][j])
+            tris.push(outer[i][k], outer[i + 1][k], outer[i + 1][j])
+            continue
+          }
         }
       }
       tris.push(outer[i][j], outer[i][k], outer[i + 1][k])

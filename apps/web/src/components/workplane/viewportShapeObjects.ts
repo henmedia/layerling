@@ -2220,6 +2220,9 @@ export function createShapeObject(
           ...shape,
           transparent: shape.transparent ?? (allPartsTransparent ? true : undefined),
           importedMesh: displayMesh,
+          // Said outright: a group saved without a choice shows its parts' colours, but with a mesh it would count
+          // as one colour.
+          multicolor: groupShowsPartColors(shape),
         }, showEdges, onTextureReady, acceleratedPicking, selectionOutlineColor);
       }
     }

@@ -55,7 +55,7 @@ import { rememberManifoldRuntime, setManifoldLoader } from "@/lib/manifoldHandle
 import { meshForTwist, twistBandCount } from "@/lib/heightSlices";
 import { groupedContentScale, groupedPartSizeScale, scaleGroupedVertices } from "@/lib/groupScale";
 import { quaternionForShape } from "@/lib/geometryRotation";
-import { canonicalizeShape, deformsAboutOrigin, extrudeTwistPivot, meshYawDegrees, mirroredAxisCount, mirrorSign, resizedImportedMeshPositions, resizedShapeSize, shapeDepth, shapeExtrudeDeformAt, shapeHasExtrudeDeform, shapeHasTaper, shapeTaperScaleAt, shapeWidth } from "@/lib/workplaneShapes";
+import { canonicalizeShape, deformsAboutOrigin, extrudeTwistPivot, meshYawDegrees, mirroredAxisCount, mirrorSign, preservesEdgeTreatmentSize, resizedImportedMeshPositions, resizedShapeSize, shapeDepth, shapeExtrudeDeformAt, shapeHasExtrudeDeform, shapeHasTaper, shapeTaperScaleAt, shapeWidth } from "@/lib/workplaneShapes";
 import type { WorkplaneShape } from "@/types/layerling";
 
 export type Vec3 = [number, number, number];
@@ -1069,7 +1069,16 @@ export function forEachImportedMeshWorldPoint(shape: WorkplaneShape, visit: (x: 
   const mesh = shape.importedMesh;
   if (shape.kind !== "mesh" || !mesh || mesh.positions.length < 9) return false;
   if (shapeHasTaper(shape) || shapeHasExtrudeDeform(shape) || shapeHasAlongDeform(shape)) return false;
-  const positions = resizedImportedMeshPositions(shape);
+  // Stretched to the body's size corner by corner, with resizedImportedCoordinates' own sums: its array of every
+  // corner (72 MB for a million triangles) is only made where the edges keep their size, which moves corners otherwise.
+  const preserve = preservesEdgeTreatmentSize(shape);
+  const positions = preserve ? resizedImportedMeshPositions(shape) : mesh.positions;
+  const width = shapeWidth(shape);
+  const depth = shapeDepth(shape);
+  const height = shape.height;
+  const baseWidth = Math.max(0.001, mesh.baseWidth);
+  const baseHeight = Math.max(0.001, mesh.baseHeight);
+  const baseDepth = Math.max(0.001, mesh.baseDepth);
   const matrix = new THREE.Matrix4().makeRotationFromEuler(
     new THREE.Euler(
       THREE.MathUtils.degToRad(shape.rotationX ?? 0),
@@ -1085,10 +1094,83 @@ export function forEachImportedMeshWorldPoint(shape: WorkplaneShape, visit: (x: 
   const count = Math.floor(positions.length / 9) * 9;
   const vertex = new THREE.Vector3();
   for (let index = 0; index < count; index += 3) {
-    vertex.set(positions[index] * mirrorX, (positions[index + 1] - centerY) * mirrorY, positions[index + 2] * mirrorZ).applyMatrix4(matrix);
+    const x = preserve ? positions[index] : positions[index] * width / baseWidth;
+    const y = preserve ? positions[index + 1] : positions[index + 1] * height / baseHeight;
+    const z = preserve ? positions[index + 2] : positions[index + 2] * depth / baseDepth;
+    vertex.set(x * mirrorX, (y - centerY) * mirrorY, z * mirrorZ).applyMatrix4(matrix);
     visit(vertex.x + shape.x, vertex.y + (shape.elevation ?? 0) + centerY, vertex.z + shape.z);
   }
   return true;
+}
+
+/** The box round an import's corners, stretched, mirrored and turned but not yet put in its place, and what it was read for. */
+type ImportedTurnedBox = {
+  width: number; depth: number; height: number;
+  rotationX: number; yaw: number; rotationZ: number;
+  mirrorX: number; mirrorY: number; mirrorZ: number;
+  box: Cuboid;
+};
+
+/** The last such box of every imported mesh: a body that is only moved, lifted or recoloured keeps it. */
+const importedTurnedBoxes = new WeakMap<object, ImportedTurnedBox>();
+
+/**
+ * The box round an import's corners before the body's place is added to them (forEachImportedMeshWorldPoint without
+ * its last sums), or null for a body that short way does not know or whose edges keep their size. Adding the place
+ * to its six numbers gives the box of the placed corners to the last bit, a sum being no smaller for a larger number;
+ * so one pass over the corners serves until the body is stretched, mirrored or turned: a million triangles took
+ * 160 ms for every step of a lift, with the body's position shown beside it.
+ */
+function importedMeshTurnedBox(shape: WorkplaneShape): Cuboid | null {
+  const mesh = shape.importedMesh;
+  if (shape.kind !== "mesh" || !mesh || mesh.positions.length < 9) return null;
+  if (shapeHasTaper(shape) || shapeHasExtrudeDeform(shape) || shapeHasAlongDeform(shape) || preservesEdgeTreatmentSize(shape)) return null;
+  const width = shapeWidth(shape);
+  const depth = shapeDepth(shape);
+  const height = shape.height;
+  const rotationX = shape.rotationX ?? 0;
+  const yaw = meshYawDegrees(shape);
+  const rotationZ = shape.rotationZ ?? 0;
+  const mirrorX = mirrorSign(shape.mirrorX);
+  const mirrorY = mirrorSign(shape.mirrorY);
+  const mirrorZ = mirrorSign(shape.mirrorZ);
+  const kept = importedTurnedBoxes.get(mesh);
+  if (
+    kept && kept.width === width && kept.depth === depth && kept.height === height
+    && kept.rotationX === rotationX && kept.yaw === yaw && kept.rotationZ === rotationZ
+    && kept.mirrorX === mirrorX && kept.mirrorY === mirrorY && kept.mirrorZ === mirrorZ
+  ) {
+    return kept.box;
+  }
+  const positions = mesh.positions;
+  const baseWidth = Math.max(0.001, mesh.baseWidth);
+  const baseHeight = Math.max(0.001, mesh.baseHeight);
+  const baseDepth = Math.max(0.001, mesh.baseDepth);
+  const matrix = new THREE.Matrix4().makeRotationFromEuler(
+    new THREE.Euler(THREE.MathUtils.degToRad(rotationX), THREE.MathUtils.degToRad(yaw), THREE.MathUtils.degToRad(rotationZ), "XYZ"),
+  );
+  const centerY = height / 2;
+  const count = Math.floor(positions.length / 9) * 9;
+  const vertex = new THREE.Vector3();
+  let minX = Number.POSITIVE_INFINITY;
+  let minY = Number.POSITIVE_INFINITY;
+  let minZ = Number.POSITIVE_INFINITY;
+  let maxX = Number.NEGATIVE_INFINITY;
+  let maxY = Number.NEGATIVE_INFINITY;
+  let maxZ = Number.NEGATIVE_INFINITY;
+  for (let index = 0; index < count; index += 3) {
+    // The very steps of forEachImportedMeshWorldPoint.
+    vertex.set(positions[index] * width / baseWidth * mirrorX, (positions[index + 1] * height / baseHeight - centerY) * mirrorY, positions[index + 2] * depth / baseDepth * mirrorZ).applyMatrix4(matrix);
+    minX = Math.min(minX, vertex.x);
+    minY = Math.min(minY, vertex.y);
+    minZ = Math.min(minZ, vertex.z);
+    maxX = Math.max(maxX, vertex.x);
+    maxY = Math.max(maxY, vertex.y);
+    maxZ = Math.max(maxZ, vertex.z);
+  }
+  const box = { minX, maxX, minY, maxY, minZ, maxZ };
+  importedTurnedBoxes.set(mesh, { width, depth, height, rotationX, yaw, rotationZ, mirrorX, mirrorY, mirrorZ, box });
+  return box;
 }
 
 /** Every corner of a body's mesh in the world: an import read in place, every other body through meshForShape. */
@@ -1184,8 +1266,18 @@ function aabbOfShape(shape: WorkplaneShape, ofVertices: boolean): Cuboid {
     maxZ = Math.max(maxZ, z);
   };
   // An import is read in place: as a mesh of corners and triangles, a million triangles made ten million small
-  // arrays for the six numbers of its box, at every alignment, drop and snap.
-  if (!forEachImportedMeshWorldPoint(shape, widen)) {
+  // arrays for the six numbers of its box, at every alignment, drop and snap. Its box before it is put in its place
+  // is kept, and the place added with the sums the corners themselves take.
+  const turned = importedMeshTurnedBox(shape);
+  if (turned) {
+    const centerY = shape.height / 2;
+    minX = turned.minX + shape.x;
+    maxX = turned.maxX + shape.x;
+    minY = turned.minY + (shape.elevation ?? 0) + centerY;
+    maxY = turned.maxY + (shape.elevation ?? 0) + centerY;
+    minZ = turned.minZ + shape.z;
+    maxZ = turned.maxZ + shape.z;
+  } else if (!forEachImportedMeshWorldPoint(shape, widen)) {
     const mesh = meshForShape(shape);
     if (mesh.vertices.length === 0) {
       return shapeAabb(shape);

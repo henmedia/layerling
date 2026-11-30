@@ -720,6 +720,15 @@ export function rackOutlinePoints(measures: RackMeasures) {
 export type OutlinePoint = { x: number; z: number };
 
 /**
+ * A point as the mesh stores it, in single precision. The ends are filled on these: three points of a round rack's
+ * outline lie nearly in line where a tooth runs into a gap, and a triangle found flat but upright on the exact
+ * points turned over once its corners were rounded.
+ */
+function storedPoint(point: OutlinePoint) {
+  return new THREE.Vector2(Math.fround(point.x), Math.fround(point.z));
+}
+
+/**
  * A body from an outline and the holes in it, all running the same way round, its foot at y = 0:
  * the walls, and both ends filled as the outline with its holes - a ring gear's many close corners
  * would fold a fan of spokes over.
@@ -749,15 +758,15 @@ export function extrudeOutline(contour: OutlinePoint[], holes: OutlinePoint[][],
       else indices.push(a, b, d, a, d, c);
     });
   });
-  const triangles = THREE.ShapeUtils.triangulateShape(contour.map((point) => new THREE.Vector2(point.x, point.z)), holes.map((hole) => hole.map((point) => new THREE.Vector2(point.x, point.z))));
+  const triangles = THREE.ShapeUtils.triangulateShape(contour.map(storedPoint), holes.map((hole) => hole.map(storedPoint)));
   for (const up of [false, true]) {
     const vertex = (index: number) => index + (up ? count : 0);
     for (const [a, b, c] of triangles) {
-      const pa = flat[a];
-      const pb = flat[b];
-      const pc = flat[c];
-      // The y of (b - a) x (c - a), with x/z as here: positive faces up.
-      const facesUp = (pb.z - pa.z) * (pc.x - pa.x) - (pb.x - pa.x) * (pc.z - pa.z) > 0;
+      const pa = storedPoint(flat[a]);
+      const pb = storedPoint(flat[b]);
+      const pc = storedPoint(flat[c]);
+      // The y of (b - a) x (c - a), with x/z as here (z is the flat point's y): positive faces up.
+      const facesUp = (pb.y - pa.y) * (pc.x - pa.x) - (pb.x - pa.x) * (pc.y - pa.y) > 0;
       indices.push(vertex(a), ...(facesUp === up ? [vertex(b), vertex(c)] : [vertex(c), vertex(b)]));
     }
   }
@@ -826,13 +835,13 @@ export function loftOutlineSlabs(slabs: OutlineLevel[][]) {
   for (const [level, up] of ends) {
     const flat = [level.contour, ...level.holes].flat();
     const ids = flat.map((point) => vertex(point, level.y));
-    const triangles = THREE.ShapeUtils.triangulateShape(level.contour.map((point) => new THREE.Vector2(point.x, point.z)), level.holes.map((hole) => hole.map((point) => new THREE.Vector2(point.x, point.z))));
+    const triangles = THREE.ShapeUtils.triangulateShape(level.contour.map(storedPoint), level.holes.map((hole) => hole.map(storedPoint)));
     for (const [a, b, c] of triangles) {
-      const pa = flat[a];
-      const pb = flat[b];
-      const pc = flat[c];
-      // The y of (b - a) x (c - a), with x/z as here: positive faces up.
-      const facesUp = (pb.z - pa.z) * (pc.x - pa.x) - (pb.x - pa.x) * (pc.z - pa.z) > 0;
+      const pa = storedPoint(flat[a]);
+      const pb = storedPoint(flat[b]);
+      const pc = storedPoint(flat[c]);
+      // The y of (b - a) x (c - a), with x/z as here (z is the flat point's y): positive faces up.
+      const facesUp = (pb.y - pa.y) * (pc.x - pa.x) - (pb.x - pa.x) * (pc.y - pa.y) > 0;
       if (facesUp === up) triangle(ids[a], ids[b], ids[c]);
       else triangle(ids[a], ids[c], ids[b]);
     }

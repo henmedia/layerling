@@ -1424,7 +1424,7 @@ async function bearbeiteAnfrage(request: CadModifierWorkerRequest, halter: { cad
           const shelved = entry === "top"
             ? shellShelvesSolid(activeCad, component, levels, request.amount, request.shellShelfSlope === true)
             : shellSideShelvesSolid(activeCad, component, levels, request.amount, request.shellShelfSlope === true, open);
-          activeCad.release(component);
+          if (shelved !== component) activeCad.release(component);
           component = shelved;
         }
         // Stacking first (the foot and the floor raised over it), then a Gridfinity floor on that floor, then dividers: only
@@ -1443,7 +1443,7 @@ async function bearbeiteAnfrage(request: CadModifierWorkerRequest, halter: { cad
           const foot = normalizeShellStackFoot(request.shellStackFoot);
           const footStyle = foot && grid ? { ...foot, hollow: false } : foot;
           const stacked = shellStackSolid(activeCad, component, stack, request.amount, solid, footStyle);
-          activeCad.release(component);
+          if (stacked !== component) activeCad.release(component);
           component = stacked;
           // A hollow foot's floor lies on the plate, a wall thick.
           floorTop = footStyle?.hollow ? bottom + request.amount : bottom + shellStackFloor(stack, request.amount);
@@ -1453,14 +1453,16 @@ async function bearbeiteAnfrage(request: CadModifierWorkerRequest, halter: { cad
           const lift = floorTop === null ? 0 : floorTop - bottom - GRIDFINITY_FLOOR;
           const floored = shellGridSolid(activeCad, solid, component, grid, lift);
           floorTop = bottom + lift + shellGridFloor(grid);
-          activeCad.release(component);
+          if (floored !== component) activeCad.release(component);
           component = floored;
         }
         // With a Gridfinity floor no dividers (its bins fill the cells): a design saved with both keeps its floor.
         if (dividers && !grid) {
           // In a stackable box the dividers end under the foot of the box above.
           const divided = shellDividersSolid(activeCad, solid, component, dividers, floorTop, shelfTop, stack ? shellStackRoom(stack) : 0);
-          activeCad.release(component);
+          // Scoops alone, none of them in a compartment, leave the body as it came: it is handed back itself, not a
+          // new one, and letting it go here took the result away (and let it go a second time at the end).
+          if (divided !== component) activeCad.release(component);
           component = divided;
         }
       } else if (request.kind === "offset" && offsetTorus && !request.offsetSideways && baseSolids.length === 1) {

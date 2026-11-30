@@ -161,6 +161,24 @@ function fits(width: number, depth: number, wire: number, turns: number, pattern
   return layoutFits(centreLine(width, depth, wire, turns, pattern, ends), wire);
 }
 
+/**
+ * How many times larger the box must be for this band to fit; 1 where it does. A box too short or too shallow for
+ * even the thinnest band with one turn has no layout of its own: the zigzag's peaks ran off to no number at all and
+ * the eye's hole got a negative radius.
+ */
+function fittingScale(width: number, depth: number, wire: number, turns: number, pattern: FlatSpringPattern, ends: FlatSpringEnds) {
+  if (fits(width, depth, wire, turns, pattern, ends)) return 1;
+  let high = 2;
+  while (high < 2 ** 40 && !fits(width * high, depth * high, wire, turns, pattern, ends)) high *= 2;
+  let low = high / 2;
+  for (let pass = 0; pass < 40; pass += 1) {
+    const middle = (low + high) / 2;
+    if (fits(width * middle, depth * middle, wire, turns, pattern, ends)) high = middle;
+    else low = middle;
+  }
+  return high;
+}
+
 export type FlatSpringShapeFields = {
   springTurns?: number;
   springWire?: number;
@@ -307,10 +325,12 @@ export type FlatSpringGeometryOptions = FlatSpringShapeFields & { width: number;
 /** The band's outline (and the eyes' holes) in the plate's x/z plane, centred on the origin. */
 export function flatSpringProfileLoops(options: FlatSpringGeometryOptions): CadModifierProfileLoop[] {
   if (normalizeFlatSpringPattern(options.springPattern) === "spiral") return spiralSpringProfileLoops(options);
-  const width = Math.max(0.2, options.width);
-  const depth = Math.max(0.2, options.depth);
-  const settings = flatSpringSettings(options, width, depth);
+  const settings = flatSpringSettings(options, Math.max(0.2, options.width), Math.max(0.2, options.depth));
   const { wire, turns, pattern, ends } = settings;
+  // Where the band does not fit the box, it is laid out in the smallest box of the same proportions that holds it and brought down to size below.
+  const grown = fittingScale(Math.max(0.2, options.width), Math.max(0.2, options.depth), wire, turns, pattern, ends);
+  const width = Math.max(0.2, options.width) * grown;
+  const depth = Math.max(0.2, options.depth) * grown;
   const half = wire / 2;
   const layout = centreLine(width, depth, wire, turns, pattern, ends);
   const left = bandSide(layout, half);
@@ -341,7 +361,14 @@ export function flatSpringProfileLoops(options: FlatSpringGeometryOptions): CadM
   }
   const loops = [builder.close()];
   if (ends === "eye") loops.push(circleLoop(start, eye - wire), circleLoop(end, eye - wire));
-  return loops;
+  if (grown === 1) return loops;
+  return loops.map((loop) => ({
+    x: loop.x / grown,
+    z: loop.z / grown,
+    segments: loop.segments.map((segment): CadModifierProfileSegment => segment.kind === "arc"
+      ? { ...segment, x: segment.x / grown, z: segment.z / grown, cx: segment.cx / grown, cz: segment.cz / grown, rx: segment.rx / grown, rz: segment.rz / grown }
+      : segment.kind === "line" ? { ...segment, x: segment.x / grown, z: segment.z / grown } : segment),
+  }));
 }
 
 /** Points along a loop, each arc in steps of at most a `quality`-th of a full turn. */

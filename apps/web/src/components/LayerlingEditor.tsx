@@ -10,7 +10,7 @@ import { bodyLocked, groupHeld, holdsShapeLock, patchFitsShapeLock, shapeLockBro
 import { ObjectListPanel } from "@/components/workplane/ObjectListPanel";
 import { useSelectionSets } from "@/components/workplane/useSelectionSets";
 import { readSelectionSets } from "@/lib/selectionSets";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { SAVED_VIEW_KEYS } from "@/lib/designView";
 import * as THREE from "three";
@@ -241,6 +241,7 @@ import { projectThumbnailPngBytes } from "@/lib/backupDownload";
 import { isBuildMessage, reportWorkerBuild } from "@/lib/buildStamp";
 import { createKernelGate, isKernelStatusMessage, warmKernelMessage, type KernelGate } from "@/lib/cadKernelGate";
 import { saveWithLessHistoryIfNeeded, serverSaveRetryDelay } from "@/lib/historyTrim";
+import { isDesignPreview, ownDesignPreview, serverSavePreview, type OwnDesignPreview } from "@/lib/serverSavePreview";
 import { dropEmptyFile, ensureLylFileWritable, forgetExportFile, forgetLylFile, isSlicerExportFormat, linkedExportFile, linkedLylFile, lylFileAccessSupported, lylFileChangedElsewhere, pickExportFileToSave, pickLylFileToOpen, pickLylFileToSave, readLylFileStamp, rememberExportFile, rememberLylFile, writeLylFile, type LylFileHandle } from "@/lib/lylFileAccess";
 import { addFileBackup, allowBackupFolder, allowBackupFolderForSave, fileBackupsOfDesign, listFileBackups, OPEN_FILE_BACKUPS_EVENT, readFileBackupBytes, readFileBackupSettings } from "@/lib/fileBackups";
 import { backupFileBeforeOverwrite, takeEditorBackupReminder } from "@/components/workplane/fileBackupEditor";
@@ -3794,6 +3795,8 @@ export function LayerlingEditor({
   const lastProjectIdRef = useRef<string | null>(null);
   const projectSnapshotRunRef = useRef(0);
   const lastProjectSnapshotRef = useRef<ProjectThumbnailSceneKey | null>(null);
+  /** The last picture this editor took of its own design: it stands in when the view cannot be asked (lib/serverSavePreview.ts). */
+  const ownPreviewRef = useRef<OwnDesignPreview | null>(null);
   /** A design opened without a picture on its card waits here for its first one. */
   const missingThumbnailProjectRef = useRef<string | null>(null);
   const [thumbnailMissingCheck, setThumbnailMissingCheck] = useState(0);
@@ -5118,6 +5121,7 @@ export function LayerlingEditor({
         return true;
       }
       if (image && image.length > 100) {
+        if (isDesignPreview(image)) ownPreviewRef.current = { projectId, picture: image };
         const controller = new AbortController();
         uploadController = controller;
         try {
@@ -21635,6 +21639,13 @@ export function LayerlingEditor({
    * und was bis dahin gebaut wurde, galt sonst als der gespeicherte Stand.
    */
   const serverSavedFingerprintRef = useRef<{ projectId: string | null; fingerprint: string } | null>(null);
+  /**
+   * Set once this editor is taken down. A save still owed is carried through after that, but the view is not asked
+   * for a picture any more: the one on screen then belongs to the design opened next.
+   */
+  const serverSaveEditorGoneRef = useRef(false);
+  /** The picture taken of the view on the way out, while it was still there (see the clean-up below). */
+  const serverSaveLeavingPictureRef = useRef<Promise<string> | null>(null);
 
   /**
    * Noch einmal ansetzen. Wer hier vorbeikommt, hat etwas zu speichern, konnte
@@ -21655,18 +21666,30 @@ export function LayerlingEditor({
   const saveToServerNow = useCallback(async () => {
     if (!serverFileName || !onSaveSharedProject) return;
     if (serverSaveStoppedRef.current || !serverSavePendingRef.current) return;
-    if (serverSaveRunningRef.current || projectInteractionActiveRef.current) {
+    const editorGone = serverSaveEditorGoneRef.current;
+    // Nobody drags in an editor that is gone; a hold left over there must not keep this asking for ever.
+    if (serverSaveRunningRef.current || (projectInteractionActiveRef.current && !editorGone)) {
       scheduleServerSaveRetry(SERVER_SAVE_BUSY_MS);
       return;
     }
     serverSaveRunningRef.current = true;
     serverSavePendingRef.current = false;
     try {
-      const thumbnailDataUrl = await (window.layerlingCaptureCanvasAsync?.() ?? Promise.resolve(""));
-      if (!thumbnailDataUrl.startsWith("data:image/png;base64,") || thumbnailDataUrl.length <= 100) {
-        // No preview to be had yet - keep the change pending for the next round.
+      // Once the editor is gone the view on screen is another design's, and its picture went to the server as this
+      // design's. Only the picture taken on the way out is this design's own then.
+      const captured = editorGone
+        ? await (serverSaveLeavingPictureRef.current ?? Promise.resolve(""))
+        : await (window.layerlingCaptureCanvasAsync?.() ?? Promise.resolve(""));
+      const ownProjectId = projectInfoRef.current.projectId;
+      if (isDesignPreview(captured)) ownPreviewRef.current = { projectId: ownProjectId, picture: captured };
+      // A hidden view (behind the start page) gives no picture: the last one taken of this design goes instead of
+      // waiting for a view that may never come back, with the change never reaching the server.
+      const preview = serverSavePreview(captured, ownDesignPreview(ownPreviewRef.current, ownProjectId), editorGone);
+      const thumbnailDataUrl = preview.picture;
+      if (!thumbnailDataUrl) {
+        // No preview to be had yet - keep the change pending for the next round. Not once the editor is gone.
         serverSavePendingRef.current = true;
-        scheduleServerSaveRetry(SERVER_SAVE_BUSY_MS);
+        if (preview.retry) scheduleServerSaveRetry(SERVER_SAVE_BUSY_MS);
         return;
       }
       const exportedHistory = historyToStore();
@@ -21754,9 +21777,20 @@ export function LayerlingEditor({
 
   // Leaving the editor is the other moment worth saving at. The upload itself
   // lives in the page above, so it survives this component going away.
-  useEffect(() => () => {
-    if (serverSaveTimerRef.current !== null) window.clearTimeout(serverSaveTimerRef.current);
-    void saveToServerRef.current();
+  useEffect(() => {
+    serverSaveEditorGoneRef.current = false;
+    return () => {
+      serverSaveEditorGoneRef.current = true;
+      if (serverSaveTimerRef.current !== null) window.clearTimeout(serverSaveTimerRef.current);
+      void saveToServerRef.current();
+    };
+  }, []);
+  // With a change still owed to the server, the picture for it is taken here: a layout clean-up runs before the view
+  // is taken off the page, the one above after it. Without a picture (the view hidden, or gone already) the last one
+  // kept of this design is used.
+  useLayoutEffect(() => () => {
+    if (!serverSavePendingRef.current) return;
+    serverSaveLeavingPictureRef.current = window.layerlingCaptureCanvasAsync?.().catch(() => "") ?? null;
   }, []);
 
   /**
@@ -21781,6 +21815,7 @@ export function LayerlingEditor({
       ? await window.layerlingCaptureCanvasAsync()
       : window.layerlingCaptureCanvas?.() ?? "";
     if (!image || image.length <= 100) return;
+    if (isDesignPreview(image)) ownPreviewRef.current = { projectId, picture: image };
     lastProjectSnapshotRef.current = sceneKey;
     void Promise.resolve(onProjectSnapshot({ image, projectId, shapes: currentShapes.length })).catch(() => {});
   }, [onProjectSnapshot, projectId]);

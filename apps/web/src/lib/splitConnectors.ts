@@ -418,6 +418,126 @@ function edgeDistance(edges: Float64Array, x: number, y: number) {
   return Math.sqrt(nearest);
 }
 
+/** From this many edges on, the nearest edge is looked up in a grid of cells; below it, going through them all is as quick. */
+const EDGE_CELLS_FROM = 32;
+/** About this many edges to a cell, and at most this many cells each way. */
+const EDGES_PER_CELL = 8;
+const MAX_EDGE_CELLS = 32;
+/** A grid whose edges lie in more cells than this, all told, is not worth its memory: long edges all across the piece. */
+const MAX_EDGE_CELL_ENTRIES = 2_000_000;
+
+/**
+ * edgeDistance for many points of one outline, with the same answers to the last bit: the edges are sorted into a grid
+ * of cells over the outline's box, and a point asks the cells round its own, ring by ring, until no edge further out can
+ * be nearer than the nearest found. The distance to each edge is worked out as edgeDistance does, and the smallest of
+ * the same numbers is the same number whatever order they come in; a ring is only left out when it is further away than
+ * the nearest by more than rounding could make up for.
+ */
+function edgeDistanceFinder(edges: Float64Array, minX: number, minY: number, width: number, height: number): (x: number, y: number) => number {
+  const plain = (x: number, y: number) => edgeDistance(edges, x, y);
+  const edgeCount = edges.length / 4;
+  if (edgeCount < EDGE_CELLS_FROM || !(width > 0) || !(height > 0) || !Number.isFinite(minX + minY + width + height)) return plain;
+  const cell = Math.sqrt((width * height * EDGES_PER_CELL) / edgeCount);
+  const columns = clamp(Math.ceil(width / cell), 1, MAX_EDGE_CELLS);
+  const rows = clamp(Math.ceil(height / cell), 1, MAX_EDGE_CELLS);
+  const cellWidth = width / columns;
+  const cellHeight = height / rows;
+  const columnOf = (x: number) => clamp(Math.floor((x - minX) / cellWidth), 0, columns - 1);
+  const rowOf = (y: number) => clamp(Math.floor((y - minY) / cellHeight), 0, rows - 1);
+  // Each edge goes into every cell its own box reaches; first counted, then filed, a cell's edges side by side.
+  const reach = new Int32Array(edgeCount * 4);
+  const starts = new Int32Array(columns * rows + 1);
+  let entries = 0;
+  for (let edge = 0; edge < edgeCount; edge += 1) {
+    const ax = edges[edge * 4];
+    const ay = edges[edge * 4 + 1];
+    const bx = edges[edge * 4 + 2];
+    const by = edges[edge * 4 + 3];
+    const column0 = columnOf(Math.min(ax, bx));
+    const column1 = columnOf(Math.max(ax, bx));
+    const row0 = rowOf(Math.min(ay, by));
+    const row1 = rowOf(Math.max(ay, by));
+    reach[edge * 4] = column0;
+    reach[edge * 4 + 1] = column1;
+    reach[edge * 4 + 2] = row0;
+    reach[edge * 4 + 3] = row1;
+    entries += (column1 - column0 + 1) * (row1 - row0 + 1);
+    for (let row = row0; row <= row1; row += 1) {
+      for (let column = column0; column <= column1; column += 1) starts[row * columns + column + 1] += 1;
+    }
+  }
+  if (entries > MAX_EDGE_CELL_ENTRIES) return plain;
+  for (let index = 0; index < columns * rows; index += 1) starts[index + 1] += starts[index];
+  const filled = starts.slice(0, columns * rows);
+  const filed = new Int32Array(entries);
+  for (let edge = 0; edge < edgeCount; edge += 1) {
+    for (let row = reach[edge * 4 + 2]; row <= reach[edge * 4 + 3]; row += 1) {
+      for (let column = reach[edge * 4]; column <= reach[edge * 4 + 1]; column += 1) {
+        filed[filled[row * columns + column]] = edge * 4;
+        filled[row * columns + column] += 1;
+      }
+    }
+  }
+  // Far more than the rounding of the cells' borders and of a distance can come to, and far less than a cell.
+  const slack = 1e-9 * (Math.abs(minX) + Math.abs(minY) + width + height);
+  // An edge in several cells is worked out once for a point: `seen` holds the last point that asked for it.
+  const seen = new Int32Array(edgeCount);
+  let asked = 0;
+  let x = 0;
+  let y = 0;
+  let nearest = Number.POSITIVE_INFINITY;
+  const visit = (cellIndex: number) => {
+    for (let entry = starts[cellIndex]; entry < starts[cellIndex + 1]; entry += 1) {
+      const index = filed[entry];
+      if (seen[index >> 2] === asked) continue;
+      seen[index >> 2] = asked;
+      const ax = edges[index];
+      const ay = edges[index + 1];
+      const dx = edges[index + 2] - ax;
+      const dy = edges[index + 3] - ay;
+      const lengthSquared = dx * dx + dy * dy;
+      const along = lengthSquared > 0 ? clamp(((x - ax) * dx + (y - ay) * dy) / lengthSquared, 0, 1) : 0;
+      const ex = ax + along * dx - x;
+      const ey = ay + along * dy - y;
+      const distance = ex * ex + ey * ey;
+      if (distance < nearest) nearest = distance;
+    }
+  };
+  return (pointX, pointY) => {
+    if (!Number.isFinite(pointX) || !Number.isFinite(pointY)) return plain(pointX, pointY);
+    asked += 1;
+    x = pointX;
+    y = pointY;
+    nearest = Number.POSITIVE_INFINITY;
+    const column = columnOf(x);
+    const row = rowOf(y);
+    for (let ring = 0; ; ring += 1) {
+      const column0 = column - ring;
+      const column1 = column + ring;
+      const row0 = row - ring;
+      const row1 = row + ring;
+      for (let at = Math.max(row0, 0); at <= Math.min(row1, rows - 1); at += 1) {
+        if (at === row0 || at === row1) {
+          for (let across = Math.max(column0, 0); across <= Math.min(column1, columns - 1); across += 1) visit(at * columns + across);
+        } else {
+          if (column0 >= 0) visit(at * columns + column0);
+          if (column1 <= columns - 1) visit(at * columns + column1);
+        }
+      }
+      // Every edge not seen yet lies wholly beyond one side of the cells gone through: at least this far away.
+      let beyond = Number.POSITIVE_INFINITY;
+      if (column0 > 0) beyond = Math.min(beyond, x - (minX + column0 * cellWidth));
+      if (column1 < columns - 1) beyond = Math.min(beyond, minX + (column1 + 1) * cellWidth - x);
+      if (row0 > 0) beyond = Math.min(beyond, y - (minY + row0 * cellHeight));
+      if (row1 < rows - 1) beyond = Math.min(beyond, minY + (row1 + 1) * cellHeight - y);
+      if (beyond === Number.POSITIVE_INFINITY) break;
+      const sure = beyond - slack;
+      if (sure > 0 && sure * sure > nearest) break;
+    }
+    return Math.sqrt(nearest);
+  };
+}
+
 type Candidate = { x: number; y: number; depth: number };
 
 /**
@@ -524,12 +644,35 @@ export function placeConnectorsOnPiece(rings: readonly SectionRing[], options: C
   const step = Math.sqrt((width * height) / GRID_POINTS);
   const columns = Math.max(1, Math.ceil(width / step));
   const rows = Math.max(1, Math.ceil(height / step));
+  const depthAt = edgeDistanceFinder(edges, minX, minY, width, height);
   const inside: Candidate[] = [];
+  // A row of the grid at a time: where the edges cross it is worked out once, as insideRings does for each point, and a
+  // point lies inside when an odd number of the crossings lie beyond it - the same test, without asking every edge again.
+  const crossings = new Float64Array(edgeCount);
   for (let row = 0; row < rows; row += 1) {
     const y = minY + ((row + 0.5) * height) / rows;
+    let crossed = 0;
+    for (let index = 0; index < edges.length; index += 4) {
+      const xj = edges[index];
+      const yj = edges[index + 1];
+      const xi = edges[index + 2];
+      const yi = edges[index + 3];
+      if ((yi > y) !== (yj > y)) {
+        const crossing = ((xj - xi) * (y - yi)) / (yj - yi) + xi;
+        // No point lies before a crossing that is no number.
+        if (!Number.isNaN(crossing)) {
+          crossings[crossed] = crossing;
+          crossed += 1;
+        }
+      }
+    }
+    if (!crossed) continue;
+    crossings.subarray(0, crossed).sort();
+    let passed = 0;
     for (let column = 0; column < columns; column += 1) {
       const x = minX + ((column + 0.5) * width) / columns;
-      if (insideRings(usable, x, y)) inside.push({ x, y, depth: edgeDistance(edges, x, y) });
+      while (passed < crossed && !(x < crossings[passed])) passed += 1;
+      if ((crossed - passed) % 2 === 1) inside.push({ x, y, depth: depthAt(x, y) });
     }
   }
   // The middle of the area as well: on a small round piece the only spot with room may fall between the grid's points.
@@ -549,7 +692,7 @@ export function placeConnectorsOnPiece(rings: readonly SectionRing[], options: C
   if (Math.abs(signedArea) > 1e-9) {
     const x = centreX / (3 * signedArea);
     const y = centreY / (3 * signedArea);
-    const depth = insideRings(usable, x, y) ? edgeDistance(edges, x, y) : -1;
+    const depth = insideRings(usable, x, y) ? depthAt(x, y) : -1;
     if (depth >= margin) room.push({ x, y, depth });
   }
   if (!room.length) return [];
@@ -561,7 +704,7 @@ export function placeConnectorsOnPiece(rings: readonly SectionRing[], options: C
     const clear = (point: { x: number; y: number }) => chosen.every((other) => squaredDistance(point, other) >= spacing * spacing - 1e-9);
     for (const middle of shareMiddles(inside, count)) {
       // The middle of its share where it has room, otherwise the nearest spot that has.
-      const own = insideRings(usable, middle.x, middle.y) ? edgeDistance(edges, middle.x, middle.y) : -1;
+      const own = insideRings(usable, middle.x, middle.y) ? depthAt(middle.x, middle.y) : -1;
       if (own >= margin && clear(middle)) {
         chosen.push({ ...middle, depth: own });
         continue;
@@ -790,29 +933,53 @@ function stretchesOnLine(edges: Float64Array, t: number): Vec2[] {
 function bandStretches(edges: Float64Array, t: number, half: number): Vec2[] {
   const low = t - half + 1e-9;
   const high = t + half - 1e-9;
-  const blocked: Vec2[] = [];
+  // The free stretches as starts and ends in a row. They stay in order and apart, each longer than nothing, so the ones
+  // an edge reaches into lie side by side and are found by halving; the edges are taken off in their own order.
+  const free: number[] = [];
+  for (const [f0, f1] of stretchesOnLine(edges, t)) free.push(f0, f1);
+  const pieces: number[] = [];
   for (let index = 0; index < edges.length; index += 4) {
     const s0 = edges[index];
     const t0 = edges[index + 1];
     const s1 = edges[index + 2];
     const t1 = edges[index + 3];
     if (Math.max(t0, t1) < low || Math.min(t0, t1) > high) continue;
+    let b0: number;
+    let b1: number;
     if (t0 === t1) {
-      blocked.push([Math.min(s0, s1), Math.max(s0, s1)]);
-      continue;
+      b0 = Math.min(s0, s1);
+      b1 = Math.max(s0, s1);
+    } else {
+      const at = (level: number) => s0 + ((clamp(level, Math.min(t0, t1), Math.max(t0, t1)) - t0) * (s1 - s0)) / (t1 - t0);
+      const a = at(low);
+      const b = at(high);
+      b0 = Math.min(a, b);
+      b1 = Math.max(a, b);
     }
-    const at = (level: number) => s0 + ((clamp(level, Math.min(t0, t1), Math.max(t0, t1)) - t0) * (s1 - s0)) / (t1 - t0);
-    const a = at(low);
-    const b = at(high);
-    blocked.push([Math.min(a, b), Math.max(a, b)]);
+    // The first stretch that ends beyond the edge's start; it and those after it that start before the edge's end are cut.
+    let first = 0;
+    let end = free.length / 2;
+    while (first < end) {
+      const middle = (first + end) >> 1;
+      if (b0 >= free[middle * 2 + 1]) first = middle + 1;
+      else end = middle;
+    }
+    let last = first;
+    pieces.length = 0;
+    while (last < free.length / 2 && !(b1 <= free[last * 2])) {
+      const f0 = free[last * 2];
+      const f1 = free[last * 2 + 1];
+      if (b0 > f0) pieces.push(f0, b0);
+      if (b1 < f1) pieces.push(b1, f1);
+      last += 1;
+    }
+    if (last > first) free.splice(first * 2, (last - first) * 2, ...pieces);
   }
-  let free = stretchesOnLine(edges, t);
-  for (const [b0, b1] of blocked) {
-    free = free.flatMap(([f0, f1]): Vec2[] => (b1 <= f0 || b0 >= f1
-      ? [[f0, f1]]
-      : [...(b0 > f0 ? [[f0, b0] as Vec2] : []), ...(b1 < f1 ? [[b1, f1] as Vec2] : [])]));
+  const stretches: Vec2[] = [];
+  for (let index = 0; index < free.length; index += 2) {
+    if (free[index + 1] - free[index] > 1e-9) stretches.push([free[index], free[index + 1]]);
   }
-  return free.filter(([f0, f1]) => f1 - f0 > 1e-9);
+  return stretches;
 }
 
 const longestStretch = (stretches: readonly Vec2[]) => stretches.reduce<Vec2>((best, stretch) => (stretch[1] - stretch[0] > best[1] - best[0] ? stretch : best), [0, 0]);

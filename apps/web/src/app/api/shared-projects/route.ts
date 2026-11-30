@@ -7,6 +7,7 @@ import { inspectLylProjectPackage, LYL_LIMITS, LYL_MEDIA_TYPE } from "@/lib/lylP
 import { originMatchesRequest } from "@/lib/sameOrigin";
 import { CUSTOM_SHAPES_FOLDER } from "@/lib/customShapesServer";
 import { storeFolderNameProblem } from "@/lib/storeFolderName";
+import { acquireStoreLock, releaseStoreLocks, type HeldStoreLock } from "@/lib/storeLock";
 
 export const runtime = "nodejs";
 export const revalidate = false;
@@ -387,40 +388,14 @@ async function removeFolderTree(folder: string) {
   await fs.rmdir(folder);
 }
 
-/** A lock older than this is a leftover of a request that died (a crash, a server stopped mid-save), as store.php has it. */
-const STALE_LOCK_MS = 60_000;
-
 async function acquireLock(filePath: string) {
-  const lockPath = `${filePath}.lock`;
-  const open = async () => ({ handle: await fs.open(lockPath, "wx"), lockPath });
-  try {
-    return await open();
-  } catch (error) {
-    if ((error as NodeJS.ErrnoException).code !== "EEXIST") throw error;
-  }
-  // Without this a project whose save was cut off stayed "being changed by someone else" for good.
-  const lockStat = await fs.stat(lockPath).catch(() => null);
-  if (lockStat && Date.now() - lockStat.mtimeMs > STALE_LOCK_MS) {
-    await fs.unlink(lockPath).catch(() => undefined);
-    try {
-      return await open();
-    } catch (error) {
-      if ((error as NodeJS.ErrnoException).code !== "EEXIST") throw error;
-    }
-  }
-  throw new RequestFailure("This shared project is currently being changed by someone else", 409);
+  const lock = await acquireStoreLock(filePath);
+  if (!lock) throw new RequestFailure("This shared project is currently being changed by someone else", 409);
+  return lock;
 }
 
-type HeldLock = Awaited<ReturnType<typeof acquireLock>>;
-
-/** Lets the locks go, the last taken first. */
-async function releaseLocks(...locks: Array<HeldLock | null>) {
-  for (const lock of locks.reverse()) {
-    if (!lock) continue;
-    await lock.handle.close().catch(() => undefined);
-    await fs.unlink(lock.lockPath).catch(() => undefined);
-  }
-}
+type HeldLock = HeldStoreLock;
+const releaseLocks = releaseStoreLocks;
 
 function disabledResponse() {
   return NextResponse.json(
@@ -963,8 +938,7 @@ async function saveExportFile(root: string, folder: string, requestedName: strin
     );
   } finally {
     await fs.unlink(temporaryPath).catch(() => undefined);
-    await lock.handle.close().catch(() => undefined);
-    await fs.unlink(lock.lockPath).catch(() => undefined);
+    await releaseLocks(lock);
   }
 }
 
@@ -1030,8 +1004,7 @@ export async function DELETE(request: Request) {
   if (!root) return NextResponse.json({ error: "Shared project storage is disabled" }, { status: 404 });
   if (!sameOriginRequest(request)) return NextResponse.json({ error: "Shared projects only accept same-origin deletes" }, { status: 403 });
 
-  let lockHandle: Awaited<ReturnType<typeof fs.open>> | null = null;
-  let lockPath = "";
+  let lock: HeldLock | null = null;
   try {
     await ensureSharedRoot(root);
     const requestUrl = new URL(request.url);
@@ -1046,9 +1019,7 @@ export async function DELETE(request: Request) {
     if (fileName !== requestedFile) return NextResponse.json({ error: "Invalid shared project name" }, { status: 400 });
 
     const filePath = path.join(folder, fileName);
-    const lock = await acquireLock(filePath);
-    lockHandle = lock.handle;
-    lockPath = lock.lockPath;
+    lock = await acquireLock(filePath);
 
     const currentStat = await regularFileStat(filePath);
     if (!currentStat) return NextResponse.json({ error: "Shared project was not found" }, { status: 404 });
@@ -1082,8 +1053,7 @@ export async function DELETE(request: Request) {
   } catch (error) {
     return failureResponse(error, "Could not delete shared project");
   } finally {
-    if (lockHandle) await lockHandle.close().catch(() => undefined);
-    if (lockPath) await fs.unlink(lockPath).catch(() => undefined);
+    await releaseLocks(lock);
   }
 }
 
@@ -1092,8 +1062,7 @@ export async function POST(request: Request) {
   if (!root) return NextResponse.json({ error: "Shared project storage is disabled" }, { status: 404 });
   if (!sameOriginRequest(request)) return NextResponse.json({ error: "Shared projects only accept same-origin saves" }, { status: 403 });
 
-  let lockHandle: Awaited<ReturnType<typeof fs.open>> | null = null;
-  let lockPath = "";
+  let lock: HeldLock | null = null;
   let temporaryPath = "";
   let temporaryThumbnailPath = "";
   try {
@@ -1134,9 +1103,7 @@ export async function POST(request: Request) {
     const filePath = path.join(folder, fileName);
     temporaryPath = path.join(folder, `.${fileName}.${randomUUID()}.tmp`);
 
-    const lock = await acquireLock(filePath);
-    lockHandle = lock.handle;
-    lockPath = lock.lockPath;
+    lock = await acquireLock(filePath);
 
     const currentStat = await regularFileStat(filePath);
     const currentRevision = currentStat ? revisionForStat(currentStat) : null;
@@ -1195,9 +1162,8 @@ export async function POST(request: Request) {
   } catch (error) {
     return failureResponse(error, "Could not save shared project", 400);
   } finally {
-    if (lockHandle) await lockHandle.close().catch(() => undefined);
     if (temporaryPath) await fs.unlink(temporaryPath).catch(() => undefined);
     if (temporaryThumbnailPath) await fs.unlink(temporaryThumbnailPath).catch(() => undefined);
-    if (lockPath) await fs.unlink(lockPath).catch(() => undefined);
+    await releaseLocks(lock);
   }
 }

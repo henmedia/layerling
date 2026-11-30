@@ -3508,15 +3508,22 @@ function lidTurned(result: LidResult, degrees: number): LidResult {
   if ("error" in result) return result;
   const cos = Math.cos((degrees * Math.PI) / 180);
   const sin = Math.sin((degrees * Math.PI) / 180);
-  const solid = <T extends ManifoldSolid | null>(value: T): T => {
-    if (!value) return value;
-    const turned = value.rotate([0, degrees, 0]);
-    value.delete?.();
-    return turned as T;
-  };
+  const { lid, labels, magnets, hinge, latch, clickBumps, handle, screw, bayonet, slide, tether, ...rest } = result;
+  // Every solid is turned before any is handed on: if one fails, those turned and those still to turn are freed, none left behind.
+  const given = [lid, magnets?.posts, hinge?.knuckles, hinge?.pin, hinge?.cuts, hinge?.plugs, latch?.body, latch?.clips, clickBumps?.dimples, handle?.notch, screw?.thread, bayonet?.lugs, slide?.cuts, tether?.part, tether?.bead]
+    .filter((value): value is ManifoldSolid => Boolean(value));
+  const turnedOf = new Map<ManifoldSolid, ManifoldSolid>();
+  try {
+    for (const value of given) if (!turnedOf.has(value)) turnedOf.set(value, value.rotate([0, degrees, 0]));
+  } catch (error) {
+    turnedOf.forEach((turned) => turned.delete?.());
+    throw error;
+  } finally {
+    new Set(given).forEach((value) => value.delete?.());
+  }
+  const solid = <T extends ManifoldSolid | null>(value: T): T => (value ? (turnedOf.get(value) as T) : value);
   const place = <T extends { x: number; z: number }>(value: T): T => ({ ...value, x: value.x * cos + value.z * sin, z: -value.x * sin + value.z * cos });
   const point = ([x, y, z]: [number, number, number]): [number, number, number] => [x * cos + z * sin, y, -x * sin + z * cos];
-  const { lid, labels, magnets, hinge, latch, clickBumps, handle, screw, bayonet, slide, tether, ...rest } = result;
   return {
     ...rest,
     lid: solid(lid),

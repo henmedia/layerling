@@ -529,17 +529,28 @@ function centroid(mesh: WorkMesh, face: number, target: THREE.Vector3) {
   return target.set((p[a] + p[b] + p[c]) / 3, (p[a + 1] + p[b + 1] + p[c + 1]) / 3, (p[a + 2] + p[b + 2] + p[c + 2]) / 3);
 }
 
-/** For each face, the faces across its three edges (-1 where there is none). */
-function faceNeighbours(mesh: WorkMesh) {
+/**
+ * For each face, the faces across its three edges (-1 where there is none). With `only`, the faces in it alone are looked
+ * at, and of their neighbours those in it: for a spread that stays within them, on a closed mesh, where every edge runs
+ * each way once, so no face left out could have taken an edge's place.
+ */
+function faceNeighbours(mesh: WorkMesh, only?: Uint8Array) {
   const count = mesh.faces.length / 3;
+  let taken = count;
+  if (only) {
+    taken = 0;
+    for (let face = 0; face < count; face += 1) if (only[face]) taken += 1;
+  }
   // The face at each edge the way it runs, in a flat table; where two faces run an edge the same way, the later one stays.
-  const edges = new DirectedEdgeTable(mesh.faces.length);
+  const edges = new DirectedEdgeTable(taken * 3);
   const faceAt = new Int32Array(edges.capacity);
   for (let face = 0; face < count; face += 1) {
+    if (only && !only[face]) continue;
     for (let corner = 0; corner < 3; corner += 1) faceAt[edges.slot(mesh.faces[face * 3 + corner], mesh.faces[face * 3 + ((corner + 1) % 3)])] = face;
   }
   const neighbours = new Int32Array(count * 3).fill(-1);
   for (let face = 0; face < count; face += 1) {
+    if (only && !only[face]) continue;
     for (let corner = 0; corner < 3; corner += 1) {
       const across = edges.find(mesh.faces[face * 3 + ((corner + 1) % 3)], mesh.faces[face * 3 + corner]);
       if (across >= 0) neighbours[face * 3 + corner] = faceAt[across];
@@ -566,6 +577,7 @@ function seedFace(mesh: WorkMesh, normals: Float64Array, point: THREE.Vector3, n
   let best = -1;
   let bestDistance = Number.POSITIVE_INFINITY;
   let bestFacing = -2;
+  const pointSize = Math.abs(point.x) + Math.abs(point.y) + Math.abs(point.z);
   for (let face = 0; face < mesh.faces.length / 3; face += 1) {
     if (only && !only[face]) continue;
     const facing = normals[face * 3] * normal.x + normals[face * 3 + 1] * normal.y + normals[face * 3 + 2] * normal.z;
@@ -573,6 +585,20 @@ function seedFace(mesh: WorkMesh, normals: Float64Array, point: THREE.Vector3, n
     const a = mesh.faces[face * 3] * 3;
     const b = mesh.faces[face * 3 + 1] * 3;
     const c = mesh.faces[face * 3 + 2] * 3;
+    if (bestDistance < Number.POSITIVE_INFINITY) {
+      // A face whose box lies further from the point than the best so far and its tolerance changes nothing below: it is
+      // left out without looking for its closest point (a brush line asks for up to PAINT_BRUSH_SEEDS faces of a large mesh).
+      const lowX = Math.min(p[a], p[b], p[c]), highX = Math.max(p[a], p[b], p[c]);
+      const lowY = Math.min(p[a + 1], p[b + 1], p[c + 1]), highY = Math.max(p[a + 1], p[b + 1], p[c + 1]);
+      const lowZ = Math.min(p[a + 2], p[b + 2], p[c + 2]), highZ = Math.max(p[a + 2], p[b + 2], p[c + 2]);
+      const gapX = point.x < lowX ? lowX - point.x : point.x > highX ? point.x - highX : 0;
+      const gapY = point.y < lowY ? lowY - point.y : point.y > highY ? point.y - highY : 0;
+      const gapZ = point.z < lowZ ? lowZ - point.z : point.z > highZ ? point.z - highZ : 0;
+      // A little more than the tolerance, so the rounding of the closest point leaves no face out; the test itself is as before.
+      const slack = (1 + pointSize + Math.abs(lowX) + Math.abs(highX) + Math.abs(lowY) + Math.abs(highY) + Math.abs(lowZ) + Math.abs(highZ)) * 1e-12;
+      const bound = bestDistance + 1e-7 + slack;
+      if (gapX * gapX + gapY * gapY + gapZ * gapZ > bound * bound * (1 + 1e-12)) continue;
+    }
     triangle.a.set(p[a], p[a + 1], p[a + 2]);
     triangle.b.set(p[b], p[b + 1], p[b + 2]);
     triangle.c.set(p[c], p[c + 1], p[c + 2]);
@@ -851,33 +877,71 @@ function fillGaps(mesh: WorkMesh, limit: number) {
   return changed;
 }
 
-const brushFrom = new THREE.Vector3();
-const brushTo = new THREE.Vector3();
-const brushClosest = new THREE.Vector3();
-const brushSegment = new THREE.Line3();
-
-/** Whether a point in the stroke's frame lies within a brush line: no further from it than half its width there. */
-function nearBrush(stroke: PaintStroke, point: THREE.Vector3) {
-  const path = stroke.path ?? [];
-  // Asked once per face of the body: the four helpers are made once, not for each face.
-  const from = brushFrom;
-  const to = brushTo;
-  const closest = brushClosest;
-  const segment = brushSegment;
-  for (let index = 0; index < path.length; index += 1) {
-    from.set(...path[index]);
-    if (index + 1 >= path.length) {
-      if (from.distanceTo(point) <= brushDiameter(stroke, index) / 2) return true;
-      continue;
+/**
+ * The boxes round a line's stretches (from each point to the next; the point itself for a line of one), each grown by the
+ * larger reach of its two ends, six numbers each (lowest x, y, z, highest x, y, z), and the box round them all: a point
+ * outside a stretch's box is not within its reach, so the stretch need not be measured for it. Asked for every face of
+ * the body, and a long line has hundreds of stretches.
+ */
+function stretchBoxes(points: ReadonlyArray<THREE.Vector3>, reaches: ArrayLike<number>, share = 1) {
+  const count = Math.max(1, points.length - 1);
+  const boxes = new Float64Array(count * 6);
+  const all = [Number.POSITIVE_INFINITY, Number.POSITIVE_INFINITY, Number.POSITIVE_INFINITY, Number.NEGATIVE_INFINITY, Number.NEGATIVE_INFINITY, Number.NEGATIVE_INFINITY];
+  for (let index = 0; index < count; index += 1) {
+    const from = points[index];
+    const to = points[Math.min(index + 1, points.length - 1)];
+    const reach = Math.max(reaches[index], reaches[Math.min(index + 1, points.length - 1)], 0) * share;
+    // A little wider, so the rounding of the closest point leaves no point out; the test itself is as before.
+    const grow = reach * (1 + 1e-6) + (1 + Math.abs(from.x) + Math.abs(from.y) + Math.abs(from.z) + Math.abs(to.x) + Math.abs(to.y) + Math.abs(to.z)) * 1e-12;
+    boxes[index * 6] = Math.min(from.x, to.x) - grow;
+    boxes[index * 6 + 1] = Math.min(from.y, to.y) - grow;
+    boxes[index * 6 + 2] = Math.min(from.z, to.z) - grow;
+    boxes[index * 6 + 3] = Math.max(from.x, to.x) + grow;
+    boxes[index * 6 + 4] = Math.max(from.y, to.y) + grow;
+    boxes[index * 6 + 5] = Math.max(from.z, to.z) + grow;
+    for (let axis = 0; axis < 3; axis += 1) {
+      all[axis] = Math.min(all[axis], boxes[index * 6 + axis]);
+      all[axis + 3] = Math.max(all[axis + 3], boxes[index * 6 + axis + 3]);
     }
-    to.set(...path[index + 1]);
-    segment.set(from, to);
+  }
+  return { boxes, all };
+}
+
+/** Whether a point lies outside the box whose six numbers begin at `at` (a point or a box that is not a number is not outside). */
+function outsideBox(boxes: ArrayLike<number>, at: number, point: THREE.Vector3) {
+  return point.x < boxes[at] || point.y < boxes[at + 1] || point.z < boxes[at + 2] || point.x > boxes[at + 3] || point.y > boxes[at + 4] || point.z > boxes[at + 5];
+}
+
+/**
+ * For a brush line, whether a point in the stroke's frame lies within it: no further from it than half its width there.
+ * Asked once per face of the body: the line's points, widths and boxes are laid out once, not for each face.
+ */
+function brushReach(stroke: PaintStroke) {
+  const path = (stroke.path ?? []).map((entry) => new THREE.Vector3(...entry));
+  const diameters = path.map((_, index) => brushDiameter(stroke, index));
+  const { boxes, all } = stretchBoxes(path, diameters, 0.5);
+  const closest = new THREE.Vector3();
+  const segment = new THREE.Line3();
+  const within = (index: number, point: THREE.Vector3) => {
+    segment.set(path[index], path[index + 1]);
     const t = segment.closestPointToPointParameter(point, true);
     segment.at(t, closest);
-    const radius = (brushDiameter(stroke, index) * (1 - t) + brushDiameter(stroke, index + 1) * t) / 2;
-    if (closest.distanceTo(point) <= radius) return true;
-  }
-  return false;
+    const radius = (diameters[index] * (1 - t) + diameters[index + 1] * t) / 2;
+    return closest.distanceTo(point) <= radius;
+  };
+  const last = path.length - 1;
+  // Faces come one after the other over the body: the stretch that held the last point is tried first.
+  let held = 0;
+  return (point: THREE.Vector3) => {
+    if (last < 0 || outsideBox(all, 0, point)) return false;
+    if (held < last && within(held, point)) return true;
+    for (let index = 0; index < last; index += 1) {
+      if (outsideBox(boxes, index * 6, point) || !within(index, point)) continue;
+      held = index;
+      return true;
+    }
+    return path[last].distanceTo(point) <= diameters[last] / 2;
+  };
 }
 
 /** A lasso's volume in the stroke's frame: the shape drawn, drawn out along the line of sight over the body's depth. */
@@ -1050,9 +1114,9 @@ function seenFaces(mesh: WorkMesh, normals: Float64Array, candidates: Uint8Array
 /**
  * The faces a brush line paints, of those inside its volume: reached from the faces under its points without
  * going over one turned away by more than PAINT_CIRCLE_TURN from the normal of the line's point nearest to it.
- * Null when none of its points lies on the body.
+ * Null when none of its points lies on the body. `closed`: the mesh is a closed one (see faceNeighbours).
  */
-function brushRegion(mesh: WorkMesh, normals: Float64Array, inside: Uint8Array, stroke: PaintStroke, stretch: THREE.Vector3, reach: number) {
+function brushRegion(mesh: WorkMesh, normals: Float64Array, inside: Uint8Array, stroke: PaintStroke, stretch: THREE.Vector3, reach: number, closed: boolean) {
   const points = (stroke.path ?? []).map((entry) => new THREE.Vector3(...entry).multiply(stretch));
   const pointNormals = (stroke.normals ?? []).map((entry) => new THREE.Vector3(...entry).divide(stretch).normalize());
   if (!points.length) return null;
@@ -1061,12 +1125,24 @@ function brushRegion(mesh: WorkMesh, normals: Float64Array, inside: Uint8Array, 
   const radii = points.map((_, index) => (brushDiameter(stroke, index) / 2) * grow * PAINT_BRUSH_REACH + 0.05);
   const segment = new THREE.Line3();
   const closest = new THREE.Vector3();
+  const within = (index: number, point: THREE.Vector3, share: number) => {
+    segment.set(points[index], points[index + 1]);
+    const t = segment.closestPointToPointParameter(point, true);
+    return segment.at(t, closest).distanceTo(point) <= (radii[index] * (1 - t) + radii[index + 1] * t) * share;
+  };
+  // Asked four times for every face inside: a stretch is measured only for a point in its box, the one that held the last point first.
+  const middleBoxes = stretchBoxes(points, radii);
+  const cornerBoxes = stretchBoxes(points, radii, PAINT_BRUSH_CORNER_REACH);
+  let held = 0;
   const nearLine = (point: THREE.Vector3, share = 1) => {
     if (points.length === 1) return point.distanceTo(points[0]) <= radii[0] * share;
+    const { boxes, all } = share === 1 ? middleBoxes : cornerBoxes;
+    if (outsideBox(all, 0, point)) return false;
+    if (within(held, point, share)) return true;
     for (let index = 0; index + 1 < points.length; index += 1) {
-      segment.set(points[index], points[index + 1]);
-      const t = segment.closestPointToPointParameter(point, true);
-      if (segment.at(t, closest).distanceTo(point) <= (radii[index] * (1 - t) + radii[index + 1] * t) * share) return true;
+      if (outsideBox(boxes, index * 6, point) || !within(index, point, share)) continue;
+      held = index;
+      return true;
     }
     return false;
   };
@@ -1082,24 +1158,28 @@ function brushRegion(mesh: WorkMesh, normals: Float64Array, inside: Uint8Array, 
   const limit = Math.cos(THREE.MathUtils.degToRad(PAINT_CIRCLE_TURN));
   const middle = new THREE.Vector3();
   const facing = new Int8Array(inside.length);
+  // The line's points in one flat list: the nearest one is looked for from every face inside.
+  const flatPoints = new Float64Array(points.length * 3);
+  points.forEach((point, index) => point.toArray(flatPoints, index * 3));
   const faces = (face: number) => {
     if (facing[face]) return facing[face] > 0;
     centroid(mesh, face, middle);
     let nearest = 0;
     let nearestDistance = Number.POSITIVE_INFINITY;
-    points.forEach((point, index) => {
-      const distance = point.distanceToSquared(middle);
+    for (let index = 0; index < points.length; index += 1) {
+      const dx = flatPoints[index * 3] - middle.x, dy = flatPoints[index * 3 + 1] - middle.y, dz = flatPoints[index * 3 + 2] - middle.z;
+      const distance = dx * dx + dy * dy + dz * dz;
       if (distance < nearestDistance) {
         nearestDistance = distance;
         nearest = index;
       }
-    });
+    }
     const normal = pointNormals[nearest];
     const ok = normals[face * 3] * normal.x + normals[face * 3 + 1] * normal.y + normals[face * 3 + 2] * normal.z >= limit && nearLine(middle) && cornersNear(face);
     facing[face] = ok ? 1 : -1;
     return ok;
   };
-  const neighbours = faceNeighbours(mesh);
+  const neighbours = faceNeighbours(mesh, closed ? inside : undefined);
   const region = new Uint8Array(inside.length);
   const step = Math.max(1, Math.ceil(points.length / PAINT_BRUSH_SEEDS));
   const seeds = points.map((_, index) => index).filter((index) => index % step === 0 || index === points.length - 1);
@@ -1115,6 +1195,13 @@ function brushRegion(mesh: WorkMesh, normals: Float64Array, inside: Uint8Array, 
 }
 
 /**
+ * The meshes paintMeshWithStrokes gave out as closeSeams left them, closed ones only: the corners' list and, kept for it,
+ * the faces' list. Putting such a mesh together again changes nothing, and took a tenth of a second for 100,000 triangles
+ * with every stroke laid on later.
+ */
+const sharedMeshes = new WeakMap<object, object>();
+
+/**
  * A mesh with its strokes laid on, in the frame the mesh is in (the body's own, at its size now, `size`).
  * `runtime` is the geometry kernel; without it (null) the circles and lassos colour whole faces.
  */
@@ -1124,13 +1211,18 @@ export function paintMeshWithStrokes(runtime: ManifoldToplevel | null, source: M
   source.vertices.forEach(([x, y, z]) => flat.push(x, y, z));
   const sourceFaces: number[] = [];
   source.faces.forEach(([a, b, c]) => sourceFaces.push(a, b, c));
-  const shared = closeSeams(flat, sourceFaces, 1e-6);
+  // A mesh this gave out before as closeSeams left it (a stroke laid on later, see paintedBodyMesh) is not put together again.
+  const shared = sharedMeshes.get(source.vertices) === source.faces
+    ? { positions: flat, faces: sourceFaces, source: null, closed: true }
+    : closeSeams(flat, sourceFaces, 1e-6);
   // A mesh painted already (its colours given) keeps them: its faces as closeSeams left them, each with its face's colour.
   const colors = startColors && startColors.length === source.faces.length
-    ? shared.source.map((face) => startColors[face] ?? null)
+    ? (shared.source ? shared.source.map((face) => startColors[face] ?? null) : startColors.map((color) => color ?? null))
     : shared.faces.length ? new Array(shared.faces.length / 3).fill(null) : [];
   let mesh: WorkMesh = { positions: shared.positions, faces: shared.faces, colors };
   const canCut = Boolean(runtime) && shared.closed && mesh.faces.length / 3 <= PAINT_CUT_TRIANGLE_LIMIT;
+  // Whether the mesh is closed as it is now: a cut leaves it closed, or it is not taken.
+  const closed = shared.closed;
   let cut = canCut;
   let skipped = 0;
   const reachFor = (box: THREE.Box3) => PAINT_SEED_REACH + PAINT_SEED_SHARE * box.getSize(new THREE.Vector3()).length();
@@ -1204,17 +1296,19 @@ export function paintMeshWithStrokes(runtime: ManifoldToplevel | null, source: M
         const centre = stroke.point ? new THREE.Vector3(...stroke.point) : null;
         const axis = stroke.normal ? new THREE.Vector3(...stroke.normal).normalize() : null;
         const radius = (stroke.diameter ?? 0) / 2;
+        const nearBrush = stroke.mode === "brush" ? brushReach(stroke) : null;
         for (let face = 0; face < inside.length; face += 1) {
           centroid(mesh, face, middle).divide(stretch);
           if (stroke.mode === "circle" && stroke.ball) {
             inside[face] = middle.distanceTo(centre!) <= radius ? 1 : 0;
           } else if (stroke.mode === "height") {
-            inside[face] = Math.abs(middle.clone().sub(centre!).dot(axis!)) <= (stroke.band ?? 0) / 2 ? 1 : 0;
+            // The middle is not needed again, so it is worked on in place: nothing is made per face.
+            inside[face] = Math.abs(middle.sub(centre!).dot(axis!)) <= (stroke.band ?? 0) / 2 ? 1 : 0;
           } else if (stroke.mode === "circle") {
             const offset = middle.sub(centre!);
-            inside[face] = offset.clone().addScaledVector(axis!, -offset.dot(axis!)).length() <= radius ? 1 : 0;
+            inside[face] = offset.addScaledVector(axis!, -offset.dot(axis!)).length() <= radius ? 1 : 0;
           } else if (stroke.mode === "brush") {
-            inside[face] = nearBrush(stroke, middle) ? 1 : 0;
+            inside[face] = nearBrush!(middle) ? 1 : 0;
           } else {
             inside[face] = insideLasso(stroke, middle) ? 1 : 0;
           }
@@ -1231,10 +1325,10 @@ export function paintMeshWithStrokes(runtime: ManifoldToplevel | null, source: M
         if (seed >= 0) {
           const limit = Math.cos(THREE.MathUtils.degToRad(PAINT_CIRCLE_TURN));
           const facing = (face: number) => normals[face * 3] * normal.x + normals[face * 3 + 1] * normal.y + normals[face * 3 + 2] * normal.z >= limit;
-          region = spread(mesh, faceNeighbours(mesh), seed, (_, to) => inside![to] === 1 && facing(to));
+          region = spread(mesh, faceNeighbours(mesh, closed ? inside : undefined), seed, (_, to) => inside![to] === 1 && facing(to));
         }
       } else if (stroke.mode === "brush") {
-        region = brushRegion(mesh, normals, inside, stroke, stretch, reachFor(box));
+        region = brushRegion(mesh, normals, inside, stroke, stretch, reachFor(box), closed);
       } else {
         const eye = stroke.perspective ? new THREE.Vector3(...stroke.origin!).multiply(stretch) : null;
         const look = new THREE.Vector3(...stroke.forward!).multiply(stretch).normalize();
@@ -1252,6 +1346,9 @@ export function paintMeshWithStrokes(runtime: ManifoldToplevel | null, source: M
   for (let index = 0; index < mesh.positions.length; index += 3) vertices.push([mesh.positions[index], mesh.positions[index + 1], mesh.positions[index + 2]]);
   const faces: [number, number, number][] = [];
   for (let index = 0; index < mesh.faces.length; index += 3) faces.push([mesh.faces[index], mesh.faces[index + 1], mesh.faces[index + 2]]);
+  // No stroke cut the mesh: it is as closeSeams left it. When that is a closed one, closeSeams would leave it as it is the
+  // next time too - every corner is alone on its place of the grid and in use, no face has shrunk to a line, no edge is open.
+  if (mesh.positions === shared.positions && shared.closed && faces.every(([a, b, c]) => a !== b && b !== c && c !== a)) sharedMeshes.set(vertices, faces);
   return { vertices, faces, colors: mesh.colors, skipped, cut: cut && strokes.some((stroke) => stroke.mode !== "fill" && stroke.mode !== "gaps"), cutOk: cut || !strokes.some((stroke) => stroke.mode !== "fill" && stroke.mode !== "gaps") };
 }
 

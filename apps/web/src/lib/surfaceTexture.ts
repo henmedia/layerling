@@ -5509,24 +5509,38 @@ function triangleDistance2(p: number[], a: number[], b: number[], c: number[]) {
 function triangleCurvatures(base: SurfaceBase, normals: Float64Array, cosLimit: number) {
   const v = base.vertices, I = base.indices, T = I.length / 3;
   const centers = new Float64Array(T * 3);
-  const byCorner = new Map<number, number[]>();
+  let corners = v.length / 3;
   for (let t = 0; t < T; t += 1) {
     for (let k = 0; k < 3; k += 1) {
       centers[t * 3 + k] = (v[I[t * 3] * 3 + k] + v[I[t * 3 + 1] * 3 + k] + v[I[t * 3 + 2] * 3 + k]) / 3;
-      const list = byCorner.get(I[t * 3 + k]);
-      if (list) list.push(t);
-      else byCorner.set(I[t * 3 + k], [t]);
+      if (I[t * 3 + k] >= corners) corners = I[t * 3 + k] + 1;
     }
   }
+  // Triangles by corner in flat lists (a Map with a small list per corner took most of the time on a large mesh).
+  const start = new Int32Array(corners + 1);
+  for (let i = 0; i < I.length; i += 1) start[I[i] + 1] += 1;
+  for (let c = 0; c < corners; c += 1) start[c + 1] += start[c];
+  const fill = start.slice(0, corners);
+  const around = new Int32Array(I.length);
+  for (let i = 0; i < I.length; i += 1) around[fill[I[i]]++] = (i - (i % 3)) / 3;
   const curvatures = new Float64Array(T);
+  // A pair of triangles bends the same from either side: each pair once (two sharing an edge meet at two corners).
+  const met = new Int32Array(T).fill(-1);
   for (let t = 0; t < T; t += 1) {
     for (let k = 0; k < 3; k += 1) {
-      for (const u of byCorner.get(I[t * 3 + k])!) {
-        if (u === t) continue;
+      const c = I[t * 3 + k];
+      for (let j = start[c]; j < start[c + 1]; j += 1) {
+        const u = around[j];
+        if (u <= t || met[u] === t) continue;
+        met[u] = t;
         const cos = normals[t * 3] * normals[u * 3] + normals[t * 3 + 1] * normals[u * 3 + 1] + normals[t * 3 + 2] * normals[u * 3 + 2];
         if (cos < cosLimit) continue;
         const distance = Math.hypot(centers[t * 3] - centers[u * 3], centers[t * 3 + 1] - centers[u * 3 + 1], centers[t * 3 + 2] - centers[u * 3 + 2]);
-        if (distance > 1e-9) curvatures[t] = Math.max(curvatures[t], Math.acos(Math.min(1, cos)) / distance);
+        if (distance > 1e-9) {
+          const bend = Math.acos(Math.min(1, cos)) / distance;
+          curvatures[t] = Math.max(curvatures[t], bend);
+          curvatures[u] = Math.max(curvatures[u], bend);
+        }
       }
     }
   }
@@ -5551,16 +5565,8 @@ export function surfaceTextureFaceIds(base: SurfaceBase, edgeAngle: number) {
     normals[t * 3 + 2] = z / l;
   }
   // Triangles by edge, for walking over to the neighbours.
-  const byEdge = new Map<number, number[]>();
-  const edge = (a: number, b: number) => (a < b ? a * 67108864 + b : b * 67108864 + a);
-  for (let t = 0; t < T; t += 1) {
-    for (let k = 0; k < 3; k += 1) {
-      const key = edge(I[t * 3 + k], I[t * 3 + ((k + 1) % 3)]);
-      const list = byEdge.get(key);
-      if (list) list.push(t);
-      else byEdge.set(key, [t]);
-    }
-  }
+  const byEdge = trianglesByEdge(I);
+  const { edgeOf, start, list } = byEdge;
   const cosLimit = Math.cos((edgeAngle * Math.PI) / 180);
   const curvatures = triangleCurvatures(base, normals, cosLimit);
   const tight = 10 / Math.max(base.size[0], base.size[1], base.size[2], 1e-9);
@@ -5569,20 +5575,25 @@ export function surfaceTextureFaceIds(base: SurfaceBase, edgeAngle: number) {
     return high > tight && high > 4 * low;
   };
   const ids = new Int32Array(T).fill(-1);
+  // Each triangle waits once at most.
+  const queue = new Int32Array(T);
   let count = 0;
   for (let first = 0; first < T; first += 1) {
     if (ids[first] >= 0) continue;
     ids[first] = count;
-    const queue = [first];
-    while (queue.length) {
-      const t = queue.pop()!;
+    queue[0] = first;
+    let waiting = 1;
+    while (waiting) {
+      const t = queue[--waiting];
       for (let k = 0; k < 3; k += 1) {
-        for (const u of byEdge.get(edge(I[t * 3 + k], I[t * 3 + ((k + 1) % 3)])) ?? []) {
+        const e = edgeOf[t * 3 + k];
+        for (let j = start[e]; j < start[e + 1]; j += 1) {
+          const u = list[j];
           if (ids[u] >= 0) continue;
           if (normals[t * 3] * normals[u * 3] + normals[t * 3 + 1] * normals[u * 3 + 1] + normals[t * 3 + 2] * normals[u * 3 + 2] < cosLimit) continue;
           if (rounded(t, u)) continue;
           ids[u] = count;
-          queue.push(u);
+          queue[waiting++] = u;
         }
       }
     }
@@ -5592,11 +5603,41 @@ export function surfaceTextureFaceIds(base: SurfaceBase, edgeAngle: number) {
 }
 
 /**
+ * The triangles at each edge in flat lists (a Map with a small list per edge took most of the time on a large mesh):
+ * the edges numbered as they first come, `edgeOf` each triangle's three, and edge e's triangles `list` from `start[e]`
+ * to `start[e + 1]`, in their order. `first`: the corner of a triangle (3 t + k) an edge first came at.
+ */
+function trianglesByEdge(I: Uint32Array) {
+  const T = I.length / 3;
+  const table = new EdgeTable(T * 2);
+  const edgeOf = new Int32Array(T * 3), first = new Int32Array(T * 3), start = new Int32Array(T * 3 + 1);
+  let count = 0;
+  for (let t = 0; t < T; t += 1) {
+    for (let k = 0; k < 3; k += 1) {
+      const a = I[t * 3 + k], b = I[t * 3 + ((k + 1) % 3)];
+      let e = table.get(a, b);
+      if (e < 0) {
+        e = count++;
+        table.set(a, b, e);
+        first[e] = t * 3 + k;
+      }
+      edgeOf[t * 3 + k] = e;
+      start[e + 1] += 1;
+    }
+  }
+  for (let e = 0; e < count; e += 1) start[e + 1] += start[e];
+  const fill = start.slice(0, count);
+  const list = new Int32Array(T * 3);
+  for (let i = 0; i < edgeOf.length; i += 1) list[fill[edgeOf[i]]++] = (i - (i % 3)) / 3;
+  return { count, edgeOf, first, start, list };
+}
+
+/**
  * Faces split off only by the rounding rule that stay small all round (a box under a quarter of the body's size) are
  * no fillet but bumps on a rough or scanned body: each goes back to the face it shares most smooth edge with, so a
  * picked face does not leave specks without pattern. A fillet runs along its edge and keeps its own face.
  */
-function mergeSmallRoundedPatches(base: SurfaceBase, ids: Int32Array, count: number, normals: Float64Array, byEdge: Map<number, number[]>, cosLimit: number) {
+function mergeSmallRoundedPatches(base: SurfaceBase, ids: Int32Array, count: number, normals: Float64Array, byEdge: ReturnType<typeof trianglesByEdge>, cosLimit: number) {
   const v = base.vertices, I = base.indices, T = I.length / 3;
   const lo = new Float64Array(count * 3).fill(Infinity), hi = new Float64Array(count * 3).fill(-Infinity);
   const sizes = new Int32Array(count);
@@ -5615,12 +5656,13 @@ function mergeSmallRoundedPatches(base: SurfaceBase, ids: Int32Array, count: num
   const small = (f: number) => Math.hypot(hi[f * 3] - lo[f * 3], hi[f * 3 + 1] - lo[f * 3 + 1], hi[f * 3 + 2] - lo[f * 3 + 2]) < limit;
   // Smooth edge length shared between two faces.
   const shared = new Map<number, Map<number, number>>();
-  for (const [key, list] of byEdge) {
-    if (list.length !== 2) continue;
-    const [t, u] = list, f = ids[t], g = ids[u];
+  for (let e = 0; e < byEdge.count; e += 1) {
+    if (byEdge.start[e + 1] - byEdge.start[e] !== 2) continue;
+    const t = byEdge.list[byEdge.start[e]], u = byEdge.list[byEdge.start[e] + 1], f = ids[t], g = ids[u];
     if (f === g) continue;
     if (normals[t * 3] * normals[u * 3] + normals[t * 3 + 1] * normals[u * 3 + 1] + normals[t * 3 + 2] * normals[u * 3 + 2] < cosLimit) continue;
-    const a = Math.floor(key / 67108864), b = key % 67108864;
+    const at = byEdge.first[e], p = I[at], q = I[at - (at % 3) + (((at % 3) + 1) % 3)];
+    const a = Math.min(p, q), b = Math.max(p, q);
     const length = Math.hypot(v[a * 3] - v[b * 3], v[a * 3 + 1] - v[b * 3 + 1], v[a * 3 + 2] - v[b * 3 + 2]);
     for (const [x, y] of [[f, g], [g, f]]) {
       const row = shared.get(x) ?? new Map<number, number>();

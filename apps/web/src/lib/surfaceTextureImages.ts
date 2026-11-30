@@ -342,7 +342,11 @@ export function normalizeSurfaceTextureOwnImage(input: unknown): SurfaceTextureO
   if (typeof width !== "number" || typeof height !== "number" || typeof data !== "string") return null;
   if (!Number.isInteger(width) || !Number.isInteger(height) || width < 2 || height < 2) return null;
   if (width > SURFACE_TEXTURE_OWN_IMAGE_SIZE || height > SURFACE_TEXTURE_OWN_IMAGE_SIZE) return null;
-  if (!/^[A-Za-z0-9+/]*={0,2}$/.test(data) || base64ToBytes(data).length !== width * height) return null;
+  if (!/^[A-Za-z0-9+/]*={0,2}$/.test(data)) return null;
+  // As many bytes as base64ToBytes gives, without making them (it ran on every change of a setting): three for every four
+  // characters but the padding, rounded down.
+  const padding = data.endsWith("==") ? 2 : data.endsWith("=") ? 1 : 0;
+  if (Math.floor(((data.length - padding) * 3) / 4) !== width * height) return null;
   const rings = normalizeOwnImageOutline(outline);
   return rings.length ? { width, height, data, outline: rings } : { width, height, data };
 }

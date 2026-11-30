@@ -65,7 +65,12 @@ export function textLetterWidthOf(shape: Pick<WorkplaneShape, "textLetterWidth">
   return Number.isFinite(value) && value > 0 ? clamp(value, MIN_TEXT_LETTER_WIDTH, MAX_TEXT_LETTER_WIDTH) / 100 : 1;
 }
 
-const spacedFonts = new WeakMap<Font, Map<number, Font>>();
+/**
+ * The copies kept per font, the one used last longest. Every step of the spacing's slider asks for another one, and
+ * each holds a glyph table of its own - over 7,000 entries once the Japanese characters are here.
+ */
+const SPACED_FONTS_KEPT = 16;
+const spacedFonts = new WeakMap<Font, { revision: number; byPercent: Map<number, Font> }>();
 
 /**
  * The typeface with every glyph's advance widened or narrowed by `percent` of the letter size (#594). The layout of
@@ -74,13 +79,21 @@ const spacedFonts = new WeakMap<Font, Map<number, Font>>();
  */
 export function spacedFont(font: Font, percent: number): Font {
   if (!percent) return font;
-  let byPercent = spacedFonts.get(font);
-  if (!byPercent) {
-    byPercent = new Map();
-    spacedFonts.set(font, byPercent);
+  // The Japanese and Chinese characters are lent to a font in place when their file arrives: a copy made before
+  // that has none of them and would go on drawing "?" for them.
+  const revision = customFontRevision(undefined);
+  let kept = spacedFonts.get(font);
+  if (!kept || kept.revision !== revision) {
+    kept = { revision, byPercent: new Map() };
+    spacedFonts.set(font, kept);
   }
+  const byPercent = kept.byPercent;
   const known = byPercent.get(percent);
-  if (known) return known;
+  if (known) {
+    byPercent.delete(percent);
+    byPercent.set(percent, known);
+    return known;
+  }
   const data = font.data as unknown as { resolution?: number; glyphs?: Record<string, { ha?: number }> };
   const extra = ((data.resolution || 1000) * percent) / 100;
   const glyphs: Record<string, unknown> = {};
@@ -89,6 +102,7 @@ export function spacedFont(font: Font, percent: number): Font {
   });
   const made = new Font({ ...(font.data as object), glyphs } as ConstructorParameters<typeof Font>[0]);
   byPercent.set(percent, made);
+  if (byPercent.size > SPACED_FONTS_KEPT) byPercent.delete(byPercent.keys().next().value as number);
   return made;
 }
 
