@@ -94,6 +94,12 @@ Ker 3D-pogled ni dovolj visok za en stolpec; v dveh noben gumb ne zdrsne pod spo
 
 Več: [Vrstica pogleda](chapter:pogled-in-delovna-ravnina#vrstica-pogleda)
 
+### Moja 3D-miška ni zaznana ali vrti v napačno smer. Kaj lahko naredim?
+
+V Chromu ali Edgeu odpri nastavitve, pod {{ui:workspace.controls}} klikni {{ui:workspace.spaceMouseConnect}} in izberi napravo; to je treba narediti le enkrat. Nekatere 3D-miške brskalnik najde tudi kot igralni krmilnik: layerling jo potem prevzame, takoj ko premakneš pokrovček, brez tega klika. Narobe obrnjeno smer obkljukaj pod gumbom; oba načina si kljukice zapomnita ločeno. Dodatnih gumbov miške program ne uporablja.
+
+Več: [Premikanje](chapter:pogled-in-delovna-ravnina#premikanje)
+
 ## Umetna inteligenca
 
 ### Kako najlažje nastavim umetno inteligenco?

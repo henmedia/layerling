@@ -94,6 +94,12 @@ Parce que la vue 3D n'est pas assez haute pour une seule colonne ; sur deux, auc
 
 Pour en savoir plus : [La barre de vue](chapter:view-and-workplane#the-view-bar)
 
+### Ma souris 3D n'est pas reconnue ou tourne à l'envers. Que faire ?
+
+Dans Chrome ou Edge, ouvrez les réglages, cliquez sous {{ui:workspace.controls}} sur {{ui:workspace.spaceMouseConnect}} et choisissez l'appareil ; il ne faut le faire qu'une fois. Certaines souris 3D sont aussi reconnues par le navigateur comme une manette de jeu : layerling l'utilise alors dès que vous bougez le capuchon, sans ce clic. Une direction à l'envers se coche sous le bouton ; chacune des deux méthodes garde ses cases à part. Les boutons supplémentaires de la souris ne sont pas utilisés.
+
+Pour en savoir plus : [Se déplacer](chapter:view-and-workplane#moving-around)
+
 ## IA
 
 ### Quelle est la façon la plus simple de mettre en place une IA ?

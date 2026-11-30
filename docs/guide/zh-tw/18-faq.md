@@ -94,6 +94,12 @@ layerling 是從瀏覽器安裝的：安裝後它有自己的圖示和視窗，�
 
 更多：[檢視列](chapter:view-and-workplane#the-view-bar)
 
+### 我的 3D 滑鼠無法辨識，或轉動方向相反，怎麼辦？
+
+在 Chrome 或 Edge 中開啟設定，在 {{ui:workspace.controls}} 下點擊 {{ui:workspace.spaceMouseConnect}} 並選擇裝置；只需做一次。有些 3D 滑鼠瀏覽器也會當作遊戲控制器找到：這時只要一動球帽，layerling 就會使用它，不必按該按鈕。方向相反時，在按鈕下方勾選；兩種方式的勾選分開儲存。滑鼠上的額外按鍵不會被使用。
+
+更多：[移動檢視](chapter:view-and-workplane#moving-around)
+
 ## AI
 
 ### 設定 AI 最簡單的方法是什麼？

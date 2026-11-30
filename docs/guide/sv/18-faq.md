@@ -94,6 +94,12 @@ För att 3D-vyn inte är hög nog för en kolumn; i två hamnar ingen knapp unde
 
 Mer: [Vyfältet](chapter:view-and-workplane#the-view-bar)
 
+### Min 3D-mus hittas inte eller vrider åt fel håll. Vad kan jag göra?
+
+Öppna inställningarna i Chrome eller Edge, klicka under {{ui:workspace.controls}} på {{ui:workspace.spaceMouseConnect}} och välj enheten; det behövs bara en gång. Vissa 3D-möss hittar webbläsaren också som en spelkontroll: då tar layerling musen i bruk så fort du rör på hatten, utan det klicket. En omvänd riktning bockar du för under knappen; de två sätten minns sina bockar var för sig. Musens extra knappar används inte.
+
+Mer: [Förflytta sig i vyn](chapter:view-and-workplane#moving-around)
+
 ## AI
 
 ### Vad är det enklaste sättet att ställa in en AI?

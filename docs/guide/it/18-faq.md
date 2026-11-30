@@ -94,6 +94,12 @@ Perché la vista 3D non è abbastanza alta per una sola colonna; su due, nessun 
 
 Per saperne di più: [La barra della vista](chapter:view-and-workplane#the-view-bar)
 
+### Il mio mouse 3D non viene riconosciuto o gira al contrario. Che cosa posso fare?
+
+In Chrome o Edge apri le impostazioni, fai clic sotto {{ui:workspace.controls}} su {{ui:workspace.spaceMouseConnect}} e scegli il dispositivo; basta farlo una volta. Alcuni mouse 3D il browser li trova anche come controller di gioco: layerling usa allora il mouse non appena muovi il cappuccio, senza quel clic. Una direzione al contrario si spunta sotto il pulsante; i due modi conservano le spunte separatamente. I pulsanti aggiuntivi del mouse non vengono usati.
+
+Per saperne di più: [Muoversi nella scena](chapter:view-and-workplane#moving-around)
+
 ## IA
 
 ### Qual è il modo più semplice per configurare un’IA?
