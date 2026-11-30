@@ -1,6 +1,6 @@
 "use client";
 
-import { MAX_SHELL_INSERT_PLAY, MIN_SHELL_INSERT_PLAY, SHELL_INSERT_PLAY } from "@/lib/shellInsert";
+import { MAX_SHELL_INSERT_PLAY, MIN_SHELL_INSERT_PLAY, MIN_SHELL_TRAY_HEIGHT, SHELL_INSERT_PLAY } from "@/lib/shellInsert";
 import { NoticeHelpLink } from "@/components/NoticeHelpLink";
 import { useState } from "react";
 import { GuideHelpLink } from "@/components/GuideHelpLink";
@@ -58,6 +58,7 @@ export function ShellPanel({
   pocketParts = [],
   onAddPocket,
   dividerFullHeight = 0,
+  trayFullHeight = 0,
   shelf,
   shelfHeight,
   shelfSlope = false,
@@ -125,6 +126,8 @@ export function ShellPanel({
   onAddPocket?: (partId: string) => void;
   /** About how high the dividers stand at full height, over the floor, in mm: the most the height slider offers. */
   dividerFullHeight?: number;
+  /** How high a loose tray without dividers stands at most, over where it lies, in mm: up to where a lid's lip begins. */
+  trayFullHeight?: number;
   /** The width in mm of the ledge round the inside of the wall for a plate to rest on; 0 for none (#1663). */
   shelf: number;
   /** How high in mm the top of the ledge lies above the inside of the floor. */
@@ -457,6 +460,54 @@ export function ShellPanel({
                 onChange={(value) => onDividersChange({ ...dividers, insertPlay: value })}
               />
               <span className="shell-openings-summary">{t("shell.insertHint")}</span>
+            </>) : null}
+          </>) : null}
+          {/* Without dividers the insert is a plain tray to lift out (Discussion #2193); Dividers then gives it compartments. */}
+          {gridCells === 0 && !(dividers && (dividers.manual === true || dividers.x + dividers.z > 0)) ? (<>
+            <label className="edge-modifier-field offset-copy shell-insert">
+              <input
+                type="checkbox"
+                checked={dividers?.insert === true}
+                disabled={busy}
+                data-testid="shell-tray"
+                // Switched off, scoops and shaped pockets in a box without dividers stay as they are.
+                onChange={(event) => onDividersChange(event.target.checked
+                  ? { ...(dividers ?? { x: 0, z: 0 }), insert: true }
+                  : dividers?.scoops?.length || dividers?.pockets?.length ? { ...dividers, insert: undefined } : null)}
+              />
+              <span>{t("shell.tray")}</span>
+            </label>
+            {dividers?.insert ? (<>
+              <EdgeModifierSlider
+                label={t("shell.insertPlay")}
+                value={dividers.insertPlay ?? SHELL_INSERT_PLAY}
+                min={MIN_SHELL_INSERT_PLAY}
+                max={MAX_SHELL_INSERT_PLAY}
+                step={0.05}
+                workspace={workspace}
+                length
+                disabled={busy}
+                onChange={(value) => onDividersChange({ ...dividers, insertPlay: value })}
+              />
+              {trayFullHeight > MIN_SHELL_TRAY_HEIGHT ? (
+                <EdgeModifierSlider
+                  label={t("shell.trayHeight")}
+                  value={Math.min(dividers.height ?? trayFullHeight, trayFullHeight)}
+                  min={MIN_SHELL_TRAY_HEIGHT}
+                  max={trayFullHeight}
+                  step={0.5}
+                  workspace={workspace}
+                  length
+                  disabled={busy}
+                  // Up at the full height it is the full height again, so the tray follows the box when the box changes.
+                  onChange={(value) => {
+                    const { height: _height, ...rest } = dividers;
+                    onDividersChange(value >= trayFullHeight - 0.1 ? rest : { ...rest, height: value });
+                  }}
+                />
+              ) : null}
+              <span className="shell-openings-summary">{t("shell.trayHint")}</span>
+              {shelf > 0 ? <span className="shell-openings-summary">{t("shell.trayOnShelfHint")}</span> : null}
             </>) : null}
           </>) : null}
           <span className="shell-openings-summary">{t(gridCells > 0 ? "shell.dividersNoGrid" : "shell.dividersHint")}</span>
