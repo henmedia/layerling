@@ -726,6 +726,15 @@ export function textureSurfaceOffThread(positions: Float64Array, settings: Surfa
     const timer = window.setTimeout(() => {
       pending.delete(requestId);
       reject(new Error("The surface texture took too long"));
+      // The worker is still at it and would keep every later texture waiting behind it until each of them ran out of
+      // time as well: it is ended, and the next texture starts a new one. What else it was to do went with it.
+      if (worker === target) worker = null;
+      target.terminate();
+      pending.forEach((entry) => {
+        window.clearTimeout(entry.timer);
+        entry.reject(new Error("The surface texture worker stopped"));
+      });
+      pending.clear();
     }, SURFACE_TEXTURE_TIMEOUT_MS);
     pending.set(requestId, { resolve, reject, timer });
     const request: SurfaceTextureWorkerRequest = { requestId, positions, settings, ...(maxTriangles ? { maxTriangles } : {}) };

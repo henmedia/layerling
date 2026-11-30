@@ -98,14 +98,17 @@ type SvgPolyline = { points: DrawingPoint[]; closed: boolean };
  * Points closer than `tolerance` become one, every segment is split where another one ends on it,
  * and each piece is kept once, so the pieces meet end to end.
  */
-function overlapFreeSegments(segments: ReadonlyArray<readonly [DrawingPoint, DrawingPoint]>, tolerance = 5e-3) {
+export function overlapFreeSegments(segments: ReadonlyArray<readonly [DrawingPoint, DrawingPoint]>, tolerance = 5e-3) {
   const cellSize = 1;
   const cells = new Map<string, DrawingPoint[]>();
+  // Every point kept, with the cell it lies in and the order it came in: the order points were gone through before.
+  const kept: { point: DrawingPoint; cx: number; cy: number; order: number }[] = [];
   const cellsAround = (x: number, y: number, reach: number) => {
     const found: DrawingPoint[] = [];
     for (let cx = Math.floor((x - reach) / cellSize); cx <= Math.floor((x + reach) / cellSize); cx += 1) {
       for (let cy = Math.floor((y - reach) / cellSize); cy <= Math.floor((y + reach) / cellSize); cy += 1) {
-        found.push(...(cells.get(`${cx},${cy}`) ?? []));
+        const cell = cells.get(`${cx},${cy}`);
+        if (cell) for (const point of cell) found.push(point);
       }
     }
     return found;
@@ -113,11 +116,31 @@ function overlapFreeSegments(segments: ReadonlyArray<readonly [DrawingPoint, Dra
   const canonical = (point: DrawingPoint): DrawingPoint => {
     const near = cellsAround(point[0], point[1], tolerance).find((other) => Math.hypot(other[0] - point[0], other[1] - point[1]) <= tolerance);
     if (near) return near;
-    const at = `${Math.floor(point[0] / cellSize)},${Math.floor(point[1] / cellSize)}`;
-    cells.set(at, [...(cells.get(at) ?? []), point]);
+    const cx = Math.floor(point[0] / cellSize);
+    const cy = Math.floor(point[1] / cellSize);
+    const at = `${cx},${cy}`;
+    const cell = cells.get(at);
+    if (cell) cell.push(point);
+    else cells.set(at, [point]);
+    kept.push({ point, cx, cy, order: kept.length });
     return point;
   };
   const snapped = segments.map(([a, b]) => [canonical(a), canonical(b)] as const).filter(([a, b]) => a !== b);
+  // The points another segment may end on are looked up by x. Going through every cell of the square round a
+  // segment asked 40,000 cells for an edge of 200 mm, and a plate with a few long edges took a sixth of a second.
+  const byX = [...kept].sort((first, second) => first.point[0] - second.point[0]);
+  const firstFrom = (x: number) => {
+    let low = 0;
+    let high = byX.length;
+    while (low < high) {
+      const middle = (low + high) >> 1;
+      if (byX[middle]!.point[0] < x) low = middle + 1;
+      else high = middle;
+    }
+    return low;
+  };
+  // A point within the tolerance of a segment lies within it of the segment's box; twice that leaves room for rounding.
+  const reach = tolerance * 2;
   const ids = new Map<DrawingPoint, number>();
   const id = (point: DrawingPoint) => ids.get(point) ?? ids.set(point, ids.size).get(point)!;
   const pieces = new Map<string, readonly [DrawingPoint, DrawingPoint]>();
@@ -125,16 +148,23 @@ function overlapFreeSegments(segments: ReadonlyArray<readonly [DrawingPoint, Dra
     const dx = b[0] - a[0];
     const dy = b[1] - a[1];
     const lengthSq = dx * dx + dy * dy;
-    const between = cellsAround((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, Math.sqrt(lengthSq) / 2 + tolerance)
-      .filter((point) => point !== a && point !== b)
-      .map((point) => ({
-        point,
-        t: ((point[0] - a[0]) * dx + (point[1] - a[1]) * dy) / lengthSq,
-        off: Math.abs((point[0] - a[0]) * dy - (point[1] - a[1]) * dx) / Math.sqrt(lengthSq),
-      }))
-      .filter(({ t, off }) => t > 0 && t < 1 && off <= tolerance)
-      .sort((first, second) => first.t - second.t);
-    const chain = [a, ...between.map(({ point }) => point), b];
+    const length = Math.sqrt(lengthSq);
+    const maxX = Math.max(a[0], b[0]) + reach;
+    const minY = Math.min(a[1], b[1]) - reach;
+    const maxY = Math.max(a[1], b[1]) + reach;
+    const between: { entry: (typeof kept)[number]; t: number }[] = [];
+    for (let index = firstFrom(Math.min(a[0], b[0]) - reach); index < byX.length; index += 1) {
+      const entry = byX[index]!;
+      const point = entry.point;
+      if (point[0] > maxX) break;
+      if (point[1] < minY || point[1] > maxY || point === a || point === b) continue;
+      const t = ((point[0] - a[0]) * dx + (point[1] - a[1]) * dy) / lengthSq;
+      const off = Math.abs((point[0] - a[0]) * dy - (point[1] - a[1]) * dx) / length;
+      if (t > 0 && t < 1 && off <= tolerance) between.push({ entry, t });
+    }
+    // Along the segment; two points at the same place along it in the order the cells gave them: by cell, then as they came.
+    between.sort((first, second) => first.t - second.t || first.entry.cx - second.entry.cx || first.entry.cy - second.entry.cy || first.entry.order - second.entry.order);
+    const chain = [a, ...between.map(({ entry }) => entry.point), b];
     for (let index = 0; index + 1 < chain.length; index += 1) {
       const from = chain[index]!;
       const to = chain[index + 1]!;

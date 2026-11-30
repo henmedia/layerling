@@ -207,9 +207,12 @@ export function measureThinWalls(
   for (let tri = 0; tri < triangles; tri += 1) offsets[tri + 1] = offsets[tri] + splits[tri] * splits[tri];
 
   const geometry = new THREE.BufferGeometry();
-  geometry.setAttribute("position", new THREE.BufferAttribute(Float32Array.from(positions), 3));
-  geometry.setIndex(new THREE.BufferAttribute(Uint32Array.from(indices), 1));
-  const bvh = new MeshBVH(geometry);
+  geometry.setAttribute("position", new THREE.BufferAttribute(new Float32Array(positions), 3));
+  geometry.setIndex(new THREE.BufferAttribute(new Uint32Array(indices), 1));
+  // indirect: the tree keeps the triangles in their order. Without it the tree sorts them, a hit's faceIndex is a
+  // place in the sorted list, and "the ray hit its own triangle" below compared two different numberings: a thin
+  // wall went unseen whenever the far face happened to sit at this triangle's number.
+  const bvh = new MeshBVH(geometry, { indirect: true });
   // The thickness behind each piece, 0 where it is no thin wall.
   const thickness = new Float32Array(offsets[triangles]);
   const thinCount = new Uint32Array(triangles);

@@ -15,6 +15,20 @@
   },
   {
     "topic": {
+      "de": "Schneller und sparsamer",
+      "en": "Faster and lighter"
+    },
+    "title": {
+      "de": "SVG, Netz vereinfachen und Flächen unter dem Zeiger: 2- bis 200-mal schneller",
+      "en": "SVG, Simplify mesh and faces under the pointer: 2 to 200 times faster"
+    },
+    "body": {
+      "de": "Noch einmal fünf Stellen, die bei großen Körpern Zeit kosteten. Am Ergebnis ändert sich nichts.\n\n– SVG der Draufsicht und der Ansicht: übereinanderliegende Linien werden rund 200-mal schneller aussortiert (bei einer Platte 300 × 200 mm mit Bohrungen 0,001 statt 0,28 Sekunden, bei 400 × 400 mm 0,002 statt 1,4 Sekunden).\n– Netz vereinfachen: jeder Halt des Reglers ist etwa 2-mal schneller (0,10 statt 0,21 Sekunden bei 300.000 Dreiecken).\n– Zeichnung: Bohrungen werden 3- bis 40-mal schneller gefunden (0,07 statt 0,34 Sekunden bei 216.000 Dreiecken).\n– Flächen ausrichten, Lochmuster und Drehpunkt: die runde Fläche unter dem Zeiger wird 5-mal schneller erkannt (0,06 statt 0,29 Sekunden bei 216.000 Dreiecken).\n– 3MF-Dateien in einer Farbe öffnen schneller, weil die Datei nicht mehr zweimal ganz durchsucht wird.",
+      "en": "Five more places that cost time with large bodies. The results are the same.\n\n– SVG of the top view and of the view: lines lying on one another are sorted out about 200 times faster (0.001 instead of 0.28 seconds for a plate of 300 × 200 mm with bores, 0.002 instead of 1.4 seconds at 400 × 400 mm).\n– Simplify mesh: every stop of the slider is about 2 times faster (0.10 instead of 0.21 seconds at 300,000 triangles).\n– Drawing: bores are found 3 to 40 times faster (0.07 instead of 0.34 seconds at 216,000 triangles).\n– Align faces, hole pattern and pivot: the round face under the pointer is found 5 times faster (0.06 instead of 0.29 seconds at 216,000 triangles).\n– 3MF files in one colour open faster, as the file is no longer searched through twice."
+    }
+  },
+  {
+    "topic": {
       "de": "Sprachen",
       "en": "Languages"
     },
@@ -25,6 +39,20 @@
     "body": {
       "de": "Im malaiischen Oberflächentext standen bei vielen Werkzeugen falsche Beschriftungen, etwa bei Kopieren, Löschen und Gruppieren. Die Gruppennamen der Leiste sind berichtigt. Die übrigen betroffenen Texte erscheinen vorerst auf Englisch.",
       "en": "In Malay many tools had wrong labels, among them Copy, Delete and Group. The group names of the ribbon are corrected. The other affected texts show in English for now."
+    }
+  },
+  {
+    "topic": {
+      "de": "Behebungen",
+      "en": "Fixes"
+    },
+    "title": {
+      "de": "Oberflächentextur: eine Zeitüberschreitung blockiert die nächsten nicht mehr",
+      "en": "Surface texture: one that ran out of time no longer blocks the next"
+    },
+    "body": {
+      "de": "Brach eine Oberflächentextur nach zwei Minuten ab, rechnete sie im Hintergrund weiter. Jede weitere Textur wartete dahinter und brach ebenfalls ab, bis die Seite neu geladen wurde. Jetzt wird die hängende Berechnung beendet, und die nächste Textur startet sofort.\n\nAußerdem konnten Druckprüfung und Gussform in seltenen Fällen eine dünne Wand oder einen Hinterschnitt übersehen. Das ist behoben.",
+      "en": "When a surface texture gave up after two minutes, it went on working in the background. Every later texture waited behind it and gave up as well, until the page was loaded again. The stuck one is ended now, and the next texture starts at once.\n\nAlso, the print check and the mold could in rare cases miss a thin wall or an undercut. That is fixed."
     }
   }
 ]

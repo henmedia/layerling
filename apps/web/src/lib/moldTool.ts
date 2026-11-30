@@ -635,7 +635,10 @@ function rateFaces(runtime: ManifoldToplevel, master: ManifoldSolid, axis: MoldA
   const [z0, z1] = [box.min[2], box.max[2]];
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute("position", new THREE.BufferAttribute(corners, 3));
-  const bvh = new MeshBVH(geometry);
+  // indirect: the tree keeps the triangles in their order, so a hit's faceIndex is the triangle's own number. Without it
+  // the tree sorts them, and "something else is in the way" below took a blocking triangle for the triangle itself
+  // whenever it sat at that number in the sorted list.
+  const bvh = new MeshBVH(geometry, { indirect: true });
   const centreZ = new Float32Array(triangles);
   const area = new Float32Array(triangles);
   const normalZ = new Float32Array(triangles);
@@ -1142,7 +1145,8 @@ function rateSides(master: ManifoldSolid, axis: MoldAxis, margin: number): FaceR
   const depth = box.max[1] - box.min[1] + 2 * margin;
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute("position", new THREE.BufferAttribute(corners, 3));
-  const bvh = new MeshBVH(geometry);
+  // indirect: a hit's faceIndex is the triangle's own number (see rateFaces).
+  const bvh = new MeshBVH(geometry, { indirect: true });
   const flags = new Uint8Array(triangles);
   let surface = 0;
   let undercut = 0;

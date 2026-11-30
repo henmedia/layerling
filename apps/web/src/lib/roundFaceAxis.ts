@@ -1,3 +1,5 @@
+import { cornerTriangles, type CornerTriangles } from "@/lib/cornerTriangles";
+
 type Vec = { x: number; y: number; z: number };
 
 /** The axis of a round face: a point on it (half way along the face), its direction and the radius. */
@@ -26,7 +28,14 @@ const SAME_FACET = Math.cos((1 * Math.PI) / 180);
 export function roundFaceTriangles(positions: ArrayLike<number>, hitTriangle: number): { triangles: number[]; axis: RoundFaceAxis } | null {
   const triangleCount = Math.floor(positions.length / 9);
   if (hitTriangle < 0 || hitTriangle >= triangleCount) return null;
+  return roundFaceFromGraph(roundFaceGraph(positions), positions, hitTriangle);
+}
 
+/** What every search for a round face on the same triangles needs: their normals, their areas and which meet at each corner. */
+type RoundFaceGraph = { normals: Float64Array; areas: Float64Array; corners: CornerTriangles };
+
+function roundFaceGraph(positions: ArrayLike<number>): RoundFaceGraph {
+  const triangleCount = Math.floor(positions.length / 9);
   const normals = new Float64Array(triangleCount * 3);
   const areas = new Float64Array(triangleCount);
   let extent = 1;
@@ -57,28 +66,25 @@ export function roundFaceTriangles(positions: ArrayLike<number>, hitTriangle: nu
       }
     }
   }
-  if (!(areas[hitTriangle] > 0)) return null;
   extent = Math.max(extent, high[0] - low[0], high[1] - low[1], high[2] - low[2]);
   // Corners closer than this count as one; the mesh stores float32 positions.
   const weld = extent * 1e-6;
-  const cornerKey = (triangle: number, corner: number) => {
-    const o = triangle * 9 + corner * 3;
-    return `${Math.round(positions[o] / weld)},${Math.round(positions[o + 1] / weld)},${Math.round(positions[o + 2] / weld)}`;
-  };
-  const trianglesAtCorner = new Map<string, number[]>();
-  for (let triangle = 0; triangle < triangleCount; triangle += 1) {
-    if (!(areas[triangle] > 0)) continue;
-    for (let corner = 0; corner < 3; corner += 1) {
-      const key = cornerKey(triangle, corner);
-      const list = trianglesAtCorner.get(key);
-      if (list) list.push(triangle);
-      else trianglesAtCorner.set(key, [triangle]);
-    }
-  }
+  return { normals, areas, corners: cornerTriangles(positions, triangleCount, weld, (triangle) => areas[triangle] > 0) };
+}
+
+/** roundFaceTriangles on a graph made once: the facets nearest a point are tried one after the other on the same triangles. */
+function roundFaceFromGraph(graph: RoundFaceGraph, positions: ArrayLike<number>, hitTriangle: number): { triangles: number[]; axis: RoundFaceAxis } | null {
+  const { normals, areas } = graph;
+  if (!(areas[hitTriangle] > 0)) return null;
+  const { cornerId, start, around } = graph.corners;
   const neighbours = (triangle: number) => {
     const found = new Set<number>();
     for (let corner = 0; corner < 3; corner += 1) {
-      trianglesAtCorner.get(cornerKey(triangle, corner))?.forEach((other) => { if (other !== triangle) found.add(other); });
+      const id = cornerId[triangle * 3 + corner];
+      for (let at = start[id]; at < start[id + 1]; at += 1) {
+        const other = around[at];
+        if (other !== triangle) found.add(other);
+      }
     }
     return found;
   };
@@ -354,9 +360,11 @@ export function roundFaceNear(mesh: { vertices: readonly (readonly number[])[]; 
   });
   distances.sort((a, b) => a.distance - b.distance);
   const tried = new Set<number>();
+  // Normals and neighbours once for all the tries: each try built them anew, up to 400 times over the whole mesh.
+  const graph = roundFaceGraph(positions);
   for (const { triangle } of distances.slice(0, NEAR_TRIES)) {
     if (tried.has(triangle)) continue;
-    const round = roundFaceTriangles(positions, triangle);
+    const round = roundFaceFromGraph(graph, positions, triangle);
     // Only a round face the point belongs to: on its wall, inside it or on its axis, not one across the part.
     if (round && distanceToAxis(round.axis, point) <= round.axis.radius + Math.max(1, round.axis.radius * 0.5)) return round.axis;
     round?.triangles.forEach((member) => tried.add(member));

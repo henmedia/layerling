@@ -67,9 +67,10 @@ function localName(element: Element) {
 
 /** Elemente nach ihrem Namen ohne Praefix - die Materials-Erweiterung schreibt `m:colorgroup`. */
 function elementsByLocalName(root: Document | Element, name: string) {
-  // Asked by name first, prefixed or not, instead of walking every element of a mesh of millions.
-  const named = [...root.getElementsByTagNameNS("*", name)];
-  if (named.length) return named;
+  // Asked by name, prefixed or not, instead of walking every element of a mesh of millions. None found is an answer
+  // too: a file in one colour has no colorgroup, and looking again by walking every vertex and triangle took longer
+  // than everything else. Only a document that cannot be asked by name is walked.
+  if (typeof root.getElementsByTagNameNS === "function") return [...root.getElementsByTagNameNS("*", name)];
   return [...root.getElementsByTagName("*")].filter((element) => localName(element) === name);
 }
 
