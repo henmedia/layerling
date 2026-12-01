@@ -40,6 +40,32 @@ describe("the check before an export follows the rule of the import", () => {
   });
 });
 
+describe("a part thinner than the closing beside thicker ones", () => {
+  it("is put back as it is drawn where it keeps clear of the rest", () => {
+    // It came in 3 wide: the bar of 0.08 was gone without a word.
+    const bars = importedShapeFromSvgWithReport("bars.svg", wrap(rect(1, 0, 0.08, 10) + rect(5, 0, 3, 10)));
+    expect(bars.skippedShapes).toBe(0);
+    expect(bars.shape.width).toBeCloseTo(7, 5);
+    expect(measure(bars.shape)).toMatchObject({ boundaryEdges: 0, nonManifoldEdges: 0 });
+    // The thick bar as the closing leaves it (44 triangles), the thin one with its 12.
+    expect(bars.shape.importedMesh!.triangleCount).toBe(56);
+    // Beside two squares that touch in a corner and need the closing, too.
+    const corner = importedShapeFromSvgWithReport("corner.svg", wrap(rect(0, 0, 10, 10) + rect(10, 10, 10, 10) + rect(30, 0, 0.08, 10)));
+    expect(corner.skippedShapes).toBe(0);
+    expect(corner.shape.width).toBeCloseTo(30.08, 5);
+    expect(measure(corner.shape)).toMatchObject({ triangleCount: 100, boundaryEdges: 0, nonManifoldEdges: 0 });
+  });
+
+  it("counts as left out where it touches the rest or is thinner than the later steps can take", () => {
+    const touching = importedShapeFromSvgWithReport("touching.svg", wrap(rect(0, 0, 10, 10) + rect(10, 10, 10, 10) + rect(20, 20, 0.08, 10)));
+    expect(touching.skippedShapes).toBe(1);
+    expect(measure(touching.shape)).toMatchObject({ triangleCount: 88, boundaryEdges: 0, nonManifoldEdges: 0 });
+    const tiny = importedShapeFromSvgWithReport("tiny.svg", wrap(rect(0, 0, 10, 10) + rect(30, 0, 0.005, 10)));
+    expect(tiny.skippedShapes).toBe(1);
+    expect(tiny.shape.width).toBeCloseTo(10, 5);
+  });
+});
+
 describe("a drawing of nothing but hairlines", () => {
   it("joins two crossing bars thinner than the closing into one solid", () => {
     const { shape, skippedShapes } = importedShapeFromSvgWithReport("cross.svg", wrap(rect(0, 4.96, 10, 0.08) + rect(4.96, 0, 0.08, 10)));

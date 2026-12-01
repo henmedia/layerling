@@ -33,6 +33,7 @@ code still carries it - so a lower number further down is older, not newer.
 
 - **A traced picture that came in whole can be exported (#584):** The kernel's body of an SVG may hold triangles of no area, which close it where three corners lie on one line; the import allows them (#420), the check before every export refused them ("contains 8 zero-area triangles" for `traced-picture-584.svg`), so such a body could not be saved as STL, 3MF, OBJ, STEP, SVG or DXF. Both checks now use one rule (`checkClosedSolid` in `svgImport.ts`); open, non-manifold and flat bodies are refused as before.
 - **Crossing hairlines in an SVG come in as one solid:** A drawing whose every part is thinner than 0.1 mm left nothing after the closing step and fell back to bodies running through each other; its joined outlines are now used as they are when they make a clean body.
+- **A thin part beside thicker ones is no longer lost without a word:** The closing step that parts outlines meeting in a corner also removes every separate part thinner than 0.1 mm. Such a part is now put back as drawn when it keeps clear of the rest (two bars, one 0.08 wide: 7.0 mm across instead of 3.0), and counted in the note about parts left out otherwise. Of 3,000 random drawings 2,233 are the same bit for bit, 302 get a part back and 465 only the count; the stencil and both traced pictures are unchanged. Corners are still rounded by 0.05 mm: keeping them sharp would change the stencil's body.
 
 ### Speed
 
@@ -50,6 +51,7 @@ code still carries it - so a lower number further down is older, not newer.
 - **A design opened from a file, restored from a backup or duplicated goes to the server with its view, saved views, selection sets, drawing info, description, corner rulers and tape measurements:** they were written after the save and were missing from the server's file until the design was next changed.
 - **Closing the tab within a moment of the last change asks first:** the warning now has the editor hand on changes it was still gathering.
 - **STEP: a body whose holes could not be cut says so:** the note named a body the kernel could not build, although the body is in the file without its holes.
+- **Save to file: a second Ctrl+S while a save runs does nothing, and one write per file at a time:** two saves at once into the linked file ended in "save failed" and a forgotten file link although the file was whole. `writeLylFile` now waits for every earlier write into the same file (the same handle, or `isSameEntry` for a file picked again); while a write that was given up is still closing, a later save reports a file that does not answer and offers the download instead of being overwritten by the older content afterwards. **Overwrite anyway** and **Save as download** in a save's messages save the design as it is then. Test in `ag10LylFileWrite.test.ts`; not run in a real browser.
 
 ## 1.187.0
 

@@ -21218,7 +21218,11 @@ export function LayerlingEditor({
     }
   }, [deliverExportFile, exportSource, projectName, stepExporting]);
 
-  const exportLylDesign = useCallback(async (exportName: string, historyLimit: LylHistoryLimit, target: LylExportTarget = "download", selectedOnly = false, overwriteChanged = false) => {
+  // The buttons of a save's messages are pressed later, after the design, its name or the grid may have changed: they
+  // call the save as it is then, not as it was in the render that asked.
+  const exportLylDesignRef = useRef<(exportName: string, historyLimit: LylHistoryLimit, target?: LylExportTarget, selectedOnly?: boolean, overwriteChanged?: boolean) => Promise<void>>(async () => undefined);
+  const lylSaveRunningRef = useRef(false);
+  const runLylExport = useCallback(async (exportName: string, historyLimit: LylHistoryLimit, target: LylExportTarget = "download", selectedOnly = false, overwriteChanged = false) => {
     if (lylExporting) return;
     // Only the selected objects, as a design of their own: without the rest, its history, notes or files, and never
     // tied to this design's file, so Ctrl+S still saves the whole design where it saved it before. Ctrl+S and the
@@ -21260,7 +21264,7 @@ export function LayerlingEditor({
           if (fileHandle && !overwriteChanged && (await lylFileChangedElsewhere(projectId, fileHandle))) {
             setNotice(t("status.fileChangedElsewhere", { name: fileHandle.name }), "stay", {
               label: t("status.overwriteChangedFile"),
-              run: () => void exportLylDesign(exportName, historyLimit, "file", selectedOnly, true),
+              run: () => void exportLylDesignRef.current(exportName, historyLimit, "file", selectedOnly, true),
             });
             return;
           }
@@ -21282,7 +21286,7 @@ export function LayerlingEditor({
           if (!fileHandle) {
             setNotice(t("status.saveNothingChosen"), true, {
               label: t("status.saveAsDownload"),
-              run: () => void exportLylDesign(exportName, historyLimit, "download", selectedOnly),
+              run: () => void exportLylDesignRef.current(exportName, historyLimit, "download", selectedOnly),
             });
             return;
           }
@@ -21419,12 +21423,28 @@ export function LayerlingEditor({
       // It stays until it is read: nothing was saved. Where only the file was the trouble, a download still works.
       setNotice(error instanceof Error ? localizedError(error.message) : t("status.saveProjectFailed"), true, writeFailed ? {
         label: t("status.saveAsDownload"),
-        run: () => void exportLylDesign(exportName, historyLimit, "download", Boolean(partIds)),
+        run: () => void exportLylDesignRef.current(exportName, historyLimit, "download", Boolean(partIds)),
       } : null);
     } finally {
       setLylExporting(false);
     }
   }, [onProjectNameChange, onSaveSharedProject, placementElevation, placementWorkplane, projectCreatedAt, projectModifiedAt, projectName, lylExporting, snapGrid]);
+  /**
+   * One save at a time, known at once: `lylExporting` is only set after the file dialog and the checks on the file, and
+   * a second Ctrl+S in that time started a second write into the same file. A save asked for while one runs is left
+   * out, not queued: what changed since is saved by the next one.
+   */
+  const exportLylDesign = useCallback(async (...args: Parameters<typeof runLylExport>) => {
+    if (lylSaveRunningRef.current) return;
+    lylSaveRunningRef.current = true;
+    try {
+      // Called at once, not after an await: the file dialog opens only in answer to the click or key press.
+      await runLylExport(...args);
+    } finally {
+      lylSaveRunningRef.current = false;
+    }
+  }, [runLylExport]);
+  exportLylDesignRef.current = exportLylDesign;
 
   /** Ctrl+S: into the file the design is tied to; the first time it asks for one (#251). */
   const saveDesignRef = useRef<() => void>(() => undefined);
