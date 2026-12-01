@@ -2629,8 +2629,18 @@ html[data-theme="dark"]:where([data-palette="graphite"]) .visibility-hidden-badg
   border: 0;
 }
 
-:where(html[data-theme="dark"][data-palette="graphite"]) .sketch-mode-badge.switchable select:focus-visible {
+:where(html[data-theme="dark"][data-palette="graphite"]) .sketch-mode-badge.switchable :is(select, input):focus-visible {
   outline: 2px solid #ffffff;
+}
+
+:where(html[data-theme="dark"][data-palette="graphite"]) .sketch-sweep-end-size input {
+  color: #1f2a24;
+  background: #ffffff;
+  border: 0;
+}
+
+:where(html[data-theme="dark"][data-palette="graphite"]) .sketch-sweep-end-size input[aria-invalid="true"] {
+  color: #b3261e;
 }
 
 :where(html[data-theme="dark"][data-palette="graphite"]) .sketch-mode-badge.switchable option {

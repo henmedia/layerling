@@ -342,7 +342,7 @@ import { handleSketchEditorKey } from "@/lib/sketchEditorKeys";
 import { sketchEscapeAction } from "@/lib/sketchEscape";
 import { booleanAutomationScene } from "@/lib/editorAutomation";
 import { debugShapeSummary, mcpPivotRequest, compactShapeSummary, mcpGridfinityLabelFont, mcpShapeSummary, mcpSketchFillProfile, mcpTextFont } from "@/lib/editorMcpSummary";
-import { sweepAnchorFromParams, sweepPathFromParams, sweepSectionFromParams, sweepSketchProfile } from "@/lib/sweepSketch";
+import { sweepAnchorFromParams, sweepEndSizeFromParams, sweepPathFromParams, sweepSectionFromParams, sweepSketchProfile } from "@/lib/sweepSketch";
 import { emptySketchProfile, cadShapeFromSketchProfile, cadShapeFromSketchSweep, revolveBuildProfile, shapeFromRevolvedSketchProfile, shapeFromCadMesh, sketchBodyAsOperation, sketchBodyOperation, sketchProfileLeftOfAxis, sketchReferenceShapeOnWorkplane, defaultMcpSketchProfile, type SketchMirrorAbout } from "@/lib/editorSketchCad";
 import { drawingInfoFor, drawingPrintPaper, type DrawingInfo, type DrawingPrintPaper } from "@/lib/drawingInfo";
 import { drawingLabelsInLanguage } from "@/lib/drawingLabels";
@@ -5994,8 +5994,10 @@ export function LayerlingEditor({
       const withStroke = "stroke" in next || !latest?.stroke ? next : { ...next, stroke: latest.stroke };
       // The same for the side of a swept section that runs along the path (#732).
       const anchored = "sweepAnchor" in withStroke || !latest?.sweepAnchor ? withStroke : { ...withStroke, sweepAnchor: latest.sweepAnchor };
+      // And for its size at the end of the path (#2263).
+      const sized = "sweepEndSize" in anchored || latest?.sweepEndSize === undefined ? anchored : { ...anchored, sweepEndSize: latest.sweepEndSize };
       // And for the sketch's notes.
-      const carried = "notes" in anchored || !latest?.notes ? anchored : { ...anchored, notes: latest.notes };
+      const carried = "notes" in sized || !latest?.notes ? sized : { ...sized, notes: latest.notes };
       // Moving shapes over each other makes no shared points where their lines cross (#239); drawing does.
       const snapshot = cloneSketchProfile(latest && onlyMovesPoints(latest, carried) ? carried : addLineIntersectionPoints(carried, createLocalId));
       // A locked outline (#653) stays as it is, whatever tool tried to change it.
@@ -6296,6 +6298,11 @@ export function LayerlingEditor({
   const setSketchSweepAnchor = useCallback((anchor: SweepAnchor) => {
     const { sweepAnchor: _previous, ...rest } = sketchProfile;
     commitSketchProfile(anchor === "center" ? { ...rest, sweepAnchor: undefined } : { ...rest, sweepAnchor: anchor }, t("status.sketchSweepAnchorChanged", { anchor: t(anchor === "left" ? "sketch.sweepAnchorLeft" : anchor === "right" ? "sketch.sweepAnchorRight" : "sketch.sweepAnchorCenter") }));
+  }, [commitSketchProfile, sketchProfile]);
+
+  // How large a swept section is at the end of its path; 100 % is what a sketch without the field has (#2263).
+  const setSketchSweepEndSize = useCallback((size: number) => {
+    commitSketchProfile({ ...sketchProfile, sweepEndSize: size === 100 ? undefined : size }, t("status.sketchSweepEndSizeChanged", { size }));
   }, [commitSketchProfile, sketchProfile]);
 
   const sketchUndo = useCallback(() => {
@@ -18157,7 +18164,7 @@ export function LayerlingEditor({
       if (command.action === "sweep_sketch") {
         // The same body the Sweep sketch builds: the outline of the section and the path as construction lines (#400).
         const profile = sweepSketchProfile(
-          { path: sweepPathFromParams(params.path), closed: params.closed === true, section: sweepSectionFromParams(params.section), anchor: sweepAnchorFromParams(params.anchor) },
+          { path: sweepPathFromParams(params.path), closed: params.closed === true, section: sweepSectionFromParams(params.section), anchor: sweepAnchorFromParams(params.anchor), endSize: sweepEndSizeFromParams(params.endSize) },
           createLocalId,
         );
         const swept = await cadShapeFromSketchSweep(profile, null);
@@ -23281,6 +23288,7 @@ export function LayerlingEditor({
             operation={sketchOperation}
             onOperationChange={switchSketchOperation}
             onSweepAnchorChange={setSketchSweepAnchor}
+            onSweepEndSizeChange={setSketchSweepEndSize}
             revolvePreviewPositions={sketchRevolvePreview?.positions ?? null}
             referenceShapes={sketchReferenceShapes.filter((shape) => shape.id !== editingSketchShapeId)}
             referenceSlices={sketchReferenceSlices}
