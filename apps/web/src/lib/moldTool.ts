@@ -636,15 +636,48 @@ function rememberedRating(memo: MoldRatingMemo | undefined, key: string, rate: (
   return rating;
 }
 
+/** What of a master's faces is free in each half, seen along one direction: per triangle, and the surface in all. */
+type FaceVisibility = {
+  corners: Float32Array;
+  centreZ: Float32Array;
+  area: Float32Array;
+  normalZ: Float32Array;
+  lowerFree: Uint8Array;
+  upperFree: Uint8Array;
+  surface: number;
+};
+
 /**
- * How a master (turned so the opening points up, z) comes out of its two halves. A face is free in the lower half when
- * it does not face up and nothing of the master lies straight below it (the half is pulled down), free in the upper half
- * when it does not face down and nothing lies straight above it: the sign of its normal alone would miss a face hidden
- * under an overhang. Each face is rated once for each half; the undercut of any parting is then the area of the faces
- * not free in the half they lie in, which finds the best parting quickly (`parting` null) among levels 2.5 % apart:
- * least undercut, then the widest cross-section, then the nearest the middle.
+ * What is free along each direction, kept beside a memo of ratings: the two rays per triangle are nearly all of a
+ * rating's work and depend on the master and the direction alone, not on the parting or the draft limit, so a rating
+ * for another parting or limit is read off the same table. It goes with the memo when the master changes.
  */
-function rateFaces(runtime: ManifoldToplevel, master: ManifoldSolid, axis: MoldAxis, parting: number | null, draftLimit: number, created: { delete?: () => void }[]): FaceRating {
+const moldVisibilityMemos = new WeakMap<MoldRatingMemo, Map<string, FaceVisibility>>();
+
+/** A table holds fifty bytes per triangle: the three directions and two free ones are kept, the least lately used go. */
+const MOLD_VISIBILITY_MEMO_SIZE = 5;
+
+/** The table under `key` kept beside the memo, or worked out and kept there; without a memo it is worked out each time. */
+function rememberedVisibility(memo: MoldRatingMemo | undefined, key: string, see: () => FaceVisibility): FaceVisibility {
+  if (!memo) return see();
+  let tables = moldVisibilityMemos.get(memo);
+  if (!tables) moldVisibilityMemos.set(memo, tables = new Map());
+  // A memo emptied by its holder is another master's from here on: the tables of the one before go too.
+  if (!memo.size) tables.clear();
+  const seen = tables.get(key) ?? see();
+  tables.delete(key);
+  tables.set(key, seen);
+  while (tables.size > MOLD_VISIBILITY_MEMO_SIZE) tables.delete(tables.keys().next().value as string);
+  return seen;
+}
+
+/**
+ * Which faces of a master (turned so the opening points up, z) are free in each half. A face is free in the lower half
+ * when it does not face up and nothing of the master lies straight below it (the half is pulled down), free in the
+ * upper half when it does not face down and nothing lies straight above it: the sign of its normal alone would miss a
+ * face hidden under an overhang.
+ */
+function seeFaces(master: ManifoldSolid): FaceVisibility {
   const mesh = master.getMesh();
   const triangles = mesh.triVerts.length / 3;
   const corners = new Float32Array(triangles * 9);
@@ -654,8 +687,6 @@ function rateFaces(runtime: ManifoldToplevel, master: ManifoldSolid, axis: MoldA
     corners[corner * 3 + 1] = mesh.vertProperties[offset + 1];
     corners[corner * 3 + 2] = mesh.vertProperties[offset + 2];
   }
-  const box = master.boundingBox();
-  const [z0, z1] = [box.min[2], box.max[2]];
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute("position", new THREE.BufferAttribute(corners, 3));
   // indirect: the tree keeps the triangles in their order, so a hit's faceIndex is the triangle's own number. Without it
@@ -707,6 +738,20 @@ function rateFaces(runtime: ManifoldToplevel, master: ManifoldSolid, axis: MoldA
     geometry.boundsTree = undefined;
     geometry.dispose();
   }
+  return { corners, centreZ, area, normalZ, lowerFree, upperFree, surface };
+}
+
+/**
+ * How a master (turned so the opening points up, z) comes out of its two halves, from what is free of it in each
+ * (`seen`, seeFaces). Each face is rated once for each half; the undercut of any parting is then the area of the faces
+ * not free in the half they lie in, which finds the best parting quickly (`parting` null) among levels 2.5 % apart:
+ * least undercut, then the widest cross-section, then the nearest the middle.
+ */
+function rateFaces(runtime: ManifoldToplevel, master: ManifoldSolid, seen: FaceVisibility, axis: MoldAxis, parting: number | null, draftLimit: number, created: { delete?: () => void }[]): FaceRating {
+  const { corners, centreZ, area, normalZ, lowerFree, upperFree, surface } = seen;
+  const triangles = area.length;
+  const box = master.boundingBox();
+  const [z0, z1] = [box.min[2], box.max[2]];
   const height = Math.max(1e-9, z1 - z0);
   const undercutAt = (zp: number) => {
     let sum = 0;
@@ -1376,7 +1421,7 @@ function skinMold(runtime: ManifoldToplevel, created: { delete?: () => void }[],
   const middle = across === 0 ? (bx0 + bx1) / 2 : (by0 + by1) / 2;
   const far = Math.max(bx1 - bx0, by1 - by0) + 4 * (g + w + SHELL_FLANGE_REACH) + 20;
   const strip = split
-    ? k(runtime.CrossSection.square(across === 0 ? [2 * SHELL_FLANGE_THICK, 2 * far] : [2 * far, 2 * SHELL_FLANGE_THICK])
+    ? k(k(runtime.CrossSection.square(across === 0 ? [2 * SHELL_FLANGE_THICK, 2 * far] : [2 * far, 2 * SHELL_FLANGE_THICK]))
       .translate(across === 0 ? [middle - SHELL_FLANGE_THICK, (by0 + by1) / 2 - far] : [(bx0 + bx1) / 2 - far, middle - SHELL_FLANGE_THICK]))
     : null;
   const walls = outer.map((area) => (strip ? thin(k(area.add(k(round(area, SHELL_FLANGE_REACH).intersect(strip))))) : area));
@@ -1424,7 +1469,7 @@ function skinMold(runtime: ManifoldToplevel, created: { delete?: () => void }[],
         const bounds = piece.bounds();
         let [x, y] = [(bounds.min[0] + bounds.max[0]) / 2, (bounds.min[1] + bounds.max[1]) / 2];
         // A piece that is a ring or a hook does not hold its own middle: one of its own points then.
-        if (k(piece.intersect(k(runtime.CrossSection.circle(0.3, 12).translate([x, y])))).area() < 0.05) [x, y] = piece.toPolygons()[0][0];
+        if (k(piece.intersect(k(k(runtime.CrossSection.circle(0.3, 12)).translate([x, y])))).area() < 0.05) [x, y] = piece.toPolygons()[0][0];
         peaks.push([x, y, bz0 + (index + 1) * dz]);
       }
     }
@@ -1588,7 +1633,10 @@ function coreMold(
   const turned = new Map<unknown, Turn>([[base, [180, 0, 0]]]);
   if (options.shellSplit) {
     // Parted where less of the outside sticks: left/right or front/back, through the middle.
-    const rate = (candidate: "x" | "y") => rateFaces(runtime, k(filled.transform(TO_OPENING[candidate])), candidate, 50, options.draftLimit, created).rating;
+    const rate = (candidate: "x" | "y") => {
+      const oriented = k(filled.transform(TO_OPENING[candidate]));
+      return rateFaces(runtime, oriented, seeFaces(oriented), candidate, 50, options.draftLimit, created).rating;
+    };
     const ratings = { x: rate("x"), y: rate("y") };
     const way: "x" | "y" = options.direction === "x" || options.direction === "y" ? options.direction
       : ratings.y.undercutMm2 + Math.max(1, 0.002 * ratings.x.undercutMm2) < ratings.x.undercutMm2 ? "y" : "x";
@@ -1683,7 +1731,7 @@ export function moldForSolid(runtime: ManifoldToplevel, body: ManifoldSolid, giv
         const oriented = keep(created, master.transform(openingFrame(candidate, options).to));
         const faces = four
           ? rememberedRating(memo, sidesKey(candidate), () => rateSides(oriented, candidate, sideMargin))
-          : rememberedRating(memo, `faces|${turnKey(candidate)}|${parting0}|${options.draftLimit}`, () => rateFaces(runtime, oriented, candidate, parting0, options.draftLimit, created));
+          : rememberedRating(memo, `faces|${turnKey(candidate)}|${parting0}|${options.draftLimit}`, () => rateFaces(runtime, oriented, rememberedVisibility(memo, turnKey(candidate), () => seeFaces(oriented)), candidate, parting0, options.draftLimit, created));
         return { axis: candidate, oriented, faces };
       });
       const best = rated.filter((entry) => entry.axis !== "free").sort((a, b) => {
@@ -2066,12 +2114,12 @@ export function moldForSolid(runtime: ManifoldToplevel, body: ManifoldSolid, giv
         // The outside: a block, or a shell round the master with a flange at the parting face.
         let lowerOuter: ManifoldSolid;
         let upperOuter: ManifoldSolid;
-        const flangeRect = keep(created, runtime.CrossSection.square([hi[0] - lo[0], hi[1] - lo[1]]).translate([lo[0], lo[1]]));
+        const flangeRect = keep(created, keep(created, runtime.CrossSection.square([hi[0] - lo[0], hi[1] - lo[1]])).translate([lo[0], lo[1]]));
         if (shell) {
           const circles: CrossSection[] = [];
           if (seam === null) {
-            for (const spot of sprues) circles.push(keep(created, runtime.CrossSection.circle(r + funnelRoom + 2.5, 48).translate([spot.x, spot.y])));
-            for (const vent of ventSpots) circles.push(keep(created, runtime.CrossSection.circle(options.ventDiameter / 2 + 2.5, 24).translate([vent.at[0], vent.at[1]])));
+            for (const spot of sprues) circles.push(keep(created, keep(created, runtime.CrossSection.circle(r + funnelRoom + 2.5, 48)).translate([spot.x, spot.y])));
+            for (const vent of ventSpots) circles.push(keep(created, keep(created, runtime.CrossSection.circle(options.ventDiameter / 2 + 2.5, 24)).translate([vent.at[0], vent.at[1]])));
           }
           const bosses = circles.length ? keep(created, runtime.CrossSection.union(circles)) : null;
           lowerOuter = keep(created, contourHalf(runtime, cavity, zp, lo[2], w, flangeRect, flange, null, created).trimByPlane([0, 0, -1], -zp));
@@ -2357,7 +2405,7 @@ export function moldForSolid(runtime: ManifoldToplevel, body: ManifoldSolid, giv
       const pinRoom = options.pins ? options.pinDiameter * 1.5 + 2 : 0;
       const margin = 8 + pinRoom;
       const plate = [bx0 - margin, by0 - margin, bx1 + margin, by1 + margin];
-      const plateArea = keep(created, runtime.CrossSection.square([plate[2] - plate[0], plate[3] - plate[1]]).translate([plate[0], plate[1]]));
+      const plateArea = keep(created, keep(created, runtime.CrossSection.square([plate[2] - plate[0], plate[3] - plate[1]])).translate([plate[0], plate[1]]));
       // The punch: the outline standing on its plate, its top edge rounded in steps along a quarter circle; for a relief
       // the master's top surface itself, as a height field over the plate.
       const punchParts: ManifoldSolid[] = [prismOf(created, plateArea, 0, b)];
@@ -2404,8 +2452,8 @@ export function moldForSolid(runtime: ManifoldToplevel, body: ManifoldSolid, giv
         const inset = pinRoom / 2 + 1;
         const corners: [number, number, number][] = [[plate[0] + inset, plate[1] + inset, pr], [plate[2] - inset, plate[1] + inset, pr], [plate[2] - inset, plate[3] - inset, pr], [plate[0] + inset, plate[3] - inset, Math.max(1.2, pr * 0.65)]];
         // Only where the pin stays clear of the outline and its cavity.
-        const clear = corners.filter(([x, y, radius]) => keep(created, keep(created, runtime.CrossSection.circle(radius + options.pinFit + 1, 32).translate([x, y])).intersect(keep(created, outline.offset(c + 1, "Round", 2, 48)))).area() < 1e-3
-          && keep(created, keep(created, runtime.CrossSection.circle(radius + options.pinFit + 1, 32).translate([x, y])).intersect(hollow)).area() < 1e-3);
+        const clear = corners.filter(([x, y, radius]) => keep(created, keep(created, keep(created, runtime.CrossSection.circle(radius + options.pinFit + 1, 32)).translate([x, y])).intersect(keep(created, outline.offset(c + 1, "Round", 2, 48)))).area() < 1e-3
+          && keep(created, keep(created, keep(created, runtime.CrossSection.circle(radius + options.pinFit + 1, 32)).translate([x, y])).intersect(hollow)).area() < 1e-3);
         if (clear.length < corners.length) warnings.push("pinsLeftOut");
         if (clear.length) {
           punch = keep(created, punch.add(unionOf(runtime, created, clear.map(([x, y, radius]) => upright(runtime, created, x, y, b - 0.01, h + 4, radius)))));
@@ -2430,7 +2478,7 @@ export function moldForSolid(runtime: ManifoldToplevel, body: ManifoldSolid, giv
       if (!layout || options.output === "assembled") {
         // Closed round the master, turned back from the opening's frame.
         const back = keep(created, made.transform(frameFrom));
-        const scene = back.transform(UP_TO_SCENE);
+        const scene = keep(created, back.transform(UP_TO_SCENE));
         handed.add(scene);
         return { ...named, solid: scene };
       }
@@ -2440,11 +2488,15 @@ export function moldForSolid(runtime: ManifoldToplevel, body: ManifoldSolid, giv
       const own = solid.boundingBox();
       const moved = keep(created, solid.translate([x - own.min[0], centre[1] - (own.min[1] + own.max[1]) / 2, -own.min[2]]));
       x += own.max[0] - own.min[0] + LAYOUT_GAP;
-      const scene = moved.transform(UP_TO_SCENE);
+      const scene = keep(created, moved.transform(UP_TO_SCENE));
       handed.add(scene);
       return { ...named, solid: scene };
     });
-    if (placed.some(({ solid }) => solid.isEmpty() || solid.status() !== "NoError")) return { error: "empty" };
+    if (placed.some(({ solid }) => solid.isEmpty() || solid.status() !== "NoError")) {
+      // Nothing is handed over of a mold that came to nothing: the parts placed so far go with the rest.
+      handed.clear();
+      return { error: "empty" };
+    }
     return {
       parts: placed, volume: Math.max(0, volume), warnings, keys: keyCount, vents: ventCount, sprues: sprueCount, ...(clearance !== undefined ? { clearance } : {}),
       ...(parting !== undefined ? { parting } : {}), ...(partingFound !== undefined ? { partingFound } : {}), ...(analysis ? { analysis } : {}),
@@ -2453,6 +2505,7 @@ export function moldForSolid(runtime: ManifoldToplevel, body: ManifoldSolid, giv
       ...(saved !== undefined ? { saved } : {}), ...(rimCut !== undefined ? { rimCut } : {}), ...(outer ? { outer } : {}),
     };
   } catch (error) {
+    handed.clear();
     return { error: "kernel", message: error instanceof Error ? error.message : String(error ?? "") };
   } finally {
     Array.from(new Set(created)).forEach((value) => {
@@ -2613,9 +2666,14 @@ export async function analyseKeptMoldMaster(key: number, targets: readonly Workp
       forgetMoldMaster();
       if (!targets.some((shape) => !shape.hole && !isNonSolidShape(shape))) return { analysis: null, error: t("mold.error.needsBody") };
       const parts: ManifoldSolid[] = [];
-      const master = masterOf(runtime, targets, parts);
-      // The bodies the master was joined from are not needed again; the master itself stays.
-      Array.from(new Set(parts)).filter((part) => part !== master).forEach((part) => part.delete?.());
+      let master: ManifoldSolid | null = null;
+      try {
+        master = masterOf(runtime, targets, parts);
+      } finally {
+        // The bodies the master was joined from are not needed again (nor those made before one of them failed); the
+        // master itself stays.
+        Array.from(new Set(parts)).filter((part) => part !== master).forEach((part) => part.delete?.());
+      }
       if (!master) return { analysis: null, error: moldErrorMessage("notClosed") };
       keptMoldMaster = { key, master, memo: new Map() };
     }

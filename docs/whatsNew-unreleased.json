@@ -49,5 +49,50 @@
     "guide": {
       "section": "lid"
     }
+  },
+  {
+    "topic": {
+      "de": "Schriften",
+      "en": "Fonts"
+    },
+    "title": {
+      "de": "Eigene Schriften: Buchstaben behalten ihre Öffnungen",
+      "en": "Fonts of your own: letters keep their counters"
+    },
+    "body": {
+      "de": "Bei Schriften, deren Striche sich in der Datei überlappen (zum Beispiel Bahnschrift und andere variable Schriften), kamen Buchstaben wie A, B, O, a oder e gefüllt heraus. Sie haben jetzt ihre Öffnungen. Auch ein Häkchen, das seinen Buchstaben nur berührt (ą, ę), fehlt nicht mehr.\n\nSchon hinzugefügte Schriften werden beim Start von selbst berichtigt, du musst sie nicht neu hinzufügen.",
+      "en": "In fonts whose strokes overlap in the file (Bahnschrift and other variable fonts, for example), letters such as A, B, O, a or e came out filled. They have their counters now. A mark that only touches its letter (ą, ę) is no longer missing either.\n\nFonts you added before are put right by themselves at the start; there is no need to add them again."
+    },
+    "guide": {
+      "section": "customFonts"
+    }
+  },
+  {
+    "topic": {
+      "de": "Tempo",
+      "en": "Speed"
+    },
+    "title": {
+      "de": "Einzelne Arbeitsschritte reagieren schneller",
+      "en": "Single steps respond faster"
+    },
+    "body": {
+      "de": "Einige Rechenschritte sind schneller geworden, nicht layerling insgesamt:\n– Bild nachzeichnen bei vielen Ecken: 4- bis 10-mal schneller (ein Zahnrad-Bild in 0,09 statt 0,5 Sekunden)\n– Gussform: Trennebene oder Schräge verschieben 2-mal schneller\n– Exakt machen: etwa 1,5-mal schneller\n– Lochmuster: eine ebene Fläche wählen etwa 2-mal schneller bei großen Körpern\n– Oberflächentextur „Noppen“ auf sehr großen Körpern: bis 7-mal schneller\n\nDie Ergebnisse bleiben dabei gleich.",
+      "en": "Some steps of the work have become faster, not layerling as a whole:\n– Tracing a picture with many corners: 4 to 10 times as fast (a gear picture in 0.09 instead of 0.5 seconds)\n– Mold: moving the parting or the draft limit is 2 times as fast\n– Make exact: about 1.5 times as fast\n– Hole pattern: picking a flat face is about 2 times as fast on large bodies\n– Surface texture “Bumps” on very large bodies: up to 7 times as fast\n\nThe results stay the same."
+    }
+  },
+  {
+    "topic": {
+      "de": "Behebungen",
+      "en": "Fixes"
+    },
+    "title": {
+      "de": "Behoben",
+      "en": "Fixed"
+    },
+    "body": {
+      "de": "– Ein nachgezeichnetes Bild, das sich importieren ließ, lässt sich jetzt auch exportieren (bisher: „contains zero-area triangles“).\n– Ein gekippter Übergang (Loft) sackt nicht mehr ab, wenn du Versatz oder Endmaß änderst.\n– Ein Entwurf aus einer Datei oder Sicherung kommt mit Beschreibung, Ansichten und Messungen auf dem Server an.\n– Schließt du den Tab direkt nach einer Änderung, fragt der Browser nach.\n– Ein Anhang mit sehr vielen angefangenen Links blockiert die Seite nicht mehr.",
+      "en": "– A traced picture that could be imported can now be exported too (before: “contains zero-area triangles”).\n– A tilted loft no longer sinks when you change its offset or end size.\n– A design from a file or a backup reaches the server with its description, views and measurements.\n– Closing the tab right after a change now makes the browser ask.\n– An attachment with very many unfinished links no longer blocks the page."
+    }
   }
 ]

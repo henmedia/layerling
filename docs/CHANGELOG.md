@@ -23,6 +23,33 @@ code still carries it - so a lower number further down is older, not newer.
 
 - **Frequent questions: a part that disappears when grouped (asked in the Facebook group):** New answer in every guide language: a group's holes cut every solid in it, so a part that belongs inside a hole is grouped in a second step.
 
+### Fonts
+
+- **Letters of a font of one's own keep their counters, and marks that touch their letter show:** A font whose strokes overlap in the file (Bahnschrift and other variable fonts, script faces, and the Å of Arial, Times, Comic Sans and Noto Sans) is merged into one outline when it is added. The counters of the merged letters ran the same way round as the body, so three.js read them as second bodies and A, B, D, O, P, Q, R, a, b, d, e, g, o came out filled (253 of 894 characters in Bahnschrift). They are now written as holes, each after the body it lies in. An ogonek or cedilla that only touches its letter (Ą, ą, Ę, Į, ų) was judged by its first point, taken for a hole and lost; outer or hole now goes by most of a contour's points. `normalizeGlyphContours` in `customFonts.ts`, tests in `ag10FontCounters.test.ts`.
+- **Fonts added earlier are put right when they are loaded:** The converted outlines are what the browser and a design keep, not the file, so a font added before this version stayed wrong. `repairedTypefaceData` turns the stored outlines as their nesting asks, once per font in the browser's list (written back) and for the letters a `.lyl` brings along. Checked on ten installed fonts converted with the code before (19,986 characters, 487 of them wrong): bodies, holes and areas afterwards as in a fresh conversion, a font that is right stays untouched, 70 to 620 ms once per font. Text already baked into an exact body keeps its shape. Tests in `ag10FontRepair.test.ts`.
+
+### Import
+
+- **A traced picture that came in whole can be exported (#584):** The kernel's body of an SVG may hold triangles of no area, which close it where three corners lie on one line; the import allows them (#420), the check before every export refused them ("contains 8 zero-area triangles" for `traced-picture-584.svg`), so such a body could not be saved as STL, 3MF, OBJ, STEP, SVG or DXF. Both checks now use one rule (`checkClosedSolid` in `svgImport.ts`); open, non-manifold and flat bodies are refused as before.
+- **Crossing hairlines in an SVG come in as one solid:** A drawing whose every part is thinner than 0.1 mm left nothing after the closing step and fell back to bodies running through each other; its joined outlines are now used as they are when they make a clean body.
+
+### Speed
+
+- **Make exact is about 1.5 times as fast:** `refine` and the circle and torus fits in `meshSurfaceFit.ts` work on flat buffers that are used again instead of a small list per point. A body of 20,000 triangles takes 0.96 s instead of 1.54 s, one of 35,000 takes 1.8 s instead of 2.5 s; the faces found are the same on 22 bodies.
+- **Tracing a picture with many corners is 4 to 10 times as fast:** the corner points of an outline are worked out once instead of at each of the up to 14 tries of the fit (`cornerPoints` in `pictureTrace.ts`). A gear of 800 x 800 pixels: 92 ms instead of 504 ms, a move of the points slider 49 ms instead of 487 ms. A click on the background is refused at once instead of filling the whole picture first. Same result in 6,161 cases.
+- **Mold: moving the parting or the draft limit is twice as fast:** what of the master is free along a direction is kept beside the ratings (`seeFaces` in `moldTool.ts`), as it depends on neither. 442 ms instead of 924 ms on a master of 50,000 triangles; same analysis in 440 cases.
+- **Hole pattern, picking a flat face:** the hit, the flat face and the round face are found once (`perforableFaceAt` in `holePatternShapes.ts`): 39 ms instead of 85 ms on 50,700 triangles, 129 ms instead of 223 ms on 97,200.
+- **A Markdown attachment with many unfinished links no longer blocks the page:** `linkTarget` in `markdownView.ts` counts parentheses from two sorted lists instead of reading the text to its end for each `[a](`. 20 KB of them: 3 ms instead of 2 s; 80 KB: 5 ms instead of 23 s. Same tree in 24,863 cases.
+- **Surface texture, bumps on a large body:** a long slanted border edge is walked cell by cell instead of filling its whole box (`nearBorder` in `surfaceTextureMesh.ts`): 1.5 s instead of 11.4 s on a 300 mm body, and a single long edge can no longer run out of Map entries. Same mesh on five bodies.
+- **Mold: handles given back:** the cross-sections made on the way to a block, a shell, a skin mold and a die with pins (1 to 9 per mold) are deleted with the rest, and so are the parts of a mold that fails half-way.
+
+### Fixes
+
+- **A tilted loft keeps its foot when its offset or end size changes:** a loft turned about x or z rose or sank by 1 to 2 mm, because the move of its frame was applied level only (`loftShapePatch`).
+- **A design opened from a file, restored from a backup or duplicated goes to the server with its view, saved views, selection sets, drawing info, description, corner rulers and tape measurements:** they were written after the save and were missing from the server's file until the design was next changed.
+- **Closing the tab within a moment of the last change asks first:** the warning now has the editor hand on changes it was still gathering.
+- **STEP: a body whose holes could not be cut says so:** the note named a body the kernel could not build, although the body is in the file without its holes.
+
 ## 1.187.0
 
 ### Cut out

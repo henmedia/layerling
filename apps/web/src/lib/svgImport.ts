@@ -784,12 +784,15 @@ export function analyzeTriangleSoup(positions: readonly number[]): TriangleSoupA
   };
 }
 
-export function validateClosedSolidTriangleSoup(positions: readonly number[], label = "SVG") {
-  const analysis = analyzeTriangleSoup(positions);
+/**
+ * What a measured mesh must be to count as a solid: not too large, watertight and with volume. Triangles of no area
+ * are refused unless `sliversAllowed`.
+ */
+function checkClosedSolid(analysis: TriangleSoupAnalysis, label: string, sliversAllowed: boolean) {
   if (analysis.triangleCount > MAX_SVG_TRIANGLES) {
     throw new Error(`${label} is too complex (${analysis.triangleCount} triangles; maximum ${MAX_SVG_TRIANGLES})`);
   }
-  if (analysis.degenerateTriangles > 0) {
+  if (!sliversAllowed && analysis.degenerateTriangles > 0) {
     throw new Error(`${label} contains ${analysis.degenerateTriangles} zero-area triangle${analysis.degenerateTriangles === 1 ? "" : "s"}`);
   }
   if (analysis.boundaryEdges > 0 || analysis.nonManifoldEdges > 0) {
@@ -801,22 +804,17 @@ export function validateClosedSolidTriangleSoup(positions: readonly number[], la
   return analysis;
 }
 
+export function validateClosedSolidTriangleSoup(positions: readonly number[], label = "SVG") {
+  return checkClosedSolid(analyzeTriangleSoup(positions), label, false);
+}
+
 /**
  * The check of a body the kernel made: closed, watertight and with volume, as for any import, but a sliver
  * of no area is allowed - where two outlines meet at a single point the kernel's body has one, and it is
  * harmless (#420).
  */
 function validateKernelSolid(analysis: TriangleSoupAnalysis) {
-  if (analysis.triangleCount > MAX_SVG_TRIANGLES) {
-    throw new Error(`SVG is too complex (${analysis.triangleCount} triangles; maximum ${MAX_SVG_TRIANGLES})`);
-  }
-  if (analysis.boundaryEdges > 0 || analysis.nonManifoldEdges > 0) {
-    throw new Error("SVG is not a watertight manifold");
-  }
-  if (analysis.width <= 0 || analysis.height <= 0 || analysis.depth <= 0 || analysis.surfaceArea <= 0 || analysis.volume <= analysis.volumeTolerance) {
-    throw new Error("SVG does not enclose a non-zero volume");
-  }
-  return analysis;
+  return checkClosedSolid(analysis, "SVG", true);
 }
 
 /** The paths that make the body: visibly filled ones, and the closed parts of visibly stroked ones. */
@@ -926,7 +924,14 @@ function extrudeShapesWithKernel(
     // Each candidate is measured once and its measure goes back with it: the checks after this need not read every triangle again.
     const isClean = (measured: TriangleSoupAnalysis) => measured.boundaryEdges === 0 && measured.nonManifoldEdges === 0;
     const positions = extrudeArea(closeBy(SVG_TOUCH_CLOSING));
-    if (!positions) return null;
+    if (!positions) {
+      // Nothing is left of a drawing whose every part is thinner than twice the closing. Its joined outlines are then
+      // used as they are, if they make a clean body: thin bars that cross come out as one solid, not as bodies that
+      // run through each other.
+      const thin = extrudeArea(joined);
+      const thinAnalysis = thin ? analyzeTriangleSoup(thin) : null;
+      return thin && thinAnalysis && isClean(thinAnalysis) ? { positions: thin, analysis: thinAnalysis, skippedShapes } : null;
+    }
     const analysis = analyzeTriangleSoup(positions);
     if (isClean(analysis)) return { positions, analysis, skippedShapes };
     // A drawing traced from a picture has many corners where outlines meet; a little more closing parts those that the
@@ -1212,7 +1217,9 @@ function svgMeshShape(fileName: string, built: ReturnType<typeof buildSvgExtrusi
 export function invalidSvgMeshReason(shape: WorkplaneShape) {
   if (shape.importedMesh?.sourceFormat !== "svg") return null;
   try {
-    validateClosedSolidTriangleSoup(shape.importedMesh.positions, `SVG mesh "${shape.name}"`);
+    // The same rule as the import: the kernel's body may hold triangles of no area, which close it where three
+    // corners lie on one line. Refusing them here kept a drawing that came in whole from every export.
+    checkClosedSolid(analyzeTriangleSoup(shape.importedMesh.positions), `SVG mesh "${shape.name}"`, true);
     return null;
   } catch (error) {
     return error instanceof Error ? error.message : `SVG mesh "${shape.name}" is invalid`;

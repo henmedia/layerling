@@ -1,4 +1,4 @@
-import { checkedTypefaceData, customFontName, isCustomFontId, textCharacters, typefaceSubset } from "@/lib/customFonts";
+import { checkedTypefaceData, customFontName, isCustomFontId, repairedTypefaceData, textCharacters, typefaceSubset } from "@/lib/customFonts";
 import { normalizeFlushLayer } from "@/lib/flushLayers";
 import { customFontEntry, registerCustomFont } from "@/lib/textFonts";
 import { strFromU8, strToU8, unzip } from "fflate";
@@ -220,7 +220,8 @@ function validateFonts(fonts: unknown) {
     const font = objectRecord(raw, `fonts[${index}]`);
     if (!isCustomFontId(font.id)) throw new Error(`fonts[${index}].id is invalid`);
     const name = customFontName(stringValue(font.name, `fonts[${index}].name`), "Font");
-    return { id: font.id, name, data: checkedTypefaceData(font.typeface, `fonts[${index}].typeface`) };
+    // Letters written by an earlier version may have filled counters; they are put right as they come in.
+    return { id: font.id, name, data: repairedTypefaceData(checkedTypefaceData(font.typeface, `fonts[${index}].typeface`)) };
   });
 }
 

@@ -187,32 +187,155 @@ export function normalizeGlyphContours(contours: Contour[], runtime?: ManifoldTo
     try {
       const filled = section.area();
       if (Math.abs(filled - total) > Math.max(1e-6, total * 1e-4)) {
-        // The merged outline: manifold gives outers counter-clockwise, the typeface format wants them clockwise.
+        // The merged outline: manifold gives outers counter-clockwise and holes clockwise, the typeface
+        // format wants both the other way round. A hole left clockwise would be read as a second
+        // letter body, and the counter of an A, a or e would come out filled.
         // Slivers a hundredth of a font unit wide go; they only trouble the CAD kernel.
         const simplified = section.simplify(0.01);
         const polygons = simplified.toPolygons();
         simplified.delete();
-        return polygons
+        const loops = polygons
           .filter((polygon) => polygon.length >= 3)
           .map((polygon) => {
             const points = polygon.map(([x, y]) => ({ x, y }));
-            const ordered = signedArea(points) > 0 ? [...points].reverse() : points;
-            return { start: ordered[0], segments: ordered.slice(1).map((point) => ({ type: "L" as const, x: point.x, y: point.y })) };
+            return { points, area: signedArea(points) };
           });
+        const outers = loops.filter((loop) => loop.area > 0).map((loop) => ({ ...loop, holes: [] as Point[][] }));
+        // Each hole is written right after the outer it lies in (the smallest that holds it): three.js
+        // gives a hole to the body before it where it cannot tell, as with an island inside a counter.
+        for (const hole of loops.filter((loop) => loop.area < 0)) {
+          const home = outers
+            .filter((outer) => pointInPolygon(hole.points[0], outer.points))
+            .sort((a, b) => a.area - b.area)[0] ?? outers[0];
+          home?.holes.push(hole.points);
+        }
+        return outers.flatMap((outer) => [outer.points, ...outer.holes]).map((points) => {
+          const ordered = [...points].reverse();
+          return { start: ordered[0], segments: ordered.slice(1).map((point) => ({ type: "L" as const, x: point.x, y: point.y })) };
+        });
       }
     } finally {
       section.delete();
     }
   }
-  // Outer or hole by how many other contours hold it; an outer runs clockwise (negative area).
-  // A contour without area left over here encloses nothing and is dropped.
-  return sampled.filter((entry) => Math.abs(entry.area) > 1e-6).map((entry, index, kept) => {
-    const probe = entry.points[0];
-    const depth = kept.filter((other, otherIndex) => otherIndex !== index && Math.abs(other.area) > Math.abs(entry.area) && pointInPolygon(probe, other.points)).length;
-    const wantsClockwise = depth % 2 === 0;
-    const isClockwise = entry.area < 0;
-    return wantsClockwise === isClockwise ? entry.contour : reverseContour(entry.contour);
+  return orientedByNesting(sampled).map((entry) => entry.contour);
+}
+
+type SampledContour = { contour: Contour; points: Point[]; area: number };
+
+/**
+ * Each contour turned the way its place asks for: outer or hole by how many other contours hold it, an outer
+ * clockwise (negative area). A contour without area encloses nothing and is dropped.
+ * "Holds" goes by most of a contour's points, not by one: an ogonek or cedilla that only touches
+ * its letter starts on the letter's edge, and judged by that point alone it was taken for a hole.
+ */
+function orientedByNesting(sampled: SampledContour[]) {
+  const boxed = sampled.filter((entry) => Math.abs(entry.area) > 1e-6).map((entry) => {
+    const xs = entry.points.map((point) => point.x);
+    const ys = entry.points.map((point) => point.y);
+    return { ...entry, minX: Math.min(...xs), maxX: Math.max(...xs), minY: Math.min(...ys), maxY: Math.max(...ys) };
   });
+  return boxed.map((entry, index, kept) => {
+    const holders = kept.filter((other, otherIndex) =>
+      otherIndex !== index
+      && Math.abs(other.area) > Math.abs(entry.area)
+      && other.minX <= entry.minX && other.maxX >= entry.maxX && other.minY <= entry.minY && other.maxY >= entry.maxY
+      && entry.points.filter((point) => pointInPolygon(point, other.points)).length * 2 > entry.points.length);
+    const wantsClockwise = holders.length % 2 === 0;
+    const turned = wantsClockwise !== entry.area < 0;
+    return { contour: turned ? reverseContour(entry.contour) : entry.contour, turned, hole: !wantsClockwise, holders: holders.map((holder) => kept.indexOf(holder)), size: Math.abs(entry.area) };
+  });
+}
+
+/** The contours of a typeface outline string, or null when it is not one this module wrote. */
+function contoursFromOutline(outline: string): Contour[] | null {
+  const tokens = outline.split(" ").filter(Boolean);
+  const contours: Contour[] = [];
+  let current: Contour | null = null;
+  let at = 0;
+  const numbers = (count: number) => {
+    const values = tokens.slice(at + 1, at + 1 + count).map(Number);
+    at += 1 + count;
+    return values.length === count && values.every(Number.isFinite) ? values : null;
+  };
+  while (at < tokens.length) {
+    const command = tokens[at];
+    if (command === "m") {
+      const values = numbers(2);
+      if (!values) return null;
+      current = { start: { x: values[0], y: values[1] }, segments: [] };
+      contours.push(current);
+    } else if (!current) {
+      return null;
+    } else if (command === "l") {
+      const values = numbers(2);
+      if (!values) return null;
+      current.segments.push({ type: "L", x: values[0], y: values[1] });
+    } else if (command === "q") {
+      const values = numbers(4);
+      if (!values) return null;
+      current.segments.push({ type: "Q", x: values[0], y: values[1], x1: values[2], y1: values[3] });
+    } else if (command === "b") {
+      const values = numbers(6);
+      if (!values) return null;
+      current.segments.push({ type: "C", x: values[0], y: values[1], x1: values[2], y1: values[3], x2: values[4], y2: values[5] });
+    } else {
+      return null;
+    }
+  }
+  return contours;
+}
+
+/** Set on a typeface whose outlines are known to be turned right; one without it is looked through once. */
+const OUTLINES_CHECKED = 2;
+
+/**
+ * A typeface read by an earlier version, put right. Two faults went into the stored outlines then: the counters
+ * of a merged letter ran the same way round as its body and came out filled (A, B, O, a, e in a font whose strokes
+ * overlap), and a mark that only touches its letter (the ogonek of a-ogonek) was written as a hole and vanished.
+ * The original file is not kept, so the stored outlines are turned as their nesting asks; a glyph that is right
+ * stays untouched. Returns the same object when nothing was to do.
+ */
+export function repairedTypefaceData(data: FontData): FontData {
+  const marked = data as FontData & { outlinesChecked?: number };
+  if (marked.outlinesChecked === OUTLINES_CHECKED) return data;
+  const glyphs: Record<string, TypefaceGlyph> = {};
+  for (const [character, glyph] of Object.entries(data.glyphs as Record<string, TypefaceGlyph>)) {
+    glyphs[character] = glyph;
+    if (typeof glyph?.o !== "string" || !glyph.o) continue;
+    const contours = contoursFromOutline(glyph.o);
+    if (!contours || contours.length < 2) continue;
+    const sampled = contours.map((contour) => {
+      const points = sampleContour(contour);
+      return { contour, points, area: signedArea(points) };
+    });
+    // A contour without area is never written; one here means the outline came from elsewhere.
+    if (sampled.some((entry) => entry.points.length < 3 || Math.abs(entry.area) <= 1e-6)) continue;
+    const oriented = orientedByNesting(sampled);
+    if (!oriented.some((entry) => entry.turned)) continue;
+    // Each hole right after the smallest body that holds it, as a letter read now is written.
+    const bodies = oriented.map((entry, index) => ({ entry, index })).filter(({ entry }) => !entry.hole);
+    const written: Contour[] = [];
+    const placed = new Set<number>();
+    for (const body of bodies) {
+      written.push(body.entry.contour);
+      oriented.forEach((entry, index) => {
+        if (!entry.hole || placed.has(index)) return;
+        const home = entry.holders.filter((holder) => !oriented[holder].hole).sort((a, b) => oriented[a].size - oriented[b].size)[0];
+        if (home !== body.index) return;
+        written.push(entry.contour);
+        placed.add(index);
+      });
+    }
+    oriented.forEach((entry, index) => {
+      if (entry.hole && !placed.has(index)) written.push(entry.contour);
+    });
+    // three.js keeps the outline it has read on the glyph itself; a copy of it would go on drawing the old one.
+    const fresh = { ...glyph, o: outlineString(written) } as TypefaceGlyph & { _cachedOutline?: unknown };
+    delete fresh._cachedOutline;
+    glyphs[character] = fresh;
+  }
+  return { ...data, glyphs, outlinesChecked: OUTLINES_CHECKED } as FontData;
 }
 
 const round = (value: number) => String(Math.round(value * 100) / 100);
@@ -452,6 +575,7 @@ export async function typefaceFromFontFile(bytes: ArrayBuffer, fileName: string,
     boundingBox: head ? { xMin: head.xMin, yMin: head.yMin, xMax: head.xMax, yMax: head.yMax } : { xMin: 0, yMin: font.descender, xMax: resolution, yMax: font.ascender },
     resolution,
     original_font_information: { format: 0, fullName: name },
+    outlinesChecked: OUTLINES_CHECKED,
   } as unknown as FontData;
   return { id: await customFontId(bytes), name, data };
 }
