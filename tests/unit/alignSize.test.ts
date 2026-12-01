@@ -156,4 +156,19 @@ describe("alignBounds (Discussion #1266)", () => {
     const moved = { ...part, x: 20 };
     expect(alignBounds(moved).maxX).toBeCloseTo(25, 6);
   });
+
+  it("leaves a part of locked shape, and a group holding one, at their size (#1277)", () => {
+    const free = box("free", -40, 0);
+    const held = box("held", -20, 0, 20, 20, 10, { shapeLocked: true });
+    const group = { ...box("group", 0, 0, 12), kind: "group", groupedShapes: [box("inside", 0, 0, 12, 12, 10, { shapeLocked: true })] } as WorkplaneShape;
+    const anchor = box("anchor", 40, 0, 40);
+    const result = sized([free, held, group, anchor], "x", "center", "anchor");
+    expect(result.resized).toBe(1);
+    expect(byId(result.nextShapes, "free").width).toBeCloseTo(40, 6);
+    expect(byId(result.nextShapes, "held")).toBe(held);
+    expect(byId(result.nextShapes, "group")).toBe(group);
+    // With only held parts beside the anchor no dot would change anything.
+    expect(sizeAlignmentState([held, group, anchor], "anchor", "x", "center").wouldChange).toBe(false);
+    expect(sizeAlignmentState([free, held, anchor], "anchor", "x", "center").wouldChange).toBe(true);
+  });
 });

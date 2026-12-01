@@ -4,6 +4,7 @@ import { roundedAlignedValue } from "@/lib/alignRounding";
 import { meshAabb, meshForShape, shapeAabb, type Cuboid } from "@/lib/editorMeshCore";
 import { quaternionForShape } from "@/lib/geometryRotation";
 import { scaledHorizontalShapePatch } from "@/lib/scaleByPercent";
+import { bodyLocked } from "@/lib/shapeLock";
 import { canonicalizeShape, cleanNearZero, shapeDepth, shapeWidth } from "@/lib/workplaneShapes";
 import type { AlignAxis, AlignTarget, WorkplaneShape } from "@/types/layerling";
 
@@ -246,7 +247,7 @@ export type SizedSelection = {
   skipped: number;
 };
 
-/** Every selected part, apart from the anchor and locked ones, stretched to the reference along `axis`. */
+/** Every selected part, apart from the anchor and those locked or of locked shape (#1277), stretched to the reference along `axis`. */
 export function sizedShapesForSelection(
   shapes: WorkplaneShape[],
   selectedIds: string[],
@@ -265,7 +266,7 @@ export function sizedShapesForSelection(
   let skipped = 0;
 
   const nextShapes = shapes.map((shape) => {
-    if (!selected.has(shape.id) || shape.locked || shape.id === anchorId) return shape;
+    if (!selected.has(shape.id) || bodyLocked(shape) || shape.id === anchorId) return shape;
     const bounds = boundsById.get(shape.id);
     if (!bounds || matches(bounds, reference, axis, target)) return shape;
     const wanted = wantedRange(bounds, reference, axis, target);
@@ -296,7 +297,7 @@ export function sizeAlignmentState(selection: WorkplaneShape[], anchorId: string
     return !bounds || shape.id === anchorId || matches(bounds, reference, axis, target);
   });
   const wouldChange = selection.some((shape) => {
-    if (shape.locked || shape.id === anchorId) return false;
+    if (bodyLocked(shape) || shape.id === anchorId) return false;
     const bounds = boundsById.get(shape.id);
     if (!bounds || matches(bounds, reference, axis, target)) return false;
     const wanted = wantedRange(bounds, reference, axis, target);
