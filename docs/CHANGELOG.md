@@ -41,6 +41,10 @@ code still carries it - so a lower number further down is older, not newer.
 
 - **Video list:** The playlist "Começando no Layerling" by Oficina 3D Maker is new, in Portuguese: first steps in layerling, a vase, hollow walls, lids and chamfers, Combine and hole patterns. In the start page list, the guide in every language, the READMEs and the first post of Discussion #296. Pointed out by @edsoniosdeveloper-oss in Discussion #2303.
 
+### Translations
+
+- **Japanese: 278 more sentences translated (PR #2306, by @yokobond):** The sentences that were missing up to 1.175.0, among them the detail view, lid labels and box actions, the hollow tool's inserts, hand-set dividers, finger scoops and cutter pockets, thread inserts, the fan, deleting history steps and Make exact. Compartment, finger scoop and the magnetic lasso are now called the same everywhere. Sentences added since 1.175.0 still show in English.
+
 ### Fixes
 
 - **Alt with the blue arrow: the original stays and the copy lands where it was let go (#2302):** On letting go the original was put back through a change that only got queued, and the copy was made from the shapes as they were at that moment, often still moved. The original then stayed moved and the copy landed twice as far, further below the plate when dragged down. The original now goes back and the copy is made in one step, by the last move the arrow made, and one undo takes the copy away. Esc during such a drag takes the stand-in picture away too.
