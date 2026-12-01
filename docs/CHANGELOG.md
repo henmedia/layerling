@@ -49,6 +49,10 @@ code still carries it - so a lower number further down is older, not newer.
 
 - **Japanese: 278 more sentences translated (PR #2306, by @yokobond):** The sentences that were missing up to 1.175.0, among them the detail view, lid labels and box actions, the hollow tool's inserts, hand-set dividers, finger scoops and cutter pockets, thread inserts, the fan, deleting history steps and Make exact. Compartment, finger scoop and the magnetic lasso are now called the same everywhere. Sentences added since 1.175.0 still show in English.
 
+### Speed
+
+- **Gridfinity: a bin or plate drawn through Manifold welds its corners about six times as fast (Discussion #2232):** The corners of its pieces were matched with a text per corner; they are now numbered on the grid (`manifoldOfTriangles` in `gridfinityGeometry.ts`, with `weldFlatScaled`), the numbers the same as before. A Swallowtail plate of 12 x 12 units (51,446 triangles into the weld): the weld 4.4 ms instead of 27.9 ms, the whole plate 163 ms instead of 184 ms; of 6 x 6 units 41 ms instead of 49 ms. In a bin with a label, a scoop and compartments the weld is a small part of its 94 ms (measured in Node). Same mesh to the last bit on seven bodies: those plates, that bin, half cells, the GridFlock puzzle, clip notches and an overhang ring. Contributed by @mlugo-apx.
+
 ### Fixes
 
 - **Gridfinity: Clip notches says when a plate has no side for them (#2294):** A baseplate that fills a drawer has padding on every side, and a notch is made only on a side without it, so Clip notches changed nothing there, while Add clips laid out clips for notches that were not there. The panel now says why under the switch, and what to do: Split to fit the printer, whose pieces have the notches where they meet, a side's padding at 0, or the padding put on the opposite side with the buttons for it, which keeps the plate's size. Add clips is greyed out on such a plate; clips it already has can still be taken away. The plates themselves stay as they were.
