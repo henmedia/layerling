@@ -244,6 +244,8 @@ Más información: [Importar](chapter:files-and-saving#importar)
 
 Casi siempre es demasiado grande para ese sitio: invadiría las caras vecinas, o la arista se curva más de lo que permite el radio. A menudo basta con uno o dos milímetros menos, y en los ángulos agudos un redondeo necesita más espacio del que su radio hace pensar. Si las aristas no se pueden redondear juntas, coge menos a la vez; la arista que estorba se dibuja en rojo. {{ui:edge.findLargest}} busca el tamaño por ti.
 
+Para las aristas exteriores hay además un rodeo: crea una forma sencilla con el mismo contorno y las mismas medidas, como una caja o una cápsula, achaflánala o redondéala, colócala exactamente sobre tu pieza, selecciona ambas y haz clic en {{ui:editor.tool.intersect}}. Solo queda lo que ambas comparten, así tu pieza recibe las mismas aristas. De este modo solo se puede quitar material.
+
 Más información: [Achaflanar y redondear aristas](chapter:edges-and-hollowing#achaflanar-y-redondear-aristas)
 
 ### ¿Por qué han desaparecido mis redondeos después de cambiar el boceto?

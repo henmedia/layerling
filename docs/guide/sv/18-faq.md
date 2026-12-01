@@ -244,6 +244,8 @@ Mer: [Importera](chapter:files-and-saving#importera)
 
 Oftast är den för stor för platsen: den skulle gå in i de angränsande ytorna, eller så böjer kanten snävare än radien. En eller två millimeter mindre räcker ofta, och vid spetsiga vinklar behöver en avrundning mer plats än radien antyder. Om kanterna inte kan avrundas tillsammans tar du färre åt gången; kanten som är i vägen ritas röd. {{ui:edge.findLargest}} söker fram storleken åt dig.
 
+För yttre kanter finns det också en omväg: bygg en enkel form med samma kontur och samma mått, till exempel en låda eller en kapsel, fasa eller runda av den, lägg den exakt över din del, markera båda och klicka på {{ui:editor.tool.intersect}}. Bara det som båda har gemensamt blir kvar, så din del får samma kanter. På så sätt kan man bara ta bort material.
+
 Mer: [Fasa och avrunda kanter](chapter:edges-and-hollowing#fasa-och-avrunda-kanter)
 
 ### Varför är mina avrundningar borta efter att jag ändrade skissen?

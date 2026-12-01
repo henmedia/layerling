@@ -244,6 +244,8 @@ Mere: [Import](chapter:files-and-saving#import)
 
 Som regel er den for stor til stedet: den ville løbe ind i nabofladerne, eller kanten krummer skarpere end radius. En eller to millimeter mindre er ofte nok, og ved spidse vinkler kræver en runding mere plads, end dens radius lader ane. Kan kanterne ikke rundes sammen, så tag færre ad gangen; den kant, der står i vejen, tegnes rød. {{ui:edge.findLargest}} finder størrelsen for dig.
 
+Til udvendige kanter er der også en omvej: byg en enkel form med samme omrids og samme mål, f.eks. en kasse eller en kapsel, affas eller afrund den, læg den præcist over dit emne, vælg begge, og klik på {{ui:editor.tool.intersect}}. Kun det, de har til fælles, bliver tilbage, så dit emne får de samme kanter. Den vej kan der kun fjernes materiale.
+
 Mere: [Fasning og runding af kanter](chapter:edges-and-hollowing#fasning-og-runding-af-kanter)
 
 ### Hvorfor er mine rundinger væk, efter at jeg har ændret skitsen?

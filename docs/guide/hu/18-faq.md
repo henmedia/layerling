@@ -244,6 +244,8 @@ Bővebben: [Importálás](chapter:files-and-saving#importalas)
 
 Többnyire túl nagy az adott helyhez: belefutna a szomszédos lapokba, vagy az él szűkebben kanyarodik, mint a sugár. Sokszor elég egy-két milliméterrel kevesebb, és hegyes szögeknél a lekerekítésnek több hely kell, mint amit a sugara sejtet. Ha az éleket nem lehet együtt lekerekíteni, vegyél egyszerre kevesebbet; az útban lévő él pirossal jelenik meg. A {{ui:edge.findLargest}} megkeresi helyetted a méretet.
 
+Külső élekhez van egy kerülőút is: készítsen egy egyszerű, azonos körvonalú és méretű alakzatot, például egy dobozt vagy kapszulát, törje le vagy kerekítse le az éleit, helyezze pontosan az alkatrésze fölé, jelölje ki mindkettőt, és kattintson a {{ui:editor.tool.intersect}} gombra. Csak az marad meg, ami mindkettőben közös, így az alkatrész ugyanazokat az éleket kapja. Ezzel a módszerrel csak anyagot lehet elvenni.
+
 Bővebben: [Élek letörése és lekerekítése](chapter:edges-and-hollowing#elek-letoerese-es-lekerekitese)
 
 ### Miért tűntek el a lekerekítéseim, miután módosítottam a vázlatot?

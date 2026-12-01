@@ -244,6 +244,8 @@ Pour en savoir plus : [Importation](chapter:files-and-saving#importation)
 
 Le plus souvent, il est trop grand pour cet endroit : il déborderait sur les faces voisines, ou l'arête se courbe plus serré que le rayon. Un ou deux millimètres de moins suffisent souvent, et dans les angles aigus un congé a besoin de plus de place que son rayon ne le laisse penser. Si les arêtes ne peuvent pas être arrondies ensemble, prenez-en moins à la fois ; l'arête qui gêne est dessinée en rouge. {{ui:edge.findLargest}} cherche la taille à votre place.
 
+Pour les arêtes extérieures, il existe aussi un détour : créez une forme simple de même contour et de mêmes dimensions, par exemple une boîte ou une capsule, chanfreinez-la ou arrondissez-la, placez-la exactement sur votre pièce, sélectionnez les deux et cliquez sur {{ui:editor.tool.intersect}}. Il ne reste que ce que les deux ont en commun, et votre pièce reçoit ainsi les mêmes arêtes. De cette façon, on ne peut qu’enlever de la matière.
+
 Pour en savoir plus : [Chanfreinage et congés des bords](chapter:edges-and-hollowing#chanfreinage-et-conges-des-bords)
 
 ### Pourquoi mes congés ont-ils disparu après la modification de l'esquisse ?

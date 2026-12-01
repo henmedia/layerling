@@ -244,6 +244,8 @@ Więcej: [Import](chapter:files-and-saving#import)
 
 Najczęściej jest za duże dla tego miejsca: weszłoby w sąsiednie powierzchnie albo krawędź zakręca ciaśniej niż promień. Często wystarcza o jeden lub dwa milimetry mniej, a przy ostrych kątach zaokrąglenie potrzebuje więcej miejsca, niż sugeruje jego promień. Jeśli krawędzi nie da się zaokrąglić razem, bierz ich mniej naraz; krawędź, która przeszkadza, jest rysowana na czerwono. {{ui:edge.findLargest}} szuka rozmiaru za Ciebie.
 
+Dla krawędzi zewnętrznych jest też obejście: zbuduj prosty kształt o tym samym obrysie i tych samych wymiarach, na przykład pudełko lub kapsułę, sfazuj go lub zaokrąglij, ułóż dokładnie na swojej części, zaznacz oba i kliknij {{ui:editor.tool.intersect}}. Zostaje tylko to, co mają wspólne, więc twoja część dostaje takie same krawędzie. W ten sposób można tylko usuwać materiał.
+
 Więcej: [Fazowanie i zaokrąglanie krawędzi](chapter:edges-and-hollowing#fazowanie-i-zaokraglanie-krawedzi)
 
 ### Dlaczego po zmianie szkicu zniknęły moje zaokrąglenia?

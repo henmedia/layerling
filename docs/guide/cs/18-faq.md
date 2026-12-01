@@ -244,6 +244,8 @@ Více: [Import](chapter:files-and-saving#import)
 
 Většinou je pro dané místo příliš velké: zasáhlo by do sousedních ploch, nebo se hrana ohýbá těsněji, než je poloměr. Často stačí o jeden nebo dva milimetry méně a v ostrých úhlech potřebuje zaoblení víc místa, než by poloměr napovídal. Pokud hrany nelze zaoblit společně, vezměte jich najednou méně; hrana, která překáží, se vykreslí červeně. {{ui:edge.findLargest}} najde velikost za vás.
 
+Na vnější hrany existuje i oklika: vytvořte jednoduchý tvar se stejným obrysem a stejnými rozměry, například kvádr nebo kapsli, zkoste nebo zaoblete ho, položte ho přesně přes svůj díl, vyberte oba a klikněte na {{ui:editor.tool.intersect}}. Zůstane jen to, co mají oba společné, takže váš díl dostane stejné hrany. Tímto způsobem lze materiál jen ubírat.
+
 Více: [Zkosení a zaoblení hran](chapter:edges-and-hollowing#zkoseni-a-zaobleni-hran)
 
 ### Proč po změně náčrtu zmizela moje zaoblení?
