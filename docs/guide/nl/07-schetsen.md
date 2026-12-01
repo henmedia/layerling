@@ -116,11 +116,9 @@ Een gedraaid lichaam is een exact lichaam, net als een geëxtrudeerd: het neemt 
 
 {{ui:sketch.sweep}} trekt een omtrek langs een pad: een kabelgoot die om de hoek gaat, een leiding, een beschermkap om een riem, een ring om een zeshoek. De knop staat naast {{ui:sketch.extrude}} en {{ui:sketch.revolve}} in de groep {{ui:sketch.group.create}}.
 
-- **De doorsnede** als gesloten omtrek, zoals gewoonlijk. Teken hem zoals je hem zou zien als je vanaf het begin langs het pad kijkt: dwars op het pad is links en rechts van de schets, boven is boven op het afgewerkte lichaam. Een holle doorsnede, een goot of een buis, is een omtrek met een andere erin. Standaard staat de doorsnede gecentreerd op het pad. Het menu naast het modusplaatje bovenaan laat je in plaats daarvan zijn linker- of rechterrand op het pad zetten ({{ui:sketch.sweepAnchorLeft}}, {{ui:sketch.sweepAnchorRight}}, gezien langs het pad), zodat een rail aan één kant van de lijn kan staan of de rand van een onderdeel kan volgen. Het lichaam staat met het laagste punt van de doorsnede op het schetsvlak.
-
 Je tekent twee dingen op hetzelfde blad:
 
-- **De dwarsdoorsnede** als gesloten omtrek, zoals gewoonlijk. Teken haar zoals je haar zou zien als je vanaf het begin van het pad langs het pad kijkt: dwars op het pad is links en rechts in de schets, boven is boven op het eindresultaat. Een holle doorsnede, een goot of een buis, is een omtrek met een tweede erin. De doorsnede staat dwars gecentreerd op het pad, en het lichaam staat met het laagste punt van de doorsnede op het schetsvlak.
+- **De doorsnede** als gesloten omtrek, zoals gewoonlijk. Teken hem zoals je hem zou zien als je vanaf het begin langs het pad kijkt: dwars op het pad is links en rechts van de schets, boven is boven op het afgewerkte lichaam. Een holle doorsnede, een goot of een buis, is een omtrek met een andere erin. Standaard staat de doorsnede gecentreerd op het pad. Het menu naast het modusplaatje bovenaan laat je in plaats daarvan zijn linker- of rechterrand op het pad zetten ({{ui:sketch.sweepAnchorLeft}}, {{ui:sketch.sweepAnchorRight}}, gezien langs het pad), zodat een rail aan één kant van de lijn kan staan of de rand van een onderdeel kan volgen. Het lichaam staat met het laagste punt van de doorsnede op het schetsvlak.
 
 - **Het pad** als {{ui:sketch.construction}}: zet haar aan en teken lijnen of krommen, één enkele reeks, open of gesloten (een gesloten reeks geeft een ring). Het pad ligt plat in het schetsvlak.
 

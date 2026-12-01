@@ -116,11 +116,9 @@ Rotační těleso má přesnou geometrii stejně jako vysunuté. Podporuje zaobl
 
 {{ui:sketch.sweep}} protáhne obrys podél dráhy: kabelový žlab, který zahýbá za roh, potrubí, kryt kolem řemene, prstenec kolem šestiúhelníku. Tlačítko je vedle {{ui:sketch.extrude}} a {{ui:sketch.revolve}} ve skupině {{ui:sketch.group.create}}.
 
-- **Průřez** jako uzavřený obrys, jako obvykle. Nakreslete ho tak, jak byste ho viděli při pohledu podél dráhy od jejího začátku: napříč dráhou je levá a pravá strana náčrtu, nahoře je nahoře na hotovém tělese. Dutý průřez, žlab nebo trubka, je obrys s jiným uvnitř. Ve výchozím stavu je průřez vystředěný na dráze. Nabídka vedle odznaku režimu nahoře umožní místo toho položit na dráhu jeho levý nebo pravý okraj ({{ui:sketch.sweepAnchorLeft}}, {{ui:sketch.sweepAnchorRight}}, při pohledu podél dráhy), takže lišta může sedět na jedné straně čáry nebo sledovat okraj dílu. Těleso stojí na rovině náčrtu nejnižším bodem průřezu.
-
 Na stejný list kreslíte dvě věci:
 
-- **Průřez** jako uzavřený obrys, jako obvykle. Kreslete ho tak, jak byste ho viděli při pohledu podél dráhy od jejího začátku: napříč dráhou je v náčrtu vlevo a vpravo, nahoře je nahoře na hotovém tělese. Dutý průřez, žlab nebo trubka, je obrys s dalším uvnitř. Průřez je napříč vystředěný na dráhu a těleso stojí nejnižším bodem průřezu na rovině náčrtu.
+- **Průřez** jako uzavřený obrys, jako obvykle. Nakreslete ho tak, jak byste ho viděli při pohledu podél dráhy od jejího začátku: napříč dráhou je levá a pravá strana náčrtu, nahoře je nahoře na hotovém tělese. Dutý průřez, žlab nebo trubka, je obrys s jiným uvnitř. Ve výchozím stavu je průřez vystředěný na dráze. Nabídka vedle odznaku režimu nahoře umožní místo toho položit na dráhu jeho levý nebo pravý okraj ({{ui:sketch.sweepAnchorLeft}}, {{ui:sketch.sweepAnchorRight}}, při pohledu podél dráhy), takže lišta může sedět na jedné straně čáry nebo sledovat okraj dílu. Těleso stojí na rovině náčrtu nejnižším bodem průřezu.
 
 - **Dráhu** jako {{ui:sketch.construction}}: zapněte ji a kreslete úsečky nebo křivky, jediný řetězec, otevřený nebo uzavřený (uzavřený řetězec dá prstenec). Dráha leží naplocho v rovině náčrtu.
 

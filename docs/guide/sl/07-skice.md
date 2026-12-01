@@ -118,11 +118,9 @@ Zavrteno telo je natančno telo kot izvlečeno: sprejme posnetja in zaokrožitve
 
 {{ui:sketch.sweep}} povleče obris vzdolž poti: kabelski kanal, ki zavije za vogal, cev, zaščita okoli jermena, obroč okoli šestkotnika. Gumb stoji ob {{ui:sketch.extrude}} in {{ui:sketch.revolve}} v skupini {{ui:sketch.group.create}}.
 
-- **Prerez** kot sklenjen obris, kot običajno. Nariši ga tako, kot bi ga videl, ko gledaš vzdolž poti od njenega začetka: počez čez pot je levo in desno skice, zgoraj je zgoraj na končanem telesu. Votel prerez, žleb ali cev, je obris z drugim v njem. Privzeto je prerez centriran na poti. Meni ob znački načina zgoraj omogoča, da na pot namesto tega postaviš njegov levi ali desni rob ({{ui:sketch.sweepAnchorLeft}}, {{ui:sketch.sweepAnchorRight}}, gledano vzdolž poti), tako da letev lahko sedi na eni strani črte ali sledi robu dela. Telo stoji na ravnini skice z najnižjo točko prereza.
-
 Na isti list narišeš dve stvari:
 
-- **Prerez** kot sklenjen obris, kot običajno. Nariši ga tako, kot bi ga videl, če gledaš vzdolž poti z njenega začetka: počez čez pot sta v skici levo in desno, zgoraj je zgoraj na končnem telesu. Votel prerez, kanal ali cev, je obris z drugim v njem. Prerez je počez na sredini poti, telo pa stoji z najnižjo točko prereza na ravnini skice.
+- **Prerez** kot sklenjen obris, kot običajno. Nariši ga tako, kot bi ga videl, ko gledaš vzdolž poti od njenega začetka: počez čez pot je levo in desno skice, zgoraj je zgoraj na končanem telesu. Votel prerez, žleb ali cev, je obris z drugim v njem. Privzeto je prerez centriran na poti. Meni ob znački načina zgoraj omogoča, da na pot namesto tega postaviš njegov levi ali desni rob ({{ui:sketch.sweepAnchorLeft}}, {{ui:sketch.sweepAnchorRight}}, gledano vzdolž poti), tako da letev lahko sedi na eni strani črte ali sledi robu dela. Telo stoji na ravnini skice z najnižjo točko prereza.
 
 - **Pot** kot {{ui:sketch.construction}}: vklopi jo in riši črte ali krivulje, eno samo verigo, odprto ali sklenjeno (sklenjena veriga da obroč). Pot leži ravno v ravnini skice.
 
