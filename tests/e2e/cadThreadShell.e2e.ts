@@ -67,6 +67,37 @@ describe("hollowing a thread through its core (#1687)", () => {
     expect(cad.getVolume(result)).toBeLessThan(cad.getVolume(solid));
   }, 60_000);
 
+  for (const drive of ["hex", "torx", "phillips", "slot"] as const) {
+    it(`keeps the ${drive} drive of a screw's head out of the cavity`, () => {
+      const shape = thread({ threadRole: "screw", threadDiameter: 12, threadPitch: 1.75, height: 30, threadDrive: drive });
+      const core = threadShellCoreOf([partOf(shape)])!;
+      // The core begins at the floor of the drive, which is sunk into the head's free face.
+      expect(core.bottom).toBeGreaterThan(0.05);
+      const solid = body(shape);
+      const shells = (result: ShapeHandle) => cad.getSubShapes(result, "shell").length;
+      const inner = core.radius - 1.5;
+      const span = core.height - core.bottom!;
+
+      // No side open: a closed hollow, a shell of its own. From y = 0 it broke into the drive and was no hollow at all.
+      const closed = shellThreadByCore(cad, solid, core, 1.5, "none");
+      expect(cad.isValid(closed)).toBe(true);
+      expect(shells(closed)).toBe(2);
+      expect(cad.getVolume(solid) - cad.getVolume(closed)).toBeCloseTo(Math.PI * inner * inner * (span - 3), -1);
+
+      // Open at the top, the tip: the wall stays under the cavity, over the drive.
+      const top = shellThreadByCore(cad, solid, core, 1.5, "top");
+      expect(cad.isValid(top)).toBe(true);
+      expect(shells(top)).toBe(1);
+      expect(cad.getVolume(solid) - cad.getVolume(top)).toBeCloseTo(Math.PI * inner * inner * (span - 1.5), -1);
+
+      // Open at the bottom, the head: the cavity opens into the floor of the drive and leaves its walls.
+      const bottom = shellThreadByCore(cad, solid, core, 1.5, "bottom");
+      expect(cad.isValid(bottom)).toBe(true);
+      expect(solidCount(bottom)).toBe(1);
+      expect(cad.getVolume(solid) - cad.getVolume(bottom)).toBeCloseTo(Math.PI * inner * inner * (span - 1.5), -1);
+    }, 120_000);
+  }
+
   it("hollows a thread lying on its side, its ends open", () => {
     const shape = canonicalizeShape({ ...thread({ threadDiameter: 10, threadPitch: 1.5, height: 20 }), rotationZ: 90 });
     const core = threadShellCoreOf([partOf(shape)])!;
