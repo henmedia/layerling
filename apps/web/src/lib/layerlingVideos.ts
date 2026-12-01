@@ -57,6 +57,13 @@ export const LAYERLING_VIDEOS = [
   },
   {
     // A whole playlist, so new videos in it arrive here without a release.
+    title: "Começando no Layerling",
+    channel: "Oficina 3D Maker",
+    lang: "PT",
+    url: "https://www.youtube.com/playlist?list=PLb1yAFnn3_K0",
+  },
+  {
+    // A whole playlist, so new videos in it arrive here without a release.
     title: "Layerling en español | Del primer contacto al proyecto completo",
     channel: "Random Maker",
     lang: "ES",
