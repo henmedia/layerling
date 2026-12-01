@@ -18104,7 +18104,8 @@ export function LayerlingEditor({
             moved,
             selectedIds: validIds,
             anchorId,
-            objects: selectedForAlign.map(mcpShapeSummary),
+            // Without the plate the selection was aligned to (anchorId "plate"), which is no object of the design.
+            objects: selectedForAlign.filter((shape) => validIds.includes(shape.id)).map(mcpShapeSummary),
           };
         }
         commitShapes(nextShapes, validIds, moved === 1
