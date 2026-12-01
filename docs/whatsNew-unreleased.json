@@ -39,6 +39,23 @@
       "en": "Split"
     },
     "title": {
+      "de": "Schwalbenschwanz mit bündigen Enden",
+      "en": "A dovetail with flush ends"
+    },
+    "body": {
+      "de": "Beim Teilen mit Schwalbenschwanz gibt es den neuen Schalter „Enden angefast“. Er ist anfangs an. Schaltest du ihn aus, sind die Enden der Leiste und der Rand der Nut rechtwinklig, und die Verbindung endet bündig, wie ein Schwalbenschwanz im Holz.",
+      "en": "Splitting with a dovetail has a new switch, “Chamfered ends”. It is on to begin with. Switch it off and the tongue's ends and the groove's mouth are square, so the joint ends flush, like a dovetail in wood."
+    },
+    "guide": {
+      "section": "splitting"
+    }
+  },
+  {
+    "topic": {
+      "de": "Teilen",
+      "en": "Split"
+    },
+    "title": {
       "de": "Abstand von der gewählten Fläche",
       "en": "A distance from the picked face"
     },
@@ -103,6 +120,23 @@
   },
   {
     "topic": {
+      "de": "Deckel",
+      "en": "Lid"
+    },
+    "title": {
+      "de": "Deckel einer Gridfinity-Kiste ändern",
+      "en": "Changing a Gridfinity bin's lid"
+    },
+    "body": {
+      "de": "Hatte eine Gridfinity-Kiste oder ein Tray einen Deckel mit Zusatzteilen, etwa Magneten, Eckschrauben oder Scharnier, legte „Deckel ändern“ einen zweiten Deckel an. Jetzt wird der vorhandene ersetzt.",
+      "en": "When a Gridfinity bin or tray had a lid with extra parts, such as magnets, corner screws or a hinge, “Change lid” added a second lid. Now it replaces the one that is there."
+    },
+    "guide": {
+      "section": "lid"
+    }
+  },
+  {
+    "topic": {
       "de": "Schriften",
       "en": "Fonts"
     },
@@ -142,8 +176,8 @@
       "en": "Fixed"
     },
     "body": {
-      "de": "– Ein nachgezeichnetes Bild, das sich importieren ließ, lässt sich jetzt auch exportieren (bisher: „contains zero-area triangles“).\n– Ein gekippter Übergang (Loft) sackt nicht mehr ab, wenn du Versatz oder Endmaß änderst.\n– Ein Entwurf aus einer Datei oder Sicherung kommt mit Beschreibung, Ansichten und Messungen auf dem Server an.\n– Schließt du den Tab direkt nach einer Änderung, fragt der Browser nach.\n– Ein Anhang mit sehr vielen angefangenen Links blockiert die Seite nicht mehr.\n– Zweimal Strg+S kurz hintereinander meldet beim Speichern in eine Datei keinen Fehler mehr.\n– Ein sehr dünnes Teil neben dickeren geht beim SVG-Import nicht mehr still verloren.",
-      "en": "– A traced picture that could be imported can now be exported too (before: “contains zero-area triangles”).\n– A tilted loft no longer sinks when you change its offset or end size.\n– A design from a file or a backup reaches the server with its description, views and measurements.\n– Closing the tab right after a change now makes the browser ask.\n– An attachment with very many unfinished links no longer blocks the page.\n– Pressing Ctrl+S twice in quick succession no longer reports a failed save to a file.\n– A very thin part beside thicker ones is no longer lost without a word when an SVG is imported."
+      "de": "– Ein nachgezeichnetes Bild, das sich importieren ließ, lässt sich jetzt auch exportieren (bisher: „contains zero-area triangles“).\n– Ein gekippter Übergang (Loft) sackt nicht mehr ab, wenn du Versatz oder Endmaß änderst.\n– Ein Entwurf aus einer Datei oder Sicherung kommt mit Beschreibung, Ansichten und Messungen auf dem Server an.\n– Schließt du den Tab direkt nach einer Änderung, fragt der Browser nach.\n– Ein Anhang mit sehr vielen angefangenen Links blockiert die Seite nicht mehr.\n– Zweimal Strg+S kurz hintereinander meldet beim Speichern in eine Datei keinen Fehler mehr.\n– Ein sehr dünnes Teil neben dickeren geht beim SVG-Import nicht mehr still verloren.\n– Eine Gridfinity-Grundplatte mit Puzzle-Kanten behält im exakten Körper und im STEP-Export ihre Größe.",
+      "en": "– A traced picture that could be imported can now be exported too (before: “contains zero-area triangles”).\n– A tilted loft no longer sinks when you change its offset or end size.\n– A design from a file or a backup reaches the server with its description, views and measurements.\n– Closing the tab right after a change now makes the browser ask.\n– An attachment with very many unfinished links no longer blocks the page.\n– Pressing Ctrl+S twice in quick succession no longer reports a failed save to a file.\n– A very thin part beside thicker ones is no longer lost without a word when an SVG is imported.\n– A Gridfinity baseplate with the puzzle edges keeps its size in the exact body and in a STEP export."
     }
   }
 ]

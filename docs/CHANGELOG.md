@@ -17,6 +17,7 @@ code still carries it - so a lower number further down is older, not newer.
 
 ### Lid
 
+- **Change lid on a Gridfinity bin changes the lid (#2252):** With a lid that adds parts to the box, such as magnets, corner screws, a hinge or latches, **Make lid** put a second lid on a Gridfinity bin or tray and left the old one in place. The Lid tool now finds the bin inside that group and replaces the lid. By @marcus040473 in #2291.
 - **A box with a side open says why it takes no lid (#2287):** A lid for a box hollowed with its top and a side open used to say the body had no opening at the top, and suggested a flat lid, which came out as a U-shaped frame. The message now says that the rim does not run all the way round, how to hollow for a lid, and where a drawer is made (the loose tray under Hollow). The guide's lid section says the same.
 
 ### Start page
@@ -26,6 +27,7 @@ code still carries it - so a lower number further down is older, not newer.
 
 ### Split
 
+- **Dovetail ends without the chamfer (Discussion #2258):** The new switch **Chamfered ends** is on to begin with. Switched off, the tongue's ends and the groove's mouth are square, so the joint ends flush. MCP: `dovetailChamfers` in `layerling_split_objects`. By @marcus040473 in #2292.
 - **A distance from the picked face (Discussion #2282):** After **Pick face** the Split window shows a field **From face**, at 0: how far the plane stands from the face it was laid on. Type -25 and the plane goes 25 mm below the face, so a cut a set distance from a face needs no sums; the plane position above keeps the real height. The field goes when the plane takes another orientation or rotation. The plane position also drops the sums' last digits: a plane through a centred part reads 0.00 instead of -0.00002. Texts in 16 languages, guide chapter 5 in every language. Tests in `splitFaceOffset.test.ts`.
 - **How far the plane was dragged (Discussion #2282):** While the plane's arrow is dragged, in Split and in Stretch, a label beside the pointer shows the distance since the drag began, with its sign and in the workspace's unit.
 
