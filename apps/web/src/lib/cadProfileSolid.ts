@@ -1170,7 +1170,11 @@ export function profileExtrusionSolid(cad: OcctKernel, profile: CadModifierProfi
     // room to spare in between; what the extrusion has in common with it.
     const { radius, size } = profile.capChamfer;
     const h = profile.height;
-    const spare = radius + 1;
+    // The cones run on past the full radius, but stop short of the middle: on
+    // a short grip a millimetre more would bring the two together or across.
+    const gap = h / 2 - size;
+    if (!(gap > 1e-4)) throw new Error("The chamfered ends of the profile solid are not valid");
+    const spare = radius + Math.min(1, gap / 2);
     const section = [
       { x: 0, y: 0 }, { x: radius - size, y: 0 }, { x: spare, y: spare - radius + size },
       { x: spare, y: h - (spare - radius + size) }, { x: radius - size, y: h }, { x: 0, y: h },
@@ -1223,7 +1227,10 @@ function chamferedLoft(cad: OcctKernel, solid: ShapeHandle, profile: CadModifier
   const scaleAt = (y: number) => bottomScale + (topScale - bottomScale) * (y / h);
   const cone = (y: number) => (radius - size + Math.min(y, h - y)) * scaleAt(y);
   const wide = (radius + 2 * size) * Math.max(bottomScale, topScale);
-  const reach = Math.min(2 * size, h / 2);
+  if (!(h / 2 - size > 1e-4)) throw new Error("The chamfered ends of the lofted profile solid are not valid");
+  // Past the chamfer, but short of the middle: with a chamfer of a quarter of
+  // the height or more the two ends of the bound would meet there.
+  const reach = Math.min(2 * size, (size + h / 2) / 2);
   const section = [
     { x: 0, y: 0 }, { x: cone(0), y: 0 }, { x: cone(size), y: size }, { x: cone(reach), y: reach },
     { x: wide, y: reach }, { x: wide, y: h - reach },

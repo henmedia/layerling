@@ -27,7 +27,7 @@ import { pattiesSettingsProblem } from "@/lib/pattiesPattern";
 import { MAX_SBC_BUTTON_REACH, MAX_SBC_CLEARANCE, MAX_SBC_REACH, MAX_SBC_UP_REACH, MIN_SBC_UP_REACH, SBC_BOARD_ORDER } from "@/lib/sbcBoards";
 import { importedShapeFromStl, stlReadBeforeZUp, type StlReadOptions } from "@/lib/stlImport";
 import { decodeSvgBytes, importedShapeFromSvg } from "@/lib/svgImport";
-import { importedShapeFrom3mf } from "@/lib/threemfImport";
+import { importedShapeFrom3mf, type ThreeMfReadOptions } from "@/lib/threemfImport";
 import { normalizeSelectionSets, readSelectionSets, type SelectionSet } from "@/lib/selectionSets";
 import { normalizeDesignView, normalizeSavedViews, readDesignView, readSavedViews, type DesignView, type SavedDesignViews } from "@/lib/designView";
 import { normalizeDesignDrawingInfo, readDesignDrawingInfo, type DesignDrawingInfo } from "@/lib/drawingInfo";
@@ -368,7 +368,7 @@ export type LylProjectPackageSummary = {
 };
 
 /** Reads an imported file again. `stl.yUp` reads an STL as it was read before 1.151.0 (Issue #1518). */
-export type LylSourceImporter = (asset: ProjectAsset, options?: { stl?: StlReadOptions }) => Promise<NonNullable<WorkplaneShape["importedMesh"]>>;
+export type LylSourceImporter = (asset: ProjectAsset, options?: { stl?: StlReadOptions; threemf?: ThreeMfReadOptions }) => Promise<NonNullable<WorkplaneShape["importedMesh"]>>;
 
 export type ImportLylOptions = {
   sourceImporter?: LylSourceImporter;
@@ -607,15 +607,15 @@ function encodedAssetPayload(resource: object, encode: () => Uint8Array) {
   const cached = encodedAssetPayloads.get(resource);
   if (cached) return cached;
   const pending = (async () => {
-    try {
-      const bytes = encode();
-      return { bytes, sha256: await sha256Hex(bytes) };
-    } catch (error) {
-      encodedAssetPayloads.delete(resource);
-      throw error;
-    }
+    const bytes = encode();
+    return { bytes, sha256: await sha256Hex(bytes) };
   })();
   encodedAssetPayloads.set(resource, pending);
+  // A failure is forgotten here, after the entry is in place: `encode` runs before the first await, so a
+  // handler inside the function above ran before the entry existed and the failed one stayed for every later save.
+  pending.catch(() => {
+    if (encodedAssetPayloads.get(resource) === pending) encodedAssetPayloads.delete(resource);
+  });
   return pending;
 }
 
@@ -633,31 +633,43 @@ const TEXT_PAYLOAD_CACHE_LIMIT = 4096;
 const TEXT_PAYLOAD_CACHE_CHARS = 48 * 1024 * 1024;
 const encodedTextPayloads = new Map<string, Promise<EncodedAssetPayload>>();
 let encodedTextChars = 0;
+// A text over the whole budget has a place of its own, for the newest such one. In the cache above it pushed
+// out every other text, and the next of those pushed it out in turn, so no save of such a design found anything.
+let oversizedTextPayload: { text: string; pending: Promise<EncodedAssetPayload> } | null = null;
 
 function forgetTextPayload(text: string) {
   if (encodedTextPayloads.delete(text)) encodedTextChars -= text.length;
 }
 
+async function encodeTextPayload(text: string): Promise<EncodedAssetPayload> {
+  const bytes = strToU8(text);
+  return { bytes, sha256: await sha256Hex(bytes) };
+}
+
 function encodedTextPayload(text: string) {
+  if (text.length > TEXT_PAYLOAD_CACHE_CHARS) {
+    if (oversizedTextPayload?.text === text) return oversizedTextPayload.pending;
+    const entry = { text, pending: encodeTextPayload(text) };
+    oversizedTextPayload = entry;
+    entry.pending.catch(() => {
+      if (oversizedTextPayload === entry) oversizedTextPayload = null;
+    });
+    return entry.pending;
+  }
   const cached = encodedTextPayloads.get(text);
   if (cached) {
     encodedTextPayloads.delete(text);
     encodedTextPayloads.set(text, cached);
     return cached;
   }
-  const pending = (async () => {
-    try {
-      const bytes = strToU8(text);
-      return { bytes, sha256: await sha256Hex(bytes) };
-    } catch (error) {
-      forgetTextPayload(text);
-      throw error;
-    }
-  })();
+  const pending = encodeTextPayload(text);
   encodedTextPayloads.set(text, pending);
   encodedTextChars += text.length;
-  // The newest stays even when it alone is over the budget: it is the one being written.
-  while (encodedTextPayloads.size > 1 && (encodedTextPayloads.size > TEXT_PAYLOAD_CACHE_LIMIT || encodedTextChars > TEXT_PAYLOAD_CACHE_CHARS)) {
+  // Only the entry that failed is forgotten: the text may have been pushed out and encoded anew since.
+  pending.catch(() => {
+    if (encodedTextPayloads.get(text) === pending) forgetTextPayload(text);
+  });
+  while (encodedTextPayloads.size > TEXT_PAYLOAD_CACHE_LIMIT || encodedTextChars > TEXT_PAYLOAD_CACHE_CHARS) {
     const oldest = encodedTextPayloads.keys().next();
     if (oldest.done) break;
     forgetTextPayload(oldest.value);
@@ -673,6 +685,7 @@ function encodedTextPayload(text: string) {
 export function forgetProjectPackingCaches() {
   encodedTextPayloads.clear();
   encodedTextChars = 0;
+  oversizedTextPayload = null;
   forgetDeflatedProjectEntries();
   // The history keeps the texts of exact bodies too, for their fingerprints.
   forgetStringSignatures();
@@ -2566,7 +2579,15 @@ function sharedImportedMesh(decoded: object, reference: string, create: () => Im
   return mesh;
 }
 
-async function defaultSourceImporter(asset: ProjectAsset, options: { stl?: StlReadOptions } = {}) {
+type MeshBase = { baseWidth: number; baseDepth: number; baseHeight: number };
+
+/** Whether two readings of a source file have the same size, within a thousandth. */
+function sameMeshBase(a: MeshBase, b: MeshBase) {
+  const same = (one: number, other: number) => Math.abs(one - other) <= Math.max(1e-6, Math.abs(other) * 0.001);
+  return same(a.baseWidth, b.baseWidth) && same(a.baseDepth, b.baseDepth) && same(a.baseHeight, b.baseHeight);
+}
+
+async function defaultSourceImporter(asset: ProjectAsset, options: { stl?: StlReadOptions; threemf?: ThreeMfReadOptions } = {}) {
   if (asset.sourceFormat === "stl") {
     // In the browser the file is read off the page (lib/geometryWorker.ts); the server reads it here.
     if (typeof window !== "undefined") {
@@ -2578,7 +2599,7 @@ async function defaultSourceImporter(asset: ProjectAsset, options: { stl?: StlRe
   if (asset.sourceFormat === "obj") return importedShapeFromObj(asset.name, strFromU8(asset.bytes), true).importedMesh as NonNullable<WorkplaneShape["importedMesh"]>;
   // Read as on import: CorelDRAW and some Windows tools save UTF-16 (#317), and the design keeps the file as it came.
   if (asset.sourceFormat === "svg") return importedShapeFromSvg(asset.name, decodeSvgBytes(asset.bytes)).importedMesh as NonNullable<WorkplaneShape["importedMesh"]>;
-  if (asset.sourceFormat === "3mf") return importedShapeFrom3mf(asset.name, exactArrayBuffer(asset.bytes)).importedMesh as NonNullable<WorkplaneShape["importedMesh"]>;
+  if (asset.sourceFormat === "3mf") return importedShapeFrom3mf(asset.name, exactArrayBuffer(asset.bytes), options.threemf).importedMesh as NonNullable<WorkplaneShape["importedMesh"]>;
   if (asset.sourceFormat === "step") {
     const { importedShapeFromStep } = await import("@/lib/stepImport");
     return (await importedShapeFromStep(asset.name, exactArrayBuffer(asset.bytes))).importedMesh as NonNullable<WorkplaneShape["importedMesh"]>;
@@ -2656,6 +2677,21 @@ async function restoreShapeFromNode(
         sourceMeshCache.set(meshKey, legacy);
       }
       regenerated = await legacy;
+    }
+    // A 3MF in inches, metres or centimetres was read as millimetres before its unit counted. A part saved with that
+    // reading keeps it: its mesh and its size stay as they were saved, whatever was done to the part since.
+    if (sourceAsset.sourceFormat === "3mf" && !sameMeshBase(regenerated, node.importedMesh)) {
+      const unitlessKey = `${sourceAsset.id}#no-unit`;
+      let unitless = sourceMeshCache.get(unitlessKey);
+      if (!unitless) {
+        unitless = sourceImporter(sourceAsset, { threemf: { ignoreUnit: true } });
+        sourceMeshCache.set(unitlessKey, unitless);
+      }
+      const legacyMesh = await unitless;
+      if (sameMeshBase(legacyMesh, node.importedMesh)) {
+        regenerated = legacyMesh;
+        meshKey = unitlessKey;
+      }
     }
     const mesh = regenerated;
     importedMesh = sharedImportedMesh(mesh, meshKey, () => ({ ...mesh, assetId: sourceAsset.id }));

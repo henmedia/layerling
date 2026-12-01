@@ -37,7 +37,7 @@ import type { NameTagStack } from "@/lib/nameTag";
 import { WorkspaceSettingsModal } from "@/components/workplane/WorkspaceSettingsModal";
 import { appThemePalette, type AppThemePreference, type ResolvedAppTheme } from "@/lib/appTheme";
 import { t } from "@/lib/i18n";
-import type { ModelSplitPlane } from "@/lib/modelSplit";
+import { splitShownDistance, type ModelSplitPlane } from "@/lib/modelSplit";
 import { useLanguage } from "@/lib/useLanguage";
 import { viewDirectionFromName, viewFaceForKey, type ViewCubeFace } from "@/lib/viewCubeDrag";
 import { ViewCube } from "@/components/workplane/ViewCube";
@@ -10835,7 +10835,7 @@ export function WorkplaneViewport({
           ) : null}
           {splitActive && splitPlane && splitDragReadout ? (
             <div className="dimension-label split-drag-readout" style={{ left: splitDragReadout.x, top: splitDragReadout.y }}>
-              {signedLengthText(splitPlane.position - splitDragReadout.startPosition, workspace)}
+              {signedLengthText(splitShownDistance(splitPlane.axis, splitDragReadout.startPosition, splitPlane.position), workspace)}
             </div>
           ) : null}
           {!workplaneMode && !splitActive && originDimensionsEnabled && !dimensionsHidden && detail.distances && originDimensionOverlay ? (

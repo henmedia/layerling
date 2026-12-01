@@ -6,9 +6,12 @@
 import { isNonSolidShape, shapeWithParametricSource } from "@/lib/workplaneShapes";
 import type { WorkplaneShape } from "@/types/layerling";
 
-/** The fields that are sizes. Everything else a kind offers is set on one part at a time. */
-const SELECTION_SIZE_IDS = new Set([
-  "diameter", "outerDiameter", "innerDiameter", "length", "width", "height", "baseRadius", "topRadius", "wallThickness",
+/**
+ * The fields that are sizes, by the ids the panel of a single part gives them ("thickness" is the wall of a tube or
+ * ring). Everything else a kind offers is set on one part at a time.
+ */
+export const SELECTION_SIZE_IDS: ReadonlySet<string> = new Set([
+  "diameter", "outerDiameter", "innerDiameter", "length", "width", "height", "baseRadius", "topRadius", "thickness",
   "screwHoleSize", "screwHoleShaft", "screwHoleHeadDepth", "screwHoleAngle", "threadSize", "threadLength",
 ]);
 

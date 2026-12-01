@@ -852,6 +852,28 @@ export function shapeToManifoldSolid(runtime: ManifoldToplevel, shape: Workplane
   return normalized.solid ?? solid;
 }
 
+/**
+ * The one body of a mesh for a cut or a join in the export, or null when it is no solid. As `shapeToManifoldSolid`
+ * builds a shape's mesh: small openings are capped (#791), and shells lying in one another are joined first. Taken as
+ * it is, the pile of a plain group counts twice where its parts overlap, and a hole takes only one of the two away.
+ * Everything made is listed in `created`, which the caller frees once.
+ *
+ * Joined, the pile holds less than its shells add up to. A mesh whose shells only lie beside each other holds the
+ * same and stays as it is, and so does one with a loose shell turned inside out, which the join would drop: parts
+ * someone drew, and the file had them before (Issue #1781).
+ */
+function normalizedMeshManifold(runtime: ManifoldToplevel, data: MeshData, created: ManifoldSolid[]): ManifoldSolid | null {
+  const solid = manifoldFromMeshData(runtime, data);
+  created.push(solid);
+  if (solid.status() !== "NoError" || solid.numTri() < 1) return null;
+  const normalized = unionSplitManifoldComponents(runtime, solid);
+  created.push(...normalized.created);
+  const joined = normalized.solid;
+  if (!joined || joined === solid) return solid;
+  const volume = solid.volume();
+  return volume - joined.volume() > Math.abs(volume) * 1e-9 ? joined : solid;
+}
+
 function shapesToManifoldUnion(runtime: ManifoldToplevel, shapes: WorkplaneShape[], created: ManifoldSolid[], useBoxPrimitive = false) {
   const parts: ManifoldSolid[] = [];
   for (const shape of shapes) {
@@ -1652,18 +1674,13 @@ async function unionOverlappingExportMeshesRaw(shapes: WorkplaneShape[], meshes:
     let vereinigt: MeshData | null = null;
     try {
       // A body a loose hole was cut from is joined as its cut mesh, not rebuilt from its uncut shape.
-      const union = !runtime ? null : gruppe.some((index) => cut?.[index])
-        ? runtime.Manifold.union(gruppe.map((index) => {
-            const source = meshDataToManifoldMesh(runtime, meshes[index]);
-            try {
-              const solid = runtime.Manifold.ofMesh(source);
-              created.push(solid);
-              return solid;
-            } finally {
-              disposeManifold(source);
-            }
-          }))
-        : shapesToManifoldUnion(runtime, gruppe.map((index) => shapes[index]), created, true);
+      let union: ManifoldSolid | null = null;
+      if (runtime && gruppe.some((index) => cut?.[index])) {
+        const parts = gruppe.map((index) => normalizedMeshManifold(runtime, meshes[index], created));
+        if (parts.every(Boolean)) union = parts.length === 1 ? parts[0] : runtime.Manifold.union(parts as ManifoldSolid[]);
+      } else if (runtime) {
+        union = shapesToManifoldUnion(runtime, gruppe.map((index) => shapes[index]), created, true);
+      }
       if (union) created.push(union);
       if (union && union.status() === "NoError" && union.numTri() > 0) {
         vereinigt = manifoldMeshToMeshData(union.getMesh(), meshes[gruppe[0]].name);
@@ -1739,16 +1756,7 @@ export async function exportBodiesWithLooseHoles(visible: readonly WorkplaneShap
     let emptied = false;
     try {
       if (!runtime) throw new Error("no manifold runtime");
-      const ofMesh = (source: MeshData) => {
-        const manifoldMesh = meshDataToManifoldMesh(runtime, source);
-        try {
-          const solid = runtime.Manifold.ofMesh(manifoldMesh);
-          created.push(solid);
-          return solid.status() === "NoError" && solid.numTri() > 0 ? solid : null;
-        } finally {
-          disposeManifold(manifoldMesh);
-        }
-      };
+      const ofMesh = (source: MeshData) => normalizedMeshManifold(runtime, source, created);
       const body = ofMesh(mesh);
       const tools = cutting.map(ofMesh);
       if (body && tools.every(Boolean)) {
@@ -2142,16 +2150,7 @@ async function colorSeparatedExportMeshesRaw(shapes: WorkplaneShape[], meshes: M
     let rest: MeshData | null = null;
     let leer = false;
     try {
-      const ofMesh = (mesh: MeshData) => {
-        const manifoldMesh = meshDataToManifoldMesh(runtime!, mesh);
-        try {
-          const solid = runtime!.Manifold.ofMesh(manifoldMesh);
-          created.push(solid);
-          return solid.status() === "NoError" && solid.numTri() > 0 ? solid : null;
-        } finally {
-          disposeManifold(manifoldMesh);
-        }
-      };
+      const ofMesh = (mesh: MeshData) => normalizedMeshManifold(runtime!, mesh, created);
       const basis = ofMesh(entry.mesh);
       const werkzeuge = schneider.map(({ other }) => ofMesh(other.mesh));
       if (basis && werkzeuge.every(Boolean)) {

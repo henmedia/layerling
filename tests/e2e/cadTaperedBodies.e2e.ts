@@ -179,6 +179,11 @@ describe("tapered and leaning shapes: exact lofts", () => {
     ["a tapered, leaning round knurl with chamfered ends", shape("knurl", { width: 30, depth: 30, height: 20, knurlPattern: "round", knurlCount: 20, knurlDepth: 1, knurlChamfer: 1, taperBottomWidth: 24, taperBottomDepth: 24, taperTopWidth: 36, taperTopDepth: 36, extrudeTopOffsetX: 4, extrudeTopOffsetZ: -3 })],
     ["a twisted knurl with chamfered ends", shape("knurl", { width: 30, depth: 30, height: 20, knurlCount: 16, knurlDepth: 1, knurlChamfer: 1, extrudeTwist: 45 })],
     ["a twisted knurl without chamfer", shape("knurl", { width: 30, depth: 30, height: 20, knurlCount: 16, knurlDepth: 1, knurlChamfer: 0, extrudeTwist: 45 })],
+    // Chamfers from a quarter of the height up to the largest the panel allows: the two cones nearly meet in the middle.
+    ["a tapered knurl chamfered a quarter of its height", shape("knurl", { height: 10, knurlCount: 24, knurlDepth: 0.6, knurlChamfer: 2.5, taperTopWidth: 16, taperTopDepth: 16 })],
+    ["a tapered knurl with the largest chamfer", shape("knurl", { height: 10, knurlCount: 24, knurlDepth: 0.6, knurlChamfer: 4.95, taperTopWidth: 16, taperTopDepth: 16 })],
+    ["a leaning knurl with a large chamfer", shape("knurl", { height: 10, knurlCount: 24, knurlDepth: 0.6, knurlChamfer: 3, extrudeTopOffsetX: 3 })],
+    ["a tapered, leaning round knurl with a large chamfer", shape("knurl", { height: 10, knurlPattern: "round", knurlCount: 18, knurlDepth: 0.6, knurlChamfer: 4, taperTopWidth: 16, taperTopDepth: 16, extrudeTopOffsetX: 3 })],
   ];
 
   it.each(outlineCases)("builds %s where the display mesh stands, turned and mirrored too", (_name, source) => {

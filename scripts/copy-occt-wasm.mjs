@@ -32,4 +32,10 @@ const entries = await readdir(src);
 const wanted = entries.filter((name) => name.endsWith(".js") || name.endsWith(".wasm"));
 await Promise.all(wanted.map((name) => cp(join(src, name), join(dest, name))));
 
+// The kernel is LGPL code: its licence, the OCCT exception and the pointer to the
+// source travel with the binary (the package carries them since 5.22.0).
+const pkg = join(root, "node_modules", "occt-wasm");
+const notices = ["LICENSE_LGPL_21.txt", "OCCT_LGPL_EXCEPTION.txt", "SOURCE.txt"].filter((name) => existsSync(join(pkg, name)));
+await Promise.all(notices.map((name) => cp(join(pkg, name), join(dest, name))));
+
 console.log(`[copy-occt-wasm] staged ${wanted.length} files into apps/web/public/occt/${version}/`);

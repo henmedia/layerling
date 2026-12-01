@@ -1,5 +1,7 @@
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import { describe, expect, it, vi } from "vitest";
-import { selectionSizeFields, selectionTakesSizes } from "@/lib/selectionSizes";
+import { SELECTION_SIZE_IDS, selectionSizeFields, selectionTakesSizes } from "@/lib/selectionSizes";
 import type { WorkplaneShape } from "@/types/layerling";
 
 const part = (id: string, extra: Partial<WorkplaneShape> = {}) => ({ id, kind: "cylinder", name: id, x: 0, z: 0, width: 3, depth: 3, height: 10, size: 3, color: "#f00", ...extra }) as WorkplaneShape;
@@ -20,6 +22,30 @@ describe("sizes of several parts of one kind (#2293)", () => {
       [range("sides", 64), range("diameter", 3), range("height", 8)],
     ]);
     expect(fields.map((field) => [field.id, field.mixed])).toEqual([["diameter", false], ["height", true]]);
+  });
+
+  it("offers the wall of several tubes under the id their panel gives it", () => {
+    const first = vi.fn();
+    const second = vi.fn();
+    // The fields of a tube as its own panel lists them (ShapeInspector, kind "tube").
+    const tube = (wall: number, onWall: (value: number) => void) => [
+      range("outerDiameter", 20), range("innerDiameter", 20 - 2 * wall), range("thickness", wall, onWall, { min: 0.5, max: 20 }), range("height", 10),
+    ];
+    const fields = selectionSizeFields([tube(2, first), tube(3, second)]);
+    expect(fields.map((field) => field.id)).toEqual(["outerDiameter", "innerDiameter", "thickness", "height"]);
+    const wall = fields.find((field) => field.id === "thickness");
+    if (wall?.type !== "range") throw new Error("a range");
+    expect(wall.mixed).toBe(true);
+    wall.apply(1.5);
+    expect(first).toHaveBeenLastCalledWith(1.5);
+    expect(second).toHaveBeenLastCalledWith(1.5);
+  });
+
+  it("names only fields a panel has", () => {
+    // An id no panel gives a field never shows up, and nothing says so: the wall of tubes was missing that way.
+    const panel = readFileSync(fileURLToPath(new URL("../../apps/web/src/components/workplane/ShapeInspector.tsx", import.meta.url)), "utf8");
+    const missing = [...SELECTION_SIZE_IDS].filter((id) => !panel.includes(`id: "${id}"`));
+    expect(missing).toEqual([]);
   });
 
   it("gives every part the value through its own field", () => {
