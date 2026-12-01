@@ -55,6 +55,9 @@ export type PerforableFace = {
   wall?: number;
   /** The body's world triangles, nine numbers each, to find where each sloping hole leaves the wall. */
   body?: Float64Array;
+  /** The triangle picked and all triangles of the face, by their place in the body, to tell whether two picks are on one face. */
+  hit?: number;
+  triangles?: number[];
 };
 
 export type FaceReadResult =
@@ -122,7 +125,7 @@ function perforableFaceAt(
   const thickness = Math.max(0, planeOffset - lowest);
   const body = positions instanceof Float64Array ? positions : Float64Array.from(positions);
   const behind = nearestRayHit(body, origin, n.clone().negate());
-  return { ok: true, face: { workplane, outline, thickness, wall: behind === null ? thickness : Math.min(thickness, behind), body } };
+  return { ok: true, face: { workplane, outline, thickness, wall: behind === null ? thickness : Math.min(thickness, behind), body, hit, triangles: face.triangles } };
 }
 
 /**

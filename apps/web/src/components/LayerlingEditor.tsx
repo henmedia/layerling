@@ -111,11 +111,11 @@ import { normalizeHexColor } from "@/lib/coloredImport";
 import { PaintPanel } from "./workplane/PaintPanel";
 import { FaceToolPanel } from "./workplane/FaceToolPanel";
 import { SupportRibPanel } from "./workplane/SupportRibPanel";
-import { DEFAULT_FACE_TOOL, faceToolSettingsOn, normalizeFaceTool, type FaceToolSettings } from "@/lib/faceTool";
+import { DEFAULT_FACE_TOOL, facesThickness, faceToolSettingsOn, normalizeFaceTool, sameFace, toggledFacePick, type FaceToolPick, type FaceToolSettings } from "@/lib/faceTool";
 import { buildSupportRib, normalizeSupportRib, readSupportRibSettings, supportRibFace, supportRibShape, writeSupportRibSettings, type SupportRibFace, type SupportRibPlan, type SupportRibSettings } from "@/lib/supportRib";
 import { StencilBridgePanel } from "./workplane/StencilBridgePanel";
 import { normalizeStencilBridgeTool, readStencilBridgeToolSettings, stencilBridgeBase, stencilBridgeBoxes, stencilBridgeLevels, stencilBridgePlan, writeStencilBridgeToolSettings, STENCIL_BRIDGE_POSITIONS, type StencilBridgePlan, type StencilBridgePosition, type StencilBridgeToolSettings } from "@/lib/stencilBridgeTool";
-import { faceToolBody } from "@/lib/faceToolBody";
+import { faceToolBodies, faceToolBody } from "@/lib/faceToolBody";
 import { DEFAULT_HOLE_PATTERN, HOLE_PATTERN_MAX_HOLES, HOLE_PATTERN_MAX_SEED, holeCenterApplies, holeCenterTakesOwnSize, holeTiltRadians, normalizeHolePattern, type HolePatternSettings } from "@/lib/holePattern";
 import { holePatternCustomFootprint, holePatternScrewPatch, holePatternScrewSizes, holePatternShapes, isRoundWallFace, readHolePatternFace, readPerforableFace, type HolePatternFace, type HolePatternPlan, type PerforableFace } from "@/lib/holePatternShapes";
 import { honeycombReplacementParts } from "@/lib/honeycombMigration";
@@ -341,7 +341,7 @@ import { escapeWasHandled } from "@/lib/escapeHandled";
 import { handleSketchEditorKey } from "@/lib/sketchEditorKeys";
 import { sketchEscapeAction } from "@/lib/sketchEscape";
 import { booleanAutomationScene } from "@/lib/editorAutomation";
-import { debugShapeSummary, mcpPivotRequest, compactShapeSummary, mcpGridfinityLabelFont, mcpShapeSummary, mcpSketchFillProfile, mcpTextFont } from "@/lib/editorMcpSummary";
+import { debugShapeSummary, mcpFacePoint, mcpPivotRequest, mcpPushFaceTargets, compactShapeSummary, mcpGridfinityLabelFont, mcpShapeSummary, mcpSketchFillProfile, mcpTextFont, type McpFacePoint } from "@/lib/editorMcpSummary";
 import { sweepAnchorFromParams, sweepEndSizeFromParams, sweepPathFromParams, sweepSectionFromParams, sweepSketchProfile } from "@/lib/sweepSketch";
 import { emptySketchProfile, cadShapeFromSketchProfile, cadShapeFromSketchSweep, revolveBuildProfile, shapeFromRevolvedSketchProfile, shapeFromCadMesh, sketchBodyAsOperation, sketchBodyOperation, sketchProfileLeftOfAxis, sketchReferenceShapeOnWorkplane, defaultMcpSketchProfile, type SketchMirrorAbout } from "@/lib/editorSketchCad";
 import { drawingInfoFor, drawingPrintPaper, type DrawingInfo, type DrawingPrintPaper } from "@/lib/drawingInfo";
@@ -3233,6 +3233,13 @@ function translateSelectedShapes(shapes: WorkplaneShape[], selected: Set<string>
   );
 }
 
+/** What the face tool says after it made its parts, in the view and through the MCP. */
+function faceToolCreatedMessage(settings: FaceToolSettings, count: number) {
+  const depth = Number(settings.depth.toFixed(2));
+  if (count === 1) return t(settings.direction === "in" ? "status.faceToolPocketCreated" : "status.faceToolCreated", { depth });
+  return t(settings.direction === "in" ? "status.faceToolPocketsCreated" : "status.faceToolCreatedMany", { count, depth });
+}
+
 /** A side named in an MCP call: the default when it is left out, an error when it is no side ("Front", "side"). */
 function mcpFaceSide(value: unknown, fallback: LayFlatSide, name = "targetFace"): LayFlatSide {
   if (value === undefined || value === null) return fallback;
@@ -3623,15 +3630,16 @@ export function LayerlingEditor({
   const holePatternSettingsRef = useRef<HolePatternSettings>(DEFAULT_HOLE_PATTERN);
   const holePatternPickRunRef = useRef(0);
   const holePatternPickAbortRef = useRef<AbortController | null>(null);
-  // "Face": a flat face of the selected body, pushed out or cut in as a pocket, with an inset from its edge (#404).
+  // "Face": flat faces of the selected body, pushed out or cut in as pockets, with an inset from their edges (#404, Discussion #413).
   const [faceTool, setFaceTool] = useState<{
     sourceId: string;
-    step: "pick" | "ready";
-    face: PerforableFace | null;
+    faces: FaceToolPick[];
+    /** The body as the faces were read from it. */
+    fingerprint: string;
     settings: FaceToolSettings;
     busy: boolean;
   } | null>(null);
-  const [faceToolPreview, setFaceToolPreview] = useState<{ shape: WorkplaneShape | null; empty: boolean } | null>(null);
+  const [faceToolPreview, setFaceToolPreview] = useState<{ parts: WorkplaneShape[]; empty: number } | null>(null);
   // "Paint" (paint.ts): strokes of colour on the selected body, made in the view while the panel is open. The settings
   // stay as they were last used, for the next body in this session.
   const [paintTool, setPaintTool] = useState<{ sourceId: string; settings: PaintToolSettings } | null>(null);
@@ -4473,7 +4481,7 @@ export function LayerlingEditor({
   const selectedShape = selectedShapes.at(-1) ?? null;
   const hasSelection = selectedShapes.length > 0;
 
-  const faceJoinSourceId = faceTool?.step === "pick" ? faceTool.sourceId : holePatternTool?.step === "pick" ? holePatternTool.sourceId : supportRibTool?.step === "pick" ? supportRibTool.sourceId : null;
+  const faceJoinSourceId = faceTool ? faceTool.sourceId : holePatternTool?.step === "pick" ? holePatternTool.sourceId : supportRibTool?.step === "pick" ? supportRibTool.sourceId : null;
   const faceJoinSource = faceJoinSourceId ? shapes.find((shape) => shape.id === faceJoinSourceId) : undefined;
   // Only a read that runs in the geometry worker is made ahead: one on the page would hold the page as the tool opens.
   const faceJoinFingerprint = useMemo(
@@ -4880,14 +4888,19 @@ export function LayerlingEditor({
   const shellPreviewShape = shellPreview && shellPreviewTarget && shellPreview.targetId === shellPreviewTarget.id && shellPreview.fingerprint === shellPreviewFingerprint
     ? shellPreview.shape
     : null;
+  // Only the parts of faces still picked, going the way that is set: a click on a part counts for the face it is on.
+  const faceToolPreviewParts = useMemo(
+    () => (faceToolPreview?.parts ?? []).filter((part) => Boolean(part.hole) === (faceTool?.settings.direction === "in") && faceTool?.faces.some((pick) => pick.id === part.id)),
+    [faceTool?.faces, faceTool?.settings.direction, faceToolPreview],
+  );
   const baseViewportShapes = useMemo(
     () =>
       arrayPreview
         ? [...shapes, ...arrayPreview]
         : holePatternPreview?.holes.length
         ? [...shapes, ...holePatternPreview.holes, ...(holePatternPreviewFrame ? [holePatternPreviewFrame] : []), ...(holePatternPreviewLayer ? [holePatternPreviewLayer] : [])]
-        : faceToolPreview?.shape
-        ? [...shapes, faceToolPreview.shape]
+        : faceToolPreviewParts.length
+        ? [...shapes, ...faceToolPreviewParts]
         : supportRibPreview?.shape
         ? [...shapes, supportRibPreview.shape]
         : stencilBridgePreview?.bridges.length
@@ -4905,7 +4918,7 @@ export function LayerlingEditor({
         : mirrorMode && mirrorPreviewAxis
           ? mirroredShapesForSelection(shapes, selectedIds, selectedShapes, mirrorPreviewAxis).nextShapes
           : shapes,
-    [alignAxes, alignMode, alignPreview, alignSelection, arrayPreview, edgeModifier?.preview, effectiveAlignAnchorId, faceToolPreview, supportRibPreview, stencilBridgePreview, holePatternPreview, holePatternPreviewFrame, holePatternPreviewLayer, mirrorMode, mirrorPreviewAxis, selectedIds, selectedShapes, shapes, shellPreviewShape, shellPreviewTarget?.id],
+    [alignAxes, alignMode, alignPreview, alignSelection, arrayPreview, edgeModifier?.preview, effectiveAlignAnchorId, faceToolPreviewParts, supportRibPreview, stencilBridgePreview, holePatternPreview, holePatternPreviewFrame, holePatternPreviewLayer, mirrorMode, mirrorPreviewAxis, selectedIds, selectedShapes, shapes, shellPreviewShape, shellPreviewTarget?.id],
   );
   // The preview of an intersection (#372): the operands see-through, and what they share as a body of its own on top.
   const [intersectPreviewIds, setIntersectPreviewIds] = useState<string[] | null>(null);
@@ -12780,7 +12793,8 @@ export function LayerlingEditor({
     return colors.includes(paintTool.settings.color) ? colors : [...colors, paintTool.settings.color];
   }, [paintTool, shapes]);
 
-  // "Face" (#404): pick a flat face of the selected body, then push it out or cut a pocket in, with an inset from its edge.
+  // "Face" (#404): pick flat faces of the selected body, then push them out or cut pockets in, with an inset from their
+  // edges. Picking stays open (Discussion #413).
   const toggleFaceTool = useCallback(() => {
     if (faceTool) {
       faceToolPickRunRef.current += 1;
@@ -12814,18 +12828,27 @@ export function LayerlingEditor({
     setScalePercentTool(null);
     // Always from the defaults: an inset that fitted the last face can be too wide for this one.
     faceToolPickRunRef.current += 1;
-    setFaceTool({ sourceId: source.id, step: "pick", face: null, settings: DEFAULT_FACE_TOOL, busy: false });
+    setFaceTool({ sourceId: source.id, faces: [], fingerprint: "", settings: DEFAULT_FACE_TOOL, busy: false });
     setNotice(t("status.faceToolStart"));
   }, [refuseLockedSelection, deleteFaceTool, edgeModifier, faceTool, selectedShapes, shellTool, simplifyToolId, splitSession, stopCruise, refuseBodyLockedSelection]);
 
   const pickFaceToolFace = useCallback(async (pick: LayFlatPick | null) => {
-    if (!faceTool || faceTool.step !== "pick") return;
+    if (!faceTool || faceTool.busy) return;
     const source = shapesRef.current.find((shape) => shape.id === faceTool.sourceId);
     const run = faceToolPickRunRef.current + 1;
     faceToolPickRunRef.current = run;
     faceToolPickAbortRef.current?.abort();
-    if (!pick || !source || pick.shapeId !== source.id) {
+    const onPart = faceTool.faces.some((picked) => picked.id === pick?.shapeId);
+    if (!pick || !source || (!onPart && pick.shapeId !== source.id)) {
       setNotice(t("status.faceToolMissed"));
+      return;
+    }
+    const showCount = (count: number) => setNotice(count > 1 ? t("deleteFace.countMany", { count }) : t(count ? "status.faceToolReady" : "status.faceToolStart"));
+    // A part going out covers its face: a click on it takes the face off. One on a pocket is read on the body round it.
+    if (onPart && faceTool.settings.direction === "out") {
+      const faces = faceTool.faces.filter((picked) => picked.id !== pick.shapeId);
+      setFaceTool((current) => (current ? { ...current, faces } : current));
+      showCount(faces.length);
       return;
     }
     const fingerprint = projectShapesFingerprint([source]);
@@ -12845,54 +12868,62 @@ export function LayerlingEditor({
       setNotice(t(read.reason === "curved" ? "status.faceToolCurved" : "status.faceToolMissed"));
       return;
     }
-    setFaceTool((current) => current && current.sourceId === source.id && current.step === "pick" ? { ...current, step: "ready", face: read.face, settings: faceToolSettingsOn(read.face, current.settings) } : current);
-    setNotice(t("status.faceToolReady"));
+    // Faces read before the body changed lie where it was: the click starts again.
+    const faces = toggledFacePick(faceTool.fingerprint === fingerprint ? faceTool.faces : [], { id: createLocalId("face-tool-preview"), face: read.face });
+    setFaceTool((current) => current && current.sourceId === source.id
+      ? { ...current, faces, fingerprint, settings: faceToolSettingsOn({ thickness: facesThickness(faces.map((picked) => picked.face)) }, current.settings) }
+      : current);
+    showCount(faces.length);
   }, [faceReadForClick, faceTool]);
 
   const changeFaceToolSettings = useCallback((patch: Partial<FaceToolSettings>) => {
     setFaceTool((current) => {
       if (!current) return current;
       const normalized = normalizeFaceTool({ ...current.settings, ...patch });
-      // A pocket goes no deeper than the body behind the picked face; the panel shows what it gets.
-      const settings = current.face ? faceToolSettingsOn(current.face, normalized) : normalized;
-      return { ...current, settings };
+      // A pocket goes no deeper than the body behind any of the picked faces; the panel shows what they get.
+      return { ...current, settings: faceToolSettingsOn({ thickness: facesThickness(current.faces.map((picked) => picked.face)) }, normalized) };
     });
   }, []);
 
-  // The body or pocket is built by the CAD worker, so the preview follows the numbers a moment later.
+  // The bodies or pockets are built by the CAD worker, so the preview follows the numbers a moment later.
   useEffect(() => {
     const run = ++faceToolPreviewRunRef.current;
-    const face = faceTool?.face;
     const source = faceTool ? shapesRef.current.find((shape) => shape.id === faceTool.sourceId) : null;
-    if (!face || !faceTool || !source) {
+    if (!faceTool?.faces.length || !source) {
       setFaceToolPreview(null);
       return;
     }
-    const settings = faceTool.settings;
-    const timer = window.setTimeout(() => {
-      void faceToolBody(source, face, settings, { name: t("faceTool.bodyName"), color: source.color, id: "face-tool-preview" })
-        .then((shape) => {
-          if (faceToolPreviewRunRef.current === run) setFaceToolPreview({ shape, empty: !shape });
-        })
-        .catch(() => {
+    const { faces, settings } = faceTool;
+    const timer = window.setTimeout(async () => {
+      const parts: WorkplaneShape[] = [];
+      let empty = 0;
+      for (const { id, face } of faces) {
+        try {
+          const part = await faceToolBody(source, face, settings, { name: t("faceTool.bodyName"), color: source.color, id });
+          if (part) parts.push(part);
+          else empty += 1;
+        } catch {
           // A build that failed is not an empty face: Create stays and says what went wrong.
-          if (faceToolPreviewRunRef.current === run) setFaceToolPreview(null);
-        });
+        }
+        if (faceToolPreviewRunRef.current !== run) return;
+      }
+      setFaceToolPreview({ parts, empty });
     }, 120);
     return () => window.clearTimeout(timer);
-  }, [faceTool?.face, faceTool?.settings, faceTool?.sourceId]);
+  }, [faceTool?.faces, faceTool?.settings, faceTool?.sourceId]);
 
   const applyFaceTool = useCallback(async () => {
     const tool = faceTool;
-    if (!tool?.face || tool.busy) return;
+    if (!tool?.faces.length || tool.busy) return;
     const source = shapesRef.current.find((shape) => shape.id === tool.sourceId);
     if (!source) return;
+    faceToolPickRunRef.current += 1;
     setFaceTool({ ...tool, busy: true });
     const sourceFingerprint = projectShapesFingerprint(shapesRef.current);
     const sourceProjectId = projectInfoRef.current.projectId;
-    let body: WorkplaneShape | null;
+    let bodies: Array<WorkplaneShape | null>;
     try {
-      body = await faceToolBody(source, tool.face, tool.settings, {
+      bodies = await faceToolBodies(source, tool.faces.map((picked) => picked.face), tool.settings, {
         name: t(tool.settings.direction === "in" ? "faceTool.pocketName" : "faceTool.bodyName"),
         color: source.color,
       });
@@ -12901,12 +12932,13 @@ export function LayerlingEditor({
       setNotice(t("status.faceToolFailed", { message: localizedError(error instanceof Error ? error.message : String(error)) }), true);
       return;
     }
-    if (!body) {
+    const parts = bodies.filter((body) => body !== null);
+    if (parts.length < bodies.length) {
       setFaceTool((current) => (current ? { ...current, busy: false } : current));
-      setNotice(t("faceTool.empty"));
+      setNotice(bodies.length === 1 ? t("faceTool.empty") : t("faceTool.emptySome", { count: bodies.length - parts.length, total: bodies.length }));
       return;
     }
-    const createdMessage = t(tool.settings.direction === "in" ? "status.faceToolPocketCreated" : "status.faceToolCreated", { depth: Number(faceToolSettingsOn(tool.face, tool.settings).depth.toFixed(2)) });
+    const createdMessage = faceToolCreatedMessage(tool.settings, parts.length);
     if (tool.settings.separate) {
       // As a part of its own (#750): beside the body, not grouped with it, ready to be resized, moved or used to cut.
       if (projectInfoRef.current.projectId !== sourceProjectId || projectShapesFingerprint(shapesRef.current) !== sourceFingerprint) {
@@ -12915,12 +12947,12 @@ export function LayerlingEditor({
         return;
       }
       setFaceTool(null);
-      commitShapes([...shapesRef.current, body], body.id, createdMessage);
+      commitShapes([...shapesRef.current, ...parts], parts.map((part) => part.id), createdMessage);
       return;
     }
     let result: Awaited<ReturnType<typeof buildGroupedShapeOffThread>>;
     try {
-      result = await buildGroupedShapeOffThread([source, body], workspaceSettingsRef.current.booleanTriangleLimit, geometryAbortRef.current?.signal);
+      result = await buildGroupedShapeOffThread([source, ...parts], workspaceSettingsRef.current.booleanTriangleLimit, geometryAbortRef.current?.signal);
     } catch (error) {
       setFaceTool((current) => (current ? { ...current, busy: false } : current));
       setNotice(t("status.faceToolFailed", { message: localizedError(error instanceof Error ? error.message : String(error)) }), true);
@@ -12960,7 +12992,7 @@ export function LayerlingEditor({
   }, [arrayTool, deleteFaceTool, edgeModifier, faceTool, holePatternTool, layFlatPickMode, mateTool, pivotPickMode, scalePercentTool, selectedIds, shellTool, simplifyToolId, splitSession]);
 
   useEffect(() => {
-    if (faceTool?.step !== "pick") faceToolPickAbortRef.current?.abort();
+    if (!faceTool) faceToolPickAbortRef.current?.abort();
   }, [faceTool]);
 
   // "Support rib" (Discussion #1385): pick the lower face of a part standing tilted on one edge; a thin rib stands under
@@ -17901,24 +17933,21 @@ export function LayerlingEditor({
         if (!target) throw new Error("push_face needs targetId (or exactly one selected object)");
         if (bodyLocked(target)) throw new Error("Unlock the object before pushing its face");
         if (target.hole || isNonSolidShape(target)) throw new Error("push_face needs a solid body, not a hole");
-        const vec3 = (value: unknown) => (Array.isArray(value) && value.length === 3 && value.every((entry) => typeof entry === "number" && Number.isFinite(entry))
-          ? new THREE.Vector3(value[0] as number, value[1] as number, value[2] as number)
-          : null);
-        let point = vec3(params.point);
-        let normal = vec3(params.normal);
-        if (!point || !normal || normal.lengthSq() < 1e-12) {
-          const side = mcpFaceSide(params.targetFace, "top");
+        const targetFaces = mcpPushFaceTargets(params);
+        const picks = (targetFaces ?? [mcpFacePoint(params) ?? mcpFaceSide(params.targetFace, "top")]).map((face): McpFacePoint => {
+          if (typeof face !== "string") return face;
+          const side = mcpFaceSide(face, "top", "Each side in targetFaces");
           const [x, y, z] = LAY_FLAT_SIDES[side];
           const faceNormal = nearestFaceNormal(target, new THREE.Vector3(x, y, z).applyQuaternion(quaternionForShape(target)));
           if (!faceNormal) throw new Error("push_face found no face on that object");
-          normal = faceNormal.clone().normalize();
+          const normal = faceNormal.clone().normalize();
           // The middle of the target, moved out along the normal onto the plane of that face.
           const center = new THREE.Vector3(target.x, (target.elevation ?? 0) + target.height / 2, target.z);
-          const reach = meshReachAlong(meshForShape(target), normal as THREE.Vector3);
-          point = center.clone().addScaledVector(normal, reach - center.dot(normal));
-        }
+          const reach = meshReachAlong(meshForShape(target), normal);
+          return { point: center.clone().addScaledVector(normal, reach - center.dot(normal)), normal };
+        });
         if (params.direction !== undefined && params.direction !== "out" && params.direction !== "in") throw new Error("push_face direction must be out or in");
-        const settings = normalizeFaceTool({
+        const requested = normalizeFaceTool({
           direction: params.direction === "in" ? "in" : "out",
           inset: mcpNumber(params.inset, 0),
           radius: mcpNumber(params.radius, 0),
@@ -17927,26 +17956,35 @@ export function LayerlingEditor({
         });
         const sourceFingerprint = projectShapesFingerprint(currentShapes());
         const sourceProjectId = projectInfoRef.current.projectId;
-        const read = readPerforableFace(await faceReadPositionsOffThread(target, geometryAbortRef.current?.signal), point, normal);
-        if (!read.ok) throw new Error(read.reason === "curved" ? "That face is curved; push_face needs a flat face" : "push_face found no flat face there");
-        const body = await faceToolBody(target, read.face, settings, {
+        const positions = await faceReadPositionsOffThread(target, geometryAbortRef.current?.signal);
+        // With several faces an error says which of them it is about.
+        const inList = (index: number) => (picks.length > 1 ? `targetFaces[${index}]: ` : "");
+        const faces: PerforableFace[] = [];
+        picks.forEach((pick, index) => {
+          const read = readPerforableFace(positions, pick.point, pick.normal);
+          if (!read.ok) throw new Error(`${inList(index)}${read.reason === "curved" ? "That face is curved; push_face needs a flat face" : "push_face found no flat face there"}`);
+          const same = faces.findIndex((face) => sameFace(face, read.face));
+          if (same >= 0) throw new Error(`targetFaces[${same}] and targetFaces[${index}] are the same face; give each face once`);
+          faces.push(read.face);
+        });
+        const settings = faceToolSettingsOn({ thickness: facesThickness(faces) }, requested);
+        const bodies = await faceToolBodies(target, faces, settings, {
           name: t(settings.direction === "in" ? "faceTool.pocketName" : "faceTool.bodyName"),
           color: target.color,
         });
-        if (!body) throw new Error("The inset leaves nothing of that face; make it smaller");
-        const pushedMessage = t(settings.direction === "in" ? "status.faceToolPocketCreated" : "status.faceToolCreated", { depth: Number(faceToolSettingsOn(read.face, settings).depth.toFixed(2)) });
+        const parts = bodies.filter((body) => body !== null);
+        if (parts.length < bodies.length) throw new Error(`${inList(bodies.indexOf(null))}The inset leaves nothing of that face; make it smaller`);
+        const pushedMessage = faceToolCreatedMessage(settings, parts.length);
+        const normals = picks.map(({ normal }) => [normal.x, normal.y, normal.z].map((value) => Number(value.toFixed(4))));
+        const pushed = { settings, ...(targetFaces ? { normals } : { normal: normals[0] }) };
         if (settings.separate) {
           if (projectInfoRef.current.projectId !== sourceProjectId || projectShapesFingerprint(currentShapes()) !== sourceFingerprint) {
             throw new Error("The scene changed while pushing the face; run the command again");
           }
-          commitShapes([...currentShapes(), body], body.id, pushedMessage);
-          return {
-            object: mcpShapeSummary(body),
-            settings: faceToolSettingsOn(read.face, settings),
-            normal: [normal.x, normal.y, normal.z].map((value) => Number(value.toFixed(4))),
-          };
+          commitShapes([...currentShapes(), ...parts], parts.map((part) => part.id), pushedMessage);
+          return { ...(targetFaces ? { objects: parts.map(mcpShapeSummary) } : { object: mcpShapeSummary(parts[0]) }), ...pushed };
         }
-        const result = await buildGroupedShapeOffThread([target, body], workspaceSettingsRef.current.booleanTriangleLimit, geometryAbortRef.current?.signal);
+        const result = await buildGroupedShapeOffThread([target, ...parts], workspaceSettingsRef.current.booleanTriangleLimit, geometryAbortRef.current?.signal);
         if (projectInfoRef.current.projectId !== sourceProjectId || projectShapesFingerprint(currentShapes()) !== sourceFingerprint) {
           throw new Error("The scene changed while pushing the face; run the command again");
         }
@@ -17957,11 +17995,7 @@ export function LayerlingEditor({
           editableGroup.id,
           pushedMessage,
         );
-        return {
-          object: mcpShapeSummary(editableGroup),
-          settings: faceToolSettingsOn(read.face, settings),
-          normal: [normal.x, normal.y, normal.z].map((value) => Number(value.toFixed(4))),
-        };
+        return { object: mcpShapeSummary(editableGroup), ...pushed };
       }
 
       if (command.action === "align_objects") {
@@ -23576,8 +23610,8 @@ export function LayerlingEditor({
             ? { shapeIds: mateTool.step === "source" ? [mateTool.sourceId] : shapes.filter((shape) => shape.id !== mateTool.sourceId && !shape.hidden).map((shape) => shape.id), round: mateTool.mode === "concentric" }
             : holePatternTool?.step === "pick"
               ? { shapeIds: [holePatternTool.sourceId], joined: faceJoinPositions, round: "either" }
-              : faceTool?.step === "pick"
-                ? { shapeIds: [faceTool.sourceId], joined: faceJoinPositions }
+              : faceTool
+                ? { shapeIds: [faceTool.sourceId, ...faceTool.faces.map((picked) => picked.id)], joined: faceJoinPositions }
                 : supportRibTool?.step === "pick"
                   ? { shapeIds: [supportRibTool.sourceId], joined: faceJoinPositions }
                   : null}
@@ -24032,16 +24066,16 @@ export function LayerlingEditor({
       {faceTool && selectedShape?.id === faceTool.sourceId ? (
         <FaceToolPanel
           targetName={displayShapeName(selectedShape)}
-          step={faceTool.step}
+          faceCount={faceTool.faces.length}
           settings={faceTool.settings}
           workspace={workspaceSettings}
-          thickness={faceTool.face?.thickness ?? 0}
-          empty={Boolean(faceToolPreview?.empty)}
+          thickness={faceTool.faces.length ? facesThickness(faceTool.faces.map((picked) => picked.face)) : 0}
+          emptyCount={faceToolPreview?.empty ?? 0}
           busy={faceTool.busy}
           onChange={changeFaceToolSettings}
           onRepick={() => {
             faceToolPickRunRef.current += 1;
-            setFaceTool({ ...faceTool, step: "pick", face: null });
+            setFaceTool({ ...faceTool, faces: [] });
             setNotice(t("status.faceToolStart"));
           }}
           onApply={() => void applyFaceTool()}

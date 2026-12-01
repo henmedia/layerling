@@ -17,8 +17,11 @@ describe("the face tools' reads in the editor", () => {
   it("read every face through faceReadPositionsOffThread, the clicks through faceReadForClick", () => {
     // The hole pattern, the Face tool and the support rib (#1385).
     expect(editor.match(/await faceReadForClick\(source, fingerprint, pickAbort\.signal\)/g)).toHaveLength(3);
-    // push_face and support_rib read a flat face, perforate_face and thread_insert (#1828) a flat face or a round wall (#1393).
-    expect(editor.match(/read(?:Perforable|HolePattern)Face\(await faceReadPositionsOffThread\(target, geometryAbortRef\.current\?\.signal\), point, normal\)/g)).toHaveLength(4);
+    // push_face reads the body once for all its faces.
+    expect(editor).toContain("const positions = await faceReadPositionsOffThread(target, geometryAbortRef.current?.signal);");
+    expect(editor).toContain("readPerforableFace(positions, pick.point, pick.normal)");
+    // support_rib reads a flat face, perforate_face and thread_insert (#1828) a flat face or a round wall (#1393).
+    expect(editor.match(/read(?:Perforable|HolePattern)Face\(await faceReadPositionsOffThread\(target, geometryAbortRef\.current\?\.signal\), point, normal\)/g)).toHaveLength(3);
     expect(editor).not.toMatch(/faceReadMesh|faceReadPositions\(/);
   });
 
@@ -41,7 +44,8 @@ describe("the face tools' reads in the editor", () => {
     });
 
     it(`stops the ${name}'s click waiting when the tool closes or the editor goes`, () => {
-      expect(editor).toContain(`!== "pick") ${abort}.current?.abort(); }, [${tool}]);`);
+      // The Face tool keeps picking as long as it is open.
+      expect(editor).toContain(`${tool === "faceTool" ? "if (!faceTool)" : '!== "pick")'} ${abort}.current?.abort(); }, [${tool}]);`);
       expect(body("return () => { unsubscribe();", "}, [dismissNotice, setNotice]);")).toContain(`${abort}.current?.abort();`);
     });
   }
