@@ -662,7 +662,7 @@ export const tools = [
   },
   {
     name: "layerling_import_mesh",
-    description: "Import a triangle mesh into Layerling from raw position and optional normal arrays.",
+    description: "Import a triangle mesh into Layerling from raw position and optional normal arrays (y points up). The mesh lands where its points lie; x, z and elevation move it from there. width, depth and height stretch it to that size, about the middle of its footprint and from its lowest point. The answer gives the body's position as the middle of its footprint and its lowest point.",
     inputSchema: {
       ...editorTargetSchema,
       required: ["positions"],

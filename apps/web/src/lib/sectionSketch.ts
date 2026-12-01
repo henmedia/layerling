@@ -41,13 +41,15 @@ function arcPieces(center: DxfPoint, radius: number, from: number, to: number, c
 /**
  * One outline's lines, arcs and circles as pieces running round it. An arc has no direction of its own,
  * so the pieces start at a line, which runs the way the outline does, and each arc is taken from the
- * end the last piece stopped at.
+ * end the last piece stopped at. An outline of arcs only (a Reuleaux triangle, an oval) has no line to
+ * start at: its first arc is taken so that it stops where the second one begins.
  */
 function outlinePieces(entities: readonly DxfEntity[]): SketchPiece[] {
   const firstLine = entities.findIndex((entity) => entity.type === "line");
   const ordered = firstLine > 0 ? [...entities.slice(firstLine), ...entities.slice(0, firstLine)] : entities;
   const pieces: SketchPiece[] = [];
-  for (const entity of ordered) {
+  for (let index = 0; index < ordered.length; index += 1) {
+    const entity = ordered[index];
     if (entity.type === "circle") {
       pieces.push(...arcPieces(entity.center, entity.radius, 0, Math.PI * 2, false));
       continue;
@@ -57,7 +59,17 @@ function outlinePieces(entities: readonly DxfEntity[]): SketchPiece[] {
     const a = { x: ends[0][0], y: ends[0][1] };
     const b = { x: ends[1][0], y: ends[1][1] };
     const cursor = pieces[pieces.length - 1]?.end;
-    const forward = !cursor || distance(cursor, a) <= distance(cursor, b);
+    let forward = true;
+    if (cursor) {
+      forward = distance(cursor, a) <= distance(cursor, b);
+    } else if (entity.type === "arc") {
+      // Round a clockwise outline the first arc runs from its end to its start. With two arcs both ways close.
+      const next = index + 1 < ordered.length ? dxfEntityEnds(ordered[index + 1]) : null;
+      if (next) {
+        const reach = (from: Point) => Math.min(...next.map(([x, y]) => distance(from, { x, y })));
+        forward = reach(b) <= reach(a);
+      }
+    }
     if (entity.type === "line") {
       pieces.push(forward ? { start: a, end: b } : { start: b, end: a });
       continue;

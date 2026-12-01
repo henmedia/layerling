@@ -171,7 +171,9 @@ export function stepSourceForShape(shape: WorkplaneShape): StepSource {
   const drilled = shapeDrillPointAngle(shape) !== undefined;
   // A box hole with corner relief (Discussion #2296) goes out as its outline pushed up.
   const relieved = shapeCornerReliefDiameter(shape) > 0;
-  if (EXACT_KINDS.has(shape.kind) && !oval && !drilled && !relieved) return "primitive";
+  // A box with a rounded radius (only older files carry one) is drawn round, not as the kernel's sharp box.
+  const roundedLegacyBox = shape.kind === "box" && (shape.radius ?? 0) > 0;
+  if (EXACT_KINDS.has(shape.kind) && !oval && !drilled && !relieved && !roundedLegacyBox) return "primitive";
   if (exactTorusPart(shape)) return "primitive";
   if (shape.cadBrep) return "baked";
   if (hasExactProfile(shape)) return "profile";
@@ -182,7 +184,7 @@ export function stepSourceForShape(shape: WorkplaneShape): StepSource {
   if (hasExactHirth(shape)) return "hirth";
   if (hasExactEnclosure(shape)) return "enclosure";
   // An oval cylinder or cone without a profile: the builder says why it is skipped.
-  if (EXACT_KINDS.has(shape.kind)) return "primitive";
+  if (EXACT_KINDS.has(shape.kind) && !roundedLegacyBox) return "primitive";
   return "unsupported";
 }
 
@@ -243,11 +245,15 @@ function buildExactSolid(brep: Brep, shape: WorkplaneShape): BuildOutcome {
       }
       // Honor the resized footprint (width) while keeping the shape's own
       // top/base radius ratio, so a truncated cone stays truncated after resize.
+      // Without a base radius of its own the top radius is the one drawn, in millimetres (cadBakeMetadata.ts).
       const baseRadius = width / 2;
-      const topScale = shape.baseRadius ? (shape.topRadius ?? 0) / shape.baseRadius : 0;
+      const topRadius = Math.max(0, shape.baseRadius ? baseRadius * ((shape.topRadius ?? 0) / shape.baseRadius) : (shape.topRadius ?? 0));
       // Mirrored top to bottom the cone stands on its small end, as the editor draws it: built along the axis the
       // other way round. A box, a ball and a round cylinder are the same mirrored, and so is a cone left to right.
-      solid = brep.cone(baseRadius, baseRadius * topScale, height, { axis: [0, shape.mirrorY ? -1 : 1, 0], centered: true });
+      // The kernel refuses a cone of two equal radii: that one is a cylinder.
+      solid = Math.abs(baseRadius - topRadius) < SIZE_EPS
+        ? brep.cylinder(baseRadius, height, { axis: [0, 1, 0], centered: true })
+        : brep.cone(baseRadius, topRadius, height, { axis: [0, shape.mirrorY ? -1 : 1, 0], centered: true });
       break;
     }
     default:

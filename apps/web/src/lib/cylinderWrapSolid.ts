@@ -69,13 +69,21 @@ export function solidWrapBender(runtime: ManifoldToplevel): CylinderWrapBender {
       const body = keep(joined.simplify(Math.min(MAX_TOLERANCE_MM, Math.max(0.1, innerRadius) * TOLERANCE_PER_RADIUS)));
       if (body.status() !== "NoError" || body.isEmpty() || !(volume > 0) || Math.abs(body.volume() - volume) > volume * MAX_VOLUME_CHANGE) return null;
 
-      const { vertProperties, triVerts, numProp } = body.getMesh();
-      const positions = new Array<number>(triVerts.length * 3);
-      for (let index = 0; index < triVerts.length; index += 1) {
-        const at = triVerts[index] * numProp;
-        positions[index * 3] = vertProperties[at];
-        positions[index * 3 + 1] = vertProperties[at + 1];
-        positions[index * 3 + 2] = vertProperties[at + 2];
+      // Joining the strips of a body with a hollow leaves flat shells without volume on the cuts, two skins back to back
+      // between the hollow and the outside: their edges then belong to four triangles. Only the shells with a volume
+      // are given out, each as it is: a hollow is a shell of its own with a negative volume and has to stay one.
+      const parts = body.decompose();
+      parts.forEach(keep);
+      const least = volume * 1e-9;
+      const real = parts.filter((part) => Math.abs(part.volume()) > least);
+      const shells = real.length > 0 && real.length < parts.length ? real : [body];
+      const positions: number[] = [];
+      for (const shell of shells) {
+        const { vertProperties, triVerts, numProp } = shell.getMesh();
+        for (let index = 0; index < triVerts.length; index += 1) {
+          const at = triVerts[index] * numProp;
+          positions.push(vertProperties[at], vertProperties[at + 1], vertProperties[at + 2]);
+        }
       }
       return positions;
     } catch {

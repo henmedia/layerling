@@ -135,6 +135,32 @@ describe("a loft between two sketches with the real OCCT kernel", () => {
     }
   });
 
+  it("lofts a square onto one with a tiny bevel at a corner, wherever the outline starts", () => {
+    // The bevel's two corners lie 0.0008 and 0.0003 of the way round on either side of the square's corner: both took
+    // that corner as their partner, a piece of no length between them, and the kernel refused the line.
+    const polygon = (corners: Array<[number, number]>, ring: string): SketchProfile => ({
+      points: corners.map(([x, z], index) => ({ id: `${ring}${index}`, x, z, mode: "corner" as const })),
+      segments: corners.map((_, index) => ({ id: `${ring}s${index}`, kind: "line" as const, startId: `${ring}${index}`, endId: `${ring}${(index + 1) % corners.length}` })),
+    });
+    for (const bevel of [0.064, 0.03, 0.1]) {
+      const bevelled: Array<[number, number]> = [[-10, -10], [10 - bevel, -10], [10, -10 + bevel], [10, 10], [-10, 10]];
+      for (let start = 0; start < bevelled.length; start += 1) {
+        const top = polygon([...bevelled.slice(start), ...bevelled.slice(0, start)], "p");
+        for (const flipped of [false, true]) {
+          const solid = flipped ? loft(kernel, top, rectangle(20, 20), at(0), at(10)) : loft(kernel, rectangle(20, 20), top, at(0), at(10));
+          expect(kernel.isValid(solid)).toBe(true);
+          // Both outlines starting at the same corner, and the bevel wide enough to keep both its corners: the box
+          // less a sliver along the bevel, at most the bevel's triangle times the height.
+          if (start === 0 && bevel > 0.05) {
+            const volume = kernel.getVolume(solid);
+            expect(volume).toBeLessThanOrEqual(4000 + 1e-6);
+            expect(volume).toBeGreaterThan(4000 - (bevel * bevel / 2) * 10);
+          }
+        }
+      }
+    }
+  });
+
   it("keeps the inner wall inside when a rounded rectangle's line goes into a ring, rounds as big as the line is wide", () => {
     // As in a video of the tool: a frame 89 x 38 built as a 3 mm line inside, its corners rounded by 3 mm, under a
     // circle built as a 3 mm line on the middle, 137 mm up. The inner side of the frame loses its rounds and has four

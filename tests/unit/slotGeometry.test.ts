@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import * as THREE from "three";
+import manifoldModule from "manifold-3d";
 import { Brush, Evaluator, SUBTRACTION } from "three-bvh-csg";
 import {
   buildSlotContourPoints,
@@ -55,6 +56,75 @@ describe("slot geometry", () => {
       }
       expect(across).toBeLessThanOrEqual(4 + 1e-6);
     });
+  });
+
+  it("turns top and bottom outwards whichever way the outline runs: tapered along z too", () => {
+    // Top and bottom triangles facing inwards, and the side ones facing the axis (the origin lies inside every outline).
+    const inwards = (geometry: THREE.BufferGeometry, height: number) => {
+      const position = geometry.getAttribute("position");
+      const a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3(), normal = new THREE.Vector3();
+      let caps = 0, wrongCaps = 0, sides = 0, wrongSides = 0;
+      for (let i = 0; i + 2 < position.count; i += 3) {
+        a.fromBufferAttribute(position, i);
+        b.fromBufferAttribute(position, i + 1);
+        c.fromBufferAttribute(position, i + 2);
+        normal.crossVectors(b.clone().sub(a), c.clone().sub(a));
+        if (a.y === b.y && a.y === c.y) {
+          caps += 1;
+          if (a.y > height / 2 ? normal.y <= 0 : normal.y >= 0) wrongCaps += 1;
+        } else {
+          sides += 1;
+          // Not "<=": the round tapered slot (30 x 30) has side triangles of no area where its tangents have no length.
+          if (normal.x * (a.x + b.x + c.x) + normal.z * (a.z + b.z + c.z) < 0) wrongSides += 1;
+        }
+      }
+      return { caps, wrongCaps, sides, wrongSides };
+    };
+    const cases: Array<{ width: number; depth: number; slotEndRatio?: number }> = [
+      { width: 20, depth: 40, slotEndRatio: 0.5 },
+      { width: 40, depth: 20, slotEndRatio: 0.5 },
+      { width: 20, depth: 20.5, slotEndRatio: 0.3 },
+      { width: 20, depth: 40 },
+      { width: 40, depth: 20, slotEndRatio: 1 },
+      { width: 30, depth: 30 },
+      { width: 30, depth: 30, slotEndRatio: 0.5 },
+    ];
+    cases.forEach((fields) => {
+      const geometry = createSlotGeometry({ ...fields, height: 10, sides: 32 });
+      const found = inwards(geometry, 10);
+      expect(found.caps, JSON.stringify(fields)).toBeGreaterThan(0);
+      expect(found.sides, JSON.stringify(fields)).toBeGreaterThan(0);
+      expect(found.wrongCaps, JSON.stringify(fields)).toBe(0);
+      expect(found.wrongSides, JSON.stringify(fields)).toBe(0);
+      // The round tapered slot is left out here: its tangents of no length give edges between a point and itself.
+      if (fields.width === fields.depth && fields.slotEndRatio !== undefined) return;
+      expect([...edgeUseCounts(geometry.getAttribute("position")).values()].every((uses) => uses === 2), JSON.stringify(fields)).toBe(true);
+    });
+    // Standing along z it is the same body as along x.
+    const alongX = signedVolume(createSlotGeometry({ width: 40, depth: 20, height: 10, sides: 32, slotEndRatio: 0.5 }).getAttribute("position"));
+    const alongZ = signedVolume(createSlotGeometry({ width: 20, depth: 40, height: 10, sides: 32, slotEndRatio: 0.5 }).getAttribute("position"));
+    expect(alongX).toBeGreaterThan(5700);
+    expect(alongZ).toBeCloseTo(alongX, 2);
+  });
+
+  it("gives a solid that cuts, tapered along z as along x", async () => {
+    const runtime = await manifoldModule();
+    runtime.setup();
+    const solidOf = (width: number, depth: number) => {
+      const position = createSlotGeometry({ width, depth, height: 10, sides: 32, slotEndRatio: 0.5 }).getAttribute("position");
+      const triVerts = new Uint32Array(position.count);
+      for (let index = 0; index < position.count; index += 1) triVerts[index] = index;
+      const mesh = new runtime.Mesh({ numProp: 3, vertProperties: new Float32Array(position.array), triVerts, tolerance: 0.0001 });
+      mesh.merge();
+      return runtime.Manifold.ofMesh(mesh);
+    };
+    const alongX = solidOf(40, 20);
+    const alongZ = solidOf(20, 40);
+    expect(alongZ.status()).toBe("NoError");
+    expect(alongZ.volume()).toBeCloseTo(alongX.volume(), 2);
+    // A plate 7 high loses seven tenths of the slot's volume.
+    const plate = runtime.Manifold.cube([100, 7, 100], true).translate([0, 3.5, 0]);
+    expect(plate.volume() - plate.subtract(alongZ).volume()).toBeCloseTo(alongX.volume() * 0.7, 1);
   });
 
   it("keeps the plain capsule for a ratio of 1 or none", () => {

@@ -212,6 +212,35 @@ describe("fonts of one's own", () => {
     expect(await exported([tag(typeface.id, undefined, undefined)])).toEqual([[" ", "A", "b", "c"]]);
   });
 
+  it("keeps the letters of a text as it was before a fillet or chamfer, which taking the edges back builds again", async () => {
+    const typeface = await typefaceFromFontFile(fileBytes(notoPath), "noto.ttf", runtime);
+    registerCustomFont(typeface, true);
+    const text = (id: string, value: string, extra: Partial<WorkplaneShape> = {}): WorkplaneShape => ({ id, name: "Text", kind: "text", color: "#000", x: 0, z: 0, size: 40, width: 40, depth: 10, height: 3, rotation: 0, text: value, font: typeface.id, ...extra } as WorkplaneShape);
+    const before = (shape: WorkplaneShape) => [{ id: `history-${shape.id}`, createdAt: 1, feature: { kind: "chamfer" as const, amount: 0.2, edgeCount: 1 }, before: shape }];
+    const exported = async (shapes: WorkplaneShape[]) => {
+      const bytes = await exportLylProject({
+        projectName: "Fonts", createdAt: 1_700_000_000_000, modifiedAt: 1_700_000_100_000, shapes,
+        history: [editorHistoryEntry(shapes, [])], historyIndex: 0, assets: [], workspace: DEFAULT_WORKPLANE_WORKSPACE, snapGrid: DEFAULT_SNAP_GRID, placementElevation: 0,
+      });
+      const document = JSON.parse(strFromU8(unzipSync(bytes)["project.json"])) as LylProjectDocumentV1;
+      return { bytes, glyphs: (document.fonts ?? []).map((font) => Object.keys((font.typeface as { glyphs: object }).glyphs).sort()) };
+    };
+    // The treated body is a mesh in no font; the text it was made from is kept in its history alone.
+    const mesh = { positions: [0, 0, 0, 10, 0, 0, 0, 10, 0], baseWidth: 10, baseDepth: 10, baseHeight: 10, triangleCount: 1, sourceFormat: "json" as const };
+    const treated: WorkplaneShape = { ...text("m", ""), kind: "mesh", text: undefined, font: undefined, importedMesh: mesh, edgeTreatmentHistory: before(text("a", "XYZ")) };
+    const { bytes, glyphs } = await exported([treated]);
+    expect(glyphs).toEqual([[" ", "X", "Y", "Z"]]);
+    // Inside a group, and under a second treatment whose own text is the first one's result.
+    const twice: WorkplaneShape = { ...treated, id: "n", edgeTreatmentHistory: before({ ...treated, id: "o", edgeTreatmentHistory: before(text("b", "Abc")) }) };
+    const group: WorkplaneShape = { ...text("g", ""), kind: "group", text: undefined, font: undefined, groupedShapes: [twice] };
+    expect((await exported([group])).glyphs).toEqual([[" ", "A", "b", "c"]]);
+    // Opened where the font is not installed, the text can be built again with its letters.
+    resetCustomFontsForTests();
+    const restored = await importLylProject(bytes);
+    expect(restored.shapes[0].edgeTreatmentHistory?.[0].before.font).toBe(typeface.id);
+    expect(Object.keys(customFontEntry(typeface.id)!.data.glyphs as object).sort()).toEqual([" ", "X", "Y", "Z"]);
+  });
+
   it("refuses a design whose font outline holds anything but outline commands", () => {
     const good = { resolution: 1000, boundingBox: { xMin: 0, yMin: 0, xMax: 1, yMax: 1 }, underlineThickness: 50, glyphs: { A: { ha: 600, x_min: 0, x_max: 500, o: "m 0 0 l 10 0 l 10 10" } } };
     expect(() => checkedTypefaceData(good, "font")).not.toThrow();

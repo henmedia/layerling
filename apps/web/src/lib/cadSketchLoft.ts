@@ -183,9 +183,15 @@ function matchedWires(cad: OcctKernel, lower: OrderedCadSketchPath | undefined, 
     if (shares.length === 0 || share - shares[shares.length - 1] > SAME_SHARE) shares.push(share);
   }
   const wireOf = (corners: Corner[], own: number[]) => {
+    // A corner goes to one share only. Two shares that lie closer than SAME_SHARE on either side of it (a tiny bevel
+    // on the other outline) both took it, and the piece between them had no length; the second one now gets the
+    // point at its own share, a little further along.
+    const taken = new Set<number>();
     const points = shares.map((share) => {
-      const index = own.findIndex((value) => Math.abs(value - share) <= SAME_SHARE);
-      return index >= 0 ? corners[index] : cornerAt(corners, own, share);
+      const index = own.findIndex((value, at) => !taken.has(at) && Math.abs(value - share) <= SAME_SHARE);
+      if (index < 0) return cornerAt(corners, own, share);
+      taken.add(index);
+      return corners[index];
     });
     return cad.makeWire(points.map((point, index) => {
       const next = points[(index + 1) % points.length];

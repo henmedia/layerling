@@ -12,6 +12,8 @@ import { ownerCoveringTriangle } from "@/lib/partColorCover";
 import { numberLocale, t } from "@/lib/i18n";
 import { currentLengthUnitLabel, formatLengthMm } from "@/lib/measurementUnits";
 import { sphereTessellation } from "@/lib/sphereTessellation";
+import { roundSideCount } from "@/lib/roundSideCount";
+import { regularPolygonFootprintScale } from "@/lib/regularPolygonFootprint";
 import { groupDisplayMergeable, groupShowsPartColors } from "@/lib/groupColors";
 import { gridfinityLabelColor, gridfinityLetterMeshes } from "@/lib/gridfinityLetterColor";
 import { acceleratedRaycast, computeBoundsTree } from "three-mesh-bvh";
@@ -327,6 +329,11 @@ function cutterTouchedTriangleCount(mesh: MeshData, cutters: WorkplaneShape[]) {
   }, 0);
 }
 
+/** A box with a rounded radius: only older files carry one, and it is drawn round (RoundedBoxGeometry), not as a cuboid. */
+function isRoundedLegacyBox(shape: WorkplaneShape) {
+  return shape.kind === "box" && (shape.radius ?? 0) > 0;
+}
+
 function isAxisAlignedBoxCutter(shape: WorkplaneShape) {
   const rotation = Math.abs(normalizeDegrees(shape.rotation));
   const rotationX = Math.abs(normalizeDegrees(shape.rotationX ?? 0));
@@ -337,8 +344,8 @@ function isAxisAlignedBoxCutter(shape: WorkplaneShape) {
   // A tapered, twisted or leaning box is no longer a box: the fast paths that
   // treat it as one dropped the deformation when grouping (Eichhornkobel,
   // forum, 27.09.2026).
-  // A box hole with corner relief (Discussion #2296) is no cuboid either.
-  return shape.kind === "box" && straightX && straightY && straightZ && !shapeHasShapeDeform(shape) && shapeCornerReliefDiameter(shape) === 0;
+  // A box hole with corner relief (Discussion #2296) is no cuboid either, nor is a box with a rounded radius.
+  return shape.kind === "box" && straightX && straightY && straightZ && !shapeHasShapeDeform(shape) && shapeCornerReliefDiameter(shape) === 0 && !isRoundedLegacyBox(shape);
 }
 
 function cuboidsToMesh(name: string, cuboids: Cuboid[], centerX: number, centerZ: number, baseY = 0): MeshData {
@@ -747,7 +754,7 @@ function shapeRotationQuaternion(shape: WorkplaneShape) {
   );
 }
 
-function primitiveTransformMatrix(shape: WorkplaneShape, scale: THREE.Vector3, alignRotation?: THREE.Euler) {
+function primitiveTransformMatrix(shape: WorkplaneShape, scale: THREE.Vector3, align?: THREE.Matrix4) {
   const center = new THREE.Vector3(shape.x, (shape.elevation ?? 0) + shape.height / 2, shape.z);
   const matrix = new THREE.Matrix4().compose(center, shapeRotationQuaternion(shape), new THREE.Vector3(1, 1, 1));
   // A mirrored shape is mirrored about its own middle before it is turned, as transformMesh does it. A box, a sphere
@@ -755,8 +762,8 @@ function primitiveTransformMatrix(shape: WorkplaneShape, scale: THREE.Vector3, a
   if (shape.mirrorX || shape.mirrorY || shape.mirrorZ) {
     matrix.multiply(new THREE.Matrix4().makeScale(mirrorSign(shape.mirrorX), mirrorSign(shape.mirrorY), mirrorSign(shape.mirrorZ)));
   }
-  if (alignRotation) {
-    matrix.multiply(new THREE.Matrix4().makeRotationFromEuler(alignRotation));
+  if (align) {
+    matrix.multiply(align);
   }
   matrix.multiply(new THREE.Matrix4().makeScale(scale.x, scale.y, scale.z));
   return matrix;
@@ -781,7 +788,8 @@ function primitiveManifoldForShape(runtime: ManifoldToplevel, shape: WorkplaneSh
   }
 
   // A box hole with corner relief (Discussion #2296) has a circle on each corner the kernel's cube has not: it takes its mesh.
-  if (shape.kind === "box" && shapeCornerReliefDiameter(shape) === 0) {
+  // So does a box with a rounded radius.
+  if (shape.kind === "box" && shapeCornerReliefDiameter(shape) === 0 && !isRoundedLegacyBox(shape)) {
     return transformedPrimitiveManifold(runtime.Manifold.cube(1, true), primitiveTransformMatrix(shape, new THREE.Vector3(width, height, depth)), created);
   }
 
@@ -796,16 +804,37 @@ function primitiveManifoldForShape(runtime: ManifoldToplevel, shape: WorkplaneSh
 
   // A drilled hole ends in a cone (Discussion #621), which the kernel's cylinder has not: it takes its mesh.
   if ((shape.kind === "cylinder" && shapeDrillPointAngle(shape) === undefined) || shape.kind === "ellipse" || shape.kind === "cone") {
-    const sides = shape.sides ?? 96;
-    const topRadiusScale =
-      shape.kind === "cone"
-        ? shape.baseRadius
-          ? (shape.topRadius ?? 0) / shape.baseRadius
-          : 0
-        : 1;
+    // The body the display mesh draws (geometryMeshForShape), corner for corner: as many sides as the mesh has, the
+    // first corner in front on +Z where THREE.CylinderGeometry puts it, and the kernel's first one on its +X.
+    const drawnSides = roundSideCount(shape.sides, width, depth);
+    if (!Number.isFinite(drawnSides)) {
+      return null;
+    }
+    // The kernel's cylinder stands along its Z: its X goes to the shape's Z, its Y to the shape's X, its Z up.
+    const align = new THREE.Matrix4().makeBasis(new THREE.Vector3(0, 0, 1), new THREE.Vector3(1, 0, 0), new THREE.Vector3(0, 1, 0));
+    if (shape.kind === "cone") {
+      // THREE.CylinderGeometry(topRadius, baseRadius), stretched along Z by depth / width. The top radius counts in
+      // millimetres, also without a base radius, which then is half the width.
+      const sides = Math.floor(drawnSides);
+      const baseRadius = shape.baseRadius ?? width / 2;
+      const topRadius = shape.topRadius ?? 0;
+      // A cone on its tip, or one the kernel has no cylinder for, takes its mesh.
+      if (sides < 3 || !(baseRadius > 0.0001) || !(topRadius >= 0)) {
+        return null;
+      }
+      return transformedPrimitiveManifold(
+        runtime.Manifold.cylinder(1, 1, topRadius / baseRadius, sides, true),
+        primitiveTransformMatrix(shape, new THREE.Vector3(baseRadius * (depth / Math.max(0.001, width)), baseRadius, height), align),
+        created,
+      );
+    }
+    // createPrismGeometry: the polygon is stretched to fill width and depth and moved to their middle
+    // (regularPolygonFootprintScale); a hexagon is wider across its corners than across its flats.
+    const sides = Math.max(3, Math.round(drawnSides));
+    const fit = regularPolygonFootprintScale(width, depth, sides);
     return transformedPrimitiveManifold(
-      runtime.Manifold.cylinder(1, 1, topRadiusScale, sides, true),
-      primitiveTransformMatrix(shape, new THREE.Vector3(width / 2, depth / 2, height), new THREE.Euler(-Math.PI / 2, 0, 0, "XYZ")),
+      runtime.Manifold.cylinder(1, 1, 1, sides, true),
+      primitiveTransformMatrix(shape, new THREE.Vector3(fit.z, fit.x, height), align.setPosition(fit.offsetX, 0, fit.offsetZ)),
       created,
     );
   }
@@ -2334,7 +2363,7 @@ async function manifoldBooleanMeshShape(selection: WorkplaneShape[], triangleLim
     }
     const hasImportedOperand = selection.some((shape) => Boolean(shape.importedMesh));
     const canUseResidualInteriorValidation =
-      !hasImportedOperand && holes.every((hole) => hole.kind === "box" && !hole.importedMesh && !hole.groupedShapes?.length && shapeCornerReliefDiameter(hole) === 0);
+      !hasImportedOperand && holes.every((hole) => hole.kind === "box" && !hole.importedMesh && !hole.groupedShapes?.length && shapeCornerReliefDiameter(hole) === 0 && !isRoundedLegacyBox(hole));
     if (canUseResidualInteriorValidation) {
       const remainingInteriorTriangles = positionsInteriorTriangleCount(positions, residualValidationShapes, true);
       if (sourceCutTriangles > 0 && remainingInteriorTriangles > Math.max(12, Math.floor(sourceCutTriangles * 0.35))) {
@@ -3189,9 +3218,13 @@ function coneRadiiForWidth(cone: WorkplaneShape, width: number): Partial<Workpla
   };
 }
 
-/** The taper and the lean of a part a group stretches by `scaleX` along its width and `scaleZ` along its depth. */
+/** The taper, the lean and a pyramid's top face of a part a group stretches by `scaleX` along its width and `scaleZ` along its depth. */
 function taperedPartPatch(part: WorkplaneShape, scaleX: number, scaleZ: number): Partial<WorkplaneShape> {
   const patch: Partial<WorkplaneShape> = {};
+  if (part.kind === "pyramid") {
+    if (part.topWidth !== undefined && part.topWidth > 0) patch.topWidth = part.topWidth * scaleX;
+    if (part.topDepth !== undefined && part.topDepth > 0) patch.topDepth = part.topDepth * scaleZ;
+  }
   if (shapeHasTaper(part)) {
     const taper = shapeTaperDimensions(part);
     patch.taperTopWidth = Math.max(MIN_SHAPE_DIMENSION, taper.topWidth * scaleX);

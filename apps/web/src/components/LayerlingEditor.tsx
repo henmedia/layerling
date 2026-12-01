@@ -16752,17 +16752,32 @@ export function LayerlingEditor({
           minZ = Math.min(minZ, z);
           maxZ = Math.max(maxZ, z);
         }
-        const width = Math.max(MIN_SHAPE_DIMENSION, mcpNumber(params.width, maxX - minX));
-        const depth = Math.max(MIN_SHAPE_DIMENSION, mcpNumber(params.depth, maxZ - minZ));
-        const height = Math.max(MIN_SHAPE_DIMENSION, mcpNumber(params.height, maxY - minY));
+        // A mesh is kept about the middle of its footprint, standing on y = 0, with the size its points have: the body
+        // then stands where the points lie, and a width, depth or height that is given stretches it. Kept as the points
+        // came, with the wanted size as its own, a mesh away from the origin lay outside its box and a given size
+        // did nothing. The points stay where they were on the plate: x, z and elevation move them from there, as before.
+        const rawWidth = Math.max(MIN_SHAPE_DIMENSION, maxX - minX);
+        const rawDepth = Math.max(MIN_SHAPE_DIMENSION, maxZ - minZ);
+        const rawHeight = Math.max(MIN_SHAPE_DIMENSION, maxY - minY);
+        const middleX = (minX + maxX) / 2;
+        const middleZ = (minZ + maxZ) / 2;
+        const centred = new Array<number>(positions.length);
+        for (let index = 0; index < positions.length; index += 3) {
+          centred[index] = positions[index] - middleX;
+          centred[index + 1] = positions[index + 1] - minY;
+          centred[index + 2] = positions[index + 2] - middleZ;
+        }
+        const width = Math.max(MIN_SHAPE_DIMENSION, mcpNumber(params.width, rawWidth));
+        const depth = Math.max(MIN_SHAPE_DIMENSION, mcpNumber(params.depth, rawDepth));
+        const height = Math.max(MIN_SHAPE_DIMENSION, mcpNumber(params.height, rawHeight));
         const shape = canonicalizeShape({
           id: createLocalId("mcp-imported-mesh"),
           name: mcpString(params.name, "Imported mesh"),
           kind: "mesh",
           color: mcpString(params.color, "#9bd7f0"),
-          x: mcpNumber(params.x, 0),
-          z: mcpNumber(params.z, 0),
-          elevation: mcpNumber(params.elevation, 0),
+          x: mcpNumber(params.x, 0) + middleX,
+          z: mcpNumber(params.z, 0) + middleZ,
+          elevation: mcpNumber(params.elevation, 0) + minY,
           size: Math.max(width, depth),
           width,
           depth,
@@ -16771,11 +16786,11 @@ export function LayerlingEditor({
           rotationX: mcpNumber(params.rotationX, 0),
           rotationZ: mcpNumber(params.rotationZ, 0),
           importedMesh: {
-            positions,
+            positions: centred,
             normals: normals.length === positions.length ? normals : undefined,
-            baseWidth: width,
-            baseDepth: depth,
-            baseHeight: height,
+            baseWidth: rawWidth,
+            baseDepth: rawDepth,
+            baseHeight: rawHeight,
             triangleCount: Math.floor(positions.length / 9),
             sourceFormat: "json",
           },

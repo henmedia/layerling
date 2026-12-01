@@ -187,8 +187,19 @@ export function createSlotGeometry({
   const isClockwise = THREE.ShapeUtils.isClockWise(triPoints);
   const faces2D = THREE.ShapeUtils.triangulateShape(triPoints, []);
 
+  // The triangles come back turning one way whichever way the outline runs (the tapered slot
+  // along z runs clockwise), so their own turn sets the winding, not the outline's. Counter-clockwise
+  // in (x, y) looks down once y is laid along z.
+  const facesArea = faces2D.reduce((sum, [a, b, c]) => {
+    const pa = contour2D[a];
+    const pb = contour2D[b];
+    const pc = contour2D[c];
+    return sum + (pb.x - pa.x) * (pc.y - pa.y) - (pb.y - pa.y) * (pc.x - pa.x);
+  }, 0);
+  const facesClockwise = facesArea < 0;
+
   faces2D.forEach(([a, b, c]) => {
-    if (isClockwise) {
+    if (facesClockwise) {
       indices.push(M + a, M + b, M + c);
       indices.push(a, c, b);
     } else {

@@ -252,7 +252,8 @@ function reconstructPrimitiveSolid(cad: OcctKernel, primitive: CadModifierPrimit
     if (![baseRadius, topRadius, height].every(Number.isFinite) || baseRadius <= 0 || topRadius < 0 || height <= 0) {
       throw new Error("The selected primitive has invalid dimensions");
     }
-    const raw = cad.makeCone(baseRadius, topRadius, height);
+    // The kernel refuses a cone of two equal radii: that one is a cylinder, standing the same way on the same base.
+    const raw = Math.abs(baseRadius - topRadius) <= 1e-5 ? cad.makeCylinder(baseRadius, height) : cad.makeCone(baseRadius, topRadius, height);
     solid = cad.transform(raw, ROTATE_Z_TO_Y);
     cad.release(raw);
   } else if (primitive.kind === "sphere") {
