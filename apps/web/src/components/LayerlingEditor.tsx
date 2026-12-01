@@ -16672,6 +16672,10 @@ export function LayerlingEditor({
             // A font of one's own passes the shape defaults by, as a text's does; it is set here, and an unknown one is refused.
             if (params.gridfinityLabelFont !== undefined) shape = { ...shape, gridfinityLabelFont: mcpGridfinityLabelFont(params.gridfinityLabelFont) };
           }
+          // A font of one's own passes the shape defaults by; it is set here, by id or by name, before the text is bent,
+          // outlined or stood on a workplane: set after them, those measured the letters of the usual font.
+          const ownFont = shape.kind === "text" && typeof params.font === "string" ? mcpTextFont(params.font) : null;
+          if (ownFont && isCustomFontId(ownFont)) shape = canonicalizeShape({ ...shape, font: ownFont });
           if (shape.kind === "text" && shape.textCurved) {
             shape = { ...shape, ...curvedTextPatch({ ...shape, textCurved: false }, { textCurved: true, textRadius: shape.textRadius, textSize: shape.textSize }) };
           }
@@ -16699,9 +16703,6 @@ export function LayerlingEditor({
           const point = placementWorkplanePoint(activeWorkplane, x, z);
           shape = canonicalizeShape({ ...shape, ...placementPatchForNewShape(shape, activeWorkplane, point, false, roof ? libraryAssetTurnX(roofAsset) : 0) });
         }
-        // A font of one's own passes the shape defaults by; it is set here, by id or by name.
-        const ownFont = shape.kind === "text" && typeof params.font === "string" ? mcpTextFont(params.font) : null;
-        if (ownFont && isCustomFontId(ownFont)) shape = canonicalizeShape({ ...shape, font: ownFont });
         const committedShape = canonicalizeShape(bakeShapeTransformIntoMesh(shape));
         // A D-Sub opening comes grouped with its two screw holes, as the editor's socket list makes it; portScrewHoles false leaves them out.
         const withScrewHoles = committedShape.kind === "port" && params.portScrewHoles !== false ? portWithScrewHolesGroup(committedShape) : null;

@@ -43,15 +43,20 @@ export function stepBodyColors(text: string): Map<string, Array<string | undefin
     return undefined;
   };
 
-  // The colour of each styled body; a STYLED_ITEM names its styles first and the item it colours last.
+  // The colour of each styled body; a STYLED_ITEM names its styles first and the item it colours last. An
+  // OVER_RIDING_STYLED_ITEM (ISO 10303-46) names the style it replaces after the item: read as a plain one, that style
+  // was taken for the item, and the colour set over a body's own was lost. It comes second, so it wins.
   const itemColors = new Map<number, string>();
-  for (const [, body] of [...byKind("STYLED_ITEM"), ...byKind("OVER_RIDING_STYLED_ITEM")]) {
+  const applyStyled = (body: string, afterItem: number) => {
     const ids = references(body);
-    const item = ids[ids.length - 1];
-    if (!BODY_ITEMS.test(entities.get(item) ?? "")) continue;
-    const color = ids.slice(0, -1).map((id) => colorOf(id)).find(Boolean);
+    if (ids.length <= afterItem) return;
+    const item = ids[ids.length - 1 - afterItem];
+    if (!BODY_ITEMS.test(entities.get(item) ?? "")) return;
+    const color = ids.slice(0, ids.length - 1 - afterItem).map((id) => colorOf(id)).find(Boolean);
     if (color) itemColors.set(item, color);
-  }
+  };
+  for (const [, body] of byKind("STYLED_ITEM")) applyStyled(body, 0);
+  for (const [, body] of byKind("OVER_RIDING_STYLED_ITEM")) applyStyled(body, 1);
   const result = new Map<string, Array<string | undefined>>();
   if (!itemColors.size) return result;
 
