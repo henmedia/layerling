@@ -186,9 +186,15 @@ describe("an imported mesh under a sketch is shown as it is seen from above (Dis
     expect(footprint?.fillD).toBe(footprint?.outlineD);
   });
 
-  it("keeps the face it stands on for a mesh the kernel does not take as closed", () => {
-    // One triangle of the cap's top left out: open, so no outline from above; the stem's bottom, as before.
+  it("shows a mesh with a small opening from above all the same, the opening capped (#791)", () => {
+    // One triangle of the cap's top left out.
     const open = [...box(-1, 1, 0, 5, -1, 1), ...box(-5, 5, 5, 7, -5, 5).slice(0, -9)];
+    expect(extent(importedMeshFootprint(imported(open))?.outlineD ?? null)).toEqual([15, 25, 5, 15]);
+  });
+
+  it("keeps the face it stands on for a mesh the kernel does not take as closed", () => {
+    // Half of the cap's triangles left out: open beyond a cap, so no outline from above; the stem's bottom, as before.
+    const open = [...box(-1, 1, 0, 5, -1, 1), ...box(-5, 5, 5, 7, -5, 5).slice(0, 54)];
     expect(extent(importedMeshFootprint(imported(open))?.outlineD ?? null)).toEqual([19, 21, 9, 11]);
   });
 });
