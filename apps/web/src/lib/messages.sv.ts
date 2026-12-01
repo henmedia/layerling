@@ -1070,6 +1070,7 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "lid.error.needsBody": "Markera kroppen du vill göra ett lock till först.",
   "lid.error.notClosed": "Kroppen är inte sluten, så inget lock kan göras till den. Slut eller reparera den först.",
   "lid.error.notOpen": "Kroppen har ingen öppning upptill. Gröp ur den med ovansidan öppen först, eller gör ett platt lock.",
+  "lid.error.sideOpen": "En sida av kroppen är öppen, så kanten går inte hela vägen runt, och det behöver ett lock. För ett lock gröper du ur kroppen med bara ovansidan öppen. För en låda öppnar du även den sidan och slår på ”{tray}” under {hollow}.",
   "lid.error.rimNotLevel": "Överkanten lutar. Ett lock kräver en vågrät överkant. För ett lock som följer lutningen: gröp ur kroppen med Sluten och använd Dela med ett lutat plan där locket ska delas av.",
   "lid.error.tooSmall": "Öppningen är för liten för en läpp med detta spelrum. Välj ett mindre spelrum eller ett platt lock.",
   "lid.error.tooShallow": "Läppen eller kanten når djupare än vad kroppen är hög. Gör den kortare.",

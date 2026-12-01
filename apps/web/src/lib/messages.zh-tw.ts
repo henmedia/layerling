@@ -955,6 +955,7 @@ export const MESSAGES_ZH_TW: Partial<Record<MessageKey, string>> = {
   "lid.error.needsBody": "請先選取要為其做蓋子的實體。",
   "lid.error.notClosed": "實體不是封閉的，無法為它做蓋子。請先封閉或修復它。",
   "lid.error.notOpen": "實體頂部沒有開口。請先把它挖空並讓頂部開口，或者做一個平蓋。",
+  "lid.error.sideOpen": "實體有一個側面是開口的，因此邊緣沒有圍成一整圈，而蓋子需要完整的邊緣。要做蓋子，挖空時只讓頂部開口。要做抽屜，請同時讓該側面開口，並在「{hollow}」中開啟「{tray}」。",
   "lid.error.rimNotLevel": "邊緣是傾斜的。蓋子需要水平的邊緣。若要蓋子順著斜面，請用「封閉（內部空腔）」挖空實體，再用「分割」在蓋子應分開的位置沿傾斜平面切開。",
   "lid.error.tooSmall": "開口太小，這個間隙下放不下唇緣。請減小間隙或改用平蓋。",
   "lid.error.tooShallow": "唇緣或扣緣伸入的深度超過了實體的高度。請把它做短一些。",

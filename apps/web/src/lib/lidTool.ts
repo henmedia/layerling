@@ -832,6 +832,10 @@ const PIN_SPACING = 5;
 const LID_SPACING = 10;
 /** An opening smaller than this, in mm², is no opening: the body is closed at the top. */
 const MIN_OPENING_AREA = 1;
+/** For a rim open at a side (`rimOpenAtSide`): the most of its convex hull it covers. */
+const OPEN_SIDE_SHARE = 0.7;
+/** And how thick its walls are at most: twice this share of the smaller side of that hull. */
+const OPEN_SIDE_WALL_SHARE = 0.2;
 
 function finiteNumber(value: unknown) {
   if (value === undefined || value === null || value === "") return null;
@@ -1695,7 +1699,7 @@ export function lidThicknessForCornerScrews(options: Pick<LidOptions, "cornerScr
 export type LidError =
   | { code: "cornerScrewsNoRoom" | "cornerScrewsMagnets" | "cornerScrewsHinge" }
   | { code: "cornerScrewsThinLid"; thickness: number }
-  | { code: "notClosed" | "notOpen" | "rimNotLevel" | "tooSmall" | "tooShallow" | "empty" | "magnetsNoRoom" | "hingeLidType" | "hingeNoBack" | "hingeTooLow" | "hingeStyleStraight" | "hingeStyleMagnets" | "pivotNoSides" }
+  | { code: "notClosed" | "notOpen" | "sideOpen" | "rimNotLevel" | "tooSmall" | "tooShallow" | "empty" | "magnetsNoRoom" | "hingeLidType" | "hingeNoBack" | "hingeTooLow" | "hingeStyleStraight" | "hingeStyleMagnets" | "pivotNoSides" }
   | { code: "endPlugsFlush" | "endPlugsShort" }
   | { code: "stackTopType" | "stackTopExtras" }
   | { code: "clickBumpsNoLip" | "clickBumpsNoRoom" | "handlePivot" | "handleSideShort" | "handleNotchNoRoom" }
@@ -3568,6 +3572,20 @@ function rimSlopes(runtime: ManifoldToplevel, up: ManifoldSolid, bottom: number,
   return false;
 }
 
+/**
+ * A rim with no opening that is the walls of a body open at a side (#2287), as a box hollowed with its top and front
+ * open has: it covers clearly less than its convex hull (under OPEN_SIDE_SHARE of it), and nothing of it is left once
+ * it is taken in by OPEN_SIDE_WALL_SHARE of the hull's smaller side, so it is all walls. A solid top that only has a
+ * notch or a step keeps something, and a solid one fills its hull.
+ */
+function rimOpenAtSide(rim: CrossSection, created: { delete?: () => void }[]) {
+  const hull = keep(created, rim.hull());
+  if (rim.area() >= OPEN_SIDE_SHARE * hull.area()) return false;
+  const { min, max } = hull.bounds();
+  const walls = OPEN_SIDE_WALL_SHARE * Math.min(max[0] - min[0], max[1] - min[1]);
+  return keep(created, rim.offset(-walls, "Miter")).area() < MIN_OPENING_AREA;
+}
+
 /** `lidForSolid` for a body as it stands: a box's sides run across and front to back. */
 function lidForStandingSolid(runtime: ManifoldToplevel, body: ManifoldSolid, given: LidOptions): LidResult {
   const created: { delete?: () => void }[] = [];
@@ -3597,7 +3615,8 @@ function lidForStandingSolid(runtime: ManifoldToplevel, body: ManifoldSolid, giv
     const standardCap = options.type === "screw" && options.threadStandard !== "own";
     if (options.type !== "flat" && !hasOpening && !standardCap) {
       // Open lower down, under a rim that slopes (a top cut off at an angle, Discussion #1544): a lid follows a level rim.
-      return { error: { code: rimSlopes(runtime, up, box.min[2], height, outline.area(), created) ? "rimNotLevel" : "notOpen" } };
+      if (rimSlopes(runtime, up, box.min[2], height, outline.area(), created)) return { error: { code: "rimNotLevel" } };
+      return { error: { code: rimOpenAtSide(outline, created) ? "sideOpen" : "notOpen" } };
     }
     // A screw lid's rim and a screw-in lid's plug reach down as far as their thread does, a bayonet's by its own depth, not by `depth`; a slide-in lid has neither lip nor rim.
     if (options.type !== "flat" && options.type !== "screw" && options.type !== "screwIn" && options.type !== "bayonet" && options.type !== "slide" && options.depth >= height) return { error: { code: "tooShallow" } };
@@ -5038,6 +5057,8 @@ export function lidErrorMessage(error: LidError) {
       return t("lid.error.notClosed");
     case "notOpen":
       return t("lid.error.notOpen");
+    case "sideOpen":
+      return t("lid.error.sideOpen", { hollow: t("editor.tool.hollow"), tray: t("shell.tray") });
     case "rimNotLevel":
       return t("lid.error.rimNotLevel");
     case "tooSmall":

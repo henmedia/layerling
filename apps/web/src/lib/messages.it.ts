@@ -1068,6 +1068,7 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "lid.error.needsBody": "Seleziona prima il corpo per cui creare il coperchio.",
   "lid.error.notClosed": "Il corpo non è chiuso e non è possibile crearne il coperchio. Chiudilo o correggilo prima di procedere.",
   "lid.error.notOpen": "Il corpo non presenta un'apertura nella parte superiore. Crealo cavo e aperto nella parte superiore oppure realizza un coperchio piatto.",
+  "lid.error.sideOpen": "Un lato del corpo è aperto, quindi il bordo non gira tutto intorno, e un coperchio ne ha bisogno. Per un coperchio, svuota il corpo con aperta solo la parte superiore. Per un cassetto, apri anche quel lato e attiva «{tray}» in {hollow}.",
   "lid.error.rimNotLevel": "Il bordo è inclinato. Un coperchio richiede un bordo orizzontale. Per un coperchio che segua l'inclinazione, svuota il corpo con «Chiuso (cavità interna)» e usa «Dividi» con un piano inclinato dove il coperchio deve staccarsi.",
   "lid.error.tooSmall": "L'apertura è troppo piccola per un bordo di inserimento con questo gioco. Riduci il gioco oppure scegli un coperchio piatto.",
   "lid.error.tooShallow": "Il bordo di inserimento o di sovrapposizione è più profondo dell'altezza del corpo. Riducine la profondità.",

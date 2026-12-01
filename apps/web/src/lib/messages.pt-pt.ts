@@ -941,6 +941,7 @@ export const MESSAGES_PT_PT: Partial<Record<MessageKey, string>> = {
   "lid.error.needsBody": "Seleciona primeiro o sólido para o qual queres criar uma tampa.",
   "lid.error.notClosed": "O sólido não está fechado, pelo que não é possível criar uma tampa. Fecha-o ou repara-o primeiro.",
   "lid.error.notOpen": "O sólido não tem uma abertura no topo. Cria primeiro uma cavidade com o topo aberto ou cria uma tampa plana.",
+  "lid.error.sideOpen": "Um lado do sólido está aberto, por isso o rebordo não dá a volta toda, e uma tampa precisa disso. Para uma tampa, cria a cavidade apenas com o topo aberto. Para uma gaveta, abre também esse lado e ativa «{tray}» em {hollow}.",
   "lid.error.tooSmall": "A abertura é demasiado pequena para um bordo interior com esta folga. Reduz a folga ou escolhe uma tampa plana.",
   "lid.error.tooShallow": "O bordo interior ou exterior é mais profundo do que a altura do sólido. Reduz a profundidade.",
   "lid.error.empty": "A tampa ficaria vazia.",

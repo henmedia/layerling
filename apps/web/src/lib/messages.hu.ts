@@ -1147,6 +1147,7 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "lid.error.needsBody": "Előbb jelöld ki a testet, amelyhez a fedél készül.",
   "lid.error.notClosed": "A test nem zárt, ezért nem készülhet hozzá fedél. Előbb zárd le vagy javítsd ki.",
   "lid.error.notOpen": "A test tetején nincs nyílás. Előbb üregeld ki nyitott tetővel, vagy készíts lapos fedelet.",
+  "lid.error.sideOpen": "A test egyik oldala nyitott, ezért a perem nem fut körbe, pedig a fedélnek erre szüksége van. Fedélhez csak nyitott tetővel üregeld ki a testet. Fiókhoz nyisd ki azt az oldalt is, és kapcsold be a(z) {hollow} alatt: „{tray}”.",
   "lid.error.rimNotLevel": "A perem lejt. A fedélhez vízszintes perem kell. A lejtést követő fedélhez üregeld ki a testet zártan, és használd a Kettévágást egy döntött síkkal ott, ahol a fedélnek le kell jönnie.",
   "lid.error.tooSmall": "A nyílás túl kicsi egy ilyen hézagú peremhez. Válassz kisebb hézagot vagy lapos fedelet.",
   "lid.error.tooShallow": "A perem mélyebbre nyúlik, mint amilyen magas a test. Legyen rövidebb.",

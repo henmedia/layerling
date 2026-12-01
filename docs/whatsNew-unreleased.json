@@ -32,5 +32,22 @@
     "guide": {
       "section": "designFolders"
     }
+  },
+  {
+    "topic": {
+      "de": "Deckel",
+      "en": "Lid"
+    },
+    "title": {
+      "de": "Offene Seite: Meldung nennt den Grund",
+      "en": "Open side: the message says why"
+    },
+    "body": {
+      "de": "Ist bei einer Kiste außer der Oberseite auch eine Seite offen, bekommt sie keinen Deckel, weil der Rand nicht rundherum läuft. Die Meldung sagt das jetzt, statt „oben keine Öffnung“.\n\nSie nennt auch, wo eine Schublade entsteht: die lose Schale unter „Aushöhlen“.",
+      "en": "A box with a side open as well as the top takes no lid, because its rim does not run all the way round. The message says so now, instead of “no opening at the top”.\n\nIt also says where a drawer is made: the loose tray under Hollow."
+    },
+    "guide": {
+      "section": "lid"
+    }
   }
 ]

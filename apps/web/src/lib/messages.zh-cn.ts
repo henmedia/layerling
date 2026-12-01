@@ -955,6 +955,7 @@ export const MESSAGES_ZH_CN: Partial<Record<MessageKey, string>> = {
   "lid.error.needsBody": "请先选择要为其做盖子的实体。",
   "lid.error.notClosed": "实体不是封闭的，无法为它做盖子。请先封闭或修复它。",
   "lid.error.notOpen": "实体顶部没有开口。请先把它挖空并让顶部开口，或者做一个平盖。",
+  "lid.error.sideOpen": "实体有一个侧面是开口的，因此边缘没有围成一整圈，而盖子需要完整的边缘。要做盖子，挖空时只让顶部开口。要做抽屉，请同时让该侧面开口，并在“{hollow}”中打开“{tray}”。",
   "lid.error.rimNotLevel": "边沿是倾斜的。盖子需要水平的边沿。若要盖子顺着斜面，请用“封闭（内腔）”挖空实体，再用“分割”在盖子应分开的位置沿倾斜平面切开。",
   "lid.error.tooSmall": "开口太小，这个间隙下放不下唇边。请减小间隙或改用平盖。",
   "lid.error.tooShallow": "唇边或扣沿伸入的深度超过了实体的高度。请把它做短一些。",

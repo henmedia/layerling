@@ -234,6 +234,7 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "lid.error.needsBody": "Vælg først det legeme, du vil lave et låg til.",
   "lid.error.notClosed": "Legemet er ikke lukket, så der kan ikke laves et låg til det. Luk eller reparér det først.",
   "lid.error.notOpen": "Legemet har ingen åbning i toppen. Udhul det med toppen åben først, eller lav et fladt låg.",
+  "lid.error.sideOpen": "En side af legemet er åben, så kanten ikke går hele vejen rundt, og det skal et låg bruge. Til et låg skal legemet udhules med kun toppen åben. Til en skuffe skal også den side være åben, og slå “{tray}” til under {hollow}.",
   "lid.error.rimNotLevel": "Kanten skråner. Et låg kræver en vandret kant. For et låg, der følger skråningen, udhul legemet som “Lukket (hulrum indeni)” og brug “Del form” med et skråt plan, hvor låget skal skilles fra.",
   "lid.error.tooSmall": "Åbningen er for lille til en læbe med dette spillerum. Tag et mindre spillerum eller et fladt låg.",
   "lid.error.tooShallow": "Læben eller kanten rækker dybere ned end legemet er højt. Lav den kortere.",

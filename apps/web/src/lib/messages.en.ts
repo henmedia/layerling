@@ -999,6 +999,7 @@ export const MESSAGES_EN = {
   "lid.error.needsBody": "Select the body to make a lid for first.",
   "lid.error.notClosed": "The body is not closed, so no lid can be made for it. Close or repair it first.",
   "lid.error.notOpen": "The body has no opening at the top. Hollow it with its top open first, or make a flat lid.",
+  "lid.error.sideOpen": "A side of the body is open, so the rim does not run all the way round, and a lid needs one that does. For a lid, hollow the body with only its top open. For a drawer, open that side as well and switch on “{tray}” under {hollow}.",
   "lid.error.rimNotLevel": "The rim slopes. A lid needs a level rim. For a lid that follows the slope, hollow the body Closed and use Split with a tilted plane where the lid should come off.",
   "lid.error.tooSmall": "The opening is too small for a lip with this gap. Take a smaller gap or a flat lid.",
   "lid.error.tooShallow": "The lip or rim reaches deeper than the body is high. Make it shorter.",

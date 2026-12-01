@@ -865,6 +865,7 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "lid.error.needsBody": "Pilih badan untuk dibuatkan penutup terlebih dahulu.",
   "lid.error.notClosed": "Badan tidak tertutup, jadi penutup tidak dapat dibuat. Tutup atau baikinya dahulu.",
   "lid.error.notOpen": "Badan tiada bukaan di bahagian atas. Ronggakkan dengan bahagian atas terbuka dahulu, atau buat penutup rata.",
+  "lid.error.sideOpen": "Satu sisi badan terbuka, jadi bibirnya tidak mengelilingi sepenuhnya, sedangkan penutup memerlukannya. Untuk penutup, ronggakkan badan dengan hanya bahagian atas terbuka. Untuk laci, buka juga sisi itu dan hidupkan “{tray}” di bawah {hollow}.",
   "lid.error.rimNotLevel": "Rim condong. Penutup memerlukan rim yang rata. Untuk penutup yang mengikuti cerun, ronggakkan badan dalam keadaan Tertutup dan gunakan Split dengan satah condong pada tempat penutup perlu dipisahkan.",
   "lid.error.tooSmall": "Bukaan terlalu kecil untuk bibir dengan kelegaan ini. Gunakan kelegaan yang lebih kecil atau penutup rata.",
   "lid.error.tooShallow": "Bibir atau rim menjulur lebih dalam daripada ketinggian badan. Pendekkan bahagian itu.",

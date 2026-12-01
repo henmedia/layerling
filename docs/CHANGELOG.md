@@ -6,6 +6,10 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+### Lid
+
+- **A box with a side open says why it takes no lid (#2287):** A lid for a box hollowed with its top and a side open used to say the body had no opening at the top, and suggested a flat lid, which came out as a U-shaped frame. The message now says that the rim does not run all the way round, how to hollow for a lid, and where a drawer is made (the loose tray under Hollow). The guide's lid section says the same.
+
 ### Start page
 
 - **A design's description shows formatted, in a box of its own (Discussion #2278):** Resting the mouse (or the keyboard focus) on a card with a description now opens a box beside the card in place of the browser's tooltip. Markdown works there (bold, lists, links, headings, tables), every typed line stays a line, a long text scrolls, and links open in a new tab. It also replaces the card's drag hint on such cards, which could show instead of the description.
