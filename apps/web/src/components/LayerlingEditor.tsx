@@ -116,7 +116,7 @@ import { buildSupportRib, normalizeSupportRib, readSupportRibSettings, supportRi
 import { StencilBridgePanel } from "./workplane/StencilBridgePanel";
 import { normalizeStencilBridgeTool, readStencilBridgeToolSettings, stencilBridgeBase, stencilBridgeBoxes, stencilBridgeLevels, stencilBridgePlan, writeStencilBridgeToolSettings, STENCIL_BRIDGE_POSITIONS, type StencilBridgePlan, type StencilBridgePosition, type StencilBridgeToolSettings } from "@/lib/stencilBridgeTool";
 import { faceToolBody } from "@/lib/faceToolBody";
-import { DEFAULT_HOLE_PATTERN, holeCenterApplies, holeCenterTakesOwnSize, holeTiltRadians, normalizeHolePattern, type HolePatternSettings } from "@/lib/holePattern";
+import { DEFAULT_HOLE_PATTERN, HOLE_PATTERN_MAX_HOLES, HOLE_PATTERN_MAX_SEED, holeCenterApplies, holeCenterTakesOwnSize, holeTiltRadians, normalizeHolePattern, type HolePatternSettings } from "@/lib/holePattern";
 import { holePatternCustomFootprint, holePatternScrewPatch, holePatternScrewSizes, holePatternShapes, isRoundWallFace, readHolePatternFace, readPerforableFace, type HolePatternFace, type HolePatternPlan, type PerforableFace } from "@/lib/holePatternShapes";
 import { honeycombReplacementParts } from "@/lib/honeycombMigration";
 import { groupNeedsThreadRecut, placeRecutGroup, threadRecutParts } from "@/lib/groupThreadRecut";
@@ -17324,7 +17324,13 @@ export function LayerlingEditor({
           if (!custom) throw new Error("perforate_face shapeId must be another object of the scene, not the body itself");
         }
         const arrangement = params.arrangement === undefined ? DEFAULT_HOLE_PATTERN.arrangement : params.arrangement;
-        if (arrangement !== "grid" && arrangement !== "staggered" && arrangement !== "perimeter" && arrangement !== "corners") throw new Error("perforate_face arrangement must be grid, staggered, perimeter or corners");
+        if (arrangement !== "grid" && arrangement !== "staggered" && arrangement !== "perimeter" && arrangement !== "corners" && arrangement !== "random") throw new Error("perforate_face arrangement must be grid, staggered, perimeter, corners or random");
+        if (arrangement === "random") {
+          // A seed or count that is quietly changed would give other holes than the ones asked for.
+          const whole = (value: unknown, max: number) => value === undefined || (typeof value === "number" && Number.isInteger(value) && value >= 1 && value <= max);
+          if (!whole(params.count, HOLE_PATTERN_MAX_HOLES)) throw new Error(`perforate_face count for arrangement random must be a whole number from 1 to ${HOLE_PATTERN_MAX_HOLES}`);
+          if (!whole(params.seed, HOLE_PATTERN_MAX_SEED)) throw new Error(`perforate_face seed must be a whole number from 1 to ${HOLE_PATTERN_MAX_SEED}`);
+        } else if (params.seed !== undefined) throw new Error("perforate_face seed needs arrangement random");
         const holeType = params.holeType === undefined ? "plain" : params.holeType;
         if (holeType !== "plain" && holeType !== "counterbore" && holeType !== "countersink") throw new Error("perforate_face holeType must be plain, counterbore or countersink");
         if (holeType !== "plain" && form !== "round") throw new Error("perforate_face holeType counterbore and countersink need form round");
@@ -17365,6 +17371,7 @@ export function LayerlingEditor({
           ...(params.headOnFarSide === true ? { headOnFarSide: true } : {}),
           ...(params.centerHole === true ? { centerHole: true, centerHoleSize: mcpOptionalNumber(params.centerHoleSize) } : {}),
           ...(arrangement === "corners" && count !== undefined ? { cornerCount: count } : {}),
+          ...(arrangement === "random" ? { randomCount: count, randomSeed: mcpOptionalNumber(params.seed) } : {}),
           ...(arrangement === "corners" && params.rack === true ? { rack: true, rackUnits: mcpOptionalNumber(params.rackUnits) } : {}),
           ...(custom ? holePatternCustomFootprint(custom) : {}),
         });
@@ -17374,7 +17381,7 @@ export function LayerlingEditor({
         // A flat face, or the round wall of a cylinder, tube or bore (#1393).
         const read = readHolePatternFace(await faceReadPositionsOffThread(target, geometryAbortRef.current?.signal), point, normal);
         if (!read.ok) throw new Error(read.reason === "curved" ? "That face is curved but not a round wall; perforate_face needs a flat face or the wall of a cylinder, tube or bore" : "perforate_face found no face there");
-        if (isRoundWallFace(read.face) && (arrangement === "perimeter" || arrangement === "corners")) throw new Error(`arrangement ${arrangement} needs a flat face; on a round wall use grid or staggered`);
+        if (isRoundWallFace(read.face) && (arrangement === "perimeter" || arrangement === "corners")) throw new Error(`arrangement ${arrangement} needs a flat face; on a round wall use grid, staggered or random`);
         if (isRoundWallFace(read.face) && holeTiltRadians(settings) !== 0) throw new Error("holeTilt needs a flat face for now; on a round wall the holes point straight at the axis");
         if (params.centerHole === true && !holeCenterApplies(settings)) throw new Error("centerHole needs arrangement perimeter or corners (not rack)");
         if (mcpOptionalNumber(params.centerHoleSize) !== undefined && params.centerHole === true && !holeCenterTakesOwnSize(settings)) throw new Error("centerHoleSize needs form round, square or hexagon without a counterbore or countersink");
@@ -17400,6 +17407,7 @@ export function LayerlingEditor({
         return {
           object: mcpShapeSummary(editableGroup),
           holes: plan.holes.length,
+          ...(arrangement === "random" ? { asked: settings.randomCount } : {}),
           settings,
           ...(plan.ring ? { ring: { length: Number(plan.ring.length.toFixed(2)), onCorners: plan.ring.onCorners } } : {}),
           ...(plan.edgeCut ? { edgeCut: { thin: plan.edgeCut.thin, wall: Number(plan.edgeCut.wall.toFixed(2)), border: plan.edgeCut.border } } : {}),

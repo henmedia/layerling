@@ -3383,6 +3383,18 @@ html[data-theme="dark"] .edge-modifier-quick-actions button.active {
   opacity: 0.8;
 }
 
+/* A random arrangement's seed with the dice beside it. */
+.hole-pattern-panel .hole-pattern-seed {
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  margin-top: 0;
+}
+
+.hole-pattern-seed button {
+  display: inline-flex;
+  align-items: center;
+}
+
 /* The top layer's colour: the label and a swatch on one line. */
 .hole-pattern-layer-color {
   display: flex;

@@ -69,8 +69,8 @@ export type CrackNetwork = {
 /** Length of a walk's step, mm. */
 const STEP = 1;
 
-/** Random numbers from a seed (mulberry32): the same seed, the same cracks. */
-function random(seed: number) {
+/** Random numbers from a seed (mulberry32): the same seed, the same numbers. */
+export function seededRandom(seed: number) {
   let a = seed >>> 0;
   return () => {
     a = (a + 0x6d2b79f5) >>> 0;
@@ -292,7 +292,7 @@ export function crackNetwork(mesh: Mesh, settings: CrackSettings, ctx: CrackCont
   const lightning = settings.style === "lightning";
   const jag = settings.jag, rough = settings.rough, branch = settings.branch;
   const hw0 = settings.width / 2;
-  const rng = random(0x9e3779b1 ^ Math.imul(settings.seed | 0, 2654435761));
+  const rng = seededRandom(0x9e3779b1 ^ Math.imul(settings.seed | 0, 2654435761));
   const allowed = ctx.allowed ?? (() => true);
   const lines: CrackLine[] = [];
   const gauss = () => {

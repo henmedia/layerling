@@ -286,6 +286,11 @@ function readRoundWall(positions: ArrayLike<number>, triangles: number[], axisFi
     slot += 1;
   }
 
+  // The world's x seen along the axis (z on a wall lying along x), as a flat face's frame runs along it too.
+  const fixed = new THREE.Vector3(1, 0, 0).projectOnPlane(axis);
+  if (fixed.lengthSq() < 1e-8) fixed.set(0, 0, 1);
+  const start = Math.atan2(fixed.dot(around), fixed.dot(reference)) * radius;
+
   const clickedAlong = clicked.clone().sub(centre).dot(axis);
   const round: RoundWall = {
     axisPoint: { x: centre.x, y: centre.y, z: centre.z },
@@ -294,7 +299,7 @@ function readRoundWall(positions: ArrayLike<number>, triangles: number[], axisFi
     reference: { x: reference.x, y: reference.y, z: reference.z },
     around: { x: around.x, y: around.y, z: around.z },
     outside,
-    outline: { radius, circumference: Math.PI * 2 * radius, closed, triangles: flatTriangles, edges },
+    outline: { radius, circumference: Math.PI * 2 * radius, closed, triangles: flatTriangles, edges, start },
     others,
   };
   const facing = outside ? reference.clone() : reference.clone().negate();

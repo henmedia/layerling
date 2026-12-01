@@ -2,7 +2,7 @@
 
 import { GuideHelpLink } from "@/components/GuideHelpLink";
 import { MovableToolPanel } from "@/components/workplane/MovableToolPanel";
-import { Check, X } from "lucide-react";
+import { Check, Dices, X } from "lucide-react";
 import { useRef } from "react";
 import { EdgeModifierSlider } from "@/components/workplane/EdgeModifierPanel";
 import { numberLocale, t } from "@/lib/i18n";
@@ -13,6 +13,7 @@ import {
   HOLE_PATTERN_MAX_EDGE_BORDER,
   HOLE_PATTERN_MAX_MARGIN,
   HOLE_PATTERN_MAX_PERIMETER_COUNT,
+  HOLE_PATTERN_MAX_SEED,
   HOLE_PATTERN_MAX_SIZE,
   HOLE_PATTERN_MAX_HOLE_ANGLE,
   HOLE_PATTERN_MAX_HOLE_TILT,
@@ -24,6 +25,8 @@ import {
   MIN_CORNER_COUNT,
   MIN_ROUND_COUNT,
   normalizeCornerCount,
+  normalizeHoleSeed,
+  normalizeRandomCount,
   normalizeRackUnits,
   RACK_HOLE_SPACING,
   RACK_PANEL_WIDTH,
@@ -58,7 +61,7 @@ import type { ScrewHoleSize } from "@/lib/screwHoleSizes";
 import type { WorkplaneWorkspaceSettings } from "@/types/layerling";
 
 const HOLE_FORMS: readonly HoleForm[] = ["round", "square", "rectangle", "hexagon", "slot", "custom"];
-const ARRANGEMENTS: readonly HoleArrangement[] = ["grid", "staggered", "perimeter"];
+const ARRANGEMENTS: readonly HoleArrangement[] = ["grid", "staggered", "perimeter", "random"];
 const HOLE_TYPES: readonly HoleType[] = ["plain", "counterbore", "countersink"];
 
 /**
@@ -123,6 +126,9 @@ export function HolePatternPanel({
   const twoSizes = settings.form === "rectangle" || settings.form === "slot";
   const head = holeHasHead(settings) ? settings.holeType as "counterbore" | "countersink" : null;
   const perimeter = settings.arrangement === "perimeter";
+  const random = settings.arrangement === "random";
+  const randomCount = normalizeRandomCount(settings.randomCount);
+  const seed = normalizeHoleSeed(settings.randomSeed);
   // Mounting holes (four in the corners) are their own part of the tool, apart from the patterns for vents and grilles.
   const mounting = settings.arrangement === "corners" && !wall;
   // Mounting holes for a 19" rack: the standard slots, so the size, head and distance do not apply.
@@ -152,6 +158,8 @@ export function HolePatternPanel({
       ? t("holePattern.tooMany", { limit: settings.allowMany ? HOLE_PATTERN_MANY_HOLES : HOLE_PATTERN_MAX_HOLES })
       : holeCount === 0
         ? t("holePattern.none")
+        : random && holeCount < randomCount
+        ? t("holePattern.randomFewer", { count: holeCount, asked: randomCount })
         : pieces
           ? t(holeCount === 1 ? "holePattern.countPieces.one" : "holePattern.countPieces.many", { count: holeCount })
           : t(holeCount === 1 ? "holePattern.count.one" : "holePattern.count.many", { count: holeCount });
@@ -172,7 +180,7 @@ export function HolePatternPanel({
   const wallNote = wall
     ? wall.closed && wall.columns
       ? t("holePattern.roundWallClosed", { diameter: millimetres(wall.diameter), columns: wall.columns, spacing: millimetres(wall.spacing ?? settings.spacing) })
-      : t("holePattern.roundWallPart", { diameter: millimetres(wall.diameter) })
+      : t(wall.closed ? "holePattern.roundWallRandom" : "holePattern.roundWallPart", { diameter: millimetres(wall.diameter) })
     : null;
   const millimetres2 = (value: number) => (Math.round(value * 10000) / 10000).toLocaleString(numberLocale(), { maximumFractionDigits: 4 });
   // What the rack's slots came to on this face, or why there are none, in a line under the choice.
@@ -436,7 +444,7 @@ export function HolePatternPanel({
         />
       )}
       {/* A rectangle or slot spaces its rows on its own (#975): narrow holes close in the row, the rows clear of each other. */}
-      {holePatternHasRowSpacing(settings.form) && !perimeter && pattern ? (
+      {holePatternHasRowSpacing(settings.form) && !perimeter && !random && pattern ? (
         <EdgeModifierSlider
           label={t("holePattern.rowSpacing")}
           value={holePatternRowSpacing(settings)}
@@ -535,6 +543,42 @@ export function HolePatternPanel({
               onChange={(value) => onChange({ perimeterStart: value })}
             />
           ) : null}
+        </>
+      ) : null}
+
+      {/* At random (Discussion #2262): how many holes, and the seed that says where; the dice draws another one. */}
+      {random ? (
+        <>
+          <EdgeModifierSlider
+            label={t("holePattern.perimeterCount")}
+            value={randomCount}
+            min={1}
+            max={HOLE_PATTERN_MAX_HOLES}
+            step={1}
+            workspace={workspace}
+            onChange={(value) => onChange({ randomCount: Math.round(value) })}
+          />
+          <div className="shell-opening-options hole-pattern-seed">
+            <EdgeModifierSlider
+              label={t("holePattern.randomSeed")}
+              value={seed}
+              min={1}
+              max={HOLE_PATTERN_MAX_SEED}
+              step={1}
+              workspace={workspace}
+              onChange={(value) => onChange({ randomSeed: Math.round(value) })}
+            />
+            <button
+              type="button"
+              aria-label={t("holePattern.randomSeedNew")}
+              title={t("holePattern.randomSeedNew")}
+              // Any seed but the one it is now.
+              onClick={() => onChange({ randomSeed: ((seed + Math.floor(Math.random() * (HOLE_PATTERN_MAX_SEED - 1))) % HOLE_PATTERN_MAX_SEED) + 1 })}
+            >
+              <Dices size={17} />
+            </button>
+          </div>
+          <p className="hole-pattern-mounting-note">{t("holePattern.randomNote")}</p>
         </>
       ) : null}
 
