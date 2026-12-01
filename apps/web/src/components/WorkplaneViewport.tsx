@@ -2870,6 +2870,9 @@ export function WorkplaneViewport({
   const onMoldOpeningPickRef = useRef(onMoldOpeningPick);
   onMoldOpeningPickRef.current = onMoldOpeningPick;
   const [splitHandleState, setSplitHandleState] = useState<"hover" | "drag" | null>(null);
+  // While the plane's arrow is dragged: where the pointer is and where the plane started, for the label that says how
+  // far it has moved (Discussion #2282).
+  const [splitDragReadout, setSplitDragReadout] = useState<{ x: number; y: number; startPosition: number } | null>(null);
   const perfRef = useRef({
     fps: 0,
     frameMs: 0,
@@ -3915,6 +3918,7 @@ export function WorkplaneViewport({
   useEffect(() => {
     if (splitActive) return;
     setSplitHandleState(null);
+    setSplitDragReadout(null);
     if (!splitDragRef.current) return;
     splitDragRef.current = null;
     if (threeRef.current) threeRef.current.controls.enabled = true;
@@ -8571,6 +8575,8 @@ export function WorkplaneViewport({
           if (position === drag.lastPosition) return;
           drag.lastPosition = position;
           onSplitPositionChangeRef.current?.(position);
+          const bounds = state.renderer.domElement.getBoundingClientRect();
+          setSplitDragReadout({ x: event.clientX - bounds.left, y: event.clientY - bounds.top, startPosition: drag.startPosition });
         } else if (event.buttons === 0) {
           const hovering = pickSplitPlaneHandle(state, event.clientX, event.clientY);
           setSplitHandleState(hovering ? "hover" : null);
@@ -9114,6 +9120,7 @@ export function WorkplaneViewport({
           event.currentTarget.releasePointerCapture(splitDrag.pointerId);
         }
         splitDragRef.current = null;
+        setSplitDragReadout(null);
         setSplitHandleState(state && pickSplitPlaneHandle(state, event.clientX, event.clientY) ? "hover" : null);
         if (state) state.controls.enabled = true;
         onInteractionActiveChange?.(false);
@@ -10779,6 +10786,11 @@ export function WorkplaneViewport({
               onCommit={commitMoveDimension}
             />
           ) : null}
+          {splitActive && splitPlane && splitDragReadout ? (
+            <div className="dimension-label split-drag-readout" style={{ left: splitDragReadout.x, top: splitDragReadout.y }}>
+              {signedLengthText(splitPlane.position - splitDragReadout.startPosition, workspace)}
+            </div>
+          ) : null}
           {!workplaneMode && !splitActive && originDimensionsEnabled && !dimensionsHidden && detail.distances && originDimensionOverlay ? (
             <OriginDimensionOverlay overlay={originDimensionOverlay} />
           ) : null}
@@ -11464,6 +11476,13 @@ function setComplexEdgeVisibility(object: THREE.Object3D, visible: boolean) {
       child.visible = visible;
     }
   });
+}
+
+/** A distance moved, with its sign and the workspace's unit: "+12.50 mm", "-0.30 mm", "0.00 mm". */
+function signedLengthText(distanceMm: number, workspace: WorkspaceSettings) {
+  const amount = formatLengthMm(Math.abs(distanceMm), workspace.accuracy);
+  const sign = Number.parseFloat(amount) === 0 && !amount.includes("/") ? "" : distanceMm < 0 ? "-" : "+";
+  return `${sign}${amount} ${lengthDisplayUnit(workspace).label}`;
 }
 
 function pickSplitPlaneHandle(state: ThreeState, clientX: number, clientY: number) {

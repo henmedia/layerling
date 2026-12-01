@@ -18,6 +18,7 @@ code still carries it - so a lower number further down is older, not newer.
 ### Split
 
 - **A distance from the picked face (Discussion #2282):** After **Pick face** the Split window shows a field **From face**, at 0: how far the plane stands from the face it was laid on. Type -25 and the plane goes 25 mm below the face, so a cut a set distance from a face needs no sums; the plane position above keeps the real height. The field goes when the plane takes another orientation or rotation. The plane position also drops the sums' last digits: a plane through a centred part reads 0.00 instead of -0.00002. Texts in 16 languages, guide chapter 5 in every language. Tests in `splitFaceOffset.test.ts`.
+- **How far the plane was dragged (Discussion #2282):** While the plane's arrow is dragged, in Split and in Stretch, a label beside the pointer shows the distance since the drag began, with its sign and in the workspace's unit.
 
 ### Guide
 

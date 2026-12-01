@@ -9155,6 +9155,14 @@ html[data-theme="dark"] .touch-multi-select {
   border-style: dashed;
 }
 
+/* How far the split plane's arrow has been dragged, beside the pointer (Discussion #2282). */
+.dimension-label.split-drag-readout {
+  transform: translate(16px, calc(-100% - 12px));
+  pointer-events: none;
+  cursor: default;
+  white-space: nowrap;
+}
+
 .move-dimension-overlay {
   position: absolute;
   inset: 0;

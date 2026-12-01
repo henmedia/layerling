@@ -18,6 +18,23 @@
   },
   {
     "topic": {
+      "de": "Teilen",
+      "en": "Split"
+    },
+    "title": {
+      "de": "Wegangabe beim Ziehen der Ebene",
+      "en": "The distance while you drag the plane"
+    },
+    "body": {
+      "de": "Ziehst du den Pfeil der Ebene, zeigt ein Schild neben dem Zeiger, wie weit du sie verschoben hast, etwa +12,50 mm. Das gilt beim Teilen und beim Strecken.",
+      "en": "When you drag the plane's arrow, a label beside the pointer shows how far you have moved it, for example +12.50 mm. This works in Split and in Stretch."
+    },
+    "guide": {
+      "section": "splitting"
+    }
+  },
+  {
+    "topic": {
       "de": "Startseite",
       "en": "Start page"
     },
