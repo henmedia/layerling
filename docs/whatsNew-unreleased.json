@@ -52,6 +52,23 @@
   },
   {
     "topic": {
+      "de": "Skizzen",
+      "en": "Sketches"
+    },
+    "title": {
+      "de": "Die Bézierkurve schon beim Ziehen",
+      "en": "The Bézier curve while you drag"
+    },
+    "body": {
+      "de": "Ziehst du beim Bézier-Werkzeug einen Punkt heraus, zeigt die Skizze die Kurve dabei jetzt als durchgezogene Linie, so wie sie nach dem Loslassen aussieht. Vorher war es eine dünne, gestrichelte Linie, die auf dem Raster kaum zu sehen war, vor allem weit herausgezoomt.",
+      "en": "When you drag out a point with the Bézier tool, the sketch now shows the curve as a solid line while you drag, just as it looks once you let go. Before, it was a thin dashed line that was hard to see on the grid, above all zoomed out."
+    },
+    "guide": {
+      "section": "sketchDrawing"
+    }
+  },
+  {
+    "topic": {
       "de": "Teilen",
       "en": "Split"
     },

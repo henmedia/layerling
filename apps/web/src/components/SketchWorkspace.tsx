@@ -3462,7 +3462,9 @@ export function SketchWorkspace({
             const d = activePoint.handleOut
               ? `M ${activePoint.x} ${activePoint.z} C ${activePoint.handleOut.x} ${activePoint.handleOut.z} ${handleIn.x} ${handleIn.z} ${end.x} ${end.z}`
               : `M ${activePoint.x} ${activePoint.z} L ${end.x} ${end.z}`;
-            return <path className="sketch-preview-line" d={d} fill="none" pointerEvents="none" />;
+            // Drawn as the finished line will be, not dashed: thin and dashed it went unseen on the grid, above all
+            // zoomed out or along an axis, and the curve seemed to appear only on letting go (Discussion #2286).
+            return <path className="sketch-preview-curve" d={d} fill="none" pointerEvents="none" />;
           })() : null}
           {activePoint && previewEnd && !typedLine && pointerAction?.kind !== "bezier" && ["line", "bezier", "smooth"].includes(tool) ? (
             <g className="sketch-segment-dimensions preview" pointerEvents="none">

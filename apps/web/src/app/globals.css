@@ -7490,6 +7490,13 @@ html[data-theme="dark"] .sketch-shape-options .unit {
   vector-effect: non-scaling-stroke;
 }
 
+/* The stretch to a Bezier point being dragged out (#2286): solid like a finished line, a little stronger. */
+.sketch-preview-curve {
+  stroke: #603c17;
+  stroke-width: 3;
+  vector-effect: non-scaling-stroke;
+}
+
 .sketch-preview-line {
   stroke: #ce7416;
   stroke-width: 2;
