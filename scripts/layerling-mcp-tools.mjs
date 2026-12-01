@@ -985,7 +985,7 @@ export const tools = [
   },
   {
     name: "layerling_push_face",
-    description: "Push a flat face of a solid body out or cut a pocket into it - the editor's Face tool. out adds a body standing on the face, in cuts a pocket reaching depth into it; inset keeps the new outline that far inside the face's edge (0 takes the whole face, so a wall gets thicker) and openings in the face grow by it; radius rounds every corner of the outline, the inner ones too, and closes a gap narrower than twice the radius. The new part is an ordinary sketch body grouped with the body (nothing is baked: Edit group and Edit sketch reach it). On the top or the bottom of a plain sketch body (one area, not grouped, mirrored, tapered, twisted or leaning, without a stroke, key ring or edge treatment) it keeps that body's own outline, exact where the CAD kernel can set it in, and keeps the inset when resized; on any other face, and on every face of an imported mesh, it follows the face's triangles. A pocket goes no deeper than the body behind the face. Name the body and a side of its own box (targetFace, snapped to the nearest real face) or give point and normal on the face yourself. A curved face is refused. One undo step.",
+    description: "Push one or several flat faces of a solid body out or cut a pocket into each - the editor's Face tool. out adds a body standing on the face, in cuts a pocket reaching depth into it; inset keeps the new outline that far inside the face's edge (0 takes the whole face, so a wall gets thicker) and openings in the face grow by it; radius rounds every corner of the outline, the inner ones too, and closes a gap narrower than twice the radius. The new part is an ordinary sketch body grouped with the body (nothing is baked: Edit group and Edit sketch reach it). On the top or the bottom of a plain sketch body (one area, not grouped, mirrored, tapered, twisted or leaning, without a stroke, key ring or edge treatment) it keeps that body's own outline, exact where the CAD kernel can set it in, and keeps the inset when resized; on any other face, and on every face of an imported mesh, it follows the face's triangles. A pocket goes no deeper than the body behind the face. Name the body and a side of its own box (targetFace, snapped to the nearest real face) or give point and normal on the face yourself. For several faces of the body give targetFaces instead: each gets its own part along its own normal with the same settings, all grouped with the body at once; a pocket then goes no deeper than the body behind the face it is thinnest behind, and where two faces pushed out meet at an edge, a notch stays along it. If one face is curved, not found, given twice or left with nothing by the inset, the answer says which and nothing changes. The answer then lists normals, and with separate the new bodies as objects. A curved face is refused. One undo step.",
     inputSchema: {
       ...editorTargetSchema,
       properties: {
@@ -994,6 +994,24 @@ export const tools = [
         targetFace: { type: "string", enum: ["bottom", "top", "left", "right", "front", "back"], description: "Side of the body's own box, taken in its current turn (default top)." },
         point: { type: "array", items: { type: "number" }, minItems: 3, maxItems: 3, description: "A point on the face, [x, y, z] in world coordinates (y up). With normal, wins over targetFace." },
         normal: { type: "array", items: { type: "number" }, minItems: 3, maxItems: 3, description: "Outward normal [x, y, z] of the face at point, in world coordinates." },
+        targetFaces: {
+          type: "array",
+          minItems: 1,
+          description: "Several faces of the body, each once: a side as in targetFace, or { point, normal } as above. Not together with targetFace, point or normal.",
+          items: {
+            anyOf: [
+              { type: "string", enum: ["bottom", "top", "left", "right", "front", "back"] },
+              {
+                type: "object",
+                required: ["point", "normal"],
+                properties: {
+                  point: { type: "array", items: { type: "number" }, minItems: 3, maxItems: 3 },
+                  normal: { type: "array", items: { type: "number" }, minItems: 3, maxItems: 3 },
+                },
+              },
+            ],
+          },
+        },
         direction: { type: "string", enum: ["out", "in"], description: "out adds material on the face (default), in cuts a pocket into it." },
         inset: { type: "number", minimum: 0, maximum: 50, description: "How far the outline stays inside the face's edge, in millimetres (default 0)." },
         radius: { type: "number", minimum: 0, maximum: 30, description: "Corner radius of the outline in millimetres (default 0)." },
