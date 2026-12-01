@@ -18740,6 +18740,7 @@ export function LayerlingEditor({
           hingeTeardrop: params.hingeTeardrop,
           hingeStyle: params.hingeStyle,
           hingeEndPlugs: params.hingeEndPlugs,
+          hingeWallFill: params.hingeWallFill,
           clickBumps: params.clickBumps,
           clickBumpHeight: params.clickBumpHeight,
           handle: params.handle,
