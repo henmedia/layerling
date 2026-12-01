@@ -335,6 +335,12 @@ Delen sticker ut över plattans kant eller är högre än vad skrivaren du har v
 
 Mer: [När något inte får plats](chapter:printing#naer-nagot-inte-far-plats)
 
+### Varför hänger hål i sidan av en utskrift ned upptill?
+
+Ett liggande hål måste överbryggas upptill, och där hänger filamentet ned. Ett hål med en spets upptill undviker det, eftersom varje lager vilar på lagret under. För ett enstaka hål lägger du till formen {{ui:shape.teardrop}}, gör den till ett hål och grupperar den med delen. För många hål öppnar du {{ui:holePattern.title}} och väljer {{ui:holePattern.form.teardrop}} under {{ui:holePattern.form}}.
+
+Mer: [Dropphål](chapter:threads-and-mechanics#dropphal)
+
 ## Om layerling
 
 ### Är layerling gratis, och får jag sälja det jag designar med det?

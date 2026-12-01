@@ -335,6 +335,12 @@ Delen stikker ud over kanten af pladen eller er højere, end den valgte printer 
 
 Mere: [Når noget ikke passer](chapter:printing#nar-noget-ikke-passer)
 
+### Hvorfor hænger huller i siden af et print foroven?
+
+Et vandret hul skal bygge bro foroven, og dér hænger filamentet ned. Et hul med en spids øverst undgår det, fordi hvert lag hviler på laget nedenunder. Til et enkelt hul tilføjer du formen {{ui:shape.teardrop}}, gør den til et hul og grupperer den med delen. Til mange huller åbner du {{ui:holePattern.title}} og vælger {{ui:holePattern.form.teardrop}} under {{ui:holePattern.form}}.
+
+Læs mere: [Dråbehul](chapter:threads-and-mechanics#drabehul)
+
 ## Om layerling
 
 ### Er layerling gratis, og må jeg sælge det, jeg designer med det?

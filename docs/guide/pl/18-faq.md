@@ -335,6 +335,12 @@ Część wystaje poza krawędź płyty albo jest wyższa, niż potrafi wydrukowa
 
 Więcej: [Gdy coś się nie mieści](chapter:printing#gdy-cos-sie-nie-miesci)
 
+### Dlaczego otwory w boku wydruku zwisają u góry?
+
+Poziomy otwór trzeba u góry przerzucić mostem i właśnie tam filament zwisa. Otwór z czubkiem u góry tego unika, bo każda warstwa leży na tej poniżej. Dla pojedynczego otworu dodaj kształt {{ui:shape.teardrop}}, zrób z niego otwór i zgrupuj z częścią. Dla wielu otworów otwórz {{ui:holePattern.title}} i w {{ui:holePattern.form}} wybierz {{ui:holePattern.form.teardrop}}.
+
+Więcej: [Otwór łezkowy](chapter:threads-and-mechanics#otwor-lezkowy)
+
 ## O layerlingu
 
 ### Czy layerling jest darmowy i czy mogę sprzedawać to, co w nim zaprojektuję?

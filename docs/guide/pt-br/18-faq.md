@@ -335,6 +335,12 @@ A peça passa da borda da mesa de impressão ou é mais alta do que a impressora
 
 Saiba mais: [Quando algo não cabe](chapter:printing#quando-algo-nao-cabe)
 
+### Por que os furos na lateral de uma impressão cedem em cima?
+
+Um furo deitado precisa de uma ponte em cima, e é ali que o filamento cede. Um furo com ponta em cima evita isso, porque cada camada se apoia na de baixo. Para um único furo, adicione a forma {{ui:shape.teardrop}}, transforme-a em furo e agrupe com a peça. Para muitos furos, abra {{ui:holePattern.title}} e escolha {{ui:holePattern.form.teardrop}} em {{ui:holePattern.form}}.
+
+Saiba mais: [Teardrop hole](chapter:threads-and-mechanics#teardrop-hole)
+
 ## Sobre o layerling
 
 ### O layerling é gratuito? Posso vender o que eu projeto com ele?

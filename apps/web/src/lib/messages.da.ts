@@ -2670,6 +2670,8 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "holePattern.form.square": "Firkantet",
   "holePattern.form.rectangle": "Rektangel",
   "holePattern.form.hexagon": "Hexagon",
+  "holePattern.form.teardrop": "Dråbe",
+  "holePattern.teardropLyingWall": "Et dråbehul kræver en plan flade eller en rund væg, der står lodret.",
   "holePattern.form.slot": "Slids",
   "holePattern.form.custom": "Egen form",
   "holePattern.customShape": "Form fra scenen",

@@ -335,6 +335,12 @@ The part sticks out over the edge of the plate or is taller than the printer you
 
 More: [When something does not fit](chapter:printing#when-something-does-not-fit)
 
+### Why do holes in the side of a print sag at the top?
+
+A hole lying level has to be bridged over its top, and the filament droops there. A hole with a point on top avoids that, because every layer rests on the one below. For a single hole, add the {{ui:shape.teardrop}} shape, make it a hole and group it with the part. For many holes, open {{ui:holePattern.title}} and choose {{ui:holePattern.form.teardrop}} as {{ui:holePattern.form}}.
+
+More: [Teardrop hole](chapter:threads-and-mechanics#teardrop-hole)
+
 ## About layerling
 
 ### Is layerling free, and may I sell what I design with it?

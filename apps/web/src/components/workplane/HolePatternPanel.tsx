@@ -60,7 +60,7 @@ import { holePatternScrewPatch, holePatternScrewSize, holePatternScrewSizes } fr
 import type { ScrewHoleSize } from "@/lib/screwHoleSizes";
 import type { WorkplaneWorkspaceSettings } from "@/types/layerling";
 
-const HOLE_FORMS: readonly HoleForm[] = ["round", "square", "rectangle", "hexagon", "slot", "custom"];
+const HOLE_FORMS: readonly HoleForm[] = ["round", "square", "rectangle", "hexagon", "teardrop", "slot", "custom"];
 const ARRANGEMENTS: readonly HoleArrangement[] = ["grid", "staggered", "perimeter", "random"];
 const HOLE_TYPES: readonly HoleType[] = ["plain", "counterbore", "countersink"];
 
@@ -110,7 +110,7 @@ export function HolePatternPanel({
   /** A hole in the middle was asked for (Discussion #1904): its place among the holes, or null where it does not fit. */
   centerHole?: { index: number | null };
   /** A round wall picked (#1393): its diameter, and round a closed one how many holes a row holds at what step. */
-  wall?: { diameter: number; closed: boolean; columns?: number; spacing?: number };
+  wall?: { diameter: number; closed: boolean; columns?: number; spacing?: number; noTeardrop?: boolean };
   /** Own shape (#1235): the other objects of the scene that can be repeated, and whether the chosen one is a hole. */
   customChoices: { id: string; name: string }[];
   customIsHole: boolean;
@@ -143,7 +143,7 @@ export function HolePatternPanel({
   const pieces = custom && !customIsHole;
   const sizeLabel = head
     ? t("prop.screwHoleShaft")
-    : settings.form === "round"
+    : settings.form === "round" || settings.form === "teardrop"
     ? t("holePattern.size.diameter")
     : settings.form === "square"
       ? t("holePattern.size.side")
@@ -154,6 +154,8 @@ export function HolePatternPanel({
     ? t("holePattern.customNone")
     : !ready
     ? t("holePattern.step.pick")
+    : wall?.noTeardrop
+      ? t("holePattern.teardropLyingWall")
     : tooMany
       ? t("holePattern.tooMany", { limit: settings.allowMany ? HOLE_PATTERN_MANY_HOLES : HOLE_PATTERN_MAX_HOLES })
       : holeCount === 0

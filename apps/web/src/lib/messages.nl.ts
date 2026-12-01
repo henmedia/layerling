@@ -1983,6 +1983,8 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "holePattern.form.square": "Vierkant",
   "holePattern.form.rectangle": "Rechthoek",
   "holePattern.form.hexagon": "Zeshoek",
+  "holePattern.form.teardrop": "Druppel",
+  "holePattern.teardropLyingWall": "Een druppel heeft een vlak vlak of een rechtopstaande ronde wand nodig.",
   "holePattern.form.slot": "Sleuf",
   "holePattern.form.custom": "Eigen vorm",
   "holePattern.customShape": "Vorm uit de scène",

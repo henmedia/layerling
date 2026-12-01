@@ -1984,6 +1984,8 @@ export const MESSAGES_EN = {
   "holePattern.form.square": "Square",
   "holePattern.form.rectangle": "Rectangle",
   "holePattern.form.hexagon": "Hexagon",
+  "holePattern.form.teardrop": "Teardrop",
+  "holePattern.teardropLyingWall": "A teardrop needs a flat face or a round wall that stands upright.",
   "holePattern.form.slot": "Slot",
   "holePattern.form.custom": "Own shape",
   "holePattern.customShape": "Shape from the scene",

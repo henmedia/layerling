@@ -1,6 +1,23 @@
 [
   {
     "topic": {
+      "de": "Lochmuster",
+      "en": "Hole pattern"
+    },
+    "title": {
+      "de": "Tropfen als Lochform",
+      "en": "A teardrop as hole form"
+    },
+    "body": {
+      "de": "Seitliche Löcher hängen beim Drucken oben gern durch. Das Lochmuster macht jetzt auch Tropfen: runde Löcher mit einer Spitze oben, die ohne Stützen drucken.\n\nDie Spitze zeigt auf stehenden und schrägen Flächen sowie auf aufrecht stehenden runden Wänden nach oben.",
+      "en": "Holes in the side of a print tend to sag at the top. The hole pattern now makes teardrops too: round holes with a point on top that print without support.\n\nThe point goes up on standing and sloped faces and round walls that stand upright."
+    },
+    "guide": {
+      "section": "holePattern"
+    }
+  },
+  {
+    "topic": {
       "de": "Startseite",
       "en": "Start page"
     },

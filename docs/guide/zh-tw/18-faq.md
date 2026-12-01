@@ -335,6 +335,12 @@ STL、OBJ 和 3MF 只帶來三角形，而邊緣工具只能處理最多 4,000 �
 
 更多：[零件放不下時](chapter:printing#when-something-does-not-fit)
 
+### 為什麼列印件側面的孔頂部會下垂？
+
+水平的孔在頂部需要架橋，線材會在那裡下垂。頂部帶尖角的孔可以避免這點，因為每一層都落在下面一層上。單一個孔：加入{{ui:shape.teardrop}}形狀，設為孔並與零件組成群組。多個孔：開啟{{ui:holePattern.title}}，在{{ui:holePattern.form}}中選擇{{ui:holePattern.form.teardrop}}。
+
+更多：[淚滴孔](chapter:threads-and-mechanics#teardrop-hole)
+
 ## 關於 layerling
 
 ### layerling 免費嗎？我可以販售用它設計的東西嗎？

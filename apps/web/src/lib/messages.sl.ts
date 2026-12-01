@@ -5567,6 +5567,8 @@ export const MESSAGES_SL: Partial<Record<MessageKey, string>> = {
   "holePattern.form.square": "Kvadratna",
   "holePattern.form.rectangle": "Pravokotna",
   "holePattern.form.hexagon": "Šesterokotna",
+  "holePattern.form.teardrop": "Solza",
+  "holePattern.teardropLyingWall": "Solzasta luknja potrebuje ravno ploskev ali pokončno okroglo steno.",
   "holePattern.form.slot": "Zareza",
   "holePattern.form.custom": "Lastna oblika",
   "holePattern.customShape": "Oblika iz scene",

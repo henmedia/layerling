@@ -335,6 +335,12 @@ Das Teil ragt über den Rand der Platte oder ist höher, als der gewählte Druck
 
 Mehr dazu: [Wenn etwas nicht passt](chapter:drucken#wenn-etwas-nicht-passt)
 
+### Warum hängen seitliche Löcher beim Drucken oben durch?
+
+Ein waagerecht liegendes Loch muss oben überbrückt werden, und dort hängt das Filament durch. Ein Loch mit einer Spitze oben vermeidet das, weil jede Schicht auf der darunter liegt. Für ein einzelnes Loch fügst du die Form {{ui:shape.teardrop}} hinzu, machst sie zur Aussparung und gruppierst sie mit dem Teil. Für viele Löcher öffnest du {{ui:holePattern.title}} und wählst bei {{ui:holePattern.form}} den Eintrag {{ui:holePattern.form.teardrop}}.
+
+Mehr dazu: [Tropfenbohrung](chapter:gewinde-und-mechanik#tropfenbohrung)
+
 ## Rund um layerling
 
 ### Ist layerling kostenlos, und darf ich verkaufen, was ich damit entwerfe?

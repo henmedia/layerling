@@ -1973,6 +1973,8 @@ export const MESSAGES_FR: Partial<Record<MessageKey, string>> = {
   "holePattern.form.square": "Carré",
   "holePattern.form.rectangle": "Rectangulaire",
   "holePattern.form.hexagon": "Hexagone",
+  "holePattern.form.teardrop": "Goutte",
+  "holePattern.teardropLyingWall": "Une goutte demande une face plane ou une paroi ronde dressée à la verticale.",
   "holePattern.form.slot": "Fente",
   "holePattern.form.custom": "Forme personnalisée",
   "holePattern.customShape": "Forme de la scène",

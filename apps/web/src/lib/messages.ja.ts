@@ -1879,6 +1879,8 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "holePattern.form.square": "正方形",
   "holePattern.form.rectangle": "長方形",
   "holePattern.form.hexagon": "六角形",
+  "holePattern.form.teardrop": "しずく型",
+  "holePattern.teardropLyingWall": "しずく型には、平らな面か、まっすぐ立った円い壁が必要です。",
   "holePattern.form.slot": "長穴",
   "holePattern.form.custom": "自分の形",
   "holePattern.customShape": "シーンの中の形",

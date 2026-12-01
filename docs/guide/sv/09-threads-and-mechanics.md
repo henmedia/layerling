@@ -242,7 +242,7 @@ Rak och rund lättring är exakta kroppar, så deras kanter kan fasas och avrund
 
 Ett hål som ligger på sidan får en brygga tvärs över sin topp vid utskrift, och bryggan hänger ned. {{ui:shape.teardrop}} har därför en spets upptill: varje lager vilar på lagret under, och hålet blir tillräckligt runt utan stöd. Ställ in {{ui:prop.teardropDiameter}} till hålets storlek, omkring 3,4 mm för en M3-skruv, och {{ui:prop.teardropLength}} tillräckligt lång för att nå genom delen. {{ui:prop.teardropTipAngle}} är 90°, så att flankerna möts i 45°. De flesta skrivare klarar det rent; en flackare spets kräver mer höjd, en spetsigare sparar höjd.
 
-Gör dropphålet till ett hål och gruppera det med delen. Dess längd löper i djupled och spetsen pekar uppåt. För ett hål åt andra hållet vrider du det 90° kring lodaxeln.
+Gör dropphålet till ett hål och gruppera det med delen. Dess längd löper i djupled och spetsen pekar uppåt. För ett hål åt andra hållet vrider du det 90° kring lodaxeln. För många hål på en gång har {{ui:holePattern.title}} hålformen {{ui:holePattern.form.teardrop}}.
 
 Ett **gängat hål** på sidan hänger ned upptill på samma sätt. Ge det ett eget dropphål: lägg till ett {{ui:shape.teardrop}}-hål vars {{ui:prop.teardropDiameter}} är gängans kärndiameter, alltså den diameter som gängtopparna lämnar fri (cirka 8,4 mm för M10), lika långt som det gängade hålet, och markera båda. Klicka på {{ui:editor.tool.align}} och rikta in dem centrerade mot varandra – dropphålets mitt är mitten av dess runda del, inte dess omslutande låda med spetsen, så de två cirklarna hamnar på varandra – och gruppera båda med delen. Gängan skärs ut som vanligt och spetsen öppnar hålets ovansida så att det skrivs ut utan stöd.
 

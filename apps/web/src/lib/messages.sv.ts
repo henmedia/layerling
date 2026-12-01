@@ -2055,6 +2055,8 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "holePattern.form.square": "Kvadrat",
   "holePattern.form.rectangle": "Rektangel",
   "holePattern.form.hexagon": "Sexhörning",
+  "holePattern.form.teardrop": "Droppe",
+  "holePattern.teardropLyingWall": "Ett dropphål kräver en plan yta eller en rund vägg som står upprätt.",
   "holePattern.form.slot": "Spår",
   "holePattern.form.custom": "Egen form",
   "holePattern.customShape": "Form från scenen",

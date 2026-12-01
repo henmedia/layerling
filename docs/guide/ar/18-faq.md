@@ -335,6 +335,12 @@ Chrome وEdge وFirefox وSafari، على كمبيوتر أو جهاز لوحي 
 
 للمزيد: [عندما لا يتسع شيء ما](chapter:printing#when-something-does-not-fit)
 
+### لماذا تتدلى الثقوب الجانبية من أعلى عند الطباعة؟
+
+يجب جسر الثقب الأفقي من أعلى، وهناك يتدلى الخيط. الثقب ذو الرأس المدبب في الأعلى يتجنب ذلك لأن كل طبقة تستند إلى التي تحتها. لثقب واحد أضف الشكل {{ui:shape.teardrop}} واجعله تجويفًا وجمّعه مع القطعة. ولثقوب كثيرة افتح {{ui:holePattern.title}} واختر {{ui:holePattern.form.teardrop}} في {{ui:holePattern.form}}.
+
+للمزيد: [الثقب الدمعي](chapter:threads-and-mechanics#teardrop-hole)
+
 ## حول layerling
 
 ### هل layerling مجاني، وهل يجوز لي بيع ما أصممه به؟

@@ -242,7 +242,7 @@ Ravno in okroglo narebričenje sta natančni telesi, njuni robovi se lahko posna
 
 Luknja, ki leži vodoravno v delu, dobi pri tiskanju zgoraj most, ta pa se povesi. {{ui:shape.teardrop}} ima zato zgoraj konico: vsaka plast leži na spodnji in luknja je brez podpor dovolj okrogla. Nastavi {{ui:prop.teardropDiameter}} na mero luknje, na primer 3,4 mm za vijak M3, in {{ui:prop.teardropLength}} tako dolgo, da gre skozi del. {{ui:prop.teardropTipAngle}} je nastavljen na 90°, boki torej tečejo skupaj pod 45°. To se na večini tiskalnikov natisne čisto; ploščatejše konice potrebujejo več višine, strmejše jo prihranijo.
 
-Kapljično izvrtino naredi za luknjo in jo združi v skupino z delom. Z dolžino leži v smeri globine, konica kaže navzgor. Za luknjo v drugi smeri jo zavrtiš za 90° okoli navpične osi.
+Kapljično izvrtino naredi za luknjo in jo združi v skupino z delom. Z dolžino leži v smeri globine, konica kaže navzgor. Za luknjo v drugi smeri jo zavrtiš za 90° okoli navpične osi. Za veliko lukenj naenkrat ima {{ui:holePattern.title}} obliko luknje {{ui:holePattern.form.teardrop}}.
 
 **Navojna luknja** na boku se zgoraj povesi na enak način. Daj ji lastno kapljico: dodaj luknjo {{ui:shape.teardrop}}, katere {{ui:prop.teardropDiameter}} je jedro navoja, premer, ki ga zobci pustijo prostega (za M10 približno 8,4 mm), z enako dolžino kot navojna luknja, in izberi obe. Klikni {{ui:editor.tool.align}} in ju poravnaj po sredini – sredina kapljice je sredina njenega okroglega dela, ne njenega okvirja s konico, zato se krožnici prekrivata – ter obe skupaj z delom združi v skupino. Navoj se izreže kot običajno, konica pa odpre vrh luknje, zato se natisne brez podpor.
 

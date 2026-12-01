@@ -242,7 +242,7 @@ Radełko proste i okrągłe to dokładne bryły, więc ich krawędzie można ła
 
 Otwór leżący na boku dostaje przy druku most nad górą, a most opada. Dlatego {{ui:shape.teardrop}} ma na górze szpic: każda warstwa opiera się na poprzedniej, a otwór wychodzi wystarczająco okrągły bez podpór. Ustaw {{ui:prop.teardropDiameter}} na rozmiar otworu, około 3,4 mm dla śruby M3, a {{ui:prop.teardropLength}} tak długą, żeby przechodziła przez część. {{ui:prop.teardropTipAngle}} wynosi 90°, więc boki spotykają się pod kątem 45°. Większość drukarek radzi sobie z tym czysto. Bardziej płaski szpic potrzebuje więcej wysokości, bardziej stromy ją oszczędza.
 
-Zmień otwór łezkowy w otwór i zgrupuj go z częścią. Jego długość biegnie wzdłuż głębokości, a szpic wskazuje w górę. Do otworu w drugim kierunku obróć go o 90° wokół osi pionowej.
+Zmień otwór łezkowy w otwór i zgrupuj go z częścią. Jego długość biegnie wzdłuż głębokości, a szpic wskazuje w górę. Do otworu w drugim kierunku obróć go o 90° wokół osi pionowej. Do wielu otworów naraz {{ui:holePattern.title}} ma kształt otworu {{ui:holePattern.form.teardrop}}.
 
 **Otwór gwintowany** na boku opada u góry w ten sam sposób. Daj mu własną łezkę: dodaj otwór {{ui:shape.teardrop}}, którego {{ui:prop.teardropDiameter}} to rdzeń gwintu, czyli średnica, którą zostawiają wolną jego zwoje (około 8,4 mm dla M10), o tej samej długości co otwór gwintowany, i zaznacz oba. Kliknij {{ui:editor.tool.align}} i ustaw je w jednej linii na środku. Środek otworu łezkowego to środek jego okrągłej części, a nie prostopadłościanu otaczającego razem ze szpicem, więc oba okręgi leżą na sobie. Zgrupuj oba z częścią. Gwint zostaje wycięty jak zwykle, a szpic otwiera górę otworu, więc drukuje się on bez podpór.
 

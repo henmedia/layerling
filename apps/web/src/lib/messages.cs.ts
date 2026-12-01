@@ -2139,6 +2139,8 @@ export const MESSAGES_CS: Record<MessageKey, string> = {
   "holePattern.form.square": "Čtvercový",
   "holePattern.form.rectangle": "Obdélníkový",
   "holePattern.form.hexagon": "Šestiúhelníkový",
+  "holePattern.form.teardrop": "Kapka",
+  "holePattern.teardropLyingWall": "Kapkovitý otvor potřebuje rovnou plochu nebo kulatou stěnu, která stojí svisle.",
   "holePattern.form.slot": "Podlouhlý",
   "holePattern.form.custom": "Vlastní tvar",
   "holePattern.customShape": "Tvar ze scény",

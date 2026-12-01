@@ -147,7 +147,7 @@ summary: 选择形状、在对象列表中查找它们、对齐、镜像、旋�
 
 1. 单击实体的一个平面。你单击处周围的整个平面都算数，而不只是指针下的三角形。圆柱、圆管或孔的圆形侧壁也可以，见下文；其他曲面不行：会给出提示，请改选一个平面。在分组或捆绑上，面会跨越相接的部件延续，就像在一个实体上一样；在捆绑上则仅当其中没有孔时如此。工具打开后不久，各部件会被合并；在此之前，指针下只有一个部件的面会亮起，单击会等待合并完成。在含有文字的分组或捆绑上，只有一个部件的面会亮起，单击会合并各部件。
 2. 在窗口中设置孔的外观和排布：
-   - **{{ui:holePattern.form}}：** {{ui:holePattern.form.round}}、{{ui:holePattern.form.square}}、{{ui:holePattern.form.rectangle}}、{{ui:holePattern.form.hexagon}} 或 {{ui:holePattern.form.slot}}。
+   - **{{ui:holePattern.form}}：** {{ui:holePattern.form.round}}、{{ui:holePattern.form.square}}、{{ui:holePattern.form.rectangle}}、{{ui:holePattern.form.hexagon}}、{{ui:holePattern.form.teardrop}} 或 {{ui:holePattern.form.slot}}。{{ui:holePattern.form.teardrop}}是顶部带尖角的圆孔，让竖直壁面上的孔无需支撑即可打印：尺寸为圆形部分的直径，尖角高度约为其 1.21 倍。尖角始终朝上，不能旋转或倾斜。圆形壁面必须竖直放置；在水平面上没有“上方”，所有孔朝向相同。
    - **大小：** 圆孔用 {{ui:holePattern.size.diameter}}，方孔用 {{ui:holePattern.size.side}}，矩形和槽孔用 {{ui:holePattern.size.width}} 与 {{ui:holePattern.size.height}}。六边形的大小是 {{ui:holePattern.size.corners}}。
    - **{{ui:holePattern.holeAngle}}：** {{ui:holePattern.form.square}}, {{ui:holePattern.form.rectangle}}, {{ui:holePattern.form.hexagon}}, {{ui:holePattern.form.slot}}（正方形转 45 度即为菱形）：把每个孔在面内转过这么多度，面向该面看为逆时针，范围 -90 到 90。行保持笔直；如果转过的孔彼此太近（斜向也算），layerling 会加大间距和行距，让孔之间留有壁。
    - **{{ui:holePattern.holeTilt}}：** 仅限平面，不能与沉头孔、埋头孔或自定形状同用：让每个孔斜穿墙壁，范围 -60 到 60 度。在竖立的墙上，正值让孔的内端更高，雨水会流回外面。尺寸仍是孔本身的截面，所以在面上看起来略长；每个孔的两端都保持边距。只有当壁厚乘以 sin(角度) 不小于孔的高度时，倾斜才能挡住看向内部的视线，因此需要用低矮的槽孔或更厚的墙。

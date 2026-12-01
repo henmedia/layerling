@@ -335,6 +335,12 @@ La pieza sobresale del borde de la placa o es más alta de lo que puede construi
 
 Más información: [Cuando algo no cabe](chapter:printing#cuando-algo-no-cabe)
 
+### ¿Por qué se descuelgan por arriba los agujeros laterales al imprimir?
+
+Un agujero tumbado tiene que puentearse por arriba, y ahí el filamento se descuelga. Un agujero con punta arriba lo evita, porque cada capa se apoya en la de abajo. Para un solo agujero, añade la forma {{ui:shape.teardrop}}, conviértela en agujero y agrúpala con la pieza. Para muchos, abre {{ui:holePattern.title}} y elige {{ui:holePattern.form.teardrop}} en {{ui:holePattern.form}}.
+
+Más información: [Orificio en lágrima](chapter:threads-and-mechanics#orificio-en-lagrima)
+
 ## Sobre layerling
 
 ### ¿Es gratis layerling? ¿Puedo vender lo que diseño con él?

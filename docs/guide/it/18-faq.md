@@ -335,6 +335,12 @@ Il pezzo sporge dal bordo del piatto o è più alto di quanto possa costruire la
 
 Per saperne di più: [Se qualcosa non entra](chapter:printing#se-qualcosa-non-entra)
 
+### Perché i fori sul fianco di un pezzo cedono in alto durante la stampa?
+
+Un foro orizzontale va coperto a ponte in alto, e lì il filamento cede. Un foro con la punta in alto lo evita, perché ogni strato poggia su quello sotto. Per un solo foro aggiungi la forma {{ui:shape.teardrop}}, trasformala in foro e raggruppala con il pezzo. Per molti fori apri {{ui:holePattern.title}} e scegli {{ui:holePattern.form.teardrop}} in {{ui:holePattern.form}}.
+
+Per saperne di più: [Foro teardrop](chapter:threads-and-mechanics#foro-teardrop)
+
 ## Informazioni su layerling
 
 ### layerling è gratuito? Posso vendere quello che progetto con layerling?

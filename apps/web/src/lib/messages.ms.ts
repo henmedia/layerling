@@ -1719,6 +1719,8 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "holePattern.form.square": "Segi empat sama",
   "holePattern.form.rectangle": "Segi empat tepat",
   "holePattern.form.hexagon": "Segi enam",
+  "holePattern.form.teardrop": "Titisan",
+  "holePattern.teardropLyingWall": "Bentuk titisan memerlukan muka rata atau dinding bulat yang berdiri tegak.",
   "holePattern.form.slot": "Slot",
   "holePattern.form.custom": "Bentuk sendiri",
   "holePattern.customShape": "Bentuk daripada adegan",

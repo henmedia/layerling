@@ -335,6 +335,12 @@ Az alkatrész túlnyúlik a tárgyasztal szélén, vagy magasabb, mint amit a ki
 
 Bővebben: [Ha valami nem fér el](chapter:printing#ha-valami-nem-fer-el)
 
+### Miért lóg be felül a nyomat oldalán lévő lyuk?
+
+A vízszintes lyukat felül át kell hidalni, és ott a filament belóg. A felül csúcsos lyuk ezt elkerüli, mert minden réteg az alatta lévőn nyugszik. Egyetlen lyukhoz add hozzá a(z) {{ui:shape.teardrop}} alakzatot, tedd kivágássá, és csoportosítsd az alkatrésszel. Sok lyukhoz nyisd meg a(z) {{ui:holePattern.title}} eszközt, és a(z) {{ui:holePattern.form}} alatt válaszd a(z) {{ui:holePattern.form.teardrop}} elemet.
+
+Bővebben: [Csepp alakú lyuk](chapter:threads-and-mechanics#csepp-alaku-lyuk)
+
 ## A layerlingről
 
 ### Ingyenes a layerling, és eladhatom, amit benne tervezek?

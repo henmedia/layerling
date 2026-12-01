@@ -1939,6 +1939,8 @@ export const MESSAGES_ZH_TW: Partial<Record<MessageKey, string>> = {
   "holePattern.form.square": "正方形",
   "holePattern.form.rectangle": "長方形",
   "holePattern.form.hexagon": "六邊形",
+  "holePattern.form.teardrop": "淚滴形",
+  "holePattern.teardropLyingWall": "淚滴形需要平面，或直立的圓形壁面。",
   "holePattern.form.slot": "長槽",
   "holePattern.form.custom": "自訂形狀",
   "holePattern.customShape": "場景中的形狀",

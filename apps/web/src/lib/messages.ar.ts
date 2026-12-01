@@ -2068,6 +2068,8 @@ export const MESSAGES_AR: Partial<Record<MessageKey, string>> = {
   "holePattern.form.square": "مربع",
   "holePattern.form.rectangle": "مستطيل",
   "holePattern.form.hexagon": "سداسي",
+  "holePattern.form.teardrop": "دمعة",
+  "holePattern.teardropLyingWall": "يحتاج ثقب الدمعة إلى وجه مستوٍ أو جدار دائري قائم.",
   "holePattern.form.slot": "شق",
   "holePattern.form.custom": "شكل خاص",
   "holePattern.customShape": "شكل من المشهد",

@@ -335,6 +335,12 @@ Del sega čez rob plošče ali je višji, kot lahko natisne izbrani tiskalnik. T
 
 Več: [Kadar kaj ne ustreza](chapter:tiskanje#kadar-kaj-ne-ustreza)
 
+### Zakaj se luknje na boku natisa zgoraj povesijo?
+
+Vodoravno luknjo je treba zgoraj premostiti in tam se filament povesi. Luknja s konico zgoraj se temu izogne, ker vsaka plast leži na tisti pod njo. Za eno luknjo dodaj obliko {{ui:shape.teardrop}}, jo spremeni v luknjo in združi z delom. Za veliko lukenj odpri {{ui:holePattern.title}} in pri {{ui:holePattern.form}} izberi {{ui:holePattern.form.teardrop}}.
+
+Več: [Kapljična izvrtina](chapter:navoji-in-mehanika#kapljicna-izvrtina)
+
 ## O programu layerling
 
 ### Ali je layerling brezplačen in ali smem prodajati, kar v njem oblikujem?

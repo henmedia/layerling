@@ -6,11 +6,13 @@
 import type { ManifoldToplevel } from "manifold-3d";
 import { loadedManifoldRuntime, requestManifoldRuntime } from "@/lib/manifoldHandle";
 import { seededRandom } from "@/lib/surfaceTextureCracks";
+import { DEFAULT_TEARDROP_TIP_ANGLE, teardropContourPoints, teardropHeightForTipAngle } from "@/lib/teardropGeometry";
 
 export type Point2 = { u: number; v: number };
 
 /** custom repeats a shape from the scene over the face (#1235): a rivet, a tread, any body or hole. */
-export type HoleForm = "round" | "square" | "rectangle" | "hexagon" | "slot" | "custom";
+/** teardrop: a round hole with a point on top that prints without support in a standing wall (the teardrop shape). */
+export type HoleForm = "round" | "square" | "rectangle" | "hexagon" | "teardrop" | "slot" | "custom";
 /** Grid and staggered fill the face; perimeter puts the holes in a ring along its outer edge (#1232). */
 /** `corners`: mounting holes, one in each corner of the face's outline (see cornerCenters). */
 /** `random` scatters a number of holes, none closer than the spacing; the seed says where (Discussion #2262). */
@@ -180,7 +182,7 @@ export function holeCenterApplies(settings: Partial<Pick<HolePatternSettings, "a
 
 /** Whether the hole in the middle can have a size of its own: holes with a single size and no head. */
 export function holeCenterTakesOwnSize(settings: Pick<HolePatternSettings, "form"> & Partial<Pick<HolePatternSettings, "holeType">>) {
-  return (settings.form === "round" || settings.form === "square" || settings.form === "hexagon") && !holeHasHead(settings);
+  return (settings.form === "round" || settings.form === "square" || settings.form === "hexagon" || settings.form === "teardrop") && !holeHasHead(settings);
 }
 
 /** The size of the hole in the middle where it differs from the others', or null: no such hole, or one like the others. */
@@ -253,8 +255,8 @@ export function normalizeHoleTilt(value: unknown): number {
 
 /** Whether the holes can slope through the wall: not with a screw's head (screws go in straight) or an own shape. */
 export function holeTiltApplies(settings: Pick<HolePatternSettings, "form"> & Partial<Pick<HolePatternSettings, "holeType" | "arrangement">>) {
-  // Mounting holes go in straight, for the screws.
-  return settings.form !== "custom" && !holeHasHead(settings) && settings.arrangement !== "corners";
+  // Mounting holes go in straight, for the screws. A teardrop's point is for a hole lying level.
+  return settings.form !== "custom" && settings.form !== "teardrop" && !holeHasHead(settings) && settings.arrangement !== "corners";
 }
 
 /** The slope of every hole through the wall in radians, or 0 where it does not apply. */
@@ -294,7 +296,12 @@ const MAX_CANDIDATES = 60000;
 const EPSILON = 1e-7;
 
 type FootprintSettings = Pick<HolePatternSettings, "form" | "size" | "height">
-  & Partial<Pick<HolePatternSettings, "holeAngle" | "holeTilt" | "holeType" | "headSize" | "customWidth" | "customDepth" | "customRound">>;
+  & Partial<Pick<HolePatternSettings, "holeAngle" | "holeTilt" | "holeType" | "headSize" | "customWidth" | "customDepth" | "customRound">>
+  /**
+   * Teardrop only, set while fitting and never kept: its point lies towards +v. On a flat face up is -v; on a round wall
+   * whose axis points up it is +v.
+   */
+  & { teardropTipPlusV?: boolean };
 
 /** The room a hole takes on the face: a hole with a head takes its head's, an own shape its width and depth. */
 export function holeFootprintSize(settings: FootprintSettings): { width: number; height: number } {
@@ -313,6 +320,9 @@ export function holeFootprintSize(settings: FootprintSettings): { width: number;
       return { width: size, height: size };
     case "hexagon":
       return { width: size * HEXAGON_FLAT_RATIO, height: size };
+    case "teardrop":
+      // The size is the round part's diameter; the point stands above it.
+      return { width: size, height: teardropHeightForTipAngle(size, DEFAULT_TEARDROP_TIP_ANGLE) };
     default:
       return { width: size, height: Math.max(HOLE_PATTERN_MIN_SIZE, settings.height) };
   }
@@ -412,6 +422,12 @@ function unturnedFootprintPolygon(settings: FootprintSettings, enclose = false):
         const angle = (index / 6) * Math.PI * 2;
         return { u: Math.sin(angle) * halfH, v: Math.cos(angle) * halfH };
       });
+    case "teardrop": {
+      // The teardrop shape's own outline, laid about the middle of its room, its point up; counter-clockwise like the rest.
+      const toPlusV = settings.teardropTipPlusV === true;
+      const points = teardropContourPoints(width, height, 24).map((point) => ({ u: point.x, v: (toPlusV ? 1 : -1) * (point.y - halfH) }));
+      return toPlusV ? points : points.reverse();
+    }
     case "slot": {
       // A capsule: straight sides and a half circle on each short end.
       const radius = Math.min(halfW, halfH);
@@ -1932,7 +1948,7 @@ export function holePatternWall(settings: FootprintSettings & Pick<HolePatternSe
 /** Keeps every number of the settings inside what the tool offers. */
 export function normalizeHolePattern(input: Partial<HolePatternSettings>): HolePatternSettings {
   const base = DEFAULT_HOLE_PATTERN;
-  const forms: HoleForm[] = ["round", "square", "rectangle", "hexagon", "slot", "custom"];
+  const forms: HoleForm[] = ["round", "square", "rectangle", "hexagon", "teardrop", "slot", "custom"];
   const number = (value: unknown, fallback: number, min: number, max: number) =>
     typeof value === "number" && Number.isFinite(value) ? Math.min(max, Math.max(min, value)) : fallback;
   const form = forms.includes(input.form as HoleForm) ? input.form as HoleForm : base.form;

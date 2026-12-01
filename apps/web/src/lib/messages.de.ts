@@ -1983,6 +1983,8 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "holePattern.form.square": "Quadratisch",
   "holePattern.form.rectangle": "Rechteckig",
   "holePattern.form.hexagon": "Sechseck",
+  "holePattern.form.teardrop": "Tropfen",
+  "holePattern.teardropLyingWall": "Ein Tropfen braucht eine ebene Fläche oder eine runde Wand, die aufrecht steht.",
   "holePattern.form.slot": "Langloch",
   "holePattern.form.custom": "Eigene Form",
   "holePattern.customShape": "Form aus der Szene",

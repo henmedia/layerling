@@ -335,6 +335,12 @@ La pièce dépasse du bord du plateau ou est plus haute que ce que peut construi
 
 Pour en savoir plus : [Quand quelque chose ne va pas](chapter:printing#quand-quelque-chose-ne-va-pas)
 
+### Pourquoi les trous sur le côté d'une pièce s'affaissent-ils en haut ?
+
+Un trou couché doit être ponté en haut, et le filament s'y affaisse. Un trou avec une pointe en haut l'évite, car chaque couche repose sur celle du dessous. Pour un seul trou, ajoutez la forme {{ui:shape.teardrop}}, faites-en un trou et groupez-la avec la pièce. Pour beaucoup de trous, ouvrez {{ui:holePattern.title}} et choisissez {{ui:holePattern.form.teardrop}} sous {{ui:holePattern.form}}.
+
+En savoir plus : [Goutte d'eau](chapter:threads-and-mechanics#goutte-d-eau)
+
 ## À propos de layerling
 
 ### layerling est-il gratuit, et puis-je vendre ce que je conçois avec ?

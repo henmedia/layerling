@@ -242,7 +242,7 @@ Lige og rund rifling er eksakte former, så deres kanter kan brydes og rundes. K
 
 Et hul der ligger på siden får en bro hen over toppen når det printes, og broen falder sammen. {{ui:shape.teardrop}} har derfor et spids på toppen: hvert lag hviler på laget under, og hullet bliver rundt nok uden støtter. Sæt {{ui:prop.teardropDiameter}} til hullets størrelse, omkring 3,4 mm for en M3-skrue, og {{ui:prop.teardropLength}} lang nok til at nå gennem delen. {{ui:prop.teardropTipAngle}} er 90°, så flankerne mødes ved 45°. De fleste printere klarer det rent; et fladere spids kræver mere højde, et stejlere sparer højde.
 
-Gør dråbehullet til et hul og gruppér det med delen. Dets længde løber langs dybden, og spidsen vender opad. Til et hul i den anden retning drejer du det 90° om den lodrette akse.
+Gør dråbehullet til et hul og gruppér det med delen. Dets længde løber langs dybden, og spidsen vender opad. Til et hul i den anden retning drejer du det 90° om den lodrette akse. Til mange huller på én gang har {{ui:holePattern.title}} hulformen {{ui:holePattern.form.teardrop}}.
 
 Et **gevindhul** på siden falder sammen foroven på samme måde. Giv det en dråbeform af sin egen: tilføj et {{ui:shape.teardrop}}-hul, hvis {{ui:prop.teardropDiameter}} er gevindets kerne, den diameter tænderne lader fri (omkring 8,4 mm for M10), med samme længde som gevindhullet, og vælg begge. Klik på {{ui:editor.tool.align}} og bring dem på linje i midten – midten af dråbeformen er midten af den runde del, ikke af kassen med spidsen, så de to cirkler ligger oven i hinanden – og gruppér begge med delen. Gevindet skæres som sædvanligt, og spidsen åbner toppen af hullet, så det printer uden støtter.
 

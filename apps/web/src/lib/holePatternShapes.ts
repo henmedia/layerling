@@ -450,6 +450,7 @@ const FORM_KIND: Record<HolePatternSettings["form"], ShapeKind> = {
   rectangle: "box",
   hexagon: "polygon",
   slot: "slot",
+  teardrop: "teardrop",
   // An own shape is a copy of itself; the kind is not used for it.
   custom: "box",
 };
@@ -568,7 +569,7 @@ export type HolePatternPlan = {
    */
   topLayer?: { slab: WorkplaneShape; thickness: number; color: string };
   /** On a round wall (#1393): its diameter, whether it goes all the way round, and then how many holes a row holds at what step. */
-  wall?: { diameter: number; closed: boolean; columns?: number; spacing?: number };
+  wall?: { diameter: number; closed: boolean; columns?: number; spacing?: number; noTeardrop?: boolean };
 };
 
 /**
@@ -603,6 +604,12 @@ function roundWallPlaces(face: RoundWallFace, centers: Point2[], measured: boole
     return { workplane, normal, thickness, at };
   });
 }
+
+/**
+ * How upright a round wall's axis has to stand for teardrop holes: within 45 degrees. On a wall lying flatter "up" turns
+ * from hole to hole round it.
+ */
+const TEARDROP_MIN_AXIS_UP = Math.SQRT1_2 - 1e-6;
 
 /** How far from the axis a flat end must lie for a straight hole of half width `half` to clear a wall surface of `radius` across its width. */
 function clearOfSurface(radius: number, half: number, inward: boolean) {
@@ -727,19 +734,23 @@ export function holePatternShapes(
       top = onFace.clone().addScaledVector(normal, HOLE_OVERSHOOT);
       base = top.clone().addScaledVector(normal, -height);
     }
+    // The teardrop lies along its own depth with its point up, unlike the others, which are outlines pushed up: it is
+    // turned a quarter about its x, so its depth goes along the hole's axis and its point to the face's -z, which is up.
+    const teardrop = settings.form === "teardrop";
+    const box = teardrop ? { width: size.width, depth: length, height: size.height } : { width: size.width, depth: size.height, height: length };
     const made = makeShapeFromAsset(
       { ...asset, name: `${namePrefix} ${index + 1}` },
       { x: 0, z: 0, elevation: 0 },
       {
-        width: size.width,
-        depth: size.height,
-        height: length,
+        width: box.width,
+        depth: box.depth,
+        height: box.height,
         sides: settings.form === "hexagon" ? 6 : undefined,
         ...(head ? { screwHoleShaft: head.screwHoleShaft, screwHoleHeadDepth: head.screwHoleHeadDepth, screwHoleAngle: head.screwHoleAngle } : {}),
       },
     );
-    const sized = { ...made, width: size.width, depth: size.height, height: length, size: Math.max(size.width, size.height) };
-    const placed = { ...sized, ...placementPatchForNewShape(sized, farSide !== null ? turnedOver(holeFrame) : holeFrame, base), ...(previewIdPrefix ? { id: `${previewIdPrefix}-${index}` } : {}) };
+    const sized = { ...made, ...box, size: Math.max(box.width, box.depth) };
+    const placed = { ...sized, ...placementPatchForNewShape(sized, farSide !== null ? turnedOver(holeFrame) : holeFrame, base, false, teardrop ? -90 : 0), ...(previewIdPrefix ? { id: `${previewIdPrefix}-${index}` } : {}) };
     return canonicalizeShape(withHoleMode(placed, true));
   });
   const frame = edgeCut && edgeCut.border > 0 ? holePatternFrame(face, edgeCut.border, namePrefix, previewIdPrefix) : null;
@@ -857,7 +868,13 @@ function roundWallHoleShapes(
   const fitSettings: HolePatternSettings = round.outside && holeTurn(settings) !== 0
     ? { ...settings, holeAngle: -(settings.holeAngle ?? 0) }
     : settings;
-  const result = roundWallCenters(round.outline, fitSettings);
+  const teardrop = settings.form === "teardrop";
+  if (teardrop && Math.abs(round.axis.y) < TEARDROP_MIN_AXIS_UP) {
+    return { holes: [], tooMany: false, wall: { diameter: round.radius * 2, closed: round.outline.closed, noTeardrop: true } };
+  }
+  // On a wall whose axis points up, a teardrop's point is fitted towards +v; on one pointing down, like a flat face.
+  const axisUp = round.axis.y > 0;
+  const result = roundWallCenters(round.outline, teardrop && axisUp ? { ...fitSettings, teardropTipPlusV: true } as HolePatternSettings : fitSettings);
   const wall = { diameter: round.radius * 2, closed: round.outline.closed, ...(result.columns !== undefined ? { columns: result.columns, spacing: result.spacing } : {}) };
   if (settings.form === "custom" && !custom) return { holes: [], tooMany: false, wall };
   if (result.tooMany || result.centers.length === 0) return { holes: [], tooMany: result.tooMany, wall };
@@ -917,20 +934,22 @@ function roundWallHoleShapes(
         : { screwHoleAngle: holeHeadAngle(settings), width: holeHeadSize(settings) + 2 * topOver * countersinkSlope(settings) }),
     } : null;
     const size = head ? { width: head.width, height: head.width } : footprint;
+    const box = teardrop ? { width: size.width, depth: height, height: size.height } : { width: size.width, depth: size.height, height };
     const made = makeShapeFromAsset(
       { ...asset, name: `${namePrefix} ${index + 1}` },
       { x: 0, z: 0, elevation: 0 },
       {
-        width: size.width,
-        depth: size.height,
-        height,
+        width: box.width,
+        depth: box.depth,
+        height: box.height,
         sides: settings.form === "hexagon" ? 6 : undefined,
         ...(head ? { screwHoleShaft: head.screwHoleShaft, screwHoleHeadDepth: head.screwHoleHeadDepth, screwHoleAngle: head.screwHoleAngle } : {}),
       },
     );
-    const sized = { ...made, width: size.width, depth: size.height, height, size: Math.max(size.width, size.height) };
-    // The hole stands on its far end and reaches up to the open end, along the frame's normal.
-    const placed = { ...sized, ...placementPatchForNewShape(sized, turnedWorkplane(place.workplane, turn), place.at(end)), ...(previewIdPrefix ? { id: `${previewIdPrefix}-${index}` } : {}) };
+    const sized = { ...made, ...box, size: Math.max(box.width, box.depth) };
+    // The hole stands on its far end and reaches up to the open end, along the frame's normal. A teardrop's point goes
+    // to whichever end of the wall's axis is the upper one.
+    const placed = { ...sized, ...placementPatchForNewShape(sized, turnedWorkplane(place.workplane, turn), place.at(end), false, teardrop ? (axisUp ? 90 : -90) : 0), ...(previewIdPrefix ? { id: `${previewIdPrefix}-${index}` } : {}) };
     return canonicalizeShape(withHoleMode(placed, true));
   });
   return { holes, tooMany: false, wall };

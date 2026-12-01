@@ -335,6 +335,12 @@ Díl přesahuje okraj podložky nebo je vyšší, než dokáže zvolená tiskár
 
 Více: [Když se díl nevejde](chapter:printing#kdyz-se-dil-nevejde)
 
+### Proč se otvory v boku výtisku nahoře prověšují?
+
+Vodorovný otvor se nahoře musí přemostit a filament se tam prověsí. Otvor se špičkou nahoře tomu předejde, protože každá vrstva leží na té pod ní. Pro jeden otvor přidej tvar {{ui:shape.teardrop}}, udělej z něj otvor a seskup ho s dílem. Pro mnoho otvorů otevři {{ui:holePattern.title}} a v poli {{ui:holePattern.form}} zvol {{ui:holePattern.form.teardrop}}.
+
+Více: [Kapkovitý otvor](chapter:threads-and-mechanics#kapkovity-otvor)
+
 ## O programu layerling
 
 ### Je layerling zdarma a smím prodávat to, co v něm navrhnu?

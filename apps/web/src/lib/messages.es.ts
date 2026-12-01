@@ -2063,6 +2063,8 @@ export const MESSAGES_ES: Partial<Record<MessageKey, string>> = {
   "holePattern.form.square": "Cuadrado",
   "holePattern.form.rectangle": "Rectangular",
   "holePattern.form.hexagon": "Hexagonal",
+  "holePattern.form.teardrop": "Lágrima",
+  "holePattern.teardropLyingWall": "Una lágrima necesita una cara plana o una pared redonda que esté en vertical.",
   "holePattern.form.slot": "Ranura",
   "holePattern.form.custom": "Forma propia",
   "holePattern.customShape": "Forma de la escena",

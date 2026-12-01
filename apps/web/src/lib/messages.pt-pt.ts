@@ -1743,6 +1743,8 @@ export const MESSAGES_PT_PT: Partial<Record<MessageKey, string>> = {
   "holePattern.form.square": "Quadrada",
   "holePattern.form.rectangle": "Retangular",
   "holePattern.form.hexagon": "Hexagonal",
+  "holePattern.form.teardrop": "Gota",
+  "holePattern.teardropLyingWall": "A gota precisa de uma face plana ou de uma parede redonda na vertical.",
   "holePattern.form.slot": "Ranhura",
   "holePattern.form.custom": "Forma personalizada",
   "holePattern.customShape": "Forma da cena",

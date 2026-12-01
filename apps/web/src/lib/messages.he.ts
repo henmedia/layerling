@@ -1871,6 +1871,8 @@ export const MESSAGES_HE: Partial<Record<MessageKey, string>> = {
   "holePattern.form.square": "ריבוע",
   "holePattern.form.rectangle": "מלבן",
   "holePattern.form.hexagon": "משושה",
+  "holePattern.form.teardrop": "טיפה",
+  "holePattern.teardropLyingWall": "חור טיפה דורש פאה שטוחה או דופן עגולה שעומדת זקוף.",
   "holePattern.form.slot": "חריץ",
   "holePattern.form.custom": "צורה משלך",
   "holePattern.customShape": "צורה מהסצנה",

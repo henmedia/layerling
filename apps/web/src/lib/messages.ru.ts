@@ -1980,6 +1980,8 @@ export const MESSAGES_RU: Partial<Record<MessageKey, string>> = {
   "holePattern.form.square": "Квадрат",
   "holePattern.form.rectangle": "Прямоугольник",
   "holePattern.form.hexagon": "Шестиугольник",
+  "holePattern.form.teardrop": "Капля",
+  "holePattern.teardropLyingWall": "Для капли нужна плоская грань или круглая стенка, стоящая вертикально.",
   "holePattern.form.slot": "Паз",
   "holePattern.form.custom": "Своя форма",
   "holePattern.customShape": "Форма из сцены",

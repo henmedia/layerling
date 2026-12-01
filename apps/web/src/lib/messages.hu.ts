@@ -1699,6 +1699,8 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "holePattern.form.square": "Négyzet",
   "holePattern.form.rectangle": "Téglalap",
   "holePattern.form.hexagon": "Hatszög",
+  "holePattern.form.teardrop": "Csepp",
+  "holePattern.teardropLyingWall": "A csepp alakú lyukhoz sík lap vagy függőlegesen álló kerek fal kell.",
   "holePattern.form.slot": "Hosszlyuk",
   "holePattern.size.diameter": "Átmérő (Ø)",
   "holePattern.size.side": "Oldalhossz",

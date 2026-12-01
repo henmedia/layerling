@@ -242,7 +242,7 @@ Přímé a oblé rýhování mají přesnou geometrii pro úpravy hran. Křížo
 
 Vodorovný kruhový otvor vytváří nahoře most, který může prověsit. {{ui:shape.teardrop}} má proto špičku: každá vrstva se opírá o předchozí a kruhová část se vytiskne bez podpěr. {{ui:prop.teardropDiameter}} nastavte podle otvoru, například asi 3,4 mm pro M3, a {{ui:prop.teardropLength}} dostatečně pro průchod dílem. {{ui:prop.teardropTipAngle}} začíná na 90°, tedy boky po 45°, běžně dobře tisknutelné. Změna úhlu mění potřebnou výšku hrotu.
 
-Tvar přepněte na výřez a slučte s dílem. Délka směřuje podél hloubky a špička vzhůru. Pro kolmý směr otočte o 90° kolem svislé osy.
+Tvar přepněte na výřez a slučte s dílem. Délka směřuje podél hloubky a špička vzhůru. Pro kolmý směr otočte o 90° kolem svislé osy. Pro mnoho otvorů najednou nabízí {{ui:holePattern.title}} tvar otvoru {{ui:holePattern.form.teardrop}}.
 
 Stejně se prověšuje vodorovný **závitový otvor**. Přidejte {{ui:shape.teardrop}} s {{ui:prop.teardropDiameter}} podle průměru jádra závitu, tedy volného prostoru mezi zuby, například asi 8,4 mm pro M10. Délka odpovídá závitovému otvoru. Vyberte oba a přes {{ui:editor.tool.align}} zarovnejte středy. Střed kapkovitého otvoru odpovídá středu kruhové části, nikoli obálce se špičkou. Pak oba slučte s tělesem. Závit se vyřízne běžně a hrot otevře horní část pro tisk bez podpěr.
 

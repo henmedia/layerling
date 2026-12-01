@@ -335,6 +335,12 @@ Het onderdeel steekt over de rand van de plaat uit of is hoger dan de gekozen pr
 
 Meer: [Als iets niet past](chapter:printen#als-iets-niet-past)
 
+### Waarom zakken gaten in de zijkant van een print bovenaan door?
+
+Een liggend gat moet bovenaan overbrugd worden, en daar zakt het filament door. Een gat met een punt bovenaan voorkomt dat, omdat elke laag op de laag eronder rust. Voeg voor één gat de vorm {{ui:shape.teardrop}} toe, maak er een uitsparing van en groepeer die met het onderdeel. Open voor veel gaten {{ui:holePattern.title}} en kies bij {{ui:holePattern.form}} voor {{ui:holePattern.form.teardrop}}.
+
+Meer hierover: [Druppelgat](chapter:schroefdraad-en-mechanica#druppelgat)
+
 ## Over layerling
 
 ### Is layerling gratis, en mag ik verkopen wat ik ermee ontwerp?

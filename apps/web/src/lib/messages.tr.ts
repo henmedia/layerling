@@ -1043,6 +1043,8 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "holePattern.form.square": "Kare",
   "holePattern.form.rectangle": "Dikdörtgen",
   "holePattern.form.hexagon": "Altıgen",
+  "holePattern.form.teardrop": "Damla",
+  "holePattern.teardropLyingWall": "Damla delik için düz bir yüzey ya da dik duran yuvarlak bir duvar gerekir.",
   "holePattern.form.slot": "Kanal",
   "holePattern.size.diameter": "Çap (Ø)",
   "holePattern.size.side": "Kenar uzunluğu",

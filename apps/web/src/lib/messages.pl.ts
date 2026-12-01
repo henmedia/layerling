@@ -1947,6 +1947,8 @@ export const MESSAGES_PL: Partial<Record<MessageKey, string>> = {
   "holePattern.form.square": "Kwadratowy",
   "holePattern.form.rectangle": "Prostokątny",
   "holePattern.form.hexagon": "Sześciokątny",
+  "holePattern.form.teardrop": "Łezka",
+  "holePattern.teardropLyingWall": "Łezka wymaga płaskiej ściany lub okrągłej ścianki stojącej pionowo.",
   "holePattern.form.slot": "Podłużny",
   "holePattern.form.custom": "Własny kształt",
   "holePattern.customShape": "Kształt ze sceny",
