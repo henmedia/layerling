@@ -261,6 +261,44 @@ describe("STEP export round-trip (real OCCT kernel)", () => {
     expect(near(await reimportVolume(blob), expected)).toBe(true);
   });
 
+  it("exports a cone of two equal radii as the cylinder it is, which the kernel's own cone refuses", async () => {
+    const { occtKernel } = await import("@/lib/brepKernel");
+    const kernel = occtKernel()!;
+    expect(() => kernel.makeCone(10, 10, 20)).toThrow();
+    // The cylinder the edge tool builds in its place stands where the cone would: on its base, along the same axis.
+    const bounds = (handle: Parameters<typeof kernel.getBoundingBox>[0]) => {
+      const box = kernel.getBoundingBox(handle);
+      return [box.xmin, box.ymin, box.zmin, box.xmax, box.ymax, box.zmax];
+    };
+    const cylinder = bounds(kernel.makeCylinder(10, 20));
+    bounds(kernel.makeCone(10, 10 - 1e-4, 20)).forEach((value, index) => expect(cylinder[index]).toBeCloseTo(value, 3));
+
+    for (const mirrorY of [false, true]) {
+      const straight = shape({ kind: "cone", name: "Straight cone", width: 20, depth: 20, height: 20, size: 20, baseRadius: 10, topRadius: 10, mirrorY });
+      const { blob, exportedCount, skipped } = await exportShapesToStep([straight]);
+      expect(skipped).toEqual([]);
+      expect(exportedCount).toBe(1);
+      expect(near(await reimportVolume(blob), PI * 100 * 20, 1e-4)).toBe(true);
+    }
+  });
+
+  it("exports a cone without a base radius of its own with the top radius it is drawn with", async () => {
+    // An older file: the base is half the width, the top radius counts in millimetres.
+    const frustum = shape({ kind: "cone", name: "Frustum", width: 20, depth: 20, height: 20, size: 20, topRadius: 5 });
+    const { blob, exportedCount, skipped } = await exportShapesToStep([frustum]);
+    expect(skipped).toEqual([]);
+    expect(exportedCount).toBe(1);
+    expect(near(await reimportVolume(blob), (PI * 20 / 3) * (100 + 50 + 25), 1e-4)).toBe(true);
+  });
+
+  it("skips a box with a rounded radius of an older file instead of exporting a sharp box", async () => {
+    const rounded = shape({ kind: "box", name: "Rounded", width: 20, depth: 20, height: 20, size: 20, radius: 3 });
+    const box = shape({ kind: "box", name: "Box", x: 40, width: 8, depth: 8, height: 8 });
+    const { exportedCount, skipped } = await exportShapesToStep([rounded, box]);
+    expect(exportedCount).toBe(1);
+    expect(skipped.map((s) => s.name)).toEqual(["Rounded"]);
+  });
+
   it("skips non-exact shapes with descriptive reasons but still exports the rest", async () => {
     const box = shape({ kind: "box", name: "Box", width: 8, depth: 8, height: 8 });
     const vase = shape({ kind: "vase", name: "Vase", width: 8, depth: 8, height: 8 });

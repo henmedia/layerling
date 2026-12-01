@@ -118,6 +118,8 @@ export function cadModifierPrimitiveForAnalyticShape(shape: WorkplaneShape): Cad
   if (shape.kind === "box") {
     // A box hole with corner relief (Discussion #2296) is its outline pushed up (cadProfileExtrusion.ts).
     if (shapeCornerReliefDiameter(shape) > 0) return null;
+    // A box with a rounded radius (only older files carry one) is drawn round: it keeps its mesh.
+    if ((shape.radius ?? 0) > 0) return null;
     return {
       kind: "box",
       width,

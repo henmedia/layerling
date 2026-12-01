@@ -204,6 +204,8 @@ function embeddedFonts(states: WorkplaneShape[][]): LylFontV1[] {
       use(shape.gridfinityLabelFont, ["H", ...Object.values(GRIDFINITY_LABEL_TEXT_KEYS).map((key) => shape[key] ?? ""), ...(shape.gridfinityCompartmentLabels ?? []).map((label) => label.text ?? "")]);
     }
     shape.groupedShapes?.forEach(visit);
+    // The body as it was before a fillet or chamfer: taking the edges back, or changing them, builds its text again.
+    shape.edgeTreatmentHistory?.forEach((entry) => visit(entry.before));
   };
   states.forEach((shapes) => shapes.forEach(visit));
   const fonts: LylFontV1[] = [];
