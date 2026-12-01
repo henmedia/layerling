@@ -1,6 +1,23 @@
 [
   {
     "topic": {
+      "de": "Fläche herausziehen",
+      "en": "Face tool"
+    },
+    "title": {
+      "de": "Mehrere Flächen auf einmal",
+      "en": "Several faces in one go"
+    },
+    "body": {
+      "de": "Das Werkzeug „Fläche“ arbeitet jetzt an mehreren ebenen Flächen eines Körpers zugleich, etwa an allen vier Wänden einer Kiste: Jeder Klick nimmt eine Fläche dazu oder wieder heraus. Richtung, Rand, Eckenradius und Tiefe gelten für alle, und ein Rückgängig nimmt alles zurück.\n\nNeu auch bei nur einer Fläche: Ein Klick neben den Körper schließt das Werkzeug nicht mehr; dafür gibt es Esc und den Schließen-Knopf.",
+      "en": "The Face tool now works on several flat faces of a body at once, such as all four walls of a box: each click adds a face or takes it off. Direction, inset, corner radius and depth apply to all of them, and one undo takes everything back.\n\nAlso new with a single face: a click beside the body no longer closes the tool; use Esc or the close button."
+    },
+    "guide": {
+      "section": "faceTool"
+    }
+  },
+  {
+    "topic": {
       "de": "Lochmuster",
       "en": "Hole pattern"
     },

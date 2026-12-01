@@ -6,6 +6,10 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+### Face tool
+
+- **Several faces in one go (Discussion #413):** Picking stays open: a click on another face of the body adds it, one on a picked face takes it off. Direction, inset, radius and depth apply to all of them, each face gets a part of its own, and one undo takes them all back. All pockets are equally deep, limited by the face with the least body behind it. With one face, a click beside the body no longer closes the tool. MCP: `targetFaces` in `layerling_push_face`. By @yoerin in #2290.
+
 ### Hole pattern
 
 - **A random arrangement (Discussion #2262):** **Random** scatters a number of holes (1 to 400) over a flat face or a round wall, none closer centre to centre than the spacing. The same seed gives the same holes, and the dice picks another one. Where there is no room for all of them, fewer are made and the window says how many. MCP: `arrangement: "random"` with `count` and `seed` in `layerling_perforate_face`. By @yoerin in #2288.

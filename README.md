@@ -131,7 +131,7 @@ It is not a full CAD package: there is no parametric timeline and no assemblies.
 - **Thread insert** – the hole for a heat-set insert: choose the size, click the spot on a flat face or the round wall of a cylinder or tube, and a ring shows whether the part has the wall beside the hole and the depth behind it that the insert needs. The hole is made as an exact cylinder grouped with the body.
 - **Magnet pocket** – a pocket for a round magnet with a narrower glue well below it: click a spot on a flat face or a round wall, and a ring shows green or red whether the wall beside it and the depth behind it are enough. It also cuts the matching pocket in the part that meets it, and Split offers magnets as connectors.
 - **Cable channel** – a round tunnel through a body for a cable or an LED lead: click where it goes in and where it comes out, and layerling finds the way through the middle of the body, with the wall and the smallest bend you set.
-- **Face** – push a flat face of a body out or cut a pocket into it: pick the face, choose Out or In, set an inset from the edge, a corner radius and the depth, and see the result as a preview. It works on imported STLs too, and what it adds stays an ordinary sketch body grouped with the body.
+- **Face** – push a flat face of a body out or cut a pocket into it, or several faces at once: pick them, choose Out or In, set an inset from the edge, a corner radius and the depth, and see the result as a preview. It works on imported STLs too, and what it adds stays an ordinary sketch body grouped with the body.
 - **Wrap around a cylinder** – lay an SVG pattern, a logo or lettering onto the wall of a cup or tube, raised or engraved, and centre it on the cylinder.
 
 ### Files
