@@ -1,6 +1,7 @@
 import type { ManifoldToplevel } from "manifold-3d";
 import type { CylinderWrapBender } from "@/lib/cylinderWrap";
 import { disposeManifold, meshDataToManifoldMesh } from "@/lib/editorBooleans";
+import { unionSplitManifoldComponents } from "@/lib/manifoldSplit";
 
 type Solid = InstanceType<ManifoldToplevel["Manifold"]>;
 
@@ -28,8 +29,15 @@ export function solidWrapBender(runtime: ManifoldToplevel): CylinderWrapBender {
       const source = keep(meshDataToManifoldMesh(runtime, { name: "wrapped", vertices, faces }));
       // The helper's own tolerance is meant for booleans; on a small radius it would join the strips themselves.
       source.tolerance = 0;
-      const flat = keep(runtime.Manifold.ofMesh(source));
-      if (flat.status() !== "NoError" || flat.isEmpty()) return null;
+      const raw = keep(runtime.Manifold.ofMesh(source));
+      if (raw.status() !== "NoError" || raw.isEmpty()) return null;
+      // A plain group of overlapping solids holds several intersecting shells: bent as they are, the overlap counts
+      // twice. Only take the union when it actually shrinks the volume, so a loose inward shell stays (#1781).
+      const normalized = unionSplitManifoldComponents(runtime, raw);
+      normalized.created.forEach(keep);
+      const merged = normalized.solid;
+      const rawVolume = raw.volume();
+      const flat = merged && merged !== raw && merged.status() === "NoError" && !merged.isEmpty() && rawVolume - merged.volume() > Math.abs(rawVolume) * 1e-9 ? merged : raw;
 
       const strips: Solid[] = [];
       const halve = (body: Solid, from: number, to: number) => {

@@ -1,5 +1,5 @@
 import type { CrossSection, ManifoldToplevel } from "manifold-3d";
-import { disposeManifold, meshDataToManifoldMesh } from "@/lib/editorBooleans";
+import { disposeManifold, manifoldFromMeshData } from "@/lib/editorBooleans";
 import type { MeshData } from "@/lib/editorMeshCore";
 import type { PlacementWorkplane } from "@/lib/placementWorkplane";
 import { meshOnWorkplane } from "@/lib/sectionSketch";
@@ -17,15 +17,13 @@ export function workplaneOutlineLoops(runtime: ManifoldToplevel, meshes: readonl
     for (const mesh of meshes) {
       const turned = meshOnWorkplane(mesh.vertices, workplane);
       const faces = turned.flip ? mesh.faces.map(([a, b, c]): [number, number, number] => [a, c, b]) : mesh.faces;
-      const manifoldMesh = meshDataToManifoldMesh(runtime, { name: mesh.name, vertices: turned.vertices, faces });
       let solid;
       try {
-        solid = runtime.Manifold.ofMesh(manifoldMesh);
+        // With the small openings of an imported mesh capped (#791), as everywhere a mesh becomes a body.
+        solid = manifoldFromMeshData(runtime, { name: mesh.name, vertices: turned.vertices, faces });
         created.push(solid);
       } catch {
         continue;
-      } finally {
-        disposeManifold(manifoldMesh);
       }
       if (solid.status() !== "NoError" || solid.numTri() < 1) continue;
       const projection = solid.project();

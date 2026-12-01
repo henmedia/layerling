@@ -44,6 +44,16 @@ function blockWithBore() {
 }
 
 describe("sketch from outline", () => {
+  it("takes the outline of a body with a small opening, capped as an imported mesh is (#791)", () => {
+    const closed = meshOf(runtime.Manifold.cube([20, 10, 6], true).translate([0, 5, 0]).refine(8));
+    const open: MeshData = { ...closed, faces: closed.faces.slice(1) };
+    const loops = workplaneOutlineLoops(runtime, [open], horizontalPlacementWorkplane(0));
+    expect(loops).toHaveLength(1);
+    const size = extent(loops);
+    expect(size.width).toBeCloseTo(20, 3);
+    expect(size.depth).toBeCloseTo(6, 3);
+  });
+
   it("takes the outline from above on the plate, with the bore through it", () => {
     const loops = workplaneOutlineLoops(runtime, [blockWithBore()], horizontalPlacementWorkplane(0));
     expect(loops).toHaveLength(2);
