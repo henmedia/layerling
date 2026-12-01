@@ -382,6 +382,23 @@ function releaseKernelSince(kernel: OcctKernel, mark: number) {
   }
 }
 
+const IDENTITY_CAD_TRANSFORM = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0];
+
+/**
+ * OpenCascade's STEP writer leaves a Geom_OffsetCurve or Geom_OffsetSurface without the curve it is offset from, so a
+ * body built with offsetWire2D (a stroked, widened or inset sketch, a hollowed curved prism, a stroked sketch loft, a
+ * curved lid) read back without its walls or with a wrong volume (#2128 saw it for widened text). Only a body that
+ * holds such a curve or surface goes through the general transform, with nothing changed, which makes B-splines of
+ * them; every other body keeps its planes and cylinders, and the bodies the edge tool works on are not touched.
+ */
+function withoutStepOffsetGeometry(kernel: OcctKernel, shape: ShapeHandle): ShapeHandle {
+  const hasOffset = kernel.getSubShapes(shape, "edge").some((edge) => kernel.curveType(edge) === "offset")
+    || kernel.getSubShapes(shape, "face").some((face) => kernel.surfaceType(face) === "offset");
+  if (!hasOffset) return shape;
+  const converted = kernel.generalTransform(shape, IDENTITY_CAD_TRANSFORM);
+  return kernel.isValid(converted) ? converted : shape;
+}
+
 /** A part's exact body in its own frame, placed and handed over as the CAD worker does. */
 function buildPlacedBody(brep: Brep, part: { transform?: number[] } | null, build: (kernel: OcctKernel) => ShapeHandle, what = "exact body"): BuildOutcome {
   const kernel = occtKernel();
@@ -394,7 +411,7 @@ function buildPlacedBody(brep: Brep, part: { transform?: number[] } | null, buil
   let text: string;
   try {
     const local = build(kernel);
-    const placed = applyCadTransform(kernel, local, part.transform);
+    const placed = withoutStepOffsetGeometry(kernel, applyCadTransform(kernel, local, part.transform));
     text = kernel.toBREP(placed);
   } catch (error) {
     throwIfKernelBroken(error);
