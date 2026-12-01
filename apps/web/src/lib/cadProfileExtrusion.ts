@@ -27,6 +27,7 @@ import { isPolygonPortProfile, normalizePortCorner, portChamfer, portPolygonCorn
 import { normalizePyramidTop, pyramidOutline } from "@/lib/pyramidGeometry";
 import { screwHoleProfile, screwHoleSlotMeasures } from "@/lib/screwHoleGeometry";
 import { shapeDrillPointAngle, shapeDrillPointLength } from "@/lib/drillPoint";
+import { cornerReliefArcs, shapeCornerReliefDiameter } from "@/lib/cornerRelief";
 import { curvedConeSection } from "@/lib/curvedCone";
 import { finishingWasherMeasures } from "@/lib/finishingWasherGeometry";
 import { DEFAULT_ROUNDED_BOX_CORNER_FILLET, DEFAULT_ROUNDED_BOX_TOP_BOTTOM_FILLET, normalizeCornerFillet, normalizeCornerFillets, normalizeEndFillets, normalizeRoundedBoxQuality } from "@/lib/roundedBoxGeometry";
@@ -977,6 +978,17 @@ function upright(stretch = 1) {
   return new THREE.Matrix4().makeScale(1, 1, stretch).multiply(new THREE.Matrix4().makeRotationX(-Math.PI / 2));
 }
 
+/**
+ * A box hole with corner relief (Discussion #2296): the rectangle with three quarters of a circle round each corner,
+ * counter-clockwise like the rounded rectangle; exact lines and arcs, so the kernel builds it as a CAD body.
+ */
+export function cornerReliefLoop(width: number, depth: number, diameter: number): CadModifierProfileLoop {
+  return loopFromCorners(cornerReliefArcs(width, depth, diameter).map(({ cx, cz, r, start, end }) => {
+    const arc: Arc = { cx, cz, rx: r, rz: r, start, end };
+    return { start: profileArcPoint(arc, start), end: profileArcPoint(arc, end), arc };
+  }));
+}
+
 /** A rectangle with all four corners rounded by `radius`, counter-clockwise from the lower right. */
 function roundedRectLoop(width: number, depth: number, radius: number, own?: readonly number[]): CadModifierProfileLoop {
   const hw = width / 2;
@@ -1645,6 +1657,16 @@ export function cadModifierProfileForShape(shape: WorkplaneShape, options: { des
   if (shapeHasShapeDeform(shape)) {
     try {
       return deformedLoftProfile(shape, width, depth);
+    } catch {
+      return null;
+    }
+  }
+  const relief = shapeCornerReliefDiameter(shape);
+  if (relief > 0) {
+    try {
+      const part: CadModifierProfilePart = { kind: "extrusion", loops: [cornerReliefLoop(width, depth, relief)], height: shape.height, transform: profileTransformForShape(shape) };
+      validateCadProfile(part);
+      return part;
     } catch {
       return null;
     }

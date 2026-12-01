@@ -212,6 +212,7 @@ import { fromPrinterPlay, printerPlayShapeRows, withPrinterPlay } from "@/lib/pr
 import { usePrinterPlay } from "@/lib/usePrinterPlay";
 import { MAX_SCREW_HOLE_ANGLE, MIN_SCREW_HOLE_ANGLE, maxScrewHoleChamfer, maxScrewHoleRecess, normalizeScrewHoleAngle, normalizeScrewHoleChamfer, normalizeScrewHoleHeadDepth, normalizeScrewHoleRecess, normalizeScrewHoleShaft, screwHoleHeightForLengthBelowHead, screwHoleLengthBelowHead, screwHoleSlotMeasures } from "@/lib/screwHoleGeometry";
 import { DEFAULT_DRILL_POINT_ANGLE, DRILL_POINT_ANGLES, MAX_DRILL_POINT_ANGLE, MIN_DRILL_POINT_ANGLE, normalizeDrillPointAngle, shapeDrillPointLength, shapeTakesDrillPoint } from "@/lib/drillPoint";
+import { DEFAULT_CORNER_RELIEF, MAX_CORNER_RELIEF, MIN_CORNER_RELIEF, normalizeCornerRelief, shapeTakesCornerRelief } from "@/lib/cornerRelief";
 import { MAX_TEARDROP_TIP_ANGLE, MIN_TEARDROP_TIP_ANGLE, normalizeTeardropTipAngle, teardropHeightForTipAngle, teardropTipAngle } from "@/lib/teardropGeometry";
 import { coveLand, coveMaxLand, coveMinRadius, coveRadius, normalizeCoveLand, normalizeCoveRadius } from "@/lib/coveGeometry";
 import { MAX_WEDGE_ANGLE, MIN_WEDGE_ANGLE, wedgeAngle, wedgeHeightForAngle } from "@/lib/wedgeAngle";
@@ -881,6 +882,38 @@ function roundSideProperties(
  * or one of one's own. Offered while the shape is a hole that can take one (drillPoint.ts); the hint says where the
  * depth ends and how far the tip reaches past it.
  */
+/**
+ * Corner relief (Discussion #2296): a box set as a hole may get a small round hole on each corner, so a part with
+ * sharp corners fits although the nozzle rounds the hole's corners. The switch says what it is for; the diameter
+ * stays as set when the box is resized.
+ */
+function cornerReliefProperties(shape: WorkplaneShape, onUpdate: ShapeInspectorUpdate): ShapePropertyConfig[] {
+  if (!shapeTakesCornerRelief(shape)) return [];
+  const diameter = normalizeCornerRelief(shape.cornerRelief);
+  const toggle: ShapePropertyConfig = {
+    type: "toggle",
+    id: "cornerRelief",
+    label: t("prop.cornerRelief"),
+    value: diameter !== undefined,
+    hint: t("prop.cornerReliefHint"),
+    onChange: (on) => onUpdate({ cornerRelief: on ? DEFAULT_CORNER_RELIEF : undefined }),
+  };
+  if (diameter === undefined) return [toggle];
+  return [
+    toggle,
+    {
+      id: "cornerReliefDiameter",
+      label: t("prop.cornerReliefDiameter"),
+      value: diameter,
+      min: MIN_CORNER_RELIEF,
+      max: MAX_CORNER_RELIEF,
+      step: 0.05,
+      hint: t("prop.cornerReliefDiameterHint"),
+      onChange: (value) => onUpdate({ cornerRelief: normalizeCornerRelief(value) ?? DEFAULT_CORNER_RELIEF }),
+    },
+  ];
+}
+
 function drillPointProperties(shape: WorkplaneShape, onUpdate: ShapeInspectorUpdate): ShapePropertyConfig[] {
   if (!shapeTakesDrillPoint(shape)) return [];
   const angle = normalizeDrillPointAngle(shape.drillPointAngle);
@@ -1074,6 +1107,8 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
       { id: "length", label: t("prop.length"), value: depth, min: MIN_SHAPE_SIZE, max: 160, onChange: setDepth },
       { id: "width", label: t("prop.width"), value: width, min: MIN_SHAPE_SIZE, max: 160, onChange: setWidth },
       { id: "height", label: t("prop.height"), value: shape.height, min: MIN_SHAPE_SIZE, max: 160, onChange: setHeight },
+      // Set as a hole, its corners may get room for a part with sharp corners (Discussion #2296).
+      ...cornerReliefProperties(shape, onUpdate),
     ];
   }
 

@@ -13,6 +13,10 @@ Mientras no agrupes, el orificio no hace nada. Solo está ahí y marca dónde va
 
 ![El cilindro es un orificio. Sobresale por encima del cubo para atravesarlo por completo.](shot:hole-before)
 
+### Espacio para esquinas vivas en un agujero de caja
+
+Una impresora no puede imprimir la esquina interior viva de un agujero rectangular: la boquilla es redonda, así que cada esquina sale algo redondeada, y una pieza con esquinas vivas, como una espiga cuadrada o un inserto, no entra. Convierte una {{ui:shape.box}} en agujero y activa {{ui:prop.cornerRelief}}: entonces hay un pequeño agujero redondo en cada esquina que da espacio a las esquinas de la pieza. {{ui:prop.cornerReliefDiameter}} empieza en 0,5 mm, adecuado para una boquilla de 0,4 mm; toma aproximadamente el tamaño de la boquilla más 0,1 mm. El diámetro no cambia al redimensionar la caja, y el agujero es un cuerpo exacto. Una caja sólida conserva sus esquinas vivas.
+
 ## Agrupar
 
 Selecciona los sólidos y el orificio (o los orificios) y haz clic en {{ui:editor.tool.group}} ([[Ctrl]]+[[G]]). Ahora los orificios quitan el material de los sólidos que tocan. Lo que queda es una única forma nueva.

@@ -30,6 +30,7 @@ import type { WorkplaneShape } from "@/types/layerling";
 import type { HeightColourPlan } from "@/lib/threemfImport";
 import { cylinderToEllipsePatch } from "@/lib/cylinderToEllipse";
 import { pointInDrillPoint, shapeDrillPointAngle } from "@/lib/drillPoint";
+import { shapeCornerReliefDiameter } from "@/lib/cornerRelief";
 import { tubeBeforeEdgeTreatments } from "@/lib/edgeTreatmentHistory";
 import { type Vec3, type MeshData, type Cuboid, type ShapeUpdatePatch, type ManifoldSolid, CUTTER_PADDING, CUTTER_LATERAL_PADDING, POINT_TOLERANCE, CUTTER_RESIDUAL_INSET, MIN_SHAPE_DIMENSION, IMPORTED_FALLBACK_BOOLEAN_TRIANGLE_LIMIT, COPLANAR_BOOLEAN_RESCUE_DEGREES, cleanModelDimension, getManifoldRuntime, transformMesh, meshForShape, groupedContentMesh, deformFrameOf, appendMeshData, formatTriangleCount, shapeAabb, boundsForShapesOfVertices, boundsForCuboids, meshAabb, geometryFromMeshData, positionsFromGeometryDrawRange, boundsForPositions, positionsDifferFromMeshData, geometryDiffersFromMeshData, positionsBoundaryEdges, meshDataPositions, midpoint, localGroupBounds } from "@/lib/editorMeshCore";
 
@@ -336,7 +337,8 @@ function isAxisAlignedBoxCutter(shape: WorkplaneShape) {
   // A tapered, twisted or leaning box is no longer a box: the fast paths that
   // treat it as one dropped the deformation when grouping (Eichhornkobel,
   // forum, 27.09.2026).
-  return shape.kind === "box" && straightX && straightY && straightZ && !shapeHasShapeDeform(shape);
+  // A box hole with corner relief (Discussion #2296) is no cuboid either.
+  return shape.kind === "box" && straightX && straightY && straightZ && !shapeHasShapeDeform(shape) && shapeCornerReliefDiameter(shape) === 0;
 }
 
 function cuboidsToMesh(name: string, cuboids: Cuboid[], centerX: number, centerZ: number, baseY = 0): MeshData {
@@ -778,7 +780,8 @@ function primitiveManifoldForShape(runtime: ManifoldToplevel, shape: WorkplaneSh
     return null;
   }
 
-  if (shape.kind === "box") {
+  // A box hole with corner relief (Discussion #2296) has a circle on each corner the kernel's cube has not: it takes its mesh.
+  if (shape.kind === "box" && shapeCornerReliefDiameter(shape) === 0) {
     return transformedPrimitiveManifold(runtime.Manifold.cube(1, true), primitiveTransformMatrix(shape, new THREE.Vector3(width, height, depth)), created);
   }
 
@@ -2331,7 +2334,7 @@ async function manifoldBooleanMeshShape(selection: WorkplaneShape[], triangleLim
     }
     const hasImportedOperand = selection.some((shape) => Boolean(shape.importedMesh));
     const canUseResidualInteriorValidation =
-      !hasImportedOperand && holes.every((hole) => hole.kind === "box" && !hole.importedMesh && !hole.groupedShapes?.length);
+      !hasImportedOperand && holes.every((hole) => hole.kind === "box" && !hole.importedMesh && !hole.groupedShapes?.length && shapeCornerReliefDiameter(hole) === 0);
     if (canUseResidualInteriorValidation) {
       const remainingInteriorTriangles = positionsInteriorTriangleCount(positions, residualValidationShapes, true);
       if (sourceCutTriangles > 0 && remainingInteriorTriangles > Math.max(12, Math.floor(sourceCutTriangles * 0.35))) {
@@ -2925,6 +2928,10 @@ function boxedBooleanMeshShape(selection: WorkplaneShape[], groupChildren?: Work
   const solids = selection.filter((shape) => !shape.hole && shape.kind === "box" && !shape.locked);
   const holes = selection.filter((shape) => shape.hole && shape.kind === "box");
   if (solids.length === 0 || holes.length === 0) {
+    return null;
+  }
+  // A hole with corner relief (Discussion #2296) is no cuboid: the general cut builds it from its outline.
+  if (holes.some((hole) => shapeCornerReliefDiameter(hole) > 0)) {
     return null;
   }
 

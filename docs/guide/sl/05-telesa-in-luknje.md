@@ -13,6 +13,10 @@ Dokler ni nič združeno v skupino, se z luknjo ne zgodi nič. Samo leži tam in
 
 ![Valj je luknja. Gleda iz kocke navzgor, da jo povsem prereže.](shot:hole-before)
 
+### Prostor za ostre vogale v luknji iz kvadra
+
+Tiskalnik ne more natisniti ostrega notranjega vogala pravokotne luknje: šoba je okrogla, zato vsak vogal pride nekoliko zaobljen, in del z ostrimi vogali, na primer kvadraten čep ali vložek, ne gre noter. Nastavi {{ui:shape.box}} kot luknjo in vklopi {{ui:prop.cornerRelief}}: na vsakem vogalu je potem majhna okrogla luknja, ki da vogalom dela prostor. {{ui:prop.cornerReliefDiameter}} se začne pri 0,5 mm, kar ustreza šobi 0,4 mm; vzemi približno velikost šobe plus 0,1 mm. Premer ostane enak, ko spremeniš velikost kvadra, luknja pa je natančno telo. Poln kvader obdrži ostre vogale.
+
 ## Združevanje v skupino
 
 Označi telo in luknje ter klikni {{ui:editor.tool.group}} ([[Ctrl]]+[[G]]). Zdaj luknje odvzamejo material telesom, ki se jih dotikajo. Ostane ena sama nova oblika.

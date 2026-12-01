@@ -13,6 +13,10 @@ Finché gli elementi non vengono raggruppati, il foro non ha effetto. Resta semp
 
 ![Il cilindro è un foro. Sporge dalla parte superiore del cubo e lo attraversa da parte a parte.](shot:hole-before)
 
+### Spazio per angoli vivi in un foro a parallelepipedo
+
+Una stampante non riesce a stampare l'angolo interno vivo di un foro rettangolare: l'ugello è tondo, quindi ogni angolo esce un po' arrotondato, e un pezzo con angoli vivi, come un perno quadrato o un inserto, non entra. Imposta un {{ui:shape.box}} come foro e attiva {{ui:prop.cornerRelief}}: su ogni angolo si trova allora un piccolo foro tondo che lascia spazio agli angoli del pezzo. {{ui:prop.cornerReliefDiameter}} parte da 0,5 mm, adatto a un ugello da 0,4 mm; prendi circa la dimensione dell'ugello più 0,1 mm. Il diametro resta uguale quando ridimensioni il parallelepipedo, e il foro è un corpo esatto. Un parallelepipedo pieno mantiene i suoi angoli vivi.
+
 ## Raggruppare
 
 Seleziona solidi e uno o più fori e fai clic su {{ui:editor.tool.group}} ([[Ctrl]]+[[G]]). I fori sottraggono il materiale dai solidi che attraversano. Il materiale rimanente diventa un’unica nuova forma.

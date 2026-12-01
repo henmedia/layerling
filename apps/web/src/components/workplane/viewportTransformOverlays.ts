@@ -25,6 +25,7 @@ import { isReferenceImage, referenceImageFacingAxis } from "@/lib/referenceImage
 import { aimPickRay, firstShapeHit, RENDER_LAYER_SHAPES } from "@/components/workplane/viewportPicking";
 import { type ThreeState, type RotationHandleSide, type RotationHandleSides, syncTransformGuideWorldLines, formatMeasure, findShapeObject, disposeChildren } from "@/components/workplane/ViewportOverlays";
 import { MIN_SHAPE_SIZE, RENDER_LAYER_PREVIEWS, clamp, selectionFrameForShapes, shapeResourceId } from "./viewportShapeObjects";
+import { shapeCornerReliefDiameter } from "@/lib/cornerRelief";
 
 /** World-space offset from the height handle to the lift handle, as a fraction of selection height. */
 export const LIFT_HANDLE_HEIGHT_OFFSET_FRACTION = 0.30;
@@ -480,7 +481,8 @@ export function syncTransformOverlay(
   // Corner radius (like the corner dot in Inkscape): on the top's back edge, where the rounding of the back right corner starts;
   // dragged along the edge, the radius follows. A plain Box has it too, with no radius yet: the first pull turns it into
   // a Rounded box with flat top and bottom. The dot keeps clear of the other handles on the screen.
-  const plainBox = frame.singleShape?.kind === "box" && !frame.singleShape.imagePlate && !((frame.singleShape.radius ?? 0) > 0);
+  // A box hole with corner relief (Discussion #2296) keeps it: rounding its corners would undo the relief.
+  const plainBox = frame.singleShape?.kind === "box" && !frame.singleShape.imagePlate && !((frame.singleShape.radius ?? 0) > 0) && shapeCornerReliefDiameter(frame.singleShape) === 0;
   const cornerShape = frame.singleShape?.kind === "roundedBox" || plainBox ? frame.singleShape : null;
   const polygonShape = frame.singleShape?.kind === "polygon" ? frame.singleShape : null;
   const cornerEntries = (() => {

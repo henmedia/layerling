@@ -14,6 +14,7 @@ import { MAX_HIRTH_STEEP_FLANK, MAX_HIRTH_TEETH, MIN_HIRTH_STEEP_FLANK, MIN_HIRT
 import { pattiesSettingsInput, normalizePatties } from "@/lib/pattiesPattern";
 import { PORT_PROFILES } from "@/lib/portGeometry";
 import { MAX_DRILL_POINT_ANGLE, MIN_DRILL_POINT_ANGLE } from "@/lib/drillPoint";
+import { MAX_CORNER_RELIEF, MIN_CORNER_RELIEF } from "@/lib/cornerRelief";
 import { MAX_GEAR_TEETH, MIN_GEAR_TEETH } from "@/lib/gearGeometry";
 import { GRIDFINITY_LABEL_FONTS, MIN_GRIDFINITY_LABEL_TEXT_SIZE } from "@/lib/gridfinityGeometry";
 import type { PortProfile } from "@/types/layerling";
@@ -525,6 +526,12 @@ export function normalizeShapeCustomizations(value: unknown, fallback: ShapeCust
       entry.drillPointAngle = typeof source.drillPointAngle === "number" && source.drillPointAngle <= 0
         ? 0
         : optionalShapeNumber(source.drillPointAngle, fallbackEntry?.drillPointAngle, MIN_DRILL_POINT_ANGLE, MAX_DRILL_POINT_ANGLE);
+    }
+    if (kind === "box") {
+      // Corner relief on a box hole (Discussion #2296); 0 or less stands for none, so a patch can switch it off.
+      entry.cornerRelief = typeof source.cornerRelief === "number" && source.cornerRelief <= 0
+        ? 0
+        : optionalShapeNumber(source.cornerRelief, fallbackEntry?.cornerRelief, MIN_CORNER_RELIEF, MAX_CORNER_RELIEF);
     }
     if (kind === "hinge") {
       entry.hingeKnuckles = optionalShapeNumber(source.hingeKnuckles, fallbackEntry?.hingeKnuckles, 3, 15, true);

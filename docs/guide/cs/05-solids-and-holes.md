@@ -13,6 +13,10 @@ Dokud tvary nesloučíte, výřez nic neodebírá. Jen ukazuje, kde později zmi
 
 ![Válec je výřez a vyčnívá nad kvádr, aby jej prořízl v celé výšce.](shot:hole-before)
 
+### Místo pro ostré rohy v kvádrovém otvoru
+
+Ostrý vnitřní roh obdélníkového otvoru tiskárna vytisknout nedokáže: tryska je kulatá, takže každý roh vyjde trochu zaoblený a díl s ostrými rohy, třeba čtvercový čep nebo vložka, nejde dovnitř. Nastavte {{ui:shape.box}} jako otvor a zapněte {{ui:prop.cornerRelief}}: na každém rohu pak sedí malý kulatý otvor a dává rohům dílu místo. {{ui:prop.cornerReliefDiameter}} začíná na 0,5 mm, což sedí pro trysku 0,4 mm; berte zhruba velikost trysky plus 0,1 mm. Průměr zůstává stejný, když měníte velikost kvádru, a otvor je přesné těleso. Plný kvádr si své ostré rohy ponechá.
+
 ## Sloučení
 
 Vyberte plná tělesa i výřezy a zvolte {{ui:editor.tool.group}} ([[Ctrl]]+[[G]]). Výřezy odeberou materiál z těles, která protínají. Výsledek tvoří jeden nový tvar.

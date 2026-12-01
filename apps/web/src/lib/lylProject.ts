@@ -1999,6 +1999,11 @@ function validateShapeDefinition(definition: Record<string, unknown>, label: str
     const drillPointAngle = finiteNumber(definition.drillPointAngle, `${label}.drillPointAngle`);
     if (drillPointAngle < 0 || drillPointAngle > 1e6) throw new Error(`${label}.drillPointAngle is outside the supported range`);
   }
+  if (kind === "box" && definition.cornerRelief !== undefined) {
+    // Corner relief (Discussion #2296). Lenient on purpose: 0 is none and the geometry clamps the rest.
+    const cornerRelief = finiteNumber(definition.cornerRelief, `${label}.cornerRelief`);
+    if (cornerRelief < 0 || cornerRelief > 1e6) throw new Error(`${label}.cornerRelief is outside the supported range`);
+  }
   if (kind === "curvedCone") {
     // Lenient on purpose: the geometry clamps the values itself; only nonsense is refused.
     for (const key of ["curvedConeTop", "curvedConeBend"] as const) {

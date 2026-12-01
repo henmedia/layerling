@@ -13,6 +13,10 @@ As long as nothing is grouped, nothing happens with a hole. It just lies there a
 
 ![The cylinder is a hole. It sticks out of the top of the cube so that it cuts all the way through.](shot:hole-before)
 
+### Room for sharp corners in a box hole
+
+A printer cannot print the sharp inside corner of a rectangular hole: the nozzle is round, so every corner comes out a little rounded, and a part with sharp corners, such as a square peg or an insert, does not go in. Set a {{ui:shape.box}} as a hole and switch on {{ui:prop.cornerRelief}}: a small round hole then sits on each corner and gives the corners of the part room. {{ui:prop.cornerReliefDiameter}} starts at 0.5 mm, right for a 0.4 mm nozzle; take about the nozzle size plus 0.1 mm. The diameter stays when you resize the box, and the hole is an exact body. A solid box keeps its sharp corners.
+
 ## Grouping
 
 Select solids and hole(s) and click {{ui:editor.tool.group}} ([[Ctrl]]+[[G]]). Now the holes remove the material from the solids they touch. What remains is one single new shape.

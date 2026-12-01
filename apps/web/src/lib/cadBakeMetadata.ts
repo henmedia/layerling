@@ -4,6 +4,7 @@ import type { CadModifierPrimitivePart } from "@/lib/cadModifierTypes";
 import { meshYawDegrees, mirrorSign, preservesEdgeTreatmentSize, resizedImportedCoordinates, shapeDepth, shapeHasShapeDeform, shapeWidth } from "@/lib/workplaneShapes";
 import { drawnRound, ROUND_FROM_SIDES, ROUND_FROM_SPHERE_STEPS, ROUND_FROM_TORUS_SIDES, ROUND_FROM_TORUS_STEPS } from "@/lib/roundness";
 import { shapeDrillPointAngle } from "@/lib/drillPoint";
+import { shapeCornerReliefDiameter } from "@/lib/cornerRelief";
 import { torusTessellation } from "@/lib/torusTessellation";
 import { roundSideCount } from "@/lib/roundSideCount";
 import { sphereTessellation } from "@/lib/sphereTessellation";
@@ -115,6 +116,8 @@ export function cadModifierPrimitiveForAnalyticShape(shape: WorkplaneShape): Cad
   const finalTransform = isIdentityCadTransform(transform) ? undefined : transform;
 
   if (shape.kind === "box") {
+    // A box hole with corner relief (Discussion #2296) is its outline pushed up (cadProfileExtrusion.ts).
+    if (shapeCornerReliefDiameter(shape) > 0) return null;
     return {
       kind: "box",
       width,

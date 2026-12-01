@@ -13,6 +13,10 @@ Enquanto nada estiver agrupado, um buraco não faz nada. Ele só fica ali e most
 
 ![O cilindro é um buraco. Ele sai pelo topo do cubo, para atravessá-lo de ponta a ponta.](shot:hole-before)
 
+### Espaço para cantos vivos em um furo de caixa
+
+Uma impressora não consegue imprimir o canto interno vivo de um furo retangular: o bico é redondo, então cada canto sai um pouco arredondado, e uma peça com cantos vivos, como um pino quadrado ou um inserto, não entra. Defina uma {{ui:shape.box}} como furo e ative {{ui:prop.cornerRelief}}: um pequeno furo redondo fica então em cada canto e dá espaço aos cantos da peça. {{ui:prop.cornerReliefDiameter}} começa em 0,5 mm, adequado para um bico de 0,4 mm; use aproximadamente o tamanho do bico mais 0,1 mm. O diâmetro não muda ao redimensionar a caixa, e o furo é um corpo exato. Uma caixa sólida mantém seus cantos vivos.
+
 ## Agrupando
 
 Selecione os sólidos e os buracos e clique em {{ui:editor.tool.group}} ([[Ctrl]]+[[G]]). Agora os buracos tiram o material dos sólidos em que tocam. O que sobra é uma única forma nova.

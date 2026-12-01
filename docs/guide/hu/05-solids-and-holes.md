@@ -13,6 +13,10 @@ Amíg semmi sincs csoportosítva, egy lyukkal nem történik semmi. Csak ott fek
 
 ![A henger lyuk. Kilóg a kocka tetejéből, hogy teljesen átvágja.](shot:hole-before)
 
+### Hely az éles sarkoknak egy doboz alakú lyukban
+
+A nyomtató nem tudja kinyomtatni egy téglalap alakú lyuk éles belső sarkát: a fúvóka kerek, így minden sarok kissé lekerekítve jön ki, és egy éles sarkú alkatrész, például egy négyszögletes csap vagy betét, nem megy bele. Állíts be egy {{ui:shape.box}} alakzatot lyuknak, és kapcsold be a {{ui:prop.cornerRelief}} opciót: ekkor minden sarkon egy kis kerek lyuk ül, amely helyet ad az alkatrész sarkainak. A {{ui:prop.cornerReliefDiameter}} 0,5 mm-ről indul, ami 0,4 mm-es fúvókához való; nagyjából a fúvóka mérete plusz 0,1 mm a jó érték. Az átmérő nem változik, amikor átméretezed a dobozt, és a lyuk pontos test. A tömör doboz megtartja éles sarkait.
+
 ## Csoportosítás
 
 Jelölj ki tömör testeket és lyuk(ak)at, és kattints a {{ui:editor.tool.group}} gombra ([[Ctrl]]+[[G]]). Most a lyukak eltávolítják az anyagot azokból a tömör testekből, amelyekhez hozzáérnek. Ami marad, az egyetlen új alakzat.

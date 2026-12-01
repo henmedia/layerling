@@ -13,6 +13,10 @@ Så længe intet er grupperet, sker der ikke noget med et hul. Det ligger bare d
 
 ![Cylinderen er et hul. Den stikker ud af toppen af kassen så den skærer hele vejen igennem.](shot:hole-before)
 
+### Plads til skarpe hjørner i et kassehul
+
+En printer kan ikke printe det skarpe indvendige hjørne i et rektangulært hul: dysen er rund, så hvert hjørne bliver lidt afrundet, og en del med skarpe hjørner, for eksempel en firkantet tap eller en indsats, kan ikke komme ind. Gør en {{ui:shape.box}} til et hul og slå {{ui:prop.cornerRelief}} til: så sidder der et lille rundt hul på hvert hjørne, som giver delens hjørner plads. {{ui:prop.cornerReliefDiameter}} starter ved 0,5 mm, passende til en 0,4 mm-dyse; tag omtrent dysens størrelse plus 0,1 mm. Diameteren forbliver den samme, når du ændrer kassens størrelse, og hullet er et eksakt legeme. En massiv kasse beholder sine skarpe hjørner.
+
 ## Gruppering
 
 Vælg solider og hul(ler) og klik på {{ui:editor.tool.group}} ([[Ctrl]]+[[G]]). Nu fjerner hullerne materialet fra de solider de rører. Det der bliver tilbage er én enkelt ny form.

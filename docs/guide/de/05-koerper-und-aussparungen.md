@@ -13,6 +13,10 @@ Solange nichts gruppiert ist, passiert mit einer Aussparung nichts. Sie liegt nu
 
 ![Der Zylinder ist eine Aussparung. Er ragt oben aus dem Würfel heraus, damit er ihn ganz durchschneidet.](shot:hole-before)
 
+### Platz für scharfe Ecken in einer Quader-Aussparung
+
+Die scharfe Innenecke einer rechteckigen Aussparung kann ein Drucker nicht drucken: Die Düse ist rund, also kommt jede Ecke etwas gerundet heraus, und ein Teil mit scharfen Ecken, etwa ein Vierkantzapfen oder ein Einsatz, geht nicht hinein. Mache einen {{ui:shape.box}} zur Aussparung und schalte {{ui:prop.cornerRelief}} ein: Dann sitzt auf jeder Ecke ein kleines rundes Loch und gibt den Ecken des Teils Platz. {{ui:prop.cornerReliefDiameter}} beginnt bei 0,5 mm, passend für eine 0,4-mm-Düse; nimm etwa die Düsengröße plus 0,1 mm. Der Durchmesser bleibt, wenn du den Quader größer oder kleiner ziehst, und die Aussparung ist ein exakter Körper. Ein Quader als Körper behält seine scharfen Ecken.
+
 ## Gruppieren
 
 Markiere Körper und Aussparung(en) und klicke auf {{ui:editor.tool.group}} ([[Strg]]+[[G]]). Jetzt nehmen die Aussparungen das Material aus den Körpern, die sie berühren. Übrig bleibt eine einzige neue Form.

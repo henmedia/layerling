@@ -13,6 +13,10 @@ Så länge inget är grupperat händer ingenting med ett hål. Det bara ligger d
 
 ![Cylindern är ett hål. Den sticker ut ur kubens ovansida så att den går rakt igenom.](shot:hole-before)
 
+### Plats för skarpa hörn i ett boxhål
+
+En skrivare kan inte skriva ut det skarpa inre hörnet i ett rektangulärt hål: munstycket är runt, så varje hörn blir lite avrundat, och en del med skarpa hörn, som en fyrkantig tapp eller en insats, går inte in. Gör en {{ui:shape.box}} till ett hål och slå på {{ui:prop.cornerRelief}}: då sitter ett litet runt hål på varje hörn och ger delens hörn plats. {{ui:prop.cornerReliefDiameter}} börjar på 0,5 mm, lagom för ett munstycke på 0,4 mm; ta ungefär munstyckets storlek plus 0,1 mm. Diametern ändras inte när du ändrar boxens storlek, och hålet är en exakt kropp. En massiv box behåller sina skarpa hörn.
+
 ## Gruppera
 
 Markera solider och hål och klicka på {{ui:editor.tool.group}} ([[Ctrl]]+[[G]]). Nu tar hålen bort material från de solider de nuddar. Resultatet blir en enda ny form.

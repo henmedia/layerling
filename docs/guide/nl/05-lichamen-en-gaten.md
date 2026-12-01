@@ -13,6 +13,10 @@ Zolang er niets gegroepeerd is, doet een gat niets. Het ligt er gewoon en laat z
 
 ![De cilinder is een gat. Hij steekt aan de bovenkant uit het blok, zodat hij er helemaal doorheen snijdt.](shot:hole-before)
 
+### Ruimte voor scherpe hoeken in een blokgat
+
+Een printer kan de scherpe binnenhoek van een rechthoekig gat niet printen: de spuitmond is rond, dus elke hoek komt een beetje afgerond uit, en een onderdeel met scherpe hoeken, zoals een vierkante pen of een inzetstuk, past er niet in. Maak een {{ui:shape.box}} een gat en zet {{ui:prop.cornerRelief}} aan: dan zit er op elke hoek een klein rond gat dat de hoeken van het onderdeel ruimte geeft. {{ui:prop.cornerReliefDiameter}} begint bij 0,5 mm, goed voor een spuitmond van 0,4 mm; neem ongeveer de spuitmondmaat plus 0,1 mm. De diameter blijft gelijk als je het blok van grootte verandert, en het gat is een exact lichaam. Een massief blok houdt zijn scherpe hoeken.
+
 ## Groeperen
 
 Selecteer lichamen en gat(en) en klik op {{ui:editor.tool.group}} ([[Ctrl]]+[[G]]). Nu halen de gaten het materiaal weg uit de lichamen die ze raken. Wat overblijft is één nieuwe vorm.

@@ -13,6 +13,10 @@ Dopóki nic nie jest zgrupowane, z otworem nic się nie dzieje. Po prostu leży 
 
 ![Walec jest otworem. Wystaje nad górną ścianę sześcianu, żeby przeciąć go na wylot.](shot:hole-before)
 
+### Miejsce na ostre narożniki w otworze prostopadłościennym
+
+Drukarka nie wydrukuje ostrego wewnętrznego narożnika prostokątnego otworu: dysza jest okrągła, więc każdy narożnik wychodzi lekko zaokrąglony, a część o ostrych narożnikach, np. kwadratowy kołek lub wkładka, nie wchodzi. Ustaw {{ui:shape.box}} jako otwór i włącz {{ui:prop.cornerRelief}}: na każdym narożniku pojawi się mały okrągły otwór, który daje miejsce narożnikom części. {{ui:prop.cornerReliefDiameter}} zaczyna się od 0,5 mm, co pasuje do dyszy 0,4 mm; przyjmij mniej więcej rozmiar dyszy plus 0,1 mm. Średnica nie zmienia się przy zmianie rozmiaru prostopadłościanu, a otwór jest dokładną bryłą. Pełny prostopadłościan zachowuje ostre narożniki.
+
 ## Grupowanie
 
 Zaznacz bryły i otwory, a potem kliknij {{ui:editor.tool.group}} ([[Ctrl]]+[[G]]). Teraz otwory usuwają materiał z brył, których dotykają. Zostaje jeden nowy kształt.

@@ -18,6 +18,7 @@ import { restoreGroupedChildren } from "@/lib/editorBooleans";
 import { groupShowsPartColors } from "@/lib/groupColors";
 import { meshForShape } from "@/lib/editorMeshCore";
 import { shapeDrillPointAngle, shapeDrillPointLength } from "@/lib/drillPoint";
+import { shapeCornerReliefDiameter } from "@/lib/cornerRelief";
 import { exactMeshFreeformShare, exactSolidFromMesh } from "@/lib/cadMeshExact";
 
 /**
@@ -168,7 +169,9 @@ export function stepSourceForShape(shape: WorkplaneShape): StepSource {
   const oval = (shape.kind === "cylinder" || shape.kind === "cone") && Math.abs(shapeWidth(shape) - shapeDepth(shape)) >= SIZE_EPS;
   // A drilled hole (Discussion #621) is no plain cylinder: it goes out turned from its section, the drill point with it.
   const drilled = shapeDrillPointAngle(shape) !== undefined;
-  if (EXACT_KINDS.has(shape.kind) && !oval && !drilled) return "primitive";
+  // A box hole with corner relief (Discussion #2296) goes out as its outline pushed up.
+  const relieved = shapeCornerReliefDiameter(shape) > 0;
+  if (EXACT_KINDS.has(shape.kind) && !oval && !drilled && !relieved) return "primitive";
   if (exactTorusPart(shape)) return "primitive";
   if (shape.cadBrep) return "baked";
   if (hasExactProfile(shape)) return "profile";

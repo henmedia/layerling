@@ -13,6 +13,10 @@ Tant que rien n'est groupé, il ne se passe rien avec un trou. Il reste là et m
 
 ![Le cylindre est un trou. Il dépasse du haut du cube et coupe complètement.](shot:hole-before)
 
+### De la place pour des coins vifs dans un trou de boîte
+
+Une imprimante ne peut pas imprimer le coin intérieur vif d'un trou rectangulaire : la buse est ronde, donc chaque coin sort un peu arrondi, et une pièce aux coins vifs, comme un tenon carré ou un insert, n'y entre pas. Faites d'une {{ui:shape.box}} un trou et activez {{ui:prop.cornerRelief}} : un petit trou rond se place alors sur chaque coin et laisse de la place aux coins de la pièce. {{ui:prop.cornerReliefDiameter}} commence à 0,5 mm, ce qui convient à une buse de 0,4 mm ; prenez environ la taille de la buse plus 0,1 mm. Le diamètre reste le même quand vous redimensionnez la boîte, et le trou est un corps exact. Une boîte pleine garde ses coins vifs.
+
 ## Regroupement
 
 Sélectionnez des solides et des trous et cliquez sur {{ui:editor.tool.group}} ([[Ctrl]]+[[G]]). Maintenant, les trous retirent la matière des solides qu'ils touchent. Ce qui reste est une seule nouvelle forme.

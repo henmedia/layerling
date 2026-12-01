@@ -33,6 +33,7 @@ import { createTeardropGeometry } from "@/lib/teardropGeometry";
 import { createPortGeometry } from "@/lib/portGeometry";
 import { createScrewHoleGeometry } from "@/lib/screwHoleGeometry";
 import { shapeDrillPointAngle, shapeDrillPointLength } from "@/lib/drillPoint";
+import { createCornerReliefBoxGeometry, shapeCornerReliefDiameter } from "@/lib/cornerRelief";
 import { createHoneycombGeometry } from "@/lib/honeycombGeometry";
 import { createRoundedBoxGeometry } from "@/lib/roundedBoxGeometry";
 import { createBentTubeGeometry } from "@/lib/bentTubeGeometry";
@@ -430,7 +431,10 @@ function geometryMeshForShape(shape: WorkplaneShape): MeshData | null {
     case "box":
       geometry = shape.radius && shape.radius > 0
         ? new RoundedBoxGeometry(width, height, depth, Math.max(1, shape.steps ?? 10), shape.radius)
-        : new THREE.BoxGeometry(width, height, depth);
+        // A box hole with corner relief (Discussion #2296) is its outline pushed up, a circle on each corner.
+        : shapeCornerReliefDiameter(shape) > 0
+          ? createCornerReliefBoxGeometry(width, height, depth, shapeCornerReliefDiameter(shape))
+          : new THREE.BoxGeometry(width, height, depth);
       break;
     case "ruler":
       // Reines Messwerkzeug, keine echte Formgeometrie - derselbe schlichte
