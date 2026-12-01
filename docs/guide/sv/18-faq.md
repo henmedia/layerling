@@ -34,7 +34,7 @@ Mer: [Säkerhetskopiera och dela](chapter:files-and-saving#backing-up-and-passin
 
 ### Hur tar jag med en design till en annan dator eller webbläsare?
 
-Spara den som en .lyl-fil från exportfönstret och öppna filen på den andra datorn från startsidan. För alla designer på en gång använder du {{ui:dashboard.backupAll}} här och {{ui:dashboard.restoreBackup}} där; designer som redan finns läggs inte till två gånger.
+Spara den som en .lyl-fil från exportfönstret och öppna filen på den andra datorn från startsidan. För alla designer på en gång använder du {{ui:dashboard.backupAll}} här och {{ui:dashboard.restoreBackup}} där; designer som redan finns läggs inte till två gånger. Har säkerhetskopian en nyare version av en design som redan finns får du en fråga: {{ui:backupDiffers.replace}} eller {{ui:backupDiffers.copy}}. Så hålls två datorer lika: {{ui:dashboard.backupAll}} på den ena, {{ui:dashboard.restoreBackup}} på den andra.
 
 Mer: [Säkerhetskopiera och dela](chapter:files-and-saving#saekerhetskopiera-och-dela)
 

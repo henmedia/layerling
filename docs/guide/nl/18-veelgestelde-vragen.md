@@ -34,7 +34,7 @@ Meer: [Back-up maken en doorgeven](chapter:bestanden-en-opslaan#back-up-maken-en
 
 ### Hoe neem ik een ontwerp mee naar een andere computer of browser?
 
-Sla het vanuit het exportvenster op als .lyl-bestand en open dat bestand op de andere computer vanaf de startpagina. Voor alle ontwerpen tegelijk gebruik je hier {{ui:dashboard.backupAll}} en daar {{ui:dashboard.restoreBackup}}; ontwerpen die er al zijn, worden niet twee keer toegevoegd.
+Sla het vanuit het exportvenster op als .lyl-bestand en open dat bestand op de andere computer vanaf de startpagina. Voor alle ontwerpen tegelijk gebruik je hier {{ui:dashboard.backupAll}} en daar {{ui:dashboard.restoreBackup}}; ontwerpen die er al zijn, worden niet twee keer toegevoegd. Heeft de back-up een nieuwere versie van een ontwerp dat er al is, dan wordt het gevraagd: {{ui:backupDiffers.replace}} of {{ui:backupDiffers.copy}}. Zo blijven twee computers gelijk: {{ui:dashboard.backupAll}} op de ene, {{ui:dashboard.restoreBackup}} op de andere.
 
 Meer: [Back-up maken en doorgeven](chapter:bestanden-en-opslaan#back-up-maken-en-doorgeven)
 

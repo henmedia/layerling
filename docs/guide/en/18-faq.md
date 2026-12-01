@@ -34,7 +34,7 @@ More: [Backing up and passing on](chapter:files-and-saving#backing-up-and-passin
 
 ### How do I take a design to another computer or browser?
 
-Save it as a .lyl file from the export window and open that file on the other computer from the start page. For all designs at once, use {{ui:dashboard.backupAll}} here and {{ui:dashboard.restoreBackup}} there; designs that are already present are not added twice.
+Save it as a .lyl file from the export window and open that file on the other computer from the start page. For all designs at once, use {{ui:dashboard.backupAll}} here and {{ui:dashboard.restoreBackup}} there; designs that are already present are not added twice. Where the backup has a newer version of a design that is already there, you are asked: {{ui:backupDiffers.replace}} or {{ui:backupDiffers.copy}}. That way two computers stay in step: {{ui:dashboard.backupAll}} on one, {{ui:dashboard.restoreBackup}} on the other.
 
 More: [Backing up and passing on](chapter:files-and-saving#backing-up-and-passing-on)
 

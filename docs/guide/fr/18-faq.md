@@ -34,7 +34,7 @@ Pour en savoir plus : [Sauvegarde et transmission](chapter:files-and-saving#back
 
 ### Comment emmener un design sur un autre ordinateur ou dans un autre navigateur ?
 
-Enregistrez-le comme fichier .lyl depuis la fenêtre d'export, puis ouvrez ce fichier sur l'autre ordinateur depuis la page d'accueil. Pour tous les designs à la fois, utilisez {{ui:dashboard.backupAll}} ici et {{ui:dashboard.restoreBackup}} là-bas ; les designs déjà présents ne sont pas ajoutés deux fois.
+Enregistrez-le comme fichier .lyl depuis la fenêtre d'export, puis ouvrez ce fichier sur l'autre ordinateur depuis la page d'accueil. Pour tous les designs à la fois, utilisez {{ui:dashboard.backupAll}} ici et {{ui:dashboard.restoreBackup}} là-bas ; les designs déjà présents ne sont pas ajoutés deux fois. Si la sauvegarde a une version plus récente d'un projet déjà présent, la question vous est posée : {{ui:backupDiffers.replace}} ou {{ui:backupDiffers.copy}}. Deux ordinateurs restent ainsi identiques : {{ui:dashboard.backupAll}} sur l'un, {{ui:dashboard.restoreBackup}} sur l'autre.
 
 Pour en savoir plus : [Sauvegarde et transmission](chapter:files-and-saving#sauvegarde-et-transmission)
 

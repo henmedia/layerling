@@ -34,7 +34,7 @@ Mais informações: [Backing up and passing on](chapter:files-and-saving#backing
 
 ### Como levo um projeto para outro computador ou navegador?
 
-Guarda-o como ficheiro .lyl a partir da janela de exportação e abre esse ficheiro no outro computador a partir da página inicial. Para todos os projetos de uma vez, usa {{ui:dashboard.backupAll}} aqui e {{ui:dashboard.restoreBackup}} lá; os projetos que já existam não são adicionados duas vezes.
+Guarda-o como ficheiro .lyl a partir da janela de exportação e abre esse ficheiro no outro computador a partir da página inicial. Para todos os projetos de uma vez, usa {{ui:dashboard.backupAll}} aqui e {{ui:dashboard.restoreBackup}} lá; os projetos que já existam não são adicionados duas vezes. Se a cópia tem uma versão mais recente de um projeto que já existe, é-lhe perguntado: {{ui:backupDiffers.replace}} ou {{ui:backupDiffers.copy}}. Assim dois computadores mantêm-se iguais: {{ui:dashboard.backupAll}} num, {{ui:dashboard.restoreBackup}} no outro.
 
 Mais informações: [Fazer cópias de segurança e partilhar](chapter:files-and-saving#backing-up-and-passing-on)
 

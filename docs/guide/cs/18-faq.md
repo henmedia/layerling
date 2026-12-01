@@ -34,7 +34,7 @@ Více: [Zálohování a předávání](chapter:files-and-saving#backing-up-and-p
 
 ### Jak přenesu návrh na jiný počítač nebo do jiného prohlížeče?
 
-V exportním okně ho uložte jako soubor .lyl a tento soubor otevřete na druhém počítači z úvodní stránky. Pro všechny návrhy najednou použijte zde {{ui:dashboard.backupAll}} a tam {{ui:dashboard.restoreBackup}}; návrhy, které už tam jsou, se nepřidají podruhé.
+V exportním okně ho uložte jako soubor .lyl a tento soubor otevřete na druhém počítači z úvodní stránky. Pro všechny návrhy najednou použijte zde {{ui:dashboard.backupAll}} a tam {{ui:dashboard.restoreBackup}}; návrhy, které už tam jsou, se nepřidají podruhé. Má-li záloha novější verzi návrhu, který tu už je, budete dotázáni: {{ui:backupDiffers.replace}}, nebo {{ui:backupDiffers.copy}}. Tak zůstanou dva počítače sladěné: na jednom {{ui:dashboard.backupAll}}, na druhém {{ui:dashboard.restoreBackup}}.
 
 Více: [Zálohování a předávání](chapter:files-and-saving#zalohovani-a-predavani)
 

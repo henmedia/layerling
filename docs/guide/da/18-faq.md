@@ -34,7 +34,7 @@ Mere: [Sikkerhedskopiér og giv videre](chapter:files-and-saving#backing-up-and-
 
 ### Hvordan tager jeg et design med til en anden computer eller browser?
 
-Gem det som en .lyl-fil fra eksportvinduet, og åbn filen på den anden computer fra startsiden. For alle designs på én gang bruger du {{ui:dashboard.backupAll}} her og {{ui:dashboard.restoreBackup}} dér; designs, der allerede findes, tilføjes ikke to gange.
+Gem det som en .lyl-fil fra eksportvinduet, og åbn filen på den anden computer fra startsiden. For alle designs på én gang bruger du {{ui:dashboard.backupAll}} her og {{ui:dashboard.restoreBackup}} dér; designs, der allerede findes, tilføjes ikke to gange. Har sikkerhedskopien en nyere version af et design, der allerede findes, bliver du spurgt: {{ui:backupDiffers.replace}} eller {{ui:backupDiffers.copy}}. Sådan holdes to computere ens: {{ui:dashboard.backupAll}} på den ene, {{ui:dashboard.restoreBackup}} på den anden.
 
 Mere: [Sikkerhedskopiér og giv videre](chapter:files-and-saving#sikkerhedskopier-og-giv-videre)
 

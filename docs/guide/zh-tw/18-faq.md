@@ -34,7 +34,7 @@ contents: questions
 
 ### 怎樣把設計帶到另一台電腦或另一個瀏覽器？
 
-在匯出視窗中把它存成 .lyl 檔案，再到另一台電腦的起始頁開啟該檔案。要一次帶走所有設計，在這邊使用 {{ui:dashboard.backupAll}}，在那邊使用 {{ui:dashboard.restoreBackup}}；已經存在的設計不會重複加入。
+在匯出視窗中把它存成 .lyl 檔案，再到另一台電腦的起始頁開啟該檔案。要一次帶走所有設計，在這邊使用 {{ui:dashboard.backupAll}}，在那邊使用 {{ui:dashboard.restoreBackup}}；已經存在的設計不會重複加入。如果備份中有某個現有設計的較新版本，會詢問你：{{ui:backupDiffers.replace}}或{{ui:backupDiffers.copy}}。這樣兩台電腦可以保持一致：在一台上{{ui:dashboard.backupAll}}，在另一台上{{ui:dashboard.restoreBackup}}。
 
 更多：[備份與轉交](chapter:files-and-saving#backing-up-and-passing-on)
 

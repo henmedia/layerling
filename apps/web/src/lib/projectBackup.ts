@@ -302,3 +302,16 @@ export function backupRefillsDesign(stored: { shapes: ReadonlyArray<unknown> } |
   if (backupShapeCount <= 0) return false;
   return stored === null || stored === "unreadable" || stored.shapes.length === 0;
 }
+
+/** The answer for the designs of a backup that are already here with a newer version in it. */
+export type BackupDiffersChoice = "replace" | "copy" | "skip";
+
+/**
+ * A design that is already here, held against its copy in the backup. What they hold decides whether they differ:
+ * saving, opening and restoring move the times. Only for two that differ do the times say which was changed later -
+ * `revision` of the one here, `modifiedAt` of the backup's.
+ */
+export function backupDifference(here: { content: string; revision: number }, backup: { content: string; modifiedAt: number }): "same" | "newerInBackup" | "newerHere" {
+  if (here.content === backup.content) return "same";
+  return backup.modifiedAt > here.revision ? "newerInBackup" : "newerHere";
+}

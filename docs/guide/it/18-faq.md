@@ -34,7 +34,7 @@ Per saperne di più: [Fare copie di sicurezza e condividere i progetti](chapter:
 
 ### Come porto un progetto su un altro computer o browser?
 
-Salvalo come file .lyl dalla finestra di esportazione e apri quel file sull’altro computer dalla pagina iniziale. Per tutti i progetti insieme, usa {{ui:dashboard.backupAll}} qui e {{ui:dashboard.restoreBackup}} là; i progetti già presenti non vengono aggiunti due volte.
+Salvalo come file .lyl dalla finestra di esportazione e apri quel file sull’altro computer dalla pagina iniziale. Per tutti i progetti insieme, usa {{ui:dashboard.backupAll}} qui e {{ui:dashboard.restoreBackup}} là; i progetti già presenti non vengono aggiunti due volte. Se il backup ha una versione più recente di un progetto già presente, ti viene chiesto: {{ui:backupDiffers.replace}} o {{ui:backupDiffers.copy}}. Così due computer restano allineati: {{ui:dashboard.backupAll}} su uno, {{ui:dashboard.restoreBackup}} sull'altro.
 
 Per saperne di più: [Fare copie di sicurezza e condividere i progetti](chapter:files-and-saving#fare-copie-di-sicurezza-e-condividere-i-progetti)
 

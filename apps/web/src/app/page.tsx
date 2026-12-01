@@ -44,7 +44,7 @@ import { fetchServerDefaults, type NewDesignsOnServerSetting } from "@/lib/serve
 import { setServerSimpleMode } from "@/lib/simpleMode";
 import { useSimpleMode } from "@/lib/useSimpleMode";
 import { applyAppTheme, getAppThemePreference, hasStoredAppTheme, readStoredAppTheme, resolveAppTheme, setAppTheme, storeAppTheme, subscribeToAppTheme, type AppThemePreference, type ResolvedAppTheme } from "@/lib/appTheme";
-import { hydrateEditorHistoryState, notesForHistoryIndex, type EditorHistoryEntry } from "@/lib/editorHistory";
+import { hydrateEditorHistoryState, notesForHistoryIndex, projectSceneFingerprint, type EditorHistoryEntry } from "@/lib/editorHistory";
 import { detectLanguage, setLanguage, t, translate, type Language } from "@/lib/i18n";
 import { localizedError } from "@/lib/userErrors";
 import { saveWithLessHistoryIfNeeded } from "@/lib/historyTrim";
@@ -95,14 +95,15 @@ import { deleteSketchDraft } from "@/lib/sketchDraftStore";
 import { dropBackupTarget, forgetExportFile, forgetLylFile, linkedLylFile, lylFileAccessSupported, lylFileStamp, onLylFilesLaunched, pickBackupTarget, pickFilesToImport, rememberLylFile, writeBackupTarget, type LylFileHandle } from "@/lib/lylFileAccess";
 import { exportLylProject, forgetProjectPackingCaches, importLylProject, inspectLylProjectPackage, LYL_CREATED_WITH_VERSION, LYL_MEDIA_TYPE, withLylProjectName, withLylThumbnail } from "@/lib/lylProject";
 import { relieveOverFineCadMeshes, type RemeshCadBrep } from "@/lib/cadMeshRelief";
-import { backupDesignAlreadyThere, backupRefillsDesign, backupEntryPaths, backupFileName, backupFolderPaths, backupNamePrefix, backupThumbnailPath, unpackBackupFolders, isBackupFileName, createBackupWriter, listBackupDesigns, readBackupDesign, unpackBackupSettingsText, SETTINGS_BACKUP_FILE, zipHoldsDesigns } from "@/lib/projectBackup";
+import { backupDesignAlreadyThere, backupDifference, backupRefillsDesign, backupEntryPaths, backupFileName, backupFolderPaths, backupNamePrefix, backupThumbnailPath, unpackBackupFolders, isBackupFileName, createBackupWriter, listBackupDesigns, readBackupDesign, unpackBackupSettingsText, SETTINGS_BACKUP_FILE, zipHoldsDesigns, type BackupDiffersChoice } from "@/lib/projectBackup";
+import { BackupDiffersDialog } from "@/components/BackupDiffersDialog";
 import { applySettingsFile, browserSettingsFile } from "@/lib/applySettingsFile";
 import { parseSettingsFile, settingsFileText } from "@/lib/settingsFile";
 import { CUSTOM_SHAPES_FOLDER } from "@/lib/customShapesServer";
 import { backupNoteState, readLastFullBackup, rememberFullBackup } from "@/lib/backupState";
 import { FileBackupsDialog, type FileBackupsScope } from "@/components/FileBackupsDialog";
-import { FILE_BACKUP_SETTINGS_EVENT, readFileBackupSettings } from "@/lib/fileBackups";
-import { backupUrgency, daysBetween, DEFAULT_FILE_BACKUP_SETTINGS } from "@/lib/fileBackupRules";
+import { addFileBackup, FILE_BACKUP_SETTINGS_EVENT, readFileBackupSettings } from "@/lib/fileBackups";
+import { backupUrgency, BACKUP_STORE_LIMIT_BYTES, daysBetween, DEFAULT_FILE_BACKUP_SETTINGS } from "@/lib/fileBackupRules";
 import { downloadBackup, pngDataUrl, projectThumbnailBlob, projectThumbnailPngBytes, serverCustomShapesBackupEntries, writeServerBackup } from "@/lib/backupDownload";
 import { customShapesBackupEntries, restoreCustomShapesFromBackup } from "@/lib/myShapes";
 import { SHARED_PROJECTS_ENDPOINT } from "@/lib/sharedProjectsEndpoint";
@@ -409,6 +410,31 @@ function projectShapeCacheEntry(
     assets: dedupeProjectAssets(assets),
     attachments,
   };
+}
+
+/** What a version of a design holds - bodies and notes; saving, opening and restoring change its times, not this. */
+function designContentFingerprint(entry: { shapes: WorkplaneShape[]; history?: ProjectShapeCacheEntry["history"]; historyIndex?: number }) {
+  const hydrated = projectShapeCacheEntry(0, entry.shapes, entry.history, entry.historyIndex);
+  return projectSceneFingerprint(hydrated.shapes, notesForHistoryIndex(hydrated.history, hydrated.historyIndex));
+}
+
+/**
+ * Keeps the stored version of a design among its earlier versions before a restore replaces it, whatever the settings
+ * say about states while working. False when it could not be kept; the design is then not replaced.
+ */
+async function keepBeforeReplacing(project: Pick<DashboardProject, "id" | "name">) {
+  try {
+    const stored = await loadProjectPackage(project.id);
+    if (!stored) return false;
+    const bytes = await withLylProjectName(stored, project.name, readDesignDescription(project.id));
+    // One larger than this goes into a backup folder only, never into the browser.
+    if (bytes.byteLength > BACKUP_STORE_LIMIT_BYTES / 2) return false;
+    const settings = readFileBackupSettings();
+    await addFileBackup({ kind: "snapshot", bytes, projectId: project.id, projectName: project.name, settings: { ...settings, snapshotMinutes: settings.snapshotMinutes || 10 } });
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 function projectShapeCacheEntryFromEditor(
@@ -1078,6 +1104,12 @@ export default function Home() {
   const answerBackupSettings = (answer: boolean | null) => {
     backupSettingsAsk?.resolve(answer);
     setBackupSettingsAsk(null);
+  };
+  // Designs of a backup that are already here, with a newer version in the backup: asked once, at the end of a restore.
+  const [backupDiffersAsk, setBackupDiffersAsk] = useState<{ names: string[]; resolve: (choice: BackupDiffersChoice) => void } | null>(null);
+  const answerBackupDiffers = (choice: BackupDiffersChoice) => {
+    backupDiffersAsk?.resolve(choice);
+    setBackupDiffersAsk(null);
   };
   // When "Back up all" last took every design of this browser, for the notice over them; read once on the page.
   const [lastFullBackup, setLastFullBackup] = useState<number | null>(null);
@@ -2921,6 +2953,12 @@ export default function Home() {
       || [...usedFolders].some((used) => folderTrail(restoredFolders, used).some((onTheWay) => onTheWay.id === folder.id)));
     let failed = 0;
     let alreadyThere = 0;
+    // Here already, but another version: the backup's is newer (asked about at the end), or the one here is.
+    const differing: Array<{ index: number; card: DashboardProject; name: string }> = [];
+    let newerHere = 0;
+    let replaced = 0;
+    let copied = 0;
+    let notKept = 0;
     // Of those, the ones whose card here is bound to a file on the server: the notice says where they are (#1572).
     let onServer = 0;
     // On the server's tab, or with new designs on the server, the backup goes there, into the open folder, its folders made below it.
@@ -2989,8 +3027,32 @@ export default function Home() {
             await showRestored(refilled, true, design.thumbnail, restored.shapes.length);
             continue;
           }
-          if (backupDesignAlreadyThere(projects.filter((project) => !project.sharedProject), { name: restoredName, createdAt: restored.createdAt })) alreadyThere += 1;
-          else onServer += 1;
+          const mine = projects.filter((project) => !project.sharedProject && project.createdAt === restored.createdAt && project.name === restoredName);
+          if (!mine.length) {
+            onServer += 1;
+            continue;
+          }
+          // A copy added by an earlier restore counts too: the same backup again then asks nothing.
+          const copyName = t("backupDiffers.copyName", { name: restoredName });
+          const versions = [...mine, ...projects.filter((project) => !project.sharedProject && project.createdAt === restored.createdAt && project.name === copyName)];
+          const fromBackup = { content: designContentFingerprint(restored), modifiedAt: restored.modifiedAt };
+          let difference: ReturnType<typeof backupDifference> = "same";
+          for (const [position, version] of versions.entries()) {
+            const stored = await loadProjectShapes(version.id).catch(() => null);
+            // One that cannot be read is left as it is.
+            const found = stored ? backupDifference({ content: designContentFingerprint(stored), revision: version.revision ?? version.updatedAt }, fromBackup) : "same";
+            if (found === "same") {
+              difference = "same";
+              break;
+            }
+            if (position === 0) difference = found;
+          }
+          if (difference === "newerInBackup") {
+            differing.push({ index, card: mine[0], name: restoredName });
+          } else {
+            alreadyThere += 1;
+            if (difference === "newerHere") newerHere += 1;
+          }
           continue;
         }
         const now = Date.now() + index;
@@ -3032,6 +3094,60 @@ export default function Home() {
         failed += 1;
       }
     }
+    if (differing.length) {
+      const choice = await new Promise<BackupDiffersChoice>((resolve) => setBackupDiffersAsk({ names: differing.map((one) => one.name), resolve }));
+      if (choice === "skip") alreadyThere += differing.length;
+      for (const { index, card, name } of choice === "skip" ? [] : differing) {
+        try {
+          const design = readBackupDesign(bytes, entries[index]);
+          const restored = await importLylProject(design.bytes);
+          if (choice === "replace" && !(await keepBeforeReplacing(card))) {
+            notKept += 1;
+            continue;
+          }
+          const now = Math.max(Date.now(), (card.revision ?? 0) + 1);
+          // Replacing keeps the card, its folder and the file it saves into; a copy is a card of its own beside it.
+          const base: DashboardProject = choice === "replace"
+            ? card
+            : { ...newProject(t("backupDiffers.copyName", { name }), projects.length + index, restored.shapes.length, card.folderId ?? null), createdAt: restored.createdAt };
+          const taken: DashboardProject = {
+            ...base,
+            updatedAt: now,
+            revision: now,
+            shapes: restored.shapes.length,
+            workspace: restored.workspace,
+            snapGrid: restored.snapGrid,
+            placementElevation: restored.placementElevation,
+            placementWorkplane: restored.placementWorkplane,
+            sketchPlacementWorkplane: restored.sketchPlacementWorkplane,
+          };
+          const entry = projectShapeCacheEntry(now, restored.shapes, restored.history, restored.historyIndex, restored.assets, restored.attachments);
+          if (restored.view) writeDesignView(taken.id, restored.view);
+          if (restored.savedViews) writeSavedViews(taken.id, restored.savedViews);
+          if (restored.selectionSets) writeSelectionSets(taken.id, restored.selectionSets);
+          if (restored.drawingInfo) writeDesignDrawingInfo(taken.id, restored.drawingInfo);
+          writeDesignDescription(taken.id, restored.description ?? "");
+          if (restored.cornerRulers) writeCornerRulers(taken.id, restored.cornerRulers);
+          if (restored.tapeMeasurements) writeTape(taken.id, restored.tapeMeasurements);
+          await saveProjectShapes(taken.id, entry, projectShapeSaveContext(taken));
+          if (choice === "replace") {
+            // The editor stays mounted behind the start page: it must not keep the old version and save it back.
+            if (activeProjectId === taken.id) setActiveProjectId(null);
+            setProjectShapesById((current) => {
+              const next = { ...current };
+              delete next[taken.id];
+              return next;
+            });
+            replaced += 1;
+          } else {
+            copied += 1;
+          }
+          await showRestored(taken, choice === "replace", design.thumbnail, restored.shapes.length);
+        } catch {
+          failed += 1;
+        }
+      }
+    }
     for (const path of emptyFolderPaths) {
       if (toServer) {
         await storeFolderPath(serverBase, path);
@@ -3046,17 +3162,26 @@ export default function Home() {
     if (folders.length !== designFolders.length) setDesignFolders(folders);
     const onServerNote = onServer > 0 ? ` ${t("notice.backupOnServerToo", { count: onServer })}` : "";
     const restoredCount = restoredProjects.length + refilledProjects.length;
-    if (restoredCount === 0 && failed === 0 && alreadyThere + onServer > 0) {
+    const versionsNote = [
+      replaced > 0 ? t("notice.backupReplaced", { count: replaced }) : "",
+      copied > 0 ? t("notice.backupCopied", { count: copied }) : "",
+      notKept > 0 ? t("notice.backupNotKept", { count: notKept }) : "",
+      newerHere > 0 ? t("notice.backupNewerHere", { count: newerHere }) : "",
+    ].filter(Boolean).join(" ");
+    // The notes are sentences of their own; the notice before them does not always end with a full stop.
+    const withVersions = (text: string) => (versionsNote ? `${text}${/[.!?。]$/.test(text) ? "" : "."} ${versionsNote}` : text);
+    if (restoredCount === 0 && failed === 0 && notKept === 0 && alreadyThere + onServer > 0) {
       setDashboardNotice((alreadyThere === 0
         ? t("notice.backupAllOnServer", { count: onServer, name: file.name })
-        : t("notice.backupAllThere", { count: alreadyThere + onServer, name: file.name }) + onServerNote) + shapesNote);
+        : withVersions(t("notice.backupAllThere", { count: alreadyThere + onServer, name: file.name }) + onServerNote)) + shapesNote);
       return;
     }
     const skippedNote = (alreadyThere > 0 && restoredCount > 0 ? ` ${t("notice.backupAlreadyThere", { count: alreadyThere })}` : "") + onServerNote;
-    setDashboardNotice((failed
+    const restoredText = (failed
       ? t("notice.backupRestoredPartly", { count: restoredCount, failed, name: file.name })
-      : t("notice.backupRestored", { count: restoredCount, name: file.name })) + skippedNote + shapesNote + (serverProblem ? ` ${serverProblem}` : ""));
-  }, [dashboardSection, designFolders, newDesignsGoToServer, placeNewDesign, projects, refreshSharedProjects, serverAnswer, storeFolderPath, updateProjectSnapshot]);
+      : t("notice.backupRestored", { count: restoredCount, name: file.name })) + skippedNote;
+    setDashboardNotice(withVersions(restoredText) + shapesNote + (serverProblem ? ` ${serverProblem}` : ""));
+  }, [activeProjectId, dashboardSection, designFolders, newDesignsGoToServer, placeNewDesign, projects, refreshSharedProjects, serverAnswer, storeFolderPath, updateProjectSnapshot]);
 
   // A 3MF with colour changes by height asks whether to cut it into a body per colour (Discussion #2108), as in the editor.
   const { ask: askHeightColours, dialog: heightColoursDialog } = useHeightColoursQuestion();
@@ -3652,6 +3777,7 @@ export default function Home() {
       ) : null}
       {view === "editor" && (editorLoading || !canRenderEditor) ? <EditorLoadingSkeleton /> : null}
       {heightColoursDialog}
+      {backupDiffersAsk ? <BackupDiffersDialog names={backupDiffersAsk.names} onAnswer={answerBackupDiffers} /> : null}
       {backupSettingsAsk ? (
         <section className="dashboard-confirm-overlay" role="dialog" aria-modal="true" aria-labelledby="backup-settings-title">
           <div className="dashboard-confirm-dialog backup-settings-dialog">

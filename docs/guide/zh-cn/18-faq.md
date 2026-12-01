@@ -34,7 +34,7 @@ contents: questions
 
 ### 怎样把设计带到另一台电脑或另一个浏览器？
 
-在导出窗口中把它保存为 .lyl 文件，然后在另一台电脑的起始页打开该文件。要一次带走所有设计，在这边使用 {{ui:dashboard.backupAll}}，在那边使用 {{ui:dashboard.restoreBackup}}；已经存在的设计不会重复添加。
+在导出窗口中把它保存为 .lyl 文件，然后在另一台电脑的起始页打开该文件。要一次带走所有设计，在这边使用 {{ui:dashboard.backupAll}}，在那边使用 {{ui:dashboard.restoreBackup}}；已经存在的设计不会重复添加。如果备份中有某个已有设计的更新版本，会询问你：{{ui:backupDiffers.replace}}或{{ui:backupDiffers.copy}}。这样两台电脑可以保持一致：在一台上{{ui:dashboard.backupAll}}，在另一台上{{ui:dashboard.restoreBackup}}。
 
 更多：[备份与转交](chapter:files-and-saving#backing-up-and-passing-on)
 

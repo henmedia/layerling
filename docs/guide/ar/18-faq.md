@@ -34,7 +34,7 @@ contents: questions
 
 ### كيف أنقل تصميمًا إلى جهاز أو متصفح آخر؟
 
-احفظه كملف .lyl من نافذة التصدير، وافتح هذا الملف على الجهاز الآخر من الصفحة الرئيسية. ولنقل كل التصاميم دفعة واحدة، استخدم {{ui:dashboard.backupAll}} هنا و{{ui:dashboard.restoreBackup}} هناك؛ ولا تُضاف التصاميم الموجودة من قبل مرتين.
+احفظه كملف .lyl من نافذة التصدير، وافتح هذا الملف على الجهاز الآخر من الصفحة الرئيسية. ولنقل كل التصاميم دفعة واحدة، استخدم {{ui:dashboard.backupAll}} هنا و{{ui:dashboard.restoreBackup}} هناك؛ ولا تُضاف التصاميم الموجودة من قبل مرتين. إذا كانت في النسخة الاحتياطية نسخة أحدث من تصميم موجود، فسيُطلب رأيك: {{ui:backupDiffers.replace}} أو {{ui:backupDiffers.copy}}. هكذا يبقى حاسوبان متطابقين: {{ui:dashboard.backupAll}} على أحدهما و{{ui:dashboard.restoreBackup}} على الآخر.
 
 للمزيد: [النسخ الاحتياطي والمشاركة](chapter:files-and-saving#backing-up-and-passing-on)
 

@@ -34,7 +34,7 @@ Bővebben: [Biztonsági mentés és továbbadás](chapter:files-and-saving#backi
 
 ### Hogyan vihetek át egy tervet másik számítógépre vagy böngészőbe?
 
-Mentsd az exportablakban .lyl-fájlként, és nyisd meg ezt a fájlt a másik számítógépen a kezdőlapról. Ha az összes tervet egyszerre akarod átvinni, itt használd a {{ui:dashboard.backupAll}}, ott pedig a {{ui:dashboard.restoreBackup}} gombot; a már meglévő tervek nem kerülnek be még egyszer.
+Mentsd az exportablakban .lyl-fájlként, és nyisd meg ezt a fájlt a másik számítógépen a kezdőlapról. Ha az összes tervet egyszerre akarod átvinni, itt használd a {{ui:dashboard.backupAll}}, ott pedig a {{ui:dashboard.restoreBackup}} gombot; a már meglévő tervek nem kerülnek be még egyszer. Ha a mentésben egy már meglévő terv újabb változata van, rákérdez: {{ui:backupDiffers.replace}} vagy {{ui:backupDiffers.copy}}. Így két számítógép egyező marad: az egyiken {{ui:dashboard.backupAll}}, a másikon {{ui:dashboard.restoreBackup}}.
 
 Bővebben: [Biztonsági mentés és továbbadás](chapter:files-and-saving#biztonsagi-mentes-es-tovabbadas)
 

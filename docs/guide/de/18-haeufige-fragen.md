@@ -34,7 +34,7 @@ Mehr dazu: [Sichern und Weitergeben](chapter:dateien-und-speichern#sichern-und-w
 
 ### Wie bekomme ich einen Entwurf auf einen anderen Rechner oder in einen anderen Browser?
 
-Speichere ihn im Exportfenster als .lyl-Datei und öffne diese Datei auf dem anderen Rechner von der Startseite aus. Für alle Entwürfe auf einmal: hier {{ui:dashboard.backupAll}}, dort {{ui:dashboard.restoreBackup}}; Entwürfe, die schon da sind, kommen nicht doppelt.
+Speichere ihn im Exportfenster als .lyl-Datei und öffne diese Datei auf dem anderen Rechner von der Startseite aus. Für alle Entwürfe auf einmal: hier {{ui:dashboard.backupAll}}, dort {{ui:dashboard.restoreBackup}}; Entwürfe, die schon da sind, kommen nicht doppelt. Hat die Sicherung von einem schon vorhandenen Entwurf eine neuere Fassung, wirst du gefragt: {{ui:backupDiffers.replace}} oder {{ui:backupDiffers.copy}}. So bleiben zwei Rechner auf demselben Stand: auf dem einen {{ui:dashboard.backupAll}}, auf dem anderen {{ui:dashboard.restoreBackup}}.
 
 Mehr dazu: [Sichern und Weitergeben](chapter:dateien-und-speichern#sichern-und-weitergeben)
 

@@ -34,7 +34,7 @@ Más información: [Hacer copias de seguridad y compartir](chapter:files-and-sav
 
 ### ¿Cómo llevo un diseño a otro ordenador o navegador?
 
-Guárdalo como archivo .lyl desde la ventana de exportación y abre ese archivo en el otro ordenador desde la página de inicio. Para todos los diseños a la vez, usa {{ui:dashboard.backupAll}} aquí y {{ui:dashboard.restoreBackup}} allí; los diseños que ya estén no se añaden dos veces.
+Guárdalo como archivo .lyl desde la ventana de exportación y abre ese archivo en el otro ordenador desde la página de inicio. Para todos los diseños a la vez, usa {{ui:dashboard.backupAll}} aquí y {{ui:dashboard.restoreBackup}} allí; los diseños que ya estén no se añaden dos veces. Si la copia tiene una versión más reciente de un diseño que ya está, se te pregunta: {{ui:backupDiffers.replace}} o {{ui:backupDiffers.copy}}. Así dos ordenadores siguen iguales: {{ui:dashboard.backupAll}} en uno, {{ui:dashboard.restoreBackup}} en el otro.
 
 Más información: [Hacer copias de seguridad y compartir](chapter:files-and-saving#hacer-copias-de-seguridad-y-compartir)
 

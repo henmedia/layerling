@@ -34,7 +34,7 @@ Więcej: [Kopie zapasowe i przekazywanie](chapter:files-and-saving#backing-up-an
 
 ### Jak przenieść projekt na inny komputer lub do innej przeglądarki?
 
-Zapisz go w oknie eksportu jako plik .lyl i otwórz ten plik na drugim komputerze ze strony startowej. Aby przenieść wszystkie projekty naraz, użyj tutaj {{ui:dashboard.backupAll}}, a tam {{ui:dashboard.restoreBackup}}; projekty, które już tam są, nie zostaną dodane drugi raz.
+Zapisz go w oknie eksportu jako plik .lyl i otwórz ten plik na drugim komputerze ze strony startowej. Aby przenieść wszystkie projekty naraz, użyj tutaj {{ui:dashboard.backupAll}}, a tam {{ui:dashboard.restoreBackup}}; projekty, które już tam są, nie zostaną dodane drugi raz. Gdy kopia ma nowszą wersję projektu, który już tu jest, pojawi się pytanie: {{ui:backupDiffers.replace}} albo {{ui:backupDiffers.copy}}. Tak dwa komputery pozostają zgodne: na jednym {{ui:dashboard.backupAll}}, na drugim {{ui:dashboard.restoreBackup}}.
 
 Więcej: [Kopie zapasowe i przekazywanie](chapter:files-and-saving#kopie-zapasowe-i-przekazywanie)
 

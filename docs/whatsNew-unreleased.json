@@ -39,6 +39,23 @@
       "en": "Start page"
     },
     "title": {
+      "de": "Sicherung mit neueren Fassungen einspielen",
+      "en": "Restoring newer versions from a backup"
+    },
+    "body": {
+      "de": "Hat eine Sicherung von einem vorhandenen Entwurf eine neuere Fassung, fragt layerling jetzt: ersetzen, beide behalten oder so lassen. Bisher wurde sie übersprungen. So bleiben zwei Rechner leichter auf demselben Stand.\n\nBeim Ersetzen bleibt die bisherige Fassung unter „Frühere Fassungen“ erhalten.",
+      "en": "Where a backup has a newer version of a design that is already here, layerling now asks: replace, keep both or leave it. Before, it was skipped. That makes it easier to keep two computers in step.\n\nWhen you replace, the version from before is kept under Earlier versions."
+    },
+    "guide": {
+      "section": "backingUp"
+    }
+  },
+  {
+    "topic": {
+      "de": "Startseite",
+      "en": "Start page"
+    },
+    "title": {
       "de": "Suche auch in den Beschreibungen",
       "en": "Search in the descriptions too"
     },
