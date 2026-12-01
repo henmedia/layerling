@@ -6,6 +6,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+## 1.188.0
+
 ### Several parts
 
 - **The sizes of several parts of one kind at once (Discussion #2293):** With several cylinders, screw holes or other parts of one kind selected, the properties panel shows their sizes. A value goes to every part, each stays where it stands, and one undo takes it back. Where the parts differ the field reads “various”, and “120%” gives each its own share. The parts are not linked. Groups keep their own Hole diameter slider.
