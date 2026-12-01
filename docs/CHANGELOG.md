@@ -6,6 +6,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+## 1.189.0
+
 ### Lid
 
 - **Lid hinge: a wall as deep as a flush hinge (Discussion #2310, BigToyBox):** In a wall thinner than the hinge, the body's knuckles of a flush hinge hung over the inside of the box. **Wall as deep as the hinge** (off to begin with, `hingeWallFill` for `layerling_make_lid`) thickens that wall inwards to the knuckles' depth, from the floor to the rim and into rounded inner corners; the lid's knuckles get their slots in it, and a wall already that thick stays as it is. The hint under **Pin play (per side)** now also says what the body's holes get: half of the play with filament as the pin (at least 0.05 mm), 0.15 mm for a printed pin.
