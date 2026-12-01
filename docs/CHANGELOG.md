@@ -9,6 +9,7 @@ code still carries it - so a lower number further down is older, not newer.
 ### Start page
 
 - **A design's description shows formatted, in a box of its own (Discussion #2278):** Resting the mouse (or the keyboard focus) on a card with a description now opens a box beside the card in place of the browser's tooltip. Markdown works there (bold, lists, links, headings, tables), every typed line stays a line, a long text scrolls, and links open in a new tab. It also replaces the card's drag hint on such cards, which could show instead of the description.
+- **Designs on a server have a description too (Discussion #2278):** Their cards have **Description** in the menu (also on a right click), the mark and the box. The text is written into the file on the server, with the same guard against overwriting somebody else's change as a save. The server (Node route and `store.php`) keeps a copy beside the card's picture for the listing and takes it along on copy, rename, move and delete. A design saved to a server with 1.187.0 shows its text after its next save. An installation of your own needs the new `store.php`. Opening a server design whose file changed elsewhere now takes over its description, so an older copy in the browser no longer writes the old one back.
 
 ### Split
 

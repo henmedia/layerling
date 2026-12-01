@@ -88,6 +88,7 @@ import { readTape, writeTape } from "@/lib/tapeStore";
 import { readDesignDrawingInfo, writeDesignDrawingInfo } from "@/lib/drawingInfo";
 import { DESIGN_DESCRIPTION_MAX_LENGTH, readDesignDescription, writeDesignDescription } from "@/lib/designDescription";
 import { DesignDescriptionPopover } from "@/components/DesignDescriptionPopover";
+import { loadServerDescription, saveServerDescription, type ServerDescription } from "@/lib/serverDescription";
 import { useFileAccept } from "@/lib/fileAccept";
 import { deleteSketchDraft } from "@/lib/sketchDraftStore";
 import { dropBackupTarget, forgetExportFile, forgetLylFile, linkedLylFile, lylFileAccessSupported, lylFileStamp, onLylFilesLaunched, pickBackupTarget, pickFilesToImport, rememberLylFile, writeBackupTarget, type LylFileHandle } from "@/lib/lylFileAccess";
@@ -146,6 +147,8 @@ type SharedProject = {
   size: number;
   revision: string;
   thumbnailUrl?: string;
+  /** The description that came with the file's last save (Discussion #2278). */
+  description?: string;
 };
 
 /** Counts come with the listing, so a confirmation can say what is at stake. */
@@ -1965,6 +1968,11 @@ export default function Home() {
       if (restored.selectionSets && !existing) writeSelectionSets(project.id, restored.selectionSets);
       if (restored.drawingInfo && !existing) writeDesignDrawingInfo(project.id, restored.drawingInfo);
       if (restored.description && !existing) writeDesignDescription(project.id, restored.description);
+      // A file changed on the server since this copy was made says what its description is now: it can be
+      // written from the card there, and the copy's older one would go back into the file with the next save.
+      else if (existing && sharedProject && existing.sharedProject?.revision !== sharedProject.revision) {
+        writeDesignDescription(project.id, restored.description ?? "");
+      }
       if (restored.cornerRulers && !existing) writeCornerRulers(project.id, restored.cornerRulers);
       if (restored.tapeMeasurements && !existing) writeTape(project.id, restored.tapeMeasurements);
       setProjectShapesById((current) => ({ ...current, [project.id]: entry }));
@@ -2079,6 +2087,43 @@ export default function Home() {
       await refreshSharedProjects();
     }
   }, [projects, refreshSharedProjects, removeWorkingCopies]);
+
+  /** The description of a design on the server, read from its file for the card's dialog (Discussion #2278). */
+  const loadSharedDescription = useCallback(async (sharedProject: SharedProject) => {
+    try {
+      // A save of a working copy still on its way goes first, so the file read is the newest.
+      await Promise.all(projects
+        .filter((project) => project.sharedProject?.fileName === sharedProject.fileName && (project.sharedProject?.path ?? "") === (sharedProject.path ?? ""))
+        .map((project) => sharedSavesRef.current[project.id]?.catch(() => undefined)));
+      return await loadServerDescription(`${SHARED_PROJECTS_ENDPOINT}?${storeQuery(sharedProject.path ?? "", sharedProject.fileName)}`, sharedProject.revision);
+    } catch (error) {
+      setDashboardNotice(error instanceof Error && error.message ? localizedError(error.message) : t("notice.openSharedFailed"));
+      return null;
+    }
+  }, [projects]);
+
+  /** Writes it into the file on the server. False when the server did not take it; the dialog then stays open. */
+  const saveSharedDescription = useCallback(async (sharedProject: SharedProject, loaded: ServerDescription, text: string) => {
+    const where = sharedProject.path ?? "";
+    try {
+      const picture = await projectThumbnailBlob(sharedProject.thumbnailUrl).catch(() => null);
+      const saved = await saveServerDescription(`${SHARED_PROJECTS_ENDPOINT}?${storeQuery(where, sharedProject.fileName)}`, sharedProject.fileName, loaded, text, picture);
+      // A working copy of exactly the file that was read follows it, text and revision, so that its next
+      // save neither runs into a conflict nor writes the old description back. An older copy stays as it is.
+      const follows = (project: DashboardProject) => project.sharedProject?.fileName === sharedProject.fileName
+        && (project.sharedProject?.path ?? "") === where && project.sharedProject.revision === loaded.revision;
+      projects.filter(follows).forEach((project) => writeDesignDescription(project.id, text));
+      setProjects((current) => current.map((project) => project.sharedProject && follows(project)
+        ? { ...project, sharedProject: { ...project.sharedProject, revision: saved.revision } }
+        : project));
+      await refreshSharedProjects();
+      return true;
+    } catch (error) {
+      setDashboardNotice(error instanceof Error && error.message ? localizedError(error.message) : t("notice.saveSharedFailed"));
+      await refreshSharedProjects();
+      return false;
+    }
+  }, [projects, refreshSharedProjects]);
 
   /** Several designs of the server folder, chosen together on the start page (#886): one after the other, as each asks for its own revision. */
   const deleteSharedProjectsInTurn = useCallback(async (sharedList: SharedProject[]) => {
@@ -2264,6 +2309,8 @@ export default function Home() {
     const formData = new FormData();
     formData.append("project", new Blob([body], { type: LYL_MEDIA_TYPE }), fileName);
     formData.append("thumbnail", thumbnail, `${fileName}.png`);
+    const description = readDesignDescription(activeProject.id);
+    if (description) formData.append("description", description);
     const upload = (async () => {
       const response = await fetch(`${SHARED_PROJECTS_ENDPOINT}?${storeQuery(targetPath, fileName)}`, { method: "POST", headers, body: formData });
       const payload = await response.json().catch(() => ({})) as { error?: string; project?: SharedProject };
@@ -2321,11 +2368,13 @@ export default function Home() {
     // The card keeps its picture when it has one. Without a picture the upload
     // is the bare package, which both endpoints accept.
     const thumbnail = await projectThumbnailBlob(project.thumbnailUrl);
+    const description = readDesignDescription(project.id);
     let payload: BodyInit = projectBlob;
-    if (thumbnail) {
+    if (thumbnail || description) {
       const formData = new FormData();
       formData.append("project", projectBlob, fileName);
-      formData.append("thumbnail", thumbnail, `${fileName}.png`);
+      if (thumbnail) formData.append("thumbnail", thumbnail, `${fileName}.png`);
+      if (description) formData.append("description", description);
       payload = formData;
     }
     const response = await fetch(`${SHARED_PROJECTS_ENDPOINT}?${storeQuery(targetPath, fileName)}`, {
@@ -3425,6 +3474,8 @@ export default function Home() {
           onDuplicateProject={(projectId, open) => void duplicateProject(projectId, open)}
           onOpenProjectWithoutHistory={(projectId) => void openProjectWithoutHistory(projectId)}
           onDuplicateSharedProject={(project, open) => void duplicateSharedProject(project, open)}
+          onLoadSharedDescription={loadSharedDescription}
+          onSaveSharedDescription={saveSharedDescription}
           onImportFile={() => void pickDashboardImport()}
           onBackupAll={() => void backupAllProjects()}
           onBackupProjects={(designIds) => void backupProjects({ designIds })}
@@ -3701,6 +3752,8 @@ function Dashboard({
   onDuplicateProject,
   onOpenProjectWithoutHistory,
   onDuplicateSharedProject,
+  onLoadSharedDescription,
+  onSaveSharedDescription,
   onImportFile,
   onBackupAll,
   onBackupProjects,
@@ -3779,6 +3832,8 @@ function Dashboard({
   /** Opens a design with only its current state, without the undo history (#1157). */
   onOpenProjectWithoutHistory: (projectId: string) => void;
   onDuplicateSharedProject: (project: SharedProject, open?: boolean) => void;
+  onLoadSharedDescription: (project: SharedProject) => Promise<ServerDescription | null>;
+  onSaveSharedDescription: (project: SharedProject, loaded: ServerDescription, text: string) => Promise<boolean>;
   onImportFile: () => void;
   onBackupAll: () => void;
   onBackupProjects: (designIds: string[]) => void;
@@ -3848,6 +3903,10 @@ function Dashboard({
   // that goes up when one is saved, so the cards read theirs again.
   const [projectDescriptionId, setProjectDescriptionId] = useState<string | null>(null);
   const [projectDescriptionDraft, setProjectDescriptionDraft] = useState("");
+  // The same dialog for a design on the server, once its file has been read.
+  const [sharedDescriptionEdit, setSharedDescriptionEdit] = useState<{ project: SharedProject; loaded: ServerDescription } | null>(null);
+  const [sharedDescriptionSaving, setSharedDescriptionSaving] = useState(false);
+  const descriptionName = sharedDescriptionEdit?.project.name ?? null;
   const [descriptionsChanged, setDescriptionsChanged] = useState(0);
   const [projectNameDraft, setProjectNameDraft] = useState("");
   // One dialog for both jobs: a new folder and a folder being renamed differ
@@ -4004,12 +4063,29 @@ function Dashboard({
     setProjectDescriptionDraft(readDesignDescription(project.id));
   };
 
+  const startSharedDescription = async (project: SharedProject) => {
+    setOpenSharedProjectMenuKey(null);
+    const loaded = await onLoadSharedDescription(project);
+    if (!loaded) return;
+    setProjectDescriptionDraft(loaded.description);
+    setSharedDescriptionEdit({ project, loaded });
+  };
+
   const closeProjectDescription = () => {
+    setSharedDescriptionEdit(null);
     setProjectDescriptionId(null);
     setProjectDescriptionDraft("");
   };
 
   const confirmProjectDescription = () => {
+    if (sharedDescriptionEdit) {
+      if (sharedDescriptionSaving) return;
+      setSharedDescriptionSaving(true);
+      void onSaveSharedDescription(sharedDescriptionEdit.project, sharedDescriptionEdit.loaded, projectDescriptionDraft)
+        .then((saved) => { if (saved) closeProjectDescription(); })
+        .finally(() => setSharedDescriptionSaving(false));
+      return;
+    }
     if (!projectForDescription) return;
     writeDesignDescription(projectForDescription.id, projectDescriptionDraft);
     setDescriptionsChanged((count) => count + 1);
@@ -4167,7 +4243,7 @@ function Dashboard({
       : sharedProjectPendingTake ? () => setSharedProjectPendingTake(null)
       : sharedProjectPendingDelete ? () => setSharedProjectPendingDeleteKey(null)
       : projectPendingRename ? closeProjectRename
-      : projectForDescription ? closeProjectDescription
+      : projectForDescription || sharedDescriptionEdit ? closeProjectDescription
       : projectPendingMove ? () => setProjectPendingMoveKey(null)
       : folderPendingDelete ? () => setFolderPendingDeleteName(null)
       : localFolderPendingDelete ? () => setLocalFolderPendingDeleteId(null)
@@ -4610,7 +4686,16 @@ function Dashboard({
                       className={`project-card shared-project-card${isOpening ? " is-opening" : ""}${draggedSharedKey === key ? " dragging" : ""}${selecting ? " selectable" : ""}${selecting && selectedKeys.has(serverDesignKey(key)) ? " selected" : ""}`}
                       key={key}
                       draggable={!searchResults && !selecting && !isOpening}
-                      title={searchResults ? undefined : t(canTakeIntoBrowser ? "shared.dragHintBrowserTab" : "shared.dragHint")}
+                      title={searchResults || project.description ? undefined : t(canTakeIntoBrowser ? "shared.dragHintBrowserTab" : "shared.dragHint")}
+                      onContextMenu={(event) => {
+                        // A right click opens the card's menu, as on a design of this browser (Discussion #2278).
+                        if (selecting) return;
+                        event.preventDefault();
+                        setOpenProjectMenuId(null);
+                        setOpenFolderMenuName(null);
+                        setOpenLocalFolderMenuId(null);
+                        setOpenSharedProjectMenuKey(key);
+                      }}
                       onDragStart={(event) => {
                         if (isOpening) return;
                         event.dataTransfer.effectAllowed = "move";
@@ -4629,6 +4714,7 @@ function Dashboard({
                         aria-busy={isOpening ? "true" : undefined}
                         aria-pressed={selecting ? selectedKeys.has(serverDesignKey(key)) : undefined}
                         aria-label={selecting ? t("dashboard.selectDesign", { name: project.name }) : undefined}
+                        aria-description={project.description || undefined}
                         onClick={() => {
                           if (openingSharedKey) return;
                           if (selecting) {
@@ -4647,10 +4733,21 @@ function Dashboard({
                               <span>{t("notice.openingShared", { name: project.name })}</span>
                             </span>
                           ) : (
-                            `${formatUpdated(project.updatedAt, language)} - ${formatFileSize(project.size)}`
+                            <>
+                              {project.description ? (
+                                <span className="project-card-description-mark" aria-hidden="true"><FileText size={12} /></span>
+                              ) : null}
+                              {`${formatUpdated(project.updatedAt, language)} - ${formatFileSize(project.size)}`}
+                            </>
                           )}
                         </span>
                       </button>
+                      {project.description ? (
+                        <DesignDescriptionPopover
+                          text={project.description}
+                          disabled={openSharedProjectMenuKey === key || sharedDescriptionEdit !== null || draggedSharedKey !== null || isOpening}
+                        />
+                      ) : null}
                       {/* Ein Treffer sagt, wo er liegt - und der Ordner ist ein
                           Knopf, der genau dorthin fuehrt. Ohne das waere die
                           Trefferliste eine Sackgasse. */}
@@ -4712,6 +4809,12 @@ function Dashboard({
                             <Copy size={16} />
                             <span>{t("common.duplicate")}</span>
                           </button>
+                          {/\.lyl$/i.test(project.fileName) ? (
+                            <button type="button" role="menuitem" title={t("dashboard.descriptionTitle")} onClick={() => void startSharedDescription(project)}>
+                              <FileText size={16} />
+                              <span>{t("dashboard.description")}</span>
+                            </button>
+                          ) : null}
                           <button
                             type="button"
                             role="menuitem"
@@ -5293,7 +5396,7 @@ function Dashboard({
         </section>
       ) : null}
 
-      {projectForDescription ? (
+      {projectForDescription || sharedDescriptionEdit ? (
         <section className="dashboard-confirm-overlay" role="dialog" aria-modal="true" aria-labelledby="describe-project-title">
           <form
             className="dashboard-confirm-dialog dashboard-rename-dialog dashboard-description-dialog"
@@ -5303,7 +5406,7 @@ function Dashboard({
             }}
           >
             <header>
-              <strong id="describe-project-title">{t("dashboard.descriptionDialogTitle", { name: projectForDescription.name })}</strong>
+              <strong id="describe-project-title">{t("dashboard.descriptionDialogTitle", { name: descriptionName ?? projectForDescription?.name ?? "" })}</strong>
               <button type="button" aria-label={t("confirm.cancel")} onClick={closeProjectDescription}>
                 <X size={18} />
               </button>

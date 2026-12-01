@@ -26,8 +26,8 @@
       "en": "Formatted descriptions"
     },
     "body": {
-      "de": "Die Beschreibung eines Entwurfs erscheint jetzt in einem eigenen Feld neben der Karte, wenn die Maus darauf ruht. Markdown funktioniert: Fettschrift, Listen, Links und Überschriften. Jede Zeile bleibt eine Zeile, lange Texte lassen sich scrollen, und Links kannst du anklicken.",
-      "en": "A design's description now shows in a box of its own beside the card when the mouse rests on it. Markdown works: bold, lists, links and headings. Every line stays a line, long texts scroll, and you can click the links."
+      "de": "Die Beschreibung eines Entwurfs erscheint jetzt in einem eigenen Feld neben der Karte, wenn die Maus darauf ruht. Markdown funktioniert: Fettschrift, Listen, Links und Überschriften. Jede Zeile bleibt eine Zeile, lange Texte lassen sich scrollen, und Links kannst du anklicken.\n\nAuch Entwürfe auf einem Server haben jetzt eine Beschreibung.",
+      "en": "A design's description now shows in a box of its own beside the card when the mouse rests on it. Markdown works: bold, lists, links and headings. Every line stays a line, long texts scroll, and you can click the links.\n\nDesigns on a server have a description now, too."
     },
     "guide": {
       "section": "designFolders"

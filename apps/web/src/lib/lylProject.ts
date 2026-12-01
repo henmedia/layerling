@@ -1205,6 +1205,16 @@ function packagedLylMetadata(projectJson: Uint8Array | null): { projectName?: un
   }
 }
 
+/**
+ * What a card of the start page says that lies inside a packaged design: its name and its description. Only
+ * project.json is read. Null for anything that is not such a package.
+ */
+export async function readLylCardText(input: ArrayBuffer | Uint8Array): Promise<{ projectName: string; description: string } | null> {
+  const metadata = packagedLylMetadata(await unzipProjectJson(projectInputBytes(input)));
+  if (!metadata || typeof metadata.projectName !== "string" || !metadata.projectName.trim()) return null;
+  return { projectName: metadata.projectName, description: normalizeDesignDescription(metadata.description) };
+}
+
 export async function exportLylProject(input: LylProjectExportInput) {
   const placementElevation = Number.isFinite(input.placementElevation) ? input.placementElevation : 0;
   const placementWorkplane = normalizePlacementWorkplane(input.placementWorkplane, placementElevation);

@@ -18,6 +18,8 @@ declare(strict_types=1);
 
 const STORE_DIRECTORY     = 'store';
 const THUMBNAILS_DIRECTORY = '.thumbnails';
+/** A description is 2000 characters at most; a file beyond this is not one the app wrote. */
+const MAX_DESCRIPTION_BYTES = 16 * 1024;
 
 /** Grenzen der Suche: so viele Treffer, so tief, so viele Ordner. */
 const SEARCH_RESULT_LIMIT = 200;
@@ -394,6 +396,70 @@ function thumbnail_path(string $root, string $fileName, string $revision): strin
 }
 
 /**
+ * The design's description (Discussion #2278) lies beside its picture, named after the same revision, so a
+ * listing has it without opening a single .lyl. As in the Node route.
+ */
+function description_path(string $root, string $fileName, string $revision): string
+{
+    return $root . DIRECTORY_SEPARATOR . THUMBNAILS_DIRECTORY . DIRECTORY_SEPARATOR . $fileName . '.' . $revision . '.txt';
+}
+
+/**
+ * The description as designDescription.ts keeps it: its lines as typed, without control characters, trailing
+ * blanks or empty lines at either end, 2000 characters at most. Text that is not UTF-8 is dropped.
+ */
+function normalize_description(string $value): string
+{
+    if ($value === '' || preg_match('//u', $value) !== 1) {
+        return '';
+    }
+    $text = str_replace(["\r\n", "\r"], "\n", $value);
+    $text = (string) preg_replace('/[\x00-\x08\x0B-\x1F\x7F]+/', ' ', $text);
+    $text = implode("\n", array_map(static fn(string $line): string => rtrim($line), explode("\n", $text)));
+    $text = trim($text, "\n");
+    if (preg_match('/^.{0,2000}/su', $text, $match) === 1) {
+        $text = $match[0];
+    }
+    return trim($text);
+}
+
+/** The description of a file as it is now, or ''. Found like its picture, also after a sync changed the time (#1874). */
+function read_description(string $folder, string $fileName, array $stat, ?array &$listings = null): string
+{
+    $found = find_thumbnail($folder, $fileName, $stat, $listings, 'txt');
+    if ($found === null || file_size_of($found) > MAX_DESCRIPTION_BYTES) {
+        return '';
+    }
+    return normalize_description((string) @file_get_contents($found));
+}
+
+/** Takes a file's description along to its new place or name, or ($copy) gives a copy of the file one of its own. */
+function carry_description(string $folder, string $fileName, array $stat, string $toFolder, string $toName, string $toRevision, bool $copy = false): string
+{
+    $found = find_thumbnail($folder, $fileName, $stat, $listings, 'txt');
+    if ($found === null) {
+        return '';
+    }
+    $directory = $toFolder . DIRECTORY_SEPARATOR . THUMBNAILS_DIRECTORY;
+    if (!is_dir($directory)) {
+        @mkdir($directory, 0775, true);
+    }
+    $target = description_path($toFolder, $toName, $toRevision);
+    if (!($copy ? @copy($found, $target) : @rename($found, $target))) {
+        return '';
+    }
+    return normalize_description((string) @file_get_contents($target));
+}
+
+function with_description(array $record, string $description): array
+{
+    if ($description !== '') {
+        $record['description'] = $description;
+    }
+    return $record;
+}
+
+/**
  * The names in a folder's picture directory that are pictures of this one
  * file, each with the size and the time of the revision it was written under.
  * Only names of exactly the shape `<fileName>.<size hex>-<time hex>.png` count,
@@ -401,7 +467,7 @@ function thumbnail_path(string $root, string $fileName, string $revision): strin
  * picture. A listing asks for many files of one folder; it passes $listings so
  * the directory is read once per request.
  */
-function thumbnails_of(string $folder, string $fileName, ?array &$listings = null): array
+function thumbnails_of(string $folder, string $fileName, ?array &$listings = null, string $extension = 'png'): array
 {
     if ($listings !== null && isset($listings[$folder])) {
         $listing = $listings[$folder];
@@ -418,7 +484,7 @@ function thumbnails_of(string $folder, string $fileName, ?array &$listings = nul
         if (strncmp($name, $prefix, strlen($prefix)) !== 0) {
             continue;
         }
-        if (preg_match('/^([0-9a-f]{1,13})-([0-9a-f]{1,13})[.]png$/', substr($name, strlen($prefix)), $match) === 1) {
+        if (preg_match('/^([0-9a-f]{1,13})-([0-9a-f]{1,13})[.](png|txt)$/', substr($name, strlen($prefix)), $match) === 1 && $match[3] === $extension) {
             $pictures[] = ['name' => $name, 'sizeHex' => $match[1], 'timeMicros' => (int) hexdec($match[2])];
         }
     }
@@ -440,16 +506,18 @@ function thumbnails_of(string $folder, string $fileName, ?array &$listings = nul
  * Reading never renames or removes a picture: a rename would travel back
  * through the sync and take the picture away from the computer that wrote it.
  */
-function find_thumbnail(string $folder, string $fileName, array $stat, ?array &$listings = null): ?string
+function find_thumbnail(string $folder, string $fileName, array $stat, ?array &$listings = null, string $extension = 'png'): ?string
 {
-    $exact = thumbnail_path($folder, $fileName, revision_for($stat));
+    $exact = $extension === 'png'
+        ? thumbnail_path($folder, $fileName, revision_for($stat))
+        : description_path($folder, $fileName, revision_for($stat));
     if (regular_file_stat($exact) !== null) {
         return $exact;
     }
     $sizeHex = dechex($stat['size']);
     $fileMicros = (int) round($stat['mtime'] * 1000000);
     $candidates = [];
-    foreach (thumbnails_of($folder, $fileName, $listings) as $picture) {
+    foreach (thumbnails_of($folder, $fileName, $listings, $extension) as $picture) {
         if ($picture['sizeHex'] === $sizeHex) {
             $candidates[] = $picture;
         }
@@ -473,13 +541,17 @@ function find_thumbnail(string $folder, string $fileName, array $stat, ?array &$
  */
 function remove_thumbnails(string $folder, string $fileName, array $keepRevisions = []): void
 {
-    $keep = [];
-    foreach ($keepRevisions as $revision) {
-        $keep[$fileName . '.' . $revision . '.png'] = true;
-    }
-    foreach (thumbnails_of($folder, $fileName) as $picture) {
-        if (!isset($keep[$picture['name']])) {
-            @unlink($folder . DIRECTORY_SEPARATOR . THUMBNAILS_DIRECTORY . DIRECTORY_SEPARATOR . $picture['name']);
+    // The descriptions beside the pictures go by the same rule.
+    foreach (['png', 'txt'] as $extension) {
+        $keep = [];
+        foreach ($keepRevisions as $revision) {
+            $keep[$fileName . '.' . $revision . '.' . $extension] = true;
+        }
+        $listings = null;
+        foreach (thumbnails_of($folder, $fileName, $listings, $extension) as $picture) {
+            if (!isset($keep[$picture['name']])) {
+                @unlink($folder . DIRECTORY_SEPARATOR . THUMBNAILS_DIRECTORY . DIRECTORY_SEPARATOR . $picture['name']);
+            }
         }
     }
 }
@@ -820,7 +892,7 @@ function search_store(string $root, string $term): void
                 continue;
             }
             $hasThumbnail = find_thumbnail($folder, $entry, $stat, $thumbnailListings) !== null;
-            $projects[] = project_record($entry, $stat, $hasThumbnail, $folderKey);
+            $projects[] = with_description(project_record($entry, $stat, $hasThumbnail, $folderKey), read_description($folder, $entry, $stat, $thumbnailListings));
         }
     };
 
@@ -922,7 +994,7 @@ function handle_list(string $root, string $folder): void
             continue;
         }
         $hasThumbnail = find_thumbnail($folder, $entry, $stat, $thumbnailListings) !== null;
-        $projects[] = project_record($entry, $stat, $hasThumbnail, folder_key($root, $folder));
+        $projects[] = with_description(project_record($entry, $stat, $hasThumbnail, folder_key($root, $folder)), read_description($folder, $entry, $stat, $thumbnailListings));
     }
     usort($projects, static fn(array $a, array $b): int => $b['updatedAt'] <=> $a['updatedAt']);
     usort($folders, static fn(array $a, array $b): int => strcasecmp($a['name'], $b['name']));
@@ -1099,6 +1171,7 @@ function handle_save(string $root, string $folder): void
     }
 
     $thumbnailBytes = null;
+    $description = '';
     $uploaded = isset($_FILES['project']);
     if ($uploaded) {
         if ($_FILES['project']['error'] !== UPLOAD_ERR_OK) {
@@ -1106,20 +1179,27 @@ function handle_save(string $root, string $folder): void
             fail(upload_error_message($code, 'The project'), in_array($code, [UPLOAD_ERR_INI_SIZE, UPLOAD_ERR_FORM_SIZE], true) ? 413 : 400);
         }
         $receivedPath = received_file((string) $_FILES['project']['tmp_name'], MAX_PROJECT_BYTES);
-        if (!isset($_FILES['thumbnail'])) {
+        $description = isset($_POST['description']) && is_string($_POST['description'])
+            ? normalize_description($_POST['description'])
+            : '';
+        // A design without a picture may still come with its description.
+        $withPicture = isset($_FILES['thumbnail']);
+        if (!$withPicture && $description === '') {
             fail('Shared project upload is missing its thumbnail', 400);
         }
-        if ($_FILES['thumbnail']['error'] !== UPLOAD_ERR_OK) {
+        if ($withPicture && $_FILES['thumbnail']['error'] !== UPLOAD_ERR_OK) {
             $code = (int) $_FILES['thumbnail']['error'];
             fail(upload_error_message($code, 'The thumbnail'), in_array($code, [UPLOAD_ERR_INI_SIZE, UPLOAD_ERR_FORM_SIZE], true) ? 413 : 400);
         }
-        // Checked where it lies, before it is read into memory.
-        if (file_size_of((string) $_FILES['thumbnail']['tmp_name']) > MAX_THUMBNAIL_BYTES) {
-            fail('Shared project thumbnail exceeds the 5 MB size limit', 413);
-        }
-        $thumbnailBytes = (string) file_get_contents($_FILES['thumbnail']['tmp_name']);
-        if (!is_png($thumbnailBytes)) {
-            fail('Shared project thumbnail must be a PNG image', 400);
+        if ($withPicture) {
+            // Checked where it lies, before it is read into memory.
+            if (file_size_of((string) $_FILES['thumbnail']['tmp_name']) > MAX_THUMBNAIL_BYTES) {
+                fail('Shared project thumbnail exceeds the 5 MB size limit', 413);
+            }
+            $thumbnailBytes = (string) file_get_contents($_FILES['thumbnail']['tmp_name']);
+            if (!is_png($thumbnailBytes)) {
+                fail('Shared project thumbnail must be a PNG image', 400);
+            }
         }
     } else {
         $receivedPath = received_file(null, MAX_PROJECT_BYTES);
@@ -1203,7 +1283,20 @@ function handle_save(string $root, string $folder): void
     // above failed, that is where it still is, and it is found there by its size.
     remove_thumbnails($folder, $fileName, [$finalRevision, $savedRevision]);
 
-    $record = project_record($fileName, $savedStat, $thumbnailWritten, folder_key($root, $folder));
+    // Also one written under this very name before: the save says what the description is now.
+    @unlink(description_path($folder, $fileName, $savedRevision));
+    @unlink(description_path($folder, $fileName, $finalRevision));
+    if ($description !== '') {
+        $thumbnailsRoot = $folder . DIRECTORY_SEPARATOR . THUMBNAILS_DIRECTORY;
+        if (!is_dir($thumbnailsRoot)) {
+            @mkdir($thumbnailsRoot, 0775, true);
+        }
+        if (@file_put_contents(description_path($folder, $fileName, $finalRevision), $description) === false) {
+            $description = '';
+        }
+    }
+
+    $record = with_description(project_record($fileName, $savedStat, $thumbnailWritten, folder_key($root, $folder)), $description);
     send_json(['project' => $record], $currentStat === null ? 201 : 200, ['ETag' => '"' . $record['revision'] . '"']);
 }
 
@@ -1523,9 +1616,12 @@ function handle_move(string $root, string $folder, string $requestedTarget): voi
         }
         $hasThumbnail = @rename($thumbnail, thumbnail_path($target, $fileName, $movedRevision));
     }
+    // What a design of this name left in the target folder, deleted outside the app, is not this one's.
+    remove_thumbnails($target, $fileName, $hasThumbnail ? [$movedRevision] : []);
+    $description = carry_description($folder, $fileName, $currentStat, $target, $fileName, $movedRevision);
     remove_thumbnails($folder, $fileName);
 
-    $record = project_record($fileName, $movedStat, $hasThumbnail, folder_key($root, $target));
+    $record = with_description(project_record($fileName, $movedStat, $hasThumbnail, folder_key($root, $target)), $description);
     send_json([
         'project'   => $record,
         'movedFrom' => folder_key($root, $folder),
@@ -1609,9 +1705,10 @@ function handle_rename_file(string $root, string $folder, string $requestedName)
     if ($thumbnail !== null) {
         $hasThumbnail = @rename($thumbnail, thumbnail_path($folder, $newFileName, $renamedRevision));
     }
+    $description = carry_description($folder, $fileName, $currentStat, $folder, $newFileName, $renamedRevision);
     remove_thumbnails($folder, $fileName);
 
-    $record = project_record($newFileName, $renamedStat, $hasThumbnail, folder_key($root, $folder));
+    $record = with_description(project_record($newFileName, $renamedStat, $hasThumbnail, folder_key($root, $folder)), $description);
     send_json([
         'project'     => $record,
         'renamedFrom' => $fileName,
@@ -1687,8 +1784,9 @@ function handle_copy(string $root, string $folder, string $requestedName): void
         }
         $hasThumbnail = @copy($thumbnail, thumbnail_path($folder, $copyFileName, $copyRevision));
     }
+    $description = carry_description($folder, $fileName, $currentStat, $folder, $copyFileName, $copyRevision, true);
 
-    $record = project_record($copyFileName, $copyStat, $hasThumbnail, folder_key($root, $folder));
+    $record = with_description(project_record($copyFileName, $copyStat, $hasThumbnail, folder_key($root, $folder)), $description);
     send_json([
         'project'    => $record,
         'copiedFrom' => $fileName,
