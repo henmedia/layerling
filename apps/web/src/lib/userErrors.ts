@@ -96,7 +96,8 @@ export const ERROR_RULES: ErrorRule[] = [
   { pattern: /Draw at least one closed profile on the left side|profile crosses the revolve axis|profile lies right of the revolve axis/i, key: "error.revolveNoProfile" },
   // Thrown for an extrusion too, which has no axis: it used to read "... on the left side of the revolve axis" there.
   { pattern: /No closed profile found/i, key: "status.closeProfile" },
-  { pattern: /OpenCascade produced invalid sketch topology/i, key: "error.revolveNotValid" },
+  // Thrown for an extrusion as well, which revolves nothing (#2305): it read "could not be revolved" there.
+  { pattern: /OpenCascade produced invalid sketch topology/i, key: "error.sketchNotValid" },
   { pattern: /revolve profile has no filled area/i, key: "error.revolveNoArea" },
   { pattern: /profile could not be revolved into a valid solid/i, key: "error.revolveNotValid" },
   { pattern: /All profile paths are open/i, key: "error.sketchOpenPaths" },

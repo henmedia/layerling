@@ -6095,6 +6095,7 @@ export const MESSAGES_FR: Partial<Record<MessageKey, string>> = {
   "error.revolveNoProfile": "Dessinez au moins un profil fermé sur le côté gauche de l'axe de révolution.",
   "error.revolveNoArea": "Le profil de révolution n'a aucune zone remplie.",
   "error.revolveNotValid": "Le profil n'a pas pu être transformé en un corps valide.",
+  "error.sketchNotValid": "Le contour n'a pas pu être transformé en un corps valide. Le plus souvent, ses lignes se croisent ou se touchent quelque part, par exemple là où des parties dessinées se chevauchent : réunissez ces parties en une seule dans le logiciel de dessin, ou supprimez le croisement en mode esquisse.",
   "error.sketchOpenPaths": "Tous les chemins de profil sont ouverts. Fermez au moins une boucle avant de terminer l'esquisse. Ou activez « Construire comme un trait » pour construire la ligne ouverte elle-même avec une largeur.",
   "error.svgEmpty": "Le fichier SVG est vide.",
   "error.svgTooLarge": "Le fichier SVG est trop volumineux. Le maximum est de {size} Mo.",

@@ -47,7 +47,7 @@ describe("error messages for people", () => {
       ["The Gridfinity bin came out as 2 solids", "error.solidNotValid"],
       ["The tapered thread narrows to its axis", "error.measuresOutOfRange"],
       ["The profile crosses the revolve axis", "error.revolveNoProfile"],
-      ["OpenCascade produced invalid sketch topology", "error.revolveNotValid"],
+      ["OpenCascade produced invalid sketch topology", "error.sketchNotValid"],
       ["Drawing source contains no usable triangles", "error.drawingNoGeometry"],
       ["The lid cannot be built as an exact body", "lid.error.kernelUnknown"],
       ["The exact screw boss is not valid after placing it", "error.exactBodyInvalid"],

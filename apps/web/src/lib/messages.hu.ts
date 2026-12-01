@@ -5082,6 +5082,7 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "error.revolveNoProfile": "Rajzolj legalább egy zárt profilt a forgatási tengely bal oldalára.",
   "error.revolveNoArea": "A forgatási profilnak nincs kitöltött felülete.",
   "error.revolveNotValid": "A profilt nem sikerült érvényes testté forgatni.",
+  "error.sketchNotValid": "A körvonalból nem sikerült érvényes testet építeni. Általában valahol keresztezik vagy érintik egymást a vonalai, például ahol a rajzolt részek átfedik egymást: egyesítsd ezeket a részeket a rajzprogramban, vagy szüntesd meg a keresztezést vázlat módban.",
   "error.sketchOpenPaths": "Minden profilútvonal nyitott. A vázlat befejezése előtt zárj le legalább egy hurkot. Vagy kapcsold be a „Vonalként készüljön” beállítást, és a nyitott vonal maga épül fel szélességgel.",
   "error.svgEmpty": "Az SVG-fájl üres.",
   "error.svgTooLarge": "Az SVG-fájl túl nagy. A legnagyobb megengedett méret {size} MB.",

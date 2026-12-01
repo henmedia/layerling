@@ -6116,6 +6116,7 @@ export const MESSAGES_EN = {
   "error.revolveNoProfile": "Draw at least one closed profile on the left side of the revolve axis.",
   "error.revolveNoArea": "The revolve profile has no filled area.",
   "error.revolveNotValid": "The profile could not be revolved into a valid body.",
+  "error.sketchNotValid": "The outline could not be built into a valid body. Usually its lines cross or touch each other somewhere, as where drawn parts overlap: join those parts into one in the drawing program, or remove the crossing in sketch mode.",
   "error.sketchOpenPaths": "All profile paths are open. Close at least one loop before finishing the sketch. Or switch on 'Build as a stroke' to build the open line itself with a width.",
   "error.svgEmpty": "The SVG file is empty.",
   "error.svgTooLarge": "The SVG file is too large. The maximum is {size} MB.",

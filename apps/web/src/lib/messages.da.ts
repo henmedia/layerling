@@ -5808,6 +5808,7 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "error.revolveNoProfile": "Tegn mindst én lukket profil til venstre for revolveringsaksen.",
   "error.revolveNoArea": "Revolverprofilen har intet fyldt areal.",
   "error.revolveNotValid": "Profilen kunne ikke revolveres til en gyldig form.",
+  "error.sketchNotValid": "Omridset kunne ikke bygges til et gyldigt legeme. Som regel krydser eller rører dets linjer hinanden et sted, fx hvor tegnede dele overlapper: saml disse dele til én i tegneprogrammet, eller fjern krydsningen i skitsetilstand.",
   "error.sketchOpenPaths": "Alle profilstier er åbne. Luk mindst én løkke før du afslutter skitsen. Eller slå „Byg som en streg“ til, så bygges den åbne linje selv med en bredde.",
   "error.svgEmpty": "SVG-filen er tom.",
   "error.svgTooLarge": "SVG-filen er for stor. Maksimum er {size} MB.",

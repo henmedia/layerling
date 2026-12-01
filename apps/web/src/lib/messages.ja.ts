@@ -5803,6 +5803,7 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "error.revolveNoProfile": "回転軸の左側に、閉じたプロファイルを少なくとも1つ描いてください。",
   "error.revolveNoArea": "回転のプロファイルに塗りつぶされた領域がありません。",
   "error.revolveNotValid": "このプロファイルを回転させて正しいボディを作れませんでした。",
+  "error.sketchNotValid": "輪郭から正しいボディを作れませんでした。たいていは、描いた部分が重なる場所などで線どうしが交差または接しています。描画ソフトでそれらの部分を一つにまとめるか、スケッチモードで交差を取り除いてください。",
   "error.sketchOpenPaths": "すべてのプロファイルのパスが開いています。スケッチを完了する前に、少なくとも1つのループを閉じてください。または「線として作る」をオンにすると、開いた線そのものを幅のある線として作れます。",
   "error.svgEmpty": "SVGファイルが空です。",
   "error.svgTooLarge": "SVGファイルが大きすぎます。最大は{size} MBです。",
