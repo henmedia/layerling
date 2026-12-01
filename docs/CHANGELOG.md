@@ -6,6 +6,14 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+### Start page
+
+- **The search finds designs by their description (Discussion #2278):** The search on the start page looks through the descriptions as well as the names, in this browser and in a server folder (`store.php` and the Node server alike). Words written into a description work as tags: "coaster, drinks" there finds the design by "coaster".
+
+### Fixes
+
+- **The menu of a design card (Discussion #2278):** At 148px wide, longer entries such as "Open without history" wrapped, and the toolbar's history icon took its toolbar size of 34px instead of 16px, so its label stood out of line. The menu is now up to 216px wide, never wider than its card, the icons keep their size, and every label starts in one line with the others.
+
 ## 1.188.0
 
 ### Several parts

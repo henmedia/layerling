@@ -884,15 +884,17 @@ function search_store(string $root, string $term): void
                 continue;
             }
             $name = preg_replace('/\.(lyl|skf)$/i', '', $entry);
-            if (!$contains($name)) {
-                continue;
-            }
             $stat = regular_file_stat($full);
             if ($stat === null) {
                 continue;
             }
+            // The description counts like the name, so words written into it work as tags (Discussion #2278).
+            $description = read_description($folder, $entry, $stat, $thumbnailListings);
+            if (!$contains($name) && ($description === '' || !$contains($description))) {
+                continue;
+            }
             $hasThumbnail = find_thumbnail($folder, $entry, $stat, $thumbnailListings) !== null;
-            $projects[] = with_description(project_record($entry, $stat, $hasThumbnail, $folderKey), read_description($folder, $entry, $stat, $thumbnailListings));
+            $projects[] = with_description(project_record($entry, $stat, $hasThumbnail, $folderKey), $description);
         }
     };
 

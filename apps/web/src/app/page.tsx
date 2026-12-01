@@ -152,6 +152,15 @@ type SharedProject = {
   description?: string;
 };
 
+/**
+ * The search on the start page looks through the name and the description, so words written
+ * into a description work as tags: "coaster, drinks" there finds the design by "coaster"
+ * (Discussion #2278). `normalizedQuery` is already trimmed and lower case.
+ */
+function designMatchesQuery(design: { name: string; description?: string }, normalizedQuery: string) {
+  return design.name.toLowerCase().includes(normalizedQuery) || (design.description?.toLowerCase().includes(normalizedQuery) ?? false);
+}
+
 /** Counts come with the listing, so a confirmation can say what is at stake. */
 /** `path` traegt nur ein Suchtreffer: der Ordner, in dem dieser Ordner liegt. */
 type SharedFolder = { name: string; path?: string; projects?: number; folders?: number };
@@ -1568,7 +1577,7 @@ export default function Home() {
     const byLocation = sharedProjectsEnabled ? projects.filter((project) => !project.sharedProject) : projects;
     // A search looks through every folder; otherwise the open folder shows what is in it.
     const filtered = normalizedQuery
-      ? byLocation.filter((project) => project.name.toLowerCase().includes(normalizedQuery))
+      ? byLocation.filter((project) => designMatchesQuery({ name: project.name, description: readDesignDescription(project.id) }, normalizedQuery))
       : byLocation.filter((project) => folderOfDesign(designFolders, project.folderId) === openFolderId);
     return sortMode === "name" ? [...filtered].sort((a, b) => a.name.localeCompare(b.name)) : [...filtered].sort((a, b) => b.updatedAt - a.updatedAt);
   }, [designFolders, openFolderId, projects, query, sharedProjectsEnabled, sortMode]);
@@ -1617,7 +1626,7 @@ export default function Home() {
 
   const visibleSharedProjects = useMemo(() => {
     const normalizedQuery = query.trim().toLowerCase();
-    const filtered = normalizedQuery ? sharedProjects.filter((project) => project.name.toLowerCase().includes(normalizedQuery)) : sharedProjects;
+    const filtered = normalizedQuery ? sharedProjects.filter((project) => designMatchesQuery(project, normalizedQuery)) : sharedProjects;
     return sortMode === "name" ? [...filtered].sort((a, b) => a.name.localeCompare(b.name)) : [...filtered].sort((a, b) => b.updatedAt - a.updatedAt);
   }, [query, sharedProjects, sortMode]);
 

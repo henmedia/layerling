@@ -1,1 +1,16 @@
-[]
+[
+  {
+    "topic": {
+      "de": "Startseite",
+      "en": "Start page"
+    },
+    "title": {
+      "de": "Suche auch in den Beschreibungen",
+      "en": "Search in the descriptions too"
+    },
+    "body": {
+      "de": "Die Suche auf der Startseite schaut jetzt auch in die Beschreibungen der Entwürfe. Schreibst du Wörter wie „Untersetzer, Getränke, Kaffee“ in eine Beschreibung, wirken sie wie Schlagwörter: Die Suche nach „Kaffee“ findet den Entwurf, auch in einem Ordner auf dem Server.",
+      "en": "The search on the start page now looks through the designs' descriptions too. Write words such as \"coaster, drinks, coffee\" into a description and they work as tags: searching for \"coffee\" finds the design, also in a folder on the server."
+    }
+  }
+]

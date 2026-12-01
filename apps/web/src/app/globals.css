@@ -2589,7 +2589,10 @@ html[data-theme="dark"] .announcement-body li::marker {
   right: 12px;
   z-index: 4;
   display: grid;
-  width: 148px;
+  /* Wide enough for "Open without history" on one line on a card of the usual width, but never
+     wider than the card: at 148px the longer entries wrapped and stood out of line (Discussion #2278). */
+  width: min(216px, calc(100% - 20px));
+  min-width: 148px;
   gap: 3px;
   padding: 5px;
   color: #614931;
@@ -2602,14 +2605,28 @@ html[data-theme="dark"] .announcement-body li::marker {
 .project-card-menu button {
   display: flex;
   align-items: center;
-  gap: 9px;
+  gap: 8px;
   min-height: 36px;
-  padding: 0 10px;
+  padding: 0 8px;
   color: inherit;
   background: transparent;
   border-radius: 5px;
   font-weight: 700;
   text-align: left;
+}
+
+/* A wrapping label squeezed the icon, so the texts no longer started in one line. */
+.project-card-menu button > svg {
+  flex-shrink: 0;
+}
+
+/* The toolbar's history icon takes the toolbar size (34px) instead of 16px and pushed its label
+   to the right (Discussion #2278). Its drawing fills less of its box than the other icons do,
+   so it is drawn larger and takes up the same 16px. */
+.project-card-menu button > .toolbar-vector-art-icon {
+  width: 22px;
+  height: 22px;
+  margin: -3px;
 }
 
 .project-card-menu button:hover,
