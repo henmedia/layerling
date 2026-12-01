@@ -236,6 +236,17 @@ html:where([data-theme="dark"][data-palette="graphite"]),
   background: transparent;
 }
 
+:where(html[data-theme="dark"][data-palette="graphite"]) .dashboard-search-clear {
+  border: 0;
+  color: inherit;
+  background: transparent;
+}
+
+:where(html[data-theme="dark"][data-palette="graphite"]) .dashboard-search-clear:hover,
+:where(html[data-theme="dark"][data-palette="graphite"]) .dashboard-search-clear:focus-visible {
+  background: rgba(103, 103, 103, 0.18);
+}
+
 :where(html[data-theme="dark"][data-palette="graphite"]) .dashboard-legal {
   border-top: 1px solid #e1e1e1;
 }
@@ -1191,10 +1202,11 @@ html[data-theme="dark"]:where([data-palette="graphite"]) .dashboard-description-
   background: #b9620c;
 }
 
-:where(html[data-theme="dark"][data-palette="graphite"]) .edge-modifier-quick-actions button.active {
-  color: #9f5508;
-  background: #f0f0f0;
-  border-color: #e08a2c;
+:where(html[data-theme="dark"][data-palette="graphite"]) .edge-modifier-quick-actions button.active,
+:where(html[data-theme="dark"][data-palette="graphite"]) .edge-modifier-quick-actions button.active:hover:not(:disabled) {
+  color: #343434;
+  background: #f6d9ae;
+  border-color: #d97813;
 }
 
 html[data-theme="dark"]:where([data-palette="graphite"]) .edge-modifier-quick-actions button:hover:not(:disabled),
@@ -1244,9 +1256,9 @@ html[data-theme="dark"]:where([data-palette="graphite"]) .model-scale-result {
 }
 
 :where(html[data-theme="dark"][data-palette="graphite"]) .paint-eraser.active {
-  color: #9f5508;
-  background: #f0f0f0;
-  border-color: #e08a2c;
+  color: #343434;
+  background: #f6d9ae;
+  border-color: #d97813;
 }
 
 :where(html[data-theme="dark"][data-palette="graphite"]) .paint-lasso-overlay polygon {
@@ -1282,9 +1294,9 @@ html[data-theme="dark"]:where([data-palette="graphite"]) .model-scale-result {
 }
 
 :where(html[data-theme="dark"][data-palette="graphite"]) .shell-opening-options button.active {
-  color: #9f5508;
-  background: #f0f0f0;
-  border-color: #e08a2c;
+  color: #343434;
+  background: #f6d9ae;
+  border-color: #d97813;
 }
 
 :where(html[data-theme="dark"][data-palette="graphite"]) .shell-openings-summary {
@@ -3034,9 +3046,9 @@ html[data-theme="dark"]:where([data-palette="graphite"]) .sketch-shape-options .
 }
 
 :where(html[data-theme="dark"][data-palette="graphite"]) .sketch-point-actions button.active {
-  color: #8e5112;
-  background: #f1f1f1;
-  border-color: #c7c7c7;
+  color: #343434;
+  background: #f6d9ae;
+  border-color: #d97813;
 }
 
 :where(html[data-theme="dark"][data-palette="graphite"]) .sketch-point-divider {
@@ -3225,8 +3237,8 @@ html[data-theme="dark"]:where([data-palette="graphite"]) .panel-grip:hover {
 }
 
 :where(html[data-theme="dark"][data-palette="graphite"]) .camera-controls .section-tool-popover .section-axis-btn.active {
-  background: #ffffff;
-  color: #d27009;
+  background: #f6d9ae;
+  color: #343434;
   box-shadow: 0 1px 3px rgba(61, 61, 61, 0.15);
 }
 
@@ -3242,9 +3254,9 @@ html[data-theme="dark"]:where([data-palette="graphite"]) .panel-grip:hover {
 }
 
 :where(html[data-theme="dark"][data-palette="graphite"]) .camera-controls .section-tool-popover .section-flip-btn.active {
-  background: #f3f3f3;
-  border-color: #f0a256;
-  color: #d27009;
+  background: #f6d9ae;
+  border-color: #d97813;
+  color: #343434;
 }
 
 :where(html[data-theme="dark"][data-palette="graphite"]) .section-slider-scale {
@@ -4781,10 +4793,11 @@ html[data-theme="dark"]:where([data-palette="graphite"]) .shell-walls-plan .shel
   border-color: #cd9860;
 }
 
-:where(html[data-theme="dark"][data-palette="graphite"]) .gear-type-options button.selected {
-  color: #9f560b;
-  background: #f3f3f3;
-  border-color: #a96b2a;
+:where(html[data-theme="dark"][data-palette="graphite"]) .gear-type-options button.selected,
+:where(html[data-theme="dark"][data-palette="graphite"]) .gear-type-options button.selected:hover:not(:disabled) {
+  color: #343434;
+  background: #f6d9ae;
+  border-color: #d97813;
   box-shadow: 0 0 0 2px rgba(150, 77, 0, 0.12);
 }
 
@@ -5027,8 +5040,8 @@ html[data-theme="dark"]:where([data-palette="graphite"]) .mesh-compare-actions .
 }
 
 :where(html[data-theme="dark"][data-palette="graphite"]) .surface-layers button.active {
-  color: #8a4504;
-  background: #e6e6e6;
+  color: #343434;
+  background: #f6d9ae;
   border-color: #d97813;
   box-shadow: inset 0 0 0 1px #d97813;
 }
@@ -5508,8 +5521,8 @@ html[data-theme="dark"]:where([data-palette="graphite"]) .font-picker-option.act
 }
 
 :where(html[data-theme="dark"][data-palette="graphite"]) .pattern-picker-grid button.selected {
-  color: #8a4504;
-  background: #e6e6e6;
+  color: #343434;
+  background: #f6d9ae;
   border-color: #d97813;
   box-shadow: inset 0 0 0 1px #d97813;
 }
@@ -5822,9 +5835,9 @@ html[data-theme="dark"]:where([data-palette="graphite"]) .pattern-picker-empty {
 }
 
 :where(html[data-theme="dark"][data-palette="graphite"]) .workspace-printer-play-values button.active {
-  color: #9a520a;
-  background: #eeeeee;
-  border-color: #cf710f;
+  color: #343434;
+  background: #f6d9ae;
+  border-color: #d97813;
 }
 
 :where(html[data-theme="dark"][data-palette="graphite"]) .bed-overhang-warning {
@@ -8034,8 +8047,8 @@ html[data-theme="dark"]:where([data-palette="graphite"]) .theme-check {
 }
 
 :where(html[data-theme="dark"][data-palette="graphite"]) .outliner-sort-button.active {
-  color: #ad6206;
-  background: #e4e4e4;
+  color: #343434;
+  background: #f6d9ae;
 }
 
 :where(html[data-theme="dark"][data-palette="graphite"]) .outliner-search-wrap {
@@ -10218,8 +10231,8 @@ html[data-theme="dark"]:where([data-palette="graphite"]) .whats-new-guide-link {
 }
 
 :where(html[data-theme="dark"][data-palette="graphite"]) .history-view-head .panel-header-actions button.active {
-  color: #b35f07;
-  background: #e9e9e9;
+  color: #343434;
+  background: #f6d9ae;
 }
 
 :where(html[data-theme="dark"][data-palette="graphite"]) .history-view-list {
@@ -11767,9 +11780,9 @@ html[data-theme="dark"]:where([data-palette="graphite"]) .sketch-image-hint {
 }
 
 :where(html[data-theme="dark"][data-palette="graphite"]) .sketch-image-aspect-toggle.active {
-  color: #a55808;
-  background: #f3f3f3;
-  border-color: #d59c5f;
+  color: #343434;
+  background: #f6d9ae;
+  border-color: #d97813;
 }
 
 :where(html[data-theme="dark"][data-palette="graphite"]) .sketch-turn-ring {
