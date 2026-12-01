@@ -4328,6 +4328,7 @@ function Dashboard({
   };
 
   const localSearch = query.trim().length > 0;
+  const searchInputRef = useRef<HTMLInputElement | null>(null);
   const openTrail = folderTrail(designFolders, openFolderId);
   const openParentId = openTrail.length ? openTrail[openTrail.length - 1].parentId : null;
   const folderName = (folderId: string | null) => designFolders.find((folder) => folder.id === folderId)?.name ?? "";
@@ -4359,7 +4360,6 @@ function Dashboard({
       });
     };
     walk(null, 0);
-  const searchInputRef = useRef<HTMLInputElement | null>(null);
     return rows;
   })();
 
