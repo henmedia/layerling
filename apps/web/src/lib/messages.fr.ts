@@ -4199,6 +4199,7 @@ export const MESSAGES_FR: Partial<Record<MessageKey, string>> = {
   "prop.gridfinityPuzzleFit": "Ajustement du puzzle",
   "gridfinity.puzzleFitHint": "Le serrage des tenons du puzzle dans leurs logements, de 0, lâche, à 1, serré (l'ajustement de GridFlock). Baissez-le si les pièces ne s'emboîtent pas.",
   "gridfinity.clipNotchesHint": "Encoches pour clips : au milieu de chaque cellule le long d'un côté sans bordure ou atteint par ses demi-cellules, le rebord est abaissé en une paroi basse sur 10 mm de large, comme sur les socles Gridfinity Extended à clips. Deux socles côte à côte sont assemblés en enfonçant un clip par le haut sur les deux parois.",
+  "gridfinity.clipNotchesNone": "Pas encore d'encoches pour clips : chaque côté de ce socle a une bordure, et seul un côté sans bordure en reçoit. Si votre imprimante est choisie dans les paramètres, Découper pour l'imprimante coupe un socle plus grand que son plateau en morceaux, avec des encoches là où ils se rejoignent. Pour joindre plutôt un côté à un autre socle, mettez sa bordure à 0. Ou gardez la taille du socle et mettez la bordure du côté opposé, par exemple avec « {button} » plus bas.",
   "prop.gridfinityClipCount": "Clips",
   "gridfinity.clipCountHint": "Combien de clips sont disposés devant le socle, prêts à imprimer. Un clip relie deux socles à une paire d'encoches. Changer le nombre les dispose à nouveau ; le socle reste le même.",
   "inspector.gridfinityClips": "Ajouter des clips",

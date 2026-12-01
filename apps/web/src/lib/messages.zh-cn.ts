@@ -4152,6 +4152,7 @@ export const MESSAGES_ZH_CN: Partial<Record<MessageKey, string>> = {
   "prop.gridfinityPuzzleFit": "拼图配合度",
   "gridfinity.puzzleFitHint": "拼图凸榫在凹槽中的松紧，从 0（松）到 1（紧）（GridFlock 的配合度）。各块压不到一起时调低。",
   "gridfinity.clipNotchesHint": "卡扣缺口：在没有留边的一侧和半格到达的一侧，每个单元的中间把边沿切低成一道 10 mm 宽的矮壁，与 Gridfinity Extended 带卡扣的底板相同。两块底板并排时，从上方把卡扣压在两道矮壁上即可连接。",
+  "gridfinity.clipNotchesNone": "还没有卡扣缺口：这块底板的每一侧都有留边，只有没有留边的一侧才有缺口。在工作区设置中选好你的打印机后，“按打印机分割”会把比打印平台大的底板切成几块，相接处带缺口。如果要让某一侧与另一块底板相接，请把该侧的留边设为 0。也可以保持底板的尺寸，把留边移到对侧，例如用下方的“{button}”。",
   "prop.gridfinityClipCount": "卡扣数量",
   "gridfinity.clipCountHint": "底板前方摆放多少个可直接打印的卡扣。一个卡扣在一对缺口处连接两块底板。更改数量会重新摆放卡扣，底板保持不变。",
   "inspector.gridfinityClips": "添加卡扣",

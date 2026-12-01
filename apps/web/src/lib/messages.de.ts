@@ -4212,6 +4212,7 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "prop.gridfinityPuzzleFit": "Puzzle-Passung",
   "gridfinity.puzzleFitHint": "Wie fest die Puzzle-Nasen in ihren Aufnahmen sitzen, von 0, locker, bis 1, fest (GridFlocks Passung). Verringere sie, wenn sich die Teile nicht zusammendrücken lassen.",
   "gridfinity.clipNotchesHint": "Clip-Kerben: In der Mitte jeder Zelle an einer Seite ohne Ausgleich oder mit halben Zellen, die bis an sie reichen, ist der Rand auf 10 mm Breite bis auf einen niedrigen Steg weggenommen, wie bei Gridfinity-Extended-Bodenplatten mit Wand-Clips. Zwei Platten nebeneinander werden verbunden, indem ein Clip von oben über die beiden Stege gedrückt wird.",
+  "gridfinity.clipNotchesNone": "Noch keine Clip-Kerben: Jede Seite dieser Platte hat einen Ausgleich, und nur eine Seite ohne Ausgleich bekommt sie. Ist dein Drucker in den Einstellungen gewählt, teilt „Passend zum Drucker teilen“ eine Platte, die größer als sein Druckbett ist, in Stücke mit Kerben an den Nähten. Soll eine Seite stattdessen an eine andere Platte anschließen, setze ihren Ausgleich auf 0. Oder behalte die Größe der Platte und lege den Ausgleich auf die gegenüberliegende Seite, zum Beispiel mit „{button}“ weiter unten.",
   "prop.gridfinityClipCount": "Clips",
   "gridfinity.clipCountHint": "Wie viele Clips vor der Platte liegen, druckfertig. Ein Clip verbindet zwei Platten an einem Kerbenpaar. Wird die Zahl geändert, werden sie neu ausgelegt; die Platte bleibt, wie sie ist.",
   "inspector.gridfinityClips": "Clips hinzufügen",

@@ -3,6 +3,7 @@ import { act, createElement } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeAll, describe, expect, it } from "vitest";
 import { SelectionInspector, ShapeInspector } from "@/components/workplane/ShapeInspector";
+import { gridfinityPlan } from "@/lib/gridfinityGeometry";
 import { makeShapeFromAsset, toolbarShapeAssets } from "@/lib/shapeCatalog";
 import { DEFAULT_SNAP_GRID, DEFAULT_WORKPLANE_WORKSPACE } from "@/lib/workplaneSettings";
 import type { WorkplaneShape } from "@/types/layerling";
@@ -53,6 +54,7 @@ function mount(fields: Partial<WorkplaneShape>, onUpdate: (patch: Partial<Workpl
 
 const rowNamed = (panel: HTMLElement, name: string) => [...panel.querySelectorAll<HTMLLabelElement>("label.range-property")].find((row) => row.querySelector(".range-property-name")?.textContent === name);
 const toggleNamed = (panel: HTMLElement, name: string) => [...panel.querySelectorAll<HTMLLabelElement>("label.check-property")].find((row) => row.textContent === name);
+const buttonNamed = (panel: HTMLElement, name: string) => [...panel.querySelectorAll<HTMLButtonElement>("button.property-subheading-action")].find((button) => button.textContent === name);
 const hintOf = (panel: HTMLElement, name: string) => rowNamed(panel, name)!.nextElementSibling!.textContent;
 
 function type(input: HTMLInputElement, value: string) {
@@ -125,7 +127,6 @@ describe("a Gridfinity baseplate's padding in its settings", () => {
 });
 
 describe("a Gridfinity baseplate's padding moved to one side (Discussion #2078)", () => {
-  const buttonNamed = (panel: HTMLElement, name: string) => [...panel.querySelectorAll<HTMLButtonElement>("button.property-subheading-action")].find((button) => button.textContent === name);
   const moves = ["All at the back", "All at the front", "All on the left", "All on the right"];
   // A drawer 230 mm deep: 5 units and 9.75 mm at the back and the front.
   const even = { ...plate, depth: 229.5, gridfinityPaddingBack: 9.75, gridfinityPaddingFront: 9.75 };
@@ -487,6 +488,57 @@ describe("a Gridfinity baseplate's clip notches in its settings", () => {
     expect(counts).toEqual([1, 5]);
     act(() => toggleNamed(five, addClips)!.querySelector("input")!.click());
     expect(counts).toEqual([1, 5, 0]);
+  });
+
+  // The plate of issue #2294: 7 x 12 units filling a drawer of 295 x 520 mm, so every side has padding.
+  const filled = { ...plate, gridfinityLargePlate: true, width: 294.5, depth: 519.5, gridfinityPaddingLeft: 0.25, gridfinityPaddingRight: 0.25, gridfinityPaddingBack: 7.75, gridfinityPaddingFront: 7.75, gridfinityClipNotches: true };
+  const none = "No clip notches yet: every side of this plate has padding";
+
+  it("says under the switch why a plate with padding on every side has no notches, whatever its size, and what to do", () => {
+    const panel = mount(filled);
+    const hint = toggleNamed(panel, notches)!.nextElementSibling!;
+    expect(hint.className).toBe("property-hint");
+    expect(hint.textContent).toContain(none);
+    expect(hint.textContent).toContain("Split to fit the printer");
+    expect(hint.textContent).toContain('for example with "All on the left" further down.');
+    act(() => root?.unmount());
+    expect(mount({ ...filled, gridfinityClipNotches: false }).textContent).not.toContain(none);
+    act(() => root?.unmount());
+    // One side without padding has its notches, a plate of 12 units without any padding has them all round.
+    expect(mount({ ...filled, gridfinityPaddingBack: 0, gridfinityPaddingFront: 0, depth: 504 }).textContent).not.toContain(none);
+    act(() => root?.unmount());
+    expect(mount({ ...plate, gridfinityLargePlate: true, width: 504, depth: 504, gridfinityClipNotches: true }).textContent).not.toContain(none);
+    act(() => root?.unmount());
+    // A row of half cells reaches the side, which then has notches.
+    expect(mount({ ...plate, width: 294, depth: 84, gridfinityPaddingLeft: 21, gridfinityPaddingRight: 21, gridfinityPaddingBack: 21, gridfinityPaddingFront: 21, gridfinityHalfCells: true, gridfinityClipNotches: true }).textContent).not.toContain(none);
+  });
+
+  it("has its notches, at the same size, once the buttons the message names put the padding on one side", () => {
+    let shape: Partial<WorkplaneShape> = filled;
+    const press = (name: string) => {
+      const updates: Partial<WorkplaneShape>[] = [];
+      const panel = mount(shape, (patch) => updates.push(patch));
+      act(() => buttonNamed(panel, name)!.click());
+      act(() => root?.unmount());
+      expect(updates).toHaveLength(1);
+      shape = { ...shape, ...updates[0] };
+      const plan = gridfinityPlan({ ...shape, kind: "gridfinity" } as WorkplaneShape);
+      return { size: [shape.width, shape.depth], right: plan.clips.filter((clip) => clip.side === "right").length, front: plan.clips.filter((clip) => clip.side === "front").length, all: plan.clips.length };
+    };
+    expect(press("All on the left")).toEqual({ size: [294.5, 519.5], right: 12, front: 0, all: 12 });
+    expect(press("All at the back")).toEqual({ size: [294.5, 519.5], right: 12, front: 7, all: 19 });
+    expect(mount(shape).textContent).not.toContain(none);
+  });
+
+  it("does not offer clips for a plate without notches, but still takes away the ones it has", () => {
+    const counts: number[] = [];
+    const actions = { onGridfinityClips: (count: number) => { counts.push(count); } };
+    expect(toggleNamed(mount(filled, undefined, undefined, actions), addClips)!.querySelector("input")!.disabled).toBe(true);
+    act(() => root?.unmount());
+    const had = toggleNamed(mount({ ...filled, gridfinityClipCount: 3 }, undefined, undefined, actions), addClips)!.querySelector("input")!;
+    expect([had.checked, had.disabled]).toEqual([true, false]);
+    act(() => had.click());
+    expect(counts).toEqual([0]);
   });
 });
 

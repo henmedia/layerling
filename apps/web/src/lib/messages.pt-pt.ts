@@ -3812,6 +3812,7 @@ export const MESSAGES_PT_PT: Partial<Record<MessageKey, string>> = {
   "prop.gridfinityPuzzleFit": "Ajuste do puzzle",
   "gridfinity.puzzleFitHint": "Quão apertadas ficam as patilhas do puzzle nos seus encaixes, de 0, folgado, a 1, apertado (o ajuste do GridFlock). Diminua-o se as peças não encaixarem por pressão.",
   "gridfinity.clipNotchesHint": "Entalhes para clipes: a meio de cada célula ao longo de um lado sem margem adicional ou ao qual chegam as suas meias células, o rebordo é rebaixado até uma parede baixa, com 10 mm de largura, como nas placas Gridfinity Extended com clipes. Duas placas lado a lado unem-se pressionando um clipe por cima das duas paredes.",
+  "gridfinity.clipNotchesNone": "Ainda sem entalhes para clipes: todos os lados desta placa têm margem adicional, e só um lado sem ela os recebe. Se escolheres a impressora nas definições, Dividir para a impressora corta uma placa maior do que a base de impressão em peças com entalhes onde se encontram. Para unir um lado a outra placa, define a margem adicional desse lado como 0. Ou mantém o tamanho da placa e passa a margem adicional para o lado oposto, por exemplo com «{button}» mais abaixo.",
   "prop.gridfinityClipCount": "Clipes",
   "gridfinity.clipCountHint": "Quantos clipes ficam à frente da placa, prontos a imprimir. Um clipe une duas placas num par de entalhes. Alterar o número dispõe-nos de novo; a placa fica como está.",
   "inspector.gridfinityClips": "Adicionar clipes",

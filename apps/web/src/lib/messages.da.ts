@@ -4590,6 +4590,7 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "prop.gridfinityPuzzleFit": "Puslespilspasning",
   "gridfinity.puzzleFitHint": "Hvor stramt puslespillets tappe sidder i deres fatninger, fra 0, løst, til 1, stramt (GridFlocks pasning). Sænk den, hvis delene ikke vil trykkes sammen.",
   "gridfinity.clipNotchesHint": "Clipsudskæringer: midt på hver celle langs en side uden stribe eller med halve celler, der når ud til den, er kanten skåret ned til en lav væg, 10 mm bred, som på Gridfinity Extended-bundplader med vægclips. To plader side om side samles ved at trykke en clips ned over de to vægge ovenfra.",
+  "gridfinity.clipNotchesNone": "Ingen clipsudskæringer endnu: alle sider af pladen har en stribe, og kun en side uden stribe får dem. Når din printer er valgt i indstillingerne, deler Del til printeren en plade, der er større end byggepladen, i stykker med udskæringer, hvor de mødes. Skal en side i stedet samles med en anden plade, så sæt dens stribe til 0. Eller behold pladens størrelse og flyt striben til den modsatte side, for eksempel med \"{button}\" længere nede.",
   "prop.gridfinityClipCount": "Clips",
   "gridfinity.clipCountHint": "Hvor mange clips der ligger foran pladen, klar til print. Én clips samler to plader ved ét par udskæringer. Når tallet ændres, lægges de ud på ny; pladen bliver, som den er.",
   "inspector.gridfinityClips": "Tilføj clips",
