@@ -762,7 +762,9 @@ export function heightPatchKeepingBase(shape: WorkplaneShape, patch: Partial<Wor
   if (typeof height !== "number" || !Number.isFinite(height) || height === shape.height) return patch;
   if ("x" in patch || "z" in patch || "elevation" in patch) return patch;
   if (!shapeIsTurned(shape)) return patch;
-  const up = new THREE.Vector3(0, mirrorSign(shape.mirrorY), 0).applyQuaternion(quaternionForShape(shape));
+  // A mirrored body is mirrored about its own middle, so it fills the same room and its base is still the face below
+  // along the turned up axis; the mirror must not turn that axis round.
+  const up = new THREE.Vector3(0, 1, 0).applyQuaternion(quaternionForShape(shape));
   const side = keep === "top" ? 1 : -1;
   const kept = new THREE.Vector3(shape.x, (shape.elevation ?? 0) + shape.height / 2, shape.z).addScaledVector(up, side * shape.height / 2);
   const centre = kept.addScaledVector(up, -side * height / 2);

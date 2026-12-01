@@ -272,7 +272,7 @@ import { findShapeInHistoryState } from "@/lib/historyRestore";
 import { noteAnchorFromWorld, notesAfterShapeChange, notesPinnedTo, notesPutBack } from "@/lib/noteAnchoring";
 import { noticeReportsLastChange, showsNotice } from "@/lib/noticeTiming";
 import { referencePointsForBox, unionReferenceBoxes, type ReferencePointSpot, type ReferencePosition } from "@/lib/referencePoints";
-import { normalizePlacementWorkplane, placementPatchForNewShape, placementWorkplaneCoordinates, placementWorkplaneFingerprint, placementWorkplaneHeight, placementWorkplaneFromSurface, placementWorkplaneIsBase, placementWorkplanePlateShift, placementWorkplanePoint, horizontalPlacementWorkplane, translationToWorkplaneOfPoints, type PlacementPoint, REVOLVE_REFERENCE_WORKPLANE, revolveBodyStandsUpright, type PlacementWorkplane } from "@/lib/placementWorkplane";
+import { normalizePlacementWorkplane, placementPatchForNewShape, restingPatchWithOwnTurn, placementWorkplaneCoordinates, placementWorkplaneFingerprint, placementWorkplaneHeight, placementWorkplaneFromSurface, placementWorkplaneIsBase, placementWorkplanePlateShift, placementWorkplanePoint, horizontalPlacementWorkplane, translationToWorkplaneOfPoints, type PlacementPoint, REVOLVE_REFERENCE_WORKPLANE, revolveBodyStandsUpright, type PlacementWorkplane } from "@/lib/placementWorkplane";
 import { localizedError } from "@/lib/userErrors";
 import { alignNaturalCenter, type AlignPoint } from "@/lib/alignCenter";
 import { cylinderToEllipsePatch } from "@/lib/cylinderToEllipse";
@@ -16699,9 +16699,14 @@ export function LayerlingEditor({
         // Wer Hoehe oder Drehung selbst angibt, meint die Grundplatte.
         // The roof is laid on one flat side as the shape library lays it, on the base plate too.
         const activeWorkplane = placementWorkplaneRef.current;
-        if ((roof || !placementWorkplaneIsBase(activeWorkplane)) && [params.elevation, params.rotation, params.rotationX, params.rotationZ].every((value) => value === undefined)) {
+        const explicitTransform = [params.elevation, params.rotation, params.rotationX, params.rotationZ].some((value) => value !== undefined);
+        if ((roof || !placementWorkplaneIsBase(activeWorkplane)) && !explicitTransform) {
           const point = placementWorkplanePoint(activeWorkplane, x, z);
           shape = canonicalizeShape({ ...shape, ...placementPatchForNewShape(shape, activeWorkplane, point, false, roof ? libraryAssetTurnX(roofAsset) : 0) });
+        } else if (roof && params.rotationX === undefined) {
+          // A roof asked for at a height or with a turn about the upright still lies on its flat side, its underside
+          // at that height; it stood on its triangle. With rotationX given the caller sets the turn, as before.
+          shape = canonicalizeShape({ ...shape, ...restingPatchWithOwnTurn(shape, { x, z }, elevation, libraryAssetTurnX(roofAsset), mcpNumber(params.rotation, 0), mcpNumber(params.rotationZ, 0)) });
         }
         const committedShape = canonicalizeShape(bakeShapeTransformIntoMesh(shape));
         // A D-Sub opening comes grouped with its two screw holes, as the editor's socket list makes it; portScrewHoles false leaves them out.

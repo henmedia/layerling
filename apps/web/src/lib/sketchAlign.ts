@@ -44,20 +44,24 @@ export function sketchSelectionOutlines(profile: SketchProfile, pointIds: readon
   return [...outlines.values()];
 }
 
+/** An outline moves as a whole, so one locked point (#653) holds all of it in place. */
+const staysInPlace = (outline: readonly SketchPoint[]) => outline.some((point) => point.locked);
+
 /** Whether Align has something to do: two outlines or more, and one of them free to move. */
 export function canAlignSketchSelection(profile: SketchProfile, pointIds: readonly string[]) {
   const outlines = sketchSelectionOutlines(profile, pointIds);
-  return outlines.length > 1 && outlines.some((outline) => !outline.every((point) => point.locked));
+  return outlines.length > 1 && outlines.some((outline) => !staysInPlace(outline));
 }
 
 /**
  * The moved points, outline by outline, or null when there is nothing to line up. They line up on the frame
- * round all of them; a locked outline stays where it is, and the others line up on the frame of the locked ones.
+ * round all of them; an outline with a locked point stays where it is, and the others line up on the frame of
+ * those that stay.
  */
 export function alignSketchSelection(profile: SketchProfile, pointIds: readonly string[], mode: SketchAlignMode): SketchPoint[] | null {
   if (!canAlignSketchSelection(profile, pointIds)) return null;
   const outlines = sketchSelectionOutlines(profile, pointIds);
-  const locked = outlines.filter((outline) => outline.every((point) => point.locked));
+  const locked = outlines.filter(staysInPlace);
   const reference = boundsOf((locked.length ? locked : outlines).flat());
   const horizontal = mode === "left" || mode === "centerX" || mode === "right";
   const target = (bounds: Bounds) => {
@@ -71,7 +75,7 @@ export function alignSketchSelection(profile: SketchProfile, pointIds: readonly 
   const goal = target(reference);
   const moved: SketchPoint[] = [];
   for (const outline of outlines) {
-    if (outline.some((point) => point.locked)) continue;
+    if (staysInPlace(outline)) continue;
     const shift = goal - target(boundsOf(outline));
     if (Math.abs(shift) < 1e-9) continue;
     const dx = horizontal ? shift : 0;

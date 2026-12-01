@@ -148,6 +148,28 @@ describe("exact bodies for the transition with the real OCCT kernel", () => {
     exact(source);
   });
 
+  // Round at both ends, the outline has no corner the loft through closed sections could hold on to. Measured on
+  // occt-wasm 5.22.1 before these were lofted piece by piece: a circle 30 to a circle 20 twisted 90 degrees had 715
+  // instead of 14927 mm³, and the oval twisted 90 or 180 degrees failed after seconds.
+  it.each([45, 90, 180, -90])("an oval twisted %i degrees keeps every slice: as big as the straight one", (twist) => {
+    const source = loft({ loftBottomOutline: "round", loftBottomWidth: 20, loftBottomDepth: 10, loftTopWidth: 20, loftTopDepth: 10, loftTwist: twist });
+    const { solid } = exact(source);
+    expect(Math.abs(cad.getVolume(solid) / (Math.PI * 10 * 5 * 30) - 1)).toBeLessThan(0.001);
+    expect(cad.getSubShapes(solid, "face")).toHaveLength(2 + 4);
+  });
+
+  it("a twisted hose adapter, round at both ends: the cone frustum less its bore, also smooth and tilted", () => {
+    const round = { loftBottomOutline: "round", loftBottomWidth: 30, loftBottomDepth: 30, loftTopWidth: 20, loftTopDepth: 20 } as const;
+    const full = exact(loft({ ...round, loftTwist: 90 })).solid;
+    expect(Math.abs(cad.getVolume(full) / frustum(30, Math.PI * 15 ** 2, Math.PI * 10 ** 2) - 1)).toBeLessThan(0.001);
+    const tube = exact(loft({ ...round, loftTwist: 90, loftWall: 2, loftOffsetX: 5, rotation: 30, x: 5, z: -2 })).solid;
+    const walls = frustum(30, Math.PI * 15 ** 2, Math.PI * 10 ** 2) - frustum(30, Math.PI * 13 ** 2, Math.PI * 8 ** 2);
+    expect(Math.abs(cad.getVolume(tube) / walls - 1)).toBeLessThan(0.001);
+    const { solid, mesh } = exact(loft({ ...round, loftBottomDepth: 16, loftTwist: 135, loftTiltX: 20, loftSmooth: 1 }));
+    const meshVolume = closedMeshVolume(mesh.vertices, mesh.faces);
+    expect(Math.abs(cad.getVolume(solid) - meshVolume) / meshVolume).toBeLessThan(0.01);
+  });
+
   it("takes a fillet on a twisted loft's top rim", () => {
     const { solid } = exact(loft({ loftTwist: 60 }));
     const rim = edgesAtHeight(solid, 30);

@@ -465,6 +465,53 @@ function mixLoops<T>(bottom: T, top: T, t: number): T {
 /** Degrees between two sections of a twisted loft: close enough that the smooth loft stays within 0.05 % of the true twist. */
 export const TWIST_SECTION_STEP = 7.5;
 
+/** The fewest sections a twisted outline lofted piece by piece gets, where it needs more than two (see twistedLoftSolid). */
+const PIECEWISE_TWIST_SECTIONS = 6;
+
+/** A whole circle or ellipse (a loop of one closed edge) as four quarter arcs from its start; any other loop as it is. */
+function quarteredEllipse(loop: CadModifierProfileLoop): CadModifierProfileLoop {
+  const whole = loop.segments[0];
+  if (loop.segments.length !== 1 || whole.kind !== "arc" || !isWholeEllipse(whole)) return loop;
+  const at = (quarter: number) => whole.start + ((whole.end - whole.start) * quarter) / 4;
+  return {
+    ...profileArcPoint(whole, whole.start),
+    segments: [1, 2, 3, 4].map((quarter) => ({ ...whole, ...profileArcPoint(whole, at(quarter)), start: at(quarter - 1), end: at(quarter) })),
+  };
+}
+
+/**
+ * Whether an outline runs round without a corner and without a straight piece: a circle, an ellipse, an oval of
+ * curves. The direction each piece leaves in has to be the one the piece before it arrives in.
+ */
+function roundAllTheWay(loop: CadModifierProfileLoop, tolerance: number) {
+  const ends: Array<{ start: Point; end: Point }> = [];
+  let from: Point = loop;
+  for (const segment of loop.segments) {
+    if (segment.kind === "line") return false;
+    if (segment.kind === "arc") {
+      const sign = Math.sign(segment.end - segment.start);
+      const along = (angle: number) => ({ x: -segment.rx * Math.sin(angle) * sign, z: segment.rz * Math.cos(angle) * sign });
+      ends.push({ start: along(segment.start), end: along(segment.end) });
+    } else {
+      const points = [from, ...segment.controls, segment];
+      const chord = { x: segment.x - from.x, z: segment.z - from.z };
+      const start = from;
+      // A curve whose control points lie on its chord is a straight piece.
+      if (segment.controls.every((control) => Math.abs((control.x - start.x) * chord.z - (control.z - start.z) * chord.x) <= tolerance * Math.hypot(chord.x, chord.z))) return false;
+      const leaving = points.find((point) => !samePoint(point, start, tolerance)) ?? segment;
+      const arriving = [...points].reverse().find((point) => !samePoint(point, segment, tolerance)) ?? start;
+      ends.push({ start: { x: leaving.x - start.x, z: leaving.z - start.z }, end: { x: segment.x - arriving.x, z: segment.z - arriving.z } });
+    }
+    from = segment;
+  }
+  return ends.every((piece, index) => {
+    const before = ends[(index + ends.length - 1) % ends.length].end;
+    const size = Math.hypot(before.x, before.z) * Math.hypot(piece.start.x, piece.start.z);
+    // Within a twentieth of a degree: no corner.
+    return size > 0 && before.x * piece.start.x + before.z * piece.start.z > 0 && Math.abs(before.x * piece.start.z - before.z * piece.start.x) <= 1e-3 * size;
+  });
+}
+
 /**
  * A twisted extrusion (#184): the section, scaled and shifted as for a taper and a lean, turned
  * a little further at every step up, and a smooth loft through all of them. Measured against the
@@ -479,37 +526,110 @@ function twistedLoftSolid(cad: OcctKernel, profile: CadModifierProfilePart, tole
   const tilt = profile.tilt ?? { x: 0, z: 0 };
   const turnSections = Math.max(2, Math.ceil(Math.max(Math.abs(twist), Math.abs(tilt.x), Math.abs(tilt.z)) / (profile.twistStep ?? TWIST_SECTION_STEP)) + 1);
   const sections = (profile.smooth ?? 0) > 1e-9 ? Math.max(turnSections, LOFT_SMOOTH_SECTIONS) : turnSections;
+  /** Where the section at `t` of the way up (its outlines mixed `share` of the way) stands. */
+  const sectionMatrix = (t: number, share: number) => {
+    const angle = (twist * t * Math.PI) / 180;
+    const cos = Math.cos(angle);
+    const sin = Math.sin(angle);
+    // The lean shifts the whole section, so the turn goes around the section's own middle, shifted with it.
+    const cx = center.x + lean.x * share;
+    const cz = center.z + lean.z * share;
+    // Turned about the vertical through (cx, cz): x' = (x - cx)cos - (z - cz)sin, z' = (x - cx)sin + (z - cz)cos;
+    // then tilted about x (y = z sin a, z = z cos a) and about z (x = x cos b - y sin b, y = x sin b + y cos b);
+    // then put back on (cx, cz) and lifted - as loftGeometry's placeTurned draws it.
+    const a = (tilt.x * t * Math.PI) / 180;
+    const b = (tilt.z * t * Math.PI) / 180;
+    const [ca, sa, cb, sb] = [Math.cos(a), Math.sin(a), Math.cos(b), Math.sin(b)];
+    // Rows of the 3x3 turn applied to (x - cx, y, z - cz); y is 0 on a section.
+    const r = [
+      [cb * cos - sb * sa * sin, -sb * ca, -cb * sin - sb * sa * cos],
+      [sb * cos + cb * sa * sin, cb * ca, -sb * sin + cb * sa * cos],
+      [ca * sin, -sa, ca * cos],
+    ];
+    return [
+      r[0][0], r[0][1], r[0][2], cx - r[0][0] * cx - r[0][2] * cz,
+      r[1][0], r[1][1], r[1][2], profile.height * t - r[1][0] * cx - r[1][2] * cz,
+      r[2][0], r[2][1], r[2][2], cz - r[2][0] * cx - r[2][2] * cz,
+    ];
+  };
+  /*
+   * A closed outline that runs round without a corner - a circle, an ellipse, an oval of curves - has nothing the
+   * kernel's loft through closed sections could hold on to: it lets each section's start slide along the outline.
+   * Measured on occt-wasm 5.22.1: an ellipse 20 x 10 x 30 twisted 30 degrees came out with 1035 instead of 4712 mm³
+   * (still a valid solid), twisted 180 degrees the loft failed, as did an oval transition twisted 90 degrees. Such an
+   * outline is lofted piece by piece instead: each piece of every section as an open wire, whose ends stay where
+   * they are, the two flat ends added and all of it sewn into one solid. A whole circle or ellipse is cut into
+   * quarters for it.
+   *
+   * Two neighbouring pieces each run their own curve up through the corners they share, and with few sections of a
+   * tapered, leaning outline the two curves part further than the sewing closes. Through three sections 32 of 400
+   * random ellipses and ovals twisted 7.6 to 15 degrees did not close, through four 2, through six none: more than
+   * two sections (two are joined by straight lines, which agree) are made six at least.
+   */
+  const pieceSections = sections > 2 ? Math.max(sections, PIECEWISE_TWIST_SECTIONS) : sections;
+  const piecewiseSolid = (lower: CadModifierProfileLoop, upper: CadModifierProfileLoop) => {
+    const count = lower.segments.length;
+    const made: ShapeHandle[] = [];
+    const keep = <T extends ShapeHandle>(handle: T) => {
+      made.push(handle);
+      return handle;
+    };
+    try {
+      const pieceWires: ShapeHandle[][] = Array.from({ length: count }, () => []);
+      const rims: ShapeHandle[][] = [[], []];
+      for (let step = 0; step < pieceSections; step += 1) {
+        const t = step / (pieceSections - 1);
+        const share = loftEaseShare(t, profile.smooth ?? 0);
+        const loop = mixLoops(lower, upper, share);
+        const matrix = sectionMatrix(t, share);
+        let current: Point = loop;
+        loop.segments.forEach((segment, piece) => {
+          const raw = keep(segmentEdge(cad, current, segment, tolerance));
+          const edge = keep(cad.transform(raw, matrix));
+          if (step === 0) rims[0].push(edge);
+          if (step === pieceSections - 1) rims[1].push(edge);
+          pieceWires[piece].push(keep(cad.makeWire([edge])));
+          current = segment;
+        });
+      }
+      const faces = [
+        ...rims.map((edges) => keep(cad.makeFace(keep(cad.makeWire(edges))))),
+        ...pieceWires.map((wires) => keep(cad.loft(wires, false, false))),
+      ];
+      const sewn = keep(cad.sew(faces, tolerance * 100));
+      const shells = cad.isShell(sewn) ? [sewn] : cad.getSubShapes(sewn, "shell").map(keep);
+      if (shells.length !== 1) throw new Error(`A twisted loft did not close into one shell (${shells.length})`);
+      // Sewn, the shell may face inwards; made a solid the other way, it faces out.
+      for (const shell of [shells[0], keep(cad.reverseShape(shells[0]))]) {
+        const solid = cad.makeSolid(shell);
+        if (cad.isValid(solid) && cad.getVolume(solid) > 0) return solid;
+        made.push(solid);
+      }
+      throw new Error("A twisted loft did not make a valid solid");
+    } finally {
+      made.forEach((handle) => cad.release(handle));
+    }
+  };
   const solidOf = (index: number) => {
+    if (Math.abs(twist) > 1e-9) {
+      const lower = quarteredEllipse(profile.loops[index]);
+      const upper = quarteredEllipse(top[index]);
+      if (roundAllTheWay(lower, tolerance) && roundAllTheWay(upper, tolerance)) {
+        try {
+          return piecewiseSolid(lower, upper);
+        } catch (error) {
+          if (isKernelMemoryFault(error)) throw error;
+          // Where the pieces do not close, the loft through the whole outline below is left to try.
+        }
+      }
+    }
     const wires: ShapeHandle[] = [];
     for (let step = 0; step < sections; step += 1) {
       const t = step / (sections - 1);
       // A smooth transition (#271) mixes the two ends along an S-curve; the turn and the height stay even.
       const share = loftEaseShare(t, profile.smooth ?? 0);
       const loop = mixLoops(profile.loops[index], top[index], share);
-      const angle = (twist * t * Math.PI) / 180;
-      const cos = Math.cos(angle);
-      const sin = Math.sin(angle);
-      // The lean shifts the whole section, so the turn goes around the section's own middle, shifted with it.
-      const cx = center.x + lean.x * share;
-      const cz = center.z + lean.z * share;
-      // Turned about the vertical through (cx, cz): x' = (x - cx)cos - (z - cz)sin, z' = (x - cx)sin + (z - cz)cos;
-      // then tilted about x (y = z sin a, z = z cos a) and about z (x = x cos b - y sin b, y = x sin b + y cos b);
-      // then put back on (cx, cz) and lifted - as loftGeometry's placeTurned draws it.
-      const a = (tilt.x * t * Math.PI) / 180;
-      const b = (tilt.z * t * Math.PI) / 180;
-      const [ca, sa, cb, sb] = [Math.cos(a), Math.sin(a), Math.cos(b), Math.sin(b)];
-      // Rows of the 3x3 turn applied to (x - cx, y, z - cz); y is 0 on a section.
-      const r = [
-        [cb * cos - sb * sa * sin, -sb * ca, -cb * sin - sb * sa * cos],
-        [sb * cos + cb * sa * sin, cb * ca, -sb * sin + cb * sa * cos],
-        [ca * sin, -sa, ca * cos],
-      ];
-      const matrix = [
-        r[0][0], r[0][1], r[0][2], cx - r[0][0] * cx - r[0][2] * cz,
-        r[1][0], r[1][1], r[1][2], profile.height * t - r[1][0] * cx - r[1][2] * cz,
-        r[2][0], r[2][1], r[2][2], cz - r[2][0] * cx - r[2][2] * cz,
-      ];
-      wires.push(cad.transform(loopWire(cad, loop, tolerance), matrix));
+      wires.push(cad.transform(loopWire(cad, loop, tolerance), sectionMatrix(t, share)));
     }
     const lofted = cad.loft(wires, true, false);
     const solids = cad.isSolid(lofted) ? [lofted] : cad.getSubShapes(lofted, "solid");
