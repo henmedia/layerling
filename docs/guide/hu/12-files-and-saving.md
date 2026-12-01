@@ -40,7 +40,8 @@ Több tucat tervnél egyetlen lista már nem elég. A kezdőlapon a {{ui:shared.
 - **Ki újra:** egy mappa első csempéje, a `..`, és a fülek alatti sor vezet vissza; ezekre is ejthetsz tervet. Egy másik mappára húzott mappa abba kerül.
 - **Átnevezés és törlés** a mappa menüjében van. Egy mappa törlése nem töröl tervet: ami benne volt, egy szinttel feljebb kerül.
 - **Kép egy mappához:** kezdd a nevét egy emojival, például `💡 Ötletek`. A mappa ekkor a mappaikon helyett nagyban mutatja az emojit, a többit pedig névként. Mivel az emoji a név része, mindenhová megy a mappával; a módosításhoz vagy eltávolításhoz nevezd át a mappát. A szerveren lévő mappáknál is működik.
-- **Keresés** minden mappában keres; egy megtalált terv megmutatja a mappáját, és rákattintva megnyílik a mappa.
+- **Keresés** minden mappában keres, a nevekben és a leírásokban is: az olyan szavak, mint a `poháralátét, italok` egy leírásban címkeként működnek, így a „poháralátét” megtalálja a tervet. Egy megtalált terv megmutatja a mappáját, és rákattintva megnyílik a mappa. A keresőmező végén lévő X, vagy az [[Esc]] a mezőben, újra kiüríti.
+- **A kártyák sorrendjét** a keresés mellett választod ki: a {{ui:dashboard.sortRecent}} előre teszi a legutóbb használt terveket, így egy megnyitott terv feljebb kerül; a {{ui:dashboard.sortCreated}} abban a sorrendben tartja őket, ahogyan létrehoztad őket, legújabbal kezdve, akárhányszor nyitod meg őket; a {{ui:dashboard.sortName}} betűrendbe rakja őket. A böngésző megjegyzi a választást. A kiszolgálón lévő terveknek nincs létrehozási dátumuk, ott a {{ui:dashboard.sortCreated}} az utolsó módosítás szerint megy.
 
 A {{ui:dashboard.backupAll}} megőrzi a mappákat: a tervek a biztonsági mentés fájljában a mappáikban ülnek, és a mentés visszaállítása oda teszi vissza őket. Ennek a böngészőnek a mappái külön vannak a szerveren lévő mappáktól. A kártyaképek is bekerülnek a fájlba, így a visszaállítás után azonnal visszatérnek.
 

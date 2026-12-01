@@ -40,7 +40,8 @@ Pri desetinah projektov en seznam ni dovolj. Na začetni strani {{ui:shared.newF
 - **Spet ven:** prva ploščica v mapi, `..`, in vrstica pod zavihki vodita nazaj; nanju lahko povlečeš tudi projekt. Mapa, ki jo povlečeš na drugo mapo, gre vanjo.
 - **Preimenovanje in brisanje** sta v meniju mape. Brisanje mape ne izbriše nobenega projekta: njena vsebina se pomakne za raven višje.
 - **Slika za mapo:** začni njeno ime z emojijem, na primer `💡 Ideje`. Mapa nato namesto ikone mape pokaže emoji v velikem, preostanek pa kot ime. Ker je emoji del imena, gre z mapo povsod; da ga spremeniš ali odstraniš, mapo preimenuj. To velja tudi za mape na strežniku.
-- **Iskanje** pregleda vse mape; najden projekt pokaže svojo mapo, klik nanjo pa jo odpre.
+- **Iskanje** pregleda vse mape, imena in opise: besede, kot sta `podstavek, pijače` v opisu, delujejo kot oznake, zato »podstavek« najde načrt. Najden načrt pokaže svojo mapo, klik nanjo pa jo odpre. X na koncu iskalnega polja ali [[Esc]] v polju ga spet izprazni.
+- **Vrstni red** kartic izbereš ob iskanju: {{ui:dashboard.sortRecent}} postavi naprej načrte, ki si jih nazadnje uporabil, zato se odprt načrt premakne više; {{ui:dashboard.sortCreated}} jih drži v vrstnem redu, v katerem si jih naredil, najnovejše prvo, ne glede na to, kako pogosto jih odpreš; {{ui:dashboard.sortName}} jih razvrsti po abecedi. Brskalnik si izbiro zapomni. Načrti na strežniku nimajo datuma nastanka, zato se tam {{ui:dashboard.sortCreated}} ravna po zadnji spremembi.
 
 {{ui:dashboard.backupAll}} ohrani mape: projekti so v datoteki varnostne kopije v svojih mapah, obnovitev pa jih vrne tja. Mape tega brskalnika so ločene od map na strežniku. Predogledne slike kartic gredo tudi v datoteko, zato so po obnovitvi takoj nazaj.
 

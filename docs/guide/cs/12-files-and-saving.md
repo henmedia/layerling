@@ -40,7 +40,8 @@ Při desítkách projektů jeden seznam nestačí. Na úvodní stránce vytvoř�
 - **Zase ven:** první dlaždice ve složce, `..`, a řádek pod záložkami vedou zpět; i na ně lze projekt přetáhnout. Složka přetažená na jinou složku se do ní vloží.
 - **Přejmenovat a smazat** najdete v nabídce složky. Smazáním složky se nesmaže žádný projekt: její obsah se posune o úroveň výš.
 - **Obrázek pro složku:** začněte její název emoji, například `💡 Nápady`. Složka pak místo ikony složky ukáže emoji ve velkém a zbytek jako název. Protože emoji je součástí názvu, jde se složkou všude; pro změnu nebo odstranění složku přejmenujte. Platí to i pro složky na serveru.
-- **Vyhledávání** prochází všechny složky; nalezený projekt ukazuje svou složku a kliknutím na ni ji otevřete.
+- **Vyhledávání** prochází všechny složky, názvy i popisy: slova jako `podtácek, nápoje` v popisu fungují jako štítky, takže „podtácek“ projekt najde. Nalezený projekt ukazuje svou složku a kliknutím na ni ji otevřete. Křížek na konci vyhledávacího pole, nebo [[Esc]] v poli, ho znovu vyprázdní.
+- **Pořadí** karet zvolíte vedle vyhledávání: {{ui:dashboard.sortRecent}} dává dopředu projekty, které jste použili naposledy, takže otevřený projekt se posune nahoru; {{ui:dashboard.sortCreated}} je drží v pořadí, v jakém jste je vytvořili, nejnovější první, ať je otevíráte jakkoli často; {{ui:dashboard.sortName}} je řadí abecedně. Prohlížeč si volbu pamatuje. Projekty na serveru nemají datum vytvoření, takže tam se {{ui:dashboard.sortCreated}} řídí poslední změnou.
 
 {{ui:dashboard.backupAll}} zachová složky: projekty jsou v záložním souboru ve svých složkách a obnovení je vrátí na místo. Složky tohoto prohlížeče jsou oddělené od složek na serveru. Náhledové obrázky karet jsou v souboru také, takže po obnovení jsou hned zpět.
 

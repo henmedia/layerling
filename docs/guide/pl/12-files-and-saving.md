@@ -40,7 +40,8 @@ Przy kilkudziesięciu projektach jedna lista nie wystarcza. Na stronie startowej
 - **Z powrotem:** pierwszy kafelek w folderze, `..`, oraz wiersz pod kartami prowadzą z powrotem. Na nie też możesz upuścić projekt. Folder przeciągnięty na inny folder trafia do jego wnętrza.
 - **Zmiana nazwy i usuwanie** są w menu folderu. Usunięcie folderu nie usuwa żadnego projektu: jego zawartość przenosi się poziom wyżej.
 - **Obrazek dla folderu:** zacznij jego nazwę od emoji, np. `💡 Pomysły`. Folder pokaże wtedy emoji w dużym rozmiarze zamiast ikony folderu, a resztę jako nazwę. Ponieważ emoji jest częścią nazwy, wędruje wszędzie razem z folderem; aby je zmienić lub usunąć, zmień nazwę folderu. Działa to także dla folderów na serwerze.
-- **Wyszukiwanie** przeszukuje wszystkie foldery. Znaleziony projekt pokazuje swój folder, a kliknięcie go otwiera ten folder.
+- **Wyszukiwanie** przeszukuje wszystkie foldery, nazwy i opisy: słowa takie jak `podkładka, napoje` w opisie działają jak tagi, więc „podkładka” znajduje projekt. Znaleziony projekt pokazuje swój folder, a kliknięcie go otwiera ten folder. X na końcu pola wyszukiwania albo [[Esc]] w polu ponownie je opróżnia.
+- **Kolejność** kart wybierasz obok wyszukiwania: {{ui:dashboard.sortRecent}} stawia na początku projekty użyte ostatnio, więc otwarty projekt przesuwa się w górę; {{ui:dashboard.sortCreated}} trzyma je w kolejności, w jakiej je utworzyłeś, od najnowszego, bez względu na to, jak często je otwierasz; {{ui:dashboard.sortName}} sortuje je alfabetycznie. Przeglądarka zapamiętuje wybór. Projekty na serwerze nie mają daty utworzenia, więc tam {{ui:dashboard.sortCreated}} kieruje się ostatnią zmianą.
 
 {{ui:dashboard.backupAll}} zachowuje foldery: projekty leżą w pliku kopii w swoich folderach, a przywrócenie kopii umieszcza je tam z powrotem. Foldery tej przeglądarki są niezależne od folderów na serwerze. Do pliku trafiają też obrazki kart, więc wracają od razu po przywróceniu.
 

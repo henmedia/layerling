@@ -40,7 +40,8 @@ Med snesevis af designs er én liste ikke nok. På startsiden laver {{ui:shared.
 - **Ud igen:** den første flise i en mappe, `..`, og linjen under fanerne fører tilbage; du kan også slippe et design på dem. En mappe der trækkes over på en anden mappe, kommer ind i den.
 - **Omdøb og slet** ligger i mappens menu. At slette en mappe sletter intet design: hvad der lå i den, rykker op ét niveau.
 - **Et billede til en mappe:** begynd navnet med en emoji, f.eks. `💡 Idéer`. Mappen viser så emojien stort i stedet for mappeikonet, og resten som navn. Da emojien er en del af navnet, følger den med overalt, hvor mappen kommer hen; omdøb mappen for at ændre eller fjerne den. Det gælder også mapperne på en server.
-- **Søg** ser i alle mapper; et design der findes, viser hvilken mappe det ligger i, og et klik på det åbner mappen.
+- **Søg** ser i alle mapper, i navnene og i beskrivelserne: ord som `bordskåner, drikkevarer` i en beskrivelse virker som mærker, så „bordskåner“ finder designet. Et design der findes, viser hvilken mappe det ligger i, og et klik på det åbner mappen. X'et for enden af søgefeltet, eller [[Esc]] i feltet, tømmer det igen.
+- **Rækkefølgen** af kortene vælger du ved siden af søgningen: {{ui:dashboard.sortRecent}} sætter de design, du brugte senest, forrest, så et design du åbner rykker op; {{ui:dashboard.sortCreated}} beholder dem i den rækkefølge, du lavede dem i, de nyeste først, uanset hvor ofte du åbner dem; {{ui:dashboard.sortName}} sorterer dem alfabetisk. Browseren husker dit valg. Design på en server har ingen oprettelsesdato, så der går {{ui:dashboard.sortCreated}} efter den seneste ændring.
 
 {{ui:dashboard.backupAll}} bevarer mapperne: designsene sidder i sikkerhedskopien i deres mapper, og at gendanne sikkerhedskopien lægger dem tilbage der. Denne browsers mapper er adskilt fra mapperne på en server. Kortenes forhåndsbilleder kommer også med i filen, så de er tilbage, så snart du gendanner.
 

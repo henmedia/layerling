@@ -40,7 +40,8 @@ Med dussintals designer räcker inte en enda lista. På startsidan skapar {{ui:s
 - **Ut igen:** den första rutan i en mapp, `..`, och raden under flikarna leder tillbaka; du kan släppa en design på dem också. En mapp som du drar till en annan mapp hamnar inuti den.
 - **Byta namn och ta bort** finns i mappens meny. Att ta bort en mapp tar inte bort någon design: det som låg i den flyttas upp en nivå.
 - **En bild för en mapp:** börja namnet med en emoji, till exempel `💡 Idéer`. Mappen visar då emojin stort i stället för mappikonen, och resten som namn. Eftersom emojin är en del av namnet följer den med vart mappen än går; byt namn på mappen för att ändra eller ta bort den. Det fungerar även för mapparna på en server.
-- **Sökningen** letar igenom varje mapp; en design som hittas visar sin mapp, och ett klick på den öppnar mappen.
+- **Sökningen** letar igenom varje mapp, i namnen och i beskrivningarna: ord som `underlägg, drycker` i en beskrivning fungerar som taggar, så ”underlägg” hittar designen. En design som hittas visar sin mapp, och ett klick på den öppnar mappen. X:et i slutet av sökfältet, eller [[Esc]] i fältet, tömmer det igen.
+- **Ordningen** på korten väljer du bredvid sökningen: {{ui:dashboard.sortRecent}} lägger de designer du använt senast först, så en design du öppnar flyttas upp; {{ui:dashboard.sortCreated}} håller dem i den ordning du gjorde dem, de nyaste först, hur ofta du än öppnar dem; {{ui:dashboard.sortName}} sorterar dem alfabetiskt. Webbläsaren minns valet. Designer på en server har inget skapandedatum, så där går {{ui:dashboard.sortCreated}} efter den senaste ändringen.
 
 {{ui:dashboard.backupAll}} behåller mapparna: designerna ligger i sina mappar i säkerhetskopian, och att återställa säkerhetskopian lägger tillbaka dem där. Den här webbläsarens mappar är skilda från mapparna på en server. Kortens miniatyrbilder följer med i filen också, så de är tillbaka så fort du återställer.
 
