@@ -130,6 +130,7 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "dashboard.restoreBackupTitle": "Válassz egy fájlt, amelyet a „Minden mentése” készített: minden terve és saját alakzata visszatér, a már meglévő terveket kihagyja",
   "dashboard.backupFallbackName": "Terv",
   "dashboard.sortRecent": "Legutóbbi",
+  "dashboard.sortCreated": "Létrehozás",
   "dashboard.sortName": "Név",
   "dashboard.viewLabel": "Tervek nézete",
   "dashboard.viewGrid": "Rácsnézet",

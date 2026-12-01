@@ -228,6 +228,7 @@ export const MESSAGES_RU: Partial<Record<MessageKey, string>> = {
   "backupSettings.take": "Перенести и эти настройки",
   "backupSettings.restore": "Восстановить",
   "dashboard.sortRecent": "Недавние",
+  "dashboard.sortCreated": "Дата создания",
   "dashboard.sortName": "Имя",
   "dashboard.viewLabel": "Вид проектов",
   "dashboard.viewGrid": "Плитка",

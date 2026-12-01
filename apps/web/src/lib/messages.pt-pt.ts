@@ -155,6 +155,7 @@ export const MESSAGES_PT_PT: Partial<Record<MessageKey, string>> = {
   "dashboard.restoreBackupTitle": "Escolhe um ficheiro criado com a opção «Criar cópia de segurança de tudo»: todos os projetos e formas personalizadas são recuperados, exceto os projetos que já existem aqui",
   "dashboard.backupFallbackName": "Projeto",
   "dashboard.sortRecent": "Recentes",
+  "dashboard.sortCreated": "Criação",
   "dashboard.sortName": "Nome",
   "dashboard.viewLabel": "Vista dos projetos",
   "dashboard.viewGrid": "Vista em grelha",

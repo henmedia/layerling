@@ -225,6 +225,7 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "backupSettings.take": "これらの設定も使う",
   "backupSettings.restore": "もどす",
   "dashboard.sortRecent": "最近",
+  "dashboard.sortCreated": "作成日",
   "dashboard.sortName": "名前",
   "dashboard.viewLabel": "デザインの表示",
   "dashboard.viewGrid": "グリッド表示",

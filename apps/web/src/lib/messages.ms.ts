@@ -190,6 +190,7 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "backupSettings.take": "Gunakan tetapan ini juga",
   "backupSettings.restore": "Pulihkan",
   "dashboard.sortRecent": "Terkini",
+  "dashboard.sortCreated": "Dicipta",
   "dashboard.sortName": "Nama",
   "dashboard.viewLabel": "Paparan reka bentuk",
   "dashboard.viewGrid": "Paparan grid",

@@ -393,6 +393,7 @@ export const MESSAGES_CS: Record<MessageKey, string> = {
   "backupSettings.take": "Převzít i tato nastavení",
   "backupSettings.restore": "Obnovit",
   "dashboard.sortRecent": "Naposledy upravené",
+  "dashboard.sortCreated": "Vytvořeno",
   "dashboard.sortName": "Název",
   "dashboard.viewLabel": "Zobrazení projektů",
   "dashboard.viewGrid": "Dlaždice",

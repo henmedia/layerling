@@ -229,6 +229,7 @@ export const MESSAGES_HE: Partial<Record<MessageKey, string>> = {
   "backupSettings.take": "לקחת גם את ההגדרות האלה",
   "backupSettings.restore": "שחזור",
   "dashboard.sortRecent": "אחרונים",
+  "dashboard.sortCreated": "תאריך יצירה",
   "dashboard.sortName": "שם",
   "dashboard.viewLabel": "תצוגת עיצובים",
   "dashboard.viewGrid": "תצוגת רשת",

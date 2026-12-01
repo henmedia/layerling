@@ -10,6 +10,7 @@ code still carries it - so a lower number further down is older, not newer.
 
 - **The search finds designs by their description (Discussion #2278):** The search on the start page looks through the descriptions as well as the names, in this browser and in a server folder (`store.php` and the Node server alike). Words written into a description work as tags: "coaster, drinks" there finds the design by "coaster".
 - **The search can be emptied with one click (Discussion #2300):** An X at the end of the search field on the start page empties it, and so does Escape in the field. A search that finds nothing in this browser now says **Nothing found** instead of **No designs yet**, which read as if the designs were gone.
+- **Sorting by when a design was made (Discussion #2278):** Beside Recent and Name, the start page sorts by Created: the designs stay in the order they were made, the newest first, however often they are opened, while Recent puts the ones used last first. The browser remembers the choice (`layerling.dashboardSort`). Designs on a server keep no creation date and go by their last change there.
 
 ### Fixes
 

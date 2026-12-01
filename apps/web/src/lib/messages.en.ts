@@ -223,6 +223,7 @@ export const MESSAGES_EN = {
   "backupSettings.take": "Take over these settings too",
   "backupSettings.restore": "Restore",
   "dashboard.sortRecent": "Recent",
+  "dashboard.sortCreated": "Created",
   "dashboard.sortName": "Name",
   "dashboard.viewLabel": "Design view",
   "dashboard.viewGrid": "Grid view",

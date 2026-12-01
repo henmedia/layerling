@@ -207,6 +207,7 @@ export const MESSAGES_SL: Partial<Record<MessageKey, string>> = {
   "backupSettings.take": "Prevzemi tudi te nastavitve",
   "backupSettings.restore": "Obnovi",
   "dashboard.sortRecent": "Nedavni",
+  "dashboard.sortCreated": "Ustvarjeno",
   "dashboard.sortName": "Ime",
   "dashboard.viewLabel": "Pogled projektov",
   "dashboard.viewGrid": "Mrežni pogled",

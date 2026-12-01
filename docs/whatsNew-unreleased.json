@@ -15,6 +15,20 @@
   },
   {
     "topic": {
+      "de": "Startseite",
+      "en": "Start page"
+    },
+    "title": {
+      "de": "Nach dem Anlegen sortieren",
+      "en": "Sort by when a design was made"
+    },
+    "body": {
+      "de": "Neben „Zuletzt benutzt“ und „Name“ sortiert die Startseite jetzt auch nach „Angelegt“: Die Entwürfe bleiben in der Reihenfolge, in der du sie angelegt hast, der neueste zuerst, auch wenn du einen davon öffnest. Der Browser merkt sich die Wahl.",
+      "en": "Beside \"Recent\" and \"Name\", the start page now also sorts by \"Created\": the designs stay in the order you made them, the newest first, even when you open one of them. The browser remembers the choice."
+    }
+  },
+  {
+    "topic": {
       "de": "Behebungen",
       "en": "Fixes"
     },

@@ -222,6 +222,7 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "backupSettings.take": "Diese Einstellungen auch übernehmen",
   "backupSettings.restore": "Wiederherstellen",
   "dashboard.sortRecent": "Zuletzt benutzt",
+  "dashboard.sortCreated": "Angelegt",
   "dashboard.sortName": "Name",
   "dashboard.viewLabel": "Entwurfsansicht",
   "dashboard.viewGrid": "Kachelansicht",

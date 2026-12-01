@@ -222,6 +222,7 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "backupSettings.take": "Deze instellingen ook overnemen",
   "backupSettings.restore": "Terugzetten",
   "dashboard.sortRecent": "Recent",
+  "dashboard.sortCreated": "Aangemaakt",
   "dashboard.sortName": "Naam",
   "dashboard.viewLabel": "Weergave van ontwerpen",
   "dashboard.viewGrid": "Rasterweergave",

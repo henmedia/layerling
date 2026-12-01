@@ -1517,6 +1517,7 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "backupSettings.take": "Overtag også disse indstillinger",
   "backupSettings.restore": "Gendan",
   "dashboard.sortRecent": "Seneste",
+  "dashboard.sortCreated": "Oprettet",
   "dashboard.sortName": "Navn",
   "dashboard.viewLabel": "Designvisning",
   "dashboard.viewGrid": "Gittervisning",

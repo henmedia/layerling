@@ -223,6 +223,7 @@ export const MESSAGES_ZH_CN: Partial<Record<MessageKey, string>> = {
   "backupSettings.take": "同时采用这些设置",
   "backupSettings.restore": "恢复",
   "dashboard.sortRecent": "最近",
+  "dashboard.sortCreated": "创建时间",
   "dashboard.sortName": "名称",
   "dashboard.viewLabel": "设计视图",
   "dashboard.viewGrid": "网格视图",

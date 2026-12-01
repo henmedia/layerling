@@ -217,6 +217,7 @@ export const MESSAGES_FR: Partial<Record<MessageKey, string>> = {
   "backupSettings.take": "Reprendre aussi ces réglages",
   "backupSettings.restore": "Restaurer",
   "dashboard.sortRecent": "Récents",
+  "dashboard.sortCreated": "Création",
   "dashboard.sortName": "Nom",
   "dashboard.viewLabel": "Vue Conception",
   "dashboard.viewGrid": "Grille",

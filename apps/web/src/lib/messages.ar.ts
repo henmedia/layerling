@@ -231,6 +231,7 @@ export const MESSAGES_AR: Partial<Record<MessageKey, string>> = {
   "backupSettings.take": "اعتماد هذه الإعدادات أيضًا",
   "backupSettings.restore": "استعادة",
   "dashboard.sortRecent": "الأحدث",
+  "dashboard.sortCreated": "تاريخ الإنشاء",
   "dashboard.sortName": "الاسم",
   "dashboard.viewLabel": "عرض التصميم",
   "dashboard.viewGrid": "عرض الشبكة",

@@ -161,6 +161,20 @@ function designMatchesQuery(design: { name: string; description?: string }, norm
   return design.name.toLowerCase().includes(normalizedQuery) || (design.description?.toLowerCase().includes(normalizedQuery) ?? false);
 }
 
+/**
+ * The order of the designs on the start page: by name, by when they were created (Discussion #2278:
+ * opening a design moves it up under Recent, this order stays put), or by when they were last used.
+ * Designs on a server keep no creation date and go by their last change there.
+ */
+function sortDesigns<T extends { name: string; updatedAt: number; createdAt?: number }>(designs: T[], mode: string): T[] {
+  if (mode === "name") return [...designs].sort((a, b) => a.name.localeCompare(b.name));
+  if (mode === "created") return [...designs].sort((a, b) => (b.createdAt ?? b.updatedAt) - (a.createdAt ?? a.updatedAt));
+  return [...designs].sort((a, b) => b.updatedAt - a.updatedAt);
+}
+
+/** The order chosen on the start page, kept in this browser. */
+const DASHBOARD_SORT_STORAGE_KEY = "layerling.dashboardSort";
+
 /** Counts come with the listing, so a confirmation can say what is at stake. */
 /** `path` traegt nur ein Suchtreffer: der Ordner, in dem dieser Ordner liegt. */
 type SharedFolder = { name: string; path?: string; projects?: number; folders?: number };
@@ -1008,6 +1022,23 @@ export default function Home() {
   const [query, setQuery] = useState("");
   const [viewMode, setViewMode] = useState<ViewMode>("grid");
   const [sortMode, setSortMode] = useState("recent");
+  // The order chosen last time; read after the first render so the page matches what the server sent.
+  useEffect(() => {
+    try {
+      const stored = window.localStorage.getItem(DASHBOARD_SORT_STORAGE_KEY);
+      if (stored === "name" || stored === "created") setSortMode(stored);
+    } catch {
+      // Without storage the start page begins with Recent.
+    }
+  }, []);
+  const changeSortMode = (mode: string) => {
+    setSortMode(mode);
+    try {
+      window.localStorage.setItem(DASHBOARD_SORT_STORAGE_KEY, mode);
+    } catch {
+      // The choice then lasts until the page is left.
+    }
+  };
   // What the person chose (null: nothing yet) and what the server says (LAYERLING_NEW_DESIGNS_ON_SERVER):
   // "on" is the start for whoever has not chosen, "always" holds for everyone.
   const [newDesignsChoice, setNewDesignsChoice] = useState<boolean | null>(null);
@@ -1579,7 +1610,7 @@ export default function Home() {
     const filtered = normalizedQuery
       ? byLocation.filter((project) => designMatchesQuery({ name: project.name, description: readDesignDescription(project.id) }, normalizedQuery))
       : byLocation.filter((project) => folderOfDesign(designFolders, project.folderId) === openFolderId);
-    return sortMode === "name" ? [...filtered].sort((a, b) => a.name.localeCompare(b.name)) : [...filtered].sort((a, b) => b.updatedAt - a.updatedAt);
+    return sortDesigns(filtered, sortMode);
   }, [designFolders, openFolderId, projects, query, sharedProjectsEnabled, sortMode]);
 
   const visibleFolders = useMemo(() => {
@@ -1627,7 +1658,7 @@ export default function Home() {
   const visibleSharedProjects = useMemo(() => {
     const normalizedQuery = query.trim().toLowerCase();
     const filtered = normalizedQuery ? sharedProjects.filter((project) => designMatchesQuery(project, normalizedQuery)) : sharedProjects;
-    return sortMode === "name" ? [...filtered].sort((a, b) => a.name.localeCompare(b.name)) : [...filtered].sort((a, b) => b.updatedAt - a.updatedAt);
+    return sortDesigns(filtered, sortMode);
   }, [query, sharedProjects, sortMode]);
 
   const openEditor = (projectId: string | null, options: { allowMissingFromStorage?: boolean } = {}) => {
@@ -3516,7 +3547,7 @@ export default function Home() {
             setDashboardNotice("");
             if (section === "shared") void refreshSharedProjects();
           }}
-          onSortModeChange={setSortMode}
+          onSortModeChange={changeSortMode}
           onViewModeChange={setViewMode}
           onWorkspace={openLatestProject}
           latestThumbnailUrl={[...projects].sort((a, b) => b.updatedAt - a.updatedAt)[0]?.thumbnailUrl ?? null}
@@ -4561,6 +4592,7 @@ function Dashboard({
               <SlidersHorizontal size={17} />
               <select value={sortMode} onChange={(event) => onSortModeChange(event.currentTarget.value)} aria-label={t("dashboard.sortLabel")}>
                 <option value="recent">{t("dashboard.sortRecent")}</option>
+                <option value="created">{t("dashboard.sortCreated")}</option>
                 <option value="name">{t("dashboard.sortName")}</option>
               </select>
             </label>

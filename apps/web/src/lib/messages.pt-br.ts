@@ -159,6 +159,7 @@ export const MESSAGES_PT_BR: Partial<Record<MessageKey, string>> = {
   "dashboard.restoreBackupTitle": "Escolha um arquivo criado por “Fazer backup de tudo” para restaurar os projetos e as formas personalizadas. Projetos que já estão aqui não são importados de novo",
   "dashboard.backupFallbackName": "Projeto",
   "dashboard.sortRecent": "Recentes",
+  "dashboard.sortCreated": "Criação",
   "dashboard.sortName": "Nome",
   "dashboard.viewLabel": "Visualização dos projetos",
   "dashboard.viewGrid": "Grade",

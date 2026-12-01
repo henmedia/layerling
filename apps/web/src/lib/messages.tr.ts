@@ -128,6 +128,7 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "dashboard.restoreBackupTitle": "“Tümünü yedekle” ile yapılmış bir yedek dosyası seç: içindeki tüm tasarımlar ve özel şekiller geri gelir, burada zaten olan tasarımlar atlanır",
   "dashboard.backupFallbackName": "Tasarım",
   "dashboard.sortRecent": "Son kullanılan",
+  "dashboard.sortCreated": "Oluşturma",
   "dashboard.sortName": "Ad",
   "dashboard.viewLabel": "Tasarım görünümü",
   "dashboard.viewGrid": "Izgara görünümü",

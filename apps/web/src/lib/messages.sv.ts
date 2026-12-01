@@ -218,6 +218,7 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "backupSettings.take": "Ta över även dessa inställningar",
   "backupSettings.restore": "Återställ",
   "dashboard.sortRecent": "Senaste",
+  "dashboard.sortCreated": "Skapad",
   "dashboard.sortName": "Namn",
   "dashboard.viewLabel": "Designvy",
   "dashboard.viewGrid": "Rutnätsvy",
