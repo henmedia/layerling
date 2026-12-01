@@ -677,8 +677,9 @@ function withoutSliverFaces(cad: OcctKernel, solid: ShapeHandle): ShapeHandle | 
 }
 
 /** The plain round core of a threaded rod or screw (#1687): its radius and height in the thread's own frame (axis on y,
- * bottom at y = 0), and the transform that places that frame, as for the thread itself. */
-export type ThreadShellCore = { radius: number; height: number; transform?: number[] };
+ * bottom at y = 0), and the transform that places that frame, as for the thread itself. `bottom` is where the core
+ * begins when not at y = 0: above the drive in a screw's head, which the cavity must not break into. */
+export type ThreadShellCore = { radius: number; height: number; bottom?: number; transform?: number[] };
 
 /**
  * The plain core of a body that is one threaded rod or screw, straight and solid (#1687): as wide as the root of the
@@ -695,8 +696,12 @@ export function threadShellCoreOf(parts: readonly CadModifierMeshPart[]): Thread
     thread.chamfer > 0 ? thread.major - thread.chamfer : Infinity,
     thread.chamferBottom && thread.chamferLow > 0 ? thread.major - thread.chamferLow : Infinity,
   );
-  if (!(radius > 0) || !(thread.height > 0)) return null;
-  return { radius, height: thread.height, ...(thread.transform ? { transform: thread.transform } : {}) };
+  // A screw's drive (hex socket, Torx, cross, slot) is sunk into the head's free face at y = 0: the core begins at its
+  // floor. From y = 0 the cavity of a closed screw broke into the drive, an open top left no floor under it, and an
+  // open bottom took the drive's walls away.
+  const bottom = thread.role === "screw" && thread.head && thread.head.socketDepth > 0 ? thread.head.socketDepth : 0;
+  if (!(radius > 0) || !(thread.height - bottom > 0)) return null;
+  return { radius, ...(bottom > 0 ? { bottom } : {}), height: thread.height, ...(thread.transform ? { transform: thread.transform } : {}) };
 }
 
 const Z_TO_Y_UP = [1, 0, 0, 0, 0, 0, 1, 0, 0, -1, 0, 0];
@@ -717,8 +722,11 @@ export function shellThreadByCore(cad: OcctKernel, solid: ShapeHandle, core: Thr
     return shape;
   };
   try {
-    const upright = own(cad.transform(own(cad.makeCylinder(core.radius, core.height + 2 * CORE_OVERHANG)), Z_TO_Y_UP));
-    const local = own(cad.translate(upright, 0, -CORE_OVERHANG, 0));
+    const bottom = core.bottom ?? 0;
+    const span = core.height - bottom;
+    if (!(span > 0)) throw new Error(CANNOT_HOLLOW_MESSAGE);
+    const upright = own(cad.transform(own(cad.makeCylinder(core.radius, span + 2 * CORE_OVERHANG)), Z_TO_Y_UP));
+    const local = own(cad.translate(upright, 0, bottom - CORE_OVERHANG, 0));
     const placed = applyCadTransform(cad, local, core.transform);
     if (placed !== local) own(placed);
     const hollowCore = own(shellSolid(cad, placed, thickness, openings, edges));
