@@ -1,6 +1,23 @@
 [
   {
     "topic": {
+      "de": "Aussparungen",
+      "en": "Holes"
+    },
+    "title": {
+      "de": "Platz für scharfe Ecken in einer Quader-Aussparung",
+      "en": "Room for sharp corners in a box hole"
+    },
+    "body": {
+      "de": "Ein Drucker rundet die Innenecken einer rechteckigen Aussparung ab, so geht ein Vierkantzapfen oder ein Einsatz mit scharfen Ecken nicht hinein. Ein Quader als Aussparung hat jetzt den Schalter „Ecken freistellen“: Er setzt auf jede Ecke ein kleines rundes Loch, damit die Ecken Platz haben.\n\nDer Durchmesser beginnt bei 0,5 mm für eine 0,4-mm-Düse und bleibt gleich, wenn du den Quader größer oder kleiner ziehst.",
+      "en": "A printer rounds the inside corners of a rectangular hole, so a square peg or an insert with sharp corners does not go in. A box set as a hole now has the switch \"Corner relief\": it puts a small round hole on each corner so the corners have room.\n\nThe diameter starts at 0.5 mm for a 0.4 mm nozzle and stays the same when you resize the box."
+    },
+    "guide": {
+      "section": "cornerRelief"
+    }
+  },
+  {
+    "topic": {
       "de": "Lochmuster",
       "en": "Hole pattern"
     },
