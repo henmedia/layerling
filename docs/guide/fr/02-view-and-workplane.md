@@ -35,7 +35,39 @@ Faites glisser le cube pour inverser la vue, tout comme en le faisant glisser av
 
 ### La barre de vue
 
-Sur le bord gauche se trouve une barre étroite. Du haut :
+Sur le bord gauche se trouve une barre étroite. Tous ses boutons, de haut en bas, d'un coup d'œil ; le bouton au-dessus du tableau imprime le tableau sur une feuille à garder près de l'ordinateur, ou l'enregistre en PDF :
+
+{{print-table}}
+
+| | Bouton | Ce qu'il fait | Touche |
+|---|---|---|---|
+| {{icon:house}} | {{ui:camera.home}} | Toute la scène dans la vue | [[Home]] |
+| {{icon:crosshair}} | {{ui:camera.focusSelection}} | Zoome sur la sélection ; sans sélection, toute la scène | [[F]] |
+| {{icon:plus}} | {{ui:camera.zoomIn}} | Zoome d'un cran | [[+]] |
+| {{icon:minus}} | {{ui:camera.zoomOut}} | Dézoome d'un cran | [[−]] |
+| {{icon:rotate-3d}} | {{ui:camera.touchRotate}} | Un doigt tourne la vue, même sur une forme (écrans tactiles seulement) |  |
+| {{icon:pointer}} | {{ui:camera.touchHandles.all}} | Les poignées qu'un doigt atteint : toutes, déplacer, taille, tourner ou aucune (écrans tactiles seulement) |  |
+| {{icon:cuboid}} | {{ui:camera.orthographic}} | Vue plate sans perspective, ou retour | [[O]] |
+| {{icon:picture-in-picture-2}} | {{ui:camera.secondView}} | Une deuxième vue dans sa propre fenêtre |  |
+| {{icon:ViewScrollbarsIcon}} | {{ui:camera.showScrollbars}} | Des barres de défilement qui font glisser la vue |  |
+| {{icon:GridEyeIcon}} | {{ui:camera.hideWorkplane}} | Masque le plateau et sa grille, pour regarder par-dessous |  |
+| {{icon:sliders-vertical}} | {{ui:detail.title}} | Ce qui est dessiné autour du modèle : notes, cotes, grille et plus | [[V]] maintenue montre tout |
+| {{icon:panels-top-left}} | {{ui:camera.placeWorkplane}} | Pose le plan de travail sur une face | [[W]] |
+| {{icon:square-dashed-mouse-pointer}} | {{ui:camera.sketchFromFace}} | Une esquisse du contour d'une face cliquée |  |
+| {{icon:scan}} | {{ui:camera.sketchFromOutline}} | Une esquisse du contour de la sélection |  |
+| {{icon:scan-eye}} | {{ui:camera.lookOntoWorkplane}} | Tourne la vue droit sur le plan de travail | [[P]] |
+| {{icon:eye}} | {{ui:camera.hideFaceWorkplane}} | Masque le plan de travail posé sur une face (seulement s'il est sur une face) |  |
+| {{icon:arrow-down-to-line}} | {{ui:camera.resetWorkplane}} | Remet le plan de travail sur le plateau (seulement s'il est sur une face) | [[Alt]]+[[W]] |
+| {{icon:slice}} | {{ui:camera.sectionView}} | Ouvre la vue en coupe pour regarder à l'intérieur |  |
+| {{icon:ruler-dimension-line}} | {{ui:camera.tapeTools}} | Mesure entre des points et des arêtes |  |
+| {{icon:FramingSquareIcon}} | {{ui:camera.cornerRulerTool}} | Pose une équerre graduée contre un coin |  |
+| {{icon:ProtractorIcon}} | {{ui:camera.protractor}} | Mesure un angle entre des points ou des faces |  |
+| {{icon:ToolbarNoteIcon}} | {{ui:editor.tool.note}} | Place une note sur le modèle | [[N]] |
+| {{icon:eye}} | {{ui:visibility.notes}} | Affiche ou masque les notes et les points de référence | [[Shift]]+[[N]] |
+
+Certains boutons n'apparaissent que là où ils servent : les deux pour les doigts sur un écran tactile, la deuxième vue sur un ordinateur, et l'œil et la flèche du plan de travail tant qu'il est posé sur une face. Avec {{ui:workspace.measureBar}} activé, le mètre ruban, l'équerre, le rapporteur et la vue en coupe sont dans une barre à part.
+
+Plus en détail :
 
 - {{ui:camera.home}} ramène toute la scène en vue. La touche est [[Home]] ; [[F]] le fait aussi quand rien n'est sélectionné.
 - {{ui:camera.focusSelection}} effectue un zoom sur la sélection ([[F]] ou [[Shift]]+[[F]]).

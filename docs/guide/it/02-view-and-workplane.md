@@ -39,7 +39,39 @@ Trascina il cubo per ruotare la vista, proprio come trascinando con il tasto des
 
 ### La barra della vista
 
-Sul bordo sinistro trovi una barra sottile. Dall’alto:
+Sul bordo sinistro c’è una barra stretta. Tutti i suoi pulsanti, dall’alto in basso, a colpo d’occhio; il pulsante sopra la tabella la stampa su un foglio da tenere accanto al computer, o la salva come PDF:
+
+{{print-table}}
+
+| | Pulsante | Cosa fa | Tasto |
+|---|---|---|---|
+| {{icon:house}} | {{ui:camera.home}} | Tutta la scena in vista | [[Home]] |
+| {{icon:crosshair}} | {{ui:camera.focusSelection}} | Zooma sulla selezione; senza selezione, tutta la scena | [[F]] |
+| {{icon:plus}} | {{ui:camera.zoomIn}} | Ingrandisce di un passo | [[+]] |
+| {{icon:minus}} | {{ui:camera.zoomOut}} | Rimpicciolisce di un passo | [[−]] |
+| {{icon:rotate-3d}} | {{ui:camera.touchRotate}} | Un dito ruota la vista, anche su una forma (solo schermi touch) |  |
+| {{icon:pointer}} | {{ui:camera.touchHandles.all}} | Quali maniglie raggiunge un dito: tutte, spostare, dimensione, ruotare o nessuna (solo schermi touch) |  |
+| {{icon:cuboid}} | {{ui:camera.orthographic}} | Vista piatta senza prospettiva, o ritorno | [[O]] |
+| {{icon:picture-in-picture-2}} | {{ui:camera.secondView}} | Una seconda vista in una finestra propria |  |
+| {{icon:ViewScrollbarsIcon}} | {{ui:camera.showScrollbars}} | Barre di scorrimento che spostano la vista |  |
+| {{icon:GridEyeIcon}} | {{ui:camera.hideWorkplane}} | Nasconde il piano con la griglia, per guardare da sotto |  |
+| {{icon:sliders-vertical}} | {{ui:detail.title}} | Quanto si disegna attorno al modello: note, quote, griglia e altro | [[V]] tenuto mostra tutto |
+| {{icon:panels-top-left}} | {{ui:camera.placeWorkplane}} | Mette il piano di lavoro su una faccia | [[W]] |
+| {{icon:square-dashed-mouse-pointer}} | {{ui:camera.sketchFromFace}} | Uno schizzo dal contorno di una faccia cliccata |  |
+| {{icon:scan}} | {{ui:camera.sketchFromOutline}} | Uno schizzo dal contorno della selezione |  |
+| {{icon:scan-eye}} | {{ui:camera.lookOntoWorkplane}} | Gira la vista dritta sul piano di lavoro | [[P]] |
+| {{icon:eye}} | {{ui:camera.hideFaceWorkplane}} | Nasconde il piano di lavoro su una faccia (solo mentre è su una faccia) |  |
+| {{icon:arrow-down-to-line}} | {{ui:camera.resetWorkplane}} | Riporta il piano di lavoro sulla piastra di base (solo mentre è su una faccia) | [[Alt]]+[[W]] |
+| {{icon:slice}} | {{ui:camera.sectionView}} | Apre la vista in sezione per guardare dentro |  |
+| {{icon:ruler-dimension-line}} | {{ui:camera.tapeTools}} | Misura tra punti e spigoli |  |
+| {{icon:FramingSquareIcon}} | {{ui:camera.cornerRulerTool}} | Appoggia una squadra graduata a un angolo |  |
+| {{icon:ProtractorIcon}} | {{ui:camera.protractor}} | Misura un angolo tra punti o facce |  |
+| {{icon:ToolbarNoteIcon}} | {{ui:editor.tool.note}} | Mette una nota sul progetto | [[N]] |
+| {{icon:eye}} | {{ui:visibility.notes}} | Mostra o nasconde le note e i punti di riferimento | [[Shift]]+[[N]] |
+
+Alcuni pulsanti compaiono solo dove servono: i due per le dita su uno schermo touch, la seconda vista su un computer, e l’occhio e la freccia del piano di lavoro mentre è su una faccia. Con {{ui:workspace.measureBar}} attivo, metro, squadra, goniometro e vista in sezione stanno in una barra propria.
+
+Più nel dettaglio:
 
 - {{ui:camera.home}} mostra di nuovo l’intera scena. Il tasto corrispondente è [[Home]]; anche [[F]] lo fa quando non è selezionato nulla.
 - {{ui:camera.focusSelection}} ingrandisce la selezione ([[F]] o [[Shift]]+[[F]]).

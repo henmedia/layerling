@@ -57,6 +57,23 @@
   },
   {
     "topic": {
+      "de": "Anleitung",
+      "en": "Guide"
+    },
+    "title": {
+      "de": "Die Ansichtsleiste auf einen Blick",
+      "en": "The view bar at a glance"
+    },
+    "body": {
+      "de": "Die Anleitung zeigt alle Knöpfe der Ansichtsleiste links in einer Tabelle: mit dem Symbol, das du im Editor siehst, dem Namen, was der Knopf tut, und seiner Taste. Ein Knopf über der Tabelle druckt sie auf ein Blatt für neben den Rechner oder speichert sie als PDF. Strg+K findet sie unter „Ansichtsleiste“.",
+      "en": "The guide shows every button of the view bar on the left in a table: with the icon you see in the editor, its name, what it does and its key. A button above the table prints it on one sheet to keep next to the computer, or saves it as a PDF. Ctrl+K finds it under \"view bar\"."
+    },
+    "guide": {
+      "section": "cameraBar"
+    }
+  },
+  {
+    "topic": {
       "de": "Behebungen",
       "en": "Fixes"
     },

@@ -20,6 +20,10 @@ code still carries it - so a lower number further down is older, not newer.
 
 - **The selected choice stands out (Discussion #2304):** Choice buttons that are on were marked with a very pale yellow, as in Hollow under Open sides. In the light theme they now take the stronger orange of the selected row in the object list, with an orange frame (where the button has one) and darker lettering: Hollow, the quick choices of the edge tool, the paint eraser, the pattern and layer pickers, the picture buttons for gear and vase options, the printer play values, the section view's axis and flip buttons, the sketch's point and picture buttons, and the lit buttons of the object list and the history. Where the dark theme and Graphite have a marking of their own, it stays. Requested by @HWKPARISTX.
 
+### Guide
+
+- **The view bar at a glance, to print (Discussion #2297):** The section "The view bar" in chapter 2 lists every button of the bar from the top in a table: its icon as the editor draws it, its name, what it does and its key. A button above the table prints the table alone on one sheet, or saves it as a PDF. In all 17 languages that have the chapter. The guide build draws `{{icon:NAME}}` from the program's own icons (Lucide by its file name, the hand-drawn ones from their components, `readGuideIcons`), and `{{print-table}}` before a table gives it the print button. Ctrl+K finds "view bar" (Ansichtsleiste) and opens that section. Tests in `guideViewBarTable.test.ts`.
+
 ### Videos
 
 - **Video list:** The playlist "Começando no Layerling" by Oficina 3D Maker is new, in Portuguese: first steps in layerling, a vase, hollow walls, lids and chamfers, Combine and hole patterns. In the start page list, the guide in every language, the READMEs and the first post of Discussion #296. Pointed out by @edsoniosdeveloper-oss in Discussion #2303.

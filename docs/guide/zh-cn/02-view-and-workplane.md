@@ -39,7 +39,39 @@ summary: 在场景中移动、正对着观察，以及把新形状放到任意�
 
 ### 视图栏
 
-左边缘是一条窄栏。从上往下：
+左边缘有一条窄栏。下面一眼列出它从上到下的全部按钮；表格上方的按钮可把表格打印在一张纸上放在电脑旁，或保存为 PDF：
+
+{{print-table}}
+
+| | 按钮 | 作用 | 按键 |
+|---|---|---|---|
+| {{icon:house}} | {{ui:camera.home}} | 整个场景进入画面 | [[Home]] |
+| {{icon:crosshair}} | {{ui:camera.focusSelection}} | 缩放到选中对象；未选中时为整个场景 | [[F]] |
+| {{icon:plus}} | {{ui:camera.zoomIn}} | 放大一步 | [[+]] |
+| {{icon:minus}} | {{ui:camera.zoomOut}} | 缩小一步 | [[−]] |
+| {{icon:rotate-3d}} | {{ui:camera.touchRotate}} | 单指旋转视图，在形状上也可以（仅触摸屏） |  |
+| {{icon:pointer}} | {{ui:camera.touchHandles.all}} | 手指能触到哪些手柄：全部、移动、尺寸、旋转或无（仅触摸屏） |  |
+| {{icon:cuboid}} | {{ui:camera.orthographic}} | 无透视的平面视图，或切回 | [[O]] |
+| {{icon:picture-in-picture-2}} | {{ui:camera.secondView}} | 在单独窗口中打开第二个视图 |  |
+| {{icon:ViewScrollbarsIcon}} | {{ui:camera.showScrollbars}} | 用于平移视图的滚动条 |  |
+| {{icon:GridEyeIcon}} | {{ui:camera.hideWorkplane}} | 隐藏底板及其网格，以便从下方查看 |  |
+| {{icon:sliders-vertical}} | {{ui:detail.title}} | 模型周围绘制多少内容：注释、尺寸、网格等 | [[V]] 按住显示全部 |
+| {{icon:panels-top-left}} | {{ui:camera.placeWorkplane}} | 把工作平面放到一个面上 | [[W]] |
+| {{icon:square-dashed-mouse-pointer}} | {{ui:camera.sketchFromFace}} | 从点击的面的轮廓生成草图 |  |
+| {{icon:scan}} | {{ui:camera.sketchFromOutline}} | 从选中对象的轮廓生成草图 |  |
+| {{icon:scan-eye}} | {{ui:camera.lookOntoWorkplane}} | 把视图正对工作平面 | [[P]] |
+| {{icon:eye}} | {{ui:camera.hideFaceWorkplane}} | 隐藏面上的工作平面（仅当它位于面上时） |  |
+| {{icon:arrow-down-to-line}} | {{ui:camera.resetWorkplane}} | 把工作平面放回底板（仅当它位于面上时） | [[Alt]]+[[W]] |
+| {{icon:slice}} | {{ui:camera.sectionView}} | 剖开视图查看内部 |  |
+| {{icon:ruler-dimension-line}} | {{ui:camera.tapeTools}} | 测量点和边之间的距离 |  |
+| {{icon:FramingSquareIcon}} | {{ui:camera.cornerRulerTool}} | 在角上放置带刻度的直角尺 |  |
+| {{icon:ProtractorIcon}} | {{ui:camera.protractor}} | 测量点或面之间的角度 |  |
+| {{icon:ToolbarNoteIcon}} | {{ui:editor.tool.note}} | 在设计上放置注释 | [[N]] |
+| {{icon:eye}} | {{ui:visibility.notes}} | 显示或隐藏注释和参考点 | [[Shift]]+[[N]] |
+
+有些按钮只在能用的地方出现：触摸屏上那两个手指按钮、电脑上的第二视图，以及工作平面位于面上时它的眼睛和箭头。打开 {{ui:workspace.measureBar}} 后，卷尺、直角尺、量角器和剖面视图会放在单独的一栏中。
+
+详细说明：
 
 - {{ui:camera.home}} 把整个场景重新装回画面。快捷键是 [[Home]]；没有选中任何东西时，[[F]] 也可以。
 - {{ui:camera.focusSelection}} 缩放到选中项（[[F]] 或 [[Shift]]+[[F]]）。

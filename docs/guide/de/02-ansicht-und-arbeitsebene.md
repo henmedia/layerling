@@ -39,7 +39,39 @@ Ziehst du am Würfel, drehst du die Ansicht, genau wie beim Ziehen mit der recht
 
 ### Die Ansichtsleiste
 
-Am linken Rand liegt eine schmale Leiste. Von oben nach unten:
+Am linken Rand liegt eine schmale Leiste. Alle ihre Knöpfe von oben nach unten auf einen Blick; der Knopf über der Tabelle druckt die Tabelle auf ein Blatt, das neben dem Rechner liegen kann, oder speichert sie als PDF:
+
+{{print-table}}
+
+| | Knopf | Was er tut | Taste |
+|---|---|---|---|
+| {{icon:house}} | {{ui:camera.home}} | Die ganze Szene ins Bild | [[Pos1]] |
+| {{icon:crosshair}} | {{ui:camera.focusSelection}} | Zoomt auf die Auswahl; ohne Auswahl die ganze Szene | [[F]] |
+| {{icon:plus}} | {{ui:camera.zoomIn}} | Zoomt einen Schritt hinein | [[+]] |
+| {{icon:minus}} | {{ui:camera.zoomOut}} | Zoomt einen Schritt heraus | [[−]] |
+| {{icon:rotate-3d}} | {{ui:camera.touchRotate}} | Ein Finger dreht die Ansicht, auch auf einem Körper (nur auf Touchscreens) |  |
+| {{icon:pointer}} | {{ui:camera.touchHandles.all}} | Welche Griffe ein Finger erreicht: alle, Verschieben, Größe, Drehen oder keine (nur auf Touchscreens) |  |
+| {{icon:cuboid}} | {{ui:camera.orthographic}} | Flache Ansicht ohne Perspektive, oder zurück | [[O]] |
+| {{icon:picture-in-picture-2}} | {{ui:camera.secondView}} | Eine zweite Ansicht im eigenen Fenster |  |
+| {{icon:ViewScrollbarsIcon}} | {{ui:camera.showScrollbars}} | Bildlaufleisten, die die Ansicht verschieben |  |
+| {{icon:GridEyeIcon}} | {{ui:camera.hideWorkplane}} | Blendet die Platte mit ihrem Gitter aus, um von unten zu schauen |  |
+| {{icon:sliders-vertical}} | {{ui:detail.title}} | Wie viel rund um das Modell gezeichnet wird: Notizen, Maße, Gitter und mehr | [[V]] gehalten zeigt alles |
+| {{icon:panels-top-left}} | {{ui:camera.placeWorkplane}} | Legt die Arbeitsebene auf eine Fläche | [[W]] |
+| {{icon:square-dashed-mouse-pointer}} | {{ui:camera.sketchFromFace}} | Eine Skizze aus dem Umriss einer angeklickten Fläche |  |
+| {{icon:scan}} | {{ui:camera.sketchFromOutline}} | Eine Skizze aus dem Umriss der Auswahl |  |
+| {{icon:scan-eye}} | {{ui:camera.lookOntoWorkplane}} | Dreht die Ansicht gerade auf die Arbeitsebene | [[P]] |
+| {{icon:eye}} | {{ui:camera.hideFaceWorkplane}} | Blendet die Arbeitsebene auf einer Fläche aus (nur solange sie auf einer liegt) |  |
+| {{icon:arrow-down-to-line}} | {{ui:camera.resetWorkplane}} | Legt die Arbeitsebene zurück auf die Grundplatte (nur solange sie auf einer Fläche liegt) | [[Alt]]+[[W]] |
+| {{icon:slice}} | {{ui:camera.sectionView}} | Schneidet die Ansicht auf, um hineinzuschauen |  |
+| {{icon:ruler-dimension-line}} | {{ui:camera.tapeTools}} | Misst zwischen Punkten und Kanten |  |
+| {{icon:FramingSquareIcon}} | {{ui:camera.cornerRulerTool}} | Legt einen Anschlagwinkel mit Maßstab an eine Ecke |  |
+| {{icon:ProtractorIcon}} | {{ui:camera.protractor}} | Misst einen Winkel zwischen Punkten oder Flächen |  |
+| {{icon:ToolbarNoteIcon}} | {{ui:editor.tool.note}} | Setzt eine Notiz an den Entwurf | [[N]] |
+| {{icon:eye}} | {{ui:visibility.notes}} | Zeigt oder verbirgt die Notizen und Bezugspunkte | [[Umschalt]]+[[N]] |
+
+Manche Knöpfe stehen nur da, wo sie gehen: die beiden für Finger auf einem Touchscreen, die zweite Ansicht am Computer, und das Auge und der Pfeil der Arbeitsebene, solange sie auf einer Fläche liegt. Ist {{ui:workspace.measureBar}} an, stehen Maßband, Anschlagwinkel, Winkelmesser und Schnittansicht stattdessen in einer eigenen Leiste.
+
+Genauer:
 
 - {{ui:camera.home}} holt die ganze Szene wieder ins Bild. Die Taste dazu ist [[Pos1]]; [[F]] tut es auch, wenn nichts ausgewählt ist.
 - {{ui:camera.focusSelection}} zoomt auf die Auswahl ([[F]] oder [[Umschalt]]+[[F]]); ist nichts ausgewählt, holt er wie [[F]] die ganze Szene ins Bild.

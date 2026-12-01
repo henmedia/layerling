@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import { GUIDE_SECTIONS, guideHref, type GuideSection } from "@/lib/guideLinks";
 // @ts-expect-error the guide build is a plain .mjs module
-import { effectiveChapters, englishHeadingPairs, headingIds, loadMessages, loadValues, readChapters, readToolIcons, renderBlocks } from "../../scripts/build-guide.mjs";
+import { effectiveChapters, englishHeadingPairs, headingIds, loadMessages, loadValues, readChapters, readGuideIcons, readToolIcons, renderBlocks } from "../../scripts/build-guide.mjs";
 // @ts-expect-error the tool list is a plain .mjs module
 import { tools } from "../../scripts/layerling-mcp-tools.mjs";
 
@@ -80,10 +80,11 @@ describe("the guide in every language", () => {
   it("uses only interface names that exist", async () => {
     const values = await loadValues();
     const toolIcons = await readToolIcons();
+    const icons = await readGuideIcons((await readChapters("en")).map((chapter) => chapter.body));
     for (const language of LANGUAGES) {
       const messages = await loadMessages(language);
       for (const chapter of (await readChapters(language)) as Chapter[]) {
-        const context = { language, messages, values, toolIcons, imageSize: () => null, shortcutsHtml: "", references: { uiKeys: new Set(), shots: new Set(), chapters: new Set() } };
+        const context = { language, messages, values, toolIcons, icons, imageSize: () => null, shortcutsHtml: "", references: { uiKeys: new Set(), shots: new Set(), chapters: new Set() } };
         const { html } = renderBlocks(chapter.body, context);
         expect(html, `${language}/${chapter.file}`).not.toMatch(/\{\{|\}\}/);
         expect(html, `${language}/${chapter.file}`).not.toContain("{count}");

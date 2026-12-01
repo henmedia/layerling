@@ -39,7 +39,39 @@ A kockát húzva forgathatod a nézetet, pont mint a jobb egérgombos húzással
 
 ### A nézetsáv
 
-A bal szélen egy keskeny sáv van. Felülről lefelé:
+A bal szélen egy keskeny sáv van. Minden gombja fentről lefelé egy pillantással; a táblázat feletti gomb egy lapra nyomtatja a táblázatot, hogy a gép mellett legyen, vagy PDF-be menti:
+
+{{print-table}}
+
+| | Gomb | Mit csinál | Billentyű |
+|---|---|---|---|
+| {{icon:house}} | {{ui:camera.home}} | Az egész jelenet a képen | [[Home]] |
+| {{icon:crosshair}} | {{ui:camera.focusSelection}} | A kijelölésre nagyít; kijelölés nélkül az egész jelenetre | [[F]] |
+| {{icon:plus}} | {{ui:camera.zoomIn}} | Egy lépéssel nagyít | [[+]] |
+| {{icon:minus}} | {{ui:camera.zoomOut}} | Egy lépéssel kicsinyít | [[−]] |
+| {{icon:rotate-3d}} | {{ui:camera.touchRotate}} | Egy ujj forgatja a nézetet, alakzaton is (csak érintőképernyőn) |  |
+| {{icon:pointer}} | {{ui:camera.touchHandles.all}} | Mely fogantyúkat éri el az ujj: mindet, mozgatást, méretet, forgatást vagy egyiket sem (csak érintőképernyőn) |  |
+| {{icon:cuboid}} | {{ui:camera.orthographic}} | Lapos nézet perspektíva nélkül, vagy vissza | [[O]] |
+| {{icon:picture-in-picture-2}} | {{ui:camera.secondView}} | Második nézet saját ablakban |  |
+| {{icon:ViewScrollbarsIcon}} | {{ui:camera.showScrollbars}} | Görgetősávok, amelyek tolják a nézetet |  |
+| {{icon:GridEyeIcon}} | {{ui:camera.hideWorkplane}} | Elrejti a lapot a rácsával, hogy alulról nézhess |  |
+| {{icon:sliders-vertical}} | {{ui:detail.title}} | Mennyi rajzolódik a modell köré: jegyzetek, méretek, rács és más | [[V]] nyomva tartva mindent mutat |
+| {{icon:panels-top-left}} | {{ui:camera.placeWorkplane}} | A munkasíkot egy lapra teszi | [[W]] |
+| {{icon:square-dashed-mouse-pointer}} | {{ui:camera.sketchFromFace}} | Vázlat egy rákattintott lap körvonalából |  |
+| {{icon:scan}} | {{ui:camera.sketchFromOutline}} | Vázlat a kijelölés körvonalából |  |
+| {{icon:scan-eye}} | {{ui:camera.lookOntoWorkplane}} | A nézetet egyenesen a munkasíkra fordítja | [[P]] |
+| {{icon:eye}} | {{ui:camera.hideFaceWorkplane}} | Elrejti a lapon lévő munkasíkot (csak amíg lapon van) |  |
+| {{icon:arrow-down-to-line}} | {{ui:camera.resetWorkplane}} | A munkasíkot visszateszi az alaplapra (csak amíg lapon van) | [[Alt]]+[[W]] |
+| {{icon:slice}} | {{ui:camera.sectionView}} | Felvágja a nézetet, hogy belenézhess |  |
+| {{icon:ruler-dimension-line}} | {{ui:camera.tapeTools}} | Pontok és élek között mér |  |
+| {{icon:FramingSquareIcon}} | {{ui:camera.cornerRulerTool}} | Skálás derékszöget illeszt egy sarokhoz |  |
+| {{icon:ProtractorIcon}} | {{ui:camera.protractor}} | Szöget mér pontok vagy lapok között |  |
+| {{icon:ToolbarNoteIcon}} | {{ui:editor.tool.note}} | Jegyzetet tesz a tervre | [[N]] |
+| {{icon:eye}} | {{ui:visibility.notes}} | Megjeleníti vagy elrejti a jegyzeteket és a referenciapontokat | [[Shift]]+[[N]] |
+
+Néhány gomb csak ott látszik, ahol használható: a két ujjas gomb érintőképernyőn, a második nézet számítógépen, a munkasík szeme és nyila pedig, amíg lapon fekszik. Bekapcsolt {{ui:workspace.measureBar}} mellett a mérőszalag, a derékszög, a szögmérő és a metszeti nézet külön sávban áll.
+
+Részletesebben:
 
 - A {{ui:camera.home}} az egész jelenetet visszahozza a képbe. A billentyűje a [[Home]]; az [[F]] is ezt teszi, ha nincs semmi kijelölve.
 - A {{ui:camera.focusSelection}} a kijelölésre nagyít ([[F]] vagy [[Shift]]+[[F]]).

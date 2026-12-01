@@ -39,7 +39,39 @@ Arrasta o cubo para rodar a vista, tal como ao arrastar com o botão direito do 
 
 ### A barra de vistas
 
-Na margem esquerda existe uma barra estreita. De cima para baixo:
+Na margem esquerda há uma barra estreita. Todos os seus botões, de cima para baixo, num relance; o botão acima da tabela imprime a tabela numa folha para ter junto ao computador, ou guarda-a como PDF:
+
+{{print-table}}
+
+| | Botão | O que faz | Tecla |
+|---|---|---|---|
+| {{icon:house}} | {{ui:camera.home}} | Toda a cena à vista | [[Home]] |
+| {{icon:crosshair}} | {{ui:camera.focusSelection}} | Aproxima da seleção; sem seleção, toda a cena | [[F]] |
+| {{icon:plus}} | {{ui:camera.zoomIn}} | Aproxima um passo | [[+]] |
+| {{icon:minus}} | {{ui:camera.zoomOut}} | Afasta um passo | [[−]] |
+| {{icon:rotate-3d}} | {{ui:camera.touchRotate}} | Um dedo roda a vista, também sobre uma forma (só ecrãs táteis) |  |
+| {{icon:pointer}} | {{ui:camera.touchHandles.all}} | Que pegas um dedo alcança: todas, mover, tamanho, rodar ou nenhuma (só ecrãs táteis) |  |
+| {{icon:cuboid}} | {{ui:camera.orthographic}} | Vista plana sem perspetiva, ou de volta | [[O]] |
+| {{icon:picture-in-picture-2}} | {{ui:camera.secondView}} | Uma segunda vista numa janela própria |  |
+| {{icon:ViewScrollbarsIcon}} | {{ui:camera.showScrollbars}} | Barras de deslocamento que deslizam a vista |  |
+| {{icon:GridEyeIcon}} | {{ui:camera.hideWorkplane}} | Esconde a placa e a grelha, para ver por baixo |  |
+| {{icon:sliders-vertical}} | {{ui:detail.title}} | Quanto se desenha à volta do modelo: notas, cotas, grelha e mais | [[V]] premida mostra tudo |
+| {{icon:panels-top-left}} | {{ui:camera.placeWorkplane}} | Põe o plano de trabalho numa face | [[W]] |
+| {{icon:square-dashed-mouse-pointer}} | {{ui:camera.sketchFromFace}} | Um esboço do contorno de uma face em que clica |  |
+| {{icon:scan}} | {{ui:camera.sketchFromOutline}} | Um esboço do contorno da seleção |  |
+| {{icon:scan-eye}} | {{ui:camera.lookOntoWorkplane}} | Vira a vista de frente para o plano de trabalho | [[P]] |
+| {{icon:eye}} | {{ui:camera.hideFaceWorkplane}} | Esconde o plano de trabalho numa face (só enquanto está numa) |  |
+| {{icon:arrow-down-to-line}} | {{ui:camera.resetWorkplane}} | Devolve o plano de trabalho à placa base (só enquanto está numa face) | [[Alt]]+[[W]] |
+| {{icon:slice}} | {{ui:camera.sectionView}} | Abre a vista em corte para ver por dentro |  |
+| {{icon:ruler-dimension-line}} | {{ui:camera.tapeTools}} | Mede entre pontos e arestas |  |
+| {{icon:FramingSquareIcon}} | {{ui:camera.cornerRulerTool}} | Encosta um esquadro com escala a um canto |  |
+| {{icon:ProtractorIcon}} | {{ui:camera.protractor}} | Mede um ângulo entre pontos ou faces |  |
+| {{icon:ToolbarNoteIcon}} | {{ui:editor.tool.note}} | Coloca uma nota no desenho | [[N]] |
+| {{icon:eye}} | {{ui:visibility.notes}} | Mostra ou esconde as notas e os pontos de referência | [[Shift]]+[[N]] |
+
+Alguns botões só aparecem onde podem ser usados: os dois para dedos num ecrã tátil, a segunda vista num computador, e o olho e a seta do plano de trabalho enquanto está numa face. Com {{ui:workspace.measureBar}} ligado, a fita métrica, o esquadro, o transferidor e a vista em corte ficam numa barra própria.
+
+Com mais pormenor:
 
 - {{ui:camera.home}} volta a enquadrar toda a cena. O atalho é [[Home]]; [[F]] faz o mesmo quando não há nada selecionado.
 - {{ui:camera.focusSelection}} enquadra a seleção ([[F]] ou [[Shift]]+[[F]]); sem nada selecionado, enquadra toda a cena, tal como [[F]].
