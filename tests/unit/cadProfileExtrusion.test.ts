@@ -409,9 +409,15 @@ describe("which shapes get an exact profile", () => {
       expect(top.segments[index].x).toBeCloseTo(segment.x * BEVEL_GEAR_TOP_SCALE, 12);
       expect(top.segments[index].z).toBeCloseTo(segment.z * BEVEL_GEAR_TOP_SCALE, 12);
     });
-    // The bore keeps its size; one too wide for the smaller top stays on the mesh.
+    // The bore keeps its size up the gear.
     expect(part!.topLoops![1]).toEqual(part!.loops[1]);
-    expect(cadModifierProfileForShape(shape("gear", { gearType: "bevel", width: 30, depth: 30, height: 6, teeth: 12, centerHoleSize: 18 }))).toBeNull();
+    // One set too wide for the smaller top comes down to what fits inside the foot of the teeth there, and is built exactly.
+    const wide = cadModifierProfileForShape(shape("gear", { gearType: "bevel", width: 30, depth: 30, height: 6, teeth: 12, centerHoleSize: 18 }));
+    expect(wide?.kind).toBe("loft");
+    const boreRadius = Math.max(...wide!.loops[1].segments.map((segment) => Math.hypot(segment.x, segment.z)));
+    const topFoot = Math.min(...wide!.topLoops![0].segments.map((segment) => Math.hypot(segment.x, segment.z)));
+    expect(boreRadius).toBeLessThan(topFoot);
+    expect(boreRadius).toBeGreaterThan(topFoot * 0.9);
   });
 
   it("gives a helical gear its turning ring, stretched by what the turning ring spans, and keeps an oval one on its mesh", () => {

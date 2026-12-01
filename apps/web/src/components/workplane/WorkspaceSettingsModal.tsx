@@ -382,8 +382,8 @@ function specialFieldsForShape(
     const toothSize = customization.toothSize ?? defaults.toothSize ?? 2.5;
     const toothPitch = gearToothPitch(dimensions.width, dimensions.depth, teeth);
     const gearProfile = customization.gearProfile ?? defaults.gearProfile ?? "involute";
-    const centerHoleLimits = gearCenterHoleLimits(dimensions.width, dimensions.depth, toothSize, { teeth, gearProfile });
     const gearType = customization.gearType ?? defaults.gearType ?? "spur";
+    const centerHoleLimits = gearCenterHoleLimits(dimensions.width, dimensions.depth, toothSize, { teeth, gearProfile, gearType });
     const fields: ShapeSpecialField[] = [
       { type: "select", key: "gearType", label: t("inspector.gearType"), defaultValue: defaults.gearType ?? "spur", options: GEAR_TYPE_OPTIONS.map((option) => ({ value: option.value, label: t(option.label) })) },
       { type: "select", key: "gearProfile", label: t("prop.gearProfile"), defaultValue: defaults.gearProfile ?? "involute", options: GEAR_PROFILE_OPTIONS.map((option) => ({ value: option.value, label: t(option.label) })) },

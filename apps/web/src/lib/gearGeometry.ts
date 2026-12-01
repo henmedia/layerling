@@ -16,6 +16,8 @@ export const MIN_GEAR_HELIX_QUALITY = 4;
 export const MAX_GEAR_HELIX_QUALITY = 32;
 /** Ein Kegelrad ist oben um diesen Faktor kleiner als am Fuss, zur Achse hin. */
 export const BEVEL_GEAR_TOP_SCALE = 0.68;
+/** The widest centre hole of a bevel gear, as a share of the foot of its teeth at the top. */
+const BEVEL_GEAR_HOLE_SHARE = 0.95;
 /** Involute teeth (#201): the standard 20° pressure angle, and the play a printed pair needs. */
 export const DEFAULT_GEAR_PRESSURE_ANGLE = 20;
 export const MIN_GEAR_PRESSURE_ANGLE = 14.5;
@@ -1347,13 +1349,20 @@ function gearRootRadius(width: number, depth: number, toothSize?: number, profil
   return Math.max(outerRadius * 0.34, outerRadius - normalizedToothSize);
 }
 
-export function gearCenterHoleLimits(width: number, depth: number, toothSize?: number, profile?: Partial<GearOutlineOptions>) {
+/** What the centre hole's limits depend on: the teeth, and the type, as a bevel gear is smaller at its top. */
+export type GearHoleLimitsOptions = Partial<GearOutlineOptions & Pick<WorkplaneShape, "gearType">>;
+
+export function gearCenterHoleLimits(width: number, depth: number, toothSize?: number, profile?: GearHoleLimitsOptions) {
   const rootRadius = gearRootRadius(width, depth, toothSize, profile);
-  const max = Math.max(0.01, rootRadius * 1.5);
+  // A bevel gear's teeth end smaller at the top, and the hole has to stay inside the foot of the teeth there: the
+  // largest hole the field took came out through it, and the gear was no closed body. The limit lies just inside
+  // that foot and not at three quarters of it, as on a straight gear, so that no hole that worked gets smaller.
+  const share = normalizeGearType(profile?.gearType) === "bevel" ? Math.min(1.5, 2 * BEVEL_GEAR_TOP_SCALE * BEVEL_GEAR_HOLE_SHARE) : 1.5;
+  const max = Math.max(0.01, rootRadius * share);
   return { min: 0, max };
 }
 
-export function normalizeGearCenterHoleSize(value: number | undefined, width: number, depth: number, toothSize?: number, profile?: Partial<GearOutlineOptions>) {
+export function normalizeGearCenterHoleSize(value: number | undefined, width: number, depth: number, toothSize?: number, profile?: GearHoleLimitsOptions) {
   const limits = gearCenterHoleLimits(width, depth, toothSize, profile);
   const outerRadius = Math.max(0.005, Math.min(width, depth) / 2);
   const rootRadius = gearRootRadius(width, depth, toothSize, profile);
@@ -1377,12 +1386,12 @@ export function normalizeGearHelixQuality(value?: number) {
   );
 }
 
-export function gearSettings(shape: Pick<WorkplaneShape, "width" | "depth" | "teeth" | "toothSize" | "toothWidth" | "centerHoleSize" | "gearType" | "helixAngle" | "helixQuality">) {
+export function gearSettings(shape: Pick<WorkplaneShape, "width" | "depth" | "teeth" | "toothSize" | "toothWidth" | "centerHoleSize" | "gearType" | "helixAngle" | "helixQuality"> & Partial<GearOutlineOptions>) {
   return {
     teeth: normalizeGearTeeth(shape.teeth),
     toothSize: normalizeGearToothSize(shape.toothSize, shape.width, shape.depth),
     toothWidth: normalizeGearToothWidth(shape.toothWidth, shape.width, shape.depth, shape.teeth),
-    centerHoleSize: normalizeGearCenterHoleSize(shape.centerHoleSize, shape.width, shape.depth, shape.toothSize),
+    centerHoleSize: normalizeGearCenterHoleSize(shape.centerHoleSize, shape.width, shape.depth, shape.toothSize, shape),
     gearType: normalizeGearType(shape.gearType),
     helixAngle: normalizeGearHelixAngle(shape.helixAngle),
     helixQuality: normalizeGearHelixQuality(shape.helixQuality),
@@ -1527,7 +1536,7 @@ export function createGearGeometry({
   const profile: GearOutlineOptions = { teeth, toothSize: requestedToothSize, toothWidth: requestedToothWidth, gearProfile, gearPressureAngle, gearBacklash };
   const corners = gearOutlineCorners(safeWidth, safeDepth, profile);
   const involute = involuteOutlineStretch(safeWidth, safeDepth, profile);
-  const centerHoleSize = normalizeGearCenterHoleSize(requestedCenterHoleSize, safeWidth, safeDepth, toothSize, profile);
+  const centerHoleSize = normalizeGearCenterHoleSize(requestedCenterHoleSize, safeWidth, safeDepth, toothSize, { ...profile, gearType: requestedType });
   const hasCenterHole = centerHoleSize > 0;
   const gearType = normalizeGearType(requestedType);
   const helixQuality = normalizeGearHelixQuality(requestedHelixQuality);
@@ -1563,8 +1572,8 @@ export function createGearGeometry({
     }
 
     for (let point = 0; point < outlineCount; point += 1) {
-      // The bore of involute teeth turns with the ring; its end faces are filled below.
-      const angle = (point / outlineCount) * Math.PI * 2 + (involute ? ringTwist : 0);
+      // The bore turns with the ring, so every point of it stays under the tooth corner it is joined to at the ends.
+      const angle = (point / outlineCount) * Math.PI * 2 + ringTwist;
       positions.push(Math.cos(angle) * boreX, y, Math.sin(angle) * boreZ);
     }
   }
