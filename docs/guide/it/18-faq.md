@@ -232,6 +232,12 @@ Un SVG arriva come corpo da schizzo, alto 4 mm, e i suoi punti si possono modifi
 
 Per saperne di più: [Importare](chapter:files-and-saving#importare)
 
+### Come ottengo il contorno o la silhouette di un SVG a più colori?
+
+Un SVG a più colori entra come un corpo per colore, quindi il suo riempimento non si può impostare per tutti in una volta. Seleziona tutte le sue parti e fai clic su {{ui:camera.sketchFromOutline}} nella barra della vista: il loro contorno comune visto dall’alto diventa un nuovo schizzo e {{ui:sketch.finishSketch}} lo trasforma in un corpo. Nelle sue proprietà, {{ui:prop.sketchSilhouette}} lascia fuori i fori e {{ui:prop.sketchFill}} {{ui:prop.sketchFill.outside}} lo trasforma in una linea esterna. Le parti colorate restano come sono.
+
+Per saperne di più: [Importare](chapter:files-and-saving#importare)
+
 ## Raccordi e smussi
 
 ### Perché non si riesce ad applicare un raccordo?

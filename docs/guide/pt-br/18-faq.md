@@ -232,6 +232,12 @@ Um SVG entra como um sólido de esboço, com 4 mm de altura, e os pontos dele po
 
 Saiba mais: [Importando](chapter:files-and-saving#importing)
 
+### Como obtenho o contorno ou a silhueta de um SVG com várias cores?
+
+Um SVG com várias cores entra como um corpo por cor, então o preenchimento não pode ser ajustado para todos de uma vez. Selecione todas as partes e clique em {{ui:camera.sketchFromOutline}} na barra de visualização: o contorno conjunto visto de cima vira um novo esboço, e {{ui:sketch.finishSketch}} o transforma em um corpo. Nas propriedades dele, {{ui:prop.sketchSilhouette}} deixa os furos de fora e {{ui:prop.sketchFill}} {{ui:prop.sketchFill.outside}} o transforma em uma linha externa. As partes coloridas ficam como estão.
+
+Saiba mais: [Importando](chapter:files-and-saving#importing)
+
 ## Arredondamentos e chanfros
 
 ### Por que não é possível aplicar um arredondamento?

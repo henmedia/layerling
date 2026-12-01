@@ -232,6 +232,12 @@ En SVG kommer ind som en skitseform, 4 mm høj, og dens punkter kan ændres i sk
 
 Mere: [Import](chapter:files-and-saving#import)
 
+### Hvordan får jeg omridset eller silhuetten af en SVG i flere farver?
+
+En SVG i flere farver kommer ind som ét legeme pr. farve, så dens fyld kan ikke indstilles for dem alle på én gang. Vælg alle dens dele og klik på {{ui:camera.sketchFromOutline}} i visningslinjen: deres samlede omrids set oppefra bliver en ny skitse, og {{ui:sketch.finishSketch}} gør den til et legeme. I dets egenskaber udelader {{ui:prop.sketchSilhouette}} hullerne, og {{ui:prop.sketchFill}} {{ui:prop.sketchFill.outside}} gør det til en ydre linje. De farvede dele forbliver som de er.
+
+Mere: [Import](chapter:files-and-saving#import)
+
 ## Rundinger og faser
 
 ### Hvorfor kan en runding ikke anvendes?

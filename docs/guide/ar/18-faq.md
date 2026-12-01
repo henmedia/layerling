@@ -232,6 +232,12 @@ Chrome وEdge وFirefox وSafari، على كمبيوتر أو جهاز لوحي 
 
 للمزيد: [الاستيراد](chapter:files-and-saving#importing)
 
+### كيف أحصل على محيط أو صورة ظلية لملف SVG متعدد الألوان؟
+
+يُستورد ملف SVG متعدد الألوان كجسم لكل لون، لذلك لا يمكن ضبط تعبئته لها كلها مرة واحدة. حدّد كل أجزائه وانقر {{ui:camera.sketchFromOutline}} في شريط العرض: يصبح محيطها المشترك كما يُرى من الأعلى رسمًا جديدًا، و{{ui:sketch.finishSketch}} يجعله جسمًا. في خصائصه يترك {{ui:prop.sketchSilhouette}} الثقوب، و{{ui:prop.sketchFill}} {{ui:prop.sketchFill.outside}} يجعله خطًا خارجيًا. تبقى الأجزاء الملونة كما هي.
+
+للمزيد: [الاستيراد](chapter:files-and-saving#importing)
+
 ## التنعيم والشطف
 
 ### لماذا يتعذّر تطبيق تنعيم؟

@@ -232,6 +232,12 @@ SVG 导入后是一个高 4 mm 的草图实体，它的点可以在草图模式�
 
 更多：[导入](chapter:files-and-saving#importing)
 
+### 如何获得多色 SVG 的轮廓或剪影？
+
+多色 SVG 导入后每种颜色是一个实体，所以无法一次为所有实体设置填充。选中它的所有部分，点击视图栏中的 {{ui:camera.sketchFromOutline}}：从上方看到的整体轮廓会成为一个新草图，{{ui:sketch.finishSketch}} 将它变成实体。在它的属性中，{{ui:prop.sketchSilhouette}} 去掉孔，{{ui:prop.sketchFill}} {{ui:prop.sketchFill.outside}} 把它变成外轮廓线。彩色部分保持不变。
+
+更多：[导入](chapter:files-and-saving#importing)
+
 ## 圆角与倒角
 
 ### 为什么圆角加不上去？

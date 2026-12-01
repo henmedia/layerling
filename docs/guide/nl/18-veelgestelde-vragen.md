@@ -232,6 +232,12 @@ Een SVG komt binnen als schetslichaam van 4 mm hoog, en de punten ervan kun je i
 
 Meer: [Importeren](chapter:bestanden-en-opslaan#importeren)
 
+### Hoe krijg ik de omtrek of het silhouet van een SVG met meerdere kleuren?
+
+Een SVG met meerdere kleuren komt binnen als één lichaam per kleur, dus de vulling is niet voor allemaal tegelijk in te stellen. Selecteer alle delen en klik op {{ui:camera.sketchFromOutline}} in de weergavebalk: hun gezamenlijke omtrek van bovenaf wordt een nieuwe schets, en {{ui:sketch.finishSketch}} maakt er een lichaam van. In de eigenschappen laat {{ui:prop.sketchSilhouette}} de gaten weg en maakt {{ui:prop.sketchFill}} {{ui:prop.sketchFill.outside}} er een buitenlijn van. De gekleurde delen blijven zoals ze zijn.
+
+Meer: [Importeren](chapter:bestanden-en-opslaan#importeren)
+
 ## Afrondingen en afschuiningen
 
 ### Waarom kan een afronding niet worden toegepast?

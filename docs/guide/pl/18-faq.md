@@ -232,6 +232,12 @@ SVG trafia do projektu jako bryła ze szkicu o wysokości 4 mm, a jej punkty mo�
 
 Więcej: [Import](chapter:files-and-saving#import)
 
+### Jak uzyskać obrys lub sylwetkę wielokolorowego SVG?
+
+Wielokolorowy SVG wchodzi jako jedna bryła na każdy kolor, więc jego wypełnienia nie da się ustawić wszystkim naraz. Zaznacz wszystkie jego części i kliknij {{ui:camera.sketchFromOutline}} na pasku widoku: ich wspólny obrys widziany z góry staje się nowym szkicem, a {{ui:sketch.finishSketch}} robi z niego bryłę. W jej właściwościach {{ui:prop.sketchSilhouette}} pomija otwory, a {{ui:prop.sketchFill}} {{ui:prop.sketchFill.outside}} zamienia ją w linię zewnętrzną. Kolorowe części zostają bez zmian.
+
+Więcej: [Import](chapter:files-and-saving#import)
+
 ## Zaokrąglenia i fazki
 
 ### Dlaczego nie można zastosować zaokrąglenia?

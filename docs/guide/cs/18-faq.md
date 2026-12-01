@@ -232,6 +232,12 @@ SVG se vloží jako těleso z náčrtu o výšce 4 mm a jeho body lze upravovat 
 
 Více: [Import](chapter:files-and-saving#import)
 
+### Jak získám obrys nebo siluetu vícebarevného SVG?
+
+Vícebarevné SVG se načte jako jedno těleso pro každou barvu, takže jeho výplň nejde nastavit všem najednou. Vyberte všechny jeho části a klikněte na {{ui:camera.sketchFromOutline}} v liště zobrazení: jejich společný obrys při pohledu shora se stane novým náčrtem a {{ui:sketch.finishSketch}} z něj udělá těleso. V jeho vlastnostech {{ui:prop.sketchSilhouette}} vynechá otvory a {{ui:prop.sketchFill}} {{ui:prop.sketchFill.outside}} z něj udělá vnější čáru. Barevné části zůstanou, jak jsou.
+
+Více: [Import](chapter:files-and-saving#import)
+
 ## Zaoblení a zkosení
 
 ### Proč nelze použít zaoblení?

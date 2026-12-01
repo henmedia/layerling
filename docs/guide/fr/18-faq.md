@@ -232,6 +232,12 @@ Un SVG arrive sous forme de corps d'esquisse, haut de 4 mm, et ses points peuven
 
 Pour en savoir plus : [Importation](chapter:files-and-saving#importation)
 
+### Comment obtenir le contour ou la silhouette d’un SVG en plusieurs couleurs ?
+
+Un SVG en plusieurs couleurs arrive en un corps par couleur, son remplissage ne peut donc pas être réglé pour tous à la fois. Sélectionnez toutes ses parties et cliquez sur {{ui:camera.sketchFromOutline}} dans la barre de vue : leur contour commun vu du dessus devient une nouvelle esquisse, et {{ui:sketch.finishSketch}} en fait un corps. Dans ses propriétés, {{ui:prop.sketchSilhouette}} laisse les trous de côté et {{ui:prop.sketchFill}} {{ui:prop.sketchFill.outside}} en fait une ligne extérieure. Les parties en couleur restent telles quelles.
+
+Pour en savoir plus : [Importation](chapter:files-and-saving#importation)
+
 ## Congés et chanfreins
 
 ### Pourquoi un congé ne peut-il pas être appliqué ?

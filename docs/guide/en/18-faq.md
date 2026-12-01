@@ -232,6 +232,12 @@ An SVG comes in as a sketch body, 4 mm high, and its points can be changed in sk
 
 More: [Importing](chapter:files-and-saving#importing)
 
+### How do I get the outline or silhouette of an SVG in several colours?
+
+An SVG in several colours comes in as one body per colour, so its fill cannot be set for all of them at once. Select all its parts and click {{ui:camera.sketchFromOutline}} in the view bar: their joined outline seen from above becomes one new sketch, and {{ui:sketch.finishSketch}} makes it a body. In its properties, {{ui:prop.sketchSilhouette}} leaves the holes out, and {{ui:prop.sketchFill}} {{ui:prop.sketchFill.outside}} turns it into an outer line. The colour parts stay as they are.
+
+More: [Fill and silhouette](chapter:sketches#fill-and-silhouette)
+
 ## Fillets and chamfers
 
 ### Why can a fillet not be applied?

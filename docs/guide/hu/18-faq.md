@@ -232,6 +232,12 @@ Az SVG 4 mm magas vázlattestként érkezik, és a pontjai vázlatmódban módos
 
 Bővebben: [Importálás](chapter:files-and-saving#importalas)
 
+### Hogyan kapom meg egy többszínű SVG körvonalát vagy sziluettjét?
+
+A többszínű SVG színenként egy testként érkezik, ezért a kitöltése nem állítható be egyszerre mindegyiknek. Jelöld ki az összes részét, és kattints a nézetsávon erre: {{ui:camera.sketchFromOutline}}. A felülről látott közös körvonaluk új vázlat lesz, és ez testet készít belőle: {{ui:sketch.finishSketch}}. A tulajdonságaiban a(z) {{ui:prop.sketchSilhouette}} kihagyja a lyukakat, a(z) {{ui:prop.sketchFill}} {{ui:prop.sketchFill.outside}} pedig külső vonallá teszi. A színes részek változatlanok maradnak.
+
+Bővebben: [Importálás](chapter:files-and-saving#importalas)
+
 ## Lekerekítések és letörések
 
 ### Miért nem alkalmazható egy lekerekítés?

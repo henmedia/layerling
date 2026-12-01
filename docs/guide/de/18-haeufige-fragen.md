@@ -232,6 +232,12 @@ Eine SVG kommt als Skizzenkörper herein, 4 mm hoch, und ihre Punkte lassen sich
 
 Mehr dazu: [Importieren](chapter:dateien-und-speichern#importieren)
 
+### Wie bekomme ich den Umriss oder die Silhouette einer mehrfarbigen SVG?
+
+Eine SVG in mehreren Farben kommt als ein Körper je Farbe herein, deshalb lässt sich ihre Füllung nicht für alle auf einmal einstellen. Wähle alle ihre Teile aus und klicke in der Ansichtsleiste auf {{ui:camera.sketchFromOutline}}: Ihr gemeinsamer Umriss von oben wird eine neue Skizze, und {{ui:sketch.finishSketch}} macht daraus einen Körper. In seinen Eigenschaften lässt {{ui:prop.sketchSilhouette}} die Löcher weg, und {{ui:prop.sketchFill}} {{ui:prop.sketchFill.outside}} macht daraus eine äußere Linie. Die Farbteile bleiben, wie sie sind.
+
+Mehr dazu: [Füllung und Silhouette](chapter:skizzen#fuellung-und-silhouette)
+
 ## Verrunden und Fasen
 
 ### Warum lässt sich eine Verrundung nicht anwenden?

@@ -232,6 +232,12 @@ Un SVG entra como cuerpo de boceto, de 4 mm de alto, y sus puntos se pueden camb
 
 Más información: [Importar](chapter:files-and-saving#importar)
 
+### ¿Cómo obtengo el contorno o la silueta de un SVG de varios colores?
+
+Un SVG de varios colores entra como un cuerpo por color, así que su relleno no se puede ajustar para todos a la vez. Selecciona todas sus partes y haz clic en {{ui:camera.sketchFromOutline}} en la barra de vista: su contorno conjunto visto desde arriba se convierte en un boceto nuevo, y {{ui:sketch.finishSketch}} lo convierte en un cuerpo. En sus propiedades, {{ui:prop.sketchSilhouette}} deja fuera los agujeros y {{ui:prop.sketchFill}} {{ui:prop.sketchFill.outside}} lo convierte en una línea exterior. Las partes de color se quedan como están.
+
+Más información: [Importar](chapter:files-and-saving#importar)
+
 ## Redondeos y chaflanes
 
 ### ¿Por qué no se puede aplicar un redondeo?
