@@ -10,7 +10,7 @@ export function isDegenerateHandle(point: Pt, handle: Pt | undefined) {
 }
 
 /** A third of the way from `point` to `toward`: where a handle with no length of its own is drawn and, once pulled, starts. */
-function thirdToward(point: Pt, toward: Pt): Pt {
+export function thirdToward(point: Pt, toward: Pt): Pt {
   return { x: point.x + (toward.x - point.x) / 3, z: point.z + (toward.z - point.z) / 3 };
 }
 
