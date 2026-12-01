@@ -6243,6 +6243,8 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "split.dovetailTurn": "Richtung",
   "split.dovetailAutoTurn": "Richtung automatisch",
   "split.dovetailAutoTurnHint": "An einer stehenden Schnittfläche hinauf, so druckst du ohne Stützen; auf einer liegenden längs, wo sie passen, sonst quer.",
+  "split.dovetailChamfers": "Enden angefast",
+  "split.dovetailChamfersHint": "Die Enden der Leiste und der Rand der Nut bekommen eine kleine Fase, damit sie beim Zusammenschieben ineinanderfinden. Ausgeschaltet treffen sie sich rechtwinklig und die Verbindung endet bündig, wie ein Schwalbenschwanz im Holz.",
   "split.connectorsFinding": "Suche Platz auf der Schnittfläche …",
   "split.connectorsFitOne": "Platz für {count} auf der Schnittfläche.",
   "split.connectorsFitMany": "Platz für {count} auf {faces} Schnittflächen.",

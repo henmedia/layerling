@@ -6353,6 +6353,8 @@ export const MESSAGES_RU: Partial<Record<MessageKey, string>> = {
   "split.dovetailTurn": "Направление",
   "split.dovetailAutoTurn": "Направление автоматически",
   "split.dovetailAutoTurnHint": "Вверх по стоячему срезу, чтобы печатать без поддержек; на лежачем вдоль, где гребни помещаются, иначе поперёк.",
+  "split.dovetailChamfers": "Фаски на концах",
+  "split.dovetailChamfersHint": "Концы шипа и вход паза получают небольшую фаску, чтобы они находили друг друга, когда вы задвигаете половины. Если выключить, они сходятся под прямым углом и соединение заканчивается заподлицо, как ласточкин хвост в дереве.",
   "split.connectorsFinding": "Ищем место на срезе …",
   "split.connectorsFitOne": "На срезе поместится: {count}.",
   "split.connectorsFitMany": "На {faces} срезах поместится: {count}.",

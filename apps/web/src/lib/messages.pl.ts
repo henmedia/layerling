@@ -6238,6 +6238,8 @@ export const MESSAGES_PL: Partial<Record<MessageKey, string>> = {
   "split.dovetailTurn": "Kierunek",
   "split.dovetailAutoTurn": "Kierunek automatycznie",
   "split.dovetailAutoTurnHint": "W górę stojącej powierzchni cięcia, więc drukują się bez podpór; na leżącej wzdłuż, gdzie się mieszczą, a w poprzek, gdzie nie.",
+  "split.dovetailChamfers": "Fazowane końce",
+  "split.dovetailChamfersHint": "Końce wpustu i wlot rowka dostają małą fazę, aby trafiały na siebie przy wsuwaniu połówek. Po wyłączeniu stykają się pod kątem prostym, a złącze kończy się na równo, jak jaskółczy ogon w drewnie.",
   "split.connectorsFinding": "Szukam miejsca na powierzchni cięcia …",
   "split.connectorsFitOne": "Miejsce na powierzchni cięcia: {count}.",
   "split.connectorsFitMany": "Miejsce: {count}, powierzchnie cięcia: {faces}.",

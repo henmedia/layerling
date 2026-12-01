@@ -562,6 +562,11 @@ export function SplitPanel({
             disabled={busy}
             onChange={(value) => onConnectorsChange({ dovetailAngle: value })}
           />
+          {/* The chamfers help the halves find each other; off, the joint ends flush, as one in wood (Discussion #2258). */}
+          <label className="edge-modifier-check" title={t("split.dovetailChamfersHint")}>
+            <input type="checkbox" checked={connectors.dovetailChamfers} disabled={busy} onChange={(event) => onConnectorsChange({ dovetailChamfers: event.currentTarget.checked })} />
+            <span>{t("split.dovetailChamfers")}</span>
+          </label>
           {/* A switch of its own, so that 0 can be asked for: lengthwise, whatever the face has room for (Discussion #2201). */}
           <label className="edge-modifier-check" title={t("split.dovetailAutoTurnHint")}>
             <input type="checkbox" checked={connectors.dovetailAutoTurn} disabled={busy} onChange={(event) => onConnectorsChange({ dovetailAutoTurn: event.currentTarget.checked })} />

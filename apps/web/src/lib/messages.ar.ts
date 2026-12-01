@@ -6319,6 +6319,8 @@ export const MESSAGES_AR: Partial<Record<MessageKey, string>> = {
   "split.dovetailTurn": "الاتجاه",
   "split.dovetailAutoTurn": "اتجاه تلقائي",
   "split.dovetailAutoTurnHint": "صعودًا على وجه القطع القائم، فتُطبع دون دعامات؛ وعلى الوجه المستلقي بالطول حيث تتسع، وبالعرض حيث لا تتسع.",
+  "split.dovetailChamfers": "حواف مشطوفة",
+  "split.dovetailChamfersHint": "تحصل نهايتا اللسان وفم المجرى على شطفة صغيرة حتى يجد كل منهما الآخر عند إدخال النصفين. عند إيقافه يلتقيان بزاوية قائمة وينتهي الوصل مستويًا، كذيل الحمامة في الخشب.",
   "split.connectorsFinding": "جارٍ البحث عن مكان على وجه القطع …",
   "split.connectorsFitOne": "يتسع وجه القطع لـ {count}.",
   "split.connectorsFitMany": "ما يتسع: {count}، على أوجه القطع: {faces}.",
