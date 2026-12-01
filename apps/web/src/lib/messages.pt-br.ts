@@ -489,7 +489,7 @@ export const MESSAGES_PT_BR: Partial<Record<MessageKey, string>> = {
   "flexi.bend.side": "Para os lados",
   "flexi.bend.fold": "Para cima e para baixo",
   "flexi.fold": "Dobra para cima e para baixo",
-  "flexi.helpFold": "O sólido é dividido em faixas ao longo do comprimento, com uma dobradiça impressa no lugar em cada corte, para que as faixas dobrem para cima e para baixo depois de impressas, como um chaveiro flexi. Primeiro deite o sólido na mesa; onde ficam as dobradiças, ele deve ter pelo menos uns 5 mm de altura e 15–20 mm de largura.",
+  "flexi.helpFold": "O sólido é dividido em faixas ao longo do comprimento, com uma dobradiça impressa no lugar em cada corte, para que as faixas dobrem para cima e para baixo depois de impressas, como um chaveiro flexi. Primeiro deite o sólido na mesa; onde ficam as dobradiças, ele deve ter pelo menos uns 5 mm de altura e 12 mm de largura.",
   "flexi.autoSize": "Ajustar o tamanho das articulações ao sólido",
   "flexi.size": "Diâmetro da articulação",
   "flexi.evenLinks": "Todos os elos com o mesmo comprimento",

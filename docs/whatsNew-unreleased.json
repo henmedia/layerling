@@ -137,6 +137,23 @@
   },
   {
     "topic": {
+      "de": "Flexi-Gelenke",
+      "en": "Flexi joints"
+    },
+    "title": {
+      "de": "Klappgelenke für schmalere Körper",
+      "en": "Folding hinges for narrower bodies"
+    },
+    "body": {
+      "de": "Ein Klappgelenk richtete die Größe seiner Kegel nur nach der Höhe: Ein 8 mm hoher Stiel brauchte etwa 19,5 mm Breite. Jetzt werden die Kegel kleiner, bis drei Knöchel nebeneinander passen. Bei 8 mm Höhe reichen dann etwa 12 mm Breite.\n\nGeht ein Schnitt durch zwei Teile nebeneinander, etwa den Haken einer Zuckerstange neben dem Stiel, nennt die Meldung jetzt das Gelenk und sagt, wie du es dort herausschiebst. Bisher hieß es „nur 0,0 mm breit“.",
+      "en": "A folding hinge sized its cones by the height alone: a stem 8 mm high needed about 19.5 mm of width. Now the cones get smaller until three knuckles fit side by side, so 8 mm high needs about 12 mm of width.\n\nWhere a cut goes through two parts side by side, such as the hook of a candy cane beside its stem, the message now names the joint and says how to move it out of there. Before, it said “only 0.0 mm wide”."
+    },
+    "guide": {
+      "section": "flexi"
+    }
+  },
+  {
+    "topic": {
       "de": "Schriften",
       "en": "Fonts"
     },

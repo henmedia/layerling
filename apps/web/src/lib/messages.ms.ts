@@ -7127,7 +7127,7 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "flexi.evenLinks": "Semua pautan sama panjang",
   "flexi.fold": "Lipat ke atas dan bawah sebanyak",
   "flexi.help": "Badan dipotong melintang sepanjangnya menjadi pautan, dengan sendi yang dicetak terus pada setiap potongan. Selepas dicetak, pautan boleh berayun ke sisi. Letakkan badan rata pada Platform terlebih dahulu; di kawasan sendi, badan perlu setinggi kira-kira 6 mm dan selebar sekurang-kurangnya 12 mm.",
-  "flexi.helpFold": "Badan dipotong melintang sepanjangnya menjadi jalur, dengan engsel yang dicetak terus pada setiap potongan. Selepas dicetak, jalur boleh dilipat ke atas dan ke bawah seperti rantai kunci flexi. Letakkan badan rata pada Platform terlebih dahulu; di kawasan engsel, badan perlu setinggi kira-kira 5 mm dan selebar sekurang-kurangnya 15–20 mm.",
+  "flexi.helpFold": "Badan dipotong melintang sepanjangnya menjadi jalur, dengan engsel yang dicetak terus pada setiap potongan. Selepas dicetak, jalur boleh dilipat ke atas dan ke bawah seperti rantai kunci flexi. Letakkan badan rata pada Platform terlebih dahulu; di kawasan engsel, badan perlu setinggi kira-kira 5 mm dan selebar sekurang-kurangnya 12 mm.",
   "flexi.joints": "Sendi",
   "flexi.size": "Diameter sendi",
   "flexi.start": "Sendi pertama dari hujung permulaan",

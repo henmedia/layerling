@@ -672,7 +672,7 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "flexi.bend.side": "Oldalra",
   "flexi.bend.fold": "Fel és le",
   "flexi.fold": "Fel- és lehajlás ennyivel",
-  "flexi.helpFold": "A test a hossza mentén keresztben sávokra vágódik, minden vágásnál helyben nyomtatott zsanérral, így nyomtatás után a sávok fel és le hajlanak, mint egy flexi kulcstartó. Előbb fektesd a testet laposan a tárgyasztalra; ahol a zsanérok kerülnek, legalább kb. 5 mm magasnak és 15–20 mm szélesnek kell lennie.",
+  "flexi.helpFold": "A test a hossza mentén keresztben sávokra vágódik, minden vágásnál helyben nyomtatott zsanérral, így nyomtatás után a sávok fel és le hajlanak, mint egy flexi kulcstartó. Előbb fektesd a testet laposan a tárgyasztalra; ahol a zsanérok kerülnek, legalább kb. 5 mm magasnak és 12 mm szélesnek kell lennie.",
   "flexi.autoSize": "Csuklóméret a testhez igazítva",
   "flexi.size": "Csukló átmérője",
   "flexi.evenLinks": "Egyforma hosszú láncszemek",

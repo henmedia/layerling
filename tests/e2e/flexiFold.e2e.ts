@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import Module from "manifold-3d";
-import { articulateSolid, automaticFoldJoints, flexiFoldBounds, flexiFoldKnuckleWidth, flexiFoldProfile, normalizeFlexiOptions } from "@/lib/flexiJoints";
+import { articulateSolid, automaticFoldJoints, flexiFoldBounds, flexiFoldFit, flexiFoldKnuckleWidth, flexiFoldMinimumWidth, flexiFoldProfile, normalizeFlexiOptions } from "@/lib/flexiJoints";
 
 type Solid = { delete?: () => void };
 
@@ -130,6 +130,54 @@ describe("folding flexi links (Michael's mail, real Manifold kernel)", () => {
     } finally {
       dispose([flat, narrow]);
     }
+  });
+
+  // Discussion #2283: Paolo's candy cane, 8 mm high. Its stem, 18 mm wide, was refused (the cones wanted 19.5 mm), and a
+  // cut where the hook lies beside the stem said "only 0.0 mm wide".
+  it("makes the cones smaller for a narrow stem, and names a cut through a hook beside the stem", async () => {
+    const kernel = await runtime();
+    const stem = kernel.Manifold.cube([80, 8, 18], true).translate([0, 4, 0]);
+    // A U lying flat: two prongs 18 wide side by side, joined at one end.
+    const prongs = kernel.Manifold.union([
+      kernel.Manifold.cube([80, 8, 18], true).translate([0, 4, -20]),
+      kernel.Manifold.cube([80, 8, 18], true).translate([0, 4, 20]),
+      kernel.Manifold.cube([20, 8, 58], true).translate([-30, 4, 0]),
+    ]);
+    let links: (typeof stem)[] = [];
+    try {
+      const result = articulateSolid(kernel, stem, normalizeFlexiOptions({ bend: "fold", joints: 3, clearance: 0.35, swing: 90 }));
+      if ("error" in result) throw new Error(JSON.stringify(result.error));
+      links = result.links;
+      expect(result.folds).toHaveLength(3);
+      result.folds.forEach((fold) => {
+        expect(fold.pin).toBeLessThan(2.5);
+        expect(fold.pin).toBeGreaterThan(1.5);
+        expect(fold.bounds).toHaveLength(2);
+      });
+      links.forEach((link) => {
+        const pieces = link.decompose();
+        expect(pieces).toHaveLength(1);
+        dispose(pieces);
+      });
+      for (let first = 0; first + 1 < links.length; first += 1) {
+        expect(links[first].minGap(links[first + 1], 2)).toBeGreaterThan(0.2);
+      }
+      const hook = articulateSolid(kernel, prongs, normalizeFlexiOptions({ bend: "fold", joints: 2, clearance: 0.35 }));
+      expect("error" in hook && hook.error).toMatchObject({ code: "foldTwoParts", joint: 1 });
+    } finally {
+      dispose([stem, prongs, ...links]);
+    }
+  });
+
+  it("keeps the cones the height gives where there is room, and says how narrow a body can be", () => {
+    const profile = flexiFoldProfile(8, 0.35)!;
+    expect(flexiFoldFit(profile, 30, 0.35)).toEqual(profile);
+    const narrow = flexiFoldFit(profile, 14, 0.35)!;
+    expect(narrow.pin).toBeLessThan(profile.pin);
+    expect(flexiFoldBounds(-7, 7, flexiFoldKnuckleWidth(narrow.reach, 0.35))).toHaveLength(2);
+    expect(flexiFoldFit(profile, 9, 0.35)).toBeNull();
+    expect(flexiFoldMinimumWidth(0.35)).toBeGreaterThan(10);
+    expect(flexiFoldMinimumWidth(0.35)).toBeLessThan(12);
   });
 
   it("measures the hinge from the height and spreads an odd number of knuckles across", () => {
