@@ -13,6 +13,7 @@ code still carries it - so a lower number further down is older, not newer.
 ### Fixes
 
 - **The menu of a design card (Discussion #2278):** At 148px wide, longer entries such as "Open without history" wrapped, and the toolbar's history icon took its toolbar size of 34px instead of 16px, so its label stood out of line. The menu is now up to 216px wide, never wider than its card, the icons keep their size, and every label starts in one line with the others.
+- **Resizing in a straight front or side view (#2301):** Seen straight from the front, the corner handles stood exactly on the side handles and the near and far handles on each other, so a drag could pick a corner and stretch the body towards the camera, which that view does not show. And a side handle was dragged on the footprint's plane, which a level camera looks along: the pointer hit it far off or not at all, so the drag sometimes did nothing. Within about 10 degrees of looking along a side of the footprint, the corner handles and the handles for that direction are now left out (`resizeHandlesSeenEndOn`), and in a view within 10 degrees of level a resize handle is dragged on an upright plane facing the camera, its points laid back onto the footprint (`resizeDragPlaneForFrame`), as the lift arrow does. Unit tests in `resizeHandlesSeenEndOn.test.ts`.
 
 ## 1.188.0
 

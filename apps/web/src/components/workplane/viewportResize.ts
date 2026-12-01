@@ -57,6 +57,8 @@ export type TransformDragState = {
   startClientY: number;
   scalePlaneY: number;
   scalePlane?: THREE.Plane;
+  /** Set when the drag runs on a plane facing the camera (#2301): the footprint's plane its points are laid onto. */
+  scaleFootPlane?: THREE.Plane;
   scaleSigns?: ResizeSigns;
   scaleAnchorPoint?: THREE.Vector3;
   scaleStartPoint?: THREE.Vector3;

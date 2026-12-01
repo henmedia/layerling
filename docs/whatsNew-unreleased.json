@@ -12,5 +12,19 @@
       "de": "Die Suche auf der Startseite schaut jetzt auch in die Beschreibungen der Entwürfe. Schreibst du Wörter wie „Untersetzer, Getränke, Kaffee“ in eine Beschreibung, wirken sie wie Schlagwörter: Die Suche nach „Kaffee“ findet den Entwurf, auch in einem Ordner auf dem Server.",
       "en": "The search on the start page now looks through the designs' descriptions too. Write words such as \"coaster, drinks, coffee\" into a description and they work as tags: searching for \"coffee\" finds the design, also in a folder on the server."
     }
+  },
+  {
+    "topic": {
+      "de": "Behebungen",
+      "en": "Fixes"
+    },
+    "title": {
+      "de": "Behoben",
+      "en": "Fixed"
+    },
+    "body": {
+      "de": "– In einer geraden Vorder-, Rück- oder Seitenansicht ändern die Größengriffe die Seite, die man anfasst: Griffe, die zur Kamera hin ziehen würden, sind dort ausgeblendet, und ein seitlicher Griff folgt der Maus, statt manchmal nichts zu tun.",
+      "en": "– In a straight front, back or side view the resize handles change the side you grab: handles that would pull towards the camera are hidden there, and a side handle follows the mouse instead of sometimes doing nothing."
+    }
   }
 ]

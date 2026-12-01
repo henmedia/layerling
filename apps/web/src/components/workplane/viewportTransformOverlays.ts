@@ -237,6 +237,27 @@ export function makeDimensionMark(
   };
 }
 
+/** Within about 10 degrees of looking straight along a side of the footprint. */
+const END_ON_COSINE = Math.cos((10 * Math.PI) / 180);
+
+/**
+ * The resize handles that drag along a footprint axis the view looks straight along (#2301). In a front view the
+ * corners stand on the side handles and the near and far handles on each other: a drag picked whichever lay on top
+ * and moved the side towards the camera, which the view cannot show. Those handles are left out; the side handles
+ * across the view and the height handle stay.
+ */
+export function resizeHandlesSeenEndOn(lineOfSight: THREE.Vector3, xAxis: THREE.Vector3, zAxis: THREE.Vector3): Set<string> {
+  const keys = new Set<string>();
+  const sight = lineOfSight.clone().normalize();
+  const alongX = Math.abs(sight.dot(xAxis.clone().normalize())) >= END_ON_COSINE;
+  const alongZ = Math.abs(sight.dot(zAxis.clone().normalize())) >= END_ON_COSINE;
+  if (!alongX && !alongZ) return keys;
+  ["near-left", "near-right", "far-right", "far-left"].forEach((key) => keys.add(key));
+  if (alongX) ["left-mid", "right-mid"].forEach((key) => keys.add(key));
+  if (alongZ) ["near-mid", "far-mid"].forEach((key) => keys.add(key));
+  return keys;
+}
+
 export function updateTransformOverlayIfChanged(
   overlayRef: MutableRefObject<TransformOverlayState | null>,
   setOverlay: Dispatch<SetStateAction<TransformOverlayState | null>>,
@@ -373,6 +394,10 @@ export function syncTransformOverlay(
   const yFootAxis = frame.yAxis.clone().normalize();
   const zFootAxis = frame.zAxis.clone().normalize();
   const showLowerHandles = state.camera.position.clone().sub(frame.center).dot(yFootAxis) < 0;
+  const lineOfSight = flatView
+    ? new THREE.Vector3(0, 0, -1).applyQuaternion(state.camera.quaternion)
+    : frame.center.clone().sub(state.camera.position).normalize();
+  const endOnHandles = resizeHandlesSeenEndOn(lineOfSight, xFootAxis, zFootAxis);
   const footprintY = workplaneFootprintY(frame, activeWorkplane);
   const oppositeY = Math.abs(footprintY - frame.min.y) <= Math.abs(footprintY - frame.max.y)
     ? frame.max.y
@@ -675,7 +700,7 @@ export function syncTransformOverlay(
     { point: narrowPoint, handle: { key: "narrow-end", className: "height-top slope-end", kind: "height" as const, x: narrowPoint.x, y: narrowPoint.y, title: t("transform.narrow") } },
     ...cornerEntries,
     { point: liftPoint, handle: { key: liftHandleKey, className: showLowerLiftHandle ? "height-lift lower" : "height-lift", kind: "lift" as const, x: liftPoint.x, y: liftPoint.y, title: t("transform.lift"), angle: liftHandleAngle } },
-  ].filter(({ point }) => point.visible).map(({ handle }) => handle);
+  ].filter(({ point, handle }) => point.visible && !endOnHandles.has(handle.key)).map(({ handle }) => handle);
   const rotationChromeVisible = !cameraInsideSelection && centerPoint.visible;
   // Each arrow is a piece of the circle its axis turns on, built in space so it sits in perspective on the selection.
   const rotateArrowHandle = (
