@@ -327,6 +327,8 @@ More: [Exporting](chapter:files-and-saving#exporting)
 Export 3MF. Every body keeps its colour, and a body painted in several colours carries the paint on its faces. Bambu Studio and OrcaSlicer ask on opening how the colours map to your filaments. The export window lists the colours under {{ui:export.colors.title}}, numbered in the order the slicer makes them filaments 1, 2, 3 …: if colours come out swapped in the print, check which filament each number got. Two colours that look nearly alike still become two filaments; {{ui:export.colors.merge}} makes them one.
 Any other two go together under {{ui:export.colors.combine}}: pick the colour that goes and the one it becomes. That also clears a colour you painted over almost everywhere, whose last few specks still made a filament of their own.
 
+If your slicer, such as Creality Print, does not take over the colours of separate bodies, select all parts, click {{ui:editor.tool.group}}, switch {{ui:inspector.multicolor}} on ([[Shift+M]]) and export 3MF again.
+
 More: [Painting in several colours](chapter:shapes#painting-in-several-colours)
 
 ### My parts do not fit into each other. How much clearance do they need?

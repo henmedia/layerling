@@ -327,6 +327,8 @@ STL、OBJ 和 3MF 只帶來三角形，而邊緣工具只能處理最多 4,000 �
 匯出 3MF。每個實體都保留自己的顏色，上了多種顏色的實體，其面上帶有上色資訊。Bambu Studio 和 OrcaSlicer 在開啟時會詢問這些顏色如何對應到你的線材。匯出視窗在 {{ui:export.colors.title}} 下列出各顏色，編號順序就是切片軟體把它們設為線材 1、2、3 … 的順序：如果印出來顏色對調了，請檢查每個編號對應的線材。兩種幾乎一樣的顏色仍會成為兩種線材；{{ui:export.colors.merge}} 會把它們合併為一種。
 任意另外兩種顏色可在 {{ui:export.colors.combine}} 下合併：選擇要去掉的顏色和它變成的顏色。這樣也能去掉一種幾乎處處都被塗蓋、最後一點殘留卻仍成為單獨線材的顏色。
 
+如果您的切片軟體（例如 Creality Print）沒有讀取各個獨立實體的顏色，請選取所有零件，點選{{ui:editor.tool.group}}，開啟{{ui:inspector.multicolor}}（[[Shift+M]]），然後重新匯出 3MF。
+
 更多：[多色上色](chapter:shapes#painting-in-several-colours)
 
 ### 我的零件裝不進彼此。需要多少間隙？

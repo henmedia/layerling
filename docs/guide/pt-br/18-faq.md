@@ -327,6 +327,8 @@ Saiba mais: [Exportando](chapter:files-and-saving#exporting)
 Exporte em 3MF. Cada sólido mantém a sua cor, e um sólido pintado com várias cores leva a pintura nas faces. Ao abrir, o Bambu Studio e o OrcaSlicer perguntam como as cores correspondem aos seus filamentos. A janela de exportação mostra as cores em {{ui:export.colors.title}}, numeradas na ordem em que o fatiador as transforma nos filamentos 1, 2, 3 …: se as cores saírem trocadas na impressão, veja qual filamento cada número recebeu. Duas cores quase iguais continuam sendo dois filamentos; {{ui:export.colors.merge}} junta as duas em uma.
 Outras duas cores quaisquer se juntam em {{ui:export.colors.combine}}: escolha a cor que sai e a cor em que ela se torna. Assim some também uma cor que você pintou por cima quase em toda parte e cujos últimos restos ainda viravam um filamento próprio.
 
+Se o seu fatiador, por exemplo o Creality Print, não aproveitar as cores de corpos separados, selecione todas as peças, clique em {{ui:editor.tool.group}}, ative {{ui:inspector.multicolor}} ([[Shift+M]]) e exporte em 3MF novamente.
+
 Saiba mais: [Pintando com várias cores](chapter:shapes#painting-in-several-colours)
 
 ### Minhas peças não encaixam uma na outra. De quanta folga elas precisam?
