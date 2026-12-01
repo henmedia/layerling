@@ -2709,7 +2709,7 @@ export const tools = [
   },
   {
     name: "layerling_export_drawing",
-    description: "Make the editor's \"Drawing\" export: front, top and right-side views in first-angle layout on an ISO sheet at 1:1, with the overall size of each view, hidden edges and a table of the round bores that run parallel to a view axis (diameter and position from the lower-left corner of the view). Same bodies as the export: visible solids only, holes already taken off. ids limits it to those objects (loose holes still cut them); without ids it is the whole design. Returns sheet (\"ISO A3\" and so on, or \"custom\"), widthMm and heightMm of the one sheet, pdfPages (the PDF's pages: sheet, widthMm, heightMm - the one sheet, or pages of `paper` with the views split over them), views (id F, T or R, size, bore count), bores (id, view, diameterMm, xMm, yMm) and, by format, svg (the drawing as SVG text, the default) or pdfBase64 (the vector PDF, base64). The title block names the design, the drawing number and revision kept with the design, the name of whoever drew it and the day of the export; drawingNumber, revision and drawnBy fill those for this drawing only (an empty string leaves a dash), otherwise the ones typed in the export window go in. Threads, depths, tolerances and bores at an angle are not dimensioned. Fails with a message when there is no visible solid or the design is too complex (over 100,000 triangles, 200 bores, 5,080 mm).",
+    description: "Make the editor's \"Drawing\" export: front, top and right-side views in first-angle layout on an ISO sheet at 1:1, with the overall size of each view, hidden edges and a table of the round bores that run parallel to a view axis (diameter and position from the lower-left corner of the view). Same bodies as the export: visible solids only, holes already taken off. ids limits it to those objects (loose holes still cut them); without ids it is the whole design. Returns sheet (\"ISO A3\" and so on, or \"custom\"), widthMm and heightMm of the one sheet, pdfPages (the PDF's pages: sheet, widthMm, heightMm - the one sheet, or pages of `paper` with the views split over them), views (id F, T or R, size, bore count), bores (id, view, diameterMm, xMm, yMm) and, by format, svg (the drawing as SVG text, the default) or pdfBase64 (the vector PDF, base64). The title block names the design, the drawing number and revision kept with the design, the name of whoever drew it and the day of the export; drawingNumber, revision and drawnBy fill those for this drawing only (an empty string leaves a dash), otherwise the ones typed in the export window go in. Dimensions of one's own, picked in the export window's 2D tab and kept with the design, are drawn too; dimensions replaces them for this drawing only. The answer lists the ones drawn (view, kind, valueMm, a, b, at) and droppedDimensions, how many no longer fit the part (a point that is no corner, edge end or bore centre of its view any more); corners true adds, per view, the points a dimension can join. Threads, depths, tolerances and bores at an angle are not dimensioned automatically. Fails with a message when there is no visible solid or the design is too complex (over 100,000 triangles, 200 bores, 5,080 mm).",
     inputSchema: {
       ...editorTargetSchema,
       properties: {
@@ -2720,6 +2720,22 @@ export const tools = [
         drawingNumber: { type: "string", description: "Drawing number in the title block, up to 40 characters. Defaults to the one kept with the design." },
         revision: { type: "string", description: "Revision in the title block, up to 40 characters. Defaults to the one kept with the design." },
         drawnBy: { type: "string", description: "Who drew it, in the title block, up to 40 characters. Defaults to the name typed in the export window." },
+        dimensions: {
+          type: "array",
+          description: "Dimensions of one's own for this drawing only, in place of those kept with the design ([] for none; at most 200). Points are in mm from the lower-left corner of the view's overall size, y up, as in the bore table, and must lie on a corner, edge end or bore centre of the view (within 0.05 mm; corners true lists them) or the dimension is left out.",
+          items: {
+            type: "object",
+            properties: {
+              view: { type: "string", enum: ["F", "T", "R"], description: "Front, top or right side view." },
+              kind: { type: "string", enum: ["horizontal", "vertical", "aligned", "diameter"], description: "horizontal and vertical measure along the sheet's axes, aligned straight from a to b, diameter the bore whose centre is a." },
+              a: { type: "array", items: { type: "number" }, description: "First point [x, y]; for diameter the bore's centre." },
+              b: { type: "array", items: { type: "number" }, description: "Second point [x, y]; for diameter where the label sits." },
+              at: { type: "number", description: "Where the dimension line lies: its y (horizontal), its x (vertical), or its distance beside a-b, left looking from a to b (aligned). Not needed for diameter." },
+            },
+            required: ["view", "kind", "a", "b"],
+          },
+        },
+        corners: { type: "boolean", description: "Also return corners: per view the corners, edge ends and bore centres a dimension can join, in the same frame (at most 500 a view)." },
       },
     },
   },

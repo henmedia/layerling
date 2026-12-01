@@ -155,7 +155,7 @@ View and pictures
 
 History and files
 - `set_history_view` (look back, list steps), `restore_from_history` (bring objects back), `delete_history_steps`, `clear_history`, `list_backups` / `open_backup` (automatic backups in this browser).
-- `save_project` / `open_project` (.lyl on the MCP server's computer), `export_mesh` (STL, 3MF, OBJ, STEP ...), `export_drawing` (workshop drawing), `export_section_svg` (a cut as SVG at 1:1).
+- `save_project` / `open_project` (.lyl on the MCP server's computer), `export_mesh` (STL, 3MF, OBJ, STEP ...), `export_drawing` (workshop drawing, with the dimensions picked by hand in the 2D tab or given as `dimensions`), `export_section_svg` (a cut as SVG at 1:1).
 - `list_attachments`, `get_attachment`, `add_attachment`, `rename_attachment`, `remove_attachment` - files kept inside the design (the user finds them under the paperclip in the Manage toolbar), moved as base64; decoding, encoding and names are up to you.
 
 ## Safety

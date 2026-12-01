@@ -134,6 +134,8 @@ The PDF is drawn on the paper you choose under {{ui:export.drawing.paper}}, A4, 
 
 Below PDF or SVG you can fill in {{ui:export.drawing.number}}, {{ui:export.drawing.revision}} and {{ui:export.drawing.drawnBy}}; they go into the title block, and a field left empty shows a dash. The number and revision stay with the design, also in its `.lyl` file, and your name is kept in this browser for every design. The date is always the day of the export.
 
+{{ui:export.drawing.dimensions}} opens a window for dimensions of your own, one view at a time. Click two corners or bore centres, or one straight edge, then click where the dimension line goes: beside the points it measures up and down, above or below them across, and between them straight from one to the other; {{ui:drawingDimensions.direction}} fixes the direction. A click on the rim of a bore gives its diameter. The dimensions stay with the design, also in its `.lyl` file, and appear in the PDF and the SVG. If you change the part so that the corners of a dimension are gone, it is left off the drawing and the window marks it.
+
 Print at 100 % or "actual size", or the lengths will not match. What the drawing does not do: threads, depths, tolerances and bores at an angle are not dimensioned, and the sizes come from the model as a mesh, so they are nominal. A very detailed part (over 100,000 triangles) or more than 200 bores is refused with a message; choose fewer objects then.
 
 The projection is based on the drawing work of Cadverix-3D by WC3D.

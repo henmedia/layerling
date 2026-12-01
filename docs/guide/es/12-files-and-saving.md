@@ -133,6 +133,8 @@ El PDF se dibuja en el papel elegido en {{ui:export.drawing.paper}}, A4, A3, US 
 
 Debajo de PDF o SVG puedes rellenar {{ui:export.drawing.number}}, {{ui:export.drawing.revision}} y {{ui:export.drawing.drawnBy}}; van al cajetín, y un campo vacío muestra un guion. El número y la revisión se quedan con el diseño, también en su archivo `.lyl`, y tu nombre se guarda en este navegador para todos los diseños. La fecha es siempre el día de la exportación.
 
+{{ui:export.drawing.dimensions}} abre una ventana para cotas propias, una vista cada vez. Haz clic en dos esquinas o centros de taladro, o en una arista recta, y luego donde va la línea de cota: al lado de los puntos mide en vertical, encima o debajo en horizontal, entre ellos directamente de uno a otro; {{ui:drawingDimensions.direction}} fija la dirección. Un clic en el borde de un taladro da su diámetro. Las cotas se quedan con el diseño, también en su archivo `.lyl`, y aparecen en el PDF y el SVG. Si cambias la pieza de modo que desaparecen las esquinas de una cota, se omite en el plano y la ventana lo indica.
+
 Imprime al 100 % o a «tamaño real», o las longitudes no coincidirán. Lo que el plano no hace: no acota roscas, profundidades, tolerancias ni taladros inclinados, y las medidas salen del modelo como malla, así que son nominales. Una pieza muy detallada (más de 100 000 triángulos) o más de 200 taladros se rechazan con un mensaje; en ese caso, elige menos objetos.
 
 La proyección se basa en el trabajo de planos de Cadverix-3D, de WC3D.

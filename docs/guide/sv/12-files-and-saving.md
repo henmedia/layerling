@@ -133,6 +133,8 @@ PDF:en ritas på det papper du väljer under {{ui:export.drawing.paper}}, A4, A3
 
 Under PDF eller SVG kan du fylla i {{ui:export.drawing.number}}, {{ui:export.drawing.revision}} och {{ui:export.drawing.drawnBy}}; de hamnar i namnrutan, och ett tomt fält visar ett streck. Nummer och revision stannar med designen, också i dess `.lyl`-fil, och ditt namn sparas i den här webbläsaren för alla designer. Datumet är alltid dagen för exporten.
 
+{{ui:export.drawing.dimensions}} öppnar ett fönster för egna mått, en vy i taget. Klicka på två hörn eller hålcentrum, eller på en rak kant, och sedan där måttlinjen ska ligga: bredvid punkterna mäter den lodrätt, ovanför eller under vågrätt, mellan dem rakt från den ena till den andra; {{ui:drawingDimensions.direction}} låser riktningen. Ett klick på kanten av ett hål ger dess diameter. Måtten stannar med designen, även i dess `.lyl`-fil, och finns i PDF:en och SVG:n. Ändrar du delen så att ett måtts hörn försvinner, utelämnas det på ritningen och fönstret markerar det.
+
 Skriv ut i 100 % eller ”verklig storlek”, annars stämmer inte längderna. Vad ritningen inte gör: gängor, djup, toleranser och sneda borrhål måttsätts inte, och måtten kommer från modellen som en mesh, så de är nominella. En mycket detaljerad del (över 100 000 trianglar) eller fler än 200 borrhål nekas med ett meddelande; välj då färre objekt.
 
 Projektionen bygger på ritningsarbetet i Cadverix-3D av WC3D.

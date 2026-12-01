@@ -133,6 +133,8 @@ PDF se nariše na papir, izbran pod {{ui:export.drawing.paper}}, A4, A3, US Lett
 
 Pod PDF ali SVG lahko izpolniš {{ui:export.drawing.number}}, {{ui:export.drawing.revision}} in {{ui:export.drawing.drawnBy}}; vpišejo se v glavo risbe, prazno polje pokaže pomišljaj. Številka in revizija ostaneta pri modelu, tudi v njegovi datoteki `.lyl`, tvoje ime pa ostane v tem brskalniku za vse modele. Datum je vedno dan izvoza.
 
+{{ui:export.drawing.dimensions}} odpre okno za lastne kote, en pogled naenkrat. Kliknite dva vogala ali središči izvrtin ali en raven rob, nato pa tja, kamor naj gre kotirna črta: ob točkah meri navpično, nad ali pod njimi vodoravno, med njimi naravnost od ene do druge; {{ui:drawingDimensions.direction}} določi smer. Klik na rob izvrtine da njen premer. Kote ostanejo pri dizajnu, tudi v njegovi datoteki `.lyl`, in so v PDF in SVG. Če del spremenite tako, da vogali kote izginejo, kota na risbi manjka in okno jo označi.
+
 Natisni pri 100 % ali »dejanski velikosti«, sicer dolžine ne bodo ustrezale. Risba ne naredi tega: navoji, globine, tolerance in poševne izvrtine niso kotirani, mere pa izhajajo iz modela kot mreže, zato so nazivne. Zelo podroben del (nad 100.000 trikotnikov) ali več kot 200 izvrtin se zavrne s sporočilom; takrat izberi manj predmetov.
 
 Projekcija temelji na risarskem delu programa Cadverix-3D avtorja WC3D.

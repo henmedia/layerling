@@ -344,7 +344,7 @@ import { booleanAutomationScene } from "@/lib/editorAutomation";
 import { debugShapeSummary, mcpFacePoint, mcpPivotRequest, mcpPushFaceTargets, compactShapeSummary, mcpGridfinityLabelFont, mcpShapeSummary, mcpSketchFillProfile, mcpTextFont, type McpFacePoint } from "@/lib/editorMcpSummary";
 import { sweepAnchorFromParams, sweepEndSizeFromParams, sweepPathFromParams, sweepSectionFromParams, sweepSketchProfile } from "@/lib/sweepSketch";
 import { emptySketchProfile, cadShapeFromSketchProfile, cadShapeFromSketchSweep, revolveBuildProfile, shapeFromRevolvedSketchProfile, shapeFromCadMesh, sketchBodyAsOperation, sketchBodyOperation, sketchProfileLeftOfAxis, sketchReferenceShapeOnWorkplane, defaultMcpSketchProfile, type SketchMirrorAbout } from "@/lib/editorSketchCad";
-import { drawingInfoFor, drawingPrintPaper, type DrawingInfo, type DrawingPrintPaper } from "@/lib/drawingInfo";
+import { drawingInfoFor, drawingPrintPaper, normalizeDrawingDimensions, type DrawingInfo, type DrawingPrintPaper } from "@/lib/drawingInfo";
 import { drawingLabelsInLanguage } from "@/lib/drawingLabels";
 import { DEFAULT_TEXT_BLOCK_GAP, offersTextBlock, TEXT_BLOCK_ALIGNS, textBlockFor, textBlockLines, type TextBlockAlign, type TextBlockOptions } from "@/lib/textBlock";
 import { offersTextLayers, textLayerStack, layeredTextShape, nameTagSource, nameTagsFor, offersIconLayers, iconLayerStack, iconTagArea, layeredIconShape, iconTagCopies, svgIconArea, iconTagFromSvg, recoloredTagLayers, keyringTabShape, keyringTabTag, keyringTabAt, keyringTabPlace, textFreeKeyring, textFreeKeyringPlace, iconFreeKeyring, iconFreeKeyringPlace } from "@/lib/editorTextTags";
@@ -20344,6 +20344,12 @@ export function LayerlingEditor({
         if (params.drawingNumber !== undefined) given.number = mcpString(params.drawingNumber, "");
         if (params.revision !== undefined) given.revision = mcpString(params.revision, "");
         if (params.drawnBy !== undefined) given.drawnBy = mcpString(params.drawnBy, "");
+        // Dimensions picked by hand (forum, Lofo 628562): given, they replace the design's own for this drawing only.
+        if (params.dimensions !== undefined) {
+          if (!Array.isArray(params.dimensions)) throw new Error("dimensions must be an array");
+          given.dimensions = normalizeDrawingDimensions(params.dimensions);
+          if (given.dimensions.length !== params.dimensions.length) throw new Error("Each dimension needs view F, T or R, kind horizontal, vertical, aligned or diameter, points a and b as [x, y] in mm and at as a number");
+        }
         const printPaper: DrawingPrintPaper = drawingPrintPaper(params.paper);
         const { drawing, hiddenNote } = await buildDrawing({ shapes: chosen, selection: ids.length > 0 }, all, projectName, given, printPaper);
         if (!drawing) throw new Error(t(hiddenNote ? "status.exportOnlyHidden" : "status.addSolidBeforeExport"));
@@ -20357,8 +20363,15 @@ export function LayerlingEditor({
           pdfPages: drawing.pages.map((page) => ({ sheet: page.paper ?? "custom", widthMm: round(page.width), heightMm: round(page.height) })),
           views: drawing.views.map((view) => ({ id: view.id, name: view.name, widthMm: round(view.projection.width), heightMm: round(view.projection.height), bores: view.holes.length })),
           bores: drawingBoreRows(drawing).map((row) => ({ id: row.id, view: row.view, diameterMm: round(row.diameter), xMm: round(row.x), yMm: round(row.y) })),
+          dimensions: drawing.dimensions.map((dimension) => ({ view: dimension.view, kind: dimension.kind, valueMm: round(dimension.value), a: dimension.a.map(round), b: dimension.b.map(round), at: round(dimension.at) })),
+          droppedDimensions: drawing.droppedDimensions,
           format,
         };
+        // The corners and bore centres a dimension can join, per view, in the same frame as the bores.
+        if (params.corners === true) {
+          const { drawingSnapTargets } = await import("@/lib/drawingDimensions");
+          result.corners = Object.fromEntries(drawing.views.map((view) => [view.id, drawingSnapTargets(view).points.slice(0, 500).map((point) => point.map(round))]));
+        }
         if (format === "svg") result.svg = drawingToSvg(drawing);
         else {
           const bytes = drawingToPdf(drawing);
@@ -21261,13 +21274,26 @@ export function LayerlingEditor({
         ? await deliverExportFile(filename, drawingToSvg(drawing), "image/svg+xml;charset=utf-8", destination)
         : await deliverExportFile(filename, new Blob([drawingToPdf(drawing) as BlobPart], { type: "application/pdf" }), "application/pdf", destination);
       setTopPanel(null);
-      setNotice((savedOn ?? t("status.exportedDrawing", { format: format.toUpperCase() })) + hiddenNote);
+      // Dimensions picked by hand whose corners the part no longer has are left out (forum, Lofo 628562): say so.
+      const dropped = drawing.droppedDimensions ? t("status.drawingDimensionsDropped", { count: drawing.droppedDimensions }) : "";
+      setNotice((savedOn ?? t("status.exportedDrawing", { format: format.toUpperCase() })) + hiddenNote + dropped);
     } catch (error) {
       setNotice(error instanceof Error ? localizedError(error.message) : t("status.drawingFailed"), true);
     } finally {
       setDrawingExporting(false);
     }
   }, [buildDrawing, deliverExportFile, drawingExporting, exportSource, projectName, shapes]);
+
+  /**
+   * The views the 2D export would draw now, without dimensions of one's own: the window that picks them draws on
+   * these (forum, Lofo 628562). Throws with the reason when there is no solid to draw.
+   */
+  const loadDrawingViews = useCallback(async () => {
+    const source = exportSource();
+    const { drawing, hiddenNote } = await buildDrawing(source, shapes, projectName, { dimensions: [] });
+    if (!drawing) throw new Error(hiddenNote ? t("status.exportOnlyHidden") : t(source.selection ? "status.selectSolidBeforeExport" : "status.addSolidBeforeExport"));
+    return { views: drawing.views, selection: source.selection };
+  }, [buildDrawing, exportSource, projectName, shapes]);
 
   const exportStepDesign = useCallback(async (exportName: string, destination: ExportDestination = "download") => {
     if (stepExporting) {
@@ -24590,6 +24616,8 @@ export function LayerlingEditor({
           onExportStep={exportStepDesign}
           onExportDrawing={exportDrawingDesign}
           drawingProjectId={projectId ?? null}
+          onLoadDrawingViews={loadDrawingViews}
+          drawingSourceKey={loadDrawingViews}
           drawingExporting={drawingExporting}
           onExportImage={exportViewImage}
           sharedProjectsEnabled={sharedProjectsEnabled}

@@ -125,6 +125,8 @@ De PDF wordt getekend op het papier dat je bij {{ui:export.drawing.paper}} kiest
 
 Onder PDF of SVG kun je {{ui:export.drawing.number}}, {{ui:export.drawing.revision}} en {{ui:export.drawing.drawnBy}} invullen; ze komen in het titelblok, een leeg veld toont een streepje. Nummer en revisie blijven bij het ontwerp, ook in het `.lyl`-bestand, en je naam blijft in deze browser voor alle ontwerpen. De datum is altijd de dag van de export.
 
+{{ui:export.drawing.dimensions}} opent een venster voor eigen maten, één aanzicht tegelijk. Klik op twee hoeken of boringmiddens, of op één rechte rand, en dan waar de maatlijn moet komen: naast de punten meet hij verticaal, erboven of eronder horizontaal, ertussen recht van het ene naar het andere; met {{ui:drawingDimensions.direction}} leg je de richting vast. Een klik op de rand van een boring geeft de diameter. De maten blijven bij het ontwerp, ook in het `.lyl`-bestand, en staan in de PDF en de SVG. Verander je het onderdeel zo dat de hoeken van een maat weg zijn, dan blijft die van de tekening weg en toont het venster dat.
+
 Print op 100 % of "werkelijke grootte", anders kloppen de lengtes niet. Wat de tekening niet doet: schroefdraad, diepten, toleranties en schuine boringen worden niet bemaat, en de maten komen uit het model als mesh, dus het zijn nominale maten. Een heel gedetailleerd onderdeel (meer dan 100.000 driehoeken) of meer dan 200 boringen wordt met een melding geweigerd; kies dan minder objecten.
 
 De projectie is gebaseerd op het tekenwerk van Cadverix-3D door WC3D.

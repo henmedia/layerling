@@ -133,6 +133,8 @@ PDF'en tegnes på det papir, du vælger under {{ui:export.drawing.paper}}, A4, A
 
 Under PDF eller SVG kan du udfylde {{ui:export.drawing.number}}, {{ui:export.drawing.revision}} og {{ui:export.drawing.drawnBy}}; de kommer i titelblokken, og et tomt felt viser en streg. Nummer og revision bliver ved designet, også i dets `.lyl`-fil, og dit navn gemmes i denne browser til alle designs. Datoen er altid dagen for eksporten.
 
+{{ui:export.drawing.dimensions}} åbner et vindue til egne mål, én visning ad gangen. Klik på to hjørner eller hulcentre, eller på én lige kant, og derefter der, hvor målelinjen skal ligge: ved siden af punkterne måler den lodret, over eller under dem vandret, mellem dem direkte fra det ene til det andet; {{ui:drawingDimensions.direction}} låser retningen. Et klik på kanten af et hul giver dets diameter. Målene bliver hos designet, også i dets `.lyl`-fil, og står i PDF'en og SVG'en. Ændrer du delen, så et måls hjørner forsvinder, udelades det på tegningen, og vinduet markerer det.
+
 Print i 100% eller "faktisk størrelse", ellers passer længderne ikke. Det tegningen ikke gør: gevind, dybder, tolerancer og boringer i en vinkel målsættes ikke, og størrelserne kommer fra modellen som et mesh, så de er nominelle. En meget detaljeret del (over 100.000 trekanter) eller mere end 200 boringer afvises med en besked; vælg færre objekter så.
 
 Projektionen er baseret på Cadverix-3D-tegningsarbejdet af WC3D.

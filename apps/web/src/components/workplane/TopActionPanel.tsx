@@ -3,6 +3,7 @@
 import { DEFAULT_STENCIL_BRIDGES, MAX_BRIDGE_COUNT, normalizedStencilBridges, type StencilBridgeOptions } from "@/lib/stencilBridges";
 import { GuideHelpLink } from "@/components/GuideHelpLink";
 import { MovableToolPanel } from "@/components/workplane/MovableToolPanel";
+import { DrawingDimensionsWindow, type DrawingDimensionSource } from "@/components/workplane/DrawingDimensionsWindow";
 import { ArchiveRestore, CloudUpload, Download, Send, EyeOff, FilePlus2, FolderOpen, ImagePlus, Info, Server, X, RotateCcw } from "lucide-react";
 import { OPEN_FILE_BACKUPS_EVENT } from "@/lib/fileBackups";
 import { similarColorPairs } from "@/lib/exportColors";
@@ -63,6 +64,8 @@ export function TopActionPanel({
   onExportDrawing,
   drawingExporting,
   drawingProjectId = null,
+  onLoadDrawingViews,
+  drawingSourceKey,
   onExportImage,
   sharedProjectsEnabled,
   sendTarget = null,
@@ -121,6 +124,10 @@ export function TopActionPanel({
   drawingExporting: boolean;
   /** The design whose drawing number and revision the 2D tab shows and keeps (forum, Lofo). */
   drawingProjectId?: string | null;
+  /** The views the 2D export would draw now, for picking dimensions on them (forum, Lofo 628562). */
+  onLoadDrawingViews?: () => Promise<DrawingDimensionSource>;
+  /** Changes when what the export draws changes: the dimension window draws the views again. */
+  drawingSourceKey?: unknown;
   onExportImage: (exportName: string, options: ViewImageOptions, destination?: ExportDestination) => void;
   sharedProjectsEnabled: boolean;
   /** The app that frames the editor, once it has said who it is (Discussion #2144): a target next to the download. */
@@ -184,6 +191,9 @@ export function TopActionPanel({
     setDrawingInfo(next);
     writeDesignDrawingInfo(drawingProjectId, next);
   };
+  // The window to put dimensions of one's own on the drawing; they belong to the design like the number.
+  const [dimensionsOpen, setDimensionsOpen] = useState(false);
+  const dimensionCount = drawingInfo.dimensions?.length ?? 0;
   const [svgView, setSvgView] = useState<SvgExportView>("silhouette");
   const [dxfView, setDxfView] = useState<DxfExportView>("silhouette");
   // Stencil bridges for the parts a cut would let fall out (the middle of an "o"): off unless asked for.
@@ -658,6 +668,25 @@ export function TopActionPanel({
                 </label>
                 <p className="export-drawing-info-hint">{t("export.drawing.infoHint")}</p>
               </div>
+              {onLoadDrawingViews ? (
+                <div className="export-drawing-dimensions" data-help-section="drawingExport">
+                  <button type="button" className="export-shared-button" data-testid="drawing-dimensions-open" disabled={shapeCount === 0} onClick={() => setDimensionsOpen(true)}>
+                    {t("export.drawing.dimensions")}
+                  </button>
+                  <span className="export-drawing-info-hint">
+                    {dimensionCount ? t("export.drawing.dimensionsCount", { count: dimensionCount }) : t("export.drawing.dimensionsHint")}
+                  </span>
+                </div>
+              ) : null}
+              {dimensionsOpen && onLoadDrawingViews ? (
+                <DrawingDimensionsWindow
+                  load={onLoadDrawingViews}
+                  sourceKey={drawingSourceKey}
+                  dimensions={drawingInfo.dimensions ?? []}
+                  onChange={(dimensions) => changeDrawingInfo({ dimensions })}
+                  onClose={() => setDimensionsOpen(false)}
+                />
+              ) : null}
             </section>
           ) : null}
 

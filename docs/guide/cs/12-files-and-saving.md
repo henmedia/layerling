@@ -125,6 +125,8 @@ PDF se kreslí na papír zvolený v poli {{ui:export.drawing.paper}}, A4, A3, US
 
 Pod PDF nebo SVG můžete vyplnit {{ui:export.drawing.number}}, {{ui:export.drawing.revision}} a {{ui:export.drawing.drawnBy}}; objeví se v popisovém poli, prázdné pole ukáže pomlčku. Číslo a změna zůstávají u návrhu, i v jeho souboru `.lyl`, a vaše jméno zůstává v tomto prohlížeči pro všechny návrhy. Datum je vždy den exportu.
 
+{{ui:export.drawing.dimensions}} otevře okno pro vlastní kóty, jeden pohled po druhém. Klikněte na dva rohy nebo středy otvorů, nebo na jednu rovnou hranu, a pak tam, kam má jít kótovací čára: vedle bodů měří svisle, nad nimi nebo pod nimi vodorovně, mezi nimi přímo od jednoho k druhému; {{ui:drawingDimensions.direction}} pevně určí směr. Klik na okraj otvoru dá jeho průměr. Kóty zůstávají u návrhu, i v jeho souboru `.lyl`, a jsou v PDF i SVG. Změníte-li díl tak, že rohy kóty zmizí, kóta na výkresu chybí a okno ji označí.
+
 Tiskněte na 100 % nebo ve skutečné velikosti, jinak rozměry nebudou odpovídat. Automaticky se nekótují závity, hloubky, tolerance ani šikmé otvory. Rozměry pocházejí z polygonové sítě modelu a jsou jmenovité. Nad 100 000 trojúhelníků nebo 200 otvorů program výkres odmítne s vysvětlením; vyberte méně objektů.
 
 Promítání vychází z práce WC3D na výkresech projektu Cadverix-3D.

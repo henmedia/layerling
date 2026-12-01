@@ -133,6 +133,8 @@ A PDF arra a papírra készül, amelyet itt választasz: {{ui:export.drawing.pap
 
 A PDF vagy SVG alatt kitöltheted: {{ui:export.drawing.number}}, {{ui:export.drawing.revision}} és {{ui:export.drawing.drawnBy}}; ezek a szövegmezőbe kerülnek, az üresen hagyott mező kötőjelet mutat. A szám és a módosítás a tervnél marad, a `.lyl` fájljában is, a neved pedig ebben a böngészőben marad minden tervhez. A dátum mindig az exportálás napja.
 
+{{ui:export.drawing.dimensions}} ablakot nyit a saját méretekhez, egyszerre egy nézetben. Kattints két sarokra vagy furatközéppontra, vagy egy egyenes élre, majd oda, ahová a méretvonal kerüljön: a pontok mellett függőlegesen, felettük vagy alattuk vízszintesen mér, köztük közvetlenül az egyiktől a másikig; a {{ui:drawingDimensions.direction}} rögzíti az irányt. Egy furat peremére kattintva az átmérőjét kapod. A méretek a tervvel maradnak, a `.lyl` fájlban is, és a PDF-ben és az SVG-ben is megjelennek. Ha úgy módosítod az alkatrészt, hogy egy méret sarkai eltűnnek, az kimarad a rajzról, és az ablak jelzi.
+
 100%-os vagy „tényleges méretben” nyomtasd, különben a hosszak nem stimmelnek. Amit a rajz nem tud: a menetek, a mélységek, a tűrések és a ferde furatok nincsenek beméretezve, a méretek pedig hálóként a modellből származnak, így névlegesek. Egy nagyon részletes alkatrészt (100 000 háromszög fölött) vagy 200-nál több furatot üzenettel elutasít; ilyenkor válassz kevesebb objektumot.
 
 A vetítés a WC3D Cadverix-3D programjának rajzkészítő munkáján alapul.

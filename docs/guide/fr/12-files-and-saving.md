@@ -133,6 +133,8 @@ Le PDF est dessiné sur le papier choisi sous {{ui:export.drawing.paper}}, A4, A
 
 Sous PDF ou SVG, tu peux remplir {{ui:export.drawing.number}}, {{ui:export.drawing.revision}} et {{ui:export.drawing.drawnBy}} ; ils figurent dans le cartouche, un champ vide affiche un tiret. Le numéro et l'indice restent avec le projet, aussi dans son fichier `.lyl`, et ton nom reste dans ce navigateur pour tous les projets. La date est toujours celle de l'export.
 
+{{ui:export.drawing.dimensions}} ouvre une fenêtre pour vos propres cotes, une vue à la fois. Cliquez sur deux angles ou centres de perçage, ou sur une arête droite, puis là où doit aller la ligne de cote : à côté des points elle mesure à la verticale, au-dessus ou en dessous à l'horizontale, entre eux directement de l'un à l'autre ; {{ui:drawingDimensions.direction}} fixe la direction. Un clic sur le bord d'un perçage donne son diamètre. Les cotes restent avec le projet, aussi dans son fichier `.lyl`, et figurent dans le PDF et le SVG. Si vous modifiez la pièce de sorte que les angles d'une cote disparaissent, elle est omise du dessin et la fenêtre le signale.
+
 Imprimez à 100 % ou « taille réelle », sinon les longueurs ne correspondront pas. Ce que le dessin ne fait pas : les filetages, profondeurs, tolérances et alésages en angle ne sont pas cotés, et les dimensions proviennent du modèle sous forme de maillage, elles sont donc nominales. Une pièce très détaillée (plus de 100 000 triangles) ou plus de 200 alésages est refusée avec message ; choisissez alors moins d’objets.
 
 La projection est basée sur le travail de dessin de Cadverix-3D de WC3D.

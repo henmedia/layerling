@@ -134,6 +134,8 @@ Das PDF wird auf dem Papier gezeichnet, das du unter {{ui:export.drawing.paper}}
 
 Unter PDF oder SVG kannst du {{ui:export.drawing.number}}, {{ui:export.drawing.revision}} und {{ui:export.drawing.drawnBy}} ausfüllen; sie stehen im Schriftfeld, ein leeres Feld zeigt einen Strich. Nummer und Änderung bleiben beim Entwurf, auch in seiner `.lyl`-Datei, dein Name bleibt in diesem Browser für alle Entwürfe. Das Datum ist immer der Tag des Exports.
 
+{{ui:export.drawing.dimensions}} öffnet ein Fenster für eigene Maße, eine Ansicht nach der anderen. Klicke zwei Ecken oder Bohrungsmitten an oder eine gerade Kante und dann dorthin, wo die Maßlinie hin soll: Neben den Punkten misst sie senkrecht, darüber oder darunter waagerecht, zwischen ihnen direkt von einem zum anderen; unter {{ui:drawingDimensions.direction}} legst du die Richtung fest. Ein Klick auf den Rand einer Bohrung gibt ihren Durchmesser. Die Maße bleiben beim Entwurf, auch in seiner `.lyl`-Datei, und stehen im PDF und im SVG. Änderst du das Teil so, dass die Ecken eines Maßes fehlen, bleibt es von der Zeichnung weg, und das Fenster zeigt es an.
+
 Drucke bei 100 % oder „tatsächlicher Größe“, sonst stimmen die Längen nicht. Was die Zeichnung nicht tut: Gewinde, Tiefen, Toleranzen und schräge Bohrungen werden nicht bemaßt, und die Maße kommen aus dem Modell als Netz, sind also Nennmaße. Ein sehr feines Teil (über 100.000 Dreiecke) oder mehr als 200 Bohrungen lehnt der Export mit einer Meldung ab; wähle dann weniger Objekte.
 
 Die Projektion beruht auf der Zeichnungsarbeit von Cadverix-3D von WC3D.

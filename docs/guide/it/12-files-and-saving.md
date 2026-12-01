@@ -133,6 +133,8 @@ Il PDF è disegnato sulla carta scelta in {{ui:export.drawing.paper}}, A4, A3, U
 
 Sotto PDF o SVG puoi compilare {{ui:export.drawing.number}}, {{ui:export.drawing.revision}} e {{ui:export.drawing.drawnBy}}; finiscono nel cartiglio, un campo vuoto mostra un trattino. Numero e revisione restano con il progetto, anche nel suo file `.lyl`, e il tuo nome resta in questo browser per tutti i progetti. La data è sempre il giorno dell'esportazione.
 
+{{ui:export.drawing.dimensions}} apre una finestra per quote proprie, una vista alla volta. Fai clic su due spigoli o centri di foro, oppure su un bordo dritto, poi dove va la linea di quota: accanto ai punti misura in verticale, sopra o sotto in orizzontale, tra di essi direttamente dall'uno all'altro; {{ui:drawingDimensions.direction}} fissa la direzione. Un clic sul bordo di un foro dà il suo diametro. Le quote restano con il progetto, anche nel suo file `.lyl`, e compaiono nel PDF e nell'SVG. Se modifichi il pezzo in modo che gli spigoli di una quota spariscano, la quota manca dal disegno e la finestra lo segnala.
+
 Stampa al 100% o in «dimensioni effettive», altrimenti le misure non corrisponderanno. Il disegno non rappresenta le filettature e non quota profondità, tolleranze o fori inclinati. Le dimensioni derivano dal modello sotto forma di mesh e sono quindi nominali. Se il pezzo è molto dettagliato (oltre 100.000 triangoli) o contiene più di 200 fori, l’esportazione viene rifiutata con un messaggio: in tal caso seleziona meno oggetti.
 
 La proiezione si basa sul lavoro di disegno di Cadverix-3D di WC3D.

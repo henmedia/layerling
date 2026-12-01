@@ -133,6 +133,8 @@ PDF powstaje na papierze wybranym w polu {{ui:export.drawing.paper}}, A4, A3, US
 
 Pod PDF lub SVG możesz wypełnić {{ui:export.drawing.number}}, {{ui:export.drawing.revision}} i {{ui:export.drawing.drawnBy}}; trafiają do tabliczki rysunkowej, a puste pole pokazuje kreskę. Numer i rewizja zostają przy projekcie, także w jego pliku `.lyl`, a twoje imię zostaje w tej przeglądarce dla wszystkich projektów. Data to zawsze dzień eksportu.
 
+{{ui:export.drawing.dimensions}} otwiera okno własnych wymiarów, jeden widok naraz. Kliknij dwa narożniki lub środki otworów albo jedną prostą krawędź, a potem tam, gdzie ma być linia wymiarowa: obok punktów mierzy pionowo, nad lub pod nimi poziomo, między nimi wprost od jednego do drugiego; {{ui:drawingDimensions.direction}} ustala kierunek. Kliknięcie brzegu otworu daje jego średnicę. Wymiary zostają z projektem, także w jego pliku `.lyl`, i są w PDF i SVG. Jeśli zmienisz część tak, że narożników wymiaru już nie ma, zostaje on pominięty na rysunku, a okno to zaznacza.
+
 Drukuj w skali 100 % albo „rzeczywisty rozmiar”, bo inaczej długości się nie zgodzą. Czego rysunek nie robi: gwinty, głębokości, tolerancje i otwory pod kątem nie są wymiarowane, a wymiary pochodzą z modelu jako siatki, więc są nominalne. Bardzo szczegółowa część (ponad 100 000 trójkątów) albo ponad 200 otworów zostaje odrzucona z komunikatem. Wybierz wtedy mniej obiektów.
 
 Rzutowanie opiera się na pracy nad rysunkami w Cadverix-3D autorstwa WC3D.

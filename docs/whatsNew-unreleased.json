@@ -1,6 +1,23 @@
 [
   {
     "topic": {
+      "de": "Zeichnung",
+      "en": "Drawing"
+    },
+    "title": {
+      "de": "Eigene Maße auf der 2D-Zeichnung",
+      "en": "Dimensions of your own on the 2D drawing"
+    },
+    "body": {
+      "de": "Bisher trug die Zeichnung nur die Gesamtmaße jeder Ansicht und die Bohrungstabelle. Im Export unter 2D öffnet „Maße setzen …“ jetzt ein Fenster, in dem du Maße selbst setzt: zwei Ecken oder Bohrungsmitten anklicken, oder eine gerade Kante, dann die Stelle für die Maßlinie. Ein Klick auf den Rand einer Bohrung gibt ihren Durchmesser.\n\nDie Maße bleiben beim Entwurf, auch in der .lyl-Datei, und stehen im PDF und im SVG.",
+      "en": "So far the drawing only carried the overall size of each view and the bore table. In the export window under 2D, \"Add dimensions…\" now opens a window where you set dimensions yourself: click two corners or bore centres, or one straight edge, then the place for the dimension line. A click on the rim of a bore gives its diameter.\n\nThe dimensions stay with the design, also in its .lyl file, and appear in the PDF and the SVG."
+    },
+    "guide": {
+      "section": "drawingExport"
+    }
+  },
+  {
+    "topic": {
       "de": "Aussparungen",
       "en": "Holes"
     },
