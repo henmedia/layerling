@@ -4757,6 +4757,7 @@ export const MESSAGES_PT_BR: Partial<Record<MessageKey, string>> = {
   "prop.gridfinityPuzzleFit": "Ajuste do quebra-cabeça",
   "gridfinity.puzzleFitHint": "Quão firmes ficam os pinos do quebra-cabeça em seus encaixes, de 0, folgado, a 1, apertado (o ajuste do GridFlock). Diminua se as peças não se encaixarem por pressão.",
   "gridfinity.clipNotchesHint": "Entalhes para clipes: no meio de cada célula ao longo de um lado sem faixa ou ao qual chegam suas meias células, a borda é rebaixada até uma parede baixa, com 10 mm de largura, como nas bases Gridfinity Extended com clipes. Duas bases lado a lado são unidas pressionando um clipe por cima das duas paredes.",
+  "gridfinity.clipNotchesNone": "Ainda sem entalhes para clipes: todos os lados desta base têm faixa, e só um lado sem faixa os recebe. Com a sua impressora escolhida nas configurações, Dividir para a impressora corta uma base maior que a mesa dela em peças com entalhes onde elas se encontram. Para unir um lado a outra base, defina a faixa dele como 0. Ou mantenha o tamanho da base e passe a faixa para o lado oposto, por exemplo com “{button}” mais abaixo.",
   "prop.gridfinityClipCount": "Clipes",
   "gridfinity.clipCountHint": "Quantos clipes ficam na frente da base, prontos para imprimir. Um clipe une duas bases em um par de entalhes. Mudar o número os dispõe de novo; a base continua a mesma.",
   "inspector.gridfinityClips": "Adicionar clipes",

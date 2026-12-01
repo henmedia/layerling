@@ -2570,6 +2570,7 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "prop.gridfinityPuzzleFit": "Bulmaca sıkılığı",
   "gridfinity.puzzleFitHint": "Bulmaca dillerinin yuvalarına ne kadar sıkı oturduğu; 0 gevşek, 1 sıkı (GridFlock'un geçme ayarı). Parçalar birbirine bastırılamıyorsa düşürün.",
   "gridfinity.clipNotchesHint": "Klips çentikleri: şeritsiz ya da yarım hücreleri kendisine ulaşan bir kenar boyunca her hücrenin ortasında kenar, 10 mm genişliğinde alçak bir duvara kadar kesilir; Gridfinity Extended'ın klipsli taban plakalarındaki gibi. Yan yana iki plaka, iki duvarın üzerine yukarıdan bir klips bastırılarak birleştirilir.",
+  "gridfinity.clipNotchesNone": "Henüz klips çentiği yok: bu plakanın her kenarında şerit var ve çentikler yalnızca şeritsiz kenarda açılır. Ayarlarda yazıcın seçiliyse, Yazıcıya göre böl tablasından büyük bir plakayı, birleştikleri yerlerde çentikleri olan parçalara böler. Bir kenarı başka bir plakayla birleştirmek istersen o kenarın şeridini 0 yap. Ya da plakanın boyutunu koruyup şeridi karşı kenara al, örneğin aşağıdaki “{button}” ile.",
   "prop.gridfinityClipCount": "Klipsler",
   "gridfinity.clipCountHint": "Plakanın önünde, baskıya hazır kaç klips durduğu. Bir klips iki plakayı bir çentik çiftinde birleştirir. Sayı değişince klipsler yeniden yerleştirilir; plaka aynı kalır.",
   "inspector.gridfinityClips": "Klips ekle",

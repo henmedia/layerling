@@ -184,5 +184,22 @@
     "guide": {
       "section": "sketchDrawing"
     }
+  },
+  {
+    "topic": {
+      "de": "Deckel",
+      "en": "Lid"
+    },
+    "title": {
+      "de": "Bündiges Scharnier, freier Innenraum",
+      "en": "A flush hinge with the inside kept clear"
+    },
+    "body": {
+      "de": "In einer dünnen Wand ragte ein bündiges Scharnier ein Stück in die Box. Mit „Wand so tief wie das Scharnier“ wird diese Wand nach innen bis zu dessen Tiefe verdickt, vom Boden bis zum Rand, auch in runden Innenecken.\n\nSo hängt nichts vom Scharnier über dem Innenraum.",
+      "en": "In a thin wall, a flush hinge reached some way into the box. With \"Wall as deep as the hinge\", that wall is thickened inwards to the hinge's depth, from the floor to the rim, rounded inner corners included.\n\nSo nothing of the hinge hangs over the inside."
+    },
+    "guide": {
+      "section": "lid"
+    }
   }
 ]
