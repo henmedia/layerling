@@ -1143,6 +1143,7 @@ export const MESSAGES_SL: Partial<Record<MessageKey, string>> = {
   "cutOut.cutter": "Rezalna oblika",
   "cutOut.pieceName": "{name} – kos",
   "cutOut.noPiece": "Rezalna oblika ne seže v telo, zato ni kosa, ki bi ga obdržali",
+  "cutOut.errorTooSlow": "Povečanje dela za zračnost je trajalo predolgo in je bilo ustavljeno; nič se ni spremenilo. Poskusi zračnost 0 ali preprostejši del.",
   "status.cutOutSelectTwo": "Izberite dve telesi, da izrežete eno iz drugega",
   "status.cutOutDone": "{part} izrezan iz {host}",
   "status.cutOutDoneClearance": "{part} izrezan iz {host} z zračnostjo {size} mm",

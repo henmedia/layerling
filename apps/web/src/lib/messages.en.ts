@@ -1461,6 +1461,7 @@ export const MESSAGES_EN = {
   "cutOut.cutter": "Cutting shape",
   "cutOut.pieceName": "{name} – piece",
   "cutOut.noPiece": "The cutting shape does not reach into the body, so there is no piece to keep",
+  "cutOut.errorTooSlow": "Making the part larger by the clearance took too long and was stopped; nothing changed. Try Clearance 0, or a simpler part.",
   "status.cutOutSelectTwo": "Select two solids to cut one out of the other",
   "status.cutOutDone": "Cut {part} out of {host}",
   "status.cutOutDoneClearance": "Cut {part} out of {host} with {size} mm clearance",

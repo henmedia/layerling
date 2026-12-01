@@ -1621,6 +1621,7 @@ export const MESSAGES_CS: Record<MessageKey, string> = {
   "cutOut.cutter": "Řezný tvar",
   "cutOut.pieceName": "{name} – kus",
   "cutOut.noPiece": "Řezný tvar nezasahuje do tělesa, takže není žádný kus k ponechání",
+  "cutOut.errorTooSlow": "Zvětšení dílu o vůli trvalo příliš dlouho a bylo zastaveno; nic se nezměnilo. Zkus vůli 0 nebo jednodušší díl.",
   "status.cutOutSelectTwo": "Vyber dvě tělesa, aby šlo jedno vyříznout z druhého",
   "status.cutOutDone": "{part} vyříznuto z {host}",
   "status.cutOutDoneClearance": "{part} vyříznuto z {host} s vůlí {size} mm",

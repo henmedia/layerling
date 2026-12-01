@@ -1532,6 +1532,7 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "cutOut.cutter": "Skärform",
   "cutOut.pieceName": "{name} – bit",
   "cutOut.noPiece": "Skärformen når inte in i kroppen, så det finns ingen bit att behålla",
+  "cutOut.errorTooSlow": "Att göra delen större med spelrummet tog för lång tid och stoppades; inget har ändrats. Prova spelrum 0 eller en enklare del.",
   "status.cutOutSelectTwo": "Markera två solider för att skära ut den ena ur den andra",
   "status.cutOutDone": "Skar ut {part} ur {host}",
   "status.cutOutDoneClearance": "Skar ut {part} ur {host} med {size} mm spelrum",

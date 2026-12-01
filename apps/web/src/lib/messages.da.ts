@@ -497,6 +497,7 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "cutOut.cutter": "Skæreform",
   "cutOut.pieceName": "{name} – stykke",
   "cutOut.noPiece": "Skæreformen når ikke ind i legemet, så der er intet stykke at beholde",
+  "cutOut.errorTooSlow": "Det tog for lang tid at gøre delen større med spillerummet, så det blev stoppet; intet er ændret. Prøv spillerum 0 eller en enklere del.",
   "status.cutOutSelectTwo": "Vælg to solider at skære det ene ud af det andet",
   "status.cutOutDone": "Skar {part} ud af {host}",
   "status.cutOutDoneClearance": "Skar {part} ud af {host} med {size} mm spillerum",

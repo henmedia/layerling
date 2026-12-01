@@ -1458,6 +1458,7 @@ export const MESSAGES_RU: Partial<Record<MessageKey, string>> = {
   "cutOut.cutter": "Режущая форма",
   "cutOut.pieceName": "{name} – кусок",
   "cutOut.noPiece": "Режущая форма не заходит в тело, поэтому сохранять нечего",
+  "cutOut.errorTooSlow": "Увеличение детали на зазор заняло слишком много времени и было остановлено; ничего не изменилось. Попробуй зазор 0 или более простую деталь.",
   "status.cutOutSelectTwo": "Выдели два тела, чтобы вырезать одно из другого",
   "status.cutOutDone": "{part} вырезано из {host}",
   "status.cutOutDoneClearance": "{part} вырезано из {host} с зазором {size} мм",

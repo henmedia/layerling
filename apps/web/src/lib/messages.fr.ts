@@ -1451,6 +1451,7 @@ export const MESSAGES_FR: Partial<Record<MessageKey, string>> = {
   "cutOut.cutter": "Forme de coupe",
   "cutOut.pieceName": "{name} – morceau",
   "cutOut.noPiece": "La forme de coupe n'atteint pas le corps, il n'y a donc aucun morceau à garder",
+  "cutOut.errorTooSlow": "Agrandir la pièce du jeu a pris trop de temps et a été arrêté ; rien n'a changé. Essaie un jeu de 0 ou une pièce plus simple.",
   "status.cutOutSelectTwo": "Sélectionne deux solides pour en découper un dans l'autre",
   "status.cutOutDone": "{part} découpé dans {host}",
   "status.cutOutDoneClearance": "{part} découpé dans {host} avec {size} mm de jeu",

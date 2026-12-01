@@ -9213,7 +9213,8 @@ export function LayerlingEditor({
       offset = await shellShape(source, distance, "none", edges, target, { shrink, sideways });
     } catch (error) {
       // Some letters stop the kernel's offset (Discussion #1037); a plain text is then offset through its outlines.
-      const asFill = error instanceof Error && error.message.includes("This body cannot be grown or shrunk by this distance") ? textOffsetAsFill(source, distance, shrink, edges, sideways) : null;
+      // A script lettering the kernel does not finish in time goes the same way.
+      const asFill = error instanceof Error && (error.message.includes("This body cannot be grown or shrunk by this distance") || error.message.includes("Timed out waiting for the CAD worker")) ? textOffsetAsFill(source, distance, shrink, edges, sideways) : null;
       if (!asFill) throw error;
       offset = asFill;
     }
@@ -9394,7 +9395,12 @@ export function LayerlingEditor({
       if (!shared.group) throw new Error(shared.failureNotice);
       piece = canonicalizeShape({ ...shared.group, name: t("cutOut.pieceName", { name: host.name }), color: host.color, groupOperation: "intersection" });
     }
-    const hole = clearance > 0.0001
+    // A plain text grows by the clearance through its letters' outlines ("Wider"), at once: the kernel's offset of a
+    // script lettering ran past the CAD worker's time limit (Facebook group, 01.12.2026).
+    const textHole = clearance > 0.0001 ? textOffsetAsFill(cloneWorkplaneShapeTreeWithFreshIds(part, "cutout"), clearance, false, "round") : null;
+    const hole = textHole
+      ? withHoleMode(textHole, true)
+      : clearance > 0.0001
       ? await offsetShape(part, clearance, false, "round", true)
       : withHoleMode(cloneWorkplaneShapeTreeWithFreshIds(part, "cutout"), true);
     const result = await buildGroupedShapeOffThread([host, hole], workspaceSettingsRef.current.booleanTriangleLimit, geometryAbortRef.current?.signal);
@@ -9450,7 +9456,10 @@ export function LayerlingEditor({
         setCutOutTool(null);
       })
       .catch((error: unknown) => {
-        const message = error instanceof Error ? localizedError(error.message) : String(error);
+        // Growing the part in the kernel that does not finish said only that the worker was restarted.
+        const message = error instanceof Error
+          ? (error.message.includes("Timed out waiting for the CAD worker") ? t("cutOut.errorTooSlow") : localizedError(error.message))
+          : String(error);
         setCutOutTool((current) => current ? { ...current, busy: false, error: message } : current);
       });
   }, [commitShapes, cutOutShape, cutOutTool]);

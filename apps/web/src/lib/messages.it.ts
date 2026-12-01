@@ -1530,6 +1530,7 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "cutOut.cutter": "Forma di taglio",
   "cutOut.pieceName": "{name} – pezzo",
   "cutOut.noPiece": "La forma di taglio non entra nel corpo, quindi non c'è nessun pezzo da conservare",
+  "cutOut.errorTooSlow": "Ingrandire il pezzo del gioco ha richiesto troppo tempo ed è stato interrotto; non è cambiato nulla. Prova con gioco 0 o con un pezzo più semplice.",
   "status.cutOutSelectTwo": "Seleziona due solidi per ritagliare uno dall'altro.",
   "status.cutOutDone": "Ritagliato {part} da {host}",
   "status.cutOutDoneClearance": "Ritagliato {part} da {host} con un gioco di {size} mm",

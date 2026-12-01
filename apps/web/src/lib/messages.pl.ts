@@ -1416,6 +1416,7 @@ export const MESSAGES_PL: Partial<Record<MessageKey, string>> = {
   "cutOut.cutter": "Kształt tnący",
   "cutOut.pieceName": "{name} – kawałek",
   "cutOut.noPiece": "Kształt tnący nie sięga do bryły, więc nie ma kawałka do zachowania",
+  "cutOut.errorTooSlow": "Powiększanie części o luz trwało zbyt długo i zostało przerwane; nic się nie zmieniło. Spróbuj luzu 0 lub prostszej części.",
   "status.cutOutSelectTwo": "Zaznacz dwie bryły, aby wyciąć jedną z drugiej",
   "status.cutOutDone": "Wycięto {part} z {host}",
   "status.cutOutDoneClearance": "Wycięto {part} z {host} z luzem {size} mm",

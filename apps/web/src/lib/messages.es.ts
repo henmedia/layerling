@@ -1540,6 +1540,7 @@ export const MESSAGES_ES: Partial<Record<MessageKey, string>> = {
   "cutOut.cutter": "Forma de corte",
   "cutOut.pieceName": "{name} – pieza",
   "cutOut.noPiece": "La forma de corte no llega al cuerpo, así que no hay ninguna pieza que conservar",
+  "cutOut.errorTooSlow": "Agrandar la pieza con la holgura tardó demasiado y se detuvo; no ha cambiado nada. Prueba con holgura 0 o con una pieza más sencilla.",
   "status.cutOutSelectTwo": "Selecciona dos sólidos para recortar uno del otro",
   "status.cutOutDone": "Se ha recortado {part} de {host}",
   "status.cutOutDoneClearance": "Se ha recortado {part} de {host} con {size} mm de holgura",

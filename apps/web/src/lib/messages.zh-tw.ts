@@ -1417,6 +1417,7 @@ export const MESSAGES_ZH_TW: Partial<Record<MessageKey, string>> = {
   "cutOut.cutter": "切割形狀",
   "cutOut.pieceName": "{name} – 切塊",
   "cutOut.noPiece": "切割形狀沒有伸入實體，因此沒有可保留的部分",
+  "cutOut.errorTooSlow": "按間隙放大零件耗時過長，已停止；沒有任何變更。請嘗試間隙 0，或使用更簡單的零件。",
   "status.cutOutSelectTwo": "請選取兩個實體，從一個中挖出另一個",
   "status.cutOutDone": "已從 {host} 中挖出 {part}",
   "status.cutOutDoneClearance": "已從 {host} 中挖出 {part}，間隙 {size} mm",

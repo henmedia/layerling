@@ -1460,6 +1460,7 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "cutOut.cutter": "Schneidform",
   "cutOut.pieceName": "{name} – Stück",
   "cutOut.noPiece": "Die Schneidform reicht nicht in den Körper hinein, es gibt also kein Stück zu behalten",
+  "cutOut.errorTooSlow": "Das Vergrößern des Teils um das Spiel hat zu lange gedauert und wurde abgebrochen; nichts wurde geändert. Versuche Spiel 0 oder ein einfacheres Teil.",
   "status.cutOutSelectTwo": "Wähle zwei Körper, um einen aus dem anderen auszuschneiden",
   "status.cutOutDone": "{part} aus {host} ausgeschnitten",
   "status.cutOutDoneClearance": "{part} aus {host} mit {size} mm Spiel ausgeschnitten",

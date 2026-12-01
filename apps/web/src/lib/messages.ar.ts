@@ -1537,6 +1537,7 @@ export const MESSAGES_AR: Partial<Record<MessageKey, string>> = {
   "cutOut.cutter": "شكل القطع",
   "cutOut.pieceName": "{name} – قطعة",
   "cutOut.noPiece": "شكل القطع لا يصل إلى داخل الجسم، لذلك لا توجد قطعة للاحتفاظ بها",
+  "cutOut.errorTooSlow": "استغرق تكبير الجزء بمقدار الخلوص وقتًا طويلًا جدًا فتم إيقافه؛ لم يتغير شيء. جرّب خلوصًا قدره 0 أو جزءًا أبسط.",
   "status.cutOutSelectTwo": "حدّد جسمين صلبين لقطع أحدهما من الآخر",
   "status.cutOutDone": "قُطع {part} من {host}",
   "status.cutOutDoneClearance": "قُطع {part} من {host} بخلوص {size} مم",

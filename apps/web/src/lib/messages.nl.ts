@@ -1460,6 +1460,7 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "cutOut.cutter": "Snijvorm",
   "cutOut.pieceName": "{name} – stuk",
   "cutOut.noPiece": "De snijvorm reikt niet in het lichaam, dus er is geen stuk om te houden",
+  "cutOut.errorTooSlow": "Het onderdeel vergroten met de speling duurde te lang en is gestopt; er is niets veranderd. Probeer speling 0 of een eenvoudiger onderdeel.",
   "status.cutOutSelectTwo": "Selecteer twee lichamen om het ene uit het andere te snijden",
   "status.cutOutDone": "{part} uit {host} gesneden",
   "status.cutOutDoneClearance": "{part} uit {host} gesneden met {size} mm speling",
