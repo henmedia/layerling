@@ -236,6 +236,7 @@ export const MESSAGES_HE: Partial<Record<MessageKey, string>> = {
   "dashboard.emptyTitle": "אין עדיין עיצובים",
   "dashboard.emptyHint": "עיצוב תלת-ממדי חדש יופיע כאן.",
   "welcome.teaserTitle": "ברוכים הבאים ל-layerling",
+  "dashboard.searchEmptyHint": "אין עיצוב או תיקייה שמתאימים לחיפוש.",
   "welcome.teaserHint": "מדריך קצר, במיוחד למי שעובר מ-Tinkercad",
   "welcome.lead": "layerling הוא CAD להדפסת תלת-ממד, ישר בדפדפן - קל לשימוש כמו Tinkercad, אבל צעד לכיוון Fusion 360. חינם, בלי חשבון, בלי התקנה - ומה שבונים נשאר במחשב הזה (או, באירוח עצמי, בשרת שלך).",
   "welcome.switchTitle": "מכירים את Tinkercad?",

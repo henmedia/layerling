@@ -162,6 +162,7 @@ export const MESSAGES_PT_PT: Partial<Record<MessageKey, string>> = {
   "dashboard.emptyTitle": "Ainda não existem projetos",
   "dashboard.emptyHint": "Cria um projeto 3D e este aparecerá aqui.",
   "welcome.teaserTitle": "Bem-vindo ao layerling",
+  "dashboard.searchEmptyHint": "Nenhum projeto nem pasta corresponde à tua pesquisa.",
   "welcome.teaserHint": "Um breve guia, especialmente para quem vem do Tinkercad",
   "welcome.lead": "O layerling é uma ferramenta CAD para impressão 3D, diretamente no teu navegador. Tão simples de usar como o Tinkercad, mas um passo em direção ao Fusion 360. Gratuito, sem conta e sem instalação. Tudo o que criares fica neste computador.",
   "welcome.switchTitle": "Conheces o Tinkercad?",

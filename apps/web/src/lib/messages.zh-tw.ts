@@ -230,6 +230,7 @@ export const MESSAGES_ZH_TW: Partial<Record<MessageKey, string>> = {
   "dashboard.emptyTitle": "還沒有設計",
   "dashboard.emptyHint": "建立一個 3D 設計，它就會顯示在這裡。",
   "welcome.teaserTitle": "歡迎使用 layerling",
+  "dashboard.searchEmptyHint": "沒有符合搜尋內容的設計或資料夾。",
   "welcome.teaserHint": "一份簡短指南，特別適合從 Tinkercad 轉換過來的人",
   "welcome.lead": "layerling 是直接在瀏覽器中進行 3D 列印的 CAD——和 Tinkercad 一樣易用，同時邁向 Fusion 360。免費、不需帳號、不需安裝——你建立的內容都留在這台電腦上（如果你自行架設，則留在你自己的伺服器上）。",
   "welcome.switchTitle": "熟悉 Tinkercad 嗎？",

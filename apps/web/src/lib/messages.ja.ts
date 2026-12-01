@@ -232,6 +232,7 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "dashboard.emptyTitle": "デザインはまだありません",
   "dashboard.emptyHint": "3Dデザインを作成すると、ここに表示されます。",
   "welcome.teaserTitle": "layerlingへようこそ",
+  "dashboard.searchEmptyHint": "検索に一致するデザインやフォルダはありません。",
   "welcome.teaserHint": "短いガイド。特にTinkercadから乗り換える方へ",
   "welcome.lead": "layerlingは、ブラウザーで動く3Dプリントのための3D CADです。Tinkercadと同じくらい使いやすく、Fusion 360へ一歩近づいたもの。無料、アカウント不要、インストール不要。作ったものはこのコンピューターに残ります。",
   "welcome.switchTitle": "Tinkercadをご存じですか？",

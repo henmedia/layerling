@@ -9,6 +9,7 @@ code still carries it - so a lower number further down is older, not newer.
 ### Start page
 
 - **The search finds designs by their description (Discussion #2278):** The search on the start page looks through the descriptions as well as the names, in this browser and in a server folder (`store.php` and the Node server alike). Words written into a description work as tags: "coaster, drinks" there finds the design by "coaster".
+- **The search can be emptied with one click (Discussion #2300):** An X at the end of the search field on the start page empties it, and so does Escape in the field. A search that finds nothing in this browser now says **Nothing found** instead of **No designs yet**, which read as if the designs were gone.
 
 ### Fixes
 

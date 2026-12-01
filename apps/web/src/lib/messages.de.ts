@@ -229,6 +229,7 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "dashboard.emptyTitle": "Noch keine Entwürfe",
   "dashboard.emptyHint": "Lege einen 3D-Entwurf an, dann erscheint er hier.",
   "welcome.teaserTitle": "Willkommen bei layerling",
+  "dashboard.searchEmptyHint": "Kein Entwurf und kein Ordner passt zu deiner Suche.",
   "welcome.teaserHint": "Kurzanleitung, besonders für Umsteiger von Tinkercad",
   "welcome.lead": "layerling ist 3D-CAD für den 3D-Druck, direkt im Browser - so leicht zu bedienen wie Tinkercad, aber ein Stück Richtung Fusion 360. Kostenlos, ohne Konto und ohne Installation - und was du baust, bleibt auf diesem Rechner (oder, wenn du es selbst betreibst, auf deinem eigenen Server).",
   "welcome.switchTitle": "Du kennst Tinkercad?",

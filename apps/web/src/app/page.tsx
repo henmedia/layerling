@@ -4202,6 +4202,7 @@ function Dashboard({
       });
     };
     walk(null, 0);
+  const searchInputRef = useRef<HTMLInputElement | null>(null);
     return rows;
   })();
 
@@ -4364,7 +4365,33 @@ function Dashboard({
         </a>
         <div className="dashboard-search">
           <Search size={18} strokeWidth={2.4} />
-          <input value={query} onChange={(event) => onQueryChange(event.currentTarget.value)} placeholder={t("dashboard.searchPlaceholder")} aria-label={t("dashboard.searchLabel")} />
+          <input
+            ref={searchInputRef}
+            value={query}
+            onChange={(event) => onQueryChange(event.currentTarget.value)}
+            onKeyDown={(event) => {
+              // Escape empties the field (Discussion #2300); while an input method composes, it belongs to that.
+              if (event.key !== "Escape" || !query || event.nativeEvent.isComposing) return;
+              event.preventDefault();
+              onQueryChange("");
+            }}
+            placeholder={t("dashboard.searchPlaceholder")}
+            aria-label={t("dashboard.searchLabel")}
+          />
+          {query ? (
+            <button
+              className="dashboard-search-clear"
+              type="button"
+              aria-label={t("library.clearSearch")}
+              title={t("library.clearSearch")}
+              onClick={() => {
+                onQueryChange("");
+                searchInputRef.current?.focus();
+              }}
+            >
+              <X size={16} strokeWidth={2.4} />
+            </button>
+          ) : null}
         </div>
         <div className="dashboard-topbar-actions">
           <ThemeSwitch />
@@ -5251,8 +5278,9 @@ function Dashboard({
                 </div>
               ) : (
                 <div className="project-empty">
-                  <strong>{t("dashboard.emptyTitle")}</strong>
-                  <span>{t("dashboard.emptyHint")}</span>
+                  {/* A search that finds nothing must not read as if the designs were gone (Discussion #2300). */}
+                  <strong>{t(localSearch ? "shared.searchEmptyTitle" : "dashboard.emptyTitle")}</strong>
+                  <span>{t(localSearch ? "dashboard.searchEmptyHint" : "dashboard.emptyHint")}</span>
                 </div>
               )}
               {openFolderId && !localSearch && projects.length === 0 && visibleFolders.length === 0 ? (

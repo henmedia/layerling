@@ -835,9 +835,9 @@ button {
   top: 0;
   z-index: 8;
   display: grid;
-  /* The brand track is never squeezed below its content: the search field
-     gives up width first, so the lockup cannot be clipped. */
-  grid-template-columns: minmax(max-content, 1fr) minmax(280px, 620px) minmax(0, 1fr);
+  /* Neither the brand nor the switches are squeezed below their content: the search field
+     gives up width first, so the lockup cannot be clipped and the switches never lie over the field. */
+  grid-template-columns: minmax(max-content, 1fr) minmax(280px, 620px) minmax(max-content, 1fr);
   gap: 28px;
   align-items: center;
   width: 100%;
@@ -946,6 +946,27 @@ button {
   color: #563e24;
   background: transparent;
   font-size: 14px;
+}
+
+/* The X that empties the search, at the end of the field. */
+.dashboard-search-clear {
+  display: grid;
+  flex: 0 0 auto;
+  width: 28px;
+  height: 28px;
+  margin-inline-end: -6px;
+  padding: 0;
+  place-items: center;
+  border: 0;
+  border-radius: 6px;
+  color: inherit;
+  background: transparent;
+  cursor: pointer;
+}
+
+.dashboard-search-clear:hover,
+.dashboard-search-clear:focus-visible {
+  background: rgba(138, 116, 96, 0.18);
 }
 
 .dashboard-action-tile,

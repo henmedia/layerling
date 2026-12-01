@@ -230,6 +230,7 @@ export const MESSAGES_EN = {
   "dashboard.emptyTitle": "No designs yet",
   "dashboard.emptyHint": "Create a 3D design and it will appear here.",
   "welcome.teaserTitle": "Welcome to layerling",
+  "dashboard.searchEmptyHint": "No design and no folder matches your search.",
   "welcome.teaserHint": "A short guide, especially for people switching from Tinkercad",
   "welcome.lead": "layerling is CAD for 3D printing, right in your browser - as easy to use as Tinkercad, but a step towards Fusion 360. Free, no account, no installation - and what you build stays on this computer (or, if you host it yourself, on your own server).",
   "welcome.switchTitle": "Know Tinkercad?",

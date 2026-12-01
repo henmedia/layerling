@@ -214,6 +214,7 @@ export const MESSAGES_SL: Partial<Record<MessageKey, string>> = {
   "dashboard.emptyTitle": "Še ni projektov",
   "dashboard.emptyHint": "Ustvari 3D projekt in prikazal se bo tukaj.",
   "welcome.teaserTitle": "Dobrodošli v programu layerling",
+  "dashboard.searchEmptyHint": "Nobena zasnova in nobena mapa ne ustreza iskanju.",
   "welcome.teaserHint": "Kratek vodnik, posebej za uporabnike programa Tinkercad",
   "welcome.lead": "layerling je CAD za 3D tisk, kar v brskalniku – prav tako enostaven kot Tinkercad, a korak proti programu Fusion 360. Brezplačen, brez računa, brez namestitve – in vse, kar zgradiš, ostane v tem računalniku (ali, če ga gostiš sam, na tvojem strežniku).",
   "welcome.switchTitle": "Poznaš Tinkercad?",

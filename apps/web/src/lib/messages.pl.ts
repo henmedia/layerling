@@ -236,6 +236,7 @@ export const MESSAGES_PL: Partial<Record<MessageKey, string>> = {
   "dashboard.emptyTitle": "Nie ma jeszcze projektów",
   "dashboard.emptyHint": "Utwórz projekt 3D, a pojawi się tutaj.",
   "welcome.teaserTitle": "Witaj w layerling",
+  "dashboard.searchEmptyHint": "Żaden projekt ani folder nie pasuje do wyszukiwania.",
   "welcome.teaserHint": "Krótki przewodnik, szczególnie dla osób przechodzących z Tinkercada",
   "welcome.lead": "layerling to CAD do druku 3D, prosto w przeglądarce. Tak łatwy jak Tinkercad, ale o krok bliżej Fusion 360. Za darmo, bez konta i bez instalacji, a to, co zbudujesz, zostaje na tym komputerze (albo, jeśli hostujesz go sam, na Twoim serwerze).",
   "welcome.switchTitle": "Znasz Tinkercada?",

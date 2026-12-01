@@ -224,6 +224,7 @@ export const MESSAGES_FR: Partial<Record<MessageKey, string>> = {
   "dashboard.emptyTitle": "Aucun design pour l'instant",
   "dashboard.emptyHint": "Créez un design 3D et il apparaîtra ici.",
   "welcome.teaserTitle": "Bienvenue chez Layerling",
+  "dashboard.searchEmptyHint": "Aucun design ni dossier ne correspond à votre recherche.",
   "welcome.teaserHint": "Un petit guide, spécialement pour les personnes qui quittent Tinkercad",
   "welcome.lead": "layerling est une CAO pour l'impression 3D, directement dans votre navigateur - aussi simple à utiliser que Tinkercad, mais un pas vers Fusion 360. Gratuit, sans compte, sans installation - et ce que vous construisez reste sur cet ordinateur (ou, si vous l'hébergez vous-même, sur votre propre serveur).",
   "welcome.switchTitle": "Vous connaissez Tinkercad ?",

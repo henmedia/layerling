@@ -225,6 +225,7 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "dashboard.emptyTitle": "Inga designer ännu",
   "dashboard.emptyHint": "Skapa en 3D-design så visas den här.",
   "welcome.teaserTitle": "Välkommen till layerling",
+  "dashboard.searchEmptyHint": "Ingen design och ingen mapp matchar din sökning.",
   "welcome.teaserHint": "En kort guide, särskilt för dig som byter från Tinkercad",
   "welcome.lead": "layerling är CAD för 3D-utskrift, direkt i webbläsaren – lika enkelt att använda som Tinkercad, men ett steg mot Fusion 360. Gratis, utan konto och utan installation – och det du bygger stannar på den här datorn (eller på din egen server om du driftar det själv).",
   "welcome.switchTitle": "Känner du till Tinkercad?",

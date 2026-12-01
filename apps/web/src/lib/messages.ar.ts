@@ -238,6 +238,7 @@ export const MESSAGES_AR: Partial<Record<MessageKey, string>> = {
   "dashboard.emptyTitle": "لا توجد تصاميم بعد",
   "dashboard.emptyHint": "أنشئ تصميمًا ثلاثي الأبعاد وسيظهر هنا.",
   "welcome.teaserTitle": "مرحبًا بك في layerling",
+  "dashboard.searchEmptyHint": "لا يوجد تصميم ولا مجلد يطابق بحثك.",
   "welcome.teaserHint": "دليل قصير، خاصةً للأشخاص المنتقلين من Tinkercad",
   "welcome.lead": "layerling هو برنامج CAD للطباعة ثلاثية الأبعاد في متصفحك مباشرة - بنفس سهولة Tinkercad ولكن كخطوة نحو Fusion 360. مجاني، بدون حساب، بدون تثبيت - وما تبنيه يبقى على هذا الكمبيوتر (أو على خادمك الخاص إن استضفته بنفسك).",
   "welcome.switchTitle": "تعرف Tinkercad؟",

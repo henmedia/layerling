@@ -137,6 +137,7 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "dashboard.emptyTitle": "Még nincs terv",
   "dashboard.emptyHint": "Hozz létre egy 3D tervet, és itt fog megjelenni.",
   "welcome.teaserTitle": "Üdv a layerlingben",
+  "dashboard.searchEmptyHint": "Egyetlen terv és mappa sem felel meg a keresésnek.",
   "welcome.teaserHint": "Rövid útmutató, főleg azoknak, akik a Tinkercadről váltanak",
   "welcome.lead": "A layerling CAD 3D nyomtatáshoz, közvetlenül a böngésződben – olyan könnyen használható, mint a Tinkercad, de egy lépéssel közelebb a Fusion 360-hoz. Ingyenes, nem kell hozzá fiók, sem telepítés – és amit építesz, ezen a gépen marad.",
   "welcome.switchTitle": "Ismered a Tinkercadet?",
