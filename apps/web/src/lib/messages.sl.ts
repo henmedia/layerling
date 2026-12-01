@@ -2907,6 +2907,7 @@ export const MESSAGES_SL: Partial<Record<MessageKey, string>> = {
   "prop.gridfinityPuzzleFit": "Tesnost sestavljanke",
   "gridfinity.puzzleFitHint": "Kako tesno sedijo jezički sestavljanke v svojih ležiščih, od 0, ohlapno, do 1, tesno (tesnost GridFlock). Zmanjšajte jo, če delov ni mogoče stisniti skupaj.",
   "gridfinity.clipNotchesHint": "Zareze za sponke: na sredini vsake celice ob strani brez pasu ali s polovičnimi celicami, ki segajo do nje, je rob v širini 10 mm znižan na nizko steno, kot pri podstavkih Gridfinity Extended s sponkami. Dva podstavka drug ob drugem se spojita tako, da se sponka od zgoraj pritisne čez obe steni.",
+  "gridfinity.clipNotchesNone": "Zarez za sponke še ni: vsaka stran tega podstavka ima pas, dobi pa jih le stran brez njega. Ko je tvoj tiskalnik izbran v nastavitvah, Razdeli za tiskalnik razreže podstavek, večji od njegove plošče, na kose z zarezami na stikih. Če naj se stran spoji z drugim podstavkom, nastavi njen pas na 0. Ali pa ohrani velikost podstavka in prestavi pas na nasprotno stran, na primer z gumbom »{button}« nižje.",
   "prop.gridfinityClipCount": "Sponke",
   "gridfinity.clipCountHint": "Koliko sponk leži pred podstavkom, pripravljenih za tisk. Ena sponka spoji dva podstavka pri enem paru zarez. Ob spremembi števila se razporedijo na novo; podstavek ostane enak.",
   "inspector.gridfinityClips": "Dodaj sponke",

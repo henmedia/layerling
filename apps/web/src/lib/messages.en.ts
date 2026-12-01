@@ -4213,6 +4213,7 @@ export const MESSAGES_EN = {
   "prop.gridfinityPuzzleFit": "Puzzle fit",
   "gridfinity.puzzleFitHint": "How tightly the puzzle tabs sit in their sockets, from 0, loose, to 1, tight (GridFlock's fit). Lower it if the pieces will not press together.",
   "gridfinity.clipNotchesHint": "Clip notches: at the middle of each cell along a side without padding, or whose half cells reach it, the rim is cut down to a low wall, 10 mm wide, as on Gridfinity Extended baseplates with wall clips. Two plates side by side are joined by pressing a clip over the two walls from above.",
+  "gridfinity.clipNotchesNone": "No clip notches yet: every side of this plate has padding, and only a side without it gets them. With your printer chosen in the workspace settings, Split to fit the printer cuts a plate larger than its bed into pieces with notches where they meet. To join a side to another plate instead, set its padding to 0. Or keep the plate's size and put the padding on the opposite side, for example with \"{button}\" further down.",
   "prop.gridfinityClipCount": "Clips",
   "gridfinity.clipCountHint": "How many clips lie in front of the plate, ready to print. One clip joins two plates at one pair of notches. Changing the number lays them out anew; the plate stays the same.",
   "inspector.gridfinityClips": "Add clips",

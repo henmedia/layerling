@@ -3564,6 +3564,7 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "prop.gridfinityPuzzleFit": "Puzzle illeszkedése",
   "gridfinity.puzzleFitHint": "Mennyire szorosan ülnek a puzzle fülei a fészkeikben, 0-tól, laza, 1-ig, szoros (a GridFlock illesztése). Csökkentsd, ha a darabok nem nyomhatók össze.",
   "gridfinity.clipNotchesHint": "Kapocsbevágások: minden cella közepén, a szegélysáv nélküli oldalak és azon oldalak mentén, ameddig a félcellák kiérnek, a perem 10 mm szélességben alacsony falig van levágva, ahogy a Gridfinity Extended kapcsos alapkeretein. Két egymás melletti keretet úgy lehet összekötni, hogy felülről egy kapcsot nyomunk a két falra.",
+  "gridfinity.clipNotchesNone": "Még nincsenek kapocsbevágások: a keret minden oldalán van szegélysáv, és csak a szegélysáv nélküli oldal kap bevágást. Ha a beállításokban kiválasztottad a nyomtatódat, a Felosztás a nyomtatóhoz a tárgyasztalnál nagyobb keretet darabokra vágja, bevágásokkal ott, ahol találkoznak. Ha egy oldalt inkább másik kerethez illesztenél, állítsd a szegélysávját 0-ra. Vagy tartsd meg a keret méretét, és tedd a szegélysávot a szemközti oldalra, például lejjebb a „{button}” gombbal.",
   "prop.gridfinityClipCount": "Kapcsok",
   "gridfinity.clipCountHint": "Hány kapocs van a keret előtt, nyomtatásra készen. Egy kapocs két keretet köt össze egy bevágáspárnál. A szám módosítása újra kihelyezi őket; a keret változatlan marad.",
   "inspector.gridfinityClips": "Kapcsok hozzáadása",

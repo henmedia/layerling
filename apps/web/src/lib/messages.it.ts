@@ -4277,6 +4277,7 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "prop.gridfinityPuzzleFit": "Accoppiamento del puzzle",
   "gridfinity.puzzleFitHint": "Quanto strette stanno le linguette del puzzle nelle loro sedi, da 0, lasco, a 1, stretto (l'accoppiamento di GridFlock). Abbassalo se i pezzi non si premono insieme.",
   "gridfinity.clipNotchesHint": "Tacche per clip: al centro di ogni cella lungo un lato senza fascia, o raggiunto dalle sue mezze celle, il bordo è ribassato fino a una parete bassa, larga 10 mm, come nelle piastre Gridfinity Extended con clip. Due piastre affiancate si uniscono premendo una clip dall'alto sulle due pareti.",
+  "gridfinity.clipNotchesNone": "Ancora nessuna tacca per clip: ogni lato di questa piastra ha una fascia, e solo un lato senza fascia le riceve. Con la stampante selezionata nelle impostazioni, Dividi per la stampante taglia una piastra più grande del piano in pezzi con le tacche dove si uniscono. Per unire invece un lato a un'altra piastra, imposta la sua fascia a 0. Oppure mantieni la dimensione della piastra e sposta la fascia sul lato opposto, per esempio con «{button}» più in basso.",
   "prop.gridfinityClipCount": "Clip",
   "gridfinity.clipCountHint": "Quante clip ci sono davanti alla piastra, pronte per la stampa. Una clip unisce due piastre a una coppia di tacche. Cambiando il numero vengono disposte di nuovo; la piastra resta com'è.",
   "inspector.gridfinityClips": "Aggiungi clip",

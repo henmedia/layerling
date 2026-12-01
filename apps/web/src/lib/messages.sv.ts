@@ -4284,6 +4284,7 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "prop.gridfinityPuzzleFit": "Pusselpassning",
   "gridfinity.puzzleFitHint": "Hur hårt pusselflikarna sitter i sina fästen, från 0, löst, till 1, hårt (GridFlocks passning). Sänk den om delarna inte går att trycka ihop.",
   "gridfinity.clipNotchesHint": "Clipsurtag: mitt på varje cell längs en sida utan utfyllnad eller med halva rutor som når ut till den är kanten nedskuren till en låg vägg, 10 mm bred, som på Gridfinity Extended-basplattor med väggclips. Två plattor sida vid sida fogas ihop genom att ett clips trycks ner över de två väggarna uppifrån.",
+  "gridfinity.clipNotchesNone": "Inga clipsurtag än: alla sidor av basplattan har utfyllnad, och bara en sida utan utfyllnad får dem. När din skrivare är vald i inställningarna delar Dela för skrivaren en basplatta som är större än byggplattan i delar med urtag där de möts. Ska en sida i stället fogas till en annan platta, sätt dess utfyllnad till 0. Eller behåll plattans storlek och lägg utfyllnaden på motsatt sida, till exempel med ”{button}” längre ned.",
   "prop.gridfinityClipCount": "Clips",
   "gridfinity.clipCountHint": "Hur många clips som ligger framför plattan, klara att skriva ut. Ett clips fogar ihop två plattor vid ett par urtag. När antalet ändras läggs de ut på nytt; plattan förblir som den är.",
   "inspector.gridfinityClips": "Lägg till clips",

@@ -3928,6 +3928,7 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "prop.gridfinityPuzzleFit": "Kesesuaian puzzle",
   "gridfinity.puzzleFitHint": "Seberapa ketat tab puzzle masuk ke soketnya, daripada 0 (longgar) hingga 1 (ketat), mengikut kesesuaian GridFlock. Kurangkan nilai jika kepingan tidak dapat ditekan bersama.",
   "gridfinity.clipNotchesHint": "Takuk klip: di tengah setiap sel sepanjang sisi tanpa padding atau dengan sel separuh yang sampai ke sisi itu, bibir direndahkan menjadi dinding rendah selebar 10 mm, seperti pada plat dasar Gridfinity Extended yang menggunakan klip dinding. Dua plat bersebelahan disambungkan dengan menekan klip dari atas pada kedua-dua dinding.",
+  "gridfinity.clipNotchesNone": "Belum ada takuk klip: setiap sisi plat ini mempunyai padding, dan hanya sisi tanpa padding mendapat takuk. Jika pencetak dipilih dalam tetapan, Pisahkan supaya muat pada pencetak memotong plat yang lebih besar daripada Platform kepada bahagian-bahagian dengan takuk di tempat ia bertemu. Untuk menyambung satu sisi kepada plat lain pula, tetapkan padding sisi itu kepada 0. Atau kekalkan saiz plat dan letakkan padding di sisi bertentangan, contohnya dengan “{button}” di bawah.",
   "prop.gridfinityClipCount": "Bilangan klip",
   "gridfinity.clipCountHint": "Bilangan klip yang diletakkan di hadapan plat, sedia untuk dicetak. Satu klip menyambungkan dua plat pada sepasang takuk. Mengubah bilangan akan menyusun semula klip; plat tidak berubah.",
   "inspector.gridfinityClips": "Tambah klip",

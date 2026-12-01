@@ -4292,6 +4292,7 @@ export const MESSAGES_ES: Partial<Record<MessageKey, string>> = {
   "prop.gridfinityPuzzleFit": "Ajuste del puzle",
   "gridfinity.puzzleFitHint": "Qué tan apretadas quedan las pestañas del puzle en sus huecos, de 0, suelto, a 1, apretado (el ajuste de GridFlock). Bájalo si las piezas no se presionan juntas.",
   "gridfinity.clipNotchesHint": "Muescas para clips: en el centro de cada celda a lo largo de un lado sin franja, o al que llegan sus medias celdas, el borde se rebaja hasta dejar una pared baja de 10 mm de ancho, como en las placas base de Gridfinity Extended con clips. Dos placas contiguas se unen presionando un clip desde arriba sobre las dos paredes.",
+  "gridfinity.clipNotchesNone": "Todavía no hay muescas para clips: todos los lados de esta placa tienen franja, y solo las recibe un lado sin ella. Si eliges tu impresora en los ajustes, Dividir para la impresora corta una placa más grande que su cama en piezas con muescas donde se unen. Para unir un lado a otra placa, pon su franja a 0. O conserva el tamaño de la placa y pasa la franja al lado opuesto, por ejemplo con «{button}» más abajo.",
   "prop.gridfinityClipCount": "Clips",
   "gridfinity.clipCountHint": "Cuántos clips hay delante de la placa, listos para imprimir. Un clip une dos placas en un par de muescas. Al cambiar el número se colocan de nuevo; la placa sigue igual.",
   "inspector.gridfinityClips": "Añadir clips",

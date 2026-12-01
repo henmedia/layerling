@@ -4213,6 +4213,7 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "prop.gridfinityPuzzleFit": "Puzzelpassing",
   "gridfinity.puzzleFitHint": "Hoe strak de puzzelnokken in hun uitsparingen zitten, van 0, los, tot 1, strak (de passing van GridFlock). Verlaag deze als de delen niet in elkaar te drukken zijn.",
   "gridfinity.clipNotchesHint": "Clipuitsparingen: in het midden van elke cel langs een zijde zonder opvulling of met halve cellen die tot die zijde reiken, is de rand over 10 mm breedte verlaagd tot een laag wandje, zoals bij Gridfinity Extended-draagplaten met wandclips. Twee platen naast elkaar worden verbonden door van boven een clip over de twee wandjes te drukken.",
+  "gridfinity.clipNotchesNone": "Nog geen clipuitsparingen: elke zijde van deze plaat heeft opvulling, en alleen een zijde zonder opvulling krijgt ze. Is je printer in de instellingen gekozen, dan snijdt Splitsen voor de printer een plaat die groter is dan het printbed in stukken met uitsparingen waar ze elkaar raken. Moet een zijde juist aan een andere plaat grenzen, zet de opvulling daar dan op 0. Of houd de maat van de plaat en zet de opvulling aan de tegenoverliggende zijde, bijvoorbeeld met “{button}” verderop.",
   "prop.gridfinityClipCount": "Clips",
   "gridfinity.clipCountHint": "Hoeveel clips er voor de plaat liggen, klaar om te printen. Eén clip verbindt twee platen bij één paar uitsparingen. Als het aantal verandert, worden ze opnieuw neergelegd; de plaat blijft zoals ze is.",
   "inspector.gridfinityClips": "Clips toevoegen",

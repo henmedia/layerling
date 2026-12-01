@@ -4275,6 +4275,7 @@ export const MESSAGES_CS: Record<MessageKey, string> = {
   "prop.gridfinityPuzzleFit": "Těsnost puzzle",
   "gridfinity.puzzleFitHint": "Jak těsně sedí výstupky puzzle ve svých zámcích, od 0, volně, po 1, těsně (těsnost GridFlocku). Snižte ji, pokud díly nejdou zatlačit k sobě.",
   "gridfinity.clipNotchesHint": "Výřezy pro spony: uprostřed každé buňky podél strany bez pruhu nebo s polovičními buňkami, které k ní sahají, je okraj v šířce 10 mm snížen na nízkou stěnu, jako u desek Gridfinity Extended se sponami. Dvě desky vedle sebe se spojí zatlačením spony shora přes obě stěny.",
+  "gridfinity.clipNotchesNone": "Zatím žádné výřezy pro spony: každá strana této desky má pruh a výřezy dostane jen strana bez něj. Když je v nastavení vybraná tiskárna, Rozdělit pro tiskárnu rozřeže desku větší než její podložka na díly s výřezy v místech spojů. Má-li strana navazovat na jinou desku, nastav její pruh na 0. Nebo zachovej velikost desky a přesuň pruh na protější stranu, například tlačítkem „{button}“ níže.",
   "prop.gridfinityClipCount": "Spony",
   "gridfinity.clipCountHint": "Kolik spon leží před deskou, připravených k tisku. Jedna spona spojí dvě desky u jedné dvojice výřezů. Změna počtu je rozloží znovu; deska zůstává stejná.",
   "inspector.gridfinityClips": "Přidat spony",

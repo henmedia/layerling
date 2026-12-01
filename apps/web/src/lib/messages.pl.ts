@@ -4166,6 +4166,7 @@ export const MESSAGES_PL: Partial<Record<MessageKey, string>> = {
   "prop.gridfinityPuzzleFit": "Dopasowanie układanki",
   "gridfinity.puzzleFitHint": "Jak ciasno występy układanki siedzą w swoich gniazdach, od 0, luźno, do 1, ciasno (dopasowanie w GridFlock). Obniż je, jeśli części nie dają się wcisnąć.",
   "gridfinity.clipNotchesHint": "Wycięcia na klipsy: pośrodku każdej komórki wzdłuż boku bez obrzeża albo z połówkami komórek sięgającymi do niego krawędź jest obniżona do niskiej ścianki na szerokości 10 mm, jak w podstawkach Gridfinity Extended z klipsami. Dwie podstawki obok siebie łączy się, wciskając od góry klips na obie ścianki.",
+  "gridfinity.clipNotchesNone": "Nie ma jeszcze wycięć na klipsy: każdy bok tej podstawki ma obrzeże, a dostaje je tylko bok bez obrzeża. Gdy drukarka jest wybrana w ustawieniach, Podziel pod drukarkę tnie podstawkę większą niż jej stół na części z wycięciami w miejscach styku. Aby połączyć bok z inną podstawką, ustaw jego obrzeże na 0. Możesz też zachować rozmiar podstawki i przenieść obrzeże na przeciwny bok, na przykład przyciskiem „{button}” poniżej.",
   "prop.gridfinityClipCount": "Klipsy",
   "gridfinity.clipCountHint": "Ile klipsów leży przed podstawką, gotowych do druku. Jeden klips łączy dwie podstawki przy jednej parze wycięć. Zmiana liczby układa je na nowo; podstawka pozostaje bez zmian.",
   "inspector.gridfinityClips": "Dodaj klipsy",

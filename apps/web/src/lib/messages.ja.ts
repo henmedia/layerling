@@ -3977,6 +3977,7 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "prop.gridfinityPuzzleFit": "パズルのはめ合い",
   "gridfinity.puzzleFitHint": "パズルの爪がソケットにどれだけきつく収まるか。0がゆるい、1がきつい（GridFlockのはめ合い）。ピース同士が押し込めないときは下げてください。",
   "gridfinity.clipNotchesHint": "クリップ用の切り欠き：余白のない辺や半分のマスが届く辺に沿った各マスの中央で、縁を幅10 mmにわたって低い壁まで切り下げます。Gridfinity Extended のクリップ付きベースプレートと同じ形です。並べた2枚のプレートは、2つの壁に上からクリップを押し込んでつなぎます。",
+  "gridfinity.clipNotchesNone": "クリップ用の切り欠きはまだありません：このプレートはすべての辺に余白があり、切り欠きは余白のない辺にだけ付きます。設定でプリンターを選ぶと、「プリンターに合わせて分割」でベッドより大きいプレートを、つなぎ目に切り欠きのあるピースに分けられます。辺をほかのプレートとつなぐ場合は、その辺の余白を0にします。プレートの大きさを変えずに、下の「{button}」などのボタンで余白を反対側に寄せることもできます。",
   "prop.gridfinityClipCount": "クリップの数",
   "gridfinity.clipCountHint": "プレートの手前に並べる、印刷用のクリップの数です。クリップ1個で、2枚のプレートを切り欠き1組のところでつなぎます。数を変えるとクリップを並べ直します。プレートは変わりません。",
   "inspector.gridfinityClips": "クリップを追加",
