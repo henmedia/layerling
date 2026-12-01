@@ -369,7 +369,7 @@ geometrie van het origineel. In je browser wordt de kopie een eigen ontwerp, met
 een eigen voorbeeldafbeelding, en het hoort bij niemand op de server.
 
 Een ontwerp dat op de server staat, slaat zichzelf daar weer op, vijf seconden na de laatste wijziging en wanneer je de
-editor verlaat. Miniaturen komen naast de bestanden in `.thumbnails`. Ontwerpen die alleen in je browser staan, blijven
+editor verlaat. Miniaturen komen naast de bestanden in `.thumbnails`, de beschrijvingen van de ontwerpen ook. Ontwerpen die alleen in je browser staan, blijven
 daar, onaangeroerd.
 
 Eigen vormen die op de server worden opgeslagen, komen in een map met de naam `Custom shapes` bovenaan de opslag, elk als

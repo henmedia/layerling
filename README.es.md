@@ -375,7 +375,7 @@ tu navegador, la copia se convierte en un diseño propio, con las mismas formas,
 y no pertenece a nadie en el servidor.
 
 Un diseño que vive en el servidor se guarda allí solo, cinco segundos después del último cambio y cuando sales del
-editor. Las miniaturas van junto a los archivos, en `.thumbnails`. Los diseños que solo están en tu navegador se quedan ahí, sin tocar.
+editor. Las miniaturas van junto a los archivos, en `.thumbnails`, igual que las descripciones de los diseños. Los diseños que solo están en tu navegador se quedan ahí, sin tocar.
 
 Las formas personalizadas guardadas en el servidor van a una carpeta llamada `Custom shapes` arriba del todo en el almacenamiento, cada una como un `.lyl` con su
 imagen. layerling la crea con la primera de esas formas; es una carpeta normal, así que aparece en la página de inicio y

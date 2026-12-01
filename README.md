@@ -381,7 +381,7 @@ and it belongs to nobody on the server.
 stays as it was, whatever you do in the copy.
 
 A design that lives on the server saves itself back there, five seconds after the last change and when you leave the
-editor. Thumbnails land beside the files in `.thumbnails`. Designs that are only in your browser stay there, untouched.
+editor. Thumbnails land beside the files in `.thumbnails`, and so do the designs' descriptions. Designs that are only in your browser stay there, untouched.
 
 Custom shapes saved to the server go into a folder named `Custom shapes` at the top of the store, one `.lyl` with its
 picture each. layerling creates it with the first such shape; it is an ordinary folder, so it shows on the start page and

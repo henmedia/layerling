@@ -388,7 +388,7 @@ einem eigenen Vorschaubild, und er gehört niemandem auf dem Server.
 es war, was du in der Kopie auch tust.
 
 Ein Entwurf, der auf dem Server liegt, sichert sich von selbst dorthin zurück – fünf Sekunden nach der letzten Änderung
-und beim Verlassen des Editors. Vorschaubilder landen daneben in `.thumbnails`. Was nur im Browser liegt, bleibt dort
+und beim Verlassen des Editors. Vorschaubilder landen daneben in `.thumbnails`, die Beschreibungen der Entwürfe auch. Was nur im Browser liegt, bleibt dort
 unberührt.
 
 Eigene Formen, die auf dem Server abgelegt werden, kommen in einen Ordner `Custom shapes` oben im Speicher, je eine

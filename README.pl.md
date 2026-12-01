@@ -381,7 +381,7 @@ i nie należy do nikogo na serwerze.
 zostaje taki, jaki był, cokolwiek zrobisz w kopii.
 
 Projekt, który żyje na serwerze, zapisuje się tam z powrotem sam, pięć sekund po ostatniej zmianie i gdy wychodzisz z
-edytora. Miniatury trafiają obok plików do `.thumbnails`. Projekty, które są tylko w Twojej przeglądarce, zostają tam nietknięte.
+edytora. Miniatury trafiają obok plików do `.thumbnails`, podobnie jak opisy projektów. Projekty, które są tylko w Twojej przeglądarce, zostają tam nietknięte.
 
 Własne kształty zapisane na serwerze trafiają do folderu o nazwie `Custom shapes` na górze magazynu, każdy jako jeden `.lyl` ze swoim
 obrazkiem. layerling tworzy go przy pierwszym takim kształcie. To zwykły folder, więc pokazuje się na stronie startowej, a

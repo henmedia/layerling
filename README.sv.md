@@ -352,7 +352,7 @@ Sökrutan längst upp söker i hela servermappen, inte bara i den du står i. Va
 
 **Duplicera** i en designs meny skapar en kopia av den. På servern kopieras själva filen, bredvid originalet och under ett ledigt namn, med bild och allt – ingenting packas om, så kopian bär med sig exakt originalets geometri. I din webbläsare blir kopian en egen design, med samma former, samma historik och en egen förhandsgranskningsbild, och den tillhör ingen på servern.
 
-En design som ligger på servern sparar sig själv tillbaka dit, fem sekunder efter den senaste ändringen och när du lämnar redigeraren. Miniatyrbilder hamnar bredvid filerna i `.thumbnails`. Designer som bara finns i din webbläsare stannar där, orörda.
+En design som ligger på servern sparar sig själv tillbaka dit, fem sekunder efter den senaste ändringen och när du lämnar redigeraren. Miniatyrbilder hamnar bredvid filerna i `.thumbnails`, och designernas beskrivningar också. Designer som bara finns i din webbläsare stannar där, orörda.
 
 Egna former som sparas på servern hamnar i en mapp vid namn `Custom shapes` överst i lagringen, en `.lyl` med sin bild var. layerling skapar den med den första sådana formen; den är en vanlig mapp, så den syns på startsidan och en form i den öppnas och sparas som vilken design som helst. Varken Node-rutten eller `store.php` behöver något extra för den.
 
