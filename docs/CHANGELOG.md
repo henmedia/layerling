@@ -14,7 +14,7 @@ code still carries it - so a lower number further down is older, not newer.
 
 ### Interface
 
-- **The selected choice stands out (Discussion #2304):** Choice buttons that are on were marked with a very pale yellow, as in Hollow under Open sides. In the light theme they now take the stronger orange of the selected row in the object list, with an orange frame (where the button has one) and darker lettering: Hollow, the quick choices of the edge tool, the paint eraser, the pattern and layer pickers, the picture buttons for gear and vase options, the printer play values, the section view's axis and flip buttons, the sketch's point and picture buttons, and the lit buttons of the object list and the history. The dark theme and Graphite keep their own marking. Requested by @HWKPARISTX.
+- **The selected choice stands out (Discussion #2304):** Choice buttons that are on were marked with a very pale yellow, as in Hollow under Open sides. In the light theme they now take the stronger orange of the selected row in the object list, with an orange frame (where the button has one) and darker lettering: Hollow, the quick choices of the edge tool, the paint eraser, the pattern and layer pickers, the picture buttons for gear and vase options, the printer play values, the section view's axis and flip buttons, the sketch's point and picture buttons, and the lit buttons of the object list and the history. Where the dark theme and Graphite have a marking of their own, it stays. Requested by @HWKPARISTX.
 
 ### Fixes
 

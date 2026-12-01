@@ -3352,7 +3352,8 @@ html[data-theme="dark"] .edge-modifier-footer .primary:hover:not(:disabled) {
   background: #d98021;
 }
 
-html[data-theme="dark"] .edge-modifier-quick-actions button.active {
+html[data-theme="dark"] .edge-modifier-quick-actions button.active,
+html[data-theme="dark"] .edge-modifier-quick-actions button.active:hover:not(:disabled) {
   color: #f3a452;
   background: #3a2c16;
   border-color: #b9741f;
@@ -16557,7 +16558,8 @@ html[data-theme="dark"] .gear-type-options button:hover:not(:disabled) {
   border-color: #81684f;
 }
 
-html[data-theme="dark"] .gear-type-options button.selected {
+html[data-theme="dark"] .gear-type-options button.selected,
+html[data-theme="dark"] .gear-type-options button.selected:hover:not(:disabled) {
   color: #ee9538;
   background: #322313;
   border-color: #cc8031;

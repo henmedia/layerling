@@ -1219,7 +1219,8 @@ html[data-theme="dark"]:where([data-palette="graphite"]) .edge-modifier-footer .
   background: #d98021;
 }
 
-html[data-theme="dark"]:where([data-palette="graphite"]) .edge-modifier-quick-actions button.active {
+html[data-theme="dark"]:where([data-palette="graphite"]) .edge-modifier-quick-actions button.active,
+html[data-theme="dark"]:where([data-palette="graphite"]) .edge-modifier-quick-actions button.active:hover:not(:disabled) {
   color: #f3a452;
   background: #2d2d2d;
   border-color: #b9741f;
@@ -7334,7 +7335,8 @@ html[data-theme="dark"]:where([data-palette="graphite"]) .gear-type-options butt
   border-color: #5c5c5c;
 }
 
-html[data-theme="dark"]:where([data-palette="graphite"]) .gear-type-options button.selected {
+html[data-theme="dark"]:where([data-palette="graphite"]) .gear-type-options button.selected,
+html[data-theme="dark"]:where([data-palette="graphite"]) .gear-type-options button.selected:hover:not(:disabled) {
   color: #ee9538;
   background: #282828;
   border-color: #cc8031;
