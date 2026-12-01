@@ -6210,6 +6210,8 @@ export const MESSAGES_FR: Partial<Record<MessageKey, string>> = {
   "split.dovetailTurn": "Direction",
   "split.dovetailAutoTurn": "Direction automatique",
   "split.dovetailAutoTurnHint": "Vers le haut sur une face de coupe debout, pour imprimer sans supports ; sur une face couchée, dans la longueur là où elles tiennent, sinon en travers.",
+  "split.dovetailChamfers": "Extrémités chanfreinées",
+  "split.dovetailChamfersHint": "Les extrémités du tenon et l'entrée de la rainure reçoivent un petit chanfrein, pour qu'ils se trouvent quand vous faites glisser les moitiés l'une dans l'autre. Désactivé, ils se rencontrent d'équerre et l'assemblage se termine à fleur, comme une queue d'aronde en bois.",
   "split.connectorsFinding": "Recherche de place sur la face de coupe …",
   "split.connectorsFitOne": "Place pour {count} sur la face de coupe.",
   "split.connectorsFitMany": "Place pour {count} sur {faces} faces de coupe.",

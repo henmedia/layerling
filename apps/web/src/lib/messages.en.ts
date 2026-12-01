@@ -6232,6 +6232,8 @@ export const MESSAGES_EN = {
   "split.dovetailTurn": "Direction",
   "split.dovetailAutoTurn": "Automatic direction",
   "split.dovetailAutoTurnHint": "Up a standing cut face, so they print without supports; on a lying one lengthwise where they fit, across where they don't.",
+  "split.dovetailChamfers": "Chamfered ends",
+  "split.dovetailChamfersHint": "The tongue's ends and the groove's mouth get a small chamfer, so they find each other as you slide the halves together. Switched off, they meet square and the joint ends flush, as a dovetail in wood.",
   "split.connectorsFinding": "Looking for room on the cut face …",
   "split.connectorsFitOne": "Room for {count} on the cut face.",
   "split.connectorsFitMany": "Room for {count} on {faces} cut faces.",

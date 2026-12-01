@@ -170,6 +170,11 @@ describe("the Split panel's connectors", () => {
     expect(auto.checked).toBe(true);
     act(() => auto.click());
     expect(changes).toContainEqual({ dovetailAutoTurn: false });
+    // The chamfers on to begin with; off, the joint ends flush (Discussion #2258).
+    const chamfers = [...panel.querySelectorAll<HTMLLabelElement>(".split-panel label.edge-modifier-check")].find((label) => label.textContent === "Chamfered ends")!.querySelector("input")!;
+    expect(chamfers.checked).toBe(true);
+    act(() => chamfers.click());
+    expect(changes).toContainEqual({ dovetailChamfers: false });
     act(() => root?.unmount());
     const own = mount({ kind: "dovetail", dovetailAutoTurn: false }, done({ placed: 1, faces: 2, tooSmall: 1 }));
     expect(fieldLabels(own.panel)).toEqual(["Per cut face (0 = automatic)", "Width at the cut face", "Depth into the other half", "Flank angle", "Direction", "Clearance per side"]);

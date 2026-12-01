@@ -6215,6 +6215,8 @@ export const MESSAGES_ZH_CN: Partial<Record<MessageKey, string>> = {
   "split.dovetailTurn": "方向",
   "split.dovetailAutoTurn": "自动方向",
   "split.dovetailAutoTurnHint": "竖立的切面上沿切面向上，无需支撑即可打印；平躺的切面上放得下时沿长边方向，放不下时横跨切面。",
+  "split.dovetailChamfers": "端部倒角",
+  "split.dovetailChamfersHint": "榫舌两端和槽口带一个小倒角，推合两半时更容易对准。关闭后两者直角相接，接合处像木工燕尾榫一样平齐。",
   "split.connectorsFinding": "正在切面上寻找位置…",
   "split.connectorsFitOne": "切面上可放 {count} 个。",
   "split.connectorsFitMany": "{faces} 个切面上共可放 {count} 个。",

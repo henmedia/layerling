@@ -970,6 +970,8 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "split.dovetailTurn": "Irány",
   "split.dovetailAutoTurn": "Automatikus irány",
   "split.dovetailAutoTurnHint": "Felfelé az álló vágott lapon, így támasz nélkül nyomtathatók; fekvőn hosszában, ahol elférnek, máshol keresztben.",
+  "split.dovetailChamfers": "Letört végek",
+  "split.dovetailChamfersHint": "A csap végei és a horony szája kis letörést kapnak, hogy összecsúsztatáskor egymásra találjanak. Kikapcsolva derékszögben találkoznak, és a kötés síkban végződik, mint egy fecskefarok a fában.",
   "split.connectorsFinding": "Hely keresése a vágott lapon …",
   "split.connectorsFitOne": "A vágott lapon ennyinek van hely: {count}.",
   "split.connectorsFitMany": "Ennyinek van hely: {count}, vágott lapok: {faces}.",

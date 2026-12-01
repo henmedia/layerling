@@ -4777,6 +4777,8 @@ export const MESSAGES_SL: Partial<Record<MessageKey, string>> = {
   "split.dovetailTurn": "Smer",
   "split.dovetailAutoTurn": "Samodejna smer",
   "split.dovetailAutoTurnHint": "Navzgor po stoječi ploskvi reza, zato se natisnejo brez podpor; na ležeči vzdolžno, kjer gredo, sicer prečno.",
+  "split.dovetailChamfers": "Posneti konci",
+  "split.dovetailChamfersHint": "Konca jezička in ustje utora dobijo majhen posnetek, da se pri potiskanju polovic najdeta. Izklopljeno se srečata pod pravim kotom in spoj se konča poravnano, kot lastovičji rep v lesu.",
   "split.connectorsFinding": "Iščem prostor na ploskvi reza …",
   "split.connectorsFitOne": "Na ploskvi reza je prostor za: {count}.",
   "split.connectorsFitMany": "Prostor za: {count}, ploskev reza: {faces}.",

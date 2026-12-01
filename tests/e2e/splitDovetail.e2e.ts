@@ -161,6 +161,37 @@ describe("a dovetail in a box split across the middle", () => {
     dispose(created);
   });
 
+  it("ends flush without the chamfers: the tongue's top runs to its ends, the groove's mouth is square, and it still slides (Discussion #2258)", async () => {
+    const flush = options({ kind: "dovetail", dovetailChamfers: false });
+    const result = await splitShapeByPlane(shape, plane, flush);
+    const chamfered = await splitShapeByPlane(shape, plane, dovetail);
+    const created: ManifoldSolid[] = [];
+    const [above, below] = result.parts!.map((part) => solidOf(part, created));
+    const [aboveChamfered] = chamfered.parts!.map((part) => solidOf(part, created));
+    for (const solid of [above, below]) {
+      expect(solid.status()).toBe("NoError");
+      expect(solid.decompose().length).toBe(1);
+    }
+    const probe = (solid: ManifoldSolid, min: Vec3, max: Vec3) => {
+      const cube = runtime.Manifold.cube([max[0] - min[0], max[1] - min[1], max[2] - min[2]]).translate(min);
+      const inside = solid.intersect(cube);
+      created.push(cube, inside);
+      return inside.volume() / cube.volume();
+    };
+    // The tongue's top is full width right out to the face's edge.
+    const top = 20 + flush.dovetailDepth;
+    expect(probe(below, [29.8, top - 0.2, -2], [30, top - 0.1, 2])).toBeCloseTo(1, 6);
+    // Just beside the groove at the cut face the upper half keeps its material; with the chamfers the mouth takes it.
+    const flank = flush.dovetailWidth / 2 + flush.clearance / Math.cos((flush.dovetailAngle * Math.PI) / 180);
+    const besideMouth: [Vec3, Vec3] = [[-1, 20.02, flank + 0.1], [1, 20.08, flank + 0.25]];
+    expect(probe(above, ...besideMouth)).toBeCloseTo(1, 6);
+    expect(probe(aboveChamfered, ...besideMouth)).toBeLessThan(0.5);
+    // Put together they still do not touch, and slide apart along the tongue.
+    expect(overlapWhenMoved(below, above, [0, 0, 0], created)).toBeLessThan(1e-3);
+    for (const along of [1, 29, 61]) expect(overlapWhenMoved(below, above, [along, 0, 0], created)).toBeLessThan(1e-3);
+    dispose(created);
+  });
+
   it("cuts a wider groove for a larger clearance", async () => {
     const created: ManifoldSolid[] = [];
     const volumes = [];

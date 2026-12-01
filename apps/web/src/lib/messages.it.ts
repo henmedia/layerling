@@ -6288,6 +6288,8 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "split.dovetailTurn": "Direzione",
   "split.dovetailAutoTurn": "Direzione automatica",
   "split.dovetailAutoTurnHint": "In su lungo una faccia di taglio in piedi, così si stampano senza supporti; su una coricata per il lungo dove ci stanno, altrimenti di traverso.",
+  "split.dovetailChamfers": "Estremità smussate",
+  "split.dovetailChamfersHint": "Le estremità del tenone e l'imbocco della scanalatura hanno un piccolo smusso, così si trovano quando fai scorrere le metà. Disattivato, si incontrano a squadra e il giunto finisce a filo, come una coda di rondine nel legno.",
   "split.connectorsFinding": "Cerco spazio sulla faccia di taglio …",
   "split.connectorsFitOne": "Spazio per {count} sulla faccia di taglio.",
   "split.connectorsFitMany": "Spazio per {count} su {faces} facce di taglio.",

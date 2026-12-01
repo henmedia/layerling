@@ -5957,6 +5957,8 @@ export const MESSAGES_HE: Partial<Record<MessageKey, string>> = {
   "split.dovetailTurn": "כיוון",
   "split.dovetailAutoTurn": "כיוון אוטומטי",
   "split.dovetailAutoTurnHint": "במעלה פאת חיתוך עומדת, כך שהן מודפסות בלי תמיכות; על פאה שוכבת לאורך כשהלשוניות נכנסות, ולרוחב כשלא.",
+  "split.dovetailChamfers": "קצוות משופעים",
+  "split.dovetailChamfersHint": "קצות הלשון ופתח החריץ מקבלים שיפוע קטן, כדי שימצאו זה את זה כשמחליקים את החצאים. כשכבוי, הם נפגשים בזווית ישרה והחיבור מסתיים בקו אחד, כמו זנב יונה בעץ.",
   "split.connectorsFinding": "מחפש מקום בפאת החיתוך…",
   "split.connectorsFitOne": "מקום ל-{count} בפאת החיתוך.",
   "split.connectorsFitMany": "מקום ל-{count} ב-{faces} פאות חיתוך.",

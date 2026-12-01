@@ -6203,6 +6203,8 @@ export const MESSAGES_CS: Record<MessageKey, string> = {
   "split.dovetailTurn": "Směr",
   "split.dovetailAutoTurn": "Směr automaticky",
   "split.dovetailAutoTurnHint": "Nahoru po stojící ploše řezu, takže se tisknou bez podpěr; na ležící podélně, kde se vejdou, jinak napříč.",
+  "split.dovetailChamfers": "Sražené konce",
+  "split.dovetailChamfersHint": "Konce pera a ústí drážky dostanou malé sražení, aby se při zasouvání polovin našly. Vypnuto se potkají v pravém úhlu a spoj končí zarovnaně, jako rybinový spoj ve dřevě.",
   "split.connectorsFinding": "Hledám místo na ploše řezu …",
   "split.connectorsFitOne": "Na ploše řezu je místo pro: {count}.",
   "split.connectorsFitMany": "Místo pro: {count}, ploch řezu: {faces}.",

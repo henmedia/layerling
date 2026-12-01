@@ -6303,6 +6303,8 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "split.dovetailTurn": "Riktning",
   "split.dovetailAutoTurn": "Automatisk riktning",
   "split.dovetailAutoTurnHint": "Uppför en stående snittyta, så att de kan skrivas ut utan stöd; på en liggande längs med ytan där de får plats, annars tvärs över.",
+  "split.dovetailChamfers": "Fasade ändar",
+  "split.dovetailChamfersHint": "Tungans ändar och spårets mynning får en liten fas, så att de hittar varandra när du skjuter ihop halvorna. Avstängt möts de vinkelrätt och fogen slutar i liv, som en laxstjärt i trä.",
   "split.connectorsFinding": "Letar efter plats på snittytan …",
   "split.connectorsFitOne": "Plats för {count} på snittytan.",
   "split.connectorsFitMany": "Plats för {count} på {faces} snittytor.",

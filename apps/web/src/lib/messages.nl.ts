@@ -6232,6 +6232,8 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "split.dovetailTurn": "Richting",
   "split.dovetailAutoTurn": "Richting automatisch",
   "split.dovetailAutoTurnHint": "Omhoog over een staand snijvlak, zodat ze zonder ondersteuning printen; op een liggend in de lengte waar ze passen, anders dwars.",
+  "split.dovetailChamfers": "Afgeschuinde uiteinden",
+  "split.dovetailChamfersHint": "De uiteinden van de tong en de mond van de groef krijgen een kleine afschuining, zodat ze elkaar vinden als je de helften in elkaar schuift. Uitgeschakeld komen ze haaks samen en eindigt de verbinding vlak, zoals een zwaluwstaart in hout.",
   "split.connectorsFinding": "Ruimte zoeken op het snijvlak …",
   "split.connectorsFitOne": "Ruimte voor {count} op het snijvlak.",
   "split.connectorsFitMany": "Ruimte voor {count} op {faces} snijvlakken.",

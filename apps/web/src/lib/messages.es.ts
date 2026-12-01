@@ -6311,6 +6311,8 @@ export const MESSAGES_ES: Partial<Record<MessageKey, string>> = {
   "split.dovetailTurn": "Dirección",
   "split.dovetailAutoTurn": "Dirección automática",
   "split.dovetailAutoTurnHint": "Hacia arriba en una cara de corte de pie, para imprimir sin soportes; en una tumbada, a lo largo donde caben y a lo ancho donde no.",
+  "split.dovetailChamfers": "Extremos achaflanados",
+  "split.dovetailChamfersHint": "Los extremos de la lengüeta y la boca de la ranura llevan un pequeño chaflán, para que se encuentren al deslizar las mitades. Desactivado, se encuentran en ángulo recto y la unión termina a ras, como una cola de milano en madera.",
   "split.connectorsFinding": "Buscando sitio en la cara de corte …",
   "split.connectorsFitOne": "Hay sitio para {count} en la cara de corte.",
   "split.connectorsFitMany": "Hay sitio para {count} en {faces} caras de corte.",

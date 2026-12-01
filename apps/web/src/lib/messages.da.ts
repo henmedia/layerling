@@ -5927,6 +5927,8 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "split.dovetailTurn": "Retning",
   "split.dovetailAutoTurn": "Retning automatisk",
   "split.dovetailAutoTurnHint": "Op ad en stående snitflade, så de kan printes uden støtte; på en liggende på langs, hvor de passer, ellers på tværs.",
+  "split.dovetailChamfers": "Affasede ender",
+  "split.dovetailChamfersHint": "Tungens ender og notens munding får en lille affasning, så de finder hinanden, når du skubber halvdelene sammen. Slået fra mødes de vinkelret, og samlingen ender i flugt, som en sinkning i træ.",
   "split.connectorsFinding": "Leder efter plads på snitfladen …",
   "split.connectorsFitOne": "Plads til {count} på snitfladen.",
   "split.connectorsFitMany": "Plads til {count} på {faces} snitflader.",

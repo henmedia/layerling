@@ -5947,6 +5947,8 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "split.dovetailTurn": "Arah",
   "split.dovetailAutoTurn": "Arah automatik",
   "split.dovetailAutoTurnHint": "Pada permukaan potongan tegak, arahkan ke atas supaya boleh dicetak tanpa sokongan; pada permukaan yang mendatar, letakkan memanjang jika muat, atau melintang jika tidak.",
+  "split.dovetailChamfers": "Hujung serong",
+  "split.dovetailChamfersHint": "Hujung lidah dan mulut alur diberi serong kecil, supaya ia bertemu apabila anda menyorong kedua-dua separuh. Jika dimatikan, ia bertemu tegak dan sambungan berakhir rata, seperti ekor burung dalam kayu.",
   "split.connectorsFinding": "Sedang mencari ruang pada permukaan potongan …",
   "split.connectorsFitOne": "Ruang untuk {count} pada permukaan potongan.",
   "split.connectorsFitMany": "Ruang untuk {count} pada {faces} permukaan potongan.",

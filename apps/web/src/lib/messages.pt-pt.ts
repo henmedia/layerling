@@ -5736,6 +5736,8 @@ export const MESSAGES_PT_PT: Partial<Record<MessageKey, string>> = {
   "split.dovetailTurn": "Direção",
   "split.dovetailAutoTurn": "Direção automática",
   "split.dovetailAutoTurnHint": "Para cima numa face de corte em pé, para imprimir sem suportes; numa deitada, no comprimento onde as linguetas cabem, atravessadas onde não.",
+  "split.dovetailChamfers": "Pontas chanfradas",
+  "split.dovetailChamfersHint": "As pontas da lingueta e a boca da ranhura levam um pequeno chanfro, para se encontrarem quando encaixa as metades. Desligado, encontram-se em esquadria e a junta termina à face, como uma cauda de andorinha em madeira.",
   "split.connectorsFinding": "A procurar espaço na face de corte …",
   "split.connectorsFitOne": "Espaço para {count} na face de corte.",
   "split.connectorsFitMany": "Espaço para {count} em {faces} faces de corte.",
