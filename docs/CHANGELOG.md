@@ -12,6 +12,10 @@ code still carries it - so a lower number further down is older, not newer.
 - **The search can be emptied with one click (Discussion #2300):** An X at the end of the search field on the start page empties it, and so does Escape in the field. A search that finds nothing in this browser now says **Nothing found** instead of **No designs yet**, which read as if the designs were gone.
 - **Sorting by when a design was made (Discussion #2278):** Beside Recent and Name, the start page sorts by Created: the designs stay in the order they were made, the newest first, however often they are opened, while Recent puts the ones used last first. The browser remembers the choice (`layerling.dashboardSort`). Designs on a server keep no creation date and go by their last change there.
 
+### Interface
+
+- **The selected choice stands out (Discussion #2304):** Choice buttons that are on were marked with a very pale yellow, as in Hollow under Open sides. In the light theme they now take the stronger orange of the selected row in the object list, with an orange frame (where the button has one) and darker lettering: Hollow, the quick choices of the edge tool, the paint eraser, the pattern and layer pickers, the picture buttons for gear and vase options, the printer play values, the section view's axis and flip buttons, the sketch's point and picture buttons, and the lit buttons of the object list and the history. The dark theme and Graphite keep their own marking. Requested by @HWKPARISTX.
+
 ### Fixes
 
 - **The menu of a design card (Discussion #2278):** At 148px wide, longer entries such as "Open without history" wrapped, and the toolbar's history icon took its toolbar size of 34px instead of 16px, so its label stood out of line. The menu is now up to 216px wide, never wider than its card, the icons keep their size, and every label starts in one line with the others.

@@ -3330,10 +3330,11 @@ html[data-theme="dark"] .dashboard-description-hint {
   background: #b9620c;
 }
 
-.edge-modifier-quick-actions button.active {
-  color: #9f5508;
-  background: #fff1e0;
-  border-color: #e08a2c;
+.edge-modifier-quick-actions button.active,
+.edge-modifier-quick-actions button.active:hover:not(:disabled) {
+  color: #5f3000;
+  background: #f6d9ae;
+  border-color: #d97813;
 }
 
 .edge-modifier-quick-actions button:disabled {
@@ -3511,9 +3512,9 @@ html[data-theme="dark"] .model-scale-result {
 }
 
 .paint-eraser.active {
-  color: #9f5508;
-  background: #fff1e0;
-  border-color: #e08a2c;
+  color: #5f3000;
+  background: #f6d9ae;
+  border-color: #d97813;
 }
 
 .paint-panel .paint-count {
@@ -3583,9 +3584,9 @@ html[data-theme="dark"] .model-scale-result {
 }
 
 .shell-opening-options button.active {
-  color: #9f5508;
-  background: #fff1e0;
-  border-color: #e08a2c;
+  color: #5f3000;
+  background: #f6d9ae;
+  border-color: #d97813;
 }
 
 .shell-opening-options button:disabled {
@@ -7809,9 +7810,9 @@ html[data-theme="dark"] .sketch-shape-options .unit {
 }
 
 .sketch-point-actions button.active {
-  color: #8e5112;
-  background: #f7f2ea;
-  border-color: #e4c7a9;
+  color: #5f3000;
+  background: #f6d9ae;
+  border-color: #d97813;
 }
 
 .sketch-point-divider {
@@ -8346,8 +8347,8 @@ html[data-theme="dark"] .panel-grip:hover {
 }
 
 .camera-controls .section-tool-popover .section-axis-btn.active {
-  background: #ffffff;
-  color: #d27009;
+  background: #f6d9ae;
+  color: #5f3000;
   box-shadow: 0 1px 3px rgba(84, 59, 32, 0.15);
 }
 
@@ -8372,9 +8373,9 @@ html[data-theme="dark"] .panel-grip:hover {
 }
 
 .camera-controls .section-tool-popover .section-flip-btn.active {
-  background: #fff3e6;
-  border-color: #f0a256;
-  color: #d27009;
+  background: #f6d9ae;
+  border-color: #d97813;
+  color: #5f3000;
 }
 
 .section-popover-slider-row {
@@ -11665,10 +11666,11 @@ html[data-theme="dark"] .shell-walls-plan .shell-walls-plan-grip {
   border-color: #cd9860;
 }
 
-.gear-type-options button.selected {
-  color: #9f560b;
-  background: #f8f4ee;
-  border-color: #a96b2a;
+.gear-type-options button.selected,
+.gear-type-options button.selected:hover:not(:disabled) {
+  color: #5f3000;
+  background: #f6d9ae;
+  border-color: #d97813;
   box-shadow: 0 0 0 2px rgba(150, 77, 0, 0.12);
 }
 
@@ -12363,8 +12365,8 @@ html[data-theme="dark"] .mesh-compare-actions .secondary {
 }
 
 .surface-layers button.active {
-  color: #8a4504;
-  background: #ffe7cc;
+  color: #5f3000;
+  background: #f6d9ae;
   border-color: #d97813;
   box-shadow: inset 0 0 0 1px #d97813;
 }
@@ -13470,8 +13472,8 @@ html[data-theme="dark"] .font-picker-option.action {
 }
 
 .pattern-picker-grid button.selected {
-  color: #8a4504;
-  background: #ffe7cc;
+  color: #5f3000;
+  background: #f6d9ae;
   border-color: #d97813;
   box-shadow: inset 0 0 0 1px #d97813;
 }
@@ -14203,9 +14205,9 @@ html[data-theme="dark"] .pattern-picker-empty {
 }
 
 .workspace-printer-play-values button.active {
-  color: #9a520a;
-  background: #fbefe1;
-  border-color: #cf710f;
+  color: #5f3000;
+  background: #f6d9ae;
+  border-color: #d97813;
 }
 
 .workspace-printer-play-make,
@@ -17767,8 +17769,8 @@ html[data-theme="dark"] .theme-check {
 
 /* Sorted A to Z: the button stays lit, so the list's order does not come as a surprise (#1046). */
 .outliner-sort-button.active {
-  color: #ad6206;
-  background: #f6e7d2;
+  color: #5f3000;
+  background: #f6d9ae;
 }
 
 .outliner-search-wrap {

@@ -29,6 +29,20 @@
   },
   {
     "topic": {
+      "de": "Oberfläche",
+      "en": "Interface"
+    },
+    "title": {
+      "de": "Gewählte Knöpfe sind besser zu sehen",
+      "en": "Selected buttons are easier to see"
+    },
+    "body": {
+      "de": "Im hellen Design sind gewählte Auswahlknöpfe jetzt deutlich kräftiger orange statt blassgelb, zum Beispiel beim Aushöhlen unter „Offene Seiten“.",
+      "en": "In the light theme the choice you picked is now a clearly stronger orange instead of a pale yellow, for example in Hollow under Open sides."
+    }
+  },
+  {
+    "topic": {
       "de": "Behebungen",
       "en": "Fixes"
     },
