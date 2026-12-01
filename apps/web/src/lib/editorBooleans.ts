@@ -2140,6 +2140,21 @@ export function exportFaceColors(mesh: MeshData, solids: PartColorSolid[], fallb
   });
 }
 
+/**
+ * The colour separation cuts on a grid of a millionth of a millimetre. Nudging and grouping leave a face a few
+ * billionths off the plane of another one: a text lying face down in a cover stood 6e-9 mm above the cover's floor.
+ * Cut there, the cover kept a closed skin under the text's pocket and the text a skin without thickness, which a slicer
+ * dropped as an object with zero volume (Issue #2316). On the grid both faces lie in one plane, as drawn.
+ */
+const EXPORT_CUT_GRID = 1e6;
+/** What a cut leaves below this many cubic millimetres is no body: the skin of two faces a hair apart. */
+const EMPTY_CUT_VOLUME = 1e-6;
+
+function onExportCutGrid(mesh: MeshData): MeshData {
+  const snap = (value: number) => Math.round(value * EXPORT_CUT_GRID) / EXPORT_CUT_GRID;
+  return { ...mesh, vertices: mesh.vertices.map(([x, y, z]) => [snap(x), snap(y), snap(z)] as [number, number, number]) };
+}
+
 async function colorSeparatedExportMeshesRaw(shapes: WorkplaneShape[], meshes: MeshData[], cut?: readonly boolean[]) {
   const farben = exportColorGroups(shapes.map((shape) => shape.color));
   if (farben.length <= 1) {
@@ -2182,7 +2197,8 @@ async function colorSeparatedExportMeshesRaw(shapes: WorkplaneShape[], meshes: M
     let rest: MeshData | null = null;
     let leer = false;
     try {
-      const ofMesh = (mesh: MeshData) => normalizedMeshManifold(runtime!, mesh, created);
+      // On the cut grid: a face a hair off another one's plane is on it (Issue #2316, see EXPORT_CUT_GRID).
+      const ofMesh = (mesh: MeshData) => normalizedMeshManifold(runtime!, onExportCutGrid(mesh), created);
       const basis = ofMesh(entry.mesh);
       const werkzeuge = schneider.map(({ other }) => ofMesh(other.mesh));
       if (basis && werkzeuge.every(Boolean)) {
@@ -2191,7 +2207,8 @@ async function colorSeparatedExportMeshesRaw(shapes: WorkplaneShape[], meshes: M
         const differenz = basis.subtract(vereinigt);
         created.push(differenz);
         if (differenz.status() === "NoError") {
-          if (differenz.numTri() > 0) rest = manifoldMeshToMeshData(differenz.getMesh(), entry.mesh.name);
+          // A skin without volume is nothing left: written, a slicer drops it as an object with zero volume.
+          if (differenz.numTri() > 0 && differenz.volume() > EMPTY_CUT_VOLUME) rest = manifoldMeshToMeshData(differenz.getMesh(), entry.mesh.name);
           else leer = true;
         }
       }
