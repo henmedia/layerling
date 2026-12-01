@@ -244,6 +244,8 @@ Meer: [Importeren](chapter:bestanden-en-opslaan#importeren)
 
 Meestal is ze te groot voor die plek: ze zou in de aangrenzende vlakken lopen, of de rand buigt scherper dan de straal. Eén of twee millimeter minder is vaak genoeg, en bij scherpe hoeken heeft een afronding meer ruimte nodig dan haar straal doet vermoeden. Kunnen de randen niet samen worden afgerond, neem er dan minder tegelijk; de rand die in de weg zit, wordt rood getekend. {{ui:edge.findLargest}} zoekt de maat voor je.
 
+Voor buitenranden is er ook een omweg: maak een eenvoudige vorm met dezelfde omtrek en dezelfde maten, bijvoorbeeld een doos of een capsule, schuin die af of rond die af, leg hem precies over je onderdeel, selecteer beide en klik op {{ui:editor.tool.intersect}}. Alleen wat beide gemeen hebben blijft over, zodat je onderdeel dezelfde randen krijgt. Zo kun je alleen materiaal wegnemen.
+
 Meer: [Randen afschuinen en afronden](chapter:randen-en-uithollen#randen-afschuinen-en-afronden)
 
 ### Waarom zijn mijn afrondingen weg nadat ik de schets heb gewijzigd?

@@ -244,6 +244,8 @@ More: [Fill and silhouette](chapter:sketches#fill-and-silhouette)
 
 Mostly it is too large for the place: it would run into the neighbouring faces, or the edge bends tighter than the radius. One or two millimetres less often do, and at sharp angles a fillet needs more room than its radius suggests. If the edges cannot be rounded together, take fewer at once; the edge in the way is drawn red. {{ui:edge.findLargest}} searches the size for you.
 
+For outer edges there is also a way round: build a plain shape with the same outline and size, such as a box or a capsule, chamfer or fillet it, lay it exactly over your part, select both and click {{ui:editor.tool.intersect}}. Only what both share remains, so your part gets the same edges. This can only take material away.
+
 More: [Chamfering and filleting edges](chapter:edges-and-hollowing#chamfering-and-filleting-edges)
 
 ### Why are my fillets gone after I changed the sketch?

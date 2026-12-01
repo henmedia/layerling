@@ -244,6 +244,8 @@ Mais informações: [Importar](chapter:files-and-saving#importing)
 
 Na maioria dos casos é demasiado grande para o local: entraria nas faces vizinhas, ou a aresta curva mais apertado do que o raio. Muitas vezes bastam um ou dois milímetros a menos, e em ângulos agudos um arredondamento precisa de mais espaço do que o raio faz supor. Se não for possível arredondar as arestas em conjunto, escolhe menos de cada vez; a aresta que está a impedir é desenhada a vermelho. {{ui:edge.findLargest}} procura a medida por ti.
 
+Para as arestas exteriores também há uma forma de contornar o problema: crie uma forma simples com o mesmo contorno e as mesmas medidas, como uma caixa ou uma cápsula, faça nela o chanfro ou o arredondamento, coloque-a exatamente sobre a sua peça, selecione as duas e clique em {{ui:editor.tool.intersect}}. Fica apenas o que as duas têm em comum, e assim a sua peça recebe as mesmas arestas. Deste modo só é possível retirar material.
+
 Mais informações: [Chanfrar e arredondar arestas](chapter:edges-and-hollowing#chamfering-and-filleting-edges)
 
 ### Porque desapareceram os meus arredondamentos depois de alterar o esboço?

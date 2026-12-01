@@ -244,6 +244,8 @@ Per saperne di più: [Importare](chapter:files-and-saving#importare)
 
 Di solito è troppo grande per quel punto: finirebbe nelle facce vicine, oppure lo spigolo curva più stretto del raggio. Spesso bastano uno o due millimetri in meno, e negli angoli acuti un raccordo ha bisogno di più spazio di quanto il raggio faccia pensare. Se gli spigoli non si possono arrotondare insieme, prendine meno alla volta; lo spigolo che dà problemi è disegnato in rosso. {{ui:edge.findLargest}} cerca la misura per te.
 
+Per gli spigoli esterni c’è anche una scorciatoia: crea una forma semplice con lo stesso contorno e le stesse misure, per esempio una scatola o una capsula, smussala o raccordala, mettila esattamente sopra il tuo pezzo, seleziona entrambi e fai clic su {{ui:editor.tool.intersect}}. Rimane solo ciò che hanno in comune, così il tuo pezzo riceve gli stessi spigoli. In questo modo si può solo togliere materiale.
+
 Per saperne di più: [Smussare e raccordare gli spigoli](chapter:edges-and-hollowing#smussare-e-raccordare-gli-spigoli)
 
 ### Perché i miei raccordi sono spariti dopo che ho modificato lo schizzo?
