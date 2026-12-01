@@ -1240,7 +1240,10 @@ function gridfinityPlanOf(shape: GridfinityShapeFields) {
   const puzzle = gridfinityPuzzleSides(shape);
   const puzzleFit = gridfinityPuzzleFit(shape);
   const puzzleReach = gridfinityPuzzleReach(shape);
-  const box = { width: Math.round((size.width + puzzleReach.left + puzzleReach.right) * 100) / 100, depth: Math.round((size.depth + puzzleReach.back + puzzleReach.front) * 100) / 100 };
+  // To 0.01 mm where the puzzle reaches past a side, as the shape's box is kept; a tray's or an outline
+  // plate's free size stays as it is (Discussion #2232).
+  const span = (length: number, before: number, after: number) => (before + after > 0 ? Math.round((length + before + after) * 100) / 100 : length);
+  const box = { width: span(size.width, puzzleReach.left, puzzleReach.right), depth: span(size.depth, puzzleReach.back, puzzleReach.front) };
   const offset = { x: (puzzleReach.left - puzzleReach.right) / 2, z: (puzzleReach.back - puzzleReach.front) / 2 };
   return { type, count, lip, magnets, halfGrid: pitch !== GRIDFINITY_GRID, largePlate: type === "baseplate" && shape.gridfinityLargePlate === true, swallowtail, pockets, clipNotches, clips, halfCells, puzzle, puzzleFit, box, offset, pitch, size, cells, outline, magnetHoles, top, base, dividerTop, dividerHeightTop, floor, floorRounding, open, switched, notches, openingCorner, openingCornerSize, padding, growth, centre, cornerRadius, wallRadius, lipChamfer: filled ? 0 : lipChamfer, wallThickness, innerRadius, solid, filled, reach: gridfinityOpenReach(wallThickness) };
 }

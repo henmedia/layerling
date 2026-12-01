@@ -1832,9 +1832,10 @@ export function cadModifierGridfinityForShape(shape: WorkplaneShape): CadModifie
   }));
   // An overhang built as a ring (solid, or the lip kept on the grid) plans the bin without it: the part is the whole box.
   // A plate with the GridFlock puzzle is its box, the tabs in it.
+  const box = plan.overhang?.outer ?? plan.box;
   return {
-    width: plan.overhang?.outer.width ?? plan.box.width,
-    depth: plan.overhang?.outer.depth ?? plan.box.depth,
+    width: box.width,
+    depth: box.depth,
     height: plan.size.height,
     gridfinityType: plan.type,
     gridfinityLip: plan.lip,
@@ -1911,8 +1912,9 @@ export function cadModifierGridfinityForShape(shape: WorkplaneShape): CadModifie
     ...(letters.length > 0 ? { gridfinityLetters: letters } : {}),
     // Mesh and body are built at the size of the grid units, which canonicalizeShape
     // keeps the shape's box at; a box that differs anyway stretches the body to it. A
-    // solid overhang's plan is the bin on the grid, and the box is its whole outline.
-    transform: profileTransformForShape(shape, new THREE.Matrix4().makeScale(width / (plan.overhang?.outer.width ?? plan.size.width), shape.height / plan.size.height, depth / (plan.overhang?.outer.depth ?? plan.size.depth))),
+    // solid overhang's plan is the bin on the grid, and the box is its whole outline, as a
+    // puzzle plate's box is with its tabs (Discussion #2232).
+    transform: profileTransformForShape(shape, new THREE.Matrix4().makeScale(width / box.width, shape.height / plan.size.height, depth / box.depth)),
   };
 }
 
