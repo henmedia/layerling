@@ -4640,6 +4640,7 @@ export const MESSAGES_SL: Partial<Record<MessageKey, string>> = {
   "error.revolveNoProfile": "Nariši vsaj en zaprt profil na levi strani osi vrtenja.",
   "error.revolveNoArea": "Profil vrtenja nima zapolnjene površine.",
   "error.revolveNotValid": "Profila ni bilo mogoče zavrteti v veljavno telo.",
+  "error.sketchNotValid": "Iz obrisa ni bilo mogoče zgraditi veljavnega telesa. Običajno se njegove črte nekje sekajo ali dotikajo, na primer tam, kjer se narisani deli prekrivajo: te dele v programu za risanje združite v enega ali odstranite presečišče v načinu skice.",
   "error.sketchOpenPaths": "Vse poti profila so odprte. Pred zaključkom skice zapri vsaj eno zanko. Ali vklopite »Zgradi kot potezo«, da se odprta črta zgradi sama s širino.",
   "error.svgEmpty": "Datoteka SVG je prazna.",
   "error.svgTooLarge": "Datoteka SVG je prevelika. Največ je {size} MB.",

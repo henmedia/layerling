@@ -6187,6 +6187,7 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "error.revolveNoProfile": "Rita minst en sluten profil på vänster sida om rotationsaxeln.",
   "error.revolveNoArea": "Rotationsprofilen har ingen fylld yta.",
   "error.revolveNotValid": "Profilen kunde inte roteras till en giltig kropp.",
+  "error.sketchNotValid": "Konturen kunde inte byggas till en giltig kropp. Oftast korsar eller rör linjerna varandra någonstans, till exempel där ritade delar överlappar: slå ihop de delarna till en i ritprogrammet, eller ta bort korsningen i skissläget.",
   "error.sketchOpenPaths": "Alla profilbanor är öppna. Slut minst en slinga innan du avslutar skissen. Eller slå på ”Bygg som streck” för att bygga själva den öppna linjen med en bredd.",
   "error.svgEmpty": "SVG-filen är tom.",
   "error.svgTooLarge": "SVG-filen är för stor. Högst {size} MB tillåts.",

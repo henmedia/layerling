@@ -6100,6 +6100,7 @@ export const MESSAGES_ZH_TW: Partial<Record<MessageKey, string>> = {
   "error.revolveNoProfile": "請在旋轉軸左側繪製至少一個封閉輪廓。",
   "error.revolveNoArea": "旋轉輪廓沒有填充面積。",
   "error.revolveNotValid": "無法將此輪廓旋轉成有效實體。",
+  "error.sketchNotValid": "無法用這個輪廓建立有效的實體。通常是它的線條在某處交叉或相接，例如繪製的部分互相重疊的地方：請在繪圖程式中把這些部分合併為一個，或在草圖模式中去掉交叉。",
   "error.sketchOpenPaths": "所有輪廓路徑都是開放的。完成草圖前請至少封閉一個迴路。也可以開啟「以描邊建立」，用一定寬度建立這條開放線本身。",
   "error.svgEmpty": "SVG 檔案是空的。",
   "error.svgTooLarge": "SVG 檔案過大。上限為 {size} MB。",

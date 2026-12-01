@@ -6100,6 +6100,7 @@ export const MESSAGES_ZH_CN: Partial<Record<MessageKey, string>> = {
   "error.revolveNoProfile": "请在旋转轴左侧绘制至少一个闭合轮廓。",
   "error.revolveNoArea": "旋转轮廓没有填充面积。",
   "error.revolveNotValid": "无法将此轮廓旋转成有效实体。",
+  "error.sketchNotValid": "无法用这个轮廓构建有效的实体。通常是它的线条在某处交叉或相接，例如绘制的部分相互重叠的地方：请在绘图程序中把这些部分合并为一个，或在草图模式中去掉交叉。",
   "error.sketchOpenPaths": "所有轮廓路径都是开放的。完成草图前请至少闭合一个回路。也可以打开“按描边构建”，用一定宽度构建这条开放线本身。",
   "error.svgEmpty": "SVG 文件为空。",
   "error.svgTooLarge": "SVG 文件过大。上限为 {size} MB。",

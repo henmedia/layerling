@@ -3508,6 +3508,7 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "error.revolveNoProfile": "Döndürme ekseninin sol tarafına en az bir kapalı profil çiz.",
   "error.revolveNoArea": "Döndürme profilinin dolu alanı yok.",
   "error.revolveNotValid": "Profil geçerli bir gövdeye döndürülemedi.",
+  "error.sketchNotValid": "Dış hattan geçerli bir gövde oluşturulamadı. Genellikle çizgileri bir yerde kesişiyor veya birbirine değiyor, örneğin çizilmiş parçaların üst üste geldiği yerlerde: bu parçaları çizim programında tek parça olarak birleştirin veya kesişmeyi eskiz modunda kaldırın.",
   "error.sketchOpenPaths": "Tüm profil yolları açık. Eskizi bitirmeden önce en az bir döngüyü kapat. Veya açık çizginin kendisini bir genişlikle oluşturmak için 'Kontur olarak oluştur'u aç.",
   "error.svgEmpty": "SVG dosyası boş.",
   "error.svgTooLarge": "SVG dosyası çok büyük. En fazla {size} MB olabilir.",

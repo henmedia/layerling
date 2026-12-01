@@ -5608,6 +5608,7 @@ export const MESSAGES_PT_PT: Partial<Record<MessageKey, string>> = {
   "error.revolveNoProfile": "Desenha pelo menos um perfil fechado à esquerda do eixo de revolução.",
   "error.revolveNoArea": "O perfil de revolução não tem nenhuma área preenchida.",
   "error.revolveNotValid": "Não foi possível criar um sólido válido por revolução deste perfil.",
+  "error.sketchNotValid": "Não foi possível construir um corpo válido a partir do contorno. Normalmente as linhas cruzam-se ou tocam-se nalgum ponto, como onde partes desenhadas se sobrepõem: junte essas partes numa só no programa de desenho ou remova o cruzamento no modo esboço.",
   "error.sketchOpenPaths": "Todos os trajetos do perfil estão abertos. Fecha pelo menos um contorno antes de concluir o esboço. Ou ativa 'Criar como traço' para criar a própria linha aberta com uma largura.",
   "error.svgEmpty": "O ficheiro SVG está vazio.",
   "error.svgTooLarge": "O ficheiro SVG é demasiado grande. O máximo é {size} MB.",

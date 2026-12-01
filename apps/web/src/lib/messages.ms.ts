@@ -5814,6 +5814,7 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "error.revolveNoProfile": "Lukis sekurang-kurangnya satu profil tertutup di sebelah kiri paksi putaran.",
   "error.revolveNoArea": "Profil putaran tidak mempunyai kawasan terisi.",
   "error.revolveNotValid": "Profil tidak dapat diputar menjadi badan yang sah.",
+  "error.sketchNotValid": "Garis luar tidak dapat dibina menjadi badan yang sah. Biasanya garisannya bersilang atau bersentuhan di suatu tempat, seperti di mana bahagian yang dilukis bertindih: gabungkan bahagian itu menjadi satu dalam program lukisan, atau buang persilangan itu dalam mod lakaran.",
   "error.sketchOpenPaths": "Semua laluan profil terbuka. Tutup sekurang-kurangnya satu gelung sebelum menyelesaikan lakaran. Atau aktifkan 'Bina sebagai garisan' untuk membina garisan terbuka itu sendiri dengan lebar tertentu.",
   "error.svgEmpty": "Fail SVG kosong.",
   "error.svgTooLarge": "Fail SVG terlalu besar. Saiz maksimum ialah {size} MB.",

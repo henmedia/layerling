@@ -6090,6 +6090,7 @@ export const MESSAGES_CS: Record<MessageKey, string> = {
   "error.revolveNoProfile": "Nakreslete alespoň jeden uzavřený profil vlevo od osy rotace.",
   "error.revolveNoArea": "Rotační profil nemá vyplněnou plochu.",
   "error.revolveNotValid": "Rotací profilu nelze vytvořit platné těleso.",
+  "error.sketchNotValid": "Obrys se nepodařilo sestavit do platného tělesa. Obvykle se jeho čáry někde kříží nebo dotýkají, například tam, kde se nakreslené části překrývají: spojte tyto části v kreslicím programu do jedné, nebo odstraňte křížení v režimu náčrtu.",
   "error.sketchOpenPaths": "Všechny obrysy profilu jsou otevřené. Před dokončením náčrtu uzavřete alespoň jednu smyčku. Nebo zapněte „Vytvořit jako obrysový pás“ a otevřená čára se vytvoří sama se šířkou.",
   "error.svgEmpty": "SVG soubor je prázdný.",
   "error.svgTooLarge": "SVG soubor je příliš velký. Maximum je {size} MB.",
