@@ -349,7 +349,7 @@ import { drawingLabelsInLanguage } from "@/lib/drawingLabels";
 import { DEFAULT_TEXT_BLOCK_GAP, offersTextBlock, TEXT_BLOCK_ALIGNS, textBlockFor, textBlockLines, type TextBlockAlign, type TextBlockOptions } from "@/lib/textBlock";
 import { offersTextLayers, textLayerStack, layeredTextShape, nameTagSource, nameTagsFor, offersIconLayers, iconLayerStack, iconTagArea, layeredIconShape, iconTagCopies, svgIconArea, iconTagFromSvg, recoloredTagLayers, keyringTabShape, keyringTabTag, keyringTabAt, keyringTabPlace, textFreeKeyring, textFreeKeyringPlace, iconFreeKeyring, iconFreeKeyringPlace } from "@/lib/editorTextTags";
 import { groupMarksOf } from "@/lib/groupMarks";
-import { isNonTextControl, isTypingTarget, modalHoldsKeys } from "@/lib/editorKeyTargets";
+import { isNonTextControl, isTypingTarget, keepAltFromBrowser, modalHoldsKeys } from "@/lib/editorKeyTargets";
 import { isFocusModeKey, useFocusMode } from "@/lib/focusMode";
 import { DEFAULT_KEYRING_DIAMETER } from "@/lib/textGeometry";
 import { TopPanel, DirectExportFormat, SvgExportView, DxfExportView, ViewImageOptions, LylHistoryLimit, LylExportTarget, TopActionPanel, type ExportDestination } from "./workplane/TopActionPanel";
@@ -7742,16 +7742,25 @@ export function LayerlingEditor({
   }, [commitShapes]);
 
   /** Alt-drag: copies of the dragged shapes at the place they were dropped, selected like the drag was. */
-  const duplicateShapesMoved = useCallback((ids: string[], delta: { dx: number; dz: number; delevation: number }) => {
-    const takenNames = shapeNamesIn(shapesRef.current);
+  const duplicateShapesMoved = useCallback((
+    ids: string[],
+    delta: { dx: number; dz: number; delevation: number },
+    origins?: Record<string, { x: number; z: number; elevation: number }>,
+  ) => {
+    // An arrow moved the shapes along while dragging (#2302): they go back to where they started in the same
+    // step as the copies are made, and the copies start from there, whatever the shapes' last move left queued.
+    const current = origins
+      ? shapesRef.current.map((shape) => (origins[shape.id] ? shapeWithInspectorPatch(shape, origins[shape.id], false) : shape))
+      : shapesRef.current;
+    const takenNames = shapeNamesIn(current);
     const duplicates = ids.flatMap((id) => {
-      const shape = shapesRef.current.find((entry) => entry.id === id);
+      const shape = current.find((entry) => entry.id === id);
       return shape ? [applyShapeMoveDelta(withCopyName(cloneWorkplaneShapeTreeWithFreshIds(shape, "copy"), takenNames, copyNamePatterns()), { ...ZERO_MOVE_DELTA, ...delta })] : [];
     });
     if (duplicates.length === 0) return;
     smartDuplicateRef.current = null;
     commitShapes(
-      [...shapesRef.current, ...duplicates],
+      [...current, ...duplicates],
       duplicates.map((shape) => shape.id),
       duplicates.length === 1 ? t("status.duplicatedOne") : t("status.duplicatedMany", { count: duplicates.length }),
     );
@@ -22289,6 +22298,15 @@ export function LayerlingEditor({
       else raiseSelectedRef.current(rise, false, alongShape);
     });
   });
+  // Alt stays with the editor, so the browser's menu does not take the focus mid-drag (#2302).
+  useEffect(() => {
+    window.addEventListener("keydown", keepAltFromBrowser);
+    window.addEventListener("keyup", keepAltFromBrowser);
+    return () => {
+      window.removeEventListener("keydown", keepAltFromBrowser);
+      window.removeEventListener("keyup", keepAltFromBrowser);
+    };
+  }, []);
   useEffect(() => {
     const flush = () => {
       keyRepeatBatchRef.current?.flush();

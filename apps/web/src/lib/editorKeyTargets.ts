@@ -22,3 +22,13 @@ export function isNonTextControl(target: EventTarget | null) {
 export function modalHoldsKeys() {
   return typeof document !== "undefined" && document.querySelector('[aria-modal="true"]') !== null;
 }
+
+/**
+ * Alt on its own belongs to the editor: it copies while dragging and lets a drag go free of snapping. Firefox
+ * opens its menu bar when Alt is let go, and Chrome on Windows moves the focus to its menu, so the editor lost the
+ * keys in the middle of the work (#2302). Typing fields keep the key as the browser has it; F10 still opens the menu.
+ */
+export function keepAltFromBrowser(event: KeyboardEvent) {
+  if (event.key !== "Alt" || isTypingTarget(event.target)) return;
+  event.preventDefault();
+}

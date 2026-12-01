@@ -357,7 +357,15 @@ type WorkplaneViewportProps = {
   onUpdateShape: (id: string, patch: ShapeUpdatePatch) => void;
   onDuplicateShapeAt?: (id: string, position: { x: number; z: number }) => void;
   /** A drag begun with Alt held: copies of these shapes land this far from them, the shapes themselves stay. */
-  onDuplicateShapesMoved?: (ids: string[], delta: { dx: number; dz: number; delevation: number }) => void;
+  /**
+   * Copies of these shapes, moved by `delta`. `origins`: the shapes were moved along while dragging and go back
+   * there in the same step (#2302).
+   */
+  onDuplicateShapesMoved?: (
+    ids: string[],
+    delta: { dx: number; dz: number; delevation: number },
+    origins?: Record<string, { x: number; z: number; elevation: number }>,
+  ) => void;
   notes?: WorkplaneNote[];
   notesVisible?: boolean;
   /** The note buttons of the camera bar: put a note, show or hide them all (Stefan, 31.10.2026: they moved here from Manage). */
@@ -5500,7 +5508,8 @@ export function WorkplaneViewport({
         liftStartPoint,
         liftHandlePoint,
         liftStartValue,
-        duplicate: kind === "lift" && event.altKey && state ? beginLiftDuplicate(state, frame.ids) : undefined,
+        // Alt copies with the lift arrow (#865) and with the arrows that slide sideways (#2302), as a drag of the body does.
+        duplicate: (kind === "lift" || kind === "slide") && event.altKey && state ? beginLiftDuplicate(state, frame.ids) : undefined,
         slideSnap,
         resizeSnap,
         rotationAxisVector: kind === "rotate" ? axisVector : undefined,
@@ -5794,16 +5803,18 @@ export function WorkplaneViewport({
         const delta = transform.alongShape
           ? snapValue(rawDelta, step)
           : liftDeltaOnGrid(liftGeometryForFrame(transform.selectionFrame, placementWorkplaneRef.current).low, rawDelta, step);
-        transform.items.forEach((item) => {
+        transform.items.forEach((item, index) => {
           const nextCenter = item.startCenter.clone().addScaledVector(axis, delta);
-          onUpdateShape(item.id, {
+          const place = {
             x: cleanNearZero(nextCenter.x, 0.0005),
             z: cleanNearZero(nextCenter.z, 0.0005),
             elevation: cleanNearZero(
               clamp(nextCenter.y - item.startShape.height / 2, MIN_ELEVATION, MAX_ELEVATION),
               0.0005,
             ),
-          });
+          };
+          if (index === 0 && transform.duplicate) transform.duplicate.last = place;
+          onUpdateShape(item.id, place);
         });
         if (state && !transform.duplicate && moveDimensionsEnabledRef.current) {
           const session = moveDimensionSessionRef.current?.lift
@@ -5864,15 +5875,16 @@ export function WorkplaneViewport({
         }
         // On a flat workplane the height is not touched, so it does not pick up a rounding rest.
         const rises = Math.abs(axis.y) > 1e-9;
-        transform.items.forEach((item) => {
+        transform.items.forEach((item, index) => {
           const nextCenter = item.startCenter.clone().addScaledVector(axis, delta);
-          onUpdateShape(item.id, {
-            x: cleanNearZero(nextCenter.x, 0.0005),
-            z: cleanNearZero(nextCenter.z, 0.0005),
-            ...(rises
-              ? { elevation: cleanNearZero(clamp(nextCenter.y - item.startShape.height / 2, MIN_ELEVATION, MAX_ELEVATION), 0.0005) }
-              : {}),
-          });
+          const elevation = rises
+            ? cleanNearZero(clamp(nextCenter.y - item.startShape.height / 2, MIN_ELEVATION, MAX_ELEVATION), 0.0005)
+            : undefined;
+          const place = { x: cleanNearZero(nextCenter.x, 0.0005), z: cleanNearZero(nextCenter.z, 0.0005) };
+          if (index === 0 && transform.duplicate) {
+            transform.duplicate.last = { ...place, elevation: elevation ?? item.startShape.elevation ?? 0 };
+          }
+          onUpdateShape(item.id, elevation === undefined ? place : { ...place, elevation });
         });
         const session = moveDimensionSessionRef.current;
         if (state && session && !session.lift && !session.keyboard) {
@@ -6099,6 +6111,36 @@ export function WorkplaneViewport({
     }
   }, [clearMoveDimensions]);
 
+  /**
+   * An arrow dragged with Alt (#865): the shapes went along as the copies would, while a picture stood in for
+   * them at the start. On letting go the picture goes and the editor, in one step, puts the shapes back where they
+   * started and makes the copies where they went (#2302). Putting them back first through onUpdateShape only queued
+   * that change, so the copies were often made from the moved shapes: the original stayed moved and the copy landed
+   * twice as far.
+   */
+  const settleTransformDuplicate = useCallback((transform: TransformDragState) => {
+    if (!transform.duplicate) return;
+    transform.duplicate.standIns.forEach((standIn) => standIn.removeFromParent());
+    // The way shown belongs to the shapes, which go back; typing it would move the original, so it goes, as
+    // after a copy dragged by the body.
+    clearMoveDimensions();
+    const first = transform.items[0];
+    const last = transform.duplicate.last;
+    const delta = first && last
+      ? { dx: last.x - first.startShape.x, dz: last.z - first.startShape.z, delevation: last.elevation - (first.startShape.elevation ?? 0) }
+      : null;
+    const origins = Object.fromEntries(transform.items.map((item) => [
+      item.id,
+      { x: item.startShape.x, z: item.startShape.z, elevation: item.startShape.elevation ?? 0 },
+    ]));
+    if (delta && onDuplicateShapesMoved && (delta.dx !== 0 || delta.dz !== 0 || delta.delevation !== 0)) {
+      onDuplicateShapesMoved(transform.ids, delta, origins);
+      return;
+    }
+    // Back where it started: no copy, and the shapes stand where they were.
+    transform.items.forEach((item) => onUpdateShape(item.id, origins[item.id]));
+  }, [clearMoveDimensions, onDuplicateShapesMoved, onUpdateShape]);
+
   const finishTransform = useCallback((event: ReactPointerEvent<Element>) => {
     const transform = transformRef.current;
     if (!transform) {
@@ -6108,25 +6150,7 @@ export function WorkplaneViewport({
       event.currentTarget.releasePointerCapture(transform.pointerId);
     }
     const bakeRotatedShapes = transform.kind === "rotate" && transform.hasMoved ? transform.ids : [];
-    if (transform.duplicate) {
-      transform.duplicate.standIns.forEach((standIn) => standIn.removeFromParent());
-      const first = transform.items[0];
-      const moved = first ? shapesRef.current.find((entry) => entry.id === first.id) : undefined;
-      if (first && moved) {
-        const delta = {
-          dx: moved.x - first.startShape.x,
-          dz: moved.z - first.startShape.z,
-          delevation: (moved.elevation ?? 0) - (first.startShape.elevation ?? 0),
-        };
-        // The shapes stood in for their copies; put them back where they were.
-        transform.items.forEach((item) => {
-          onUpdateShape(item.id, { x: item.startShape.x, z: item.startShape.z, elevation: item.startShape.elevation ?? 0 });
-        });
-        if (delta.dx !== 0 || delta.dz !== 0 || delta.delevation !== 0) {
-          onDuplicateShapesMoved?.(transform.ids, delta);
-        }
-      }
-    }
+    settleTransformDuplicate(transform);
     if (transform.kind === "lift") {
       setPinnedMeasureKey(getElevationMeasureKey(transformOverlayRef.current));
       settleLiftMoveDimension();
@@ -6162,7 +6186,7 @@ export function WorkplaneViewport({
     }
     onInteractionActiveChange?.(false);
     bakeRotatedShapes.forEach((id) => onUpdateShape(id, { bakeTransform: true }));
-  }, [onDuplicateShapesMoved, onInteractionActiveChange, onUpdateShape, settleLiftMoveDimension, settleSlide, suppressCornerEditAfterDrag, suppressLiftEditAfterDrag]);
+  }, [onInteractionActiveChange, onUpdateShape, settleLiftMoveDimension, settleSlide, settleTransformDuplicate, suppressCornerEditAfterDrag, suppressLiftEditAfterDrag]);
 
   // The calculation a box was last set from (#180), while it still gives the body's size; the
   // box then opens on the formula instead of the number, as the Properties field does.
@@ -9026,6 +9050,8 @@ export function WorkplaneViewport({
     const state = threeRef.current;
     const transform = transformRef.current;
     if (transform) {
+      // The picture standing in for an Alt copy goes too; no copy is made (#2302).
+      transform.duplicate?.standIns.forEach((standIn) => standIn.removeFromParent());
       onCancelInteraction?.();
       transformRef.current = null;
       setActiveRotationWheel(false);

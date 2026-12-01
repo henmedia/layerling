@@ -69,8 +69,12 @@ export type TransformDragState = {
   liftStartValue?: number;
   /** A lift or slide arrow along the shape's own axes (J held, or the setting): whole grid steps from the start. */
   alongShape?: boolean;
-  /** Alt was held when a lift began: the shapes stand in for a copy that is made on release (#865). */
-  duplicate?: { standIns: THREE.Object3D[] };
+  /**
+   * Alt was held when a lift or slide arrow began: the shapes stand in for a copy that is made on release (#865).
+   * `last` is where the move last put the first shape; the copy goes by it, not by the editor's shapes, which may
+   * not have taken that move yet (#2302).
+   */
+  duplicate?: { standIns: THREE.Object3D[]; last?: { x: number; z: number; elevation: number } };
   /**
    * An X or Y arrow on the flat workplane (Discussion #1434): the footprints and walls it snaps to, as a drag does;
    * guideY: where its lines are drawn.

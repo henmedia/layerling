@@ -29,6 +29,20 @@
   },
   {
     "topic": {
+      "de": "Verschieben",
+      "en": "Moving"
+    },
+    "title": {
+      "de": "Kopieren mit Alt an allen Pfeilen",
+      "en": "Copy with Alt on every arrow"
+    },
+    "body": {
+      "de": "Hältst du Alt schon beim Greifen, schieben jetzt auch der rote und der grüne Pfeil eine Kopie und die Form bleibt stehen, wie beim blauen Pfeil. Beim blauen Pfeil bleibt das Original jetzt zuverlässig an seinem Platz, und die Kopie landet genau dort, wo du loslässt. Außerdem öffnet Alt in Firefox nicht mehr die Menüleiste.",
+      "en": "Hold Alt when you grab the red or green arrow and it now moves a copy while the shape stays put, as the blue arrow does. With the blue arrow the original now reliably stays where it was and the copy lands exactly where you let go. And Alt no longer opens Firefox's menu bar."
+    }
+  },
+  {
+    "topic": {
       "de": "Oberfläche",
       "en": "Interface"
     },
