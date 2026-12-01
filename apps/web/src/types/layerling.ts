@@ -858,6 +858,8 @@ export type SketchProfile = {
   inset?: SketchInset;
   /** Which edge of a swept cross-section runs along the path: "center" (the default, left out) or "left"/"right" as seen along the path. */
   sweepAnchor?: SweepAnchor;
+  /** How large a swept cross-section is at the end of its path, in percent of its start: 100 (the default, left out) keeps its size. */
+  sweepEndSize?: number;
   /** The sketch body's notes, only while the sketch is open, so that undo takes them along; a body never keeps them here. */
   notes?: SketchNote[];
 };

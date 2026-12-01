@@ -7004,9 +7004,10 @@ html[data-theme="dark"] .visibility-hidden-badge {
   background: var(--sketch-bg, #fcfbf8);
 }
 
+/* Below the title row in its usual spot (10 px gap, the row's 38 px and 8 px), which would cover its menus. */
 .sketch-mode-badge {
   position: absolute;
-  top: 8px;
+  top: 56px;
   left: 50%;
   z-index: 9;
   padding: 4px 10px;
@@ -7022,6 +7023,11 @@ html[data-theme="dark"] .visibility-hidden-badge {
 
 /* The badge picks what the sketch becomes (#655). */
 .sketch-mode-badge.switchable {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  width: max-content;
+  max-width: calc(100% - 16px);
   padding: 0;
   pointer-events: auto;
 }
@@ -7037,9 +7043,32 @@ html[data-theme="dark"] .visibility-hidden-badge {
   appearance: none;
 }
 
-.sketch-mode-badge.switchable select:focus-visible {
+.sketch-mode-badge.switchable :is(select, input):focus-visible {
   outline: 2px solid #ffffff;
   outline-offset: 1px;
+}
+
+.sketch-sweep-end-size {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+  padding: 0 10px;
+  white-space: nowrap;
+}
+
+.sketch-sweep-end-size input {
+  width: 4.5em;
+  padding: 1px 4px;
+  color: #1f2a24;
+  background: #ffffff;
+  border: 0;
+  border-radius: 4px;
+  font: inherit;
+  text-align: right;
+}
+
+.sketch-sweep-end-size input[aria-invalid="true"] {
+  color: #b3261e;
 }
 
 .sketch-mode-badge.switchable option {

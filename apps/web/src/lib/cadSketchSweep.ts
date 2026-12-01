@@ -1,10 +1,10 @@
 import type { OcctKernel, ShapeHandle } from "occt-wasm";
-import { SweepMode, TransitionMode } from "occt-wasm";
+import { SweepLaw, SweepMode, TransitionMode } from "occt-wasm";
 import { cadSketchRegions, orderedCadSketchPaths, type CadSketchRegion, type OrderedCadSketchPath, type OrderedCadSketchStep } from "@/lib/sketchCadProfile";
 import { circularArcMidpoint } from "@/lib/sketchCircularArc";
 import { isConstructionSegment } from "@/lib/sketchConstruction";
 import { pathWire } from "@/lib/sketchCadWire";
-import type { SketchPoint, SketchProfile, SweepAnchor } from "@/types/layerling";
+import type { SketchProfile, SweepAnchor } from "@/types/layerling";
 
 /*
  * A sketch swept along a path (#400). The closed outlines drawn as usual are the cross-section;
@@ -13,10 +13,12 @@ import type { SketchPoint, SketchProfile, SweepAnchor } from "@/types/layerling"
  * The path lies flat in the sketch plane. The cross-section is drawn as seen when looking along
  * the path from the end it is drawn at: the sketch's x is across the path, up on the screen is up
  * on the body. It is centred on the path across, or has its left or right edge on it (the sketch's
- * sweepAnchor, #732), and stands on the sketch plane with its lowest point. The solid is built by OpenCascade, so Fillet, Chamfer and the STEP export work on it.
+ * sweepAnchor, #732), and stands on the sketch plane with its lowest point. With an end size (the
+ * sketch's sweepEndSize, #2263) it grows or shrinks evenly up to the end of the path, about its
+ * middle in height and the point that runs along the path. The solid is built by OpenCascade, so Fillet, Chamfer and the STEP export work on it.
  */
 
-export type SweepProblem = "no-profile" | "no-path" | "many-paths";
+export type SweepProblem = "no-profile" | "no-path" | "many-paths" | "end-size-closed" | "end-size-corner";
 
 export type SweepPlan = { path: OrderedCadSketchPath; regions: CadSketchRegion[] };
 
@@ -85,12 +87,44 @@ export function sweepPlan(profile: SketchProfile): { plan: SweepPlan } | { probl
   } else if (distance(path.steps[path.steps.length - 1].to) < distance(path.steps[0].from)) {
     path = reversedPath(path);
   }
+  if (sweepEndFactor(profile) !== 1) {
+    if (path.closed) return { problem: "end-size-closed" };
+    // The kernel mitres a corner only for a section that keeps its size; straight pieces are joined without it.
+    if (path.steps.some(isCurved) && cornerTurns(path).some((turn) => Math.abs(turn) > SMOOTH_TURN)) return { problem: "end-size-corner" };
+  }
   return { plan: { path, regions } };
+}
+
+/** How large the section is at the end of the path against its start: 1 is the same size. */
+export function sweepEndFactor(profile: SketchProfile) {
+  return (profile.sweepEndSize ?? 100) / 100;
+}
+
+/** A turn (radians) between two pieces of the path up to this counts as smooth. */
+const SMOOTH_TURN = 1e-3;
+
+function isCurved({ segment, from, to }: OrderedCadSketchStep) {
+  const forward = segment.startId === from.id;
+  return segment.kind !== "line" && Boolean(forward ? from.handleOut && to.handleIn : from.handleIn && to.handleOut);
+}
+
+/** How far the path turns at each point between two of its pieces, in radians. */
+function cornerTurns(path: OrderedCadSketchPath) {
+  return path.steps.slice(1).map((step, index) => {
+    const before = path.steps[index];
+    const back = stepDirection({ ...before, from: before.to, to: before.from });
+    const next = stepDirection(step);
+    return Math.atan2(back.z * next.x - back.x * next.z, -back.x * next.x - back.z * next.z);
+  });
 }
 
 /** The direction the path leaves its first point in, as a unit vector in the sketch plane. */
 export function sweepStartDirection(path: OrderedCadSketchPath): Plane {
-  const { segment, from, to } = path.steps[0];
+  return stepDirection(path.steps[0]);
+}
+
+/** The direction a piece of the path leaves its first point in. */
+function stepDirection({ segment, from, to }: OrderedCadSketchStep): Plane {
   const forward = segment.startId === from.id;
   const first = forward ? from.handleOut : from.handleIn;
   const second = forward ? to.handleIn : to.handleOut;
@@ -104,8 +138,8 @@ export function sweepStartDirection(path: OrderedCadSketchPath): Plane {
   return { x: 1, z: 0 };
 }
 
-/** One outline of the cross-section as a closed wire in the plane across the path at its start. */
-function sectionWire(cad: OcctKernel, outline: OrderedCadSketchPath, start: SketchPoint, direction: Plane, centreX: number, maxZ: number) {
+/** One outline of the cross-section, edge by edge, in the plane across the path at its start. */
+function sectionEdges(cad: OcctKernel, outline: OrderedCadSketchPath, start: Plane, direction: Plane, centreX: number, maxZ: number) {
   // Looking along the path with the sketch's up above: across is the direction turned a quarter, (-z, x).
   const across = { x: -direction.z, z: direction.x };
   const map = (point: Plane) => {
@@ -113,7 +147,7 @@ function sectionWire(cad: OcctKernel, outline: OrderedCadSketchPath, start: Sket
     const v = maxZ - point.z;
     return { x: start.x + u * across.x, y: v, z: start.z + u * across.z };
   };
-  const edges = outline.steps.map(({ segment, from, to }) => {
+  return outline.steps.map(({ segment, from, to }) => {
     const forward = segment.startId === from.id;
     const first = forward ? from.handleOut : from.handleIn;
     const second = forward ? to.handleIn : to.handleOut;
@@ -124,7 +158,54 @@ function sectionWire(cad: OcctKernel, outline: OrderedCadSketchPath, start: Sket
     }
     return cad.makeLineEdge(map(from), map(to));
   });
-  return cad.makeWire(edges);
+}
+
+/**
+ * Where the section stands along a path of straight pieces, as matrices that take it from the plane
+ * z = 0 (x across the path, y up): at a corner turned onto the mitre, so both pieces meet in it, and
+ * everywhere as large as that far along the path. Between two of them the walls are straight lines.
+ */
+function mitredSections(path: OrderedCadSketchPath, endFactor: number, left: number, right: number, middle: number, axis: number) {
+  const points = [path.steps[0].from, ...path.steps.map((step) => step.to)];
+  const lengths = path.steps.map(({ from, to }) => Math.hypot(to.x - from.x, to.z - from.z));
+  const total = lengths.reduce((sum, length) => sum + length, 0);
+  // Half the turn at each point: the mitre leans by that much; the two ends stand square to the path.
+  const leans = [0, ...cornerTurns(path).map((turn) => Math.tan(turn / 2)), 0];
+  let along = 0;
+  const scales = points.map((_, index) => {
+    const scale = 1 + ((endFactor - 1) * along) / total;
+    along += lengths[index] ?? 0;
+    return scale;
+  });
+  // On its inner side a piece is shorter; where the mitres of its two ends would cross there is no body.
+  lengths.forEach((length, index) => {
+    const taken = scales[index] * leans[index] + scales[index + 1] * leans[index + 1];
+    if (Math.min(length - left * taken, length - right * taken) <= 1e-6) throw new Error("sweep:invalid");
+  });
+  return points.map((point, index) => {
+    const direction = stepDirection(path.steps[Math.max(0, index - 1)]);
+    const scale = scales[index];
+    const across = { x: -direction.z - leans[index] * direction.x, z: direction.x - leans[index] * direction.z };
+    return [scale * across.x, 0, direction.x, point.x, 0, scale, 0, axis - scale * middle, scale * across.z, 0, direction.z, point.z];
+  });
+}
+
+/**
+ * The body between sections of the same edges, with straight walls. Each wall is made from its own edge:
+ * a loft through whole outlines on leaning mitres can join them crosswise, and still counts as valid.
+ */
+function solidThroughSections(cad: OcctKernel, edges: ShapeHandle[], sections: number[][]) {
+  const walls = edges.flatMap((edge) => {
+    const placed = sections.map((matrix) => cad.generalTransform(cad.makeWire([edge]), matrix));
+    return placed.slice(1).map((next, index) => cad.loft([placed[index], next], false, true));
+  });
+  const outline = cad.makeWire(edges);
+  const caps = [sections[0], sections[sections.length - 1]].map((matrix) => cad.makeFace(cad.generalTransform(outline, matrix)));
+  const sewn = cad.sew([...walls, ...caps], 1e-5);
+  const shells = cad.isShell(sewn) ? [sewn] : cad.getSubShapes(sewn, "shell");
+  if (shells.length !== 1) throw new Error("sweep:invalid");
+  const solid = cad.makeSolid(shells[0]);
+  return cad.getVolume(solid) < 0 ? cad.makeSolid(cad.reverseShape(shells[0])) : solid;
 }
 
 /**
@@ -139,13 +220,24 @@ export function buildSweptSketchSolid(cad: OcctKernel, sketch: SketchProfile): S
   const direction = sweepStartDirection(path);
   const bounds = profileBounds(regions);
   const centreX = sweepAnchorX(bounds, sketch.sweepAnchor);
-  const spine = pathWire(cad, path);
+  const endFactor = sweepEndFactor(sketch);
+  // The section changes size about the path, so with an end size the path runs through its middle - higher when the
+  // end is larger, for the body to stand on the sketch plane with its lowest point there too.
+  const middle = (bounds.maxZ - bounds.minZ) / 2;
+  const axis = middle * Math.max(1, endFactor);
+  const flatSpine = pathWire(cad, path);
+  const spine = endFactor === 1 ? flatSpine : cad.translate(flatSpine, 0, axis, 0);
   // The cross-section keeps standing upright along the path; a corner of straight pieces is a mitre.
-  const sweep = (outline: OrderedCadSketchPath) => cad.sweepAdvanced(sectionWire(cad, outline, start, direction, centreX, bounds.maxZ), spine, {
-    mode: SweepMode.FixedUp,
-    up: { x: 0, y: 1, z: 0 },
-    transitionMode: TransitionMode.RightCorner,
-  });
+  const upright = { mode: SweepMode.FixedUp, up: { x: 0, y: 1, z: 0 }, transitionMode: TransitionMode.RightCorner };
+  const standing = (outline: OrderedCadSketchPath) => cad.makeWire(sectionEdges(cad, outline, start, direction, centreX, bounds.maxZ));
+  let sweep = (outline: OrderedCadSketchPath) => cad.sweepAdvanced(standing(outline), spine, upright);
+  if (endFactor !== 1 && path.steps.some(isCurved)) {
+    const law = { law: SweepLaw.Linear, lawLength: cad.getLength(spine), lawEndFactor: endFactor };
+    sweep = (outline) => cad.sweepFull(cad.translate(standing(outline), 0, axis - middle, 0), spine, { ...upright, ...law });
+  } else if (endFactor !== 1) {
+    const sections = mitredSections(path, endFactor, bounds.minX - centreX, bounds.maxX - centreX, middle, axis);
+    sweep = (outline) => solidThroughSections(cad, sectionEdges(cad, outline, { x: 0, z: 0 }, { x: 0, z: -1 }, centreX, bounds.maxZ), sections);
+  }
   const solids: ShapeHandle[] = regions.map((region) => {
     let solid = sweep(region.outer);
     region.holes.forEach((hole) => {

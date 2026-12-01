@@ -35,6 +35,7 @@ import { normalizeDesignDescription, readDesignDescription } from "@/lib/designD
 import { normalizeSavedCornerRulers, readCornerRulers, type SavedCornerRuler } from "@/lib/cornerRulerStore";
 import { normalizeSavedTape, readTape, type SavedTape } from "@/lib/tapeStore";
 import { isSketchKeyring } from "@/lib/sketchKeyring";
+import { isSweepEndSize, MAX_SWEEP_END_SIZE, MIN_SWEEP_END_SIZE } from "@/lib/sweepSketch";
 import { findSketchOutlineIntersection } from "@/lib/sketchProfileValidation";
 import { isReferenceImageOpacity } from "@/lib/referenceImage";
 import { isThreadProfile } from "@/lib/threadProfiles";
@@ -952,6 +953,7 @@ async function serializeShapeNode(
       ...(sketchProfile.backFill ? { backFill: true } : {}),
       ...(sketchProfile.inset ? { inset: sketchProfile.inset } : {}),
       ...(sketchProfile.sweepAnchor && sketchProfile.sweepAnchor !== "center" ? { sweepAnchor: sketchProfile.sweepAnchor } : {}),
+      ...(sketchProfile.sweepEndSize !== undefined && sketchProfile.sweepEndSize !== 100 ? { sweepEndSize: sketchProfile.sweepEndSize } : {}),
     };
   }
 
@@ -1486,6 +1488,7 @@ function validateSketchProfile(value: unknown, label: string) {
   if (profile.backFill !== undefined && typeof profile.backFill !== "boolean") throw new Error(`${label}.backFill must be true or false`);
   if (profile.keyring !== undefined && !isSketchKeyring(profile.keyring)) throw new Error(`${label}.keyring must be { side, diameter, x, z } and a free place (#598) with corners of -1 or 1 if it has one`);
   if (profile.sweepAnchor !== undefined && profile.sweepAnchor !== "left" && profile.sweepAnchor !== "center" && profile.sweepAnchor !== "right") throw new Error(`${label}.sweepAnchor must be left, center or right`);
+  if (profile.sweepEndSize !== undefined && !isSweepEndSize(profile.sweepEndSize)) throw new Error(`${label}.sweepEndSize must be ${MIN_SWEEP_END_SIZE} to ${MAX_SWEEP_END_SIZE}`);
   if (profile.inset !== undefined) {
     const inset = objectRecord(profile.inset, `${label}.inset`);
     const distance = finiteNumber(inset.distance, `${label}.inset.distance`);
