@@ -326,7 +326,7 @@ Mere: [Eksport](chapter:files-and-saving#eksport)
 
 ### Hvordan får jeg mine farver ind i sliceren?
 
-Eksportér 3MF. Hvert legeme beholder sin farve, og et legeme, der er malet i flere farver, har malingen på sine flader. Bambu Studio og OrcaSlicer spørger ved åbning, hvordan farverne skal mappes til dine filamenter. Eksportvinduet viser farverne under {{ui:export.colors.title}}, nummereret i den rækkefølge, sliceren gør dem til filament 1, 2, 3 …: kommer farverne byttet om i printet, så tjek hvilket filament hvert nummer fik. To næsten ens farver bliver stadig to filamenter; {{ui:export.colors.merge}} gør dem til én.
+Eksportér 3MF. Hvert legeme beholder sin farve, og et legeme, der er malet i flere farver, har malingen på sine flader. Bambu Studio og OrcaSlicer spørger ved åbning, hvordan farverne skal mappes til dine filamenter. En fil med mere end én farve har også hver flade malet med sin farves filament, så OrcaSlicer og de slicere, der bygger på den, også får farverne med. Eksportvinduet viser farverne under {{ui:export.colors.title}}, nummereret i den rækkefølge, sliceren gør dem til filament 1, 2, 3 …: kommer farverne byttet om i printet, så tjek hvilket filament hvert nummer fik. To næsten ens farver bliver stadig to filamenter; {{ui:export.colors.merge}} gør dem til én.
 To vilkårlige andre lægger du sammen under {{ui:export.colors.combine}}: vælg den farve, der forsvinder, og den, den bliver til. Så forsvinder også en farve, du har malet over næsten overalt, men hvis sidste små pletter stadig blev et filament for sig.
 
 Hvis din slicer, f.eks. Creality Print, ikke overtager farverne fra separate emner, så vælg alle dele, klik på {{ui:editor.tool.group}}, slå {{ui:inspector.multicolor}} til ([[Shift+M]]), og eksportér 3MF igen.

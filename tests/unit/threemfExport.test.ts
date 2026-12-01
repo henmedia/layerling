@@ -89,7 +89,7 @@ describe("exportMeshesTo3mf", () => {
     expect(model).toContain('xmlns:m="http://schemas.microsoft.com/3dmanufacturing/material/2015/02"');
     // Two objects (ids 2 and 3) and the material group (1) come first, so the group is 4.
     expect(model).toContain('<m:colorgroup id="4"><m:color color="#D97813FF"/><m:color color="#1E88E5FF"/></m:colorgroup>');
-    const triangleColours = [...model.matchAll(/<triangle v1="\d+" v2="\d+" v3="\d+" pid="(\d+)" p1="(\d+)"\/>/g)];
+    const triangleColours = [...model.matchAll(/<triangle v1="\d+" v2="\d+" v3="\d+" pid="(\d+)" p1="(\d+)"[^>]*\/>/g)];
     expect(triangleColours).toHaveLength(24); // 12 triangles per cube
     expect(new Set(triangleColours.map((match) => match[1]))).toEqual(new Set(["4"]));
     expect(triangleColours.slice(0, 12).every((match) => match[2] === "0")).toBe(true);
@@ -168,9 +168,18 @@ describe("exportMeshesTo3mf painting a body of several colours for OrcaSlicer (D
     expect(first(33)).toBeNull();
   });
 
-  it("paints nothing when every body has one colour, also in several colours, and writes the triangles as before", () => {
-    // The last body has one colour written in capitals on some of its faces.
-    for (const meshes of [[cube("A", "#4f7fa8"), cube("B", "#4f7fa8", 3)], [cube("A", "#4f7fa8"), cube("B", "#ff0000", 3)], [twoColours(cube("A", "#4f7fa8"), "#4f7fa8")], [twoColours(cube("A", "#4f7fa8"), "#4F7FA8")]]) {
+  it("paints bodies of one colour each as well, each with its colour's filament (Discussion #2314)", () => {
+    // A box and its lid in two colours: OrcaSlicer took no colour from them and put both on filament 1.
+    const { model } = readPackage(exportMeshesTo3mf([cube("Box", "#0098c7"), cube("Lid", "#8a98a6", 3)]));
+    expect(paintings(model)).toEqual([...Array(12).fill("4"), ...Array(12).fill("8")]);
+    // The order the export window shows is the order of the filaments.
+    const swapped = readPackage(exportMeshesTo3mf([cube("Box", "#0098c7"), cube("Lid", "#8a98a6", 3)], { colorOrder: ["#8A98A6", "#0098C7"] }));
+    expect(paintings(swapped.model)).toEqual([...Array(12).fill("8"), ...Array(12).fill("4")]);
+  });
+
+  it("paints nothing in a file of one colour, and writes the triangles as before", () => {
+    // The last body has its one colour written in capitals on some of its faces.
+    for (const meshes of [[cube("A", "#4f7fa8")], [cube("A", "#4f7fa8"), cube("B", "#4f7fa8", 3)], [twoColours(cube("A", "#4f7fa8"), "#4f7fa8")], [twoColours(cube("A", "#4f7fa8"), "#4F7FA8")]]) {
       const { model } = readPackage(exportMeshesTo3mf(meshes));
       expect(model).not.toContain("paint_color");
       const triangles = model.match(/<triangle [^>]*\/>/g)!;
