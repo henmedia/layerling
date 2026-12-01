@@ -94,6 +94,12 @@ Weil die 3D-Ansicht für eine Spalte nicht hoch genug ist; in zwei Spalten rutsc
 
 Mehr dazu: [Die Ansichtsleiste](chapter:ansicht-und-arbeitsebene#die-ansichtsleiste)
 
+### Meine 3D-Maus wird nicht erkannt oder dreht falsch herum. Was kann ich tun?
+
+Klicke in Chrome oder Edge in den Einstellungen unter {{ui:workspace.controls}} auf {{ui:workspace.spaceMouseConnect}} und wähle das Gerät; das ist nur einmal nötig. Manche 3D-Mäuse findet der Browser auch als Spielcontroller: Dann nimmt layerling die Maus auf, sobald du die Kappe bewegst, ohne diesen Klick. Eine verkehrte Richtung hakst du unter dem Knopf an; beide Wege merken sich ihre Haken getrennt. Die Zusatztasten der Maus werden nicht ausgewertet.
+
+Mehr dazu: [Sich bewegen](chapter:ansicht-und-arbeitsebene#sich-bewegen)
+
 ## KI
 
 ### Wie richte ich eine KI am einfachsten ein?
@@ -260,6 +266,12 @@ Entweder ist ein Teil nicht geschlossen, das nennt die Meldung, oder zwei Teile 
 
 Mehr dazu: [Gruppieren](chapter:koerper-und-aussparungen#gruppieren)
 
+### Warum ist beim Gruppieren ein Teil verschwunden?
+
+In einer Gruppe schneiden die Löcher jeden Körper darin, den sie berühren. Ein Teil, das in ein Loch gehört, etwa eine Buchse in eine Bohrung, wird mit weggeschnitten, wenn du alles in einem Schritt gruppierst. Löse die Gruppe mit [[Ctrl]]+[[Shift]]+[[G]] wieder auf, gruppiere zuerst den Körper mit seinen Löchern, wähle dann diese Gruppe zusammen mit dem Teil aus und gruppiere noch einmal. Die Löcher der ersten Gruppe schneiden dann nur, was in ihr ist.
+
+Mehr dazu: [Gruppieren](chapter:koerper-und-aussparungen#gruppieren)
+
 ### Wie ändere ich ein einzelnes Teil in einer Gruppe?
 
 Wähle die Gruppe und drücke [[E]], oder klicke sie doppelt an. Die Teile liegen dann einzeln da und lassen sich ändern; beim Beenden wird die Gruppe neu gebaut. Verrundungen und Fasen, die auf der ganzen Gruppe lagen, gehen beim Neubau verloren.
@@ -283,6 +295,18 @@ Mehr dazu: [Formen setzen und einstellen](chapter:formen#eine-form-hinzufuegen)
 Einen eigenen Schritt zum Hochziehen gibt es nicht. {{ui:sketch.extrude}} legt nur fest, was aus dem Umriss wird, und {{ui:sketch.finishSketch}} baut den Körper dann 10 mm hoch. Wähle ihn aus und ändere in seinen Eigenschaften {{ui:prop.height}}, wie bei jeder anderen Form.
 
 Mehr dazu: [Ein Körper daraus machen](chapter:skizzen#ein-koerper-daraus-machen)
+
+### Wie bekomme ich einen Rand um einen Namen, wie mit dem Versatz in LightBurn?
+
+Markiere den Text und klicke oben in seinen Einstellungen auf {{ui:nameTag.makeLayers}}: Die Buchstaben bleiben oben, darunter liegen breitere Schichten in eigenen Farben. Stelle ein, wie weit jede Schicht über die Buchstaben hinausreicht, nimm mit **–** Schichten weg, setze {{ui:nameTag.noHoles}} für eine Unterlage ohne Öffnungen und schalte bei Bedarf {{ui:nameTag.keyring}} dazu. Bei anderen Körpern vergrößert {{ui:editor.tool.offset}} mit dem Haken {{ui:offset.sideways}} nur den Umriss, die Höhe bleibt.
+
+Mehr dazu: [Schichten und Namensschilder](chapter:text#schichten-und-namensschilder)
+
+### Wie bekomme ich gleiche Abstände zwischen meinen Teilen?
+
+Wähle mindestens drei Teile aus, drücke [[L]] ({{ui:editor.tool.align}}) und klicke neben dem mittleren Punkt einer Linie auf den breiteren Punkt mit den Strichen an beiden Seiten. Dann ist der Platz zwischen benachbarten Kanten überall gleich, auch wenn die Teile verschieden groß sind; das erste und das letzte bleiben stehen. Ist der flache Quader, auf dem sie stehen, mit ausgewählt und in dieser Richtung länger als alle, ist auch der Abstand zu seinen Rändern gleich groß. Um ein Teil mit einem eingetippten Abstand zu wiederholen, nimmst du {{ui:editor.tool.array}}.
+
+Mehr dazu: [Gleiche Abstände](chapter:auswaehlen-und-anordnen#gleiche-abstaende)
 
 ## Drucken und Export
 

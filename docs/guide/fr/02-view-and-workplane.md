@@ -255,7 +255,7 @@ Si la grille a disparu, par exemple parce qu'une couleur a été réglée sur ce
 
 ### Valeurs par défaut des formes
 
-Sous {{ui:workspace.shapeDefaults}}, vous choisissez une forme avec {{ui:workspace.shape}} et réglez comment elle commence quand vous l'ajoutez : sa largeur, sa longueur et sa hauteur. {{ui:workspace.useAppDefaults}} ramène la forme à ce avec quoi l'application la fait commencer. Les formes qui ont leurs propres réglages les montrent sous {{ui:workspace.shapeDetails}}. Les valeurs s'appliquent aux nouvelles formes, pas à celles déjà sur le plateau. {{ui:workspace.customLimit}} fixe un plafond à vous pour la taille que les poignées et les propriétés peuvent donner à cette forme ; laissé vide, les limites habituelles restent.
+Sous {{ui:workspace.shapeDefaults}}, vous choisissez une forme avec {{ui:workspace.shape}} et réglez comment elle commence quand vous l'ajoutez : sa couleur, sa largeur, sa longueur et sa hauteur. La couleur est celle que {{ui:inspector.saveDefaults}} enregistre dans les propriétés de la forme. {{ui:workspace.useAppDefaults}} ramène la forme à ce avec quoi l'application la fait commencer. Les formes qui ont leurs propres réglages les montrent sous {{ui:workspace.shapeDetails}}. Les valeurs s'appliquent aux nouvelles formes, pas à celles déjà sur le plateau. {{ui:workspace.customLimit}} fixe un plafond à vous pour la taille que les poignées et les propriétés peuvent donner à cette forme ; laissé vide, les limites habituelles restent.
 
 ### Historique enregistré
 

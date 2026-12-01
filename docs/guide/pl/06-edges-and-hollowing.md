@@ -92,11 +92,17 @@ Przegrody podążają za wnętrzem samego pudełka, także gdy pudełko stoi obr
 
 **{{ui:shell.insert}}:** {{ui:shell.insertHint}}
 
+**{{ui:shell.tray}}:** {{ui:shell.trayHint}} {{ui:shell.trayOnShelfHint}}
+
+**{{ui:shell.trayKnob}}:** {{ui:shell.trayDrawerHint}} {{ui:shell.trayKnobHint}}
+
 Gdy jedyną otwartą stroną jest góra, {{ui:shell.shelf}} układa dookoła wnętrza ściany występ, na którym może spoczywać płyta, na przykład półka albo podwójne dno w pudełku ({{ui:shell.shelfWidth}}, na początku 1,5 mm, od 0,5 do 5 mm). {{ui:shell.shelfHeight}} mierzy się od wnętrza dna do górnej powierzchni występu (na początku 20 mm). Występ ma 2 mm grubości i podąża za kształtem wnętrza, także przy zaokrąglonych narożnikach i okrągłych pudełkach. Wymaga pionowych ścian i bryły wyraźnie wyższej niż wysokość występu; przy włączonym {{ui:shell.stack}} kołnierz powstaje wokół niego. Jeśli się nie da, okno narzędzia podaje powód.
 
 {{ui:shell.shelfSlope}} sprawia, że spód występu opada pod kątem 45° od krótkiej prostej krawędzi czołowej do ściany, więc występ drukuje się bez podpór. Przy ścianie sięga wtedy w dół na swoją szerokość plus 0,5 mm, nigdy mniej niż 2 mm, i tyle miejsca potrzebuje nad dnem.
 
 {{ui:shell.shelfCount}} dodaje kolejne występy wyżej na ściance, do pięciu, np. na piętra budynku do makiety kolejowej. Najniższy leży na wysokości podanej wyżej, każdy następny o {{ui:shell.shelfSpacing}} wyżej (na początek 40 mm, od 10 do 200 mm) i o 1 mm węższy od niższego. Płyta podłogi docięta na niższy występ przejdzie więc od góry obok wyższych. Najwęższy występ ma co najmniej 0,5 mm: przy 1,5 mm mieszczą się dwa, przy 4,5 mm pięć. Każdy występ musi leżeć co najmniej 1 mm poniżej krawędzi.
+
+Pudełko otwarte zamiast tego z przodu też dostaje występy, jak regał na książki albo domek dla lalek: z jednym bokiem jako jedyną otwartą stroną albo z dwoma przeciwległymi bokami, z zamkniętą górą. Występy biegną wtedy wzdłuż pozostałych ścian i kończą się równo z otwartą stroną, a płyty wsuwa się stamtąd poziomo. Każdy występ zachowuje więc pełną szerokość, a {{ui:shell.shelfCount}} sięga 20. Każdy występ musi leżeć co najmniej 1 mm poniżej wnętrza góry.
 
 ![Wynik: skorupa ze ścianką 3 mm, otwarta u góry.](shot:hollow-result)
 

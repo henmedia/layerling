@@ -382,6 +382,8 @@ export type MoldMix = {
   cost: number | null;
   /** The allowance the figures hold, %. */
   allowance: number;
+  /** What is poured without the allowance, ml: what the sheet is worked out from again when only its settings change. */
+  poured: number;
 };
 
 /**
@@ -393,10 +395,27 @@ export function moldMix(volume: number, options: Pick<MoldOptions, "kind" | "cas
   const material = moldPouredMaterial(options);
   const cast = options.kind === "twoPart" || options.kind === "tray" || options.kind === "core";
   const density = cast ? options.density : MOLD_CAST_MATERIAL_DATA[material].density;
-  const withAllowance = Math.max(0, volume) * (1 + options.allowance / 100);
+  const poured = Math.max(0, volume);
+  const withAllowance = poured * (1 + options.allowance / 100);
   const totalG = withAllowance * density;
   const share = options.mixA + options.mixB > 0 ? options.mixA / (options.mixA + options.mixB) : 1;
-  return { material, volume: withAllowance, totalG, aG: totalG * share, bG: totalG * (1 - share), cost: options.price > 0 ? (totalG / 1000) * options.price : null, allowance: options.allowance };
+  return { material, volume: withAllowance, totalG, aG: totalG * share, bG: totalG * (1 - share), cost: options.price > 0 ? (totalG / 1000) * options.price : null, allowance: options.allowance, poured };
+}
+
+/** The settings that change the mixing sheet and the cast's weight and nothing about the mold itself. */
+export const MOLD_SHEET_SETTINGS = ["allowance", "mixA", "mixB", "price", "density"] as const satisfies ReadonlyArray<keyof MoldOptions>;
+
+/**
+ * The cast's weight and the mixing sheet of a check for the settings as they are now. The allowance, the mixing ratio,
+ * the price and the density change these numbers and no body, so the mold panel's live check is not run again for them
+ * (it builds the whole mold each time): the numbers are worked out here from what the last check poured, and come out
+ * the same as a new check would give them.
+ */
+export function moldSheetFor<A extends { volume: number; weightG: number } | null, F extends { mix: MoldMix | null } | null>(analysis: A, figures: F, options: MoldOptions): { analysis: A; figures: F } {
+  return {
+    analysis: analysis ? { ...analysis, weightG: analysis.volume * options.density } : analysis,
+    figures: figures && figures.mix ? { ...figures, mix: moldMix(figures.mix.poured, options) } : figures,
+  };
 }
 
 /** How one opening direction does: the parting found (or set) and how much undercut and too-steep surface it leaves. */
@@ -595,6 +614,29 @@ type FaceRating = {
 };
 
 /**
+ * The ratings of one master, kept from one live check to the next (Discussion #2232): rating a direction casts two
+ * rays per triangle and is more than half of a two-part mold's check, yet it depends on nothing but the master, the
+ * direction, the parting asked for and the draft limit. A wall, a key or a sprue that changes finds its ratings here.
+ * Whoever holds the memo empties it when the master changes.
+ */
+export type MoldRatingMemo = Map<string, FaceRating>;
+
+/** A rating holds nine numbers per triangle: the three directions, a free one, and one more of each are kept, the least lately used go. */
+const MOLD_RATING_MEMO_SIZE = 8;
+
+/** The rating under `key` from the memo, or worked out and kept there; without a memo it is worked out each time. */
+function rememberedRating(memo: MoldRatingMemo | undefined, key: string, rate: () => FaceRating): FaceRating {
+  if (!memo) return rate();
+  const known = memo.get(key);
+  const rating = known ?? rate();
+  // Set again, a rating that was asked for is the last to go.
+  memo.delete(key);
+  memo.set(key, rating);
+  while (memo.size > MOLD_RATING_MEMO_SIZE) memo.delete(memo.keys().next().value as string);
+  return rating;
+}
+
+/**
  * How a master (turned so the opening points up, z) comes out of its two halves. A face is free in the lower half when
  * it does not face up and nothing of the master lies straight below it (the half is pulled down), free in the upper half
  * when it does not face down and nothing lies straight above it: the sign of its normal alone would miss a face hidden
@@ -616,7 +658,10 @@ function rateFaces(runtime: ManifoldToplevel, master: ManifoldSolid, axis: MoldA
   const [z0, z1] = [box.min[2], box.max[2]];
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute("position", new THREE.BufferAttribute(corners, 3));
-  const bvh = new MeshBVH(geometry);
+  // indirect: the tree keeps the triangles in their order, so a hit's faceIndex is the triangle's own number. Without it
+  // the tree sorts them, and "something else is in the way" below took a blocking triangle for the triangle itself
+  // whenever it sat at that number in the sorted list.
+  const bvh = new MeshBVH(geometry, { indirect: true });
   const centreZ = new Float32Array(triangles);
   const area = new Float32Array(triangles);
   const normalZ = new Float32Array(triangles);
@@ -874,9 +919,20 @@ function heightOver(mesh: { triVerts: Uint32Array; vertProperties: Float32Array;
 function reliefField(solid: ManifoldSolid, cell: number, x0: number, y0: number, x1: number, y1: number, bottom: number) {
   const nx = Math.max(1, Math.ceil((x1 - x0) / cell));
   const ny = Math.max(1, Math.ceil((y1 - y0) / cell));
-  const shifted = heightMap(solid, cell, x0, y0);
+  // The highest point over each cell, straight into a flat list: only the cells of the grid are asked for, so only
+  // they are gone through and kept.
+  const tops = new Float64Array(nx * ny);
+  const known = new Uint8Array(nx * ny);
+  topOverCells(solid, cell, x0, y0, (i, j, z) => {
+    if (!(i >= 0 && j >= 0 && i < nx && j < ny)) return;
+    const at = i * ny + j;
+    if (known[at] === 0 || z > tops[at]) {
+      known[at] = 1;
+      tops[at] = z;
+    }
+  }, nx - 1, ny - 1);
   const cells = new Float32Array(nx * ny);
-  for (let i = 0; i < nx; i += 1) for (let j = 0; j < ny; j += 1) cells[i * ny + j] = Math.max(0, (shifted.get(`${i},${j}`) ?? bottom) - bottom);
+  for (let at = 0; at < cells.length; at += 1) cells[at] = Math.max(0, (known[at] ? tops[at] : bottom) - bottom);
   const cellAt = (i: number, j: number) => (i < 0 || j < 0 || i >= nx || j >= ny ? 0 : cells[i * ny + j]);
   const node = (i: number, j: number) => Math.max(cellAt(i - 1, j - 1), cellAt(i, j - 1), cellAt(i - 1, j), cellAt(i, j));
   return {
@@ -884,24 +940,55 @@ function reliefField(solid: ManifoldSolid, cell: number, x0: number, y0: number,
     node,
     grown(t: number) {
       const reach = Math.ceil(t / cell);
-      const out = new Float32Array((nx + 1) * (ny + 1));
-      for (let i = 0; i <= nx; i += 1) {
-        for (let j = 0; j <= ny; j += 1) {
-          let best = t;
-          for (let di = -reach; di <= reach; di += 1) {
-            for (let dj = -reach; dj <= reach; dj += 1) {
-              const d = Math.hypot(di, dj) * cell;
-              if (d > t) continue;
-              const ii = i + di;
-              const jj = j + dj;
-              if (ii < 0 || jj < 0 || ii > nx || jj > ny) continue;
-              best = Math.max(best, node(ii, jj) + Math.sqrt(t * t - d * d));
-            }
-          }
-          out[i * (ny + 1) + j] = best;
+      const row = ny + 1;
+      // Every node's height once (a cell's height is a 32-bit number, and so is the highest of four of them).
+      const nodes = new Float32Array((nx + 1) * row);
+      for (let i = 0; i <= nx; i += 1) for (let j = 0; j <= ny; j += 1) nodes[i * row + j] = node(i, j);
+      // The ball's steps and how high it stands over a node at each of them, once for all nodes.
+      const stepsI: number[] = [];
+      const stepsJ: number[] = [];
+      const lifts: number[] = [];
+      for (let di = -reach; di <= reach; di += 1) {
+        for (let dj = -reach; dj <= reach; dj += 1) {
+          const d = Math.hypot(di, dj) * cell;
+          if (d > t) continue;
+          stepsI.push(di);
+          stepsJ.push(dj);
+          lifts.push(Math.sqrt(t * t - d * d));
         }
       }
-      return (i: number, j: number) => out[Math.min(nx, Math.max(0, i)) * (ny + 1) + Math.min(ny, Math.max(0, j))];
+      const stepI = Int32Array.from(stepsI);
+      const stepJ = Int32Array.from(stepsJ);
+      const lift = Float64Array.from(lifts);
+      const stepAt = Int32Array.from(stepsI, (di, k) => di * row + stepsJ[k]);
+      // Each node that stands above the ground lifts the nodes within the ball's reach; one on the ground cannot lift
+      // any above `t`, where they all start (the ball is nowhere higher over it than `t`). The highest is taken in
+      // full precision and rounded to 32 bits at the end, as when each node looked round itself.
+      const best = new Float64Array((nx + 1) * row).fill(t);
+      for (let ii = 0; ii <= nx; ii += 1) {
+        for (let jj = 0; jj <= ny; jj += 1) {
+          const high = nodes[ii * row + jj];
+          if (high === 0) continue;
+          if (ii >= reach && jj >= reach && ii + reach <= nx && jj + reach <= ny) {
+            // Far enough from the rim: every step stays on the grid.
+            const from = ii * row + jj;
+            for (let k = 0; k < lift.length; k += 1) {
+              const at = from - stepAt[k];
+              best[at] = Math.max(best[at], high + lift[k]);
+            }
+            continue;
+          }
+          for (let k = 0; k < lift.length; k += 1) {
+            const i = ii - stepI[k];
+            const j = jj - stepJ[k];
+            if (i < 0 || j < 0 || i > nx || j > ny) continue;
+            const at = i * row + j;
+            best[at] = Math.max(best[at], high + lift[k]);
+          }
+        }
+      }
+      const out = Float32Array.from(best);
+      return (i: number, j: number) => out[Math.min(nx, Math.max(0, i)) * row + Math.min(ny, Math.max(0, j))];
     },
   };
 }
@@ -967,13 +1054,22 @@ function unionOf(runtime: ManifoldToplevel, created: { delete?: () => void }[], 
 
 /** The master's top surface seen from above: the highest point of it over each cell of a grid `cell` mm wide. */
 function heightMap(solid: ManifoldSolid, cell: number, ox = 0, oy = 0) {
-  const mesh = solid.getMesh();
   const heights = new Map<string, number>();
-  const put = (i: number, j: number, z: number) => {
+  topOverCells(solid, cell, ox, oy, (i, j, z) => {
     const key = `${i},${j}`;
     const current = heights.get(key);
     if (current === undefined || z > current) heights.set(key, z);
-  };
+  });
+  return heights;
+}
+
+/**
+ * Goes through the master's top surface seen from above over a grid `cell` mm wide from (ox, oy): `put(i, j, z)` for
+ * each corner in its cell and for each cell whose middle a face lies over, with the face's height there. With `iMax`
+ * and `jMax` only the cells from 0 to there are gone through under a face (the corners still come as they are).
+ */
+function topOverCells(solid: ManifoldSolid, cell: number, ox: number, oy: number, put: (i: number, j: number, z: number) => void, iMax?: number, jMax?: number) {
+  const mesh = solid.getMesh();
   const at = (index: number) => {
     const offset = mesh.triVerts[index] * mesh.numProp;
     return [mesh.vertProperties[offset] - ox, mesh.vertProperties[offset + 1] - oy, mesh.vertProperties[offset + 2]];
@@ -983,10 +1079,16 @@ function heightMap(solid: ManifoldSolid, cell: number, ox = 0, oy = 0) {
     for (const point of [a, b, c]) put(Math.floor(point[0] / cell), Math.floor(point[1] / cell), point[2]);
     const area = (b[0] - a[0]) * (c[1] - a[1]) - (c[0] - a[0]) * (b[1] - a[1]);
     if (Math.abs(area) < 1e-9) continue;
-    const i0 = Math.floor(Math.min(a[0], b[0], c[0]) / cell);
-    const i1 = Math.floor(Math.max(a[0], b[0], c[0]) / cell);
-    const j0 = Math.floor(Math.min(a[1], b[1], c[1]) / cell);
-    const j1 = Math.floor(Math.max(a[1], b[1], c[1]) / cell);
+    let i0 = Math.floor(Math.min(a[0], b[0], c[0]) / cell);
+    let i1 = Math.floor(Math.max(a[0], b[0], c[0]) / cell);
+    let j0 = Math.floor(Math.min(a[1], b[1], c[1]) / cell);
+    let j1 = Math.floor(Math.max(a[1], b[1], c[1]) / cell);
+    if (iMax !== undefined && jMax !== undefined) {
+      i0 = Math.max(i0, 0);
+      i1 = Math.min(i1, iMax);
+      j0 = Math.max(j0, 0);
+      j1 = Math.min(j1, jMax);
+    }
     for (let i = i0; i <= i1; i += 1) {
       for (let j = j0; j <= j1; j += 1) {
         const x = (i + 0.5) * cell;
@@ -998,7 +1100,6 @@ function heightMap(solid: ManifoldSolid, cell: number, ox = 0, oy = 0) {
       }
     }
   }
-  return heights;
 }
 
 /**
@@ -1123,7 +1224,8 @@ function rateSides(master: ManifoldSolid, axis: MoldAxis, margin: number): FaceR
   const depth = box.max[1] - box.min[1] + 2 * margin;
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute("position", new THREE.BufferAttribute(corners, 3));
-  const bvh = new MeshBVH(geometry);
+  // indirect: a hit's faceIndex is the triangle's own number (see rateFaces).
+  const bvh = new MeshBVH(geometry, { indirect: true });
   const flags = new Uint8Array(triangles);
   let surface = 0;
   let undercut = 0;
@@ -1533,7 +1635,7 @@ function topMiddle(solid: ManifoldSolid) {
  * The mold or die for `body` (in the scene's frame, y up). The parts come back in the scene's frame, laid out beside the
  * body on the workplane as they print; the body itself is not changed.
  */
-export function moldForSolid(runtime: ManifoldToplevel, body: ManifoldSolid, given: MoldOptions, layout = true): MoldResult {
+export function moldForSolid(runtime: ManifoldToplevel, body: ManifoldSolid, given: MoldOptions, layout = true, memo?: MoldRatingMemo): MoldResult {
   const created: { delete?: () => void }[] = [];
   const handed = new Set<unknown>();
   try {
@@ -1570,13 +1672,19 @@ export function moldForSolid(runtime: ManifoldToplevel, body: ManifoldSolid, giv
 
     // The band round the cavity of a two-part mold: the wall, and room for the keys.
     const sideMargin = Math.max(options.wall, options.keys ? options.keySize + 4 : 0);
+    // What a rating is kept under in the memo: the direction (a free one with its angles) and what else it depends on.
+    const turnKey = (candidate: MoldAxis) => candidate === "free" ? `free|${options.openTilt}|${options.openTurn}` : candidate;
+    const sidesKey = (candidate: MoldAxis) => `sides|${turnKey(candidate)}|${sideMargin}`;
     /** Every direction rated, and the one asked for or the best: for a mold in two halves, in four parts, or two cases. */
     const rateDirections = (free: boolean, four: boolean) => {
       const parting0 = options.autoParting ? null : options.parting;
       const candidates: MoldAxis[] = free ? [...MOLD_AXES, "free"] : [...MOLD_AXES];
       const rated = candidates.map((candidate) => {
         const oriented = keep(created, master.transform(openingFrame(candidate, options).to));
-        return { axis: candidate, oriented, faces: four ? rateSides(oriented, candidate, sideMargin) : rateFaces(runtime, oriented, candidate, parting0, options.draftLimit, created) };
+        const faces = four
+          ? rememberedRating(memo, sidesKey(candidate), () => rateSides(oriented, candidate, sideMargin))
+          : rememberedRating(memo, `faces|${turnKey(candidate)}|${parting0}|${options.draftLimit}`, () => rateFaces(runtime, oriented, candidate, parting0, options.draftLimit, created));
+        return { axis: candidate, oriented, faces };
       });
       const best = rated.filter((entry) => entry.axis !== "free").sort((a, b) => {
         const ua = a.faces.rating.undercutMm2;
@@ -2085,7 +2193,7 @@ export function moldForSolid(runtime: ManifoldToplevel, body: ManifoldSolid, giv
       // Two halves that would stick: how four parts would do, if clearly better.
       let fourParts: MoldAnalysis["fourParts"];
       if (!four && moldUndercutLevel(options.castMaterial, chosen.faces.rating.undercutPercent, chosen.faces.rating.undercutMm2) === "problem") {
-        const tried = MOLD_AXES.map((candidate) => rateSides(rated.find((entry) => entry.axis === candidate)!.oriented, candidate, sideMargin).rating).sort((a, b) => a.undercutMm2 - b.undercutMm2)[0];
+        const tried = MOLD_AXES.map((candidate) => rememberedRating(memo, sidesKey(candidate), () => rateSides(rated.find((entry) => entry.axis === candidate)!.oriented, candidate, sideMargin)).rating).sort((a, b) => a.undercutMm2 - b.undercutMm2)[0];
         if (tried.undercutMm2 < chosen.faces.rating.undercutMm2 * 0.5) fourParts = { axis: tried.axis, undercutPercent: tried.undercutPercent };
       }
       poured = volume + sprueVolume;
@@ -2452,6 +2560,19 @@ function moldFigures(result: Extract<MoldResult, { parts: unknown }>): MoldFigur
 export type MoldFigures = { volume: number; mix: MoldMix | null; saved?: number; outer?: [number, number, number]; warnings: MoldWarning[]; rimCut?: number };
 export type MoldAnalysisResult = { analysis: MoldAnalysis | null; notes: string[]; figures?: MoldFigures | null } | { analysis: null; error: string };
 
+/** The live check of a master's solid: the mold made as it would be, of which only the analysis and the figures come back. */
+function analyseMoldOfMaster(runtime: ManifoldToplevel, master: ManifoldSolid, options: MoldOptions, created: ManifoldSolid[], memo?: MoldRatingMemo): MoldAnalysisResult {
+  if (options.kind === "die") return { analysis: null, notes: [] };
+  const result = moldForSolid(runtime, master, { ...options, output: "assembled" }, false, memo);
+  if ("error" in result) return { analysis: null, error: moldErrorMessage(result.error, result.message) };
+  created.push(...result.parts.map((part) => part.solid));
+  return {
+    analysis: result.analysis ?? null,
+    notes: result.warnings.map((warning) => moldWarningText(warning, result.ownOpenings?.missed, result.rimCut)),
+    figures: moldFigures(result),
+  };
+}
+
 /**
  * What a mold of the selected master would be like, for the panel while its settings change: for a two-part mold and
  * the two cases the directions rated, the undercut and draft faces, the parting face, the high points and vents and the
@@ -2466,21 +2587,50 @@ export async function analyseMoldForShapes(targets: readonly WorkplaneShape[], g
     const runtime = await getManifoldRuntime();
     const master = masterOf(runtime, targets, created);
     if (!master) return { analysis: null, error: moldErrorMessage("notClosed") };
-    const options = normalizeMoldOptions(given);
-    if (options.kind === "die") return { analysis: null, notes: [] };
-    const result = moldForSolid(runtime, master, { ...options, output: "assembled" }, false);
-    if ("error" in result) return { analysis: null, error: moldErrorMessage(result.error, result.message) };
-    created.push(...result.parts.map((part) => part.solid));
-    return {
-      analysis: result.analysis ?? null,
-      notes: result.warnings.map((warning) => moldWarningText(warning, result.ownOpenings?.missed, result.rimCut)),
-      figures: moldFigures(result),
-    };
+    return analyseMoldOfMaster(runtime, master, normalizeMoldOptions(given), created);
   } catch (error) {
     return { analysis: null, error: moldErrorMessage("kernel", error instanceof Error ? error.message : String(error ?? "")) };
   } finally {
     Array.from(new Set(created)).forEach((value) => value.delete?.());
   }
+}
+
+/** The master the geometry worker keeps for the mold panel's live check: its solid, and the ratings of its directions. */
+let keptMoldMaster: { key: number; master: ManifoldSolid; memo: MoldRatingMemo } | null = null;
+
+/**
+ * analyseMoldForShapes for the panel, where the same master is checked after every change of a setting (Discussion
+ * #2232): the master's solid is built once and kept under `key` with the ratings of its directions, and the next check
+ * comes without the shapes. Before, each check read the shapes again, joined them and rated every direction anew.
+ * `targets` come with a new key; without them and without the master kept (the worker started anew), it says so.
+ */
+export async function analyseKeptMoldMaster(key: number, targets: readonly WorkplaneShape[] | undefined, given: MoldOptions): Promise<MoldAnalysisResult | { missing: true }> {
+  const created: ManifoldSolid[] = [];
+  try {
+    const runtime = await getManifoldRuntime();
+    if (keptMoldMaster?.key !== key) {
+      if (!targets) return { missing: true };
+      forgetMoldMaster();
+      if (!targets.some((shape) => !shape.hole && !isNonSolidShape(shape))) return { analysis: null, error: t("mold.error.needsBody") };
+      const parts: ManifoldSolid[] = [];
+      const master = masterOf(runtime, targets, parts);
+      // The bodies the master was joined from are not needed again; the master itself stays.
+      Array.from(new Set(parts)).filter((part) => part !== master).forEach((part) => part.delete?.());
+      if (!master) return { analysis: null, error: moldErrorMessage("notClosed") };
+      keptMoldMaster = { key, master, memo: new Map() };
+    }
+    return analyseMoldOfMaster(runtime, keptMoldMaster.master, normalizeMoldOptions(given), created, keptMoldMaster.memo);
+  } catch (error) {
+    return { analysis: null, error: moldErrorMessage("kernel", error instanceof Error ? error.message : String(error ?? "")) };
+  } finally {
+    Array.from(new Set(created)).forEach((value) => value.delete?.());
+  }
+}
+
+/** The master kept for the panel is let go (the panel closed, or another master is checked). */
+export function forgetMoldMaster() {
+  keptMoldMaster?.master.delete?.();
+  keptMoldMaster = null;
 }
 
 /** The mold or die for the selected shapes, as new bodies beside them; the shapes stay as they are. */

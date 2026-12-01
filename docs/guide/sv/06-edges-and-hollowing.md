@@ -92,11 +92,17 @@ Mellanväggarna följer lådans egen insida, även när lådan står vriden på 
 
 **{{ui:shell.insert}}:** {{ui:shell.insertHint}}
 
+**{{ui:shell.tray}}:** {{ui:shell.trayHint}} {{ui:shell.trayOnShelfHint}}
+
+**{{ui:shell.trayKnob}}:** {{ui:shell.trayDrawerHint}} {{ui:shell.trayKnobHint}}
+
 När toppen är den enda öppna sidan lägger {{ui:shell.shelf}} en kant hela vägen runt på insidan av väggen som en platta kan vila på, till exempel en hylla eller ett mellanbotten i lådan ({{ui:shell.shelfWidth}}, från början 1,5 mm, 0,5 till 5 mm). {{ui:shell.shelfHeight}} mäts från insidan av botten till kantens ovansida (från början 20 mm). Kanten är 2 mm tjock och följer insidans form, även rundade hörn och runda lådor. Den kräver raka väggar och en kropp som är tydligt högre än kantens höjd; med {{ui:shell.stack}} påslaget byggs kragen runt den. Om det inte går säger verktygsfönstret varför.
 
 {{ui:shell.shelfSlope}} låter kantens undersida falla 45° från en kort rak framkant ner till väggen, så att kanten kan skrivas ut utan stöd. Vid väggen når den då sin bredd plus 0,5 mm ner, aldrig mindre än 2 mm, och behöver så mycket plats ovanför botten.
 
 {{ui:shell.shelfCount}} lägger fler kanter uppåt väggen, upp till fem, till exempel för våningarna i ett hus till modelljärnvägen. Den nedersta ligger på höjden ovan, varje ny {{ui:shell.shelfSpacing}} högre (40 mm till att börja med, 10 till 200 mm) och 1 mm smalare än den under. Då kommer en golvskiva som är kapad för en lägre kant ner förbi de övre från toppen. Den smalaste kanten är minst 0,5 mm bred: en kant på 1,5 mm ger plats för två, en på 4,5 mm för fem. Varje kant måste ligga minst 1 mm under överkanten.
+
+En låda som i stället är öppen framtill får också kanterna, som en bokhylla eller ett dockhus: med en sida som enda öppna sida, eller två motstående sidor, och med toppen stängd. Kanterna löper då längs de väggar som är kvar och slutar i liv med den öppna sidan, och skivorna skjuts in vågrätt därifrån. Därför behåller varje kant hela bredden, och {{ui:shell.shelfCount}} går upp till 20. Varje kant måste ligga minst 1 mm under toppens insida.
 
 ![Resultatet: ett skal med 3 mm vägg, öppet upptill.](shot:hollow-result)
 

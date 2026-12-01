@@ -94,6 +94,12 @@ layerling 是從瀏覽器安裝的：安裝後它有自己的圖示和視窗，�
 
 更多：[檢視列](chapter:view-and-workplane#the-view-bar)
 
+### 我的 3D 滑鼠無法辨識，或轉動方向相反，怎麼辦？
+
+在 Chrome 或 Edge 中開啟設定，在 {{ui:workspace.controls}} 下點擊 {{ui:workspace.spaceMouseConnect}} 並選擇裝置；只需做一次。有些 3D 滑鼠瀏覽器也會當作遊戲控制器找到：這時只要一動球帽，layerling 就會使用它，不必按該按鈕。方向相反時，在按鈕下方勾選；兩種方式的勾選分開儲存。滑鼠上的額外按鍵不會被使用。
+
+更多：[移動檢視](chapter:view-and-workplane#moving-around)
+
 ## AI
 
 ### 設定 AI 最簡單的方法是什麼？
@@ -260,6 +266,12 @@ STL、OBJ 和 3MF 只帶來三角形，而邊緣工具只能處理最多 4,000 �
 
 更多：[群組](chapter:solids-and-holes#grouping)
 
+### 為什麼組成群組後有個零件不見了？
+
+在一個群組裡，孔會切掉群組內它接觸到的每一個實體。本該放在孔裡的零件（例如鏜孔裡的襯套），如果一步把所有東西組在一起，也會被切掉。用 [[Ctrl]]+[[Shift]]+[[G]] 重新解散群組，先把主體和它的孔組成群組，再把這個群組和那個零件一起選取，再組一次。這樣第一個群組裡的孔只切它群組內的東西。
+
+更多：[群組](chapter:solids-and-holes#grouping)
+
 ### 怎樣修改群組裡的某一個零件？
 
 選取群組並按 [[E]]，或雙擊它。這時各零件會分開放置，可以修改；完成編輯時群組會重新建立。套在整個群組上的圓角和倒角在重新建立時會遺失。
@@ -283,6 +295,18 @@ STL、OBJ 和 3MF 只帶來三角形，而邊緣工具只能處理最多 4,000 �
 沒有另外把輪廓向上拉伸的步驟。{{ui:sketch.extrude}}只決定輪廓會變成什麼，接著{{ui:sketch.finishSketch}}會建立高 10 mm 的實體。選取它，在屬性中修改{{ui:prop.height}}，和其他形狀一樣。
 
 更多：[用它生成實體](chapter:sketches#making-a-body-from-it)
+
+### 怎樣像 LightBurn 的偏移那樣，在名字周圍加一圈邊？
+
+選取文字，點選其設定頂端的{{ui:nameTag.makeLayers}}：字母保持在最上面，下面是各有顏色、更寬的分層。設定每一層超出字母多遠，用 **–** 刪去分層，勾選{{ui:nameTag.noHoles}}可得到沒有孔洞的底板，需要時再加入{{ui:nameTag.keyring}}。對其他實體，使用{{ui:editor.tool.offset}}並勾選{{ui:offset.sideways}}，只擴大輪廓，高度不變。
+
+更多：[分層與名牌](chapter:text#layers-and-name-tags)
+
+### 怎樣讓零件之間的間距相等？
+
+選取三個或更多零件，按 [[L]]（{{ui:editor.tool.align}}），然後點擊某條線上中間點旁邊那個兩側帶短線的較寬的點。這樣相鄰邊緣之間的距離處處相等，即使零件大小不同也一樣；第一個和最後一個保持不動。如果同時選取了它們下面的扁平長方體，並且它在該方向上比所有零件都長，那麼到它兩端邊緣的距離也相等。如果要按自己輸入的間距重複一個零件，請使用{{ui:editor.tool.array}}。
+
+更多：[等間距 (Equal gaps)](chapter:select-and-arrange#equal-gaps)
 
 ## 列印與匯出
 

@@ -92,11 +92,17 @@ Los separadores siguen el interior de la propia caja, también cuando la caja es
 
 **{{ui:shell.insert}}:** {{ui:shell.insertHint}}
 
+**{{ui:shell.tray}}:** {{ui:shell.trayHint}} {{ui:shell.trayOnShelfHint}}
+
+**{{ui:shell.trayKnob}}:** {{ui:shell.trayDrawerHint}} {{ui:shell.trayKnobHint}}
+
 Con la parte superior como único lado abierto, {{ui:shell.shelf}} coloca un saliente por todo el interior de la pared sobre el que puede apoyarse una placa, por ejemplo un estante o un doble fondo en la caja ({{ui:shell.shelfWidth}}, 1,5 mm al principio, de 0,5 a 5 mm). {{ui:shell.shelfHeight}} se mide desde el interior del fondo hasta la cara superior del saliente (20 mm al principio). El saliente tiene 2 mm de grosor y sigue la forma del interior, incluidas las esquinas redondeadas y las cajas redondas. Necesita paredes rectas y un cuerpo claramente más alto que la altura del saliente; con {{ui:shell.stack}} activado, el collar se construye alrededor. Si no funciona, la ventana de la herramienta dice por qué.
 
 {{ui:shell.shelfSlope}} hace que la cara inferior del saliente baje a 45° desde un borde frontal recto y corto hasta la pared, de modo que el saliente se imprime sin soportes. Junto a la pared baja entonces su anchura más 0,5 mm, nunca menos de 2 mm, y necesita ese espacio sobre el fondo.
 
 {{ui:shell.shelfCount}} coloca más salientes pared arriba, hasta cinco, por ejemplo para los pisos de un edificio de maqueta ferroviaria. El más bajo queda a la altura de arriba, cada uno más {{ui:shell.shelfSpacing}} más alto (40 mm al principio, de 10 a 200 mm) y 1 mm más estrecho que el de abajo. Así una placa de piso cortada para apoyarse en un saliente inferior entra desde arriba pasando junto a los superiores. El saliente más estrecho tiene al menos 0,5 mm: uno de 1,5 mm deja sitio para dos, uno de 4,5 mm para cinco. Cada saliente debe quedar al menos 1 mm por debajo del borde.
+
+Una caja abierta por delante en su lugar también admite los salientes, como una estantería o una casa de muñecas: con un lado como único lado abierto, o dos lados opuestos, y la parte superior cerrada. Los salientes recorren entonces las paredes que quedan y terminan a ras del lado abierto, y las placas entran en horizontal por ahí. Así cada saliente conserva todo su ancho, y {{ui:shell.shelfCount}} llega hasta 20. Cada saliente debe quedar al menos 1 mm por debajo del interior de la parte superior.
 
 ![El resultado: un cuerpo hueco con una pared de 3 mm, abierto por arriba.](shot:hollow-result)
 

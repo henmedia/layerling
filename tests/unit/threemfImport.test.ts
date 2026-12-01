@@ -235,4 +235,42 @@ describe("3MF with a colour on almost every point (#1867)", () => {
     expect(result.shapes.map((shape) => shape.importedMesh?.triangleCount)).toEqual([200, 1, 1]);
     expect(result.shapes.slice(1).map((shape) => shape.color)).toEqual(["#00012c", "#00012d"]);
   });
+  it("asks a file in one colour for its colours by name, without walking every vertex and triangle", () => {
+    // No colorgroup and no basematerials, as in most files: none found is the answer. Looking again by walking every
+    // element (getElementsByTagName("*")) went through all the vertices and triangles twice.
+    const walked: string[] = [];
+    const spies = [Document.prototype, Element.prototype].map((prototype) => {
+      const original = prototype.getElementsByTagName;
+      prototype.getElementsByTagName = function spy(this: Document | Element, name: string) {
+        walked.push(name);
+        return original.call(this, name);
+      } as typeof prototype.getElementsByTagName;
+      return () => { prototype.getElementsByTagName = original; };
+    });
+    try {
+      const plain = package3mf({ "3D/3dmodel.model": model(`<resources><object id="1" type="model">${meshXml(cubeMesh(10))}</object></resources><build><item objectid="1"/></build>`) });
+      const result = importedShapesFrom3mf("plain.3mf", plain);
+      expect(result.shapes).toHaveLength(1);
+      expect(result.shapes[0].importedMesh?.triangleCount).toBe(12);
+      expect(importedShapesFrom3mf("trays.3mf", BAMBU_TWO_OBJECTS).shapes).toHaveLength(2);
+    } finally {
+      spies.forEach((restore) => restore());
+    }
+    expect(walked.filter((name) => name === "*")).toEqual([]);
+  });
+
+  it("finds colours written with a prefix and without one", () => {
+    const MATERIAL = "http://schemas.microsoft.com/3dmanufacturing/material/2015/02";
+    const triangles = cubeMesh(10).triangles.replace(/<triangle /g, '<triangle pid="5" p1="0" ');
+    const prefixed = package3mf({ "3D/3dmodel.model": `<?xml version="1.0" encoding="UTF-8"?><model unit="millimeter" xmlns="${CORE}" xmlns:m="${MATERIAL}"><resources>
+      <m:colorgroup id="5"><m:color color="#112233"/></m:colorgroup>
+      <object id="1" type="model"><mesh><vertices>${cubeMesh(10).vertices}</vertices><triangles>${triangles}</triangles></mesh></object>
+    </resources><build><item objectid="1"/></build></model>` });
+    expect(importedShapesFrom3mf("prefixed.3mf", prefixed).shapes.map((shape) => shape.color)).toEqual(["#112233"]);
+    const plain = package3mf({ "3D/3dmodel.model": model(`<resources>
+      <basematerials id="5"><base name="red" displaycolor="#AA0000"/></basematerials>
+      <object id="1" type="model"><mesh><vertices>${cubeMesh(10).vertices}</vertices><triangles>${triangles}</triangles></mesh></object>
+    </resources><build><item objectid="1"/></build>`) });
+    expect(importedShapesFrom3mf("plain.3mf", plain).shapes.map((shape) => shape.color)).toEqual(["#aa0000"]);
+  });
 });

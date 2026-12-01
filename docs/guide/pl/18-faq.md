@@ -94,6 +94,12 @@ Bo widok 3D nie jest dość wysoki na jedną kolumnę; w dwóch żaden przycisk 
 
 Więcej: [Pasek widoku](chapter:view-and-workplane#the-view-bar)
 
+### Moja mysz 3D nie jest wykrywana albo obraca w złą stronę. Co mogę zrobić?
+
+W Chrome lub Edge otwórz ustawienia, w sekcji {{ui:workspace.controls}} kliknij {{ui:workspace.spaceMouseConnect}} i wybierz urządzenie; wystarczy to zrobić raz. Niektóre myszy 3D przeglądarka znajduje także jako kontroler do gier: layerling używa wtedy takiej myszy, gdy tylko poruszysz kapslem, bez tego kliknięcia. Kierunek działający odwrotnie zaznacz pod przyciskiem; oba sposoby pamiętają zaznaczenia osobno. Dodatkowe przyciski myszy nie są używane.
+
+Więcej: [Poruszanie się](chapter:view-and-workplane#moving-around)
+
 ## AI
 
 ### Jak najprościej skonfigurować AI?
@@ -260,6 +266,12 @@ Albo któraś część nie jest zamknięta, o czym mówi komunikat, podając jej
 
 Więcej: [Grupowanie](chapter:solids-and-holes#grupowanie)
 
+### Dlaczego po zgrupowaniu zniknęła jedna z części?
+
+W grupie otwory wycinają każdą pełną bryłę z tej grupy, której dotykają. Część, która ma siedzieć w otworze, na przykład tulejka w wierceniu, też zostaje wycięta, jeśli zgrupujesz wszystko naraz. Rozgrupuj ponownie skrótem [[Ctrl]]+[[Shift]]+[[G]], najpierw zgrupuj bryłę z jej otworami, potem zaznacz tę grupę razem z częścią i zgrupuj jeszcze raz. Otwory pierwszej grupy wycinają wtedy tylko to, co w niej jest.
+
+Więcej: [Grupowanie](chapter:solids-and-holes#grupowanie)
+
 ### Jak zmienić jedną część wewnątrz grupy?
 
 Zaznacz grupę i naciśnij [[E]] albo kliknij ją dwukrotnie. Części leżą wtedy osobno i można je zmieniać; po zakończeniu grupa jest budowana od nowa. Zaokrąglenia i fazki nałożone na całą grupę przepadają przy jej ponownym budowaniu.
@@ -283,6 +295,18 @@ Więcej: [Umieszczanie i dopasowywanie kształtów](chapter:shapes#dodawanie-ksz
 Nie ma osobnego kroku wyciągania konturu w górę. {{ui:sketch.extrude}} określa tylko, czym stanie się kontur, a {{ui:sketch.finishSketch}} buduje potem bryłę o wysokości 10 mm. Zaznacz ją i zmień {{ui:prop.height}} we właściwościach, jak przy każdym innym kształcie.
 
 Więcej: [Robienie z tego bryły](chapter:sketches#robienie-z-tego-bryly)
+
+### Jak zrobić obwódkę wokół imienia, jak odsunięcie w LightBurn?
+
+Zaznacz tekst i kliknij {{ui:nameTag.makeLayers}} u góry jego ustawień: litery zostają na wierzchu, a pod nimi powstają szersze warstwy we własnych kolorach. Ustaw, jak daleko każda warstwa wystaje poza litery, usuń warstwy przyciskiem **–**, zaznacz {{ui:nameTag.noHoles}}, aby uzyskać podkład bez otworów, i w razie potrzeby dodaj {{ui:nameTag.keyring}}. Przy innych bryłach {{ui:editor.tool.offset}} z zaznaczoną opcją {{ui:offset.sideways}} powiększa tylko obrys, a wysokość zostaje.
+
+Więcej: [Warstwy i plakietki z imieniem](chapter:text#warstwy-i-plakietki-z-imieniem)
+
+### Jak uzyskać równe odstępy między częściami?
+
+Zaznacz co najmniej trzy części, naciśnij [[L]] ({{ui:editor.tool.align}}) i obok środkowej kropki na jednej z linii kliknij szerszą kropkę z kreską po obu stronach. Odstęp między sąsiednimi krawędziami jest wtedy wszędzie taki sam, nawet gdy części różnią się wielkością; pierwsza i ostatnia zostają na miejscu. Jeśli zaznaczony jest też płaski prostopadłościan, na którym stoją, i jest w tym kierunku dłuższy od wszystkich, taki sam jest również odstęp od jego brzegów. Aby powtórzyć jedną część z wpisanym rozstawem, użyj narzędzia {{ui:editor.tool.array}}.
+
+Więcej: [Równe odstępy](chapter:select-and-arrange#rowne-odstepy)
 
 ## Druk i eksport
 

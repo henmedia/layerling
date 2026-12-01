@@ -91,11 +91,17 @@ Přepážky se řídí vnitřkem samotné krabičky, i když krabička stojí na
 
 **{{ui:shell.insert}}:** {{ui:shell.insertHint}}
 
+**{{ui:shell.tray}}:** {{ui:shell.trayHint}} {{ui:shell.trayOnShelfHint}}
+
+**{{ui:shell.trayKnob}}:** {{ui:shell.trayDrawerHint}} {{ui:shell.trayKnobHint}}
+
 Je-li horní strana jedinou otevřenou stranou, {{ui:shell.shelf}} vytvoří po celém obvodu vnitřní strany stěny římsu, na které může ležet deska, například police nebo mezidno v krabici ({{ui:shell.shelfWidth}}, na začátku 1,5 mm, 0,5 až 5 mm). {{ui:shell.shelfHeight}} se měří od vnitřní strany dna k horní ploše římsy (na začátku 20 mm). Římsa je silná 2 mm a sleduje tvar vnitřku, včetně zaoblených rohů a kulatých krabic. Vyžaduje svislé stěny a těleso zřetelně vyšší než výška římsy; při zapnutém {{ui:shell.stack}} se límec staví kolem ní. Když to nejde, okno nástroje řekne proč.
 
 {{ui:shell.shelfSlope}} nechá spodní stranu římsy klesat pod úhlem 45° od krátké rovné přední hrany ke stěně, takže se římsa tiskne bez podpěr. U stěny pak sahá dolů o svou šířku plus 0,5 mm, nejméně 2 mm, a tolik místa potřebuje nad dnem.
 
 {{ui:shell.shelfCount}} přidá další římsy výš po stěně, až pět, třeba pro patra budovy na modelovou železnici. Spodní leží ve výšce výše, každá další o {{ui:shell.shelfSpacing}} výš (zpočátku 40 mm, 10 až 200 mm) a o 1 mm užší než ta pod ní. Podlahová deska přiříznutá na nižší římsu tak projde shora kolem vyšších. Nejužší římsa zůstane aspoň 0,5 mm široká: u 1,5 mm se vejdou dvě, u 4,5 mm pět. Každá římsa musí ležet aspoň 1 mm pod okrajem.
+
+Římsy dostane i krabička, která je místo toho otevřená vpředu, jako knihovna nebo domeček pro panenky: s jednou boční stranou jako jedinou otevřenou stranou, nebo se dvěma protilehlými, a s uzavřeným vrškem. Římsy pak vedou podél zbylých stěn a končí v rovině s otevřenou stranou a desky se odtud zasouvají vodorovně. Každá římsa si proto ponechá plnou šířku a {{ui:shell.shelfCount}} jde až do 20. Každá římsa musí ležet aspoň 1 mm pod vnitřní stranou vršku.
 
 ![Výsledný kryt se stěnou 3 mm a otevřenou horní stranou.](shot:hollow-result)
 

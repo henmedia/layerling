@@ -81,3 +81,13 @@ export function lockedCornerTurn(corner: { before: { far: SketchPoint }; after: 
   const other = requested === "after" ? corner.before.far : corner.after.far;
   return turning.locked && !other.locked ? (requested === "after" ? "before" : "after") : requested;
 }
+
+/**
+ * The profile without lines that end at a point it does not have (#2259). Such a line draws nothing,
+ * but a project saved with one was refused when opened. Returns the same profile when all is well.
+ */
+export function withoutDanglingSegments<T extends { points: readonly { id: string }[]; segments: readonly { startId: string; endId: string }[] }>(profile: T): T {
+  const ids = new Set(profile.points.map((point) => point.id));
+  if (profile.segments.every((segment) => ids.has(segment.startId) && ids.has(segment.endId))) return profile;
+  return { ...profile, segments: profile.segments.filter((segment) => ids.has(segment.startId) && ids.has(segment.endId)) };
+}

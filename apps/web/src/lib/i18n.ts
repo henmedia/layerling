@@ -85,6 +85,7 @@ const LOADERS: Partial<Record<Language, CatalogueLoader>> = {
   da: () => import("@/lib/messages.da").then((module) => module.MESSAGES_DA),
   es: () => import("@/lib/messages.es").then((module) => module.MESSAGES_ES),
   fr: () => import("@/lib/messages.fr").then((module) => module.MESSAGES_FR),
+  ms: () => import("@/lib/messages.ms").then((module) => module.MESSAGES_MS),
   // Polish is a separate chunk: only browsers that pick Polish download it.
   pl: () => import("@/lib/messages.pl").then((module) => module.MESSAGES_PL),
   "pt-br": () => import("@/lib/messages.pt-br").then((module) => module.MESSAGES_PT_BR),

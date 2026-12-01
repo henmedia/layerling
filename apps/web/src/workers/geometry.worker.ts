@@ -5,8 +5,9 @@ import { buildMessage } from "@/lib/buildStamp";
 import { checkClearance, type ClearanceOptions } from "@/lib/clearanceCheck";
 import { articulateShapes, type FlexiOptions } from "@/lib/flexiJoints";
 import { lidForShapes, lidRoomsForShapes, lidTopForShapes, type LidOptions } from "@/lib/lidTool";
-import { analyseMoldForShapes, moldForShapes, type MoldOptions } from "@/lib/moldTool";
+import { analyseKeptMoldMaster, analyseMoldForShapes, forgetMoldMaster, moldForShapes, type MoldOptions } from "@/lib/moldTool";
 import { checkPrint, type PrintCheckOptions } from "@/lib/printCheck";
+import { overhangFigures } from "@/lib/overhangFigures";
 import { checkLayers, type LayerCheckOptions } from "@/lib/layerCheck";
 import { buildGroupedShapeFromSelection, exportSolidVolume, faceReadPositions, previewSplitConnectors, splitShapeIfCrossed, splitShapeIntoHeightBands } from "@/lib/editorBooleans";
 import { getManifoldRuntime, setManifoldAssetBase } from "@/lib/editorMeshCore";
@@ -81,14 +82,21 @@ self.onmessage = async (event: MessageEvent<GeometryWorkerRequest>) => {
       const { targets, options } = args as { targets: WorkplaneShape[]; options: MoldOptions };
       result = await moldForShapes(targets, options);
     } else if (request.task === "moldCheck") {
-      const { targets, options } = args as { targets: WorkplaneShape[]; options: MoldOptions };
-      result = await analyseMoldForShapes(targets, options);
+      const { targets, masterKey, options } = args as { targets?: WorkplaneShape[]; masterKey?: number; options: MoldOptions };
+      // The panel's master is built once and kept under its key: the next check comes without the shapes.
+      result = masterKey !== undefined ? await analyseKeptMoldMaster(masterKey, targets, options) : await analyseMoldForShapes(targets ?? [], options);
+    } else if (request.task === "moldCheckForget") {
+      forgetMoldMaster();
+      result = null;
     } else if (request.task === "heightBands") {
       const { shape, plan } = args as { shape: WorkplaneShape; plan: HeightColourPlan };
       result = { parts: await splitShapeIntoHeightBands(shape, plan) };
     } else if (request.task === "boltSplit") {
       const { shape, options } = args as { shape: WorkplaneShape; options: Partial<BoltSplitOptions> };
       result = await splitBoltForShape(shape, options);
+    } else if (request.task === "overhangFigures") {
+      const { shapes, angle } = args as { shapes: WorkplaneShape[]; angle: number };
+      result = overhangFigures(shapes, angle);
     } else if (request.task === "lidTop") {
       const { targets } = args as { targets: WorkplaneShape[] };
       result = await lidTopForShapes(targets);

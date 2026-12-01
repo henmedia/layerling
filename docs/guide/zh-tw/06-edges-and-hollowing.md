@@ -92,11 +92,17 @@ summary: 對選定的邊做倒角或圓角，為盒子、杯子與殼體抽出�
 
 **{{ui:shell.insert}}:** {{ui:shell.insertHint}}
 
+**{{ui:shell.tray}}:** {{ui:shell.trayHint}} {{ui:shell.trayOnShelfHint}}
+
+**{{ui:shell.trayKnob}}:** {{ui:shell.trayDrawerHint}} {{ui:shell.trayKnobHint}}
+
 當頂部是唯一開口的一側時，{{ui:shell.shelf}} 會沿壁的內側一圈做出階，供一塊板放置其上，例如盒內的層板或夾層底板（{{ui:shell.shelfWidth}}，起始 1.5 mm，範圍 0.5 至 5 mm）。{{ui:shell.shelfHeight}} 從底部內側量到階的上表面（起始 20 mm）。階厚 2 mm，隨內側形狀走，圓角和圓形盒子也可以。它需要豎直的壁，以及明顯高於階高度的實體；開啟 {{ui:shell.stack}} 時，圍口會圍繞它建造。如果行不通，工具視窗會說明原因。
 
 {{ui:shell.shelfSlope}} 讓階的底面從一段短而直的前緣以 45° 下降到壁面，階不需支撐即可列印。此時它在壁面處向下延伸其寬度加 0.5 mm，不少於 2 mm，底部上方需要留出這麼多空間。
 
 {{ui:shell.shelfCount}} 沿牆往上再加階，最多五個，例如用於鐵道模型建築的各層樓板。最下面一階位於上面設定的高度，往上每階高出 {{ui:shell.shelfSpacing}}（起始 40 mm，10 到 200 mm），並比下面一階窄 1 mm。這樣為下層階裁好的樓板也能從上方經過上層階放進去。最窄的階至少 0.5 mm 寬：1.5 mm 寬可放兩階，4.5 mm 寬可放五階。每階都必須比上緣低至少 1 mm。
+
+改為前面開口的盒子同樣可以加階，就像書架或娃娃屋：只有一個側面開口，或相對的兩個側面開口，頂部封閉。這時階沿著剩下的牆延伸，並與開口的一側齊平，板從那裡水平推入。因此每一階都保持完整寬度，{{ui:shell.shelfCount}} 最多可到 20。每階都必須比頂部內側低至少 1 mm。
 
 ![結果：壁厚 3 mm、頂部開口的殼體。](shot:hollow-result)
 

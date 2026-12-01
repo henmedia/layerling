@@ -94,6 +94,12 @@ layerling 从浏览器中安装：安装后它有自己的图标和窗口，没�
 
 更多：[视图栏](chapter:view-and-workplane#the-view-bar)
 
+### 我的 3D 鼠标无法识别，或者旋转方向反了，怎么办？
+
+在 Chrome 或 Edge 中打开设置，在 {{ui:workspace.controls}} 下点击 {{ui:workspace.spaceMouseConnect}} 并选择设备；只需做一次。有些 3D 鼠标浏览器也会当作游戏手柄找到：这时只要一动球帽，layerling 就会使用它，无需点击该按钮。方向反了，就在按钮下方勾选；两种方式的勾选分开保存。鼠标上的附加按键不会被使用。
+
+更多：[移动视图](chapter:view-and-workplane#moving-around)
+
 ## AI
 
 ### 设置 AI 最简单的方法是什么？
@@ -260,6 +266,12 @@ STL、OBJ 和 3MF 只带来三角形，而边缘工具只能处理最多 4,000 �
 
 更多：[分组](chapter:solids-and-holes#grouping)
 
+### 为什么编组后有个零件不见了？
+
+在一个组里，孔会切掉组内它接触到的每一个实体。本该放在孔里的零件（比如镗孔里的衬套），如果一步把所有东西编在一起，也会被切掉。用 [[Ctrl]]+[[Shift]]+[[G]] 重新解组，先把主体和它的孔编成组，再把这个组和那个零件一起选中，再编一次组。这样第一个组里的孔只切它组内的东西。
+
+更多：[分组](chapter:solids-and-holes#grouping)
+
 ### 怎样修改分组里的某一个部件？
 
 选中分组并按 [[E]]，或者双击它。这时各部件会分开放置，可以修改；完成编辑时分组会重新生成。加在整个分组上的圆角和倒角在重新生成时会丢失。
@@ -283,6 +295,18 @@ STL、OBJ 和 3MF 只带来三角形，而边缘工具只能处理最多 4,000 �
 没有单独把轮廓向上拉伸的步骤。{{ui:sketch.extrude}}只决定轮廓会变成什么，随后{{ui:sketch.finishSketch}}会生成高 10 mm 的实体。选中它，在属性中修改{{ui:prop.height}}，和其他形状一样。
 
 更多：[用它生成实体](chapter:sketches#making-a-body-from-it)
+
+### 怎样像 LightBurn 的偏移那样，在名字周围加一圈边？
+
+选中文字，点击其设置顶部的{{ui:nameTag.makeLayers}}：字母保持在最上面，下面是各自颜色、更宽的分层。设置每一层超出字母多远，用 **–** 删去分层，勾选{{ui:nameTag.noHoles}}可得到没有孔洞的底板，需要时再添加{{ui:nameTag.keyring}}。对其他实体，使用{{ui:editor.tool.offset}}并勾选{{ui:offset.sideways}}，只扩大轮廓，高度不变。
+
+更多：[分层与名牌](chapter:text#layers-and-name-tags)
+
+### 怎样让零件之间的间距相等？
+
+选中三个或更多零件，按 [[L]]（{{ui:editor.tool.align}}），然后点击某条线上中间点旁边那个两侧带短线的较宽的点。这样相邻边缘之间的距离处处相等，即使零件大小不同也一样；第一个和最后一个保持不动。如果同时选中了它们下面的扁平长方体，并且它在该方向上比所有零件都长，那么到它两端边缘的距离也相等。如果要按自己输入的间距重复一个零件，请使用{{ui:editor.tool.array}}。
+
+更多：[等间距 (Equal gaps)](chapter:select-and-arrange#equal-gaps)
 
 ## 打印与导出
 

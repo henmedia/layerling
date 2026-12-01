@@ -168,7 +168,11 @@ export function planarFaceTriangles(positions: ArrayLike<number>, hitTriangle: n
     return true;
   };
 
-  const cornerIds = new Map<string, number>();
+  // A corner is known by its three rounded numbers. They are kept as numbers in an open hash table, not as a text for
+  // every corner; equal as the texts were: -0 is 0 (the + 0), and what is not a number equals itself.
+  const cornerKeys: number[] = [];
+  let cornerSlots = new Int32Array(1024).fill(-1);
+  let slotMask = cornerSlots.length - 1;
   const coords: number[] = [];
   const planar: number[] = [];
   const corners: number[] = [];
@@ -179,12 +183,32 @@ export function planarFaceTriangles(positions: ArrayLike<number>, hitTriangle: n
     planar.push(triangle);
     for (let corner = 0; corner < 9; corner += 3) {
       const o = triangle * 9 + corner;
-      const key = `${Math.round(positions[o] / weld)},${Math.round(positions[o + 1] / weld)},${Math.round(positions[o + 2] / weld)}`;
-      let id = cornerIds.get(key);
-      if (id === undefined) {
+      const kx = Math.round(positions[o] / weld) + 0;
+      const ky = Math.round(positions[o + 1] / weld) + 0;
+      const kz = Math.round(positions[o + 2] / weld) + 0;
+      let slot = cornerKeyHash(kx, ky, kz) & slotMask;
+      let id = cornerSlots[slot];
+      while (id !== -1) {
+        const k = id * 3;
+        if (sameKeyNumber(cornerKeys[k], kx) && sameKeyNumber(cornerKeys[k + 1], ky) && sameKeyNumber(cornerKeys[k + 2], kz)) break;
+        slot = (slot + 1) & slotMask;
+        id = cornerSlots[slot];
+      }
+      if (id === -1) {
         id = coords.length / 3;
-        cornerIds.set(key, id);
+        cornerSlots[slot] = id;
+        cornerKeys.push(kx, ky, kz);
         coords.push(positions[o], positions[o + 1], positions[o + 2]);
+        // Kept at most half full: the table doubles and every corner takes its place again.
+        if ((id + 1) * 2 > slotMask) {
+          cornerSlots = new Int32Array(cornerSlots.length * 2).fill(-1);
+          slotMask = cornerSlots.length - 1;
+          for (let known = 0; known <= id; known += 1) {
+            let place = cornerKeyHash(cornerKeys[known * 3], cornerKeys[known * 3 + 1], cornerKeys[known * 3 + 2]) & slotMask;
+            while (cornerSlots[place] !== -1) place = (place + 1) & slotMask;
+            cornerSlots[place] = known;
+          }
+        }
       }
       corners.push(id);
     }
@@ -300,6 +324,45 @@ export function fittedPlane(positions: ArrayLike<number>, vertexOf: (triangle: n
   const fy = sy / length;
   const fz = sz / length;
   return [fx, fy, fz, (fx * cx + fy * cy + fz * cz) / weight];
+}
+
+/** Where a corner's three rounded numbers start looking in the hash table; numbers past 32 bits wrap, which only costs steps. */
+function cornerKeyHash(kx: number, ky: number, kz: number) {
+  const mixed = Math.imul(kx | 0, 73856093) ^ Math.imul(ky | 0, 19349663) ^ Math.imul(kz | 0, 83492791);
+  const stirred = Math.imul(mixed ^ (mixed >>> 15), 0x2c1b3c6d);
+  return stirred ^ (stirred >>> 12);
+}
+
+/** Equal as their texts are: a number equals itself, and so does what is not a number. */
+function sameKeyNumber(a: number, b: number) {
+  return a === b || (Number.isNaN(a) && Number.isNaN(b));
+}
+
+/**
+ * What the face lit under the pointer was found from, and its triangles (1 where a triangle of the mesh is part of it).
+ * `context` names the body's mesh and the kind of face asked for; `position`, `version` and `index` are the mesh's
+ * corners as they were, `matrix` where the mesh stood.
+ */
+export type LitFace = {
+  context: string;
+  position: unknown;
+  version: number;
+  index: unknown;
+  matrix: ArrayLike<number>;
+  inFace: Uint8Array;
+};
+
+/**
+ * Whether `triangle` is part of the face already lit, for the same question asked of the same mesh standing where it
+ * stood: the face need not be searched again while the pointer crosses it. Any change to the mesh, to where it stands
+ * or to what is asked makes this false.
+ */
+export function litFaceHolds(lit: LitFace | null | undefined, context: string, position: unknown, version: number, index: unknown, matrix: ArrayLike<number>, triangle: number): boolean {
+  if (!lit || lit.context !== context || lit.position !== position || lit.version !== version || lit.index !== index) return false;
+  if (!Number.isInteger(triangle) || triangle < 0 || triangle >= lit.inFace.length || lit.inFace[triangle] !== 1) return false;
+  if (lit.matrix.length !== matrix.length) return false;
+  for (let entry = 0; entry < matrix.length; entry += 1) if (lit.matrix[entry] !== matrix[entry]) return false;
+  return true;
 }
 
 /** The triangles at each corner, one run per corner: `round` from `roundStart[corner]` up to `roundStart[corner + 1]`. */

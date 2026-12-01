@@ -60,27 +60,37 @@ function invertedManifold(runtime: ManifoldToplevel, source: ManifoldSolid) {
  */
 export function unionSplitManifoldComponents(runtime: ManifoldToplevel, source: ManifoldSolid) {
   const components = source.decompose();
-  const bodies = components.filter((component) => component.volume() > 0);
-  const cavities = components.filter((component) => component.volume() < 0);
-  if (bodies.length <= 1) {
-    return { solid: source, created: components };
-  }
-
   const created: ManifoldSolid[] = [...components];
-  let solid = runtime.Manifold.union(bodies);
-  created.push(solid);
-  if (cavities.length > 0) {
-    const filled = cavities.map((cavity) => invertedManifold(runtime, cavity));
-    created.push(...filled);
-    const cavitySolid = filled.length === 1 ? filled[0] : runtime.Manifold.union(filled);
-    created.push(cavitySolid);
-    solid = solid.subtract(cavitySolid);
+  try {
+    const bodies = components.filter((component) => component.volume() > 0);
+    const cavities = components.filter((component) => component.volume() < 0);
+    if (bodies.length <= 1) {
+      return { solid: source, created: components };
+    }
+
+    let solid = runtime.Manifold.union(bodies);
     created.push(solid);
+    if (cavities.length > 0) {
+      const filled: ManifoldSolid[] = [];
+      for (const cavity of cavities) {
+        const inverted = invertedManifold(runtime, cavity);
+        created.push(inverted);
+        filled.push(inverted);
+      }
+      const cavitySolid = filled.length === 1 ? filled[0] : runtime.Manifold.union(filled);
+      created.push(cavitySolid);
+      solid = solid.subtract(cavitySolid);
+      created.push(solid);
+    }
+    return {
+      solid: solid.status() === "NoError" && solid.numTri() > 0 ? solid : null,
+      created,
+    };
+  } catch (error) {
+    // What was made never reaches the caller's list when a step fails: it is freed here.
+    new Set(created).forEach((value) => value.delete());
+    throw error;
   }
-  return {
-    solid: solid.status() === "NoError" && solid.numTri() > 0 ? solid : null,
-    created,
-  };
 }
 
 /** A corner this close to the plane (mm) lies on it. */
@@ -115,22 +125,38 @@ export function splitByPlaneClearOfFaces(solid: ManifoldSolid, normal: [number, 
   }
   if (!touches) return solid.splitByPlane(normal, position);
 
-  // Each half from its own cut; the other half of that cut is not needed.
-  const [positiveCut, abovePositive] = solid.splitByPlane(unit, offset + CLEAR_OF_FACE);
-  const [belowNegative, negativeCut] = solid.splitByPlane(unit, offset - CLEAR_OF_FACE);
-  abovePositive.delete();
-  belowNegative.delete();
-  const backOnto = (cut: ManifoldSolid, at: number) => {
-    const moved = cut.warp((vertex) => {
-      if (Math.abs(height(vertex[0], vertex[1], vertex[2]) - at) > ON_PLANE / 10) return;
-      vertex[0] -= unit[0] * at;
-      vertex[1] -= unit[1] * at;
-      vertex[2] -= unit[2] * at;
-    });
-    cut.delete();
-    return moved;
+  // What is alive here and not yet handed back: freed when a later step fails.
+  const alive = new Set<ManifoldSolid>();
+  const free = (value: ManifoldSolid) => {
+    alive.delete(value);
+    value.delete();
   };
-  return [backOnto(positiveCut, CLEAR_OF_FACE), backOnto(negativeCut, -CLEAR_OF_FACE)];
+  try {
+    // Each half from its own cut; the other half of that cut is not needed.
+    const [positiveCut, abovePositive] = solid.splitByPlane(unit, offset + CLEAR_OF_FACE);
+    alive.add(positiveCut).add(abovePositive);
+    const [belowNegative, negativeCut] = solid.splitByPlane(unit, offset - CLEAR_OF_FACE);
+    alive.add(belowNegative).add(negativeCut);
+    free(abovePositive);
+    free(belowNegative);
+    const backOnto = (cut: ManifoldSolid, at: number) => {
+      const moved = cut.warp((vertex) => {
+        if (Math.abs(height(vertex[0], vertex[1], vertex[2]) - at) > ON_PLANE / 10) return;
+        vertex[0] -= unit[0] * at;
+        vertex[1] -= unit[1] * at;
+        vertex[2] -= unit[2] * at;
+      });
+      alive.add(moved);
+      free(cut);
+      return moved;
+    };
+    const halves: [ManifoldSolid, ManifoldSolid] = [backOnto(positiveCut, CLEAR_OF_FACE), backOnto(negativeCut, -CLEAR_OF_FACE)];
+    alive.clear();
+    return halves;
+  } catch (error) {
+    alive.forEach((value) => value.delete());
+    throw error;
+  }
 }
 
 /** Thinner than this (in mm, roughly volume over half the surface) a piece is a skin, not a body. */
@@ -144,15 +170,21 @@ const SLIVER_THICKNESS = 1e-5;
  */
 export function dropSplitSlivers(runtime: ManifoldToplevel, half: ManifoldSolid) {
   const components = half.decompose();
-  const kept = components.filter((component) => Math.abs(component.volume()) * 2 > component.surfaceArea() * SLIVER_THICKNESS);
-  if (kept.length === components.length) {
-    return { solid: half, created: components };
+  try {
+    const kept = components.filter((component) => Math.abs(component.volume()) * 2 > component.surfaceArea() * SLIVER_THICKNESS);
+    if (kept.length === components.length) {
+      return { solid: half, created: components };
+    }
+    if (kept.length === 0) {
+      return { solid: null, created: components };
+    }
+    const solid = runtime.Manifold.compose(kept);
+    return { solid, created: [...components, solid] };
+  } catch (error) {
+    // The pieces never reach the caller's list when a step fails: they are freed here.
+    components.forEach((component) => component.delete());
+    throw error;
   }
-  if (kept.length === 0) {
-    return { solid: null, created: components };
-  }
-  const solid = runtime.Manifold.compose(kept);
-  return { solid, created: [...components, solid] };
 }
 
 type Disposable = { delete?: () => void };
@@ -204,12 +236,15 @@ export type SplitLip = { bore: SectionRing[]; width: number };
  */
 export function splitCutFacePieces(runtime: ManifoldToplevel, positive: ManifoldSolid, negative: ManifoldSolid, frame: SplitPlaneFrame, position: number, created: Disposable[]) {
   const toFrame = toSplitFrame(frame);
+  // Each is listed as it is made, here and below, so a failure in the next step leaves none behind.
   const above = positive.transform(toFrame);
+  created.push(above);
   const below = negative.transform(toFrame);
-  created.push(above, below);
+  created.push(below);
   const upper = above.slice(position + SECTION_STEP);
+  created.push(upper);
   const lower = below.slice(position - SECTION_STEP);
-  created.push(upper, lower);
+  created.push(lower);
   const face = runtime.CrossSection.intersection(upper, lower);
   created.push(face);
   const pieces = face.decompose();
@@ -351,15 +386,21 @@ const ringArea = (ring: SectionRing) => ring.reduce((sum, [x, y], index) => {
  */
 function thinnestWall(runtime: ManifoldToplevel, outer: SectionRing, bore: SectionRing[], created: Disposable[]) {
   const around = new runtime.CrossSection([outer as [number, number][]], "Positive");
+  created.push(around);
   const inner = new runtime.CrossSection(bore as [number, number][][], "Positive");
-  created.push(around, inner);
+  created.push(inner);
   const stays = (distance: number) => {
     const grown = inner.offset(distance, "Miter", LIP_MITER);
-    const past = grown.subtract(around);
-    const area = past.area();
-    grown.delete();
-    past.delete();
-    return area <= 1e-4;
+    try {
+      const past = grown.subtract(around);
+      try {
+        return past.area() <= 1e-4;
+      } finally {
+        past.delete();
+      }
+    } finally {
+      grown.delete();
+    }
   };
   let low = 0;
   let high = LIP_WALL_SEARCH;
@@ -394,14 +435,16 @@ function planSplitLips(runtime: ManifoldToplevel, positive: ManifoldSolid, frame
 /** The ring between the bore, shrunk by `into`, and the bore grown by `out`. */
 function lipRing(runtime: ManifoldToplevel, lip: SplitLip, out: number, into: number, created: Disposable[]) {
   const bore = new runtime.CrossSection(lip.bore as [number, number][][], "Positive");
+  created.push(bore);
   const offset = bore.offset(out, "Miter", LIP_MITER);
+  created.push(offset);
   // An offset leaves corners a few thousandths apart; as walls they would be slivers.
   const grown = offset.simplify(LIP_OUTLINE_TOLERANCE);
-  created.push(offset);
+  created.push(grown);
   const held = into > 0 ? bore.offset(-into, "Miter", LIP_MITER) : bore;
-  const ring = grown.subtract(held);
-  created.push(bore, grown, ring);
   if (held !== bore) created.push(held);
+  const ring = grown.subtract(held);
+  created.push(ring);
   return ring;
 }
 
@@ -414,9 +457,11 @@ function applySplitLips(runtime: ManifoldToplevel, positive: ManifoldSolid, nega
   const toWorld = fromSplitFrame(plan.frame);
   const slab = (ring: ReturnType<typeof lipRing>, from: number, to: number) => {
     const body = ring.extrude(to - from);
+    created.push(body);
     const placed = body.translate([0, 0, plan.position + from]);
+    created.push(placed);
     const moved = placed.transform(toWorld);
-    created.push(body, placed, moved);
+    created.push(moved);
     return moved;
   };
   const height = options.depth - CONNECTOR_END_PLAY;
@@ -436,9 +481,11 @@ function applySplitLips(runtime: ManifoldToplevel, positive: ManifoldSolid, nega
   // Cut out of the other half, so only where the body has material: a lip stops at a hole in the wall, follows a wall
   // that leans, and takes the bore's own faces - its rings reach a hair into the bore, so no two faces lie on each other.
   const kept = unionOf(runtime, stands, created).intersect(positive);
+  created.push(kept);
   const joined = negative.add(kept);
+  created.push(joined);
   const cut = positive.subtract(unionOf(runtime, recesses, created));
-  created.push(kept, joined, cut);
+  created.push(cut);
   return { positive: cut, negative: joined, pins: null };
 }
 
@@ -591,8 +638,9 @@ function applySplitDovetails(runtime: ManifoldToplevel, positive: ManifoldSolid,
   created.push(framedPositive);
   let tongues = unionOf(runtime, plan.tongues.flatMap((tongue) => tongue.segments.map((segment) => tongueSolid(runtime, tongue, segment, plan.position, options, created))), created);
   const above = tongues.trimByPlane([0, 0, 1], plan.position);
+  created.push(above);
   const outside = above.subtract(framedPositive);
-  created.push(above, outside);
+  created.push(outside);
   if (outside.volume() > 1e-6) {
     tongues = tongues.subtract(outside);
     created.push(tongues);
@@ -600,9 +648,11 @@ function applySplitDovetails(runtime: ManifoldToplevel, positive: ManifoldSolid,
   // Its foot, below the plane, stays within its own half: where that half leans in under the face (a box stood on its
   // edge, a chamfer), the foot's ends stood out of it as thin flaps at the ends of the face (Discussion #1451).
   const framedNegative = negative.transform(toFrame);
+  created.push(framedNegative);
   const below = tongues.trimByPlane([0, 0, -1], -plan.position);
+  created.push(below);
   const outsideBelow = below.subtract(framedNegative);
-  created.push(framedNegative, below, outsideBelow);
+  created.push(outsideBelow);
   if (outsideBelow.volume() > 1e-6) {
     tongues = tongues.subtract(outsideBelow);
     created.push(tongues);
@@ -632,13 +682,16 @@ function applySplitDovetails(runtime: ManifoldToplevel, positive: ManifoldSolid,
     return bodies.filter((body) => body.volume() > 0).length === 1;
   };
   const throughAll = holding.length === parts.length || (oneBody(positive) && oneBody(negative));
-  const grooved = throughAll ? framedPositive.subtract(grooves) : framedPositive.subtract(unionOf(runtime, holding, created));
+  // The holding parts joined once, for the cut and for the tongues' room alike.
+  const held = throughAll ? null : unionOf(runtime, holding, created);
+  const grooved = framedPositive.subtract(held ?? grooves);
   created.push(grooved);
-  tongues = tonguesGoingOn(runtime, plan, framedPositive, framedNegative, tongues, throughAll ? cut : unionOf(runtime, holding, created), reach, options, created);
+  tongues = tonguesGoingOn(runtime, plan, framedPositive, framedNegative, tongues, held ?? cut, reach, options, created);
   const toWorld = fromSplitFrame(plan.frame);
   const cutPositive = grooved.transform(toWorld);
+  created.push(cutPositive);
   const movedTongues = tongues.transform(toWorld);
-  created.push(cutPositive, movedTongues);
+  created.push(movedTongues);
   const joined = negative.add(movedTongues);
   created.push(joined);
   return { positive: cutPositive, negative: joined, pins: null };
@@ -660,8 +713,9 @@ function tonguesGoingOn(runtime: ManifoldToplevel, plan: SplitConnectorPlan, fra
     return tongueSolid(runtime, tongue, segment, plan.position, options, created, { start: start ? far : 0, end: end ? far : 0 });
   })), created);
   const room = runtime.Manifold.union([taken, framedNegative]);
+  created.push(room);
   const trimmed = carried.intersect(room);
-  created.push(room, trimmed);
+  created.push(trimmed);
   const bodies = trimmed.decompose();
   created.push(...bodies);
   const kept = bodies.filter((body) => {

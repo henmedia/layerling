@@ -94,6 +94,12 @@ Omdat de 3D-weergave niet hoog genoeg is voor één kolom; in twee kolommen verd
 
 Meer: [De weergavebalk](chapter:weergave-en-werkvlak#de-weergavebalk)
 
+### Mijn 3D-muis wordt niet herkend of draait verkeerd om. Wat kan ik doen?
+
+Open in Chrome of Edge de instellingen, klik onder {{ui:workspace.controls}} op {{ui:workspace.spaceMouseConnect}} en kies het apparaat; dit hoeft maar één keer. Sommige 3D-muizen vindt de browser ook als gamecontroller: layerling neemt de muis dan in gebruik zodra je de dop beweegt, zonder die klik. Een richting die verkeerd om voelt, vink je onder de knop aan; beide manieren onthouden hun vinkjes apart. De extra knoppen van de muis worden niet gebruikt.
+
+Meer: [Rondkijken](chapter:weergave-en-werkvlak#rondkijken)
+
 ## AI
 
 ### Wat is de makkelijkste manier om een AI in te stellen?
@@ -260,6 +266,12 @@ Meer: [Een groep van formaat veranderen: gaten en kleine onderdelen behouden](ch
 
 Meer: [Groeperen](chapter:lichamen-en-gaten#groeperen)
 
+### Waarom verdween een onderdeel toen ik groepeerde?
+
+In een groep snijden de gaten elk massief lichaam in die groep dat ze raken. Een onderdeel dat in een gat hoort, bijvoorbeeld een bus in een boring, wordt ook weggesneden als je alles in één keer groepeert. Haal de groep weer uit elkaar met [[Ctrl]]+[[Shift]]+[[G]], groepeer eerst het lichaam met zijn gaten, selecteer dan die groep samen met het onderdeel en groepeer opnieuw. De gaten van de eerste groep snijden dan alleen wat erin zit.
+
+Meer: [Groeperen](chapter:lichamen-en-gaten#groeperen)
+
 ### Hoe wijzig ik één onderdeel binnen een groep?
 
 Selecteer de groep en druk op [[E]], of dubbelklik erop. De onderdelen liggen dan los en kun je wijzigen; als je klaar bent, wordt de groep opnieuw opgebouwd. Afrondingen en afschuiningen die op de hele groep waren aangebracht, gaan verloren bij het opnieuw opbouwen.
@@ -283,6 +295,18 @@ Meer: [Vormen plaatsen en aanpassen](chapter:vormen#een-vorm-toevoegen)
 Er is geen aparte stap om de omtrek omhoog te trekken. {{ui:sketch.extrude}} bepaalt alleen wat er van de omtrek wordt, en {{ui:sketch.finishSketch}} bouwt het lichaam daarna 10 mm hoog. Selecteer het en pas bij de eigenschappen {{ui:prop.height}} aan, zoals bij elke andere vorm.
 
 Meer: [Er een lichaam van maken](chapter:schetsen#er-een-lichaam-van-maken)
+
+### Hoe maak ik een rand om een naam, zoals een offset in LightBurn?
+
+Selecteer de tekst en klik bovenaan in de instellingen op {{ui:nameTag.makeLayers}}: de letters blijven bovenop en daaronder liggen bredere lagen in eigen kleuren. Stel in hoe ver elke laag buiten de letters uitsteekt, haal lagen weg met **–**, vink {{ui:nameTag.noHoles}} aan voor een onderlaag zonder openingen en voeg zo nodig {{ui:nameTag.keyring}} toe. Bij andere lichamen maakt {{ui:editor.tool.offset}} met {{ui:offset.sideways}} aangevinkt alleen de omtrek groter en blijft de hoogte gelijk.
+
+Meer: [Lagen en naambordjes](chapter:tekst#lagen-en-naambordjes)
+
+### Hoe krijg ik evenveel ruimte tussen mijn onderdelen?
+
+Selecteer drie of meer onderdelen, druk op [[L]] ({{ui:editor.tool.align}}) en klik naast het middelste punt van een lijn op het bredere punt met aan beide kanten een streepje. De ruimte tussen aangrenzende randen is dan overal gelijk, ook als de onderdelen verschillend groot zijn; het eerste en het laatste blijven staan. Is de platte balk waarop ze staan ook geselecteerd en is die in die richting langer dan alle onderdelen, dan is de afstand tot zijn randen ook gelijk. Wil je één onderdeel herhalen met een afstand die je zelf intypt, gebruik dan {{ui:editor.tool.array}}.
+
+Meer: [Gelijke tussenruimte](chapter:selecteren-en-schikken#gelijke-tussenruimte)
 
 ## Printen en exporteren
 

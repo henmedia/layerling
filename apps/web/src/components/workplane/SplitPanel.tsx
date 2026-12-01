@@ -115,10 +115,76 @@ export function splitConnectorSummary(
   return lines;
 }
 
+/** A length for the panel's fields with the sums' last digits dropped: anything within a ten-thousandth of 0 is 0 (#2282). */
+export function splitDisplayNumber(value: number): number {
+  return Number.isFinite(value) && Math.abs(value) >= 1e-4 ? value : 0;
+}
+
+/**
+ * How far the plane stands from the face Pick face laid it on (Discussion #2282). It starts at 0; type -25 and the plane
+ * goes 25 below the face, while the position above it keeps saying where the plane really is.
+ */
+function SplitFaceOffsetField({ value, unit, accuracy, step, disabled, onCommit }: {
+  value: number;
+  unit: string;
+  accuracy: WorkplaneWorkspaceSettings["accuracy"];
+  step: number;
+  disabled: boolean;
+  onCommit: (value: number) => void;
+}) {
+  const formatted = formatMeasurementNumber(value, accuracy, step);
+  const [editing, setEditing] = useState(false);
+  const [draft, setDraft] = useState(formatted);
+  useEffect(() => {
+    if (!editing) setDraft(formatted);
+  }, [formatted, editing]);
+  const commit = () => {
+    const parsed = parseMeasurementInput(draft);
+    if (Number.isFinite(parsed)) onCommit(parsed);
+    setEditing(false);
+  };
+  return (
+    <span className="split-position-face">
+      <strong title={t("split.fromFaceHint")}>{t("split.fromFace")}</strong>
+      <span className="split-position-value">
+        <input
+          type="text"
+          inputMode="decimal"
+          value={editing ? draft : formatted}
+          aria-label={t("split.fromFaceAria")}
+          title={t("split.fromFaceHint")}
+          disabled={disabled}
+          onFocus={(event) => {
+            setDraft(formatted);
+            setEditing(true);
+            selectWholeValue(event.currentTarget);
+          }}
+          onChange={(event) => setDraft(event.currentTarget.value)}
+          onBlur={commit}
+          onKeyDown={(event) => {
+            if (event.key === "Enter") {
+              event.preventDefault();
+              event.stopPropagation();
+              event.currentTarget.blur();
+            } else if (event.key === "Escape") {
+              event.preventDefault();
+              event.stopPropagation();
+              setDraft(formatted);
+              setEditing(false);
+            }
+          }}
+        />
+        <small>{unit}</small>
+      </span>
+    </span>
+  );
+}
+
 export function SplitPanel({
   axis,
   rotation,
   position,
+  facePosition = null,
   min,
   max,
   targetCount,
@@ -146,6 +212,8 @@ export function SplitPanel({
   axis: AlignAxis;
   rotation: SplitRotation;
   position: number;
+  /** Where the face Pick face laid the plane on lies, in mm like `position`, while the plane keeps its turn (#2282). */
+  facePosition?: number | null;
   min: number;
   max: number;
   targetCount: number;
@@ -180,7 +248,9 @@ export function SplitPanel({
   const printerPlay = usePrinterPlay();
   // A cut across Y counts towards the back like the position fields (#182); inside it runs along z.
   const sign = axis === "z" ? -1 : 1;
-  const displayPosition = millimetersToDisplay(sign * position, workspace) || 0;
+  // A plane through a centred part stands at 0 give or take the sums' last digits: that reads 0.00, not -0.00002 (#2282).
+  const displayPosition = splitDisplayNumber(millimetersToDisplay(sign * position, workspace));
+  const displayFace = facePosition === null ? null : splitDisplayNumber(millimetersToDisplay(sign * facePosition, workspace));
   const displayMin = millimetersToDisplay(sign > 0 ? min : -max, workspace);
   const displayMax = millimetersToDisplay(sign > 0 ? max : -min, workspace);
   const displayStep = displayStepFromMillimeters(0.1, workspace);
@@ -338,6 +408,16 @@ export function SplitPanel({
             <MousePointerClick size={17} aria-hidden="true" />
             <span>{t("split.pickFace")}</span>
           </button>
+          {displayFace !== null && !evenly ? (
+            <SplitFaceOffsetField
+              value={splitDisplayNumber(displayPosition - displayFace)}
+              unit={unit}
+              accuracy={workspace.accuracy}
+              step={displayStep}
+              disabled={positionLocked}
+              onCommit={(offset) => applyDisplayPosition(displayFace + offset)}
+            />
+          ) : null}
           <input
             type="range"
             min={displayMin}

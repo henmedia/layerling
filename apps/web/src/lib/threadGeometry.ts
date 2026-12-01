@@ -1111,7 +1111,26 @@ export function threadDriveSizeLimits(settings: DriveShape & { headDiameter: num
     ? face + (settings.diameter / 2 - face) * (settings.headHeight > 0 ? settings.driveDepth / settings.headHeight : 1)
     : face;
   const reach = threadDriveRadius(settings.drive, 1);
+  // A star knob's scallops and a wing head's bar reach less far than half the head's width nearly all the way round.
+  const outline = settings.head === "knob" || settings.head === "wing" ? threadOutlineTiers(settings, settings.headHeight, settings.headHeight)?.[0].outline : undefined;
+  const drive = outline ? threadDriveOutline(settings.drive, 1) : null;
+  if (outline && drive) return { min: 0.3, max: Math.max(0.3, driveRoomInOutline(drive, outline) * 0.9) };
   return { min: 0.3, max: Math.max(0.3, (room * 0.9) / reach) };
+}
+
+/** How many times larger a drive's outline may grow before it touches the head's outline, along its corners and edges. */
+function driveRoomInOutline(drive: ThreadDriveOutline, outline: ThreadOutline) {
+  const points = threadDriveOutlinePoints(drive);
+  const steps = 8;
+  let room = Infinity;
+  for (let index = 0; index + 1 < points.length; index += 1) {
+    for (let step = 0; step < steps; step += 1) {
+      const x = points[index][0] + ((points[index + 1][0] - points[index][0]) * step) / steps;
+      const z = points[index][1] + ((points[index + 1][1] - points[index][1]) * step) / steps;
+      room = Math.min(room, outlineRadius(outline, Math.atan2(z, x)) / Math.hypot(x, z));
+    }
+  }
+  return room;
 }
 
 export function normalizeThreadDriveSize(value: number | undefined, settings: DriveShape & { headDiameter: number; driveDepth: number }) {
@@ -1662,6 +1681,30 @@ function zipRings(builder: Builder, inner: readonly number[], innerAngles: reado
   }
 }
 
+/** Whether a triangle of the face at the head's free end, drawn from index `start` on, looks up into the head as the mesh stores it. */
+function faceTurnsOver(builder: Builder, start: number) {
+  const x = (index: number) => Math.fround(builder.positions[index * 3]);
+  const z = (index: number) => Math.fround(builder.positions[index * 3 + 2]);
+  for (let at = start; at < builder.indices.length; at += 3) {
+    const [a, b, c] = [builder.indices[at], builder.indices[at + 1], builder.indices[at + 2]];
+    // The y of (b - a) x (c - a).
+    if ((z(b) - z(a)) * (x(c) - x(a)) - (x(b) - x(a)) * (z(c) - z(a)) > 0) return true;
+  }
+  return false;
+}
+
+/** The face at the head's free end between the head's ring and the drive's, filled as an outline with a hole; both rings close on a copy of their first point. */
+function fillFaceRoundDrive(builder: Builder, outer: readonly number[], inner: readonly number[]) {
+  const ids = [...outer.slice(0, -1), ...inner.slice(0, -1)];
+  const point = (index: number) => new THREE.Vector2(Math.fround(builder.positions[index * 3]), Math.fround(builder.positions[index * 3 + 2]));
+  const flat = ids.map(point);
+  for (const [a, b, c] of THREE.ShapeUtils.triangulateShape(flat.slice(0, outer.length - 1), [flat.slice(outer.length - 1)])) {
+    const up = (flat[b].y - flat[a].y) * (flat[c].x - flat[a].x) - (flat[b].x - flat[a].x) * (flat[c].y - flat[a].y) > 0;
+    if (up) triangle(builder, ids[a], ids[c], ids[b]);
+    else triangle(builder, ids[a], ids[b], ids[c]);
+  }
+}
+
 /** How many even steps round an outline's ring takes besides its corners: enough for the round ends and scallops. */
 const OUTLINE_RING_STEPS = 360;
 
@@ -2071,7 +2114,14 @@ export function createThreadGeometry(options: ThreadGeometryOptions) {
       });
       const socketMouth = driveRing(0);
       const socketFloor = driveRing(plan.socketDepth);
+      const faceStart = builder.indices.length;
       zipRings(builder, socketMouth, driveAngles, bottom.ring, bottom.order);
+      // Zipped by angle, a corner of the drive is joined to all of the outline up to the drive's next corner: off the
+      // axis it does not see into the far end of a star knob's scallop or past a wing head's hub, and triangles fold over.
+      if (faceTurnsOver(builder, faceStart)) {
+        builder.indices.length = faceStart;
+        fillFaceRoundDrive(builder, bottom.ring, socketMouth);
+      }
       wall(builder, socketMouth, socketFloor, true);
       capFan(builder, socketFloor, plan.socketDepth, false);
     } else {

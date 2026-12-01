@@ -18,7 +18,7 @@ import { outwardFaceNormal } from "@/lib/layFlat";
 import { CORNER_SIGNS, DEFAULT_ROUNDED_BOX_CORNER_FILLET, normalizeCornerFillets } from "@/lib/roundedBoxGeometry";
 import { spreadRotateArrows, withRotateArrowRooms } from "@/lib/rotateArrowSpacing";
 import { narrowEndWidth, normalizeSlopeSide, shapeSupportsNarrow, shapeSupportsSlope, slopeEndHeight } from "@/lib/slopeAlong";
-import { JOINED_FACE_REACH, nearestFaceTriangle, planarFaceTriangles } from "@/lib/rotationPivot";
+import { JOINED_FACE_REACH, litFaceHolds, nearestFaceTriangle, planarFaceTriangles, type LitFace } from "@/lib/rotationPivot";
 import { roundFaceTriangles } from "@/lib/roundFaceAxis";
 import { flatOrRoundFaceTriangles } from "@/lib/holePatternShapes";
 import { isReferenceImage, referenceImageFacingAxis } from "@/lib/referenceImage";
@@ -1132,6 +1132,7 @@ export function syncLayFlatHover(
     disposeChildren(layer);
     layer.userData.key = undefined;
     layer.userData.joinedLit = undefined;
+    layer.userData.meshLit = undefined;
     layer.visible = false;
     state.needsRender = true;
   };
@@ -1174,6 +1175,16 @@ export function syncLayFlatHover(
     }
     if (normal) joinedTriangle = nearestFaceTriangle(joined, hit.point, normal, JOINED_FACE_REACH);
   }
+  // Still on the face of this mesh already lit, the mesh as it was and standing where it stood: crossing from one of
+  // its triangles to the next, the face need not be searched again (a mesh of 200,000 triangles took tens of
+  // milliseconds for each).
+  const context = `${mesh.uuid}:${theme}:${round}:${shapeResourceId(joined)}`;
+  const version = position instanceof THREE.InterleavedBufferAttribute ? position.data.version : position.version;
+  if (!(joined && joinedTriangle >= 0) && litFaceHolds(layer.userData.meshLit as LitFace | undefined, context, position, version, index, mesh.matrixWorld.elements, hit.faceIndex)) {
+    layer.userData.key = key;
+    return;
+  }
+  let meshLit: LitFace | undefined;
   if (joined && joinedTriangle >= 0) {
     positions = joined;
     triangles = (round === "either" ? flatOrRoundFaceTriangles(joined, joinedTriangle) : planarFaceTriangles(joined, joinedTriangle))?.triangles ?? [joinedTriangle];
@@ -1189,6 +1200,11 @@ export function syncLayFlatHover(
     triangles = (round === "either"
       ? flatOrRoundFaceTriangles(world, hit.faceIndex)
       : round ? roundFaceTriangles(world, hit.faceIndex) : planarFaceTriangles(world, hit.faceIndex))?.triangles ?? triangles;
+    const inFace = new Uint8Array(Math.floor(cornerCount / 3));
+    triangles.forEach((triangle) => {
+      inFace[triangle] = 1;
+    });
+    meshLit = { context, position, version, index, matrix: mesh.matrixWorld.elements.slice(), inFace };
   } else {
     // A very dense mesh is too slow to search on every move: show the one facet.
     const world = new Float64Array(9);
@@ -1228,6 +1244,7 @@ export function syncLayFlatHover(
   layer.add(highlight);
   layer.userData.key = key;
   layer.userData.joinedLit = joined && joinedTriangle >= 0 ? { joined, theme, vertices } : undefined;
+  layer.userData.meshLit = meshLit;
   layer.visible = true;
   state.needsRender = true;
 }

@@ -15,6 +15,10 @@ import { loadTextFonts } from "@/lib/textFonts";
  * The edge tool reads the faces round each edge from each face's own edges, no longer from the kernel's
  * `edgeToFaceMap` (#1812). Both must give the same faces in the same order, so a kernel update that changes the faces
  * or their order shows up here.
+ *
+ * The edge tool's own list (`collectEdges`) asks the kernel by position instead (`ancestorsIndexed` and the wireframe's
+ * `edgeGroupsIndexed`, occt-wasm 5.20), and so does the solid each edge and face belongs to. Those answers must name
+ * the same faces, lines and solids as the hashes did.
  */
 
 const HASH_UPPER_BOUND = 2_147_483_647;
@@ -57,7 +61,46 @@ describe("the faces round each edge", () => {
     const map = edgeFaceMap(cad, cad.getSubShapes(body, "face"));
     expect(map.size, name).toBeGreaterThan(0);
     expect(map, name).toEqual(kernelEdgeFaceMap(cad, body));
+    expectSamePositions(name, body, map);
   }
+
+  /** The kernel's answers by position against the ones by hash: the faces round each edge, and each edge's line. */
+  function expectSamePositions(name: string, body: ShapeHandle, byHash: Map<number, number[]>) {
+    const hash = (handle: ShapeHandle) => cad.hashCode(handle, HASH_UPPER_BOUND);
+    const edges = cad.getSubShapes(body, "edge");
+    const faceHashes = cad.getSubShapes(body, "face").map(hash);
+    const around = cad.ancestorsIndexed(body, "edge", "face");
+    expect(around.offsets.length, name).toBe(edges.length + 1);
+    edges.forEach((edge, id) => {
+      const faces = Array.from(around.values.subarray(around.offsets[id], around.offsets[id + 1]), (face) => faceHashes[face]);
+      expect(faces, `${name}, edge ${id}`).toEqual(byHash.get(hash(edge)) ?? []);
+    });
+    const wire = cad.wireframe(body, 0.035);
+    expect(wire.edgeGroupsIndexed.length, name).toBe(wire.edgeGroups.length / 3);
+    wire.edgeGroupsIndexed.forEach((edge, group) => {
+      expect(hash(edges[edge]), `${name}, line ${group}`).toBe(wire.edgeGroups[group * 3 + 2]);
+    });
+  }
+
+  it("names the solid of each edge and face by position as isSame finds it", () => {
+    const body = cad.makeCompound([
+      cad.makeBox(20, 10, 5),
+      cad.translate(cad.makeCylinder(4, 8), 40, 0, 0),
+      cad.translate(cad.cut(cad.makeBox(10, 10, 10), cad.translate(cad.makeCylinder(2, 20), 5, 5, -5)), 0, 40, 0),
+    ]);
+    const solids = cad.getSubShapes(body, "solid");
+    expect(solids.length).toBe(3);
+    (["edge", "face"] as const).forEach((type) => {
+      const handles = cad.getSubShapes(body, type);
+      const owners = cad.ancestorsIndexed(body, type, "solid");
+      expect(owners.offsets.length, type).toBe(handles.length + 1);
+      const parts = solids.map((solid) => cad.getSubShapes(solid, type));
+      handles.forEach((handle, id) => {
+        const found = parts.findIndex((part) => part.some((other) => cad.isSame(handle, other)));
+        expect(Array.from(owners.values.subarray(owners.offsets[id], owners.offsets[id + 1])), `${type} ${id}`).toEqual([found]);
+      });
+    });
+  });
 
   it("match the kernel's on plain bodies, a cut, a join, a fillet, two parts and an imported mesh", () => {
     const box = () => cad.makeBox(20, 10, 5);

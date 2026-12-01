@@ -79,13 +79,13 @@ function noise3(x: number, y: number, z: number, seed: number) {
 /** Three octaves, 0 to 1 - each finer one turned against the one before, so their lattices do not line up in rows. */
 function fbm3(x: number, y: number, z: number, seed: number) {
   // About z by 37 degrees, then about x by 29: a turn keeps the scale.
-  const turn = (p: number[]) => {
-    const [c1, s1, c2, s2] = [0.7986, 0.6018, 0.8746, 0.4848];
-    const a = c1 * p[0] - s1 * p[1], b = s1 * p[0] + c1 * p[1];
-    return [a, c2 * b - s2 * p[2], s2 * b + c2 * p[2]];
-  };
-  const p1 = turn([x, y, z]), p2 = turn(p1);
-  return 0.57 * noise3(x, y, z, seed) + 0.29 * noise3(2 * p1[0] + 17, 2 * p1[1], 2 * p1[2], seed) + 0.14 * noise3(4 * p2[0], 4 * p2[1] + 31, 4 * p2[2], seed);
+  // Written out per number (no list per turn: this runs millions of times for a bark), the sums as they were.
+  const c1 = 0.7986, s1 = 0.6018, c2 = 0.8746, s2 = 0.4848;
+  const x1 = c1 * x - s1 * y, b1 = s1 * x + c1 * y;
+  const y1 = c2 * b1 - s2 * z, z1 = s2 * b1 + c2 * z;
+  const x2 = c1 * x1 - s1 * y1, b2 = s1 * x1 + c1 * y1;
+  const y2 = c2 * b2 - s2 * z1, z2 = s2 * b2 + c2 * z1;
+  return 0.57 * noise3(x, y, z, seed) + 0.29 * noise3(2 * x1 + 17, 2 * y1, 2 * z1, seed) + 0.14 * noise3(4 * x2, 4 * y2 + 31, 4 * z2, seed);
 }
 
 /** Noise in the plane round a cylinder: `u` repeats after `period` mm when given (it is read on a circle). */
@@ -118,9 +118,10 @@ function smooth(e0: number, e1: number, x: number) {
  * `stretch` in the plane), round a cylinder repeating after `around` cells. Each column of cells is shifted along v by
  * a share of its own, so the cells' upper and lower borders do not line up round the body in rows. The distance from
  * (u, v) to the nearest border in mm (the borders found in the stretched plane, measured in the true one), how much
- * that border runs across (0 along v, 1 across it), the nearest point and its key.
+ * that border runs across (0 along v, 1 across it), the nearest point and its key. Without `withAcross`, for whoever
+ * reads only the distance, the point and the key, `across` is not worked out (0): it took a pass over all borders.
  */
-function stretchedCells(u: number, v: number, cell: number, stretch: number, around: number | null, seed: number) {
+function stretchedCells(u: number, v: number, cell: number, stretch: number, around: number | null, seed: number, withAcross = true) {
   const w = v / stretch;
   const ci = Math.floor(u / cell);
   const pts = CELL_POINTS, keys = CELL_KEYS;
@@ -161,12 +162,14 @@ function stretchedCells(u: number, v: number, cell: number, stretch: number, aro
     const scale = Math.sqrt(nx * nx + (ny / stretch) ** 2);
     const d = ((bx - u) ** 2 + (by - w) ** 2 - near) / (2 * len) / scale;
     edge = Math.min(edge, d);
+    if (!withAcross) continue;
     ds[k] = d;
     as[k] = Math.abs(ny / stretch) / scale;
   }
   // How much the borders near the point run across, the nearest most: from the nearest one alone, it jumped where two
   // borders meet, and a ridge narrowed by it broke off in a wedge there. Borders further than CELL_SOFT_REACH softs
   // weigh nothing to speak of.
+  if (!withAcross) return { edge, across: 0, u: sx, v: sy * stretch, key: keys[k1] };
   const soft = 0.08 * cell;
   let sum = 0, across = 0;
   for (let k = 0; k < count; k += 1) {
@@ -211,7 +214,7 @@ export function barkValue(kind: BarkKind, u: number, v: number, cell: number, ar
       // Long ridges between deep furrows that wander and join into a net; smaller cracks split the ridges across.
       const [wu, wv] = warp(u, v, cell, 3.5, 0.3, period, seed);
       const big = stretchedCells(wu, wv, cell, 3.5, around, seed);
-      const small = stretchedCells(wu, wv, cell / 2, 1.6, around ? around * 2 : null, seed + 101);
+      const small = stretchedCells(wu, wv, cell / 2, 1.6, around ? around * 2 : null, seed + 101, false);
       const rough = fbm2(u, v, 0.35 * cell, 1.2 * cell, period, seed + 7);
       // Rounded ridges: deepest at a border, highest in the middle of a cell. The furrows run along the trunk; where a
       // ridge ends, across it, the break is narrow and shallow.
@@ -221,7 +224,7 @@ export function barkValue(kind: BarkKind, u: number, v: number, cell: number, ar
     case "pine": {
       // Long plates between furrows, each lying at a height of its own, in flaky layers.
       const [wu, wv] = warp(u, v, cell, 2.2, 0.22, period, seed);
-      const plate = stretchedCells(wu, wv, cell, 2.2, around, seed);
+      const plate = stretchedCells(wu, wv, cell, 2.2, around, seed, false);
       const layers = fbm2(u, v, 0.5 * cell, 0.8 * cell, period, seed + 11);
       const lift = hash(plate.key, 3, 5, seed);
       return Math.min(1, softMax(furrow(plate.edge, 0.14 * cell), 0.08 + 0.3 * lift + 0.35 * smooth(0.35, 0.75, layers), 0.2));
@@ -230,7 +233,7 @@ export function barkValue(kind: BarkKind, u: number, v: number, cell: number, ar
       // Small round scales lying like shingles: the free lower edge of each stands out, its upper part slips under the
       // scale above.
       const [wu, wv] = warp(u, v, cell, 1.3, 0.18, period, seed);
-      const scale = stretchedCells(wu, wv, cell, 1.3, around, seed);
+      const scale = stretchedCells(wu, wv, cell, 1.3, around, seed, false);
       const rel = Math.min(0.5, Math.max(-0.5, (wv - scale.v) / (1.3 * cell)));
       // The lower edge falls to the border over a short way: as a step it ran over the grid in stairs.
       const shingle = (0.15 + 0.7 * (rel + 0.5)) * smooth(0, 0.15 * cell, scale.edge);

@@ -46,7 +46,7 @@ function releaseAll(cad: OcctKernel, handles: ShapeHandle[]) {
   });
 }
 
-const SIDE_AXES: Record<ShellSide, { axis: "x" | "y" | "z"; sign: 1 | -1 }> = {
+export const SIDE_AXES: Record<ShellSide, { axis: "x" | "y" | "z"; sign: 1 | -1 }> = {
   top: { axis: "y", sign: 1 },
   bottom: { axis: "y", sign: -1 },
   front: { axis: "z", sign: 1 },

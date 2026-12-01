@@ -16,6 +16,7 @@ import {
   filamentDowelPlay,
   filamentDowels,
   connectorHoleRadius,
+  connectorPinGhost,
   dowelLength,
   normalizeSplitConnectorOptions,
   placeConnectorsOnPiece,
@@ -293,5 +294,23 @@ describe("filament as dowels (Discussion #1986)", () => {
     expect(filamentDowelLength({ depth: 2 })).toBe(3);
     expect(filamentDowelLength({ depth: 4.3 })).toBe(8);
     for (const depth of [2, 3.5, 6, 10]) expect(filamentDowelLength({ depth })).toBeLessThanOrEqual(dowelLength({ depth }));
+  });
+
+  it("takes its number from the cut face's size when left to it, so a shorter cut gets fewer (Discussion #2251)", () => {
+    // A 3 mm plate cut where it is 400 mm wide, and again where it is 320 mm wide.
+    const placement = connectorPlacement(filament);
+    expect(placeConnectorsOnPiece([rectangle(400, 3)], placement)).toHaveLength(4);
+    expect(placeConnectorsOnPiece([rectangle(320, 3)], placement)).toHaveLength(3);
+    // A number that is set stays, wherever the plane goes.
+    expect(placeConnectorsOnPiece([rectangle(320, 3)], { ...placement, count: 4 })).toHaveLength(4);
+  });
+
+  it("shows its pin in the preview as the piece of filament, half in each half (Discussion #2251)", () => {
+    expect(connectorPinGhost({ ...filament, depth: 6 })).toEqual({ radius: DOWEL_FILAMENT_DIAMETER / 2, above: 5.5, below: 5.5 });
+    // A printed dowel as long as it is printed, a plug's peg only into the half that has its hole.
+    expect(connectorPinGhost({ ...printed, diameter: 5, depth: 6 })).toEqual({ radius: 2.5, above: dowelLength({ depth: 6 }) / 2, below: dowelLength({ depth: 6 }) / 2 });
+    expect(connectorPinGhost({ ...printed, kind: "plugs", diameter: 5, depth: 6 })).toEqual({ radius: 2.5, above: plugHeight({ depth: 6 }), below: 0 });
+    // The others have no pin: a magnet is a pocket, a dovetail shows its tongue.
+    for (const kind of ["none", "magnets", "dovetail", "lip"] as const) expect(connectorPinGhost({ ...printed, kind })).toBeNull();
   });
 });

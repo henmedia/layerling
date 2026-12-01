@@ -720,6 +720,15 @@ export function rackOutlinePoints(measures: RackMeasures) {
 export type OutlinePoint = { x: number; z: number };
 
 /**
+ * A point as the mesh stores it, in single precision. The ends are filled on these: three points of a round rack's
+ * outline lie nearly in line where a tooth runs into a gap, and a triangle found flat but upright on the exact
+ * points turned over once its corners were rounded.
+ */
+function storedPoint(point: OutlinePoint) {
+  return new THREE.Vector2(Math.fround(point.x), Math.fround(point.z));
+}
+
+/**
  * A body from an outline and the holes in it, all running the same way round, its foot at y = 0:
  * the walls, and both ends filled as the outline with its holes - a ring gear's many close corners
  * would fold a fan of spokes over.
@@ -749,15 +758,15 @@ export function extrudeOutline(contour: OutlinePoint[], holes: OutlinePoint[][],
       else indices.push(a, b, d, a, d, c);
     });
   });
-  const triangles = THREE.ShapeUtils.triangulateShape(contour.map((point) => new THREE.Vector2(point.x, point.z)), holes.map((hole) => hole.map((point) => new THREE.Vector2(point.x, point.z))));
+  const triangles = THREE.ShapeUtils.triangulateShape(contour.map(storedPoint), holes.map((hole) => hole.map(storedPoint)));
   for (const up of [false, true]) {
     const vertex = (index: number) => index + (up ? count : 0);
     for (const [a, b, c] of triangles) {
-      const pa = flat[a];
-      const pb = flat[b];
-      const pc = flat[c];
-      // The y of (b - a) x (c - a), with x/z as here: positive faces up.
-      const facesUp = (pb.z - pa.z) * (pc.x - pa.x) - (pb.x - pa.x) * (pc.z - pa.z) > 0;
+      const pa = storedPoint(flat[a]);
+      const pb = storedPoint(flat[b]);
+      const pc = storedPoint(flat[c]);
+      // The y of (b - a) x (c - a), with x/z as here (z is the flat point's y): positive faces up.
+      const facesUp = (pb.y - pa.y) * (pc.x - pa.x) - (pb.x - pa.x) * (pc.y - pa.y) > 0;
       indices.push(vertex(a), ...(facesUp === up ? [vertex(b), vertex(c)] : [vertex(c), vertex(b)]));
     }
   }
@@ -826,13 +835,13 @@ export function loftOutlineSlabs(slabs: OutlineLevel[][]) {
   for (const [level, up] of ends) {
     const flat = [level.contour, ...level.holes].flat();
     const ids = flat.map((point) => vertex(point, level.y));
-    const triangles = THREE.ShapeUtils.triangulateShape(level.contour.map((point) => new THREE.Vector2(point.x, point.z)), level.holes.map((hole) => hole.map((point) => new THREE.Vector2(point.x, point.z))));
+    const triangles = THREE.ShapeUtils.triangulateShape(level.contour.map(storedPoint), level.holes.map((hole) => hole.map(storedPoint)));
     for (const [a, b, c] of triangles) {
-      const pa = flat[a];
-      const pb = flat[b];
-      const pc = flat[c];
-      // The y of (b - a) x (c - a), with x/z as here: positive faces up.
-      const facesUp = (pb.z - pa.z) * (pc.x - pa.x) - (pb.x - pa.x) * (pc.z - pa.z) > 0;
+      const pa = storedPoint(flat[a]);
+      const pb = storedPoint(flat[b]);
+      const pc = storedPoint(flat[c]);
+      // The y of (b - a) x (c - a), with x/z as here (z is the flat point's y): positive faces up.
+      const facesUp = (pb.y - pa.y) * (pc.x - pa.x) - (pb.x - pa.x) * (pc.y - pa.y) > 0;
       if (facesUp === up) triangle(ids[a], ids[b], ids[c]);
       else triangle(ids[a], ids[c], ids[b]);
     }
@@ -923,6 +932,294 @@ export function slantedRackSlabs(measures: RackMeasures, height: number, travel:
     slabs.push([outlineAt(low), outlineAt(high)]);
   }
   return slabs;
+}
+
+/** Whether every edge of these triangles is there twice, once each way: a closed body with its faces all looking out. */
+function trianglesCloseUp(indices: number[], vertexCount: number) {
+  const edges = new Set<number>();
+  for (let at = 0; at < indices.length; at += 3) {
+    for (let corner = 0; corner < 3; corner += 1) {
+      const key = indices[at + corner] * vertexCount + indices[at + ((corner + 1) % 3)];
+      if (edges.has(key)) return false;
+      edges.add(key);
+    }
+  }
+  for (const key of edges) {
+    const from = Math.floor(key / vertexCount);
+    if (!edges.has((key - from * vertexCount) * vertexCount + from)) return false;
+  }
+  return indices.length > 0;
+}
+
+/**
+ * The same slanted rack (#1627) as `slantedRackSlabs` draws, face by face instead of slab by slab. Every face of it
+ * is flat over the whole height (herringbone teeth: over each half): the back, each piece of a tooth between two
+ * corners - a parallelogram, cut off where it passes an end - and both ends, whose upper edge is where the teeth pass
+ * through. The slabs cut all of the outline at every height at which any corner passes an end, which for round teeth
+ * at 45 degrees came to over a million triangles for a rack of 50 teeth; these faces need a few thousand.
+ * Null when the faces do not close up to a body: the caller draws the slabs then.
+ */
+export function slantedRackGeometry(measures: RackMeasures, height: number, travel: number, herringbone: boolean): THREE.BufferGeometry | null {
+  const extra = rackExtraTeeth(measures, travel);
+  // The extended rack's teeth from its right end to its left: x falls all the way.
+  const top = rackOutlinePoints(extendedRackMeasures(measures, extra)).slice(2);
+  const count = top.length;
+  const half = measures.length / 2;
+  const backZ = measures.backZ;
+  // Where the faces end: foot and top, and for herringbone teeth the middle, where they turn back.
+  const levels = herringbone ? [0, height / 2, height] : [0, height];
+  const lastLevel = levels.length - 1;
+  // A corner this close to an end lies on it: rounding must not leave a sliver between the two.
+  const snap = measures.pitch * 1e-8;
+  const xs = levels.map((y) => {
+    const shift = helixTravelAt(travel, y / height, herringbone);
+    const row = new Float64Array(count);
+    for (let k = 0; k < count; k += 1) {
+      const x = top[k].x + shift;
+      row[k] = Math.abs(x - half) <= snap ? half : Math.abs(x + half) <= snap ? -half : x;
+    }
+    return row;
+  });
+
+  const positions: number[] = [];
+  const indices: number[] = [];
+  const known = new Map<string, number>();
+  const scale = 1e6;
+  // Points that fall together are one, as in loftOutlineSlabs.
+  const vertex = (x: number, y: number, z: number) => {
+    const key = `${Math.round(x * scale)},${Math.round(y * scale)},${Math.round(z * scale)}`;
+    let index = known.get(key);
+    if (index === undefined) {
+      index = positions.length / 3;
+      positions.push(x, y, z);
+      known.set(key, index);
+    }
+    return index;
+  };
+  const triangle = (a: number, b: number, c: number) => {
+    if (a !== b && b !== c && a !== c) indices.push(a, b, c);
+  };
+
+  // Every point is made once and looked up after that, so the faces that share it get the very same one.
+  const cornerIds = levels.map(() => new Int32Array(count).fill(-1));
+  const cornerAt = (level: number, k: number) => {
+    let id = cornerIds[level][k];
+    if (id < 0) {
+      id = vertex(xs[level][k], levels[level], top[k].z);
+      cornerIds[level][k] = id;
+    }
+    return id;
+  };
+  // Where the teeth pass through an end (side 1: x = half, side -1: x = -half) at a level: a corner lying on it, or the
+  // cut through the piece between the two corners on either side of it. -2 when the teeth do not reach that end.
+  const endIds = levels.map(() => [-1, -1]);
+  const endAt = (level: number, side: number) => {
+    const slot = side > 0 ? 0 : 1;
+    let id = endIds[level][slot];
+    if (id !== -1) return id;
+    const row = xs[level];
+    const end = side * half;
+    let inner = -1;
+    if (side > 0) {
+      inner = row.findIndex((x) => x <= half);
+    } else {
+      for (let k = count - 1; k >= 0 && inner < 0; k -= 1) if (row[k] >= -half) inner = k;
+    }
+    const outer = inner - side;
+    if (inner >= 0 && row[inner] === end) {
+      id = cornerAt(level, inner);
+    } else if (inner < 0 || outer < 0 || outer >= count) {
+      id = -2;
+    } else {
+      const t = (end - row[outer]) / (row[inner] - row[outer]);
+      id = vertex(end, levels[level], top[outer].z + (top[inner].z - top[outer].z) * t);
+    }
+    endIds[level][slot] = id;
+    return id;
+  };
+  for (const level of [0, lastLevel]) for (const side of [1, -1]) if (endAt(level, side) < 0) return null;
+
+  const backFoot = [vertex(-half, 0, backZ), vertex(half, 0, backZ)];
+  const backTop = [vertex(-half, height, backZ), vertex(half, height, backZ)];
+  // The back, looking towards -z.
+  triangle(backFoot[1], backFoot[0], backTop[0]);
+  triangle(backFoot[1], backTop[0], backTop[1]);
+
+  // What passes through each end, from the foot up: the upper edge of the end's face.
+  const profiles: number[][] = [[endAt(0, 1)], [endAt(0, -1)]];
+  type Corner = { x: number; id: number; line: number };
+  const LINE_BELOW = -1;
+  const LINE_ABOVE = -2;
+  const LINE_END = -3;
+  for (let band = 0; band < lastLevel; band += 1) {
+    const below = xs[band];
+    const above = xs[band + 1];
+    const y0 = levels[band];
+    const y1 = levels[band + 1];
+    // Where a corner's line passes an end within this band.
+    const passIds = [new Int32Array(count).fill(-1), new Int32Array(count).fill(-1)];
+    const passAt = (k: number, side: number) => {
+      const ids = passIds[side > 0 ? 0 : 1];
+      if (ids[k] < 0) {
+        const end = side * half;
+        ids[k] = vertex(end, y0 + ((y1 - y0) * (end - below[k])) / (above[k] - below[k]), top[k].z);
+      }
+      return ids[k];
+    };
+    for (const side of [1, -1]) {
+      const end = side * half;
+      const passing: Array<{ y: number; id: number }> = [];
+      for (let k = 0; k < count; k += 1) {
+        if ((below[k] - end) * (above[k] - end) < 0) {
+          const id = passAt(k, side);
+          passing.push({ y: positions[id * 3 + 1], id });
+        }
+      }
+      passing.sort((a, b) => a.y - b.y);
+      const profile = profiles[side > 0 ? 0 : 1];
+      for (const pass of passing) profile.push(pass.id);
+      const upper = endAt(band + 1, side);
+      if (upper < 0) return null;
+      profile.push(upper);
+    }
+    // The polygon's part on the inner side of an end; a cut lands on the point its neighbours get there too.
+    const clip = (polygon: Corner[], side: number) => {
+      const end = side * half;
+      const inside = (corner: Corner) => (side > 0 ? corner.x <= half : corner.x >= -half);
+      const result: Corner[] = [];
+      polygon.forEach((corner, at) => {
+        const next = polygon[(at + 1) % polygon.length];
+        const cornerIn = inside(corner);
+        const nextIn = inside(next);
+        if (cornerIn) result.push(cornerIn !== nextIn && corner.x === end ? { ...corner, line: LINE_END } : corner);
+        if (cornerIn === nextIn || (cornerIn ? corner : next).x === end) return;
+        const id = corner.line >= 0 ? passAt(corner.line, side) : endAt(corner.line === LINE_BELOW ? band : band + 1, side);
+        result.push({ x: end, id, line: cornerIn ? LINE_END : corner.line });
+      });
+      return result;
+    };
+    for (let k = 0; k + 1 < count; k += 1) {
+      // Wholly beyond an end: nothing of this piece is left.
+      if ((below[k + 1] >= half && above[k + 1] >= half) || (below[k] <= -half && above[k] <= -half)) continue;
+      const a0 = cornerAt(band, k);
+      const a1 = cornerAt(band + 1, k);
+      const b1 = cornerAt(band + 1, k + 1);
+      const b0 = cornerAt(band, k + 1);
+      if (below[k] <= half && above[k] <= half && below[k + 1] >= -half && above[k + 1] >= -half) {
+        // Looking towards +z, as the teeth do. Cut across the other way on every second piece, so that a corner has
+        // as many triangles of the piece on its left as of the one on its right: round teeth are shaded smooth by
+        // the triangles round each corner, and would lean to one side otherwise.
+        if (k % 2 === 0) {
+          triangle(a0, a1, b1);
+          triangle(a0, b1, b0);
+        } else {
+          triangle(a0, a1, b0);
+          triangle(a1, b1, b0);
+        }
+        continue;
+      }
+      let polygon: Corner[] = [
+        { x: below[k], id: a0, line: k },
+        { x: above[k], id: a1, line: LINE_ABOVE },
+        { x: above[k + 1], id: b1, line: k + 1 },
+        { x: below[k + 1], id: b0, line: LINE_BELOW },
+      ];
+      polygon = clip(clip(polygon, 1), -1);
+      if (polygon.some((corner) => corner.id < 0)) return null;
+      const ids = polygon.map((corner) => corner.id).filter((id, at, all) => id !== all[(at + all.length - 1) % all.length]);
+      for (let at = 1; at + 1 < ids.length; at += 1) triangle(ids[0], ids[at], ids[at + 1]);
+    }
+  }
+
+  // A flat face from its outline, in the two axes it lies in; `facing` says whether a turn of that sign looks outwards.
+  const fill = (ids: number[], first: number, second: number, facing: (cross: number) => boolean) => {
+    const ring = ids.filter((id, at, all) => id !== all[(at + all.length - 1) % all.length]);
+    const flat = ring.map((id) => new THREE.Vector2(positions[id * 3 + first], positions[id * 3 + second]));
+    const faces = THREE.ShapeUtils.triangulateShape(flat, []);
+    const cross = (a: number, b: number, c: number) => (flat[b].x - flat[a].x) * (flat[c].y - flat[a].y) - (flat[b].y - flat[a].y) * (flat[c].x - flat[a].x);
+    // Round teeth have a corner on the line between its neighbours wherever a tooth's arc runs into a gap's. Cut off as
+    // an ear it is a triangle without height, which the float32 corners can turn over - a hairline on the face. Such an
+    // ear is joined to the triangle behind it and the two are cut the other way, through that corner.
+    const edgeKey = (a: number, b: number) => Math.min(a, b) * ring.length + Math.max(a, b);
+    const atEdge = new Map<number, number[]>();
+    faces.forEach((face, at) => {
+      for (let corner = 0; corner < 3; corner += 1) {
+        const key = edgeKey(face[corner], face[(corner + 1) % 3]);
+        const list = atEdge.get(key);
+        if (list) list.push(at);
+        else atEdge.set(key, [at]);
+      }
+    });
+    for (let at = 0; at < faces.length; at += 1) {
+      const face = faces[at];
+      let longest = 0;
+      let reach = -1;
+      for (let corner = 0; corner < 3; corner += 1) {
+        const length = flat[face[corner]].distanceTo(flat[face[(corner + 1) % 3]]);
+        if (length > reach) {
+          reach = length;
+          longest = corner;
+        }
+      }
+      const rise = Math.abs(cross(face[0], face[1], face[2])) / Math.max(reach, 1e-300);
+      if (!(rise < 1e-3 && rise < reach * 1e-2)) continue;
+      const u = face[longest];
+      const w = face[(longest + 1) % 3];
+      const v = face[(longest + 2) % 3];
+      const pair = atEdge.get(edgeKey(u, w));
+      if (!pair || pair.length !== 2) continue;
+      const behind = pair[0] === at ? pair[1] : pair[0];
+      const other = faces[behind];
+      const q = other.find((corner) => corner !== u && corner !== w);
+      if (q === undefined) continue;
+      // The triangle behind runs from w to u; the two new ones keep its way round.
+      const from = other[(other.indexOf(q) + 1) % 3];
+      const to = from === u ? w : u;
+      const turn = cross(other[0], other[1], other[2]);
+      const one = cross(from, v, q);
+      const two = cross(v, to, q);
+      if (!(one * turn > 0 && two * turn > 0 && Math.abs(one) > rise * reach && Math.abs(two) > rise * reach)) continue;
+      faces[at] = [from, v, q];
+      faces[behind] = [v, to, q];
+      atEdge.delete(edgeKey(u, w));
+      atEdge.set(edgeKey(v, q), [at, behind]);
+      // The edges from q now belong to one of the two new triangles each; the ear's own edges to the same.
+      const moved: Array<[number, number, number]> = [[from, v, at], [from, q, at], [v, to, behind], [to, q, behind]];
+      for (const [a, b, now] of moved) {
+        const list = atEdge.get(edgeKey(a, b));
+        if (list) list.forEach((entry, slot) => { if (entry === at || entry === behind) list[slot] = now; });
+      }
+    }
+    // The triangles all turn one way; the sum says which, whatever a thin one's own sign.
+    let turn = 0;
+    for (const [a, b, c] of faces) turn += cross(a, b, c);
+    const keep = facing(turn);
+    for (const [a, b, c] of faces) {
+      if (keep) triangle(ring[a], ring[b], ring[c]);
+      else triangle(ring[a], ring[c], ring[b]);
+    }
+  };
+  // Foot and top: the outline there, through the same points the teeth's faces and the ends' faces have.
+  for (const [level, back, up] of [[0, backFoot, false], [lastLevel, backTop, true]] as Array<[number, number[], boolean]>) {
+    const row = xs[level];
+    const outline = [back[0], back[1], endAt(level, 1)];
+    for (let k = 0; k < count; k += 1) if (row[k] < half && row[k] > -half) outline.push(cornerAt(level, k));
+    outline.push(endAt(level, -1));
+    // In x and z a positive turn looks down.
+    fill(outline, 0, 2, (cross) => (cross < 0) === up);
+  }
+  // Both ends: the back's edge from the foot to the top, and back down along the teeth. In y and z a positive turn looks towards +x.
+  fill([backFoot[1], backTop[1], ...profiles[0].reverse()], 1, 2, (cross) => cross > 0);
+  fill([backFoot[0], backTop[0], ...profiles[1].reverse()], 1, 2, (cross) => cross < 0);
+
+  if (!trianglesCloseUp(indices, positions.length / 3)) return null;
+  const indexed = new THREE.BufferGeometry();
+  indexed.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
+  indexed.setIndex(indices);
+  const geometry = toCreasedNormals(indexed, THREE.MathUtils.degToRad(12));
+  indexed.dispose();
+  geometry.computeBoundingBox();
+  return geometry;
 }
 
 /**
@@ -1222,7 +1519,9 @@ export function createGearGeometry({
   if (type === "rack") {
     const measures = rackMeasures(safeWidth, safeDepth, { teeth, gearProfile, gearPressureAngle, gearBacklash });
     if (!slanted) return extrudeOutline(rackOutlinePoints(measures), [], safeHeight);
-    return loftOutlineSlabs(slantedRackSlabs(measures, safeHeight, rackHelixTravel(safeHeight, ringRackHelixAngle), herringboneRingRack));
+    const travel = rackHelixTravel(safeHeight, ringRackHelixAngle);
+    // Face by face where that closes up, which it does but for a mishap of rounding; slab by slab otherwise.
+    return slantedRackGeometry(measures, safeHeight, travel, herringboneRingRack) ?? loftOutlineSlabs(slantedRackSlabs(measures, safeHeight, travel, herringboneRingRack));
   }
   const toothSize = normalizeGearToothSize(requestedToothSize, safeWidth, safeDepth);
   const profile: GearOutlineOptions = { teeth, toothSize: requestedToothSize, toothWidth: requestedToothWidth, gearProfile, gearPressureAngle, gearBacklash };

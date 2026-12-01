@@ -92,11 +92,17 @@ Les cloisons suivent l’intérieur de la boîte elle-même, même si la boîte 
 
 **{{ui:shell.insert}}:** {{ui:shell.insertHint}}
 
+**{{ui:shell.tray}}:** {{ui:shell.trayHint}} {{ui:shell.trayOnShelfHint}}
+
+**{{ui:shell.trayKnob}}:** {{ui:shell.trayDrawerHint}} {{ui:shell.trayKnobHint}}
+
 Lorsque le dessus est le seul côté ouvert, {{ui:shell.shelf}} pose un rebord sur tout le tour de l'intérieur de la paroi, sur lequel peut reposer une plaque, par exemple une étagère ou un faux fond dans la boîte ({{ui:shell.shelfWidth}}, 1,5 mm au départ, de 0,5 à 5 mm). {{ui:shell.shelfHeight}} se mesure de l'intérieur du fond jusqu'au dessus du rebord (20 mm au départ). Le rebord fait 2 mm d'épaisseur et suit la forme de l'intérieur, coins arrondis et boîtes rondes compris. Il demande des parois bien droites et un corps nettement plus haut que la hauteur du rebord ; avec {{ui:shell.stack}} activé, le col est construit autour. Si cela ne marche pas, la fenêtre de l'outil en donne la raison.
 
 {{ui:shell.shelfSlope}} fait descendre le dessous du rebord à 45° d'un court bord avant droit jusqu'à la paroi, de sorte que le rebord s'imprime sans supports. Contre la paroi, il descend alors de sa largeur plus 0,5 mm, jamais moins de 2 mm, et demande cette place au-dessus du fond.
 
 {{ui:shell.shelfCount}} ajoute d'autres rebords plus haut sur la paroi, jusqu'à cinq, par exemple pour les étages d'un bâtiment de train miniature. Le plus bas se trouve à la hauteur ci-dessus, chaque rebord suivant {{ui:shell.shelfSpacing}} plus haut (40 mm au départ, de 10 à 200 mm) et plus étroit de 1 mm que celui du dessous. Une plaque de plancher découpée pour reposer sur un rebord inférieur passe ainsi par le haut devant les rebords supérieurs. Le rebord le plus étroit garde au moins 0,5 mm : un rebord de 1,5 mm laisse la place pour deux, un de 4,5 mm pour cinq. Chaque rebord doit rester au moins 1 mm sous le bord.
+
+Une boîte ouverte à l'avant à la place reçoit aussi les rebords, comme une bibliothèque ou une maison de poupée : avec un côté pour seul côté ouvert, ou deux côtés opposés, et le dessus fermé. Les rebords longent alors les parois restantes et s'arrêtent au ras du côté ouvert, et les plaques se glissent à plat par là. Chaque rebord garde donc toute sa largeur, et {{ui:shell.shelfCount}} va jusqu'à 20. Chaque rebord doit se trouver au moins 1 mm sous l'intérieur du dessus.
 
 ![Le résultat : une coque avec une paroi de 3 mm, ouverte en haut.](shot:hollow-result)
 

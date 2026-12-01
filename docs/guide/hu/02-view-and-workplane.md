@@ -257,7 +257,7 @@ Ha a rács eltűnt, például mert a színe a tárgyasztal színére lett állí
 
 ### Alakzatok alapértékei
 
-A(z) {{ui:workspace.shapeDefaults}} alatt kiválasztasz egy alakzatot a(z) {{ui:workspace.shape}} mezőben, és beállítod, mivel indul, amikor hozzáadod: a szélességét, hosszát és magasságát. A(z) {{ui:workspace.useAppDefaults}} visszaállítja az alakzatot azokra az értékekre, amelyekkel az alkalmazás indítja. A saját beállításokkal rendelkező alakzatok ezeket a(z) {{ui:workspace.shapeDetails}} alatt mutatják. Az értékek az új alakzatokra érvényesek, nem a tárgyasztalon már állókra. A(z) {{ui:workspace.customLimit}} saját felső határt szab annak, mekkorára tehetik ezt az alakzatot a fogantyúk és a tulajdonságok; üresen a szokásos határok érvényesek.
+A(z) {{ui:workspace.shapeDefaults}} alatt kiválasztasz egy alakzatot a(z) {{ui:workspace.shape}} mezőben, és beállítod, mivel indul, amikor hozzáadod: a színét, szélességét, hosszát és magasságát. A szín ugyanaz, amelyet a(z) {{ui:inspector.saveDefaults}} ment el az alakzat tulajdonságaiban. A(z) {{ui:workspace.useAppDefaults}} visszaállítja az alakzatot azokra az értékekre, amelyekkel az alkalmazás indítja. A saját beállításokkal rendelkező alakzatok ezeket a(z) {{ui:workspace.shapeDetails}} alatt mutatják. Az értékek az új alakzatokra érvényesek, nem a tárgyasztalon már állókra. A(z) {{ui:workspace.customLimit}} saját felső határt szab annak, mekkorára tehetik ezt az alakzatot a fogantyúk és a tulajdonságok; üresen a szokásos határok érvényesek.
 
 ### Mentett előzmények
 

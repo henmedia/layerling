@@ -94,6 +94,12 @@ För att 3D-vyn inte är hög nog för en kolumn; i två hamnar ingen knapp unde
 
 Mer: [Vyfältet](chapter:view-and-workplane#the-view-bar)
 
+### Min 3D-mus hittas inte eller vrider åt fel håll. Vad kan jag göra?
+
+Öppna inställningarna i Chrome eller Edge, klicka under {{ui:workspace.controls}} på {{ui:workspace.spaceMouseConnect}} och välj enheten; det behövs bara en gång. Vissa 3D-möss hittar webbläsaren också som en spelkontroll: då tar layerling musen i bruk så fort du rör på hatten, utan det klicket. En omvänd riktning bockar du för under knappen; de två sätten minns sina bockar var för sig. Musens extra knappar används inte.
+
+Mer: [Förflytta sig i vyn](chapter:view-and-workplane#moving-around)
+
 ## AI
 
 ### Vad är det enklaste sättet att ställa in en AI?
@@ -260,6 +266,12 @@ Antingen är en del inte sluten, och då anger meddelandet vilken, eller så mö
 
 Mer: [Gruppera](chapter:solids-and-holes#gruppera)
 
+### Varför försvann en del när jag grupperade?
+
+I en grupp skär hålen i varje solid kropp i gruppen som de rör vid. En del som hör hemma inuti ett hål, till exempel en bussning i ett borrhål, skärs också bort om du grupperar allt på en gång. Dela upp gruppen igen med [[Ctrl]]+[[Shift]]+[[G]], gruppera först kroppen med dess hål, markera sedan den gruppen tillsammans med delen och gruppera igen. Hålen i den första gruppen skär då bara i det som finns i den.
+
+Mer: [Gruppera](chapter:solids-and-holes#gruppera)
+
 ### Hur ändrar jag en del inuti en grupp?
 
 Markera gruppen och tryck [[E]], eller dubbelklicka på den. Delarna ligger då var för sig och kan ändras; när du avslutar byggs gruppen upp igen. Avrundningar och fasningar som lagts på hela gruppen går förlorade när den byggs om.
@@ -283,6 +295,18 @@ Mer: [Placera och anpassa former](chapter:shapes#laegga-till-en-form)
 Det finns inget eget steg för att dra upp konturen. {{ui:sketch.extrude}} anger bara vad konturen ska bli, och {{ui:sketch.finishSketch}} bygger sedan kroppen 10 mm hög. Markera den och ändra {{ui:prop.height}} bland dess egenskaper, som för vilken annan form som helst.
 
 Mer: [Göra en kropp av skissen](chapter:sketches#goera-en-kropp-av-skissen)
+
+### Hur får jag en kant runt ett namn, som en offset i LightBurn?
+
+Markera texten och klicka på {{ui:nameTag.makeLayers}} överst i dess inställningar: bokstäverna ligger kvar överst och under dem ligger bredare lager i egna färger. Ställ in hur långt varje lager sticker ut utanför bokstäverna, ta bort lager med **–**, kryssa i {{ui:nameTag.noHoles}} för en botten utan öppningar och lägg till {{ui:nameTag.keyring}} vid behov. För andra kroppar gör {{ui:editor.tool.offset}} med {{ui:offset.sideways}} ikryssat bara konturen större och höjden blir kvar.
+
+Mer: [Lager och namnskyltar](chapter:text#lager-och-namnskyltar)
+
+### Hur får jag lika stora mellanrum mellan mina delar?
+
+Markera tre eller fler delar, tryck på [[L]] ({{ui:editor.tool.align}}) och klicka på den bredare punkten med ett streck på var sida, bredvid mittpunkten på en linje. Då är avståndet mellan intilliggande kanter lika stort överallt, även om delarna är olika stora; den första och den sista står kvar. Är den platta låda de står på också markerad och längre i den riktningen än alla delarna, blir avståndet till dess kanter lika stort. Vill du upprepa en del med ett avstånd som du skriver in, använd {{ui:editor.tool.array}}.
+
+Mer: [Lika mellanrum](chapter:select-and-arrange#lika-mellanrum)
 
 ## Utskrift och export
 

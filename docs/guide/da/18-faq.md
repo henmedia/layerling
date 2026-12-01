@@ -94,6 +94,12 @@ Fordi 3D-visningen ikke er høj nok til én kolonne; i to kolonner havner ingen 
 
 Mere: [Visningsbjælken](chapter:view-and-workplane#the-view-bar)
 
+### Min 3D-mus bliver ikke fundet eller drejer den forkerte vej. Hvad kan jeg gøre?
+
+I Chrome eller Edge åbner du indstillingerne, klikker under {{ui:workspace.controls}} på {{ui:workspace.spaceMouseConnect}} og vælger enheden; det skal kun gøres én gang. Nogle 3D-mus finder browseren også som en spilcontroller: så tager layerling musen i brug, så snart du flytter hætten, uden det klik. Føles en retning forkert, sætter du kryds ved den under knappen; de to måder husker deres krydser hver for sig. Musens ekstra knapper bruges ikke.
+
+Mere: [Bevæge dig rundt](chapter:view-and-workplane#moving-around)
+
 ## AI
 
 ### Hvad er den nemmeste måde at sætte en AI op på?
@@ -260,6 +266,12 @@ Enten er en del ikke lukket, og så nævner beskeden den, eller også mødes to 
 
 Mere: [Gruppering](chapter:solids-and-holes#gruppering)
 
+### Hvorfor forsvandt en del, da jeg grupperede?
+
+I en gruppe skærer hullerne i alle massive legemer i gruppen, som de rører. En del, der hører til inde i et hul, fx en bøsning i en boring, bliver også skåret væk, hvis du grupperer det hele på én gang. Ophæv gruppen igen med [[Ctrl]]+[[Shift]]+[[G]], gruppér først legemet med dets huller, markér derefter den gruppe sammen med delen, og gruppér igen. Hullerne i den første gruppe skærer så kun i det, der er i den.
+
+Mere: [Gruppering](chapter:solids-and-holes#gruppering)
+
 ### Hvordan ændrer jeg én del inde i en gruppe?
 
 Vælg gruppen, og tryk [[E]], eller dobbeltklik på den. Så ligger delene hver for sig og kan ændres; når du afslutter, bygges gruppen igen. Rundinger og faser, der var lagt på hele gruppen, går tabt, når den bygges igen.
@@ -283,6 +295,18 @@ Mere: [Placering og justering af former](chapter:shapes#tilf-j-en-form)
 Der er ikke et særskilt trin, hvor man trækker omridset op. {{ui:sketch.extrude}} bestemmer kun, hvad omridset bliver til, og {{ui:sketch.finishSketch}} bygger så legemet 10 mm højt. Markér det, og ret {{ui:prop.height}} under dets egenskaber, som ved enhver anden form.
 
 Mere: [Lav en form af det](chapter:sketches#lav-en-form-af-det)
+
+### Hvordan får jeg en kant rundt om et navn, som en offset i LightBurn?
+
+Markér teksten, og klik på {{ui:nameTag.makeLayers}} øverst i dens indstillinger: Bogstaverne bliver øverst, og under dem ligger bredere lag i deres egne farver. Vælg, hvor langt hvert lag rækker ud over bogstaverne, fjern lag med **–**, sæt flueben ved {{ui:nameTag.noHoles}} for en bund uden åbninger, og tilføj {{ui:nameTag.keyring}}, hvis du har brug for det. På andre emner gør {{ui:editor.tool.offset}} med {{ui:offset.sideways}} kun omridset større, og højden bliver den samme.
+
+Mere: [Lag og navneskilte](chapter:text#lag-og-navneskilte)
+
+### Hvordan får jeg lige store mellemrum mellem mine dele?
+
+Markér tre eller flere dele, tryk [[L]] ({{ui:editor.tool.align}}), og klik på den bredere prik med en streg på hver side ved siden af midterprikken på en linje. Så er afstanden mellem nabokanterne den samme overalt, også når delene har forskellig størrelse; den første og den sidste bliver stående. Er den flade kasse, de står på, også markeret og længere i den retning end dem alle, bliver afstanden til dens kanter den samme. Vil du gentage én del med en afstand, du selv taster ind, så brug {{ui:editor.tool.array}}.
+
+Mere: [Lige store mellemrum](chapter:select-and-arrange#lige-store-mellemrum)
 
 ## Print og eksport
 

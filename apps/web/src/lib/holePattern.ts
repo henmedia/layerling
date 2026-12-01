@@ -53,6 +53,11 @@ export type HolePatternSettings = {
   headDepth?: number;
   /** The countersink's angle: 90 degrees unless an inch screw size set 82 (Discussion #1534). */
   headAngle?: number;
+  /**
+   * Through holes with a head only: the counterbore or countersink on the far side of the wall instead of the face
+   * picked (Discussion #2256), for a box screwed up from inside. The holes stay where the face puts them.
+   */
+  headOnFarSide?: boolean;
   /** Perimeter only: whether the holes keep to `spacing` or come to `perimeterCount`. */
   perimeterBy?: HolePerimeterBy;
   /** Perimeter only: how many holes go round the edge. */
@@ -146,6 +151,11 @@ export const DEFAULT_HOLE_PATTERN: HolePatternSettings = {
   margin: 4,
   depth: null,
 };
+
+/** Whether the heads go on the far side of the wall (Discussion #2256): through holes with a head only. */
+export function holeHeadOnFarSide(settings: Pick<HolePatternSettings, "form" | "depth"> & Partial<Pick<HolePatternSettings, "holeType" | "headOnFarSide">>) {
+  return settings.headOnFarSide === true && settings.depth === null && holeHasHead(settings);
+}
 
 /** Whether the holes have a head: round ones with a counterbore or countersink. */
 export function holeHasHead(settings: Pick<HolePatternSettings, "form"> & Partial<Pick<HolePatternSettings, "holeType">>) {
@@ -1592,35 +1602,112 @@ function clearHeightAbove(polygon: readonly Point2[], gap: number, u: number, hi
 }
 
 /**
+ * Whether the outline is a convex polygon gone round once: every bend turns the same way and they add up to one full
+ * turn. Points that repeat, as on a slot as wide as it is high, are passed over.
+ */
+function outlineIsConvex(polygon: readonly Point2[]) {
+  let scale = 0;
+  for (const point of polygon) scale = Math.max(scale, Math.abs(point.u), Math.abs(point.v));
+  const points = polygon.filter((point, index) => {
+    const before = polygon[(index + polygon.length - 1) % polygon.length];
+    return Math.hypot(point.u - before.u, point.v - before.v) > scale * 1e-9;
+  });
+  if (points.length < 3) return false;
+  let way = 0;
+  let turned = 0;
+  for (let i = 0; i < points.length; i += 1) {
+    const a = points[i];
+    const b = points[(i + 1) % points.length];
+    const c = points[(i + 2) % points.length];
+    const cross = (b.u - a.u) * (c.v - b.v) - (b.v - a.v) * (c.u - b.u);
+    const dot = (b.u - a.u) * (c.u - b.u) + (b.v - a.v) * (c.v - b.v);
+    if (Math.abs(cross) > scale * scale * 1e-12) {
+      if (way === 0) way = Math.sign(cross);
+      else if (Math.sign(cross) !== way) return false;
+    }
+    turned += Math.atan2(cross, dot);
+  }
+  return Math.abs(Math.abs(turned) - Math.PI * 2) < 1e-6;
+}
+
+/** How near the edge of the close zone a line straight up is still searched step by step: there the zone ends in a point. */
+const CLOSE_ZONE_EDGE = 1e-6;
+
+/**
+ * Where a copy of a convex outline comes within `gap` of it, as a zone of the copy's offsets: every offset between two
+ * of its points (a convex polygon again, counter-clockwise), grown by `gap` all round. `top(u)` is the top of that zone
+ * on the line straight up from (u, 0) - what `clearHeightAbove` searches for - or null beside it; `near(u)` tells that
+ * the line passes within `CLOSE_ZONE_EDGE` of the zone's left or right end, where a hair decides between a height and
+ * none. Null for an outline that is not convex.
+ */
+function footprintCloseZone(polygon: readonly Point2[], gap: number) {
+  if (!outlineIsConvex(polygon)) return null;
+  const offsets: Point2[] = [];
+  for (const a of polygon) for (const b of polygon) offsets.push({ u: a.u - b.u, v: a.v - b.v });
+  const hull = convexHull(offsets);
+  if (hull.length < 3) return null;
+  let minU = Infinity;
+  let maxU = -Infinity;
+  let scale = 0;
+  for (const point of hull) {
+    minU = Math.min(minU, point.u);
+    maxU = Math.max(maxU, point.u);
+    scale = Math.max(scale, Math.abs(point.u), Math.abs(point.v));
+  }
+  // Each edge moved outward by the gap; between two of them the zone goes round the corner in an arc.
+  const edges: { fromU: number; fromV: number; toU: number; toV: number }[] = [];
+  for (let i = 0; i < hull.length; i += 1) {
+    const a = hull[i];
+    const b = hull[(i + 1) % hull.length];
+    const length = Math.hypot(b.u - a.u, b.v - a.v);
+    // Two offsets that differ only by rounding: the arcs round them cover what lies between.
+    if (length <= scale * 1e-9) continue;
+    const outU = ((b.v - a.v) / length) * gap;
+    const outV = (-(b.u - a.u) / length) * gap;
+    edges.push({ fromU: a.u + outU, fromV: a.v + outV, toU: b.u + outU, toV: b.v + outV });
+  }
+  const top = (u: number): number | null => {
+    let highest = -Infinity;
+    for (const corner of hull) {
+      const beside = u - corner.u;
+      if (Math.abs(beside) <= gap) highest = Math.max(highest, corner.v + Math.sqrt(gap * gap - beside * beside));
+    }
+    for (const edge of edges) {
+      if (edge.fromU === edge.toU || u < Math.min(edge.fromU, edge.toU) || u > Math.max(edge.fromU, edge.toU)) continue;
+      highest = Math.max(highest, edge.fromV + ((u - edge.fromU) / (edge.toU - edge.fromU)) * (edge.toV - edge.fromV));
+    }
+    return highest === -Infinity ? null : highest;
+  };
+  const near = (u: number) => u >= maxU + gap - CLOSE_ZONE_EDGE || u <= minU - gap + CLOSE_ZONE_EDGE;
+  return { top, near };
+}
+
+/**
  * The least row spacing for a turned rectangle or slot at this spacing along the row: every row above has to clear every hole of
- * the row below that it can reach, which a single halving cannot find, so each such pair gives the height it needs
- * and the rows are raised until all of them are met.
+ * the row below that it can reach, which a single halving cannot find, so each such pair gives the height it needs.
+ * Row j needs that height divided by j, and its holes stand over the same lines as row 1's (or, staggered, as row 2's
+ * for the even rows), so the first row decides, and in a staggered pattern the second one after it: no row further up
+ * can ask for more than these two. The heights are read off the zone in which two holes come too close; only on a line
+ * that just grazes the zone are they searched for.
  */
 function turnedMinRowSpacing(polygon: readonly Point2[], gap: number, spacing: number, staggered: boolean) {
   const reach = footprintReach(polygon, gap);
-  const needFromRow = (j: number) => {
-    const shift = staggered && j % 2 === 1 ? spacing / 2 : 0;
+  const zone = footprintCloseZone(polygon, gap);
+  /** What a row whose holes stand `shift` beside the ones below needs, if it is the next row up. */
+  const needOver = (shift: number) => {
     let need = 0;
     for (let k = Math.ceil((-reach.u - shift) / spacing); k * spacing + shift < reach.u; k += 1) {
-      const height = clearHeightAbove(polygon, gap, k * spacing + shift, reach.v);
-      if (height !== null) need = Math.max(need, height / j);
+      const u = k * spacing + shift;
+      const height = zone && !zone.near(u) ? zone.top(u) : clearHeightAbove(polygon, gap, u, reach.v);
+      if (height !== null) need = Math.max(need, height);
     }
     return need;
   };
-  let row = Math.max(HOLE_PATTERN_MIN_SIZE, needFromRow(1));
-  const checked = new Map<number, number>([[1, row]]);
-  for (let pass = 0; pass < 20; pass += 1) {
-    let raised = row;
-    for (let j = 2; j <= TURNED_MAX_ROWS && j * row < reach.v; j += 1) {
-      let need = checked.get(j);
-      if (need === undefined) {
-        need = needFromRow(j);
-        checked.set(j, need);
-      }
-      raised = Math.max(raised, need);
-    }
-    if (raised <= row + EPSILON) break;
-    row = raised;
+  const row = Math.max(HOLE_PATTERN_MIN_SIZE, needOver(staggered ? spacing / 2 : 0));
+  // Two rows up stands straight above again, at twice the row spacing.
+  if (staggered && 2 * row < reach.v) {
+    const twoUp = needOver(0) / 2;
+    if (twoUp > row + EPSILON) return twoUp;
   }
   return row;
 }
@@ -1802,6 +1889,7 @@ export function normalizeHolePattern(input: Partial<HolePatternSettings>): HoleP
     perimeterCorners: input.perimeterCorners !== false,
     perimeterStart: number(input.perimeterStart, 0, 0, HOLE_PATTERN_MAX_PERIMETER_START),
     ...(input.cornerToCenter === true ? { cornerToCenter: true } : {}),
+    ...(input.headOnFarSide === true ? { headOnFarSide: true } : {}),
     // Kept as given (3 to 40): a round face takes it as it is, a rectangle the even number at or below it.
     ...(typeof input.cornerCount === "number" && Number.isFinite(input.cornerCount) && Math.round(input.cornerCount) !== MIN_CORNER_COUNT ? { cornerCount: normalizeCornerCount(input.cornerCount, true) } : {}),
     ...(input.rack === true ? { rack: true } : {}),

@@ -104,3 +104,6 @@ apps/web/public/guia-pt-pt/
 
 # Built Swedish user guide.
 apps/web/public/handbok/
+
+# Built Malay user guide.
+apps/web/public/guide-ms/

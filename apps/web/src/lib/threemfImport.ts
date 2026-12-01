@@ -49,6 +49,12 @@ function isIdentity(m: Matrix4x3) {
   );
 }
 
+/** Whether the transform mirrors: the determinant of its 3×3 part is negative. */
+function mirrors(m: Matrix4x3) {
+  if (isIdentity(m)) return false;
+  return m[0] * (m[4] * m[8] - m[5] * m[7]) - m[1] * (m[3] * m[8] - m[5] * m[6]) + m[2] * (m[3] * m[7] - m[4] * m[6]) < 0;
+}
+
 /** Farben und Namen einer Modelldatei, nach ihren Ressourcen-ids. */
 type PropertyGroups = {
   colorGroups: Map<string, Array<string | undefined>>;
@@ -67,9 +73,10 @@ function localName(element: Element) {
 
 /** Elemente nach ihrem Namen ohne Praefix - die Materials-Erweiterung schreibt `m:colorgroup`. */
 function elementsByLocalName(root: Document | Element, name: string) {
-  // Asked by name first, prefixed or not, instead of walking every element of a mesh of millions.
-  const named = [...root.getElementsByTagNameNS("*", name)];
-  if (named.length) return named;
+  // Asked by name, prefixed or not, instead of walking every element of a mesh of millions. None found is an answer
+  // too: a file in one colour has no colorgroup, and looking again by walking every vertex and triangle took longer
+  // than everything else. Only a document that cannot be asked by name is walked.
+  if (typeof root.getElementsByTagNameNS === "function") return [...root.getElementsByTagNameNS("*", name)];
   return [...root.getElementsByTagName("*")].filter((element) => localName(element) === name);
 }
 
@@ -356,6 +363,9 @@ function extractObjectMesh(
     }
     vertices.push(isIdentity(transform) ? [x, y, z] : applyMatrix(transform, x, y, z));
   }
+  // A mirroring transform (the item's and the components' taken together) turns every triangle to look inwards:
+  // its corners are read the other way round, so the body is not inside out.
+  const mirrored = mirrors(transform);
 
   const objectPid = objectEl.getAttribute("pid");
   const objectPindex = Number(objectEl.getAttribute("pindex") ?? 0);
@@ -384,9 +394,13 @@ function extractObjectMesh(
   for (let i = 0; i < triangleEls.length; i++) {
     const el = triangleEls[i];
     const v1 = Number(el.getAttribute("v1"));
-    const v2 = Number(el.getAttribute("v2"));
-    const v3 = Number(el.getAttribute("v3"));
-    if (v1 < 0 || v1 >= vertices.length || v2 < 0 || v2 >= vertices.length || v3 < 0 || v3 >= vertices.length) {
+    const second = Number(el.getAttribute("v2"));
+    const third = Number(el.getAttribute("v3"));
+    const v2 = mirrored ? third : second;
+    const v3 = mirrored ? second : third;
+    // A corner that is no whole number (a word, a fraction) names no vertex either.
+    if (!Number.isInteger(v1) || !Number.isInteger(v2) || !Number.isInteger(v3)
+      || v1 < 0 || v1 >= vertices.length || v2 < 0 || v2 >= vertices.length || v3 < 0 || v3 >= vertices.length) {
       throw new Error("3MF triangle references out-of-range vertex");
     }
     // Ein Modifier aus PrusaSlicer steckt im selben Netz; er druckt nicht.

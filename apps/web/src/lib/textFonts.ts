@@ -50,7 +50,6 @@ export function withFallbackGlyphs(data: FontData, fallback: FontData): FontData
   const missing = Object.keys(borrowed).filter((char) => !own[char]);
   if (missing.length === 0) return data;
   const scale = (data.resolution ?? 1000) / (fallback.resolution ?? 1000);
-  const scaled = (value: number | undefined) => (value === undefined ? undefined : value * scale);
   const glyphs: Record<string, GlyphData> = { ...own };
   for (const char of missing) {
     const glyph = borrowed[char];
@@ -59,17 +58,23 @@ export function withFallbackGlyphs(data: FontData, fallback: FontData): FontData
       glyphs[char] = glyph;
       continue;
     }
-    glyphs[char] = {
-      x_min: scaled(glyph.x_min),
-      x_max: scaled(glyph.x_max),
-      ha: glyph.ha * scale,
-      o: glyph.o
-        ?.split(" ")
-        .map((token) => (token === "" || Number.isNaN(Number(token)) ? token : String(Number(token) * scale)))
-        .join(" "),
-    };
+    glyphs[char] = scaledGlyph(glyph, scale);
   }
   return { ...data, glyphs } as FontData;
+}
+
+/** A glyph in another face's units: its widths and every number of its outline times `scale`. */
+function scaledGlyph(glyph: GlyphData, scale: number): GlyphData {
+  const scaled = (value: number | undefined) => (value === undefined ? undefined : value * scale);
+  return {
+    x_min: scaled(glyph.x_min),
+    x_max: scaled(glyph.x_max),
+    ha: glyph.ha * scale,
+    o: glyph.o
+      ?.split(" ")
+      .map((token) => (token === "" || Number.isNaN(Number(token)) ? token : String(Number(token) * scale)))
+      .join(" "),
+  };
 }
 
 /**
@@ -234,9 +239,13 @@ export function japaneseLevel2Loaded() {
 }
 
 /** Adds the characters a font lacks, in place: the parsed Font reads its glyphs at drawing time, so nothing is parsed again. */
-function lend(font: { data: unknown }, borrowed: Record<string, GlyphData>) {
-  const glyphs = (font.data as FontData).glyphs as Record<string, GlyphData>;
-  for (const char of Object.keys(borrowed)) if (!glyphs[char]) glyphs[char] = borrowed[char];
+function lend(font: { data: unknown }, borrowed: Record<string, GlyphData>, borrowedResolution: number | undefined) {
+  const data = font.data as FontData;
+  const glyphs = data.glyphs as Record<string, GlyphData>;
+  // In the font's own units, as withFallbackGlyphs does: a font of one's own drawn on 2,048 units showed the
+  // characters, drawn on 1,000, at less than half their size.
+  const scale = (data.resolution ?? 1000) / (borrowedResolution ?? 1000);
+  for (const char of Object.keys(borrowed)) if (!glyphs[char]) glyphs[char] = scale === 1 ? borrowed[char] : scaledGlyph(borrowed[char], scale);
 }
 
 /** Fetches the Japanese face once and lends its characters to every face the editor has. */
@@ -248,8 +257,8 @@ export function loadJapaneseTypeface(): Promise<void> {
       // Its own Latin is complete; the Greek and Cyrillic it lacks come from Sans like everywhere.
       japaneseFont = new FontLoader().parse(sansData ? withFallbackGlyphs(data, sansData) : data);
       const borrowed = data.glyphs as Record<string, GlyphData>;
-      for (const font of new Set(Object.values(loadedFonts ?? {}))) lend(font, borrowed);
-      for (const entry of customFonts.values()) if (entry.font) lend(entry.font, borrowed);
+      for (const font of new Set(Object.values(loadedFonts ?? {}))) lend(font, borrowed, data.resolution);
+      for (const entry of customFonts.values()) if (entry.font) lend(entry.font, borrowed, data.resolution);
       japaneseRevision += 1;
       customFontListeners.forEach((listener) => listener());
     })
@@ -267,10 +276,10 @@ export function loadJapaneseTypeface(): Promise<void> {
 /** Adds a later file's characters to the Japanese face, its data, every face and every font of one's own. */
 function lendEverywhere(data: FontData) {
   const borrowed = data.glyphs as Record<string, GlyphData>;
-  if (japaneseData) lend({ data: japaneseData }, borrowed);
-  if (japaneseFont) lend(japaneseFont, borrowed);
-  for (const font of new Set(Object.values(loadedFonts ?? {}))) lend(font, borrowed);
-  for (const entry of customFonts.values()) if (entry.font) lend(entry.font, borrowed);
+  if (japaneseData) lend({ data: japaneseData }, borrowed, data.resolution);
+  if (japaneseFont) lend(japaneseFont, borrowed, data.resolution);
+  for (const font of new Set(Object.values(loadedFonts ?? {}))) lend(font, borrowed, data.resolution);
+  for (const entry of customFonts.values()) if (entry.font) lend(entry.font, borrowed, data.resolution);
   japaneseRevision += 1;
   customFontListeners.forEach((listener) => listener());
 }

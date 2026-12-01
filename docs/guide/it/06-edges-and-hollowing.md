@@ -92,11 +92,17 @@ I divisori seguono l’interno della scatola stessa, anche quando la scatola è 
 
 **{{ui:shell.insert}}:** {{ui:shell.insertHint}}
 
+**{{ui:shell.tray}}:** {{ui:shell.trayHint}} {{ui:shell.trayOnShelfHint}}
+
+**{{ui:shell.trayKnob}}:** {{ui:shell.trayDrawerHint}} {{ui:shell.trayKnobHint}}
+
 Con la parte superiore come unico lato aperto, {{ui:shell.shelf}} crea un bordo tutto intorno all'interno della parete su cui può appoggiare una piastra, per esempio un ripiano o un doppio fondo nella scatola ({{ui:shell.shelfWidth}}, all'inizio 1,5 mm, da 0,5 a 5 mm). {{ui:shell.shelfHeight}} si misura dall'interno del fondo fino alla faccia superiore del bordo (all'inizio 20 mm). Il bordo è spesso 2 mm e segue la forma dell'interno, angoli arrotondati e scatole rotonde compresi. Richiede pareti dritte e un corpo nettamente più alto dell'altezza del bordo; con {{ui:shell.stack}} attivo, il collare viene costruito intorno. Se non funziona, la finestra dello strumento ne spiega il motivo.
 
 {{ui:shell.shelfSlope}} fa scendere la faccia inferiore del bordo a 45° da un breve spigolo frontale diritto fino alla parete, così il bordo si stampa senza supporti. Alla parete scende allora della sua larghezza più 0,5 mm, mai meno di 2 mm, e richiede questo spazio sopra il fondo.
 
 {{ui:shell.shelfCount}} aggiunge altri bordi più su lungo la parete, fino a cinque, per esempio per i piani di un edificio da plastico ferroviario. Il più basso sta all'altezza indicata sopra, ogni bordo successivo {{ui:shell.shelfSpacing}} più in alto (40 mm all'inizio, da 10 a 200 mm) e più stretto di 1 mm di quello sotto. Così una lastra di pavimento tagliata per poggiare su un bordo inferiore entra dall'alto passando accanto a quelli superiori. Il bordo più stretto resta largo almeno 0,5 mm: con 1,5 mm ce ne stanno due, con 4,5 mm cinque. Ogni bordo deve stare almeno 1 mm sotto il margine.
+
+Anche una scatola aperta invece sul davanti riceve i bordi, come una libreria o una casa delle bambole: con un lato come unico lato aperto, oppure due lati opposti, e la parte superiore chiusa. I bordi corrono allora lungo le pareti rimaste e finiscono a filo del lato aperto, e le lastre si infilano in piano da lì. Così ogni bordo mantiene tutta la larghezza, e {{ui:shell.shelfCount}} arriva fino a 20. Ogni bordo deve stare almeno 1 mm sotto l'interno della parte superiore.
 
 ![Il risultato: un guscio con pareti spesse 3 mm e apertura superiore.](shot:hollow-result)
 

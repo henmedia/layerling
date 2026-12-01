@@ -471,6 +471,34 @@ function geometryIsSolid(runtime: ManifoldToplevel, geometry: THREE.BufferGeomet
   }
 }
 
+/** Whether no two of these outlines have boxes that meet: then none of them can overlap another. False for a box that is no number. */
+function outlinesStandApart(outlines: [number, number][][][]): boolean {
+  let numbers = true;
+  const boxes = outlines.map((rings) => {
+    let minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity;
+    for (const ring of rings) {
+      for (const [x, z] of ring) {
+        if (!Number.isFinite(x + z)) numbers = false;
+        if (x < minX) minX = x;
+        if (x > maxX) maxX = x;
+        if (z < minZ) minZ = z;
+        if (z > maxZ) maxZ = z;
+      }
+    }
+    return { minX, maxX, minZ, maxZ };
+  });
+  if (!numbers) return false;
+  boxes.sort((a, b) => a.minX - b.minX);
+  const gap = 1e-6;
+  for (let index = 0; index < boxes.length; index += 1) {
+    const box = boxes[index];
+    for (let next = index + 1; next < boxes.length && boxes[next].minX <= box.maxX + gap; next += 1) {
+      if (boxes[next].minZ <= box.maxZ + gap && box.minZ <= boxes[next].maxZ + gap) return false;
+    }
+  }
+  return true;
+}
+
 /**
  * The text as the union of its letters, extruded by the 2D kernel: one closed body whatever the font's outlines do. Some letters
  * are drawn by outlines that touch or cross themselves - the "#" of most fonts, the "f" of Rounded - and the plain mesh built
@@ -488,15 +516,17 @@ export function textJoinedGeometry(runtime: ManifoldToplevel, shape: WorkplaneSh
   try {
     const glyphs = textGlyphShapes(shape);
     if (!glyphs) return null;
-    const letters = glyphs.glyphs.map(({ glyph, map }) => {
+    const outlines = glyphs.glyphs.map(({ glyph, map }) => {
       const sampled = glyph.extractPoints(glyphs.curveSegments);
-      const rings = [sampled.shape, ...sampled.holes]
+      return [sampled.shape, ...sampled.holes]
         .map((ring) => ring.map((point) => map(point)))
         .map((ring) => ring.map((point) => [point.x, point.z] as [number, number]))
         .filter((ring) => ring.length >= 3);
-      return rings.length ? keep(new runtime.CrossSection(rings, "EvenOdd")) : null;
-    }).filter((letter): letter is CrossSection => Boolean(letter));
-    if (!letters.length) return null;
+    }).filter((rings) => rings.length > 0);
+    if (!outlines.length) return null;
+    // Outlines whose boxes stand apart share no area, which is all the union below would find out: most plain text, at every key.
+    if (onlyIfOverlapping && outlinesStandApart(outlines)) return null;
+    const letters = outlines.map((rings) => keep(new runtime.CrossSection(rings, "EvenOdd")));
     const joined = keep(runtime.CrossSection.union(letters));
     if (onlyIfOverlapping) {
       // Letters that only touch share an edge and no area; strokes that cross make the parts add up to more than the whole.

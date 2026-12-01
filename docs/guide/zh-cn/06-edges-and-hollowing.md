@@ -92,11 +92,17 @@ summary: 对指定的边做倒角或圆角，为盒子、杯子和壳体抽出�
 
 **{{ui:shell.insert}}:** {{ui:shell.insertHint}}
 
+**{{ui:shell.tray}}:** {{ui:shell.trayHint}} {{ui:shell.trayOnShelfHint}}
+
+**{{ui:shell.trayKnob}}:** {{ui:shell.trayDrawerHint}} {{ui:shell.trayKnobHint}}
+
 当顶部是唯一开口的一侧时，{{ui:shell.shelf}} 会沿壁的内侧一圈做出台阶，供一块板放置其上，例如盒内的搁板或夹层底板（{{ui:shell.shelfWidth}}，起始 1.5 mm，范围 0.5 至 5 mm）。{{ui:shell.shelfHeight}} 从底部内侧量到台阶上表面（起始 20 mm）。台阶厚 2 mm，随内侧形状走，圆角和圆形盒子也可以。它需要竖直的壁，以及明显高于台阶高度的实体；开启 {{ui:shell.stack}} 时，围口会围绕它建造。如果行不通，工具窗口会说明原因。
 
 {{ui:shell.shelfSlope}} 让台阶的底面从一段短而直的前缘以 45° 下降到壁面，台阶无需支撑即可打印。此时它在壁面处向下延伸其宽度加 0.5 mm，不少于 2 mm，底部上方需要留出这么多空间。
 
 {{ui:shell.shelfCount}} 沿墙往上再加台阶，最多五级，例如用于铁路模型建筑的各层楼板。最下面一级位于上面设置的高度，往上每级高出 {{ui:shell.shelfSpacing}}（起始 40 mm，10 到 200 mm），并比下面一级窄 1 mm。这样为下层台阶裁好的楼板也能从上方经过上层台阶放进去。最窄的台阶至少 0.5 mm 宽：1.5 mm 宽可放两级，4.5 mm 宽可放五级。每级台阶都必须比上沿低至少 1 mm。
+
+改为前面开口的盒子同样可以加台阶，就像书架或娃娃屋：只有一个侧面开口，或相对的两个侧面开口，顶部封闭。这时台阶沿着剩下的墙延伸，并与开口的一侧齐平，板从那里水平推入。因此每级台阶都保持完整宽度，{{ui:shell.shelfCount}} 最多可到 20。每级台阶都必须比顶部内侧低至少 1 mm。
 
 ![结果：壁厚 3 mm、顶部开口的壳体。](shot:hollow-result)
 

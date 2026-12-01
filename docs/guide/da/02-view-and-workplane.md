@@ -259,7 +259,7 @@ Er gitteret forsvundet, for eksempel fordi en farve blev sat til pladens farve, 
 
 ### Formstandarder
 
-Under {{ui:workspace.shapeDefaults}} vælger du en form med {{ui:workspace.shape}} og sætter, hvordan den starter, når du tilføjer den: dens bredde, længde og højde. {{ui:workspace.useAppDefaults}} fører formen tilbage til den, appen starter den med. Former med egne indstillinger viser dem under {{ui:workspace.shapeDetails}}. Værdierne gælder nye former, ikke dem der allerede er på pladen. {{ui:workspace.customLimit}} sætter en grænse af din egen for, hvor store håndtagene og egenskaberne må gøre den form; står feltet tomt, bliver de sædvanlige grænser ved.
+Under {{ui:workspace.shapeDefaults}} vælger du en form med {{ui:workspace.shape}} og sætter, hvordan den starter, når du tilføjer den: dens farve, bredde, længde og højde. Farven er den samme, som {{ui:inspector.saveDefaults}} gemmer i formens egenskaber. {{ui:workspace.useAppDefaults}} fører formen tilbage til den, appen starter den med. Former med egne indstillinger viser dem under {{ui:workspace.shapeDetails}}. Værdierne gælder nye former, ikke dem der allerede er på pladen. {{ui:workspace.customLimit}} sætter en grænse af din egen for, hvor store håndtagene og egenskaberne må gøre den form; står feltet tomt, bliver de sædvanlige grænser ved.
 
 ### Gemt historik
 

@@ -11,7 +11,14 @@ describe("a Gridfinity bin's divider grips in the viewport (Discussion #1799)", 
   it("are worked out for one selected shape while no transform or body drag runs", () => {
     expect(viewport).toMatch(/syncGridfinityDividersOverlay\(state, selectedIdsRef\.current\.length === 1 && !transformRef\.current && !dragRef\.current \?/);
     // With the divider being dragged, whose grip stays whatever the view.
-    expect(viewport).toMatch(/setGridfinityDividersOverlay, gridfinityDividerDragRef\.current\);/);
+    expect(viewport).toMatch(/setGridfinityDividersOverlay, gridfinityDividerDragRef\.current, moveArrows\);/);
+  });
+
+  it("keep the compartments' sizes clear of the move arrows TransformOverlay draws, and of no others (Discussion #1799)", () => {
+    expect(viewport).toMatch(/const moveArrows = gridfinitySizeLabelArrows\(transformOverlayRef\.current, workspaceRef\.current\.showSlideArrows, transformHandleModeRef\.current\);/);
+    expect(viewport).toMatch(/handleMode=\{transformHandleMode\}/);
+    // Arrows that come or go while the view stands still (Shift+Q, a touch mode) place the sizes again at once.
+    expect(viewport).toMatch(/if \(threeRef\.current\) threeRef\.current\.needsRender = true;\s*\}, \[transformHandleMode\]\);/);
   });
 
   it("show only where the move handles show and Hollow's grips do not, new for each bin", () => {

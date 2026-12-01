@@ -92,11 +92,17 @@ The dividers follow the box's own inside, also when the box stands turned on the
 
 **{{ui:shell.insert}}:** {{ui:shell.insertHint}}
 
+**{{ui:shell.tray}}:** {{ui:shell.trayHint}} {{ui:shell.trayOnShelfHint}}
+
+**{{ui:shell.trayKnob}}:** {{ui:shell.trayDrawerHint}} {{ui:shell.trayKnobHint}}
+
 With the top as the only open side, {{ui:shell.shelf}} lays a ledge all round the inside of the wall for a plate to rest on, for example a shelf or a false floor in the box ({{ui:shell.shelfWidth}}, 1.5 mm to begin with, 0.5 to 5 mm). {{ui:shell.shelfHeight}} is measured from the inside of the floor to the top of the ledge (20 mm to begin with). The ledge is 2 mm thick and follows the shape of the inside, rounded corners and round boxes included. It needs walls that go straight up and a body clearly taller than the height of the ledge; with {{ui:shell.stack}} switched on, the collar is built round it. If it does not work, the tool window says why.
 
 {{ui:shell.shelfSlope}} lets the underside of the ledge fall at 45° from a short straight front edge down to the wall, so the ledge prints without supports. It then reaches its width plus 0.5 mm down the wall, never less than 2 mm, and needs that much room above the floor.
 
 {{ui:shell.shelfCount}} lays more ledges up the wall, up to five, for the floors of a model railway building, say. The lowest lies at the height above, each further one {{ui:shell.shelfSpacing}} higher (40 mm to begin with, 10 to 200 mm) and 1 mm narrower than the one below it. So a floor plate cut to rest on a lower ledge still slides in from the top past the ones above. The narrowest ledge stays at least 0.5 mm wide: a 1.5 mm ledge leaves room for two, a 4.5 mm one for five. Every ledge must lie at least 1 mm below the rim.
+
+A box open at the front instead takes the ledges too, like a bookcase or a doll's house: with one side as the only open side, or two sides facing each other, and the top closed. The ledges then run along the walls that are left and end flush with the open side, and the plates slide in level from there. So every ledge keeps the full width, and {{ui:shell.shelfCount}} goes up to 20. Every ledge must lie at least 1 mm below the inside of the top.
 
 ![The result: a shell with a 3 mm wall, open at the top.](shot:hollow-result)
 

@@ -119,19 +119,32 @@ function outlineOf(profile: SketchProfile, mirror: boolean): SketchProfile {
 
 type Vec = { x: number; z: number };
 
-/** The point of a closed polyline nearest to `point`. */
-function nearestOnLoop(loop: readonly Vec[], point: Vec): { point: Vec; distance: number } {
-  let best = { point: loop[0], distance: Number.POSITIVE_INFINITY };
-  loop.forEach((start, index) => {
-    const end = loop[(index + 1) % loop.length];
+/**
+ * A squared distance above this is farther than `distance` for certain, whatever the last digits of either come to: such a
+ * side is passed over without measuring it. Infinity (pass nothing over) where the square would be too small to tell.
+ */
+const beyond = (distance: number) => (distance > 1e-100 ? distance * distance * (1 + 1e-9) : Number.POSITIVE_INFINITY);
+
+/** How far `point` is from a closed polyline, or `within` when the polyline is no nearer than that. */
+function distanceToLoop(loop: readonly Vec[], point: Vec, within: number) {
+  let best = within;
+  let limit = beyond(best);
+  for (let index = 0; index < loop.length; index += 1) {
+    const start = loop[index];
+    const end = loop[index + 1 === loop.length ? 0 : index + 1];
     const dx = end.x - start.x;
     const dz = end.z - start.z;
     const length = dx * dx + dz * dz;
     const along = length > 0 ? Math.max(0, Math.min(1, ((point.x - start.x) * dx + (point.z - start.z) * dz) / length)) : 0;
-    const candidate = { x: start.x + dx * along, z: start.z + dz * along };
-    const distance = Math.hypot(candidate.x - point.x, candidate.z - point.z);
-    if (distance < best.distance) best = { point: candidate, distance };
-  });
+    const x = start.x + dx * along - point.x;
+    const z = start.z + dz * along - point.z;
+    if (x * x + z * z > limit) continue;
+    const distance = Math.hypot(x, z);
+    if (distance < best) {
+      best = distance;
+      limit = beyond(best);
+    }
+  }
   return best;
 }
 
@@ -146,6 +159,43 @@ function nearestOnSides(loop: readonly Vec[], point: Vec): Array<{ point: Vec; d
     const candidate = { x: start.x + dx * along, z: start.z + dz * along };
     return { point: candidate, distance: Math.hypot(candidate.x - point.x, candidate.z - point.z) };
   }).sort((one, other) => one.distance - other.distance);
+}
+
+/**
+ * The first `tries` of `nearestOnSides` that are farther than `beyondDistance` from `point`, without sorting every side of
+ * the loop for them: the nearest so far are kept in order, a side as far as one already kept behind it, as the sort leaves
+ * them.
+ */
+function nearestSides(loop: readonly Vec[], point: Vec, tries: number, beyondDistance: number): Array<{ point: Vec; distance: number }> {
+  const kept: Array<{ point: Vec; distance: number }> = [];
+  let limit = Number.POSITIVE_INFINITY;
+  for (let index = 0; index < loop.length; index += 1) {
+    const start = loop[index];
+    const end = loop[index + 1 === loop.length ? 0 : index + 1];
+    const dx = end.x - start.x;
+    const dz = end.z - start.z;
+    const length = dx * dx + dz * dz;
+    const along = length > 0 ? Math.max(0, Math.min(1, ((point.x - start.x) * dx + (point.z - start.z) * dz) / length)) : 0;
+    const x = start.x + dx * along;
+    const z = start.z + dz * along;
+    const offX = x - point.x;
+    const offZ = z - point.z;
+    const square = offX * offX + offZ * offZ;
+    if (square > limit && square < Number.POSITIVE_INFINITY) continue;
+    const distance = Math.hypot(offX, offZ);
+    // A distance that is no number has no place in an order: the sort decides then, as it always did.
+    if (!(distance < Number.POSITIVE_INFINITY)) return nearestOnSides(loop, point).filter((target) => target.distance > beyondDistance).slice(0, tries);
+    if (!(distance > beyondDistance)) continue;
+    if (kept.length === tries) {
+      if (!(distance < kept[tries - 1].distance)) continue;
+      kept.pop();
+    }
+    let place = kept.length;
+    while (place > 0 && kept[place - 1].distance > distance) place -= 1;
+    kept.splice(place, 0, { point: { x, z }, distance });
+    if (kept.length === tries) limit = beyond(kept[tries - 1].distance);
+  }
+  return kept;
 }
 
 /** How many of the nearest sides of the outline round a piece are tried for a bar that runs clear of the other pieces. */
@@ -189,14 +239,109 @@ function segmentsCross(a: Vec, b: Vec, c: Vec, d: Vec) {
   return ((d1 > 1e-9 && d2 < -1e-9) || (d1 < -1e-9 && d2 > 1e-9)) && ((d3 > 1e-9 && d4 < -1e-9) || (d3 < -1e-9 && d4 > 1e-9));
 }
 
+/**
+ * The box round a closed polyline, and for a long one its sides sorted into the cells of a grid over that box: `starts` and
+ * `sides` list the sides whose own box reaches into each cell, row by row.
+ */
+type LoopBox = { minX: number; maxX: number; minZ: number; maxZ: number; cells: number; perX: number; perZ: number; starts: Int32Array | null; sides: Int32Array | null };
+
+/** From this many sides on a loop gets the grid; below, looking at every side is as fast. */
+const GRID_MIN_SIDES = 24;
+
+/** The box of each closed polyline asked about, found once: a loop is asked about for every place a bar is tried. */
+const loopBoxes = new WeakMap<readonly Vec[], LoopBox>();
+
+/** The cell a coordinate falls into, the ones outside the box into the first or the last; never smaller for a larger one. */
+const cellOf = (value: number, min: number, per: number, cells: number) => Math.max(0, Math.min(cells - 1, Math.floor((value - min) * per)));
+
+function loopBox(loop: readonly Vec[]): LoopBox {
+  let box = loopBoxes.get(loop);
+  if (!box) {
+    box = { minX: Number.POSITIVE_INFINITY, maxX: Number.NEGATIVE_INFINITY, minZ: Number.POSITIVE_INFINITY, maxZ: Number.NEGATIVE_INFINITY, cells: 0, perX: 0, perZ: 0, starts: null, sides: null };
+    let finite = true;
+    for (const point of loop) {
+      if (point.x < box.minX) box.minX = point.x;
+      if (point.x > box.maxX) box.maxX = point.x;
+      if (point.z < box.minZ) box.minZ = point.z;
+      if (point.z > box.maxZ) box.maxZ = point.z;
+      if (!Number.isFinite(point.x) || !Number.isFinite(point.z)) finite = false;
+    }
+    if (finite && loop.length >= GRID_MIN_SIDES) {
+      const cells = Math.min(64, Math.ceil(Math.sqrt(loop.length)));
+      box.cells = cells;
+      box.perX = box.maxX > box.minX ? cells / (box.maxX - box.minX) : 0;
+      box.perZ = box.maxZ > box.minZ ? cells / (box.maxZ - box.minZ) : 0;
+      const starts = new Int32Array(cells * cells + 1);
+      // Counted first, then filled in: each side goes into every cell its own box reaches into.
+      const eachCell = (visit: (cell: number, side: number) => void) => {
+        for (let side = 0; side < loop.length; side += 1) {
+          const start = loop[side];
+          const end = loop[side + 1 === loop.length ? 0 : side + 1];
+          const x0 = cellOf(Math.min(start.x, end.x), box!.minX, box!.perX, cells);
+          const x1 = cellOf(Math.max(start.x, end.x), box!.minX, box!.perX, cells);
+          const z0 = cellOf(Math.min(start.z, end.z), box!.minZ, box!.perZ, cells);
+          const z1 = cellOf(Math.max(start.z, end.z), box!.minZ, box!.perZ, cells);
+          for (let z = z0; z <= z1; z += 1) for (let x = x0; x <= x1; x += 1) visit(z * cells + x, side);
+        }
+      };
+      eachCell((cell) => { starts[cell + 1] += 1; });
+      for (let cell = 0; cell < cells * cells; cell += 1) starts[cell + 1] += starts[cell];
+      const sides = new Int32Array(starts[cells * cells]);
+      const next = starts.slice(0, cells * cells);
+      eachCell((cell, side) => { sides[next[cell]++] = side; });
+      box.starts = starts;
+      box.sides = sides;
+    }
+    loopBoxes.set(loop, box);
+  }
+  return box;
+}
+
+/**
+ * Up to this many mm across, a segment and a side whose boxes lie apart are told apart by the boxes alone: `segmentsCross`
+ * is then off by less than its own tolerance, so it cannot call them crossing. Anything wider is tested side by side.
+ */
+const BOX_TEST_SPAN = 500;
+
+/** Whether the segment a-b crosses the side start-end of a polyline farther than `keep` from both that side's ends. */
+function crossesSide(a: Vec, b: Vec, start: Vec, end: Vec, keep: number) {
+  if (!segmentsCross(a, b, start, end)) return false;
+  const near = (p: Vec) => Math.min(Math.hypot(start.x - p.x, start.z - p.z), Math.hypot(end.x - p.x, end.z - p.z)) <= keep;
+  return !near(a) && !near(b);
+}
+
 /** Whether the segment a-b crosses a closed polyline anywhere farther than `keep` from both its ends. */
-function crossesLoop(a: Vec, b: Vec, loop: readonly Vec[], keep: number) {
-  return loop.some((start, index) => {
-    const end = loop[(index + 1) % loop.length];
-    if (!segmentsCross(a, b, start, end)) return false;
-    const near = (p: Vec) => Math.min(Math.hypot(start.x - p.x, start.z - p.z), Math.hypot(end.x - p.x, end.z - p.z)) <= keep;
-    return !near(a) && !near(b);
-  });
+function crossesLoop(a: Vec, b: Vec, loop: readonly Vec[], keep: number, box = loopBox(loop)) {
+  const minX = Math.min(a.x, b.x);
+  const maxX = Math.max(a.x, b.x);
+  const minZ = Math.min(a.z, b.z);
+  const maxZ = Math.max(a.z, b.z);
+  if (!(Math.max(maxX, box.maxX) - Math.min(minX, box.minX) <= BOX_TEST_SPAN && Math.max(maxZ, box.maxZ) - Math.min(minZ, box.minZ) <= BOX_TEST_SPAN)) {
+    for (let index = 0; index < loop.length; index += 1) if (crossesSide(a, b, loop[index], loop[index + 1 === loop.length ? 0 : index + 1], keep)) return true;
+    return false;
+  }
+  if (maxX < box.minX || minX > box.maxX || maxZ < box.minZ || minZ > box.maxZ) return false;
+  // Only the sides in the cells the segment's box reaches into, where the loop has a grid: every other side's box lies apart.
+  const grid = box.starts && box.sides ? box : null;
+  const x0 = grid ? cellOf(minX, box.minX, box.perX, box.cells) : 0;
+  const x1 = grid ? cellOf(maxX, box.minX, box.perX, box.cells) : 0;
+  const z0 = grid ? cellOf(minZ, box.minZ, box.perZ, box.cells) : 0;
+  const z1 = grid ? cellOf(maxZ, box.minZ, box.perZ, box.cells) : 0;
+  for (let z = z0; z <= z1; z += 1) {
+    for (let x = x0; x <= x1; x += 1) {
+      const cell = z * box.cells + x;
+      const from = grid ? box.starts![cell] : 0;
+      const to = grid ? box.starts![cell + 1] : loop.length;
+      for (let at = from; at < to; at += 1) {
+        const index = grid ? box.sides![at] : at;
+        const start = loop[index];
+        const end = loop[index + 1 === loop.length ? 0 : index + 1];
+        if ((start.x < minX && end.x < minX) || (start.x > maxX && end.x > maxX) || (start.z < minZ && end.z < minZ) || (start.z > maxZ && end.z > maxZ)) continue;
+        if (crossesSide(a, b, start, end, keep)) return true;
+      }
+    }
+  }
+  return false;
 }
 
 type BridgePlace = { a: Vec; b: Vec; distance: number; along: number };
@@ -220,21 +365,22 @@ function bridgePlaces(from: readonly Vec[], to: readonly Vec[], count: number, w
   const places = densified(from, Math.max(perimeter / MAX_BRIDGE_PLACES, 0.5));
   const half = width / 2;
   const depth = Math.max(past / 2, 0.05);
+  const otherBoxes = others.map(loopBox);
   // The bar's middle and both its sides stay clear of the other loops, so it does not run across another piece's wall either.
   const clear = (a: Vec, b: Vec, distance: number) => {
     const side = { x: (-(b.z - a.z) / distance) * half, z: ((b.x - a.x) / distance) * half };
     return [0, 1, -1].every((sign) => {
       const start = { x: a.x + side.x * sign, z: a.z + side.z * sign };
       const end = { x: b.x + side.x * sign, z: b.z + side.z * sign };
-      return !others.some((loop) => crossesLoop(start, end, loop, 0));
+      return !others.some((loop, index) => crossesLoop(start, end, loop, 0, otherBoxes[index]));
     }) && !crossesLoop(a, b, from, width) && !crossesLoop(a, b, to, width);
   };
   let along = 0;
   const candidates: Array<BridgePlace & { clear: boolean }> = [];
   places.forEach((point, index) => {
     // The nearest point of `to` the bar can reach without crossing anything; the nearest of all when none can.
-    const targets = nearestOnSides(to, point).filter((target) => target.distance > 1e-6);
-    const reachable = targets.slice(0, BRIDGE_TARGET_TRIES).find((target) => clear(point, target.point, target.distance));
+    const targets = nearestSides(to, point, BRIDGE_TARGET_TRIES, 1e-6);
+    const reachable = targets.find((target) => clear(point, target.point, target.distance));
     const target = reachable ?? targets[0];
     if (target) candidates.push({ a: point, b: target.point, distance: target.distance, along, clear: Boolean(reachable) });
     const next = places[(index + 1) % places.length];
@@ -275,23 +421,33 @@ function bridgePlaces(from: readonly Vec[], to: readonly Vec[], count: number, w
   const good = middles(reachable.filter(stands));
   const pool = good.length ? good : reachable.length ? middles(reachable) : between ? [] : middles(candidates);
   if (!pool.length) return [];
-  const closest = Math.min(...pool.map((place) => place.distance));
+  // Loops rather than Math.min(...list): a spread of very many places would overflow the call stack.
+  const least = (list: readonly BridgePlace[]) => {
+    let result = Number.POSITIVE_INFINITY;
+    for (const place of list) result = Math.min(result, place.distance);
+    return result;
+  };
+  const closest = least(pool);
   const reach = Math.max(closest * 3, closest + 15);
   const gap = Math.max(perimeter / (2 * count), 3 * width);
   const apart = (one: BridgePlace, other: BridgePlace) => {
     const step = Math.abs(one.along - other.along);
     return Math.min(step, perimeter - step) >= gap;
   };
-  const spread = (place: BridgePlace, taken: readonly BridgePlace[]) => Math.min(...taken.map((other) => {
-    const step = Math.abs(place.along - other.along);
-    return Math.min(step, perimeter - step);
-  }));
+  const spread = (place: BridgePlace, taken: readonly BridgePlace[]) => {
+    let result = Number.POSITIVE_INFINITY;
+    for (const other of taken) {
+      const step = Math.abs(place.along - other.along);
+      result = Math.min(result, Math.min(step, perimeter - step));
+    }
+    return result;
+  };
   const chosen: BridgePlace[] = [];
   while (chosen.length < count) {
     const open = pool.filter((place) => place.distance <= reach && !chosen.includes(place) && chosen.every((taken) => apart(taken, place)));
     if (!open.length) break;
     // Of the places about as close as the closest one left, the one farthest round the loop from the bars already placed.
-    const nearest = Math.min(...open.map((place) => place.distance));
+    const nearest = least(open);
     const tied = open.filter((place) => place.distance <= nearest + Math.max(0.5, nearest * 0.1));
     chosen.push(chosen.length ? tied.reduce((best, place) => (spread(place, chosen) > spread(best, chosen) ? place : best)) : tied.reduce((best, place) => (place.distance < best.distance ? place : best)));
   }
@@ -316,7 +472,16 @@ export function cookieCutterBridges(outline: SketchProfile, wall: number, width:
   } catch {
     return null;
   }
-  const polyline = (path: OrderedCadSketchPath) => sampledPath(path);
+  // Each outline is sampled once: the one round several holes is asked for with every one of them.
+  const sampled = new Map<OrderedCadSketchPath, Vec[]>();
+  const polyline = (path: OrderedCadSketchPath) => {
+    let loop = sampled.get(path);
+    if (!loop) {
+      loop = sampledPath(path);
+      sampled.set(path, loop);
+    }
+    return loop;
+  };
   const holes = regions.flatMap((region, index) => region.holes.map((hole) => ({ hole: polyline(hole), outer: polyline(region.outer), region: index })));
   const pairs: Array<{ from: Vec[]; to: Vec[]; past: number }> = holes.map(({ hole, outer }) => ({ from: hole, to: outer, past: wall }));
   regions.forEach((region) => {
@@ -372,8 +537,11 @@ export function cookieCutterBridges(outline: SketchProfile, wall: number, width:
 
 /** How close two closed polylines that do not cross come to each other: the nearest corner of either to the other's sides. */
 function loopGap(one: readonly Vec[], other: readonly Vec[]) {
-  const nearest = (from: readonly Vec[], to: readonly Vec[]) => Math.min(...from.map((point) => nearestOnLoop(to, point).distance));
-  return Math.min(nearest(one, other), nearest(other, one));
+  // The gap so far goes along: a corner farther off than that cannot make it smaller, and is not measured to the end.
+  let gap = Number.POSITIVE_INFINITY;
+  for (const point of one) gap = distanceToLoop(other, point, gap);
+  for (const point of other) gap = distanceToLoop(one, point, gap);
+  return gap;
 }
 
 /** Whether two polylines are the same loop, sampled twice from one path. */
@@ -504,17 +672,23 @@ type OutlineLoop = { points: ReadonlyArray<{ u: number; v: number }>; closed: bo
  * in the middle. Open lines and specks are left out. The outlines come back closed, in the same u/v.
  */
 export function unitedFootprint(runtime: ManifoldToplevel, bodies: ReadonlyArray<readonly OutlineLoop[]>): OutlineLoop[] {
-  const sections = bodies
-    .map((loops) => loops.filter((loop) => loop.closed && loop.points.length >= 3).map((loop) => loop.points.map((point) => [point.u, point.v] as [number, number])))
-    .filter((polygons) => polygons.length)
-    .map((polygons) => new runtime.CrossSection(polygons, "EvenOdd"));
-  if (!sections.length) return [];
-  const united = runtime.CrossSection.union(sections);
+  const made: Array<{ delete(): void }> = [];
   try {
+    const sections = bodies
+      .map((loops) => loops.filter((loop) => loop.closed && loop.points.length >= 3).map((loop) => loop.points.map((point) => [point.u, point.v] as [number, number])))
+      .filter((polygons) => polygons.length)
+      .map((polygons) => {
+        const section = new runtime.CrossSection(polygons, "EvenOdd");
+        made.push(section);
+        return section;
+      });
+    if (!sections.length) return [];
+    const united = runtime.CrossSection.union(sections);
+    made.push(united);
     return united.toPolygons().map((polygon) => ({ points: polygon.map(([u, v]) => ({ u, v })), closed: true }));
   } finally {
-    united.delete();
-    sections.forEach((section) => section.delete());
+    // Whatever was made is freed here, also when a later section or the union fails.
+    new Set(made).forEach((item) => item.delete());
   }
 }
 

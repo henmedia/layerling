@@ -92,11 +92,17 @@ A válaszfalak magának a doboznak a belsejéhez igazodnak, akkor is, ha a doboz
 
 **{{ui:shell.insert}}:** {{ui:shell.insertHint}}
 
+**{{ui:shell.tray}}:** {{ui:shell.trayHint}} {{ui:shell.trayOnShelfHint}}
+
+**{{ui:shell.trayKnob}}:** {{ui:shell.trayDrawerHint}} {{ui:shell.trayKnobHint}}
+
 Ha a felső oldal az egyetlen nyitott oldal, a {{ui:shell.shelf}} a fal belső oldalán körbefutó peremet készít, amelyen egy lap nyugodhat, például egy polc vagy egy közbenső fenék a dobozban ({{ui:shell.shelfWidth}}, kezdetben 1,5 mm, 0,5-től 5 mm-ig). A {{ui:shell.shelfHeight}} a fenék belső oldalától a perem felső síkjáig értendő (kezdetben 20 mm). A perem 2 mm vastag, és követi a belső tér alakját, a lekerekített sarkokat és a kerek dobozokat is. Egyenes falakat és a perem magasságánál egyértelműen magasabb testet igényel; bekapcsolt {{ui:shell.stack}} mellett a gallér a perem köré épül. Ha nem megy, az eszközablak megmondja, miért.
 
 A {{ui:shell.shelfSlope}} hatására a perem alsó oldala egy rövid, egyenes elülső éltől 45°-ban ereszkedik a falig, így a perem támasz nélkül nyomtatható. A falnál ekkor a szélességénél 0,5 mm-rel lejjebb nyúlik, de legalább 2 mm-rel, és ennyi helyre van szüksége a fenék fölött.
 
 {{ui:shell.shelfCount}} további peremeket tesz feljebb a falon, legfeljebb ötöt, például egy terepasztal-épület emeleteihez. A legalsó a fenti magasságban van, minden további {{ui:shell.shelfSpacing}} értékkel feljebb (kezdetben 40 mm, 10–200 mm) és 1 mm-rel keskenyebb az alatta lévőnél. Így egy alsó peremre szabott födémlap felülről elfér a felsők mellett. A legkeskenyebb perem legalább 0,5 mm széles marad: 1,5 mm-es peremnél kettő, 4,5 mm-esnél öt fér el. Minden peremnek legalább 1 mm-rel a felső él alatt kell lennie.
+
+Az a doboz is kap peremeket, amely ehelyett elöl nyitott, mint egy könyvespolc vagy egy babaház: egyetlen nyitott oldala egy oldalfal, vagy két szemközti oldala nyitott, a teteje pedig zárt. A peremek ilyenkor a megmaradt falak mentén futnak, és a nyitott oldallal egy síkban érnek véget, a lapokat pedig onnan vízszintesen lehet betolni. Így minden perem megtartja a teljes szélességét, és a {{ui:shell.shelfCount}} 20-ig mehet. Minden peremnek legalább 1 mm-rel a tető belső oldala alatt kell lennie.
 
 ![Az eredmény: 3 mm falú héj, felül nyitva.](shot:hollow-result)
 

@@ -106,6 +106,8 @@ import type { BentTubeProfile, CustomSnapGrid, GearProfile, GearType, GridSize, 
 import { DEFAULT_LOFT } from "@/lib/loftGeometry";
 import { DEFAULT_GRIDFINITY_TRAY_SIZE, normalizeGridfinityType } from "@/lib/gridfinityGeometry";
 import { selectWholeValue } from "@/lib/numberField";
+import { normalizeHexColor } from "@/lib/coloredImport";
+import { SOLID_COLORS } from "@/lib/solidColors";
 import { capturePointer } from "@/lib/pointerCapture";
 import { DEFAULT_PULLEY_BELT_WIDTH, DEFAULT_PULLEY_BORE, DEFAULT_PULLEY_FLANGE, DEFAULT_PULLEY_FLANGE_RISE, DEFAULT_PULLEY_HUB_DIAMETER, DEFAULT_PULLEY_HUB_HEIGHT, DEFAULT_PULLEY_TEETH, MAX_PULLEY_BELT_WIDTH, MAX_PULLEY_FLANGE, MAX_PULLEY_FLANGE_RISE, MAX_PULLEY_HUB_HEIGHT, MAX_PULLEY_TEETH, MIN_PULLEY_BELT_WIDTH, MIN_PULLEY_FLANGE_RISE, MIN_PULLEY_TEETH } from "@/lib/pulleyGeometry";
 import { MAX_TEXT_LENGTH } from "@/lib/textLength";
@@ -719,6 +721,14 @@ export function WorkspaceSettingsModal({
     patchShapeCustomization(selectedShapeKind, field.key === "baseRadius" && selectedShapeKind === "cone"
       ? { baseRadius: nextValue, width: nextValue * 2 }
       : { [field.key]: nextValue });
+  };
+  // The app's own colour is not stored, so the kind goes on following it (as with "Save as default").
+  const setShapeDefaultColor = (rawColor: string) => {
+    const nextColor = normalizeHexColor(rawColor);
+    if (!nextColor) return;
+    patchShapeCustomization(selectedShapeKind, {
+      color: nextColor === normalizeHexColor(selectedShapeAsset.color) ? undefined : nextColor,
+    });
   };
   const setShapeSpecialText = (field: Extract<ShapeSpecialField, { type: "text" }>, rawValue: string) => {
     const nextValue = rawValue.slice(0, field.maxLength);
@@ -1745,6 +1755,15 @@ export function WorkspaceSettingsModal({
                         <span>{t("workspace.useAppDefaults")}</span>
                       </button>
                     </div>
+                    {/* The colour a new shape of this kind starts with: the same value "Save as default" keeps (#2280). */}
+                    <ColorSettingControl
+                      key={`${selectedShapeKind}-color`}
+                      label={t("inspector.color")}
+                      color={selectedShapeCustomization.color ?? selectedShapeAsset.color}
+                      defaultColor={selectedShapeAsset.color}
+                      presets={SOLID_COLORS}
+                      onChange={setShapeDefaultColor}
+                    />
                     <div className="workspace-shape-dimensions">
                       {selectedShapeDimensionKeys.map((key) => (
                         <label data-help={t("workspace.shapeDefaults")} key={`${selectedShapeKind}-${key}`}>

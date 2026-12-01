@@ -94,6 +94,12 @@ Ker 3D-pogled ni dovolj visok za en stolpec; v dveh noben gumb ne zdrsne pod spo
 
 Več: [Vrstica pogleda](chapter:pogled-in-delovna-ravnina#vrstica-pogleda)
 
+### Moja 3D-miška ni zaznana ali vrti v napačno smer. Kaj lahko naredim?
+
+V Chromu ali Edgeu odpri nastavitve, pod {{ui:workspace.controls}} klikni {{ui:workspace.spaceMouseConnect}} in izberi napravo; to je treba narediti le enkrat. Nekatere 3D-miške brskalnik najde tudi kot igralni krmilnik: layerling jo potem prevzame, takoj ko premakneš pokrovček, brez tega klika. Narobe obrnjeno smer obkljukaj pod gumbom; oba načina si kljukice zapomnita ločeno. Dodatnih gumbov miške program ne uporablja.
+
+Več: [Premikanje](chapter:pogled-in-delovna-ravnina#premikanje)
+
 ## Umetna inteligenca
 
 ### Kako najlažje nastavim umetno inteligenco?
@@ -260,6 +266,12 @@ Bodisi kateri od delov ni zaprt, kar sporočilo imenuje, bodisi se dva dela skor
 
 Več: [Združevanje v skupino](chapter:telesa-in-luknje#zdruzevanje-v-skupino)
 
+### Zakaj je pri združevanju v skupino izginil del?
+
+V skupini luknje izrežejo vsako polno telo v njej, ki se ga dotikajo. Del, ki sodi v luknjo, na primer puša v izvrtino, se prav tako izreže, če vse združiš v enem koraku. Skupino znova razdruži s [[Ctrl]]+[[Shift]]+[[G]], najprej združi telo z njegovimi luknjami, nato izberi to skupino skupaj z delom in združi še enkrat. Luknje prve skupine potem režejo samo to, kar je v njej.
+
+Več: [Združevanje v skupino](chapter:telesa-in-luknje#zdruzevanje-v-skupino)
+
 ### Kako spremenim en del znotraj skupine?
 
 Izberi skupino in pritisni [[E]] ali jo dvoklikni. Deli takrat ležijo ločeno in jih lahko spreminjaš; ko končaš, se skupina zgradi znova. Zaokrožitve in posnetja, ki so bila na celi skupini, se pri ponovni gradnji izgubijo.
@@ -283,6 +295,18 @@ Več: [Postavljanje in nastavljanje oblik](chapter:oblike#dodaj-obliko)
 Posebnega koraka za vlečenje obrisa navzgor ni. {{ui:sketch.extrude}} določi le, kaj bo nastalo iz obrisa, {{ui:sketch.finishSketch}} pa nato naredi 10 mm visoko telo. Izberi ga in v lastnostih spremeni {{ui:prop.height}}, kot pri vsaki drugi obliki.
 
 Več: [Iz tega narediti telo](chapter:skice#iz-tega-narediti-telo)
+
+### Kako naredim rob okoli imena, kot zamik v LightBurnu?
+
+Izberite besedilo in na vrhu njegovih nastavitev kliknite {{ui:nameTag.makeLayers}}: črke ostanejo zgoraj, pod njimi pa so širše plasti v svojih barvah. Nastavite, koliko vsaka plast sega čez črke, plasti odstranite z **–**, za podlago brez odprtin označite {{ui:nameTag.noHoles}} in po potrebi dodajte {{ui:nameTag.keyring}}. Pri drugih telesih {{ui:editor.tool.offset}} z označeno možnostjo {{ui:offset.sideways}} poveča samo obris, višina pa ostane.
+
+Več: [Plasti in napisi z imenom](chapter:besedilo#plasti-in-napisi-z-imenom)
+
+### Kako dobim enake razmike med deli?
+
+Izberi tri ali več delov, pritisni [[L]] ({{ui:editor.tool.align}}) in ob srednji piki na eni od črt klikni širšo piko s črtico na vsaki strani. Razmik med sosednjimi robovi je potem povsod enak, tudi če so deli različno veliki; prvi in zadnji ostaneta na mestu. Če je izbran tudi ploski kvader, na katerem stojijo, in je v tej smeri daljši od vseh, je enak tudi odmik od njegovih robov. Če želiš en del ponoviti z razmikom, ki ga vtipkaš, uporabi {{ui:editor.tool.array}}.
+
+Več: [Enaki razmiki](chapter:izbiranje-in-razporejanje#enaki-razmiki)
 
 ## Tiskanje in izvoz
 

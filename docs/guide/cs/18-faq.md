@@ -94,6 +94,12 @@ Protože 3D pohled není na jeden sloupec dost vysoký; ve dvou sloupcích žád
 
 Více: [Lišta pohledu](chapter:view-and-workplane#the-view-bar)
 
+### Moje 3D myš se nerozpozná nebo se otáčí obráceně. Co s tím?
+
+V Chrome nebo Edge otevřete nastavení, v {{ui:workspace.controls}} klikněte na {{ui:workspace.spaceMouseConnect}} a vyberte zařízení; stačí to udělat jednou. Některé 3D myši prohlížeč najde i jako herní ovladač: layerling si pak takovou myš převezme, jakmile pohnete hlavicí, i bez tohoto kliknutí. Obrácený směr zaškrtnete pod tlačítkem; oba způsoby si zaškrtnuté směry pamatují zvlášť. Přídavná tlačítka myši se nepoužívají.
+
+Více: [Pohyb ve scéně](chapter:view-and-workplane#moving-around)
+
 ## AI
 
 ### Jak AI nastavím nejsnáze?
@@ -260,6 +266,12 @@ Buď některý díl není uzavřený, a hlášení ho jmenuje, nebo se dva díly
 
 Více: [Sloučení](chapter:solids-and-holes#slouceni)
 
+### Proč při seskupení zmizel některý díl?
+
+Ve skupině otvory vyřezávají každé plné těleso v ní, kterého se dotýkají. Díl, který patří dovnitř otvoru, třeba pouzdro do díry, se vyřízne také, když seskupíte všechno najednou. Skupinu znovu rozeberte pomocí [[Ctrl]]+[[Shift]]+[[G]], nejprve seskupte těleso s jeho otvory, pak vyberte tuto skupinu spolu s dílem a seskupte znovu. Otvory první skupiny pak řežou jen to, co je v ní.
+
+Více: [Sloučení](chapter:solids-and-holes#slouceni)
+
 ### Jak změním jeden díl uvnitř sloučení?
 
 Vyberte sloučení a stiskněte [[E]], nebo na něj dvakrát klikněte. Díly pak leží samostatně a lze je upravovat; po dokončení se sloučení postaví znovu. Zaoblení a zkosení použitá na celé sloučení se při novém sestavení ztratí.
@@ -283,6 +295,18 @@ Více: [Vkládání a úpravy tvarů](chapter:shapes#pridani-tvaru)
 Samostatný krok pro vytažení obrysu nahoru neexistuje. {{ui:sketch.extrude}} jen určuje, co z obrysu bude, a {{ui:sketch.finishSketch}} pak vytvoří těleso vysoké 10 mm. Vyberte ho a ve vlastnostech změňte {{ui:prop.height}}, jako u každého jiného tvaru.
 
 Více: [Vytvoření tělesa](chapter:sketches#vytvoreni-telesa)
+
+### Jak udělám okraj kolem jména, jako odsazení v LightBurnu?
+
+Vyberte text a nahoře v jeho nastavení klikněte na {{ui:nameTag.makeLayers}}: písmena zůstanou nahoře a pod nimi budou širší vrstvy ve vlastních barvách. Nastavte, jak daleko má každá vrstva přesahovat písmena, vrstvy odeberte tlačítkem **–**, pro podklad bez otvorů zaškrtněte {{ui:nameTag.noHoles}} a podle potřeby přidejte {{ui:nameTag.keyring}}. U jiných těles {{ui:editor.tool.offset}} se zaškrtnutou volbou {{ui:offset.sideways}} zvětší jen obrys a výška zůstane.
+
+Více: [Vrstvy a jmenovky](chapter:text#vrstvy-a-jmenovky)
+
+### Jak udělám mezi díly stejné mezery?
+
+Vyberte tři nebo více dílů, stiskněte [[L]] ({{ui:editor.tool.align}}) a vedle prostřední tečky na některé čáře klikněte na širší tečku s čárkou po obou stranách. Mezera mezi sousedními hranami je pak všude stejná, i když jsou díly různě velké; první a poslední zůstanou na místě. Je-li vybraný i plochý kvádr, na kterém stojí, a ten je v tomto směru delší než všechny, je stejná i mezera k jeho okrajům. K opakování jednoho dílu se zadanou roztečí slouží {{ui:editor.tool.array}}.
+
+Více: [Stejné mezery](chapter:select-and-arrange#stejne-mezery)
 
 ## Tisk a export
 

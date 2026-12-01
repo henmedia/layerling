@@ -2,7 +2,7 @@ import { disposeManifold, shapeToManifoldSolid } from "@/lib/editorBooleans";
 import { getManifoldRuntime, type ManifoldSolid } from "@/lib/editorMeshCore";
 import { createLocalId } from "@/lib/localIds";
 import { splitShapeFromWorldPositions } from "@/lib/modelSplit";
-import { shellInsertForSolids, type ShellInsertError } from "@/lib/shellInsert";
+import { shellInsertForSolids, type ShellInsertError, type ShellInsertKnobKind } from "@/lib/shellInsert";
 import { canonicalizeShape, shapeDepth } from "@/lib/workplaneShapes";
 import type { WorkplaneShape } from "@/types/layerling";
 
@@ -12,9 +12,11 @@ export const SHELL_INSERT_SPACING = 10;
 /**
  * The loose insert (shellInsert.ts) for the box `smooth`, hollowed without its dividers, from `divided`, the same box
  * hollowed with them: a body of its own in the box's colour that remembers its box (`insertFor`), sitting in the box
- * where it goes. `shellInsertLaid` lays it in front of the box to print.
+ * where it goes. `shellInsertLaid` lays it in front of the box to print. With `plain` it is a tray without dividers,
+ * `height` high and lying `seat` above the floor (on a shelf ledge), and `divided` may be the box itself; `knob` puts a
+ * knob or a grip bar of `knobSize` on the wall it has in the open side of a box open there as well as at the top.
  */
-export async function shellInsertForShapes(divided: WorkplaneShape, smooth: WorkplaneShape, options: { play?: number; name: string; also?: WorkplaneShape; wall?: number; lidRoom?: number }): Promise<{ insert: WorkplaneShape; height: number; plate: number; play: number } | { error: ShellInsertError | "kernel" }> {
+export async function shellInsertForShapes(divided: WorkplaneShape, smooth: WorkplaneShape, options: { play?: number; name: string; also?: WorkplaneShape; wall?: number; lidRoom?: number; plain?: boolean; height?: number; seat?: number; knob?: ShellInsertKnobKind; knobSize?: number }): Promise<{ insert: WorkplaneShape; height: number; plate: number; play: number } | { error: ShellInsertError | "kernel" }> {
   const created: ManifoldSolid[] = [];
   try {
     const runtime = await getManifoldRuntime();
@@ -23,7 +25,7 @@ export async function shellInsertForShapes(divided: WorkplaneShape, smooth: Work
     // The box as it stands in the design, where a lid put posts for its magnets into its corners since.
     const also = options.also ? shapeToManifoldSolid(runtime, options.also, created) : null;
     if (!withWalls || !without) return { error: "kernel" };
-    const result = shellInsertForSolids(runtime, withWalls, without, { play: options.play, also, wall: options.wall, lidRoom: options.lidRoom });
+    const result = shellInsertForSolids(runtime, withWalls, without, { play: options.play, also, wall: options.wall, lidRoom: options.lidRoom, plain: options.plain, height: options.height, seat: options.seat, knob: options.knob, knobSize: options.knobSize });
     if ("error" in result) return result;
     created.push(result.insert);
     const mesh = result.insert.getMesh();

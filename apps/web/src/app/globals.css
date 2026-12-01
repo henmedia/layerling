@@ -821,6 +821,9 @@ button {
 .dashboard-shell {
   width: 100vw;
   height: 100vh;
+  /* The visible height (darkwingbreydin, forum 628399): 100vh on an iPad counts Safari's bars as page, so the end of the
+     scrolling page lay under them and the bin of the lowest design could not be reached in landscape. */
+  height: 100dvh;
   min-width: 320px;
   overflow: auto;
   background: #faf7f3;
@@ -960,6 +963,7 @@ button {
    the page six pixels too tall and put a scrollbar on content that fits. */
 .dashboard-layout {
   min-height: calc(100vh - var(--dashboard-topbar-height));
+  min-height: calc(100dvh - var(--dashboard-topbar-height));
 }
 
 .dashboard-main {
@@ -2828,6 +2832,101 @@ html[data-theme="dark"] .height-colours-swatch {
 .dashboard-rename-dialog input:focus {
   border-color: #b56614;
   box-shadow: 0 0 0 3px rgba(126, 72, 14, 0.14);
+}
+
+/* The description of a design (Discussion #2278): a few lines, so a box that grows downwards. */
+.dashboard-description-dialog {
+  width: min(560px, calc(100vw - 32px));
+}
+
+.dashboard-description-dialog textarea {
+  width: 100%;
+  min-height: 160px;
+  padding: 10px 12px;
+  color: #48331d;
+  background: #ffffff;
+  border: 1px solid #c1aa92;
+  border-radius: 6px;
+  font: inherit;
+  font-weight: 400;
+  line-height: 1.45;
+  resize: vertical;
+  outline: none;
+}
+
+.dashboard-description-dialog textarea:focus {
+  border-color: #b56614;
+  box-shadow: 0 0 0 3px rgba(126, 72, 14, 0.14);
+}
+
+/* The mark in front of the date on a card that has a description; hovering shows the text. */
+.project-card-description-mark {
+  display: inline-flex;
+  margin-right: 4px;
+  vertical-align: -1px;
+  color: #b56614;
+}
+
+.dashboard-description-hint {
+  margin: 6px 0 0;
+  color: #96816a;
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+/* The description beside its card, formatted. It sets its place and its greatest height itself. */
+.design-description-popover {
+  position: fixed;
+  z-index: 60;
+  box-sizing: border-box;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 10px 12px;
+  background: #ffffff;
+  border: 1px solid #dccdbe;
+  border-radius: 8px;
+  box-shadow: 0 10px 28px rgba(71, 52, 31, 0.22);
+  text-align: start;
+}
+
+/* One view for each block the empty lines cut the text into; inside one, a line typed is a line. */
+.design-description-popover .markdown-view {
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.design-description-popover .markdown-view + .markdown-view {
+  margin-top: 9px;
+}
+
+.design-description-popover .markdown-view :is(p, ul, ol, blockquote, pre, .markdown-table) {
+  margin-top: 2px;
+  margin-bottom: 2px;
+}
+
+.design-description-popover .markdown-view :is(h1, h2, h3, h4, h5, h6) {
+  margin: 4px 0 2px;
+  font-size: 14px;
+}
+
+.design-description-popover .markdown-view h1 {
+  font-size: 15px;
+}
+
+.design-description-popover .markdown-view :is(h1, h2, h3, h4, h5, h6, strong) {
+  font-weight: 700;
+}
+
+.design-description-popover .markdown-view a {
+  text-decoration: underline;
+}
+
+html[data-theme="dark"] .design-description-popover .markdown-view a {
+  color: #f3a452;
+}
+
+html[data-theme="dark"] .dashboard-description-hint {
+  color: #bfae96;
 }
 
 .project-empty {
@@ -13619,6 +13718,33 @@ html[data-theme="dark"] .shape-inspector .tag-side-switch {
   cursor: pointer;
 }
 
+/* The swatch of a tag layer is a button now: it opens the basic colours under its row (Discussion #2210). */
+button.name-tag-swatch {
+  padding: 0;
+  appearance: none;
+}
+
+button.name-tag-swatch:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+
+.name-tag-color-pick {
+  padding: 10px 10px 12px;
+  background: rgba(255, 255, 255, 0.98);
+  border: 1px solid #ebe1d0;
+  border-radius: 8px;
+}
+
+.name-tag-color-pick .custom-color {
+  grid-column: 1 / -1;
+}
+
+html[data-theme="dark"] .name-tag-color-pick {
+  background: rgba(48, 37, 25, 0.98);
+  border-color: #564534;
+}
+
 .name-tag-measure {
   width: 100%;
   height: 30px;
@@ -16284,6 +16410,7 @@ html[data-theme="dark"] .dashboard-select,
 html[data-theme="dark"] .dashboard-segmented,
 html[data-theme="dark"] .project-empty,
 html[data-theme="dark"] .project-card-menu,
+html[data-theme="dark"] .design-description-popover,
 html[data-theme="dark"] .dashboard-confirm-dialog {
   color: #eee4d4;
   background: #2d2217;
@@ -16533,6 +16660,7 @@ html[data-theme="dark"] .project-preview-loading {
 }
 
 html[data-theme="dark"] .dashboard-rename-dialog input,
+html[data-theme="dark"] .dashboard-description-dialog textarea,
 html[data-theme="dark"] .dashboard-confirm-cancel,
 html[data-theme="dark"] .dashboard-confirm-dialog header button {
   color: #f0e7d9;

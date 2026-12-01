@@ -92,11 +92,17 @@ Die Trennstege richten sich nach dem Inneren der Box selbst, auch wenn die Box g
 
 **{{ui:shell.insert}}:** {{ui:shell.insertHint}}
 
+**{{ui:shell.tray}}:** {{ui:shell.trayHint}} {{ui:shell.trayOnShelfHint}}
+
+**{{ui:shell.trayKnob}}:** {{ui:shell.trayDrawerHint}} {{ui:shell.trayKnobHint}}
+
 Ist oben die einzige offene Seite, legt {{ui:shell.shelf}} rundum an der Innenseite der Wand eine Auflage an, auf die eine Platte gelegt werden kann, zum Beispiel ein Regalboden oder ein Zwischenboden in der Box ({{ui:shell.shelfWidth}}, zu Beginn 1,5 mm, 0,5 bis 5 mm). {{ui:shell.shelfHeight}} wird von der Innenseite des Bodens bis zur Oberkante der Auflage gemessen (zu Beginn 20 mm). Die Auflage ist 2 mm dick und folgt der Form der Innenseite, abgerundete Ecken und runde Boxen eingeschlossen. Sie braucht Wände, die gerade nach oben gehen, und einen Körper, der deutlich höher ist als die Höhe der Auflage; ist {{ui:shell.stack}} eingeschaltet, wird der Kragen um sie herum gebaut. Geht es nicht, sagt das Werkzeugfenster, warum.
 
 {{ui:shell.shelfSlope}} lässt die Unterseite der Auflage von einer kurzen geraden Vorderkante im 45°-Winkel zur Wand abfallen, die Auflage druckt dann ohne Stützen. Sie reicht so an der Wand ihre Breite plus 0,5 mm nach unten, mindestens 2 mm, und braucht über dem Boden entsprechend Platz.
 
 {{ui:shell.shelfCount}} legt weitere Auflagen die Wand hinauf, bis zu fünf, etwa für die Stockwerke eines Modellbahn-Gebäudes. Die unterste liegt auf der Höhe oben, jede weitere {{ui:shell.shelfSpacing}} höher (anfangs 40 mm, 10 bis 200 mm) und 1 mm schmaler als die darunter. So passt eine Bodenplatte für eine untere Auflage von oben an den höheren vorbei. Die schmalste Auflage bleibt mindestens 0,5 mm breit: Bei 1,5 mm passen zwei, bei 4,5 mm fünf. Jede Auflage muss mindestens 1 mm unter dem Rand liegen.
+
+Auch eine Box, die stattdessen vorn offen ist, bekommt die Auflagen, wie ein Bücherregal oder ein Puppenhaus: mit einer Seite als einziger offener Seite oder mit zwei gegenüberliegenden Seiten, oben geschlossen. Die Auflagen laufen dann an den übrigen Wänden entlang und enden bündig mit der offenen Seite, und die Platten werden von dort waagerecht eingeschoben. Deshalb behält jede Auflage die volle Breite, und {{ui:shell.shelfCount}} geht bis 20. Jede Auflage muss mindestens 1 mm unter der Innenseite der Decke liegen.
 
 ![Das Ergebnis: eine Schale mit 3 mm Wand, oben offen.](shot:hollow-result)
 

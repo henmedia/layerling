@@ -80,8 +80,13 @@ export function overhangCover(shapes: readonly WorkplaneShape[]): OverhangCover 
 function coveringTree(part: CoveringPart) {
   if (!part.bvh) {
     const geometry = new THREE.BufferGeometry();
-    geometry.setAttribute("position", new THREE.BufferAttribute(Float32Array.from(part.vertices.flat()), 3));
-    geometry.setIndex(part.faces.flat());
+    // Filled in a loop: flat() made a list of every number first.
+    const positions = new Float32Array(part.vertices.length * 3);
+    part.vertices.forEach((vertex, index) => positions.set(vertex, index * 3));
+    const indices = new Uint32Array(part.faces.length * 3);
+    part.faces.forEach((face, index) => indices.set(face, index * 3));
+    geometry.setAttribute("position", new THREE.BufferAttribute(positions, 3));
+    geometry.setIndex(new THREE.BufferAttribute(indices, 1));
     part.bvh = new MeshBVH(geometry);
   }
   return part.bvh;

@@ -84,12 +84,74 @@ function boxOf(points: readonly P[]): Box {
 
 const boxesMeet = (a: Box, b: Box, margin = 0) => a.minX <= b.maxX + margin && b.minX <= a.maxX + margin && a.minY <= b.maxY + margin && b.minY <= a.maxY + margin;
 
-function inside(point: P, loop: Loop) {
+function insideAt(x: number, y: number, loop: Loop) {
   let result = false;
   for (let i = 0, j = loop.length - 1; i < loop.length; j = i, i += 1) {
-    const [xi, yi] = loop[i];
-    const [xj, yj] = loop[j];
-    if ((yi > point[1]) !== (yj > point[1]) && point[0] < ((xj - xi) * (point[1] - yi)) / (yj - yi) + xi) result = !result;
+    const a = loop[i];
+    const b = loop[j];
+    if ((a[1] > y) !== (b[1] > y) && x < ((b[0] - a[0]) * (y - a[1])) / (b[1] - a[1]) + a[0]) result = !result;
+  }
+  return result;
+}
+
+const inside = (point: P, loop: Loop) => insideAt(point[0], point[1], loop);
+
+/**
+ * A long loop's edges by height, in rows: a point is asked against the edges that reach into its own row only. Only
+ * an edge with one end above the point and one not counts in `insideAt`, and each of those is in the point's row, so
+ * the answer is the same.
+ */
+type Rows = { minY: number; maxY: number; step: number; count: number; start: Int32Array; edges: Int32Array };
+
+const rowAt = (y: number, minY: number, step: number, count: number) => Math.min(count - 1, Math.max(0, Math.floor((y - minY) / step)));
+
+function rowsOf(loop: Loop, box: Box): Rows | null {
+  const height = box.maxY - box.minY;
+  if (loop.length < 16 || !(height > 0) || !Number.isFinite(height)) return null;
+  const { minY, maxY } = box;
+  let count = loop.length >> 1;
+  let step: number;
+  let start: Int32Array;
+  for (;;) {
+    step = height / count;
+    if (!(step > 0)) return null;
+    // How many edges reach into each row; with long upright edges, fewer rows, so the lists stay short.
+    start = new Int32Array(count + 2);
+    let total = 0;
+    for (let i = 0, j = loop.length - 1; i < loop.length; j = i, i += 1) {
+      const ya = loop[i][1];
+      const yb = loop[j][1];
+      if (ya === yb) continue;
+      const from = rowAt(Math.min(ya, yb), minY, step, count);
+      const to = rowAt(Math.max(ya, yb), minY, step, count);
+      for (let row = from; row <= to; row += 1) start[row + 2] += 1;
+      total += to - from + 1;
+    }
+    if (count === 1 || total <= loop.length * 4 + 64) break;
+    count >>= 1;
+  }
+  for (let row = 2; row < start.length; row += 1) start[row] += start[row - 1];
+  const edges = new Int32Array(start[count + 1]);
+  for (let i = 0, j = loop.length - 1; i < loop.length; j = i, i += 1) {
+    const ya = loop[i][1];
+    const yb = loop[j][1];
+    if (ya === yb) continue;
+    const from = rowAt(Math.min(ya, yb), minY, step, count);
+    const to = rowAt(Math.max(ya, yb), minY, step, count);
+    for (let row = from; row <= to; row += 1) edges[start[row + 1]++] = i;
+  }
+  return { minY, maxY, step, count, start, edges };
+}
+
+function insideRows(x: number, y: number, loop: Loop, rows: Rows) {
+  if (!(y >= rows.minY && y <= rows.maxY)) return false;
+  const row = rowAt(y, rows.minY, rows.step, rows.count);
+  let result = false;
+  for (let k = rows.start[row], end = rows.start[row + 1]; k < end; k += 1) {
+    const i = rows.edges[k];
+    const a = loop[i];
+    const b = loop[i === 0 ? loop.length - 1 : i - 1];
+    if ((a[1] > y) !== (b[1] > y) && x < ((b[0] - a[0]) * (y - a[1])) / (b[1] - a[1]) + a[0]) result = !result;
   }
   return result;
 }
@@ -106,15 +168,34 @@ function liesIn(loop: Loop, other: Loop) {
   return samples.filter((point) => inside(point, other)).length * 2 > samples.length;
 }
 
-/** Where the ray from `origin` in direction `d` first meets one of the loops' edges: the distance and the loop; Infinity if it does not. */
-function rayHit(origin: P, d: P, loops: readonly number[], all: readonly Loop[]) {
+/**
+ * Where the ray from `origin` in direction `d` (of length 1) first meets one of the loops' edges: the distance and the
+ * loop; Infinity if it does not.
+ *
+ * An edge whose two ends lie clearly to the same side of the ray's line cannot be met, and so no edge of a loop whose
+ * box lies clearly to one side. "Clearly" is `slack`: an edge counts as met up to 1e-9 of its length past its ends, and
+ * the slack is several times that and the rounding together, so nothing the full sum below would find is skipped.
+ */
+function rayHit(origin: P, d: P, loops: readonly number[], outline: Outline) {
   let best = Infinity;
   let hit = -1;
+  const side = (x: number, y: number) => (x - origin[0]) * d[1] - (y - origin[1]) * d[0];
   for (const index of loops) {
-    const loop = all[index];
+    const loop = outline.loops[index];
+    const box = outline.boxes[index];
+    const slack = 1e-8 * (1 + Math.abs(origin[0]) + Math.abs(origin[1]) + Math.abs(box.minX) + Math.abs(box.maxX) + Math.abs(box.minY) + Math.abs(box.maxY));
+    const c0 = side(box.minX, box.minY);
+    const c1 = side(box.maxX, box.minY);
+    const c2 = side(box.maxX, box.maxY);
+    const c3 = side(box.minX, box.maxY);
+    if ((c0 > slack && c1 > slack && c2 > slack && c3 > slack) || (c0 < -slack && c1 < -slack && c2 < -slack && c3 < -slack)) continue;
+    let sideB = side(loop[0][0], loop[0][1]);
     for (let i = 0; i < loop.length; i += 1) {
       const a = loop[i];
-      const b = loop[(i + 1) % loop.length];
+      const b = loop[i + 1 < loop.length ? i + 1 : 0];
+      const sideA = sideB;
+      sideB = side(b[0], b[1]);
+      if ((sideA > slack && sideB > slack) || (sideA < -slack && sideB < -slack)) continue;
       const ex = b[0] - a[0];
       const ey = b[1] - a[1];
       const denom = d[0] * ey - d[1] * ex;
@@ -144,6 +225,7 @@ function segmentsCross(a: P, b: P, c: P, d: P) {
 type Outline = {
   loops: Loop[];
   boxes: Box[];
+  rows: Array<Rows | null>;
   depth: number[];
   parent: number[];
 };
@@ -157,18 +239,34 @@ function outlineOf(loops: readonly Loop[]): Outline {
   const depth = containers.map((list) => list.length);
   // The loop a loop sits directly in: of those round it, the smallest.
   const parent = containers.map((list) => (list.length ? list.reduce((best, j) => (areas[j] < areas[best] ? j : best)) : -1));
-  return { loops: usable, boxes, depth, parent };
+  return { loops: usable, boxes, rows: usable.map((loop, index) => rowsOf(loop, boxes[index])), depth, parent };
 }
 
 /** Whether a point is in material: inside an odd number of the loops. */
-function inMaterial(point: P, outline: Outline) {
+function inMaterial(x: number, y: number, outline: Outline) {
   let count = 0;
-  outline.loops.forEach((loop, index) => {
+  for (let index = 0; index < outline.loops.length; index += 1) {
     const box = outline.boxes[index];
-    if (point[0] < box.minX || point[0] > box.maxX || point[1] < box.minY || point[1] > box.maxY) return;
-    if (inside(point, loop)) count += 1;
-  });
+    if (x < box.minX || x > box.maxX || y < box.minY || y > box.maxY) continue;
+    const rows = outline.rows[index];
+    if (rows ? insideRows(x, y, outline.loops[index], rows) : insideAt(x, y, outline.loops[index])) count += 1;
+  }
   return count % 2 === 1;
+}
+
+/**
+ * Whether a point is in one of the bridges already placed. Outside a bridge's box it is not in it: no edge passes its
+ * height there, or all that do lie to one side of it (the pad is far more than the rounding of `insideAt`).
+ */
+function inPlaced(x: number, y: number, placed: readonly Rect[], placedBoxes: readonly Box[]) {
+  for (let k = 0; k < placed.length; k += 1) {
+    const box = placedBoxes[k];
+    if (y < box.minY || y >= box.maxY) continue;
+    const pad = 1e-9 * (1 + Math.abs(box.minX) + Math.abs(box.maxX));
+    if (x < box.minX - pad || x > box.maxX + pad) continue;
+    if (insideAt(x, y, placed[k])) return true;
+  }
+  return false;
 }
 
 type Bridge = { length: number; rect: Rect; target: number };
@@ -186,7 +284,7 @@ function rectsMeet(a: Rect, b: Rect) {
  * part to - or null if nothing is there to hold it to, or the bridge would touch any other outline or bridge, or run
  * so close beside an edge that the gap left between them is too narrow to cut.
  */
-function bridgeAt(outline: Outline, index: number, obstacles: readonly number[], angle: number, width: number, placed: readonly Rect[]): Bridge | null {
+function bridgeAt(outline: Outline, index: number, obstacles: readonly number[], angle: number, width: number, placed: readonly Rect[], placedBoxes: readonly Box[]): Bridge | null {
   const part = outline.loops[index];
   const d: P = [Math.cos(angle), Math.sin(angle)];
   const n: P = [-d[1], d[0]];
@@ -211,7 +309,7 @@ function bridgeAt(outline: Outline, index: number, obstacles: readonly number[],
   let target = -1;
   for (const offset of offsets) {
     const origin: P = [at[0] + n[0] * offset, at[1] + n[1] * offset];
-    const hit = rayHit(origin, d, obstacles, outline.loops);
+    const hit = rayHit(origin, d, obstacles, outline);
     if (!Number.isFinite(hit.distance)) return null;
     if (target >= 0 && hit.loop !== target) return null;
     target = hit.loop;
@@ -223,19 +321,22 @@ function bridgeAt(outline: Outline, index: number, obstacles: readonly number[],
   const behind: P = [-d[0], -d[1]];
   for (const offset of [offsets[0], offsets[offsets.length - 1]]) {
     const origin: P = [at[0] + n[0] * offset + d[0] * 1e-6, at[1] + n[1] * offset + d[1] * 1e-6];
-    const hit = rayHit(origin, behind, [index], outline.loops);
+    const hit = rayHit(origin, behind, [index], outline);
     if (Number.isFinite(hit.distance) && hit.distance < width * 2) recede = Math.max(recede, hit.distance - 1e-6);
   }
   const half = width / 2;
   const point = (along: number, across: number): [number, number] => [at[0] + d[0] * along + n[0] * across, at[1] + d[1] * along + n[1] * across];
-  const solid = (spot: P) => inMaterial(spot, outline) || placed.some((rect) => inside(spot, rect));
+  const solid = (x: number, y: number) => inMaterial(x, y, outline) || inPlaced(x, y, placed, placedBoxes);
   // Beside the bridge, along the middle of the gap, no edge nearer than a cut can be narrow: else the bridge would
   // leave a sliver there (a bridge down a channel only a little wider than itself).
   const from = Math.max(BRIDGE_SLIVER_ENDS, length * 0.25);
   const to = Math.min(length - BRIDGE_SLIVER_ENDS, length * 0.75);
   for (let along = from; along <= to + 1e-9; along += RAY_SPACING) {
-    for (const side of [-1, 1]) {
-      for (const clearance of SLIVER_PROBES) if (solid(point(along, side * (half + clearance)))) return null;
+    for (let side = -1; side <= 1; side += 2) {
+      for (const clearance of SLIVER_PROBES) {
+        const across = side * (half + clearance);
+        if (solid(at[0] + d[0] * along + n[0] * across, at[1] + d[1] * along + n[1] * across)) return null;
+      }
     }
   }
   // As far into the material at both ends as the outline lets it: a thin web beside the edge takes a shorter reach.
@@ -243,13 +344,13 @@ function bridgeAt(outline: Outline, index: number, obstacles: readonly number[],
     const back = recede + overlap;
     const forth = length + overlap;
     const rect: Rect = [point(-back, -half), point(forth, -half), point(forth, half), point(-back, half)];
-    if (rectFits(outline, index, target, rect, placed) && endsInMaterial(outline, point, forth - overlap / 2, -overlap / 2, width)) return { length, rect, target };
+    if (rectFits(outline, index, target, rect, placed, placedBoxes) && endsInMaterial(outline, point, forth - overlap / 2, -overlap / 2, width)) return { length, rect, target };
   }
   return null;
 }
 
 /** It may cross only the part's edge and the edge it holds the part to - no other outline or bridge, nor have one inside it. */
-function rectFits(outline: Outline, index: number, target: number, rect: Rect, placed: readonly Rect[]) {
+function rectFits(outline: Outline, index: number, target: number, rect: Rect, placed: readonly Rect[], placedBoxes: readonly Box[]) {
   const rectBox = boxOf(rect);
   for (let other = 0; other < outline.loops.length; other += 1) {
     if (other === index || other === target || !boxesMeet(outline.boxes[other], rectBox)) continue;
@@ -261,16 +362,18 @@ function rectFits(outline: Outline, index: number, target: number, rect: Rect, p
       for (let k = 0; k < 4; k += 1) if (segmentsCross(a, b, rect[k], rect[(k + 1) % 4])) return false;
     }
   }
-  return !placed.some((other) => boxesMeet(boxOf(other), rectBox) && rectsMeet(rect, other));
+  return !placed.some((other, k) => boxesMeet(placedBoxes[k], rectBox) && rectsMeet(rect, other));
 }
 
 /** Both ends lie in material: the far one in what it holds the part to (not in a hole of that), the near one in the part. */
 function endsInMaterial(outline: Outline, point: (along: number, across: number) => [number, number], far: number, near: number, width: number) {
   const samples = Math.max(2, Math.ceil(width / RAY_SPACING) + 1);
   for (let k = 0; k < samples; k += 1) {
-    if (!inMaterial(point(far, (k / (samples - 1) - 0.5) * width * 0.98), outline)) return false;
+    const [x, y] = point(far, (k / (samples - 1) - 0.5) * width * 0.98);
+    if (!inMaterial(x, y, outline)) return false;
   }
-  return inMaterial(point(near, 0), outline);
+  const [x, y] = point(near, 0);
+  return inMaterial(x, y, outline);
 }
 
 /** The directions square to the sides of a part at least as long as a bridge is wide, both ways; the longest sides first, a few dozen at most. */
@@ -302,6 +405,8 @@ export function stencilBridges(loops: readonly Loop[], options: StencilBridgeOpt
   const outline = outlineOf(loops);
   const { depth, parent } = outline;
   const rects: Rect[] = [];
+  // The boxes of `rects`, one for one.
+  const rectBoxes: Box[] = [];
   let unheld = 0;
   const steps = Math.round(360 / ANGLE_STEP);
   const holes = new Map<number, number[]>();
@@ -331,7 +436,7 @@ export function stencilBridges(loops: readonly Loop[], options: StencilBridgeOpt
       // enough to take a bridge (a slanting side lies between the steps); the turn whose bridges are shortest together wins.
       const turns = [...Array.from({ length: Math.ceil(steps / count) }, (_, step) => Math.PI / 2 + (step * ANGLE_STEP * Math.PI) / 180), ...squareToSides(outline.loops[index], width)];
       for (const base of turns) {
-        const found = Array.from({ length: count }, (_, k) => bridgeAt(outline, index, obstacles, base + k * spread, width, rects)).filter((bridge): bridge is Bridge => bridge !== null);
+        const found = Array.from({ length: count }, (_, k) => bridgeAt(outline, index, obstacles, base + k * spread, width, rects, rectBoxes)).filter((bridge): bridge is Bridge => bridge !== null);
         if (found.length === 0) continue;
         // A turn that leaves a bridge out counts as worse than any that has them all.
         const total = found.reduce((sum, bridge) => sum + bridge.length, 0) + (count - found.length) * 1e6;
@@ -340,6 +445,7 @@ export function stencilBridges(loops: readonly Loop[], options: StencilBridgeOpt
       }
       for (const bridge of best?.bridges ?? []) {
         rects.push(bridge.rect);
+        rectBoxes.push(boxOf(bridge.rect));
         join(index, bridge.target);
       }
     }
@@ -353,7 +459,7 @@ export function stencilBridges(loops: readonly Loop[], options: StencilBridgeOpt
         const obstacles = reachable.filter((loop) => loop !== index);
         const ways = [...Array.from({ length: steps }, (_, step) => Math.PI / 2 + (step * ANGLE_STEP * Math.PI) / 180), ...squareToSides(outline.loops[index], width)];
         for (const way of ways) {
-          const bridge = bridgeAt(outline, index, obstacles, way, width, rects);
+          const bridge = bridgeAt(outline, index, obstacles, way, width, rects, rectBoxes);
           if (bridge && root(bridge.target) !== root(index) && (!best || bridge.length < best.bridge.length)) best = { bridge, from: index };
         }
       }
@@ -362,6 +468,7 @@ export function stencilBridges(loops: readonly Loop[], options: StencilBridgeOpt
         break;
       }
       rects.push(best.bridge.rect);
+      rectBoxes.push(boxOf(best.bridge.rect));
       join(best.from, best.bridge.target);
     }
   }

@@ -94,6 +94,12 @@ Mert a 3D nézet nem elég magas egy oszlophoz; két oszlopban egyik gomb sem cs
 
 Bővebben: [A nézetsáv](chapter:view-and-workplane#the-view-bar)
 
+### A 3D egeremet nem ismeri fel, vagy fordítva forgat. Mit tehetek?
+
+Chrome-ban vagy Edge-ben nyisd meg a beállításokat, a(z) {{ui:workspace.controls}} alatt kattints a(z) {{ui:workspace.spaceMouseConnect}} gombra, és válaszd ki az eszközt; ezt csak egyszer kell megtenned. Egyes 3D-egereket a böngésző játékvezérlőként is megtalál: ilyenkor a layerling használatba veszi az egeret, amint megmozdítod a kupakot, kattintás nélkül. A fordítva működő irányt a gomb alatt jelöld be; a két mód külön jegyzi meg a bejelöléseket. Az egér további gombjait a program nem használja.
+
+Bővebben: [Mozgás a jelenetben](chapter:view-and-workplane#moving-around)
+
 ## MI
 
 ### Hogyan állíthatok be egy MI-t a legegyszerűbben?
@@ -260,6 +266,12 @@ Vagy valamelyik rész nem zárt, ezt az üzenet meg is nevezi, vagy két rész m
 
 Bővebben: [Csoportosítás](chapter:solids-and-holes#csoportositas)
 
+### Miért tűnt el egy alkatrész a csoportosításkor?
+
+Egy csoportban a furatok minden olyan tömör testet kivágnak a csoportból, amelyhez hozzáérnek. Az az alkatrész, amelynek egy furatban a helye, például egy persely egy lyukban, szintén kivágódik, ha mindent egy lépésben csoportosítasz. Bontsd fel a csoportot ezzel: [[Ctrl]]+[[Shift]]+[[G]], csoportosítsd először a testet a furataival, majd jelöld ki ezt a csoportot az alkatrésszel együtt, és csoportosíts újra. Az első csoport furatai ekkor csak azt vágják, ami benne van.
+
+Bővebben: [Csoportosítás](chapter:solids-and-holes#csoportositas)
+
 ### Hogyan módosíthatok egyetlen részt egy csoporton belül?
 
 Jelöld ki a csoportot, és nyomd meg az [[E]] billentyűt, vagy kattints rá duplán. A részek ekkor külön vannak, és módosíthatók; a befejezéskor a csoport újraépül. Az egész csoportra tett lekerekítések és letörések az újraépítéskor elvesznek.
@@ -283,6 +295,18 @@ Bővebben: [Alakzatok elhelyezése és beállítása](chapter:shapes#alakzat-hoz
 Nincs külön lépés a körvonal felhúzására. A {{ui:sketch.extrude}} csak azt adja meg, mi lesz a körvonalból, majd a {{ui:sketch.finishSketch}} 10 mm magas testet épít. Jelöld ki, és módosítsd a tulajdonságai között ezt: {{ui:prop.height}}, mint bármely más alakzatnál.
 
 Bővebben: [Test készítése belőle](chapter:sketches#test-keszitese-belole)
+
+### Hogyan készítek keretet egy név köré, mint az eltolás a LightBurnben?
+
+Jelöld ki a szöveget, és a beállításai tetején kattints erre: {{ui:nameTag.makeLayers}}. A betűk felül maradnak, alattuk szélesebb, saját színű rétegek lesznek. Állítsd be, mennyivel nyúljon túl egy-egy réteg a betűkön, a **–** gombbal vegyél el rétegeket, a nyílások nélküli alaphoz jelöld be ezt: {{ui:nameTag.noHoles}}, és ha kell, add hozzá ezt: {{ui:nameTag.keyring}}. Más testeknél a(z) {{ui:editor.tool.offset}} a(z) {{ui:offset.sideways}} bejelölésével csak a körvonalat növeli, a magasság marad.
+
+Bővebben: [Rétegek és névcímkék](chapter:text#retegek-es-nevcimkek)
+
+### Hogyan lesz egyforma hely az alkatrészeim között?
+
+Jelölj ki legalább három alkatrészt, nyomd meg az [[L]] billentyűt ({{ui:editor.tool.align}}), majd egy vonalon a középső pont mellett kattints a szélesebb pontra, amelynek mindkét oldalán vonalka van. Így a szomszédos élek között mindenhol ugyanakkora a hely, akkor is, ha az alkatrészek különböző méretűek; az első és az utolsó a helyén marad. Ha az alattuk lévő lapos hasáb is ki van jelölve, és abban az irányban mindegyiknél hosszabb, a széleitől mért köz is ugyanakkora. Ha egy alkatrészt beírt osztásközzel szeretnél ismételni, ezt használd: {{ui:editor.tool.array}}.
+
+Bővebben: [Egyenlő közök](chapter:select-and-arrange#egyenlo-koezoek)
 
 ## Nyomtatás és exportálás
 

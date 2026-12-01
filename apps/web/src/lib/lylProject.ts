@@ -3,7 +3,7 @@ import { normalizeFlushLayer } from "@/lib/flushLayers";
 import { customFontEntry, registerCustomFont } from "@/lib/textFonts";
 import { strFromU8, strToU8, unzip } from "fflate";
 import { boundedProjectZip, forgetDeflatedProjectEntries } from "@/lib/boundedProjectZip";
-import { editorHistoryEntry, hydrateEditorHistoryState, type EditorHistoryEntry } from "@/lib/editorHistory";
+import { editorHistoryEntry, forgetStringSignatures, hydrateEditorHistoryState, type EditorHistoryEntry } from "@/lib/editorHistory";
 import { normalizePlacementWorkplane, placementWorkplaneIsBase, type PlacementWorkplane } from "@/lib/placementWorkplane";
 import { importedShapeFromObj } from "@/lib/objImport";
 import { normalizeProjectAsset, sha256Hex } from "@/lib/projectAssets";
@@ -31,6 +31,7 @@ import { importedShapeFrom3mf } from "@/lib/threemfImport";
 import { normalizeSelectionSets, readSelectionSets, type SelectionSet } from "@/lib/selectionSets";
 import { normalizeDesignView, normalizeSavedViews, readDesignView, readSavedViews, type DesignView, type SavedDesignViews } from "@/lib/designView";
 import { normalizeDesignDrawingInfo, readDesignDrawingInfo, type DesignDrawingInfo } from "@/lib/drawingInfo";
+import { normalizeDesignDescription, readDesignDescription } from "@/lib/designDescription";
 import { normalizeSavedCornerRulers, readCornerRulers, type SavedCornerRuler } from "@/lib/cornerRulerStore";
 import { normalizeSavedTape, readTape, type SavedTape } from "@/lib/tapeStore";
 import { isSketchKeyring } from "@/lib/sketchKeyring";
@@ -78,7 +79,7 @@ export const LYL_FILE_TYPES_FORMAT_VERSION = 4;
 export const LYL_SETTING_PICTURES_FORMAT_VERSION = 5;
 export const LYL_NEWEST_READABLE_FORMAT_VERSION = LYL_SETTING_PICTURES_FORMAT_VERSION;
 export const LYL_OLDEST_READABLE_FORMAT_VERSION = 1;
-export const LYL_CREATED_WITH_VERSION = "1.184.0";
+export const LYL_CREATED_WITH_VERSION = "1.187.0";
 export const LYL_MEDIA_TYPE = "application/vnd.layerling.project+zip";
 
 export const LYL_LIMITS = {
@@ -232,6 +233,8 @@ export type LylProjectDocumentV1 = {
   metadata: {
     projectId?: string;
     projectName: string;
+    /** A few lines about the design, shown on its card (Discussion #2278); older readers pass over it. */
+    description?: string;
     units: string;
     createdAt: string;
     modifiedAt: string;
@@ -287,6 +290,8 @@ export type LylProjectDocumentV1 = {
 export type LylProjectExportInput = {
   projectId?: string | null;
   projectName: string;
+  /** The design's description (Discussion #2278); when left out, the one the browser keeps for this design goes in. */
+  description?: string | null;
   createdAt: number;
   modifiedAt: number;
   shapes: WorkplaneShape[];
@@ -321,6 +326,8 @@ export type LylProjectExportInput = {
 export type LylRestoredProject = {
   sourceProjectId?: string;
   projectName: string;
+  /** The design's description, when the file has one (Discussion #2278). */
+  description?: string;
   createdAt: number;
   modifiedAt: number;
   shapes: WorkplaneShape[];
@@ -666,6 +673,8 @@ export function forgetProjectPackingCaches() {
   encodedTextPayloads.clear();
   encodedTextChars = 0;
   forgetDeflatedProjectEntries();
+  // The history keeps the texts of exact bodies too, for their fingerprints.
+  forgetStringSignatures();
 }
 
 const STATES_PLACEHOLDER = "@@layerling-states-placeholder-7f3a1c@@";
@@ -1187,14 +1196,24 @@ function unzipProjectJson(bytes: Uint8Array) {
   });
 }
 
-function packagedLylProjectName(projectJson: Uint8Array | null) {
+function packagedLylMetadata(projectJson: Uint8Array | null): { projectName?: unknown; description?: unknown } | null {
   if (!projectJson) return null;
   try {
-    const name = (JSON.parse(strFromU8(projectJson)) as { metadata?: { projectName?: unknown } } | null)?.metadata?.projectName;
-    return typeof name === "string" ? name : null;
+    const metadata = (JSON.parse(strFromU8(projectJson)) as { metadata?: unknown } | null)?.metadata;
+    return metadata && typeof metadata === "object" ? metadata as { projectName?: unknown; description?: unknown } : null;
   } catch {
     return null;
   }
+}
+
+/**
+ * What a card of the start page says that lies inside a packaged design: its name and its description. Only
+ * project.json is read. Null for anything that is not such a package.
+ */
+export async function readLylCardText(input: ArrayBuffer | Uint8Array): Promise<{ projectName: string; description: string } | null> {
+  const metadata = packagedLylMetadata(await unzipProjectJson(projectInputBytes(input)));
+  if (!metadata || typeof metadata.projectName !== "string" || !metadata.projectName.trim()) return null;
+  return { projectName: metadata.projectName, description: normalizeDesignDescription(metadata.description) };
 }
 
 export async function exportLylProject(input: LylProjectExportInput) {
@@ -1287,6 +1306,7 @@ export async function exportLylProject(input: LylProjectExportInput) {
   const savedViews = normalizeSavedViews(input.savedViews === undefined ? readSavedViews(input.projectId) : input.savedViews);
   const selectionSets = normalizeSelectionSets(input.selectionSets === undefined ? readSelectionSets(input.projectId) : input.selectionSets);
   const drawingInfo = normalizeDesignDrawingInfo(input.drawingInfo === undefined ? readDesignDrawingInfo(input.projectId) : input.drawingInfo);
+  const description = normalizeDesignDescription(input.description === undefined ? readDesignDescription(input.projectId) : input.description);
   const cornerRulers = normalizeSavedCornerRulers(input.cornerRulers === undefined ? readCornerRulers(input.projectId) : input.cornerRulers);
   const tapeMeasurements = normalizeSavedTape(input.tapeMeasurements === undefined ? readTape(input.projectId) : input.tapeMeasurements);
   const selectedWorkplaneId = placementWorkplaneIsBase(placementWorkplane) ? "workplane-base" : "workplane-active";
@@ -1304,6 +1324,7 @@ export async function exportLylProject(input: LylProjectExportInput) {
     metadata: {
       ...(input.projectId ? { projectId: input.projectId } : {}),
       projectName: input.projectName.trim() || "layerling design",
+      ...(description ? { description } : {}),
       units: normalizeWorkspaceSettings(input.workspace).units,
       createdAt: safeIsoTimestamp(input.createdAt, now),
       modifiedAt: safeIsoTimestamp(input.modifiedAt, now),
@@ -1444,6 +1465,7 @@ function validateSketchProfile(value: unknown, label: string) {
     if (point.locked !== undefined && typeof point.locked !== "boolean") throw new Error(`${label}.points[${index}].locked must be true or false`);
   });
   const segmentIds = new Set<string>();
+  const dangling = new Set<unknown>();
   profile.segments.forEach((rawSegment, index) => {
     const segment = objectRecord(rawSegment, `${label}.segments[${index}]`);
     const id = stringValue(segment.id, `${label}.segments[${index}].id`);
@@ -1451,9 +1473,12 @@ function validateSketchProfile(value: unknown, label: string) {
     segmentIds.add(id);
     const startId = stringValue(segment.startId, `${label}.segments[${index}].startId`);
     const endId = stringValue(segment.endId, `${label}.segments[${index}].endId`);
-    if (!pointIds.has(startId) || !pointIds.has(endId)) throw new Error(`${label} contains a segment with a missing point reference`);
+    if (!pointIds.has(startId) || !pointIds.has(endId)) dangling.add(rawSegment);
     if (segment.construction !== undefined && typeof segment.construction !== "boolean") throw new Error(`${label}.segments[${index}].construction must be true or false`);
   });
+  // A line that ends at a point the sketch does not have (#2259: the editor once saved such lines)
+  // never drew anything. It is left out here, so the project opens instead of being refused whole.
+  if (dangling.size) profile.segments = profile.segments.filter((segment) => !dangling.has(segment));
   if (profile.silhouette !== undefined && typeof profile.silhouette !== "boolean") throw new Error(`${label}.silhouette must be true or false`);
   if (profile.flush !== undefined && !normalizeFlushLayer(profile.flush)) throw new Error(`${label}.flush must be { depth, height } above 0 and, if it has one, a pocket { grow, join, silhouette }`);
   // Text on an icon tag's back, and the part that fills it.
@@ -2814,6 +2839,7 @@ async function restoreV1(document: LylProjectDocumentV1, assetById: Map<string, 
   return {
     sourceProjectId: document.metadata.projectId,
     projectName: document.metadata.projectName,
+    ...(normalizeDesignDescription(document.metadata.description) ? { description: normalizeDesignDescription(document.metadata.description) } : {}),
     createdAt: parseIsoTimestamp(document.metadata.createdAt, "metadata.createdAt"),
     modifiedAt: parseIsoTimestamp(document.metadata.modifiedAt, "metadata.modifiedAt"),
     shapes: hydrated.entries[hydrated.index]?.shapes ?? shapes,
@@ -3019,20 +3045,28 @@ export async function inspectLylProjectPackage(input: ArrayBuffer | Uint8Array):
 /**
  * The package with another design name inside. Renaming a design on the start page changes its card only; the
  * saved package keeps the old name until the design is changed again, so whatever hands the package on writes the
- * card's name in first (#689). Everything else stays as it was; a package that already has the name comes back as is.
+ * card's name in first (#689). The description written on the start page goes in the same way, when it is given
+ * (Discussion #2278). Everything else stays as it was; a package that already has both comes back as is.
  */
-export async function withLylProjectName(input: ArrayBuffer | Uint8Array, projectName: string): Promise<Uint8Array> {
+export async function withLylProjectName(input: ArrayBuffer | Uint8Array, projectName: string, description?: string): Promise<Uint8Array> {
   const bytes = projectInputBytes(input);
   const name = projectName.trim();
+  const text = description === undefined ? undefined : normalizeDesignDescription(description);
   const prefix = strFromU8(bytes.subarray(0, Math.min(bytes.length, 64))).trimStart();
   if (!name || prefix.startsWith("{")) return bytes;
-  // Only project.json is read to compare the name: unpacking and checking every mesh of every design
-  // made backing up many large designs slow (#991). The whole package is opened only to rename it.
-  if (packagedLylProjectName(await unzipProjectJson(bytes)) === name) return bytes;
+  const matches = (metadata: { projectName?: unknown; description?: unknown } | null | undefined) =>
+    metadata?.projectName === name && (text === undefined || normalizeDesignDescription(metadata?.description) === text);
+  // Only project.json is read to compare: unpacking and checking every mesh of every design
+  // made backing up many large designs slow (#991). The whole package is opened only to change it.
+  if (matches(packagedLylMetadata(await unzipProjectJson(bytes)))) return bytes;
   const { files, validated } = await readPackagedLyl(bytes);
-  if (validated.document.metadata.projectName === name) return bytes;
-  const raw = JSON.parse(strFromU8(files["project.json"])) as { metadata: { projectName: string } };
+  if (matches(validated.document.metadata)) return bytes;
+  const raw = JSON.parse(strFromU8(files["project.json"])) as { metadata: { projectName: string; description?: string } };
   raw.metadata.projectName = name;
+  if (text !== undefined) {
+    if (text) raw.metadata.description = text;
+    else delete raw.metadata.description;
+  }
   files["project.json"] = strToU8(JSON.stringify(raw));
   return zipAsync(Object.fromEntries(Object.entries(files).sort(([a], [b]) => a.localeCompare(b))), 1);
 }

@@ -94,6 +94,12 @@ Parce que la vue 3D n'est pas assez haute pour une seule colonne ; sur deux, auc
 
 Pour en savoir plus : [La barre de vue](chapter:view-and-workplane#the-view-bar)
 
+### Ma souris 3D n'est pas reconnue ou tourne à l'envers. Que faire ?
+
+Dans Chrome ou Edge, ouvrez les réglages, cliquez sous {{ui:workspace.controls}} sur {{ui:workspace.spaceMouseConnect}} et choisissez l'appareil ; il ne faut le faire qu'une fois. Certaines souris 3D sont aussi reconnues par le navigateur comme une manette de jeu : layerling l'utilise alors dès que vous bougez le capuchon, sans ce clic. Une direction à l'envers se coche sous le bouton ; chacune des deux méthodes garde ses cases à part. Les boutons supplémentaires de la souris ne sont pas utilisés.
+
+Pour en savoir plus : [Se déplacer](chapter:view-and-workplane#moving-around)
+
 ## IA
 
 ### Quelle est la façon la plus simple de mettre en place une IA ?
@@ -260,6 +266,12 @@ Soit une pièce n'est pas fermée, et le message la nomme, soit deux pièces se 
 
 Pour en savoir plus : [Regroupement](chapter:solids-and-holes#grouping)
 
+### Pourquoi une pièce a-t-elle disparu quand j’ai groupé ?
+
+Dans un groupe, les trous découpent tous les solides du groupe qu’ils touchent. Une pièce qui doit se loger dans un trou, par exemple une bague dans un perçage, est elle aussi découpée si vous groupez tout en une seule fois. Dissociez le groupe avec [[Ctrl]]+[[Shift]]+[[G]], groupez d’abord le corps avec ses trous, puis sélectionnez ce groupe avec la pièce et groupez à nouveau. Les trous du premier groupe ne découpent alors que ce qu’il contient.
+
+Pour en savoir plus : [Regroupement](chapter:solids-and-holes#grouping)
+
 ### Comment modifier une pièce à l'intérieur d'un groupe ?
 
 Sélectionnez le groupe et appuyez sur [[E]], ou double-cliquez dessus. Les pièces sont alors séparées et peuvent être modifiées ; quand vous terminez, le groupe est reconstruit. Les congés et chanfreins qui avaient été appliqués au groupe entier sont perdus lors de sa reconstruction.
@@ -283,6 +295,18 @@ Pour en savoir plus : [Placer et ajuster les formes](chapter:shapes#ajouter-une-
 Il n'y a pas d'étape à part pour tirer le contour vers le haut. {{ui:sketch.extrude}} indique seulement ce que devient le contour, puis {{ui:sketch.finishSketch}} crée le corps avec 10 mm de hauteur. Sélectionnez-le et changez {{ui:prop.height}} dans ses propriétés, comme pour toute autre forme.
 
 Pour en savoir plus : [En faire un corps](chapter:sketches#en-faire-un-corps)
+
+### Comment obtenir une bordure autour d’un nom, comme un décalage dans LightBurn ?
+
+Sélectionnez le texte et cliquez sur {{ui:nameTag.makeLayers}} en haut de ses réglages : les lettres restent au-dessus et des calques plus larges, chacun de sa couleur, se placent en dessous. Réglez de combien chaque calque dépasse des lettres, retirez des calques avec **–**, cochez {{ui:nameTag.noHoles}} pour un fond sans ouvertures et ajoutez {{ui:nameTag.keyring}} au besoin. Pour les autres corps, {{ui:editor.tool.offset}} avec {{ui:offset.sideways}} coché n’agrandit que le contour et garde la hauteur.
+
+Pour en savoir plus : [Calques et balises de nom](chapter:text#calques-et-balises-de-nom)
+
+### Comment obtenir le même espace entre mes pièces ?
+
+Sélectionnez au moins trois pièces, appuyez sur [[L]] ({{ui:editor.tool.align}}) et cliquez, à côté du point central d’une ligne, sur le point plus large avec un trait de chaque côté. L’espace entre les bords voisins est alors le même partout, même si les pièces n’ont pas la même taille ; la première et la dernière restent en place. Si le pavé plat qui les porte est aussi sélectionné et qu’il est plus long qu’elles toutes dans cette direction, l’écart avec ses bords est le même. Pour répéter une pièce avec un espacement que vous saisissez, utilisez {{ui:editor.tool.array}}.
+
+Pour en savoir plus : [Espacement égal](chapter:select-and-arrange#espacement-egal)
 
 ## Impression et export
 

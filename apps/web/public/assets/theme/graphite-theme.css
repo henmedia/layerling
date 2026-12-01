@@ -1013,6 +1013,44 @@ html[data-theme="dark"]:where([data-palette="graphite"]) .height-colours-swatch 
   box-shadow: 0 0 0 3px rgba(126, 72, 14, 0.14);
 }
 
+:where(html[data-theme="dark"][data-palette="graphite"]) .dashboard-description-dialog textarea {
+  color: #363636;
+  background: #ffffff;
+  border: 1px solid #aaaaaa;
+  outline: none;
+}
+
+:where(html[data-theme="dark"][data-palette="graphite"]) .dashboard-description-dialog textarea:focus {
+  border-color: #b56614;
+  box-shadow: 0 0 0 3px rgba(126, 72, 14, 0.14);
+}
+
+:where(html[data-theme="dark"][data-palette="graphite"]) .project-card-description-mark {
+  color: #b56614;
+}
+
+:where(html[data-theme="dark"][data-palette="graphite"]) .dashboard-description-hint {
+  color: #717171;
+}
+
+:where(html[data-theme="dark"][data-palette="graphite"]) .design-description-popover {
+  background: #ffffff;
+  border: 1px solid #cdcdcd;
+  box-shadow: 0 10px 28px rgba(55, 55, 55, 0.22);
+}
+
+:where(html[data-theme="dark"][data-palette="graphite"]) .design-description-popover .markdown-view a {
+  text-decoration: underline;
+}
+
+html[data-theme="dark"]:where([data-palette="graphite"]) .design-description-popover .markdown-view a {
+  color: #f3a452;
+}
+
+html[data-theme="dark"]:where([data-palette="graphite"]) .dashboard-description-hint {
+  color: #ababab;
+}
+
 :where(html[data-theme="dark"][data-palette="graphite"]) .project-empty {
   color: #717171;
   background: #ffffff;
@@ -5684,6 +5722,16 @@ html[data-theme="dark"]:where([data-palette="graphite"]) .shape-inspector .tag-s
   box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.55);
 }
 
+:where(html[data-theme="dark"][data-palette="graphite"]) .name-tag-color-pick {
+  background: rgba(255, 255, 255, 0.98);
+  border: 1px solid #dedede;
+}
+
+html[data-theme="dark"]:where([data-palette="graphite"]) .name-tag-color-pick {
+  background: rgba(42, 42, 42, 0.98);
+  border-color: #474747;
+}
+
 :where(html[data-theme="dark"][data-palette="graphite"]) .name-tag-measure {
   color: #575757;
   background: #fff;
@@ -6800,6 +6848,7 @@ html[data-theme="dark"]:where([data-palette="graphite"]) .dashboard-select,
 html[data-theme="dark"]:where([data-palette="graphite"]) .dashboard-segmented,
 html[data-theme="dark"]:where([data-palette="graphite"]) .project-empty,
 html[data-theme="dark"]:where([data-palette="graphite"]) .project-card-menu,
+html[data-theme="dark"]:where([data-palette="graphite"]) .design-description-popover,
 html[data-theme="dark"]:where([data-palette="graphite"]) .dashboard-confirm-dialog {
   color: #e1e1e1;
   background: #282828;
@@ -7049,6 +7098,7 @@ html[data-theme="dark"]:where([data-palette="graphite"]) .project-preview-loadin
 }
 
 html[data-theme="dark"]:where([data-palette="graphite"]) .dashboard-rename-dialog input,
+html[data-theme="dark"]:where([data-palette="graphite"]) .dashboard-description-dialog textarea,
 html[data-theme="dark"]:where([data-palette="graphite"]) .dashboard-confirm-cancel,
 html[data-theme="dark"]:where([data-palette="graphite"]) .dashboard-confirm-dialog header button {
   color: #e4e4e4;

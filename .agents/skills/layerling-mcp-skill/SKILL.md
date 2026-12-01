@@ -134,11 +134,11 @@ Changing and placing
 Combining and cutting
 - `group_objects`, `ungroup_objects`, `boolean_cut`, `intersect_objects`, `hull_objects`, `bundle_objects` (hold together without merging).
 - `open_group` / `close_group`, `add_to_group` / `take_out_of_group`.
-- `separate_parts`, `split_objects` (cut in two with a plane, with dowels, plugs or a dovetail, or with `pieces` into up to 10 pieces of the same length), `split_bolt` (a printed screw split for printing), `cut_out` (one solid out of another so they fit), `punch` (an outline through another body), `offset_object`.
+- `separate_parts`, `split_objects` (cut in two with a plane, with dowels, plugs or a dovetail, or with `pieces` into up to 10 pieces of the same length), `split_bolt` (a printed screw split for printing), `cut_out` (one solid out of another so they fit, or with `keepBoth` cut in two in place along it), `punch` (an outline through another body), `offset_object`.
 
 Body features
 - `list_edges`, `apply_edge_treatment`, `change_edge_treatment` - chamfer, fillet, chamfillet.
-- `hollow_object` (walls, stacking foot, dividers, Gridfinity floor), `make_lid` (plug, cap, screw (also with a flush base), bayonet, slide lid, hinges, latches, magnets), `list_faces` / `delete_faces`.
+- `hollow_object` (walls, stacking foot, dividers, a loose insert or, without dividers, a plain loose tray with `dividerInsert`, as a drawer with `insertKnob` and `insertKnobSize` in a box open at one side as well as the top, shelf ledges also with a side open instead of the top, Gridfinity floor), `make_lid` (plug, cap, screw (also with a flush base), bayonet, slide lid, hinges, latches, magnets), `list_faces` / `delete_faces`.
 - `push_face` (pull a face out or pocket it), `perforate_face` (hole patterns), `thread_insert` (heat-set insert hole), `magnet_pocket`, `make_cable_channel`.
 - `paint` (multicolour regions), `texture_surface` (grip and decorative reliefs, a map's contour lines or terraces, siding for model buildings), `wrap_around_cylinder` (logo or text onto a cup).
 - `support_rib` (hold a part printed tilted), `stencil_bridges`, `cookie_cutter`, `flexi_joints` (flexi links), `make_mold` (mould or die from a master).

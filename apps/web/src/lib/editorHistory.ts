@@ -2,6 +2,7 @@ import type { WorkplaneNote, WorkplaneShape } from "@/types/layerling";
 import { canonicalizeShape } from "@/lib/workplaneShapes";
 import { normalizeNotes, notesSignature } from "@/lib/workplaneNotes";
 import {
+  horizontalPlacementWorkplane,
   normalizePlacementWorkplane,
   placementWorkplaneFingerprint,
   placementWorkplaneIsBase,
@@ -46,8 +47,18 @@ type ResourceSignature = {
 };
 
 const resourceSignatureCache = new WeakMap<object, ResourceSignature>();
+// The signature of an exact body's text, kept by the text itself: a string cannot key a WeakMap. Every change of
+// the design asks for the texts of all its bodies, in the same order each time, so a cache that holds fewer than a
+// scene has finds none of them: each one has been pushed out by the others just before it is asked for again. It
+// held 64, and from the 65th exact body on every text was hashed anew on every change. Now it holds as many as fit
+// in a budget of text (what bounds the memory: the cache keeps a text alive after its body is gone), like the
+// encoded texts of a stored design (lylProject.ts, #1794). The 64 last used stay whatever their length, as they
+// always did: a design of a few very large bodies is over the budget with those alone.
 const stringSignatureCache = new Map<string, ResourceSignature>();
-const MAX_CACHED_STRING_SIGNATURES = 64;
+const MIN_CACHED_STRING_SIGNATURES = 64;
+const MAX_CACHED_STRING_SIGNATURES = 4096;
+const MAX_CACHED_STRING_SIGNATURE_CHARS = 48 * 1024 * 1024;
+let cachedStringSignatureChars = 0;
 const STREAMED_NUMERIC_ARRAY_LENGTH = 10_000;
 const STREAMED_NUMERIC_ARRAY_MARKER = "$layerlingFloat64Array";
 const COMPACT_RESOURCE_KEYS = new Set([
@@ -220,12 +231,26 @@ function stringResourceSignature(resource: string) {
   }
   const signature = signatureFromSerialized(resource);
   stringSignatureCache.set(resource, signature);
-  while (stringSignatureCache.size > MAX_CACHED_STRING_SIGNATURES) {
+  cachedStringSignatureChars += resource.length;
+  while (
+    stringSignatureCache.size > MIN_CACHED_STRING_SIGNATURES
+    && (stringSignatureCache.size > MAX_CACHED_STRING_SIGNATURES || cachedStringSignatureChars > MAX_CACHED_STRING_SIGNATURE_CHARS)
+  ) {
     const oldest = stringSignatureCache.keys().next().value;
     if (oldest === undefined) break;
     stringSignatureCache.delete(oldest);
+    cachedStringSignatureChars -= oldest.length;
   }
   return signature;
+}
+
+/**
+ * Lets go of the signatures kept for the texts of exact bodies, and with them of the texts themselves. They belong
+ * to the design that was open; another one would only push them out piece by piece.
+ */
+export function forgetStringSignatures() {
+  stringSignatureCache.clear();
+  cachedStringSignatureChars = 0;
 }
 
 export function serializedSceneSignature(shapes: WorkplaneShape[]) {
@@ -570,10 +595,12 @@ const hydratedEntryCache = new WeakMap<object, {
   notes: unknown;
   placementWorkplane: unknown;
   at: unknown;
-  /** Only matters for an entry without a workplane of its own, which takes the current one. */
+  /** Only matters for an entry without a workplane of its own: the one it was read with. */
   inheritedWorkplane: string | null;
   result: EditorHistoryEntry;
 }>();
+
+const BASE_PLATE_WORKPLANE = horizontalPlacementWorkplane();
 
 export function hydrateEditorHistoryState(
   currentShapes: WorkplaneShape[],
@@ -589,11 +616,24 @@ export function hydrateEditorHistoryState(
   }
 
   try {
-    const inheritedWorkplane = currentWorkplane ? placementWorkplaneFingerprint(currentWorkplane) : "";
-    const normalized = storedEntries.map((entry) => {
+    const index = Number.isInteger(requestedIndex)
+      ? Math.min(Math.max(0, requestedIndex as number), storedEntries.length - 1)
+      : storedEntries.length - 1;
+    // A step made on the base plate carries no workplane (editorHistoryEntry). It must not take the one the editor
+    // is on now: a step before the one that set a face workplane came back as made on that face, was stored so,
+    // and Undo no longer led back to the base plate. Only the step the design stands at is read with the current
+    // workplane, or the history would not belong to the design; and a history stored before steps carried
+    // workplanes at all, in which none has one, takes it for every step as it always did.
+    const currentIsOffBase = currentWorkplane !== undefined && !placementWorkplaneIsBase(normalizePlacementWorkplane(currentWorkplane));
+    const withoutWorkplanes = currentIsOffBase && !storedEntries.some((entry) => entry?.placementWorkplane);
+    const currentFingerprint = currentWorkplane ? placementWorkplaneFingerprint(currentWorkplane) : "";
+    const normalized = storedEntries.map((entry, entryIndex) => {
       const cacheable = entry !== null && typeof entry === "object";
       const cached = cacheable ? hydratedEntryCache.get(entry) : undefined;
-      const inherited = entry?.placementWorkplane ? null : inheritedWorkplane;
+      const takesCurrent = currentIsOffBase && (withoutWorkplanes || entryIndex === index);
+      // The base plate stands in where a workplane was given but is not taken, so the entry is measured as before.
+      const fallbackWorkplane = currentIsOffBase && !takesCurrent ? BASE_PLATE_WORKPLANE : currentWorkplane;
+      const inherited = entry?.placementWorkplane ? null : takesCurrent ? currentFingerprint : currentWorkplane ? "base" : "";
       if (
         cached
         && cached.shapes === entry.shapes
@@ -609,7 +649,7 @@ export function hydrateEditorHistoryState(
         Array.isArray(entry?.shapes) ? entry.shapes : [],
         Array.isArray(entry?.selectedIds) ? entry.selectedIds.filter((id): id is string => typeof id === "string") : [],
         normalizeNotes(entry?.notes),
-        entry?.placementWorkplane ?? currentWorkplane,
+        entry?.placementWorkplane ?? fallbackWorkplane,
         typeof entry?.at === "number" && Number.isFinite(entry.at) ? entry.at : undefined,
       );
       if (cacheable) {
@@ -625,9 +665,6 @@ export function hydrateEditorHistoryState(
       }
       return result;
     });
-    const index = Number.isInteger(requestedIndex)
-      ? Math.min(Math.max(0, requestedIndex as number), normalized.length - 1)
-      : normalized.length - 1;
     // A caller that knows no workplane (the start page building its cache from a loaded design) takes the one
     // the entry itself was recorded on; comparing it to the base plate threw away the whole history of any
     // design whose last step was made on a face workplane (#390).

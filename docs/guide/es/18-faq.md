@@ -94,6 +94,12 @@ Porque la vista 3D no es lo bastante alta para una sola columna; en dos, ningún
 
 Más información: [La barra de vista](chapter:view-and-workplane#the-view-bar)
 
+### Mi ratón 3D no se detecta o gira al revés. ¿Qué puedo hacer?
+
+En Chrome o Edge, abre los ajustes, haz clic dentro de {{ui:workspace.controls}} en {{ui:workspace.spaceMouseConnect}} y elige el dispositivo; solo hace falta una vez. A algunos ratones 3D el navegador también los encuentra como un mando de juego: layerling usa entonces el ratón en cuanto mueves la tapa, sin ese clic. Una dirección que va al revés se marca debajo del botón; cada una de las dos formas guarda sus marcas por separado. Los botones adicionales del ratón no se usan.
+
+Más información: [Moverse por la escena](chapter:view-and-workplane#moving-around)
+
 ## IA
 
 ### ¿Cuál es la forma más fácil de configurar una IA?
@@ -260,6 +266,12 @@ O bien una pieza no está cerrada, y el mensaje dice cuál, o bien dos piezas ca
 
 Más información: [Agrupar](chapter:solids-and-holes#agrupar)
 
+### ¿Por qué ha desaparecido una pieza al agrupar?
+
+En un grupo, los agujeros cortan todos los sólidos del grupo que tocan. Una pieza que va dentro de un agujero, por ejemplo un casquillo en un taladro, también se recorta si lo agrupas todo de una vez. Deshaz el grupo con [[Ctrl]]+[[Shift]]+[[G]], agrupa primero el cuerpo con sus agujeros, selecciona después ese grupo junto con la pieza y agrupa de nuevo. Así los agujeros del primer grupo solo cortan lo que hay en él.
+
+Más información: [Agrupar](chapter:solids-and-holes#agrupar)
+
 ### ¿Cómo cambio una pieza dentro de un grupo?
 
 Selecciona el grupo y pulsa [[E]], o haz doble clic en él. Entonces las piezas quedan por separado y se pueden cambiar; al terminar, el grupo se construye de nuevo. Los redondeos y chaflanes que se habían puesto en el grupo entero se pierden al reconstruirlo.
@@ -283,6 +295,18 @@ Más información: [Colocar y ajustar formas](chapter:shapes#anadir-una-forma)
 No hay un paso aparte para estirar el contorno hacia arriba. {{ui:sketch.extrude}} solo indica en qué se convertirá el contorno, y {{ui:sketch.finishSketch}} crea entonces el cuerpo con 10 mm de altura. Selecciónalo y cambia {{ui:prop.height}} en sus propiedades, como con cualquier otra forma.
 
 Más información: [Convertirlo en un cuerpo](chapter:sketches#convertirlo-en-un-cuerpo)
+
+### ¿Cómo pongo un borde alrededor de un nombre, como un desplazamiento en LightBurn?
+
+Selecciona el texto y haz clic en {{ui:nameTag.makeLayers}} en la parte superior de sus ajustes: las letras quedan arriba y debajo hay capas más anchas con colores propios. Ajusta cuánto sobresale cada capa de las letras, quita capas con **–**, marca {{ui:nameTag.noHoles}} para una base sin aberturas y añade {{ui:nameTag.keyring}} si lo necesitas. En otros cuerpos, {{ui:editor.tool.offset}} con {{ui:offset.sideways}} marcado solo agranda el contorno y mantiene la altura.
+
+Más información: [Capas y placas con nombre](chapter:text#capas-y-placas-con-nombre)
+
+### ¿Cómo consigo el mismo espacio entre mis piezas?
+
+Selecciona tres piezas o más, pulsa [[L]] ({{ui:editor.tool.align}}) y haz clic en el punto más ancho con una raya a cada lado, junto al punto central de una línea. El espacio entre bordes contiguos queda igual en todas partes, aunque las piezas tengan tamaños distintos; la primera y la última no se mueven. Si también está seleccionada la caja plana sobre la que se apoyan y es más larga que todas en esa dirección, la distancia a sus bordes es la misma. Para repetir una pieza con una separación que escribes tú, usa {{ui:editor.tool.array}}.
+
+Más información: [Espaciado igual](chapter:select-and-arrange#espaciado-igual)
 
 ## Impresión y exportación
 

@@ -94,6 +94,12 @@ Because the 3D view is not tall enough for it in one column; in two, none of its
 
 More: [The view bar](chapter:view-and-workplane#the-view-bar)
 
+### My 3D mouse is not picked up or turns the wrong way. What can I do?
+
+In Chrome or Edge, open the settings and under {{ui:workspace.controls}} click {{ui:workspace.spaceMouseConnect}}, then choose the device; this is needed only once. The browser also finds some 3D mice as a game controller: layerling then takes such a mouse up as soon as you move the cap, without that click. A direction that feels the wrong way round you tick under the button; both ways keep their ticked directions apart. The extra buttons of the mouse are not used.
+
+More: [Moving around](chapter:view-and-workplane#moving-around)
+
 ## AI
 
 ### What is the easiest way to set up an AI?
@@ -260,6 +266,12 @@ Either a part is not closed, which the message names, or two parts almost meet w
 
 More: [Grouping](chapter:solids-and-holes#grouping)
 
+### Why did a part disappear when I grouped it?
+
+In a group, the holes cut every solid in it that they touch. A part that belongs inside a hole, a bushing in a bore say, is cut away too if you group everything in one step. Take the group apart again with [[Ctrl]]+[[Shift]]+[[G]], group the body with its holes first, then select that group together with the part and group again. The holes of the first group then only cut what is in it.
+
+More: [Grouping](chapter:solids-and-holes#grouping)
+
 ### How do I change one part inside a group?
 
 Select the group and press [[E]], or double-click it. The parts then lie separately and can be changed; finishing builds the group again. Fillets and chamfers that were put on the whole group are lost when it is rebuilt.
@@ -283,6 +295,18 @@ More: [Placing and adjusting shapes](chapter:shapes#adding-a-shape)
 There is no separate step for pulling the outline up. {{ui:sketch.extrude}} only says what the outline becomes, and {{ui:sketch.finishSketch}} then builds the body 10 mm tall. Select it and change {{ui:prop.height}} in its properties, as with any other shape.
 
 More: [Making a body from it](chapter:sketches#making-a-body-from-it)
+
+### How do I get a border round a name, like an offset in LightBurn?
+
+Select the text and click {{ui:nameTag.makeLayers}} at the top of its settings: the letters stay on top, and under them lie wider layers in colours of their own. Set how far each layer reaches past the letters, take layers away with **–**, tick {{ui:nameTag.noHoles}} for a backing without openings, and add a {{ui:nameTag.keyring}} if you need one. For other bodies, {{ui:editor.tool.offset}} with {{ui:offset.sideways}} ticked grows only the outline and keeps the height.
+
+More: [Layers and name tags](chapter:text#layers-and-name-tags)
+
+### How do I get the same space between my parts?
+
+Select three or more parts, press [[L]] ({{ui:editor.tool.align}}) and click the wider dot with a bar on each side, next to the middle dot of a line. The space between neighbouring edges is then the same everywhere, even if the parts differ in size; the first and the last one stay where they are. If the flat box they stand on is selected too and is longer in that direction than all of them, the gap to its edges is the same as well. To repeat one part at a spacing you type in, use {{ui:editor.tool.array}}.
+
+More: [Equal gaps](chapter:select-and-arrange#equal-gaps)
 
 ## Printing and export
 

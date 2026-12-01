@@ -94,6 +94,12 @@ Porque a vista 3D não é alta o bastante para uma coluna só; em duas, nenhum b
 
 Saiba mais: [The view bar](chapter:view-and-workplane#the-view-bar)
 
+### Meu mouse 3D não é reconhecido ou gira ao contrário. O que posso fazer?
+
+No Chrome ou no Edge, abra as configurações, clique em {{ui:workspace.spaceMouseConnect}} em {{ui:workspace.controls}} e escolha o dispositivo; isso só é necessário uma vez. O navegador também reconhece alguns mouses 3D como controle de jogo: nesse caso, o layerling passa a usar o mouse assim que você mexe na tampa, sem esse clique. Uma direção invertida é marcada abaixo do botão; cada uma das duas formas guarda suas marcações separadamente. Os botões extras do mouse não são usados.
+
+Saiba mais: [Moving around](chapter:view-and-workplane#moving-around)
+
 ## IA
 
 ### Qual é o jeito mais fácil de configurar uma IA?
@@ -260,6 +266,12 @@ Ou uma peça não está fechada, e a mensagem diz qual, ou duas peças quase se 
 
 Saiba mais: [Agrupando](chapter:solids-and-holes#agrupando)
 
+### Por que uma peça sumiu quando eu agrupei?
+
+Em um grupo, os furos cortam todos os sólidos do grupo que tocam. Uma peça que vai dentro de um furo, como uma bucha em uma furação, também é cortada se você agrupar tudo de uma vez. Desfaça o grupo com [[Ctrl]]+[[Shift]]+[[G]], agrupe primeiro o corpo com os furos dele, depois selecione esse grupo junto com a peça e agrupe de novo. Assim os furos do primeiro grupo só cortam o que está dentro dele.
+
+Saiba mais: [Agrupando](chapter:solids-and-holes#agrupando)
+
 ### Como altero uma peça dentro de um grupo?
 
 Selecione o grupo e pressione [[E]], ou dê um clique duplo nele. As peças então ficam separadas e podem ser alteradas; ao concluir, o grupo é construído de novo. Os arredondamentos e chanfros aplicados no grupo inteiro se perdem quando ele é reconstruído.
@@ -283,6 +295,18 @@ Saiba mais: [Formas](chapter:shapes#adding-a-shape)
 Não há uma etapa separada para puxar o contorno para cima. {{ui:sketch.extrude}} só define no que o contorno vai se transformar, e {{ui:sketch.finishSketch}} então cria o corpo com 10 mm de altura. Selecione-o e mude {{ui:prop.height}} nas propriedades, como em qualquer outra forma.
 
 Saiba mais: [Esboços](chapter:sketches#making-a-body-from-it)
+
+### Como faço uma borda em volta de um nome, como um deslocamento no LightBurn?
+
+Selecione o texto e clique em {{ui:nameTag.makeLayers}} no topo das configurações dele: as letras ficam em cima e por baixo ficam camadas mais largas, cada uma com sua cor. Defina quanto cada camada passa das letras, remova camadas com **–**, marque {{ui:nameTag.noHoles}} para uma base sem aberturas e adicione {{ui:nameTag.keyring}} se precisar. Em outros sólidos, {{ui:editor.tool.offset}} com {{ui:offset.sideways}} marcado aumenta só o contorno e mantém a altura.
+
+Saiba mais: [Layers and name tags](chapter:text#layers-and-name-tags)
+
+### Como deixo o mesmo espaço entre as minhas peças?
+
+Selecione três peças ou mais, pressione [[L]] ({{ui:editor.tool.align}}) e clique no ponto mais largo com um traço de cada lado, ao lado do ponto central de uma linha. O espaço entre bordas vizinhas fica igual em todo lugar, mesmo que as peças tenham tamanhos diferentes; a primeira e a última ficam onde estão. Se a caixa plana em que elas estão apoiadas também estiver selecionada e for mais comprida que todas nessa direção, a distância até as bordas dela também fica igual. Para repetir uma peça com um espaçamento digitado, use {{ui:editor.tool.array}}.
+
+Saiba mais: [Equal gaps](chapter:select-and-arrange#equal-gaps)
 
 ## Impressão e exportação
 

@@ -242,7 +242,9 @@ function buildExactSolid(brep: Brep, shape: WorkplaneShape): BuildOutcome {
       // top/base radius ratio, so a truncated cone stays truncated after resize.
       const baseRadius = width / 2;
       const topScale = shape.baseRadius ? (shape.topRadius ?? 0) / shape.baseRadius : 0;
-      solid = brep.cone(baseRadius, baseRadius * topScale, height, { axis: [0, 1, 0], centered: true });
+      // Mirrored top to bottom the cone stands on its small end, as the editor draws it: built along the axis the
+      // other way round. A box, a ball and a round cylinder are the same mirrored, and so is a cone left to right.
+      solid = brep.cone(baseRadius, baseRadius * topScale, height, { axis: [0, shape.mirrorY ? -1 : 1, 0], centered: true });
       break;
     }
     default:

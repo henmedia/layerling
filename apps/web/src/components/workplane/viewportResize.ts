@@ -94,7 +94,20 @@ export type TransformDragState = {
   rotationWheelSnapDegrees?: number;
   wheelCenter?: RotationWheelView;
   hasMoved?: boolean;
+  /** The height a drag on a height handle last gave the shapes (heightDragHasNewHeight). */
+  lastFrameHeight?: number;
 };
+
+/**
+ * Whether a drag on a height handle has a height to give that it did not give last time, which is then remembered.
+ * The pointer moves many times within one step of the grid, and every time a tilted import was baked anew: a new mesh
+ * with the same numbers, for which the viewport built its geometry and search tree again.
+ */
+export function heightDragHasNewHeight(transform: Pick<TransformDragState, "lastFrameHeight">, nextFrameHeight: number) {
+  if (transform.lastFrameHeight === nextFrameHeight) return false;
+  transform.lastFrameHeight = nextFrameHeight;
+  return true;
+}
 
 export type TransformDragItem = {
   id: string;

@@ -3,6 +3,8 @@ import type manifoldModule from "manifold-3d";
 import type { ManifoldToplevel } from "manifold-3d";
 import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
+import { EdgeTable } from "@/lib/edgeTable";
+import { weldFlatOnGrid } from "@/lib/gridWeld";
 import { numberLocale } from "@/lib/i18n";
 import { sphereTessellation } from "@/lib/sphereTessellation";
 import { torusTessellation } from "@/lib/torusTessellation";
@@ -54,7 +56,7 @@ import { rememberManifoldRuntime, setManifoldLoader } from "@/lib/manifoldHandle
 import { meshForTwist, twistBandCount } from "@/lib/heightSlices";
 import { groupedContentScale, groupedPartSizeScale, scaleGroupedVertices } from "@/lib/groupScale";
 import { quaternionForShape } from "@/lib/geometryRotation";
-import { canonicalizeShape, deformsAboutOrigin, extrudeTwistPivot, meshYawDegrees, mirroredAxisCount, mirrorSign, resizedImportedMeshPositions, resizedShapeSize, shapeDepth, shapeExtrudeDeformAt, shapeHasExtrudeDeform, shapeHasTaper, shapeTaperScaleAt, shapeWidth } from "@/lib/workplaneShapes";
+import { canonicalizeShape, deformsAboutOrigin, extrudeTwistPivot, meshYawDegrees, mirroredAxisCount, mirrorSign, preservesEdgeTreatmentSize, resizedImportedMeshPositions, resizedShapeSize, shapeDepth, shapeExtrudeDeformAt, shapeHasExtrudeDeform, shapeHasTaper, shapeTaperScaleAt, shapeWidth } from "@/lib/workplaneShapes";
 import type { WorkplaneShape } from "@/types/layerling";
 
 export type Vec3 = [number, number, number];
@@ -1071,7 +1073,16 @@ export function forEachImportedMeshWorldPoint(shape: WorkplaneShape, visit: (x: 
   const mesh = shape.importedMesh;
   if (shape.kind !== "mesh" || !mesh || mesh.positions.length < 9) return false;
   if (shapeHasTaper(shape) || shapeHasExtrudeDeform(shape) || shapeHasAlongDeform(shape)) return false;
-  const positions = resizedImportedMeshPositions(shape);
+  // Stretched to the body's size corner by corner, with resizedImportedCoordinates' own sums: its array of every
+  // corner (72 MB for a million triangles) is only made where the edges keep their size, which moves corners otherwise.
+  const preserve = preservesEdgeTreatmentSize(shape);
+  const positions = preserve ? resizedImportedMeshPositions(shape) : mesh.positions;
+  const width = shapeWidth(shape);
+  const depth = shapeDepth(shape);
+  const height = shape.height;
+  const baseWidth = Math.max(0.001, mesh.baseWidth);
+  const baseHeight = Math.max(0.001, mesh.baseHeight);
+  const baseDepth = Math.max(0.001, mesh.baseDepth);
   const matrix = new THREE.Matrix4().makeRotationFromEuler(
     new THREE.Euler(
       THREE.MathUtils.degToRad(shape.rotationX ?? 0),
@@ -1087,10 +1098,83 @@ export function forEachImportedMeshWorldPoint(shape: WorkplaneShape, visit: (x: 
   const count = Math.floor(positions.length / 9) * 9;
   const vertex = new THREE.Vector3();
   for (let index = 0; index < count; index += 3) {
-    vertex.set(positions[index] * mirrorX, (positions[index + 1] - centerY) * mirrorY, positions[index + 2] * mirrorZ).applyMatrix4(matrix);
+    const x = preserve ? positions[index] : positions[index] * width / baseWidth;
+    const y = preserve ? positions[index + 1] : positions[index + 1] * height / baseHeight;
+    const z = preserve ? positions[index + 2] : positions[index + 2] * depth / baseDepth;
+    vertex.set(x * mirrorX, (y - centerY) * mirrorY, z * mirrorZ).applyMatrix4(matrix);
     visit(vertex.x + shape.x, vertex.y + (shape.elevation ?? 0) + centerY, vertex.z + shape.z);
   }
   return true;
+}
+
+/** The box round an import's corners, stretched, mirrored and turned but not yet put in its place, and what it was read for. */
+type ImportedTurnedBox = {
+  width: number; depth: number; height: number;
+  rotationX: number; yaw: number; rotationZ: number;
+  mirrorX: number; mirrorY: number; mirrorZ: number;
+  box: Cuboid;
+};
+
+/** The last such box of every imported mesh: a body that is only moved, lifted or recoloured keeps it. */
+const importedTurnedBoxes = new WeakMap<object, ImportedTurnedBox>();
+
+/**
+ * The box round an import's corners before the body's place is added to them (forEachImportedMeshWorldPoint without
+ * its last sums), or null for a body that short way does not know or whose edges keep their size. Adding the place
+ * to its six numbers gives the box of the placed corners to the last bit, a sum being no smaller for a larger number;
+ * so one pass over the corners serves until the body is stretched, mirrored or turned: a million triangles took
+ * 160 ms for every step of a lift, with the body's position shown beside it.
+ */
+function importedMeshTurnedBox(shape: WorkplaneShape): Cuboid | null {
+  const mesh = shape.importedMesh;
+  if (shape.kind !== "mesh" || !mesh || mesh.positions.length < 9) return null;
+  if (shapeHasTaper(shape) || shapeHasExtrudeDeform(shape) || shapeHasAlongDeform(shape) || preservesEdgeTreatmentSize(shape)) return null;
+  const width = shapeWidth(shape);
+  const depth = shapeDepth(shape);
+  const height = shape.height;
+  const rotationX = shape.rotationX ?? 0;
+  const yaw = meshYawDegrees(shape);
+  const rotationZ = shape.rotationZ ?? 0;
+  const mirrorX = mirrorSign(shape.mirrorX);
+  const mirrorY = mirrorSign(shape.mirrorY);
+  const mirrorZ = mirrorSign(shape.mirrorZ);
+  const kept = importedTurnedBoxes.get(mesh);
+  if (
+    kept && kept.width === width && kept.depth === depth && kept.height === height
+    && kept.rotationX === rotationX && kept.yaw === yaw && kept.rotationZ === rotationZ
+    && kept.mirrorX === mirrorX && kept.mirrorY === mirrorY && kept.mirrorZ === mirrorZ
+  ) {
+    return kept.box;
+  }
+  const positions = mesh.positions;
+  const baseWidth = Math.max(0.001, mesh.baseWidth);
+  const baseHeight = Math.max(0.001, mesh.baseHeight);
+  const baseDepth = Math.max(0.001, mesh.baseDepth);
+  const matrix = new THREE.Matrix4().makeRotationFromEuler(
+    new THREE.Euler(THREE.MathUtils.degToRad(rotationX), THREE.MathUtils.degToRad(yaw), THREE.MathUtils.degToRad(rotationZ), "XYZ"),
+  );
+  const centerY = height / 2;
+  const count = Math.floor(positions.length / 9) * 9;
+  const vertex = new THREE.Vector3();
+  let minX = Number.POSITIVE_INFINITY;
+  let minY = Number.POSITIVE_INFINITY;
+  let minZ = Number.POSITIVE_INFINITY;
+  let maxX = Number.NEGATIVE_INFINITY;
+  let maxY = Number.NEGATIVE_INFINITY;
+  let maxZ = Number.NEGATIVE_INFINITY;
+  for (let index = 0; index < count; index += 3) {
+    // The very steps of forEachImportedMeshWorldPoint.
+    vertex.set(positions[index] * width / baseWidth * mirrorX, (positions[index + 1] * height / baseHeight - centerY) * mirrorY, positions[index + 2] * depth / baseDepth * mirrorZ).applyMatrix4(matrix);
+    minX = Math.min(minX, vertex.x);
+    minY = Math.min(minY, vertex.y);
+    minZ = Math.min(minZ, vertex.z);
+    maxX = Math.max(maxX, vertex.x);
+    maxY = Math.max(maxY, vertex.y);
+    maxZ = Math.max(maxZ, vertex.z);
+  }
+  const box = { minX, maxX, minY, maxY, minZ, maxZ };
+  importedTurnedBoxes.set(mesh, { width, depth, height, rotationX, yaw, rotationZ, mirrorX, mirrorY, mirrorZ, box });
+  return box;
 }
 
 /** Every corner of a body's mesh in the world: an import read in place, every other body through meshForShape. */
@@ -1186,8 +1270,18 @@ function aabbOfShape(shape: WorkplaneShape, ofVertices: boolean): Cuboid {
     maxZ = Math.max(maxZ, z);
   };
   // An import is read in place: as a mesh of corners and triangles, a million triangles made ten million small
-  // arrays for the six numbers of its box, at every alignment, drop and snap.
-  if (!forEachImportedMeshWorldPoint(shape, widen)) {
+  // arrays for the six numbers of its box, at every alignment, drop and snap. Its box before it is put in its place
+  // is kept, and the place added with the sums the corners themselves take.
+  const turned = importedMeshTurnedBox(shape);
+  if (turned) {
+    const centerY = shape.height / 2;
+    minX = turned.minX + shape.x;
+    maxX = turned.maxX + shape.x;
+    minY = turned.minY + (shape.elevation ?? 0) + centerY;
+    maxY = turned.maxY + (shape.elevation ?? 0) + centerY;
+    minZ = turned.minZ + shape.z;
+    maxZ = turned.maxZ + shape.z;
+  } else if (!forEachImportedMeshWorldPoint(shape, widen)) {
     const mesh = meshForShape(shape);
     if (mesh.vertices.length === 0) {
       return shapeAabb(shape);
@@ -1341,43 +1435,52 @@ export function geometryDiffersFromMeshData(geometry: THREE.BufferGeometry, mesh
   return positionsDifferFromMeshData(positionsFromGeometryDrawRange(geometry), mesh, tolerance);
 }
 
-function sortedEdgeKey(a: Vec3, b: Vec3, tolerance: number) {
-  const ak = quantizedPointKey(a, tolerance);
-  const bk = quantizedPointKey(b, tolerance);
-  return ak < bk ? `${ak}|${bk}` : `${bk}|${ak}`;
-}
-
-function edgeMidpoint(a: Vec3, b: Vec3): Vec3 {
-  return [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2];
-}
-
-function addBoundaryEdge(edges: Map<string, { count: number; midpoint: Vec3 }>, a: Vec3, b: Vec3, tolerance: number) {
-  const key = sortedEdgeKey(a, b, tolerance);
-  const existing = edges.get(key);
-  if (existing) {
-    existing.count += 1;
-  } else {
-    edges.set(key, { count: 1, midpoint: edgeMidpoint(a, b) });
-  }
-}
-
-export function positionsBoundaryEdges(positions: number[], tolerance = 0.0005) {
-  const edges = new Map<string, { count: number; midpoint: Vec3 }>();
-  for (let i = 0; i + 8 < positions.length; i += 9) {
-    const a: Vec3 = [positions[i], positions[i + 1], positions[i + 2]];
-    const b: Vec3 = [positions[i + 3], positions[i + 4], positions[i + 5]];
-    const c: Vec3 = [positions[i + 6], positions[i + 7], positions[i + 8]];
+/**
+ * The edges only one triangle uses, each with its middle, in the order they first come: the open rim of a mesh given
+ * as triangle corners one after the other. Corners count as one point where `quantizedPointKey` gives them one text.
+ * The corners are numbered on the grid and the edges counted in flat lists; a text per corner and an entry per edge
+ * took 1.2 s for 300,000 triangles.
+ */
+export function positionsBoundaryEdges(positions: ArrayLike<number>, tolerance = 0.0005) {
+  const triangles = Math.floor(positions.length / 9);
+  const { ids } = weldFlatOnGrid(positions, tolerance);
+  const table = new EdgeTable(triangles * 3);
+  const uses = new Uint8Array(table.capacity);
+  // The two corners the edge had when it first came, and the edges in the order they came.
+  const from = new Int32Array(table.capacity);
+  const to = new Int32Array(table.capacity);
+  const order = new Int32Array(triangles * 3);
+  let edges = 0;
+  for (let triangle = 0; triangle < triangles; triangle += 1) {
+    const first = triangle * 3;
+    const a = ids[first], b = ids[first + 1], c = ids[first + 2];
     // A triangle with two corners on one point covers nothing and closes nothing (Issue #2195): the kernel leaves one
     // where three fillets meet in a corner, and its edge of no length counted as a gap, so the fillet was refused.
-    const ak = quantizedPointKey(a, tolerance);
-    const bk = quantizedPointKey(b, tolerance);
-    const ck = quantizedPointKey(c, tolerance);
-    if (ak === bk || bk === ck || ck === ak) continue;
-    addBoundaryEdge(edges, a, b, tolerance);
-    addBoundaryEdge(edges, b, c, tolerance);
-    addBoundaryEdge(edges, c, a, tolerance);
+    if (a === b || b === c || c === a) continue;
+    for (let corner = 0; corner < 3; corner += 1) {
+      const start = first + corner;
+      const end = first + (corner + 1) % 3;
+      const slot = table.slot(ids[start], ids[end]);
+      if (table.added) {
+        from[slot] = start;
+        to[slot] = end;
+        order[edges] = slot;
+        edges += 1;
+        uses[slot] = 1;
+      } else if (uses[slot] === 1) {
+        uses[slot] = 2;
+      }
+    }
   }
-  return Array.from(edges.values()).filter((edge) => edge.count === 1);
+  const open: Array<{ count: number; midpoint: Vec3 }> = [];
+  for (let edge = 0; edge < edges; edge += 1) {
+    const slot = order[edge];
+    if (uses[slot] !== 1) continue;
+    const a = from[slot] * 3;
+    const b = to[slot] * 3;
+    open.push({ count: 1, midpoint: [(positions[a] + positions[b]) / 2, (positions[a + 1] + positions[b + 1]) / 2, (positions[a + 2] + positions[b + 2]) / 2] });
+  }
+  return open;
 }
 
 export function meshDataPositions(mesh: MeshData) {

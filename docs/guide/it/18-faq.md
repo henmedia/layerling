@@ -94,6 +94,12 @@ Perché la vista 3D non è abbastanza alta per una sola colonna; su due, nessun 
 
 Per saperne di più: [La barra della vista](chapter:view-and-workplane#the-view-bar)
 
+### Il mio mouse 3D non viene riconosciuto o gira al contrario. Che cosa posso fare?
+
+In Chrome o Edge apri le impostazioni, fai clic sotto {{ui:workspace.controls}} su {{ui:workspace.spaceMouseConnect}} e scegli il dispositivo; basta farlo una volta. Alcuni mouse 3D il browser li trova anche come controller di gioco: layerling usa allora il mouse non appena muovi il cappuccio, senza quel clic. Una direzione al contrario si spunta sotto il pulsante; i due modi conservano le spunte separatamente. I pulsanti aggiuntivi del mouse non vengono usati.
+
+Per saperne di più: [Muoversi nella scena](chapter:view-and-workplane#moving-around)
+
 ## IA
 
 ### Qual è il modo più semplice per configurare un’IA?
@@ -260,6 +266,12 @@ O una parte non è chiusa, e il messaggio dice quale, oppure due parti quasi si 
 
 Per saperne di più: [Raggruppare](chapter:solids-and-holes#raggruppare)
 
+### Perché un pezzo è sparito quando ho raggruppato?
+
+In un gruppo i fori tagliano tutti i solidi del gruppo che toccano. Anche un pezzo che va dentro un foro, per esempio una boccola in un alesaggio, viene tagliato via se raggruppi tutto in un solo passaggio. Separa di nuovo il gruppo con [[Ctrl]]+[[Shift]]+[[G]], raggruppa prima il corpo con i suoi fori, poi seleziona quel gruppo insieme al pezzo e raggruppa di nuovo. I fori del primo gruppo tagliano allora solo ciò che contiene.
+
+Per saperne di più: [Raggruppare](chapter:solids-and-holes#raggruppare)
+
 ### Come modifico una parte all’interno di un gruppo?
 
 Seleziona il gruppo e premi [[E]], oppure fai doppio clic su di esso. Le parti si trovano allora separate e si possono modificare; quando termini, il gruppo viene ricostruito. I raccordi e gli smussi applicati al gruppo intero si perdono quando viene ricostruito.
@@ -283,6 +295,18 @@ Per saperne di più: [Inserire e modificare le forme](chapter:shapes#aggiungere-
 Non c'è un passaggio a parte per tirare su il contorno. {{ui:sketch.extrude}} stabilisce solo che cosa diventa il contorno, poi {{ui:sketch.finishSketch}} crea il corpo alto 10 mm. Selezionalo e cambia {{ui:prop.height}} nelle sue proprietà, come per qualsiasi altra forma.
 
 Per saperne di più: [Trasformare lo schizzo in un corpo](chapter:sketches#trasformare-lo-schizzo-in-un-corpo)
+
+### Come faccio un bordo intorno a un nome, come un offset in LightBurn?
+
+Seleziona il testo e fai clic su {{ui:nameTag.makeLayers}} in cima alle sue impostazioni: le lettere restano sopra e sotto compaiono livelli più larghi, ognuno con il suo colore. Imposta di quanto ogni livello sporge dalle lettere, togli livelli con **–**, spunta {{ui:nameTag.noHoles}} per una base senza aperture e aggiungi {{ui:nameTag.keyring}} se ti serve. Con altri solidi, {{ui:editor.tool.offset}} con {{ui:offset.sideways}} spuntato ingrandisce solo il contorno e lascia invariata l’altezza.
+
+Per saperne di più: [Livelli e cartellini con nome](chapter:text#livelli-e-cartellini-con-nome)
+
+### Come ottengo lo stesso spazio tra i miei pezzi?
+
+Seleziona tre o più pezzi, premi [[L]] ({{ui:editor.tool.align}}) e, accanto al punto centrale di una linea, fai clic sul punto più largo con un trattino su ogni lato. Lo spazio tra i bordi vicini diventa uguale ovunque, anche se i pezzi hanno dimensioni diverse; il primo e l’ultimo restano fermi. Se è selezionato anche il parallelepipedo piatto su cui poggiano ed è più lungo di tutti in quella direzione, anche la distanza dai suoi bordi è la stessa. Per ripetere un pezzo con una spaziatura che scrivi tu, usa {{ui:editor.tool.array}}.
+
+Per saperne di più: [Spaziatura uguale](chapter:select-and-arrange#spaziatura-uguale)
 
 ## Stampa ed esportazione
 

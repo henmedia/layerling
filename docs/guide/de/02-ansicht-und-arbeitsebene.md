@@ -257,7 +257,7 @@ Ist das Raster verschwunden, etwa weil eine Farbe auf die der Platte gestellt wu
 
 ### Formvorgaben
 
-Unter {{ui:workspace.shapeDefaults}} wählst du mit {{ui:workspace.shape}} eine Form und legst fest, wie sie beim Hinzufügen beginnt: ihre Breite, Länge und Höhe. {{ui:workspace.useAppDefaults}} stellt die Form auf das zurück, womit die App sie startet. Formen mit eigenen Einstellungen zeigen sie unter {{ui:workspace.shapeDetails}}. Die Werte gelten für neue Formen, nicht für die schon auf der Platte. {{ui:workspace.customLimit}} setzt eine eigene Obergrenze dafür, wie groß die Anfasser und die Eigenschaften diese Form machen dürfen; leer gelassen bleiben die üblichen Grenzen.
+Unter {{ui:workspace.shapeDefaults}} wählst du mit {{ui:workspace.shape}} eine Form und legst fest, wie sie beim Hinzufügen beginnt: ihre Farbe, Breite, Länge und Höhe. Die Farbe ist dieselbe, die {{ui:inspector.saveDefaults}} in den Eigenschaften der Form speichert. {{ui:workspace.useAppDefaults}} stellt die Form auf das zurück, womit die App sie startet. Formen mit eigenen Einstellungen zeigen sie unter {{ui:workspace.shapeDetails}}. Die Werte gelten für neue Formen, nicht für die schon auf der Platte. {{ui:workspace.customLimit}} setzt eine eigene Obergrenze dafür, wie groß die Anfasser und die Eigenschaften diese Form machen dürfen; leer gelassen bleiben die üblichen Grenzen.
 
 ### Gespeicherter Verlauf
 

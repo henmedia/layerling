@@ -16,7 +16,7 @@
  * (Čeština, Dansk, Deutsch, Français, ...); then the others, by the name in their own script.
  * A new language goes in at its place, not at the end.
  */
-export const LANGUAGES = ["en", "cs", "da", "de", "es", "fr", "it", "hu", "nl", "pl", "pt-pt", "pt-br", "sl", "sv", "tr", "ru", "he", "ar", "ja", "zh-cn", "zh-tw"] as const;
+export const LANGUAGES = ["en", "ms", "cs", "da", "de", "es", "fr", "it", "hu", "nl", "pl", "pt-pt", "pt-br", "sl", "sv", "tr", "ru", "he", "ar", "ja", "zh-cn", "zh-tw"] as const;
 export type Language = (typeof LANGUAGES)[number];
 export const DEFAULT_LANGUAGE: Language = "en";
 
@@ -170,6 +170,43 @@ export const LANGUAGE_INFO: Readonly<Record<Language, LanguageInfo>> = {
       printAllLead: "Every chapter one after the other, to print or to save as a PDF: press Ctrl+P and switch off \"Headers and footers\" in the print settings. To print only a part, choose its page numbers there.",
       printContents: "Contents",
       printButton: "Print",
+    },
+  },
+  ms: {
+    name: "Bahasa Melayu",
+    htmlLang: "ms",
+    numberLocale: "ms-MY",
+    quotes: ["“", "”"],
+    guideDir: "guide-ms",
+    communityUrl: GITHUB_DISCUSSIONS,
+    readme: "README.md",
+    quickstartAnchor: "windows-quickstart",
+    legal: { imprint: "Imprint", privacy: "Privacy Policy" },
+    keyNames: { RightClick: "Klik kanan", MiddleClick: "Klik tengah" },
+    asciiUmlauts: false,
+    complete: false,
+    guide: {
+      site: "Panduan pengguna layerling",
+      home: "Panduan pengguna",
+      openEditor: "Buka editor",
+      backToEditor: "Kembali ke editor",
+      editorElsewhere: "Editor sudah dibuka dalam tab lain - sila beralih ke tab tersebut.",
+      chapters: "Bab",
+      onThisPage: "Pada halaman ini",
+      previous: "Bab sebelumnya",
+      next: "Bab seterusnya",
+      overviewLead: "Semua yang boleh dilakukan oleh layerling, langkah demi langkah.",
+      sourceNote: "Panduan ini dikemas kini bersama program. Jika ada yang hilang atau salah, maklumkan kepada kami dalam",
+      forum: "perbincangan",
+      notTranslated: "Bab ini belum diterjemahkan ke dalam bahasa anda. Teks Bahasa Inggeris dipaparkan.",
+      languageMenu: "Bahasa",
+      search: "Cari dalam panduan",
+      searchNothing: "Tiada padanan ditemui.",
+      printAll: "Seluruh panduan, untuk dicetak",
+      printAllTitle: "Seluruh panduan pada satu halaman",
+      printAllLead: "Semua bab satu demi satu, untuk dicetak atau disimpan sebagai PDF: tekan Ctrl+P dan matikan \"Pengepala dan pengaki\" dalam tetapan cetakan. Untuk mencetak sebahagian sahaja, pilih nombor halamannya di situ.",
+      printContents: "Kandungan",
+      printButton: "Cetak",
     },
   },
   de: {

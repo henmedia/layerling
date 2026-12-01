@@ -7,6 +7,7 @@ import { articulateShapes, type FlexiOptions, type FlexiShapesResult } from "@/l
 import { lidForShapes, lidRoomsForShapes, lidTopForShapes, type LidOptions, type LidShapeResult } from "@/lib/lidTool";
 import { analyseMoldForShapes, moldForShapes, type MoldAnalysisResult, type MoldOptions, type MoldShapeResult } from "@/lib/moldTool";
 import { checkPrint, type PrintCheckOptions, type PrintCheckResult } from "@/lib/printCheck";
+import { overhangFigures, type OverhangFigures } from "@/lib/overhangFigures";
 import { checkLayers, type LayerCheckOptions, type LayerCheckResult } from "@/lib/layerCheck";
 import { resultMeshes, type GeometryTask, type GeometryWorkerRequest, type GeometryWorkerResponse } from "@/lib/geometryWorkerTypes";
 import { gridfinityHasLabelText } from "@/lib/gridfinityGeometry";
@@ -52,6 +53,11 @@ type Pending = {
   task: GeometryTask;
   /** Told how far the task got, when it says so. */
   progress?: (fraction: number) => void;
+  /**
+   * Stops listening to the caller's signal. The editor hands one signal to every task of a visit, so a listener
+   * left on it kept each finished task's arguments - the meshes it worked on - until the editor closed.
+   */
+  stopListening?: () => void;
 };
 
 let worker: Worker | null = null;
@@ -81,6 +87,7 @@ function settle(requestId: number) {
   const entry = pending.get(requestId);
   if (!entry) return null;
   clearTimeout(entry.timer);
+  entry.stopListening?.();
   pending.delete(requestId);
   notifyBusy();
   return entry;
@@ -91,6 +98,7 @@ function dropWorker(crashed: boolean) {
   worker?.terminate();
   worker = null;
   simplifySourceInWorker = null;
+  moldMasterInWorker = null;
   workerReady = null;
   if (crashed) {
     crashes += 1;
@@ -213,14 +221,15 @@ async function runGeometryTask<T>(task: GeometryTask, args: unknown, fallback: (
         reject(error instanceof Error ? error : new Error(String(error)));
       }
     }, GEOMETRY_WORKER_TIMEOUT_MS);
-    pending.set(requestId, { resolve: resolve as (value: unknown) => void, reject, fallback, timer, sharedLists: packed.lists, quiet, task, ...(progress ? { progress } : {}) });
-    notifyBusy();
-    signal?.addEventListener("abort", () => {
+    const onAbort = () => {
       if (!settle(requestId)) return;
       // Nothing else waits on it: stop the work instead of letting it run on. A task that keeps something in the
       // worker for the next one (`finishCalledOff`: the mesh the simplify panel reads once) runs to its end instead.
       if (pending.size === 0 && !finishCalledOff) dropWorker(false);
-    }, { once: true });
+    };
+    pending.set(requestId, { resolve: resolve as (value: unknown) => void, reject, fallback, timer, sharedLists: packed.lists, quiet, task, ...(progress ? { progress } : {}), ...(signal ? { stopListening: () => signal.removeEventListener("abort", onAbort) } : {}) });
+    notifyBusy();
+    signal?.addEventListener("abort", onAbort, { once: true });
     try {
       ready.postMessage(request, packedTransfer(packed));
     } catch {
@@ -366,11 +375,50 @@ export async function splitShapeIntoHeightBandsOffThread(shape: WorkplaneShape, 
   return (await runGeometryTask<{ parts: WorkplaneShape[] | null }>("heightBands", { shape, plan }, onPage, () => ({ parts: null }))).parts;
 }
 
-/** analyseMoldForShapes (lib/moldTool.ts) off the page, quietly: the mold panel's live check. Called off, it never answers. */
-export function analyseMoldOffThread(targets: readonly WorkplaneShape[], options: MoldOptions, signal?: AbortSignal): Promise<MoldAnalysisResult> {
+/**
+ * overhangFigures (lib/overhangFigures.ts) off the page, quietly: the line under the view while "Show overhangs" is on,
+ * worked out again after every change. On a million triangles it held the page for seconds each time. Called off (a
+ * newer change), it never answers; one that times out has no figures.
+ */
+export function overhangFiguresOffThread(shapes: readonly WorkplaneShape[], angle: number, signal?: AbortSignal): Promise<OverhangFigures | null> {
+  const onPage = async () => overhangFigures([...shapes], angle);
+  if (containsText([...shapes])) return onPage();
+  return runGeometryTask<OverhangFigures | null>("overhangFigures", { shapes: [...shapes], angle }, onPage, () => null, signal, true);
+}
+
+/** The master the worker keeps for the mold panel: the shapes it was built from, and the key it is kept under. */
+let moldMasterInWorker: { targets: readonly WorkplaneShape[]; key: number } | null = null;
+let moldMasterCounter = 0;
+
+/**
+ * analyseMoldForShapes (lib/moldTool.ts) off the page, quietly: the mold panel's live check. The worker builds the
+ * master once and keeps it with the ratings of its directions (analyseKeptMoldMaster), so a check after a change of a
+ * setting goes over without the shapes and rates no direction twice (Discussion #2232). The shapes are the same while
+ * each of them is the same object. A check called off never answers; it runs to its end, or the worker and what it
+ * keeps would go with it. forgetMoldMasterOffThread lets the master go when the panel closes.
+ */
+export async function analyseMoldOffThread(targets: readonly WorkplaneShape[], options: MoldOptions, signal?: AbortSignal): Promise<MoldAnalysisResult> {
   const onPage = () => analyseMoldForShapes([...targets], options);
   if (containsText([...targets])) return onPage();
-  return runGeometryTask<MoldAnalysisResult>("moldCheck", { targets: [...targets], options }, onPage, () => ({ analysis: null, error: t("status.computeTimedOut") }), signal, true);
+  const timedOut = (): MoldAnalysisResult | { missing: true } => ({ analysis: null, error: t("status.computeTimedOut") });
+  const ask = (withTargets: boolean) => {
+    if (withTargets) moldMasterInWorker = { targets: [...targets], key: ++moldMasterCounter };
+    const masterKey = moldMasterInWorker!.key;
+    return runGeometryTask<MoldAnalysisResult | { missing: true }>("moldCheck", withTargets ? { targets: [...targets], masterKey, options } : { masterKey, options }, onPage, timedOut, signal, true, undefined, true);
+  };
+  const kept = moldMasterInWorker?.targets;
+  const first = await ask(!kept || kept.length !== targets.length || kept.some((shape, index) => shape !== targets[index]));
+  if (!("missing" in first)) return first;
+  // The worker started anew in between and keeps nothing: once more, with the shapes.
+  const second = await ask(true);
+  return "missing" in second ? onPage() : second;
+}
+
+/** The master kept for the mold panel is let go, here and in the worker. */
+export function forgetMoldMasterOffThread() {
+  if (!moldMasterInWorker) return;
+  moldMasterInWorker = null;
+  if (worker) void runGeometryTask<null>("moldCheckForget", {}, async () => null, () => null, undefined, true);
 }
 
 /** lidForShapes (lib/lidTool.ts) off the page: the lid for a body open at the top (#1009). */

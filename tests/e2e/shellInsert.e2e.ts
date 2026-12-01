@@ -38,7 +38,7 @@ function divided(kernel: Kernel, walls: Wall[]): Body {
   return body;
 }
 
-const insertOf = (kernel: Kernel, withWalls: Body, without: Body, options: { play?: number; plate?: number; wall?: number; lidRoom?: number } = {}) => {
+const insertOf = (kernel: Kernel, withWalls: Body, without: Body, options: { play?: number; plate?: number; wall?: number; lidRoom?: number; plain?: boolean; height?: number; seat?: number } = {}) => {
   const result = shellInsertForSolids(kernel, withWalls, without, options);
   if ("error" in result) throw new Error(result.error);
   return { ...result, insert: result.insert as Body };
@@ -218,5 +218,75 @@ describe("the dividers of a hollowed box as a loose insert (real Manifold kernel
     // A lip 8 mm deep would stand in the insert's wall as it is, and clears one that was given 8.5 mm of room.
     expect(closed(8).intersect(ordinary).volume()).toBeGreaterThan(1);
     expect(closed(8).intersect(insertOf(kernel, walls, box, { lidRoom: 8.5 }).insert).volume()).toBeLessThan(0.001);
+  }, 60000);
+
+  it("is a plain tray without dividers: a plate and a wall of its own, up to where the lid's lip begins or as high as set (Discussion #2193)", async () => {
+    const kernel = await runtime();
+    const box = smooth(kernel);
+    // Without dividers and not asked for as a tray, there is still no insert.
+    expect(shellInsertForSolids(kernel, box, box)).toEqual({ error: "noDividers" });
+    const made = insertOf(kernel, box, box, { plain: true });
+    const { insert } = made;
+    expect(insert.decompose().length).toBe(1);
+    expect(insert.status()).toBe("NoError");
+    const bounds = insert.boundingBox();
+    expect(bounds.min[1]).toBeCloseTo(WALL, 1);
+    expect(bounds.max[1]).toBeCloseTo(HEIGHT - SHELL_INSERT_LID_ROOM, 1);
+    expect(bounds.min[0]).toBeCloseTo(-WIDTH / 2 + WALL + SHELL_INSERT_PLAY, 2);
+    expect(bounds.max[0]).toBeCloseTo(WIDTH / 2 - WALL - SHELL_INSERT_PLAY, 2);
+    expect(bounds.min[2]).toBeCloseTo(-DEPTH / 2 + WALL + SHELL_INSERT_PLAY, 2);
+    expect(bounds.max[2]).toBeCloseTo(DEPTH / 2 - WALL - SHELL_INSERT_PLAY, 2);
+    expect(made.rim).toBeCloseTo(HEIGHT - WALL - SHELL_INSERT_LID_ROOM, 1);
+    expect(insert.intersect(box).volume()).toBeLessThan(0.001);
+    // The plate and the ring of wall on it, nothing in the middle.
+    const wide = WIDTH - 2 * WALL - 2 * SHELL_INSERT_PLAY;
+    const deep = DEPTH - 2 * WALL - 2 * SHELL_INSERT_PLAY;
+    const high = HEIGHT - WALL - SHELL_INSERT_LID_ROOM - SHELL_INSERT_PLATE;
+    const expected = wide * deep * SHELL_INSERT_PLATE + (wide * deep - (wide - 2 * SHELL_INSERT_WALL) * (deep - 2 * SHELL_INSERT_WALL)) * high;
+    expect(insert.volume()).toBeGreaterThan(expected * 0.98);
+    expect(insert.volume()).toBeLessThan(expected * 1.02);
+    // As high as it is set, the plate counted in; never above the room the lid's lip needs.
+    expect(insertOf(kernel, box, box, { plain: true, height: 12 }).insert.boundingBox().max[1]).toBeCloseTo(WALL + 12, 1);
+    expect(insertOf(kernel, box, box, { plain: true, height: 500 }).insert.boundingBox().max[1]).toBeCloseTo(HEIGHT - SHELL_INSERT_LID_ROOM, 1);
+    // A deeper lip takes more room; too little left for a wall is no tray, and neither is a tray without a wall.
+    expect(insertOf(kernel, box, box, { plain: true, lidRoom: 10 }).insert.boundingBox().max[1]).toBeCloseTo(HEIGHT - 10, 1);
+    expect(shellInsertForSolids(kernel, box, box, { plain: true, lidRoom: HEIGHT - WALL - 2 })).toEqual({ error: "tooSmall" });
+    expect(shellInsertForSolids(kernel, box, box, { plain: true, wall: 0 })).toEqual({ error: "tooSmall" });
+  }, 60000);
+
+  it("rests a plain tray on the box's shelf ledge, with room under it, and cuts it to pass a ledge further up", async () => {
+    const kernel = await runtime();
+    // A ledge 3 mm wide all round whose top lies 15 mm above the floor, and a narrower one (1.5 mm) near the rim.
+    const ledge = (width: number, top: number) => {
+      const band = kernel.Manifold.cube([WIDTH - 2 * WALL, 2, DEPTH - 2 * WALL], true);
+      const hole = kernel.Manifold.cube([WIDTH - 2 * WALL - 2 * width, 4, DEPTH - 2 * WALL - 2 * width], true);
+      return band.subtract(hole).translate([0, WALL + top - 1, 0]);
+    };
+    const one = smooth(kernel).add(ledge(3, 15));
+    const made = insertOf(kernel, one, one, { plain: true, seat: 15 });
+    const bounds = made.insert.boundingBox();
+    // On the ledge, not on the floor, and as wide as the box is open above the ledge.
+    expect(bounds.min[1]).toBeCloseTo(WALL + 15, 1);
+    expect(bounds.max[1]).toBeCloseTo(HEIGHT - SHELL_INSERT_LID_ROOM, 1);
+    expect(bounds.min[0]).toBeCloseTo(-WIDTH / 2 + WALL + SHELL_INSERT_PLAY, 2);
+    expect(bounds.max[0]).toBeCloseTo(WIDTH / 2 - WALL - SHELL_INSERT_PLAY, 2);
+    expect(made.insert.intersect(one).volume()).toBeLessThan(0.001);
+    expect(made.height).toBeCloseTo(HEIGHT - WALL - 15 - SHELL_INSERT_LID_ROOM, 1);
+    // It overlaps the ledge seen from above: that is what carries it.
+    const reach = made.insert.translate([0, -1, 0]).intersect(one).volume();
+    expect(reach).toBeGreaterThan(50);
+    // Without the seat the same tray would go down to the floor, through the ledge's opening.
+    const through = insertOf(kernel, one, one, { plain: true }).insert.boundingBox();
+    expect(through.min[1]).toBeCloseTo(WALL, 1);
+    expect(through.max[0]).toBeCloseTo(WIDTH / 2 - WALL - 3 - SHELL_INSERT_PLAY, 2);
+    // A second ledge above, at a height none of the tray's own steps falls on: the tray is cut to pass it.
+    const two = one.add(ledge(1.5, 31.5));
+    const past = insertOf(kernel, two, two, { plain: true, seat: 15, lidRoom: 0 });
+    const narrowed = past.insert.boundingBox();
+    expect(narrowed.min[1]).toBeCloseTo(WALL + 15, 1);
+    expect(narrowed.max[0]).toBeCloseTo(WIDTH / 2 - WALL - 1.5 - SHELL_INSERT_PLAY, 2);
+    expect(past.insert.intersect(two).volume()).toBeLessThan(0.001);
+    // Lifted straight up and out, it touches nothing.
+    for (const lift of [3, 9, 20]) expect(past.insert.translate([0, lift, 0]).intersect(two).volume()).toBeLessThan(0.001);
   }, 60000);
 });
