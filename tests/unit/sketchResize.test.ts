@@ -85,4 +85,42 @@ describe("resizing a sketch body (#115)", () => {
     // The original is left alone.
     expect(profile.points[1].x).toBe(40);
   });
+
+  it("stretches the pictures traced in the sketch with its outline", () => {
+    const picture = { id: "i", name: "p.png", dataUrl: "data:", mimeType: "image/png", pixelWidth: 100, pixelHeight: 40, x: 30, z: 15, width: 10, depth: 4 };
+    const stretched = stretchedSketchProfile({ ...profile, images: [picture, { ...picture, id: "turned", rotation: 90, crop: { left: 0.1, top: 0, right: 0, bottom: 0 } }, { ...picture, id: "slanted", rotation: 45 }] }, 2, 0.5);
+    // The middle moves as a point there would, and the sides stretch with the plate.
+    expect(stretched.images?.[0]).toEqual({ ...picture, x: 40, z: 12.5, width: 20, depth: 2 });
+    // A picture turned a quarter lies with its width along the plate's depth.
+    const turned = stretched.images?.[1];
+    expect([turned?.x, turned?.z, turned?.rotation]).toEqual([40, 12.5, 90]);
+    expect(turned?.width).toBeCloseTo(5, 9);
+    expect(turned?.depth).toBeCloseTo(8, 9);
+    expect(turned?.crop).toEqual({ left: 0.1, top: 0, right: 0, bottom: 0 });
+    // A slanted one cannot lean: it keeps its angle, and each side takes the length it is stretched to.
+    const slanted = stretched.images?.[2];
+    expect(slanted?.rotation).toBe(45);
+    expect(slanted?.width).toBeCloseTo(10 * Math.hypot(2, 0.5) * Math.SQRT1_2, 9);
+    expect(slanted?.depth).toBeCloseTo(4 * Math.hypot(2, 0.5) * Math.SQRT1_2, 9);
+    // Stretched evenly, a picture at any angle is simply that much larger.
+    const even = stretchedSketchProfile({ ...profile, images: [{ ...picture, rotation: 30 }] }, 3, 3).images?.[0];
+    expect(even?.width).toBeCloseTo(30, 9);
+    expect(even?.depth).toBeCloseTo(12, 9);
+    expect(even?.rotation).toBe(30);
+  });
+
+  it("keeps what a swept section and an open sketch carry, and copies a flush layer's pocket", () => {
+    const pocket = { grow: 1.5, join: "round" as const };
+    const full: SketchProfile = { ...profile, sweepAnchor: "left", sweepEndSize: 50, notes: [{ id: "n", text: "here", x: 40, z: 20, offPlane: 0.25 }], flush: { depth: 0.6, height: 2, pocket } };
+    const stretched = stretchedSketchProfile(full, 2, 0.5);
+    expect(stretched.sweepAnchor).toBe("left");
+    expect(stretched.sweepEndSize).toBe(50);
+    // A note stays on the corner it was put at.
+    expect(stretched.notes).toEqual([{ id: "n", text: "here", x: 60, z: 15, offPlane: 0.25 }]);
+    expect(stretched.flush).toEqual({ depth: 0.6, height: 2, pocket });
+    expect(stretched.flush?.pocket).not.toBe(pocket);
+    // The usual values are left out, as everywhere else, and nothing is added to a sketch without them.
+    const plain = stretchedSketchProfile({ ...profile, sweepAnchor: "center", sweepEndSize: 100 }, 2, 0.5);
+    expect(Object.keys(plain).sort()).toEqual(["images", "points", "segments"]);
+  });
 });

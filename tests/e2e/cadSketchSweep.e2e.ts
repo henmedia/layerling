@@ -90,6 +90,100 @@ describe("a sketch swept along its path, with the real OCCT kernel", () => {
     expect(body().zmin).toBeCloseTo(-5, 3);
   });
 
+  describe("a section with curved sides", () => {
+    type Handle = { x: number; z: number };
+    /** The 10 x 6 section left of the path's start, with handles on its points and some sides made curves. */
+    const curvedSection = (handles: Record<number, { handleIn?: Handle; handleOut?: Handle }>, curves: number[], backwards: number[] = []) => {
+      const drawn = outline([[-35, 0], [-25, 0], [-25, 6], [-35, 6]]);
+      return {
+        points: drawn.points.map((point, index) => ({ ...point, ...handles[index] })),
+        segments: drawn.segments.map((segment, index) => ({
+          ...segment,
+          ...(curves.includes(index) ? { kind: "bezier" as const } : {}),
+          ...(backwards.includes(index) ? { startId: segment.endId, endId: segment.startId } : {}),
+        })),
+      };
+    };
+    const body = (part: ReturnType<typeof curvedSection>, sweepAnchor?: "left" | "center" | "right") => {
+      const solid = buildSweptSketchSolid(kernel, { ...sketch(part, path([[-30, 0], [30, 0]])), ...(sweepAnchor ? { sweepAnchor } : {}) });
+      expect(kernel.isValid(solid)).toBe(true);
+      return kernel.getBoundingBox(solid, false);
+    };
+    // The bottom side bulges 3 below the corners, the left side 3 beyond them: three quarters of the handles' 4.
+    const bulging = () => curvedSection({ 2: { handleOut: { x: -27, z: 10 } }, 3: { handleIn: { x: -33, z: 10 }, handleOut: { x: -39, z: 4 } }, 0: { handleIn: { x: -39, z: 2 } } }, [2, 3]);
+
+    it("stands on the sketch plane with the lowest point of a curve, and has the curve's edge on the path", () => {
+      const left = body(bulging(), "left");
+      expect(left.ymin).toBeCloseTo(0, 4);
+      expect(left.ymax).toBeCloseTo(9, 4);
+      expect(left.zmin).toBeCloseTo(0, 4);
+      expect(left.zmax).toBeCloseTo(13, 4);
+      const centred = body(bulging());
+      expect(centred.ymin).toBeCloseTo(0, 4);
+      expect(centred.zmin).toBeCloseTo(-6.5, 4);
+      expect(centred.zmax).toBeCloseTo(6.5, 4);
+      // The right side is straight: its corners are the edge, as before.
+      const right = body(bulging(), "right");
+      expect(right.zmin).toBeCloseTo(-13, 4);
+      expect(right.zmax).toBeCloseTo(0, 4);
+    });
+
+    it("keeps the curve's edge on the path and its lowest point on the plane with an end size too (#2263)", () => {
+      const solid = buildSweptSketchSolid(kernel, { ...sketch(bulging(), path([[-30, 0], [30, 0]])), sweepAnchor: "left", sweepEndSize: 50 });
+      expect(kernel.isValid(solid)).toBe(true);
+      const bounds = kernel.getBoundingBox(solid, false);
+      expect(bounds.ymin).toBeCloseTo(0, 4);
+      expect(bounds.ymax).toBeCloseTo(9, 4);
+      expect(bounds.zmin).toBeCloseTo(0, 4);
+      expect(bounds.zmax).toBeCloseTo(13, 4);
+    });
+
+    it("reads a curve drawn against the way round the outline with the handles of that side", () => {
+      // The left side alone, stored from the first point to the last: it leaves by handleOut and arrives by handleIn.
+      const part = curvedSection({ 0: { handleOut: { x: -39, z: 2 } }, 3: { handleIn: { x: -39, z: 4 } } }, [3], [3]);
+      const left = body(part, "left");
+      expect(left.zmin).toBeCloseTo(0, 4);
+      expect(left.zmax).toBeCloseTo(13, 4);
+      expect(left.ymin).toBeCloseTo(0, 4);
+      expect(left.ymax).toBeCloseTo(6, 4);
+    });
+
+    it("takes a side with one handle only, or a bulge to the right, as what the body is built from", () => {
+      // A curve with one handle is built as a straight line: the handle far out moves nothing.
+      const oneHandle = body(curvedSection({ 3: { handleOut: { x: -60, z: 3 } } }, [3]), "left");
+      expect(oneHandle.zmin).toBeCloseTo(0, 4);
+      expect(oneHandle.zmax).toBeCloseTo(10, 4);
+      // The right side bulging 3: the right edge is the curve's, the left one the corners'.
+      const part = curvedSection({ 1: { handleOut: { x: -21, z: 2 } }, 2: { handleIn: { x: -21, z: 4 } } }, [1]);
+      const right = body(part, "right");
+      expect(right.zmin).toBeCloseTo(-13, 4);
+      expect(right.zmax).toBeCloseTo(0, 4);
+      const left = body(part, "left");
+      expect(left.zmin).toBeCloseTo(0, 4);
+      expect(left.zmax).toBeCloseTo(13, 4);
+    });
+
+    it("measures a round side as the circle the kernel builds, not as its Bezier curve", () => {
+      // A circle of radius 10 from three arcs of 120 degrees, turned so that no arc has its outermost point in its middle.
+      const radius = 10;
+      const reach = (4 / 3) * Math.tan(Math.PI / 6) * radius;
+      const points: SketchPoint[] = [0, 1, 2].map((index) => {
+        const angle = 0.4 + (index * 2 * Math.PI) / 3;
+        const x = -30 + radius * Math.cos(angle);
+        const z = radius * Math.sin(angle);
+        const tangent = { x: -Math.sin(angle) * reach, z: Math.cos(angle) * reach };
+        return { id: `round-${index}`, x, z, handleIn: { x: x - tangent.x, z: z - tangent.z }, handleOut: { x: x + tangent.x, z: z + tangent.z } };
+      });
+      const round = { points, segments: points.map((point, index) => ({ id: `${point.id}-s`, kind: "bezier" as const, startId: point.id, endId: points[(index + 1) % 3].id })) };
+      const left = body(round, "left");
+      expect(kernel.subShapeCount(buildSweptSketchSolid(kernel, sketch(round, path([[-30, 0], [30, 0]]))), "face")).toBe(5);
+      expect(left.zmin).toBeCloseTo(0, 5);
+      expect(left.zmax).toBeCloseTo(20, 5);
+      expect(left.ymin).toBeCloseTo(0, 5);
+      expect(left.ymax).toBeCloseTo(20, 5);
+    });
+  });
+
   it("turns a corner as a mitre, and the volume is the section times the length of the path", () => {
     const solid = buildSweptSketchSolid(kernel, sketch(section(), path([[-20, 0], [20, 0], [20, 30]])));
     expect(kernel.isValid(solid)).toBe(true);

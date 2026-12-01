@@ -272,6 +272,34 @@ export function placementPatchForNewShape(
   };
 }
 
+/**
+ * placementPatchForNewShape for a shape asked for on the base plate at a height and with a turn of the caller's
+ * own (MCP create_shape with elevation or rotation): it lies in its rest turn (`turnX`, the roof's) with its
+ * foot at `elevation` and its middle over `at`, then is tilted about the plate's Z axis by `rotationZ` and
+ * turned about the upright by `rotation`, both through its middle. With `turnX` 0 the angles come back as given.
+ */
+export function restingPatchWithOwnTurn(
+  shape: Pick<WorkplaneShape, "height"> & Partial<Pick<WorkplaneShape, "depth">>,
+  at: { x: number; z: number },
+  elevation: number,
+  turnX: number,
+  rotation = 0,
+  rotationZ = 0,
+): Pick<WorkplaneShape, "x" | "z" | "elevation" | "rotation" | "rotationX" | "rotationZ"> {
+  const laid = placementPatchForNewShape(shape, horizontalPlacementWorkplane(elevation), { x: at.x, y: elevation, z: at.z }, false, turnX);
+  const radians = THREE.MathUtils.degToRad;
+  const rest = new THREE.Quaternion().setFromEuler(new THREE.Euler(radians(laid.rotationX ?? 0), radians(laid.rotation), radians(laid.rotationZ ?? 0), "XYZ"));
+  // The caller's turn comes after the rest turn, so it is about the plate's axes, not the lying shape's own.
+  const own = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, radians(rotation), radians(rotationZ), "XYZ"));
+  const euler = new THREE.Euler().setFromQuaternion(own.multiply(rest), "XYZ");
+  return {
+    ...laid,
+    rotation: clean(THREE.MathUtils.radToDeg(euler.y)),
+    rotationX: clean(THREE.MathUtils.radToDeg(euler.x)),
+    rotationZ: clean(THREE.MathUtils.radToDeg(euler.z)),
+  };
+}
+
 export function translationToWorkplane(
   workplane: PlacementWorkplane,
   worldVertices: PlacementPoint[],

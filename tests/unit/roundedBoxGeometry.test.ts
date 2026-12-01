@@ -358,7 +358,6 @@ describe("rounded box: top and bottom on their own", () => {
   });
 
   it("keeps a flat top over a rounded bottom, and the other way round", () => {
-    // (the edge is drawn as a quarter of an ellipse as wide as the corner radius, so the two are alike here)
     const flatTop = build({ cornerFillet: 6, topBottomFillet: 0, bottomFillet: 6 });
     const position = flatTop.getAttribute("position");
     expect(signedVolume(position)).toBeGreaterThan(0);
@@ -406,5 +405,148 @@ describe("rounded box: top and bottom on their own", () => {
     expect([...edgeUseCounts(position).values()].every((uses) => uses === 2)).toBe(true);
     expect(verticalExtent(geometry, 20)).toBeCloseTo(40, 3);
     expect(verticalExtent(geometry, 0)).toBeLessThan(40 - 1);
+  });
+});
+
+describe("rounded box: the top and bottom rounds are their own radius, whatever the corner radius", () => {
+  type Options = Parameters<typeof createRoundedBoxGeometry>[0];
+  const size = { width: 40, depth: 30, height: 20 };
+  const closedAndClean = (geometry: ReturnType<typeof createRoundedBoxGeometry>) => {
+    const position = geometry.getAttribute("position");
+    let flat = 0;
+    for (let i = 0; i + 2 < position.count; i += 3) {
+      const a = new THREE.Vector3().fromBufferAttribute(position, i);
+      const b = new THREE.Vector3().fromBufferAttribute(position, i + 1).sub(a);
+      const c = new THREE.Vector3().fromBufferAttribute(position, i + 2).sub(a);
+      if (b.cross(c).length() < 1e-9) flat += 1;
+    }
+    expect(flat).toBe(0);
+    for (let i = 0; i < position.count * 3; i += 1) expect(Number.isFinite(position.array[i])).toBe(true);
+    expect([...edgeUseCounts(position).values()].filter((uses) => uses !== 2).length).toBe(0);
+    return signedVolume(position);
+  };
+  /**
+   * The body's volume from its sections: at an end's angle t the outline is set in by r (1 - cos t) and the corner
+   * radius is as much smaller. (Measured against the kernel's body: within 0.001 mm of it for a corner radius of 0
+   * or at least the end's radius.)
+   */
+  const sectionVolume = ({ width, depth, height, cornerFillet = 0, topBottomFillet = 0, bottomFillet = topBottomFillet }: Options) => {
+    const area = (inset: number) => (width - 2 * inset) * (depth - 2 * inset) - (4 - Math.PI) * Math.max(0, cornerFillet - inset) ** 2;
+    const end = (radius: number) => {
+      const steps = 20000;
+      let sum = 0;
+      for (let i = 0; i < steps; i += 1) {
+        const angle = ((i + 0.5) / steps) * (Math.PI / 2);
+        sum += area(radius * (1 - Math.cos(angle))) * radius * Math.cos(angle) * (Math.PI / 2 / steps);
+      }
+      return sum;
+    };
+    return end(topBottomFillet) + end(bottomFillet) + area(0) * (height - topBottomFillet - bottomFillet);
+  };
+
+  it("rounds the top and bottom edges of a box with sharp upright edges (they stayed sharp, in slivers of no area)", () => {
+    for (const quality of [2, 4, 8]) {
+      const options = { ...size, cornerFillet: 0, topBottomFillet: 5, roundedBoxQuality: quality };
+      const volume = closedAndClean(createRoundedBoxGeometry(options));
+      const exact = sectionVolume(options);
+      // the chords lie inside the round
+      expect(volume).toBeLessThan(exact);
+      expect(volume / exact).toBeGreaterThan(quality === 2 ? 0.99 : 0.997);
+    }
+    // one end only
+    for (const ends of [{ topBottomFillet: 3, bottomFillet: 0 }, { topBottomFillet: 0, bottomFillet: 3 }]) {
+      const options = { ...size, cornerFillet: 0, roundedBoxQuality: 8, ...ends };
+      const volume = closedAndClean(createRoundedBoxGeometry(options));
+      expect(Math.abs(volume / sectionVolume(options) - 1)).toBeLessThan(1e-3);
+    }
+  });
+
+  it("draws the end's round as a quarter circle of its own radius, not an ellipse as wide as the corner radius", () => {
+    for (const [cornerFillet, topBottomFillet] of [[2, 8], [5, 3], [8, 2], [0, 6]]) {
+      const geometry = createRoundedBoxGeometry({ ...size, cornerFillet, topBottomFillet, roundedBoxQuality: 8 });
+      closedAndClean(geometry);
+      const position = geometry.getAttribute("position");
+      // In the middle of the depth, the +x side's top round: around (20 - r, 20 - r), r from it.
+      let seen = 0;
+      for (let i = 0; i < position.count; i += 1) {
+        if (Math.abs(position.getZ(i)) > 1e-6 && Math.abs(Math.abs(position.getZ(i)) - (15 - Math.max(cornerFillet, topBottomFillet))) > 1e-4) continue;
+        const x = position.getX(i);
+        const y = position.getY(i);
+        if (x < 20 - topBottomFillet - 1e-6 || y < 20 - topBottomFillet - 1e-6) continue;
+        if (Math.abs(position.getZ(i)) > 15 - Math.max(cornerFillet, topBottomFillet) + 1e-4) continue;
+        expect(Math.hypot(x - (20 - topBottomFillet), y - (20 - topBottomFillet))).toBeCloseTo(topBottomFillet, 4);
+        seen += 1;
+      }
+      expect(seen).toBeGreaterThan(8);
+    }
+  });
+
+  it("matches the body's sections for any pair of corner and end radii", () => {
+    for (const cornerFillet of [0, 2, 5, 8]) {
+      for (const ends of [{ topBottomFillet: 3 }, { topBottomFillet: 5 }, { topBottomFillet: 8 }, { topBottomFillet: 8, bottomFillet: 5 }, { topBottomFillet: 3, bottomFillet: 8 }, { topBottomFillet: 0, bottomFillet: 3 }]) {
+        const options = { ...size, cornerFillet, roundedBoxQuality: 8, ...ends };
+        const volume = closedAndClean(createRoundedBoxGeometry(options));
+        // (the ellipse was up to 12 % off: corner radius 2 under ends of 8)
+        expect(Math.abs(volume / sectionVolume(options) - 1)).toBeLessThan(1.5e-3);
+      }
+    }
+  }, 30_000);
+
+  it("keeps twice the quality as pieces of every quarter arc, the ends' and the corners'", () => {
+    for (const quality of [2, 5, 8]) {
+      const position = createRoundedBoxGeometry({ ...size, cornerFillet: 6, topBottomFillet: 4, roundedBoxQuality: quality }).getAttribute("position");
+      const levels = new Set<string>();
+      const aroundCorner = new Set<string>();
+      for (let i = 0; i < position.count; i += 1) {
+        if (position.getY(i) > 16 - 1e-6) levels.add(position.getY(i).toFixed(4));
+        if (Math.abs(position.getY(i) - 10) < 6 + 1e-6 && position.getX(i) > 14 - 1e-6 && position.getZ(i) > 9 - 1e-6) aroundCorner.add(`${position.getX(i).toFixed(4)},${position.getZ(i).toFixed(4)}`);
+      }
+      expect(levels.size).toBe(quality * 2 + 1);
+      expect(aroundCorner.size).toBe(quality * 2 + 1);
+    }
+  });
+
+  it("stays closed where an end is rounded to a ridge, a point or a ball, and on a thin post", () => {
+    const cases: Options[] = [
+      // a ridge along the width, with sharp and with rounded upright edges
+      { width: 40, depth: 20, height: 20, cornerFillet: 0, topBottomFillet: 10, bottomFillet: 0, roundedBoxQuality: 8 },
+      { width: 40, depth: 20, height: 20, cornerFillet: 5, topBottomFillet: 10, bottomFillet: 0, roundedBoxQuality: 8 },
+      // a ball
+      { width: 20, depth: 20, height: 20, cornerFillet: 10, topBottomFillet: 10, roundedBoxQuality: 8 },
+      // posts thinner than their ends' radius: drawn in to the middle and no further
+      { width: 4, depth: 4, height: 40, cornerFillet: 1, topBottomFillet: 10, roundedBoxQuality: 8 },
+      { width: 4, depth: 6, height: 40, cornerFillet: 2, topBottomFillet: 2, roundedBoxQuality: 8 },
+      { width: 4, depth: 30, height: 40, cornerFillet: 0, topBottomFillet: 10, roundedBoxQuality: 8 },
+      // no wall left between the two ends
+      { width: 40, depth: 30, height: 20, cornerFillet: 3, topBottomFillet: 14, bottomFillet: 6, roundedBoxQuality: 4 },
+    ];
+    for (const options of cases) {
+      const geometry = createRoundedBoxGeometry(options);
+      expect(closedAndClean(geometry)).toBeGreaterThan(0);
+      expect(geometry.boundingBox!.min.y).toBeCloseTo(0, 5);
+      expect(geometry.boundingBox!.max.y).toBeCloseTo(options.height, 5);
+      expect(geometry.boundingBox!.max.x - geometry.boundingBox!.min.x).toBeCloseTo(options.width, 4);
+      expect(geometry.boundingBox!.max.z - geometry.boundingBox!.min.z).toBeCloseTo(options.depth, 4);
+    }
+    const ball = createRoundedBoxGeometry(cases[2]);
+    expect(Math.abs(signedVolume(ball.getAttribute("position")) / ((4 / 3) * Math.PI * 1000) - 1)).toBeLessThan(5e-3);
+    const position = ball.getAttribute("position");
+    for (let i = 0; i < position.count; i += 1) expect(Math.hypot(position.getX(i), position.getY(i) - 10, position.getZ(i))).toBeCloseTo(10, 4);
+  });
+
+  it("chamfers the top and bottom edges at quality 1 by their own measure, also with sharp upright edges (#239)", () => {
+    // Sharp upright edges: the box less a 5 mm chamfer round the top and the bottom, two frusta and no wall changed.
+    const sharp = createRoundedBoxGeometry({ ...size, cornerFillet: 0, topBottomFillet: 5, roundedBoxQuality: 1 });
+    expect(closedAndClean(sharp)).toBeCloseTo(10 * 1200 + 2 * (5 / 6) * (1200 + 4 * 35 * 25 + 30 * 20), 2);
+    // The top's flat is set in by the chamfer (3), not by the corner radius (6): 45 degrees.
+    const mixed = createRoundedBoxGeometry({ ...size, cornerFillet: 6, topBottomFillet: 3, roundedBoxQuality: 1 });
+    closedAndClean(mixed);
+    const position = mixed.getAttribute("position");
+    let reach = 0;
+    for (let i = 0; i < position.count; i += 1) if (position.getY(i) > 20 - 1e-6) reach = Math.max(reach, position.getX(i));
+    expect(reach).toBeCloseTo(20 - 3, 5);
+    // Equal measures give the body there always was, every corner one triangle (its volume as measured before).
+    const equal = createRoundedBoxGeometry({ ...size, cornerFillet: 5, topBottomFillet: 5, roundedBoxQuality: 1 });
+    expect(closedAndClean(equal)).toBeCloseTo(20166.6667, 2);
   });
 });

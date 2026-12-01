@@ -228,6 +228,9 @@ export function starProfileLoops(
     if (t <= 1e-4 || r <= 1e-4) return { start: corner, end: corner };
     const previous = base[(index - 1 + total) % total];
     const next = base[(index + 1) % total];
+    // Both edges in one line: no corner to round, as in buildStarContourPoints. Rounded all the same, the arc was
+    // drawn around the point itself and stood its whole radius out of the star.
+    if (Math.hypot(previous.x + next.x - 2 * corner.x, previous.z + next.z - 2 * corner.z) < 1e-9 * edgeLength) return { start: corner, end: corner };
     return roundedCorner(previous, corner, next, t, r, cornerAngles(previous, corner, next).sinAlpha);
   });
   return [mapLoop(loopFromCorners(corners), safeWidth / outerSize, 0, safeDepth / outerSize, 0)];

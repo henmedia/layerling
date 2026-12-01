@@ -56,6 +56,7 @@ export function sketchCornerAt(profile: SketchProfile, pointId: string): SketchC
   let second = legs[1];
   let closed = false;
   let convex = true;
+  let winding = 0;
   const path = orderedSketchPaths(profile).find((entry) => entry.points.some((candidate) => candidate.id === pointId));
   if (path?.closed) {
     const index = path.points.findIndex((candidate) => candidate.id === pointId);
@@ -74,6 +75,7 @@ export function sketchCornerAt(profile: SketchProfile, pointId: string): SketchC
       }, 0);
       const turn = (point.x - previous.x) * (following.z - point.z) - (point.z - previous.z) * (following.x - point.x);
       convex = turn * area >= 0;
+      winding = Math.sign(area) || 0;
     }
   }
   const fromFirst = { x: first.far.x - point.x, z: first.far.z - point.z };
@@ -83,8 +85,11 @@ export function sketchCornerAt(profile: SketchProfile, pointId: string): SketchC
   const smaller = Math.abs(signed);
   const interior = convex ? smaller : 2 * Math.PI - smaller;
   // The inside lies on the side the second line is on when the corner is convex, on the other side when it is a dent.
+  // Around a closed outline that is the same side at every corner, given by the way the outline runs. Read from
+  // the two lines alone, a point in the middle of a straight side (180 degrees) has no side: the sign of a zero
+  // decided, and the angle typed there bent the line out of the outline on two sides of a square.
   const side = Math.sign(signed) || 1;
-  const sweep = (convex ? side : -side) * interior;
+  const sweep = (winding !== 0 ? -winding : convex ? side : -side) * interior;
   return {
     point,
     before: first,

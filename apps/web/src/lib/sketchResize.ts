@@ -58,18 +58,36 @@ export function stretchedSketchProfile(profile: SketchProfile, x: number, z: num
       handleOut: point.handleOut ? map(point.handleOut) : undefined,
     })),
     segments: profile.segments.map((segment) => ({ ...segment })),
-    images: (profile.images ?? []).map((image) => ({ ...image })),
+    // A picture traced in the sketch stays under the lines drawn on it: its middle moves as a point there, and
+    // each of its sides takes the length it is stretched to. It keeps its angle - a picture cannot lean, so one
+    // lying slanted only follows a sketch stretched unevenly as well as a rectangle can.
+    images: (profile.images ?? []).map((image) => {
+      const radians = ((image.rotation ?? 0) * Math.PI) / 180;
+      const cos = Math.cos(radians);
+      const sin = Math.sin(radians);
+      return {
+        ...image,
+        ...map(image),
+        width: image.width * Math.hypot(x * cos, z * sin),
+        depth: image.depth * Math.hypot(x * sin, z * cos),
+      };
+    }),
     // The stroke keeps its width: a stretched frame keeps its wall.
     ...(profile.stroke ? { stroke: { ...profile.stroke } } : {}),
     ...(profile.silhouette ? { silhouette: true } : {}),
     // The hole keeps its size and moves with the outline it sits beside.
     ...(profile.keyring ? { keyring: { ...profile.keyring, ...map(profile.keyring) } } : {}),
     // A layer laid in flush (#215) keeps its depth; its pocket follows the outline.
-    ...(profile.flush ? { flush: { ...profile.flush } } : {}),
+    ...(profile.flush ? { flush: { ...profile.flush, ...(profile.flush.pocket ? { pocket: { ...profile.flush.pocket } } : {}) } } : {}),
     // The inset keeps its distance and radius.
     ...(profile.inset ? { inset: { ...profile.inset } } : {}),
     // Text on a tag's back keeps its letter size and stays centred (tagBack.ts).
     ...(profile.back ? { back: { ...profile.back } } : {}),
     ...(profile.backFill ? { backFill: true } : {}),
+    // What a sweep reads stays for the day the body is made one again.
+    ...(profile.sweepAnchor && profile.sweepAnchor !== "center" ? { sweepAnchor: profile.sweepAnchor } : {}),
+    ...(profile.sweepEndSize !== undefined && profile.sweepEndSize !== 100 ? { sweepEndSize: profile.sweepEndSize } : {}),
+    // A note stays at the place of the outline it was put at.
+    ...(profile.notes ? { notes: profile.notes.map((note) => ({ ...note, ...map(note) })) } : {}),
   };
 }
