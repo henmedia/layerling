@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { boundsForShapes, localGroupBounds } from "@/lib/editorMeshCore";
 import { restoreGroupedChildren } from "@/lib/editorBooleans";
+import { normalizeGridfinityType } from "@/lib/gridfinityGeometry";
 import { quaternionForShape } from "@/lib/geometryRotation";
 import { groupedContentScale } from "@/lib/groupScale";
 import { resizedShapeSize, shapeDepth, shapeWidth, shellRebuildEntry } from "@/lib/workplaneShapes";
@@ -13,6 +14,13 @@ import type { WorkplaneShape } from "@/types/layerling";
 
 /** The part of a lid's group that is the box: the solid that can be hollowed again from its settings. */
 const isHollowedBox = (child: WorkplaneShape) => !child.hole && shellRebuildEntry(child) !== null;
+
+/**
+ * The part of a lid's group that is the box the lid was made for, as the Lid tool sees it: a hollowed box, or a
+ * Gridfinity bin or tray, which is open at the top as it is made and is not hollowed (issue #2252). Hollow and a resize
+ * keep to hollowed boxes: a Gridfinity bin is made again from its own settings, not from a hollowing.
+ */
+export const isLidBox = (child: WorkplaneShape) => isHollowedBox(child) || (!child.hole && child.kind === "gridfinity" && normalizeGridfinityType(child.gridfinityType) !== "baseplate");
 
 /**
  * The hollowed box inside a body that Make lid grouped with the lid's parts, as it stands in the design and under the
@@ -67,7 +75,7 @@ export function lidOnTop(shapes: readonly WorkplaneShape[], body: WorkplaneShape
  * its group and gets all its lids made again, which goes only where none of them sits on the other end. Null where the
  * tool makes a new lid: no lid on this end, or a group that cannot be taken apart so.
  */
-export function lidToChange(shapes: readonly WorkplaneShape[], body: WorkplaneShape, isBox: (child: WorkplaneShape) => boolean = isHollowedBox): { lid: WorkplaneShape; bare: WorkplaneShape } | null {
+export function lidToChange(shapes: readonly WorkplaneShape[], body: WorkplaneShape, isBox: (child: WorkplaneShape) => boolean = isLidBox): { lid: WorkplaneShape; bare: WorkplaneShape } | null {
   const lid = body.hole ? undefined : lidOnTop(shapes, body);
   const bare = lid ? (body.groupedShapes?.length ? (lidsAllOnTop(shapes, body) ? lidGroupBody(body, isBox) : null) : body) : null;
   return lid && bare ? { lid, bare } : null;

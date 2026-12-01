@@ -11,7 +11,8 @@ import { revolveProfileFitsAxis } from "@/lib/cadSketchRevolve";
 import { buildSketchRevolveMesh, normalizeSketchRevolveSettings } from "@/lib/sketchRevolve";
 import { placementWorkplaneCoordinates, type PlacementWorkplane } from "@/lib/placementWorkplane";
 import { silhouetteSketchProfile } from "@/lib/sketchCadProfile";
-import { sweepPlan } from "@/lib/cadSketchSweep";
+import { sweepPlan, type SweepProblem } from "@/lib/cadSketchSweep";
+import type { MessageKey } from "@/lib/messages.en";
 import { SKETCH_LOFT_FAILED, SKETCH_LOFT_HOLES, SKETCH_LOFT_OUTLINES, SKETCH_LOFT_STROKE_UNSUPPORTED, type SketchLoftSection } from "@/lib/cadSketchLoft";
 import { filledGrowPockets, steppedEdgeWall, strokeEdgeChamfer, strokedSketchProfile } from "@/lib/sketchStroke";
 import { keyringSketchProfile } from "@/lib/sketchKeyring";
@@ -254,6 +255,14 @@ export function withExtrudeDeformsKept(rebuilt: WorkplaneShape, existing?: Workp
   return Object.keys(present).length ? canonicalizeShape({ ...rebuilt, ...present }) : rebuilt;
 }
 
+const SWEEP_PROBLEM_MESSAGES: Record<SweepProblem, MessageKey> = {
+  "no-profile": "sketch.sweepNoProfile",
+  "no-path": "sketch.sweepNoPath",
+  "many-paths": "sketch.sweepManyPaths",
+  "end-size-closed": "sketch.sweepEndSizeClosed",
+  "end-size-corner": "sketch.sweepEndSizeCorner",
+};
+
 /**
  * A sketch swept along its path (#400): the closed outlines are the cross-section, the construction
  * line the path. An exact CAD body like an extruded one, so Fillet, Chamfer and the STEP export work.
@@ -262,7 +271,7 @@ export function withExtrudeDeformsKept(rebuilt: WorkplaneShape, existing?: Workp
 export async function cadShapeFromSketchSweep(profile: SketchProfile, existing?: WorkplaneShape | null) {
   const planned = sweepPlan(profile);
   if ("problem" in planned) {
-    throw new Error(t(planned.problem === "no-profile" ? "sketch.sweepNoProfile" : planned.problem === "no-path" ? "sketch.sweepNoPath" : "sketch.sweepManyPaths"));
+    throw new Error(t(SWEEP_PROBLEM_MESSAGES[planned.problem]));
   }
   const response = await requestSketchCad({ type: "build", profile: cloneSketchProfile(profile), height: MIN_SHAPE_DIMENSION, sweep: true }, SKETCH_SWEEP_TIMEOUT_MS);
   if (response.type === "error") throw new Error(t("sketch.sweepFailed"));

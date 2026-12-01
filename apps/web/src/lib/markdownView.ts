@@ -104,8 +104,8 @@ type InlineScan = {
   text: string;
   /** Each `[` that has its `]`, by position, matched once with a stack. */
   brackets: Map<number, number>;
-  /** The positions of every `)` in order, made when a link first needs one. */
-  parens: number[] | null;
+  /** The positions of every `(` and of every `)` in order, made when a link first needs them. */
+  parens: { open: number[]; close: number[] } | null;
   /** For a marker or a run of backticks: the position from which it was looked for and is not there. */
   missing: Map<string, number>;
 };
@@ -142,6 +142,30 @@ function backtickRun(text: string, index: number) {
   return BACKTICKS.exec(text)?.[0] ?? "";
 }
 
+/** The positions of every `(` and `)` of a text, read once. */
+function parenPositions(text: string) {
+  const open: number[] = [];
+  const close: number[] = [];
+  for (let index = 0; index < text.length; index += 1) {
+    const code = text.charCodeAt(index);
+    if (code === 40) open.push(index);
+    else if (code === 41) close.push(index);
+  }
+  return { open, close };
+}
+
+/** How many of the sorted positions are at or before `limit`, found by halving. */
+function countUpTo(positions: number[], limit: number) {
+  let low = 0;
+  let high = positions.length;
+  while (low < high) {
+    const middle = (low + high) >> 1;
+    if (positions[middle] <= limit) low = middle + 1;
+    else high = middle;
+  }
+  return low;
+}
+
 /**
  * A link's target written right after its label: `(url)` or `(url "title")`, the title being dropped.
  * Returns the address and where the text goes on, or null when there is no such part.
@@ -150,23 +174,20 @@ function linkTarget(scan: InlineScan, from: number): { url: string; end: number 
   const { text } = scan;
   if (text[from] !== "(") return null;
   // The first ")" after the "(", found by halving the sorted list of them rather than by reading on.
-  const parens = (scan.parens ??= Array.from(text.matchAll(/\)/g), (match) => match.index!));
-  let low = 0;
-  let high = parens.length;
-  while (low < high) {
-    const middle = (low + high) >> 1;
-    if (parens[middle] <= from) low = middle + 1;
-    else high = middle;
-  }
+  const parens = (scan.parens ??= parenPositions(text));
+  let low = countUpTo(parens.close, from);
+  const opensBefore = countUpTo(parens.open, from);
   // An address may hold parentheses of its own ("https://en.wikipedia.org/wiki/Nut_(hardware)"): while
   // more have opened than closed, the next ")" is still part of it. A few levels are enough for any
-  // real address and keep this short whatever the text holds.
-  let close = parens[low];
+  // real address and keep this short whatever the text holds. Both are counted from the lists of
+  // positions, never by reading the text in between: a text of thousands of "[a](" with a ")" only at
+  // its very end would otherwise be read to that end once for each of them. Up to the ")" tried at
+  // `level`, exactly `level` others have closed.
+  let close: number | undefined = parens.close[low];
   for (let level = 0; close !== undefined && level < 4; level += 1) {
-    const inside = text.slice(from + 1, close);
-    if (inside.split("(").length <= inside.split(")").length) break;
+    if (countUpTo(parens.open, close) - opensBefore <= level) break;
     low += 1;
-    close = parens[low];
+    close = parens.close[low];
   }
   if (close === undefined) return null;
   const inside = text.slice(from + 1, close).trim();

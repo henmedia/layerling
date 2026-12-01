@@ -51,6 +51,7 @@ import { saveWithLessHistoryIfNeeded } from "@/lib/historyTrim";
 import { describeSaveError, probeBrowserStorage, saveFailureKind, storageLooksBroken, storageProbeText, type SaveFailureKind } from "@/lib/saveFailureDiagnosis";
 import { reportBugReportError } from "@/lib/bugReport";
 import { leaveGuardReleased, provideDesignSaveState } from "@/lib/leaveGuard";
+import { SAVE_NOW_EVENT } from "@/lib/useNewVersionNotice";
 import { GuideHelpLink } from "@/components/GuideHelpLink";
 import { WelcomeGuideBody } from "@/components/WelcomeGuide";
 import { DashboardWelcome, useWelcomeHidden } from "@/components/DashboardWelcome";
@@ -1404,6 +1405,10 @@ export default function Home() {
   // browser asks first. A save takes well under a second, so this rarely shows.
   useEffect(() => {
     const warnWhileSaving = (event: BeforeUnloadEvent) => {
+      // A change of the last moment has not reached the save queue yet (the editor gathers changes for a moment
+      // before it hands them on), so the tab would close without a word. Asking the editor to hand them on now
+      // is done at once and does nothing when nothing waits.
+      window.dispatchEvent(new Event(SAVE_NOW_EVENT));
       // Also once a save has failed: the newest state lives only in this tab then (#1652).
       if (Object.keys(projectShapeSaveQueuesRef.current).length === 0 && unsavedProjectsRef.current.size === 0) return;
       // "Reload anyway" in the update notice was the answer already (#1639).
@@ -1957,12 +1962,9 @@ export default function Home() {
         sharedProject: sharedProject ? { fileName: sharedProject.fileName, revision: sharedProject.revision, path: sharedProject.path ?? "" } : undefined,
       };
       const entry = projectShapeCacheEntry(now, restored.shapes, restored.history, restored.historyIndex, restored.assets, restored.attachments);
-      await saveProjectShapes(project.id, entry, projectShapeSaveContext(project));
-      step = 4;
-      // A file opened as a new design goes where new designs go; a server design is there already.
-      const { project: placed, problem } = sharedProject || existing ? { project } : await placeNewDesignRef.current(project);
-      if (placed.sharedProject && !sharedProject) void refreshSharedProjects();
-      // A file saved with a view opens in it; the working copy of a server design keeps its own.
+      // A file saved with a view opens in it; the working copy of a server design keeps its own. Written before the
+      // save: the package it stores, and the one that goes to the server, read these values, and written afterwards
+      // they were missing from both until the design was next changed.
       if (restored.view && !existing) writeDesignView(project.id, restored.view);
       if (restored.savedViews && !existing) writeSavedViews(project.id, restored.savedViews);
       if (restored.selectionSets && !existing) writeSelectionSets(project.id, restored.selectionSets);
@@ -1975,6 +1977,11 @@ export default function Home() {
       }
       if (restored.cornerRulers && !existing) writeCornerRulers(project.id, restored.cornerRulers);
       if (restored.tapeMeasurements && !existing) writeTape(project.id, restored.tapeMeasurements);
+      await saveProjectShapes(project.id, entry, projectShapeSaveContext(project));
+      step = 4;
+      // A file opened as a new design goes where new designs go; a server design is there already.
+      const { project: placed, problem } = sharedProject || existing ? { project } : await placeNewDesignRef.current(project);
+      if (placed.sharedProject && !sharedProject) void refreshSharedProjects();
       setProjectShapesById((current) => ({ ...current, [project.id]: entry }));
       // Saving later writes into the file it came from (#251).
       if (fileHandle) rememberLylFile(project.id, fileHandle, lylFileStamp(file));
@@ -2254,7 +2261,7 @@ export default function Home() {
         sharedProject: undefined,
       };
       const entry = projectShapeCacheEntry(now, restored.shapes, restored.history, restored.historyIndex, restored.assets, restored.attachments);
-      await saveProjectShapes(project.id, entry, projectShapeSaveContext(project));
+      // Before the save, which packs these values with the design.
       if (!existing) {
         if (restored.view) writeDesignView(project.id, restored.view);
         if (restored.savedViews) writeSavedViews(project.id, restored.savedViews);
@@ -2264,6 +2271,7 @@ export default function Home() {
         if (restored.cornerRulers) writeCornerRulers(project.id, restored.cornerRulers);
         if (restored.tapeMeasurements) writeTape(project.id, restored.tapeMeasurements);
       }
+      await saveProjectShapes(project.id, entry, projectShapeSaveContext(project));
       setProjectShapesById((current) => ({ ...current, [project.id]: entry }));
       setProjects((current) => existing
         ? current.map((candidate) => (candidate.id === project.id ? project : candidate))
@@ -2929,7 +2937,7 @@ export default function Home() {
               sketchPlacementWorkplane: restored.sketchPlacementWorkplane,
             };
             const entry = projectShapeCacheEntry(now, restored.shapes, restored.history, restored.historyIndex, restored.assets, restored.attachments);
-            await saveProjectShapes(refilled.id, entry, projectShapeSaveContext(refilled));
+            // Before the save, which packs these values with the design.
             if (restored.view) writeDesignView(refilled.id, restored.view);
             if (restored.savedViews) writeSavedViews(refilled.id, restored.savedViews);
             if (restored.selectionSets) writeSelectionSets(refilled.id, restored.selectionSets);
@@ -2937,6 +2945,7 @@ export default function Home() {
             if (restored.description) writeDesignDescription(refilled.id, restored.description);
             if (restored.cornerRulers) writeCornerRulers(refilled.id, restored.cornerRulers);
             if (restored.tapeMeasurements) writeTape(refilled.id, restored.tapeMeasurements);
+            await saveProjectShapes(refilled.id, entry, projectShapeSaveContext(refilled));
             await showRestored(refilled, true, design.thumbnail, restored.shapes.length);
             continue;
           }
@@ -2959,6 +2968,14 @@ export default function Home() {
           sketchPlacementWorkplane: restored.sketchPlacementWorkplane,
         };
         const entry = projectShapeCacheEntry(now, restored.shapes, restored.history, restored.historyIndex, restored.assets, restored.attachments);
+        // Before the save and the upload, which pack these values with the design; the design keeps this id on a server.
+        if (restored.view) writeDesignView(local.id, restored.view);
+        if (restored.savedViews) writeSavedViews(local.id, restored.savedViews);
+        if (restored.selectionSets) writeSelectionSets(local.id, restored.selectionSets);
+        if (restored.drawingInfo) writeDesignDrawingInfo(local.id, restored.drawingInfo);
+        if (restored.description) writeDesignDescription(local.id, restored.description);
+        if (restored.cornerRulers) writeCornerRulers(local.id, restored.cornerRulers);
+        if (restored.tapeMeasurements) writeTape(local.id, restored.tapeMeasurements);
         await saveProjectShapes(local.id, entry, projectShapeSaveContext(local));
         let project = local;
         const thumbnail = design.thumbnail;
@@ -2970,13 +2987,6 @@ export default function Home() {
           project = outcome.project;
           if (outcome.problem && !serverProblem) serverProblem = outcome.problem;
         }
-        if (restored.view) writeDesignView(project.id, restored.view);
-        if (restored.savedViews) writeSavedViews(project.id, restored.savedViews);
-        if (restored.selectionSets) writeSelectionSets(project.id, restored.selectionSets);
-        if (restored.drawingInfo) writeDesignDrawingInfo(project.id, restored.drawingInfo);
-        if (restored.description) writeDesignDescription(project.id, restored.description);
-        if (restored.cornerRulers) writeCornerRulers(project.id, restored.cornerRulers);
-        if (restored.tapeMeasurements) writeTape(project.id, restored.tapeMeasurements);
         await showRestored(project, false, thumbnail, restored.shapes.length);
       } catch {
         failed += 1;
@@ -3252,12 +3262,13 @@ export default function Home() {
         thumbnailVersion: undefined,
       };
       const entry = projectShapeCacheEntry(now, stored.shapes ?? [], stored.history, stored.historyIndex, stored.assets ?? [], stored.attachments);
-      await saveProjectShapes(copy.id, entry, projectShapeSaveContext(copy));
       // The bodies keep their ids in the copy, so the measurements of the tape measure fit it as they did the original (#881).
+      // All three before the save, which packs them with the copy.
       writeTape(copy.id, readTape(source.id));
       // The drawing number and revision go with it, to be changed for the copy's own drawings.
       writeDesignDrawingInfo(copy.id, readDesignDrawingInfo(source.id));
       writeDesignDescription(copy.id, readDesignDescription(source.id));
+      await saveProjectShapes(copy.id, entry, projectShapeSaveContext(copy));
       // With new designs on the server, the copy goes there too, beside a server original or into the open folder.
       const { project: placed, problem } = await placeNewDesign(copy, source.sharedProject?.path ?? sharedPathRef.current);
       setProjectShapesById((current) => ({ ...current, [placed.id]: entry }));

@@ -118,15 +118,15 @@ Zavrteno telo je natančno telo kot izvlečeno: sprejme posnetja in zaokrožitve
 
 {{ui:sketch.sweep}} povleče obris vzdolž poti: kabelski kanal, ki zavije za vogal, cev, zaščita okoli jermena, obroč okoli šestkotnika. Gumb stoji ob {{ui:sketch.extrude}} in {{ui:sketch.revolve}} v skupini {{ui:sketch.group.create}}.
 
-- **Prerez** kot sklenjen obris, kot običajno. Nariši ga tako, kot bi ga videl, ko gledaš vzdolž poti od njenega začetka: počez čez pot je levo in desno skice, zgoraj je zgoraj na končanem telesu. Votel prerez, žleb ali cev, je obris z drugim v njem. Privzeto je prerez centriran na poti. Meni ob znački načina zgoraj omogoča, da na pot namesto tega postaviš njegov levi ali desni rob ({{ui:sketch.sweepAnchorLeft}}, {{ui:sketch.sweepAnchorRight}}, gledano vzdolž poti), tako da letev lahko sedi na eni strani črte ali sledi robu dela. Telo stoji na ravnini skice z najnižjo točko prereza.
-
 Na isti list narišeš dve stvari:
 
-- **Prerez** kot sklenjen obris, kot običajno. Nariši ga tako, kot bi ga videl, če gledaš vzdolž poti z njenega začetka: počez čez pot sta v skici levo in desno, zgoraj je zgoraj na končnem telesu. Votel prerez, kanal ali cev, je obris z drugim v njem. Prerez je počez na sredini poti, telo pa stoji z najnižjo točko prereza na ravnini skice.
+- **Prerez** kot sklenjen obris, kot običajno. Nariši ga tako, kot bi ga videl, ko gledaš vzdolž poti od njenega začetka: počez čez pot je levo in desno skice, zgoraj je zgoraj na končanem telesu. Votel prerez, žleb ali cev, je obris z drugim v njem. Privzeto je prerez centriran na poti. Meni ob znački načina zgoraj omogoča, da na pot namesto tega postaviš njegov levi ali desni rob ({{ui:sketch.sweepAnchorLeft}}, {{ui:sketch.sweepAnchorRight}}, gledano vzdolž poti), tako da letev lahko sedi na eni strani črte ali sledi robu dela. Telo stoji na ravnini skice z najnižjo točko prereza.
 
 - **Pot** kot {{ui:sketch.construction}}: vklopi jo in riši črte ali krivulje, eno samo verigo, odprto ali sklenjeno (sklenjena veriga da obroč). Pot leži ravno v ravnini skice.
 
 Prerez nariši ob tisti konec poti, kjer naj se začne; pot se začne na koncu, ki mu je najbližje. Nato klikni {{ui:sketch.finishSweep}}. Vogal iz ravnih kosov postane zareza na gerung, krivulja ostane gladka, prerez pa ostane pokonci po vsej poti. Telo je natančno kot potegnjeno: zaobljenje, posnetje roba in izvoz STEP delujejo. Če manjka sklenjen obris ali pot, ali je več ločenih poti, layerling to pove. Z {{ui:inspector.editSketch}} se vrneš v skico in spremeniš prerez ali pot.
+
+**Prerez, ki spreminja velikost: {{ui:sketch.sweepEndSize}}.** Polje zgoraj, ob meniju za rob na poti, pove, kako velik je prerez na koncu poti, v odstotkih začetne velikosti. 30 se proti koncu stanjša, za rog, kavelj ali vejo; 150 se razširi, za lijak ali šobo; 100 ohrani velikost. Prerez se spreminja enakomerno vzdolž poti in okoli svoje sredine, zato okrogla cev ostane na sredini svoje poti; če je na poti njegov levi ali desni rob, ta rob ostane tam. Stena votlega prereza se spremeni v enakem razmerju. Pot mora biti odprta in je sestavljena bodisi samo iz ravnih črt, katerih vogali postanejo zareze na gerung, bodisi iz črt in krivulj, ki se stikajo brez ostrega vogala. Vzdolž loka velikost natančno sledi dolžini; vzdolž katere koli druge krivulje lahko vmes nekoliko prehiteva ali zaostaja, na koncu pa je spet prava.
 
 ## Gradnja kot kontura
 

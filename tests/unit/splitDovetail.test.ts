@@ -89,6 +89,14 @@ describe("the dovetail's settings", () => {
     expect(dovetailChamfer({ dovetailWidth: 3, dovetailDepth: 1.5 })).toBeCloseTo(0.3, 9);
   });
 
+  it("chamfer the tongue's ends to begin with, and leave them square when switched off (Discussion #2258)", () => {
+    expect(SPLIT_CONNECTOR_DEFAULTS.dovetailChamfers).toBe(true);
+    expect(normalizeSplitConnectorOptions({ dovetailChamfers: false }).dovetailChamfers).toBe(false);
+    expect(normalizeSplitConnectorOptions({ dovetailChamfers: "no" }).dovetailChamfers).toBe(true);
+    expect(dovetailChamfer({ ...dovetail, dovetailChamfers: true })).toBeCloseTo(0.8, 9);
+    expect(dovetailChamfer({ ...dovetail, dovetailChamfers: false })).toBe(0);
+  });
+
   it("give a cut face one tongue for every six widths across it, at least one and at most four", () => {
     expect(autoDovetailCount(30, 6)).toBe(1);
     expect(autoDovetailCount(72, 6)).toBe(2);

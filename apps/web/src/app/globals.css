@@ -3383,6 +3383,18 @@ html[data-theme="dark"] .edge-modifier-quick-actions button.active {
   opacity: 0.8;
 }
 
+/* A random arrangement's seed with the dice beside it. */
+.hole-pattern-panel .hole-pattern-seed {
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  margin-top: 0;
+}
+
+.hole-pattern-seed button {
+  display: inline-flex;
+  align-items: center;
+}
+
 /* The top layer's colour: the label and a swatch on one line. */
 .hole-pattern-layer-color {
   display: flex;
@@ -6992,9 +7004,10 @@ html[data-theme="dark"] .visibility-hidden-badge {
   background: var(--sketch-bg, #fcfbf8);
 }
 
+/* Below the title row in its usual spot (10 px gap, the row's 38 px and 8 px), which would cover its menus. */
 .sketch-mode-badge {
   position: absolute;
-  top: 8px;
+  top: 56px;
   left: 50%;
   z-index: 9;
   padding: 4px 10px;
@@ -7010,6 +7023,11 @@ html[data-theme="dark"] .visibility-hidden-badge {
 
 /* The badge picks what the sketch becomes (#655). */
 .sketch-mode-badge.switchable {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  width: max-content;
+  max-width: calc(100% - 16px);
   padding: 0;
   pointer-events: auto;
 }
@@ -7025,9 +7043,32 @@ html[data-theme="dark"] .visibility-hidden-badge {
   appearance: none;
 }
 
-.sketch-mode-badge.switchable select:focus-visible {
+.sketch-mode-badge.switchable :is(select, input):focus-visible {
   outline: 2px solid #ffffff;
   outline-offset: 1px;
+}
+
+.sketch-sweep-end-size {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+  padding: 0 10px;
+  white-space: nowrap;
+}
+
+.sketch-sweep-end-size input {
+  width: 4.5em;
+  padding: 1px 4px;
+  color: #1f2a24;
+  background: #ffffff;
+  border: 0;
+  border-radius: 4px;
+  font: inherit;
+  text-align: right;
+}
+
+.sketch-sweep-end-size input[aria-invalid="true"] {
+  color: #b3261e;
 }
 
 .sketch-mode-badge.switchable option {
@@ -9153,6 +9194,14 @@ html[data-theme="dark"] .touch-multi-select {
   background: rgba(34, 139, 84, 0.12);
   border-color: rgba(26, 118, 70, 0.86);
   border-style: dashed;
+}
+
+/* How far the split plane's arrow has been dragged, beside the pointer (Discussion #2282). */
+.dimension-label.split-drag-readout {
+  transform: translate(16px, calc(-100% - 12px));
+  pointer-events: none;
+  cursor: default;
+  white-space: nowrap;
 }
 
 .move-dimension-overlay {

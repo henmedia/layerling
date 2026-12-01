@@ -3,7 +3,7 @@ import manifoldModule from "manifold-3d";
 import type { WorkplaneShape } from "@/types/layerling";
 import { buildGroupedShapeFromSelection } from "@/lib/editorBooleans";
 import { boundsForShapes } from "@/lib/editorMeshCore";
-import { lidBodyUp, lidGroupBody, lidGroupBodyResized, lidGroupStretched, lidOnOtherEndOnly, lidOnTop, lidPlaceAgain, lidSitsOnTop, lidToChange, lidsAllOnTop } from "@/lib/lidGroup";
+import { isLidBox, lidBodyUp, lidGroupBody, lidGroupBodyResized, lidGroupStretched, lidOnOtherEndOnly, lidOnTop, lidPlaceAgain, lidSitsOnTop, lidToChange, lidsAllOnTop } from "@/lib/lidGroup";
 import { rememberManifoldRuntime } from "@/lib/manifoldHandle";
 import { sceneShape } from "@/lib/shapeCatalog";
 import { canonicalizeShape, resizedShapeSize, shapeDepth, shapeWidth } from "@/lib/workplaneShapes";
@@ -196,5 +196,40 @@ describe("which end of its body a lid sits on", () => {
     const second = lidFor(turned, "second");
     expect(lidOnTop([turned, lid, second], turned)?.id).toBe("second");
     expect(lidToChange([turned, lid, second], turned, isBox)).toBeNull();
+  });
+});
+
+/**
+ * Issue #2252: a Gridfinity bin is open at the top as it is made, not hollowed. Grouped with a lid's magnet pockets, the
+ * Lid tool must still find it in the group and change that lid, where it made a second lid beside the first.
+ */
+describe("a Gridfinity bin grouped with its lid's parts", () => {
+  const bin = (id: string, extra: Partial<WorkplaneShape> = {}) =>
+    sceneShape({ id, name: "Bin", kind: "gridfinity", color: "#4f7fa8", x: 0, z: 0, elevation: 0, width: 83.5, depth: 41.5, height: 25.4, gridfinityType: "bin", gridfinityLip: true, ...extra });
+
+  it("is taken as the box by the Lid tool, a baseplate and a hole are not", () => {
+    expect(isLidBox(bin("b"))).toBe(true);
+    expect(isLidBox(bin("t", { gridfinityType: "tray" }))).toBe(true);
+    expect(isLidBox(bin("p", { gridfinityType: "baseplate" }))).toBe(false);
+    expect(isLidBox(bin("h", { hole: true }))).toBe(false);
+    expect(isLidBox(part("plain", "Box", 0, 0, 10, 10, 10))).toBe(false);
+  });
+
+  it("gets its lid changed instead of a second one", async () => {
+    const built = await buildGroupedShapeFromSelection([
+      bin("bin"),
+      part("pocket", "Magnet pocket 1", -37.4, 16.4, 6.2, 6.2, 3.2, 23.2, { hole: true }),
+    ], 2_000_000);
+    if (!built.group) throw new Error("no group");
+    const group = canonicalizeShape({ ...built.group, groupOperation: "group", name: "Bin" });
+    const lid = { ...part("lid", "Bin lid", 93.5, 0, 83.5, 41.5, 7), lidFor: { body: group.id, options: {}, up: lidBodyUp(group) } };
+    const change = lidToChange([group, lid], group);
+    expect(change?.lid.id).toBe("lid");
+    // The bin itself, under the group's id and name, where it stands: the lid is made again for it.
+    expect(change?.bare).toMatchObject({ id: group.id, name: "Bin", kind: "gridfinity", gridfinityType: "bin" });
+    expect([change!.bare.x, change!.bare.z, change!.bare.elevation ?? 0]).toEqual([expect.closeTo(0, 3), expect.closeTo(0, 3), expect.closeTo(0, 3)]);
+    expect(shapeWidth(change!.bare)).toBeCloseTo(83.5, 3);
+    // Hollow and a resize keep to hollowed boxes: they find no box in the group.
+    expect(lidGroupBody(group)).toBeNull();
   });
 });

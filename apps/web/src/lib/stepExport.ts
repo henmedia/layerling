@@ -560,6 +560,14 @@ function describe(shape: WorkplaneShape, reason: string): SkippedShape {
   return { name: shape.name, kind: shape.kind, reason, code: skipCodeFor(shape, reason) };
 }
 
+/**
+ * A body whose holes the kernel could not cut: it is in the file, without them. Its own word, not "failed", which
+ * says the kernel could not build the body, as if it were missing from the file.
+ */
+export function holeCutSkipped(part: Pick<SkippedShape, "name" | "kind">): SkippedShape {
+  return { name: part.name, kind: part.kind, reason: "hole subtraction failed; exported solid without holes", code: "holeCut" };
+}
+
 export type Aabb = { min: [number, number, number]; max: [number, number, number] };
 
 // World-space AABB used to decide whether a hole actually reaches a body. A hole
@@ -717,7 +725,7 @@ async function buildScope(brep: Brep, shapes: WorkplaneShape[], skipped: Skipped
     if (overlapping.length === 0) return part;
     const cut = brep.cutAll(part.solid, overlapping.map((hole) => hole.solid));
     if (cut.ok) return { ...part, solid: cut.value };
-    skipped.push({ name: part.name, kind: part.kind, reason: "hole subtraction failed; exported solid without holes", code: "failed" });
+    skipped.push(holeCutSkipped(part));
     return part;
   });
 }

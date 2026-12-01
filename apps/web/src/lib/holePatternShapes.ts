@@ -74,14 +74,30 @@ export function readPerforableFace(positions: ArrayLike<number>, point: Vec, nor
   if (triangleCount === 0 || n.lengthSq() < 1e-12) return { ok: false, reason: "noFace" };
   n.normalize();
 
-  const p = new THREE.Vector3(point.x, point.y, point.z);
   const hit = nearestFaceTriangle(positions, point, n);
   if (hit < 0) return { ok: false, reason: "noFace" };
+  return perforableFaceAt(positions, point, n, hit, planarFaceTriangles(positions, hit));
+}
 
-  const face = planarFaceTriangles(positions, hit);
+/**
+ * `readPerforableFace` from the triangle the click landed on: `n` is the click's normal at length one, `face` the flat
+ * face round `hit`. Each of these is a walk over the whole mesh, so whoever has them already hands them on, and with
+ * `round` the round face round `hit` as well (null for none); left out, it is looked for here, once.
+ */
+function perforableFaceAt(
+  positions: ArrayLike<number>,
+  point: Vec,
+  n: THREE.Vector3,
+  hit: number,
+  face: ReturnType<typeof planarFaceTriangles>,
+  round?: ReturnType<typeof roundFaceTriangles>,
+): FaceReadResult {
+  const p = new THREE.Vector3(point.x, point.y, point.z);
   if (!face || (face.triangles.length < 2 && facetOfCurvedSurface(positions, face.triangles))) return { ok: false, reason: face ? "curved" : "noFace" };
-  // A facet of a round wall is two triangles in one plane, but the wall is curved: not a flat face (#1393).
-  if (flatOrRoundFaceTriangles(positions, hit)?.round) return { ok: false, reason: "curved" };
+  // A facet of a round wall is two triangles in one plane, but the wall is curved: not a flat face (#1393). The round
+  // face wins as in flatOrRoundFaceTriangles: when it reaches further than the flat strip.
+  const wall = round === undefined ? roundFaceTriangles(positions, hit) : round;
+  if (wall && wall.triangles.length > face.triangles.length) return { ok: false, reason: "curved" };
 
   const workplane = faceFrameWorkplane(point, n);
   // Lay the origin on the face's plane itself, not on whatever the click was slightly off by.
@@ -106,8 +122,7 @@ export function readPerforableFace(positions: ArrayLike<number>, point: Vec, nor
   const thickness = Math.max(0, planeOffset - lowest);
   const body = positions instanceof Float64Array ? positions : Float64Array.from(positions);
   const behind = nearestRayHit(body, origin, n.clone().negate());
-  const wall = behind === null ? thickness : Math.min(thickness, behind);
-  return { ok: true, face: { workplane, outline, thickness, wall, body } };
+  return { ok: true, face: { workplane, outline, thickness, wall: behind === null ? thickness : Math.min(thickness, behind), body } };
 }
 
 /**
@@ -162,12 +177,15 @@ export function readHolePatternFace(positions: ArrayLike<number>, point: Vec, no
   n.normalize();
   const hit = nearestFaceTriangle(positions, point, n);
   if (hit < 0) return { ok: false, reason: "noFace" };
-  const found = flatOrRoundFaceTriangles(positions, hit);
-  if (found?.round) {
-    const wall = readRoundWall(positions, found.triangles, found.round, point, n);
+  // The flat and the round face round the hit are found once here and handed on to the flat read: it looked for the
+  // hit and both faces again, seven walks over the mesh for a click on a flat face where three do.
+  const flat = planarFaceTriangles(positions, hit);
+  const round = roundFaceTriangles(positions, hit);
+  if (round && round.triangles.length > (flat?.triangles.length ?? 1)) {
+    const wall = readRoundWall(positions, round.triangles, round.axis, point, n);
     if (wall) return { ok: true, face: wall };
   }
-  return readPerforableFace(positions, point, normal);
+  return perforableFaceAt(positions, point, n, hit, flat, round);
 }
 
 /**
@@ -286,6 +304,11 @@ function readRoundWall(positions: ArrayLike<number>, triangles: number[], axisFi
     slot += 1;
   }
 
+  // The world's x seen along the axis (z on a wall lying along x), as a flat face's frame runs along it too.
+  const fixed = new THREE.Vector3(1, 0, 0).projectOnPlane(axis);
+  if (fixed.lengthSq() < 1e-8) fixed.set(0, 0, 1);
+  const start = Math.atan2(fixed.dot(around), fixed.dot(reference)) * radius;
+
   const clickedAlong = clicked.clone().sub(centre).dot(axis);
   const round: RoundWall = {
     axisPoint: { x: centre.x, y: centre.y, z: centre.z },
@@ -294,7 +317,7 @@ function readRoundWall(positions: ArrayLike<number>, triangles: number[], axisFi
     reference: { x: reference.x, y: reference.y, z: reference.z },
     around: { x: around.x, y: around.y, z: around.z },
     outside,
-    outline: { radius, circumference: Math.PI * 2 * radius, closed, triangles: flatTriangles, edges },
+    outline: { radius, circumference: Math.PI * 2 * radius, closed, triangles: flatTriangles, edges, start },
     others,
   };
   const facing = outside ? reference.clone() : reference.clone().negate();

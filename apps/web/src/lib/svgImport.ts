@@ -784,12 +784,15 @@ export function analyzeTriangleSoup(positions: readonly number[]): TriangleSoupA
   };
 }
 
-export function validateClosedSolidTriangleSoup(positions: readonly number[], label = "SVG") {
-  const analysis = analyzeTriangleSoup(positions);
+/**
+ * What a measured mesh must be to count as a solid: not too large, watertight and with volume. Triangles of no area
+ * are refused unless `sliversAllowed`.
+ */
+function checkClosedSolid(analysis: TriangleSoupAnalysis, label: string, sliversAllowed: boolean) {
   if (analysis.triangleCount > MAX_SVG_TRIANGLES) {
     throw new Error(`${label} is too complex (${analysis.triangleCount} triangles; maximum ${MAX_SVG_TRIANGLES})`);
   }
-  if (analysis.degenerateTriangles > 0) {
+  if (!sliversAllowed && analysis.degenerateTriangles > 0) {
     throw new Error(`${label} contains ${analysis.degenerateTriangles} zero-area triangle${analysis.degenerateTriangles === 1 ? "" : "s"}`);
   }
   if (analysis.boundaryEdges > 0 || analysis.nonManifoldEdges > 0) {
@@ -801,22 +804,17 @@ export function validateClosedSolidTriangleSoup(positions: readonly number[], la
   return analysis;
 }
 
+export function validateClosedSolidTriangleSoup(positions: readonly number[], label = "SVG") {
+  return checkClosedSolid(analyzeTriangleSoup(positions), label, false);
+}
+
 /**
  * The check of a body the kernel made: closed, watertight and with volume, as for any import, but a sliver
  * of no area is allowed - where two outlines meet at a single point the kernel's body has one, and it is
  * harmless (#420).
  */
 function validateKernelSolid(analysis: TriangleSoupAnalysis) {
-  if (analysis.triangleCount > MAX_SVG_TRIANGLES) {
-    throw new Error(`SVG is too complex (${analysis.triangleCount} triangles; maximum ${MAX_SVG_TRIANGLES})`);
-  }
-  if (analysis.boundaryEdges > 0 || analysis.nonManifoldEdges > 0) {
-    throw new Error("SVG is not a watertight manifold");
-  }
-  if (analysis.width <= 0 || analysis.height <= 0 || analysis.depth <= 0 || analysis.surfaceArea <= 0 || analysis.volume <= analysis.volumeTolerance) {
-    throw new Error("SVG does not enclose a non-zero volume");
-  }
-  return analysis;
+  return checkClosedSolid(analysis, "SVG", true);
 }
 
 /** The paths that make the body: visibly filled ones, and the closed parts of visibly stroked ones. */
@@ -866,6 +864,98 @@ export async function prepareSvgImport(timeoutMs = 10_000) {
 const SVG_TOUCH_CLOSING = 0.05;
 const SVG_TOUCH_SIMPLIFY = 0.002;
 const SVG_TOUCH_CLOSING_LARGER = [0.1, 0.2, 0.35];
+// A part drawn no nearer to the rest than this, and no thinner, is safe as it is drawn: the closing's own measure,
+// five hundred times what the later steps weld.
+const SVG_PLAIN_CLEARANCE = SVG_TOUCH_CLOSING;
+
+/**
+ * Whether outlines keep clear of each other and of themselves: no corner nearer than {@link SVG_PLAIN_CLEARANCE} to an
+ * edge of another outline, or to a far part of its own, and no edge shorter than the closing would leave. Outlines
+ * that touch, nearly touch or leave a neck thinner than that fail: the later steps weld corners a ten-thousandth
+ * apart, and a body with such a neck lost a part of itself there. With `only`, just those rings are tested, against all.
+ */
+function outlinesKeepApart(rings: ReadonlyArray<ReadonlyArray<readonly [number, number]>>, only: ReadonlySet<number> | null = null) {
+  const clearance = SVG_PLAIN_CLEARANCE;
+  let edgeCount = 0;
+  for (const ring of rings) edgeCount += ring.length;
+  if (!edgeCount) return true;
+  // Every edge: its ends, its ring, how far along the ring it starts, and its length.
+  const ax = new Float64Array(edgeCount), ay = new Float64Array(edgeCount), bx = new Float64Array(edgeCount), by = new Float64Array(edgeCount);
+  const along = new Float64Array(edgeCount), length = new Float64Array(edgeCount);
+  const ringOf = new Int32Array(edgeCount);
+  const around = new Float64Array(rings.length);
+  let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+  for (let ring = 0, edge = 0; ring < rings.length; ring += 1) {
+    const points = rings[ring];
+    let run = 0;
+    for (let index = 0; index < points.length; index += 1, edge += 1) {
+      const from = points[index], to = points[(index + 1) % points.length];
+      ax[edge] = from[0];
+      ay[edge] = from[1];
+      bx[edge] = to[0];
+      by[edge] = to[1];
+      ringOf[edge] = ring;
+      along[edge] = run;
+      length[edge] = Math.hypot(to[0] - from[0], to[1] - from[1]);
+      if (length[edge] < clearance && (!only || only.has(ring))) return false;
+      run += length[edge];
+      minX = Math.min(minX, from[0]);
+      minY = Math.min(minY, from[1]);
+      maxX = Math.max(maxX, from[0]);
+      maxY = Math.max(maxY, from[1]);
+    }
+    around[ring] = run;
+  }
+  if (![minX, minY, maxX, maxY].every(Number.isFinite)) return false;
+  // A grid of cells, each with the edges that pass within the clearance of it; coarser while long edges would fill too many.
+  let cells = Math.min(256, Math.max(1, Math.ceil(Math.sqrt(edgeCount))));
+  let cellWidth = 0, cellHeight = 0, columns = 0, rows = 0;
+  const column = (x: number) => Math.min(columns - 1, Math.max(0, Math.floor((x - minX) / cellWidth)));
+  const row = (y: number) => Math.min(rows - 1, Math.max(0, Math.floor((y - minY) / cellHeight)));
+  let starts: Int32Array;
+  for (;;) {
+    cellWidth = Math.max((maxX - minX) / cells, clearance);
+    cellHeight = Math.max((maxY - minY) / cells, clearance);
+    columns = Math.floor((maxX - minX) / cellWidth) + 1;
+    rows = Math.floor((maxY - minY) / cellHeight) + 1;
+    starts = new Int32Array(columns * rows + 1);
+    let entries = 0;
+    for (let edge = 0; edge < edgeCount; edge += 1) {
+      const c0 = column(Math.min(ax[edge], bx[edge]) - clearance), c1 = column(Math.max(ax[edge], bx[edge]) + clearance);
+      const r0 = row(Math.min(ay[edge], by[edge]) - clearance), r1 = row(Math.max(ay[edge], by[edge]) + clearance);
+      entries += (c1 - c0 + 1) * (r1 - r0 + 1);
+      for (let r = r0; r <= r1; r += 1) for (let c = c0; c <= c1; c += 1) starts[r * columns + c + 1] += 1;
+    }
+    if (entries <= 4_000_000 || cells === 1) break;
+    cells = Math.max(1, cells >> 2);
+  }
+  for (let cell = 0; cell < columns * rows; cell += 1) starts[cell + 1] += starts[cell];
+  const filled = starts.slice(0, columns * rows);
+  const listed = new Int32Array(starts[columns * rows]);
+  for (let edge = 0; edge < edgeCount; edge += 1) {
+    const c0 = column(Math.min(ax[edge], bx[edge]) - clearance), c1 = column(Math.max(ax[edge], bx[edge]) + clearance);
+    const r0 = row(Math.min(ay[edge], by[edge]) - clearance), r1 = row(Math.max(ay[edge], by[edge]) + clearance);
+    for (let r = r0; r <= r1; r += 1) for (let c = c0; c <= c1; c += 1) listed[filled[r * columns + c]++] = edge;
+  }
+  // Every corner (the start of its edge) against the edges near it.
+  for (let corner = 0; corner < edgeCount; corner += 1) {
+    const px = ax[corner], py = ay[corner], ring = ringOf[corner];
+    const cell = row(py) * columns + column(px);
+    for (let at = starts[cell]; at < starts[cell + 1]; at += 1) {
+      const edge = listed[at];
+      if (only && !only.has(ring) && !only.has(ringOf[edge])) continue;
+      const dx = bx[edge] - ax[edge], dy = by[edge] - ay[edge];
+      const span = dx * dx + dy * dy;
+      const t = span > 0 ? Math.min(1, Math.max(0, ((px - ax[edge]) * dx + (py - ay[edge]) * dy) / span)) : 0;
+      if (Math.hypot(px - (ax[edge] + t * dx), py - (ay[edge] + t * dy)) >= clearance) continue;
+      if (ringOf[edge] !== ring) return false;
+      // Near on its own ring is every corner to its neighbours; only a part that is far along the ring counts.
+      const apart = Math.abs(along[corner] - (along[edge] + t * length[edge]));
+      if (Math.min(apart, around[ring] - apart) > 3 * clearance) return false;
+    }
+  }
+  return true;
+}
 
 function extrudeShapesWithKernel(
   runtime: ManifoldToplevel,
@@ -925,23 +1015,65 @@ function extrudeShapesWithKernel(
     };
     // Each candidate is measured once and its measure goes back with it: the checks after this need not read every triangle again.
     const isClean = (measured: TriangleSoupAnalysis) => measured.boundaryEdges === 0 && measured.nonManifoldEdges === 0;
-    const positions = extrudeArea(closeBy(SVG_TOUCH_CLOSING));
-    if (!positions) return null;
+    let plainBuilt: { positions: number[]; analysis: TriangleSoupAnalysis } | null | undefined;
+    const plainBody = () => {
+      if (plainBuilt === undefined) {
+        const plain = extrudeArea(joined);
+        plainBuilt = plain ? { positions: plain, analysis: analyzeTriangleSoup(plain) } : null;
+      }
+      return plainBuilt;
+    };
+    // The closing takes a part thinner than twice its measure away altogether. Such a part is put back as it is drawn
+    // where it keeps clear of the rest; where it does not, it counts as left out, and the import says so.
+    let parts: InstanceType<typeof runtime.CrossSection>[] | null = null;
+    const withLostParts = (closed: InstanceType<typeof runtime.CrossSection>, built: { positions: number[]; analysis: TriangleSoupAnalysis }) => {
+      if (!parts) {
+        parts = joined.decompose();
+        made.push(...parts);
+      }
+      if (parts.length < 2) return { ...built, skippedShapes };
+      const lost = parts.filter((part) => {
+        const kept = part.intersect(closed);
+        made.push(kept);
+        return kept.isEmpty();
+      });
+      if (!lost.length) return { ...built, skippedShapes };
+      const closedRings = closed.toPolygons();
+      const lostRings = lost.flatMap((part) => part.toPolygons());
+      const lostIndices = new Set(lostRings.map((_, index) => closedRings.length + index));
+      if (outlinesKeepApart([...closedRings, ...lostRings], lostIndices)) {
+        const whole = runtime.CrossSection.union([closed, ...lost]);
+        made.push(whole);
+        const positions = extrudeArea(whole);
+        const analysis = positions ? analyzeTriangleSoup(positions) : null;
+        if (positions && analysis && isClean(analysis)) return { positions, analysis, skippedShapes };
+      }
+      return { ...built, skippedShapes: skippedShapes + lost.length };
+    };
+    const firstClosed = closeBy(SVG_TOUCH_CLOSING);
+    const positions = extrudeArea(firstClosed);
+    if (!positions) {
+      // Nothing is left of a drawing whose every part is thinner than twice the closing. Its joined outlines are then
+      // used as they are, if they make a clean body: thin bars that cross come out as one solid, not as bodies that
+      // run through each other.
+      const thin = plainBody();
+      return thin && isClean(thin.analysis) ? { ...thin, skippedShapes } : null;
+    }
     const analysis = analyzeTriangleSoup(positions);
-    if (isClean(analysis)) return { positions, analysis, skippedShapes };
+    if (isClean(analysis)) return withLostParts(firstClosed, { positions, analysis });
     // A drawing traced from a picture has many corners where outlines meet; a little more closing parts those that the
     // first one left as an edge of four triangles (#584). The picture loses a few hundredths of a millimetre at its thinnest.
     for (const closing of SVG_TOUCH_CLOSING_LARGER) {
-      const wider = extrudeArea(closeBy(closing));
+      const widerClosed = closeBy(closing);
+      const wider = extrudeArea(widerClosed);
       if (!wider) continue;
       const widerAnalysis = analyzeTriangleSoup(wider);
-      if (isClean(widerAnalysis)) return { positions: wider, analysis: widerAnalysis, skippedShapes };
+      if (isClean(widerAnalysis)) return withLostParts(widerClosed, { positions: wider, analysis: widerAnalysis });
     }
     // The closing can leave edges of four triangles on an outline with many fine holes (a stencil, #626) that the
     // plain join does not have. Then the joined outlines are used as they are; if they are no cleaner, the result stays as it was.
-    const plain = extrudeArea(joined);
-    const plainAnalysis = plain ? analyzeTriangleSoup(plain) : null;
-    return plain && plainAnalysis && isClean(plainAnalysis) ? { positions: plain, analysis: plainAnalysis, skippedShapes } : { positions, analysis, skippedShapes };
+    const plain = plainBody();
+    return plain && isClean(plain.analysis) ? { ...plain, skippedShapes } : { positions, analysis, skippedShapes };
   } catch {
     return null;
   } finally {
@@ -1212,7 +1344,9 @@ function svgMeshShape(fileName: string, built: ReturnType<typeof buildSvgExtrusi
 export function invalidSvgMeshReason(shape: WorkplaneShape) {
   if (shape.importedMesh?.sourceFormat !== "svg") return null;
   try {
-    validateClosedSolidTriangleSoup(shape.importedMesh.positions, `SVG mesh "${shape.name}"`);
+    // The same rule as the import: the kernel's body may hold triangles of no area, which close it where three
+    // corners lie on one line. Refusing them here kept a drawing that came in whole from every export.
+    checkClosedSolid(analyzeTriangleSoup(shape.importedMesh.positions), `SVG mesh "${shape.name}"`, true);
     return null;
   } catch (error) {
     return error instanceof Error ? error.message : `SVG mesh "${shape.name}" is invalid`;

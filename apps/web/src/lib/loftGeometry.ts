@@ -376,7 +376,10 @@ export function loftShapePatch(shape: WorkplaneShape, change: Partial<LoftMeasur
     THREE.MathUtils.degToRad(shape.rotationZ ?? 0),
     "XYZ",
   ));
-  return { ...patch, size: Math.max(patch.width, patch.depth), x: shape.x + offset.x, z: shape.z + offset.z };
+  // A loft tipped about x or z carries part of that move up or down: without it the foot rose or sank
+  // by that much. One standing upright keeps its patch free of a height, as it always was.
+  const lift = Math.abs(offset.y) > 1e-9 ? { elevation: (shape.elevation ?? 0) + offset.y } : {};
+  return { ...patch, size: Math.max(patch.width, patch.depth), x: shape.x + offset.x, z: shape.z + offset.z, ...lift };
 }
 
 export function loftFieldsFromMeasures(measures: LoftMeasures): Partial<WorkplaneShape> {
