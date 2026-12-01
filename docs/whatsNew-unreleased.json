@@ -1,6 +1,23 @@
 [
   {
     "topic": {
+      "de": "Mehrere Teile",
+      "en": "Several parts"
+    },
+    "title": {
+      "de": "Viele Löcher auf einmal ändern",
+      "en": "Change many holes in one go"
+    },
+    "body": {
+      "de": "Sind mehrere Teile derselben Art gewählt, etwa Zylinder oder Schraubenlöcher, zeigt das Eigenschaftenfeld jetzt deren Maße. Ein Wert dort gilt für jedes Teil, und jedes bleibt an seinem Platz. So wird aus vielen M3-Löchern in einem Schritt M4.\n\nSind die Teile verschieden groß, steht im Feld „verschiedene“, und „120%“ vergrößert jedes um seinen eigenen Anteil. Die Teile werden dabei nicht miteinander verknüpft.",
+      "en": "With several parts of one kind selected, such as cylinders or screw holes, the properties panel now shows their sizes. A value there goes to every part, and each stays where it stands. So many M3 holes become M4 in one step.\n\nWhere the parts differ, the field reads “various”, and “120%” enlarges each by its own share. The parts are not linked to each other."
+    },
+    "guide": {
+      "section": "selectionProperties"
+    }
+  },
+  {
+    "topic": {
       "de": "Fläche herausziehen",
       "en": "Face tool"
     },

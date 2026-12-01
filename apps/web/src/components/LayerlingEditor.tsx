@@ -7521,14 +7521,34 @@ export function LayerlingEditor({
   const updateShapesTogether = useCallback(
     (changes: readonly { id: string; patch: ShapeUpdatePatch }[], message?: string) => {
       if (refuseBodyLockedSelection()) return;
-      const byId = new Map(changes.map((change) => [change.id, cleanShapePatch(change.patch)]));
-      const next = shapes.map((shape) => {
-        const patch = byId.get(shape.id);
-        if (!patch) return shape;
-        const canonical = shapeWithInspectorPatch(shape, patch);
-        return workplaneShapesEqual(shape, canonical) ? shape : canonical;
-      });
-      if (next.some((shape, index) => shape !== shapes[index])) commitShapes(next, selectedIds, message);
+      // A field may report one part more than once for one value; the later change wins where they meet.
+      const byId = new Map<string, Partial<WorkplaneShape>>();
+      changes.forEach((change) => byId.set(change.id, { ...byId.get(change.id), ...cleanShapePatch(change.patch) }));
+      const applyPatches = (current: WorkplaneShape[]) => {
+        let changed = false;
+        const next = current.map((shape) => {
+          const patch = byId.get(shape.id);
+          if (!patch) return shape;
+          const canonical = shapeWithInspectorPatch(shape, patch);
+          if (workplaneShapesEqual(shape, canonical)) return shape;
+          changed = true;
+          return canonical;
+        });
+        return { changed, next };
+      };
+      // While a slider is dragged, one undo step at its end, as for a single shape.
+      if (projectInteractionActiveRef.current) {
+        setShapes((current) => {
+          const { changed, next } = applyPatches(current);
+          if (!changed) return current;
+          interactionHistoryChangedRef.current = true;
+          shapesRef.current = next;
+          return next;
+        });
+        return;
+      }
+      const { changed, next } = applyPatches(shapes);
+      if (changed) commitShapes(next, selectedIds, message);
     },
     [commitShapes, refuseLockedSelection, selectedIds, shapes, refuseBodyLockedSelection],
   );

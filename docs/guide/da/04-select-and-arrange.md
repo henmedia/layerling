@@ -224,6 +224,8 @@ En AI kan gøre det samme gennem MCP-broen med `layerling_push_face` (se kapitle
 
 Med flere dele valgt viser egenskabspanelet til højre hvor mange der er og tilbyder hvad der gælder for dem alle sammen: {{ui:inspector.solid}} eller {{ui:inspector.hole}}, én farve for alle (et klik på {{ui:inspector.solid}} åbner farverne) og låsen. Med en blandet markering gør ét klik dem alle til solider eller alle til huller. Hvis nogen af delene er låst, kan kun låsen bruges. Størrelser ændres med håndtagene, med {{ui:scalePercent.title}} eller ved at taste et tal ind i en størrelsesetiket. Med flere dele er tallet hele markeringens størrelse: hver del vokser med den, mellemrummene mellem dem også, som når du trækker et håndtag. Solid og hul virker også med højreklik eller tasterne [[S]] og [[H]].
 
+Er alle valgte dele af samme slags, f.eks. flere cylindre eller flere skruehuller, viser panelet også deres størrelser, for eksempel {{ui:prop.diameter}} eller {{ui:prop.screwHoleSize}}. En værdi dér gælder for hver del, og hver bliver, hvor den står, som havde du ændret den alene, så mange huller får en ny størrelse på én gang, med ét fortryd-trin. Er delene forskellige, står der {{ui:inspector.selectionMixedColors}} i feltet; i et felt for bredde, længde, højde eller diameter kan du så skrive "120%", og hver del får 120 % af sin egen størrelse. Delene bliver ikke forbundet. Grupper får ikke felterne: en gruppes runde huller har deres egen skyder {{ui:inspector.groupHoleDiameter}}.
+
 ## Skalér med procent
 
 For at gøre en eller flere dele større eller mindre med den samme andel, for eksempel alle dele i en printfil med 20 %, brug {{ui:scalePercent.title}}. Vælg delene, højreklik på dem og vælg {{ui:scalePercent.title}}, eller søg efter den med [[Ctrl]]+[[K]].

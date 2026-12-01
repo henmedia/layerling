@@ -221,6 +221,8 @@ Umetna inteligenca lahko isto naredi prek vmesnika MCP, z `layerling_push_face` 
 
 Če je izbranih več delov, polje z lastnostmi desno pokaže, koliko jih je, in ponudi, kar velja za vse hkrati: {{ui:inspector.solid}} ali {{ui:inspector.hole}}, barvo za vse (klik na {{ui:inspector.solid}} odpre barve) in ključavnico za zaklep. Če je izbor mešan, klik vse spremeni v telesa ali vse v luknje. Če je kateri od delov zaklenjen, je mogoče uporabiti samo ključavnico. Mere spreminjaš z ročicami, z {{ui:scalePercent.title}} ali tako, da v oznako mere vpišeš število. Pri več delih je število mera celotnega izbora: vsak del zrase z njim, tudi razmiki med deli, kot ko povlečeš ročico. Telo in luknja gresta tudi z desnim klikom ali s [[S]] in [[H]].
 
+Če so vsi izbrani deli iste vrste, na primer več valjev ali več lukenj za vijake, plošča pokaže tudi njihove mere, na primer {{ui:prop.diameter}} ali {{ui:prop.screwHoleSize}}. Vrednost, vnesena tam, velja za vsak del in vsak ostane na svojem mestu, kot bi ga spremenil posebej, tako da veliko lukenj dobi novo mero naenkrat, z enim korakom razveljavitve. Če se deli razlikujejo, v polju piše {{ui:inspector.selectionMixedColors}}; v polje za širino, dolžino, višino ali premer lahko tedaj vpišeš »120%« in vsak del dobi 120 % svoje mere. Deli potem niso povezani. Pri skupinah tega ni: okrogle izvrtine skupine imajo svoj drsnik {{ui:inspector.groupHoleDiameter}}.
+
 ## Povečava v odstotkih
 
 Če naj se en del ali več delov poveča ali zmanjša za isti delež, na primer vsi deli neke tiskalne datoteke za 20 %, uporabi {{ui:scalePercent.title}}. Izberi dele, klikni nanje z desnim gumbom in izberi {{ui:scalePercent.title}}, ali ga poišči s [[Ctrl]]+[[K]].

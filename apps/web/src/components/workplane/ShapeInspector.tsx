@@ -9,6 +9,7 @@ import { guideChapterForShape, guideSectionForShape } from "@/lib/guideLinks";
 import { useInspectorCard } from "@/lib/inspectorCards";
 import { Scissors, AlignCenter, Amphora, Boxes, Cone, ChevronDown, ChevronUp, Cylinder, Download, Eraser, Eye, EyeOff, FolderOpen, Grid3x3, ImageUp, Lamp, Lasso, Layers, Link2, Lock, Minus, Move3d, MousePointerClick, Pencil, Plus, RefreshCw, RotateCcw, Rotate3d, Ruler, Shield, ShieldCheck, Shrink, SlidersHorizontal, Spline, Split, Sprout, Tags, Trash2, TrendingDown, Unlock, Waves, X } from "lucide-react";
 import { holdsShapeLock } from "@/lib/shapeLock";
+import { selectionSizeFields, selectionTakesSizes } from "@/lib/selectionSizes";
 import { createPortal } from "react-dom";
 import { boltPinDiameter, boltSplitFits } from "@/lib/boltSplit";
 import { Fragment, createContext, useCallback, useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent, type Dispatch, type SetStateAction } from "react";
@@ -398,7 +399,7 @@ import { useMovablePanel, type MovablePanelOptions } from "@/lib/useMovablePanel
 import { meshAabb } from "@/lib/editorMeshCore";
 import { undersideOffset } from "@/lib/positionUnderside";
 import { plateOffsetOfShape, plateOffsetZOfShape } from "@/lib/buildPlates";
-import { isNonSolidShape, normalizeGroupResize, resizedShapeSize, shapeDepth, shapeHasTaper, shapeLocalOffset, shapeOverallFootprintDimensions, shapeSupportsTaper, shapeTaperDimensions, shapeWidth } from "@/lib/workplaneShapes";
+import { isNonSolidShape, normalizeGroupResize, resizedShapeSize, shapeDepth, shapeHasTaper, shapeLocalOffset, shapeOverallFootprintDimensions, shapeSupportsTaper, shapeTaperDimensions, shapeWidth, shapeWithParametricSource } from "@/lib/workplaneShapes";
 import { shapeBeforeEdgeTreatments, tubeBeforeEdgeTreatments } from "@/lib/edgeTreatmentHistory";
 import { edgeHistoryLabel } from "./EdgeModifierPanel";
 import { MAX_SKETCH_REVOLVE_TURNS, normalizeSketchRevolveSettings } from "@/lib/sketchRevolve";
@@ -10354,7 +10355,14 @@ function RangeProperty({
   formula,
   onFormula,
   onInteractionActiveChange,
-}: RangePropertyConfig & { workspace: WorkplaneWorkspaceSettings; disabled?: boolean; onReset?: () => void; onDefault?: () => void; formula?: string; onFormula?: (text: string | null | undefined) => void; onInteractionActiveChange?: (active: boolean) => void }) {
+  mixed = false,
+  onPercent,
+}: RangePropertyConfig & { workspace: WorkplaneWorkspaceSettings; disabled?: boolean; onReset?: () => void; onDefault?: () => void; formula?: string; onFormula?: (text: string | null | undefined) => void; onInteractionActiveChange?: (active: boolean) => void;
+  /** Several parts with different values (#2293): the field stays empty, and only a value typed or set by the slider changes them. */
+  mixed?: boolean;
+  /** With several parts, "120%" gives each its own share instead of the shown value's. */
+  onPercent?: (percent: number) => void;
+}) {
   const holdInteraction = useInteractionHold(onInteractionActiveChange);
   const snapStepMm = useContext(SliderSnapContext);
   const draggingSliderRef = useRef(false);
@@ -10399,7 +10407,7 @@ function RangeProperty({
   // The calculation the field was last set from comes back when it is entered (#180), as long as
   // the value still equals it; a value changed by a handle or the slider shows the number again.
   const shownFormula = formulaMatchesValue(formula, controlValue) ? formula : undefined;
-  const openingDraft = () => shownFormula ?? formatShown(controlValue);
+  const openingDraft = () => (mixed ? "" : shownFormula ?? formatShown(controlValue));
   const openedWithRef = useRef<string | null>(null);
   const commitDraft = () => {
     // Leaving the field untouched keeps the exact value, not its rounded reading - and its formula.
@@ -10408,9 +10416,22 @@ function RangeProperty({
       holdInteraction(false);
       return;
     }
+    if (onPercent && draft.trim().endsWith("%") && RELATIVE_SIZE_PROPERTY_IDS.has(id)) {
+      const percent = parseMeasurementInput(draft.trim().slice(0, -1).trim());
+      if (Number.isFinite(percent) && percent > 0) onPercent(percent);
+      setEditing(false);
+      holdInteraction(false);
+      return;
+    }
     const next = RELATIVE_SIZE_PROPERTY_IDS.has(id)
       ? resolveMeasurementInput(draft, controlValue)
       : parseMeasurementInput(draft);
+    // With different values, something that is no number changes nothing: the shown one is only the first part's.
+    if (mixed && !Number.isFinite(next)) {
+      setEditing(false);
+      holdInteraction(false);
+      return;
+    }
     const finiteNext = Number.isFinite(next) ? acrossGap(next, controlValue) : controlValue;
     const nextModelValue = toModelValue(finiteNext);
     // The formula rides along with the value it set, in the same change; a plain number clears it.
@@ -10440,7 +10461,7 @@ function RangeProperty({
   // with the same keys as the wheel. A drag that moved does not then put the cursor into the field, as a click on the name does.
   const scrubRef = useRef<{ x: number; start: number; moved: boolean } | null>(null);
   const scrubbedRef = useRef(false);
-  const scrubbable = !disabled && !editing;
+  const scrubbable = !disabled && !editing && !mixed;
   const endScrub = (event: ReactPointerEvent<HTMLSpanElement>) => {
     const scrub = scrubRef.current;
     if (!scrub) return;
@@ -10455,6 +10476,8 @@ function RangeProperty({
   const stepFieldValue = (direction: 1 | -1, modifiers: { shift: boolean; ctrl: boolean; alt: boolean }) => {
     const base = wheelBaseStep(controlMin, controlMax, controlStep, unit === "in");
     const parsed = parseMeasurementInput(draft);
+    // A step needs a number to start from; an empty field of different values has none.
+    if (mixed && !Number.isFinite(parsed)) return;
     const current = Number.isFinite(parsed) ? parsed : controlValue;
     const shiftStep = isLength && snapStepMm > 0 ? millimetersToDisplay(snapStepMm, workspace) : undefined;
     const shown = setSteppedValue(wheelNextValue(current, direction, base, modifiers, shiftStep), current);
@@ -10570,7 +10593,8 @@ function RangeProperty({
             id={numberInputId}
             ref={numberInputRef}
             type="text"
-            value={editing ? draft : formatShown(controlValue)}
+            value={editing ? draft : mixed ? "" : formatShown(controlValue)}
+            placeholder={mixed ? t("inspector.selectionMixedColors") : undefined}
             disabled={disabled}
             // The decimal pad of an iPhone or iPad has no minus key (#686): a field that takes negative values asks for the keyboard with signs.
             inputMode={unit === "in" || freePosition || controlMin < 0 ? "text" : "decimal"}
@@ -10917,11 +10941,79 @@ function GearTypeSelector({ value, disabled, onChange }: { value: GearType; disa
  * body, the handles and Scale by percent. One locked part holds the whole selection: the
  * panel then only offers unlocking.
  */
+export type SelectionPartChange = { id: string; patch: Partial<WorkplaneShape>; options?: ShapeInspectorUpdateOptions };
+
+/** The sizes of several parts of one kind (#2293): a value goes to every one of them, each staying where it stands. */
+function SelectionSizesCard({
+  shapes,
+  workspace,
+  disabled,
+  onResizeParts,
+  onInteractionActiveChange,
+}: {
+  shapes: readonly WorkplaneShape[];
+  workspace: WorkplaneWorkspaceSettings;
+  disabled: boolean;
+  onResizeParts: (changes: readonly SelectionPartChange[]) => void;
+  onInteractionActiveChange?: (active: boolean) => void;
+}) {
+  useLanguage();
+  if (!selectionTakesSizes(shapes)) return null;
+  const changes: SelectionPartChange[] = [];
+  const fields = selectionSizeFields(shapes.map((shape) => getShapeProperties(
+    shapeWithParametricSource(shape),
+    (patch, options) => changes.push({ id: shape.id, patch, options }),
+    workspace,
+  )));
+  if (!fields.length) return null;
+  // Each part's field reports into `changes`; what has come together goes to the editor as one change.
+  const send = (apply: () => void) => {
+    changes.length = 0;
+    apply();
+    if (changes.length) onResizeParts(changes.splice(0));
+  };
+  return (
+    <div className="property-card selection-sizes" data-help-section-all="selectionProperties">
+      <div className="property-list cylinder-wrap-body">
+        {fields.map((field) => (field.type === "select" ? (
+          <SelectProperty
+            key={field.id}
+            type="select"
+            label={field.label}
+            value={field.mixed ? "" : field.value}
+            options={field.mixed ? [{ value: "", label: t("inspector.selectionMixedColors") }, ...field.options] : field.options}
+            disabled={disabled}
+            onChange={(value) => { if (value) send(() => field.apply(value)); }}
+          />
+        ) : (
+          <RangeProperty
+            key={field.id}
+            id={field.id}
+            label={field.label}
+            value={field.value}
+            mixed={field.mixed}
+            min={field.min}
+            max={field.max}
+            step={field.step}
+            workspace={workspace}
+            disabled={disabled}
+            onInteractionActiveChange={onInteractionActiveChange}
+            onChange={(value) => send(() => field.apply(value))}
+            onPercent={(percent) => send(() => field.applyPercent(percent))}
+          />
+        )))}
+        <p className="cylinder-wrap-hint">{t("inspector.selectionSizesHint", { count: shapes.length })}</p>
+      </div>
+    </div>
+  );
+}
+
 export function SelectionInspector({
   shapes,
   onSetHole,
   onSetColor,
   onUpdateShapes,
+  onResizeParts,
   onFitGridfinityOutline,
   onToggleLocked,
   onToggleHidden,
@@ -10940,6 +11032,8 @@ export function SelectionInspector({
   onSetColor: (color: string) => void;
   /** Changes to several of the selected parts in one step: "Fit module" for two gears (#645). */
   onUpdateShapes?: (changes: readonly { id: string; patch: Partial<WorkplaneShape> }[], message?: string) => void;
+  /** A size set for all selected parts of one kind (#2293): what each part's own field would change, in one step. */
+  onResizeParts?: (changes: readonly SelectionPartChange[]) => void;
   /** A baseplate and one other shape selected: fit the plate into what the other stands on (#1061). */
   onFitGridfinityOutline?: (plateId: string, sourceId: string) => Promise<void> | void;
   onToggleLocked: () => void;
@@ -11108,6 +11202,11 @@ export function SelectionInspector({
             onToggleKeep={toggleKeptColor}
           />
         </div>
+      ) : null}
+      {onResizeParts ? (
+        <SliderSnapContext.Provider value={snapGridStep(snap)}>
+          <SelectionSizesCard shapes={shapes} workspace={workspace} disabled={anyLocked || shapes.some(holdsShapeLock)} onResizeParts={onResizeParts} onInteractionActiveChange={onInteractionActiveChange} />
+        </SliderSnapContext.Provider>
       ) : null}
       {gearPair ? (
         <p className="selection-gear-pair" role="status">

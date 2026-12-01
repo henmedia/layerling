@@ -217,6 +217,8 @@ AI může provést totéž přes `layerling_push_face`, viz [Modelování s AI](
 
 Při více vybraných dílech ukazuje pravý panel jejich počet a společné vlastnosti: {{ui:inspector.solid}}, {{ui:inspector.hole}}, barvu po kliknutí na {{ui:inspector.solid}} a zámek. Smíšený výběr lze jedním kliknutím převést na všechna plná tělesa či výřezy. Obsahuje-li zamčený díl, dostupný zůstane jen zámek. Rozměry měníte úchyty, přes {{ui:scalePercent.title}} nebo číslem u kóty. Kóta označuje celý výběr a mění všechny části i mezery jako tažení úchytu. Plné těleso a výřez přepíná i pravá nabídka nebo [[S]] a [[H]].
 
+Jsou-li všechny vybrané díly stejného druhu, například několik válců nebo několik otvorů pro šrouby, panel ukazuje i jejich rozměry, třeba {{ui:prop.diameter}} nebo {{ui:prop.screwHoleSize}}. Hodnota zadaná zde platí pro každý díl a každý zůstane na svém místě, jako byste ho měnili samotný, takže mnoho otvorů dostane nový rozměr najednou, v jednom kroku zpět. Pokud se díly liší, je v poli {{ui:inspector.selectionMixedColors}}; v poli pro šířku, délku, výšku nebo průměr pak můžete zadat „120%“ a každý díl dostane 120 % svého vlastního rozměru. Díly pak nejsou nijak propojené. U skupin to nabízeno není: kulaté otvory skupiny mají vlastní posuvník {{ui:inspector.groupHoleDiameter}}.
+
 ## Změna velikosti o procenta
 
 Pro stejné zvětšení či zmenšení jednoho nebo více dílů použijte {{ui:scalePercent.title}} v pravé nabídce nebo přes [[Ctrl]]+[[K]].

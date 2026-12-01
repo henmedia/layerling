@@ -19248,6 +19248,13 @@ html[data-theme="dark"] .color-recent {
   line-height: 1.45;
 }
 
+/* The sizes of several parts (#2293): where they differ, the field says so in a word that must fit. */
+.selection-sizes .range-value-control input:placeholder-shown {
+  width: 84px;
+  font-size: 12px;
+  text-overflow: ellipsis;
+}
+
 /* A tool panel never runs off the bottom of the window (forum post 617808: the pattern panel in
    circle mode on a 1080p screen at 125 %): it scrolls inside, and its buttons stay in view. */
 .edge-modifier-panel {
