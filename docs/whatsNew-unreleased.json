@@ -1,6 +1,40 @@
 [
   {
     "topic": {
+      "de": "Lochmuster",
+      "en": "Hole pattern"
+    },
+    "title": {
+      "de": "Löcher zufällig verteilen",
+      "en": "Holes scattered at random"
+    },
+    "body": {
+      "de": "Das Lochmuster hat die neue Anordnung „Zufällig“: Du stellst die Anzahl der Löcher und den kleinsten Abstand ein, layerling verteilt sie über eine ebene Fläche oder eine runde Wand. So entstehen etwa ein Lampenschirm mit Sternenhimmel, ein Lautsprechergitter, das weniger technisch aussieht, oder Abflusslöcher im Boden eines Topfs.\n\nGleicher Startwert und gleiche Einstellungen ergeben wieder dieselben Löcher, der Würfel daneben wählt eine neue Verteilung.",
+      "en": "Hole pattern has a new arrangement, “Random”: set the number of holes and the least distance, and layerling scatters them over a flat face or a round wall. Think of a lampshade like a starry sky, a speaker grille that looks less technical or drainage holes in the bottom of a pot.\n\nThe same seed with the same settings gives the same holes again, and the dice beside it picks a new layout."
+    },
+    "guide": {
+      "section": "holePattern"
+    }
+  },
+  {
+    "topic": {
+      "de": "Skizzen",
+      "en": "Sketches"
+    },
+    "title": {
+      "de": "Entlang eines Pfades dünner oder weiter werden",
+      "en": "Thinner or wider along a path"
+    },
+    "body": {
+      "de": "Beim Ziehen entlang eines Pfades gibt es oben in der Skizze das neue Feld „Endgröße“ in Prozent: 30 läuft dünner aus, etwa für ein Horn oder einen Haken, 150 wird weiter wie ein Trichter. Der Körper bleibt exakt, Verrunden, Fasen und STEP-Export gehen weiter.\n\nDer Pfad muss offen sein und darf Kurven nicht mit scharfen Ecken mischen.\n\nAußerdem lassen sich die Menüs oben in der Skizze wieder anklicken; sie lagen hinter der Titelzeile.",
+      "en": "When you sweep along a path, the top of the sketch has a new field “End size” in percent: 30 runs out thinner, for a horn or a hook, 150 widens like a funnel. The body stays exact, so fillet, chamfer and STEP export still work.\n\nThe path has to be open and must not mix curves with sharp corners.\n\nAlso, the menus at the top of the sketch can be clicked again; they lay behind the title row."
+    },
+    "guide": {
+      "section": "sketchSweep"
+    }
+  },
+  {
+    "topic": {
       "de": "Teilen",
       "en": "Split"
     },

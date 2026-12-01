@@ -294,6 +294,8 @@ Du ritar två saker på samma ark:
 
 Rita tvärsnittet nära den ände av banan där det ska börja; banan startar i den ände som ligger närmast det. Klicka sedan på {{ui:sketch.finishSweep}}. Ett hörn av raka stycken blir geringsskarvat, en kurva förblir jämn och tvärsnittet håller sig upprätt hela vägen. Kroppen är exakt, precis som en extruderad: avrundning, fasning och STEP-export fungerar på den. Saknas en sluten kontur eller en bana, eller finns det flera åtskilda banor, säger layerling ifrån. Med {{ui:inspector.editSketch}} kan du gå tillbaka till skissen och ändra tvärsnittet eller banan.
 
+**Ett tvärsnitt som ändrar storlek: {{ui:sketch.sweepEndSize}}.** Fältet längst upp, bredvid menyn för kanten på banan, anger hur stort tvärsnittet är vid banans slut, i procent av starten. 30 smalnar av mot slutet, för ett horn, en krok eller en gren; 150 vidgar sig, för en tratt eller ett munstycke; 100 behåller storleken. Tvärsnittet ändras jämnt längs banan och kring sin mitt, så att ett runt rör förblir centrerat på sin bana; ligger dess vänstra eller högra kant på banan, stannar den kanten där. Väggen i ett ihåligt tvärsnitt ändras i samma proportion. Banan måste vara öppen och består antingen enbart av raka linjer, vars hörn blir geringsskarvade, eller av linjer och kurvor som möts utan skarpt hörn. Längs en cirkelbåge följer storleken exakt längden; längs andra kurvor kan den ligga något före eller efter på vägen, och vid slutet stämmer den igen.
+
 ## Bygga som en linje
 
 Normalt blir ytan inuti en sluten kontur själva kroppen. Med {{ui:sketch.stroke}} i delen {{ui:sketch.group.finish}} bygger du i stället själva linjen, med en bredd som du anger. Bocka för {{ui:sketch.strokeOn}} i linjefönstret; skissen visar direkt hur det blir.

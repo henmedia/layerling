@@ -126,6 +126,8 @@ Na stejný list kreslíte dvě věci:
 
 Nakreslete průřez u toho konce dráhy, kde má začínat; dráha začíná od nejbližšího konce. Pak klikněte na {{ui:sketch.finishSweep}}. Roh z rovných kousků se stane pokosem, křivka zůstane hladká a průřez zůstává po celé délce svislý. Těleso je přesné jako vytažené: zaoblení, zkosení a export STEP fungují. Chybí-li uzavřený obrys nebo dráha, nebo je několik oddělených drah, layerling to řekne. Přes {{ui:inspector.editSketch}} se vrátíte do náčrtu a změníte průřez nebo dráhu.
 
+**Průřez, který mění velikost: {{ui:sketch.sweepEndSize}}.** Pole nahoře, vedle nabídky pro okraj na dráze, říká, jak velký je průřez na konci dráhy, v procentech velikosti na začátku. 30 se zužuje do tenka, pro roh, háček nebo větev; 150 se rozšiřuje, pro trychtýř nebo trysku; 100 si velikost zachová. Průřez se mění rovnoměrně podél dráhy a kolem svého středu, takže kulatá trubka zůstává vystředěná na své dráze; je-li na dráze jeho levý nebo pravý okraj, tento okraj tam zůstane. Stěna dutého průřezu se mění ve stejném poměru. Dráha musí být otevřená a skládá se buď jen z úseček, jejichž rohy se stanou pokosy, nebo z úseček a křivek, které na sebe navazují bez ostrého rohu. Podél oblouku se velikost řídí přesně délkou; podél jiné křivky může mezi konci mírně předbíhat nebo zaostávat a na konci je opět správná.
+
 ## Těleso z rozšířené čáry
 
 Běžně se vyplňuje plocha uzavřeného obrysu. {{ui:sketch.stroke}} v {{ui:sketch.group.finish}} místo toho vytvoří samotnou čáru se zadanou šířkou. Zapněte {{ui:sketch.strokeOn}} a náhled se ihned změní.

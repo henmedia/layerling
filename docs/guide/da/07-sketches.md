@@ -128,6 +128,8 @@ Du tegner to ting på det samme ark:
 
 Tegn tværsnittet tæt på den ende af stien hvor den skal begynde; stien starter ved den ende der ligger tættest på. Klik så på {{ui:sketch.finishSweep}}. Et hjørne af lige stykker bliver en skråsting, en kurve bliver jævn, og tværsnittet står lodret hele vejen. Formen er eksakt, ligesom en ekstruderet: rund, fas og STEP-eksporten virker på den. Mangler et lukket omrids eller en sti, eller er der flere adskilte stier, siger layerling det. Med {{ui:inspector.editSketch}} kan du vende tilbage til skitsen og ændre tværsnittet eller stien.
 
+**Et tværsnit der skifter størrelse: {{ui:sketch.sweepEndSize}}.** Feltet øverst, ved siden af menuen for kanten på stien, angiver, hvor stort tværsnittet er for enden af stien, i procent af starten. 30 løber ud i en tyndere ende, til et horn, en krog eller en gren; 150 bliver bredere, til en tragt eller en dyse; 100 bevarer størrelsen. Tværsnittet ændrer sig jævnt langs stien og omkring sin midte, så et rundt rør forbliver centreret på sin sti; ligger dets venstre eller højre kant på stien, bliver den kant liggende dér. Væggen i et hult tværsnit ændrer sig i samme forhold. Stien skal være åben og består enten kun af lige streger, hvis hjørner bliver til skråstinger, eller af streger og kurver, der mødes uden et skarpt hjørne. Langs en bue følger størrelsen nøjagtigt længden; langs andre kurver kan den undervejs være en smule foran eller bagud, og for enden passer den igen.
+
 ## Byg som en streg
 
 Normalt bliver arealet inden for et lukket omrids til formen. Med {{ui:sketch.stroke}} i {{ui:sketch.group.finish}}-sektionen bygger du selve linjen i stedet, med en bredde du sætter. Kryds {{ui:sketch.strokeOn}} af i stregvinduet; skitsen viser straks hvad der kommer ud.

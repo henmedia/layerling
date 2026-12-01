@@ -6,6 +6,15 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+### Hole pattern
+
+- **A random arrangement (Discussion #2262):** **Random** scatters a number of holes (1 to 400) over a flat face or a round wall, none closer centre to centre than the spacing. The same seed gives the same holes, and the dice picks another one. Where there is no room for all of them, fewer are made and the window says how many. MCP: `arrangement: "random"` with `count` and `seed` in `layerling_perforate_face`. By @yoerin in #2288.
+
+### Sweep
+
+- **An end size (Discussion #2263):** A swept section can grow or shrink evenly along its path, from 1 to 500 percent of its start, about its middle, as one exact body. The path has to be open and is made either of straight lines only or of lines and curves without a sharp corner. MCP: `endSize` in `layerling_sweep_sketch`. By @yoerin in #2289.
+- **The menus at the top of the sketch can be clicked:** The badge that says what the sketch becomes lay behind the title row, so its menus could not be reached. It now sits below it and wraps on a narrow screen. By @yoerin in #2289.
+
 ### Lid
 
 - **A box with a side open says why it takes no lid (#2287):** A lid for a box hollowed with its top and a side open used to say the body had no opening at the top, and suggested a flat lid, which came out as a U-shaped frame. The message now says that the rim does not run all the way round, how to hollow for a lid, and where a drawer is made (the loose tray under Hollow). The guide's lid section says the same.
