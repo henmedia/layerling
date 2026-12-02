@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { chordHandles, displayedHandle, isDegenerateHandle, withBezierHandles, withBezierStartHandle } from "@/lib/sketchBezierHandles";
+import { bezierClickPreviewPath, chordHandles, displayedHandle, isDegenerateHandle, withBezierHandles, withBezierStartHandle } from "@/lib/sketchBezierHandles";
 import { isSegmentCurved } from "@/lib/sketchSegmentCurve";
 import type { SketchProfile } from "@/types/layerling";
 
@@ -26,7 +26,8 @@ describe("Bezier handles on points that were there before (#635)", () => {
   it("curves the side that ends on an existing point, from a start point without handles", () => {
     const next = withBezierHandles(plain, "b", { handleIn: { x: 7, z: 2 }, handleOut: { x: 11, z: -2 } }, "a")!;
     expect(next.points[1].handleIn).toEqual({ x: 7, z: 2 });
-    expect(next.points[0].handleOut).toEqual({ x: 3, z: 0 });
+    // The start pulls nothing when the end was dragged out, as in Tinkercad: its handle lies on the point.
+    expect(next.points[0].handleOut).toEqual({ x: 0, z: 0 });
     expect(isSegmentCurved(sideTo(next, "b"), sideTo(next, "b").segments[0])).toBe(true);
   });
 
@@ -85,5 +86,30 @@ describe("Bezier handles with no length of their own (#636)", () => {
     expect(displayedHandle(old, old.points[0], "out")).toEqual({ x: 3, z: 0 });
     expect(displayedHandle(old, old.points[1], "in")).toEqual({ x: 0, z: 5 });
     expect(displayedHandle(old, old.points[0], "in")).toEqual({ x: 0, z: 0 });
+  });
+});
+
+describe("Bezier as in Tinkercad (mail from Making Layers after 1.189.0)", () => {
+  it("leaves the start handle on its point when the new point was dragged out, so the side has no kink at its start", () => {
+    const next = withBezierStartHandle(plain, "a", { x: 9, z: 0 }, true);
+    expect(next.points[0].handleOut).toEqual({ x: 0, z: 0 });
+    // Still a curve, and the handle is drawn a third of the way so it can be taken.
+    const side = sideTo({ ...next, points: [next.points[0], { ...next.points[1], handleIn: { x: 0, z: -9 } }] }, "b");
+    expect(isSegmentCurved(side, side.segments[0])).toBe(true);
+    expect(displayedHandle(side, side.points[0], "out")).toEqual({ x: 3, z: 0 });
+    expect(withBezierStartHandle(next, "a", { x: 30, z: 0 }, true)).toBe(next);
+  });
+
+  it("keeps a real start handle when the new point is dragged out", () => {
+    const real: SketchProfile = { ...plain, points: [{ ...plain.points[0], handleOut: { x: 2, z: 2 } }, plain.points[1]] };
+    expect(withBezierStartHandle(real, "a", { x: 9, z: 0 }, true)).toBe(real);
+  });
+
+  it("previews the next side bent when the last point has a handle, and straight when it has none", () => {
+    expect(bezierClickPreviewPath({ x: 10, z: 0, handleOut: { x: 20, z: 10 } }, { x: 20, z: -10 })).toBe("M 10 0 C 20 10 " + `${20 - 10 / 3} ${-10 + 10 / 3}` + " 20 -10");
+    expect(bezierClickPreviewPath({ x: 10, z: 0, handleOut: { x: 20, z: 10 } }, { x: 20, z: -10 }, { x: 25, z: -10 })).toBe("M 10 0 C 20 10 25 -10 20 -10");
+    expect(bezierClickPreviewPath({ x: 10, z: 0 }, { x: 20, z: -10 })).toBeNull();
+    expect(bezierClickPreviewPath({ x: 10, z: 0, handleOut: { x: 10, z: 0 } }, { x: 20, z: -10 })).toBeNull();
+    expect(bezierClickPreviewPath({ x: 10, z: 0, handleOut: { x: 20, z: 10 } }, { x: 10, z: 0 })).toBeNull();
   });
 });

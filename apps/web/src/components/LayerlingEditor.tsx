@@ -6495,7 +6495,7 @@ export function LayerlingEditor({
       if (sketchActivePointId) {
         next.segments = [...next.segments, { id: createLocalId("sketch-segment"), startId: sketchActivePointId, endId: point.id, kind: curveKind, ...(sketchConstruction ? { construction: true } : {}) }];
       }
-      const prepared = sketchTool === "smooth" ? withSmoothSketchHandles(next) : sketchTool === "bezier" ? withBezierStartHandle(next, sketchActivePointId, position) : next;
+      const prepared = sketchTool === "smooth" ? withSmoothSketchHandles(next) : sketchTool === "bezier" ? withBezierStartHandle(next, sketchActivePointId, position, Boolean(handles) && !clicked) : next;
       // A line drawn across a locked outline is refused (#653), and its end is then not in the sketch.
       // The next line must not start there (#2259): it was saved without a start, and the project no longer opened.
       if (!commitSketchProfile(prepared, sketchActivePointId ? t("status.sketchPointSegmentAdded") : t("status.sketchPointAdded"))) return;

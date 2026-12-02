@@ -5,7 +5,7 @@ import { pressedDigit, pressedKey } from "@/lib/keyPressed";
 import { previewLabelSpot } from "@/lib/sketchPreviewLabel";
 import { pointCoordinateLabel, pointCoordinateLabelSpot, pointDragStarted } from "@/lib/sketchPointHover";
 import { AlignCenterHorizontal, AlignCenterVertical, AlignEndHorizontal, AlignEndVertical, AlignStartHorizontal, AlignStartVertical, Check, ChevronUp, CornerDownRight, Crop, Crosshair, Eye, EyeOff, FlipHorizontal2, FlipVertical2, Home, Layers, Link, Link2Off, LockKeyhole, LockKeyholeOpen, Magnet, Minus, Plus, Ruler, RulerDimensionLine, Scissors, Slash, Spline, Split, Trash2, WandSparkles, Waves, X } from "lucide-react";
-import { displayedHandle, handleAtOffset, handleOffset, isDegenerateHandle, thirdToward } from "@/lib/sketchBezierHandles";
+import { bezierClickPreviewPath, displayedHandle, handleAtOffset, handleOffset, isDegenerateHandle } from "@/lib/sketchBezierHandles";
 import { curveStretches } from "@/lib/sketchCurveThroughPoints";
 import { markEscapeHandled } from "@/lib/escapeHandled";
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type Dispatch, type SetStateAction, type FocusEvent as ReactFocusEvent, type KeyboardEvent as ReactKeyboardEvent, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent, type WheelEvent as ReactWheelEvent } from "react";
@@ -3440,7 +3440,16 @@ export function SketchWorkspace({
           {hover && hoverOnReference && pointerAction?.kind !== "move-selection" ? <circle className="sketch-reference-snap" cx={hover.x} cy={hover.z} r={7 * screenUnit} pointerEvents="none" /> : null}
           {movedCentreSnapped ? <circle className="sketch-reference-snap" cx={movedCentreSnapped.x} cy={movedCentreSnapped.z} r={7 * screenUnit} pointerEvents="none" /> : null}
           {dropSnap ? <circle className="sketch-reference-snap" cx={dropSnap.x} cy={dropSnap.z} r={7 * screenUnit} pointerEvents="none" /> : null}
-          {activePoint && previewEnd && pointerAction?.kind !== "bezier" && ["line", "bezier", "smooth"].includes(tool) ? <line className="sketch-preview-line" x1={activePoint.x} y1={activePoint.z} x2={previewEnd.x} y2={previewEnd.z} pointerEvents="none" /> : null}
+          {activePoint && previewEnd && pointerAction?.kind !== "bezier" && ["line", "bezier", "smooth"].includes(tool) ? (() => {
+            // With the Bezier tool the next side is shown as a click would draw it: bent when the last point has a
+            // handle, as in Tinkercad. Before, a straight line ran to the pointer and the curve only showed after
+            // the click (mail from Making Layers after 1.189.0).
+            const onPoint = tool === "bezier" ? profile.points.find((entry) => entry.id !== activePoint.id && Math.hypot(entry.x - previewEnd.x, entry.z - previewEnd.z) < 0.0001) : undefined;
+            const bent = tool === "bezier" ? bezierClickPreviewPath(activePoint, previewEnd, onPoint?.handleIn) : null;
+            return bent
+              ? <path className="sketch-preview-line" d={bent} fill="none" pointerEvents="none" />
+              : <line className="sketch-preview-line" x1={activePoint.x} y1={activePoint.z} x2={previewEnd.x} y2={previewEnd.z} pointerEvents="none" />;
+          })() : null}
           {tool === "arc" && arcPicks.length === 1 && hover ? (
             <line className="sketch-preview-line" x1={arcPicks[0].x} y1={arcPicks[0].z} x2={hover.x} y2={hover.z} pointerEvents="none" />
           ) : null}
@@ -3459,10 +3468,10 @@ export function SketchWorkspace({
             // ran to the pointer - not even to the point being placed.
             const end = pointerAction.origin;
             const handleIn = { x: 2 * end.x - pointerAction.current.x, z: 2 * end.z - pointerAction.current.z };
-            // A point placed with a plain click has no handle of its own yet; letting go gives it one a third of the way
-            // toward the new point (withBezierStartHandle), so the preview bends with that one too. Before, it stayed a
-            // straight line and the curve only appeared on letting go (Discussion #2286, second video).
-            const handleOut = activePoint.handleOut && !isDegenerateHandle(activePoint, activePoint.handleOut) ? activePoint.handleOut : thirdToward(activePoint, end);
+            // A point placed with a plain click has no handle of its own, and gets none that pulls when the next point
+            // is dragged out (withBezierStartHandle): the side leaves it straight toward the dragged handle, as in
+            // Tinkercad, and the preview shows the same (Discussion #2286, second video).
+            const handleOut = activePoint.handleOut && !isDegenerateHandle(activePoint, activePoint.handleOut) ? activePoint.handleOut : activePoint;
             const d = `M ${activePoint.x} ${activePoint.z} C ${handleOut.x} ${handleOut.z} ${handleIn.x} ${handleIn.z} ${end.x} ${end.z}`;
             // Drawn as the finished line will be, not dashed: thin and dashed it went unseen on the grid, above all
             // zoomed out or along an axis, and the curve seemed to appear only on letting go (Discussion #2286).

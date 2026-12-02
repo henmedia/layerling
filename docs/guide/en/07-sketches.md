@@ -44,6 +44,7 @@ Click a third point the arc runs through.
 Click a point and drag in the direction the line should carry on, as with the pen tool in Illustrator or Inkscape.
 => The further you drag, the more it bends.
 => The stretch to the new point bends along while you drag, so you see what you get.
+=> After you let go, the dashed line to the pointer bends too: it shows the next stretch as a click would draw it.
 > Coming from Tinkercad and just want to click points? Take the {{ui:sketch.smooth}}.
 > The first stretch only bends at its start if you drag at the first point too. Just clicked, the line leaves that point straight; to bend it later, select the point with {{ui:sketch.select}} and drag its handle.
 :::

@@ -1,1 +1,19 @@
-[]
+[
+  {
+    "topic": {
+      "de": "Skizze",
+      "en": "Sketch"
+    },
+    "title": {
+      "de": "Bézier-Kurve: Vorschau des nächsten Abschnitts",
+      "en": "Bézier curve: preview of the next stretch"
+    },
+    "body": {
+      "de": "Nach dem Herausziehen eines Bézier-Punkts zeigt die gestrichelte Linie zum Mauszeiger jetzt die Kurve, die ein Klick zeichnen würde, wie in Tinkercad. Bisher war sie gerade, und die Kurve erschien erst nach dem Klick.\nAußerdem beginnt der erste Abschnitt wie in Tinkercad: Von einem nur angeklickten Punkt läuft er ohne kleinen Knick am Anfang los. Schon gezeichnete Skizzen bleiben, wie sie sind.",
+      "en": "After you drag out a Bézier point, the dashed line to the pointer now shows the curve a click would draw, as in Tinkercad. Before, it was straight, and the curve only showed after the click.\nThe first stretch also starts as in Tinkercad: from a point that was only clicked it sets off without the small kink at its start. Sketches you have drawn already stay as they are."
+    },
+    "guide": {
+      "section": "sketchDrawing"
+    }
+  }
+]
