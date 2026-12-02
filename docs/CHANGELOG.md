@@ -6,6 +6,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+## 1.190.0
+
 ### Export
 
 - **Drawing PDF in Japanese, Chinese and Korean (PR #2324, @yokobond):** The PDF of a 2D drawing was written in Helvetica alone, so the view names, the title block and the notes of a Japanese, Chinese or Korean sheet came out as question marks. Letters Helvetica has no room for now go in the PDF reader's standard CJK fonts (Adobe-Japan1, GB1, CNS1, Korea1), named and not embedded, so a sheet carries only the fonts it uses; captions are centred and long titles fitted to the title block at the letters' full width.
