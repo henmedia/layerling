@@ -50,6 +50,12 @@ export type MovablePanelOptions = {
    * down it shrank to its title bar, and the next tool opened there as a strip of one line (Discussion #2158).
    */
   keptHeight?: (panel: HTMLElement) => number;
+  /**
+   * A moved panel is put back inside whenever its area or the panel itself changes size, not only the window: the
+   * favourites bar ran out of the view when the focus mode ended (the view grew shorter, the window did not), when the
+   * controls were made larger and when it unfolded near an edge (Discussion #2327).
+   */
+  watchSize?: boolean;
 };
 
 /** Where the panel stands in its area, and what that means for its own offset parent. */
@@ -71,7 +77,7 @@ export const PANEL_MOVED_EVENT = "layerling:panel-moved";
  * docks it again. Spread `handleProps` on the title bar, put `panelRef` and
  * `style` on the panel.
  */
-export function useMovablePanel<T extends HTMLElement = HTMLDivElement>(storageKey: string, { floatingStyle, dockedAt, area, handleIgnores = NOT_A_HANDLE, keepInside = false, below, fitUsualSpot = false, keptHeight }: MovablePanelOptions = {}) {
+export function useMovablePanel<T extends HTMLElement = HTMLDivElement>(storageKey: string, { floatingStyle, dockedAt, area, handleIgnores = NOT_A_HANDLE, keepInside = false, below, fitUsualSpot = false, keptHeight, watchSize = false }: MovablePanelOptions = {}) {
   const panelRef = useRef<T>(null);
   const [placement, setPlacement] = useState<Placement | null>(null);
   const placementRef = useRef(placement);
@@ -205,13 +211,15 @@ export function useMovablePanel<T extends HTMLElement = HTMLDivElement>(storageK
     window.addEventListener("resize", onResize);
     const panel = panelRef.current;
     const bar = panel ? belowRef.current?.(panel) : null;
-    const observer = bar && typeof ResizeObserver !== "undefined" ? new ResizeObserver(onResize) : null;
-    if (bar) observer?.observe(bar);
+    const watched = [bar, ...(watchSize && panel ? [panel, areaRef.current?.(panel) ?? (panel.offsetParent instanceof HTMLElement ? panel.offsetParent : null)] : [])]
+      .filter((element): element is HTMLElement => Boolean(element));
+    const observer = watched.length > 0 && typeof ResizeObserver !== "undefined" ? new ResizeObserver(onResize) : null;
+    watched.forEach((element) => observer?.observe(element));
     return () => {
       window.removeEventListener("resize", onResize);
       observer?.disconnect();
     };
-  }, [place]);
+  }, [place, watchSize]);
 
   // This panel moved: tell the others, after the page has laid it out at its new spot.
   useLayoutEffect(() => {

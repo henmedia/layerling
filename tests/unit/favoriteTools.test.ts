@@ -1,8 +1,9 @@
 // @vitest-environment jsdom
 import { act, createElement } from "react";
 import { createRoot, type Root } from "react-dom/client";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { FavoriteContextMenu, FavoritesRibbonGroup } from "@/components/workplane/FavoritesBar";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { FavoriteContextMenu, FavoritesRibbonGroup, TOUCH_HOLD_MS } from "@/components/workplane/FavoritesBar";
+import { HISTORY_VIEW_COMMANDS } from "@/components/workplane/SecondaryToolbar";
 import {
   clearFavoriteTools,
   favoriteColumns,
@@ -119,6 +120,39 @@ describe("favourites in the editor (Discussion #2327)", () => {
     act(() => root.render(createElement(FavoriteContextMenu, { menu: { id: "export", label: "Export", x: 10, y: 10, inBar: true }, favorites: readFavoriteTools(), onClose })));
     act(() => items()[3].click());
     expect(readFavoriteTools().floating).toBe(true);
+  });
+
+  it("moves a favourite held for a moment and dragged onto another on a touch screen, which sends no drag events", () => {
+    vi.useFakeTimers();
+    try {
+      ["fillet", "chamfer", "export"].forEach((id) => setFavoriteTool(id, true));
+      const items = ["fillet", "chamfer", "export"].map((id) => ({ id, label: id, group: "manage", node: createElement("button", { "data-favorite-id": id }, id) }));
+      act(() => root.render(createElement(FavoritesRibbonGroup, { items, foldBox: null, sectionProps: {} })));
+      const button = (id: string) => host.querySelector<HTMLButtonElement>(`[data-favorite-slot="${id}"] > button`)!;
+      // jsdom lays nothing out: the last button stands under the finger, and its far half is where it is let go.
+      const original = document.elementFromPoint;
+      document.elementFromPoint = () => button("export");
+      const touch = (target: Element, type: string, x: number) => act(() => {
+        target.dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, pointerId: 3, pointerType: "touch", clientX: x, clientY: 0 }));
+      });
+      touch(button("fillet"), "pointerdown", 0);
+      // Moved at once, before the hold: a scroll or a swipe, not a reorder.
+      touch(button("fillet"), "pointermove", 40);
+      touch(button("fillet"), "pointerup", 40);
+      expect(readFavoriteTools().ids).toEqual(["fillet", "chamfer", "export"]);
+      touch(button("fillet"), "pointerdown", 0);
+      act(() => vi.advanceTimersByTime(TOUCH_HOLD_MS + 10));
+      touch(button("fillet"), "pointermove", 40);
+      touch(button("fillet"), "pointerup", 40);
+      document.elementFromPoint = original;
+      expect(readFavoriteTools().ids).toEqual(["chamfer", "export", "fillet"]);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("lets attachments open in the history view, read-only, as their File button does", () => {
+    expect(HISTORY_VIEW_COMMANDS.has("attachments")).toBe(true);
   });
 
   it("draws the group with its buttons and a button that lets it float", () => {

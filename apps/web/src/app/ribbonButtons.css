@@ -138,6 +138,11 @@
   color: #c56808;
 }
 
+/* Not a favourite: an outline in the row's text colour, which on the dark dialog would be too faint. */
+html[data-theme="dark"] .ribbon-buttons-tools .ribbon-buttons-star:not(.active) {
+  color: #c9b7a3;
+}
+
 /* The favourites in the settings window, below the groups. */
 .ribbon-favorites-setting {
   display: grid;
@@ -173,16 +178,18 @@
   display: contents;
 }
 
-.favorites-section .favorite-slot[data-group="clipboard"] > .toolbar-icon { --group-color: var(--group-clipboard); }
-.favorites-section .favorite-slot[data-group="history"] > .toolbar-icon { --group-color: var(--group-history); }
-.favorites-section .favorite-slot[data-group="shapes"] > .toolbar-icon { --group-color: var(--group-shapes); }
-.favorites-section .favorite-slot[data-group="visibility"] > .toolbar-icon { --group-color: var(--group-visibility); }
-.favorites-section .favorite-slot[data-group="combine"] > .toolbar-icon { --group-color: var(--group-combine); }
-.favorites-section .favorite-slot[data-group="mirrorPattern"] > .toolbar-icon,
-.favorites-section .favorite-slot[data-group="splitShape"] > .toolbar-icon,
-.favorites-section .favorite-slot[data-group="edgesWalls"] > .toolbar-icon,
-.favorites-section .favorite-slot[data-group="surface"] > .toolbar-icon { --group-color: var(--group-modify); }
-.favorites-section .favorite-slot[data-group="arrange"] > .toolbar-icon { --group-color: var(--group-arrange); }
+/* A favourite keeps the colour of its group, in the ribbon and in the floating bar alike. */
+.favorite-slot[data-group="clipboard"] > .toolbar-icon { --group-color: var(--group-clipboard); }
+.favorite-slot[data-group="history"] > .toolbar-icon { --group-color: var(--group-history); }
+.favorite-slot[data-group="shapes"] > .toolbar-icon { --group-color: var(--group-shapes); }
+.favorite-slot[data-group="visibility"] > .toolbar-icon { --group-color: var(--group-visibility); }
+.favorite-slot[data-group="combine"] > .toolbar-icon { --group-color: var(--group-combine); }
+.favorite-slot[data-group="mirrorPattern"] > .toolbar-icon,
+.favorite-slot[data-group="splitShape"] > .toolbar-icon,
+.favorite-slot[data-group="edgesWalls"] > .toolbar-icon,
+.favorite-slot[data-group="surface"] > .toolbar-icon { --group-color: var(--group-modify); }
+.favorite-slot[data-group="arrange"] > .toolbar-icon { --group-color: var(--group-arrange); }
+.favorite-slot[data-group="manage"] > .toolbar-icon { --group-color: var(--group-manage); }
 
 .favorites-section .favorites-float-button {
   opacity: 0.6;
@@ -325,9 +332,74 @@ html[data-theme="dark"] .favorite-context-menu {
   color: #eee4d8;
   background: #2a2520;
   border-color: rgba(120, 104, 88, 0.7);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45), 0 2px 6px rgba(0, 0, 0, 0.3);
 }
 
 html[data-theme="dark"] .favorite-context-menu > button:hover:not(:disabled),
 html[data-theme="dark"] .favorite-context-menu > button:focus-visible {
   background: #3a322a;
+}
+
+/* Folded, the favourites open below their button in rows of at most ten, so a long list stays inside the window. Where
+   the ribbon never folds (pinned open, or the simple mode), they wrap the same way instead of running out on the right. */
+.favorites-section[data-collapsed][data-open] > .toolbar-section-tools:not(.toolbar-collapse-box),
+.ribbon-pinned .favorites-section:not([data-collapsed]) > .toolbar-section-tools,
+html[data-simple-mode="on"] .favorites-section:not([data-collapsed]) > .toolbar-section-tools {
+  flex-wrap: wrap;
+  max-width: min(calc(100vw - 16px), calc(10 * 44px * var(--toolbar-scale) + 16px));
+}
+
+.ribbon-pinned .favorites-section:not([data-collapsed]) > .toolbar-section-tools,
+html[data-simple-mode="on"] .favorites-section:not([data-collapsed]) > .toolbar-section-tools {
+  height: auto;
+}
+
+/* Moved, the bar is placed from its top: it shrinks on a low window towards that corner, so its foot stays where the
+   panel measured it and inside the view. */
+.workplane-stage > .camera-controls.measure-bar.favorites-bar.moved {
+  transform-origin: top left;
+}
+
+/* On a touch screen: a favourite held for a moment lifts and moves with the finger (no page scrolling under it), the
+   press shows no callout, and the column grip is a target a finger can hit. */
+.favorite-slot > button,
+.favorites-section .favorite-slot > button {
+  touch-action: none;
+  -webkit-touch-callout: none;
+  user-select: none;
+}
+
+.favorite-slot.lifted > *,
+.favorites-section .favorite-slot.lifted > * {
+  opacity: 0.6;
+  transform: scale(1.08);
+}
+
+@media (pointer: coarse) {
+  .camera-controls.favorites-bar .favorites-resize-grip {
+    width: 32px;
+    height: 32px;
+    background-size: 16px 16px;
+    background-position: right bottom;
+    background-repeat: no-repeat;
+  }
+}
+
+/* A long press on a button or a shape opens the favourites menu; the browser's own callout would cover it. */
+.secondary-toolbar [data-favorite-id] {
+  -webkit-touch-callout: none;
+}
+
+/* An armed tool among the floating favourites lights up in its group's colour, as in the ribbon: the view bar's own
+   look for an active button is more specific and left it without a fill in the dark themes. */
+.camera-controls.favorites-bar .favorite-slot > .toolbar-icon.active {
+  color: #ffffff;
+  background: var(--group-color);
+  border-color: transparent;
+  box-shadow: none;
+}
+
+html[data-theme="dark"] .camera-controls.favorites-bar .favorite-slot > .toolbar-icon.active {
+  color: #c0a890;
+  background: color-mix(in srgb, var(--group-color) 22%, #2b2116);
 }

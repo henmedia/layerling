@@ -18,12 +18,16 @@ import {
   type FavoriteTools,
 } from "@/lib/favoriteTools";
 import { t } from "@/lib/i18n";
+import { capturePointer } from "@/lib/pointerCapture";
 import { useMovablePanel, type MovablePanelOptions } from "@/lib/useMovablePanel";
 
 /** One favourite as the ribbon draws it: its button, made where the tool is known, and the group it comes from. */
 export type FavoriteItem = { id: string; label: string; group?: string; node: ReactNode };
 
 const DRAG_TYPE = "application/x-layerling-favorite";
+/** How long a finger holds a favourite before it can be moved, and how far it may wander before that. */
+export const TOUCH_HOLD_MS = 450;
+export const TOUCH_SLOP = 10;
 
 /**
  * The favourites' buttons, each in a slot that can be dragged onto another to change the order. A slot carries the
@@ -31,29 +35,92 @@ const DRAG_TYPE = "application/x-layerling-favorite";
  */
 function FavoriteSlots({ items, vertical }: { items: FavoriteItem[]; vertical: boolean }) {
   const [over, setOver] = useState<string | null>(null);
+  const [lifted, setLifted] = useState<string | null>(null);
+  /**
+   * A touch screen sends no drag events: there a favourite is held for a moment, then moved onto another one. Held and
+   * let go without moving, the press opens the favourite's menu instead (the long press of the toolbar).
+   */
+  const touchRef = useRef<{ pointerId: number; id: string; x: number; y: number; timer: number; lifted: boolean; button: Element | null } | null>(null);
+  const swallowClickRef = useRef(false);
+  const moveTo = (id: string, target: string, x: number, y: number, slot: Element) => {
+    if (id === target) return;
+    // In the ribbon the slot lays its button out as if it were not there (display: contents) and has no box of its own:
+    // the button is measured.
+    const rect = (slot.firstElementChild ?? slot).getBoundingClientRect();
+    // Dropped on the far half of a button, the favourite goes after it.
+    const after = vertical ? y > rect.top + rect.height / 2 : x > rect.left + rect.width / 2;
+    const without = items.map((item) => item.id).filter((entry) => entry !== id);
+    moveFavoriteToolTo(id, without.indexOf(target) + (after ? 1 : 0));
+  };
   const dropOn = (event: DragEvent<HTMLDivElement>, target: string) => {
     const id = event.dataTransfer.getData(DRAG_TYPE);
     setOver(null);
     if (!id || id === target) return;
     event.preventDefault();
-    const ids = items.map((item) => item.id);
-    // In the ribbon the slot lays its button out as if it were not there (display: contents) and has no box of its own:
-    // the button is measured.
-    const rect = (event.currentTarget.firstElementChild ?? event.currentTarget).getBoundingClientRect();
-    // Dropped on the far half of a button, the favourite goes after it.
-    const after = vertical ? event.clientY > rect.top + rect.height / 2 : event.clientX > rect.left + rect.width / 2;
-    const without = ids.filter((entry) => entry !== id);
-    const index = without.indexOf(target) + (after ? 1 : 0);
-    moveFavoriteToolTo(id, index);
+    moveTo(id, target, event.clientX, event.clientY, event.currentTarget);
+  };
+  const slotAt = (x: number, y: number) => document.elementFromPoint(x, y)?.closest<HTMLElement>("[data-favorite-slot]") ?? null;
+  const endTouch = () => {
+    const touch = touchRef.current;
+    if (touch) window.clearTimeout(touch.timer);
+    touchRef.current = null;
+    setLifted(null);
+    setOver(null);
+  };
+  const onTouchDown = (event: ReactPointerEvent<HTMLDivElement>, id: string) => {
+    if (event.pointerType !== "touch") return;
+    const button = (event.target as Element).closest("button");
+    const touch = { pointerId: event.pointerId, id, x: event.clientX, y: event.clientY, timer: 0, lifted: false, button };
+    touch.timer = window.setTimeout(() => {
+      touch.lifted = true;
+      setLifted(id);
+    }, TOUCH_HOLD_MS);
+    touchRef.current = touch;
+  };
+  const onTouchMove = (event: ReactPointerEvent<HTMLDivElement>) => {
+    const touch = touchRef.current;
+    if (!touch || touch.pointerId !== event.pointerId) return;
+    const far = Math.hypot(event.clientX - touch.x, event.clientY - touch.y) > TOUCH_SLOP;
+    if (!touch.lifted) {
+      // Moved before it was held long enough: not a reorder.
+      if (far) endTouch();
+      return;
+    }
+    if (far) capturePointer(touch.button, event.pointerId);
+    const slot = slotAt(event.clientX, event.clientY);
+    const target = slot?.dataset.favoriteSlot ?? null;
+    setOver(target && target !== touch.id ? target : null);
+  };
+  const onTouchUp = (event: ReactPointerEvent<HTMLDivElement>) => {
+    const touch = touchRef.current;
+    if (!touch || touch.pointerId !== event.pointerId) return;
+    const moved = touch.lifted && Math.hypot(event.clientX - touch.x, event.clientY - touch.y) > TOUCH_SLOP;
+    endTouch();
+    if (!moved) return;
+    swallowClickRef.current = true;
+    const slot = slotAt(event.clientX, event.clientY);
+    const target = slot?.dataset.favoriteSlot;
+    if (slot && target) moveTo(touch.id, target, event.clientX, event.clientY, slot);
   };
   return (
     <>
       {items.map((item) => (
         <div
           key={item.id}
-          className={`favorite-slot${over === item.id ? " drop-target" : ""}`}
+          className={`favorite-slot${over === item.id ? " drop-target" : ""}${lifted === item.id ? " lifted" : ""}`}
           data-favorite-slot={item.id}
           data-group={item.group}
+          onPointerDown={(event) => onTouchDown(event, item.id)}
+          onPointerMove={onTouchMove}
+          onPointerUp={onTouchUp}
+          onPointerCancel={endTouch}
+          onClickCapture={(event) => {
+            // The tap that ends a move on a touch screen is not a click on the button.
+            if (!swallowClickRef.current) return;
+            swallowClickRef.current = false;
+            event.preventDefault();
+            event.stopPropagation();
+          }}
           draggable
           onDragStart={(event) => {
             event.dataTransfer.effectAllowed = "move";
@@ -139,20 +206,29 @@ export function FavoritesRibbonGroup({ items, foldBox, sectionProps }: {
   );
 }
 
-/** The element the floating bar is put into: the 3D view's stage, found again when the view is built anew. */
+/**
+ * The element the floating bar is put into: the 3D view's stage, found again when the view is built anew. The stage is a
+ * child of the editor's body, so only that element's own children are watched, not every change in the editor (the
+ * object list of a large design changes often); a stage still in the page is kept without looking.
+ */
 function useStageElement(anchor: HTMLElement | null) {
   const [stage, setStage] = useState<HTMLElement | null>(null);
+  const stageRef = useRef<HTMLElement | null>(null);
   useLayoutEffect(() => {
+    const editor = anchor?.closest<HTMLElement>(".layerling-editor") ?? document.querySelector<HTMLElement>(".layerling-editor");
     const find = () => {
-      const root = anchor?.closest(".layerling-editor") ?? document;
-      const next = root.querySelector<HTMLElement>(".workplane-stage");
-      setStage((current) => (current === next ? current : next));
+      if (stageRef.current?.isConnected) return;
+      const next = (editor ?? document).querySelector<HTMLElement>(".workplane-stage");
+      stageRef.current = next;
+      setStage(next);
     };
     find();
-    const observer = typeof MutationObserver === "undefined" ? null : new MutationObserver(find);
-    const root = anchor?.closest(".layerling-editor");
-    if (root) observer?.observe(root, { childList: true, subtree: true });
-    return () => observer?.disconnect();
+    if (typeof MutationObserver === "undefined" || !editor) return;
+    const observer = new MutationObserver(find);
+    const body = editor.querySelector<HTMLElement>(".editor-body");
+    // Without the body (an editor laid out otherwise) the whole editor is watched, as before.
+    observer.observe(body ?? editor, body ? { childList: true } : { childList: true, subtree: true });
+    return () => observer.disconnect();
   }, [anchor]);
   return stage;
 }
@@ -172,7 +248,7 @@ export function FavoritesFloatingBar({ items, favorites, anchor }: { items: Favo
  * Moved like the view bar. Its usual spot is low on the left, clear of the status message beside the view cube; moved,
  * it is placed from the top, so its bottom has to let go.
  */
-const FAVORITES_BAR_PANEL: MovablePanelOptions = { ...CAMERA_BAR_PANEL, floatingStyle: { bottom: "auto" } };
+const FAVORITES_BAR_PANEL: MovablePanelOptions = { ...CAMERA_BAR_PANEL, floatingStyle: { bottom: "auto" }, watchSize: true };
 
 function FloatingBar({ items, favorites }: { items: FavoriteItem[]; favorites: FavoriteTools }) {
   const move = useMovablePanel<HTMLDivElement>(FAVORITES_BAR_POSITION_KEY, FAVORITES_BAR_PANEL);
@@ -180,18 +256,31 @@ function FloatingBar({ items, favorites }: { items: FavoriteItem[]; favorites: F
   const vertical = columns === 1 && items.length > 1;
   const name = t("favorites.title");
   const toolsRef = useRef<HTMLDivElement>(null);
-  const resizeRef = useRef<{ pointerId: number; left: number; slot: number; columns: number } | null>(null);
+  const resizeRef = useRef<{ pointerId: number; left: number; slot: number } | null>(null);
   const [liveColumns, setLiveColumns] = useState<number | null>(null);
   const shownColumns = liveColumns ?? columns;
-  // A bar pulled wider near the right edge would run out of the view: it is put back inside once it has its new width.
-  const { moved, moveTo, currentPosition } = move;
+  // A bar that grows near an edge (wider, unfolded, larger controls) is put back inside by the panel itself (watchSize).
+  // At its usual spot the stylesheet places it from below: tall (upright, many favourites) or on a small window it ran
+  // up out of the view under the ribbon, its handle out of reach. Then it is pulled inside, without remembering the spot.
+  const { moved, moveTo, currentPosition, panelRef } = move;
   useLayoutEffect(() => {
-    if (!moved) return;
-    const position = currentPosition();
-    if (position) moveTo({ left: position.left, top: position.top });
-    // Only when the width changes.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [shownColumns, items.length]);
+    const panel = panelRef.current;
+    const stage = panel?.closest<HTMLElement>(".workplane-stage");
+    if (moved || !panel || !stage) return;
+    const fit = () => {
+      const box = panel.getBoundingClientRect();
+      const area = stage.getBoundingClientRect();
+      if (box.top >= area.top - 1 && box.bottom <= area.bottom + 1 && box.right <= area.right + 1) return;
+      const position = currentPosition();
+      if (position) moveTo({ left: position.left, top: position.top });
+    };
+    fit();
+    if (typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(fit);
+    observer.observe(panel);
+    observer.observe(stage);
+    return () => observer.disconnect();
+  }, [moved, moveTo, currentPosition, panelRef]);
   const onResizeDown = (event: ReactPointerEvent<HTMLSpanElement>) => {
     if (event.button !== 0) return;
     const tools = toolsRef.current;
@@ -199,22 +288,28 @@ function FloatingBar({ items, favorites }: { items: FavoriteItem[]; favorites: F
     if (!tools || !first) return;
     event.preventDefault();
     event.stopPropagation();
-    event.currentTarget.setPointerCapture?.(event.pointerId);
-    const slot = first.getBoundingClientRect().width || 40;
-    resizeRef.current = { pointerId: event.pointerId, left: tools.getBoundingClientRect().left, slot, columns };
+    capturePointer(event.currentTarget, event.pointerId);
+    resizeRef.current = { pointerId: event.pointerId, left: tools.getBoundingClientRect().left, slot: first.getBoundingClientRect().width || 40 };
   };
+  /**
+   * The columns the pointer asks for, counted from where the bar's left edge was when the drag began. Pulled wider near
+   * the right edge the bar moves left to stay inside, but counting from its new edge would let each step ask for one
+   * more column, and the bar would run on to one row by itself.
+   */
+  const columnsAt = (clientX: number, resize: { left: number; slot: number }) =>
+    Math.max(1, Math.min(items.length, Math.round((clientX - resize.left) / resize.slot)));
   const onResizeMove = (event: ReactPointerEvent<HTMLSpanElement>) => {
     const resize = resizeRef.current;
     if (!resize || resize.pointerId !== event.pointerId) return;
-    const next = Math.max(1, Math.min(items.length, Math.round((event.clientX - resize.left) / resize.slot)));
-    setLiveColumns(next);
+    setLiveColumns(columnsAt(event.clientX, resize));
   };
   const onResizeUp = (event: ReactPointerEvent<HTMLSpanElement>) => {
     const resize = resizeRef.current;
     if (!resize || resize.pointerId !== event.pointerId) return;
     resizeRef.current = null;
     if (event.currentTarget.hasPointerCapture?.(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId);
-    const next = liveColumns ?? resize.columns;
+    // From the pointer itself, not the last drawn count: a quick swipe ends before the page has drawn its last move.
+    const next = columnsAt(event.clientX, resize);
     setLiveColumns(null);
     // As many columns as buttons is "one row", which stays one row when more favourites come.
     setFavoritesColumns(next >= items.length ? 0 : next);
@@ -235,11 +330,16 @@ function FloatingBar({ items, favorites }: { items: FavoriteItem[]; favorites: F
   return (
     <div
       ref={move.panelRef}
-      className={`camera-controls measure-bar favorites-bar ${favorites.collapsed ? "collapsed" : ""} ${move.dragging ? "moving" : ""} ${vertical ? "vertical" : ""}`}
+      className={`camera-controls measure-bar favorites-bar ${favorites.collapsed ? "collapsed" : ""} ${move.dragging ? "moving" : ""} ${vertical ? "vertical" : ""} ${move.moved ? "moved" : ""}`}
       style={move.style}
       role="toolbar"
       aria-label={name}
       data-help-section="ribbonButtons"
+      onContextMenu={(event) => {
+        // The bar's own parts (its handle, foot and grip) have no menu of their own; the browser's would only get in the
+        // way. A favourite's right click goes on to the toolbar, which opens the favourites menu.
+        if (!(event.target as Element).closest("[data-favorite-id]")) event.preventDefault();
+      }}
       onPointerUpCapture={(event) => {
         if (move.dragging && (event.target as Element).closest(".camera-controls-handle")) onHandleUp(event);
       }}
