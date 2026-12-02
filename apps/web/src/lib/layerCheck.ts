@@ -1,6 +1,6 @@
 import type { CrossSection, ManifoldToplevel, Mat4, Rect } from "manifold-3d";
 import type { ClearanceBox, ClearanceVec3 } from "@/lib/clearanceCheck";
-import { clearanceSourceShapes } from "@/lib/clearanceCheck";
+import { clearanceCheckShapes } from "@/lib/clearanceCheck";
 import { disposeManifold, shapeToManifoldSolid } from "@/lib/editorBooleans";
 import { getManifoldRuntime } from "@/lib/editorMeshCore";
 import { sortFindings, type Finding, type FindingKind, type FindingLevel, type FindingRegion, type FindingUnit } from "@/lib/findings";
@@ -541,7 +541,7 @@ export function checkLayersOfSolid(
 /** The bodies among `source` (visible, no holes or rulers), checked layer by layer; the design does not change. */
 export async function checkLayers(source: readonly WorkplaneShape[], given: Partial<LayerCheckOptions> = {}, hooks: LayerCheckHooks = {}): Promise<LayerCheckResult> {
   const options = normalizeLayerCheckOptions(given);
-  const shapes = clearanceSourceShapes(source);
+  const shapes = await clearanceCheckShapes(source);
   const empty: LayerCheckResult = {
     layerHeight: options.layerHeight, coarsened: false, layers: [], outlines: [], findings: [], box: null, minimumWallMm: layerCheckMinimumWall(options), unchecked: [], millis: 0, triangles: 0,
   };

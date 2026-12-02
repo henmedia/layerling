@@ -67,7 +67,8 @@ function distanceToSegment(p: DrawingPoint, a: DrawingPoint, b: DrawingPoint) {
  * to the other. A direction that would measure nothing (two points on one level, measured up) is never made.
  */
 function previewDimension(view: ViewId, pending: Pending, pointer: DrawingPoint, orientation: Orientation): DrawingDimension | null {
-  if (pending.diameter !== undefined) return { view, kind: "diameter", a: pending.a, b: pointer, at: 0 };
+  // `at` keeps the bore's diameter: it draws the preview, and tells a bore from another round the same centre.
+  if (pending.diameter !== undefined) return { view, kind: "diameter", a: pending.a, b: pointer, at: pending.diameter };
   const { a, b } = pending;
   if (!b) return null;
   let kind: DrawingDimensionKind = orientation === "auto" ? "aligned" : orientation;
@@ -193,7 +194,16 @@ export function DrawingDimensionsWindow({
     for (const point of points) if (distance(point, at) <= reach && (!best || distance(point, at) < distance(best, at))) best = point;
     if (best) return { kind: "point", at: best };
     if (wantPoint) return null;
-    const rim = target.bores.find((bore) => Math.abs(distance(bore.center, at) - bore.diameter / 2) <= reach);
+    // Of bores round one centre (a counterbore's pocket and its shaft) the rim nearest the pointer, not the first listed.
+    let rim: (typeof target.bores)[number] | undefined;
+    let rimGap = Infinity;
+    for (const bore of target.bores) {
+      const gap = Math.abs(distance(bore.center, at) - bore.diameter / 2);
+      if (gap <= reach && gap < rimGap) {
+        rim = bore;
+        rimGap = gap;
+      }
+    }
     if (rim) return { kind: "rim", center: rim.center, diameter: rim.diameter };
     const edge = target.edges
       .map((entry) => ({ entry, gap: distanceToSegment(at, entry.a, entry.b) }))

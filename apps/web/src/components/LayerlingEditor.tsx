@@ -333,7 +333,7 @@ import { roundedAlignedValue } from "@/lib/alignRounding";
 import { buildSketchLoftFromSelection, canSketchLoft } from "@/lib/sketchLoft";
 import { alignBounds, sizeAlignmentState, sizedShapesForSelection } from "@/lib/alignSize";
 import { ALIGN_PLATE_ID, alignPlateShape, distributedShapesForSelection, distributionState, type DistributeProblem, type DistributeResult } from "@/lib/alignDistribute";
-import { cloneAsGroupChild, meshDataToManifoldMesh, shapeToManifoldSolid, splitShapesIntoPieces, mergeSplitConnectorPreviews, withClosedHolesNote, withConnectorsNote, stretchNotice, stretchLengthLabel, type RebuildStretchedGroup, MAX_STRETCH_LENGTH, DEFAULT_STRETCH_LENGTH, exportBodiesWithLooseHoles, formatSectionOffset, SECTION_SEEN_FROM_KEYS, visibleExportShapes, colorSeparatedExportMeshes, exportColorOrder, disposeManifold, canIntersectShapes, buildIntersectionShapeFromSelection, canHullShapes, buildHullShapeFromSelection, groupedShape, quaternionForShape, rotationFromQuaternion, cleanShapePatch, restoreGroupedChildren, restoreGroupedChildrenForEdges, openEdgesAddedByEdgeTreatment } from "@/lib/editorBooleans";
+import { cloneAsGroupChild, meshDataToManifoldMesh, shapeToManifoldSolid, splitShapesIntoPieces, mergeSplitConnectorPreviews, withClosedHolesNote, withConnectorsNote, stretchNotice, stretchLengthLabel, type RebuildStretchedGroup, MAX_STRETCH_LENGTH, DEFAULT_STRETCH_LENGTH, exportBodiesWithLooseHoles, formatSectionOffset, SECTION_SEEN_FROM_KEYS, visibleExportShapes, colorSeparatedExportMeshes, exportColorOrder, disposeManifold, canIntersectShapes, buildIntersectionShapeFromSelection, canHullShapes, buildHullShapeFromSelection, groupedShape, quaternionForShape, rotationFromQuaternion, cleanShapePatch, restoreGroupedChildren, restoreGroupedChildrenForEdges, openEdgesAddedByEdgeTreatment, resolvedExportColor } from "@/lib/editorBooleans";
 import { handleViewArrowKey } from "@/lib/viewArrowKeys";
 import { createKeyRepeatBatch } from "@/lib/keyRepeatBatch";
 import { shapeAxisKeyHeld } from "@/lib/shapeAxisKey";
@@ -1598,7 +1598,7 @@ async function footprintSvg(shapes: readonly WorkplaneShape[], title: string) {
   const offset = footprintCutOffset(meshes);
   const bodies = offset === null ? [] : meshes.map((mesh, index) => {
     const body = solids[quellen[index]];
-    return { name: body ? displayShapeName(body) : mesh.name, color: body?.color ?? "#000000", loops: sliceMeshContours(mesh, "y", offset) };
+    return { name: body ? displayShapeName(body) : mesh.name, color: resolvedExportColor(body) ?? "#000000", loops: sliceMeshContours(mesh, "y", offset) };
   });
   const result = offset === null ? null : sectionSvgDocument(bodies, "y", offset, title);
   if (!result) throw new Error(t("status.sectionSvgNothing"));
@@ -1678,7 +1678,7 @@ async function visibleEdgesSvg(shapes: readonly WorkplaneShape[], title: string)
   if (meshes.length === 0) throw new Error(t("status.sectionSvgNothing"));
   const bodies = meshes.map((mesh, index) => {
     const body = solids[quellen[index]];
-    return { name: body ? displayShapeName(body) : mesh.name, color: body?.color ?? "#000000", mesh };
+    return { name: body ? displayShapeName(body) : mesh.name, color: resolvedExportColor(body) ?? "#000000", mesh };
   });
   try {
     return toSvgTopEdges(bodies, title);
@@ -1700,7 +1700,7 @@ async function currentViewSvg(shapes: readonly WorkplaneShape[], title: string, 
   if (meshes.length === 0) throw new Error(t("status.sectionSvgNothing"));
   const bodies = meshes.map((mesh, index) => {
     const body = solids[quellen[index]];
-    return { name: body ? displayShapeName(body) : mesh.name, color: body?.color ?? "#000000", mesh };
+    return { name: body ? displayShapeName(body) : mesh.name, color: resolvedExportColor(body) ?? "#000000", mesh };
   });
   try {
     return toSvgViewEdges(bodies, camera, view === "viewHidden" ? "hidden" : view === "viewOutline" ? "outline" : view === "viewMesh" ? "mesh" : "edges", title);
@@ -16058,7 +16058,7 @@ export function LayerlingEditor({
       return {
         name: source ? displayShapeName(source) : mesh.name,
         sourceId: source?.id ?? null,
-        color: source?.color ?? "#000000",
+        color: resolvedExportColor(source) ?? "#000000",
         seeThrough: Boolean(source?.transparent) && !source?.hole,
         // A turned plane (#644) slices the bodies moved into its frame; the outlines are then in the frame's terms.
         loops: sliceMeshContours(sectionMeshInFrame(mesh, frame), axis, offset),

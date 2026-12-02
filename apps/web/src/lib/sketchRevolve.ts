@@ -1,6 +1,7 @@
 import type { ManifoldToplevel } from "manifold-3d";
 import type { SketchPoint, SketchProfile, SketchRevolveSettings, SketchSegment } from "@/types/layerling";
 import { MAX_HIGH_RESOLUTION_SIDES } from "@/lib/workplaneSettings";
+import { walkClosesRing } from "@/lib/sketchRingClosed";
 
 export const DEFAULT_SKETCH_REVOLVE_SETTINGS: SketchRevolveSettings = {
   startAngle: 0,
@@ -91,7 +92,7 @@ function orderedPaths(profile: SketchProfile): OrderedPath[] {
       currentId = to.id;
       if (currentId === startId) break;
     }
-    if (steps.length > 0) paths.push({ steps, closed: currentId === startId && steps.length >= 3 });
+    if (steps.length > 0) paths.push({ steps, closed: currentId === startId && walkClosesRing(steps) });
   }
   return paths;
 }

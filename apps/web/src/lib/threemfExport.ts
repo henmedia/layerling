@@ -124,11 +124,23 @@ const THREE_MF_ZIP_OPTIONS = { level: 6 } as const;
 export type ThreeMfMetadata = { title?: string; colorOrder?: readonly string[] };
 
 function threeMfPackageFiles(meshes: readonly ThreeMfExportMesh[], metadata: ThreeMfMetadata) {
-  const found = [...new Set(meshes.flatMap((mesh) => [displayColor(mesh.color), ...(mesh.faceColors ?? []).map(displayColor)]))];
+  const bodies = meshes.map((mesh) => ({ mesh, welded: weldMeshVertices(mesh) })).filter(({ welded }) => welded.faces.length > 0);
+  if (bodies.length === 0) {
+    throw new Error("3MF export needs at least one body with triangles");
+  }
+  // A body's own colour counts only where a face of it shows it: a Multicolor group colours every face with its parts'
+  // colours, and its own, hidden one became a filament of its own that nothing printed with.
+  const found = [...new Set(bodies.flatMap(({ mesh, welded }) => {
+    const base = displayColor(mesh.color);
+    if (!mesh.faceColors?.length) return [base];
+    // Each colour once before it is normalised: a body of a million faces has a handful of colours.
+    const used = [...new Set(welded.kept.map((face) => mesh.faceColors![face] || mesh.color))].map(displayColor);
+    return used.includes(base) ? [base, ...used] : used;
+  }))];
   const ordered = [...new Set((metadata.colorOrder ?? []).map((color) => displayColor(color)))].filter((color) => found.includes(color));
   const colors = [...ordered, ...found.filter((color) => !ordered.includes(color))];
   const items: string[] = [];
-  const colorGroupId = meshes.length + 2; // after the material group (1) and the objects (2...)
+  const colorGroupId = bodies.length + 2; // after the material group (1) and the objects (2...)
   const paints = colors.length > 1 ? colors.map((_, index) => paintColor(index + 1)) : [];
 
   const materials = colors
@@ -146,11 +158,11 @@ ${title}  <metadata name="Application">layerling</metadata>
   <m:colorgroup id="${colorGroupId}">${colorGroup}</m:colorgroup>
 `);
 
-  meshes.forEach((mesh, index) => {
-    const welded = weldMeshVertices(mesh);
-    if (welded.faces.length === 0) return;
+  bodies.forEach(({ mesh, welded }, index) => {
     const id = index + 2; // 1 is the material group
-    const colorIndex = colors.indexOf(displayColor(mesh.color));
+    // A body whose own colour is on none of its faces points at the colour of its first face.
+    const ownIndex = colors.indexOf(displayColor(mesh.color));
+    const colorIndex = ownIndex >= 0 ? ownIndex : colors.indexOf(displayColor(mesh.faceColors?.[welded.kept[0]]));
     const name = escapeXml(mesh.name || `Body ${index + 1}`);
     model.write(`${items.length ? "\n" : ""}  <object id="${id}" type="model" name="${name}" pid="1" pindex="${colorIndex}"><mesh><vertices>`);
     for (const vertex of welded.vertices) {
@@ -167,10 +179,6 @@ ${title}  <metadata name="Application">layerling</metadata>
     model.write("</triangles></mesh></object>");
     items.push(`  <item objectid="${id}"/>`);
   });
-
-  if (items.length === 0) {
-    throw new Error("3MF export needs at least one body with triangles");
-  }
 
   model.write(`
  </resources>

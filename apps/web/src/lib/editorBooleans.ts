@@ -2027,6 +2027,27 @@ export function exportColorOrder(source: readonly WorkplaneShape[]): string[] {
   return order;
 }
 
+/**
+ * The one colour a body goes into a file with, as the view shows it: a Multicolor group whose visible parts all share
+ * one colour shows that colour, not its own, which is hidden behind its parts.
+ */
+export function resolvedExportColor(shape: WorkplaneShape | undefined): string | undefined {
+  if (!shape) return undefined;
+  if (!showsOwnPartColors(shape)) return shape.color;
+  const colors = new Set<string>();
+  collectPartColors(shape, colors);
+  return colors.size === 1 ? colors.values().next().value : shape.color;
+}
+
+/** Whether a body goes into a file with a colour per face: paint, Gridfinity letters, or a group of several colours. */
+function hasOwnFaceColors(shape: WorkplaneShape): boolean {
+  if (shape.paint?.length || gridfinityLabelColor(shape)) return true;
+  if (!showsOwnPartColors(shape)) return false;
+  const colors = new Set<string>();
+  collectPartColors(shape, colors);
+  return colors.size >= 2;
+}
+
 /** The colours a group shows, down through the groups and bundles inside it that show their parts' colours too. */
 function collectPartColors(shape: WorkplaneShape, into: Set<string>) {
   (shape.groupedShapes ?? []).filter((part) => !part.hole && !part.hidden).forEach((part) => {
@@ -2156,7 +2177,9 @@ function onExportCutGrid(mesh: MeshData): MeshData {
 }
 
 async function colorSeparatedExportMeshesRaw(shapes: WorkplaneShape[], meshes: MeshData[], cut?: readonly boolean[]) {
-  const farben = exportColorGroups(shapes.map((shape) => shape.color));
+  // A body with colours on its faces is never joined with another one of its base colour: the joined body took the
+  // other body's single colour and the paint or the Multicolor parts were gone from the 3MF. It goes as a colour of its own.
+  const farben = exportColorGroups(shapes.map((shape, index) => (hasOwnFaceColors(shape) ? `own:${index}` : resolvedExportColor(shape))));
   if (farben.length <= 1) {
     return unionOverlappingExportMeshesRaw(shapes, meshes, cut);
   }
@@ -2567,16 +2590,26 @@ async function manifoldBundleCutShape(selected: WorkplaneShape[], triangleLimit:
       created.push(result);
     }
     for (const set of bundleSets) {
-      let cutter = shapesToManifoldUnion(runtime, set.holes.map(paddedCutterShape), created, true);
-      if (!cutter) return null;
-      if (set.solids.length) {
-        const own = shapesToManifoldUnion(runtime, set.solids, created, true);
-        if (!own) return null;
-        cutter = cutter.subtract(own);
-        created.push(cutter);
+      // The bore of a tube in the bundle (#892) passes the bundle's other solids by, as its holes do, but not its own
+      // tube: left out with the rest, the tube came out a full cylinder.
+      const bores = set.holes.filter((hole) => set.solids.includes(boreSolids.get(hole)!));
+      const cutters = [
+        { holes: set.holes.filter((hole) => !bores.includes(hole)), own: set.solids },
+        ...bores.map((bore) => ({ holes: [bore], own: set.solids.filter((solid) => solid !== boreSolids.get(bore)) })),
+      ];
+      for (const { holes, own } of cutters) {
+        if (holes.length === 0) continue;
+        let cutter = shapesToManifoldUnion(runtime, holes.map(paddedCutterShape), created, true);
+        if (!cutter) return null;
+        if (own.length) {
+          const kept = shapesToManifoldUnion(runtime, own, created, true);
+          if (!kept) return null;
+          cutter = cutter.subtract(kept);
+          created.push(cutter);
+        }
+        result = result.subtract(cutter);
+        created.push(result);
       }
-      result = result.subtract(cutter);
-      created.push(result);
     }
     if (result.status() !== "NoError" || result.numTri() < 1) return null;
     result = foldCutterPaddingSteps(result, created);
@@ -3347,8 +3380,9 @@ export function restoreGroupedChildrenForEdges(group: WorkplaneShape, scope: num
   // hull one by one and the hull was gone, and an intersection could not be hollowed at all (#908). Its mesh goes.
   // A loft between two sketches is the same: its parts are only its two outlines.
   if (group.groupOperation === "hull" || group.groupOperation === "intersection" || group.groupOperation === "loft") return [{ shape: group, scope }];
-  return restoreGroupedChildren(group).flatMap((child) => {
-    const grandChildren = child.groupedShapes ?? [];
+  return restoreGroupedChildren(group).filter(shownInCut).flatMap((child) => {
+    // A part hidden in the group is no part of its body (#1323): handed on, the edge tool built it into the result.
+    const grandChildren = (child.groupedShapes ?? []).filter(shownInCut);
     // A tube whose bore cuts as a hole counts as both, a solid and a hole (#1790): a group with one in it cuts its own
     // solids with that bore, so it opens into a scope of its own as any group that mixes the two.
     const cutParts = grandChildren.flatMap(splitBoreTube);
@@ -3430,9 +3464,19 @@ function splitBentTubeBore(shape: WorkplaneShape): WorkplaneShape[] {
  * bore of a plain tube never reaches. Only where shapes are combined: the tube itself stays one shape.
  */
 export function splitBoreTube(shape: WorkplaneShape): WorkplaneShape[] {
+  const split = splitBoreTubeParts(shape);
+  // The bore remembers the solid it was split from: in a bundle it must still cut that one (manifoldBundleCutShape).
+  if (split.length > 1) split.slice(1).forEach((bore) => boreSolids.set(bore, split[0]));
+  return split;
+}
+
+/** The solid each bore that `splitBoreTube` split off was taken from. */
+const boreSolids = new WeakMap<WorkplaneShape, WorkplaneShape>();
+
+function splitBoreTubeParts(shape: WorkplaneShape): WorkplaneShape[] {
   // A filleted or chamfered tube stays the solid it is, its ends rounded; the bore of the tube it was cuts the rest (#1067).
   const tube = shape.tubeBoreHole === true && !shape.hole ? tubeBeforeEdgeTreatments(shape) : null;
-  if (tube) return [{ ...shape, tubeBoreHole: undefined }, ...splitBoreTube({ ...tube, tubeBoreHole: true }).slice(1)];
+  if (tube) return [{ ...shape, tubeBoreHole: undefined }, ...splitBoreTubeParts({ ...tube, tubeBoreHole: true }).slice(1)];
   if (shape.tubeBoreHole === true && !shape.hole && !shape.importedMesh && shape.kind === "bentTube") return splitBentTubeBore(shape);
   if (shape.tubeBoreHole !== true || shape.hole || shape.importedMesh || (shape.kind !== "tube" && shape.kind !== "ring")) return [shape];
   const wall = Math.max(0, shape.bevel ?? 4);
@@ -3619,6 +3663,10 @@ function carriesImportedMesh(shape: WorkplaneShape): boolean {
 function withMulticolorGroupsOpened(selection: WorkplaneShape[]): WorkplaneShape[] {
   return selection.flatMap((shape) => {
     if (shape.hole || shape.groupOperation === "bundle" || !shape.groupedShapes?.length || !groupShowsPartColors(shape)) return [shape];
+    // Only a group that is still nothing but its parts: opened, a twist, a fillet, a texture, a wrap or a vase of the
+    // group was gone, and a hole among its parts reached into what it is grouped with now, as a filled-in inlay.
+    if (shapeHasShapeDeform(shape) || shape.edgeTreatments?.length || shape.cadBrep || shape.surfaceTexture || shape.cylinderWrap || shape.vase) return [shape];
+    if (shape.groupedShapes.some((part) => !part.hidden && (part.hole || part.tubeBoreHole === true))) return [shape];
     const parts = shape.groupedShapes.filter((part) => !part.hole && !part.hidden);
     if (new Set(parts.map((part) => part.color)).size < 2) return [shape];
     return restoreGroupedChildren(shape);

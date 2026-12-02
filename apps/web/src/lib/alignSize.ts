@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { cuboidAlongAxes, type AlignAxes } from "@/lib/alignFrame";
 import { roundedAlignedValue } from "@/lib/alignRounding";
 import { meshAabb, meshForShape, shapeAabb, type Cuboid } from "@/lib/editorMeshCore";
+import { pulleySizedPatch } from "@/lib/pulleyGeometry";
 import { quaternionForShape } from "@/lib/geometryRotation";
 import { scaledHorizontalShapePatch } from "@/lib/scaleByPercent";
 import { bodyLocked } from "@/lib/shapeLock";
@@ -154,10 +155,12 @@ export function ownSizeAlong(shape: WorkplaneShape, direction: Vec): OwnSize | n
  * by module) has one diameter, so its other side grows with it, as it does with the handles.
  */
 export function withOwnSizeScaled(shape: WorkplaneShape, size: OwnSize, factor: number): WorkplaneShape {
-  if (size === "height") return canonicalizeShape({ ...shape, height: Math.max(MIN_SIZE, shape.height * factor) });
+  // A GT2 pulley (Discussion #1319) takes a size as teeth and belt width, the nearest it allows.
+  if (size === "height") return canonicalizeShape({ ...shape, ...pulleySizedPatch(shape, { height: Math.max(MIN_SIZE, shape.height * factor) }) });
   const scaleX = size === "width" ? factor : 1;
   const scaleZ = size === "depth" ? factor : 1;
-  const sized = canonicalizeShape({ ...shape, ...scaledHorizontalShapePatch(shape, scaleX, scaleZ) });
+  const sized = canonicalizeShape({ ...shape, ...pulleySizedPatch(shape, scaledHorizontalShapePatch(shape, scaleX, scaleZ)) });
+  if (shape.kind === "pulley") return sized;
   const wanted = size === "width" ? shapeWidth(shape) * factor : shapeDepth(shape) * factor;
   const got = size === "width" ? shapeWidth(sized) : shapeDepth(sized);
   if (Math.abs(got - wanted) <= ALIGN_EPSILON) return sized;

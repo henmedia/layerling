@@ -169,7 +169,12 @@ export function resolveDrawingDimensions(
     const target = targets.get(dimension.view);
     let entry: ResolvedDrawingDimension | null = null;
     if (target && dimension.kind === "diameter") {
-      const bore = target.bores.find((candidate) => Math.hypot(candidate.center[0] - dimension.a[0], candidate.center[1] - dimension.a[1]) <= DIMENSION_SNAP_TOLERANCE);
+      // Several bores round one centre (a counterbore, a countersink): the one whose diameter `at` keeps; 0, as saved
+      // before, is the first.
+      const round = target.bores.filter((candidate) => Math.hypot(candidate.center[0] - dimension.a[0], candidate.center[1] - dimension.a[1]) <= DIMENSION_SNAP_TOLERANCE);
+      const bore = dimension.at > 0 && round.length > 1
+        ? round.reduce((best, candidate) => (Math.abs(candidate.diameter - dimension.at) < Math.abs(best.diameter - dimension.at) ? candidate : best))
+        : round[0];
       if (bore) entry = { ...dimension, a: bore.center, value: bore.diameter };
     } else if (target) {
       const all = [...target.points, ...target.bores.map((bore) => bore.center)];
@@ -200,7 +205,8 @@ export function drawingDimensionPrimitives(projection: Pick<DrawingProjection, "
     line(tip, [tip[0] + dx * 2 + dy * 0.7, tip[1] + dy * 2 - dx * 0.7]);
   };
   const { kind, a, b, at } = dimension;
-  const value = dimension.value ?? dimensionValue(dimension);
+  // A bore's dimension not resolved yet (the preview while it is placed) measures the diameter `at` keeps.
+  const value = dimension.value ?? dimensionValue(dimension, kind === "diameter" ? at : 0);
   if (value === null || value === undefined) return out;
   const label = (kind === "diameter" ? "Ø " : "") + formatDimension(value);
   const labelWidth = sheetTextWidth(label) * TEXT_SIZE;

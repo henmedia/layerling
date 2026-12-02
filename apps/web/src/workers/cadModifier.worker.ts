@@ -20,6 +20,7 @@ import { shellOpenSides } from "@/lib/shellLimits";
 import { offsetTorusRadii, torusSolid } from "@/lib/cadTorus";
 import { CANNOT_OFFSET_MESSAGE, offsetSolid, offsetSolidSideways, orientedFaceNormal, shellLoftByCavity, shellSolid, shellThreadByCore, threadShellCoreOf, type ThreadShellCore } from "@/lib/cadShell";
 import { chamfilletSolid } from "@/lib/cadChamfillet";
+import { chamferDistAngleFromSharedFaces } from "@/lib/cadChamferReference";
 import { isBundleScopeKey } from "@/lib/cadModifierGroups";
 import { cadLidSolid } from "@/lib/cadLid";
 import { concaveFilletSolid } from "@/lib/cadConcaveFillet";
@@ -1067,7 +1068,7 @@ function treatEdges(cad: OcctKernel, solid: ShapeHandle, edges: ShapeHandle[], r
   if (request.kind === "chamfillet") return chamfilletSolid(cad, solid, edges, request.amount, request.chamferAngle);
   return Math.abs(request.chamferAngle - 45) < 0.001
     ? cad.chamfer(solid, edges, request.amount)
-    : cad.chamferDistAngle(solid, edges, request.amount, request.chamferAngle);
+    : chamferDistAngleFromSharedFaces(cad, solid, edges, request.amount, request.chamferAngle);
 }
 
 /*

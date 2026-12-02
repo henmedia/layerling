@@ -797,12 +797,13 @@ export function scaleSelectionItems(
     const depth = sized(shapeDepth(item.startShape) * Math.abs(nextZ.scale));
     const actualScaleX = width / Math.max(MIN_SHAPE_SIZE, shapeWidth(item.startShape));
     const actualScaleZ = depth / Math.max(MIN_SHAPE_SIZE, shapeDepth(item.startShape));
-    const patch = {
+    // A GT2 pulley (Discussion #1319) takes its new size as teeth before a Shift scale sets its belt width from them.
+    const patch = pulleySizedPatch(item.startShape, {
       ...scaledHorizontalShapePatch(item.startShape, actualScaleX, actualScaleZ),
       x: nextItemCenter.x,
       z: nextItemCenter.z,
       elevation: cleanNearZero(nextItemCenter.y - item.startShape.height / 2, 0.0005),
-    } satisfies Partial<WorkplaneShape>;
+    });
     return {
       id: item.id,
       patch: patchWithUniformHeightScale(item.startShape, patch, uniformScale, heightAnchorY),
@@ -919,13 +920,14 @@ export function turnedItemScalePatch(
   const width = sized(shapeWidth(shape) * widthScale);
   const depth = sized(shapeDepth(shape) * depthScale);
   const height = Math.abs(heightScale - 1) < 1e-9 ? shape.height : sized(shape.height * heightScale);
-  const patch: Partial<WorkplaneShape> = {
+  // A GT2 pulley (Discussion #1319) takes the sizes as teeth and belt width; its bottom is set below from what they give.
+  const patch: Partial<WorkplaneShape> = pulleySizedPatch(shape, {
     ...scaledHorizontalShapePatch(shape, width / Math.max(MIN_SHAPE_SIZE, shapeWidth(shape)), depth / Math.max(MIN_SHAPE_SIZE, shapeDepth(shape))),
     ...(height !== shape.height ? { height } : {}),
     x: center.x,
     z: center.z,
     elevation: center.y - height / 2,
-  };
+  });
   const startBottom = worldBoxOfShapes([shape]).min.y;
   const wantedBottom = heightAnchorY + (startBottom - heightAnchorY) * uniformScale;
   const delta = wantedBottom - worldBoxOfShapes([{ ...shape, ...patch } as WorkplaneShape]).min.y;

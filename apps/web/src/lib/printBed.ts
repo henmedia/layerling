@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { importedMeshPlateReach, meshForShape } from "@/lib/editorMeshCore";
 import { quaternionForShape } from "@/lib/geometryRotation";
 import { PRINTER_PRESETS, type PrinterPreset } from "@/lib/printerPresets.generated";
-import { isNonSolidShape, shapeDepth, shapeWidth } from "@/lib/workplaneShapes";
+import { extrudeTwistPivot, isNonSolidShape, mirrorSign, shapeDepth, shapeExtrudeDeformAt, shapeHasExtrudeDeform, shapeHasTaper, shapeTaperScaleAt, shapeWidth } from "@/lib/workplaneShapes";
 import type { WorkplaneShape } from "@/types/layerling";
 
 export function printerPresetById(id: string | undefined | null): PrinterPreset | null {
@@ -12,31 +12,76 @@ export function printerPresetById(id: string | undefined | null): PrinterPreset 
 
 export type BedFootprint = { minX: number; maxX: number; minZ: number; maxZ: number };
 
+/** How far apart in angle the heights are that a twisted body's corners are followed at: 2 degrees miss at most 0.015 % of the reach. */
+const TWIST_STEP_RADIANS = Math.PI / 90;
+
 /**
- * Where a body stands on the plate, seen from above: its box, turned the way the
- * body is turned, projected onto the workplane. A tapered or imported body
- * stays inside that box, so the footprint never reports too little.
+ * The corners of a body's own box, turned the way the body is turned, from its middle. A taper, a lean and a twist
+ * move them as the mesh moves its points (transformMesh): the width and the depth scaled up the height, the top
+ * shifted, and the box turned about its middle or its pivot by a share of the twist that grows with the height. A
+ * twist is followed in steps, for the corners of a square turned half way up reach past both its bottom and its top.
+ * A slope along only lowers the top, so the box still holds it. A body that does not fill its box stays inside it.
  */
-export function shapeBedFootprint(shape: WorkplaneShape): BedFootprint {
+function shapeBoxCorners(shape: WorkplaneShape): THREE.Vector3[] {
   const halfWidth = shapeWidth(shape) / 2;
   const halfDepth = shapeDepth(shape) / 2;
   const halfHeight = shape.height / 2;
   const turn = quaternionForShape(shape);
-  const corner = new THREE.Vector3();
+  const corners: THREE.Vector3[] = [];
+  const tapered = shapeHasTaper(shape);
+  const deformed = shapeHasExtrudeDeform(shape);
+  if (!tapered && !deformed) {
+    for (const sx of [-1, 1]) {
+      for (const sy of [-1, 1]) {
+        for (const sz of [-1, 1]) corners.push(new THREE.Vector3(sx * halfWidth, sy * halfHeight, sz * halfDepth).applyQuaternion(turn));
+      }
+    }
+    return corners;
+  }
+  const twist = deformed ? Math.abs(shapeExtrudeDeformAt(shape, 1).twistRadians) : 0;
+  const steps = Math.max(1, Math.ceil(twist / TWIST_STEP_RADIANS));
+  const pivot = deformed ? extrudeTwistPivot(shape) : undefined;
+  const pivotX = pivot?.x ?? 0;
+  const pivotZ = pivot?.z ?? 0;
+  const mirrorX = mirrorSign(shape.mirrorX);
+  const mirrorY = mirrorSign(shape.mirrorY);
+  const mirrorZ = mirrorSign(shape.mirrorZ);
+  for (let step = 0; step <= steps; step += 1) {
+    const t = step / steps;
+    const widthScale = tapered ? shapeTaperScaleAt(shape, t, "width") : 1;
+    const depthScale = tapered ? shapeTaperScaleAt(shape, t, "depth") : 1;
+    const deform = deformed ? shapeExtrudeDeformAt(shape, t) : { twistRadians: 0, offsetX: 0, offsetZ: 0 };
+    const cos = Math.cos(deform.twistRadians);
+    const sin = Math.sin(deform.twistRadians);
+    for (const sx of [-1, 1]) {
+      for (const sz of [-1, 1]) {
+        const aboutX = sx * halfWidth * widthScale - pivotX;
+        const aboutZ = sz * halfDepth * depthScale - pivotZ;
+        const x = pivotX + aboutX * cos - aboutZ * sin + deform.offsetX;
+        const z = pivotZ + aboutX * sin + aboutZ * cos + deform.offsetZ;
+        corners.push(new THREE.Vector3(x * mirrorX, (t * 2 - 1) * halfHeight * mirrorY, z * mirrorZ).applyQuaternion(turn));
+      }
+    }
+  }
+  return corners;
+}
+
+/**
+ * Where a body stands on the plate, seen from above: its box, turned the way the
+ * body is turned, projected onto the workplane, with its taper, lean and twist.
+ * A body that does not fill its box, an imported one too, stays inside it, so
+ * the footprint never reports too little.
+ */
+export function shapeBedFootprint(shape: WorkplaneShape): BedFootprint {
   let minX = Infinity;
   let maxX = -Infinity;
   let minZ = Infinity;
   let maxZ = -Infinity;
-  for (const sx of [-1, 1]) {
-    for (const sy of [-1, 1]) {
-      for (const sz of [-1, 1]) {
-        corner.set(sx * halfWidth, sy * halfHeight, sz * halfDepth).applyQuaternion(turn);
-        minX = Math.min(minX, corner.x);
-        maxX = Math.max(maxX, corner.x);
-        minZ = Math.min(minZ, corner.z);
-        maxZ = Math.max(maxZ, corner.z);
-      }
-    }
+  for (const corner of shapeBoxCorners(shape)) {
+    minX = Math.min(minX, corner.x);
+    maxX = Math.max(maxX, corner.x);
+    minZ = Math.min(minZ, corner.z);
+    maxZ = Math.max(maxZ, corner.z);
   }
   return { minX: shape.x + minX, maxX: shape.x + maxX, minZ: shape.z + minZ, maxZ: shape.z + maxZ };
 }
@@ -46,22 +91,14 @@ export function shapeBedFootprint(shape: WorkplaneShape): BedFootprint {
  * way the body is turned - the same generous box as the footprint.
  */
 export function shapeVerticalExtent(shape: WorkplaneShape): { minY: number; maxY: number } {
-  const halfWidth = shapeWidth(shape) / 2;
-  const halfDepth = shapeDepth(shape) / 2;
-  const halfHeight = shape.height / 2;
-  const turn = quaternionForShape(shape);
-  const corner = new THREE.Vector3();
-  let reach = 0;
-  for (const sx of [-1, 1]) {
-    for (const sy of [-1, 1]) {
-      for (const sz of [-1, 1]) {
-        corner.set(sx * halfWidth, sy * halfHeight, sz * halfDepth).applyQuaternion(turn);
-        reach = Math.max(reach, Math.abs(corner.y));
-      }
-    }
+  let minY = Infinity;
+  let maxY = -Infinity;
+  for (const corner of shapeBoxCorners(shape)) {
+    minY = Math.min(minY, corner.y);
+    maxY = Math.max(maxY, corner.y);
   }
-  const centre = (shape.elevation ?? 0) + halfHeight;
-  return { minY: centre - reach, maxY: centre + reach };
+  const centre = (shape.elevation ?? 0) + shape.height / 2;
+  return { minY: centre + minY, maxY: centre + maxY };
 }
 
 export type BedOverhang = {

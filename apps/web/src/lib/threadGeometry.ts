@@ -1728,28 +1728,62 @@ function zipRings(builder: Builder, inner: readonly number[], innerAngles: reado
   }
 }
 
-/** Whether a triangle of the face at the head's free end, drawn from index `start` on, looks up into the head as the mesh stores it. */
-function faceTurnsOver(builder: Builder, start: number) {
+/** Whether a triangle of a flat ring face drawn from index `start` on turns opposite to `up` as the mesh stores it. */
+function faceTurnsOver(builder: Builder, start: number, up = false) {
   const x = (index: number) => Math.fround(builder.positions[index * 3]);
   const z = (index: number) => Math.fround(builder.positions[index * 3 + 2]);
   for (let at = start; at < builder.indices.length; at += 3) {
     const [a, b, c] = [builder.indices[at], builder.indices[at + 1], builder.indices[at + 2]];
-    // The y of (b - a) x (c - a).
-    if ((z(b) - z(a)) * (x(c) - x(a)) - (x(b) - x(a)) * (z(c) - z(a)) > 0) return true;
+    // The y of (b - a) x (c - a): negative faces down, positive faces up.
+    const cross = (z(b) - z(a)) * (x(c) - x(a)) - (x(b) - x(a)) * (z(c) - z(a));
+    if (up ? cross < 0 : cross > 0) return true;
   }
   return false;
 }
 
-/** The face at the head's free end between the head's ring and the drive's, filled as an outline with a hole; both rings close on a copy of their first point. */
-function fillFaceRoundDrive(builder: Builder, outer: readonly number[], inner: readonly number[]) {
+/** The flat face between an outer ring and an inner ring, filled as an outline with a hole; both rings close on a copy of their first point. */
+function fillFaceBetweenRings(builder: Builder, outer: readonly number[], inner: readonly number[], up = false) {
   const ids = [...outer.slice(0, -1), ...inner.slice(0, -1)];
   const point = (index: number) => new THREE.Vector2(Math.fround(builder.positions[index * 3]), Math.fround(builder.positions[index * 3 + 2]));
   const flat = ids.map(point);
   for (const [a, b, c] of THREE.ShapeUtils.triangulateShape(flat.slice(0, outer.length - 1), [flat.slice(outer.length - 1)])) {
-    const up = (flat[b].y - flat[a].y) * (flat[c].x - flat[a].x) - (flat[b].x - flat[a].x) * (flat[c].y - flat[a].y) > 0;
-    if (up) triangle(builder, ids[a], ids[c], ids[b]);
-    else triangle(builder, ids[a], ids[b], ids[c]);
+    const facingUp = (flat[b].y - flat[a].y) * (flat[c].x - flat[a].x) - (flat[b].x - flat[a].x) * (flat[c].y - flat[a].y) > 0;
+    if (facingUp === up) triangle(builder, ids[a], ids[b], ids[c]);
+    else triangle(builder, ids[a], ids[c], ids[b]);
   }
+}
+
+/** Zips two rings by angle, falling back to polygon triangulation only when a concave outline (wing, star knob) would fold a triangle over. */
+function zipOrFillRings(builder: Builder, inner: readonly number[], innerAngles: readonly number[], outer: readonly number[], outerAngles: readonly number[], up = false) {
+  const faceStart = builder.indices.length;
+  zipRings(builder, inner, innerAngles, outer, outerAngles, up);
+  if (!faceTurnsOver(builder, faceStart, up)) return;
+  const zipped = builder.indices.splice(faceStart);
+  fillFaceBetweenRings(builder, outer, inner, up);
+  // Only where the inner ring lies wholly within the outer one does the fill cover the face once; with rings that cross
+  // it leaves gaps and overlaps (it drops whole triangles), and the zip stays as it was.
+  if (!coversRingFaceOnce(builder, faceStart, outer, inner)) {
+    builder.indices.length = faceStart;
+    builder.indices.push(...zipped);
+  }
+}
+
+/** Whether the areas of the triangles from `start` on add up to the area between the two rings. */
+function coversRingFaceOnce(builder: Builder, start: number, outer: readonly number[], inner: readonly number[]) {
+  const x = (index: number) => builder.positions[index * 3];
+  const z = (index: number) => builder.positions[index * 3 + 2];
+  const ringArea = (ids: readonly number[]) => {
+    let twice = 0;
+    for (let index = 0; index + 1 < ids.length; index += 1) twice += x(ids[index]) * z(ids[index + 1]) - x(ids[index + 1]) * z(ids[index]);
+    return Math.abs(twice) / 2;
+  };
+  let covered = 0;
+  for (let at = start; at < builder.indices.length; at += 3) {
+    const [a, b, c] = [builder.indices[at], builder.indices[at + 1], builder.indices[at + 2]];
+    covered += Math.abs((x(b) - x(a)) * (z(c) - z(a)) - (z(b) - z(a)) * (x(c) - x(a))) / 2;
+  }
+  const between = ringArea(outer) - ringArea(inner);
+  return between > 0 && Math.abs(covered - between) <= between * 1e-6 + 1e-9;
 }
 
 /** How many even steps round an outline's ring takes besides its corners: enough for the round ends and scallops. */
@@ -1778,8 +1812,8 @@ function tierWalls(builder: Builder, tiers: readonly ThreadOutlineTier[]): { bot
   for (let index = 0; index + 1 < rings.length; index += 1) {
     const below = rings[index];
     const above = rings[index + 1];
-    if (below.mean >= above.mean) zipRings(builder, above.lower.ring, above.lower.order, below.upper.ring, below.upper.order, true);
-    else zipRings(builder, below.upper.ring, below.upper.order, above.lower.ring, above.lower.order);
+    if (below.mean >= above.mean) zipOrFillRings(builder, above.lower.ring, above.lower.order, below.upper.ring, below.upper.order, true);
+    else zipOrFillRings(builder, below.upper.ring, below.upper.order, above.lower.ring, above.lower.order);
   }
   return { bottom: rings[0].lower, top: rings[rings.length - 1].upper };
 }
@@ -2138,22 +2172,22 @@ export function createThreadGeometry(options: ThreadGeometryOptions) {
   if (settings.role === "nut" && plan.tiers) {
     const { bottom, top } = tierWalls(builder, plan.tiers);
     const bore = threadWall(builder, angles, 0, height, major, minor, settings.pitch, handSign, true, limitRadius, subdivisions, bandHeight, profile.points, settings.starts);
-    zipRings(builder, bore.bottomEdge, columnOrder, bottom.ring, bottom.order);
+    zipOrFillRings(builder, bore.bottomEdge, columnOrder, bottom.ring, bottom.order);
     if (plan.collarHeight > 0) {
       // The nut's collar (#1175): a step in from the body's top, its wall, and the top face round the bore.
       const collarBottom = ring(builder, angles, () => plan.collarRadius, bodyHeight);
       const collarTop = ring(builder, angles, () => plan.collarRadius, height);
-      zipRings(builder, collarBottom, columnOrder, top.ring, top.order, true);
+      zipOrFillRings(builder, collarBottom, columnOrder, top.ring, top.order, true);
       wall(builder, collarBottom, collarTop);
       capRing(builder, bore.topEdge, collarTop, true);
     } else {
-      zipRings(builder, bore.topEdge, columnOrder, top.ring, top.order, true);
+      zipOrFillRings(builder, bore.topEdge, columnOrder, top.ring, top.order, true);
     }
   } else if (settings.role === "screw" && plan.tiers) {
     const shaft = threadWall(builder, angles, shaftBottom, height, major, minor, settings.pitch, handSign, false, limitRadius, subdivisions, bandHeight, profile.points, settings.starts);
     capFan(builder, shaft.topEdge, height, true);
     const { bottom, top } = tierWalls(builder, plan.tiers);
-    zipRings(builder, shaft.bottomEdge, columnOrder, top.ring, top.order, true);
+    zipOrFillRings(builder, shaft.bottomEdge, columnOrder, top.ring, top.order, true);
     if (plan.driveOutline) {
       const outline = threadDriveOutlinePoints(plan.driveOutline);
       const driveAngles = outline.map(([x, z], index) => index === outline.length - 1 ? Math.PI * 2 : wrapAngle(Math.atan2(z, x)));
@@ -2164,14 +2198,9 @@ export function createThreadGeometry(options: ThreadGeometryOptions) {
       });
       const socketMouth = driveRing(0);
       const socketFloor = driveRing(plan.socketDepth);
-      const faceStart = builder.indices.length;
-      zipRings(builder, socketMouth, driveAngles, bottom.ring, bottom.order);
       // Zipped by angle, a corner of the drive is joined to all of the outline up to the drive's next corner: off the
       // axis it does not see into the far end of a star knob's scallop or past a wing head's hub, and triangles fold over.
-      if (faceTurnsOver(builder, faceStart)) {
-        builder.indices.length = faceStart;
-        fillFaceRoundDrive(builder, bottom.ring, socketMouth);
-      }
+      zipOrFillRings(builder, socketMouth, driveAngles, bottom.ring, bottom.order);
       wall(builder, socketMouth, socketFloor, true);
       capFan(builder, socketFloor, plan.socketDepth, false);
     } else {

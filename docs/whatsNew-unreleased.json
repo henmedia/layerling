@@ -32,5 +32,22 @@
     "guide": {
       "section": "edgeTreatment"
     }
+  },
+  {
+    "topic": {
+      "de": "Kanten",
+      "en": "Edges"
+    },
+    "title": {
+      "de": "Winkel-Fase rundum gleich",
+      "en": "An angled chamfer is the same all round"
+    },
+    "body": {
+      "de": "Eine Fase mit einem anderen Winkel als 45° misst jetzt an allen gewählten Kanten von derselben Fläche aus, an Oberkanten von der Deckfläche, an Unterkanten von der Platte. Bisher kippte sie an zwei Seiten eines Quaders: Eine 60°-Fase rund um den Deckel war dort 3,5 statt 2 mm tief.\nEine Hohlkehle rund um den Rand einer Tasche oder in der Innenecke einer L-Form lässt keinen Block mehr in der Ecke stehen.",
+      "en": "A chamfer at an angle other than 45° now measures every picked edge from the same face, the top for top edges, the plate for bottom edges. Before, it tilted on two sides of a box: a 60° chamfer round the top was 3.5 instead of 2 mm deep there.\nA concave fillet round the rim of a pocket or in the inner corner of an L no longer leaves a block standing in the corner."
+    },
+    "guide": {
+      "section": "edgeTreatment"
+    }
   }
 ]

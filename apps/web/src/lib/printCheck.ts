@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { MeshBVH } from "three-mesh-bvh";
 import { BREAKAWAY_FOOT_MM, standsOnBreakawayBase } from "@/lib/breakawayBase";
-import { clearanceBoxesNear, clearancePartName, clearanceSourceShapes, closestPointGeometry, separateParts, type ClearanceBox, type ClearanceVec3 } from "@/lib/clearanceCheck";
+import { clearanceBoxesNear, clearanceCheckShapes, clearancePartName, closestPointGeometry, separateParts, type ClearanceBox, type ClearanceVec3 } from "@/lib/clearanceCheck";
 import { disposeManifold, shapeToManifoldSolid } from "@/lib/editorBooleans";
 import { getManifoldRuntime, importedMeshWorldPositions, meshForShape } from "@/lib/editorMeshCore";
 import { weldFlatOnGrid, weldOnGrid } from "@/lib/gridWeld";
@@ -472,7 +472,7 @@ export function printCheckSmallContact(footprintMm2: number, heightMm: number) {
  */
 export async function checkPrint(source: readonly WorkplaneShape[], given: Partial<PrintCheckOptions> = {}, partLabel: (n: number) => string = (n) => t("clearance.part", { number: n })): Promise<PrintCheckResult> {
   const options = normalizePrintCheckOptions(given);
-  const shapes = clearanceSourceShapes(source);
+  const shapes = await clearanceCheckShapes(source);
   const result: PrintCheckResult = {
     nozzleMm: options.nozzle,
     minimumWallMm: printCheckMinimumWall(options.nozzle),

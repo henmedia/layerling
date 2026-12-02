@@ -2731,7 +2731,7 @@ export const tools = [
               kind: { type: "string", enum: ["horizontal", "vertical", "aligned", "diameter"], description: "horizontal and vertical measure along the sheet's axes, aligned straight from a to b, diameter the bore whose centre is a." },
               a: { type: "array", items: { type: "number" }, description: "First point [x, y]; for diameter the bore's centre." },
               b: { type: "array", items: { type: "number" }, description: "Second point [x, y]; for diameter where the label sits." },
-              at: { type: "number", description: "Where the dimension line lies: its y (horizontal), its x (vertical), or its distance beside a-b, left looking from a to b (aligned). Not needed for diameter." },
+              at: { type: "number", description: "Where the dimension line lies: its y (horizontal), its x (vertical), or its distance beside a-b, left looking from a to b (aligned). For diameter the bore's diameter, to pick one of several bores round the same centre (a counterbore's pocket or its shaft); left out or 0, the first." },
             },
             required: ["view", "kind", "a", "b"],
           },

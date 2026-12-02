@@ -14,13 +14,15 @@ export function selectedClosedSketchPoints(
 
   const pointIds = new Set(selection.pointIds);
   const segmentIds = new Set(selection.segmentIds);
-  if (pointIds.size < 3 || segmentIds.size !== pointIds.size) return null;
+  // Two points close a ring only with a curve between them (a leaf mirrored on its ends); two lines lie on each other.
+  if (pointIds.size < 2 || segmentIds.size !== pointIds.size) return null;
 
   const selectedPoints = profile.points.filter((point) => pointIds.has(point.id));
   if (selectedPoints.length !== pointIds.size) return null;
 
   const segmentById = new Map(profile.segments.map((segment) => [segment.id, segment]));
-  const adjacency = new Map([...pointIds].map((pointId) => [pointId, new Set<string>()]));
+  const pointById = new Map(selectedPoints.map((point) => [point.id, point]));
+  const adjacency = new Map([...pointIds].map((pointId) => [pointId, [] as Array<{ neighbor: string; bows: boolean }>]));
 
   for (const segmentId of segmentIds) {
     const segment = segmentById.get(segmentId);
@@ -32,11 +34,12 @@ export function selectedClosedSketchPoints(
     ) {
       return null;
     }
-    adjacency.get(segment.startId)?.add(segment.endId);
-    adjacency.get(segment.endId)?.add(segment.startId);
+    const bows = segment.kind !== "line" && Boolean(pointById.get(segment.startId)?.handleOut && pointById.get(segment.endId)?.handleIn);
+    adjacency.get(segment.startId)?.push({ neighbor: segment.endId, bows });
+    adjacency.get(segment.endId)?.push({ neighbor: segment.startId, bows });
   }
 
-  if ([...adjacency.values()].some((neighbors) => neighbors.size !== 2)) return null;
+  if ([...adjacency.values()].some((edges) => edges.length !== 2)) return null;
 
   const unvisited = new Set(pointIds);
   while (unvisited.size > 0) {
@@ -44,15 +47,17 @@ export function selectedClosedSketchPoints(
     if (!start) return null;
     const stack = [start];
     let componentSize = 0;
+    let bows = false;
     while (stack.length > 0) {
       const pointId = stack.pop();
       if (!pointId || !unvisited.delete(pointId)) continue;
       componentSize += 1;
-      adjacency.get(pointId)?.forEach((neighborId) => {
-        if (unvisited.has(neighborId)) stack.push(neighborId);
+      adjacency.get(pointId)?.forEach((edge) => {
+        if (edge.bows) bows = true;
+        if (unvisited.has(edge.neighbor)) stack.push(edge.neighbor);
       });
     }
-    if (componentSize < 3) return null;
+    if (componentSize < 3 && !(componentSize === 2 && bows)) return null;
   }
 
   return selectedPoints;
