@@ -1554,6 +1554,9 @@ export function SecondaryToolbar({
     if (!target || !id) return;
     event.preventDefault();
     event.stopPropagation();
+    // Android Chrome sends a context menu while the finger still lies on a favourite: the long press opens the menu
+    // once the finger is let go, and a favourite held to be moved must not get a menu over the bar in between.
+    if (longPressRef.current || longPressFiredRef.current) return;
     setFavoriteMenu({ id, label: favoriteLabels[id] ?? target.getAttribute("aria-label") ?? id, x: event.clientX, y: event.clientY, inBar: Boolean(target.closest("[data-favorite-slot]")) });
   };
 

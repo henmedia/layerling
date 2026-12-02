@@ -206,7 +206,16 @@ export function useMovablePanel<T extends HTMLElement = HTMLDivElement>(storageK
   // the control size, or when its groups no longer fold - so the title bar stays below it (#1525).
   useEffect(() => {
     const onResize = () => {
-      if (placementRef.current) setPlacement(place(wantedRef.current ?? placementRef.current.position));
+      const current = placementRef.current;
+      if (!current) return;
+      const next = place(wantedRef.current ?? current.position);
+      // A window dragged larger or smaller sends many of these; where nothing changed, the panel is not set again.
+      if (
+        next && next.position.left === current.position.left && next.position.top === current.position.top &&
+        next.origin.left === current.origin.left && next.origin.top === current.origin.top && next.scale === current.scale &&
+        next.areaHeight === current.areaHeight && next.keptHeight === current.keptHeight
+      ) return;
+      setPlacement(next);
     };
     window.addEventListener("resize", onResize);
     const panel = panelRef.current;

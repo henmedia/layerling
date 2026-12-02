@@ -363,10 +363,18 @@ html[data-simple-mode="on"] .favorites-section:not([data-collapsed]) > .toolbar-
 /* On a touch screen: a favourite held for a moment lifts and moves with the finger (no page scrolling under it), the
    press shows no callout, and the column grip is a target a finger can hit. */
 .favorite-slot > button,
-.favorites-section .favorite-slot > button {
+.favorites-section .favorite-slot > button,
+.camera-controls.favorites-bar .favorite-slot {
   touch-action: none;
   -webkit-touch-callout: none;
   user-select: none;
+}
+
+@media (pointer: coarse) {
+  .favorite-slot,
+  .favorite-slot > button {
+    -webkit-user-drag: none;
+  }
 }
 
 .favorite-slot.lifted > *,

@@ -42,7 +42,10 @@ function FavoriteSlots({ items, vertical }: { items: FavoriteItem[]; vertical: b
    */
   const touchRef = useRef<{ pointerId: number; id: string; x: number; y: number; timer: number; lifted: boolean; button: Element | null } | null>(null);
   const swallowClickRef = useRef(false);
-  const moveTo = (id: string, target: string, x: number, y: number, slot: Element) => {
+  // On an iPad a long press on a draggable element starts the system's own drag and cancels the pointer, which ended
+  // both the move and the long-press menu: a touch screen moves favourites by holding them instead.
+  const [touchScreen] = useState(() => typeof window !== "undefined" && typeof window.matchMedia === "function" && window.matchMedia("(pointer: coarse)").matches);
+  const moveTo =(id: string, target: string, x: number, y: number, slot: Element) => {
     if (id === target) return;
     // In the ribbon the slot lays its button out as if it were not there (display: contents) and has no box of its own:
     // the button is measured.
@@ -121,7 +124,7 @@ function FavoriteSlots({ items, vertical }: { items: FavoriteItem[]; vertical: b
             event.preventDefault();
             event.stopPropagation();
           }}
-          draggable
+          draggable={!touchScreen}
           onDragStart={(event) => {
             event.dataTransfer.effectAllowed = "move";
             event.dataTransfer.setData(DRAG_TYPE, item.id);
