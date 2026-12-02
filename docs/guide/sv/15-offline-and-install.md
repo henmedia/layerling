@@ -7,6 +7,8 @@ summary: Starta layerling som ett vanligt program, även utan internet, och hur 
 
 layerling kan installeras som ett vanligt program. Det får då en egen ikon och ett eget fönster utan adressfält. Efter det första besöket startar det även **utan internet**. Dina designer stannar kvar på din dator. Det lönar sig att installera: appen startar snabbare eftersom den inte behöver laddas om varje gång, fungerar offline och sparar på servern. Du förlorar inget, för layerling säger ändå till när en ny version finns ute. Dessutom skyddar det dina designer: Safari på Mac samt på iPhone och iPad rensar bort data som en webbplats sparat om du inte besökt sidan på sju dagar, men inte för en installerad webbapp.
 
+Första gången sparar layerling sin offlinekopia (cirka 25 MB) i bakgrunden. Så snart den är klar visar ett kort nere till höger {{ui:offlineReady.title}}. Vänta på det innan du kopplar från första gången.
+
 På startsidan visas en avisering med {{ui:installHint.install}} om webbläsaren stöder det. Annars gör du så här:
 
 - **Chrome och Edge:** Klicka på installationsikonen till höger i adressfältet, eller välj ”Installera som app” i webbläsarens meny.
