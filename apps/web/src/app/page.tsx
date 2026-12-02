@@ -1054,6 +1054,7 @@ export default function Home() {
       const stored = window.localStorage.getItem(DASHBOARD_SORT_STORAGE_KEY);
       if (stored === "name" || stored === "created") setSortMode(stored);
     } catch {
+  const [bareEditorStart, setBareEditorStart] = useState(false);
       // Without storage the start page begins with Recent.
     }
   }, []);
@@ -1403,6 +1404,10 @@ export default function Home() {
   useEffect(() => {
     const forget = () => forgetDesignOpening(window.localStorage);
     window.addEventListener("pagehide", forget);
+      } else if (!requestedProjectId && params.get("editor") === "1") {
+        // An editor opened by the AI (or by hand) at a bare /?editor=1 belongs to no design: nothing would be stored and
+        // Home would drop it (Discussion #2317). It gets a design of its own, made once the list is in place.
+        setBareEditorStart(true);
     return () => window.removeEventListener("pagehide", forget);
   }, []);
 
@@ -2007,6 +2012,13 @@ export default function Home() {
     try {
       const bytes = await file.arrayBuffer();
       step = 2;
+  useEffect(() => {
+    if (!bareEditorStart || !mounted) return;
+    setBareEditorStart(false);
+    createAndOpenProject();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [bareEditorStart, mounted]);
+
       const restored = (await relieveOverFineCadMeshes(await importLylProject(bytes), remeshCadBrepLater)).project;
       step = 3;
       const now = Date.now();
