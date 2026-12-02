@@ -1054,6 +1054,7 @@ export default function Home() {
   const [editorStarted, setEditorStarted] = useState(false);
   const [editorLoading, setEditorLoading] = useState(false);
   const [activeProjectId, setActiveProjectId] = useState<string | null>(null);
+  const [bareEditorStart, setBareEditorStart] = useState(false);
   const [projects, setProjects] = useState<DashboardProject[]>([]);
   // Folders for the designs of this browser (#496), and the one that is open on the start page.
   const [designFolders, setDesignFolders] = useState<DesignFolder[]>([]);
@@ -1069,7 +1070,6 @@ export default function Home() {
       const stored = window.localStorage.getItem(DASHBOARD_SORT_STORAGE_KEY);
       if (stored === "name" || stored === "created") setSortMode(stored);
     } catch {
-  const [bareEditorStart, setBareEditorStart] = useState(false);
       // Without storage the start page begins with Recent.
     }
   }, []);
@@ -1404,6 +1404,10 @@ export default function Home() {
     } else if (params.has("codexBooleanCase") || params.get("editor") === "1") {
       if (requestedProject) {
         setActiveProjectId(requestedProject.id);
+      } else if (!requestedProjectId && params.get("editor") === "1") {
+        // An editor opened by the AI (or by hand) at a bare /?editor=1 belongs to no design: nothing would be stored and
+        // Home would drop it (Discussion #2317). It gets a design of its own, made once the list is in place.
+        setBareEditorStart(true);
       }
       startEditorTransition();
       setEditorStarted(true);
@@ -1419,10 +1423,6 @@ export default function Home() {
   useEffect(() => {
     const forget = () => forgetDesignOpening(window.localStorage);
     window.addEventListener("pagehide", forget);
-      } else if (!requestedProjectId && params.get("editor") === "1") {
-        // An editor opened by the AI (or by hand) at a bare /?editor=1 belongs to no design: nothing would be stored and
-        // Home would drop it (Discussion #2317). It gets a design of its own, made once the list is in place.
-        setBareEditorStart(true);
     return () => window.removeEventListener("pagehide", forget);
   }, []);
 
@@ -2012,6 +2012,13 @@ export default function Home() {
     openEditor(project.id, { allowMissingFromStorage: true });
   };
 
+  useEffect(() => {
+    if (!bareEditorStart || !mounted) return;
+    setBareEditorStart(false);
+    createAndOpenProject();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [bareEditorStart, mounted]);
+
   const openLylProjectFromFile = useCallback(async (file: File, sharedProject?: SharedProject, fileHandle?: LylFileHandle, options?: { name?: string; onSlow?: (message: string) => void }) => {
     setDashboardNotice(t("notice.validatingFile", { name: file.name }));
     // An opening that does not end said nothing at all: "Validating …" stayed and nothing came (#1639). After a while
@@ -2027,13 +2034,6 @@ export default function Home() {
     try {
       const bytes = await file.arrayBuffer();
       step = 2;
-  useEffect(() => {
-    if (!bareEditorStart || !mounted) return;
-    setBareEditorStart(false);
-    createAndOpenProject();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [bareEditorStart, mounted]);
-
       const restored = (await relieveOverFineCadMeshes(await importLylProject(bytes), remeshCadBrepLater)).project;
       step = 3;
       const now = Date.now();
