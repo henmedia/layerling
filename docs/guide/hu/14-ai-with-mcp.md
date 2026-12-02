@@ -99,7 +99,7 @@ Az MI ugyanazokkal a funkciókkal dolgozik, mint te, ugyanazon az úton, mint a 
 | `layerling_shape_settings` | megadja egy vagy több alakzatfajta beállításait mértékegységekkel és határokkal; az MI előbb lekérdezi őket, aztán állítja be |
 | `layerling_create_shape` | alakzatot hoz létre: dobozt, hengert, szöveget (íveset is), menetet, fogaskereket, vázlattestet és az összes többit |
 | `layerling_import_file` | fájlt importál, ahogy az importálási ablak: egy színes OBJ-t vagy 3MF-et színenként egy testként, egy több objektumot tartalmazó 3MF-et objektumonként egy testként |
-| `layerling_add_font` | saját betűtípust ad hozzá szöveghez egy TrueType, OpenType vagy WOFF fájlból; a böngészőben marad, egy terv csak az általa használt betűket tartja meg |
+| `layerling_add_font` | saját betűtípust ad hozzá szöveghez egy TrueType, OpenType vagy WOFF fájlból; a böngészőben marad, egy terv csak A-tól Z-ig, a-tól z-ig és az általa használt többi betűt tartja meg |
 | `layerling_list_fonts` | felsorolja a beépített és a saját betűtípusokat azonosítóval és névvel |
 | `layerling_import_mesh` | háromszöghálót hoz be a tervbe |
 | `layerling_update_object` | méreteket, helyzetet, színt, nevet, tömör vagy lyuk állapotot és minden mást módosít, ami az alakzathoz tartozik, egy szöveg betűélét is |

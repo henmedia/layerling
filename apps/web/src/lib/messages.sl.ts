@@ -5372,7 +5372,7 @@ export const MESSAGES_SL: Partial<Record<MessageKey, string>> = {
   "font.stored": "v tem brskalniku",
   "font.fromDesign": "samo črke iz zasnove",
   "font.none": "Lastnih pisav še ni.",
-  "font.licence": "Zasnova obdrži samo obrise črk, ki jih uporabljajo njena besedila, nikoli datoteke pisave. Preden jo komu predaš, preveri licenco pisave.",
+  "font.licence": "Zasnova obdrži samo obrise od A do Z, od a do z in drugih črk, ki jih uporabljajo njena besedila, nikoli datoteke pisave. Preden jo komu predaš, preveri licenco pisave.",
   "font.usedOnText": "Pisava »{name}« na besedilu",
   "font.error.font-too-large": "Datoteka je večja od 40 MB.",
   "font.error.font-woff2": "layerling ne more brati WOFF2. Vzemi različico pisave TTF ali OTF.",

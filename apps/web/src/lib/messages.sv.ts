@@ -4006,7 +4006,7 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "font.stored": "i den här webbläsaren",
   "font.fromDesign": "bara designens bokstäver",
   "font.none": "Inga egna typsnitt än.",
-  "font.licence": "En design sparar bara konturerna av de bokstäver som texterna använder, aldrig typsnittsfilen. Kontrollera typsnittets licens innan du lämnar designen vidare.",
+  "font.licence": "En design sparar bara konturerna av A till Z, a till z och de andra bokstäver som texterna använder, aldrig typsnittsfilen. Kontrollera typsnittets licens innan du lämnar designen vidare.",
   "font.usedOnText": "Typsnitt \"{name}\" på texten",
   "font.error.font-too-large": "Filen är större än 40 MB.",
   "font.error.font-woff2": "layerling kan inte läsa WOFF2. Ta TTF- eller OTF-versionen av typsnittet.",

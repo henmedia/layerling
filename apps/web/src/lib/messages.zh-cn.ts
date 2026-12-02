@@ -3886,7 +3886,7 @@ export const MESSAGES_ZH_CN: Partial<Record<MessageKey, string>> = {
   "font.stored": "在此浏览器中",
   "font.fromDesign": "仅设计用到的字母",
   "font.none": "还没有你自己的字体。",
-  "font.licence": "设计只保留其文本所用字母的轮廓，从不包含字体文件。转交他人前，请检查字体的许可。",
+  "font.licence": "设计只保留 A 到 Z、a 到 z 以及其文本所用其他字母的轮廓，从不包含字体文件。转交他人前，请检查字体的许可。",
   "font.usedOnText": "将字体“{name}”应用到文本",
   "font.error.font-too-large": "文件大于 40 MB。",
   "font.error.font-woff2": "layerling 无法读取 WOFF2。请改用字体的 TTF 或 OTF 版本。",

@@ -63,7 +63,7 @@ Własna czcionka zostaje **w tej przeglądarce na tym komputerze**. Inna przegl�
 
 ### Przekazywanie projektów z własną czcionką
 
-Projekt **nie przechowuje pliku czcionki**, tylko kontury liter, których używają jego teksty, także we wcześniejszych krokach historii. Jeśli tekst brzmi „Hej”, razem z nim wędrują tylko H, e i j. Dotyczy to każdego sposobu zapisu projektu: w przeglądarce, na Twoim własnym serwerze, jako plik `.lyl` i w sekcji {{ui:myShapes.title}}.
+Projekt **nie przechowuje pliku czcionki**, tylko kontury liter od A do Z i od a do z, według których mierzy się wielkość i odstępy jego liter, oraz pozostałych znaków, których używają jego teksty, także we wcześniejszych krokach historii. Jeśli tekst brzmi „Cześć 2”, razem z nim wędrują litery łacińskie, ś, ć i 2. Dotyczy to każdego sposobu zapisu projektu: w przeglądarce, na Twoim własnym serwerze, jako plik `.lyl` i w sekcji {{ui:myShapes.title}}.
 
 Zatem:
 

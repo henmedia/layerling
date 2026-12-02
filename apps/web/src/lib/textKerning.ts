@@ -127,10 +127,13 @@ function pairMeasure(font: Font, state: FontKerning, first: string, second: stri
   return count ? { mean: sum / count, closest } : null;
 }
 
+/** The Latin letters a font's usual distance is measured on. */
+export const KERNING_LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
+
 /** The usual distance of the font: the median over the pairs of its Latin letters. */
 function referenceOf(font: Font, state: FontKerning) {
   if (state.reference !== null) return state.reference;
-  const letters = [..."ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz"].filter((char) => profileOf(font, state, char));
+  const letters = [...KERNING_LETTERS].filter((char) => profileOf(font, state, char));
   const values: number[] = [];
   letters.forEach((first) => letters.forEach((second) => {
     const measure = pairMeasure(font, state, first, second);

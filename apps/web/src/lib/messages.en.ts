@@ -3935,7 +3935,7 @@ export const MESSAGES_EN = {
   "font.stored": "in this browser",
   "font.fromDesign": "only the design's letters",
   "font.none": "No fonts of your own yet.",
-  "font.licence": "A design keeps only the outlines of the letters its texts use, never the font file. Before you pass it on, check the font's licence.",
+  "font.licence": "A design keeps only the outlines of A to Z, a to z and the other letters its texts use, never the font file. Before you pass it on, check the font's licence.",
   "font.usedOnText": "Font \"{name}\" on the text",
   "font.error.font-too-large": "The file is larger than 40 MB.",
   "font.error.font-woff2": "layerling cannot read WOFF2. Take the TTF or OTF version of the font.",

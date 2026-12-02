@@ -63,7 +63,7 @@ Ett eget typsnitt stannar **i den här webbläsaren på den här datorn**. En an
 
 ### Skicka vidare designer med egna typsnitt
 
-En design **sparar inte själva teckensnittsfilen**, bara konturerna av de bokstäver som dess texter använder, inklusive de som finns i tidigare steg i historiken. Om en text säger ”Hej” följer bara H, e och j med. Det gäller varje sätt att spara: i webbläsaren, på egen server, som `.lyl`-fil och i {{ui:myShapes.title}}.
+En design **sparar inte själva teckensnittsfilen**, bara konturerna av A till Z och a till z, som storlek och avstånd för dess bokstäver mäts efter, och av de övriga tecken som dess texter använder, inklusive de som finns i tidigare steg i historiken. Om en text säger ”Älg 2” följer de latinska bokstäverna, Ä och 2 med. Det gäller varje sätt att spara: i webbläsaren, på egen server, som `.lyl`-fil och i {{ui:myShapes.title}}.
 
 Alltså:
 

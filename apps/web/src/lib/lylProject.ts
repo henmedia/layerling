@@ -10,6 +10,8 @@ import { normalizeProjectAsset, sha256Hex } from "@/lib/projectAssets";
 import { canonicalizeShape } from "@/lib/workplaneShapes";
 import { curvedTextMovedOver } from "@/lib/textGeometry";
 import { normalizeSketchStroke, SKETCH_STROKE_JOINS } from "@/lib/sketchStroke";
+import { SURFACE_TEXTURE_DEFAULTS } from "@/lib/surfaceTexture";
+import { KERNING_LETTERS } from "@/lib/textKerning";
 import { isTextEdgeSide, normalizeTextEdge } from "@/lib/textEdge";
 import { normalizeTagBack } from "@/lib/tagBack";
 import { isTextKeyring } from "@/lib/textGeometry";
@@ -182,15 +184,17 @@ export type LylFontV1 = { id: string; name: string; typeface: unknown };
 const LYL_MAX_FONTS = 64;
 
 /**
- * The letters each font of one's own needs in these states: every character of every text, of the text on a tag's
- * back and of every Gridfinity bin's shelves that use it, in every undo state, so going back in the history
- * still finds its letters.
+ * The letters each font of one's own needs in these states: A to Z and a to z, on which its letters are sized and spaced,
+ * and every character of every text, of the text on a tag's back, of a text stuck on a body and of every Gridfinity bin's
+ * shelves that use it, in every undo state, so going back in the history still finds its letters.
  */
 function embeddedFonts(states: WorkplaneShape[][]): LylFontV1[] {
   const characters = new Map<string, Set<string>>();
   const use = (font: string, texts: string[]) => {
-    const used = characters.get(font) ?? new Set<string>();
     const glyphs = customFontEntry(font)?.data.glyphs as Record<string, unknown> | undefined;
+    // Many texts are sized or spaced on the font's H, and kerning measures its usual distance on all its Latin letters: on
+    // a computer without the font, Sans's would stand in.
+    const used = characters.get(font) ?? new Set(KERNING_LETTERS);
     texts.forEach((text) => textCharacters(text.trim() || " ", glyphs).forEach((character) => used.add(character)));
     characters.set(font, used);
   };
@@ -201,9 +205,14 @@ function embeddedFonts(states: WorkplaneShape[][]): LylFontV1[] {
     if (shape.textBack && isCustomFontId(shape.textBack.font)) use(shape.textBack.font, [shape.textBack.text]);
     // A layered sketch or icon tag keeps the text of its back in its sketch.
     if (shape.sketchProfile?.back && isCustomFontId(shape.sketchProfile.back.font)) use(shape.sketchProfile.back.font, [shape.sketchProfile.back.text]);
-    // A bin's letters (#1308) and the H their size is measured on: without it they would come out another size elsewhere.
+    // A text stuck on a body, on the texture's first layer or a further one: changing the texture draws its letters anew.
+    // A file written by hand may hold anything here; a value that is no text is drawn as the default, as in the panel.
+    for (const texture of [shape.surfaceTexture, ...(Array.isArray(shape.surfaceTextureLayers) ? shape.surfaceTextureLayers : [])]) {
+      if (texture?.pattern === "text" && isCustomFontId(texture.textFont)) use(texture.textFont, [typeof texture.textContent === "string" ? texture.textContent : SURFACE_TEXTURE_DEFAULTS.textContent]);
+    }
+    // A bin's letters (#1308).
     if (isCustomFontId(shape.gridfinityLabelFont) && shape.kind === "gridfinity") {
-      use(shape.gridfinityLabelFont, ["H", ...Object.values(GRIDFINITY_LABEL_TEXT_KEYS).map((key) => shape[key] ?? ""), ...(shape.gridfinityCompartmentLabels ?? []).map((label) => label.text ?? "")]);
+      use(shape.gridfinityLabelFont, [...Object.values(GRIDFINITY_LABEL_TEXT_KEYS).map((key) => shape[key] ?? ""), ...(shape.gridfinityCompartmentLabels ?? []).map((label) => label.text ?? "")]);
     }
     shape.groupedShapes?.forEach(visit);
     // The body as it was before a fillet or chamfer: taking the edges back, or changing them, builds its text again.
@@ -265,8 +274,8 @@ export type LylProjectDocumentV1 = {
   /** The files kept with the design (#820), in the order they are listed; a version 3 package only. */
   attachments?: LylAttachmentV3[];
   /**
-   * Fonts of one's own the texts and Gridfinity bins' letters use (#customFonts): only the letters
-   * they use, as outlines in the three.js typeface format - never the font file. Older readers pass
+   * Fonts of one's own the texts and Gridfinity bins' letters use (#customFonts): only A to Z, a to z and
+   * the other letters they use, as outlines in the three.js typeface format - never the font file. Older readers pass
    * over them and draw those texts in the default font; 1.145.0 refuses a bin in such a font.
    */
   fonts?: LylFontV1[];

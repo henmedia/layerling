@@ -3935,7 +3935,7 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "font.stored": "in deze browser",
   "font.fromDesign": "alleen de letters van het ontwerp",
   "font.none": "Nog geen eigen lettertypen.",
-  "font.licence": "Een ontwerp bewaart alleen de omtrekken van de letters die de teksten gebruiken, nooit het lettertypebestand. Controleer de licentie van het lettertype voordat je het doorgeeft.",
+  "font.licence": "Een ontwerp bewaart alleen de omtrekken van A tot Z, a tot z en de andere letters die de teksten gebruiken, nooit het lettertypebestand. Controleer de licentie van het lettertype voordat je het doorgeeft.",
   "font.usedOnText": "Lettertype \"{name}\" op de tekst",
   "font.error.font-too-large": "Het bestand is groter dan 40 MB.",
   "font.error.font-woff2": "layerling kan WOFF2 niet lezen. Neem de TTF- of OTF-versie van het lettertype.",

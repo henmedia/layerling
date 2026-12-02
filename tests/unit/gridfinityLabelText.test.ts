@@ -36,6 +36,7 @@ import { makeShapeFromAsset, sceneShape, toolbarShapeAssets } from "@/lib/shapeC
 import { shapeDefaultsFromShape } from "@/lib/shapeDefaults";
 import { SURFACE_TEXT_FONTS } from "@/lib/surfaceTextOutline";
 import { straightTextShapes } from "@/lib/textGeometry";
+import { KERNING_LETTERS } from "@/lib/textKerning";
 import { customFontEntry, loadJapaneseTypeface, loadTextFonts, registerCustomFont, resetCustomFontsForTests, resetJapaneseTypefaceForTests, setJapaneseTypefaceFetcherForTests, textFont } from "@/lib/textFonts";
 import { DEFAULT_SNAP_GRID, DEFAULT_WORKPLANE_WORKSPACE, normalizeShapeCustomizations } from "@/lib/workplaneSettings";
 import { canonicalizeShape, workplaneShapesEqual } from "@/lib/workplaneShapes";
@@ -633,16 +634,17 @@ describe("text on Gridfinity label shelves through the project, the defaults and
     expect(() => mcpGridfinityLabelFont(3)).toThrow(/gridfinityLabelFont must be one of/);
   });
 
-  it("brings the letters of a bin's font of one's own along in a saved project, the H that sizes them too, in a group and in every undo state, so they come out the same elsewhere", async () => {
+  it("brings the letters of a bin's font of one's own along in a saved project, the ones that size and space them too, in a group and in every undo state, so they come out the same elsewhere", async () => {
     const buffer = readFileSync(join(process.cwd(), "node_modules/three/examples/fonts/ttf/kenpixel.ttf"));
     const typeface = await typefaceFromFontFile(buffer.buffer.slice(buffer.byteOffset, buffer.byteOffset + buffer.byteLength) as ArrayBuffer, "kenpixel.ttf", runtime);
     registerCustomFont(typeface, true);
-    const shape = canonicalizeShape(binShape({ gridfinityLabelBack: true, gridfinityLabelFront: true, gridfinityLabelBackText: "Abc", gridfinityLabelFrontText: "Zug", gridfinityLabelFont: typeface.id, gridfinityCompartmentLabels: [{ column: 0, row: 0, side: "back", text: "Nuts" }] }));
+    const shape = canonicalizeShape(binShape({ gridfinityLabelBack: true, gridfinityLabelFront: true, gridfinityLabelBackText: "Abc", gridfinityLabelFrontText: "Zug 2", gridfinityLabelFont: typeface.id, gridfinityCompartmentLabels: [{ column: 0, row: 0, side: "back", text: "Nuts 4" }] }));
     const [glyphs, letters] = [gridfinityLabelGlyphs(shape), gridfinityLabelLetters(shape)];
     expect(glyphs).toHaveLength(2);
-    // Now in a group, and before that alone with a back text whose Q, i and z it no longer has.
+    // Now in a group, with a front text whose "2" only the group has, and before that alone with a back text whose "!" it no
+    // longer has.
     const group = (await buildGroupedShapeFromSelection([shape, { ...shape, id: "plain", gridfinityLabelFont: undefined, x: 120 }], 250_000)).group!;
-    const earlier = { ...shape, gridfinityLabelBackText: "Quiz" };
+    const earlier = { ...shape, gridfinityLabelBackText: "Quiz!", gridfinityLabelFrontText: "Zug" };
     const bytes = await exportLylProject({
       projectName: "Labels",
       createdAt: 1_700_000_000_000,
@@ -657,7 +659,7 @@ describe("text on Gridfinity label shelves through the project, the defaults and
     });
     const document = JSON.parse(strFromU8(unzipSync(bytes)["project.json"])) as LylProjectDocumentV1;
     expect(document.fonts?.map((font) => font.id)).toEqual([typeface.id]);
-    expect(Object.keys((document.fonts![0].typeface as { glyphs: object }).glyphs).sort()).toEqual([" ", "A", "H", "N", "Q", "Z", "b", "c", "g", "i", "s", "t", "u", "z"]);
+    expect(Object.keys((document.fonts![0].typeface as { glyphs: object }).glyphs).sort()).toEqual([" ", "!", "2", "4", ...KERNING_LETTERS].sort());
 
     resetCustomFontsForTests();
     const loaded = (await importLylProject(bytes)).shapes[0].groupedShapes!.find((part) => part.gridfinityLabelFont)!;

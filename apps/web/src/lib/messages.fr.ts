@@ -3921,7 +3921,7 @@ export const MESSAGES_FR: Partial<Record<MessageKey, string>> = {
   "font.stored": "dans ce navigateur",
   "font.fromDesign": "seulement les lettres du dessin",
   "font.none": "Aucune police de votre choix pour l'instant.",
-  "font.licence": "Un design ne conserve que les contours des lettres utilisées par ses textes, jamais le fichier de police. Avant de le transmettre, vérifiez la licence de la police.",
+  "font.licence": "Un design ne conserve que les contours de A à Z, de a à z et des autres lettres utilisées par ses textes, jamais le fichier de police. Avant de le transmettre, vérifiez la licence de la police.",
   "font.usedOnText": "Police \"{name}\" sur le texte",
   "font.error.font-too-large": "Le fichier fait plus de 40 Mo.",
   "font.error.font-woff2": "layerling ne peut pas lire le format WOFF2. Choisissez la version TTF ou OTF de la police.",

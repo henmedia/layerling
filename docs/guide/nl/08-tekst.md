@@ -60,7 +60,7 @@ Een eigen lettertype blijft **in deze browser op deze computer**. Een andere bro
 
 ### Ontwerpen met een eigen lettertype doorgeven
 
-Een ontwerp slaat **niet het lettertypebestand op**, alleen de contouren van de letters die zijn teksten gebruiken, ook die uit eerdere stappen in de geschiedenis. Staat er in een tekst "Hallo", dan reizen alleen H, a, l en o mee. Dat geldt voor elke manier waarop een ontwerp wordt opgeslagen: in de browser, op je eigen server, als `.lyl`-bestand en in {{ui:myShapes.title}}.
+Een ontwerp slaat **niet het lettertypebestand op**, alleen de contouren van A tot Z en a tot z, waarop zijn letters gemeten en gespatieerd worden, en van de andere tekens die zijn teksten gebruiken, ook die uit eerdere stappen in de geschiedenis. Staat er in een tekst "Café 2", dan reizen de Latijnse letters, é en 2 mee. Dat geldt voor elke manier waarop een ontwerp wordt opgeslagen: in de browser, op je eigen server, als `.lyl`-bestand en in {{ui:myShapes.title}}.
 
 Dus:
 

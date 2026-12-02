@@ -3542,7 +3542,7 @@ export const MESSAGES_PT_PT: Partial<Record<MessageKey, string>> = {
   "font.stored": "neste navegador",
   "font.fromDesign": "apenas as letras do projeto",
   "font.none": "Ainda não há tipos de letra personalizados.",
-  "font.licence": "Um projeto guarda apenas os contornos das letras usadas nos seus textos, nunca o ficheiro do tipo de letra. Antes de o partilhares, verifica a licença do tipo de letra.",
+  "font.licence": "Um projeto guarda apenas os contornos de A a Z, de a a z e das restantes letras usadas nos seus textos, nunca o ficheiro do tipo de letra. Antes de o partilhares, verifica a licença do tipo de letra.",
   "font.usedOnText": "Tipo de letra \"{name}\" aplicado ao texto",
   "font.error.font-too-large": "O ficheiro tem mais de 40 MB.",
   "font.error.font-woff2": "O layerling não consegue ler WOFF2. Usa a versão TTF ou OTF do tipo de letra.",

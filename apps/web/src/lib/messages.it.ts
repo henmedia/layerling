@@ -3999,7 +3999,7 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "font.stored": "in questo browser",
   "font.fromDesign": "solo le lettere del progetto",
   "font.none": "Non hai ancora aggiunto caratteri personali.",
-  "font.licence": "Un progetto conserva solo i contorni delle lettere utilizzate nei testi, mai il file del carattere. Prima di condividerlo, controlla la licenza del carattere.",
+  "font.licence": "Un progetto conserva solo i contorni delle lettere dalla A alla Z, dalla a alla z e delle altre utilizzate nei testi, mai il file del carattere. Prima di condividerlo, controlla la licenza del carattere.",
   "font.usedOnText": "Carattere «{name}» nel testo",
   "font.error.font-too-large": "Il file supera i 40 MB.",
   "font.error.font-woff2": "layerling non può leggere i file WOFF2. Usa la versione TTF o OTF del carattere.",

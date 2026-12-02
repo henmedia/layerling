@@ -3900,7 +3900,7 @@ export const MESSAGES_PL: Partial<Record<MessageKey, string>> = {
   "font.stored": "w tej przeglądarce",
   "font.fromDesign": "tylko litery projektu",
   "font.none": "Na razie brak własnych czcionek.",
-  "font.licence": "Projekt przechowuje tylko kontury liter użytych w jego tekstach, nigdy plik czcionki. Zanim go komuś przekażesz, sprawdź licencję czcionki.",
+  "font.licence": "Projekt przechowuje tylko kontury liter od A do Z, od a do z i pozostałych użytych w jego tekstach, nigdy plik czcionki. Zanim go komuś przekażesz, sprawdź licencję czcionki.",
   "font.usedOnText": "Czcionka „{name}” w tekście",
   "font.error.font-too-large": "Plik jest większy niż 40 MB.",
   "font.error.font-woff2": "layerling nie odczytuje WOFF2. Użyj wersji TTF lub OTF tej czcionki.",

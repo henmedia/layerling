@@ -3646,7 +3646,7 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "font.stored": "dalam pelayar ini",
   "font.fromDesign": "hanya bentuk huruf reka bentuk",
   "font.none": "Anda belum mempunyai fon sendiri.",
-  "font.licence": "Reka bentuk hanya menyimpan garis luar huruf yang digunakan dalam teks, bukan fail fon. Semak lesen fon sebelum berkongsi reka bentuk.",
+  "font.licence": "Reka bentuk hanya menyimpan garis luar huruf A hingga Z, a hingga z dan huruf lain yang digunakan dalam teks, bukan fail fon. Semak lesen fon sebelum berkongsi reka bentuk.",
   "font.usedOnText": "Fon “{name}” pada teks",
   "font.error.font-too-large": "Fail melebihi 40 MB.",
   "font.error.font-woff2": "layerling tidak dapat membaca WOFF2. Gunakan versi TTF atau OTF bagi fon tersebut.",

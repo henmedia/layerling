@@ -63,7 +63,7 @@ Eine eigene Schrift bleibt **in diesem Browser auf diesem Computer**. Ein andere
 
 ### Entwürfe mit eigener Schrift weitergeben
 
-Ein Entwurf speichert **nicht die Schriftdatei**, sondern nur die Umrisse der Buchstaben, die seine Texte benutzen, auch die aus früheren Schritten im Verlauf. Steht in einem Text „Hallo“, reisen nur H, a, l und o mit. Das gilt für jede Art, wie ein Entwurf gespeichert wird: im Browser, auf dem eigenen Server, als `.lyl`-Datei und in {{ui:myShapes.title}}.
+Ein Entwurf speichert **nicht die Schriftdatei**, sondern nur die Umrisse von A bis Z und a bis z, an denen seine Buchstaben bemessen und gesetzt werden, und der übrigen Zeichen, die seine Texte benutzen, auch die aus früheren Schritten im Verlauf. Steht in einem Text „Grüße 2“, reisen die lateinischen Buchstaben, ü, ß und 2 mit. Das gilt für jede Art, wie ein Entwurf gespeichert wird: im Browser, auf dem eigenen Server, als `.lyl`-Datei und in {{ui:myShapes.title}}.
 
 Daraus folgt:
 
