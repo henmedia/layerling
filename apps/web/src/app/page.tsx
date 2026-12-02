@@ -5,7 +5,8 @@ import { NoticeHelpLink } from "@/components/NoticeHelpLink";
 import { clearDesignOpening, forgetDesignOpening, markDesignOpening, takeUnfinishedOpening } from "@/lib/openingDesignGuard";
 import { keepShownSelection, localDesignKey, selectionHasStale, serverDesignKey, toggleDesignSelection } from "@/lib/designSelection";
 import { Archive, ArchiveRestore, Check, History, CheckSquare, Clock3, Copy, CopyPlus, EllipsisVertical, FileText, Folder, FolderInput, FolderKanban, FolderPlus, FolderUp, Grid3X3, List, LoaderCircle, MonitorDown, Pencil, Plus, RefreshCw, Search, Server, Shapes, SlidersHorizontal, Sparkles, Trash2, X } from "lucide-react";
-import { Fragment, useCallback, useEffect, useMemo, useRef, useState, type DragEvent } from "react";
+import { cardMenuShouldOpenUp } from "@/lib/cardMenuPlacement";
+import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type DragEvent } from "react";
 import { AppFooter } from "@/components/AppFooter";
 import { LanguageSwitch } from "@/components/LanguageSwitch";
 import { ThemeSwitch } from "@/components/ThemeSwitch";
@@ -158,6 +159,20 @@ type SharedProject = {
  * into a description work as tags: "coaster, drinks" there finds the design by "coaster"
  * (Discussion #2278). `normalizedQuery` is already trimmed and lower case.
  */
+/**
+ * What the start page shows of a card menu's surroundings: the box it scrolls in (not the window), from under the title
+ * bar that stays at the top to the bottom of the window (Discussion #2318).
+ */
+function cardMenuView(menu: HTMLElement) {
+  let scroller: HTMLElement | null = menu.parentElement;
+  while (scroller && !(/(auto|scroll)/.test(getComputedStyle(scroller).overflowY) && scroller.scrollHeight > scroller.clientHeight)) scroller = scroller.parentElement;
+  const box = scroller?.getBoundingClientRect();
+  const titleBar = document.querySelector(".dashboard-topbar")?.getBoundingClientRect();
+  const top = Math.max(0, box?.top ?? 0, titleBar && titleBar.bottom > 0 ? titleBar.bottom : 0);
+  const bottom = Math.min(window.innerHeight, box?.bottom ?? window.innerHeight);
+  return { scroller, top, bottom };
+}
+
 function designMatchesQuery(design: { name: string; description?: string }, normalizedQuery: string) {
   return design.name.toLowerCase().includes(normalizedQuery) || (design.description?.toLowerCase().includes(normalizedQuery) ?? false);
 }
@@ -4109,6 +4124,28 @@ function Dashboard({
   const [localFolderDialog, setLocalFolderDialog] = useState<{ mode: "create" } | { mode: "rename"; id: string; current: string } | null>(null);
   const [localFolderNameDraft, setLocalFolderNameDraft] = useState("");
   const [openLocalFolderMenuId, setOpenLocalFolderMenuId] = useState<string | null>(null);
+  // A card menu at the foot of the window opens upwards, so Delete is not hidden under the taskbar (Discussion #2318).
+  const [cardMenuOpensUp, setCardMenuOpensUp] = useState(false);
+  useLayoutEffect(() => {
+    const menu = document.querySelector<HTMLElement>(".project-card-menu");
+    const card = menu?.offsetParent;
+    const view = menu && cardMenuView(menu);
+    if (!menu || !card || !view) return;
+    const cardTop = card.getBoundingClientRect().top - view.top;
+    setCardMenuOpensUp(cardMenuShouldOpenUp(cardTop, menu.offsetHeight, view.bottom - view.top, view.scroller ? view.scroller.scrollTop : window.scrollY));
+  }, [openProjectMenuId, openSharedProjectMenuKey, openFolderMenuName, openLocalFolderMenuId]);
+  // What still stands out of the view, under the title bar or below, is scrolled into it.
+  useLayoutEffect(() => {
+    const menu = document.querySelector<HTMLElement>(".project-card-menu");
+    const view = menu && cardMenuView(menu);
+    if (!menu || !view) return;
+    const rect = menu.getBoundingClientRect();
+    const shift = rect.top < view.top + 8 ? rect.top - view.top - 8 : rect.bottom > view.bottom - 8 ? Math.min(rect.bottom - view.bottom + 8, rect.top - view.top - 8) : 0;
+    if (shift === 0) return;
+    if (view.scroller) view.scroller.scrollTop += shift;
+    else window.scrollBy(0, shift);
+  }, [cardMenuOpensUp, openProjectMenuId, openSharedProjectMenuKey, openFolderMenuName, openLocalFolderMenuId]);
+  const cardMenuClass = cardMenuOpensUp ? "project-card-menu opens-up" : "project-card-menu";
   const [localFolderPendingDeleteId, setLocalFolderPendingDeleteId] = useState<string | null>(null);
   const [designPendingMoveId, setDesignPendingMoveId] = useState<string | null>(null);
   const [draggedFolderId, setDraggedFolderId] = useState<string | null>(null);
@@ -4862,7 +4899,7 @@ function Dashboard({
                         <EllipsisVertical size={19} strokeWidth={2.5} />
                       </button>
                       {openFolderMenuName === folder.name ? (
-                        <div className="project-card-menu" role="menu" aria-label={t("shared.folderMenuFor", { name: folder.name })}>
+                        <div className={cardMenuClass} role="menu" aria-label={t("shared.folderMenuFor", { name: folder.name })}>
                           <button
                             type="button"
                             role="menuitem"
@@ -4998,7 +5035,7 @@ function Dashboard({
                       </button>
                       )}
                       {!selecting && openSharedProjectMenuKey === key ? (
-                        <div className="project-card-menu" role="menu" aria-label={t("shared.menuFor", { name: project.name })}>
+                        <div className={cardMenuClass} role="menu" aria-label={t("shared.menuFor", { name: project.name })}>
                           {/* Verschieben bietet die Ordner an, die hier offen
                               stehen - in einer Trefferliste waeren das die
                               falschen. Dorthin fuehrt der Ordnerknopf. */}
@@ -5210,7 +5247,7 @@ function Dashboard({
                               <EllipsisVertical size={19} strokeWidth={2.5} />
                             </button>
                             {openLocalFolderMenuId === folder.id ? (
-                              <div className="project-card-menu" role="menu" aria-label={t("shared.folderMenuFor", { name: folder.name })}>
+                              <div className={cardMenuClass} role="menu" aria-label={t("shared.folderMenuFor", { name: folder.name })}>
                                 <button
                                   type="button"
                                   role="menuitem"
@@ -5349,7 +5386,7 @@ function Dashboard({
                       </button>
                       )}
                       {!selecting && openProjectMenuId === project.id ? (
-                        <div className="project-card-menu" role="menu" aria-label={t("dashboard.optionsFor", { name: project.name })}>
+                        <div className={cardMenuClass} role="menu" aria-label={t("dashboard.optionsFor", { name: project.name })}>
                           <button type="button" role="menuitem" onClick={() => startProjectRename(project)}>
                             <Pencil size={16} />
                             <span>{t("common.rename")}</span>
