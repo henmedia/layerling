@@ -93,6 +93,9 @@ export const ERROR_RULES: ErrorRule[] = [
   // The kernel's concave fillet on curved edges (andymai/occt-wasm#540); the edge panel says the same (cadModifierRuntime).
   { pattern: /filletConcave: (the scoop would cross itself|the radius is too large)/i, key: "edge.concaveTooLarge" },
   { pattern: /filletConcave: (edge \d|an edge|the edges do not make one chain)/i, key: "edge.concaveEdgeNotSupported" },
+  { pattern: /filletConcave:.*(too small|positive number)/i, key: "edge.concaveTooSmall" },
+  // Anything else the kernel says about a scoop (could not sweep the circle, could not cut it to its end face, removed nothing).
+  { pattern: /filletConcave:/i, key: "edge.errorFilletTogether" },
   { pattern: /stored STEP body holds no solid/i, key: "error.storedStepNoSolid" },
   { pattern: /Text fonts are not loaded yet/i, key: "error.fontsNotLoaded" },
   // sketch

@@ -39,8 +39,11 @@ const THIN = 0.13;
 export const formatDimension = (n: number) => (Math.abs(n) < 0.005 ? 0 : n).toFixed(2);
 
 // Helvetica advance widths (in ems) keep centered captions consistent in PDF/SVG.
-/** Japanese (and other East Asian wide) letters, a full em wide; written in the PDF with the Japanese font. */
-export const WIDE_SHEET_LETTER = /[\u1100-\u115f\u2e80-\u303e\u3041-\u33ff\u3400-\u4dbf\u4e00-\u9fff\ua960-\ua97f\uac00-\ud7a3\uf900-\ufaff\ufe30-\ufe4f\uff01-\uff60\uffe0-\uffe6]/u;
+/**
+ * East Asian wide letters, a full em wide; written in the PDF with an East Asian font. Includes every Hangul range
+ * `drawingExport` sends to the Korean font (vowel and final jamo, extended jamo, half-width jamo), whose /DW is 1000.
+ */
+export const WIDE_SHEET_LETTER = /[\u1100-\u11ff\u2e80-\u303e\u3041-\u33ff\u3400-\u4dbf\u4e00-\u9fff\ua960-\ua97f\uac00-\ud7a3\ud7b0-\ud7ff\uf900-\ufaff\ufe30-\ufe4f\uff01-\uff60\uffa0-\uffdc\uffe0-\uffe6]/u;
 /** Half-width katakana, half an em wide, also from the Japanese font. */
 export const HALF_WIDTH_KANA = /[\uff61-\uff9f]/u;
 

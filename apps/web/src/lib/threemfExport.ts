@@ -78,8 +78,10 @@ function coordinate(value: number) {
 }
 
 /**
- * The colours are written twice, on purpose. The core `basematerials` group
- * names them for the programs that read that one. Bambu Studio and OrcaSlicer
+ * The colours are written twice. The core `basematerials` group still lists
+ * them, but since #2332 no object or triangle points at it any more: a reader
+ * that knows only the core specification sees the geometry without colours.
+ * The colours themselves are in the Materials extension. Bambu Studio and OrcaSlicer
  * do not read it from files they did not write themselves; they read the
  * Materials extension's colour groups, one filament per group in the order of
  * the groups, and give an object the filament of the group the object points
@@ -174,7 +176,8 @@ ${colorGroups}`);
     // Only a body of several colours is painted (#2332). One that is not prints in its object's filament: the colour its
     // faces show, even where its own colour is another one that some other body brought into the file.
     const painted = triangleColors.some((triangleColor) => triangleColor !== triangleColors[0]);
-    const objectColor = painted ? colorIndex : triangleColors[0];
+    // A body of several colours keeps its own colour for the object only where a face of it shows that colour.
+    const objectColor = triangleColors.includes(ownIndex) ? ownIndex : triangleColors[0];
     model.write(`${items.length ? "\n" : ""}  <object id="${id}" type="model" name="${name}" pid="${colorGroupId(objectColor)}" pindex="0"><mesh><vertices>`);
     for (const vertex of welded.vertices) {
       const [x, y, z] = layerlingToZUp(vertex);

@@ -3,6 +3,7 @@
 import { requestPersistentStorage } from "@/lib/persistentStorage";
 import { NoticeHelpLink } from "@/components/NoticeHelpLink";
 import { clearDesignOpening, forgetDesignOpening, markDesignOpening, takeUnfinishedOpening } from "@/lib/openingDesignGuard";
+import { editorAddress } from "@/lib/editorAddress";
 import { keepShownSelection, localDesignKey, selectionHasStale, serverDesignKey, toggleDesignSelection } from "@/lib/designSelection";
 import { Archive, ArchiveRestore, Check, History, CheckSquare, Clock3, Copy, CopyPlus, EllipsisVertical, FileText, Folder, FolderInput, FolderKanban, FolderPlus, FolderUp, Grid3X3, List, LoaderCircle, MonitorDown, Pencil, Plus, RefreshCw, Search, Server, Shapes, SlidersHorizontal, Sparkles, Trash2, X } from "lucide-react";
 import { cardMenuShouldOpenUp } from "@/lib/cardMenuPlacement";
@@ -1401,6 +1402,10 @@ export default function Home() {
       // reopening it straight away would crash the page again, so the start page comes first (#1157).
       setDashboardNotice(t("notice.designDidNotOpen", { name: requestedProject.name }));
       window.history.replaceState(null, "", "/");
+    } else if (requestedProjectId && !requestedProject) {
+      // A design that is not in this browser (deleted, or the address came from another one) opens no editor without a
+      // design, where nothing would be stored: the start page comes, as when such a design is opened from the list.
+      window.history.replaceState(null, "", "/");
     } else if (params.has("codexBooleanCase") || params.get("editor") === "1") {
       if (requestedProject) {
         setActiveProjectId(requestedProject.id);
@@ -1713,7 +1718,7 @@ export default function Home() {
     return sortDesigns(filtered, sortMode);
   }, [query, sharedProjects, sortMode]);
 
-  const openEditor = (projectId: string | null, options: { allowMissingFromStorage?: boolean } = {}) => {
+  const openEditor = (projectId: string | null, options: { allowMissingFromStorage?: boolean; keepQuery?: boolean } = {}) => {
     if (projectId && typeof window !== "undefined" && !options.allowMissingFromStorage) {
       const storedProjects = readProjects();
       const storedProject = storedProjects.find((project) => project.id === projectId);
@@ -1733,8 +1738,7 @@ export default function Home() {
     setEditorStarted(true);
     setView("editor");
     if (typeof window !== "undefined") {
-      const nextUrl = projectId ? `/?editor=1&project=${encodeURIComponent(projectId)}` : "/?editor=1";
-      window.history.replaceState(null, "", nextUrl);
+      window.history.replaceState(null, "", editorAddress(projectId, options.keepQuery ? window.location.search : undefined));
     }
   };
 
@@ -1994,7 +1998,7 @@ export default function Home() {
     });
   }, []);
 
-  const createAndOpenProject = (name?: string) => {
+  const createAndOpenProject = (name?: string, options: { keepQuery?: boolean } = {}) => {
     const project = newProject(name ?? t("dashboard.untitledDesign", { number: projects.length + 1 }), projects.length, 0, openFolderId);
     seedStartCornerRuler(project.id, project.workspace);
     setProjectShapesById((current) => ({
@@ -2009,13 +2013,14 @@ export default function Home() {
       setDashboardNotice(t("notice.projectShapesPrepareFailed"));
     });
     setProjects((current) => [project, ...current]);
-    openEditor(project.id, { allowMissingFromStorage: true });
+    openEditor(project.id, { allowMissingFromStorage: true, keepQuery: options.keepQuery });
   };
 
   useEffect(() => {
     if (!bareEditorStart || !mounted) return;
     setBareEditorStart(false);
-    createAndOpenProject();
+    // What else the address carried (the screenshot script's guide mark, diagnose, test cases) stays on it.
+    createAndOpenProject(undefined, { keepQuery: true });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [bareEditorStart, mounted]);
 

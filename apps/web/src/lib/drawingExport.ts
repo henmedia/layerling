@@ -525,9 +525,12 @@ function pdfTextRuns(value: string, size: string, language: string | undefined, 
   return runs.map((run) => run.font ? `/${fontKey(run.font)} ${size} Tf ${ucs2Hex(run.text)} Tj` : `/F1 ${size} Tf (${pdfText(run.text)}) Tj`).join(" ");
 }
 
-/** A document information string: plain when it fits WinAnsi, otherwise UTF-16BE so an East Asian title stays readable. */
-function pdfInfoText(value: string, language: string | undefined) {
-  if (![...value].some((c) => eastAsianFont(c, language))) return `(${pdfText(value)})`;
+/**
+ * A document information string: plain when every letter is printable Latin-1 (where PDFDocEncoding and WinAnsi
+ * agree), otherwise UTF-16BE, so Cyrillic, Greek, Polish, East Asian titles and dashes or quotes stay readable.
+ */
+function pdfInfoText(value: string) {
+  if ([...value].every((c) => { const code = c.codePointAt(0)!; return (code >= 32 && code <= 126) || (code >= 160 && code <= 255); })) return `(${pdfText(value)})`;
   return `<FEFF${[...value].map((c) => c.charCodeAt(0) < 32 ? "" : [...Array(c.length).keys()].map((i) => c.charCodeAt(i).toString(16).toUpperCase().padStart(4, "0")).join("")).join("")}>`;
 }
 
@@ -555,7 +558,7 @@ export function drawingToPdf(drawing: GeneratedDrawing, language?: string): Uint
     "<< /Type /Catalog /Pages 2 0 R /ViewerPreferences << /PrintScaling /None >> >>",
     `<< /Type /Pages /Kids [${sheets.map((_, index) => `${pageId(index)} 0 R`).join(" ")}] /Count ${sheets.length} >>`,
     "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>",
-    `<< /Title ${pdfInfoText(drawing.title, language)} /Creator (Layerling) >>`,
+    `<< /Title ${pdfInfoText(drawing.title)} /Creator (Layerling) >>`,
     ...sheets.flatMap((sheet, index) => [
       `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${n(sheet.width)} ${n(sheet.height)}] /Resources << /Font << ${fonts} >> >> /Contents ${pageId(index) + 1} 0 R >>`,
       `<< /Length ${streams[index]!.length} >>\nstream\n${streams[index]}endstream`,

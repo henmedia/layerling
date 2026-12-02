@@ -31,7 +31,7 @@ export function clickedHandles(from: Pt | null, point: Pt): { handleIn: Pt } | n
  * handles, but a point that was there before - one it starts from or ends on - has none unless it was curved
  * already, and the side stayed straight (#635). Here the point the side starts from gets an outgoing handle, and
  * the point it ends on an incoming one. Where nothing was dragged out of the end, its handle lies on the point
- * itself and the start's a third of the way along the side; handles a point already has are left alone.
+ * itself, and the start's always does (withBezierStartHandle); handles a point already has are left alone.
  *
  * `dragged` is what the pointer pulled out of `pointId` (the same handles the tool gives a new point), null for a
  * plain click. `activeId` is the point the chain runs from, null when `pointId` starts it. Null when nothing changes.
@@ -62,45 +62,43 @@ export function withBezierHandles(profile: SketchProfile, pointId: string, dragg
     if (isDegenerateHandle(point, point.handleIn)) point.handleIn = pulled.handleIn;
   }
   if (pulled && !hadHandles) point.mode = "smooth";
-  if (active && isDegenerateHandle(active, active.handleOut)) {
-    if (!pulled) {
-      active.handleOut = thirdToward(active, point);
-      changed = true;
-    } else if (!active.handleOut) {
-      // A handle was dragged out of this end: the start it runs from then pulls nothing, see withBezierStartHandle.
-      active.handleOut = { x: active.x, z: active.z };
-      changed = true;
-    }
+  if (active && !active.handleOut) {
+    // The start the side runs from pulls nothing, clicked or dragged at this end, see withBezierStartHandle.
+    active.handleOut = { x: active.x, z: active.z };
+    changed = true;
   }
   return changed ? next : null;
 }
 
 /**
  * The outgoing handle the point a chain runs from needs for the next side to bend, or the profile itself when it
- * has one. After a plain click on the new point it lies a third of the way toward it. When a handle was dragged
- * out of the new point (`pulled`), it lies on the start point itself and pulls nothing: the side then leaves the
- * start straight toward the dragged handle, as in Tinkercad. A third of the way along, it gave the side a small
- * kink at its start (mail from Making Layers after 1.189.0). It is still drawn a third of the way (displayedHandle)
- * and can be taken there.
+ * has one. It lies on the start point itself and pulls nothing: the side leaves the start straight toward the
+ * handle at its end, as in Tinkercad, and two plain clicks give a straight side that stays straight when either end
+ * is moved. A third of the way along, it gave the side a small kink at its start (mail from Making Layers after
+ * 1.189.0), and after a plain click it stayed where it was when the end moved, and bent the side. It is still drawn
+ * a third of the way (displayedHandle) and can be taken there.
  */
-export function withBezierStartHandle(profile: SketchProfile, activeId: string | null, toward: Pt, pulled = false): SketchProfile {
+export function withBezierStartHandle(profile: SketchProfile, activeId: string | null): SketchProfile {
   if (!activeId) return profile;
   const active = profile.points.find((entry) => entry.id === activeId);
-  if (!active || !isDegenerateHandle(active, active.handleOut)) return profile;
-  if (pulled && active.handleOut) return profile;
-  const handleOut = pulled ? { x: active.x, z: active.z } : thirdToward(active, toward);
+  if (!active || active.handleOut) return profile;
+  const handleOut = { x: active.x, z: active.z };
   return { ...profile, points: profile.points.map((entry) => (entry.id === activeId ? { ...entry, handleOut } : entry)) };
 }
 
 /**
  * The curve the Bezier tool would draw from `active` to a plain click at `end`, as an SVG path, or null when that
- * side comes out straight. It bends when the point the chain runs from has a real outgoing handle; the clicked end
- * pulls nothing (clickedHandles), unless the click lands on a point that has a handle already.
+ * side comes out straight. It bends when the point the chain runs from has a real outgoing handle, or when the click
+ * lands on a point that has a real incoming handle already (closing on a start that was dragged out); a clicked new
+ * end pulls nothing (clickedHandles).
  */
 export function bezierClickPreviewPath(active: Pt & { handleOut?: Pt }, end: Pt, endHandleIn?: Pt): string | null {
-  if (isDegenerateHandle(active, active.handleOut) || isDegenerateHandle(active, end)) return null;
-  const handleOut = active.handleOut as Pt;
-  const handleIn = endHandleIn && !isDegenerateHandle(end, endHandleIn) ? endHandleIn : end;
+  if (isDegenerateHandle(active, end)) return null;
+  const outReal = !isDegenerateHandle(active, active.handleOut);
+  const inReal = !isDegenerateHandle(end, endHandleIn);
+  if (!outReal && !inReal) return null;
+  const handleOut = outReal ? (active.handleOut as Pt) : active;
+  const handleIn = inReal ? (endHandleIn as Pt) : end;
   return `M ${active.x} ${active.z} C ${handleOut.x} ${handleOut.z} ${handleIn.x} ${handleIn.z} ${end.x} ${end.z}`;
 }
 

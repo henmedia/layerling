@@ -111,7 +111,15 @@ async function run(language, port) {
         await wait(1500);
         ownEditor = null;
         for (let tries = 0; tries < 60 && ownEditor === null; tries += 1) {
-          ownEditor = (await editorList()).find((editor) => editor.url?.endsWith(mark))?.editorNumber ?? null;
+          // The page puts the design it made into the address (`project=`), so the mark is looked for among its parameters.
+          ownEditor =
+            (await editorList()).find((editor) => {
+              try {
+                return new URL(editor.url ?? "").searchParams.get("guide") === `${language}-${loads}`;
+              } catch {
+                return false;
+              }
+            })?.editorNumber ?? null;
           if (ownEditor === null) await wait(500);
         }
         if (ownEditor === null) throw new Error("the editor did not report to the bridge");

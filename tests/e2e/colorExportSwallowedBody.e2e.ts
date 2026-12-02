@@ -60,6 +60,42 @@ describe("a body inside a body of another colour in the colour-separated export"
     expect(bodies.find((body) => body.name === "cover")!.volume).toBeCloseTo(40 * 40 * 5 - 10 * 10 * 0.4, 3);
   });
 
+  it("keeps no floor skin when the earlier body sits one float32 step off the later one's floor, high up (Issue #2316)", async () => {
+    // After a pass through a Float32Array a face at 20 mm stands 1.9e-6 mm off: on a grid of a millionth of a
+    // millimetre that was two planes, and the cover kept a closed skin of 2 nm under the pocket.
+    const failures: string[] = [];
+    for (const floor of [20, 50, 100, 200]) {
+      const step = 2 ** (Math.floor(Math.log2(floor)) - 23);
+      for (const offset of [step, -step, 2 * step, -2 * step, 0]) {
+        const inset = { ...box("inset", "#111111", 0, 10, 0.4), elevation: floor + offset };
+        const cover = { ...box("cover", "#cf101b", 0, 40, 5), elevation: floor };
+        const shapes = [inset, cover];
+        const meshes = shapes.map(meshForShape);
+        const result = await colorSeparatedExportMeshes(shapes, meshes, shapes.map(() => false));
+        const coverMesh = result.meshes[result.quellen.findIndex((source) => shapes[source].name === "cover")];
+        const insetMesh = result.meshes[result.quellen.findIndex((source) => shapes[source].name === "inset")];
+        const heights = new Set(coverMesh.vertices.map(([, y]) => Math.round(y * 1e9)));
+        const nearFloor = [...heights].filter((y) => Math.abs(y / 1e9 - floor) < 1e-3).length;
+        if (Math.abs(volumeOf(insetMesh) - 40) > 1e-2 || nearFloor !== 1 || coverMesh.faces.length !== 28) {
+          failures.push(`${floor}${offset >= 0 ? "+" : ""}${offset}: inset ${volumeOf(insetMesh).toFixed(4)}, ${nearFloor} floor planes, ${coverMesh.faces.length} triangles`);
+        }
+      }
+    }
+    expect(failures).toEqual([]);
+  });
+
+  it("keeps a thin wall of a hundredth of a millimetre high up as two planes", async () => {
+    // The cut plane snap only joins faces a few float32 steps apart: a wall of 0.01 mm at 200 mm stays a wall.
+    const inset = { ...box("inset", "#111111", 0, 10, 0.4), elevation: 200.01 };
+    const cover = { ...box("cover", "#cf101b", 0, 40, 5), elevation: 200 };
+    const shapes = [inset, cover];
+    const result = await colorSeparatedExportMeshes(shapes, shapes.map(meshForShape), shapes.map(() => false));
+    const coverMesh = result.meshes[result.quellen.findIndex((source) => shapes[source].name === "cover")];
+    // Manifold hands back float32 values: heights as tenths of a micrometre.
+    const heights = new Set(coverMesh.vertices.map(([, y]) => Math.round(y * 1e4)));
+    expect([...heights].sort((a, b) => a - b)).toEqual([2000000, 2000100, 2004100, 2050000]);
+  });
+
   it("still cuts an earlier body that only reaches into a later one", async () => {
     // The first box runs half way into the second: its overlap goes to the later body, as before.
     const bodies = await separate([box("first", "#ffffff", 0, 20, 10), box("second", "#cf101b", 10, 20, 10)]);

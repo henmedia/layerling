@@ -2200,10 +2200,85 @@ export function exportFaceColors(mesh: MeshData, solids: PartColorSolid[], fallb
 const EXPORT_CUT_GRID = 1e6;
 /** What a cut leaves below this many cubic millimetres is no body: the skin of two faces a hair apart. */
 const EMPTY_CUT_VOLUME = 1e-6;
+/**
+ * Mesh data that went through a Float32Array lies a float32 step off: 1.9e-6 mm at 20 mm, 1.5e-5 mm at 200 mm. On the
+ * grid alone a face one step above another one's plane stayed a plane of its own, and the cover kept a skin of 2 nm under
+ * the pocket again. Values this many float32 steps apart on one axis are one plane; a wall of 0.01 mm stays a wall.
+ */
+const EXPORT_CUT_FLOAT32_STEPS = 4;
 
-function onExportCutGrid(mesh: MeshData): MeshData {
-  const snap = (value: number) => Math.round(value * EXPORT_CUT_GRID) / EXPORT_CUT_GRID;
-  return { ...mesh, vertices: mesh.vertices.map(([x, y, z]) => [snap(x), snap(y), snap(z)] as [number, number, number]) };
+/** How far apart two values on one axis may lie and still be one plane. */
+const exportCutReach = (value: number) => {
+  const magnitude = Math.abs(value);
+  const float32Step = magnitude < 1 ? 2 ** -23 : 2 ** (Math.floor(Math.log2(magnitude)) - 23);
+  return Math.max(1 / EXPORT_CUT_GRID, EXPORT_CUT_FLOAT32_STEPS * float32Step);
+};
+/** How far a value lies off the cut grid: the value nearest its grid point stands for the plane. */
+const offExportCutGrid = (value: number) => Math.abs(value * EXPORT_CUT_GRID - Math.round(value * EXPORT_CUT_GRID));
+
+function axisRange(meshes: readonly MeshData[], axis: number) {
+  let low = Infinity;
+  let high = -Infinity;
+  for (const mesh of meshes) {
+    for (const vertex of mesh.vertices) {
+      if (vertex[axis] < low) low = vertex[axis];
+      if (vertex[axis] > high) high = vertex[axis];
+    }
+  }
+  return { low, high };
+}
+
+/**
+ * One snap for a body and its cutters: everything goes on the cut grid, and where the body and the cutters meet, values
+ * on one axis a few float32 steps apart become one plane first. Only the band where both reach is sorted: a large body
+ * with a small text pays little. Measured (Node, 300,000 corners at random coordinates): with a small cutter 60-100 ms
+ * instead of 15-30 ms, two such bodies lying wholly in each other 500-550 ms instead of 25-30 ms.
+ */
+function exportCutSnapper(body: MeshData, cutters: readonly MeshData[]) {
+  const meshes = [body, ...cutters];
+  const total = meshes.reduce((sum, mesh) => sum + mesh.vertices.length, 0);
+  const planes = [0, 1, 2].map((axis) => {
+    // Grid keys of the values that join another one, and the grid key of their plane.
+    const plane = new Map<number, number>();
+    const own = axisRange([body], axis);
+    const theirs = axisRange(cutters, axis);
+    const low = Math.max(own.low, theirs.low);
+    const high = Math.min(own.high, theirs.high);
+    const reach = exportCutReach(Math.max(Math.abs(low), Math.abs(high)));
+    if (!(low - reach <= high + reach)) return plane;
+    const band = new Float64Array(total);
+    let count = 0;
+    for (const mesh of meshes) {
+      for (const vertex of mesh.vertices) {
+        if (vertex[axis] >= low - reach && vertex[axis] <= high + reach) band[count++] = vertex[axis];
+      }
+    }
+    const values = band.subarray(0, count).sort();
+    let start = 0;
+    while (start < count) {
+      const last = values[start] + exportCutReach(values[start]);
+      let end = start;
+      let best = values[start];
+      while (end + 1 < count && values[end + 1] <= last) {
+        end += 1;
+        if (offExportCutGrid(values[end]) < offExportCutGrid(best)) best = values[end];
+      }
+      if (values[end] !== values[start]) {
+        const key = Math.round(best * EXPORT_CUT_GRID);
+        for (let index = start; index <= end; index += 1) plane.set(Math.round(values[index] * EXPORT_CUT_GRID), key);
+      }
+      start = end + 1;
+    }
+    return plane;
+  });
+  const snap = (plane: Map<number, number>, value: number) => {
+    const key = Math.round(value * EXPORT_CUT_GRID);
+    return (plane.size > 0 ? plane.get(key) ?? key : key) / EXPORT_CUT_GRID;
+  };
+  return (mesh: MeshData): MeshData => ({
+    ...mesh,
+    vertices: mesh.vertices.map(([x, y, z]) => [snap(planes[0], x), snap(planes[1], y), snap(planes[2], z)] as [number, number, number]),
+  });
 }
 
 async function colorSeparatedExportMeshesRaw(shapes: WorkplaneShape[], meshes: MeshData[], cut?: readonly boolean[]) {
@@ -2250,8 +2325,10 @@ async function colorSeparatedExportMeshesRaw(shapes: WorkplaneShape[], meshes: M
     let rest: MeshData | null = null;
     let leer = false;
     try {
-      // On the cut grid: a face a hair off another one's plane is on it (Issue #2316, see EXPORT_CUT_GRID).
-      const ofMesh = (mesh: MeshData) => normalizedMeshManifold(runtime!, onExportCutGrid(mesh), created);
+      // On the cut grid: a face a hair off another one's plane is on it (Issue #2316, see EXPORT_CUT_GRID and
+      // EXPORT_CUT_FLOAT32_STEPS). The body and its cutters share one snap, so their planes meet.
+      const onCutPlanes = exportCutSnapper(entry.mesh, schneider.map(({ other }) => other.mesh));
+      const ofMesh = (mesh: MeshData) => normalizedMeshManifold(runtime!, onCutPlanes(mesh), created);
       const basis = ofMesh(entry.mesh);
       const werkzeuge = schneider.map(({ other }) => ofMesh(other.mesh));
       if (basis && werkzeuge.every(Boolean)) {

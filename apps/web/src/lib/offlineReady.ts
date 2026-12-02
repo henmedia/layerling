@@ -1,6 +1,6 @@
 /**
  * "layerling now also works offline" (Discussion #139): the offline copy is stored in the background after
- * the first visit, about 25 MB, and until that is finished the program cannot start without a connection.
+ * the first visit, about 100 MB, and until that is finished the program cannot start without a connection.
  * Someone who disconnects after a few seconds finds a browser page asking for the internet instead. So the
  * first time the copy is complete, the page says so.
  */

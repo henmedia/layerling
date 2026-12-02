@@ -163,6 +163,15 @@ describe("exportMeshesTo3mf painting a body of several colours for OrcaSlicer (D
     expect(model).toContain(`name="B" pid="${groups.get("#FF8800")}" pindex="0"`);
   });
 
+  it("gives a body of several colours none of which is its own the filament of a colour it shows, even where another body brings its own colour in (#2332)", () => {
+    // A Multicolor group, green underneath but red and blue on its faces, beside a green box.
+    const multi = cube("Multi", "#00ff00");
+    const { model } = readPackage(exportMeshesTo3mf([{ ...multi, faceColors: multi.faces.map((_, index) => (index < 6 ? "#ff0000" : "#0000ff")) }, cube("Green", "#00ff00", 3)]));
+    const groups = new Map([...model.matchAll(/<m:colorgroup id="(\d+)"><m:color color="([^"]+)"/g)].map((match) => [match[2], match[1]]));
+    expect(model).toContain(`name="Multi" pid="${groups.get("#FF0000")}" pindex="0"`);
+    expect(model).toContain(`name="Green" pid="${groups.get("#00FF00")}" pindex="0"`);
+  });
+
   it("gives a colour the same filament in every body", () => {
     const { model } = readPackage(exportMeshesTo3mf([twoColours(cube("A", "#4f7fa8"), "#f2c200", 2), twoColours(cube("B", "#ff0000", 3), "#f2c200", 2)]));
     const painted = paintings(model);
