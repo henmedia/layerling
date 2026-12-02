@@ -100,6 +100,12 @@ V Chromu ali Edgeu odpri nastavitve, pod {{ui:workspace.controls}} klikni {{ui:w
 
 Več: [Premikanje](chapter:pogled-in-delovna-ravnina#premikanje)
 
+### Klik na Zgoraj na kocki pogleda zavrti ves moj načrt. Zakaj?
+
+Zgoraj pogled vedno zavrti tako, da je sprednja stran plošče spodaj. Če si prej gledal od zadaj ali od strani, se načrt zato zavrti naokrog. Če želiš, da pogled ostane zavrten, kot je, odpri nastavitve in pod {{ui:workspace.appearance}} vklopi {{ui:workspace.viewCubeKeepsTurn}}: Zgoraj in Spodaj ter tipki [[5]] in [[6]] potem pogledajo naravnost navzdol ali navzgor in obdržijo zasuk, zaokrožen na najbližjo četrtino obrata.
+
+Več: [Videz: pogled](chapter:pogled-in-delovna-ravnina#videz-pogled)
+
 ## Umetna inteligenca
 
 ### Kako najlažje nastavim umetno inteligenco?

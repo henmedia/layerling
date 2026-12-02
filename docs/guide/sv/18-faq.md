@@ -100,6 +100,12 @@ Mer: [Vyfältet](chapter:view-and-workplane#the-view-bar)
 
 Mer: [Förflytta sig i vyn](chapter:view-and-workplane#moving-around)
 
+### Ett klick på Ovan på vykuben vrider hela min design. Varför?
+
+Ovan vrider alltid vyn så att plattans framsida hamnar nederst. Tittade du innan bakifrån eller från sidan svänger designen runt för att komma dit. Vill du att vyn ska stå kvar vriden som den är, öppna inställningarna och slå på {{ui:workspace.viewCubeKeepsTurn}} under {{ui:workspace.appearance}}: Ovan och Under, och tangenterna [[5]] och [[6]], tittar då rakt ned eller upp och behåller vridningen, avrundad till närmaste kvarts varv.
+
+Mer: [Utseende: vyn](chapter:view-and-workplane#appearance-the-view)
+
 ## AI
 
 ### Vad är det enklaste sättet att ställa in en AI?

@@ -100,6 +100,12 @@ In Chrome or Edge, open the settings and under {{ui:workspace.controls}} click {
 
 More: [Moving around](chapter:view-and-workplane#moving-around)
 
+### Clicking Top on the view cube spins my whole design. Why?
+
+Top always turns the view so the front of the plate is at the bottom. If you were looking from the back or a side, the design swings round to get there. To keep the view turned as it stands, open the settings and under {{ui:workspace.appearance}} switch on {{ui:workspace.viewCubeKeepsTurn}}: Top and Bottom, and the keys [[5]] and [[6]], then look straight down or up and keep the turn, rounded to the nearest quarter turn.
+
+More: [Appearance: the view](chapter:view-and-workplane#appearance-the-view)
+
 ## AI
 
 ### What is the easiest way to set up an AI?

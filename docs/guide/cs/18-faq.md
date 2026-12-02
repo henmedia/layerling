@@ -100,6 +100,12 @@ V Chrome nebo Edge otevřete nastavení, v {{ui:workspace.controls}} klikněte n
 
 Více: [Pohyb ve scéně](chapter:view-and-workplane#moving-around)
 
+### Klik na Shora na kostce pohledu otočí celý můj návrh. Proč?
+
+Shora vždy otočí pohled tak, aby přední strana desky byla dole. Pokud ses předtím díval zezadu nebo z boku, návrh se kvůli tomu otočí. Chceš-li, aby pohled zůstal otočený, jak je, otevři nastavení a v části {{ui:workspace.appearance}} zapni {{ui:workspace.viewCubeKeepsTurn}}: Shora a Zdola i klávesy [[5]] a [[6]] se pak podívají přímo dolů nebo nahoru a ponechají otočení, zaokrouhlené na nejbližší čtvrtotáčku.
+
+Více: [Vzhled: pohled](chapter:view-and-workplane#appearance-the-view)
+
 ## AI
 
 ### Jak AI nastavím nejsnáze?

@@ -100,6 +100,12 @@ No Chrome ou no Edge, abre as definições, clica em {{ui:workspace.spaceMouseCo
 
 Mais informações: [Navegar pela cena](chapter:view-and-workplane#moving-around)
 
+### Um clique em Cima no cubo de vista faz rodar todo o meu projeto. Porquê?
+
+Cima roda sempre a vista para que a frente da base fique em baixo. Se estava a olhar de trás ou de lado, o projeto dá a volta para lá chegar. Para manter a vista rodada como está, abra as definições e em {{ui:workspace.appearance}} ative {{ui:workspace.viewCubeKeepsTurn}}: Cima e Baixo, e as teclas [[5]] e [[6]], passam a olhar a direito para baixo ou para cima e mantêm a rotação, arredondada ao quarto de volta mais próximo.
+
+Mais informações: [Aspeto: a vista](chapter:view-and-workplane#appearance-the-view)
+
 ## IA
 
 ### Qual é a forma mais fácil de configurar uma IA?

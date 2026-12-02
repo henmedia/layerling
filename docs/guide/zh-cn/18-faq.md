@@ -100,6 +100,12 @@ layerling 从浏览器中安装：安装后它有自己的图标和窗口，没�
 
 更多：[移动视图](chapter:view-and-workplane#moving-around)
 
+### 点击视图立方体的顶面，整个设计都转了一圈，为什么？
+
+顶面总是把视图转到打印板正面朝下的方向。如果你之前是从后面或侧面看的，设计就会为此转过来。要让视图保持当前的旋转，请打开设置，在{{ui:workspace.appearance}}下开启{{ui:workspace.viewCubeKeepsTurn}}：之后顶面和底面以及 [[5]] 和 [[6]] 键会正对下方或上方，并保留旋转，取整到最近的四分之一圈。
+
+更多： [外观：视图](chapter:view-and-workplane#appearance-the-view)
+
 ## AI
 
 ### 设置 AI 最简单的方法是什么？

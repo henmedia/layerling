@@ -100,6 +100,12 @@ No Chrome ou no Edge, abra as configurações, clique em {{ui:workspace.spaceMou
 
 Saiba mais: [Moving around](chapter:view-and-workplane#moving-around)
 
+### Clicar em Cima no cubo de visualização gira todo o meu projeto. Por quê?
+
+Cima sempre gira a vista para que a frente da mesa fique embaixo. Se você estava olhando de trás ou de lado, o projeto dá a volta para chegar lá. Para manter a vista girada como está, abra as configurações e em {{ui:workspace.appearance}} ative {{ui:workspace.viewCubeKeepsTurn}}: Cima e Baixo, e as teclas [[5]] e [[6]], passam a olhar direto para baixo ou para cima e mantêm o giro, arredondado para o quarto de volta mais próximo.
+
+Saiba mais: [Appearance: the view](chapter:view-and-workplane#appearance-the-view)
+
 ## IA
 
 ### Qual é o jeito mais fácil de configurar uma IA?

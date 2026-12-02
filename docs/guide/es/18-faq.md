@@ -100,6 +100,12 @@ En Chrome o Edge, abre los ajustes, haz clic dentro de {{ui:workspace.controls}}
 
 Más información: [Moverse por la escena](chapter:view-and-workplane#moving-around)
 
+### Al hacer clic en Superior en el cubo de vista, todo mi diseño gira. ¿Por qué?
+
+Superior siempre gira la vista para que el frente de la placa quede abajo. Si antes mirabas desde atrás o desde un lado, el diseño da la vuelta para llegar ahí. Para que la vista se quede girada como está, abre los ajustes y en {{ui:workspace.appearance}} activa {{ui:workspace.viewCubeKeepsTurn}}: Superior e Inferior, y las teclas [[5]] y [[6]], miran entonces recto hacia abajo o hacia arriba y mantienen el giro, redondeado al cuarto de vuelta más cercano.
+
+Más información: [Aspecto: la vista](chapter:view-and-workplane#appearance-the-view)
+
 ## IA
 
 ### ¿Cuál es la forma más fácil de configurar una IA?

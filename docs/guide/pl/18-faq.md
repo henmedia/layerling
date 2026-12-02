@@ -100,6 +100,12 @@ W Chrome lub Edge otwórz ustawienia, w sekcji {{ui:workspace.controls}} kliknij
 
 Więcej: [Poruszanie się](chapter:view-and-workplane#moving-around)
 
+### Kliknięcie Góra na kostce widoku obraca cały mój projekt. Dlaczego?
+
+Góra zawsze obraca widok tak, żeby przód płyty był na dole. Jeśli wcześniej patrzyłeś z tyłu albo z boku, projekt obraca się, żeby tam dojść. Aby widok został obrócony tak, jak stoi, otwórz ustawienia i w sekcji {{ui:workspace.appearance}} włącz {{ui:workspace.viewCubeKeepsTurn}}: Góra i Dół oraz klawisze [[5]] i [[6]] patrzą wtedy prosto w dół lub w górę i zachowują obrót, zaokrąglony do najbliższej ćwiartki obrotu.
+
+Więcej: [Wygląd: widok](chapter:view-and-workplane#appearance-the-view)
+
 ## AI
 
 ### Jak najprościej skonfigurować AI?

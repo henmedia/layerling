@@ -100,6 +100,12 @@ layerling 是從瀏覽器安裝的：安裝後它有自己的圖示和視窗，�
 
 更多：[移動檢視](chapter:view-and-workplane#moving-around)
 
+### 點擊視圖立方體的頂面，整個設計都轉了一圈，為什麼？
+
+頂面總是把檢視轉到列印板正面朝下的方向。如果你之前是從後面或側面看的，設計就會為此轉過來。要讓檢視保持目前的旋轉，請開啟設定，在{{ui:workspace.appearance}}下開啟{{ui:workspace.viewCubeKeepsTurn}}：之後頂面和底面以及 [[5]] 和 [[6]] 鍵會正對下方或上方，並保留旋轉，取整到最近的四分之一圈。
+
+更多： [外觀：檢視](chapter:view-and-workplane#appearance-the-view)
+
 ## AI
 
 ### 設定 AI 最簡單的方法是什麼？

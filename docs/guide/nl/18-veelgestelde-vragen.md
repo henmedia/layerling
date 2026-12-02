@@ -100,6 +100,12 @@ Open in Chrome of Edge de instellingen, klik onder {{ui:workspace.controls}} op 
 
 Meer: [Rondkijken](chapter:weergave-en-werkvlak#rondkijken)
 
+### Een klik op Boven van de weergavekubus draait mijn hele ontwerp rond. Waarom?
+
+Boven draait de weergave altijd zo dat de voorkant van de plaat onderaan ligt. Keek je eerst van achteren of van opzij, dan zwaait het ontwerp daarvoor rond. Wil je de weergave gedraaid houden zoals ze staat, open dan de instellingen en zet onder {{ui:workspace.appearance}} {{ui:workspace.viewCubeKeepsTurn}} aan: Boven en Onder, en de toetsen [[5]] en [[6]], kijken dan recht omlaag of omhoog en houden de draaiing, afgerond op de dichtstbijzijnde kwartslag.
+
+Meer: [Weergave: het beeld](chapter:weergave-en-werkvlak#weergave-het-beeld)
+
 ## AI
 
 ### Wat is de makkelijkste manier om een AI in te stellen?

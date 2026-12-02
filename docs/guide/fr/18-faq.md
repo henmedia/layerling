@@ -100,6 +100,12 @@ Dans Chrome ou Edge, ouvrez les réglages, cliquez sous {{ui:workspace.controls}
 
 Pour en savoir plus : [Se déplacer](chapter:view-and-workplane#moving-around)
 
+### Un clic sur Haut du cube de vue fait tourner tout mon design. Pourquoi ?
+
+Haut tourne toujours la vue pour que l'avant du plateau soit en bas. Si vous regardiez de derrière ou de côté, le design pivote pour y arriver. Pour garder la vue tournée comme elle est, ouvrez les réglages et, sous {{ui:workspace.appearance}}, activez {{ui:workspace.viewCubeKeepsTurn}} : Haut et Bas, ainsi que les touches [[5]] et [[6]], regardent alors droit vers le bas ou vers le haut et gardent la rotation, arrondie au quart de tour le plus proche.
+
+Pour en savoir plus : [Apparence : la vue](chapter:view-and-workplane#appearance-the-view)
+
 ## IA
 
 ### Quelle est la façon la plus simple de mettre en place une IA ?

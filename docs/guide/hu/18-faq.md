@@ -100,6 +100,12 @@ Chrome-ban vagy Edge-ben nyisd meg a beállításokat, a(z) {{ui:workspace.contr
 
 Bővebben: [Mozgás a jelenetben](chapter:view-and-workplane#moving-around)
 
+### A nézetkocka Felül lapjára kattintva az egész tervem megfordul. Miért?
+
+A Felül mindig úgy fordítja a nézetet, hogy a tálca eleje legyen alul. Ha előtte hátulról vagy oldalról néztél, a terv ehhez körbefordul. Ha azt szeretnéd, hogy a nézet úgy maradjon elfordítva, ahogy áll, nyisd meg a beállításokat, és a(z) {{ui:workspace.appearance}} alatt kapcsold be: {{ui:workspace.viewCubeKeepsTurn}}. Ekkor a Felül és az Alul, valamint az [[5]] és [[6]] billentyű egyenesen lefelé vagy felfelé néz, és megtartja az elfordítást a legközelebbi negyed fordulatra kerekítve.
+
+Bővebben: [Megjelenés: a nézet](chapter:view-and-workplane#appearance-the-view)
+
 ## MI
 
 ### Hogyan állíthatok be egy MI-t a legegyszerűbben?

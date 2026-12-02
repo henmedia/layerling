@@ -100,6 +100,12 @@ In Chrome o Edge apri le impostazioni, fai clic sotto {{ui:workspace.controls}} 
 
 Per saperne di più: [Muoversi nella scena](chapter:view-and-workplane#moving-around)
 
+### Un clic su Alto del cubo di vista fa girare tutto il mio progetto. Perché?
+
+Alto gira sempre la vista in modo che il fronte del piatto stia in basso. Se prima guardavi da dietro o di lato, il progetto ruota per arrivarci. Per lasciare la vista ruotata com'è, apri le impostazioni e in {{ui:workspace.appearance}} attiva {{ui:workspace.viewCubeKeepsTurn}}: Alto e Basso, e i tasti [[5]] e [[6]], guardano allora dritto in basso o in alto e mantengono la rotazione, arrotondata al quarto di giro più vicino.
+
+Per saperne di più: [Aspetto: vista](chapter:view-and-workplane#appearance-the-view)
+
 ## IA
 
 ### Qual è il modo più semplice per configurare un’IA?
