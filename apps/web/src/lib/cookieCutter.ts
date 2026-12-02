@@ -618,13 +618,19 @@ export function cookieCutterFillets(runtime: ManifoldToplevel, profiles: ReturnT
     const bars = regionOf(runtime, profiles.bridges, keep);
     const support = profiles.plate ? silhouette : bars ? keep(bars.intersect(silhouette)) : null;
     const supportHeight = profiles.plate ? options.plate : options.bridgeHeight;
-    const steps = Math.max(2, Math.min(20, Math.round(size / FILLET_STEP)));
-    const rise = size / steps;
+    // On the bridges or the plate a fillet ends where its wall ends: these stand higher than the rim, and the inner walls
+    // may be lower by the imprint, so a fillet as high as the one on the rim rose above the cutting edge or the pressing
+    // wall. Each is never larger than the one on the rim, so a cutter with room for it is built as before.
+    const outerRoom = Math.min(size, options.height - supportHeight);
+    const innerRoom = Math.min(size, options.height - options.imprint - supportHeight);
     const pieces: Array<ReturnType<ManifoldToplevel["Manifold"]["cube"]>> = [];
     // Each step is set in by one step more, so the steps stay under the 45° slope.
-    const layers = (base: typeof walls, clip: typeof walls, bottom: number) => {
+    const layers = (base: typeof walls, clip: typeof walls, bottom: number, tall: number) => {
+      if (!(tall > 1e-6)) return;
+      const steps = Math.max(2, Math.min(20, Math.round(tall / FILLET_STEP)));
+      const rise = tall / steps;
       for (let step = 0; step < steps; step += 1) {
-        const reach = size * (1 - (step + 1) / steps);
+        const reach = tall * (1 - (step + 1) / steps);
         if (reach <= 1e-6) break;
         const ring = keep(keep(keep(base.offset(reach, "Round", 2, 48)).subtract(base)).intersect(clip));
         if (ring.area() <= 1e-9) continue;
@@ -633,9 +639,17 @@ export function cookieCutterFillets(runtime: ManifoldToplevel, profiles: ReturnT
     };
     // Outside the outer wall, on the rim.
     const outside = keep(keep(silhouette.offset(options.wall + options.rim, "Round", 2, 48)).subtract(silhouette));
-    layers(outerWall, outside, options.rimHeight);
-    // Inside, on the bridges or the plate, along every wall they hold.
-    if (support && (innerWalls || profiles.plate)) layers(walls, support, supportHeight);
+    layers(outerWall, outside, options.rimHeight, size);
+    // Inside, on the bridges or the plate, along every wall they hold: all walls at once where one size fits both, else
+    // the outer wall's higher fillet beside the inner walls, not over their lower top.
+    if (support && (innerWalls || profiles.plate)) {
+      if (!innerWalls || Math.abs(outerRoom - innerRoom) <= 1e-9) {
+        layers(walls, support, supportHeight, outerRoom);
+      } else {
+        layers(outerWall, keep(support.subtract(innerWalls)), supportHeight, outerRoom);
+        layers(innerWalls, support, supportHeight, innerRoom);
+      }
+    }
     if (!pieces.length) return null;
     const mesh = keep(runtime.Manifold.union(pieces)).getMesh();
     const count = mesh.vertProperties.length / mesh.numProp;

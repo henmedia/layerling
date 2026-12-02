@@ -709,17 +709,21 @@ export function defaultThreadChamfer(pitch: number, profile: ThreadProfile = DEF
   return pitch;
 }
 
-export function threadChamferLimits(settings: Pick<ThreadSettings, "role" | "diameter" | "pitch">) {
+export function threadChamferLimits(settings: Pick<ThreadSettings, "role" | "diameter" | "pitch"> & { clearance?: number }) {
   if (settings.role === "nut") {
     const spec = threadSizeSpec(settings.diameter, settings.pitch);
     // Die Ansenkung darf die Schluesselflaeche nicht durchbrechen.
-    const room = Math.max(0, spec.acrossFlats / 2 - settings.diameter / 2) * 0.7;
-    return { min: 0, max: Math.max(0.05, Math.min(settings.pitch * 3, room)) };
+    const radialRoom = Math.max(0, spec.acrossFlats / 2 - settings.diameter / 2);
+    const room = radialRoom * 0.7;
+    // The play widens the bore, and the mouth with it: past the flats less 0.05 mm the nut's end face turned over. The
+    // 70 % above leave room for a play up to 0.6 times the room, so a nut as it was stored keeps its chamfer.
+    const pastPlay = Math.max(0, radialRoom - (settings.clearance ?? 0) / 2 - 0.05);
+    return { min: 0, max: Math.min(Math.max(0.05, Math.min(settings.pitch * 3, room)), pastPlay) };
   }
   return { min: 0, max: Math.max(0.05, Math.min(settings.pitch * 3, settings.diameter / 3)) };
 }
 
-export function normalizeThreadChamfer(value: number | undefined, settings: Pick<ThreadSettings, "role" | "diameter" | "pitch" | "profile">) {
+export function normalizeThreadChamfer(value: number | undefined, settings: Pick<ThreadSettings, "role" | "diameter" | "pitch" | "profile"> & { clearance?: number }) {
   const limits = threadChamferLimits(settings);
   return clamp(finite(value, defaultThreadChamfer(settings.pitch, settings.profile, settings.role)), limits.min, limits.max);
 }
@@ -806,20 +810,22 @@ export function threadSettings(shape: ThreadShapeFields): ThreadSettings {
     pitch: normalizeThreadPitch(shape.threadPitch, diameter),
   };
   const profile = normalizeThreadProfile(shape.threadProfile);
+  const clearance = normalizeThreadClearance(shape.threadClearance);
   const headHeight = normalizeThreadHeadHeight(shape.threadHeadHeight, head);
-  const chamferShape = { role: head.role, diameter: head.diameter, pitch: head.pitch, profile };
+  // A nut's chamfers, collar and outer chamfer are bounded by its bore as it is cut, play included.
+  const chamferShape = { role: head.role, diameter: head.diameter, pitch: head.pitch, profile, clearance };
   const chamfer = normalizeThreadChamfer(shape.threadChamfer, chamferShape);
   // Without a value of its own the bottom end has what the top has, as it always did.
   const chamferLow = normalizeThreadChamfer(shape.threadChamferBottom ?? shape.threadChamfer, chamferShape);
   const drive = threadDriveSettings(shape, { ...head, headHeight });
-  const collar = threadCollarSettings(shape, { ...head, headHeight, headDiameter: drive.headDiameter });
+  const collar = threadCollarSettings(shape, { ...head, headHeight, headDiameter: drive.headDiameter, clearance, chamfer });
   return {
     ...head,
     hand: normalizeThreadHand(shape.threadHand),
     profile,
     taper: shape.threadTaper === true,
     starts: normalizeThreadStarts(shape.threadStarts, head.diameter, head.pitch, shape.threadTaper === true),
-    clearance: normalizeThreadClearance(shape.threadClearance),
+    clearance,
     boltClearance: normalizeThreadBoltClearance(shape.threadBoltClearance),
     axialClearance: normalizeThreadAxialClearance(shape.threadAxialClearance, head.pitch),
     depth: normalizeThreadDepth(shape.threadDepth, head.pitch, head.diameter, shape.threadFlankAngle ?? DEFAULT_THREAD_FLANK_ANGLE),
@@ -830,7 +836,7 @@ export function threadSettings(shape: ThreadShapeFields): ThreadSettings {
     chamferLow,
     // Die Aussenfase kennt ihre Grenze erst, wenn Kopfhoehe und Ansenkung
     // feststehen - bei der Mutter frisst die Ansenkung von innen mit.
-    headChamfer: normalizeThreadHeadChamfer(shape.threadHeadChamfer, { ...head, headHeight, ...drive, chamfer, chamferLow, profile, ...collar }),
+    headChamfer: normalizeThreadHeadChamfer(shape.threadHeadChamfer, { ...head, headHeight, ...drive, clearance, chamfer, chamferLow, profile, ...collar }),
     ...drive,
     ...collar,
   };
@@ -989,24 +995,34 @@ export function normalizeThreadCollarHeight(value: number | undefined, settings:
  * Wider than the thread by 0.4 mm, and 0.4 mm narrower than the head where it is narrowest. A nut's collar is
  * walled round the thread's crests and the bore's chamfer, so it is at least 1.3 times the thread plus 0.4 mm.
  */
-export function threadCollarDiameterLimits(settings: HeadSizeShape & { headDiameter: number }) {
-  const min = settings.role === "nut" ? settings.diameter * 1.3 + 0.4 : settings.diameter + 0.4;
-  return { min, max: Math.max(min, headInscribedRadius(settings) * 2 - 0.4) };
+type CollarShape = HeadSizeShape & { headDiameter: number; clearance?: number; chamfer?: number };
+
+export function threadCollarDiameterLimits(settings: CollarShape) {
+  const widest = headInscribedRadius(settings) * 2;
+  if (settings.role === "nut") {
+    // The collar's top face runs from the bore's mouth outwards: the mouth is the thread, its play and the top chamfer on
+    // both sides. A collar narrower than that turned the face over; it stays 0.1 mm wider, as far as the nut's face reaches.
+    const mouth = settings.diameter + (settings.clearance ?? 0) + 2 * (settings.chamfer ?? 0);
+    const min = Math.max(settings.diameter * 1.3 + 0.4, Math.min(widest, mouth + 0.1));
+    return { min, max: Math.max(min, widest - 0.4) };
+  }
+  const min = settings.diameter + 0.4;
+  return { min, max: Math.max(min, widest - 0.4) };
 }
 
 /** Twice the thread, as a spacer under a star knob or a shoulder under a head would be. */
-export function defaultThreadCollarDiameter(settings: HeadSizeShape & { headDiameter: number }) {
+export function defaultThreadCollarDiameter(settings: CollarShape) {
   const limits = threadCollarDiameterLimits(settings);
   return clamp(settings.diameter * 2, limits.min, limits.max);
 }
 
-export function normalizeThreadCollarDiameter(value: number | undefined, settings: HeadSizeShape & { headDiameter: number }) {
+export function normalizeThreadCollarDiameter(value: number | undefined, settings: CollarShape) {
   const limits = threadCollarDiameterLimits(settings);
   return clamp(finite(value, defaultThreadCollarDiameter(settings)), limits.min, limits.max);
 }
 
 /** The collar (#1152), after the head's width, which bounds it: its height and diameter. */
-export function threadCollarSettings(shape: Pick<ThreadShapeFields, "threadCollarHeight" | "threadCollarDiameter">, head: HeadSizeShape & { headDiameter: number }) {
+export function threadCollarSettings(shape: Pick<ThreadShapeFields, "threadCollarHeight" | "threadCollarDiameter">, head: CollarShape) {
   return {
     collarHeight: normalizeThreadCollarHeight(shape.threadCollarHeight, head),
     collarDiameter: normalizeThreadCollarDiameter(shape.threadCollarDiameter, head),
@@ -1014,7 +1030,7 @@ export function threadCollarSettings(shape: Pick<ThreadShapeFields, "threadColla
 }
 
 /** The collar fields to store, as the drive's: a diameter set back to the standard measure stays unset and follows the size. */
-export function threadCollarFields(shape: Pick<ThreadShapeFields, "threadCollarHeight" | "threadCollarDiameter">, head: HeadSizeShape & { headDiameter: number }) {
+export function threadCollarFields(shape: Pick<ThreadShapeFields, "threadCollarHeight" | "threadCollarDiameter">, head: CollarShape) {
   const resolved = threadCollarSettings(shape, head);
   const standard = defaultThreadCollarDiameter(head);
   return {
@@ -1275,7 +1291,7 @@ function circleThrough(a: DrivePoint, b: DrivePoint, c: DrivePoint) {
 }
 
 type HeadChamferShape = Pick<ThreadSettings, "role" | "head" | "diameter" | "pitch" | "headHeight" | "profile">
-  & { chamfer?: number; chamferLow?: number; headDiameter?: number; drive?: ThreadDrive; driveSize?: number; collarHeight?: number; collarDiameter?: number };
+  & { clearance?: number; chamfer?: number; chamferLow?: number; headDiameter?: number; drive?: ThreadDrive; driveSize?: number; collarHeight?: number; collarDiameter?: number };
 
 /**
  * Der Kopf steht auf seinem freien Ende. `inscribed` ist der kleinste Radius
@@ -1335,7 +1351,10 @@ export function threadHeadChamferLimits(settings: HeadChamferShape) {
       (settings.collarHeight ?? 0) > 0 ? (settings.collarDiameter ?? 0) / 2 : 0,
     )
     : Math.max(driveCorner, settings.diameter / 2, (settings.collarHeight ?? 0) > 0 ? (settings.collarDiameter ?? 0) / 2 : 0);
-  const roomToBore = Math.max(0, inscribed - innen - 0.2);
+  // A nut's bore is wider by its play. The 0.2 mm kept from the mouth cover a play up to 0.4 mm, as they always did;
+  // above that the face between the two chamfers turned over, so the rest then grows with the play.
+  const play = settings.role === "nut" ? settings.clearance ?? 0 : 0;
+  const roomToBore = Math.max(0, inscribed - innen - Math.max(0.2, Math.min(play - 0.2, play / 2 + 0.05)));
   const roomToHeight = Math.max(0, chamferRimHeight(settings) * 0.35 - (circumscribed - inscribed));
   return { min: 0, max: Math.max(0, Math.min(inscribed * 0.4, roomToBore, roomToHeight)) };
 }
@@ -1376,10 +1395,25 @@ export function threadNaturalFootprint(settings: ThreadSettings) {
     return { width: diameter, depth: diameter };
   }
   // Beim Gewindeloch weitet die Fase das Schneidwerkzeug am Mund auf; der
-  // Rahmen muss diese Ansenkung mitzaehlen, sonst steht er im Koerper.
-  const flare = settings.role === "bore" ? settings.chamfer * 2 : 0;
+  // Rahmen muss diese Ansenkung mitzaehlen, sonst steht er im Koerper. The wider of the two mouths counts.
+  const flare = settings.role === "bore" ? Math.max(settings.chamfer, settings.chamferLow) * 2 : 0;
   const diameter = settings.diameter + allowance * 2 + flare;
   return { width: diameter, depth: diameter };
+}
+
+/**
+ * Until round 15 a tapped hole's frame counted its top chamfer only. A hole stored with a wider bottom chamfer still has
+ * that narrower frame: taken as a pull at its handles it would shrink the thread, so it counts as the natural frame and
+ * is written anew at the next change.
+ */
+function storedFootprintFactors(shape: { width?: number; depth?: number }, settings: ThreadSettings, natural: { width: number; depth: number }) {
+  const factor = (value: number | undefined, measure: number) => Number.isFinite(value) && (value as number) > 0 ? (value as number) / measure : 1;
+  if (settings.role === "bore" && settings.chamferLow > settings.chamfer) {
+    const former = natural.width - (settings.chamferLow - settings.chamfer) * 2;
+    const stored = (value: number | undefined) => value === undefined || Math.abs(value - former) < 1e-6;
+    if (stored(shape.width) && stored(shape.depth)) return { width: 1, depth: 1 };
+  }
+  return { width: factor(shape.width, natural.width), depth: factor(shape.depth, natural.depth) };
 }
 
 /**
@@ -1855,8 +1889,7 @@ export type ThreadFootprintPatch = ThreadShapeFields & { width: number; depth: n
 export function threadFootprintPatch(shape: ThreadShapeFields & { width?: number; depth?: number }): ThreadFootprintPatch {
   const settings = threadSettings(shape);
   const natural = threadNaturalFootprint(settings);
-  const widthFactor = Number.isFinite(shape.width) && (shape.width as number) > 0 ? (shape.width as number) / natural.width : 1;
-  const depthFactor = Number.isFinite(shape.depth) && (shape.depth as number) > 0 ? (shape.depth as number) / natural.depth : 1;
+  const { width: widthFactor, depth: depthFactor } = storedFootprintFactors(shape, settings, natural);
   const drift = Math.max(Math.abs(widthFactor - 1), Math.abs(depthFactor - 1));
   const scaled = drift < 1e-6 ? settings : (() => {
     const factor = Math.max(0.01, (widthFactor + depthFactor) / 2);
@@ -1864,8 +1897,9 @@ export function threadFootprintPatch(shape: ThreadShapeFields & { width?: number
     const pitch = normalizeThreadPitch(settings.pitch * factor, diameter);
     const head: HeadShape = { role: settings.role, head: settings.head, diameter, pitch };
     const headHeight = normalizeThreadHeadHeight(settings.headHeight * factor, head);
-    const chamfer = normalizeThreadChamfer(settings.chamfer * factor, { role: head.role, diameter: head.diameter, pitch: head.pitch, profile: settings.profile });
-    const chamferLow = normalizeThreadChamfer(settings.chamferLow * factor, { role: head.role, diameter: head.diameter, pitch: head.pitch, profile: settings.profile });
+    const chamferShape = { role: head.role, diameter: head.diameter, pitch: head.pitch, profile: settings.profile, clearance: settings.clearance };
+    const chamfer = normalizeThreadChamfer(settings.chamfer * factor, chamferShape);
+    const chamferLow = normalizeThreadChamfer(settings.chamferLow * factor, chamferShape);
     const drive = threadDriveSettings({
       threadHeadDiameter: settings.headDiameter * factor,
       threadDrive: settings.drive,
@@ -1875,7 +1909,7 @@ export function threadFootprintPatch(shape: ThreadShapeFields & { width?: number
     const collar = threadCollarSettings({
       threadCollarHeight: settings.collarHeight * factor,
       threadCollarDiameter: settings.collarDiameter * factor,
-    }, { ...head, headHeight, headDiameter: drive.headDiameter });
+    }, { ...head, headHeight, headDiameter: drive.headDiameter, clearance: settings.clearance, chamfer });
     return {
       ...settings,
       diameter,
@@ -1886,7 +1920,7 @@ export function threadFootprintPatch(shape: ThreadShapeFields & { width?: number
       headHeight,
       chamfer,
       chamferLow,
-      headChamfer: normalizeThreadHeadChamfer(settings.headChamfer * factor, { ...head, headHeight, ...drive, chamfer, chamferLow, profile: settings.profile, ...collar }),
+      headChamfer: normalizeThreadHeadChamfer(settings.headChamfer * factor, { ...head, headHeight, ...drive, clearance: settings.clearance, chamfer, chamferLow, profile: settings.profile, ...collar }),
       ...drive,
       ...collar,
     };
@@ -1997,6 +2031,9 @@ export function threadBuildPlan(options: ThreadGeometryOptions) {
   const socketDepth = settings.role === "screw" && settings.drive !== "none" ? Math.min(settings.driveDepth, headHeight * 0.9) : 0;
   const driveOutline = socketDepth > 0.05 ? threadDriveOutline(settings.drive, settings.driveSize) : null;
   const natural = threadNaturalFootprint(settings);
+  const stored = storedFootprintFactors(options, settings, natural);
+  // A hole with the frame it was stored with (see storedFootprintFactors) is as wide as its measures say.
+  const storedFrame = stored.width === 1 && stored.depth === 1 && Math.abs(options.width - natural.width) > 1e-6;
   return {
     tiers: threadOutlineTiers(settings, bodyHeight, headHeight, { radius: collarRadius, height: collarHeight }),
     settings,
@@ -2029,8 +2066,8 @@ export function threadBuildPlan(options: ThreadGeometryOptions) {
     socketDepth,
     hasSocket: driveOutline !== null,
     driveOutline,
-    scaleX: Math.max(0.01, options.width) / Math.max(Number.EPSILON, natural.width),
-    scaleZ: Math.max(0.01, options.depth) / Math.max(Number.EPSILON, natural.depth),
+    scaleX: storedFrame ? 1 : Math.max(0.01, options.width) / Math.max(Number.EPSILON, natural.width),
+    scaleZ: storedFrame ? 1 : Math.max(0.01, options.depth) / Math.max(Number.EPSILON, natural.depth),
   };
 }
 
@@ -2055,8 +2092,8 @@ export function createThreadGeometry(options: ThreadGeometryOptions) {
       ? (y: number, radius: number) => {
         const fromBottom = lowBroken ? majorLow + chamferLow - (y - shaftBottom) : -Infinity;
         const fromTop = topBroken ? majorTop + chamfer - (height - y) : -Infinity;
-        // Below the core the cone cuts nothing: the larger radius is the wall's own.
-        return Math.max(radius + shift(y), fromBottom, fromTop);
+        // Below the core the cone cuts nothing: the larger radius is the wall's own, which a long taper never takes past the axis.
+        return Math.max(0.02, radius + shift(y), fromBottom, fromTop);
       }
       : (y: number, radius: number) => {
         const fromBottom = lowBroken ? majorLow - chamferLow + (y - shaftBottom) : Infinity;

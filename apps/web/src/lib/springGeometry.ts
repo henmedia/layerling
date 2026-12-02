@@ -52,10 +52,22 @@ export function normalizeSpringHand(value?: string): ThreadHand {
   return value === "left" ? "left" : DEFAULT_SPRING_HAND;
 }
 
-/** Die Drahtstaerke passt in den Durchmesser und laesst noch eine Mitte frei. */
+/**
+ * In einer sehr kleinen Feder ist der Draht hoechstens dieser Anteil des kleineren Masses: knapp unter der Haelfte,
+ * damit in der Mitte ein Loch bleibt und eine Windung mit Spalt (`MIN_PITCH_FACTOR`) in die Hoehe passt.
+ */
+const SMALL_SPRING_WIRE_SHARE = 0.48;
+
+/**
+ * Die Drahtstaerke passt in den Durchmesser und laesst noch eine Mitte frei. Unter 0,625 mm ist auch der duennste
+ * Draht (`MIN_SPRING_WIRE`) zu dick: er fuellte die Mitte (bis 0,6 mm Durchmesser war der Halbmesser der Wendel nicht
+ * groesser als der des Drahts, den exakten Koerper gab es dann nicht) und war hoeher als eine flache Feder selbst.
+ * Dort gilt deshalb der Anteil am kleineren Mass, und die untere Grenze geht mit hinunter.
+ */
 export function springWireLimits(diameter: number, height: number) {
   const across = Math.max(0.2, Math.min(diameter, height));
-  return { min: MIN_SPRING_WIRE, max: Math.max(MIN_SPRING_WIRE, across * 0.4) };
+  const max = Math.max(Math.min(MIN_SPRING_WIRE, across * SMALL_SPRING_WIRE_SHARE), across * 0.4);
+  return { min: Math.min(MIN_SPRING_WIRE, max), max };
 }
 
 export function normalizeSpringWire(value: number | undefined, diameter: number, height: number) {

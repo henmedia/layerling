@@ -249,7 +249,8 @@ function reconstructPrimitiveSolid(cad: OcctKernel, primitive: CadModifierPrimit
     const baseRadius = primitive.baseRadius;
     const topRadius = primitive.topRadius;
     const height = primitive.height;
-    if (![baseRadius, topRadius, height].every(Number.isFinite) || baseRadius <= 0 || topRadius < 0 || height <= 0) {
+    // Either end may be a point (a cone on its tip has a base radius of 0), not both.
+    if (![baseRadius, topRadius, height].every(Number.isFinite) || baseRadius < 0 || topRadius < 0 || !(baseRadius > 0 || topRadius > 0) || height <= 0) {
       throw new Error("The selected primitive has invalid dimensions");
     }
     // The kernel refuses a cone of two equal radii: that one is a cylinder, standing the same way on the same base.
@@ -1662,7 +1663,7 @@ self.onmessage = async (event: MessageEvent<CadModifierWorkerRequest>) => {
     });
     return;
   }
-  const kernelRefused = request.type === "preview" && (rawMessage.includes("WebAssembly.Exception") || rawMessage.includes("fillet:") || rawMessage.includes("chamfer:") || rawMessage.includes("chamferDistAngle:"));
+  const kernelRefused = request.type === "preview" && (rawMessage.includes("WebAssembly.Exception") || rawMessage.includes("fillet:") || rawMessage.includes("filletVariable:") || rawMessage.includes("chamfer:") || rawMessage.includes("chamferDistAngle:"));
   const message = kernelRefused
     ? request.kind === "deleteFace"
       ? DELETE_FACES_UNCHANGED_MESSAGE
@@ -1677,7 +1678,8 @@ self.onmessage = async (event: MessageEvent<CadModifierWorkerRequest>) => {
     post({ type: "error", requestId: request.requestId, message: rawMessage, failedEdgeIds: error.failedEdgeIds, tightestBend: error.tightestBend });
     return;
   }
-  const failedEdgeIds = kernelRefused && error instanceof EdgeTreatmentError ? error.failedEdgeIds : undefined;
+  // A scoop keeps the kernel's own words, which the panel translates, and marks the edges that refuse alone as well.
+  const failedEdgeIds = (kernelRefused || rawMessage.includes("filletConcave:")) && error instanceof EdgeTreatmentError ? error.failedEdgeIds : undefined;
   post({ type: "error", requestId: request.requestId, message, ...(failedEdgeIds ? { failedEdgeIds } : {}) });
 };
 

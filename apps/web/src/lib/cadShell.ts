@@ -351,24 +351,35 @@ function shellBody(cad: OcctKernel, solid: ShapeHandle, thickness: number, openi
 }
 
 /**
- * A face for the wire moved by `distance` outward (negative: inward), checked by its area; null when the kernel
+ * The faces for the wire moved by `distance` outward (negative: inward), checked by their area; null when the kernel
  * cannot. Which way a wire moves depends on how it runs, so the way whose area changes as it should is the one. The
  * moved outline must lie where it should, too: a wire of many small arcs (an STL rebuilt with arcs) came back with
  * arcs of no length in it, its face was "valid" and still bigger than its own area, and every cut with it failed.
+ *
+ * An outline with a neck thinner than twice the distance comes back moved inward as several wires, one for each
+ * room the neck parts: a face each. Moved outward, a slot that closes leaves a wire around what it shut in; that
+ * one is a hole in the one face.
  */
-function movedOutlineFace(cad: OcctKernel, wire: ShapeHandle, distance: number, joinTypes: Array<JoinType.Arc | JoinType.Intersection>, keep: (handle: ShapeHandle) => ShapeHandle) {
+function movedOutlineFaces(cad: OcctKernel, wire: ShapeHandle, distance: number, joinTypes: Array<JoinType.Arc | JoinType.Intersection>, keep: (handle: ShapeHandle) => ShapeHandle) {
   const original = keep(cad.makeFace(wire));
   const base = cad.getSurfaceArea(original);
   for (const joinType of joinTypes) {
     for (const sign of [1, -1]) {
       try {
-        const face = keep(cad.makeFace(keep(cad.offsetWire2D(wire, sign * distance, joinType))));
-        const area = cad.getSurfaceArea(face);
+        const offset = keep(cad.offsetWire2D(wire, sign * distance, joinType));
+        const pieces = cad.isWire(offset) ? [offset] : cad.getSubShapes(offset, "wire").map(keep);
+        if (pieces.length === 0) continue;
+        let faces = pieces.map((piece) => keep(cad.makeFace(piece)));
+        if (distance > 0 && faces.length > 1) {
+          const bySize = faces.map((face) => ({ face, area: cad.getSurfaceArea(face) })).sort((a, b) => b.area - a.area);
+          faces = [bySize.slice(1).reduce((whole, inner) => keep(cad.cut(whole, inner.face)), bySize[0].face)];
+        }
+        const area = faces.reduce((sum, face) => sum + cad.getSurfaceArea(face), 0);
         if (!(area > 1e-9 && (distance > 0 ? area > base + 1e-9 : area < base - 1e-9))) continue;
-        // Moved inward, the face lies within the outline; moved outward, the outline lies within it.
-        const shared = cad.getSurfaceArea(keep(cad.common(original, face)));
+        // Moved inward, every face lies within the outline; moved outward, the outline lies within the face.
+        const shared = faces.reduce((sum, face) => sum + cad.getSurfaceArea(keep(cad.common(original, face))), 0);
         const expected = distance > 0 ? base : area;
-        if (Math.abs(shared - expected) <= Math.max(1e-6, expected * 1e-4)) return face;
+        if (Math.abs(shared - expected) <= Math.max(1e-6, expected * 1e-4)) return faces;
       } catch (error) {
         if (mustSurface(error)) throw error;
         // The other way round, or nothing.
@@ -598,14 +609,16 @@ function hollowedThroughOutline(
   const build = (asPolygon: boolean) => {
     const wireOf = (wire: ShapeHandle) => (asPolygon ? polygonOf(wire) : wire);
     const outer = wireOf(outlines[0].wire);
-    const inside = outer ? movedOutlineFace(cad, outer, -thickness, joinTypes, keep) : null;
+    const inside = outer ? movedOutlineFaces(cad, outer, -thickness, joinTypes, keep) : null;
     if (!inside) return null;
-    let cavity = pushedUp(inside);
+    // One cavity for each room a neck thinner than two walls parts the outline into.
+    let cavities = inside.map(pushedUp);
     for (const { wire } of outlines.slice(1)) {
       const hole = wireOf(wire);
-      const around = hole ? movedOutlineFace(cad, hole, thickness, joinTypes, keep) : null;
+      const around = hole ? movedOutlineFaces(cad, hole, thickness, joinTypes, keep) : null;
       if (!around) return null;
-      cavity = keep(cad.cut(cavity, pushedUp(around)));
+      const blocks = around.map(pushedUp);
+      cavities = cavities.map((cavity) => blocks.reduce((rest, block) => keep(cad.cut(rest, block)), cavity));
     }
     // The prism to cut from: the body itself, then its bottom face (or its outline as straight pieces, with the
     // holes taken out) pushed up again, built the same way as the cavity.
@@ -617,7 +630,7 @@ function hollowedThroughOutline(
     const prisms = asPolygon ? (rebuildPrism ? rebuilt : [solid]) : [solid, ...rebuilt];
     for (const prism of prisms) {
       // The cut comes back as a compound around the one solid; the hollowed body is that solid.
-      const solids = cad.getSubShapes(keep(cad.cut(prism, cavity)), "solid");
+      const solids = cad.getSubShapes(cavities.reduce((body, cavity) => keep(cad.cut(body, cavity)), prism), "solid");
       made.push(...solids);
       if (solids.length !== 1) continue;
       const volume = shapeIsValid(cad, solids[0]) ? cad.getVolume(solids[0]) : 0;

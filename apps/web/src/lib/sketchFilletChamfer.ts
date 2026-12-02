@@ -60,6 +60,17 @@ export function getCornerGeometryInfo(profile: SketchProfile, pointId: string): 
   return { point, seg1, seg2, p1, p2, v1, v2, len1, len2, angleRad };
 }
 
+/**
+ * Whether the new side between the two cut-back sides has to run from the second to the first. A point has one
+ * handle for the curve that starts at it and one for the curve that ends there, so the new side goes on in the
+ * direction the outline runs: where the first side starts at the corner and the second ends there (the first point
+ * of a closed outline), a side laid from the first to the second would start where the first side starts, and take
+ * the handle that side needs once it is bent.
+ */
+function runsAgainstTheSides(seg1: SketchSegment, seg2: SketchSegment, pointId: string) {
+  return seg1.startId === pointId && seg2.endId === pointId;
+}
+
 export function canApplySketchCornerTreatment(profile: SketchProfile, pointId: string): boolean {
   return getCornerGeometryInfo(profile, pointId) !== null;
 }
@@ -99,10 +110,11 @@ export function applySketchChamfer(
   };
 
   const newSegmentId = createId("sketch-segment");
+  const reverse = runsAgainstTheSides(seg1, seg2, pointId);
   const newSegment: SketchSegment = {
     id: newSegmentId,
-    startId: idA,
-    endId: idB,
+    startId: reverse ? idB : idA,
+    endId: reverse ? idA : idB,
     kind: "line",
   };
 
@@ -181,12 +193,14 @@ export function applySketchFillet(
   // Handle at B points towards corner P (direction -v2)
   const handleB = { x: posB.x - k * v2.x, z: posB.z - k * v2.z };
 
+  // The same curve either way round: laid from B to A it reads B's out handle and A's in handle.
+  const reverse = runsAgainstTheSides(seg1, seg2, pointId);
   const ptA: SketchPoint = {
     id: idA,
     x: posA.x,
     z: posA.z,
     mode: "split",
-    handleOut: handleA,
+    ...(reverse ? { handleIn: handleA } : { handleOut: handleA }),
   };
 
   const ptB: SketchPoint = {
@@ -194,14 +208,14 @@ export function applySketchFillet(
     x: posB.x,
     z: posB.z,
     mode: "split",
-    handleIn: handleB,
+    ...(reverse ? { handleOut: handleB } : { handleIn: handleB }),
   };
 
   const newSegmentId = createId("sketch-segment");
   const newSegment: SketchSegment = {
     id: newSegmentId,
-    startId: idA,
-    endId: idB,
+    startId: reverse ? idB : idA,
+    endId: reverse ? idA : idB,
     kind: "bezier",
   };
 

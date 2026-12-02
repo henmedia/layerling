@@ -93,10 +93,58 @@ export function arcBezierPoints(arc: SketchArcGeometry): Array<SketchXZ & { hand
 /** An end of the arc: a spot on the plane, or an existing point it starts or ends on. */
 export type SketchArcEnd = SketchXZ & { pointId?: string };
 
+type HandleSlot = "handleIn" | "handleOut";
+const curved = (segment: SketchSegment) => segment.kind !== "line";
+/** The curves that bend by this handle of the point: one that starts there by its out handle, one that ends there by its in handle. */
+const curvesBy = (profile: SketchProfile, pointId: string, slot: HandleSlot) =>
+  profile.segments.filter((segment) => curved(segment) && (slot === "handleOut" ? segment.startId : segment.endId) === pointId);
+
+/**
+ * The profile with the one curve that bends by this handle of the point turned round, so the handle is free: the
+ * curve keeps its shape, and at each of its ends its handle moves to the other slot. Null where that slot is taken
+ * by another curve, or an end is locked.
+ */
+function withSlotFreed(profile: SketchProfile, pointId: string, slot: HandleSlot): SketchProfile | null {
+  const blocking = curvesBy(profile, pointId, slot);
+  if (blocking.length !== 1) return null;
+  const side = blocking[0];
+  const other: HandleSlot = slot === "handleOut" ? "handleIn" : "handleOut";
+  const farId = slot === "handleOut" ? side.endId : side.startId;
+  if (farId === pointId) return null;
+  const near = profile.points.find((point) => point.id === pointId);
+  const far = profile.points.find((point) => point.id === farId);
+  if (!near || !far || near.locked || far.locked) return null;
+  // Turned round, the curve reads the other handle at each end: here `other`, at its far end `slot`.
+  if (curvesBy(profile, pointId, other).length || curvesBy(profile, farId, slot).length || curvesBy(profile, farId, other).length !== 1) return null;
+  const moved = (point: SketchPoint, from: HandleSlot, to: HandleSlot): SketchPoint => {
+    const { [from]: handle, [to]: _stale, ...rest } = point;
+    return { ...rest, ...(handle ? { [to]: handle } : {}) };
+  };
+  return {
+    ...profile,
+    points: profile.points.map((point) => (point.id === pointId ? moved(point, slot, other) : point.id === farId ? moved(point, other, slot) : point)),
+    segments: profile.segments.map((segment) => (segment.id === side.id ? { ...segment, startId: segment.endId, endId: segment.startId } : segment)),
+  };
+}
+
+/** Whether the point's two handles run on in one line through it, as a smooth point's do. */
+function handlesRunOn(point: SketchPoint) {
+  if (!point.handleIn || !point.handleOut) return true;
+  const ax = point.handleIn.x - point.x;
+  const az = point.handleIn.z - point.z;
+  const bx = point.handleOut.x - point.x;
+  const bz = point.handleOut.z - point.z;
+  const lengths = Math.hypot(ax, az) * Math.hypot(bx, bz);
+  return lengths > 1e-18 && (ax * bx + az * bz) / lengths < -1 + 1e-4;
+}
+
 /**
  * The profile with the arc added. An end that lands on an existing point joins it, so an outline
  * can be closed with an arc. The chain is laid in the direction that leaves the handles other sides
- * already use at those points alone. `construction` makes the arc a construction line.
+ * already use at those points alone; where neither direction does, a curve that is in the way is
+ * turned round if its ends allow it. An end whose handle cannot be had - three curves would meet in
+ * the point - gets a point of its own at the same place, so no curve that is there is bent.
+ * `construction` makes the arc a construction line.
  */
 export function sketchProfileWithArc(
   profile: SketchProfile,
@@ -111,24 +159,44 @@ export function sketchProfileWithArc(
   const endPoint = end.pointId ? profile.points.find((point) => point.id === end.pointId) : undefined;
   if (startPoint && endPoint && startPoint.id === endPoint.id) return null;
 
-  const curved = (segment: SketchSegment) => segment.kind !== "line";
-  const handleOutFree = (point?: SketchPoint) => !point || !profile.segments.some((segment) => segment.startId === point.id && curved(segment));
-  const handleInFree = (point?: SketchPoint) => !point || !profile.segments.some((segment) => segment.endId === point.id && curved(segment));
-  const forward = handleOutFree(startPoint) && handleInFree(endPoint);
-  const backward = handleOutFree(endPoint) && handleInFree(startPoint);
-  const reverse = !forward && backward;
+  const free = (within: SketchProfile, point: SketchPoint | undefined, slot: HandleSlot) => !point || curvesBy(within, point.id, slot).length === 0;
+  // Laid from `first` to `last`, the chain bends by the out handle of its first point and the in handle of its last.
+  const layings = [
+    { reverse: false, first: startPoint, last: endPoint },
+    { reverse: true, first: endPoint, last: startPoint },
+  ];
+  let base = profile;
+  let laying = layings.find(({ first, last }) => free(profile, first, "handleOut") && free(profile, last, "handleIn"));
+  if (!laying) {
+    // Neither direction leaves the handles alone: a curve in the way is turned round where that sets the handle free.
+    for (const candidate of layings) {
+      let turned: SketchProfile | null = profile;
+      if (candidate.first && !free(turned, candidate.first, "handleOut")) turned = withSlotFreed(turned, candidate.first.id, "handleOut");
+      if (turned && candidate.last && !free(turned, candidate.last, "handleIn")) turned = withSlotFreed(turned, candidate.last.id, "handleIn");
+      if (!turned || !free(turned, candidate.first, "handleOut") || !free(turned, candidate.last, "handleIn")) continue;
+      base = turned;
+      laying = candidate;
+      break;
+    }
+  }
+  // Still none: the direction that needs the fewest points of its own.
+  const taken = ({ first, last }: (typeof layings)[number]) => Number(!free(base, first, "handleOut")) + Number(!free(base, last, "handleIn"));
+  laying ??= taken(layings[1]) < taken(layings[0]) ? layings[1] : layings[0];
+  const { reverse } = laying;
 
   const laid = arcBezierPoints(reverse ? { ...arc, startAngle: arc.startAngle + arc.sweep, sweep: -arc.sweep } : arc);
-  const firstExisting = reverse ? endPoint : startPoint;
-  const lastExisting = reverse ? startPoint : endPoint;
+  const firstExisting = free(base, laying.first, "handleOut") ? laying.first : undefined;
+  const lastExisting = free(base, laying.last, "handleIn") ? laying.last : undefined;
 
-  const points = profile.points.map((point) => ({ ...point }));
+  const points = base.points.map((point) => ({ ...point }));
   const ids = laid.map((spot, index) => {
     const existing = index === 0 ? firstExisting : index === laid.length - 1 ? lastExisting : undefined;
     if (existing) {
       const target = points.find((point) => point.id === existing.id)!;
       if (spot.handleOut) target.handleOut = spot.handleOut;
       if (spot.handleIn) target.handleIn = spot.handleIn;
+      // With a handle that does not run on from the one it has, a smooth point is a split one.
+      if (target.mode === "smooth" && !handlesRunOn(target)) target.mode = "split";
       return existing.id;
     }
     const id = createLocalId("sketch-point");
@@ -143,7 +211,7 @@ export function sketchProfileWithArc(
     return id;
   });
   const segments: SketchSegment[] = [
-    ...profile.segments,
+    ...base.segments,
     ...ids.slice(1).map((id, index) => ({
       id: createLocalId("sketch-segment"),
       startId: ids[index],
@@ -152,5 +220,5 @@ export function sketchProfileWithArc(
       ...(options.construction ? { construction: true } : {}),
     })),
   ];
-  return { profile: { ...profile, points, segments }, radius: arc.radius };
+  return { profile: { ...base, points, segments }, radius: arc.radius };
 }

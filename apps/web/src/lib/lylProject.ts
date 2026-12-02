@@ -199,6 +199,8 @@ function embeddedFonts(states: WorkplaneShape[][]): LylFontV1[] {
     // The text on a tag's back has a font of its own, or the tag's: its letters travel with the design as well, also where
     // the same font is on both sides (the letters of both are kept).
     if (shape.textBack && isCustomFontId(shape.textBack.font)) use(shape.textBack.font, [shape.textBack.text]);
+    // A layered sketch or icon tag keeps the text of its back in its sketch.
+    if (shape.sketchProfile?.back && isCustomFontId(shape.sketchProfile.back.font)) use(shape.sketchProfile.back.font, [shape.sketchProfile.back.text]);
     // A bin's letters (#1308) and the H their size is measured on: without it they would come out another size elsewhere.
     if (isCustomFontId(shape.gridfinityLabelFont) && shape.kind === "gridfinity") {
       use(shape.gridfinityLabelFont, ["H", ...Object.values(GRIDFINITY_LABEL_TEXT_KEYS).map((key) => shape[key] ?? ""), ...(shape.gridfinityCompartmentLabels ?? []).map((label) => label.text ?? "")]);

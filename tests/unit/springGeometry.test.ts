@@ -3,8 +3,10 @@ import {
   createSpringGeometry,
   normalizeSpringTurns,
   normalizeSpringWire,
+  springBuildPlan,
   springSettings,
   springTurnLimits,
+  springWireLimits,
 } from "@/lib/springGeometry";
 
 type Position = {
@@ -131,5 +133,28 @@ describe("spring geometry", () => {
     expect(normalizeSpringWire(50, 20, 30)).toBe(8);
     expect(normalizeSpringWire(0.01, 20, 30)).toBe(0.3);
     expect(springSettings({}, 20, 30)).toEqual({ wire: 3, turns: 6, quality: 36, hand: "right" });
+  });
+
+  it("thins the wire of a spring too small for the thinnest one (Antigravity round 15)", () => {
+    // Down to 0.6 mm across the 0.3 mm wire filled the middle, and a spring lower than 0.6 mm was less high than its wire.
+    for (let d = 0.2; d <= 1.2; d += 0.05) {
+      for (let h = 0.2; h <= 1.2; h += 0.05) {
+        const plan = springBuildPlan({ width: d, depth: d, height: h });
+        expect(plan.coilRadius, `${d} x ${h}`).toBeGreaterThan(plan.wireRadius);
+        expect(plan.settings.wire, `${d} x ${h}`).toBeLessThan(h);
+        // One turn clears itself: the wire's end stands a wire's thickness or more above its start.
+        expect(plan.span / plan.settings.turns, `${d} x ${h}`).toBeGreaterThanOrEqual(plan.settings.wire);
+      }
+    }
+    const tiny = createSpringGeometry({ width: 0.4, depth: 0.4, height: 0.5 });
+    const position = tiny.getAttribute("position") as unknown as Position;
+    expect([...edgeUseCounts(position).values()].every((uses) => uses === 2)).toBe(true);
+    tiny.computeBoundingBox();
+    expect(tiny.boundingBox!.max.y - tiny.boundingBox!.min.y).toBeLessThanOrEqual(0.5 + 1e-6);
+    expect(springWireLimits(0.5, 5)).toEqual({ min: 0.24, max: 0.24 });
+    // From 0.625 mm on the limits are what they were.
+    expect(springWireLimits(0.625, 5)).toEqual({ min: 0.3, max: 0.3 });
+    expect(springWireLimits(0.7, 0.7)).toEqual({ min: 0.3, max: 0.3 });
+    expect(springWireLimits(20, 30)).toEqual({ min: 0.3, max: 8 });
   });
 });

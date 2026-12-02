@@ -205,8 +205,9 @@ export function sketchProfileWithoutPoint(profile: SketchProfile, id: string): S
     // Only a chain that runs one way (start -> removed -> end) hands its handles on as they are:
     // the start's handleOut and the end's handleIn then belonged to the removed sides alone.
     if (!handedOver && (startSide.startId !== startId || endSide.endId !== endId)) continue;
-    // A locked point keeps its handles; the editor would refuse the whole deletion over the longer one.
-    if (handedOver && (start.locked || end.locked)) continue;
+    // A locked point keeps its handles; the editor would refuse the whole deletion over the longer one. That holds
+    // for a chain that runs one way too: beside a locked point the joined curve keeps the handles it has.
+    if (start.locked || end.locked) continue;
     const startHandle = start.handleOut;
     const endHandle = end.handleIn;
     const startArc = arcFromHandle(start, startHandle, removed);

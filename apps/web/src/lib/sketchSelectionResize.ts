@@ -11,6 +11,7 @@ export type SelectionBounds = { minX: number; maxX: number; minZ: number; maxZ: 
  */
 export function resizeSketchPoints(points: SketchPoint[], bounds: SelectionBounds, handle: ResizeHandle, current: { x: number; z: number }, proportional = false) {
   const minimum = 0.5;
+  const FLAT = 1e-9;
   let minX = bounds.minX;
   let maxX = bounds.maxX;
   let minZ = bounds.minZ;
@@ -21,25 +22,35 @@ export function resizeSketchPoints(points: SketchPoint[], bounds: SelectionBound
   if (handle.includes("s")) maxZ = Math.max(current.z, bounds.minZ + minimum);
   const width = Math.max(minimum, bounds.width);
   const depth = Math.max(minimum, bounds.depth);
-  let scaleX = (maxX - minX) / width;
-  let scaleZ = (maxZ - minZ) / depth;
+  // A direction the handle does not pull keeps its size. Points in one line have no width (or no depth): measured
+  // against the least size, the untouched direction came out as 0 and laid every handle onto the line.
+  let scaleX = handle.includes("w") || handle.includes("e") ? (maxX - minX) / width : 1;
+  let scaleZ = handle.includes("n") || handle.includes("s") ? (maxZ - minZ) / depth : 1;
   if (proportional && handle.length === 2) {
-    const scale = Math.max(scaleX, scaleZ);
+    // Points in one line are stretched by the direction they have a size in.
+    const scale = bounds.width <= FLAT ? scaleZ : bounds.depth <= FLAT ? scaleX : Math.max(scaleX, scaleZ);
     scaleX = scale;
     scaleZ = scale;
-    if (handle.includes("w")) minX = bounds.maxX - width * scale;
-    else maxX = bounds.minX + width * scale;
-    if (handle.includes("n")) minZ = bounds.maxZ - depth * scale;
-    else maxZ = bounds.minZ + depth * scale;
+    // From the opposite corner, by the size the frame has: the least size is only what the stretch is measured against.
+    if (handle.includes("w")) minX = bounds.maxX - bounds.width * scale;
+    else maxX = bounds.minX + bounds.width * scale;
+    if (handle.includes("n")) minZ = bounds.maxZ - bounds.depth * scale;
+    else maxZ = bounds.minZ + bounds.depth * scale;
   } else if (proportional) {
     // A side handle: the other direction follows, about the middle of the frame.
     if (handle === "e" || handle === "w") {
       scaleZ = scaleX;
-      minZ = bounds.cz - (depth * scaleZ) / 2;
+      minZ = bounds.cz - (bounds.depth * scaleZ) / 2;
     } else {
       scaleX = scaleZ;
-      minX = bounds.cx - (width * scaleX) / 2;
+      minX = bounds.cx - (bounds.width * scaleX) / 2;
     }
+  }
+  // A frame narrower than the least size is stretched from its far side, not from where the least size would begin:
+  // the far side moved as soon as the left or the upper handle was touched.
+  if (!(proportional && handle.length === 2)) {
+    if (handle.includes("w") && bounds.width < minimum) minX = bounds.maxX - bounds.width * scaleX;
+    if (handle.includes("n") && bounds.depth < minimum) minZ = bounds.maxZ - bounds.depth * scaleZ;
   }
   const map = (value: { x: number; z: number }) => ({
     x: minX + (value.x - bounds.minX) * scaleX,

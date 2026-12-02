@@ -411,6 +411,11 @@ export function cadModifierUserErrorMessage(rawError: string | null | undefined)
   if (/filletConcave: (edge \d|an edge|the edges do not make one chain)/.test(rawError)) {
     return t("edge.concaveEdgeNotSupported");
   }
+  // Anything else the kernel says about a scoop (it could not sweep the circle, could not cut the scoop to its end
+  // face, removed nothing) was shown in its English words. A size it calls too small is none of these and stays.
+  if (rawError.includes("filletConcave:") && !rawError.includes("too small") && !rawError.includes("positive number")) {
+    return t("edge.errorFilletTogether");
+  }
   if (
     rawError.includes("The CAD worker could not start") ||
     rawError.includes("The CAD worker was closed") ||

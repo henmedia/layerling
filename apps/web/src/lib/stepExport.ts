@@ -14,7 +14,7 @@ import { enclosurePartSolid } from "@/lib/enclosureSolid";
 import { profileExtrusionSolid } from "@/lib/cadProfileSolid";
 import { applyCadTransform, isCadModifierWasmMemoryFault } from "@/lib/cadModifierRuntime";
 import { hingeWorldParts } from "@/lib/hingeParts";
-import { restoreGroupedChildren } from "@/lib/editorBooleans";
+import { expandBundles, restoreGroupedChildren } from "@/lib/editorBooleans";
 import { groupShowsPartColors } from "@/lib/groupColors";
 import { meshForShape } from "@/lib/editorMeshCore";
 import { shapeDrillPointAngle, shapeDrillPointLength } from "@/lib/drillPoint";
@@ -246,8 +246,12 @@ function buildExactSolid(brep: Brep, shape: WorkplaneShape): BuildOutcome {
       // Honor the resized footprint (width) while keeping the shape's own
       // top/base radius ratio, so a truncated cone stays truncated after resize.
       // Without a base radius of its own the top radius is the one drawn, in millimetres (cadBakeMetadata.ts).
-      const baseRadius = width / 2;
+      // A base radius of 0 is a cone on its tip, as it is drawn; taken as "none" it went out as a full cylinder.
+      const baseRadius = shape.baseRadius === 0 ? 0 : width / 2;
       const topRadius = Math.max(0, shape.baseRadius ? baseRadius * ((shape.topRadius ?? 0) / shape.baseRadius) : (shape.topRadius ?? 0));
+      if (!(baseRadius > SIZE_EPS || topRadius > SIZE_EPS)) {
+        return { skip: "cone has zero radius" };
+      }
       // Mirrored top to bottom the cone stands on its small end, as the editor draws it: built along the axis the
       // other way round. A box, a ball and a round cylinder are the same mirrored, and so is a cone left to right.
       // The kernel refuses a cone of two equal radii: that one is a cylinder.
@@ -661,7 +665,8 @@ function builtAabb(solid: BrepSolid, shape: WorkplaneShape): Aabb {
   return worldAabb(shape);
 }
 
-type ScopePart = { solid: BrepSolid; box: Aabb; name: string; kind: WorkplaneShape["kind"]; color: string };
+type ScopePart = { solid: BrepSolid; box: Aabb; name: string; kind: WorkplaneShape["kind"]; color: string; bundle?: number };
+type ScopeHole = { box: Aabb; solid: BrepSolid; bundle?: number };
 
 /**
  * A plain group, taken apart: its parts are built as the exact bodies they are, and its holes cut
@@ -675,6 +680,31 @@ function isOpenableGroup(shape: WorkplaneShape) {
     && !shape.edgeTreatments?.length
     && !shapeHasShapeDeform(shape)
     && (shape.groupOperation === undefined || shape.groupOperation === "group");
+}
+
+/**
+ * The shapes of a scope with the bundles among them taken apart, as an export from the plate takes a bundle apart
+ * (expandBundles: each part a body of its own, in its own colour or the bundle's, a bundle inside opened too). Inside a
+ * group or a group set as a hole they arrived here closed, and a bundle has no exact body: a solid one was left out of
+ * the file, one of holes cut nothing. A bundle that mixes solids and holes gets a number: its holes cut what it is
+ * grouped with, not its own solids, as the editor cuts it (#646). One set as a hole is its parts as holes, which
+ * restoreGroupedChildren makes of them. A bundle of one body (a CAD source, edge treatments, a taper or a twist) stays whole.
+ */
+function withBundlesOpened(shapes: WorkplaneShape[]): { shape: WorkplaneShape; bundle?: number }[] {
+  let bundles = 0;
+  return shapes.flatMap((shape) => {
+    const opens = shape.groupOperation === "bundle"
+      && Boolean(shape.groupedShapes?.length)
+      && !shape.cadBrep
+      && !shape.importedMesh?.brepStep
+      && !shape.edgeTreatments?.length
+      && !shapeHasShapeDeform(shape);
+    if (!opens) return [{ shape }];
+    const parts = expandBundles([shape]);
+    if (shape.hole || !parts.some((part) => part.hole) || !parts.some((part) => !part.hole)) return parts.map((part) => ({ shape: part }));
+    const bundle = bundles++;
+    return parts.map((part) => ({ shape: part, bundle }));
+  });
 }
 
 /**
@@ -706,8 +736,9 @@ async function buildSourcedBody(brep: Brep, shape: WorkplaneShape, source: StepS
  * of them first (Discussion #1748: a box with a capsule hole, set as a hole, trims a filleted capsule to the capsule's
  * outline - its box was left out and its capsule cut the body instead, leaving a thin ring).
  */
-async function collectHoles(brep: Brep, shapes: WorkplaneShape[], skipped: SkippedShape[], holes: { box: Aabb; solid: BrepSolid }[], budget: ExactExportBudget) {
-  for (const shape of shapes.filter((s) => s.hole)) {
+async function collectHoles(brep: Brep, shapes: WorkplaneShape[], skipped: SkippedShape[], holes: ScopeHole[], budget: ExactExportBudget) {
+  // A bundle of holes among the holes of a group set as a hole is its holes too.
+  for (const shape of withBundlesOpened(shapes).map((entry) => entry.shape).filter((s) => s.hole)) {
     const source = stepSourceForShape(shape);
     if (source === "unsupported" && isOpenableGroup(shape)) {
       const children = restoreGroupedChildren(shape).filter((child) => !child.hidden);
@@ -732,18 +763,25 @@ async function collectHoles(brep: Brep, shapes: WorkplaneShape[], skipped: Skipp
 
 /** The solids of these shapes with the holes among them cut out; a group is a scope of its own. */
 async function buildScope(brep: Brep, shapes: WorkplaneShape[], skipped: SkippedShape[], budget: ExactExportBudget): Promise<ScopePart[]> {
-  const holes: { box: Aabb; solid: BrepSolid }[] = [];
-  await collectHoles(brep, shapes, skipped, holes, budget);
+  const entries = withBundlesOpened(shapes);
+  const holes: ScopeHole[] = [];
+  await collectHoles(brep, entries.filter((entry) => entry.bundle === undefined).map((entry) => entry.shape), skipped, holes, budget);
+  // The holes of a bundle that has solids too, marked as that bundle's: they pass its own solids by.
+  for (const bundle of new Set(entries.flatMap((entry) => (entry.bundle === undefined ? [] : [entry.bundle])))) {
+    const own: ScopeHole[] = [];
+    await collectHoles(brep, entries.filter((entry) => entry.bundle === bundle).map((entry) => entry.shape), skipped, own, budget);
+    holes.push(...own.map((hole) => ({ ...hole, bundle })));
+  }
 
   const parts: ScopePart[] = [];
-  for (const shape of shapes.filter((s) => !s.hole)) {
+  for (const { shape, bundle } of entries.filter((entry) => !entry.shape.hole)) {
     let built: BuildOutcome;
     const source = stepSourceForShape(shape);
     if (source === "unsupported" && isOpenableGroup(shape)) {
       // Its holes were cut inside; the holes around it still reach its bodies below.
       const inner = await buildScope(brep, restoreGroupedChildren(shape).filter((child) => !child.hidden), skipped, budget);
       // A group shown in one colour gives it to all its parts, as the editor draws it; with Multicolor they keep their own (#1305).
-      parts.push(...(groupShowsPartColors(shape) ? inner : inner.map((part) => ({ ...part, color: shape.color }))));
+      parts.push(...inner.map((part) => ({ ...part, ...(groupShowsPartColors(shape) ? {} : { color: shape.color }), bundle })));
       continue;
     }
     const sourced = await buildSourcedBody(brep, shape, source);
@@ -760,11 +798,12 @@ async function buildScope(brep: Brep, shapes: WorkplaneShape[], skipped: Skipped
       skipped.push(describe(shape, built.skip));
       continue;
     }
-    parts.push({ solid: built.solid, box: builtAabb(built.solid, shape), name: shape.name, kind: shape.kind, color: shape.color });
+    parts.push({ solid: built.solid, box: builtAabb(built.solid, shape), name: shape.name, kind: shape.kind, color: shape.color, bundle });
   }
 
-  return parts.map((part) => {
-    const overlapping = holes.filter((hole) => aabbsOverlap(part.box, hole.box));
+  // The number of a bundle counts in this scope only.
+  return parts.map(({ bundle, ...part }) => {
+    const overlapping = holes.filter((hole) => (hole.bundle === undefined || hole.bundle !== bundle) && aabbsOverlap(part.box, hole.box));
     if (overlapping.length === 0) return part;
     const cut = brep.cutAll(part.solid, overlapping.map((hole) => hole.solid));
     if (cut.ok) return { ...part, solid: cut.value };
