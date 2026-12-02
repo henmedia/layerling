@@ -334,6 +334,12 @@ Izberi tri ali več delov, pritisni [[L]] ({{ui:editor.tool.align}}) in ob sredn
 
 Več: [Enaki razmiki](chapter:izbiranje-in-razporejanje#enaki-razmiki)
 
+### Kako naredim dno izdolbenega telesa debelejše od njegovih sten?
+
+{{ui:editor.tool.hollow}} da stenam in dnu enako debelino. Telo najprej izdolbi, nato ga izberi in odpri {{ui:faceTool.title}} v skupini {{ui:editor.section.mirrorPattern}}, klikni na notranjo stran dna, izberi {{ui:faceTool.direction.out}}, pusti {{ui:faceTool.inset}} pri 0 in nastavi {{ui:faceTool.depth}} na dodatno debelino, na primer 2 mm za 4 mm debelo dno pod 2 mm debelimi stenami. Nato klikni {{ui:faceTool.apply}}. Zunanje mere ostanejo take, kot so.
+
+Več: [Vlečenje ploskve navzven ali navznoter](chapter:izbiranje-in-razporejanje#vlecenje-ploskve-navzven-ali-navznoter)
+
 ## Tiskanje in izvoz
 
 ### STL, 3MF, OBJ ali STEP: kaj izbrati?

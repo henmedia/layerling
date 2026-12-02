@@ -334,6 +334,12 @@ Markera tre eller fler delar, tryck på [[L]] ({{ui:editor.tool.align}}) och kli
 
 Mer: [Lika mellanrum](chapter:select-and-arrange#lika-mellanrum)
 
+### Hur gör jag botten på en urholkad kropp tjockare än väggarna?
+
+{{ui:editor.tool.hollow}} ger väggarna och botten samma tjocklek. Urholka först kroppen, markera den sedan och öppna {{ui:faceTool.title}} i gruppen {{ui:editor.section.mirrorPattern}}, klicka på insidan av botten, välj {{ui:faceTool.direction.out}}, låt {{ui:faceTool.inset}} stå på 0 och ställ in {{ui:faceTool.depth}} på den extra tjockleken, till exempel 2 mm för en 4 mm tjock botten under 2 mm tjocka väggar. Klicka sedan på {{ui:faceTool.apply}}. Yttermåtten förblir som de är.
+
+Mer: [Dra ut eller trycka in en yta](chapter:select-and-arrange#dra-ut-eller-trycka-in-en-yta)
+
 ## Utskrift och export
 
 ### STL, 3MF, OBJ eller STEP: vilken ska jag välja?

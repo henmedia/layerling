@@ -334,6 +334,12 @@ Seleziona tre o più pezzi, premi [[L]] ({{ui:editor.tool.align}}) e, accanto al
 
 Per saperne di più: [Spaziatura uguale](chapter:select-and-arrange#spaziatura-uguale)
 
+### Come faccio il fondo di un corpo svuotato più spesso delle sue pareti?
+
+{{ui:editor.tool.hollow}} dà alle pareti e al fondo lo stesso spessore. Svuota prima il corpo, poi selezionalo e apri {{ui:faceTool.title}} nel gruppo {{ui:editor.section.mirrorPattern}}, fai clic sull’interno del fondo, scegli {{ui:faceTool.direction.out}}, lascia {{ui:faceTool.inset}} a 0 e imposta {{ui:faceTool.depth}} sullo spessore aggiuntivo, per esempio 2 mm per un fondo di 4 mm sotto pareti di 2 mm. Poi fai clic su {{ui:faceTool.apply}}. Le dimensioni esterne restano quelle che sono.
+
+Per saperne di più: [Estrudere una faccia verso l’esterno o l’interno](chapter:select-and-arrange#estrudere-una-faccia-verso-l-esterno-o-l-interno)
+
 ## Stampa ed esportazione
 
 ### STL, 3MF, OBJ o STEP: quale scelgo?

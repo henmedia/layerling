@@ -334,6 +334,12 @@ Selecteer drie of meer onderdelen, druk op [[L]] ({{ui:editor.tool.align}}) en k
 
 Meer: [Gelijke tussenruimte](chapter:selecteren-en-schikken#gelijke-tussenruimte)
 
+### Hoe maak ik de bodem van een uitgehold lichaam dikker dan de wanden?
+
+{{ui:editor.tool.hollow}} geeft de wanden en de bodem dezelfde dikte. Hol het lichaam eerst uit, selecteer het dan en open {{ui:faceTool.title}} in de groep {{ui:editor.section.mirrorPattern}}, klik op de binnenkant van de bodem, kies {{ui:faceTool.direction.out}}, laat {{ui:faceTool.inset}} op 0 staan en zet {{ui:faceTool.depth}} op de extra dikte, bijvoorbeeld 2 mm voor een bodem van 4 mm onder wanden van 2 mm. Klik daarna op {{ui:faceTool.apply}}. De buitenmaten blijven zoals ze zijn.
+
+Meer: [Een vlak naar buiten of naar binnen trekken](chapter:selecteren-en-schikken#een-vlak-naar-buiten-of-naar-binnen-trekken)
+
 ## Printen en exporteren
 
 ### STL, 3MF, OBJ of STEP: welke kies ik?

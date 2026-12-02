@@ -334,6 +334,12 @@ STL、OBJ 和 3MF 只带来三角形，而边缘工具只能处理最多 4,000 �
 
 更多：[等间距 (Equal gaps)](chapter:select-and-arrange#equal-gaps)
 
+### 如何让掏空物体的底部比侧壁更厚？
+
+{{ui:editor.tool.hollow}} 会让侧壁和底部厚度相同。先把物体掏空，然后选中它，在 {{ui:editor.section.mirrorPattern}} 组中打开 {{ui:faceTool.title}}，点击底部内侧，选择 {{ui:faceTool.direction.out}}，将 {{ui:faceTool.inset}} 保持为 0，并把 {{ui:faceTool.depth}} 设为额外增加的厚度，例如在 2 mm 的侧壁下做 4 mm 厚的底部，就设为 2 mm。然后点击 {{ui:faceTool.apply}}。外形尺寸保持不变。
+
+更多：[将面推出或推入 (Pushing a face out or in)](chapter:select-and-arrange#pushing-a-face-out-or-in)
+
 ## 打印与导出
 
 ### STL、3MF、OBJ 还是 STEP：该选哪个？

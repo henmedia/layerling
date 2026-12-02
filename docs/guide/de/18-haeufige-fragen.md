@@ -334,6 +334,12 @@ Wähle mindestens drei Teile aus, drücke [[L]] ({{ui:editor.tool.align}}) und k
 
 Mehr dazu: [Gleiche Abstände](chapter:auswaehlen-und-anordnen#gleiche-abstaende)
 
+### Wie mache ich den Boden eines ausgehöhlten Körpers dicker als die Wände?
+
+{{ui:editor.tool.hollow}} gibt Wänden und Boden dieselbe Dicke. Höhle den Körper zuerst aus, wähle ihn dann aus und öffne {{ui:faceTool.title}} in der Gruppe {{ui:editor.section.mirrorPattern}}, klicke auf die Innenseite des Bodens, wähle {{ui:faceTool.direction.out}}, lass {{ui:faceTool.inset}} auf 0 und stelle {{ui:faceTool.depth}} auf die zusätzliche Dicke ein, zum Beispiel 2 mm für einen 4 mm dicken Boden unter 2 mm Wänden. Klicke dann auf {{ui:faceTool.apply}}. Die Außenmaße bleiben, wie sie sind.
+
+Mehr dazu: [Eine Fläche heraus- oder hineinziehen](chapter:auswaehlen-und-anordnen#eine-flaeche-heraus-oder-hineinziehen)
+
 ## Drucken und Export
 
 ### STL, 3MF, OBJ oder STEP: Was nehme ich?

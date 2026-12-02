@@ -334,6 +334,12 @@ STL、OBJ 和 3MF 只帶來三角形，而邊緣工具只能處理最多 4,000 �
 
 更多：[等間距 (Equal gaps)](chapter:select-and-arrange#equal-gaps)
 
+### 如何讓挖空物件的底部比側壁更厚？
+
+{{ui:editor.tool.hollow}} 會讓側壁和底部厚度相同。先把物件挖空，然後選取它，在 {{ui:editor.section.mirrorPattern}} 群組中開啟 {{ui:faceTool.title}}，點擊底部內側，選擇 {{ui:faceTool.direction.out}}，將 {{ui:faceTool.inset}} 保持為 0，並把 {{ui:faceTool.depth}} 設為額外增加的厚度，例如在 2 mm 的側壁下做 4 mm 厚的底部，就設為 2 mm。然後點擊 {{ui:faceTool.apply}}。外形尺寸保持不變。
+
+更多：[將面推出或推入 (Pushing a face out or in)](chapter:select-and-arrange#pushing-a-face-out-or-in)
+
 ## 列印與匯出
 
 ### STL、3MF、OBJ 還是 STEP：該選哪一個？

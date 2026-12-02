@@ -334,6 +334,12 @@ Sélectionnez au moins trois pièces, appuyez sur [[L]] ({{ui:editor.tool.align}
 
 Pour en savoir plus : [Espacement égal](chapter:select-and-arrange#espacement-egal)
 
+### Comment rendre le fond d’un corps évidé plus épais que ses parois ?
+
+{{ui:editor.tool.hollow}} donne aux parois et au fond la même épaisseur. Évide d’abord le corps, sélectionne-le ensuite et ouvre {{ui:faceTool.title}} dans le groupe {{ui:editor.section.mirrorPattern}}, clique sur l’intérieur du fond, choisis {{ui:faceTool.direction.out}}, laisse {{ui:faceTool.inset}} à 0 et règle {{ui:faceTool.depth}} sur l’épaisseur supplémentaire, par exemple 2 mm pour un fond de 4 mm sous des parois de 2 mm. Clique ensuite sur {{ui:faceTool.apply}}. Les dimensions extérieures restent inchangées.
+
+Pour en savoir plus : [Tirer une face vers l'extérieur ou l'intérieur](chapter:select-and-arrange#tirer-une-face-vers-l-exterieur-ou-l-interieur)
+
 ## Impression et export
 
 ### STL, 3MF, OBJ ou STEP : lequel choisir ?

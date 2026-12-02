@@ -334,6 +334,12 @@ Seleciona três ou mais peças, prime [[L]] ({{ui:editor.tool.align}}) e clica n
 
 Mais informações: [Equal gaps](chapter:select-and-arrange#equal-gaps)
 
+### Como faço o fundo de um corpo esvaziado ficar mais grosso do que as suas paredes?
+
+{{ui:editor.tool.hollow}} dá às paredes e ao fundo a mesma espessura. Esvazie primeiro o corpo, depois selecione-o e abra {{ui:faceTool.title}} no grupo {{ui:editor.section.mirrorPattern}}, clique no lado de dentro do fundo, escolha {{ui:faceTool.direction.out}}, deixe {{ui:faceTool.inset}} em 0 e defina {{ui:faceTool.depth}} como a espessura extra, por exemplo 2 mm para um fundo de 4 mm sob paredes de 2 mm. Depois clique em {{ui:faceTool.apply}}. O tamanho exterior mantém-se como está.
+
+Mais informações: [Pushing a face out or in](chapter:select-and-arrange#pushing-a-face-out-or-in)
+
 ## Impressão e exportação
 
 ### STL, 3MF, OBJ ou STEP: qual escolho?

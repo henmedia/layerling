@@ -334,6 +334,12 @@ Jelölj ki legalább három alkatrészt, nyomd meg az [[L]] billentyűt ({{ui:ed
 
 Bővebben: [Egyenlő közök](chapter:select-and-arrange#egyenlo-koezoek)
 
+### Hogyan készítsem a kivájt test alját vastagabbra, mint a falait?
+
+A {{ui:editor.tool.hollow}} a falaknak és az aljnak ugyanazt a vastagságot adja. Előbb váj ki a testet, jelöld ki, nyisd meg a {{ui:faceTool.title}} eszközt a {{ui:editor.section.mirrorPattern}} csoportban, kattints az alj belső oldalára, válaszd a {{ui:faceTool.direction.out}} lehetőséget, hagyd a {{ui:faceTool.inset}} értékét 0-n, a {{ui:faceTool.depth}} értékét pedig állítsd a többletvastagságra, például 2 mm-re egy 4 mm vastag aljhoz 2 mm vastag falak alatt. Ezután kattints az {{ui:faceTool.apply}} gombra. A külső méret változatlan marad.
+
+Bővebben: [Lap kitolása vagy benyomása](chapter:select-and-arrange#lap-kitolasa-vagy-benyomasa)
+
 ## Nyomtatás és exportálás
 
 ### STL, 3MF, OBJ vagy STEP: melyiket válasszam?

@@ -334,6 +334,12 @@ Vyberte tři nebo více dílů, stiskněte [[L]] ({{ui:editor.tool.align}}) a ve
 
 Více: [Stejné mezery](chapter:select-and-arrange#stejne-mezery)
 
+### Jak udělám dno vyduté součásti silnější než její stěny?
+
+{{ui:editor.tool.hollow}} dá stěnám i dnu stejnou tloušťku. Těleso nejprve vydlabejte, pak ho vyberte a otevřete {{ui:faceTool.title}} ve skupině {{ui:editor.section.mirrorPattern}}, klikněte na vnitřní stranu dna, zvolte {{ui:faceTool.direction.out}}, {{ui:faceTool.inset}} nechte na 0 a {{ui:faceTool.depth}} nastavte na tloušťku navíc, například 2 mm pro 4 mm silné dno pod 2 mm silnými stěnami. Pak klikněte na {{ui:faceTool.apply}}. Vnější rozměry zůstanou, jaké jsou.
+
+Více: [Vysunutí plochy ven nebo dovnitř](chapter:select-and-arrange#vysunuti-plochy-ven-nebo-dovnitr)
+
 ## Tisk a export
 
 ### STL, 3MF, OBJ, nebo STEP: co zvolit?

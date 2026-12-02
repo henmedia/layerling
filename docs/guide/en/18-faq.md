@@ -334,6 +334,12 @@ Select three or more parts, press [[L]] ({{ui:editor.tool.align}}) and click the
 
 More: [Equal gaps](chapter:select-and-arrange#equal-gaps)
 
+### How do I make the floor of a hollowed body thicker than its walls?
+
+{{ui:editor.tool.hollow}} gives the walls and the floor the same thickness. Hollow the body first, then select it and open {{ui:faceTool.title}} in the {{ui:editor.section.mirrorPattern}} group, click the inside of the floor, choose {{ui:faceTool.direction.out}}, leave {{ui:faceTool.inset}} at 0 and set {{ui:faceTool.depth}} to the extra thickness, for example 2 mm for a 4 mm floor under 2 mm walls. Then click {{ui:faceTool.apply}}. The outside size stays as it is.
+
+More: [Pushing a face out or in](chapter:select-and-arrange#pushing-a-face-out-or-in)
+
 ## Printing and export
 
 ### STL, 3MF, OBJ or STEP: which one?

@@ -334,6 +334,12 @@ Chrome وEdge وFirefox وSafari، على كمبيوتر أو جهاز لوحي 
 
 للمزيد: [مسافات متساوية](chapter:select-and-arrange#equal-gaps)
 
+### كيف أجعل أرضية الجسم المجوّف أسمك من جدرانه؟
+
+{{ui:editor.tool.hollow}} يعطي الجدران والأرضية السماكة نفسها. جوّف الجسم أولاً، ثم حدّده وافتح {{ui:faceTool.title}} في مجموعة {{ui:editor.section.mirrorPattern}}، وانقر على داخل الأرضية، واختر {{ui:faceTool.direction.out}}، واترك {{ui:faceTool.inset}} على 0 واضبط {{ui:faceTool.depth}} على السماكة الإضافية، مثلاً 2 مم لأرضية بسماكة 4 مم تحت جدران بسماكة 2 مم. ثم انقر على {{ui:faceTool.apply}}. يبقى الحجم الخارجي كما هو.
+
+للمزيد: [دفع وجه للخارج أو الداخل](chapter:select-and-arrange#pushing-a-face-out-or-in)
+
 ## الطباعة والتصدير
 
 ### STL أم 3MF أم OBJ أم STEP: أيها أختار؟

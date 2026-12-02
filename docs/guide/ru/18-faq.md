@@ -334,6 +334,12 @@ STL, OBJ и 3MF содержат только треугольники, а ин�
 
 Подробнее: [Равные промежутки](chapter:select-and-arrange#ravnye-promezhutki)
 
+### Как сделать дно выдолбленного тела толще его стенок?
+
+{{ui:editor.tool.hollow}} задаёт стенкам и дну одинаковую толщину. Сначала выдолбите тело, затем выделите его и откройте {{ui:faceTool.title}} в группе {{ui:editor.section.mirrorPattern}}, щёлкните по внутренней стороне дна, выберите {{ui:faceTool.direction.out}}, оставьте {{ui:faceTool.inset}} равным 0 и задайте в {{ui:faceTool.depth}} дополнительную толщину, например 2 мм для дна толщиной 4 мм под стенками толщиной 2 мм. Затем нажмите {{ui:faceTool.apply}}. Внешние размеры остаются прежними.
+
+Подробнее: [Вытягивание грани наружу или внутрь](chapter:select-and-arrange#vytyagivanie-grani-naruzhu-ili-vnutr)
+
 ## Печать и экспорт
 
 ### STL, 3MF, OBJ или STEP: что выбрать?
