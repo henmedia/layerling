@@ -20399,7 +20399,7 @@ export function LayerlingEditor({
         }
         if (format === "svg") result.svg = drawingToSvg(drawing);
         else {
-          const bytes = drawingToPdf(drawing);
+          const bytes = drawingToPdf(drawing, getLanguage());
           let binary = "";
           for (let index = 0; index < bytes.length; index += 8192) binary += String.fromCharCode(...bytes.subarray(index, index + 8192));
           result.pdfBase64 = btoa(binary);
@@ -21297,7 +21297,7 @@ export function LayerlingEditor({
       const filename = projectExportFileName(`${title} drawing`, format);
       const savedOn = format === "svg"
         ? await deliverExportFile(filename, drawingToSvg(drawing), "image/svg+xml;charset=utf-8", destination)
-        : await deliverExportFile(filename, new Blob([drawingToPdf(drawing) as BlobPart], { type: "application/pdf" }), "application/pdf", destination);
+        : await deliverExportFile(filename, new Blob([drawingToPdf(drawing, getLanguage()) as BlobPart], { type: "application/pdf" }), "application/pdf", destination);
       setTopPanel(null);
       // Dimensions picked by hand whose corners the part no longer has are left out (forum, Lofo 628562): say so.
       const dropped = drawing.droppedDimensions ? t("status.drawingDimensionsDropped", { count: drawing.droppedDimensions }) : "";
