@@ -23,7 +23,7 @@ summary: 对指定的边做倒角或圆角，为盒子、杯子和壳体抽出�
 - {{ui:edge.allSharpEdges}} 一次选中所有边，{{ui:edge.clear}} 清空选择。
 - 圆角用 **{{ui:edge.radius}}**。倒角则设置 {{ui:edge.distance}} 或 {{ui:edge.angle}}。
 - {{ui:edge.variableRadius}}（仅圆角）让半径沿一条边变化：一端小，另一端大，中间匀速过渡，例如直壁与斜壁相交处。先点击单条边，再设置 {{ui:edge.radiusStart}} 和 {{ui:edge.radiusEnd}}。哪一端算起点取决于这条边是如何生成的；如果较大的半径出现在错误的一端，可用 {{ui:edge.swapEnds}} 对调。它一次只处理一条边，所以多条边要依次倒圆。{{ui:edge.editAction}} 可把两个数值调回来。
-- {{ui:edge.concave}}（仅圆角）把圆角反过来：不是把边倒圆，而是从边上切出一个四分之一圆的凹槽，就像盒子上的凹角。凹槽是一根沿边放置、半径为所选 {{ui:edge.radius}} 的圆柱，因此适用于两面之间的任何角度，但只能用于直边，且不能与 {{ui:edge.variableRadius}} 同时使用。{{ui:edge.editAction}} 可以恢复它。
+- {{ui:edge.concave}}（仅圆角）把圆角反过来：不是把边倒圆，而是从边上切出一个四分之一圆的凹槽，就像盒子上的凹角。凹槽是一根沿边放置、半径为所选 {{ui:edge.radius}} 的圆柱，因此适用于两面之间的任何角度，可用于直边，也可用于孔或圆柱边缘这样的曲边，只要它小于该边最急的弯曲，但不能与 {{ui:edge.variableRadius}} 同时使用。{{ui:edge.editAction}} 可以恢复它。
 - {{ui:edge.sharpThreshold}} 决定哪些边算作锋利的边。设为 25° 时，只有明显的折角才算边，平缓过渡不受影响。
 - {{ui:edge.verticalEdges}} 选取竖直向上的边，例如长方体的角：一次圆角就能把所有竖直的角一起倒圆。
 - {{ui:edge.topEdges}} 只选取实体最顶部的边。做饼干模具时这是快捷做法：在草图里用描边画出轮廓，再对顶部边做倒角。{{ui:edge.angle}} 设置倒角的陡峭程度；倒角深度不会超过壁厚。

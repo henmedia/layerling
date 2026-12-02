@@ -18,10 +18,22 @@ function zToDirectionMatrix(dir: [number, number, number], origin: Vec3): number
 }
 
 /**
- * A "negative" fillet (Discussion #1160): instead of rounding an outer edge off, a quarter-round scoop is cut out of it,
- * a cylinder of the given radius lying on the edge as its axis. Works on any dihedral angle, straight edges only.
+ * A "negative" fillet (Discussion #1160): instead of rounding an outer edge off, a quarter-round scoop is cut out of it.
+ *
+ * Straight edges only keep the way they were built before occt-wasm 5.23: a cylinder of the given radius on each edge
+ * as its axis, cut one after the other. A design saved with such a scoop must come out the same when it is built again,
+ * edge for edge, or a fillet made on it later would land on another edge. As soon as one edge is curved (the rim of a
+ * cylinder or a hole, a slot's end), the kernel's `filletConcave` (andymai/occt-wasm#540) cuts the scoop along all the
+ * picked edges as one chain, mitred where they meet; it throws where the scoop would cross itself.
  */
 export function concaveFilletSolid(cad: OcctKernel, solid: ShapeHandle, edges: ShapeHandle[], radius: number): ShapeHandle {
+  const allStraight = edges.every((edge) => cad.curveType(edge) === "line");
+  if (!allStraight && typeof cad.filletConcave === "function") return cad.filletConcave(solid, edges, radius);
+  return straightConcaveFilletSolid(cad, solid, edges, radius);
+}
+
+/** The scoop on straight edges, a cylinder cut along each; see concaveFilletSolid. */
+function straightConcaveFilletSolid(cad: OcctKernel, solid: ShapeHandle, edges: ShapeHandle[], radius: number): ShapeHandle {
   let current = cad.copy(solid);
   try {
     for (const edge of edges) {

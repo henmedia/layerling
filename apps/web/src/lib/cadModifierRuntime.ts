@@ -404,6 +404,13 @@ export function cadModifierUserErrorMessage(rawError: string | null | undefined)
   if (rawError.includes(CONCAVE_FILLET_STRAIGHT_MESSAGE)) {
     return t("edge.concaveStraightOnly");
   }
+  // The kernel's concave fillet on curved edges (andymai/occt-wasm#540).
+  if (/filletConcave: (the scoop would cross itself|the radius is too large)/.test(rawError)) {
+    return t("edge.concaveTooLarge");
+  }
+  if (/filletConcave: (edge \d|an edge|the edges do not make one chain)/.test(rawError)) {
+    return t("edge.concaveEdgeNotSupported");
+  }
   if (
     rawError.includes("The CAD worker could not start") ||
     rawError.includes("The CAD worker was closed") ||

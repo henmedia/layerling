@@ -48,6 +48,8 @@ describe("error messages for people", () => {
       ["The tapered thread narrows to its axis", "error.measuresOutOfRange"],
       ["The profile crosses the revolve axis", "error.revolveNoProfile"],
       ["OpenCascade produced invalid sketch topology", "error.sketchNotValid"],
+      ["filletConcave: the scoop would cross itself. The radius is wider than a bend of an edge", "edge.concaveTooLarge"],
+      ["filletConcave: edge 0 does not lie between two faces", "edge.concaveEdgeNotSupported"],
       ["Drawing source contains no usable triangles", "error.drawingNoGeometry"],
       ["The lid cannot be built as an exact body", "lid.error.kernelUnknown"],
       ["The exact screw boss is not valid after placing it", "error.exactBodyInvalid"],
