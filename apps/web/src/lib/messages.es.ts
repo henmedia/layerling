@@ -1159,6 +1159,8 @@ export const MESSAGES_ES: Partial<Record<MessageKey, string>> = {
   "lid.latchBack": "Cierres también detrás",
   "lid.leaveOpenings": "Dejar libres las aberturas pasantes",
   "lid.leaveOpeningsHint": "Una abertura que atraviesa todo el cuerpo, como un tubo en el centro de una caja redonda, queda abierta también en la tapa. La tapa cierra el resto.",
+  "lid.centreOnPlate": "Llevar la caja y la tapa al centro de la placa",
+  "lid.centreOnPlateHint": "La caja, la tapa y sus piezas sueltas se mueven juntas al centro de la placa en la que está la caja, para que nada sobresalga. Una tapa con bisagra detrás o delante queda girada para que su bisagra esté del mismo lado que la de la caja.",
   "lid.latchWidth": "Ancho del clip",
   "lid.latchGrip": "Agarre del clip",
   "lid.latchInPlace": "Imprimir los clips en la tapa",

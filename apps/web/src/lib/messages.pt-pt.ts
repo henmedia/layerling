@@ -1020,6 +1020,8 @@ export const MESSAGES_PT_PT: Partial<Record<MessageKey, string>> = {
   "lid.latchBack": "Fechos também atrás",
   "lid.leaveOpenings": "Deixar livres as aberturas passantes",
   "lid.leaveOpeningsHint": "Uma abertura que atravessa todo o corpo, como um tubo no meio de uma caixa redonda, fica aberta também na tampa. A tampa fecha o resto.",
+  "lid.centreOnPlate": "Levar caixa e tampa para o meio da base",
+  "lid.centreOnPlateHint": "A caixa, a tampa e as suas peças soltas vão juntas para o meio da base onde a caixa está, para que nada passe da borda. Uma tampa com dobradiça atrás ou à frente fica rodada para que a dobradiça fique do mesmo lado que a da caixa.",
   "lid.latchWidth": "Largura do clip",
   "lid.latchGrip": "Aperto do clip",
   "lid.latchInPlace": "Imprimir os clipes na tampa",

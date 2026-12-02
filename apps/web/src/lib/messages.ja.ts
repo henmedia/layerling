@@ -1125,6 +1125,8 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "lid.latchBack": "背面にも留め具",
   "lid.leaveOpenings": "貫通した開口をふさがない",
   "lid.leaveOpeningsHint": "丸い箱の中央に立つ筒のように、ボディを上から下まで貫通する開口は、フタでも開いたままになります。それ以外はフタが閉じます。",
+  "lid.centreOnPlate": "箱とふたをプレートの中央へ移動",
+  "lid.centreOnPlateHint": "箱、ふた、それらの別パーツが一緒に、箱が置かれたプレートの中央へ移動し、はみ出しません。後ろか前にヒンジのあるふたは、ヒンジが箱のヒンジと同じ側に来るように回して置かれます。",
   "lid.latchWidth": "クリップの幅",
   "lid.latchGrip": "クリップの締まり",
   "lid.latchInPlace": "クリップをふたに付けたまま印刷",

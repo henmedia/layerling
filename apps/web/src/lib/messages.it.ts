@@ -1149,6 +1149,8 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "lid.latchBack": "Chiusure anche dietro",
   "lid.leaveOpenings": "Lascia libere le aperture passanti",
   "lid.leaveOpeningsHint": "Un'apertura che attraversa tutto il corpo, come un tubo al centro di una scatola rotonda, resta aperta anche nel coperchio. Il coperchio chiude il resto.",
+  "lid.centreOnPlate": "Porta scatola e coperchio al centro del piatto",
+  "lid.centreOnPlateHint": "Scatola, coperchio e i loro pezzi sciolti si spostano insieme al centro del piatto su cui sta la scatola, così niente sporge. Un coperchio con cerniera dietro o davanti viene girato in modo che la cerniera sia sullo stesso lato di quella della scatola.",
   "lid.latchWidth": "Larghezza clip",
   "lid.latchGrip": "Presa clip",
   "lid.latchInPlace": "Stampa le clip sul coperchio",

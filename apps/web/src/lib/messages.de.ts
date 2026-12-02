@@ -1079,6 +1079,8 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "lid.latchBack": "Auch hinten Verschlüsse",
   "lid.leaveOpenings": "Durchgehende Öffnungen frei lassen",
   "lid.leaveOpeningsHint": "Eine Öffnung, die ganz durch den Körper geht, etwa ein Rohr in der Mitte einer runden Dose, bleibt auch im Deckel frei. Den Rest verschließt der Deckel.",
+  "lid.centreOnPlate": "Box und Deckel in die Mitte der Platte rücken",
+  "lid.centreOnPlateHint": "Box, Deckel und ihre losen Teile rücken zusammen in die Mitte der Platte, auf der die Box steht, damit nichts über den Rand ragt. Ein Deckel mit Scharnier hinten oder vorn liegt so gedreht, dass sein Scharnier auf derselben Seite ist wie das der Box.",
   "lid.latchWidth": "Clip-Breite",
   "lid.latchGrip": "Clip-Halt",
   "lid.latchInPlace": "Clips am Deckel mitdrucken",

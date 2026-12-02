@@ -1079,6 +1079,8 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "lid.latchBack": "Ook achter sluitingen",
   "lid.leaveOpenings": "Doorlopende openingen vrij laten",
   "lid.leaveOpeningsHint": "Een opening die helemaal door het lichaam gaat, zoals een buis midden in een ronde doos, blijft ook in het deksel open. De rest sluit het deksel af.",
+  "lid.centreOnPlate": "Doos en deksel naar het midden van de plaat",
+  "lid.centreOnPlateHint": "Doos, deksel en hun losse delen gaan samen naar het midden van de plaat waarop de doos staat, zodat niets uitsteekt. Een deksel met scharnier achter of voor ligt zo gedraaid dat zijn scharnier aan dezelfde kant zit als dat van de doos.",
   "lid.latchWidth": "Klembreedte",
   "lid.latchGrip": "Klemgreep",
   "lid.latchInPlace": "Clips op het deksel meeprinten",

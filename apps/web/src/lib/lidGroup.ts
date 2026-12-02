@@ -1,8 +1,10 @@
 import * as THREE from "three";
+import { plateCenterX, plateCenterZ, plateIndexAt, shapeMovedBy, type PlateWorkspace } from "@/lib/buildPlates";
 import { boundsForShapes, localGroupBounds } from "@/lib/editorMeshCore";
 import { restoreGroupedChildren } from "@/lib/editorBooleans";
 import { normalizeGridfinityType } from "@/lib/gridfinityGeometry";
-import { quaternionForShape } from "@/lib/geometryRotation";
+import { composedShapeRotation, quaternionForShape } from "@/lib/geometryRotation";
+import { shapeBedFootprint } from "@/lib/printBed";
 import { groupedContentScale } from "@/lib/groupScale";
 import { resizedShapeSize, shapeDepth, shapeWidth, shellRebuildEntry } from "@/lib/workplaneShapes";
 import type { WorkplaneShape } from "@/types/layerling";
@@ -161,4 +163,51 @@ export function lidPlaceAgain(
   const lying = Math.abs((old.elevation ?? 0) - (fresh.elevation ?? 0)) < 0.01 && !(old.rotationX ?? 0) && !(old.rotationZ ?? 0);
   const meets = old.x - fresh.width / 2 < box.maxX && old.x + fresh.width / 2 > box.minX && old.z - fresh.depth / 2 < box.maxZ && old.z + fresh.depth / 2 > box.minZ;
   return lying && meets ? { x: fresh.x, z: fresh.z, elevation: fresh.elevation } : there;
+}
+
+/**
+ * Whether Make lid turns a hinged lid half round as it lays it beside the box (Discussion #2308). The lid is turned
+ * over about the left-right axis to lie on its plate, which puts a hinge at the back of the box at the front of the lid.
+ * Turned half round on the plate as well, its hinge lies on the same side as the box's, the two in line; a hinge on
+ * the left or the right already does.
+ */
+export function lidTurnsWithHinge(hinge: boolean, side: string): boolean {
+  return hinge && (side === "back" || side === "front");
+}
+
+/**
+ * `parts` turned about the vertical through `centre` by `degrees`, as one piece: each moves round the centre and turns
+ * by as much, so a lid and the parts printed on it or beside it keep their places to one another.
+ */
+export function lidPartsTurned(parts: readonly WorkplaneShape[], centre: { x: number; z: number }, degrees: number): WorkplaneShape[] {
+  if (Math.abs(degrees % 360) < 1e-9) return [...parts];
+  const turn = quaternionForShape({ rotation: degrees });
+  const clean = (value: number) => (Math.abs(value) < 1e-9 ? 0 : Math.round(value * 1e6) / 1e6);
+  return parts.map((part) => {
+    const offset = new THREE.Vector3(part.x - centre.x, 0, part.z - centre.z).applyQuaternion(turn);
+    return { ...part, ...composedShapeRotation({ rotation: degrees }, part), x: clean(centre.x + offset.x), z: clean(centre.z + offset.z) };
+  });
+}
+
+/**
+ * How far Make lid moves the box, its lid and their loose parts so that together they stand in the middle of the plate
+ * the box stands on (Discussion #2308): the lid lies beside the box, and a box near the plate's edge would push it past
+ * the plate. Seen from above, as the plate check sees them. Zero for nothing to move.
+ */
+export function lidSetToPlateMiddle(workspace: PlateWorkspace, box: readonly WorkplaneShape[], all: readonly WorkplaneShape[]): { dx: number; dz: number } {
+  if (!box.length || !all.length) return { dx: 0, dz: 0 };
+  const reach = (shapes: readonly WorkplaneShape[]) => shapes.map(shapeBedFootprint).reduce((sum, foot) => ({
+    minX: Math.min(sum.minX, foot.minX), maxX: Math.max(sum.maxX, foot.maxX), minZ: Math.min(sum.minZ, foot.minZ), maxZ: Math.max(sum.maxZ, foot.maxZ),
+  }), { minX: Infinity, maxX: -Infinity, minZ: Infinity, maxZ: -Infinity });
+  const under = reach(box);
+  const plate = plateIndexAt(workspace, (under.minX + under.maxX) / 2, (under.minZ + under.maxZ) / 2);
+  const set = reach(all);
+  const round = (value: number) => (Math.abs(value) < 1e-6 ? 0 : Math.round(value * 1000) / 1000);
+  return { dx: round(plateCenterX(workspace, plate) - (set.minX + set.maxX) / 2), dz: round(plateCenterZ(workspace, plate) - (set.minZ + set.maxZ) / 2) };
+}
+
+/** `shapes` with those in `ids` moved by `by`; the parts of a group sit relative to it and move along. */
+export function lidSetMoved(shapes: readonly WorkplaneShape[], ids: ReadonlySet<string>, by: { dx: number; dz: number }): WorkplaneShape[] {
+  if (!by.dx && !by.dz) return [...shapes];
+  return shapes.map((shape) => (ids.has(shape.id) ? shapeMovedBy(shape, by.dx, by.dz) : shape));
 }
