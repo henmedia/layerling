@@ -147,7 +147,7 @@ import { rememberGroupMulticolor, withRememberedMulticolor } from "@/lib/groupCo
 import { clampShellStackHeight, normalizeShellStackFoot, shellStackFloor, type ShellStackFoot } from "@/lib/shellStackLimits";
 import { GRIDFINITY_GRID } from "@/lib/gridfinityGeometry";
 import { magnetsGridLeastSize, magnetsMeetGridCells } from "@/lib/shellGridMagnets";
-import { DIVIDERS_WITH_GRID_MESSAGE, shellGridFloor, SHELL_GRID_PLAY, MAX_SHELL_GRID_CELLS, normalizeShellDividers, normalizeShellGrid, shellDividerCount, shellGridEstimate, SHELL_DIVIDER_THICKNESS, type ShellDividerWall, type ShellDividers, type ShellGrid, type ShellScoop, MAX_SHELL_POCKETS, shellSettingsList } from "@/lib/shellGridLimits";
+import { DIVIDERS_WITH_GRID_MESSAGE, shellGridFloor, SHELL_GRID_PLAY, MAX_SHELL_GRID_CELLS, normalizeShellDividers, normalizeShellGrid, shellDividerCount, shellGridEstimate, shellKeptForOpenings, SHELL_DIVIDER_THICKNESS, type ShellDividerWall, type ShellDividers, type ShellGrid, type ShellScoop, MAX_SHELL_POCKETS, shellSettingsList } from "@/lib/shellGridLimits";
 import { shellPocketOutlines } from "@/lib/shellWalls";
 import { DEFAULT_SHELL_SHELF_HEIGHT, DEFAULT_SHELL_SHELF_SPACING, clampShellShelfCount, clampShellShelfHeight, clampShellShelfSpacing, clampShellShelfWidth, shellShelfEntry } from "@/lib/shellShelfLimits";
 import { loftShellCavity } from "@/lib/loftShellCavity";
@@ -24391,13 +24391,10 @@ export function LayerlingEditor({
             if (!current) return current;
             // A wall that fitted a frame may be too thick once a floor has to stay.
             const max = shellMaxThickness({ width: shapeWidth(shellBody), depth: shapeDepth(shellBody), height: shellBody.height }, value);
-            // Stacking, the Gridfinity floor and the dividers are only for a box with the top as its one open side.
-            const sides = shellOpenSides(value);
-            const topOnly = sides.length === 1 && sides[0] === "top";
-            // A loose tray without dividers stays for a box open at one upright side as well: there it is a drawer (Discussion #2221).
-            const drawer = sides.length === 2 && sides.includes("top") && !sides.includes("bottom") && current.dividers?.insert === true && shellDividerCount(current.dividers) === 0;
-            const tray = drawer && current.dividers ? { x: 0, z: 0, insert: true, ...(current.dividers.insertPlay !== undefined ? { insertPlay: current.dividers.insertPlay } : {}), ...(current.dividers.height !== undefined ? { height: current.dividers.height } : {}), ...(current.dividers.insertKnob ? { insertKnob: current.dividers.insertKnob } : {}), ...(current.dividers.insertKnobSize !== undefined ? { insertKnobSize: current.dividers.insertKnobSize } : {}) } : null;
-            return { ...current, openings: value, thickness: Math.min(current.thickness, max), error: null, ...(topOnly ? {} : { stack: 0, gridCells: 0, gridFit: false, dividers: tray }) };
+            // Stacking, the Gridfinity floor and the dividers are only for a box with the top as its one open side; a drawer's
+            // tray, its knob and a shelf ledge stay only where the openings still have room for them.
+            const kept = shellKeptForOpenings(shellOpenSides(value), current.dividers, current.shelf ?? 0);
+            return { ...current, openings: value, thickness: Math.min(current.thickness, max), error: null, ...(kept.shelf !== (current.shelf ?? 0) ? { shelf: kept.shelf } : {}), ...(kept.topOnly ? { dividers: kept.dividers } : { stack: 0, gridCells: 0, gridFit: false, dividers: kept.dividers }) };
           })}
           gridCells={shellTool.gridCells ?? 0}
           gridFit={shellTool.gridFit === true}

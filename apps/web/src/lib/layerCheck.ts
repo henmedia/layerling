@@ -276,7 +276,9 @@ export function checkLayersOfSolid(
     if (z0 < -OVERHANG_PLATE_TOLERANCE) {
       for (const piece of up.decompose().map(keep)) {
         const box = piece.boundingBox();
-        if (box.min[2] >= -OVERHANG_PLATE_TOLERANCE) continue;
+        // The hollow inside a closed body comes out as a part of its own, turned inside out: it is no part that lies in the
+        // bed, and would be a second, empty finding for the body that holds it.
+        if (box.min[2] >= -OVERHANG_PLATE_TOLERANCE || piece.volume() <= 0) continue;
         const cut = keep(piece.slice(0));
         add({
           kind: "inBed", level: "problem", areaMm2: cut.area(), value: -box.min[2], unit: "mm",

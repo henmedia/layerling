@@ -646,11 +646,18 @@ function areaContour(picture: PreparedPicture, area: TraceArea, tolerance: numbe
   const seedY = Math.floor(area.y / picture.scaleY);
   let contour: Contour | null = null;
   if (seedX >= 0 && seedY >= 0 && seedX < width && seedY < height) {
+    // The area's colour, smoothed over the pixels round the click against noise. Only those of the clicked pixel's own
+    // colour count: a click near the area's edge would otherwise mix in the transparent or black ground beside it, and
+    // with that colour the fill would run out over the ground to the picture's edge and the area would be refused.
+    const seedOffset = (seedY * width + seedX) * 4;
+    const own = [data[seedOffset], data[seedOffset + 1], data[seedOffset + 2]];
     const colour = [0, 0, 0];
     let counted = 0;
     for (let y = Math.max(0, seedY - 1); y <= Math.min(height - 1, seedY + 1); y += 1) {
       for (let x = Math.max(0, seedX - 1); x <= Math.min(width - 1, seedX + 1); x += 1) {
         const offset = (y * width + x) * 4;
+        const seed = x === seedX && y === seedY;
+        if (!seed && (data[offset + 3] < 128 || colourDistance(data, y * width + x, own) > tolerance)) continue;
         colour[0] += data[offset];
         colour[1] += data[offset + 1];
         colour[2] += data[offset + 2];
