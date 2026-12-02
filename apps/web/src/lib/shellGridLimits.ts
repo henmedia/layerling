@@ -1,4 +1,6 @@
 import { MAX_SHELL_INSERT_KNOB_SIZE, MIN_SHELL_INSERT_KNOB_SIZE, SHELL_INSERT_KNOB_KINDS, SHELL_INSERT_KNOB_SIZE, type ShellInsertKnobKind } from "@/lib/shellInsert";
+import { shellShelfEntry } from "@/lib/shellShelfLimits";
+import type { ShellSide } from "@/types/layerling";
 import { DEFAULT_GRIDFINITY_DIVIDER_THICKNESS, GRIDFINITY_BASEPLATE_HEIGHT, GRIDFINITY_MAGNET_DEPTH, GRIDFINITY_DRAWER_CLEARANCE, GRIDFINITY_FLOOR, GRIDFINITY_GRID, MAX_GRIDFINITY_DIVIDER_THICKNESS, MAX_GRIDFINITY_LARGE_PLATE_UNITS, MIN_GRIDFINITY_DIVIDER_HEIGHT, MIN_GRIDFINITY_DIVIDER_THICKNESS } from "@/lib/gridfinityGeometry";
 
 /* What the Gridfinity floor, the fit to the grid and the dividers of a hollowed box offer; no kernel in here, so the panel can use it. */
@@ -237,4 +239,25 @@ export function shellGridEstimate(width: number, depth: number, wall: number) {
   const columns = across(width);
   const rows = across(depth);
   return { columns, rows, max: Math.min(MAX_SHELL_GRID_CELLS, columns * rows) };
+}
+
+/**
+ * What of a box's dividers and shelf ledge stays when its openings change. Dividers are only for a box with the top as
+ * its one open side (`topOnly`). A loose tray without dividers stays for a box open at one upright side as well, where
+ * it is a drawer (Discussion #2221), and only there keeps its knob: back to the top alone the knob goes, and its size
+ * with it, which the window no longer shows. A shelf ledge stays only for the openings the window offers one at;
+ * otherwise it would stay on out of sight.
+ */
+export function shellKeptForOpenings(sides: readonly ShellSide[], dividers: ShellDividers | null | undefined, shelf: number) {
+  const topOnly = sides.length === 1 && sides[0] === "top";
+  let kept: ShellDividers | null | undefined = null;
+  if (topOnly) {
+    if (dividers && (dividers.insertKnob || dividers.insertKnobSize !== undefined)) {
+      const { insertKnob: _knob, insertKnobSize: _size, ...rest } = dividers;
+      kept = rest;
+    } else kept = dividers;
+  } else if (sides.length === 2 && sides.includes("top") && !sides.includes("bottom") && dividers?.insert === true && shellDividerCount(dividers) === 0) {
+    kept = { x: 0, z: 0, insert: true, ...(dividers.insertPlay !== undefined ? { insertPlay: dividers.insertPlay } : {}), ...(dividers.height !== undefined ? { height: dividers.height } : {}), ...(dividers.insertKnob ? { insertKnob: dividers.insertKnob } : {}), ...(dividers.insertKnobSize !== undefined ? { insertKnobSize: dividers.insertKnobSize } : {}) };
+  }
+  return { topOnly, dividers: kept, shelf: shellShelfEntry(sides) === null ? 0 : shelf };
 }

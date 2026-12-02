@@ -206,12 +206,16 @@ export function shellInsertForSolids(runtime: ManifoldToplevel, divided: Manifol
     // From the rim down: what is open at a height and at every height above it, so what goes down into the box.
     let free = atRim;
     if (wallTop < rim) free = keep(free.intersect(openingAt(wallTop - FOUND)));
-    // A tray that rests on a ledge passes every ledge above it on its way in: the whole way down is looked at.
-    if (plain) for (let z = rim - TRAY_WAY_STEP; z > floor + plate; z -= TRAY_WAY_STEP) free = keep(free.intersect(openingAt(z)));
+    // A tray that rests on a ledge passes every ledge above it on its way in: the way down to each height is looked at
+    // as well. Only the way above a height narrows what stands there, so a box that is wider at the top than lower down
+    // keeps its tray as wide as it is up there, and a ledge below a height does not narrow it.
     const levels: { z: number; free: CrossSection }[] = [];
+    let passed = rim;
     for (const z of heights) {
+      if (plain) for (let at = passed - TRAY_WAY_STEP; at > Math.max(z, floor + plate); at -= TRAY_WAY_STEP) free = keep(free.intersect(openingAt(at)));
       free = keep(free.intersect(openingAt(z)));
       levels.push({ z, free });
+      passed = Math.min(passed, z);
     }
     // Slabs from each height up to the one above it, each with the outline that is free at its own foot.
     const slabs: ManifoldSolid[] = [];
@@ -259,7 +263,8 @@ export function shellInsertForSolids(runtime: ManifoldToplevel, divided: Manifol
         let body: ManifoldSolid;
         if (options.knob === "bar") {
           // A bar: the whole section, both halves, drawn out along the wall. It leaves the corners of the tray free.
-          const width = Math.max(knobSize, Math.min(knobSize * KNOB_BAR_WIDTH, along - 2 * (wall + 2)));
+          // Never wider than the tray itself, or its ends would reach into the box's side walls and the tray would not go in.
+          const width = Math.min(along, Math.max(knobSize, Math.min(knobSize * KNOB_BAR_WIDTH, along - 2 * (wall + 2))));
           const whole = keep(new runtime.CrossSection([[...profile.map(([across, out]) => [out, across] as [number, number]), ...profile.slice(1, -1).reverse().map(([across, out]) => [out, -across] as [number, number])].reverse()], "Positive"));
           // Drawn out along z, then turned so that it runs along x, stands up along y and points out along +z.
           body = keep(keep(keep(whole.extrude(width)).translate([0, 0, -width / 2])).rotate([0, -90, 0]));

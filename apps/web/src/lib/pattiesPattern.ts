@@ -1632,10 +1632,15 @@ function motifFigures(context: Context): PattiesLoop[] {
     // A figure of several parts is kept whole or not at all: two toes of a paw without the paw are no figure.
     const whole = parts.every((part) => part.every((p) =>
       p.y >= region.minV - 1e-7 && p.y <= region.maxV + 1e-7 && (region.period !== null || (p.x >= region.minU - 1e-7 && p.x <= region.maxU + 1e-7))));
-    if (settings.cutEdge || whole) figures.push(...parts);
+    if (!settings.cutEdge && !whole) continue;
+    figures.push(...parts);
+    for (const part of parts) MOTIF_PARTS.set(part, parts);
   }
   return figures;
 }
+
+/** The parts of a motif that stands in one place, for each of them: the plate's edge keeps them all or none. */
+const MOTIF_PARTS = new WeakMap<PattiesLoop, PattiesLoop[]>();
 
 function patternFigures(settings: PattiesSettings, region: Region, chord: number): PattiesLoop[] {
   // A pattern with measures of its own asks for neither a number of figures nor a bar.
@@ -2109,6 +2114,21 @@ export function pattiesPlan(input: Partial<PattiesSettings> | null | undefined, 
       figures = [];
       tooMany = true;
     }
+    // Without the cut at the edge a figure of several parts is kept whole or not at all, at the plate's edge as at the
+    // pattern's: each loop knows the figure it belongs to, and a loop that is outside takes the whole figure with it.
+    const parts = new Map<PattiesLoop[], number>();
+    let figureOf = figures.map((loop, index) => {
+      const all = MOTIF_PARTS.get(loop);
+      if (!all) return -1 - index;
+      if (!parts.has(all)) parts.set(all, parts.size);
+      return parts.get(all)!;
+    });
+    const wholeFigures = (inside: (loop: PattiesLoop) => boolean) => {
+      const out = new Set(figures.flatMap((loop, index) => (inside(loop) ? [] : [figureOf[index]])));
+      const kept = figures.map((_, index) => !out.has(figureOf[index]));
+      figureOf = figureOf.filter((_, index) => kept[index]);
+      return figures.filter((_, index) => kept[index]);
+    };
     // In pattern space the patterned ground is a box; round a full ring it has no left and right end.
     const inBox = (loop: PattiesLoop) => loop.every((p) =>
       p.y >= region.minV - 1e-7 && p.y <= region.maxV + 1e-7 && (region.period !== null || (p.x >= region.minU - 1e-7 && p.x <= region.maxU + 1e-7)));
@@ -2119,7 +2139,7 @@ export function pattiesPlan(input: Partial<PattiesSettings> | null | undefined, 
         return keptPieces(cut, settings.gap);
       });
     } else {
-      figures = figures.filter(inBox);
+      figures = wholeFigures(inBox);
     }
     figures = figures.map((loop) => carried(loop, layout));
     if (layout.plateBox) {
@@ -2127,7 +2147,7 @@ export function pattiesPlan(input: Partial<PattiesSettings> | null | undefined, 
       const inside = (loop: PattiesLoop) => loop.every((p) => p.x >= box.minX && p.x <= box.maxX && p.y >= box.minY && p.y <= box.maxY);
       figures = settings.cutEdge
         ? figures.flatMap((loop) => (inside(loop) ? [loop] : keptPieces(clipLoopsToBox([loop], box.minX, box.maxX, box.minY, box.maxY), settings.gap)))
-        : figures.filter(inside);
+        : wholeFigures(inside);
     }
     if (layout.plateEllipse) {
       const { a, b } = layout.plateEllipse;
@@ -2145,7 +2165,7 @@ export function pattiesPlan(input: Partial<PattiesSettings> | null | undefined, 
           return keptPieces(pieces, settings.gap);
         });
       } else {
-        figures = figures.filter(inside);
+        figures = wholeFigures(inside);
       }
     }
     if (layout.plateLoop) {
@@ -2157,7 +2177,7 @@ export function pattiesPlan(input: Partial<PattiesSettings> | null | undefined, 
       };
       figures = settings.cutEdge
         ? figures.flatMap((loop) => (inside(loop) ? [loop] : keptPieces(clipPattiesLoopToEdge(loop, edge), settings.gap)))
-        : figures.filter(inside);
+        : wholeFigures(inside);
     }
   }
   const sx = layout.stretch.x * (safeWidth / layout.width);

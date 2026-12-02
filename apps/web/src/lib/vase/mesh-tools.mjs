@@ -70,13 +70,18 @@ function bridge(poly, hole, pts) {
   }
   if (bestEdge < 0) throw new Error('Loch liegt nicht im Vieleck')
   const ea = poly[bestEdge], eb = poly[(bestEdge + 1) % poly.length]
-  let P = pts[ea][0] > pts[eb][0] ? bestEdge : (bestEdge + 1) % poly.length
+  // The ray may end on a corner of the border itself: then that corner is the one the bridge goes to. The other end of
+  // the edge, though further right, may lie behind a part of the border, and a bridge to it would cross it.
+  const onCorner = (i) => pts[i][1] === M[1] && Math.abs(pts[i][0] - bestX) <= 1e-12 * Math.max(1, Math.abs(bestX))
+  const corner = onCorner(ea) ? bestEdge : onCorner(eb) ? (bestEdge + 1) % poly.length : -1
+  let P = corner >= 0 ? corner : pts[ea][0] > pts[eb][0] ? bestEdge : (bestEdge + 1) % poly.length
   const I = [bestX, M[1]]
   // If border points lie in the triangle M-I-P, take the one with the smallest angle to the ray.
   const tri = [M, I, pts[poly[P]]]
   const ccwTri = cross(tri[0], tri[1], tri[2]) >= 0 ? tri : [tri[0], tri[2], tri[1]]
+  // Nothing lies between the hole and a corner the ray ends on: the search is only for an edge it ends on in between.
   let bestAngle = Infinity
-  for (let k = 0; k < poly.length; k++) {
+  if (corner < 0) for (let k = 0; k < poly.length; k++) {
     const q = pts[poly[k]]
     if (k === P || q[0] < M[0]) continue
     if (!inTriangle(q, ccwTri[0], ccwTri[1], ccwTri[2])) continue

@@ -438,9 +438,7 @@ export function cavityTurn(polygon: readonly Cell[], hint?: number): number {
 
 /** The height of the cavity's floor: where the middle of the inside starts to be hollow, found by walking up. */
 function cavityFloor(cad: OcctKernel, body: ShapeHandle, polygon: readonly Cell[], bottom: number, top: number) {
-  const b = bounds(polygon);
-  const x = (b.minX + b.maxX) / 2;
-  const z = (b.minZ + b.maxZ) / 2;
+  const { x, z } = cavityProbe(polygon);
   const steps = 200;
   for (let k = 0; k <= steps; k += 1) {
     const y = bottom + ((top - bottom) * k) / steps;
@@ -457,4 +455,33 @@ function cavityFloor(cad: OcctKernel, body: ShapeHandle, polygon: readonly Cell[
     return high;
   }
   return bottom;
+}
+
+/**
+ * A point well inside the cavity's outline. The middle of its bounds will not do for an L, U or C shaped box: there it
+ * lies in the notch or in a wall, and the floor found there is the box's bottom, 2 mm too low. Lines across the outline
+ * at a few depths are cut by it; the middle of the widest stretch inside is taken.
+ */
+export function cavityProbe(polygon: readonly Cell[]): Cell {
+  const b = bounds(polygon);
+  let best: Cell = { x: (b.minX + b.maxX) / 2, z: (b.minZ + b.maxZ) / 2 };
+  let widest = -1;
+  for (const share of [0.5, 0.35, 0.65, 0.2, 0.8]) {
+    const z = b.minZ + (b.maxZ - b.minZ) * share;
+    const crossings: number[] = [];
+    polygon.forEach((p, index) => {
+      const q = polygon[(index + 1) % polygon.length];
+      if (p.z > z === q.z > z) return;
+      crossings.push(p.x + ((z - p.z) / (q.z - p.z)) * (q.x - p.x));
+    });
+    crossings.sort((a, c) => a - c);
+    for (let k = 0; k + 1 < crossings.length; k += 2) {
+      const width = crossings[k + 1] - crossings[k];
+      if (width > widest + 1e-6) {
+        widest = width;
+        best = { x: (crossings[k] + crossings[k + 1]) / 2, z };
+      }
+    }
+  }
+  return best;
 }
