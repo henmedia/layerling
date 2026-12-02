@@ -9247,34 +9247,38 @@ export function LayerlingEditor({
    */
   const offsetShape = useCallback(async (target: WorkplaneShape, distance: number, shrink: boolean, edges: ShellEdges, keepCopy: boolean, sideways = false): Promise<{ shape: WorkplaneShape; asMesh: boolean }> => {
     const source = keepCopy ? cloneWorkplaneShapeTreeWithFreshIds(target, "offset") : target;
-    let offset: WorkplaneShape;
-    let asMesh = false;
+    const finished = (offset: WorkplaneShape, asMesh: boolean) => ({ shape: keepCopy ? withHoleMode(offset, true) : offset, asMesh });
+    // The kernel cannot offset a body of flat triangles at all, however few (Issue #1562): a ball is rolled over the mesh
+    // instead, which always gives round edges. Null when that gives no body either.
+    const meshOffset = async () => {
+      const made = await meshOffsetPositionsOffThread(source, distance, shrink);
+      if ("tooDense" in made) {
+        throw new Error(t("offset.errorMeshTooDense", { count: formatTriangleCount(made.tooDense), limit: formatTriangleCount(MESH_OFFSET_MAX_TRIANGLES) }));
+      }
+      const meshed = "positions" in made ? splitShapeFromWorldPositions(source, made.positions, source.id, source.name) : null;
+      return meshed ? canonicalizeShape({ ...meshed, ...(source.transparent ? { transparent: true } : {}) }) : null;
+    };
+    // A surface texture is a relief of triangles with no exact body behind it: the kernel spent 3 to 8 s on one of a few
+    // hundred triangles before it gave up, so it goes the mesh way at once.
+    if (!sideways && offersMeshOffset(source) && source.surfaceTexture && !source.cadBrep) {
+      const meshed = await meshOffset();
+      if (!meshed) throw new Error(t("offset.errorFailed"));
+      return finished(meshed, true);
+    }
     try {
-      offset = await shellShape(source, distance, "none", edges, target, { shrink, sideways });
+      return finished(await shellShape(source, distance, "none", edges, target, { shrink, sideways }), false);
     } catch (error) {
       const cannot = error instanceof Error && (error.message.includes("This body cannot be grown or shrunk by this distance") || error.message.includes("Timed out waiting for the CAD worker"));
       if (!cannot) throw error;
       // Some letters stop the kernel's offset (Discussion #1037); a plain text is then offset through its outlines.
       // A script lettering the kernel does not finish in time goes the same way.
       const asFill = textOffsetAsFill(source, distance, shrink, edges, sideways);
-      if (asFill) {
-        offset = asFill;
-      } else if (!sideways && offersMeshOffset(source)) {
-        // The kernel cannot offset a body of flat triangles at all, however few (Issue #1562): a ball is rolled over the
-        // mesh instead, which always gives round edges.
-        const made = await meshOffsetPositionsOffThread(source, distance, shrink);
-        if ("tooDense" in made) {
-          throw new Error(t("offset.errorMeshTooDense", { count: formatTriangleCount(made.tooDense), limit: formatTriangleCount(MESH_OFFSET_MAX_TRIANGLES) }));
-        }
-        const meshed = "positions" in made ? splitShapeFromWorldPositions(source, made.positions, source.id, source.name) : null;
-        if (!meshed) throw error;
-        offset = canonicalizeShape(meshed);
-        asMesh = true;
-      } else {
-        throw error;
-      }
+      if (asFill) return finished(asFill, false);
+      if (sideways || !offersMeshOffset(source)) throw error;
+      const meshed = await meshOffset();
+      if (!meshed) throw error;
+      return finished(meshed, true);
     }
-    return { shape: keepCopy ? withHoleMode(offset, true) : offset, asMesh };
   }, [shellShape]);
 
   /*
@@ -10735,6 +10739,8 @@ export function LayerlingEditor({
       const size = `${shrink ? "-" : "+"}${Number(thickness.toFixed(2))}`;
       void offsetShape(target, thickness, shrink, edges, keepCopy, shellTool.sideways === true)
         .then(({ shape: offset, asMesh }) => {
+          // A body offset in place may come back unturned, its turn baked into its mesh: its pinned notes stay where they were.
+          if (!keepCopy && !historyViewStateRef.current) notesRef.current = notesOnNewFrame(notesRef.current, target, offset);
           const done = keepCopy ? t("status.offsetCopy", { size }) : t(shrink ? "status.offsetShrunk" : "status.offsetGrown", { size: Number(thickness.toFixed(2)) });
           commitShapes(
             keepCopy ? [...shapesRef.current, offset] : shapesRef.current.map((candidate) => candidate.id === target.id ? offset : candidate),
@@ -19533,6 +19539,7 @@ export function LayerlingEditor({
         const sideways = params.sideways === true;
         const edges: ShellEdges = params.edges === "sharp" ? "sharp" : "round";
         const { shape: offset, asMesh } = await offsetShape(target, distance, shrink, edges, asHole, sideways);
+        if (!asHole && !historyViewStateRef.current) notesRef.current = notesOnNewFrame(notesRef.current, target, offset);
         commitShapes(
           asHole ? [...shapesRef.current, offset] : shapesRef.current.map((candidate) => candidate.id === target.id ? offset : candidate),
           offset.id,

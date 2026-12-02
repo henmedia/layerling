@@ -1603,7 +1603,7 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "status.offsetShrunk": "Krympt med {size} mm",
   "status.offsetCopy": "Lade till kroppen, förskjuten med {size} mm, som ett hål",
   "status.offsetMcp": "MCP försköt objektet med {size} mm",
-  "status.offsetAsMesh": "Kroppen är ett nät, så den förskjuts med rundade kanter",
+  "status.offsetAsMesh": "Kroppen är ett nät, så den försköts med rundade kanter",
   "edge.revertOffset": "Förskjutning ({size} mm)",
   "historyStep.offsetOne": "Förskjut {name}",
   "historyStep.offsetMany": "Förskjut {count} objekt",
