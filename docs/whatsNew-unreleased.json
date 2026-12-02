@@ -1,6 +1,23 @@
 [
   {
     "topic": {
+      "de": "Ansicht",
+      "en": "View"
+    },
+    "title": {
+      "de": "Der Ansichtswürfel dreht sich nicht mehr einmal herum",
+      "en": "The view cube no longer spins round"
+    },
+    "body": {
+      "de": "Wer die Ansicht über 180 Grad hinaus drehte, sah den Ansichtswürfel einmal blitzschnell ganz herumwirbeln, bevor er zur Ruhe kam. Jetzt dreht er einfach mit der Ansicht weiter.",
+      "en": "Turning the view past 180 degrees made the view cube whirl once all the way round in a flash before it settled. Now it simply keeps turning with the view."
+    },
+    "guide": {
+      "section": "viewCube"
+    }
+  },
+  {
+    "topic": {
       "de": "Anordnen",
       "en": "Arrange"
     },
