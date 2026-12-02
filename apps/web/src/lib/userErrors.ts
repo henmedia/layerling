@@ -96,6 +96,9 @@ export const ERROR_RULES: ErrorRule[] = [
   { pattern: /filletConcave:.*(too small|positive number)/i, key: "edge.concaveTooSmall" },
   // Anything else the kernel says about a scoop (could not sweep the circle, could not cut it to its end face, removed nothing).
   { pattern: /filletConcave:/i, key: "edge.errorFilletTogether" },
+  // Since occt-wasm 5.24.1 a shell that only works much thinner says so (andymai/occt-wasm#586); our hollowing reports
+  // its own messages, this catches the kernel's text should it reach a person.
+  { pattern: /shell\w*: operation failed, the depth is too large for this solid/i, key: "shell.errorTooThick" },
   { pattern: /stored STEP body holds no solid/i, key: "error.storedStepNoSolid" },
   { pattern: /Text fonts are not loaded yet/i, key: "error.fontsNotLoaded" },
   // sketch

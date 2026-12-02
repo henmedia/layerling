@@ -6,6 +6,11 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+### Kernel
+
+- **CAD kernel occt-wasm 5.24.1 (from 5.23.1), brepjs 20.29.0 (from 20.28.5):** The kernel now builds outward shells at concave edges, where it handed back the body unchanged and invalid, and says when a shell fails only because the wall is too thick for the body (andymai/occt-wasm#586); a failure without text now names its OCCT exception (andymai/occt-wasm#583). An outward offset or thicken whose result is invalid now throws; hollowing and Offset already try each join and tolerance in turn and take only a closed result, so they go on as before, and the kernel's new text about a too thick wall is shown as the wall-too-thick message should it ever reach the screen. brepjs only adds an export.
+- **Security:** fast-xml-parser updated to 5.12.1 (moderate advisory, found by `npm audit`).
+
 ## 1.190.0
 
 ### Export
