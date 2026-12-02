@@ -9246,7 +9246,11 @@ export function LayerlingEditor({
    * mesh way, its edges round whatever was asked.
    */
   const offsetShape = useCallback(async (target: WorkplaneShape, distance: number, shrink: boolean, edges: ShellEdges, keepCopy: boolean, sideways = false): Promise<{ shape: WorkplaneShape; asMesh: boolean }> => {
+    // As Hollow refuses them: the mesh way below never reaches its check, and a locked texture lost its lock.
+    if (bodyLocked(target) || isNonSolidShape(target)) throw new Error("Select one unlocked object to hollow");
     const source = keepCopy ? cloneWorkplaneShapeTreeWithFreshIds(target, "offset") : target;
+    const sourceFingerprint = projectShapesFingerprint([target]);
+    const sourceProjectId = projectInfoRef.current.projectId;
     const finished = (offset: WorkplaneShape, asMesh: boolean) => ({ shape: keepCopy ? withHoleMode(offset, true) : offset, asMesh });
     // The kernel cannot offset a body of flat triangles at all, however few (Issue #1562): a ball is rolled over the mesh
     // instead, which always gives round edges. Null when that gives no body either.
@@ -9256,6 +9260,10 @@ export function LayerlingEditor({
         throw new Error(t("offset.errorMeshTooDense", { count: formatTriangleCount(made.tooDense), limit: formatTriangleCount(MESH_OFFSET_MAX_TRIANGLES) }));
       }
       const meshed = "positions" in made ? splitShapeFromWorldPositions(source, made.positions, source.id, source.name) : null;
+      const current = shapesRef.current.find((candidate) => candidate.id === target.id);
+      if (projectInfoRef.current.projectId !== sourceProjectId || !current || projectShapesFingerprint([current]) !== sourceFingerprint) {
+        throw new Error("The object or project changed while it was being hollowed; try again");
+      }
       return meshed ? canonicalizeShape({ ...meshed, ...(source.transparent ? { transparent: true } : {}) }) : null;
     };
     // A surface texture is a relief of triangles with no exact body behind it: the kernel spent 3 to 8 s on one of a few

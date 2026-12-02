@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { setLanguage } from "@/lib/i18n";
+import { setLanguage, t } from "@/lib/i18n";
 import { ERROR_RULES, localizedError, looksEnglish } from "@/lib/userErrors";
 import { MESSAGES_DE } from "@/lib/messages.de";
 import { MESSAGES_EN } from "@/lib/messages.en";
@@ -164,5 +164,16 @@ describe("a raw English text in a language without a word list of its own", () =
     setLanguage("en");
     expect(localizedError("makeCylinder: Standard_ConstructionError")).toBe("Something went wrong: makeCylinder: Standard_ConstructionError");
     expect(localizedError(localizedError("cut: StdFail_NotDone"))).toBe("Something went wrong: cut: StdFail_NotDone");
+  });
+
+  it("leaves a message of the person's language alone once its numbers are filled in (Issue #1562)", async () => {
+    // Plain ASCII with "is" and "of": taken for English and wrapped as an unknown error, in the panel twice.
+    await setLanguage("nl", false);
+    const dense = t("offset.errorMeshTooDense", { count: "5.548", limit: "3.000" });
+    expect(dense).not.toContain("{count}");
+    expect(localizedError(dense)).toBe(dense);
+    expect(localizedError(localizedError(dense))).toBe(dense);
+    // A raw English text still gets the Dutch sentence round it.
+    expect(localizedError("The kernel could not build the body.")).not.toBe("The kernel could not build the body.");
   });
 });
