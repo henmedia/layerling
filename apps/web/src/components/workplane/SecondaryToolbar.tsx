@@ -1505,7 +1505,8 @@ export function SecondaryToolbar({
   setFavoriteToolLabels(favoriteLabels);
   const favoriteItems: FavoriteItem[] = toolbarMode === "geometry" ? favorites.ids.flatMap((id): FavoriteItem[] => {
     const source = favoriteSources.get(id);
-    if (source) return availableInRibbon(id) || source.group === "clipboard" || source.group === "visibility" || source.group === "manage" || source.group === "shapes"
+    // As in their groups: Clipboard and Visibility follow the profile only, File and Shapes are listed above as offered.
+    if (source) return availableInRibbon(id) || (source.group === "clipboard" && profileToolVisible(profile, id, true)) || source.group === "visibility" || source.group === "manage" || source.group === "shapes"
       ? [{ id, label: source.tool.label, group: source.group, node: toolButton(source.tool, false, true) }]
       : [];
     const shape = id.startsWith("shape-") ? shownShapeAssets.find((entry) => `shape-${entry.id}` === id && !LIBRARY_TOOL_IDS.has(entry.id)) : undefined;

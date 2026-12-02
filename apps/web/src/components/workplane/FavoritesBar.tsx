@@ -37,7 +37,9 @@ function FavoriteSlots({ items, vertical }: { items: FavoriteItem[]; vertical: b
     if (!id || id === target) return;
     event.preventDefault();
     const ids = items.map((item) => item.id);
-    const rect = event.currentTarget.getBoundingClientRect();
+    // In the ribbon the slot lays its button out as if it were not there (display: contents) and has no box of its own:
+    // the button is measured.
+    const rect = (event.currentTarget.firstElementChild ?? event.currentTarget).getBoundingClientRect();
     // Dropped on the far half of a button, the favourite goes after it.
     const after = vertical ? event.clientY > rect.top + rect.height / 2 : event.clientX > rect.left + rect.width / 2;
     const without = ids.filter((entry) => entry !== id);
