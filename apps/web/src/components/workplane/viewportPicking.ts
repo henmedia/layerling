@@ -363,6 +363,9 @@ export function pickRotationPivot(state: ThreeState, clientX: number, clientY: n
   const corner = (offset: number) => new THREE.Vector3().fromArray(positions, (faceIndex * 3 + offset) * 3);
   const normal = outwardFaceNormal(corner(0), corner(1), corner(2), state.raycaster.ray.direction);
   const point = { x: hit.point.x, y: hit.point.y, z: hit.point.z };
+  // The inside of a hole or the outside of a pin takes its axis, as the Shift drag does (Discussion #2338), not the clicked spot on the wall.
+  const round = roundFaceTriangles(positions, faceIndex);
+  if (round) return { point: { ...round.axis.point }, face: null };
   return { point: planarFaceCentroid(positions, faceIndex) ?? point, face: normal ? { shapeId: mesh.userData.shapeId as string, normal, point } : null };
 }
 
