@@ -78,23 +78,26 @@ function coordinate(value: number) {
 }
 
 /**
- * The colours are written twice, on purpose. The core `basematerials` group,
- * which each object points at, is what most programs read. Bambu Studio and
- * OrcaSlicer do not read it from files they did not write themselves; they
- * read the Materials extension's `m:colorgroup`, but only when the triangles
- * point at it, and then offer to map the colours onto filaments. So every
- * triangle names the colour group too. A program that knows neither simply
- * sees the geometry.
+ * The colours are written twice, on purpose. The core `basematerials` group
+ * names them for the programs that read that one. Bambu Studio and OrcaSlicer
+ * do not read it from files they did not write themselves; they read the
+ * Materials extension's colour groups, one filament per group in the order of
+ * the groups, and give an object the filament of the group the object points
+ * at (bbs_3mf.cpp). So every colour has a `m:colorgroup` of its own, each
+ * object points at the group of its colour, and every triangle names the group
+ * of its colour too. A program that knows neither simply sees the geometry.
  *
  * OrcaSlicer and the slicers built on it do not read a colour per triangle,
- * though (#1308), and take no colour from bodies of one colour each either
- * (#2314: a box and its lid came in on filament 1). So when the file has more
- * than one colour, every triangle in it is also painted with its colour's
- * filament in their own `paint_color`, which PrusaSlicer 2.9 reads too, up to
- * 15 colours, and from which Bambu Studio 2.9 takes the filaments instead of
- * asking. The filaments follow the colour group's order, up to 32; past that a
- * face is left unpainted and prints with filament 1. A file in one colour stays
- * as it was.
+ * though (#1308). So a body of more than one colour also has each triangle
+ * painted with its colour's filament in their own `paint_color`, which
+ * PrusaSlicer 2.9 reads too, up to 15 colours, and from which Bambu Studio 2.9
+ * takes the filaments instead of asking. The filaments follow the order of the
+ * colours, up to 32; past that a face is left unpainted and prints with the
+ * body's filament. A body of one colour is not painted (#2332): painted faces
+ * win over the filament chosen for the object in the slicer, and the slicer
+ * guessed the colour change inside from the painted surface instead of the
+ * bodies. The filament of its object gives it its colour (#2314), and that one
+ * the slicer lets you change.
  */
 export function exportMeshesTo3mf(meshes: readonly ThreeMfExportMesh[], metadata: ThreeMfMetadata = {}): Uint8Array {
   return zipSync(threeMfPackageFiles(meshes, metadata), THREE_MF_ZIP_OPTIONS);
@@ -140,13 +143,14 @@ function threeMfPackageFiles(meshes: readonly ThreeMfExportMesh[], metadata: Thr
   const ordered = [...new Set((metadata.colorOrder ?? []).map((color) => displayColor(color)))].filter((color) => found.includes(color));
   const colors = [...ordered, ...found.filter((color) => !ordered.includes(color))];
   const items: string[] = [];
-  const colorGroupId = bodies.length + 2; // after the material group (1) and the objects (2...)
+  // After the material group (1) and the objects (2...): the colour groups, one per colour, in the colours' order.
+  const colorGroupId = (colorIndex: number) => bodies.length + 2 + colorIndex;
   const paints = colors.length > 1 ? colors.map((_, index) => paintColor(index + 1)) : [];
 
   const materials = colors
     .map((color, index) => `<base name="${escapeXml(`Color ${index + 1}`)}" displaycolor="${color}"/>`)
     .join("");
-  const colorGroup = colors.map((color) => `<m:color color="${color}FF"/>`).join("");
+  const colorGroups = colors.map((color, index) => `  <m:colorgroup id="${colorGroupId(index)}"><m:color color="${color}"/></m:colorgroup>\n`).join("");
   const title = metadata.title?.trim() ? `  <metadata name="Title">${escapeXml(metadata.title.trim())}</metadata>\n` : "";
   // Written piece by piece into bytes (textChunks.ts): the model of a large mesh is not held as one text.
   const model = new TextChunks();
@@ -155,8 +159,7 @@ function threeMfPackageFiles(meshes: readonly ThreeMfExportMesh[], metadata: Thr
 ${title}  <metadata name="Application">layerling</metadata>
  <resources>
   <basematerials id="1">${materials}</basematerials>
-  <m:colorgroup id="${colorGroupId}">${colorGroup}</m:colorgroup>
-`);
+${colorGroups}`);
 
   bodies.forEach(({ mesh, welded }, index) => {
     const id = index + 2; // 1 is the material group
@@ -164,17 +167,24 @@ ${title}  <metadata name="Application">layerling</metadata>
     const ownIndex = colors.indexOf(displayColor(mesh.color));
     const colorIndex = ownIndex >= 0 ? ownIndex : colors.indexOf(displayColor(mesh.faceColors?.[welded.kept[0]]));
     const name = escapeXml(mesh.name || `Body ${index + 1}`);
-    model.write(`${items.length ? "\n" : ""}  <object id="${id}" type="model" name="${name}" pid="1" pindex="${colorIndex}"><mesh><vertices>`);
+    const triangleColors = welded.faces.map((_, face) => {
+      const faceColor = mesh.faceColors?.[welded.kept[face]];
+      return faceColor ? colors.indexOf(displayColor(faceColor)) : colorIndex;
+    });
+    // Only a body of several colours is painted (#2332). One that is not prints in its object's filament: the colour its
+    // faces show, even where its own colour is another one that some other body brought into the file.
+    const painted = triangleColors.some((triangleColor) => triangleColor !== triangleColors[0]);
+    const objectColor = painted ? colorIndex : triangleColors[0];
+    model.write(`${items.length ? "\n" : ""}  <object id="${id}" type="model" name="${name}" pid="${colorGroupId(objectColor)}" pindex="0"><mesh><vertices>`);
     for (const vertex of welded.vertices) {
       const [x, y, z] = layerlingToZUp(vertex);
       model.write(`<vertex x="${coordinate(x)}" y="${coordinate(y)}" z="${coordinate(z)}"/>`);
     }
     model.write("</vertices><triangles>");
     welded.faces.forEach(([a, b, c], face) => {
-      const faceColor = mesh.faceColors?.[welded.kept[face]];
-      const triangleColor = faceColor ? colors.indexOf(displayColor(faceColor)) : colorIndex;
-      const paint = paints[triangleColor];
-      model.write(`<triangle v1="${a}" v2="${b}" v3="${c}" pid="${colorGroupId}" p1="${triangleColor}"${paint ? ` paint_color="${paint}"` : ""}/>`);
+      const triangleColor = triangleColors[face];
+      const paint = painted ? paints[triangleColor] : undefined;
+      model.write(`<triangle v1="${a}" v2="${b}" v3="${c}" pid="${colorGroupId(triangleColor)}" p1="0"${paint ? ` paint_color="${paint}"` : ""}/>`);
     });
     model.write("</triangles></mesh></object>");
     items.push(`  <item objectid="${id}"/>`);

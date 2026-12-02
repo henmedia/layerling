@@ -211,7 +211,8 @@ describe("a Gridfinity bin's letters in their own colour in a 3MF or OBJ", () =>
     expect(palette).toEqual([BIN, LETTERS]);
     const lettered = colors.filter((color) => color === LETTERS).length;
     expect(lettered).toBeGreaterThan(0);
-    expect(model.match(/p1="1"/g)).toHaveLength(lettered);
+    // One object (2) after the material group (1): the bin's colour is group 3, the letters' group 4 (#2332).
+    expect(model.match(/pid="4" p1="0"/g)).toHaveLength(lettered);
   });
 
   it("gives the letters' colour to their points in an OBJ", () => {
