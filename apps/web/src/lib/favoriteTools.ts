@@ -121,10 +121,6 @@ const update = (change: (current: FavoriteTools) => Partial<FavoriteTools>) => {
   writeFavoriteTools({ ...current, ...change(current) });
 };
 
-export function isFavoriteTool(id: string) {
-  return readFavoriteTools().ids.includes(id);
-}
-
 /** Puts a tool at the end of the favourites, or takes it out. */
 export function setFavoriteTool(id: string, favorite: boolean) {
   update((current) => ({

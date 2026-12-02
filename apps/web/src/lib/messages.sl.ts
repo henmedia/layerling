@@ -234,7 +234,7 @@ export const MESSAGES_SL: Partial<Record<MessageKey, string>> = {
   "welcome.switchImport": "Prenesete lahko tudi svoje načrte iz Tinkercada: brezplačno orodje skupnosti, ki ni del layerlinga in ga še nismo preizkusili, jih pretvori v datoteke layerlinga.",
   "welcome.switchImportLink": "Export to layerling",
   "welcome.gapTitle": "Kar layerling doda",
-  "welcome.gap1": "Posnetje in zaokrožitev robov, vedno povratna, na natančni CAD geometriji vse do datoteke STEP. Vbočena zaokrožitev pa raven rob izdolbe. Preveliko za rob? En klik najde največjo velikost, ki se prilega.",
+  "welcome.gap1": "Posnetje in zaokrožitev robov, vedno povratna, na natančni CAD geometriji vse do datoteke STEP. Vbočena zaokrožitev pa rob izdolbe, raven ali ukrivljen. Preveliko za rob? En klik najde največjo velikost, ki se prilega.",
   "welcome.gap2": "Izdolbljenje teles (enakomerna debelina sten) in delitev z ravnino, tudi poševno.",
   "welcome.gap3": "Skice z natančnimi merami in zaobljenimi oglišči, ki jih iztisneš v telesa, zavrtiš okoli osi ali povlečeš vzdolž poti.",
   "welcome.gap4": "Navoji: vijaki, matice, navojne palice in navojne luknje, metrični, UNC/UNF in Whitworth.",

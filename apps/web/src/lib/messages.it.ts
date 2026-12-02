@@ -249,7 +249,7 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "welcome.switchImport": "Anche i tuoi design di Tinkercad possono venire con te: uno strumento gratuito della community, non parte di layerling e non ancora provato da noi, li converte in file layerling.",
   "welcome.switchImportLink": "Export to layerling",
   "welcome.gapTitle": "Cosa offre in più layerling",
-  "welcome.gap1": "Smussa e arrotonda gli spigoli, con la possibilità di annullare o modificare l'operazione in qualsiasi momento, mantenendo una geometria CAD precisa fino al file STEP. Il raccordo concavo invece scava uno spigolo diritto. Troppo grande per lo spigolo? Un clic trova la misura più grande che entra.",
+  "welcome.gap1": "Smussa e arrotonda gli spigoli, con la possibilità di annullare o modificare l'operazione in qualsiasi momento, mantenendo una geometria CAD precisa fino al file STEP. Il raccordo concavo invece scava uno spigolo, diritto o curvo. Troppo grande per lo spigolo? Un clic trova la misura più grande che entra.",
   "welcome.gap2": "Svuota i solidi mantenendo uno spessore uniforme delle pareti e dividili con un piano, anche inclinato.",
   "welcome.gap3": "Crea schizzi con misure precise e angoli arrotondati e trasformali in solidi tramite estrusione, rivoluzione attorno a un asse o trascinamento lungo un percorso.",
   "welcome.gap4": "Crea filettature: viti, dadi, barre filettate e fori maschiati, con standard metrici, UNC/UNF e Whitworth.",

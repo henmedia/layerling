@@ -448,7 +448,7 @@ export const MESSAGES_CS: Record<MessageKey, string> = {
   "welcome.switchImport": "Můžete si přenést i své návrhy z Tinkercadu: bezplatný nástroj od komunity, který není součástí layerlingu a který jsme ještě sami nezkoušeli, je převede na soubory layerlingu.",
   "welcome.switchImportLink": "Export to layerling",
   "welcome.gapTitle": "Co Layerling přidává",
-  "welcome.gap1": "Zkosení a zaoblení hran, která můžete kdykoliv změnit nebo odstranit. Přesná CAD geometrie zůstává zachována i při exportu do STEP. Konkávní zaoblení naopak vyřízne rovnou hranu dovnitř. Příliš velké pro hranu? Jedno kliknutí najde největší velikost, která se vejde.",
+  "welcome.gap1": "Zkosení a zaoblení hran, která můžete kdykoliv změnit nebo odstranit. Přesná CAD geometrie zůstává zachována i při exportu do STEP. Konkávní zaoblení naopak vyřízne hranu dovnitř, rovnou i zakřivenou. Příliš velké pro hranu? Jedno kliknutí najde největší velikost, která se vejde.",
   "welcome.gap2": "Vytváření dutin s rovnoměrnou tloušťkou stěn a rozdělování těles rovinou, i šikmou.",
   "welcome.gap3": "Náčrty s přesnými rozměry a zaoblenými rohy, ze kterých vznikají tělesa vysunutím, rotací kolem osy nebo tažením po dráze.",
   "welcome.gap4": "Závity: šrouby, matice, závitové tyče a závitové otvory; metrické, UNC/UNF i Whitworthovy.",

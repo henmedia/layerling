@@ -259,7 +259,7 @@ export const MESSAGES_PL: Partial<Record<MessageKey, string>> = {
   "welcome.switchImport": "Swoje projekty z Tinkercada też możesz przenieść: darmowe narzędzie od społeczności, które nie jest częścią layerlinga i którego jeszcze nie testowaliśmy, zamienia je na pliki layerlinga.",
   "welcome.switchImportLink": "Export to layerling",
   "welcome.gapTitle": "Co dodaje layerling",
-  "welcome.gap1": "Fazowanie i zaokrąglanie krawędzi, także zaokrąglenie z promieniem zmieniającym się wzdłuż krawędzi, które można w każdej chwili cofnąć lub zmienić, na dokładnej geometrii CAD aż do pliku STEP. Wklęsłe zaokrąglenie wycina za to prostą krawędź do środka. Za duże dla krawędzi? Jedno kliknięcie znajduje największy pasujący rozmiar.",
+  "welcome.gap1": "Fazowanie i zaokrąglanie krawędzi, także zaokrąglenie z promieniem zmieniającym się wzdłuż krawędzi, które można w każdej chwili cofnąć lub zmienić, na dokładnej geometrii CAD aż do pliku STEP. Wklęsłe zaokrąglenie wycina za to krawędź do środka, prostą lub zakrzywioną. Za duże dla krawędzi? Jedno kliknięcie znajduje największy pasujący rozmiar.",
   "welcome.gap2": "Wydrążanie brył (równa grubość ścianki) i dzielenie ich płaszczyzną, także ukośną.",
   "welcome.gap3": "Szkice z dokładnymi wymiarami i zaokrąglonymi narożnikami, które wyciągasz w bryły, obracasz wokół osi albo prowadzisz po krzywych.",
   "welcome.gap4": "Gwinty: śruby, nakrętki, pręty gwintowane i otwory gwintowane, metryczne, UNC/UNF i Whitworth.",

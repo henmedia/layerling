@@ -247,7 +247,7 @@ export const MESSAGES_FR: Partial<Record<MessageKey, string>> = {
   "welcome.switchImport": "Vos designs Tinkercad peuvent aussi venir avec vous : un outil gratuit de la communauté, qui ne fait pas partie de layerling et que nous n'avons pas encore testé, les convertit en fichiers layerling.",
   "welcome.switchImportLink": "Export to layerling",
   "welcome.gapTitle": "Ce que layerling apporte en plus",
-  "welcome.gap1": "Chanfreinez et arêtes de congé, reprises ou modifiées à tout moment, sur la géométrie CAO exacte jusqu'au fichier STEP. Un congé concave creuse au contraire une arête droite. Trop grand pour l'arête ? Un clic trouve la plus grande taille qui passe.",
+  "welcome.gap1": "Chanfreinez et arêtes de congé, reprises ou modifiées à tout moment, sur la géométrie CAO exacte jusqu'au fichier STEP. Un congé concave creuse au contraire une arête, droite ou courbe. Trop grand pour l'arête ? Un clic trouve la plus grande taille qui passe.",
   "welcome.gap2": "Évidez les corps (même épaisseur de paroi) et divisez-les avec un rabot, également incliné.",
   "welcome.gap3": "Des esquisses avec des mesures exactes et des coins arrondis que vous extrudez en corps, tournez autour d'un axe ou tirez le long d'un chemin.",
   "welcome.gap4": "Filetages : vis, écrous, tiges filetées et trous taraudés, métriques, UNC/UNF et Whitworth.",

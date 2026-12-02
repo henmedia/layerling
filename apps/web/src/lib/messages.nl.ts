@@ -252,7 +252,7 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "welcome.switchImport": "Ook je Tinkercad-ontwerpen kunnen mee: een gratis hulpmiddel uit de community, geen onderdeel van layerling en door ons nog niet getest, zet ze om in layerling-bestanden.",
   "welcome.switchImportLink": "Export to layerling",
   "welcome.gapTitle": "Wat layerling toevoegt",
-  "welcome.gap1": "Randen afschuinen en afronden, op elk moment terug te draaien of aan te passen, op exacte CAD-geometrie tot in het STEP-bestand. Een holle afronding holt juist een rechte rand uit. Te groot voor de rand? Eén klik vindt de grootste maat die past.",
+  "welcome.gap1": "Randen afschuinen en afronden, op elk moment terug te draaien of aan te passen, op exacte CAD-geometrie tot in het STEP-bestand. Een holle afronding holt juist een rand uit, recht of gebogen. Te groot voor de rand? Eén klik vindt de grootste maat die past.",
   "welcome.gap2": "Lichamen uithollen (gelijke wanddikte) en met een vlak splitsen, ook schuin.",
   "welcome.gap3": "Schetsen met exacte maten en afgeronde hoeken die je tot lichamen extrudeert, rond een as wentelt of langs een pad trekt.",
   "welcome.gap4": "Schroefdraad: bouten, moeren, draadstangen en getapte gaten, metrisch, UNC/UNF en Whitworth.",

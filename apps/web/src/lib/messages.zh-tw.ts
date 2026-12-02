@@ -253,7 +253,7 @@ export const MESSAGES_ZH_TW: Partial<Record<MessageKey, string>> = {
   "welcome.switchImport": "你的 Tinkercad 設計也可以帶過來：社群的一個免費工具（不屬於 layerling，我們也還沒有測試過）可以把它們轉換成 layerling 檔案。",
   "welcome.switchImportLink": "Export to layerling",
   "welcome.gapTitle": "layerling 多了什麼",
-  "welcome.gap1": "邊的倒角與圓角，圓角半徑還能沿邊變化，隨時復原或修改，全程採用精確的 CAD 幾何，一路帶進 STEP 檔案。凹圓角則可以把直邊挖成內凹的圓弧。尺寸對這條邊太大？點一下就能找到可用的最大尺寸。",
+  "welcome.gap1": "邊的倒角與圓角，圓角半徑還能沿邊變化，隨時復原或修改，全程採用精確的 CAD 幾何，一路帶進 STEP 檔案。凹圓角則可以把邊挖成內凹的圓弧，直邊與曲邊皆可。尺寸對這條邊太大？點一下就能找到可用的最大尺寸。",
   "welcome.gap2": "將實體抽殼（壁厚均勻），並用平面分割，也可以斜切。",
   "welcome.gap3": "具備精確尺寸與圓角的草圖，可擠出成實體、繞軸旋轉或沿路徑掃掠。",
   "welcome.gap4": "螺紋：螺絲、螺帽、螺柱與攻牙孔，涵蓋公制、UNC/UNF 與惠氏螺紋。",

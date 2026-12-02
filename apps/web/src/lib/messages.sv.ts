@@ -248,7 +248,7 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "welcome.switchImport": "Dina Tinkercad-designer kan följa med också: ett gratis verktyg från communityn, som inte ingår i layerling och ännu inte är testat av oss, konverterar dem till layerling-filer.",
   "welcome.switchImportLink": "Export to layerling",
   "welcome.gapTitle": "Vad layerling lägger till",
-  "welcome.gap1": "Fasa och avrunda kanter, även en avrundning med radie som ändras längs kanten, som kan ångras eller ändras när som helst, på exakt CAD-geometri ända ut i STEP-filen. En konkav avrundning gröper i stället ur en rak kant. För stor för kanten? Ett klick hittar det största måttet som får plats.",
+  "welcome.gap1": "Fasa och avrunda kanter, även en avrundning med radie som ändras längs kanten, som kan ångras eller ändras när som helst, på exakt CAD-geometri ända ut i STEP-filen. En konkav avrundning gröper i stället ur en kant, rak eller böjd. För stor för kanten? Ett klick hittar det största måttet som får plats.",
   "welcome.gap2": "Gröp ur kroppar (jämn väggtjocklek) och dela dem med ett plan, även lutat.",
   "welcome.gap3": "Skisser med exakta mått och rundade hörn som du extruderar till kroppar, roterar runt en axel eller sveper längs en bana.",
   "welcome.gap4": "Gängor: skruvar, muttrar, gängstänger och gängade hål – metriska, UNC/UNF och Whitworth.",

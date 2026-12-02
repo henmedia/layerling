@@ -255,7 +255,7 @@ export const MESSAGES_ES: Partial<Record<MessageKey, string>> = {
   "welcome.switchImport": "También puedes traer tus diseños de Tinkercad: una herramienta gratuita de la comunidad, que no forma parte de layerling y que aún no hemos probado, los convierte en archivos de layerling.",
   "welcome.switchImportLink": "Export to layerling",
   "welcome.gapTitle": "Lo que layerling añade",
-  "welcome.gap1": "Achaflanar y redondear aristas, también con un redondeo cuyo radio cambia a lo largo de la arista, y deshacerlo o cambiarlo en cualquier momento, sobre geometría CAD exacta que llega intacta al archivo STEP. El redondeo cóncavo, en cambio, vacía una arista recta. ¿Demasiado grande para la arista? Un clic encuentra el mayor tamaño que cabe.",
+  "welcome.gap1": "Achaflanar y redondear aristas, también con un redondeo cuyo radio cambia a lo largo de la arista, y deshacerlo o cambiarlo en cualquier momento, sobre geometría CAD exacta que llega intacta al archivo STEP. El redondeo cóncavo, en cambio, vacía una arista, recta o curva. ¿Demasiado grande para la arista? Un clic encuentra el mayor tamaño que cabe.",
   "welcome.gap2": "Vaciar cuerpos (con grosor de pared uniforme) y dividirlos con un plano, también inclinado.",
   "welcome.gap3": "Bocetos con medidas exactas y esquinas redondeadas, que extruyes para crear cuerpos, revolucionas alrededor de un eje o barres a lo largo de una trayectoria.",
   "welcome.gap4": "Roscas métricas, UNC/UNF y Whitworth: tornillos, tuercas, varillas roscadas y orificios roscados.",

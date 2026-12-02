@@ -1551,7 +1551,7 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "welcome.switchImport": "Dine Tinkercad-designs kan også komme med: et gratis værktøj fra fællesskabet, som ikke er en del af layerling og endnu ikke er prøvet af os, laver dem om til layerling-filer.",
   "welcome.switchImportLink": "Export to layerling",
   "welcome.gapTitle": "Hvad layerling tilføjer",
-  "welcome.gap1": "Fase og rund kanter, trukket tilbage eller ændret når som helst, på præcis CAD-geometri helt ind i STEP-filen. Konkav skærer i stedet en lige kant ud som en hulkehl. For stor til kanten? Ét klik finder den største størrelse, der passer.",
+  "welcome.gap1": "Fase og rund kanter, trukket tilbage eller ændret når som helst, på præcis CAD-geometri helt ind i STEP-filen. Konkav skærer i stedet en kant ud som en hulkehl, lige eller buet. For stor til kanten? Ét klik finder den største størrelse, der passer.",
   "welcome.gap2": "Hulrum i former (jævn vægtykkelse) og del dem med et plan, også skråt.",
   "welcome.gap3": "Skitser med præcise mål og rundede hjørner som du ekstrudere til former eller revolverer omkring en akse.",
   "welcome.gap4": "Gevind: skruer, møtrikker, gevindstænger og gevindhuller, metrisk, UNC/UNF og Whitworth.",
