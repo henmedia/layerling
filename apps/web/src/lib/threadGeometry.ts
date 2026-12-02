@@ -1015,8 +1015,11 @@ export function threadCollarDiameterLimits(settings: CollarShape) {
   if (settings.role === "nut") {
     // The collar's top face runs from the bore's mouth outwards: the mouth is the thread, its play and the top chamfer on
     // both sides. A collar narrower than that turned the face over; it stays 0.1 mm wider, as far as the nut's face reaches.
+    // On a nut under about 1.33 mm, 1.3 times the thread plus 0.4 mm is wider than its flats and turned the collar's
+    // top face over (Runde 17): there the walled minimum stops 0.05 mm within the flats. Every larger nut is as before.
     const mouth = settings.diameter + (settings.clearance ?? 0) + 2 * (settings.chamfer ?? 0);
-    const min = Math.max(settings.diameter * 1.3 + 0.4, Math.min(widest, mouth + 0.1));
+    const walled = settings.diameter * 1.3 + 0.4;
+    const min = Math.max(walled < widest ? walled : widest - 0.05, Math.min(widest, mouth + 0.1));
     return { min, max: Math.max(min, widest - 0.4) };
   }
   const min = settings.diameter + 0.4;

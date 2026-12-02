@@ -2551,6 +2551,7 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "status.sketchHandleAdjusted": "Curvehandvat aangepast",
   "status.sketchMadeCorner": "Hoek gemaakt",
   "status.sketchLineCurved": "Lijn gebogen",
+  "status.sketchLineCannotCurve": "Deze lijn kan niet gebogen worden: de grepen op haar punten zijn al bezet door andere curven.",
   "status.sketchLineStraightened": "Lijn rechtgetrokken",
   "status.sketchLinesCurved": "{count} lijnen gebogen",
   "status.sketchLinesStraightened": "{count} lijnen rechtgetrokken",

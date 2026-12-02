@@ -1375,7 +1375,12 @@ async function splitGroupHalf(group: WorkplaneShape, parts: WorkplaneShape[], re
   // A group of one would only be in the way: the part stands for the half, in the colour the group showed it in.
   if (parts.length === 1) {
     const [part] = parts;
-    const only = { ...part, id, name, hidden: group.hidden, ...(group.multicolor === false ? { color: group.color } : {}) };
+    // As the view draws it (groupChildAppearance): a group in one colour gives the part that colour, letters and paint
+    // included; a part's own paint shows only where it stood in a bundle.
+    const appearance = !groupShowsPartColors(group)
+      ? { color: group.color, multicolor: false, gridfinityLabelColor: undefined, paint: undefined }
+      : group.groupOperation === "bundle" ? {} : { paint: undefined };
+    const only = { ...part, id, name, hidden: group.hidden, ...appearance };
     return canonicalizeShape(group.hole ? withHoleMode(only, true) : only);
   }
   const rebuilt = await rebuildGroup(group, parts);
@@ -1862,7 +1867,7 @@ export const SECTION_SEEN_FROM_KEYS = {
 export function expandBundles(source: readonly WorkplaneShape[]): WorkplaneShape[] {
   return source.flatMap((shape) => (
     shape.groupOperation === "bundle" && shape.groupedShapes?.length && !keptWholeForItsDeform(shape)
-      ? expandBundles(bundleExportParts(shape).map((part) => (shape.multicolor === false ? { ...part, color: shape.color, gridfinityLabelColor: undefined } : part))).filter((part) => !part.hidden)
+      ? expandBundles(bundleExportParts(shape).map((part) => (shape.multicolor === false ? { ...part, color: shape.color, multicolor: false, gridfinityLabelColor: undefined, paint: undefined } : part))).filter((part) => !part.hidden)
       : [shape]
   ));
 }
@@ -2071,7 +2076,7 @@ function partColorMeshes(shape: WorkplaneShape): Array<{ mesh: MeshData; color: 
   const scale = imported ? null : groupedContentScale(shape, localGroupBounds(shape.groupedShapes ?? []));
   // A tapered or twisted group turns each part over the whole group's height, as meshForShape does, not over the
   // part's own: the pattern of a twisted bundle, higher up than its body, kept its colour off the twisted faces (#1648).
-  const frame = !imported && shapeHasShapeDeform(shape) ? deformFrameOf(groupedContentMesh(shape).vertices) : undefined;
+  const frame = !imported && shapeHasShapeDeform(shape) ? deformFrameOf(groupedContentMesh(shape, true).vertices) : undefined;
   const meshes: Array<{ mesh: MeshData; color: string }> = [];
   const add = (local: MeshData, color: string) => {
     if (local.faces.length === 0) return;

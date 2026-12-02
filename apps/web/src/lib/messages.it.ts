@@ -2618,6 +2618,7 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "status.sketchHandleAdjusted": "Maniglia della curva regolata",
   "status.sketchMadeCorner": "Angolo creato",
   "status.sketchLineCurved": "Linea trasformata in curva",
+  "status.sketchLineCannotCurve": "Questa linea non si può curvare: le maniglie nei suoi punti sono già usate da altre curve.",
   "status.sketchLineStraightened": "Linea raddrizzata",
   "status.sketchLinesCurved": "{count} linee trasformate in curve",
   "status.sketchLinesStraightened": "{count} linee raddrizzate",

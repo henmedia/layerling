@@ -51,7 +51,7 @@ import { resizePointerOnGrid } from "@/lib/sketchFrameResize";
 import { viewArrowStep } from "@/lib/viewArrowKeys";
 import { flushSync } from "react-dom";
 import { resizeSketchPoints, resizeSketchPointsToSize, type ResizeHandle, type SelectionBounds } from "@/lib/sketchSelectionResize";
-import { alignSketchSelection, canAlignSketchSelection, type SketchAlignMode } from "@/lib/sketchAlign";
+import { alignSketchSelection, canAlignSketchSelection, sketchPointsBounds, type SketchAlignMode } from "@/lib/sketchAlign";
 import { changesLockedOutline, lockedCornerTurn, lockedLengthAnchor, sketchLockState } from "@/lib/sketchLock";
 import { dragRotationDegrees, rotateSketchPointsAbout, sketchPointsPivot, sketchTurnRing, sketchTurnStep, SKETCH_TURN_RING_STEP } from "@/lib/sketchRotation";
 import { calibrateImage, centreImage, cropImage, imageAngleTo, imageCorners, imageCropViewBox, imageHandlePositions, normalizeImageRotation, resizeImage, rotateImage, sketchImageSizeLimits, uncropImage } from "@/lib/sketchImageTransform";
@@ -254,14 +254,10 @@ function clamp(value: number, min: number, max: number) {
   return Math.min(max, Math.max(min, value));
 }
 
-function boundsForSketchPoints(points: SketchPoint[]): SelectionBounds | null {
+/** The selection frame: the points and the curves between them, as far as a curve bows out (Runde 17). */
+function boundsForSketchPoints(points: SketchPoint[], segments: readonly SketchSegment[]): SelectionBounds | null {
   if (points.length < 2) return null;
-  const xs = points.map((point) => point.x);
-  const zs = points.map((point) => point.z);
-  const minX = Math.min(...xs);
-  const maxX = Math.max(...xs);
-  const minZ = Math.min(...zs);
-  const maxZ = Math.max(...zs);
+  const { minX, maxX, minZ, maxZ } = sketchPointsBounds(points, segments);
   return {
     minX,
     maxX,
@@ -1247,7 +1243,7 @@ export function SketchWorkspace({
   const selectedGeometryPoints = selected?.kind === "multiple"
     ? selected.pointIds.map((id) => pointById.get(id)).filter((point): point is SketchPoint => Boolean(point))
     : [];
-  const selectedGeometryBounds = boundsForSketchPoints(selectedGeometryPoints);
+  const selectedGeometryBounds = boundsForSketchPoints(selectedGeometryPoints, displayProfile.segments);
   // A selection with a locked outline in it (#653) keeps its handles, grey and inert, as a locked body in 3D.
   const selectionLock = selected?.kind === "multiple" ? sketchLockState(profile, selected.pointIds) : "none";
   // Two outlines or more selected: they can be lined up on each other (#836).
@@ -1438,7 +1434,7 @@ export function SketchWorkspace({
     boxSizeEditDoneRef.current = true;
     if (selected?.kind === "multiple") {
       const startPoints = selected.pointIds.map((id) => profile.points.find((entry) => entry.id === id)).filter((entry): entry is SketchPoint => Boolean(entry));
-      const bounds = boundsForSketchPoints(startPoints);
+      const bounds = boundsForSketchPoints(startPoints, profile.segments);
       if (bounds) {
         const current = editingBoxSize.axis === "x" ? bounds.width : bounds.depth;
         const size = resolveLengthMm(editingBoxSize.value, current);
@@ -1448,7 +1444,7 @@ export function SketchWorkspace({
       }
     }
     setEditingBoxSize(null);
-  }, [editingBoxSize, onTransformPoints, profile.points, selected]);
+  }, [editingBoxSize, onTransformPoints, profile.points, profile.segments, selected]);
 
   const angleEditDoneRef = useRef(false);
   const startAngleEdit = useCallback((pointId: string, value: string, sketchPos: { x: number; z: number }) => {
@@ -3366,7 +3362,7 @@ export function SketchWorkspace({
                       }
                       if (event.button !== 0 || selected?.kind !== "multiple" || selectionLocked) return;
                       const startPoints = selected.pointIds.map((id) => profile.points.find((entry) => entry.id === id)).filter((entry): entry is SketchPoint => Boolean(entry)).map((entry) => ({ ...entry, handleIn: entry.handleIn ? { ...entry.handleIn } : undefined, handleOut: entry.handleOut ? { ...entry.handleOut } : undefined }));
-                      const bounds = boundsForSketchPoints(startPoints);
+                      const bounds = boundsForSketchPoints(startPoints, profile.segments);
                       if (!bounds) return;
                       beginEntityDrag(event, { kind: "resize-selection", pointerId: event.pointerId, handle: handle.id, current: { x: handle.x, z: handle.z }, grab: handle.grab, startPoints, bounds });
                     }}

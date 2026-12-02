@@ -2507,6 +2507,7 @@ export const MESSAGES_PL: Partial<Record<MessageKey, string>> = {
   "status.sketchHandleAdjusted": "Poprawiono uchwyt krzywej",
   "status.sketchMadeCorner": "Zamieniono w narożnik",
   "status.sketchLineCurved": "Linia wygięta",
+  "status.sketchLineCannotCurve": "Tej linii nie można zakrzywić: uchwyty w jej punktach są już zajęte przez inne krzywe.",
   "status.sketchLineStraightened": "Linia wyprostowana",
   "status.sketchLinesCurved": "Wygięte linie: {count}",
   "status.sketchLinesStraightened": "Wyprostowane linie: {count}",

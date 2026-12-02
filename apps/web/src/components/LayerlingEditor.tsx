@@ -266,7 +266,7 @@ import type { CrossSection } from "manifold-3d";
 import { DrawingTooComplexError } from "@/lib/drawingProjection";
 import { DEFAULT_TAPER_DIMENSION_MAX, keyboardNudgeCoarseFactor, keyboardNudgeStep, normalizeShapeCustomizations, normalizeSnapGrid, normalizeWorkspaceSettings, shapeDimensionLimit, workplaneSettingsFingerprint } from "@/lib/workplaneSettings";
 import { latchBox, latchPlan } from "@/lib/latchShape";
-import { MCP_GRIDFINITY_SPLIT_NEEDS, mcpGridfinityOutlinePatch, mcpGridfinityOverhangPatch, mcpLoftPatch, mcpGridfinityPatch, mcpPulleySizePatch, mcpGridfinityPaddingPatch, mcpGridfinitySplitCheck, mcpThreadSizeParams } from "@/lib/mcpShapeSettings";
+import { MCP_GRIDFINITY_SPLIT_NEEDS, mcpGridfinityOutlinePatch, mcpGridfinityOverhangPatch, mcpLoftPatch, mcpGridfinityPatch, mcpFootprintSizePatch, mcpPulleySizePatch, mcpGridfinityPaddingPatch, mcpGridfinitySplitCheck, mcpThreadSizeParams } from "@/lib/mcpShapeSettings";
 import { createNoteId, normalizeNotes, NOTE_COUNT_LIMIT, NOTE_TEXT_LIMIT, referencePoints } from "@/lib/workplaneNotes";
 import { findShapeInHistoryState } from "@/lib/historyRestore";
 import { noteAnchorFromWorld, notesAfterShapeChange, notesPinnedTo, notesPutBack } from "@/lib/noteAnchoring";
@@ -6913,7 +6913,9 @@ export function LayerlingEditor({
 
   const curveSketchSegmentAction = useCallback((id: string) => {
     const next = curveSketchSegment(sketchProfile, id);
+    // Null when both ends' handles are taken by other curves (a point holds one handle each way).
     if (next) commitSketchProfile(next, t("status.sketchLineCurved"));
+    else setNotice(t("status.sketchLineCannotCurve"));
   }, [commitSketchProfile, sketchProfile]);
 
   /** Curves every selected straight line at once, one undo step (#283). */
@@ -6930,6 +6932,7 @@ export function LayerlingEditor({
       }
     }
     if (count > 0) commitSketchProfile(next, count === 1 ? t("status.sketchLineCurved") : t("status.sketchLinesCurved", { count }));
+    else if (ids.some((id) => next.segments.some((entry) => entry.id === id && !isSegmentCurved(next, entry)))) setNotice(t("status.sketchLineCannotCurve"));
   }, [commitSketchProfile, sketchProfile]);
 
   /** Makes every selected curved line straight again at once (#283). */
@@ -17075,6 +17078,8 @@ export function LayerlingEditor({
         }
         // A pulley's width, depth, size or height become its teeth and belt width, as a dragged handle does.
         Object.assign(patch, mcpPulleySizePatch(target, patch));
+        // A cone's radii, a pyramid's top, a lean and a taper follow a new width or depth, as a typed measure moves them.
+        Object.assign(patch, mcpFootprintSizePatch(target, patch, params));
         const pivotRequest = mcpPivotRequest(params.rotationPivot);
         const withPivotRequest = (shape: WorkplaneShape) => pivotRequest === undefined
           ? shape

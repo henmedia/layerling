@@ -2546,6 +2546,7 @@ export const MESSAGES_RU: Partial<Record<MessageKey, string>> = {
   "status.sketchHandleAdjusted": "Маркер кривой изменён",
   "status.sketchMadeCorner": "Угол образован",
   "status.sketchLineCurved": "Линия изогнута",
+  "status.sketchLineCannotCurve": "Эту линию нельзя изогнуть: маркеры в её точках уже заняты другими кривыми.",
   "status.sketchLineStraightened": "Линия выпрямлена",
   "status.sketchLinesCurved": "Изогнуто линий: {count}",
   "status.sketchLinesStraightened": "Выпрямлено линий: {count}",

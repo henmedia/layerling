@@ -2551,6 +2551,7 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "status.sketchHandleAdjusted": "Kurvengriff verstellt",
   "status.sketchMadeCorner": "In eine Ecke umgewandelt",
   "status.sketchLineCurved": "Linie gekrümmt",
+  "status.sketchLineCannotCurve": "Diese Linie lässt sich nicht krümmen: An ihren Punkten sind die Griffe schon von anderen Kurven belegt.",
   "status.sketchLineStraightened": "Linie gerade gemacht",
   "status.sketchLinesCurved": "{count} Linien gekrümmt",
   "status.sketchLinesStraightened": "{count} Linien gerade gemacht",

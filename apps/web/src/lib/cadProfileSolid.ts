@@ -1274,16 +1274,33 @@ export function profileExtrusionSolid(cad: OcctKernel, profile: CadModifierProfi
       if (!cad.isSolid(rounded) || !isValid(rounded) || !(cad.getVolume(rounded) > 0)) throw new Error("The rounded ends of the profile solid are not valid");
       return rounded;
     };
-    // One radius at both ends is one fillet; two radii are two, each end on its own and the other end left as it was.
-    if (Math.abs(topFillet - bottomFillet) < 1e-9) {
-      const rounded = cad.fillet(solid, [...endEdges(solid, true), ...endEdges(solid, false)], topFillet);
-      if (!cad.isSolid(rounded) || !isValid(rounded) || !(cad.getVolume(rounded) > 0)) throw new Error("The rounded ends of the profile solid are not valid");
+    const roundBoth = (topRadius: number, bottomRadius: number) => {
+      // One radius at both ends is one fillet; two radii are two, each end on its own and the other end left as it was.
+      if (Math.abs(topRadius - bottomRadius) < 1e-9) {
+        const rounded = cad.fillet(solid, [...endEdges(solid, true), ...endEdges(solid, false)], topRadius);
+        if (!cad.isSolid(rounded) || !isValid(rounded) || !(cad.getVolume(rounded) > 0)) throw new Error("The rounded ends of the profile solid are not valid");
+        return rounded;
+      }
+      let rounded = solid;
+      if (topRadius > 1e-4) rounded = roundEnd(rounded, true, topRadius);
+      if (bottomRadius > 1e-4) rounded = roundEnd(rounded, false, bottomRadius);
       return rounded;
+    };
+    try {
+      return roundBoth(topFillet, bottomFillet);
+    } catch (error) {
+      if (isKernelMemoryFault(error)) throw error;
+      // The two ends rounded so far that they meet in the middle (the slider at its end: 20 × 20 × 10 with 5 mm, or
+      // 3 and 7 mm) leave no side wall, and the kernel refuses. 0.01 mm less on each end is the first step it takes,
+      // so the radii are trimmed together to 0.02 mm short of the height, far below what a printer shows.
+      const sum = topFillet + bottomFillet;
+      const limit = profile.height - 0.02;
+      if (sum > limit && limit > 0.02) {
+        const scale = limit / sum;
+        return roundBoth(topFillet * scale, bottomFillet * scale);
+      }
+      throw error;
     }
-    let rounded = solid;
-    if (topFillet > 1e-4) rounded = roundEnd(rounded, true, topFillet);
-    if (bottomFillet > 1e-4) rounded = roundEnd(rounded, false, bottomFillet);
-    return rounded;
   }
   if (profile.capChamfer && profile.capChamfer.size > 1e-4 && profile.kind === "extrusion") {
     // A turned bound: the axis on y, a cone at 45 degrees at each end and

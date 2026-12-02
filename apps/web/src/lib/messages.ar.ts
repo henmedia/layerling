@@ -2628,6 +2628,7 @@ export const MESSAGES_AR: Partial<Record<MessageKey, string>> = {
   "status.sketchHandleAdjusted": "تم ضبط مقبض المنحنى",
   "status.sketchMadeCorner": "تم تحويلها إلى زاوية",
   "status.sketchLineCurved": "تم تحويل الخط إلى منحنى",
+  "status.sketchLineCannotCurve": "لا يمكن تقويس هذا الخط: المقابض عند نقطتيه مشغولة بالفعل بمنحنيات أخرى.",
   "status.sketchLineStraightened": "تم جعل الخط مستقيمًا",
   "status.sketchLinesCurved": "تم تحويل الخطوط إلى منحنيات: {count}",
   "status.sketchLinesStraightened": "تم جعل الخطوط مستقيمة: {count}",

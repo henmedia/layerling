@@ -2623,6 +2623,7 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "status.sketchHandleAdjusted": "Kurvhandtag justerat",
   "status.sketchMadeCorner": "Gjord till hörn",
   "status.sketchLineCurved": "Linje gjord till kurva",
+  "status.sketchLineCannotCurve": "Den här linjen kan inte böjas: handtagen i dess punkter används redan av andra kurvor.",
   "status.sketchLineStraightened": "Linje gjord rak",
   "status.sketchLinesCurved": "{count} linjer gjorda till kurvor",
   "status.sketchLinesStraightened": "{count} linjer gjorda raka",

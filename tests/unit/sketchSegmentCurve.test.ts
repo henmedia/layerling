@@ -51,13 +51,49 @@ describe("curving a straight side of a sketch (#171)", () => {
   });
 
   it("keeps a handle that another curve still needs", () => {
-    // Two curved sides that both start at a (the left one drawn the other way round).
+    // Two curved sides that both end at b: straightening one leaves the other's handle in place.
+    const profile = rectangle();
+    profile.segments[1] = { id: "s1", kind: "line", startId: "c", endId: "b" };
+    const both = curveSketchSegment(curveSketchSegment(profile, "s0")!, "s1")!;
+    const straight = straightenSketchSegment(both, "s0")!;
+    expect(isSegmentCurved(straight, straight.segments.find((s) => s.id === "s1")!)).toBe(true);
+    expect(straight.points.find((p) => p.id === "a")?.handleOut).toBeUndefined();
+  });
+
+  // Runde 17: a point has one handleOut and one handleIn. A second curve starting at a took the first one's
+  // handleOut, so curving the left side bent the top side as well.
+  it("lays a second curve from the same point the other way round instead of taking the first one's handle", () => {
     const profile = rectangle();
     profile.segments[3] = { id: "s3", kind: "line", startId: "a", endId: "d" };
-    const both = curveSketchSegment(curveSketchSegment(profile, "s0")!, "s3")!;
+    profile.points[0] = { ...profile.points[0], mode: "smooth" };
+    const first = curveSketchSegment(profile, "s0")!;
+    const handleOfTop = first.points.find((p) => p.id === "a")!.handleOut!;
+    const both = curveSketchSegment(first, "s3")!;
+    const s3 = both.segments.find((s) => s.id === "s3")!;
+    expect([s3.startId, s3.endId]).toEqual(["d", "a"]);
+    const a = both.points.find((p) => p.id === "a")!;
+    expect(a.handleOut).toEqual(handleOfTop);
+    // The left side x = 0 bows outwards, to the left.
+    expect(a.handleIn!.x).toBeLessThan(0);
+    expect(both.points.find((p) => p.id === "d")!.handleOut!.x).toBeLessThan(0);
+    expect(isSegmentCurved(both, both.segments.find((s) => s.id === "s0")!)).toBe(true);
+    expect(isSegmentCurved(both, s3)).toBe(true);
+    // The two curves bow out at a in different directions: no longer one smooth line through it.
+    expect(a.mode).toBe("split");
+    // Straightening the top side now frees its handle and keeps the left side's.
     const straight = straightenSketchSegment(both, "s0")!;
+    expect(straight.points.find((p) => p.id === "a")?.handleOut).toBeUndefined();
+    expect(straight.points.find((p) => p.id === "a")?.handleIn).toEqual(a.handleIn);
     expect(isSegmentCurved(straight, straight.segments.find((s) => s.id === "s3")!)).toBe(true);
-    expect(straight.points.find((p) => p.id === "a")?.handleOut).toBeDefined();
+  });
+
+  it("leaves a third curve at a point straight rather than bending another one", () => {
+    const profile = rectangle();
+    profile.points.push({ id: "e", x: -20, z: -20 });
+    profile.segments.push({ id: "s4", kind: "line", startId: "a", endId: "e" });
+    let next = curveSketchSegment(profile, "s0")!;
+    next = curveSketchSegment(next, "s3")!;
+    expect(curveSketchSegment(next, "s4")).toBeNull();
   });
 });
 

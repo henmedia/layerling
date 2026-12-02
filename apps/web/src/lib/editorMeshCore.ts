@@ -881,7 +881,12 @@ export function meshForShape(shape: WorkplaneShape): MeshData {
   }
 
   if (shape.groupedShapes?.length) {
-    return transformMesh(groupedContentMesh(shape), shape);
+    // A bundle's holes are not part of its body (they cut nothing of it), but its taper or twist still runs over the
+    // whole bundle, holes included, as the view draws its parts.
+    const frame = bundleLeavesOutHoles(shape) && (shapeHasTaper(shape) || shapeHasExtrudeDeform(shape))
+      ? deformFrameOf(groupedContentMesh(shape, true).vertices)
+      : undefined;
+    return transformMesh(groupedContentMesh(shape), shape, frame);
   }
 
   const cached = cachedUnplacedMesh(shape);
@@ -903,18 +908,42 @@ export function meshForShape(shape: WorkplaneShape): MeshData {
   return transformMesh(raw, shape);
 }
 
-/** A group's parts in its own frame, stretched to its size, before its own taper, twist and placement (transformMesh). */
-export function groupedContentMesh(shape: WorkplaneShape): MeshData {
+/**
+ * Whether the body of a solid bundle leaves its holes out: they cut nothing of it (the export writes its parts on
+ * their own), so a cut, a hull or an intersection with the bundle must not take them for solid. A bundle that is a
+ * hole itself keeps its holes, and one of holes only keeps them too, rather than coming out as no body at all.
+ */
+function bundleLeavesOutHoles(shape: WorkplaneShape): boolean {
+  if (shape.hole || shape.groupOperation !== "bundle") return false;
+  const shown = (shape.groupedShapes ?? []).filter((child) => !child.hidden);
+  return shown.some((child) => child.hole) && shown.some((child) => !child.hole);
+}
+
+/**
+ * A body as its frame takes it: a bundle with its holes, a bundle inside it too, as its box and the selection frame
+ * show it. Aligning, dropping and snapping measure this, so a hole that reaches past a bundle's solids still counts.
+ */
+function framingMeshForShape(shape: WorkplaneShape): MeshData {
+  if (!(shape.kind === "mesh" && shape.importedMesh) && shape.groupedShapes?.length) return transformMesh(groupedContentMesh(shape, true), shape);
+  return meshForShape(shape);
+}
+
+/**
+ * A group's parts in its own frame, stretched to its size, before its own taper, twist and placement (transformMesh).
+ * A solid bundle's holes are left out, unless `withHoles` asks for the whole frame (its box, its taper's extent).
+ */
+export function groupedContentMesh(shape: WorkplaneShape, withHoles = false): MeshData {
   const vertices: Vec3[] = [];
   const faces: [number, number, number][] = [];
   const children = shape.groupedShapes ?? [];
   const stretch = groupedContentScale(shape, localGroupBounds(children));
+  const leaveOutHoles = !withHoles && bundleLeavesOutHoles(shape);
   // A thread is not stretched with the group: it is built again at the size the stretch gives it, as Ungroup builds
   // it, so its turns keep their shape instead of coming out squeezed or pulled (Discussion #1066).
   const rebuilt: MeshData[] = [];
-  children.filter((child) => !child.hidden).forEach((child) => {
+  children.filter((child) => !child.hidden && !(leaveOutHoles && child.hole)).forEach((child) => {
     if (child.kind === "thread") rebuilt.push(meshForShape(groupedThreadAtStretch(child, stretch)));
-    else appendMeshData(vertices, faces, meshForShape(child));
+    else appendMeshData(vertices, faces, withHoles ? framingMeshForShape(child) : meshForShape(child));
   });
   // Without the stretch, split, export and alignment would see a resized
   // group at the size it had when it was grouped.
@@ -1282,7 +1311,7 @@ function aabbOfShape(shape: WorkplaneShape, ofVertices: boolean): Cuboid {
     minZ = turned.minZ + shape.z;
     maxZ = turned.maxZ + shape.z;
   } else if (!forEachImportedMeshWorldPoint(shape, widen)) {
-    const mesh = meshForShape(shape);
+    const mesh = framingMeshForShape(shape);
     if (mesh.vertices.length === 0) {
       return shapeAabb(shape);
     }

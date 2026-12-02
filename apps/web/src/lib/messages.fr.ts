@@ -2539,6 +2539,7 @@ export const MESSAGES_FR: Partial<Record<MessageKey, string>> = {
   "status.sketchHandleAdjusted": "Poignée courbe ajustée",
   "status.sketchMadeCorner": "Coin fait",
   "status.sketchLineCurved": "Ligne courbe",
+  "status.sketchLineCannotCurve": "Cette ligne ne peut pas être courbée : les poignées de ses points sont déjà prises par d'autres courbes.",
   "status.sketchLineStraightened": "Ligne rendue droite",
   "status.sketchLinesCurved": "{count} lignes courbes",
   "status.sketchLinesStraightened": "{count} lignes droites",

@@ -1183,7 +1183,8 @@ function treatPastInnerCorners(cad: OcctKernel, solid: ShapeHandle, entries: { i
   const touchingIds = edgesTouchingEnds(edgeInfos, entries.map((entry) => entry.id));
   // An edge shorter than the size, a sliver where one disc barely shows between two others, leaves the kernel nothing
   // to hold on to: forced past it, it made faces that crossed or crashed outright. Then the refusal stands.
-  if ([...entries.map((entry) => entry.id), ...touchingIds].some((id) => polylineLength(edgeInfos[id]?.points ?? []) < request.amount)) return null;
+  const edgeById = new Map(edgeInfos.map((edge) => [edge.id, edge]));
+  if ([...entries.map((entry) => entry.id), ...touchingIds].some((id) => polylineLength(edgeById.get(id)?.points ?? []) < request.amount)) return null;
   const touching = touchingIds.map((id) => edgeHandles[id]).filter((edge): edge is ShapeHandle => edge !== undefined);
   // The look for the corners counts towards the time as well: on a body of many faces it alone took 14 s (Issue #1812).
   const corners = innerCornerEdges(cad, solid, touching, request.amount, deadline);

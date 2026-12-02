@@ -276,7 +276,7 @@ function sampledPath(path: OrderedCadSketchPath) {
     const forward = segment.startId === from.id;
     const first = forward ? from.handleOut : from.handleIn;
     const second = forward ? to.handleIn : to.handleOut;
-    if (segment.kind === "line" || !first || !second) {
+    if ((segment.kind ?? "line") === "line" || !first || !second) {
       samples.push({ x: to.x, z: to.z });
       return;
     }

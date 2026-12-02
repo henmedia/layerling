@@ -12,9 +12,11 @@ import type { CadModifierEdge } from "./cadModifierTypes";
  */
 export function cornerEdgeCandidates(edges: CadModifierEdge[], selectedIds: number[], amount: number) {
   const tolerance = 1e-3;
+  // An id is not an index: edges without a polyline (a cone's tip) are left out of the list.
+  const edgeById = new Map(edges.map((edge) => [edge.id, edge]));
   const picked = new Set(selectedIds);
   const ends = selectedIds.flatMap((id) => {
-    const edge = edges[id];
+    const edge = edgeById.get(id);
     return edge && edge.points.length >= 6 ? [{ id, owner: edge.owner ?? 0, ...edgeEnds(edge.points) }] : [];
   });
   const bridges: number[] = [];
@@ -55,9 +57,11 @@ function near(first: number[], second: number[], tolerance: number) {
  */
 export function edgesTouchingEnds(edges: CadModifierEdge[], selectedIds: number[]) {
   const tolerance = 1e-3;
+  // An id is not an index: edges without a polyline (a cone's tip) are left out of the list.
+  const edgeById = new Map(edges.map((edge) => [edge.id, edge]));
   const picked = new Set(selectedIds);
   const ends = selectedIds.flatMap((id) => {
-    const edge = edges[id];
+    const edge = edgeById.get(id);
     return edge && edge.points.length >= 6 ? [{ owner: edge.owner ?? 0, ...edgeEnds(edge.points) }] : [];
   });
   return edges.filter((edge) => {

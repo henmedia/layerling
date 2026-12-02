@@ -26,6 +26,7 @@ import { aimPickRay, firstShapeHit, RENDER_LAYER_SHAPES } from "@/components/wor
 import { type ThreeState, type RotationHandleSide, type RotationHandleSides, syncTransformGuideWorldLines, formatMeasure, findShapeObject, disposeChildren } from "@/components/workplane/ViewportOverlays";
 import { MIN_SHAPE_SIZE, RENDER_LAYER_PREVIEWS, clamp, selectionFrameForShapes, shapeResourceId } from "./viewportShapeObjects";
 import { shapeCornerReliefDiameter } from "@/lib/cornerRelief";
+import { keepsRoundFootprint } from "@/lib/workplaneShapes";
 
 /** World-space offset from the height handle to the lift handle, as a fraction of selection height. */
 export const LIFT_HANDLE_HEIGHT_OFFSET_FRACTION = 0.30;
@@ -570,7 +571,7 @@ export function syncTransformOverlay(
   // (which used to appear together at a corner handle, and independently
   // editable at all, letting the two drift apart).
   // Lying on its side (Discussion #1838) such a body shows its length and its diameter, two marks again.
-  const isCircularFootprint = !frame.lying && (frame.singleShape?.kind === "cylinder" || frame.singleShape?.kind === "star" || frame.singleShape?.kind === "hirth" || frame.singleShape?.kind === "pulley" || frame.singleShape?.kind === "finishingWasher");
+  const isCircularFootprint = !frame.lying && Boolean(frame.singleShape && keepsRoundFootprint(frame.singleShape));
   const footprintDimensionMarks = Object.fromEntries(
     footprintHandleKeys.map((handleKey) => {
       if (isCircularFootprint) {

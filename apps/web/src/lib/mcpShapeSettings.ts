@@ -5,7 +5,8 @@ import { holdsShapeLock } from "@/lib/shapeLock";
 import { GRIDFINITY_OVERHANG_KEYS, GRIDFINITY_PADDING_KEYS, gridfinityLabelTextPatch, gridfinityListPatch, normalizeGridfinityPuzzleSides, gridfinityOverhangPatch, gridfinityOutlineFit, gridfinityOutlineLimit, gridfinityOutlineNeedsLargePlate, gridfinityOutlineRemovalPatch, gridfinityPaddingPatch, gridfinityPlateSplit, gridfinityPlateToWorld, gridfinityShapePatch, normalizeGridfinityOutline, normalizeGridfinityType, type GridfinityWall } from "@/lib/gridfinityGeometry";
 import { loftShapePatch, type LoftMeasures } from "@/lib/loftGeometry";
 import { pulleySizedPatch } from "@/lib/pulleyGeometry";
-import { resizedShapeSize, shapeLocalOffset } from "@/lib/workplaneShapes";
+import { footprintFollowerPatch } from "@/lib/scaleByPercent";
+import { keepsRoundFootprint, resizedShapeSize, shapeDepth, shapeHasTaper, shapeLocalOffset, shapeTaperDimensions, shapeWidth } from "@/lib/workplaneShapes";
 import { normalizeThreadProfile, THREAD_SIZES, threadSettings, threadSizeById, threadSizeFor, threadSizeSettings, threadStandardSize } from "@/lib/threadGeometry";
 
 /**
@@ -281,4 +282,44 @@ export function mcpPulleySizePatch(target: WorkplaneShape, patch: Partial<Workpl
     height: beltAsked ? undefined : height,
   });
   return { teeth: sized.teeth, pulleyBeltWidth: sized.pulleyBeltWidth, width: sized.width, depth: sized.depth, height: sized.height, size: sized.size };
+}
+
+/**
+ * update_object's width, depth or size on a body whose other measures hang on its footprint, as a typed measure in
+ * the editor changes them (Round 17): a cone's base radius (its mesh is drawn from it, so a width alone left the cone
+ * as it was while its exact body and box grew), its top radius, a pyramid's top, a lean and a taper. A base radius
+ * given alone sets the cone's box. Whatever the same call gives itself wins. A star keeps its points, as the
+ * inspector's size field does without Keep proportions.
+ */
+export function mcpFootprintSizePatch(target: WorkplaneShape, patch: Partial<WorkplaneShape>, params: Record<string, unknown>): Partial<WorkplaneShape> {
+  const given = (key: string) => params[key] !== undefined;
+  const sizeGiven = given("width") || given("depth") || given("size");
+  if (target.kind === "cone" && !sizeGiven && typeof patch.baseRadius === "number") {
+    const top = patch.topRadius ?? target.topRadius ?? 0;
+    const diameter = patch.baseRadius > 0 ? patch.baseRadius * 2 : top * 2;
+    return diameter > 0 ? { width: diameter, depth: diameter, size: diameter } : {};
+  }
+  if (patch.width === undefined && patch.depth === undefined) return {};
+  const oldWidth = shapeWidth(target);
+  const oldDepth = shapeDepth(target);
+  const round = keepsRoundFootprint(target);
+  const nextWidth = patch.width ?? (round ? patch.depth : undefined) ?? oldWidth;
+  const nextDepth = patch.depth ?? (round ? patch.width : undefined) ?? oldDepth;
+  const scaleX = oldWidth > 1e-9 ? nextWidth / oldWidth : 1;
+  const scaleZ = oldDepth > 1e-9 ? nextDepth / oldDepth : 1;
+  if (Math.abs(scaleX - 1) < 1e-9 && Math.abs(scaleZ - 1) < 1e-9) return {};
+  const out: Partial<WorkplaneShape> = { ...footprintFollowerPatch(target, scaleX, scaleZ) };
+  if (target.kind === "cone") out.baseRadius = target.baseRadius === 0 ? 0 : nextWidth / 2;
+  if (shapeHasTaper(target)) {
+    const taper = shapeTaperDimensions(target);
+    out.taperTopWidth = taper.topWidth * scaleX;
+    out.taperBottomWidth = taper.bottomWidth * scaleX;
+    out.taperTopDepth = taper.topDepth * scaleZ;
+    out.taperBottomDepth = taper.bottomDepth * scaleZ;
+  }
+  // What the call gives itself wins, and what does not change is left out.
+  for (const [key, value] of Object.entries(out)) {
+    if (given(key) || value === (target as Record<string, unknown>)[key]) delete (out as Record<string, unknown>)[key];
+  }
+  return out;
 }

@@ -2715,6 +2715,7 @@ export const MESSAGES_CS: Record<MessageKey, string> = {
   "status.sketchHandleAdjusted": "Ovládací bod křivky byl upraven",
   "status.sketchMadeCorner": "Vytvořen ostrý roh",
   "status.sketchLineCurved": "Úsečka byla zakřivena",
+  "status.sketchLineCannotCurve": "Tuto čáru nelze zakřivit: úchyty v jejích bodech už patří jiným křivkám.",
   "status.sketchLineStraightened": "Křivka byla narovnána",
   "status.sketchMadeSmooth": "Vytvořen hladký přechod",
   "status.sketchCurveThroughPoints": "Křivka přes body: {count}",

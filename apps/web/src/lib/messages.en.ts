@@ -2552,6 +2552,7 @@ export const MESSAGES_EN = {
   "status.sketchHandleAdjusted": "Curve handle adjusted",
   "status.sketchMadeCorner": "Made corner",
   "status.sketchLineCurved": "Line curved",
+  "status.sketchLineCannotCurve": "This line cannot be curved: at its points the handles are already taken by other curves.",
   "status.sketchLineStraightened": "Line made straight",
   "status.sketchLinesCurved": "{count} lines curved",
   "status.sketchLinesStraightened": "{count} lines made straight",

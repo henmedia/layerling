@@ -5117,6 +5117,7 @@ export const MESSAGES_SL: Partial<Record<MessageKey, string>> = {
   "status.sketchMirrorNoAxis": "Kot os izberi ravno črto, ne krivulje",
   "status.sketchMirrorNothing": "Najprej izberi točke ali črte za zrcaljenje",
   "status.sketchLineCurved": "Črta ukrivljena",
+  "status.sketchLineCannotCurve": "Te črte ni mogoče ukriviti: ročice v njenih točkah že uporabljajo druge krivulje.",
   "status.sketchLineStraightened": "Črta poravnana",
   "scalePercent.title": "Povečaj ali pomanjšaj v odstotkih",
   "scalePercent.subtitle": "Enako v vseh smereh",

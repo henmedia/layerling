@@ -264,7 +264,8 @@ export async function importModelFiles(
           result.notes.push(t("status.importStepParts", { name: file.name, count: step.shapes.length }));
           continue;
         }
-        shape = { ...step.shapes[0], color: importColor };
+        // A body whose file gives it a colour keeps it; the colour of the import window is for one without (Discussion #2079).
+        shape = step.colored ? step.shapes[0] : { ...step.shapes[0], color: importColor };
       } else if (isSvg) {
         let text = isPicture ? await importedPictureSvg(file) : decodeSvgBytes(bytes);
         const embedded = isPicture ? null : svgEmbeddedPicture(text);

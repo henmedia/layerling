@@ -2505,6 +2505,7 @@ export const MESSAGES_ZH_TW: Partial<Record<MessageKey, string>> = {
   "status.sketchHandleAdjusted": "已調整曲線控制把手",
   "status.sketchMadeCorner": "已改為角點",
   "status.sketchLineCurved": "已將直線改為曲線",
+  "status.sketchLineCannotCurve": "無法彎曲這條線：它兩端點的控制柄已被其他曲線佔用。",
   "status.sketchLineStraightened": "已將曲線改為直線",
   "status.sketchLinesCurved": "已將 {count} 條直線改為曲線",
   "status.sketchLinesStraightened": "已將 {count} 條曲線改為直線",

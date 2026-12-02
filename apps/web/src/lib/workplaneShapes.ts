@@ -594,6 +594,12 @@ export function normalizeGroupResize(value: unknown): GroupResizeMode | undefine
   return value === "keepParts" ? "keepParts" : undefined;
 }
 
+/** Bodies that are round across: their width and depth are one diameter, so they never become an oval. */
+export function keepsRoundFootprint(shape: Pick<WorkplaneShape, "kind" | "gearType" | "gearProfile">) {
+  if (shape.kind === "gear") return shape.gearType !== "rack" && (shape.gearProfile === "involute" || shape.gearProfile === "round");
+  return shape.kind === "cylinder" || shape.kind === "star" || shape.kind === "knurl" || shape.kind === "hirth" || shape.kind === "pulley" || shape.kind === "finishingWasher";
+}
+
 export function canonicalizeShape(unrepaired: WorkplaneShape): WorkplaneShape {
   const shape = repairClampedMeshBase(unrepaired);
   const next: WorkplaneShape = {
@@ -637,8 +643,8 @@ export function canonicalizeShape(unrepaired: WorkplaneShape): WorkplaneShape {
   // creation, edit and project load runs through canonicalizeShape.
   // A gear set by module too, involute or round: its size is its module, the same both ways (#201) -
   // except the rack, a bar whose depth is its own. A Hirth joint interlocks only when it is round (#1016).
-  const involuteGear = shape.kind === "gear" && shape.gearType !== "rack" && (shape.gearProfile === "involute" || shape.gearProfile === "round");
-  if ((shape.kind === "cylinder" || shape.kind === "star" || shape.kind === "knurl" || shape.kind === "hirth" || shape.kind === "finishingWasher" || involuteGear) && next.width !== next.depth) {
+  // A pulley is in the list too; pulleyFootprint above has already made its width and depth one.
+  if (keepsRoundFootprint(shape) && next.width !== next.depth) {
     next.depth = next.width;
     next.size = next.width;
   }

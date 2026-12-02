@@ -2631,6 +2631,7 @@ export const MESSAGES_ES: Partial<Record<MessageKey, string>> = {
   "status.sketchHandleAdjusted": "Tirador de curva ajustado",
   "status.sketchMadeCorner": "Convertido en esquina",
   "status.sketchLineCurved": "Línea curvada",
+  "status.sketchLineCannotCurve": "Esta línea no se puede curvar: los tiradores de sus puntos ya los usan otras curvas.",
   "status.sketchLineStraightened": "Línea enderezada",
   "status.sketchLinesCurved": "{count} líneas curvadas",
   "status.sketchLinesStraightened": "{count} líneas enderezadas",

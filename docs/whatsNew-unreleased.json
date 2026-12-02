@@ -83,5 +83,19 @@
     "guide": {
       "section": "edgeTreatment"
     }
+  },
+  {
+    "topic": {
+      "de": "Behebungen",
+      "en": "Fixes"
+    },
+    "title": {
+      "de": "Behoben",
+      "en": "Fixed"
+    },
+    "body": {
+      "de": "• Ein STEP-Körper behält die Farbe aus der Datei, statt immer in der Importfarbe zu kommen.\n• Runde Teile bleiben rund, wie man sie auch vergrößert: Rändel und Zahnrad am Griff, ein verjüngter Zylinder über „Größe angleichen“ oder ein getipptes Maß. Ein liegender Zylinder wächst in einer Auswahl mit anderen mit, und getippte Breite und Höhe einer Auswahl heben sich nicht mehr auf.\n• In der Skizze biegt eine zweite Kurve an einem Punkt die erste nicht mehr mit, und Rahmen und Ausrichten sehen, wie weit Kurven ausbauchen.\n• Ein Rundquader mit sehr großen Endrundungen ist nicht mehr innen nach außen gestülpt, und flache Kreuzrändel mit Fase behalten ihren vollen Durchmesser.",
+      "en": "• A STEP body keeps the colour from its file instead of always coming in the import colour.\n• Round parts stay round however they are resized: a knurl or a gear by its handle, a tapered cylinder by Size alike or a typed size. A lying cylinder grows along in a selection with others, and a typed width and height for a selection no longer undo each other.\n• In a sketch a second curve at a point no longer bends the first one, and the frame and Align see how far curves bow out.\n• A rounded box with very large end rounds is no longer turned inside out, and flat crossed knurls with chamfers keep their full diameter."
+    }
   }
 ]

@@ -3102,6 +3102,7 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "status.sketchHandleAdjusted": "Kurvehåndtag justeret",
   "status.sketchMadeCorner": "Lavet til hjørne",
   "status.sketchLineCurved": "Linje krummede",
+  "status.sketchLineCannotCurve": "Denne linje kan ikke krummes: håndtagene i dens punkter bruges allerede af andre kurver.",
   "status.sketchLineStraightened": "Linje gjort lige",
   "status.sketchLinesCurved": "{count} linjer krummede",
   "status.sketchLinesStraightened": "{count} linjer gjort lige",

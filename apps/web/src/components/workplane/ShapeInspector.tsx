@@ -1050,10 +1050,14 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
     if (shape.baseRadius === 0 && shape.topRadius !== undefined) patch.topRadius = shape.topRadius * ((patch.width ?? baseWidth) / Math.max(MIN_SHAPE_SIZE, baseWidth));
     onUpdate(patch, { resizeAxis: "width" });
   };
+  // One diameter, both ways: a tapered round body's taper scales in width and depth alike, or it went oval.
+  const roundPatch = (value: number): Partial<WorkplaneShape> => {
+    const patch = { ...depthPatch(value), ...widthPatch(value) };
+    const diameter = patch.width ?? value;
+    return { ...patch, width: diameter, depth: diameter, size: resizedShapeSize(diameter, diameter) };
+  };
   const setCylinderDiameter = (value: number) => {
-    const patch = widthPatch(value);
-    patch.depth = patch.width ?? value;
-    onUpdate(patch, { resizeAxis: "width" });
+    onUpdate(roundPatch(value), { resizeAxis: "width" });
   };
   // A radius is a circle's: width and length both follow it (#1476); before, only the width did and the cone went oval.
   const setBaseRadius = (value: number) => {
@@ -1136,8 +1140,10 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
     const innerFilletMax = Math.max(1, Math.min(40, Math.ceil(maxLimits.maxInnerRadius * 10) / 10));
     const setStarOuterSize = (value: number) => {
       // With Keep proportions the points grow along with the star, as when its frame is dragged (Discussion #2267).
-      const points = view.keepProportions || proportionsKeptOnce() ? starSettingsForSize({ ...shape, width: baseWidth, depth: baseDepth }, value, value) : {};
-      onUpdate({ width: value, depth: value, size: value, ...points }, { resizeAxis: "width" });
+      const sized = roundPatch(value);
+      const diameter = sized.width ?? value;
+      const points = view.keepProportions || proportionsKeptOnce() ? starSettingsForSize({ ...shape, width: baseWidth, depth: baseDepth }, diameter, diameter) : {};
+      onUpdate({ ...sized, ...points }, { resizeAxis: "width" });
     };
     return [
       {
