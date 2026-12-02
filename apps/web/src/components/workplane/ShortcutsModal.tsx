@@ -49,6 +49,7 @@ const SHORTCUT_GROUPS: ShortcutGroup[] = [
       { combos: ["Ctrl+A"], label: "shortcuts.selectAll" },
       { combos: ["Shift+Click"], label: "shortcuts.addToSelection" },
       { combos: ["RightClick"], label: "shortcuts.contextMenu" },
+      { combos: ["RightClick"], label: "shortcuts.favoriteMenu" },
     ],
   },
   {

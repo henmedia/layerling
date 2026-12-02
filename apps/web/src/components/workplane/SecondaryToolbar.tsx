@@ -2,6 +2,8 @@
 
 import { GuideHelpLink } from "@/components/GuideHelpLink";
 import { FocusModeBar } from "@/components/workplane/FocusModeBar";
+import { FavoriteContextMenu, FavoritesFloatingBar, FavoritesRibbonGroup, type FavoriteItem, type FavoriteMenuState } from "@/components/workplane/FavoritesBar";
+import { setFavoriteToolLabels, useFavoriteTools } from "@/lib/favoriteTools";
 import { ProjectNameField } from "@/components/workplane/ProjectNameField";
 import { comboLabel } from "@/lib/keyNames";
 import { pressedKey } from "@/lib/keyPressed";
@@ -10,7 +12,7 @@ import { ShapeMenuPanel } from "@/components/workplane/ShapeMenuPanel";
 import { ShapeLibraryList } from "@/components/workplane/ShapeLibraryList";
 import { AlertTriangle, PanelLeft, ArchiveRestore, ArrowDownToLine, ArrowLeftRight, BookmarkPlus, ArrowUpFromLine, BookOpen, Check, CircleHelp, Percent, Circle as CircleIcon, Eye, EyeOff, Hexagon as HexagonIcon, ListTree, Maximize2, Minimize2, Palette, Pentagon as PentagonIcon, Pin, PinOff, Rotate3d, Route as RouteIcon, ScanEye, Search, Sparkles, Square as SquareIcon, Star as StarIcon, Triangle as TriangleIcon, X } from "lucide-react";
 import { OPEN_FILE_BACKUPS_EVENT } from "@/lib/fileBackups";
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent } from "react";
 import { createPortal } from "react-dom";
 import { useWheelField } from "@/lib/useWheelField";
 import { wheelNextValue } from "@/lib/wheelValueStep";
@@ -847,6 +849,10 @@ export function SecondaryToolbar({
   const simpleMode = useSimpleMode();
   // Buttons and groups taken out of the ribbon in the settings (#1519); the command search and the keys still have them.
   const ribbonHidden = useRibbonHidden();
+  // Favourites (Discussion #2327): tools of any group, gathered in a group of their own or in a bar over the view.
+  const favorites = useFavoriteTools();
+  const [favoriteMenu, setFavoriteMenu] = useState<FavoriteMenuState | null>(null);
+  const closeFavoriteMenu = useCallback(() => setFavoriteMenu(null), []);
   // The order of the groups set in the settings (#1519, #1502): every section carries its place as a CSS order, and the two
   // wrappers of the groups lay their sections out as if they were not there (globals.css), so a group can move anywhere.
   const ribbonOrder = useRibbonOrder();
@@ -1123,6 +1129,7 @@ export function SecondaryToolbar({
         className="shape-menu-item"
         key={shape.id}
         type="button"
+        data-favorite-id={LIBRARY_TOOL_IDS.has(shape.id) ? undefined : `shape-${shape.id}`}
         title={shapeAssetMenuLabel(shape).replace(/\s+/g, " ")}
         aria-label={shapeAssetMenuLabel(shape).replace(/\s+/g, " ")}
         style={{ "--shape-default-color": shapeAssetColor(shape, shapeCustomizations[shape.kind]) } as CSSProperties}
@@ -1198,12 +1205,12 @@ export function SecondaryToolbar({
   }
 
   /** `inFold`: the copy on a folded group's button, which leaves the tool's name for MCP and tests to the one in the group. */
-  function toolButton(tool: ToolbarTool, inFold: boolean) {
+  function toolButton(tool: ToolbarTool, inFold: boolean, inFavorites = false) {
     const { id, icon: Icon, action, label } = tool;
     // Im Verlaufsblick schlaeft jedes Werkzeug ausser dem, das ihn beendet -
     // wirklich, nicht nur im Aussehen: eine Auswahl aus der Zeit davor darf
     // kein Loeschen freischalten, waehrend die Flaeche etwas anderes zeigt.
-    const enabled = tool.enabled && (!historyViewActive || id === "history");
+    const enabled = tool.enabled && (!historyViewActive || HISTORY_VIEW_COMMANDS.has(id));
     const active = "active" in tool && Boolean(tool.active);
     const missing = missingForTool({ id, enabled, needs: "needs" in tool ? tool.needs : undefined }, historyViewActive, selectionFacts);
     const hint = missing ?? ("hint" in tool && tool.hint ? tool.hint : null);
@@ -1215,8 +1222,9 @@ export function SecondaryToolbar({
       <button
         className={`toolbar-icon ${enabled ? "" : "disabled"} ${active ? "active" : ""}`}
         key={id}
-        data-layerling-tool={inFold ? undefined : id}
+        data-layerling-tool={inFold || inFavorites ? undefined : id}
         data-collapse-action={inFold ? true : undefined}
+        data-favorite-id={id}
         aria-label={label}
         title={`${hint ? `${label}: ${hint}` : label}${COMMAND_SHORTCUTS[id] ? ` (${comboLabel(COMMAND_SHORTCUTS[id])})` : ""}`}
         onPointerEnter={onHover}
@@ -1420,14 +1428,14 @@ export function SecondaryToolbar({
   const renderFileButton = (tool: { id: string }) => {
     if (tool.id === "import") {
       return (
-        <button key="import" className="action-icon-button" aria-label={t("editor.import")} title={`${t("editor.import")} (${comboLabel(COMMAND_SHORTCUTS.import)})`} onClick={() => onTopPanel("import")} disabled={historyViewActive}>
+        <button key="import" className="action-icon-button" data-favorite-id="import" aria-label={t("editor.import")} title={`${t("editor.import")} (${comboLabel(COMMAND_SHORTCUTS.import)})`} onClick={() => onTopPanel("import")} disabled={historyViewActive}>
             <ToolbarImportIcon />
           </button>
       );
     }
     if (tool.id === "export") {
       return (
-        <button key="export" className="action-icon-button" aria-label={t("editor.export")} title={`${t("editor.export")} (${comboLabel(COMMAND_SHORTCUTS.export)})`} onClick={() => onTopPanel("export")}>
+        <button key="export" className="action-icon-button" data-favorite-id="export" aria-label={t("editor.export")} title={`${t("editor.export")} (${comboLabel(COMMAND_SHORTCUTS.export)})`} onClick={() => onTopPanel("export")}>
             <ToolbarVectorExportIcon />
           </button>
       );
@@ -1436,6 +1444,7 @@ export function SecondaryToolbar({
     return (
       <button
             key="attachments"
+            data-favorite-id="attachments"
             className={`action-icon-button ${attachmentCount > 0 ? "has-attachments" : ""}`}
             aria-label={attachmentsLabel}
             title={attachmentsLabel}
@@ -1471,8 +1480,70 @@ export function SecondaryToolbar({
   ].filter((group) => group.tools.length > 0);
   setRibbonLayout(layoutGroups.sort((one, other) => ribbonOrder.indexOf(one.group as (typeof ribbonOrder)[number]) - ribbonOrder.indexOf(other.group as (typeof ribbonOrder)[number])));
 
+  // Favourites (Discussion #2327). Every button of the 3D ribbon can be one, and so can a shape of the library: a
+  // favourite is drawn here by the same function as in its own group, so it is greyed out with the same hint, and taken
+  // out of its group (#1519) it stays among the favourites. Only what the editor offers now is shown.
+  const favoriteSources = new Map<string, { tool: ToolbarTool; group: string }>();
+  leftTools.slice(0, 4).forEach((tool) => favoriteSources.set(tool.id, { tool, group: "clipboard" }));
+  leftTools.slice(4).forEach((tool) => favoriteSources.set(tool.id, { tool, group: "history" }));
+  visibilityTools.forEach((tool) => favoriteSources.set(tool.id, { tool, group: "visibility" }));
+  combineTools.forEach((tool) => favoriteSources.set(tool.id, { tool, group: "combine" }));
+  modifyGroups.forEach((entry) => entry.tools.forEach((tool) => favoriteSources.set(tool.id, { tool, group: entry.group })));
+  arrangeTools.forEach((tool) => favoriteSources.set(tool.id, { tool, group: "arrange" }));
+  const fileFavorite = (id: string, label: string, icon: typeof ToolbarImportIcon, panel: TopPanel) => {
+    if (fileToolsShipped.some((tool) => tool.id === id)) favoriteSources.set(id, { tool: { id, label, icon, action: () => onTopPanel(panel), enabled: true }, group: "manage" });
+  };
+  fileFavorite("import", t("editor.import"), ToolbarImportIcon, "import");
+  fileFavorite("export", t("editor.export"), ToolbarVectorExportIcon, "export");
+  fileFavorite("attachments", attachmentsLabel, ToolbarAttachmentsIcon, "attachments");
+  favoriteSources.set("shapes-panel", { tool: { id: "shapes-panel", label: t("editor.addShape"), icon: ToolbarShapeAddIcon, action: toggleShapesPanel, enabled: true }, group: "shapes" });
+  const favoriteLabels: Record<string, string> = {};
+  favoriteSources.forEach(({ tool }, id) => { favoriteLabels[id] = tool.label; });
+  shownShapeAssets.forEach((shape) => {
+    if (!LIBRARY_TOOL_IDS.has(shape.id)) favoriteLabels[`shape-${shape.id}`] = shapeAssetMenuLabel(shape).replace(/\s+/g, " ");
+  });
+  setFavoriteToolLabels(favoriteLabels);
+  const favoriteItems: FavoriteItem[] = toolbarMode === "geometry" ? favorites.ids.flatMap((id): FavoriteItem[] => {
+    const source = favoriteSources.get(id);
+    if (source) return availableInRibbon(id) || source.group === "clipboard" || source.group === "visibility" || source.group === "manage" || source.group === "shapes"
+      ? [{ id, label: source.tool.label, group: source.group, node: toolButton(source.tool, false, true) }]
+      : [];
+    const shape = id.startsWith("shape-") ? shownShapeAssets.find((entry) => `shape-${entry.id}` === id && !LIBRARY_TOOL_IDS.has(entry.id)) : undefined;
+    if (!shape) return [];
+    const label = favoriteLabels[id];
+    return [{
+      id,
+      label,
+      group: "shapes",
+      node: (
+        <button
+          className={`toolbar-icon favorite-shape-button ${historyViewActive ? "disabled" : ""}`}
+          type="button"
+          data-favorite-id={id}
+          aria-label={label}
+          title={label}
+          aria-disabled={historyViewActive ? true : undefined}
+          onClick={historyViewActive ? undefined : () => addShapeFromMenu(shape)}
+        >
+          <img src={shape.menuIcon} alt="" draggable={false} />
+        </button>
+      ),
+    }];
+  }) : [];
+  const onToolbarContextMenu = (event: ReactMouseEvent) => {
+    if (toolbarMode !== "geometry" || !(event.target instanceof Element)) return;
+    const target = event.target.closest<HTMLElement>("[data-favorite-id]");
+    const id = target?.dataset.favoriteId;
+    if (!target || !id) return;
+    event.preventDefault();
+    event.stopPropagation();
+    setFavoriteMenu({ id, label: favoriteLabels[id] ?? target.getAttribute("aria-label") ?? id, x: event.clientX, y: event.clientY, inBar: Boolean(target.closest("[data-favorite-slot]")) });
+  };
+
   return (
-    <div className="secondary-toolbar">
+    <div className="secondary-toolbar" onContextMenu={onToolbarContextMenu}>
+      {favoriteMenu ? <FavoriteContextMenu menu={favoriteMenu} favorites={favorites} onClose={closeFavoriteMenu} /> : null}
+      {favorites.floating && favoriteItems.length > 0 ? <FavoritesFloatingBar items={favoriteItems} favorites={favorites} anchor={toolbarContentRef.current} /> : null}
       {paletteOpen ? <CommandPalette commands={buildPaletteCommands()} onClose={() => setPaletteOpen(false)} /> : null}
       <div ref={toolbarContentRef} className={`toolbar-mode-content ${toolbarMode}${ribbonPinned && !simpleMode ? " ribbon-pinned" : ""}`}>
         {toolbarMode === "geometry" ? (
@@ -1501,6 +1572,7 @@ export function SecondaryToolbar({
               className={`shape-menu-trigger ${shapesOpen ? "active" : ""}`}
               aria-label={t("editor.addShape")}
               aria-expanded={shapesOpen}
+              data-favorite-id="shapes-panel"
               onClick={toggleShapesFromButton}
             >
               <ToolbarShapeAddIcon />
@@ -1685,6 +1757,14 @@ export function SecondaryToolbar({
           {fileShown.map(renderFileButton)}
         </div>
       </div>
+      ) : null}
+      {!favorites.floating && favoriteItems.length > 0 ? (
+        <FavoritesRibbonGroup
+          items={favoriteItems}
+          foldBox={collapseBox(t("favorites.title"), StarIcon)}
+          // Beside File wherever File stands; the last group to fold, as it holds what is used most.
+          sectionProps={{ ...foldProps("favorites", 20), style: { order: sectionOrder.manage } }}
+        />
       ) : null}
           </>
         ) : (

@@ -1,6 +1,23 @@
 [
   {
     "topic": {
+      "de": "Menüband",
+      "en": "Ribbon"
+    },
+    "title": {
+      "de": "Favoriten: deine Werkzeuge an einer Stelle",
+      "en": "Favourites: your tools in one place"
+    },
+    "body": {
+      "de": "Klicke mit der rechten Maustaste auf einen Knopf des Menübands oder eine Form der Bibliothek und wähle „Zu den Favoriten“. Die Favoriten stehen als eigene Gruppe neben Datei, mit Werkzeugen aus allen Gruppen.\n\nZiehst du die Gruppe an ihrem Namen in die Ansicht, schwebt sie dort als Leiste: einklappen, verschieben und am Griff unten rechts von einer Spalte bis zu einer Zeile ziehen. Über dem Menüband losgelassen, geht sie wieder hinein. Reihenfolge und Sterne findest du auch unter Einstellungen > Menüband.",
+      "en": "Right-click a button of the ribbon or a shape of the library and choose \"Add to favourites\". The favourites stand as a group of their own beside File, with tools from every group.\n\nDrag the group by its name into the view and it floats there as a bar: fold it, move it, and pull the grip at its lower right from one column to one row. Let go over the ribbon, it goes back in. The order and the stars are also under Settings > Ribbon."
+    },
+    "guide": {
+      "section": "ribbonButtons"
+    }
+  },
+  {
+    "topic": {
       "de": "Ansicht",
       "en": "View"
     },

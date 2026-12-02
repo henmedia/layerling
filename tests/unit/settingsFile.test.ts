@@ -29,6 +29,7 @@ describe("settings file (Discussion #1407)", () => {
       "layerling.ribbonOrder": JSON.stringify(["arrange", "combine", "clipboard", "history", "visibility", "modify", "manage", "bogus"]),
       "layerling.ribbonToolOrder": JSON.stringify({ combine: ["bundle", "group"], bogus: ["x"] }),
       "layerling.ribbonFold": JSON.stringify({ surface: "always", shapes: "keep", bogus: "always", arrange: "sometimes" }),
+      "layerling.favoriteTools": JSON.stringify({ ids: ["fillet", "fillet", "shape-box", 3], floating: true, columns: 2, collapsed: "yes" }),
     }));
     expect(browser).toEqual({
       theme: "dark",
@@ -42,6 +43,7 @@ describe("settings file (Discussion #1407)", () => {
       ribbonToolOrder: { combine: ["bundle", "group"] },
       ribbonFold: { surface: "always" },
       viewBars: { viewBar: true, measureBar: false },
+      favoriteTools: { ids: ["fillet", "shape-box"], floating: true, columns: 2, collapsed: false },
     });
     const parsed = parseSettingsFile(settingsFileText(buildSettingsFile(workspace, "2.0 mm", browser, NOW)));
     expect(parsed).not.toBeNull();
@@ -64,6 +66,7 @@ describe("settings file (Discussion #1407)", () => {
       ribbonToolOrder: {},
       ribbonFold: {},
       viewBars: { viewBar: true, measureBar: false },
+      favoriteTools: { ids: [], floating: false, columns: 0, collapsed: false },
     });
     expect(readBrowserSettings(null).shapeColors).toBe(true);
   });
