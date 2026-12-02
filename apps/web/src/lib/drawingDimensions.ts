@@ -39,9 +39,14 @@ const THIN = 0.13;
 export const formatDimension = (n: number) => (Math.abs(n) < 0.005 ? 0 : n).toFixed(2);
 
 // Helvetica advance widths (in ems) keep centered captions consistent in PDF/SVG.
+/** Japanese (and other East Asian wide) letters, a full em wide; written in the PDF with the Japanese font. */
+export const WIDE_SHEET_LETTER = /[\u1100-\u115f\u2e80-\u303e\u3041-\u33ff\u3400-\u4dbf\u4e00-\u9fff\ua960-\ua97f\uac00-\ud7a3\uf900-\ufaff\ufe30-\ufe4f\uff01-\uff60\uffe0-\uffe6]/u;
+/** Half-width katakana, half an em wide, also from the Japanese font. */
+export const HALF_WIDTH_KANA = /[\uff61-\uff9f]/u;
+
 export function sheetTextWidth(value: string): number {
   const widths = [278,278,355,556,556,889,667,191,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,278,278,584,584,584,556,1015,667,667,722,722,667,611,778,722,278,500,667,556,833,722,778,667,778,722,667,611,722,667,944,667,667,611,278,278,278,469,556,333,556,556,500,556,556,278,556,556,222,222,500,222,833,556,556,556,556,333,500,278,556,500,722,500,500,500,334,260,334,584];
-  return [...value].reduce((sum, c) => sum + (c === "—" ? 1000 : c === "·" ? 278 : c === "Ø" ? 778 : widths[c.charCodeAt(0) - 32] ?? 556) / 1000, 0);
+  return [...value].reduce((sum, c) => sum + (c === "—" || WIDE_SHEET_LETTER.test(c) ? 1000 : HALF_WIDTH_KANA.test(c) ? 500 : c === "·" ? 278 : c === "Ø" ? 778 : widths[c.charCodeAt(0) - 32] ?? 556) / 1000, 0);
 }
 
 /** A point of the view's own frame in the stored frame, and back. */
