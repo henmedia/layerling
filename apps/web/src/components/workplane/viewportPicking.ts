@@ -394,6 +394,7 @@ export function pickFaceCentre(state: ThreeState, clientX: number, clientY: numb
     cy += area * (positions[o + 1] + positions[o + 4] + positions[o + 7]) / 3;
     cz += area * (positions[o + 2] + positions[o + 5] + positions[o + 8]) / 3;
   });
+  if (!(weight > 0)) return null;
   return { x: cx / weight, y: cy / weight, z: cz / weight };
 }
 

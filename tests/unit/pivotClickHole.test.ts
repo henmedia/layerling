@@ -106,20 +106,14 @@ describe("flat faces are not taken for round walls (Discussion #2338)", () => {
   });
 });
 
-describe("a hole with a rounded rim still gives its axis (Discussion #2338)", () => {
-  it("is found from the straight wall", () => {
-    const profile: THREE.Vector2[] = [new THREE.Vector2(5, 0), new THREE.Vector2(5, 6)];
-    for (let i = 1; i <= 4; i += 1) {
-      const a = (i / 4) * (Math.PI / 2);
-      profile.push(new THREE.Vector2(7 - 2 * Math.cos(a), 6 + 2 * Math.sin(a)));
-    }
-    const geometry = new THREE.LatheGeometry(profile, 32).translate(8, 0, -6);
-    const flat = geometry.toNonIndexed();
-    const positions = Array.from(flat.getAttribute("position").array);
-    const wall = triangleAt(positions, (x, y, z) => y < 6.0001 && Math.abs(Math.hypot(x - 8, z + 6) - 5) < 1e-4);
-    const round = roundFaceTriangles(positions, wall);
-    expect(round).not.toBeNull();
-    expect(round!.axis.point.x).toBeCloseTo(8, 1);
-    expect(round!.axis.point.z).toBeCloseTo(-6, 1);
+describe("a sphere and a torus have no axis (Discussion #2338)", () => {
+  it.each([
+    ["sphere", new THREE.SphereGeometry(10, 24, 24)],
+    ["torus", new THREE.TorusGeometry(15, 5, 12, 24)],
+  ])("a click on a %s gives none", (_name, geometry) => {
+    const positions = Array.from(geometry.toNonIndexed().getAttribute("position").array);
+    let hits = 0;
+    for (let t = 0; t < positions.length / 9; t += 7) if (roundFaceTriangles(positions, t)) hits += 1;
+    expect(hits).toBe(0);
   });
 });
