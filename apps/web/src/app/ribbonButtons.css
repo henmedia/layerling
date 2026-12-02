@@ -228,7 +228,8 @@ html[data-theme="dark"] .ribbon-buttons-tools .ribbon-buttons-star:not(.active) 
   gap: 0;
   /* Upright on a low view the bar was taller than the view: pulled up to keep its handle in reach, its foot (dock button
      and column grip) was cut off below, and it stayed up there when the window grew again. Its buttons scroll instead. */
-  max-height: max(80px, calc(100cqh - 140px));
+  /* Handle, foot, padding and the 56 px below come to 150 px at full size (large controls, tall window). */
+  max-height: max(80px, calc(100cqh - 160px));
   overflow-y: auto;
 }
 

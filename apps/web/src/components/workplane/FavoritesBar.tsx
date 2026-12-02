@@ -269,17 +269,28 @@ function FloatingBar({ items, favorites }: { items: FavoriteItem[]; favorites: F
   // A bar that grows near an edge (wider, unfolded, larger controls) is put back inside by the panel itself (watchSize).
   // At its usual spot the stylesheet places it from below: tall (upright, many favourites) or on a small window it ran
   // up out of the view under the ribbon, its handle out of reach. Then it is pulled inside, without remembering the spot.
-  const { moved, moveTo, currentPosition, panelRef } = move;
+  // When the window has room again the pull is let go, and the bar is back at its usual spot (a bar the user moved stays).
+  const { moved, moveTo, release, currentPosition, panelRef } = move;
+  const pulledRef = useRef(false);
+  if (move.dragging) pulledRef.current = false;
   useLayoutEffect(() => {
     const panel = panelRef.current;
     const stage = panel?.closest<HTMLElement>(".workplane-stage");
-    if (moved || !panel || !stage) return;
+    if (!panel || !stage || (moved && !pulledRef.current)) return;
     const fit = () => {
       const box = panel.getBoundingClientRect();
       const area = stage.getBoundingClientRect();
+      if (moved) {
+        // The usual spot stands 56 px above the view's foot (ribbonButtons.css).
+        if (pulledRef.current && box.height + 56 <= area.height - 1) {
+          pulledRef.current = false;
+          release();
+        }
+        return;
+      }
       if (box.top >= area.top - 1 && box.bottom <= area.bottom + 1 && box.right <= area.right + 1) return;
       const position = currentPosition();
-      if (position) moveTo({ left: position.left, top: position.top });
+      if (position && moveTo({ left: position.left, top: position.top })) pulledRef.current = true;
     };
     fit();
     if (typeof ResizeObserver === "undefined") return;
@@ -287,7 +298,7 @@ function FloatingBar({ items, favorites }: { items: FavoriteItem[]; favorites: F
     observer.observe(panel);
     observer.observe(stage);
     return () => observer.disconnect();
-  }, [moved, moveTo, currentPosition, panelRef]);
+  }, [moved, moveTo, release, currentPosition, panelRef]);
   const onResizeDown = (event: ReactPointerEvent<HTMLSpanElement>) => {
     if (event.button !== 0) return;
     const tools = toolsRef.current;

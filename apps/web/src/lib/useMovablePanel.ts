@@ -329,6 +329,13 @@ export function useMovablePanel<T extends HTMLElement = HTMLDivElement>(storageK
     store(null);
   }, [store, handleIgnores]);
 
+  /** Back to where the stylesheet puts the panel, keeping what is remembered (a pull the panel's owner made for now). */
+  const release = useCallback(() => {
+    wantedRef.current = null;
+    announceRef.current = placementRef.current !== null;
+    setPlacement(null);
+  }, []);
+
   const style: CSSProperties | undefined = placement
     ? {
         ...floatingStyle,
@@ -347,6 +354,7 @@ export function useMovablePanel<T extends HTMLElement = HTMLDivElement>(storageK
     dragging,
     currentPosition,
     moveTo,
+    release,
     keepPosition,
     handleProps: { onPointerDown, onPointerMove, onPointerUp: endDrag, onPointerCancel: endDrag, onDoubleClick },
   };
