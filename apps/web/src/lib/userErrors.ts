@@ -220,13 +220,16 @@ export function localizedError(raw: string): string {
   const text = String(raw ?? "").trim();
   if (!text) return text;
   // Already worded as an unknown error: several panels word a message a second time, and the rule for a named OCCT
-  // exception would wrap the sentence round itself again.
+  // exception or the English fallback would wrap the sentence round itself again. The rules for known texts still
+  // come first, so a raw English text that happens to begin the same way is still worded.
   const unknownPrefix = t("error.unknown", { detail: "" }).trim();
-  if (unknownPrefix && text.startsWith(unknownPrefix)) return text;
+  const wrapped = Boolean(unknownPrefix) && text.startsWith(unknownPrefix);
   for (const rule of ERROR_RULES) {
+    if (wrapped && rule.key === "error.unknown") continue;
     const match = text.match(rule.pattern);
     if (match) return t(rule.key, rule.values?.(match));
   }
+  if (wrapped) return text;
   const language = getLanguage();
   if (language === "de") {
     if (ENGLISH_HINT.test(text) && !GERMAN_HINT.test(text)) return t("error.unknown", { detail: text });
