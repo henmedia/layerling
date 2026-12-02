@@ -9,11 +9,28 @@
       "en": "Bézier curve: preview of the next stretch"
     },
     "body": {
-      "de": "Nach dem Herausziehen eines Bézier-Punkts zeigt die gestrichelte Linie zum Mauszeiger jetzt die Kurve, die ein Klick zeichnen würde, wie in Tinkercad. Bisher war sie gerade, und die Kurve erschien erst nach dem Klick.\nAußerdem beginnt der erste Abschnitt wie in Tinkercad: Von einem nur angeklickten Punkt läuft er ohne kleinen Knick am Anfang los. Schon gezeichnete Skizzen bleiben, wie sie sind.",
-      "en": "After you drag out a Bézier point, the dashed line to the pointer now shows the curve a click would draw, as in Tinkercad. Before, it was straight, and the curve only showed after the click.\nThe first stretch also starts as in Tinkercad: from a point that was only clicked it sets off without the small kink at its start. Sketches you have drawn already stay as they are."
+      "de": "Nach dem Herausziehen eines Bézier-Punkts zeigt die gestrichelte Linie zum Mauszeiger jetzt die Kurve, die ein Klick zeichnen würde, wie in Tinkercad. Bisher war sie gerade, und die Kurve erschien erst nach dem Klick.\nAuch nur angeklickte Punkte verhalten sich wie in Tinkercad: Sie ziehen nicht an der Kurve. Der erste Abschnitt läuft ohne kleinen Knick los, und zwischen zwei angeklickten Punkten bleibt die Linie gerade. Schon gezeichnete Skizzen bleiben, wie sie sind.",
+      "en": "After you drag out a Bézier point, the dashed line to the pointer now shows the curve a click would draw, as in Tinkercad. Before, it was straight, and the curve only showed after the click.\nPoints you only click now behave as in Tinkercad too: they do not pull on the curve. The first stretch sets off without the small kink, and between two clicked points the line stays straight. Sketches you have drawn already stay as they are."
     },
     "guide": {
       "section": "sketchDrawing"
+    }
+  },
+  {
+    "topic": {
+      "de": "Kanten",
+      "en": "Edges"
+    },
+    "title": {
+      "de": "Hohlkehle auch an gebogenen Kanten",
+      "en": "Concave fillet on curved edges too"
+    },
+    "body": {
+      "de": "„Konkav (ausschneiden)“ beim Verrunden schneidet die Viertelkreis-Mulde jetzt auch aus gebogenen Kanten, etwa rund um den Rand eines Lochs, eines Zylinders oder eines Langlochs. Gewählte Kanten, die aneinanderstoßen, werden in einem Zug ausgeschnitten.\nIst die Mulde für eine Biegung zu groß, sagt es die Meldung. Bisher ging das nur an geraden Kanten.",
+      "en": "\"Concave (scoop out)\" in the fillet now cuts its quarter-round scoop out of curved edges too, such as the rim of a hole, a cylinder or a slot. Picked edges that meet are scooped in one go.\nIf the scoop is too large for a bend, the message says so. Before, it worked on straight edges only."
+    },
+    "guide": {
+      "section": "edgeTreatment"
     }
   }
 ]

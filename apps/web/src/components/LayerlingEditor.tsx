@@ -74,7 +74,7 @@ import { curveThroughPoints } from "@/lib/sketchCurveThroughPoints";
 import { addFreehandStroke, FREEHAND_CLOSE_PX, FREEHAND_TOLERANCE_PX, freehandStroke } from "@/lib/sketchFreehand";
 import { changesLockedOutline, setSketchPointsLocked, sketchLockState, withoutDanglingSegments } from "@/lib/sketchLock";
 import { curveSketchSegment, isSegmentCurved, straightenSketchSegment } from "@/lib/sketchSegmentCurve";
-import { chordHandles, withBezierHandles, withBezierStartHandle } from "@/lib/sketchBezierHandles";
+import { clickedHandles, withBezierHandles, withBezierStartHandle } from "@/lib/sketchBezierHandles";
 import { sketchProfileWithoutPoint } from "@/lib/sketchPointRemoval";
 import { toolSwitchKeepsChain } from "@/lib/sketchPointerControls";
 import { sketchProfileWithArc, type SketchArcEnd } from "@/lib/sketchArc";
@@ -6462,15 +6462,15 @@ export function LayerlingEditor({
         }
         return;
       }
-      // A plain click with the Bezier tool pulled nothing out: the handles then run along the side that leads to the point, so they can be seen and taken (#636).
+      // A plain click with the Bezier tool pulled nothing out: the point is a corner whose handle lies on it, as in Tinkercad, and is drawn where it can be taken (#636).
       const clicked = handles && Math.hypot(handles.handleOut.x - position.x, handles.handleOut.z - position.z) < 1e-9;
       const leadsFrom = sketchActivePointId ? sketchProfile.points.find((entry) => entry.id === sketchActivePointId) ?? null : null;
-      const newHandles = clicked ? chordHandles(leadsFrom, position) : handles;
+      const newHandles = clicked ? clickedHandles(leadsFrom, position) : handles;
       const point: SketchPoint = {
         id: createLocalId("sketch-point"),
         ...position,
         ...(newHandles ?? {}),
-        mode: sketchTool === "line" ? "corner" : sketchTool === "smooth" ? "smooth" : newHandles ? "smooth" : "corner",
+        mode: sketchTool === "line" ? "corner" : sketchTool === "smooth" ? "smooth" : newHandles && !clicked ? "smooth" : "corner",
       };
       const middle = sketchFromMiddle && sketchTool === "line" && sketchActivePointId ? sketchProfile.points.find((entry) => entry.id === sketchActivePointId) : null;
       if (middle) {

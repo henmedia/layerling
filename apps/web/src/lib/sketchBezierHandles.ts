@@ -15,21 +15,23 @@ export function thirdToward(point: Pt, toward: Pt): Pt {
 }
 
 /**
- * The handles a Bezier point gets from a plain click: along the side that leads to it, a third of its length each
- * way, so the curve is visibly bent and the handles can be taken at once (#636). Null when nothing leads to it.
+ * What a new Bezier point gets from a plain click: a handle that lies on the point itself, on the side that leads
+ * to it, as in Tinkercad. It pulls nothing, so the side arrives straight from the handle of the point before, and a
+ * chain of plain clicks stays straight. It is drawn a third of the way back (displayedHandle), so it can be taken
+ * at once (#636). Before, it lay a third of the way back and pulled, with its mirror image on the far side, and the
+ * side came out flatter than in Tinkercad (mail from Making Layers after 1.189.0). Null when nothing leads to it.
  */
-export function chordHandles(from: Pt | null, point: Pt): Handles | null {
+export function clickedHandles(from: Pt | null, point: Pt): { handleIn: Pt } | null {
   if (!from || (Math.abs(from.x - point.x) < 1e-9 && Math.abs(from.z - point.z) < 1e-9)) return null;
-  const back = thirdToward(point, from);
-  return { handleIn: back, handleOut: { x: 2 * point.x - back.x, z: 2 * point.z - back.z } };
+  return { handleIn: { x: point.x, z: point.z } };
 }
 
 /**
  * A side only bends when both of its ends have the handle that faces it. The Bezier tool gives every new point
  * handles, but a point that was there before - one it starts from or ends on - has none unless it was curved
  * already, and the side stayed straight (#635). Here the point the side starts from gets an outgoing handle, and
- * the point it ends on an incoming one, a third of the way along the side where nothing was dragged out; handles a
- * point already has are left alone, unless they lie on the point itself (#636).
+ * the point it ends on an incoming one. Where nothing was dragged out of the end, its handle lies on the point
+ * itself and the start's a third of the way along the side; handles a point already has are left alone.
  *
  * `dragged` is what the pointer pulled out of `pointId` (the same handles the tool gives a new point), null for a
  * plain click. `activeId` is the point the chain runs from, null when `pointId` starts it. Null when nothing changes.
@@ -49,8 +51,9 @@ export function withBezierHandles(profile: SketchProfile, pointId: string, dragg
       point.handleIn = pulled.handleIn;
       changed = true;
       if (isDegenerateHandle(point, point.handleOut)) point.handleOut = pulled.handleOut;
-    } else if (isDegenerateHandle(point, point.handleIn) && active) {
-      point.handleIn = thirdToward(point, active);
+    } else if (!point.handleIn && active) {
+      // Only clicked: the handle lies on the point and pulls nothing, see clickedHandles.
+      point.handleIn = { x: point.x, z: point.z };
       changed = true;
     }
   } else if (pulled) {
@@ -92,12 +95,12 @@ export function withBezierStartHandle(profile: SketchProfile, activeId: string |
 /**
  * The curve the Bezier tool would draw from `active` to a plain click at `end`, as an SVG path, or null when that
  * side comes out straight. It bends when the point the chain runs from has a real outgoing handle; the clicked end
- * gets a handle a third of the way back (chordHandles), unless the click lands on a point that has one already.
+ * pulls nothing (clickedHandles), unless the click lands on a point that has a handle already.
  */
 export function bezierClickPreviewPath(active: Pt & { handleOut?: Pt }, end: Pt, endHandleIn?: Pt): string | null {
   if (isDegenerateHandle(active, active.handleOut) || isDegenerateHandle(active, end)) return null;
   const handleOut = active.handleOut as Pt;
-  const handleIn = endHandleIn && !isDegenerateHandle(end, endHandleIn) ? endHandleIn : thirdToward(end, active);
+  const handleIn = endHandleIn && !isDegenerateHandle(end, endHandleIn) ? endHandleIn : end;
   return `M ${active.x} ${active.z} C ${handleOut.x} ${handleOut.z} ${handleIn.x} ${handleIn.z} ${end.x} ${end.z}`;
 }
 

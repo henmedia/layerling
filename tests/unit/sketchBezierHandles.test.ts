@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { bezierClickPreviewPath, chordHandles, displayedHandle, isDegenerateHandle, withBezierHandles, withBezierStartHandle } from "@/lib/sketchBezierHandles";
+import { bezierClickPreviewPath, clickedHandles, displayedHandle, isDegenerateHandle, withBezierHandles, withBezierStartHandle } from "@/lib/sketchBezierHandles";
 import { isSegmentCurved } from "@/lib/sketchSegmentCurve";
 import type { SketchProfile } from "@/types/layerling";
 
@@ -31,9 +31,10 @@ describe("Bezier handles on points that were there before (#635)", () => {
     expect(isSegmentCurved(sideTo(next, "b"), sideTo(next, "b").segments[0])).toBe(true);
   });
 
-  it("curves it for a plain click on the end point as well, with handles a third along the side (#636)", () => {
+  it("curves it for a plain click on the end point as well, with the end's handle on the point (#636, as in Tinkercad)", () => {
     const next = withBezierHandles(plain, "b", null, "a")!;
-    expect(next.points[1].handleIn).toEqual({ x: 6, z: 0 });
+    expect(next.points[1].handleIn).toEqual({ x: 9, z: 0 });
+    expect(displayedHandle(sideTo(next, "b"), next.points[1], "in")).toEqual({ x: 6, z: 0 });
     expect(next.points[0].handleOut).toEqual({ x: 3, z: 0 });
     expect(isSegmentCurved(sideTo(next, "b"), sideTo(next, "b").segments[0])).toBe(true);
   });
@@ -55,10 +56,10 @@ describe("Bezier handles on points that were there before (#635)", () => {
 });
 
 describe("Bezier handles with no length of their own (#636)", () => {
-  it("gives a clicked point handles along the side that leads to it", () => {
-    expect(chordHandles({ x: 0, z: 0 }, { x: 9, z: 0 })).toEqual({ handleIn: { x: 6, z: 0 }, handleOut: { x: 12, z: 0 } });
-    expect(chordHandles(null, { x: 9, z: 0 })).toBeNull();
-    expect(chordHandles({ x: 9, z: 0 }, { x: 9, z: 0 })).toBeNull();
+  it("gives a clicked point a handle on the point itself, on the side that leads to it", () => {
+    expect(clickedHandles({ x: 0, z: 0 }, { x: 9, z: 0 })).toEqual({ handleIn: { x: 9, z: 0 } });
+    expect(clickedHandles(null, { x: 9, z: 0 })).toBeNull();
+    expect(clickedHandles({ x: 9, z: 0 }, { x: 9, z: 0 })).toBeNull();
   });
 
   it("treats a handle on its own point as missing", () => {
@@ -106,7 +107,7 @@ describe("Bezier as in Tinkercad (mail from Making Layers after 1.189.0)", () =>
   });
 
   it("previews the next side bent when the last point has a handle, and straight when it has none", () => {
-    expect(bezierClickPreviewPath({ x: 10, z: 0, handleOut: { x: 20, z: 10 } }, { x: 20, z: -10 })).toBe("M 10 0 C 20 10 " + `${20 - 10 / 3} ${-10 + 10 / 3}` + " 20 -10");
+    expect(bezierClickPreviewPath({ x: 10, z: 0, handleOut: { x: 20, z: 10 } }, { x: 20, z: -10 })).toBe("M 10 0 C 20 10 20 -10 20 -10");
     expect(bezierClickPreviewPath({ x: 10, z: 0, handleOut: { x: 20, z: 10 } }, { x: 20, z: -10 }, { x: 25, z: -10 })).toBe("M 10 0 C 20 10 25 -10 20 -10");
     expect(bezierClickPreviewPath({ x: 10, z: 0 }, { x: 20, z: -10 })).toBeNull();
     expect(bezierClickPreviewPath({ x: 10, z: 0, handleOut: { x: 10, z: 0 } }, { x: 20, z: -10 })).toBeNull();
