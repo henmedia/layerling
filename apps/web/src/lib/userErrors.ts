@@ -190,6 +190,13 @@ export const ERROR_RULES: ErrorRule[] = [
   { pattern: /Thumbnail image is too large/i, key: "error.thumbnailTooLarge" },
   { pattern: /Project thumbnails require a same-origin/i, key: "error.thumbnailSameOrigin" },
   { pattern: /Could not save (project )?thumbnail/i, key: "error.thumbnailSave" },
+  // Hollow and Offset from MCP and the editor's own paths say what the panels say (cadShell.ts, cadModifierRuntime.ts).
+  { pattern: /The walls cannot be this thick for this body|Choose a thinner wall/i, key: "shell.errorTooThick" },
+  { pattern: /This body cannot be hollowed with any wall thickness/i, key: "shell.errorCannotHollow" },
+  { pattern: /This body cannot be grown or shrunk by this distance/i, key: "offset.errorFailed" },
+  // Since occt-wasm 5.24.1 a kernel failure without text names its OCCT exception (andymai/occt-wasm#583), such as
+  // "makeBox: Standard_DomainError": no English words around it, so it gets the sentence for an unknown error here.
+  { pattern: /\b(?:Standard|StdFail)_[A-Za-z]\w*/, key: "error.unknown", values: (m) => ({ detail: m.input ?? m[0] }) },
 ];
 
 const GERMAN_HINT = /\b(der|die|das|dem|den|nicht|und|ein|eine|einen|wurde|konnte|bitte|keine|kein|wird|ist|mit|für)\b|[äöüß]/i;

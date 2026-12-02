@@ -147,4 +147,19 @@ describe("a raw English text in a language without a word list of its own", () =
     expect(localizedError("Something odd happened in the kernel")).toContain("Something odd happened in the kernel");
     expect(localizedError("Something odd happened in the kernel")).not.toBe("Something odd happened in the kernel");
   });
+
+  it("says the Hollow and Offset messages and names a kernel exception in the person's language (occt-wasm 5.24.1)", () => {
+    setLanguage("de");
+    expect(localizedError("The walls cannot be this thick for this body. Choose a thinner wall.")).toBe(MESSAGES_DE["shell.errorTooThick"]);
+    expect(localizedError("shell: shellWithJoin: operation failed, the depth is too large for this solid")).toBe(MESSAGES_DE["shell.errorTooThick"]);
+    expect(localizedError("This body cannot be hollowed with any wall thickness.")).toBe(MESSAGES_DE["shell.errorCannotHollow"]);
+    expect(localizedError("This body cannot be grown or shrunk by this distance. Choose a smaller distance.")).toBe(MESSAGES_DE["offset.errorFailed"]);
+    for (const raw of ["makeBox: Standard_DomainError", "fillet: StdFail_NotDone"]) {
+      const text = localizedError(raw);
+      expect(text).toContain(raw);
+      expect(text).not.toBe(raw);
+    }
+    setLanguage("en");
+    expect(localizedError("makeCylinder: Standard_ConstructionError")).toBe("Something went wrong: makeCylinder: Standard_ConstructionError");
+  });
 });

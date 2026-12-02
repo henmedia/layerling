@@ -223,6 +223,24 @@ function shellBySharpenedExtension(cad: OcctKernel, solid: ShapeHandle, sharp: S
 /** The raw messages of a hollowing that failed; the editor words them for the person (cadModifierRuntime). */
 export const TOO_THICK_MESSAGE = "The walls cannot be this thick for this body. Choose a thinner wall.";
 export const CANNOT_HOLLOW_MESSAGE = "This body cannot be hollowed with any wall thickness.";
+/**
+ * Whether a wall of `thickness` cannot fit the box of a body at all: across an axis closed at both ends two walls must
+ * leave a cavity between them, across one open at one end a single wall must stay short of the far side. An axis open
+ * at both ends has no wall across it. Exported for the tests.
+ */
+export function wallTooThickForBox(box: { xmin: number; ymin: number; zmin: number; xmax: number; ymax: number; zmax: number }, thickness: number, openSides: readonly string[]) {
+  const axes: Array<[number, string, string]> = [
+    [box.ymax - box.ymin, "top", "bottom"],
+    [box.xmax - box.xmin, "left", "right"],
+    [box.zmax - box.zmin, "front", "back"],
+  ];
+  return axes.some(([extent, a, b]) => {
+    const open = Number(openSides.includes(a)) + Number(openSides.includes(b));
+    if (open === 2 || !(extent > 0)) return false;
+    return (open === 1 ? thickness : 2 * thickness) >= extent - 1e-6;
+  });
+}
+
 /** The thin wall tried when a hollowing fails, to tell a wall that is too thick from a body that cannot be hollowed. */
 const PROBE_WALL = 0.05;
 const MIN_PROBE_WALL = 0.01;
@@ -799,6 +817,13 @@ export function shellLoftByCavity(cad: OcctKernel, solid: ShapeHandle, inside: C
 }
 
 export function shellSolid(cad: OcctKernel, solid: ShapeHandle, thickness: number, openings: ShellOpenings, edges: ShellEdges = "round") {
+  // No body is thicker anywhere than its box. Across an axis closed at both ends two walls must leave room for the
+  // cavity, across one open at one end one wall must: past that the wall is too thick whatever the kernel hands back.
+  // At a wall as thick as a cylinder's radius the outline was hollowed as a faceted prism with a pinhole, and past
+  // it the kernel's thick solid turned the wall inside out through the axis and called the result valid.
+  if (wallTooThickForBox(cad.getBoundingBox(solid, false), thickness, shellOpenSides(openings))) {
+    throw new Error(TOO_THICK_MESSAGE);
+  }
   // An upright prism goes through its outline as it is, slivers and all: the 2D offset lets them vanish. Taking
   // them off first took 7 s on the figure of Discussion #1615 and left one side a thousandth of a millimetre short
   // of the top, so the body no longer counted as one layer and went to the thick solid, which gave up after a minute.

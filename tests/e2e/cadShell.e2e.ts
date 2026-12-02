@@ -137,6 +137,25 @@ describe("hollowing a solid with the real OCCT kernel", () => {
     kernel.release(solid);
   });
 
+  it("calls a wall as thick as a cylinder's radius or thicker too thick, standing or lying (occt-wasm 5.24.1)", () => {
+    // Standing, open on top: at the radius the outline came back as a faceted prism with a pinhole.
+    const standing = yUp(kernel.makeCylinder(10, 20));
+    for (const wall of [10, 12]) {
+      expect(() => shellSolid(kernel, standing, wall, "top")).toThrow("The walls cannot be this thick for this body");
+    }
+    // Just under the radius it is still a cup.
+    const cup = shellSolid(kernel, standing, 9.5, "top");
+    expect(kernel.isValid(cup)).toBe(true);
+    kernel.release(cup);
+    kernel.release(standing);
+    // Lying along the depth, open at the front: past the radius the thick solid turned the wall inside out.
+    const lying = kernel.makeCylinder(10, 20);
+    for (const wall of [10, 10.5, 15, 19.9]) {
+      expect(() => shellSolid(kernel, lying, wall, ["front"])).toThrow("The walls cannot be this thick for this body");
+    }
+    kernel.release(lying);
+  });
+
   it("hollows a sphere, which has no flat face, as a closed shell", () => {
     const solid = kernel.makeSphere(10);
     const result = shellSolid(kernel, solid, 1, "none");

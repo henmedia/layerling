@@ -15,6 +15,11 @@ code still carries it - so a lower number further down is older, not newer.
 - **CAD kernel occt-wasm 5.24.1 (from 5.23.1), brepjs 20.29.0 (from 20.28.5):** The kernel now builds outward shells at concave edges, where it handed back the body unchanged and invalid, and says when a shell fails only because the wall is too thick for the body (andymai/occt-wasm#586); a failure without text now names its OCCT exception (andymai/occt-wasm#583). An outward offset or thicken whose result is invalid now throws; hollowing and Offset already try each join and tolerance in turn and take only a closed result, so they go on as before, and the kernel's new text about a too thick wall is shown as the wall-too-thick message should it ever reach the screen. brepjs only adds an export.
 - **Security:** fast-xml-parser updated to 5.12.1 (moderate advisory, found by `npm audit`).
 
+### Fixes
+
+- **Hollow: a wall as thick as a cylinder's radius or thicker is too thick:** A cylinder 20 mm across hollowed open at the top with the slider at its end, 10 mm, came out as a faceted prism with a pinhole instead of the message, and lying with the front open, a wall of 10.5 to 19.9 mm was turned inside out through the axis by the kernel and taken as valid (MCP hollow_object). A wall that cannot fit the body's box, two walls across a closed axis or one across an axis open at one end, now says the walls are too thick, before any outline or kernel is asked.
+- **Hollow and Offset messages in every language from MCP too, and kernel exceptions in a sentence:** The texts for a wall too thick, a body that cannot be hollowed and an offset that failed reached MCP and some editor paths in English; they now read as in the panels. A kernel failure that names its OCCT exception (occt-wasm 5.24.1, such as `makeBox: Standard_DomainError`) is wrapped in the sentence for an unknown error instead of standing alone.
+
 ## 1.190.0
 
 ### Export
