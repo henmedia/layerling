@@ -1317,6 +1317,7 @@ export function makeShapeFromAsset(
     depth: customization.depth ?? gridfinityDefaults.depth + gridfinityPaddingSize.back + gridfinityPaddingSize.front,
     height: customization.height ?? gridfinityDefaults.height,
     gridfinityLip: customization.gridfinityLip,
+    gridfinityMagnets: customization.gridfinityMagnets,
     gridfinityHalfGrid: customization.gridfinityHalfGrid,
     gridfinityLargePlate: customization.gridfinityLargePlate,
     gridfinitySwallowtail: customization.gridfinitySwallowtail,

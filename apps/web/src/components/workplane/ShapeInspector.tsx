@@ -2154,6 +2154,8 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
     } else if (plan.type === "baseplate") {
       // An outline wider than a plate without the switch keeps it on (#1061).
       properties.push({ type: "toggle", id: "gridfinityLargePlate", label: t("prop.gridfinityLargePlate"), value: plan.largePlate, disabled: plan.largePlate && needsLargePlate, onChange: (value) => apply({ largePlate: value }) });
+      // Magnet holes (Discussion #2236): not on a plate fitted to an outline. The floor's 3.6 mm come with the switch.
+      if (!plan.outline) properties.push({ type: "toggle", id: "gridfinityMagnets", label: t("prop.gridfinityMagnets"), value: plan.magnets, onChange: (value) => apply({ magnets: value }) });
       // Swallowtail (#1061): not on a plate fitted to an outline, one piece for its drawer. The floor's 2.4 mm come with the switch.
       if (!plan.outline) properties.push({ type: "toggle", id: "gridfinitySwallowtail", label: t("prop.gridfinitySwallowtail"), value: plan.swallowtail, onChange: (value) => apply({ swallowtail: value }) });
       // Corner pockets only (Discussion #1859): pockets only under the first and last cell of each side; the plate's size stays.
@@ -6508,6 +6510,9 @@ export function ShapeInspector({
                   ))}
                 </div>
               </>
+            ) : null}
+            {shape.kind === "gridfinity" && normalizeGridfinityType(shape.gridfinityType) === "baseplate" && gridfinityPlan({ ...shape, depth: shapeDepth(shape) }).magnets ? (
+              <p className="cylinder-wrap-hint">{t("gridfinity.magnetsPlateHint")}</p>
             ) : null}
             {shape.kind === "gridfinity" && gridfinityPlan({ ...shape, depth: shapeDepth(shape) }).clipNotches ? (
               <p className="cylinder-wrap-hint">{t("gridfinity.clipNotchesHint")}</p>

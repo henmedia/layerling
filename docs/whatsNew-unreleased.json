@@ -15,5 +15,22 @@
     "guide": {
       "section": "offset"
     }
+  },
+  {
+    "topic": {
+      "de": "Gridfinity",
+      "en": "Gridfinity"
+    },
+    "title": {
+      "de": "Gridfinity: Magnetlöcher in der Bodenplatte",
+      "en": "Gridfinity: magnet holes in the baseplate"
+    },
+    "body": {
+      "de": "Eine Bodenplatte hat jetzt den Schalter „Magnetlöcher“, den auch ein Behälter hat. Eingeschaltet steht die Platte auf einem 3,6 mm dicken Boden, ist 8,6 mm hoch und hat in jeder Ecke jeder Mulde ein Loch für einen Magneten von 6 × 2 mm, genau unter den Löchern eines Behälters, und eines in jeder halben Zelle.\n\nDie Magnete drückst du von oben ein oder klebst sie ein. Die Löcher gibt es auch mit „Swallowtail“, „Clip-Kerben“ und dem „GridFlock-Puzzle“, und sie bleiben an jedem Teil einer Platte, die du passend zum Drucker teilst.",
+      "en": "A baseplate now has the \"Magnet holes\" switch a bin has. Switched on, the plate stands on a 3.6 mm floor, 8.6 mm tall, with a hole for a 6 × 2 mm magnet in each corner of every socket, exactly under a bin's own holes, and one in each half cell.\n\nPress or glue the magnets in from above. The holes work with \"Swallowtail\", \"Clip notches\" and the \"GridFlock puzzle\" as well, and stay on every piece of a plate split to fit the printer."
+    },
+    "guide": {
+      "section": "gridfinity"
+    }
   }
 ]
