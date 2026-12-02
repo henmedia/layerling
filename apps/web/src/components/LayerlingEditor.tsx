@@ -302,7 +302,7 @@ import { tightBendShown } from "@/lib/cadTightBends";
 import { angleAtVertex, angleBetweenFaces, formatFaceAngles, formatProtractorAngle } from "@/lib/protractor";
 import { wrapMeshAroundCylinder, type CylinderWrapError } from "@/lib/cylinderWrap";
 import { solidWrapBender } from "@/lib/cylinderWrapSolid";
-import { canTakeRotationAsZero, notesOnNewFrame, rotationTakenAsZero } from "@/lib/rotationZero";
+import { canTakeAnyRotationAsZero, canTakeGroupRotationAsZero, groupPartsForRotationAsZero, groupTakenAsZero, notesOnNewFrame, rotationTakenAsZero } from "@/lib/rotationZero";
 import { normalizeSurfaceTexture, SURFACE_TEXTURE_AXES, SURFACE_TEXTURE_CAP_EDGES, SURFACE_TEXTURE_CAP_STYLES, SURFACE_TEXTURE_CARBON_WEAVES, SURFACE_TEXTURE_BARK_TYPES, SURFACE_TEXTURE_BRICK_BONDS, SURFACE_TEXTURE_SIDING_BOARDS, SURFACE_TEXTURE_TIMBER_BRACINGS, SURFACE_TEXTURE_BUMP_GRIDS, SURFACE_TEXTURE_TOPO_STYLES, SURFACE_TEXTURE_CRACK_STARTS, SURFACE_TEXTURE_CRACK_STYLES, SURFACE_TEXTURE_DETAILS, SURFACE_TEXTURE_DIRECTIONS, SURFACE_TEXTURE_IMAGES, SURFACE_TEXTURE_LIMITS, SURFACE_TEXTURE_PATTERNS, SURFACE_TEXTURE_PROFILES, SURFACE_TEXTURE_PROJECTIONS, SURFACE_TEXTURE_TILINGS, SURFACE_TEXTURE_FACE_NAMES, normalizeSurfaceTextureFaces, normalizeSurfaceTextureRegion, SURFACE_TEXTURE_MAX_REGION_POINTS, surfaceTextureFacePick, surfaceTexturePickedFaceIds, surfaceTextureRegionFromLasso, toggleSurfaceTexturePickedFace, type SurfaceTextureFace, type SurfaceTextureFacePick, type SurfaceTextureRegion, SURFACE_TEXTURE_WOOD_CUTS, SURFACE_TEXTURE_WOOD_TYPES, type SurfaceTextureMask, type SurfaceTextureSettings } from "@/lib/surfaceTexture";
 import { normalizeSurfaceTextureOwnImage, SURFACE_TEXTURE_OWN_IMAGE_SIZE } from "@/lib/surfaceTextureImages";
 import { SURFACE_TEXT_FONTS, surfaceTextOutline } from "@/lib/surfaceTextOutline";
@@ -15065,8 +15065,36 @@ export function LayerlingEditor({
   const takeSelectedRotationAsZero = useCallback(() => {
     if (selectedShapes.length !== 1 || !selectedShape || bodyLocked(selectedShape)) return;
     commitRotationAsZero(selectedShape, t("status.rotationTakenAsZero"));
-  }, [commitRotationAsZero, selectedShape, selectedShapes.length]);
+  /**
+   * A plain group takes its turn as zero by being grouped again where it stands (Discussion #2321): its parts keep
+   * their measures, the new group's frame lies along the plate. Null when it could not be built or the design changed.
+   */
+  const commitGroupRotationAsZero = useCallback(async (target: WorkplaneShape, message: string) => {
+    const parts = groupPartsForRotationAsZero(target);
+    if (!parts) return null;
+    const sourceFingerprint = projectShapesFingerprint(shapesRef.current);
+    const sourceProjectId = projectInfoRef.current.projectId;
+    const result = await buildGroupedShapeOffThread(parts, workspaceSettingsRef.current.booleanTriangleLimit, geometryAbortRef.current?.signal);
+    if (projectInfoRef.current.projectId !== sourceProjectId || projectShapesFingerprint(shapesRef.current) !== sourceFingerprint) {
+      setNotice(t("status.groupChanged"));
+      return null;
+    }
+    if (!result.group) {
+      setNotice(result.failureNotice);
+      return null;
+    }
+    const straight = groupTakenAsZero(target, canonicalizeShape(result.group));
+    if (!historyViewStateRef.current) notesRef.current = notesOnNewFrame(notesRef.current, target, straight);
+    commitShapes(shapesRef.current.map((shape) => (shape.id === target.id ? straight : shape)), [target.id], message);
+    return straight;
+  }, [commitShapes]);
 
+  }, [commitGroupRotationAsZero, commitRotationAsZero, selectedShape, selectedShapes.length]);
+
+    if (canTakeGroupRotationAsZero(selectedShape)) {
+      void commitGroupRotationAsZero(selectedShape, t("status.rotationTakenAsZero"));
+      return;
+    }
   /**
    * Lays a surface texture onto the selected body. The texture is computed on its worker; when the
    * body changed meanwhile, the result is for something else and is dropped.
@@ -18959,13 +18987,18 @@ export function LayerlingEditor({
         const target = mcpTargetShape(params.id);
         if (!target) throw new Error("Select one object, or pass its id");
         if (bodyLocked(target)) throw new Error("Unlock the object before taking its rotation as zero");
-        if (!canTakeRotationAsZero(target)) throw new Error("Only a plain mesh, such as an imported STL, OBJ or 3MF, can take its rotation as zero; a shape with measures of its own, a group, text, an exact body, or a body with paint, a surface texture, a wrap or edge work cannot");
+        if (!canTakeAnyRotationAsZero(target)) throw new Error("Only a plain mesh, such as an imported STL, OBJ or 3MF, or a plain group can take its rotation as zero; a shape with measures of its own, text, an exact body, a locked group, a bundle, a hull, an intersection, a loft, a group holding a locked part, or a body with paint, a surface texture, a wrap or edge work cannot");
         if (!shapeIsTurned(target)) throw new Error("The object's rotation is 0 already");
         const straight = commitRotationAsZero(target, t("status.mcpRotationTakenAsZero"));
         if (!straight) throw new Error("There is no mesh to turn");
         return { object: mcpShapeSummary(straight) };
       }
 
+        if (canTakeGroupRotationAsZero(target)) {
+          const regrouped = await commitGroupRotationAsZero(target, t("status.mcpRotationTakenAsZero"));
+          if (!regrouped) throw new Error("The group could not be grouped again where it stands");
+          return { object: mcpShapeSummary(regrouped) };
+        }
       if (command.action === "texture_surface") {
         const target = mcpTargetShape(params.id);
         if (!target) throw new Error("Select one object to texture, or pass its id");
@@ -23649,7 +23682,7 @@ export function LayerlingEditor({
           onSelectionFitGridfinityOutline={fitGridfinityOutline}
           onSelectionLock={toggleLocked}
           onSelectionHide={toggleHidden}
-          onTakeRotationAsZero={selectedShapes.length === 1 && selectedShape && canTakeRotationAsZero(selectedShape) ? takeSelectedRotationAsZero : undefined}
+          onTakeRotationAsZero={selectedShapes.length === 1 && selectedShape && canTakeAnyRotationAsZero(selectedShape) ? takeSelectedRotationAsZero : undefined}
           onWrapAroundCylinder={selectedShapes.length === 1 && offersCylinderWrap(selectedShape) ? wrapSelectionAroundCylinder : undefined}
           onSurfaceTexture={selectedShapes.length === 1 && offersSurfaceTexture(selectedShape) ? textureSelectedSurface : undefined}
           onRemoveSurfaceTexture={selectedShapes.length === 1 && surfaceTextureEntry(selectedShape) ? removeSelectedSurfaceTexture : undefined}

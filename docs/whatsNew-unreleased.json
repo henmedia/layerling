@@ -1,6 +1,23 @@
 [
   {
     "topic": {
+      "de": "Anordnen",
+      "en": "Arrange"
+    },
+    "title": {
+      "de": "„Lage als 0 übernehmen“ auch für Gruppen",
+      "en": "Take as zero for groups too"
+    },
+    "body": {
+      "de": "Eine Gruppe, die du mit „Auf Fläche legen“ flach gelegt hast, behielt bisher ihren schiefen Rahmen, und um die senkrechte Achse der Platte ließ sie sich kaum gerade drehen. „Lage als 0 übernehmen“ in der Karte Drehung gab es nur für Netze.\nJetzt hat auch eine einfache Gruppe den Knopf: Sie wird dort, wo sie steht, neu gruppiert. Ihre Teile behalten ihre Maße, nichts bewegt sich, und Rahmen und Griffe stehen wieder gerade zur Platte.",
+      "en": "A group you laid flat with Lay flat on face kept its slanted frame, and turning it about the plate's upright axis was hard. Take as zero in the Rotation card was only there for meshes.\nNow a plain group has the button too: it is grouped again where it stands. Its parts keep their measures, nothing moves, and its frame and handles line up with the plate again."
+    },
+    "guide": {
+      "section": "rotating"
+    }
+  },
+  {
+    "topic": {
       "de": "Startseite",
       "en": "Start page"
     },

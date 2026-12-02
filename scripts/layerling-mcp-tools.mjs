@@ -1456,12 +1456,12 @@ export const tools = [
   },
   {
     name: "layerling_take_rotation_as_zero",
-    description: "Put the rotation of a turned mesh into its points, as the editor's \"Take as zero\" does: the body stays where it stands, its three angles read 0, and its frame, handles and later rotations follow the plate again. For an imported STL, OBJ or 3MF, or another plain mesh; refused for a shape with measures of its own, a group, text, an exact body (STEP, make_exact), and a body with paint, a surface texture, a wrap or edge work. Its width, depth and height become those of the box it fills as it stands. To turn a body back to how it was made instead, set its rotation, rotationX and rotationZ to 0 with layerling_update_object. One undo step. Returns the new object.",
+    description: "Put the rotation of a turned mesh into its points, as the editor's \"Take as zero\" does: the body stays where it stands, its three angles read 0, and its frame, handles and later rotations follow the plate again. For an imported STL, OBJ or 3MF, or another plain mesh; its width, depth and height become those of the box it fills as it stands. A plain group is grouped again where it stands instead (Discussion #2321): its parts keep their kinds and measures, the new group keeps its id, name, colour, pivot and pinned notes, and its frame lies along the plate. Refused for a shape with measures of its own, text, an exact body (STEP, make_exact), a locked group, a bundle, a hull, an intersection, a loft, a group holding a locked part, and a body with paint, a surface texture, a wrap or edge work. To turn a body back to how it was made instead, set its rotation, rotationX and rotationZ to 0 with layerling_update_object. One undo step. Returns the new object.",
     inputSchema: {
       ...editorTargetSchema,
       properties: {
         ...editorTargetSchema.properties,
-        id: { type: "string", description: "The mesh; defaults to the one selected body." },
+        id: { type: "string", description: "The mesh or group; defaults to the one selected body." },
       },
     },
   },
