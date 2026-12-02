@@ -76,7 +76,7 @@ import { EDGE_ON_WORKPLANE_SINE, edgeOnWorkplanePoint, horizontalPlacementWorkpl
 import { capturePointer } from "@/lib/pointerCapture";
 import { useMiddleClick } from "@/lib/middleClick";
 import { printerPresetById } from "@/lib/printBed";
-import { plateCount, plateName, platesBounds, platesExtentX, platesExtentZ } from "@/lib/buildPlates";
+import { clampToPlates, plateCount, plateName, platesBounds, platesExtentX, platesExtentZ } from "@/lib/buildPlates";
 import { GuideHelpLink } from "@/components/GuideHelpLink";
 import { heightWithFaceOnGrid, liftDeltaOnGrid, liftGeometryForFrame, type SelectionFrame } from "@/lib/liftGeometry";
 import { slideAxisForHandle, slideAxisVector } from "@/lib/slideArrows";
@@ -5083,19 +5083,12 @@ export function WorkplaneViewport({
       const raw = toRawPlanePoint(clientX, clientY, state.dragPlane);
       if (!raw) return null;
       const step = snapStep(snapRef.current);
-      const bounds = workspaceRef.current;
-      let snapped = {
-        x: clamp(snapValue(raw.x, step), -bounds.width / 2, bounds.width / 2),
-        y: 0,
-        z: clamp(snapValue(raw.z, step), -bounds.depth / 2, bounds.depth / 2),
-      };
+      // A measuring point beside the bodies of any plate, not only the first (Discussion #2323).
+      const onPlates = (x: number, z: number) => ({ ...clampToPlates(workspaceRef.current, x, z), y: 0 });
+      let snapped = onPlates(snapValue(raw.x, step), snapValue(raw.z, step));
       if (shiftKey && startWorld) {
         const locked = axisLockedPoint(startWorld, new THREE.Vector3(snapped.x, 0, snapped.z), new THREE.Vector3(0, 1, 0));
-        snapped = {
-          x: clamp(locked.x, -bounds.width / 2, bounds.width / 2),
-          y: 0,
-          z: clamp(locked.z, -bounds.depth / 2, bounds.depth / 2),
-        };
+        snapped = onPlates(locked.x, locked.z);
       }
       const existing = model.points.find((point) => Math.hypot(point.x - snapped.x, point.y, point.z - snapped.z) < 0.001 && !point.attachment);
       return offered({ ...snapped, pointId: existing?.id });
@@ -7027,11 +7020,12 @@ export function WorkplaneViewport({
     }
     const raw = toRawPlanePoint(clientX, clientY, state.dragPlane);
     if (!raw) return null;
-    const bounds = workspaceRef.current;
+    // On every plate, not only the first (Discussion #2323).
+    const onPlates = clampToPlates(workspaceRef.current, raw.x, raw.z);
     return {
-      x: clamp(raw.x, -bounds.width / 2, bounds.width / 2),
+      x: onPlates.x,
       y: 0,
-      z: clamp(raw.z, -bounds.depth / 2, bounds.depth / 2),
+      z: onPlates.z,
       anchor: undefined,
     };
   }, [toRawPlanePoint]);

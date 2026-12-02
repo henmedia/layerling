@@ -133,6 +133,16 @@ export function platesExtentZ(workspace: PlateWorkspace): { minZ: number; maxZ: 
   return { minZ: -half, maxZ: plateCenterZ(workspace, plateCount(workspace) - 1) + half };
 }
 
+/**
+ * A point on the plate floor kept within reach of all plates, not only the first (Discussion #2323): a note or a
+ * measuring point set beside the bodies on plate 2 was pulled back to the first plate's right edge.
+ */
+export function clampToPlates(workspace: PlateWorkspace, x: number, z: number): { x: number; z: number } {
+  const { minX, maxX } = platesExtentX(workspace);
+  const { minZ, maxZ } = platesExtentZ(workspace);
+  return { x: Math.min(maxX, Math.max(minX, x)), z: Math.min(maxZ, Math.max(minZ, z)) };
+}
+
 /** What the plates `from` to `to` cover together, on X and Z. */
 export function platesBounds(workspace: PlateWorkspace, from: number, to: number) {
   const bounds = { minX: Number.POSITIVE_INFINITY, maxX: Number.NEGATIVE_INFINITY, minZ: Number.POSITIVE_INFINITY, maxZ: Number.NEGATIVE_INFINITY };
