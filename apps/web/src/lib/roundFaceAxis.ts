@@ -145,8 +145,8 @@ function roundFaceFromGraph(graph: RoundFaceGraph, positions: ArrayLike<number>,
     return null;
   }
 
-  const grow = (direction: Vec) => {
-    const square = (triangle: number) => Math.abs(normals[triangle * 3] * direction.x + normals[triangle * 3 + 1] * direction.y + normals[triangle * 3 + 2] * direction.z) <= MAX_AXIS_LEAN;
+  const grow = (direction: Vec, lean: number) => {
+    const square = (triangle: number) => Math.abs(normals[triangle * 3] * direction.x + normals[triangle * 3 + 1] * direction.y + normals[triangle * 3 + 2] * direction.z) <= lean;
     stamp = seen.stamp += 1;
     const region = [hitTriangle];
     mark[hitTriangle] = stamp;
@@ -168,24 +168,58 @@ function roundFaceFromGraph(graph: RoundFaceGraph, positions: ArrayLike<number>,
   };
 
   const fromSeed = (first: number) => {
-    let axis = normalize(cross(normalAt(normals, hitTriangle), normalAt(normals, first)));
-    if (!axis) return null;
-    // Grow, refit the direction from every normal of the face, grow again with it.
-    let triangles = grow(axis);
-    for (let pass = 0; pass < 2; pass += 1) {
-      const refined = leastNormalDirection(normals, areas, triangles, axis);
-      if (!refined) return null;
-      axis = refined;
-      triangles = grow(axis);
+    // A rounded rim leans less than MAX_AXIS_LEAN at its first strip and is then taken for part of the wall, whose circle
+    // it spoils; the second try keeps to what stands truly square (Discussion #2338).
+    for (const lean of [MAX_AXIS_LEAN, 0.05]) {
+      let axis = normalize(cross(normalAt(normals, hitTriangle), normalAt(normals, first)));
+      if (!axis) return null;
+      // Grow, refit the direction from every normal of the face, grow again with it.
+      let triangles = grow(axis, lean);
+      let failed = false;
+      for (let pass = 0; pass < 2; pass += 1) {
+        const refined = leastNormalDirection(normals, areas, triangles, axis);
+        if (!refined) {
+          failed = true;
+          break;
+        }
+        axis = refined;
+        triangles = grow(axis, lean);
+      }
+      if (failed) continue;
+      const circle = fitCircle(positions, triangles, axis);
+      if (!circle) continue;
+      if (widestFacetSpan(positions, normals, triangles, circle) > MAX_FACET_SPAN) continue;
+      // Two flat strips give only three corners across the axis, and any three corners lie on a circle: a flat face beside a
+      // chamfer, or a squashed four- to six-sided prism, was taken for a round wall (Discussion #2338).
+      if (distinctFacets(normals, triangles) < 3) continue;
+      return { triangles, axis: circle };
     }
-    const circle = fitCircle(positions, triangles, axis);
-    if (!circle) return null;
-    if (widestFacetSpan(positions, normals, triangles, circle) > MAX_FACET_SPAN) return null;
-    return { triangles, axis: circle };
+    return null;
   };
 
   const found = fromSeed(seed);
-  if (found || !flatMiss || !onePlane) return found;
+  if (found) return found;
+  // A wall whose rim is rounded: the neighbour that turns least can be the first strip of the rounding, whose cross with the
+  // wall is no axis. The neighbours that turn about the axis come next (Discussion #2338).
+  if (!flatMiss) {
+    const tried = [seed];
+    for (const triangle of strip) {
+      for (let corner = 0; corner < 3 && tried.length < 6; corner += 1) {
+        const id = cornerId[triangle * 3 + corner];
+        for (let at = start[id]; at < start[id + 1] && tried.length < 6; at += 1) {
+          const other = around[at];
+          const turn = dot(other, hitTriangle);
+          if (turn >= SAME_FACET || turn < MAX_FACET_TURN) continue;
+          if (tried.some((earlier) => dot(earlier, other) >= SAME_FACET)) continue;
+          tried.push(other);
+          const again = fromSeed(other);
+          if (again) return again;
+        }
+      }
+    }
+    return null;
+  }
+  if (!onePlane) return found;
   // A flat face that failed with this first guess. Started on another of its triangles, the search may meet another
   // neighbour first that turns just as little - the chamfer on another side - and that one may lead somewhere.
   const failed = [seed];
@@ -246,6 +280,17 @@ function widestFacetSpan(positions: ArrayLike<number>, normals: Float64Array, tr
     }
   }
   return strips.reduce((widest, strip) => Math.max(widest, strip.high - strip.low), 0);
+}
+
+/** How many flat strips of different direction the triangles make up. */
+function distinctFacets(normals: Float64Array, triangles: number[]) {
+  const seen: Vec[] = [];
+  for (const triangle of triangles) {
+    const normal = normalAt(normals, triangle);
+    if (!seen.some((entry) => entry.x * normal.x + entry.y * normal.y + entry.z * normal.z >= SAME_FACET)) seen.push(normal);
+    if (seen.length >= 3) break;
+  }
+  return seen.length;
 }
 
 function normalAt(normals: Float64Array, triangle: number): Vec {
