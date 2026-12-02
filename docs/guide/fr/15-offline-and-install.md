@@ -9,7 +9,7 @@ Sur un ordinateur, un layerling installé dans Chrome ou Edge s'enregistre aussi
 
 layerling peut être installé comme un programme normal. Il obtient alors une icône et une fenêtre qui lui est propre, sans barre d'adresse. Après la première visite, cela commence même **sans Internet**. Vos créations restent sur votre ordinateur. L'installation vaut la peine : l'application démarre plus vite, car elle n'a pas à être rechargée à chaque fois, elle fonctionne sans internet et décharge le serveur. Vous ne perdez rien, car layerling vous indique toujours quand une nouvelle version est disponible. Cela protège aussi vos conceptions : Safari sur Mac, iPhone et iPad efface les données enregistrées d'un site qui n'a pas été visité depuis sept jours, mais pas celles d'une application installée.
 
-La première fois, layerling enregistre sa copie hors ligne (environ 25 Mo) en arrière-plan. Dès qu'elle est complète, une carte en bas à droite indique {{ui:offlineReady.title}}. Attends-la avant de te déconnecter pour la première fois.
+La première fois, layerling enregistre sa copie hors ligne (environ 100 Mo) en arrière-plan. Dès qu'elle est complète, une carte en bas à droite indique {{ui:offlineReady.title}}. Attends-la avant de te déconnecter pour la première fois.
 
 Sur la page de démarrage, un indice {{ui:installHint.install}} apparaît si votre navigateur peut le faire. Sinon:
 

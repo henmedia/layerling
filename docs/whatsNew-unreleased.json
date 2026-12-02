@@ -9,8 +9,8 @@
       "en": "A message once layerling is ready offline"
     },
     "body": {
-      "de": "Beim ersten Besuch legt layerling seine Kopie für unterwegs im Hintergrund ab, etwa 25 MB. Sobald sie fertig ist, meldet eine Karte unten rechts: „layerling läuft jetzt auch ohne Internet“.\nBisher sah man nicht, wann das so weit war. Wer zu früh die Verbindung trennte, bekam beim nächsten Start nur die Seite des Browsers, die nach Internet fragt.",
-      "en": "On the first visit, layerling stores its offline copy in the background, about 25 MB. As soon as it is complete, a card at the bottom right says: \"layerling now also works offline\".\nBefore, there was no way to tell when that was done. Anyone who disconnected too early got only the browser's page asking for the internet on the next start."
+      "de": "Beim ersten Besuch legt layerling seine Kopie für unterwegs im Hintergrund ab, etwa 100 MB. Sobald sie fertig ist, meldet eine Karte unten rechts: „layerling läuft jetzt auch ohne Internet“.\nBisher sah man nicht, wann das so weit war. Wer zu früh die Verbindung trennte, bekam beim nächsten Start nur die Seite des Browsers, die nach Internet fragt.",
+      "en": "On the first visit, layerling stores its offline copy in the background, about 100 MB. As soon as it is complete, a card at the bottom right says: \"layerling now also works offline\".\nBefore, there was no way to tell when that was done. Anyone who disconnected too early got only the browser's page asking for the internet on the next start."
     },
     "guide": {
       "chapter": "offline"

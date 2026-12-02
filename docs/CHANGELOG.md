@@ -19,7 +19,7 @@ code still carries it - so a lower number further down is older, not newer.
 
 ### Offline
 
-- **A message once the offline copy is complete (Discussion #139):** The offline copy (about 25 MB) is stored in the background after the first visit, and nothing showed when it was done. Someone who disconnected after a few seconds found only the browser's page asking for the internet on the next start. The first time the copy is complete, a card at the bottom right now says "layerling now also works offline" and goes by itself after 20 seconds (`lib/offlineReady.ts`, `ServiceWorkerRegistration`). It waits for `navigator.serviceWorker.ready`, which comes only after the install stored every file; a browser that already had a copy (later visits, updates) shows nothing. Guide chapter 15 in every language. Unit tests.
+- **A message once the offline copy is complete (Discussion #139):** The offline copy (about 100 MB) is stored in the background after the first visit, and nothing showed when it was done. Someone who disconnected after a few seconds found only the browser's page asking for the internet on the next start. The first time the copy is complete, a card at the bottom right now says "layerling now also works offline" and goes by itself after 20 seconds (`lib/offlineReady.ts`, `ServiceWorkerRegistration`). It waits for `navigator.serviceWorker.ready`, which comes only after the install stored every file; a browser that already had a copy (later visits, updates) shows nothing. Guide chapter 15 in every language. Unit tests.
 
 ### Printers
 
