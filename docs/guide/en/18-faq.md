@@ -246,6 +246,12 @@ More: [Fill and silhouette](chapter:sketches#fill-and-silhouette)
 
 ## Fillets and chamfers
 
+### How do I round the corners of a box or plate?
+
+For a new part, take {{ui:shape.roundedBox}} from {{ui:library.section.basic}} instead of the {{ui:shape.box}}. {{ui:prop.cornerFillet}} in its properties, or the dot on the model, sets the radius of the four upright corners, and they stay round when you change the size. {{ui:prop.topBottomFillet}} rounds the top and bottom edges too; leave it at 0 for a flat plate. On a body that already exists, select it, click {{ui:editor.tool.fillet}}, then {{ui:edge.verticalEdges}}, set the size and click {{ui:edge.apply}}.
+
+More: [Chamfering and filleting edges](chapter:edges-and-hollowing#chamfering-and-filleting-edges)
+
 ### Why can a fillet not be applied?
 
 Mostly it is too large for the place: it would run into the neighbouring faces, or the edge bends tighter than the radius. One or two millimetres less often do, and at sharp angles a fillet needs more room than its radius suggests. If the edges cannot be rounded together, take fewer at once; the edge in the way is drawn red. {{ui:edge.findLargest}} searches the size for you.

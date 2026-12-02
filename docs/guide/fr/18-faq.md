@@ -246,6 +246,12 @@ Pour en savoir plus : [Importation](chapter:files-and-saving#importation)
 
 ## Congés et chanfreins
 
+### Comment arrondir les coins d'une boîte ou d'une plaque ?
+
+Pour une nouvelle pièce, prends {{ui:shape.roundedBox}} dans {{ui:library.section.basic}} au lieu de {{ui:shape.box}}. {{ui:prop.cornerFillet}} dans ses propriétés, ou le point sur le modèle, règle le rayon des quatre coins verticaux, et ils restent ronds quand tu changes la taille. {{ui:prop.topBottomFillet}} arrondit aussi les bords du haut et du bas ; laisse-le à 0 pour une plaque plate. Sur un corps qui existe déjà, sélectionne-le, clique sur {{ui:editor.tool.fillet}}, puis sur {{ui:edge.verticalEdges}}, règle la taille et clique sur {{ui:edge.apply}}.
+
+Pour en savoir plus : [Chanfreinage et congés des bords](chapter:edges-and-hollowing#chanfreinage-et-conges-des-bords)
+
 ### Pourquoi un congé ne peut-il pas être appliqué ?
 
 Le plus souvent, il est trop grand pour cet endroit : il déborderait sur les faces voisines, ou l'arête se courbe plus serré que le rayon. Un ou deux millimètres de moins suffisent souvent, et dans les angles aigus un congé a besoin de plus de place que son rayon ne le laisse penser. Si les arêtes ne peuvent pas être arrondies ensemble, prenez-en moins à la fois ; l'arête qui gêne est dessinée en rouge. {{ui:edge.findLargest}} cherche la taille à votre place.

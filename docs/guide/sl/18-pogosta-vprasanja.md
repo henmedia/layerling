@@ -246,6 +246,12 @@ Več: [Uvoz](chapter:datoteke-in-shranjevanje#uvoz)
 
 ## Zaokrožitve in posnetja
 
+### Kako zaokrožim vogale kvadra ali plošče?
+
+Za nov del vzemi {{ui:shape.roundedBox}} iz {{ui:library.section.basic}} namesto {{ui:shape.box}}. {{ui:prop.cornerFillet}} v lastnostih ali pika na modelu nastavi polmer štirih navpičnih vogalov, ki ostanejo okrogli, ko spremeniš velikost. {{ui:prop.topBottomFillet}} zaokroži tudi zgornje in spodnje robove; za ravno ploščo ga pusti na 0. Pri telesu, ki že obstaja, ga izberi, klikni {{ui:editor.tool.fillet}}, nato {{ui:edge.verticalEdges}}, nastavi velikost in klikni {{ui:edge.apply}}.
+
+Več: [Posnetje in zaokrožitev robov](chapter:robovi-in-izdolbljenje#posnetje-in-zaokrozitev-robov)
+
 ### Zakaj zaokrožitve ni mogoče uporabiti?
 
 Večinoma je za to mesto prevelika: segla bi v sosednje ploskve ali pa se rob krivi tesneje, kot je polmer. Pogosto zadošča milimeter ali dva manj, pri ostrih kotih pa zaokrožitev potrebuje več prostora, kot bi sklepal po polmeru. Če robov ni mogoče zaokrožiti skupaj, jih vzemi manj naenkrat; rob, ki je v napoto, je narisan rdeče. {{ui:edge.findLargest}} poišče velikost namesto tebe.

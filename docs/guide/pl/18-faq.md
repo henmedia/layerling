@@ -246,6 +246,12 @@ Więcej: [Import](chapter:files-and-saving#import)
 
 ## Zaokrąglenia i fazki
 
+### Jak zaokrąglić narożniki pudełka albo płytki?
+
+Do nowej części weź {{ui:shape.roundedBox}} z {{ui:library.section.basic}} zamiast {{ui:shape.box}}. {{ui:prop.cornerFillet}} we właściwościach albo punkt na modelu ustawia promień czterech pionowych narożników, a te zostają okrągłe, gdy zmieniasz rozmiar. {{ui:prop.topBottomFillet}} zaokrągla też krawędzie u góry i u dołu; dla płaskiej płytki zostaw 0. W bryle, która już istnieje: zaznacz ją, kliknij {{ui:editor.tool.fillet}}, potem {{ui:edge.verticalEdges}}, ustaw rozmiar i kliknij {{ui:edge.apply}}.
+
+Więcej: [Fazowanie i zaokrąglanie krawędzi](chapter:edges-and-hollowing#fazowanie-i-zaokraglanie-krawedzi)
+
 ### Dlaczego nie można zastosować zaokrąglenia?
 
 Najczęściej jest za duże dla tego miejsca: weszłoby w sąsiednie powierzchnie albo krawędź zakręca ciaśniej niż promień. Często wystarcza o jeden lub dwa milimetry mniej, a przy ostrych kątach zaokrąglenie potrzebuje więcej miejsca, niż sugeruje jego promień. Jeśli krawędzi nie da się zaokrąglić razem, bierz ich mniej naraz; krawędź, która przeszkadza, jest rysowana na czerwono. {{ui:edge.findLargest}} szuka rozmiaru za Ciebie.

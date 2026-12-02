@@ -246,6 +246,12 @@ Mais informações: [Importar](chapter:files-and-saving#importing)
 
 ## Arredondamentos e chanfros
 
+### Como arredondo os cantos de uma caixa ou placa?
+
+Para uma peça nova, usa {{ui:shape.roundedBox}} de {{ui:library.section.basic}} em vez de {{ui:shape.box}}. {{ui:prop.cornerFillet}} nas propriedades, ou o ponto no modelo, define o raio dos quatro cantos verticais, e estes continuam redondos quando mudas o tamanho. {{ui:prop.topBottomFillet}} arredonda também as arestas de cima e de baixo; deixa-o em 0 para uma placa plana. Num corpo que já existe, seleciona-o, clica em {{ui:editor.tool.fillet}}, depois em {{ui:edge.verticalEdges}}, define o tamanho e clica em {{ui:edge.apply}}.
+
+Mais informações: [Chanfrar e arredondar arestas](chapter:edges-and-hollowing#chamfering-and-filleting-edges)
+
 ### Porque não é possível aplicar um arredondamento?
 
 Na maioria dos casos é demasiado grande para o local: entraria nas faces vizinhas, ou a aresta curva mais apertado do que o raio. Muitas vezes bastam um ou dois milímetros a menos, e em ângulos agudos um arredondamento precisa de mais espaço do que o raio faz supor. Se não for possível arredondar as arestas em conjunto, escolhe menos de cada vez; a aresta que está a impedir é desenhada a vermelho. {{ui:edge.findLargest}} procura a medida por ti.

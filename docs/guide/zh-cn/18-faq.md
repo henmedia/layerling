@@ -246,6 +246,12 @@ SVG 导入后是一个高 4 mm 的草图实体，它的点可以在草图模式�
 
 ## 圆角与倒角
 
+### 如何把盒子或平板的角做成圆角？
+
+做新零件时，从{{ui:library.section.basic}}中选{{ui:shape.roundedBox}}，而不是{{ui:shape.box}}。在它的属性里用{{ui:prop.cornerFillet}}，或拖动模型上的圆点，设定四个竖直角的半径；改变尺寸时它们仍保持圆形。{{ui:prop.topBottomFillet}}还会把顶部和底部的边做成圆角；做平板时保持为 0。对于已有的实体，选中它，点击{{ui:editor.tool.fillet}}，再点{{ui:edge.verticalEdges}}，设定大小后点击{{ui:edge.apply}}。
+
+更多：[为边做倒角与圆角](chapter:edges-and-hollowing#chamfering-and-filleting-edges)
+
 ### 为什么圆角加不上去？
 
 多半是对那个位置来说圆角太大了：它会延伸到相邻的面上，或者边的弯曲比圆角半径还急。通常少一两毫米就够了；在尖角处，圆角需要的空间比半径看上去的要多。如果这些边无法一起倒圆角，请一次少选几条；碍事的那条边会画成红色。{{ui:edge.findLargest}} 会替你找出合适的尺寸。

@@ -246,6 +246,12 @@ Per saperne di più: [Importare](chapter:files-and-saving#importare)
 
 ## Raccordi e smussi
 
+### Come arrotondo gli angoli di una scatola o di una piastra?
+
+Per un pezzo nuovo, prendi {{ui:shape.roundedBox}} da {{ui:library.section.basic}} invece di {{ui:shape.box}}. {{ui:prop.cornerFillet}} nelle sue proprietà, o il punto sul modello, imposta il raggio dei quattro angoli verticali, che restano tondi quando cambi la dimensione. {{ui:prop.topBottomFillet}} arrotonda anche gli spigoli in alto e in basso; lascialo a 0 per una piastra piatta. Su un corpo che esiste già, selezionalo, fai clic su {{ui:editor.tool.fillet}}, poi su {{ui:edge.verticalEdges}}, imposta la dimensione e fai clic su {{ui:edge.apply}}.
+
+Per saperne di più: [Smussare e raccordare gli spigoli](chapter:edges-and-hollowing#smussare-e-raccordare-gli-spigoli)
+
 ### Perché non si riesce ad applicare un raccordo?
 
 Di solito è troppo grande per quel punto: finirebbe nelle facce vicine, oppure lo spigolo curva più stretto del raggio. Spesso bastano uno o due millimetri in meno, e negli angoli acuti un raccordo ha bisogno di più spazio di quanto il raggio faccia pensare. Se gli spigoli non si possono arrotondare insieme, prendine meno alla volta; lo spigolo che dà problemi è disegnato in rosso. {{ui:edge.findLargest}} cerca la misura per te.

@@ -246,6 +246,12 @@ Mere: [Import](chapter:files-and-saving#import)
 
 ## Rundinger og faser
 
+### Hvordan runder jeg hjørnerne på en kasse eller plade?
+
+Til en ny del tager du {{ui:shape.roundedBox}} fra {{ui:library.section.basic}} i stedet for {{ui:shape.box}}. {{ui:prop.cornerFillet}} i egenskaberne, eller prikken på modellen, sætter radius på de fire lodrette hjørner, og de forbliver runde, når du ændrer størrelsen. {{ui:prop.topBottomFillet}} runder også kanterne foroven og forneden; lad den stå på 0 til en flad plade. På et legeme, der allerede findes: vælg det, klik {{ui:editor.tool.fillet}}, derefter {{ui:edge.verticalEdges}}, sæt størrelsen og klik {{ui:edge.apply}}.
+
+Mere: [Fasning og runding af kanter](chapter:edges-and-hollowing#fasning-og-runding-af-kanter)
+
 ### Hvorfor kan en runding ikke anvendes?
 
 Som regel er den for stor til stedet: den ville løbe ind i nabofladerne, eller kanten krummer skarpere end radius. En eller to millimeter mindre er ofte nok, og ved spidse vinkler kræver en runding mere plads, end dens radius lader ane. Kan kanterne ikke rundes sammen, så tag færre ad gangen; den kant, der står i vejen, tegnes rød. {{ui:edge.findLargest}} finder størrelsen for dig.

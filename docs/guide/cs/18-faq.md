@@ -246,6 +246,12 @@ Více: [Import](chapter:files-and-saving#import)
 
 ## Zaoblení a zkosení
 
+### Jak zaoblím rohy kvádru nebo desky?
+
+Pro nový díl vezmi {{ui:shape.roundedBox}} z {{ui:library.section.basic}} místo {{ui:shape.box}}. {{ui:prop.cornerFillet}} ve vlastnostech, nebo bod na modelu, nastaví poloměr čtyř svislých rohů, a ty zůstanou kulaté, i když změníš velikost. {{ui:prop.topBottomFillet}} zaoblí i horní a dolní hrany; pro plochou desku ho nech na 0. U tělesa, které už existuje, ho vyber, klikni na {{ui:editor.tool.fillet}}, pak na {{ui:edge.verticalEdges}}, nastav velikost a klikni na {{ui:edge.apply}}.
+
+Více: [Zkosení a zaoblení hran](chapter:edges-and-hollowing#zkoseni-a-zaobleni-hran)
+
 ### Proč nelze použít zaoblení?
 
 Většinou je pro dané místo příliš velké: zasáhlo by do sousedních ploch, nebo se hrana ohýbá těsněji, než je poloměr. Často stačí o jeden nebo dva milimetry méně a v ostrých úhlech potřebuje zaoblení víc místa, než by poloměr napovídal. Pokud hrany nelze zaoblit společně, vezměte jich najednou méně; hrana, která překáží, se vykreslí červeně. {{ui:edge.findLargest}} najde velikost za vás.
