@@ -1565,7 +1565,7 @@ export async function splitShapesIntoPieces(
   return { status: "done", replacements, splitCount: replacements.size, closedHoles, ...(tally ? { connectors: tally } : {}) };
 }
 
-function manifoldMeshToPositions(mesh: InstanceType<ManifoldToplevel["Mesh"]>) {
+export function manifoldMeshToPositions(mesh: InstanceType<ManifoldToplevel["Mesh"]>) {
   const positions: number[] = [];
   const numProp = mesh.numProp;
   for (let i = 0; i < mesh.triVerts.length; i += 1) {

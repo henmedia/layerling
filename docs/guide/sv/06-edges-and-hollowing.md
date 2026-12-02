@@ -243,6 +243,8 @@ Utan bocken förskjuts själva kroppen. Den blir en låst exakt kropp, som efter
 
 En text vars bokstäver CAD-kärnan inte klarar att förskjuta som kropp – i vissa typsnitt ett A, B, M, N, W eller 9 – förskjuts i stället via sina konturer: den får fyllningsläget {{ui:prop.textWider}} med avståndet (smalare när den krymps) och växer lika mycket uppåt och nedåt. Den förblir en redigerbar text. Det fungerar för texter med ifyllda bokstäver utan avrundning; en text som redan har ett linjeläge nekas som tidigare.
 
+En kropp som är ett triangelnät - en STL-import, en avskild del eller en ytstruktur - förskjuts som nät när kärnan inte klarar det: en kula rullas över ytan, så kanterna blir alltid rundade, oavsett vad {{ui:offset.edges}} säger. Det fungerar för nät med upp till 3 000 trianglar och tar några sekunder; minska ett tätare nät med {{ui:editor.tool.simplify}} först. {{ui:offset.sideways}} går inte på det här sättet.
+
 ## Ta bort ytor
 
 En avrundning i vägen, ett hål på fel ställe, en tapp du inte längre behöver: {{ui:editor.tool.deleteFace}} tar bort det från kroppen igen utan att du behöver bygga om kroppen från grunden.

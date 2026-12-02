@@ -243,6 +243,8 @@ Bez zaznaczenia odsunięta zostaje sama bryła. Staje się stałą, dokładną b
 
 Tekst, którego liter jądro nie potrafi odsunąć jako bryły (w niektórych czcionkach A, B, M, N, W albo 9), jest zamiast tego odsuwany przez swoje obrysy: dostaje wypełnienie {{ui:prop.textWider}} o tę odległość (węższe przy zmniejszaniu) i rośnie o tyle samo u góry i na dole. Zostaje tekstem, który możesz dalej edytować. Działa to dla tekstu z wypełnionymi literami bez zaokrągleń. Tekst, który ma już tryb wypełnienia, jest jak dotąd odrzucany.
 
+Bryła będąca siatką trójkątów - import STL, oddzielona część lub tekstura powierzchni - jest odsuwana jako siatka, gdy jądro sobie nie radzi: po jej powierzchni toczy się kula, więc krawędzie zawsze wychodzą zaokrąglone, niezależnie od ustawienia {{ui:offset.edges}}. Działa to dla siatek do 3000 trójkątów i trwa kilka sekund; gęstszą siatkę najpierw zmniejsz narzędziem {{ui:editor.tool.simplify}}. {{ui:offset.sideways}} nie jest w ten sposób możliwe.
+
 ## Usuwanie ścian
 
 Zaokrąglenie, które przeszkadza, otwór w złym miejscu, występ, którego już nie potrzebujesz: {{ui:editor.tool.deleteFace}} usuwa to z bryły, bez budowania bryły od nowa.

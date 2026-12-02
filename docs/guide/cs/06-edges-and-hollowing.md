@@ -242,6 +242,8 @@ Bez zaškrtnutí se odsadí samotné těleso. Stane se pevným přesným tělese
 
 Text, jehož písmena jádro nedokáže odsadit jako těleso - v některých písmech A, B, M, N, W nebo 9 -, se místo toho odsadí přes své obrysy: dostane výplň {{ui:prop.textWider}} o danou vzdálenost (užší, když se zmenšuje) a o stejně tolik naroste nahoře i dole. Zůstane textem, který můžete dál upravovat. Funguje to pro text s plnými písmeny bez zaoblení; text, který už režim výplně má, se odmítne jako dosud.
 
+Těleso, které je trojúhelníkovou sítí - import STL, oddělený díl nebo povrchová textura -, se odsadí jako síť, když to jádro nezvládne: po jeho povrchu se převalí koule, takže hrany vyjdou vždy zaoblené bez ohledu na nastavení {{ui:offset.edges}}. Funguje to pro sítě do 3 000 trojúhelníků a trvá to pár sekund; hustší síť nejdřív zmenši pomocí {{ui:editor.tool.simplify}}. {{ui:offset.sideways}} tímto způsobem nejde.
+
 ## Mazání ploch
 
 Zaoblení, které překáží, otvor na špatném místě, výstupek, který už nepotřebujete: {{ui:editor.tool.deleteFace}} je z tělesa zase odstraní, aniž byste ho museli stavět znovu.

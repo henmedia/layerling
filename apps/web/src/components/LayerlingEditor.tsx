@@ -160,7 +160,7 @@ import { plateDisplayLabel, useBuildPlates } from "@/components/workplane/useBui
 import { zipSync } from "fflate";
 import { PlateBar } from "@/components/workplane/PlateBar";
 import { SplitPanel, type SplitConnectorPreviewState, type SplitMode, type SplitWorkplaneDirection } from "./workplane/SplitPanel";
-import { MAX_SPLIT_PIECES, NO_SPLIT_ROTATION, clampSplitPieces, modelSplitPieces, modelSplitPlane, snapSplitPositionToVertices, splitOrientationForNormal, splitPositionAlongWorkplane, splitAxisFromLabel, splitAxisLabel, splitRotationAxes, type SplitRotation } from "@/lib/modelSplit";
+import { MAX_SPLIT_PIECES, NO_SPLIT_ROTATION, clampSplitPieces, modelSplitPieces, modelSplitPlane, snapSplitPositionToVertices, splitOrientationForNormal, splitPositionAlongWorkplane, splitAxisFromLabel, splitAxisLabel, splitShapeFromWorldPositions, splitRotationAxes, type SplitRotation } from "@/lib/modelSplit";
 import { connectorHoleRadius, connectorPinGhost, filamentDowelLength, filamentDowels, normalizeSplitConnectorOptions, splitConnectorDefaults, splitMagnetPocket, DOWEL_FILAMENT_DIAMETER, SPLIT_CONNECTOR_KINDS, type SplitConnectorOptions } from "@/lib/splitConnectors";
 import { AttachmentViewer } from "./workplane/AttachmentViewer";
 import { GuideModal } from "./workplane/GuideModal";
@@ -327,7 +327,8 @@ import { FOOTPRINT_CUT_HEIGHT, footprintCutOffset, projectSectionPoint, SECTION_
 import type { AlignAxis, AlignHandleStatus, AlignSpread, AlignTarget, EdgeTreatmentFeature, EdgeTreatmentHistoryEntry, GridSize, ParametricSource, ProjectAsset, ProjectAttachment, ShapeAsset, ShapeCustomization, ShapeKind, SketchImage, SketchOperation, SketchPoint, SketchProfile, SketchRevolveSettings, SketchSegment, ShellEdges, ShellOpenings, ShellSide, SweepAnchor, WorkplaneNote, WorkplaneShape, WorkplaneWorkspaceSettings } from "@/types/layerling";
 import { type MeshData, type Cuboid, type ShapeUpdatePatch, type ManifoldSolid, MIN_SHAPE_DIMENSION, resetManifoldRuntime, cleanModelDimension, getManifoldRuntime, meshForShape, forEachShapeWorldPoint, importedMeshWorldPositions, meshReachAlong, formatTriangleCount, boundsForShapes, boundsForCuboids, meshAabb, boundsForPositions, quantizedPointKey, sameShapeApartFromPlacement } from "@/lib/editorMeshCore";
 import { meshPartCount, meshPartCountOfPositions } from "@/lib/meshPartCount";
-import { overhangFiguresOffThread, splitBoltOffThread } from "@/lib/geometryWorker";
+import { meshOffsetPositionsOffThread, overhangFiguresOffThread, splitBoltOffThread } from "@/lib/geometryWorker";
+import { MESH_OFFSET_MAX_TRIANGLES, offersMeshOffset } from "@/lib/meshOffset";
 import { buildGroupedShapeOffThread, exportSolidVolumeOffThread, callOffFaceRead, faceReadInWorker, createFaceReadKeeper, faceReadPositionsOffThread, simplifyTrianglePositionsOffThread, splitShapesByPlaneOffThread, previewSplitConnectorsOffThread, previewStretchOffThread, articulateShapesOffThread, lidForShapesOffThread, lidPreviewOffThread, meshExportFileOffThread, lidTopOffThread, lidRoomsOffThread, checkClearanceOffThread, checkPrintOffThread, moldForShapesOffThread, analyseMoldOffThread, forgetMoldMasterOffThread, checkLayersOffThread, subscribeGeometryBusy, warmGeometryWorker } from "@/lib/geometryWorker";
 import { roundedAlignedValue } from "@/lib/alignRounding";
 import { buildSketchLoftFromSelection, canSketchLoft } from "@/lib/sketchLoft";
@@ -9241,21 +9242,39 @@ export function LayerlingEditor({
 
   /**
    * Offset (#919): every face of the body moved by `distance`, out or in. With `keepCopy` the body stays as it is and the
-   * offset one is a copy of it, kept as a hole: the clearance to cut a press fit with.
+   * offset one is a copy of it, kept as a hole: the clearance to cut a press fit with. `asMesh` says the body went the
+   * mesh way, its edges round whatever was asked.
    */
-  const offsetShape = useCallback(async (target: WorkplaneShape, distance: number, shrink: boolean, edges: ShellEdges, keepCopy: boolean, sideways = false) => {
+  const offsetShape = useCallback(async (target: WorkplaneShape, distance: number, shrink: boolean, edges: ShellEdges, keepCopy: boolean, sideways = false): Promise<{ shape: WorkplaneShape; asMesh: boolean }> => {
     const source = keepCopy ? cloneWorkplaneShapeTreeWithFreshIds(target, "offset") : target;
     let offset: WorkplaneShape;
+    let asMesh = false;
     try {
       offset = await shellShape(source, distance, "none", edges, target, { shrink, sideways });
     } catch (error) {
+      const cannot = error instanceof Error && (error.message.includes("This body cannot be grown or shrunk by this distance") || error.message.includes("Timed out waiting for the CAD worker"));
+      if (!cannot) throw error;
       // Some letters stop the kernel's offset (Discussion #1037); a plain text is then offset through its outlines.
       // A script lettering the kernel does not finish in time goes the same way.
-      const asFill = error instanceof Error && (error.message.includes("This body cannot be grown or shrunk by this distance") || error.message.includes("Timed out waiting for the CAD worker")) ? textOffsetAsFill(source, distance, shrink, edges, sideways) : null;
-      if (!asFill) throw error;
-      offset = asFill;
+      const asFill = textOffsetAsFill(source, distance, shrink, edges, sideways);
+      if (asFill) {
+        offset = asFill;
+      } else if (!sideways && offersMeshOffset(source)) {
+        // The kernel cannot offset a body of flat triangles at all, however few (Issue #1562): a ball is rolled over the
+        // mesh instead, which always gives round edges.
+        const made = await meshOffsetPositionsOffThread(source, distance, shrink);
+        if ("tooDense" in made) {
+          throw new Error(t("offset.errorMeshTooDense", { count: formatTriangleCount(made.tooDense), limit: formatTriangleCount(MESH_OFFSET_MAX_TRIANGLES) }));
+        }
+        const meshed = "positions" in made ? splitShapeFromWorldPositions(source, made.positions, source.id, source.name) : null;
+        if (!meshed) throw error;
+        offset = canonicalizeShape(meshed);
+        asMesh = true;
+      } else {
+        throw error;
+      }
     }
-    return keepCopy ? withHoleMode(offset, true) : offset;
+    return { shape: keepCopy ? withHoleMode(offset, true) : offset, asMesh };
   }, [shellShape]);
 
   /*
@@ -9438,7 +9457,7 @@ export function LayerlingEditor({
     const hole = textHole
       ? withHoleMode(textHole, true)
       : clearance > 0.0001
-      ? await offsetShape(part, clearance, false, "round", true)
+      ? (await offsetShape(part, clearance, false, "round", true)).shape
       : withHoleMode(cloneWorkplaneShapeTreeWithFreshIds(part, "cutout"), true);
     const result = await buildGroupedShapeOffThread([host, hole], workspaceSettingsRef.current.booleanTriangleLimit, geometryAbortRef.current?.signal);
     if (projectInfoRef.current.projectId !== sourceProjectId || projectShapesFingerprint(shapesRef.current) !== sourceFingerprint) {
@@ -10715,11 +10734,12 @@ export function LayerlingEditor({
       const keepCopy = shellTool.keepCopy === true;
       const size = `${shrink ? "-" : "+"}${Number(thickness.toFixed(2))}`;
       void offsetShape(target, thickness, shrink, edges, keepCopy, shellTool.sideways === true)
-        .then((offset) => {
+        .then(({ shape: offset, asMesh }) => {
+          const done = keepCopy ? t("status.offsetCopy", { size }) : t(shrink ? "status.offsetShrunk" : "status.offsetGrown", { size: Number(thickness.toFixed(2)) });
           commitShapes(
             keepCopy ? [...shapesRef.current, offset] : shapesRef.current.map((candidate) => candidate.id === target.id ? offset : candidate),
             offset.id,
-            keepCopy ? t("status.offsetCopy", { size }) : t(shrink ? "status.offsetShrunk" : "status.offsetGrown", { size: Number(thickness.toFixed(2)) }),
+            asMesh ? `${done}. ${t("status.offsetAsMesh")}` : done,
           );
           setShellTool(null);
         })
@@ -19512,13 +19532,14 @@ export function LayerlingEditor({
         const asHole = params.asHole === true;
         const sideways = params.sideways === true;
         const edges: ShellEdges = params.edges === "sharp" ? "sharp" : "round";
-        const offset = await offsetShape(target, distance, shrink, edges, asHole, sideways);
+        const { shape: offset, asMesh } = await offsetShape(target, distance, shrink, edges, asHole, sideways);
         commitShapes(
           asHole ? [...shapesRef.current, offset] : shapesRef.current.map((candidate) => candidate.id === target.id ? offset : candidate),
           offset.id,
           t("status.offsetMcp", { size: `${shrink ? "-" : "+"}${Number(distance.toFixed(2))}` }),
         );
-        return { object: mcpShapeSummary(offset), distance, shrink, sideways, edges, asHole };
+        // A mesh the kernel could not offset was offset as a mesh, with round edges (Issue #1562).
+        return { object: mcpShapeSummary(offset), distance, shrink, sideways, edges: asMesh ? "round" : edges, asHole, ...(asMesh ? { asMesh: true } : {}) };
       }
 
       if (command.action === "cut_out") {

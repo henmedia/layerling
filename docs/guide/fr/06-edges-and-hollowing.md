@@ -243,6 +243,8 @@ Sans la coche, le corps lui-même est décalé. Il devient un corps exact fixe, 
 
 Un texte dont le noyau ne peut pas décaler les lettres comme corps - dans certaines polices un A, B, M, N, W ou 9 - est décalé à la place par ses contours : il reçoit le remplissage {{ui:prop.textWider}} de la distance (plus étroit quand il rétrécit) et grandit d'autant en haut et en bas. Il reste un texte que vous pouvez continuer à modifier. Cela fonctionne pour un texte aux lettres pleines et sans arrondi ; un texte qui a déjà un mode de remplissage est refusé comme avant.
 
+Un corps qui est un maillage de triangles - un import STL, une pièce séparée ou une texture de surface - est décalé en maillage quand le noyau n'y arrive pas : une sphère roule sur sa surface, ses arêtes sont donc toujours arrondies, quel que soit le réglage {{ui:offset.edges}}. Cela marche pour les maillages jusqu'à 3 000 triangles et prend quelques secondes ; réduis d'abord un maillage plus dense avec {{ui:editor.tool.simplify}}. {{ui:offset.sideways}} n'est pas possible de cette façon.
+
 ## Supprimer des faces
 
 Un congé qui gêne, un trou au mauvais endroit, un bossage dont vous n'avez plus besoin : {{ui:editor.tool.deleteFace}} les retire du corps, sans avoir à le reconstruire.

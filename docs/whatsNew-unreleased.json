@@ -1,1 +1,19 @@
-[]
+[
+  {
+    "topic": {
+      "de": "Versetzen",
+      "en": "Offset"
+    },
+    "title": {
+      "de": "Versetzen klappt jetzt auch bei Netzkörpern",
+      "en": "Offset now works on mesh bodies too"
+    },
+    "body": {
+      "de": "Ein Körper aus Dreiecken, etwa ein STL-Import, ein abgetrenntes Teil oder eine Oberflächentextur, ließ sich mit „Versetzen“ bisher nicht vergrößern oder verkleinern, auch nicht nach „Netz vereinfachen“: Der CAD-Kern kann solche Körper grundsätzlich nicht versetzen.\n\nJetzt rollt layerling in diesem Fall eine Kugel über die Oberfläche. Die Kanten werden dabei immer rund, was für ein raues Muster meist gerade gewünscht ist. Das geht für Netze bis 3.000 Dreiecke und dauert ein paar Sekunden; ein dichteres Netz verringerst du vorher mit „Netz vereinfachen“.",
+      "en": "A body made of triangles, such as an STL import, a separated part or a surface texture, could not be grown or shrunk with Offset, not even after Simplify mesh: the CAD kernel cannot offset such bodies at all.\n\nNow layerling rolls a ball over the surface instead. The edges always come out round, which is usually just what you want for a rough pattern. This works for meshes of up to 3,000 triangles and takes a few seconds; reduce a denser one with Simplify mesh first."
+    },
+    "guide": {
+      "section": "offset"
+    }
+  }
+]

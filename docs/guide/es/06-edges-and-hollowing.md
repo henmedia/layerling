@@ -243,6 +243,8 @@ Sin la marca se desfasa el propio cuerpo. Pasa a ser un cuerpo exacto fijo, como
 
 Un texto cuyas letras el núcleo no puede desfasar como cuerpo (en algunas fuentes, una A, B, M, N, W o 9) se desfasa en cambio a través de sus contornos: recibe el relleno {{ui:prop.textWider}} con esa distancia (más estrecho si encoge) y crece lo mismo por arriba y por abajo. Sigue siendo un texto que puedes seguir editando. Esto funciona con un texto de letras rellenas y sin redondeo; uno que ya tiene un modo de relleno se rechaza, como antes.
 
+Un cuerpo que es una malla de triángulos - una importación STL, una pieza separada o una textura de superficie - se desfasa como malla cuando el núcleo no puede: una esfera rueda sobre su superficie, así que sus bordes siempre salen redondeados, diga lo que diga {{ui:offset.edges}}. Funciona con mallas de hasta 3000 triángulos y tarda unos segundos; reduce antes una malla más densa con {{ui:editor.tool.simplify}}. {{ui:offset.sideways}} no es posible de esta forma.
+
 ## Eliminar caras
 
 Un redondeo que estorba, un orificio en el sitio equivocado, un saliente que ya no necesitas: {{ui:editor.tool.deleteFace}} lo quita del cuerpo sin tener que volver a construirlo.

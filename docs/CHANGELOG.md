@@ -6,6 +6,10 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+### Offset
+
+- **Offset of mesh bodies (Issue #1562, MethylBromide):** The CAD kernel's offset cannot grow or shrink a body made of flat triangles at all, however few: at each corner many slanted faces meet, and a ball of 226 triangles failed as the 414-triangle texture part of the report did, at 0.02 mm, round or sharp, so Simplify mesh never helped (the earlier answer that too many faces were to blame was wrong). When the kernel gives up on a plain mesh body, Offset now rolls a ball over it instead, a Minkowski sum or difference in Manifold (`lib/meshOffset.ts`, in the geometry worker): 0.7 s for 414 triangles, 3.5 s for 1,724. The edges always come out round, and the status line says so; sideways only is not possible this way. A mesh of more than 3,000 triangles is refused with a hint to Simplify mesh first. The MCP tool `layerling_offset_object` answers with `asMesh: true` then. Tests in `meshOffset.e2e.ts`; guide chapter 6 in 16 languages.
+
 ### Kernel
 
 - **CAD kernel occt-wasm 5.24.1 (from 5.23.1), brepjs 20.29.0 (from 20.28.5):** The kernel now builds outward shells at concave edges, where it handed back the body unchanged and invalid, and says when a shell fails only because the wall is too thick for the body (andymai/occt-wasm#586); a failure without text now names its OCCT exception (andymai/occt-wasm#583). An outward offset or thicken whose result is invalid now throws; hollowing and Offset already try each join and tolerance in turn and take only a closed result, so they go on as before, and the kernel's new text about a too thick wall is shown as the wall-too-thick message should it ever reach the screen. brepjs only adds an export.

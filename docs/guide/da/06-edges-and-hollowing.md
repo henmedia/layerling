@@ -243,6 +243,8 @@ Uden hak forskydes selve legemet. Det bliver et fast, nøjagtigt legeme, som eft
 
 En tekst, hvis bogstaver kernen ikke kan forskyde som et legeme - i nogle fonte et A, B, M, N, W eller 9 - forskydes gennem dens egne omrids i stedet: den får fyldet {{ui:prop.textWider}} med afstanden (smallere når den krymper) og vokser lige så meget i toppen og bunden. Den bliver en tekst, du kan redigere videre. Det virker på en tekst med udfyldte bogstaver og uden afrunding; en tekst der allerede har en fyld-tilstand afvises som før.
 
+Et legeme, der er et trekantsmesh - en STL-import, en adskilt del eller en overfladetekstur - forskydes som mesh, når kernen ikke kan: en kugle rulles hen over overfladen, så kanterne altid bliver runde, uanset hvad {{ui:offset.edges}} siger. Det virker for mesh med op til 3.000 trekanter og tager et par sekunder; reducér et tættere mesh med {{ui:editor.tool.simplify}} først. {{ui:offset.sideways}} er ikke muligt på denne måde.
+
 ## Slet flader
 
 En runding i vejen, et hul på det forkerte sted, et buldug du ikke har brug for mere: {{ui:editor.tool.deleteFace}} tager det af formen igen, uden at formen bygges på ny.

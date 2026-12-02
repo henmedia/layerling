@@ -242,6 +242,8 @@ Zonder vinkje wordt het lichaam zelf verschoven. Het wordt een vast exact lichaa
 
 Een tekst waarvan de kern de letters niet als lichaam kan verschuiven - in sommige lettertypen een A, B, M, N, W of 9 - wordt in plaats daarvan via zijn omtrekken verschoven: hij krijgt de vulling {{ui:prop.textWider}} met de afstand (smaller als hij krimpt) en groeit evenveel aan de boven- en onderkant. Hij blijft een tekst die je verder kunt bewerken. Dit werkt voor een tekst met gevulde letters en zonder afronding; een tekst die al een vulmodus heeft, wordt zoals eerder geweigerd.
 
+Een lichaam dat een driehoeksmesh is - een STL-import, een afgesplitst deel of een oppervlaktetextuur - wordt als mesh verschoven als de kernel het niet kan: er rolt een bol over het oppervlak, dus de randen worden altijd rond, wat er ook bij {{ui:offset.edges}} staat. Dit werkt voor meshes tot 3.000 driehoeken en duurt een paar seconden; verklein een dichtere mesh eerst met {{ui:editor.tool.simplify}}. {{ui:offset.sideways}} is op deze manier niet mogelijk.
+
 ## Vlakken verwijderen
 
 Een afronding die in de weg zit, een gat op de verkeerde plek, een nok die je niet meer nodig hebt: {{ui:editor.tool.deleteFace}} haalt ze weer van het lichaam af, zonder dat je het opnieuw hoeft op te bouwen.
