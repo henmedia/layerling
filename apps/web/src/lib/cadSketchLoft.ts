@@ -132,7 +132,7 @@ type Corner = { x: number; z: number };
 /** The corners of an outline made only of straight pieces, in the order it runs, or null where it has a curve. */
 function straightCorners(path: OrderedCadSketchPath | undefined): Corner[] | null {
   if (!path || !path.closed || path.steps.length < 3) return null;
-  if (path.steps.some(({ segment, from, to }) => segment.kind !== "line" || from.handleOut || to.handleIn)) return null;
+  if (path.steps.some(({ segment, from, to }) => (segment.kind ?? "line") !== "line" || from.handleOut || to.handleIn)) return null;
   return path.steps.map(({ from }) => ({ x: from.x, z: from.z }));
 }
 

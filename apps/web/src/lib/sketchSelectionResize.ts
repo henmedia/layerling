@@ -12,16 +12,24 @@ export type SelectionBounds = { minX: number; maxX: number; minZ: number; maxZ: 
 export function resizeSketchPoints(points: SketchPoint[], bounds: SelectionBounds, handle: ResizeHandle, current: { x: number; z: number }, proportional = false) {
   const minimum = 0.5;
   const FLAT = 1e-9;
+  // A frame of a real size under the least size (a 0.2 mm detail) is stretched against its own size: measured
+  // against 0.5 mm it came out 0.5 / span too small (0.2 mm typed to 10 mm gave 4 mm). Below a micrometre the
+  // points count as lying in one line, as before, so noise across a straight line is not blown up.
+  const TINY = 1e-3;
+  const spanX = bounds.width >= TINY ? bounds.width : minimum;
+  const spanZ = bounds.depth >= TINY ? bounds.depth : minimum;
+  const leastX = Math.min(minimum, spanX);
+  const leastZ = Math.min(minimum, spanZ);
   let minX = bounds.minX;
   let maxX = bounds.maxX;
   let minZ = bounds.minZ;
   let maxZ = bounds.maxZ;
-  if (handle.includes("w")) minX = Math.min(current.x, bounds.maxX - minimum);
-  if (handle.includes("e")) maxX = Math.max(current.x, bounds.minX + minimum);
-  if (handle.includes("n")) minZ = Math.min(current.z, bounds.maxZ - minimum);
-  if (handle.includes("s")) maxZ = Math.max(current.z, bounds.minZ + minimum);
-  const width = Math.max(minimum, bounds.width);
-  const depth = Math.max(minimum, bounds.depth);
+  if (handle.includes("w")) minX = Math.min(current.x, bounds.maxX - leastX);
+  if (handle.includes("e")) maxX = Math.max(current.x, bounds.minX + leastX);
+  if (handle.includes("n")) minZ = Math.min(current.z, bounds.maxZ - leastZ);
+  if (handle.includes("s")) maxZ = Math.max(current.z, bounds.minZ + leastZ);
+  const width = spanX;
+  const depth = spanZ;
   // A direction the handle does not pull keeps its size. Points in one line have no width (or no depth): measured
   // against the least size, the untouched direction came out as 0 and laid every handle onto the line.
   let scaleX = handle.includes("w") || handle.includes("e") ? (maxX - minX) / width : 1;
@@ -67,7 +75,8 @@ export function resizeSketchPoints(points: SketchPoint[], bounds: SelectionBound
 /** A width or height typed into the frame: along that axis only, or both alike while the proportions are kept. */
 export function resizeSketchPointsToSize(points: SketchPoint[], bounds: SelectionBounds, axis: "x" | "z", size: number, proportional = false) {
   if (proportional) {
-    const scale = size / Math.max(0.5, axis === "x" ? bounds.width : bounds.depth);
+    const span = axis === "x" ? bounds.width : bounds.depth;
+    const scale = size / (span >= 1e-3 ? span : 0.5);
     return resizeSketchPoints(points, bounds, "se", { x: bounds.minX + bounds.width * scale, z: bounds.minZ + bounds.depth * scale }, true);
   }
   const target = axis === "x" ? { x: bounds.minX + size, z: bounds.maxZ } : { x: bounds.maxX, z: bounds.minZ + size };

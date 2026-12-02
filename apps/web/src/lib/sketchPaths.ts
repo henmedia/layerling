@@ -76,7 +76,7 @@ export function pathEdges(paths: DisplayPath[]) {
   paths.forEach((path) => {
     path.steps.forEach((step) => {
       const controls = curveControls(step);
-      if (step.segment.kind === "line" || !controls.first || !controls.second) {
+      if ((step.segment.kind ?? "line") === "line" || !controls.first || !controls.second) {
         edges.push({ from: step.from, to: step.to });
         return;
       }

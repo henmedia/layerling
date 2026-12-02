@@ -1342,28 +1342,36 @@ async function stretchGroupByParts(
   splitOne: typeof splitShapeIfCrossed,
   rebuildGroup: RebuildStretchedGroup,
   offset: Vec3,
-): Promise<StretchPartsResult> {
+): Promise<StretchPartsResult | null> {
   const children = openedParts(group);
+  const holesCut = group.groupOperation !== "bundle";
   const next: WorkplaneShape[] = [];
   let crossed = false;
   let beyondCount = 0;
+  let shownCount = 0;
   let closedHoles = 0;
   for (const child of children) {
-    const result: StretchPartsResult = groupCanKeepParts(child)
+    const result: StretchPartsResult | null = groupCanKeepParts(child)
       ? await stretchGroupByParts(child, plane, stretch, splitOne, rebuildGroup, offset)
       : await splitOne(child, plane, undefined, stretch);
+    if (!result) return null;
+    // A hidden part goes along, but it is not what the group shows: whether the plane meets the group is up to the rest.
+    if (!child.hidden) shownCount += 1;
     if ("missed" in result) {
-      if (result.beyond) beyondCount += 1;
+      if (result.beyond && !child.hidden) beyondCount += 1;
       next.push(result.beyond ? shiftedShape(child, offset) : child);
       continue;
     }
     if (!result.parts) return { parts: null, error: result.error };
-    crossed = true;
+    // A tube whose bore cuts the group comes back a plain mesh, and its bore would no longer cut the rest on rebuilding:
+    // the group is then stretched as one body.
+    if (holesCut && child.tubeBoreHole === true && !child.hole && !child.hidden) return null;
+    if (!child.hidden) crossed = true;
     closedHoles += result.closedHoles ?? 0;
     next.push(...result.parts);
   }
   // The plane in a gap between the parts still makes the group longer; wholly on one side it is missed.
-  if (!crossed && (beyondCount === 0 || beyondCount === children.length)) return { missed: true, beyond: beyondCount > 0 };
+  if (!crossed && (beyondCount === 0 || beyondCount === shownCount)) return { missed: true, beyond: beyondCount > 0 };
   const rebuilt = await rebuildGroup(group, next);
   if ("error" in rebuilt) return { parts: null, error: rebuilt.error };
   return { parts: [rebuilt], closedHoles };
@@ -1428,12 +1436,16 @@ async function splitGroupByParts(
       continue;
     }
     if (!result.parts || result.parts.length !== 2) return null;
+    // A tube whose bore cuts the group comes back as two plain meshes, and its bore would no longer cut the rest on
+    // rebuilding: the group is then split as one body.
+    if (holesCut && child.tubeBoreHole === true && !child.hole && !child.hidden) return null;
     closedHoles += result.closedHoles ?? 0;
     positive.push(result.parts[0]);
     negative.push(result.parts[1]);
   }
-  // A side of nothing but holes is not a half of the body: only a hole reaches across the plane there.
-  const holds = (side: WorkplaneShape[]) => side.some((part) => !holesCut || !part.hole);
+  // A side of nothing but holes is not a half of the body: only a hole reaches across the plane there. Nor is a side of
+  // hidden parts only: made the half on its own, a hidden part came out shown.
+  const holds = (side: WorkplaneShape[]) => side.some((part) => !part.hidden && (!holesCut || !part.hole));
   if (!holds(positive) || !holds(negative)) return null;
   const label = splitAxisLabel(plane.axis);
   const first = await splitGroupHalf(group, positive, rebuildGroup, "positive", `${group.name} (${label}+)`);
@@ -1467,11 +1479,14 @@ export async function splitShapesByPlane(
     ? [0, 0, 0]
     : [plane.normal[0] / normalLength * stretch, plane.normal[1] / normalLength * stretch, plane.normal[2] / normalLength * stretch];
   for (const shape of targets) {
-    const result: StretchPartsResult | Awaited<ReturnType<typeof splitShapeIfCrossed>> = stretch !== undefined && rebuildGroup && groupCanKeepParts(shape)
+    // Without connectors a group keeps its parts; connectors are laid out on the cut face of one body. A group that
+    // cannot go part by part (null) is cut or stretched as one body.
+    const result: StretchPartsResult | Awaited<ReturnType<typeof splitShapeIfCrossed>> = (stretch !== undefined && rebuildGroup && groupCanKeepParts(shape)
       ? await stretchGroupByParts(shape, plane, stretch, splitOne, rebuildGroup, offset)
-      // Without connectors a group keeps its parts; connectors are laid out on the cut face of one body.
-      : (stretch === undefined && !asked && rebuildGroup && groupCanKeepParts(shape) ? await splitGroupByParts(shape, plane, splitOne, rebuildGroup) : null)
-        ?? await splitOne(shape, plane, asked, stretch);
+      : stretch === undefined && !asked && rebuildGroup && groupCanKeepParts(shape)
+        ? await splitGroupByParts(shape, plane, splitOne, rebuildGroup)
+        : null)
+      ?? await splitOne(shape, plane, asked, stretch);
     if ("missed" in result) {
       // Selected with the stretched ones, a part wholly beyond the plane moves along (Discussion #1707): a hole at the
       // end of a case stays at the end. It is not counted as stretched.
@@ -2076,16 +2091,26 @@ function partColorMeshes(shape: WorkplaneShape): Array<{ mesh: MeshData; color: 
   const scale = imported ? null : groupedContentScale(shape, localGroupBounds(shape.groupedShapes ?? []));
   // A tapered or twisted group turns each part over the whole group's height, as meshForShape does, not over the
   // part's own: the pattern of a twisted bundle, higher up than its body, kept its colour off the twisted faces (#1648).
-  const frame = !imported && shapeHasShapeDeform(shape) ? deformFrameOf(groupedContentMesh(shape, true).vertices) : undefined;
+  const shift = Number.isFinite(lowest) ? lowest : 0;
+  const importedVertices = (flat: number[]) => {
+    const resized = resizedImportedCoordinates(shape, flat);
+    const vertices: Vec3[] = [];
+    for (let index = 0; index + 2 < resized.length; index += 3) vertices.push([resized[index], resized[index + 1], resized[index + 2]]);
+    return vertices;
+  };
+  // A cut group's body (its mesh) deforms over the whole mesh, as importedMeshForShape draws it; its parts follow that
+  // frame, taken where the parts lie, not each its own height and middle.
+  const frame = !shapeHasShapeDeform(shape)
+    ? undefined
+    : imported
+      ? deformFrameOf(importedVertices(imported.positions.map((value, index) => (index % 3 === 1 ? value - shift : value))))
+      : deformFrameOf(groupedContentMesh(shape, true).vertices);
   const meshes: Array<{ mesh: MeshData; color: string }> = [];
   const add = (local: MeshData, color: string) => {
     if (local.faces.length === 0) return;
     let vertices: Vec3[];
     if (imported) {
-      const flat = local.vertices.flatMap(([x, y, z]) => [x, y - (Number.isFinite(lowest) ? lowest : 0), z]);
-      const resized = resizedImportedCoordinates(shape, flat);
-      vertices = [];
-      for (let index = 0; index + 2 < resized.length; index += 3) vertices.push([resized[index], resized[index + 1], resized[index + 2]]);
+      vertices = importedVertices(local.vertices.flatMap(([x, y, z]) => [x, y - shift, z]));
     } else {
       vertices = scaleGroupedVertices(local.vertices, scale!) as Vec3[];
     }
@@ -2408,7 +2433,9 @@ async function manifoldBooleanMeshShape(selection: WorkplaneShape[], triangleLim
     }
     const hasImportedOperand = selection.some((shape) => Boolean(shape.importedMesh));
     const canUseResidualInteriorValidation =
-      !hasImportedOperand && holes.every((hole) => hole.kind === "box" && !hole.importedMesh && !hole.groupedShapes?.length && shapeCornerReliefDiameter(hole) === 0 && !isRoundedLegacyBox(hole));
+      !hasImportedOperand && holes.every((hole) => hole.kind === "box" && !hole.importedMesh && !hole.groupedShapes?.length && shapeCornerReliefDiameter(hole) === 0 && !isRoundedLegacyBox(hole)
+        // A tapered, twisted or leaning box hole fills only part of its box: the triangles left in that box are no sign of a failed cut.
+        && !shapeHasShapeDeform(hole));
     if (canUseResidualInteriorValidation) {
       const remainingInteriorTriangles = positionsInteriorTriangleCount(positions, residualValidationShapes, true);
       if (sourceCutTriangles > 0 && remainingInteriorTriangles > Math.max(12, Math.floor(sourceCutTriangles * 0.35))) {
@@ -2650,10 +2677,12 @@ export type IntersectionPlan = {
 function intersectionPlanForSelection(groupable: WorkplaneShape[]): IntersectionPlan | null {
   const candidates = groupable.filter((shape) => !shape.locked);
   if (candidates.some((shape) => shape.hole)) {
-    const booleanSelection = expandGroupsForBoolean(candidates);
-    const solids = booleanSelection.filter((shape) => !shape.hole);
-    const holes = booleanSelection.filter((shape) => shape.hole);
-    return solids.length && holes.length ? { operands: [solids, holes], colorSource: solids, children: booleanSelection } : null;
+    // Each shape counts as it looks, groups and tubes whole: opened, the bore of a tube or the holes of a bundle went
+    // into the holes' side and came out of the intersection as solid rods.
+    const shown = candidates.filter(shownInCut);
+    const solids = shown.filter((shape) => !shape.hole);
+    const holes = shown.filter((shape) => shape.hole);
+    return solids.length && holes.length ? { operands: [solids, holes], colorSource: solids, children: shown } : null;
   }
   // Eine Gruppe zaehlt hier als ein Koerper, so wie sie aussieht - also mit
   // ihren Bohrungen, nicht als lose Teile.
@@ -3385,7 +3414,8 @@ export function restoreGroupedChildrenForEdges(group: WorkplaneShape, scope: num
   // hull one by one and the hull was gone, and an intersection could not be hollowed at all (#908). Its mesh goes.
   // A loft between two sketches is the same: its parts are only its two outlines.
   if (group.groupOperation === "hull" || group.groupOperation === "intersection" || group.groupOperation === "loft") return [{ shape: group, scope }];
-  return restoreGroupedChildren(group).filter(shownInCut).flatMap((child) => {
+  // A hidden group's own flag is not handed down: restoreGroupedChildren stamps it on every part, and all would drop out.
+  return restoreGroupedChildren(group.hidden ? { ...group, hidden: false } : group).filter(shownInCut).flatMap((child) => {
     // A part hidden in the group is no part of its body (#1323): handed on, the edge tool built it into the result.
     const grandChildren = (child.groupedShapes ?? []).filter(shownInCut);
     // A tube whose bore cuts as a hole counts as both, a solid and a hole (#1790): a group with one in it cuts its own
@@ -3489,17 +3519,27 @@ function splitBoreTubeParts(shape: WorkplaneShape): WorkplaneShape[] {
   const depth = (shape.depth ?? shape.width) - 2 * wall;
   if (!(width > 0.05) || !(depth > 0.05)) return [shape];
   const { tubeBoreHole: _flag, bevel: _wall, ...rest } = shape;
+  // A taper is given in millimetres of the tube; the tube narrows its bore in proportion, so the bore takes the same
+  // proportion of its own width. Copied as they were, the bore's ends were as wide as the tube's and cut its wall away.
+  const outerWidth = shapeWidth(shape);
+  const outerDepth = shapeDepth(shape);
+  const boreTaper: Partial<WorkplaneShape> = {};
+  if (shape.taperTopWidth !== undefined && outerWidth > 1e-6) boreTaper.taperTopWidth = shape.taperTopWidth * (width / outerWidth);
+  if (shape.taperBottomWidth !== undefined && outerWidth > 1e-6) boreTaper.taperBottomWidth = shape.taperBottomWidth * (width / outerWidth);
+  if (shape.taperTopDepth !== undefined && outerDepth > 1e-6) boreTaper.taperTopDepth = shape.taperTopDepth * (depth / outerDepth);
+  if (shape.taperBottomDepth !== undefined && outerDepth > 1e-6) boreTaper.taperBottomDepth = shape.taperBottomDepth * (depth / outerDepth);
   return [
     { ...rest, kind: "cylinder", bevel: 0 },
     // The bore's slope and side drop are measured over the tube, so its top lies on the tube's (#1698): measured over its
     // own, narrower width it ran down more steeply, stood out past the sloped end on one side and stopped short on the other.
-    { ...rest, id: derivedLocalId(shape.id, "bore"), kind: "cylinder", hole: true, bevel: 0, width, depth, size: Math.max(width, depth), slopeSpan: { width: shape.width, depth: shape.depth ?? shape.width } },
+    { ...rest, ...boreTaper, id: derivedLocalId(shape.id, "bore"), kind: "cylinder", hole: true, bevel: 0, width, depth, size: Math.max(width, depth), slopeSpan: { width: shape.width, depth: shape.depth ?? shape.width } },
   ];
 }
 
 function expandGroupsForBoolean(selection: WorkplaneShape[]): WorkplaneShape[] {
   return selection.filter(shownInCut).flatMap((shape) => {
-    if (shape.importedMesh) {
+    // A tapered, twisted or leaning group shapes its parts as one body: opened, the parts lost that shape in the cut.
+    if (shape.importedMesh || shapeHasShapeDeform(shape)) {
       return [shape];
     }
     return shape.groupedShapes?.length ? openedParts(shape) : [shape];
@@ -3517,7 +3557,23 @@ function shownInCut(shape: WorkplaneShape) {
 
 function expandGroupsForBoxBoolean(selection: WorkplaneShape[]): WorkplaneShape[] {
   // An intersection or a hull is not the sum of its parts: opened, a hull of four boxes would be cut as the four boxes (#863).
-  return selection.filter(shownInCut).flatMap((shape) => (shape.groupedShapes?.length && shape.groupOperation !== "intersection" && shape.groupOperation !== "hull" && shape.groupOperation !== "loft" ? openedParts(shape) : [shape])).flatMap(splitBoreTube).filter(shownInCut);
+  // Nor is a group already cut (its holes would reach its neighbours, and a group with a hole set as a hole lost its
+  // inner hole), a tapered, twisted or leaning group, or a bundle with holes (#646): those stay whole, as in
+  // expandGroupsForBoolean, and the box path is then not taken.
+  return selection.filter(shownInCut).flatMap((shape) => {
+    if (
+      !shape.groupedShapes?.length
+      || shape.importedMesh
+      || shapeHasShapeDeform(shape)
+      || shape.groupOperation === "intersection"
+      || shape.groupOperation === "hull"
+      || shape.groupOperation === "loft"
+      || ((shape.hole || shape.groupOperation === "bundle") && shape.groupedShapes.some((child) => !child.hidden && child.hole))
+    ) {
+      return [shape];
+    }
+    return openedParts(shape);
+  }).flatMap(splitBoreTube).filter(shownInCut);
 }
 
 /** The solids hidden among the parts of a group, where they stand, also those hidden inside a group among them. */

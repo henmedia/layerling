@@ -288,15 +288,19 @@ export function mcpPulleySizePatch(target: WorkplaneShape, patch: Partial<Workpl
  * update_object's width, depth or size on a body whose other measures hang on its footprint, as a typed measure in
  * the editor changes them (Round 17): a cone's base radius (its mesh is drawn from it, so a width alone left the cone
  * as it was while its exact body and box grew), its top radius, a pyramid's top, a lean and a taper. A base radius
- * given alone sets the cone's box. Whatever the same call gives itself wins. A star keeps its points, as the
+ * given alone sets the cone's box, and so does a top radius on a cone on its tip; a depth alone on a round body
+ * brings its width along (Round 18). Whatever the same call gives itself wins. A star keeps its points, as the
  * inspector's size field does without Keep proportions.
  */
 export function mcpFootprintSizePatch(target: WorkplaneShape, patch: Partial<WorkplaneShape>, params: Record<string, unknown>): Partial<WorkplaneShape> {
   const given = (key: string) => params[key] !== undefined;
   const sizeGiven = given("width") || given("depth") || given("size");
-  if (target.kind === "cone" && !sizeGiven && typeof patch.baseRadius === "number") {
+  // A cone on its tip (base radius 0) takes its box from its top radius, so a top radius given alone sets it too.
+  const onTip = (patch.baseRadius ?? target.baseRadius) === 0;
+  if (target.kind === "cone" && !sizeGiven && (typeof patch.baseRadius === "number" || (onTip && typeof patch.topRadius === "number"))) {
+    const base = patch.baseRadius ?? target.baseRadius ?? 0;
     const top = patch.topRadius ?? target.topRadius ?? 0;
-    const diameter = patch.baseRadius > 0 ? patch.baseRadius * 2 : top * 2;
+    const diameter = base > 0 ? base * 2 : top * 2;
     return diameter > 0 ? { width: diameter, depth: diameter, size: diameter } : {};
   }
   if (patch.width === undefined && patch.depth === undefined) return {};
@@ -309,6 +313,12 @@ export function mcpFootprintSizePatch(target: WorkplaneShape, patch: Partial<Wor
   const scaleZ = oldDepth > 1e-9 ? nextDepth / oldDepth : 1;
   if (Math.abs(scaleX - 1) < 1e-9 && Math.abs(scaleZ - 1) < 1e-9) return {};
   const out: Partial<WorkplaneShape> = { ...footprintFollowerPatch(target, scaleX, scaleZ) };
+  // A round body's width is its diameter and canonicalizeShape sets its depth from it: a depth given alone would be
+  // undone there while its taper and lean had already grown, so the width comes along.
+  if (round && patch.width === undefined) {
+    out.width = nextWidth;
+    out.size = nextWidth;
+  }
   if (target.kind === "cone") out.baseRadius = target.baseRadius === 0 ? 0 : nextWidth / 2;
   if (shapeHasTaper(target)) {
     const taper = shapeTaperDimensions(target);

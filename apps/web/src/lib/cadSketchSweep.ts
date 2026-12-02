@@ -109,7 +109,7 @@ function profileBounds(regions: CadSketchRegion[]) {
         const first = forward ? from.handleOut : from.handleIn;
         const second = forward ? to.handleIn : to.handleOut;
         // A side without both handles is built as a straight line: its ends are all of it.
-        if (segment.kind === "line" || !first || !second) continue;
+        if ((segment.kind ?? "line") === "line" || !first || !second) continue;
         const middle = circularArcMidpoint(from, first, second, to);
         const centre = middle && circularArcCenter(from, first, second, to);
         if (middle && centre) {
@@ -177,7 +177,7 @@ const SMOOTH_TURN = 1e-3;
 
 function isCurved({ segment, from, to }: OrderedCadSketchStep) {
   const forward = segment.startId === from.id;
-  return segment.kind !== "line" && Boolean(forward ? from.handleOut && to.handleIn : from.handleIn && to.handleOut);
+  return (segment.kind ?? "line") !== "line" && Boolean(forward ? from.handleOut && to.handleIn : from.handleIn && to.handleOut);
 }
 
 /** How far the path turns at each point between two of its pieces, in radians. */
@@ -200,7 +200,7 @@ function stepDirection({ segment, from, to }: OrderedCadSketchStep): Plane {
   const forward = segment.startId === from.id;
   const first = forward ? from.handleOut : from.handleIn;
   const second = forward ? to.handleIn : to.handleOut;
-  const candidates: Plane[] = segment.kind !== "line" && first && second ? [first, second, to] : [to];
+  const candidates: Plane[] = (segment.kind ?? "line") !== "line" && first && second ? [first, second, to] : [to];
   for (const target of candidates) {
     const dx = target.x - from.x;
     const dz = target.z - from.z;
@@ -223,7 +223,7 @@ function sectionEdges(cad: OcctKernel, outline: OrderedCadSketchPath, start: Pla
     const forward = segment.startId === from.id;
     const first = forward ? from.handleOut : from.handleIn;
     const second = forward ? to.handleIn : to.handleOut;
-    if (segment.kind !== "line" && first && second) {
+    if ((segment.kind ?? "line") !== "line" && first && second) {
       const middle = circularArcMidpoint(from, first, second, to);
       if (middle) return cad.makeArcEdge(map(from), map(middle), map(to));
       return cad.makeBezierEdge([map(from), map(first), map(second), map(to)]);

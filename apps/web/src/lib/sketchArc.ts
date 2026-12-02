@@ -94,7 +94,7 @@ export function arcBezierPoints(arc: SketchArcGeometry): Array<SketchXZ & { hand
 export type SketchArcEnd = SketchXZ & { pointId?: string };
 
 type HandleSlot = "handleIn" | "handleOut";
-const curved = (segment: SketchSegment) => segment.kind !== "line";
+const curved = (segment: SketchSegment) => (segment.kind ?? "line") !== "line";
 /** The curves that bend by this handle of the point: one that starts there by its out handle, one that ends there by its in handle. */
 const curvesBy = (profile: SketchProfile, pointId: string, slot: HandleSlot) =>
   profile.segments.filter((segment) => curved(segment) && (slot === "handleOut" ? segment.startId : segment.endId) === pointId);

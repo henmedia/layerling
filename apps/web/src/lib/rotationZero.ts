@@ -41,6 +41,8 @@ export function canTakeGroupRotationAsZero(shape: WorkplaneShape) {
   return (shape.groupedShapes?.length ?? 0) >= 2 && !shape.groupedShapes?.some((part) => part.locked)
     && (shape.groupOperation ?? "group") === "group"
     && !groupHeld(shape)
+    // A QR code, SBC board or fan is made again from its card in its own frame: with the turn in its parts it would lose it.
+    && !shape.layeredText && !shape.layeredIcon && !shape.qrCode && !shape.sbcBoard && !shape.fan
     && !shape.edgeTreatments?.length && !shape.edgeTreatmentHistory?.length
     && !shape.paint?.length && !shape.surfaceTexture && !shape.cylinderWrap && !shape.moldOf
     && !shape.previewOnly
@@ -55,7 +57,8 @@ export function canTakeAnyRotationAsZero(shape: WorkplaneShape) {
 /** The parts of a group where they stand, to be grouped again with a frame along the plate; null when it cannot be done. */
 export function groupPartsForRotationAsZero(shape: WorkplaneShape): WorkplaneShape[] | null {
   if (!canTakeGroupRotationAsZero(shape) || !shapeIsTurned(shape)) return null;
-  const parts = restoreGroupedChildren(shape);
+  // A hidden group's parts come back shown: hidden, they were left out of the new cut and the group lost its body.
+  const parts = restoreGroupedChildren(shape.hidden ? { ...shape, hidden: false } : shape);
   return parts.length ? parts : null;
 }
 
@@ -70,8 +73,13 @@ export function groupTakenAsZero(before: WorkplaneShape, rebuilt: WorkplaneShape
     name: before.name,
     color: before.color,
     hole: before.hole || rebuilt.hole,
+    transparent: before.transparent,
     hidden: before.hidden,
+    groupResize: before.groupResize,
     edgeResizeMode: before.edgeResizeMode,
+    supportRibFor: before.supportRibFor,
+    breakawayBase: before.breakawayBase,
+    stencilBridge: before.stencilBridge,
     groupOperation: "group",
     // Built again, the group is not a new one: it keeps the colours it showed (#1029).
     multicolor: before.multicolor,

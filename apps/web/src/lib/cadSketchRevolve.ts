@@ -40,7 +40,7 @@ function sectionWire(cad: OcctKernel, path: OrderedCadSketchPath, maxZ: number) 
     const first = forward ? from.handleOut : from.handleIn;
     const second = forward ? to.handleIn : to.handleOut;
     // A curve whose handles lie on the line between its ends is that line: so a top drawn as such a curve stays a flat face to hollow from (#1183).
-    if (segment.kind !== "line" && first && second && !(onLine(from, to, first) && onLine(from, to, second))) {
+    if ((segment.kind ?? "line") !== "line" && first && second && !(onLine(from, to, first) && onLine(from, to, second))) {
       // A rounded corner turns into a torus piece, not a free-form surface.
       const middle = circularArcMidpoint(from, first, second, to);
       if (middle) return cad.makeArcEdge(map(from), map(middle), map(to));

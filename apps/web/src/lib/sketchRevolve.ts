@@ -114,7 +114,7 @@ function samplePath(path: OrderedPath, quality: number) {
     const forward = segment.startId === from.id;
     const firstControl = forward ? from.handleOut : from.handleIn;
     const secondControl = forward ? to.handleIn : to.handleOut;
-    if (segment.kind !== "line" && firstControl && secondControl) {
+    if ((segment.kind ?? "line") !== "line" && firstControl && secondControl) {
       for (let index = 1; index <= curveSamples; index += 1) {
         sampled.push(cubicPoint(from, firstControl, secondControl, to, index / curveSamples));
       }

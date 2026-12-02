@@ -212,6 +212,15 @@ function insideLoop(loop: readonly Vec[], point: Vec) {
   return inside;
 }
 
+/** The area a closed polyline encloses (shoelace), whichever way round it runs. */
+function loopArea(loop: readonly Vec[]) {
+  let twice = 0;
+  for (let index = 0, previous = loop.length - 1; index < loop.length; previous = index, index += 1) {
+    twice += loop[previous].x * loop[index].z - loop[index].x * loop[previous].z;
+  }
+  return Math.abs(twice) / 2;
+}
+
 /** A closed polyline with a point at least every `step` mm along it, so a long straight side offers places for a bridge too. */
 function densified(loop: readonly Vec[], step: number): Vec[] {
   const result: Vec[] = [];
@@ -486,7 +495,20 @@ export function cookieCutterBridges(outline: SketchProfile, wall: number, width:
   const pairs: Array<{ from: Vec[]; to: Vec[]; past: number }> = holes.map(({ hole, outer }) => ({ from: hole, to: outer, past: wall }));
   regions.forEach((region) => {
     const outer = polyline(region.outer);
-    const around = outer.length ? holes.find(({ hole }) => insideLoop(hole, outer[0])) : undefined;
+    // The hole right round the piece, the smallest that holds it: with rings in rings, the first found was the outermost,
+    // and the bar ran across the rings between.
+    let around: (typeof holes)[number] | undefined;
+    let aroundArea = Infinity;
+    if (outer.length) {
+      for (const candidate of holes) {
+        if (!insideLoop(candidate.hole, outer[0])) continue;
+        const area = loopArea(candidate.hole);
+        if (area < aroundArea) {
+          around = candidate;
+          aroundArea = area;
+        }
+      }
+    }
     if (around) pairs.push({ from: outer, to: around.hole, past: 0 });
   });
   const loops = [...regions.map((region) => polyline(region.outer)), ...holes.map(({ hole }) => hole)];

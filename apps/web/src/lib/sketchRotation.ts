@@ -1,4 +1,5 @@
-import type { SketchPoint, SketchProfile } from "@/types/layerling";
+import { sketchPointsBounds } from "@/lib/sketchAlign";
+import type { SketchPoint, SketchProfile, SketchSegment } from "@/types/layerling";
 
 export type SketchGeometrySelection = {
   pointIds: readonly string[];
@@ -34,7 +35,7 @@ export function selectedClosedSketchPoints(
     ) {
       return null;
     }
-    const bows = segment.kind !== "line" && Boolean(pointById.get(segment.startId)?.handleOut && pointById.get(segment.endId)?.handleIn);
+    const bows = (segment.kind ?? "line") !== "line" && Boolean(pointById.get(segment.startId)?.handleOut && pointById.get(segment.endId)?.handleIn);
     adjacency.get(segment.startId)?.push({ neighbor: segment.endId, bows });
     adjacency.get(segment.endId)?.push({ neighbor: segment.startId, bows });
   }
@@ -63,12 +64,14 @@ export function selectedClosedSketchPoints(
   return selectedPoints;
 }
 
-/** The middle of the box round the points: what a selection turns about. */
-export function sketchPointsPivot(points: readonly SketchPoint[]): { x: number; z: number } {
+/**
+ * The middle of the box round the points, as far as the curves between them bow out (the selection frame since
+ * Runde 17): what a selection turns about. Without the curves a D shape turned about the middle of its straight side.
+ */
+export function sketchPointsPivot(points: readonly SketchPoint[], segments: readonly SketchSegment[] = []): { x: number; z: number } {
   if (points.length === 0) return { x: 0, z: 0 };
-  const xs = points.map((point) => point.x);
-  const zs = points.map((point) => point.z);
-  return { x: (Math.min(...xs) + Math.max(...xs)) / 2, z: (Math.min(...zs) + Math.max(...zs)) / 2 };
+  const { minX, maxX, minZ, maxZ } = sketchPointsBounds(points, segments);
+  return { x: (minX + maxX) / 2, z: (minZ + maxZ) / 2 };
 }
 
 /** The points, with their curve handles, turned by `degrees` about `pivot` (the sketch's z runs down the screen). */
@@ -131,7 +134,7 @@ export function sketchTurnStep(pivot: { x: number; z: number }, ring: number, cu
   return Math.hypot(current.x - pivot.x, current.z - pivot.z) < ring ? SKETCH_TURN_RING_STEP : SKETCH_TURN_FREE_STEP;
 }
 
-export function rotateSketchPoints(points: readonly SketchPoint[], degrees = 45): SketchPoint[] {
+export function rotateSketchPoints(points: readonly SketchPoint[], degrees = 45, segments: readonly SketchSegment[] = []): SketchPoint[] {
   if (points.length === 0) return [];
-  return rotateSketchPointsAbout(points, sketchPointsPivot(points), degrees);
+  return rotateSketchPointsAbout(points, sketchPointsPivot(points, segments), degrees);
 }

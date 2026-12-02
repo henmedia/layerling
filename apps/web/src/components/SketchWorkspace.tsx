@@ -301,7 +301,7 @@ function sketchSelectionBounds(selected: SketchSelection, profile: SketchProfile
     const end = segment && pointById.get(segment.endId);
     if (!segment || !start || !end) return;
     extent.push(start, end);
-    if (segment.kind !== "line" && start.handleOut && end.handleIn) {
+    if ((segment.kind ?? "line") !== "line" && start.handleOut && end.handleIn) {
       for (let index = 1; index < 16; index += 1) extent.push(cubicPoint(start, start.handleOut, end.handleIn, end, index / 16));
     }
   });
@@ -354,7 +354,7 @@ function segmentDimension(segment: SketchSegment, pointById: Map<string, SketchP
   if (!start || !end) return null;
   const first = start.handleOut;
   const second = end.handleIn;
-  if (segment.kind === "line" || !first || !second) {
+  if ((segment.kind ?? "line") === "line" || !first || !second) {
     return {
       length: Math.hypot(end.x - start.x, end.z - start.z),
       midpoint: { x: (start.x + end.x) / 2, z: (start.z + end.z) / 2 },
@@ -408,7 +408,7 @@ function pathData(path: DisplayPath) {
   const commands = [`M ${first.x} ${first.z}`];
   path.steps.forEach((step) => {
     const controls = curveControls(step);
-    if (step.segment.kind !== "line" && controls.first && controls.second) {
+    if ((step.segment.kind ?? "line") !== "line" && controls.first && controls.second) {
       commands.push(`C ${controls.first.x} ${controls.first.z} ${controls.second.x} ${controls.second.z} ${step.to.x} ${step.to.z}`);
     } else {
       commands.push(`L ${step.to.x} ${step.to.z}`);
@@ -424,7 +424,7 @@ function segmentData(segment: SketchSegment, pointById: Map<string, SketchPoint>
   if (!from || !to) return "";
   const step = { segment, from, to };
   const controls = curveControls(step);
-  return segment.kind !== "line" && controls.first && controls.second
+  return (segment.kind ?? "line") !== "line" && controls.first && controls.second
     ? `M ${from.x} ${from.z} C ${controls.first.x} ${controls.first.z} ${controls.second.x} ${controls.second.z} ${to.x} ${to.z}`
     : `M ${from.x} ${from.z} L ${to.x} ${to.z}`;
 }
@@ -2484,7 +2484,7 @@ export function SketchWorkspace({
     if (!dimension || !start || !end) return [];
     const preferred = outwardNormal(dimension.midpoint, dimension.tangent, closedEdges, profileCentroid, 2 * screenUnit);
     if (!preferred) return [];
-    const curved = segment.kind !== "line" && Boolean(start.handleOut && end.handleIn);
+    const curved = (segment.kind ?? "line") !== "line" && Boolean(start.handleOut && end.handleIn);
     const label = formatDimension(dimension.length, workspace.accuracy);
     const pill = dimensionPillSize(label, screenUnit, 18);
     const anchor = curved ? dimension.midpoint : { x: (start.x + end.x) / 2, z: (start.z + end.z) / 2 };
@@ -3397,7 +3397,9 @@ export function SketchWorkspace({
                           const startPoints = selected.pointIds.map((id) => profile.points.find((entry) => entry.id === id)).filter((entry): entry is SketchPoint => Boolean(entry)).map((entry) => ({ ...entry }));
                           const point = unsnappedPointFromEvent(event);
                           if (!point || startPoints.length < 1) return;
-                          beginEntityDrag(event, { kind: "rotate-selection", pointerId: event.pointerId, pivot: sketchPointsPivot(startPoints), start: point, current: point, startPoints, snap: event.shiftKey, ring: sketchTurnRing(sketchPointsPivot(startPoints), point), corner });
+                          // The frame's middle, curves included, as the frame is drawn; without them a D shape turned about its straight side.
+                          const pivot = sketchPointsPivot(startPoints, profile.segments);
+                          beginEntityDrag(event, { kind: "rotate-selection", pointerId: event.pointerId, pivot, start: point, current: point, startPoints, snap: event.shiftKey, ring: sketchTurnRing(pivot, point), corner });
                         }}
                       />
                       {selectionLock === "all" && tool === "select" ? (() => {

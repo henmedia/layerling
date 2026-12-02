@@ -1006,6 +1006,16 @@ export function offsetSolidSideways(cad: OcctKernel, solid: ShapeHandle, distanc
     return handle;
   };
   const layers: ShapeHandle[] = [];
+  // The kernel offsets one solid at a time: the room around a layer with a hole (the hole's core apart from the
+  // outside) or a layer of pillars standing apart is several solids, so each is offset on its own and they are
+  // joined again. One solid goes to the kernel as before.
+  const offsetEachSolid = (target: ShapeHandle) => {
+    const pieces = cad.isSolid(target) ? [] : cad.getSubShapes(target, "solid");
+    handles.push(...pieces);
+    if (pieces.length <= 1) return keep(offsetSolid(cad, target, distance, false, edges));
+    const grownPieces = pieces.map((piece) => keep(offsetSolid(cad, piece, distance, false, edges)));
+    return keep(cad.fuseAll(grownPieces));
+  };
   try {
     for (let index = 0; index + 1 < levels.length; index += 1) {
       const bottom = levels[index];
@@ -1018,13 +1028,13 @@ export function offsetSolidSideways(cad: OcctKernel, solid: ShapeHandle, distanc
       if (!(cad.getVolume(layer) > 0)) continue;
       if (shrink) {
         const around = keep(cad.unifySameDomain(keep(cad.cut(height, layer))));
-        const grown = keep(offsetSolid(cad, around, distance, false, edges));
+        const grown = offsetEachSolid(around);
         const taken = keep(cad.common(grown, height));
         const rest = cad.cut(layer, taken);
         if (cad.getVolume(rest) > 0) layers.push(rest);
         else cad.release(rest);
       } else {
-        const grown = keep(offsetSolid(cad, layer, distance, false, edges));
+        const grown = offsetEachSolid(layer);
         layers.push(cad.common(grown, height));
       }
     }

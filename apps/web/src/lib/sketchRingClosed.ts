@@ -4,7 +4,7 @@ type RingStep = { segment: SketchSegment; from: SketchPoint; to: SketchPoint };
 
 /** Whether a step bows as the outline samples it: not a line, and both handles facing it are there. */
 function stepBows({ segment, from, to }: RingStep) {
-  if (segment.kind === "line") return false;
+  if ((segment.kind ?? "line") === "line") return false;
   const forward = segment.startId === from.id;
   return Boolean(forward ? from.handleOut && to.handleIn : from.handleIn && to.handleOut);
 }
