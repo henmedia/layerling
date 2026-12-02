@@ -181,7 +181,8 @@ export function resizedShapePatchFromFrame(shape: WorkplaneShape, center: THREE.
     ...footprintFollowerPatch(shape, width / Math.max(MIN_SHAPE_SIZE, shapeWidth(shape)), depth / Math.max(MIN_SHAPE_SIZE, shapeDepth(shape))),
   };
   if (shape.kind === "cone") {
-    patch.baseRadius = width / 2;
+    // A cone on its tip (base radius 0, from MCP or a script) stays on its tip: its top radius follows the width.
+    patch.baseRadius = shape.baseRadius === 0 ? 0 : width / 2;
   }
   if (shape.kind === "star") {
     Object.assign(patch, starSettingsForSize({ ...shape, width: shapeWidth(shape), depth: shapeDepth(shape) }, width, depth));

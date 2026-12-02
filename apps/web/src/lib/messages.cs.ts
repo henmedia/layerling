@@ -6024,6 +6024,7 @@ export const MESSAGES_CS: Record<MessageKey, string> = {
   "edge.variableOneEdge": "Proměnný poloměr funguje vždy na jedné hraně. Vyberte jen jednu hranu.",
   "edge.concaveStraightOnly": "Konkávní zaoblení funguje jen na rovných hranách. Vyberte jen rovné hrany.",
   "edge.concaveTooLarge": "Prohlubeň se v této velikosti nevejde: musí být menší než nejostřejší ohyb zakřivené hrany a vybrané hrany musí být od sebe dál než dvojnásobek velikosti. Zvolte menší velikost.",
+  "edge.concaveTooSmall": "Prohlubeň je pro tyto hrany příliš malá. Zvolte větší velikost.",
   "edge.concaveEdgeNotSupported": "Z jedné z vybraných hran nelze prohlubeň vyříznout, například ze švu válce nebo z hrany s rohem uprostřed. Tuto hranu vynechte.",
   "edge.distance": "Vzdálenost",
   "edge.angle": "Úhel",

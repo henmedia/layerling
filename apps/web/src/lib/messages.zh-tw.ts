@@ -6034,6 +6034,7 @@ export const MESSAGES_ZH_TW: Partial<Record<MessageKey, string>> = {
   "edge.variableOneEdge": "可變半徑一次只作用在一條邊上。請只選取一條邊。",
   "edge.concaveStraightOnly": "凹形只能用於直邊。請只選取直邊。",
   "edge.concaveTooLarge": "這個尺寸放不下凹槽：它必須小於曲邊最急的彎曲，而且所選的邊之間的距離必須大於尺寸的兩倍。請選擇更小的尺寸。",
+  "edge.concaveTooSmall": "凹槽對這些邊來說太小。請選擇更大的尺寸。",
   "edge.concaveEdgeNotSupported": "所選的邊中有一條無法挖出凹槽，例如圓柱的接縫或中間帶角的邊。請不要選這條邊。",
   "edge.distance": "距離",
   "edge.angle": "角度",

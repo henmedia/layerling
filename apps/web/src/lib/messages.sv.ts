@@ -6121,6 +6121,7 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "edge.variableOneEdge": "En variabel radie fungerar på en kant åt gången. Välj bara en kant.",
   "edge.concaveStraightOnly": "En konkav avrundning fungerar bara på raka kanter. Välj bara raka kanter.",
   "edge.concaveTooLarge": "Hålkälet får inte plats i den här storleken: det måste vara mindre än den snävaste böjen på en böjd kant, och de valda kanterna måste ligga mer än dubbla storleken från varandra. Välj en mindre storlek.",
+  "edge.concaveTooSmall": "Hålkälet är för litet för de här kanterna. Välj en större storlek.",
   "edge.concaveEdgeNotSupported": "En av de valda kanterna kan inte gröpas ur, till exempel sömmen på en cylinder eller en kant med ett hörn i. Utelämna den kanten.",
   "edge.distance": "Avstånd",
   "edge.angle": "Vinkel",

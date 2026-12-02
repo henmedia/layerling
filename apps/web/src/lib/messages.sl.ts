@@ -4595,6 +4595,7 @@ export const MESSAGES_SL: Partial<Record<MessageKey, string>> = {
   "edge.variableOneEdge": "Spremenljiv polmer deluje na enem robu naenkrat. Izberite samo en rob.",
   "edge.concaveStraightOnly": "Vbočena zaokrožitev deluje samo na ravnih robovih. Izberite samo ravne robove.",
   "edge.concaveTooLarge": "Vdolbina v tej velikosti ne gre: biti mora manjša od najostrejšega zavoja ukrivljenega roba, izbrani robovi pa morajo biti med seboj oddaljeni več kot dvakratno velikost. Izberite manjšo velikost.",
+  "edge.concaveTooSmall": "Vdolbina je za te robove premajhna. Izberite večjo velikost.",
   "edge.concaveEdgeNotSupported": "Iz enega od izbranih robov ni mogoče izrezati vdolbine, na primer iz šiva valja ali iz roba z oglom. Ta rob izpustite.",
   "edge.distance": "Razdalja",
   "edge.angle": "Kot",

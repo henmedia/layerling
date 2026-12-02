@@ -6049,6 +6049,7 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "edge.variableOneEdge": "Ein variabler Radius geht für eine Kante auf einmal. Wähle nur eine Kante.",
   "edge.concaveStraightOnly": "Konkav geht nur an geraden Kanten. Wähle nur gerade Kanten.",
   "edge.concaveTooLarge": "Die Mulde passt in dieser Größe nicht: Sie muss kleiner sein als die engste Biegung einer gebogenen Kante, und die gewählten Kanten müssen mehr als die doppelte Größe auseinanderliegen. Wähle eine kleinere Größe.",
+  "edge.concaveTooSmall": "Die Mulde ist für diese Kanten zu klein. Wähle eine größere Größe.",
   "edge.concaveEdgeNotSupported": "Aus einer der gewählten Kanten lässt sich keine Mulde schneiden, etwa aus der Naht eines Zylinders oder einer Kante mit einer Ecke darin. Lass diese Kante weg.",
   "edge.distance": "Abstand",
   "edge.angle": "Winkel",

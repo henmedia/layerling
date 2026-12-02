@@ -5550,6 +5550,7 @@ export const MESSAGES_PT_PT: Partial<Record<MessageKey, string>> = {
   "edge.variableOneEdge": "Um raio variável funciona numa aresta de cada vez. Seleciona apenas uma aresta.",
   "edge.concaveStraightOnly": "Um arredondamento côncavo só funciona em arestas retas. Seleciona apenas arestas retas.",
   "edge.concaveTooLarge": "A concavidade não cabe neste tamanho: tem de ser menor do que a curva mais apertada de uma aresta curva, e as arestas escolhidas têm de estar a mais do dobro do tamanho umas das outras. Escolha um tamanho menor.",
+  "edge.concaveTooSmall": "A concavidade é demasiado pequena para estas arestas. Escolha um tamanho maior.",
   "edge.concaveEdgeNotSupported": "Uma das arestas escolhidas não pode ser recortada, como a costura de um cilindro ou uma aresta com um canto. Deixe essa aresta de fora.",
   "edge.distance": "Distância",
   "edge.angle": "Ângulo",

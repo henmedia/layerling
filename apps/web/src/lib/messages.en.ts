@@ -6050,6 +6050,7 @@ export const MESSAGES_EN = {
   "edge.variableOneEdge": "A variable radius works on one edge at a time. Pick only one edge.",
   "edge.concaveStraightOnly": "A concave fillet works on straight edges only. Pick only straight edges.",
   "edge.concaveTooLarge": "The scoop does not fit at this size: it must be smaller than the tightest bend of a curved edge, and the picked edges must lie more than twice the size apart. Choose a smaller size.",
+  "edge.concaveTooSmall": "The scoop is too small for these edges. Choose a larger size.",
   "edge.concaveEdgeNotSupported": "One of the picked edges cannot be scooped out, such as the seam of a cylinder or an edge with a corner in it. Leave that edge out.",
   "edge.distance": "Distance",
   "edge.angle": "Angle",

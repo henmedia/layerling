@@ -5020,6 +5020,7 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "edge.variableOneEdge": "A változó sugár egyszerre egy élen működik. Csak egy élt válassz.",
   "edge.concaveStraightOnly": "A homorú lekerekítés csak egyenes éleken működik. Csak egyenes éleket válassz.",
   "edge.concaveTooLarge": "A mélyedés ebben a méretben nem fér el: kisebbnek kell lennie egy ívelt él legszűkebb hajlatánál, és a kijelölt éleknek a méret kétszeresénél messzebb kell lenniük egymástól. Válassz kisebb méretet.",
+  "edge.concaveTooSmall": "A mélyedés túl kicsi ezekhez az élekhez. Válassz nagyobb méretet.",
   "edge.concaveEdgeNotSupported": "Az egyik kijelölt élből nem vágható ki mélyedés, például egy henger varratából vagy egy sarkot tartalmazó élből. Hagyd ki azt az élt.",
   "edge.distance": "Távolság",
   "edge.angle": "Szög",

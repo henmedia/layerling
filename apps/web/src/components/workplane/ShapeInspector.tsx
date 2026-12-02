@@ -62,7 +62,7 @@ import {
   rackToothHeight,
 } from "@/lib/gearGeometry";
 import {
-  MAX_THREAD_CLEARANCE,
+  threadClearanceLimit,
   MAX_THREAD_DIAMETER,
   MAX_THREAD_QUALITY,
   MIN_THREAD_CLEARANCE,
@@ -1044,7 +1044,10 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
   const setDepth = (value: number) => onUpdate(depthPatch(value), { resizeAxis: "depth" });
   const setConeWidth = (value: number) => {
     const patch = widthPatch(value);
-    patch.baseRadius = Math.max(MIN_SHAPE_SIZE, (patch.width ?? baseWidth) / 2);
+    // A cone on its tip (base radius 0, from MCP or a script) stays on its tip, and its top, the only circle it has,
+    // follows the width as it does at the handles.
+    patch.baseRadius = shape.baseRadius === 0 ? 0 : Math.max(MIN_SHAPE_SIZE, (patch.width ?? baseWidth) / 2);
+    if (shape.baseRadius === 0 && shape.topRadius !== undefined) patch.topRadius = shape.topRadius * ((patch.width ?? baseWidth) / Math.max(MIN_SHAPE_SIZE, baseWidth));
     onUpdate(patch, { resizeAxis: "width" });
   };
   const setCylinderDiameter = (value: number) => {
@@ -3791,7 +3794,7 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
       const next: ThreadSettings = { ...settings, ...patch };
       next.diameter = normalizeThreadDiameter(next.diameter);
       next.pitch = normalizeThreadPitch(next.pitch, next.diameter);
-      next.clearance = normalizeThreadClearance(next.clearance);
+      next.clearance = normalizeThreadClearance(next.clearance, next);
       next.boltClearance = normalizeThreadBoltClearance(next.boltClearance);
       next.axialClearance = normalizeThreadAxialClearance(next.axialClearance, next.pitch);
       // A size from the menu is one thread (#1348); otherwise the starts stay, as far as the new measures allow.
@@ -4136,7 +4139,8 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
         label: t("prop.clearance"),
         value: settings.clearance,
         min: MIN_THREAD_CLEARANCE,
-        max: MAX_THREAD_CLEARANCE,
+        // A small nut has less room between its thread and its flats than the full play.
+        max: threadClearanceLimit(settings),
         step: 0.05,
         hint: t("thread.clearanceHint"),
         onChange: (clearance) => applyThread({ clearance }),

@@ -225,6 +225,9 @@ describe("cadModifierUserErrorMessage", () => {
     // The ones with a text of their own keep it.
     expect(cadModifierUserErrorMessage("filletConcave: the radius is too large")).toContain("Mulde passt");
     expect(cadModifierUserErrorMessage("filletConcave: edge 2 is a seam")).toContain("keine Mulde");
+    // Too small a scoop is not helped by a smaller size.
+    expect(cadModifierUserErrorMessage("filletConcave: the radius is too small")).toContain("zu klein");
+    expect(cadModifierUserErrorMessage("filletConcave: the radius must be a positive number")).toContain("zu klein");
     setLanguage("en", false);
   });
 

@@ -631,8 +631,21 @@ export function threadLead(settings: Pick<ThreadSettings, "pitch" | "starts">) {
   return settings.pitch * settings.starts;
 }
 
-export function normalizeThreadClearance(value?: number) {
-  return clamp(finite(value, LEGACY_THREAD_CLEARANCE), MIN_THREAD_CLEARANCE, MAX_THREAD_CLEARANCE);
+/**
+ * The most play a thread can have. A nut's bore is wider than its thread by the play, and a small free size (1 to
+ * 1.8 mm, 2.2 mm) is narrower across its flats than thread plus 1.5 mm: there the bore came out through the flats and
+ * the nut's end faces turned over. Such a nut keeps 0.05 mm of wall at its flats. A star knob nut is far wider and
+ * keeps the full play, as every nut from 2.5 mm on does.
+ */
+export function threadClearanceLimit(nut?: Pick<ThreadSettings, "role" | "head" | "diameter" | "pitch">) {
+  if (!nut || nut.role !== "nut" || threadNutShape(nut.head) === "knob") return MAX_THREAD_CLEARANCE;
+  const room = threadSizeSpec(nut.diameter, nut.pitch).acrossFlats - nut.diameter;
+  return clamp(room - 0.1, MIN_THREAD_CLEARANCE, MAX_THREAD_CLEARANCE);
+}
+
+/** With the thread it belongs to, the play stays within what that thread's nut has room for (threadClearanceLimit). */
+export function normalizeThreadClearance(value?: number, nut?: Pick<ThreadSettings, "role" | "head" | "diameter" | "pitch">) {
+  return clamp(finite(value, LEGACY_THREAD_CLEARANCE), MIN_THREAD_CLEARANCE, threadClearanceLimit(nut));
 }
 
 export function threadAxialClearanceLimit(pitch: number) {
@@ -810,7 +823,7 @@ export function threadSettings(shape: ThreadShapeFields): ThreadSettings {
     pitch: normalizeThreadPitch(shape.threadPitch, diameter),
   };
   const profile = normalizeThreadProfile(shape.threadProfile);
-  const clearance = normalizeThreadClearance(shape.threadClearance);
+  const clearance = normalizeThreadClearance(shape.threadClearance, head);
   const headHeight = normalizeThreadHeadHeight(shape.threadHeadHeight, head);
   // A nut's chamfers, collar and outer chamfer are bounded by its bore as it is cut, play included.
   const chamferShape = { role: head.role, diameter: head.diameter, pitch: head.pitch, profile, clearance };

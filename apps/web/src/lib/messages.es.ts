@@ -6129,6 +6129,7 @@ export const MESSAGES_ES: Partial<Record<MessageKey, string>> = {
   "edge.variableOneEdge": "El radio variable funciona con una sola arista cada vez. Elige solo una arista.",
   "edge.concaveStraightOnly": "El modo cóncavo solo funciona con aristas rectas. Elige solo aristas rectas.",
   "edge.concaveTooLarge": "El hueco no cabe con este tamaño: debe ser menor que la curva más cerrada de una arista curva, y las aristas elegidas deben estar separadas más del doble del tamaño. Elige un tamaño menor.",
+  "edge.concaveTooSmall": "El hueco es demasiado pequeño para estas aristas. Elige un tamaño mayor.",
   "edge.concaveEdgeNotSupported": "Una de las aristas elegidas no se puede vaciar, como la costura de un cilindro o una arista con una esquina. Deja esa arista fuera.",
   "edge.distance": "Distancia",
   "edge.angle": "Ángulo",

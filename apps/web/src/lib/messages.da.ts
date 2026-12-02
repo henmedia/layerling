@@ -5742,6 +5742,7 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "edge.variableOneEdge": "En variabel radius virker på én kant ad gangen. Vælg kun én kant.",
   "edge.concaveStraightOnly": "Konkav virker kun på lige kanter. Vælg kun lige kanter.",
   "edge.concaveTooLarge": "Udhulingen passer ikke i denne størrelse: den skal være mindre end den skarpeste bøjning af en buet kant, og de valgte kanter skal ligge mere end dobbelt så langt fra hinanden som størrelsen. Vælg en mindre størrelse.",
+  "edge.concaveTooSmall": "Udhulingen er for lille til disse kanter. Vælg en større størrelse.",
   "edge.concaveEdgeNotSupported": "En af de valgte kanter kan ikke udhules, fx sømmen på en cylinder eller en kant med et hjørne i. Udelad den kant.",
   "edge.distance": "Afstand",
   "edge.angle": "Vinkel",

@@ -6107,6 +6107,7 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "edge.variableOneEdge": "Il raggio variabile si applica a un solo spigolo alla volta. Seleziona un solo spigolo.",
   "edge.concaveStraightOnly": "Il raccordo concavo si applica solo a spigoli diritti. Seleziona solo spigoli diritti.",
   "edge.concaveTooLarge": "L’incavo non ci sta a questa misura: deve essere più piccolo della curva più stretta di uno spigolo curvo, e gli spigoli scelti devono distare più del doppio della misura. Scegli una misura più piccola.",
+  "edge.concaveTooSmall": "L’incavo è troppo piccolo per questi spigoli. Scegli una misura più grande.",
   "edge.concaveEdgeNotSupported": "Uno degli spigoli scelti non si può scavare, come la cucitura di un cilindro o uno spigolo con un angolo. Lascia fuori quello spigolo.",
   "edge.distance": "Distanza",
   "edge.angle": "Angolo",

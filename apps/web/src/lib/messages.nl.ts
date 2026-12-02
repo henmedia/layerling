@@ -6050,6 +6050,7 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "edge.variableOneEdge": "Een variabele straal werkt op één rand tegelijk. Kies maar één rand.",
   "edge.concaveStraightOnly": "Hol werkt alleen op rechte randen. Kies alleen rechte randen.",
   "edge.concaveTooLarge": "De uitsparing past niet in deze maat: ze moet kleiner zijn dan de krapste bocht van een gebogen rand, en de gekozen randen moeten meer dan twee keer de maat uit elkaar liggen. Kies een kleinere maat.",
+  "edge.concaveTooSmall": "De uitsparing is te klein voor deze randen. Kies een grotere maat.",
   "edge.concaveEdgeNotSupported": "Uit een van de gekozen randen kan geen uitsparing worden gesneden, zoals de naad van een cilinder of een rand met een hoek erin. Laat die rand weg.",
   "edge.distance": "Afstand",
   "edge.angle": "Hoek",

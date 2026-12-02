@@ -3,6 +3,7 @@ import {
   createThreadGeometry,
   threadBuildPlan,
   threadChamferLimits,
+  threadClearanceLimit,
   threadCollarDiameterLimits,
   threadFootprintPatch,
   threadHeadChamferLimits,
@@ -144,5 +145,33 @@ describe("a tapped hole (round 15)", () => {
     // The top chamfer the wider one: nothing changes.
     const even: ThreadShapeFields = { ...fields, threadChamfer: 0.9, threadChamferBottom: 0.1 };
     expect(threadNaturalFootprint(threadSettings(even)).width).toBeCloseTo(7.8, 9);
+  });
+
+  // A free size below 2.5 mm is narrower across its flats than its thread plus the full play of 1.5 mm.
+  it("keeps the bore of a small nut inside its flats, whatever play is asked for", () => {
+    for (const head of ["hex", "square", "flange"] as const) {
+      for (const diameter of [1, 1.2, 1.4, 1.6, 1.8, 2.2]) {
+        const fields = { threadRole: "nut", threadHead: head, threadDiameter: diameter, threadClearance: 1.5 } as ThreadShapeFields;
+        const settings = threadSettings(fields);
+        const flats = threadSizeSpec(settings.diameter, settings.pitch).acrossFlats;
+        expect(settings.clearance).toBeCloseTo(flats - diameter - 0.1, 9);
+        expect(threadClearanceLimit(settings)).toBe(settings.clearance);
+        expect(turnedEndFaces(fields)).toBe(0);
+        expect(turnedEndFaces({ ...fields, threadChamfer: 0 })).toBe(0);
+      }
+    }
+    // No size has less room than the play a new nut gets, and from 2.5 mm on, a star knob nut and a hole keep the full play.
+    const limits = new Map<number, number>();
+    for (const size of THREAD_SIZE_GROUPS.flatMap((group) => group.sizes)) {
+      const base = threadSizeSettings(size, "v", null);
+      const nut = threadSettings({ threadRole: "nut", threadDiameter: base.diameter, threadPitch: base.pitch, threadProfile: base.profile });
+      expect(nut.diameter).toBeCloseTo(base.diameter, 9);
+      limits.set(nut.diameter, threadClearanceLimit(nut));
+      expect(threadClearanceLimit(nut)).toBeGreaterThanOrEqual(0.4);
+      if (nut.diameter >= 2.5) expect(threadClearanceLimit(nut)).toBe(1.5);
+    }
+    expect(limits.size).toBeGreaterThan(20);
+    expect(threadSettings({ threadRole: "nut", threadHead: "knob", threadDiameter: 1, threadClearance: 1.5 } as ThreadShapeFields).clearance).toBe(1.5);
+    expect(threadSettings({ threadRole: "bore", threadDiameter: 1, threadClearance: 1.5 } as ThreadShapeFields).clearance).toBe(1.5);
   });
 });

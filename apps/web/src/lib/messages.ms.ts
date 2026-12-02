@@ -5749,6 +5749,7 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "edge.variableOneEdge": "Jejari berubah-ubah hanya berfungsi pada satu tepi pada satu masa. Pilih satu tepi sahaja.",
   "edge.concaveStraightOnly": "Fillet cekung hanya berfungsi pada tepi lurus. Pilih tepi lurus sahaja.",
   "edge.concaveTooLarge": "Korekan tidak muat pada saiz ini: ia mesti lebih kecil daripada lengkungan paling ketat pada tepi melengkung, dan tepi yang dipilih mesti berjarak lebih daripada dua kali saiz. Pilih saiz yang lebih kecil.",
+  "edge.concaveTooSmall": "Korekan terlalu kecil untuk tepi ini. Pilih saiz yang lebih besar.",
   "edge.concaveEdgeNotSupported": "Salah satu tepi yang dipilih tidak boleh dikorek, seperti kelim silinder atau tepi yang ada sudut di dalamnya. Tinggalkan tepi itu.",
   "edge.distance": "Jarak",
   "edge.angle": "Sudut",

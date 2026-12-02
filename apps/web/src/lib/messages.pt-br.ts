@@ -2995,6 +2995,7 @@ export const MESSAGES_PT_BR: Partial<Record<MessageKey, string>> = {
   "edge.variableOneEdge": "Um raio variável funciona em uma aresta por vez. Escolha só uma aresta.",
   "edge.concaveStraightOnly": "O modo côncavo funciona só em arestas retas. Escolha só arestas retas.",
   "edge.concaveTooLarge": "O vazio não cabe neste tamanho: ele precisa ser menor que a curva mais fechada de uma aresta curva, e as arestas escolhidas precisam estar a mais do dobro do tamanho uma da outra. Escolha um tamanho menor.",
+  "edge.concaveTooSmall": "O vazio é pequeno demais para estas arestas. Escolha um tamanho maior.",
   "edge.concaveEdgeNotSupported": "Uma das arestas escolhidas não pode ser escavada, como a costura de um cilindro ou uma aresta com um canto. Deixe essa aresta de fora.",
   "edge.distance": "Distância",
   "edge.angle": "Ângulo",

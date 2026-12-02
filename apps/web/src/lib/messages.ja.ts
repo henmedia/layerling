@@ -5739,6 +5739,7 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "edge.variableOneEdge": "半径を変えるのは、1本のエッジにだけ使えます。エッジを1本だけ選んでください。",
   "edge.concaveStraightOnly": "凹は直線のエッジにだけ使えます。直線のエッジだけを選んでください。",
   "edge.concaveTooLarge": "この大きさではくぼみが収まりません。曲線のエッジのいちばんきつい曲がりより小さく、選んだエッジどうしは大きさの2倍より離れている必要があります。小さい大きさを選んでください。",
+  "edge.concaveTooSmall": "これらのエッジにはくぼみが小さすぎます。大きい大きさを選んでください。",
   "edge.concaveEdgeNotSupported": "選んだエッジの中に、円柱の継ぎ目や途中に角があるエッジなど、くぼみを切り取れないものがあります。そのエッジを外してください。",
   "edge.distance": "距離",
   "edge.angle": "角度",

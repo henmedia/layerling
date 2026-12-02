@@ -6055,6 +6055,7 @@ export const MESSAGES_PL: Partial<Record<MessageKey, string>> = {
   "edge.variableOneEdge": "Zmienny promień działa na jednej krawędzi naraz. Wybierz tylko jedną krawędź.",
   "edge.concaveStraightOnly": "Wklęsłe zaokrąglenie działa tylko na prostych krawędziach. Wybierz tylko proste krawędzie.",
   "edge.concaveTooLarge": "Wgłębienie nie mieści się w tym rozmiarze: musi być mniejsze niż najciaśniejsze wygięcie zakrzywionej krawędzi, a wybrane krawędzie muszą być od siebie dalej niż dwukrotność rozmiaru. Wybierz mniejszy rozmiar.",
+  "edge.concaveTooSmall": "Wgłębienie jest za małe dla tych krawędzi. Wybierz większy rozmiar.",
   "edge.concaveEdgeNotSupported": "Z jednej z wybranych krawędzi nie da się wyciąć wgłębienia, na przykład ze szwu walca lub z krawędzi z narożnikiem. Pomiń tę krawędź.",
   "edge.distance": "Odległość",
   "edge.angle": "Kąt",

@@ -6029,6 +6029,7 @@ export const MESSAGES_FR: Partial<Record<MessageKey, string>> = {
   "edge.variableOneEdge": "Un rayon variable fonctionne sur une arête à la fois. Choisissez une seule arête.",
   "edge.concaveStraightOnly": "Le mode concave ne fonctionne que sur des arêtes droites. Choisissez uniquement des arêtes droites.",
   "edge.concaveTooLarge": "Le creux ne passe pas à cette taille : il doit être plus petit que la courbe la plus serrée d’une arête courbe, et les arêtes choisies doivent être éloignées de plus du double de la taille. Choisissez une taille plus petite.",
+  "edge.concaveTooSmall": "Le creux est trop petit pour ces arêtes. Choisissez une taille plus grande.",
   "edge.concaveEdgeNotSupported": "L’une des arêtes choisies ne peut pas être creusée, comme la couture d’un cylindre ou une arête avec un coin. Laissez cette arête de côté.",
   "edge.distance": "Distance",
   "edge.angle": "Angle",
