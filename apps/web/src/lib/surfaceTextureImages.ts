@@ -8,8 +8,14 @@
 import { SURFACE_IMAGE_OUTLINE_MAX_POINTS, SURFACE_IMAGE_OUTLINE_UNITS } from "@/lib/surfaceImageOutline";
 
 /** The ready images, by the name the settings keep. */
-export const SURFACE_TEXTURE_IMAGE_PRESETS = ["topography", "wood", "woodRift", "guilloche", "terrazzo", "craquelure", "cord", "moire", "mosaic", "folds", "fingerprint", "rosettes"] as const;
+export const SURFACE_TEXTURE_IMAGE_PRESETS = ["topography", "wood", "woodRift", "guilloche", "terrazzo", "craquelure", "cord", "moire", "mosaic", "folds", "fingerprint", "rosettes", "spiral", "dartboard", "circles"] as const;
 export type SurfaceTextureImagePreset = (typeof SURFACE_TEXTURE_IMAGE_PRESETS)[number];
+
+/**
+ * The ready images drawn round the tile's middle (Discussion #2309): on a face seen along the axis their tiles are laid
+ * out from the face's middle, so one sits in the middle of a round top rather than four quarters of them.
+ */
+export const SURFACE_TEXTURE_ROUND_IMAGES: readonly SurfaceTextureImagePreset[] = ["spiral", "dartboard"];
 
 /** A fitting tile width per ready image, mm: wide enough for its lines to print. */
 export const SURFACE_TEXTURE_IMAGE_TILE: Record<SurfaceTextureImagePreset, number> = {
@@ -25,6 +31,9 @@ export const SURFACE_TEXTURE_IMAGE_TILE: Record<SurfaceTextureImagePreset, numbe
   folds: 45,
   fingerprint: 70,
   rosettes: 45,
+  spiral: 60,
+  dartboard: 70,
+  circles: 70,
 };
 
 /** A grey image: values 0 to 255, a row at a time from the top. */
@@ -129,6 +138,13 @@ const wrapDist = (a: number, b: number) => {
   return Math.min(d, 1 - d);
 };
 
+/** The radius of the round images' disc, as a share of the tile (a little inside its border). */
+const DISC_RADIUS = 0.47;
+/** A point's distance from the tile's middle and its turn round it, 0 to 1 counterclockwise from the right. */
+const polar = (u: number, v: number) => ({ r: Math.hypot(u - 0.5, v - 0.5), turn: fract(Math.atan2(v - 0.5, u - 0.5) / TAU) });
+/** 1 on the round images' disc, falling softly to 0 at its border, so the tile's corners stay flat. */
+const disc = (r: number) => 1 - smoothstep(DISC_RADIUS - 0.005, DISC_RADIUS + 0.01, r);
+
 const GENERATORS: Record<SurfaceTextureImagePreset, (u: number, v: number) => number> = {
   topography(u, v) {
     // Contour lines of a landscape: a raised line on every level.
@@ -228,6 +244,76 @@ const GENERATORS: Record<SurfaceTextureImagePreset, (u: number, v: number) => nu
     const circle = 1 - smoothstep(0.01, 0.03, Math.abs(r - 0.42));
     const dot = 1 - smoothstep(0.03, 0.05, r);
     return Math.max(leaves, circle * 0.8, dot);
+  },
+  spiral(u, v) {
+    // A spiral round the tile's middle (Discussion #2309): one raised line winding outwards, the corners flat, so the
+    // tiles join without a seam and a single one, pressed on once, sits round a face's middle.
+    const { r, turn } = polar(u, v);
+    const phase = (r / DISC_RADIUS) * 7 - turn;
+    const line = 1 - smoothstep(0.16, 0.3, wrapDist(phase, 0));
+    return line * disc(r);
+  },
+  dartboard(u, v) {
+    // A dartboard (Discussion #2309): twenty fields at two heights, the treble and double rings the other way round,
+    // the bull raised in the middle and a raised wire between all of them, the corners flat.
+    const { r, turn } = polar(u, v);
+    const R = DISC_RADIUS;
+    // The fields turned half a field, so one stands straight up as on a board.
+    const sector = turn * 20 + 0.5;
+    const odd = Math.floor(sector) % 2 === 1;
+    const inRing = (r > 0.58 * R && r < 0.64 * R) || (r > 0.92 * R && r < R);
+    let field = odd !== inRing ? 0.65 : 0.3;
+    if (r < 0.1 * R) field = 0.65;
+    if (r < 0.04 * R) field = 0.9;
+    // The wires: along the fields' borders outside the bull, and round every ring.
+    const across = r > 0.1 * R && r < R ? wrapDist(sector, 0) * ((TAU * r) / 20) : Infinity;
+    const round = Math.min(...[0.04, 0.1, 0.58, 0.64, 0.92, 1].map((k) => Math.abs(r - k * R)));
+    const wire = 1 - smoothstep(0.003, 0.007, Math.min(across, round));
+    return Math.max(field, wire) * disc(r);
+  },
+  circles(u, v) {
+    // Round abstract shapes laid over each other (Discussion #2309): discs of rings, of a ring of dots, of rays or of a
+    // small spiral, each over the ones before it. They lie on the torus, so the tiles join without a seam.
+    let value = 0;
+    const count = 9;
+    for (let k = 0; k < count; k += 1) {
+      const cx = hash2(k, 1, 211), cy = hash2(k, 2, 211);
+      const R = 0.12 + 0.14 * hash2(k, 3, 211);
+      const dx = fract(u - cx + 0.5) - 0.5, dy = fract(v - cy + 0.5) - 0.5;
+      const r = Math.hypot(dx, dy);
+      if (r > R) continue;
+      const turn = fract(Math.atan2(dy, dx) / TAU);
+      const t = r / R;
+      let fill: number;
+      switch (k % 4) {
+        case 0:
+          // Rings round the middle.
+          fill = 1 - smoothstep(0.2, 0.32, wrapDist(t * 5, 0));
+          break;
+        case 1: {
+          // A ring of dots round a raised middle.
+          const dots = 10;
+          const along = wrapDist(turn * dots, 0) * ((TAU * 0.7) / dots);
+          const dot = 1 - smoothstep(0.1, 0.14, Math.hypot(along, t - 0.7));
+          fill = Math.max(dot, 1 - smoothstep(0.3, 0.36, t));
+          break;
+        }
+        case 2:
+          // Rays from a small middle.
+          fill = Math.max(t > 0.25 ? 1 - smoothstep(0.18, 0.3, wrapDist(turn * 16, 0)) : 0, 1 - smoothstep(0.16, 0.22, t));
+          break;
+        default:
+          // A small spiral.
+          fill = 1 - smoothstep(0.16, 0.3, wrapDist(t * 4 - turn, 0));
+      }
+      // Each shape a little higher than the one under it and edged by a ring, so they stand apart; it covers the ones
+      // under it, its border fading softly into them.
+      const edge = 1 - smoothstep(0.02, 0.05, Math.abs(t - 0.9));
+      const shape = (0.25 + 0.75 * Math.max(fill, edge)) * (0.6 + 0.4 * ((k + 1) / count));
+      const cover = 1 - smoothstep(0.94, 1, t);
+      value = value * (1 - cover) + shape * cover;
+    }
+    return value;
   },
 };
 
