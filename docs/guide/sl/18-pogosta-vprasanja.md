@@ -280,6 +280,12 @@ Skupina, ki ji spremeniš velikost, raztegne vse v sebi, kot bi bilo narisano na
 
 Več: [Spreminjanje velikosti skupine: luknje in majhni deli ostanejo](chapter:telesa-in-luknje#spreminjanje-velikosti-skupine-luknje-in-majhni-deli-ostanejo)
 
+### Zakaj moj valj ostane okrogel, ko vlečem eno stran?
+
+Valj ima en sam premer, zato vsaka ročica spremeni obe strani hkrati, ne glede na to, ali je {{ui:inspector.keepProportions}} vklopljeno. Za oval izberi valj in v njegovih lastnostih klikni {{ui:inspector.makeEllipse}}: postane {{ui:shape.ellipse}}, isto telo, ki mu nato dolžino in širino nastaviš posebej. Valja s posnetjem, zaokrožitvijo ali steno ali zasukanega ali združenega v skupino ni mogoče tako spremeniti; zanje že na začetku vzemi {{ui:shape.ellipse}}.
+
+Več: [Nastavitve oblike](chapter:oblike#nastavitve-oblike)
+
 ### Zakaj združevanje v skupino ne uspe ali zakaj ima rezultat vrzeli?
 
 Bodisi kateri od delov ni zaprt, kar sporočilo imenuje, bodisi se dva dela skoraj srečata, a se v resnici ne dotikata. Razdruži skupino, dele natančno poravnaj ali nekoliko spremeni velikost ali položaj in jih znova združi. Zelo goste mreže nad mejo za rezanje uvoženih mrež se sploh ne spojijo.

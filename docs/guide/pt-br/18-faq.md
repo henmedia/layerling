@@ -280,6 +280,12 @@ Um grupo redimensionado estica tudo o que está dentro dele, como se estivesse d
 
 Saiba mais: [Redimensionando um grupo de união: mantendo furos e peças pequenas](chapter:solids-and-holes#redimensionando-um-grupo-de-uniao-mantendo-furos-e-pecas-pequenas)
 
+### Por que meu cilindro continua redondo quando puxo um lado?
+
+Um cilindro tem um só diâmetro, então cada alça muda os dois lados juntos, com {{ui:inspector.keepProportions}} ligado ou não. Para um oval, selecione o cilindro e clique em {{ui:inspector.makeEllipse}} nas propriedades dele: ele vira uma {{ui:shape.ellipse}}, o mesmo corpo, cujo comprimento e largura você ajusta separadamente. Um cilindro com chanfro, arredondamento ou parede, ou girado ou agrupado, não pode ser mudado assim; nesses casos, use a {{ui:shape.ellipse}} desde o início.
+
+Saiba mais: [As configurações da forma](chapter:shapes#the-shape-s-settings)
+
 ### Por que o agrupamento falha, ou por que o resultado tem frestas?
 
 Ou uma peça não está fechada, e a mensagem diz qual, ou duas peças quase se encontram sem se tocar de verdade. Desagrupe, alinhe as peças com exatidão ou mude um pouco um tamanho ou uma posição, e agrupe de novo. Malhas muito densas acima do limite para cortar malhas importadas não são unidas de forma alguma.

@@ -280,6 +280,12 @@ STL、OBJ 和 3MF 只带来三角形，而边缘工具只能处理最多 4,000 �
 
 更多：[调整分组大小：保持孔和小零件](chapter:solids-and-holes#resizing-a-group-keeping-holes-and-small-parts)
 
+### 为什么拉一侧时圆柱仍然是圆的？
+
+圆柱只有一个直径，所以每个手柄都会同时改变两侧，无论 {{ui:inspector.keepProportions}} 是否开启。要得到椭圆，选中圆柱，在它的属性中点击 {{ui:inspector.makeEllipse}}：它会变成 {{ui:shape.ellipse}}，仍是同一个实体，之后可以分别设置长度和宽度。带倒角、圆角或壁厚的圆柱，以及旋转过或已分组的圆柱，不能这样转换；这些情况请一开始就使用 {{ui:shape.ellipse}}。
+
+更多：[形状的设置](chapter:shapes#the-shape-s-settings)
+
 ### 为什么分组失败？为什么结果有缝隙？
 
 要么某个部件不是封闭的，提示信息会指出它；要么两个部件几乎相接，却没有真正接触。请取消分组，把部件精确对齐，或稍微改动一下尺寸或位置，然后重新分组。超过导入网格切割上限的非常密集的网格根本不会被合并。

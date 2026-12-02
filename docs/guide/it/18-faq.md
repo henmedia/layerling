@@ -280,6 +280,12 @@ Un gruppo che viene ridimensionato allunga tutto quello che contiene, come se fo
 
 Per saperne di più: [Ridimensionare un gruppo: mantenere fori e parti piccole](chapter:solids-and-holes#ridimensionare-un-gruppo-mantenere-fori-e-parti-piccole)
 
+### Perché il mio cilindro resta rotondo quando tiro un lato?
+
+Un cilindro ha un solo diametro, quindi ogni maniglia cambia entrambi i lati insieme, che {{ui:inspector.keepProportions}} sia attivo o no. Per un ovale seleziona il cilindro e fai clic su {{ui:inspector.makeEllipse}} nelle sue proprietà: diventa un'{{ui:shape.ellipse}}, lo stesso corpo, di cui poi imposti lunghezza e larghezza separatamente. Un cilindro con smusso, raccordo o parete, oppure ruotato o raggruppato, non si può cambiare così; in quel caso prendi subito l'{{ui:shape.ellipse}}.
+
+Per saperne di più: [Le impostazioni della forma](chapter:shapes#le-impostazioni-della-forma)
+
 ### Perché il raggruppamento non riesce, o perché il risultato ha delle aperture?
 
 O una parte non è chiusa, e il messaggio dice quale, oppure due parti quasi si incontrano senza toccarsi davvero. Separa il gruppo, allinea le parti con precisione o cambia di poco una dimensione o una posizione, e raggruppa di nuovo. Le mesh molto dense oltre il limite per il taglio delle mesh importate non vengono unite affatto.

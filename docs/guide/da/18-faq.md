@@ -280,6 +280,12 @@ En gruppe, der ændres i størrelse, strækker alt i den, som om det var tegnet 
 
 Mere: [Ændre størrelse på en gruppe: huller og små dele bevares](chapter:solids-and-holes#ndre-st-rrelse-pa-en-gruppe-huller-og-sma-dele-bevares)
 
+### Hvorfor forbliver min cylinder rund, når jeg trækker i én side?
+
+En cylinder har kun én diameter, så hvert håndtag ændrer begge sider på én gang, uanset om {{ui:inspector.keepProportions}} er slået til. Vil du have en oval, så vælg cylinderen og klik på {{ui:inspector.makeEllipse}} i dens egenskaber: den bliver til en {{ui:shape.ellipse}}, det samme legeme, hvis længde og bredde du derefter indstiller hver for sig. En cylinder med affasning, runding eller væg, eller en drejet eller grupperet cylinder, kan ikke ændres sådan; brug {{ui:shape.ellipse}} fra starten i de tilfælde.
+
+Mere: [Formens indstillinger](chapter:shapes#formens-indstillinger)
+
 ### Hvorfor mislykkes gruppering, eller hvorfor har resultatet sprækker?
 
 Enten er en del ikke lukket, og så nævner beskeden den, eller også mødes to dele næsten uden rigtigt at røre hinanden. Opløs gruppen, justér delene præcist, eller ændr en størrelse eller en position en smule, og gruppér igen. Meget tætte mesh over grænsen for at skære i importerede mesh samles slet ikke.

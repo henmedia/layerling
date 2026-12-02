@@ -280,6 +280,12 @@ Un groupe que l'on redimensionne étire tout ce qu'il contient, comme si c'étai
 
 Pour en savoir plus : [Redimensionner un groupe : garder trous et petites pièces](chapter:solids-and-holes#redimensionner-un-groupe-garder-trous-et-petites-pieces)
 
+### Pourquoi mon cylindre reste-t-il rond quand je tire sur un côté ?
+
+Un cylindre n'a qu'un diamètre : chaque poignée change donc les deux côtés à la fois, que {{ui:inspector.keepProportions}} soit activé ou non. Pour un ovale, sélectionnez le cylindre et cliquez sur {{ui:inspector.makeEllipse}} dans ses propriétés : il devient une {{ui:shape.ellipse}}, le même corps, dont vous réglez ensuite la longueur et la largeur séparément. Un cylindre avec un chanfrein, un congé ou une paroi, ou un cylindre tourné ou groupé, ne peut pas être changé ainsi ; prenez alors l'{{ui:shape.ellipse}} dès le départ.
+
+Pour en savoir plus : [Les paramètres de la forme](chapter:shapes#les-parametres-de-la-forme)
+
 ### Pourquoi le groupement échoue-t-il, ou pourquoi le résultat a-t-il des trous ?
 
 Soit une pièce n'est pas fermée, et le message la nomme, soit deux pièces se rejoignent presque sans vraiment se toucher. Dissociez le groupe, alignez exactement les pièces ou changez un peu une taille ou une position, puis groupez de nouveau. Les maillages très denses qui dépassent la limite de découpe des maillages importés ne sont pas réunis du tout.
