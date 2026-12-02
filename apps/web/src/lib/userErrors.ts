@@ -219,6 +219,10 @@ export function looksEnglish(text: string): boolean {
 export function localizedError(raw: string): string {
   const text = String(raw ?? "").trim();
   if (!text) return text;
+  // Already worded as an unknown error: several panels word a message a second time, and the rule for a named OCCT
+  // exception would wrap the sentence round itself again.
+  const unknownPrefix = t("error.unknown", { detail: "" }).trim();
+  if (unknownPrefix && text.startsWith(unknownPrefix)) return text;
   for (const rule of ERROR_RULES) {
     const match = text.match(rule.pattern);
     if (match) return t(rule.key, rule.values?.(match));

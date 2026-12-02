@@ -159,7 +159,10 @@ describe("a raw English text in a language without a word list of its own", () =
       expect(text).toContain(raw);
       expect(text).not.toBe(raw);
     }
+    // Worded twice, as the Hollow, Offset and edge panels do, it is wrapped once.
+    expect(localizedError(localizedError("draftPrism: Standard_DomainError"))).toBe(localizedError("draftPrism: Standard_DomainError"));
     setLanguage("en");
     expect(localizedError("makeCylinder: Standard_ConstructionError")).toBe("Something went wrong: makeCylinder: Standard_ConstructionError");
+    expect(localizedError(localizedError("cut: StdFail_NotDone"))).toBe("Something went wrong: cut: StdFail_NotDone");
   });
 });
