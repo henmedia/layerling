@@ -75,12 +75,19 @@ export function useToolbarCollapse(contentRef: RefObject<HTMLElement | null>, en
       section.querySelector("[data-collapse-trigger]")?.setAttribute("aria-expanded", "true");
       // Near the right edge the tools open towards the left, so none of them lies outside the window.
       const tools = section.querySelector<HTMLElement>(":scope > .toolbar-section-tools:not(.toolbar-collapse-box), :scope > .action-buttons");
-      if (tools && tools.getBoundingClientRect().right > window.innerWidth - 8) section.setAttribute("data-open", "end");
+      if (tools && tools.getBoundingClientRect().right > window.innerWidth - 8) {
+        section.setAttribute("data-open", "end");
+        // Wider than the room left of its group's right edge (a long list of favourites on a narrow window), the box
+        // ran out on the left: it is pushed right as far as the window allows.
+        const left = tools.getBoundingClientRect().left;
+        if (left < 8) tools.style.marginRight = `${Math.round(left - 8)}px`;
+      }
     };
     function close(section: HTMLElement) {
       window.clearTimeout(timers.get(section));
       openedByHover.delete(section);
       section.removeAttribute("data-open");
+      section.querySelector<HTMLElement>(":scope > .toolbar-section-tools:not(.toolbar-collapse-box), :scope > .action-buttons")?.style.removeProperty("margin-right");
       section.querySelector("[data-collapse-trigger]")?.setAttribute("aria-expanded", "false");
     }
 

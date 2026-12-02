@@ -860,6 +860,9 @@ export function SecondaryToolbar({
   const longPressRef = useRef<{ pointerId: number; x: number; y: number; timer: number; held: boolean; moved: boolean; target: HTMLElement } | null>(null);
   /** Set by a long press that opened the menu: the tap that ends it neither clicks the button nor puts the shape in. */
   const longPressFiredRef = useRef(false);
+  // On a touch screen a shape is put in with a tap; draggable, an iPad's long press started its own drag and cancelled the
+  // press that opens the favourites menu (as for the favourites' slots).
+  const [coarsePointer] = useState(() => typeof window !== "undefined" && typeof window.matchMedia === "function" && window.matchMedia("(pointer: coarse)").matches);
   // The order of the groups set in the settings (#1519, #1502): every section carries its place as a CSS order, and the two
   // wrappers of the groups lay their sections out as if they were not there (globals.css), so a group can move anywhere.
   const ribbonOrder = useRibbonOrder();
@@ -975,7 +978,9 @@ export function SecondaryToolbar({
     if (!shapesOpen) return;
     // Pinned open, a click elsewhere is the click that puts the shape, and Esc cancels the placing: neither closes the panel.
     const closeOnPointerDown = (event: PointerEvent) => {
-      if (!shapesPinnedRef.current && !shapesMenuRef.current?.contains(event.target as Node)) setShapesOpen(false);
+      // The favourite "Add shape" toggles the panel itself: closed here, its click would only open it again.
+      const onFavorite = event.target instanceof Element && event.target.closest('[data-favorite-slot="shapes-panel"]');
+      if (!shapesPinnedRef.current && !onFavorite && !shapesMenuRef.current?.contains(event.target as Node)) setShapesOpen(false);
     };
     const closeOnEscape = (event: KeyboardEvent) => {
       // An Esc that takes back what an input method is composing in the shape search is not one for the panel.
@@ -1140,7 +1145,7 @@ export function SecondaryToolbar({
         title={shapeAssetMenuLabel(shape).replace(/\s+/g, " ")}
         aria-label={shapeAssetMenuLabel(shape).replace(/\s+/g, " ")}
         style={{ "--shape-default-color": shapeAssetColor(shape, shapeCustomizations[shape.kind]) } as CSSProperties}
-        draggable={!LIBRARY_TOOL_IDS.has(shape.id)}
+        draggable={!coarsePointer && !LIBRARY_TOOL_IDS.has(shape.id)}
         disabled={LIBRARY_TOOL_IDS.has(shape.id) && !canHolePattern && !threadInsertActive}
         onClick={() => {
           if (suppressNextShapeClickRef.current) {
@@ -1508,7 +1513,7 @@ export function SecondaryToolbar({
   fileFavorite("import", t("editor.import"), ToolbarImportIcon, "import");
   fileFavorite("export", t("editor.export"), ToolbarVectorExportIcon, "export");
   fileFavorite("attachments", attachmentsLabel, ToolbarAttachmentsIcon, "attachments");
-  favoriteSources.set("shapes-panel", { tool: { id: "shapes-panel", label: t("editor.addShape"), icon: ToolbarShapeAddIcon, action: toggleShapesPanel, enabled: true }, group: "shapes" });
+  favoriteSources.set("shapes-panel", { tool: { id: "shapes-panel", label: t("editor.addShape"), icon: ToolbarShapeAddIcon, action: toggleShapesPanel, enabled: true, active: shapesOpen }, group: "shapes" });
   // Named also while the mode or profile hides them, so the settings' list never shows a bare id.
   const favoriteLabels: Record<string, string> = { import: t("editor.import") };
   favoriteSources.forEach(({ tool }, id) => { favoriteLabels[id] = tool.label; });

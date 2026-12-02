@@ -72,6 +72,8 @@ function FavoriteSlots({ items, vertical }: { items: FavoriteItem[]; vertical: b
   };
   const onTouchDown = (event: ReactPointerEvent<HTMLDivElement>, id: string) => {
     if (event.pointerType !== "touch") return;
+    // A move moves the slot in the page, and then the browser often sends no click at all: a new touch starts clean.
+    swallowClickRef.current = false;
     const button = (event.target as Element).closest("button");
     const touch = { pointerId: event.pointerId, id, x: event.clientX, y: event.clientY, timer: 0, lifted: false, button };
     touch.timer = window.setTimeout(() => {
@@ -101,6 +103,8 @@ function FavoriteSlots({ items, vertical }: { items: FavoriteItem[]; vertical: b
     endTouch();
     if (!moved) return;
     swallowClickRef.current = true;
+    // The click of this tap comes at once or not at all; a mouse click later must not be swallowed.
+    window.setTimeout(() => { swallowClickRef.current = false; }, 400);
     const slot = slotAt(event.clientX, event.clientY);
     const target = slot?.dataset.favoriteSlot;
     if (slot && target) moveTo(touch.id, target, event.clientX, event.clientY, slot);

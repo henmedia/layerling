@@ -226,6 +226,10 @@ html[data-theme="dark"] .ribbon-buttons-tools .ribbon-buttons-star:not(.active) 
 .workplane-stage > .camera-controls.measure-bar.favorites-bar > .camera-group.favorites-tools {
   display: grid;
   gap: 0;
+  /* Upright on a low view the bar was taller than the view: pulled up to keep its handle in reach, its foot (dock button
+     and column grip) was cut off below, and it stayed up there when the window grew again. Its buttons scroll instead. */
+  max-height: max(80px, calc(100cqh - 140px));
+  overflow-y: auto;
 }
 
 .camera-controls.favorites-bar .favorite-slot {
@@ -354,6 +358,13 @@ html[data-simple-mode="on"] .favorites-section:not([data-collapsed]) > .toolbar-
   height: auto;
 }
 
+/* The group grows with its rows, so the ribbon does too and the second row does not hang into the view. */
+.ribbon-pinned .favorites-section:not([data-collapsed]),
+html[data-simple-mode="on"] .favorites-section:not([data-collapsed]) {
+  height: auto;
+  min-height: var(--editor-toolbar-tools-height);
+}
+
 /* Moved, the bar is placed from its top: it shrinks on a low window towards that corner, so its foot stays where the
    panel measured it and inside the view. */
 .workplane-stage > .camera-controls.measure-bar.favorites-bar.moved {
@@ -372,7 +383,8 @@ html[data-simple-mode="on"] .favorites-section:not([data-collapsed]) > .toolbar-
 
 @media (pointer: coarse) {
   .favorite-slot,
-  .favorite-slot > button {
+  .favorite-slot > button,
+  .shape-menu-item[data-favorite-id] {
     -webkit-user-drag: none;
   }
 }
@@ -394,7 +406,9 @@ html[data-simple-mode="on"] .favorites-section:not([data-collapsed]) > .toolbar-
 }
 
 /* A long press on a button or a shape opens the favourites menu; the browser's own callout would cover it. */
-.secondary-toolbar [data-favorite-id] {
+.secondary-toolbar [data-favorite-id],
+.layerling-editor .shape-menu-item[data-favorite-id] {
+  /* Pinned, the shape library stands in the view, outside the toolbar. */
   -webkit-touch-callout: none;
 }
 
