@@ -4,6 +4,7 @@ import { normalizeHexColor } from "@/lib/coloredImport";
 import { holdsShapeLock } from "@/lib/shapeLock";
 import { GRIDFINITY_OVERHANG_KEYS, GRIDFINITY_PADDING_KEYS, gridfinityLabelTextPatch, gridfinityListPatch, normalizeGridfinityPuzzleSides, gridfinityOverhangPatch, gridfinityOutlineFit, gridfinityOutlineLimit, gridfinityOutlineNeedsLargePlate, gridfinityOutlineRemovalPatch, gridfinityPaddingPatch, gridfinityPlateSplit, gridfinityPlateToWorld, gridfinityShapePatch, normalizeGridfinityOutline, normalizeGridfinityType, type GridfinityWall } from "@/lib/gridfinityGeometry";
 import { loftShapePatch, type LoftMeasures } from "@/lib/loftGeometry";
+import { pulleySizedPatch } from "@/lib/pulleyGeometry";
 import { resizedShapeSize, shapeLocalOffset } from "@/lib/workplaneShapes";
 import { normalizeThreadProfile, THREAD_SIZES, threadSettings, threadSizeById, threadSizeFor, threadSizeSettings, threadStandardSize } from "@/lib/threadGeometry";
 
@@ -260,4 +261,24 @@ export function mcpGridfinityListParams(params: Record<string, unknown>) {
     if (key in params && typeof params[key] !== "number") lists[key] = list(params[key]);
   }
   return lists;
+}
+
+/**
+ * update_object's width, depth, size or height on a GT2 pulley: as a dragged handle does, they become the teeth that
+ * come nearest that diameter and the belt width that gives that height (pulleySizedPatch). Before, they were dropped
+ * without a word, because the pulley's box follows from its measures. Teeth or a belt width asked for in the same call
+ * win over the size they would change.
+ */
+export function mcpPulleySizePatch(target: WorkplaneShape, patch: Partial<WorkplaneShape>): Partial<WorkplaneShape> {
+  if (target.kind !== "pulley") return {};
+  const { width, depth, height, size: _size, ...rest } = patch;
+  if (width === undefined && depth === undefined && height === undefined) return {};
+  const teethAsked = rest.teeth !== undefined;
+  const beltAsked = rest.pulleyBeltWidth !== undefined;
+  const sized = pulleySizedPatch({ ...target, ...rest } as WorkplaneShape, {
+    width: teethAsked ? undefined : width,
+    depth: teethAsked ? undefined : depth,
+    height: beltAsked ? undefined : height,
+  });
+  return { teeth: sized.teeth, pulleyBeltWidth: sized.pulleyBeltWidth, width: sized.width, depth: sized.depth, height: sized.height, size: sized.size };
 }
