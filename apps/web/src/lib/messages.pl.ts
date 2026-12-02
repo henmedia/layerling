@@ -1038,6 +1038,8 @@ export const MESSAGES_PL: Partial<Record<MessageKey, string>> = {
   "lid.latchBack": "Zamki także z tyłu",
   "lid.leaveOpenings": "Zostaw otwory przelotowe otwarte",
   "lid.leaveOpeningsHint": "Otwór, który przechodzi przez całą bryłę, na przykład rurka pośrodku okrągłego pudełka, zostaje otwarty także w pokrywie. Resztę pokrywa zamyka.",
+  "lid.centreOnPlate": "Przesuń pudełko i pokrywę na środek płyty",
+  "lid.centreOnPlateHint": "Pudełko, pokrywa i ich luźne części przesuwają się razem na środek płyty, na której stoi pudełko, żeby nic nie wystawało. Pokrywa z zawiasem z tyłu lub z przodu jest obrócona tak, by jej zawias był po tej samej stronie co zawias pudełka.",
   "lid.latchWidth": "Szerokość klipsa",
   "lid.latchGrip": "Docisk klipsa",
   "lid.latchInPlace": "Drukuj zaczepy na pokrywce",

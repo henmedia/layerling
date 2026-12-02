@@ -1269,6 +1269,8 @@ export const MESSAGES_CS: Record<MessageKey, string> = {
   "lid.latchBack": "Zámky i vzadu",
   "lid.leaveOpenings": "Průchozí otvory nechat volné",
   "lid.leaveOpeningsHint": "Otvor, který prochází celým tělesem, třeba trubka uprostřed kulaté krabičky, zůstane volný i ve víku. Zbytek víko zavře.",
+  "lid.centreOnPlate": "Posunout krabičku a víko doprostřed podložky",
+  "lid.centreOnPlateHint": "Krabička, víko a jejich volné díly se společně posunou doprostřed podložky, na které krabička stojí, aby nic nepřesahovalo. Víko s pantem vzadu nebo vpředu leží otočené tak, aby byl jeho pant na stejné straně jako pant krabičky.",
   "lid.latchWidth": "Šířka spony",
   "lid.latchGrip": "Stisk spony",
   "lid.latchInPlace": "Tisknout spony na víku",

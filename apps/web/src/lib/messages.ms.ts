@@ -948,6 +948,8 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "lid.latchBack": "Pengancing klip di belakang juga",
   "lid.leaveOpenings": "Kekalkan bukaan tembus",
   "lid.leaveOpeningsHint": "Bukaan yang menembusi badan sepenuhnya, seperti tiub di tengah kotak bulat, turut kekal terbuka pada penutup. Bahagian lain ditutup oleh penutup.",
+  "lid.centreOnPlate": "Alihkan kotak dan penutup ke tengah plat",
+  "lid.centreOnPlateHint": "Kotak, penutup dan bahagian longgarnya beralih bersama ke tengah plat tempat kotak berdiri, supaya tiada yang terkeluar. Penutup dengan engsel di belakang atau di depan dipusingkan supaya engselnya di sisi yang sama dengan engsel kotak.",
   "lid.latchWidth": "Lebar klip",
   "lid.latchGrip": "Cengkaman klip",
   "lid.latchInPlace": "Cetak klip pada penutup",

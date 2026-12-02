@@ -1083,6 +1083,8 @@ export const MESSAGES_EN = {
   "lid.latchBack": "Latches on the back too",
   "lid.leaveOpenings": "Leave through openings open",
   "lid.leaveOpeningsHint": "An opening that goes right through the body, such as a tube in the middle of a round box, stays open in the lid as well. The lid closes the rest.",
+  "lid.centreOnPlate": "Move box and lid to the middle of the plate",
+  "lid.centreOnPlateHint": "Box, lid and their loose parts move together into the middle of the plate the box stands on, so nothing reaches past it. A lid hinged at the back or the front lies turned so its hinge is on the same side as the box's.",
   "lid.latchWidth": "Clip width",
   "lid.latchGrip": "Clip grip",
   "lid.latchInPlace": "Print the clips on the lid",

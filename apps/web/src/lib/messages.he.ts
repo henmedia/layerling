@@ -1051,6 +1051,8 @@ export const MESSAGES_HE: Partial<Record<MessageKey, string>> = {
   "lid.latchBack": "תפסים גם מאחור",
   "lid.leaveOpenings": "להשאיר פתחים עוברים פתוחים",
   "lid.leaveOpeningsHint": "פתח שעובר דרך כל הגוף, כמו צינור באמצע קופסה עגולה, נשאר פתוח גם במכסה. המכסה סוגר את השאר.",
+  "lid.centreOnPlate": "להזיז את הקופסה והמכסה למרכז המשטח",
+  "lid.centreOnPlateHint": "הקופסה, המכסה והחלקים הנפרדים שלהם זזים יחד למרכז המשטח שעליו עומדת הקופסה, כך ששום דבר לא חורג ממנו. מכסה עם ציר מאחור או מלפנים מסובב כך שהציר שלו באותו צד כמו של הקופסה.",
   "lid.latchWidth": "רוחב התפס",
   "lid.latchGrip": "אחיזת התפס",
   "lid.latchInPlace": "להדפיס את התפסים על המכסה",
