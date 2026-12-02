@@ -120,6 +120,23 @@
   },
   {
     "topic": {
+      "de": "Deckel",
+      "en": "Lid"
+    },
+    "title": {
+      "de": "Box und Deckel landen in der Mitte der Platte",
+      "en": "Box and lid land in the middle of the plate"
+    },
+    "body": {
+      "de": "Bisher legte „Deckel machen“ den Deckel neben die Box. Stand die Box nah am Rand, ragte der Deckel über die Platte hinaus.\n\nJetzt rücken Box, Deckel und alle losen Teile wie Scharnierstift und Clips gemeinsam in die Mitte der Platte. Ein Deckel mit Scharnier hinten oder vorn liegt dabei so gedreht, dass sein Scharnier auf derselben Seite ist wie das der Box. Wer die Box lieber stehen lässt, nimmt im Deckel-Fenster das Häkchen „Box und Deckel in die Mitte der Platte rücken“ heraus.",
+      "en": "Make lid used to lay the lid beside the box. With the box near the edge, the lid ended up past the plate.\n\nNow the box, the lid and all the loose parts such as the hinge pin and the clips move together into the middle of the plate. A lid hinged at the back or the front lies turned so its hinge is on the same side as the box's. To leave the box where it is, untick \"Move box and lid to the middle of the plate\" in the Lid panel."
+    },
+    "guide": {
+      "section": "lid"
+    }
+  },
+  {
+    "topic": {
       "de": "Behebungen",
       "en": "Fixes"
     },
