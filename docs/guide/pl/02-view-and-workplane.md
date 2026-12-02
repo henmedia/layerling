@@ -40,7 +40,39 @@ Przeciągnij kostkę, aby obrócić widok, tak samo jak przeciąganiem prawym pr
 
 ### Pasek widoku
 
-Przy lewej krawędzi jest wąski pasek. Od góry:
+Przy lewej krawędzi jest wąski pasek. Wszystkie jego przyciski od góry na jednym obrazku; przycisk nad tabelą drukuje ją na jednej kartce do położenia obok komputera albo zapisuje jako PDF:
+
+{{print-table}}
+
+| | Przycisk | Co robi | Klawisz |
+|---|---|---|---|
+| {{icon:house}} | {{ui:camera.home}} | Cała scena w widoku | [[Home]] |
+| {{icon:crosshair}} | {{ui:camera.focusSelection}} | Przybliża do zaznaczenia; bez zaznaczenia cała scena | [[F]] |
+| {{icon:plus}} | {{ui:camera.zoomIn}} | Przybliża o krok | [[+]] |
+| {{icon:minus}} | {{ui:camera.zoomOut}} | Oddala o krok | [[−]] |
+| {{icon:rotate-3d}} | {{ui:camera.touchRotate}} | Jeden palec obraca widok, także na kształcie (tylko ekrany dotykowe) |  |
+| {{icon:pointer}} | {{ui:camera.touchHandles.all}} | Które uchwyty sięga palec: wszystkie, przesuwanie, rozmiar, obrót albo żadne (tylko ekrany dotykowe) |  |
+| {{icon:cuboid}} | {{ui:camera.orthographic}} | Płaski widok bez perspektywy albo z powrotem | [[O]] |
+| {{icon:picture-in-picture-2}} | {{ui:camera.secondView}} | Drugi widok we własnym oknie |  |
+| {{icon:ViewScrollbarsIcon}} | {{ui:camera.showScrollbars}} | Paski przewijania, które przesuwają widok |  |
+| {{icon:GridEyeIcon}} | {{ui:camera.hideWorkplane}} | Ukrywa płytę z siatką, by spojrzeć od spodu |  |
+| {{icon:sliders-vertical}} | {{ui:detail.title}} | Ile rysuje się wokół modelu: notatki, wymiary, siatka i więcej | [[V]] przytrzymany pokazuje wszystko |
+| {{icon:panels-top-left}} | {{ui:camera.placeWorkplane}} | Kładzie płaszczyznę roboczą na ścianie | [[W]] |
+| {{icon:square-dashed-mouse-pointer}} | {{ui:camera.sketchFromFace}} | Szkic z obrysu klikniętej ściany |  |
+| {{icon:scan}} | {{ui:camera.sketchFromOutline}} | Szkic z obrysu zaznaczenia |  |
+| {{icon:scan-eye}} | {{ui:camera.lookOntoWorkplane}} | Obraca widok prosto na płaszczyznę roboczą | [[P]] |
+| {{icon:eye}} | {{ui:camera.hideFaceWorkplane}} | Ukrywa płaszczyznę roboczą na ścianie (tylko gdy na niej leży) |  |
+| {{icon:arrow-down-to-line}} | {{ui:camera.resetWorkplane}} | Odkłada płaszczyznę roboczą z powrotem na płytę (tylko gdy leży na ścianie) | [[Alt]]+[[W]] |
+| {{icon:slice}} | {{ui:camera.sectionView}} | Rozcina widok, by zajrzeć do środka |  |
+| {{icon:ruler-dimension-line}} | {{ui:camera.tapeTools}} | Mierzy między punktami i krawędziami |  |
+| {{icon:FramingSquareIcon}} | {{ui:camera.cornerRulerTool}} | Przykłada kątownik z podziałką do narożnika |  |
+| {{icon:ProtractorIcon}} | {{ui:camera.protractor}} | Mierzy kąt między punktami lub ścianami |  |
+| {{icon:ToolbarNoteIcon}} | {{ui:editor.tool.note}} | Umieszcza notatkę w projekcie | [[N]] |
+| {{icon:eye}} | {{ui:visibility.notes}} | Pokazuje lub ukrywa notatki i punkty odniesienia | [[Shift]]+[[N]] |
+
+Niektóre przyciski są tylko tam, gdzie działają: dwa dla palców na ekranie dotykowym, drugi widok na komputerze, a oko i strzałka płaszczyzny roboczej, gdy leży ona na ścianie. Gdy {{ui:workspace.measureBar}} jest włączone, miarka, kątownik, kątomierz i przekrój stoją we własnym pasku.
+
+Dokładniej:
 
 - {{ui:camera.home}} pokazuje z powrotem całą scenę. Klawisz to [[Home]], a gdy nic nie jest zaznaczone, robi to też [[F]].
 - {{ui:camera.focusSelection}} przybliża do zaznaczenia ([[Shift]]+[[F]]). Gdy nic nie jest zaznaczone, mieści w widoku całą scenę, tak jak [[F]].

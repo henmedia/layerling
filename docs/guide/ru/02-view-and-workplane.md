@@ -37,7 +37,39 @@ summary: Как перемещаться по сцене, смотреть пр�
 
 ### Панель вида
 
-У левого края расположена узкая панель. Сверху вниз:
+У левого края есть узкая панель. Все её кнопки сверху вниз одним взглядом; кнопка над таблицей печатает её на одном листе, чтобы держать рядом с компьютером, или сохраняет как PDF:
+
+{{print-table}}
+
+| | Кнопка | Что делает | Клавиша |
+|---|---|---|---|
+| {{icon:house}} | {{ui:camera.home}} | Вся сцена в виде | [[Home]] |
+| {{icon:crosshair}} | {{ui:camera.focusSelection}} | Приближает к выделению; без выделения — вся сцена | [[F]] |
+| {{icon:plus}} | {{ui:camera.zoomIn}} | Приближает на шаг | [[+]] |
+| {{icon:minus}} | {{ui:camera.zoomOut}} | Отдаляет на шаг | [[−]] |
+| {{icon:rotate-3d}} | {{ui:camera.touchRotate}} | Один палец вращает вид, и на фигуре тоже (только сенсорные экраны) |  |
+| {{icon:pointer}} | {{ui:camera.touchHandles.all}} | Какие ручки доступны пальцу: все, перемещение, размер, поворот или никакие (только сенсорные экраны) |  |
+| {{icon:cuboid}} | {{ui:camera.orthographic}} | Плоский вид без перспективы, или обратно | [[O]] |
+| {{icon:picture-in-picture-2}} | {{ui:camera.secondView}} | Второй вид в отдельном окне |  |
+| {{icon:ViewScrollbarsIcon}} | {{ui:camera.showScrollbars}} | Полосы прокрутки, сдвигающие вид |  |
+| {{icon:GridEyeIcon}} | {{ui:camera.hideWorkplane}} | Скрывает пластину с сеткой, чтобы посмотреть снизу |  |
+| {{icon:sliders-vertical}} | {{ui:detail.title}} | Сколько рисуется вокруг модели: заметки, размеры, сетка и прочее | [[V]] удерживая — показать всё |
+| {{icon:panels-top-left}} | {{ui:camera.placeWorkplane}} | Кладёт рабочую плоскость на грань | [[W]] |
+| {{icon:square-dashed-mouse-pointer}} | {{ui:camera.sketchFromFace}} | Эскиз по контуру грани, по которой вы щёлкнете |  |
+| {{icon:scan}} | {{ui:camera.sketchFromOutline}} | Эскиз по контуру выделения |  |
+| {{icon:scan-eye}} | {{ui:camera.lookOntoWorkplane}} | Поворачивает вид прямо на рабочую плоскость | [[P]] |
+| {{icon:eye}} | {{ui:camera.hideFaceWorkplane}} | Скрывает рабочую плоскость на грани (только пока она на грани) |  |
+| {{icon:arrow-down-to-line}} | {{ui:camera.resetWorkplane}} | Возвращает рабочую плоскость на базовую пластину (только пока она на грани) | [[Alt]]+[[W]] |
+| {{icon:slice}} | {{ui:camera.sectionView}} | Разрезает вид, чтобы заглянуть внутрь |  |
+| {{icon:ruler-dimension-line}} | {{ui:camera.tapeTools}} | Измеряет между точками и рёбрами |  |
+| {{icon:FramingSquareIcon}} | {{ui:camera.cornerRulerTool}} | Прикладывает угольник со шкалой к углу |  |
+| {{icon:ProtractorIcon}} | {{ui:camera.protractor}} | Измеряет угол между точками или гранями |  |
+| {{icon:ToolbarNoteIcon}} | {{ui:editor.tool.note}} | Ставит заметку на проект | [[N]] |
+| {{icon:eye}} | {{ui:visibility.notes}} | Показывает или скрывает заметки и опорные точки | [[Shift]]+[[N]] |
+
+Некоторые кнопки видны только там, где ими можно пользоваться: две для пальцев на сенсорном экране, второй вид на компьютере, а глаз и стрелка рабочей плоскости — пока она лежит на грани. При включённом {{ui:workspace.measureBar}} рулетка, угольник, транспортир и разрез стоят на отдельной панели.
+
+Подробнее:
 
 - {{ui:camera.home}} снова вписывает всю сцену в вид. Клавиша [[Home]]; [[F]] делает то же, если ничего не выделено.
 - {{ui:camera.focusSelection}} приближает к выделению ([[F]] или [[Shift]]+[[F]]).

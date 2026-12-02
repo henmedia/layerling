@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { toCreasedNormals } from "@/lib/creasedNormals";
 import type { ManifoldToplevel } from "manifold-3d";
 import { loadedManifoldRuntime, requestManifoldRuntime } from "@/lib/manifoldHandle";
+import { weldFlatScaled } from "@/lib/gridWeld";
 import { segmentSegmentDistance } from "@/lib/holePattern";
 import { findSketchOutlineIntersection } from "@/lib/sketchProfileValidation";
 import type { GridfinityCompartmentLabel, GridfinityCompartmentSplit, GridfinityLabelCorner, GridfinityOpening, GridfinityOutlinePoint, GridfinityType, SketchProfile, WorkplaneShape } from "@/types/layerling";
@@ -1240,7 +1241,10 @@ function gridfinityPlanOf(shape: GridfinityShapeFields) {
   const puzzle = gridfinityPuzzleSides(shape);
   const puzzleFit = gridfinityPuzzleFit(shape);
   const puzzleReach = gridfinityPuzzleReach(shape);
-  const box = { width: Math.round((size.width + puzzleReach.left + puzzleReach.right) * 100) / 100, depth: Math.round((size.depth + puzzleReach.back + puzzleReach.front) * 100) / 100 };
+  // To 0.01 mm where the puzzle reaches past a side, as the shape's box is kept; a tray's or an outline
+  // plate's free size stays as it is (Discussion #2232).
+  const span = (length: number, before: number, after: number) => (before + after > 0 ? Math.round((length + before + after) * 100) / 100 : length);
+  const box = { width: span(size.width, puzzleReach.left, puzzleReach.right), depth: span(size.depth, puzzleReach.back, puzzleReach.front) };
   const offset = { x: (puzzleReach.left - puzzleReach.right) / 2, z: (puzzleReach.back - puzzleReach.front) / 2 };
   return { type, count, lip, magnets, halfGrid: pitch !== GRIDFINITY_GRID, largePlate: type === "baseplate" && shape.gridfinityLargePlate === true, swallowtail, pockets, clipNotches, clips, halfCells, puzzle, puzzleFit, box, offset, pitch, size, cells, outline, magnetHoles, top, base, dividerTop, dividerHeightTop, floor, floorRounding, open, switched, notches, openingCorner, openingCornerSize, padding, growth, centre, cornerRadius, wallRadius, lipChamfer: filled ? 0 : lipChamfer, wallThickness, innerRadius, solid, filled, reach: gridfinityOpenReach(wallThickness) };
 }
@@ -4668,18 +4672,26 @@ function gridfinityInnerLabelledTriangles(runtime: ManifoldToplevel, shape: Grid
 
 /** Triangles welded into an indexed mesh as a Manifold (meshDataToManifoldMesh would close an import cycle here). */
 export function manifoldOfTriangles(runtime: ManifoldToplevel, triangles: Vec3[][]) {
-  const ids = new Map<string, number>();
-  const vertices: number[] = [];
-  const triVerts: number[] = [];
-  triangles.forEach((triangle) => triangle.forEach((v) => {
-    const key = v.map((n) => Math.round(n * 1e5)).join(",");
-    if (!ids.has(key)) {
-      ids.set(key, ids.size);
-      vertices.push(...v);
+  // Numbered on a grid of 1/100000 mm without a text per corner; the numbers are the same.
+  const positions = new Float64Array(triangles.length * 9);
+  let k = 0;
+  for (let t = 0; t < triangles.length; t += 1) {
+    for (let c = 0; c < 3; c += 1) {
+      const v = triangles[t][c];
+      positions[k++] = v[0];
+      positions[k++] = v[1];
+      positions[k++] = v[2];
     }
-    triVerts.push(ids.get(key)!);
-  }));
-  const mesh = new runtime.Mesh({ numProp: 3, vertProperties: new Float32Array(vertices), triVerts: new Uint32Array(triVerts) });
+  }
+  const { ids, first } = weldFlatScaled(positions, 1e5);
+  const vertProperties = new Float32Array(first.length * 3);
+  for (let n = 0; n < first.length; n += 1) {
+    const i = first[n] * 3;
+    vertProperties[n * 3] = positions[i];
+    vertProperties[n * 3 + 1] = positions[i + 1];
+    vertProperties[n * 3 + 2] = positions[i + 2];
+  }
+  const mesh = new runtime.Mesh({ numProp: 3, vertProperties, triVerts: new Uint32Array(ids) });
   mesh.merge();
   return new runtime.Manifold(mesh);
 }

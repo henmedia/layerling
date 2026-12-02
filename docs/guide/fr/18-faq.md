@@ -34,7 +34,7 @@ Pour en savoir plus : [Sauvegarde et transmission](chapter:files-and-saving#back
 
 ### Comment emmener un design sur un autre ordinateur ou dans un autre navigateur ?
 
-Enregistrez-le comme fichier .lyl depuis la fenêtre d'export, puis ouvrez ce fichier sur l'autre ordinateur depuis la page d'accueil. Pour tous les designs à la fois, utilisez {{ui:dashboard.backupAll}} ici et {{ui:dashboard.restoreBackup}} là-bas ; les designs déjà présents ne sont pas ajoutés deux fois.
+Enregistrez-le comme fichier .lyl depuis la fenêtre d'export, puis ouvrez ce fichier sur l'autre ordinateur depuis la page d'accueil. Pour tous les designs à la fois, utilisez {{ui:dashboard.backupAll}} ici et {{ui:dashboard.restoreBackup}} là-bas ; les designs déjà présents ne sont pas ajoutés deux fois. Si la sauvegarde a une version plus récente d'un projet déjà présent, la question vous est posée : {{ui:backupDiffers.replace}} ou {{ui:backupDiffers.copy}}. Deux ordinateurs restent ainsi identiques : {{ui:dashboard.backupAll}} sur l'un, {{ui:dashboard.restoreBackup}} sur l'autre.
 
 Pour en savoir plus : [Sauvegarde et transmission](chapter:files-and-saving#sauvegarde-et-transmission)
 
@@ -232,11 +232,19 @@ Un SVG arrive sous forme de corps d'esquisse, haut de 4 mm, et ses points peuven
 
 Pour en savoir plus : [Importation](chapter:files-and-saving#importation)
 
+### Comment obtenir le contour ou la silhouette d’un SVG en plusieurs couleurs ?
+
+Un SVG en plusieurs couleurs arrive en un corps par couleur, son remplissage ne peut donc pas être réglé pour tous à la fois. Sélectionnez toutes ses parties et cliquez sur {{ui:camera.sketchFromOutline}} dans la barre de vue : leur contour commun vu du dessus devient une nouvelle esquisse, et {{ui:sketch.finishSketch}} en fait un corps. Dans ses propriétés, {{ui:prop.sketchSilhouette}} laisse les trous de côté et {{ui:prop.sketchFill}} {{ui:prop.sketchFill.outside}} en fait une ligne extérieure. Les parties en couleur restent telles quelles.
+
+Pour en savoir plus : [Importation](chapter:files-and-saving#importation)
+
 ## Congés et chanfreins
 
 ### Pourquoi un congé ne peut-il pas être appliqué ?
 
 Le plus souvent, il est trop grand pour cet endroit : il déborderait sur les faces voisines, ou l'arête se courbe plus serré que le rayon. Un ou deux millimètres de moins suffisent souvent, et dans les angles aigus un congé a besoin de plus de place que son rayon ne le laisse penser. Si les arêtes ne peuvent pas être arrondies ensemble, prenez-en moins à la fois ; l'arête qui gêne est dessinée en rouge. {{ui:edge.findLargest}} cherche la taille à votre place.
+
+Pour les arêtes extérieures, il existe aussi un détour : créez une forme simple de même contour et de mêmes dimensions, par exemple une boîte ou une capsule, chanfreinez-la ou arrondissez-la, placez-la exactement sur votre pièce, sélectionnez les deux et cliquez sur {{ui:editor.tool.intersect}}. Il ne reste que ce que les deux ont en commun, et votre pièce reçoit ainsi les mêmes arêtes. De cette façon, on ne peut qu’enlever de la matière.
 
 Pour en savoir plus : [Chanfreinage et congés des bords](chapter:edges-and-hollowing#chanfreinage-et-conges-des-bords)
 
@@ -318,8 +326,10 @@ Pour en savoir plus : [Exportation](chapter:files-and-saving#exportation)
 
 ### Comment mes couleurs arrivent-elles dans le slicer ?
 
-Exportez en 3MF. Chaque corps garde sa couleur, et un corps peint en plusieurs couleurs porte la peinture sur ses faces. À l'ouverture, Bambu Studio et OrcaSlicer demandent comment faire correspondre les couleurs à vos filaments. La fenêtre d'export liste les couleurs sous {{ui:export.colors.title}}, numérotées dans l'ordre où le trancheur en fait les filaments 1, 2, 3 … : si des couleurs sortent inversées à l'impression, vérifiez quel filament chaque numéro a reçu. Deux couleurs presque identiques donnent quand même deux filaments ; {{ui:export.colors.merge}} les réunit en une seule.
+Exportez en 3MF. Chaque corps garde sa couleur, et un corps peint en plusieurs couleurs porte la peinture sur ses faces. À l'ouverture, Bambu Studio et OrcaSlicer demandent comment faire correspondre les couleurs à vos filaments. Dans un fichier de plus d'une couleur, chaque face est aussi peinte avec le filament de sa couleur, si bien qu'OrcaSlicer et les trancheurs qui en dérivent reprennent eux aussi les couleurs. La fenêtre d'export liste les couleurs sous {{ui:export.colors.title}}, numérotées dans l'ordre où le trancheur en fait les filaments 1, 2, 3 … : si des couleurs sortent inversées à l'impression, vérifiez quel filament chaque numéro a reçu. Deux couleurs presque identiques donnent quand même deux filaments ; {{ui:export.colors.merge}} les réunit en une seule.
 Deux autres couleurs quelconques se réunissent sous {{ui:export.colors.combine}} : choisis la couleur qui disparaît et celle qu'elle devient. Ainsi disparaît aussi une couleur repeinte presque partout dont les derniers restes faisaient encore un filament à part.
+
+Si votre trancheur, par exemple Creality Print, ne reprend pas les couleurs de corps séparés, sélectionnez toutes les pièces, cliquez sur {{ui:editor.tool.group}}, activez {{ui:inspector.multicolor}} ([[Shift+M]]) et exportez de nouveau en 3MF.
 
 Pour en savoir plus : [Peindre en plusieurs couleurs](chapter:shapes#peindre-en-plusieurs-couleurs)
 
@@ -334,6 +344,12 @@ Pour en savoir plus : [Le jeu de votre imprimante : le test d'ajustement](chapte
 La pièce dépasse du bord du plateau ou est plus haute que ce que peut construire l'imprimante choisie. Ce n'est qu'une indication, que l'on peut fermer. Choisissez votre imprimante dans les paramètres, ou découpez une pièce trop grande avec {{ui:editor.tool.split}}.
 
 Pour en savoir plus : [Quand quelque chose ne va pas](chapter:printing#quand-quelque-chose-ne-va-pas)
+
+### Pourquoi les trous sur le côté d'une pièce s'affaissent-ils en haut ?
+
+Un trou couché doit être ponté en haut, et le filament s'y affaisse. Un trou avec une pointe en haut l'évite, car chaque couche repose sur celle du dessous. Pour un seul trou, ajoutez la forme {{ui:shape.teardrop}}, faites-en un trou et groupez-la avec la pièce. Pour beaucoup de trous, ouvrez {{ui:holePattern.title}} et choisissez {{ui:holePattern.form.teardrop}} sous {{ui:holePattern.form}}.
+
+En savoir plus : [Goutte d'eau](chapter:threads-and-mechanics#goutte-d-eau)
 
 ## À propos de layerling
 

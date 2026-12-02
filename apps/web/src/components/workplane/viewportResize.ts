@@ -8,7 +8,7 @@ import { gridfinityFootprintPatch, normalizeGridfinityOutline, normalizeGridfini
 import { pulleyFootprint, pulleyFromSize, pulleySizedPatch } from "@/lib/pulleyGeometry";
 import { type SelectionFrame } from "@/lib/liftGeometry";
 import { edgeSnapGuide, snapResizeEdge, type EdgeSnapTarget, type MoveWallSnap, type ObjectSnapGuide, type SnapBox } from "@/lib/objectSnap";
-import { scaledHorizontalShapePatch, worldBoxOfShapes } from "@/lib/scaleByPercent";
+import { footprintFollowerPatch, scaledHorizontalShapePatch, worldBoxOfShapes } from "@/lib/scaleByPercent";
 import { POSITION_TYPED_LIMIT } from "@/lib/workplaneSettings";
 import { heightPatchKeepingBase, shapeIsTurned } from "@/lib/rotationPivot";
 import { cleanNearZero, proportionalResizeScale, resizedImportedMeshPositions, resizedShapeSize, shapeDepth, shapeHasTaper, shapeWidth } from "@/lib/workplaneShapes";
@@ -57,6 +57,8 @@ export type TransformDragState = {
   startClientY: number;
   scalePlaneY: number;
   scalePlane?: THREE.Plane;
+  /** Set when the drag runs on a plane facing the camera (#2301): the footprint's plane its points are laid onto. */
+  scaleFootPlane?: THREE.Plane;
   scaleSigns?: ResizeSigns;
   scaleAnchorPoint?: THREE.Vector3;
   scaleStartPoint?: THREE.Vector3;
@@ -67,8 +69,12 @@ export type TransformDragState = {
   liftStartValue?: number;
   /** A lift or slide arrow along the shape's own axes (J held, or the setting): whole grid steps from the start. */
   alongShape?: boolean;
-  /** Alt was held when a lift began: the shapes stand in for a copy that is made on release (#865). */
-  duplicate?: { standIns: THREE.Object3D[] };
+  /**
+   * Alt was held when a lift or slide arrow began: the shapes stand in for a copy that is made on release (#865).
+   * `last` is where the move last put the first shape; the copy goes by it, not by the editor's shapes, which may
+   * not have taken that move yet (#2302).
+   */
+  duplicate?: { standIns: THREE.Object3D[]; last?: { x: number; z: number; elevation: number } };
   /**
    * An X or Y arrow on the flat workplane (Discussion #1434): the footprints and walls it snaps to, as a drag does;
    * guideY: where its lines are drawn.
@@ -171,6 +177,8 @@ export function resizedShapePatchFromFrame(shape: WorkplaneShape, center: THREE.
     width,
     depth,
     size: resizedShapeSize(width, depth),
+    // A cone's top radius, a pyramid's top face and a lean stretch with the footprint, as with scale by percent.
+    ...footprintFollowerPatch(shape, width / Math.max(MIN_SHAPE_SIZE, shapeWidth(shape)), depth / Math.max(MIN_SHAPE_SIZE, shapeDepth(shape))),
   };
   if (shape.kind === "cone") {
     patch.baseRadius = width / 2;

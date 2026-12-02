@@ -17,6 +17,7 @@ import "./sketchLock.css";
 import "./dashboardSelect.css";
 import "./focusMode.css";
 import "./fileBackups.css";
+import "./drawingDimensions.css";
 import { DiagnoseStrip } from "@/components/DiagnoseStrip";
 import { HtmlSettingsRestore } from "@/components/HtmlSettingsRestore";
 import { PointerKind } from "@/components/PointerKind";

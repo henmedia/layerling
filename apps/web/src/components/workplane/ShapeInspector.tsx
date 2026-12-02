@@ -13,6 +13,7 @@ import { useInspectorCard } from "@/lib/inspectorCards";
 import { BOX_WALLS_PLAN_MIN_LENGTH, BoxWallsPlan, type BoxWallsPick } from "@/components/workplane/BoxWallsPlan";
 import { FlipHorizontal2, FlipVertical2, Amphora, Boxes, BrickWall, Droplets, Layers2, Soup, Lamp, Lightbulb, Sprout, Scissors, AlignCenter, Cone, Check, ChevronDown, ChevronRight, ChevronUp, Cylinder, Download, Eraser, Eye, EyeOff, FolderOpen, Grid3x3, ImageUp, Lasso, Layers, Link2, Lock, Minus, Move3d, MousePointerClick, Pencil, Plus, RefreshCw, RotateCcw, Rotate3d, Ruler, Shield, ShieldCheck, Shrink, SlidersHorizontal, Spline, Split, Tags, Trash2, TrendingDown, Unlock, Waves, X } from "lucide-react";
 import { holdsShapeLock } from "@/lib/shapeLock";
+import { selectionSizeFields, selectionTakesSizes } from "@/lib/selectionSizes";
 import { createPortal } from "react-dom";
 import { boltPinDiameter, boltSplitFits } from "@/lib/boltSplit";
 import { Fragment, createContext, useCallback, useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent, type Dispatch, type ReactNode, type SetStateAction } from "react";
@@ -215,6 +216,7 @@ import { fromPrinterPlay, printerPlayShapeRows, withPrinterPlay } from "@/lib/pr
 import { usePrinterPlay } from "@/lib/usePrinterPlay";
 import { MAX_SCREW_HOLE_ANGLE, MIN_SCREW_HOLE_ANGLE, maxScrewHoleChamfer, maxScrewHoleRecess, normalizeScrewHoleAngle, normalizeScrewHoleChamfer, normalizeScrewHoleHeadDepth, normalizeScrewHoleRecess, normalizeScrewHoleShaft, screwHoleHeightForLengthBelowHead, screwHoleLengthBelowHead, screwHoleSlotMeasures } from "@/lib/screwHoleGeometry";
 import { DEFAULT_DRILL_POINT_ANGLE, DRILL_POINT_ANGLES, MAX_DRILL_POINT_ANGLE, MIN_DRILL_POINT_ANGLE, normalizeDrillPointAngle, shapeDrillPointLength, shapeTakesDrillPoint } from "@/lib/drillPoint";
+import { DEFAULT_CORNER_RELIEF, MAX_CORNER_RELIEF, MIN_CORNER_RELIEF, normalizeCornerRelief, shapeTakesCornerRelief } from "@/lib/cornerRelief";
 import { MAX_TEARDROP_TIP_ANGLE, MIN_TEARDROP_TIP_ANGLE, normalizeTeardropTipAngle, teardropHeightForTipAngle, teardropTipAngle } from "@/lib/teardropGeometry";
 import { coveLand, coveMaxLand, coveMinRadius, coveRadius, normalizeCoveLand, normalizeCoveRadius } from "@/lib/coveGeometry";
 import { MAX_WEDGE_ANGLE, MIN_WEDGE_ANGLE, wedgeAngle, wedgeHeightForAngle } from "@/lib/wedgeAngle";
@@ -435,7 +437,7 @@ import { useMovablePanel, type MovablePanelOptions } from "@/lib/useMovablePanel
 import { meshAabb } from "@/lib/editorMeshCore";
 import { undersideOffset } from "@/lib/positionUnderside";
 import { plateOffsetOfShape, plateOffsetZOfShape } from "@/lib/buildPlates";
-import { isNonSolidShape, normalizeGroupResize, resizedShapeSize, shapeDepth, shapeHasTaper, shapeLocalOffset, shapeOverallFootprintDimensions, shapeSupportsTaper, shapeTaperDimensions, shapeWidth } from "@/lib/workplaneShapes";
+import { isNonSolidShape, normalizeGroupResize, resizedShapeSize, shapeDepth, shapeHasTaper, shapeLocalOffset, shapeOverallFootprintDimensions, shapeSupportsTaper, shapeTaperDimensions, shapeWidth, shapeWithParametricSource } from "@/lib/workplaneShapes";
 import { shapeBeforeEdgeTreatments, tubeBeforeEdgeTreatments } from "@/lib/edgeTreatmentHistory";
 import { edgeHistoryLabel } from "./EdgeModifierPanel";
 import { MAX_SKETCH_REVOLVE_TURNS, normalizeSketchRevolveSettings } from "@/lib/sketchRevolve";
@@ -919,6 +921,38 @@ function roundSideProperties(
  * or one of one's own. Offered while the shape is a hole that can take one (drillPoint.ts); the hint says where the
  * depth ends and how far the tip reaches past it.
  */
+/**
+ * Corner relief (Discussion #2296): a box set as a hole may get a small round hole on each corner, so a part with
+ * sharp corners fits although the nozzle rounds the hole's corners. The switch says what it is for; the diameter
+ * stays as set when the box is resized.
+ */
+function cornerReliefProperties(shape: WorkplaneShape, onUpdate: ShapeInspectorUpdate): ShapePropertyConfig[] {
+  if (!shapeTakesCornerRelief(shape)) return [];
+  const diameter = normalizeCornerRelief(shape.cornerRelief);
+  const toggle: ShapePropertyConfig = {
+    type: "toggle",
+    id: "cornerRelief",
+    label: t("prop.cornerRelief"),
+    value: diameter !== undefined,
+    hint: t("prop.cornerReliefHint"),
+    onChange: (on) => onUpdate({ cornerRelief: on ? DEFAULT_CORNER_RELIEF : undefined }),
+  };
+  if (diameter === undefined) return [toggle];
+  return [
+    toggle,
+    {
+      id: "cornerReliefDiameter",
+      label: t("prop.cornerReliefDiameter"),
+      value: diameter,
+      min: MIN_CORNER_RELIEF,
+      max: MAX_CORNER_RELIEF,
+      step: 0.05,
+      hint: t("prop.cornerReliefDiameterHint"),
+      onChange: (value) => onUpdate({ cornerRelief: normalizeCornerRelief(value) ?? DEFAULT_CORNER_RELIEF }),
+    },
+  ];
+}
+
 function drillPointProperties(shape: WorkplaneShape, onUpdate: ShapeInspectorUpdate): ShapePropertyConfig[] {
   if (!shapeTakesDrillPoint(shape)) return [];
   const angle = normalizeDrillPointAngle(shape.drillPointAngle);
@@ -1112,6 +1146,8 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
       { id: "length", label: t("prop.length"), value: depth, min: MIN_SHAPE_SIZE, max: 160, onChange: setDepth },
       { id: "width", label: t("prop.width"), value: width, min: MIN_SHAPE_SIZE, max: 160, onChange: setWidth },
       { id: "height", label: t("prop.height"), value: shape.height, min: MIN_SHAPE_SIZE, max: 160, onChange: setHeight },
+      // Set as a hole, its corners may get room for a part with sharp corners (Discussion #2296).
+      ...cornerReliefProperties(shape, onUpdate),
     ];
   }
 
@@ -2217,8 +2253,10 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
       if (!plan.outline) properties.push({ type: "toggle", id: "gridfinitySwallowtail", label: t("prop.gridfinitySwallowtail"), value: plan.swallowtail, onChange: (value) => apply({ swallowtail: value }) });
       // Corner pockets only (Discussion #1859): pockets only under the first and last cell of each side; the plate's size stays.
       if (plan.swallowtail) properties.push({ type: "toggle", id: "gridfinitySwallowtailCorners", label: t("prop.gridfinitySwallowtailCorners"), value: shape.gridfinitySwallowtailCorners === true, hint: t("gridfinity.swallowtailCornersHint"), onChange: (value) => onUpdate({ gridfinitySwallowtailCorners: value }) });
-      // Clip notches for ostat's wall clips: not on an outline plate either. The plate's box stays as it is.
-      if (!plan.outline) properties.push({ type: "toggle", id: "gridfinityClipNotches", label: t("prop.gridfinityClipNotches"), value: plan.clipNotches, onChange: (value) => onUpdate({ gridfinityClipNotches: value }) });
+      // Clip notches for ostat's wall clips: not on an outline plate either. The plate's box stays as it is. Padding on every
+      // side, as after filling a drawer, leaves no side for a notch (#2294), which is said right under the switch.
+      const unnotched = plan.clipNotches && plan.clips.length === 0;
+      if (!plan.outline) properties.push({ type: "toggle", id: "gridfinityClipNotches", label: t("prop.gridfinityClipNotches"), value: plan.clipNotches, ...(unnotched ? { hint: t("gridfinity.clipNotchesNone", { button: t("inspector.gridfinityPaddingToLeft") }) } : {}), onChange: (value) => onUpdate({ gridfinityClipNotches: value }) });
       // GridFlock's puzzle (yawkat/GridFlock, MIT): Split to fit joins the pieces by it; a piece has it on its cut sides, and
       // its box takes the tabs in (gridfinityPuzzlePatch). The fit runs from loose, 0, to tight, 1.
       // The box grows or shrinks with the tabs' reach; its middle moves with it, so the cells stay put and pieces do not overlap.
@@ -2230,10 +2268,11 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
       if (!plan.outline) properties.push({ type: "toggle", id: "gridfinityPuzzle", label: t("prop.gridfinityPuzzle"), value: shape.gridfinityPuzzle === true, onChange: (value) => puzzle({ gridfinityPuzzle: value }) });
       if (!plan.outline && shape.gridfinityPuzzle === true) properties.push({ id: "gridfinityPuzzleFit", label: t("prop.gridfinityPuzzleFit"), value: gridfinityPuzzleFit(shape), min: 0, max: 1, step: 0.1, hint: t("gridfinity.puzzleFitHint"), onChange: (value) => puzzle({ gridfinityPuzzleFit: Math.round(clamp(value, 0, 1) * 100) / 100 }) });
       // Add clips lays the clips out in front of the plate at once, one to start with, and the count lays them out anew; switched off, they go.
+      // A plate with padding on every side has no notches, so there is nothing for clips to join: they are not offered, but can be taken away.
       const onGridfinityClips = view.gridfinityClips;
       if (plan.clipNotches && onGridfinityClips) {
         const clips = gridfinityClipCount(shape);
-        properties.push({ type: "toggle", id: "gridfinityClips", label: t("inspector.gridfinityClips"), value: clips > 0, onChange: (value) => onGridfinityClips(value ? DEFAULT_GRIDFINITY_CLIP_COUNT : 0) });
+        properties.push({ type: "toggle", id: "gridfinityClips", label: t("inspector.gridfinityClips"), value: clips > 0, disabled: clips === 0 && unnotched, onChange: (value) => onGridfinityClips(value ? DEFAULT_GRIDFINITY_CLIP_COUNT : 0) });
         if (clips > 0) properties.push({ id: "gridfinityClipCount", label: t("prop.gridfinityClipCount"), value: clips, min: 1, max: MAX_GRIDFINITY_CLIP_COUNT, step: 1, hint: t("gridfinity.clipCountHint"), onChange: (value) => onGridfinityClips(Math.round(clamp(value, 1, MAX_GRIDFINITY_CLIP_COUNT))) });
       }
       // The keys' clearance (#1061): only for the keys Add keys lays out next; the plate stays as it is.
@@ -4902,7 +4941,7 @@ if (box.boxPart !== "insert") properties.push({ id: "boxWall", label: t("prop.bo
       if (involute) return setInvoluteSize(gearModuleOf({ ...shape, width: value, depth: value }));
       const toothSize = normalizeGearToothSize(shape.toothSize, value, depth);
       const toothWidth = normalizeGearToothWidth(shape.toothWidth, value, depth, shape.teeth);
-      const centerHoleSize = normalizeGearCenterHoleSize(shape.centerHoleSize, value, depth, toothSize);
+      const centerHoleSize = normalizeGearCenterHoleSize(shape.centerHoleSize, value, depth, toothSize, shape);
       onUpdate({ width: value, size: resizedShapeSize(value, depth), toothSize, toothWidth, centerHoleSize }, { resizeAxis: "width" });
     };
     const setGearDepth = (value: number) => {
@@ -4914,7 +4953,7 @@ if (box.boxPart !== "insert") properties.push({ id: "boxWall", label: t("prop.bo
       if (involute) return setInvoluteSize(gearModuleOf({ ...shape, width: value, depth: value }));
       const toothSize = normalizeGearToothSize(shape.toothSize, width, value);
       const toothWidth = normalizeGearToothWidth(shape.toothWidth, width, value, shape.teeth);
-      const centerHoleSize = normalizeGearCenterHoleSize(shape.centerHoleSize, width, value, toothSize);
+      const centerHoleSize = normalizeGearCenterHoleSize(shape.centerHoleSize, width, value, toothSize, shape);
       onUpdate({ depth: value, size: resizedShapeSize(width, value), toothSize, toothWidth, centerHoleSize }, { resizeAxis: "depth" });
     };
     const toothPitch = gearToothPitch(width, depth, teeth);
@@ -4954,10 +4993,10 @@ if (box.boxPart !== "insert") properties.push({ id: "boxWall", label: t("prop.bo
               width: next.width,
               depth: next.depth,
               size: Math.max(next.width, next.depth),
-              centerHoleSize: normalizeGearCenterHoleSize(shape.centerHoleSize, next.width, next.depth, shape.toothSize, { teeth, gearProfile: value }),
+              centerHoleSize: normalizeGearCenterHoleSize(shape.centerHoleSize, next.width, next.depth, shape.toothSize, { ...shape, teeth, gearProfile: value }),
             });
           } else {
-            onUpdate({ gearProfile: "simple", centerHoleSize: normalizeGearCenterHoleSize(shape.centerHoleSize, width, depth, toothSize) });
+            onUpdate({ gearProfile: "simple", centerHoleSize: normalizeGearCenterHoleSize(shape.centerHoleSize, width, depth, toothSize, { ...shape, gearProfile: "simple" }) });
           }
         },
       },
@@ -5029,7 +5068,7 @@ if (box.boxPart !== "insert") properties.push({ id: "boxWall", label: t("prop.bo
         step: 0.1,
         onChange: (nextToothSize) => onUpdate({
           toothSize: nextToothSize,
-          centerHoleSize: normalizeGearCenterHoleSize(shape.centerHoleSize, width, depth, nextToothSize),
+          centerHoleSize: normalizeGearCenterHoleSize(shape.centerHoleSize, width, depth, nextToothSize, shape),
         }),
       },
       {
@@ -6583,7 +6622,11 @@ export function ShapeInspector({
                   // The module stays across the types (#201): a ring gear adds its rim round the same
                   // teeth, a rack lays them out straight with a 3 mm bar, a gear is module x (teeth + 2) again.
                   const profile = gearToothProfile({ gearType: nextType, gearProfile: shape.gearProfile });
-                  if (!gearUsesModule(profile)) return onUpdate({ gearType: nextType });
+                  // A bevel gear is smaller at its top and takes a smaller centre hole: one set larger comes down to that.
+                  const bevelHole = (nextWidth: number, nextDepth: number): Partial<WorkplaneShape> => nextType === "bevel" && shape.centerHoleSize !== undefined
+                    ? { centerHoleSize: normalizeGearCenterHoleSize(shape.centerHoleSize, nextWidth, nextDepth, shape.toothSize, { ...shape, gearType: nextType, gearProfile: profile }) }
+                    : {};
+                  if (!gearUsesModule(profile)) return onUpdate({ gearType: nextType, ...bevelHole(shape.width ?? shape.size, shape.depth ?? shape.width ?? shape.size) });
                   const module = gearModuleOf(shape);
                   const rim = normalizeGearRim(shape.gearRim ?? DEFAULT_GEAR_RIM);
                   const next = gearSizeForModule(module, { ...shape, gearType: nextType, gearProfile: profile, gearRim: rim, depth: nextType === "rack" ? rackToothHeight(module, profile) + DEFAULT_GEAR_RIM : shape.depth }, shape.teeth);
@@ -6596,6 +6639,7 @@ export function ShapeInspector({
                     width: next.width,
                     depth: next.depth,
                     size: Math.max(next.width, next.depth),
+                    ...bevelHole(next.width, next.depth),
                   });
                 }}
               />
@@ -10977,7 +11021,14 @@ function RangeProperty({
   onFormula,
   onInteractionActiveChange,
   primary = false,
-}: RangePropertyConfig & { primary?: boolean; workspace: WorkplaneWorkspaceSettings; disabled?: boolean; onReset?: () => void; onDefault?: () => void; formula?: string; onFormula?: (text: string | null | undefined) => void; onInteractionActiveChange?: (active: boolean) => void }) {
+  mixed = false,
+  onPercent,
+}: RangePropertyConfig & { primary?: boolean; workspace: WorkplaneWorkspaceSettings; disabled?: boolean; onReset?: () => void; onDefault?: () => void; formula?: string; onFormula?: (text: string | null | undefined) => void; onInteractionActiveChange?: (active: boolean) => void;
+  /** Several parts with different values (#2293): the field stays empty, and only a value typed or set by the slider changes them. */
+  mixed?: boolean;
+  /** With several parts, "120%" gives each its own share instead of the shown value's. */
+  onPercent?: (percent: number) => void;
+}) {
   const holdInteraction = useInteractionHold(onInteractionActiveChange);
   const snapStepMm = useContext(SliderSnapContext);
   const draggingSliderRef = useRef(false);
@@ -11022,7 +11073,7 @@ function RangeProperty({
   // The calculation the field was last set from comes back when it is entered (#180), as long as
   // the value still equals it; a value changed by a handle or the slider shows the number again.
   const shownFormula = formulaMatchesValue(formula, controlValue) ? formula : undefined;
-  const openingDraft = () => shownFormula ?? formatShown(controlValue);
+  const openingDraft = () => (mixed ? "" : shownFormula ?? formatShown(controlValue));
   const openedWithRef = useRef<string | null>(null);
   const commitDraft = () => {
     // Leaving the field untouched keeps the exact value, not its rounded reading - and its formula.
@@ -11031,9 +11082,22 @@ function RangeProperty({
       holdInteraction(false);
       return;
     }
+    if (onPercent && draft.trim().endsWith("%") && RELATIVE_SIZE_PROPERTY_IDS.has(id)) {
+      const percent = parseMeasurementInput(draft.trim().slice(0, -1).trim());
+      if (Number.isFinite(percent) && percent > 0) onPercent(percent);
+      setEditing(false);
+      holdInteraction(false);
+      return;
+    }
     const next = RELATIVE_SIZE_PROPERTY_IDS.has(id)
       ? resolveMeasurementInput(draft, controlValue)
       : parseMeasurementInput(draft);
+    // With different values, something that is no number changes nothing: the shown one is only the first part's.
+    if (mixed && !Number.isFinite(next)) {
+      setEditing(false);
+      holdInteraction(false);
+      return;
+    }
     const finiteNext = Number.isFinite(next) ? acrossGap(next, controlValue) : controlValue;
     const nextModelValue = toModelValue(finiteNext);
     // The formula rides along with the value it set, in the same change; a plain number clears it.
@@ -11063,7 +11127,7 @@ function RangeProperty({
   // with the same keys as the wheel. A drag that moved does not then put the cursor into the field, as a click on the name does.
   const scrubRef = useRef<{ x: number; start: number; moved: boolean } | null>(null);
   const scrubbedRef = useRef(false);
-  const scrubbable = !disabled && !editing;
+  const scrubbable = !disabled && !editing && !mixed;
   const endScrub = (event: ReactPointerEvent<HTMLSpanElement>) => {
     const scrub = scrubRef.current;
     if (!scrub) return;
@@ -11078,6 +11142,8 @@ function RangeProperty({
   const stepFieldValue = (direction: 1 | -1, modifiers: { shift: boolean; ctrl: boolean; alt: boolean }) => {
     const base = wheelBaseStep(controlMin, controlMax, controlStep, unit === "in");
     const parsed = parseMeasurementInput(draft);
+    // A step needs a number to start from; an empty field of different values has none.
+    if (mixed && !Number.isFinite(parsed)) return;
     const current = Number.isFinite(parsed) ? parsed : controlValue;
     const shiftStep = isLength && snapStepMm > 0 ? millimetersToDisplay(snapStepMm, workspace) : undefined;
     const shown = setSteppedValue(wheelNextValue(current, direction, base, modifiers, shiftStep), current);
@@ -11193,7 +11259,8 @@ function RangeProperty({
             id={numberInputId}
             ref={numberInputRef}
             type="text"
-            value={editing ? draft : formatShown(controlValue)}
+            value={editing ? draft : mixed ? "" : formatShown(controlValue)}
+            placeholder={mixed ? t("inspector.selectionMixedColors") : undefined}
             disabled={disabled}
             // The decimal pad of an iPhone or iPad has no minus key (#686): a field that takes negative values asks for the keyboard with signs.
             inputMode={unit === "in" || freePosition || controlMin < 0 ? "text" : "decimal"}
@@ -11994,11 +12061,79 @@ function GearTypeSelector({ value, disabled, onChange }: { value: GearType; disa
  * body, the handles and Scale by percent. One locked part holds the whole selection: the
  * panel then only offers unlocking.
  */
+export type SelectionPartChange = { id: string; patch: Partial<WorkplaneShape>; options?: ShapeInspectorUpdateOptions };
+
+/** The sizes of several parts of one kind (#2293): a value goes to every one of them, each staying where it stands. */
+function SelectionSizesCard({
+  shapes,
+  workspace,
+  disabled,
+  onResizeParts,
+  onInteractionActiveChange,
+}: {
+  shapes: readonly WorkplaneShape[];
+  workspace: WorkplaneWorkspaceSettings;
+  disabled: boolean;
+  onResizeParts: (changes: readonly SelectionPartChange[]) => void;
+  onInteractionActiveChange?: (active: boolean) => void;
+}) {
+  useLanguage();
+  if (!selectionTakesSizes(shapes)) return null;
+  const changes: SelectionPartChange[] = [];
+  const fields = selectionSizeFields(shapes.map((shape) => getShapeProperties(
+    shapeWithParametricSource(shape),
+    (patch, options) => changes.push({ id: shape.id, patch, options }),
+    workspace,
+  )));
+  if (!fields.length) return null;
+  // Each part's field reports into `changes`; what has come together goes to the editor as one change.
+  const send = (apply: () => void) => {
+    changes.length = 0;
+    apply();
+    if (changes.length) onResizeParts(changes.splice(0));
+  };
+  return (
+    <div className="property-card selection-sizes" data-help-section-all="selectionProperties">
+      <div className="property-list cylinder-wrap-body">
+        {fields.map((field) => (field.type === "select" ? (
+          <SelectProperty
+            key={field.id}
+            type="select"
+            label={field.label}
+            value={field.mixed ? "" : field.value}
+            options={field.mixed ? [{ value: "", label: t("inspector.selectionMixedColors") }, ...field.options] : field.options}
+            disabled={disabled}
+            onChange={(value) => { if (value) send(() => field.apply(value)); }}
+          />
+        ) : (
+          <RangeProperty
+            key={field.id}
+            id={field.id}
+            label={field.label}
+            value={field.value}
+            mixed={field.mixed}
+            min={field.min}
+            max={field.max}
+            step={field.step}
+            workspace={workspace}
+            disabled={disabled}
+            onInteractionActiveChange={onInteractionActiveChange}
+            onChange={(value) => send(() => field.apply(value))}
+            onPercent={(percent) => send(() => field.applyPercent(percent))}
+          />
+        )))}
+        <p className="cylinder-wrap-hint">{t("inspector.selectionSizesHint", { count: shapes.length })}</p>
+      </div>
+    </div>
+  );
+}
+
 export function SelectionInspector({
   shapes,
   onSetHole,
   onSetColor,
   onUpdateShapes,
+  onResizeParts,
   onFitGridfinityOutline,
   onMakeBoxPocket,
   onToggleLocked,
@@ -12018,6 +12153,8 @@ export function SelectionInspector({
   onSetColor: (color: string) => void;
   /** Changes to several of the selected parts in one step: "Fit module" for two gears (#645). */
   onUpdateShapes?: (changes: readonly { id: string; patch: Partial<WorkplaneShape> }[], message?: string) => void;
+  /** A size set for all selected parts of one kind (#2293): what each part's own field would change, in one step. */
+  onResizeParts?: (changes: readonly SelectionPartChange[]) => void;
   /** A baseplate and one other shape selected: fit the plate into what the other stands on (#1061). */
   onFitGridfinityOutline?: (plateId: string, sourceId: string) => Promise<void> | void;
   /** A box from the box generator and one other part: a pocket in the box shaped as the part is seen from above. */
@@ -12191,6 +12328,11 @@ export function SelectionInspector({
             onToggleKeep={toggleKeptColor}
           />
         </div>
+      ) : null}
+      {onResizeParts ? (
+        <SliderSnapContext.Provider value={snapGridStep(snap)}>
+          <SelectionSizesCard shapes={shapes} workspace={workspace} disabled={anyLocked || shapes.some(holdsShapeLock)} onResizeParts={onResizeParts} onInteractionActiveChange={onInteractionActiveChange} />
+        </SliderSnapContext.Provider>
       ) : null}
       {gearPair ? (
         <p className="selection-gear-pair" role="status">

@@ -13,6 +13,10 @@ Dopóki nic nie jest zgrupowane, z otworem nic się nie dzieje. Po prostu leży 
 
 ![Walec jest otworem. Wystaje nad górną ścianę sześcianu, żeby przeciąć go na wylot.](shot:hole-before)
 
+### Miejsce na ostre narożniki w otworze prostopadłościennym
+
+Drukarka nie wydrukuje ostrego wewnętrznego narożnika prostokątnego otworu: dysza jest okrągła, więc każdy narożnik wychodzi lekko zaokrąglony, a część o ostrych narożnikach, np. kwadratowy kołek lub wkładka, nie wchodzi. Ustaw {{ui:shape.box}} jako otwór i włącz {{ui:prop.cornerRelief}}: na każdym narożniku pojawi się mały okrągły otwór, który daje miejsce narożnikom części. {{ui:prop.cornerReliefDiameter}} zaczyna się od 0,5 mm, co pasuje do dyszy 0,4 mm; przyjmij mniej więcej rozmiar dyszy plus 0,1 mm. Średnica nie zmienia się przy zmianie rozmiaru prostopadłościanu, a otwór jest dokładną bryłą. Pełny prostopadłościan zachowuje ostre narożniki.
+
 ## Grupowanie
 
 Zaznacz bryły i otwory, a potem kliknij {{ui:editor.tool.group}} ([[Ctrl]]+[[G]]). Teraz otwory usuwają materiał z brył, których dotykają. Zostaje jeden nowy kształt.
@@ -109,6 +113,7 @@ Uwaga: zaokrąglenia i fazki nałożone na **całą** grupę przepadają przy od
 - {{ui:split.position}}: miejsce, w którym przecina płaszczyzna, ustawiane suwakiem albo wpisywane. Zaczyna na środku. Możesz też przeciągnąć grot strzałki na płaszczyźnie, a płaszczyzna przesuwa się wzdłuż strzałki co 0,1 mm.
 - {{ui:split.pickFace}}, przycisk pod położeniem, kładzie płaszczyznę na ścianie: kliknij go, potem kliknij ścianę. Orientacja, oba obroty i położenie ustawiają się odpowiednio. Podczas wybierania niebieska płaszczyzna pod wskaźnikiem pokazuje, którą ścianę weźmie. Działa też ściana bryły, która nie jest zaznaczona, żeby wyrównać do niej cięcie, ale płaszczyzna zostaje w obrębie zaznaczenia. [[Esc]] przerywa wybieranie i zostawia płaszczyznę tam, gdzie była.
 - Po {{ui:split.pickFace}} pod przyciskiem pojawia się pole {{ui:split.fromFace}} z 0: mówi, jak daleko płaszczyzna jest od wybranej ściany. Wpisz -25, a płaszczyzna przesunie się 25 mm pod ścianę, 10 – 10 mm nad nią, więc cięcie w stałej odległości od ściany nie wymaga liczenia. Położenie płaszczyzny powyżej nadal pokazuje prawdziwą wysokość. Pole znika, gdy tylko płaszczyzna dostanie inny kierunek lub obrót.
+- Gdy przeciągasz strzałkę płaszczyzny, etykieta obok wskaźnika pokazuje, o ile ją przesunąłeś od chwili chwycenia, na przykład +12,50 mm; w stronę przeciwną do strzałki liczba ma minus. W trybie {{ui:split.modeStretch}} działa to tak samo, a po puszczeniu etykieta znika.
 - Dwa suwaki obrotu poniżej obracają płaszczyznę wokół pozostałych dwóch osi, do 180° w każdą stronę, do cięcia pod kątem. Można je łączyć.
 
 {{ui:split.apply}} albo [[Enter]] wykonuje cięcie, [[Esc]] anuluje (podczas wybierania ściany pierwsze [[Esc]] tylko przerywa wybieranie). Każdy obiekt, który przecina płaszczyzna, staje się dwiema zamkniętymi bryłami, nazwanymi według swojej strony, na przykład „Prostopadłościan (Z+)” i „Prostopadłościan (Z-)”. Obiekty, których nie przecina, zostają bez zmian. Otwór staje się dwoma otworami, a wydrążona bryła zachowuje swoją wnękę. Obie połowy zostają tam, gdzie były. Do druku połóż każdą na ścianie cięcia przez {{ui:editor.tool.layFlat}}.
@@ -133,6 +138,7 @@ Uwaga: zaokrąglenia i fazki nałożone na **całą** grupę przepadają przy od
 - {{ui:split.dovetailWidth}} to szerokość listwy tam, gdzie wychodzi z powierzchni cięcia, na początek 6 mm.
 - {{ui:split.dovetailDepth}} mówi, jak daleko wystaje z powierzchni cięcia w drugą połówkę, na początek 4 mm. Rowek jest o 0,3 mm głębszy, żeby połówki całkiem się zamknęły.
 - {{ui:split.dovetailAngle}} mówi, jak bardzo każdy bok odchyla się na zewnątrz od prostopadłej do powierzchni cięcia, od 5° do 30°, na początek 15°. Im większy, tym szersza góra listwy i tym mocniej trzyma.
+- {{ui:split.dovetailChamfers}}, na początku włączone, daje końcom wpustu i wlotowi rowka małą fazę, aby trafiały na siebie przy wsuwaniu połówek. Wyłącz je dla złącza, które kończy się na równo, jak jaskółczy ogon w drewnie albo wycięty frezarką CNC lub przecinarką plazmową; pojedyncze krawędzie możesz potem nadal sfazować narzędziem fazowania.
 - {{ui:split.dovetailAutoTurn}}, na początku włączone, prowadzi listwy w górę stojącej powierzchni cięcia, w razie potrzeby mniejsze, więc drukują się bez podpór (w poprzek stojącej powierzchni wystawałyby na bok); na leżącej powierzchni cięcia kładzie je wzdłuż, gdzie się mieszczą, a w poprzek, gdzie nie, jak na wąskiej powierzchni. Po wyłączeniu decyduje {{ui:split.dovetailTurn}}: 0 kładzie je wzdłuż, 90 w poprzek, a kąt pośredni obraca je o tyle.
 - Na cienkiej płycie, od 3 mm, listwy biegną w poprzek powierzchni cięcia, od jednej strony płyty do drugiej, w ustawionym rozmiarze: połówki wsuwa się wtedy od góry, jak puzzle.
 - Gdy {{ui:split.connectorCount}} wynosi 0, listwa za szeroka lub za głęboka dla powierzchni cięcia jest zmniejszana, aż się zmieści, najwyżej do 3 mm szerokości i 1,5 mm głębokości. Panel podaje wtedy, jaki rozmiar dostała.

@@ -42,6 +42,7 @@ import { shapeDrillPointAngle, shapeDrillPointLength } from "@/lib/drillPoint";
 import { createPrismGeometry } from "@/lib/prismGeometry";
 import { createHoneycombGeometry } from "@/lib/honeycombGeometry";
 import { createRoundedBoxGeometry } from "@/lib/roundedBoxGeometry";
+import { createCornerReliefBoxGeometry, shapeCornerReliefDiameter } from "@/lib/cornerRelief";
 import { createBentTubeGeometry, createBentTubeSegmentGeometry } from "@/lib/bentTubeGeometry";
 import { createThreadGeometry } from "@/lib/threadGeometry";
 import { createSpringGeometry } from "@/lib/springGeometry";
@@ -748,6 +749,9 @@ export function shapeGeometrySignature(shape: WorkplaneShape): string {
   // (taperGeometryForShape), so then the size is part of the geometry too.
   const size = deform ? [shapeWidth(shape), shapeDepth(shape), shape.height] : undefined;
   if (shape.kind === "box" && !(shape.radius && shape.radius > 0)) {
+    // Corner relief (Discussion #2296) is built at its size: the circles keep their diameter when the box is resized.
+    const relief = shapeCornerReliefDiameter(shape);
+    if (relief > 0) return JSON.stringify({ kind: "box", relief, size: [shapeWidth(shape), shapeDepth(shape), shape.height] });
     return JSON.stringify({ kind: "box", taper, deform, size });
   }
   if (shape.kind === "cylinder" || shape.kind === "ellipse") {
@@ -1319,7 +1323,7 @@ export function syncShapeObjectDimensions(object: THREE.Group, shape: WorkplaneS
       shape.height / Math.max(0.001, shape.importedMesh.baseHeight),
       depth / Math.max(0.001, shape.importedMesh.baseDepth),
     );
-  } else if (shape.kind === "box" && !(shape.radius && shape.radius > 0)) {
+  } else if (shape.kind === "box" && !(shape.radius && shape.radius > 0) && shapeCornerReliefDiameter(shape) === 0) {
     scale = new THREE.Vector3(width, shape.height, depth);
   } else if ((shape.kind === "cylinder" && shapeDrillPointLength(shape) === 0) || shape.kind === "ellipse" || (shape.kind === "polygon" && !((shape.cornerFillet ?? 0) > 0))) {
     // A drilled hole is no unit body (Discussion #621): it was built at its size and is built again when that changes.
@@ -2293,22 +2297,28 @@ export function createShapeObject(
   }
 
   switch (shape.kind) {
-    case "box":
+    case "box": {
+      // A box hole with corner relief (Discussion #2296) is built at its size, like the old rounded box.
+      const relief = shapeCornerReliefDiameter(shape);
+      const sized = Boolean(shape.radius && shape.radius > 0) || relief > 0;
       addMesh(
         group,
         sharedShapeGeometry(
           geometryCacheKey,
           () => shape.radius && shape.radius > 0
             ? new RoundedBoxGeometry(width, height, depth, Math.max(1, shape.steps ?? 10), shape.radius)
-            : new THREE.BoxGeometry(1, 1, 1),
+            : relief > 0
+              ? createCornerReliefBoxGeometry(width, height, depth, relief)
+              : new THREE.BoxGeometry(1, 1, 1),
         ),
         shape.imagePlate && !shape.hole ? createImagePlateMaterials(shape, material, onTextureReady) : material,
         shape,
         undefined,
         undefined,
-        shape.radius && shape.radius > 0 ? undefined : new THREE.Vector3(width, height, depth),
+        sized ? undefined : new THREE.Vector3(width, height, depth),
       );
       break;
+    }
     case "ruler":
       addMesh(
         group,

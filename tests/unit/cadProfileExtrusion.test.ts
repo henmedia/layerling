@@ -118,6 +118,19 @@ describe("exact profiles for catalog shapes", () => {
     });
   });
 
+  // An inner size that puts the valleys on the line between two tips: nothing to round there. The arc was drawn
+  // around the valley itself and stood its whole radius out of the star (5 mm past the tips of a star of 40).
+  it("leaves a star's valley that lies on the line between two tips unrounded, as the display does", () => {
+    [3, 5, 6, 12].forEach((starPoints) => {
+      [0, 2].forEach((starOuterFillet) => {
+        const options = { width: 40, depth: 40, starPoints, starInnerSize: 40 * Math.cos(Math.PI / starPoints), starOuterFillet, starInnerFillet: 5 };
+        const loops = starProfileLoops(options.width, options.depth, options);
+        expect(loops[0].segments.filter((segment) => segment.kind === "arc")).toHaveLength(starOuterFillet > 0 ? starPoints : 0);
+        expectMatchesMesh(loops, createStarGeometry({ height: 10, starQuality: 48, ...options }), 10, 0.001);
+      });
+    });
+  });
+
   it("builds slots with true half circles, lying or standing, and a round one as a circle", () => {
     [[40, 20], [20, 40], [50, 12], [20, 20]].forEach(([width, depth]) => {
       const loops = slotProfileLoops(width, depth);
@@ -183,6 +196,22 @@ describe("exact profiles for catalog shapes", () => {
       });
       // A 1 mm sliver drawn at quality 16 loses almost 6 % of its area to the display's chords.
       expectMatchesMesh(loops, createCrescentGeometry({ ...options, height: 10 }), 10, options.crescentThickness === 1 ? 0.07 : 0.03);
+    });
+  });
+
+  // 1 mm wide or narrower, the crescent's smallest thickness of 1 mm was all of its width or more: the inner
+  // circle had no radius (NaN in the outline) or the outline was refused for an invalid arc.
+  it("builds a crescent 1 mm wide or narrower", () => {
+    [1, 0.8, 0.3].forEach((width) => {
+      [0, 0.5].forEach((crescentTipFillet) => {
+        const options = { crescentThickness: 14, crescentTipFillet, crescentQuality: 64 };
+        const { loops } = crescentProfile(width, 1, options);
+        expect(JSON.stringify(loops)).not.toContain("null");
+        const [minX, , maxX] = profileLoopBounds(loops[0]);
+        expect(maxX - minX).toBeGreaterThan(width * 0.95);
+        expect(maxX - minX).toBeLessThanOrEqual(width + 1e-9);
+        expectMatchesMesh(loops, createCrescentGeometry({ ...options, width, depth: 1, height: 10 }), 10, 0.03);
+      });
     });
   });
 
@@ -409,9 +438,15 @@ describe("which shapes get an exact profile", () => {
       expect(top.segments[index].x).toBeCloseTo(segment.x * BEVEL_GEAR_TOP_SCALE, 12);
       expect(top.segments[index].z).toBeCloseTo(segment.z * BEVEL_GEAR_TOP_SCALE, 12);
     });
-    // The bore keeps its size; one too wide for the smaller top stays on the mesh.
+    // The bore keeps its size up the gear.
     expect(part!.topLoops![1]).toEqual(part!.loops[1]);
-    expect(cadModifierProfileForShape(shape("gear", { gearType: "bevel", width: 30, depth: 30, height: 6, teeth: 12, centerHoleSize: 18 }))).toBeNull();
+    // One set too wide for the smaller top comes down to what fits inside the foot of the teeth there, and is built exactly.
+    const wide = cadModifierProfileForShape(shape("gear", { gearType: "bevel", width: 30, depth: 30, height: 6, teeth: 12, centerHoleSize: 18 }));
+    expect(wide?.kind).toBe("loft");
+    const boreRadius = Math.max(...wide!.loops[1].segments.map((segment) => Math.hypot(segment.x, segment.z)));
+    const topFoot = Math.min(...wide!.topLoops![0].segments.map((segment) => Math.hypot(segment.x, segment.z)));
+    expect(boreRadius).toBeLessThan(topFoot);
+    expect(boreRadius).toBeGreaterThan(topFoot * 0.9);
   });
 
   it("gives a helical gear its turning ring, stretched by what the turning ring spans, and keeps an oval one on its mesh", () => {

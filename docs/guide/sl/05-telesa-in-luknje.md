@@ -13,6 +13,10 @@ Dokler ni nič združeno v skupino, se z luknjo ne zgodi nič. Samo leži tam in
 
 ![Valj je luknja. Gleda iz kocke navzgor, da jo povsem prereže.](shot:hole-before)
 
+### Prostor za ostre vogale v luknji iz kvadra
+
+Tiskalnik ne more natisniti ostrega notranjega vogala pravokotne luknje: šoba je okrogla, zato vsak vogal pride nekoliko zaobljen, in del z ostrimi vogali, na primer kvadraten čep ali vložek, ne gre noter. Nastavi {{ui:shape.box}} kot luknjo in vklopi {{ui:prop.cornerRelief}}: na vsakem vogalu je potem majhna okrogla luknja, ki da vogalom dela prostor. {{ui:prop.cornerReliefDiameter}} se začne pri 0,5 mm, kar ustreza šobi 0,4 mm; vzemi približno velikost šobe plus 0,1 mm. Premer ostane enak, ko spremeniš velikost kvadra, luknja pa je natančno telo. Poln kvader obdrži ostre vogale.
+
 ## Združevanje v skupino
 
 Označi telo in luknje ter klikni {{ui:editor.tool.group}} ([[Ctrl]]+[[G]]). Zdaj luknje odvzamejo material telesom, ki se jih dotikajo. Ostane ena sama nova oblika.
@@ -109,6 +113,7 @@ Opomba: posnetja in zaokrožitve, ki si jih položil na **celotno** skupino, se 
 - {{ui:split.position}}: kje gre ravnina skozi, z drsnikom ali kot številka. Začne se na sredini. Lahko tudi povlečeš puščično konico na ravnini; ravnina se potem premika po korakih po 0,1 mm vzdolž puščice.
 - {{ui:split.pickFace}}, gumb pod lego, položi ravnino na ploskev: klikni nanj in nato na ploskev. Smer, oba zasuka in lega se nastavijo ustrezno. Medtem ko izbiraš, modra ravnina pod kazalcem kaže, katero ploskev prevzame. Gre tudi ploskev neoznačenega telesa, da po njej poravnaš rez – ravnina pa ostane znotraj izbora. [[Esc]] konča izbiranje in pusti ravnino, kjer je bila.
 - Po {{ui:split.pickFace}} se pod gumbom pojavi polje {{ui:split.fromFace}} z 0: pove, kako daleč je ravnina od izbrane ploskve. Vpišite -25 in ravnina se pomakne 25 mm pod ploskev, 10 in se pomakne 10 mm nadnjo, tako da rez na stalni razdalji od ploskve ne zahteva računanja. Lega ravnine zgoraj še naprej kaže pravo višino. Polje izgine, takoj ko ravnina dobi drugo usmeritev ali zasuk.
+- Dokler vlečeš puščico ravnine, oznaka ob kazalcu kaže, za koliko si jo premaknil od prijema, na primer +12,50 mm; v nasprotni smeri puščice ima število minus. Pri {{ui:split.modeStretch}} deluje enako, ob spustu pa oznaka izgine.
 - Dva vrtljiva drsnika spodaj vrtita ravnino okoli drugih dveh osi, do 180° v vsako smer, za poševen rez. Lahko ju kombiniraš.
 
 {{ui:split.apply}} ali [[Enter]] razreže, [[Esc]] prekine (pri izbiranju ploskve prvi [[Esc]] konča samo izbiranje). Vsak predmet, skozi katerega gre ravnina, postane dve zaprti telesi, poimenovani po svoji strani, na primer »Kvader (Z+)« in »Kvader (Z-)«; predmeti, ki jih zgreši, ostanejo, kot so. Iz luknje nastaneta dve luknji, izdolbeno telo pa obdrži svojo votlino. Obe polovici ostaneta, kjer sta bili – za tisk vsako z {{ui:editor.tool.layFlat}} položiš na njeno ploskev reza.
@@ -133,6 +138,7 @@ Opomba: posnetja in zaokrožitve, ki si jih položil na **celotno** skupino, se 
 - {{ui:split.dovetailWidth}} je širina letve tam, kjer pride iz ploskve reza, na začetku 6 mm.
 - {{ui:split.dovetailDepth}} pove, kako daleč štrli iz ploskve reza v drugo polovico, na začetku 4 mm. Utor je 0,3 mm globlji, da se polovici povsem zapreta.
 - {{ui:split.dovetailAngle}} pove, koliko se vsak bok nagne navzven od pravokotnice na ploskev reza, od 5° do 30°, na začetku 15°. Večji ko je, širša je zgornja stran letve in trdneje drži.
+- {{ui:split.dovetailChamfers}}, na začetku vklopljeno, da koncema jezička in ustju utora majhen posnetek, da se pri potiskanju polovic najdeta. Izklopite ga za spoj, ki se konča poravnano, kot lastovičji rep v lesu ali izrezan s CNC-rezkalnikom ali plazemskim rezalnikom; posamezne robove lahko pozneje še vedno posnamete z orodjem za posnetje.
 - {{ui:split.dovetailAutoTurn}} je na začetku vklopljena: na stoječi ploskvi reza letve potekajo navzgor, po potrebi manjše, zato se natisnejo brez podpor (prečno čez stoječo ploskev bi štrlele vstran); na ležeči ploskvi reza jih položi vzdolžno, kjer gredo, in prečno, kjer ne, na primer na ozki ploskvi. Ko je izklopljena, velja {{ui:split.dovetailTurn}}: 0 jih položi vzdolžno, 90 prečno, kot vmes pa jih zasuče za toliko.
 - Na tanki plošči, od 3 mm naprej, letve tečejo prečno čez ploskev reza, od ene strani plošče do druge, v nastavljeni velikosti: polovici potem potisneš skupaj od zgoraj, kot koščke sestavljanke.
 - Če je {{ui:split.connectorCount}} 0, se letev, ki je za ploskev reza preširoka ali pregloboka, pomanjša, dokler ne gre, do 3 mm širine in 1,5 mm globine. Plošča nato pove, kakšno velikost je dobila.

@@ -116,15 +116,15 @@ Rotační těleso má přesnou geometrii stejně jako vysunuté. Podporuje zaobl
 
 {{ui:sketch.sweep}} protáhne obrys podél dráhy: kabelový žlab, který zahýbá za roh, potrubí, kryt kolem řemene, prstenec kolem šestiúhelníku. Tlačítko je vedle {{ui:sketch.extrude}} a {{ui:sketch.revolve}} ve skupině {{ui:sketch.group.create}}.
 
-- **Průřez** jako uzavřený obrys, jako obvykle. Nakreslete ho tak, jak byste ho viděli při pohledu podél dráhy od jejího začátku: napříč dráhou je levá a pravá strana náčrtu, nahoře je nahoře na hotovém tělese. Dutý průřez, žlab nebo trubka, je obrys s jiným uvnitř. Ve výchozím stavu je průřez vystředěný na dráze. Nabídka vedle odznaku režimu nahoře umožní místo toho položit na dráhu jeho levý nebo pravý okraj ({{ui:sketch.sweepAnchorLeft}}, {{ui:sketch.sweepAnchorRight}}, při pohledu podél dráhy), takže lišta může sedět na jedné straně čáry nebo sledovat okraj dílu. Těleso stojí na rovině náčrtu nejnižším bodem průřezu.
-
 Na stejný list kreslíte dvě věci:
 
-- **Průřez** jako uzavřený obrys, jako obvykle. Kreslete ho tak, jak byste ho viděli při pohledu podél dráhy od jejího začátku: napříč dráhou je v náčrtu vlevo a vpravo, nahoře je nahoře na hotovém tělese. Dutý průřez, žlab nebo trubka, je obrys s dalším uvnitř. Průřez je napříč vystředěný na dráhu a těleso stojí nejnižším bodem průřezu na rovině náčrtu.
+- **Průřez** jako uzavřený obrys, jako obvykle. Nakreslete ho tak, jak byste ho viděli při pohledu podél dráhy od jejího začátku: napříč dráhou je levá a pravá strana náčrtu, nahoře je nahoře na hotovém tělese. Dutý průřez, žlab nebo trubka, je obrys s jiným uvnitř. Ve výchozím stavu je průřez vystředěný na dráze. Nabídka vedle odznaku režimu nahoře umožní místo toho položit na dráhu jeho levý nebo pravý okraj ({{ui:sketch.sweepAnchorLeft}}, {{ui:sketch.sweepAnchorRight}}, při pohledu podél dráhy), takže lišta může sedět na jedné straně čáry nebo sledovat okraj dílu. Těleso stojí na rovině náčrtu nejnižším bodem průřezu.
 
 - **Dráhu** jako {{ui:sketch.construction}}: zapněte ji a kreslete úsečky nebo křivky, jediný řetězec, otevřený nebo uzavřený (uzavřený řetězec dá prstenec). Dráha leží naplocho v rovině náčrtu.
 
 Nakreslete průřez u toho konce dráhy, kde má začínat; dráha začíná od nejbližšího konce. Pak klikněte na {{ui:sketch.finishSweep}}. Roh z rovných kousků se stane pokosem, křivka zůstane hladká a průřez zůstává po celé délce svislý. Těleso je přesné jako vytažené: zaoblení, zkosení a export STEP fungují. Chybí-li uzavřený obrys nebo dráha, nebo je několik oddělených drah, layerling to řekne. Přes {{ui:inspector.editSketch}} se vrátíte do náčrtu a změníte průřez nebo dráhu.
+
+**Průřez, který mění velikost: {{ui:sketch.sweepEndSize}}.** Pole nahoře, vedle nabídky pro okraj na dráze, říká, jak velký je průřez na konci dráhy, v procentech velikosti na začátku. 30 se zužuje do tenka, pro roh, háček nebo větev; 150 se rozšiřuje, pro trychtýř nebo trysku; 100 si velikost zachová. Průřez se mění rovnoměrně podél dráhy a kolem svého středu, takže kulatá trubka zůstává vystředěná na své dráze; je-li na dráze jeho levý nebo pravý okraj, tento okraj tam zůstane. Stěna dutého průřezu se mění ve stejném poměru. Dráha musí být otevřená a skládá se buď jen z úseček, jejichž rohy se stanou pokosy, nebo z úseček a křivek, které na sebe navazují bez ostrého rohu. Podél oblouku se velikost řídí přesně délkou; podél jiné křivky může mezi konci mírně předbíhat nebo zaostávat a na konci je opět správná.
 
 ## Těleso z rozšířené čáry
 

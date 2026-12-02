@@ -102,3 +102,77 @@ describe("typing an angle", () => {
     expect(after.handleOut!.z - after.z).toBeCloseTo(before.handleOut!.z - before.z, 9);
   });
 });
+
+describe("a construction line at a corner, and a point in the middle of a side", () => {
+  it("reads the dent of an L as 270 degrees with a construction line meeting it", () => {
+    const l = polygon([[0, 0], [40, 0], [40, 20], [20, 20], [20, 40], [0, 40]]);
+    const helped: SketchProfile = {
+      points: [...l.points, { id: "c", x: 30, z: 30 }],
+      segments: [...l.segments, { id: "cs", kind: "line", startId: "p3", endId: "c", construction: true }],
+    };
+    const corner = sketchCornerAt(helped, "p3")!;
+    expect(corner.closed).toBe(true);
+    expect(corner.degrees).toBeCloseTo(270, 6);
+    // The same corner as without the construction line, to the last bit.
+    expect({ ...corner, point: null }).toEqual({ ...sketchCornerAt(l, "p3")!, point: null });
+  });
+
+  it("bends a straight side into the outline at its middle point, on every side and either way round", () => {
+    const windings: Array<Array<[number, number]>> = [
+      [[0, 0], [40, 0], [40, 40], [0, 40]],
+      [[0, 0], [0, 40], [40, 40], [40, 0]],
+    ];
+    for (const square of windings) {
+      for (let side = 0; side < 4; side += 1) {
+        const a = square[side];
+        const b = square[(side + 1) % 4];
+        const profile = polygon([...square.slice(0, side + 1), [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], ...square.slice(side + 1)]);
+        const corner = sketchCornerAt(profile, `p${side + 1}`)!;
+        expect(corner.degrees).toBeCloseTo(180, 9);
+        for (const turn of ["after", "before"] as const) {
+          const turned = applyCornerAngle(profile.points, corner, 90, turn);
+          const moved = turned.find((point) => point.id === (turn === "after" ? corner.after.far.id : corner.before.far.id))!;
+          // The turned end lands in the middle of the square, not 20 mm outside it.
+          expect(moved.x).toBeCloseTo(20, 6);
+          expect(moved.z).toBeCloseTo(20, 6);
+        }
+      }
+    }
+  });
+
+  it("keeps the sweep of every other corner as it was: towards the following line when convex, away in a dent", () => {
+    for (const coordinates of [
+      [[0, 0], [40, 0], [40, 20], [20, 20], [20, 40], [0, 40]],
+      [[0, 40], [20, 40], [20, 20], [40, 20], [40, 0], [0, 0]],
+      [[0, 0], [37, 3], [51, 29], [22, 17], [9, 44], [-13, 21]],
+    ] as Array<Array<[number, number]>>) {
+      const profile = polygon(coordinates);
+      for (const point of profile.points) {
+        const corner = sketchCornerAt(profile, point.id)!;
+        const first = { x: corner.before.far.x - point.x, z: corner.before.far.z - point.z };
+        const second = { x: corner.after.far.x - point.x, z: corner.after.far.z - point.z };
+        const signed = Math.atan2(first.x * second.z - first.z * second.x, first.x * second.x + first.z * second.z);
+        const dent = corner.degrees > 180;
+        expect(corner.sweep).toBe((dent ? -Math.sign(signed) : Math.sign(signed)) * (dent ? 2 * Math.PI - Math.abs(signed) : Math.abs(signed)));
+      }
+    }
+  });
+
+  it("reads a hole by its own outline, and an open chain as before", () => {
+    const outer = polygon([[0, 0], [40, 0], [40, 40], [0, 40]]);
+    const hole = polygon([[10, 10], [10, 30], [20, 30], [30, 30], [30, 10]]);
+    const both: SketchProfile = {
+      points: [...outer.points, ...hole.points.map((point) => ({ ...point, id: `h${point.id}` }))],
+      segments: [...outer.segments, ...hole.segments.map((segment) => ({ ...segment, id: `h${segment.id}`, startId: `h${segment.startId}`, endId: `h${segment.endId}` }))],
+    };
+    // The middle point of the hole's side at z = 30 bends into the hole.
+    const corner = sketchCornerAt(both, "hp2")!;
+    const turned = applyCornerAngle(both.points, corner, 90, "after");
+    expect(turned.find((point) => point.id === "hp3")!.z).toBeCloseTo(20, 6);
+    const open: SketchProfile = {
+      points: [{ id: "a", x: 0, z: 0 }, { id: "b", x: 10, z: 0 }, { id: "c", x: 20, z: 0 }],
+      segments: [{ id: "ab", kind: "line", startId: "a", endId: "b" }, { id: "bc", kind: "line", startId: "b", endId: "c" }],
+    };
+    expect(sketchCornerAt(open, "b")).toMatchObject({ closed: false, degrees: 180 });
+  });
+});

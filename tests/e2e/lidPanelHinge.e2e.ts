@@ -59,10 +59,10 @@ describe("the lid's panel with a hinge", () => {
     act(() => root?.unmount());
     const on = mount({ hinge: true });
     for (const label of ["Hinge side", "Pin diameter", "Hinge clearance", "Pin play (per side)", "Knuckles (0 = automatic)"]) expect(texts(on.panel)).toContain(label);
-    // The play is the lid's: in the body's knuckles the pin sits tight (#1220). In this build a hint shows its first part
+    // The lid's holes get the whole play, the body's half of it with filament (#1220, #2310). In this build a hint shows its first part
     // and keeps the rest behind its More.
-    act(() => [...on.panel.querySelectorAll<HTMLButtonElement>("button.tool-hint-more")].find((more) => more.parentElement?.textContent?.startsWith("Only the lid's"))?.click());
-    expect(texts(on.panel)).toContain("Only the lid's holes have this play, so the lid turns freely; in the body's holes the pin sits tight");
+    act(() => [...on.panel.querySelectorAll<HTMLButtonElement>("button.tool-hint-more")].find((more) => more.parentElement?.textContent?.startsWith("The lid's holes get"))?.click());
+    expect(texts(on.panel)).toContain("With filament as the pin, the box's holes get half of it (at least 0.05 mm)");
     expect(checkbox(on.panel, "Print the pin too")).not.toBeNull();
     // Teardrop holes are on to start with, and can be turned off.
     const teardrop = checkbox(on.panel, "Teardrop pin holes (no droop when printed)")!;
@@ -135,6 +135,24 @@ describe("the lid's panel with a hinge", () => {
     expect(texts(on.panel)).toContain("A square plug closes each end of the pin's hole, flush with the outside of the box, so the pin stays hidden and cannot slide out. Push the pin in first, then press in the plugs.");
     act(() => checkbox(on.panel, "End plugs")!.click());
     expect(on.changes.at(-1)).toEqual({ hingeEndPlugs: false });
+  });
+
+  it("offers a wall as deep as the hinge with a flush hinge only, off to begin with (Discussion #2310)", () => {
+    for (const hingeStyle of ["outside", "pivot"] as const) {
+      const other = mount({ hinge: true, hingeStyle });
+      expect(checkbox(other.panel, "Wall as deep as the hinge"), hingeStyle).toBeNull();
+      act(() => root?.unmount());
+    }
+    const off = mount({ hinge: true, hingeStyle: "flush" });
+    const fill = checkbox(off.panel, "Wall as deep as the hinge")!;
+    expect(fill.checked).toBe(false);
+    expect(texts(off.panel)).not.toContain("it is thickened inwards");
+    act(() => fill.click());
+    expect(off.changes.at(-1)).toEqual({ hingeWallFill: true });
+    act(() => root?.unmount());
+    const on = mount({ hinge: true, hingeStyle: "flush", hingeWallFill: true });
+    expect(checkbox(on.panel, "Wall as deep as the hinge")!.checked).toBe(true);
+    expect(texts(on.panel)).toContain("it is thickened inwards to the hinge's depth");
   });
 
   it("goes with a lid that pushes in or a flat one, and says so for one with a rim round the outside", () => {

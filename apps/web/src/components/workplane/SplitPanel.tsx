@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { useWheelField } from "@/lib/useWheelField";
 import { wheelBaseStep, wheelNextValue } from "@/lib/wheelValueStep";
 import { displayStepFromMillimeters, displayToMillimeters, formatMeasurementNumber, lengthDisplayUnit, millimetersToDisplay, parseMeasurementInput } from "@/lib/measurementUnits";
-import { MAX_SPLIT_PIECES, SPLIT_AXIS_DISPLAY_ORDER, clampSplitPieces, splitAxisLabel, splitRotationAxes, type SplitRotation } from "@/lib/modelSplit";
+import { MAX_SPLIT_PIECES, SPLIT_AXIS_DISPLAY_ORDER, clampSplitPieces, splitAxisLabel, splitPositionFromShown, splitRotationAxes, splitShownPosition, type SplitRotation } from "@/lib/modelSplit";
 import { GuideHelpLink } from "@/components/GuideHelpLink";
 import { EdgeModifierSlider } from "@/components/workplane/EdgeModifierPanel";
 import { MovableToolPanel, ToolDockToggle } from "@/components/workplane/MovableToolPanel";
@@ -247,12 +247,12 @@ export function SplitPanel({
   // The clearance says when it is still what the printer's play gave it (printerPlay.ts).
   const printerPlay = usePrinterPlay();
   // A cut across Y counts towards the back like the position fields (#182); inside it runs along z.
-  const sign = axis === "z" ? -1 : 1;
+  const shown = (value: number) => splitShownPosition(axis, value);
   // A plane through a centred part stands at 0 give or take the sums' last digits: that reads 0.00, not -0.00002 (#2282).
-  const displayPosition = splitDisplayNumber(millimetersToDisplay(sign * position, workspace));
-  const displayFace = facePosition === null ? null : splitDisplayNumber(millimetersToDisplay(sign * facePosition, workspace));
-  const displayMin = millimetersToDisplay(sign > 0 ? min : -max, workspace);
-  const displayMax = millimetersToDisplay(sign > 0 ? max : -min, workspace);
+  const displayPosition = splitDisplayNumber(millimetersToDisplay(shown(position), workspace));
+  const displayFace = facePosition === null ? null : splitDisplayNumber(millimetersToDisplay(shown(facePosition), workspace));
+  const displayMin = millimetersToDisplay(Math.min(shown(min), shown(max)), workspace);
+  const displayMax = millimetersToDisplay(Math.max(shown(min), shown(max)), workspace);
   const displayStep = displayStepFromMillimeters(0.1, workspace);
   const unit = lengthDisplayUnit(workspace).label;
   const formattedPosition = formatMeasurementNumber(displayPosition, workspace.accuracy, displayStep);
@@ -263,7 +263,7 @@ export function SplitPanel({
   const [positionEditing, setPositionEditing] = useState(false);
   const [positionDraft, setPositionDraft] = useState(formattedPosition);
   const applyDisplayPosition = (value: number) => {
-    if (Number.isFinite(value)) onPositionChange(sign * displayToMillimeters(value, workspace));
+    if (Number.isFinite(value)) onPositionChange(splitPositionFromShown(axis, displayToMillimeters(value, workspace)));
   };
   useEffect(() => {
     if (!positionEditing) setPositionDraft(formattedPosition);
@@ -568,6 +568,11 @@ export function SplitPanel({
               disabled={busy}
               onChange={(value) => onConnectorsChange({ dovetailAngle: value })}
             />
+            {/* The chamfers help the halves find each other; off, the joint ends flush, as one in wood (Discussion #2258). */}
+            <label className="edge-modifier-check" title={t("split.dovetailChamfersHint")}>
+              <input type="checkbox" checked={connectors.dovetailChamfers} disabled={busy} onChange={(event) => onConnectorsChange({ dovetailChamfers: event.currentTarget.checked })} />
+              <span>{t("split.dovetailChamfers")}</span>
+            </label>
             {/* A switch of its own, so that 0 can be asked for: lengthwise, whatever the face has room for (Discussion #2201). */}
             <label className="edge-modifier-check" title={t("split.dovetailAutoTurnHint")}>
               <input type="checkbox" checked={connectors.dovetailAutoTurn} disabled={busy} onChange={(event) => onConnectorsChange({ dovetailAutoTurn: event.currentTarget.checked })} />

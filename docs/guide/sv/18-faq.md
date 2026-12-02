@@ -34,7 +34,7 @@ Mer: [Säkerhetskopiera och dela](chapter:files-and-saving#backing-up-and-passin
 
 ### Hur tar jag med en design till en annan dator eller webbläsare?
 
-Spara den som en .lyl-fil från exportfönstret och öppna filen på den andra datorn från startsidan. För alla designer på en gång använder du {{ui:dashboard.backupAll}} här och {{ui:dashboard.restoreBackup}} där; designer som redan finns läggs inte till två gånger.
+Spara den som en .lyl-fil från exportfönstret och öppna filen på den andra datorn från startsidan. För alla designer på en gång använder du {{ui:dashboard.backupAll}} här och {{ui:dashboard.restoreBackup}} där; designer som redan finns läggs inte till två gånger. Har säkerhetskopian en nyare version av en design som redan finns får du en fråga: {{ui:backupDiffers.replace}} eller {{ui:backupDiffers.copy}}. Så hålls två datorer lika: {{ui:dashboard.backupAll}} på den ena, {{ui:dashboard.restoreBackup}} på den andra.
 
 Mer: [Säkerhetskopiera och dela](chapter:files-and-saving#saekerhetskopiera-och-dela)
 
@@ -232,11 +232,19 @@ En SVG kommer in som en skisskropp, 4 mm hög, och dess punkter kan ändras i sk
 
 Mer: [Importera](chapter:files-and-saving#importera)
 
+### Hur får jag konturen eller silhuetten av en SVG i flera färger?
+
+En SVG i flera färger kommer in som en kropp per färg, så dess fyllning går inte att ställa in för alla på en gång. Markera alla dess delar och klicka på {{ui:camera.sketchFromOutline}} i vyfältet: deras gemensamma kontur sedd ovanifrån blir en ny skiss, och {{ui:sketch.finishSketch}} gör den till en kropp. I dess egenskaper utelämnar {{ui:prop.sketchSilhouette}} hålen, och {{ui:prop.sketchFill}} {{ui:prop.sketchFill.outside}} gör den till en yttre linje. De färgade delarna förblir som de är.
+
+Mer: [Importera](chapter:files-and-saving#importera)
+
 ## Avrundningar och fasningar
 
 ### Varför går en avrundning inte att använda?
 
 Oftast är den för stor för platsen: den skulle gå in i de angränsande ytorna, eller så böjer kanten snävare än radien. En eller två millimeter mindre räcker ofta, och vid spetsiga vinklar behöver en avrundning mer plats än radien antyder. Om kanterna inte kan avrundas tillsammans tar du färre åt gången; kanten som är i vägen ritas röd. {{ui:edge.findLargest}} söker fram storleken åt dig.
+
+För yttre kanter finns det också en omväg: bygg en enkel form med samma kontur och samma mått, till exempel en låda eller en kapsel, fasa eller runda av den, lägg den exakt över din del, markera båda och klicka på {{ui:editor.tool.intersect}}. Bara det som båda har gemensamt blir kvar, så din del får samma kanter. På så sätt kan man bara ta bort material.
 
 Mer: [Fasa och avrunda kanter](chapter:edges-and-hollowing#fasa-och-avrunda-kanter)
 
@@ -318,8 +326,10 @@ Mer: [Exportera](chapter:files-and-saving#exportera)
 
 ### Hur får jag in mina färger i slicern?
 
-Exportera 3MF. Varje kropp behåller sin färg, och en kropp som är målad i flera färger har målningen på sina ytor. Bambu Studio och OrcaSlicer frågar vid öppning hur färgerna ska fördelas på dina filament. Exportfönstret visar färgerna under {{ui:export.colors.title}}, numrerade i den ordning slicern gör dem till filament 1, 2, 3 …: kommer färgerna ombytta i utskriften, kontrollera vilket filament varje nummer fick. Två nästan likadana färger blir ändå två filament; {{ui:export.colors.merge}} gör dem till en.
+Exportera 3MF. Varje kropp behåller sin färg, och en kropp som är målad i flera färger har målningen på sina ytor. Bambu Studio och OrcaSlicer frågar vid öppning hur färgerna ska fördelas på dina filament. En fil med mer än en färg har också varje yta målad med sin färgs filament, så att även OrcaSlicer och slicers som bygger på den tar med färgerna. Exportfönstret visar färgerna under {{ui:export.colors.title}}, numrerade i den ordning slicern gör dem till filament 1, 2, 3 …: kommer färgerna ombytta i utskriften, kontrollera vilket filament varje nummer fick. Två nästan likadana färger blir ändå två filament; {{ui:export.colors.merge}} gör dem till en.
 Två valfria andra slår du ihop under {{ui:export.colors.combine}}: välj färgen som försvinner och den den blir. Så försvinner också en färg som du har målat över nästan överallt men vars sista fläckar ändå blev ett eget filament.
+
+Om din slicer, till exempel Creality Print, inte tar över färgerna från separata kroppar, markera alla delar, klicka på {{ui:editor.tool.group}}, slå på {{ui:inspector.multicolor}} ([[Shift+M]]) och exportera 3MF igen.
 
 Mer: [Måla i flera färger](chapter:shapes#mala-i-flera-faerger)
 
@@ -334,6 +344,12 @@ Mer: [Skrivarens spel: passningstestet](chapter:printing#skrivarens-spel-passnin
 Delen sticker ut över plattans kant eller är högre än vad skrivaren du har valt kan bygga. Det är bara ett tips och kan stängas. Välj din skrivare i inställningarna, eller dela en för stor del med {{ui:editor.tool.split}}.
 
 Mer: [När något inte får plats](chapter:printing#naer-nagot-inte-far-plats)
+
+### Varför hänger hål i sidan av en utskrift ned upptill?
+
+Ett liggande hål måste överbryggas upptill, och där hänger filamentet ned. Ett hål med en spets upptill undviker det, eftersom varje lager vilar på lagret under. För ett enstaka hål lägger du till formen {{ui:shape.teardrop}}, gör den till ett hål och grupperar den med delen. För många hål öppnar du {{ui:holePattern.title}} och väljer {{ui:holePattern.form.teardrop}} under {{ui:holePattern.form}}.
+
+Mer: [Dropphål](chapter:threads-and-mechanics#dropphal)
 
 ## Om layerling
 

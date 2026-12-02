@@ -34,7 +34,7 @@ Saiba mais: [Backing up and passing on](chapter:files-and-saving#backing-up-and-
 
 ### Como levo um projeto para outro computador ou navegador?
 
-Salve-o como arquivo .lyl pela janela de exportação e abra esse arquivo no outro computador pela página inicial. Para todos os projetos de uma vez, use {{ui:dashboard.backupAll}} aqui e {{ui:dashboard.restoreBackup}} lá; os projetos que já existem não são adicionados duas vezes.
+Salve-o como arquivo .lyl pela janela de exportação e abra esse arquivo no outro computador pela página inicial. Para todos os projetos de uma vez, use {{ui:dashboard.backupAll}} aqui e {{ui:dashboard.restoreBackup}} lá; os projetos que já existem não são adicionados duas vezes. Se o backup tem uma versão mais nova de um projeto que já existe, você é perguntado: {{ui:backupDiffers.replace}} ou {{ui:backupDiffers.copy}}. Assim dois computadores ficam iguais: {{ui:dashboard.backupAll}} em um, {{ui:dashboard.restoreBackup}} no outro.
 
 Saiba mais: [Fazer backup e compartilhar](chapter:files-and-saving#backing-up-and-passing-on)
 
@@ -232,11 +232,19 @@ Um SVG entra como um sólido de esboço, com 4 mm de altura, e os pontos dele po
 
 Saiba mais: [Importando](chapter:files-and-saving#importing)
 
+### Como obtenho o contorno ou a silhueta de um SVG com várias cores?
+
+Um SVG com várias cores entra como um corpo por cor, então o preenchimento não pode ser ajustado para todos de uma vez. Selecione todas as partes e clique em {{ui:camera.sketchFromOutline}} na barra de visualização: o contorno conjunto visto de cima vira um novo esboço, e {{ui:sketch.finishSketch}} o transforma em um corpo. Nas propriedades dele, {{ui:prop.sketchSilhouette}} deixa os furos de fora e {{ui:prop.sketchFill}} {{ui:prop.sketchFill.outside}} o transforma em uma linha externa. As partes coloridas ficam como estão.
+
+Saiba mais: [Importando](chapter:files-and-saving#importing)
+
 ## Arredondamentos e chanfros
 
 ### Por que não é possível aplicar um arredondamento?
 
 Quase sempre ele é grande demais para o lugar: invadiria as faces vizinhas, ou a aresta faz uma curva mais fechada que o raio. Muitas vezes um ou dois milímetros a menos resolvem, e em ângulos agudos um arredondamento precisa de mais espaço do que o raio sugere. Se não for possível arredondar as arestas juntas, pegue menos de cada vez; a aresta que atrapalha é desenhada em vermelho. {{ui:edge.findLargest}} procura o tamanho para você.
+
+Para arestas externas também há um atalho: crie uma forma simples com o mesmo contorno e as mesmas medidas, como uma caixa ou uma cápsula, faça nela o chanfro ou o arredondamento, coloque-a exatamente sobre a sua peça, selecione as duas e clique em {{ui:editor.tool.intersect}}. Sobra apenas o que as duas têm em comum, e assim a sua peça recebe as mesmas arestas. Desse modo só é possível retirar material.
 
 Saiba mais: [Chanfrando e arredondando arestas](chapter:edges-and-hollowing#chamfering-and-filleting-edges)
 
@@ -318,8 +326,10 @@ Saiba mais: [Exportando](chapter:files-and-saving#exporting)
 
 ### Como as minhas cores chegam ao fatiador?
 
-Exporte em 3MF. Cada sólido mantém a sua cor, e um sólido pintado com várias cores leva a pintura nas faces. Ao abrir, o Bambu Studio e o OrcaSlicer perguntam como as cores correspondem aos seus filamentos. A janela de exportação mostra as cores em {{ui:export.colors.title}}, numeradas na ordem em que o fatiador as transforma nos filamentos 1, 2, 3 …: se as cores saírem trocadas na impressão, veja qual filamento cada número recebeu. Duas cores quase iguais continuam sendo dois filamentos; {{ui:export.colors.merge}} junta as duas em uma.
+Exporte em 3MF. Cada sólido mantém a sua cor, e um sólido pintado com várias cores leva a pintura nas faces. Ao abrir, o Bambu Studio e o OrcaSlicer perguntam como as cores correspondem aos seus filamentos. Um arquivo com mais de uma cor também tem cada face pintada com o filamento da sua cor, de modo que o OrcaSlicer e os fatiadores baseados nele também assumem as cores. A janela de exportação mostra as cores em {{ui:export.colors.title}}, numeradas na ordem em que o fatiador as transforma nos filamentos 1, 2, 3 …: se as cores saírem trocadas na impressão, veja qual filamento cada número recebeu. Duas cores quase iguais continuam sendo dois filamentos; {{ui:export.colors.merge}} junta as duas em uma.
 Outras duas cores quaisquer se juntam em {{ui:export.colors.combine}}: escolha a cor que sai e a cor em que ela se torna. Assim some também uma cor que você pintou por cima quase em toda parte e cujos últimos restos ainda viravam um filamento próprio.
+
+Se o seu fatiador, por exemplo o Creality Print, não aproveitar as cores de corpos separados, selecione todas as peças, clique em {{ui:editor.tool.group}}, ative {{ui:inspector.multicolor}} ([[Shift+M]]) e exporte em 3MF novamente.
 
 Saiba mais: [Pintando com várias cores](chapter:shapes#painting-in-several-colours)
 
@@ -334,6 +344,12 @@ Saiba mais: [A folga da sua impressora: o teste de encaixe](chapter:printing#a-f
 A peça passa da borda da mesa de impressão ou é mais alta do que a impressora escolhida consegue construir. É só uma dica e pode ser fechada. Escolha a sua impressora nas configurações, ou corte uma peça grande demais com {{ui:editor.tool.split}}.
 
 Saiba mais: [Quando algo não cabe](chapter:printing#quando-algo-nao-cabe)
+
+### Por que os furos na lateral de uma impressão cedem em cima?
+
+Um furo deitado precisa de uma ponte em cima, e é ali que o filamento cede. Um furo com ponta em cima evita isso, porque cada camada se apoia na de baixo. Para um único furo, adicione a forma {{ui:shape.teardrop}}, transforme-a em furo e agrupe com a peça. Para muitos furos, abra {{ui:holePattern.title}} e escolha {{ui:holePattern.form.teardrop}} em {{ui:holePattern.form}}.
+
+Saiba mais: [Teardrop hole](chapter:threads-and-mechanics#teardrop-hole)
 
 ## Sobre o layerling
 

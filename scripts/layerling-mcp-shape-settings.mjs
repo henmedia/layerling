@@ -218,6 +218,7 @@ export const settingKinds = {
   screwHoleHeadDepth: ["counterbore", "countersink", "doubleCountersink", "finishingWasher"],
   screwHoleAngle: ["counterbore", "countersink", "doubleCountersink", "finishingWasher"],
   drillPointAngle: ["cylinder", "counterbore", "countersink"],
+  cornerRelief: ["box", "cube"],
   screwHoleSlot: ["counterbore", "countersink", "doubleCountersink"],
   screwHoleRecess: ["countersink", "doubleCountersink"],
   screwHoleChamfer: ["counterbore"],

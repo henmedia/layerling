@@ -15,6 +15,7 @@ export interface LylFileHandle {
   queryPermission?(descriptor: { mode: "read" | "readwrite" }): Promise<PermissionState>;
   requestPermission?(descriptor: { mode: "read" | "readwrite" }): Promise<PermissionState>;
   remove?(): Promise<void>;
+  isSameEntry?(other: LylFileHandle): Promise<boolean>;
 }
 
 interface FilePickerWindow {
@@ -151,9 +152,38 @@ export function withinTime<T>(step: Promise<T>, ms: number): Promise<T> {
   });
 }
 
+/** Writes that have not come to an end yet, with the file each goes into: `done` is kept even by one that was given up. */
+const unsettledWrites = new Set<{ handle: LylFileHandle; done: Promise<void> }>();
+
+/** Whether two handles are one file: a file picked again comes with a handle of its own. */
+async function sameFile(a: LylFileHandle, b: LylFileHandle) {
+  if (a === b) return true;
+  try {
+    return a.isSameEntry ? await a.isSameEntry(b) : false;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Writes into a file, one write per file at a time. A write that was given up may still be closing: closing is what
+ * puts its data into the file, and it cannot be called back. A later write that went ahead could be done first, and
+ * the old one would then land over it, older content over newer, with nothing said. So a write waits until every
+ * earlier one into the same file has really come to an end, the reading back included; while one of them is stuck it
+ * fails as a file that does not answer, and nothing is written.
+ */
 export async function writeLylFile(handle: LylFileHandle, bytes: Uint8Array | Blob) {
   const size = bytes instanceof Blob ? bytes.size : bytes.byteLength;
+  const earlier = [...unsettledWrites];
+  let settle = () => {};
+  const entry = { handle, done: new Promise<void>((resolve) => { settle = resolve; }) };
+  unsettledWrites.add(entry);
+  const release = () => {
+    unsettledWrites.delete(entry);
+    settle();
+  };
   let gaveUp = false;
+  let started: Promise<void> | null = null;
   const write = async () => {
     const writable = await handle.createWritable();
     try {
@@ -168,14 +198,22 @@ export async function writeLylFile(handle: LylFileHandle, bytes: Uint8Array | Bl
     }
   };
   try {
-    await withinTime(write(), fileStuckMs(size));
+    await withinTime((async () => {
+      for (const before of earlier) if (await sameFile(handle, before.handle)) await before.done;
+    })(), fileStuckMs(size));
+    started = write();
+    await withinTime(started, fileStuckMs(size));
+    // A virus scanner or a drive can drop what was written without an error, and the file stays empty (Discussion #1987).
+    const written = await withinTime(handle.getFile(), FILE_STUCK_MS).then((file) => file.size, () => size);
+    if (written !== size) throw new Error(`Wrote ${size} bytes, the file has ${written}`);
   } catch (error) {
     gaveUp = true;
     throw error;
+  } finally {
+    // Given up or not, the file is taken until the write itself has ended.
+    if (started) void started.then(release, release);
+    else release();
   }
-  // A virus scanner or a drive can drop what was written without an error, and the file stays empty (Discussion #1987).
-  const written = await withinTime(handle.getFile(), FILE_STUCK_MS).then((file) => file.size, () => size);
-  if (written !== size) throw new Error(`Wrote ${size} bytes, the file has ${written}`);
 }
 
 /** The file as it is on the disk now; null when it is gone, cannot be read or does not answer. */

@@ -27,6 +27,7 @@ import { isPolygonPortProfile, normalizePortCorner, portChamfer, portPolygonCorn
 import { normalizePyramidTop, pyramidOutline } from "@/lib/pyramidGeometry";
 import { screwHoleProfile, screwHoleSlotMeasures } from "@/lib/screwHoleGeometry";
 import { shapeDrillPointAngle, shapeDrillPointLength } from "@/lib/drillPoint";
+import { cornerReliefArcs, shapeCornerReliefDiameter } from "@/lib/cornerRelief";
 import { curvedConeSection } from "@/lib/curvedCone";
 import { finishingWasherMeasures } from "@/lib/finishingWasherGeometry";
 import { DEFAULT_ROUNDED_BOX_CORNER_FILLET, DEFAULT_ROUNDED_BOX_TOP_BOTTOM_FILLET, normalizeCornerFillet, normalizeCornerFillets, normalizeEndFillets, normalizeRoundedBoxQuality } from "@/lib/roundedBoxGeometry";
@@ -227,6 +228,9 @@ export function starProfileLoops(
     if (t <= 1e-4 || r <= 1e-4) return { start: corner, end: corner };
     const previous = base[(index - 1 + total) % total];
     const next = base[(index + 1) % total];
+    // Both edges in one line: no corner to round, as in buildStarContourPoints. Rounded all the same, the arc was
+    // drawn around the point itself and stood its whole radius out of the star.
+    if (Math.hypot(previous.x + next.x - 2 * corner.x, previous.z + next.z - 2 * corner.z) < 1e-9 * edgeLength) return { start: corner, end: corner };
     return roundedCorner(previous, corner, next, t, r, cornerAngles(previous, corner, next).sinAlpha);
   });
   return [mapLoop(loopFromCorners(corners), safeWidth / outerSize, 0, safeDepth / outerSize, 0)];
@@ -502,7 +506,7 @@ export function gearProfileLoops(
   return loops;
 }
 
-type GearProfileOptions = GearOutlineOptions & Pick<WorkplaneShape, "centerHoleSize">;
+type GearProfileOptions = GearOutlineOptions & Pick<WorkplaneShape, "centerHoleSize" | "gearType">;
 
 /** Cubic pieces along each involute flank; two keep the curve within a thousandth of a module. */
 const INVOLUTE_FLANK_PIECES = 2;
@@ -975,6 +979,17 @@ function ellipseLoop(rx: number, rz: number): CadModifierProfileLoop {
  */
 function upright(stretch = 1) {
   return new THREE.Matrix4().makeScale(1, 1, stretch).multiply(new THREE.Matrix4().makeRotationX(-Math.PI / 2));
+}
+
+/**
+ * A box hole with corner relief (Discussion #2296): the rectangle with three quarters of a circle round each corner,
+ * counter-clockwise like the rounded rectangle; exact lines and arcs, so the kernel builds it as a CAD body.
+ */
+export function cornerReliefLoop(width: number, depth: number, diameter: number): CadModifierProfileLoop {
+  return loopFromCorners(cornerReliefArcs(width, depth, diameter).map(({ cx, cz, r, start, end }) => {
+    const arc: Arc = { cx, cz, rx: r, rz: r, start, end };
+    return { start: profileArcPoint(arc, start), end: profileArcPoint(arc, end), arc };
+  }));
 }
 
 /** A rectangle with all four corners rounded by `radius`, counter-clockwise from the lower right. */
@@ -1649,6 +1664,16 @@ export function cadModifierProfileForShape(shape: WorkplaneShape, options: { des
       return null;
     }
   }
+  const relief = shapeCornerReliefDiameter(shape);
+  if (relief > 0) {
+    try {
+      const part: CadModifierProfilePart = { kind: "extrusion", loops: [cornerReliefLoop(width, depth, relief)], height: shape.height, transform: profileTransformForShape(shape) };
+      validateCadProfile(part);
+      return part;
+    } catch {
+      return null;
+    }
+  }
   if (!CAD_PROFILE_SHAPE_KINDS.has(shape.kind)) return null;
   try {
     // A spiral bevel gear (Discussion #1299) has twisted flanks the loft cannot build: it stays its mesh.
@@ -1832,9 +1857,10 @@ export function cadModifierGridfinityForShape(shape: WorkplaneShape): CadModifie
   }));
   // An overhang built as a ring (solid, or the lip kept on the grid) plans the bin without it: the part is the whole box.
   // A plate with the GridFlock puzzle is its box, the tabs in it.
+  const box = plan.overhang?.outer ?? plan.box;
   return {
-    width: plan.overhang?.outer.width ?? plan.box.width,
-    depth: plan.overhang?.outer.depth ?? plan.box.depth,
+    width: box.width,
+    depth: box.depth,
     height: plan.size.height,
     gridfinityType: plan.type,
     gridfinityLip: plan.lip,
@@ -1911,8 +1937,9 @@ export function cadModifierGridfinityForShape(shape: WorkplaneShape): CadModifie
     ...(letters.length > 0 ? { gridfinityLetters: letters } : {}),
     // Mesh and body are built at the size of the grid units, which canonicalizeShape
     // keeps the shape's box at; a box that differs anyway stretches the body to it. A
-    // solid overhang's plan is the bin on the grid, and the box is its whole outline.
-    transform: profileTransformForShape(shape, new THREE.Matrix4().makeScale(width / (plan.overhang?.outer.width ?? plan.size.width), shape.height / plan.size.height, depth / (plan.overhang?.outer.depth ?? plan.size.depth))),
+    // solid overhang's plan is the bin on the grid, and the box is its whole outline, as a
+    // puzzle plate's box is with its tabs (Discussion #2232).
+    transform: profileTransformForShape(shape, new THREE.Matrix4().makeScale(width / box.width, shape.height / plan.size.height, depth / box.depth)),
   };
 }
 

@@ -261,6 +261,44 @@ describe("STEP export round-trip (real OCCT kernel)", () => {
     expect(near(await reimportVolume(blob), expected)).toBe(true);
   });
 
+  it("exports a cone of two equal radii as the cylinder it is, which the kernel's own cone refuses", async () => {
+    const { occtKernel } = await import("@/lib/brepKernel");
+    const kernel = occtKernel()!;
+    expect(() => kernel.makeCone(10, 10, 20)).toThrow();
+    // The cylinder the edge tool builds in its place stands where the cone would: on its base, along the same axis.
+    const bounds = (handle: Parameters<typeof kernel.getBoundingBox>[0]) => {
+      const box = kernel.getBoundingBox(handle);
+      return [box.xmin, box.ymin, box.zmin, box.xmax, box.ymax, box.zmax];
+    };
+    const cylinder = bounds(kernel.makeCylinder(10, 20));
+    bounds(kernel.makeCone(10, 10 - 1e-4, 20)).forEach((value, index) => expect(cylinder[index]).toBeCloseTo(value, 3));
+
+    for (const mirrorY of [false, true]) {
+      const straight = shape({ kind: "cone", name: "Straight cone", width: 20, depth: 20, height: 20, size: 20, baseRadius: 10, topRadius: 10, mirrorY });
+      const { blob, exportedCount, skipped } = await exportShapesToStep([straight]);
+      expect(skipped).toEqual([]);
+      expect(exportedCount).toBe(1);
+      expect(near(await reimportVolume(blob), PI * 100 * 20, 1e-4)).toBe(true);
+    }
+  });
+
+  it("exports a cone without a base radius of its own with the top radius it is drawn with", async () => {
+    // An older file: the base is half the width, the top radius counts in millimetres.
+    const frustum = shape({ kind: "cone", name: "Frustum", width: 20, depth: 20, height: 20, size: 20, topRadius: 5 });
+    const { blob, exportedCount, skipped } = await exportShapesToStep([frustum]);
+    expect(skipped).toEqual([]);
+    expect(exportedCount).toBe(1);
+    expect(near(await reimportVolume(blob), (PI * 20 / 3) * (100 + 50 + 25), 1e-4)).toBe(true);
+  });
+
+  it("skips a box with a rounded radius of an older file instead of exporting a sharp box", async () => {
+    const rounded = shape({ kind: "box", name: "Rounded", width: 20, depth: 20, height: 20, size: 20, radius: 3 });
+    const box = shape({ kind: "box", name: "Box", x: 40, width: 8, depth: 8, height: 8 });
+    const { exportedCount, skipped } = await exportShapesToStep([rounded, box]);
+    expect(exportedCount).toBe(1);
+    expect(skipped.map((s) => s.name)).toEqual(["Rounded"]);
+  });
+
   it("skips non-exact shapes with descriptive reasons but still exports the rest", async () => {
     const box = shape({ kind: "box", name: "Box", width: 8, depth: 8, height: 8 });
     const vase = shape({ kind: "vase", name: "Vase", width: 8, depth: 8, height: 8 });
@@ -658,6 +696,38 @@ describe("STEP export round-trip (real OCCT kernel)", () => {
     const stretched = await exportShapesToStep([edited({ width: 40, size: 40 })]);
     expect(stretched.skipped).toEqual([]);
     expect(near(await reimportVolume(stretched.blob), volume * 2, 1e-3)).toBe(true);
+  });
+
+  it("exports a stroked sketch body with its walls, the kernel's offset curves made splines for the file", async () => {
+    const { occtKernel } = await import("@/lib/brepKernel");
+    const { buildStrokedSketchSolid } = await import("@/lib/cadSketchStroke");
+    const { silhouetteSketchProfile } = await import("@/lib/sketchCadProfile");
+    const { readFileSync } = await import("node:fs");
+    const kernel = occtKernel()!;
+    // An "R" and a "b" drawn with curves, as an SVG brings them, with a wall of 1.2 mm round each: the wall's far side
+    // is an offset curve, which the STEP writer leaves without the curve it is offset from.
+    const outline = silhouetteSketchProfile(JSON.parse(readFileSync("tests/fixtures/rb-svg-outline-982.json", "utf8")));
+    const built = buildStrokedSketchSolid(kernel, outline, { width: 1.2, align: "outside", join: "round", cap: "flat" }, 15)!;
+    const box = kernel.getBoundingBox(built, false);
+    const solid = kernel.translate(built, -(box.xmin + box.xmax) / 2, -box.ymin, -(box.zmin + box.zmax) / 2);
+    expect(kernel.getSubShapes(solid, "edge").some((edge) => kernel.curveType(edge) === "offset")).toBe(true);
+    const volume = kernel.getVolume(solid);
+    const frame = { x: 0, z: 0, elevation: 0, width: box.xmax - box.xmin, depth: box.zmax - box.zmin, height: box.ymax - box.ymin };
+    const stroked = shape({ kind: "mesh", name: "Stroked", width: frame.width, depth: frame.depth, height: frame.height, cadBrep: kernel.toBREP(solid), cadBrepFrame: frame });
+
+    const result = await exportShapesToStep([stroked]);
+    expect(result.skipped).toEqual([]);
+    const imported = kernel.importStep(await result.blob.text());
+    const solids = kernel.isSolid(imported) ? [imported] : kernel.getSubShapes(imported, "solid");
+    expect(solids.length).toBeGreaterThan(0);
+    expect(solids.every((body) => kernel.isValid(body))).toBe(true);
+    expect(near(solids.reduce((sum, body) => sum + kernel.getVolume(body), 0), volume, 1e-3)).toBe(true);
+    expect(kernel.getSubShapes(imported, "edge").some((edge) => kernel.curveType(edge) === "offset")).toBe(false);
+
+    // A body without offset curves is not sent through the general transform: a box keeps its six planes.
+    const plain = await exportShapesToStep([shape({ kind: "mesh", name: "Box", width: 20, depth: 30, height: 10, cadBrep: kernel.toBREP(kernel.translate(kernel.makeBox(20, 10, 30), -10, 0, -15)), cadBrepFrame: { x: 0, z: 0, elevation: 0, width: 20, depth: 30, height: 10 } })]);
+    const plainBody = kernel.importStep(await plain.blob.text());
+    expect(kernel.getSubShapes(plainBody, "face").map((face) => kernel.surfaceType(face))).toEqual(Array(6).fill("plane"));
   });
 
   it("throws when there is nothing exact to export", async () => {

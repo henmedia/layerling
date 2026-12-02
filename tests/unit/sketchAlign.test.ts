@@ -61,4 +61,33 @@ describe("aligning outlines in a sketch (#836)", () => {
     expect(Math.max(...moved.map((point) => point.x))).toBeCloseTo(70, 9);
     expect(alignSketchSelection(profile(square("a", 0, 0, 10, true), square("b", 5, 5, 3, true)), ["a1", "a2", "a3", "a4", "b1", "b2", "b3", "b4"], "left")).toBeNull();
   });
+
+  it("takes an outline with one locked point as one that stays, and lines the others up on it", () => {
+    // One corner of the right square is locked: it cannot move, so the free square goes to it, not to the middle of both.
+    const partly = square("b", 50, 0, 20);
+    partly.points[0] = { ...partly.points[0], locked: true };
+    const sketch = profile(square("a", 0, 0, 10), partly);
+    const moved = alignSketchSelection(sketch, ids(sketch), "centerX")!;
+    expect(moved.every((point) => point.id.startsWith("a"))).toBe(true);
+    expect(middle(moved).x).toBeCloseTo(60, 9);
+    // A second click finds nothing left to do.
+    const once = { ...sketch, points: sketch.points.map((point) => moved.find((next) => next.id === point.id) ?? point) };
+    expect(alignSketchSelection(once, ids(once), "centerX")).toBeNull();
+  });
+
+  it("has nothing to line up when every outline has a locked point", () => {
+    const a = square("a", 0, 0, 10);
+    const b = square("b", 50, 5, 20);
+    a.points[2] = { ...a.points[2], locked: true };
+    b.points[0] = { ...b.points[0], locked: true };
+    const sketch = profile(a, b);
+    expect(canAlignSketchSelection(sketch, ids(sketch))).toBe(false);
+    expect(alignSketchSelection(sketch, ids(sketch), "left")).toBeNull();
+    // With a free outline beside them there is, and only that one moves, onto the frame round the two that stay.
+    const withFree = profile(a, b, square("c", 100, 30, 4));
+    expect(canAlignSketchSelection(withFree, ids(withFree))).toBe(true);
+    const moved = alignSketchSelection(withFree, ids(withFree), "right")!;
+    expect(moved.map((point) => point.id).sort()).toEqual(["c1", "c2", "c3", "c4"]);
+    expect(Math.max(...moved.map((point) => point.x))).toBeCloseTo(70, 9);
+  });
 });

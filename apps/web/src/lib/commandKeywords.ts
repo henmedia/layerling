@@ -72,6 +72,7 @@ export const COMMAND_KEYWORDS: Readonly<Record<string, readonly string[]>> = {
   "user-guide": ["user guide", "full guide", "manual", "handbook", "documentation", "docs", "help", "anleitung", "handbuch", "hilfe", "dokumentation"],
   guide: ["guide", "help", "manual", "tutorial", "anleitung", "hilfe", "kurzanleitung"],
   "whats-new": ["what's new", "whats new", "news", "updates", "update", "changes", "changelog", "release notes", "new features", "was ist neu", "neuerungen", "neu", "aenderungen", "änderungen", "neue funktionen"],
+  "view-bar-guide": ["view bar", "viewbar", "camera bar", "left bar", "bar on the left", "view buttons", "icons", "cheat sheet", "cheatsheet", "ansichtsleiste", "leiste links", "linke leiste", "kameraleiste", "symbole", "spickzettel"],
   shortcuts: ["shortcuts", "keys", "keyboard", "tastenkuerzel", "tastenkürzel", "tastatur", "hotkeys", "own keys", "custom keys", "eigene tasten", "taste festlegen"],
   "shapes-panel": ["shapes", "add shape", "basic shapes", "shape library", "panel", "formen", "form hinzufügen", "grundformen", "formenauswahl", "bibliothek"],
   "mode-geometry": ["3d", "editor", "geometry", "bodies", "koerper", "körper"],

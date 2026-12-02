@@ -127,6 +127,33 @@ function mcpShapeSettings(shape: WorkplaneShape): Record<string, string | number
   return Object.keys(settings).length > 0 ? settings : undefined;
 }
 
+export type McpFacePoint = { point: PivotPoint; normal: PivotPoint };
+
+/** The point on a face and its normal in an MCP call, or null unless both are there and the normal has a direction. */
+export function mcpFacePoint(value: unknown): McpFacePoint | null {
+  const { point, normal } = (value ?? {}) as Record<string, unknown>;
+  const vec3 = (entry: unknown) => (Array.isArray(entry) && entry.length === 3 && entry.every((part) => typeof part === "number" && Number.isFinite(part))
+    ? { x: entry[0] as number, y: entry[1] as number, z: entry[2] as number }
+    : null);
+  const [at, out] = [vec3(point), vec3(normal)];
+  return at && out && out.x ** 2 + out.y ** 2 + out.z ** 2 >= 1e-12 ? { point: at, normal: out } : null;
+}
+
+/** The faces push_face takes as a list: a side's name or a point and normal each; null when it takes just the one face. */
+export function mcpPushFaceTargets(params: Record<string, unknown>): Array<string | McpFacePoint> | null {
+  const { targetFaces } = params;
+  if (targetFaces === undefined || targetFaces === null) return null;
+  if (!Array.isArray(targetFaces) || targetFaces.length === 0) throw new Error("targetFaces must list at least one face");
+  if ([params.targetFace, params.point, params.normal].some((value) => value !== undefined && value !== null)) {
+    throw new Error("Give targetFaces, or targetFace or point and normal for one face, not both");
+  }
+  return targetFaces.map((entry: unknown, index) => {
+    const face = typeof entry === "string" ? entry : mcpFacePoint(entry);
+    if (!face) throw new Error(`targetFaces[${index}] must be a side (top, bottom, left, right, front or back), or { point: [x, y, z], normal: [x, y, z] }`);
+    return face;
+  });
+}
+
 export function mcpShapeSummary(shape: WorkplaneShape): LayerlingMcpShapeSummary {
   return {
     id: shape.id,

@@ -13,6 +13,10 @@ Dokud tvary nesloučíte, výřez nic neodebírá. Jen ukazuje, kde později zmi
 
 ![Válec je výřez a vyčnívá nad kvádr, aby jej prořízl v celé výšce.](shot:hole-before)
 
+### Místo pro ostré rohy v kvádrovém otvoru
+
+Ostrý vnitřní roh obdélníkového otvoru tiskárna vytisknout nedokáže: tryska je kulatá, takže každý roh vyjde trochu zaoblený a díl s ostrými rohy, třeba čtvercový čep nebo vložka, nejde dovnitř. Nastavte {{ui:shape.box}} jako otvor a zapněte {{ui:prop.cornerRelief}}: na každém rohu pak sedí malý kulatý otvor a dává rohům dílu místo. {{ui:prop.cornerReliefDiameter}} začíná na 0,5 mm, což sedí pro trysku 0,4 mm; berte zhruba velikost trysky plus 0,1 mm. Průměr zůstává stejný, když měníte velikost kvádru, a otvor je přesné těleso. Plný kvádr si své ostré rohy ponechá.
+
 ## Sloučení
 
 Vyberte plná tělesa i výřezy a zvolte {{ui:editor.tool.group}} ([[Ctrl]]+[[G]]). Výřezy odeberou materiál z těles, která protínají. Výsledek tvoří jeden nový tvar.
@@ -105,6 +109,7 @@ Upozornění: zkosení a zaoblení provedená na **celém** sloučeném tělese 
 - {{ui:split.position}} určuje polohu roviny pomocí posuvníku nebo číselného zadání. Začíná uprostřed výběru. Rovinou lze také posouvat za hrot šipky, v krocích 0,1 mm.
 - {{ui:split.pickFace}} pod polohou přiloží rovinu na plochu tělesa. Klikněte na tlačítko a pak na požadovanou plochu. Orientace, obě natočení i poloha se přizpůsobí. Během výběru ukazuje modrá rovina pod kurzorem zaměřenou plochu. Lze použít i plochu nevybraného tělesa, rovina však zůstává v rozsahu výběru. [[Esc]] ukončí výběr plochy a ponechá rovinu na místě.
 - Po {{ui:split.pickFace}} se pod tlačítkem objeví pole {{ui:split.fromFace}} s 0: říká, jak daleko je rovina od vybrané plochy. Zadejte -25 a rovina se posune 25 mm pod plochu, 10 a posune se 10 mm nad ni, takže řez v dané vzdálenosti od plochy nepotřebuje počítání. Poloha roviny nad ním dál ukazuje skutečnou výšku. Pole zmizí, jakmile rovina dostane jiný směr nebo natočení.
+- Dokud táhneš šipku roviny, ukazuje štítek vedle ukazatele, o kolik ses s ní posunul od uchopení, třeba +12,50 mm; proti směru šipky má číslo minus. V režimu {{ui:split.modeStretch}} to funguje stejně a po puštění štítek zmizí.
 - Dva posuvníky natočení umožňují otáčet rovinou kolem zbývajících os až o 180° na obě strany. Natočení lze kombinovat.
 
 {{ui:split.apply}} nebo [[Enter]] provede řez, [[Esc]] jej zruší. Při vybírání plochy první [[Esc]] ukončí pouze toto vybírání. Každý protnutý objekt se rozdělí na dvě uzavřená tělesa pojmenovaná podle strany, například „Kvádr (Z+)“ a „Kvádr (Z-)“. Neprotnuté objekty se nezmění. Výřez se rozdělí na dva výřezy a duté těleso si zachová dutinu. Obě poloviny zůstanou na původním místě. Pro tisk je položte plochou řezu na podložku pomocí {{ui:editor.tool.layFlat}}.
@@ -129,6 +134,7 @@ Upozornění: zkosení a zaoblení provedená na **celém** sloučeném tělese 
 - {{ui:split.dovetailWidth}} je šířka lišty tam, kde vychází z plochy řezu, zpočátku 6 mm.
 - {{ui:split.dovetailDepth}} je, jak daleko vyčnívá z plochy řezu do druhé poloviny, zpočátku 4 mm. Drážka je o 0,3 mm hlubší, aby se poloviny úplně dovřely.
 - {{ui:split.dovetailAngle}} je, jak moc se každý bok odklání ven od kolmice k ploše řezu, od 5° do 30°, zpočátku 15°. Čím větší, tím širší je horní strana lišty a tím pevněji drží.
+- {{ui:split.dovetailChamfers}}, na začátku zapnuto, dává koncům pera a ústí drážky malé sražení, aby se při zasouvání polovin našly. Vypněte ho pro spoj, který končí zarovnaně, jako rybina ve dřevě nebo vyříznutá CNC frézou či plazmou; jednotlivé hrany můžete i potom srazit nástrojem pro sražení.
 - {{ui:split.dovetailAutoTurn}} je zpočátku zapnuto: na stojící ploše řezu vedou lišty nahoru, v případě potřeby menší, takže se tisknou bez podpěr (napříč stojící plochou by trčely do strany); na ležící ploše řezu vedou podélně, kde se vejdou, a napříč, kde ne, například na úzké ploše. Po vypnutí určuje {{ui:split.dovetailTurn}}: 0 je vede podélně, 90 napříč a úhel mezi tím je natočí o tolik.
 - Na tenké desce, od 3 mm, vedou lišty napříč řeznou plochou, z jedné strany desky na druhou, v nastavené velikosti: poloviny pak zasunete do sebe shora, jako dílky skládačky.
 - Když je {{ui:split.connectorCount}} na 0, lišta příliš široká nebo hluboká pro plochu řezu se zmenší, až se vejde, nejvýš na 3 mm šířky a 1,5 mm hloubky. Panel pak řekne, jakou velikost dostala.

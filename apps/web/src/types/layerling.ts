@@ -588,6 +588,8 @@ export type ShapeCustomization = {
    * countersink take it while they are holes. The height still counts to the shoulder, the tip lies below it.
    */
   drillPointAngle?: number;
+  /** Box set as a hole: corner relief (Discussion #2296), the diameter of the round hole on each corner, as on the shape. */
+  cornerRelief?: number;
   /** Counterbore, countersink and double countersink: a slotted hole (Discussion #1531), as on the shape. */
   screwHoleSlot?: boolean;
   /** Countersink and double countersink: how far in mm the head sits below the face (Discussion #1531), as on the shape. */
@@ -908,6 +910,8 @@ export type SketchProfile = {
   inset?: SketchInset;
   /** Which edge of a swept cross-section runs along the path: "center" (the default, left out) or "left"/"right" as seen along the path. */
   sweepAnchor?: SweepAnchor;
+  /** How large a swept cross-section is at the end of its path, in percent of its start: 100 (the default, left out) keeps its size. */
+  sweepEndSize?: number;
   /** The sketch body's notes, only while the sketch is open, so that undo takes them along; a body never keeps them here. */
   notes?: SketchNote[];
 };
@@ -1743,6 +1747,12 @@ export type WorkplaneShape = {
    * countersink take it while they are holes. The height still counts to the shoulder, the tip lies below it.
    */
   drillPointAngle?: number;
+  /**
+   * Corner relief (Discussion #2296): the diameter in mm of a small round hole on each corner of a box set as a
+   * hole, so a part with sharp corners fits although the nozzle rounds the hole's corners. Missing or 0 means none;
+   * a solid box keeps it and builds sharp (cornerRelief.ts).
+   */
+  cornerRelief?: number;
   /**
    * Counterbore, countersink and double countersink: a slotted hole (Discussion #1531). The head and the shaft run
    * along a slot instead of standing round, so the part can still be moved a little before the screw is tightened.

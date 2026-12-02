@@ -34,7 +34,7 @@ contents: questions
 
 ### 怎樣把設計帶到另一台電腦或另一個瀏覽器？
 
-在匯出視窗中把它存成 .lyl 檔案，再到另一台電腦的起始頁開啟該檔案。要一次帶走所有設計，在這邊使用 {{ui:dashboard.backupAll}}，在那邊使用 {{ui:dashboard.restoreBackup}}；已經存在的設計不會重複加入。
+在匯出視窗中把它存成 .lyl 檔案，再到另一台電腦的起始頁開啟該檔案。要一次帶走所有設計，在這邊使用 {{ui:dashboard.backupAll}}，在那邊使用 {{ui:dashboard.restoreBackup}}；已經存在的設計不會重複加入。如果備份中有某個現有設計的較新版本，會詢問你：{{ui:backupDiffers.replace}}或{{ui:backupDiffers.copy}}。這樣兩台電腦可以保持一致：在一台上{{ui:dashboard.backupAll}}，在另一台上{{ui:dashboard.restoreBackup}}。
 
 更多：[備份與轉交](chapter:files-and-saving#backing-up-and-passing-on)
 
@@ -232,11 +232,19 @@ SVG 匯入後是一個高 4 mm 的草圖實體，它的點可以在草圖模式�
 
 更多：[匯入](chapter:files-and-saving#importing)
 
+### 如何取得多色 SVG 的輪廓或剪影？
+
+多色 SVG 匯入後每種顏色是一個實體，所以無法一次為所有實體設定填充。選取它的所有部分，點擊檢視列中的 {{ui:camera.sketchFromOutline}}：從上方看到的整體輪廓會成為一個新草圖，{{ui:sketch.finishSketch}} 將它變成實體。在它的屬性中，{{ui:prop.sketchSilhouette}} 去掉孔，{{ui:prop.sketchFill}} {{ui:prop.sketchFill.outside}} 把它變成外輪廓線。彩色部分保持不變。
+
+更多：[匯入](chapter:files-and-saving#importing)
+
 ## 圓角與倒角
 
 ### 為什麼圓角套用不上去？
 
 多半是對那個位置來說圓角太大：它會延伸到相鄰的面上，或者邊彎得比圓角半徑還急。通常少一兩公釐就行；在尖角處，圓角需要的空間比半徑看起來的更多。如果這些邊無法一起做圓角，請一次少選幾條；擋路的那條邊會畫成紅色。{{ui:edge.findLargest}} 會幫你找出合適的尺寸。
+
+外側的邊還有一個變通辦法：做一個輪廓和尺寸相同的簡單形狀，例如長方體或膠囊體，對它倒角或圓角，把它正好疊在零件上，選取兩者並點選{{ui:editor.tool.intersect}}。只留下兩者共有的部分，零件就得到了同樣的邊。這種方法只能去除材料。
 
 更多：[為邊做倒角與圓角](chapter:edges-and-hollowing#chamfering-and-filleting-edges)
 
@@ -318,8 +326,10 @@ STL、OBJ 和 3MF 只帶來三角形，而邊緣工具只能處理最多 4,000 �
 
 ### 怎樣把我的顏色帶進切片軟體？
 
-匯出 3MF。每個實體都保留自己的顏色，上了多種顏色的實體，其面上帶有上色資訊。Bambu Studio 和 OrcaSlicer 在開啟時會詢問這些顏色如何對應到你的線材。匯出視窗在 {{ui:export.colors.title}} 下列出各顏色，編號順序就是切片軟體把它們設為線材 1、2、3 … 的順序：如果印出來顏色對調了，請檢查每個編號對應的線材。兩種幾乎一樣的顏色仍會成為兩種線材；{{ui:export.colors.merge}} 會把它們合併為一種。
+匯出 3MF。每個實體都保留自己的顏色，上了多種顏色的實體，其面上帶有上色資訊。Bambu Studio 和 OrcaSlicer 在開啟時會詢問這些顏色如何對應到你的線材。如果檔案中有不只一種顏色，每個面還會用其顏色對應的線材塗色，這樣 OrcaSlicer 以及基於它的切片軟體也能帶上顏色。匯出視窗在 {{ui:export.colors.title}} 下列出各顏色，編號順序就是切片軟體把它們設為線材 1、2、3 … 的順序：如果印出來顏色對調了，請檢查每個編號對應的線材。兩種幾乎一樣的顏色仍會成為兩種線材；{{ui:export.colors.merge}} 會把它們合併為一種。
 任意另外兩種顏色可在 {{ui:export.colors.combine}} 下合併：選擇要去掉的顏色和它變成的顏色。這樣也能去掉一種幾乎處處都被塗蓋、最後一點殘留卻仍成為單獨線材的顏色。
+
+如果您的切片軟體（例如 Creality Print）沒有讀取各個獨立實體的顏色，請選取所有零件，點選{{ui:editor.tool.group}}，開啟{{ui:inspector.multicolor}}（[[Shift+M]]），然後重新匯出 3MF。
 
 更多：[多色上色](chapter:shapes#painting-in-several-colours)
 
@@ -334,6 +344,12 @@ STL、OBJ 和 3MF 只帶來三角形，而邊緣工具只能處理最多 4,000 �
 該零件超出列印板邊緣，或高度超過你所選印表機能列印的高度。這只是提示，可以關閉。請在設定中選擇你的印表機，或用 {{ui:editor.tool.split}} 切開過大的零件。
 
 更多：[零件放不下時](chapter:printing#when-something-does-not-fit)
+
+### 為什麼列印件側面的孔頂部會下垂？
+
+水平的孔在頂部需要架橋，線材會在那裡下垂。頂部帶尖角的孔可以避免這點，因為每一層都落在下面一層上。單一個孔：加入{{ui:shape.teardrop}}形狀，設為孔並與零件組成群組。多個孔：開啟{{ui:holePattern.title}}，在{{ui:holePattern.form}}中選擇{{ui:holePattern.form.teardrop}}。
+
+更多：[淚滴孔](chapter:threads-and-mechanics#teardrop-hole)
 
 ## 關於 layerling
 

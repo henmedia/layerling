@@ -666,7 +666,11 @@ function areaContour(picture: PreparedPicture, area: TraceArea, tolerance: numbe
       const index = stack.pop()!;
       const x = index % width;
       const y = (index - x) / width;
-      if (x === 0 || y === 0 || x === width - 1 || y === height - 1) atEdge = true;
+      if (x === 0 || y === 0 || x === width - 1 || y === height - 1) {
+        // The background: nothing of the patch is used then, so there is no need to fill the rest of it.
+        atEdge = true;
+        break;
+      }
       for (const next of [x > 0 ? index - 1 : -1, x < width - 1 ? index + 1 : -1, y > 0 ? index - width : -1, y < height - 1 ? index + width : -1]) {
         if (next >= 0 && !inArea[next] && data[next * 4 + 3] >= 128 && colourDistance(data, next, colour) <= tolerance) {
           inArea[next] = 1;
@@ -766,13 +770,36 @@ function cornerIndexes(samples: readonly TracePoint[], angle: number): number[] 
   return candidates;
 }
 
+/** How many steps of an outline the corner's point looks along each side: CORNER_REACH pixels. */
+function cornerReach(samples: readonly TracePoint[]) {
+  return Math.max(2, Math.round(CORNER_REACH / Math.max(1e-6, perimeter(samples) / samples.length)));
+}
+
+/** The corner points found per outline, by step, and how far they look: neither changes with the tolerance. */
+const cornerPointCache = new WeakMap<readonly TracePoint[], { reach: number; points: Map<number, TracePoint> }>();
+
+/**
+ * The points of an outline's corners, kept per outline (`samples`): the fit is tried at a dozen tolerances for
+ * one number of points, and walking the whole outline for its length at every corner of every try took most of
+ * a trace's time on a picture with many corners (a gear).
+ */
+function cornerPoints(samples: readonly TracePoint[], corners: readonly number[]): TracePoint[] {
+  let known = cornerPointCache.get(samples);
+  if (!known) cornerPointCache.set(samples, (known = { reach: cornerReach(samples), points: new Map() }));
+  const { reach, points } = known;
+  return corners.map((index) => {
+    let point = points.get(index);
+    if (!point) points.set(index, (point = cornerPoint(samples, index, reach)));
+    return point;
+  });
+}
+
 /**
  * Where a corner's point goes: where the two straight sides meet, as long as that is near the step -
  * the outline rounds every corner off by a pixel, the picture's corner is sharp.
  */
-export function cornerPoint(samples: readonly TracePoint[], index: number): TracePoint {
+export function cornerPoint(samples: readonly TracePoint[], index: number, reach = cornerReach(samples)): TracePoint {
   const count = samples.length;
-  const reach = Math.max(2, Math.round(CORNER_REACH / Math.max(1e-6, perimeter(samples) / count)));
   const at = (offset: number) => samples[(((index + offset) % count) + count) % count];
   const a1 = at(-2 * reach);
   const a2 = at(-reach);
@@ -975,7 +1002,7 @@ function ringPieces(samples: readonly TracePoint[], corners: readonly number[], 
     const across = unit(sub(loop[2 % count], loop[(count - 2) % count]));
     pieces.push(...runPieces(loop, straights, across, scale(across, -1), false, tolerance));
   } else {
-    const points = corners.map((index) => cornerPoint(samples, index));
+    const points = cornerPoints(samples, corners);
     corners.forEach((start, order) => {
       const end = corners[(order + 1) % corners.length];
       const steps = (end - start + count) % count || count;

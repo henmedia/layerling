@@ -310,9 +310,9 @@ html[data-theme="dark"] .sketch-image-hint {
 }
 
 .sketch-image-aspect-toggle.active {
-  color: #a55808;
-  background: #f8f4ee;
-  border-color: #d59c5f;
+  color: #5f3000;
+  background: #f6d9ae;
+  border-color: #d97813;
 }
 
 .sketch-image-aspect-toggle:disabled,

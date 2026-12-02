@@ -493,7 +493,8 @@ function applySplitLips(runtime: ManifoldToplevel, positive: ManifoldSolid, nega
  * The dovetail's solids, made in the plane's frame. A tongue is a straight prism along its stretch, its section a
  * trapezoid in t (across) and z (out of the cut face): its width at the face, widening by the flanks' angle to its top,
  * with a foot reaching into its own half so the two join without a skin. Its ends are chamfered all round - the top and
- * both flanks - so whichever end leads finds the groove. The groove is the tongue grown by the clearance: each flank
+ * both flanks - so whichever end leads finds the groove. With `dovetailChamfers` switched off, neither the tongue's ends nor
+ * the groove's mouth are chamfered, so the joint closes flush (Discussion #2258). The groove is the tongue grown by the clearance: each flank
  * moved out square to itself, the floor the end play deeper, a chamfered mouth at the cut face as round a dowel's hole,
  * and it runs right through the other half, so the halves slide together from either side.
  */
@@ -525,8 +526,10 @@ function tongueSolid(runtime: ManifoldToplevel, tongue: SplitTongue, [start, end
     tonguePoint(tongue, position, s, -measures.top, measures.height),
     tonguePoint(tongue, position, s, measures.top, measures.height),
   ];
-  const first = onward.start > 0 ? section(start - onward.start, full) : [...section(start, shrunk), ...section(start + chamfer, full)];
-  const last = onward.end > 0 ? section(end + onward.end, full) : [...section(end - chamfer, full), ...section(end, shrunk)];
+  // Without a chamfer an end is simply the full section there, square to the stretch (Discussion #2258).
+  const squareEnd = (s: number) => section(s, full);
+  const first = onward.start > 0 ? section(start - onward.start, full) : chamfer > 0 ? [...section(start, shrunk), ...section(start + chamfer, full)] : squareEnd(start);
+  const last = onward.end > 0 ? section(end + onward.end, full) : chamfer > 0 ? [...section(end - chamfer, full), ...section(end, shrunk)] : squareEnd(end);
   const solid = runtime.Manifold.hull([...first, ...last]);
   created.push(solid);
   return solid;
@@ -563,12 +566,19 @@ function grooveSolid(runtime: ManifoldToplevel, tongue: SplitTongue, start: numb
   const slope = Math.tan(radians);
   const flank = (z: number) => options.dovetailWidth / 2 + z * slope + options.clearance / Math.cos(radians);
   const floor = dovetailGrooveDepth(options);
-  // The mouth's chamfer at 45 degrees from the face, out to where it meets the flank.
-  const meet = HOLE_MOUTH_CHAMFER / (1 + slope);
-  const mouth = flank(0) + HOLE_MOUTH_CHAMFER + CONNECTOR_OVERLAP;
-  const section = new runtime.CrossSection([[
-    [-mouth, -CONNECTOR_OVERLAP], [mouth, -CONNECTOR_OVERLAP], [flank(meet), meet], [flank(floor), floor], [-flank(floor), floor], [-flank(meet), meet],
-  ]]);
+  // The mouth's chamfer at 45 degrees from the face, out to where it meets the flank. With the chamfers switched off the
+  // flanks run straight on to the face, so the joint closes flush there as well (Discussion #2258).
+  const section = options.dovetailChamfers === false
+    ? new runtime.CrossSection([[
+      [-flank(-CONNECTOR_OVERLAP), -CONNECTOR_OVERLAP], [flank(-CONNECTOR_OVERLAP), -CONNECTOR_OVERLAP], [flank(floor), floor], [-flank(floor), floor],
+    ]])
+    : (() => {
+      const meet = HOLE_MOUTH_CHAMFER / (1 + slope);
+      const mouth = flank(0) + HOLE_MOUTH_CHAMFER + CONNECTOR_OVERLAP;
+      return new runtime.CrossSection([[
+        [-mouth, -CONNECTOR_OVERLAP], [mouth, -CONNECTOR_OVERLAP], [flank(meet), meet], [flank(floor), floor], [-flank(floor), floor], [-flank(meet), meet],
+      ]]);
+    })();
   created.push(section);
   const pushed = runtime.Manifold.extrude(section, end - start);
   created.push(pushed);

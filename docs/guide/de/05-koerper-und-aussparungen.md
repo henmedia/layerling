@@ -13,6 +13,10 @@ Solange nichts gruppiert ist, passiert mit einer Aussparung nichts. Sie liegt nu
 
 ![Der Zylinder ist eine Aussparung. Er ragt oben aus dem Würfel heraus, damit er ihn ganz durchschneidet.](shot:hole-before)
 
+### Platz für scharfe Ecken in einer Quader-Aussparung
+
+Die scharfe Innenecke einer rechteckigen Aussparung kann ein Drucker nicht drucken: Die Düse ist rund, also kommt jede Ecke etwas gerundet heraus, und ein Teil mit scharfen Ecken, etwa ein Vierkantzapfen oder ein Einsatz, geht nicht hinein. Mache einen {{ui:shape.box}} zur Aussparung und schalte {{ui:prop.cornerRelief}} ein: Dann sitzt auf jeder Ecke ein kleines rundes Loch und gibt den Ecken des Teils Platz. {{ui:prop.cornerReliefDiameter}} beginnt bei 0,5 mm, passend für eine 0,4-mm-Düse; nimm etwa die Düsengröße plus 0,1 mm. Der Durchmesser bleibt, wenn du den Quader größer oder kleiner ziehst, und die Aussparung ist ein exakter Körper. Ein Quader als Körper behält seine scharfen Ecken.
+
 ## Gruppieren
 
 Markiere Körper und Aussparung(en) und klicke auf {{ui:editor.tool.group}} ([[Strg]]+[[G]]). Jetzt nehmen die Aussparungen das Material aus den Körpern, die sie berühren. Übrig bleibt eine einzige neue Form.
@@ -109,6 +113,7 @@ Ein Hinweis: Fasen und Verrundungen, die du auf die **ganze** Gruppe gelegt hatt
 - {{ui:split.position}}: wo die Ebene durchgeht, mit dem Schieberegler oder als Zahl. Sie beginnt in der Mitte. Du kannst auch die Pfeilspitze an der Ebene ziehen; die Ebene wandert dann in Schritten von 0,1 mm entlang des Pfeils.
 - {{ui:split.pickFace}}, die Schaltfläche unter der Lage, legt die Ebene auf eine Fläche: Klicke darauf und dann auf die Fläche. Richtung, beide Drehungen und Lage werden passend gesetzt. Während du wählst, zeigt eine blaue Ebene unter dem Zeiger, welche Fläche sie übernimmt. Auch die Fläche eines nicht markierten Körpers geht, um den Schnitt daran auszurichten – die Ebene bleibt aber innerhalb der Auswahl. [[Esc]] beendet das Wählen und lässt die Ebene, wo sie war.
 - Nach {{ui:split.pickFace}} erscheint unter dem Knopf ein Feld {{ui:split.fromFace}} mit 0: Es sagt, wie weit die Ebene von der gewählten Fläche entfernt ist. Mit -25 rückt die Ebene 25 mm unter die Fläche, mit 10 rückt sie 10 mm darüber, so braucht ein Schnitt in festem Abstand zu einer Fläche keine Rechnung. Die Ebenenlage darüber zeigt weiter die echte Höhe. Das Feld verschwindet, sobald die Ebene eine andere Ausrichtung oder Drehung bekommt.
+- Solange du den Pfeil der Ebene ziehst, zeigt ein Schild neben dem Zeiger, wie weit du sie seit dem Anfassen verschoben hast, etwa +12,50 mm; gegen die Pfeilrichtung steht ein Minus davor. Bei {{ui:split.modeStretch}} ist es genauso, und beim Loslassen verschwindet das Schild.
 - Die beiden Drehregler darunter drehen die Ebene um die anderen beiden Achsen, bis 180° in jede Richtung, für einen schrägen Schnitt. Sie lassen sich kombinieren.
 
 {{ui:split.apply}} oder [[Enter]] schneidet, [[Esc]] bricht ab (beim Wählen einer Fläche beendet das erste [[Esc]] nur das Wählen). Jedes Objekt, durch das die Ebene geht, wird zu zwei geschlossenen Körpern, benannt nach ihrer Seite, zum Beispiel „Quader (Z+)“ und „Quader (Z-)“; Objekte, die sie verfehlt, bleiben, wie sie sind. Aus einer Aussparung werden zwei Aussparungen, und ein ausgehöhlter Körper behält seinen Hohlraum. Beide Hälften bleiben, wo sie waren – zum Drucken legst du jede mit {{ui:editor.tool.layFlat}} auf ihre Schnittfläche.
@@ -133,6 +138,7 @@ Ein Hinweis: Fasen und Verrundungen, die du auf die **ganze** Gruppe gelegt hatt
 - {{ui:split.dovetailWidth}} ist die Breite der Leiste, wo sie aus der Schnittfläche kommt, anfangs 6 mm.
 - {{ui:split.dovetailDepth}} sagt, wie weit sie aus der Schnittfläche in die andere Hälfte ragt, anfangs 4 mm. Die Nut ist 0,3 mm tiefer, damit die Hälften ganz schließen.
 - {{ui:split.dovetailAngle}} sagt, wie weit sich jede Flanke gegenüber der Senkrechten auf der Schnittfläche nach außen neigt, von 5° bis 30°, anfangs 15°. Je größer, desto breiter die Oberseite der Leiste und desto fester hält sie.
+- {{ui:split.dovetailChamfers}} ist anfangs an: Die Enden der Leiste und der Rand der Nut bekommen eine kleine Fase, damit sie beim Zusammenschieben ineinanderfinden. Schalte es aus für eine Verbindung, die bündig endet, wie ein Schwalbenschwanz im Holz oder einer von der CNC-Fräse oder dem Plasmaschneider; einzelne Kanten kannst du danach immer noch mit dem Fasen-Werkzeug anfasen.
 - {{ui:split.dovetailAutoTurn}} ist anfangs an: An einer stehenden Schnittfläche laufen die Leisten dann hinauf, wenn nötig kleiner, so druckst du sie ohne Stützen (quer über eine stehende Fläche stünden sie seitlich über); auf einer liegenden Schnittfläche liegen sie längs, wo sie passen, und quer, wo nicht, etwa auf einer schmalen Fläche. Ausgeschaltet gilt {{ui:split.dovetailTurn}}: 0 legt sie längs, 90 quer, ein Winkel dazwischen dreht sie so weit.
 - Auf einer dünnen Platte, ab 3 mm, laufen die Leisten quer über die Schnittfläche, von einer Seite der Platte zur anderen, in der eingestellten Größe: Die Hälften schiebst du dann von oben zusammen, wie Puzzleteile.
 - Steht {{ui:split.connectorCount}} auf 0, wird eine Leiste, die zu breit oder zu tief für die Schnittfläche ist, verkleinert, bis sie passt, bis hinunter auf 3 mm Breite und 1,5 mm Tiefe. Das Fenster sagt dann, welche Größe sie bekommen hat.

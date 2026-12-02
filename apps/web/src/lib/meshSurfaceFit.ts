@@ -116,9 +116,13 @@ function centroid(points: V3[]): V3 {
 
 function covariance(points: V3[], center: V3) {
   const m = [[0, 0, 0], [0, 0, 0], [0, 0, 0]];
+  // Written out, without an array for each point's offset: the same nine sums in the same order.
+  const [r0, r1, r2] = m;
   for (const p of points) {
-    const d = sub(p, center);
-    for (let i = 0; i < 3; i += 1) for (let j = 0; j < 3; j += 1) m[i][j] += d[i] * d[j];
+    const x = p[0] - center[0], y = p[1] - center[1], z = p[2] - center[2];
+    r0[0] += x * x; r0[1] += x * y; r0[2] += x * z;
+    r1[0] += y * x; r1[1] += y * y; r1[2] += y * z;
+    r2[0] += z * x; r2[1] += z * y; r2[2] += z * z;
   }
   return m;
 }
@@ -189,15 +193,16 @@ function fitCircleInPlane(points: V3[], origin: V3, u: V3, v: V3): { center: V3;
   // x^2 + y^2 + D x + E y + F = 0
   const AtA = [[0, 0, 0], [0, 0, 0], [0, 0, 0]];
   const Atb = [0, 0, 0];
+  // Each point's row (x, y, 1) written out, without arrays for it: the same sums in the same order.
+  const [row0, row1, row2] = AtA;
   for (const p of points) {
-    const d = sub(p, origin);
-    const x = dot(d, u), y = dot(d, v);
-    const row = [x, y, 1];
+    const dx = p[0] - origin[0], dy = p[1] - origin[1], dz = p[2] - origin[2];
+    const x = dx * u[0] + dy * u[1] + dz * u[2], y = dx * v[0] + dy * v[1] + dz * v[2];
     const rhs = -(x * x + y * y);
-    for (let i = 0; i < 3; i += 1) {
-      Atb[i] += row[i] * rhs;
-      for (let j = 0; j < 3; j += 1) AtA[i][j] += row[i] * row[j];
-    }
+    Atb[0] += x * rhs; Atb[1] += y * rhs; Atb[2] += rhs;
+    row0[0] += x * x; row0[1] += x * y; row0[2] += x;
+    row1[0] += y * x; row1[1] += y * y; row1[2] += y;
+    row2[0] += x; row2[1] += y; row2[2] += 1;
   }
   const sol = solveLinear(AtA, Atb);
   if (!sol) return null;
@@ -216,10 +221,11 @@ export function fitCircle3D(points: V3[]): { center: V3; normal: V3; radius: num
   const circle = fitCircleInPlane(points, origin, u, v);
   if (!circle) return null;
   let error = 0;
+  const n = plane.normal, c = circle.center;
   for (const p of points) {
-    const off = dot(sub(p, origin), plane.normal);
-    const inPlane = sub(sub(p, scale(plane.normal, off)), circle.center);
-    error = Math.max(error, Math.hypot(norm(inPlane) - circle.radius, off));
+    const off = (p[0] - origin[0]) * n[0] + (p[1] - origin[1]) * n[1] + (p[2] - origin[2]) * n[2];
+    const inPlane = Math.hypot(p[0] - n[0] * off - c[0], p[1] - n[1] * off - c[1], p[2] - n[2] * off - c[2]);
+    error = Math.max(error, Math.hypot(inPlane - circle.radius, off));
   }
   return { center: circle.center, normal: plane.normal, radius: circle.radius, error };
 }
@@ -314,7 +320,17 @@ export function fitTorus(points: V3[], normals: V3[], options: FitOptions = {}):
   const c0 = centroid(points);
   for (const p of points) extent = Math.max(extent, norm(sub(p, c0)));
   if (!(extent > 0)) return null;
-  const spineFor = (r: number) => fitCircle3D(points.map((p, k) => sub(p, scale(normals[k], r))));
+  // The points moved along their normals, in one list for all the radii tried (some 130 of them).
+  const moved: V3[] = points.map(() => [0, 0, 0]);
+  const spineFor = (r: number) => {
+    for (let k = 0; k < points.length; k += 1) {
+      const p = points[k], n = normals[k], q = moved[k];
+      q[0] = p[0] - n[0] * r;
+      q[1] = p[1] - n[1] * r;
+      q[2] = p[2] - n[2] * r;
+    }
+    return fitCircle3D(moved);
+  };
   const errorFor = (r: number) => spineFor(r)?.error ?? Infinity;
   let best: { r: number; e: number } | null = null;
   for (const sign of [1, -1]) {
@@ -365,36 +381,112 @@ function fromParams(kind: SurfaceKind, x: number[]): AnalyticSurface {
 /** At most this many points go into a refinement: an even pick of them, the same every time. */
 const REFINE_POINTS = 240;
 
+/**
+ * The refinement's working memory, kept from one call to the next and grown when a call needs more: a mesh of twenty
+ * thousand triangles is refined a thousand times over, and each call used to make some thousand short-lived arrays.
+ * The picked points lie flat in `points` (x, y, z), the distances as they are, a step up and a step down each
+ * parameter and at the candidate in four rows, and the derivatives a row for each point.
+ */
+const scratch = { points: new Float64Array(0), now: new Float64Array(0), next: new Float64Array(0), up: new Float64Array(0), down: new Float64Array(0), jacobian: new Float64Array(0) };
+
+/**
+ * The distances of the picked points to the surface the parameters stand for, written into `out`. The same sums in
+ * the same order as fromParams and surfaceDistance make them, so that a fit comes out to the last digit as it did
+ * when each distance was asked for on its own.
+ */
+function distancesInto(kind: SurfaceKind, x: number[], points: Float64Array, count: number, out: Float64Array) {
+  const ox = x[0], oy = x[1], oz = x[2];
+  if (kind === "sphere") {
+    const radius = Math.abs(x[3]);
+    for (let i = 0, at = 0; i < count; i += 1, at += 3) out[i] = Math.hypot(points[at] - ox, points[at + 1] - oy, points[at + 2] - oz) - radius;
+    return;
+  }
+  const ax = Math.sin(x[3]) * Math.cos(x[4]), ay = Math.sin(x[3]) * Math.sin(x[4]), az = Math.cos(x[3]);
+  if (kind === "cylinder") {
+    const radius = Math.abs(x[5]);
+    for (let i = 0, at = 0; i < count; i += 1, at += 3) {
+      const dx = points[at] - ox, dy = points[at + 1] - oy, dz = points[at + 2] - oz;
+      const h = dx * ax + dy * ay + dz * az;
+      out[i] = Math.hypot(dx - ax * h, dy - ay * h, dz - az * h) - radius;
+    }
+    return;
+  }
+  if (kind === "cone") {
+    const cos = Math.cos(x[5]), sin = Math.sin(x[5]);
+    for (let i = 0, at = 0; i < count; i += 1, at += 3) {
+      const dx = points[at] - ox, dy = points[at + 1] - oy, dz = points[at + 2] - oz;
+      const h = dx * ax + dy * ay + dz * az;
+      out[i] = Math.hypot(dx - ax * h, dy - ay * h, dz - az * h) * cos - h * sin;
+    }
+    return;
+  }
+  if (kind !== "torus") throw new Error(`no parameters for ${kind}`);
+  const major = Math.abs(x[5]), minor = Math.abs(x[6]);
+  for (let i = 0, at = 0; i < count; i += 1, at += 3) {
+    const dx = points[at] - ox, dy = points[at + 1] - oy, dz = points[at + 2] - oz;
+    const h = dx * ax + dy * ay + dz * az;
+    out[i] = Math.hypot(Math.hypot(dx - ax * h, dy - ay * h, dz - az * h) - major, h) - minor;
+  }
+}
+
+function sumOfSquares(values: Float64Array, count: number) {
+  let sum = 0;
+  for (let i = 0; i < count; i += 1) sum += values[i] * values[i];
+  return sum;
+}
+
 /** Levenberg-Marquardt on the points' distances to the surface; the start when it does not get better. */
 export function refine<S extends AnalyticSurface>(start: S, allPoints: V3[], iterations = 25): S {
   if (start.kind === "plane") return start;
+  const kind = start.kind;
   const step = Math.max(1, Math.floor(allPoints.length / REFINE_POINTS));
-  const points = step > 1 ? allPoints.filter((_, i) => i % step === 0) : allPoints;
+  const count = Math.ceil(allPoints.length / step);
   let x = toParams(start);
-  const residuals = (params: number[]) => {
-    const s = fromParams(start.kind, params);
-    return points.map((p) => surfaceDistance(s, p));
-  };
-  const cost = (r: number[]) => r.reduce((sum, v) => sum + v * v, 0);
-  let r = residuals(x);
-  let current = cost(r);
-  let lambda = 1e-3;
   const n = x.length;
+  if (scratch.now.length < count) {
+    const room = Math.max(count, 2 * REFINE_POINTS);
+    scratch.points = new Float64Array(room * 3);
+    scratch.now = new Float64Array(room);
+    scratch.next = new Float64Array(room);
+    scratch.up = new Float64Array(room);
+    scratch.down = new Float64Array(room);
+    // A torus has the most parameters, seven.
+    scratch.jacobian = new Float64Array(room * 7);
+  }
+  const { points, up, down, jacobian: J } = scratch;
+  for (let i = 0; i < count; i += 1) {
+    const p = allPoints[i * step];
+    points[i * 3] = p[0];
+    points[i * 3 + 1] = p[1];
+    points[i * 3 + 2] = p[2];
+  }
+  let r = scratch.now, rc = scratch.next;
+  distancesInto(kind, x, points, count, r);
+  let current = sumOfSquares(r, count);
+  let lambda = 1e-3;
+  const shifted = x.slice();
+  const JtJ: number[][] = Array.from({ length: n }, () => new Array<number>(n).fill(0));
+  const Jtr = new Array<number>(n).fill(0);
   for (let it = 0; it < iterations && current > 1e-24; it += 1) {
-    const J: number[][] = points.map(() => new Array(n).fill(0));
     for (let k = 0; k < n; k += 1) {
       const h = Math.max(1e-7, Math.abs(x[k]) * 1e-7);
-      const xp = x.slice(); xp[k] += h;
-      const xm = x.slice(); xm[k] -= h;
-      const rp = residuals(xp), rm = residuals(xm);
-      for (let i = 0; i < points.length; i += 1) J[i][k] = (rp[i] - rm[i]) / (2 * h);
+      shifted[k] = x[k] + h;
+      distancesInto(kind, shifted, points, count, up);
+      shifted[k] = x[k] - h;
+      distancesInto(kind, shifted, points, count, down);
+      shifted[k] = x[k];
+      for (let i = 0; i < count; i += 1) J[i * n + k] = (up[i] - down[i]) / (2 * h);
     }
-    const JtJ = Array.from({ length: n }, () => new Array(n).fill(0));
-    const Jtr = new Array(n).fill(0);
-    for (let i = 0; i < points.length; i += 1) {
+    for (let a = 0; a < n; a += 1) {
+      Jtr[a] = 0;
+      JtJ[a].fill(0);
+    }
+    for (let i = 0; i < count; i += 1) {
       for (let a = 0; a < n; a += 1) {
-        Jtr[a] += J[i][a] * r[i];
-        for (let b = 0; b < n; b += 1) JtJ[a][b] += J[i][a] * J[i][b];
+        const ja = J[i * n + a];
+        Jtr[a] += ja * r[i];
+        const row = JtJ[a];
+        for (let b = 0; b < n; b += 1) row[b] += ja * J[i * n + b];
       }
     }
     let improved = false;
@@ -403,10 +495,13 @@ export function refine<S extends AnalyticSurface>(start: S, allPoints: V3[], ite
       const delta = solveLinear(A, Jtr.map((v) => -v));
       if (!delta) { lambda *= 10; continue; }
       const candidate = x.map((v, k) => v + delta[k]);
-      const rc = residuals(candidate);
-      const cc = cost(rc);
+      distancesInto(kind, candidate, points, count, rc);
+      const cc = sumOfSquares(rc, count);
       if (Number.isFinite(cc) && cc < current) {
-        x = candidate; r = rc; current = cc; lambda = Math.max(1e-9, lambda / 4); improved = true;
+        x = candidate;
+        for (let k = 0; k < n; k += 1) shifted[k] = x[k];
+        const was = r; r = rc; rc = was;
+        current = cc; lambda = Math.max(1e-9, lambda / 4); improved = true;
       } else {
         lambda *= 8;
       }

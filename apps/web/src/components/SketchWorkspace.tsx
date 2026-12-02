@@ -5,7 +5,7 @@ import { pressedDigit, pressedKey } from "@/lib/keyPressed";
 import { previewLabelSpot } from "@/lib/sketchPreviewLabel";
 import { pointCoordinateLabel, pointCoordinateLabelSpot, pointDragStarted } from "@/lib/sketchPointHover";
 import { AlignCenterHorizontal, AlignCenterVertical, AlignEndHorizontal, AlignEndVertical, AlignStartHorizontal, AlignStartVertical, Check, ChevronUp, CornerDownRight, Crop, Crosshair, Eye, EyeOff, FlipHorizontal2, FlipVertical2, Home, Layers, Link, Link2Off, LockKeyhole, LockKeyholeOpen, Magnet, Minus, Plus, Ruler, RulerDimensionLine, Scissors, Slash, Spline, Split, Trash2, WandSparkles, Waves, X } from "lucide-react";
-import { displayedHandle, handleAtOffset, handleOffset } from "@/lib/sketchBezierHandles";
+import { displayedHandle, handleAtOffset, handleOffset, isDegenerateHandle, thirdToward } from "@/lib/sketchBezierHandles";
 import { curveStretches } from "@/lib/sketchCurveThroughPoints";
 import { markEscapeHandled } from "@/lib/escapeHandled";
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type Dispatch, type SetStateAction, type FocusEvent as ReactFocusEvent, type KeyboardEvent as ReactKeyboardEvent, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent, type WheelEvent as ReactWheelEvent } from "react";
@@ -60,6 +60,7 @@ import { planePointToTraced, tracedLinePath, tracedPixelSize, tracedPointOnPlane
 import { useSketchImageTrace, type SketchImageTraceState } from "@/lib/useSketchImageTrace";
 import { DEFAULT_SKETCH_STROKE, SKETCH_STROKE_ALIGNS, SKETCH_STROKE_CAPS, SKETCH_STROKE_JOINS } from "@/lib/sketchStroke";
 import { selectWholeValue } from "@/lib/numberField";
+import { isSweepEndSize, MAX_SWEEP_END_SIZE, MIN_SWEEP_END_SIZE } from "@/lib/sweepSketch";
 import { GuideHelpLink } from "@/components/GuideHelpLink";
 import { displayY, insideZ } from "@/lib/displayAxes";
 import { clampNudge, constrainToAxis, sketchSegmentDragPointIds, sketchSelectedPointIds, sketchSelectedSegmentIds, sketchSelectionMovePointIds, type SketchSelectableEntity, type SketchSelection } from "@/lib/sketchSelection";
@@ -86,6 +87,7 @@ type SketchWorkspaceProps = {
   onOperationChange?: (operation: SketchOperation) => void;
   /** Which edge of a swept section runs along the path, from the badge at the top (#732). */
   onSweepAnchorChange?: (anchor: SweepAnchor) => void;
+  onSweepEndSizeChange?: (size: number) => void;
   revolvePreviewPositions?: number[] | null;
   referenceShapes: WorkplaneShape[];
   /** Where a workplane inside a body cuts it: the outline of the cut per body (id), as an SVG path of loops. */
@@ -809,6 +811,7 @@ export function SketchWorkspace({
   operation = "extrude",
   onOperationChange,
   onSweepAnchorChange,
+  onSweepEndSizeChange,
   revolvePreviewPositions = null,
   referenceShapes,
   referenceSlices,
@@ -2702,7 +2705,7 @@ export function SketchWorkspace({
   return (
     <main className="sketch-workspace-stage" style={sketchColorStyle}>
       {onOperationChange ? (
-        <label className="sketch-mode-badge switchable" title={t("sketch.operationHint")}>
+        <div className="sketch-mode-badge switchable" title={t("sketch.operationHint")}>
           <select
             aria-label={t("sketch.operationHint")}
             value={operation}
@@ -2724,7 +2727,10 @@ export function SketchWorkspace({
               <option value="right">{t("sketch.sweepAnchorRight")}</option>
             </select>
           ) : null}
-        </label>
+          {operation === "sweep" && onSweepEndSizeChange ? (
+            <SweepEndSizeField key={profile.sweepEndSize ?? 100} size={profile.sweepEndSize ?? 100} onChange={onSweepEndSizeChange} />
+          ) : null}
+        </div>
       ) : (
         <div className="sketch-mode-badge">{operation === "revolve" ? t("sketch.modeBadgeRevolve") : operation === "sweep" ? t("sketch.modeBadgeSweep") : t("sketch.modeBadge")}</div>
       )}
@@ -3453,10 +3459,14 @@ export function SketchWorkspace({
             // ran to the pointer - not even to the point being placed.
             const end = pointerAction.origin;
             const handleIn = { x: 2 * end.x - pointerAction.current.x, z: 2 * end.z - pointerAction.current.z };
-            const d = activePoint.handleOut
-              ? `M ${activePoint.x} ${activePoint.z} C ${activePoint.handleOut.x} ${activePoint.handleOut.z} ${handleIn.x} ${handleIn.z} ${end.x} ${end.z}`
-              : `M ${activePoint.x} ${activePoint.z} L ${end.x} ${end.z}`;
-            return <path className="sketch-preview-line" d={d} fill="none" pointerEvents="none" />;
+            // A point placed with a plain click has no handle of its own yet; letting go gives it one a third of the way
+            // toward the new point (withBezierStartHandle), so the preview bends with that one too. Before, it stayed a
+            // straight line and the curve only appeared on letting go (Discussion #2286, second video).
+            const handleOut = activePoint.handleOut && !isDegenerateHandle(activePoint, activePoint.handleOut) ? activePoint.handleOut : thirdToward(activePoint, end);
+            const d = `M ${activePoint.x} ${activePoint.z} C ${handleOut.x} ${handleOut.z} ${handleIn.x} ${handleIn.z} ${end.x} ${end.z}`;
+            // Drawn as the finished line will be, not dashed: thin and dashed it went unseen on the grid, above all
+            // zoomed out or along an axis, and the curve seemed to appear only on letting go (Discussion #2286).
+            return <path className="sketch-preview-curve" d={d} fill="none" pointerEvents="none" />;
           })() : null}
           {activePoint && previewEnd && !typedLine && pointerAction?.kind !== "bezier" && ["line", "bezier", "smooth"].includes(tool) ? (
             <g className="sketch-segment-dimensions preview" pointerEvents="none">
@@ -4200,6 +4210,37 @@ export function SketchWorkspace({
 }
 
 type ImageCalibrationStep = { type: "start" } | { type: "cancel" } | { type: "apply"; length: number };
+
+/** The size of a swept section at the end of its path (#2263): taken with Enter or on leaving the field, put back when it does not fit. */
+function SweepEndSizeField({ size, onChange }: { size: number; onChange: (size: number) => void }) {
+  const [draft, setDraft] = useState(String(size));
+  const value = parseMeasurementInput(draft);
+  const apply = () => {
+    if (!isSweepEndSize(value)) setDraft(String(size));
+    else if (value !== size) onChange(value);
+  };
+  return (
+    <label className="sketch-sweep-end-size" title={t("sketch.sweepEndSizeHint", { min: MIN_SWEEP_END_SIZE, max: MAX_SWEEP_END_SIZE })}>
+      {t("sketch.sweepEndSize")}
+      <input
+        type="text"
+        inputMode="decimal"
+        aria-label={t("sketch.sweepEndSizeHint", { min: MIN_SWEEP_END_SIZE, max: MAX_SWEEP_END_SIZE })}
+        aria-invalid={!isSweepEndSize(value)}
+        value={draft}
+        onFocus={(event) => selectWholeValue(event.currentTarget)}
+        onChange={(event) => setDraft(event.currentTarget.value)}
+        onBlur={apply}
+        onKeyDown={(event) => {
+          if (event.key === "Enter") event.currentTarget.blur();
+          if (event.key === "Escape") setDraft(String(size));
+          event.stopPropagation();
+        }}
+      />
+      %
+    </label>
+  );
+}
 
 function SketchImageInspector({
   image,

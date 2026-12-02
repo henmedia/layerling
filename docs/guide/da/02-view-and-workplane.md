@@ -41,7 +41,39 @@ Træk i kuben for at dreje visningen rundt, ligesom at trække med højre musekn
 
 ### Visningsbjælken
 
-Ved venstre kant er en smal bjælke. Fra toppen:
+Ved venstre kant sidder en smal bjælke. Alle dens knapper oppefra og ned på én gang; knappen over tabellen udskriver tabellen på ét ark til at have ved computeren, eller gemmer den som PDF:
+
+{{print-table}}
+
+| | Knap | Hvad den gør | Tast |
+|---|---|---|---|
+| {{icon:house}} | {{ui:camera.home}} | Hele scenen i visningen | [[Home]] |
+| {{icon:crosshair}} | {{ui:camera.focusSelection}} | Zoomer til markeringen; uden markering hele scenen | [[F]] |
+| {{icon:plus}} | {{ui:camera.zoomIn}} | Zoomer et trin ind | [[+]] |
+| {{icon:minus}} | {{ui:camera.zoomOut}} | Zoomer et trin ud | [[−]] |
+| {{icon:rotate-3d}} | {{ui:camera.touchRotate}} | Én finger drejer visningen, også på en figur (kun berøringsskærme) |  |
+| {{icon:pointer}} | {{ui:camera.touchHandles.all}} | Hvilke håndtag en finger når: alle, flytning, størrelse, drejning eller ingen (kun berøringsskærme) |  |
+| {{icon:cuboid}} | {{ui:camera.orthographic}} | Flad visning uden perspektiv, eller tilbage | [[O]] |
+| {{icon:picture-in-picture-2}} | {{ui:camera.secondView}} | En anden visning i sit eget vindue |  |
+| {{icon:ViewScrollbarsIcon}} | {{ui:camera.showScrollbars}} | Rullepaneler, der skubber visningen |  |
+| {{icon:GridEyeIcon}} | {{ui:camera.hideWorkplane}} | Skjuler pladen med gitteret for at se nedefra |  |
+| {{icon:sliders-vertical}} | {{ui:detail.title}} | Hvor meget der tegnes omkring modellen: noter, mål, gitter og mere | [[V]] holdt nede viser alt |
+| {{icon:panels-top-left}} | {{ui:camera.placeWorkplane}} | Lægger arbejdsplanet på en flade | [[W]] |
+| {{icon:square-dashed-mouse-pointer}} | {{ui:camera.sketchFromFace}} | En skitse fra omridset af en flade, du klikker på |  |
+| {{icon:scan}} | {{ui:camera.sketchFromOutline}} | En skitse fra omridset af markeringen |  |
+| {{icon:scan-eye}} | {{ui:camera.lookOntoWorkplane}} | Drejer visningen lige ind på arbejdsplanet | [[P]] |
+| {{icon:eye}} | {{ui:camera.hideFaceWorkplane}} | Skjuler arbejdsplanet på en flade (kun mens det ligger på en) |  |
+| {{icon:arrow-down-to-line}} | {{ui:camera.resetWorkplane}} | Lægger arbejdsplanet tilbage på grundpladen (kun mens det ligger på en flade) | [[Alt]]+[[W]] |
+| {{icon:slice}} | {{ui:camera.sectionView}} | Skærer visningen op for at se ind |  |
+| {{icon:ruler-dimension-line}} | {{ui:camera.tapeTools}} | Måler mellem punkter og kanter |  |
+| {{icon:FramingSquareIcon}} | {{ui:camera.cornerRulerTool}} | Lægger en vinkel med skala mod et hjørne |  |
+| {{icon:ProtractorIcon}} | {{ui:camera.protractor}} | Måler en vinkel mellem punkter eller flader |  |
+| {{icon:ToolbarNoteIcon}} | {{ui:editor.tool.note}} | Sætter en note på designet | [[N]] |
+| {{icon:eye}} | {{ui:visibility.notes}} | Viser eller skjuler noterne og referencepunkterne | [[Shift]]+[[N]] |
+
+Nogle knapper står kun der, hvor de kan bruges: de to til fingre på en berøringsskærm, den anden visning på en computer, og øjet og pilen for arbejdsplanet, mens det ligger på en flade. Med {{ui:workspace.measureBar}} slået til står målebånd, vinkel, vinkelmåler og snitvisning i en bjælke for sig.
+
+Mere udførligt:
 
 - {{ui:camera.home}} bringer hele scenen tilbage i visningen. Tasten er [[Home]]; [[F]] gør det også, når intet er markeret.
 - {{ui:camera.focusSelection}} zoomer til markeringen ([[F]] eller [[Shift]]+[[F]]); med intet markeret bringer den hele scenen i visningen, som [[F]] gør.

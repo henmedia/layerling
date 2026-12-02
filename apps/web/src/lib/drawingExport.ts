@@ -2,13 +2,20 @@ import * as THREE from "three";
 import { drawingInfoText, type DrawingInfo, type DrawingPrintPaper } from "@/lib/drawingInfo";
 import { GridWelder } from "@/lib/gridWeld";
 import { drawingRotation, projectDrawingMeshes, type DrawingMesh, type DrawingPoint, type DrawingPoint3, type DrawingProjection } from "@/lib/drawingProjection";
+import { dimensionRoom, drawingDimensionPrimitives, resolveDrawingDimensions, sheetTextWidth, type ResolvedDrawingDimension } from "@/lib/drawingDimensions";
 
 export type DrawingHole = { center: DrawingPoint; diameter: number };
 type Stroke = { kind: "line"; a: DrawingPoint; b: DrawingPoint; width: number; dash?: number[] };
 type Label = { kind: "text"; at: DrawingPoint; text: string; size: number; anchor?: "middle" };
 type Primitive = Stroke | Label;
-/** `id` is the letter of the view in the bore table (F, T, R); `name` is what the sheet calls it. */
-export type DrawingView = { id: "F" | "T" | "R"; name: string; projection: DrawingProjection; holes: DrawingHole[] };
+/**
+ * `id` is the letter of the view in the bore table (F, T, R); `name` is what the sheet calls it. `dimensions` are the
+ * ones picked by hand that still fit the view (drawingDimensions.ts), `room` how far they reach past its overall size.
+ */
+export type DrawingView = {
+  id: "F" | "T" | "R"; name: string; projection: DrawingProjection; holes: DrawingHole[];
+  dimensions?: ResolvedDrawingDimension[]; room?: { left: number; right: number; top: number; bottom: number };
+};
 /** One sheet: its size in mm and what is drawn on it. */
 export type DrawingSheet = {
   width: number; height: number; primitives: Primitive[];
@@ -19,7 +26,11 @@ export type DrawingSheet = {
  * The drawing on one sheet, all three views (the SVG), and `pages`, the sheets the PDF is printed
  * on: that same sheet, or pages of the printer's paper with the views split over them when the one sheet is bigger.
  */
-export type GeneratedDrawing = DrawingSheet & { title: string; views: DrawingView[]; pages: DrawingSheet[] };
+export type GeneratedDrawing = DrawingSheet & {
+  title: string; views: DrawingView[]; pages: DrawingSheet[];
+  /** The dimensions picked by hand that are drawn, and how many were left out because they no longer fit the part. */
+  dimensions: ResolvedDrawingDimension[]; droppedDimensions: number;
+};
 
 /** The words on the sheet. English is the default; the editor hands in the interface language's own. */
 export type DrawingLabels = {
@@ -183,6 +194,10 @@ type SheetPlan = {
   /** What the title block calls the sheet, null for one grown past A0; `rank` orders the sheets by size. */
   paper: string | null; rank: number;
   leftCell: number; rightCell: number; upperRow: number; lowerRow: number;
+  /** How far the dimensions picked by hand reach above the tallest view of each row: the views sit that far down. */
+  upperAbove: number; lowerAbove: number;
+  /** What each row keeps under its tallest view: room for the overall size, caption and dimensions below. */
+  upperBelow: number; lowerBelow: number;
   tableInCell: boolean; tableWidth: number; tableHeight: number;
 };
 
@@ -207,21 +222,37 @@ function boreTableSize(rows: readonly DrawingBoreRow[], labels: DrawingLabels) {
  * PRINT_PAPERS), the sheet is that paper, and views that do not fit it are no plan at all.
  */
 function planSheet(views: readonly DrawingView[], table: { width: number; height: number }, onPaper: (typeof PRINT_PAPERS)[DrawingPrintPaper] | null): SheetPlan | null {
-  const view = (id: DrawingView["id"]) => views.find((entry) => entry.id === id)?.projection;
+  const entry = (id: DrawingView["id"]) => views.find((candidate) => candidate.id === id);
+  const view = (id: DrawingView["id"]) => entry(id)?.projection;
   const front = view("F"), top = view("T"), side = view("R");
-  const upperRow = front || side ? Math.max(front?.height ?? 0, side?.height ?? 0) + ROW_EXTRA : 0;
-  const rightCell = front || top ? Math.max(CELL_MIN, (front?.width ?? 0) + 32, (top?.width ?? 0) + 32) : 0;
-  const sideCell = side ? Math.max(CELL_MIN, side.width + 32) : 0;
+  // Dimensions picked by hand widen a view's cell on both sides (it stays centred) and its row above and below.
+  const cellWidth = (id: DrawingView["id"]) => {
+    const found = entry(id);
+    if (!found) return 0;
+    const room = found.room;
+    return found.projection.width + 2 * Math.max(16, (room?.left ?? 0) + 4, (room?.right ?? 0) + 4);
+  };
+  const rowOf = (ids: DrawingView["id"][]) => {
+    const inRow = ids.map(entry).filter((found): found is DrawingView => Boolean(found));
+    if (!inRow.length) return { height: 0, above: 0, below: 0 };
+    const above = Math.max(0, ...inRow.map((found) => (found.room?.top ? found.room.top + 3 : 0)));
+    const below = Math.max(ROW_EXTRA, ...inRow.map((found) => (found.room?.bottom ? found.room.bottom + 10 : 0)));
+    return { height: above + Math.max(...inRow.map((found) => found.projection.height)) + below, above, below };
+  };
+  const upper = rowOf(["F", "R"]), lower = rowOf(["T"]);
+  const upperRow = upper.height;
+  const rightCell = front || top ? Math.max(CELL_MIN, cellWidth("F"), cellWidth("T")) : 0;
+  const sideCell = side ? Math.max(CELL_MIN, cellWidth("R")) : 0;
   const plans: SheetPlan[] = [];
   for (const tableInCell of table.height && top ? [true, false] : [false]) {
     const leftCell = Math.max(sideCell, tableInCell ? table.width : 0);
-    const lowerRow = top ? Math.max(top.height + ROW_EXTRA, tableInCell ? table.height : 0) : 0;
+    const lowerRow = top ? Math.max(lower.height, tableInCell ? table.height : 0) : 0;
     const requiredWidth = LEFT + leftCell + (leftCell && rightCell ? GAP : 0) + rightCell + MARGIN;
     const requiredHeight = 15 + upperRow + (upperRow && lowerRow ? GAP : 0) + lowerRow + (tableInCell ? 0 : table.height) + 6 + TITLE_HEIGHT + MARGIN;
     // The table under the views runs from the left frame; it needs that width too.
     const tableRoom = tableInCell ? 0 : LEFT + table.width + MARGIN;
     const fits = (w: number, h: number) => w >= Math.max(requiredWidth, tableRoom) && h >= requiredHeight;
-    const layout = { leftCell, rightCell, upperRow, lowerRow, tableInCell, tableWidth: table.width, tableHeight: table.height };
+    const layout = { leftCell, rightCell, upperRow, lowerRow, upperAbove: upper.above, lowerAbove: lower.above, upperBelow: upper.below, lowerBelow: lower.below, tableInCell, tableWidth: table.width, tableHeight: table.height };
     if (onPaper) {
       // A page for the printer is that paper itself, the views spread over it.
       if (fits(onPaper.width, onPaper.height)) plans.push({ width: onPaper.width, height: onPaper.height, paper: onPaper.name, rank: 0, ...layout });
@@ -256,6 +287,12 @@ export function generateDrawing(
     const projection = projectDrawingMeshes(meshes, rotation);
     return { id, name, projection, holes: findDrawingHoles(meshes, rotation, projection.center) };
   });
+  // The dimensions picked by hand (forum, Lofo 628562) that still fit the views; each view gets its own.
+  const { resolved: dimensions, dropped: droppedDimensions } = resolveDrawingDimensions(views, info.dimensions ?? []);
+  for (const view of views) {
+    view.dimensions = dimensions.filter((dimension) => dimension.view === view.id);
+    if (view.dimensions.length) view.room = dimensionRoom(view.projection, view.dimensions.flatMap((dimension) => drawingDimensionPrimitives(view.projection, dimension)));
+  }
   const printerPaper = PRINT_PAPERS[printPaper] ?? PRINT_PAPERS.A4;
   const sheetFor = (subset: DrawingView[], onPaper: typeof printerPaper | null) => {
     const rows = drawingBoreRows({ views: subset });
@@ -280,14 +317,14 @@ export function generateDrawing(
     drawSheet(entry.subset, entry.rows, entry.plan, title, labels, info, today, sheetNumber, sheetCount);
   const single = draw(whole, 1, 1);
   const pages = pagePlans[0] === whole ? [single] : pagePlans.map((entry, index) => draw(entry, index + 1, pagePlans.length));
-  return { ...single, title, views, pages };
+  return { ...single, title, views, pages, dimensions, droppedDimensions };
 }
 
 function drawSheet(
   views: readonly DrawingView[], boreRows: readonly DrawingBoreRow[], plan: SheetPlan, title: string, labels: DrawingLabels,
   info: Partial<DrawingInfo>, today: Date, sheetNumber: number, sheetCount: number,
 ): DrawingSheet {
-  const { width, height, paper, leftCell, rightCell, upperRow, lowerRow, tableInCell } = plan;
+  const { width, height, paper, leftCell, rightCell, upperRow, lowerRow, upperAbove, lowerAbove, upperBelow, lowerBelow, tableInCell } = plan;
   // PDF's default user-space maximum is 200 inches per side.
   if (width > 5080 || height > 5080) throw new Error("The 1:1 drawing exceeds 5,080 mm. Select a smaller part.");
   const primitives: Primitive[] = [];
@@ -311,8 +348,10 @@ function drawSheet(
   const frontX = LEFT + (leftCell ? leftWidth + columnGap : 0) + rightWidth / 2;
   const upperTop = 15 + rowSpace;
   const lowerTop = upperTop + (upperRow ? upperRow + rowSpace : 0);
-  const upperY = upperTop + (upperRow - ROW_EXTRA) / 2;
-  const lowerY = lowerTop + (lowerRow - ROW_EXTRA) / 2;
+  // Each row's views stand in the middle of what is left of the row once the room for dimensions above and the
+  // overall size, caption and dimensions below is kept; a taller bore table beside the top view centres it.
+  const upperY = upperTop + upperAbove + (upperRow - upperAbove - upperBelow) / 2;
+  const lowerY = lowerTop + lowerAbove + (lowerRow - lowerAbove - lowerBelow) / 2;
 
   rectangle(LEFT, MARGIN, width - LEFT - MARGIN, height - MARGIN * 2, 0.45);
   for (let zone = 0; zone < 4; zone++) {
@@ -338,10 +377,17 @@ function drawSheet(
     line([x1 + 1, y0], [dx + 2, y0]); line([x1 + 1, y1], [dx + 2, y1]);
     line([dx, y0], [dx, y1]); arrow([dx, y0], [0, 1]); arrow([dx, y1], [0, -1]);
     text([dx + 1.5, (y0 + y1) / 2], dimension(p.height));
+    // The dimensions picked by hand, then the caption below everything the view has under it.
+    for (const dimension of view.dimensions ?? []) {
+      for (const primitive of drawingDimensionPrimitives(p, dimension)) {
+        if (primitive.kind === "line") primitives.push({ ...primitive, a: translate(primitive.a), b: translate(primitive.b) });
+        else primitives.push({ ...primitive, at: translate(primitive.at) });
+      }
+    }
     const captionTitle = title.length > 36 ? `${title.slice(0, 33)}...` : title;
     const caption = `${captionTitle} — ${view.name} · 1:1`;
     const cellWidth = view.id === "R" ? leftWidth : rightWidth;
-    text([ox, y1 + 20], caption, Math.min(3, (cellWidth - 8) / textWidth(caption)), "middle");
+    text([ox, y1 + Math.max(20, (view.room?.bottom ?? 0) + 7)], caption, Math.min(3, (cellWidth - 8) / textWidth(caption)), "middle");
     view.holes.forEach((hole, i) => {
       const [hx, hy] = translate(hole.center);
       const extent = hole.diameter / 2 + 2;
@@ -397,11 +443,8 @@ function drawSheet(
   return { width, height, primitives, paper };
 }
 
-// Helvetica advance widths (in ems) keep centered captions consistent in PDF/SVG.
-function textWidth(value: string): number {
-  const widths = [278,278,355,556,556,889,667,191,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,278,278,584,584,584,556,1015,667,667,722,722,667,611,778,722,278,500,667,556,833,722,778,667,778,722,667,611,722,667,944,667,667,611,278,278,278,469,556,333,556,556,500,556,556,278,556,556,222,222,500,222,833,556,556,556,556,333,500,278,556,500,722,500,500,500,334,260,334,584];
-  return [...value].reduce((sum, c) => sum + (c === "—" ? 1000 : c === "·" ? 278 : widths[c.charCodeAt(0) - 32] ?? 556) / 1000, 0);
-}
+// Helvetica advance widths, shared with the dimensions (drawingDimensions.ts).
+const textWidth = sheetTextWidth;
 
 function xml(value: string) {
   return value.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&apos;");

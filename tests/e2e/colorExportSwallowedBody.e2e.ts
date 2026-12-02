@@ -50,6 +50,16 @@ describe("a body inside a body of another colour in the colour-separated export"
     expect(bodies.find((body) => body.name === "plate")!.volume).toBeCloseTo(PLATE - INSET, 3);
   });
 
+  it("keeps an earlier body that sits a hair above the later one's floor, not a skin without volume (Issue #2316)", async () => {
+    // A text face down on the plate, inside the cover: its foot 6e-9 mm above the cover's floor, as nudging and grouping
+    // leave it. Cut, it left a skin of no thickness on the floor: a slicer dropped it as an object with zero volume.
+    const inset = { ...box("inset", "#111111", 0, 10, 0.4), elevation: 5.960465121468417e-9 };
+    const bodies = await separate([inset, box("cover", "#cf101b", 0, 40, 5)]);
+    expect(bodies.map((body) => body.name).sort()).toEqual(["cover", "inset"]);
+    expect(bodies.find((body) => body.name === "inset")!.volume).toBeCloseTo(10 * 10 * 0.4, 3);
+    expect(bodies.find((body) => body.name === "cover")!.volume).toBeCloseTo(40 * 40 * 5 - 10 * 10 * 0.4, 3);
+  });
+
   it("still cuts an earlier body that only reaches into a later one", async () => {
     // The first box runs half way into the second: its overlap goes to the later body, as before.
     const bodies = await separate([box("first", "#ffffff", 0, 20, 10), box("second", "#cf101b", 10, 20, 10)]);

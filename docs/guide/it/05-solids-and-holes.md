@@ -13,6 +13,10 @@ Finché gli elementi non vengono raggruppati, il foro non ha effetto. Resta semp
 
 ![Il cilindro è un foro. Sporge dalla parte superiore del cubo e lo attraversa da parte a parte.](shot:hole-before)
 
+### Spazio per angoli vivi in un foro a parallelepipedo
+
+Una stampante non riesce a stampare l'angolo interno vivo di un foro rettangolare: l'ugello è tondo, quindi ogni angolo esce un po' arrotondato, e un pezzo con angoli vivi, come un perno quadrato o un inserto, non entra. Imposta un {{ui:shape.box}} come foro e attiva {{ui:prop.cornerRelief}}: su ogni angolo si trova allora un piccolo foro tondo che lascia spazio agli angoli del pezzo. {{ui:prop.cornerReliefDiameter}} parte da 0,5 mm, adatto a un ugello da 0,4 mm; prendi circa la dimensione dell'ugello più 0,1 mm. Il diametro resta uguale quando ridimensioni il parallelepipedo, e il foro è un corpo esatto. Un parallelepipedo pieno mantiene i suoi angoli vivi.
+
 ## Raggruppare
 
 Seleziona solidi e uno o più fori e fai clic su {{ui:editor.tool.group}} ([[Ctrl]]+[[G]]). I fori sottraggono il materiale dai solidi che attraversano. Il materiale rimanente diventa un’unica nuova forma.
@@ -107,6 +111,7 @@ Attenzione: ricostruendo il gruppo si perdono i raccordi e gli smussi applicati 
 - **{{ui:split.position}}:** imposta il punto attraversato dal piano, usando il cursore o digitando un valore. Inizialmente è al centro. Puoi anche trascinare la punta della freccia sul piano per spostarlo lungo di essa a intervalli di 0,1 mm.
 - **{{ui:split.pickFace}}**, il pulsante sotto la posizione, appoggia il piano su una faccia: fai clic sul pulsante e poi sulla faccia. L’orientamento, entrambe le rotazioni e la posizione vengono impostati per corrispondere a essa. Durante la selezione, un piano blu sotto il puntatore mostra quale faccia verrà usata. Puoi scegliere anche una faccia di un corpo non selezionato per allineare il taglio, ma il piano resta all’interno della selezione. [[Esc]] interrompe la scelta e lascia il piano dov’era.
 - Dopo {{ui:split.pickFace}} sotto il pulsante compare un campo {{ui:split.fromFace}} a 0: dice quanto dista il piano dalla faccia scelta. Scrivi -25 e il piano scende di 25 mm sotto la faccia, 10 e sale di 10 mm sopra, così un taglio a distanza fissa da una faccia non richiede calcoli. La posizione del piano sopra continua a mostrare l'altezza reale. Il campo sparisce appena il piano prende un altro orientamento o rotazione.
+- Mentre trascini la freccia del piano, un'etichetta accanto al puntatore mostra di quanto l'hai spostato da quando l'hai afferrato, per esempio +12,50 mm; in direzione opposta alla freccia il numero ha un meno. Con {{ui:split.modeStretch}} funziona allo stesso modo, e l'etichetta sparisce quando lasci.
 - I due cursori di rotazione sottostanti inclinano il piano attorno agli altri due assi, fino a 180° in entrambe le direzioni, per eseguire un taglio obliquo. Puoi combinarli.
 
 {{ui:split.apply}} o [[Enter]] esegue il taglio; [[Esc]] lo annulla. Durante la scelta di una faccia, il primo [[Esc]] interrompe solo quella selezione. Ogni oggetto attraversato dal piano diventa due corpi chiusi, nominati in base al lato, per esempio “Scatola (Z+)” e “Scatola (Z-)”; gli oggetti non raggiunti restano invariati. Un foro diventa due fori e un corpo svuotato conserva la cavità interna. Le due metà restano nella posizione originale; per stamparle, appoggiale sulla faccia appena tagliata con {{ui:editor.tool.layFlat}}.
@@ -131,6 +136,7 @@ I {{ui:split.connectors}} riallineano le metà, come fanno gli strumenti di tagl
 - {{ui:split.dovetailWidth}} è la larghezza della linguetta dove esce dalla faccia di taglio, 6 mm all'inizio.
 - {{ui:split.dovetailDepth}} è quanto sporge dalla faccia di taglio nell'altra metà, 4 mm all'inizio. La scanalatura è 0,3 mm più profonda, così le metà si chiudono del tutto.
 - {{ui:split.dovetailAngle}} è quanto ogni fianco si inclina verso l'esterno rispetto alla perpendicolare alla faccia di taglio, da 5° a 30°, 15° all'inizio. Più è grande, più la sommità della linguetta è larga e più tiene.
+- {{ui:split.dovetailChamfers}}, attivo all'inizio, dà alle estremità del tenone e all'imbocco della scanalatura un piccolo smusso, così si trovano quando fai scorrere le metà. Disattivalo per un giunto che finisce a filo, come una coda di rondine nel legno o tagliata con fresa CNC o taglio al plasma; puoi sempre smussare singoli spigoli dopo con lo strumento smusso.
 - {{ui:split.dovetailAutoTurn}}, attiva all'inizio, fa salire le linguette lungo una faccia di taglio in piedi, più piccole se serve, così si stampano senza supporti (di traverso a una faccia in piedi sporgerebbero di lato); su una faccia di taglio coricata le mette per il lungo dove ci stanno, e di traverso dove no, come su una faccia stretta. Disattivata, vale {{ui:split.dovetailTurn}}: 0 le mette per il lungo, 90 di traverso, e un angolo intermedio le ruota altrettanto.
 - Su una piastra sottile, da 3 mm, le linguette attraversano la faccia di taglio, da un lato all'altro della piastra, nella misura impostata: le metà si incastrano allora dall'alto, come pezzi di un puzzle.
 - Con {{ui:split.connectorCount}} a 0, una linguetta troppo larga o profonda per la faccia di taglio viene rimpicciolita finché ci sta, fino a 3 mm di larghezza e 1,5 mm di profondità. Il pannello dice poi la misura che ha ricevuto.

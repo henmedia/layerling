@@ -1,7 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { DEFAULT_GRIDFINITY_SWALLOWTAIL_CLEARANCE, GRIDFINITY_LIP_HEIGHT, GRIDFINITY_SWALLOWTAIL_KEY_THICKNESS, GRIDFINITY_SWALLOWTAIL_LIP_HEIGHT, MAX_GRIDFINITY_SWALLOWTAIL_CLEARANCE, gridfinityClipOutline, gridfinityPlan, gridfinitySwallowtailKeyOutline, gridfinityTriangles } from "@/lib/gridfinityGeometry";
 import { gridfinityPartSolid } from "@/lib/gridfinitySolid";
-import { cad, bin, plate, meshVolume, trianglesVolume, meshBounds, overlap, material, expectBuilt } from "./helpers/gridfinityHarness";
+import { cadModifierGridfinityForShape } from "@/lib/cadProfileExtrusion";
+import { applyCadTransform } from "@/lib/cadModifierRuntime";
+import { rememberManifoldRuntime } from "@/lib/manifoldHandle";
+import { canonicalizeShape } from "@/lib/workplaneShapes";
+import type { WorkplaneShape } from "@/types/layerling";
+import { cad, runtime, bin, plate, meshVolume, trianglesVolume, meshBounds, overlap, material, expectBuilt } from "./helpers/gridfinityHarness";
 
 
 /*
@@ -78,6 +83,12 @@ describe("exact Gridfinity bodies", () => {
     const rightBody = cad.translate(right, 21 - 0.24, 0, 0);
     expect(overlap(leftBody, rightBody)).toBeLessThan(0.15);
     expect(cad.getBoundingBox(leftBody).xmax).toBeCloseTo(1.18, 2);
+    // As the editor places it (Discussion #2232): 4 x 4 units with the puzzle on the right are 168 + 1.18 mm wide in a box
+    // of 169.19, not stretched by 169.19 / 168 to 170.378 mm. The puzzle is in the part only once Manifold has loaded.
+    rememberManifoldRuntime(runtime);
+    const piece = cadModifierGridfinityForShape(canonicalizeShape({ id: "p", name: "plate", kind: "gridfinity", x: 0, z: 0, elevation: 0, size: 168, rotation: 0, color: "#4f7fa8", ...plate({ width: 169.19, depth: 168, gridfinityPuzzle: true, gridfinityPuzzleSides: ["right"] }) } as WorkplaneShape))!;
+    const placed = cad.getBoundingBox(applyCadTransform(cad, gridfinityPartSolid(cad, piece), piece.transform));
+    expect(placed.xmax - placed.xmin).toBeCloseTo(169.18, 2);
   });
 
   it("builds plates with clip notches as one valid solid with the mesh's volume and box, and leaves the clip's wall and room", () => {

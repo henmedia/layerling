@@ -34,7 +34,7 @@ Mehr dazu: [Sichern und Weitergeben](chapter:dateien-und-speichern#sichern-und-w
 
 ### Wie bekomme ich einen Entwurf auf einen anderen Rechner oder in einen anderen Browser?
 
-Speichere ihn im Exportfenster als .lyl-Datei und öffne diese Datei auf dem anderen Rechner von der Startseite aus. Für alle Entwürfe auf einmal: hier {{ui:dashboard.backupAll}}, dort {{ui:dashboard.restoreBackup}}; Entwürfe, die schon da sind, kommen nicht doppelt.
+Speichere ihn im Exportfenster als .lyl-Datei und öffne diese Datei auf dem anderen Rechner von der Startseite aus. Für alle Entwürfe auf einmal: hier {{ui:dashboard.backupAll}}, dort {{ui:dashboard.restoreBackup}}; Entwürfe, die schon da sind, kommen nicht doppelt. Hat die Sicherung von einem schon vorhandenen Entwurf eine neuere Fassung, wirst du gefragt: {{ui:backupDiffers.replace}} oder {{ui:backupDiffers.copy}}. So bleiben zwei Rechner auf demselben Stand: auf dem einen {{ui:dashboard.backupAll}}, auf dem anderen {{ui:dashboard.restoreBackup}}.
 
 Mehr dazu: [Sichern und Weitergeben](chapter:dateien-und-speichern#sichern-und-weitergeben)
 
@@ -232,11 +232,19 @@ Eine SVG kommt als Skizzenkörper herein, 4 mm hoch, und ihre Punkte lassen sich
 
 Mehr dazu: [Importieren](chapter:dateien-und-speichern#importieren)
 
+### Wie bekomme ich den Umriss oder die Silhouette einer mehrfarbigen SVG?
+
+Eine SVG in mehreren Farben kommt als ein Körper je Farbe herein, deshalb lässt sich ihre Füllung nicht für alle auf einmal einstellen. Wähle alle ihre Teile aus und klicke in der Ansichtsleiste auf {{ui:camera.sketchFromOutline}}: Ihr gemeinsamer Umriss von oben wird eine neue Skizze, und {{ui:sketch.finishSketch}} macht daraus einen Körper. In seinen Eigenschaften lässt {{ui:prop.sketchSilhouette}} die Löcher weg, und {{ui:prop.sketchFill}} {{ui:prop.sketchFill.outside}} macht daraus eine äußere Linie. Die Farbteile bleiben, wie sie sind.
+
+Mehr dazu: [Füllung und Silhouette](chapter:skizzen#fuellung-und-silhouette)
+
 ## Verrunden und Fasen
 
 ### Warum lässt sich eine Verrundung nicht anwenden?
 
 Meist ist sie für die Stelle zu groß: Sie würde in die Nachbarflächen laufen, oder die Kante biegt enger, als der Radius ist. Oft reichen ein oder zwei Millimeter weniger, und an spitzen Winkeln braucht eine Verrundung mehr Platz, als ihr Radius vermuten lässt. Lassen sich die Kanten nicht zusammen verrunden, nimm weniger auf einmal; die Kante, die im Weg ist, wird rot gezeichnet. {{ui:edge.findLargest}} sucht die Größe für dich.
+
+Für Außenkanten gibt es auch einen Umweg: Baue eine einfache Form mit demselben Umriss und denselben Maßen, etwa eine Box oder eine Kapsel, fase oder verrunde sie, lege sie genau über dein Teil, wähle beide aus und klicke {{ui:editor.tool.intersect}}. Übrig bleibt nur, was beide gemeinsam haben, so bekommt dein Teil dieselben Kanten. Damit lässt sich nur Material wegnehmen.
 
 Mehr dazu: [Kanten fasen und verrunden](chapter:kanten-und-aushoehlen#kanten-fasen-und-verrunden)
 
@@ -318,8 +326,10 @@ Mehr dazu: [Exportieren](chapter:dateien-und-speichern#exportieren)
 
 ### Wie kommen meine Farben in den Slicer?
 
-Exportiere 3MF. Jeder Körper behält seine Farbe, und ein Körper, der in mehreren Farben bemalt ist, trägt die Bemalung auf seinen Flächen. Bambu Studio und OrcaSlicer fragen beim Öffnen, wie die Farben deinen Filamenten zugeordnet werden. Das Exportfenster zeigt die Farben unter {{ui:export.colors.title}}, nummeriert in der Reihenfolge, in der der Slicer daraus die Filamente 1, 2, 3 … macht: Kommen im Druck Farben vertauscht heraus, sieh nach, welches Filament jede Nummer bekommen hat. Zwei fast gleiche Farben werden trotzdem zwei Filamente; {{ui:export.colors.merge}} macht eine daraus.
+Exportiere 3MF. Jeder Körper behält seine Farbe, und ein Körper, der in mehreren Farben bemalt ist, trägt die Bemalung auf seinen Flächen. Bambu Studio und OrcaSlicer fragen beim Öffnen, wie die Farben deinen Filamenten zugeordnet werden. In einer Datei mit mehr als einer Farbe ist zusätzlich jede Fläche mit dem Filament ihrer Farbe bemalt, damit auch OrcaSlicer und die darauf aufbauenden Slicer die Farben übernehmen. Das Exportfenster zeigt die Farben unter {{ui:export.colors.title}}, nummeriert in der Reihenfolge, in der der Slicer daraus die Filamente 1, 2, 3 … macht: Kommen im Druck Farben vertauscht heraus, sieh nach, welches Filament jede Nummer bekommen hat. Zwei fast gleiche Farben werden trotzdem zwei Filamente; {{ui:export.colors.merge}} macht eine daraus.
 Zwei beliebige andere legst du unter {{ui:export.colors.combine}} zusammen: Wähle die Farbe, die wegfällt, und die, zu der sie wird. So verschwindet auch eine Farbe, die du fast überall übermalt hast und deren letzte Krümel trotzdem ein eigenes Filament wurden.
+
+Übernimmt dein Slicer, zum Beispiel Creality Print, die Farben einzelner Körper nicht, wähle alle Teile aus, klicke {{ui:editor.tool.group}}, schalte {{ui:inspector.multicolor}} ein ([[Shift+M]]) und exportiere noch einmal als 3MF.
 
 Mehr dazu: [In mehreren Farben bemalen](chapter:formen#in-mehreren-farben-bemalen)
 
@@ -334,6 +344,12 @@ Mehr dazu: [Spiel deines Druckers: die Passprobe](chapter:drucken#spiel-deines-d
 Das Teil ragt über den Rand der Platte oder ist höher, als der gewählte Drucker bauen kann. Es ist nur ein Hinweis und lässt sich schließen. Wähle deinen Drucker in den Einstellungen, oder zerlege ein zu großes Teil mit {{ui:editor.tool.split}}.
 
 Mehr dazu: [Wenn etwas nicht passt](chapter:drucken#wenn-etwas-nicht-passt)
+
+### Warum hängen seitliche Löcher beim Drucken oben durch?
+
+Ein waagerecht liegendes Loch muss oben überbrückt werden, und dort hängt das Filament durch. Ein Loch mit einer Spitze oben vermeidet das, weil jede Schicht auf der darunter liegt. Für ein einzelnes Loch fügst du die Form {{ui:shape.teardrop}} hinzu, machst sie zur Aussparung und gruppierst sie mit dem Teil. Für viele Löcher öffnest du {{ui:holePattern.title}} und wählst bei {{ui:holePattern.form}} den Eintrag {{ui:holePattern.form.teardrop}}.
+
+Mehr dazu: [Tropfenbohrung](chapter:gewinde-und-mechanik#tropfenbohrung)
 
 ## Rund um layerling
 

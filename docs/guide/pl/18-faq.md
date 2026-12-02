@@ -34,7 +34,7 @@ Więcej: [Kopie zapasowe i przekazywanie](chapter:files-and-saving#backing-up-an
 
 ### Jak przenieść projekt na inny komputer lub do innej przeglądarki?
 
-Zapisz go w oknie eksportu jako plik .lyl i otwórz ten plik na drugim komputerze ze strony startowej. Aby przenieść wszystkie projekty naraz, użyj tutaj {{ui:dashboard.backupAll}}, a tam {{ui:dashboard.restoreBackup}}; projekty, które już tam są, nie zostaną dodane drugi raz.
+Zapisz go w oknie eksportu jako plik .lyl i otwórz ten plik na drugim komputerze ze strony startowej. Aby przenieść wszystkie projekty naraz, użyj tutaj {{ui:dashboard.backupAll}}, a tam {{ui:dashboard.restoreBackup}}; projekty, które już tam są, nie zostaną dodane drugi raz. Gdy kopia ma nowszą wersję projektu, który już tu jest, pojawi się pytanie: {{ui:backupDiffers.replace}} albo {{ui:backupDiffers.copy}}. Tak dwa komputery pozostają zgodne: na jednym {{ui:dashboard.backupAll}}, na drugim {{ui:dashboard.restoreBackup}}.
 
 Więcej: [Kopie zapasowe i przekazywanie](chapter:files-and-saving#kopie-zapasowe-i-przekazywanie)
 
@@ -232,11 +232,19 @@ SVG trafia do projektu jako bryła ze szkicu o wysokości 4 mm, a jej punkty mo�
 
 Więcej: [Import](chapter:files-and-saving#import)
 
+### Jak uzyskać obrys lub sylwetkę wielokolorowego SVG?
+
+Wielokolorowy SVG wchodzi jako jedna bryła na każdy kolor, więc jego wypełnienia nie da się ustawić wszystkim naraz. Zaznacz wszystkie jego części i kliknij {{ui:camera.sketchFromOutline}} na pasku widoku: ich wspólny obrys widziany z góry staje się nowym szkicem, a {{ui:sketch.finishSketch}} robi z niego bryłę. W jej właściwościach {{ui:prop.sketchSilhouette}} pomija otwory, a {{ui:prop.sketchFill}} {{ui:prop.sketchFill.outside}} zamienia ją w linię zewnętrzną. Kolorowe części zostają bez zmian.
+
+Więcej: [Import](chapter:files-and-saving#import)
+
 ## Zaokrąglenia i fazki
 
 ### Dlaczego nie można zastosować zaokrąglenia?
 
 Najczęściej jest za duże dla tego miejsca: weszłoby w sąsiednie powierzchnie albo krawędź zakręca ciaśniej niż promień. Często wystarcza o jeden lub dwa milimetry mniej, a przy ostrych kątach zaokrąglenie potrzebuje więcej miejsca, niż sugeruje jego promień. Jeśli krawędzi nie da się zaokrąglić razem, bierz ich mniej naraz; krawędź, która przeszkadza, jest rysowana na czerwono. {{ui:edge.findLargest}} szuka rozmiaru za Ciebie.
+
+Dla krawędzi zewnętrznych jest też obejście: zbuduj prosty kształt o tym samym obrysie i tych samych wymiarach, na przykład pudełko lub kapsułę, sfazuj go lub zaokrąglij, ułóż dokładnie na swojej części, zaznacz oba i kliknij {{ui:editor.tool.intersect}}. Zostaje tylko to, co mają wspólne, więc twoja część dostaje takie same krawędzie. W ten sposób można tylko usuwać materiał.
 
 Więcej: [Fazowanie i zaokrąglanie krawędzi](chapter:edges-and-hollowing#fazowanie-i-zaokraglanie-krawedzi)
 
@@ -318,8 +326,10 @@ Więcej: [Eksport](chapter:files-and-saving#eksport)
 
 ### Jak przenieść moje kolory do slicera?
 
-Wyeksportuj 3MF. Każda bryła zachowuje swój kolor, a bryła pomalowana w kilku kolorach ma te kolory na swoich powierzchniach. Bambu Studio i OrcaSlicer pytają przy otwieraniu, jak przypisać kolory do Twoich filamentów. Okno eksportu pokazuje kolory w sekcji {{ui:export.colors.title}}, ponumerowane w kolejności, w jakiej slicer zrobi z nich filamenty 1, 2, 3 …: jeśli na wydruku kolory wyjdą zamienione, sprawdź, jaki filament dostał każdy numer. Dwa prawie takie same kolory to nadal dwa filamenty; {{ui:export.colors.merge}} łączy je w jeden.
+Wyeksportuj 3MF. Każda bryła zachowuje swój kolor, a bryła pomalowana w kilku kolorach ma te kolory na swoich powierzchniach. Bambu Studio i OrcaSlicer pytają przy otwieraniu, jak przypisać kolory do Twoich filamentów. W pliku z więcej niż jednym kolorem każda ściana jest też pomalowana filamentem swojego koloru, dzięki czemu kolory przejmują także OrcaSlicer i slicery na nim oparte. Okno eksportu pokazuje kolory w sekcji {{ui:export.colors.title}}, ponumerowane w kolejności, w jakiej slicer zrobi z nich filamenty 1, 2, 3 …: jeśli na wydruku kolory wyjdą zamienione, sprawdź, jaki filament dostał każdy numer. Dwa prawie takie same kolory to nadal dwa filamenty; {{ui:export.colors.merge}} łączy je w jeden.
 Dowolne dwa inne połączysz w {{ui:export.colors.combine}}: wybierz kolor, który znika, i ten, którym się stanie. Tak znika też kolor zamalowany prawie wszędzie, którego ostatnie okruchy i tak stawały się osobnym filamentem.
+
+Jeśli twój slicer, na przykład Creality Print, nie przejmuje kolorów osobnych brył, zaznacz wszystkie części, kliknij {{ui:editor.tool.group}}, włącz {{ui:inspector.multicolor}} ([[Shift+M]]) i wyeksportuj ponownie do 3MF.
 
 Więcej: [Malowanie w wielu kolorach](chapter:shapes#malowanie-w-wielu-kolorach)
 
@@ -334,6 +344,12 @@ Więcej: [Luz twojej drukarki: test pasowania](chapter:printing#luz-twojej-druka
 Część wystaje poza krawędź płyty albo jest wyższa, niż potrafi wydrukować wybrana drukarka. To tylko wskazówka i można ją zamknąć. Wybierz swoją drukarkę w ustawieniach albo przetnij zbyt dużą część za pomocą {{ui:editor.tool.split}}.
 
 Więcej: [Gdy coś się nie mieści](chapter:printing#gdy-cos-sie-nie-miesci)
+
+### Dlaczego otwory w boku wydruku zwisają u góry?
+
+Poziomy otwór trzeba u góry przerzucić mostem i właśnie tam filament zwisa. Otwór z czubkiem u góry tego unika, bo każda warstwa leży na tej poniżej. Dla pojedynczego otworu dodaj kształt {{ui:shape.teardrop}}, zrób z niego otwór i zgrupuj z częścią. Dla wielu otworów otwórz {{ui:holePattern.title}} i w {{ui:holePattern.form}} wybierz {{ui:holePattern.form.teardrop}}.
+
+Więcej: [Otwór łezkowy](chapter:threads-and-mechanics#otwor-lezkowy)
 
 ## O layerlingu
 

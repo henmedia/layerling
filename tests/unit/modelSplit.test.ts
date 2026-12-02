@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { SPLIT_AXIS_DISPLAY_ORDER, modelSplitPlane, splitAxisFromLabel, splitAxisLabel, splitPlaneIntersectsPoints, snapSplitPositionToVertices, splitOrientationForNormal, splitPositionAlongWorkplane, splitRotationAxes, splitShapeFromWorldPositions } from "@/lib/modelSplit";
+import { SPLIT_AXIS_DISPLAY_ORDER, modelSplitPlane, splitAxisFromLabel, splitAxisLabel, splitPlaneIntersectsPoints, snapSplitPositionToVertices, splitOrientationForNormal, splitPositionAlongWorkplane, splitPositionFromShown, splitRotationAxes, splitShapeFromWorldPositions, splitShownDistance, splitShownPosition } from "@/lib/modelSplit";
 import type { WorkplaneShape } from "@/types/layerling";
 
 const source: WorkplaneShape = {
@@ -210,5 +210,19 @@ describe("model split helpers", () => {
     expect(splitAxisLabel("y")).toBe("Z");
     expect(splitAxisLabel("z")).toBe("Y");
     expect(["x", "y", "z", "Z", "w"].map(splitAxisFromLabel)).toEqual(["x", "z", "y", "y", null]);
+  });
+
+  it("counts a Y cut towards the back, in the panel and in the label at the handle alike", () => {
+    // Inside, a cut across Y runs along z and grows towards the front; the panel shows it the other way round (#182).
+    expect((["x", "y", "z"] as const).map((axis) => splitShownPosition(axis, 5))).toEqual([5, 5, -5]);
+    expect((["x", "y", "z"] as const).map((axis) => splitPositionFromShown(axis, splitShownPosition(axis, 5)))).toEqual([5, 5, 5]);
+    // The plane dragged from 0 to 5 inside: the panel goes from 0 to -5, so the label says -5 as well (Discussion #2282).
+    expect(splitShownDistance("z", 0, 5)).toBe(-5);
+    expect(splitShownDistance("z", 2, -1.5)).toBe(3.5);
+    expect(splitShownDistance("x", 2, -1.5)).toBe(-3.5);
+    expect(splitShownDistance("y", 0, 5)).toBe(5);
+    for (const axis of ["x", "y", "z"] as const) {
+      expect(splitShownDistance(axis, 3, 7.5)).toBe(splitShownPosition(axis, 7.5) - splitShownPosition(axis, 3));
+    }
   });
 });

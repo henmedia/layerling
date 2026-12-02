@@ -39,7 +39,39 @@ Dra i kuben för att vrida vyn runt modellen, på samma sätt som med höger mus
 
 ### Vyfältet
 
-Längs vänsterkanten sitter en smal list. Uppifrån och ned:
+Vid vänsterkanten finns ett smalt fält. Alla dess knappar uppifrån och ned i en överblick; knappen ovanför tabellen skriver ut tabellen på ett ark att ha vid datorn, eller sparar den som PDF:
+
+{{print-table}}
+
+| | Knapp | Vad den gör | Tangent |
+|---|---|---|---|
+| {{icon:house}} | {{ui:camera.home}} | Hela scenen i bild | [[Home]] |
+| {{icon:crosshair}} | {{ui:camera.focusSelection}} | Zoomar till markeringen; utan markering hela scenen | [[F]] |
+| {{icon:plus}} | {{ui:camera.zoomIn}} | Zoomar in ett steg | [[+]] |
+| {{icon:minus}} | {{ui:camera.zoomOut}} | Zoomar ut ett steg | [[−]] |
+| {{icon:rotate-3d}} | {{ui:camera.touchRotate}} | Ett finger vrider vyn, även på en form (bara pekskärmar) |  |
+| {{icon:pointer}} | {{ui:camera.touchHandles.all}} | Vilka handtag ett finger når: alla, flytta, storlek, vrida eller inga (bara pekskärmar) |  |
+| {{icon:cuboid}} | {{ui:camera.orthographic}} | Platt vy utan perspektiv, eller tillbaka | [[O]] |
+| {{icon:picture-in-picture-2}} | {{ui:camera.secondView}} | En andra vy i ett eget fönster |  |
+| {{icon:ViewScrollbarsIcon}} | {{ui:camera.showScrollbars}} | Rullningslister som flyttar vyn |  |
+| {{icon:GridEyeIcon}} | {{ui:camera.hideWorkplane}} | Döljer plattan med rutnätet, för att titta underifrån |  |
+| {{icon:sliders-vertical}} | {{ui:detail.title}} | Hur mycket som ritas runt modellen: anteckningar, mått, rutnät och mer | [[V]] nedtryckt visar allt |
+| {{icon:panels-top-left}} | {{ui:camera.placeWorkplane}} | Lägger arbetsplanet på en yta | [[W]] |
+| {{icon:square-dashed-mouse-pointer}} | {{ui:camera.sketchFromFace}} | En skiss från konturen av en yta du klickar på |  |
+| {{icon:scan}} | {{ui:camera.sketchFromOutline}} | En skiss från markeringens kontur |  |
+| {{icon:scan-eye}} | {{ui:camera.lookOntoWorkplane}} | Vrider vyn rakt mot arbetsplanet | [[P]] |
+| {{icon:eye}} | {{ui:camera.hideFaceWorkplane}} | Döljer arbetsplanet på en yta (bara medan det ligger på en) |  |
+| {{icon:arrow-down-to-line}} | {{ui:camera.resetWorkplane}} | Lägger tillbaka arbetsplanet på basplattan (bara medan det ligger på en yta) | [[Alt]]+[[W]] |
+| {{icon:slice}} | {{ui:camera.sectionView}} | Skär upp vyn för att titta in |  |
+| {{icon:ruler-dimension-line}} | {{ui:camera.tapeTools}} | Mäter mellan punkter och kanter |  |
+| {{icon:FramingSquareIcon}} | {{ui:camera.cornerRulerTool}} | Lägger en vinkelhake med skala mot ett hörn |  |
+| {{icon:ProtractorIcon}} | {{ui:camera.protractor}} | Mäter en vinkel mellan punkter eller ytor |  |
+| {{icon:ToolbarNoteIcon}} | {{ui:editor.tool.note}} | Sätter en anteckning på designen | [[N]] |
+| {{icon:eye}} | {{ui:visibility.notes}} | Visar eller döljer anteckningar och referenspunkter | [[Shift]]+[[N]] |
+
+Vissa knappar finns bara där de kan användas: de två för fingrar på en pekskärm, den andra vyn på en dator, och ögat och pilen för arbetsplanet medan det ligger på en yta. Med {{ui:workspace.measureBar}} påslaget står måttband, vinkelhake, gradskiva och snittvy i ett eget fält.
+
+Mer utförligt:
 
 - {{ui:camera.home}} tar tillbaka hela scenen i bild. Tangenten är [[Home]]; [[F]] gör samma sak när inget är markerat.
 - {{ui:camera.focusSelection}} zoomar till markeringen ([[F]] eller [[Shift]]+[[F]]); när inget är markerat visas hela scenen, precis som [[F]].

@@ -139,7 +139,7 @@ Combining and cutting
 Body features
 - `list_edges`, `apply_edge_treatment`, `change_edge_treatment` - chamfer, fillet, chamfillet.
 - `hollow_object` (walls, stacking foot, dividers, a loose insert or, without dividers, a plain loose tray with `dividerInsert`, as a drawer with `insertKnob` and `insertKnobSize` in a box open at one side as well as the top, shelf ledges also with a side open instead of the top, Gridfinity floor), `make_lid` (plug, cap, screw (also with a flush base), bayonet, slide lid, hinges, latches, magnets), `list_faces` / `delete_faces`.
-- `push_face` (pull a face out or pocket it), `perforate_face` (hole patterns), `thread_insert` (heat-set insert hole), `magnet_pocket`, `make_cable_channel`.
+- `push_face` (pull a face out or pocket it, several at once with `targetFaces`), `perforate_face` (hole patterns; arrangement `random` takes `count` and `seed`, the same seed gives the same holes), `thread_insert` (heat-set insert hole), `magnet_pocket`, `make_cable_channel`.
 - `paint` (multicolour regions), `texture_surface` (grip and decorative reliefs, a map's contour lines or terraces, siding for model buildings), `wrap_around_cylinder` (logo or text onto a cup).
 - `support_rib` (hold a part printed tilted), `stencil_bridges`, `cookie_cutter`, `flexi_joints` (flexi links), `make_mold` (mould or die from a master).
 - `make_exact` (mesh to exact CAD body), `simplify_mesh` (fewer triangles).
@@ -155,7 +155,7 @@ View and pictures
 
 History and files
 - `set_history_view` (look back, list steps), `restore_from_history` (bring objects back), `delete_history_steps`, `clear_history`, `list_backups` / `open_backup` (automatic backups in this browser).
-- `save_project` / `open_project` (.lyl on the MCP server's computer), `export_mesh` (STL, 3MF, OBJ, STEP ...), `export_drawing` (workshop drawing), `export_section_svg` (a cut as SVG at 1:1).
+- `save_project` / `open_project` (.lyl on the MCP server's computer), `export_mesh` (STL, 3MF, OBJ, STEP ...), `export_drawing` (workshop drawing, with the dimensions picked by hand in the 2D tab or given as `dimensions`), `export_section_svg` (a cut as SVG at 1:1).
 - `list_attachments`, `get_attachment`, `add_attachment`, `rename_attachment`, `remove_attachment` - files kept inside the design (the user finds them under the paperclip in the Manage toolbar), moved as base64; decoding, encoding and names are up to you.
 
 ## Safety

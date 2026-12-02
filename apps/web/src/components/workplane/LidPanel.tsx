@@ -787,6 +787,12 @@ export function LidPanel({
               <span>{t("lid.hingeEndPlugs")}</span>
             </label>
             {settings.hingeEndPlugs ? <ToolHint text={t("lid.hingeEndPlugsHint")} /> : null}
+            {/* A thin wall leaves the knuckles standing into the box: the wall thickened to their depth (Discussion #2310). */}
+            <label className="edge-modifier-field offset-copy">
+              <input type="checkbox" checked={settings.hingeWallFill} disabled={busy} onChange={(event) => onChange({ hingeWallFill: event.target.checked })} />
+              <span>{t("lid.hingeWallFill")}</span>
+            </label>
+            {settings.hingeWallFill ? <ToolHint text={t("lid.hingeWallFillHint")} /> : null}
           </>) : null}
           <ToolHint text={t("lid.hingeHint", { diameter: millimetres(Math.round(2 * hingeKnuckleRadius(settings) * 10) / 10) })} />
         </ToolGroup>

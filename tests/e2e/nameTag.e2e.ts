@@ -101,14 +101,25 @@ describe("a name tag from the panel as exact bodies (#215, real OCCT kernel)", (
     const top = (letters.elevation ?? 0) + letters.height;
     const pieces = layerPieces(letters);
     expect(pieces).toHaveLength(4); // N, a, m, e
+    // The kernel refuses a rounding that comes out broken (occt-wasm 5.22.2): the "e" at 0.2 mm, which 5.22.1
+    // handed out as valid with an open mesh. What it hands out is a sound, smaller body; the chamfer always is.
+    let rounded = 0;
     pieces.forEach((solid) => {
       const edges = topEdges(solid, top);
       expect(edges.length).toBeGreaterThan(3);
-      for (const treated of [cad.fillet(solid, edges, 0.2), cad.chamfer(solid, edges, 0.2)]) {
-        expect(cad.isValid(treated)).toBe(true);
-        expect(cad.getVolume(treated)).toBeLessThan(cad.getVolume(solid));
+      const chamfered = cad.chamfer(solid, edges, 0.2);
+      expect(cad.isValid(chamfered)).toBe(true);
+      expect(cad.getVolume(chamfered)).toBeLessThan(cad.getVolume(solid));
+      try {
+        const filleted = cad.fillet(solid, edges, 0.2);
+        expect(cad.isValid(filleted)).toBe(true);
+        expect(cad.getVolume(filleted)).toBeLessThan(cad.getVolume(solid));
+        rounded += 1;
+      } catch (error) {
+        expect((error as Error).message).toMatch(/produced an invalid solid/);
       }
     });
+    expect(rounded).toBeGreaterThanOrEqual(3);
   });
 
   it.each(["left", "right", "top"] as const)("the bottom layer with a key ring hole on the %s is one valid solid with the hole through it", (side) => {

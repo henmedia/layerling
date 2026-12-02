@@ -34,7 +34,7 @@ Más información: [Hacer copias de seguridad y compartir](chapter:files-and-sav
 
 ### ¿Cómo llevo un diseño a otro ordenador o navegador?
 
-Guárdalo como archivo .lyl desde la ventana de exportación y abre ese archivo en el otro ordenador desde la página de inicio. Para todos los diseños a la vez, usa {{ui:dashboard.backupAll}} aquí y {{ui:dashboard.restoreBackup}} allí; los diseños que ya estén no se añaden dos veces.
+Guárdalo como archivo .lyl desde la ventana de exportación y abre ese archivo en el otro ordenador desde la página de inicio. Para todos los diseños a la vez, usa {{ui:dashboard.backupAll}} aquí y {{ui:dashboard.restoreBackup}} allí; los diseños que ya estén no se añaden dos veces. Si la copia tiene una versión más reciente de un diseño que ya está, se te pregunta: {{ui:backupDiffers.replace}} o {{ui:backupDiffers.copy}}. Así dos ordenadores siguen iguales: {{ui:dashboard.backupAll}} en uno, {{ui:dashboard.restoreBackup}} en el otro.
 
 Más información: [Hacer copias de seguridad y compartir](chapter:files-and-saving#hacer-copias-de-seguridad-y-compartir)
 
@@ -232,11 +232,19 @@ Un SVG entra como cuerpo de boceto, de 4 mm de alto, y sus puntos se pueden camb
 
 Más información: [Importar](chapter:files-and-saving#importar)
 
+### ¿Cómo obtengo el contorno o la silueta de un SVG de varios colores?
+
+Un SVG de varios colores entra como un cuerpo por color, así que su relleno no se puede ajustar para todos a la vez. Selecciona todas sus partes y haz clic en {{ui:camera.sketchFromOutline}} en la barra de vista: su contorno conjunto visto desde arriba se convierte en un boceto nuevo, y {{ui:sketch.finishSketch}} lo convierte en un cuerpo. En sus propiedades, {{ui:prop.sketchSilhouette}} deja fuera los agujeros y {{ui:prop.sketchFill}} {{ui:prop.sketchFill.outside}} lo convierte en una línea exterior. Las partes de color se quedan como están.
+
+Más información: [Importar](chapter:files-and-saving#importar)
+
 ## Redondeos y chaflanes
 
 ### ¿Por qué no se puede aplicar un redondeo?
 
 Casi siempre es demasiado grande para ese sitio: invadiría las caras vecinas, o la arista se curva más de lo que permite el radio. A menudo basta con uno o dos milímetros menos, y en los ángulos agudos un redondeo necesita más espacio del que su radio hace pensar. Si las aristas no se pueden redondear juntas, coge menos a la vez; la arista que estorba se dibuja en rojo. {{ui:edge.findLargest}} busca el tamaño por ti.
+
+Para las aristas exteriores hay además un rodeo: crea una forma sencilla con el mismo contorno y las mismas medidas, como una caja o una cápsula, achaflánala o redondéala, colócala exactamente sobre tu pieza, selecciona ambas y haz clic en {{ui:editor.tool.intersect}}. Solo queda lo que ambas comparten, así tu pieza recibe las mismas aristas. De este modo solo se puede quitar material.
 
 Más información: [Achaflanar y redondear aristas](chapter:edges-and-hollowing#achaflanar-y-redondear-aristas)
 
@@ -318,8 +326,10 @@ Más información: [Exportar](chapter:files-and-saving#exportar)
 
 ### ¿Cómo llegan mis colores al laminador?
 
-Exporta en 3MF. Cada cuerpo conserva su color, y un cuerpo pintado de varios colores lleva la pintura en sus caras. Al abrirlo, Bambu Studio y OrcaSlicer preguntan cómo se asignan los colores a tus filamentos. La ventana de exportación muestra los colores en {{ui:export.colors.title}}, numerados en el orden en que el laminador los convierte en los filamentos 1, 2, 3 …: si en la impresión salen colores cambiados, mira qué filamento recibió cada número. Dos colores casi iguales siguen siendo dos filamentos; {{ui:export.colors.merge}} los une en uno.
+Exporta en 3MF. Cada cuerpo conserva su color, y un cuerpo pintado de varios colores lleva la pintura en sus caras. Al abrirlo, Bambu Studio y OrcaSlicer preguntan cómo se asignan los colores a tus filamentos. Un archivo con más de un color tiene además cada cara pintada con el filamento de su color, de modo que OrcaSlicer y los laminadores basados en él también toman los colores. La ventana de exportación muestra los colores en {{ui:export.colors.title}}, numerados en el orden en que el laminador los convierte en los filamentos 1, 2, 3 …: si en la impresión salen colores cambiados, mira qué filamento recibió cada número. Dos colores casi iguales siguen siendo dos filamentos; {{ui:export.colors.merge}} los une en uno.
 Otros dos cualesquiera se unen en {{ui:export.colors.combine}}: elige el color que desaparece y el color en que se convierte. Así también desaparece un color que pintaste encima casi en todas partes y cuyos últimos restos seguían siendo un filamento propio.
+
+Si tu laminador, por ejemplo Creality Print, no toma los colores de cuerpos separados, selecciona todas las piezas, haz clic en {{ui:editor.tool.group}}, activa {{ui:inspector.multicolor}} ([[Shift+M]]) y vuelve a exportar en 3MF.
 
 Más información: [Pintar en varios colores](chapter:shapes#pintar-en-varios-colores)
 
@@ -334,6 +344,12 @@ Más información: [La holgura de tu impresora: la prueba de ajuste](chapter:pri
 La pieza sobresale del borde de la placa o es más alta de lo que puede construir la impresora que has elegido. Es solo un aviso y se puede cerrar. Elige tu impresora en los ajustes, o corta una pieza demasiado grande con {{ui:editor.tool.split}}.
 
 Más información: [Cuando algo no cabe](chapter:printing#cuando-algo-no-cabe)
+
+### ¿Por qué se descuelgan por arriba los agujeros laterales al imprimir?
+
+Un agujero tumbado tiene que puentearse por arriba, y ahí el filamento se descuelga. Un agujero con punta arriba lo evita, porque cada capa se apoya en la de abajo. Para un solo agujero, añade la forma {{ui:shape.teardrop}}, conviértela en agujero y agrúpala con la pieza. Para muchos, abre {{ui:holePattern.title}} y elige {{ui:holePattern.form.teardrop}} en {{ui:holePattern.form}}.
+
+Más información: [Orificio en lágrima](chapter:threads-and-mechanics#orificio-en-lagrima)
 
 ## Sobre layerling
 

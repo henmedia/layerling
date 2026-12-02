@@ -34,7 +34,7 @@ Bővebben: [Biztonsági mentés és továbbadás](chapter:files-and-saving#backi
 
 ### Hogyan vihetek át egy tervet másik számítógépre vagy böngészőbe?
 
-Mentsd az exportablakban .lyl-fájlként, és nyisd meg ezt a fájlt a másik számítógépen a kezdőlapról. Ha az összes tervet egyszerre akarod átvinni, itt használd a {{ui:dashboard.backupAll}}, ott pedig a {{ui:dashboard.restoreBackup}} gombot; a már meglévő tervek nem kerülnek be még egyszer.
+Mentsd az exportablakban .lyl-fájlként, és nyisd meg ezt a fájlt a másik számítógépen a kezdőlapról. Ha az összes tervet egyszerre akarod átvinni, itt használd a {{ui:dashboard.backupAll}}, ott pedig a {{ui:dashboard.restoreBackup}} gombot; a már meglévő tervek nem kerülnek be még egyszer. Ha a mentésben egy már meglévő terv újabb változata van, rákérdez: {{ui:backupDiffers.replace}} vagy {{ui:backupDiffers.copy}}. Így két számítógép egyező marad: az egyiken {{ui:dashboard.backupAll}}, a másikon {{ui:dashboard.restoreBackup}}.
 
 Bővebben: [Biztonsági mentés és továbbadás](chapter:files-and-saving#biztonsagi-mentes-es-tovabbadas)
 
@@ -232,11 +232,19 @@ Az SVG 4 mm magas vázlattestként érkezik, és a pontjai vázlatmódban módos
 
 Bővebben: [Importálás](chapter:files-and-saving#importalas)
 
+### Hogyan kapom meg egy többszínű SVG körvonalát vagy sziluettjét?
+
+A többszínű SVG színenként egy testként érkezik, ezért a kitöltése nem állítható be egyszerre mindegyiknek. Jelöld ki az összes részét, és kattints a nézetsávon erre: {{ui:camera.sketchFromOutline}}. A felülről látott közös körvonaluk új vázlat lesz, és ez testet készít belőle: {{ui:sketch.finishSketch}}. A tulajdonságaiban a(z) {{ui:prop.sketchSilhouette}} kihagyja a lyukakat, a(z) {{ui:prop.sketchFill}} {{ui:prop.sketchFill.outside}} pedig külső vonallá teszi. A színes részek változatlanok maradnak.
+
+Bővebben: [Importálás](chapter:files-and-saving#importalas)
+
 ## Lekerekítések és letörések
 
 ### Miért nem alkalmazható egy lekerekítés?
 
 Többnyire túl nagy az adott helyhez: belefutna a szomszédos lapokba, vagy az él szűkebben kanyarodik, mint a sugár. Sokszor elég egy-két milliméterrel kevesebb, és hegyes szögeknél a lekerekítésnek több hely kell, mint amit a sugara sejtet. Ha az éleket nem lehet együtt lekerekíteni, vegyél egyszerre kevesebbet; az útban lévő él pirossal jelenik meg. A {{ui:edge.findLargest}} megkeresi helyetted a méretet.
+
+Külső élekhez van egy kerülőút is: készítsen egy egyszerű, azonos körvonalú és méretű alakzatot, például egy dobozt vagy kapszulát, törje le vagy kerekítse le az éleit, helyezze pontosan az alkatrésze fölé, jelölje ki mindkettőt, és kattintson a {{ui:editor.tool.intersect}} gombra. Csak az marad meg, ami mindkettőben közös, így az alkatrész ugyanazokat az éleket kapja. Ezzel a módszerrel csak anyagot lehet elvenni.
 
 Bővebben: [Élek letörése és lekerekítése](chapter:edges-and-hollowing#elek-letoerese-es-lekerekitese)
 
@@ -318,8 +326,10 @@ Bővebben: [Exportálás](chapter:files-and-saving#exportalas)
 
 ### Hogyan jutnak el a színeim a szeletelőbe?
 
-Exportálj 3MF-et. Minden test megtartja a színét, a több színnel festett testnél pedig a festés a lapokon marad. A Bambu Studio és az OrcaSlicer megnyitáskor megkérdezi, hogyan rendelje a színeket a filamentjeidhez. Az exportablak a {{ui:export.colors.title}} alatt mutatja a színeket, abban a sorrendben számozva, ahogy a szeletelő 1., 2., 3. … filamentet csinál belőlük: ha a nyomatban felcserélődnek a színek, nézd meg, melyik szám melyik filamentet kapta. Két majdnem egyforma szín mégis két filament lesz; a {{ui:export.colors.merge}} eggyé teszi őket.
+Exportálj 3MF-et. Minden test megtartja a színét, a több színnel festett testnél pedig a festés a lapokon marad. A Bambu Studio és az OrcaSlicer megnyitáskor megkérdezi, hogyan rendelje a színeket a filamentjeidhez. Ha a fájlban egynél több szín van, minden lapja a színe filamentjével is ki van festve, így az OrcaSlicer és a rá épülő szeletelők is átveszik a színeket. Az exportablak a {{ui:export.colors.title}} alatt mutatja a színeket, abban a sorrendben számozva, ahogy a szeletelő 1., 2., 3. … filamentet csinál belőlük: ha a nyomatban felcserélődnek a színek, nézd meg, melyik szám melyik filamentet kapta. Két majdnem egyforma szín mégis két filament lesz; a {{ui:export.colors.merge}} eggyé teszi őket.
 Bármely két másik színt a {{ui:export.colors.combine}} alatt vonhatsz össze: válaszd ki a megszűnő színt és azt, amivé válik. Így eltűnik az a szín is, amelyet szinte mindenhol átfestettél, de az utolsó morzsái mégis külön filamentet kaptak.
+
+Ha a szeletelője, például a Creality Print, nem veszi át a különálló testek színeit, jelölje ki az összes alkatrészt, kattintson a {{ui:editor.tool.group}} gombra, kapcsolja be a {{ui:inspector.multicolor}} beállítást ([[Shift+M]]), és exportálja újra 3MF-ként.
 
 Bővebben: [Festés több színben](chapter:shapes#festes-toebb-szinben)
 
@@ -334,6 +344,12 @@ Bővebben: [A nyomtatód hézaga: az illesztési próba](chapter:printing#a-nyom
 Az alkatrész túlnyúlik a tárgyasztal szélén, vagy magasabb, mint amit a kiválasztott nyomtató nyomtatni tud. Ez csak egy figyelmeztetés, és bezárható. Válaszd ki a nyomtatódat a beállításokban, vagy vágd szét a túl nagy alkatrészt ezzel: {{ui:editor.tool.split}}.
 
 Bővebben: [Ha valami nem fér el](chapter:printing#ha-valami-nem-fer-el)
+
+### Miért lóg be felül a nyomat oldalán lévő lyuk?
+
+A vízszintes lyukat felül át kell hidalni, és ott a filament belóg. A felül csúcsos lyuk ezt elkerüli, mert minden réteg az alatta lévőn nyugszik. Egyetlen lyukhoz add hozzá a(z) {{ui:shape.teardrop}} alakzatot, tedd kivágássá, és csoportosítsd az alkatrésszel. Sok lyukhoz nyisd meg a(z) {{ui:holePattern.title}} eszközt, és a(z) {{ui:holePattern.form}} alatt válaszd a(z) {{ui:holePattern.form.teardrop}} elemet.
+
+Bővebben: [Csepp alakú lyuk](chapter:threads-and-mechanics#csepp-alaku-lyuk)
 
 ## A layerlingről
 

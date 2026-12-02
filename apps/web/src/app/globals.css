@@ -835,9 +835,9 @@ button {
   top: 0;
   z-index: 8;
   display: grid;
-  /* The brand track is never squeezed below its content: the search field
-     gives up width first, so the lockup cannot be clipped. */
-  grid-template-columns: minmax(max-content, 1fr) minmax(280px, 620px) minmax(0, 1fr);
+  /* Neither the brand nor the switches are squeezed below their content: the search field
+     gives up width first, so the lockup cannot be clipped and the switches never lie over the field. */
+  grid-template-columns: minmax(max-content, 1fr) minmax(280px, 620px) minmax(max-content, 1fr);
   gap: 28px;
   align-items: center;
   width: 100%;
@@ -946,6 +946,27 @@ button {
   color: #563e24;
   background: transparent;
   font-size: 14px;
+}
+
+/* The X that empties the search, at the end of the field. */
+.dashboard-search-clear {
+  display: grid;
+  flex: 0 0 auto;
+  width: 28px;
+  height: 28px;
+  margin-inline-end: -6px;
+  padding: 0;
+  place-items: center;
+  border: 0;
+  border-radius: 6px;
+  color: inherit;
+  background: transparent;
+  cursor: pointer;
+}
+
+.dashboard-search-clear:hover,
+.dashboard-search-clear:focus-visible {
+  background: rgba(138, 116, 96, 0.18);
 }
 
 .dashboard-action-tile,
@@ -2589,7 +2610,10 @@ html[data-theme="dark"] .announcement-body li::marker {
   right: 12px;
   z-index: 4;
   display: grid;
-  width: 148px;
+  /* Wide enough for "Open without history" on one line on a card of the usual width, but never
+     wider than the card: at 148px the longer entries wrapped and stood out of line (Discussion #2278). */
+  width: min(216px, calc(100% - 20px));
+  min-width: 148px;
   gap: 3px;
   padding: 5px;
   color: #614931;
@@ -2602,14 +2626,28 @@ html[data-theme="dark"] .announcement-body li::marker {
 .project-card-menu button {
   display: flex;
   align-items: center;
-  gap: 9px;
+  gap: 8px;
   min-height: 36px;
-  padding: 0 10px;
+  padding: 0 8px;
   color: inherit;
   background: transparent;
   border-radius: 5px;
   font-weight: 700;
   text-align: left;
+}
+
+/* A wrapping label squeezed the icon, so the texts no longer started in one line. */
+.project-card-menu button > svg {
+  flex-shrink: 0;
+}
+
+/* The toolbar's history icon takes the toolbar size (34px) instead of 16px and pushed its label
+   to the right (Discussion #2278). Its drawing fills less of its box than the other icons do,
+   so it is drawn larger and takes up the same 16px. */
+.project-card-menu button > .toolbar-vector-art-icon {
+  width: 22px;
+  height: 22px;
+  margin: -3px;
 }
 
 .project-card-menu button:hover,
@@ -3292,10 +3330,11 @@ html[data-theme="dark"] .dashboard-description-hint {
   background: #b9620c;
 }
 
-.edge-modifier-quick-actions button.active {
-  color: #9f5508;
-  background: #fff1e0;
-  border-color: #e08a2c;
+.edge-modifier-quick-actions button.active,
+.edge-modifier-quick-actions button.active:hover:not(:disabled) {
+  color: #5f3000;
+  background: #f6d9ae;
+  border-color: #d97813;
 }
 
 .edge-modifier-quick-actions button:disabled {
@@ -3313,7 +3352,8 @@ html[data-theme="dark"] .edge-modifier-footer .primary:hover:not(:disabled) {
   background: #d98021;
 }
 
-html[data-theme="dark"] .edge-modifier-quick-actions button.active {
+html[data-theme="dark"] .edge-modifier-quick-actions button.active,
+html[data-theme="dark"] .edge-modifier-quick-actions button.active:hover:not(:disabled) {
   color: #f3a452;
   background: #3a2c16;
   border-color: #b9741f;
@@ -3381,6 +3421,18 @@ html[data-theme="dark"] .edge-modifier-quick-actions button.active {
   margin: 4px 0 8px;
   font-size: 11px;
   opacity: 0.8;
+}
+
+/* A random arrangement's seed with the dice beside it. */
+.hole-pattern-panel .hole-pattern-seed {
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  margin-top: 0;
+}
+
+.hole-pattern-seed button {
+  display: inline-flex;
+  align-items: center;
 }
 
 /* The top layer's colour: the label and a swatch on one line. */
@@ -3461,9 +3513,9 @@ html[data-theme="dark"] .model-scale-result {
 }
 
 .paint-eraser.active {
-  color: #9f5508;
-  background: #fff1e0;
-  border-color: #e08a2c;
+  color: #5f3000;
+  background: #f6d9ae;
+  border-color: #d97813;
 }
 
 .paint-panel .paint-count {
@@ -3533,9 +3585,9 @@ html[data-theme="dark"] .model-scale-result {
 }
 
 .shell-opening-options button.active {
-  color: #9f5508;
-  background: #fff1e0;
-  border-color: #e08a2c;
+  color: #5f3000;
+  background: #f6d9ae;
+  border-color: #d97813;
 }
 
 .shell-opening-options button:disabled {
@@ -6992,9 +7044,10 @@ html[data-theme="dark"] .visibility-hidden-badge {
   background: var(--sketch-bg, #fcfbf8);
 }
 
+/* Below the title row in its usual spot (10 px gap, the row's 38 px and 8 px), which would cover its menus. */
 .sketch-mode-badge {
   position: absolute;
-  top: 8px;
+  top: 56px;
   left: 50%;
   z-index: 9;
   padding: 4px 10px;
@@ -7010,6 +7063,11 @@ html[data-theme="dark"] .visibility-hidden-badge {
 
 /* The badge picks what the sketch becomes (#655). */
 .sketch-mode-badge.switchable {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  width: max-content;
+  max-width: calc(100% - 16px);
   padding: 0;
   pointer-events: auto;
 }
@@ -7025,9 +7083,32 @@ html[data-theme="dark"] .visibility-hidden-badge {
   appearance: none;
 }
 
-.sketch-mode-badge.switchable select:focus-visible {
+.sketch-mode-badge.switchable :is(select, input):focus-visible {
   outline: 2px solid #ffffff;
   outline-offset: 1px;
+}
+
+.sketch-sweep-end-size {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+  padding: 0 10px;
+  white-space: nowrap;
+}
+
+.sketch-sweep-end-size input {
+  width: 4.5em;
+  padding: 1px 4px;
+  color: #1f2a24;
+  background: #ffffff;
+  border: 0;
+  border-radius: 4px;
+  font: inherit;
+  text-align: right;
+}
+
+.sketch-sweep-end-size input[aria-invalid="true"] {
+  color: #b3261e;
 }
 
 .sketch-mode-badge.switchable option {
@@ -7449,6 +7530,13 @@ html[data-theme="dark"] .sketch-shape-options .unit {
   vector-effect: non-scaling-stroke;
 }
 
+/* The stretch to a Bezier point being dragged out (#2286): solid like a finished line, a little stronger. */
+.sketch-preview-curve {
+  stroke: #603c17;
+  stroke-width: 3;
+  vector-effect: non-scaling-stroke;
+}
+
 .sketch-preview-line {
   stroke: #ce7416;
   stroke-width: 2;
@@ -7723,9 +7811,9 @@ html[data-theme="dark"] .sketch-shape-options .unit {
 }
 
 .sketch-point-actions button.active {
-  color: #8e5112;
-  background: #f7f2ea;
-  border-color: #e4c7a9;
+  color: #5f3000;
+  background: #f6d9ae;
+  border-color: #d97813;
 }
 
 .sketch-point-divider {
@@ -8260,8 +8348,8 @@ html[data-theme="dark"] .panel-grip:hover {
 }
 
 .camera-controls .section-tool-popover .section-axis-btn.active {
-  background: #ffffff;
-  color: #d27009;
+  background: #f6d9ae;
+  color: #5f3000;
   box-shadow: 0 1px 3px rgba(84, 59, 32, 0.15);
 }
 
@@ -8286,9 +8374,9 @@ html[data-theme="dark"] .panel-grip:hover {
 }
 
 .camera-controls .section-tool-popover .section-flip-btn.active {
-  background: #fff3e6;
-  border-color: #f0a256;
-  color: #d27009;
+  background: #f6d9ae;
+  border-color: #d97813;
+  color: #5f3000;
 }
 
 .section-popover-slider-row {
@@ -9153,6 +9241,14 @@ html[data-theme="dark"] .touch-multi-select {
   background: rgba(34, 139, 84, 0.12);
   border-color: rgba(26, 118, 70, 0.86);
   border-style: dashed;
+}
+
+/* How far the split plane's arrow has been dragged, beside the pointer (Discussion #2282). */
+.dimension-label.split-drag-readout {
+  transform: translate(16px, calc(-100% - 12px));
+  pointer-events: none;
+  cursor: default;
+  white-space: nowrap;
 }
 
 .move-dimension-overlay {
@@ -11878,10 +11974,11 @@ html[data-theme="dark"] .shell-walls-plan .shell-walls-plan-grip {
   border-color: #cd9860;
 }
 
-.gear-type-options button.selected {
-  color: #9f560b;
-  background: #f8f4ee;
-  border-color: #a96b2a;
+.gear-type-options button.selected,
+.gear-type-options button.selected:hover:not(:disabled) {
+  color: #5f3000;
+  background: #f6d9ae;
+  border-color: #d97813;
   box-shadow: 0 0 0 2px rgba(150, 77, 0, 0.12);
 }
 
@@ -12576,8 +12673,8 @@ html[data-theme="dark"] .mesh-compare-actions .secondary {
 }
 
 .surface-layers button.active {
-  color: #8a4504;
-  background: #ffe7cc;
+  color: #5f3000;
+  background: #f6d9ae;
   border-color: #d97813;
   box-shadow: inset 0 0 0 1px #d97813;
 }
@@ -14255,8 +14352,8 @@ html[data-theme="dark"] .font-picker-option.action {
 }
 
 .pattern-picker-grid button.selected {
-  color: #8a4504;
-  background: #ffe7cc;
+  color: #5f3000;
+  background: #f6d9ae;
   border-color: #d97813;
   box-shadow: inset 0 0 0 1px #d97813;
 }
@@ -14988,9 +15085,9 @@ html[data-theme="dark"] .pattern-picker-empty {
 }
 
 .workspace-printer-play-values button.active {
-  color: #9a520a;
-  background: #fbefe1;
-  border-color: #cf710f;
+  color: #5f3000;
+  background: #f6d9ae;
+  border-color: #d97813;
 }
 
 .workspace-printer-play-make,
@@ -17309,7 +17406,8 @@ html[data-theme="dark"] .gear-type-options button:hover:not(:disabled) {
   border-color: #81684f;
 }
 
-html[data-theme="dark"] .gear-type-options button.selected {
+html[data-theme="dark"] .gear-type-options button.selected,
+html[data-theme="dark"] .gear-type-options button.selected:hover:not(:disabled) {
   color: #ee9538;
   background: #322313;
   border-color: #cc8031;
@@ -18521,8 +18619,8 @@ html[data-theme="dark"] .theme-check {
 
 /* Sorted A to Z: the button stays lit, so the list's order does not come as a surprise (#1046). */
 .outliner-sort-button.active {
-  color: #ad6206;
-  background: #f6e7d2;
+  color: #5f3000;
+  background: #f6d9ae;
 }
 
 .outliner-search-wrap {
@@ -20038,6 +20136,13 @@ html[data-theme="dark"] .color-recent {
   color: var(--muted-strong);
   font-size: 12px;
   line-height: 1.45;
+}
+
+/* The sizes of several parts (#2293): where they differ, the field says so in a word that must fit. */
+.selection-sizes .range-value-control input:placeholder-shown {
+  width: 84px;
+  font-size: 12px;
+  text-overflow: ellipsis;
 }
 
 /* A tool panel never runs off the bottom of the window (forum post 617808: the pattern panel in

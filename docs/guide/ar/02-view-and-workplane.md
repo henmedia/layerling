@@ -39,7 +39,39 @@ summary: التنقل حول المشهد، النظر مباشرة، ووضع �
 
 ### شريط العرض
 
-على الحافة اليسرى يوجد شريط ضيق. من الأعلى:
+على الحافة اليسرى شريط ضيق. كل أزراره من الأعلى إلى الأسفل في لمحة واحدة؛ الزر فوق الجدول يطبع الجدول على ورقة واحدة لتبقى بجانب الحاسوب، أو يحفظه بصيغة PDF:
+
+{{print-table}}
+
+| | الزر | ماذا يفعل | المفتاح |
+|---|---|---|---|
+| {{icon:house}} | {{ui:camera.home}} | المشهد كله في العرض | [[Home]] |
+| {{icon:crosshair}} | {{ui:camera.focusSelection}} | يقرّب إلى التحديد؛ دون تحديد يعرض المشهد كله | [[F]] |
+| {{icon:plus}} | {{ui:camera.zoomIn}} | يقرّب خطوة | [[+]] |
+| {{icon:minus}} | {{ui:camera.zoomOut}} | يبعّد خطوة | [[−]] |
+| {{icon:rotate-3d}} | {{ui:camera.touchRotate}} | إصبع واحد يدير العرض، حتى فوق شكل (الشاشات اللمسية فقط) |  |
+| {{icon:pointer}} | {{ui:camera.touchHandles.all}} | المقابض التي يصل إليها الإصبع: كلها، التحريك، الحجم، الدوران أو لا شيء (الشاشات اللمسية فقط) |  |
+| {{icon:cuboid}} | {{ui:camera.orthographic}} | عرض مسطح دون منظور، أو العودة | [[O]] |
+| {{icon:picture-in-picture-2}} | {{ui:camera.secondView}} | عرض ثانٍ في نافذة خاصة به |  |
+| {{icon:ViewScrollbarsIcon}} | {{ui:camera.showScrollbars}} | أشرطة تمرير تحرّك العرض |  |
+| {{icon:GridEyeIcon}} | {{ui:camera.hideWorkplane}} | يخفي اللوح وشبكته للنظر من الأسفل |  |
+| {{icon:sliders-vertical}} | {{ui:detail.title}} | كم يُرسم حول النموذج: الملاحظات والأبعاد والشبكة وغيرها | [[V]] مع الضغط المستمر يظهر كل شيء |
+| {{icon:panels-top-left}} | {{ui:camera.placeWorkplane}} | يضع مستوى العمل على وجه | [[W]] |
+| {{icon:square-dashed-mouse-pointer}} | {{ui:camera.sketchFromFace}} | رسم تخطيطي من محيط وجه تنقر عليه |  |
+| {{icon:scan}} | {{ui:camera.sketchFromOutline}} | رسم تخطيطي من محيط التحديد |  |
+| {{icon:scan-eye}} | {{ui:camera.lookOntoWorkplane}} | يدير العرض مباشرة نحو مستوى العمل | [[P]] |
+| {{icon:eye}} | {{ui:camera.hideFaceWorkplane}} | يخفي مستوى العمل على وجه (فقط ما دام على وجه) |  |
+| {{icon:arrow-down-to-line}} | {{ui:camera.resetWorkplane}} | يعيد مستوى العمل إلى اللوح الأساسي (فقط ما دام على وجه) | [[Alt]]+[[W]] |
+| {{icon:slice}} | {{ui:camera.sectionView}} | يقطع العرض لرؤية الداخل |  |
+| {{icon:ruler-dimension-line}} | {{ui:camera.tapeTools}} | يقيس بين النقاط والحواف |  |
+| {{icon:FramingSquareIcon}} | {{ui:camera.cornerRulerTool}} | يضع زاوية قائمة بمقياس عند ركن |  |
+| {{icon:ProtractorIcon}} | {{ui:camera.protractor}} | يقيس زاوية بين نقاط أو أوجه |  |
+| {{icon:ToolbarNoteIcon}} | {{ui:editor.tool.note}} | يضع ملاحظة على التصميم | [[N]] |
+| {{icon:eye}} | {{ui:visibility.notes}} | يُظهر أو يخفي الملاحظات والنقاط المرجعية | [[Shift]]+[[N]] |
+
+بعض الأزرار لا تظهر إلا حيث يمكن استعمالها: الزران الخاصان بالأصابع على شاشة لمسية، والعرض الثاني على الحاسوب، والعين والسهم لمستوى العمل ما دام على وجه. عند تشغيل {{ui:workspace.measureBar}} يقف شريط القياس والزاوية القائمة والمنقلة والعرض المقطعي في شريط خاص بها.
+
+بتفصيل أكثر:
 
 - {{ui:camera.home}} يعيد المشهد كله إلى مجال الرؤية. المفتاح هو [[Home]]؛ ويفعل [[F]] ذلك أيضًا عندما لا يكون شيء محددًا.
 - {{ui:camera.focusSelection}} يكبّر على التحديد ([[F]] أو [[Shift]]+[[F]])؛ ومن دون تحديد يعرض المشهد كله، كما يفعل [[F]].

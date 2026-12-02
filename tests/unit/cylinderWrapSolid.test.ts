@@ -99,4 +99,88 @@ describe("wrapping with the solid kernel", () => {
     const open = { vertices: mesh.vertices, faces: mesh.faces.slice(2) };
     expect(wrapped(open, 30, false, true).positions).toEqual(wrapped(open, 30, false, false).positions);
   });
+
+  /** A kernel body as a welded mesh, x across the arc, y off the wall. */
+  function meshOf(solid: InstanceType<ManifoldToplevel["Manifold"]>): CylinderWrapInput {
+    const mesh = solid.getMesh();
+    const vertices: CylinderWrapInput["vertices"] = [];
+    for (let index = 0; index < mesh.vertProperties.length; index += mesh.numProp) vertices.push([mesh.vertProperties[index], mesh.vertProperties[index + 1], mesh.vertProperties[index + 2]]);
+    const faces: CylinderWrapInput["faces"] = [];
+    for (let index = 0; index < mesh.triVerts.length; index += 3) faces.push([mesh.triVerts[index], mesh.triVerts[index + 1], mesh.triVerts[index + 2]]);
+    return { vertices, faces };
+  }
+
+  function shells(positions: number[]) {
+    const mesh = new runtime.Mesh({ numProp: 3, vertProperties: Float32Array.from(positions), triVerts: Uint32Array.from({ length: positions.length / 3 }, (_, index) => index) });
+    mesh.merge();
+    return runtime.Manifold.ofMesh(mesh).decompose().length;
+  }
+
+  it("counts the overlap of a group of two bodies once", () => {
+    const left = runtime.Manifold.cube([30, 2, 10]).translate([-25, 0, -5]);
+    const right = runtime.Manifold.cube([30, 2, 10]).translate([-5, 0, -5]);
+    const group = wrapped(meshOf(runtime.Manifold.compose([left, right])), 50, false, true);
+    const joined = wrapped(meshOf(left.add(right)), 50, false, true);
+    expect(Math.abs(signedVolume(group.positions) / signedVolume(joined.positions) - 1)).toBeLessThan(1e-3);
+    expect(shells(group.positions)).toBe(1);
+    expect(openEdges(group.positions)).toBe(0);
+  });
+
+  it("keeps a closed hollow inside a body", () => {
+    const outer = runtime.Manifold.cube([40, 6, 10]).translate([-20, 0, -5]);
+    const inner = runtime.Manifold.cube([30, 2, 6]).translate([-15, 2, -3]);
+    const mesh = meshOf(outer.subtract(inner));
+    const hollow = wrapped(mesh, 50, false, true);
+    const before = wrapped(mesh, 50, false, false);
+    expect(Math.abs(signedVolume(hollow.positions) / signedVolume(before.positions) - 1)).toBeLessThan(1e-3);
+  });
+
+  it("keeps the hollow of two overlapping bodies, one of them hollow", () => {
+    const outer = runtime.Manifold.cube([30, 6, 10]).translate([-25, 0, -5]);
+    const inner = runtime.Manifold.cube([10, 2, 6]).translate([-22, 2, -3]);
+    const right = runtime.Manifold.cube([30, 6, 10]).translate([-5, 0, -5]);
+    const group = wrapped(meshOf(runtime.Manifold.compose([outer.subtract(inner), right])), 50, false, true);
+    const joined = wrapped(meshOf(outer.add(right).subtract(inner)), 50, false, true);
+    expect(Math.abs(signedVolume(group.positions) / signedVolume(joined.positions) - 1)).toBeLessThan(1e-3);
+  });
+
+  /**
+   * Joining the strips of a hollow body left flat shells without volume on the cuts, between the hollow and the outside:
+   * ten shells instead of two for this box, and sixteen edges that belonged to four triangles.
+   */
+  it("gives a hollow body as its outside and its hollow, without flat shells on the cuts", () => {
+    const outer = runtime.Manifold.cube([40, 6, 10]).translate([-20, 0, -5]);
+    const inner = runtime.Manifold.cube([30, 2, 6]).translate([-15, 2, -3]);
+    for (const inward of [false, true]) {
+      const hollow = wrapped(meshOf(outer.subtract(inner)), 50, inward, true);
+      expect(shells(hollow.positions)).toBe(2);
+      expect(openEdges(hollow.positions)).toBe(0);
+      if (!inward) expect(signedVolume(hollow.positions)).toBeCloseTo(2284.34, 1);
+    }
+    // A hollow sphere is cut through its round walls: the flat shells there have more than four triangles.
+    const ball = wrapped(meshOf(runtime.Manifold.sphere(8, 48).subtract(runtime.Manifold.sphere(5, 48)).translate([0, 8, 0])), 60, false, true);
+    expect(shells(ball.positions)).toBe(2);
+    expect(openEdges(ball.positions)).toBe(0);
+    // Next to a second body that overlaps the first: still one outside and one hollow.
+    const group = wrapped(meshOf(runtime.Manifold.compose([outer.subtract(inner), runtime.Manifold.cube([20, 6, 10]).translate([12, 0, -5])])), 50, false, true);
+    expect(shells(group.positions)).toBe(2);
+    expect(openEdges(group.positions)).toBe(0);
+  });
+
+  it("leaves a body with a hole through it, a solid one and two apart as they were", () => {
+    const plate = runtime.Manifold.cube([40, 6, 10]).translate([-20, 0, -5]);
+    const through = wrapped(meshOf(plate.subtract(runtime.Manifold.cube([30, 10, 6]).translate([-15, -2, -3]))), 50, false, true);
+    expect(through.positions.length / 9).toBe(672);
+    expect(shells(through.positions)).toBe(1);
+    expect(openEdges(through.positions)).toBe(0);
+    expect(signedVolume(through.positions)).toBeCloseTo(1478.11, 1);
+    const solid = wrapped(meshOf(plate), 50, false, true);
+    expect(solid.positions.length / 9).toBe(372);
+    expect(shells(solid.positions)).toBe(1);
+    expect(openEdges(solid.positions)).toBe(0);
+    const apart = wrapped(meshOf(runtime.Manifold.compose([runtime.Manifold.cube([10, 2, 10]).translate([-20, 0, -5]), runtime.Manifold.cube([10, 2, 10]).translate([5, 0, -5])])), 50, false, true);
+    expect(apart.positions.length / 9).toBe(216);
+    expect(shells(apart.positions)).toBe(2);
+    expect(openEdges(apart.positions)).toBe(0);
+  });
 });

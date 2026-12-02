@@ -34,7 +34,7 @@ More: [Backing up and passing on](chapter:files-and-saving#backing-up-and-passin
 
 ### How do I take a design to another computer or browser?
 
-Save it as a .lyl file from the export window and open that file on the other computer from the start page. For all designs at once, use {{ui:dashboard.backupAll}} here and {{ui:dashboard.restoreBackup}} there; designs that are already present are not added twice.
+Save it as a .lyl file from the export window and open that file on the other computer from the start page. For all designs at once, use {{ui:dashboard.backupAll}} here and {{ui:dashboard.restoreBackup}} there; designs that are already present are not added twice. Where the backup has a newer version of a design that is already there, you are asked: {{ui:backupDiffers.replace}} or {{ui:backupDiffers.copy}}. That way two computers stay in step: {{ui:dashboard.backupAll}} on one, {{ui:dashboard.restoreBackup}} on the other.
 
 More: [Backing up and passing on](chapter:files-and-saving#backing-up-and-passing-on)
 
@@ -232,11 +232,19 @@ An SVG comes in as a sketch body, 4 mm high, and its points can be changed in sk
 
 More: [Importing](chapter:files-and-saving#importing)
 
+### How do I get the outline or silhouette of an SVG in several colours?
+
+An SVG in several colours comes in as one body per colour, so its fill cannot be set for all of them at once. Select all its parts and click {{ui:camera.sketchFromOutline}} in the view bar: their joined outline seen from above becomes one new sketch, and {{ui:sketch.finishSketch}} makes it a body. In its properties, {{ui:prop.sketchSilhouette}} leaves the holes out, and {{ui:prop.sketchFill}} {{ui:prop.sketchFill.outside}} turns it into an outer line. The colour parts stay as they are.
+
+More: [Fill and silhouette](chapter:sketches#fill-and-silhouette)
+
 ## Fillets and chamfers
 
 ### Why can a fillet not be applied?
 
 Mostly it is too large for the place: it would run into the neighbouring faces, or the edge bends tighter than the radius. One or two millimetres less often do, and at sharp angles a fillet needs more room than its radius suggests. If the edges cannot be rounded together, take fewer at once; the edge in the way is drawn red. {{ui:edge.findLargest}} searches the size for you.
+
+For outer edges there is also a way round: build a plain shape with the same outline and size, such as a box or a capsule, chamfer or fillet it, lay it exactly over your part, select both and click {{ui:editor.tool.intersect}}. Only what both share remains, so your part gets the same edges. This can only take material away.
 
 More: [Chamfering and filleting edges](chapter:edges-and-hollowing#chamfering-and-filleting-edges)
 
@@ -318,8 +326,10 @@ More: [Exporting](chapter:files-and-saving#exporting)
 
 ### How do my colours get into the slicer?
 
-Export 3MF. Every body keeps its colour, and a body painted in several colours carries the paint on its faces. Bambu Studio and OrcaSlicer ask on opening how the colours map to your filaments. The export window lists the colours under {{ui:export.colors.title}}, numbered in the order the slicer makes them filaments 1, 2, 3 …: if colours come out swapped in the print, check which filament each number got. Two colours that look nearly alike still become two filaments; {{ui:export.colors.merge}} makes them one.
+Export 3MF. Every body keeps its colour, and a body painted in several colours carries the paint on its faces. Bambu Studio and OrcaSlicer ask on opening how the colours map to your filaments. A file with more than one colour also has every face painted with its colour's filament, so OrcaSlicer and the slicers built on it take the colours as well. The export window lists the colours under {{ui:export.colors.title}}, numbered in the order the slicer makes them filaments 1, 2, 3 …: if colours come out swapped in the print, check which filament each number got. Two colours that look nearly alike still become two filaments; {{ui:export.colors.merge}} makes them one.
 Any other two go together under {{ui:export.colors.combine}}: pick the colour that goes and the one it becomes. That also clears a colour you painted over almost everywhere, whose last few specks still made a filament of their own.
+
+If your slicer, such as Creality Print, does not take over the colours of separate bodies, select all parts, click {{ui:editor.tool.group}}, switch {{ui:inspector.multicolor}} on ([[Shift+M]]) and export 3MF again.
 
 More: [Painting in several colours](chapter:shapes#painting-in-several-colours)
 
@@ -334,6 +344,12 @@ More: [Your printer's play: the fit test](chapter:printing#your-printer-s-play-t
 The part sticks out over the edge of the plate or is taller than the printer you chose can build. It is a hint only and can be closed. Pick your printer in the settings, or cut a part that is too large with {{ui:editor.tool.split}}.
 
 More: [When something does not fit](chapter:printing#when-something-does-not-fit)
+
+### Why do holes in the side of a print sag at the top?
+
+A hole lying level has to be bridged over its top, and the filament droops there. A hole with a point on top avoids that, because every layer rests on the one below. For a single hole, add the {{ui:shape.teardrop}} shape, make it a hole and group it with the part. For many holes, open {{ui:holePattern.title}} and choose {{ui:holePattern.form.teardrop}} as {{ui:holePattern.form}}.
+
+More: [Teardrop hole](chapter:threads-and-mechanics#teardrop-hole)
 
 ## About layerling
 

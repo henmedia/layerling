@@ -34,7 +34,7 @@ Več: [Varnostno kopiranje in deljenje](chapter:datoteke-in-shranjevanje#varnost
 
 ### Kako prenesem načrt na drug računalnik ali v drug brskalnik?
 
-V oknu za izvoz ga shrani kot datoteko .lyl in to datoteko na drugem računalniku odpri z začetne strani. Za vse načrte naenkrat uporabi tukaj {{ui:dashboard.backupAll}} in tam {{ui:dashboard.restoreBackup}}; načrti, ki so že tam, se ne dodajo še enkrat.
+V oknu za izvoz ga shrani kot datoteko .lyl in to datoteko na drugem računalniku odpri z začetne strani. Za vse načrte naenkrat uporabi tukaj {{ui:dashboard.backupAll}} in tam {{ui:dashboard.restoreBackup}}; načrti, ki so že tam, se ne dodajo še enkrat. Če ima kopija novejšo različico zasnove, ki je že tu, boste vprašani: {{ui:backupDiffers.replace}} ali {{ui:backupDiffers.copy}}. Tako ostaneta dva računalnika usklajena: na enem {{ui:dashboard.backupAll}}, na drugem {{ui:dashboard.restoreBackup}}.
 
 Več: [Varnostno kopiranje in deljenje](chapter:datoteke-in-shranjevanje#varnostno-kopiranje-in-deljenje)
 
@@ -232,11 +232,19 @@ SVG pride v načrt kot telo iz skice, visoko 4 mm, njegove točke pa lahko sprem
 
 Več: [Uvoz](chapter:datoteke-in-shranjevanje#uvoz)
 
+### Kako dobim obris ali silhueto večbarvnega SVG?
+
+Večbarvni SVG pride kot eno telo za vsako barvo, zato njegovega polnila ni mogoče nastaviti vsem hkrati. Izberite vse njegove dele in kliknite {{ui:camera.sketchFromOutline}} v vrstici pogleda: njihov skupni obris, gledan od zgoraj, postane nova skica, {{ui:sketch.finishSketch}} pa iz nje naredi telo. V njegovih lastnostih {{ui:prop.sketchSilhouette}} izpusti luknje, {{ui:prop.sketchFill}} {{ui:prop.sketchFill.outside}} pa iz njega naredi zunanjo črto. Barvni deli ostanejo, kot so.
+
+Več: [Uvoz](chapter:datoteke-in-shranjevanje#uvoz)
+
 ## Zaokrožitve in posnetja
 
 ### Zakaj zaokrožitve ni mogoče uporabiti?
 
 Večinoma je za to mesto prevelika: segla bi v sosednje ploskve ali pa se rob krivi tesneje, kot je polmer. Pogosto zadošča milimeter ali dva manj, pri ostrih kotih pa zaokrožitev potrebuje več prostora, kot bi sklepal po polmeru. Če robov ni mogoče zaokrožiti skupaj, jih vzemi manj naenkrat; rob, ki je v napoto, je narisan rdeče. {{ui:edge.findLargest}} poišče velikost namesto tebe.
+
+Za zunanje robove obstaja tudi obvoz: izdelajte preprosto obliko z enakim obrisom in merami, na primer škatlo ali kapsulo, ji posnemite ali zaoblite robove, jo položite natančno čez svoj del, izberite oba in kliknite {{ui:editor.tool.intersect}}. Ostane le tisto, kar imata skupnega, zato vaš del dobi enake robove. Na ta način je mogoče material le odvzemati.
 
 Več: [Posnetje in zaokrožitev robov](chapter:robovi-in-izdolbljenje#posnetje-in-zaokrozitev-robov)
 
@@ -318,8 +326,10 @@ Več: [Izvoz](chapter:datoteke-in-shranjevanje#izvoz)
 
 ### Kako spravim svoje barve v rezalnik?
 
-Izvozi 3MF. Vsako telo ohrani svojo barvo, telo, pobarvano z več barvami, pa ima barve na svojih ploskvah. Bambu Studio in OrcaSlicer ob odpiranju vprašata, kako se barve ujemajo s tvojimi filamenti. Okno za izvoz pokaže barve pod {{ui:export.colors.title}}, oštevilčene v vrstnem redu, v katerem jih rezalnik spremeni v filamente 1, 2, 3 …: če pridejo barve v tisku zamenjane, poglej, kateri filament je dobila katera številka. Dve skoraj enaki barvi sta kljub temu dva filamenta; {{ui:export.colors.merge}} ju združi v eno.
+Izvozi 3MF. Vsako telo ohrani svojo barvo, telo, pobarvano z več barvami, pa ima barve na svojih ploskvah. Bambu Studio in OrcaSlicer ob odpiranju vprašata, kako se barve ujemajo s tvojimi filamenti. Datoteka z več kot eno barvo ima vsako ploskev pobarvano še s filamentom njene barve, tako da barve prevzamejo tudi OrcaSlicer in rezalniki, zgrajeni na njem. Okno za izvoz pokaže barve pod {{ui:export.colors.title}}, oštevilčene v vrstnem redu, v katerem jih rezalnik spremeni v filamente 1, 2, 3 …: če pridejo barve v tisku zamenjane, poglej, kateri filament je dobila katera številka. Dve skoraj enaki barvi sta kljub temu dva filamenta; {{ui:export.colors.merge}} ju združi v eno.
 Kateri koli drugi dve barvi združiš pod {{ui:export.colors.combine}}: izberi barvo, ki izgine, in tisto, v katero se spremeni. Tako izgine tudi barva, ki si jo skoraj povsod prebarval, a so njeni zadnji ostanki še vedno postali svoj filament.
+
+Če vaš rezalnik, na primer Creality Print, ne prevzame barv ločenih teles, izberite vse dele, kliknite {{ui:editor.tool.group}}, vklopite {{ui:inspector.multicolor}} ([[Shift+M]]) in znova izvozite v 3MF.
 
 Več: [Barvanje v več barvah](chapter:oblike#barvanje-v-vec-barvah)
 
@@ -334,6 +344,12 @@ Več: [Zračnost tvojega tiskalnika: preizkus ujemanja](chapter:tiskanje#zracnos
 Del sega čez rob plošče ali je višji, kot lahko natisne izbrani tiskalnik. To je samo namig in ga lahko zapreš. V nastavitvah izberi svoj tiskalnik ali prevelik del razreži z orodjem {{ui:editor.tool.split}}.
 
 Več: [Kadar kaj ne ustreza](chapter:tiskanje#kadar-kaj-ne-ustreza)
+
+### Zakaj se luknje na boku natisa zgoraj povesijo?
+
+Vodoravno luknjo je treba zgoraj premostiti in tam se filament povesi. Luknja s konico zgoraj se temu izogne, ker vsaka plast leži na tisti pod njo. Za eno luknjo dodaj obliko {{ui:shape.teardrop}}, jo spremeni v luknjo in združi z delom. Za veliko lukenj odpri {{ui:holePattern.title}} in pri {{ui:holePattern.form}} izberi {{ui:holePattern.form.teardrop}}.
+
+Več: [Kapljična izvrtina](chapter:navoji-in-mehanika#kapljicna-izvrtina)
 
 ## O programu layerling
 

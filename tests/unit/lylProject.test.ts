@@ -322,7 +322,7 @@ describe("layerling .lyl project packages", () => {
     expect(restored.shapes[0].sketchProfile?.segments.map((segment) => segment.id)).toEqual(["s1", "s2", "s3"]);
   });
 
-  it("keeps the side of a swept section that runs along the path, and refuses another word (#732)", async () => {
+  it("keeps the side of a swept section on the path (#732) and its end size (#2263), and refuses what is neither", async () => {
     const sweep = shape("mesh", "rail", {
       name: "Sketch sweep",
       sketchOperation: "sweep",
@@ -343,6 +343,12 @@ describe("layerling .lyl project packages", () => {
     expect((await importLylProject(await exportLylProject(input([middle])))).shapes[0].sketchProfile?.sweepAnchor).toBeUndefined();
     const broken = { ...sweep, sketchProfile: { ...sweep.sketchProfile!, sweepAnchor: "top" as never } };
     await expect(importLylProject(await exportLylProject(input([broken])))).rejects.toThrow(/sweepAnchor/);
+    const horn = { ...sweep, sketchProfile: { ...sweep.sketchProfile!, sweepEndSize: 30 } };
+    expect((await importLylProject(await exportLylProject(input([horn])))).shapes[0].sketchProfile?.sweepEndSize).toBe(30);
+    const same = { ...sweep, sketchProfile: { ...sweep.sketchProfile!, sweepEndSize: 100 } };
+    expect((await importLylProject(await exportLylProject(input([same])))).shapes[0].sketchProfile?.sweepEndSize).toBeUndefined();
+    const huge = { ...sweep, sketchProfile: { ...sweep.sketchProfile!, sweepEndSize: 900 } };
+    await expect(importLylProject(await exportLylProject(input([huge])))).rejects.toThrow(/sweepEndSize/);
   });
 
   it("preserves nested groups, holes, intersection metadata, edge history, B-Rep, and undo/redo", async () => {

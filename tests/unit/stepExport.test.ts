@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { WorkplaneShape } from "@/types/layerling";
 import { aabbsOverlap, shapeYawDegrees, stepSourceForShape, worldAabb } from "@/lib/stepExport";
+import { cadModifierPrimitiveForAnalyticShape } from "@/lib/cadBakeMetadata";
 
 function shape(overrides: Partial<WorkplaneShape> = {}): WorkplaneShape {
   return {
@@ -87,6 +88,17 @@ describe("stepSourceForShape", () => {
     expect(stepSourceForShape(shape({ kind: "cylinder" }))).toBe("primitive");
     expect(stepSourceForShape(shape({ kind: "sphere" }))).toBe("primitive");
     expect(stepSourceForShape(shape({ kind: "cone" }))).toBe("primitive");
+  });
+
+  it("leaves out a box with a rounded radius of an older file, which is drawn round and is no sharp box", () => {
+    const rounded = shape({ kind: "box", width: 20, depth: 20, height: 20, size: 20, radius: 3 });
+    expect(stepSourceForShape(rounded)).toBe("unsupported");
+    expect(stepSourceForShape({ ...rounded, hole: true })).toBe("unsupported");
+    expect(cadModifierPrimitiveForAnalyticShape(rounded)).toBeNull();
+    // Its stored exact body still goes out, and a radius of 0, which every box of today carries, changes nothing.
+    expect(stepSourceForShape({ ...rounded, cadBrep: "DBRep_DrawableShape" })).toBe("baked");
+    expect(stepSourceForShape({ ...rounded, radius: 0 })).toBe("primitive");
+    expect(cadModifierPrimitiveForAnalyticShape({ ...rounded, radius: 0 })?.kind).toBe("box");
   });
 
   it("builds a torus from its sizes, the spindle torus too, and leaves a squashed one out", () => {

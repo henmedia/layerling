@@ -87,12 +87,14 @@ function coordinate(value: number) {
  * sees the geometry.
  *
  * OrcaSlicer and the slicers built on it do not read a colour per triangle,
- * though (#1308), so when a body has several colours, every triangle in the
- * file is also painted with its colour's filament in their own `paint_color`,
- * which PrusaSlicer 2.9 reads too, up to 15 colours, and from which Bambu
- * Studio 2.9 takes the filaments instead of asking. The filaments follow the
- * colour group's order, up to 32; past that a face is left unpainted and prints
- * with filament 1. A file without such a body stays as it was.
+ * though (#1308), and take no colour from bodies of one colour each either
+ * (#2314: a box and its lid came in on filament 1). So when the file has more
+ * than one colour, every triangle in it is also painted with its colour's
+ * filament in their own `paint_color`, which PrusaSlicer 2.9 reads too, up to
+ * 15 colours, and from which Bambu Studio 2.9 takes the filaments instead of
+ * asking. The filaments follow the colour group's order, up to 32; past that a
+ * face is left unpainted and prints with filament 1. A file in one colour stays
+ * as it was.
  */
 export function exportMeshesTo3mf(meshes: readonly ThreeMfExportMesh[], metadata: ThreeMfMetadata = {}): Uint8Array {
   return zipSync(threeMfPackageFiles(meshes, metadata), THREE_MF_ZIP_OPTIONS);
@@ -127,8 +129,7 @@ function threeMfPackageFiles(meshes: readonly ThreeMfExportMesh[], metadata: Thr
   const colors = [...ordered, ...found.filter((color) => !ordered.includes(color))];
   const items: string[] = [];
   const colorGroupId = meshes.length + 2; // after the material group (1) and the objects (2...)
-  const painted = meshes.some(({ faceColors = [] }) => faceColors.some((color) => color !== faceColors[0] && displayColor(color) !== displayColor(faceColors[0])));
-  const paints = painted ? colors.map((_, index) => paintColor(index + 1)) : [];
+  const paints = colors.length > 1 ? colors.map((_, index) => paintColor(index + 1)) : [];
 
   const materials = colors
     .map((color, index) => `<base name="${escapeXml(`Color ${index + 1}`)}" displaycolor="${color}"/>`)

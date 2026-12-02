@@ -53,6 +53,24 @@ export function splitAxisFromLabel(label: string): AlignAxis | null {
   return value === "x" ? "x" : value === "y" ? "z" : value === "z" ? "y" : null;
 }
 
+/**
+ * A cut across Y counts towards the back like the position fields (#182); inside it runs along z. Everything that
+ * shows where the plane stands goes through here, so the panel and the label at the handle count the same way.
+ */
+export function splitShownPosition(axis: AlignAxis, position: number) {
+  return axis === "z" ? -position : position;
+}
+
+/** A position as shown, back to the plane's own. */
+export function splitPositionFromShown(axis: AlignAxis, shown: number) {
+  return axis === "z" ? -shown : shown;
+}
+
+/** How far the plane has moved since `start`, as the panel's Position counts it. */
+export function splitShownDistance(axis: AlignAxis, start: number, position: number) {
+  return splitShownPosition(axis, position) - splitShownPosition(axis, start);
+}
+
 export function splitAxisNormal(axis: AlignAxis): [number, number, number] {
   return axis === "x" ? [1, 0, 0] : axis === "y" ? [0, 1, 0] : [0, 0, 1];
 }

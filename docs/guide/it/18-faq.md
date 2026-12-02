@@ -34,7 +34,7 @@ Per saperne di più: [Fare copie di sicurezza e condividere i progetti](chapter:
 
 ### Come porto un progetto su un altro computer o browser?
 
-Salvalo come file .lyl dalla finestra di esportazione e apri quel file sull’altro computer dalla pagina iniziale. Per tutti i progetti insieme, usa {{ui:dashboard.backupAll}} qui e {{ui:dashboard.restoreBackup}} là; i progetti già presenti non vengono aggiunti due volte.
+Salvalo come file .lyl dalla finestra di esportazione e apri quel file sull’altro computer dalla pagina iniziale. Per tutti i progetti insieme, usa {{ui:dashboard.backupAll}} qui e {{ui:dashboard.restoreBackup}} là; i progetti già presenti non vengono aggiunti due volte. Se il backup ha una versione più recente di un progetto già presente, ti viene chiesto: {{ui:backupDiffers.replace}} o {{ui:backupDiffers.copy}}. Così due computer restano allineati: {{ui:dashboard.backupAll}} su uno, {{ui:dashboard.restoreBackup}} sull'altro.
 
 Per saperne di più: [Fare copie di sicurezza e condividere i progetti](chapter:files-and-saving#fare-copie-di-sicurezza-e-condividere-i-progetti)
 
@@ -232,11 +232,19 @@ Un SVG arriva come corpo da schizzo, alto 4 mm, e i suoi punti si possono modifi
 
 Per saperne di più: [Importare](chapter:files-and-saving#importare)
 
+### Come ottengo il contorno o la silhouette di un SVG a più colori?
+
+Un SVG a più colori entra come un corpo per colore, quindi il suo riempimento non si può impostare per tutti in una volta. Seleziona tutte le sue parti e fai clic su {{ui:camera.sketchFromOutline}} nella barra della vista: il loro contorno comune visto dall’alto diventa un nuovo schizzo e {{ui:sketch.finishSketch}} lo trasforma in un corpo. Nelle sue proprietà, {{ui:prop.sketchSilhouette}} lascia fuori i fori e {{ui:prop.sketchFill}} {{ui:prop.sketchFill.outside}} lo trasforma in una linea esterna. Le parti colorate restano come sono.
+
+Per saperne di più: [Importare](chapter:files-and-saving#importare)
+
 ## Raccordi e smussi
 
 ### Perché non si riesce ad applicare un raccordo?
 
 Di solito è troppo grande per quel punto: finirebbe nelle facce vicine, oppure lo spigolo curva più stretto del raggio. Spesso bastano uno o due millimetri in meno, e negli angoli acuti un raccordo ha bisogno di più spazio di quanto il raggio faccia pensare. Se gli spigoli non si possono arrotondare insieme, prendine meno alla volta; lo spigolo che dà problemi è disegnato in rosso. {{ui:edge.findLargest}} cerca la misura per te.
+
+Per gli spigoli esterni c’è anche una scorciatoia: crea una forma semplice con lo stesso contorno e le stesse misure, per esempio una scatola o una capsula, smussala o raccordala, mettila esattamente sopra il tuo pezzo, seleziona entrambi e fai clic su {{ui:editor.tool.intersect}}. Rimane solo ciò che hanno in comune, così il tuo pezzo riceve gli stessi spigoli. In questo modo si può solo togliere materiale.
 
 Per saperne di più: [Smussare e raccordare gli spigoli](chapter:edges-and-hollowing#smussare-e-raccordare-gli-spigoli)
 
@@ -318,8 +326,10 @@ Per saperne di più: [Esportare](chapter:files-and-saving#esportare)
 
 ### Come arrivano i miei colori nello slicer?
 
-Esporta in 3MF. Ogni corpo mantiene il suo colore, e un corpo dipinto in più colori porta la pittura sulle sue facce. All’apertura, Bambu Studio e OrcaSlicer chiedono come abbinare i colori ai tuoi filamenti. La finestra di esportazione elenca i colori in {{ui:export.colors.title}}, numerati nell'ordine in cui lo slicer li trasforma nei filamenti 1, 2, 3 …: se nella stampa i colori escono scambiati, controlla quale filamento ha avuto ogni numero. Due colori quasi uguali diventano comunque due filamenti; {{ui:export.colors.merge}} li unisce in uno.
+Esporta in 3MF. Ogni corpo mantiene il suo colore, e un corpo dipinto in più colori porta la pittura sulle sue facce. All’apertura, Bambu Studio e OrcaSlicer chiedono come abbinare i colori ai tuoi filamenti. Un file con più di un colore ha anche ogni faccia dipinta con il filamento del suo colore, così anche OrcaSlicer e gli slicer basati su di esso riprendono i colori. La finestra di esportazione elenca i colori in {{ui:export.colors.title}}, numerati nell'ordine in cui lo slicer li trasforma nei filamenti 1, 2, 3 …: se nella stampa i colori escono scambiati, controlla quale filamento ha avuto ogni numero. Due colori quasi uguali diventano comunque due filamenti; {{ui:export.colors.merge}} li unisce in uno.
 Altri due colori qualsiasi si uniscono sotto {{ui:export.colors.combine}}: scegli il colore che sparisce e quello che diventa. Così sparisce anche un colore ridipinto quasi ovunque i cui ultimi residui diventavano ancora un filamento a sé.
+
+Se il tuo slicer, per esempio Creality Print, non riprende i colori di corpi separati, seleziona tutte le parti, fai clic su {{ui:editor.tool.group}}, attiva {{ui:inspector.multicolor}} ([[Shift+M]]) ed esporta di nuovo in 3MF.
 
 Per saperne di più: [Dipingere in più colori](chapter:shapes#dipingere-in-piu-colori)
 
@@ -334,6 +344,12 @@ Per saperne di più: [Il gioco della tua stampante: la prova di accoppiamento](c
 Il pezzo sporge dal bordo del piatto o è più alto di quanto possa costruire la stampante che hai scelto. È solo un suggerimento e si può chiudere. Scegli la tua stampante nelle impostazioni, oppure taglia un pezzo troppo grande con {{ui:editor.tool.split}}.
 
 Per saperne di più: [Se qualcosa non entra](chapter:printing#se-qualcosa-non-entra)
+
+### Perché i fori sul fianco di un pezzo cedono in alto durante la stampa?
+
+Un foro orizzontale va coperto a ponte in alto, e lì il filamento cede. Un foro con la punta in alto lo evita, perché ogni strato poggia su quello sotto. Per un solo foro aggiungi la forma {{ui:shape.teardrop}}, trasformala in foro e raggruppala con il pezzo. Per molti fori apri {{ui:holePattern.title}} e scegli {{ui:holePattern.form.teardrop}} in {{ui:holePattern.form}}.
+
+Per saperne di più: [Foro teardrop](chapter:threads-and-mechanics#foro-teardrop)
 
 ## Informazioni su layerling
 

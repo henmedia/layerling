@@ -147,7 +147,7 @@ summary: 选择形状、在对象列表中查找它们、对齐、镜像、旋�
 
 1. 单击实体的一个平面。你单击处周围的整个平面都算数，而不只是指针下的三角形。圆柱、圆管或孔的圆形侧壁也可以，见下文；其他曲面不行：会给出提示，请改选一个平面。在分组或捆绑上，面会跨越相接的部件延续，就像在一个实体上一样；在捆绑上则仅当其中没有孔时如此。工具打开后不久，各部件会被合并；在此之前，指针下只有一个部件的面会亮起，单击会等待合并完成。在含有文字的分组或捆绑上，只有一个部件的面会亮起，单击会合并各部件。
 2. 在窗口中设置孔的外观和排布：
-   - **{{ui:holePattern.form}}：** {{ui:holePattern.form.round}}、{{ui:holePattern.form.square}}、{{ui:holePattern.form.rectangle}}、{{ui:holePattern.form.hexagon}} 或 {{ui:holePattern.form.slot}}。
+   - **{{ui:holePattern.form}}：** {{ui:holePattern.form.round}}、{{ui:holePattern.form.square}}、{{ui:holePattern.form.rectangle}}、{{ui:holePattern.form.hexagon}}、{{ui:holePattern.form.teardrop}} 或 {{ui:holePattern.form.slot}}。{{ui:holePattern.form.teardrop}}是顶部带尖角的圆孔，让竖直壁面上的孔无需支撑即可打印：尺寸为圆形部分的直径，尖角高度约为其 1.21 倍。尖角始终朝上，不能旋转或倾斜。圆形壁面必须竖直放置；在水平面上没有“上方”，所有孔朝向相同。
    - **大小：** 圆孔用 {{ui:holePattern.size.diameter}}，方孔用 {{ui:holePattern.size.side}}，矩形和槽孔用 {{ui:holePattern.size.width}} 与 {{ui:holePattern.size.height}}。六边形的大小是 {{ui:holePattern.size.corners}}。
    - **{{ui:holePattern.holeAngle}}：** {{ui:holePattern.form.square}}, {{ui:holePattern.form.rectangle}}, {{ui:holePattern.form.hexagon}}, {{ui:holePattern.form.slot}}（正方形转 45 度即为菱形）：把每个孔在面内转过这么多度，面向该面看为逆时针，范围 -90 到 90。行保持笔直；如果转过的孔彼此太近（斜向也算），layerling 会加大间距和行距，让孔之间留有壁。
    - **{{ui:holePattern.holeTilt}}：** 仅限平面，不能与沉头孔、埋头孔或自定形状同用：让每个孔斜穿墙壁，范围 -60 到 60 度。在竖立的墙上，正值让孔的内端更高，雨水会流回外面。尺寸仍是孔本身的截面，所以在面上看起来略长；每个孔的两端都保持边距。只有当壁厚乘以 sin(角度) 不小于孔的高度时，倾斜才能挡住看向内部的视线，因此需要用低矮的槽孔或更厚的墙。
@@ -158,6 +158,7 @@ summary: 选择形状、在对象列表中查找它们、对齐、镜像、旋�
    - **{{ui:holePattern.wall}}：** 同一距离的另一种说法：相邻两个孔之间留下的壁，也就是打印件中的壁厚。设定它，中心距会随之变化（矩形和槽孔的行距也一样），反之亦然。对于六边形、矩形和槽孔，layerling 测量它们边缘之间的最短距离。
    - **{{ui:holePattern.arrangement}}：** {{ui:holePattern.arrangement.grid}} 将孔排成行与列。{{ui:holePattern.arrangement.staggered}} 将每隔一行错开半个间距，并让行更靠近，使每个孔到相邻孔的距离相同——用于六边形时便形成蜂窝。
    - **{{ui:holePattern.arrangement.perimeter}}：** 改为沿面的外边缘放一圈孔，向内缩进 {{ui:holePattern.margin}}——比如盖子或板子四周的螺钉孔。{{ui:holePattern.perimeterBy}} {{ui:holePattern.perimeterBy.spacing}} 大致保持间距，{{ui:holePattern.perimeterBy.count}} 则设定 {{ui:holePattern.perimeterCount}}；两种方式都会把间距调匀，让这一圈无缝闭合。{{ui:holePattern.perimeterCorners}}（默认开启）在每个角放一个孔，并把角之间的每条边均匀分配。在圆形面上，或取消勾选时，孔从顶部开始均匀绕一圈，{{ui:holePattern.perimeterStart}} 可沿边缘移动整圈孔。
+   - **{{ui:holePattern.arrangement.random}}：** 在面或圆形侧壁上随机散布孔，数量由 {{ui:holePattern.perimeterCount}} 决定。此时 {{ui:holePattern.spacing}} 是任意两个孔之间的最小距离，在侧壁上按绕行较短的一侧测量。需要时会把它调大，因此无论孔如何旋转，在面上都不会彼此重叠。{{ui:holePattern.randomSeed}} 决定孔的位置：相同的数字加上相同的设置会再次得到相同的孔，旁边的骰子（{{ui:holePattern.randomSeedNew}}）则另选一个。如果放不下这么多孔，就会少生成一些，窗口会显示实际数量。
    - **{{ui:holePattern.centerHole}}：** 用于 {{ui:holePattern.arrangement.perimeter}} 和 {{ui:holePattern.mode.mounting}} 选项卡（不适用于 19 英寸机架）。勾选后，在面的中间再加一个与其他孔相同的孔——比如花盆底部的排水孔。它不计入孔数。对于普通的圆孔、方孔和六边形孔，可以用 {{ui:holePattern.centerHoleOwnSize}} 单独设定 {{ui:holePattern.centerHoleSize}}。如果面的中间是空的，或者这个孔会离其他孔太近，就不会生成，并有一行提示说明。
    - **{{ui:holePattern.margin}}：** 孔与面边缘之间的净距离。只有完全位于“面减去此边距”范围内的孔才会生成；任何会超出该范围的孔都会被略过。面中的开口周围也会保留此边距。边距为 0 时，网格或错位排列中的普通通孔会被边缘截断，而不是被略过，因此格栅或蜂窝可以一直延伸到边缘（只会擦到边缘的孔仍会被略过；沉头柱孔、沉头锥孔、盲孔、自定形状和圆形侧壁仍限于面内）。字段下方有一行说明。
    - **{{ui:holePattern.edgeBorder}}：** 仅在边距为 0 时显示，范围 0 到 10 mm。大于 0 时，沿边缘和面上的开口周围保留这么宽的实心边框，孔在边框开始处被截断，因此边缘平整。边框是一个独立实体（“Frame”），厚度与面后面的实体相同，并与打孔后的实体编成一组。在铺设孔格的各种方式中，选用留下比孔间壁更细的窄条最少的那一种；一行提示会统计剩下的窄条数量，稍微改变大小或间距可以让它们移位。
@@ -200,25 +201,27 @@ AI 可以通过 MCP 桥接使用 `layerling_perforate_face` 完成同样的事�
 
 ## 将面推出或推入
 
-要加厚壁、在面上加凸台或在面上挖凹槽，可使用 {{ui:faceTool.title}} 工具处理一个平面。它也可用于导入的 STL，那里没有草图可改。只选中一个实体，然后单击 {{ui:faceTool.title}}，它位于功能区的 {{ui:editor.section.mirrorPattern}} 组中、孔阵列旁边。也可以右键单击实体，或用 [[Ctrl]]+[[K]] 找到它。
+要加厚壁、在面上加凸台或在面上挖凹槽，可使用 {{ui:faceTool.title}} 工具处理一个平面，也可同时处理同一实体的多个平面。它也可用于导入的 STL，那里没有草图可改。只选中一个实体，然后单击 {{ui:faceTool.title}}，它位于功能区的 {{ui:editor.section.mirrorPattern}} 组中、孔阵列旁边。也可以右键单击实体，或用 [[Ctrl]]+[[K]] 找到它。
 
-1. 单击实体的一个平面。与孔阵列一样，你单击处周围的整个平面都算数；曲面在这里不行，圆柱侧壁也不行。
-2. 在窗口中：
-   - **{{ui:faceTool.direction}}：** 选择 {{ui:faceTool.direction.out}} 让材料凸出于面，或选择 {{ui:faceTool.direction.in}} 挖出凹槽。凹槽不会比面后方的实体更深；在抽壳实体上，它仍可通向内部空腔。
+1. 单击实体的一个平面。与孔阵列一样，你单击处周围的整个平面都算数；曲面在这里不行，圆柱侧壁也不行。选取保持开启：单击实体的另一个面会把它加入，单击已选的面或从该面伸出显示的零件则会再次移除它。选一个面就够了。
+2. 在窗口中，同时作用于所有已选的面：
+   - **{{ui:faceTool.direction}}：** 选择 {{ui:faceTool.direction.out}} 让材料凸出于面，或选择 {{ui:faceTool.direction.in}} 挖出凹槽。凹槽不会比面后方的实体更深；在抽壳实体上，它仍可通向内部空腔。选了多个面时，所有凹槽深度相同，因此由后方实体最少的那个面决定上限。
    - **{{ui:faceTool.inset}}：** 新轮廓在面边缘内缩多少。向外时，0 会取整个面，从而加厚壁。面中的开口会按同样数值扩大。
    - **{{ui:faceTool.radius}}：** 圆化轮廓的每个角，包括内角，因此尖角末端会变成圆弧。窄于两倍半径的缺口会闭合，而窄于内缩量与半径之和的两倍的那部分面会被略过。
    - **{{ui:faceTool.depth}}：** 新部分凸出于面多少，或凹槽有多深。
    - **{{ui:faceTool.separate}}：** 打开该开关后，新零件（或凹槽的孔）是实体旁边一个独立的实体，而不是与它组成分组，因此可以立即调整大小、移动或用来切割。
-3. 结果会立即以预览形式显示，并跟随每个数值变化。{{ui:faceTool.repick}} 可选择另一个面，[[Esc]] 关闭工具。
-4. 只有 {{ui:faceTool.apply}} 才会真正执行。
+3. 结果会立即在每个已选的面上以预览形式显示，并跟随每个数值变化。如果内缩量和半径使其中某个面什么也不剩，窗口会给出提示，{{ui:faceTool.apply}} 也会等待：请调小这两个数值，或移除没有预览的那个面。{{ui:faceTool.repick}}（选了多个面时为 {{ui:edge.clear}}）可重新开始选取，[[Esc]] 关闭工具。
+4. 只有 {{ui:faceTool.apply}} 才会真正执行。每个面各得到一个自己的零件，从该面垂直伸出或挖入。当两个不带内缩推出的面在一条边上相接时，沿着这条边会留下一个缺口。
 
-该工具添加的是一个普通草图实体，除非打开了 {{ui:faceTool.separate}}，否则它与实体分组（打开时 {{ui:group.edit}} 无可打开，零件是独立的）：没有任何内容被固化。{{ui:group.edit}} 可打开分组，对新零件使用 {{ui:inspector.editSketch}} 可查看它遵循的轮廓。在普通草图实体的顶面或底面上——单一区域、未分组、未镜像、未锥化、未扭曲或倾斜，且没有描边、钥匙环、圆角或倒角——那就是实体自身的轮廓，在构建时嵌入，因此只要 CAD 内核能嵌入，其直线和圆弧就保持精确，可供边工具和 STEP 导出使用。之后调整大小时，该零件会保留其内缩量。在任何其他面上，以及导入网格的每个面上，轮廓都跟随面的三角形，曲线由短直线段组成。整个操作在 {{ui:editor.tool.undo}} 中算一步。之后若要更改内缩量或半径，请撤销并重新运行该工具。若之后要圆化顶边，请在最后一步对分组使用 {{ui:editor.tool.fillet}} 和 {{ui:edge.topEdges}}：与分组上的所有边处理一样，这会将分组合并为一个实体。
+该工具添加的是一个普通草图实体，除非打开了 {{ui:faceTool.separate}}，否则它与实体分组（打开时 {{ui:group.edit}} 无可打开，零件是独立的）：没有任何内容被固化。{{ui:group.edit}} 可打开分组，对新零件使用 {{ui:inspector.editSketch}} 可查看它遵循的轮廓。在普通草图实体的顶面或底面上——单一区域、未分组、未镜像、未锥化、未扭曲或倾斜，且没有描边、钥匙环、圆角或倒角——那就是实体自身的轮廓，在构建时嵌入，因此只要 CAD 内核能嵌入，其直线和圆弧就保持精确，可供边工具和 STEP 导出使用。之后调整大小时，该零件会保留其内缩量。在任何其他面上，以及导入网格的每个面上，轮廓都跟随面的三角形，曲线由短直线段组成。整个操作（即使有多个面）在 {{ui:editor.tool.undo}} 中算一步。之后若要更改内缩量或半径，请撤销并重新运行该工具。若之后要圆化顶边，请在最后一步对分组使用 {{ui:editor.tool.fillet}} 和 {{ui:edge.topEdges}}：与分组上的所有边处理一样，这会将分组合并为一个实体。
 
 AI 可以通过 MCP 桥接使用 `layerling_push_face` 完成同样的事（参见 [AI 与 MCP](chapter:ai-with-mcp) 一章）。
 
 ## 同时修改多个零件
 
 选中多个零件时，右侧的属性面板会显示数量，并提供适用于所有零件的操作：{{ui:inspector.solid}} 或 {{ui:inspector.hole}}、统一颜色（单击 {{ui:inspector.solid}} 会打开颜色）以及锁定。对于混合选择，单击一次即可全部设为实体或全部设为孔。只要有任一零件被锁定，就只能使用锁定。可通过手柄、{{ui:scalePercent.title}}，或在尺寸标签中输入数字来更改尺寸。选中多个零件时，该数字表示整个选择的尺寸：每个零件都会随之增大，它们之间的间距也会，就像拖动手柄一样。实体和孔也可通过右键单击或 [[S]]、[[H]] 键切换。
+
+当所有选中部件为同一种类时，例如多个圆柱体或多个螺丝孔，面板还会显示它们的尺寸，例如 {{ui:prop.diameter}} 或 {{ui:prop.screwHoleSize}}。在此设置的数值会应用到每个部件，各部件位置不变，如同单独修改一样，因此许多孔可以一次改成新尺寸，撤销也只需一步。若各部件数值不同，字段中显示 {{ui:inspector.selectionMixedColors}}；此时可在宽度、长度、高度或直径字段中输入“120%”，每个部件取其自身尺寸的 120%。部件之后并无关联。编组不提供此功能：编组中的圆孔有自己的 {{ui:inspector.groupHoleDiameter}} 滑块。与单个部件一样，{{ui:inspector.keepProportions}} 和 [[Shift]]+[[Enter]] 会让其他尺寸一起变化，每个部件保持其底边；按 [[Alt]]+[[Enter]] 则让它围绕中心变大，适合横放的孔。
 
 ## 按百分比缩放
 

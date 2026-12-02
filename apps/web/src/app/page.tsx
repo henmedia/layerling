@@ -44,13 +44,14 @@ import { fetchServerDefaults, type NewDesignsOnServerSetting } from "@/lib/serve
 import { setServerSimpleMode } from "@/lib/simpleMode";
 import { useSimpleMode } from "@/lib/useSimpleMode";
 import { applyAppTheme, getAppThemePreference, hasStoredAppTheme, readStoredAppTheme, resolveAppTheme, setAppTheme, storeAppTheme, subscribeToAppTheme, type AppThemePreference, type ResolvedAppTheme } from "@/lib/appTheme";
-import { hydrateEditorHistoryState, notesForHistoryIndex, type EditorHistoryEntry } from "@/lib/editorHistory";
+import { hydrateEditorHistoryState, notesForHistoryIndex, projectSceneFingerprint, type EditorHistoryEntry } from "@/lib/editorHistory";
 import { detectLanguage, setLanguage, t, translate, type Language } from "@/lib/i18n";
 import { localizedError } from "@/lib/userErrors";
 import { saveWithLessHistoryIfNeeded } from "@/lib/historyTrim";
 import { describeSaveError, probeBrowserStorage, saveFailureKind, storageLooksBroken, storageProbeText, type SaveFailureKind } from "@/lib/saveFailureDiagnosis";
 import { reportBugReportError } from "@/lib/bugReport";
 import { leaveGuardReleased, provideDesignSaveState } from "@/lib/leaveGuard";
+import { SAVE_NOW_EVENT } from "@/lib/useNewVersionNotice";
 import { GuideHelpLink } from "@/components/GuideHelpLink";
 import { WelcomeGuideBody } from "@/components/WelcomeGuide";
 import { DashboardWelcome, useWelcomeHidden } from "@/components/DashboardWelcome";
@@ -94,14 +95,15 @@ import { deleteSketchDraft } from "@/lib/sketchDraftStore";
 import { dropBackupTarget, forgetExportFile, forgetLylFile, linkedLylFile, lylFileAccessSupported, lylFileStamp, onLylFilesLaunched, pickBackupTarget, pickFilesToImport, rememberLylFile, writeBackupTarget, type LylFileHandle } from "@/lib/lylFileAccess";
 import { exportLylProject, forgetProjectPackingCaches, importLylProject, inspectLylProjectPackage, LYL_CREATED_WITH_VERSION, LYL_MEDIA_TYPE, withLylProjectName, withLylThumbnail } from "@/lib/lylProject";
 import { relieveOverFineCadMeshes, type RemeshCadBrep } from "@/lib/cadMeshRelief";
-import { backupDesignAlreadyThere, backupRefillsDesign, backupEntryPaths, backupFileName, backupFolderPaths, backupNamePrefix, backupThumbnailPath, unpackBackupFolders, isBackupFileName, createBackupWriter, listBackupDesigns, readBackupDesign, unpackBackupSettingsText, SETTINGS_BACKUP_FILE, zipHoldsDesigns } from "@/lib/projectBackup";
+import { backupDesignAlreadyThere, backupDifference, backupRefillsDesign, backupEntryPaths, backupFileName, backupFolderPaths, backupNamePrefix, backupThumbnailPath, unpackBackupFolders, isBackupFileName, createBackupWriter, listBackupDesigns, readBackupDesign, unpackBackupSettingsText, SETTINGS_BACKUP_FILE, zipHoldsDesigns, type BackupDiffersChoice } from "@/lib/projectBackup";
+import { BackupDiffersDialog } from "@/components/BackupDiffersDialog";
 import { applySettingsFile, browserSettingsFile } from "@/lib/applySettingsFile";
 import { parseSettingsFile, settingsFileText } from "@/lib/settingsFile";
 import { CUSTOM_SHAPES_FOLDER } from "@/lib/customShapesServer";
 import { backupNoteState, readLastFullBackup, rememberFullBackup } from "@/lib/backupState";
 import { FileBackupsDialog, type FileBackupsScope } from "@/components/FileBackupsDialog";
-import { FILE_BACKUP_SETTINGS_EVENT, readFileBackupSettings } from "@/lib/fileBackups";
-import { backupUrgency, daysBetween, DEFAULT_FILE_BACKUP_SETTINGS } from "@/lib/fileBackupRules";
+import { addFileBackup, FILE_BACKUP_SETTINGS_EVENT, readFileBackupSettings } from "@/lib/fileBackups";
+import { backupUrgency, BACKUP_STORE_LIMIT_BYTES, daysBetween, DEFAULT_FILE_BACKUP_SETTINGS } from "@/lib/fileBackupRules";
 import { downloadBackup, pngDataUrl, projectThumbnailBlob, projectThumbnailPngBytes, serverCustomShapesBackupEntries, writeServerBackup } from "@/lib/backupDownload";
 import { customShapesBackupEntries, restoreCustomShapesFromBackup } from "@/lib/myShapes";
 import { SHARED_PROJECTS_ENDPOINT } from "@/lib/sharedProjectsEndpoint";
@@ -150,6 +152,29 @@ type SharedProject = {
   /** The description that came with the file's last save (Discussion #2278). */
   description?: string;
 };
+
+/**
+ * The search on the start page looks through the name and the description, so words written
+ * into a description work as tags: "coaster, drinks" there finds the design by "coaster"
+ * (Discussion #2278). `normalizedQuery` is already trimmed and lower case.
+ */
+function designMatchesQuery(design: { name: string; description?: string }, normalizedQuery: string) {
+  return design.name.toLowerCase().includes(normalizedQuery) || (design.description?.toLowerCase().includes(normalizedQuery) ?? false);
+}
+
+/**
+ * The order of the designs on the start page: by name, by when they were created (Discussion #2278:
+ * opening a design moves it up under Recent, this order stays put), or by when they were last used.
+ * Designs on a server keep no creation date and go by their last change there.
+ */
+function sortDesigns<T extends { name: string; updatedAt: number; createdAt?: number }>(designs: T[], mode: string): T[] {
+  if (mode === "name") return [...designs].sort((a, b) => a.name.localeCompare(b.name));
+  if (mode === "created") return [...designs].sort((a, b) => (b.createdAt ?? b.updatedAt) - (a.createdAt ?? a.updatedAt));
+  return [...designs].sort((a, b) => b.updatedAt - a.updatedAt);
+}
+
+/** The order chosen on the start page, kept in this browser. */
+const DASHBOARD_SORT_STORAGE_KEY = "layerling.dashboardSort";
 
 /** Counts come with the listing, so a confirmation can say what is at stake. */
 /** `path` traegt nur ein Suchtreffer: der Ordner, in dem dieser Ordner liegt. */
@@ -385,6 +410,31 @@ function projectShapeCacheEntry(
     assets: dedupeProjectAssets(assets),
     attachments,
   };
+}
+
+/** What a version of a design holds - bodies and notes; saving, opening and restoring change its times, not this. */
+function designContentFingerprint(entry: { shapes: WorkplaneShape[]; history?: ProjectShapeCacheEntry["history"]; historyIndex?: number }) {
+  const hydrated = projectShapeCacheEntry(0, entry.shapes, entry.history, entry.historyIndex);
+  return projectSceneFingerprint(hydrated.shapes, notesForHistoryIndex(hydrated.history, hydrated.historyIndex));
+}
+
+/**
+ * Keeps the stored version of a design among its earlier versions before a restore replaces it, whatever the settings
+ * say about states while working. False when it could not be kept; the design is then not replaced.
+ */
+async function keepBeforeReplacing(project: Pick<DashboardProject, "id" | "name">) {
+  try {
+    const stored = await loadProjectPackage(project.id);
+    if (!stored) return false;
+    const bytes = await withLylProjectName(stored, project.name, readDesignDescription(project.id));
+    // One larger than this goes into a backup folder only, never into the browser.
+    if (bytes.byteLength > BACKUP_STORE_LIMIT_BYTES / 2) return false;
+    const settings = readFileBackupSettings();
+    await addFileBackup({ kind: "snapshot", bytes, projectId: project.id, projectName: project.name, settings: { ...settings, snapshotMinutes: settings.snapshotMinutes || 10 } });
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 function projectShapeCacheEntryFromEditor(
@@ -998,6 +1048,23 @@ export default function Home() {
   const [query, setQuery] = useState("");
   const [viewMode, setViewMode] = useState<ViewMode>("grid");
   const [sortMode, setSortMode] = useState("recent");
+  // The order chosen last time; read after the first render so the page matches what the server sent.
+  useEffect(() => {
+    try {
+      const stored = window.localStorage.getItem(DASHBOARD_SORT_STORAGE_KEY);
+      if (stored === "name" || stored === "created") setSortMode(stored);
+    } catch {
+      // Without storage the start page begins with Recent.
+    }
+  }, []);
+  const changeSortMode = (mode: string) => {
+    setSortMode(mode);
+    try {
+      window.localStorage.setItem(DASHBOARD_SORT_STORAGE_KEY, mode);
+    } catch {
+      // The choice then lasts until the page is left.
+    }
+  };
   // What the person chose (null: nothing yet) and what the server says (LAYERLING_NEW_DESIGNS_ON_SERVER):
   // "on" is the start for whoever has not chosen, "always" holds for everyone.
   const [newDesignsChoice, setNewDesignsChoice] = useState<boolean | null>(null);
@@ -1037,6 +1104,12 @@ export default function Home() {
   const answerBackupSettings = (answer: boolean | null) => {
     backupSettingsAsk?.resolve(answer);
     setBackupSettingsAsk(null);
+  };
+  // Designs of a backup that are already here, with a newer version in the backup: asked once, at the end of a restore.
+  const [backupDiffersAsk, setBackupDiffersAsk] = useState<{ names: string[]; resolve: (choice: BackupDiffersChoice) => void } | null>(null);
+  const answerBackupDiffers = (choice: BackupDiffersChoice) => {
+    backupDiffersAsk?.resolve(choice);
+    setBackupDiffersAsk(null);
   };
   // When "Back up all" last took every design of this browser, for the notice over them; read once on the page.
   const [lastFullBackup, setLastFullBackup] = useState<number | null>(null);
@@ -1404,6 +1477,10 @@ export default function Home() {
   // browser asks first. A save takes well under a second, so this rarely shows.
   useEffect(() => {
     const warnWhileSaving = (event: BeforeUnloadEvent) => {
+      // A change of the last moment has not reached the save queue yet (the editor gathers changes for a moment
+      // before it hands them on), so the tab would close without a word. Asking the editor to hand them on now
+      // is done at once and does nothing when nothing waits.
+      window.dispatchEvent(new Event(SAVE_NOW_EVENT));
       // Also once a save has failed: the newest state lives only in this tab then (#1652).
       if (Object.keys(projectShapeSaveQueuesRef.current).length === 0 && unsavedProjectsRef.current.size === 0) return;
       // "Reload anyway" in the update notice was the answer already (#1639).
@@ -1563,9 +1640,9 @@ export default function Home() {
     const byLocation = sharedProjectsEnabled ? projects.filter((project) => !project.sharedProject) : projects;
     // A search looks through every folder; otherwise the open folder shows what is in it.
     const filtered = normalizedQuery
-      ? byLocation.filter((project) => project.name.toLowerCase().includes(normalizedQuery))
+      ? byLocation.filter((project) => designMatchesQuery({ name: project.name, description: readDesignDescription(project.id) }, normalizedQuery))
       : byLocation.filter((project) => folderOfDesign(designFolders, project.folderId) === openFolderId);
-    return sortMode === "name" ? [...filtered].sort((a, b) => a.name.localeCompare(b.name)) : [...filtered].sort((a, b) => b.updatedAt - a.updatedAt);
+    return sortDesigns(filtered, sortMode);
   }, [designFolders, openFolderId, projects, query, sharedProjectsEnabled, sortMode]);
 
   const visibleFolders = useMemo(() => {
@@ -1612,8 +1689,8 @@ export default function Home() {
 
   const visibleSharedProjects = useMemo(() => {
     const normalizedQuery = query.trim().toLowerCase();
-    const filtered = normalizedQuery ? sharedProjects.filter((project) => project.name.toLowerCase().includes(normalizedQuery)) : sharedProjects;
-    return sortMode === "name" ? [...filtered].sort((a, b) => a.name.localeCompare(b.name)) : [...filtered].sort((a, b) => b.updatedAt - a.updatedAt);
+    const filtered = normalizedQuery ? sharedProjects.filter((project) => designMatchesQuery(project, normalizedQuery)) : sharedProjects;
+    return sortDesigns(filtered, sortMode);
   }, [query, sharedProjects, sortMode]);
 
   const openEditor = (projectId: string | null, options: { allowMissingFromStorage?: boolean } = {}) => {
@@ -1957,12 +2034,9 @@ export default function Home() {
         sharedProject: sharedProject ? { fileName: sharedProject.fileName, revision: sharedProject.revision, path: sharedProject.path ?? "" } : undefined,
       };
       const entry = projectShapeCacheEntry(now, restored.shapes, restored.history, restored.historyIndex, restored.assets, restored.attachments);
-      await saveProjectShapes(project.id, entry, projectShapeSaveContext(project));
-      step = 4;
-      // A file opened as a new design goes where new designs go; a server design is there already.
-      const { project: placed, problem } = sharedProject || existing ? { project } : await placeNewDesignRef.current(project);
-      if (placed.sharedProject && !sharedProject) void refreshSharedProjects();
-      // A file saved with a view opens in it; the working copy of a server design keeps its own.
+      // A file saved with a view opens in it; the working copy of a server design keeps its own. Written before the
+      // save: the package it stores, and the one that goes to the server, read these values, and written afterwards
+      // they were missing from both until the design was next changed.
       if (restored.view && !existing) writeDesignView(project.id, restored.view);
       if (restored.savedViews && !existing) writeSavedViews(project.id, restored.savedViews);
       if (restored.selectionSets && !existing) writeSelectionSets(project.id, restored.selectionSets);
@@ -1975,6 +2049,11 @@ export default function Home() {
       }
       if (restored.cornerRulers && !existing) writeCornerRulers(project.id, restored.cornerRulers);
       if (restored.tapeMeasurements && !existing) writeTape(project.id, restored.tapeMeasurements);
+      await saveProjectShapes(project.id, entry, projectShapeSaveContext(project));
+      step = 4;
+      // A file opened as a new design goes where new designs go; a server design is there already.
+      const { project: placed, problem } = sharedProject || existing ? { project } : await placeNewDesignRef.current(project);
+      if (placed.sharedProject && !sharedProject) void refreshSharedProjects();
       setProjectShapesById((current) => ({ ...current, [project.id]: entry }));
       // Saving later writes into the file it came from (#251).
       if (fileHandle) rememberLylFile(project.id, fileHandle, lylFileStamp(file));
@@ -2254,7 +2333,7 @@ export default function Home() {
         sharedProject: undefined,
       };
       const entry = projectShapeCacheEntry(now, restored.shapes, restored.history, restored.historyIndex, restored.assets, restored.attachments);
-      await saveProjectShapes(project.id, entry, projectShapeSaveContext(project));
+      // Before the save, which packs these values with the design.
       if (!existing) {
         if (restored.view) writeDesignView(project.id, restored.view);
         if (restored.savedViews) writeSavedViews(project.id, restored.savedViews);
@@ -2264,6 +2343,7 @@ export default function Home() {
         if (restored.cornerRulers) writeCornerRulers(project.id, restored.cornerRulers);
         if (restored.tapeMeasurements) writeTape(project.id, restored.tapeMeasurements);
       }
+      await saveProjectShapes(project.id, entry, projectShapeSaveContext(project));
       setProjectShapesById((current) => ({ ...current, [project.id]: entry }));
       setProjects((current) => existing
         ? current.map((candidate) => (candidate.id === project.id ? project : candidate))
@@ -2873,6 +2953,12 @@ export default function Home() {
       || [...usedFolders].some((used) => folderTrail(restoredFolders, used).some((onTheWay) => onTheWay.id === folder.id)));
     let failed = 0;
     let alreadyThere = 0;
+    // Here already, but another version: the backup's is newer (asked about at the end), or the one here is.
+    const differing: Array<{ index: number; card: DashboardProject; name: string }> = [];
+    let newerHere = 0;
+    let replaced = 0;
+    let copied = 0;
+    let notKept = 0;
     // Of those, the ones whose card here is bound to a file on the server: the notice says where they are (#1572).
     let onServer = 0;
     // On the server's tab, or with new designs on the server, the backup goes there, into the open folder, its folders made below it.
@@ -2929,7 +3015,7 @@ export default function Home() {
               sketchPlacementWorkplane: restored.sketchPlacementWorkplane,
             };
             const entry = projectShapeCacheEntry(now, restored.shapes, restored.history, restored.historyIndex, restored.assets, restored.attachments);
-            await saveProjectShapes(refilled.id, entry, projectShapeSaveContext(refilled));
+            // Before the save, which packs these values with the design.
             if (restored.view) writeDesignView(refilled.id, restored.view);
             if (restored.savedViews) writeSavedViews(refilled.id, restored.savedViews);
             if (restored.selectionSets) writeSelectionSets(refilled.id, restored.selectionSets);
@@ -2937,11 +3023,36 @@ export default function Home() {
             if (restored.description) writeDesignDescription(refilled.id, restored.description);
             if (restored.cornerRulers) writeCornerRulers(refilled.id, restored.cornerRulers);
             if (restored.tapeMeasurements) writeTape(refilled.id, restored.tapeMeasurements);
+            await saveProjectShapes(refilled.id, entry, projectShapeSaveContext(refilled));
             await showRestored(refilled, true, design.thumbnail, restored.shapes.length);
             continue;
           }
-          if (backupDesignAlreadyThere(projects.filter((project) => !project.sharedProject), { name: restoredName, createdAt: restored.createdAt })) alreadyThere += 1;
-          else onServer += 1;
+          const mine = projects.filter((project) => !project.sharedProject && project.createdAt === restored.createdAt && project.name === restoredName);
+          if (!mine.length) {
+            onServer += 1;
+            continue;
+          }
+          // A copy added by an earlier restore counts too: the same backup again then asks nothing.
+          const copyName = t("backupDiffers.copyName", { name: restoredName });
+          const versions = [...mine, ...projects.filter((project) => !project.sharedProject && project.createdAt === restored.createdAt && project.name === copyName)];
+          const fromBackup = { content: designContentFingerprint(restored), modifiedAt: restored.modifiedAt };
+          let difference: ReturnType<typeof backupDifference> = "same";
+          for (const [position, version] of versions.entries()) {
+            const stored = await loadProjectShapes(version.id).catch(() => null);
+            // One that cannot be read is left as it is.
+            const found = stored ? backupDifference({ content: designContentFingerprint(stored), revision: version.revision ?? version.updatedAt }, fromBackup) : "same";
+            if (found === "same") {
+              difference = "same";
+              break;
+            }
+            if (position === 0) difference = found;
+          }
+          if (difference === "newerInBackup") {
+            differing.push({ index, card: mine[0], name: restoredName });
+          } else {
+            alreadyThere += 1;
+            if (difference === "newerHere") newerHere += 1;
+          }
           continue;
         }
         const now = Date.now() + index;
@@ -2959,6 +3070,14 @@ export default function Home() {
           sketchPlacementWorkplane: restored.sketchPlacementWorkplane,
         };
         const entry = projectShapeCacheEntry(now, restored.shapes, restored.history, restored.historyIndex, restored.assets, restored.attachments);
+        // Before the save and the upload, which pack these values with the design; the design keeps this id on a server.
+        if (restored.view) writeDesignView(local.id, restored.view);
+        if (restored.savedViews) writeSavedViews(local.id, restored.savedViews);
+        if (restored.selectionSets) writeSelectionSets(local.id, restored.selectionSets);
+        if (restored.drawingInfo) writeDesignDrawingInfo(local.id, restored.drawingInfo);
+        if (restored.description) writeDesignDescription(local.id, restored.description);
+        if (restored.cornerRulers) writeCornerRulers(local.id, restored.cornerRulers);
+        if (restored.tapeMeasurements) writeTape(local.id, restored.tapeMeasurements);
         await saveProjectShapes(local.id, entry, projectShapeSaveContext(local));
         let project = local;
         const thumbnail = design.thumbnail;
@@ -2970,16 +3089,63 @@ export default function Home() {
           project = outcome.project;
           if (outcome.problem && !serverProblem) serverProblem = outcome.problem;
         }
-        if (restored.view) writeDesignView(project.id, restored.view);
-        if (restored.savedViews) writeSavedViews(project.id, restored.savedViews);
-        if (restored.selectionSets) writeSelectionSets(project.id, restored.selectionSets);
-        if (restored.drawingInfo) writeDesignDrawingInfo(project.id, restored.drawingInfo);
-        if (restored.description) writeDesignDescription(project.id, restored.description);
-        if (restored.cornerRulers) writeCornerRulers(project.id, restored.cornerRulers);
-        if (restored.tapeMeasurements) writeTape(project.id, restored.tapeMeasurements);
         await showRestored(project, false, thumbnail, restored.shapes.length);
       } catch {
         failed += 1;
+      }
+    }
+    if (differing.length) {
+      const choice = await new Promise<BackupDiffersChoice>((resolve) => setBackupDiffersAsk({ names: differing.map((one) => one.name), resolve }));
+      if (choice === "skip") alreadyThere += differing.length;
+      for (const { index, card, name } of choice === "skip" ? [] : differing) {
+        try {
+          const design = readBackupDesign(bytes, entries[index]);
+          const restored = await importLylProject(design.bytes);
+          if (choice === "replace" && !(await keepBeforeReplacing(card))) {
+            notKept += 1;
+            continue;
+          }
+          const now = Math.max(Date.now(), (card.revision ?? 0) + 1);
+          // Replacing keeps the card, its folder and the file it saves into; a copy is a card of its own beside it.
+          const base: DashboardProject = choice === "replace"
+            ? card
+            : { ...newProject(t("backupDiffers.copyName", { name }), projects.length + index, restored.shapes.length, card.folderId ?? null), createdAt: restored.createdAt };
+          const taken: DashboardProject = {
+            ...base,
+            updatedAt: now,
+            revision: now,
+            shapes: restored.shapes.length,
+            workspace: restored.workspace,
+            snapGrid: restored.snapGrid,
+            placementElevation: restored.placementElevation,
+            placementWorkplane: restored.placementWorkplane,
+            sketchPlacementWorkplane: restored.sketchPlacementWorkplane,
+          };
+          const entry = projectShapeCacheEntry(now, restored.shapes, restored.history, restored.historyIndex, restored.assets, restored.attachments);
+          if (restored.view) writeDesignView(taken.id, restored.view);
+          if (restored.savedViews) writeSavedViews(taken.id, restored.savedViews);
+          if (restored.selectionSets) writeSelectionSets(taken.id, restored.selectionSets);
+          if (restored.drawingInfo) writeDesignDrawingInfo(taken.id, restored.drawingInfo);
+          writeDesignDescription(taken.id, restored.description ?? "");
+          if (restored.cornerRulers) writeCornerRulers(taken.id, restored.cornerRulers);
+          if (restored.tapeMeasurements) writeTape(taken.id, restored.tapeMeasurements);
+          await saveProjectShapes(taken.id, entry, projectShapeSaveContext(taken));
+          if (choice === "replace") {
+            // The editor stays mounted behind the start page: it must not keep the old version and save it back.
+            if (activeProjectId === taken.id) setActiveProjectId(null);
+            setProjectShapesById((current) => {
+              const next = { ...current };
+              delete next[taken.id];
+              return next;
+            });
+            replaced += 1;
+          } else {
+            copied += 1;
+          }
+          await showRestored(taken, choice === "replace", design.thumbnail, restored.shapes.length);
+        } catch {
+          failed += 1;
+        }
       }
     }
     for (const path of emptyFolderPaths) {
@@ -2996,17 +3162,26 @@ export default function Home() {
     if (folders.length !== designFolders.length) setDesignFolders(folders);
     const onServerNote = onServer > 0 ? ` ${t("notice.backupOnServerToo", { count: onServer })}` : "";
     const restoredCount = restoredProjects.length + refilledProjects.length;
-    if (restoredCount === 0 && failed === 0 && alreadyThere + onServer > 0) {
+    const versionsNote = [
+      replaced > 0 ? t("notice.backupReplaced", { count: replaced }) : "",
+      copied > 0 ? t("notice.backupCopied", { count: copied }) : "",
+      notKept > 0 ? t("notice.backupNotKept", { count: notKept }) : "",
+      newerHere > 0 ? t("notice.backupNewerHere", { count: newerHere }) : "",
+    ].filter(Boolean).join(" ");
+    // The notes are sentences of their own; the notice before them does not always end with a full stop.
+    const withVersions = (text: string) => (versionsNote ? `${text}${/[.!?。]$/.test(text) ? "" : "."} ${versionsNote}` : text);
+    if (restoredCount === 0 && failed === 0 && notKept === 0 && alreadyThere + onServer > 0) {
       setDashboardNotice((alreadyThere === 0
         ? t("notice.backupAllOnServer", { count: onServer, name: file.name })
-        : t("notice.backupAllThere", { count: alreadyThere + onServer, name: file.name }) + onServerNote) + shapesNote);
+        : withVersions(t("notice.backupAllThere", { count: alreadyThere + onServer, name: file.name }) + onServerNote)) + shapesNote);
       return;
     }
     const skippedNote = (alreadyThere > 0 && restoredCount > 0 ? ` ${t("notice.backupAlreadyThere", { count: alreadyThere })}` : "") + onServerNote;
-    setDashboardNotice((failed
+    const restoredText = (failed
       ? t("notice.backupRestoredPartly", { count: restoredCount, failed, name: file.name })
-      : t("notice.backupRestored", { count: restoredCount, name: file.name })) + skippedNote + shapesNote + (serverProblem ? ` ${serverProblem}` : ""));
-  }, [dashboardSection, designFolders, newDesignsGoToServer, placeNewDesign, projects, refreshSharedProjects, serverAnswer, storeFolderPath, updateProjectSnapshot]);
+      : t("notice.backupRestored", { count: restoredCount, name: file.name })) + skippedNote;
+    setDashboardNotice(withVersions(restoredText) + shapesNote + (serverProblem ? ` ${serverProblem}` : ""));
+  }, [activeProjectId, dashboardSection, designFolders, newDesignsGoToServer, placeNewDesign, projects, refreshSharedProjects, serverAnswer, storeFolderPath, updateProjectSnapshot]);
 
   // A 3MF with colour changes by height asks whether to cut it into a body per colour (Discussion #2108), as in the editor.
   const { ask: askHeightColours, dialog: heightColoursDialog } = useHeightColoursQuestion();
@@ -3252,12 +3427,13 @@ export default function Home() {
         thumbnailVersion: undefined,
       };
       const entry = projectShapeCacheEntry(now, stored.shapes ?? [], stored.history, stored.historyIndex, stored.assets ?? [], stored.attachments);
-      await saveProjectShapes(copy.id, entry, projectShapeSaveContext(copy));
       // The bodies keep their ids in the copy, so the measurements of the tape measure fit it as they did the original (#881).
+      // All three before the save, which packs them with the copy.
       writeTape(copy.id, readTape(source.id));
       // The drawing number and revision go with it, to be changed for the copy's own drawings.
       writeDesignDrawingInfo(copy.id, readDesignDrawingInfo(source.id));
       writeDesignDescription(copy.id, readDesignDescription(source.id));
+      await saveProjectShapes(copy.id, entry, projectShapeSaveContext(copy));
       // With new designs on the server, the copy goes there too, beside a server original or into the open folder.
       const { project: placed, problem } = await placeNewDesign(copy, source.sharedProject?.path ?? sharedPathRef.current);
       setProjectShapesById((current) => ({ ...current, [placed.id]: entry }));
@@ -3496,7 +3672,7 @@ export default function Home() {
             setDashboardNotice("");
             if (section === "shared") void refreshSharedProjects();
           }}
-          onSortModeChange={setSortMode}
+          onSortModeChange={changeSortMode}
           onViewModeChange={setViewMode}
           onWorkspace={openLatestProject}
           latestThumbnailUrl={[...projects].sort((a, b) => b.updatedAt - a.updatedAt)[0]?.thumbnailUrl ?? null}
@@ -3601,6 +3777,7 @@ export default function Home() {
       ) : null}
       {view === "editor" && (editorLoading || !canRenderEditor) ? <EditorLoadingSkeleton /> : null}
       {heightColoursDialog}
+      {backupDiffersAsk ? <BackupDiffersDialog names={backupDiffersAsk.names} onAnswer={answerBackupDiffers} /> : null}
       {backupSettingsAsk ? (
         <section className="dashboard-confirm-overlay" role="dialog" aria-modal="true" aria-labelledby="backup-settings-title">
           <div className="dashboard-confirm-dialog backup-settings-dialog">
@@ -4151,6 +4328,7 @@ function Dashboard({
   };
 
   const localSearch = query.trim().length > 0;
+  const searchInputRef = useRef<HTMLInputElement | null>(null);
   const openTrail = folderTrail(designFolders, openFolderId);
   const openParentId = openTrail.length ? openTrail[openTrail.length - 1].parentId : null;
   const folderName = (folderId: string | null) => designFolders.find((folder) => folder.id === folderId)?.name ?? "";
@@ -4344,7 +4522,33 @@ function Dashboard({
         </a>
         <div className="dashboard-search">
           <Search size={18} strokeWidth={2.4} />
-          <input value={query} onChange={(event) => onQueryChange(event.currentTarget.value)} placeholder={t("dashboard.searchPlaceholder")} aria-label={t("dashboard.searchLabel")} />
+          <input
+            ref={searchInputRef}
+            value={query}
+            onChange={(event) => onQueryChange(event.currentTarget.value)}
+            onKeyDown={(event) => {
+              // Escape empties the field (Discussion #2300); while an input method composes, it belongs to that.
+              if (event.key !== "Escape" || !query || event.nativeEvent.isComposing) return;
+              event.preventDefault();
+              onQueryChange("");
+            }}
+            placeholder={t("dashboard.searchPlaceholder")}
+            aria-label={t("dashboard.searchLabel")}
+          />
+          {query ? (
+            <button
+              className="dashboard-search-clear"
+              type="button"
+              aria-label={t("library.clearSearch")}
+              title={t("library.clearSearch")}
+              onClick={() => {
+                onQueryChange("");
+                searchInputRef.current?.focus();
+              }}
+            >
+              <X size={16} strokeWidth={2.4} />
+            </button>
+          ) : null}
         </div>
         <div className="dashboard-topbar-actions">
           <ThemeSwitch />
@@ -4514,6 +4718,7 @@ function Dashboard({
               <SlidersHorizontal size={17} />
               <select value={sortMode} onChange={(event) => onSortModeChange(event.currentTarget.value)} aria-label={t("dashboard.sortLabel")}>
                 <option value="recent">{t("dashboard.sortRecent")}</option>
+                <option value="created">{t("dashboard.sortCreated")}</option>
                 <option value="name">{t("dashboard.sortName")}</option>
               </select>
             </label>
@@ -5231,8 +5436,9 @@ function Dashboard({
                 </div>
               ) : (
                 <div className="project-empty">
-                  <strong>{t("dashboard.emptyTitle")}</strong>
-                  <span>{t("dashboard.emptyHint")}</span>
+                  {/* A search that finds nothing must not read as if the designs were gone (Discussion #2300). */}
+                  <strong>{t(localSearch ? "shared.searchEmptyTitle" : "dashboard.emptyTitle")}</strong>
+                  <span>{t(localSearch ? "dashboard.searchEmptyHint" : "dashboard.emptyHint")}</span>
                 </div>
               )}
               {openFolderId && !localSearch && projects.length === 0 && visibleFolders.length === 0 ? (

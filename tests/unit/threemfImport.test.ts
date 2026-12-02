@@ -2,7 +2,12 @@
 import { strToU8, zipSync } from "fflate";
 import { describe, expect, it } from "vitest";
 import { exportMeshesTo3mf } from "@/lib/threemfExport";
-import { importedShapesFrom3mf, MAX_3MF_COLOR_PARTS } from "@/lib/threemfImport";
+import { importedShapeFrom3mf, importedShapesFrom3mf, MAX_3MF_COLOR_PARTS } from "@/lib/threemfImport";
+import { editorHistoryEntry } from "@/lib/editorHistory";
+import { exportLylProject, importLylProject } from "@/lib/lylProject";
+import { projectAssetFromBytes } from "@/lib/projectAssets";
+import { DEFAULT_SNAP_GRID, DEFAULT_WORKPLANE_WORKSPACE } from "@/lib/workplaneSettings";
+import type { WorkplaneShape } from "@/types/layerling";
 
 const CORE = "http://schemas.microsoft.com/3dmanufacturing/core/2015/02";
 const PRODUCTION = "http://schemas.microsoft.com/3dmanufacturing/production/2015/06";
@@ -35,8 +40,8 @@ function meshXml(...cubes: Array<ReturnType<typeof cubeMesh>>) {
   return `<mesh><vertices>${vertices}</vertices><triangles>${triangles}</triangles></mesh>`;
 }
 
-function model(body: string) {
-  return `<?xml version="1.0" encoding="UTF-8"?><model unit="millimeter" xmlns="${CORE}" xmlns:p="${PRODUCTION}">${body}</model>`;
+function model(body: string, unit = "millimeter") {
+  return `<?xml version="1.0" encoding="UTF-8"?><model unit="${unit}" xmlns="${CORE}" xmlns:p="${PRODUCTION}">${body}</model>`;
 }
 
 function package3mf(files: Record<string, string>) {
@@ -272,5 +277,77 @@ describe("3MF with a colour on almost every point (#1867)", () => {
       <object id="1" type="model"><mesh><vertices>${cubeMesh(10).vertices}</vertices><triangles>${triangles}</triangles></mesh></object>
     </resources><build><item objectid="1"/></build>`) });
     expect(importedShapesFrom3mf("plain.3mf", plain).shapes.map((shape) => shape.color)).toEqual(["#aa0000"]);
+  });
+});
+
+describe("3MF in another unit than millimetres", () => {
+  const twoCubes = (unit?: string) => package3mf({
+    "3D/3dmodel.model": model(`<resources><object id="1" type="model">${meshXml(cubeMesh(50))}</object></resources>
+      <build><item objectid="1"/><item objectid="1" transform="1 0 0 0 1 0 0 0 1 100 0 0"/></build>`, unit).replace(unit === undefined ? ' unit="millimeter"' : " ", ""),
+  });
+  const sizes = (buffer: ArrayBuffer) => {
+    const { shapes } = importedShapesFrom3mf("part.3mf", buffer);
+    return { widths: shapes.map((shape) => shape.width), heights: shapes.map((shape) => shape.height), apart: shapes[1].x - shapes[0].x };
+  };
+
+  it("reads vertices and offsets in the unit the model names", () => {
+    for (const [unit, millimetres] of [["micron", 0.001], ["centimeter", 10], ["inch", 25.4], ["foot", 304.8], ["meter", 1000]] as const) {
+      const { widths, heights, apart } = sizes(twoCubes(unit));
+      widths.concat(heights).forEach((size) => expect(size / millimetres).toBeCloseTo(50, 4));
+      expect(apart / millimetres).toBeCloseTo(100, 4);
+    }
+  });
+
+  it("reads millimetres, no unit and a unit it does not know as before", () => {
+    const millimetres = importedShapesFrom3mf("part.3mf", twoCubes("millimeter")).shapes.map((shape) => shape.importedMesh?.positions);
+    for (const unit of [undefined, "parsec"]) {
+      expect(sizes(twoCubes(unit))).toEqual({ widths: [50, 50], heights: [50, 50], apart: 100 });
+      expect(importedShapesFrom3mf("part.3mf", twoCubes(unit)).shapes.map((shape) => shape.importedMesh?.positions)).toEqual(millimetres);
+    }
+  });
+
+  it("takes each model file of the package in its own unit: the offset from the file that writes it, the mesh from its own", () => {
+    const buffer = package3mf({
+      "3D/3dmodel.model": model(`<resources><object id="3" type="model"><components>
+          <component p:path="/3D/Objects/part.model" objectid="1"/>
+          <component p:path="/3D/Objects/part.model" objectid="1" transform="1 0 0 0 1 0 0 0 1 2 0 0"/>
+        </components></object></resources>
+        <build><item objectid="3"/><item objectid="3" transform="1 0 0 0 1 0 0 0 1 0 10 0"/></build>`, "inch"),
+      "3D/Objects/part.model": model(`<resources><object id="1" type="model">${meshXml(cubeMesh(10))}</object></resources><build/>`),
+    });
+    const { shapes } = importedShapesFrom3mf("part.3mf", buffer);
+    expect(shapes).toHaveLength(2);
+    // Two cubes of 10 mm, 2 in apart: 60.8 mm over all; the second object 10 in behind the first.
+    shapes.forEach((shape) => {
+      expect(shape.width).toBeCloseTo(60.8, 4);
+      expect(shape.height).toBeCloseTo(10, 4);
+    });
+    expect(Math.abs(shapes[1].z - shapes[0].z)).toBeCloseTo(254, 4);
+  });
+
+  it("opens a part saved with the old reading as it was saved, and a new one in its unit", async () => {
+    const oneCube = package3mf({
+      "3D/3dmodel.model": model(`<resources><object id="1" type="model">${meshXml(cubeMesh(1))}</object></resources><build><item objectid="1"/></build>`, "inch"),
+    });
+    const asset = await projectAssetFromBytes("part.3mf", "3mf", new Uint8Array(oneCube));
+    const reopened = async (read: WorkplaneShape, size: number) => {
+      const shape: WorkplaneShape = { ...read, id: "part", width: size, depth: size, height: size, size, importedMesh: { ...read.importedMesh!, assetId: asset.id } };
+      const restored = await importLylProject(await exportLylProject({
+        projectId: "project", projectName: "Units", createdAt: 1, modifiedAt: 2, shapes: [shape], history: [editorHistoryEntry([shape], [])], historyIndex: 0,
+        assets: [asset], workspace: DEFAULT_WORKPLANE_WORKSPACE, snapGrid: DEFAULT_SNAP_GRID, placementElevation: 0,
+      }));
+      return { shape, restored: restored.shapes[0] };
+    };
+
+    // Read 1 mm wide before the unit counted, then scaled by hand to the 25.4 mm it is.
+    const old = await reopened(importedShapeFrom3mf("part.3mf", oneCube, { ignoreUnit: true }), 25.4);
+    expect(old.shape.importedMesh?.baseWidth).toBe(1);
+    expect(old.restored).toMatchObject({ width: 25.4, depth: 25.4, height: 25.4 });
+    expect(old.restored.importedMesh).toMatchObject({ baseWidth: 1, baseDepth: 1, baseHeight: 1 });
+    expect(old.restored.importedMesh?.positions).toEqual(old.shape.importedMesh?.positions);
+
+    const fresh = await reopened(importedShapeFrom3mf("part.3mf", oneCube), 25.4);
+    expect(fresh.restored.importedMesh?.baseWidth).toBeCloseTo(25.4, 4);
+    expect(fresh.restored.importedMesh?.positions).toEqual(fresh.shape.importedMesh?.positions);
   });
 });

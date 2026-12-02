@@ -13,6 +13,10 @@ Amíg semmi sincs csoportosítva, egy lyukkal nem történik semmi. Csak ott fek
 
 ![A henger lyuk. Kilóg a kocka tetejéből, hogy teljesen átvágja.](shot:hole-before)
 
+### Hely az éles sarkoknak egy doboz alakú lyukban
+
+A nyomtató nem tudja kinyomtatni egy téglalap alakú lyuk éles belső sarkát: a fúvóka kerek, így minden sarok kissé lekerekítve jön ki, és egy éles sarkú alkatrész, például egy négyszögletes csap vagy betét, nem megy bele. Állíts be egy {{ui:shape.box}} alakzatot lyuknak, és kapcsold be a {{ui:prop.cornerRelief}} opciót: ekkor minden sarkon egy kis kerek lyuk ül, amely helyet ad az alkatrész sarkainak. A {{ui:prop.cornerReliefDiameter}} 0,5 mm-ről indul, ami 0,4 mm-es fúvókához való; nagyjából a fúvóka mérete plusz 0,1 mm a jó érték. Az átmérő nem változik, amikor átméretezed a dobozt, és a lyuk pontos test. A tömör doboz megtartja éles sarkait.
+
 ## Csoportosítás
 
 Jelölj ki tömör testeket és lyuk(ak)at, és kattints a {{ui:editor.tool.group}} gombra ([[Ctrl]]+[[G]]). Most a lyukak eltávolítják az anyagot azokból a tömör testekből, amelyekhez hozzáérnek. Ami marad, az egyetlen új alakzat.
@@ -109,6 +113,7 @@ A {{ui:editor.section.splitShape}} területen lévő {{ui:editor.tool.split}} eg
 - {{ui:split.position}}: ahol a sík átmegy, csúszkával vagy begépelve. Középen indul. A síkon lévő nyílhegyet is húzhatod; a sík a nyíl mentén 0,1 mm-es lépésekben mozog.
 - A helyzet alatti {{ui:split.pickFace}} gomb egy lapra fekteti a síkot: kattints rá, majd kattints a lapra. Az irány, mindkét elforgatás és a helyzet ehhez igazodik. Kiválasztás közben a mutató alatt egy kék sík mutatja, melyik lapot fogja venni. Egy ki nem jelölt test lapja is működik, hogy a vágást hozzá igazítsd, de a sík a kijelölésen belül marad. Az [[Esc]] leállítja a kiválasztást, és a síkot ott hagyja, ahol volt.
 - A {{ui:split.pickFace}} után a gomb alatt megjelenik a {{ui:split.fromFace}} mező 0-val: megmondja, milyen messze van a sík a kiválasztott laptól. Írj -25-öt, és a sík 25 mm-rel a lap alá kerül, 10-et, és 10 mm-rel fölé, így egy laptól adott távolságra lévő vágáshoz nem kell számolni. A fenti síkhelyzet továbbra is a valódi magasságot mutatja. A mező eltűnik, amint a sík más irányt vagy elforgatást kap.
+- Amíg a sík nyilát húzod, a mutató melletti címke mutatja, mennyit mozdítottad el a megfogás óta, például +12,50 mm; a nyíllal ellentétes irányban a szám mínuszos. {{ui:split.modeStretch}} módban ugyanígy működik, és elengedéskor eltűnik.
 - Az alatta lévő két forgatócsúszka a másik két tengely körül forgatja a síkot, mindkét irányban legfeljebb 180°-kal, ferde vágáshoz. Kombinálhatók.
 
 A {{ui:split.apply}} vagy az [[Enter]] elvégzi a vágást, az [[Esc]] megszakítja (lapválasztás közben az első [[Esc]] csak a kiválasztást állítja le). Minden objektumból, amelyen a sík átmegy, két zárt test lesz, az oldaluk szerint elnevezve, például „Doboz (Z+)” és „Doboz (Z-)”; azok az objektumok, amelyeket nem metsz, változatlanok maradnak. Egy lyukból két lyuk lesz, a kiüregelt test pedig megtartja az üregét. Mindkét fél a helyén marad – nyomtatáshoz fektesd mindegyiket a vágott lapjára a {{ui:editor.tool.layFlat}} paranccsal.
@@ -133,6 +138,7 @@ A(z) {{ui:split.connectors.dovetail}} ragasztó nélkül tartja össze a feleket
 - A(z) {{ui:split.dovetailWidth}} a léc szélessége ott, ahol kilép a vágott lapból, kezdetben 6 mm.
 - A(z) {{ui:split.dovetailDepth}} megadja, milyen messze áll ki a vágott lapból a másik félbe, kezdetben 4 mm. A horony 0,3 mm-rel mélyebb, hogy a felek teljesen összezárjanak.
 - A(z) {{ui:split.dovetailAngle}} megadja, mennyire dől kifelé minden oldal a vágott lapra merőlegeshez képest, 5° és 30° között, kezdetben 15°. Minél nagyobb, annál szélesebb a léc teteje, és annál erősebben tart.
+- A(z) {{ui:split.dovetailChamfers}} kezdetben be van kapcsolva: a csap végei és a horony szája kis letörést kapnak, hogy összecsúsztatáskor egymásra találjanak. Kapcsold ki, ha a kötésnek síkban kell végződnie, mint egy fecskefarok a fában vagy CNC-maróval, plazmavágóval vágva; egyes éleket utána is letörhetsz a letörés eszközzel.
 - A(z) {{ui:split.dovetailAutoTurn}} kezdetben be van kapcsolva: álló vágott lapon felfelé vezeti a léceket, ha kell, kisebbre véve, így támasz nélkül nyomtathatók (álló lapon keresztben oldalra kilógnának); fekvő vágott lapon hosszában fekteti őket, ahol elférnek, és keresztben, ahol nem, például keskeny lapon. Kikapcsolva a(z) {{ui:split.dovetailTurn}} számít: a 0 hosszában, a 90 keresztben fekteti őket, a köztes szög pedig ennyivel elfordítja őket.
 - Vékony lapon, 3 mm-től, a lécek keresztben futnak a vágott lapon, a lemez egyik oldalától a másikig, a beállított méretben: a feleket ilyenkor felülről tolod össze, mint a kirakós darabjait.
 - Ha a(z) {{ui:split.connectorCount}} 0, a vágott laphoz túl széles vagy túl mély léc addig kisebb lesz, amíg elfér, legfeljebb 3 mm szélesre és 1,5 mm mélyre. A panel ezután megmondja, mekkora lett.

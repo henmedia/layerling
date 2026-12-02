@@ -1,6 +1,8 @@
 import * as THREE from "three";
 import { quaternionForShape } from "@/lib/geometryRotation";
 import { starSettingsForSize } from "@/lib/starGeometry";
+import { textFontsLoaded } from "@/lib/textFonts";
+import { curvedTextPatch } from "@/lib/textGeometry";
 import { cleanNearZero, resizedShapeSize, shapeDepth, shapeHasTaper, shapeTaperDimensions, shapeWidth } from "@/lib/workplaneShapes";
 import type { WorkplaneShape } from "@/types/layerling";
 
@@ -16,6 +18,24 @@ export const SCALE_PERCENT_MAX = 1000;
  */
 export type ScaleByPercentMode = "together" | "each";
 
+/**
+ * The measures a body keeps in millimetres beside its footprint, stretched with it: the top radius of a cone, the top
+ * face of a pyramid and the lean of the top. Left as they were, a cone at a quarter of its size had its old top on a
+ * quarter of the base, and a cone made wider had its round top squeezed across. A cone's top is drawn with its
+ * footprint's own stretch along the depth, so it follows the width alone.
+ */
+export function footprintFollowerPatch(shape: WorkplaneShape, scaleX: number, scaleZ: number): Partial<WorkplaneShape> {
+  const patch: Partial<WorkplaneShape> = {};
+  if (shape.kind === "cone" && shape.topRadius !== undefined) patch.topRadius = Math.max(0, shape.topRadius * scaleX);
+  if (shape.kind === "pyramid") {
+    if (shape.topWidth !== undefined && shape.topWidth > 0) patch.topWidth = shape.topWidth * scaleX;
+    if (shape.topDepth !== undefined && shape.topDepth > 0) patch.topDepth = shape.topDepth * scaleZ;
+  }
+  if (shape.extrudeTopOffsetX) patch.extrudeTopOffsetX = shape.extrudeTopOffsetX * scaleX;
+  if (shape.extrudeTopOffsetZ) patch.extrudeTopOffsetZ = shape.extrudeTopOffsetZ * scaleZ;
+  return patch;
+}
+
 /** The footprint fields that change when a body is stretched sideways - the same the handles change. */
 export function scaledHorizontalShapePatch(shape: WorkplaneShape, scaleX: number, scaleZ: number): Partial<WorkplaneShape> {
   const width = Math.max(MIN_SIZE, shapeWidth(shape) * scaleX);
@@ -24,6 +44,7 @@ export function scaledHorizontalShapePatch(shape: WorkplaneShape, scaleX: number
     width,
     depth,
     size: resizedShapeSize(width, depth),
+    ...footprintFollowerPatch(shape, scaleX, scaleZ),
   };
   if (shape.kind === "cone") {
     patch.baseRadius = width / 2;
@@ -37,6 +58,12 @@ export function scaledHorizontalShapePatch(shape: WorkplaneShape, scaleX: number
     patch.taperBottomWidth = Math.max(MIN_SIZE, taper.bottomWidth * scaleX);
     patch.taperTopDepth = Math.max(MIN_SIZE, taper.topDepth * scaleZ);
     patch.taperBottomDepth = Math.max(MIN_SIZE, taper.bottomDepth * scaleZ);
+  }
+  // Curved text is its radius and letter size, and its box follows them: scaled by its box alone it kept both, drawn
+  // to fit for now, and fell back to its old size at the next change of the text. Its letters can only be measured
+  // once the fonts are here.
+  if (shape.kind === "text" && shape.textCurved && textFontsLoaded()) {
+    return curvedTextPatch(shape, patch);
   }
   return patch;
 }

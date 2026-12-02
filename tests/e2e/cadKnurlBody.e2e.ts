@@ -77,6 +77,42 @@ describe("exact knurling bodies", () => {
     }
   });
 
+  // A short grip: the two 45 degree cones leave little or nothing of the full radius between them.
+  it.each([
+    ["straight", 3, 0.5], ["round", 3, 0.5], ["straight", 2, 0.5], ["straight", 3, 1.45], ["round", 2.5, 1], ["straight", 4, 1.5], ["straight", 1, 0.45],
+  ] as const)("chamfers short %s knurling of height %f by %f, close to the chamfered mesh", (knurlPattern, height, knurlChamfer) => {
+    const shape = knurl({ knurlPattern, height, knurlChamfer, ...(knurlPattern === "round" ? { knurlCount: 18, knurlDepth: 1 } : {}) });
+    const part = cadModifierProfileForShape(shape);
+    expect(part?.capChamfer).toEqual({ radius: 10, size: knurlChamfer });
+    const solid = profileExtrusionSolid(cad, part!);
+    expect(cad.isValid(solid)).toBe(true);
+    const exact = Math.abs(cad.getVolume(solid));
+    expect(Math.abs(exact - meshVolume(shape)) / exact).toBeLessThan(0.005);
+    // The chamfer's measure: the ends are narrower by it, the full radius is reached that far up.
+    const copy = cad.copy(solid);
+    const { positions } = cad.tessellate(copy, { linearDeflection: 0.002, angularDeflection: 0.1 });
+    cad.release(copy);
+    let end = 0;
+    let widest = 0;
+    let low = Infinity;
+    let high = -Infinity;
+    for (let i = 0; i < positions.length; i += 3) {
+      const r = Math.hypot(positions[i], positions[i + 2]);
+      const y = positions[i + 1];
+      if (y < 1e-6 || y > height - 1e-6) end = Math.max(end, r);
+      if (r > widest - 1e-6) {
+        if (r > widest + 1e-6) { low = Infinity; high = -Infinity; }
+        widest = Math.max(widest, r);
+        low = Math.min(low, y);
+        high = Math.max(high, y);
+      }
+    }
+    expect(end).toBeCloseTo(10 - knurlChamfer, 4);
+    expect(widest).toBeCloseTo(10, 4);
+    expect(low).toBeCloseTo(knurlChamfer, 3);
+    expect(high).toBeCloseTo(height - knurlChamfer, 3);
+  });
+
   it("leaves crossed knurling a mesh: the kernel's common of the two turned rings is far too slow", () => {
     expect(cadModifierHelicalGearForShape(knurl({ knurlPattern: "diamond" }))).toBeNull();
     expect(cadModifierProfileForShape(knurl({ knurlPattern: "diamond" }))).toBeNull();

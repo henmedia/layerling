@@ -39,7 +39,39 @@ Drag the cube to turn the view around, just like dragging with the right mouse b
 
 ### The view bar
 
-At the left edge is a narrow bar. From the top:
+At the left edge is a narrow bar. Every button, from the top, at a glance; the button above the table prints the table on one sheet to keep next to the computer, or saves it as a PDF:
+
+{{print-table}}
+
+| | Button | What it does | Key |
+|---|---|---|---|
+| {{icon:house}} | {{ui:camera.home}} | The whole scene in view | [[Home]] |
+| {{icon:crosshair}} | {{ui:camera.focusSelection}} | Zooms to the selection; with nothing selected, the whole scene | [[F]] |
+| {{icon:plus}} | {{ui:camera.zoomIn}} | Zooms in a step | [[+]] |
+| {{icon:minus}} | {{ui:camera.zoomOut}} | Zooms out a step | [[−]] |
+| {{icon:rotate-3d}} | {{ui:camera.touchRotate}} | One finger turns the view, also on a shape (touch screens only) |  |
+| {{icon:pointer}} | {{ui:camera.touchHandles.all}} | Which handles a finger reaches: all, moving, size, turning or none (touch screens only) |  |
+| {{icon:cuboid}} | {{ui:camera.orthographic}} | Flat view without perspective, or back | [[O]] |
+| {{icon:picture-in-picture-2}} | {{ui:camera.secondView}} | A second view in a window of its own |  |
+| {{icon:ViewScrollbarsIcon}} | {{ui:camera.showScrollbars}} | Scrollbars that slide the view |  |
+| {{icon:GridEyeIcon}} | {{ui:camera.hideWorkplane}} | Hides the plate and its grid, to look from below |  |
+| {{icon:sliders-vertical}} | {{ui:detail.title}} | How much is drawn around the model: notes, dimensions, grid and more | [[V]] held shows all |
+| {{icon:panels-top-left}} | {{ui:camera.placeWorkplane}} | Puts the workplane on a face | [[W]] |
+| {{icon:square-dashed-mouse-pointer}} | {{ui:camera.sketchFromFace}} | A sketch from the outline of a face you click |  |
+| {{icon:scan}} | {{ui:camera.sketchFromOutline}} | A sketch from the outline of the selection |  |
+| {{icon:scan-eye}} | {{ui:camera.lookOntoWorkplane}} | Turns the view square onto the workplane | [[P]] |
+| {{icon:eye}} | {{ui:camera.hideFaceWorkplane}} | Hides the workplane on a face (only while it lies on one) |  |
+| {{icon:arrow-down-to-line}} | {{ui:camera.resetWorkplane}} | Puts the workplane back on the base plate (only while it lies on a face) | [[Alt]]+[[W]] |
+| {{icon:slice}} | {{ui:camera.sectionView}} | Cuts the view open to look inside |  |
+| {{icon:ruler-dimension-line}} | {{ui:camera.tapeTools}} | Measures between points and edges |  |
+| {{icon:FramingSquareIcon}} | {{ui:camera.cornerRulerTool}} | Lays a framing square with a scale at a corner |  |
+| {{icon:ProtractorIcon}} | {{ui:camera.protractor}} | Measures an angle between points or faces |  |
+| {{icon:ToolbarNoteIcon}} | {{ui:editor.tool.note}} | Places a note on the design | [[N]] |
+| {{icon:eye}} | {{ui:visibility.notes}} | Shows or hides the notes and reference points | [[Shift]]+[[N]] |
+
+Some buttons show only where they can be used: the two for fingers on a touch screen, the second view on a computer, and the eye and the arrow of the workplane while it lies on a face. With {{ui:workspace.measureBar}} on, the tape measure, the framing square, the protractor and the section view stand in a bar of their own instead.
+
+In more detail:
 
 - {{ui:camera.home}} brings the whole scene back into view. The key is [[Home]]; [[F]] does it too when nothing is selected.
 - {{ui:camera.focusSelection}} zooms to the selection ([[F]] or [[Shift]]+[[F]]); with nothing selected it brings the whole scene into view, as [[F]] does.

@@ -1,6 +1,6 @@
 import { strToU8, zipSync } from "fflate";
 import { describe, expect, it } from "vitest";
-import { backupDesignAlreadyThere, backupRefillsDesign, backupEntryNames, backupFileName, backupNamePrefix, backupThumbnailPath, createBackupWriter, listBackupDesigns, packBackup, readBackupDesign, SETTINGS_BACKUP_FILE, unpackBackup, unpackBackupFolders, unpackBackupSettingsText, zipHoldsDesigns } from "@/lib/projectBackup";
+import { backupDesignAlreadyThere, backupDifference, backupRefillsDesign, backupEntryNames, backupFileName, backupNamePrefix, backupThumbnailPath, createBackupWriter, listBackupDesigns, packBackup, readBackupDesign, SETTINGS_BACKUP_FILE, unpackBackup, unpackBackupFolders, unpackBackupSettingsText, zipHoldsDesigns } from "@/lib/projectBackup";
 import { buildSettingsFile, parseSettingsFile, readBrowserSettings, settingsFileText } from "@/lib/settingsFile";
 import { DEFAULT_WORKPLANE_WORKSPACE } from "@/lib/workplaneSettings";
 
@@ -163,5 +163,19 @@ describe("a backup read one design at a time", () => {
 
   it("fails for a ZIP that is none, as unpacking all of it does", () => {
     expect(() => listBackupDesigns(strToU8("kein zip"))).toThrow();
+  });
+});
+
+describe("a design that is already here, held against its copy in a backup", () => {
+  // What the two hold decides; restoring a backup sets new times on a design that nobody changed.
+  it("is the same when it holds the same, whatever the times say", () => {
+    expect(backupDifference({ content: "a", revision: 100 }, { content: "a", modifiedAt: 500 })).toBe("same");
+    expect(backupDifference({ content: "a", revision: 500 }, { content: "a", modifiedAt: 100 })).toBe("same");
+  });
+
+  it("is asked about when it differs and the backup was changed later, and left alone when it was changed here later", () => {
+    expect(backupDifference({ content: "a", revision: 100 }, { content: "b", modifiedAt: 500 })).toBe("newerInBackup");
+    expect(backupDifference({ content: "a", revision: 500 }, { content: "b", modifiedAt: 100 })).toBe("newerHere");
+    expect(backupDifference({ content: "a", revision: 500 }, { content: "b", modifiedAt: 500 })).toBe("newerHere");
   });
 });

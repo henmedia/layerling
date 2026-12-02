@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import Module from "manifold-3d";
-import { lidForSolid, normalizeLidOptions, type MagnetPostPart } from "@/lib/lidTool";
+import { lidErrorMessage, lidForSolid, normalizeLidOptions, type MagnetPostPart } from "@/lib/lidTool";
 
 type Solid = { delete?: () => void };
 
@@ -243,6 +243,36 @@ describe("lid (real Manifold kernel, #1009)", () => {
       const hollow = outer.subtract(inner);
       created.push(outer, inner, hollow);
       expect(lidForSolid(kernel, hollow, normalizeLidOptions({ type: "plug" }))).toEqual({ error: { code: "notOpen" } });
+    } finally {
+      dispose(created);
+    }
+  });
+
+  it("says that a side is open where the rim does not run all the way round (#2287)", async () => {
+    const kernel = await runtime();
+    const created: Solid[] = [];
+    try {
+      const outer = kernel.Manifold.cube([40, 40, 40], true).translate([0, 20, 0]);
+      created.push(outer);
+      // The scene's y is up, +z the front. Hollowed with the top and the front open, thin walls and thick ones, and
+      // the same with the bottom open too, which leaves no floor.
+      const cuts = [[2, 2], [8, 8], [2, -1]];
+      for (const [wall, floor] of cuts) {
+        const inner = kernel.Manifold.cube([40 - 2 * wall, 50, 50 - wall], true).translate([0, floor + 25, wall / 2 + 5]);
+        const body = outer.subtract(inner);
+        created.push(inner, body);
+        for (const type of ["plug", "cap", "slide"] as const) {
+          expect(lidForSolid(kernel, body, normalizeLidOptions({ type })), `${wall} mm walls, floor ${floor}, ${type}`).toEqual({ error: { code: "sideOpen" } });
+        }
+      }
+      // A solid block, and one with a corner notched out, have no opening and no open side.
+      const notch = kernel.Manifold.cube([20, 20, 20], true).translate([20, 40, 20]);
+      const notched = outer.subtract(notch);
+      created.push(notch, notched);
+      for (const body of [outer, notched]) {
+        expect(lidForSolid(kernel, body, normalizeLidOptions({ type: "plug" }))).toEqual({ error: { code: "notOpen" } });
+      }
+      expect(lidErrorMessage({ code: "sideOpen" })).toContain("Loose tray without dividers");
     } finally {
       dispose(created);
     }

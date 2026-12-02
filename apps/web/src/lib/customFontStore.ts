@@ -1,5 +1,5 @@
 import type { FontData } from "three/examples/jsm/loaders/FontLoader.js";
-import { checkedTypefaceData, isCustomFontId, type CustomTypeface } from "@/lib/customFonts";
+import { checkedTypefaceData, isCustomFontId, repairedTypefaceData, type CustomTypeface } from "@/lib/customFonts";
 import { registerCustomFont } from "@/lib/textFonts";
 
 /*
@@ -79,7 +79,13 @@ export async function loadStoredCustomFonts() {
     for (const font of all) {
       try {
         if (!isCustomFontId(font?.id) || typeof font.name !== "string") continue;
-        registerCustomFont({ id: font.id, name: font.name, data: checkedTypefaceData(font.data, font.name) }, true);
+        const checked = checkedTypefaceData(font.data, font.name);
+        // A font read by an earlier version may have filled counters and lost marks; put right once and kept so.
+        const data = repairedTypefaceData(checked);
+        registerCustomFont({ id: font.id, name: font.name, data }, true);
+        if (data !== checked) {
+          void withStore("readwrite", (store) => store.put({ id: font.id, name: font.name, addedAt: font.addedAt, data } satisfies StoredFont)).catch(() => undefined);
+        }
       } catch {
         // One damaged font must not keep the others away.
       }

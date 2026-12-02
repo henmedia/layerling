@@ -3,6 +3,7 @@ import { isThreadProfile } from "@/lib/threadProfiles";
 import { normalizeHexColor } from "@/lib/coloredImport";
 import { holdsShapeLock } from "@/lib/shapeLock";
 import { GRIDFINITY_OVERHANG_KEYS, GRIDFINITY_PADDING_KEYS, gridfinityLabelTextPatch, gridfinityListPatch, normalizeGridfinityPuzzleSides, gridfinityOverhangPatch, gridfinityOutlineFit, gridfinityOutlineLimit, gridfinityOutlineNeedsLargePlate, gridfinityOutlineRemovalPatch, gridfinityPaddingPatch, gridfinityPlateSplit, gridfinityPlateToWorld, gridfinityShapePatch, normalizeGridfinityOutline, normalizeGridfinityType, type GridfinityWall } from "@/lib/gridfinityGeometry";
+import { loftShapePatch, type LoftMeasures } from "@/lib/loftGeometry";
 import { resizedShapeSize, shapeLocalOffset } from "@/lib/workplaneShapes";
 import { normalizeThreadProfile, THREAD_SIZES, threadSettings, threadSizeById, threadSizeFor, threadSizeSettings, threadStandardSize } from "@/lib/threadGeometry";
 
@@ -49,7 +50,7 @@ export const MCP_SHAPE_SETTING_KEYS = [
   "dovetailNeckWidth", "dovetailClearance",
   "boxShape", "boxSides", "boxCornerRadius", "boxWall", "boxFloor", "boxColumns", "boxRows", "boxDivider", "boxDividerMode", "boxWalls", "boxScoops", "boxScoopRadius", "boxInsert", "boxPockets", "boxPocketFill", "boxPart", "boxLidStyle", "boxLidPlate", "boxFit", "boxLidCompartments", "boxGridfinity", "boxGridfinityColumns", "boxGridfinityRows", "boxGridfinityFloor", "boxGridfinityPlate", "boxStackable", "boxStackHeight",
   "loftBottomOutline", "loftTopOutline", "loftBottomWidth", "loftBottomDepth", "loftTopWidth", "loftTopDepth", "loftBottomCorner", "loftTopCorner", "loftBottomSides", "loftTopSides", "loftOffsetX", "loftOffsetZ", "loftWall", "loftTopWall", "loftTwist", "loftTiltX", "loftTiltZ", "loftSmooth", "loftSegments", "loftSections", "loftThrough", "slotEndRatio", "coveRadius", "coveLand", "torusTubeRatio",
-  "screwHoleShaft", "screwHoleHeadDepth", "screwHoleAngle", "drillPointAngle", "screwHoleSlot", "screwHoleRecess", "screwHoleChamfer", "portProfile", "portClearance",
+  "screwHoleShaft", "screwHoleHeadDepth", "screwHoleAngle", "drillPointAngle", "cornerRelief", "screwHoleSlot", "screwHoleRecess", "screwHoleChamfer", "portProfile", "portClearance",
   "cornerFillet", "polygonFlat", "polygonRoof", "topBottomFillet", "bottomFillet", "roundedBoxQuality",
   "bentTubeProfile", "bentTubeInnerProfile", "bentTubeSize", "bentTubeWall", "bentTubeQuality", "bentTubeSegments",
   "vase",
@@ -153,6 +154,21 @@ export function mcpGridfinityOverhangPatch(target: WorkplaneShape, patch: Partia
   if (number(params.x)) delete sized.x;
   if (number(params.z)) delete sized.z;
   return sized;
+}
+
+/**
+ * What an update writes for a loft whose measures change, as the settings panel writes it: the stored ends, the frame
+ * they need, and the frame's middle moved so the bottom stays where it is. A place given in the same call is the
+ * place: it is where the loft stands afterwards, and the move that keeps the bottom does not take it back.
+ */
+export function mcpLoftPatch(target: WorkplaneShape, change: Partial<LoftMeasures>, params: Record<string, unknown>): Partial<WorkplaneShape> {
+  if (target.kind !== "loft" || !Object.keys(change).length) return {};
+  const number = (value: unknown) => typeof value === "number" && Number.isFinite(value);
+  const placed = loftShapePatch(target, change);
+  if (number(params.x)) delete placed.x;
+  if (number(params.z)) delete placed.z;
+  if (number(params.elevation)) delete placed.elevation;
+  return placed;
 }
 
 /**

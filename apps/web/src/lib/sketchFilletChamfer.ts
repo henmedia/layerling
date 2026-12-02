@@ -77,7 +77,9 @@ export function applySketchChamfer(
 
   const { point, seg1, seg2, v1, v2, len1, len2 } = info;
   const maxDistance = maxSetback !== undefined ? Math.min(maxSetback, Math.min(len1, len2) * 0.999) : Math.min(len1, len2) * 0.9;
-  const d = Math.max(0.1, Math.min(distance, maxDistance));
+  if (!(maxDistance > 1e-4) || !Number.isFinite(distance)) return null;
+  // At least a tenth of a millimetre, but never more than the sides leave: on a very short side the tenth overshot it.
+  const d = Math.min(maxDistance, Math.max(Math.min(0.1, maxDistance), distance));
 
   const idA = createId("sketch-point");
   const idB = createId("sketch-point");
@@ -122,7 +124,12 @@ export function applySketchChamfer(
     return seg;
   });
 
-  const nextPoints = profile.points.filter((p) => p.id !== pointId).concat([ptA, ptB]);
+  // A construction line ending in the corner keeps its point there; without it the line pointed at nothing.
+  const keptForConstruction = profile.segments.some((s) => s.construction && (s.startId === pointId || s.endId === pointId));
+  const nextPoints = (keptForConstruction
+    ? profile.points.map((p) => (p.id === pointId ? { id: p.id, x: p.x, z: p.z, mode: "corner" as const } : p))
+    : profile.points.filter((p) => p.id !== pointId)
+  ).concat([ptA, ptB]);
   const nextSegments = [...updatedSegments, newSegment];
 
   return {
@@ -154,7 +161,9 @@ export function applySketchFillet(
 
   const requestedT = radius / tanHalf;
   const maxT = maxSetback !== undefined ? Math.min(maxSetback, Math.min(len1, len2) * 0.999) : Math.min(len1, len2) * 0.9;
-  const t = Math.max(0.1, Math.min(requestedT, maxT));
+  if (!(maxT > 1e-4) || !Number.isFinite(requestedT)) return null;
+  // At least a tenth of a millimetre, but never more than the sides leave: on a very short side the tenth overshot it.
+  const t = Math.min(maxT, Math.max(Math.min(0.1, maxT), requestedT));
   const effectiveR = t * tanHalf;
 
   // Bezier handle length k = (4/3) * tan(beta / 4) * R
@@ -214,7 +223,12 @@ export function applySketchFillet(
     return seg;
   });
 
-  const nextPoints = profile.points.filter((p) => p.id !== pointId).concat([ptA, ptB]);
+  // A construction line ending in the corner keeps its point there; without it the line pointed at nothing.
+  const keptForConstruction = profile.segments.some((s) => s.construction && (s.startId === pointId || s.endId === pointId));
+  const nextPoints = (keptForConstruction
+    ? profile.points.map((p) => (p.id === pointId ? { id: p.id, x: p.x, z: p.z, mode: "corner" as const } : p))
+    : profile.points.filter((p) => p.id !== pointId)
+  ).concat([ptA, ptB]);
   const nextSegments = [...updatedSegments, newSegment];
 
   return {

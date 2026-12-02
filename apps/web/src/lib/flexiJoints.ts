@@ -196,7 +196,8 @@ export function flexiMinimumSpacing(previous: FlexiJointPlan, next: FlexiJointPl
 export type FlexiError =
   | { code: "notClosed" | "tooShort" | "kernel"; message?: string }
   | { code: "tooThin" | "tooFlat" | "tooClose" | "empty"; joint: number; value?: number }
-  | { code: "foldTooThin"; joint: number; value: number; need: number };
+  | { code: "foldTooThin"; joint: number; value: number; need: number }
+  | { code: "foldTwoParts"; joint: number };
 
 type Frame = { along: [number, number, number]; side: [number, number, number] };
 
@@ -225,7 +226,8 @@ type Rect = { min: readonly [number, number] | number[]; max: readonly [number, 
 
 /**
  * Where a joint goes in the body's cross-section at `u` (in v and w): in its largest piece, at the middle of the width
- * that piece has halfway up, and from its foot to its top there. Null where the plane misses the body.
+ * that piece has halfway up, and from its foot to its top there, and into how many parts the cut goes. Null where the
+ * plane misses the body.
  */
 function jointSite(runtime: ManifoldToplevel, alongUp: ManifoldSolid, u: number, created: { delete?: () => void }[]) {
   const section = alongUp.slice(u);
@@ -255,7 +257,9 @@ function jointSite(runtime: ManifoldToplevel, alongUp: ManifoldSolid, u: number,
   created.push(upright);
   const column = upright.bounds() as Rect;
   if (!(column.max[1] > column.min[1])) return null;
-  return { v, halfWidth: (widest.to - widest.from) / 2, bottom: column.min[1], top: column.max[1] };
+  // How many separate parts the cut goes through (crumbs of a mesh left out).
+  const parts = pieces.filter((candidate) => candidate.area() > 0.5).length;
+  return { v, halfWidth: (widest.to - widest.from) / 2, bottom: column.min[1], top: column.max[1], parts };
 }
 
 /**
@@ -423,6 +427,33 @@ export function flexiFoldKnuckleWidth(reach: number, clearance: number) {
   return Math.max(3, 2 * (reach + coneGap(clearance)) + 1.6);
 }
 
+/** The cone's radius for which it reaches `reach` into the next knuckle (the inverse of flexiFoldProfile's tip and reach). */
+function foldPinForReach(reach: number) {
+  return reach >= 0.7 * (0.2 / 0.3) ? reach / 0.7 : reach + 0.2;
+}
+
+/**
+ * The hinge for a body `width` wide where it goes: the profile as the height makes it when three knuckles of that size fit
+ * across, otherwise with the cones made smaller until they do (Discussion #2283: a stem 18 mm wide and 8 mm high was
+ * refused, though a smaller cone fits). Null when not even the smallest cone leaves room for three knuckles.
+ */
+export function flexiFoldFit(profile: NonNullable<ReturnType<typeof flexiFoldProfile>>, width: number, clearance: number) {
+  const knuckle = (width - 1.2) / 3 - 1e-6;
+  if (knuckle < flexiFoldKnuckleWidth(profile.reach, clearance) - 1e-9) {
+    const reach = (knuckle - 1.6) / 2 - coneGap(clearance);
+    const pin = Math.min(profile.pin, foldPinForReach(reach));
+    if (knuckle < 3 || pin < MIN_FOLD_PIN - 1e-9) return null;
+    const tip = Math.max(0.2, 0.3 * pin);
+    return { ...profile, pin, tip, reach: pin - tip };
+  }
+  return profile;
+}
+
+/** How wide a body must be at least for a folding hinge: three knuckles with the smallest cone. */
+export function flexiFoldMinimumWidth(clearance: number) {
+  return 3 * flexiFoldKnuckleWidth(MIN_FOLD_PIN - Math.max(0.2, 0.3 * MIN_FOLD_PIN), clearance) + 1.2;
+}
+
 /** Where the knuckles of a hinge meet, the body `from` to `to` wide there: an odd number of them, as many as fit up to five. */
 export function flexiFoldBounds(from: number, to: number, knuckleWidth: number) {
   const span = to - from - 1.2;
@@ -450,21 +481,27 @@ function planFolds(runtime: ManifoldToplevel, body: ManifoldSolid, positions: re
   for (const [index, u] of positions.entries()) {
     const site = jointSite(runtime, alongUp, u, created);
     if (!site) return { code: "tooThin", joint: index + 1, value: 0 };
+    // The cut goes through two parts lying side by side (a hook beside the stem): the hinge would hold only one of them,
+    // the other would come loose.
+    if (site.parts > 1) return { code: "foldTwoParts", joint: index + 1 };
     const height = site.top - site.bottom;
-    const profile = flexiFoldProfile(height, options.clearance);
-    if (!profile) return { code: "tooFlat", joint: index + 1, value: height };
+    const tall = flexiFoldProfile(height, options.clearance);
+    if (!tall) return { code: "tooFlat", joint: index + 1, value: height };
     let from = site.v - site.halfWidth;
     let to = site.v + site.halfWidth;
-    for (const offset of [-profile.radius - options.clearance, profile.radius + options.clearance]) {
+    for (const offset of [-tall.radius - options.clearance, tall.radius + options.clearance]) {
       const beside = jointSite(runtime, alongUp, u + offset, created);
       // The knuckles reach past the body's end.
       if (!beside) return { code: "tooShort" };
       from = Math.max(from, beside.v - beside.halfWidth);
       to = Math.min(to, beside.v + beside.halfWidth);
     }
-    const knuckleWidth = flexiFoldKnuckleWidth(profile.reach, options.clearance);
-    const bounds = to > from ? flexiFoldBounds(from, to, knuckleWidth) : null;
-    if (!bounds) return { code: "foldTooThin", joint: index + 1, value: Math.max(0, to - from), need: 3 * knuckleWidth + 1.2 };
+    // In front of the cut the knuckles reach into one part of the body and behind it into another lying beside it (a hook
+    // beside the stem): a hinge cannot cross from the one into the other.
+    if (to <= from) return { code: "foldTwoParts", joint: index + 1 };
+    const profile = flexiFoldFit(tall, to - from, options.clearance);
+    const bounds = profile ? flexiFoldBounds(from, to, flexiFoldKnuckleWidth(profile.reach, options.clearance)) : null;
+    if (!profile || !bounds) return { code: "foldTooThin", joint: index + 1, value: to - from, need: flexiFoldMinimumWidth(options.clearance) };
     const plan: FlexiFoldPlan = { u, w: (site.bottom + site.top) / 2, bottom: site.bottom, top: site.top, ...profile, bounds, swing: (options.swing * Math.PI) / 180 };
     const previous = plans[plans.length - 1];
     if (previous && plan.u - previous.u < flexiFoldSpacing(previous, plan, options.clearance)) {
@@ -633,6 +670,8 @@ export function flexiErrorMessage(error: FlexiError) {
       return t("flexi.error.tooThin", { joint: error.joint, size: millimetres(error.value) });
     case "foldTooThin":
       return t("flexi.error.foldTooThin", { joint: error.joint, size: millimetres(error.value), need: millimetres(error.need) });
+    case "foldTwoParts":
+      return t("flexi.error.foldTwoParts", { joint: error.joint });
     case "tooFlat":
       return t("flexi.error.tooFlat", { joint: error.joint, size: millimetres(error.value) });
     case "tooClose":

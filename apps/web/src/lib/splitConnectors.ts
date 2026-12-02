@@ -41,7 +41,9 @@ export const SPLIT_CONNECTOR_KINDS: readonly SplitConnectorKind[] = ["none", "do
  * tongues take `count` and `clearance` as well, and their own measures: `dovetailWidth` where the tongue leaves the cut
  * face, `dovetailDepth` how far it stands out of it into the other half, both in mm, `dovetailAngle` how far each flank
  * leans out from square to the face, and `dovetailTurn` how far the tongues are turned from the cut face's long way,
- * both in degrees; with `dovetailAutoTurn` the face chooses their way instead (placeSplitDovetails). `dowelBase` stands the loose dowels on a breakaway base (breakawayBase.ts), for a printer whose bed
+ * both in degrees; with `dovetailAutoTurn` the face chooses their way instead (placeSplitDovetails). `dovetailChamfers`
+ * chamfers the tongue's ends and the groove's mouth so they find each other; without it they meet square and the joint
+ * ends flush, as a dovetail in wood or one cut on a CNC router or plasma cutter would (Discussion #2258). `dowelBase` stands the loose dowels on a breakaway base (breakawayBase.ts), for a printer whose bed
  * moves. `dowelFilament` takes pieces of 1.75 mm filament as the dowels instead (Discussion #1986): the holes are made
  * for filament whatever `diameter` says, they keep less material round them so that a 3 mm plate has room for one, and
  * nothing is printed beside the halves. Magnets take `count`, `clearance` (round the magnet, per side) and their own size: `magnetDiameter` and
@@ -59,6 +61,7 @@ export type SplitConnectorOptions = {
   dovetailAngle: number;
   dovetailTurn: number;
   dovetailAutoTurn: boolean;
+  dovetailChamfers: boolean;
   dowelBase: boolean;
   dowelFilament: boolean;
   magnetDiameter: number;
@@ -78,6 +81,7 @@ export const SPLIT_CONNECTOR_DEFAULTS: SplitConnectorOptions = {
   dovetailAngle: 15,
   dovetailTurn: 0,
   dovetailAutoTurn: true,
+  dovetailChamfers: true,
   dowelBase: false,
   dowelFilament: false,
   magnetDiameter: MAGNET_POCKET_DEFAULTS.diameter,
@@ -209,6 +213,7 @@ export function normalizeSplitConnectorOptions(value?: Partial<Record<keyof Spli
   const turn = finiteNumber(value?.dovetailTurn);
   if (turn !== null) result.dovetailTurn = clamp(turn, -MAX_DOVETAIL_TURN, MAX_DOVETAIL_TURN);
   if (typeof value?.dovetailAutoTurn === "boolean") result.dovetailAutoTurn = value.dovetailAutoTurn;
+  if (typeof value?.dovetailChamfers === "boolean") result.dovetailChamfers = value.dovetailChamfers;
   if (typeof value?.dowelBase === "boolean") result.dowelBase = value.dowelBase;
   if (typeof value?.dowelFilament === "boolean") result.dowelFilament = value.dowelFilament;
   const magnetDiameter = finiteNumber(value?.magnetDiameter);
@@ -818,8 +823,12 @@ export function dovetailGrooveDepth(options: Pick<SplitConnectorOptions, "doveta
   return options.dovetailDepth + CONNECTOR_END_PLAY;
 }
 
-/** The chamfer round the tongue's ends, so its leading end finds the groove, in mm: a fifth of its depth, a sixth of its width, at most 0.8. */
-export function dovetailChamfer(options: Pick<SplitConnectorOptions, "dovetailWidth" | "dovetailDepth">) {
+/**
+ * The chamfer round the tongue's ends, so its leading end finds the groove, in mm: a fifth of its depth, a sixth of its
+ * width, at most 0.8. With the chamfers switched off it is 0, so the tongue ends square and flush (Discussion #2258).
+ */
+export function dovetailChamfer(options: Pick<SplitConnectorOptions, "dovetailWidth" | "dovetailDepth"> & Partial<Pick<SplitConnectorOptions, "dovetailChamfers">>) {
+  if (options.dovetailChamfers === false) return 0;
   return Math.min(MAX_DOVETAIL_CHAMFER, options.dovetailDepth / 5, options.dovetailWidth / 6);
 }
 

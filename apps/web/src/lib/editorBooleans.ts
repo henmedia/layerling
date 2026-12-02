@@ -12,6 +12,8 @@ import { ownerCoveringTriangle } from "@/lib/partColorCover";
 import { numberLocale, t } from "@/lib/i18n";
 import { currentLengthUnitLabel, formatLengthMm } from "@/lib/measurementUnits";
 import { sphereTessellation } from "@/lib/sphereTessellation";
+import { roundSideCount } from "@/lib/roundSideCount";
+import { regularPolygonFootprintScale } from "@/lib/regularPolygonFootprint";
 import { groupDisplayMergeable, groupShowsPartColors } from "@/lib/groupColors";
 import { gridfinityLabelColor, gridfinityLetterMeshes } from "@/lib/gridfinityLetterColor";
 import { acceleratedRaycast, computeBoundsTree } from "three-mesh-bvh";
@@ -30,6 +32,7 @@ import type { WorkplaneShape } from "@/types/layerling";
 import type { HeightColourPlan } from "@/lib/threemfImport";
 import { cylinderToEllipsePatch } from "@/lib/cylinderToEllipse";
 import { pointInDrillPoint, shapeDrillPointAngle } from "@/lib/drillPoint";
+import { shapeCornerReliefDiameter } from "@/lib/cornerRelief";
 import { tubeBeforeEdgeTreatments } from "@/lib/edgeTreatmentHistory";
 import { type Vec3, type MeshData, type Cuboid, type ShapeUpdatePatch, type ManifoldSolid, CUTTER_PADDING, CUTTER_LATERAL_PADDING, POINT_TOLERANCE, CUTTER_RESIDUAL_INSET, MIN_SHAPE_DIMENSION, IMPORTED_FALLBACK_BOOLEAN_TRIANGLE_LIMIT, COPLANAR_BOOLEAN_RESCUE_DEGREES, cleanModelDimension, getManifoldRuntime, transformMesh, meshForShape, groupedContentMesh, deformFrameOf, appendMeshData, formatTriangleCount, shapeAabb, boundsForShapesOfVertices, boundsForCuboids, meshAabb, geometryFromMeshData, positionsFromGeometryDrawRange, boundsForPositions, positionsDifferFromMeshData, geometryDiffersFromMeshData, positionsBoundaryEdges, meshDataPositions, midpoint, localGroupBounds } from "@/lib/editorMeshCore";
 
@@ -326,6 +329,11 @@ function cutterTouchedTriangleCount(mesh: MeshData, cutters: WorkplaneShape[]) {
   }, 0);
 }
 
+/** A box with a rounded radius: only older files carry one, and it is drawn round (RoundedBoxGeometry), not as a cuboid. */
+function isRoundedLegacyBox(shape: WorkplaneShape) {
+  return shape.kind === "box" && (shape.radius ?? 0) > 0;
+}
+
 function isAxisAlignedBoxCutter(shape: WorkplaneShape) {
   const rotation = Math.abs(normalizeDegrees(shape.rotation));
   const rotationX = Math.abs(normalizeDegrees(shape.rotationX ?? 0));
@@ -336,7 +344,8 @@ function isAxisAlignedBoxCutter(shape: WorkplaneShape) {
   // A tapered, twisted or leaning box is no longer a box: the fast paths that
   // treat it as one dropped the deformation when grouping (Eichhornkobel,
   // forum, 27.09.2026).
-  return shape.kind === "box" && straightX && straightY && straightZ && !shapeHasShapeDeform(shape);
+  // A box hole with corner relief (Discussion #2296) is no cuboid either, nor is a box with a rounded radius.
+  return shape.kind === "box" && straightX && straightY && straightZ && !shapeHasShapeDeform(shape) && shapeCornerReliefDiameter(shape) === 0 && !isRoundedLegacyBox(shape);
 }
 
 function cuboidsToMesh(name: string, cuboids: Cuboid[], centerX: number, centerZ: number, baseY = 0): MeshData {
@@ -745,7 +754,7 @@ function shapeRotationQuaternion(shape: WorkplaneShape) {
   );
 }
 
-function primitiveTransformMatrix(shape: WorkplaneShape, scale: THREE.Vector3, alignRotation?: THREE.Euler) {
+function primitiveTransformMatrix(shape: WorkplaneShape, scale: THREE.Vector3, align?: THREE.Matrix4) {
   const center = new THREE.Vector3(shape.x, (shape.elevation ?? 0) + shape.height / 2, shape.z);
   const matrix = new THREE.Matrix4().compose(center, shapeRotationQuaternion(shape), new THREE.Vector3(1, 1, 1));
   // A mirrored shape is mirrored about its own middle before it is turned, as transformMesh does it. A box, a sphere
@@ -753,8 +762,8 @@ function primitiveTransformMatrix(shape: WorkplaneShape, scale: THREE.Vector3, a
   if (shape.mirrorX || shape.mirrorY || shape.mirrorZ) {
     matrix.multiply(new THREE.Matrix4().makeScale(mirrorSign(shape.mirrorX), mirrorSign(shape.mirrorY), mirrorSign(shape.mirrorZ)));
   }
-  if (alignRotation) {
-    matrix.multiply(new THREE.Matrix4().makeRotationFromEuler(alignRotation));
+  if (align) {
+    matrix.multiply(align);
   }
   matrix.multiply(new THREE.Matrix4().makeScale(scale.x, scale.y, scale.z));
   return matrix;
@@ -778,7 +787,9 @@ function primitiveManifoldForShape(runtime: ManifoldToplevel, shape: WorkplaneSh
     return null;
   }
 
-  if (shape.kind === "box") {
+  // A box hole with corner relief (Discussion #2296) has a circle on each corner the kernel's cube has not: it takes its mesh.
+  // So does a box with a rounded radius.
+  if (shape.kind === "box" && shapeCornerReliefDiameter(shape) === 0 && !isRoundedLegacyBox(shape)) {
     return transformedPrimitiveManifold(runtime.Manifold.cube(1, true), primitiveTransformMatrix(shape, new THREE.Vector3(width, height, depth)), created);
   }
 
@@ -793,16 +804,37 @@ function primitiveManifoldForShape(runtime: ManifoldToplevel, shape: WorkplaneSh
 
   // A drilled hole ends in a cone (Discussion #621), which the kernel's cylinder has not: it takes its mesh.
   if ((shape.kind === "cylinder" && shapeDrillPointAngle(shape) === undefined) || shape.kind === "ellipse" || shape.kind === "cone") {
-    const sides = shape.sides ?? 96;
-    const topRadiusScale =
-      shape.kind === "cone"
-        ? shape.baseRadius
-          ? (shape.topRadius ?? 0) / shape.baseRadius
-          : 0
-        : 1;
+    // The body the display mesh draws (geometryMeshForShape), corner for corner: as many sides as the mesh has, the
+    // first corner in front on +Z where THREE.CylinderGeometry puts it, and the kernel's first one on its +X.
+    const drawnSides = roundSideCount(shape.sides, width, depth);
+    if (!Number.isFinite(drawnSides)) {
+      return null;
+    }
+    // The kernel's cylinder stands along its Z: its X goes to the shape's Z, its Y to the shape's X, its Z up.
+    const align = new THREE.Matrix4().makeBasis(new THREE.Vector3(0, 0, 1), new THREE.Vector3(1, 0, 0), new THREE.Vector3(0, 1, 0));
+    if (shape.kind === "cone") {
+      // THREE.CylinderGeometry(topRadius, baseRadius), stretched along Z by depth / width. The top radius counts in
+      // millimetres, also without a base radius, which then is half the width.
+      const sides = Math.floor(drawnSides);
+      const baseRadius = shape.baseRadius ?? width / 2;
+      const topRadius = shape.topRadius ?? 0;
+      // A cone on its tip, or one the kernel has no cylinder for, takes its mesh.
+      if (sides < 3 || !(baseRadius > 0.0001) || !(topRadius >= 0)) {
+        return null;
+      }
+      return transformedPrimitiveManifold(
+        runtime.Manifold.cylinder(1, 1, topRadius / baseRadius, sides, true),
+        primitiveTransformMatrix(shape, new THREE.Vector3(baseRadius * (depth / Math.max(0.001, width)), baseRadius, height), align),
+        created,
+      );
+    }
+    // createPrismGeometry: the polygon is stretched to fill width and depth and moved to their middle
+    // (regularPolygonFootprintScale); a hexagon is wider across its corners than across its flats.
+    const sides = Math.max(3, Math.round(drawnSides));
+    const fit = regularPolygonFootprintScale(width, depth, sides);
     return transformedPrimitiveManifold(
-      runtime.Manifold.cylinder(1, 1, topRadiusScale, sides, true),
-      primitiveTransformMatrix(shape, new THREE.Vector3(width / 2, depth / 2, height), new THREE.Euler(-Math.PI / 2, 0, 0, "XYZ")),
+      runtime.Manifold.cylinder(1, 1, 1, sides, true),
+      primitiveTransformMatrix(shape, new THREE.Vector3(fit.z, fit.x, height), align.setPosition(fit.offsetX, 0, fit.offsetZ)),
       created,
     );
   }
@@ -850,6 +882,28 @@ export function shapeToManifoldSolid(runtime: ManifoldToplevel, shape: Workplane
   const normalized = unionSplitManifoldComponents(runtime, solid);
   created.push(...normalized.created);
   return normalized.solid ?? solid;
+}
+
+/**
+ * The one body of a mesh for a cut or a join in the export, or null when it is no solid. As `shapeToManifoldSolid`
+ * builds a shape's mesh: small openings are capped (#791), and shells lying in one another are joined first. Taken as
+ * it is, the pile of a plain group counts twice where its parts overlap, and a hole takes only one of the two away.
+ * Everything made is listed in `created`, which the caller frees once.
+ *
+ * Joined, the pile holds less than its shells add up to. A mesh whose shells only lie beside each other holds the
+ * same and stays as it is, and so does one with a loose shell turned inside out, which the join would drop: parts
+ * someone drew, and the file had them before (Issue #1781).
+ */
+function normalizedMeshManifold(runtime: ManifoldToplevel, data: MeshData, created: ManifoldSolid[]): ManifoldSolid | null {
+  const solid = manifoldFromMeshData(runtime, data);
+  created.push(solid);
+  if (solid.status() !== "NoError" || solid.numTri() < 1) return null;
+  const normalized = unionSplitManifoldComponents(runtime, solid);
+  created.push(...normalized.created);
+  const joined = normalized.solid;
+  if (!joined || joined === solid) return solid;
+  const volume = solid.volume();
+  return volume - joined.volume() > Math.abs(volume) * 1e-9 ? joined : solid;
 }
 
 function shapesToManifoldUnion(runtime: ManifoldToplevel, shapes: WorkplaneShape[], created: ManifoldSolid[], useBoxPrimitive = false) {
@@ -1652,18 +1706,13 @@ async function unionOverlappingExportMeshesRaw(shapes: WorkplaneShape[], meshes:
     let vereinigt: MeshData | null = null;
     try {
       // A body a loose hole was cut from is joined as its cut mesh, not rebuilt from its uncut shape.
-      const union = !runtime ? null : gruppe.some((index) => cut?.[index])
-        ? runtime.Manifold.union(gruppe.map((index) => {
-            const source = meshDataToManifoldMesh(runtime, meshes[index]);
-            try {
-              const solid = runtime.Manifold.ofMesh(source);
-              created.push(solid);
-              return solid;
-            } finally {
-              disposeManifold(source);
-            }
-          }))
-        : shapesToManifoldUnion(runtime, gruppe.map((index) => shapes[index]), created, true);
+      let union: ManifoldSolid | null = null;
+      if (runtime && gruppe.some((index) => cut?.[index])) {
+        const parts = gruppe.map((index) => normalizedMeshManifold(runtime, meshes[index], created));
+        if (parts.every(Boolean)) union = parts.length === 1 ? parts[0] : runtime.Manifold.union(parts as ManifoldSolid[]);
+      } else if (runtime) {
+        union = shapesToManifoldUnion(runtime, gruppe.map((index) => shapes[index]), created, true);
+      }
       if (union) created.push(union);
       if (union && union.status() === "NoError" && union.numTri() > 0) {
         vereinigt = manifoldMeshToMeshData(union.getMesh(), meshes[gruppe[0]].name);
@@ -1739,16 +1788,7 @@ export async function exportBodiesWithLooseHoles(visible: readonly WorkplaneShap
     let emptied = false;
     try {
       if (!runtime) throw new Error("no manifold runtime");
-      const ofMesh = (source: MeshData) => {
-        const manifoldMesh = meshDataToManifoldMesh(runtime, source);
-        try {
-          const solid = runtime.Manifold.ofMesh(manifoldMesh);
-          created.push(solid);
-          return solid.status() === "NoError" && solid.numTri() > 0 ? solid : null;
-        } finally {
-          disposeManifold(manifoldMesh);
-        }
-      };
+      const ofMesh = (source: MeshData) => normalizedMeshManifold(runtime, source, created);
       const body = ofMesh(mesh);
       const tools = cutting.map(ofMesh);
       if (body && tools.every(Boolean)) {
@@ -2100,6 +2140,21 @@ export function exportFaceColors(mesh: MeshData, solids: PartColorSolid[], fallb
   });
 }
 
+/**
+ * The colour separation cuts on a grid of a millionth of a millimetre. Nudging and grouping leave a face a few
+ * billionths off the plane of another one: a text lying face down in a cover stood 6e-9 mm above the cover's floor.
+ * Cut there, the cover kept a closed skin under the text's pocket and the text a skin without thickness, which a slicer
+ * dropped as an object with zero volume (Issue #2316). On the grid both faces lie in one plane, as drawn.
+ */
+const EXPORT_CUT_GRID = 1e6;
+/** What a cut leaves below this many cubic millimetres is no body: the skin of two faces a hair apart. */
+const EMPTY_CUT_VOLUME = 1e-6;
+
+function onExportCutGrid(mesh: MeshData): MeshData {
+  const snap = (value: number) => Math.round(value * EXPORT_CUT_GRID) / EXPORT_CUT_GRID;
+  return { ...mesh, vertices: mesh.vertices.map(([x, y, z]) => [snap(x), snap(y), snap(z)] as [number, number, number]) };
+}
+
 async function colorSeparatedExportMeshesRaw(shapes: WorkplaneShape[], meshes: MeshData[], cut?: readonly boolean[]) {
   const farben = exportColorGroups(shapes.map((shape) => shape.color));
   if (farben.length <= 1) {
@@ -2142,16 +2197,8 @@ async function colorSeparatedExportMeshesRaw(shapes: WorkplaneShape[], meshes: M
     let rest: MeshData | null = null;
     let leer = false;
     try {
-      const ofMesh = (mesh: MeshData) => {
-        const manifoldMesh = meshDataToManifoldMesh(runtime!, mesh);
-        try {
-          const solid = runtime!.Manifold.ofMesh(manifoldMesh);
-          created.push(solid);
-          return solid.status() === "NoError" && solid.numTri() > 0 ? solid : null;
-        } finally {
-          disposeManifold(manifoldMesh);
-        }
-      };
+      // On the cut grid: a face a hair off another one's plane is on it (Issue #2316, see EXPORT_CUT_GRID).
+      const ofMesh = (mesh: MeshData) => normalizedMeshManifold(runtime!, onExportCutGrid(mesh), created);
       const basis = ofMesh(entry.mesh);
       const werkzeuge = schneider.map(({ other }) => ofMesh(other.mesh));
       if (basis && werkzeuge.every(Boolean)) {
@@ -2160,7 +2207,8 @@ async function colorSeparatedExportMeshesRaw(shapes: WorkplaneShape[], meshes: M
         const differenz = basis.subtract(vereinigt);
         created.push(differenz);
         if (differenz.status() === "NoError") {
-          if (differenz.numTri() > 0) rest = manifoldMeshToMeshData(differenz.getMesh(), entry.mesh.name);
+          // A skin without volume is nothing left: written, a slicer drops it as an object with zero volume.
+          if (differenz.numTri() > 0 && differenz.volume() > EMPTY_CUT_VOLUME) rest = manifoldMeshToMeshData(differenz.getMesh(), entry.mesh.name);
           else leer = true;
         }
       }
@@ -2332,7 +2380,7 @@ async function manifoldBooleanMeshShape(selection: WorkplaneShape[], triangleLim
     }
     const hasImportedOperand = selection.some((shape) => Boolean(shape.importedMesh));
     const canUseResidualInteriorValidation =
-      !hasImportedOperand && holes.every((hole) => hole.kind === "box" && !hole.importedMesh && !hole.groupedShapes?.length);
+      !hasImportedOperand && holes.every((hole) => hole.kind === "box" && !hole.importedMesh && !hole.groupedShapes?.length && shapeCornerReliefDiameter(hole) === 0 && !isRoundedLegacyBox(hole));
     if (canUseResidualInteriorValidation) {
       const remainingInteriorTriangles = positionsInteriorTriangleCount(positions, residualValidationShapes, true);
       if (sourceCutTriangles > 0 && remainingInteriorTriangles > Math.max(12, Math.floor(sourceCutTriangles * 0.35))) {
@@ -2928,6 +2976,10 @@ function boxedBooleanMeshShape(selection: WorkplaneShape[], groupChildren?: Work
   if (solids.length === 0 || holes.length === 0) {
     return null;
   }
+  // A hole with corner relief (Discussion #2296) is no cuboid: the general cut builds it from its outline.
+  if (holes.some((hole) => shapeCornerReliefDiameter(hole) > 0)) {
+    return null;
+  }
 
   const cutters = holes.map((hole) => shapeAabb(paddedCutterShape(hole)));
   const cuboids = solids.flatMap((solid) => cutters.reduce<Cuboid[]>((parts, cutter) => parts.flatMap((part) => subtractCuboid(part, cutter)), [shapeAabb(solid)]));
@@ -3183,9 +3235,13 @@ function coneRadiiForWidth(cone: WorkplaneShape, width: number): Partial<Workpla
   };
 }
 
-/** The taper and the lean of a part a group stretches by `scaleX` along its width and `scaleZ` along its depth. */
+/** The taper, the lean and a pyramid's top face of a part a group stretches by `scaleX` along its width and `scaleZ` along its depth. */
 function taperedPartPatch(part: WorkplaneShape, scaleX: number, scaleZ: number): Partial<WorkplaneShape> {
   const patch: Partial<WorkplaneShape> = {};
+  if (part.kind === "pyramid") {
+    if (part.topWidth !== undefined && part.topWidth > 0) patch.topWidth = part.topWidth * scaleX;
+    if (part.topDepth !== undefined && part.topDepth > 0) patch.topDepth = part.topDepth * scaleZ;
+  }
   if (shapeHasTaper(part)) {
     const taper = shapeTaperDimensions(part);
     patch.taperTopWidth = Math.max(MIN_SHAPE_DIMENSION, taper.topWidth * scaleX);

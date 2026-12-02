@@ -34,7 +34,7 @@ Více: [Zálohování a předávání](chapter:files-and-saving#backing-up-and-p
 
 ### Jak přenesu návrh na jiný počítač nebo do jiného prohlížeče?
 
-V exportním okně ho uložte jako soubor .lyl a tento soubor otevřete na druhém počítači z úvodní stránky. Pro všechny návrhy najednou použijte zde {{ui:dashboard.backupAll}} a tam {{ui:dashboard.restoreBackup}}; návrhy, které už tam jsou, se nepřidají podruhé.
+V exportním okně ho uložte jako soubor .lyl a tento soubor otevřete na druhém počítači z úvodní stránky. Pro všechny návrhy najednou použijte zde {{ui:dashboard.backupAll}} a tam {{ui:dashboard.restoreBackup}}; návrhy, které už tam jsou, se nepřidají podruhé. Má-li záloha novější verzi návrhu, který tu už je, budete dotázáni: {{ui:backupDiffers.replace}}, nebo {{ui:backupDiffers.copy}}. Tak zůstanou dva počítače sladěné: na jednom {{ui:dashboard.backupAll}}, na druhém {{ui:dashboard.restoreBackup}}.
 
 Více: [Zálohování a předávání](chapter:files-and-saving#zalohovani-a-predavani)
 
@@ -232,11 +232,19 @@ SVG se vloží jako těleso z náčrtu o výšce 4 mm a jeho body lze upravovat 
 
 Více: [Import](chapter:files-and-saving#import)
 
+### Jak získám obrys nebo siluetu vícebarevného SVG?
+
+Vícebarevné SVG se načte jako jedno těleso pro každou barvu, takže jeho výplň nejde nastavit všem najednou. Vyberte všechny jeho části a klikněte na {{ui:camera.sketchFromOutline}} v liště zobrazení: jejich společný obrys při pohledu shora se stane novým náčrtem a {{ui:sketch.finishSketch}} z něj udělá těleso. V jeho vlastnostech {{ui:prop.sketchSilhouette}} vynechá otvory a {{ui:prop.sketchFill}} {{ui:prop.sketchFill.outside}} z něj udělá vnější čáru. Barevné části zůstanou, jak jsou.
+
+Více: [Import](chapter:files-and-saving#import)
+
 ## Zaoblení a zkosení
 
 ### Proč nelze použít zaoblení?
 
 Většinou je pro dané místo příliš velké: zasáhlo by do sousedních ploch, nebo se hrana ohýbá těsněji, než je poloměr. Často stačí o jeden nebo dva milimetry méně a v ostrých úhlech potřebuje zaoblení víc místa, než by poloměr napovídal. Pokud hrany nelze zaoblit společně, vezměte jich najednou méně; hrana, která překáží, se vykreslí červeně. {{ui:edge.findLargest}} najde velikost za vás.
+
+Na vnější hrany existuje i oklika: vytvořte jednoduchý tvar se stejným obrysem a stejnými rozměry, například kvádr nebo kapsli, zkoste nebo zaoblete ho, položte ho přesně přes svůj díl, vyberte oba a klikněte na {{ui:editor.tool.intersect}}. Zůstane jen to, co mají oba společné, takže váš díl dostane stejné hrany. Tímto způsobem lze materiál jen ubírat.
 
 Více: [Zkosení a zaoblení hran](chapter:edges-and-hollowing#zkoseni-a-zaobleni-hran)
 
@@ -318,8 +326,10 @@ Více: [Export](chapter:files-and-saving#export)
 
 ### Jak dostanu své barvy do sliceru?
 
-Exportujte 3MF. Každé těleso si ponechá barvu a těleso pomalované více barvami nese malbu na svých plochách. Bambu Studio a OrcaSlicer se při otevření zeptají, jak barvy přiřadit k vašim filamentům. Okno exportu ukazuje barvy pod {{ui:export.colors.title}}, očíslované v pořadí, v jakém z nich slicer udělá filamenty 1, 2, 3 …: pokud výtisk vyjde s prohozenými barvami, zkontrolujte, jaký filament dostalo které číslo. Dvě skoro stejné barvy jsou přesto dva filamenty; {{ui:export.colors.merge}} z nich udělá jednu.
+Exportujte 3MF. Každé těleso si ponechá barvu a těleso pomalované více barvami nese malbu na svých plochách. Bambu Studio a OrcaSlicer se při otevření zeptají, jak barvy přiřadit k vašim filamentům. Soubor s více než jednou barvou má navíc každou plochu pomalovanou filamentem její barvy, takže barvy převezmou i OrcaSlicer a slicery na něm postavené. Okno exportu ukazuje barvy pod {{ui:export.colors.title}}, očíslované v pořadí, v jakém z nich slicer udělá filamenty 1, 2, 3 …: pokud výtisk vyjde s prohozenými barvami, zkontrolujte, jaký filament dostalo které číslo. Dvě skoro stejné barvy jsou přesto dva filamenty; {{ui:export.colors.merge}} z nich udělá jednu.
 Jakékoli jiné dvě barvy spojíš pod {{ui:export.colors.combine}}: vyber barvu, která zmizí, a tu, kterou se stane. Tak zmizí i barva, kterou jsi skoro všude přemaloval a jejíž poslední drobky přesto tvořily vlastní filament.
+
+Pokud váš slicer, například Creality Print, nepřevezme barvy samostatných těles, vyberte všechny díly, klikněte na {{ui:editor.tool.group}}, zapněte {{ui:inspector.multicolor}} ([[Shift+M]]) a znovu exportujte 3MF.
 
 Více: [Malování více barvami](chapter:shapes#malovani-vice-barvami)
 
@@ -334,6 +344,12 @@ Více: [Vůle vaší tiskárny: test vůle](chapter:printing#vule-vasi-tiskarny-
 Díl přesahuje okraj podložky nebo je vyšší, než dokáže zvolená tiskárna vytisknout. Je to jen upozornění a lze ho zavřít. Vyberte v nastavení svou tiskárnu, nebo příliš velký díl rozřízněte pomocí {{ui:editor.tool.split}}.
 
 Více: [Když se díl nevejde](chapter:printing#kdyz-se-dil-nevejde)
+
+### Proč se otvory v boku výtisku nahoře prověšují?
+
+Vodorovný otvor se nahoře musí přemostit a filament se tam prověsí. Otvor se špičkou nahoře tomu předejde, protože každá vrstva leží na té pod ní. Pro jeden otvor přidej tvar {{ui:shape.teardrop}}, udělej z něj otvor a seskup ho s dílem. Pro mnoho otvorů otevři {{ui:holePattern.title}} a v poli {{ui:holePattern.form}} zvol {{ui:holePattern.form.teardrop}}.
+
+Více: [Kapkovitý otvor](chapter:threads-and-mechanics#kapkovity-otvor)
 
 ## O programu layerling
 

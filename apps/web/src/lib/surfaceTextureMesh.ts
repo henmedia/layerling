@@ -1058,6 +1058,9 @@ export function freeBorder(indices: Uint32Array, w0: Uint8Array) {
   return { segA, segB };
 }
 
+/** From how many cells of its box per cell of its length a segment is walked along instead (see nearBorder): a piece takes at most 4 x 4 x 4. */
+const NEAR_BORDER_WALK = 64;
+
 /**
  * Whether a place lies within `reach` of the border (see freeBorder): segments sorted into a grid of that size, so a
  * question looks at a few of them only.
@@ -1070,6 +1073,35 @@ export function nearBorder(v: ArrayLike<number>, border: { segA: number[]; segB:
     const a = segA[k] * 3, b = segB[k] * 3;
     const lo = [0, 1, 2].map((c) => Math.floor((Math.min(v[a + c], v[b + c]) - reach) / size));
     const hi = [0, 1, 2].map((c) => Math.floor((Math.max(v[a + c], v[b + c]) + reach) / size));
+    // A slanted segment much longer than the reach: nearly all the cells of its box lie farther from it than the reach,
+    // and no place in them can be near it. On a large body (edges of some mm at a reach of 0.075 mm) those boxes summed
+    // to more cells than a Map can hold (RangeError), after seconds of filling it. So the segment is walked in pieces
+    // one cell long, and only the cells round each piece (within the box) take it. The slack is far above what rounding
+    // can move a place by, so every place the answer below can be true for still finds the segment.
+    const steps = Math.max(1, hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2]);
+    if ((hi[0] - lo[0] + 1) * (hi[1] - lo[1] + 1) * (hi[2] - lo[2] + 1) > NEAR_BORDER_WALK * steps) {
+      const slack = reach + 1e-6 * size + 1e-9 * Math.max(Math.abs(v[a]), Math.abs(v[a + 1]), Math.abs(v[a + 2]), Math.abs(v[b]), Math.abs(v[b + 1]), Math.abs(v[b + 2]));
+      const from = [0, 0, 0], to = [0, 0, 0];
+      for (let i = 0; i < steps; i += 1) {
+        for (let c = 0; c < 3; c += 1) {
+          const p = v[a + c] + ((v[b + c] - v[a + c]) * i) / steps, q = v[a + c] + ((v[b + c] - v[a + c]) * (i + 1)) / steps;
+          from[c] = Math.max(lo[c], Math.floor((Math.min(p, q) - slack) / size));
+          to[c] = Math.min(hi[c], Math.floor((Math.max(p, q) + slack) / size));
+        }
+        for (let x = from[0]; x <= to[0]; x += 1) {
+          for (let y = from[1]; y <= to[1]; y += 1) {
+            for (let z = from[2]; z <= to[2]; z += 1) {
+              const key = `${x},${y},${z}`;
+              const list = grid.get(key);
+              // Pieces next to each other share cells: the segment goes in once.
+              if (!list) grid.set(key, [k]);
+              else if (list[list.length - 1] !== k) list.push(k);
+            }
+          }
+        }
+      }
+      continue;
+    }
     for (let x = lo[0]; x <= hi[0]; x += 1) {
       for (let y = lo[1]; y <= hi[1]; y += 1) {
         for (let z = lo[2]; z <= hi[2]; z += 1) {

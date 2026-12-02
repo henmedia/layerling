@@ -578,11 +578,13 @@ async function searchStore(root: string, term: string) {
       }
       if (!entry.isFile() || !/\.(lyl|skf)$/i.test(entry.name)) continue;
       const name = entry.name.replace(/\.(lyl|skf)$/i, "");
-      if (!name.toLowerCase().includes(needle)) continue;
       const stat = await regularFileStat(full);
       if (!stat) continue;
+      // The description counts like the name, so words written into it work as tags (Discussion #2278).
+      const description = await readSharedDescription(folder, entry.name, stat, thumbnailNames);
+      if (!name.toLowerCase().includes(needle) && !description.toLowerCase().includes(needle)) continue;
       const thumbnail = await findSharedThumbnail(folder, entry.name, stat, thumbnailNames);
-      projects.push(withDescription(projectRecord(entry.name, stat, Boolean(thumbnail), folderPath), await readSharedDescription(folder, entry.name, stat, thumbnailNames)));
+      projects.push(withDescription(projectRecord(entry.name, stat, Boolean(thumbnail), folderPath), description));
     }
   };
 

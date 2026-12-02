@@ -37,7 +37,39 @@ Sleep aan de kubus om de weergave te draaien, net als slepen met de rechtermuisk
 
 ### De weergavebalk
 
-Aan de linkerrand staat een smalle balk. Van boven naar beneden:
+Aan de linkerrand staat een smalle balk. Alle knoppen, van boven naar beneden, in één oogopslag; de knop boven de tabel drukt de tabel af op één vel om naast de computer te leggen, of slaat hem op als pdf:
+
+{{print-table}}
+
+| | Knop | Wat hij doet | Toets |
+|---|---|---|---|
+| {{icon:house}} | {{ui:camera.home}} | De hele scène in beeld | [[Home]] |
+| {{icon:crosshair}} | {{ui:camera.focusSelection}} | Zoomt in op de selectie; zonder selectie de hele scène | [[F]] |
+| {{icon:plus}} | {{ui:camera.zoomIn}} | Zoomt een stap in | [[+]] |
+| {{icon:minus}} | {{ui:camera.zoomOut}} | Zoomt een stap uit | [[−]] |
+| {{icon:rotate-3d}} | {{ui:camera.touchRotate}} | Eén vinger draait het beeld, ook op een vorm (alleen touchscreens) |  |
+| {{icon:pointer}} | {{ui:camera.touchHandles.all}} | Welke grepen een vinger bereikt: alle, verplaatsen, grootte, draaien of geen (alleen touchscreens) |  |
+| {{icon:cuboid}} | {{ui:camera.orthographic}} | Vlak beeld zonder perspectief, of terug | [[O]] |
+| {{icon:picture-in-picture-2}} | {{ui:camera.secondView}} | Een tweede weergave in een eigen venster |  |
+| {{icon:ViewScrollbarsIcon}} | {{ui:camera.showScrollbars}} | Schuifbalken die het beeld verschuiven |  |
+| {{icon:GridEyeIcon}} | {{ui:camera.hideWorkplane}} | Verbergt de plaat met zijn raster, om van onderen te kijken |  |
+| {{icon:sliders-vertical}} | {{ui:detail.title}} | Hoeveel er rond het model wordt getekend: notities, maten, raster en meer | [[V]] ingedrukt toont alles |
+| {{icon:panels-top-left}} | {{ui:camera.placeWorkplane}} | Legt het werkvlak op een vlak | [[W]] |
+| {{icon:square-dashed-mouse-pointer}} | {{ui:camera.sketchFromFace}} | Een schets uit de omtrek van een aangeklikt vlak |  |
+| {{icon:scan}} | {{ui:camera.sketchFromOutline}} | Een schets uit de omtrek van de selectie |  |
+| {{icon:scan-eye}} | {{ui:camera.lookOntoWorkplane}} | Draait het beeld recht op het werkvlak | [[P]] |
+| {{icon:eye}} | {{ui:camera.hideFaceWorkplane}} | Verbergt het werkvlak op een vlak (alleen zolang het op een vlak ligt) |  |
+| {{icon:arrow-down-to-line}} | {{ui:camera.resetWorkplane}} | Legt het werkvlak terug op de basisplaat (alleen zolang het op een vlak ligt) | [[Alt]]+[[W]] |
+| {{icon:slice}} | {{ui:camera.sectionView}} | Snijdt het beeld open om naar binnen te kijken |  |
+| {{icon:ruler-dimension-line}} | {{ui:camera.tapeTools}} | Meet tussen punten en randen |  |
+| {{icon:FramingSquareIcon}} | {{ui:camera.cornerRulerTool}} | Legt een winkelhaak met schaal tegen een hoek |  |
+| {{icon:ProtractorIcon}} | {{ui:camera.protractor}} | Meet een hoek tussen punten of vlakken |  |
+| {{icon:ToolbarNoteIcon}} | {{ui:editor.tool.note}} | Zet een notitie bij het ontwerp | [[N]] |
+| {{icon:eye}} | {{ui:visibility.notes}} | Toont of verbergt de notities en referentiepunten | [[Shift]]+[[N]] |
+
+Sommige knoppen staan er alleen waar ze werken: de twee voor vingers op een touchscreen, de tweede weergave op een computer, en het oog en de pijl van het werkvlak zolang het op een vlak ligt. Met {{ui:workspace.measureBar}} aan staan het meetlint, de winkelhaak, de gradenboog en de doorsnede in een eigen balk.
+
+Uitgebreider:
 
 - {{ui:camera.home}} brengt de hele scène weer in beeld. De toets is [[Home]]; [[F]] doet het ook als er niets is geselecteerd.
 - {{ui:camera.focusSelection}} zoomt in op de selectie ([[F]] of [[Shift]]+[[F]]).

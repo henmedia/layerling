@@ -175,6 +175,8 @@ export type LidOptions = {
   hingeTeardrop: boolean;
   hingeStyle: LidHingeStyle;
   hingeEndPlugs: boolean;
+  /** A flush hinge: the wall it sits in is thickened inwards to the knuckles' depth, floor to rim (Discussion #2310). */
+  hingeWallFill: boolean;
   clickBumps: boolean;
   clickBumpHeight: number;
   handle: LidHandle;
@@ -289,7 +291,7 @@ export const LID_TYPES: readonly LidType[] = ["plug", "cap", "both", "flat", "sc
 export const LID_DEFAULTS: LidOptions = {
   type: "plug", thickness: 2, gap: 0.2, depth: 4, wall: 1.6, magnets: false, magnetDiameter: 6, magnetHeight: 2, magnetGap: 0.1,
   cornerScrews: false, cornerScrewSize: "M3", cornerScrewFastener: "insert", cornerScrewHead: "countersunk",
-  hinge: false, hingePin: 1.75, hingeGap: 0.3, hingePinPlay: 0.2, hingeKnuckles: 0, hingePrintPin: false, hingeSide: "back", hingeTeardrop: true, hingeStyle: "outside", hingeEndPlugs: false,
+  hinge: false, hingePin: 1.75, hingeGap: 0.3, hingePinPlay: 0.2, hingeKnuckles: 0, hingePrintPin: false, hingeSide: "back", hingeTeardrop: true, hingeStyle: "outside", hingeEndPlugs: false, hingeWallFill: false,
   clickBumps: false, clickBumpHeight: 0.4, handle: "none", threadPitch: 3, threadTurns: 2, threadOffset: 0, threadStandard: "own", flushBase: false,
   bayonetLugs: 3, bayonetDepth: 8, bayonetAxialGap: 0.3, bayonetDetent: 0.3, bayonetTurn: 0, tether: false,
   flipTop: false, flipTopOpening: 8, topEdge: "square", topEdgeSize: 1, slideSide: "front", slideFrame: 0,
@@ -349,6 +351,8 @@ const PIVOT_MIN_WALL = 0.8;
  * The turn about the up axis, in degrees, that brings each side to the back, where the hinge is worked out: the frame's
  * +y is the scene's -z (the back), +x the scene's +x (the right).
  */
+/** How far a flush hinge's filling of its wall reaches into the wall round it, in mm. */
+const WALL_FILL_OVERLAP = 0.05;
 const HINGE_SIDE_TURN: Record<LidHingeSide, number> = { back: 0, right: 90, front: 180, left: -90 };
 export const MIN_HINGE_PIN = 1;
 export const MAX_HINGE_PIN = 8;
@@ -832,6 +836,10 @@ const PIN_SPACING = 5;
 const LID_SPACING = 10;
 /** An opening smaller than this, in mm², is no opening: the body is closed at the top. */
 const MIN_OPENING_AREA = 1;
+/** For a rim open at a side (`rimOpenAtSide`): the most of its convex hull it covers. */
+const OPEN_SIDE_SHARE = 0.7;
+/** And how thick its walls are at most: twice this share of the smaller side of that hull. */
+const OPEN_SIDE_WALL_SHARE = 0.2;
 
 function finiteNumber(value: unknown) {
   if (value === undefined || value === null || value === "") return null;
@@ -899,6 +907,7 @@ export function normalizeLidOptions(value?: Partial<Record<keyof LidOptions, unk
   const hingeStyle = typeof value?.hingeStyle === "string" ? value.hingeStyle.trim().toLowerCase() : "";
   if ((LID_HINGE_STYLES as readonly string[]).includes(hingeStyle)) result.hingeStyle = hingeStyle as LidHingeStyle;
   if (value?.hingeEndPlugs === true || value?.hingeEndPlugs === "true") result.hingeEndPlugs = true;
+  if (value?.hingeWallFill === true || value?.hingeWallFill === "true") result.hingeWallFill = true;
   if (value?.clickBumps === true || value?.clickBumps === "true") result.clickBumps = true;
   const clickBumpHeight = finiteNumber(value?.clickBumpHeight);
   if (clickBumpHeight !== null) result.clickBumpHeight = clamp(clickBumpHeight, MIN_CLICK_BUMP_HEIGHT, MAX_CLICK_BUMP_HEIGHT);
@@ -1695,7 +1704,7 @@ export function lidThicknessForCornerScrews(options: Pick<LidOptions, "cornerScr
 export type LidError =
   | { code: "cornerScrewsNoRoom" | "cornerScrewsMagnets" | "cornerScrewsHinge" }
   | { code: "cornerScrewsThinLid"; thickness: number }
-  | { code: "notClosed" | "notOpen" | "rimNotLevel" | "tooSmall" | "tooShallow" | "empty" | "magnetsNoRoom" | "hingeLidType" | "hingeNoBack" | "hingeTooLow" | "hingeStyleStraight" | "hingeStyleMagnets" | "pivotNoSides" }
+  | { code: "notClosed" | "notOpen" | "sideOpen" | "rimNotLevel" | "tooSmall" | "tooShallow" | "empty" | "magnetsNoRoom" | "hingeLidType" | "hingeNoBack" | "hingeTooLow" | "hingeStyleStraight" | "hingeStyleMagnets" | "pivotNoSides" }
   | { code: "endPlugsFlush" | "endPlugsShort" }
   | { code: "stackTopType" | "stackTopExtras" }
   | { code: "clickBumpsNoLip" | "clickBumpsNoRoom" | "handlePivot" | "handleSideShort" | "handleNotchNoRoom" }
@@ -3568,6 +3577,20 @@ function rimSlopes(runtime: ManifoldToplevel, up: ManifoldSolid, bottom: number,
   return false;
 }
 
+/**
+ * A rim with no opening that is the walls of a body open at a side (#2287), as a box hollowed with its top and front
+ * open has: it covers clearly less than its convex hull (under OPEN_SIDE_SHARE of it), and nothing of it is left once
+ * it is taken in by OPEN_SIDE_WALL_SHARE of the hull's smaller side, so it is all walls. A solid top that only has a
+ * notch or a step keeps something, and a solid one fills its hull.
+ */
+function rimOpenAtSide(rim: CrossSection, created: { delete?: () => void }[]) {
+  const hull = keep(created, rim.hull());
+  if (rim.area() >= OPEN_SIDE_SHARE * hull.area()) return false;
+  const { min, max } = hull.bounds();
+  const walls = OPEN_SIDE_WALL_SHARE * Math.min(max[0] - min[0], max[1] - min[1]);
+  return keep(created, rim.offset(-walls, "Miter")).area() < MIN_OPENING_AREA;
+}
+
 /** `lidForSolid` for a body as it stands: a box's sides run across and front to back. */
 function lidForStandingSolid(runtime: ManifoldToplevel, body: ManifoldSolid, given: LidOptions): LidResult {
   const created: { delete?: () => void }[] = [];
@@ -3597,7 +3620,8 @@ function lidForStandingSolid(runtime: ManifoldToplevel, body: ManifoldSolid, giv
     const standardCap = options.type === "screw" && options.threadStandard !== "own";
     if (options.type !== "flat" && !hasOpening && !standardCap) {
       // Open lower down, under a rim that slopes (a top cut off at an angle, Discussion #1544): a lid follows a level rim.
-      return { error: { code: rimSlopes(runtime, up, box.min[2], height, outline.area(), created) ? "rimNotLevel" : "notOpen" } };
+      if (rimSlopes(runtime, up, box.min[2], height, outline.area(), created)) return { error: { code: "rimNotLevel" } };
+      return { error: { code: rimOpenAtSide(outline, created) ? "sideOpen" : "notOpen" } };
     }
     // A screw lid's rim and a screw-in lid's plug reach down as far as their thread does, a bayonet's by its own depth, not by `depth`; a slide-in lid has neither lip nor rim.
     if (options.type !== "flat" && options.type !== "screw" && options.type !== "screwIn" && options.type !== "bayonet" && options.type !== "slide" && options.depth >= height) return { error: { code: "tooShallow" } };
@@ -3668,7 +3692,13 @@ function lidForStandingSolid(runtime: ManifoldToplevel, body: ManifoldSolid, giv
     const turnedOutline = turnedPolygons(outline.toPolygons() as Point[][], turn);
     const turnedOpening = hasOpening ? turnedPolygons(opening.toPolygons() as Point[][], turn) : [];
     const innerBack = turnedOpening.length ? Math.max(...turnedOpening.flat().map(([, y]) => y)) : undefined;
-    const plan = options.hinge && style !== "pivot" ? hingePlan(turnedOutline, hingeOptions, top, box.min[2], innerBack) : null;
+    // A flush hinge's wall thickened to the knuckles' depth (Discussion #2310): its inner face then lies where the
+    // knuckles end, and the slope under them starts there instead of at a thinner wall.
+    const wallFillFace = options.hinge && style === "flush" && options.hingeWallFill && hasOpening
+      ? Math.max(...turnedOutline.flat().map(([, y]) => y)) - 2 * hingeKnuckleRadius(hingeOptions)
+      : null;
+    const hingeInner = wallFillFace === null || innerBack === undefined ? innerBack : Math.min(innerBack, wallFillFace);
+    const plan = options.hinge && style !== "pivot" ? hingePlan(turnedOutline, hingeOptions, top, box.min[2], hingeInner) : null;
     if (plan && "error" in plan) return { error: plan.error };
     // In the wall, a knuckle needs the wall to run straight along it.
     if (plan && style === "flush" && plan.curved) return { error: { code: "hingeStyleStraight" } };
@@ -4072,6 +4102,19 @@ function lidForStandingSolid(runtime: ManifoldToplevel, body: ManifoldSolid, giv
           plugPieces.push(keep(created, squareAlong(from, to, plugHalf, corner - HINGE_PIN_GRIP).intersect(outlineColumn)));
         }
         knuckleHoles = keep(created, bodyHole.add(unturned(pockets)));
+      }
+      // The wall's filling: the opening behind the knuckles' depth, straight down to the floor and no further out than
+      // the body's hull. It follows rounded inner corners, and the lid's knuckles get their slots in it as in the wall.
+      if (wallFillFace !== null) {
+        const turnedRoom = keep(created, opening.rotate(turn));
+        const bounds = turnedRoom.bounds();
+        if (bounds.max[1] > wallFillFace + 0.01) {
+          const behindFace = keep(created, keep(created, runtime.CrossSection.square([bounds.max[0] - bounds.min[0] + 2, bounds.max[1] - wallFillFace + 1])).translate([bounds.min[0] - 1, wallFillFace]));
+          // A hair into the wall all round, so the filling and the wall join instead of only touching.
+          const room = keep(created, keep(created, turnedRoom.offset(WALL_FILL_OVERLAP, "Miter")).intersect(behindFace));
+          const column = prism(room, box.min[2] + WALL_FILL_OVERLAP, top);
+          bodyPieces.push(keep(created, column.intersect(keep(created, keep(created, up.hull()).rotate([0, 0, turn])))));
+        }
       }
       bodyKnuckles = keep(created, unturned(unionOf(bodyPieces)).subtract(knuckleHoles));
       // The pin's hole runs through the wall too, where the knuckles reach into it: as tight, for these cuts are grouped
@@ -5038,6 +5081,8 @@ export function lidErrorMessage(error: LidError) {
       return t("lid.error.notClosed");
     case "notOpen":
       return t("lid.error.notOpen");
+    case "sideOpen":
+      return t("lid.error.sideOpen", { hollow: t("editor.tool.hollow"), tray: t("shell.tray") });
     case "rimNotLevel":
       return t("lid.error.rimNotLevel");
     case "tooSmall":
@@ -5249,6 +5294,7 @@ export function lidPanelAsk(tool: LidOptions): LidOptions {
     cornerScrews: tool.cornerScrews && lidTakesMagnets(tool),
     hinge: tool.hinge && LID_HINGE_TYPES.includes(tool.type),
     hingeEndPlugs: tool.hingeEndPlugs && tool.hingeStyle === "flush",
+    hingeWallFill: tool.hingeWallFill && tool.hingeStyle === "flush",
     clickBumps: tool.clickBumps && lidClickBumpsFit(tool),
     handle: lidHandleFits(tool) ? tool.handle : "none",
     flushBase: tool.flushBase && lidFlushBaseFits(tool) && !tool.tether,

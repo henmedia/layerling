@@ -598,3 +598,50 @@ html[data-theme="dark"] .whats-new-version .whats-new-points li {
 html[data-theme="dark"] .whats-new-guide-link {
   color: #f3a452;
 }
+
+/* Designs of a backup that are already here with a newer version in it: the list of their names, and a window that moves. */
+.backup-differs-dialog.dashboard-confirm-dialog {
+  width: min(520px, 100%);
+}
+
+.backup-differs-dialog.floating {
+  position: absolute;
+}
+
+.backup-differs-dialog > p {
+  padding-bottom: 8px;
+}
+
+.backup-differs-dialog .backup-differs-names {
+  max-height: min(220px, 32vh);
+  margin: 0;
+  padding: 0 18px 0 36px;
+  overflow: auto;
+  font-size: 14px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.backup-differs-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.backup-differs-dialog .dashboard-confirm-actions {
+  flex-wrap: wrap;
+}
+
+.backup-differs-dialog .dashboard-confirm-actions button {
+  height: auto;
+  min-height: 38px;
+}
+
+.backup-differs-dialog header.movable {
+  cursor: grab;
+  touch-action: none;
+}
+
+.backup-differs-dialog.moving header.movable {
+  cursor: grabbing;
+}

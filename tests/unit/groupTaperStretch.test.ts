@@ -27,6 +27,14 @@ describe("a tapered part in a stretched group (#893)", () => {
     expect(top.extrudeTopOffsetX).toBeCloseTo(6, 6);
   });
 
+  it("stretches the top face of a pyramid with it", () => {
+    const widened: WorkplaneShape = { ...group(60), groupedShapes: [box({ id: "bottom" }), box({ id: "top", kind: "pyramid", elevation: 20, topWidth: 10, topDepth: 8 })] };
+    const top = restoreGroupedChildren(widened).find((part) => part.id.startsWith("top"))!;
+    expect(top.width).toBeCloseTo(60, 6);
+    expect(top.topWidth).toBeCloseTo(30, 6);
+    expect(top.topDepth).toBeCloseTo(8, 6);
+  });
+
   it("leaves a part without a taper as it was", () => {
     const bottom = restoreGroupedChildren(group(60)).find((part) => part.id.startsWith("bottom"))!;
     expect(bottom.taperTopWidth).toBeUndefined();

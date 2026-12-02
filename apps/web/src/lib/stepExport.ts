@@ -18,6 +18,7 @@ import { restoreGroupedChildren } from "@/lib/editorBooleans";
 import { groupShowsPartColors } from "@/lib/groupColors";
 import { meshForShape } from "@/lib/editorMeshCore";
 import { shapeDrillPointAngle, shapeDrillPointLength } from "@/lib/drillPoint";
+import { shapeCornerReliefDiameter } from "@/lib/cornerRelief";
 import { exactMeshFreeformShare, exactSolidFromMesh } from "@/lib/cadMeshExact";
 
 /**
@@ -168,7 +169,11 @@ export function stepSourceForShape(shape: WorkplaneShape): StepSource {
   const oval = (shape.kind === "cylinder" || shape.kind === "cone") && Math.abs(shapeWidth(shape) - shapeDepth(shape)) >= SIZE_EPS;
   // A drilled hole (Discussion #621) is no plain cylinder: it goes out turned from its section, the drill point with it.
   const drilled = shapeDrillPointAngle(shape) !== undefined;
-  if (EXACT_KINDS.has(shape.kind) && !oval && !drilled) return "primitive";
+  // A box hole with corner relief (Discussion #2296) goes out as its outline pushed up.
+  const relieved = shapeCornerReliefDiameter(shape) > 0;
+  // A box with a rounded radius (only older files carry one) is drawn round, not as the kernel's sharp box.
+  const roundedLegacyBox = shape.kind === "box" && (shape.radius ?? 0) > 0;
+  if (EXACT_KINDS.has(shape.kind) && !oval && !drilled && !relieved && !roundedLegacyBox) return "primitive";
   if (exactTorusPart(shape)) return "primitive";
   if (shape.cadBrep) return "baked";
   if (hasExactProfile(shape)) return "profile";
@@ -179,7 +184,7 @@ export function stepSourceForShape(shape: WorkplaneShape): StepSource {
   if (hasExactHirth(shape)) return "hirth";
   if (hasExactEnclosure(shape)) return "enclosure";
   // An oval cylinder or cone without a profile: the builder says why it is skipped.
-  if (EXACT_KINDS.has(shape.kind)) return "primitive";
+  if (EXACT_KINDS.has(shape.kind) && !roundedLegacyBox) return "primitive";
   return "unsupported";
 }
 
@@ -240,11 +245,15 @@ function buildExactSolid(brep: Brep, shape: WorkplaneShape): BuildOutcome {
       }
       // Honor the resized footprint (width) while keeping the shape's own
       // top/base radius ratio, so a truncated cone stays truncated after resize.
+      // Without a base radius of its own the top radius is the one drawn, in millimetres (cadBakeMetadata.ts).
       const baseRadius = width / 2;
-      const topScale = shape.baseRadius ? (shape.topRadius ?? 0) / shape.baseRadius : 0;
+      const topRadius = Math.max(0, shape.baseRadius ? baseRadius * ((shape.topRadius ?? 0) / shape.baseRadius) : (shape.topRadius ?? 0));
       // Mirrored top to bottom the cone stands on its small end, as the editor draws it: built along the axis the
       // other way round. A box, a ball and a round cylinder are the same mirrored, and so is a cone left to right.
-      solid = brep.cone(baseRadius, baseRadius * topScale, height, { axis: [0, shape.mirrorY ? -1 : 1, 0], centered: true });
+      // The kernel refuses a cone of two equal radii: that one is a cylinder.
+      solid = Math.abs(baseRadius - topRadius) < SIZE_EPS
+        ? brep.cylinder(baseRadius, height, { axis: [0, 1, 0], centered: true })
+        : brep.cone(baseRadius, topRadius, height, { axis: [0, shape.mirrorY ? -1 : 1, 0], centered: true });
       break;
     }
     default:
@@ -379,6 +388,23 @@ function releaseKernelSince(kernel: OcctKernel, mark: number) {
   }
 }
 
+const IDENTITY_CAD_TRANSFORM = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0];
+
+/**
+ * OpenCascade's STEP writer leaves a Geom_OffsetCurve or Geom_OffsetSurface without the curve it is offset from, so a
+ * body built with offsetWire2D (a stroked, widened or inset sketch, a hollowed curved prism, a stroked sketch loft, a
+ * curved lid) read back without its walls or with a wrong volume (#2128 saw it for widened text). Only a body that
+ * holds such a curve or surface goes through the general transform, with nothing changed, which makes B-splines of
+ * them; every other body keeps its planes and cylinders, and the bodies the edge tool works on are not touched.
+ */
+function withoutStepOffsetGeometry(kernel: OcctKernel, shape: ShapeHandle): ShapeHandle {
+  const hasOffset = kernel.getSubShapes(shape, "edge").some((edge) => kernel.curveType(edge) === "offset")
+    || kernel.getSubShapes(shape, "face").some((face) => kernel.surfaceType(face) === "offset");
+  if (!hasOffset) return shape;
+  const converted = kernel.generalTransform(shape, IDENTITY_CAD_TRANSFORM);
+  return kernel.isValid(converted) ? converted : shape;
+}
+
 /** A part's exact body in its own frame, placed and handed over as the CAD worker does. */
 function buildPlacedBody(brep: Brep, part: { transform?: number[] } | null, build: (kernel: OcctKernel) => ShapeHandle, what = "exact body"): BuildOutcome {
   const kernel = occtKernel();
@@ -391,7 +417,7 @@ function buildPlacedBody(brep: Brep, part: { transform?: number[] } | null, buil
   let text: string;
   try {
     const local = build(kernel);
-    const placed = applyCadTransform(kernel, local, part.transform);
+    const placed = withoutStepOffsetGeometry(kernel, applyCadTransform(kernel, local, part.transform));
     text = kernel.toBREP(placed);
   } catch (error) {
     throwIfKernelBroken(error);
@@ -560,6 +586,14 @@ function describe(shape: WorkplaneShape, reason: string): SkippedShape {
   return { name: shape.name, kind: shape.kind, reason, code: skipCodeFor(shape, reason) };
 }
 
+/**
+ * A body whose holes the kernel could not cut: it is in the file, without them. Its own word, not "failed", which
+ * says the kernel could not build the body, as if it were missing from the file.
+ */
+export function holeCutSkipped(part: Pick<SkippedShape, "name" | "kind">): SkippedShape {
+  return { name: part.name, kind: part.kind, reason: "hole subtraction failed; exported solid without holes", code: "holeCut" };
+}
+
 export type Aabb = { min: [number, number, number]; max: [number, number, number] };
 
 // World-space AABB used to decide whether a hole actually reaches a body. A hole
@@ -602,6 +636,31 @@ export function aabbsOverlap(a: Aabb, b: Aabb): boolean {
   );
 }
 
+/**
+ * The box of a built body, for the same question: which holes reach it. The frame of a shape (worldAabb) is too small
+ * where the body leaves it - a box flared wider at the top, a leaning or twisted one, a hinge folded up - and such a
+ * body lost its holes without a word. The kernel's loose box (analytic extents, control hulls of free-form faces, plus
+ * the tolerance) always holds the body, in the same Y-up world it was built in, and takes well under a tenth of a
+ * millisecond; the precise one takes milliseconds on a twisted body and is no better here. The frame stays the answer
+ * where the kernel gives none.
+ */
+function builtAabb(solid: BrepSolid, shape: WorkplaneShape): Aabb {
+  const kernel = occtKernel();
+  const id = (solid as { wrapped?: { id?: unknown } }).wrapped?.id;
+  if (kernel && typeof id === "number") {
+    try {
+      const box = kernel.getBoundingBox(id as ShapeHandle, { precise: false });
+      const min: Aabb["min"] = [box.xmin, box.ymin, box.zmin];
+      const max: Aabb["max"] = [box.xmax, box.ymax, box.zmax];
+      // An empty shape has a box turned inside out.
+      if ([...min, ...max].every(Number.isFinite) && min.every((value, axis) => value <= max[axis])) return { min, max };
+    } catch (error) {
+      throwIfKernelBroken(error);
+    }
+  }
+  return worldAabb(shape);
+}
+
 type ScopePart = { solid: BrepSolid; box: Aabb; name: string; kind: WorkplaneShape["kind"]; color: string };
 
 /**
@@ -616,6 +675,29 @@ function isOpenableGroup(shape: WorkplaneShape) {
     && !shape.edgeTreatments?.length
     && !shapeHasShapeDeform(shape)
     && (shape.groupOperation === undefined || shape.groupOperation === "group");
+}
+
+/**
+ * A shape's exact body from its source, the same for a solid and for a hole. Null where it has none: a mesh, or a kind
+ * with no exact form.
+ */
+async function buildSourcedBody(brep: Brep, shape: WorkplaneShape, source: StepSource): Promise<BuildOutcome | null> {
+  const text = source === "unsupported" ? buildTextBody(brep, shape) : null;
+  if (text) return text;
+  if (shape.kind === "hinge" && !shape.cadBrep && !shapeHasShapeDeform(shape)) return buildHingeBody(brep, shape);
+  switch (source) {
+    case "imported": return buildImportedBody(brep, shape);
+    case "primitive": return buildExactSolid(brep, shape);
+    case "baked": return buildBakedBody(brep, shape);
+    case "profile": return buildProfileBody(brep, shape);
+    case "thread": return buildThreadBody(brep, shape);
+    case "spring": return buildSpringBody(brep, shape);
+    case "helicalGear": return buildHelicalGearBody(brep, shape);
+    case "gridfinity": return buildGridfinityBody(brep, shape);
+    case "hirth": return buildHirthBody(brep, shape);
+    case "enclosure": return buildEnclosureBody(brep, shape);
+    default: return null;
+  }
 }
 
 /**
@@ -637,23 +719,14 @@ async function collectHoles(brep: Brep, shapes: WorkplaneShape[], skipped: Skipp
       }
       continue;
     }
-    const text = source === "unsupported" ? buildTextBody(brep, shape) : null;
-    if (text && "solid" in text) {
-      holes.push({ box: worldAabb(shape), solid: text.solid });
+    // A hole takes the same way to its exact body as a solid, an imported STEP body and a hinge with it; only a mesh
+    // is not made exact for a cut.
+    const built = await buildSourcedBody(brep, shape, source);
+    if (!built || "skip" in built) {
+      skipped.push(describe(shape, `hole ${built?.skip ?? unsupportedReason()}; cut omitted`));
       continue;
     }
-    if (source === "unsupported") {
-      skipped.push(describe(shape, `hole ${text?.skip ?? unsupportedReason()}; cut omitted`));
-      continue;
-    }
-    // Eine Aussparung wird hier nur aus dem gebaut, was ohne Warten geht; eine
-    // eingelesene STEP-Quelle als Bohrer ist kein Fall, der vorkommt.
-    const built = source === "primitive" ? buildExactSolid(brep, shape) : source === "profile" ? buildProfileBody(brep, shape) : source === "thread" ? buildThreadBody(brep, shape) : source === "spring" ? buildSpringBody(brep, shape) : source === "helicalGear" ? buildHelicalGearBody(brep, shape) : source === "gridfinity" ? buildGridfinityBody(brep, shape) : source === "hirth" ? buildHirthBody(brep, shape) : source === "enclosure" ? buildEnclosureBody(brep, shape) : buildBakedBody(brep, shape);
-    if ("skip" in built) {
-      skipped.push(describe(shape, `hole ${built.skip}; cut omitted`));
-      continue;
-    }
-    holes.push({ box: worldAabb(shape), solid: built.solid });
+    holes.push({ box: builtAabb(built.solid, shape), solid: built.solid });
   }
 }
 
@@ -673,31 +746,9 @@ async function buildScope(brep: Brep, shapes: WorkplaneShape[], skipped: Skipped
       parts.push(...(groupShowsPartColors(shape) ? inner : inner.map((part) => ({ ...part, color: shape.color }))));
       continue;
     }
-    const text = source === "unsupported" ? buildTextBody(brep, shape) : null;
-    if (text) {
-      built = text;
-    } else if (shape.kind === "hinge" && !shape.cadBrep && !shapeHasShapeDeform(shape)) {
-      built = buildHingeBody(brep, shape);
-    } else if (source === "imported") {
-      built = await buildImportedBody(brep, shape);
-    } else if (source === "primitive") {
-      built = buildExactSolid(brep, shape);
-    } else if (source === "baked") {
-      built = buildBakedBody(brep, shape);
-    } else if (source === "profile") {
-      built = buildProfileBody(brep, shape);
-    } else if (source === "thread") {
-      built = buildThreadBody(brep, shape);
-    } else if (source === "spring") {
-      built = buildSpringBody(brep, shape);
-    } else if (source === "helicalGear") {
-      built = buildHelicalGearBody(brep, shape);
-    } else if (source === "gridfinity") {
-      built = buildGridfinityBody(brep, shape);
-    } else if (source === "hirth") {
-      built = buildHirthBody(brep, shape);
-    } else if (source === "enclosure") {
-      built = buildEnclosureBody(brep, shape);
+    const sourced = await buildSourcedBody(brep, shape, source);
+    if (sourced) {
+      built = sourced;
     } else if (shape.importedMesh && !shape.importedMesh.brepStep) {
       built = buildMeshMadeExact(brep, shape, budget);
     } else {
@@ -709,7 +760,7 @@ async function buildScope(brep: Brep, shapes: WorkplaneShape[], skipped: Skipped
       skipped.push(describe(shape, built.skip));
       continue;
     }
-    parts.push({ solid: built.solid, box: worldAabb(shape), name: shape.name, kind: shape.kind, color: shape.color });
+    parts.push({ solid: built.solid, box: builtAabb(built.solid, shape), name: shape.name, kind: shape.kind, color: shape.color });
   }
 
   return parts.map((part) => {
@@ -717,7 +768,7 @@ async function buildScope(brep: Brep, shapes: WorkplaneShape[], skipped: Skipped
     if (overlapping.length === 0) return part;
     const cut = brep.cutAll(part.solid, overlapping.map((hole) => hole.solid));
     if (cut.ok) return { ...part, solid: cut.value };
-    skipped.push({ name: part.name, kind: part.kind, reason: "hole subtraction failed; exported solid without holes", code: "failed" });
+    skipped.push(holeCutSkipped(part));
     return part;
   });
 }
