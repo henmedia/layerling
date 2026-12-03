@@ -6,6 +6,7 @@ import { normalizeGridfinityType } from "@/lib/gridfinityGeometry";
 import { composedShapeRotation, quaternionForShape } from "@/lib/geometryRotation";
 import { shapeBedFootprint } from "@/lib/printBed";
 import { groupedContentScale } from "@/lib/groupScale";
+import { canChangeSurfaceTexture, shapeUnderSurfaceTexture } from "@/lib/surfaceTextureShape";
 import { resizedShapeSize, shapeDepth, shapeWidth, shellRebuildEntry } from "@/lib/workplaneShapes";
 import type { WorkplaneShape } from "@/types/layerling";
 
@@ -81,6 +82,15 @@ export function lidToChange(shapes: readonly WorkplaneShape[], body: WorkplaneSh
   const lid = body.hole ? undefined : lidOnTop(shapes, body);
   const bare = lid ? (body.groupedShapes?.length ? (lidsAllOnTop(shapes, body) ? lidGroupBody(body, isBox) : null) : body) : null;
   return lid && bare ? { lid, bare } : null;
+}
+
+/**
+ * The body a lid is made for or changed on: a textured body whose texture can be changed is taken as the body under the
+ * texture, under its own id (Discussion #2281), so its lid is found and its hinge's knuckles are not taken for a wall.
+ */
+export function lidBodyUnderTexture(body: WorkplaneShape): WorkplaneShape {
+  const under = body.surfaceTexture && canChangeSurfaceTexture(body) ? shapeUnderSurfaceTexture(body) : null;
+  return under ? { ...under, id: body.id } : body;
 }
 
 /** Whether `body` has a lid on an end that is not up now, and none on the end that is: the Lid tool makes a second lid, for this end. */

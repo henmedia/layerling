@@ -40,7 +40,7 @@ import { limitedText } from "@/lib/textLength";
 import { NAME_TAG_LAYERS, NAME_TAG_LETTER_SIZE, textKerningPatch, textLetterSize, textLetterSizePatch, textShrinkPatch, textSpacingPatch } from "@/lib/nameTag";
 import { DEFAULT_ICON_TAG_WIDTH, ICON_TAG_LAYERS, iconLayersReach, iconTagFinishedWidth, iconWidthInFinished, MAX_ICON_TAG_WIDTH, MIN_ICON_TAG_WIDTH, isIconLayerBody, layersOnlyRecolored, normalizeIconTagCount } from "@/lib/iconTag";
 import { automaticFlexiJoints, automaticFoldJoints, DEFAULT_FLEXI_FOLD, FLEXI_DEFAULTS, normalizeFlexiOptions, type FlexiOptions } from "@/lib/flexiJoints";
-import { isLidBox, lidBodyUp, lidGroupBody, lidLatchOnBox, lidGroupBodyResized, lidGroupStretched, lidOnOtherEndOnly, lidOnTop, lidPartsTurned, lidPlaceAgain, lidSetMoved, lidSetToPlateMiddle, lidsAllOnTop, lidToChange, lidTurnedWithHinge, lidTurnsWithHinge } from "@/lib/lidGroup";
+import { isLidBox, lidBodyUp, lidGroupBody, lidLatchOnBox, lidGroupBodyResized, lidGroupStretched, lidOnOtherEndOnly, lidOnTop, lidPartsTurned, lidPlaceAgain, lidSetMoved, lidSetToPlateMiddle, lidsAllOnTop, lidBodyUnderTexture, lidToChange, lidTurnedWithHinge, lidTurnsWithHinge } from "@/lib/lidGroup";
 import { shellInsertForShapes, shellInsertLaid } from "@/lib/shellInsertShapes";
 import { SHELL_INSERT_LID_ROOM, SHELL_INSERT_ROOF_ROOM } from "@/lib/shellInsert";
 import { LID_DEFAULTS, groupedWithMagnets, lidTargetsWithoutCorners, lidHingedBefore, lidPanelAsk, lidPreviewParts, type LidPreviewPart, lidLabelHoles, lidLabelsFit, lidLabelsMoved, lidDefaults, lidNeckFit, lidNeckFitPatch, lidStandardThread, magnetPocketDepth, normalizeLidOptions, type LidOptions, type LidThreadStandard } from "@/lib/lidTool";
@@ -10283,20 +10283,33 @@ export function LayerlingEditor({
    * first and follow the body as well. A body that a lid's parts were grouped with is taken as the box inside it.
    * The lid that is changed is the one on the end that is up: a body turned over since its lid was made gets a second
    * lid, on its other end (Discussion #2052).
+   * A textured box (Discussion #2281) has its lid changed on the body under the texture, and the texture is laid on the
+   * changed box again with the same settings, so neither the lid and hinge nor the texture have to be made anew by hand.
    */
   const changeLid = useCallback(async (given: Partial<Record<keyof LidOptions, unknown>>, targets: readonly WorkplaneShape[]) => {
     const body = targets.length === 1 && !targets[0].hole ? targets[0] : null;
-    const change = body ? lidToChange(shapesRef.current, body) : null;
+    const plain = body ? lidBodyUnderTexture(body) : null;
+    const change = plain ? lidToChange(shapesRef.current, plain) : null;
     if (!body || !change) return makeLid(given, targets);
     const { lid: old, bare } = change;
     const sourceFingerprint = projectShapesFingerprint(shapesRef.current);
     const next = await withPartsRemade(shapesRef.current.map((shape) => shape.id === body.id ? bare : shape), bare, { change: { lidId: old.id, options: normalizeLidOptions(given, lidDefaults(getPrinterPlay())) } });
     if (!next.last) return { ok: false as const, message: next.failed ?? t("lid.error.changed") };
+    let shapes = next.shapes;
+    if (plain !== body) {
+      const remade = shapes.find((shape) => shape.id === body.id);
+      const textured = remade ? await surfaceTexturedAgain(remade, body) : null;
+      if (!textured) {
+        setNotice(t("lid.error.textureAgain"));
+        return { ok: false as const, message: t("lid.error.textureAgain") };
+      }
+      shapes = shapes.map((shape) => shape.id === body.id ? textured : shape);
+    }
     if (projectShapesFingerprint(shapesRef.current) !== sourceFingerprint) {
       setNotice(t("lid.error.changed"));
       return { ok: false as const, message: t("lid.error.changed") };
     }
-    commitShapes(next.shapes, old.id, next.insert === "remade" ? `${next.last.message} ${t("status.insertRemade")}` : next.last.message);
+    commitShapes(shapes, old.id, next.insert === "remade" ? `${next.last.message} ${t("status.insertRemade")}` : next.last.message);
     const made = next.last.result;
     if (!made.ok) return made;
     if (!("bodyId" in made)) return { ...made, id: old.id, changed: true as const };
@@ -10399,6 +10412,12 @@ export function LayerlingEditor({
         try {
           const targets = shapesRef.current.filter((shape) => targetIds.includes(shape.id) && !isNonSolidShape(shape));
           if (!targets.some((shape) => !shape.hole)) return done(null, t("lid.error.needsBody"));
+          // A body that has a lid already is shown with that lid changed, as Make lid changes it (changeLid): its box
+          // without the earlier lid's hinge and parts, and under its texture (Discussion #2281). Only a hinge whose lid
+          // is gone stands in the way.
+          const plain = targets.length === 1 && !targets[0].hole ? lidBodyUnderTexture(targets[0]) : null;
+          const change = plain ? lidToChange(shapesRef.current, plain) : null;
+          if (change) targets.splice(0, 1, change.bare);
           if (targets.some(lidHingedBefore)) return done(null, t("lid.error.hingeAlready"));
           // Worked out as Make lid works it out: the same settings, the same body without an earlier lid's corners, a
           // box with a loose insert taken with its dividers fixed.
@@ -11237,16 +11256,7 @@ export function LayerlingEditor({
       void (async () => {
         const rebuilt = await rehollowedShape(under, stale);
         if (!rebuilt) throw new Error("not rebuilt");
-        const layers = stale.surfaceTextureLayers ?? [];
-        const outcomes: Awaited<ReturnType<typeof textureSurfaceOffThread>>[] = [];
-        let positions: Float64Array = surfaceTextureInput(rebuilt);
-        for (const layer of surfaceTextureLayersToMake(settings, layers)) {
-          const made = await textureSurfaceOffThread(positions, layer);
-          outcomes.push(made);
-          positions = made.positions;
-        }
-        const outcome = mergedSurfaceTextureOutcome(outcomes);
-        const textured = surfaceTextureResultShape(rebuilt, stale, outcome, settings, [...layers], `${displayShapeName(rebuilt)} – ${t("surfaceTexture.patternPart")}`);
+        const textured = await surfaceTexturedAgain(rebuilt, stale);
         if (!textured) throw new Error("no texture");
         if (replaceRebuiltShape(stale.id, fingerprint, textured)) setNotice(t("status.shellRebuilt", { size: Number((shellRebuildEntry(rebuilt)?.feature.amount ?? 0).toFixed(2)) }));
       })()
@@ -25135,4 +25145,20 @@ export function LayerlingEditor({
       </pre>
     </div>
   );
+}
+
+
+/** `rebuilt` with the texture `stale` carries laid on it again, the same settings and layers; null where none comes out. */
+async function surfaceTexturedAgain(rebuilt: WorkplaneShape, stale: WorkplaneShape): Promise<WorkplaneShape | null> {
+  const settings = stale.surfaceTexture;
+  if (!settings) return rebuilt;
+  const layers = stale.surfaceTextureLayers ?? [];
+  const outcomes: Awaited<ReturnType<typeof textureSurfaceOffThread>>[] = [];
+  let positions: Float64Array = surfaceTextureInput(rebuilt);
+  for (const layer of surfaceTextureLayersToMake(settings, layers)) {
+    const made = await textureSurfaceOffThread(positions, layer);
+    outcomes.push(made);
+    positions = made.positions;
+  }
+  return surfaceTextureResultShape(rebuilt, stale, mergedSurfaceTextureOutcome(outcomes), settings, [...layers], `${displayShapeName(rebuilt)} – ${t("surfaceTexture.patternPart")}`);
 }
