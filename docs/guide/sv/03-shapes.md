@@ -290,6 +290,7 @@ En slät rund vas är en exakt kropp, som en roterad skiss: en cirkel som {{ui:p
 - {{ui:prop.pattiesLayout}}: {{ui:patties.layout.straight}} eller {{ui:patties.layout.polar}}. I ringar behåller varje figur sin form och växer med sin ring, och bryggorna är lika breda vid kanten som i mitten.
 - {{ui:patties.pattern.pegboard}}: {{ui:patties.pegboardHint}}
 - {{ui:prop.pattiesTilt}}: {{ui:patties.tiltHint}}
+- {{ui:prop.pattiesShakeMove}}, {{ui:prop.pattiesShakeTurn}}, {{ui:prop.pattiesShakeSize}}: {{ui:patties.shakeHint}} En annan {{ui:prop.pattiesSeed}} skakar om dem på nytt; hålpanelen behåller sina mått så att krokarna passar.
 - {{ui:prop.pattiesChamfer}}: {{ui:patties.chamferHint}}
 
 Med {{ui:patties.pattern.motif}} upprepas en figur: ett hjärta, en droppe, en måne, ett kors, ett löv eller en tass – eller en egen. {{ui:inspector.pattiesMotifLoad}} hämtar den från en ritning (SVG) eller en bild (PNG, JPG) vars kontur ritas av. Hål i figuren fylls igen, så att inget faller ur en schablon. {{ui:prop.pattiesAlternate}}: {{ui:patties.alternateHint}}

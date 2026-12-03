@@ -290,6 +290,7 @@ summary: مكتبة الأشكال، الأبعاد بالأرقام وبالم�
 - {{ui:prop.pattiesLayout}}: {{ui:patties.layout.straight}} أو {{ui:patties.layout.polar}}. في الحلقات يحتفظ كل شكل بهيئته ويكبر مع حلقته، والجسور عند الحافة بعرضها عند المركز.
 - {{ui:patties.pattern.pegboard}}: {{ui:patties.pegboardHint}}
 - {{ui:prop.pattiesTilt}}: {{ui:patties.tiltHint}}
+- {{ui:prop.pattiesShakeMove}}, {{ui:prop.pattiesShakeTurn}}, {{ui:prop.pattiesShakeSize}}: {{ui:patties.shakeHint}} قيمة أخرى في {{ui:prop.pattiesSeed}} تبعثرها من جديد؛ أما لوح التعليق فيحتفظ بمقاساته لتناسبه خطافاته.
 - {{ui:prop.pattiesChamfer}}: {{ui:patties.chamferHint}}
 
 في نقش {{ui:patties.pattern.motif}} يتكرر شكل واحد: قلب أو قطرة أو هلال أو صليب أو ورقة أو كفّ حيوان، أو شكل خاص بك. {{ui:inspector.pattiesMotifLoad}} يأخذه من رسم (SVG) أو صورة (PNG أو JPG) يُتتبَّع محيطها. تُملأ الثقوب داخل الشكل حتى لا يسقط شيء من الاستنسل. {{ui:prop.pattiesAlternate}}: {{ui:patties.alternateHint}}

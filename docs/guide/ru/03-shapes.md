@@ -288,6 +288,7 @@ summary: Библиотека фигур, размеры числами и ма�
 - {{ui:prop.pattiesLayout}}: {{ui:patties.layout.straight}} или {{ui:patties.layout.polar}}. В кольцах каждая фигура сохраняет форму и растёт вместе со своим кольцом, а перемычки у края такой же ширины, как в середине.
 - {{ui:patties.pattern.pegboard}}: {{ui:patties.pegboardHint}}
 - {{ui:prop.pattiesTilt}}: {{ui:patties.tiltHint}}
+- {{ui:prop.pattiesShakeMove}}, {{ui:prop.pattiesShakeTurn}}, {{ui:prop.pattiesShakeSize}}: {{ui:patties.shakeHint}} Другая {{ui:prop.pattiesSeed}} встряхивает их заново; перфопанель сохраняет свои размеры, чтобы подходили её крючки.
 - {{ui:prop.pattiesChamfer}}: {{ui:patties.chamferHint}}
 
 В узоре {{ui:patties.pattern.motif}} повторяется одна фигура: сердце, капля, луна, крест, лист или лапа — или своя. {{ui:inspector.pattiesMotifLoad}} берёт её из рисунка (SVG) или изображения (PNG, JPG), контур которого обводится. Отверстия в фигуре заполняются, чтобы из трафарета ничего не выпало. {{ui:prop.pattiesAlternate}}: {{ui:patties.alternateHint}}

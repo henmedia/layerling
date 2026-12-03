@@ -291,6 +291,7 @@ Eine schlichte runde Vase ist ein exakter Körper, wie eine gedrehte Skizze: ein
 - {{ui:prop.pattiesLayout}}: {{ui:patties.layout.straight}} oder {{ui:patties.layout.polar}}. In Ringen behält jede Figur ihre Form und wächst mit ihrem Ring, und die Stege sind am Rand so breit wie in der Mitte.
 - {{ui:patties.pattern.pegboard}}: {{ui:patties.pegboardHint}}
 - {{ui:prop.pattiesTilt}}: {{ui:patties.tiltHint}}
+- {{ui:prop.pattiesShakeMove}}, {{ui:prop.pattiesShakeTurn}}, {{ui:prop.pattiesShakeSize}}: {{ui:patties.shakeHint}} Ein anderes {{ui:prop.pattiesSeed}} verrauscht sie neu; die Lochwand behält ihre Maße, damit ihre Haken passen.
 - {{ui:prop.pattiesChamfer}}: {{ui:patties.chamferHint}}
 
 Bei {{ui:patties.pattern.motif}} wird eine Figur wiederholt: Herz, Tropfen, Mond, Kreuz, Blatt oder Pfote – oder eine eigene. {{ui:inspector.pattiesMotifLoad}} holt sie aus einer Zeichnung (SVG) oder einem Bild (PNG, JPG), dessen Umriss nachgezeichnet wird. Löcher in der Figur werden gefüllt, damit aus einer Schablone nichts herausfällt. {{ui:prop.pattiesAlternate}}: {{ui:patties.alternateHint}}

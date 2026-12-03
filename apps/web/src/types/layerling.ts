@@ -2085,7 +2085,7 @@ export type PattiesSettings = {
    * tall a diamond is, how thick a herringbone bar is, how large the open middle of the rays is.
    */
   amount: number;
-  /** Cells: which of the endless random arrangements. */
+  /** Cells, and the shake of any pattern: which of the endless random arrangements. */
   seed: number;
   /** A solid border round the pattern in mm. */
   frame: number;
@@ -2118,6 +2118,16 @@ export type PattiesSettings = {
    * figures), up to a roof, so the plate prints standing on its front edge. 0 for none.
    */
   chamfer: number;
+  /**
+   * Shake (Discussion #1975): every figure is moved, turned and resized by its own chance, so the pattern looks less
+   * regular. shakeMove is how far a figure may wander, 0 to 100 percent of half its own size; shakeTurn how far it
+   * may turn either way, 0 to 180 degrees; shakeSize how much it may shrink or grow, 0 to 100 (100: half to one and
+   * a half times its size). The seed picks the chances. A figure that would come closer than the bar to another or
+   * to the edge shakes less, or stays where it was. 0 for none; the pegboard keeps its measures.
+   */
+  shakeMove: number;
+  shakeTurn: number;
+  shakeSize: number;
   /**
    * Motif "custom": the figure's outlines, each a closed line as x, y, x, y, ... inside a circle of radius 1 round
    * the origin, y up. Read from an SVG or traced from a picture (lib/pattiesMotif.ts); holes are left out.

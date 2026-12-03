@@ -290,6 +290,7 @@ A plain round vase is an exact body, like a revolved sketch: a circle as {{ui:pr
 - {{ui:prop.pattiesLayout}}: {{ui:patties.layout.straight}} or {{ui:patties.layout.polar}}. In rings every figure keeps its shape and grows with its ring, and the bars are as wide at the rim as at the middle.
 - {{ui:patties.pattern.pegboard}}: {{ui:patties.pegboardHint}}
 - {{ui:prop.pattiesTilt}}: {{ui:patties.tiltHint}}
+- {{ui:prop.pattiesShakeMove}}, {{ui:prop.pattiesShakeTurn}}, {{ui:prop.pattiesShakeSize}}: {{ui:patties.shakeHint}} Another {{ui:prop.pattiesSeed}} shakes them anew; the pegboard keeps its measures, so its hooks fit.
 - {{ui:prop.pattiesChamfer}}: {{ui:patties.chamferHint}}
 
 With {{ui:patties.pattern.motif}} one figure is repeated: a heart, a drop, a moon, a cross, a leaf or a paw - or one of your own. {{ui:inspector.pattiesMotifLoad}} takes it from a drawing (SVG) or a picture (PNG, JPG), whose outline is traced. Holes inside the figure are filled in, so nothing falls out of a stencil. {{ui:prop.pattiesAlternate}}: {{ui:patties.alternateHint}}

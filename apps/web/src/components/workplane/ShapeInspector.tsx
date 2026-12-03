@@ -250,6 +250,7 @@ import {
   PATTIES_MAX_FAN,
   PATTIES_MAX_FRAME,
   PATTIES_MAX_CHAMFER,
+  PATTIES_MAX_SHAKE_TURN,
   PATTIES_MAX_GAP,
   PATTIES_MAX_HUB,
   PATTIES_MAX_ROWS,
@@ -4511,8 +4512,17 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
         rows.push({ id: "pattiesFocusY", label: t(rings ? "prop.pattiesFocusRing" : "prop.pattiesFocusY"), value: settings.focusY, min: -100, max: 100, step: 1, onChange: (value) => set({ focusY: value }) });
       }
     }
-    if (uses("seed")) {
-      rows.push({ id: "pattiesSeed", label: t("prop.pattiesSeed"), value: settings.seed, min: 0, max: PATTIES_MAX_SEED, step: 1, hint: t("patties.seedHint"), onChange: (value) => set({ seed: value }) });
+    // Shake (Discussion #1975): every figure moved, turned and resized by its own chance.
+    const shaken = uses("shake") && (settings.shakeMove > 0 || settings.shakeTurn > 0 || settings.shakeSize > 0);
+    if (uses("shake")) {
+      rows.push(
+        { id: "pattiesShakeMove", label: t("prop.pattiesShakeMove"), value: settings.shakeMove, min: 0, max: 100, step: 1, hint: t("patties.shakeHint"), onChange: (value) => set({ shakeMove: clamp(value, 0, 100) }) },
+        { id: "pattiesShakeTurn", label: t("prop.pattiesShakeTurn"), value: settings.shakeTurn, min: 0, max: PATTIES_MAX_SHAKE_TURN, step: 1, onChange: (value) => set({ shakeTurn: clamp(value, 0, PATTIES_MAX_SHAKE_TURN) }) },
+        { id: "pattiesShakeSize", label: t("prop.pattiesShakeSize"), value: settings.shakeSize, min: 0, max: 100, step: 1, onChange: (value) => set({ shakeSize: clamp(value, 0, 100) }) },
+      );
+    }
+    if (uses("seed") || shaken) {
+      rows.push({ id: "pattiesSeed", label: t("prop.pattiesSeed"), value: settings.seed, min: 0, max: PATTIES_MAX_SEED, step: 1, hint: t(uses("seed") ? "patties.seedHint" : "patties.shakeSeedHint"), onChange: (value) => set({ seed: value }) });
     }
     if (rings) {
       rows.push({ id: "pattiesHub", label: t("prop.pattiesHub"), value: settings.hub, min: 0, max: PATTIES_MAX_HUB, step: 1, onChange: (value) => set({ hub: value }) });

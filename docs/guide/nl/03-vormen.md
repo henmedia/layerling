@@ -286,6 +286,7 @@ Een gladde ronde vaas is een exact lichaam, zoals een gedraaide schets: een cirk
 - {{ui:prop.pattiesLayout}}: {{ui:patties.layout.straight}} of {{ui:patties.layout.polar}}. In ringen houdt elke figuur zijn vorm en groeit hij mee met zijn ring, en de bruggen zijn aan de rand even breed als in het midden.
 - {{ui:patties.pattern.pegboard}}: {{ui:patties.pegboardHint}}
 - {{ui:prop.pattiesTilt}}: {{ui:patties.tiltHint}}
+- {{ui:prop.pattiesShakeMove}}, {{ui:prop.pattiesShakeTurn}}, {{ui:prop.pattiesShakeSize}}: {{ui:patties.shakeHint}} Een ander {{ui:prop.pattiesSeed}} schudt ze opnieuw door elkaar; het gaatjesbord houdt zijn maten, zodat de haken passen.
 - {{ui:prop.pattiesChamfer}}: {{ui:patties.chamferHint}}
 
 Bij {{ui:patties.pattern.motif}} wordt één figuur herhaald: een hart, een druppel, een maan, een kruis, een blad of een poot – of een eigen figuur. {{ui:inspector.pattiesMotifLoad}} haalt die uit een tekening (SVG) of een afbeelding (PNG, JPG), waarvan de omtrek wordt overgetrokken. Gaten in de figuur worden gevuld, zodat er niets uit een sjabloon valt. {{ui:prop.pattiesAlternate}}: {{ui:patties.alternateHint}}
