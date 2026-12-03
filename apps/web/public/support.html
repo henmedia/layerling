@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="robots" content="index, follow" />
     <title>Support layerling</title>
-    <meta name="description" content="layerling is a free open-source project. Three ways to chip in if it saves you time." />
+    <meta name="description" content="layerling is a free open-source project. Ways to chip in if it saves you time." />
     <link rel="icon" href="/assets/layerling/layerling-logo.svg" />
     <style>
       :root {
@@ -15,6 +15,8 @@
         --ground: #fbf8f0;
         --card: #ffffff;
         --edge: #ede4d4;
+        --chip-bg: #f6efe2;
+        --chip-ink: #5a4835;
         --accent: #ad6206;
         --accent-ink: #ffffff;
       }
@@ -63,9 +65,29 @@
         padding: 14px 16px; border: 1px solid var(--edge); border-radius: 8px;
       }
       .way strong { font-size: 16px; }
-      .way span { grid-column: 1; color: var(--muted); font-size: 13px; line-height: 1.5; }
+      .way .desc { grid-column: 1; color: var(--muted); font-size: 13px; line-height: 1.5; }
+      .methods {
+        grid-column: 1; display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+        margin-top: 6px;
+      }
+      .chip {
+        display: inline-flex; align-items: center; height: 24px; padding: 0 8px;
+        font-size: 12px; font-weight: 600; line-height: 1; white-space: nowrap;
+        color: var(--chip-ink); background: var(--chip-bg);
+        border: 1px solid var(--edge); border-radius: 5px;
+      }
+      .pay-mark {
+        display: inline-block; height: 24px; width: auto; vertical-align: middle; flex-shrink: 0;
+      }
+      .gpay-mark {
+        display: inline-flex; align-items: center; justify-content: center;
+        width: 46px; height: 24px; overflow: hidden; flex-shrink: 0;
+      }
+      .gpay-mark img {
+        width: 65.3px; height: 44.3px; max-width: none; display: block;
+      }
       .way .go {
-        grid-column: 2; grid-row: 1 / span 2; justify-self: end;
+        grid-column: 2; grid-row: 1 / span 3; justify-self: end;
         padding: 8px 16px; font-weight: 700; text-decoration: none; white-space: nowrap;
         color: var(--accent-ink); background: var(--accent); border-radius: 6px;
       }
@@ -89,6 +111,8 @@
           --ground: #1b140d;
           --card: #2d2217;
           --edge: #514130;
+          --chip-bg: #241b12;
+          --chip-ink: #d4c3b0;
           --accent: #f3a452;
           --accent-ink: #1b140d;
         }
@@ -114,10 +138,52 @@
         <p>layerling is free, needs no account and shows no intrusive ads. Everything runs in your browser, so there is no company behind it and no income from it.</p>
         <p>If it saved you an evening of fighting with a CAD program, or you simply like it, a small contribution helps to cover the server costs and the development of new features. Pick whatever suits you.</p>
         <ul class="ways">
-          <li class="way"><strong>PayPal or card</strong><span>Donation in euros, one-time or monthly. Any amount; paying by card works without a PayPal account.</span><a class="go" href="https://www.paypal.com/donate?business=TX5T9PET4XKWN&amp;item_name=layerling&amp;currency_code=EUR" rel="noopener">Donate</a></li>
-          <li class="way"><strong>PayPal to friends and family</strong><span>Send any amount with PayPal's &ldquo;Friends and family&rdquo; option to <b>paypal@layerling.com</b>. No fees are taken off, so all of it arrives; it needs a PayPal account.</span><a class="go" href="https://www.paypal.com/myaccount/transfer/homepage/pay" rel="noopener">Open PayPal</a></li>
-          <li class="way"><strong>Ko-fi</strong><span>Buy a coffee, one-time or monthly.</span><a class="go" href="https://ko-fi.com/henmedia" rel="noopener">Open Ko-fi</a></li>
-          <li class="way"><strong>GitHub Sponsors</strong><span>Support monthly or once through your GitHub account, where the source code lives.</span><a class="go" href="https://github.com/sponsors/henmedia" rel="noopener">Open Sponsors</a></li>
+          <li class="way">
+            <strong>PayPal or card</strong>
+            <span class="desc">Donation in euros, one-time or monthly. Any amount; paying by card works without a PayPal account.</span>
+            <div class="methods" aria-label="Payment methods">
+              <span class="chip">PayPal</span>
+              <span class="chip">SEPA / bank (via PayPal)</span>
+              <span class="chip">Visa / Mastercard / Amex</span>
+              <span class="chip">No account (card)</span>
+            </div>
+            <a class="go" href="https://www.paypal.com/donate?business=TX5T9PET4XKWN&amp;item_name=layerling&amp;currency_code=EUR" rel="noopener">Donate</a>
+          </li>
+          <li class="way">
+            <strong>PayPal to friends and family</strong>
+            <span class="desc">Send any amount with PayPal's &ldquo;Friends and family&rdquo; option to <b>paypal@layerling.com</b>. No fees are taken off, so all of it arrives; it needs a PayPal account.</span>
+            <div class="methods" aria-label="Payment methods">
+              <span class="chip">PayPal balance</span>
+              <span class="chip">Bank / SEPA</span>
+              <span class="chip">No fees</span>
+              <span class="chip">One-time</span>
+            </div>
+            <a class="go" href="https://www.paypal.com/myaccount/transfer/homepage/pay" rel="noopener">Open PayPal</a>
+          </li>
+          <li class="way">
+            <strong>Ko-fi</strong>
+            <span class="desc">Buy a coffee, one-time or monthly &ndash; no Ko-fi account needed. Apple Pay and Google Pay work for one-time tips.</span>
+            <div class="methods" aria-label="Payment methods">
+              <img class="pay-mark" src="/assets/support/apple-pay-mark.svg" alt="Apple Pay" width="38" height="24" />
+              <span class="gpay-mark"><img src="/assets/support/google-pay-mark.svg" alt="Google Pay" width="65" height="44" /></span>
+              <span class="chip">Visa / Mastercard / Amex</span>
+              <span class="chip">PayPal</span>
+              <span class="chip">No account needed</span>
+              <span class="chip">Link</span>
+              <span class="chip" title="Depending on country in EUR: iDEAL (NL), Bancontact (BE), Przelewy24 (PL)">iDEAL / Bancontact / P24</span>
+            </div>
+            <a class="go" href="https://ko-fi.com/henmedia" rel="noopener">Open Ko-fi</a>
+          </li>
+          <li class="way">
+            <strong>GitHub Sponsors</strong>
+            <span class="desc">Support monthly or once through your GitHub account, where the source code lives.</span>
+            <div class="methods" aria-label="Payment methods">
+              <span class="chip">Visa / Mastercard / Amex</span>
+              <span class="chip">Invoice (organizations)</span>
+              <span class="chip">GitHub account</span>
+            </div>
+            <a class="go" href="https://github.com/sponsors/henmedia" rel="noopener">Open Sponsors</a>
+          </li>
         </ul>
         <p class="small">No pressure: layerling stays free either way. Telling others about it or sharing a design you made with it helps just as much. Thank you!</p>
       </div>
@@ -127,10 +193,52 @@
         <p>layerling ist kostenlos, braucht kein Konto und zeigt keine aufdringliche Werbung. Alles läuft in deinem Browser; hinter dem Projekt steht keine Firma, und es bringt auch nichts ein.</p>
         <p>Wenn dir layerling einen Abend Kampf mit einem CAD-Programm erspart hat oder es dir einfach gefällt, hilft ein kleiner Beitrag, die Serverkosten und die Entwicklung neuer Funktionen zu finanzieren. Such dir den Weg aus, der dir passt.</p>
         <ul class="ways">
-          <li class="way"><strong>PayPal oder Kartenzahlung</strong><span>Spende in Euro, einmalig oder monatlich. Beliebiger Betrag; mit Kartenzahlung geht es auch ohne PayPal-Konto.</span><a class="go" href="https://www.paypal.com/donate?business=TX5T9PET4XKWN&amp;item_name=layerling&amp;currency_code=EUR" rel="noopener">Spenden</a></li>
-          <li class="way"><strong>PayPal an Freunde und Familie</strong><span>Sende einen beliebigen Betrag mit PayPals Option &bdquo;Freunde und Familie&ldquo; an <b>paypal@layerling.com</b>. Es werden keine Gebühren abgezogen, es kommt also alles an; dafür brauchst du ein PayPal-Konto.</span><a class="go" href="https://www.paypal.com/myaccount/transfer/homepage/pay" rel="noopener">PayPal öffnen</a></li>
-          <li class="way"><strong>Ko-fi</strong><span>Einen Kaffee ausgeben, einmalig oder monatlich.</span><a class="go" href="https://ko-fi.com/henmedia" rel="noopener">Ko-fi öffnen</a></li>
-          <li class="way"><strong>GitHub Sponsors</strong><span>Monatlich oder einmalig über dein GitHub-Konto, dort liegt auch der Quelltext.</span><a class="go" href="https://github.com/sponsors/henmedia" rel="noopener">Sponsors öffnen</a></li>
+          <li class="way">
+            <strong>PayPal oder Kartenzahlung</strong>
+            <span class="desc">Spende in Euro, einmalig oder monatlich. Beliebiger Betrag; mit Kartenzahlung geht es auch ohne PayPal-Konto.</span>
+            <div class="methods" aria-label="Zahlungsarten">
+              <span class="chip">PayPal</span>
+              <span class="chip">SEPA (über PayPal)</span>
+              <span class="chip">Visa / Mastercard / Amex</span>
+              <span class="chip">Ohne Konto (Karte)</span>
+            </div>
+            <a class="go" href="https://www.paypal.com/donate?business=TX5T9PET4XKWN&amp;item_name=layerling&amp;currency_code=EUR" rel="noopener">Spenden</a>
+          </li>
+          <li class="way">
+            <strong>PayPal an Freunde und Familie</strong>
+            <span class="desc">Sende einen beliebigen Betrag mit PayPals Option &bdquo;Freunde und Familie&ldquo; an <b>paypal@layerling.com</b>. Es werden keine Gebühren abgezogen, es kommt also alles an; dafür brauchst du ein PayPal-Konto.</span>
+            <div class="methods" aria-label="Zahlungsarten">
+              <span class="chip">PayPal-Guthaben</span>
+              <span class="chip">Bankkonto / SEPA</span>
+              <span class="chip">Ohne Gebühren</span>
+              <span class="chip">Einmalig</span>
+            </div>
+            <a class="go" href="https://www.paypal.com/myaccount/transfer/homepage/pay" rel="noopener">PayPal öffnen</a>
+          </li>
+          <li class="way">
+            <strong>Ko-fi</strong>
+            <span class="desc">Einen Kaffee ausgeben, einmalig oder monatlich &ndash; auch ohne Ko-fi-Konto. Apple Pay und Google Pay funktionieren für einmalige Beträge.</span>
+            <div class="methods" aria-label="Zahlungsarten">
+              <img class="pay-mark" src="/assets/support/apple-pay-mark.svg" alt="Apple Pay" width="38" height="24" />
+              <span class="gpay-mark"><img src="/assets/support/google-pay-mark.svg" alt="Google Pay" width="65" height="44" /></span>
+              <span class="chip">Visa / Mastercard / Amex</span>
+              <span class="chip">PayPal</span>
+              <span class="chip">Ohne Konto</span>
+              <span class="chip">Link</span>
+              <span class="chip" title="Je nach Land in EUR: iDEAL (NL), Bancontact (BE), Przelewy24 (PL)">iDEAL / Bancontact / P24</span>
+            </div>
+            <a class="go" href="https://ko-fi.com/henmedia" rel="noopener">Ko-fi öffnen</a>
+          </li>
+          <li class="way">
+            <strong>GitHub Sponsors</strong>
+            <span class="desc">Monatlich oder einmalig über dein GitHub-Konto, dort liegt auch der Quelltext.</span>
+            <div class="methods" aria-label="Zahlungsarten">
+              <span class="chip">Visa / Mastercard / Amex</span>
+              <span class="chip">Rechnung (Organisationen)</span>
+              <span class="chip">GitHub-Konto</span>
+            </div>
+            <a class="go" href="https://github.com/sponsors/henmedia" rel="noopener">Sponsors öffnen</a>
+          </li>
         </ul>
         <p class="small">Kein Druck: layerling bleibt in jedem Fall kostenlos. Genauso hilft es, wenn du davon erzählst oder ein damit gebautes Design zeigst. Danke!</p>
       </div>
