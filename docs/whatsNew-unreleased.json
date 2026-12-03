@@ -155,12 +155,12 @@
       "en": "Other"
     },
     "title": {
-      "de": "Sicherung auf iPhone und iPad, Version behalten, STEP und Druckprüfung",
-      "en": "Backup on iPhone and iPad, keep a version, STEP and print check"
+      "de": "Sicherung auf iPhone und iPad, Version behalten, Export und Druckprüfung",
+      "en": "Backup on iPhone and iPad, keep a version, export and print check"
     },
     "body": {
-      "de": "– Auf dem iPhone und dem iPad läuft die Sicherung über das Teilen-Menü, statt dass Safari fragt, ob die Datei geladen werden soll.\n– Eine leere Datei „no-update.txt“ im layerling-Ordner hält die laufende Version: Die Verknüpfung „Start layerling“ lädt dann beim Start keine neuere.\n– STEP: Sich berührende Körper einer einfachen Gruppe gehen als ein Körper hinaus, wie der Editor und die STL-Datei sie zeigen.\n– Die Druckprüfung schaltet „Überhänge zeigen“ beim Schließen wieder aus, wenn sie es selbst eingeschaltet hatte.",
-      "en": "– On an iPhone or iPad the backup goes through the share sheet instead of Safari asking whether to download the file.\n– An empty file named “no-update.txt” in the layerling folder keeps the running version: the “Start layerling” shortcut then fetches no newer one at start.\n– STEP: the touching bodies of a plain group go out as one body, as the editor and the STL show them.\n– The print check switches “Show overhangs” off again when it closes, if it had switched it on itself."
+      "de": "– Auf dem iPhone und dem iPad läuft die Sicherung über das Teilen-Menü, statt dass Safari fragt, ob die Datei geladen werden soll.\n– Eine leere Datei „no-update.txt“ im layerling-Ordner hält die laufende Version: Die Verknüpfung „Start layerling“ lädt dann beim Start keine neuere.\n– STEP: Sich berührende Körper einer einfachen Gruppe gehen als ein Körper hinaus, wie der Editor und die STL-Datei sie zeigen.\n– Die Druckprüfung schaltet „Überhänge zeigen“ beim Schließen wieder aus, wenn sie es selbst eingeschaltet hatte.\n– 3MF und OBJ: Kleine Linienstücke zwischen Farbeinlagen, etwa Wimpern in einem Buntglas-Bild, fallen nicht mehr als Splitter weg.",
+      "en": "– On an iPhone or iPad the backup goes through the share sheet instead of Safari asking whether to download the file.\n– An empty file named “no-update.txt” in the layerling folder keeps the running version: the “Start layerling” shortcut then fetches no newer one at start.\n– STEP: the touching bodies of a plain group go out as one body, as the editor and the STL show them.\n– The print check switches “Show overhangs” off again when it closes, if it had switched it on itself.\n– 3MF and OBJ: small bits of line between colour inlays, such as eyelashes in a stained-glass picture, are no longer left out as splinters."
     }
   },
   {

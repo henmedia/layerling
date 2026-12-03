@@ -34,6 +34,21 @@ export const SPLINTER_DRAWN_SHARE = 0.05;
  */
 export type DrawnMesh = MeshData & { workedOut?: boolean };
 
+/**
+ * A part of a drawn body that cuts laid bare (Issue #2375) is a slab: its top is the body's own skin, and it reaches
+ * from there straight down through all the body the cuts left, so it holds its top's area times its height. It may
+ * hold this share more or less and still be such a slab; a grain with a face on the skin holds a third of it or less.
+ */
+export const SPLINTER_SLAB_TOLERANCE = 0.25;
+/**
+ * A slab thinner than this, in millimetres, is the seam two cuts left between them, not a part. Measured as its top's
+ * area over half the length round it: about the width of a long bit of line, the radius of a round dot. The tip of an
+ * eyelash in #2375 came to 0.06.
+ */
+export const SPLINTER_SLAB_MIN_WIDTH = 0.05;
+/** How far a face may lie off the drawn skin, in millimetres, and still lie on it: a little more than the weld's step. */
+const SKIN_TOLERANCE = 0.003;
+
 const WELD = 1000;
 /** How far a piece may reach past the box of the drawn piece it is left of, in millimetres: the weld's own step. */
 const DRAWN_BOX_SLACK = 2 / WELD;
@@ -94,6 +109,106 @@ function boxWithin(inner: readonly number[], outer: readonly number[]) {
   return true;
 }
 
+type SkinTriangle = { min: number[]; max: number[]; a: readonly number[]; normal: number[]; e1: number[]; e2: number[]; d11: number; d12: number; d22: number; det: number };
+
+/** The triangles of the drawn meshes, with what it takes to ask whether a point lies on one of them. */
+function skinTriangles(drawn: readonly DrawnMesh[]): SkinTriangle[] {
+  const list: SkinTriangle[] = [];
+  for (const source of drawn) {
+    for (const [ia, ib, ic] of source.faces) {
+      const a = source.vertices[ia];
+      const b = source.vertices[ib];
+      const c = source.vertices[ic];
+      const e1 = [b[0] - a[0], b[1] - a[1], b[2] - a[2]];
+      const e2 = [c[0] - a[0], c[1] - a[1], c[2] - a[2]];
+      const n = [e1[1] * e2[2] - e1[2] * e2[1], e1[2] * e2[0] - e1[0] * e2[2], e1[0] * e2[1] - e1[1] * e2[0]];
+      const length = Math.hypot(n[0], n[1], n[2]);
+      if (length < 1e-12) continue;
+      const d11 = e1[0] * e1[0] + e1[1] * e1[1] + e1[2] * e1[2];
+      const d12 = e1[0] * e2[0] + e1[1] * e2[1] + e1[2] * e2[2];
+      const d22 = e2[0] * e2[0] + e2[1] * e2[1] + e2[2] * e2[2];
+      list.push({
+        min: [0, 1, 2].map((axis) => Math.min(a[axis], b[axis], c[axis]) - SKIN_TOLERANCE),
+        max: [0, 1, 2].map((axis) => Math.max(a[axis], b[axis], c[axis]) + SKIN_TOLERANCE),
+        a,
+        normal: n.map((value) => value / length),
+        e1,
+        e2,
+        d11,
+        d12,
+        d22,
+        det: d11 * d22 - d12 * d12,
+      });
+    }
+  }
+  return list;
+}
+
+/** Whether a point lies on a drawn triangle, within the tolerance, and the face it stands for faces the same line. */
+function onSkinTriangle(point: readonly number[], normal: readonly number[], skin: SkinTriangle) {
+  for (let axis = 0; axis < 3; axis += 1) if (point[axis] < skin.min[axis] || point[axis] > skin.max[axis]) return false;
+  if (Math.abs(normal[0] * skin.normal[0] + normal[1] * skin.normal[1] + normal[2] * skin.normal[2]) < 0.99) return false;
+  const p = [point[0] - skin.a[0], point[1] - skin.a[1], point[2] - skin.a[2]];
+  if (Math.abs(p[0] * skin.normal[0] + p[1] * skin.normal[1] + p[2] * skin.normal[2]) > SKIN_TOLERANCE) return false;
+  const p1 = p[0] * skin.e1[0] + p[1] * skin.e1[1] + p[2] * skin.e1[2];
+  const p2 = p[0] * skin.e2[0] + p[1] * skin.e2[1] + p[2] * skin.e2[2];
+  const u = (skin.d22 * p1 - skin.d12 * p2) / skin.det;
+  const v = (skin.d11 * p2 - skin.d12 * p1) / skin.det;
+  // Allowed past an edge by the tolerance, counted along the shorter of the two edges.
+  const slack = SKIN_TOLERANCE / Math.sqrt(Math.min(skin.d11, skin.d22));
+  return u >= -slack && v >= -slack && u + v <= 1 + slack;
+}
+
+/**
+ * Whether a piece is a slab the cuts laid bare of a drawn body: along one axis it has a flat face on the drawn skin, at
+ * one end of its box, and holds that face's area times its height there (SPLINTER_SLAB_TOLERANCE), and it is no seam
+ * (SPLINTER_SLAB_MIN_WIDTH).
+ */
+function isLaidBareSlab(mesh: MeshData, faces: readonly (readonly [number, number, number])[], bounds: readonly number[], signedVolume: number, skin: readonly SkinTriangle[]) {
+  const solid = Math.abs(signedVolume);
+  // A piece wound inside out holds a negative volume; its faces look inward then.
+  const outward = signedVolume < 0 ? -1 : 1;
+  const near = skin.filter((triangle) => {
+    for (let axis = 0; axis < 3; axis += 1) if (triangle.max[axis] < bounds[axis] || triangle.min[axis] > bounds[axis + 3]) return false;
+    return true;
+  });
+  if (near.length === 0) return false;
+  let total = 0;
+  // The area on the skin of the faces that look straight along each axis, the low end and the high end apart.
+  const cap = [0, 0, 0, 0, 0, 0];
+  for (const [ia, ib, ic] of faces) {
+    const a = mesh.vertices[ia];
+    const b = mesh.vertices[ib];
+    const c = mesh.vertices[ic];
+    const e1 = [b[0] - a[0], b[1] - a[1], b[2] - a[2]];
+    const e2 = [c[0] - a[0], c[1] - a[1], c[2] - a[2]];
+    const n = [e1[1] * e2[2] - e1[2] * e2[1], e1[2] * e2[0] - e1[0] * e2[2], e1[0] * e2[1] - e1[1] * e2[0]];
+    const doubled = Math.hypot(n[0], n[1], n[2]);
+    if (doubled < 1e-12) continue;
+    total += doubled / 2;
+    const normal = n.map((value) => (outward * value) / doubled);
+    const axis = normal.findIndex((value) => Math.abs(value) > 0.99);
+    if (axis < 0) continue;
+    const centre = [0, 1, 2].map((index) => (a[index] + b[index] + c[index]) / 3);
+    const end = normal[axis] > 0 ? 1 : 0;
+    // A cap lies at the end of the box it faces.
+    if (Math.abs(centre[axis] - bounds[axis + 3 * end]) > 2 * SKIN_TOLERANCE) continue;
+    if (near.some((triangle) => onSkinTriangle(centre, normal, triangle))) cap[axis + 3 * end] += doubled / 2;
+  }
+  for (let index = 0; index < 6; index += 1) {
+    const area = cap[index];
+    if (area <= 0) continue;
+    const axis = index % 3;
+    const height = bounds[axis + 3] - bounds[axis] - 2 * SKIN_TOLERANCE;
+    if (height <= 0 || Math.abs(area * height - solid) > solid * SPLINTER_SLAB_TOLERANCE) continue;
+    // Its width: its cap over half the length round it, that length being what its walls hold over its height.
+    const walls = total - 2 * area;
+    if (walls > 0 && (2 * area * height) / walls < SPLINTER_SLAB_MIN_WIDTH) continue;
+    return true;
+  }
+  return false;
+}
+
 /**
  * The mesh without its splinters, and how many pieces were left out. A piece counts as a splinter when it is closed
  * and tiny (under half a cubic millimetre), or has only a few triangles and is thin; a small cube or a pyramid
@@ -112,6 +227,14 @@ function boxWithin(inner: readonly number[], outer: readonly number[]) {
  * teeth and whisker dots of a cat's face, 41 pieces in one group, each with hundreds of triangles round its outline
  * and some with 0.02 mm3 in them, are pieces someone drew all the same (Issue #1781). In such a mesh (`workedOut`) a
  * piece of a handful of triangles is not taken for drawn: that is what a cut made earlier leaves behind (#352).
+ *
+ * A part the cuts laid bare is no splinter either (Issue #2375): the black plate of a stained-glass picture, the colour
+ * inlays cut into it and the whole sunk into a white base later in the list, came out as the black lines between the
+ * inlays, and thirteen small bits of line stood as islands of 0.03 to 0.46 mm3 - all left out, as none of them was the
+ * largest part left of the plate. Such a piece keeps the plate's own top and reaches from it straight down to the
+ * base: a slab of its top's area times its height. So a piece of more than a handful of triangles that is no thin
+ * shard stays when it is such a slab under the skin of a mesh it was drawn with and no seam (isLaidBareSlab). A grain
+ * a cut leaves is no slab, and a spike through another colour is a handful of triangles.
  */
 export function removeLooseSplinters(mesh: MeshData, drawn: readonly DrawnMesh[] = []): { mesh: MeshData; removed: number } {
   const faceCount = mesh.faces.length;
@@ -205,6 +328,22 @@ export function removeLooseSplinters(mesh: MeshData, drawn: readonly DrawnMesh[]
       }
       return all.filter((piece) => (count.get(piece.root) ?? 0) > SPLINTER_MAX_TRIANGLES);
     });
+    // The triangles of the pieces that may be a part the cuts laid bare: more than a handful, and not a thin shard.
+    const laidBare = new Map<number, [number, number, number][]>();
+    splinters.forEach((root) => {
+      const bounds = box.get(root)!;
+      const solid = Math.abs(volume.get(root) ?? 0);
+      if ((triangles.get(root) ?? 0) > SPLINTER_MAX_TRIANGLES && solid >= SPLINTER_NO_VOLUME && solid >= boxVolumeOf(bounds) * SPLINTER_THIN_SHARE) laidBare.set(root, []);
+    });
+    if (laidBare.size > 0) {
+      for (const face of mesh.faces) laidBare.get(find(corner[face[0]]))?.push(face);
+      const skin = skinTriangles(drawn);
+      laidBare.forEach((faces, root) => {
+        const bounds = box.get(root)!;
+        const reach = bounds.map((value, index) => value + (index < 3 ? -SKIN_TOLERANCE : SKIN_TOLERANCE));
+        if (isLaidBareSlab(mesh, faces, reach, volume.get(root) ?? 0, skin)) splinters.delete(root);
+      });
+    }
     [...splinters].forEach((root) => {
       const bounds = box.get(root)!;
       const solid = Math.abs(volume.get(root) ?? 0);
