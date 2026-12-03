@@ -97,6 +97,7 @@ export const GUIDE_SECTIONS = {
   loft: { chapter: "threads", de: "uebergang", en: "loft", nl: "loft", ru: "perekhod", cs: "propojeni-profilu", sl: "prehod", hu: "atmenet", es: "recubrimiento", sv: "loft" },
   vase: { chapter: "shapes", de: "eine-vase", en: "a-vase", nl: "een-vaas", fr: "un-vase", ru: "vaza", cs: "vaza", sl: "vaza", es: "un-jarron", sv: "en-vas" },
   patties: { chapter: "shapes", de: "patties-eine-musterplatte", en: "patties-a-pattern-plate", nl: "patties-een-patroonplaat", fr: "patties-une-plaque-a-motif", ru: "patties-plastina-s-uzorom", cs: "patties-deska-se-vzorem", sl: "patties-plosca-z-vzorcem", es: "patties-una-placa-con-patron", sv: "patties-en-moensterplatta" },
+  skadis: { chapter: "threads", de: "ikea-skadis", en: "ikea-skadis", nl: "ikea-skadis", ru: "ikea-skadis", cs: "ikea-skadis", sl: "ikea-skadis", hu: "ikea-skadis", es: "ikea-skadis", sv: "ikea-skadis" },
   gridfinity: { chapter: "threads", de: "gridfinity", en: "gridfinity", nl: "gridfinity", ru: "gridfinity", cs: "gridfinity", sl: "gridfinity", hu: "gridfinity", es: "gridfinity", sv: "gridfinity" },
   hinge: { chapter: "threads", de: "scharnier", en: "hinge", nl: "scharnier", ru: "petlya", cs: "pant", sl: "tecaj", hu: "zsaner", es: "bisagra", sv: "gangjaern" },
   flexi: { chapter: "threads", de: "flexi-gelenke", en: "flexi-joints", nl: "flexi-scharnieren", ru: "fleksi-sharniry", cs: "flexi-klouby", sl: "flexi-zgibi", hu: "flexi-csuklok", es: "articulaciones-flexi", fr: "articulations-flexi", sv: "flexileder" },
@@ -257,6 +258,8 @@ export function guideSectionForShape(shape: GuideShape): GuideSection {
       return "holePattern";
     case "gridfinity":
       return "gridfinity";
+    case "skadis":
+      return "skadis";
     case "hinge":
       return "hinge";
     case "knurl":

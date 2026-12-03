@@ -67,6 +67,8 @@ describe("shape catalog", () => {
   it("puts Gridfinity right after the spring", () => {
     const kinds = toolbarShapeAssets.map((asset) => asset.kind);
     expect(kinds.indexOf("gridfinity")).toBe(kinds.indexOf("spring") + 1);
+    // The Skådis hook (Discussion #1427), the other storage system, follows it.
+    expect(kinds.indexOf("skadis")).toBe(kinds.indexOf("gridfinity") + 1);
   });
 
   it("exposes the Hirth joint, GT2 pulley, knurl, hinge, dovetail and the enclosure parts between gear and the decorative shapes in the toolbar catalog", () => {
