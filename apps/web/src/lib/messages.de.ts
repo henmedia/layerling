@@ -4068,7 +4068,7 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "thread.startsLeadHint": "Jeder Gang steigt {lead} mm je Umdrehung ({starts} × {pitch} mm).",
   "thread.axialClearanceHint": "Zusätzliches Spiel längs des Gewindes in mm, zusätzlich zum Spiel: Jeder Zahn der Mutter wird um diesen Wert dünner, der Durchmesser bleibt. Für ein leichtgängiges Gewinde, das seitlich nicht wackelt: das Spiel bei etwa 0,2 bis 0,3 lassen und hier 0,2 einstellen. Bei 0 kommt das Spiel nur vom Spiel im Durchmesser, das die Flanken nur etwa halb so weit öffnet.",
   "thread.clearanceHint": "Das zusätzliche Spiel über den ganzen Durchmesser. Ein gedrucktes Gewinde braucht mehr, als man denkt: Der Spalt zwischen den Flanken ist nur etwa halb so groß. Um 0,3 ist eng, 0,4 üblich, 0,5 locker. Drucke zuerst ein Testpaar.",
-  "thread.boltClearanceHint": "Nur für einen Bolzen, der in eine Mutter oder ein Gewinde kommt, die du nicht hier gemacht hast, etwa eine Metallmutter: Der Bolzen wird um diesen Wert dünner (0,3 bis 0,4 mm), damit Luft bleibt. Druckst du Bolzen und Mutter hier, lass es auf 0 und gib der Mutter das Spiel, in ihrem eigenen Spielfeld.",
+  "thread.boltClearanceHint": "Nur für einen Bolzen, der in ein fremdes Gewinde oder eine Mutter (etwa aus Metall) kommt: Der Bolzen wird um diesen Wert dünner (0,3 bis 0,4 mm), damit Luft bleibt. Druckst du Bolzen und Mutter hier, lass 0 stehen und gib der Mutter das Spiel in ihrem eigenen Feld „Spiel (XY)“.",
   "prop.threadChamferTop": "Fase oben",
   "prop.threadChamferBottom": "Fase unten",
   "prop.clearance": "Spiel (XY)",

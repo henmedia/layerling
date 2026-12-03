@@ -4149,7 +4149,7 @@ export const MESSAGES_ES: Partial<Record<MessageKey, string>> = {
   "prop.threadChamferBottom": "Chaflán inferior",
   "thread.axialClearanceHint": "Juego adicional a lo largo de la rosca, en mm, además de la holgura: cada diente de la tuerca se adelgaza en esta medida, sin que cambie el diámetro. Para una rosca que gire suelta sin bailar de lado, deja la holgura entre 0,2 y 0,3 y pon aquí 0,2. Con 0, el juego sale solo de la holgura, que abre los flancos más o menos la mitad.",
   "thread.clearanceHint": "El espacio adicional en todo el diámetro. Una rosca impresa necesita más de lo que parece: la separación entre los flancos es solo la mitad, más o menos. Con unos 0,3 queda ajustada; con 0,4, normal; con 0,5, holgada. Imprime antes una pareja de prueba.",
-  "thread.boltClearanceHint": "Solo para un perno que entra en una tuerca o rosca que no hiciste aquí, por ejemplo una tuerca metálica: el perno se hace así de delgado (0,3 a 0,4 mm) para dejar holgura. Si imprimes aquí el perno y su tuerca, déjalo en 0 y da la holgura a la tuerca, en su propio campo de holgura.",
+  "thread.boltClearanceHint": "Solo para un perno que entra en una tuerca o rosca que no hiciste aquí, por ejemplo una tuerca metálica: el perno se adelgaza en esta medida (0,3 a 0,4 mm) para dejar holgura. Si imprimes aquí el perno y su tuerca, déjalo en 0 y da la holgura a la tuerca, en su propio campo de holgura.",
   "prop.boltClearance": "Holgura para varillas y tornillos",
   "prop.axialClearance": "Juego axial (Z)",
   "prop.headHeight": "Altura de la cabeza",

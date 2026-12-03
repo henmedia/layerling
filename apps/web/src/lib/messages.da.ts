@@ -4469,7 +4469,7 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "prop.threadChamferBottom": "Fas, bund-ende",
   "thread.axialClearanceHint": "Ekstra spil langs gevindet, i mm, oven i frirummet: hver tand på møtrikken gøres så meget tyndere mens diameteren bevares. For et løstløbende gevind der ikke rasler sideværts: hold frirummet omkring 0,2 til 0,3 og sæt 0,2 her. Ved 0 kommer spillet kun fra frirummet, som åbner flankerne kun omkring halvt så meget.",
   "thread.clearanceHint": "Det ekstra rum hen over diameteren. Et printet gevind har brug for mere end man skulle tro: mellemrummet mellem flankerne er kun omkring halvdelen af det. Omkring 0,3 er stramt, 0,4 almindeligt, 0,5 løst. Print et testpar først.",
-  "thread.boltClearanceHint": "Kun til en bolt, der skal i en møtrik eller et gevind, du ikke har lavet her, for eksempel en metalmøtrik: bolten bliver så meget tyndere (0,3 til 0,4 mm) for at give plads. Printer du bolt og møtrik her, så lad det stå på 0 og giv møtrikken spillet, i dens eget spillefelt.",
+  "thread.boltClearanceHint": "Kun til en bolt, der skal i en møtrik eller et gevind, du ikke har lavet her, for eksempel en metalmøtrik: bolten bliver så meget tyndere (0,3 til 0,4 mm) for at give plads. Printer du bolt og møtrik her, så lad det stå på 0 og giv møtrikken frirummet i dens eget felt Frirum (XY).",
   "prop.boltClearance": "Frirum for stænger og skruer",
   "prop.axialClearance": "Spil langs aksen (Z)",
   "prop.headHeight": "Hovedhøjde",

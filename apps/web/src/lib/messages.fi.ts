@@ -4053,7 +4053,7 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "prop.threadChamferBottom": "Viiste, alapää",
   "thread.axialClearanceHint": "Lisävälys kierteen pituussuunnassa millimetreinä normaalin väljyyden lisäksi: mutterin jokainen hammas ohenee tämän verran halkaisijan pysyessä samana. Jos haluat helposti kiertyvän kierteen, joka ei lonksu sivusuunnassa: pidä väljyys noin 0,2–0,3 mm:ssä ja aseta tähän 0,2. Arvolla 0 välys tulee pelkästä XY-väljyydestä, joka avaa kylkiä vain noin puolet tästä.",
   "thread.clearanceHint": "Lisätila koko halkaisijan mitassa. Tulostettu kierre tarvitsee enemmän välystä kuin luulisi: kylkien välinen rako on tästä vain noin puolet. Noin 0,3 on tiukka, 0,4 tavallinen ja 0,5 väljä. Tulosta ensin koepari.",
-  "thread.boltClearanceHint": "Vain pultille, joka menee mutteriin tai kierteeseen, jota et tehnyt täällä, esimerkiksi metallimutteriin: pultti tulee näin paljon ohuemmaksi (0,3–0,4 mm), jotta väliä jää. Jos tulostat pultin ja mutterin täällä, jätä arvoksi 0 ja anna väli mutterille sen omassa välikentässä.",
+  "thread.boltClearanceHint": "Vain pultille, joka menee mutteriin tai kierteeseen, jota et tehnyt täällä, esimerkiksi metallimutteriin: pultti tulee näin paljon ohuemmaksi (0,3–0,4 mm), jotta väliä jää. Jos tulostat pultin ja mutterin täällä, jätä arvoksi 0 ja anna väljyys mutterille sen omassa kentässä Väljyys (XY).",
   "prop.boltClearance": "Kierretankojen ja ruuvien väljyys",
   "prop.axialClearance": "Välys akselin suunnassa (Z)",
   "prop.headHeight": "Kannan korkeus",
