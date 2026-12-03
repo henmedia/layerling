@@ -6,7 +6,7 @@ import { toolbarShapeAssets } from "@/lib/shapeCatalog";
 import { MCP_SHAPE_SETTING_KEYS } from "@/lib/mcpShapeSettings";
 import { THREAD_SIZES } from "@/lib/threadGeometry";
 import { THREAD_PROFILES } from "@/lib/threadProfiles";
-import { LID_DEFAULTS, LID_THREAD_STANDARDS, LID_TYPES, lidNeckDiameter } from "@/lib/lidTool";
+import { HINGE_PIN_GRIP, LID_DEFAULTS, LID_THREAD_STANDARDS, LID_TYPES, hingePinGrip, lidNeckDiameter } from "@/lib/lidTool";
 
 /*
  * Die Formenliste steht an zwei Stellen: im Katalog, aus dem das Formenmenü und
@@ -181,6 +181,16 @@ describe("the lid tool the MCP bridge offers", () => {
     expect(Object.keys(LID_DEFAULTS).filter((key) => !(key in properties))).toEqual([]);
     expect(properties.tether).toMatchObject({ type: "boolean" });
     expect(properties.flushBase).toMatchObject({ type: "boolean" });
+  });
+
+  it("says how much room a filament pin has in the body's holes, and how to give it more (Discussion #2186)", () => {
+    const description = (toolByName("layerling_make_lid").inputSchema.properties as Record<string, { description?: string }>).hingePinPlay.description ?? "";
+    // The body's holes follow the play (half of it, at least HINGE_PIN_GRIP), so a client that finds the filament too
+    // tight there has to know that raising the play is the way to open them.
+    expect(description).toContain(`half of this play per side, at least ${HINGE_PIN_GRIP.toString()} mm`);
+    const wider = (play: number) => Math.round(200 * (hingePinGrip({ hingePinPlay: play }) - hingePinGrip({ hingePinPlay: LID_DEFAULTS.hingePinPlay }))) / 100;
+    expect(description).toContain(`0.3 makes them ${wider(0.3).toString()} mm wider across than the default, 0.4 makes them ${wider(0.4).toString()} mm wider`);
+    expect(description).toContain(`Default ${LID_DEFAULTS.hingePinPlay.toString()}`);
   });
 
   it("can fit the body to a standard's neck first, as the panel's button does (issue #1482)", () => {
