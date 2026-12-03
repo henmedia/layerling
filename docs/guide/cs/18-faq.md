@@ -146,7 +146,7 @@ Více: [Antigravity](chapter:ai-with-mcp#antigravity)
 
 ### Jak se aktualizuje moje vlastní kopie?
 
-Když ji spouštíte zástupcem „Start layerling“, při každém spuštění si stáhne nejnovější verzi, včetně MCP serveru. Pokud byla spuštěna jinak, například AI příkazem `npm run dev`, zůstane, jak je: spouštějte ji od té doby zástupcem, nebo požádejte AI, aby layerling aktualizovala (`git pull` a `npm install`) a znovu spustila. Potom restartujte i AI klienta, aby viděl nové nástroje. Dokud layerling běží, zástupce ho jen znovu otevře: nejdřív zavřete okno „layerling server“. Okno, které zástupce otevře, řekne, zda aktualizoval, nebo proč aktualizaci přeskočil, třeba protože se ve složce změnily soubory. Soubor zip z poznámek k vydání nepotřebujete.
+Když ji spouštíte zástupcem „Start layerling“, při každém spuštění si stáhne nejnovější verzi, včetně MCP serveru. Pokud byla spuštěna jinak, například AI příkazem `npm run dev`, zůstane, jak je: spouštějte ji od té doby zástupcem, nebo požádejte AI, aby layerling aktualizovala (`git pull` a `npm install`) a znovu spustila. Potom restartujte i AI klienta, aby viděl nové nástroje. Dokud layerling běží, zástupce ho jen znovu otevře: nejdřív zavřete okno „layerling server“. Okno, které zástupce otevře, řekne, zda aktualizoval, nebo proč aktualizaci přeskočil, třeba protože se ve složce změnily soubory. Chcete-li verzi ponechat a neaktualizovat, vytvořte ve složce layerling prázdný soubor s názvem no-update.txt; smažte ho a aktualizace se vrátí. Soubor zip z poznámek k vydání nepotřebujete.
 
 Více: [Nastavení](chapter:ai-with-mcp#nastaveni)
 

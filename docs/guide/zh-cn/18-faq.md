@@ -146,7 +146,7 @@ AI 与编辑器之间的桥接只存在于运行在你自己电脑上的 layerli
 
 ### 我自己的副本怎么更新？
 
-如果你用快捷方式“Start layerling”启动它，它每次启动时都会先获取最新版本，MCP 服务器也一并更新。如果它是以别的方式启动的，例如由 AI 用 `npm run dev` 启动，它就保持原样：以后改用快捷方式启动，或者请 AI 更新 layerling（`git pull` 和 `npm install`）并重新启动。之后也请重启 AI 客户端，让它看到新工具。 如果 layerling 仍在运行，快捷方式只会再次打开它：请先关闭“layerling server”窗口。快捷方式打开的窗口会说明是否已更新，或为何跳过了更新，例如因为文件夹中的文件被改动过。你不需要发布说明里的 zip 文件。
+如果你用快捷方式“Start layerling”启动它，它每次启动时都会先获取最新版本，MCP 服务器也一并更新。如果它是以别的方式启动的，例如由 AI 用 `npm run dev` 启动，它就保持原样：以后改用快捷方式启动，或者请 AI 更新 layerling（`git pull` 和 `npm install`）并重新启动。之后也请重启 AI 客户端，让它看到新工具。 如果 layerling 仍在运行，快捷方式只会再次打开它：请先关闭“layerling server”窗口。快捷方式打开的窗口会说明是否已更新，或为何跳过了更新，例如因为文件夹中的文件被改动过。如果想保持当前版本、不再更新，请在 layerling 文件夹中新建一个名为 no-update.txt 的空文件；删除它即可恢复更新。 你不需要发布说明里的 zip 文件。
 
 更多：[设置](chapter:ai-with-mcp#setting-up)
 
