@@ -20,6 +20,19 @@ export const REVOLVE_REFERENCE_WORKPLANE: PlacementWorkplane = {
   xAxis: { x: 1, y: 0, z: 0 },
   zAxis: { x: 0, y: -1, z: 0 },
 };
+
+/**
+ * The front reference plane for an upright revolve sketch, centred on the body's axis in x/z while keeping the ground
+ * at y = 0 (Discussion #2344): when a revolved body has been moved (for instance after combining designs), the other
+ * bodies are projected relative to its axis instead of the world origin.
+ */
+export function revolveReferenceWorkplaneFor(axis?: { x: number; z: number } | null): PlacementWorkplane {
+  if (!axis || (Math.abs(axis.x) < 1e-9 && Math.abs(axis.z) < 1e-9)) return REVOLVE_REFERENCE_WORKPLANE;
+  return {
+    ...REVOLVE_REFERENCE_WORKPLANE,
+    origin: { x: axis.x, y: 0, z: axis.z },
+  };
+}
 /**
  * Whether a revolved body stands with its axis upright (#525). Such a body was drawn on a horizontal plane, and when its
  * sketch is opened again to edit it, the other bodies are shown from the front like while drawing it. The workplane the

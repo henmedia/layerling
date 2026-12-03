@@ -236,7 +236,7 @@ import { relateSketchLine, type SketchLineRelation } from "@/lib/sketchLineRelat
 import { copySketchSelection, freeSketchPasteOffset, pasteSketchClipboard, type SketchClipboard } from "@/lib/sketchClipboard";
 import { sketchSelectedPointIds, sketchSelectionCount, toggleSketchSelection } from "@/lib/sketchSelection";
 import { applySketchCorners } from "@/lib/sketchFilletChamfer";
-import { revolveAxisShift } from "@/lib/revolveAxis";
+import { revolveAxisShift, revolveAxisWorld } from "@/lib/revolveAxis";
 import { buildSketchRevolveMesh, DEFAULT_SKETCH_REVOLVE_SETTINGS, normalizeSketchRevolveSettings, type SketchRevolveMesh } from "@/lib/sketchRevolve";
 import { AppFooter } from "@/components/AppFooter";
 import { useFileAccept } from "@/lib/fileAccept";
@@ -276,7 +276,7 @@ import { findShapeInHistoryState } from "@/lib/historyRestore";
 import { noteAnchorFromWorld, notesAfterShapeChange, notesPinnedTo, notesPutBack } from "@/lib/noteAnchoring";
 import { noticeReportsLastChange, showsNotice } from "@/lib/noticeTiming";
 import { referencePointsForBox, unionReferenceBoxes, type ReferencePointSpot, type ReferencePosition } from "@/lib/referencePoints";
-import { normalizePlacementWorkplane, placementPatchForNewShape, restingPatchWithOwnTurn, placementWorkplaneCoordinates, placementWorkplaneFingerprint, placementWorkplaneHeight, placementWorkplaneFromSurface, placementWorkplaneIsBase, placementWorkplanePlateShift, placementWorkplanePoint, horizontalPlacementWorkplane, translationToWorkplaneOfPoints, type PlacementPoint, REVOLVE_REFERENCE_WORKPLANE, revolveBodyStandsUpright, type PlacementWorkplane } from "@/lib/placementWorkplane";
+import { normalizePlacementWorkplane, placementPatchForNewShape, restingPatchWithOwnTurn, placementWorkplaneCoordinates, placementWorkplaneFingerprint, placementWorkplaneHeight, placementWorkplaneFromSurface, placementWorkplaneIsBase, placementWorkplanePlateShift, placementWorkplanePoint, horizontalPlacementWorkplane, translationToWorkplaneOfPoints, type PlacementPoint, REVOLVE_REFERENCE_WORKPLANE, revolveBodyStandsUpright, revolveReferenceWorkplaneFor, type PlacementWorkplane } from "@/lib/placementWorkplane";
 import { localizedError } from "@/lib/userErrors";
 import { alignNaturalCenter, type AlignPoint } from "@/lib/alignCenter";
 import { cylinderToEllipsePatch } from "@/lib/cylinderToEllipse";
@@ -289,7 +289,7 @@ import type { RasterPart } from "@/lib/rasterTrace";
 import { DEFAULT_SKETCH_STROKE, normalizeSketchStroke, strokedSketchProfile } from "@/lib/sketchStroke";
 import { bottomCadModifierEdgeIds, horizontalCadModifierEdgeIds, topCadModifierEdgeIds, verticalCadModifierEdgeIds } from "@/lib/topEdges";
 import { tangentCadEdgeChain } from "@/lib/cadEdgeChain";
-import { sketchEditTurn, sketchEditTurnOnPlate, turnedSketchProfile, type SketchEditTurn } from "@/lib/sketchEditTurn";
+import { revolveEditVerticalTurn, sketchEditTurn, sketchEditTurnOnPlate, turnedSketchProfile, type SketchEditTurn } from "@/lib/sketchEditTurn";
 import { movedWithEditedOutline, placedLikeExisting, placeSketchShape, sketchBodyAnchor, sketchPoseOf, type SketchAnchor } from "@/lib/sketchPlacement";
 import { notesWithSketchNotes, sketchNoteFrame, sketchNotesFromBody } from "@/lib/sketchNotes";
 import { useSketchNotes } from "@/lib/useSketchNotes";
@@ -5035,6 +5035,11 @@ export function LayerlingEditor({
   const editedRevolveShape = sketchActive && sketchOperation === "revolve" && editingSketchShapeId ? shapes.find((shape) => shape.id === editingSketchShapeId) : undefined;
   const revolveSketchFront = sketchActive && sketchOperation === "revolve"
     && (placementWorkplaneIsBase(activeSketchWorkplane) || (editedRevolveShape ? revolveBodyStandsUpright(editedRevolveShape) : false));
+  // When editing an upright revolved body that was moved in x/z, project the surrounding bodies relative to its axis (#2344).
+  const revolveReferenceWorkplane = useMemo(
+    () => (revolveSketchFront && editedRevolveShape ? revolveReferenceWorkplaneFor(revolveAxisWorld(editedRevolveShape)) : REVOLVE_REFERENCE_WORKPLANE),
+    [editedRevolveShape, revolveSketchFront],
+  );
   // The sketch of a mirrored body opens as it was drawn; the bodies around it are shown mirrored to match (#896).
   const sketchMirrorAbout = useMemo((): SketchMirrorAbout | null => {
     const edited = sketchActive && !revolveSketchFront && editingSketchShapeId ? shapes.find((shape) => shape.id === editingSketchShapeId) : undefined;
@@ -5050,7 +5055,7 @@ export function LayerlingEditor({
     if (revolveSketchFront) {
       return shapes.map((shape) => shape.hidden || shape.id === editingSketchShapeId || isNonSolidShape(shape)
         ? shape
-        : sketchReferenceShapeOnWorkplane(shape, REVOLVE_REFERENCE_WORKPLANE));
+        : sketchReferenceShapeOnWorkplane(shape, revolveReferenceWorkplane));
     }
     // A sketch started on another build plate lies on the plate's own plane, moved to that plate's middle (#1660): the
     // bodies are shown as on the base plate, only moved by as much.
@@ -5069,7 +5074,7 @@ export function LayerlingEditor({
     return shapes.map((shape) => shape.hidden || shape.id === editingSketchShapeId || (onBase && !tilted(shape))
       ? onPlate(shape)
       : sketchReferenceShapeOnWorkplane(shape, activeSketchWorkplane, !onBase));
-  }, [activeSketchWorkplane, editingSketchShapeId, revolveSketchFront, shapes, sketchActive, sketchMirrorAbout, workspaceSettings]);
+  }, [activeSketchWorkplane, editingSketchShapeId, revolveReferenceWorkplane, revolveSketchFront, shapes, sketchActive, sketchMirrorAbout, workspaceSettings]);
   // A workplane inside a body cuts it: the sketch view shows the outline of the cut (a hollow body
   // gives a ring), where a workplane on a face shows that face. Per body, as an SVG path in the
   // workplane's own coordinates. A revolve sketch is a side view: a body opened again to edit it stands on a
@@ -5103,7 +5108,7 @@ export function LayerlingEditor({
       .map((shape) => {
         const mesh = meshForShape(shape);
         const vertices = mesh.vertices.map(([x, y, z]) => {
-          const local = placementWorkplaneCoordinates(revolveSketchFront ? REVOLVE_REFERENCE_WORKPLANE : activeSketchWorkplane, { x, y, z });
+          const local = placementWorkplaneCoordinates(revolveSketchFront ? revolveReferenceWorkplane : activeSketchWorkplane, { x, y, z });
           return {
             x: sketchMirrorAbout?.x !== undefined ? 2 * sketchMirrorAbout.x - local.x : local.x,
             h: local.y,
@@ -5113,7 +5118,7 @@ export function LayerlingEditor({
         return projectedEdgesPath(vertices, mesh.faces);
       })
       .join("");
-  }, [activeSketchWorkplane, editingSketchShapeId, revolveSketchFront, shapes, sketchActive, sketchMirrorAbout, sketchShowPartEdges]);
+  }, [activeSketchWorkplane, editingSketchShapeId, revolveReferenceWorkplane, revolveSketchFront, shapes, sketchActive, sketchMirrorAbout, sketchShowPartEdges]);
   const debugState = useMemo(
     () =>
       JSON.stringify({
@@ -6196,6 +6201,20 @@ export function LayerlingEditor({
         { x: normal.x, y: normal.y, z: normal.z },
         { x: xAxis.x, y: xAxis.y, z: xAxis.z },
       );
+      // Open an upright revolved body's sketch at its current elevation so it lines up with surrounding bodies (#2344).
+      if (revolveBodyStandsUpright(selectedShape) && !selectedShape.mirrorY) {
+        const runtime = selectedShape.sketchProfile.stroke ? loadedManifoldRuntime() : null;
+        let built = selectedShape.sketchProfile;
+        try {
+          if (runtime) built = revolveBuildProfile(runtime, selectedShape.sketchProfile);
+        } catch {
+          built = selectedShape.sketchProfile;
+        }
+        const bounds = sketchOutlineBounds(built);
+        const zs = selectedShape.sketchProfile.points.map((point) => point.z);
+        const maxZ = bounds ? bounds.maxZ : zs.length ? Math.max(...zs) : 0;
+        turn = revolveEditVerticalTurn(selectedShape.elevation ?? 0, maxZ);
+      }
     }
     beginSketch(operation, selectedShape.sketchProfile, selectedShape.id, selectedShape.sketchRevolve, editWorkplane, turn);
   }, [beginSketch, selectedShape, selectedShapes.length]);
@@ -7119,16 +7138,31 @@ export function LayerlingEditor({
           // The rebuilt body is centred on its outline again: keep its axis where it was.
           const base = existing.importedMesh;
           const runtime = await getManifoldRuntime();
+          const beforeBuilt = revolveBuildProfile(runtime, existing.sketchProfile);
+          const afterBuilt = revolveBuildProfile(runtime, drawnProfile);
           const shift = revolveAxisShift(
             existing,
-            { profile: revolveBuildProfile(runtime, existing.sketchProfile), settings: existing.sketchRevolve ?? {} },
-            { profile: revolveBuildProfile(runtime, drawnProfile), settings: sketchRevolveSettings },
+            { profile: beforeBuilt, settings: existing.sketchRevolve ?? {} },
+            { profile: afterBuilt, settings: sketchRevolveSettings },
             base ? existing.width / Math.max(0.001, base.baseWidth) : 1,
             base ? existing.depth / Math.max(0.001, base.baseDepth) : 1,
             1,
             1,
           );
-          resolved = canonicalizeShape({ ...resolved, x: resolved.x + shift.x, z: resolved.z + shift.z, elevation: (resolved.elevation ?? 0) + shift.y });
+          // Moving the bottom of an upright revolve sketch up or down moves its elevation by the same amount (#2344),
+          // so what the edit left alone stays where it stood.
+          let elevationShift = 0;
+          if (revolveBodyStandsUpright(existing) && !existing.mirrorY) {
+            const beforeBounds = sketchOutlineBounds(beforeBuilt);
+            const afterBounds = sketchOutlineBounds(afterBuilt);
+            if (beforeBounds && afterBounds) elevationShift = beforeBounds.maxZ - afterBounds.maxZ;
+          }
+          resolved = canonicalizeShape({
+            ...resolved,
+            x: resolved.x + shift.x,
+            z: resolved.z + shift.z,
+            elevation: (resolved.elevation ?? 0) + shift.y + elevationShift,
+          });
         }
       } else {
         setNotice(t("status.buildingSketch"), true);

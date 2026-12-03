@@ -18,6 +18,10 @@ code still carries it - so a lower number further down is older, not newer.
 
 - **Full circle: a closed ring (Discussion #2383, willi1955):** The new switch **Full circle (360°)** takes the diameter from the body's length and lets the two ends overlap by a ten-thousandth of it, so the solid kernel joins them into one closed ring. The smallest diameter typed by hand left a hairline slit: it was rounded to the shown accuracy, and even exactly the two ends only touched as faces back to back. MCP: `layerling_wrap_around_cylinder` takes `fullCircle`, then without a diameter. Guide chapter 3 in 23 languages.
 
+### Sketches
+
+- **Revolve sketch aligned with moved body (Discussion #2344, MartinShake):** Editing an upright revolved body that has been moved (for instance after combining designs and stacking parts) now opens its sketch at the body's current elevation and centres the surrounding reference bodies on its axis, instead of dropping the sketch back onto the workplane. Moving the bottom of the profile up or down while editing moves the body's elevation accordingly, so what the edit left alone stays in place.
+
 ## 1.191.0
 
 ### Lid
