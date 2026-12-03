@@ -14,22 +14,32 @@ import { SHARED_PROJECTS_ENDPOINT } from "@/lib/sharedProjectsEndpoint";
  * The picture of the design as its card shows it, for the file it is saved in (#1226), or "" when the view cannot give
  * one: a view of no size (a hidden tab) throws at once. The file then goes without it; saving never fails over it.
  */
-export async function capturedDesignPicture(onlyIds?: readonly string[]): Promise<string> {
+export async function capturedDesignPicture(onlyIds?: readonly string[], deadlineMs?: number): Promise<string> {
   try {
-    return (await window.layerlingCaptureCanvasAsync?.(onlyIds)) ?? "";
+    const picture = Promise.resolve(window.layerlingCaptureCanvasAsync?.(onlyIds) ?? "");
+    if (deadlineMs === undefined) return await picture;
+    picture.catch(() => undefined);
+    // A canvas of a hidden tab or a minimised window never gives its picture back (toBlob waits for a frame).
+    return await Promise.race([picture, new Promise<string>((resolve) => setTimeout(() => resolve(""), deadlineMs))]);
   } catch {
     return "";
   }
 }
+
+/** How long an export waits for the picture of its 3MF before it goes without one. */
+export const EXPORT_PICTURE_DEADLINE_MS = 1500;
 
 /**
  * The picture a 3MF carries, of only the shapes in it (one file per plate shows its plate); none for other formats or
  * when the view gives none. Square, as PrusaSlicer writes it: macOS Quick Look stretched the wide card picture into a
  * square, so it is set in the middle of one, the sides filled with its own background.
  */
-export async function exportThumbnail(format: string, shapes: readonly { id: string }[]): Promise<Uint8Array | undefined> {
+export async function exportThumbnail(format: string, shapes: readonly { id: string; hidden?: boolean; imagePlate?: unknown }[]): Promise<Uint8Array | undefined> {
   if (format !== "3mf") return undefined;
-  const picture = await capturedDesignPicture(shapes.map((shape) => shape.id));
+  // Like the file: no hidden shapes, no reference images. Nothing left shows nothing (an empty list would show all).
+  const shown = shapes.filter((shape) => !shape.hidden && !shape.imagePlate);
+  if (shown.length === 0) return undefined;
+  const picture = await capturedDesignPicture(shown.map((shape) => shape.id), EXPORT_PICTURE_DEADLINE_MS);
   if (!picture) return undefined;
   try {
     const image = new Image();
@@ -42,8 +52,7 @@ export async function exportThumbnail(format: string, shapes: readonly { id: str
     const context = canvas.getContext("2d", { alpha: false });
     if (!context) return undefined;
     context.drawImage(image, 0, 0);
-    const [red, green, blue] = context.getImageData(0, 0, 1, 1).data;
-    context.fillStyle = `rgb(${red}, ${green}, ${blue})`;
+    context.fillStyle = `rgb(${cornerColor(context, image.width, image.height).join(", ")})`;
     context.fillRect(0, 0, side, side);
     context.drawImage(image, Math.round((side - image.width) / 2), Math.round((side - image.height) / 2));
     const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/png"));
@@ -51,6 +60,26 @@ export async function exportThumbnail(format: string, shapes: readonly { id: str
   } catch {
     return undefined; // The file goes without a picture; an export never fails over it.
   }
+}
+
+/**
+ * The colour the picture's four corners share most: a single pixel can sit on a grid line or the plate's edge, which
+ * would paint the whole margin in the line's colour.
+ */
+function cornerColor(context: CanvasRenderingContext2D, width: number, height: number): [number, number, number] {
+  const block = Math.max(1, Math.min(8, width, height));
+  const count = new Map<number, number>();
+  for (const [x, y] of [[0, 0], [width - block, 0], [0, height - block], [width - block, height - block]]) {
+    const data = context.getImageData(x, y, block, block).data;
+    for (let index = 0; index < data.length; index += 4) {
+      const key = (data[index] << 16) | (data[index + 1] << 8) | data[index + 2];
+      count.set(key, (count.get(key) ?? 0) + 1);
+    }
+  }
+  let best = 0;
+  let bestCount = -1;
+  for (const [key, n] of count) if (n > bestCount) { best = key; bestCount = n; }
+  return [(best >> 16) & 255, (best >> 8) & 255, best & 255];
 }
 
 /** The card picture as a PNG the server will take, or nothing. */
