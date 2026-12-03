@@ -58,7 +58,8 @@ import type { WorkplaneShape } from "@/types/layerling";
  * With click bumps (#1234), small round bumps on the lip's outer face (a cap: its rim's inner face) snap into dimples cut
  * into the body's wall at the same places; how far they reach into it is a setting (#1220): less for a small box or a
  * stiff lip, more for a firmer click. A handle (#1230) is a pull tab on the plate's front edge, or a finger notch in
- * the body's front wall below the lid's edge: the front, or the side opposite the hinge.
+ * the body's front wall below the lid's edge: the front, or the side opposite the hinge. Without a hinge, `notches`
+ * (Discussion #2378) gives a tight lid two finger notches, at the front and the back, or four, one on every side.
  * With latches (`latches`), clips like those on a camera battery box hold the lid down on the side it opens at (the front,
  * or the side opposite the hinge), and on the back too without a hinge (`latchBack`): the body gets a pin between two
  * cheeks just below its rim, the lid a pin between two cheeks hanging from a nose at its plate's edge, and a clip snaps
@@ -104,6 +105,8 @@ export type LidHingeStyle = "outside" | "flush" | "pivot";
  * as thick as the plate; `notch` a finger recess in the body's outer wall just below the lid's edge.
  */
 export type LidHandle = "none" | "tab" | "notch";
+/** How many finger notches: one at the front, two at the front and the back, or four, one on every side. */
+export type LidNotchCount = 1 | 2 | 4;
 /** How the top rim of a screw or bayonet cap ends: square, rounded or chamfered (Discussion #1426). */
 export type LidTopEdge = "square" | "round" | "chamfer";
 
@@ -190,6 +193,8 @@ export type LidOptions = {
   clickBumps: boolean;
   clickBumpHeight: number;
   handle: LidHandle;
+  /** How many finger notches a lid without a hinge gets (Discussion #2378): front; front and back; or every side. */
+  notches: LidNotchCount;
   threadPitch: number;
   threadTurns: number;
   threadOffset: number;
@@ -313,7 +318,7 @@ export const LID_DEFAULTS: LidOptions = {
   type: "plug", thickness: 2, gap: 0.2, depth: 4, wall: 1.6, magnets: false, magnetDiameter: 6, magnetHeight: 2, magnetGap: 0.1,
   cornerScrews: false, cornerScrewSize: "M3", cornerScrewFastener: "insert", cornerScrewHead: "countersunk", twoCorners: false,
   hinge: false, hingePin: 1.75, hingeGap: 0.3, hingePinPlay: 0.2, hingeKnuckles: 0, hingePrintPin: false, hingeSide: "back", hingeTeardrop: true, hingeStyle: "outside", hingeEndPlugs: false, hingeWallFill: false, hingeSnap: false,
-  clickBumps: false, clickBumpHeight: 0.4, handle: "none", threadPitch: 3, threadTurns: 2, threadOffset: 0, threadStandard: "own", flushBase: false,
+  clickBumps: false, clickBumpHeight: 0.4, handle: "none", notches: 1, threadPitch: 3, threadTurns: 2, threadOffset: 0, threadStandard: "own", flushBase: false,
   bayonetLugs: 3, bayonetDepth: 8, bayonetAxialGap: 0.3, bayonetDetent: 0.3, bayonetTurn: 0, tether: false,
   flipTop: false, flipTopOpening: 8, topEdge: "square", topEdgeSize: 1, slideSide: "front", slideFrame: 0,
   latches: 0, latchBack: false, latchWidth: DEFAULT_LID_LATCH_WIDTH, latchGrip: DEFAULT_LID_LATCH_GRIP, latchInPlace: false,
@@ -467,6 +472,7 @@ const END_PLUG_DEPTH = 4;
 const MIN_END_PLUG_DEPTH = 2;
 const END_PLUG_KEEP = 1.5;
 export const LID_HANDLES: readonly LidHandle[] = ["none", "tab", "notch"];
+export const LID_NOTCH_COUNTS: readonly LidNotchCount[] = [1, 2, 4];
 export const LID_TOP_EDGES: readonly LidTopEdge[] = ["square", "round", "chamfer"];
 /** A click bump's radius, in mm: a piece of a ball standing out of the lip's or the rim's face. */
 const BUMP_RADIUS = 1.5;
@@ -958,6 +964,8 @@ export function normalizeLidOptions(value?: Partial<Record<keyof LidOptions, unk
   if (clickBumpHeight !== null) result.clickBumpHeight = clamp(clickBumpHeight, MIN_CLICK_BUMP_HEIGHT, MAX_CLICK_BUMP_HEIGHT);
   const handle = typeof value?.handle === "string" ? value.handle.trim().toLowerCase() : "";
   if ((LID_HANDLES as readonly string[]).includes(handle)) result.handle = handle as LidHandle;
+  const notches = finiteNumber(value?.notches);
+  if (notches !== null && (LID_NOTCH_COUNTS as readonly number[]).includes(notches)) result.notches = notches as LidNotchCount;
   const threadPitch = finiteNumber(value?.threadPitch);
   if (threadPitch !== null) result.threadPitch = clamp(threadPitch, MIN_LID_THREAD_PITCH, MAX_LID_THREAD_PITCH);
   const threadTurns = finiteNumber(value?.threadTurns);
@@ -1724,6 +1732,15 @@ function fingerNotch(runtime: ManifoldToplevel, outline: CrossSection, opening: 
   const cutter = keep(created, keep(created, keep(created, profile.extrude(along)).rotate([90, 0, 0])).translate([0, front + NOTCH_RADIUS + 0.5, 0]));
   const footprint = keep(created, keep(created, area.extrude(NOTCH_RADIUS + 4)).translate([0, 0, edge - NOTCH_RADIUS - 1]));
   return { solid: keep(created, cutter.intersect(footprint)), area, depth };
+}
+
+/**
+ * The turns about z, in degrees, that bring each side with a finger notch to the front (Discussion #2378): the front
+ * alone; the front and the back; or all four sides. A lid on a hinge opens only on the side opposite it, so it keeps one.
+ */
+export function notchTurns(options: Pick<LidOptions, "notches" | "hinge">): number[] {
+  if (options.hinge || options.notches === 1) return [0];
+  return options.notches === 2 ? [0, 180] : [0, 90, 180, 270];
 }
 
 /** How deep a magnet's pocket is, in the body and in the lid, in mm. */
@@ -5031,9 +5048,19 @@ function lidForStandingSolid(runtime: ManifoldToplevel, body: ManifoldSolid, giv
       // Below the lid's lowest edge on the outside: the plate's, lying on the rim, or a rim's that goes over the wall.
       const edge = options.type === "cap" || options.type === "both" ? top - options.depth : top;
       if (edge - NOTCH_RADIUS < box.min[2] + NOTCH_SKIN) return { error: { code: "handleNotchNoRoom" } };
-      const cut = fingerNotch(runtime, keep(created, outline.rotate(handleTurn)), hasOpening ? keep(created, opening.rotate(handleTurn)) : null, edge, edge >= top, created);
-      if ("error" in cut) return { error: cut.error };
-      notch = { solid: handleUnturned(cut.solid), area: handleTurn ? keep(created, cut.area.rotate(-handleTurn)) : cut.area, low: edge - NOTCH_RADIUS, high: edge };
+      // Without a hinge, a tight lid may take two notches, front and back, or four, one on every side (Discussion
+      // #2378): each worked out as the first is, with its side turned to the front. A hinged lid opens only opposite it.
+      const turns = notchTurns(options).map((extra) => handleTurn + extra);
+      const solids: ManifoldSolid[] = [];
+      const areas: CrossSection[] = [];
+      for (const notchTurn of turns) {
+        const cut = fingerNotch(runtime, keep(created, outline.rotate(notchTurn)), hasOpening ? keep(created, opening.rotate(notchTurn)) : null, edge, edge >= top, created);
+        if ("error" in cut) return { error: cut.error };
+        solids.push(notchTurn ? keep(created, cut.solid.rotate([0, 0, -notchTurn])) : cut.solid);
+        areas.push(notchTurn ? keep(created, cut.area.rotate(-notchTurn)) : cut.area);
+      }
+      const area = areas.length === 1 ? areas[0] : keep(created, runtime.CrossSection.union(areas));
+      notch = { solid: unionOf(solids), area, low: edge - NOTCH_RADIUS, high: edge };
     }
     // Click bumps: balls standing out of the lip's outer face into the body's wall (a cap's out of its rim's inner face,
     // pointing in), by `clickBumpHeight` past the gap, halfway down the lip or rim; the body gets a dimple a little larger
@@ -5624,6 +5651,7 @@ export function lidPanelAsk(tool: LidOptions): LidOptions {
     hingePrintPin: tool.hingePrintPin && !(tool.hingeSnap && hingeStyle === "outside"),
     clickBumps: tool.clickBumps && lidClickBumpsFit(tool),
     handle: lidHandleFits(tool) ? tool.handle : "none",
+    notches: lidHandleFits(tool) && tool.handle === "notch" && !tool.hinge && tool.type !== "slide" ? tool.notches : 1,
     flushBase: tool.flushBase && lidFlushBaseFits(tool) && !tool.tether,
     tether: tool.tether && lidTetherFits(tool),
     flipTop: tool.flipTop && lidFlipTopFits(tool),
