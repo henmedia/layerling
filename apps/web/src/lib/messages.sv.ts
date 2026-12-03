@@ -417,7 +417,7 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "installHint.firefoxWindows": "I Firefox: ikonen ”Lägg till flik i aktivitetsfältet” till höger i adressfältet (inte i ett privat fönster).",
   "installHint.firefox": "Firefox kan inte installera appar här – layerling startar ändå offline i fliken.",
   "welcome.moreLanguagesTitle": "Ditt språk",
-  "welcome.moreLanguagesBody": "programmet och handboken talar engelska, tyska och 21 andra språk; språklistan ligger längst upp till höger och i inställningarna på startsidan.",
+  "welcome.moreLanguagesBody": "programmet och handboken talar engelska, tyska och 22 andra språk; språklistan ligger längst upp till höger och i inställningarna på startsidan.",
   "welcome.moreOfflineTitle": "Fungerar offline",
   "welcome.moreOfflineBody": "efter första besöket startar layerling även utan internet – installera det som ett vanligt program, dina designer stannar på din dator.",
   "welcome.moreAiTitle": "Bygg med AI",

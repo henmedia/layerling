@@ -350,7 +350,7 @@ export const MESSAGES_PT_PT: Partial<Record<MessageKey, string>> = {
   "installHint.firefoxWindows": "No Firefox: o ícone «Adicionar separador à barra de tarefas» à direita da barra de endereço (não numa janela privada).",
   "installHint.firefox": "O Firefox não permite instalar aplicações aqui, mas o layerling continua a abrir sem internet neste separador.",
   "welcome.moreLanguagesTitle": "O teu idioma",
-  "welcome.moreLanguagesBody": "o programa e o respetivo guia estão disponíveis em inglês, alemão e mais 21 idiomas. A lista de idiomas encontra-se no canto superior direito e nas definições da página inicial.",
+  "welcome.moreLanguagesBody": "o programa e o respetivo guia estão disponíveis em inglês, alemão e mais 22 idiomas. A lista de idiomas encontra-se no canto superior direito e nas definições da página inicial.",
   "welcome.moreOfflineTitle": "Funciona sem internet",
   "welcome.moreOfflineBody": "após a primeira visita, o layerling também abre sem internet. Instala-o como um programa normal; os teus projetos ficam no teu computador.",
   "welcome.moreAiTitle": "Modelar com IA",

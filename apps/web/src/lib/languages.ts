@@ -16,7 +16,7 @@
  * (Čeština, Dansk, Deutsch, Français, ...); then the others, by the name in their own script.
  * A new language goes in at its place, not at the end.
  */
-export const LANGUAGES = ["en", "ms", "cs", "da", "de", "es", "fr", "it", "hu", "nl", "pl", "pt-pt", "pt-br", "sl", "sv", "tr", "ru", "he", "ar", "ko", "ja", "zh-cn", "zh-tw"] as const;
+export const LANGUAGES = ["en", "ms", "cs", "da", "de", "es", "fr", "it", "hu", "nl", "pl", "pt-pt", "pt-br", "sl", "fi", "sv", "tr", "ru", "he", "ar", "ko", "ja", "zh-cn", "zh-tw"] as const;
 export type Language = (typeof LANGUAGES)[number];
 export const DEFAULT_LANGUAGE: Language = "en";
 
@@ -577,6 +577,48 @@ export const LANGUAGE_INFO: Readonly<Record<Language, LanguageInfo>> = {
       printAllLead: "Todos os capítulos seguidos, para imprimir ou guardar em PDF: prime Ctrl+P e desativa «Cabeçalhos e rodapés» nas definições de impressão. Para imprimir apenas uma parte, escolhe aí os números das páginas.",
       printContents: "Índice",
       printButton: "Imprimir",
+    },
+  },
+  // Finnish: the whole interface and the 18 chapters of the guide. Informal "sinä" form like the German "du". Not marked complete
+  // on purpose, like Korean: sentences added later show in English until the Finnish ones follow, so a release never waits for
+  // them. The README stays English, so readme and quickstartAnchor point at the English one.
+  fi: {
+    name: "Suomi",
+    htmlLang: "fi",
+    numberLocale: "fi-FI",
+    // Finnish quotation marks: the same mark on both sides.
+    quotes: ["”", "”"],
+    guideDir: "opas",
+    communityUrl: GITHUB_DISCUSSIONS,
+    readme: "README.md",
+    quickstartAnchor: "windows-quickstart",
+    legal: { imprint: "Yhteystiedot", privacy: "Tietosuoja" },
+    // Finnish keyboards label the keys in English; only the mouse actions get Finnish names.
+    keyNames: { Click: "Napsautus", RightClick: "Oikea napsautus", MiddleClick: "Keskinapsautus", Drag: "Vedä" },
+    asciiUmlauts: false,
+    complete: false,
+    guide: {
+      site: "layerlingin käyttöopas",
+      home: "Käyttöopas",
+      openEditor: "Avaa editori",
+      backToEditor: "Takaisin editoriin",
+      editorElsewhere: "Editori on jo auki toisessa välilehdessä - siirry vain sinne.",
+      chapters: "Luvut",
+      onThisPage: "Tällä sivulla",
+      previous: "Edellinen luku",
+      next: "Seuraava luku",
+      overviewLead: "Kaikki mitä layerling osaa, askel askeleelta. Kuvat on otettu käynnissä olevasta ohjelmasta ja ne uusitaan jokaisen version mukana.",
+      sourceNote: "Tämä opas kasvaa ohjelman mukana. Jos jotain puuttuu tai on väärin, kerro siitä",
+      forum: "keskusteluissa",
+      notTranslated: "Tätä lukua ei ole vielä käännetty suomeksi. Alla on englanninkielinen teksti.",
+      languageMenu: "Kieli",
+      search: "Hae oppaasta",
+      searchNothing: "Mitään ei löytynyt.",
+      printAll: "Koko opas tulostettavaksi",
+      printAllTitle: "Koko opas yhdellä sivulla",
+      printAllLead: "Kaikki luvut peräkkäin tulostettavaksi tai tallennettavaksi PDF-tiedostona: paina Ctrl+P ja poista tulostusasetuksista käytöstä \"Ylä- ja alatunnisteet\". Jos haluat tulostaa vain osan, valitse siellä sivunumerot.",
+      printContents: "Sisältö",
+      printButton: "Tulosta",
     },
   },
   sl: {
