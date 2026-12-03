@@ -262,6 +262,18 @@ describe("small pieces a body was drawn with (Issue #1781)", () => {
       expect(removeLooseSplinters(join("joined", [plate, grain]), [joined]).removed).toBe(1);
     });
 
+    it("keeps a slab of just the least height wherever it stands, and on an open drawn body far from the origin (Antigravity)", () => {
+      // 0.1 mm high from 1.0 to 1.1, where the two ends subtracted come out a hair under 0.1.
+      const thinTop: DrawnMesh = { ...join("thin", [plate, box([30, 0, 0], [50, 1.1, 20])]), workedOut: true };
+      expect(removeLooseSplinters(join("thin", [plate, moved(prism(16, 0.3, 0.1), 40, 1.0, 10)]), [thinTop]).removed).toBe(0);
+      // A drawn block at x 300 to 320 without its wall at x 320: open, its volume read from the origin comes out
+      // negative, which must not turn its top inside out.
+      const block = box([300, 0, 0], [320, 1.35, 20]);
+      const open: Part = { vertices: block.vertices, faces: block.faces.filter((_face, index) => index !== 8 && index !== 9) };
+      const far: DrawnMesh = { ...join("far", [plate, open]), workedOut: true };
+      expect(removeLooseSplinters(join("far", [plate, moved(prism(16, 0.3, 0.55), 310, 0.8, 10)]), [far]).removed).toBe(0);
+    });
+
     it("does not keep a handful of triangles, though it is such a slab", () => {
       const corner = box([30, 0.8, 0], [30.4, 1.35, 0.4]);
       expect(removeLooseSplinters(join("outline", [plate, corner]), [drawn]).removed).toBe(1);
