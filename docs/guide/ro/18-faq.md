@@ -32,6 +32,12 @@ Pe iPhone sau iPad, {{ui:dashboard.backupAll}} trimite fișierul ZIP către meni
 
 Mai mult: [Copii de siguranță și transmitere](chapter:files-and-saving#backing-up-and-passing-on)
 
+### Fișierele din Dropbox lipsesc în layerling pe un iPad. Ce fac?
+
+layerling vede doar ce arată aplicația Fișiere, pentru că fereastra de fișiere de pe un iPad este cea a sistemului. Dacă acolo lipsesc foldere sau fișiere, deși aplicația Dropbox le arată, deschide Dropbox pe iPad, mergi la Account → Settings → Files și alege „Convert all to classic integration”. Apoi deschide Fișiere și uită-te din nou la Dropbox.
+
+Mai mult: [Copii de siguranță și transmitere](chapter:files-and-saving#backing-up-and-passing-on)
+
 ### Ce ZIP-uri de copie de siguranță trebuie să păstrez?
 
 Fiecare ZIP de la {{ui:dashboard.backupAll}} conține toate proiectele acestui browser din momentul respectiv, cu dosarele lor și cu formele tale personalizate, deci cel mai nou ZIP singur readuce totul. ZIP-urile mai vechi sunt necesare doar pentru un proiect șters între timp sau pentru o stare mai veche a unui proiect. Ajung ultimele câteva și unul pe lună.

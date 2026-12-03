@@ -32,6 +32,12 @@ Auf iPhone und iPad gibt {{ui:dashboard.backupAll}} die ZIP-Datei an das Teilen-
 
 Mehr dazu: [Sichern und Weitergeben](chapter:dateien-und-speichern#sichern-und-weitergeben)
 
+### Dateien aus Dropbox fehlen in layerling auf dem iPad. Was tun?
+
+layerling sieht nur, was die Dateien-App zeigt, denn das Dateifenster auf dem iPad ist das des Systems. Fehlen dort Ordner oder Dateien, obwohl die Dropbox-App sie zeigt, öffne Dropbox auf dem iPad, gehe zu Account → Settings → Files und wähle „Convert all to classic integration“. Öffne danach die Dateien-App und sieh dir Dropbox noch einmal an.
+
+Mehr dazu: [Sichern und Weitergeben](chapter:dateien-und-speichern#sichern-und-weitergeben)
+
 ### Welche Sicherungs-ZIPs muss ich aufheben?
 
 Jede ZIP aus {{ui:dashboard.backupAll}} enthält alle Entwürfe dieses Browsers zu diesem Zeitpunkt, mit ihren Ordnern und deinen eigenen Formen; die neueste allein holt also alles zurück. Ältere ZIPs braucht man nur für einen Entwurf, den du seitdem gelöscht hast, oder für einen älteren Stand eines Entwurfs. Die letzten paar und eine pro Monat aufzuheben, reicht reichlich.

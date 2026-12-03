@@ -32,6 +32,12 @@ iPhone이나 iPad에서는 {{ui:dashboard.backupAll}} 버튼을 누르면 ZIP �
 
 자세히 보기: [백업 및 전달](chapter:files-and-saving#backing-up-and-passing-on)
 
+### iPad의 layerling에서 Dropbox 파일이 보이지 않습니다. 어떻게 하나요?
+
+layerling에는 파일 앱에 보이는 것만 보입니다. iPad의 파일 창은 시스템의 창이기 때문입니다. Dropbox 앱에는 보이는데 파일 앱에는 폴더나 파일이 빠져 있다면, iPad에서 Dropbox를 열고 Account → Settings → Files로 가서 “Convert all to classic integration”을 선택하세요. 그런 다음 파일 앱을 열어 Dropbox를 다시 확인하세요.
+
+자세히 보기: [백업 및 전달](chapter:files-and-saving#backing-up-and-passing-on)
+
 ### 어떤 백업 ZIP 파일을 보관해야 하나요?
 
 {{ui:dashboard.backupAll}} 버튼으로 만든 각 ZIP 파일에는 해당 시점의 이 브라우저에 있던 모든 디자인과 폴더, 내 도형이 들어 있으므로 가장 최신 ZIP 파일 하나만 있어도 모든 것을 복원할 수 있습니다. 오래된 ZIP 파일은 그 이후에 삭제한 디자인이 필요하거나 디자인의 과거 상태가 필요할 때만 있으면 됩니다. 최근 몇 개의 파일과 한 달에 하나 정도만 보관해도 충분합니다.

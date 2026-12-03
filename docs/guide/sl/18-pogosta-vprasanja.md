@@ -32,6 +32,12 @@ Na iPhonu in iPadu {{ui:dashboard.backupAll}} preda datoteko ZIP meniju za delje
 
 Več: [Varnostno kopiranje in deljenje](chapter:datoteke-in-shranjevanje#varnostno-kopiranje-in-deljenje)
 
+### Datoteke iz Dropboxa manjkajo v layerlingu na iPadu. Kaj naj naredim?
+
+layerling vidi samo tisto, kar prikaže aplikacija Datoteke, ker je okno za datoteke na iPadu sistemsko. Če tam manjkajo mape ali datoteke, čeprav jih aplikacija Dropbox prikaže, odpri Dropbox na iPadu, pojdi v Account → Settings → Files in izberi „Convert all to classic integration“. Nato odpri Datoteke in znova poglej Dropbox.
+
+Več: [Varnostno kopiranje in deljenje](chapter:datoteke-in-shranjevanje#varnostno-kopiranje-in-deljenje)
+
 ### Katere varnostne datoteke ZIP moram obdržati?
 
 Vsak ZIP iz {{ui:dashboard.backupAll}} vsebuje vse načrte tega brskalnika v tistem trenutku, z njihovimi mapami in vašimi lastnimi oblikami, zato najnovejši sam povrne vse. Starejše datoteke ZIP potrebujete le za načrt, ki ste ga medtem izbrisali, ali za starejše stanje načrta. Obdržati zadnjih nekaj in eno na mesec je povsem dovolj.

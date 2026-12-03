@@ -32,6 +32,12 @@ contents: questions
 
 עוד: [גיבוי והעברה הלאה](chapter:files-and-saving#backing-up-and-passing-on)
 
+### קובצי Dropbox לא מופיעים ב-layerling ב-iPad. מה עושים?
+
+layerling רואה רק את מה שאפליקציית «קבצים» מציגה, כי חלון הקבצים ב-iPad הוא חלון המערכת. אם חסרות שם תיקיות או קבצים אף שאפליקציית Dropbox מציגה אותם, פתחו את Dropbox ב-iPad, עברו אל Account → Settings → Files ובחרו “Convert all to classic integration”. אחר כך פתחו את «קבצים» והסתכלו שוב על Dropbox.
+
+עוד: [גיבוי והעברה הלאה](chapter:files-and-saving#backing-up-and-passing-on)
+
 ### אילו קובצי ZIP של גיבוי צריך לשמור?
 
 כל ZIP מ-{{ui:dashboard.backupAll}} מכיל את כל העיצובים של הדפדפן הזה ברגע הגיבוי, עם התיקיות והצורות המותאמות אישית שלכם, ולכן הקובץ החדש ביותר לבדו מחזיר הכול. קובצי ZIP ישנים יותר נחוצים רק לעיצוב שנמחק מאז או למצב ישן יותר של עיצוב. מספיק לשמור את האחרונים ואחד לכל חודש.

@@ -32,6 +32,12 @@ iPhone や iPad では、{{ui:dashboard.backupAll}}を押すと ZIP ファイル
 
 くわしくは：[バックアップと受け渡し](chapter:files-and-saving#backing-up-and-passing-on)
 
+### iPad の layerling で Dropbox のファイルが見えません。どうすればよいですか？
+
+layerling には、ファイル App に表示されるものだけが見えます。iPad のファイルの選択画面はシステムのものだからです。Dropbox アプリには表示されるのに、ファイル App ではフォルダーやファイルが足りないときは、iPad で Dropbox を開き、Account → Settings → Files で「Convert all to classic integration」を選びます。そのあとファイル App を開いて、もう一度 Dropbox を見てください。
+
+くわしくは：[バックアップと受け渡し](chapter:files-and-saving#backing-up-and-passing-on)
+
 ### バックアップの ZIP はどれを残しておけばよいですか？
 
 {{ui:dashboard.backupAll}}で作られる ZIP には、その時点のこのブラウザーにあるすべてのデザインが、フォルダーや自分のカスタムシェイプごと入っています。そのため、一番新しいものが 1 つあればすべてもどせます。古い ZIP が必要になるのは、そのあと消してしまったデザインや、デザインの前の状態を取りもどしたいときだけです。直近の数個と、月に 1 つを残しておけば十分です。

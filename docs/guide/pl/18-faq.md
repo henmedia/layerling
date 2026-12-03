@@ -32,6 +32,12 @@ Na iPhonie i iPadzie {{ui:dashboard.backupAll}} przekazuje plik ZIP do menu udos
 
 Więcej: [Kopie zapasowe i przekazywanie](chapter:files-and-saving#backing-up-and-passing-on)
 
+### Plików z Dropboksa brakuje w layerling na iPadzie. Co zrobić?
+
+layerling widzi tylko to, co pokazuje aplikacja Pliki, bo okno plików na iPadzie jest oknem systemu. Jeśli brakuje tam folderów lub plików, choć aplikacja Dropbox je pokazuje, otwórz Dropbox na iPadzie, wejdź w Account → Settings → Files i wybierz „Convert all to classic integration”. Potem otwórz Pliki i sprawdź Dropbox jeszcze raz.
+
+Więcej: [Kopie zapasowe i przekazywanie](chapter:files-and-saving#backing-up-and-passing-on)
+
 ### Które pliki ZIP z kopią zapasową muszę zachować?
 
 Każdy ZIP z {{ui:dashboard.backupAll}} zawiera wszystkie projekty tej przeglądarki z danej chwili, z ich folderami i Twoimi własnymi kształtami, więc najnowszy sam przywraca wszystko. Starsze ZIP-y są potrzebne tylko dla projektu usuniętego w międzyczasie albo dla wcześniejszego stanu projektu. Zachowanie kilku ostatnich i jednego na miesiąc w zupełności wystarczy.

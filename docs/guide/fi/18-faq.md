@@ -32,6 +32,12 @@ iPhonella ja iPadilla toiminto {{ui:dashboard.backupAll}} välittää ZIP-tiedos
 
 Lisätietoja: [Varmuuskopiointi ja jakaminen](chapter:files-and-saving#backing-up-and-passing-on)
 
+### Dropbox-tiedostot puuttuvat layerlingistä iPadilla. Mitä teen?
+
+layerling näkee vain sen, minkä Tiedostot-sovellus näyttää, koska iPadin tiedostoikkuna on järjestelmän oma. Jos kansioita tai tiedostoja puuttuu siellä, vaikka Dropbox-sovellus näyttää ne, avaa Dropbox iPadilla, mene kohtaan Account → Settings → Files ja valitse ”Convert all to classic integration”. Avaa sen jälkeen Tiedostot ja katso Dropboxia uudelleen.
+
+Lisätietoja: [Varmuuskopiointi ja jakaminen](chapter:files-and-saving#backing-up-and-passing-on)
+
 ### Mitkä varmuuskopio-ZIP-tiedostot minun kannattaa säilyttää?
 
 Jokainen toiminnolla {{ui:dashboard.backupAll}} luotu ZIP-tiedosto sisältää kaikki kyseisen selaimen suunnitelmat sillä hetellä kansioineen ja omine muotoinesi, joten pelkkä uusin paketti tuo kaiken takaisin. Vanhempia ZIP-tiedostoja tarvitaan vain, jos olet poistanut jonkin suunnitelman sen jälkeen tai haluat palata suunnitelman aiempaan tilaan. Muutaman viimeisimmän ja yhden kuukausittaisen kopion säilyttäminen riittää hyvin.

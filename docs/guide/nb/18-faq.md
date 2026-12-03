@@ -32,6 +32,12 @@ På iPhone eller iPad sender knappen {{ui:dashboard.backupAll}} ZIP-filen til de
 
 Mer: [Sikkerhetskopiere og gi videre](chapter:files-and-saving#backing-up-and-passing-on)
 
+### Filer fra Dropbox mangler i layerling på en iPad. Hva gjør jeg?
+
+layerling ser bare det Filer-appen viser, fordi filvinduet på en iPad er systemets. Mangler det mapper eller filer der, selv om Dropbox-appen viser dem, åpne Dropbox på iPaden, gå til Account → Settings → Files og velg «Convert all to classic integration». Åpne så Filer og se på Dropbox igjen.
+
+Mer: [Sikkerhetskopiere og gi videre](chapter:files-and-saving#backing-up-and-passing-on)
+
 ### Hvilke sikkerhetskopi-ZIP-er trenger jeg å ta vare på?
 
 Hver ZIP-fil fra {{ui:dashboard.backupAll}} inneholder alle designene i denne nettleseren på det tidspunktet, med mappene og de egne formene dine, så den nyeste alene henter alt tilbake. Eldre ZIP-filer trengs bare for et design du har slettet siden, eller for en eldre tilstand av et design. Å ta vare på de siste par og én i måneden er mer enn nok.

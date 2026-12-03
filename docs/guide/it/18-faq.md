@@ -32,6 +32,12 @@ Su iPhone e iPad, {{ui:dashboard.backupAll}} passa il file ZIP al menu di condiv
 
 Per saperne di più: [Fare copie di sicurezza e condividere i progetti](chapter:files-and-saving#backing-up-and-passing-on)
 
+### I file di Dropbox mancano in layerling su un iPad. Cosa fare?
+
+layerling vede solo ciò che mostra l'app File, perché la finestra dei file su un iPad è quella del sistema. Se lì mancano cartelle o file anche se l'app Dropbox li mostra, apri Dropbox sull'iPad, vai su Account → Settings → Files e scegli «Convert all to classic integration». Poi apri File e guarda di nuovo Dropbox.
+
+Per saperne di più: [Fare copie di sicurezza e condividere i progetti](chapter:files-and-saving#backing-up-and-passing-on)
+
 ### Quali ZIP di backup devo conservare?
 
 Ogni ZIP di {{ui:dashboard.backupAll}} contiene tutti i progetti di questo browser in quel momento, con le loro cartelle e le tue forme personalizzate, quindi il più recente da solo riporta indietro tutto. Gli ZIP più vecchi servono solo per un progetto che hai eliminato nel frattempo o per uno stato precedente di un progetto. Tenere gli ultimi e uno al mese è più che sufficiente.

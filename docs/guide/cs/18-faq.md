@@ -32,6 +32,12 @@ Na iPhonu a iPadu předá {{ui:dashboard.backupAll}} soubor ZIP nabídce sdílen
 
 Více: [Zálohování a předávání](chapter:files-and-saving#backing-up-and-passing-on)
 
+### Soubory z Dropboxu chybí v layerlingu na iPadu. Co dělat?
+
+layerling vidí jen to, co ukazuje aplikace Soubory, protože okno souborů na iPadu je okno systému. Chybí-li tam složky nebo soubory, ačkoli je aplikace Dropbox ukazuje, otevřete na iPadu Dropbox, přejděte do Account → Settings → Files a zvolte „Convert all to classic integration“. Potom otevřete Soubory a podívejte se na Dropbox znovu.
+
+Více: [Zálohování a předávání](chapter:files-and-saving#backing-up-and-passing-on)
+
 ### Které záložní soubory ZIP si musím nechat?
 
 Každý ZIP z {{ui:dashboard.backupAll}} obsahuje všechny návrhy tohoto prohlížeče v daném okamžiku, s jejich složkami a vašimi vlastními tvary, takže nejnovější sám vrátí všechno. Starší ZIPy potřebujete jen pro návrh, který jste mezitím smazali, nebo pro starší stav návrhu. Nechat si posledních pár a jeden za měsíc bohatě stačí.

@@ -32,6 +32,12 @@ No iPhone e no iPad, {{ui:dashboard.backupAll}} entrega o ficheiro ZIP ao menu d
 
 Mais informações: [Backing up and passing on](chapter:files-and-saving#backing-up-and-passing-on)
 
+### Faltam ficheiros do Dropbox no layerling num iPad. O que fazer?
+
+O layerling só vê o que a app Ficheiros mostra, porque a janela de ficheiros no iPad é a do sistema. Se lá faltarem pastas ou ficheiros embora a app Dropbox os mostre, abre o Dropbox no iPad, vai a Account → Settings → Files e escolhe “Convert all to classic integration”. Depois abre os Ficheiros e vê o Dropbox outra vez.
+
+Mais informações: [Backing up and passing on](chapter:files-and-saving#backing-up-and-passing-on)
+
 ### Que ZIPs de cópia de segurança preciso de guardar?
 
 Cada ZIP de {{ui:dashboard.backupAll}} contém todos os designs deste navegador nesse momento, com as suas pastas e as suas formas próprias, por isso o mais recente sozinho recupera tudo. Os ZIPs mais antigos só são precisos para um design que entretanto apagou ou para um estado anterior de um design. Guardar os últimos e um por mês é mais do que suficiente.

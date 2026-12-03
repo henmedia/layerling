@@ -32,6 +32,12 @@ contents: questions
 
 更多：[备份与转交](chapter:files-and-saving#backing-up-and-passing-on)
 
+### 在 iPad 上，layerling 里看不到 Dropbox 的文件，怎么办？
+
+layerling 只能看到“文件”App 显示的内容，因为 iPad 上的文件窗口是系统的窗口。如果 Dropbox App 里有，而“文件”里缺少文件夹或文件，请在 iPad 上打开 Dropbox，进入 Account → Settings → Files，选择“Convert all to classic integration”。然后打开“文件”，再看一次 Dropbox。
+
+更多：[备份与转交](chapter:files-and-saving#backing-up-and-passing-on)
+
 ### 备份 ZIP 需要保留哪些？
 
 {{ui:dashboard.backupAll}} 生成的每个 ZIP 都包含此浏览器当时的全部设计，连同文件夹和你的自定义形状，所以只用最新的一个就能恢复一切。较旧的 ZIP 只在需要找回之后删除的设计或某个设计的较早状态时才用得上。保留最近几个，再每月留一个，就足够了。
