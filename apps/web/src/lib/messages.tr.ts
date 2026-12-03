@@ -4549,6 +4549,12 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "lid.latchLedgesName": "{name} mandal rafları",
   "lid.turnButtonsName": "{name} döner mandallar",
   "status.lidTurnButtons": "{count} döner mandal, gövdede kendi pimleri üzerinde yerinde basıldı: tutmak için her birini kapağın kenarının üzerine çeyrek tur çevirin, açmak için duvar boyunca geri çevirin.",
+  "lid.latchStyle.hook": "Kanca kilitler",
+  "lid.hookLength": "Kanca uzunluğu",
+  "lid.hookHint": "Eski bir mücevher kutusundaki ya da sandıktaki gibi bir kanca kilit: kanca, kenarın altındaki pimi üzerinde yerinde basılır ve kapak bir çıkıntılı burun alır. Kapağı takın ve kancayı yuvası çıkıntıyı saracak şekilde yukarı kaldırın: kapak kapalı kalır. Açmak için sağdaki tırnağı sola itin; kanca çıkıntıyı bırakır ve aşağı sarkar. Kutuyu dik bırakın: kancanın kendi ağırlığı onu kapalı tutar.",
+  "lid.latchBossesName": "{name} kilit blokları",
+  "lid.hookClaspsName": "{name} kanca kilitleri",
+  "status.lidHookClasps": "{count} kanca kilit, gövdedeki pimleri üzerinde yerinde basıldı: kapağı takın ve her kancayı kapağın burnundaki çıkıntının çevresine kaldırın; açmak için tırnağını sola itin.",
   "snapFit.limited": "Bu boyutta yalnızca {value} mm sığar: daha fazlası için geçme kancayı daha derin ya da daha yüksek yapın.",
   "snapFit.leadLimited": "Bu boyutta ancak {angle}° ya da daha dik bir açı sığar: geçme kancayı daha yüksek ya da tutma payını daha küçük yapın.",
 };

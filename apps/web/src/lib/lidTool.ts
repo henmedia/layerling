@@ -5,6 +5,7 @@ import { numberLocale, t } from "@/lib/i18n";
 import { createLocalId, localIdBase } from "@/lib/localIds";
 import { DEFAULT_SNAP_FIT_THICKNESS } from "@/lib/snapFit";
 import { DEFAULT_LID_DRAW_CLAMP, DRAW_LATCH_EMBED, MAX_LID_DRAW_CLAMP, MIN_LID_DRAW_CLAMP, lidDrawLatchMeasures, lidDrawLatchSections } from "@/lib/lidDrawLatch";
+import { DEFAULT_LID_HOOK_LENGTH, MAX_LID_HOOK_LENGTH, MIN_LID_HOOK_LENGTH, lidHookClaspMeasures, lidHookClaspSection } from "@/lib/lidHookClasp";
 import { DEFAULT_LID_TURN_LENGTH, MAX_LID_TURN_LENGTH, MIN_LID_TURN_LENGTH, lidTurnButtonLedge, lidTurnButtonMeasures } from "@/lib/lidTurnButton";
 import { DEFAULT_LID_LATCH_GRIP, DEFAULT_LID_LATCH_WIDTH, MAX_LID_LATCHES, MAX_LID_LATCH_GRIP, MAX_LID_LATCH_WIDTH, MIN_LID_LATCH_GRIP, MIN_LID_LATCH_WIDTH, lidLatchClipProfile, lidLatchInPlaceMeasures, lidLatchInPlaceParts, lidLatchMeasures, type LidLatchMeasures } from "@/lib/lidLatch";
 import { splitShapeFromWorldPositions } from "@/lib/modelSplit";
@@ -228,11 +229,16 @@ export type LidOptions = {
    * a lever on a pin between two cheeks below the rim, and a link from it whose hook goes over a pin at the lid's edge;
    * pushed down past dead centre, the lever pulls the lid down and stays shut; `turn`, a turn button as on a cupboard
    * door (see lidTurnButton.ts): a bar on a pin on a ledge just below the rim, printed in place, turned a quarter turn
-   * over the lid's edge to hold it and back to let it go, a small detent keeping it where it is.
+   * over the lid's edge to hold it and back to let it go, a small detent keeping it where it is; `hook`, a hook clasp as on
+   * an old jewellery box (Discussion #2348, see lidHookClasp.ts): a flat hook on a pin on a boss below the rim, printed in
+   * place, swung up so the slot near its top goes round a stud on a nose hanging from the lid's edge, and to the left to
+   * let it go.
    */
   latchStyle: LidLatchStyle;
   /** For turn buttons: the bar's length from end to end, in mm. */
   turnLength: number;
+  /** For hook clasps: from the hook's pin up to the lid's stud, in mm. */
+  hookLength: number;
   /** For draw latches: how much the link gives when the lever is shut, in mm, which pulls the lid down; `latchWidth` wide. */
   drawClamp: number;
   /** For snap hooks: how far the barb reaches under the catch, in mm; the hooks are `latchWidth` wide. */
@@ -284,8 +290,8 @@ const LID_LABEL_KEEP = 0.4;
 const LID_LABEL_MARGIN = 1.5;
 /** A compartment smaller than this, in mm², is none: a sliver between two walls. */
 const MIN_LID_ROOM_AREA = 4;
-export type LidLatchStyle = "clip" | "slider" | "bolt" | "snap" | "draw" | "turn";
-export const LID_LATCH_STYLES: readonly LidLatchStyle[] = ["clip", "slider", "bolt", "snap", "draw", "turn"];
+export type LidLatchStyle = "clip" | "slider" | "bolt" | "snap" | "draw" | "turn" | "hook";
+export const LID_LATCH_STYLES: readonly LidLatchStyle[] = ["clip", "slider", "bolt", "snap", "draw", "turn", "hook"];
 /** How far a snap hook's barb reaches under its catch, in mm (Discussion #2047): more holds firmer and bends the arm more. */
 export const DEFAULT_LID_SNAP_UNDERCUT = 1;
 export const MIN_LID_SNAP_UNDERCUT = 0.4;
@@ -311,7 +317,7 @@ export const LID_DEFAULTS: LidOptions = {
   bayonetLugs: 3, bayonetDepth: 8, bayonetAxialGap: 0.3, bayonetDetent: 0.3, bayonetTurn: 0, tether: false,
   flipTop: false, flipTopOpening: 8, topEdge: "square", topEdgeSize: 1, slideSide: "front", slideFrame: 0,
   latches: 0, latchBack: false, latchWidth: DEFAULT_LID_LATCH_WIDTH, latchGrip: DEFAULT_LID_LATCH_GRIP, latchInPlace: false,
-  latchStyle: "clip", turnLength: DEFAULT_LID_TURN_LENGTH, drawClamp: DEFAULT_LID_DRAW_CLAMP, snapUndercut: DEFAULT_LID_SNAP_UNDERCUT, boltDiameter: 6, boltPlay: 0.3, boltTravel: 4, sliderWidth: 22, sliderPlay: 0.3, latchLabel: "OPEN", stackTop: false, leaveOpenings: true,
+  latchStyle: "clip", turnLength: DEFAULT_LID_TURN_LENGTH, hookLength: DEFAULT_LID_HOOK_LENGTH, drawClamp: DEFAULT_LID_DRAW_CLAMP, snapUndercut: DEFAULT_LID_SNAP_UNDERCUT, boltDiameter: 6, boltPlay: 0.3, boltTravel: 4, sliderWidth: 22, sliderPlay: 0.3, latchLabel: "OPEN", stackTop: false, leaveOpenings: true,
   labelSide: "none", labels: [], centreOnPlate: true,
 };
 /**
@@ -1006,6 +1012,8 @@ export function normalizeLidOptions(value?: Partial<Record<keyof LidOptions, unk
   if ((LID_LATCH_STYLES as readonly string[]).includes(latchStyle)) result.latchStyle = latchStyle as LidLatchStyle;
   const turnLength = finiteNumber(value?.turnLength);
   if (turnLength !== null) result.turnLength = clamp(turnLength, MIN_LID_TURN_LENGTH, MAX_LID_TURN_LENGTH);
+  const hookLength = finiteNumber(value?.hookLength);
+  if (hookLength !== null) result.hookLength = clamp(hookLength, MIN_LID_HOOK_LENGTH, MAX_LID_HOOK_LENGTH);
   const drawClamp = finiteNumber(value?.drawClamp);
   if (drawClamp !== null) result.drawClamp = clamp(drawClamp, MIN_LID_DRAW_CLAMP, MAX_LID_DRAW_CLAMP);
   const snapUndercut = finiteNumber(value?.snapUndercut);
@@ -4751,6 +4759,69 @@ function lidForStandingSolid(runtime: ManifoldToplevel, body: ManifoldSolid, giv
       turnBars = unionOf(barPieces);
       turnMeasures = m;
     }
+    // Hook clasps (Discussion #2348), in the same turned frame (o out from the wall's face, z up from the lid's top as it
+    // lies closed), the hook's front view from lidHookClasp.ts in (x, z) drawn out along o: a boss on the box's wall below
+    // the rim with the hook's pin and its head, and a rest under the hook's foot, grouped with the body; a nose hanging
+    // from the lid's edge with a stud standing out of it, part of the lid; the hook printed in place on its pin, shut, a
+    // body of its own as the bolts are.
+    let hookParts: ManifoldSolid | null = null;
+    let hookMeasures: ReturnType<typeof lidHookClaspMeasures> | null = null;
+    if (options.latches > 0 && options.latchStyle === "hook") {
+      const m = lidHookClaspMeasures(options.hookLength, options.thickness);
+      const lidTop = top + options.thickness;
+      if (lidTop + m.lowest < box.min[2]) return { error: { code: "latchBodyLow", height: Math.ceil((top - lidTop - m.lowest) * 2) / 2 } };
+      const section = lidHookClaspSection(runtime, m, created);
+      const frontTurn = options.hinge ? turn : 0;
+      const sides = [frontTurn, ...(options.latchBack && !options.hinge ? [frontTurn + 180] : [])];
+      const bodyPieces: ManifoldSolid[] = [];
+      const lidPieces: ManifoldSolid[] = [];
+      const hookPieces: ManifoldSolid[] = [];
+      // A side view (o, z) drawn out along the wall from x0 to x1, as the turn button's ledge.
+      const along = (points: [number, number][], x0: number, x1: number, front: number) => keep(created, keep(created, keep(created, new runtime.CrossSection([points], "NonZero")).extrude(x1 - x0)).transform([0, -1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0, x1, front, lidTop, 1]));
+      // Something in the front view (x, z) drawn out along o from o0, and a round rod along o at (x, z) from o0 to o1,
+      // its radius going from r0 to r1: x along the wall, o out from its face (less y), z up from the lid's top.
+      const outward = (solid: ManifoldSolid, x: number, z: number, o0: number, front: number) => keep(created, solid.transform([1, 0, 0, 0, 0, 0, 1, 0, 0, -1, 0, 0, x, front - o0, lidTop + z, 1]));
+      const rod = (x: number, z: number, o0: number, o1: number, r0: number, r1: number, front: number) => outward(keep(created, runtime.Manifold.cylinder(o1 - o0, r0, r1, HINGE_SIDES * 2)), x, z, o0, front);
+      const hookSolid = keep(created, section.extrude(m.thickness));
+      for (const sideTurn of sides) {
+        const places = lidLatchPlaces(turnedPolygons(outline.toPolygons() as Point[][], sideTurn), options.latches, m.span);
+        if (!places) return { error: { code: "latchSideShort" } };
+        const front = places.front;
+        const sideBody: ManifoldSolid[] = [];
+        const sideLid: ManifoldSolid[] = [];
+        const sideHooks: ManifoldSolid[] = [];
+        for (const middle of places.places) {
+          // The boss round the hook's pin, its underside falling back to the wall at 45 degrees, the pin with its head, and
+          // the rest under the right half of the hook's foot, out under the whole hook.
+          const bossTop = m.pivotZ + m.bossHalf;
+          const bossBottom = m.pivotZ - m.bossHalf;
+          sideBody.push(along([[-0.4, bossBottom - (m.face + 0.4)], [m.face, bossBottom], [m.face, bossTop], [-0.4, bossTop]], middle - m.bossHalf, middle + m.bossHalf, front));
+          sideBody.push(along([[-0.4, m.lowest], [m.front, m.restTop - 1], [m.front, m.restTop], [-0.4, m.restTop]], middle, middle + m.ring, front));
+          sideBody.push(rod(middle, m.pivotZ, m.face - 0.5, m.headStart, m.pin, m.pin, front));
+          sideBody.push(rod(middle, m.pivotZ, m.headStart, m.headEnd, m.pin, m.pin + m.headEnd - m.headStart, front));
+          // The lid's nose: out over the wall in the plate's layer, then down in front of the wall, the stud out of it.
+          const noseHalf = m.stud + 2.5;
+          sideLid.push(along([[-1, -options.thickness], [m.face, -options.thickness], [m.face, 0], [-1, 0]], middle - noseHalf, middle + noseHalf, front));
+          sideLid.push(along([[m.wallGap, m.noseBottom], [m.face, m.noseBottom], [m.face, -options.thickness + 0.01], [m.wallGap, -options.thickness + 0.01]], middle - noseHalf, middle + noseHalf, front));
+          sideLid.push(rod(middle, m.studZ, m.face - 0.5, m.front + 0.8, m.stud, m.stud, front));
+          // The hook, its hole widening into a countersink at the front round the pin's head.
+          let hook = outward(hookSolid, middle, 0, m.back, front);
+          hook = keep(created, hook.subtract(rod(middle, m.pivotZ, m.front - m.countersink, m.front + 0.01, m.hole, m.hole + m.countersink + 0.01, front)));
+          sideHooks.push(hook);
+          latchCount += 1;
+        }
+        const back = (solid: ManifoldSolid) => (sideTurn ? keep(created, solid.rotate([0, 0, -sideTurn])) : solid);
+        bodyPieces.push(back(unionOf(sideBody)));
+        lidPieces.push(back(unionOf(sideLid)));
+        hookPieces.push(back(unionOf(sideHooks)));
+      }
+      let bosses = keep(created, unionOf(bodyPieces).trimByPlane([0, 0, 1], box.min[2]));
+      if (hasOpening) bosses = keep(created, bosses.subtract(prism(opening, box.min[2] - 1, top + 1)));
+      latchBody = bosses;
+      made = keep(created, made.add(unionOf(lidPieces)));
+      hookParts = unionOf(hookPieces);
+      hookMeasures = m;
+    }
     if (options.latches > 0 && options.latchStyle === "slider") {
       const g = options.sliderPlay;
       const sw = options.sliderWidth;
@@ -5210,6 +5281,14 @@ function lidForStandingSolid(runtime: ManifoldToplevel, body: ManifoldSolid, giv
       const laid = unionOf(sliders).transform(UP_TO_SCENE);
       handed.add(laid);
       latch = { body, clips: laid, count: latchCount, width: sliderMeasures.width, pin: 0, style: "slider", travel: sliderMeasures.travel, labels };
+    }
+    if (latchBody && hookParts && hookMeasures) {
+      // The hooks stay where they print, on their pins; a body of their own.
+      const body = latchBody.transform(UP_TO_SCENE);
+      handed.add(body);
+      const hooks = hookParts.transform(UP_TO_SCENE);
+      handed.add(hooks);
+      latch = { body, clips: hooks, count: latchCount, width: hookMeasures.length, pin: 2 * hookMeasures.pin, style: "hook" };
     }
     if (latchBody && turnBars && turnMeasures) {
       // The bars stay where they print, on their pins; a body of their own.
@@ -5835,6 +5914,7 @@ export async function lidForShapes(targets: readonly WorkplaneShape[], given: Li
         : style === "snap" ? ["catches", "hooks", "lid.latchCatchesName", "lid.latchCatchesName"] as const
         : style === "draw" ? ["blocks", "levers", "lid.latchBlocksName", "lid.drawLatchesName"] as const
         : style === "turn" ? ["ledges", "buttons", "lid.latchLedgesName", "lid.turnButtonsName"] as const
+        : style === "hook" ? ["bosses", "hooks", "lid.latchBossesName", "lid.hookClaspsName"] as const
         : ["cheeks", "clips", "lid.latchCheeksName", "lid.latchClipsName"] as const;
       const body = splitShapeFromWorldPositions(source, positionsOf(result.latch.body.getMesh()), createLocalId(`${source.id}-latch-${names[0]}`), t(names[2], { name: source.name }));
       const clips = result.latch.clips ? splitShapeFromWorldPositions(source, positionsOf(result.latch.clips.getMesh()), createLocalId(`${source.id}-latch-${names[1]}`), t(names[3], { name: source.name })) : null;
