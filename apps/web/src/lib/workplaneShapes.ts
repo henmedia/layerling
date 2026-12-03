@@ -1112,7 +1112,8 @@ export function workplaneShapesEqual(a: WorkplaneShape, b: WorkplaneShape) {
     a.locked === b.locked &&
     Boolean(a.shapeLocked) === Boolean(b.shapeLocked) &&
     a.hidden === b.hidden &&
-    a.transparent === b.transparent
+    a.transparent === b.transparent &&
+    a.finish === b.finish
   );
 }
 

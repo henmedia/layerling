@@ -462,6 +462,7 @@ import { selectWholeValue } from "@/lib/numberField";
 import { formulaMatchesValue, formulaToRemember, withFieldFormula, type FieldFormulas } from "@/lib/fieldFormulas";
 import { useKeptColors, useRecentColors } from "@/lib/recentColors";
 import { ColorKeepRows } from "@/components/workplane/ColorKeepRows";
+import { FinishRows } from "@/components/workplane/FinishRows";
 import { canToggleGroupColors, groupShowsPartColors } from "@/lib/groupColors";
 import { rememberGroupMulticolor } from "@/lib/groupColorsMemory";
 import { groupCanKeepParts, offersGroupResize } from "@/lib/groupScale";
@@ -6195,6 +6196,12 @@ export function ShapeInspector({
               setColorOpen(false);
             }}
             onToggleKeep={toggleKeptColor}
+          />
+          <FinishRows
+            shape={shape}
+            disabled={frozen}
+            onFinish={(finish) => onUpdate({ finish, hole: false })}
+            onPreset={(finish, color) => onUpdate({ color, finish, hole: false, ...singleColorPatch })}
           />
         </div>
       ) : null}
