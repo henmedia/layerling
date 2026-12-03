@@ -245,6 +245,8 @@ Every face of a body can be moved by the same distance, out or in. That is what 
 4. Tick {{ui:offset.copy}} to keep the part as it is and get the grown body as a copy that already is a hole. Group that hole with the mating part and it cuts exactly the clearance you chose.
 5. Click {{ui:offset.apply}}.
 
+Select several bodies and the tool offsets each of them on its own, by the same distance and with the same settings; every result stays a body of its own. That suits many small holes that should all get the same room. If one of them cannot be offset, none is changed and the window names it.
+
 Tick {{ui:offset.sideways}} when only the outline should grow or shrink: the sides move by the distance, while every flat top and bottom stays at its height. A sign gets a border all round, a base gets wider, and the body does not get taller. On a stepped body each step keeps its own height. A text that is offset through its outlines keeps its height then too.
 
 Without the tick the body itself is offset. It becomes a fixed exact body, like after a chamfer: the list at the top of the tool window takes the offset back, and {{ui:edge.editAction}} opens the tool again with the old distance. Only bodies that are exact CAD bodies can be offset - boxes, cylinders and the other shapes, groups of them, imported STEP parts. A body that is only a triangle mesh, such as many STL imports, is offset as a mesh, as described below. A distance that is too big for the body, for example a shrink beyond its thinnest wall, is refused.

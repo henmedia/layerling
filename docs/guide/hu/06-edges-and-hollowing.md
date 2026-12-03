@@ -245,6 +245,8 @@ A test minden lapja ugyanannyival tolható el kifelé vagy befelé. Erre van sz�
 4. Pipáld be az {{ui:offset.copy}} jelölőt, hogy az alkatrész maradjon, a megnagyobbított test pedig másolatként jöjjön létre, amely már lyuk. Csoportosítsd ezt a lyukat a párjával, és pontosan a választott játékot vágja ki.
 5. Kattints az {{ui:offset.apply}} gombra.
 
+Jelölj ki több testet, és az eszköz mindegyiket külön tolja el, ugyanannyival és ugyanazokkal a beállításokkal; minden eredmény külön test marad. Ez sok kis furatnál jó, amelyeknek mind ugyanannyi hézag kell. Ha az egyiket nem lehet eltolni, egyik sem változik, és az ablak megnevezi.
+
 Pipáld be a(z) {{ui:offset.sideways}} lehetőséget, ha csak a körvonalnak kell nőnie vagy zsugorodnia: az oldalak a távolsággal elmozdulnak, minden sík felső és alsó lap a magasságán marad. Egy tábla körben szegélyt kap, egy talp szélesebb lesz, és a test nem lesz magasabb. Lépcsős testnél minden lépcső megtartja a saját magasságát. A körvonalain át eltolt szöveg ilyenkor szintén megtartja a magasságát.
 
 Pipa nélkül maga a test tolódik el. Rögzített, pontos test lesz, mint egy letörés után: az ablak tetején lévő lista visszavonja az eltolást, az {{ui:edge.editAction}} pedig újra megnyitja az eszközt a régi távolsággal. Csak pontos CAD-testek tolhatók el - dobozok, hengerek és a többi forma, ezek csoportjai, importált STEP-alkatrészek. Az a test, amely csak háromszögháló, mint sok STL-import, hálóként tolódik el, ahogy lent olvasható. A testhez túl nagy távolságot, például a legvékonyabb falon túli kicsinyítést, elutasítja.

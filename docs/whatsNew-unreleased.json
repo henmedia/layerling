@@ -1,1 +1,19 @@
-[]
+[
+  {
+    "topic": {
+      "de": "Versetzen",
+      "en": "Offset"
+    },
+    "title": {
+      "de": "Versetzen für mehrere Körper auf einmal",
+      "en": "Offset for several bodies at once"
+    },
+    "body": {
+      "de": "Markiere mehrere Körper, und „Versetzen“ vergrößert oder verkleinert jeden für sich, um dieselbe Strecke und mit denselben Einstellungen. Jedes Ergebnis bleibt ein eigener Körper. Das ist praktisch bei vielen kleinen Bohrlöchern, die alle gleich viel Spiel bekommen sollen.\n\nLässt sich einer der Körper nicht versetzen, bleibt alles unverändert, und das Fenster nennt ihn.\n\nDank an Elkniwt für die Idee.",
+      "en": "Select several bodies and Offset grows or shrinks each of them on its own, by the same distance and with the same settings. Every result stays a body of its own. That is handy for many small drill holes that should all get the same room.\n\nIf one of the bodies cannot be offset, nothing is changed and the window names it.\n\nThanks to Elkniwt for the idea."
+    },
+    "guide": {
+      "section": "offset"
+    }
+  }
+]

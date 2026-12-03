@@ -245,6 +245,8 @@ Hver flate på et legeme kan flyttes med den samme avstanden, utover eller innov
 4. Kryss av for {{ui:offset.copy}} for å beholde delen som den er og få det utvidede legemet som en kopi som allerede er et hull. Grupper det hullet med delen som møter den, så skjærer det ut nøyaktig klaringen du valgte.
 5. Klikk på {{ui:offset.apply}}.
 
+Marker flere legemer, så forskyver verktøyet hvert av dem for seg, med samme avstand og de samme innstillingene; hvert resultat blir et eget legeme. Det passer for mange små hull som alle skal få samme klaring. Hvis ett ikke kan forskyves, endres ingen, og vinduet nevner det.
+
 Kryss av for {{ui:offset.sideways}} når bare omrisset skal utvides eller krympes: sidene flyttes med avstanden, mens hver flat topp- og bunnflate beholder høyden sin. Et skilt får en ramme hele veien rundt, en sokkel blir bredere, og legemet blir ikke høyere. På et trinnformet legeme beholder hvert trinn sin egen høyde. En tekst som forskyves via omrissene sine, beholder også høyden da.
 
 Uten avkryssingen forskyves selve legemet. Det blir et fast eksakt legeme, som etter en fas: listen øverst i verktøyvinduet tar forskyvningen tilbake, og {{ui:edge.editAction}} åpner verktøyet på nytt med den gamle avstanden. Bare legemer som er eksakte CAD-legemer, kan forskyves – bokser, sylindere og de andre formene, grupper av dem, importerte STEP-deler. Et legeme som bare er et trekantnett, som mange STL-importer, forskyves som et nett, slik det beskrives nedenfor. En avstand som er for stor for legemet, for eksempel en krymping forbi den tynneste veggen, blir avvist.

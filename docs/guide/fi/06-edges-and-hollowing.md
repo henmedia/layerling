@@ -245,6 +245,8 @@ Kappaleen jokaista pintaa voidaan siirtää saman verran ulos- tai sisäänpäin
 4. Valitse {{ui:offset.copy}} säilyttääksesi alkuperäisen osan ennallaan ja saadaksesi kasvatetun kappaleen kopiona, joka on jo valmiiksi reikä. Ryhmitä kyseinen reikä vastakappaleen kanssa, niin se leikkaa juuri valitsemasi välyksen.
 5. Napsauta painiketta {{ui:offset.apply}}.
 
+Valitse useita kappaleita, niin työkalu siirtää jokaista erikseen samalla etäisyydellä ja samoilla asetuksilla; jokainen tulos pysyy omana kappaleenaan. Se sopii moniin pieniin reikiin, joille kaikille halutaan sama väljyys. Jos yhtä ei voi siirtää, mitään ei muuteta ja ikkuna nimeää sen.
+
 Valitse {{ui:offset.sideways}}, kun vain ääriviivan pitää kasvaa tai kutistua: sivut liikkuvat etäisyyden verran, kun taas kaikki tasaiset ylä- ja alapinnat pysyvät korkeudellaan. Kyltti saa reunan ympärilleen, jalusta levenee eikä kappale kasva korkeutta. Porrastetussa kappaleessa jokainen porras säilyttää oman korkeutensa. Myös ääriviivojensa kautta siirretty teksti säilyttää silloin korkeutensa.
 
 Ilman tätä valintaa siirtymä kohdistuu itse kappaleeseen. Siitä tulee kiinteä tarkka kappale kuten viisteen jälkeen: työkaluikkunan yläosassa oleva lista peruu siirtymän, ja painike {{ui:edge.editAction}} avaa työkalun uudelleen vanhalla etäisyydellä. Suoraan CAD-geometriana voidaan käsitellä vain tarkkoja CAD-kappaleita – laatikoita, sylintereitä ja muita muotoja, niiden ryhmiä sekä tuotuja STEP-osia. Kappale, joka on pelkkä kolmioverkko – kuten monet STL-tuonnit – käsitellään verkkona alla kuvatulla tavalla. Kappaleelle liian suuri etäisyys, esimerkiksi kutistus ohuimman seinämän yli, hylätään.

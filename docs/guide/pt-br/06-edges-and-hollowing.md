@@ -245,6 +245,8 @@ Cada face de um corpo pode ser movida pela mesma distância, para fora ou para d
 4. Marque {{ui:offset.copy}} para manter a peça como está e obter o corpo aumentado como uma cópia que já é um buraco. Agrupe esse buraco com a peça de encaixe e ele corta exatamente a folga que você escolheu.
 5. Clique em {{ui:offset.apply}}.
 
+Selecione vários corpos e a ferramenta desloca cada um por conta própria, com a mesma distância e as mesmas configurações; cada resultado continua sendo um corpo separado. Serve para muitos furos pequenos que devem ter todos a mesma folga. Se um não puder ser deslocado, nenhum é alterado e a janela o nomeia.
+
 Marque {{ui:offset.sideways}} quando apenas o contorno deve crescer ou encolher: os lados se movem pela distância, enquanto cada topo e base planos mantêm a altura. Uma placa ganha uma borda em volta, uma base fica mais larga, e o corpo não fica mais alto. Em um corpo em degraus, cada degrau mantém a própria altura. Um texto que é deslocado pelos contornos também mantém a altura então.
 
 Sem a marcação, o próprio corpo é deslocado. Ele vira um corpo exato fixo, como depois de um chanfro: a lista no topo da janela da ferramenta desfaz o deslocamento, e {{ui:edge.editAction}} abre a ferramenta de novo com a distância antiga. Apenas corpos que são corpos CAD exatos podem ser deslocados - caixas, cilindros e as outras formas, grupos deles, peças STEP importadas. Um corpo que é só uma malha de triângulos, como muitas importações STL, é deslocado como malha, como descrito abaixo. Uma distância grande demais para o corpo, por exemplo uma diminuição além da parede mais fina dele, é recusada.

@@ -245,6 +245,8 @@ Cada cara de un cuerpo puede moverse la misma distancia, hacia fuera o hacia den
 4. Marca {{ui:offset.copy}} para conservar la pieza tal cual y obtener el cuerpo agrandado como una copia que ya es un orificio. Agrupa ese orificio con la pieza que encaja y corta exactamente la holgura elegida.
 5. Haz clic en {{ui:offset.apply}}.
 
+Selecciona varios cuerpos y la herramienta desplaza cada uno por separado, con la misma distancia y los mismos ajustes; cada resultado sigue siendo un cuerpo propio. Es útil para muchos agujeros pequeños que deben tener todos la misma holgura. Si uno no se puede desplazar, no se cambia ninguno y la ventana lo nombra.
+
 Marca {{ui:offset.sideways}} cuando solo deba crecer o encoger el contorno: los lados se mueven la distancia, y cada cara plana de arriba y de abajo se queda a su altura. Un cartel recibe un borde alrededor, una base se ensancha y el cuerpo no se hace más alto. En un cuerpo escalonado, cada escalón conserva su altura. Un texto que se desfasa a través de sus contornos también conserva entonces su altura.
 
 Sin la marca se desfasa el propio cuerpo. Pasa a ser un cuerpo exacto fijo, como tras un chaflán: la lista de arriba de la ventana deshace el desfase, y {{ui:edge.editAction}} abre de nuevo la herramienta con la distancia anterior. Solo se pueden desfasar cuerpos CAD exactos: cajas, cilindros y las demás formas, sus grupos y las piezas STEP importadas. Un cuerpo que es solo una malla de triángulos, como muchas importaciones STL, se desfasa como malla, como se describe más abajo. Una distancia demasiado grande para el cuerpo, por ejemplo reducir más allá de su pared más fina, se rechaza.

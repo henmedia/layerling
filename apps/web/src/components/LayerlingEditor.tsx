@@ -4479,6 +4479,8 @@ export function LayerlingEditor({
     return { width: size.x, depth: size.z, height: size.y };
   }, [scalePercentOpen, selectedShapes]);
   const selectedShape = selectedShapes.at(-1) ?? null;
+  // Offset takes one body or several, each on its own (Discussion #2379); none may be locked, a bundle or not a solid.
+  const canOffsetSelection = useMemo(() => selectedShapes.length >= 1 && selectedShapes.every((shape) => !bodyLocked(shape) && !isNonSolidShape(shape) && shape.groupOperation !== "bundle"), [selectedShapes]);
   const hasSelection = selectedShapes.length > 0;
 
   const faceJoinSourceId = faceTool ? faceTool.sourceId : holePatternTool?.step === "pick" ? holePatternTool.sourceId : supportRibTool?.step === "pick" ? supportRibTool.sourceId : null;
@@ -9431,18 +9433,24 @@ export function LayerlingEditor({
       return;
     }
     if (refuseBodyLockedSelection()) return;
-    if (selectedShapes.length !== 1 || !selectedShape || bodyLocked(selectedShape) || isNonSolidShape(selectedShape)) {
+    // Several bodies are offset one by one with the same settings (Discussion #2379): each must be one solid body.
+    if (selectedShapes.length < 1 || !selectedShape) {
       setNotice(t("status.selectOneSolid", { kind: t("editor.tool.offset") }));
       return;
     }
-    if (selectedShape.groupOperation === "bundle") {
-      setNotice(t("status.bundleNotOneBody"));
+    const notOffsettable = selectedShapes.find((shape) => bodyLocked(shape) || isNonSolidShape(shape) || shape.groupOperation === "bundle");
+    if (notOffsettable) {
+      if (selectedShapes.length === 1) {
+        setNotice(notOffsettable.groupOperation === "bundle" && !bodyLocked(notOffsettable) && !isNonSolidShape(notOffsettable) ? t("status.bundleNotOneBody") : t("status.selectOneSolid", { kind: t("editor.tool.offset") }));
+      } else {
+        setNotice(t("status.offsetNotSolid", { name: displayShapeName(notOffsettable) }));
+      }
       return;
     }
     if (edgeModifier) invalidateCadModifierSession();
     closeSplit();
     setShellTool({ mode: "offset", shrink: false, keepCopy: false, thickness: 0.2, openings: "none", edges: "round", busy: false, error: null });
-  }, [refuseLockedSelection, closeSplit, edgeModifier, invalidateCadModifierSession, selectedShape, selectedShapes.length, shellTool, refuseBodyLockedSelection]);
+  }, [refuseLockedSelection, closeSplit, edgeModifier, invalidateCadModifierSession, selectedShape, selectedShapes, shellTool, refuseBodyLockedSelection]);
 
   /**
    * Cut out (#927): a copy of `part`, grown by `clearance`, is kept as a hole and grouped with `host`, so `host`
@@ -10778,7 +10786,7 @@ export function LayerlingEditor({
   const applyShellTool = useCallback(() => {
     if (!shellTool || shellTool.busy) return;
     const target = shellTool.mode === "offset" ? selectedShape : shellBody;
-    if (!target || selectedShapes.length !== 1) {
+    if (!target || (shellTool.mode !== "offset" && selectedShapes.length !== 1)) {
       setShellTool(null);
       return;
     }
@@ -10788,20 +10796,42 @@ export function LayerlingEditor({
       const shrink = shellTool.shrink === true;
       const keepCopy = shellTool.keepCopy === true;
       const size = `${shrink ? "-" : "+"}${Number(thickness.toFixed(2))}`;
-      void offsetShape(target, thickness, shrink, edges, keepCopy, shellTool.sideways === true)
-        .then(({ shape: offset, asMesh }) => {
+      // Every selected body, one after the other (the CAD worker holds one body at a time) with the same settings; one
+      // that fails stops the lot and nothing is changed (Discussion #2379). Each result stays a body of its own.
+      const targets = selectedShapes.slice();
+      void (async () => {
+        const made: { target: WorkplaneShape; offset: WorkplaneShape; asMesh: boolean }[] = [];
+        for (const one of targets) {
+          try {
+            const { shape: offset, asMesh } = await offsetShape(one, thickness, shrink, edges, keepCopy, shellTool.sideways === true);
+            made.push({ target: one, offset, asMesh });
+          } catch (error) {
+            const message = error instanceof Error ? localizedError(error.message) : String(error);
+            throw new Error(targets.length > 1 ? t("offset.errorBody", { name: displayShapeName(one), message }) : message);
+          }
+        }
+        return made;
+      })()
+        .then((results) => {
+          const byId = new Map(results.map((entry) => [entry.target.id, entry.offset]));
           // A body offset in place may come back unturned, its turn baked into its mesh: its pinned notes stay where they were.
-          if (!keepCopy && !historyViewStateRef.current) notesRef.current = notesOnNewFrame(notesRef.current, target, offset);
-          const done = keepCopy ? t("status.offsetCopy", { size }) : t(shrink ? "status.offsetShrunk" : "status.offsetGrown", { size: Number(thickness.toFixed(2)) });
+          if (!keepCopy && !historyViewStateRef.current) {
+            for (const entry of results) notesRef.current = notesOnNewFrame(notesRef.current, entry.target, entry.offset);
+          }
+          const many = results.length > 1;
+          const done = keepCopy
+            ? t(many ? "status.offsetCopyMany" : "status.offsetCopy", { size, count: results.length })
+            : t(many ? (shrink ? "status.offsetShrunkMany" : "status.offsetGrownMany") : (shrink ? "status.offsetShrunk" : "status.offsetGrown"), { size: Number(thickness.toFixed(2)), count: results.length });
+          const next = keepCopy ? [...shapesRef.current, ...results.map((entry) => entry.offset)] : shapesRef.current.map((candidate) => byId.get(candidate.id) ?? candidate);
           commitShapes(
-            keepCopy ? [...shapesRef.current, offset] : shapesRef.current.map((candidate) => candidate.id === target.id ? offset : candidate),
-            offset.id,
-            asMesh ? `${done}. ${t("status.offsetAsMesh")}` : done,
+            next,
+            results.map((entry) => entry.offset.id),
+            results.some((entry) => entry.asMesh) ? `${done}. ${t("status.offsetAsMesh")}` : done,
           );
           setShellTool(null);
         })
         .catch((error: unknown) => {
-          const message = error instanceof Error ? localizedError(error.message) : String(error);
+          const message = error instanceof Error ? error.message : String(error);
           setShellTool((current) => current ? { ...current, busy: false, error: message } : current);
         });
       return;
@@ -10828,7 +10858,7 @@ export function LayerlingEditor({
         const message = shellToolErrorText(error, target);
         setShellTool((current) => current ? { ...current, busy: false, error: message } : current);
       });
-  }, [commitShapes, hollowedWithTool, offsetShape, selectedShape, selectedShapes.length, shellBody, shellTool, shellToolErrorText, withPartsRemade]);
+  }, [commitShapes, hollowedWithTool, offsetShape, selectedShape, selectedShapes, shellBody, shellTool, shellToolErrorText, withPartsRemade]);
 
   /*
    * The preview (Discussion #1811): a moment after the panel's settings come to rest the body is hollowed with them and
@@ -23335,6 +23365,8 @@ export function LayerlingEditor({
     if (single && (single.groupedShapes?.length || wasGroupBeforeEdgeTreatments(single)) && !groupsHeld) items.push({ key: "ungroup", label: t("contextMenu.ungroup"), shortcut: "Ctrl+Shift+G", onSelect: ungroupSelected });
     if (!groupsHeld && selectedShapes.some(hasGroupsInside)) items.push({ key: "ungroupAll", label: t("contextMenu.ungroupAll"), onSelect: ungroupSelectedAllLevels });
     if (canSeparateSelectedParts && !bodyHeld) items.push({ key: "separateParts", label: t("inspector.separateParts"), onSelect: separateSelectedParts });
+    // Several bodies are offset one by one with the same settings (Discussion #2379).
+    if (!single && selectedShapes.length > 1 && !bodyHeld && canOffsetSelection) items.push({ key: "offset", label: t("editor.tool.offset"), separated: true, onSelect: startOffsetTool });
     if (single && !bodyHeld) {
       items.push(
         { key: "chamfer", label: t("editor.tool.chamfer"), separated: true, onSelect: () => startEdgeModifier("chamfer") },
@@ -23444,6 +23476,7 @@ export function LayerlingEditor({
         canAlign={selectedShapes.length > 1 && selectedShapes.some((shape) => !shape.locked)}
         // A hole takes them too (#1055): a box hole with round vertical edges cuts a pocket with round inside corners.
         canEdgeModify={selectedShapes.length === 1 && Boolean(selectedShape && !bodyLocked(selectedShape) && !isNonSolidShape(selectedShape))}
+        canOffset={canOffsetSelection}
         edgeModifierKind={edgeModifier?.kind ?? null}
         mirrorMode={mirrorMode}
         canSplit={canSplitSelection}
@@ -24590,7 +24623,7 @@ export function LayerlingEditor({
       ) : null}
       {shellTool?.mode === "offset" && selectedShape ? (
         <OffsetPanel
-          targetName={selectedShape.name}
+          targetName={selectedShapes.length > 1 ? t("offset.targetMany", { count: selectedShapes.length }) : selectedShape.name}
           distance={shellTool.thickness}
           shrink={shellTool.shrink === true}
           sideways={shellTool.sideways === true}
@@ -24599,9 +24632,9 @@ export function LayerlingEditor({
           workspace={workspaceSettings}
           busy={shellTool.busy}
           error={shellTool.error}
-          appliedFeatureCount={selectedEdgeFeatureCount}
-          reversibleFeatureCount={selectedReversibleEdgeFeatureCount}
-          historyOptions={selectedEdgeHistoryOptions}
+          appliedFeatureCount={selectedShapes.length > 1 ? 0 : selectedEdgeFeatureCount}
+          reversibleFeatureCount={selectedShapes.length > 1 ? 0 : selectedReversibleEdgeFeatureCount}
+          historyOptions={selectedShapes.length > 1 ? [] : selectedEdgeHistoryOptions}
           onRemoveFeature={removeEdgeTreatment}
           onEditFeature={editEdgeTreatment}
           onDistanceChange={(value) => setShellTool((current) => current ? { ...current, thickness: value, error: null } : current)}

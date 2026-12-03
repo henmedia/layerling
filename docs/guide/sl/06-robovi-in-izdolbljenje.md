@@ -245,6 +245,8 @@ Vsako ploskev telesa lahko premakneš za isto razdaljo navzven ali navznoter. To
 4. Obkljukaj {{ui:offset.copy}}, da del ostane, kakršen je, povečano telo pa dobiš kot kopijo, ki je že luknja. To luknjo združi v skupino s protikosom in izreže natanko zračnost, ki si jo izbral.
 5. Klikni {{ui:offset.apply}}.
 
+Izberi več teles in orodje vsako premakne posebej, za isto razdaljo in z istimi nastavitvami; vsak rezultat ostane samostojno telo. To je primerno za veliko majhnih lukenj, ki naj vse dobijo enak odmik. Če ene ni mogoče premakniti, se nobena ne spremeni, okno pa jo poimenuje.
+
 Označi {{ui:offset.sideways}}, ko naj se poveča ali zmanjša le obris: stranice se premaknejo za razdaljo, vsaka ravna zgornja in spodnja ploskev pa ostane na svoji višini. Tabla dobi rob naokoli, podstavek postane širši, telo pa ne postane višje. Pri stopničastem telesu vsaka stopnica obdrži svojo višino. Tudi besedilo, ki se odmakne prek svojih obrisov, takrat obdrži svojo višino.
 
 Brez kljukice se odmakne samo telo. Postane fiksno natančno telo, kot po posnetju: seznam na vrhu okna odmik vzame nazaj, {{ui:edge.editAction}} pa orodje znova odpre s staro razdaljo. Odmakniti je mogoče le natančna telesa CAD - kvadre, valje in druge oblike, njihove skupine, uvožene dele STEP. Telo, ki je samo trikotniška mreža, kot mnogi uvozi STL, se odmakne kot mreža, kot je opisano spodaj. Razdalja, ki je za telo prevelika, na primer zmanjšanje čez najtanjšo steno, se zavrne.
