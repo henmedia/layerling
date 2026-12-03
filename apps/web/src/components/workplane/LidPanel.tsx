@@ -10,6 +10,7 @@ import { MAX_LID_TURN_LENGTH, MIN_LID_TURN_LENGTH, lidTurnButtonMeasures } from 
 import { IconOptionSelector } from "@/components/workplane/IconOptionSelector";
 import { LidLatchPicture } from "@/components/workplane/LidLatchPictures";
 import { EdgeModifierSlider } from "@/components/workplane/EdgeModifierPanel";
+import { lidTurnsWithHinge } from "@/lib/lidGroup";
 import {
   LID_FITS,
   LID_HANDLES,
@@ -1065,10 +1066,13 @@ export function LidPanel({
       ) : null}
 
       <label className="edge-modifier-field offset-copy">
-        <input type="checkbox" checked={settings.centreOnPlate} disabled={busy} onChange={(event) => onChange({ centreOnPlate: event.target.checked })} data-testid="lid-centre-on-plate" />
+        {/* A lid that is changed takes the old one's place: nothing is moved, so the box cannot be centred (PR #2340). */}
+        <input type="checkbox" checked={settings.centreOnPlate && !replaces} disabled={busy || replaces} onChange={(event) => onChange({ centreOnPlate: event.target.checked })} data-testid="lid-centre-on-plate" />
         <span>{t("lid.centreOnPlate")}</span>
       </label>
-      {settings.centreOnPlate ? <span className="shell-openings-summary">{t("lid.centreOnPlateHint")}</span> : null}
+      {settings.centreOnPlate && !replaces ? <span className="shell-openings-summary">{t("lid.centreOnPlateHint")}</span> : null}
+      {/* The half turn with the hinge comes with or without the move to the middle (lidTurnsWithHinge). */}
+      {lidTurnsWithHinge(settings.hinge, settings.hingeSide, settings.stackTop) ? <span className="shell-openings-summary" data-testid="lid-hinge-turn-hint">{t("lid.hingeTurnHint")}</span> : null}
 
       {preview ? (
         <div className="lid-preview" data-testid="lid-preview">

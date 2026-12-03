@@ -169,10 +169,30 @@ export function lidPlaceAgain(
  * Whether Make lid turns a hinged lid half round as it lays it beside the box (Discussion #2308). The lid is turned
  * over about the left-right axis to lie on its plate, which puts a hinge at the back of the box at the front of the lid.
  * Turned half round on the plate as well, its hinge lies on the same side as the box's, the two in line; a hinge on
- * the left or the right already does.
+ * the left or the right already does. A stacking top prints upright, not turned over, so its hinge is already on the
+ * box's side and it is not turned (PR #2340).
  */
-export function lidTurnsWithHinge(hinge: boolean, side: string): boolean {
-  return hinge && (side === "back" || side === "front");
+export function lidTurnsWithHinge(hinge: boolean, side: string, stackTop = false): boolean {
+  return hinge && !stackTop && (side === "back" || side === "front");
+}
+
+/**
+ * Whether a latch's loose parts are printed on the box rather than beside the lid (PR #2340): bolts stay in their
+ * tubes, turn latches' bars on their pins and draw latches' levers on the box. They stay where they are when the lid
+ * is turned with its hinge. Clips and sliders lie beside the lid and turn with it.
+ */
+export function lidLatchOnBox(style: string | undefined): boolean {
+  return style === "bolt" || style === "turn" || style === "draw";
+}
+
+/**
+ * The lid and its loose parts turned half round about the lid's centre with its hinge (`lidTurnsWithHinge`), as Make
+ * lid lays them out and its grey preview shows them; the parts for which `onBox` is true are printed on the box and
+ * stay where they are (PR #2340).
+ */
+export function lidTurnedWithHinge(lid: WorkplaneShape, loose: readonly WorkplaneShape[], onBox: (part: WorkplaneShape) => boolean): { lid: WorkplaneShape; loose: WorkplaneShape[] } {
+  const [turned, ...parts] = lidPartsTurned([lid, ...loose], { x: lid.x, z: lid.z }, 180);
+  return { lid: turned, loose: loose.map((part, index) => (onBox(part) ? part : parts[index])) };
 }
 
 /**

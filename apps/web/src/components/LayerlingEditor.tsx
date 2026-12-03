@@ -39,7 +39,7 @@ import { limitedText } from "@/lib/textLength";
 import { NAME_TAG_LAYERS, NAME_TAG_LETTER_SIZE, textKerningPatch, textLetterSize, textLetterSizePatch, textShrinkPatch, textSpacingPatch } from "@/lib/nameTag";
 import { DEFAULT_ICON_TAG_WIDTH, ICON_TAG_LAYERS, iconLayersReach, iconTagFinishedWidth, iconWidthInFinished, MAX_ICON_TAG_WIDTH, MIN_ICON_TAG_WIDTH, isIconLayerBody, layersOnlyRecolored, normalizeIconTagCount } from "@/lib/iconTag";
 import { automaticFlexiJoints, automaticFoldJoints, DEFAULT_FLEXI_FOLD, FLEXI_DEFAULTS, normalizeFlexiOptions, type FlexiOptions } from "@/lib/flexiJoints";
-import { isLidBox, lidBodyUp, lidGroupBody, lidGroupBodyResized, lidGroupStretched, lidOnOtherEndOnly, lidOnTop, lidPartsTurned, lidPlaceAgain, lidSetMoved, lidSetToPlateMiddle, lidsAllOnTop, lidToChange, lidTurnsWithHinge } from "@/lib/lidGroup";
+import { isLidBox, lidBodyUp, lidGroupBody, lidLatchOnBox, lidGroupBodyResized, lidGroupStretched, lidOnOtherEndOnly, lidOnTop, lidPartsTurned, lidPlaceAgain, lidSetMoved, lidSetToPlateMiddle, lidsAllOnTop, lidToChange, lidTurnedWithHinge, lidTurnsWithHinge } from "@/lib/lidGroup";
 import { shellInsertForShapes, shellInsertLaid } from "@/lib/shellInsertShapes";
 import { SHELL_INSERT_LID_ROOM } from "@/lib/shellInsert";
 import { LID_DEFAULTS, groupedWithMagnets, lidTargetsWithoutCorners, lidHingedBefore, lidPanelAsk, lidPreviewParts, type LidPreviewPart, lidLabelHoles, lidLabelsFit, lidLabelsMoved, lidDefaults, lidNeckFit, lidNeckFitPatch, lidStandardThread, magnetPocketDepth, normalizeLidOptions, type LidOptions, type LidThreadStandard } from "@/lib/lidTool";
@@ -445,7 +445,8 @@ function partsRemadeNote(message: string, parts: { remade: number; failed: strin
 }
 
 /** What Make lid made, handed over instead of laid into the design: the body grouped with the lid's parts (null: it stays as it is), the lid, and the loose parts beside it. */
-type LidMade = { body: WorkplaneShape | null; lid: WorkplaneShape; loose: WorkplaneShape[]; message: string };
+/** What Make lid made, for `withLidsRemade`; `onBox` are the ids of the loose parts printed on the box (`lidLatchOnBox`). */
+type LidMade = { body: WorkplaneShape | null; lid: WorkplaneShape; loose: WorkplaneShape[]; onBox: string[]; message: string };
 
 type WithoutRequestId<T> = T extends unknown ? Omit<T, "requestId"> : never;
 type CadModifierWorkerPayload = WithoutRequestId<CadModifierWorkerRequest>;
@@ -9890,7 +9891,10 @@ export function LayerlingEditor({
       if (!options.centreOnPlate || targets.some((shape) => bodyLocked(shape))) return list;
       const boxIds = new Set(box.map((shape) => shape.id));
       const ids = new Set([...boxIds, ...made.map((shape) => shape.id)]);
-      list.forEach((shape) => { if (shape.insertFor && boxIds.has(shape.insertFor.body)) ids.add(shape.id); });
+      // The box's loose insert goes with it, unless it is locked (PR #2340): then nothing moves, as for a locked box.
+      const inserts = list.filter((shape) => shape.insertFor && boxIds.has(shape.insertFor.body));
+      if (inserts.some((shape) => bodyLocked(shape))) return list;
+      inserts.forEach((shape) => ids.add(shape.id));
       centred = lidSetToPlateMiddle(workspaceSettingsRef.current, list.filter((shape) => boxIds.has(shape.id)), list.filter((shape) => ids.has(shape.id)));
       return lidSetMoved(list, ids, centred);
     };
@@ -10024,7 +10028,7 @@ export function LayerlingEditor({
           : t("status.lidMadeScrewCapOnlyNotRound", { standard: standardName, diameter: millimetres(screw.diameter) })
         : withExtras(t("status.lidMade", { type }));
       lid = linked(lid, targets[0], []);
-      if (into) into({ body: null, lid, loose: [], message });
+      if (into) into({ body: null, lid, loose: [], onBox: [], message });
       else {
         let list = [...shapesRef.current, lid];
         let said = message;
@@ -10115,15 +10119,15 @@ export function LayerlingEditor({
         : t("status.lidMade", { type });
     // A pin printed apart, end plugs and a tether are bodies of their own beside the lid.
     let loose = [...(hinge?.pin ? [hinge.pin] : []), ...(hinge?.plugs ? [hinge.plugs] : []), ...(latch?.clips ? [latch.clips] : []), ...(tether ? [tether.part] : [])];
+    // Latches' bolts, bars and levers are printed on the box, not beside the lid (PR #2340).
+    const onBox = new Set(latch?.clips && lidLatchOnBox(latch.style) ? [latch.clips.id] : []);
     // A lid hinged at the back or the front turned half round with what is printed on it or beside it (Discussion #2308),
-    // so its hinge lies on the same side as the box's.
-    if (hinge && lidTurnsWithHinge(options.hinge, options.hingeSide)) {
-      const [turned, ...parts] = lidPartsTurned([lid, ...loose], { x: lid.x, z: lid.z }, 180);
-      lid = turned;
-      loose = parts;
+    // so its hinge lies on the same side as the box's; a stacking top prints upright and is not turned.
+    if (hinge && lidTurnsWithHinge(options.hinge, options.hingeSide, options.stackTop)) {
+      ({ lid, loose } = lidTurnedWithHinge(lid, loose, (part) => onBox.has(part.id)));
     }
     lid = linked(lid, body, loose);
-    if (into) into({ body, lid, loose, message: withClosedHolesNote(withExtras(message), grouped.closedHoles) });
+    if (into) into({ body, lid, loose, onBox: [...onBox], message: withClosedHolesNote(withExtras(message), grouped.closedHoles) });
     else {
       // The box now stands in the design as this group: what belonged to the box - its loose insert - belongs to the group.
       const moved = targets.length === 1 ? remaining.map((shape) => shape.insertFor?.body === targets[0].id ? { ...shape, insertFor: { body: body.id } } : shape) : remaining;
@@ -10178,7 +10182,7 @@ export function LayerlingEditor({
     let shapes = list;
     let remade = 0;
     let failed: string | null = null;
-    let last: { message: string; result: Awaited<ReturnType<typeof makeLid>> } | null = null;
+    let last: { message: string; result: Awaited<ReturnType<typeof makeLid>>; ids: Map<string, string> } | null = null;
     for (const old of lids) {
       const link = old.lidFor!;
       // Grouped with the lid's parts, the box inside the group has an id of its own.
@@ -10199,13 +10203,25 @@ export function LayerlingEditor({
       const dx = place.x - plan.lid.x;
       const dz = place.z - plan.lid.z;
       const dy = (place.elevation ?? 0) - (plan.lid.elevation ?? 0);
-      const shifted = plan.loose.map((part, index) => ({ ...part, id: link.parts?.[index] ?? part.id, x: part.x + dx, z: part.z + dz, elevation: (part.elevation ?? 0) + dy }));
-      // The lid takes the old one's turn: where that differs from the new one's only about the vertical (a lid turned
-      // half round with its hinge, Discussion #2308, or by hand), its loose parts turn round it by as much.
-      const aboutVertical = Math.abs((old.rotationX ?? 0) - (plan.lid.rotationX ?? 0)) < 1e-6 && Math.abs((old.rotationZ ?? 0) - (plan.lid.rotationZ ?? 0)) < 1e-6;
-      const loose = aboutVertical ? lidPartsTurned(shifted, { x: place.x, z: place.z }, (old.rotation ?? 0) - (plan.lid.rotation ?? 0)) : shifted;
+      // The loose parts take the old ones' ids, so what Make lid answers names them as they are in the design.
+      const ids = new Map(plan.loose.map((part, index) => [part.id, link.parts?.[index] ?? part.id]));
+      const onBox = new Set(plan.onBox.map((id) => ids.get(id) ?? id));
+      const shifted = plan.loose.map((part) => ({ ...part, id: ids.get(part.id) ?? part.id, x: part.x + dx, z: part.z + dz, elevation: (part.elevation ?? 0) + dy }));
+      // Only a turn made by hand carries over (PR #2340): where the old lid was turned half round with its hinge and the
+      // new one is not, or the other way round (Discussion #2308), the old one's turn is taken with that half turn undone
+      // or added, as the new lid already is turned with its hinge or not.
+      const turns = (given: Partial<Record<keyof LidOptions, unknown>>) => {
+        const asked = normalizeLidOptions(given);
+        return lidTurnsWithHinge(asked.hinge, asked.hingeSide, asked.stackTop);
+      };
+      const facing = turns(link.options) !== turns(options) ? lidPartsTurned([old], { x: old.x, z: old.z }, 180)[0] : old;
+      // The lid takes that turn: where it differs from the new one's only about the vertical, its loose parts beside it
+      // turn round it by as much; those printed on the box (`lidLatchOnBox`) stay with the box.
+      const aboutVertical = Math.abs((facing.rotationX ?? 0) - (plan.lid.rotationX ?? 0)) < 1e-6 && Math.abs((facing.rotationZ ?? 0) - (plan.lid.rotationZ ?? 0)) < 1e-6;
+      const turned = aboutVertical ? lidPartsTurned(shifted, { x: place.x, z: place.z }, (facing.rotation ?? 0) - (plan.lid.rotation ?? 0)) : shifted;
+      const loose = turned.map((part, index) => (onBox.has(part.id) ? { ...plan.loose[index], id: part.id } : part));
       const lid: WorkplaneShape = canonicalizeShape({
-        ...plan.lid, id: old.id, name: old.name, color: old.color, ...place, rotation: old.rotation, rotationX: old.rotationX, rotationZ: old.rotationZ,
+        ...plan.lid, id: old.id, name: old.name, color: old.color, ...place, rotation: facing.rotation, rotationX: facing.rotationX, rotationZ: facing.rotationZ,
         mirrorX: old.mirrorX, mirrorY: old.mirrorY, mirrorZ: old.mirrorZ, ...(old.locked ? { locked: old.locked } : {}),
         lidFor: { ...plan.lid.lidFor!, body: body.id, parts: loose.map((part) => part.id) },
       });
@@ -10216,9 +10232,9 @@ export function LayerlingEditor({
         ...loose,
       ];
       remade += 1;
-      last = { message: plan.message, result };
+      last = { message: plan.message, result, ids };
     }
-    return { shapes, remade, failed, last: last as { message: string; result: Awaited<ReturnType<typeof makeLid>> } | null };
+    return { shapes, remade, failed, last: last as { message: string; result: Awaited<ReturnType<typeof makeLid>>; ids: Map<string, string> } | null };
   }, [lidGeometryTargets, makeLid]);
 
   /**
@@ -10256,7 +10272,16 @@ export function LayerlingEditor({
     commitShapes(next.shapes, old.id, next.insert === "remade" ? `${next.last.message} ${t("status.insertRemade")}` : next.last.message);
     const made = next.last.result;
     if (!made.ok) return made;
-    return "bodyId" in made ? { ...made, id: old.id, bodyId: body.id, changed: true as const } : { ...made, id: old.id, changed: true as const };
+    if (!("bodyId" in made)) return { ...made, id: old.id, changed: true as const };
+    // The loose parts took the old ones' ids in the design (withLidsRemade): the answer names them by those (PR #2340).
+    const ids = next.last.ids;
+    const id = (value: string | null | undefined) => (value ? ids.get(value) ?? value : value);
+    return {
+      ...made, id: old.id, bodyId: body.id, changed: true as const,
+      ...(made.hinge ? { hinge: { ...made.hinge, pinId: id(made.hinge.pinId) ?? null, plugsId: id(made.hinge.plugsId) ?? null } } : {}),
+      ...(made.latches?.clipsId ? { latches: { ...made.latches, clipsId: id(made.latches.clipsId)! } } : {}),
+      ...(made.tether ? { tether: { ...made.tether, partId: id(made.tether.partId)! } } : {}),
+    };
   }, [commitShapes, makeLid, withPartsRemade]);
 
   const startLidTool = useCallback(() => {
@@ -10358,7 +10383,16 @@ export function LayerlingEditor({
           const geometry = await lidGeometryTargets(without.targets);
           if (stop()) return;
           const result = await lidPreviewOffThread(geometry, asked, controller.signal);
-          if (result.lid) return done(lidPreviewParts(result), null);
+          if (result.lid) {
+            // Turned with its hinge as Make lid lays it out (lidTurnedWithHinge), so the preview shows the lid as it comes.
+            const parts = lidPreviewParts(result);
+            if (!result.hinge || !lidTurnsWithHinge(asked.hinge, asked.hingeSide, asked.stackTop)) return done(parts, null);
+            const clips = result.latch?.clips && lidLatchOnBox(result.latch.style) ? result.latch.clips : null;
+            const beside = parts.filter((part) => part.role === "loose").map((part) => part.shape);
+            const turned = lidTurnedWithHinge(result.lid, beside, (shape) => shape === clips);
+            let next = 0;
+            return done(parts.map((part) => part.role === "lid" ? { ...part, shape: turned.lid } : part.role === "loose" ? { ...part, shape: turned.loose[next++] } : part), null);
+          }
           return done(null, "text" in result ? t("lid.preview.text") : result.error);
         } catch {
           done(null, t("lid.preview.failed"));

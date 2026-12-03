@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { WorkplaneShape } from "@/types/layerling";
-import { lidPartsTurned, lidSetMoved, lidSetToPlateMiddle, lidTurnsWithHinge } from "@/lib/lidGroup";
+import { lidLatchOnBox, lidPartsTurned, lidSetMoved, lidSetToPlateMiddle, lidTurnedWithHinge, lidTurnsWithHinge } from "@/lib/lidGroup";
 import { normalizeLidOptions } from "@/lib/lidTool";
 import { shapeBedFootprint } from "@/lib/printBed";
 import { sceneShape } from "@/lib/shapeCatalog";
@@ -60,5 +60,32 @@ describe("Make lid: box and lid in the middle of the plate", () => {
     expect(lidTurnsWithHinge(true, "left")).toBe(false);
     expect(lidTurnsWithHinge(true, "right")).toBe(false);
     expect(lidTurnsWithHinge(false, "back")).toBe(false);
+  });
+
+  it("does not turn a stacking top, which prints upright with its hinge already on the box's side (PR #2340)", () => {
+    expect(lidTurnsWithHinge(true, "back", true)).toBe(false);
+    expect(lidTurnsWithHinge(true, "front", true)).toBe(false);
+    expect(lidTurnsWithHinge(true, "back", false)).toBe(true);
+  });
+
+  it("knows the latches whose loose parts are printed on the box (PR #2340)", () => {
+    expect(lidLatchOnBox("bolt")).toBe(true);
+    expect(lidLatchOnBox("turn")).toBe(true);
+    expect(lidLatchOnBox("draw")).toBe(true);
+    expect(lidLatchOnBox("clip")).toBe(false);
+    expect(lidLatchOnBox("slider")).toBe(false);
+    expect(lidLatchOnBox(undefined)).toBe(false);
+  });
+
+  it("turns the lid and the parts beside it, and leaves the parts printed on the box where they are (PR #2340)", () => {
+    const lid = part("lid", 100, 0, 80, 60);
+    const pin = part("pin", 100, 40, 70, 2);
+    // Bolts in their tubes on the box, 100 mm to the left of the lid.
+    const bolts = part("bolts", 0, 25, 60, 8);
+    const turned = lidTurnedWithHinge(lid, [pin, bolts], (shape) => shape.id === "bolts");
+    expect(turned.lid).toMatchObject({ id: "lid", x: 100, z: 0, rotation: 180 });
+    expect(turned.loose[0]).toMatchObject({ id: "pin", x: 100, z: -40, rotation: 180 });
+    // Turned with the lid, the bolts would have landed 200 mm to the right of where they print.
+    expect(turned.loose[1]).toBe(bolts);
   });
 });
