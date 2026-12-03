@@ -432,13 +432,53 @@ export function vaseDrawingSettings(shape: { width: number; depth: number; heigh
  * height and diameter they had; the frame carries the measures.
  */
 export function vaseDrawingPatch(shape: { vase?: unknown }, drawing: VaseSettings) {
-  const stored = normalizeVaseSettings(shape.vase);
-  const vase = normalizeVaseSettings({ ...drawing, height: stored.height, diameter: stored.diameter });
-  const body = Math.max(1, drawing.height);
-  const height = vase.legMode === "angeformt" ? body + vase.legHeight : body;
+  const { vase, height } = vaseDrawingTarget(shape, drawing);
   // Built at the real diameter, the vase's box is the frame (spans scale with the diameter).
   const spans = vaseSpans(vaseSettingsInFrame(vase, drawing.diameter, drawing.diameter, height));
   return { vase, width: spans.x, depth: spans.y, size: Math.max(spans.x, spans.y), height };
+}
+
+/** The vase's own settings from the drawing boards' ones (height and diameter kept as stored) and the frame's height. */
+function vaseDrawingTarget(shape: { vase?: unknown }, drawing: VaseSettings) {
+  const stored = normalizeVaseSettings(shape.vase);
+  const vase = normalizeVaseSettings({ ...drawing, height: stored.height, diameter: stored.diameter });
+  const body = Math.max(1, drawing.height);
+  return { vase, height: vase.legMode === "angeformt" ? body + vase.legHeight : body };
+}
+
+/** How long vaseDrawingPatchOffThread waits for the worker before the vase is built here instead. */
+const DRAWING_BUILD_LIMIT_MS = 8000;
+
+/**
+ * vaseDrawingPatch with both bodies it takes built on the worker (Discussion #2232): when a drag in the drawing window
+ * ended, the vase was built in its own detail on the thread the editor runs on, and the editor stood still for as long
+ * as that took. First the body at the drawn diameter is built, whose box is the frame; then the body the editor draws
+ * in that frame, which is as wide as the frame's larger side and so another body where that side is narrower than the
+ * widest diameter (a twisted polygon, say).
+ * `apply` gets the patch once both are there, so taking it in builds nothing here; where no worker can run (tests),
+ * and for bodies built before, it comes at once.
+ *
+ * `apply` is called exactly once. A newer change of the same vase from elsewhere (its panel, an assistant) drops this
+ * one's wait for the worker (vaseShapePatchOffThread hands on only the newest), and a worker that does not answer
+ * leaves it waiting: after DRAWING_BUILD_LIMIT_MS the patch is built here, as before there was a worker.
+ */
+export function vaseDrawingPatchOffThread(shape: { id?: string; vase?: unknown }, drawing: VaseSettings, apply: (patch: ReturnType<typeof vaseDrawingPatch>) => void) {
+  const { vase, height } = vaseDrawingTarget(shape, drawing);
+  let finished = false;
+  let limit: ReturnType<typeof setTimeout> | null = null;
+  const finish = () => {
+    if (finished) return;
+    finished = true;
+    if (limit !== null) clearTimeout(limit);
+    apply(vaseDrawingPatch(shape, drawing));
+  };
+  vaseShapePatchOffThread({ id: shape.id, width: drawing.diameter, depth: drawing.diameter, height }, vase, () => {
+    if (finished) return;
+    // The first body is known now: the frame is worked out from it without building anything.
+    const frame = vaseDrawingPatch(shape, drawing);
+    vaseShapePatchOffThread({ id: shape.id, width: frame.width, depth: frame.depth, height: frame.height }, vase, finish, { full: true });
+  }, { full: true });
+  if (!finished) limit = setTimeout(finish, DRAWING_BUILD_LIMIT_MS);
 }
 
 /** What printing a vase takes, and what to look out for: the core's checks and the notes it was built with (in German). */
