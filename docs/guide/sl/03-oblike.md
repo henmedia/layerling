@@ -272,6 +272,8 @@ Kartica {{ui:inspector.vasePrint}} pove, kaj vaza potrebuje za tisk: težo v izb
 
 {{ui:prop.vaseQuality}} določa, kako fino se vaza razdeli na trikotnike: finejše je videti bolj gladko, a pri velikih vazah upočasni urejevalnik.
 
+Gladka okrogla vaza je natančno telo, kot zavrtena skica: krog kot {{ui:prop.vaseSection}}, brez vzorca, raven rob zgoraj in spodaj ter nič izrezanega (brez odtočnih lukenj, predrte stene, pokrova, svetilke, nog ali stenske letve). Tedaj sprejme {{ui:editor.tool.chamfer}}, {{ui:editor.tool.fillet}} in {{ui:editor.tool.deleteFace}}, izvoz STEP pa zapiše njeno pravo ukrivljeno steno. Vsaka druga vaza ostane mreža trikotnikov.
+
 ## Patties: plošča z vzorcem
 
 {{ui:shape.patties}} je ravna plošča z vzorcem: šablona za glazuro ali barvo, žig, podloga, s katero se vzorec povalja v glino, podstavek, prezračevalna mreža. Najdete jo v knjižnici pod {{ui:library.section.decorative}}. Plošča se vsakič zgradi iz svojih nastavitev, zato je vse mogoče kadar koli spremeniti, tudi po shranjevanju:

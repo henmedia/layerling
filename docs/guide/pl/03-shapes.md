@@ -272,6 +272,8 @@ Karta {{ui:inspector.vasePrint}} mówi, czego wazon potrzebuje do druku: jego ma
 
 {{ui:prop.vaseQuality}} ustawia, jak dokładnie wazon jest dzielony na trójkąty: dokładniej wygląda gładziej, ale przy dużych wazonach spowalnia edytor.
 
+Gładki okrągły wazon jest dokładną bryłą, jak obrócony szkic: okrąg jako {{ui:prop.vaseSection}}, bez wzoru, prosta krawędź u góry i u dołu, i nic w nim nie wycięto (bez otworów odpływowych, ażurowej ścianki, pokrywki, lampy, nóżek ani szyny ściennej). Wtedy przyjmuje {{ui:editor.tool.chamfer}}, {{ui:editor.tool.fillet}} i {{ui:editor.tool.deleteFace}}, a eksport STEP zapisuje jego prawdziwą zakrzywioną ściankę. Każdy inny wazon pozostaje siatką trójkątów.
+
 ## Patties: płytka ze wzorem
 
 {{ui:shape.patties}} to płaska płytka ze wzorem: szablon do szkliwa lub farby, stempel, mata do odciskania faktury w glinie, podkładka pod garnek, kratka wentylacyjna. Znajdziesz ją w bibliotece w sekcji {{ui:library.section.decorative}}. Płytka jest za każdym razem budowana ze swoich ustawień, więc wszystko można zmienić w dowolnej chwili, także po zapisaniu:

@@ -268,6 +268,8 @@ De kaart {{ui:inspector.vasePrint}} zegt wat de vaas bij het printen nodig heeft
 
 {{ui:prop.vaseQuality}} bepaalt hoe fijn de vaas in driehoeken wordt verdeeld: fijner ziet er gladder uit, maar maakt de editor bij grote vazen trager.
 
+Een gladde ronde vaas is een exact lichaam, zoals een gedraaide schets: een cirkel als {{ui:prop.vaseSection}}, geen patroon, een rechte rand en bodemrand, en niets erin uitgesneden (geen afvoergaten, opengewerkte wand, deksel, lamp, poten of wandrail). Dan neemt hij {{ui:editor.tool.chamfer}}, {{ui:editor.tool.fillet}} en {{ui:editor.tool.deleteFace}} aan, en de STEP-export schrijft zijn echte gebogen wand. Elke andere vaas blijft een net van driehoeken.
+
 ## Patties: een patroonplaat
 
 {{ui:shape.patties}} is een vlakke plaat met een patroon: een sjabloon voor glazuur of verf, een stempel, een mat om een structuur in klei te rollen, een onderzetter, een ventilatierooster. Je vindt hem in de bibliotheek onder {{ui:library.section.decorative}}. De plaat wordt elke keer uit zijn instellingen opgebouwd, dus alles blijft te wijzigen, ook na het opslaan:

@@ -272,6 +272,8 @@ La tarjeta {{ui:inspector.vasePrint}} indica lo que necesita el jarrón para imp
 
 {{ui:prop.vaseQuality}} fija lo fino que se divide el jarrón en triángulos: más fino se ve más suave, pero hace el editor más lento con jarrones grandes.
 
+Un jarrón redondo liso es un cuerpo exacto, como un boceto revolucionado: un círculo como {{ui:prop.vaseSection}}, sin patrón, con el borde y la arista del fondo rectos, y sin nada recortado (sin agujeros de drenaje, pared calada, tapa, lámpara, patas ni riel de pared). Entonces admite {{ui:editor.tool.chamfer}}, {{ui:editor.tool.fillet}} y {{ui:editor.tool.deleteFace}}, y la exportación STEP escribe su verdadera pared curva. Cualquier otro jarrón sigue siendo una malla de triángulos.
+
 ## Patties: una placa con patrón
 
 {{ui:shape.patties}} es una placa plana con un patrón: una plantilla para esmalte o pintura, un sello, una manta para grabar una textura en la arcilla, un salvamanteles, una rejilla de ventilación. Está en la biblioteca, en {{ui:library.section.decorative}}. La placa se construye cada vez a partir de sus ajustes, así que todo se puede cambiar en cualquier momento, también después de guardar:

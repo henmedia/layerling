@@ -272,6 +272,8 @@ La carte {{ui:inspector.vasePrint}} indique ce que l'impression du vase demande 
 
 {{ui:prop.vaseQuality}} règle la finesse du découpage en triangles : plus fin paraît plus lisse, mais ralentit l'éditeur pour les grands vases.
 
+Un vase rond uni est un corps exact, comme une esquisse en révolution : un cercle comme {{ui:prop.vaseSection}}, aucun motif, un bord et une arête de fond droits, et rien de découpé dedans (pas de trous d'écoulement, de paroi ajourée, de couvercle, de lampe, de pieds ni de rail mural). Il accepte alors {{ui:editor.tool.chamfer}}, {{ui:editor.tool.fillet}} et {{ui:editor.tool.deleteFace}}, et l'export STEP écrit sa vraie paroi courbe. Tout autre vase reste un maillage de triangles.
+
 ## Patties : une plaque à motif
 
 {{ui:shape.patties}} est une plaque plate qui porte un motif : un pochoir pour l'émail ou la peinture, un tampon, un tapis pour imprimer une texture dans l'argile, un dessous de plat, une grille d'aération. Elle se trouve dans la bibliothèque sous {{ui:library.section.decorative}}. La plaque est reconstruite à partir de ses réglages à chaque fois : tout reste modifiable à tout moment, même après l'enregistrement :

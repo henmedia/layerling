@@ -268,6 +268,8 @@ layerling 里的每个零件都从一个形状开始。用这些形状，你可�
 
 {{ui:prop.vaseQuality}} 决定花瓶划分三角形的精细程度：越细看起来越平滑，但大花瓶会让编辑器变慢。
 
+光滑的圆形花瓶是精确实体，就像旋转的草图：{{ui:prop.vaseSection}}为圆形、没有图案、瓶口和底边都是直边，而且没有任何切口（没有排水孔、镂空壁、盖子、灯、脚或挂墙导轨）。这时它可以使用{{ui:editor.tool.chamfer}}、{{ui:editor.tool.fillet}}和{{ui:editor.tool.deleteFace}}，STEP 导出也会写出它真正的曲面壁。其他花瓶仍是三角网格。
+
 ## Patties：图案板
 
 {{ui:shape.patties}} 是一块带图案的平板：上釉或上色用的镂空模板、印章、在陶泥上滚压纹理的垫子、隔热垫、通风格栅。它在库的 {{ui:library.section.decorative}} 中。这块板每次都由它的设置生成，所以一切随时都能更改，保存后也可以：
