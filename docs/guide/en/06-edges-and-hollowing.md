@@ -104,6 +104,8 @@ With the top as the only open side, {{ui:shell.shelf}} lays a ledge all round th
 
 A box open at the front instead takes the ledges too, like a bookcase or a doll's house: with one side as the only open side, or two sides facing each other, and the top closed. The ledges then run along the walls that are left and end flush with the open side, and the plates slide in level from there. So every ledge keeps the full width, and {{ui:shell.shelfCount}} goes up to 20. Every ledge must lie at least 1 mm below the inside of the top.
 
+**{{ui:shell.openWall}}:** {{ui:shell.openWallHint}} {{ui:shell.openWallOnHint}} {{ui:shell.openWallFloorHint}}
+
 ![The result: a shell with a 3 mm wall, open at the top.](shot:hollow-result)
 
 ![The same box with only the front side open: a slot for a drawer.](shot:hollow-sides)

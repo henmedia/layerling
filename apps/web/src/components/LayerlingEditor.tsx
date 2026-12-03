@@ -331,7 +331,8 @@ import { FOOTPRINT_CUT_HEIGHT, footprintCutOffset, projectSectionPoint, SECTION_
 import type { AlignAxis, AlignHandleStatus, AlignSpread, AlignTarget, EdgeTreatmentFeature, EdgeTreatmentHistoryEntry, GridSize, ParametricSource, ProjectAsset, ProjectAttachment, ShapeAsset, ShapeCustomization, ShapeKind, SketchImage, SketchOperation, SketchPoint, SketchProfile, SketchRevolveSettings, SketchSegment, ShellEdges, ShellOpenings, ShellSide, SweepAnchor, WorkplaneNote, WorkplaneShape, WorkplaneWorkspaceSettings } from "@/types/layerling";
 import { type MeshData, type Cuboid, type ShapeUpdatePatch, type ManifoldSolid, MIN_SHAPE_DIMENSION, resetManifoldRuntime, cleanModelDimension, getManifoldRuntime, meshForShape, forEachShapeWorldPoint, importedMeshWorldPositions, meshReachAlong, formatTriangleCount, boundsForShapes, boundsForCuboids, meshAabb, boundsForPositions, quantizedPointKey, sameShapeApartFromPlacement } from "@/lib/editorMeshCore";
 import { meshPartCount, meshPartCountOfPositions } from "@/lib/meshPartCount";
-import { meshOffsetPositionsOffThread, overhangFiguresOffThread, splitBoltOffThread } from "@/lib/geometryWorker";
+import { meshOffsetPositionsOffThread, openWallPositionsOffThread, overhangFiguresOffThread, splitBoltOffThread } from "@/lib/geometryWorker";
+import { DEFAULT_SHELL_OPEN_WALL, SHELL_OPEN_WALL_MAX_CELLS, normalizeShellOpenWall, type ShellOpenWall } from "@/lib/shellOpenWall";
 import { MESH_OFFSET_MAX_TRIANGLES, offersMeshOffset } from "@/lib/meshOffset";
 import { buildGroupedShapeOffThread, exportSolidVolumeOffThread, callOffFaceRead, faceReadInWorker, createFaceReadKeeper, faceReadPositionsOffThread, simplifyTrianglePositionsOffThread, splitShapesByPlaneOffThread, previewSplitConnectorsOffThread, previewStretchOffThread, articulateShapesOffThread, lidForShapesOffThread, lidPreviewOffThread, meshExportFileOffThread, lidTopOffThread, lidRoomsOffThread, checkClearanceOffThread, checkPrintOffThread, moldForShapesOffThread, analyseMoldOffThread, forgetMoldMasterOffThread, checkLayersOffThread, subscribeGeometryBusy, warmGeometryWorker } from "@/lib/geometryWorker";
 import { roundedAlignedValue } from "@/lib/alignRounding";
@@ -3278,6 +3279,18 @@ function storeLidPreviewOn(on: boolean) {
   }
 }
 
+/**
+ * The hollowed body with Voronoi cells cut through its wall (Discussion #1880), for the Hollow tool and hollow_object:
+ * `outer` is the body as it was before hollowing, whose outside the cells are laid over. The body becomes a mesh.
+ */
+async function withOpenWall(outer: WorkplaneShape, hollowed: WorkplaneShape, openWall: ShellOpenWall, thickness: number, openings: ShellOpenings): Promise<WorkplaneShape> {
+  const cut = await openWallPositionsOffThread(outer, hollowed, openWall, thickness, shellOpenSides(openings));
+  if ("tooMany" in cut) throw new Error(t("shell.openWallTooMany", { count: cut.tooMany, limit: SHELL_OPEN_WALL_MAX_CELLS }));
+  const meshed = "positions" in cut ? splitShapeFromWorldPositions(hollowed, cut.positions, hollowed.id, hollowed.name) : null;
+  if (!meshed) throw new Error(t("shell.openWallFailed"));
+  return canonicalizeShape({ ...meshed, ...(hollowed.transparent ? { transparent: true } : {}) });
+}
+
 export function LayerlingEditor({
   initialAssets = [],
   initialAttachments,
@@ -3934,7 +3947,7 @@ export function LayerlingEditor({
   }, [sketchSelection, sketchTool, sketchActive]);
   const [edgeModifier, setEdgeModifier] = useState<EdgeModifierSession | null>(null);
   // `mode: "offset"` is the Offset tool (#919), which shares the hollow tool's state: `thickness` is then the distance.
-  const [shellTool, setShellTool] = useState<{ mode?: "offset"; shrink?: boolean; sideways?: boolean; keepCopy?: boolean; thickness: number; openings: ShellOpenings; edges: ShellEdges; stack?: number; stackFoot?: ShellStackFoot | null; gridCells?: number; gridFit?: boolean; gridMagnets?: boolean; gridScrews?: boolean; gridColumns?: number; gridRows?: number; dividers?: ShellDividers | null; shelf?: number; shelfHeight?: number; shelfSlope?: boolean; shelfCount?: number; shelfSpacing?: number; busy: boolean; error: string | null } | null>(null);
+  const [shellTool, setShellTool] = useState<{ mode?: "offset"; shrink?: boolean; sideways?: boolean; keepCopy?: boolean; thickness: number; openings: ShellOpenings; edges: ShellEdges; stack?: number; stackFoot?: ShellStackFoot | null; gridCells?: number; gridFit?: boolean; gridMagnets?: boolean; gridScrews?: boolean; gridColumns?: number; gridRows?: number; dividers?: ShellDividers | null; shelf?: number; shelfHeight?: number; shelfSlope?: boolean; shelfCount?: number; shelfSpacing?: number; openWall?: ShellOpenWall | null; busy: boolean; error: string | null } | null>(null);
   /**
    * The Hollow panel's preview (Discussion #1811): the body hollowed with the panel's settings, shown in the body's place
    * until Apply or Cancel. `fingerprint` is the body it was built from; a body changed since is shown as it is.
@@ -10744,6 +10757,8 @@ export function LayerlingEditor({
   /**
    * The body hollowed as the panel is set, for the preview and for Apply alike: nothing is laid into the scene here.
    */
+  /** The body hollowed without its open wall, for the settings in `key`: changing only the cells cuts it again. */
+  const openWallClosedRef = useRef<{ key: string; shape: Promise<WorkplaneShape> } | null>(null);
   const hollowedWithTool = useCallback((target: WorkplaneShape, tool: NonNullable<typeof shellTool>): Promise<WorkplaneShape> => {
     const { thickness, openings, edges } = tool;
     const stack = tool.stack ?? 0;
@@ -10767,9 +10782,25 @@ export function LayerlingEditor({
       : target;
     // A body that is hollowed already is hollowed again from the state before, so the new settings replace the old.
     const hollowed = shellRebuildEntry(target) !== null;
-    return hollowed
+    const hollow = () => hollowed
       ? (rehollowRef.current ? rehollowRef.current(sized, target, { amount: thickness, openings, edges, extras }) : Promise.resolve(null)).then((again) => again ?? shellShape(sized, thickness, openings, edges, target, undefined, extras))
       : shellShape(sized, thickness, openings, edges, target, undefined, extras);
+    // An open wall (Discussion #1880): Voronoi cells cut through the wall of the hollowed body, laid out over the outside
+    // of the body as it was. The body becomes a mesh then; Undo gives back the closed one.
+    const openWall = normalizeShellOpenWall(tool.openWall);
+    if (!openWall) return hollow();
+    // Hollowing a round body takes the kernel many seconds, the cells a moment: while only the cells change, the body
+    // hollowed for the rest of the settings is kept and cut again.
+    const closedKey = shellPreviewKey(projectShapesFingerprint([target]), { ...tool, openWall: null });
+    const kept = openWallClosedRef.current;
+    const closed = kept && kept.key === closedKey ? kept.shape : hollow();
+    if (closed !== kept?.shape) {
+      openWallClosedRef.current = { key: closedKey, shape: closed };
+      closed.catch(() => {
+        if (openWallClosedRef.current?.shape === closed) openWallClosedRef.current = null;
+      });
+    }
+    return closed.then((shape) => withOpenWall(sized, shape, openWall, thickness, openings));
   }, [shellShape]);
 
   /** Why a body could not be hollowed, in the panel's words. */
@@ -10911,9 +10942,10 @@ export function LayerlingEditor({
       void runner.request(insert ? `${key}#insert` : key, () => hollowedWithTool(target, shown))
         .then((shape) => {
           if (overtaken || !shape) return;
-          // A sealed cavity cannot be seen from outside (#658): the preview is see-through then.
+          // A sealed cavity cannot be seen from outside (#658): the preview is see-through then. An open wall shows its
+          // inside through its cells, and see-through hid the cells (Discussion #1880).
           if (!insert) shellPreviewBuiltRef.current = { key, shape };
-          setShellPreview({ targetId: target.id, fingerprint, shape: shellOpenSides(tool.openings).length === 0 ? { ...shape, transparent: true } : shape });
+          setShellPreview({ targetId: target.id, fingerprint, shape: shellOpenSides(tool.openings).length === 0 && !tool.openWall ? { ...shape, transparent: true } : shape });
           setShellPreviewBusy(false);
         })
         .catch((error: unknown) => {
@@ -19695,7 +19727,12 @@ export function LayerlingEditor({
         const shelf = typeof params.shelf === "number" && params.shelf > 0
           ? { width: clampShellShelfWidth(params.shelf), height: clampShellShelfHeight(typeof params.shelfHeight === "number" ? params.shelfHeight : DEFAULT_SHELL_SHELF_HEIGHT), ...(params.shelfSlope === true ? { slope: true } : {}), ...(typeof params.shelfCount === "number" && params.shelfCount > 1 ? { count: clampShellShelfCount(params.shelfCount, params.shelf, shellShelfEntry(shellOpenSides(openings)) ?? "top"), spacing: clampShellShelfSpacing(typeof params.shelfSpacing === "number" ? params.shelfSpacing : undefined) } : {}) }
           : undefined;
-        const modifiedShape = await shellShape(target, thickness, openings, edges, target, undefined, { stack, stackFoot, grid, dividers, shelf });
+        // An open wall (Discussion #1880): Voronoi cells through the wall, laid over the body's outside as it was.
+        const openWall = params.openWall === true || params.openWallCell !== undefined
+          ? normalizeShellOpenWall({ cell: mcpNumber(params.openWallCell, DEFAULT_SHELL_OPEN_WALL.cell), web: mcpNumber(params.openWallWeb, DEFAULT_SHELL_OPEN_WALL.web), seed: mcpNumber(params.openWallSeed, DEFAULT_SHELL_OPEN_WALL.seed) })
+          : null;
+        const closedShape = await shellShape(target, thickness, openings, edges, target, undefined, { stack, stackFoot, grid, dividers, shelf });
+        const modifiedShape = openWall ? await withOpenWall(target, closedShape, openWall, thickness, openings) : closedShape;
         // A lid made for this body follows it, as with the Hollow tool.
         const lids = await withPartsRemade(shapesRef.current.map((candidate) => candidate.id === target.id ? modifiedShape : candidate), modifiedShape);
         commitShapes(
@@ -24724,6 +24761,8 @@ export function LayerlingEditor({
           onShelfCountChange={(value) => setShellTool((current) => current ? { ...current, shelfCount: value, error: null } : current)}
           shelfSpacing={shellTool.shelfSpacing ?? DEFAULT_SHELL_SHELF_SPACING}
           onShelfSpacingChange={(value) => setShellTool((current) => current ? { ...current, shelfSpacing: value, error: null } : current)}
+          openWall={shellTool.openWall ?? null}
+          onOpenWallChange={(value) => setShellTool((current) => current ? { ...current, openWall: value, error: null } : current)}
           edges={shellTool.edges}
           onEdgesChange={(value) => setShellTool((current) => current ? { ...current, edges: value, error: null } : current)}
           onMakeLid={startLidTool}

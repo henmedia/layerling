@@ -104,6 +104,8 @@ STEP としてインポートしたパーツも CAD 形状を保っています�
 
 本棚やドールハウスのように、上を閉じて手前だけ（または向かい合う 2 つの側面）を開けた箱にも段を付けられます。そのときは、残っている壁にそって段が伸びて開いた側と平らに終わり、板はそこから水平に差しこめます。そのため、どの段も同じ幅のままで、{{ui:shell.shelfCount}}は 20 まで増やせます。どの段も、天井の内側より少なくとも 1 mm 下になければなりません。
 
+**{{ui:shell.openWall}}:** {{ui:shell.openWallHint}} {{ui:shell.openWallOnHint}} {{ui:shell.openWallFloorHint}}
+
 ![結果：壁の厚さ 3 mm で、上が開いた中空のボディ。](shot:hollow-result)
 
 ![同じ箱で、前側だけを開けたもの：引き出し用の差しこみ口になります。](shot:hollow-sides)

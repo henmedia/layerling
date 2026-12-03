@@ -104,6 +104,8 @@ Asetus {{ui:shell.shelfCount}} lisää seinämään enemmän olakkeita ylöspäi
 
 Myös edestä avoin laatikko – kuten kirjahylly tai nukkekoti – hyväksyy olakkeet, kun yksi sivu tai kaksi vastakkaista sivua on avoinna ja yläpuoli on suljettu. Olakkeet kulkevat silloin jäljelle jääviä seinämiä pitkin ja päättyvät tasan avoimen sivun kanssa, ja levyt liukuvat sisään vaakatasossa sieltä. Näin jokainen olake säilyttää täyden leveytensä, ja {{ui:shell.shelfCount}} yltää aina 20:een asti. Jokaisen olakkeen on oltava vähintään 1 mm katon sisäpinnan alapuolella.
 
+**{{ui:shell.openWall}}:** {{ui:shell.openWallHint}} {{ui:shell.openWallOnHint}} {{ui:shell.openWallFloorHint}}
+
 ![Lopputulos: ontoksi koverrettu kappale 3 mm seinämällä, yläpuoli avoimena.](shot:hollow-result)
 
 ![Sama laatikko vain etupuoli avoimena: aukko vetolaatikolle.](shot:hollow-sides)

@@ -104,6 +104,8 @@ Innstillingen {{ui:shell.shelfSlope}} lar undersiden av hyllekanten falle i 45°
 
 En boks som i stedet er åpen foran, tar også imot hyllekanter, som en bokhylle eller et dukkehus: med én side som eneste åpne side, eller to motstående sider åpne, og toppen lukket. Hyllekantene løper da langs veggene som står igjen og ender i flukt med den åpne siden, og platene skyves vannrett inn derfra. Derfor beholder hver hyllekant full bredde, og {{ui:shell.shelfCount}} går opp til 20. Hver hyllekant må ligge minst 1 mm under innsiden av toppen.
 
+**{{ui:shell.openWall}}:** {{ui:shell.openWallHint}} {{ui:shell.openWallOnHint}} {{ui:shell.openWallFloorHint}}
+
 ![Resultatet: et skall med 3 mm vegg, åpent øverst.](shot:hollow-result)
 
 ![Den samme boksen med bare forsiden åpen: en åpning til en skuff.](shot:hollow-sides)
