@@ -1181,6 +1181,7 @@ export const MESSAGES_PL: Partial<Record<MessageKey, string>> = {
   "lid.error.slideThinLid": "Pokrywka jest za cienka na swoje rowki: przy tej szczelinie zrób ją grubą na co najmniej {thickness} mm.",
   "lid.error.slideShallow": "Pudełko jest za płytkie na tę pokrywkę: jego otwór musi sięgać co najmniej {depth} mm poniżej krawędzi. Weź cieńszą pokrywkę.",
   "lid.error.slideThinFrame": "Ramka jest za niska, żeby ścianka nad otworem została cała: ustaw co najmniej {frame} mm albo 0.",
+  "lid.error.slideSlopeSteep": "Krawędź jest pochylona bardziej niż {most}°. Pokrywka wsuwana podąża za pochyleniem do {most}°; przy bardziej stromym wydrąż bryłę jako zamkniętą i użyj „Podziel” z pochyloną płaszczyzną tam, gdzie pokrywka ma się oddzielić.",
   "lid.error.slideFrameShallow": "Pudełko jest za płytkie na tę pokrywkę z ramką: jego otwór musi sięgać co najmniej {depth} mm poniżej krawędzi. Weź niższą ramkę albo cieńszą pokrywkę.",
   "lid.error.slideKernel": "Nie udało się wyciąć rowków w bryle.",
   "lid.error.tetherType": "Pasek mocujący pasuje tylko do pokrywki zakręcanej lub bagnetowej: trzyma pokrywkę, którą zdejmuje się z bryły obrotem.",

@@ -1182,6 +1182,7 @@ export const MESSAGES_ZH_TW: Partial<Record<MessageKey, string>> = {
   "lid.error.slideThinLid": "蓋子對它的槽來說太薄：在這個間隙下請至少做到 {thickness} 公釐厚。",
   "lid.error.slideShallow": "盒子太淺，裝不了這個蓋子：開口至少要從邊緣往下 {depth} 公釐深。請用更薄的蓋子。",
   "lid.error.slideThinFrame": "邊框太低，縫上方的壁無法保持完整：請設為至少 {frame} 公釐，或設為 0。",
+  "lid.error.slideSlopeSteep": "邊緣傾斜超過 {most}°。滑蓋最多可順著 {most}° 的斜面；更陡時，請封閉挖空實體，再用「分割」在蓋子應分開的位置沿傾斜平面切開。",
   "lid.error.slideFrameShallow": "盒子太淺，裝不了這個帶邊框的蓋子：開口至少要從邊緣往下 {depth} 公釐深。請用更低的邊框或更薄的蓋子。",
   "lid.error.slideKernel": "無法在主體上切出槽。",
   "lid.error.tetherType": "繫帶只能配旋蓋或卡口蓋：它拴住要轉動才能從實體上取下的蓋子。",

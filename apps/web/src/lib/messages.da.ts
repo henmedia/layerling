@@ -445,6 +445,7 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "lid.error.slideThinLid": "Låget er for tyndt til sine noter: med denne spalte skal det være mindst {thickness} mm tykt.",
   "lid.error.slideShallow": "Kassen er ikke dyb nok til dette låg: dens åbning skal nå mindst {depth} mm ned under kanten. Tag et tyndere låg.",
   "lid.error.slideThinFrame": "Rammen er for lav til, at væggen over slidsen forbliver hel: sæt den til mindst {frame} mm, eller til 0.",
+  "lid.error.slideSlopeSteep": "Kanten skråner mere end {most}°. Et skydelåg følger en skråning op til {most}°; ved en stejlere, udhul legemet som lukket og brug Del form med et skråt plan, hvor låget skal skilles fra.",
   "lid.error.slideFrameShallow": "Kassen er ikke dyb nok til dette låg med ramme: dens åbning skal nå mindst {depth} mm ned under kanten. Tag en lavere ramme eller et tyndere låg.",
   "lid.error.slideKernel": "Noterne kunne ikke skæres ind i legemet.",
   "lid.error.tetherType": "Et holdebånd passer kun til et skruelåg eller et bajonetlåg: det holder på et låg, der drejes af legemet.",

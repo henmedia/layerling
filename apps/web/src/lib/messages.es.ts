@@ -1305,6 +1305,7 @@ export const MESSAGES_ES: Partial<Record<MessageKey, string>> = {
   "lid.error.slideThinLid": "La tapa es demasiado fina para sus ranuras: con esta holgura hazla de al menos {thickness} mm de grosor.",
   "lid.error.slideShallow": "La caja es demasiado poco profunda para esta tapa: su abertura debe bajar al menos {depth} mm desde el borde. Usa una tapa más fina.",
   "lid.error.slideThinFrame": "El marco es demasiado bajo para que la pared quede entera sobre la rendija: ponlo en al menos {frame} mm, o en 0.",
+  "lid.error.slideSlopeSteep": "El borde está inclinado más de {most}°. Una tapa corredera sigue una inclinación de hasta {most}°; para una más pronunciada, vacía el cuerpo cerrado y usa «Dividir» con un plano inclinado donde deba separarse la tapa.",
   "lid.error.slideFrameShallow": "La caja es demasiado poco profunda para esta tapa con marco: su abertura debe bajar al menos {depth} mm desde el borde. Usa un marco más bajo o una tapa más fina.",
   "lid.error.slideKernel": "No se pudieron cortar las ranuras en el cuerpo.",
   "lid.error.tetherType": "Una tira de sujeción solo va con una tapa de rosca o de bayoneta: sujeta una tapa que se quita del cuerpo girándola.",

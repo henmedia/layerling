@@ -1295,6 +1295,7 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "lid.error.slideThinLid": "Il coperchio è troppo sottile per le sue scanalature: con questo gioco fallo spesso almeno {thickness} mm.",
   "lid.error.slideShallow": "La scatola è troppo poco profonda per questo coperchio: la sua apertura deve scendere almeno {depth} mm sotto il bordo. Usa un coperchio più sottile.",
   "lid.error.slideThinFrame": "La cornice è troppo bassa perché la parete sopra la fessura resti intera: impostala ad almeno {frame} mm, oppure a 0.",
+  "lid.error.slideSlopeSteep": "Il bordo è inclinato più di {most}°. Un coperchio scorrevole segue un'inclinazione fino a {most}°; per una più ripida, svuota il corpo chiuso e usa Dividi con un piano inclinato dove il coperchio deve staccarsi.",
   "lid.error.slideFrameShallow": "La scatola è troppo poco profonda per questo coperchio con cornice: la sua apertura deve scendere almeno {depth} mm sotto il bordo. Usa una cornice più bassa o un coperchio più sottile.",
   "lid.error.slideKernel": "Non è stato possibile tagliare le scanalature nel corpo.",
   "lid.error.tetherType": "Un laccio va solo con un coperchio a vite o a baionetta: trattiene un coperchio che si toglie dal corpo girandolo.",

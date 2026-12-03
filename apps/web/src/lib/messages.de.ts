@@ -1225,6 +1225,7 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "lid.error.slideThinLid": "Der Deckel ist zu dünn für seine Nuten: Mach ihn bei diesem Spalt mindestens {thickness} mm dick.",
   "lid.error.slideShallow": "Die Kiste ist für diesen Deckel zu flach: Ihre Öffnung muss mindestens {depth} mm unter den Rand reichen. Nimm einen dünneren Deckel.",
   "lid.error.slideThinFrame": "Der Rahmen ist zu niedrig, damit die Wand über dem Schlitz ganz bleibt: Stell ihn auf mindestens {frame} mm oder auf 0.",
+  "lid.error.slideSlopeSteep": "Der Rand ist schräger als {most}°. Ein Schiebedeckel folgt einer Schräge bis {most}°; bei einer steileren den Körper geschlossen aushöhlen und mit „Teilen“ an einer geneigten Ebene dort trennen, wo der Deckel abgehen soll.",
   "lid.error.slideFrameShallow": "Die Kiste ist für diesen Deckel mit Rahmen zu flach: Ihre Öffnung muss mindestens {depth} mm unter den Rand reichen. Nimm einen niedrigeren Rahmen oder einen dünneren Deckel.",
   "lid.error.slideKernel": "Die Nuten ließen sich nicht in den Körper schneiden.",
   "lid.error.tetherType": "Ein Halteband gibt es nur für einen aufgeschraubten Deckel oder einen Bajonettdeckel: Es hält einen Deckel, der vom Körper abgedreht wird.",

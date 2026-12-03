@@ -226,9 +226,11 @@ describe("lid (real Manifold kernel, #1009)", () => {
       const cut = pot.trimByPlane(unit, unit[1] * 26);
       created.push(outer, inner, pot, cut);
       expect(cut.volume()).toBeGreaterThan(0);
-      for (const type of ["slide", "plug", "cap"] as const) {
+      for (const type of ["plug", "cap"] as const) {
         expect(lidForSolid(kernel, cut, normalizeLidOptions({ type }))).toEqual({ error: { code: "rimNotLevel" } });
       }
+      // A slide-in lid follows a rim that slopes (lidSlideSlope.e2e.ts), but only on a box.
+      expect(lidForSolid(kernel, cut, normalizeLidOptions({ type: "slide" }))).toEqual({ error: { code: "slideNotBox" } });
     } finally {
       dispose(created);
     }

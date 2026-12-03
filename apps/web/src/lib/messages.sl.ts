@@ -1057,6 +1057,7 @@ export const MESSAGES_SL: Partial<Record<MessageKey, string>> = {
   "lid.error.slideThinLid": "Pokrov je pretanek za svoje utore: pri tej reži naj bo debel vsaj {thickness} mm.",
   "lid.error.slideShallow": "Škatla je za ta pokrov preplitva: njena odprtina mora segati vsaj {depth} mm pod rob. Vzemi tanjši pokrov.",
   "lid.error.slideThinFrame": "Okvir je prenizek, da bi stena nad prorezom ostala cela: nastavi ga na vsaj {frame} mm ali na 0.",
+  "lid.error.slideSlopeSteep": "Rob je nagnjen za več kot {most}°. Drsni pokrov sledi naklonu do {most}°; pri bolj strmem izdolbi telo zaprto in uporabi Razdeli z nagnjeno ravnino tam, kjer naj se pokrov loči.",
   "lid.error.slideFrameShallow": "Škatla je za ta pokrov z okvirjem preplitva: njena odprtina mora segati vsaj {depth} mm pod rob. Vzemi nižji okvir ali tanjši pokrov.",
   "lid.error.slideKernel": "Utorov ni bilo mogoče izrezati v telo.",
   "lid.error.tetherType": "Privez gre le z navojnim ali bajonetnim pokrovom: drži pokrov, ki ga z vrtenjem snameš s telesa.",

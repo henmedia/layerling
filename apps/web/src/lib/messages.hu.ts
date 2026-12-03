@@ -1314,6 +1314,7 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "lid.error.slideThinLid": "A fedél túl vékony a hornyaihoz: ezzel a hézaggal legyen legalább {thickness} mm vastag.",
   "lid.error.slideShallow": "A doboz túl sekély ehhez a fedélhez: a nyílásának legalább {depth} mm-re le kell érnie a peremtől. Válassz vékonyabb fedelet.",
   "lid.error.slideThinFrame": "A keret túl alacsony ahhoz, hogy a fal a rés felett egészben maradjon: állítsd legalább {frame} mm-re, vagy 0-ra.",
+  "lid.error.slideSlopeSteep": "A perem jobban lejt, mint {most}°. A tolófedél legfeljebb {most}°-os lejtést követ; meredekebbnél üregeld ki a testet zártan, és használd a Kettévágást egy döntött síkkal ott, ahol a fedélnek le kell jönnie.",
   "lid.error.slideFrameShallow": "A doboz túl sekély ehhez a kerettel ellátott fedélhez: a nyílásának legalább {depth} mm-re le kell érnie a peremtől. Válassz alacsonyabb keretet vagy vékonyabb fedelet.",
   "lid.error.slideKernel": "A hornyokat nem sikerült kivágni a testből.",
   "lid.error.tetherType": "Rögzítőpánt csak csavaros vagy bajonettzáras fedélhez való: a testről lecsavart kupakot tartja meg.",
