@@ -925,6 +925,8 @@ export const LANGUAGE_INFO: Readonly<Record<Language, LanguageInfo>> = {
   }, 
   // Hebrew: modern Israeli Hebrew, with the 3D-printing and CAD words Israeli makers use. Buttons
   // are in the infinitive, the way Hebrew software speaks; the layout is not mirrored, as with Arabic.
+  // The whole interface and the 18 chapters of the guide (they build under madrich) are there; not marked complete on
+  // purpose, so a release never waits for it.
   he: {
     name: "עברית",
     htmlLang: "he",
