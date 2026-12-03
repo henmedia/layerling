@@ -4473,7 +4473,7 @@ export const MESSAGES_SL: Partial<Record<MessageKey, string>> = {
   "workspace.savedHistoryHint": "Izberi, koliko dokončanih dejanj ostane na voljo po shranjevanju ali ponovnem odprtju tega projekta.",
   "workspace.historyActions": "Shranjena dejanja zgodovine",
   "workspace.actionsToRetain": "Dejanj za ohranitev",
-  "workspace.footerHint": "Spremembe veljajo takoj za ta projekt. Spodnji gumbi jih shranijo kot vašo privzeto nastavitev za nove projekte ali v datoteko.",
+  "workspace.footerHint": "Spremembe veljajo takoj za ta projekt. Spodnji gumbi jih shranijo kot tvojo privzeto nastavitev za nove projekte ali v datoteko.",
   "workspace.makeDefault": "Nastavi kot privzeto za nove projekte",
   "workspace.useMyDefault": "Uporabi mojo privzeto",
   "workspace.useMyDefaultHint": "Na ta osnutek uporabi barve, mrežo in druge nastavitve, shranjene z „Nastavi kot privzeto za nove projekte“. Tiskalnik iz privzetih nastavitev pride skupaj z velikostjo svoje plošče; enote ostanejo.",

@@ -5280,7 +5280,7 @@ export const MESSAGES_PT_PT: Partial<Record<MessageKey, string>> = {
   "workspace.offInFastMode": "Desativado no modo rápido",
   "workspace.showGrid": "Mostrar grelha",
   "workspace.resetGrid": "Repor grelha",
-  "workspace.resetGridHint": "Repõe os valores padrão da visibilidade, das cores, do espaçamento e da espessura das linhas da grelha, tanto aqui como na predefinição guardada com \"Guardar como predefinição para novos projetos\".",
+  "workspace.resetGridHint": "Repõe os valores padrão da visibilidade, das cores, do espaçamento e da espessura das linhas da grelha, tanto aqui como na predefinição guardada com “Guardar como predefinição para novos projetos”.",
   "workspace.cruise": "Posicionar sobre faces ao adicionar novas formas",
   "workspace.zoomSpeed": "Velocidade de aproximação",
   "workspace.mouseScheme": "Botões do rato",

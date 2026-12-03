@@ -389,7 +389,7 @@ Własne kształty zapisane na serwerze trafiają do folderu o nazwie `Custom sha
 obrazkiem. layerling tworzy go przy pierwszym takim kształcie. To zwykły folder, więc pokazuje się na stronie startowej, a
 kształt w nim otwiera się i zapisuje jak każdy projekt. Ani droga przez Node, ani `store.php` nie potrzebują do tego niczego dodatkowego.
 
-Ustawienia zapisane przyciskiem „Ustaw jako domyślne” w ustawieniach obszaru roboczego też są przechowywane w magazynie, jako `.settings/default.json`
+Ustawienia zapisane przyciskiem „Ustaw jako domyślne dla nowych projektów” w ustawieniach obszaru roboczego też są przechowywane w magazynie, jako `.settings/default.json`
 (ukryty folder, którego strona startowa nie pokazuje). Przeglądarka, która straciła własne, bo jej dane zostały wyczyszczone albo jest to
 inna przeglądarka, pobiera je przy wczytaniu strony startowej, więc nowy projekt znów od nich zaczyna. Jest jedno ustawienie domyślne dla
 całego magazynu, a wygrywa ostatnie zapisane w dowolnej przeglądarce. Usuń plik, aby wrócić do własnych ustawień każdej przeglądarki.

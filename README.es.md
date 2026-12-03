@@ -383,7 +383,7 @@ Las formas personalizadas guardadas en el servidor van a una carpeta llamada `Cu
 imagen. layerling la crea con la primera de esas formas; es una carpeta normal, así que aparece en la página de inicio y
 una forma de ella se abre y se guarda como cualquier diseño. Ni la vía de Node ni `store.php` necesitan nada más para ello.
 
-Los ajustes guardados con «Fijar por defecto» en los ajustes del espacio de trabajo también se guardan en el almacenamiento, como `.settings/default.json`
+Los ajustes guardados con «Fijar por defecto para diseños nuevos» en los ajustes del espacio de trabajo también se guardan en el almacenamiento, como `.settings/default.json`
 (una carpeta oculta que la página de inicio no muestra). Un navegador que ha perdido los suyos, porque se borraron sus datos o porque es
 otro navegador, los recoge al cargar la página de inicio, así que un diseño nuevo vuelve a empezar con ellos. Hay unos ajustes por defecto para
 todo el almacenamiento; ganan los últimos guardados en cualquier navegador. Elimina el archivo para volver a los de cada navegador.

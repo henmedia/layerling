@@ -3299,7 +3299,7 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "workspace.savedHistoryHint": "Bu tasarımı kaydettikten veya yeniden açtıktan sonra kaç tamamlanmış işlemin kullanılabilir kalacağını seç.",
   "workspace.historyActions": "Kaydedilen geçmiş işlemleri",
   "workspace.actionsToRetain": "Tutulacak işlemler",
-  "workspace.footerHint": "Değişiklikler bu tasarımda hemen geçerli olur. Aşağıdaki düğmeler onları yeni tasarımlar için varsayılanınız olarak ya da bir dosyada saklar.",
+  "workspace.footerHint": "Değişiklikler bu tasarımda hemen geçerli olur. Aşağıdaki düğmeler onları yeni tasarımlar için varsayılanın olarak ya da bir dosyada saklar.",
   "workspace.makeDefault": "Yeni tasarımlar için varsayılan yap",
   "workspace.defaultSaved": "Varsayılan kaydedildi",
   "sketch.toolbar": "Eskiz araç çubuğu",

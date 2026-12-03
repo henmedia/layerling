@@ -15386,6 +15386,13 @@ html[data-theme="dark"] .workspace-reset-row button {
 }
 
 @media (max-width: 640px) {
+  /* The longer name of the default button breaks inside a narrow window instead of being cut off (Discussion #2382). */
+  .make-default-button {
+    white-space: normal;
+    max-width: 100%;
+    text-align: center;
+  }
+
   .workspace-modal {
     padding-top: 12px;
   }
