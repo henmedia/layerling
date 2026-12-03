@@ -66,9 +66,9 @@ describe("the automatic backup while working", () => {
     expect(backupsKeptFor("snapshot")).toBe(1);
   });
 
-  it("keeps the last three versions of a file written over, without a setting", () => {
-    expect(OVERWRITE_COUNT).toBe(3);
-    expect(backupsKeptFor("overwrite")).toBe(3);
+  it("keeps the previous version of a file written over, without a setting", () => {
+    expect(OVERWRITE_COUNT).toBe(1);
+    expect(backupsKeptFor("overwrite")).toBe(1);
   });
 });
 
@@ -109,11 +109,11 @@ describe("the full backup into the backup folder", () => {
 });
 
 describe("backupsToDrop", () => {
-  it("lets the oldest of a file go beyond the number kept", () => {
+  it("lets every earlier copy of a file go but the newest one", () => {
     const old = [1, 2, 3, 4, 5].map((n) => backup({ id: `o${n}`, createdAt: n }));
     const added = backup({ id: "new", createdAt: 10 });
-    expect(backupsToDrop([...old, added], added).sort()).toEqual(["o1", "o2", "o3"]);
-    expect(backupsToDrop([...old.slice(0, 2), added], added)).toEqual([]);
+    expect(backupsToDrop([...old, added], added).sort()).toEqual(["o1", "o2", "o3", "o4", "o5"]);
+    expect(backupsToDrop([added], added)).toEqual([]);
   });
 
   it("counts each file and each design on its own, and states apart from files", () => {

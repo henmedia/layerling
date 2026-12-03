@@ -21,7 +21,7 @@ layerling reminds you. The line above the designs of this browser grows louder t
 
 layerling also keeps these backups by itself, and they cannot be switched off:
 
-- **Before saving over a file.** When [[Ctrl]]+[[S]] or {{ui:export.saveProject}} writes into a `.lyl` file that is already there (Chrome and Edge, see below), the file as it was is kept first. A file that has not changed since its last backup is not kept twice; the last three versions of each file stay.
+- **Before saving over a file.** When [[Ctrl]]+[[S]] or {{ui:export.saveProject}} writes into a `.lyl` file that is already there (Chrome and Edge, see below), the file as it was is kept first. A file that has not changed since its last backup is not kept twice; the previous version of each file stays, and the next save replaces it.
 - **Automatic backup while working.** While you work on a design, a copy of it is kept every few minutes (10 to begin with), but only when something changed. Each design has just one: every new copy replaces the one before.
 - **All designs together.** With a backup folder (below), all designs go there once an hour as one ZIP, when one of them changed since the last time. The last three ZIP files stay. {{ui:dashboard.restoreBackup}} brings them back.
 

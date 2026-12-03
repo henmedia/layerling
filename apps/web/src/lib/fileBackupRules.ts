@@ -38,8 +38,8 @@ export type FileBackupSettings = {
   reminderDays: number;
 };
 
-/** Earlier versions of a file that Save keeps, for every file and without a setting: the oldest goes when there are more. */
-export const OVERWRITE_COUNT = 3;
+/** Earlier versions of a file that Save keeps, for every file and without a setting: one, the previous one - each save replaces it. */
+export const OVERWRITE_COUNT = 1;
 export const SNAPSHOT_MINUTE_OPTIONS = [2, 5, 10, 15, 30] as const;
 export const REMINDER_DAY_OPTIONS = [0, 3, 7, 14] as const;
 /** Snapshots kept per design: one, like the recovery file of a word processor - each new one replaces the one before. */

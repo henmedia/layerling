@@ -21,7 +21,7 @@ A layerling emlékeztet rá. A böngésző tervei fölötti sor annál feltűnő
 
 A layerling ezenkívül magától ezeket a mentéseket is készíti, és nem kapcsolhatók ki:
 
-- **Felülírás előtt.** Ha a [[Ctrl]]+[[S]] vagy a {{ui:export.saveProject}} egy már meglévő `.lyl` fájlba ír (Chrome és Edge, lásd lent), előbb megmarad a fájl úgy, ahogy volt. Az utolsó mentése óta változatlan fájl nem marad meg kétszer; minden fájlból az utolsó három változat marad meg.
+- **Felülírás előtt.** Ha a [[Ctrl]]+[[S]] vagy a {{ui:export.saveProject}} egy már meglévő `.lyl` fájlba ír (Chrome és Edge, lásd lent), előbb megmarad a fájl úgy, ahogy volt. Az utolsó mentése óta változatlan fájl nem marad meg kétszer; minden fájlból az előző változat marad meg, a következő mentés felülírja.
 - **Automatikus mentés munka közben.** Amíg egy terven dolgozol, néhány percenként (kezdetben 10) megmarad egy másolata, de csak ha valami változott. Tervenként csak egy van: minden új másolat felváltja az előzőt.
 - **Az összes terv együtt.** Mentési mappával (lent) az összes terv óránként egy ZIP-ben oda kerül, ha valamelyik megváltozott az utolsó alkalom óta. Az utolsó három ZIP fájl marad meg. A {{ui:dashboard.restoreBackup}} visszahozza őket.
 
