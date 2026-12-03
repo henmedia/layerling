@@ -79,7 +79,7 @@ export function VaseDrawingWindow({
   onInteractionActiveChange?: (active: boolean) => void;
   onClose: () => void;
 }) {
-  useLanguage();
+  const language = useLanguage();
   const [mode, setMode] = useState<DrawingMode>("profile");
   const movable = useMovablePanel<HTMLElement>("layerling.editor.vaseDrawingPosition", WINDOW);
   const { panelRef } = movable;
@@ -135,7 +135,7 @@ export function VaseDrawingWindow({
           ))}
         </div>
         <p className="cylinder-wrap-hint">{t("inspector.vaseDrawHint")}</p>
-        <VaseDrawingHost key={mode} mode={mode} shape={shape} disabled={disabled} onUpdate={onUpdate} onInteractionActiveChange={onInteractionActiveChange} />
+        <VaseDrawingHost key={`${mode}-${language}`} mode={mode} shape={shape} disabled={disabled} onUpdate={onUpdate} onInteractionActiveChange={onInteractionActiveChange} />
       </div>
     </aside>,
     document.body,
@@ -146,6 +146,9 @@ export function VaseDrawingWindow({
 // the drags under way tell whether a board that is left may end the interaction (Discussion #2232).
 let latestSent = 0;
 let liveDrags = 0;
+// The boards that were left while the end of their drag was still being built: when a newer change from the window is
+// on the vase, their wait is over (it would only end at the 8 s limit of the older build).
+const leftBoards = new Set<() => boolean>();
 
 function VaseDrawingHost({
   mode,
@@ -185,6 +188,14 @@ function VaseDrawingHost({
     if (!host) return;
     let frame = 0;
     let alive = true;
+    // Ends this board's drag; true when there was one.
+    const release = () => {
+      leftBoards.delete(release);
+      releasingRef.current = false;
+      if (!dragRef.current) return false;
+      setDrag(null);
+      return true;
+    };
     const send = (draft: boolean) => {
       frame = 0;
       const drawing = drawingRef.current;
@@ -204,19 +215,15 @@ function VaseDrawingHost({
         // A newer change came in the meantime (another drag began, or another tab): that one follows. A board that was
         // left still ends its own drag, unless another one is under way.
         if (sent !== latestSent) {
-          if (!alive && dragRef.current) {
-            releasingRef.current = false;
-            setDrag(null);
-            if (liveDrags === 0) callbacks.current.onInteractionActiveChange?.(false);
-          }
+          if (!alive && release() && liveDrags === 0) callbacks.current.onInteractionActiveChange?.(false);
           return;
         }
         callbacks.current.onUpdate(patch);
-        releasingRef.current = false;
-        if (dragRef.current) {
-          setDrag(null);
-          if (liveDrags === 0) callbacks.current.onInteractionActiveChange?.(false);
-        }
+        // This one is on the vase: the boards left before it have nothing more to wait for.
+        let ended = false;
+        for (const left of [...leftBoards]) ended = left() || ended;
+        if (release()) ended = true;
+        if (ended && liveDrags === 0) callbacks.current.onInteractionActiveChange?.(false);
       });
     };
     const options: VaseDrawingOptions = {
@@ -224,11 +231,14 @@ function VaseDrawingHost({
       set: (patch, setOptions) => {
         const current = options.get();
         const draft = Boolean(setOptions?.draft);
-        if (draft && !dragRef.current) {
-          // A body still being built for an older drag in another tab is let go: this drag is newer.
-        latestSent += 1;
-        setDrag({ quality: current.quality });
-          callbacks.current.onInteractionActiveChange?.(true);
+        if (draft && (!dragRef.current || releasingRef.current)) {
+          // A body still being built for an older drag (in another tab, or in this one) is let go: this drag is newer.
+          latestSent += 1;
+          releasingRef.current = false;
+          if (!dragRef.current) {
+            setDrag({ quality: current.quality });
+            callbacks.current.onInteractionActiveChange?.(true);
+          }
         }
         drawingRef.current = { ...current, ...patch };
         boardRef.current?.render();
@@ -255,10 +265,8 @@ function VaseDrawingHost({
       if (frame) cancelAnimationFrame(frame);
       // A drag whose end is being built ends when that is on the vase; one that was cut short ends here.
       alive = false;
-      if (dragRef.current && !releasingRef.current) {
-        setDrag(null);
-        if (liveDrags === 0) callbacks.current.onInteractionActiveChange?.(false);
-      }
+      if (dragRef.current && releasingRef.current) leftBoards.add(release);
+      else if (release() && liveDrags === 0) callbacks.current.onInteractionActiveChange?.(false);
       // The photo is the board's own: a new board (another tab, the window opened again) starts without it.
       board.dispose();
       boardRef.current = null;
