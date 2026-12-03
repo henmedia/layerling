@@ -132,6 +132,14 @@ const DOWEL_FILAMENT_STEP = 0.5;
  * halves close fully even where a printed end came out a little long.
  */
 export const CONNECTOR_END_PLAY = 0.3;
+/**
+ * The end play of a connector with the given clearance per side: the set end play at the usual clearance (0.2 mm, so
+ * 1.5 times it) and less where the clearance is set smaller, none at 0 (Discussion #2387: "Clearance 0" left a 0.3 mm gap
+ * at the end of a dovetail). A filament dowel keeps the full end play; its length is cut to steps of half a millimetre.
+ */
+export function connectorEndPlay(clearance: number) {
+  return Math.min(CONNECTOR_END_PLAY, Math.max(0, clearance) * 1.5);
+}
 /** How much skin a hole keeps below its floor in the half, at least, in mm; a half thinner than that there gets no connector. */
 export const CONNECTOR_FLOOR_SKIN = 0.6;
 /** Area of the cut face per connector, in diameters squared, when the number is left to its size: 2500 mm² for 5 mm. */
@@ -287,21 +295,21 @@ export function connectorPlacement(options: SplitConnectorOptions): ConnectorPla
 }
 
 /** A loose dowel's length: both holes' depths, less the end play at each end, so each hole is deeper than half the pin. */
-export function dowelLength(options: Pick<SplitConnectorOptions, "depth">) {
-  return 2 * (options.depth - CONNECTOR_END_PLAY);
+export function dowelLength(options: Pick<SplitConnectorOptions, "depth" | "clearance">, endPlay = connectorEndPlay(options.clearance)) {
+  return 2 * (options.depth - endPlay);
 }
 
 /**
  * The piece of filament to cut for each pair of holes, in mm: a loose dowel's length, down to the next half millimetre,
  * so it is easy to measure and never longer than its holes.
  */
-export function filamentDowelLength(options: Pick<SplitConnectorOptions, "depth">) {
-  return Math.floor(dowelLength(options) / DOWEL_FILAMENT_STEP + 1e-6) * DOWEL_FILAMENT_STEP;
+export function filamentDowelLength(options: Pick<SplitConnectorOptions, "depth" | "clearance">) {
+  return Math.floor(dowelLength(options, CONNECTOR_END_PLAY) / DOWEL_FILAMENT_STEP + 1e-6) * DOWEL_FILAMENT_STEP;
 }
 
 /** How far a plug's peg stands out of the cut face: its hole's depth, less the end play. */
-export function plugHeight(options: Pick<SplitConnectorOptions, "depth">) {
-  return options.depth - CONNECTOR_END_PLAY;
+export function plugHeight(options: Pick<SplitConnectorOptions, "depth" | "clearance">) {
+  return options.depth - connectorEndPlay(options.clearance);
 }
 
 /**
@@ -312,7 +320,7 @@ export function plugHeight(options: Pick<SplitConnectorOptions, "depth">) {
  * hard to find where the face is seen from its edge, as a thin plate's is from above, and the ring of a hole for
  * filament is under 2 mm wide; the pin shows from every side where the dowels go and how deep.
  */
-export function connectorPinGhost(options: Pick<SplitConnectorOptions, "kind" | "diameter" | "depth"> & Partial<Pick<SplitConnectorOptions, "dowelFilament">>): { radius: number; above: number; below: number } | null {
+export function connectorPinGhost(options: Pick<SplitConnectorOptions, "kind" | "diameter" | "depth" | "clearance"> & Partial<Pick<SplitConnectorOptions, "dowelFilament">>): { radius: number; above: number; below: number } | null {
   if (options.kind === "plugs") return { radius: options.diameter / 2, above: plugHeight(options), below: 0 };
   if (options.kind !== "dowels") return null;
   const filament = filamentDowels(options);
@@ -819,8 +827,8 @@ export function dovetailEdgeMargin(options: DovetailMeasures) {
 }
 
 /** How deep the groove goes into the other half: the tongue's depth and the end play, so the tongue never stands on its floor. */
-export function dovetailGrooveDepth(options: Pick<SplitConnectorOptions, "dovetailDepth">) {
-  return options.dovetailDepth + CONNECTOR_END_PLAY;
+export function dovetailGrooveDepth(options: Pick<SplitConnectorOptions, "dovetailDepth" | "clearance">) {
+  return options.dovetailDepth + connectorEndPlay(options.clearance);
 }
 
 /**

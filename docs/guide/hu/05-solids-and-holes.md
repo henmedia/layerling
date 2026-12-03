@@ -143,7 +143,7 @@ A(z) {{ui:split.connectors.dovetail}} ragasztó nélkül tartja össze a feleket
 - Vékony lapon, 3 mm-től, a lécek keresztben futnak a vágott lapon, a lemez egyik oldalától a másikig, a beállított méretben: a feleket ilyenkor felülről tolod össze, mint a kirakós darabjait.
 - Ha a(z) {{ui:split.connectorCount}} 0, a vágott laphoz túl széles vagy túl mély léc addig kisebb lesz, amíg elfér, legfeljebb 3 mm szélesre és 1,5 mm mélyre. A panel ezután megmondja, mekkora lett.
 - Az előnézetben minden léc áttetsző testként is kiáll a síkból, a végein lévő nyilak pedig mutatják, merre kell összecsúsztatni a feleket.
-- A(z) {{ui:split.connectorClearance}} a hely mindkét oldalon a léc és a horonya között, az illesztési próbából, mint a csapoknál. A léc végei körben le vannak törve, hogy megtalálja a hornyot, és a horony szájánál is van letörés.
+- A(z) {{ui:split.connectorClearance}} a hely mindkét oldalon a léc és a horonya között, az illesztési próbából, mint a csapoknál. A léc végei körben le vannak törve, hogy megtalálja a hornyot, és a horony szájánál is van letörés. 0 esetén a nyelv végén sincs holtjáték; 0,2 mm-től a horony 0,3 mm-rel mélyebb, mint amilyen hosszú a nyelv, így a nyelv sosem ül fel az aljára.
 
 Nyomtatáshoz a horonyos felet fektesd a vágott lapjára, a lécest pedig fordítva nyomtasd, a vágott lappal felfelé: így a léc oldalai csak a szögükkel dőlnek kifelé, ami támasz nélkül nyomtatható.
 

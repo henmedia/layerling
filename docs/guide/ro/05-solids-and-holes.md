@@ -143,7 +143,7 @@ O observație: rotunjirile și teșiturile pe care le-ai pus pe **întregul** gr
 - Pe o placă subțire, de la 3 mm, limbile merg peste fața de tăietură, de la o parte a plăcii la cealaltă, la mărimea setată: jumătățile se glisează apoi una spre alta de sus, ca piesele de puzzle.
 - Cu {{ui:split.connectorCount}} la 0, o limbă prea lată sau prea adâncă pentru fața de tăietură este micșorată până încape, până la 3 mm lățime și 1,5 mm adâncime. Panoul spune apoi ce mărime a primit.
 - În previzualizare, fiecare limbă iese și din plan ca un corp transparent, iar săgeți la capetele ei arată sensul în care se glisează jumătățile.
-- {{ui:split.connectorClearance}} este spațiul de pe fiecare parte între limbă și canalul ei, din testul tău de potrivire, ca la dornuri. Capetele limbii sunt teșite pe tot conturul, astfel încât să găsească canalul, iar canalul are o teșitură la gură.
+- {{ui:split.connectorClearance}} este spațiul de pe fiecare parte între limbă și canalul ei, din testul tău de potrivire, ca la dornuri. Capetele limbii sunt teșite pe tot conturul, astfel încât să găsească canalul, iar canalul are o teșitură la gură. La 0 nu există joc nici la capătul limbii; de la 0,2 mm în sus canalul este cu 0,3 mm mai adânc decât lungimea limbii, ca aceasta să nu ajungă niciodată pe fundul canalului.
 
 Pentru printare, așază jumătatea cu canalul pe fața ei de tăietură și printează jumătatea cu limba invers, cu fața de tăietură în sus: flancurile limbii se înclină atunci spre exterior cu cel mult unghiul lor, ceea ce se printează fără suporturi.
 
