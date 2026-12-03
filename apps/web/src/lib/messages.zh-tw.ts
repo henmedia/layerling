@@ -7165,6 +7165,8 @@ export const MESSAGES_ZH_TW: Partial<Record<MessageKey, string>> = {
   "patties.motif.cross": "十字",
   "patties.motif.leaf": "葉子",
   "patties.motif.paw": "爪印",
+  "patties.motif.hexagon": "六邊形",
+  "patties.motif.star": "星形",
   "patties.motif.custom": "自訂圖形",
   "inspector.pattiesMotifLoad": "載入自訂圖形（SVG、PNG、JPG）",
   "patties.motifHint": "圖面或圖片的輪廓會成為圖形。其中的孔會被填實，這樣鏤空模板上不會有東西掉落。",

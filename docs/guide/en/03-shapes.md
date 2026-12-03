@@ -293,7 +293,7 @@ A plain round vase is an exact body, like a revolved sketch: a circle as {{ui:pr
 - {{ui:prop.pattiesShakeMove}}, {{ui:prop.pattiesShakeTurn}}, {{ui:prop.pattiesShakeSize}}: {{ui:patties.shakeHint}} Another {{ui:prop.pattiesSeed}} shakes them anew; the pegboard keeps its measures, so its hooks fit.
 - {{ui:prop.pattiesChamfer}}: {{ui:patties.chamferHint}}
 
-With {{ui:patties.pattern.motif}} one figure is repeated: a heart, a drop, a moon, a cross, a leaf or a paw - or one of your own. {{ui:inspector.pattiesMotifLoad}} takes it from a drawing (SVG) or a picture (PNG, JPG), whose outline is traced. Holes inside the figure are filled in, so nothing falls out of a stencil. {{ui:prop.pattiesAlternate}}: {{ui:patties.alternateHint}}
+With {{ui:patties.pattern.motif}} one figure is repeated: a heart, a drop, a moon, a cross, a leaf, a paw, a hexagon or a star - or one of your own. {{ui:inspector.pattiesMotifLoad}} takes it from a drawing (SVG) or a picture (PNG, JPG), whose outline is traced. Holes inside the figure are filled in, so nothing falls out of a stencil. {{ui:prop.pattiesAlternate}}: {{ui:patties.alternateHint}}
 
 {{ui:patties.outline.polygon}} and {{ui:patties.outline.star}} under {{ui:prop.pattiesOutline}} give the plate corners: a hexagon, a triangle, a star. {{ui:prop.pattiesCorners}} or {{ui:prop.pattiesPoints}} sets how many there are, from 3 to 12. The plate starts with all its sides alike; pull it to another size and it is stretched.
 

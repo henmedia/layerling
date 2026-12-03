@@ -7183,6 +7183,8 @@ export const MESSAGES_CS: Record<MessageKey, string> = {
   "patties.motif.cross": "Kříž",
   "patties.motif.leaf": "List",
   "patties.motif.paw": "Tlapka",
+  "patties.motif.hexagon": "Šestiúhelník",
+  "patties.motif.star": "Hvězda",
   "patties.motif.custom": "Vlastní tvar",
   "inspector.pattiesMotifLoad": "Načíst vlastní tvar (SVG, PNG, JPG)",
   "patties.motifHint": "Obrys kresby nebo obrázku se stane tvarem. Otvory v něm se vyplní, aby ze šablony nic nevypadlo.",

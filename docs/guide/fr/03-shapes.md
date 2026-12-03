@@ -293,7 +293,7 @@ Un vase rond uni est un corps exact, comme une esquisse en révolution : un cerc
 - {{ui:prop.pattiesShakeMove}}, {{ui:prop.pattiesShakeTurn}}, {{ui:prop.pattiesShakeSize}}: {{ui:patties.shakeHint}} Un autre {{ui:prop.pattiesSeed}} les secoue à nouveau ; le panneau perforé garde ses mesures, pour que ses crochets s'y adaptent.
 - {{ui:prop.pattiesChamfer}}: {{ui:patties.chamferHint}}
 
-Avec {{ui:patties.pattern.motif}}, une seule figure est répétée : un cœur, une goutte, une lune, une croix, une feuille ou une patte – ou la vôtre. {{ui:inspector.pattiesMotifLoad}} la prend dans un dessin (SVG) ou une image (PNG, JPG) dont le contour est retracé. Les trous de la figure sont comblés, pour que rien ne tombe d'un pochoir. {{ui:prop.pattiesAlternate}}: {{ui:patties.alternateHint}}
+Avec {{ui:patties.pattern.motif}}, une seule figure est répétée : un cœur, une goutte, une lune, une croix, une feuille, une patte, un hexagone ou une étoile – ou la vôtre. {{ui:inspector.pattiesMotifLoad}} la prend dans un dessin (SVG) ou une image (PNG, JPG) dont le contour est retracé. Les trous de la figure sont comblés, pour que rien ne tombe d'un pochoir. {{ui:prop.pattiesAlternate}}: {{ui:patties.alternateHint}}
 
 {{ui:patties.outline.polygon}} et {{ui:patties.outline.star}} sous {{ui:prop.pattiesOutline}} donnent des coins à la plaque : un hexagone, un triangle, une étoile. {{ui:prop.pattiesCorners}} ou {{ui:prop.pattiesPoints}} fixe leur nombre, de 3 à 12. La plaque commence avec tous ses côtés égaux ; tirée à une autre taille, elle est étirée.
 

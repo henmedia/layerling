@@ -7161,6 +7161,8 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "patties.motif.cross": "Croce",
   "patties.motif.leaf": "Foglia",
   "patties.motif.paw": "Zampa",
+  "patties.motif.hexagon": "Esagono",
+  "patties.motif.star": "Stella",
   "patties.motif.custom": "Figura propria",
   "inspector.pattiesMotifLoad": "Carica una figura propria (SVG, PNG, JPG)",
   "patties.motifHint": "Il contorno di un disegno o di un'immagine diventa la figura. I fori al suo interno vengono riempiti, così da uno stencil non cade nulla.",

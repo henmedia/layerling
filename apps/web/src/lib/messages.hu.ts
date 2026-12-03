@@ -6814,6 +6814,8 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "patties.motif.cross": "Kereszt",
   "patties.motif.leaf": "Levél",
   "patties.motif.paw": "Mancs",
+  "patties.motif.hexagon": "Hatszög",
+  "patties.motif.star": "Csillag",
   "patties.motif.custom": "Saját alakzat",
   "inspector.pattiesMotifLoad": "Saját alakzat betöltése (SVG, PNG, JPG)",
   "patties.motifHint": "Egy rajz vagy kép körvonalából lesz az alakzat. A benne lévő lyukak kitöltődnek, hogy a sablonból semmi ne essen ki.",

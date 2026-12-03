@@ -293,7 +293,7 @@ En slät rund vas är en exakt kropp, som en roterad skiss: en cirkel som {{ui:p
 - {{ui:prop.pattiesShakeMove}}, {{ui:prop.pattiesShakeTurn}}, {{ui:prop.pattiesShakeSize}}: {{ui:patties.shakeHint}} En annan {{ui:prop.pattiesSeed}} skakar om dem på nytt; hålpanelen behåller sina mått så att krokarna passar.
 - {{ui:prop.pattiesChamfer}}: {{ui:patties.chamferHint}}
 
-Med {{ui:patties.pattern.motif}} upprepas en figur: ett hjärta, en droppe, en måne, ett kors, ett löv eller en tass – eller en egen. {{ui:inspector.pattiesMotifLoad}} hämtar den från en ritning (SVG) eller en bild (PNG, JPG) vars kontur ritas av. Hål i figuren fylls igen, så att inget faller ur en schablon. {{ui:prop.pattiesAlternate}}: {{ui:patties.alternateHint}}
+Med {{ui:patties.pattern.motif}} upprepas en figur: ett hjärta, en droppe, en måne, ett kors, ett löv, en tass, en sexhörning eller en stjärna – eller en egen. {{ui:inspector.pattiesMotifLoad}} hämtar den från en ritning (SVG) eller en bild (PNG, JPG) vars kontur ritas av. Hål i figuren fylls igen, så att inget faller ur en schablon. {{ui:prop.pattiesAlternate}}: {{ui:patties.alternateHint}}
 
 {{ui:patties.outline.polygon}} och {{ui:patties.outline.star}} under {{ui:prop.pattiesOutline}} ger plattan hörn: en sexhörning, en triangel, en stjärna. {{ui:prop.pattiesCorners}} eller {{ui:prop.pattiesPoints}} bestämmer hur många de är, från 3 till 12. Plattan börjar med lika långa sidor; drar du den till en annan storlek sträcks den ut.
 

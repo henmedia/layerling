@@ -6693,6 +6693,8 @@ export const MESSAGES_HE: Partial<Record<MessageKey, string>> = {
   "patties.motif.cross": "צלב",
   "patties.motif.leaf": "עלה",
   "patties.motif.paw": "כף רגל",
+  "patties.motif.hexagon": "משושה",
+  "patties.motif.star": "כוכב",
   "patties.motif.custom": "צורה משלך",
   "inspector.pattiesMotifLoad": "טעינת צורה משלך (SVG, PNG, JPG)",
   "patties.motifHint": "קו המתאר של שרטוט או תמונה הופך לצורה. חורים בתוכו מתמלאים, כך ששום דבר לא נופל מהשבלונה.",

@@ -289,7 +289,7 @@ Un vaso tondo liscio è un corpo esatto, come uno schizzo in rivoluzione: un cer
 - {{ui:prop.pattiesShakeMove}}, {{ui:prop.pattiesShakeTurn}}, {{ui:prop.pattiesShakeSize}}: {{ui:patties.shakeHint}} Un'altra {{ui:prop.pattiesSeed}} le scompiglia di nuovo; il pannello forato mantiene le sue misure, così i ganci si adattano.
 - {{ui:prop.pattiesChamfer}}: {{ui:patties.chamferHint}}
 
-Con {{ui:patties.pattern.motif}} viene ripetuta una sola figura: un cuore, una goccia, una luna, una croce, una foglia o una zampa, oppure una propria. {{ui:inspector.pattiesMotifLoad}} la prende da un disegno (SVG) o da un'immagine (PNG, JPG) di cui viene ricalcato il contorno. I fori nella figura vengono riempiti, così da uno stencil non cade nulla. {{ui:prop.pattiesAlternate}}: {{ui:patties.alternateHint}}
+Con {{ui:patties.pattern.motif}} viene ripetuta una sola figura: un cuore, una goccia, una luna, una croce, una foglia, una zampa, un esagono o una stella, oppure una propria. {{ui:inspector.pattiesMotifLoad}} la prende da un disegno (SVG) o da un'immagine (PNG, JPG) di cui viene ricalcato il contorno. I fori nella figura vengono riempiti, così da uno stencil non cade nulla. {{ui:prop.pattiesAlternate}}: {{ui:patties.alternateHint}}
 
 {{ui:patties.outline.polygon}} e {{ui:patties.outline.star}} sotto {{ui:prop.pattiesOutline}} danno angoli alla piastra: un esagono, un triangolo, una stella. {{ui:prop.pattiesCorners}} o {{ui:prop.pattiesPoints}} stabilisce quanti sono, da 3 a 12. La piastra parte con tutti i lati uguali; se la tiri a un'altra misura, viene allungata.
 

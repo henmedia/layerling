@@ -294,7 +294,7 @@ Eine schlichte runde Vase ist ein exakter Körper, wie eine gedrehte Skizze: ein
 - {{ui:prop.pattiesShakeMove}}, {{ui:prop.pattiesShakeTurn}}, {{ui:prop.pattiesShakeSize}}: {{ui:patties.shakeHint}} Ein anderes {{ui:prop.pattiesSeed}} verrauscht sie neu; die Lochwand behält ihre Maße, damit ihre Haken passen.
 - {{ui:prop.pattiesChamfer}}: {{ui:patties.chamferHint}}
 
-Bei {{ui:patties.pattern.motif}} wird eine Figur wiederholt: Herz, Tropfen, Mond, Kreuz, Blatt oder Pfote – oder eine eigene. {{ui:inspector.pattiesMotifLoad}} holt sie aus einer Zeichnung (SVG) oder einem Bild (PNG, JPG), dessen Umriss nachgezeichnet wird. Löcher in der Figur werden gefüllt, damit aus einer Schablone nichts herausfällt. {{ui:prop.pattiesAlternate}}: {{ui:patties.alternateHint}}
+Bei {{ui:patties.pattern.motif}} wird eine Figur wiederholt: Herz, Tropfen, Mond, Kreuz, Blatt, Pfote, Sechseck oder Stern – oder eine eigene. {{ui:inspector.pattiesMotifLoad}} holt sie aus einer Zeichnung (SVG) oder einem Bild (PNG, JPG), dessen Umriss nachgezeichnet wird. Löcher in der Figur werden gefüllt, damit aus einer Schablone nichts herausfällt. {{ui:prop.pattiesAlternate}}: {{ui:patties.alternateHint}}
 
 {{ui:patties.outline.polygon}} und {{ui:patties.outline.star}} unter {{ui:prop.pattiesOutline}} geben der Platte Ecken: ein Sechseck, ein Dreieck, einen Stern. {{ui:prop.pattiesCorners}} oder {{ui:prop.pattiesPoints}} legt fest, wie viele es sind, von 3 bis 12. Die Platte beginnt mit lauter gleichen Seiten; ziehst du sie auf eine andere Größe, wird sie gestreckt.
 

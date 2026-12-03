@@ -7158,6 +7158,8 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "patties.motif.cross": "Kors",
   "patties.motif.leaf": "Blad",
   "patties.motif.paw": "Pote",
+  "patties.motif.hexagon": "Sekskant",
+  "patties.motif.star": "Stjerne",
   "patties.motif.custom": "Egen figur",
   "inspector.pattiesMotifLoad": "Indlæs egen figur (SVG, PNG, JPG)",
   "patties.motifHint": "Omridset af en tegning eller et billede bliver til figuren. Huller i den fyldes ud, så intet falder ud af en skabelon.",

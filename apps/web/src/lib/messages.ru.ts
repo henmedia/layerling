@@ -7171,6 +7171,8 @@ export const MESSAGES_RU: Partial<Record<MessageKey, string>> = {
   "patties.motif.cross": "Крест",
   "patties.motif.leaf": "Лист",
   "patties.motif.paw": "Лапа",
+  "patties.motif.hexagon": "Шестиугольник",
+  "patties.motif.star": "Звезда",
   "patties.motif.custom": "Своя фигура",
   "inspector.pattiesMotifLoad": "Загрузить фигуру (SVG, PNG, JPG)",
   "patties.motifHint": "Контур рисунка или изображения становится фигурой. Отверстия в нём заполняются, чтобы из трафарета ничего не выпало.",

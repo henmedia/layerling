@@ -7183,6 +7183,8 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "patties.motif.cross": "Kreuz",
   "patties.motif.leaf": "Blatt",
   "patties.motif.paw": "Pfote",
+  "patties.motif.hexagon": "Sechseck",
+  "patties.motif.star": "Stern",
   "patties.motif.custom": "Eigene Figur",
   "inspector.pattiesMotifLoad": "Eigene Figur laden (SVG, PNG, JPG)",
   "patties.motifHint": "Der Umriss einer Zeichnung oder eines Bildes wird zur Figur. Löcher darin werden gefüllt, damit aus einer Schablone nichts herausfällt.",

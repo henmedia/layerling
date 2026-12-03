@@ -289,7 +289,7 @@ Jednoduchá kulatá váza je přesné těleso, jako otočený náčrt: kruh jako
 - {{ui:prop.pattiesShakeMove}}, {{ui:prop.pattiesShakeTurn}}, {{ui:prop.pattiesShakeSize}}: {{ui:patties.shakeHint}} Jiné {{ui:prop.pattiesSeed}} je rozhází znovu; děrovaná deska si drží své míry, aby pasovaly její háčky.
 - {{ui:prop.pattiesChamfer}}: {{ui:patties.chamferHint}}
 
-U vzoru {{ui:patties.pattern.motif}} se opakuje jeden tvar: srdce, kapka, měsíc, kříž, list nebo tlapka – nebo váš vlastní. {{ui:inspector.pattiesMotifLoad}} jej vezme z kresby (SVG) nebo z obrázku (PNG, JPG), jehož obrys se obkreslí. Otvory ve tvaru se vyplní, aby ze šablony nic nevypadlo. {{ui:prop.pattiesAlternate}}: {{ui:patties.alternateHint}}
+U vzoru {{ui:patties.pattern.motif}} se opakuje jeden tvar: srdce, kapka, měsíc, kříž, list, tlapka, šestiúhelník nebo hvězda – nebo váš vlastní. {{ui:inspector.pattiesMotifLoad}} jej vezme z kresby (SVG) nebo z obrázku (PNG, JPG), jehož obrys se obkreslí. Otvory ve tvaru se vyplní, aby ze šablony nic nevypadlo. {{ui:prop.pattiesAlternate}}: {{ui:patties.alternateHint}}
 
 {{ui:patties.outline.polygon}} a {{ui:patties.outline.star}} pod {{ui:prop.pattiesOutline}} dají desce rohy: šestiúhelník, trojúhelník, hvězdu. {{ui:prop.pattiesCorners}} nebo {{ui:prop.pattiesPoints}} určí, kolik jich je, od 3 do 12. Deska začíná se všemi stranami stejnými; když ji roztáhnete na jinou velikost, protáhne se.
 

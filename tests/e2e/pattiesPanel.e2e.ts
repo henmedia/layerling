@@ -181,7 +181,7 @@ describe("Patties in the settings panel", () => {
     const patches: Partial<WorkplaneShape>[] = [];
     const ready = mount({ ...PATTIES_PRESETS.motif, pattern: "motif" }, (patch) => patches.push(patch));
     const motif = selectWith(ready, "heart")!;
-    expect([...motif.options].map((option) => option.textContent)).toEqual(["Heart", "Drop", "Moon", "Cross", "Leaf", "Paw"]);
+    expect([...motif.options].map((option) => option.textContent)).toEqual(["Heart", "Drop", "Moon", "Cross", "Leaf", "Paw", "Hexagon", "Star"]);
     choose(motif, "paw");
     expect(patches.at(-1)?.patties).toMatchObject({ pattern: "motif", motif: "paw" });
     expect(ready.querySelector("[data-testid=patties-motif-load]")?.textContent).toBe("Load own figure (SVG, PNG, JPG)");
