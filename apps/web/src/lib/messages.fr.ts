@@ -1222,6 +1222,7 @@ export const MESSAGES_FR: Partial<Record<MessageKey, string>> = {
   "lid.error.slideThinLid": "Le couvercle est trop fin pour ses rainures : avec ce jeu, donne-lui au moins {thickness} mm d'épaisseur.",
   "lid.error.slideShallow": "La boîte est trop peu profonde pour ce couvercle : son ouverture doit descendre d'au moins {depth} mm sous le bord. Prends un couvercle plus fin.",
   "lid.error.slideThinFrame": "Le cadre est trop bas pour que la paroi reste entière au-dessus de la fente : mets-le à au moins {frame} mm, ou à 0.",
+  "lid.error.slideSlopeSteep": "Le bord est en pente de plus de {most}°. Un couvercle coulissant suit une pente jusqu'à {most}° ; pour une pente plus raide, évide le corps fermé puis utilise « Diviser » avec un plan incliné là où le couvercle doit se détacher.",
   "lid.error.slideFrameShallow": "La boîte est trop peu profonde pour ce couvercle avec son cadre : son ouverture doit descendre d'au moins {depth} mm sous le bord. Prends un cadre plus bas ou un couvercle plus fin.",
   "lid.error.slideKernel": "Les rainures n'ont pas pu être creusées dans le corps.",
   "lid.error.tetherType": "Une attache ne va qu'avec un couvercle vissé ou à baïonnette : elle retient un couvercle qu'on tourne pour l'enlever du corps.",

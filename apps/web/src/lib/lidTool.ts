@@ -1770,6 +1770,7 @@ export type LidError =
   | { code: "slideThinLid"; thickness: number }
   | { code: "slideShallow" | "slideFrameShallow"; depth: number }
   | { code: "slideThinFrame"; frame: number }
+  | { code: "slideSlopeSteep"; most: number }
   | { code: "tetherType" | "tetherThinWall" }
   | { code: "flushBaseType" | "flushBaseTether" }
   | { code: "tetherNoNeck"; length: number }
@@ -3411,7 +3412,7 @@ export type LidBayonet = { lugs: ManifoldSolid; count: number; turn: number; hei
  * of those is, in mm, and how many click bumps the lid has (one, or none); how far below the rim the lid's top sits, 0 without a
  * frame.
  */
-export type LidSlide = { cuts: ManifoldSolid; side: LidHingeSide; depth: number; wall: number; bumps: number; frame: number };
+export type LidSlide = { cuts: ManifoldSolid; side: LidHingeSide; depth: number; wall: number; bumps: number; frame: number; slope?: number };
 
 /**
  * With a tether: the tether itself, lying flat beside the cap, and the bead for the body, standing where it goes (to be
@@ -3521,12 +3522,124 @@ export function lidForSolid(runtime: ManifoldToplevel, body: ManifoldSolid, give
   // Labels read along the box's own sides too.
   const labelled = options.labelSide !== "none" && options.labels.some(Boolean);
   const turn = (options.hinge || options.latches > 0 || options.handle !== "none" || options.magnets || labelled) && options.type !== "slide" ? lidBoxTurn(runtime, body) : 0;
-  if (!turn) return lidForStandingSolid(runtime, body, given);
+  if (!turn) return options.type === "slide" ? slideLidForSolid(runtime, body, given) : lidForStandingSolid(runtime, body, given);
   const square = body.rotate([0, -turn, 0]);
   try {
     return lidTurned(lidForStandingSolid(runtime, square, given), turn);
   } finally {
     square.delete?.();
+  }
+}
+
+/** How steep a rim a slide-in lid follows at most, in degrees from level (`slideLidForSolid`). */
+export const SLIDE_MAX_SLOPE = 30;
+
+/** Faces tilted less than this from level, in degrees, count as level when `rimSlope` looks for the rim. */
+const RIM_SLOPE_LEAST = 0.5;
+
+/** Faces tilted more than this from level, in degrees, are walls, not a rim, to `rimSlope`. */
+const RIM_SLOPE_MOST = 60;
+
+/**
+ * The plane of a rim that slopes (a top cut off at an angle, Discussion #2089), from `up` (z up): the largest face
+ * that looks up and is tilted between RIM_SLOPE_LEAST and RIM_SLOPE_MOST from level, taken as the faces of its mesh
+ * that share one direction. `a` and `b` are how much the rim rises per mm along x and along y, `degrees` how steep it
+ * is; null when there is no such face.
+ */
+export function rimSlope(up: ManifoldSolid): { a: number; b: number; degrees: number } | null {
+  const mesh = up.getMesh();
+  const at = (vertex: number) => {
+    const offset = vertex * mesh.numProp;
+    return [mesh.vertProperties[offset], mesh.vertProperties[offset + 1], mesh.vertProperties[offset + 2]];
+  };
+  const least = Math.cos((RIM_SLOPE_LEAST * Math.PI) / 180);
+  const most = Math.cos((RIM_SLOPE_MOST * Math.PI) / 180);
+  const faces = new Map<string, { area: number; normal: [number, number, number] }>();
+  for (let index = 0; index + 2 < mesh.triVerts.length; index += 3) {
+    const [p, q, r] = [at(mesh.triVerts[index]), at(mesh.triVerts[index + 1]), at(mesh.triVerts[index + 2])];
+    const u = [q[0] - p[0], q[1] - p[1], q[2] - p[2]];
+    const v = [r[0] - p[0], r[1] - p[1], r[2] - p[2]];
+    const cross: [number, number, number] = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
+    const twice = Math.hypot(...cross);
+    if (twice < 1e-9) continue;
+    const normal = cross.map((value) => value / twice) as [number, number, number];
+    if (normal[2] >= least || normal[2] <= most) continue;
+    // Triangles of one flat face share their direction, to within rounding.
+    const key = normal.map((value) => Math.round(value * 1000)).join(",");
+    const face = faces.get(key) ?? { area: 0, normal: [0, 0, 0] };
+    face.area += twice / 2;
+    face.normal = [face.normal[0] + cross[0], face.normal[1] + cross[1], face.normal[2] + cross[2]];
+    faces.set(key, face);
+  }
+  let best: { area: number; normal: [number, number, number] } | null = null;
+  faces.forEach((face) => {
+    if (!best || face.area > best.area) best = face;
+  });
+  if (!best) return null;
+  const [nx, ny, nz] = (best as { normal: [number, number, number] }).normal;
+  const length = Math.hypot(nx, ny, nz);
+  return { a: -nx / nz, b: -ny / nz, degrees: (Math.acos(nz / length) * 180) / Math.PI };
+}
+
+/** Sheared in the up frame (z up) by `a` and `b`: every point's height less `a` times its x and `b` times its y. */
+function slopeShear(a: number, b: number): Mat4 {
+  return [1, 0, -a, 0, 0, 1, -b, 0, 0, 0, 1, 0, 0, 0, 0, 1];
+}
+
+/** Turned so a face that rises `a` per mm along x and `b` along y (in the up frame, z up) lies level. */
+function slopeLevelled(a: number, b: number): Mat4 {
+  const length = Math.hypot(a, b, 1);
+  const [nx, ny, nz] = [-a / length, -b / length, 1 / length];
+  // Rodrigues' turn about the axis across the slope, n times up, by the slope's angle: n onto up.
+  const [kx, ky] = [ny, -nx];
+  const sine = Math.hypot(kx, ky);
+  if (sine < 1e-12) return [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1];
+  const c = nz;
+  const f = (1 - c) / (sine * sine);
+  // Rows of I + K + K * K * f, with K the cross product with (kx, ky, 0).
+  const r = [
+    [1 - f * ky * ky, f * kx * ky, ky],
+    [f * kx * ky, 1 - f * kx * kx, -kx],
+    [-ky, kx, 1 - f * (kx * kx + ky * ky)],
+  ];
+  return [r[0][0], r[1][0], r[2][0], 0, r[0][1], r[1][1], r[2][1], 0, r[0][2], r[1][2], r[2][2], 0, 0, 0, 0, 1];
+}
+
+/**
+ * A slide-in lid for `body` (scene frame), also on a rim that slopes (Discussion #2089): a box with its top cut off at
+ * an angle. There the body is sheared, every point lowered by the rim's rise at its place, so the rim lies level and the
+ * walls still stand upright; the lid is worked out for that as for any box, and everything is sheared back. The grooves
+ * then run down the slope, parallel to the rim, and the lid slides along them: a shear keeps straight lines straight
+ * and parallel ones parallel, so the lid that slid level slides along the slope just as well. Seen across the walls the
+ * lid slides along, the grooves keep their shape exactly: a shear only lifts each slice across them. The lid is laid
+ * with its top level to print, turned over as ever. Only up to SLIDE_MAX_SLOPE, beyond which the gaps measured square to
+ * the slope get too small and the grooves' ends too steep to print.
+ */
+function slideLidForSolid(runtime: ManifoldToplevel, body: ManifoldSolid, given: LidOptions): LidResult {
+  const level = lidForStandingSolid(runtime, body, given);
+  if (!("error" in level) || level.error.code !== "rimNotLevel") return level;
+  const created: { delete?: () => void }[] = [];
+  try {
+    const up = keep(created, body.transform(SCENE_TO_UP));
+    const slope = rimSlope(up);
+    if (!slope) return level;
+    if (slope.degrees > SLIDE_MAX_SLOPE + 1e-6) return { error: { code: "slideSlopeSteep", most: SLIDE_MAX_SLOPE } };
+    const sheared = keep(created, keep(created, up.transform(slopeShear(slope.a, slope.b))).transform(UP_TO_SCENE));
+    const result = lidForStandingSolid(runtime, sheared, given, slope);
+    if ("error" in result) return result.error.code === "rimNotLevel" ? level : result;
+    if (!result.slide) return result;
+    // The lid lies beside the body on the plate, where the sheared body's bottom was: lifted onto the body's own.
+    const lift = body.boundingBox().min[1] - sheared.boundingBox().min[1];
+    const lid = result.lid.translate([0, lift, 0]);
+    result.lid.delete?.();
+    result.lid = lid;
+    // The cuts go into the body where it stands: sheared back.
+    const back = keep(created, keep(created, result.slide.cuts.transform(SCENE_TO_UP)).transform(slopeShear(-slope.a, -slope.b)));
+    const cuts = back.transform(UP_TO_SCENE);
+    result.slide.cuts.delete?.();
+    return { ...result, slide: { ...result.slide, cuts, slope: Math.round(slope.degrees * 10) / 10 } };
+  } finally {
+    created.forEach((value) => value.delete?.());
   }
 }
 
@@ -3636,8 +3749,12 @@ function rimOpenAtSide(rim: CrossSection, created: { delete?: () => void }[]) {
   return keep(created, rim.offset(-walls, "Miter")).area() < MIN_OPENING_AREA;
 }
 
-/** `lidForSolid` for a body as it stands: a box's sides run across and front to back. */
-function lidForStandingSolid(runtime: ManifoldToplevel, body: ManifoldSolid, given: LidOptions): LidResult {
+/**
+ * `lidForSolid` for a body as it stands: a box's sides run across and front to back. With `slope`, the body is a box with
+ * a rim that slopes, sheared level (`slideLidForSolid`), and `tilt` that rim's rise per mm along x and y: the lid is
+ * sheared back by it before it is laid down to print.
+ */
+function lidForStandingSolid(runtime: ManifoldToplevel, body: ManifoldSolid, given: LidOptions, tilt?: { a: number; b: number }): LidResult {
   const created: { delete?: () => void }[] = [];
   // What is handed back is not deleted with the rest.
   const handed = new Set<unknown>();
@@ -4919,6 +5036,8 @@ function lidForStandingSolid(runtime: ManifoldToplevel, body: ManifoldSolid, giv
     // the wrong way by rounding, the editor drew their edges as lines across the lid (Discussion #1988, on the lids of an O
     // and a B). Tidied away here, the shape stays as it is to a millionth of a millimetre.
     made = keep(created, made.simplify(LID_SLIVER_TOLERANCE));
+    // On a rim that slopes, the lid as it closes is sheared back onto the slope, then turned with its top level to print.
+    if (tilt) made = keep(created, keep(created, made.transform(slopeShear(-tilt.a, -tilt.b))).transform(slopeLevelled(tilt.a, tilt.b)));
     // Turned over about the x axis (y and z change sign, nothing is mirrored), then laid beside the body on its bottom.
     // A stacking top prints upright, as it closes: its foot on the plate.
     const turned = stackTop ? made : keep(created, made.transform(TURNED_OVER));
@@ -5297,6 +5416,8 @@ export function lidErrorMessage(error: LidError) {
       return t("lid.error.slideFrameShallow", { depth: error.depth.toLocaleString(numberLocale()) });
     case "slideThinFrame":
       return t("lid.error.slideThinFrame", { frame: error.frame.toLocaleString(numberLocale()) });
+    case "slideSlopeSteep":
+      return t("lid.error.slideSlopeSteep", { most: error.most.toLocaleString(numberLocale()) });
     case "tetherType":
       return t("lid.error.tetherType");
     case "flushBaseType":

@@ -1303,6 +1303,7 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "lid.error.slideThinLid": "Locket är för tunt för sina spår: med detta spelrum måste du göra det minst {thickness} mm tjockt.",
   "lid.error.slideShallow": "Lådan är för grund för det här locket: öppningen måste nå minst {depth} mm ner från överkanten. Välj ett tunnare lock.",
   "lid.error.slideThinFrame": "Ramen är för låg för att hålla väggen hel ovanför springan: sätt den till minst {frame} mm, eller till 0.",
+  "lid.error.slideSlopeSteep": "Överkanten lutar mer än {most}°. Ett skjutlock följer en lutning upp till {most}°; för en brantare: gröp ur kroppen sluten och använd Dela med ett lutat plan där locket ska delas av.",
   "lid.error.slideFrameShallow": "Lådan är för grund för det här locket med sin ram: öppningen måste nå minst {depth} mm ner från överkanten. Välj en lägre ram eller ett tunnare lock.",
   "lid.error.slideKernel": "Spåren kunde inte skäras ut i kroppen.",
   "lid.error.tetherType": "Ett fästband fungerar bara med ett skruvlock eller ett bajonettlock: det håller kvar ett lock som vrids av från kroppen.",

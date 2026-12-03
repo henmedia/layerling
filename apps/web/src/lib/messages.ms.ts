@@ -1078,6 +1078,7 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "lid.error.slideThinLid": "Penutup terlalu nipis untuk alurnya: dengan jurang ini, ketebalannya perlu sekurang-kurangnya {thickness} mm.",
   "lid.error.slideShallow": "Kotak terlalu cetek untuk penutup ini: bukaan perlu menjangkau sekurang-kurangnya {depth} mm ke bawah dari rim. Gunakan penutup yang lebih nipis.",
   "lid.error.slideThinFrame": "Rangka terlalu rendah untuk mengekalkan dinding penuh di atas slot: tetapkan sekurang-kurangnya {frame} mm atau 0.",
+  "lid.error.slideSlopeSteep": "Bibir condong lebih daripada {most}°. Penutup gelongsor mengikut kecondongan sehingga {most}°; untuk yang lebih curam, kosongkan badan secara tertutup dan gunakan Bahagi dengan satah condong di tempat penutup patut tercabut.",
   "lid.error.slideFrameShallow": "Kotak terlalu cetek untuk penutup dengan rangka ini: bukaan perlu menjangkau sekurang-kurangnya {depth} mm ke bawah dari rim. Rendahkan rangka atau gunakan penutup yang lebih nipis.",
   "lid.error.slideKernel": "Alur tidak dapat dipotong ke dalam badan.",
   "lid.error.tetherType": "Tali pengikat hanya sesuai dengan penutup berulir atau bayonet: ia mengekalkan penutup yang diputar keluar daripada badan.",

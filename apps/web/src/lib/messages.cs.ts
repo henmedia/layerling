@@ -1418,6 +1418,7 @@ export const MESSAGES_CS: Record<MessageKey, string> = {
   "lid.error.slideThinLid": "Víko je na své drážky příliš tenké: s touto vůlí ho udělej silné aspoň {thickness} mm.",
   "lid.error.slideShallow": "Krabička je na toto víko příliš mělká: její otvor musí sahat aspoň {depth} mm pod okraj. Zvol tenčí víko.",
   "lid.error.slideThinFrame": "Rámeček je příliš nízký, aby stěna nad štěrbinou zůstala celá: nastav ho aspoň na {frame} mm, nebo na 0.",
+  "lid.error.slideSlopeSteep": "Okraj je skloněný víc než {most}°. Zasouvací víko sleduje sklon do {most}°; u strmějšího vydlab těleso jako uzavřené a použij Rozdělit se skloněnou rovinou tam, kde se má víko oddělit.",
   "lid.error.slideFrameShallow": "Krabička je na toto víko s rámečkem příliš mělká: její otvor musí sahat aspoň {depth} mm pod okraj. Zvol nižší rámeček nebo tenčí víko.",
   "lid.error.slideKernel": "Drážky se nepodařilo vyříznout do tělesa.",
   "lid.error.tetherType": "Poutko jde jen se šroubovacím nebo bajonetovým víkem: drží víko, které se z tělesa sundává otočením.",

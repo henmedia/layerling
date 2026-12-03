@@ -1231,6 +1231,7 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "lid.error.slideThinLid": "Het deksel is te dun voor zijn groeven: maak het met deze speling minstens {thickness} mm dik.",
   "lid.error.slideShallow": "De doos is te ondiep voor dit deksel: de opening moet minstens {depth} mm onder de rand reiken. Neem een dunner deksel.",
   "lid.error.slideThinFrame": "Het kader is te laag om de wand boven de sleuf heel te laten: zet het op minstens {frame} mm, of op 0.",
+  "lid.error.slideSlopeSteep": "De rand loopt schuiner dan {most}°. Een schuifdeksel volgt een schuinte tot {most}°; bij een steilere: hol de vorm gesloten uit en gebruik “Splitsen” met een gekanteld vlak waar het deksel los moet komen.",
   "lid.error.slideFrameShallow": "De doos is te ondiep voor dit deksel met kader: de opening moet minstens {depth} mm onder de rand reiken. Neem een lager kader of een dunner deksel.",
   "lid.error.slideKernel": "De groeven konden niet in het lichaam worden gesneden.",
   "lid.error.tetherType": "Een bevestigingsband past alleen bij een schroefdeksel of een bajonetdeksel: hij houdt een deksel vast dat van de vorm wordt gedraaid.",

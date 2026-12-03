@@ -1220,6 +1220,7 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "lid.error.slideThinLid": "みぞにはふたがうすすぎます。このすき間なら{thickness} mm以上の厚さにしてください。",
   "lid.error.slideShallow": "このふたには箱が浅すぎます。開いたところがふちから{depth} mm以上下まで必要です。ふたをうすくしてください。",
   "lid.error.slideThinFrame": "わくが低すぎて、すき間の上の壁を残せません。{frame} mm以上か、0にしてください。",
+  "lid.error.slideSlopeSteep": "ふちが{most}°より大きくななめになっています。スライドぶたは{most}°までのななめに沿えます。もっと急なときは、ボディを「閉じる」で中空にして、ふたを外したいところで、かたむけた平面を使って「分割」してください。",
   "lid.error.slideFrameShallow": "わく付きのこのふたには箱が浅すぎます。開いたところがふちから{depth} mm以上下まで必要です。わくを低くするか、ふたをうすくしてください。",
   "lid.error.slideKernel": "みぞをボディに切り抜けませんでした。",
   "lid.error.tetherType": "つなぎひもは、ねじのふたかバヨネットのふたにしか付けられません。回して外したキャップをつないでおくものです。",

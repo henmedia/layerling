@@ -1232,6 +1232,7 @@ export const MESSAGES_EN = {
   "lid.error.slideThinLid": "The lid is too thin for its grooves: with this gap make it at least {thickness} mm thick.",
   "lid.error.slideShallow": "The box is too shallow for this lid: its opening must reach at least {depth} mm down from the rim. Take a thinner lid.",
   "lid.error.slideThinFrame": "The frame is too low to keep the wall whole above the slot: set it to at least {frame} mm, or to 0.",
+  "lid.error.slideSlopeSteep": "The rim slopes more than {most}°. A slide-in lid follows a slope up to {most}°; for a steeper one, hollow the body closed and use Split with a tilted plane where the lid should come off.",
   "lid.error.slideFrameShallow": "The box is too shallow for this lid with its frame: its opening must reach at least {depth} mm down from the rim. Take a lower frame or a thinner lid.",
   "lid.error.slideKernel": "The grooves could not be cut into the body.",
   "lid.error.tetherType": "A tether goes only with a screw lid or a bayonet lid: it keeps a cap that is turned off the body.",
