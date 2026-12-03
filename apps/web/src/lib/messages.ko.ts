@@ -414,7 +414,7 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "installHint.firefoxWindows": "Firefox에서: 주소 표시줄 오른쪽의 “작업 표시줄에 탭 추가” 아이콘 (사생활 보호 창에서는 불가).",
   "installHint.firefox": "이 환경의 Firefox에서는 앱 설치를 지원하지 않지만, 탭에서 layerling을 오프라인으로 시작할 수는 있습니다.",
   "welcome.moreLanguagesTitle": "지원 언어",
-  "welcome.moreLanguagesBody": "프로그램과 가이드는 영어, 독일어 외에 24개 언어를 지원합니다. 언어 목록은 오른쪽 최상단과 시작 페이지의 설정에 있습니다.",
+  "welcome.moreLanguagesBody": "프로그램과 가이드는 영어, 독일어 외에 25개 언어를 지원합니다. 언어 목록은 오른쪽 최상단과 시작 페이지의 설정에 있습니다.",
   "welcome.moreOfflineTitle": "오프라인 작동",
   "welcome.moreOfflineBody": "첫 방문 이후에는 인터넷 없이도 layerling을 시작할 수 있습니다. 일반 프로그램처럼 설치해 두면 디자인은 이 컴퓨터에 보관됩니다.",
   "welcome.moreAiTitle": "AI와 함께 설계하기",

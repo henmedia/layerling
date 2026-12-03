@@ -16,7 +16,7 @@
  * (Čeština, Dansk, Deutsch, Français, ...); then the others, by the name in their own script.
  * A new language goes in at its place, not at the end.
  */
-export const LANGUAGES = ["en", "ms", "cs", "da", "de", "es", "fr", "it", "hu", "nl", "nb", "pl", "pt-pt", "pt-br", "ro", "sl", "fi", "sv", "tr", "ru", "he", "ar", "ko", "ja", "zh-cn", "zh-tw"] as const;
+export const LANGUAGES = ["en", "ms", "cs", "da", "de", "es", "fr", "it", "hu", "nl", "nb", "pl", "pt-pt", "pt-br", "ro", "sl", "fi", "sv", "tr", "ru", "he", "ar", "th", "ko", "ja", "zh-cn", "zh-tw"] as const;
 export type Language = (typeof LANGUAGES)[number];
 export const DEFAULT_LANGUAGE: Language = "en";
 
@@ -207,6 +207,43 @@ export const LANGUAGE_INFO: Readonly<Record<Language, LanguageInfo>> = {
       printAllLead: "Semua bab satu demi satu, untuk dicetak atau disimpan sebagai PDF: tekan Ctrl+P dan matikan \"Pengepala dan pengaki\" dalam tetapan cetakan. Untuk mencetak sebahagian sahaja, pilih nombor halamannya di situ.",
       printContents: "Kandungan",
       printButton: "Cetak",
+    },
+  },
+  th: {
+    name: "ไทย",
+    htmlLang: "th",
+    numberLocale: "th-TH",
+    quotes: ["“", "”"],
+    guideDir: "guide-th",
+    communityUrl: GITHUB_DISCUSSIONS,
+    readme: "README.md",
+    quickstartAnchor: "windows-quickstart",
+    legal: { imprint: "Imprint", privacy: "Privacy Policy" },
+    keyNames: { RightClick: "คลิกขวา", MiddleClick: "คลิกกลาง" },
+    asciiUmlauts: false,
+    complete: false,
+    guide: {
+      site: "คู่มือผู้ใช้ layerling",
+      home: "คู่มือผู้ใช้",
+      openEditor: "เปิดตัวแก้ไข",
+      backToEditor: "กลับไปที่ตัวแก้ไข",
+      editorElsewhere: "ตัวแก้ไขเปิดอยู่แล้วในอีกแท็บหนึ่ง กรุณาสลับไปที่แท็บนั้น",
+      chapters: "บท",
+      onThisPage: "ในหน้านี้",
+      previous: "บทก่อนหน้า",
+      next: "บทถัดไป",
+      overviewLead: "ทุกสิ่งที่ layerling ทำได้ ทีละขั้นตอน",
+      sourceNote: "คู่มือนี้อัปเดตไปพร้อมกับโปรแกรม หากมีส่วนที่ขาดหายหรือผิดพลาด แจ้งให้เราทราบได้ใน",
+      forum: "การสนทนา",
+      notTranslated: "บทนี้ยังไม่ได้แปลเป็นภาษาของคุณ จึงแสดงเป็นภาษาอังกฤษ",
+      languageMenu: "ภาษา",
+      search: "ค้นหาในคู่มือ",
+      searchNothing: "ไม่พบรายการที่ตรงกัน",
+      printAll: "คู่มือทั้งหมด สำหรับพิมพ์",
+      printAllTitle: "คู่มือทั้งหมดในหน้าเดียว",
+      printAllLead: "ทุกบทต่อกัน สำหรับพิมพ์หรือบันทึกเป็น PDF: กด Ctrl+P แล้วปิด \"Headers and footers\" ในการตั้งค่าการพิมพ์ หากต้องการพิมพ์เพียงบางส่วน ให้เลือกหมายเลขหน้าที่นั่น",
+      printContents: "สารบัญ",
+      printButton: "พิมพ์",
     },
   },
   de: {

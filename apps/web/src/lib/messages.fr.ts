@@ -416,7 +416,7 @@ export const MESSAGES_FR: Partial<Record<MessageKey, string>> = {
   "installHint.firefoxWindows": "Dans Firefox : l’icône « Ajouter l’onglet à la barre des tâches » à droite de la barre d’adresse (pas en navigation privée).",
   "installHint.firefox": "Firefox ne peut pas installer d’applications ici – layerling démarre quand même hors ligne dans l’onglet.",
   "welcome.moreLanguagesTitle": "Votre langue",
-  "welcome.moreLanguagesBody": "le programme et son guide parlent anglais, allemand et 24 autres langues ; la liste des langues se trouve tout en haut à droite et dans les réglages de la page d'accueil.",
+  "welcome.moreLanguagesBody": "le programme et son guide parlent anglais, allemand et 25 autres langues ; la liste des langues se trouve tout en haut à droite et dans les réglages de la page d'accueil.",
   "welcome.moreOfflineTitle": "Fonctionne hors ligne",
   "welcome.moreOfflineBody": "après la première visite, le layerling démarre également sans Internet - installez-le comme un programme normal, vos créations restent sur votre ordinateur.",
   "welcome.moreAiTitle": "Construire avec l'IA",

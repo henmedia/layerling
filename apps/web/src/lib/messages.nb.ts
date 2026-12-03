@@ -414,7 +414,7 @@ export const MESSAGES_NB: Partial<Record<MessageKey, string>> = {
   "installHint.firefoxWindows": "I Firefox: ikonet «Legg til fane på oppgavelinjen» til høyre i adressefeltet (ikke i et privat vindu).",
   "installHint.firefox": "Firefox kan ikke installere apper her – layerling starter likevel uten nett i fanen.",
   "welcome.moreLanguagesTitle": "Ditt språk",
-  "welcome.moreLanguagesBody": "programmet og veiledningen snakker engelsk, tysk og 24 andre språk; språklisten ligger helt øverst til høyre, og i innstillingene på startsiden.",
+  "welcome.moreLanguagesBody": "programmet og veiledningen snakker engelsk, tysk og 25 andre språk; språklisten ligger helt øverst til høyre, og i innstillingene på startsiden.",
   "welcome.moreOfflineTitle": "Fungerer uten nett",
   "welcome.moreOfflineBody": "etter første besøk starter layerling også uten internett – installer det som et vanlig program, designene dine blir på datamaskinen din.",
   "welcome.moreAiTitle": "Bygg med KI",

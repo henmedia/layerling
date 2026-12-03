@@ -617,7 +617,7 @@ export const MESSAGES_CS: Record<MessageKey, string> = {
   "installHint.firefoxWindows": "Ve Firefoxu: ikona „Přidat panel na systémový hlavní panel“ vpravo v adresním řádku (ne v anonymním okně).",
   "installHint.firefox": "Firefox zde neumí instalovat aplikace. Layerling tu přesto funguje bez internetu v kartě.",
   "welcome.moreLanguagesTitle": "Jazyk",
-  "welcome.moreLanguagesBody": "program i jeho návod mluví anglicky, německy a dalšími 24 jazyky; seznam jazyků je úplně vpravo nahoře a v nastavení na úvodní stránce.",
+  "welcome.moreLanguagesBody": "program i jeho návod mluví anglicky, německy a dalšími 25 jazyky; seznam jazyků je úplně vpravo nahoře a v nastavení na úvodní stránce.",
   "welcome.moreOfflineTitle": "Funguje bez internetu",
   "welcome.moreOfflineBody": "po první návštěvě se layerling spustí i bez internetu. Nainstalujte jej jako běžný program; projekty zůstávají na vašem počítači.",
   "welcome.moreAiTitle": "Modelování s AI",

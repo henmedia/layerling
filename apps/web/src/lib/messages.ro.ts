@@ -414,7 +414,7 @@ export const MESSAGES_RO: Partial<Record<MessageKey, string>> = {
   "installHint.firefoxWindows": "În Firefox: pictograma „Adaugă fila în bara de activități” din dreapta barei de adrese (nu într-o fereastră privată).",
   "installHint.firefox": "Firefox nu poate instala aplicații aici – layerling pornește totuși offline în filă.",
   "welcome.moreLanguagesTitle": "Limba ta",
-  "welcome.moreLanguagesBody": "programul și ghidul său vorbesc engleză, germană și încă 24 de limbi; lista de limbi se află în dreapta sus, de tot, și în setările de pe pagina de start.",
+  "welcome.moreLanguagesBody": "programul și ghidul său vorbesc engleză, germană și încă 25 de limbi; lista de limbi se află în dreapta sus, de tot, și în setările de pe pagina de start.",
   "welcome.moreOfflineTitle": "Funcționează offline",
   "welcome.moreOfflineBody": "după prima vizită, layerling pornește și fără internet - instalează-l ca pe un program obișnuit, proiectele tale rămân pe computerul tău.",
   "welcome.moreAiTitle": "Construiește cu IA",

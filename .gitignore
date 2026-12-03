@@ -107,6 +107,7 @@ apps/web/public/handbok/
 
 # Built Malay user guide.
 apps/web/public/guide-ms/
+apps/web/public/guide-th/
 
 # Built Korean user guide.
 apps/web/public/guide-ko/

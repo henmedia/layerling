@@ -421,7 +421,7 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "installHint.firefoxWindows": "In Firefox: het pictogram ‘Tabblad aan taakbalk toevoegen’ rechts in de adresbalk (niet in een privévenster).",
   "installHint.firefox": "Firefox kan hier geen apps installeren – layerling start toch offline in het tabblad.",
   "welcome.moreLanguagesTitle": "Jouw taal",
-  "welcome.moreLanguagesBody": "het programma en de handleiding spreken Engels, Duits en 24 andere talen; de taallijst staat helemaal rechtsboven en in de instellingen op de startpagina.",
+  "welcome.moreLanguagesBody": "het programma en de handleiding spreken Engels, Duits en 25 andere talen; de taallijst staat helemaal rechtsboven en in de instellingen op de startpagina.",
   "welcome.moreOfflineTitle": "Werkt offline",
   "welcome.moreOfflineBody": "na het eerste bezoek start layerling ook zonder internet - installeer het als een gewoon programma, je ontwerpen blijven op je computer.",
   "welcome.moreAiTitle": "Bouwen met AI",
