@@ -93,6 +93,64 @@ function startNextBuild() {
 const pending = new Map<number, { key: string; resolve: () => void; reject: (error: Error) => void }>();
 const latestForShape = new Map<string, number>();
 
+/**
+ * How long the worker may take for one body before it counts as lost (Discussion #2346). A fine relief vase takes a
+ * few seconds at most; a worker that never answers (stopped by the browser, or an answer that could not be read)
+ * used to hold every later change of every vase back for good, and the panel showed values the vase never got.
+ */
+export const VASE_WORKER_LIMIT_MS = 30000;
+/** The request the worker builds just now, and the clock that gives up on it. */
+let inFlight: number | null = null;
+let inFlightLimit: ReturnType<typeof setTimeout> | null = null;
+
+function stopInFlightLimit() {
+  if (inFlightLimit !== null) clearTimeout(inFlightLimit);
+  inFlightLimit = null;
+  inFlight = null;
+}
+
+/**
+ * Hands a request's answer on and then starts the next build, also when handing on fails: an error in the editor
+ * while it takes a body in must not leave the queue standing.
+ */
+function settleRequest(requestId: number, settle: (entry: { key: string; resolve: () => void; reject: (error: Error) => void }) => void) {
+  const entry = pending.get(requestId);
+  // An answer nobody waits for any more (its worker was given up on) starts nothing.
+  if (!entry && inFlight !== requestId) return;
+  pending.delete(requestId);
+  if (inFlight === requestId) stopInFlightLimit();
+  try {
+    if (entry) settle(entry);
+  } catch (error) {
+    console.error("The vase could not take its new body in", error);
+  } finally {
+    startNextBuild();
+  }
+}
+
+/**
+ * The worker is gone or stuck: what it was building is built here instead, and the next change gets a new worker.
+ * Changes still waiting for their turn stay in line and go to that new worker.
+ */
+function dropWorker(reason: string) {
+  stopInFlightLimit();
+  const queued = new Set(waitingRequest.values());
+  const lost = [...pending.entries()].filter(([requestId]) => !queued.has(requestId)).map(([requestId, entry]) => {
+    pending.delete(requestId);
+    return entry;
+  });
+  worker?.terminate();
+  worker = null;
+  for (const entry of lost) {
+    try {
+      entry.reject(new Error(reason));
+    } catch (error) {
+      console.error("The vase could not be built", error);
+    }
+  }
+  startNextBuild();
+}
+
 function ensureWorker() {
   if (worker) return worker;
   const next = new Worker(new URL("../workers/vaseBody.worker.ts", import.meta.url), { type: "module" });
@@ -101,26 +159,36 @@ function ensureWorker() {
       reportWorkerBuild(event.data);
       return;
     }
-    const entry = pending.get(event.data.requestId);
-    if (!entry) return;
-    pending.delete(event.data.requestId);
-    if ("error" in event.data) {
-      entry.reject(new Error(event.data.error));
-    } else {
-      rememberVaseBody(entry.key, event.data.body);
-      entry.resolve();
-    }
-    startNextBuild();
+    const answer = event.data;
+    settleRequest(answer.requestId, (entry) => {
+      if ("error" in answer) {
+        entry.reject(new Error(answer.error));
+      } else {
+        rememberVaseBody(entry.key, answer.body);
+        entry.resolve();
+      }
+    });
   };
   next.onerror = () => {
-    pending.forEach((entry) => entry.reject(new Error("The vase worker stopped")));
-    pending.clear();
-    next.terminate();
-    worker = null;
-    startNextBuild();
+    if (worker === next) dropWorker("The vase worker stopped");
+  };
+  // An answer that arrives but cannot be read never reaches onmessage: without this, the queue waited for it forever.
+  next.onmessageerror = () => {
+    if (worker === next) dropWorker("The vase worker's answer could not be read");
   };
   worker = next;
   return next;
+}
+
+/** Sends a request to the worker, with a clock that gives the worker up if no answer comes. */
+function postToWorker(request: VaseBodyWorkerRequest) {
+  const target = ensureWorker();
+  stopInFlightLimit();
+  inFlight = request.requestId;
+  inFlightLimit = setTimeout(() => {
+    if (inFlight === request.requestId) dropWorker("The vase worker did not answer");
+  }, VASE_WORKER_LIMIT_MS);
+  target.postMessage(request);
 }
 
 /**
@@ -193,8 +261,7 @@ export function vaseShapePatchOffThread(
       return;
     }
     building = true;
-    const request: VaseBodyWorkerRequest = { requestId, settings };
-    ensureWorker().postMessage(request);
+    postToWorker({ requestId, settings });
   };
   if (building) {
     // The change it replaces is dropped with its waiting entry.
