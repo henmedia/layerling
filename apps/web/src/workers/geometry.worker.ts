@@ -121,8 +121,8 @@ self.onmessage = async (event: MessageEvent<GeometryWorkerRequest>) => {
       const { blob, exportedCount, skipped } = await exportShapesToStep(shapes);
       result = { text: await blob.text(), exportedCount, skipped };
     } else if (request.task === "meshExport") {
-      const { shapes, format, title } = args as { shapes: WorkplaneShape[]; format: MeshExportFormat; title: string };
-      result = await meshExportFile(shapes, format, title);
+      const { shapes, format, title, thumbnail } = args as { shapes: WorkplaneShape[]; format: MeshExportFormat; title: string; thumbnail?: Uint8Array };
+      result = await meshExportFile(shapes, format, title, thumbnail);
     } else if (request.task === "estimate") {
       const { source } = args as { source: WorkplaneShape[] };
       result = await exportSolidVolume(source);
