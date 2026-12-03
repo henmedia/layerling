@@ -3970,7 +3970,7 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "font.stored": "in diesem Browser",
   "font.fromDesign": "nur die Buchstaben aus dem Entwurf",
   "font.none": "Noch keine eigenen Schriften.",
-  "font.licence": "Ein Entwurf speichert nur die Umrisse der Buchstaben, die seine Texte nutzen, nie die Schriftdatei. Gibst du ihn weiter, prüfe vorher die Lizenz der Schrift.",
+  "font.licence": "Ein Entwurf speichert nur die Umrisse von A bis Z, a bis z und den übrigen Buchstaben, die seine Texte nutzen, nie die Schriftdatei. Gibst du ihn weiter, prüfe vorher die Lizenz der Schrift.",
   "font.usedOnText": "Schrift „{name}“ am Text",
   "font.error.font-too-large": "Die Datei ist größer als 40 MB.",
   "font.error.font-woff2": "WOFF2 kann layerling nicht lesen. Nimm die TTF- oder OTF-Fassung der Schrift.",

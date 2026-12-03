@@ -63,7 +63,7 @@ Lastna pisava ostane **v tem brskalniku na tem računalniku**. Drug brskalnik al
 
 ### Posredovanje načrtov z lastno pisavo
 
-Načrt **ne shrani datoteke pisave**, ampak samo obrise črk, ki jih njegova besedila uporabljajo, tudi tiste iz prejšnjih korakov v zgodovini. Če v besedilu piše »Hallo«, potujejo zraven samo H, a, l in o. To velja za vsak način, kako je načrt shranjen: v brskalniku, na lastnem strežniku, kot datoteka `.lyl` in v {{ui:myShapes.title}}.
+Načrt **ne shrani datoteke pisave**, ampak samo obrise od A do Z in od a do z, po katerih se merijo velikost in razmiki njegovih črk, ter obrise drugih znakov, ki jih njegova besedila uporabljajo, tudi tiste iz prejšnjih korakov v zgodovini. Če v besedilu piše »Čaj 2«, potujejo zraven latinične črke, Č in 2. To velja za vsak način, kako je načrt shranjen: v brskalniku, na lastnem strežniku, kot datoteka `.lyl` in v {{ui:myShapes.title}}.
 
 Iz tega sledi:
 

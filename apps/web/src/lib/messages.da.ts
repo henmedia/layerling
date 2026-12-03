@@ -4378,7 +4378,7 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "font.stored": "i denne browser",
   "font.fromDesign": "kun designets bogstaver",
   "font.none": "Ingen egne fonte endnu.",
-  "font.licence": "Et design beholder kun omridset af bogstaverne dets tekster bruger, aldrig fontfilen. Før du giver det videre, tjek fontens licens.",
+  "font.licence": "Et design beholder kun omridset af A til Z, a til z og de andre bogstaver dets tekster bruger, aldrig fontfilen. Før du giver det videre, tjek fontens licens.",
   "font.usedOnText": "Font \"{name}\" på teksten",
   "font.error.font-too-large": "Filen er større end 40 MB.",
   "font.error.font-woff2": "layerling kan ikke læse WOFF2. Tag TTF- eller OTF-versionen af fonten.",

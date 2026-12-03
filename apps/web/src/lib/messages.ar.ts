@@ -4057,7 +4057,7 @@ export const MESSAGES_AR: Partial<Record<MessageKey, string>> = {
   "font.stored": "في هذا المتصفح",
   "font.fromDesign": "حروف التصميم فقط",
   "font.none": "لا توجد خطوط خاصة بك بعد.",
-  "font.licence": "يحتفظ التصميم فقط بحدود الحروف التي تستخدمها نصوصه، ولا يحتفظ أبدًا بملف الخط. قبل أن تشاركه، تحقق من ترخيص الخط.",
+  "font.licence": "يحتفظ التصميم فقط بحدود الحروف من A إلى Z ومن a إلى z وسائر الحروف التي تستخدمها نصوصه، ولا يحتفظ أبدًا بملف الخط. قبل أن تشاركه، تحقق من ترخيص الخط.",
   "font.usedOnText": "الخط \"{name}\" على النص",
   "font.error.font-too-large": "الملف أكبر من 40 ميجابايت.",
   "font.error.font-woff2": "لا يستطيع layerling قراءة WOFF2. استخدم نسخة TTF أو OTF من الخط.",

@@ -61,7 +61,7 @@ Votre propre police reste **dans ce navigateur sur cet ordinateur**. Un autre na
 
 ### Transmettre des designs avec votre propre police
 
-Une conception ne stocke **pas le fichier de police**, uniquement les contours des lettres utilisées par ses textes, celles des étapes précédentes de l'historique incluses. Si un texte dit "Bonjour", seuls H, e, l et o voyagent avec. Cela vaut pour toutes les manières dont un design est enregistré : dans le navigateur, sur votre propre serveur, sous forme de fichier `.lyl` et dans {{ui:myShapes.title}}.
+Une conception ne stocke **pas le fichier de police**, uniquement les contours de A à Z et de a à z, sur lesquels ses lettres sont dimensionnées et espacées, et des autres caractères utilisés par ses textes, ceux des étapes précédentes de l'historique inclus. Si un texte dit "Noël 2", les lettres latines, ë et 2 voyagent avec. Cela vaut pour toutes les manières dont un design est enregistré : dans le navigateur, sur votre propre serveur, sous forme de fichier `.lyl` et dans {{ui:myShapes.title}}.
 
 Donc:
 

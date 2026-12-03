@@ -61,7 +61,7 @@ Un font personalizzato resta **in questo browser e su questo computer**. Un altr
 
 ### Condividere progetti che usano font personalizzati
 
-Un progetto **non contiene il file del font**, ma solo i contorni delle lettere usate nei testi, compresi quelli registrati nei passaggi precedenti della cronologia. Se un testo dice “Hello”, vengono conservate solo le lettere H, e, l e o. Vale per qualsiasi modalità di salvataggio: nel browser, sul tuo server, come file `.lyl` e in {{ui:myShapes.title}}.
+Un progetto **non contiene il file del font**, ma solo i contorni delle lettere dalla A alla Z e dalla a alla z, su cui si misurano dimensioni e spaziatura del testo, e degli altri caratteri usati nei testi, compresi quelli registrati nei passaggi precedenti della cronologia. Se un testo dice “Città 2”, vengono conservate le lettere latine, la à e il 2. Vale per qualsiasi modalità di salvataggio: nel browser, sul tuo server, come file `.lyl` e in {{ui:myShapes.title}}.
 
 Di conseguenza:
 

@@ -63,7 +63,7 @@ Egy saját betűtípus **ebben a böngészőben, ezen a számítógépen** marad
 
 ### Saját betűtípusos tervek továbbadása
 
-Egy terv **nem tárolja a betűtípusfájlt**, csak a szövegeiben használt betűk körvonalait, az előzmények korábbi lépéseiben lévőkét is. Ha egy szövegben „Szia” áll, csak az S, a z, az i és az a utazik vele. Ez minden mentési módra érvényes: a böngészőben, a saját szervereden, `.lyl` fájlként és a {{ui:myShapes.title}} között is.
+Egy terv **nem tárolja a betűtípusfájlt**, csak az A-tól Z-ig és a-tól z-ig terjedő betűk körvonalait, amelyek alapján a betűi méretét és térközét mérik, valamint a szövegeiben használt többi karakterét, az előzmények korábbi lépéseiben lévőkét is. Ha egy szövegben „Tűz 2” áll, a latin betűk, az ű és a 2 utazik vele. Ez minden mentési módra érvényes: a böngészőben, a saját szervereden, `.lyl` fájlként és a {{ui:myShapes.title}} között is.
 
 Tehát:
 

@@ -4044,7 +4044,7 @@ export const MESSAGES_CS: Record<MessageKey, string> = {
   "font.stored": "v tomto prohlížeči",
   "font.fromDesign": "jen písmena použitá v projektu",
   "font.none": "Zatím nemáte vlastní písma.",
-  "font.licence": "Projekt ukládá pouze obrysy použitých písmen, nikoliv soubor písma. Před sdílením ověřte licenci písma.",
+  "font.licence": "Projekt ukládá pouze obrysy písmen A až Z, a až z a ostatních použitých písmen, nikoliv soubor písma. Před sdílením ověřte licenci písma.",
   "font.usedOnText": "Text používá písmo „{name}“",
   "font.error.font-too-large": "Soubor je větší než 40 MB.",
   "font.error.font-woff2": "Layerling neumí WOFF2. Použijte verzi TTF nebo OTF.",

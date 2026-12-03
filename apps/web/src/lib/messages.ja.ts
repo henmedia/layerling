@@ -3746,7 +3746,7 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "font.stored": "このブラウザー内",
   "font.fromDesign": "デザインの文字のみ",
   "font.none": "自分のフォントはまだありません。",
-  "font.licence": "デザインにはテキストが使う文字の輪郭だけが残り、フォントファイルは含まれません。デザインを他の人に渡す前に、フォントのライセンスを確認してください。",
+  "font.licence": "デザインには A から Z、a から z と、テキストが使うその他の文字の輪郭だけが残り、フォントファイルは含まれません。デザインを他の人に渡す前に、フォントのライセンスを確認してください。",
   "font.usedOnText": "テキストにフォント「{name}」を反映しました",
   "font.error.font-too-large": "ファイルが40 MBより大きいです。",
   "font.error.font-woff2": "layerlingはWOFF2を読めません。フォントのTTFまたはOTF版を使ってください。",

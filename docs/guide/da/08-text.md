@@ -63,7 +63,7 @@ En font du selv har bliver **i denne browser på denne computer**. En anden brow
 
 ### Giv designs videre med en font du selv har
 
-Et design gemmer **ikke fontfilen**, kun omridset af de bogstaver dets tekster bruger, også dem i tidligere trin i historikken. Hvis en tekst siger "Hej", rejser kun H, e, j med den. Det gælder for enhver måde et design gemmes på: i browseren, på din egen server, som en `.lyl`-fil og i {{ui:myShapes.title}}.
+Et design gemmer **ikke fontfilen**, kun omridset af A til Z og a til z, som dets bogstavers størrelse og afstand måles på, og af de øvrige tegn dets tekster bruger, også dem i tidligere trin i historikken. Hvis en tekst siger "Øl 2", rejser de latinske bogstaver, Ø og 2 med den. Det gælder for enhver måde et design gemmes på: i browseren, på din egen server, som en `.lyl`-fil og i {{ui:myShapes.title}}.
 
 Så:
 

@@ -60,7 +60,7 @@ Vlastní písmo zůstává **v tomto prohlížeči na tomto počítači**. Jinde
 
 ### Předávání projektů s vlastními písmy
 
-Projekt **neukládá soubor písma**, jen obrysy použitých znaků včetně těch v historii. Pro „Hello“ se přenesou H, e, l a o. Platí to pro úložiště prohlížeče, server, `.lyl` i {{ui:myShapes.title}}.
+Projekt **neukládá soubor písma**, jen obrysy písmen od A do Z a od a do z, podle nichž se měří velikost a rozestupy písma, a ostatních použitých znaků včetně těch v historii. Pro „Čaj 2“ se přenesou latinská písmena, Č a 2. Platí to pro úložiště prohlížeče, server, `.lyl` i {{ui:myShapes.title}}.
 
 - **Projekt se všude zobrazí správně**, i bez nainstalovaného písma. Texty lze přesouvat, otáčet, měnit velikost i zaoblovat.
 - **Nové znaky potřebují písmo.** Pokud někdo zadá znak, jehož obrys projekt neobsahuje, použije se Sans. V {{ui:prop.font}} je písmo označené {{ui:font.fromDesign}}. Přidání původního souboru obnoví všechny znaky.

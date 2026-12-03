@@ -2440,7 +2440,7 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "font.stored": "bu tarayıcıda",
   "font.fromDesign": "sadece tasarımın harfleri",
   "font.none": "Henüz kendi yazı tipin yok.",
-  "font.licence": "Bir tasarım, yazı tipi dosyasını asla değil, sadece metinlerinin kullandığı harflerin dış hatlarını tutar. Başkasına vermeden önce yazı tipinin lisansını kontrol et.",
+  "font.licence": "Bir tasarım, yazı tipi dosyasını asla değil, sadece A'dan Z'ye, a'dan z'ye ve metinlerinin kullandığı diğer harflerin dış hatlarını tutar. Başkasına vermeden önce yazı tipinin lisansını kontrol et.",
   "font.usedOnText": "Metinde \"{name}\" yazı tipi",
   "font.error.font-too-large": "Dosya 40 MB'tan büyük.",
   "font.error.font-woff2": "layerling WOFF2 okuyamaz. Yazı tipinin TTF veya OTF sürümünü al.",

@@ -99,7 +99,7 @@ AI používá stejné funkce a stejné zpracování příkazů jako ruční ovl�
 | `layerling_shape_settings` | vrátí nastavení jednoho nebo více druhů tvarů s jednotkami a mezemi; AI se na ně zeptá, než je nastaví |
 | `layerling_create_shape` | vytvoří kvádr, válec, text i po oblouku, závit, ozubené kolo, těleso z náčrtu a další tvary |
 | `layerling_import_file` | importuje soubor stejně jako okno importu; barevné OBJ či 3MF po barvách, víceobjektové 3MF po objektech |
-| `layerling_add_font` | přidá vlastní písmo TrueType, OpenType nebo WOFF; zůstane v prohlížeči, projekt uchová jen použité znaky |
+| `layerling_add_font` | přidá vlastní písmo TrueType, OpenType nebo WOFF; zůstane v prohlížeči, projekt uchová jen A až Z, a až z a ostatní použité znaky |
 | `layerling_list_fonts` | vypíše vestavěná i vlastní písma s názvy a identifikátory |
 | `layerling_import_mesh` | vloží trojúhelníkovou síť |
 | `layerling_update_object` | změní rozměry, polohu, barvu, název, režim tělesa/výřezu a další vlastnosti včetně hran písmen |

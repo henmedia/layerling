@@ -4039,7 +4039,7 @@ export const MESSAGES_PT_BR: Partial<Record<MessageKey, string>> = {
   "font.stored": "neste navegador",
   "font.fromDesign": "só as letras do projeto",
   "font.none": "Ainda não há fontes suas.",
-  "font.licence": "Um projeto guarda só os contornos das letras que seus textos usam, nunca o arquivo da fonte. Antes de repassá-lo, confira a licença da fonte.",
+  "font.licence": "Um projeto guarda só os contornos de A a Z, de a a z e das demais letras que seus textos usam, nunca o arquivo da fonte. Antes de repassá-lo, confira a licença da fonte.",
   "font.usedOnText": "Fonte \"{name}\" no texto",
   "font.error.font-too-large": "O arquivo tem mais de 40 MB.",
   "font.error.font-woff2": "Arquivos WOFF2 não são suportados. Use a versão TTF ou OTF da fonte.",

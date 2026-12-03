@@ -4050,7 +4050,7 @@ export const MESSAGES_ES: Partial<Record<MessageKey, string>> = {
   "font.stored": "en este navegador",
   "font.fromDesign": "solo las letras del diseño",
   "font.none": "Aún no tienes fuentes propias.",
-  "font.licence": "Un diseño guarda solo los contornos de las letras que usan sus textos, nunca el archivo de la fuente. Antes de compartirlo, comprueba la licencia de la fuente.",
+  "font.licence": "Un diseño guarda solo los contornos de la A a la Z, de la a a la z y de las demás letras que usan sus textos, nunca el archivo de la fuente. Antes de compartirlo, comprueba la licencia de la fuente.",
   "font.usedOnText": "Fuente «{name}» aplicada al texto",
   "font.error.font-too-large": "El archivo ocupa más de 40 MB.",
   "font.error.font-woff2": "layerling no puede leer WOFF2. Usa la versión TTF u OTF de la fuente.",

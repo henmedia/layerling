@@ -63,7 +63,7 @@ Una fuente propia se queda **en este navegador de este ordenador**. Otro navegad
 
 ### Compartir diseños con una fuente propia
 
-Un diseño **no guarda el archivo de la fuente**, sino solo los contornos de las letras que usan sus textos, incluidas las de pasos anteriores del historial. Si un texto dice «Hola», solo viajan con él la H, la o, la l y la a. Esto vale para todas las formas de guardar un diseño: en el navegador, en tu propio servidor, como archivo `.lyl` y en {{ui:myShapes.title}}.
+Un diseño **no guarda el archivo de la fuente**, sino solo los contornos de la A a la Z y de la a a la z, con los que se miden el tamaño y el espaciado de sus letras, y los de los demás caracteres que usan sus textos, incluidos los de pasos anteriores del historial. Si un texto dice «Año 2», viajan con él las letras latinas, la ñ y el 2. Esto vale para todas las formas de guardar un diseño: en el navegador, en tu propio servidor, como archivo `.lyl` y en {{ui:myShapes.title}}.
 
 Por tanto:
 

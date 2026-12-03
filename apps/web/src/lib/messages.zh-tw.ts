@@ -3922,7 +3922,7 @@ export const MESSAGES_ZH_TW: Partial<Record<MessageKey, string>> = {
   "font.stored": "在此瀏覽器中",
   "font.fromDesign": "僅設計用到的字母",
   "font.none": "還沒有你自己的字型。",
-  "font.licence": "設計只會保留其文字所用字母的輪廓，絕不會包含字型檔案。轉交他人前，請先檢查字型的授權。",
+  "font.licence": "設計只會保留 A 到 Z、a 到 z 以及其文字所用其他字母的輪廓，絕不會包含字型檔案。轉交他人前，請先檢查字型的授權。",
   "font.usedOnText": "將字型「{name}」套用到文字",
   "font.error.font-too-large": "檔案大於 40 MB。",
   "font.error.font-woff2": "layerling 無法讀取 WOFF2。請改用字型的 TTF 或 OTF 版本。",

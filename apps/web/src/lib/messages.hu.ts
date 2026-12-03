@@ -3160,7 +3160,7 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "font.stored": "ebben a böngészőben",
   "font.fromDesign": "csak a terv betűi",
   "font.none": "Még nincs saját betűtípusod.",
-  "font.licence": "Egy terv csak a szövegeiben használt betűk körvonalait őrzi meg, magát a betűtípusfájlt soha. Mielőtt továbbadod, nézd meg a betűtípus licencét.",
+  "font.licence": "Egy terv csak A-tól Z-ig, a-tól z-ig és a szövegeiben használt többi betű körvonalait őrzi meg, magát a betűtípusfájlt soha. Mielőtt továbbadod, nézd meg a betűtípus licencét.",
   "font.usedOnText": "„{name}” betűtípus a szövegen",
   "font.error.font-too-large": "A fájl nagyobb 40 MB-nál.",
   "font.error.font-woff2": "A layerling nem tudja olvasni a WOFF2-t. Használd a betűtípus TTF vagy OTF változatát.",
