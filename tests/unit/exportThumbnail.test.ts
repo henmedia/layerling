@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { capturedDesignPicture, exportThumbnail } from "@/lib/backupDownload";
+import { capturedDesignPicture, EXPORT_PICTURE_DEADLINE_MS, exportThumbnail } from "@/lib/backupDownload";
 
 type Capture = (onlyIds?: readonly string[]) => Promise<string>;
 const setCapture = (capture: Capture) => vi.stubGlobal("window", { layerlingCaptureCanvasAsync: capture });
@@ -31,5 +31,17 @@ describe("the picture an export asks the view for (3MF thumbnail)", () => {
     setCapture(capture);
     await exportThumbnail("3mf", [{ id: "a" }, { id: "h", hidden: true }, { id: "r", imagePlate: {} }, { id: "b" }]);
     expect(capture).toHaveBeenCalledWith(["a", "b"]);
+  });
+
+  it("goes without it when the picture is made too slowly, whatever step stands still", async () => {
+    vi.useFakeTimers();
+    try {
+      setCapture(() => new Promise<string>(() => undefined));
+      const result = exportThumbnail("3mf", [{ id: "a" }]);
+      await vi.advanceTimersByTimeAsync(EXPORT_PICTURE_DEADLINE_MS + 1);
+      expect(await result).toBeUndefined();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

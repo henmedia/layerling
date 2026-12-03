@@ -27,7 +27,7 @@ export async function capturedDesignPicture(onlyIds?: readonly string[], deadlin
 }
 
 /** How long an export waits for the picture of its 3MF before it goes without one. */
-export const EXPORT_PICTURE_DEADLINE_MS = 1500;
+export const EXPORT_PICTURE_DEADLINE_MS = 2500;
 
 /**
  * The picture a 3MF carries, of only the shapes in it (one file per plate shows its plate); none for other formats or
@@ -39,7 +39,17 @@ export async function exportThumbnail(format: string, shapes: readonly { id: str
   // Like the file: no hidden shapes, no reference images. Nothing left shows nothing (an empty list would show all).
   const shown = shapes.filter((shape) => !shape.hidden && !shape.imagePlate);
   if (shown.length === 0) return undefined;
-  const picture = await capturedDesignPicture(shown.map((shape) => shape.id), EXPORT_PICTURE_DEADLINE_MS);
+  // The whole picture (capture, decoding, drawing, PNG) waits at most this long: any of its steps can stand still in a hidden tab.
+  return withinDeadline(squareThumbnail(shown.map((shape) => shape.id)), EXPORT_PICTURE_DEADLINE_MS);
+}
+
+function withinDeadline<T>(work: Promise<T | undefined>, deadlineMs: number): Promise<T | undefined> {
+  work.catch(() => undefined);
+  return Promise.race([work, new Promise<undefined>((resolve) => setTimeout(() => resolve(undefined), deadlineMs))]);
+}
+
+async function squareThumbnail(ids: readonly string[]): Promise<Uint8Array | undefined> {
+  const picture = await capturedDesignPicture(ids);
   if (!picture) return undefined;
   try {
     const image = new Image();
