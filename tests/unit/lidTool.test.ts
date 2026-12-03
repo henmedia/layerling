@@ -1569,3 +1569,15 @@ describe("where a screw-in lid's thread and plug go (Discussion #1432)", () => {
     expect(screwInPlan(pot(), options({ gap: 0.5 }), 50, 0, 49.7)).toEqual({ error: { code: "screwGapDeep", gap: 0.45 } });
   });
 });
+
+describe("what the lid panel asks for on a cap", () => {
+  it("lets a flush or pivot setting left over from another lid type fall away: a cap's hinge is outside", () => {
+    const stale = { ...LID_DEFAULTS, type: "cap" as const, hinge: true, hingeStyle: "flush" as const, hingeEndPlugs: true, hingeWallFill: true, hingeSnap: true };
+    const asked = lidPanelAsk(stale);
+    expect(asked.hingeEndPlugs).toBe(false);
+    expect(asked.hingeWallFill).toBe(false);
+    expect(asked.hingeSnap).toBe(true);
+    expect(lidPanelAsk({ ...stale, type: "plug" }).hingeEndPlugs).toBe(true);
+    expect(lidPanelAsk({ ...stale, type: "plug" }).hingeSnap).toBe(false);
+  });
+});

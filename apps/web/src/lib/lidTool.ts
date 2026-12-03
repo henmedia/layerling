@@ -5610,16 +5610,18 @@ export type LidShapeResult = { lid: WorkplaneShape; labels?: LidLabel[]; rooms?:
  * stacking top and labels where it does not show them. The panel's Apply and its live preview ask alike.
  */
 export function lidPanelAsk(tool: LidOptions): LidOptions {
+  // A cap's hinge is always outside: a flush or pivot setting left over from another lid type does not count.
+  const hingeStyle = lidHingeStyle(tool);
   return {
     ...tool,
     magnets: tool.magnets && lidTakesMagnets(tool),
     cornerScrews: tool.cornerScrews && lidTakesMagnets(tool),
     twoCorners: tool.twoCorners && (tool.magnets || tool.cornerScrews) && lidTakesMagnets(tool),
     hinge: tool.hinge && LID_HINGE_TYPES.includes(tool.type),
-    hingeEndPlugs: tool.hingeEndPlugs && tool.hingeStyle === "flush",
-    hingeWallFill: tool.hingeWallFill && tool.hingeStyle === "flush",
-    hingeSnap: tool.hingeSnap && tool.hingeStyle === "outside",
-    hingePrintPin: tool.hingePrintPin && !(tool.hingeSnap && tool.hingeStyle === "outside"),
+    hingeEndPlugs: tool.hingeEndPlugs && hingeStyle === "flush",
+    hingeWallFill: tool.hingeWallFill && hingeStyle === "flush",
+    hingeSnap: tool.hingeSnap && hingeStyle === "outside",
+    hingePrintPin: tool.hingePrintPin && !(tool.hingeSnap && hingeStyle === "outside"),
     clickBumps: tool.clickBumps && lidClickBumpsFit(tool),
     handle: lidHandleFits(tool) ? tool.handle : "none",
     flushBase: tool.flushBase && lidFlushBaseFits(tool) && !tool.tether,

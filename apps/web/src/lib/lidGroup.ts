@@ -178,11 +178,11 @@ export function lidTurnsWithHinge(hinge: boolean, side: string, stackTop = false
 
 /**
  * Whether a latch's loose parts are printed on the box rather than beside the lid (PR #2340): bolts stay in their
- * tubes, turn latches' bars on their pins and draw latches' levers on the box. They stay where they are when the lid
+ * tubes, turn latches' bars on their pins, draw latches' levers and hook clasps' hooks on the box. They stay where they are when the lid
  * is turned with its hinge. Clips and sliders lie beside the lid and turn with it.
  */
 export function lidLatchOnBox(style: string | undefined): boolean {
-  return style === "bolt" || style === "turn" || style === "draw";
+  return style === "bolt" || style === "turn" || style === "draw" || style === "hook";
 }
 
 /**

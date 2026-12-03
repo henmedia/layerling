@@ -197,7 +197,7 @@ export function LidPanel({
   // go with a hinge outside the back wall: then a hinge switched on is made that one, and screws stay with it.
   const withMagnet = (given: Partial<LidOptions>) => {
     const wanted = { ...settings, ...given };
-    const screwsWithHinge = wanted.twoCorners && wanted.hingeStyle === "outside";
+    const screwsWithHinge = wanted.twoCorners && lidHingeStyle(wanted) === "outside";
     const patch: Partial<LidOptions> = given.cornerScrews
       ? { ...given, ...(settings.magnets ? { magnets: false } : {}), ...(settings.hinge && !screwsWithHinge ? { hinge: false } : {}) }
       : given.magnets && settings.cornerScrews ? { ...given, cornerScrews: false }
@@ -874,14 +874,14 @@ export function LidPanel({
           <span>{t("lid.hingeTeardrop")}</span>
         </label>
         {/* Outside, the lid's knuckles can be clips that snap onto a pin printed on the box's (Discussion #1969). */}
-        {settings.hingeStyle === "outside" ? (<>
+        {hingeStyle === "outside" ? (<>
           <label className="edge-modifier-field offset-copy">
             <input type="checkbox" checked={settings.hingeSnap} disabled={busy} onChange={(event) => onChange({ hingeSnap: event.target.checked })} />
             <span>{t("lid.hingeSnap")}</span>
           </label>
           {settings.hingeSnap ? <span className="shell-openings-summary">{t("lid.hingeSnapHint")}</span> : null}
         </>) : null}
-        {settings.hingeStyle === "outside" && settings.hingeSnap ? null : (
+        {hingeStyle === "outside" && settings.hingeSnap ? null : (
           <label className="edge-modifier-field offset-copy">
             <input type="checkbox" checked={settings.hingePrintPin} disabled={busy} onChange={(event) => onChange({ hingePrintPin: event.target.checked })} />
             <span>{t("lid.hingePrintPin")}</span>

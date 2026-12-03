@@ -1236,7 +1236,7 @@ export const tools = [
         magnetDiameter: { type: "number" },
         magnetHeight: { type: "number" },
         magnetGap: { type: "number" },
-        cornerScrews: { type: "boolean", description: "Four screws in the corners hold the lid down: posts with holes in the body, holes in the lid above them. Not with magnets or a hinge. Default false." },
+        cornerScrews: { type: "boolean", description: "Four screws in the corners hold the lid down: posts with holes in the body, holes in the lid above them. Not with magnets; with a hinge only together with twoCorners and hingeStyle outside. Default false." },
         cornerScrewSize: { type: "string", enum: ["M2", "M2.5", "M3", "M4", "M5"], description: "Only with cornerScrews: the screw's size. Default M3." },
         cornerScrewFastener: { type: "string", enum: ["insert", "selfTapping"], description: "Only with cornerScrews: what the screws go into, heat-set inserts (default) or the plastic itself." },
         cornerScrewHead: { type: "string", enum: ["countersunk", "flat"], description: "Only with cornerScrews: the hole in the lid, countersunk at 90 degrees (default) or a plain clearance hole." },

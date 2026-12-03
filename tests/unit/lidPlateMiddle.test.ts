@@ -72,6 +72,7 @@ describe("Make lid: box and lid in the middle of the plate", () => {
     expect(lidLatchOnBox("bolt")).toBe(true);
     expect(lidLatchOnBox("turn")).toBe(true);
     expect(lidLatchOnBox("draw")).toBe(true);
+    expect(lidLatchOnBox("hook")).toBe(true);
     expect(lidLatchOnBox("clip")).toBe(false);
     expect(lidLatchOnBox("slider")).toBe(false);
     expect(lidLatchOnBox(undefined)).toBe(false);
