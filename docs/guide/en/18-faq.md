@@ -72,7 +72,7 @@ More: [Backing up and passing on](chapter:files-and-saving#backing-up-and-passin
 
 ### Is there an app to download?
 
-layerling installs from the browser: it then has an icon and a window of its own and starts without a network. There is no installer to download, and the original is only at layerling.com. **Do not download or run a "layerling" installer from any other site:** it does not come from layerling and may contain malware. To run your own copy there is a quick start for Windows and a Docker image.
+layerling installs from the browser: it then has an icon and a window of its own and starts without a network. There is no installer to download, and there will be none for Windows, macOS, iOS, iPadOS, Linux or any other system: the browser version already runs on almost every platform, a version for each system would have to be built again with every update and costs money, and apps for Apple devices can only be built on Apple hardware. Such versions would bring no advantage in performance, security or anything else; if anything, the opposite: they would bring extra ballast, because each one would have to ship its own web server. The original is only at layerling.com. **Do not download or run a "layerling" installer for any system from any other site:** it does not come from layerling and may contain malware. To be on the safe side, always get layerling only from layerling.com. To run your own copy there is a quick start for Windows and a Docker image.
 
 More: [Installing as an app](chapter:offline-and-install#installing-as-an-app) and [Running it yourself](chapter:offline-and-install#running-it-yourself)
 

@@ -72,7 +72,7 @@ contents: questions
 
 ### 有可以下載的應用程式嗎？
 
-layerling 是從瀏覽器安裝的：安裝後它有自己的圖示和視窗，沒有網路也能啟動。沒有需要下載的安裝程式，正版只在 layerling.com。**不要從任何其他網站下載或執行「layerling」安裝程式：** 它並非來自 layerling，可能含有惡意軟體。如果要執行自己的副本，有 Windows 快速開始方式和 Docker 映像。
+layerling 是從瀏覽器安裝的：安裝後它有自己的圖示和視窗，沒有網路也能啟動。沒有需要下載的安裝程式，也不會有適用於 Windows、macOS、iOS、iPadOS、Linux 或其他任何系統的安裝程式：瀏覽器版本已經幾乎能在所有平台上執行，為每個系統製作的版本每次更新都要重新建置，還要花錢，而且 Apple 裝置的應用程式只能在 Apple 裝置上建置。這樣的版本在效能、安全或其他方面都不會帶來任何好處，反而恰恰相反：它們只會帶來額外的負擔，因為每個版本都得自帶一個網頁伺服器。正版只在 layerling.com。**不要從任何其他網站下載或執行任何系統的「layerling」安裝程式：** 它並非來自 layerling，可能含有惡意軟體。為了安全，請一律只從 layerling.com 取得 layerling。如果要執行自己的副本，有 Windows 快速開始方式和 Docker 映像。
 
 更多：[安裝為應用程式](chapter:offline-and-install#installing-as-an-app)和[自行執行](chapter:offline-and-install#running-it-yourself)
 

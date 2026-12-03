@@ -72,7 +72,7 @@ Mere: [Sikkerhedskopiér og giv videre](chapter:files-and-saving#sikkerhedskopie
 
 ### Er der en app, jeg kan downloade?
 
-layerling installeres fra browseren: så får det sit eget ikon og vindue og starter uden netværk. Der er intet installationsprogram at downloade, og originalen findes kun på layerling.com. **Download eller kør ikke et "layerling"-installationsprogram fra et andet websted:** det kommer ikke fra layerling og kan indeholde malware. Vil du køre din egen kopi, er der en hurtig start til Windows og et Docker-image.
+layerling installeres fra browseren: så får det sit eget ikon og vindue og starter uden netværk. Der er intet installationsprogram at downloade, og der kommer heller ikke et til Windows, macOS, iOS, iPadOS, Linux eller noget andet system: browserversionen kører allerede på næsten alle platforme, en version til hvert system skulle bygges forfra ved hver opdatering og koster penge, og apps til Apple-enheder kan kun bygges på Apple-enheder. Sådanne versioner ville ikke give nogen fordel i hastighed, sikkerhed eller andet, snarere det modsatte: de ville medføre ekstra ballast, fordi hver af dem skulle levere sin egen webserver. Originalen findes kun på layerling.com. **Download eller kør ikke et "layerling"-installationsprogram til noget system fra et andet websted:** det kommer ikke fra layerling og kan indeholde malware. For at være på den sikre side skal du altid kun hente layerling fra layerling.com. Vil du køre din egen kopi, er der en hurtig start til Windows og et Docker-image.
 
 Mere: [Installér som app](chapter:offline-and-install#installer-som-app) og [Kør det selv](chapter:offline-and-install#k-r-det-selv)
 

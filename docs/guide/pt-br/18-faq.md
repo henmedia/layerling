@@ -72,7 +72,7 @@ Saiba mais: [Fazer backup e compartilhar](chapter:files-and-saving#backing-up-an
 
 ### Existe um app para baixar?
 
-O layerling se instala pelo navegador: ele passa a ter ícone e janela próprios e abre sem rede. Não há instalador para baixar, e o original fica somente em layerling.com. **Não baixe nem execute um instalador "layerling" de nenhum outro site:** ele não vem do layerling e pode conter malware. Para rodar a sua própria cópia, há um início rápido para Windows e uma imagem Docker.
+O layerling se instala pelo navegador: ele passa a ter ícone e janela próprios e abre sem rede. Não há instalador para baixar, e também não haverá um para Windows, macOS, iOS, iPadOS, Linux ou qualquer outro sistema: a versão do navegador já roda em quase todas as plataformas, uma versão para cada sistema teria de ser compilada de novo a cada atualização, isso custa dinheiro, e apps para dispositivos Apple só podem ser compilados em equipamentos Apple. Essas versões não trariam vantagem alguma em desempenho, segurança ou qualquer outra coisa; antes o contrário: trariam lastro extra, porque cada uma precisaria incluir o seu próprio servidor web. O original fica somente em layerling.com. **Não baixe nem execute um instalador "layerling" para qualquer sistema vindo de outro site:** ele não vem do layerling e pode conter malware. Para ficar do lado seguro, obtenha o layerling sempre e somente em layerling.com. Para rodar a sua própria cópia, há um início rápido para Windows e uma imagem Docker.
 
 Saiba mais: [Instalando como app](chapter:offline-and-install#instalando-como-app) e [Rodando por conta própria](chapter:offline-and-install#rodando-por-conta-propria)
 

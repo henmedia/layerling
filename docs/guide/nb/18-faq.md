@@ -72,7 +72,7 @@ Mer: [Sikkerhetskopiere og gi videre](chapter:files-and-saving#backing-up-and-pa
 
 ### Finnes det en app å laste ned?
 
-layerling installeres fra nettleseren: da får det sitt eget ikon og sitt eget vindu og starter uten nettverk. Det finnes ikke noe installasjonsprogram å laste ned, og originalen finnes bare på layerling.com. **Ikke last ned eller kjør et «layerling»-installasjonsprogram fra noe annet nettsted:** det kommer ikke fra layerling og kan inneholde skadelig programvare. For å kjøre din egen kopi finnes det en hurtigstart for Windows og et Docker-image.
+layerling installeres fra nettleseren: da får det sitt eget ikon og sitt eget vindu og starter uten nettverk. Det finnes ikke noe installasjonsprogram å laste ned, og det kommer heller ikke noe for Windows, macOS, iOS, iPadOS, Linux eller noe annet system: nettleserversjonen kjører allerede på nesten alle plattformer, en versjon for hvert system måtte bygges på nytt ved hver oppdatering og koster penger, og apper for Apple-enheter kan bare bygges på Apple-enheter. Slike versjoner ville ikke gitt noen fordel når det gjelder ytelse, sikkerhet eller noe annet, snarere tvert imot: de ville gitt ekstra ballast, fordi hver av dem måtte levere sin egen webserver. Originalen finnes bare på layerling.com. **Ikke last ned eller kjør et «layerling»-installasjonsprogram for noe system fra noe annet nettsted:** det kommer ikke fra layerling og kan inneholde skadelig programvare. For å være på den sikre siden bør du alltid hente layerling bare fra layerling.com. For å kjøre din egen kopi finnes det en hurtigstart for Windows og et Docker-image.
 
 Mer: [Installere som app](chapter:offline-and-install#installing-as-an-app) og [Kjøre det selv](chapter:offline-and-install#running-it-yourself)
 

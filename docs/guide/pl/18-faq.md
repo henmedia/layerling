@@ -72,7 +72,7 @@ Więcej: [Kopie zapasowe i przekazywanie](chapter:files-and-saving#kopie-zapasow
 
 ### Czy jest aplikacja do pobrania?
 
-layerling instaluje się z przeglądarki: ma wtedy własną ikonę i własne okno i uruchamia się bez sieci. Nie ma instalatora do pobrania, a oryginał jest tylko na layerling.com. **Nie pobieraj ani nie uruchamiaj instalatora „layerling” z żadnej innej strony:** nie pochodzi od layerlinga i może zawierać złośliwe oprogramowanie. Do uruchomienia własnej kopii służy szybki start dla Windows i obraz Docker.
+layerling instaluje się z przeglądarki: ma wtedy własną ikonę i własne okno i uruchamia się bez sieci. Nie ma instalatora do pobrania i nie będzie go ani dla Windows, macOS, iOS, iPadOS, Linuksa, ani dla żadnego innego systemu: wersja w przeglądarce działa już prawie na każdej platformie, wersję dla każdego systemu trzeba by budować od nowa przy każdej aktualizacji, to kosztuje, a aplikacje na urządzenia Apple można budować tylko na urządzeniach Apple. Takie wersje nie przyniosłyby żadnej korzyści pod względem wydajności, bezpieczeństwa ani niczego innego, raczej przeciwnie: wnosiłyby dodatkowy balast, bo każda musiałaby dostarczać własny serwer WWW. Oryginał jest tylko na layerling.com. **Nie pobieraj ani nie uruchamiaj instalatora „layerling” dla żadnego systemu z żadnej innej strony:** nie pochodzi od layerlinga i może zawierać złośliwe oprogramowanie. Dla bezpieczeństwa pobieraj layerling zawsze tylko z layerling.com. Do uruchomienia własnej kopii służy szybki start dla Windows i obraz Docker.
 
 Więcej: [Instalacja jako aplikacja](chapter:offline-and-install#instalacja-jako-aplikacja) i [Własna instalacja](chapter:offline-and-install#wlasna-instalacja)
 

@@ -72,7 +72,7 @@ Mai mult: [Copii de siguranță și transmitere](chapter:files-and-saving#backin
 
 ### Există o aplicație de descărcat?
 
-layerling se instalează din browser: apoi are o pictogramă și o fereastră proprie și pornește fără rețea. Nu există niciun program de instalare de descărcat, iar originalul se află doar la layerling.com. **Nu descărca și nu rula un program de instalare „layerling” de pe alt site:** nu provine de la layerling și poate conține malware. Pentru a-ți rula propria copie există o pornire rapidă pentru Windows și o imagine Docker.
+layerling se instalează din browser: apoi are o pictogramă și o fereastră proprie și pornește fără rețea. Nu există niciun program de instalare de descărcat și nici nu va exista unul pentru Windows, macOS, iOS, iPadOS, Linux sau alt sistem: versiunea din browser rulează deja aproape pe orice platformă, pentru fiecare sistem ar trebui construită din nou câte o versiune la fiecare actualizare, asta costă bani, iar aplicațiile pentru dispozitivele Apple se pot construi doar pe echipamente Apple. Asemenea versiuni nu ar aduce niciun avantaj la performanță, la securitate sau în alt fel, mai degrabă contrariul: ar aduce o povară în plus, pentru că fiecare ar trebui să includă propriul server web. Originalul se află doar la layerling.com. **Nu descărca și nu rula un program de instalare „layerling”, pentru niciun sistem, de pe alt site:** nu provine de la layerling și poate conține malware. Ca să fii în siguranță, ia layerling întotdeauna numai de la layerling.com. Pentru a-ți rula propria copie există o pornire rapidă pentru Windows și o imagine Docker.
 
 Mai mult: [Instalarea ca aplicație](chapter:offline-and-install#installing-as-an-app) și [Rularea pe cont propriu](chapter:offline-and-install#running-it-yourself)
 
