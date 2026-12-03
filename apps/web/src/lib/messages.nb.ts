@@ -4500,6 +4500,7 @@ export const MESSAGES_NB: Partial<Record<MessageKey, string>> = {
   "surfaceTexture.imageSpiral": "Spiral",
   "surfaceTexture.imageDartboard": "Dartskive",
   "surfaceTexture.imageCircles": "Sirkler",
+  "surfaceTexture.imageTreeRings": "Årringer",
   "surfaceTexture.imageOwn": "Ditt eget bilde",
   "surfaceTexture.tilingRepeat": "Gjentatt",
   "surfaceTexture.tilingMirror": "Speilet",

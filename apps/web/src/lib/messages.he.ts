@@ -4516,6 +4516,7 @@ export const MESSAGES_HE: Partial<Record<MessageKey, string>> = {
   "surfaceTexture.imageSpiral": "ספירלה",
   "surfaceTexture.imageDartboard": "לוח חצים",
   "surfaceTexture.imageCircles": "עיגולים",
+  "surfaceTexture.imageTreeRings": "טבעות עץ",
   "surfaceTexture.imageOwn": "תמונה משלך",
   "surfaceTexture.tilingRepeat": "חוזר",
   "surfaceTexture.tilingMirror": "משוקף",

@@ -4456,6 +4456,7 @@ export const MESSAGES_ZH_CN: Partial<Record<MessageKey, string>> = {
   "surfaceTexture.imageSpiral": "螺旋",
   "surfaceTexture.imageDartboard": "飞镖靶",
   "surfaceTexture.imageCircles": "圆形",
+  "surfaceTexture.imageTreeRings": "年轮",
   "surfaceTexture.imageOwn": "你自己的图片",
   "surfaceTexture.tilingRepeat": "重复",
   "surfaceTexture.tilingMirror": "镜像",

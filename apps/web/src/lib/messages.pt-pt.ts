@@ -4105,6 +4105,7 @@ export const MESSAGES_PT_PT: Partial<Record<MessageKey, string>> = {
   "surfaceTexture.imageSpiral": "Espiral",
   "surfaceTexture.imageDartboard": "Alvo de dardos",
   "surfaceTexture.imageCircles": "Círculos",
+  "surfaceTexture.imageTreeRings": "Anéis de árvore",
   "surfaceTexture.imageOwn": "Imagem personalizada",
   "surfaceTexture.tilingRepeat": "Repetida",
   "surfaceTexture.tilingMirror": "Espelhada",

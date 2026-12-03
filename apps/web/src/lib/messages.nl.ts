@@ -4517,6 +4517,7 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "surfaceTexture.imageSpiral": "Spiraal",
   "surfaceTexture.imageDartboard": "Dartbord",
   "surfaceTexture.imageCircles": "Cirkels",
+  "surfaceTexture.imageTreeRings": "Jaarringen",
   "surfaceTexture.imageOwn": "Eigen afbeelding",
   "surfaceTexture.tilingRepeat": "Herhaald",
   "surfaceTexture.tilingMirror": "Gespiegeld",

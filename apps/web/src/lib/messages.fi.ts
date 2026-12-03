@@ -4500,6 +4500,7 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "surfaceTexture.imageSpiral": "Spiraali",
   "surfaceTexture.imageDartboard": "Tikkataulu",
   "surfaceTexture.imageCircles": "Ympyrät",
+  "surfaceTexture.imageTreeRings": "Vuosirenkaat",
   "surfaceTexture.imageOwn": "Oma kuva",
   "surfaceTexture.tilingRepeat": "Toistuva",
   "surfaceTexture.tilingMirror": "Peilattu",

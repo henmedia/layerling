@@ -255,6 +255,7 @@ export const SURFACE_TEXTURE_LABELS: {
     spiral: "surfaceTexture.imageSpiral",
     dartboard: "surfaceTexture.imageDartboard",
     circles: "surfaceTexture.imageCircles",
+    treeRings: "surfaceTexture.imageTreeRings",
     own: "surfaceTexture.imageOwn",
   },
   tiling: { repeat: "surfaceTexture.tilingRepeat", mirror: "surfaceTexture.tilingMirror", kaleidoscope: "surfaceTexture.tilingKaleidoscope", staggered: "surfaceTexture.tilingStaggered", once: "surfaceTexture.tilingOnce" },

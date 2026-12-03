@@ -4500,6 +4500,7 @@ export const MESSAGES_RO: Partial<Record<MessageKey, string>> = {
   "surfaceTexture.imageSpiral": "Spirală",
   "surfaceTexture.imageDartboard": "Țintă de darts",
   "surfaceTexture.imageCircles": "Cercuri",
+  "surfaceTexture.imageTreeRings": "Inele anuale",
   "surfaceTexture.imageOwn": "Imaginea ta",
   "surfaceTexture.tilingRepeat": "Repetat",
   "surfaceTexture.tilingMirror": "Oglindit",

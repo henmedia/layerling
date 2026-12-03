@@ -4510,6 +4510,7 @@ export const MESSAGES_RU: Partial<Record<MessageKey, string>> = {
   "surfaceTexture.imageSpiral": "Спираль",
   "surfaceTexture.imageDartboard": "Мишень для дартса",
   "surfaceTexture.imageCircles": "Круги",
+  "surfaceTexture.imageTreeRings": "Годичные кольца",
   "surfaceTexture.imageOwn": "Своё изображение",
   "surfaceTexture.tilingRepeat": "Повтор",
   "surfaceTexture.tilingMirror": "Зеркально",

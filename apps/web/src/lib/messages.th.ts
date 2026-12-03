@@ -4480,6 +4480,7 @@ export const MESSAGES_TH: Partial<Record<MessageKey, string>> = {
   "surfaceTexture.imageSpiral": "เกลียวก้นหอย",
   "surfaceTexture.imageDartboard": "กระดานปาเป้า",
   "surfaceTexture.imageCircles": "วงกลม",
+  "surfaceTexture.imageTreeRings": "วงปีต้นไม้",
   "surfaceTexture.imageOwn": "รูปภาพของคุณเอง",
   "surfaceTexture.tilingRepeat": "ซ้ำ",
   "surfaceTexture.tilingMirror": "สะท้อน",

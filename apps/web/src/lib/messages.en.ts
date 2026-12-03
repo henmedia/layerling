@@ -4517,6 +4517,7 @@ export const MESSAGES_EN = {
   "surfaceTexture.imageSpiral": "Spiral",
   "surfaceTexture.imageDartboard": "Dartboard",
   "surfaceTexture.imageCircles": "Circles",
+  "surfaceTexture.imageTreeRings": "Tree rings",
   "surfaceTexture.imageOwn": "Your own image",
   "surfaceTexture.tilingRepeat": "Repeated",
   "surfaceTexture.tilingMirror": "Mirrored",
