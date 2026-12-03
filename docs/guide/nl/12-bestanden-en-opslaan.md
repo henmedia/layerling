@@ -111,6 +111,8 @@ Bovenaan staat de bestandsnaam, daaronder kies je het formaat. De voorgestelde n
 
 **3MF** werkt net zo: de eerste export vraagt waar hij moet worden opgeslagen, latere 3MF-exports van het ontwerp schrijven naar dat bestand, en {{ui:workspace.stlAsDownload}} maakt er ook een download van. STL en 3MF houden elk een eigen bestand, met dezelfde onthouden map.
 
+Een 3MF bevat ook een klein vierkant plaatje van het ontwerp als voorbeeld, gemaakt van de vormen die in dat bestand komen (bij één bestand per plaat: die plaat). Lukt het plaatje niet, dan komt het bestand zonder.
+
 **STL in je eigen map (Chrome en Edge).** Daar opent de eerste STL-export van een ontwerp het opslagvenster van je systeem, zodat je de map en de naam zelf kiest en een bestaand bestand kunt vervangen. Daarna schrijft elke STL-export van het ontwerp zonder venster in datzelfde bestand; het exportvenster toont welk bestand, en **Opslaan als…** naast de exportknop kiest een ander. Het venster onthoudt zijn eigen map, los van die voor ontwerpen, zodat de slicerbestanden bij de slicer kunnen blijven. Nadat de pagina opnieuw is geladen, vergeet het ontwerp zijn STL-bestand en vraagt de volgende export er weer om. Firefox en Safari downloaden het bestand zoals vroeger.
 
 Een gat dat je niet hebt gegroepeerd, wordt bij het exporteren uit elk lichaam gehaald dat het raakt, zoals de weergave het toont. Je hoeft dus niet voor elke export te groeperen. Met een selectie tellen alleen de geselecteerde gaten. Een gat kan niet op zichzelf worden geëxporteerd; layerling wijst je daarop.

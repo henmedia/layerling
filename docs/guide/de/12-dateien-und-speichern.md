@@ -113,6 +113,8 @@ Oben steht der Dateiname, darunter wählst du das Format. Vorgeschlagen wird der
 
 **3MF** geht genauso: Der erste Export fragt, wo gespeichert wird, weitere 3MF-Exporte des Entwurfs schreiben in diese Datei, und {{ui:workspace.stlAsDownload}} macht auch daraus einen Download. STL und 3MF behalten je eine eigene Datei, mit demselben gemerkten Ordner.
 
+Eine 3MF enthält außerdem ein kleines quadratisches Bild des Entwurfs als Vorschau, gemacht aus den Formen, die in dieser Datei stecken (bei einer Datei pro Platte aus dieser Platte). Lässt sich das Bild nicht machen, entsteht die Datei ohne.
+
 Eine Aussparung, die du nicht gruppiert hast, zieht der Export von jedem Körper ab, den sie berührt, so wie die Ansicht es zeigt. Du musst also nicht vor jedem Export gruppieren. Mit einer Auswahl zählen nur die ausgewählten Aussparungen. Allein lässt sich eine Aussparung nicht exportieren; darauf weist dich layerling hin.
 
 STEP enthält nur exakte CAD-Körper. Ein importiertes Netz wird für die Datei exakt gemacht, wie es {{ui:editor.tool.makeExact}} tut (siehe „Ein importiertes Netz exakt machen“ weiter unten); dadurch kann der Export bis zu einer Minute dauern. Ein überwiegend freiförmiges Netz wie eine Figur bleibt draußen, ebenso alles andere, was sich nicht exakt abbilden lässt. Die Meldung nach dem Export nennt diese Körper beim Namen und sagt, warum. Für den Drucker nimmst du dann STL oder 3MF, die tragen alles. Eine Gruppe kommt als ein Körper in die Datei, wo ihre Teile sich berühren, so wie du sie siehst; mit {{ui:inspector.multicolor}} bleibt jedes Teil ein eigener Körper in seiner Farbe.

@@ -113,6 +113,8 @@ Zgoraj je ime datoteke, pod njim izbereš obliko. Predlagano ime je ime načrta;
 
 **3MF** deluje enako: prvi izvoz vpraša, kam shraniti, poznejši izvozi 3MF zasnove pišejo v to datoteko, {{ui:workspace.stlAsDownload}} pa tudi iz njega naredi prenos. STL in 3MF imata vsak svojo datoteko, z isto zapomnjeno mapo.
 
+Datoteka 3MF vsebuje tudi majhno kvadratno sliko načrta kot predogled, narejeno iz oblik, ki gredo v to datoteko (pri eni datoteki na ploščo: iz te plošče). Če slike ni mogoče narediti, datoteka nastane brez nje.
+
 Luknjo, ki je nisi združil v skupino, izvoz odšteje od vsakega telesa, ki se je dotika, tako kot kaže pogled. Pred vsakim izvozom torej ni treba združevati. Pri izboru štejejo samo izbrane luknje. Samo za sebe luknje ni mogoče izvoziti; na to te opozori layerling.
 
 STEP vsebuje samo natančna telesa CAD. Uvožena mreža se za datoteko naredi natančna, kot to stori {{ui:editor.tool.makeExact}} (glej »Uvoženo mrežo naredi natančno« spodaj), zato lahko izvoz traja do minute; večinoma prostooblikovana mreža, kot je figura, ostane zunaj, prav tako vse drugo, česar ni mogoče natančno prikazati. Sporočilo po izvozu ta telesa imenuje po imenu in pove, zakaj. Za tiskalnik potem vzameš STL ali 3MF, ki prenesta vse. Skupina gre v datoteko kot eno telo tam, kjer se njeni deli stikajo, tako kot jo vidiš; z vklopljenim {{ui:inspector.multicolor}} ostane vsak del samostojno telo v svoji barvi.
