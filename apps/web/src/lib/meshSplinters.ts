@@ -144,47 +144,74 @@ function skinTriangles(sources: readonly DrawnSource[], boxes: readonly (readonl
       }
     }
   });
+  // All the boxes together: a triangle outside it is passed over at once.
+  const near = [Infinity, Infinity, Infinity, -Infinity, -Infinity, -Infinity];
+  for (const bounds of boxes) {
+    for (let axis = 0; axis < 3; axis += 1) {
+      near[axis] = Math.min(near[axis], bounds[axis]);
+      near[axis + 3] = Math.max(near[axis + 3], bounds[axis + 3]);
+    }
+  }
+  const nearCell = [0, 1, 2].map((axis) => [Math.floor(near[axis] / size), Math.floor(near[axis + 3] / size)]);
+  const min = [0, 0, 0];
+  const max = [0, 0, 0];
   for (const { source, pieces, measured } of sources) {
     const picked: { face: readonly number[]; root: number; to: number[] }[] = [];
     for (const face of source.faces) {
-      const [a, b, c] = face.map((index) => source.vertices[index]);
-      const min = [0, 1, 2].map((axis) => Math.min(a[axis], b[axis], c[axis]) - SKIN_TOLERANCE);
-      const max = [0, 1, 2].map((axis) => Math.max(a[axis], b[axis], c[axis]) + SKIN_TOLERANCE);
-      const to = new Set<number>();
-      for (let x = Math.floor(min[0] / size); x <= Math.floor(max[0] / size); x += 1) {
-        for (let y = Math.floor(min[1] / size); y <= Math.floor(max[1] / size); y += 1) {
-          for (let z = Math.floor(min[2] / size); z <= Math.floor(max[2] / size); z += 1) {
-            for (const index of cells.get(gridCell(x, y, z)) ?? []) {
-              const bounds = boxes[index];
-              let apart = false;
-              for (let axis = 0; axis < 3 && !apart; axis += 1) apart = max[axis] < bounds[axis] || min[axis] > bounds[axis + 3];
-              if (!apart) to.add(index);
+      const a = source.vertices[face[0]];
+      const b = source.vertices[face[1]];
+      const c = source.vertices[face[2]];
+      let apart = false;
+      for (let axis = 0; axis < 3 && !apart; axis += 1) {
+        min[axis] = Math.min(a[axis], b[axis], c[axis]) - SKIN_TOLERANCE;
+        max[axis] = Math.max(a[axis], b[axis], c[axis]) + SKIN_TOLERANCE;
+        apart = max[axis] < near[axis] || min[axis] > near[axis + 3];
+      }
+      if (apart) continue;
+      const touches = (index: number) => {
+        const bounds = boxes[index];
+        for (let axis = 0; axis < 3; axis += 1) if (max[axis] < bounds[axis] || min[axis] > bounds[axis + 3]) return false;
+        return true;
+      };
+      // The cells of the triangle's box, only as far as the boxes reach. A large triangle across many cells asks
+      // every box instead: a coarse body turned on its edge ran through millions of empty cells (Antigravity).
+      const span = [0, 1, 2].map((axis) => [Math.max(nearCell[axis][0], Math.floor(min[axis] / size)), Math.min(nearCell[axis][1], Math.floor(max[axis] / size))]);
+      const cellCount = span.reduce((product, [from, to]) => product * (to - from + 1), 1);
+      let to: number[] = [];
+      if (cellCount > boxes.length) {
+        for (let index = 0; index < boxes.length; index += 1) if (touches(index)) to.push(index);
+      } else {
+        const found = new Set<number>();
+        for (let x = span[0][0]; x <= span[0][1]; x += 1) {
+          for (let y = span[1][0]; y <= span[1][1]; y += 1) {
+            for (let z = span[2][0]; z <= span[2][1]; z += 1) {
+              for (const index of cells.get(gridCell(x, y, z)) ?? []) if (touches(index)) found.add(index);
             }
           }
         }
+        to = [...found];
       }
-      if (to.size > 0) picked.push({ face, root: pieces.find(pieces.corner[face[0]]), to: [...to] });
+      if (to.length > 0) picked.push({ face, root: pieces.find(pieces.corner[face[0]]), to });
     }
     if (picked.length === 0) continue;
-    // Whether the pieces the picked triangles belong to are closed: every edge with two triangles.
-    const roots = new Set(picked.map((entry) => entry.root));
-    const edgeUses = new Map<number, number>();
-    for (const [ia, ib, ic] of source.faces) {
-      if (!roots.has(pieces.find(pieces.corner[ia]))) continue;
-      for (const [from, to] of [[ia, ib], [ib, ic], [ic, ia]]) {
-        const low = Math.min(pieces.corner[from], pieces.corner[to]);
-        const high = Math.max(pieces.corner[from], pieces.corner[to]);
-        if (low === high) continue;
-        const key = low * pieces.count + high;
-        edgeUses.set(key, (edgeUses.get(key) ?? 0) + 1);
-      }
-    }
+    // Whether a piece that holds a negative volume is closed, and so wound inside out; a piece holding a positive
+    // volume keeps its faces either way, so only those are read.
+    const inward = new Set(picked.filter((entry) => (measured.volume.get(entry.root) ?? 0) < 0).map((entry) => entry.root));
     const open = new Set<number>();
-    edgeUses.forEach((uses, key) => {
-      if (uses !== 2) open.add(pieces.find(Math.floor(key / pieces.count)));
-    });
+    if (inward.size > 0) {
+      const facesOf = new Map<number, (readonly number[])[]>();
+      for (const face of source.faces) {
+        const root = pieces.find(pieces.corner[face[0]]);
+        if (inward.has(root)) (facesOf.get(root) ?? facesOf.set(root, []).get(root)!).push(face);
+      }
+      facesOf.forEach((faces, root) => {
+        if (!isClosedByDirection(faces, pieces.corner, pieces.count)) open.add(root);
+      });
+    }
     for (const { face, root, to } of picked) {
-      const [a, b, c] = face.map((index) => source.vertices[index]);
+      const a = source.vertices[face[0]];
+      const b = source.vertices[face[1]];
+      const c = source.vertices[face[2]];
       const e1 = [b[0] - a[0], b[1] - a[1], b[2] - a[2]];
       const e2 = [c[0] - a[0], c[1] - a[1], c[2] - a[2]];
       const n = [e1[1] * e2[2] - e1[2] * e2[1], e1[2] * e2[0] - e1[0] * e2[2], e1[0] * e2[1] - e1[1] * e2[0]];
@@ -243,6 +270,22 @@ function onSkinTriangle(point: readonly number[], normal: readonly number[], ski
   return segmentDistanceSquared(point, skin.a, skin.b) <= limit || segmentDistanceSquared(point, skin.b, skin.c) <= limit || segmentDistanceSquared(point, skin.c, skin.a) <= limit;
 }
 
+/** Whether a piece is closed: every welded edge run as often one way as the other. */
+function isClosedByDirection(faces: readonly (readonly number[])[], corner: Int32Array | readonly number[], cornerCount: number) {
+  const balance = new Map<number, number>();
+  for (const [ia, ib, ic] of faces) {
+    for (const [from, to] of [[ia, ib], [ib, ic], [ic, ia]]) {
+      const low = Math.min(corner[from], corner[to]);
+      const high = Math.max(corner[from], corner[to]);
+      if (low === high) continue;
+      const key = low * cornerCount + high;
+      balance.set(key, (balance.get(key) ?? 0) + (corner[from] < corner[to] ? 1 : -1));
+    }
+  }
+  for (const value of balance.values()) if (value !== 0) return false;
+  return true;
+}
+
 type SlabCap = { faces: { centre: number[]; normal: number[]; area: number }[]; area: number };
 
 /**
@@ -295,8 +338,9 @@ function slabCaps(mesh: MeshData, faces: readonly (readonly [number, number, num
     if (cap.area <= 0) return false;
     const axis = end % 3;
     const height = bounds[axis + 3] - bounds[axis];
-    // A slab of just the least height counts, wherever it stands: its two ends, subtracted, may come out a hair under.
-    if (height < SPLINTER_SLAB_MIN_HEIGHT - 1e-9 || Math.abs(cap.area * height - solid) > solid * SPLINTER_SLAB_TOLERANCE) return false;
+    // A slab of just the least height counts, wherever it stands: its two ends, subtracted, come out a hair under, by
+    // up to 1e-5 mm in the 32-bit corners the kernel gives back within 200 mm of the origin (Antigravity).
+    if (height < SPLINTER_SLAB_MIN_HEIGHT - 1e-4 || Math.abs(cap.area * height - solid) > solid * SPLINTER_SLAB_TOLERANCE) return false;
     // The length round the cap: the edges that do not cancel.
     let round = 0;
     cap.edges.forEach((balance, key) => {
@@ -442,29 +486,16 @@ export function removeLooseSplinters(mesh: MeshData, drawn: readonly DrawnMesh[]
     splinters.forEach((root) => {
       const bounds = box.get(root)!;
       const solid = Math.abs(volume.get(root) ?? 0);
-      if (!openRoots.has(root) && (triangles.get(root) ?? 0) > SPLINTER_MAX_TRIANGLES && solid >= SPLINTER_NO_VOLUME && solid >= boxVolumeOf(bounds) * SPLINTER_THIN_SHARE) laidBare.set(root, []);
+      if ((triangles.get(root) ?? 0) > SPLINTER_MAX_TRIANGLES && solid >= SPLINTER_NO_VOLUME && solid >= boxVolumeOf(bounds) * SPLINTER_THIN_SHARE) laidBare.set(root, []);
     });
     if (laidBare.size > 0) {
       for (const face of mesh.faces) laidBare.get(find(corner[face[0]]))?.push(face);
-      // An open piece of more than SPLINTER_MAX_TRIANGLES_TINY triangles was not asked above: ask it here.
+      // Whether each is closed, counted by the way its edges run: two triangles run an edge both ways. A sliver whose
+      // short edge the weld closed runs its two long edges both ways too and cancels, where counting uses took a
+      // closed slab with such a sliver on its rim for open (Antigravity). Pieces of more than
+      // SPLINTER_MAX_TRIANGLES_TINY triangles were not asked above at all.
       laidBare.forEach((faces, root) => {
-        if ((triangles.get(root) ?? 0) <= SPLINTER_MAX_TRIANGLES_TINY) return;
-        const balance = new Map<number, number>();
-        for (const [ia, ib, ic] of faces) {
-          for (const [from, to] of [[ia, ib], [ib, ic], [ic, ia]]) {
-            const low = Math.min(corner[from], corner[to]);
-            const high = Math.max(corner[from], corner[to]);
-            if (low === high) continue;
-            const key = low * pieces.count + high;
-            balance.set(key, (balance.get(key) ?? 0) + 1);
-          }
-        }
-        for (const uses of balance.values()) {
-          if (uses !== 2) {
-            laidBare.delete(root);
-            return;
-          }
-        }
+        if (!isClosedByDirection(faces, corner, pieces.count)) laidBare.delete(root);
       });
       // First what each piece tells about itself; only the slabs among them ask the skin, and only near them.
       const slabs: { root: number; caps: SlabCap[]; reach: number[] }[] = [];

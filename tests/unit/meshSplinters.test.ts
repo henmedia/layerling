@@ -274,6 +274,14 @@ describe("small pieces a body was drawn with (Issue #1781)", () => {
       expect(removeLooseSplinters(join("far", [plate, moved(prism(16, 0.3, 0.55), 310, 0.8, 10)]), [far]).removed).toBe(0);
     });
 
+    it("keeps a slab of the least height in the 32-bit corners the kernel gives back (Antigravity)", () => {
+      // From 5.0 to 5.1 in float32: the two ends, subtracted, come out about 1e-7 under 0.1.
+      const top: DrawnMesh = { ...join("high", [plate, box([30, 0, 0], [50, Math.fround(5.1), 20])]), workedOut: true };
+      const slab32 = moved(prism(16, 0.3, 0.1), 40, 5, 10);
+      const rounded: Part = { vertices: slab32.vertices.map((point) => point.map(Math.fround) as Vec), faces: slab32.faces };
+      expect(removeLooseSplinters(join("high", [plate, rounded]), [top]).removed).toBe(0);
+    });
+
     it("does not keep a handful of triangles, though it is such a slab", () => {
       const corner = box([30, 0.8, 0], [30.4, 1.35, 0.4]);
       expect(removeLooseSplinters(join("outline", [plate, corner]), [drawn]).removed).toBe(1);
