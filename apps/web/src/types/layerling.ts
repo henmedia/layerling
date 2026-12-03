@@ -1805,6 +1805,11 @@ export type WorkplaneShape = {
    */
   fan?: FanSettings;
   /**
+   * A folding handle (Discussion #1897): its mount and measures, so the properties panel can make it
+   * again. On the group that holds the handle, its lugs and pins, and for a recessed one its tray.
+   */
+  foldingHandle?: FoldingHandleSettings;
+  /**
    * Set on a body made by wrapping around a cylinder (#106): its box is
    * centred on the cylinder's axis, and aligning, snapping and centring use
    * that box rather than the arc the mesh actually covers.
@@ -2144,6 +2149,28 @@ export type SbcBoardSettings = {
 export type FanType =
   | "blower5015" | "blower5015wide" | "blower5020" | "blower4020" | "blower4010"
   | "axial2510" | "axial3010" | "axial4010" | "axial4020" | "axial5015" | "axial5020" | "axial6015" | "axial6025" | "axial8025" | "axial9225" | "axial12025";
+
+/** Where a folding handle sits (Discussion #1897): its lugs on the face, or in a tray its folded top is flush with. */
+export type FoldingHandleMount = "external" | "recessed";
+
+/** A folding handle's measures in mm (foldingHandle.ts). */
+export type FoldingHandleSettings = {
+  mount: FoldingHandleMount;
+  /** The room between the arms, which the hand takes. */
+  span: number;
+  /** From the pins' axis to the bar's far side. */
+  reach: number;
+  /** The bar, along the reach. */
+  grip: number;
+  /** Each arm, across. */
+  armWidth: number;
+  /** Bar, arms and eyes, up; the eyes are round to it. */
+  thickness: number;
+  /** The pins' diameter. */
+  pin: number;
+  /** The gap round each pin, beside each eye and under the folded handle. */
+  play: number;
+};
 
 export type FanSettings = {
   fan: FanType;

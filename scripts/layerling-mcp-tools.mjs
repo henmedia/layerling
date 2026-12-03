@@ -2179,6 +2179,27 @@ export const tools = [
     },
   },
   {
+    name: "layerling_create_folding_handle",
+    description: "A folding carry handle, like Folding handle in the editor's shape library (Discussion #1897), printed in place in one go: a bar with an arm at each end, each arm ending in a round eye that turns on a pin standing out of a lug beside it. It is a group of exact bodies (boxes, lying cylinders, lying tubes) and is made folded: the pins' axis lies along x, the bar towards +z, the folded handle `play` above what it stands on, so it breaks free with a push after printing and turns from then on. `mount` external (default) has the lugs stand on the face it is put on - group it with the body and the lugs join it; recessed puts the handle in a tray of its own (a 1.6 mm floor and a 2.4 mm rim round a pocket the folded handle lies in, its top flush with the rim, with 14 mm room for the fingers in front of the bar), to sink into a wall as thick or set into an opening of the tray's size. Measures in mm, each optional: `span` (15 to 300, default 80) the room between the arms, `reach` (15 to 200, default 40) from the pins' axis to the bar's far side, at least half the thickness plus the bar plus 2, `grip` (4 to 40, default 12) the bar along the reach, `armWidth` (3 to 40, default 8), `thickness` (4 to 30, default 8) of bar, arms and eyes, `pin` (1.5 to 20, default 4; held small enough to leave the eye a 1.2 mm ring), `play` (0.1 to 1; default the printer's measured play, else 0.3) round the pins, beside the eyes and under the handle. `x` and `z` move its middle (mm). The settings stay on the body (summary `foldingHandle`) and its properties card makes it again. One undo step.",
+    inputSchema: {
+      ...editorTargetSchema,
+      properties: {
+        ...editorTargetSchema.properties,
+        mount: { type: "string", enum: ["external", "recessed"], description: "On the face (external, default) or in a tray of its own (recessed)." },
+        span: { type: "number", minimum: 15, maximum: 300, description: "The room between the arms, in mm (default 80)." },
+        reach: { type: "number", minimum: 15, maximum: 200, description: "From the pins' axis to the bar's far side, in mm (default 40)." },
+        grip: { type: "number", minimum: 4, maximum: 40, description: "The bar's width along the reach, in mm (default 12)." },
+        armWidth: { type: "number", minimum: 3, maximum: 40, description: "Each arm's width, in mm (default 8)." },
+        thickness: { type: "number", minimum: 4, maximum: 30, description: "Bar, arms and eyes, in mm (default 8)." },
+        pin: { type: "number", minimum: 1.5, maximum: 20, description: "The pins' diameter, in mm (default 4)." },
+        play: { type: "number", minimum: 0.1, maximum: 1, description: "The gap round the pins, beside the eyes and under the folded handle, in mm (default the printer's play, else 0.3)." },
+        x: { type: "number", description: "Move its middle to this x (mm)." },
+        z: { type: "number", description: "Move its middle to this z (mm)." },
+        name: { type: "string", description: "The object's name (default: Folding handle)." },
+      },
+    },
+  },
+  {
     name: "layerling_reference_image",
     description: "A reference image (#680), like Reference image in the editor's import window: a picture laid on the workplane - the plate, or the face it was set on - to line parts up on, a photo of a circuit board under its case, say. It is a guide, not a body: never exported (STL, 3MF, OBJ, STEP, SVG), never part of a group, bundle, cut or intersection, never in the print estimate or the build volume warning, and kept once in the .lyl file as a project asset. Without `id`, `base64` (and `fileName`, whose extension .png, .jpg, .jpeg, .webp, .gif or .bmp gives the format) adds one, `width` mm wide (1 to 2000; left out, its longer side 100 mm), half see-through, selected. With `id` it changes that one. Either way: `x` and `z` move its middle (editor coordinates, mm), `rotation` turns it about the vertical in degrees, `opacity` 0.1 to 1 sets how solid it is drawn, `calibrate` { from: { x, y }, to: { x, y }, distance } scales it as the sketch's calibration does - two points in the picture's own pixels (0 at its left and top edge) that lie `distance` mm apart in reality; its proportions stay and its middle stays put - and `locked` true keeps it in place and lets clicks through, false unlocks it. A locked image is refused any other change unless `locked: false` comes with it. layerling_update_object and layerling_delete_objects work on it as on any object. `trace` (true or { part, threshold, height }) traces the picture into a sketch body standing on it (#1060): the dark or light part of the picture becomes its outline, exactly where the picture lies, `height` mm high (default 2), an extruded sketch whose lines can be edited in sketch mode; the answer then also has `traced` (the new body), `outlines` and `lines`. Returns the object; its summary has `referenceImage` with opacity and the picture's pixel size. One undo step.",
     inputSchema: {

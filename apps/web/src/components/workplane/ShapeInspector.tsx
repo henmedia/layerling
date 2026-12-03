@@ -237,6 +237,7 @@ import { FONT_MANAGER_OPTION, requestFontManager } from "@/lib/fontManagerEvents
 import { FontPicker } from "@/components/workplane/FontPicker";
 import { SurfacePatternPicker } from "@/components/workplane/SurfacePatternPicker";
 import { QR_BYTE_CAPACITY, qrByteLength, qrTextFits, type QrCodeSettings } from "@/lib/qrCode";
+import { FOLDING_HANDLE_LIMITS, FOLDING_HANDLE_MOUNTS, foldingHandleMaxPin, foldingHandleMinReach, foldingHandleSize, normalizeFoldingHandleSettings, type FoldingHandleSettings } from "@/lib/foldingHandle";
 import { FAN_LABEL_KEYS, FAN_ORDER, FANS, MAX_FAN_CLEARANCE, MAX_FAN_REACH, normalizeFanSettings, type FanSettings, type FanType } from "@/lib/fans";
 import { PATTIES_MIN_HEIGHT, pattiesBaseThickness, pattiesPlanOfShape, pattiesSettingsOfShape } from "@/lib/pattiesGeometry";
 import { PattiesMotifLoader } from "@/components/workplane/PattiesMotifLoader";
@@ -5410,6 +5411,7 @@ export function ShapeInspector({
   qrCode,
   sbcBoard,
   fan,
+  foldingHandle,
   referenceImage,
   onInteractionActiveChange,
   onSnapGridAwayChange,
@@ -5504,6 +5506,8 @@ export function ShapeInspector({
   sbcBoard?: SbcBoardControls | null;
   /** The fan card's wiring (Discussion #1962), for a fan; null for anything else. */
   fan?: FanControls | null;
+  /** The folding handle card's wiring (Discussion #1897), for a folding handle; null for anything else. */
+  foldingHandle?: FoldingHandleControls | null;
   /** The reference image card's wiring (#680), for a reference image; null for anything else. */
   referenceImage?: ReferenceImageControls | null;
   onInteractionActiveChange?: (active: boolean) => void;
@@ -5526,7 +5530,7 @@ export function ShapeInspector({
   // here (a cut group shows one mesh, so only groups whose parts stay apart). Up to a dozen, so the card stays short.
   // A name tag's or an icon tag's layers have their colours in the tag's own card (#215): not shown twice. A fan's
   // parts are its openings and screw holes drawn on it, coloured to show them: nothing to pick there (Discussion #1962).
-  const partColors = !shape.hole && !shape.layeredText && !shape.layeredIcon && !shape.fan && groupShowsPartColors(shape) && (shape.groupOperation === "bundle" || !shape.importedMesh)
+  const partColors = !shape.hole && !shape.layeredText && !shape.layeredIcon && !shape.fan && !shape.foldingHandle && groupShowsPartColors(shape) && (shape.groupOperation === "bundle" || !shape.importedMesh)
     ? (shape.groupedShapes ?? [])
         .filter((part) => !part.hole && !isNonSolidShape(part))
         .slice(0, PART_COLOR_LIMIT + 1)
@@ -6095,6 +6099,7 @@ export function ShapeInspector({
       {shape.keyringTab && onFixKeyringTab ? <KeyringTabFixButton disabled={frozen} onFix={onFixKeyringTab} /> : null}
       {shape.kind === "text" && onLayerText ? <MakeLayersButton disabled={frozen} onLayerText={onLayerText} /> : null}
       {qrCode ? <QrCodeCard key={`qr-code-${shape.id}`} shapeId={shape.id} controls={qrCode} disabled={frozen} /> : null}
+      {foldingHandle ? <FoldingHandleCard key={`folding-handle-${shape.id}`} shapeId={shape.id} controls={foldingHandle} workspace={workspace} disabled={frozen} onInteractionActiveChange={onInteractionActiveChange} /> : null}
       {fan ? <FanCard key={`fan-${shape.id}`} shapeId={shape.id} controls={fan} workspace={workspace} disabled={frozen} onInteractionActiveChange={onInteractionActiveChange} /> : null}
       {sbcBoard ? <SbcBoardCard key={`sbc-board-${shape.id}`} shapeId={shape.id} controls={sbcBoard} workspace={workspace} disabled={frozen} onInteractionActiveChange={onInteractionActiveChange} /> : null}
       {referenceImage ? <ReferenceImageCard key={`reference-image-${shape.id}`} shapeId={shape.id} controls={referenceImage} workspace={workspace} locked={frozen} onInteractionActiveChange={onInteractionActiveChange} /> : null}
@@ -7967,6 +7972,93 @@ function SbcBoardCard({ shapeId, controls, workspace, disabled, onInteractionAct
             </>
           ) : null}
           <p className="name-tag-hint">{busy ? t("sbcBoard.building") : t("sbcBoard.passagesHint")}</p>
+          {error ? <p className="name-tag-hint icon-tag-card-error" role="alert">{error}</p> : null}
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+/** The folding handle card's wiring (Discussion #1897): the mount and measures it was made with, and making it again with others. */
+export type FoldingHandleControls = {
+  settings: FoldingHandleSettings;
+  onRegenerate: (settings: FoldingHandleSettings) => Promise<void>;
+};
+
+/**
+ * The folding handle card, open and first: on the face or in its own tray, the room for the hand, the reach, the bar,
+ * arms and pins, and the play the handle turns with. Any change makes the handle again round the pins' axis.
+ */
+function FoldingHandleCard({ shapeId, controls, workspace, disabled, onInteractionActiveChange }: {
+  shapeId: string;
+  controls: FoldingHandleControls;
+  workspace: WorkplaneWorkspaceSettings;
+  disabled: boolean;
+  onInteractionActiveChange?: (active: boolean) => void;
+}) {
+  const [open, setOpen] = useState(true);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const settings = controls.settings;
+  const regenerate = (patch: Partial<FoldingHandleSettings>) => {
+    const next = normalizeFoldingHandleSettings({ ...settings, ...patch });
+    const same = !next || JSON.stringify(next) === JSON.stringify(normalizeFoldingHandleSettings(settings));
+    if (busy || disabled || same || !next) return;
+    setBusy(true);
+    setError("");
+    controls.onRegenerate(next)
+      .catch((reason) => setError(reason instanceof Error ? localizedError(reason.message) : String(reason)))
+      .finally(() => setBusy(false));
+  };
+  const unit = lengthDisplayUnit(workspace).label;
+  const limits = {
+    ...FOLDING_HANDLE_LIMITS,
+    reach: { ...FOLDING_HANDLE_LIMITS.reach, min: foldingHandleMinReach(settings.thickness, settings.grip) },
+    pin: { ...FOLDING_HANDLE_LIMITS.pin, max: foldingHandleMaxPin(settings.thickness, settings.play) },
+  };
+  const field = (key: keyof typeof FOLDING_HANDLE_LIMITS, label: MessageKey) => (
+    <label className={`select-property folding-handle-${key}`}>
+      <span>{t(label)} ({unit})</span>
+      <CompactMeasureField
+        label={t(label)}
+        value={settings[key]}
+        min={limits[key].min}
+        max={limits[key].max}
+        workspace={workspace}
+        disabled={disabled || busy}
+        onChange={(value) => regenerate({ [key]: value })}
+        onInteractionActiveChange={onInteractionActiveChange}
+      />
+    </label>
+  );
+  const size = foldingHandleSize(settings);
+  const mm = (value: number) => (Math.round(value * 10) / 10).toLocaleString(numberLocale());
+  return (
+    <div className={`property-card name-tag-card folding-handle-card ${open ? "" : "collapsed"}`}>
+      <button className="property-card-header" type="button" aria-expanded={open} aria-controls={`folding-handle-${shapeId}`} onClick={() => setOpen((current) => !current)}>
+        <span>{t("foldingHandle.title")}</span>
+        <ChevronUp className={open ? "" : "collapsed"} size={25} strokeWidth={2.8} />
+      </button>
+      {open ? <p className="name-tag-hint">{t("foldingHandle.cardHint")}</p> : null}
+      {open ? (
+        <div className="property-list name-tag-body" id={`folding-handle-${shapeId}`} data-testid="folding-handle-card">
+          <SelectProperty
+            type="select"
+            label={t("foldingHandle.mount")}
+            value={settings.mount}
+            options={FOLDING_HANDLE_MOUNTS.map((mount) => ({ value: mount, label: t(mount === "external" ? "foldingHandle.mount.external" : "foldingHandle.mount.recessed") }))}
+            disabled={disabled || busy}
+            onChange={(value) => regenerate({ mount: value as FoldingHandleSettings["mount"] })}
+          />
+          <p className="name-tag-hint">{t(settings.mount === "external" ? "foldingHandle.mountHint.external" : "foldingHandle.mountHint.recessed", { width: mm(size.width), depth: mm(size.depth), height: mm(size.height) })}</p>
+          {field("span", "foldingHandle.span")}
+          {field("reach", "foldingHandle.reach")}
+          {field("grip", "foldingHandle.grip")}
+          {field("armWidth", "foldingHandle.armWidth")}
+          {field("thickness", "foldingHandle.thickness")}
+          {field("pin", "foldingHandle.pin")}
+          {field("play", "foldingHandle.play")}
+          <p className="name-tag-hint">{busy ? t("foldingHandle.building") : t("foldingHandle.playHint")}</p>
           {error ? <p className="name-tag-hint icon-tag-card-error" role="alert">{error}</p> : null}
         </div>
       ) : null}

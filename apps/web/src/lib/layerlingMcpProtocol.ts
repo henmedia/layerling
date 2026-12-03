@@ -90,6 +90,7 @@ export type LayerlingMcpShapeSummary = {
   qrCode?: WorkplaneShape["qrCode"];
   sbcBoard?: WorkplaneShape["sbcBoard"];
   fan?: WorkplaneShape["fan"];
+  foldingHandle?: WorkplaneShape["foldingHandle"];
   /** A surface texture: its settings, the masks as a count, and whether it can still be changed. */
   surfaceTexture?: Record<string, unknown> & { masks: number; changeable: boolean };
   surfaceTextureLayers?: { pattern: unknown; faces: number; region?: number }[];
@@ -216,6 +217,7 @@ export type LayerlingMcpCommandName =
   | "create_qr_code"
   | "create_sbc_board"
   | "create_fan"
+  | "create_folding_handle"
   | "reference_image"
   | "set_section_view"
   | "set_history_view"

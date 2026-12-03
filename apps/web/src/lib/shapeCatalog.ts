@@ -252,6 +252,7 @@ const SHAPE_LABEL_KEYS: Record<string, MessageKey> = {
   qrCode: "shape.qrCode",
   sbcBoard: "shape.sbcBoard",
   fan: "shape.fan",
+  foldingHandle: "shape.foldingHandle",
   roof: "shape.roof",
   "round-roof": "shape.roundRoof",
   "half-sphere": "shape.halfSphere",
@@ -410,6 +411,19 @@ export const fanAsset: ToolbarShapeAsset = {
 };
 
 /**
+ * The folding handle (Discussion #1897): a carry handle that folds flat, printed in place with its lugs and pins,
+ * on a face or in a tray of its own. The library entry places the default handle; the kind only names its picture.
+ */
+export const foldingHandleAsset: ToolbarShapeAsset = {
+  id: "foldingHandle",
+  name: "Folding handle",
+  src: "assets/editor/shape-icons-gray/foldingHandle.svg",
+  menuIcon: "assets/editor/shape-icons-gray/foldingHandle.svg",
+  kind: "box",
+  color: "#3d7fbf",
+};
+
+/**
  * The roof (#1931): the three-sided polygon, put in lying on one flat side like Tinkercad's Roof, so a
  * triangle lying on the plate is found by looking. People turned a wedge until it looked like one and then
  * had no handle for the triangle's height; the polygon tile shows a hexagon. Underneath it is a polygon with
@@ -497,7 +511,7 @@ export const magnetPocketLibraryAsset: ToolbarShapeAsset = {
   color: "#b04a4a",
 };
 
-export const libraryShapeAssets: ToolbarShapeAsset[] = [threadInsertLibraryAsset, magnetPocketLibraryAsset, ...toolbarShapeAssets.flatMap((asset) => (asset.id === "text" ? [asset, nameTagAsset, iconTagAsset, qrCodeAsset] : asset.id === "port" ? [asset, sbcBoardAsset, fanAsset] : asset.id === "vase" ? [asset, planterAsset, lampshadeAsset] : asset.id === "round-roof" ? [roofAsset, asset] :asset.id === "doubleCountersink" ? [] : [asset]))];
+export const libraryShapeAssets: ToolbarShapeAsset[] = [threadInsertLibraryAsset, magnetPocketLibraryAsset, ...toolbarShapeAssets.flatMap((asset) => (asset.id === "text" ? [asset, nameTagAsset, iconTagAsset, qrCodeAsset] : asset.id === "port" ? [asset, sbcBoardAsset, fanAsset] : asset.id === "hinge" ? [asset, foldingHandleAsset] : asset.id === "vase" ? [asset, planterAsset, lampshadeAsset] : asset.id === "round-roof" ? [roofAsset, asset] :asset.id === "doubleCountersink" ? [] : [asset]))];
 
 /**
  * The colour a new shape of this asset starts with: the asset's own, unless the shape
@@ -1710,6 +1724,7 @@ const GENERATED_NAME_KEYS: Record<string, MessageKey> = {
   Loft: "shape.loft",
   "Name tag": "shape.nameTag",
   Fan: "shape.fan",
+  "Folding handle": "shape.foldingHandle",
   "SBC board": "sbcBoard.title",
   "Thread insert": "threadInsert.title",
   "Magnet pocket": "magnetPocket.title",

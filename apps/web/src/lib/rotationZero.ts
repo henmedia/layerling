@@ -41,8 +41,8 @@ export function canTakeGroupRotationAsZero(shape: WorkplaneShape) {
   return (shape.groupedShapes?.length ?? 0) >= 2 && !shape.groupedShapes?.some((part) => part.locked)
     && (shape.groupOperation ?? "group") === "group"
     && !groupHeld(shape)
-    // A QR code, SBC board or fan is made again from its card in its own frame: with the turn in its parts it would lose it.
-    && !shape.layeredText && !shape.layeredIcon && !shape.qrCode && !shape.sbcBoard && !shape.fan
+    // A QR code, SBC board, fan or folding handle is made again from its card in its own frame: with the turn in its parts it would lose it.
+    && !shape.layeredText && !shape.layeredIcon && !shape.qrCode && !shape.sbcBoard && !shape.fan && !shape.foldingHandle
     && !shape.edgeTreatments?.length && !shape.edgeTreatmentHistory?.length
     && !shape.paint?.length && !shape.surfaceTexture && !shape.cylinderWrap && !shape.moldOf
     && !shape.previewOnly
