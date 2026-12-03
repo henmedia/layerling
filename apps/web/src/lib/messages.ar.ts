@@ -4576,6 +4576,7 @@ export const MESSAGES_AR: Partial<Record<MessageKey, string>> = {
   "surfaceTexture.imageSpiral": "حلزون",
   "surfaceTexture.imageDartboard": "لوحة سهام",
   "surfaceTexture.imageCircles": "دوائر",
+  "surfaceTexture.imageTreeRings": "حلقات الشجرة",
   "surfaceTexture.imageOwn": "صورتك الخاصة",
   "surfaceTexture.tilingRepeat": "مكرر",
   "surfaceTexture.tilingMirror": "منعكس",

@@ -4576,6 +4576,7 @@ export const MESSAGES_CS: Record<MessageKey, string> = {
   "surfaceTexture.imageSpiral": "Spirála",
   "surfaceTexture.imageDartboard": "Terč na šipky",
   "surfaceTexture.imageCircles": "Kruhy",
+  "surfaceTexture.imageTreeRings": "Letokruhy",
   "surfaceTexture.imageOwn": "Vlastní obrázek",
   "surfaceTexture.tilingRepeat": "Opakované",
   "surfaceTexture.tilingMirror": "Zrcadlené",

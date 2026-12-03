@@ -4219,6 +4219,7 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "surfaceTexture.imageSpiral": "Lingkaran",
   "surfaceTexture.imageDartboard": "Papan dart",
   "surfaceTexture.imageCircles": "Bulatan",
+  "surfaceTexture.imageTreeRings": "Gelang tahun pokok",
   "surfaceTexture.imageOwn": "Imej sendiri",
   "surfaceTexture.tilingRepeat": "Berulang",
   "surfaceTexture.tilingMirror": "Cermin",

@@ -3193,6 +3193,7 @@ export const MESSAGES_SL: Partial<Record<MessageKey, string>> = {
   "surfaceTexture.imageSpiral": "Spirala",
   "surfaceTexture.imageDartboard": "Tarča za pikado",
   "surfaceTexture.imageCircles": "Krogi",
+  "surfaceTexture.imageTreeRings": "Letnice",
   "surfaceTexture.imageOwn": "Lastna slika",
   "surfaceTexture.tilingRepeat": "Ponovljene",
   "surfaceTexture.tilingMirror": "Zrcaljene",

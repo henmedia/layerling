@@ -4274,6 +4274,7 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "surfaceTexture.imageSpiral": "渦巻き",
   "surfaceTexture.imageDartboard": "ダーツボード",
   "surfaceTexture.imageCircles": "円",
+  "surfaceTexture.imageTreeRings": "年輪",
   "surfaceTexture.imageOwn": "自分の画像",
   "surfaceTexture.tilingRepeat": "くり返し",
   "surfaceTexture.tilingMirror": "ミラー",

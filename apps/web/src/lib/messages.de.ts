@@ -4513,6 +4513,7 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "surfaceTexture.imageSpiral": "Spirale",
   "surfaceTexture.imageDartboard": "Dartscheibe",
   "surfaceTexture.imageCircles": "Kreise",
+  "surfaceTexture.imageTreeRings": "Jahresringe",
   "surfaceTexture.imageOwn": "Eigenes Bild",
   "surfaceTexture.tilingRepeat": "Wiederholt",
   "surfaceTexture.tilingMirror": "Gespiegelt",

@@ -4497,6 +4497,7 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "surfaceTexture.imageSpiral": "나선",
   "surfaceTexture.imageDartboard": "다트판",
   "surfaceTexture.imageCircles": "동심원",
+  "surfaceTexture.imageTreeRings": "나이테",
   "surfaceTexture.imageOwn": "내 이미지",
   "surfaceTexture.tilingRepeat": "반복",
   "surfaceTexture.tilingMirror": "대칭 반복",

@@ -5960,6 +5960,7 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "surfaceTexture.imageSpiral": "Spirál",
   "surfaceTexture.imageDartboard": "Darts tábla",
   "surfaceTexture.imageCircles": "Körök",
+  "surfaceTexture.imageTreeRings": "Évgyűrűk",
   "surfaceTexture.imageOwn": "Saját kép",
   "surfaceTexture.tilingRepeat": "Ismételve",
   "surfaceTexture.tilingMirror": "Tükrözve",
