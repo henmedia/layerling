@@ -2536,11 +2536,13 @@ function meshComponentShape(source: WorkplaneShape, mesh: MeshData, faceIndices:
  * cylinder puts it right on that cylinder's wall, like curved text.
  * The wall sits where the body lay, so nothing jumps across the plate.
  */
-function cylinderWrappedShape(shape: WorkplaneShape, diameter: number, inward: boolean): WorkplaneShape | CylinderWrapError {
+function cylinderWrappedShape(shape: WorkplaneShape, requestedDiameter: number, inward: boolean, fullCircle = false): WorkplaneShape | CylinderWrapError {
   const mesh = meshForShape(shape);
   const runtime = loadedManifoldRuntime();
-  const result = wrapMeshAroundCylinder({ vertices: mesh.vertices, faces: mesh.faces }, { diameter, inward }, runtime ? solidWrapBender(runtime) : undefined);
+  const result = wrapMeshAroundCylinder({ vertices: mesh.vertices, faces: mesh.faces }, { diameter: requestedDiameter, inward, fullCircle }, runtime ? solidWrapBender(runtime) : undefined);
   if ("error" in result) return result.error;
+  // Once around (Discussion #2383), the diameter comes from the body's length.
+  const diameter = result.diameter;
   const rawSize = result.outerRadius * 2;
   const rawHeight = Math.max(MIN_SHAPE_DIMENSION, result.height);
   const size = cleanModelDimension(rawSize);
@@ -2569,7 +2571,7 @@ function cylinderWrappedShape(shape: WorkplaneShape, diameter: number, inward: b
       triangleCount: Math.floor(result.positions.length / 9),
       sourceFormat: "json",
     },
-    cylinderWrap: { diameter, ...(inward ? { inward: true } : {}) },
+    cylinderWrap: { diameter, ...(inward ? { inward: true } : {}), ...(fullCircle ? { fullCircle: true } : {}) },
     locked: false,
     hidden: shape.hidden,
   });
@@ -15232,7 +15234,7 @@ export function LayerlingEditor({
     return t("status.wrapNothing");
   }, []);
 
-  const wrapSelectionAroundCylinder = useCallback((diameter: number, inward: boolean) => {
+  const wrapSelectionAroundCylinder = useCallback((diameter: number, inward: boolean, fullCircle = false) => {
     if (selectedShapes.length !== 1 || !selectedShape) {
       setNotice(t("status.selectOneToWrap"));
       return;
@@ -15241,16 +15243,17 @@ export function LayerlingEditor({
       setNotice(t(bodyLocked(selectedShape) ? "status.objectLocked" : selectedShape.cylinderWrap ? "status.alreadyWrapped" : "status.selectOneToWrap"));
       return;
     }
-    const wrapped = cylinderWrappedShape(selectedShape, diameter, inward);
+    const wrapped = cylinderWrappedShape(selectedShape, diameter, inward, fullCircle);
     if (typeof wrapped === "string") {
       setNotice(cylinderWrapErrorText(wrapped, selectedShape, diameter));
       return;
     }
     const workspace = workspaceSettingsRef.current;
+    const usedDiameter = wrapped.cylinderWrap?.diameter ?? diameter;
     commitShapes(
       shapes.map((shape) => (shape.id === selectedShape.id ? wrapped : shape)),
       [wrapped.id],
-      t(inward ? "status.wrappedInward" : "status.wrappedAround", { diameter: `${formatLengthMm(diameter, workspace.accuracy)} ${lengthDisplayUnit(workspace).label}` }),
+      t(inward ? "status.wrappedInward" : "status.wrappedAround", { diameter: `${formatLengthMm(usedDiameter, workspace.accuracy)} ${lengthDisplayUnit(workspace).label}` }),
     );
   }, [commitShapes, cylinderWrapErrorText, selectedShape, selectedShapes.length, shapes]);
 
@@ -19246,11 +19249,13 @@ export function LayerlingEditor({
         if (bodyLocked(target)) throw new Error("Unlock the object before wrapping it");
         if (target.cylinderWrap) throw new Error("This object is already wrapped around a cylinder: undo the wrapping, or wrap the flat original again");
         if (!canWrapAroundCylinder(target)) throw new Error("This object cannot be wrapped; a bundle or a measuring tool has no body of its own");
-        const diameter = mcpNumber(params.diameter, Number.NaN);
-        if (!Number.isFinite(diameter) || diameter <= 0) throw new Error("diameter must be a positive number of millimetres");
+        if (params.fullCircle !== undefined && typeof params.fullCircle !== "boolean") throw new Error("fullCircle must be true or false");
+        const fullCircle = params.fullCircle === true;
+        const diameter = fullCircle && params.diameter === undefined ? 0 : mcpNumber(params.diameter, Number.NaN);
+        if (!fullCircle && (!Number.isFinite(diameter) || diameter <= 0)) throw new Error("diameter must be a positive number of millimetres, or pass fullCircle: true");
         if (params.inward !== undefined && typeof params.inward !== "boolean") throw new Error("inward must be true or false");
         const inward = params.inward === true;
-        const wrapped = cylinderWrappedShape(target, diameter, inward);
+        const wrapped = cylinderWrappedShape(target, diameter, inward, fullCircle);
         if (typeof wrapped === "string") throw new Error(cylinderWrapErrorText(wrapped, target, diameter));
         commitShapes(
           currentShapes().map((shape) => (shape.id === target.id ? wrapped : shape)),

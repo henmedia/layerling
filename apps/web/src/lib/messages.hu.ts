@@ -2634,6 +2634,8 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "inspector.wrapCylinder": "Hengerre tekerés",
   "inspector.wrapDiameter": "Átmérő",
   "inspector.wrapInward": "Befelé (gravírozás)",
+  "inspector.wrapFullCircle": "Teljes kör (360°)",
+  "inspector.wrapFullCircleHint": "Az átmérő a hosszból adódik, kb. {diameter}, és a két vég egy zárt gyűrűvé áll össze.",
   "inspector.wrapHint": "Ami a tárgyasztalon laposan fekszik, az a falon felállva jelenik meg: a balról jobbra irány a henger körül fut, a hátsó él lesz a teteje. Utána igazítsd a henger közepére.",
   "inspector.wrapInwardHint": "A vastagság a falba megy. Lyukként beállítva és középre igazítva egy ilyen átmérőjű hengerbe gravíroz.",
   "inspector.wrapMeshHint": "Az eredmény háló: az alakzat saját beállításai utána eltűnnek, ezért előbb állíts be mindent. A visszavonás visszahozza őket.",

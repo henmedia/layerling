@@ -3240,6 +3240,8 @@ export const MESSAGES_HE: Partial<Record<MessageKey, string>> = {
   "inspector.wrapCylinder": "עטיפה סביב גליל",
   "inspector.wrapDiameter": "קוטר",
   "inspector.wrapInward": "פנימה (חריטה)",
+  "inspector.wrapFullCircle": "סיבוב שלם (360°)",
+  "inspector.wrapFullCircleHint": "הקוטר נגזר מהאורך, בערך {diameter}, ושני הקצוות מתחברים לטבעת סגורה אחת.",
   "inspector.wrapHint": "מה ששוכב שטוח על המשטח נעמד על הדופן: משמאל לימין מקיף את הגליל, הקצה האחורי הופך לחלק העליון. אחר כך למרכז אותו על הגליל.",
   "inspector.wrapInwardHint": "העובי נכנס לתוך הדופן. כחור וממורכז, הוא חורט גליל בקוטר הזה.",
   "inspector.wrapMeshHint": "התוצאה היא רשת: ההגדרות של הצורה נעלמות לאחר מכן, לכן כדאי לקבוע הכול קודם. ביטול מחזיר אותן.",

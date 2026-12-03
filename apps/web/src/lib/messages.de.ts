@@ -3240,6 +3240,8 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "inspector.wrapCylinder": "Um einen Zylinder wickeln",
   "inspector.wrapDiameter": "Durchmesser",
   "inspector.wrapInward": "Nach innen (Gravur)",
+  "inspector.wrapFullCircle": "Ganz herum (360°)",
+  "inspector.wrapFullCircleHint": "Der Durchmesser ergibt sich aus der Länge, etwa {diameter}, und die beiden Enden werden zu einem geschlossenen Ring.",
   "inspector.wrapHint": "Was flach auf der Platte liegt, stellt sich auf die Wand: links nach rechts läuft um den Zylinder, der hintere Rand wird oben. Danach mittig am Zylinder ausrichten.",
   "inspector.wrapInwardHint": "Die Dicke geht in die Wand hinein. Als Aussparung gesetzt und mittig ausgerichtet, graviert das in einen Zylinder dieses Durchmessers.",
   "inspector.wrapMeshHint": "Das Ergebnis ist ein Netz: Die eigenen Einstellungen der Form sind danach weg, stelle also vorher alles ein. Rückgängig bringt sie zurück.",

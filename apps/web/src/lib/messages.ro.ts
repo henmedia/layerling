@@ -3224,6 +3224,8 @@ export const MESSAGES_RO: Partial<Record<MessageKey, string>> = {
   "inspector.wrapCylinder": "Înfășoară pe un cilindru",
   "inspector.wrapDiameter": "Diametru",
   "inspector.wrapInward": "Spre interior (gravare)",
+  "inspector.wrapFullCircle": "Cerc complet (360°)",
+  "inspector.wrapFullCircleHint": "Diametrul rezultă din lungime, aproximativ {diameter}, iar cele două capete se unesc într-un inel închis.",
   "inspector.wrapHint": "Ce stă culcat pe platformă se ridică pe perete: de la stânga la dreapta merge în jurul cilindrului, muchia din spate devine partea de sus. Apoi centrează-l pe cilindru.",
   "inspector.wrapInwardHint": "Grosimea intră în perete. Setat ca gaură și centrat, gravează un cilindru de acest diametru.",
   "inspector.wrapMeshHint": "Rezultatul este o plasă (mesh): setările proprii ale formei dispar după aceea, așa că setează mai întâi tot. Anulează le readuce.",

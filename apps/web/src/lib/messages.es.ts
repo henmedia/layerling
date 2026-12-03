@@ -3320,6 +3320,8 @@ export const MESSAGES_ES: Partial<Record<MessageKey, string>> = {
   "inspector.wrapCylinder": "Envolver alrededor de un cilindro",
   "inspector.wrapDiameter": "Diámetro",
   "inspector.wrapInward": "Hacia dentro (grabado)",
+  "inspector.wrapFullCircle": "Vuelta completa (360°)",
+  "inspector.wrapFullCircleHint": "El diámetro sale de la longitud, unos {diameter}, y los dos extremos se unen en un anillo cerrado.",
   "inspector.wrapHint": "Lo que está tumbado en la placa se pone de pie en la pared: de izquierda a derecha da la vuelta al cilindro y el borde trasero pasa a ser la parte de arriba. Después, céntralo en el cilindro.",
   "inspector.wrapInwardHint": "El grosor se mete en la pared. Si lo conviertes en orificio y lo centras, graba un cilindro de este diámetro.",
   "inspector.wrapMeshHint": "El resultado es una malla: los ajustes propios de la forma desaparecen, así que ajústalo todo antes. Deshacer los recupera.",

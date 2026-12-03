@@ -184,6 +184,8 @@ Every body can be wrapped, a shape from the library too: a round roof, say, that
 
 For an engraving, switch on {{ui:inspector.wrapInward}}: the thickness then goes into the wall. Make the shape a hole, centre it and group it with the cylinder.
 
+Should the shape go exactly once around, as a ring or a band? Switch on {{ui:inspector.wrapFullCircle}}: layerling then takes the diameter from the shape's length, and both ends join into one closed ring. A diameter typed in by hand would leave a hairline slit there.
+
 A shape that is wrapped already is a mesh of the wrapped thing and cannot be wrapped again: undo the wrapping, or wrap the flat original once more with another diameter.
 
 The result is a mesh like an imported model. The shape's own settings are gone with that, so set everything first and wrap last. Undo lays the shape flat again; for another diameter, undo first and wrap again. It cannot go further than once around the cylinder; then layerling names the smallest diameter that fits.

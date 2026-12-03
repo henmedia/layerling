@@ -184,6 +184,8 @@ Hvert legeme kan vikles, også en form fra biblioteket: for eksempel et rundt ta
 
 For en gravering slår du på {{ui:inspector.wrapInward}}: da går tykkelsen inn i veggen. Gjør formen om til et hull, sentrer den og grupper den med sylinderen.
 
+Skal formen gå nøyaktig én gang rundt, som en ring eller et bånd? Slå på {{ui:inspector.wrapFullCircle}}: Da tar layerling diameteren fra formens lengde, og begge endene blir til én lukket ring. En diameter skrevet inn for hånd ville etterlate en hårfin sprekk der.
+
 En form som allerede er viklet, er et nett av det viklede og kan ikke vikles en gang til: angre viklingen, eller vikle den flate originalen en gang til med en annen diameter.
 
 Resultatet er et nett slik som en importert modell. Formens egne innstillinger forsvinner med det, så still inn alt først og vikle til slutt. Angre legger formen flatt igjen; for en annen diameter angrer du først og vikler på nytt. Den kan ikke gå lenger enn én gang rundt sylinderen; i så fall oppgir layerling den minste diameteren som passer.

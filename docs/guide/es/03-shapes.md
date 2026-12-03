@@ -184,6 +184,8 @@ Se puede envolver cualquier cuerpo, también una forma de la biblioteca: por eje
 
 Para un grabado, activa {{ui:inspector.wrapInward}}: el grosor se mete entonces en la pared. Convierte la forma en orificio, céntrala y agrúpala con el cilindro.
 
+¿Debe la forma dar exactamente una vuelta, como un anillo o una banda? Activa {{ui:inspector.wrapFullCircle}}: layerling toma entonces el diámetro de la longitud de la forma, y los dos extremos se unen en un anillo cerrado. Un diámetro escrito a mano dejaría ahí una ranura fina como un pelo.
+
 Una forma ya envuelta es una malla del resultado y no se puede volver a envolver: deshaz el envoltorio o vuelve a envolver el original plano con otro diámetro.
 
 El resultado es una malla, como un modelo importado. Con ello desaparecen los ajustes propios de la forma, así que ajústalo todo primero y envuélvela al final. Deshacer vuelve a dejar la forma plana; para otro diámetro, primero deshaz y luego vuelve a envolver. No puede dar más de una vuelta al cilindro; en ese caso, layerling te indica el diámetro más pequeño que cabe.

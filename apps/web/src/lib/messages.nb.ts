@@ -3224,6 +3224,8 @@ export const MESSAGES_NB: Partial<Record<MessageKey, string>> = {
   "inspector.wrapCylinder": "Vikle rundt en sylinder",
   "inspector.wrapDiameter": "Diameter",
   "inspector.wrapInward": "Innover (gravering)",
+  "inspector.wrapFullCircle": "Hele veien rundt (360°)",
+  "inspector.wrapFullCircleHint": "Diameteren følger av lengden, ca. {diameter}, og begge endene blir til én lukket ring.",
   "inspector.wrapHint": "Det som ligger flatt på utskriftsplaten, reises opp på veggen: venstre til høyre løper rundt sylinderen, og bakkanten blir toppen. Sentrer den på sylinderen etterpå.",
   "inspector.wrapInwardHint": "Tykkelsen går inn i veggen. Satt som hull og sentrert graverer den inn i en sylinder med denne diameteren.",
   "inspector.wrapMeshHint": "Resultatet blir et nett: formens egne innstillinger blir borte etterpå, så still inn alt først. Angre tar dem tilbake.",

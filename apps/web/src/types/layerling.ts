@@ -1814,7 +1814,7 @@ export type WorkplaneShape = {
    * centred on the cylinder's axis, and aligning, snapping and centring use
    * that box rather than the arc the mesh actually covers.
    */
-  cylinderWrap?: { diameter: number; inward?: boolean };
+  cylinderWrap?: { diameter: number; inward?: boolean; fullCircle?: boolean };
   /**
    * Set on a body made by a surface texture (grooves, knurling, honeycomb, bumps): the
    * settings it was made with. The body is a mesh with the relief; undo takes it back.

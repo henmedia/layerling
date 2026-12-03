@@ -10,6 +10,10 @@ code still carries it - so a lower number further down is older, not newer.
 
 - **Offset on several bodies at once (Discussion #2379, Elkniwt):** Select more than one body and Offset grows or shrinks each of them on its own, by the same distance and with the same settings; every result stays a body of its own, and with the copy kept as a hole each one gets its own hole. Many small drill holes can get the same room in one step. One that cannot be offset stops the lot: nothing is changed and the window names it. A bundle, a locked body or a non-solid object among them is refused with its name. The history list of earlier treatments shows for a single body only; the MCP tool `layerling_offset_object` still takes one object per call. Guide chapter 6 in 24 languages.
 
+### Wrap around a cylinder
+
+- **Full circle: a closed ring (Discussion #2383, willi1955):** The new switch **Full circle (360°)** takes the diameter from the body's length and lets the two ends overlap by a ten-thousandth of it, so the solid kernel joins them into one closed ring. The smallest diameter typed by hand left a hairline slit: it was rounded to the shown accuracy, and even exactly the two ends only touched as faces back to back. MCP: `layerling_wrap_around_cylinder` takes `fullCircle`, then without a diameter. Guide chapter 3 in 23 languages.
+
 ## 1.191.0
 
 ### Lid

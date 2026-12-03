@@ -184,6 +184,8 @@ Varje kropp går att svepa, en form från biblioteket också: säg ett rundat ta
 
 För en gravyr slår du på {{ui:inspector.wrapInward}}: tjockleken går då in i väggen. Gör formen till ett hål, centrera den och gruppera den med cylindern.
 
+Ska formen gå precis ett varv runt, som en ring eller ett band? Slå på {{ui:inspector.wrapFullCircle}}: då tar layerling diametern från formens längd, och båda ändarna blir en sluten ring. En diameter som skrivs in för hand skulle lämna en hårfin springa där.
+
 En form som redan är svept är ett nät av det svepta och kan inte svepas igen: ångra svepningen eller svep det platta originalet en gång till med en annan diameter.
 
 Resultatet är ett nät som en importerad modell. Formens egna inställningar är därmed borta, så ställ in allt först och svep sist. Ångra lägger formen platt igen; för en annan diameter ångrar du först och sveper igen. Den kan inte gå längre än ett varv runt cylindern; då anger layerling den minsta diameter som får plats.

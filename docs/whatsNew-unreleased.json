@@ -15,5 +15,22 @@
     "guide": {
       "section": "offset"
     }
+  },
+  {
+    "topic": {
+      "de": "Um einen Zylinder wickeln",
+      "en": "Wrap around a cylinder"
+    },
+    "title": {
+      "de": "Ganz herum: ein geschlossener Ring",
+      "en": "Full circle: a closed ring"
+    },
+    "body": {
+      "de": "Beim Wickeln um einen Zylinder gibt es den neuen Schalter „Ganz herum (360°)“. Dann nimmt layerling den Durchmesser aus der Länge der Form, und die beiden Enden werden zu einem geschlossenen Ring, ohne Spalt an der Stoßstelle.\n\nDank an willi1955 für die Idee.",
+      "en": "Wrapping around a cylinder has a new switch, \"Full circle (360°)\". layerling then takes the diameter from the shape's length, and both ends join into one closed ring, with no slit where they meet.\n\nThanks to willi1955 for the idea."
+    },
+    "guide": {
+      "section": "wrapCylinder"
+    }
   }
 ]

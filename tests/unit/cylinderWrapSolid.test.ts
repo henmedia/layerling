@@ -1,6 +1,6 @@
 import Module, { type ManifoldToplevel } from "manifold-3d";
 import { beforeAll, describe, expect, it } from "vitest";
-import { CYLINDER_WRAP_STEP_DEGREES, wrapMeshAroundCylinder, type CylinderWrapInput } from "@/lib/cylinderWrap";
+import { CYLINDER_WRAP_INWARD_OVERSHOOT_MM, CYLINDER_WRAP_STEP_DEGREES, wrapMeshAroundCylinder, type CylinderWrapInput } from "@/lib/cylinderWrap";
 import { solidWrapBender } from "@/lib/cylinderWrapSolid";
 import { meshForShape } from "@/lib/editorMeshCore";
 import { makeShapeFromAsset, toolbarShapeAssets } from "@/lib/shapeCatalog";
@@ -92,6 +92,40 @@ describe("wrapping with the solid kernel", () => {
   it("closes a body that goes once around into a ring", () => {
     const after = wrapped(shapeMesh("box", { width: 2 * Math.PI * 20 - 1e-6, depth: 10, height: 2 }), 40, false, true);
     expect(Math.abs(signedVolume(after.positions) / (Math.PI * (22 * 22 - 20 * 20) * 10) - 1)).toBeLessThan(2e-3);
+  });
+
+  function genus(positions: number[]) {
+    const mesh = new runtime.Mesh({ numProp: 3, vertProperties: Float32Array.from(positions), triVerts: Uint32Array.from({ length: positions.length / 3 }, (_, index) => index) });
+    mesh.merge();
+    return runtime.Manifold.ofMesh(mesh).genus();
+  }
+
+  /** Once around on purpose (Discussion #2383): the ends no longer just touch, a slit between two faces, but join. */
+  it("joins the ends of a body wrapped once around into one closed ring", () => {
+    for (const inward of [false, true]) {
+      const mesh = shapeMesh("box", { width: 100, depth: 10, height: 2 });
+      const flat = wrapMeshAroundCylinder(mesh, { diameter: 0, inward, fullCircle: true });
+      const ring = wrapMeshAroundCylinder(mesh, { diameter: 0, inward, fullCircle: true }, solidWrapBender(runtime));
+      if ("error" in ring || "error" in flat) throw new Error("not wrapped");
+      expect(ring.diameter).toBeCloseTo(100 / Math.PI, 2);
+      expect(ring.diameter).toBeLessThan(100 / Math.PI);
+      // The kernel took it: far fewer triangles than the cut triangle by triangle.
+      expect(ring.positions.length).toBeLessThan(flat.positions.length);
+      expect(shells(ring.positions)).toBe(1);
+      expect(genus(ring.positions)).toBe(1);
+      expect(openEdges(ring.positions)).toBe(0);
+      // An engraving reaches a little beyond the wall, so a hole cuts through it.
+      const inner = inward ? ring.diameter / 2 - 2 : ring.diameter / 2;
+      const outer = inward ? ring.diameter / 2 + CYLINDER_WRAP_INWARD_OVERSHOOT_MM : ring.diameter / 2 + 2;
+      expect(Math.abs(signedVolume(ring.positions) / (Math.PI * (outer * outer - inner * inner) * 10) - 1)).toBeLessThan(3e-3);
+    }
+    // Ends of different shapes: an L whose foot lies at one end only.
+    const l = runtime.Manifold.cube([80, 2, 10]).translate([-40, 0, -5]).add(runtime.Manifold.cube([10, 2, 10]).translate([-40, 0, 5]));
+    const ring = wrapMeshAroundCylinder(meshOf(l), { diameter: 0, fullCircle: true }, solidWrapBender(runtime));
+    if ("error" in ring) throw new Error(ring.error);
+    expect(shells(ring.positions)).toBe(1);
+    expect(genus(ring.positions)).toBe(1);
+    expect(openEdges(ring.positions)).toBe(0);
   });
 
   it("wraps an open mesh triangle by triangle, as before", () => {

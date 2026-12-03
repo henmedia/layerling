@@ -184,6 +184,8 @@ Qualquer sólido pode ser envolvido, uma forma da biblioteca também: um telhado
 
 Para uma gravação em baixo-relevo, ligue {{ui:inspector.wrapInward}}: a espessura então entra na parede. Transforme a forma em buraco, centralize-a e agrupe-a com o cilindro.
 
+A forma deve dar exatamente uma volta, como um anel ou uma faixa? Ative {{ui:inspector.wrapFullCircle}}: o layerling tira então o diâmetro do comprimento da forma, e as duas pontas se unem em um anel fechado. Um diâmetro digitado à mão deixaria ali uma fresta fina como um fio de cabelo.
+
 Uma forma que já está envolvida é uma malha do objeto envolvido e não pode ser envolvida de novo: desfaça o envolvimento, ou envolva o original plano mais uma vez com outro diâmetro.
 
 O resultado é uma malha como um modelo importado. As configurações próprias da forma vão embora com isso, então ajuste tudo primeiro e envolva por último. Desfazer deita a forma plana de novo; para outro diâmetro, desfaça primeiro e envolva de novo. Ela não pode dar mais de uma volta inteira no cilindro; se passar, o layerling indica o menor diâmetro que cabe.

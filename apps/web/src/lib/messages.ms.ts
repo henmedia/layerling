@@ -2948,6 +2948,8 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "inspector.wrapCylinder": "Lilit pada silinder",
   "inspector.wrapDiameter": "Diameter",
   "inspector.wrapInward": "Ke dalam (ukiran)",
+  "inspector.wrapFullCircle": "Satu pusingan penuh (360°)",
+  "inspector.wrapFullCircleHint": "Diameter ditentukan oleh panjang, kira-kira {diameter}, dan kedua-dua hujung bercantum menjadi satu gelang tertutup.",
   "inspector.wrapHint": "Apa yang terletak rata pada platform akan berdiri pada dinding: arah kiri ke kanan mengelilingi silinder, manakala tepi belakang menjadi bahagian atas. Kemudian pusatkan pada silinder.",
   "inspector.wrapInwardHint": "Ketebalan masuk ke dalam dinding. Tetapkan sebagai lubang dan pusatkan untuk mengukir silinder dengan diameter ini.",
   "inspector.wrapMeshHint": "Hasilnya ialah mesh: tetapan asal bentuk akan hilang selepas ini, jadi tetapkan semuanya terlebih dahulu. Buat asal akan memulihkannya.",

@@ -3305,6 +3305,8 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "inspector.wrapCylinder": "Avvolgi attorno a un cilindro",
   "inspector.wrapDiameter": "Diametro",
   "inspector.wrapInward": "Verso l'interno (incisione)",
+  "inspector.wrapFullCircle": "Giro completo (360°)",
+  "inspector.wrapFullCircleHint": "Il diametro deriva dalla lunghezza, circa {diameter}, e le due estremità si uniscono in un anello chiuso.",
   "inspector.wrapHint": "Ciò che è appoggiato sul piano si dispone in verticale sulla parete: da sinistra a destra si avvolge attorno al cilindro e il bordo posteriore diventa quello superiore. Poi centra la forma sul cilindro.",
   "inspector.wrapInwardHint": "Lo spessore entra nella parete. Impostando la forma come foro e centrandola, si incide un cilindro di questo diametro.",
   "inspector.wrapMeshHint": "Il risultato è una mesh: le impostazioni proprie della forma spariscono, quindi imposta tutto prima. Annulla le ripristina.",

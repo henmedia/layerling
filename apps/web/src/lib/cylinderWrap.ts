@@ -20,6 +20,11 @@ export type CylinderWrapOptions = {
   diameter: number;
   /** The thickness goes into the wall instead of standing out of it - for engraving with a hole. */
   inward?: boolean;
+  /**
+   * Once around exactly (Discussion #2383): the diameter is taken from the body's length instead, and the two ends
+   * meet and become one closed ring. The given diameter is not used then.
+   */
+  fullCircle?: boolean;
 };
 
 /**
@@ -38,6 +43,8 @@ export type CylinderWrapBender = (flat: CylinderWrapInput & {
 export type CylinderWrapResult = {
   /** Triangles as a flat list, with the cylinder axis at x = z = 0 and the bottom at y = 0. */
   positions: number[];
+  /** Diameter of the wall the body was laid on: the given one, or the one a full circle took from the body's length. */
+  diameter: number;
   /** Radius the result is given for, width and depth of its box are twice this; an engraving reaches a little beyond it, see the overshoot. */
   outerRadius: number;
   /** Height on the wall: the depth the body had on the plate. */
@@ -62,11 +69,20 @@ const ON_PLANE_EPSILON = 1e-9;
  * cut differently. A hole that ended exactly on the wall left a hair-thin skin standing over parts of the letters.
  */
 export const CYLINDER_WRAP_INWARD_OVERSHOOT_MM = 0.05;
+/**
+ * Share of its length by which a body wrapped once around runs past its start (Discussion #2383): ends that only touched
+ * stayed two faces back to back, a slit a slicer may keep; overlapping a hair, the solid kernel joins them into one ring.
+ */
+export const CYLINDER_WRAP_FULL_CIRCLE_OVERLAP = 1e-4;
+
+/** The diameter a body of this length goes once around, its ends overlapping a hair so they join. */
+export function fullCircleWrapDiameter(length: number) {
+  return (length * (1 - CYLINDER_WRAP_FULL_CIRCLE_OVERLAP)) / Math.PI;
+}
 
 export function wrapMeshAroundCylinder(mesh: CylinderWrapInput, options: CylinderWrapOptions, bender?: CylinderWrapBender): CylinderWrapResult | { error: CylinderWrapError } {
   if (!mesh.faces.length || !mesh.vertices.length) return { error: "empty" };
-  const radius = options.diameter / 2;
-  if (!Number.isFinite(radius) || radius <= 0) return { error: "invalidDiameter" };
+  if (!options.fullCircle && !(Number.isFinite(options.diameter) && options.diameter > 0)) return { error: "invalidDiameter" };
 
   let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity, minZ = Infinity, maxZ = -Infinity;
   mesh.faces.forEach((face) => face.forEach((index) => {
@@ -78,8 +94,11 @@ export function wrapMeshAroundCylinder(mesh: CylinderWrapInput, options: Cylinde
   const width = maxX - minX;
   const depth = maxZ - minZ;
   const thickness = maxY - minY;
-  // Once around and no further: more would run the body into itself.
-  if (width > 2 * Math.PI * radius * (1 + 1e-9)) return { error: "tooWide" };
+  const diameter = options.fullCircle ? fullCircleWrapDiameter(width) : options.diameter;
+  const radius = diameter / 2;
+  if (!Number.isFinite(radius) || radius <= 0) return { error: "invalidDiameter" };
+  // Once around and no further: more would run the body into itself. A full circle overlaps its start on purpose.
+  if (!options.fullCircle && width > 2 * Math.PI * radius * (1 + 1e-9)) return { error: "tooWide" };
   if (options.inward && thickness >= radius) return { error: "tooThick" };
 
   const centerX = (minX + maxX) / 2;
@@ -108,6 +127,7 @@ export function wrapMeshAroundCylinder(mesh: CylinderWrapInput, options: Cylinde
 
   return {
     positions,
+    diameter,
     outerRadius: options.inward ? radius : radius + thickness,
     height: depth,
     arcDegrees: (width / radius) * 180 / Math.PI,

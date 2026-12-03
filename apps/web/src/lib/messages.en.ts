@@ -3241,6 +3241,8 @@ export const MESSAGES_EN = {
   "inspector.wrapCylinder": "Wrap around a cylinder",
   "inspector.wrapDiameter": "Diameter",
   "inspector.wrapInward": "Inward (engraving)",
+  "inspector.wrapFullCircle": "Full circle (360°)",
+  "inspector.wrapFullCircleHint": "The diameter follows from the length, about {diameter}, and both ends join into one closed ring.",
   "inspector.wrapHint": "What lies flat on the plate stands up on the wall: left to right runs around the cylinder, the back edge becomes the top. Then centre it on the cylinder.",
   "inspector.wrapInwardHint": "The thickness goes into the wall. Set as a hole and centred, it engraves a cylinder of this diameter.",
   "inspector.wrapMeshHint": "The result is a mesh: the shape's own settings are gone afterwards, so set everything first. Undo brings them back.",

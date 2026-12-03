@@ -186,7 +186,8 @@ import {
   normalizedBentTubeFields,
 } from "@/lib/bentTubeGeometry";
 import { alignBounds } from "@/lib/alignSize";
-import { currentLengthUnitLabel, displayStepFromMillimeters, formatFractionalInches, showsInchFractions, displayToMillimeters, formatMeasurementNumber, lengthDisplayUnit, measurementOptionLabel, millimetersToDisplay, parseMeasurementInput, resolveMeasurementInput } from "@/lib/measurementUnits";
+import { fullCircleWrapDiameter } from "@/lib/cylinderWrap";
+import { currentLengthUnitLabel, displayStepFromMillimeters, formatFractionalInches, formatLengthMm, showsInchFractions, displayToMillimeters, formatMeasurementNumber, lengthDisplayUnit, measurementOptionLabel, millimetersToDisplay, parseMeasurementInput, resolveMeasurementInput } from "@/lib/measurementUnits";
 import { numberLocale, t, type MessageKey } from "@/lib/i18n";
 import { localizedError } from "@/lib/userErrors";
 import { normalizeHexColor } from "@/lib/coloredImport";
@@ -5460,7 +5461,7 @@ export function ShapeInspector({
   /** Puts this mesh's turn into its points, so its angles read 0 (Discussion #2067); left out where it cannot be done. */
   onTakeRotationAsZero?: () => void;
   /** Wraps this body around a cylinder of the given diameter (#106). */
-  onWrapAroundCylinder?: (diameter: number, inward: boolean) => void;
+  onWrapAroundCylinder?: (diameter: number, inward: boolean, fullCircle: boolean) => void;
   /** Lays a surface texture onto this body; resolves when it is on (or could not be made). */
   onSurfaceTexture?: (settings: SurfaceTextureSettings) => Promise<void> | void;
   onRemoveSurfaceTexture?: () => void;
@@ -8496,10 +8497,12 @@ function CylinderWrapCard({
   shape: WorkplaneShape;
   workspace: WorkplaneWorkspaceSettings;
   disabled: boolean;
-  onWrap: (diameter: number, inward: boolean) => void;
+  onWrap: (diameter: number, inward: boolean, fullCircle: boolean) => void;
   onInteractionActiveChange?: (active: boolean) => void;
 }) {
   const [open, setOpen] = useState(false);
+  // Once around (Discussion #2383): the diameter follows from the length, and the ends join into a ring.
+  const [fullCircle, setFullCircle] = useState(false);
   // A diameter the body just goes once around reads as the natural start; most
   // people then type the diameter of their cup or tube.
   const [diameter, setDiameter] = useState(() => Math.max(10, Math.round(shapeWidth(shape) / Math.PI * 1.25)));
@@ -8518,26 +8521,33 @@ function CylinderWrapCard({
       </button>
       {open ? (
         <div className="property-list cylinder-wrap-body" id={`cylinder-wrap-${shape.id}`}>
-          <RangeProperty
-            id="diameter"
-            label={t("inspector.wrapDiameter")}
-            value={diameter}
-            min={1}
-            max={400}
-            // Tenths of a millimetre: a cup is 63.5 across, not 63 or 64 (#274).
-            step={0.1}
-            workspace={workspace}
-            disabled={disabled}
-            onChange={setDiameter}
-            onInteractionActiveChange={onInteractionActiveChange}
-          />
+          <ToggleProperty label={t("inspector.wrapFullCircle")} value={fullCircle} disabled={disabled} onChange={setFullCircle} />
+          {fullCircle ? (
+            <p className="cylinder-wrap-hint">
+              {t("inspector.wrapFullCircleHint", { diameter: `${formatLengthMm(fullCircleWrapDiameter(shapeWidth(shape)), workspace.accuracy)} ${lengthDisplayUnit(workspace).label}` })}
+            </p>
+          ) : (
+            <RangeProperty
+              id="diameter"
+              label={t("inspector.wrapDiameter")}
+              value={diameter}
+              min={1}
+              max={400}
+              // Tenths of a millimetre: a cup is 63.5 across, not 63 or 64 (#274).
+              step={0.1}
+              workspace={workspace}
+              disabled={disabled}
+              onChange={setDiameter}
+              onInteractionActiveChange={onInteractionActiveChange}
+            />
+          )}
           <ToggleProperty label={t("inspector.wrapInward")} value={inward} disabled={disabled} onChange={setInward} />
           <p className="cylinder-wrap-hint">
             {t(inward ? "inspector.wrapInwardHint" : "inspector.wrapHint")}
             <GuideHelpLink section="wrapCylinder" className="inspector-help-link" />
           </p>
           <p className="cylinder-wrap-hint">{t("inspector.wrapMeshHint")}</p>
-          <button className="inspector-action-button" type="button" disabled={disabled} onClick={() => onWrap(diameter, inward)}>
+          <button className="inspector-action-button" type="button" disabled={disabled} onClick={() => onWrap(diameter, inward, fullCircle)}>
             <Cylinder size={17} strokeWidth={2.5} />
             <span>{t("inspector.wrapApply")}</span>
           </button>

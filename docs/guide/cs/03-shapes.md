@@ -180,6 +180,8 @@ Ovinout lze každé těleso, i tvar z knihovny: třeba kulatou střechu, která 
 
 Pro rytinu zapněte {{ui:inspector.wrapInward}}. Tloušťka se zanoří do stěny. Tvar změňte na výřez, vystřeďte a slučte s válcem.
 
+Má tvar jít přesně jednou dokola, jako prstenec nebo pásek? Zapni {{ui:inspector.wrapFullCircle}}: layerling pak vezme průměr z délky tvaru a oba konce se spojí v jeden uzavřený prstenec. Ručně zadaný průměr by tam nechal vlasovou škvíru.
+
 Již obtočený tvar je polygonová síť a nelze jej obtočit podruhé. Pro jiný průměr vraťte obtočení přes Zpět a znovu použijte rovinný originál.
 
 Výsledek je síť jako importovaný model. Vlastní nastavení tvaru jsou tím pryč, proto nejprve vše nastavte a obtočte až nakonec. Zpět obnoví rovinnou podobu. Tvar nesmí přesáhnout celý obvod válce; v takovém případě program uvede nejmenší vhodný průměr.

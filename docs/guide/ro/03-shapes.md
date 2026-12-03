@@ -184,6 +184,8 @@ Orice corp poate fi înfășurat, inclusiv o formă din bibliotecă: de exemplu 
 
 Pentru o gravură, activează {{ui:inspector.wrapInward}}: grosimea merge atunci în interiorul peretelui. Fă din formă o gaură, centreaz-o și grupeaz-o cu cilindrul.
 
+Forma trebuie să facă exact o tură, ca un inel sau o bandă? Activează {{ui:inspector.wrapFullCircle}}: layerling ia atunci diametrul din lungimea formei, iar cele două capete se unesc într-un inel închis. Un diametru introdus de mână ar lăsa acolo o fantă subțire cât un fir de păr.
+
 O formă care este deja înfășurată este o plasă a lucrului înfășurat și nu mai poate fi înfășurată încă o dată: anulează înfășurarea sau înfășoară din nou originalul plat cu alt diametru.
 
 Rezultatul este o plasă, ca un model importat. Setările proprii ale formei dispar astfel, așa că stabilește mai întâi tot și înfășoară la urmă. Anularea așază forma din nou plat; pentru alt diametru, anulează mai întâi și înfășoară din nou. Nu se poate merge mai departe de o singură înfășurare completă în jurul cilindrului; layerling indică atunci cel mai mic diametru care se potrivește.
