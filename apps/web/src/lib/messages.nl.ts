@@ -7114,6 +7114,8 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "patties.motif.cross": "Kruis",
   "patties.motif.leaf": "Blad",
   "patties.motif.paw": "Poot",
+  "patties.motif.hexagon": "Zeshoek",
+  "patties.motif.star": "Ster",
   "patties.motif.custom": "Eigen figuur",
   "inspector.pattiesMotifLoad": "Eigen figuur laden (SVG, PNG, JPG)",
   "patties.motifHint": "De omtrek van een tekening of een afbeelding wordt de figuur. Gaten erin worden gevuld, zodat er niets uit een sjabloon valt.",

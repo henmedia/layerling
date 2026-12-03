@@ -290,7 +290,7 @@ Kortet {{ui:inspector.vasePrint}} fortæller hvad vasen kræver at printe: sin v
 - {{ui:prop.pattiesTilt}}: {{ui:patties.tiltHint}}
 - {{ui:prop.pattiesChamfer}}: {{ui:patties.chamferHint}}
 
-Med {{ui:patties.pattern.motif}} gentages én figur: et hjerte, en dråbe, en måne, et kors, et blad eller en pote – eller din egen. {{ui:inspector.pattiesMotifLoad}} henter den fra en tegning (SVG) eller et billede (PNG, JPG), hvis omrids tegnes op. Huller i figuren fyldes ud, så intet falder ud af en skabelon. {{ui:prop.pattiesAlternate}}: {{ui:patties.alternateHint}}
+Med {{ui:patties.pattern.motif}} gentages én figur: et hjerte, en dråbe, en måne, et kors, et blad, en pote, en sekskant eller en stjerne – eller din egen. {{ui:inspector.pattiesMotifLoad}} henter den fra en tegning (SVG) eller et billede (PNG, JPG), hvis omrids tegnes op. Huller i figuren fyldes ud, så intet falder ud af en skabelon. {{ui:prop.pattiesAlternate}}: {{ui:patties.alternateHint}}
 
 {{ui:patties.outline.polygon}} og {{ui:patties.outline.star}} under {{ui:prop.pattiesOutline}} giver pladen hjørner: en sekskant, en trekant, en stjerne. {{ui:prop.pattiesCorners}} eller {{ui:prop.pattiesPoints}} bestemmer, hvor mange der er, fra 3 til 12. Pladen begynder med lige lange sider; trækker du den til en anden størrelse, bliver den strakt.
 

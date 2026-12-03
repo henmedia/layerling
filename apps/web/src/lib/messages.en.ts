@@ -7114,6 +7114,8 @@ export const MESSAGES_EN = {
   "patties.motif.cross": "Cross",
   "patties.motif.leaf": "Leaf",
   "patties.motif.paw": "Paw",
+  "patties.motif.hexagon": "Hexagon",
+  "patties.motif.star": "Star",
   "patties.motif.custom": "Own figure",
   "inspector.pattiesMotifLoad": "Load own figure (SVG, PNG, JPG)",
   "patties.motifHint": "The outline of a drawing or a picture becomes the figure. Holes inside it are filled in, so nothing falls out of a stencil.",

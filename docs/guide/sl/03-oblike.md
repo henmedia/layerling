@@ -285,7 +285,7 @@ Kartica {{ui:inspector.vasePrint}} pove, kaj vaza potrebuje za tisk: težo v izb
 - {{ui:prop.pattiesTilt}}: {{ui:patties.tiltHint}}
 - {{ui:prop.pattiesChamfer}}: {{ui:patties.chamferHint}}
 
-Pri vzorcu {{ui:patties.pattern.motif}} se ponavlja en lik: srce, kaplja, luna, križ, list ali šapa – ali vaš lasten. {{ui:inspector.pattiesMotifLoad}} ga vzame iz risbe (SVG) ali slike (PNG, JPG), katere obris se preriše. Luknje v liku se zapolnijo, da iz šablone nič ne izpade. {{ui:prop.pattiesAlternate}}: {{ui:patties.alternateHint}}
+Pri vzorcu {{ui:patties.pattern.motif}} se ponavlja en lik: srce, kaplja, luna, križ, list, šapa, šestkotnik ali zvezda – ali vaš lasten. {{ui:inspector.pattiesMotifLoad}} ga vzame iz risbe (SVG) ali slike (PNG, JPG), katere obris se preriše. Luknje v liku se zapolnijo, da iz šablone nič ne izpade. {{ui:prop.pattiesAlternate}}: {{ui:patties.alternateHint}}
 
 {{ui:patties.outline.polygon}} in {{ui:patties.outline.star}} pod {{ui:prop.pattiesOutline}} dasta plošči oglišča: šestkotnik, trikotnik, zvezdo. {{ui:prop.pattiesCorners}} ali {{ui:prop.pattiesPoints}} določi, koliko jih je, od 3 do 12. Plošča se začne z enakimi stranicami; če jo povlečeš na drugo velikost, se raztegne.
 

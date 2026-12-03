@@ -283,7 +283,7 @@ summary: Библиотека фигур, размеры числами и ма�
 - {{ui:prop.pattiesTilt}}: {{ui:patties.tiltHint}}
 - {{ui:prop.pattiesChamfer}}: {{ui:patties.chamferHint}}
 
-В узоре {{ui:patties.pattern.motif}} повторяется одна фигура: сердце, капля, луна, крест, лист или лапа — или своя. {{ui:inspector.pattiesMotifLoad}} берёт её из рисунка (SVG) или изображения (PNG, JPG), контур которого обводится. Отверстия в фигуре заполняются, чтобы из трафарета ничего не выпало. {{ui:prop.pattiesAlternate}}: {{ui:patties.alternateHint}}
+В узоре {{ui:patties.pattern.motif}} повторяется одна фигура: сердце, капля, луна, крест, лист, лапа, шестиугольник или звезда — или своя. {{ui:inspector.pattiesMotifLoad}} берёт её из рисунка (SVG) или изображения (PNG, JPG), контур которого обводится. Отверстия в фигуре заполняются, чтобы из трафарета ничего не выпало. {{ui:prop.pattiesAlternate}}: {{ui:patties.alternateHint}}
 
 {{ui:patties.outline.polygon}} и {{ui:patties.outline.star}} в поле {{ui:prop.pattiesOutline}} дают пластине углы: шестиугольник, треугольник, звезду. {{ui:prop.pattiesCorners}} или {{ui:prop.pattiesPoints}} задаёт их число, от 3 до 12. Пластина начинается с равными сторонами; если растянуть её до другого размера, она вытянется.
 

@@ -281,7 +281,7 @@ layerling 里的每个零件都从一个形状开始。用这些形状，你可�
 - {{ui:prop.pattiesTilt}}：{{ui:patties.tiltHint}}
 - {{ui:prop.pattiesChamfer}}：{{ui:patties.chamferHint}}
 
-选择 {{ui:patties.pattern.motif}} 时，会重复同一个图形：心形、水滴、月牙、十字、叶子或爪印，也可以用自己的图形。{{ui:inspector.pattiesMotifLoad}} 从图纸（SVG）或图片（PNG、JPG）中取出图形，并描出它的轮廓。图形内部的孔会被填实，这样镂空模板上不会有东西掉落。 {{ui:prop.pattiesAlternate}}: {{ui:patties.alternateHint}}
+选择 {{ui:patties.pattern.motif}} 时，会重复同一个图形：心形、水滴、月牙、十字、叶子、爪印、六边形或星形，也可以用自己的图形。{{ui:inspector.pattiesMotifLoad}} 从图纸（SVG）或图片（PNG、JPG）中取出图形，并描出它的轮廓。图形内部的孔会被填实，这样镂空模板上不会有东西掉落。 {{ui:prop.pattiesAlternate}}: {{ui:patties.alternateHint}}
 
 {{ui:prop.pattiesOutline}}下的{{ui:patties.outline.polygon}}和{{ui:patties.outline.star}}让板带有角：六边形、三角形、星形。{{ui:prop.pattiesCorners}}或{{ui:prop.pattiesPoints}}决定有多少个，从 3 到 12。板开始时各边相等；把它拉到别的尺寸，它就被拉伸。
 

@@ -7122,6 +7122,8 @@ export const MESSAGES_AR: Partial<Record<MessageKey, string>> = {
   "patties.motif.cross": "صليب",
   "patties.motif.leaf": "ورقة",
   "patties.motif.paw": "كفّ حيوان",
+  "patties.motif.hexagon": "سداسي",
+  "patties.motif.star": "نجمة",
   "patties.motif.custom": "شكل خاص",
   "inspector.pattiesMotifLoad": "تحميل شكل خاص (SVG، PNG، JPG)",
   "patties.motifHint": "يصير محيط رسم أو صورة هو الشكل. تُملأ الثقوب داخله حتى لا يسقط شيء من الاستنسل.",

@@ -7119,6 +7119,8 @@ export const MESSAGES_PL: Partial<Record<MessageKey, string>> = {
   "patties.motif.cross": "Krzyż",
   "patties.motif.leaf": "Liść",
   "patties.motif.paw": "Łapa",
+  "patties.motif.hexagon": "Sześciokąt",
+  "patties.motif.star": "Gwiazda",
   "patties.motif.custom": "Własna figura",
   "inspector.pattiesMotifLoad": "Wczytaj własną figurę (SVG, PNG, JPG)",
   "patties.motifHint": "Obrys rysunku lub obrazu staje się figurą. Otwory w nim są wypełniane, żeby nic nie wypadło z szablonu.",

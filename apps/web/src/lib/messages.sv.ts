@@ -7108,6 +7108,8 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "patties.motif.cross": "Kors",
   "patties.motif.leaf": "Löv",
   "patties.motif.paw": "Tass",
+  "patties.motif.hexagon": "Sexhörning",
+  "patties.motif.star": "Stjärna",
   "patties.motif.custom": "Egen figur",
   "inspector.pattiesMotifLoad": "Läs in egen figur (SVG, PNG, JPG)",
   "patties.motifHint": "Konturen av en ritning eller en bild blir figuren. Hål i den fylls igen, så att inget faller ur en schablon.",

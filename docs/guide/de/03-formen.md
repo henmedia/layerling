@@ -286,7 +286,7 @@ Die Karte {{ui:inspector.vasePrint}} sagt, was die Vase im Druck braucht: das Ge
 - {{ui:prop.pattiesTilt}}: {{ui:patties.tiltHint}}
 - {{ui:prop.pattiesChamfer}}: {{ui:patties.chamferHint}}
 
-Bei {{ui:patties.pattern.motif}} wird eine Figur wiederholt: Herz, Tropfen, Mond, Kreuz, Blatt oder Pfote – oder eine eigene. {{ui:inspector.pattiesMotifLoad}} holt sie aus einer Zeichnung (SVG) oder einem Bild (PNG, JPG), dessen Umriss nachgezeichnet wird. Löcher in der Figur werden gefüllt, damit aus einer Schablone nichts herausfällt. {{ui:prop.pattiesAlternate}}: {{ui:patties.alternateHint}}
+Bei {{ui:patties.pattern.motif}} wird eine Figur wiederholt: Herz, Tropfen, Mond, Kreuz, Blatt, Pfote, Sechseck oder Stern – oder eine eigene. {{ui:inspector.pattiesMotifLoad}} holt sie aus einer Zeichnung (SVG) oder einem Bild (PNG, JPG), dessen Umriss nachgezeichnet wird. Löcher in der Figur werden gefüllt, damit aus einer Schablone nichts herausfällt. {{ui:prop.pattiesAlternate}}: {{ui:patties.alternateHint}}
 
 {{ui:patties.outline.polygon}} und {{ui:patties.outline.star}} unter {{ui:prop.pattiesOutline}} geben der Platte Ecken: ein Sechseck, ein Dreieck, einen Stern. {{ui:prop.pattiesCorners}} oder {{ui:prop.pattiesPoints}} legt fest, wie viele es sind, von 3 bis 12. Die Platte beginnt mit lauter gleichen Seiten; ziehst du sie auf eine andere Größe, wird sie gestreckt.
 

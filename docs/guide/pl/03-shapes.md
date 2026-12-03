@@ -285,7 +285,7 @@ Karta {{ui:inspector.vasePrint}} mówi, czego wazon potrzebuje do druku: jego ma
 - {{ui:prop.pattiesTilt}}: {{ui:patties.tiltHint}}
 - {{ui:prop.pattiesChamfer}}: {{ui:patties.chamferHint}}
 
-We wzorze {{ui:patties.pattern.motif}} powtarzana jest jedna figura: serce, kropla, księżyc, krzyż, liść lub łapa – albo własna. {{ui:inspector.pattiesMotifLoad}} bierze ją z rysunku (SVG) lub obrazu (PNG, JPG), którego obrys jest odrysowywany. Otwory w figurze są wypełniane, żeby nic nie wypadło z szablonu. {{ui:prop.pattiesAlternate}}: {{ui:patties.alternateHint}}
+We wzorze {{ui:patties.pattern.motif}} powtarzana jest jedna figura: serce, kropla, księżyc, krzyż, liść, łapa, sześciokąt lub gwiazda – albo własna. {{ui:inspector.pattiesMotifLoad}} bierze ją z rysunku (SVG) lub obrazu (PNG, JPG), którego obrys jest odrysowywany. Otwory w figurze są wypełniane, żeby nic nie wypadło z szablonu. {{ui:prop.pattiesAlternate}}: {{ui:patties.alternateHint}}
 
 {{ui:patties.outline.polygon}} i {{ui:patties.outline.star}} w polu {{ui:prop.pattiesOutline}} dają płycie narożniki: sześciokąt, trójkąt, gwiazdę. {{ui:prop.pattiesCorners}} lub {{ui:prop.pattiesPoints}} ustala, ile ich jest, od 3 do 12. Płyta zaczyna z równymi bokami; rozciągnięta do innego rozmiaru wydłuża się.
 

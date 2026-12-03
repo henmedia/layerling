@@ -285,7 +285,7 @@ A {{ui:shape.patties}} egy lapos lap, amely mintát hordoz: sablon mázhoz vagy 
 - {{ui:prop.pattiesTilt}}: {{ui:patties.tiltHint}}
 - {{ui:prop.pattiesChamfer}}: {{ui:patties.chamferHint}}
 
-A {{ui:patties.pattern.motif}} mintánál egyetlen alakzat ismétlődik: szív, csepp, hold, kereszt, levél vagy mancs – vagy egy saját. A {{ui:inspector.pattiesMotifLoad}} gomb rajzból (SVG) vagy képből (PNG, JPG) veszi át, amelynek a körvonalát követi. Az alakzatban lévő lyukak kitöltődnek, hogy a sablonból semmi ne essen ki. {{ui:prop.pattiesAlternate}}: {{ui:patties.alternateHint}}
+A {{ui:patties.pattern.motif}} mintánál egyetlen alakzat ismétlődik: szív, csepp, hold, kereszt, levél, mancs, hatszög vagy csillag – vagy egy saját. A {{ui:inspector.pattiesMotifLoad}} gomb rajzból (SVG) vagy képből (PNG, JPG) veszi át, amelynek a körvonalát követi. Az alakzatban lévő lyukak kitöltődnek, hogy a sablonból semmi ne essen ki. {{ui:prop.pattiesAlternate}}: {{ui:patties.alternateHint}}
 
 A {{ui:patties.outline.polygon}} és a {{ui:patties.outline.star}} a {{ui:prop.pattiesOutline}} alatt sarkokat ad a lapnak: hatszög, háromszög, csillag. A {{ui:prop.pattiesCorners}} vagy a {{ui:prop.pattiesPoints}} adja meg, hány legyen, 3-tól 12-ig. A lap egyforma oldalakkal indul; ha más méretre húzod, megnyúlik.
 

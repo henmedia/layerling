@@ -7116,6 +7116,8 @@ export const MESSAGES_ES: Partial<Record<MessageKey, string>> = {
   "patties.motif.cross": "Cruz",
   "patties.motif.leaf": "Hoja",
   "patties.motif.paw": "Huella",
+  "patties.motif.hexagon": "Hexágono",
+  "patties.motif.star": "Estrella",
   "patties.motif.custom": "Figura propia",
   "inspector.pattiesMotifLoad": "Cargar figura propia (SVG, PNG, JPG)",
   "patties.motifHint": "El contorno de un dibujo o de una imagen se convierte en la figura. Sus huecos se rellenan para que nada se caiga de una plantilla.",

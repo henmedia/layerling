@@ -285,7 +285,7 @@ La tarjeta {{ui:inspector.vasePrint}} indica lo que necesita el jarrón para imp
 - {{ui:prop.pattiesTilt}}: {{ui:patties.tiltHint}}
 - {{ui:prop.pattiesChamfer}}: {{ui:patties.chamferHint}}
 
-Con {{ui:patties.pattern.motif}} se repite una sola figura: un corazón, una gota, una luna, una cruz, una hoja o una huella, o una propia. {{ui:inspector.pattiesMotifLoad}} la toma de un dibujo (SVG) o de una imagen (PNG, JPG) cuyo contorno se calca. Los huecos de la figura se rellenan para que nada se caiga de una plantilla. {{ui:prop.pattiesAlternate}}: {{ui:patties.alternateHint}}
+Con {{ui:patties.pattern.motif}} se repite una sola figura: un corazón, una gota, una luna, una cruz, una hoja, una huella, un hexágono o una estrella, o una propia. {{ui:inspector.pattiesMotifLoad}} la toma de un dibujo (SVG) o de una imagen (PNG, JPG) cuyo contorno se calca. Los huecos de la figura se rellenan para que nada se caiga de una plantilla. {{ui:prop.pattiesAlternate}}: {{ui:patties.alternateHint}}
 
 {{ui:patties.outline.polygon}} y {{ui:patties.outline.star}} en {{ui:prop.pattiesOutline}} dan esquinas a la placa: un hexágono, un triángulo, una estrella. {{ui:prop.pattiesCorners}} o {{ui:prop.pattiesPoints}} fija cuántas son, de 3 a 12. La placa empieza con todos los lados iguales; si la estiras a otro tamaño, se deforma con él.
 

@@ -7092,6 +7092,8 @@ export const MESSAGES_SL: Partial<Record<MessageKey, string>> = {
   "patties.motif.cross": "Križ",
   "patties.motif.leaf": "List",
   "patties.motif.paw": "Šapa",
+  "patties.motif.hexagon": "Šestkotnik",
+  "patties.motif.star": "Zvezda",
   "patties.motif.custom": "Lasten lik",
   "inspector.pattiesMotifLoad": "Naloži lasten lik (SVG, PNG, JPG)",
   "patties.motifHint": "Obris risbe ali slike postane lik. Luknje v njem se zapolnijo, da iz šablone nič ne izpade.",
