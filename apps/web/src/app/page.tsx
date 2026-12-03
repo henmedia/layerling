@@ -1153,7 +1153,7 @@ export default function Home() {
       if (result === "needsTap" && !retried) {
         const notice = t("notice.backupShareReady", { name: fileName });
         setDashboardNotice(notice);
-        setDashboardNoticeAction({ notice, label: t("status.backupShareNow"), run: () => void shareBackupFile(file).then((later) => { if (settle(later, true)) onSaved(); }) });
+        setDashboardNoticeAction({ notice, label: t("status.backupShareNow"), run: () => void oneBackupAtATime(async () => { if (settle(await shareBackupFile(file), true)) onSaved(); }) });
         return false;
       }
       const notice = t(result === "cancelled" ? "notice.backupShareCancelled" : "notice.backupShareFailed");
@@ -1165,7 +1165,7 @@ export default function Home() {
       return false;
     };
     return settle(await shareBackupFile(file));
-  }, []);
+  }, [oneBackupAtATime]);
   // A backup that holds the settings of the browser it came from asks, before it is restored, whether they come along
   // (Discussion #1678). The answer: true or false for the tick box, null for Cancel.
   const [backupSettingsAsk, setBackupSettingsAsk] = useState<{ fileName: string; take: boolean; resolve: (answer: boolean | null) => void } | null>(null);
@@ -2854,7 +2854,7 @@ export default function Home() {
     // take a while. Chrome and Edge show a save dialog that remembers its folder; elsewhere it is a download.
     let target = designs.length > 0 ? await pickBackupTarget(suggestedName, asDownload) : null;
     if (designs.length > 0 && !target) {
-      noticeNoBackupChosen(() => void backupProjects(scope, true));
+      noticeNoBackupChosen(() => void oneBackupAtATime(() => backupProjects(scope, true)));
       return;
     }
     const shapeEntries = scope ? [] : await customShapesBackupEntries().catch(() => []);
@@ -2866,7 +2866,7 @@ export default function Home() {
     // Only custom shapes: asked once they are read, which is quick.
     target ??= await pickBackupTarget(suggestedName, asDownload);
     if (!target) {
-      noticeNoBackupChosen(() => void backupProjects(scope, true));
+      noticeNoBackupChosen(() => void oneBackupAtATime(() => backupProjects(scope, true)));
       return;
     }
     try {
@@ -2931,7 +2931,7 @@ export default function Home() {
       writeBackupProgress(null);
       setDashboardNotice(t("notice.backupFailed", { reason: error instanceof Error ? localizedError(error.message) : String(error) }));
     }
-  }, [designFolders, localDesigns, noticeNoBackupChosen, handOverBackup]);
+  }, [designFolders, localDesigns, noticeNoBackupChosen, handOverBackup, oneBackupAtATime]);
   const backupAllProjects = useCallback(() => oneBackupAtATime(() => backupProjects(null)), [backupProjects, oneBackupAtATime]);
 
   // Every design of the server, in its folders, and its custom shapes, as the same kind of ZIP:
@@ -2940,7 +2940,7 @@ export default function Home() {
     // Asked before the designs are fetched, while the click still counts (see backupProjects).
     const target = await pickBackupTarget(backupFileName(new Date(), "layerling-server-backup"), asDownload);
     if (!target) {
-      noticeNoBackupChosen(() => void backupAllServerDesigns(true));
+      noticeNoBackupChosen(() => void oneBackupAtATime(() => backupAllServerDesigns(true)));
       return;
     }
     try {
@@ -2973,7 +2973,7 @@ export default function Home() {
       writeBackupProgress(null);
       setDashboardNotice(t("notice.backupFailed", { reason: error instanceof Error ? localizedError(error.message) : String(error) }));
     }
-  }, [noticeNoBackupChosen, handOverBackup]);
+  }, [noticeNoBackupChosen, handOverBackup, oneBackupAtATime]);
 
   // A backup brings every design back as a new design of this browser; the
   // editor stays closed, so the whole set lands on the start page at once.
