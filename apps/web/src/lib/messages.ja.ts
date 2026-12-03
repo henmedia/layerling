@@ -424,7 +424,7 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "installHint.firefoxWindows": "Firefox：アドレスバーの右にある「タブをタスクバーに追加します」のアイコン（プライベートウィンドウでは使えません）。",
   "installHint.firefox": "このFirefoxではアプリをインストールできません。それでもlayerlingはこのタブでオフラインでも起動します。",
   "welcome.moreLanguagesTitle": "あなたの言葉で",
-  "welcome.moreLanguagesBody": "このプログラムとガイドは、英語、ドイツ語、ほか22の言葉で使えます。言葉の一覧は、画面のいちばん右上と、スタートページの設定にあります。",
+  "welcome.moreLanguagesBody": "このプログラムとガイドは、英語、ドイツ語、ほか23の言葉で使えます。言葉の一覧は、画面のいちばん右上と、スタートページの設定にあります。",
   "welcome.moreOfflineTitle": "オフラインで動作",
   "welcome.moreOfflineBody": "最初の訪問の後は、インターネットがなくてもlayerlingは起動します。通常のプログラムのようにインストールでき、デザインはあなたのコンピューターに残ります。",
   "welcome.moreAiTitle": "AIと一緒に作る",

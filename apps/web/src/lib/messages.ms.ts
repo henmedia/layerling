@@ -389,7 +389,7 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "installHint.firefoxWindows": "Dalam Firefox: ikon “Tambah tab ke bar tugas” di sebelah kanan bar alamat (bukan dalam tetingkap peribadi).",
   "installHint.firefox": "Firefox tidak boleh memasang aplikasi di sini — layerling tetap boleh dimulakan tanpa internet dalam tab.",
   "welcome.moreLanguagesTitle": "Bahasa anda",
-  "welcome.moreLanguagesBody": "Program dan panduannya tersedia dalam bahasa Inggeris, Jerman dan 22 bahasa lain. Senarai bahasa berada di penjuru kanan atas dan dalam tetapan pada halaman mula.",
+  "welcome.moreLanguagesBody": "Program dan panduannya tersedia dalam bahasa Inggeris, Jerman dan 23 bahasa lain. Senarai bahasa berada di penjuru kanan atas dan dalam tetapan pada halaman mula.",
   "welcome.moreOfflineTitle": "Berfungsi tanpa internet",
   "welcome.moreOfflineBody": "Selepas lawatan pertama, layerling juga boleh dimulakan tanpa internet. Pasangnya seperti program biasa; reka bentuk anda kekal pada komputer.",
   "welcome.moreAiTitle": "Bina dengan AI",

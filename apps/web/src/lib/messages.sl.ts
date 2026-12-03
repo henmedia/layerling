@@ -402,7 +402,7 @@ export const MESSAGES_SL: Partial<Record<MessageKey, string>> = {
   "installHint.firefoxWindows": "V Firefoxu: ikona »Dodaj zavihek v opravilno vrstico« desno v naslovni vrstici (ne v zasebnem oknu).",
   "installHint.firefox": "Firefox tu ne more namestiti aplikacij – layerling se vseeno zažene brez povezave v zavihku.",
   "welcome.moreLanguagesTitle": "Tvoj jezik",
-  "welcome.moreLanguagesBody": "program in njegov priročnik govorita angleško, nemško in še 22 drugih jezikov; seznam jezikov je čisto zgoraj desno in v nastavitvah na začetni strani.",
+  "welcome.moreLanguagesBody": "program in njegov priročnik govorita angleško, nemško in še 23 drugih jezikov; seznam jezikov je čisto zgoraj desno in v nastavitvah na začetni strani.",
   "welcome.moreOfflineTitle": "Deluje brez povezave",
   "welcome.moreOfflineBody": "po prvem obisku se layerling zažene tudi brez interneta – namesti ga kot običajen program, tvoji projekti ostanejo v tvojem računalniku.",
   "welcome.moreAiTitle": "Gradnja z umetno inteligenco",

@@ -16,7 +16,7 @@
  * (Čeština, Dansk, Deutsch, Français, ...); then the others, by the name in their own script.
  * A new language goes in at its place, not at the end.
  */
-export const LANGUAGES = ["en", "ms", "cs", "da", "de", "es", "fr", "it", "hu", "nl", "pl", "pt-pt", "pt-br", "sl", "fi", "sv", "tr", "ru", "he", "ar", "ko", "ja", "zh-cn", "zh-tw"] as const;
+export const LANGUAGES = ["en", "ms", "cs", "da", "de", "es", "fr", "it", "hu", "nl", "nb", "pl", "pt-pt", "pt-br", "sl", "fi", "sv", "tr", "ru", "he", "ar", "ko", "ja", "zh-cn", "zh-tw"] as const;
 export type Language = (typeof LANGUAGES)[number];
 export const DEFAULT_LANGUAGE: Language = "en";
 
@@ -299,6 +299,47 @@ export const LANGUAGE_INFO: Readonly<Record<Language, LanguageInfo>> = {
       printAllLead: "Todos los capítulos seguidos, para imprimir o guardar como PDF: pulsa Ctrl+P y desactiva «Encabezados y pies de página» en las opciones de impresión. Para imprimir solo una parte, elige allí los números de página.",
       printContents: "Índice",
       printButton: "Imprimir",
+    },
+  },
+  // Norwegian Bokmål: the whole interface and the 18 chapters of the guide. Informal "du" like the German "du". Not marked
+  // complete on purpose, like Finnish: sentences added later show in English until the Norwegian ones follow, so a release never
+  // waits for them. The README stays English, so readme and quickstartAnchor point at the English one.
+  nb: {
+    name: "Norsk bokmål",
+    htmlLang: "nb",
+    numberLocale: "nb-NO",
+    quotes: ["«", "»"],
+    guideDir: "veiledning",
+    communityUrl: GITHUB_DISCUSSIONS,
+    readme: "README.md",
+    quickstartAnchor: "windows-quickstart",
+    legal: { imprint: "Utgiverinformasjon", privacy: "Personvern" },
+    // Norwegian keyboards label the keys in English; only the mouse actions get Norwegian names.
+    keyNames: { Click: "Klikk", RightClick: "Høyreklikk", MiddleClick: "Midtklikk", Drag: "Dra" },
+    asciiUmlauts: false,
+    complete: false,
+    guide: {
+      site: "layerling brukerveiledning",
+      home: "Brukerveiledning",
+      openEditor: "Åpne editoren",
+      backToEditor: "Tilbake til editoren",
+      editorElsewhere: "Editoren er allerede åpen i en annen fane - bare bytt til den.",
+      chapters: "Kapitler",
+      onThisPage: "På denne siden",
+      previous: "Forrige kapittel",
+      next: "Neste kapittel",
+      overviewLead: "Alt layerling kan gjøre, steg for steg. Bildene er tatt fra det kjørende programmet og fornyes med hver versjon.",
+      sourceNote: "Denne veiledningen vokser sammen med programmet. Mangler det noe eller er noe feil, si fra i",
+      forum: "diskusjonene",
+      notTranslated: "Dette kapittelet er ikke oversatt til norsk ennå. Den engelske teksten følger.",
+      languageMenu: "Språk",
+      search: "Søk i veiledningen",
+      searchNothing: "Fant ingenting.",
+      printAll: "Hele veiledningen til utskrift",
+      printAllTitle: "Hele veiledningen på én side",
+      printAllLead: "Alle kapitlene etter hverandre, til utskrift eller lagring som PDF: trykk Ctrl+P og slå av «Topptekst og bunntekst» i utskriftsinnstillingene. Vil du skrive ut bare en del, velger du sidetallene der.",
+      printContents: "Innhold",
+      printButton: "Skriv ut",
     },
   },
   nl: {

@@ -113,3 +113,6 @@ apps/web/public/guide-ko/
 
 # Built Finnish user guide.
 apps/web/public/opas/
+
+# Built Norwegian user guide.
+apps/web/public/veiledning/

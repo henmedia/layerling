@@ -418,7 +418,7 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "installHint.firefoxWindows": "In Firefox: l’icona «Aggiungi scheda alla barra delle applicazioni» a destra nella barra degli indirizzi (non in una finestra anonima).",
   "installHint.firefox": "Qui Firefox non consente di installare app, ma layerling continua a funzionare offline in questa scheda.",
   "welcome.moreLanguagesTitle": "La tua lingua",
-  "welcome.moreLanguagesBody": "Il programma e la relativa guida sono disponibili in inglese, tedesco e altre 22 lingue. Puoi scegliere la lingua dal menu in alto a destra oppure dalle impostazioni nella schermata iniziale.",
+  "welcome.moreLanguagesBody": "Il programma e la relativa guida sono disponibili in inglese, tedesco e altre 23 lingue. Puoi scegliere la lingua dal menu in alto a destra oppure dalle impostazioni nella schermata iniziale.",
   "welcome.moreOfflineTitle": "Funziona anche offline",
   "welcome.moreOfflineBody": "Dopo la prima visita, layerling si avvia anche senza Internet. Installalo come un normale programma: i tuoi progetti rimangono sul computer.",
   "welcome.moreAiTitle": "Crea con l'intelligenza artificiale",

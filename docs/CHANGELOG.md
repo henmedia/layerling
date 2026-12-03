@@ -41,8 +41,9 @@ code still carries it - so a lower number further down is older, not newer.
 
 ### Languages
 
-- **Korean (한국어):** The whole interface (7,370 sentences), the 18 chapters of the user guide and a README of its own, in the polite form, with the Korean CAD words of Tinkercad and Fusion. It is not marked complete, like Japanese: sentences added later show in English until the Korean ones follow, so a release never waits for them. The language count on the start page and in the READMEs is now 22 more languages, with Finnish.
+- **Korean (한국어):** The whole interface (7,370 sentences), the 18 chapters of the user guide and a README of its own, in the polite form, with the Korean CAD words of Tinkercad and Fusion. It is not marked complete, like Japanese: sentences added later show in English until the Korean ones follow, so a release never waits for them. The language count on the start page and in the READMEs is now 23 more languages, with Finnish and Norwegian.
 - **Finnish (suomi):** The whole interface (7,370 sentences) and the 18 chapters of the user guide (they build under `opas`), in the informal "sinä" form; Finnish case endings cannot attach to a placeholder, so sentences with a name or a count are worded so the placeholder stands on its own. Not marked complete, like Korean. The README stays English.
+- **Norwegian Bokmål (norsk bokmål):** The whole interface (7,370 sentences) and the 18 chapters of the user guide (they build under `veiledning`), in the informal "du" form with the Norwegian CAD words of Tinkercad and Fusion. Not marked complete, like Finnish. The README stays English.
 - **Japanese completed:** The last 177 sentences of the interface and the 18 chapters of the user guide are there (the guide builds under `guide-ja`), in the same voice for children in upper primary school and their teachers. `README.ja.md` links the Japanese guide and takes its video list from the Japanese chapter.
 
 ### Offset
