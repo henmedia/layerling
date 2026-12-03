@@ -104,3 +104,39 @@ describe("the lid's panel with screws in the corners (Discussion #1938)", () => 
     }
   });
 });
+
+describe("the lid's panel with magnets or screws in two corners only (Discussion #2329)", () => {
+  it("offers the two corners once magnets or screws are on, named for the hinge when there is one", () => {
+    const none = mount();
+    expect(checkbox(none.panel, "Only the two front corners")).toBeNull();
+    act(() => root?.unmount());
+    const magnets = mount({ magnets: true, thickness: 2.8 });
+    const front = checkbox(magnets.panel, "Only the two front corners")!;
+    expect(front.checked).toBe(false);
+    act(() => front.click());
+    expect(magnets.changes.at(-1)).toEqual({ twoCorners: true });
+    act(() => root?.unmount());
+    const hinged = mount({ magnets: true, thickness: 2.8, hinge: true, twoCorners: true });
+    expect(checkbox(hinged.panel, "Only the two corners opposite the hinge")!.checked).toBe(true);
+    expect(texts(hinged.panel)).toContain("only into the two corners on the side the lid opens at");
+  });
+
+  it("keeps a hinge outside with two screws, and switches it off when the screws go back to four corners", () => {
+    const two = mount({ cornerScrews: true, twoCorners: true });
+    act(() => checkbox(two.panel, "Hinge")!.click());
+    expect(two.changes.at(-1)).toEqual({ hinge: true });
+    act(() => root?.unmount());
+    const four = mount({ cornerScrews: true });
+    act(() => checkbox(four.panel, "Hinge")!.click());
+    expect(four.changes.at(-1)).toEqual({ hinge: true, cornerScrews: false });
+    act(() => root?.unmount());
+    const hinged = mount({ cornerScrews: true, twoCorners: true, hinge: true });
+    expect(texts(hinged.panel)).toContain("The hinge holds the back, the two screws the side the lid opens at.");
+    act(() => checkbox(hinged.panel, "Only the two corners opposite the hinge")!.click());
+    expect(hinged.changes.at(-1)).toEqual({ twoCorners: false, hinge: false });
+    act(() => root?.unmount());
+    const withMagnets = mount({ magnets: true, hinge: true, thickness: 2.8, twoCorners: true });
+    act(() => checkbox(withMagnets.panel, "Screws in the corners")!.click());
+    expect(withMagnets.changes.at(-1)).toEqual({ cornerScrews: true, magnets: false });
+  });
+});

@@ -192,11 +192,16 @@ export function LidPanel({
   const [raised, setRaised] = useState(false);
   // Screws in the corners (Discussion #1938) go the same way: a countersunk head needs its cone and some hole below it.
   // They sit where the magnets would and hold the lid down all round, so switching them on switches magnets and a hinge
-  // off, and either of those switches the screws off.
+  // off, and either of those switches the screws off. Only in the two corners opposite the hinge (Discussion #2329), they
+  // go with a hinge outside the back wall: then a hinge switched on is made that one, and screws stay with it.
   const withMagnet = (given: Partial<LidOptions>) => {
+    const wanted = { ...settings, ...given };
+    const screwsWithHinge = wanted.twoCorners && wanted.hingeStyle === "outside";
     const patch: Partial<LidOptions> = given.cornerScrews
-      ? { ...given, ...(settings.magnets ? { magnets: false } : {}), ...(settings.hinge ? { hinge: false } : {}) }
-      : (given.magnets || given.hinge) && settings.cornerScrews ? { ...given, cornerScrews: false } : given;
+      ? { ...given, ...(settings.magnets ? { magnets: false } : {}), ...(settings.hinge && !screwsWithHinge ? { hinge: false } : {}) }
+      : given.magnets && settings.cornerScrews ? { ...given, cornerScrews: false }
+        : given.hinge && settings.cornerScrews ? (screwsWithHinge ? given : { ...given, cornerScrews: false })
+          : given.twoCorners === false && settings.cornerScrews && settings.hinge ? { ...given, hinge: false } : given;
     const next = { ...settings, ...patch };
     const thickness = next.cornerScrews ? lidThicknessForCornerScrews(next) : lidThicknessForMagnets(next);
     const raise = (next.magnets || next.cornerScrews) && settings.thickness < thickness;
@@ -741,6 +746,15 @@ export function LidPanel({
           </div>
         </div>
         <span className="shell-openings-summary">{t("lid.cornerScrewsHint", { hole: millimetres(cornerScrewPlan(settings).hole), depth: millimetres(cornerScrewPlan(settings).depth) })}</span>
+      </>) : null}
+
+      {/* Only the two corners on the side the lid opens at (Discussion #2329): opposite the hinge, or the front. */}
+      {(settings.magnets || cornerScrews) && magnetsFit ? (<>
+        <label className="edge-modifier-field offset-copy">
+          <input type="checkbox" checked={settings.twoCorners} disabled={busy} onChange={(event) => withMagnet({ twoCorners: event.target.checked })} />
+          <span>{t(settings.hinge && hingeFits ? "lid.twoCornersHinge" : "lid.twoCorners")}</span>
+        </label>
+        {settings.twoCorners ? <span className="shell-openings-summary">{t(cornerScrews && settings.hinge && hingeFits ? "lid.twoCornersScrewsHint" : "lid.twoCornersHint")}</span> : null}
       </>) : null}
 
       <label className="edge-modifier-field offset-copy">
