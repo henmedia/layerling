@@ -51,6 +51,9 @@ import type { WorkplaneShape } from "@/types/layerling";
  * With screws in the corners (Discussion #1938), the lid is screwed down instead: the same four places and posts, each
  * with a hole from the rim down for a heat-set insert or for a screw driven straight into the plastic, and a hole through
  * the lid's plate above it, countersunk for the screw's head or plain (see `cornerScrewPlan`).
+ * With `twoCorners` (Discussion #2329), the magnets or screws go only into the two corners on the side the lid opens at:
+ * opposite the hinge, or the front without one. Screws there go with a hinge outside the back wall, which holds the lid's
+ * other side.
  * With click bumps (#1234), small round bumps on the lip's outer face (a cap: its rim's inner face) snap into dimples cut
  * into the body's wall at the same places; how far they reach into it is a setting (#1220): less for a small box or a
  * stiff lip, more for a firmer click. A handle (#1230) is a pull tab on the plate's front edge, or a finger notch in
@@ -165,6 +168,8 @@ export type LidOptions = {
   cornerScrewSize: LidCornerScrewSize;
   cornerScrewFastener: LidCornerScrewFastener;
   cornerScrewHead: LidCornerScrewHead;
+  /** Magnets or screws only in the two corners on the side the lid opens at (Discussion #2329). */
+  twoCorners: boolean;
   hinge: boolean;
   hingePin: number;
   hingeGap: number;
@@ -296,7 +301,7 @@ export const MAX_LID_LATCH_LABEL = 12;
 export const LID_TYPES: readonly LidType[] = ["plug", "cap", "both", "flat", "screw", "screwIn", "bayonet", "slide"];
 export const LID_DEFAULTS: LidOptions = {
   type: "plug", thickness: 2, gap: 0.2, depth: 4, wall: 1.6, magnets: false, magnetDiameter: 6, magnetHeight: 2, magnetGap: 0.1,
-  cornerScrews: false, cornerScrewSize: "M3", cornerScrewFastener: "insert", cornerScrewHead: "countersunk",
+  cornerScrews: false, cornerScrewSize: "M3", cornerScrewFastener: "insert", cornerScrewHead: "countersunk", twoCorners: false,
   hinge: false, hingePin: 1.75, hingeGap: 0.3, hingePinPlay: 0.2, hingeKnuckles: 0, hingePrintPin: false, hingeSide: "back", hingeTeardrop: true, hingeStyle: "outside", hingeEndPlugs: false, hingeWallFill: false,
   clickBumps: false, clickBumpHeight: 0.4, handle: "none", threadPitch: 3, threadTurns: 2, threadOffset: 0, threadStandard: "own", flushBase: false,
   bayonetLugs: 3, bayonetDepth: 8, bayonetAxialGap: 0.3, bayonetDetent: 0.3, bayonetTurn: 0, tether: false,
@@ -360,6 +365,11 @@ const PIVOT_MIN_WALL = 0.8;
 /** How far a flush hinge's filling of its wall reaches into the wall round it, in mm. */
 const WALL_FILL_OVERLAP = 0.05;
 const HINGE_SIDE_TURN: Record<LidHingeSide, number> = { back: 0, right: 90, front: 180, left: -90 };
+/**
+ * Seen from above in the frame where z is up, the way to the side opposite a hinge on each side: the back is +y and the
+ * right +x. Without a hinge the lid opens at the front, opposite the back.
+ */
+const OPEN_SIDE_DIRECTION: Record<LidHingeSide, Point> = { back: [0, -1], right: [-1, 0], front: [0, 1], left: [1, 0] };
 export const MIN_HINGE_PIN = 1;
 export const MAX_HINGE_PIN = 8;
 export const MIN_HINGE_GAP = 0.1;
@@ -914,6 +924,7 @@ export function normalizeLidOptions(value?: Partial<Record<keyof LidOptions, unk
   if ((LID_HINGE_STYLES as readonly string[]).includes(hingeStyle)) result.hingeStyle = hingeStyle as LidHingeStyle;
   if (value?.hingeEndPlugs === true || value?.hingeEndPlugs === "true") result.hingeEndPlugs = true;
   if (value?.hingeWallFill === true || value?.hingeWallFill === "true") result.hingeWallFill = true;
+  if (value?.twoCorners === true || value?.twoCorners === "true") result.twoCorners = true;
   if (value?.clickBumps === true || value?.clickBumps === "true") result.clickBumps = true;
   const clickBumpHeight = finiteNumber(value?.clickBumpHeight);
   if (clickBumpHeight !== null) result.clickBumpHeight = clamp(clickBumpHeight, MIN_CLICK_BUMP_HEIGHT, MAX_CLICK_BUMP_HEIGHT);
@@ -1860,8 +1871,10 @@ function snugTurn(points: readonly Point[]) {
  * smallest rectangle round it, and the magnet moves in from it at 45 degrees to that rectangle's sides, so in a box,
  * turned or not, it keeps the same distance to both sides and in a round pot it sits on a diagonal. Each comes with the
  * corner it was found from and the rectangle's turn. Null when four do not fit `apart` from one another.
+ * Given `towards`, a direction as seen from above, only the two corners farthest that way are kept (Discussion #2329):
+ * the two on the side the lid opens at, and only those two need to fit apart.
  */
-export function magnetPlaces(polygons: readonly (readonly Point[])[], reach: number, apart: number): { centre: Point; corner: Point; turn: number }[] | null {
+export function magnetPlaces(polygons: readonly (readonly Point[])[], reach: number, apart: number, towards?: Point): { centre: Point; corner: Point; turn: number }[] | null {
   const points = polygons.flat();
   if (points.length < 3) return null;
   // Worked out with the rectangle square to the axes, then turned back.
@@ -1877,7 +1890,14 @@ export function magnetPlaces(polygons: readonly (readonly Point[])[], reach: num
   const max: Point = [Math.max(...xs), Math.max(...ys)];
   const furthest = Math.hypot(max[0] - min[0], max[1] - min[1]) / 2;
   const places: { centre: Point; corner: Point; turn: number }[] = [];
-  for (const [cornerX, cornerY, signX, signY] of [[min[0], min[1], 1, 1], [max[0], min[1], -1, 1], [max[0], max[1], -1, -1], [min[0], max[1], 1, -1]] as const) {
+  const middle = back([(min[0] + max[0]) / 2, (min[1] + max[1]) / 2]);
+  const ahead = (point: Point) => (towards ? (point[0] - middle[0]) * towards[0] + (point[1] - middle[1]) * towards[1] : 0);
+  // The two corners kept, by how far the rectangle's corners lie that way, before a magnet is looked for in them.
+  const kept = towards
+    ? new Set(([[min[0], min[1]], [max[0], min[1]], [max[0], max[1]], [min[0], max[1]]] as Point[]).map((point, index) => ({ index, ahead: ahead(back(point)) })).sort((a, b) => b.ahead - a.ahead || a.index - b.index).slice(0, 2).map(({ index }) => index))
+    : null;
+  for (const [index, [cornerX, cornerY, signX, signY]] of ([[min[0], min[1], 1, 1], [max[0], min[1], -1, 1], [max[0], max[1], -1, -1], [min[0], max[1], 1, -1]] as const).entries()) {
+    if (kept && !kept.has(index)) continue;
     const corner = nearestOnOutline(squared, [cornerX, cornerY]).point;
     let found: Point | null = null;
     for (let step = 0; step * 0.05 <= furthest + reach; step += 1) {
@@ -3639,8 +3659,9 @@ function lidForStandingSolid(runtime: ManifoldToplevel, body: ManifoldSolid, giv
     if (!lidTakesMagnets(options) && lidTakesExtras(options) && (options.magnets || options.cornerScrews || options.hinge)) return { error: { code: "slideExtras" } };
     // Screws go where the magnets would: the corners hold one or the other.
     if (options.cornerScrews && options.magnets) return { error: { code: "cornerScrewsMagnets" } };
-    // Four screws hold the lid down all round: it does not swing open on a hinge.
-    if (options.cornerScrews && options.hinge) return { error: { code: "cornerScrewsHinge" } };
+    // Four screws hold the lid down all round: it does not swing open on a hinge. Two on the side it opens at do, with
+    // the hinge outside the back wall (Discussion #2329); a flush hinge or a pivot lid sits where their posts would be.
+    if (options.cornerScrews && options.hinge && (!options.twoCorners || options.hingeStyle !== "outside")) return { error: { code: "cornerScrewsHinge" } };
     // A tether keeps a cap that is turned off the body.
     if (options.tether && !lidTetherFits(options)) return { error: { code: "tetherType" } };
     // A flush base widens the body below a screw cap; a tether's ring needs the body there narrower than the cap.
@@ -3735,7 +3756,9 @@ function lidForStandingSolid(runtime: ManifoldToplevel, body: ManifoldSolid, giv
       if (height < pocketDepth + MAGNET_WALL) return { error: { code: noRoom } };
       const reach = screws ? Math.max(pocketRadius + screws.wall, screws.head / 2 + CORNER_SCREW_HEAD_EDGE) : pocketRadius + MAGNET_WALL;
       const polygons = outline.toPolygons() as Point[][];
-      const places = magnetPlaces(polygons, reach, screws ? 2 * reach : 2 * pocketRadius + MAGNET_WALL);
+      // Only the two corners on the side the lid opens at, with `twoCorners`: away from the hinge, or at the front.
+      const towards = options.twoCorners ? (options.hinge ? OPEN_SIDE_DIRECTION[options.hingeSide] : OPEN_SIDE_DIRECTION.back) : undefined;
+      const places = magnetPlaces(polygons, reach, screws ? 2 * reach : 2 * pocketRadius + MAGNET_WALL, towards);
       if (!places) return { error: { code: noRoom } };
       magnetCentres = places.map(({ centre }) => centre);
       // Each post is the round wall of its pocket and the square from it to the corner, square to the box round the
@@ -5300,6 +5323,7 @@ export function lidPanelAsk(tool: LidOptions): LidOptions {
     ...tool,
     magnets: tool.magnets && lidTakesMagnets(tool),
     cornerScrews: tool.cornerScrews && lidTakesMagnets(tool),
+    twoCorners: tool.twoCorners && (tool.magnets || tool.cornerScrews) && lidTakesMagnets(tool),
     hinge: tool.hinge && LID_HINGE_TYPES.includes(tool.type),
     hingeEndPlugs: tool.hingeEndPlugs && tool.hingeStyle === "flush",
     hingeWallFill: tool.hingeWallFill && tool.hingeStyle === "flush",

@@ -18854,6 +18854,7 @@ export function LayerlingEditor({
           cornerScrewSize: params.cornerScrewSize,
           cornerScrewFastener: params.cornerScrewFastener,
           cornerScrewHead: params.cornerScrewHead,
+          twoCorners: params.twoCorners,
           hinge: params.hinge,
           hingePin: params.hingePin,
           hingeGap: params.hingeGap,
