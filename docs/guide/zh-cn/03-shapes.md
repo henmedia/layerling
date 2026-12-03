@@ -279,6 +279,7 @@ layerling 里的每个零件都从一个形状开始。用这些形状，你可�
 - {{ui:prop.pattiesLayout}}：{{ui:patties.layout.straight}} 或 {{ui:patties.layout.polar}}。成环排列时，每个图形保持自己的形状并随所在的环变大，连筋在边缘和在中心一样宽。
 - {{ui:patties.pattern.pegboard}}：{{ui:patties.pegboardHint}}
 - {{ui:prop.pattiesTilt}}：{{ui:patties.tiltHint}}
+- {{ui:prop.pattiesShakeMove}}、{{ui:prop.pattiesShakeTurn}}、{{ui:prop.pattiesShakeSize}}：{{ui:patties.shakeHint}}换一个{{ui:prop.pattiesSeed}}就会重新打乱；洞洞板保持其尺寸，以便挂钩能装上。
 - {{ui:prop.pattiesChamfer}}：{{ui:patties.chamferHint}}
 
 选择 {{ui:patties.pattern.motif}} 时，会重复同一个图形：心形、水滴、月牙、十字、叶子或爪印，也可以用自己的图形。{{ui:inspector.pattiesMotifLoad}} 从图纸（SVG）或图片（PNG、JPG）中取出图形，并描出它的轮廓。图形内部的孔会被填实，这样镂空模板上不会有东西掉落。 {{ui:prop.pattiesAlternate}}: {{ui:patties.alternateHint}}

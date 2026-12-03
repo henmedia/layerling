@@ -279,6 +279,7 @@ La scheda {{ui:inspector.vasePrint}} dice cosa serve per stampare il vaso: il su
 - {{ui:prop.pattiesLayout}}: {{ui:patties.layout.straight}} o {{ui:patties.layout.polar}}. Ad anelli ogni figura mantiene la sua forma e cresce con il suo anello, e i ponticelli sono larghi al bordo quanto al centro.
 - {{ui:patties.pattern.pegboard}}: {{ui:patties.pegboardHint}}
 - {{ui:prop.pattiesTilt}}: {{ui:patties.tiltHint}}
+- {{ui:prop.pattiesShakeMove}}, {{ui:prop.pattiesShakeTurn}}, {{ui:prop.pattiesShakeSize}}: {{ui:patties.shakeHint}} Un'altra {{ui:prop.pattiesSeed}} le scompiglia di nuovo; il pannello forato mantiene le sue misure, così i ganci si adattano.
 - {{ui:prop.pattiesChamfer}}: {{ui:patties.chamferHint}}
 
 Con {{ui:patties.pattern.motif}} viene ripetuta una sola figura: un cuore, una goccia, una luna, una croce, una foglia o una zampa, oppure una propria. {{ui:inspector.pattiesMotifLoad}} la prende da un disegno (SVG) o da un'immagine (PNG, JPG) di cui viene ricalcato il contorno. I fori nella figura vengono riempiti, così da uno stencil non cade nulla. {{ui:prop.pattiesAlternate}}: {{ui:patties.alternateHint}}

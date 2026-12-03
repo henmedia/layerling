@@ -283,6 +283,7 @@ La carte {{ui:inspector.vasePrint}} indique ce que l'impression du vase demande 
 - {{ui:prop.pattiesLayout}} : {{ui:patties.layout.straight}} ou {{ui:patties.layout.polar}}. En anneaux, chaque figure garde sa forme et grandit avec son anneau, et les barres sont aussi larges au bord qu'au centre.
 - {{ui:patties.pattern.pegboard}}: {{ui:patties.pegboardHint}}
 - {{ui:prop.pattiesTilt}}: {{ui:patties.tiltHint}}
+- {{ui:prop.pattiesShakeMove}}, {{ui:prop.pattiesShakeTurn}}, {{ui:prop.pattiesShakeSize}}: {{ui:patties.shakeHint}} Un autre {{ui:prop.pattiesSeed}} les secoue à nouveau ; le panneau perforé garde ses mesures, pour que ses crochets s'y adaptent.
 - {{ui:prop.pattiesChamfer}}: {{ui:patties.chamferHint}}
 
 Avec {{ui:patties.pattern.motif}}, une seule figure est répétée : un cœur, une goutte, une lune, une croix, une feuille ou une patte – ou la vôtre. {{ui:inspector.pattiesMotifLoad}} la prend dans un dessin (SVG) ou une image (PNG, JPG) dont le contour est retracé. Les trous de la figure sont comblés, pour que rien ne tombe d'un pochoir. {{ui:prop.pattiesAlternate}}: {{ui:patties.alternateHint}}

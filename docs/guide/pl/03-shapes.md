@@ -283,6 +283,7 @@ Karta {{ui:inspector.vasePrint}} mówi, czego wazon potrzebuje do druku: jego ma
 - {{ui:prop.pattiesLayout}}: {{ui:patties.layout.straight}} lub {{ui:patties.layout.polar}}. W pierścieniach każda figura zachowuje kształt i rośnie ze swoim pierścieniem, a mostki są przy brzegu tak samo szerokie jak w środku.
 - {{ui:patties.pattern.pegboard}}: {{ui:patties.pegboardHint}}
 - {{ui:prop.pattiesTilt}}: {{ui:patties.tiltHint}}
+- {{ui:prop.pattiesShakeMove}}, {{ui:prop.pattiesShakeTurn}}, {{ui:prop.pattiesShakeSize}}: {{ui:patties.shakeHint}} Inny {{ui:prop.pattiesSeed}} rozrzuca je od nowa; tablica perforowana zachowuje swoje wymiary, żeby pasowały do niej haczyki.
 - {{ui:prop.pattiesChamfer}}: {{ui:patties.chamferHint}}
 
 We wzorze {{ui:patties.pattern.motif}} powtarzana jest jedna figura: serce, kropla, księżyc, krzyż, liść lub łapa – albo własna. {{ui:inspector.pattiesMotifLoad}} bierze ją z rysunku (SVG) lub obrazu (PNG, JPG), którego obrys jest odrysowywany. Otwory w figurze są wypełniane, żeby nic nie wypadło z szablonu. {{ui:prop.pattiesAlternate}}: {{ui:patties.alternateHint}}

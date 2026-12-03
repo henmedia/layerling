@@ -288,6 +288,7 @@ Kortet {{ui:inspector.vasePrint}} fortæller hvad vasen kræver at printe: sin v
 - {{ui:prop.pattiesLayout}}: {{ui:patties.layout.straight}} eller {{ui:patties.layout.polar}}. I ringe beholder hver figur sin form og vokser med sin ring, og broerne er lige så brede ved kanten som i midten.
 - {{ui:patties.pattern.pegboard}}: {{ui:patties.pegboardHint}}
 - {{ui:prop.pattiesTilt}}: {{ui:patties.tiltHint}}
+- {{ui:prop.pattiesShakeMove}}, {{ui:prop.pattiesShakeTurn}}, {{ui:prop.pattiesShakeSize}}: {{ui:patties.shakeHint}} En anden {{ui:prop.pattiesSeed}} ryster dem på ny; hulpladen beholder sine mål, så dens kroge passer.
 - {{ui:prop.pattiesChamfer}}: {{ui:patties.chamferHint}}
 
 Med {{ui:patties.pattern.motif}} gentages én figur: et hjerte, en dråbe, en måne, et kors, et blad eller en pote – eller din egen. {{ui:inspector.pattiesMotifLoad}} henter den fra en tegning (SVG) eller et billede (PNG, JPG), hvis omrids tegnes op. Huller i figuren fyldes ud, så intet falder ud af en skabelon. {{ui:prop.pattiesAlternate}}: {{ui:patties.alternateHint}}

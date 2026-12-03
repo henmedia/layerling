@@ -283,6 +283,7 @@ La tarjeta {{ui:inspector.vasePrint}} indica lo que necesita el jarrón para imp
 - {{ui:prop.pattiesLayout}}: {{ui:patties.layout.straight}} o {{ui:patties.layout.polar}}. En anillos, cada figura conserva su forma y crece con su anillo, y los puentes son tan anchos en el borde como en el centro.
 - {{ui:patties.pattern.pegboard}}: {{ui:patties.pegboardHint}}
 - {{ui:prop.pattiesTilt}}: {{ui:patties.tiltHint}}
+- {{ui:prop.pattiesShakeMove}}, {{ui:prop.pattiesShakeTurn}}, {{ui:prop.pattiesShakeSize}}: {{ui:patties.shakeHint}} Otro valor en {{ui:prop.pattiesSeed}} las desordena de nuevo; el panel perforado guarda sus medidas para que encajen sus ganchos.
 - {{ui:prop.pattiesChamfer}}: {{ui:patties.chamferHint}}
 
 Con {{ui:patties.pattern.motif}} se repite una sola figura: un corazón, una gota, una luna, una cruz, una hoja o una huella, o una propia. {{ui:inspector.pattiesMotifLoad}} la toma de un dibujo (SVG) o de una imagen (PNG, JPG) cuyo contorno se calca. Los huecos de la figura se rellenan para que nada se caiga de una plantilla. {{ui:prop.pattiesAlternate}}: {{ui:patties.alternateHint}}

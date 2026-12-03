@@ -283,6 +283,7 @@ Kartica {{ui:inspector.vasePrint}} pove, kaj vaza potrebuje za tisk: težo v izb
 - {{ui:prop.pattiesLayout}}: {{ui:patties.layout.straight}} ali {{ui:patties.layout.polar}}. V obročih vsak lik ohrani obliko in raste s svojim obročem, mostički pa so ob robu enako široki kot v sredini.
 - {{ui:patties.pattern.pegboard}}: {{ui:patties.pegboardHint}}
 - {{ui:prop.pattiesTilt}}: {{ui:patties.tiltHint}}
+- {{ui:prop.pattiesShakeMove}}, {{ui:prop.pattiesShakeTurn}}, {{ui:prop.pattiesShakeSize}}: {{ui:patties.shakeHint}} Druga {{ui:prop.pattiesSeed}} jih premeša na novo; perforirana plošča ohrani svoje mere, da se kavlji prilegajo.
 - {{ui:prop.pattiesChamfer}}: {{ui:patties.chamferHint}}
 
 Pri vzorcu {{ui:patties.pattern.motif}} se ponavlja en lik: srce, kaplja, luna, križ, list ali šapa – ali vaš lasten. {{ui:inspector.pattiesMotifLoad}} ga vzame iz risbe (SVG) ali slike (PNG, JPG), katere obris se preriše. Luknje v liku se zapolnijo, da iz šablone nič ne izpade. {{ui:prop.pattiesAlternate}}: {{ui:patties.alternateHint}}

@@ -279,6 +279,7 @@ Karta {{ui:inspector.vasePrint}} říká, co váza potřebuje k tisku: hmotnost 
 - {{ui:prop.pattiesLayout}}: {{ui:patties.layout.straight}} nebo {{ui:patties.layout.polar}}. V kruzích si každý tvar drží svou podobu a roste se svým kruhem a můstky jsou u okraje stejně široké jako uprostřed.
 - {{ui:patties.pattern.pegboard}}: {{ui:patties.pegboardHint}}
 - {{ui:prop.pattiesTilt}}: {{ui:patties.tiltHint}}
+- {{ui:prop.pattiesShakeMove}}, {{ui:prop.pattiesShakeTurn}}, {{ui:prop.pattiesShakeSize}}: {{ui:patties.shakeHint}} Jiné {{ui:prop.pattiesSeed}} je rozhází znovu; děrovaná deska si drží své míry, aby pasovaly její háčky.
 - {{ui:prop.pattiesChamfer}}: {{ui:patties.chamferHint}}
 
 U vzoru {{ui:patties.pattern.motif}} se opakuje jeden tvar: srdce, kapka, měsíc, kříž, list nebo tlapka – nebo váš vlastní. {{ui:inspector.pattiesMotifLoad}} jej vezme z kresby (SVG) nebo z obrázku (PNG, JPG), jehož obrys se obkreslí. Otvory ve tvaru se vyplní, aby ze šablony nic nevypadlo. {{ui:prop.pattiesAlternate}}: {{ui:patties.alternateHint}}

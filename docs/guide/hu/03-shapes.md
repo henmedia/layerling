@@ -283,6 +283,7 @@ A {{ui:shape.patties}} egy lapos lap, amely mintát hordoz: sablon mázhoz vagy 
 - {{ui:prop.pattiesLayout}}: {{ui:patties.layout.straight}} vagy {{ui:patties.layout.polar}}. Gyűrűkben minden alakzat megtartja a formáját, és a gyűrűjével együtt nő, a hidak pedig a szélen ugyanolyan szélesek, mint középen.
 - {{ui:patties.pattern.pegboard}}: {{ui:patties.pegboardHint}}
 - {{ui:prop.pattiesTilt}}: {{ui:patties.tiltHint}}
+- {{ui:prop.pattiesShakeMove}}, {{ui:prop.pattiesShakeTurn}}, {{ui:prop.pattiesShakeSize}}: {{ui:patties.shakeHint}} Más {{ui:prop.pattiesSeed}} újra összerázza őket; a lyukfal megtartja a méreteit, hogy a kampói illeszkedjenek.
 - {{ui:prop.pattiesChamfer}}: {{ui:patties.chamferHint}}
 
 A {{ui:patties.pattern.motif}} mintánál egyetlen alakzat ismétlődik: szív, csepp, hold, kereszt, levél vagy mancs – vagy egy saját. A {{ui:inspector.pattiesMotifLoad}} gomb rajzból (SVG) vagy képből (PNG, JPG) veszi át, amelynek a körvonalát követi. Az alakzatban lévő lyukak kitöltődnek, hogy a sablonból semmi ne essen ki. {{ui:prop.pattiesAlternate}}: {{ui:patties.alternateHint}}
