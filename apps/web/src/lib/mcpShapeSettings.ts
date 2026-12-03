@@ -50,6 +50,7 @@ export const MCP_SHAPE_SETTING_KEYS = [
   "gridfinityCompartmentsX", "gridfinityCompartmentsZ", "gridfinityDividerThickness", "gridfinityDividerHeight", "gridfinityDividerPositionsX", "gridfinityDividerPositionsZ", "gridfinityCompartmentLabels", "gridfinityCompartmentSplits", "gridfinityOpenings", "gridfinityOpeningCorner", "gridfinityOpeningCornerSize", "gridfinityOutline",
   "knurlPattern", "knurlCount", "knurlDepth", "knurlAngle", "knurlChamfer",
   "dovetailNeckWidth", "dovetailClearance",
+  "skadisClearance",
   "loftBottomOutline", "loftTopOutline", "loftBottomWidth", "loftBottomDepth", "loftTopWidth", "loftTopDepth", "loftBottomCorner", "loftTopCorner", "loftBottomSides", "loftTopSides", "loftOffsetX", "loftOffsetZ", "loftWall", "loftTopWall", "loftTwist", "loftTiltX", "loftTiltZ", "loftSmooth", "loftSegments", "loftSections", "loftThrough", "slotEndRatio", "coveRadius", "coveLand", "torusTubeRatio",
   "screwHoleShaft", "screwHoleHeadDepth", "screwHoleAngle", "drillPointAngle", "cornerRelief", "screwHoleSlot", "screwHoleRecess", "screwHoleChamfer", "portProfile", "portClearance",
   "cornerFillet", "polygonFlat", "polygonRoof", "topBottomFillet", "bottomFillet", "roundedBoxQuality",

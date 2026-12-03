@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { MeshData } from "@/lib/editorMeshCore";
-import { removeLooseSplinters } from "@/lib/meshSplinters";
+import { removeLooseSplinters, type DrawnMesh } from "@/lib/meshSplinters";
 
 type Vec = [number, number, number];
 type Part = { vertices: Vec[]; faces: [number, number, number][] };
@@ -196,6 +196,95 @@ describe("small pieces a body was drawn with (Issue #1781)", () => {
       const body = join("inlay", [plate, dot(20), grain]);
       expect(removeLooseSplinters(body, [{ ...body, workedOut: true }]).removed).toBe(1);
       expect(removeLooseSplinters(body, [body]).removed).toBe(0);
+    });
+  });
+
+  /*
+   * A black outline plate sunk into a white base later in the list (Issue #2375): the base took the sheet under the
+   * strokes, and the strokes stood as islands of a few tenths of a cubic millimetre. The plate is one drawn piece, so
+   * no stroke was the largest part left of it; they keep their own top and walls, though, and stay.
+   */
+  describe("parts the cuts laid bare (Issue #2375)", () => {
+    const moved = (part: Part, dx: number, dy: number, dz: number, scaleZ = 1): Part => ({
+      vertices: part.vertices.map(([x, y, z]) => [x + dx, y + dy, z * scaleZ + dz] as Vec),
+      faces: part.faces,
+    });
+    // The black plate of a stained-glass picture, one drawn piece 1.35 mm thick. The colour inlays cut it down to its
+    // lines and a white base took all under 0.8 mm: what is left are slabs from 0.8 up to the plate's own top.
+    const plateDrawn = box([30, 0, 0], [50, 1.35, 20]);
+    const drawn: DrawnMesh = { ...join("outline", [plate, plateDrawn]), workedOut: true };
+    // A bit of line, 60 triangles and 0.15 mm3, its walls cut by the inlays and its top the plate's top.
+    const slab = (x: number, z: number) => moved(prism(16, 0.3, 0.55), x, 0.8, z);
+    /** A cone of 30 triangles, its base on the plate's top and its tip below: a grain with a face on the skin. */
+    const cone = (x: number, z: number): Part => {
+      const vertices: Vec[] = [];
+      for (let k = 0; k < 16; k += 1) vertices.push([x + 0.4 * Math.cos((k / 16) * 2 * Math.PI), 1.35, z + 0.4 * Math.sin((k / 16) * 2 * Math.PI)]);
+      vertices.push([x, 0.8, z]);
+      const faces: [number, number, number][] = [];
+      for (let k = 1; k < 15; k += 1) faces.push([0, k, k + 1]);
+      for (let k = 0; k < 16; k += 1) faces.push([k, 16, (k + 1) % 16]);
+      return { vertices, faces };
+    };
+
+    it("keeps the bits of line, and still takes out a grain inside the plate, a cone and a seam", () => {
+      const grain = moved(prism(16, 0.3, 0.55), 40, 0.3, 10);
+      // A seam between two inlays: 0.6 mm long, 0.03 mm across.
+      const seam = moved(prism(16, 0.3, 0.55), 40, 0.8, 4, 0.05);
+      const cut = join("outline", [plate, slab(35, 10), slab(45, 10), grain, cone(40, 15), seam]);
+      expect(removeLooseSplinters(cut).removed).toBe(5);
+      const result = removeLooseSplinters(cut, [drawn]);
+      expect(result.removed).toBe(3);
+      expect(result.mesh.faces.length).toBe(plate.faces.length + 2 * slab(0, 0).faces.length);
+    });
+
+    it("takes out a foil under the skin and a cut cone, though each has its top on the skin (Antigravity)", () => {
+      // What a later colour left of the plate's top, 0.02 mm thick; and a cone cut flat, 0.4 mm across on top, 0.32 below.
+      const foil = moved(prism(16, 0.5, 0.02), 40, 1.33, 10);
+      const frustum = (x: number, z: number): Part => {
+        const vertices: Vec[] = [];
+        for (const [y, r] of [[0.8, 0.32], [1.35, 0.4]] as const) {
+          for (let k = 0; k < 16; k += 1) vertices.push([x + r * Math.cos((k / 16) * 2 * Math.PI), y, z + r * Math.sin((k / 16) * 2 * Math.PI)]);
+        }
+        const faces: [number, number, number][] = [];
+        for (let k = 1; k < 15; k += 1) faces.push([0, k + 1, k], [16, 16 + k, 16 + k + 1]);
+        for (let k = 0; k < 16; k += 1) faces.push([k, (k + 1) % 16, 16 + ((k + 1) % 16)], [k, 16 + ((k + 1) % 16), 16 + k]);
+        return { vertices, faces };
+      };
+      const cut = join("outline", [plate, foil, frustum(35, 15), slab(45, 10)]);
+      expect(removeLooseSplinters(cut, [drawn]).removed).toBe(2);
+    });
+
+    it("does not take a face inside two joined bodies for skin that looks the other way (Antigravity)", () => {
+      // Two bodies of one colour joined: the lower one's top at 0.8 lies inside the upper one. A grain standing on it
+      // has its underside there, looking down, where the lower body's top looks up.
+      const joined: DrawnMesh = { ...join("joined", [plate, box([30, 0, 0], [50, 0.8, 20]), box([30, 0.79, 0], [50, 2, 20])]), workedOut: true };
+      const grain = moved(prism(16, 0.3, 0.4), 40, 0.8, 10);
+      expect(removeLooseSplinters(join("joined", [plate, grain]), [joined]).removed).toBe(1);
+    });
+
+    it("keeps a slab of just the least height wherever it stands, and on an open drawn body far from the origin (Antigravity)", () => {
+      // 0.1 mm high from 1.0 to 1.1, where the two ends subtracted come out a hair under 0.1.
+      const thinTop: DrawnMesh = { ...join("thin", [plate, box([30, 0, 0], [50, 1.1, 20])]), workedOut: true };
+      expect(removeLooseSplinters(join("thin", [plate, moved(prism(16, 0.3, 0.1), 40, 1.0, 10)]), [thinTop]).removed).toBe(0);
+      // A drawn block at x 300 to 320 without its wall at x 320: open, its volume read from the origin comes out
+      // negative, which must not turn its top inside out.
+      const block = box([300, 0, 0], [320, 1.35, 20]);
+      const open: Part = { vertices: block.vertices, faces: block.faces.filter((_face, index) => index !== 8 && index !== 9) };
+      const far: DrawnMesh = { ...join("far", [plate, open]), workedOut: true };
+      expect(removeLooseSplinters(join("far", [plate, moved(prism(16, 0.3, 0.55), 310, 0.8, 10)]), [far]).removed).toBe(0);
+    });
+
+    it("keeps a slab of the least height in the 32-bit corners the kernel gives back (Antigravity)", () => {
+      // From 5.0 to 5.1 in float32: the two ends, subtracted, come out about 1e-7 under 0.1.
+      const top: DrawnMesh = { ...join("high", [plate, box([30, 0, 0], [50, Math.fround(5.1), 20])]), workedOut: true };
+      const slab32 = moved(prism(16, 0.3, 0.1), 40, 5, 10);
+      const rounded: Part = { vertices: slab32.vertices.map((point) => point.map(Math.fround) as Vec), faces: slab32.faces };
+      expect(removeLooseSplinters(join("high", [plate, rounded]), [top]).removed).toBe(0);
+    });
+
+    it("does not keep a handful of triangles, though it is such a slab", () => {
+      const corner = box([30, 0.8, 0], [30.4, 1.35, 0.4]);
+      expect(removeLooseSplinters(join("outline", [plate, corner]), [drawn]).removed).toBe(1);
     });
   });
 

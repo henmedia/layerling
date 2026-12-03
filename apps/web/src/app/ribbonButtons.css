@@ -191,14 +191,6 @@ html[data-theme="dark"] .ribbon-buttons-tools .ribbon-buttons-star:not(.active) 
 .favorite-slot[data-group="arrange"] > .toolbar-icon { --group-color: var(--group-arrange); }
 .favorite-slot[data-group="manage"] > .toolbar-icon { --group-color: var(--group-manage); }
 
-.favorites-section .favorites-float-button {
-  opacity: 0.6;
-}
-
-.favorites-section .favorites-float-button:hover {
-  opacity: 1;
-}
-
 /* A shape among the favourites shows its picture from the library. */
 .favorite-shape-button > img {
   width: 70%;

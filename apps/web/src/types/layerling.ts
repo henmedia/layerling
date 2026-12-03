@@ -34,6 +34,7 @@ export type ShapeKind =
   | "hinge"
   | "knurl"
   | "dovetail"
+  | "skadis"
   | "counterbore"
   | "countersink"
   | "doubleCountersink"
@@ -474,6 +475,8 @@ export type ShapeCustomization = {
   dovetailNeckWidth?: number;
   /** Dovetail: gap in mm added on every side when the dovetail is a cut-out (its socket). */
   dovetailClearance?: number;
+  /** Skådis hook: room in mm per side between its tabs and the pegboard's slots; the board's thickness gets twice it. */
+  skadisClearance?: number;
   /**
    * A lid made by the Lid tool: the body it closes (its id; the group, where the lid's parts were grouped with the body),
    * the settings it was made with (lidTool.ts LidOptions), the loose parts lying beside it (a pin, clips, end plugs) and,
@@ -1576,6 +1579,8 @@ export type WorkplaneShape = {
   dovetailNeckWidth?: number;
   /** Dovetail: gap in mm added on every side when the dovetail is a cut-out (its socket). */
   dovetailClearance?: number;
+  /** Skådis hook: room in mm per side between its tabs and the pegboard's slots; the board's thickness gets twice it. */
+  skadisClearance?: number;
   /**
    * A lid made by the Lid tool: the body it closes (its id; the group, where the lid's parts were grouped with the body),
    * the settings it was made with (lidTool.ts LidOptions), the loose parts lying beside it (a pin, clips, end plugs) and,
@@ -1800,6 +1805,11 @@ export type WorkplaneShape = {
    */
   fan?: FanSettings;
   /**
+   * A folding handle (Discussion #1897): its mount and measures, so the properties panel can make it
+   * again. On the group that holds the handle, its lugs and pins, and for a recessed one its tray.
+   */
+  foldingHandle?: FoldingHandleSettings;
+  /**
    * Set on a body made by wrapping around a cylinder (#106): its box is
    * centred on the cylinder's axis, and aligning, snapping and centring use
    * that box rather than the arc the mesh actually covers.
@@ -1968,6 +1978,11 @@ export type WorkplaneShape = {
   hidden?: boolean;
   /** Drawn see-through in its own colour, like the usual "Transparent". Display only - a solid stays a solid. */
   transparent?: boolean;
+  /**
+   * A material look in the 3D view (Discussion #1529): matte, glossy, metal, brushed metal, wood or stone. Display only,
+   * like `transparent` - the body and every export stay as they are. Left out, the body is drawn as it always was.
+   */
+  finish?: import("@/lib/shapeFinish").ShapeFinish;
 };
 
 /**
@@ -2017,7 +2032,7 @@ export type SbcBoardType = "pi5" | "pi4" | "pi3bPlus" | "zero2w" | "bttPi12" | "
 
 export type PattiesPattern = "warp" | "dots" | "petals" | "scales" | "waves" | "cells" | "bricks" | "triangles" | "diamonds" | "weave" | "herringbone" | "rays" | "pegboard" | "motif";
 /** The figure the motif pattern repeats: one of the ready ones, or one's own, read from a drawing or a picture. */
-export type PattiesMotif = "heart" | "drop" | "moon" | "cross" | "leaf" | "paw" | "custom";
+export type PattiesMotif = "heart" | "drop" | "moon" | "cross" | "leaf" | "paw" | "hexagon" | "star" | "custom";
 export type PattiesOutline = "rectangle" | "round" | "polygon" | "star" | "fan";
 export type PattiesLayout = "straight" | "polar";
 export type PattiesMode = "stencil" | "raised" | "sunk" | "pieces";
@@ -2070,7 +2085,7 @@ export type PattiesSettings = {
    * tall a diamond is, how thick a herringbone bar is, how large the open middle of the rays is.
    */
   amount: number;
-  /** Cells: which of the endless random arrangements. */
+  /** Cells, and the shake of any pattern: which of the endless random arrangements. */
   seed: number;
   /** A solid border round the pattern in mm. */
   frame: number;
@@ -2104,6 +2119,16 @@ export type PattiesSettings = {
    */
   chamfer: number;
   /**
+   * Shake (Discussion #1975): every figure is moved, turned and resized by its own chance, so the pattern looks less
+   * regular. shakeMove is how far a figure may wander, 0 to 100 percent of half its own size; shakeTurn how far it
+   * may turn either way, 0 to 180 degrees; shakeSize how much it may shrink or grow, 0 to 100 (100: half to one and
+   * a half times its size). The seed picks the chances. A figure that would come closer than the bar to another or
+   * to the edge shakes less, or stays where it was. 0 for none; the pegboard keeps its measures.
+   */
+  shakeMove: number;
+  shakeTurn: number;
+  shakeSize: number;
+  /**
    * Motif "custom": the figure's outlines, each a closed line as x, y, x, y, ... inside a circle of radius 1 round
    * the origin, y up. Read from an SVG or traced from a picture (lib/pattiesMotif.ts); holes are left out.
    */
@@ -2134,6 +2159,28 @@ export type SbcBoardSettings = {
 export type FanType =
   | "blower5015" | "blower5015wide" | "blower5020" | "blower4020" | "blower4010"
   | "axial2510" | "axial3010" | "axial4010" | "axial4020" | "axial5015" | "axial5020" | "axial6015" | "axial6025" | "axial8025" | "axial9225" | "axial12025";
+
+/** Where a folding handle sits (Discussion #1897): its lugs on the face, or in a tray its folded top is flush with. */
+export type FoldingHandleMount = "external" | "recessed";
+
+/** A folding handle's measures in mm (foldingHandle.ts). */
+export type FoldingHandleSettings = {
+  mount: FoldingHandleMount;
+  /** The room between the arms, which the hand takes. */
+  span: number;
+  /** From the pins' axis to the bar's far side. */
+  reach: number;
+  /** The bar, along the reach. */
+  grip: number;
+  /** Each arm, across. */
+  armWidth: number;
+  /** Bar, arms and eyes, up; the eyes are round to it. */
+  thickness: number;
+  /** The pins' diameter. */
+  pin: number;
+  /** The gap round each pin, beside each eye and under the folded handle. */
+  play: number;
+};
 
 export type FanSettings = {
   fan: FanType;

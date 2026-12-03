@@ -151,7 +151,7 @@ function FavoriteSlots({ items, vertical }: { items: FavoriteItem[]; vertical: b
 
 /**
  * The favourites as a group of the ribbon, beside File (Discussion #2327). Its name is a grip: dragged down into the
- * view, the group comes off the ribbon and floats there; the button at its end does the same with a click.
+ * view, the group comes off the ribbon and floats there (the right-click menu does the same).
  */
 export function FavoritesRibbonGroup({ items, foldBox, sectionProps }: {
   items: FavoriteItem[];
@@ -199,15 +199,6 @@ export function FavoritesRibbonGroup({ items, foldBox, sectionProps }: {
       {foldBox}
       <div className="toolbar-section-tools">
         <FavoriteSlots items={items} vertical={false} />
-        <button
-          className="toolbar-icon favorites-float-button"
-          type="button"
-          aria-label={t("favorites.float")}
-          title={t("favorites.float")}
-          onClick={() => setFavoritesFloating(true)}
-        >
-          <PictureInPicture2 aria-hidden="true" />
-        </button>
       </div>
     </div>
   );

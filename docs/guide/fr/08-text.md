@@ -61,7 +61,7 @@ Votre propre police reste **dans ce navigateur sur cet ordinateur**. Un autre na
 
 ### Transmettre des designs avec votre propre police
 
-Une conception ne stocke **pas le fichier de police**, uniquement les contours des lettres utilisées par ses textes, celles des étapes précédentes de l'historique incluses. Si un texte dit "Bonjour", seuls H, e, l et o voyagent avec. Cela vaut pour toutes les manières dont un design est enregistré : dans le navigateur, sur votre propre serveur, sous forme de fichier `.lyl` et dans {{ui:myShapes.title}}.
+Une conception ne stocke **pas le fichier de police**, uniquement les contours de A à Z et de a à z, sur lesquels ses lettres sont dimensionnées et espacées, et des autres caractères utilisés par ses textes, ceux des étapes précédentes de l'historique inclus. Si un texte dit "Noël 2", les lettres latines, ë et 2 voyagent avec. Cela vaut pour toutes les manières dont un design est enregistré : dans le navigateur, sur votre propre serveur, sous forme de fichier `.lyl` et dans {{ui:myShapes.title}}.
 
 Donc:
 
@@ -70,7 +70,7 @@ Donc:
 - **Les exportations contiennent uniquement la géométrie.** STL, 3MF, OBJ, STEP et SVG contiennent des corps et des contours, pas de police.
 - **Les anciennes versions de layerling** ne connaissent pas encore leurs propres polices et dessinent de tels textes en multilingue.
 
-**Licences :** Les polices sont protégées par le droit d'auteur et leur licence indique ce que vous pouvez en faire. Les contours des lettres intégrés sont ce que les fichiers PDF retirent d'une police, et la plupart des licences le permettent. Certaines polices commerciales interdisent cependant de transmettre même des lettres simples. Avant de transmettre ou de publier un design avec votre propre police, vérifiez la licence de la police. Les polices gratuites telles que celles de Google Fonts (pour la plupart sous licence SIL Open Font) peuvent être transmises sans souci. Pour une pièce imprimée ou un STL exporté, cela n'a pas d'importance : ils ne contiennent plus de police, seulement de la géométrie.
+**Licences :** Les polices sont protégées par le droit d'auteur et leur licence indique ce que vous pouvez en faire. Les contours des lettres intégrés sont ce que les fichiers PDF retirent d'une police, et la plupart des licences le permettent. Un projet emporte toujours A à Z et a à z, alors qu'un PDF ne garde en général que les lettres utilisées. Certaines polices commerciales interdisent cependant de transmettre même des lettres simples. Avant de transmettre ou de publier un design avec votre propre police, vérifiez la licence de la police. Les polices gratuites telles que celles de Google Fonts (pour la plupart sous licence SIL Open Font) peuvent être transmises sans souci. Pour une pièce imprimée ou un STL exporté, cela n'a pas d'importance : ils ne contiennent plus de police, seulement de la géométrie.
 
 ## En relief ou gravé
 

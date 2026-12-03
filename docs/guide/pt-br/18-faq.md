@@ -26,6 +26,12 @@ Saiba mais: [Seus projetos, seu backup](chapter:files-and-saving#your-designs-yo
 
 Saiba mais: [Versões anteriores](chapter:files-and-saving#earlier-versions)
 
+### Como faço backup em uma pasta no iPhone ou iPad?
+
+No iPhone e no iPad, {{ui:dashboard.backupAll}} entrega o arquivo ZIP ao menu de compartilhamento. Escolha "Salvar em Arquivos" e uma pasta, por exemplo no iPad ou no iCloud Drive. Se o empacotamento demorar mais, um toque em {{ui:status.backupShareNow}} na mensagem abre o menu, porque o Safari exige um toque recente. Se você fechar o menu sem salvar, a mensagem oferece {{ui:status.saveAsDownload}}. Como download, o Safari pergunta se deseja baixar o arquivo "em layerling.com"; significa: de layerling.com.
+
+Saiba mais: [Backing up and passing on](chapter:files-and-saving#backing-up-and-passing-on)
+
 ### Quais ZIPs de backup preciso guardar?
 
 Cada ZIP de {{ui:dashboard.backupAll}} contém todos os designs deste navegador naquele momento, com suas pastas e suas formas próprias, então o mais recente sozinho traz tudo de volta. ZIPs mais antigos só são necessários para um design que você apagou depois ou para um estado anterior de um design. Guardar os últimos e um por mês é mais do que suficiente.

@@ -7,6 +7,7 @@ import { deleteSketchDraft, loadSketchDraft, saveSketchDraft, sketchHasWork, typ
 import { normalizeNarrowStart, normalizeSlopeCurve, normalizeSlopeFrom, normalizeSlopeSide, shapeSupportsNarrow, shapeSupportsSlope } from "@/lib/slopeAlong";
 import { AlertTriangle, X } from "lucide-react";
 import { bodyLocked, groupHeld, holdsShapeLock, patchFitsShapeLock, shapeLockBroken } from "@/lib/shapeLock";
+import { SHAPE_FINISHES, isShapeFinish } from "@/lib/shapeFinish";
 import { ObjectListPanel } from "@/components/workplane/ObjectListPanel";
 import { useSelectionSets } from "@/components/workplane/useSelectionSets";
 import { readSelectionSets } from "@/lib/selectionSets";
@@ -39,9 +40,9 @@ import { limitedText } from "@/lib/textLength";
 import { NAME_TAG_LAYERS, NAME_TAG_LETTER_SIZE, textKerningPatch, textLetterSize, textLetterSizePatch, textShrinkPatch, textSpacingPatch } from "@/lib/nameTag";
 import { DEFAULT_ICON_TAG_WIDTH, ICON_TAG_LAYERS, iconLayersReach, iconTagFinishedWidth, iconWidthInFinished, MAX_ICON_TAG_WIDTH, MIN_ICON_TAG_WIDTH, isIconLayerBody, layersOnlyRecolored, normalizeIconTagCount } from "@/lib/iconTag";
 import { automaticFlexiJoints, automaticFoldJoints, DEFAULT_FLEXI_FOLD, FLEXI_DEFAULTS, normalizeFlexiOptions, type FlexiOptions } from "@/lib/flexiJoints";
-import { isLidBox, lidBodyUp, lidGroupBody, lidGroupBodyResized, lidGroupStretched, lidOnOtherEndOnly, lidOnTop, lidPartsTurned, lidPlaceAgain, lidSetMoved, lidSetToPlateMiddle, lidsAllOnTop, lidToChange, lidTurnsWithHinge } from "@/lib/lidGroup";
+import { isLidBox, lidBodyUp, lidGroupBody, lidLatchOnBox, lidGroupBodyResized, lidGroupStretched, lidOnOtherEndOnly, lidOnTop, lidPartsTurned, lidPlaceAgain, lidSetMoved, lidSetToPlateMiddle, lidsAllOnTop, lidToChange, lidTurnedWithHinge, lidTurnsWithHinge } from "@/lib/lidGroup";
 import { shellInsertForShapes, shellInsertLaid } from "@/lib/shellInsertShapes";
-import { SHELL_INSERT_LID_ROOM } from "@/lib/shellInsert";
+import { SHELL_INSERT_LID_ROOM, SHELL_INSERT_ROOF_ROOM } from "@/lib/shellInsert";
 import { LID_DEFAULTS, groupedWithMagnets, lidTargetsWithoutCorners, lidHingedBefore, lidPanelAsk, lidPreviewParts, type LidPreviewPart, lidLabelHoles, lidLabelsFit, lidLabelsMoved, lidDefaults, lidNeckFit, lidNeckFitPatch, lidStandardThread, magnetPocketDepth, normalizeLidOptions, type LidOptions, type LidThreadStandard } from "@/lib/lidTool";
 import { boltSplitFits, boltSplitStatus, type BoltSplitOptions } from "@/lib/boltSplit";
 import { MOLD_CAST_MATERIAL_DATA, MOLD_DEFAULTS, MOLD_SHEET_SETTINGS, moldSheetFor, moldOpeningAngles, moldOpeningAt, moldOpeningVector, moldPouredMaterial, normalizeMoldOpenings, normalizeMoldOptions, type MoldAnalysis, type MoldFigures, type MoldOpeningKind, type MoldOptions } from "@/lib/moldTool";
@@ -61,6 +62,8 @@ import { QrCodePanel } from "@/components/workplane/QrCodePanel";
 import { qrCodeOf, qrCodeShape, regeneratedQrCodeShape } from "@/lib/editorQrCode";
 import { regeneratedSbcBoardShape, sbcBoardOf, sbcBoardShape } from "@/lib/editorSbcBoard";
 import { fanOf, fanShape, regeneratedFanShape } from "@/lib/editorFan";
+import { foldingHandleOf, foldingHandleShape, regeneratedFoldingHandleShape } from "@/lib/editorFoldingHandle";
+import { FOLDING_HANDLE_DEFAULTS, FOLDING_HANDLE_LIMITS, FOLDING_HANDLE_MOUNTS, normalizeFoldingHandleSettings, type FoldingHandleSettings } from "@/lib/foldingHandle";
 import { DEFAULT_FAN, FAN_ORDER, MAX_FAN_CLEARANCE, MAX_FAN_REACH, type FanSettings, type FanType } from "@/lib/fans";
 import { portWithScrewHolesGroup } from "@/lib/editorPortScrewHoles";
 import { DEFAULT_SBC_BOARD, MAX_SBC_BUTTON_REACH, MAX_SBC_CLEARANCE, MAX_SBC_REACH, MAX_SBC_UP_REACH, MIN_SBC_UP_REACH, SBC_BOARD_ORDER, type SbcBoardSettings, type SbcBoardType } from "@/lib/sbcBoards";
@@ -137,6 +140,7 @@ import type { LayerView } from "./workplane/LayerViewOverlay";
 import { readLayerCheckSettings, writeLayerCheckSettings } from "@/lib/layerCheckSettings";
 import { filterFindings, stepFinding, type Finding, type FindingKind } from "@/lib/findings";
 import { findingLine, findingRemedy } from "./workplane/findingText";
+import { printCheckOverhangs, type PrintCheckOverhangs } from "@/lib/printCheckOverhangs";
 import { PrintCheckPanel, printCheckLineFocus, printCheckLineIds, type PrintCheckLine, type PrintCheckSettings, type PrintCheckToolState } from "./workplane/PrintCheckPanel";
 import { normalizePrintCheckOptions, printCheckFloating, printCheckSmallContacts, printCheckTopLevelId, printCheckWarnings, PRINT_CHECK_NOZZLE_LIMITS, readPrintCheckSettings, writePrintCheckSettings } from "@/lib/printCheck";
 import { scaleShapesByPercent, worldBoxOfShapes } from "@/lib/scaleByPercent";
@@ -247,7 +251,7 @@ import { addFileBackup, allowBackupFolder, allowBackupFolderForSave, fileBackups
 import { backupFileBeforeOverwrite, takeEditorBackupReminder } from "@/components/workplane/fileBackupEditor";
 import { copyNamePatterns, shapeNamesIn, withCopyName } from "@/lib/shapeCopyName";
 import { nameForNewGroup } from "@/lib/groupName";
-import { clipboardShape, displayShapeName, hasOwnShapeName, iconTagAsset, qrCodeAsset, makeShapeFromAsset, nameTagAsset, libraryAssetCustomization, libraryAssetTurnX, roofAsset, sbcBoardAsset, fanAsset, shapeAssetLabel, toolbarShapeAssets } from "@/lib/shapeCatalog";
+import { clipboardShape, displayShapeName, hasOwnShapeName, iconTagAsset, qrCodeAsset, makeShapeFromAsset, nameTagAsset, libraryAssetCustomization, libraryAssetTurnX, roofAsset, sbcBoardAsset, fanAsset, foldingHandleAsset, shapeAssetLabel, toolbarShapeAssets } from "@/lib/shapeCatalog";
 import { storeRecentShape } from "@/lib/shapeLibrarySections";
 import { PORT_PRESET_ORDER, PORT_PRESETS, portPresetSize, type PortPreset } from "@/lib/portGeometry";
 import { WASHER_SIZE_ORDER, isWasherSize, washerTubeFields } from "@/lib/washerSizes";
@@ -303,7 +307,7 @@ import { angleAtVertex, angleBetweenFaces, formatFaceAngles, formatProtractorAng
 import { wrapMeshAroundCylinder, type CylinderWrapError } from "@/lib/cylinderWrap";
 import { solidWrapBender } from "@/lib/cylinderWrapSolid";
 import { canTakeAnyRotationAsZero, canTakeGroupRotationAsZero, groupPartsForRotationAsZero, groupTakenAsZero, notesOnNewFrame, rotationTakenAsZero } from "@/lib/rotationZero";
-import { normalizeSurfaceTexture, SURFACE_TEXTURE_AXES, SURFACE_TEXTURE_CAP_EDGES, SURFACE_TEXTURE_CAP_STYLES, SURFACE_TEXTURE_CARBON_WEAVES, SURFACE_TEXTURE_BARK_TYPES, SURFACE_TEXTURE_BRICK_BONDS, SURFACE_TEXTURE_SIDING_BOARDS, SURFACE_TEXTURE_TIMBER_BRACINGS, SURFACE_TEXTURE_BUMP_GRIDS, SURFACE_TEXTURE_TOPO_STYLES, SURFACE_TEXTURE_CRACK_STARTS, SURFACE_TEXTURE_CRACK_STYLES, SURFACE_TEXTURE_DETAILS, SURFACE_TEXTURE_DIRECTIONS, SURFACE_TEXTURE_IMAGES, SURFACE_TEXTURE_LIMITS, SURFACE_TEXTURE_PATTERNS, SURFACE_TEXTURE_PROFILES, SURFACE_TEXTURE_PROJECTIONS, SURFACE_TEXTURE_TILINGS, SURFACE_TEXTURE_FACE_NAMES, normalizeSurfaceTextureFaces, normalizeSurfaceTextureRegion, SURFACE_TEXTURE_MAX_REGION_POINTS, surfaceTextureFacePick, surfaceTexturePickedFaceIds, surfaceTextureRegionFromLasso, toggleSurfaceTexturePickedFace, type SurfaceTextureFace, type SurfaceTextureFacePick, type SurfaceTextureRegion, SURFACE_TEXTURE_WOOD_CUTS, SURFACE_TEXTURE_WOOD_TYPES, type SurfaceTextureMask, type SurfaceTextureSettings } from "@/lib/surfaceTexture";
+import { normalizeSurfaceTexture, SURFACE_TEXTURE_AXES, SURFACE_TEXTURE_CAP_EDGES, SURFACE_TEXTURE_CAP_STYLES, SURFACE_TEXTURE_CARBON_WEAVES, SURFACE_TEXTURE_BARK_TYPES, SURFACE_TEXTURE_BRICK_BONDS, SURFACE_TEXTURE_SIDING_BOARDS, SURFACE_TEXTURE_ROOF_TYPES, SURFACE_TEXTURE_TIMBER_BRACINGS, SURFACE_TEXTURE_BUMP_GRIDS, SURFACE_TEXTURE_TOPO_STYLES, SURFACE_TEXTURE_CRACK_STARTS, SURFACE_TEXTURE_CRACK_STYLES, SURFACE_TEXTURE_DETAILS, SURFACE_TEXTURE_DIRECTIONS, SURFACE_TEXTURE_IMAGES, SURFACE_TEXTURE_LIMITS, SURFACE_TEXTURE_PATTERNS, SURFACE_TEXTURE_PROFILES, SURFACE_TEXTURE_PROJECTIONS, SURFACE_TEXTURE_TILINGS, SURFACE_TEXTURE_FACE_NAMES, normalizeSurfaceTextureFaces, normalizeSurfaceTextureRegion, SURFACE_TEXTURE_MAX_REGION_POINTS, surfaceTextureFacePick, surfaceTexturePickedFaceIds, surfaceTextureRegionFromLasso, toggleSurfaceTexturePickedFace, type SurfaceTextureFace, type SurfaceTextureFacePick, type SurfaceTextureRegion, SURFACE_TEXTURE_WOOD_CUTS, SURFACE_TEXTURE_WOOD_TYPES, type SurfaceTextureMask, type SurfaceTextureSettings } from "@/lib/surfaceTexture";
 import { normalizeSurfaceTextureOwnImage, SURFACE_TEXTURE_OWN_IMAGE_SIZE } from "@/lib/surfaceTextureImages";
 import { SURFACE_TEXT_FONTS, surfaceTextOutline } from "@/lib/surfaceTextOutline";
 import { surfaceTextureCardStaysOpen } from "@/lib/inspectorCards";
@@ -444,7 +448,8 @@ function partsRemadeNote(message: string, parts: { remade: number; failed: strin
 }
 
 /** What Make lid made, handed over instead of laid into the design: the body grouped with the lid's parts (null: it stays as it is), the lid, and the loose parts beside it. */
-type LidMade = { body: WorkplaneShape | null; lid: WorkplaneShape; loose: WorkplaneShape[]; message: string };
+/** What Make lid made, for `withLidsRemade`; `onBox` are the ids of the loose parts printed on the box (`lidLatchOnBox`). */
+type LidMade = { body: WorkplaneShape | null; lid: WorkplaneShape; loose: WorkplaneShape[]; onBox: string[]; message: string };
 
 type WithoutRequestId<T> = T extends unknown ? Omit<T, "requestId"> : never;
 type CadModifierWorkerPayload = WithoutRequestId<CadModifierWorkerRequest>;
@@ -3408,6 +3413,10 @@ export function LayerlingEditor({
   const [overhangsVisible, setOverhangsVisible] = useState(false);
   const overhangsVisibleRef = useRef(overhangsVisible);
   overhangsVisibleRef.current = overhangsVisible;
+  // Whether the print check switched Show overhangs on itself, so that closing it switches it off again (#2336).
+  const printCheckOverhangsRef = useRef<PrintCheckOverhangs | null>(null);
+  printCheckOverhangsRef.current ??= printCheckOverhangs();
+  printCheckOverhangsRef.current.seen(overhangsVisible);
   const [noteMode, setNoteMode] = useState(false);
   const [projectAssets, setProjectAssets] = useState<ProjectAsset[]>(() => dedupeProjectAssets(initialAssets));
   const [projectAttachments, setProjectAttachments] = useState<ProjectAttachment[]>(() => initialAttachments ?? NO_ATTACHMENTS);
@@ -3819,6 +3828,8 @@ export function LayerlingEditor({
   const placeSbcBoardRef = useRef<((point?: PlacementPoint, onFace?: PlacementWorkplane) => Promise<void>) | null>(null);
   /** Builds a fan from the library (Discussion #1962), as the SBC board is built. */
   const placeFanRef = useRef<((point?: PlacementPoint, onFace?: PlacementWorkplane) => Promise<void>) | null>(null);
+  /** Builds a folding handle from the library (Discussion #1897), as the fan is built. */
+  const placeFoldingHandleRef = useRef<((point?: PlacementPoint, onFace?: PlacementWorkplane) => void) | null>(null);
   const notesRef = useRef(notes);
   const projectAssetsRef = useRef(projectAssets);
   /** The imported files a state of this design has named so far (projectAssetPruning.ts). */
@@ -4559,7 +4570,7 @@ export function LayerlingEditor({
   // click: the one taken up last wins and puts the other one down.
   const startCruise = useCallback((asset: ShapeAsset) => {
     // The icon tag, the QR code and the SBC board are not carried, so this is where they are put in (#1170).
-    if (asset.id === iconTagAsset.id || asset.id === qrCodeAsset.id || asset.id === sbcBoardAsset.id || asset.id === fanAsset.id) storeRecentShape(asset.id);
+    if (asset.id === iconTagAsset.id || asset.id === qrCodeAsset.id || asset.id === sbcBoardAsset.id || asset.id === fanAsset.id || asset.id === foldingHandleAsset.id) storeRecentShape(asset.id);
     // The icon tag has no shape to carry: it starts from an SVG file, in its own window.
     if (asset.id === iconTagAsset.id) {
       setQrCodePanelOpen(false);
@@ -4580,6 +4591,11 @@ export function LayerlingEditor({
     // The fan (Discussion #1962) too.
     if (asset.id === fanAsset.id) {
       void placeFanRef.current?.();
+      return;
+    }
+    // The folding handle (Discussion #1897) too.
+    if (asset.id === foldingHandleAsset.id) {
+      placeFoldingHandleRef.current?.();
       return;
     }
     closeSplit();
@@ -7315,6 +7331,10 @@ export function LayerlingEditor({
         void placeFanRef.current?.(point, onFace);
         return;
       }
+      if (asset.id === foldingHandleAsset.id) {
+        placeFoldingHandleRef.current?.(point, onFace);
+        return;
+      }
       // The saved defaults of the kind, and where they say nothing, the printer's play (printerPlay.ts).
       // The roof (#1931) takes the polygon's defaults with three sides and is set down lying on one flat side.
       const shape = makeShapeFromAsset(asset, undefined, libraryAssetCustomization(asset, withPrinterPlay(asset.kind, workspaceSettingsRef.current.shapeCustomizations[asset.kind], getPrinterPlay())));
@@ -9885,7 +9905,10 @@ export function LayerlingEditor({
       if (!options.centreOnPlate || targets.some((shape) => bodyLocked(shape))) return list;
       const boxIds = new Set(box.map((shape) => shape.id));
       const ids = new Set([...boxIds, ...made.map((shape) => shape.id)]);
-      list.forEach((shape) => { if (shape.insertFor && boxIds.has(shape.insertFor.body)) ids.add(shape.id); });
+      // The box's loose insert goes with it, unless it is locked (PR #2340): then nothing moves, as for a locked box.
+      const inserts = list.filter((shape) => shape.insertFor && boxIds.has(shape.insertFor.body));
+      if (inserts.some((shape) => bodyLocked(shape))) return list;
+      inserts.forEach((shape) => ids.add(shape.id));
       centred = lidSetToPlateMiddle(workspaceSettingsRef.current, list.filter((shape) => boxIds.has(shape.id)), list.filter((shape) => ids.has(shape.id)));
       return lidSetMoved(list, ids, centred);
     };
@@ -9981,6 +10004,8 @@ export function LayerlingEditor({
         ? t("status.lidDrawLatches", { count: latch.count, clamp: (latch.clamp ?? 0).toLocaleString(numberLocale()) })
         : latch.style === "turn"
         ? t("status.lidTurnButtons", { count: latch.count })
+        : latch.style === "hook"
+        ? t("status.lidHookClasps", { count: latch.count })
         : latch.style === "slider"
         ? t("status.lidSliders", { count: latch.count, travel: (latch.travel ?? 0).toLocaleString(numberLocale()) })
         : t("status.lidLatches", { count: latch.count, pin: (Math.round(latch.pin * 10) / 10).toLocaleString(numberLocale()) })] : []),
@@ -10019,7 +10044,7 @@ export function LayerlingEditor({
           : t("status.lidMadeScrewCapOnlyNotRound", { standard: standardName, diameter: millimetres(screw.diameter) })
         : withExtras(t("status.lidMade", { type }));
       lid = linked(lid, targets[0], []);
-      if (into) into({ body: null, lid, loose: [], message });
+      if (into) into({ body: null, lid, loose: [], onBox: [], message });
       else {
         let list = [...shapesRef.current, lid];
         let said = message;
@@ -10110,15 +10135,15 @@ export function LayerlingEditor({
         : t("status.lidMade", { type });
     // A pin printed apart, end plugs and a tether are bodies of their own beside the lid.
     let loose = [...(hinge?.pin ? [hinge.pin] : []), ...(hinge?.plugs ? [hinge.plugs] : []), ...(latch?.clips ? [latch.clips] : []), ...(tether ? [tether.part] : [])];
+    // Latches' bolts, bars and levers are printed on the box, not beside the lid (PR #2340).
+    const onBox = new Set(latch?.clips && lidLatchOnBox(latch.style) ? [latch.clips.id] : []);
     // A lid hinged at the back or the front turned half round with what is printed on it or beside it (Discussion #2308),
-    // so its hinge lies on the same side as the box's.
-    if (hinge && lidTurnsWithHinge(options.hinge, options.hingeSide)) {
-      const [turned, ...parts] = lidPartsTurned([lid, ...loose], { x: lid.x, z: lid.z }, 180);
-      lid = turned;
-      loose = parts;
+    // so its hinge lies on the same side as the box's; a stacking top prints upright and is not turned.
+    if (hinge && lidTurnsWithHinge(options.hinge, options.hingeSide, options.stackTop)) {
+      ({ lid, loose } = lidTurnedWithHinge(lid, loose, (part) => onBox.has(part.id)));
     }
     lid = linked(lid, body, loose);
-    if (into) into({ body, lid, loose, message: withClosedHolesNote(withExtras(message), grouped.closedHoles) });
+    if (into) into({ body, lid, loose, onBox: [...onBox], message: withClosedHolesNote(withExtras(message), grouped.closedHoles) });
     else {
       // The box now stands in the design as this group: what belonged to the box - its loose insert - belongs to the group.
       const moved = targets.length === 1 ? remaining.map((shape) => shape.insertFor?.body === targets[0].id ? { ...shape, insertFor: { body: body.id } } : shape) : remaining;
@@ -10144,7 +10169,7 @@ export function LayerlingEditor({
         plugsId: hinge.plugs?.id ?? null, pinLength: hinge.pinLength,
       } } : {}),
       ...(screwAnswer ? { screw: screwAnswer } : {}),
-      ...(latch ? { latches: { count: latch.count, ...(latch.clips ? { clipsId: latch.clips.id } : {}), clipWidth: latch.width, pinDiameter: latch.pin, ...(latch.inPlace ? { inPlace: true } : {}), ...(latch.style === "slider" || latch.style === "bolt" ? { style: latch.style, travel: latch.travel } : latch.style === "snap" ? { style: latch.style, arm: latch.arm } : latch.style === "draw" ? { style: latch.style, clamp: latch.clamp } : latch.style === "turn" ? { style: latch.style, length: latch.width } : {}) } } : {}),
+      ...(latch ? { latches: { count: latch.count, ...(latch.clips ? { clipsId: latch.clips.id } : {}), clipWidth: latch.width, pinDiameter: latch.pin, ...(latch.inPlace ? { inPlace: true } : {}), ...(latch.style === "slider" || latch.style === "bolt" ? { style: latch.style, travel: latch.travel } : latch.style === "snap" ? { style: latch.style, arm: latch.arm } : latch.style === "draw" ? { style: latch.style, clamp: latch.clamp } : latch.style === "turn" ? { style: latch.style, length: latch.width } : latch.style === "hook" ? { style: latch.style, hookLength: latch.width } : {}) } } : {}),
       ...(bayonet ? { bayonet: {
         lugs: bayonet.count, turn: bayonet.turn, ...(turnFitted !== null ? { turnAsked: turnFitted } : {}), diameter: Math.round(bayonet.diameter * 1000) / 1000, lugHeight: bayonet.height, lugWidth: Math.round(bayonet.width * 1000) / 1000, depth: options.bayonetDepth,
         rimRounding: Math.round(bayonet.rimRounding * 100) / 100,
@@ -10173,7 +10198,7 @@ export function LayerlingEditor({
     let shapes = list;
     let remade = 0;
     let failed: string | null = null;
-    let last: { message: string; result: Awaited<ReturnType<typeof makeLid>> } | null = null;
+    let last: { message: string; result: Awaited<ReturnType<typeof makeLid>>; ids: Map<string, string> } | null = null;
     for (const old of lids) {
       const link = old.lidFor!;
       // Grouped with the lid's parts, the box inside the group has an id of its own.
@@ -10194,13 +10219,25 @@ export function LayerlingEditor({
       const dx = place.x - plan.lid.x;
       const dz = place.z - plan.lid.z;
       const dy = (place.elevation ?? 0) - (plan.lid.elevation ?? 0);
-      const shifted = plan.loose.map((part, index) => ({ ...part, id: link.parts?.[index] ?? part.id, x: part.x + dx, z: part.z + dz, elevation: (part.elevation ?? 0) + dy }));
-      // The lid takes the old one's turn: where that differs from the new one's only about the vertical (a lid turned
-      // half round with its hinge, Discussion #2308, or by hand), its loose parts turn round it by as much.
-      const aboutVertical = Math.abs((old.rotationX ?? 0) - (plan.lid.rotationX ?? 0)) < 1e-6 && Math.abs((old.rotationZ ?? 0) - (plan.lid.rotationZ ?? 0)) < 1e-6;
-      const loose = aboutVertical ? lidPartsTurned(shifted, { x: place.x, z: place.z }, (old.rotation ?? 0) - (plan.lid.rotation ?? 0)) : shifted;
+      // The loose parts take the old ones' ids, so what Make lid answers names them as they are in the design.
+      const ids = new Map(plan.loose.map((part, index) => [part.id, link.parts?.[index] ?? part.id]));
+      const onBox = new Set(plan.onBox.map((id) => ids.get(id) ?? id));
+      const shifted = plan.loose.map((part) => ({ ...part, id: ids.get(part.id) ?? part.id, x: part.x + dx, z: part.z + dz, elevation: (part.elevation ?? 0) + dy }));
+      // Only a turn made by hand carries over (PR #2340): where the old lid was turned half round with its hinge and the
+      // new one is not, or the other way round (Discussion #2308), the old one's turn is taken with that half turn undone
+      // or added, as the new lid already is turned with its hinge or not.
+      const turns = (given: Partial<Record<keyof LidOptions, unknown>>) => {
+        const asked = normalizeLidOptions(given);
+        return lidTurnsWithHinge(asked.hinge, asked.hingeSide, asked.stackTop);
+      };
+      const facing = turns(link.options) !== turns(options) ? lidPartsTurned([old], { x: old.x, z: old.z }, 180)[0] : old;
+      // The lid takes that turn: where it differs from the new one's only about the vertical, its loose parts beside it
+      // turn round it by as much; those printed on the box (`lidLatchOnBox`) stay with the box.
+      const aboutVertical = Math.abs((facing.rotationX ?? 0) - (plan.lid.rotationX ?? 0)) < 1e-6 && Math.abs((facing.rotationZ ?? 0) - (plan.lid.rotationZ ?? 0)) < 1e-6;
+      const turned = aboutVertical ? lidPartsTurned(shifted, { x: place.x, z: place.z }, (facing.rotation ?? 0) - (plan.lid.rotation ?? 0)) : shifted;
+      const loose = turned.map((part, index) => (onBox.has(part.id) ? { ...plan.loose[index], id: part.id } : part));
       const lid: WorkplaneShape = canonicalizeShape({
-        ...plan.lid, id: old.id, name: old.name, color: old.color, ...place, rotation: old.rotation, rotationX: old.rotationX, rotationZ: old.rotationZ,
+        ...plan.lid, id: old.id, name: old.name, color: old.color, ...place, rotation: facing.rotation, rotationX: facing.rotationX, rotationZ: facing.rotationZ,
         mirrorX: old.mirrorX, mirrorY: old.mirrorY, mirrorZ: old.mirrorZ, ...(old.locked ? { locked: old.locked } : {}),
         lidFor: { ...plan.lid.lidFor!, body: body.id, parts: loose.map((part) => part.id) },
       });
@@ -10211,9 +10248,9 @@ export function LayerlingEditor({
         ...loose,
       ];
       remade += 1;
-      last = { message: plan.message, result };
+      last = { message: plan.message, result, ids };
     }
-    return { shapes, remade, failed, last: last as { message: string; result: Awaited<ReturnType<typeof makeLid>> } | null };
+    return { shapes, remade, failed, last: last as { message: string; result: Awaited<ReturnType<typeof makeLid>>; ids: Map<string, string> } | null };
   }, [lidGeometryTargets, makeLid]);
 
   /**
@@ -10251,7 +10288,16 @@ export function LayerlingEditor({
     commitShapes(next.shapes, old.id, next.insert === "remade" ? `${next.last.message} ${t("status.insertRemade")}` : next.last.message);
     const made = next.last.result;
     if (!made.ok) return made;
-    return "bodyId" in made ? { ...made, id: old.id, bodyId: body.id, changed: true as const } : { ...made, id: old.id, changed: true as const };
+    if (!("bodyId" in made)) return { ...made, id: old.id, changed: true as const };
+    // The loose parts took the old ones' ids in the design (withLidsRemade): the answer names them by those (PR #2340).
+    const ids = next.last.ids;
+    const id = (value: string | null | undefined) => (value ? ids.get(value) ?? value : value);
+    return {
+      ...made, id: old.id, bodyId: body.id, changed: true as const,
+      ...(made.hinge ? { hinge: { ...made.hinge, pinId: id(made.hinge.pinId) ?? null, plugsId: id(made.hinge.plugsId) ?? null } } : {}),
+      ...(made.latches?.clipsId ? { latches: { ...made.latches, clipsId: id(made.latches.clipsId)! } } : {}),
+      ...(made.tether ? { tether: { ...made.tether, partId: id(made.tether.partId)! } } : {}),
+    };
   }, [commitShapes, makeLid, withPartsRemade]);
 
   const startLidTool = useCallback(() => {
@@ -10353,7 +10399,16 @@ export function LayerlingEditor({
           const geometry = await lidGeometryTargets(without.targets);
           if (stop()) return;
           const result = await lidPreviewOffThread(geometry, asked, controller.signal);
-          if (result.lid) return done(lidPreviewParts(result), null);
+          if (result.lid) {
+            // Turned with its hinge as Make lid lays it out (lidTurnedWithHinge), so the preview shows the lid as it comes.
+            const parts = lidPreviewParts(result);
+            if (!result.hinge || !lidTurnsWithHinge(asked.hinge, asked.hingeSide, asked.stackTop)) return done(parts, null);
+            const clips = result.latch?.clips && lidLatchOnBox(result.latch.style) ? result.latch.clips : null;
+            const beside = parts.filter((part) => part.role === "loose").map((part) => part.shape);
+            const turned = lidTurnedWithHinge(result.lid, beside, (shape) => shape === clips);
+            let next = 0;
+            return done(parts.map((part) => part.role === "lid" ? { ...part, shape: turned.lid } : part.role === "loose" ? { ...part, shape: turned.loose[next++] } : part), null);
+          }
           return done(null, "text" in result ? t("lid.preview.text") : result.error);
         } catch {
           done(null, t("lid.preview.failed"));
@@ -13543,6 +13598,9 @@ export function LayerlingEditor({
   // The hair-thin faces that go with the picked ones (cadThinFaces), shown picked with them.
   const deleteFaceTakenAlong = useMemo(() => deleteFaceTool?.faces ? thinFacesWith(deleteFaceTool.selectedFaceIds, deleteFaceTool.faces.list) : [], [deleteFaceTool]);
 
+  // The colour of the body Delete face works on, so its picked faces are lit in a colour that shows on it (Discussion #1705).
+  const deleteFaceBodyColor = useMemo(() => deleteFaceTool ? shapes.find((shape) => shape.id === deleteFaceTool.shapeId)?.color : undefined, [deleteFaceTool, shapes]);
+
   const cadFacePick = useMemo(() => deleteFaceTool?.faces?.mesh
     ? {
         shapeId: deleteFaceTool.shapeId,
@@ -13550,6 +13608,7 @@ export function LayerlingEditor({
         indices: deleteFaceTool.faces.mesh.indices,
         triangleFaces: deleteFaceTool.faces.mesh.triangleFaces,
         selectedFaceIds: [...deleteFaceTool.selectedFaceIds, ...deleteFaceTakenAlong],
+        bodyColor: deleteFaceBodyColor,
       }
     : surfaceFacePick && !deleteFaceTool
       ? {
@@ -13558,8 +13617,9 @@ export function LayerlingEditor({
           indices: surfaceFacePick.pick.indices,
           triangleFaces: surfaceFacePick.pick.triangleFaces,
           selectedFaceIds: surfaceTexturePickedFaceIds(surfaceFacePick.pick, surfaceFacePick.faces).filter((id) => id >= 0),
+          bodyColor: surfaceFacePick.shape.color,
         }
-      : null, [deleteFaceTakenAlong, deleteFaceTool, surfaceFacePick]);
+      : null, [deleteFaceBodyColor, deleteFaceTakenAlong, deleteFaceTool, surfaceFacePick]);
 
   // Picking faces for the texture (#954): on the body the texture is made on - under a texture there is - where the
   // selected body stands. Started again with other faces (all of them again) on the same body, the faces it has stay.
@@ -14091,7 +14151,15 @@ export function LayerlingEditor({
     printCheckAbortRef.current?.abort();
     printCheckAbortRef.current = null;
     setPrintCheckTool(null);
-  }, []);
+    // Show overhangs that the check switched on itself goes off with it, so its line under the view does not stay
+    // behind as if it belonged to the closed window (Discussion #2336). Switched on by hand, it stays.
+    if (printCheckOverhangsRef.current?.close(overhangsVisibleRef.current)) {
+      setOverhangsVisible(false);
+      overhangsVisibleRef.current = false;
+      // Its notice about the hatching would otherwise stay up for hatching that is gone.
+      setNotice(t("status.overhangsHidden"));
+    }
+  }, [setNotice]);
 
   const togglePrintCheck = useCallback(() => {
     if (printCheckTool) {
@@ -14129,7 +14197,10 @@ export function LayerlingEditor({
   const showPrintCheckLine = useCallback((line: PrintCheckLine) => {
     const result = printCheckTool?.result;
     if (!result) return;
-    if (line === "overhang" && !overhangsVisible) toggleOverhangsVisible();
+    if (line === "overhang" && !overhangsVisible) {
+      printCheckOverhangsRef.current?.switchedOnByCheck();
+      toggleOverhangsVisible();
+    }
     const ids = [...new Set(printCheckLineIds(result, line).map((id) => printCheckTopLevelId(shapesRef.current, id)).filter((id): id is string => Boolean(id)))];
     if (ids.length) setSelectedIds(ids);
     const focus = printCheckLineFocus(result, line);
@@ -15757,6 +15828,23 @@ export function LayerlingEditor({
   placeFanRef.current = placeFan;
 
   /**
+   * The folding handle from the library (Discussion #1897): the default handle, with the printer's play where one is
+   * known, standing on the face it was dropped on or on the workplane at the point, selected.
+   */
+  const placeFoldingHandle = useCallback((point?: PlacementPoint, onFace?: PlacementWorkplane) => {
+    try {
+      const play = getPrinterPlay();
+      const built = foldingHandleShape({ ...FOLDING_HANDLE_DEFAULTS, ...(play === null ? {} : { play: Math.max(FOLDING_HANDLE_LIMITS.play.min, play) }) });
+      const workplane = onFace ?? placementWorkplaneRef.current;
+      const shape = canonicalizeShape({ ...built, ...placementPatchForNewShape(built, workplane, point ?? workplane.origin) });
+      commitShapes([...shapesRef.current, shape], [shape.id], t("status.foldingHandleAdded", { name: shape.name }));
+    } catch (error) {
+      setNotice(error instanceof Error ? localizedError(error.message) : t("foldingHandle.failed"), true);
+    }
+  }, [commitShapes, setNotice]);
+  placeFoldingHandleRef.current = placeFoldingHandle;
+
+  /**
    * The fit test (fitTest.ts) that measures the printer's play: on the plate new shapes land on, in front of what stands
    * there already when its middle is taken, selected. The settings window's button and the MCP tool place it; it returns
    * the new bundle, or why it could not be made, as the notice says it.
@@ -15814,6 +15902,19 @@ export function LayerlingEditor({
     const settings = selectedShapes.length === 1 && !bodyLocked(selectedShape) ? fanOf(selectedShape) : null;
     return settings ? { settings, onRegenerate: regenerateSelectedFan } : null;
   }, [regenerateSelectedFan, selectedShape, selectedShapes.length]);
+
+  /** The folding handle card: another mount or other measures, made again round the pins' axis where it stands. */
+  const regenerateSelectedFoldingHandle = useCallback(async (settings: FoldingHandleSettings) => {
+    const current = selectedShapes.length === 1 ? selectedShape : null;
+    if (!current || !foldingHandleOf(current)) return;
+    const next = regeneratedFoldingHandleShape(current, settings);
+    commitShapes(shapesRef.current.map((shape) => (shape.id === current.id ? next : shape)), [next.id], t("status.foldingHandleRegenerated", { name: next.name }));
+  }, [commitShapes, selectedShape, selectedShapes.length]);
+
+  const foldingHandleControls = useMemo(() => {
+    const settings = selectedShapes.length === 1 && !bodyLocked(selectedShape) ? foldingHandleOf(selectedShape) : null;
+    return settings ? { settings, onRegenerate: regenerateSelectedFoldingHandle } : null;
+  }, [regenerateSelectedFoldingHandle, selectedShape, selectedShapes.length]);
 
   const sbcBoardControls = useMemo(() => {
     const settings = selectedShapes.length === 1 && !bodyLocked(selectedShape) ? sbcBoardOf(selectedShape) : null;
@@ -16959,6 +17060,12 @@ export function LayerlingEditor({
         if (typeof params.shapeLocked === "boolean") patch.shapeLocked = params.shapeLocked || undefined;
         if (typeof params.hidden === "boolean") patch.hidden = params.hidden;
         if (typeof params.transparent === "boolean") patch.transparent = params.transparent || undefined;
+        // A material look in the view (Discussion #1529); "standard" takes it away.
+        if (params.finish !== undefined) {
+          if (params.finish !== "standard" && !isShapeFinish(params.finish)) throw new Error(`finish must be standard, ${SHAPE_FINISHES.join(", ")}`);
+          if (params.finish !== "standard" && (patch.hole ?? target.hole)) throw new Error("A hole has no material look");
+          patch.finish = params.finish === "standard" ? undefined : params.finish;
+        }
         if (typeof params.multicolor === "boolean") patch.multicolor = params.multicolor;
         // What the group does with its parts when it is resized (Discussion #526).
         if (params.groupResize !== undefined) {
@@ -18581,6 +18688,36 @@ export function LayerlingEditor({
         return { object: mcpShapeSummary(shape) };
       }
 
+      if (command.action === "create_folding_handle") {
+        // A folding handle (Discussion #1897) as the library places it: every measure optional, each within its limits.
+        const input: Partial<FoldingHandleSettings> = {};
+        if (params.mount !== undefined) {
+          if (typeof params.mount !== "string" || !FOLDING_HANDLE_MOUNTS.includes(params.mount as FoldingHandleSettings["mount"])) throw new Error(`mount must be one of ${FOLDING_HANDLE_MOUNTS.join(", ")}`);
+          input.mount = params.mount as FoldingHandleSettings["mount"];
+        }
+        for (const key of Object.keys(FOLDING_HANDLE_LIMITS) as Array<keyof typeof FOLDING_HANDLE_LIMITS>) {
+          const value = params[key];
+          if (value === undefined) continue;
+          const limits = FOLDING_HANDLE_LIMITS[key];
+          if (typeof value !== "number" || !Number.isFinite(value) || value < limits.min || value > limits.max) throw new Error(`${key} must be ${limits.min} to ${limits.max} mm`);
+          input[key] = value;
+        }
+        for (const axis of ["x", "z"] as const) {
+          if (params[axis] !== undefined && (typeof params[axis] !== "number" || !Number.isFinite(params[axis]))) throw new Error(`${axis} must be a number`);
+        }
+        const play = input.play ?? getPrinterPlay();
+        const settings = normalizeFoldingHandleSettings({ ...FOLDING_HANDLE_DEFAULTS, ...(play === null ? {} : { play: Math.max(FOLDING_HANDLE_LIMITS.play.min, play) }), ...input }) ?? FOLDING_HANDLE_DEFAULTS;
+        const built = foldingHandleShape(settings);
+        const shape = canonicalizeShape({
+          ...built,
+          ...(typeof params.x === "number" ? { x: params.x } : {}),
+          ...(typeof params.z === "number" ? { z: params.z } : {}),
+          ...(typeof params.name === "string" && params.name.trim() ? { name: params.name.trim().slice(0, 60) } : {}),
+        });
+        commitShapes([...currentShapes(), shape], shape.id, t("status.foldingHandleAdded", { name: shape.name }));
+        return { object: mcpShapeSummary(shape), settings };
+      }
+
       if (command.action === "printer_play") {
         // The printer's play as the settings window keeps it (printerPlay.ts): read, set or forgotten, and the fit test
         // that measures it placed as the window's button places it.
@@ -18854,6 +18991,7 @@ export function LayerlingEditor({
           cornerScrewSize: params.cornerScrewSize,
           cornerScrewFastener: params.cornerScrewFastener,
           cornerScrewHead: params.cornerScrewHead,
+          twoCorners: params.twoCorners,
           hinge: params.hinge,
           hingePin: params.hingePin,
           hingeGap: params.hingeGap,
@@ -18865,6 +19003,7 @@ export function LayerlingEditor({
           hingeStyle: params.hingeStyle,
           hingeEndPlugs: params.hingeEndPlugs,
           hingeWallFill: params.hingeWallFill,
+          hingeSnap: params.hingeSnap,
           clickBumps: params.clickBumps,
           clickBumpHeight: params.clickBumpHeight,
           handle: params.handle,
@@ -18894,6 +19033,7 @@ export function LayerlingEditor({
           snapUndercut: params.snapUndercut,
           drawClamp: params.drawClamp,
           turnLength: params.turnLength,
+          hookLength: params.hookLength,
           boltDiameter: params.boltDiameter,
           boltPlay: params.boltPlay,
           boltTravel: params.boltTravel,
@@ -18933,6 +19073,7 @@ export function LayerlingEditor({
             ...("arm" in result.latches ? { style: "snap", armLength: result.latches.arm } : {}),
             ...("clamp" in result.latches ? { style: "draw", clamp: result.latches.clamp } : {}),
             ...("length" in result.latches ? { style: "turn", length: result.latches.length } : {}),
+            ...("hookLength" in result.latches ? { style: "hook", hookLength: result.latches.hookLength } : {}),
           } } : {}),
           ...("bayonet" in result && result.bayonet ? { bayonet: result.bayonet } : {}),
           ...("tether" in result && result.tether ? { tether: {
@@ -19097,7 +19238,7 @@ export function LayerlingEditor({
         ["textContent", "textFont"].forEach((key) => {
           if (params[key] !== undefined && typeof params[key] !== "string") throw new Error(`${key} must be text`);
         });
-        const choices: Record<string, readonly string[]> = { pattern: SURFACE_TEXTURE_PATTERNS, profile: SURFACE_TEXTURE_PROFILES, direction: SURFACE_TEXTURE_DIRECTIONS, projection: SURFACE_TEXTURE_PROJECTIONS, axis: SURFACE_TEXTURE_AXES, detail: SURFACE_TEXTURE_DETAILS, topoStyle: SURFACE_TEXTURE_TOPO_STYLES, crackStyle: SURFACE_TEXTURE_CRACK_STYLES, crackStart: SURFACE_TEXTURE_CRACK_STARTS, carbonWeave: SURFACE_TEXTURE_CARBON_WEAVES, brickBond: SURFACE_TEXTURE_BRICK_BONDS, sidingBoards: SURFACE_TEXTURE_SIDING_BOARDS, timberBracing: SURFACE_TEXTURE_TIMBER_BRACINGS, barkType: SURFACE_TEXTURE_BARK_TYPES, woodType: SURFACE_TEXTURE_WOOD_TYPES, woodCut: SURFACE_TEXTURE_WOOD_CUTS, image: SURFACE_TEXTURE_IMAGES, imageTiling: SURFACE_TEXTURE_TILINGS, bumpGrid: SURFACE_TEXTURE_BUMP_GRIDS, capStyle: SURFACE_TEXTURE_CAP_STYLES, capEdge: SURFACE_TEXTURE_CAP_EDGES };
+        const choices: Record<string, readonly string[]> = { pattern: SURFACE_TEXTURE_PATTERNS, profile: SURFACE_TEXTURE_PROFILES, direction: SURFACE_TEXTURE_DIRECTIONS, projection: SURFACE_TEXTURE_PROJECTIONS, axis: SURFACE_TEXTURE_AXES, detail: SURFACE_TEXTURE_DETAILS, topoStyle: SURFACE_TEXTURE_TOPO_STYLES, crackStyle: SURFACE_TEXTURE_CRACK_STYLES, crackStart: SURFACE_TEXTURE_CRACK_STARTS, carbonWeave: SURFACE_TEXTURE_CARBON_WEAVES, brickBond: SURFACE_TEXTURE_BRICK_BONDS, sidingBoards: SURFACE_TEXTURE_SIDING_BOARDS, roofType: SURFACE_TEXTURE_ROOF_TYPES, timberBracing: SURFACE_TEXTURE_TIMBER_BRACINGS, barkType: SURFACE_TEXTURE_BARK_TYPES, woodType: SURFACE_TEXTURE_WOOD_TYPES, woodCut: SURFACE_TEXTURE_WOOD_CUTS, image: SURFACE_TEXTURE_IMAGES, imageTiling: SURFACE_TEXTURE_TILINGS, bumpGrid: SURFACE_TEXTURE_BUMP_GRIDS, capStyle: SURFACE_TEXTURE_CAP_STYLES, capEdge: SURFACE_TEXTURE_CAP_EDGES };
         Object.entries(choices).forEach(([key, allowed]) => {
           if (params[key] !== undefined && !allowed.includes(String(params[key]))) throw new Error(`${key} must be one of ${allowed.join(", ")}`);
         });
@@ -23792,6 +23933,7 @@ export function LayerlingEditor({
           qrCode={historyViewState ? null : qrCodeControls}
           sbcBoard={historyViewState ? null : sbcBoardControls}
           fan={historyViewState ? null : fanControls}
+          foldingHandle={historyViewState ? null : foldingHandleControls}
           referenceImage={referenceImageControls}
           toolMemory={viewportToolMemoryRef}
           pasteAtPointer={pasteAtPointerRef}
@@ -24526,8 +24668,9 @@ export function LayerlingEditor({
           // The dividers' full height over the floor: the body's height less its floor (the Gridfinity floor's 6.2 mm, or the wall).
           // Under a shelf ledge, up to its top: the ledge's height is measured from the wall's floor.
           dividerFullHeight={shellDividerFullHeight(shellBody, shellTool)}
-          // A loose tray without dividers: from the floor, or from the shelf ledge it rests on, up to where a lid's lip begins.
-          trayFullHeight={Math.max(0, Math.round((shellBody.height - shellTool.thickness - ((shellTool.shelf ?? 0) > 0 ? shellTool.shelfHeight ?? DEFAULT_SHELL_SHELF_HEIGHT : 0) - SHELL_INSERT_LID_ROOM) * 10) / 10)}
+          // A loose tray without dividers: from the floor, or from the shelf ledge it rests on, up to where a lid's lip begins,
+          // or in a box closed at the top a little below the top's underside (Discussion #2256).
+          trayFullHeight={Math.max(0, Math.round((shellBody.height - shellTool.thickness - ((shellTool.shelf ?? 0) > 0 ? shellTool.shelfHeight ?? DEFAULT_SHELL_SHELF_HEIGHT : 0) - (shellOpenSides(shellTool.openings).includes("top") ? SHELL_INSERT_LID_ROOM : shellTool.thickness + SHELL_INSERT_ROOF_ROOM)) * 10) / 10)}
           // A Gridfinity floor takes the dividers away: its bins fill the cells, with no room for a divider.
           onGridChange={(cells, fit) => setShellTool((current) => current ? { ...current, gridCells: cells, gridFit: fit, ...(cells > 0 ? { dividers: null } : {}), error: null } : current)}
           onDividersChange={(value) => setShellTool((current) => current ? { ...current, dividers: value, error: null } : current)}

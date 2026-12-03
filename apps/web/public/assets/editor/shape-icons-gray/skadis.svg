@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
+  <g fill="none" stroke="#777777"
+     stroke-width="2" stroke-linecap="round"
+     stroke-linejoin="round">
+    <path d="M30 6h8v36h-8z"/>
+    <path d="M30 10h-11v14h-5V10"/>
+    <path d="M14 10v-2h5"/>
+    <path d="M21 4v4 M21 16v26 M27 4v4 M27 16v26" stroke-dasharray="2 3"/>
+  </g>
+</svg>

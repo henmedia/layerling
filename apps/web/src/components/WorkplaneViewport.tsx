@@ -32,7 +32,7 @@ import { ALIGN_PLATE_ID } from "@/lib/alignDistribute";
 import { MoveDimensionOverlay } from "@/components/workplane/MoveDimensionOverlay";
 import { OriginDimensionOverlay } from "@/components/workplane/OriginDimensionOverlay";
 import { SnapGridPointerMenu } from "@/components/workplane/SnapGridMenu";
-import { SelectionInspector, ShapeInspector, SnapGridControl, TagSideViewContext, type IconTagControls, type QrCodeControls, type ReferenceImageControls, type SbcBoardControls, type FanControls, type ShapeInspectorUpdateOptions, type TextLayerPatch } from "@/components/workplane/ShapeInspector";
+import { SelectionInspector, ShapeInspector, SnapGridControl, TagSideViewContext, type IconTagControls, type QrCodeControls, type ReferenceImageControls, type SbcBoardControls, type FanControls, type FoldingHandleControls, type ShapeInspectorUpdateOptions, type TextLayerPatch } from "@/components/workplane/ShapeInspector";
 import type { NameTagStack } from "@/lib/nameTag";
 import { WorkspaceSettingsModal } from "@/components/workplane/WorkspaceSettingsModal";
 import { appThemePalette, type AppThemePreference, type ResolvedAppTheme } from "@/lib/appTheme";
@@ -339,6 +339,8 @@ type WorkplaneViewportProps = {
   sbcBoard?: SbcBoardControls | null;
   /** The fan card's wiring (Discussion #1962). */
   fan?: FanControls | null;
+  /** The folding handle card's wiring (Discussion #1897). */
+  foldingHandle?: FoldingHandleControls | null;
   /** The reference image card's wiring (#680). */
   referenceImage?: ReferenceImageControls | null;
   /**
@@ -2008,6 +2010,7 @@ export function WorkplaneViewport({
   qrCode,
   sbcBoard,
   fan,
+  foldingHandle,
   referenceImage,
   toolMemory,
   pasteAtPointer,
@@ -3484,6 +3487,26 @@ export function WorkplaneViewport({
       threeRef.current.needsRender = true;
     }
   }, [mirrorReferenceShapes]);
+
+  // A tag shown from its Back is only drawn turned over; the model stays as it is. A face tool (magnet pocket, thread insert,
+  // align faces, hole pattern ...) reads the clicked point and normal against the model, so on the turned drawing it read
+  // the front face, mirrored (Discussion #2335: the magnet pocket measured the 1.2 mm top layer on the back). While such a tool
+  // is open the tag is shown as it is, and turned over again when it closes.
+  const turnedForFaceToolRef = useRef<string[]>([]);
+  const faceToolOpen = Boolean(mateFacePick);
+  useEffect(() => {
+    if (faceToolOpen) {
+      const turned = tagsShownTurnedNow();
+      if (turned.length) {
+        turnedForFaceToolRef.current = turned;
+        turnTagsShown(threeRef.current, []);
+      }
+      return;
+    }
+    const again = turnedForFaceToolRef.current;
+    turnedForFaceToolRef.current = [];
+    if (again.length) turnTagsShown(threeRef.current, again.filter((id) => selectedIdsRef.current.includes(id)));
+  }, [faceToolOpen]);
 
   useEffect(() => {
     alignModeRef.current = alignMode;
@@ -11172,6 +11195,7 @@ export function WorkplaneViewport({
           qrCode={qrCode}
           sbcBoard={sbcBoard}
           fan={fan}
+          foldingHandle={foldingHandle}
           referenceImage={referenceImage}
           onInteractionActiveChange={onInteractionActiveChange}
           onSnapGridAwayChange={setInspectorSnapGridAway}

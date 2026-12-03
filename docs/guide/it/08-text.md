@@ -61,7 +61,7 @@ Un font personalizzato resta **in questo browser e su questo computer**. Un altr
 
 ### Condividere progetti che usano font personalizzati
 
-Un progetto **non contiene il file del font**, ma solo i contorni delle lettere usate nei testi, compresi quelli registrati nei passaggi precedenti della cronologia. Se un testo dice “Hello”, vengono conservate solo le lettere H, e, l e o. Vale per qualsiasi modalità di salvataggio: nel browser, sul tuo server, come file `.lyl` e in {{ui:myShapes.title}}.
+Un progetto **non contiene il file del font**, ma solo i contorni delle lettere dalla A alla Z e dalla a alla z, su cui si misurano dimensioni e spaziatura del testo, e degli altri caratteri usati nei testi, compresi quelli registrati nei passaggi precedenti della cronologia. Se un testo dice “Città 2”, vengono conservate le lettere latine, la à e il 2. Vale per qualsiasi modalità di salvataggio: nel browser, sul tuo server, come file `.lyl` e in {{ui:myShapes.title}}.
 
 Di conseguenza:
 
@@ -70,7 +70,7 @@ Di conseguenza:
 - **Le esportazioni contengono solo la geometria.** I file STL, 3MF, OBJ, STEP e SVG contengono corpi e contorni, non il font.
 - **Le versioni precedenti di layerling** non supportano ancora i font personalizzati e visualizzano questi testi usando Multilingua.
 
-**Licenze:** i font sono protetti dal diritto d’autore e la relativa licenza stabilisce come possono essere usati. I contorni delle lettere incorporati nei progetti sono simili a quelli inclusi nei file PDF, pratica consentita dalla maggior parte delle licenze. Alcuni font commerciali, però, vietano la condivisione anche di singole lettere. Prima di condividere o pubblicare un progetto che usa un font personalizzato, controllane la licenza. I font gratuiti, come quelli di Google Fonts (perlopiù rilasciati con licenza SIL Open Font License), si possono condividere liberamente. Per un pezzo stampato o un file STL esportato non ci sono problemi: non contengono più il font, ma solo la geometria.
+**Licenze:** i font sono protetti dal diritto d’autore e la relativa licenza stabilisce come possono essere usati. I contorni delle lettere incorporati nei progetti sono simili a quelli inclusi nei file PDF, pratica consentita dalla maggior parte delle licenze. Un progetto porta sempre con sé dalla A alla Z e dalla a alla z, mentre un PDF di solito conserva solo le lettere usate. Alcuni font commerciali, però, vietano la condivisione anche di singole lettere. Prima di condividere o pubblicare un progetto che usa un font personalizzato, controllane la licenza. I font gratuiti, come quelli di Google Fonts (perlopiù rilasciati con licenza SIL Open Font License), si possono condividere liberamente. Per un pezzo stampato o un file STL esportato non ci sono problemi: non contengono più il font, ma solo la geometria.
 
 ## Testo in rilievo o inciso
 

@@ -107,3 +107,15 @@ apps/web/public/handbok/
 
 # Built Malay user guide.
 apps/web/public/guide-ms/
+
+# Built Korean user guide.
+apps/web/public/guide-ko/
+
+# Built Finnish user guide.
+apps/web/public/opas/
+
+# Built Norwegian user guide.
+apps/web/public/veiledning/
+
+# Built Romanian user guide.
+apps/web/public/ghid/

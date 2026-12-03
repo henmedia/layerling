@@ -26,6 +26,12 @@ A kezdőlapon a {{ui:dashboard.backupAll}} az összes tervet egyetlen ZIP-fájlb
 
 Bővebben: [Korábbi változatok](chapter:files-and-saving#korabbi-valtozatok)
 
+### Hogyan menthetek mappába iPhone-on vagy iPaden?
+
+iPhone-on és iPaden a(z) {{ui:dashboard.backupAll}} a ZIP-fájlt a megosztás menünek adja át. Ott válaszd a „Mentés a Fájlokba” lehetőséget és egy mappát, például az iPaden vagy az iCloud Drive-on. Ha a csomagolás tovább tart, a menüt csak az üzenetben a(z) {{ui:status.backupShareNow}} gombra koppintás nyitja meg, mert a Safari ehhez friss koppintást kér. Ha mentés nélkül bezárod a menüt, az üzenet felajánlja: {{ui:status.saveAsDownload}}. Letöltésként a Safari megkérdezi, letöltse-e a fájlt „a layerling.com-on”; ez azt jelenti: a layerling.com-ról.
+
+Bővebben: [Biztonsági mentés és továbbadás](chapter:files-and-saving#backing-up-and-passing-on)
+
 ### Mely biztonsági ZIP-fájlokat kell megtartanom?
 
 A(z) {{ui:dashboard.backupAll}} minden ZIP-je az adott pillanatban tartalmazza a böngésző összes tervét, a mappáikkal és a saját alakzataiddal együtt, így a legújabb egymagában mindent visszahoz. A régebbi ZIP-ekre csak egy azóta törölt tervhez vagy egy terv korábbi állapotához van szükség. Bőven elég az utolsó néhányat és havonta egyet megtartani.

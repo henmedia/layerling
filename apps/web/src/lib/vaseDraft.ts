@@ -141,7 +141,10 @@ export function applyVaseChange(frame: Frame, vase: VaseSettings, onUpdate: (pat
   vaseShapePatchOffThread(frame, vase, (patch) => {
     // The newest change is on the vase: the panel shows the vase again.
     if (id !== undefined && pending.get(id) === vase) pending.delete(id);
-    onUpdate(patch);
-    if (id !== undefined) tell();
+    try {
+      onUpdate(patch);
+    } finally {
+      if (id !== undefined) tell();
+    }
   }, { steps: held });
 }

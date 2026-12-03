@@ -63,7 +63,7 @@ A font of your own stays **in this browser on this computer**. Another browser o
 
 ### Passing on designs with a font of your own
 
-A design does **not store the font file**, only the outlines of the letters its texts use, those in earlier steps of the history included. If a text says "Hello", only H, e, l and o travel with it. That holds for every way a design is saved: in the browser, on your own server, as a `.lyl` file and in {{ui:myShapes.title}}.
+A design does **not store the font file**, only the outlines of A to Z and a to z, on which its letters are sized and spaced, and of the other characters its texts use, those in earlier steps of the history included. If a text says "Café 2", the Latin letters, é and 2 travel with it. That holds for every way a design is saved: in the browser, on your own server, as a `.lyl` file and in {{ui:myShapes.title}}.
 
 So:
 
@@ -72,7 +72,7 @@ So:
 - **Exports hold geometry only.** STL, 3MF, OBJ, STEP and SVG contain bodies and outlines, no font.
 - **Older layerling versions** do not know fonts of one's own yet and draw such texts in Multilanguage.
 
-**Licences:** Fonts are protected by copyright, and their licence says what you may do with them. The embedded letter outlines are what PDF files take along from a font, and most licences allow that. Some commercial fonts, though, forbid passing on even single letters. Before you pass on or publish a design with a font of your own, check the font's licence. Free fonts such as those from Google Fonts (mostly under the SIL Open Font License) can be passed on without worry. For a printed part or an exported STL it does not matter: they hold no font any more, only geometry.
+**Licences:** Fonts are protected by copyright, and their licence says what you may do with them. The embedded letter outlines are what PDF files take along from a font, and most licences allow that. A design always carries A to Z and a to z; a PDF usually keeps only the letters it uses. Some commercial fonts, though, forbid passing on even single letters. Before you pass on or publish a design with a font of your own, check the font's licence. Free fonts such as those from Google Fonts (mostly under the SIL Open Font License) can be passed on without worry. For a printed part or an exported STL it does not matter: they hold no font any more, only geometry.
 
 ## Raised or engraved
 

@@ -38,6 +38,9 @@ if not errorlevel 1 (
   exit /b 0
 )
 
+rem A file named no-update.txt (or no-update) in this folder keeps the version as it is.
+if exist "no-update.txt" goto noupdate
+if exist "no-update" goto noupdate
 if not exist ".git" goto start
 where git >nul 2>nul
 if errorlevel 1 goto start
@@ -89,6 +92,8 @@ rem starting this script afresh: no line is read from the file after the update.
   exit /b
 )
 
+:noupdate
+echo The file no-update is in this folder, so layerling is not updated. Delete it to get updates again.
 :start
 start "layerling server" cmd /k "npm run dev -- -p 3000"
 echo Waiting for the server to come up...

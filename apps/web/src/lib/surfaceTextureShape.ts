@@ -23,6 +23,7 @@ import {
   type SurfaceTextureCarbonWeave,
   type SurfaceTextureBrickBond,
   type SurfaceTextureSidingBoards,
+  type SurfaceTextureRoofType,
   type SurfaceTextureTimberBracing,
   type SurfaceTextureBarkType,
   type SurfaceTextureCrackStart,
@@ -148,6 +149,8 @@ export const SURFACE_TEXTURE_LABELS: {
   brickBond: Record<SurfaceTextureBrickBond, MessageKey>;
   brickBondHint: Record<SurfaceTextureBrickBond, MessageKey>;
   sidingBoards: Record<SurfaceTextureSidingBoards, MessageKey>;
+  roofType: Record<SurfaceTextureRoofType, MessageKey>;
+  roofTypeHint: Record<SurfaceTextureRoofType, MessageKey>;
   timberBracing: Record<SurfaceTextureTimberBracing, MessageKey>;
   timberBracingHint: Record<SurfaceTextureTimberBracing, MessageKey>;
   barkType: Record<SurfaceTextureBarkType, MessageKey>;
@@ -173,6 +176,7 @@ export const SURFACE_TEXTURE_LABELS: {
     siding: "surfaceTexture.siding",
     timber: "surfaceTexture.timber",
     stones: "surfaceTexture.stones",
+    roof: "surfaceTexture.roof",
     squares: "surfaceTexture.squares",
     triangles: "surfaceTexture.triangles",
     knit: "surfaceTexture.knit",
@@ -214,6 +218,8 @@ export const SURFACE_TEXTURE_LABELS: {
     flemish: "surfaceTexture.bondFlemishHint",
   },
   sidingBoards: { level: "surfaceTexture.sidingLevel", upright: "surfaceTexture.sidingUpright" },
+  roofType: { shingles: "surfaceTexture.roofShingles", shakes: "surfaceTexture.roofShakes", slate: "surfaceTexture.roofSlate", tiles: "surfaceTexture.roofTiles", beaver: "surfaceTexture.roofBeaver", metal: "surfaceTexture.roofMetal" },
+  roofTypeHint: { shingles: "surfaceTexture.roofShinglesHint", shakes: "surfaceTexture.roofShakesHint", slate: "surfaceTexture.roofSlateHint", tiles: "surfaceTexture.roofTilesHint", beaver: "surfaceTexture.roofBeaverHint", metal: "surfaceTexture.roofMetalHint" },
   timberBracing: { none: "surfaceTexture.timberNone", braces: "surfaceTexture.timberBraces", cross: "surfaceTexture.timberCross", knee: "surfaceTexture.timberKnee", mixed: "surfaceTexture.timberMixed" },
   timberBracingHint: {
     none: "surfaceTexture.timberNoneHint",
@@ -246,6 +252,9 @@ export const SURFACE_TEXTURE_LABELS: {
     folds: "surfaceTexture.imageFolds",
     fingerprint: "surfaceTexture.imageFingerprint",
     rosettes: "surfaceTexture.imageRosettes",
+    spiral: "surfaceTexture.imageSpiral",
+    dartboard: "surfaceTexture.imageDartboard",
+    circles: "surfaceTexture.imageCircles",
     own: "surfaceTexture.imageOwn",
   },
   tiling: { repeat: "surfaceTexture.tilingRepeat", mirror: "surfaceTexture.tilingMirror", kaleidoscope: "surfaceTexture.tilingKaleidoscope", staggered: "surfaceTexture.tilingStaggered", once: "surfaceTexture.tilingOnce" },

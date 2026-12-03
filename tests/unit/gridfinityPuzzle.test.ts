@@ -21,6 +21,7 @@ import {
   gridfinityTriangles,
   gridfinityUnits,
 } from "@/lib/gridfinityGeometry";
+import { segmentSegmentDistance } from "@/lib/holePattern";
 import { exportLylProject, importLylProject } from "@/lib/lylProject";
 import { rememberManifoldRuntime } from "@/lib/manifoldHandle";
 import { mcpGridfinityPatch } from "@/lib/mcpShapeSettings";
@@ -227,6 +228,32 @@ describe("gridfinity baseplate split joined by the GridFlock puzzle", () => {
     expect(gridfinityPlateSplitsWithClips({ ...shape, gridfinityClipNotches: true })).toBe(true);
     expect(piecesOf({ ...shape, gridfinityClipNotches: true, gridfinityClipCount: 3 }, { width: 180, depth: 180 }).map((piece) => piece.gridfinityClipCount)).toEqual([3, 3]);
   });
+
+  it("keeps a plate's magnet holes on every piece, clear of the puzzle, as closed meshes (Discussion #2236)", () => {
+    const shape = shapeOf({ width: 252, depth: 84, height: 8.6, gridfinityPuzzle: true, gridfinityMagnets: true });
+    const pieces = piecesOf(shape, { width: 180, depth: 180 });
+    expect(pieces.map((piece) => [piece.gridfinityMagnets, piece.height])).toEqual([[true, 8.6], [true, 8.6]]);
+    const plates: Array<Record<string, unknown>> = [...pieces];
+    for (const sides of [["right"], ["back", "right"], ALL]) plates.push(puzzled({ width: 126, depth: 84, height: 8.6, gridfinityMagnets: true, gridfinityPuzzleSides: sides }));
+    for (const fields of plates) {
+      const plan = gridfinityPlan(fields);
+      const label = JSON.stringify(Object.fromEntries(Object.entries(fields).filter(([key]) => key.startsWith("gridfinity") || key === "width")));
+      expect(plan.magnetHoles, label).toHaveLength(24);
+      // The puzzle's parts are drawn with the shape's z as their -y: no side of one comes within 0.5 mm of a hole's edge.
+      const { fills, cuts, adds } = gridfinityPuzzleParts(plan);
+      const nearest = Math.min(...[...fills, ...cuts, ...adds].flatMap(({ outline }) => outline.flatMap(([ax, ay], k) => plan.magnetHoles.map((hole) => {
+        const [bx, by] = outline[(k + 1) % outline.length];
+        // The hole's middle as a segment of no length.
+        const at = { u: hole.x, v: -hole.z };
+        return segmentSegmentDistance(at, at, { u: ax, v: ay }, { u: bx, v: by });
+      }))));
+      expect(nearest - 3.25, label).toBeGreaterThan(0.5);
+      const geometry = createGridfinityGeometry(fields);
+      expect(edgeProblems(geometry, false), label).toBe(0);
+      expect(edgeProblems(geometry, true), label).toBe(0);
+      geometry.dispose();
+    }
+  }, 20_000);
 
   it("leaves room on the bed for the tabs, so a plate that fits in halves without them may take thirds", () => {
     const bed = { width: 126.5, depth: 126.5 };

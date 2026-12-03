@@ -121,7 +121,7 @@ describe("the Hollow panel with a loose tray without dividers (Discussion #2193)
     // Open at the top alone: no knob to choose, and a line that says how the tray becomes a drawer.
     const closed = mount({ x: 0, z: 0, insert: true }, { trayFullHeight: 28.5 });
     expect(find(closed.panel, "shell-tray-knob")).toBeNull();
-    expect(closed.panel.textContent).toContain("For a drawer, leave the box open at the front as well as the top");
+    expect(closed.panel.textContent).toContain("For a drawer, leave the box open at the front (Open sides), with the top open or closed");
     act(() => root?.unmount());
     const open = mount({ x: 0, z: 0, insert: true }, { trayFullHeight: 28.5, openings: ["top", "front"] });
     const kinds = () => Array.from(find(open.panel, "shell-tray-knob")!.querySelectorAll("button"));
@@ -166,6 +166,24 @@ describe("the Hollow panel with a loose tray without dividers (Discussion #2193)
     // Open at the bottom as well as the top is no side to pull a drawer out at.
     act(() => root?.unmount());
     expect(find(mount({ x: 0, z: 0, insert: true }, { trayFullHeight: 28.5, openings: "top-bottom" }).panel, "shell-tray-knob")).toBeNull();
+  });
+
+  it("offers the tray as a drawer in a box closed at the top and open at the front only (Discussion #2256)", () => {
+    const drawer = mount(null, { trayFullHeight: 27, openings: ["front"], stackOffered: false });
+    expect(find(drawer.panel, "shell-drawer")).not.toBeNull();
+    act(() => find(drawer.panel, "shell-tray")!.click());
+    expect(drawer.changes.at(-1)).toEqual({ x: 0, z: 0, insert: true });
+    act(() => root?.unmount());
+    // Switched on, it says that the tray slides in under the closed top, and offers a knob or a grip bar.
+    const on = mount({ x: 0, z: 0, insert: true }, { trayFullHeight: 27, openings: ["front"], stackOffered: false });
+    expect(on.panel.textContent).toContain("slides in at the open side, under the closed top");
+    expect(on.panel.textContent).not.toContain("so the lid still fits");
+    expect(find(on.panel, "shell-tray-knob")).not.toBeNull();
+    // Closed all round, or open at the bottom as well, there is no drawer.
+    act(() => root?.unmount());
+    expect(find(mount(null, { openings: [], stackOffered: false }).panel, "shell-tray")).toBeNull();
+    act(() => root?.unmount());
+    expect(find(mount(null, { openings: ["bottom", "front"], stackOffered: false }).panel, "shell-tray")).toBeNull();
   });
 });
 

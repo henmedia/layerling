@@ -1,0 +1,124 @@
+---
+title: Primii pași
+summary: De la o foaie goală la prima ta piesă pentru imprimanta 3D, în cinci minute, fără cont și fără nimic de instalat.
+---
+
+layerling este un program de proiectare pentru printare 3D care rulează direct în browser. Construiești o piesă din forme simple, practici găuri în ea, rotunjești muchiile și o trimiți către slicer. Nu trebuie să instalezi nimic și nu trebuie să te înregistrezi nicăieri. Ceea ce construiești rămâne pe calculatorul tău.
+
+![Pagina de start din layerling: „Create new 3D design” sus, proiectele tale și ghidul rapid dedesubt.](shot:start-page)
+
+## Crearea unui proiect
+
+Deschide [layerling.com](https://layerling.com/). Pe pagina de start fă clic pe {{ui:dashboard.createDesign}}. Se deschide editorul cu un plan de lucru gol, grila pe care prinde formă totul.
+
+Dacă ai deja un fișier cu care vrei să continui, folosește {{ui:dashboard.importGeometry}}. Aceasta funcționează pentru proiecte layerling (`.lyl`), dar și pentru fișiere STL, OBJ, 3MF, STEP sau SVG.
+
+Toate proiectele tale apar mai târziu pe pagina de start, cu o imagine de previzualizare. Sunt păstrate în spațiul de stocare al browserului și se salvează automat după fiecare modificare, deci nu există un buton de salvare. **layerling nu își asumă nicio responsabilitate pentru proiectele păstrate în browser.** Un browser poate ceda sau o actualizare a browserului poate cauza probleme, așa că fă din când în când o copie de siguranță a proiectelor cu {{ui:dashboard.backupAll}} pe pagina de start sau salvează-le ca fișiere. O copie de siguranță se readuce cu {{ui:dashboard.restoreBackup}}. Cum împachetezi proiectele într-un fișier și cum le dai mai departe găsești în [Fișiere și salvare](chapter:files-and-saving). Dacă vrei un memento, activează {{ui:workspace.confirmTabClose}} în setări (roata dințată din panglică): browserul te întreabă atunci înainte de a închide sau a reîncărca o filă cu un proiect deschis.
+
+## Editorul dintr-o privire
+
+![Editorul cu zonele etichetate: panglica sus, cubul de vizualizare în stânga cu bara de vizualizare sub el, mesajul de stare și lista de obiecte lângă ele, proprietățile formei selectate în dreapta.](shot:editor-areas)
+
+- **Sus** se află **panglica**. Este ordonată pe sarcini: {{ui:editor.group.clipboard}}, {{ui:editor.group.history}}, {{ui:editor.group.shapes}}, {{ui:editor.group.visibility}}, {{ui:editor.group.combine}}, {{ui:editor.section.mirrorPattern}}, {{ui:editor.section.splitShape}}, {{ui:editor.section.edgesWalls}}, {{ui:editor.section.surface}}, {{ui:editor.group.arrange}} și {{ui:editor.group.file}}; {{ui:editor.group.help}} se află deasupra, în rândul de titlu, iar căsuța de lângă file duce înapoi la pagina de start. Când fereastra este prea îngustă pentru toate grupurile, cele folosite cel mai puțin se strâng într-un singur buton cu numele lor, cu o săgeată mică în culoarea grupului atârnând dedesubt: ține cursorul peste ea sau atinge-o, iar uneltele se deschid sub ea. {{ui:editor.group.history}} strâns este o excepție: butonul lui este chiar {{ui:editor.tool.undo}}, iar doar săgeata de dedesubt deschide {{ui:editor.tool.redo}} și restul. Butonul {{ui:editor.group.shapes}} are aceeași săgeată: ține mouse-ul pe el și se deschide biblioteca de forme, care se închide la scurt timp după ce mouse-ul a plecat, cu excepția cazului în care faci clic pe buton, lucrezi în bibliotecă sau o fixezi. Piuneza din dreapta sus, în stânga lupei, ține în schimb toate grupurile deschise. Ține cursorul peste o pictogramă ca să vezi numele ei, chiar și la una estompată; {{ui:interactiveHelp.title}} (semnul întrebării de sub {{ui:editor.group.help}}, sau Shift+F1) îți explică oricare dintre ele cu un clic și duce la secțiunea ei din acest ghid. Oriunde vezi un semn de întrebare mic, de exemplu în proprietățile unei forme, în biblioteca de forme sau în ferestrele de unelte, el duce direct la capitolul potrivit din acest ghid. O pictogramă estompată spune și ce așteaptă, de exemplu {{ui:editor.needs.oneBody}} sau {{ui:editor.needs.locked}}. Nu găsești o unealtă? Apasă [[Ctrl]]+[[K]] și scrie numele ei; un proiect gol îți amintește de acest lucru în partea de jos a vizualizării.
+- **La mijloc** se află planul de lucru. Aici așezi formele, le modelezi și vezi rezultatul.
+- **În dreapta** se află **panoul de proprietăți** al formei selectate: culoare, dimensiuni, poziție și tot ce mai definește forma. Introducerea numerelor este mai exactă decât tragerea.
+- **În stânga** se află **bara de vizualizare** cu **cubul de vizualizare** deasupra ei. Te mută prin scenă, mai multe în [Vizualizare și plan de lucru](chapter:view-and-workplane).
+- **Lângă bara de vizualizare** se deschide **lista de obiecte** ([[Ctrl]]+[[Shift]]+[[O]]), cu toate formele proiectului. Mai multe în [Selectare și aranjare](chapter:select-and-arrange).
+- **În dreapta cubului de vizualizare** apare **mesajul de stare** când layerling are ceva să-ți spună, de exemplu ce așteaptă o unealtă de la tine în continuare. Când nu e nimic de spus, el nu apare. După un pas precum o reunire, spune pe scurt ce s-a făcut și oferă {{ui:shortcuts.undo}}; {{ui:workspace.showStepNotices}} din setări dezactivează aceste mesaje.
+- **Ferestrele de unelte** se deschid peste planul de lucru când pornești o unealtă precum rotunjirea, modelul repetat sau scobirea. Trage una într-o parte de bara ei de titlu când acoperă ceva.
+- **În partea cea mai de sus** treci între {{ui:editor.modeGeometry}} și {{ui:editor.modeSketch}}, redenumești proiectul și alegi limba și schema de culori.
+
+## Butoanele din jurul zonei de lucru
+
+Ține cursorul peste un buton ca să vezi numele lui. Dacă nu ești sigur ce face un buton, fă clic pe {{ui:interactiveHelp.title}} în zona {{ui:editor.group.help}} ([[Shift]]+[[F1]]) și apoi pe buton. Acestea sunt cele despre care se întreabă cel mai des.
+
+### Lipire
+
+{{ui:editor.tool.paste}} ([[Ctrl]]+[[V]]) adaugă la proiect ceea ce ai copiat cu {{ui:editor.tool.copy}}. {{ui:common.duplicate}} copiază și lipește dintr-un singur pas. O lipire așază fiecare piesă puțin lângă locul unde se afla. Piesele care vin din alt program pot ateriza departe de platformă, iar pentru ele există {{ui:workspace.pasteCentered}} în setări, sub {{ui:workspace.controls}}: o lipire adună atunci piesele la mijlocul planului de lucru și le așază pe el. Ca să lipești într-un anumit loc, fă clic dreapta acolo și alege {{ui:contextMenu.pasteHere}}, sau arată locul și apasă [[Ctrl]]+[[Shift]]+[[V]]. Piesele ajung atunci cu mijlocul lor în acel loc și stau pe planul de lucru.
+
+### Ștergere
+
+{{ui:common.delete}} ([[Delete]]) elimină formele selectate. {{ui:editor.tool.undo}} le readuce.
+
+### Desfacere grup
+
+{{ui:editor.tool.ungroup}} ([[Ctrl]]+[[Shift]]+[[G]]) desface din nou grupul selectat în formele din care a fost alcătuit.
+
+### Setările spațiului de lucru
+
+{{ui:editor.workspaceSettings}} deschide setările zonei de lucru: unitatea, dimensiunea platformei, imprimanta, grila, culorile, lumina și altele. Mai multe în [Vizualizare și plan de lucru](chapter:view-and-workplane).
+
+### Temă
+
+{{ui:common.theme}} din partea cea mai de sus alege cum arată layerling: ca sistemul tău, luminos, întunecat sau grafit.
+
+### Redenumire proiect
+
+{{ui:editor.renameProject}}: creionul de lângă nume, în partea cea mai de sus. Scrie noul nume și apasă [[Enter]].
+
+### Numele proiectului
+
+Numele proiectului ({{ui:confirm.projectName}}) se află în partea cea mai de sus. Fă clic pe el, scrie, iar [[Enter]] păstrează numele.
+
+### Opțiuni de vizibilitate
+
+{{ui:editor.visibilityOptions}}, săgeata de lângă pictograma ochiului, cuprinde ce poți afișa sau ascunde: lista de obiecte, tot ce ai ascuns, notele și surplombele printării. Mai multe în [Selectare și aranjare](chapter:select-and-arrange).
+
+### Ascundere selecție
+
+{{ui:editor.tool.hideSelected}} ([[Ctrl]]+[[H]]) ascunde formele selectate. Ele rămân în proiect și în lista de obiecte; {{ui:editor.visibilityOptions}} le afișează din nou.
+
+### Căutare comenzi
+
+{{ui:palette.open}}: scrie ce cauți, o unealtă, o formă sau o setare, și fă clic pe rezultat.
+
+### Ascunderea barei de vizualizare
+
+{{ui:camera.hide}} strânge bara de vizualizare din stânga și dă mai mult loc zonei de lucru; {{ui:camera.show}} le aduce înapoi.
+
+### Grilă de fixare
+
+{{ui:inspector.snapGrid}}, în partea de jos a proprietăților, este pasul la care se fixează mutarea și redimensionarea. Lângă el, comutatorul mic **mm | in** schimbă unitatea. Mai multe în [Vizualizare și plan de lucru](chapter:view-and-workplane).
+
+### Unitate: milimetri sau inci
+
+Comutatorul **mm | in** de lângă {{ui:inspector.snapGrid}} schimbă unitatea, grila platformei și pasul de fixare, pentru acest proiect.
+
+### Subsolul paginii
+
+În josul ferestrei: {{ui:dashboard.sponsor}} duce la pagina unde poți sprijini proiectul; {{ui:dashboard.userGuide}} deschide acest ghid; {{ui:dashboard.forum}} duce la locul pentru întrebări, idei și rapoarte de erori (discuțiile de pe GitHub, iar în germană forumul drucktipps3d); {{ui:editor.bugReport}} creează un ZIP pentru un raport de eroare; {{ui:dashboard.projectOnGitHub}} duce la proiectul de pe GitHub, iar numărul versiunii deschide notele de lansare. Legăturile către datele de identificare a operatorului și către politica de confidențialitate aparțin celui care operează copia de layerling pe care o folosești.
+
+### Modul de concentrare
+
+Pe un ecran mic, {{ui:focusMode.enter}} dă lucrului rândul de titlu și subsolul: butonul cu cele două săgeți îndreptate spre exterior din dreapta sus, [[Ctrl]]+[[Shift]]+[[F]] sau căutarea de comenzi îl pornesc. Panglica urcă, iar vizualizarea ajunge până la marginea ferestrei. O bară mică sub panglică păstrează căsuța pentru pagina de start, filele {{ui:editor.modeGeometry}} și {{ui:editor.modeSketch}}, lupa, setările și butonul cu cele două săgeți îndreptate spre interior, care încheie modul de concentrare; trage bara de mâner în alt loc, iar un dublu clic pe mâner o pune la loc. layerling ține minte alegerea în acest browser, iar când browserul umple tot ecranul (F11), trece singur în modul de concentrare.
+Bara arată și numele proiectului; fă clic pe el ca să redenumești proiectul fără a părăsi modul de concentrare.
+
+## Prima ta piesă
+
+Ca exemplu, construim un cub cu o gaură.
+
+1. Fă clic pe {{ui:editor.addShape}} în panglică și alege {{ui:shape.box}}. Forma atârnă acum de cursorul mouse-ului. Un clic pe planul de lucru o așază.
+2. În dreapta, setează dimensiunile, de exemplu 40 mm lungime, 40 mm lățime și 20 mm înălțime.
+3. Așază în același fel un {{ui:shape.cylinder}} la mijloc, de 14 mm diametru și 30 mm înălțime. Trebuie să fie mai înalt decât cubul, ca să treacă complet prin el.
+4. Selectează cilindrul și fă clic pe {{ui:inspector.hole}} în dreapta. Devine transparent: corpul a devenit o unealtă care îndepărtează material.
+5. Selectează ambele forme și fă clic pe {{ui:editor.tool.group}}. Cubul are acum o gaură.
+
+![Cilindrul este o gaură și iese pe partea de sus a cubului.](shot:hole-before)
+
+![După grupare, cubul are un alezaj.](shot:hole-after)
+
+Așa se fac alezajele, canalele și buzunarele. Capitolul [Corpuri și găuri](chapter:solids-and-holes) îl explică în detaliu.
+
+## Noutăți de la ultima ta vizită
+
+Când deschizi din nou layerling după o actualizare, un card de pe pagina de start enumeră ce s-a adăugat de la ultima ta vizită: fiecare versiune de atunci, cea mai nouă prima. După o lungă absență derulezi în jos în interiorul cardului. Sub ele, {{ui:whatsNew.earlier}} adaugă și versiunile dinainte de ultima ta vizită. Închide-l cu {{ui:whatsNew.dismiss}} și rămâne închis până la următoarea actualizare. {{ui:whatsNew.footerLink}} din subsolul paginii de start arată din nou ultimele adăugiri oricând. În editor, butonul {{ui:whatsNew.footerLink}} de lângă {{ui:editor.guide}} din dreapta sus, sau căutarea de comenzi, deschide aceeași listă; rămâne deschisă lângă proiectul tău cât timp încerci noutățile. Browserul ține minte ultima versiune pe care ai văzut-o, iar nimic despre tine nu pleacă din el.
+
+Din când în când, deasupra lui apare un al doilea card: o înștiințare de la autorul layerling, de exemplu despre o pauză în care răspunsurile vin mai încet. Se arată doar în zilele pentru care este menită, iar {{ui:whatsNew.dismiss}} o dă la o parte.
+
+Pe o copie de layerling de pe propriul calculator sau server, înștiințarea „Update available” are un buton, {{ui:update.previewShow}}, care enumeră ce aduce actualizarea înainte să o instalezi. Lista este preluată de pe GitHub doar când apeși butonul.
+
+## De la proiect la printare
+
+Când piesa ta este gata, fă clic pe {{ui:editor.export}}, alege STL sau 3MF și descarcă fișierul. Deschide-l în slicer, de exemplu Bambu Studio, PrusaSlicer, OrcaSlicer sau Cura. Dacă alegi imprimanta în setări, poți vedea în timpul construirii dacă piesa încape pe platforma de printare. Mai multe în [Printare](chapter:printing).
+
+> **Sfat:** Dacă vii de la Tinkercad, te vei descurca repede: platforma, formele, corpul și gaura, gruparea, alinierea și oglindirea funcționează aproape la fel. Noutățile sunt mai ales teșitura și rotunjirea, scobirea, filetele și schițele. Proiectele tale Tinkercad pot veni și ele, vezi [Fișiere, salvare și partajare](chapter:files-and-saving).

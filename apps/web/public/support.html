@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="robots" content="index, follow" />
     <title>Support layerling</title>
-    <meta name="description" content="layerling is a free open-source project. Three ways to chip in if it saves you time." />
+    <meta name="description" content="layerling is a free open-source project. Ways to chip in if it saves you time." />
     <link rel="icon" href="/assets/layerling/layerling-logo.svg" />
     <style>
       :root {
@@ -15,6 +15,8 @@
         --ground: #fbf8f0;
         --card: #ffffff;
         --edge: #ede4d4;
+        --chip-bg: #f6efe2;
+        --chip-ink: #5a4835;
         --accent: #ad6206;
         --accent-ink: #ffffff;
       }
@@ -63,9 +65,29 @@
         padding: 14px 16px; border: 1px solid var(--edge); border-radius: 8px;
       }
       .way strong { font-size: 16px; }
-      .way span { grid-column: 1; color: var(--muted); font-size: 13px; line-height: 1.5; }
+      .way .desc { grid-column: 1; color: var(--muted); font-size: 13px; line-height: 1.5; }
+      .methods {
+        grid-column: 1; display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+        margin-top: 6px;
+      }
+      .chip {
+        display: inline-flex; align-items: center; height: 24px; padding: 0 8px;
+        font-size: 12px; font-weight: 600; line-height: 1; white-space: nowrap;
+        color: var(--chip-ink); background: var(--chip-bg);
+        border: 1px solid var(--edge); border-radius: 5px;
+      }
+      .pay-mark {
+        display: inline-block; height: 24px; width: auto; vertical-align: middle; flex-shrink: 0;
+      }
+      .gpay-mark {
+        display: inline-flex; align-items: center; justify-content: center;
+        width: 46px; height: 24px; overflow: hidden; flex-shrink: 0;
+      }
+      .gpay-mark img {
+        width: 65.3px; height: 44.3px; max-width: none; display: block;
+      }
       .way .go {
-        grid-column: 2; grid-row: 1 / span 2; justify-self: end;
+        grid-column: 2; grid-row: 1 / span 3; justify-self: end;
         padding: 8px 16px; font-weight: 700; text-decoration: none; white-space: nowrap;
         color: var(--accent-ink); background: var(--accent); border-radius: 6px;
       }
@@ -89,6 +111,8 @@
           --ground: #1b140d;
           --card: #2d2217;
           --edge: #514130;
+          --chip-bg: #241b12;
+          --chip-ink: #d4c3b0;
           --accent: #f3a452;
           --accent-ink: #1b140d;
         }
@@ -100,63 +124,964 @@
       <a href="/"><img src="/assets/layerling/layerling-logo.svg" alt="" /></a>
       <a class="brand" href="/">
         <div class="name">layerling</div>
-        <div class="claim">Easy 3D CAD for 3D printing</div>
+        <div class="claim" data-k="claim">Easy 3D CAD for 3D printing</div>
       </a>
-      <div class="lang" role="group" aria-label="Language">
-        <button type="button" data-set="en" aria-pressed="true">EN</button>
-        <button type="button" data-set="de" aria-pressed="false">DE</button>
-      </div>
+      <select class="lang" id="lang" aria-label="Language"></select>
     </header>
 
     <main>
-      <div data-l="en">
-        <h1>Keep layerling free</h1>
-        <p>layerling is free, needs no account and shows no intrusive ads. Everything runs in your browser, so there is no company behind it and no income from it.</p>
-        <p>If it saved you an evening of fighting with a CAD program, or you simply like it, a small contribution helps to cover the server costs and the development of new features. Pick whatever suits you.</p>
-        <ul class="ways">
-          <li class="way"><strong>PayPal or card</strong><span>Donation in euros, one-time or monthly. Any amount; paying by card works without a PayPal account.</span><a class="go" href="https://www.paypal.com/donate?business=TX5T9PET4XKWN&amp;item_name=layerling&amp;currency_code=EUR" rel="noopener">Donate</a></li>
-          <li class="way"><strong>PayPal to friends and family</strong><span>Send any amount with PayPal's &ldquo;Friends and family&rdquo; option to <b>paypal@layerling.com</b>. No fees are taken off, so all of it arrives; it needs a PayPal account.</span><a class="go" href="https://www.paypal.com/myaccount/transfer/homepage/pay" rel="noopener">Open PayPal</a></li>
-          <li class="way"><strong>Ko-fi</strong><span>Buy a coffee, one-time or monthly.</span><a class="go" href="https://ko-fi.com/henmedia" rel="noopener">Open Ko-fi</a></li>
-          <li class="way"><strong>GitHub Sponsors</strong><span>Support monthly or once through your GitHub account, where the source code lives.</span><a class="go" href="https://github.com/sponsors/henmedia" rel="noopener">Open Sponsors</a></li>
-        </ul>
-        <p class="small">No pressure: layerling stays free either way. Telling others about it or sharing a design you made with it helps just as much. Thank you!</p>
-      </div>
-
-      <div data-l="de">
-        <h1>layerling kostenlos halten</h1>
-        <p>layerling ist kostenlos, braucht kein Konto und zeigt keine aufdringliche Werbung. Alles läuft in deinem Browser; hinter dem Projekt steht keine Firma, und es bringt auch nichts ein.</p>
-        <p>Wenn dir layerling einen Abend Kampf mit einem CAD-Programm erspart hat oder es dir einfach gefällt, hilft ein kleiner Beitrag, die Serverkosten und die Entwicklung neuer Funktionen zu finanzieren. Such dir den Weg aus, der dir passt.</p>
-        <ul class="ways">
-          <li class="way"><strong>PayPal oder Kartenzahlung</strong><span>Spende in Euro, einmalig oder monatlich. Beliebiger Betrag; mit Kartenzahlung geht es auch ohne PayPal-Konto.</span><a class="go" href="https://www.paypal.com/donate?business=TX5T9PET4XKWN&amp;item_name=layerling&amp;currency_code=EUR" rel="noopener">Spenden</a></li>
-          <li class="way"><strong>PayPal an Freunde und Familie</strong><span>Sende einen beliebigen Betrag mit PayPals Option &bdquo;Freunde und Familie&ldquo; an <b>paypal@layerling.com</b>. Es werden keine Gebühren abgezogen, es kommt also alles an; dafür brauchst du ein PayPal-Konto.</span><a class="go" href="https://www.paypal.com/myaccount/transfer/homepage/pay" rel="noopener">PayPal öffnen</a></li>
-          <li class="way"><strong>Ko-fi</strong><span>Einen Kaffee ausgeben, einmalig oder monatlich.</span><a class="go" href="https://ko-fi.com/henmedia" rel="noopener">Ko-fi öffnen</a></li>
-          <li class="way"><strong>GitHub Sponsors</strong><span>Monatlich oder einmalig über dein GitHub-Konto, dort liegt auch der Quelltext.</span><a class="go" href="https://github.com/sponsors/henmedia" rel="noopener">Sponsors öffnen</a></li>
-        </ul>
-        <p class="small">Kein Druck: layerling bleibt in jedem Fall kostenlos. Genauso hilft es, wenn du davon erzählst oder ein damit gebautes Design zeigst. Danke!</p>
-      </div>
+      <h1 data-k="h1">Keep layerling free</h1>
+      <p data-k="p1">layerling is free, needs no account and shows no intrusive ads. Everything runs in your browser, so there is no company behind it and no income from it.</p>
+      <p data-k="p2">If it saved you an evening of fighting with a CAD program, or you simply like it, a small contribution helps to cover the server costs and the development of new features. Pick whatever suits you.</p>
+      <ul class="ways">
+        <li class="way">
+          <strong data-k="w1t">PayPal or card</strong>
+          <span class="desc" data-k="w1d">Donation in euros, one-time or monthly. Any amount; paying by card works without a PayPal account.</span>
+          <div class="methods" data-ka="methods">
+            <span class="chip">PayPal</span>
+            <span class="chip" data-k="w1c1">SEPA / bank (via PayPal)</span>
+            <span class="chip">Visa / Mastercard / Amex</span>
+            <span class="chip" data-k="w1c2">No account (card)</span>
+          </div>
+          <a class="go" href="https://www.paypal.com/donate?business=TX5T9PET4XKWN&amp;item_name=layerling&amp;currency_code=EUR" rel="noopener" data-k="w1go">Donate</a>
+        </li>
+        <li class="way">
+          <strong data-k="w2t">PayPal to friends and family</strong>
+          <span class="desc" data-k="w2d" data-mail="paypal@layerling.com">Send any amount with PayPal&#x27;s “Friends and family” option to paypal@layerling.com. No fees are taken off, so all of it arrives; it needs a PayPal account.</span>
+          <div class="methods" data-ka="methods">
+            <span class="chip" data-k="w2c1">PayPal balance</span>
+            <span class="chip" data-k="w2c2">Bank / SEPA</span>
+            <span class="chip" data-k="w2c3">No fees</span>
+            <span class="chip" data-k="w2c4">One-time</span>
+          </div>
+          <a class="go" href="https://www.paypal.com/myaccount/transfer/homepage/pay" rel="noopener" data-k="w2go">Open PayPal</a>
+        </li>
+        <li class="way">
+          <strong>Ko-fi</strong>
+          <span class="desc" data-k="w3d">Buy a coffee, one-time or monthly – no Ko-fi account needed. Apple Pay and Google Pay work for one-time tips.</span>
+          <div class="methods" data-ka="methods">
+            <img class="pay-mark" src="/assets/support/apple-pay-mark.svg" alt="Apple Pay" width="38" height="24" />
+            <span class="gpay-mark"><img src="/assets/support/google-pay-mark.svg" alt="Google Pay" width="65" height="44" /></span>
+            <span class="chip">Visa / Mastercard / Amex</span>
+            <span class="chip">PayPal</span>
+            <span class="chip" data-k="w3c1">No account needed</span>
+            <span class="chip">Link</span>
+            <span class="chip" data-kt="w3tip" title="Depending on country in EUR: iDEAL (NL), Bancontact (BE), Przelewy24 (PL)">iDEAL / Bancontact / P24</span>
+          </div>
+          <a class="go" href="https://ko-fi.com/henmedia" rel="noopener" data-k="w3go">Open Ko-fi</a>
+        </li>
+        <li class="way">
+          <strong>GitHub Sponsors</strong>
+          <span class="desc" data-k="w4d">Support monthly or once through your GitHub account, where the source code lives.</span>
+          <div class="methods" data-ka="methods">
+            <span class="chip">Visa / Mastercard / Amex</span>
+            <span class="chip" data-k="w4c1">Invoice (organizations)</span>
+            <span class="chip" data-k="w4c2">GitHub account</span>
+          </div>
+          <a class="go" href="https://github.com/sponsors/henmedia" rel="noopener" data-k="w4go">Open Sponsors</a>
+        </li>
+      </ul>
+      <p class="small" data-k="small">No pressure: layerling stays free either way. Telling others about it or sharing a design you made with it helps just as much. Thank you!</p>
     </main>
 
     <footer>
       <a href="/">layerling</a> ·
-      <a href="/impressum.html">Impressum / Legal notice</a> ·
-      <a href="/datenschutz.html">Datenschutz / Privacy</a>
+      <a href="/impressum.html" data-k="imprint">Legal notice</a> ·
+      <a href="/datenschutz.html" data-k="privacy">Privacy</a>
     </footer>
 
     <script>
+      /* The texts of every language. English is also in the markup above, so the page reads without script. To change a text,
+         edit it here for every language; the order of the languages follows the program's own list. */
+      var TEXTS = {
+ "en": {
+  "title": "Support layerling",
+  "desc": "layerling is a free open-source project. Ways to chip in if it saves you time.",
+  "h1": "Keep layerling free",
+  "p1": "layerling is free, needs no account and shows no intrusive ads. Everything runs in your browser, so there is no company behind it and no income from it.",
+  "p2": "If it saved you an evening of fighting with a CAD program, or you simply like it, a small contribution helps to cover the server costs and the development of new features. Pick whatever suits you.",
+  "methods": "Payment methods",
+  "w1t": "PayPal or card",
+  "w1d": "Donation in euros, one-time or monthly. Any amount; paying by card works without a PayPal account.",
+  "w1c1": "SEPA / bank (via PayPal)",
+  "w1c2": "No account (card)",
+  "w1go": "Donate",
+  "w2t": "PayPal to friends and family",
+  "w2d": "Send any amount with PayPal's “Friends and family” option to {mail}. No fees are taken off, so all of it arrives; it needs a PayPal account.",
+  "w2c1": "PayPal balance",
+  "w2c2": "Bank / SEPA",
+  "w2c3": "No fees",
+  "w2c4": "One-time",
+  "w2go": "Open PayPal",
+  "w3d": "Buy a coffee, one-time or monthly – no Ko-fi account needed. Apple Pay and Google Pay work for one-time tips.",
+  "w3c1": "No account needed",
+  "w3tip": "Depending on country in EUR: iDEAL (NL), Bancontact (BE), Przelewy24 (PL)",
+  "w3go": "Open Ko-fi",
+  "w4d": "Support monthly or once through your GitHub account, where the source code lives.",
+  "w4c1": "Invoice (organizations)",
+  "w4c2": "GitHub account",
+  "w4go": "Open Sponsors",
+  "small": "No pressure: layerling stays free either way. Telling others about it or sharing a design you made with it helps just as much. Thank you!",
+  "claim": "Easy 3D CAD for 3D printing",
+  "imprint": "Imprint",
+  "privacy": "Privacy Policy"
+ },
+ "ms": {
+  "title": "Sokong layerling",
+  "desc": "layerling ialah projek sumber terbuka yang percuma. Cara untuk menyumbang jika ia menjimatkan masa anda.",
+  "h1": "Pastikan layerling kekal percuma",
+  "p1": "layerling percuma, tidak memerlukan akaun dan tidak memaparkan iklan yang mengganggu. Semuanya berjalan dalam pelayar anda, jadi tiada syarikat di sebaliknya dan tiada pendapatan daripadanya.",
+  "p2": "Jika ia menjimatkan satu petang anda daripada bergelut dengan program CAD, atau anda sekadar menyukainya, sumbangan kecil membantu menampung kos pelayan dan pembangunan ciri baharu. Pilih mana-mana yang sesuai dengan anda.",
+  "methods": "Kaedah pembayaran",
+  "w1t": "PayPal atau kad",
+  "w1d": "Sumbangan dalam euro, sekali sahaja atau setiap bulan. Sebarang jumlah; bayaran dengan kad boleh dibuat tanpa akaun PayPal.",
+  "w1c1": "SEPA / bank (melalui PayPal)",
+  "w1c2": "Tanpa akaun (kad)",
+  "w1go": "Sumbang",
+  "w2t": "PayPal kepada rakan dan keluarga",
+  "w2d": "Hantar sebarang jumlah dengan pilihan “Rakan dan Keluarga” PayPal ke {mail}. Tiada yuran ditolak, jadi semuanya sampai; ia memerlukan akaun PayPal.",
+  "w2c1": "Baki PayPal",
+  "w2c2": "Bank / SEPA",
+  "w2c3": "Tiada yuran",
+  "w2c4": "Sekali sahaja",
+  "w2go": "Buka PayPal",
+  "w3d": "Belanja secawan kopi, sekali sahaja atau setiap bulan – tidak perlu akaun Ko-fi. Apple Pay dan Google Pay boleh digunakan untuk tip sekali sahaja.",
+  "w3c1": "Tidak perlu akaun",
+  "w3tip": "Bergantung pada negara dalam EUR: iDEAL (NL), Bancontact (BE), Przelewy24 (PL)",
+  "w3go": "Buka Ko-fi",
+  "w4d": "Sokong setiap bulan atau sekali sahaja melalui akaun GitHub anda, tempat kod sumber berada.",
+  "w4c1": "Invois (organisasi)",
+  "w4c2": "Akaun GitHub",
+  "w4go": "Buka Sponsors",
+  "small": "Tiada paksaan: layerling tetap percuma walau apa pun. Memberitahu orang lain tentangnya atau berkongsi reka bentuk yang anda hasilkan dengannya juga sama membantu. Terima kasih!",
+  "claim": "CAD 3D yang mudah untuk pencetakan 3D",
+  "imprint": "Imprint",
+  "privacy": "Privacy Policy"
+ },
+ "cs": {
+  "title": "Podpořit layerling",
+  "desc": "layerling je svobodný projekt s otevřeným kódem zdarma. Způsoby, jak přispět, pokud vám ušetří čas.",
+  "h1": "Ať layerling zůstane zdarma",
+  "p1": "layerling je zdarma, nevyžaduje účet a nezobrazuje vtíravé reklamy. Vše běží ve vašem prohlížeči, takže za ním nestojí žádná firma a nemá z něj žádný příjem.",
+  "p2": "Pokud vám ušetřil večer zápasení s CAD programem nebo se vám prostě líbí, malý příspěvek pomůže pokrýt náklady na server a vývoj nových funkcí. Vyberte si, co vám vyhovuje.",
+  "methods": "Způsoby platby",
+  "w1t": "PayPal nebo karta",
+  "w1d": "Dar v eurech, jednorázově nebo měsíčně. Libovolná částka; platba kartou funguje bez účtu PayPal.",
+  "w1c1": "SEPA / banka (přes PayPal)",
+  "w1c2": "Bez účtu (karta)",
+  "w1go": "Přispět",
+  "w2t": "PayPal přátelům a rodině",
+  "w2d": "Pošlete libovolnou částku pomocí možnosti PayPalu „Přátelé a rodina“ na adresu {mail}. Nestrhávají se žádné poplatky, takže dorazí celá částka; vyžaduje účet PayPal.",
+  "w2c1": "Zůstatek PayPal",
+  "w2c2": "Banka / SEPA",
+  "w2c3": "Bez poplatků",
+  "w2c4": "Jednorázově",
+  "w2go": "Otevřít PayPal",
+  "w3d": "Kupte nám kávu, jednorázově nebo měsíčně – účet Ko-fi není potřeba. Apple Pay a Google Pay fungují pro jednorázové spropitné.",
+  "w3c1": "Bez nutnosti účtu",
+  "w3tip": "Podle země v EUR: iDEAL (NL), Bancontact (BE), Przelewy24 (PL)",
+  "w3go": "Otevřít Ko-fi",
+  "w4d": "Podpořte nás měsíčně nebo jednorázově přes svůj účet GitHub, kde žije zdrojový kód.",
+  "w4c1": "Faktura (organizace)",
+  "w4c2": "Účet GitHub",
+  "w4go": "Otevřít Sponsors",
+  "small": "Bez tlaku: layerling zůstane zdarma tak či tak. Stejně pomůže, když o něm řeknete ostatním nebo sdílíte návrh, který jste s ním vytvořili. Děkujeme!",
+  "claim": "Snadné 3D modelování pro 3D tisk",
+  "imprint": "Údaje o provozovateli",
+  "privacy": "Ochrana osobních údajů"
+ },
+ "da": {
+  "title": "Støt layerling",
+  "desc": "layerling er et gratis open source-projekt. Sådan kan du bidrage, hvis det sparer dig tid.",
+  "h1": "Hold layerling gratis",
+  "p1": "layerling er gratis, kræver ingen konto og viser ingen påtrængende reklamer. Alt kører i din browser, så der er ingen virksomhed bag, og det giver ingen indtægt.",
+  "p2": "Hvis det har sparet dig en aften i kamp med et CAD-program, eller hvis du bare kan lide det, hjælper et lille bidrag med at dække serveromkostninger og udviklingen af nye funktioner. Vælg det, der passer dig.",
+  "methods": "Betalingsmåder",
+  "w1t": "PayPal eller kort",
+  "w1d": "Donation i euro, enkeltvis eller månedligt. Vilkårligt beløb; betaling med kort virker uden PayPal-konto.",
+  "w1c1": "SEPA / bank (via PayPal)",
+  "w1c2": "Ingen konto (kort)",
+  "w1go": "Donér",
+  "w2t": "PayPal til venner og familie",
+  "w2d": "Send et vilkårligt beløb med PayPals valgmulighed »Venner og familie« til {mail}. Der trækkes ingen gebyrer, så hele beløbet når frem; det kræver en PayPal-konto.",
+  "w2c1": "PayPal-saldo",
+  "w2c2": "Bank / SEPA",
+  "w2c3": "Ingen gebyrer",
+  "w2c4": "Enkeltvis",
+  "w2go": "Åbn PayPal",
+  "w3d": "Giv en kop kaffe, enkeltvis eller månedligt – ingen Ko-fi-konto nødvendig. Apple Pay og Google Pay virker til enkeltstående bidrag.",
+  "w3c1": "Ingen konto nødvendig",
+  "w3tip": "Afhængigt af land i EUR: iDEAL (NL), Bancontact (BE), Przelewy24 (PL)",
+  "w3go": "Åbn Ko-fi",
+  "w4d": "Støt månedligt eller én gang via din GitHub-konto, hvor kildekoden ligger.",
+  "w4c1": "Faktura (organisationer)",
+  "w4c2": "GitHub-konto",
+  "w4go": "Åbn Sponsors",
+  "small": "Ingen forpligtelse: layerling forbliver gratis under alle omstændigheder. At fortælle andre om det eller dele et design, du har lavet med det, hjælper lige så meget. Tak!",
+  "claim": "Let 3D-CAD til 3D-print",
+  "imprint": "Impressum",
+  "privacy": "Privatlivspolitik"
+ },
+ "de": {
+  "title": "layerling unterstützen",
+  "desc": "layerling ist ein kostenloses Open-Source-Projekt. Wege, etwas beizutragen, wenn es dir Zeit spart.",
+  "h1": "layerling kostenlos halten",
+  "p1": "layerling ist kostenlos, braucht kein Konto und zeigt keine aufdringliche Werbung. Alles läuft in deinem Browser; hinter dem Projekt steht keine Firma, und es bringt auch nichts ein.",
+  "p2": "Wenn dir layerling einen Abend Kampf mit einem CAD-Programm erspart hat oder es dir einfach gefällt, hilft ein kleiner Beitrag, die Serverkosten und die Entwicklung neuer Funktionen zu finanzieren. Such dir den Weg aus, der dir passt.",
+  "methods": "Zahlungsarten",
+  "w1t": "PayPal oder Kartenzahlung",
+  "w1d": "Spende in Euro, einmalig oder monatlich. Beliebiger Betrag; mit Kartenzahlung geht es auch ohne PayPal-Konto.",
+  "w1c1": "SEPA (über PayPal)",
+  "w1c2": "Ohne Konto (Karte)",
+  "w1go": "Spenden",
+  "w2t": "PayPal an Freunde und Familie",
+  "w2d": "Sende einen beliebigen Betrag mit PayPals Option „Freunde und Familie“ an {mail}. Es werden keine Gebühren abgezogen, es kommt also alles an; dafür brauchst du ein PayPal-Konto.",
+  "w2c1": "PayPal-Guthaben",
+  "w2c2": "Bankkonto / SEPA",
+  "w2c3": "Ohne Gebühren",
+  "w2c4": "Einmalig",
+  "w2go": "PayPal öffnen",
+  "w3d": "Einen Kaffee ausgeben, einmalig oder monatlich – auch ohne Ko-fi-Konto. Apple Pay und Google Pay funktionieren für einmalige Beträge.",
+  "w3c1": "Ohne Konto",
+  "w3tip": "Je nach Land in EUR: iDEAL (NL), Bancontact (BE), Przelewy24 (PL)",
+  "w3go": "Ko-fi öffnen",
+  "w4d": "Monatlich oder einmalig über dein GitHub-Konto, dort liegt auch der Quelltext.",
+  "w4c1": "Rechnung (Organisationen)",
+  "w4c2": "GitHub-Konto",
+  "w4go": "Sponsors öffnen",
+  "small": "Kein Druck: layerling bleibt in jedem Fall kostenlos. Genauso hilft es, wenn du davon erzählst oder ein damit gebautes Design zeigst. Danke!",
+  "claim": "Einfaches 3D-CAD für den 3D-Druck",
+  "imprint": "Impressum",
+  "privacy": "Datenschutz"
+ },
+ "es": {
+  "title": "Apoyar a layerling",
+  "desc": "layerling es un proyecto gratuito de código abierto. Formas de echar una mano si te ahorra tiempo.",
+  "h1": "Mantén layerling gratuito",
+  "p1": "layerling es gratuito, no necesita cuenta y no muestra anuncios molestos. Todo se ejecuta en tu navegador, así que no hay ninguna empresa detrás ni ingresos por él.",
+  "p2": "Si te ha ahorrado una tarde de peleas con un programa de CAD, o simplemente te gusta, una pequeña aportación ayuda a cubrir los costes del servidor y el desarrollo de nuevas funciones. Elige lo que más te convenga.",
+  "methods": "Formas de pago",
+  "w1t": "PayPal o tarjeta",
+  "w1d": "Donación en euros, única o mensual. Cualquier importe; pagar con tarjeta funciona sin cuenta de PayPal.",
+  "w1c1": "SEPA / banco (vía PayPal)",
+  "w1c2": "Sin cuenta (tarjeta)",
+  "w1go": "Donar",
+  "w2t": "PayPal a familiares y amigos",
+  "w2d": "Envía el importe que quieras con la opción «Familiares y amigos» de PayPal a {mail}. No se descuentan comisiones, así que llega todo; necesita una cuenta de PayPal.",
+  "w2c1": "Saldo de PayPal",
+  "w2c2": "Banco / SEPA",
+  "w2c3": "Sin comisiones",
+  "w2c4": "Única",
+  "w2go": "Abrir PayPal",
+  "w3d": "Invita a un café, una vez o cada mes – sin necesidad de cuenta de Ko-fi. Apple Pay y Google Pay funcionan para propinas únicas.",
+  "w3c1": "Sin cuenta",
+  "w3tip": "Según el país, en EUR: iDEAL (NL), Bancontact (BE), Przelewy24 (PL)",
+  "w3go": "Abrir Ko-fi",
+  "w4d": "Apoya cada mes o una sola vez a través de tu cuenta de GitHub, donde está el código fuente.",
+  "w4c1": "Factura (organizaciones)",
+  "w4c2": "Cuenta de GitHub",
+  "w4go": "Abrir Sponsors",
+  "small": "Sin presión: layerling seguirá siendo gratuito de todos modos. Hablar de él a otras personas o compartir un diseño hecho con él ayuda igual. ¡Gracias!",
+  "claim": "CAD 3D fácil para impresión 3D",
+  "imprint": "Aviso legal",
+  "privacy": "Política de privacidad"
+ },
+ "fr": {
+  "title": "Soutenir layerling",
+  "desc": "layerling est un projet libre et gratuit. Voici comment contribuer si ce programme vous fait gagner du temps.",
+  "h1": "Gardons layerling gratuit",
+  "p1": "layerling est gratuit, ne demande pas de compte et n'affiche aucune publicité envahissante. Tout fonctionne dans votre navigateur : il n'y a donc aucune entreprise derrière et aucun revenu.",
+  "p2": "Si layerling vous a épargné une soirée de lutte avec un logiciel de CAO, ou si vous l'aimez tout simplement, une petite contribution aide à couvrir les frais de serveur et le développement de nouvelles fonctions. Choisissez ce qui vous convient.",
+  "methods": "Moyens de paiement",
+  "w1t": "PayPal ou carte",
+  "w1d": "Don en euros, ponctuel ou mensuel. Le montant est libre ; le paiement par carte fonctionne sans compte PayPal.",
+  "w1c1": "SEPA / banque (via PayPal)",
+  "w1c2": "Sans compte (carte)",
+  "w1go": "Faire un don",
+  "w2t": "PayPal entre proches",
+  "w2d": "Envoyez le montant de votre choix avec l'option « Entre proches » de PayPal à {mail}. Aucuns frais ne sont déduits, donc tout arrive à destination ; un compte PayPal est nécessaire.",
+  "w2c1": "Solde PayPal",
+  "w2c2": "Banque / SEPA",
+  "w2c3": "Sans frais",
+  "w2c4": "Ponctuel",
+  "w2go": "Ouvrir PayPal",
+  "w3d": "Offrez un café, ponctuel ou mensuel – aucun compte Ko-fi nécessaire. Apple Pay et Google Pay fonctionnent pour les dons ponctuels.",
+  "w3c1": "Sans compte",
+  "w3tip": "Selon le pays, en EUR : iDEAL (NL), Bancontact (BE), Przelewy24 (PL)",
+  "w3go": "Ouvrir Ko-fi",
+  "w4d": "Soutenez-nous chaque mois ou une seule fois via votre compte GitHub, là où se trouve le code source.",
+  "w4c1": "Facture (organisations)",
+  "w4c2": "Compte GitHub",
+  "w4go": "Ouvrir Sponsors",
+  "small": "Aucune pression : layerling reste gratuit dans tous les cas. En parler autour de vous ou partager une création réalisée avec layerling aide tout autant. Merci !",
+  "claim": "CAO 3D facile pour l'impression 3D",
+  "imprint": "Mentions légales",
+  "privacy": "Politique de confidentialité"
+ },
+ "it": {
+  "title": "Sostieni layerling",
+  "desc": "layerling è un progetto open source gratuito. Ecco come dare una mano se ti fa risparmiare tempo.",
+  "h1": "Aiutaci a mantenere layerling gratuito",
+  "p1": "layerling è gratuito, non richiede nessun account e non mostra pubblicità invadente. Tutto funziona nel tuo browser, quindi non c'è nessuna azienda dietro e non ne ricaviamo alcun guadagno.",
+  "p2": "Se ti ha fatto risparmiare una serata a litigare con un programma CAD, o semplicemente ti piace, un piccolo contributo aiuta a coprire i costi del server e lo sviluppo di nuove funzioni. Scegli ciò che preferisci.",
+  "methods": "Metodi di pagamento",
+  "w1t": "PayPal o carta",
+  "w1d": "Donazione in euro, una tantum o mensile. Qualsiasi importo; pagare con la carta funziona anche senza un account PayPal.",
+  "w1c1": "SEPA / banca (tramite PayPal)",
+  "w1c2": "Senza account (carta)",
+  "w1go": "Dona",
+  "w2t": "PayPal a familiari e amici",
+  "w2d": "Invia qualsiasi importo con l'opzione “Familiari e amici” di PayPal a {mail}. Non vengono trattenute commissioni, quindi arriva tutto; serve un account PayPal.",
+  "w2c1": "Saldo PayPal",
+  "w2c2": "Banca / SEPA",
+  "w2c3": "Senza commissioni",
+  "w2c4": "Una tantum",
+  "w2go": "Apri PayPal",
+  "w3d": "Offri un caffè, una tantum o ogni mese – non serve un account Ko-fi. Apple Pay e Google Pay funzionano per le mance singole.",
+  "w3c1": "Nessun account necessario",
+  "w3tip": "A seconda del Paese, in EUR: iDEAL (NL), Bancontact (BE), Przelewy24 (PL)",
+  "w3go": "Apri Ko-fi",
+  "w4d": "Sostieni il progetto ogni mese o una volta sola tramite il tuo account GitHub, dove si trova il codice sorgente.",
+  "w4c1": "Fattura (organizzazioni)",
+  "w4c2": "Account GitHub",
+  "w4go": "Apri Sponsors",
+  "small": "Nessuna pressione: layerling resta gratuito in ogni caso. Parlarne ad altri o condividere un modello creato con layerling aiuta altrettanto. Grazie!",
+  "claim": "Semplice CAD 3D per la stampa 3D",
+  "imprint": "Note legali",
+  "privacy": "Informativa sulla privacy"
+ },
+ "hu": {
+  "title": "A layerling támogatása",
+  "desc": "A layerling ingyenes, nyílt forráskódú projekt. Így segíthetsz, ha időt spórolt neked.",
+  "h1": "Tartsuk ingyenesen a layerlinget",
+  "p1": "A layerling ingyenes, nem kér fiókot, és nem mutat tolakodó reklámokat. Minden a böngésződben fut, ezért nincs mögötte cég, és bevétele sincs belőle.",
+  "p2": "Ha megspórolt neked egy estét egy CAD-programmal való küzdelemből, vagy egyszerűen csak tetszik, egy kis hozzájárulás segít fedezni a szerverköltségeket és az új funkciók fejlesztését. Válaszd azt, ami neked megfelel.",
+  "methods": "Fizetési módok",
+  "w1t": "PayPal vagy kártya",
+  "w1d": "Adomány euróban, egyszeri vagy havi. Tetszőleges összeg; kártyás fizetés PayPal-fiók nélkül is működik.",
+  "w1c1": "SEPA / bank (PayPalon át)",
+  "w1c2": "Fiók nélkül (kártya)",
+  "w1go": "Adományozok",
+  "w2t": "PayPal „Barátok és család”",
+  "w2d": "Küldj tetszőleges összeget a PayPal „Barátok és család” opciójával ide: {mail}. Nem vonnak le díjat, így az egész összeg megérkezik; PayPal-fiók szükséges hozzá.",
+  "w2c1": "PayPal-egyenleg",
+  "w2c2": "Bank / SEPA",
+  "w2c3": "Díjmentes",
+  "w2c4": "Egyszeri",
+  "w2go": "PayPal megnyitása",
+  "w3d": "Vegyél egy kávét, egyszeri vagy havi alkalommal – Ko-fi-fiók nélkül. Az Apple Pay és a Google Pay az egyszeri borravalóknál működik.",
+  "w3c1": "Fiók nélkül",
+  "w3tip": "Országtól függően EUR-ban: iDEAL (NL), Bancontact (BE), Przelewy24 (PL)",
+  "w3go": "Ko-fi megnyitása",
+  "w4d": "Támogass havonta vagy egyszer a GitHub-fiókodon keresztül, ahol a forráskód található.",
+  "w4c1": "Számla (szervezeteknek)",
+  "w4c2": "GitHub-fiók",
+  "w4go": "Sponsors megnyitása",
+  "small": "Semmi kényszer: a layerling így is, úgy is ingyenes marad. Ha másoknak is beszélsz róla, vagy megosztasz egy vele készített tervet, az ugyanúgy sokat segít. Köszönöm!",
+  "claim": "Egyszerű 3D CAD 3D nyomtatáshoz",
+  "imprint": "Impresszum",
+  "privacy": "Adatvédelem"
+ },
+ "nl": {
+  "title": "layerling steunen",
+  "desc": "layerling is een gratis opensourceproject. Zo kun je een steentje bijdragen als het je tijd bespaart.",
+  "h1": "Houd layerling gratis",
+  "p1": "layerling is gratis, heeft geen account nodig en toont geen opdringerige advertenties. Alles draait in je browser, dus er zit geen bedrijf achter en het levert niets op.",
+  "p2": "Heeft het je een avond gevecht met een CAD-programma bespaard, of vind je het gewoon fijn, dan helpt een kleine bijdrage om de serverkosten en de ontwikkeling van nieuwe functies te dekken. Kies wat bij je past.",
+  "methods": "Betaalmethoden",
+  "w1t": "PayPal of kaart",
+  "w1d": "Donatie in euro, eenmalig of maandelijks. Elk bedrag; betalen met een kaart kan ook zonder PayPal-account.",
+  "w1c1": "SEPA / bank (via PayPal)",
+  "w1c2": "Geen account (kaart)",
+  "w1go": "Doneren",
+  "w2t": "PayPal naar vrienden en familie",
+  "w2d": "Stuur een willekeurig bedrag met de PayPal-optie “Vrienden en familie” naar {mail}. Er worden geen kosten afgetrokken, dus alles komt aan; je hebt wel een PayPal-account nodig.",
+  "w2c1": "PayPal-saldo",
+  "w2c2": "Bank / SEPA",
+  "w2c3": "Geen kosten",
+  "w2c4": "Eenmalig",
+  "w2go": "PayPal openen",
+  "w3d": "Trakteer me op een kop koffie, eenmalig of maandelijks – geen Ko-fi-account nodig. Apple Pay en Google Pay werken voor eenmalige fooien.",
+  "w3c1": "Geen account nodig",
+  "w3tip": "Afhankelijk van het land in EUR: iDEAL (NL), Bancontact (BE), Przelewy24 (PL)",
+  "w3go": "Ko-fi openen",
+  "w4d": "Steun maandelijks of eenmalig via je GitHub-account, waar de broncode staat.",
+  "w4c1": "Factuur (organisaties)",
+  "w4c2": "GitHub-account",
+  "w4go": "Sponsors openen",
+  "small": "Geen verplichting: layerling blijft hoe dan ook gratis. Anderen erover vertellen of een ontwerp delen dat je ermee hebt gemaakt helpt even veel. Bedankt!",
+  "claim": "Eenvoudige 3D-CAD voor 3D-printen",
+  "imprint": "Colofon",
+  "privacy": "Privacybeleid"
+ },
+ "nb": {
+  "title": "Støtt layerling",
+  "desc": "layerling er et gratis åpen kildekode-prosjekt. Slik kan du bidra hvis det sparer deg for tid.",
+  "h1": "Hjelp oss å holde layerling gratis",
+  "p1": "layerling er gratis, krever ingen konto og viser ingen påtrengende reklame. Alt kjører i nettleseren din, så det står ikke noe firma bak, og det gir ingen inntekter.",
+  "p2": "Har layerling spart deg for en kveld med kamp mot et CAD-program, eller liker du det rett og slett, hjelper et lite bidrag til å dekke serverkostnadene og utviklingen av nye funksjoner. Velg det som passer deg.",
+  "methods": "Betalingsmåter",
+  "w1t": "PayPal eller kort",
+  "w1d": "Donasjon i euro, engangs eller månedlig. Valgfritt beløp; du kan betale med kort uten PayPal-konto.",
+  "w1c1": "SEPA / bank (via PayPal)",
+  "w1c2": "Uten konto (kort)",
+  "w1go": "Doner",
+  "w2t": "PayPal til venner og familie",
+  "w2d": "Send et valgfritt beløp med PayPals alternativ «Venner og familie» til {mail}. Det trekkes ingen gebyrer, så hele beløpet kommer fram; det krever en PayPal-konto.",
+  "w2c1": "PayPal-saldo",
+  "w2c2": "Bank / SEPA",
+  "w2c3": "Ingen gebyrer",
+  "w2c4": "Engangs",
+  "w2go": "Åpne PayPal",
+  "w3d": "Spander en kaffe, engangs eller månedlig – du trenger ingen Ko-fi-konto. Apple Pay og Google Pay fungerer for engangsbidrag.",
+  "w3c1": "Ingen konto nødvendig",
+  "w3tip": "Avhengig av land i EUR: iDEAL (NL), Bancontact (BE), Przelewy24 (PL)",
+  "w3go": "Åpne Ko-fi",
+  "w4d": "Støtt månedlig eller én gang via GitHub-kontoen din, der kildekoden ligger.",
+  "w4c1": "Faktura (organisasjoner)",
+  "w4c2": "GitHub-konto",
+  "w4go": "Åpne Sponsors",
+  "small": "Ingen forpliktelser: layerling forblir gratis uansett. Å fortelle andre om det eller dele et design du har laget med det, hjelper like mye. Tusen takk!",
+  "claim": "Enkel 3D-CAD for 3D-utskrift",
+  "imprint": "Utgiverinformasjon",
+  "privacy": "Personvern"
+ },
+ "pl": {
+  "title": "Wesprzyj layerling",
+  "desc": "layerling to darmowy projekt open source. Sposoby, by dorzucić swoją cegiełkę, jeśli oszczędza Ci czas.",
+  "h1": "Niech layerling pozostanie darmowy",
+  "p1": "layerling jest darmowy, nie wymaga konta i nie pokazuje natrętnych reklam. Wszystko działa w Twojej przeglądarce, więc nie stoi za nim żadna firma i nie przynosi on żadnych dochodów.",
+  "p2": "Jeśli zaoszczędził Ci wieczór walki z programem CAD albo po prostu go lubisz, drobna wpłata pomaga pokryć koszty serwera i rozwój nowych funkcji. Wybierz to, co Ci odpowiada.",
+  "methods": "Metody płatności",
+  "w1t": "PayPal lub karta",
+  "w1d": "Darowizna w euro, jednorazowa lub co miesiąc. Dowolna kwota; płatność kartą działa bez konta PayPal.",
+  "w1c1": "SEPA / bank (przez PayPal)",
+  "w1c2": "Bez konta (karta)",
+  "w1go": "Wpłać",
+  "w2t": "PayPal dla przyjaciół i rodziny",
+  "w2d": "Wyślij dowolną kwotę przez PayPal, wybierając opcję „Przyjaciele i rodzina”, na adres {mail}. Nie są pobierane żadne opłaty, więc dociera całość; wymaga konta PayPal.",
+  "w2c1": "Saldo PayPal",
+  "w2c2": "Bank / SEPA",
+  "w2c3": "Bez opłat",
+  "w2c4": "Jednorazowo",
+  "w2go": "Otwórz PayPal",
+  "w3d": "Postaw kawę, jednorazowo lub co miesiąc – konto Ko-fi nie jest potrzebne. Apple Pay i Google Pay działają przy jednorazowych napiwkach.",
+  "w3c1": "Konto niepotrzebne",
+  "w3tip": "W zależności od kraju w EUR: iDEAL (NL), Bancontact (BE), Przelewy24 (PL)",
+  "w3go": "Otwórz Ko-fi",
+  "w4d": "Wspieraj co miesiąc lub jednorazowo przez swoje konto GitHub, na którym znajduje się kod źródłowy.",
+  "w4c1": "Faktura (organizacje)",
+  "w4c2": "Konto GitHub",
+  "w4go": "Otwórz Sponsors",
+  "small": "Bez presji: layerling pozostanie darmowy tak czy inaczej. Opowiedzenie o nim innym lub podzielenie się projektem, który w nim stworzysz, pomaga równie mocno. Dziękujemy!",
+  "claim": "Prosty CAD 3D do druku 3D",
+  "imprint": "Nota prawna",
+  "privacy": "Polityka prywatności"
+ },
+ "pt-pt": {
+  "title": "Apoiar o layerling",
+  "desc": "O layerling é um projeto gratuito e de código aberto. Formas de ajudar, se te poupa tempo.",
+  "h1": "Manter o layerling gratuito",
+  "p1": "O layerling é gratuito, não precisa de conta e não tem publicidade intrusiva. Tudo corre no teu navegador, por isso não há nenhuma empresa por trás e também não há receitas.",
+  "p2": "Se te poupou uma noite a lutar com um programa de CAD, ou se simplesmente gostas dele, uma pequena contribuição ajuda a cobrir os custos do servidor e o desenvolvimento de novas funcionalidades. Escolhe o que te for mais conveniente.",
+  "methods": "Formas de pagamento",
+  "w1t": "PayPal ou cartão",
+  "w1d": "Donativo em euros, único ou mensal. Qualquer valor; pagar com cartão funciona sem conta PayPal.",
+  "w1c1": "SEPA / banco (via PayPal)",
+  "w1c2": "Sem conta (cartão)",
+  "w1go": "Doar",
+  "w2t": "PayPal para amigos e família",
+  "w2d": "Envia o valor que quiseres com a opção “Amigos e família” do PayPal para {mail}. Não são descontadas comissões, por isso chega tudo; é preciso ter conta PayPal.",
+  "w2c1": "Saldo PayPal",
+  "w2c2": "Banco / SEPA",
+  "w2c3": "Sem comissões",
+  "w2c4": "Único",
+  "w2go": "Abrir o PayPal",
+  "w3d": "Oferece um café, uma só vez ou todos os meses – sem precisares de conta Ko-fi. Apple Pay e Google Pay funcionam para gorjetas únicas.",
+  "w3c1": "Sem conta",
+  "w3tip": "Consoante o país, em EUR: iDEAL (NL), Bancontact (BE), Przelewy24 (PL)",
+  "w3go": "Abrir o Ko-fi",
+  "w4d": "Apoia todos os meses ou uma só vez através da tua conta GitHub, onde está o código-fonte.",
+  "w4c1": "Fatura (organizações)",
+  "w4c2": "Conta GitHub",
+  "w4go": "Abrir o Sponsors",
+  "small": "Sem pressão: o layerling continua gratuito de qualquer forma. Falar dele a outras pessoas ou partilhar um design que fizeste com ele ajuda tanto como isso. Obrigado!",
+  "claim": "CAD 3D simples para impressão 3D",
+  "imprint": "Informações legais",
+  "privacy": "Política de privacidade"
+ },
+ "pt-br": {
+  "title": "Apoie o layerling",
+  "desc": "O layerling é um projeto gratuito e de código aberto. Formas de contribuir se ele economiza o seu tempo.",
+  "h1": "Ajude a manter o layerling gratuito",
+  "p1": "O layerling é gratuito, não exige conta e não mostra anúncios invasivos. Tudo roda no seu navegador, então não há empresa por trás dele e nenhuma renda com ele.",
+  "p2": "Se ele poupou você de uma noite brigando com um programa de CAD, ou se você simplesmente gosta dele, uma pequena contribuição ajuda a cobrir os custos do servidor e o desenvolvimento de novos recursos. Escolha o que for melhor para você.",
+  "methods": "Formas de pagamento",
+  "w1t": "PayPal ou cartão",
+  "w1d": "Doação em euros, única ou mensal. Qualquer valor; pagar com cartão funciona sem conta no PayPal.",
+  "w1c1": "SEPA / banco (via PayPal)",
+  "w1c2": "Sem conta (cartão)",
+  "w1go": "Doar",
+  "w2t": "PayPal para amigos e familiares",
+  "w2d": "Envie qualquer valor com a opção “Amigos e familiares” do PayPal para {mail}. Nenhuma taxa é descontada, então tudo chega; é preciso ter uma conta no PayPal.",
+  "w2c1": "Saldo do PayPal",
+  "w2c2": "Banco / SEPA",
+  "w2c3": "Sem taxas",
+  "w2c4": "Única",
+  "w2go": "Abrir o PayPal",
+  "w3d": "Pague um café, uma vez ou todo mês – sem precisar de conta no Ko-fi. Apple Pay e Google Pay funcionam para gorjetas únicas.",
+  "w3c1": "Sem precisar de conta",
+  "w3tip": "Dependendo do país, em EUR: iDEAL (NL), Bancontact (BE), Przelewy24 (PL)",
+  "w3go": "Abrir o Ko-fi",
+  "w4d": "Apoie todo mês ou uma vez só pela sua conta do GitHub, onde fica o código-fonte.",
+  "w4c1": "Fatura (organizações)",
+  "w4c2": "Conta do GitHub",
+  "w4go": "Abrir o Sponsors",
+  "small": "Sem pressão: o layerling continua gratuito de qualquer forma. Contar a outras pessoas sobre ele ou compartilhar um projeto que você fez com ele ajuda tanto quanto. Obrigado!",
+  "claim": "CAD 3D fácil para impressão 3D",
+  "imprint": "Informações legais",
+  "privacy": "Política de privacidade"
+ },
+ "ro": {
+  "title": "Susține layerling",
+  "desc": "layerling este un proiect open-source gratuit. Iată cum poți contribui dacă îți economisește timp.",
+  "h1": "Păstrează layerling gratuit",
+  "p1": "layerling este gratuit, nu cere cont și nu afișează reclame intruzive. Totul rulează în browserul tău, așa că în spatele lui nu există nicio companie și nu aduce niciun venit.",
+  "p2": "Dacă ți-a scutit o seară de luptă cu un program CAD sau pur și simplu îți place, o mică contribuție ajută la acoperirea costurilor serverului și la dezvoltarea de funcții noi. Alege ce ți se potrivește.",
+  "methods": "Metode de plată",
+  "w1t": "PayPal sau card",
+  "w1d": "Donație în euro, o singură dată sau lunar. Orice sumă; plata cu cardul funcționează și fără cont PayPal.",
+  "w1c1": "SEPA / bancă (prin PayPal)",
+  "w1c2": "Fără cont (card)",
+  "w1go": "Donează",
+  "w2t": "PayPal către prieteni și familie",
+  "w2d": "Trimite orice sumă cu opțiunea PayPal „Prieteni și familie” la {mail}. Nu se rețin comisioane, deci ajunge totul; este nevoie de un cont PayPal.",
+  "w2c1": "Sold PayPal",
+  "w2c2": "Bancă / SEPA",
+  "w2c3": "Fără comisioane",
+  "w2c4": "O singură dată",
+  "w2go": "Deschide PayPal",
+  "w3d": "Cumpără o cafea, o singură dată sau lunar – nu ai nevoie de cont Ko-fi. Apple Pay și Google Pay funcționează pentru bacșișuri unice.",
+  "w3c1": "Fără cont",
+  "w3tip": "În funcție de țară, în EUR: iDEAL (NL), Bancontact (BE), Przelewy24 (PL)",
+  "w3go": "Deschide Ko-fi",
+  "w4d": "Susține lunar sau o dată prin contul tău GitHub, unde se află codul sursă.",
+  "w4c1": "Factură (organizații)",
+  "w4c2": "Cont GitHub",
+  "w4go": "Deschide Sponsors",
+  "small": "Fără presiune: layerling rămâne gratuit oricum. Să spui și altora despre el sau să împărtășești un model creat cu el ajută la fel de mult. Mulțumim!",
+  "claim": "CAD 3D simplu pentru printare 3D",
+  "imprint": "Informații legale",
+  "privacy": "Confidențialitate"
+ },
+ "sl": {
+  "title": "Podpri layerling",
+  "desc": "layerling je brezplačen odprtokodni projekt. Načini, kako lahko pomagaš, če ti prihrani čas.",
+  "h1": "Naj layerling ostane brezplačen",
+  "p1": "layerling je brezplačen, ne zahteva računa in ne prikazuje vsiljivih oglasov. Vse teče v tvojem brskalniku, zato za njim ni podjetja in od njega ni nobenega dohodka.",
+  "p2": "Če ti je prihranil večer bojevanja s programom CAD ali ti je preprosto všeč, majhen prispevek pomaga kriti stroške strežnika in razvoj novih funkcij. Izberi, kar ti ustreza.",
+  "methods": "Načini plačila",
+  "w1t": "PayPal ali kartica",
+  "w1d": "Donacija v evrih, enkratna ali mesečna. Poljuben znesek; plačilo s kartico deluje tudi brez računa PayPal.",
+  "w1c1": "SEPA / banka (prek PayPala)",
+  "w1c2": "Brez računa (kartica)",
+  "w1go": "Doniraj",
+  "w2t": "PayPal prijateljem in družini",
+  "w2d": "Pošlji poljuben znesek z možnostjo PayPal »Prijatelji in družina« na {mail}. Nobene provizije se ne odtegnejo, zato prispe vse; potreben je račun PayPal.",
+  "w2c1": "Stanje PayPal",
+  "w2c2": "Banka / SEPA",
+  "w2c3": "Brez provizij",
+  "w2c4": "Enkratno",
+  "w2go": "Odpri PayPal",
+  "w3d": "Plačaj kavo, enkratno ali mesečno – računa Ko-fi ni treba. Apple Pay in Google Pay delujeta za enkratne napitnine.",
+  "w3c1": "Brez računa",
+  "w3tip": "Glede na državo v EUR: iDEAL (NL), Bancontact (BE), Przelewy24 (PL)",
+  "w3go": "Odpri Ko-fi",
+  "w4d": "Podpiraj mesečno ali enkrat prek svojega računa GitHub, kjer živi izvorna koda.",
+  "w4c1": "Račun (organizacije)",
+  "w4c2": "Račun GitHub",
+  "w4go": "Odpri Sponsors",
+  "small": "Brez pritiska: layerling ostaja brezplačen v vsakem primeru. Pripovedovanje drugim o njem ali deljenje oblike, ki si jo naredil z njim, pomaga prav toliko. Hvala!",
+  "claim": "Preprost 3D CAD za 3D tisk",
+  "imprint": "Odtis",
+  "privacy": "Zasebnost"
+ },
+ "fi": {
+  "title": "Tue layerling-projektia",
+  "desc": "layerling on ilmainen avoimen lähdekoodin projekti. Tässä tapoja auttaa, jos siitä on ollut sinulle hyötyä.",
+  "h1": "Pidetään layerling ilmaisena",
+  "p1": "layerling on ilmainen, ei vaadi käyttäjätiliä eikä näytä häiritseviä mainoksia. Kaikki toimii selaimessasi, joten sen takana ei ole yritystä eikä siitä saada tuloja.",
+  "p2": "Jos se säästi sinulta illan CAD-ohjelman kanssa painimiselta tai se vain miellyttää sinua, pieni tuki auttaa kattamaan palvelinkuluja ja uusien ominaisuuksien kehitystä. Valitse itsellesi sopiva tapa.",
+  "methods": "Maksutavat",
+  "w1t": "PayPal tai kortti",
+  "w1d": "Lahjoitus euroina, kertaluonteisesti tai kuukausittain. Summa on vapaa; korttimaksu onnistuu ilman PayPal-tiliä.",
+  "w1c1": "SEPA / pankki (PayPalin kautta)",
+  "w1c2": "Ei tiliä (kortti)",
+  "w1go": "Lahjoita",
+  "w2t": "PayPal ystäville ja perheelle",
+  "w2d": "Lähetä vapaavalintainen summa PayPalin ”Ystäville ja perheelle” -vaihtoehdolla osoitteeseen {mail}. Maksusta ei vähennetä kuluja, joten koko summa tulee perille; tämä vaatii PayPal-tilin.",
+  "w2c1": "PayPal-saldo",
+  "w2c2": "Pankki / SEPA",
+  "w2c3": "Ei kuluja",
+  "w2c4": "Kertaluonteinen",
+  "w2go": "Avaa PayPal",
+  "w3d": "Tarjoa kahvi, kertaluonteisesti tai kuukausittain – Ko-fi-tiliä ei tarvita. Apple Pay ja Google Pay toimivat kertaluonteisissa tuissa.",
+  "w3c1": "Ei tiliä",
+  "w3tip": "Maasta riippuen euroina: iDEAL (NL), Bancontact (BE), Przelewy24 (PL)",
+  "w3go": "Avaa Ko-fi",
+  "w4d": "Tue kuukausittain tai kerran GitHub-tililläsi, jossa lähdekoodi sijaitsee.",
+  "w4c1": "Lasku (organisaatiot)",
+  "w4c2": "GitHub-tili",
+  "w4go": "Avaa Sponsors",
+  "small": "Ei pakkoa: layerling pysyy ilmaisena joka tapauksessa. Siitä kertominen muille tai sillä tekemäsi mallin jakaminen auttaa yhtä paljon. Kiitos!",
+  "claim": "Helppo 3D-CAD-ohjelma 3D-tulostukseen",
+  "imprint": "Yhteystiedot",
+  "privacy": "Tietosuoja"
+ },
+ "sv": {
+  "title": "Stöd layerling",
+  "desc": "layerling är ett fritt projekt med öppen källkod. Så kan du bidra om det sparar tid för dig.",
+  "h1": "Håll layerling gratis",
+  "p1": "layerling är gratis, kräver inget konto och visar ingen påträngande reklam. Allt körs i din webbläsare, så det finns inget företag bakom och inga intäkter.",
+  "p2": "Om det sparade dig en kväll av kamp med ett CAD-program, eller om du bara gillar det, hjälper ett litet bidrag till att täcka serverkostnaderna och utvecklingen av nya funktioner. Välj det som passar dig.",
+  "methods": "Betalningssätt",
+  "w1t": "PayPal eller kort",
+  "w1d": "Donation i euro, en gång eller varje månad. Valfritt belopp; att betala med kort fungerar utan PayPal-konto.",
+  "w1c1": "SEPA / bank (via PayPal)",
+  "w1c2": "Inget konto (kort)",
+  "w1go": "Donera",
+  "w2t": "PayPal till vänner och familj",
+  "w2d": "Skicka valfritt belopp med PayPals alternativ ”Vänner och familj” till {mail}. Inga avgifter dras av, så hela beloppet kommer fram; det kräver ett PayPal-konto.",
+  "w2c1": "PayPal-saldo",
+  "w2c2": "Bank / SEPA",
+  "w2c3": "Inga avgifter",
+  "w2c4": "En gång",
+  "w2go": "Öppna PayPal",
+  "w3d": "Bjud på en kaffe, en gång eller varje månad – inget Ko-fi-konto behövs. Apple Pay och Google Pay fungerar för engångsbidrag.",
+  "w3c1": "Inget konto behövs",
+  "w3tip": "Beroende på land i EUR: iDEAL (NL), Bancontact (BE), Przelewy24 (PL)",
+  "w3go": "Öppna Ko-fi",
+  "w4d": "Stöd varje månad eller en gång via ditt GitHub-konto, där källkoden finns.",
+  "w4c1": "Faktura (organisationer)",
+  "w4c2": "GitHub-konto",
+  "w4go": "Öppna Sponsors",
+  "small": "Ingen press: layerling förblir gratis i vilket fall. Att berätta om det för andra eller dela en design du har gjort med det hjälper lika mycket. Tack!",
+  "claim": "Enkel 3D-CAD för 3D-utskrift",
+  "imprint": "Juridisk information",
+  "privacy": "Integritetspolicy"
+ },
+ "tr": {
+  "title": "layerling'i destekle",
+  "desc": "layerling ücretsiz, açık kaynaklı bir proje. Size zaman kazandırıyorsa katkıda bulunmanın yolları burada.",
+  "h1": "layerling ücretsiz kalsın",
+  "p1": "layerling ücretsiz, hesap gerektirmiyor ve rahatsız edici reklam göstermiyor. Her şey tarayıcında çalışır; yani arkasında bir şirket yok ve ondan elde edilen bir gelir de yok.",
+  "p2": "Bir CAD programıyla uğraşarak geçirebileceğin bir akşamı sana kazandırdıysa ya da sadece hoşuna gittiyse, küçük bir katkı sunucu masraflarını ve yeni özelliklerin geliştirilmesini karşılamaya yardımcı olur. Sana uygun olanı seç.",
+  "methods": "Ödeme yöntemleri",
+  "w1t": "PayPal veya kart",
+  "w1d": "Euro olarak bağış, tek seferlik ya da aylık. Tutar serbest; kartla ödeme PayPal hesabı olmadan da çalışır.",
+  "w1c1": "SEPA / banka (PayPal üzerinden)",
+  "w1c2": "Hesapsız (kart)",
+  "w1go": "Bağış yap",
+  "w2t": "PayPal ile Arkadaşlar ve Aile",
+  "w2d": "PayPal'ın “Arkadaşlar ve Aile” seçeneğiyle {mail} adresine istediğin tutarı gönder. Hiçbir ücret kesilmez, yani tutarın tamamı ulaşır; PayPal hesabı gerekir.",
+  "w2c1": "PayPal bakiyesi",
+  "w2c2": "Banka / SEPA",
+  "w2c3": "Ücretsiz",
+  "w2c4": "Tek seferlik",
+  "w2go": "PayPal'ı aç",
+  "w3d": "Bir kahve ısmarla, tek seferlik ya da aylık – Ko-fi hesabı gerekmez. Apple Pay ve Google Pay tek seferlik bahşişlerde çalışır.",
+  "w3c1": "Hesap gerekmez",
+  "w3tip": "Ülkeye göre EUR olarak: iDEAL (NL), Bancontact (BE), Przelewy24 (PL)",
+  "w3go": "Ko-fi'yi aç",
+  "w4d": "Kaynak kodunun bulunduğu GitHub hesabın üzerinden aylık ya da tek seferlik destek ol.",
+  "w4c1": "Fatura (kuruluşlar)",
+  "w4c2": "GitHub hesabı",
+  "w4go": "Sponsors'u aç",
+  "small": "Zorunluluk yok: layerling her durumda ücretsiz kalır. Başkalarına bundan söz etmek ya da onunla yaptığın bir tasarımı paylaşmak da aynı ölçüde yardımcı olur. Teşekkürler!",
+  "claim": "3D baskı için kolay 3D CAD",
+  "imprint": "Künye",
+  "privacy": "Gizlilik"
+ },
+ "ru": {
+  "title": "Поддержать layerling",
+  "desc": "layerling – свободный проект с открытым кодом. Способы помочь, если он сэкономил вам время.",
+  "h1": "Пусть layerling остаётся бесплатным",
+  "p1": "layerling бесплатен, не требует аккаунта и не показывает навязчивой рекламы. Всё работает прямо в вашем браузере, поэтому за ним нет компании и он не приносит дохода.",
+  "p2": "Если он избавил вас от вечера борьбы с CAD-программой или вам просто нравится, небольшой взнос поможет покрыть расходы на сервер и разработку новых функций. Выбирайте то, что вам удобно.",
+  "methods": "Способы оплаты",
+  "w1t": "PayPal или карта",
+  "w1d": "Пожертвование в евро, разовое или ежемесячное. Любая сумма; оплатить картой можно и без аккаунта PayPal.",
+  "w1c1": "SEPA / банк (через PayPal)",
+  "w1c2": "Без аккаунта (карта)",
+  "w1go": "Пожертвовать",
+  "w2t": "PayPal «Друзьям и семье»",
+  "w2d": "Отправьте любую сумму через PayPal с опцией «Друзьям и семье» на адрес {mail}. Комиссия не удерживается, поэтому доходит вся сумма; нужен аккаунт PayPal.",
+  "w2c1": "Баланс PayPal",
+  "w2c2": "Банк / SEPA",
+  "w2c3": "Без комиссии",
+  "w2c4": "Разово",
+  "w2go": "Открыть PayPal",
+  "w3d": "Купите кофе, разово или ежемесячно – аккаунт Ko-fi не нужен. Для разовых чаевых работают Apple Pay и Google Pay.",
+  "w3c1": "Аккаунт не нужен",
+  "w3tip": "В зависимости от страны, в EUR: iDEAL (NL), Bancontact (BE), Przelewy24 (PL)",
+  "w3go": "Открыть Ko-fi",
+  "w4d": "Поддержите проект ежемесячно или разово через свой аккаунт GitHub, где хранится исходный код.",
+  "w4c1": "Счёт (организации)",
+  "w4c2": "Аккаунт GitHub",
+  "w4go": "Открыть Sponsors",
+  "small": "Без давления: layerling останется бесплатным в любом случае. Рассказать о нём другим или поделиться созданной в нём моделью – это помогает не меньше. Спасибо!",
+  "claim": "Простой 3D-CAD для 3D-печати",
+  "imprint": "Выходные данные",
+  "privacy": "Политика конфиденциальности"
+ },
+ "he": {
+  "title": "תמיכה ב-layerling",
+  "desc": "layerling הוא פרויקט קוד פתוח וחינמי. דרכים לתרום אם הוא חוסך לכם זמן.",
+  "h1": "שומרים על layerling חינמי",
+  "p1": "layerling חינמי, לא דורש חשבון ולא מציג פרסומות פולשניות. הכול רץ בדפדפן שלכם, ולכן אין חברה מאחוריו ואין לו הכנסות.",
+  "p2": "אם הוא חסך לכם ערב של מאבק בתוכנת CAD, או שפשוט אהבתם אותו, תרומה קטנה עוזרת לכסות את עלויות השרת ואת פיתוח התכונות החדשות. בחרו מה שמתאים לכם.",
+  "methods": "אמצעי תשלום",
+  "w1t": "PayPal או כרטיס",
+  "w1d": "תרומה ביורו, חד-פעמית או חודשית. בכל סכום; אפשר לשלם בכרטיס גם בלי חשבון PayPal.",
+  "w1c1": "SEPA / בנק (דרך PayPal)",
+  "w1c2": "בלי חשבון (כרטיס)",
+  "w1go": "לתרומה",
+  "w2t": "PayPal לחברים ובני משפחה",
+  "w2d": "שלחו כל סכום באפשרות „חברים ובני משפחה” של PayPal אל {mail}. לא נגבות עמלות, ולכן הסכום מגיע במלואו; נדרש חשבון PayPal.",
+  "w2c1": "יתרת PayPal",
+  "w2c2": "בנק / SEPA",
+  "w2c3": "בלי עמלות",
+  "w2c4": "חד-פעמי",
+  "w2go": "פתיחת PayPal",
+  "w3d": "קנו לי קפה, חד-פעמי או חודשי – בלי צורך בחשבון Ko-fi. Apple Pay ו-Google Pay זמינים לתרומות חד-פעמיות.",
+  "w3c1": "בלי צורך בחשבון",
+  "w3tip": "בהתאם למדינה, ביורו: iDEAL (הולנד), Bancontact (בלגיה), Przelewy24 (פולין)",
+  "w3go": "פתיחת Ko-fi",
+  "w4d": "תמכו חודשית או חד-פעמית דרך חשבון GitHub שלכם, המקום שבו נמצא קוד המקור.",
+  "w4c1": "חשבונית (לארגונים)",
+  "w4c2": "חשבון GitHub",
+  "w4go": "פתיחת Sponsors",
+  "small": "בלי לחץ: layerling נשאר חינמי בכל מקרה. גם לספר עליו לאחרים או לשתף עיצוב שיצרתם בו עוזר באותה מידה. תודה!",
+  "claim": "CAD תלת-ממדי פשוט להדפסת תלת-ממד",
+  "imprint": "פרטי המפעיל",
+  "privacy": "מדיניות פרטיות"
+ },
+ "ar": {
+  "title": "ادعم layerling",
+  "desc": "layerling مشروع مجاني ومفتوح المصدر. إليك طرق المساهمة إن وفّر عليك وقتك.",
+  "h1": "لنُبقِ layerling مجانيًا",
+  "p1": "layerling مجاني، ولا يحتاج إلى حساب، ولا يعرض إعلانات مزعجة. كل شيء يعمل داخل متصفحك، فلا توجد شركة وراءه ولا دخل يأتي منه.",
+  "p2": "إن وفّر عليك أمسية من العناء مع برنامج CAD، أو أعجبك ببساطة، فإن مساهمة صغيرة تساعد في تغطية تكاليف الخادم وتطوير ميزات جديدة. اختر ما يناسبك.",
+  "methods": "طرق الدفع",
+  "w1t": "PayPal أو بطاقة",
+  "w1d": "تبرع باليورو، مرة واحدة أو شهريًا. بأي مبلغ؛ والدفع بالبطاقة ممكن دون حساب PayPal.",
+  "w1c1": "SEPA / تحويل مصرفي (عبر PayPal)",
+  "w1c2": "بلا حساب (بطاقة)",
+  "w1go": "تبرّع",
+  "w2t": "PayPal إلى الأصدقاء والعائلة",
+  "w2d": "أرسل أي مبلغ عبر خيار «الأصدقاء والعائلة» في PayPal إلى {mail}. لا تُقتطع أي رسوم، فيصل المبلغ كاملًا؛ ويتطلب حساب PayPal.",
+  "w2c1": "رصيد PayPal",
+  "w2c2": "مصرف / SEPA",
+  "w2c3": "بلا رسوم",
+  "w2c4": "مرة واحدة",
+  "w2go": "افتح PayPal",
+  "w3d": "اشترِ لنا قهوة، مرة واحدة أو شهريًا – دون الحاجة إلى حساب Ko-fi. يعمل Apple Pay وGoogle Pay للإكراميات لمرة واحدة.",
+  "w3c1": "لا حاجة إلى حساب",
+  "w3tip": "بحسب البلد وباليورو: iDEAL (هولندا)، Bancontact (بلجيكا)، Przelewy24 (بولندا)",
+  "w3go": "افتح Ko-fi",
+  "w4d": "ادعمنا شهريًا أو مرة واحدة عبر حسابك في GitHub، حيث يوجد الكود المصدري.",
+  "w4c1": "فاتورة (للمؤسسات)",
+  "w4c2": "حساب GitHub",
+  "w4go": "افتح Sponsors",
+  "small": "دون أي إلحاح: سيبقى layerling مجانيًا في الحالتين. وإخبارك الآخرين عنه أو مشاركة تصميم صنعتَه به يساعد بالقدر نفسه. شكرًا لك!",
+  "claim": "برنامج CAD ثلاثي الأبعاد سهل الاستخدام للطباعة ثلاثية الأبعاد",
+  "imprint": "بيانات الناشر",
+  "privacy": "سياسة الخصوصية"
+ },
+ "ko": {
+  "title": "layerling 후원하기",
+  "desc": "layerling은 무료 오픈 소스 프로젝트입니다. 시간을 아껴 드렸다면 힘을 보태 주실 수 있는 방법을 안내해 드립니다.",
+  "h1": "layerling을 계속 무료로",
+  "p1": "layerling은 무료이고, 계정이 필요 없으며, 성가신 광고도 없습니다. 모든 것이 브라우저에서 실행되므로 뒤에 회사도 없고 수익도 없습니다.",
+  "p2": "CAD 프로그램과 씨름하며 보낼 뻔한 저녁 시간을 아껴 드렸거나 그저 마음에 드신다면, 작은 후원이 서버 비용과 새로운 기능 개발에 큰 도움이 됩니다. 편하신 방법을 골라 주세요.",
+  "methods": "결제 방법",
+  "w1t": "PayPal 또는 카드",
+  "w1d": "유로로 후원하며, 일회성과 매월 정기 후원 모두 가능합니다. 금액은 자유이고, 카드 결제는 PayPal 계정 없이도 가능합니다.",
+  "w1c1": "SEPA / 은행 (PayPal 경유)",
+  "w1c2": "계정 불필요 (카드)",
+  "w1go": "후원하기",
+  "w2t": "PayPal 친구 및 가족 송금",
+  "w2d": "PayPal의 “친구 및 가족” 옵션으로 {mail} 주소에 원하시는 금액을 보내 주세요. 수수료가 차감되지 않아 보내신 금액이 전부 전달됩니다. PayPal 계정이 필요합니다.",
+  "w2c1": "PayPal 잔액",
+  "w2c2": "은행 / SEPA",
+  "w2c3": "수수료 없음",
+  "w2c4": "일회성",
+  "w2go": "PayPal 열기",
+  "w3d": "커피 한 잔 값을 일회성 또는 매월 후원해 주세요 – Ko-fi 계정은 필요 없습니다. 일회성 후원에는 Apple Pay와 Google Pay를 사용할 수 있습니다.",
+  "w3c1": "계정 불필요",
+  "w3tip": "국가에 따라 EUR로 결제: iDEAL (NL), Bancontact (BE), Przelewy24 (PL)",
+  "w3go": "Ko-fi 열기",
+  "w4d": "소스 코드가 있는 GitHub 계정을 통해 매월 또는 한 번 후원해 주세요.",
+  "w4c1": "청구서 (단체용)",
+  "w4c2": "GitHub 계정",
+  "w4go": "Sponsors 열기",
+  "small": "부담 갖지 마세요. 후원하지 않으셔도 layerling은 계속 무료입니다. 주변에 알려 주시거나 layerling으로 만든 디자인을 공유해 주시는 것도 똑같이 큰 힘이 됩니다. 감사합니다!",
+  "claim": "3D 프린팅을 위한 손쉬운 3D CAD",
+  "imprint": "운영자 정보",
+  "privacy": "개인정보 처리방침"
+ },
+ "ja": {
+  "title": "layerlingを支援する",
+  "desc": "layerlingは無料のオープンソースプロジェクトです。お役に立てたときに、ご支援いただける方法をご紹介します。",
+  "h1": "layerlingを無料で続けるために",
+  "p1": "layerlingは無料で、アカウントも不要、押しつけがましい広告も表示しません。すべてブラウザー上で動作するため、運営する企業はなく、収入もありません。",
+  "p2": "CADソフトと格闘する夜を省くことができたり、気に入っていただけたりしたら、ささやかなご支援がサーバー費用や新機能の開発の助けになります。ご都合のよい方法をお選びください。",
+  "methods": "お支払い方法",
+  "w1t": "PayPalまたはカード",
+  "w1d": "ユーロでの寄付です。1回のみでも毎月でも可能で、金額は自由です。カードでのお支払いはPayPalアカウントなしでもご利用いただけます。",
+  "w1c1": "SEPA／銀行振込（PayPal経由）",
+  "w1c2": "アカウント不要（カード）",
+  "w1go": "寄付する",
+  "w2t": "PayPalの「友人や家族」への送金",
+  "w2d": "PayPalの「友人や家族」への送金で、{mail} に好きな金額をお送りください。手数料は差し引かれないため、全額が届きます。PayPalアカウントが必要です。",
+  "w2c1": "PayPal残高",
+  "w2c2": "銀行／SEPA",
+  "w2c3": "手数料なし",
+  "w2c4": "1回のみ",
+  "w2go": "PayPalを開く",
+  "w3d": "コーヒー1杯分のご支援を、1回のみでも毎月でも。Ko-fiアカウントは不要です。1回のみのチップには、Apple PayとGoogle Payもご利用いただけます。",
+  "w3c1": "アカウント不要",
+  "w3tip": "国によってEUR建てで利用可能：iDEAL（NL）、Bancontact（BE）、Przelewy24（PL）",
+  "w3go": "Ko-fiを開く",
+  "w4d": "ソースコードがあるGitHubのアカウントから、毎月または1回のみ支援できます。",
+  "w4c1": "請求書払い（組織向け）",
+  "w4c2": "GitHubアカウント",
+  "w4go": "Sponsorsを開く",
+  "small": "無理のない範囲で大丈夫です。どちらの場合でも、layerlingは無料のままです。まわりの方に紹介したり、layerlingで作ったデザインを共有したりしていただくことも、同じように支えになります。ありがとうございます！",
+  "claim": "3Dプリントのためのかんたん3D CAD",
+  "imprint": "運営者情報",
+  "privacy": "プライバシーポリシー"
+ },
+ "zh-cn": {
+  "title": "支持 layerling",
+  "desc": "layerling 是一个免费的开源项目。如果它为您节省了时间，欢迎以下方式小小支持一下。",
+  "h1": "让 layerling 保持免费",
+  "p1": "layerling 免费、无需账号，也没有烦人的广告。一切都在您的浏览器中运行，所以它背后没有公司，也没有任何收入。",
+  "p2": "如果它帮您省下了与 CAD 程序苦斗的一个晚上，或者您只是喜欢它，一点小小的支持就能帮助负担服务器费用和新功能的开发。请选择适合您的方式。",
+  "methods": "支付方式",
+  "w1t": "PayPal 或银行卡",
+  "w1d": "以欧元捐赠，可一次性或每月捐赠。金额不限；用银行卡支付无需 PayPal 账号。",
+  "w1c1": "SEPA / 银行转账（通过 PayPal）",
+  "w1c2": "无需账号（银行卡）",
+  "w1go": "捐赠",
+  "w2t": "PayPal 朋友和家人",
+  "w2d": "通过 PayPal 的“朋友和家人”选项向 {mail} 发送任意金额。不会扣除任何手续费，款项全额到账；需要 PayPal 账号。",
+  "w2c1": "PayPal 余额",
+  "w2c2": "银行 / SEPA",
+  "w2c3": "无手续费",
+  "w2c4": "一次性",
+  "w2go": "打开 PayPal",
+  "w3d": "请我喝杯咖啡，可一次性或每月 – 无需 Ko-fi 账号。Apple Pay 和 Google Pay 可用于一次性打赏。",
+  "w3c1": "无需账号",
+  "w3tip": "视所在国家而定，以欧元支付：iDEAL（荷兰）、Bancontact（比利时）、Przelewy24（波兰）",
+  "w3go": "打开 Ko-fi",
+  "w4d": "通过您的 GitHub 账号每月或一次性支持，源代码就存放在那里。",
+  "w4c1": "发票（组织）",
+  "w4c2": "GitHub 账号",
+  "w4go": "打开 Sponsors",
+  "small": "不必有压力：无论如何，layerling 都会保持免费。向他人推荐它，或分享您用它做的设计，同样很有帮助。谢谢！",
+  "claim": "面向 3D 打印的简易 3D CAD",
+  "imprint": "版本说明",
+  "privacy": "隐私政策"
+ },
+ "zh-tw": {
+  "title": "支持 layerling",
+  "desc": "layerling 是免費的開源專案。如果它幫你省下了時間，這裡有幾種支持的方式。",
+  "h1": "讓 layerling 保持免費",
+  "p1": "layerling 免費、不需帳號，也沒有惱人的廣告。所有運算都在你的瀏覽器中進行，所以背後沒有公司，也沒有任何收入。",
+  "p2": "如果它讓你不必再花一整晚跟 CAD 軟體奮戰，或者你單純喜歡它，一點小小的心意就能幫忙支付伺服器費用，並支援新功能的開發。選擇最適合你的方式就好。",
+  "methods": "付款方式",
+  "w1t": "PayPal 或信用卡",
+  "w1d": "以歐元捐款，可單次或每月定期，金額不限；用信用卡付款不需要 PayPal 帳號。",
+  "w1c1": "SEPA／銀行（透過 PayPal）",
+  "w1c2": "免帳號（信用卡）",
+  "w1go": "捐款",
+  "w2t": "PayPal 朋友和家人",
+  "w2d": "使用 PayPal 的「朋友和家人」選項，將任意金額寄到 {mail}。不會扣除手續費，所以全額都會送達；需要有 PayPal 帳號。",
+  "w2c1": "PayPal 餘額",
+  "w2c2": "銀行／SEPA",
+  "w2c3": "無手續費",
+  "w2c4": "單次",
+  "w2go": "開啟 PayPal",
+  "w3d": "請我喝杯咖啡，可單次或每月定期，不需要 Ko-fi 帳號。單次贊助可使用 Apple Pay 和 Google Pay。",
+  "w3c1": "免帳號",
+  "w3tip": "依國家而異，以歐元付款：iDEAL（荷蘭）、Bancontact（比利時）、Przelewy24（波蘭）",
+  "w3go": "開啟 Ko-fi",
+  "w4d": "透過原始碼所在的 GitHub 帳號，每月或單次支持。",
+  "w4c1": "開立發票（組織）",
+  "w4c2": "GitHub 帳號",
+  "w4go": "開啟 Sponsors",
+  "small": "不用有壓力：無論如何 layerling 都會保持免費。把它介紹給別人，或分享你用它做的作品，一樣是很大的幫助。謝謝你！",
+  "claim": "適合 3D 列印的簡易 3D CAD",
+  "imprint": "版本說明",
+  "privacy": "隱私權政策"
+ }
+};
+      var NAMES = {"en": "English", "ms": "Bahasa Melayu", "cs": "Čeština", "da": "Dansk", "de": "Deutsch", "es": "Español", "fr": "Français", "it": "Italiano", "hu": "Magyar", "nl": "Nederlands", "nb": "Norsk bokmål", "pl": "Polski", "pt-pt": "Português de Portugal", "pt-br": "Português do Brasil", "ro": "Română", "sl": "Slovenščina", "fi": "Suomi", "sv": "Svenska", "tr": "Türkçe", "ru": "Русский", "he": "עברית", "ar": "العربية", "ko": "한국어", "ja": "日本語", "zh-cn": "简体中文", "zh-tw": "繁體中文"};
       (function () {
         var root = document.documentElement;
-        var buttons = document.querySelectorAll(".lang button");
-        function set(lang) {
-          root.lang = lang;
-          document.title = lang === "de" ? "layerling unterstützen" : "Support layerling";
-          buttons.forEach(function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-set") === lang)); });
+        var select = document.getElementById("lang");
+        var RTL = { ar: 1, he: 1 };
+        Object.keys(NAMES).forEach(function (code) {
+          var o = document.createElement("option");
+          o.value = code; o.textContent = NAMES[code];
+          select.appendChild(o);
+        });
+        function set(code) {
+          var t = TEXTS[code] || TEXTS.en;
+          var en = TEXTS.en;
+          function get(key) { return t[key] || en[key]; }
+          root.lang = TEXTS[code] ? code : "en";
+          root.dir = RTL[root.lang] ? "rtl" : "ltr";
+          document.title = get("title");
+          var meta = document.querySelector('meta[name="description"]');
+          if (meta) meta.setAttribute("content", get("desc"));
+          document.querySelectorAll("[data-k]").forEach(function (el) {
+            var text = get(el.getAttribute("data-k"));
+            var mail = el.getAttribute("data-mail");
+            if (mail) {
+              var parts = text.split("{mail}");
+              el.textContent = parts[0];
+              var b = document.createElement("b");
+              b.textContent = mail;
+              el.appendChild(b);
+              el.appendChild(document.createTextNode(parts.slice(1).join(mail)));
+            } else el.textContent = text;
+          });
+          document.querySelectorAll("[data-kt]").forEach(function (el) { el.title = get(el.getAttribute("data-kt")); });
+          document.querySelectorAll("[data-ka]").forEach(function (el) { el.setAttribute("aria-label", get(el.getAttribute("data-ka"))); });
+          select.value = root.lang;
         }
-        buttons.forEach(function (b) { b.addEventListener("click", function () { set(b.getAttribute("data-set")); }); });
-        /* The language of the page that linked here (?lang=), then the app's own setting, then the browser's. */
-        var wanted = (/[?&]lang=(de|en)/.exec(location.search) || [])[1] || null;
-        try { wanted = wanted || localStorage.getItem("layerling.language"); } catch (e) {}
-        if (wanted !== "de" && wanted !== "en") wanted = (navigator.language || "").toLowerCase().indexOf("de") === 0 ? "de" : "en";
-        set(wanted);
+        select.addEventListener("change", function () { set(select.value); });
+        /* A code the program or the browser uses, in the spelling of the program's own list (pt-br, zh-cn, nb ...). */
+        function known(raw) {
+          if (!raw) return null;
+          var c = String(raw).toLowerCase().replace(/_/g, "-");
+          if (TEXTS[c]) return c;
+          if (c === "no" || c.indexOf("no-") === 0 || c === "nn" || c.indexOf("nn-") === 0) return "nb";
+          if (c.indexOf("zh") === 0) return /hant|tw|hk|mo/.test(c) ? "zh-tw" : "zh-cn";
+          if (c.indexOf("pt") === 0) return c === "pt-br" ? "pt-br" : "pt-pt";
+          var base = c.split("-")[0];
+          return TEXTS[base] ? base : null;
+        }
+        /* The language of the page that linked here (?lang=), then the program's own setting, then the browser's; English otherwise. */
+        var wanted = known((/[?&]lang=([A-Za-z-]+)/.exec(location.search) || [])[1]);
+        if (!wanted) { try { wanted = known(localStorage.getItem("layerling.language")); } catch (e) {} }
+        if (!wanted) {
+          var prefs = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language];
+          for (var i = 0; i < prefs.length && !wanted; i++) wanted = known(prefs[i]);
+        }
+        set(wanted || "en");
       })();
     </script>
   </body>

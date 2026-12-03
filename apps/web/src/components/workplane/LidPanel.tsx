@@ -6,10 +6,12 @@ import { GuideHelpLink } from "@/components/GuideHelpLink";
 import { MovableToolPanel } from "@/components/workplane/MovableToolPanel";
 import { Check, LoaderCircle, X } from "lucide-react";
 import { MAX_LID_DRAW_CLAMP, MAX_LID_DRAW_WIDTH, MIN_LID_DRAW_CLAMP, MIN_LID_DRAW_WIDTH, lidDrawLatchMeasures } from "@/lib/lidDrawLatch";
+import { MAX_LID_HOOK_LENGTH, MIN_LID_HOOK_LENGTH } from "@/lib/lidHookClasp";
 import { MAX_LID_TURN_LENGTH, MIN_LID_TURN_LENGTH, lidTurnButtonMeasures } from "@/lib/lidTurnButton";
 import { IconOptionSelector } from "@/components/workplane/IconOptionSelector";
 import { LidLatchPicture } from "@/components/workplane/LidLatchPictures";
 import { EdgeModifierSlider } from "@/components/workplane/EdgeModifierPanel";
+import { lidTurnsWithHinge } from "@/lib/lidGroup";
 import {
   LID_FITS,
   LID_HANDLES,
@@ -71,6 +73,7 @@ import {
   lidClickBumpsFit,
   lidFlipTopFits,
   lidHandleFits,
+  lidHingeStyle,
   lidLatchesFit,
   lidStackTopFits,
   LID_LATCH_STYLES,
@@ -190,11 +193,16 @@ export function LidPanel({
   const [raised, setRaised] = useState(false);
   // Screws in the corners (Discussion #1938) go the same way: a countersunk head needs its cone and some hole below it.
   // They sit where the magnets would and hold the lid down all round, so switching them on switches magnets and a hinge
-  // off, and either of those switches the screws off.
+  // off, and either of those switches the screws off. Only in the two corners opposite the hinge (Discussion #2329), they
+  // go with a hinge outside the back wall: then a hinge switched on is made that one, and screws stay with it.
   const withMagnet = (given: Partial<LidOptions>) => {
+    const wanted = { ...settings, ...given };
+    const screwsWithHinge = wanted.twoCorners && lidHingeStyle(wanted) === "outside";
     const patch: Partial<LidOptions> = given.cornerScrews
-      ? { ...given, ...(settings.magnets ? { magnets: false } : {}), ...(settings.hinge ? { hinge: false } : {}) }
-      : (given.magnets || given.hinge) && settings.cornerScrews ? { ...given, cornerScrews: false } : given;
+      ? { ...given, ...(settings.magnets ? { magnets: false } : {}), ...(settings.hinge && !screwsWithHinge ? { hinge: false } : {}) }
+      : given.magnets && settings.cornerScrews ? { ...given, cornerScrews: false }
+        : given.hinge && settings.cornerScrews ? (screwsWithHinge ? given : { ...given, cornerScrews: false })
+          : given.twoCorners === false && settings.cornerScrews && settings.hinge ? { ...given, hinge: false } : given;
     const next = { ...settings, ...patch };
     const thickness = next.cornerScrews ? lidThicknessForCornerScrews(next) : lidThicknessForMagnets(next);
     const raise = (next.magnets || next.cornerScrews) && settings.thickness < thickness;
@@ -207,8 +215,11 @@ export function LidPanel({
   const cornerScrews = settings.cornerScrews && magnetsFit;
   const tooThin = (settings.magnets || settings.cornerScrews) && magnetsFit && settings.thickness < needed - 1e-9;
   const millimetres = (value: number) => value.toLocaleString(numberLocale());
-  // A rim round the outside would hit the back wall as the lid swings open: the hinge goes with a lip or a flat lid.
+  // A lip and a rim together would hit the back wall as the lid swings open: the hinge goes with a lip, a flat lid or a
+  // cap, whose hinge sits below its rim (Discussion #1220).
   const hingeFits = LID_HINGE_TYPES.includes(settings.type);
+  // A cap's hinge is always outside, below its rim: it has no style to pick.
+  const hingeStyle = lidHingeStyle(settings);
   // Click bumps stand on a lip or a rim; a pivot lid has neither, nor an edge for a tab or a finger.
   const bumpsFit = lidClickBumpsFit(settings);
   const handleFits = lidHandleFits(settings);
@@ -233,7 +244,7 @@ export function LidPanel({
   // A slide-in lid's frame must leave the wall whole above the slot: thinner, it says how much is needed.
   const frameNeeds = slideFrameNeeded(settings);
   // Latches go on a plug or flat lid whose plate lies on the rim; a pivot lid lies in the opening.
-  const latchesFit = lidLatchesFit(settings) && !(settings.hinge && settings.hingeStyle === "pivot");
+  const latchesFit = lidLatchesFit(settings) && !(settings.hinge && hingeStyle === "pivot");
   return (
     <MovableToolPanel className="edge-modifier-panel shell-panel offset-panel lid-panel" ariaLabel={title}>
       {(handleProps) => (<>
@@ -738,6 +749,15 @@ export function LidPanel({
         <span className="shell-openings-summary">{t("lid.cornerScrewsHint", { hole: millimetres(cornerScrewPlan(settings).hole), depth: millimetres(cornerScrewPlan(settings).depth) })}</span>
       </>) : null}
 
+      {/* Only the two corners on the side the lid opens at (Discussion #2329): opposite the hinge, or the front. */}
+      {(settings.magnets || cornerScrews) && magnetsFit ? (<>
+        <label className="edge-modifier-field offset-copy">
+          <input type="checkbox" checked={settings.twoCorners} disabled={busy} onChange={(event) => withMagnet({ twoCorners: event.target.checked })} />
+          <span>{t(settings.hinge && hingeFits ? "lid.twoCornersHinge" : "lid.twoCorners")}</span>
+        </label>
+        {settings.twoCorners ? <span className="shell-openings-summary">{t(cornerScrews && settings.hinge && hingeFits ? "lid.twoCornersScrewsHint" : "lid.twoCornersHint")}</span> : null}
+      </>) : null}
+
       <label className="edge-modifier-field offset-copy">
         <input type="checkbox" checked={settings.hinge && hingeFits} disabled={busy || !hingeFits} onChange={(event) => withMagnet({ hinge: event.target.checked })} />
         <span>{t("lid.hinge")}</span>
@@ -757,7 +777,9 @@ export function LidPanel({
         {settings.stackTop ? <span className="shell-openings-summary">{t("lid.stackTopHint")} {t("lid.outcomeUpright")}</span> : null}
       </>) : null}
       {settings.hinge && hingeFits ? (<>
-        {/* Where it sits: behind the back, in the wall (the box keeps its size), or a lid that turns on two pins. */}
+        {/* Where it sits: behind the back, in the wall (the box keeps its size), or a lid that turns on two pins. A cap's
+            sits behind its rim, below its edge (Discussion #1220). */}
+        {settings.type === "cap" ? <span className="shell-openings-summary">{t("lid.hingeCapHint")}</span> : (
         <div className="edge-modifier-field shell-openings" role="radiogroup" aria-label={t("lid.hingeStyle")}>
           <span>{t("lid.hingeStyle")}</span>
           <div className="shell-opening-options">
@@ -777,6 +799,7 @@ export function LidPanel({
           </div>
           <span className="shell-openings-summary">{t(`lid.hingeStyleHint.${settings.hingeStyle}`)}</span>
         </div>
+        )}
         {/* The side it goes along, as in the starting view (the view cube's Front faces you). */}
         <div className="edge-modifier-field shell-openings" role="radiogroup" aria-label={t("lid.hingeSide")}>
           <span>{t("lid.hingeSide")}</span>
@@ -833,7 +856,7 @@ export function LidPanel({
         {/* The play is only in the lid's holes: in the body's the pin sits tight, so it does not slide out (#1220). */}
         <span className="shell-openings-summary">{t("lid.hingePinPlayHint")}</span>
         {/* A pivot lid turns on two pins and has no knuckles to count. */}
-        {settings.hingeStyle === "pivot" ? null : (
+        {hingeStyle === "pivot" ? null : (
           <EdgeModifierSlider
             label={t("lid.hingeKnuckles")}
             value={settings.hingeKnuckles}
@@ -850,12 +873,22 @@ export function LidPanel({
           <input type="checkbox" checked={settings.hingeTeardrop} disabled={busy} onChange={(event) => onChange({ hingeTeardrop: event.target.checked })} />
           <span>{t("lid.hingeTeardrop")}</span>
         </label>
-        <label className="edge-modifier-field offset-copy">
-          <input type="checkbox" checked={settings.hingePrintPin} disabled={busy} onChange={(event) => onChange({ hingePrintPin: event.target.checked })} />
-          <span>{t("lid.hingePrintPin")}</span>
-        </label>
+        {/* Outside, the lid's knuckles can be clips that snap onto a pin printed on the box's (Discussion #1969). */}
+        {hingeStyle === "outside" ? (<>
+          <label className="edge-modifier-field offset-copy">
+            <input type="checkbox" checked={settings.hingeSnap} disabled={busy} onChange={(event) => onChange({ hingeSnap: event.target.checked })} />
+            <span>{t("lid.hingeSnap")}</span>
+          </label>
+          {settings.hingeSnap ? <span className="shell-openings-summary">{t("lid.hingeSnapHint")}</span> : null}
+        </>) : null}
+        {hingeStyle === "outside" && settings.hingeSnap ? null : (
+          <label className="edge-modifier-field offset-copy">
+            <input type="checkbox" checked={settings.hingePrintPin} disabled={busy} onChange={(event) => onChange({ hingePrintPin: event.target.checked })} />
+            <span>{t("lid.hingePrintPin")}</span>
+          </label>
+        )}
         {/* A flush hinge's pin hole ends in the body's outer face: a plug at each end closes it (Discussion #1387). */}
-        {settings.hingeStyle === "flush" ? (<>
+        {hingeStyle === "flush" ? (<>
           <label className="edge-modifier-field offset-copy">
             <input type="checkbox" checked={settings.hingeEndPlugs} disabled={busy} onChange={(event) => onChange({ hingeEndPlugs: event.target.checked })} />
             <span>{t("lid.hingeEndPlugs")}</span>
@@ -927,6 +960,10 @@ export function LidPanel({
             {/* Turn buttons (Discussion #2047): a bar on a pin on a ledge below the rim, turned over the lid's edge. */}
             <EdgeModifierSlider label={t("lid.turnLength")} value={settings.turnLength} min={MIN_LID_TURN_LENGTH} max={MAX_LID_TURN_LENGTH} step={1} workspace={workspace} length disabled={busy} onChange={(value) => onChange({ turnLength: value })} />
             <span className="shell-openings-summary">{t("lid.turnHint", { overlap: millimetres(Math.round(lidTurnButtonMeasures(settings.turnLength).overlap * 10) / 10) })}</span>
+          </>) : settings.latchStyle === "hook" ? (<>
+            {/* Hook clasps (Discussion #2348): a hook on a pin below the rim, swung up round a stud on the lid's nose. */}
+            <EdgeModifierSlider label={t("lid.hookLength")} value={settings.hookLength} min={MIN_LID_HOOK_LENGTH} max={MAX_LID_HOOK_LENGTH} step={1} workspace={workspace} length disabled={busy} onChange={(value) => onChange({ hookLength: value })} />
+            <span className="shell-openings-summary">{t("lid.hookHint")}</span>
           </>) : settings.latchStyle === "draw" ? (<>
             {/* Draw latches (Discussion #2047): an over-centre toggle latch printed in place on the box. */}
             <EdgeModifierSlider label={t("prop.snapFitWidth")} value={Math.max(MIN_LID_DRAW_WIDTH, settings.latchWidth)} min={MIN_LID_DRAW_WIDTH} max={MAX_LID_DRAW_WIDTH} step={0.5} workspace={workspace} length disabled={busy} onChange={(value) => onChange({ latchWidth: value })} />
@@ -1065,10 +1102,13 @@ export function LidPanel({
       ) : null}
 
       <label className="edge-modifier-field offset-copy">
-        <input type="checkbox" checked={settings.centreOnPlate} disabled={busy} onChange={(event) => onChange({ centreOnPlate: event.target.checked })} data-testid="lid-centre-on-plate" />
+        {/* A lid that is changed takes the old one's place: nothing is moved, so the box cannot be centred (PR #2340). */}
+        <input type="checkbox" checked={settings.centreOnPlate && !replaces} disabled={busy || replaces} onChange={(event) => onChange({ centreOnPlate: event.target.checked })} data-testid="lid-centre-on-plate" />
         <span>{t("lid.centreOnPlate")}</span>
       </label>
-      {settings.centreOnPlate ? <span className="shell-openings-summary">{t("lid.centreOnPlateHint")}</span> : null}
+      {settings.centreOnPlate && !replaces ? <span className="shell-openings-summary">{t("lid.centreOnPlateHint")}</span> : null}
+      {/* The half turn with the hinge comes with or without the move to the middle (lidTurnsWithHinge). */}
+      {lidTurnsWithHinge(settings.hinge, settings.hingeSide, settings.stackTop) ? <span className="shell-openings-summary" data-testid="lid-hinge-turn-hint">{t("lid.hingeTurnHint")}</span> : null}
 
       {preview ? (
         <div className="lid-preview" data-testid="lid-preview">

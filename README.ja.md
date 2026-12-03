@@ -21,7 +21,7 @@
     <a href="#layerling-mcp-スキル"><img alt="AI で操作可能" src="https://img.shields.io/badge/AI--drivable-MCP%20server-16c0d4"></a>
   </p>
 
-  <p><a href="README.md">English</a> · <a href="README.de.md">Deutsch</a> · <a href="README.es.md">Español</a> · <a href="README.nl.md">Nederlands</a> · <a href="README.pl.md">Polski</a> · <a href="README.sv.md">Svenska</a> · <a href="README.ar.md">العربية</a> · <strong>日本語</strong> · <a href="README.zh-cn.md">简体中文</a> · <a href="README.zh-tw.md">繁體中文</a></p>
+  <p><a href="README.md">English</a> · <a href="README.de.md">Deutsch</a> · <a href="README.es.md">Español</a> · <a href="README.nl.md">Nederlands</a> · <a href="README.pl.md">Polski</a> · <a href="README.sv.md">Svenska</a> · <a href="README.ar.md">العربية</a> · <a href="README.ko.md">한국어</a> · <strong>日本語</strong> · <a href="README.zh-cn.md">简体中文</a> · <a href="README.zh-tw.md">繁體中文</a></p>
 </div>
 
 <p align="center">
@@ -30,7 +30,7 @@
 
 <p align="center"><em>ブラウザーで動く layerling</em></p>
 
-<p align="center"><a href="https://layerling.com/guide/index.html"><strong>ユーザーガイド</strong></a>（画像付きで一歩ずつ解説しています）</p>
+<p align="center"><a href="https://layerling.com/guide-ja/index.html"><strong>ユーザーガイド</strong></a>（画像付きで一歩ずつ解説しています）</p>
 
 ## 誰のためのものか
 
@@ -137,7 +137,7 @@ layerling は、Tinkercad から Fusion 360 のほうへ一歩進んだところ
 
 ### ファイル
 
-- **自分のフォント** – 文字に、任意の TrueType、OpenType、WOFF のフォントを使えます。Chrome と Edge では、コンピューターにインストールされたフォントも使えます。デザインには使っている文字の輪郭だけが保存されるので、どこでも開けます。アラビア語とヘブライ語は右から左に書かれ、アラビア文字はつながります。
+- **自分のフォント** – 文字に、任意の TrueType、OpenType、WOFF のフォントを使えます。Chrome と Edge では、コンピューターにインストールされたフォントも使えます。デザインには A から Z、a から z と、使っているその他の文字の輪郭だけが保存されるので、どこでも開けます。アラビア語とヘブライ語は右から左に書かれ、アラビア文字はつながります。
 - **自分のモデルを持ち込む** – STL、OBJ、3MF、STEP、SVG、DXF を取り込んで、そのまわりに組み立てられます。レーザー加工の業者や仕入れ先が送ってくるような DXF の部品の輪郭は、穴を独立した穴として持つ本体として取り込まれ、円弧と円は正確に保たれます。SVG はスケッチの本体として取り込まれます：面として、線の外側や内側の線として、穴のないシルエットとして、あるいはまわりに広げた図として取り込めます。これらを組み合わせると、1 つのファイルからクッキー型や多色ロゴの層を作れます。「文字」シェイプにも同じ塗りのモードがあり、文字の上端、下端（文字で切り抜くときは V 字の溝）、または両端を丸めたり面取りしたりでき、文字を上から下に積み重ねたり、円弧の上で幅を狭めたり広げたりでき、左揃え、中央揃え、右揃えの複数行のテキストブロックにもなります。シェイプライブラリにはネームタグもあります：多色印刷用に色の層で作った文字で、キーリング用の穴、文字の丸めたエッジか面取りしたエッジ、そしてすべての色を 1 つの平らな面に沈めて、その面を下にして印刷するフラットなはめ込みを付けられます。アイコンタグもあります：同じ色の層で作った SVG のアイコンで、数と「入るだけ」を指定してプレートを埋められます。色付きの OBJ（layerling のものや、`.mtl` 付きの ZIP として Tinkercad から出したもの）や色付きの 3MF（スライサーのプロジェクトも含む）は、色ごとに 1 つの本体として、複数のオブジェクトを持つ 3MF はオブジェクトごとに 1 つの本体として取り込まれます。取り込みのウィンドウのスイッチで、STL、OBJ、3MF をそれぞれファイルが示す位置のまま置けるので、別々のファイルとしてエクスポートされた 1 つのモデルの部品がぴったり合います。複数のソリッドを持つ STEP ファイルは、それぞれが名前と色を保った 1 つの本体として取り込まれます。
 - **裏面のあるタグ、どんな画像からでも** – ネームタグとアイコンタグは裏面に文字を入れられます。なくした鍵束のための電話番号などを、彫り込むか、色で面一に埋めます。アイコンタグは SVG、PNG、JPG から作り、仕上がりのタグの幅を指定します。
 - **回転したパーツ** – **J** を押しているあいだ、矢印キー、ドラッグ、ハンドルは、回転したり傾いたりしたパーツをグリッドの軸ではなくパーツ自身の軸に沿って動かします。回転カードは、1 クリックですべての角度を 0 にもどすか、インポートしたメッシュの現在の向きを新しいゼロにします。
@@ -160,7 +160,7 @@ layerling は、Tinkercad から Fusion 360 のほうへ一歩進んだところ
 - **デザインごとに 4 つの保存したビュー** – **Shift+7**、**8**、**9**、**0** で表示をそのまま（角度、パン、ズーム）保存し、キーだけを押すとその表示に戻ります。デザインごとに独自のビューを持ち、保存した `.lyl` ファイルにもいっしょに入ります。
 - **作業平面を真上から見る** – **P** キーか、ビューバーの「作業平面を配置」の隣にあるボタンで、傾いた面の上でも、原点を中央にして作業平面に正対した表示になります。
 - **ビュー方向キューブを好きな角に** – 設定 > 外観 > **「ビュー方向キューブの位置」**で、キューブを左上、右上、左下、右下のいずれかに置けます。左上以外の角にすると、ビューバーがその場所へ上がります。
-- **あなたの言語で** – プログラムとユーザーガイドは、英語、ドイツ語ほか 20 の言語で使えます。言語の一覧は右上の端にあります。
+- **あなたの言語で** – プログラムとユーザーガイドは、英語、ドイツ語ほか 24 の言語で使えます。言語の一覧は右上の端にあります。
 - **下から見る** – ビューバーにあるグリッドの上の目のアイコンでプレートを隠せるので、プレートにじゃまされずにデザインの底面を見られます。
 - **別のウィンドウで 2 つ目の表示** – ビューバーのボタンで 2 つ目のウィンドウを開くと、独自のカメラ、ビュー方向キューブ、ビューバーで同じデザインを表示し、すべての変更に追従します。前回閉じた場所に開きます。
 - **パネルを好きな場所に** – オブジェクトリスト、設定、断面表示、メジャー、そしてエッジ、中空化、パターンのツールのパネルは、タイトルバーで動かせ、次もそこに開きます。ダブルクリックでドッキングします。
@@ -176,17 +176,17 @@ layerling は、Tinkercad から Fusion 360 のほうへ一歩進んだところ
 このプロジェクトではなく、ほかの人が作ったものです：
 
 <!-- videos:start -->
-- [Layerling Tutorials](https://www.youtube.com/playlist?list=PLZ-ZWS0D1JIk) – HL ModTech (English). A playlist by a Tinkercad user, so far with a look at layerling of about 23 minutes (free, browser-based CAD that extends Tinkercad), a deeper dive into its features and a short update on printed threads.
-- [Layerling – Playlist](https://www.youtube.com/playlist?list=PLCsBmX2kOGWs) – Making Layers (English). A series about layerling, so far with "Tinkercad alternative / upgrade? Introducing Layerling!", an overview for people coming from Tinkercad, and "Layerling Sketch Tools!" on the sketch tools.
-- [Layerling](https://www.youtube.com/playlist?list=PLYqVFeqYBrPE) – TECHNOBENTO (English). A playlist about layerling, so far with “A new way to sketch in Layerling”.
-- [Layerling CAD Videos](https://www.youtube.com/playlist?list=PLc09BHr_6nn8) – Printology (English). A playlist about layerling, so far with “I'm 100% In on Layerling - The Next Big Free CAD” and “Layerling Features That Blow Tinkercad Out Of The Water”.
-- [I Tried Layerling After Tinkercad… Is It REALLY Better?](https://youtu.be/5DpOxdoNwqs) – Maker Mates Studio 3D Printing (English). Someone coming from Tinkercad tries layerling and compares the two.
-- [Print by Layer](https://www.youtube.com/playlist?list=PLejZBz4L7CGQ) – Print N Repeat (English). A playlist about layerling, so far with “The EASIEST Way to Design Hinges in Layerling” and “The EASIEST Way to 3D Model Threads!”.
-- [LAYERLING TUTORIAL](https://www.youtube.com/playlist?list=PLeO8WpNAyBw8) – 3D BOE (German). A playlist in German for getting started and for practice: the basics and hollowing, plus step-by-step projects such as boxes with lid, hinge and latch, bottles with screw caps, keychains, chess pieces and cookie cutters.
-- [Começando no Layerling](https://www.youtube.com/playlist?list=PLb1yAFnn3_K0) – Oficina 3D Maker (Portuguese). A playlist in Portuguese for getting started, so far with five videos: first steps in 3D modelling, getting to know layerling in the browser, making a vase, hollow walls, lids and chamfers, and Combine and hole patterns.
-- [Layerling en español | Del primer contacto al proyecto completo](https://www.youtube.com/playlist?list=PLVWA8wsStnyw) – Random Maker (Spanish). A playlist in Spanish, from a first look at layerling to complete projects: how it differs from Tinkercad, a point-by-point comparison and moving projects over.
-- [Proyectos en Layerling](https://www.youtube.com/playlist?list=PLTEdmvVC2bxs) – Fulcro 1900 (Spanish). A playlist of projects in layerling, so far with an introduction to layerling as a free tool more complete than Tinkercad, desk accessories (three models), a phone case, and a threaded rod, nut and screw.
-- [Layerling](https://www.youtube.com/playlist?list=PLQuXPoMXTnRQ) – Werkplaats Marc (Dutch). A playlist about layerling, so far with a first look for Tinkercad users (“Layerling - De Gratis Tussenstap van Tinkercad naar Fusion 360”) and a tutorial on sketches: tracing a photo, revolve and sweep along a path (“Schetsen Uitgelegd”).
+- [Layerling Tutorials](https://www.youtube.com/playlist?list=PLZ-ZWS0D1JIk) – HL ModTech（英語）。Tinkercad ユーザーによる再生リストです。いまのところ、layerling を約 23 分で紹介する動画（ブラウザーで使える、Tinkercad を広げた無料の CAD）、機能をさらにくわしく見る動画、プリントするねじについての短い最新動画が入っています。
+- [Layerling – Playlist](https://www.youtube.com/playlist?list=PLCsBmX2kOGWs) – Making Layers（英語）。layerling についてのシリーズです。いまのところ、Tinkercad から来た人向けの全体紹介「Tinkercad alternative / upgrade? Introducing Layerling!」と、スケッチツールを取り上げた「Layerling Sketch Tools!」が入っています。
+- [Layerling](https://www.youtube.com/playlist?list=PLYqVFeqYBrPE) – TECHNOBENTO（英語）。layerling についての再生リストです。いまのところ、「A new way to sketch in Layerling」が入っています。
+- [Layerling CAD Videos](https://www.youtube.com/playlist?list=PLc09BHr_6nn8) – Printology（英語）。layerling についての再生リストです。いまのところ、「I'm 100% In on Layerling - The Next Big Free CAD」と「Layerling Features That Blow Tinkercad Out Of The Water」が入っています。
+- [I Tried Layerling After Tinkercad… Is It REALLY Better?](https://youtu.be/5DpOxdoNwqs) – Maker Mates Studio 3D Printing（英語）。Tinkercad を使っていた人が layerling をためして、2 つを比べています。
+- [Print by Layer](https://www.youtube.com/playlist?list=PLejZBz4L7CGQ) – Print N Repeat（英語）。layerling についての再生リストです。いまのところ、「The EASIEST Way to Design Hinges in Layerling」と「The EASIEST Way to 3D Model Threads!」が入っています。
+- [LAYERLING TUTORIAL](https://www.youtube.com/playlist?list=PLeO8WpNAyBw8) – 3D BOE（ドイツ語）。入門と練習のためのドイツ語の再生リストです。基本と中空化にくわえ、ふた・ヒンジ・留め具付きの箱、ねじぶた付きのボトル、キーホルダー、チェスのこま、クッキー型など、一歩ずつ作れる作品がそろっています。
+- [Começando no Layerling](https://www.youtube.com/playlist?list=PLb1yAFnn3_K0) – Oficina 3D Maker（ポルトガル語）。入門向けのポルトガル語の再生リストです。いまのところ、3D モデリングの最初の一歩、ブラウザーで動く layerling の紹介、花びん作り、中空の壁・ふた・面取り、結合と穴パターンの 5 本が入っています。
+- [Layerling en español | Del primer contacto al proyecto completo](https://www.youtube.com/playlist?list=PLVWA8wsStnyw) – Random Maker（スペイン語）。layerling に初めてふれるところから作品づくりまでをまとめたスペイン語の再生リストです。Tinkercad とのちがい、項目ごとの比較、プロジェクトを移す方法を紹介しています。
+- [Proyectos en Layerling](https://www.youtube.com/playlist?list=PLTEdmvVC2bxs) – Fulcro 1900（スペイン語）。layerling での作品づくりの再生リストです。いまのところ、Tinkercad より機能がそろった無料ツールとしての layerling 紹介、机まわりの小物（3 つのモデル）、スマホケース、そして全ねじ棒・ナット・ねじの動画が入っています。
+- [Layerling](https://www.youtube.com/playlist?list=PLQuXPoMXTnRQ) – Werkplaats Marc（オランダ語）。layerling についての再生リストです。いまのところ、Tinkercad ユーザー向けの最初の紹介（「Layerling - De Gratis Tussenstap van Tinkercad naar Fusion 360」）と、写真のトレース、回転、道すじに沿ったスイープを説明するスケッチの解説（「Schetsen Uitgelegd」）が入っています。
 <!-- videos:end -->
 
 ## はじめに

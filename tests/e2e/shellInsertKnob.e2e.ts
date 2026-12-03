@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import Module from "manifold-3d";
-import { MIN_SHELL_INSERT_KNOB_SIZE, SHELL_INSERT_KNOB_SIZE, SHELL_INSERT_LID_ROOM, SHELL_INSERT_PLAY, SHELL_INSERT_WALL, shellInsertForSolids, shellInsertKnobReach, shellInsertKnobSize, type ShellInsertKnobKind, type ShellInsertSide } from "@/lib/shellInsert";
+import { MIN_SHELL_INSERT_KNOB_SIZE, SHELL_INSERT_KNOB_SIZE, SHELL_INSERT_LID_ROOM, SHELL_INSERT_PLAY, SHELL_INSERT_ROOF_ROOM, SHELL_INSERT_WALL, shellInsertForSolids, shellInsertKnobReach, shellInsertKnobSize, type ShellInsertKnobKind, type ShellInsertSide } from "@/lib/shellInsert";
 
 async function runtime() {
   const manifold = await Module();
@@ -167,5 +167,72 @@ describe("a loose tray as a drawer with a knob (Discussion #2221, real Manifold 
     expect(shellInsertKnobSize(500, 100)).toBe(40);
     expect(shellInsertKnobSize(16, 8.9)).toBe(0);
     expect(shellInsertKnobSize(16, 9)).toBe(8);
+  });
+});
+
+/**
+ * A box as Hollow leaves it with the top closed and only the side `open` open (Discussion #2256): its walls, floor and
+ * top 2 mm thick, the open side's wall left out from the floor up to the top's underside.
+ */
+function roofedBox(kernel: Kernel, open: ShellInsertSide, height = HEIGHT): Body {
+  const outer = kernel.Manifold.cube([WIDTH, height, DEPTH], true).translate([0, height / 2, 0]);
+  const inner = kernel.Manifold.cube([WIDTH - 2 * WALL, height - 2 * WALL, DEPTH - 2 * WALL], true).translate([0, height / 2, 0]);
+  const gap = open === "front" || open === "back"
+    ? kernel.Manifold.cube([WIDTH - 2 * WALL, height - 2 * WALL, 3 * WALL], true).translate([0, height / 2, (open === "front" ? 1 : -1) * (DEPTH / 2 - WALL)])
+    : kernel.Manifold.cube([3 * WALL, height - 2 * WALL, DEPTH - 2 * WALL], true).translate([(open === "right" ? 1 : -1) * (WIDTH / 2 - WALL), height / 2, 0]);
+  return outer.subtract(inner).subtract(gap);
+}
+
+describe("a loose tray in a box closed at the top and open at one side only (Discussion #2256, real Manifold kernel)", () => {
+  it("slides in at the open front under the top, which it stays a millimetre below", async () => {
+    const kernel = await runtime();
+    const body = roofedBox(kernel, "front");
+    const made = trayOf(kernel, body);
+    expect(made.roofed).toBe(true);
+    expect(made.side).toBe("front");
+    expect(made.insert.decompose().length).toBe(1);
+    expect(made.insert.status()).toBe("NoError");
+    const bounds = made.insert.boundingBox();
+    // The play from the three walls, and at the open front the play behind the box's own face, as in a drawer open at the top.
+    expect(bounds.min[0]).toBeCloseTo(-WIDTH / 2 + WALL + SHELL_INSERT_PLAY, 2);
+    expect(bounds.max[0]).toBeCloseTo(WIDTH / 2 - WALL - SHELL_INSERT_PLAY, 2);
+    expect(bounds.min[2]).toBeCloseTo(-DEPTH / 2 + WALL + SHELL_INSERT_PLAY, 2);
+    expect(bounds.max[2]).toBeCloseTo(DEPTH / 2 - SHELL_INSERT_PLAY, 2);
+    // On the floor, and up to just under the top rather than where a lid's lip would begin.
+    expect(bounds.min[1]).toBeCloseTo(WALL, 1);
+    expect(bounds.max[1]).toBeCloseTo(HEIGHT - WALL - SHELL_INSERT_ROOF_ROOM, 1);
+    expect(made.height).toBeCloseTo(HEIGHT - 2 * WALL - SHELL_INSERT_ROOF_ROOM, 1);
+    // A wall of its own in the open front, and nothing of it in the box.
+    const front = across(made.insert, DEPTH / 2 - SHELL_INSERT_PLAY - SHELL_INSERT_WALL / 2);
+    expect(front.width).toBeCloseTo(WIDTH - 2 * WALL - 2 * SHELL_INSERT_PLAY, 1);
+    expect(made.insert.intersect(body).volume()).toBeLessThan(0.01);
+    // Pulled out at the front all the way, it meets nothing of the box on its way.
+    const swept = made.insert.translate([0, 0, DEPTH]).hull().add(made.insert.hull()).hull();
+    expect(swept.intersect(body).volume()).toBeLessThan(0.01);
+  });
+
+  it("takes a height, a knob or a grip bar, and stands at whichever side the box is open at", async () => {
+    const kernel = await runtime();
+    const low = trayOf(kernel, roofedBox(kernel, "front"), { height: 12 });
+    expect(low.insert.boundingBox().max[1]).toBeCloseTo(WALL + 12, 1);
+    const knob = trayOf(kernel, roofedBox(kernel, "front"), { knob: "knob" });
+    expect(knob.knob).toBe(SHELL_INSERT_KNOB_SIZE);
+    expect(knob.insert.boundingBox().max[2]).toBeCloseTo(DEPTH / 2 - SHELL_INSERT_PLAY + shellInsertKnobReach(SHELL_INSERT_KNOB_SIZE), 2);
+    expect(knob.insert.decompose().length).toBe(1);
+    for (const side of ["back", "left", "right"] as const) {
+      const made = trayOf(kernel, roofedBox(kernel, side), { knob: "bar" });
+      expect(made.roofed).toBe(true);
+      expect(made.side).toBe(side);
+    }
+  });
+
+  it("is refused in a box closed all round, and a box open at the top keeps its tray as before", async () => {
+    const kernel = await runtime();
+    const outer = kernel.Manifold.cube([WIDTH, HEIGHT, DEPTH], true).translate([0, HEIGHT / 2, 0]);
+    const sealed = outer.subtract(kernel.Manifold.cube([WIDTH - 2 * WALL, HEIGHT - 2 * WALL, DEPTH - 2 * WALL], true).translate([0, HEIGHT / 2, 0]));
+    expect(shellInsertForSolids(kernel, sealed, sealed, { plain: true })).toEqual({ error: "notOpen" });
+    const open = trayOf(kernel, box(kernel, "front"));
+    expect(open.roofed).toBe(false);
+    expect(open.insert.boundingBox().max[1]).toBeCloseTo(HEIGHT - SHELL_INSERT_LID_ROOM, 1);
   });
 });

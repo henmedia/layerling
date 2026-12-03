@@ -92,6 +92,31 @@ export function isReliefPattern(effect: string): boolean;
 export function isPicturePattern(effect: string): boolean;
 /** The vase's profile as a function of the height share 0..1 (radius share 0..1). */
 export function profileFunction(points: ReadonlyArray<ReadonlyArray<number>>): (x: number) => number;
+/**
+ * The vase's profile as cubic Hermite pieces: knots `xs` (height share), values `ys` (radius share), the slope at each
+ * knot for the piece before it (`mL`) and after it (`mR`), and the curve itself (`at`).
+ */
+export function profileSpline(points: ReadonlyArray<ReadonlyArray<number>>): { xs: number[]; ys: number[]; mL: number[]; mR: number[]; at: (x: number) => number };
+/** The vase's outer and inner wall as functions of the angle round the axis and the height (mm), z up. */
+export type VaseShapeFunctions = {
+  H: number;
+  R: (z: number) => number;
+  outerAt: (theta: number, z: number) => number;
+  innerAt: (theta: number, z: number) => number;
+};
+/** Where the bottom and everything that is cut into the vase sits; only what the editor reads is declared here. */
+export function floorLayout(input?: unknown): {
+  shape: VaseShapeFunctions;
+  foot: number;
+  floor: number;
+  slope: number;
+  drains: unknown[];
+  blind: unknown[];
+  legs: unknown[];
+  cutoutZone: unknown;
+  notchZone: unknown;
+  teapot: unknown;
+};
 /** The height share (%) up to which a relief leaves the neck smooth for the chosen lid, or null without such a lid. */
 export function lidSafeZoneTo(input?: unknown): number | null;
 /** The bottom in the slicer's vase mode, in mm. */

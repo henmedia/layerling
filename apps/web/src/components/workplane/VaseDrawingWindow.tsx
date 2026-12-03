@@ -13,7 +13,7 @@ import { useMovablePanel, type MovablePanelOptions } from "@/lib/useMovablePanel
 import type { VaseSettings } from "@/lib/vase/vase-geometry.mjs";
 import { profileEditor, sectionEditor, twistEditor, type VaseDrawingBoard, type VaseDrawingOptions, type VaseEdgeLasso } from "@/lib/vase/vase-editors.mjs";
 import { vaseNote } from "@/lib/vaseNotes";
-import { vaseDrawingPatch, vaseDrawingSettings } from "@/lib/vaseShape";
+import { vaseDrawingPatch, vaseDrawingPatchOffThread, vaseDrawingSettings } from "@/lib/vaseShape";
 import { resizedImportedMeshPositions } from "@/lib/workplaneShapes";
 import type { WorkplaneShape } from "@/types/layerling";
 
@@ -62,8 +62,9 @@ const WINDOW: MovablePanelOptions = {
  * The vase tool's drawing boards in a window of their own over the editor: the vase's body form from the side, its
  * cross-section from above and its twist up the height, in real millimetres, as large as the window. It moves by its
  * title bar and grows from its corner; the vase in the view follows every change. A drag is one step of undo; while
- * it lasts the vase is shown roughly (draft quality), at its end in full. Keys pressed in the window stay in it - an
- * arrow moves a point, Delete removes one, not the vase - except shortcuts with Ctrl or Cmd (undo).
+ * it lasts the vase is shown roughly (draft quality), at its end in full, built off the main thread. Keys pressed in
+ * the window stay in it - an arrow moves a point, Delete removes one, not the vase - except shortcuts with Ctrl or Cmd
+ * (undo).
  */
 export function VaseDrawingWindow({
   shape,
@@ -78,7 +79,7 @@ export function VaseDrawingWindow({
   onInteractionActiveChange?: (active: boolean) => void;
   onClose: () => void;
 }) {
-  useLanguage();
+  const language = useLanguage();
   const [mode, setMode] = useState<DrawingMode>("profile");
   const movable = useMovablePanel<HTMLElement>("layerling.editor.vaseDrawingPosition", WINDOW);
   const { panelRef } = movable;
@@ -134,12 +135,20 @@ export function VaseDrawingWindow({
           ))}
         </div>
         <p className="cylinder-wrap-hint">{t("inspector.vaseDrawHint")}</p>
-        <VaseDrawingHost key={mode} mode={mode} shape={shape} disabled={disabled} onUpdate={onUpdate} onInteractionActiveChange={onInteractionActiveChange} />
+        <VaseDrawingHost key={`${mode}-${language}`} mode={mode} shape={shape} disabled={disabled} onUpdate={onUpdate} onInteractionActiveChange={onInteractionActiveChange} />
       </div>
     </aside>,
     document.body,
   );
 }
+
+// Shared by the boards of all tabs: a change sent from one board makes a build still running for another one stale, and
+// the drags under way tell whether a board that is left may end the interaction (Discussion #2232).
+let latestSent = 0;
+let liveDrags = 0;
+// The boards that were left while the end of their drag was still being built: when a newer change from the window is
+// on the vase, their wait is over (it would only end at the 8 s limit of the older build).
+const leftBoards = new Set<() => boolean>();
 
 function VaseDrawingHost({
   mode,
@@ -164,26 +173,72 @@ function VaseDrawingHost({
   // What the board draws: the vase's settings in real millimetres, ahead of the shape while a drag runs.
   const drawingRef = useRef<VaseSettings | null>(null);
   const dragRef = useRef<{ quality: string } | null>(null);
+  // Every change sent counts up (`latestSent`, across the tabs): a body built for an older one is not handed on.
+  // `releasing` while the end of a drag waits for its body, which may outlast the board (the window closed): the drag
+  // ends only once it is on the vase.
+  const releasingRef = useRef(false);
+  const setDrag = (value: { quality: string } | null) => {
+    if (value && !dragRef.current) liveDrags += 1;
+    if (!value && dragRef.current) liveDrags -= 1;
+    dragRef.current = value;
+  };
 
   useEffect(() => {
     const host = hostRef.current;
     if (!host) return;
     let frame = 0;
+    let alive = true;
+    // Ends this board's drag; true when there was one.
+    const release = () => {
+      leftBoards.delete(release);
+      releasingRef.current = false;
+      if (!dragRef.current) return false;
+      setDrag(null);
+      return true;
+    };
     const send = (draft: boolean) => {
       frame = 0;
       const drawing = drawingRef.current;
       if (!drawing) return;
+      const sent = ++latestSent;
+      if (draft) {
+        // A step of the drag, built coarse: quick enough to build here.
+        releasingRef.current = false;
+        callbacks.current.onUpdate(vaseDrawingPatch(shapeRef.current, { ...drawing, quality: "entwurf" }));
+        return;
+      }
+      // The vase in its own detail takes a moment to build: it is built off the main thread and handed on when it is
+      // there (Discussion #2232). A drag ends then, so its steps and its end are one step to undo.
+      releasingRef.current = dragRef.current !== null;
       const quality = dragRef.current?.quality ?? drawing.quality;
-      callbacks.current.onUpdate(vaseDrawingPatch(shapeRef.current, { ...drawing, quality: draft ? "entwurf" : quality }));
+      vaseDrawingPatchOffThread(shapeRef.current, { ...drawing, quality }, (patch) => {
+        // A newer change came in the meantime (another drag began, or another tab): that one follows. A board that was
+        // left still ends its own drag, unless another one is under way.
+        if (sent !== latestSent) {
+          if (!alive && release() && liveDrags === 0) callbacks.current.onInteractionActiveChange?.(false);
+          return;
+        }
+        callbacks.current.onUpdate(patch);
+        // This one is on the vase: the boards left before it have nothing more to wait for.
+        let ended = false;
+        for (const left of [...leftBoards]) ended = left() || ended;
+        if (release()) ended = true;
+        if (ended && liveDrags === 0) callbacks.current.onInteractionActiveChange?.(false);
+      });
     };
     const options: VaseDrawingOptions = {
       get: () => drawingRef.current ?? (drawingRef.current = vaseDrawingSettings(shapeRef.current)),
       set: (patch, setOptions) => {
         const current = options.get();
         const draft = Boolean(setOptions?.draft);
-        if (draft && !dragRef.current) {
-          dragRef.current = { quality: current.quality };
-          callbacks.current.onInteractionActiveChange?.(true);
+        if (draft && (!dragRef.current || releasingRef.current)) {
+          // A body still being built for an older drag (in another tab, or in this one) is let go: this drag is newer.
+          latestSent += 1;
+          releasingRef.current = false;
+          if (!dragRef.current) {
+            setDrag({ quality: current.quality });
+            callbacks.current.onInteractionActiveChange?.(true);
+          }
         }
         drawingRef.current = { ...current, ...patch };
         boardRef.current?.render();
@@ -194,10 +249,6 @@ function VaseDrawingHost({
         }
         if (frame) cancelAnimationFrame(frame);
         send(false);
-        if (dragRef.current) {
-          dragRef.current = null;
-          callbacks.current.onInteractionActiveChange?.(false);
-        }
       },
       tr: (key, params) => t(key as MessageKey, params),
       note: vaseNote,
@@ -212,10 +263,10 @@ function VaseDrawingHost({
     return () => {
       cancelAnimationFrame(fitFrame);
       if (frame) cancelAnimationFrame(frame);
-      if (dragRef.current) {
-        dragRef.current = null;
-        callbacks.current.onInteractionActiveChange?.(false);
-      }
+      // A drag whose end is being built ends when that is on the vase; one that was cut short ends here.
+      alive = false;
+      if (dragRef.current && releasingRef.current) leftBoards.add(release);
+      else if (release() && liveDrags === 0) callbacks.current.onInteractionActiveChange?.(false);
       // The photo is the board's own: a new board (another tab, the window opened again) starts without it.
       board.dispose();
       boardRef.current = null;

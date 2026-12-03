@@ -16,7 +16,8 @@ import type { WorkplaneShape } from "@/types/layerling";
  * drawer rows show the drawer a baseplate fills and fit it to one typed in. The corner radius
  * row (#856) rounds the plate's outer corners less, down to square. The large plate switch
  * (#1061) lets a baseplate take up to 12 units, and the Swallowtail switch (#1061) puts it on a floor
- * with pockets for keys, which Add keys lays out beside it with the clearance set under the switch.
+ * with pockets for keys, which Add keys lays out beside it with the clearance set under the switch. The Magnet holes
+ * switch above it (Discussion #2236) puts the plate on a floor with a hole in each corner of every socket.
  * A plate larger than the chosen printer's bed is offered a split into plates that fit it (#1388), joined by
  * clips when it has clip notches, or by GridFlock's puzzle when that is switched on, its fit set under the switch.
  * A plate fitted into an outline (#1061) has its size in mm and a switch to take the outline away; a
@@ -285,6 +286,48 @@ describe("a Gridfinity baseplate's Swallowtail switch (#1061)", () => {
     expect(addKeys(bare)).toBeUndefined();
     act(() => root?.unmount());
     expect(mount(plate).textContent).not.toContain("7.4 mm tall");
+  });
+});
+
+describe("a Gridfinity baseplate's Magnet holes switch (Discussion #2236)", () => {
+  const magnets = "Magnet holes";
+  const hint = "Magnet holes: the plate stands on a 3.6 mm floor";
+
+  it("shows the switch on a baseplate, off and right above Swallowtail, and none on a plate fitted to an outline", () => {
+    const panel = mount(plate);
+    const toggle = toggleNamed(panel, magnets)!;
+    expect(toggle.querySelector("input")!.checked).toBe(false);
+    expect(toggle.nextElementSibling).toBe(toggleNamed(panel, "Swallowtail"));
+    act(() => root?.unmount());
+    const l = [{ x: -84, z: -84 }, { x: 84, z: -84 }, { x: 84, z: 0 }, { x: 0, z: 0 }, { x: 0, z: 84 }, { x: -84, z: 84 }];
+    expect(toggleNamed(mount({ ...plate, width: 168, depth: 168, gridfinityOutline: l }), magnets)).toBeUndefined();
+  });
+
+  it("switching it on or off is one change with the plate's height, 8.6 or 5 mm, and 7.4 with Swallowtail", () => {
+    const updates: Partial<WorkplaneShape>[] = [];
+    const off = mount(plate, (patch) => updates.push(patch));
+    act(() => toggleNamed(off, magnets)!.querySelector("input")!.click());
+    act(() => root?.unmount());
+    const on = mount({ ...plate, height: 8.6, gridfinityMagnets: true, gridfinitySwallowtail: true }, (patch) => updates.push(patch));
+    act(() => toggleNamed(on, magnets)!.querySelector("input")!.click());
+    act(() => root?.unmount());
+    const alone = mount({ ...plate, height: 8.6, gridfinityMagnets: true }, (patch) => updates.push(patch));
+    act(() => toggleNamed(alone, magnets)!.querySelector("input")!.click());
+    expect(updates).toHaveLength(3);
+    expect(updates[0]).toMatchObject({ gridfinityMagnets: true, width: 252, depth: 42, height: 8.6 });
+    expect(updates[1]).toMatchObject({ gridfinityMagnets: false, width: 252, depth: 42, height: 7.4 });
+    expect(updates[2]).toMatchObject({ gridfinityMagnets: false, width: 252, depth: 42, height: 5 });
+  });
+
+  it("says under the settings what the switch does while it is on, and not on a bin with magnet holes or a plate fitted to an outline", () => {
+    expect(mount({ ...plate, height: 8.6, gridfinityMagnets: true }).textContent).toContain(hint);
+    act(() => root?.unmount());
+    expect(mount(plate).textContent).not.toContain(hint);
+    act(() => root?.unmount());
+    expect(mount({ gridfinityType: "bin", gridfinityMagnets: true }).textContent).not.toContain(hint);
+    act(() => root?.unmount());
+    const l = [{ x: -84, z: -84 }, { x: 84, z: -84 }, { x: 84, z: 0 }, { x: 0, z: 0 }, { x: 0, z: 84 }, { x: -84, z: 84 }];
+    expect(mount({ ...plate, width: 168, depth: 168, gridfinityOutline: l, gridfinityMagnets: true }).textContent).not.toContain(hint);
   });
 });
 

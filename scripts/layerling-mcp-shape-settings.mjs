@@ -248,6 +248,7 @@ export const settingKinds = {
   slotEndRatio: ["slot"],
   torusTubeRatio: ["torus"],
   dovetailClearance: ["dovetail"],
+  skadisClearance: ["skadis"],
   portProfile: ["port"],
   portClearance: ["port"],
   polygonFlat: ["polygon", "roof"],
