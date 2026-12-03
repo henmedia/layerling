@@ -7209,6 +7209,8 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "patties.motif.hexagon": "Esagono",
   "patties.motif.star": "Stella",
   "patties.motif.custom": "Figura propria",
+  "patties.group.patterns": "Motivi che riempiono la piastra",
+  "patties.group.figures": "Figure in file o ad anelli",
   "inspector.pattiesMotifLoad": "Carica una figura propria (SVG, PNG, JPG)",
   "patties.motifHint": "Il contorno di un disegno o di un'immagine diventa la figura. I fori al suo interno vengono riempiti, così da uno stencil non cade nulla.",
   "patties.motifError": "Da questo file non è stato possibile leggere alcun contorno.",

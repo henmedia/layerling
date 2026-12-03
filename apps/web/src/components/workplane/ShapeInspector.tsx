@@ -12,7 +12,7 @@ import { holdsShapeLock } from "@/lib/shapeLock";
 import { selectionSizeFields, selectionTakesSizes } from "@/lib/selectionSizes";
 import { createPortal } from "react-dom";
 import { boltPinDiameter, boltSplitFits } from "@/lib/boltSplit";
-import { Fragment, createContext, useCallback, useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent, type Dispatch, type SetStateAction } from "react";
+import { Fragment, createContext, useCallback, useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode, type PointerEvent as ReactPointerEvent, type Dispatch, type SetStateAction } from "react";
 import {
   DEFAULT_GEAR_HELIX_ANGLE,
   DEFAULT_GEAR_HELIX_QUALITY,
@@ -794,6 +794,8 @@ type SelectPropertyConfig = {
   fontSample?: string;
   /** Greyed out on its own, the hint saying why (a letter edge on a long text). */
   disabled?: boolean;
+  /** Something drawn right under the field, such as a button that belongs to the choice; told whether the panel is locked. */
+  after?: (disabled: boolean) => ReactNode;
   onChange: (value: string) => void;
 };
 
@@ -1012,6 +1014,9 @@ type ShapePropertyView = {
   keepProportions?: boolean;
 };
 const NO_PROPERTY_VIEW: ShapePropertyView = { loftSection: 0, setLoftSection: () => undefined };
+
+/** How a ready figure of Patties stands in the one list of patterns and figures: this, then the figure's name. */
+const MOTIF_CHOICE = "motif:";
 
 function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeInspectorUpdate, view: ShapePropertyView = NO_PROPERTY_VIEW): ShapePropertyConfig[] {
   const baseWidth = shapeWidth(shape);
@@ -4368,17 +4373,38 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
       herringbone: "prop.pattiesAmount.herringbone",
       rays: "prop.pattiesAmount.rays",
     };
+    // One's own figure is offered once there is one: it stays with the plate while a ready one is shown.
+    const motifs = PATTIES_MOTIFS.filter((value) => value !== "custom" || Boolean(settings.motifLoops?.length));
+    const shownMotif = settings.motif === "custom" && !settings.motifLoops?.length ? "heart" : settings.motif;
     const rows: ShapePropertyConfig[] = [
       {
         type: "select",
         id: "pattiesPattern",
         label: t("prop.pattiesPattern"),
-        value: settings.pattern,
-        options: PATTIES_PATTERNS.map((value) => ({ value, label: t(`patties.pattern.${value}`) })),
+        // One list for every shape there is (Discussion #2055): first the patterns whose shapes fill the plate
+        // together, then the ready figures that are laid out in rows or rings, each under its own heading. A figure
+        // stands in the list as "motif:" and its name; one's own is offered once there is one.
+        value: settings.pattern === "motif" ? `${MOTIF_CHOICE}${shownMotif}` : settings.pattern,
+        options: [
+          ...PATTIES_PATTERNS.filter((value) => value !== "motif").map((value) => ({ value, label: t(`patties.pattern.${value}`), group: t("patties.group.patterns") })),
+          ...motifs.map((value) => ({ value: `${MOTIF_CHOICE}${value}`, label: t(`patties.motif.${value}`), group: t("patties.group.figures") })),
+        ],
         hint: resultHint,
         // A pattern starts from the settings that make it look like itself; the plate, its outline and the way
-        // it is built stay as they are.
-        onChange: (value) => set({ ...PATTIES_PRESETS[value as PattiesSettings["pattern"]], pattern: value as PattiesSettings["pattern"] }),
+        // it is built stay as they are. Going from one figure to another keeps the rest of the figures' settings.
+        onChange: (value) => {
+          if (!value.startsWith(MOTIF_CHOICE)) {
+            set({ ...PATTIES_PRESETS[value as PattiesSettings["pattern"]], pattern: value as PattiesSettings["pattern"] });
+            return;
+          }
+          const motif = value.slice(MOTIF_CHOICE.length) as PattiesSettings["motif"];
+          set(settings.pattern === "motif" ? { motif } : { ...PATTIES_PRESETS.motif, pattern: "motif", motif });
+        },
+        // The button that loads one's own figure stands right under the list, not at the end of the settings
+        // (Discussion #2055).
+        after: settings.pattern === "motif"
+          ? (disabled) => <PattiesMotifLoader key="pattiesMotifLoader" disabled={disabled} onLoaded={(motifLoops) => set({ motif: "custom", motifLoops })} />
+          : undefined,
       },
       {
         type: "select",
@@ -4453,18 +4479,6 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
         step: 0.1,
         hint: t(settings.pattern === "petals" ? "patties.gapPetalsHint" : "patties.gapHint"),
         onChange: (value) => set({ gap: clamp(value, PATTIES_MIN_GAP, PATTIES_MAX_GAP) }),
-      });
-    }
-    if (uses("motif")) {
-      // One's own figure is offered once there is one: it stays with the plate while a ready one is shown.
-      const motifs = PATTIES_MOTIFS.filter((value) => value !== "custom" || Boolean(settings.motifLoops?.length));
-      rows.push({
-        type: "select",
-        id: "pattiesMotif",
-        label: t("prop.pattiesCell"),
-        value: settings.motif === "custom" && !settings.motifLoops?.length ? "heart" : settings.motif,
-        options: motifs.map((value) => ({ value, label: t(`patties.motif.${value}`) })),
-        onChange: (value) => set({ motif: value as PattiesSettings["motif"] }),
       });
     }
     if (uses("alternate")) {
@@ -6579,9 +6593,6 @@ export function ShapeInspector({
                   </button>
                 ) : null}
               </>
-            ) : null}
-            {shape.kind === "patties" && pattiesSettingsOfShape(shape).pattern === "motif" ? (
-              <PattiesMotifLoader disabled={frozen} onLoaded={(motifLoops) => onUpdate({ patties: { ...pattiesSettingsOfShape(shape), motif: "custom", motifLoops } })} />
             ) : null}
             {shape.kind === "patties" && onPattiesSvg ? (
               <>
@@ -10188,7 +10199,8 @@ function ShapePropertyRows({
     const fallback = disabled || NO_RESET_PROPERTY_IDS.has(property.id) ? undefined : defaults?.get(property.id);
     if (property.type === "select") {
       const onReset = typeof fallback === "string" && fallback !== property.value ? () => property.onChange(fallback) : undefined;
-      return <SelectProperty {...property} key={property.id} disabled={disabled || property.disabled} onReset={property.disabled ? undefined : onReset} />;
+      const select = <SelectProperty {...property} key={property.id} disabled={disabled || property.disabled} onReset={property.disabled ? undefined : onReset} />;
+      return property.after ? <Fragment key={property.id}>{select}{property.after(Boolean(disabled))}</Fragment> : select;
     }
     if (property.type === "toggle") {
       // A switch greyed out on its own offers no reset either.

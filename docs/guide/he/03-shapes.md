@@ -285,7 +285,7 @@ summary: ספריית הצורות, מידות במספרים ובידיות, צ
 
 {{ui:shape.patties}} הוא לוח שטוח שנושא דגם: סטנסיל לזיגוג או לצבע, חותמת, מחצלת לגלגול מרקם בחימר, תחתית לסיר, פתח אוורור. אפשר למצוא אותו בספרייה תחת {{ui:library.section.decorative}}. הלוח נבנה מההגדרות שלו בכל פעם, ולכן אפשר לשנות הכול בכל עת, גם אחרי השמירה:
 
-- {{ui:prop.pattiesPattern}}: {{ui:patties.pattern.warp}}, {{ui:patties.pattern.dots}}, {{ui:patties.pattern.petals}}, {{ui:patties.pattern.scales}}, {{ui:patties.pattern.waves}}, {{ui:patties.pattern.cells}}, {{ui:patties.pattern.bricks}}, {{ui:patties.pattern.triangles}}, {{ui:patties.pattern.diamonds}}, {{ui:patties.pattern.weave}}, {{ui:patties.pattern.herringbone}}, {{ui:patties.pattern.rays}}, {{ui:patties.pattern.pegboard}} או {{ui:patties.pattern.motif}}. בחירת דגם מכוונת אותו לנקודת פתיחה טובה; השורות שמתחת מציגות אז רק את מה שהדגם משתמש בו. השורה שמתחת לשדה אומרת כמה דמויות יש ללוח וכמה מהלוח הן תופסות.
+- {{ui:prop.pattiesPattern}}: {{ui:patties.pattern.warp}}, {{ui:patties.pattern.dots}}, {{ui:patties.pattern.petals}}, {{ui:patties.pattern.scales}}, {{ui:patties.pattern.waves}}, {{ui:patties.pattern.cells}}, {{ui:patties.pattern.bricks}}, {{ui:patties.pattern.triangles}}, {{ui:patties.pattern.diamonds}}, {{ui:patties.pattern.weave}}, {{ui:patties.pattern.herringbone}}, {{ui:patties.pattern.rays}}, {{ui:patties.pattern.pegboard}} או {{ui:patties.group.figures}}. בחירת דגם מכוונת אותו לנקודת פתיחה טובה; השורות שמתחת מציגות אז רק את מה שהדגם משתמש בו. השורה שמתחת לשדה אומרת כמה דמויות יש ללוח וכמה מהלוח הן תופסות.
 - {{ui:prop.pattiesMode}}: הדמויות נחתכות דרך הלוח, עומדות עליו, לחוצות לתוכו, או באות לבדן בלי לוח. דמויות לבדן, שהפכו לחור וקובצו עם גוף, חותכות את הדגם שלהן בגוף הזה.
 - {{ui:prop.pattiesGap}}: הרוחב המינימלי של הלוח בין שתי דמויות, במילימטרים. אף מוט אינו דק יותר בשום מקום, כך שסטנסיל נשאר בחתיכה אחת והמוטות שלו ניתנים להדפסה; 0.4 מ"מ הוא קו אחד של דיזה רגילה. {{ui:prop.pattiesFrame}} הוא הקצה המלא סביב הדגם.
 - {{ui:prop.pattiesBulge}}: מעל 0 הדמויות גדולות ביותר בנקודה אחת וקטנות ככל שמתרחקים ממנה, מתחת ל-0 זה הפוך. שתי שורות המוקד מזיזות את הנקודה הזו.
@@ -295,7 +295,7 @@ summary: ספריית הצורות, מידות במספרים ובידיות, צ
 - {{ui:prop.pattiesShakeMove}}, {{ui:prop.pattiesShakeTurn}}, {{ui:prop.pattiesShakeSize}}: {{ui:patties.shakeHint}} {{ui:prop.pattiesSeed}} אחר מנער אותם מחדש; לוח החורים שומר על המידות שלו, כך שהווים מתאימים.
 - {{ui:prop.pattiesChamfer}}: {{ui:patties.chamferHint}}
 
-עם {{ui:patties.pattern.motif}} דמות אחת חוזרת: לב, טיפה, ירח, צלב, עלה, כף רגל של חיה, משושה או כוכב - או אחת משלכם. {{ui:inspector.pattiesMotifLoad}} לוקח אותה מציור (SVG) או מתמונה (PNG, JPG), שקו המתאר שלה נעקב. חורים בתוך הדמות ממולאים, כך שדבר אינו נופל מסטנסיל. {{ui:prop.pattiesAlternate}}: {{ui:patties.alternateHint}}
+עם {{ui:patties.group.figures}} דמות אחת חוזרת: לב, טיפה, ירח, צלב, עלה, כף רגל של חיה, משושה או כוכב - או אחת משלכם. {{ui:inspector.pattiesMotifLoad}} לוקח אותה מציור (SVG) או מתמונה (PNG, JPG), שקו המתאר שלה נעקב. חורים בתוך הדמות ממולאים, כך שדבר אינו נופל מסטנסיל. {{ui:prop.pattiesAlternate}}: {{ui:patties.alternateHint}}
 
 {{ui:patties.outline.polygon}} ו-{{ui:patties.outline.star}} תחת {{ui:prop.pattiesOutline}} נותנים ללוח פינות: משושה, משולש, כוכב. {{ui:prop.pattiesCorners}} או {{ui:prop.pattiesPoints}} קובע כמה יש, מ-3 עד 12. הלוח מתחיל עם כל צלעותיו שוות; אם מותחים אותו לגודל אחר, הוא נמתח.
 

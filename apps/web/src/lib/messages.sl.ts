@@ -7210,6 +7210,8 @@ export const MESSAGES_SL: Partial<Record<MessageKey, string>> = {
   "patties.motif.hexagon": "Šestkotnik",
   "patties.motif.star": "Zvezda",
   "patties.motif.custom": "Lasten lik",
+  "patties.group.patterns": "Vzorci, ki zapolnijo ploščo",
+  "patties.group.figures": "Liki v vrstah ali obročih",
   "inspector.pattiesMotifLoad": "Naloži lasten lik (SVG, PNG, JPG)",
   "patties.motifHint": "Obris risbe ali slike postane lik. Luknje v njem se zapolnijo, da iz šablone nič ne izpade.",
   "patties.motifError": "Iz te datoteke ni bilo mogoče prebrati obrisa.",

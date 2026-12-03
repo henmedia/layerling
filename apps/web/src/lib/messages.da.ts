@@ -7206,6 +7206,8 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "patties.motif.hexagon": "Sekskant",
   "patties.motif.star": "Stjerne",
   "patties.motif.custom": "Egen figur",
+  "patties.group.patterns": "Mønstre, der fylder pladen",
+  "patties.group.figures": "Figurer i rækker eller ringe",
   "inspector.pattiesMotifLoad": "Indlæs egen figur (SVG, PNG, JPG)",
   "patties.motifHint": "Omridset af en tegning eller et billede bliver til figuren. Huller i den fyldes ud, så intet falder ud af en skabelon.",
   "patties.motifError": "Der kunne ikke læses noget omrids fra denne fil.",

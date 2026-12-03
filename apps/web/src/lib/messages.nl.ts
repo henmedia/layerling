@@ -7232,6 +7232,8 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "patties.motif.hexagon": "Zeshoek",
   "patties.motif.star": "Ster",
   "patties.motif.custom": "Eigen figuur",
+  "patties.group.patterns": "Patronen die de plaat vullen",
+  "patties.group.figures": "Figuren in rijen of ringen",
   "inspector.pattiesMotifLoad": "Eigen figuur laden (SVG, PNG, JPG)",
   "patties.motifHint": "De omtrek van een tekening of een afbeelding wordt de figuur. Gaten erin worden gevuld, zodat er niets uit een sjabloon valt.",
   "patties.motifError": "Uit dit bestand kon geen omtrek worden gelezen.",

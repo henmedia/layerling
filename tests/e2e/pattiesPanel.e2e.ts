@@ -64,11 +64,13 @@ function choose(select: HTMLSelectElement, value: string) {
 }
 
 describe("Patties in the settings panel", () => {
-  it("offers the fourteen patterns and says how many figures the plate has", () => {
+  it("offers the thirteen patterns and the ready figures in one list, each under its heading (#2055)", () => {
     const panel = mount({});
     const pattern = selectWith(panel, "warp")!;
-    expect([...pattern.options].map((option) => option.textContent)).toEqual([
-      "Warp grid", "Dots and stars", "Flowers", "Scales", "Waves, zigzag", "Cells", "Bricks", "Triangles", "Diamonds", "Weave", "Herringbone", "Rays", "Pegboard", "Own figure",
+    const groups = [...pattern.querySelectorAll("optgroup")].map((group) => [group.label, [...group.querySelectorAll("option")].map((option) => option.textContent)]);
+    expect(groups).toEqual([
+      ["Patterns that fill the plate", ["Warp grid", "Dots and stars", "Flowers", "Scales", "Waves, zigzag", "Cells", "Bricks", "Triangles", "Diamonds", "Weave", "Herringbone", "Rays", "Pegboard"]],
+      ["Figures in rows or rings", ["Heart", "Drop", "Moon", "Cross", "Leaf", "Paw", "Hexagon", "Star"]],
     ]);
     expect(text(panel)).toContain("81 figures, 55 % of the plate.");
     expect([...selectWith(panel, "stencil")!.options].map((option) => option.value)).toEqual(["stencil", "raised", "sunk", "pieces"]);
@@ -177,12 +179,32 @@ describe("Patties in the settings panel", () => {
     expect(rangeNames(mount({ ...PATTIES_PRESETS.rays, pattern: "rays", layout: "polar" }))).not.toContain("Focus X (%)");
   });
 
-  it("offers the ready figures for the motif pattern, and one's own once it is there", () => {
+  it("starts a figure chosen from another pattern with the figures' own settings (#2055)", () => {
+    const patches: Partial<WorkplaneShape>[] = [];
+    const panel = mount({ mode: "raised" }, (patch) => patches.push(patch));
+    choose(selectWith(panel, "warp")!, "motif:leaf");
+    expect(patches.at(-1)?.patties).toMatchObject({ ...PATTIES_PRESETS.motif, pattern: "motif", motif: "leaf", mode: "raised" });
+  });
+
+  it("puts the button for one's own figure right under the list (#2055)", () => {
+    const panel = mount({ ...PATTIES_PRESETS.motif, pattern: "motif" });
+    const list = selectWith(panel, "motif:heart")!.closest("label")!;
+    // The hint and the button follow the list straight away, before any other row.
+    expect(list.nextElementSibling?.textContent).toContain("Holes inside it are filled in");
+    expect(list.nextElementSibling?.nextElementSibling?.getAttribute("data-testid")).toBe("patties-motif-file");
+    expect(list.nextElementSibling?.nextElementSibling?.nextElementSibling?.getAttribute("data-testid")).toBe("patties-motif-load");
+    // A locked plate greys it out with the rest.
+    act(() => root?.unmount());
+    expect(mount({ ...PATTIES_PRESETS.motif, pattern: "motif" }, () => {}, { locked: true }).querySelector<HTMLButtonElement>("[data-testid=patties-motif-load]")?.disabled).toBe(true);
+  });
+
+  it("offers the ready figures in the pattern list, and one's own once it is there", () => {
     const patches: Partial<WorkplaneShape>[] = [];
     const ready = mount({ ...PATTIES_PRESETS.motif, pattern: "motif" }, (patch) => patches.push(patch));
-    const motif = selectWith(ready, "heart")!;
-    expect([...motif.options].map((option) => option.textContent)).toEqual(["Heart", "Drop", "Moon", "Cross", "Leaf", "Paw", "Hexagon", "Star"]);
-    choose(motif, "paw");
+    const motif = selectWith(ready, "motif:heart")!;
+    expect(motif.value).toBe("motif:heart");
+    expect([...motif.options].map((option) => option.value)).not.toContain("motif:custom");
+    choose(motif, "motif:paw");
     expect(patches.at(-1)?.patties).toMatchObject({ pattern: "motif", motif: "paw" });
     expect(ready.querySelector("[data-testid=patties-motif-load]")?.textContent).toBe("Load own figure (SVG, PNG, JPG)");
     expect(ready.querySelector<HTMLInputElement>("[data-testid=patties-motif-file]")?.accept).toContain(".svg");
@@ -190,10 +212,10 @@ describe("Patties in the settings panel", () => {
     act(() => root?.unmount());
     const square = [[-0.7, -0.7, 0.7, -0.7, 0.7, 0.7, -0.7, 0.7]];
     const own = mount({ ...PATTIES_PRESETS.motif, pattern: "motif", motif: "custom", motifLoops: square }, (patch) => patches.push(patch));
-    expect([...selectWith(own, "heart")!.options].map((option) => option.value)).toContain("custom");
-    expect(selectWith(own, "heart")!.value).toBe("custom");
+    expect([...selectWith(own, "motif:heart")!.options].map((option) => option.textContent)).toContain("Own figure");
+    expect(selectWith(own, "motif:heart")!.value).toBe("motif:custom");
     // A ready figure chosen keeps one's own with the plate, to go back to.
-    choose(selectWith(own, "heart")!, "moon");
+    choose(selectWith(own, "motif:heart")!, "motif:moon");
     expect(patches.at(-1)?.patties).toMatchObject({ motif: "moon", motifLoops: square });
     act(() => root?.unmount());
     // No other pattern shows the button.

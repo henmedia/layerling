@@ -7164,6 +7164,8 @@ export const MESSAGES_TH: Partial<Record<MessageKey, string>> = {
   "patties.motif.hexagon": "หกเหลี่ยม",
   "patties.motif.star": "ดาว",
   "patties.motif.custom": "ตัวลายของคุณเอง",
+  "patties.group.patterns": "ลวดลายที่เต็มแผ่น",
+  "patties.group.figures": "ตัวลายเรียงเป็นแถวหรือวงแหวน",
   "inspector.pattiesMotifLoad": "โหลดตัวลายของคุณเอง (SVG, PNG, JPG)",
   "patties.motifHint": "เส้นขอบของภาพวาดหรือรูปภาพจะกลายเป็นตัวลาย รูด้านในจะถูกเติมเต็ม เพื่อไม่ให้มีส่วนหลุดออกจากสเตนซิล",
   "patties.motifError": "อ่านเส้นขอบจากไฟล์นี้ไม่ได้",

@@ -7204,6 +7204,8 @@ export const MESSAGES_RO: Partial<Record<MessageKey, string>> = {
   "patties.motif.hexagon": "Hexagon",
   "patties.motif.star": "Stea",
   "patties.motif.custom": "Figură proprie",
+  "patties.group.patterns": "Modele care umplu placa",
+  "patties.group.figures": "Figuri în rânduri sau inele",
   "inspector.pattiesMotifLoad": "Încarcă figură proprie (SVG, PNG, JPG)",
   "patties.motifHint": "Conturul unui desen sau al unei imagini devine figura. Găurile din interior sunt umplute, astfel încât nimic nu cade dintr-un șablon.",
   "patties.motifError": "Din acest fișier nu s-a putut citi niciun contur.",

@@ -285,7 +285,7 @@ layerling でのパーツ作りは、どれもシェイプから始まります�
 
 {{ui:shape.patties}}は模様の入った平らなプレートで、絵付けやペイントのステンシル、スタンプ、ねん土に模様を写すマット、なべ敷き、通気口カバーなどになります。ライブラリの{{ui:library.section.decorative}}にあります。プレートは毎回設定から作り直されるので、保存したあとでもいつでも全部変えられます。
 
-- {{ui:prop.pattiesPattern}}：{{ui:patties.pattern.warp}}、{{ui:patties.pattern.dots}}、{{ui:patties.pattern.petals}}、{{ui:patties.pattern.scales}}、{{ui:patties.pattern.waves}}、{{ui:patties.pattern.cells}}、{{ui:patties.pattern.bricks}}、{{ui:patties.pattern.triangles}}、{{ui:patties.pattern.diamonds}}、{{ui:patties.pattern.weave}}、{{ui:patties.pattern.herringbone}}、{{ui:patties.pattern.rays}}、{{ui:patties.pattern.pegboard}}、{{ui:patties.pattern.motif}}から選べます。模様を選ぶとちょうどよい最初の値になり、その下の行にはその模様で使う項目だけが表示されます。らんの下の行には、プレートに何個の図形が入り、プレートのどれくらいの割合を占めるかが書かれます。
+- {{ui:prop.pattiesPattern}}：{{ui:patties.pattern.warp}}、{{ui:patties.pattern.dots}}、{{ui:patties.pattern.petals}}、{{ui:patties.pattern.scales}}、{{ui:patties.pattern.waves}}、{{ui:patties.pattern.cells}}、{{ui:patties.pattern.bricks}}、{{ui:patties.pattern.triangles}}、{{ui:patties.pattern.diamonds}}、{{ui:patties.pattern.weave}}、{{ui:patties.pattern.herringbone}}、{{ui:patties.pattern.rays}}、{{ui:patties.pattern.pegboard}}、{{ui:patties.group.figures}}から選べます。模様を選ぶとちょうどよい最初の値になり、その下の行にはその模様で使う項目だけが表示されます。らんの下の行には、プレートに何個の図形が入り、プレートのどれくらいの割合を占めるかが書かれます。
 - {{ui:prop.pattiesMode}}：図形でプレートをくり抜くか、プレートの上に立てるか、プレートにへこませるか、プレートなしで図形だけを出すかを選べます。図形だけにして「穴」に変え、ほかのボディとグループ化すると、そのボディに模様を切り抜けます。
 - {{ui:prop.pattiesGap}}：2 つの図形のあいだに残るプレートのいちばんせまい幅（mm）です。どこもこれより細くならないので、ステンシルがバラバラにならず橋の部分もちゃんと印刷できます（0.4 mm は一般的なノズル 1 本分の幅です）。{{ui:prop.pattiesFrame}}は模様のまわりのつまったふちの幅です。
 - {{ui:prop.pattiesBulge}}：0 より大きくすると、ある 1 点のところで図形がいちばん大きく、そこから離れるほど小さくなります。0 より小さくすると逆になります。中心を決める 2 つの行でその点を動かせます。
@@ -295,7 +295,7 @@ layerling でのパーツ作りは、どれもシェイプから始まります�
 - {{ui:prop.pattiesShakeMove}}、{{ui:prop.pattiesShakeTurn}}、{{ui:prop.pattiesShakeSize}}：{{ui:patties.shakeHint}} 別の{{ui:prop.pattiesSeed}}にすると配置をやり直せます。有孔ボードはサイズが変わらないので、フックもちゃんと合います。
 - {{ui:prop.pattiesChamfer}}：{{ui:patties.chamferHint}}
 
-{{ui:patties.pattern.motif}}では、ハート・しずく・月・十字・葉・にくきゅう・六角形・星、または自分で用意した 1 つの図形をくり返し並べます。{{ui:inspector.pattiesMotifLoad}}を使うと、図面（SVG）や画像（PNG・JPG）から輪郭をなぞって取りこめます。図形の内側にある穴はうめられるので、ステンシルから部品が抜け落ちてしまうことはありません。{{ui:prop.pattiesAlternate}}：{{ui:patties.alternateHint}}
+{{ui:patties.group.figures}}では、ハート・しずく・月・十字・葉・にくきゅう・六角形・星、または自分で用意した 1 つの図形をくり返し並べます。{{ui:inspector.pattiesMotifLoad}}を使うと、図面（SVG）や画像（PNG・JPG）から輪郭をなぞって取りこめます。図形の内側にある穴はうめられるので、ステンシルから部品が抜け落ちてしまうことはありません。{{ui:prop.pattiesAlternate}}：{{ui:patties.alternateHint}}
 
 {{ui:prop.pattiesOutline}}で{{ui:patties.outline.polygon}}や{{ui:patties.outline.star}}を選ぶと、六角形・三角形・星形のように角のあるプレートになります。{{ui:prop.pattiesCorners}}や{{ui:prop.pattiesPoints}}で 3 から 12 まで数を決められます。最初はすべての辺が同じ長さで作られ、引っ張って別のサイズにするとそれに沿って伸びます。
 

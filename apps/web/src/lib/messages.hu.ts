@@ -6848,6 +6848,8 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "patties.motif.hexagon": "Hatszög",
   "patties.motif.star": "Csillag",
   "patties.motif.custom": "Saját alakzat",
+  "patties.group.patterns": "A lapot kitöltő minták",
+  "patties.group.figures": "Alakzatok sorokban vagy gyűrűkben",
   "inspector.pattiesMotifLoad": "Saját alakzat betöltése (SVG, PNG, JPG)",
   "patties.motifHint": "Egy rajz vagy kép körvonalából lesz az alakzat. A benne lévő lyukak kitöltődnek, hogy a sablonból semmi ne essen ki.",
   "patties.motifError": "Ebből a fájlból nem sikerült körvonalat kiolvasni.",

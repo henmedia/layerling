@@ -7226,6 +7226,8 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "patties.motif.hexagon": "Sexhörning",
   "patties.motif.star": "Stjärna",
   "patties.motif.custom": "Egen figur",
+  "patties.group.patterns": "Mönster som fyller plattan",
+  "patties.group.figures": "Figurer i rader eller ringar",
   "inspector.pattiesMotifLoad": "Läs in egen figur (SVG, PNG, JPG)",
   "patties.motifHint": "Konturen av en ritning eller en bild blir figuren. Hål i den fylls igen, så att inget faller ur en schablon.",
   "patties.motifError": "Ingen kontur kunde läsas ur den här filen.",

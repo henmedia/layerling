@@ -6761,6 +6761,8 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "patties.motif.hexagon": "六角形",
   "patties.motif.star": "星",
   "patties.motif.custom": "オリジナル図形",
+  "patties.group.patterns": "プレートを埋める模様",
+  "patties.group.figures": "列や輪に並べる図形",
   "inspector.pattiesMotifLoad": "オリジナル図形を読み込む（SVG・PNG・JPG）",
   "patties.motifHint": "図面や画像の輪郭が図形になります。内側の穴は埋められるので、ステンシルから何も抜け落ちません。",
   "patties.motifError": "このファイルから輪郭を読み取れませんでした。",
