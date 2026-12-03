@@ -94,7 +94,7 @@ summary: 對選定的邊做倒角或圓角，為盒子、杯子與殼體抽出�
 
 **{{ui:shell.tray}}:** {{ui:shell.trayHint}} {{ui:shell.trayOnShelfHint}}
 
-**{{ui:shell.trayKnob}}:** {{ui:shell.trayDrawerHint}} {{ui:shell.trayKnobHint}}
+**{{ui:shell.trayKnob}}:** {{ui:shell.trayDrawerHint}} {{ui:shell.trayRoofHint}} {{ui:shell.trayKnobHint}}
 
 當頂部是唯一開口的一側時，{{ui:shell.shelf}} 會沿壁的內側一圈做出階，供一塊板放置其上，例如盒內的層板或夾層底板（{{ui:shell.shelfWidth}}，起始 1.5 mm，範圍 0.5 至 5 mm）。{{ui:shell.shelfHeight}} 從底部內側量到階的上表面（起始 20 mm）。階厚 2 mm，隨內側形狀走，圓角和圓形盒子也可以。它需要豎直的壁，以及明顯高於階高度的實體；開啟 {{ui:shell.stack}} 時，圍口會圍繞它建造。如果行不通，工具視窗會說明原因。
 

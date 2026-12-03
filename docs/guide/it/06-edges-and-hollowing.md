@@ -94,7 +94,7 @@ I divisori seguono l’interno della scatola stessa, anche quando la scatola è 
 
 **{{ui:shell.tray}}:** {{ui:shell.trayHint}} {{ui:shell.trayOnShelfHint}}
 
-**{{ui:shell.trayKnob}}:** {{ui:shell.trayDrawerHint}} {{ui:shell.trayKnobHint}}
+**{{ui:shell.trayKnob}}:** {{ui:shell.trayDrawerHint}} {{ui:shell.trayRoofHint}} {{ui:shell.trayKnobHint}}
 
 Con la parte superiore come unico lato aperto, {{ui:shell.shelf}} crea un bordo tutto intorno all'interno della parete su cui può appoggiare una piastra, per esempio un ripiano o un doppio fondo nella scatola ({{ui:shell.shelfWidth}}, all'inizio 1,5 mm, da 0,5 a 5 mm). {{ui:shell.shelfHeight}} si misura dall'interno del fondo fino alla faccia superiore del bordo (all'inizio 20 mm). Il bordo è spesso 2 mm e segue la forma dell'interno, angoli arrotondati e scatole rotonde compresi. Richiede pareti dritte e un corpo nettamente più alto dell'altezza del bordo; con {{ui:shell.stack}} attivo, il collare viene costruito intorno. Se non funziona, la finestra dello strumento ne spiega il motivo.
 

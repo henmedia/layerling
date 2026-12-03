@@ -94,7 +94,7 @@ Los separadores siguen el interior de la propia caja, también cuando la caja es
 
 **{{ui:shell.tray}}:** {{ui:shell.trayHint}} {{ui:shell.trayOnShelfHint}}
 
-**{{ui:shell.trayKnob}}:** {{ui:shell.trayDrawerHint}} {{ui:shell.trayKnobHint}}
+**{{ui:shell.trayKnob}}:** {{ui:shell.trayDrawerHint}} {{ui:shell.trayRoofHint}} {{ui:shell.trayKnobHint}}
 
 Con la parte superior como único lado abierto, {{ui:shell.shelf}} coloca un saliente por todo el interior de la pared sobre el que puede apoyarse una placa, por ejemplo un estante o un doble fondo en la caja ({{ui:shell.shelfWidth}}, 1,5 mm al principio, de 0,5 a 5 mm). {{ui:shell.shelfHeight}} se mide desde el interior del fondo hasta la cara superior del saliente (20 mm al principio). El saliente tiene 2 mm de grosor y sigue la forma del interior, incluidas las esquinas redondeadas y las cajas redondas. Necesita paredes rectas y un cuerpo claramente más alto que la altura del saliente; con {{ui:shell.stack}} activado, el collar se construye alrededor. Si no funciona, la ventana de la herramienta dice por qué.
 
