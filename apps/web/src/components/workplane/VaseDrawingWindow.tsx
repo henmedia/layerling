@@ -215,7 +215,7 @@ function VaseDrawingHost({
         releasingRef.current = false;
         if (dragRef.current) {
           setDrag(null);
-          callbacks.current.onInteractionActiveChange?.(false);
+          if (liveDrags === 0) callbacks.current.onInteractionActiveChange?.(false);
         }
       });
     };
@@ -225,7 +225,9 @@ function VaseDrawingHost({
         const current = options.get();
         const draft = Boolean(setOptions?.draft);
         if (draft && !dragRef.current) {
-          setDrag({ quality: current.quality });
+          // A body still being built for an older drag in another tab is let go: this drag is newer.
+        latestSent += 1;
+        setDrag({ quality: current.quality });
           callbacks.current.onInteractionActiveChange?.(true);
         }
         drawingRef.current = { ...current, ...patch };
@@ -255,7 +257,7 @@ function VaseDrawingHost({
       alive = false;
       if (dragRef.current && !releasingRef.current) {
         setDrag(null);
-        callbacks.current.onInteractionActiveChange?.(false);
+        if (liveDrags === 0) callbacks.current.onInteractionActiveChange?.(false);
       }
       // The photo is the board's own: a new board (another tab, the window opened again) starts without it.
       board.dispose();
