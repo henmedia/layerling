@@ -1293,9 +1293,27 @@ export function tagsShownTurnedNow(): string[] {
   return [...tagsShownTurned];
 }
 
+/**
+ * Tools that pick a face or a point (magnet pocket, thread insert, lay flat, pivot, reference points ...) read the click
+ * against the model, not against the drawing turned over: while one is open the tags are drawn as they are. What the
+ * card chose stays in `tagsShownTurned`, so the tag turns over again when the tool is closed (Discussion #2335).
+ */
+let tagTurnSuspended = false;
+
+export function suspendTagTurn(state: ThreeState | null, suspended: boolean) {
+  if (tagTurnSuspended === suspended) return;
+  tagTurnSuspended = suspended;
+  if (!state) return;
+  for (const id of tagsShownTurned) {
+    const record = state.shapeRecords.get(id);
+    if (record) updateShapeObjectTransform(record.object, record.shape);
+  }
+  state.needsRender = true;
+}
+
 function turnOverIfShown(object: THREE.Object3D, shapeId: string) {
   // The shape's middle is where the object stands, so turning about its own z keeps it in its place and height.
-  if (tagsShownTurned.has(shapeId)) object.rotateZ(Math.PI);
+  if (!tagTurnSuspended && tagsShownTurned.has(shapeId)) object.rotateZ(Math.PI);
 }
 
 export function updateShapeObjectTransform(object: THREE.Group, shape: WorkplaneShape) {

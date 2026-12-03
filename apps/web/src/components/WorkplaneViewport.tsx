@@ -134,7 +134,7 @@ import { pasteWorkplaneAt, useViewportDoubleClick, viewCentreAt } from "@/compon
 import { aimPickRay, firstShapeHit, moveSnapWalls, paintLassoInView, pickImagePoint, pickLayFlatFace, pickMateFace, pickPaintFace, pickFaceCentre, pickRotationPivot, pickShapeAt, pointerRayFor, shapesUnderPointer, rayPointOnRotationPlane, RENDER_LAYER_SHAPES, splitAxisParameter, usePickOnlyPointer, WALL_RAYS_ACROSS, WALL_RAYS_UP, wallRaySkip, wallSnapForSelection, worldTrianglePositions, type LayFlatPick, type PickOnlySelection } from "@/components/workplane/viewportPicking";
 import { fastEdgesGeometry } from "@/lib/fastEdgesGeometry";
 import { RENDER_LAYER_HELPERS, setObjectRenderLayer, type PointCardOffset, type ThreeState, type MoveDimensionSession, type NoteOverlayState, type TapePoint, type TapeAttachment, type TapeEdgeAttachment, type TapeModel, type TapeOverlayState, type TapeCandidate, type DragItem, quaternionForShape, projectToScreen, syncMoveDimensionWorldLines, tapeShapeDimensions, tapePointWorld, tapeEdgeWorldPoints, tapeSegmentWorldPoints, tapeLengthMoverOf, tapeLengthRefusalText, syncTapeOverlay, tapeSegmentLengths, syncNoteOverlay, NoteOverlay, TapeOverlay, type RulerDimensionOverlayItem, type RulerDimensionOverlayState, syncRulerDimensionOverlay, RulerDimensionOverlay, type CornerRulerInstance, type CornerRulerOverlayState, syncCornerRulerToolOverlay, CornerRulerToolOverlay, syncOriginDimensionWorldLines, shapeCenter, shapeLocalExtents, projectShapeExtent, projectShapesExtent, type OriginDimensionFrame, formatMeasure, findShapeObject, releaseSharedShapeMaterials, disposeChildren, disposeObject } from "@/components/workplane/ViewportOverlays";
-import { MIN_SHAPE_SIZE, RENDER_LAYER_PREVIEWS, overhangUniforms, setEdgeLineStyle, setStrongHoles, setTextureLookShape, setRulerInchScale, MODIFIER_EDGE_DEPTH_PULL, clamp, selectionFrameForShapes, refreshFrozenObjectMatrix, updateShapeObjectTransform, applySectionClipping, rebuildShapes, rebuildModifierEdges, setModifierEdgeHover, rebuildSelectionHelpers, cadFacePickLayerMesh, syncCadFaceLayer, syncBentTubeSegment, TRANSPARENT_SOLID_OPACITY, createShapeObject, onGroupDisplayReady, tagsShownTurnedNow, turnTagsShown, shownShapes } from "./workplane/viewportShapeObjects";
+import { MIN_SHAPE_SIZE, RENDER_LAYER_PREVIEWS, overhangUniforms, setEdgeLineStyle, setStrongHoles, setTextureLookShape, setRulerInchScale, MODIFIER_EDGE_DEPTH_PULL, clamp, selectionFrameForShapes, refreshFrozenObjectMatrix, updateShapeObjectTransform, applySectionClipping, rebuildShapes, rebuildModifierEdges, setModifierEdgeHover, rebuildSelectionHelpers, cadFacePickLayerMesh, syncCadFaceLayer, syncBentTubeSegment, TRANSPARENT_SOLID_OPACITY, createShapeObject, onGroupDisplayReady, tagsShownTurnedNow, suspendTagTurn, turnTagsShown, shownShapes } from "./workplane/viewportShapeObjects";
 import { movePivotToDepthUnder, WorkspaceSettings, createThreeScene, rebuildWorkplane, showWorkplanePlates, syncWorkplaneHoverPreview, syncShapeWorkplanePreview, updateSectionPlaneHelper, syncSplitPlane, type SplitConnectorMarks, disposeViewportScene } from "./workplane/viewportScene";
 import { pointInsideOutline } from "@/lib/screenHull";
 import { isNonTextControl, isTypingTarget, modalHoldsKeys } from "@/lib/editorKeyTargets";
@@ -390,6 +390,8 @@ type WorkplaneViewportProps = {
   layFlatPickMode?: boolean;
   onLayFlatPick?: (pick: LayFlatPick | null) => void;
   /** "Align faces" waiting for a click on a face of one of these bodies; `round` lights up whole round faces, `joined` the group's parts joined, whose face is lit in place of the part's. */
+  /** A tool that works on a face or point of the tag, in its own step (hole pattern, support rib, align faces ...): the tags are drawn as they are. */
+  viewAsIs?: boolean;
   mateFacePick?: { shapeIds: string[]; round?: boolean | "either"; joined?: ArrayLike<number> | null } | null;
   onMateFacePick?: (pick: LayFlatPick | null) => void;
   /** The faces "Align faces" picked so far; they stay lit until it applies or closes (Discussion #2136). */
@@ -2032,6 +2034,7 @@ export function WorkplaneViewport({
   onImageCalibrationPoint,
   layFlatPickMode = false,
   onLayFlatPick,
+  viewAsIs = false,
   mateFacePick = null,
   onMateFacePick,
   mateFaceMarks,
@@ -3488,25 +3491,18 @@ export function WorkplaneViewport({
     }
   }, [mirrorReferenceShapes]);
 
-  // A tag shown from its Back is only drawn turned over; the model stays as it is. A face tool (magnet pocket, thread insert,
-  // align faces, hole pattern ...) reads the clicked point and normal against the model, so on the turned drawing it read
-  // the front face, mirrored (Discussion #2335: the magnet pocket measured the 1.2 mm top layer on the back). While such a tool
-  // is open the tag is shown as it is, and turned over again when it closes.
-  const turnedForFaceToolRef = useRef<string[]>([]);
-  const faceToolOpen = Boolean(mateFacePick);
+  // A tag shown from its Back is only drawn turned over; the model stays as it is. A tool that picks a face or a point
+  // reads the click against the model, so on the turned drawing it read the front face, mirrored (Discussion #2335: the
+  // magnet pocket measured the 1.2 mm top layer on the back). While such a tool is open the tags are drawn as they are;
+  // what the tag card chose is kept and shows again when the tool closes (suspendTagTurn).
+  const faceToolOpen = Boolean(
+    viewAsIs || mateFacePick || layFlatPickMode || pivotPickMode || noteMode || faceSketchPick || matePointPick?.picking
+    || paintPick || surfaceRegionDrawing || cadFacePick || moldPreview?.openingPick,
+  );
   useEffect(() => {
-    if (faceToolOpen) {
-      const turned = tagsShownTurnedNow();
-      if (turned.length) {
-        turnedForFaceToolRef.current = turned;
-        turnTagsShown(threeRef.current, []);
-      }
-      return;
-    }
-    const again = turnedForFaceToolRef.current;
-    turnedForFaceToolRef.current = [];
-    if (again.length) turnTagsShown(threeRef.current, again.filter((id) => selectedIdsRef.current.includes(id)));
+    suspendTagTurn(threeRef.current, faceToolOpen);
   }, [faceToolOpen]);
+  useEffect(() => () => suspendTagTurn(null, false), []);
 
   useEffect(() => {
     alignModeRef.current = alignMode;
