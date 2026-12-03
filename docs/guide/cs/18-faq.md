@@ -284,6 +284,12 @@ STL, OBJ a 3MF přinášejí jen trojúhelníky a nástroje pro hrany pracují s
 
 Více: [Převod importované sítě na přesné těleso](chapter:files-and-saving#prevod-importovane-site-na-presne-teleso)
 
+### Proč jsou kopie kruhového vzoru tak daleko od sebe?
+
+Kruhový vzor otáčí kopie kolem středu a vzdálenost dílu od tohoto středu je poloměr. Pokud nenastavíte střed otáčení, je střed uprostřed desky. Díl ležící stranou od středu proto dostane velký kruh. Pro těsný prstenec nastavte {{ui:array.centerX}} a {{ui:array.centerY}} ve vzoru na vlastní polohu dílu, nebo před otevřením vzoru klikněte nástrojem {{ui:editor.tool.rotationPivot}} na plochu dílu.
+
+Více: [Opakování v řadě a po kružnici](chapter:select-and-arrange#opakovani-v-rade-a-po-kruznici)
+
 ## Sloučení, otvory a rozměry
 
 ### Proč se z otvorů stanou ovály, když natáhnu sloučení?

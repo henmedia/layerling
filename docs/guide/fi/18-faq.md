@@ -284,6 +284,12 @@ STL, OBJ ja 3MF tuovat mukanaan vain kolmioita, ja särmätyökalut toimivat eni
 
 Lisätietoja: [Tuodun verkon muuttaminen tarkaksi](chapter:files-and-saving#making-an-imported-mesh-exact)
 
+### Miksi ympyräkuvion kopiot ovat niin kaukana toisistaan?
+
+Ympyräkuvio kääntää kopioita keskipisteen ympäri, ja kappaleen etäisyys keskipisteeseen on säde. Jos et aseta kiertopistettä, keskipiste on alustan keskellä. Keskeltä sivussa oleva kappale saa siksi suuren ympyrän. Tiiviin renkaan saat asettamalla kuvion kentät {{ui:array.centerX}} ja {{ui:array.centerY}} kappaleen omaan paikkaan tai napsauttamalla kappaleen pintaa työkalulla {{ui:editor.tool.rotationPivot}} ennen kuvion avaamista.
+
+Lisää: [Kuviot: rivi ja ympyrä](chapter:select-and-arrange#kuviot-rivi-ja-ympyrae)
+
 ## Ryhmät, reiät ja mitat
 
 ### Miksi reiät venyvät soikeiksi, kun venytän ryhmää?

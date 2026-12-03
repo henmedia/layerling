@@ -284,6 +284,12 @@ STL, OBJ și 3MF aduc doar triunghiuri, iar instrumentele pentru muchii lucreaz�
 
 Mai mult: [Transformarea unei plase importate în corp exact](chapter:files-and-saving#making-an-imported-mesh-exact)
 
+### De ce sunt copiile unui model circular atât de departe una de alta?
+
+Un model circular rotește copiile în jurul unui centru, iar distanța piesei față de acest centru este raza. Dacă nu setezi un pivot de rotație, centrul este mijlocul plăcii. O piesă aflată departe de mijloc primește de aceea un cerc mare. Pentru un inel strâns setează {{ui:array.centerX}} și {{ui:array.centerY}} ale modelului la poziția piesei însăși sau fă clic pe o față a piesei cu {{ui:editor.tool.rotationPivot}} înainte de a deschide modelul.
+
+Mai mult: [Modele repetate: rând și cerc](chapter:select-and-arrange#modele-repetate-rand-si-cerc)
+
 ## Grupuri, găuri și dimensiuni
 
 ### De ce devin găurile ovale când întind un grup?

@@ -284,6 +284,12 @@ STL, OBJ in 3MF prinesejo samo trikotnike, orodja za robove pa delujejo na mrež
 
 Več: [Uvoženo mrežo naredi natančno](chapter:datoteke-in-shranjevanje#uvozeno-mrezo-naredi-natancno)
 
+### Zakaj so kopije krožnega polja tako daleč narazen?
+
+Krožno polje vrti kopije okoli središča, razdalja dela do tega središča pa je polmer. Če ne nastaviš osi vrtenja, je središče sredina plošče. Del, ki stoji stran od sredine, zato dobi velik krog. Za tesen obroč nastavi {{ui:array.centerX}} in {{ui:array.centerY}} polja na položaj samega dela ali pa pred odpiranjem polja z {{ui:editor.tool.rotationPivot}} klikni ploskev dela.
+
+Več: [Polja: vrsta in krog](chapter:izbiranje-in-razporejanje#polja-vrsta-in-krog)
+
 ## Skupine, luknje in mere
 
 ### Zakaj luknje postanejo ovalne, ko raztegnem skupino?

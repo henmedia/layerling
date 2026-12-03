@@ -284,6 +284,12 @@ STL, OBJ, 3MF 파일은 삼각형 정보만 담고 있으며, 모서리 도구�
 
 자세히 보기: [가져온 메시를 정밀 변환하기](chapter:files-and-saving#making-an-imported-mesh-exact)
 
+### 원형 패턴의 사본이 왜 이렇게 멀리 떨어지나요?
+
+원형 패턴은 사본을 중심 둘레로 돌리며, 부품에서 그 중심까지의 거리가 반지름입니다. 회전 중심점을 설정하지 않으면 중심은 플레이트의 한가운데입니다. 그래서 한가운데에서 떨어진 부품은 큰 원이 됩니다. 촘촘한 고리를 만들려면 패턴의 {{ui:array.centerX}}와 {{ui:array.centerY}}를 부품 자신의 위치로 맞추거나, 패턴을 열기 전에 {{ui:editor.tool.rotationPivot}}로 부품의 면을 클릭하세요.
+
+자세히: [패턴: 행과 원형](chapter:select-and-arrange#patterns-row-and-circle)
+
 ## 그룹, 구멍 및 크기
 
 ### 그룹을 늘리면 구멍이 타원형이 되는 이유는 무엇인가요?

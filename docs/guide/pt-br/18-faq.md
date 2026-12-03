@@ -284,6 +284,12 @@ STL, OBJ e 3MF trazem apenas triângulos, e as ferramentas de aresta funcionam e
 
 Saiba mais: [Tornando exata uma malha importada](chapter:files-and-saving#making-an-imported-mesh-exact)
 
+### Por que as cópias de um padrão circular ficam tão afastadas?
+
+Um padrão circular gira as cópias em torno de um centro, e a distância da peça até esse centro é o raio. Se você não definir um ponto de rotação, o centro é o meio da placa. Uma peça afastada do meio ganha por isso um círculo grande. Para um anel justo, coloque {{ui:array.centerX}} e {{ui:array.centerY}} do padrão na posição da própria peça, ou clique numa face da peça com {{ui:editor.tool.rotationPivot}} antes de abrir o padrão.
+
+Mais: [Padrões: fileira e círculo](chapter:select-and-arrange#padroes-fileira-e-circulo)
+
 ## Grupos, furos e medidas
 
 ### Por que os furos ficam ovais quando estico um grupo?

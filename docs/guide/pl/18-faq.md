@@ -284,6 +284,12 @@ STL, OBJ i 3MF zawierają tylko trójkąty, a narzędzia krawędzi działają na
 
 Więcej: [Zamiana zaimportowanej siatki na dokładną bryłę](chapter:files-and-saving#zamiana-zaimportowanej-siatki-na-dokladna-bryle)
 
+### Dlaczego kopie szyku kołowego leżą tak daleko od siebie?
+
+Szyk kołowy obraca kopie wokół środka, a odległość elementu od tego środka to promień. Jeśli nie ustawisz punktu obrotu, środkiem jest środek płyty. Element stojący z dala od środka dostaje więc duży okrąg. Dla ciasnego pierścienia ustaw {{ui:array.centerX}} i {{ui:array.centerY}} w szyku na własne położenie elementu albo przed otwarciem szyku kliknij ścianę elementu narzędziem {{ui:editor.tool.rotationPivot}}.
+
+Więcej: [Szyki: rząd i okrąg](chapter:select-and-arrange#szyki-rzad-i-okrag)
+
 ## Grupy, otwory i wymiary
 
 ### Dlaczego otwory robią się owalne, gdy rozciągam grupę?

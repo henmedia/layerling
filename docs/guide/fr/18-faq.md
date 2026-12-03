@@ -284,6 +284,12 @@ STL, OBJ et 3MF n'apportent que des triangles, et les outils d'arêtes travaille
 
 Pour en savoir plus : [Rendre exact un maillage importé](chapter:files-and-saving#rendre-exact-un-maillage-importe)
 
+### Pourquoi les copies d'un modèle circulaire sont-elles si éloignées ?
+
+Un modèle circulaire fait tourner les copies autour d'un centre, et la distance entre la pièce et ce centre est le rayon. Si vous ne définissez pas de pivot de rotation, le centre est le milieu du plateau. Une pièce éloignée du milieu obtient donc un grand cercle. Pour un anneau serré, mettez {{ui:array.centerX}} et {{ui:array.centerY}} du modèle sur la position de la pièce elle-même, ou cliquez sur une face de la pièce avec {{ui:editor.tool.rotationPivot}} avant d'ouvrir le modèle.
+
+Plus : [Modèles : rangée et cercle](chapter:select-and-arrange#modeles-rangee-et-cercle)
+
 ## Groupes, trous et dimensions
 
 ### Pourquoi les trous deviennent-ils ovales quand j'étire un groupe ?

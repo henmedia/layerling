@@ -284,6 +284,12 @@ STL、OBJ 和 3MF 只帶來三角形，而邊緣工具只能處理最多 4,000 �
 
 更多：[將匯入的網格轉為精確實體](chapter:files-and-saving#making-an-imported-mesh-exact)
 
+### 為什麼圓形陣列的副本離得這麼遠？
+
+圓形陣列讓副本圍繞一個中心旋轉，零件到這個中心的距離就是半徑。如果沒有設定旋轉中心，中心就是工作板的中央，所以離中央較遠的零件會得到很大的圓。要得到緊湊的圓環，請把陣列裡的 {{ui:array.centerX}} 和 {{ui:array.centerY}} 設為零件自身的位置，或者在開啟陣列之前用 {{ui:editor.tool.rotationPivot}} 點擊零件的一個面。
+
+更多： [陣列：直線與圓周](chapter:select-and-arrange#patterns-row-and-circle)
+
 ## 群組、孔與尺寸
 
 ### 為什麼拉長群組時孔會變成橢圓？

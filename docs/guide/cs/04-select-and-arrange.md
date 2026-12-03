@@ -127,7 +127,7 @@ Pro přiložení dvou dílů vyberte pohyblivý díl, spusťte {{ui:editor.tool.
 - **{{ui:array.mode.grid}}:** pro otvory děrované desky nebo pole stejných dílů. {{ui:array.columns}} a {{ui:array.spacingX}} kladou sloupce vedle sebe, {{ui:array.rows}} a {{ui:array.spacingY}} řady zepředu dozadu. Jeden sloupec nebo jedna řada dá jedinou linii. Mřížka má nejvýše 100 dílů; nad tím se řady zkrátí a okno to oznámí.
 - **{{ui:array.mode.circle}}:** rozmístění kolem středu s počtem {{ui:array.count}} a úhlem {{ui:array.angle}}, pro celý obvod 360°. Můžete zapnout společné natáčení kopií. {{ui:array.rise}} zvedá každou další kopii pro šroubovici, {{ui:array.radiusChange}} mění poloměr pro rovinnou spirálu. Kombinací vznikne kuželová spirála. Spirála udělá nejvýš jeden závit: úhel nad 360° se počítá jako celý kruh a kopií je nejvýš 100.
 
-Tip: nastavte nejprve {{ui:editor.tool.rotationPivot}} na plochu. Střed kružnice pak bude přesně tam.
+Tip: nastavte nejprve {{ui:editor.tool.rotationPivot}} na plochu. Střed kružnice pak bude přesně tam. Bez středu otáčení leží střed uprostřed desky ({{ui:array.centerX}} a {{ui:array.centerY}} na 0), takže díl ležící stranou dostane velký kruh; nastavte obě pole na vlastní polohu dílu a prstenec bude těsný.
 
 Díly si pak ponechají střed kruhu jako svůj otočný bod, i po sloučení. Tam patří jiný díl, například koule uprostřed tří nohou: střed ohraničení dílů není střed kruhu, protože tři nohy vyplní ohraničení, které je jedním směrem širší než druhým. Klikněte na díly pravým tlačítkem a zvolte {{ui:contextMenu.markPivot}} a střed dílu, který táhnete, se k němu přichytí.
 

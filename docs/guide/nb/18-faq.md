@@ -284,6 +284,12 @@ STL, OBJ og 3MF har bare trekanter med seg, og kantverktøyene fungerer på nett
 
 Mer: [Gjøre et importert nett eksakt](chapter:files-and-saving#making-an-imported-mesh-exact)
 
+### Hvorfor ligger kopiene i et sirkelmønster så langt fra hverandre?
+
+Et sirkelmønster dreier kopiene rundt et midtpunkt, og delens avstand til midtpunktet er radiusen. Har du ikke satt et rotasjonspunkt, er midtpunktet midten av platen. En del utenfor midten får derfor en stor sirkel. For en tett ring setter du {{ui:array.centerX}} og {{ui:array.centerY}} i mønsteret til delens egen posisjon, eller du klikker på en flate på delen med {{ui:editor.tool.rotationPivot}} før du åpner mønsteret.
+
+Mer: [Mønstre: rad og sirkel](chapter:select-and-arrange#m-nstre-rad-og-sirkel)
+
 ## Grupper, hull og mål
 
 ### Hvorfor blir hull ovale når jeg strekker en gruppe?

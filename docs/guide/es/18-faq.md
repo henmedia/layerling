@@ -284,6 +284,12 @@ STL, OBJ y 3MF solo traen triángulos, y las herramientas de aristas trabajan co
 
 Más información: [Hacer exacta una malla importada](chapter:files-and-saving#hacer-exacta-una-malla-importada)
 
+### ¿Por qué las copias de un patrón circular quedan tan separadas?
+
+Un patrón circular gira las copias alrededor de un centro, y la distancia de la pieza a ese centro es el radio. Si no fijas un punto de giro, el centro es el medio de la placa. Una pieza alejada del medio obtiene por eso un círculo grande. Para un anillo ajustado pon {{ui:array.centerX}} y {{ui:array.centerY}} del patrón en la posición de la propia pieza, o haz clic en una cara de la pieza con {{ui:editor.tool.rotationPivot}} antes de abrir el patrón.
+
+Más: [Patrones: fila y círculo](chapter:select-and-arrange#patrones-fila-y-circulo)
+
 ## Grupos, orificios y medidas
 
 ### ¿Por qué los orificios se vuelven ovalados cuando estiro un grupo?

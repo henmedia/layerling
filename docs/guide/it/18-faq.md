@@ -284,6 +284,12 @@ STL, OBJ e 3MF portano solo triangoli, e gli strumenti per gli spigoli funzionan
 
 Per saperne di più: [Rendere esatta una mesh importata](chapter:files-and-saving#rendere-esatta-una-mesh-importata)
 
+### Perché le copie di uno schema circolare sono così distanti?
+
+Uno schema circolare ruota le copie attorno a un centro, e la distanza del pezzo da quel centro è il raggio. Se non imposti un punto di rotazione, il centro è il centro del piano. Un pezzo lontano dal centro ottiene quindi un cerchio ampio. Per un anello stretto imposta {{ui:array.centerX}} e {{ui:array.centerY}} dello schema sulla posizione del pezzo stesso, oppure fai clic su una faccia del pezzo con {{ui:editor.tool.rotationPivot}} prima di aprire lo schema.
+
+Altro: [Schemi: righe e cerchi](chapter:select-and-arrange#schemi-righe-e-cerchi)
+
 ## Gruppi, fori e misure
 
 ### Perché i fori diventano ovali quando allungo un gruppo?

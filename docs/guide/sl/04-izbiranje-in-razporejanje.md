@@ -131,7 +131,7 @@ Za luknjaste mreže, krožne razporeditve lukenj in zobate vence je {{ui:editor.
 - **{{ui:array.mode.grid}}:** Za luknje perforirane plošče ali polje enakih delov. {{ui:array.columns}} in {{ui:array.spacingX}} postavita stolpce drug ob drugega, {{ui:array.rows}} in {{ui:array.spacingY}} vrste od spredaj nazaj. En stolpec ali ena vrsta da eno samo črto. Mreža ima največ 100 kosov; nad tem se vrste skrajšajo in okno to pove.
 - **{{ui:array.mode.circle}}:** Izbor se razporedi okoli središča. Koliko kopij je, nastaviš pri {{ui:array.count}}, {{ui:array.angle}} je za poln krog 360°. Nastaviš, ali naj se kopije vrtijo zraven. {{ui:array.rise}} dvigne vsako kopijo malo više od prejšnje (vijak ali naraščajoča spirala), {{ui:array.radiusChange}} pa jo oddalji od središča ali približa (ploska spirala); skupaj dasta stožčasto spiralo. Spirala naredi največ en ovoj: kot nad 360° šteje za poln krog, kopij pa je največ 100.
 
-Namig: prej z {{ui:editor.tool.rotationPivot}} postavi vrtišče na ploskev, potem je središče kroga natanko tam.
+Namig: prej z {{ui:editor.tool.rotationPivot}} postavi vrtišče na ploskev, potem je središče kroga natanko tam. Brez osi vrtenja je središče sredina plošče ({{ui:array.centerX}} in {{ui:array.centerY}} na 0), zato dobi del, ki stoji stran od nje, velik krog; obe polji nastavi na položaj samega dela, pa bo obroč tesen.
 
 Deli potem obdržijo središče kroga kot svojo vrtišče, tudi ko so združeni v skupino. Tja spada drug del, na primer krogla sredi treh nog: sredina okvirja delov ni središče, ker tri noge zapolnijo okvir, ki je v eno smer širši kot v drugo. Desno klikni dele in izberi {{ui:contextMenu.markPivot}}, in sredina dela, ki ga vlečeš, se pripne nanj.
 
