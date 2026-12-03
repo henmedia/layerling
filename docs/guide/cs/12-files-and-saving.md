@@ -111,6 +111,8 @@ Nahoře je název souboru, pod ním formát. Navržený název je název projekt
 
 **3MF** funguje stejně: první export se zeptá, kam uložit, další exporty 3MF návrhu se zapisují do tohoto souboru a {{ui:workspace.stlAsDownload}} z něj také udělá stažení. STL a 3MF mají každý svůj soubor, se stejnou zapamatovanou složkou.
 
+Soubor 3MF obsahuje také malý čtvercový obrázek návrhu jako náhled, vytvořený z tvarů, které do souboru patří (při jednom souboru na desku z této desky). Nelze-li obrázek vytvořit, soubor vznikne bez něj.
+
 **STL do vlastní složky v Chrome a Edge.** První export projektu otevře systémový dialog pro výběr souboru a případné přepsání. Další exporty stejného projektu zapisují do něj bez dialogu, dokud nezadáte jiný název souboru nebo nestisknete {{ui:export.stlSaveAs}}. Po změně názvu se znovu otevře výběr souboru. Okno uvádí název a volba **Uložit jako…** vedle exportu umožňuje vybrat jiný soubor. Složku pro STL si dialog pamatuje odděleně od projektů. Po obnovení stránky se vazba zapomene a příští export se zeptá znovu. Firefox a Safari používají běžné stažení.
 
 Nesloučený výřez se při exportu odečte od všech těles, která protíná, tak jako v zobrazení. Před každým exportem tedy nemusíte slučovat. U exportu výběru se zohlední jen vybrané výřezy. Samotný výřez exportovat nelze a program na to upozorní.

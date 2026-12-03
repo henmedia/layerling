@@ -113,6 +113,8 @@ Felül van a fájlnév, alatta választod ki a formátumot. A javasolt név a te
 
 A **3MF** ugyanígy működik: az első export megkérdezi, hova mentsen, a terv későbbi 3MF-exportjai ebbe a fájlba íródnak, és a(z) {{ui:workspace.stlAsDownload}} ebből is letöltést csinál. Az STL és a 3MF külön fájlt tart meg, ugyanazzal a megjegyzett mappával.
 
+A 3MF egy kis, négyzet alakú képet is tartalmaz a tervről előnézetként, amelyet az abba a fájlba kerülő alakzatokból készít (lemezenként egy fájlnál az adott lemezből). Ha a képet nem lehet elkészíteni, a fájl kép nélkül jön létre.
+
 Egy csoportosítatlan lyuk exportáláskor minden olyan testből kivágódik, amelyet elér, ahogy a nézet is mutatja. Így nem kell minden exportálás előtt csoportosítani. Kijelölésnél csak a kijelölt lyukak számítanak. Egy lyuk önmagában nem exportálható; a layerling ezt jelzi.
 
 A STEP csak pontos CAD-testeket visz. Egy importált háló a fájlhoz pontossá válik, ahogy a {{ui:editor.tool.makeExact}} teszi (lásd lent: „Importált háló pontossá tétele”), ezért az exportálás akár egy percig is tarthat; a főként szabad formájú háló, például egy figura, kimarad, ahogy minden más is, ami nem írható ki pontosan. Az exportálás utáni üzenet megnevezi ezeket a testeket, és megmondja, miért. A nyomtatóhoz STL-t vagy 3MF-et használj, ezek mindent visznek. Egy csoport egyetlen testként kerül a fájlba ott, ahol a részei összeérnek, ahogy látod; bekapcsolt {{ui:inspector.multicolor}} mellett minden rész külön test marad a saját színében.

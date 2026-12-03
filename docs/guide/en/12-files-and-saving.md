@@ -113,6 +113,8 @@ At the top is the file name, below it you choose the format. The suggested name 
 
 **3MF** works the same way: its first export asks where to save, later 3MF exports of the design write into that file, and {{ui:workspace.stlAsDownload}} makes it a download as well. STL and 3MF each keep a file of their own, in the same folder memory.
 
+A 3MF also carries a small square picture of the design as its preview, made from the shapes that go into that file (with one file per plate, that plate). If the picture cannot be made, the file comes out without it.
+
 A hole you have not grouped is taken out of every body it reaches when you export, as the view shows it. So there is no need to group before each export. With a selection, only the selected holes count. A hole cannot be exported on its own; layerling points that out.
 
 STEP only carries exact CAD bodies. An imported mesh is made exact for the file, as {{ui:editor.tool.makeExact}} does (see "Making an imported mesh exact" below), which can make the export take up to a minute; a mesh that is mostly free-form, such as a figure, is left out, as is anything else that cannot be written exactly. The message after the export names those bodies and says why. For the printer, use STL or 3MF, which carry everything. A group goes into the file as one body where its parts meet, as you see it; with {{ui:inspector.multicolor}} on, each part stays a body of its own in its colour.

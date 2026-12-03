@@ -111,6 +111,8 @@ In alto trovi il nome del file; sotto puoi scegliere il formato. Il nome propost
 
 **3MF** funziona allo stesso modo: la prima esportazione chiede dove salvare, le successive esportazioni 3MF del progetto scrivono in quel file e {{ui:workspace.stlAsDownload}} lo rende anch'esso un download. STL e 3MF tengono ciascuno un file proprio, con la stessa cartella ricordata.
 
+Un 3MF contiene anche una piccola immagine quadrata del progetto come anteprima, creata con le forme che finiscono in quel file (con un file per piatto, quel piatto). Se l'immagine non si può creare, il file viene scritto senza.
+
 **Salvare il file STL in una cartella a scelta (Chrome ed Edge).** In questi browser, la prima esportazione STL di un progetto apre la finestra di salvataggio del sistema: scegli cartella e nome e, se vuoi, sostituisci un file esistente. In seguito, ogni esportazione STL dello stesso progetto sovrascrive quel file senza aprire la finestra; la finestra di esportazione indica quale file verrà usato e il pulsante **Salva con nome…** accanto al pulsante di esportazione permette di sceglierne un altro. La finestra ricorda la propria cartella, distinta da quella usata per i progetti, così i file destinati allo slicer possono restare insieme. Dopo aver ricaricato la pagina, layerling non ricorda più il file STL e la successiva esportazione chiede di nuovo dove salvarlo. Firefox e Safari scaricano il file come al solito.
 
 Un foro non raggruppato viene sottratto da tutti i corpi che interseca quando esporti, proprio come nella vista: non serve quindi raggrupparlo prima di ogni esportazione. Se c’è una selezione, vengono considerati solo i fori selezionati. Non puoi esportare un foro da solo; layerling te lo segnala.

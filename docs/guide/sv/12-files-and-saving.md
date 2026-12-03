@@ -113,6 +113,8 @@ Om fönstret skymmer något drar du det i namnlisten till en annan plats; fönst
 
 **3MF** fungerar på samma sätt: den första exporten frågar var den ska sparas, senare 3MF-exporter av designen skrivs till den filen, och {{ui:workspace.stlAsDownload}} gör den också till en nedladdning. STL och 3MF behåller var sin fil, med samma ihågkomna mapp.
 
+En 3MF innehåller också en liten kvadratisk bild av designen som förhandsvisning, gjord av formerna som ingår i filen (med en fil per platta: den plattan). Går bilden inte att göra skrivs filen utan den.
+
 Ett hål som du inte har grupperat skärs ut ur varje kropp det når när du exporterar, precis som vyn visar det. Du behöver alltså inte gruppera före varje export. Med en markering räknas bara de markerade hålen. Ett hål kan inte exporteras för sig självt; det påpekar layerling.
 
 STEP tar bara med exakta CAD-kroppar. En importerad mesh görs exakt för filen, så som {{ui:editor.tool.makeExact}} gör (se ”Göra en importerad mesh exakt” nedan), vilket kan göra att exporten tar upp till en minut; en mesh som mestadels är friform, exempelvis en figur, utelämnas, liksom allt annat som inte kan skrivas exakt. Meddelandet efter exporten namnger de kropparna och berättar varför. Till skrivaren använder du STL eller 3MF, som tar med allting. En grupp hamnar i filen som en kropp där dess delar möts, så som du ser den; med {{ui:inspector.multicolor}} påslaget förblir varje del en egen kropp i sin färg.

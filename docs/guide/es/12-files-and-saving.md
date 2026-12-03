@@ -113,6 +113,8 @@ Arriba está el nombre del archivo y, debajo, eliges el formato. El nombre propu
 
 **3MF** funciona igual: la primera exportación pregunta dónde guardar, las siguientes exportaciones 3MF del diseño escriben en ese archivo, y {{ui:workspace.stlAsDownload}} lo convierte también en descarga. STL y 3MF conservan cada uno su propio archivo, con la misma carpeta recordada.
 
+Un 3MF lleva además una pequeña imagen cuadrada del diseño como vista previa, hecha con las formas que entran en ese archivo (con un archivo por placa, esa placa). Si no se puede crear la imagen, el archivo sale sin ella.
+
 Al exportar, un orificio que no hayas agrupado se resta de todos los cuerpos a los que llega, tal como lo muestra la vista. Así que no hace falta agrupar antes de cada exportación. Con una selección, solo cuentan los orificios seleccionados. Un orificio no se puede exportar solo; layerling te lo indica.
 
 STEP solo admite cuerpos CAD exactos. Una malla importada se hace exacta para el archivo, como hace {{ui:editor.tool.makeExact}} (ver «Hacer exacta una malla importada» más abajo), por lo que la exportación puede tardar hasta un minuto; una malla sobre todo de forma libre, como una figura, se queda fuera, igual que todo lo que no se puede escribir de forma exacta. El mensaje que aparece tras exportar nombra esos cuerpos y explica por qué. Para la impresora, usa STL o 3MF, que lo llevan todo. Un grupo entra en el archivo como un solo cuerpo donde sus partes se tocan, tal como lo ves; con {{ui:inspector.multicolor}} activado, cada parte sigue siendo un cuerpo propio en su color.

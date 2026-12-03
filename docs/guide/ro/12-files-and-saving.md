@@ -113,6 +113,8 @@ Sus se află numele fișierului, sub el alegi formatul. Numele propus este cel a
 
 **3MF** funcționează la fel: primul său export întreabă unde să salveze, exporturile 3MF următoare ale proiectului scriu în acel fișier, iar {{ui:workspace.stlAsDownload}} îl transformă și pe el într-o descărcare. STL și 3MF păstrează fiecare un fișier al său, în aceeași memorie a dosarului.
 
+Un fișier 3MF conține și o mică imagine pătrată a designului ca previzualizare, făcută din formele care intră în acel fișier (cu un fișier pe placă, placa respectivă). Dacă imaginea nu poate fi făcută, fișierul iese fără ea.
+
 O gaură pe care nu ai grupat-o este scoasă din fiecare corp pe care îl atinge la export, așa cum arată vederea. Deci nu este nevoie să grupezi înainte de fiecare export. Când există o selecție, contează doar găurile selectate. O gaură nu poate fi exportată singură; layerling te atenționează.
 
 STEP poartă doar corpuri CAD exacte. O plasă importată este făcută exactă pentru fișier, așa cum face {{ui:editor.tool.makeExact}} (vezi „Transformarea unei plase importate în corp exact” mai jos), ceea ce poate face ca exportul să dureze până la un minut; o plasă care este în mare parte de formă liberă, cum ar fi o figurină, este lăsată deoparte, la fel ca orice altceva ce nu poate fi scris exact. Mesajul de după export numește acele corpuri și spune de ce. Pentru imprimantă, folosește STL sau 3MF, care poartă tot. Un grup intră în fișier ca un singur corp acolo unde piesele sale se întâlnesc, așa cum îl vezi; cu {{ui:inspector.multicolor}} activat, fiecare piesă rămâne un corp separat, în culoarea ei.

@@ -113,6 +113,8 @@ Dækker vinduet noget, trækker du det i titellinjen hen til et andet sted; impo
 
 **3MF** virker på samme måde: den første eksport spørger, hvor den skal gemmes, senere 3MF-eksporter af designet skriver ind i den fil, og {{ui:workspace.stlAsDownload}} gør den også til en download. STL og 3MF har hver deres egen fil, med den samme huskede mappe.
 
+En 3MF indeholder også et lille kvadratisk billede af designet som forhåndsvisning, lavet af de former, der kommer med i filen (med én fil pr. plade: den plade). Kan billedet ikke laves, kommer filen uden.
+
 Et hul du ikke har grupperet tages ud af hver form det når når du eksporterer, som visningen viser det. Så der er ingen grund til at gruppere før hver eksport. Med en markering tæller kun de valgte huller. Et hul kan ikke eksporteres alene; layerling gør opmærksom på det.
 
 STEP bærer kun eksakte CAD-former. Et importeret mesh gøres eksakt til filen, som {{ui:editor.tool.makeExact}} gør det (se "Gør et importeret mesh eksakt" nedenfor), så eksporten kan tage op til et minut; et mesh, der mest er fri form, som en figur, udelades, ligesom alt andet, der ikke kan skrives eksakt. Beskeden efter eksporten navngiver de former og siger hvorfor. Til printeren, brug STL eller 3MF, som bærer alt. En gruppe kommer i filen som ét legeme, hvor dens dele mødes, sådan som du ser den; med {{ui:inspector.multicolor}} slået til forbliver hver del et legeme for sig i sin farve.

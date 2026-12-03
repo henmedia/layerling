@@ -113,6 +113,8 @@ Ylhäällä on tiedostonimi, ja sen alla valitset tiedostomuodon. Ehdotettu nimi
 
 **3MF** toimii samalla tavalla: sen ensimmäinen vienti kysyy tallennuspaikan, suunnitelman myöhemmät 3MF-viennit kirjoittavat samaan tiedostoon, ja valinta {{ui:workspace.stlAsDownload}} tekee siitäkin latauksen. STL:llä ja 3MF:llä on kummallakin oma tiedostonsa samassa kansiomuistissa.
 
+3MF sisältää myös pienen neliönmuotoisen kuvan mallista esikatseluna. Se tehdään muodoista, jotka tulevat tähän tiedostoon (yksi tiedosto levyä kohti: kyseinen levy). Jos kuvaa ei voi tehdä, tiedosto syntyy ilman sitä.
+
 Reikä, jota et ole ryhmittänyt, leikataan viennin yhteydessä pois jokaisesta kappaleesta, johon se ulottuu, aivan kuten näkymäkin näyttää. Ennen jokaista vientiä ei siis tarvitse ryhmittää. Kun jotain on valittuna, vain valitut reiät lasketaan mukaan. Reikää ei voi viedä yksinään; layerling huomauttaa siitä.
 
 STEP sisältää vain tarkkoja CAD-kappaleita. Tuotu verkko muutetaan tiedostoa varten tarkaksi samoin kuin toiminnolla {{ui:editor.tool.makeExact}} (katso ”Tuodun verkon muuttaminen tarkaksi” alla), minkä vuoksi vienti voi kestää enintään minuutin; enimmäkseen vapaamuotoinen verkko, kuten hahmo, jätetään pois, kuten kaikki muukin, mitä ei voida kirjoittaa tarkkana. Viennin jälkeinen ilmoitus nimeää kyseiset kappaleet ja kertoo syyn. Tulostinta varten käytä STL- tai 3MF-muotoa, jotka vievät kaiken. Ryhmä tallentuu tiedostoon yhtenä kappaleena siitä, missä sen osat kohtaavat, sellaisena kuin sen näet; kun {{ui:inspector.multicolor}} on päällä, jokainen osa pysyy omana kappaleenaan omassa värissään.

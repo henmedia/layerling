@@ -113,6 +113,8 @@ No topo fica o nome do arquivo; abaixo dele, você escolhe o formato. O nome sug
 
 **3MF** funciona do mesmo jeito: a primeira exportação pergunta onde salvar, exportações 3MF seguintes do projeto gravam nesse arquivo, e {{ui:workspace.stlAsDownload}} também o transforma em download. STL e 3MF guardam cada um o seu próprio arquivo, na mesma memória de pasta.
 
+Um 3MF também leva uma pequena imagem quadrada do projeto como pré-visualização, feita com as formas que entram nesse arquivo (com um arquivo por placa, essa placa). Se a imagem não puder ser criada, o arquivo sai sem ela.
+
 Um buraco que você não agrupou é retirado de todo corpo que ele alcança quando você exporta, como a vista mostra. Assim não é preciso agrupar antes de cada exportação. Com uma seleção, apenas os buracos selecionados contam. Um buraco não pode ser exportado sozinho; o layerling avisa sobre isso.
 
 STEP leva apenas corpos CAD exatos. Uma malha importada é tornada exata para o arquivo, como faz {{ui:editor.tool.makeExact}} (veja "Tornando exata uma malha importada" abaixo), o que pode fazer a exportação levar até um minuto; uma malha quase toda de forma livre, como uma figura, fica de fora, assim como qualquer outra coisa que não possa ser gravada de forma exata. A mensagem depois da exportação informa os nomes desses corpos e diz por quê. Para a impressora, use STL ou 3MF, que levam tudo. Um grupo vai para o arquivo como um único corpo onde suas partes se encontram, como você vê; com {{ui:inspector.multicolor}} ligado, cada peça continua sendo um corpo próprio na sua cor.

@@ -113,6 +113,8 @@ Na górze jest nazwa pliku, pod nią wybierasz format. Proponowana nazwa to nazw
 
 **3MF** działa tak samo: pierwszy eksport pyta, gdzie zapisać, kolejne eksporty 3MF projektu zapisują się do tego pliku, a {{ui:workspace.stlAsDownload}} również zmienia go w pobranie. STL i 3MF mają każdy własny plik, z tym samym zapamiętanym folderem.
 
+Plik 3MF zawiera też mały kwadratowy obraz projektu jako podgląd, zrobiony z kształtów, które trafiają do tego pliku (przy jednym pliku na płytę: z tej płyty). Jeśli obrazu nie da się wykonać, plik powstaje bez niego.
+
 Otwór, którego nie zgrupowałeś, jest przy eksporcie wycinany z każdej bryły, do której sięga, tak jak pokazuje to widok. Nie trzeba więc grupować przed każdym eksportem. Przy zaznaczeniu liczą się tylko zaznaczone otwory. Otworu nie da się wyeksportować samego, o czym layerling informuje.
 
 STEP niesie tylko dokładne bryły CAD. Zaimportowana siatka jest na potrzeby pliku zamieniana na dokładną bryłę, tak jak robi to {{ui:editor.tool.makeExact}} (zobacz „Zamiana zaimportowanej siatki na dokładną bryłę” niżej), więc eksport może potrwać do minuty; siatka o głównie swobodnym kształcie, jak figurka, zostaje pominięta, podobnie jak wszystko inne, czego nie da się zapisać dokładnie. Komunikat po eksporcie wymienia te bryły i mówi dlaczego. Do drukarki używaj STL albo 3MF, które niosą wszystko. Grupa trafia do pliku jako jedna bryła tam, gdzie jej części się stykają, tak jak ją widzisz; z włączonym {{ui:inspector.multicolor}} każda część pozostaje osobną bryłą w swoim kolorze.

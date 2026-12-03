@@ -113,6 +113,8 @@ Hvis vinduet dekker over noe, drar du det etter tittellinjen til et annet sted; 
 
 **3MF** fungerer på samme måte: den første eksporten spør hvor filen skal lagres, senere 3MF-eksporter av designet skriver til den filen, og {{ui:workspace.stlAsDownload}} gjør det til en nedlasting også. STL og 3MF beholder hver sin egen fil, i det samme mappeminnet.
 
+En 3MF inneholder også et lite kvadratisk bilde av designet som forhåndsvisning, laget av formene som havner i filen (med én fil per plate: den platen). Kan ikke bildet lages, skrives filen uten.
+
 Et hull du ikke har gruppert, skjæres ut av hvert legeme det når borti når du eksporterer, akkurat slik visningen viser det. Det er derfor ikke nødvendig å gruppere før hver eksport. Med et utvalg teller bare de valgte hullene. Et hull kan ikke eksporteres alene; det gjør layerling deg oppmerksom på.
 
 STEP tar bare med eksakte CAD-legemer. Et importert nett gjøres eksakt for filen, slik {{ui:editor.tool.makeExact}} gjør (se «Gjøre et importert nett eksakt» nedenfor), noe som kan gjøre at eksporten tar opptil ett minutt; et nett som stort sett er friform, som en figur, utelates, og det samme gjelder alt annet som ikke kan skrives eksakt. Meldingen etter eksporten navngir disse legemene og sier hvorfor. Til skriveren bruker du STL eller 3MF, som tar med alt. En gruppe går inn i filen som ett legeme der delene møtes, slik du ser den; med {{ui:inspector.multicolor}} slått på forblir hver del et eget legeme i sin farge.
