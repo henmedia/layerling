@@ -4359,6 +4359,8 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "patties.motif.hexagon": "Altıgen",
   "patties.motif.star": "Yıldız",
   "patties.motif.custom": "Kendi şeklin",
+  "patties.group.patterns": "Plakayı dolduran desenler",
+  "patties.group.figures": "Sıra ya da halka halinde şekiller",
   "inspector.pattiesMotifLoad": "Kendi şeklini yükle (SVG, PNG, JPG)",
   "patties.motifHint": "Bir çizimin ya da resmin dış hattı şekil olur. İçindeki delikler doldurulur; böylece şablondan hiçbir şey düşmez.",
   "patties.motifError": "Bu dosyadan dış hat okunamadı.",

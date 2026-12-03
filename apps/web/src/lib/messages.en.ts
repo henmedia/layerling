@@ -7232,6 +7232,8 @@ export const MESSAGES_EN = {
   "patties.motif.hexagon": "Hexagon",
   "patties.motif.star": "Star",
   "patties.motif.custom": "Own figure",
+  "patties.group.patterns": "Patterns that fill the plate",
+  "patties.group.figures": "Figures in rows or rings",
   "inspector.pattiesMotifLoad": "Load own figure (SVG, PNG, JPG)",
   "patties.motifHint": "The outline of a drawing or a picture becomes the figure. Holes inside it are filled in, so nothing falls out of a stencil.",
   "patties.motifError": "No outline could be read from this file.",

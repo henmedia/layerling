@@ -7208,6 +7208,8 @@ export const MESSAGES_FR: Partial<Record<MessageKey, string>> = {
   "patties.motif.hexagon": "Hexagone",
   "patties.motif.star": "Étoile",
   "patties.motif.custom": "Figure perso",
+  "patties.group.patterns": "Motifs qui remplissent la plaque",
+  "patties.group.figures": "Figures en rangées ou en anneaux",
   "inspector.pattiesMotifLoad": "Charger sa figure (SVG, PNG, JPG)",
   "patties.motifHint": "Le contour d'un dessin ou d'une image devient la figure. Ses trous sont comblés, pour que rien ne tombe d'un pochoir.",
   "patties.motifError": "Aucun contour n'a pu être lu dans ce fichier.",

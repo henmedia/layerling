@@ -6898,6 +6898,8 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "patties.motif.hexagon": "Heksagon",
   "patties.motif.star": "Bintang",
   "patties.motif.custom": "Bentuk tersuai",
+  "patties.group.patterns": "Corak yang memenuhi plat",
+  "patties.group.figures": "Bentuk dalam baris atau gelang",
   "inspector.pattiesMotifLoad": "Muatkan bentuk tersuai (SVG, PNG, JPG)",
   "patties.motifHint": "Kontur lukisan atau imej dijadikan bentuk. Lubang di dalamnya diisi supaya tiada bahagian terjatuh daripada stensil.",
   "patties.motifError": "Kontur tidak dapat dibaca daripada fail ini.",

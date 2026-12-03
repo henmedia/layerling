@@ -285,7 +285,7 @@ layerling의 모든 파트는 도형에서 시작합니다. 도형을 조합하�
 
 {{ui:shape.patties}} 도형은 유약이나 페인트용 스텐실, 도장(스탬프), 점토에 무늬를 밀어 넣는 텍스처 매트, 냄비 받침, 통풍구 그릴 등 패턴이 담긴 평평한 판을 만드는 도형입니다. 라이브러리의 {{ui:library.section.decorative}} 섹션에 있습니다. 이 판은 설정값에 따라 매번 새로 생성되므로 저장한 뒤에도 언제든지 모든 옵션을 변경할 수 있습니다.
 
-- {{ui:prop.pattiesPattern}}: {{ui:patties.pattern.warp}}, {{ui:patties.pattern.dots}}, {{ui:patties.pattern.petals}}, {{ui:patties.pattern.scales}}, {{ui:patties.pattern.waves}}, {{ui:patties.pattern.cells}}, {{ui:patties.pattern.bricks}}, {{ui:patties.pattern.triangles}}, {{ui:patties.pattern.diamonds}}, {{ui:patties.pattern.weave}}, {{ui:patties.pattern.herringbone}}, {{ui:patties.pattern.rays}}, {{ui:patties.pattern.pegboard}} 또는 {{ui:patties.pattern.motif}} 중 선택합니다. 패턴을 선택하면 알맞은 기본값으로 세팅되며, 아래쪽에는 그 패턴이 사용하는 옵션 줄만 표시됩니다. 항목 아래의 한 줄 안내는 판에 몇 개의 무늬가 들어갔는지와 전체 면적 중 차지하는 비율을 알려 줍니다.
+- {{ui:prop.pattiesPattern}}: {{ui:patties.pattern.warp}}, {{ui:patties.pattern.dots}}, {{ui:patties.pattern.petals}}, {{ui:patties.pattern.scales}}, {{ui:patties.pattern.waves}}, {{ui:patties.pattern.cells}}, {{ui:patties.pattern.bricks}}, {{ui:patties.pattern.triangles}}, {{ui:patties.pattern.diamonds}}, {{ui:patties.pattern.weave}}, {{ui:patties.pattern.herringbone}}, {{ui:patties.pattern.rays}}, {{ui:patties.pattern.pegboard}} 또는 {{ui:patties.group.figures}} 중 선택합니다. 패턴을 선택하면 알맞은 기본값으로 세팅되며, 아래쪽에는 그 패턴이 사용하는 옵션 줄만 표시됩니다. 항목 아래의 한 줄 안내는 판에 몇 개의 무늬가 들어갔는지와 전체 면적 중 차지하는 비율을 알려 줍니다.
 - {{ui:prop.pattiesMode}}: 무늬를 판에 관통하여 뚫거나, 판 위에 양각으로 올리거나, 판에 음각으로 파내거나, 판 없이 무늬 도형만 단독으로 생성합니다. 판 없이 생성한 무늬를 구멍(Hole)으로 바꿔 다른 바디와 그룹화하면 그 바디에 해당 패턴을 깎아낼 수 있습니다.
 - {{ui:prop.pattiesGap}}: 무늬와 무늬 사이에 남는 판 살의 최소 폭(mm)입니다. 어느 곳에서도 이 폭보다 얇아지지 않으므로 스텐실이 조각나지 않고 하나로 연결된 채 출력됩니다. 일반 노즐의 한 줄 폭은 0.4 mm입니다. {{ui:prop.pattiesFrame}} 값은 패턴 둘레의 솔리드 테두리 폭입니다.
 - {{ui:prop.pattiesBulge}}: 0보다 크면 한 초점을 기준으로 무늬가 가장 크고 멀어질수록 작아지며, 0보다 작으면 그 반대로 변합니다. 아래의 두 초점 행으로 그 기준점 위치를 옮깁니다.
@@ -295,7 +295,7 @@ layerling의 모든 파트는 도형에서 시작합니다. 도형을 조합하�
 - {{ui:prop.pattiesShakeMove}}, {{ui:prop.pattiesShakeTurn}}, {{ui:prop.pattiesShakeSize}}: {{ui:patties.shakeHint}} {{ui:prop.pattiesSeed}} 값을 바꾸면 무늬가 새롭게 흔들려 배치됩니다. 페그보드 패턴은 걸이 규격이 맞아야 하므로 치수 변동이 적용되지 않습니다.
 - {{ui:prop.pattiesChamfer}}: {{ui:patties.chamferHint}}
 
-{{ui:patties.pattern.motif}} 패턴에서는 하트, 물방울, 달, 십자가, 나뭇잎, 발바닥, 육각형, 별 중 하나의 도안을 반복하거나 원하는 도안을 직접 올릴 수 있습니다. {{ui:inspector.pattiesMotifLoad}} 버튼으로 도면(SVG)이나 그림(PNG, JPG) 파일을 불러오면 외곽선을 추적해 도안으로 만듭니다. 스텐실 출력 시 안쪽 섬 부분이 떨어져 나가지 않도록 도안 내부의 구멍은 자동으로 채워집니다. {{ui:prop.pattiesAlternate}}: {{ui:patties.alternateHint}}
+{{ui:patties.group.figures}} 패턴에서는 하트, 물방울, 달, 십자가, 나뭇잎, 발바닥, 육각형, 별 중 하나의 도안을 반복하거나 원하는 도안을 직접 올릴 수 있습니다. {{ui:inspector.pattiesMotifLoad}} 버튼으로 도면(SVG)이나 그림(PNG, JPG) 파일을 불러오면 외곽선을 추적해 도안으로 만듭니다. 스텐실 출력 시 안쪽 섬 부분이 떨어져 나가지 않도록 도안 내부의 구멍은 자동으로 채워집니다. {{ui:prop.pattiesAlternate}}: {{ui:patties.alternateHint}}
 
 {{ui:prop.pattiesOutline}} 아래의 {{ui:patties.outline.polygon}}과 {{ui:patties.outline.star}} 옵션은 판 자체의 외곽을 육각형, 삼각형, 별 모양 등 각진 형태로 바꿉니다. {{ui:prop.pattiesCorners}} 또는 {{ui:prop.pattiesPoints}} 항목에서 3에서 12 사이의 꼭짓점 수를 정합니다. 처음에는 모든 변의 길이가 같은 정다각형으로 시작하며, 핸들로 크기를 조절하면 그에 맞춰 늘어납니다.
 

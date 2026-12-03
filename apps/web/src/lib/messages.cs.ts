@@ -7231,6 +7231,8 @@ export const MESSAGES_CS: Record<MessageKey, string> = {
   "patties.motif.hexagon": "Šestiúhelník",
   "patties.motif.star": "Hvězda",
   "patties.motif.custom": "Vlastní tvar",
+  "patties.group.patterns": "Vzory, které vyplní desku",
+  "patties.group.figures": "Tvary v řadách nebo kruzích",
   "inspector.pattiesMotifLoad": "Načíst vlastní tvar (SVG, PNG, JPG)",
   "patties.motifHint": "Obrys kresby nebo obrázku se stane tvarem. Otvory v něm se vyplní, aby ze šablony nic nevypadlo.",
   "patties.motifError": "Z tohoto souboru se nepodařilo přečíst žádný obrys.",

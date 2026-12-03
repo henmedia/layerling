@@ -7213,6 +7213,8 @@ export const MESSAGES_ZH_TW: Partial<Record<MessageKey, string>> = {
   "patties.motif.hexagon": "六邊形",
   "patties.motif.star": "星形",
   "patties.motif.custom": "自訂圖形",
+  "patties.group.patterns": "鋪滿板面的圖案",
+  "patties.group.figures": "成行或成環排列的圖形",
   "inspector.pattiesMotifLoad": "載入自訂圖形（SVG、PNG、JPG）",
   "patties.motifHint": "圖面或圖片的輪廓會成為圖形。其中的孔會被填實，這樣鏤空模板上不會有東西掉落。",
   "patties.motifError": "無法從這個檔案讀出輪廓。",

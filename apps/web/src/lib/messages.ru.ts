@@ -7219,6 +7219,8 @@ export const MESSAGES_RU: Partial<Record<MessageKey, string>> = {
   "patties.motif.hexagon": "Шестиугольник",
   "patties.motif.star": "Звезда",
   "patties.motif.custom": "Своя фигура",
+  "patties.group.patterns": "Узоры, заполняющие пластину",
+  "patties.group.figures": "Фигуры рядами или кольцами",
   "inspector.pattiesMotifLoad": "Загрузить фигуру (SVG, PNG, JPG)",
   "patties.motifHint": "Контур рисунка или изображения становится фигурой. Отверстия в нём заполняются, чтобы из трафарета ничего не выпало.",
   "patties.motifError": "Из этого файла не удалось прочитать контур.",
