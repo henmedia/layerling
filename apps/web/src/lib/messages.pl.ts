@@ -7237,6 +7237,8 @@ export const MESSAGES_PL: Partial<Record<MessageKey, string>> = {
   "patties.motif.hexagon": "Sześciokąt",
   "patties.motif.star": "Gwiazda",
   "patties.motif.custom": "Własna figura",
+  "patties.group.patterns": "Wzory wypełniające płytę",
+  "patties.group.figures": "Figury w rzędach lub pierścieniach",
   "inspector.pattiesMotifLoad": "Wczytaj własną figurę (SVG, PNG, JPG)",
   "patties.motifHint": "Obrys rysunku lub obrazu staje się figurą. Otwory w nim są wypełniane, żeby nic nie wypadło z szablonu.",
   "patties.motifError": "Z tego pliku nie udało się odczytać obrysu.",

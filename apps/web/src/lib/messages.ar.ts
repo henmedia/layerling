@@ -7240,6 +7240,8 @@ export const MESSAGES_AR: Partial<Record<MessageKey, string>> = {
   "patties.motif.hexagon": "سداسي",
   "patties.motif.star": "نجمة",
   "patties.motif.custom": "شكل خاص",
+  "patties.group.patterns": "نقوش تملأ اللوح",
+  "patties.group.figures": "أشكال في صفوف أو حلقات",
   "inspector.pattiesMotifLoad": "تحميل شكل خاص (SVG، PNG، JPG)",
   "patties.motifHint": "يصير محيط رسم أو صورة هو الشكل. تُملأ الثقوب داخله حتى لا يسقط شيء من الاستنسل.",
   "patties.motifError": "تعذّرت قراءة أي محيط من هذا الملف.",

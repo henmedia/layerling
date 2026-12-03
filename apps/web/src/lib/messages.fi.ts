@@ -7204,6 +7204,8 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "patties.motif.hexagon": "Kuusikulmio",
   "patties.motif.star": "Tähti",
   "patties.motif.custom": "Oma hahmo",
+  "patties.group.patterns": "Kuviot, jotka täyttävät levyn",
+  "patties.group.figures": "Hahmot riveinä tai renkaina",
   "inspector.pattiesMotifLoad": "Lataa oma hahmo (SVG, PNG, JPG)",
   "patties.motifHint": "Piirustuksen tai kuvan ääriviivasta tulee hahmo. Sisällä olevat reiät täytetään umpeen, jottei mikään putoa sapluunasta.",
   "patties.motifError": "Tästä tiedostosta ei voitu lukea ääriviivaa.",

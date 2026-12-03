@@ -7221,6 +7221,8 @@ export const MESSAGES_HE: Partial<Record<MessageKey, string>> = {
   "patties.motif.hexagon": "משושה",
   "patties.motif.star": "כוכב",
   "patties.motif.custom": "צורה משלך",
+  "patties.group.patterns": "דוגמאות שממלאות את הלוח",
+  "patties.group.figures": "צורות בשורות או בטבעות",
   "inspector.pattiesMotifLoad": "טעינת צורה משלך (SVG, PNG, JPG)",
   "patties.motifHint": "קו המתאר של שרטוט או תמונה הופך לצורה. חורים בתוכו מתמלאים, כך ששום דבר לא נופל מהשבלונה.",
   "patties.motifError": "לא ניתן היה לקרוא קו מתאר מהקובץ הזה.",

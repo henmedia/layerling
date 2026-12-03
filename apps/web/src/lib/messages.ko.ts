@@ -7204,6 +7204,8 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "patties.motif.hexagon": "육각형",
   "patties.motif.star": "별",
   "patties.motif.custom": "직접 지정 도형",
+  "patties.group.patterns": "판을 채우는 패턴",
+  "patties.group.figures": "줄이나 링으로 놓는 도형",
   "inspector.pattiesMotifLoad": "직접 지정 도형 불러오기 (SVG, PNG, JPG)",
   "patties.motifHint": "도면이나 그림의 윤곽선이 도형이 됩니다. 내부 구멍은 채워지므로 스텐실에서 조각이 떨어져 나가지 않습니다.",
   "patties.motifError": "이 파일에서 윤곽선을 읽을 수 없습니다.",

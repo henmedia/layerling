@@ -7231,6 +7231,8 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "patties.motif.hexagon": "Sechseck",
   "patties.motif.star": "Stern",
   "patties.motif.custom": "Eigene Figur",
+  "patties.group.patterns": "Muster, die die Platte füllen",
+  "patties.group.figures": "Figuren in Reihen oder Ringen",
   "inspector.pattiesMotifLoad": "Eigene Figur laden (SVG, PNG, JPG)",
   "patties.motifHint": "Der Umriss einer Zeichnung oder eines Bildes wird zur Figur. Löcher darin werden gefüllt, damit aus einer Schablone nichts herausfällt.",
   "patties.motifError": "Aus dieser Datei ließ sich kein Umriss lesen.",
