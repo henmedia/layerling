@@ -277,6 +277,8 @@ The card {{ui:inspector.vasePrint}} tells what the vase takes to print: its weig
 
 {{ui:prop.vaseQuality}} sets how finely the vase is divided into triangles: finer looks smoother, but makes the editor slower with large vases.
 
+A plain round vase is an exact body, like a revolved sketch: a circle as {{ui:prop.vaseSection}}, no pattern, a straight rim and bottom edge, and nothing cut into it (no drain holes, open wall, lid, lamp, legs or wall rail). It then takes {{ui:editor.tool.chamfer}}, {{ui:editor.tool.fillet}} and {{ui:editor.tool.deleteFace}}, and the STEP export writes its true curved wall. Any other vase stays a mesh of triangles.
+
 ## Patties: a pattern plate
 
 {{ui:shape.patties}} is a flat plate that carries a pattern: a stencil for glaze or paint, a stamp, a mat to roll a texture into clay, a trivet, a vent. You find it in the library under {{ui:library.section.decorative}}. The plate is built from its settings every time, so all of it can be changed at any time, also after saving:

@@ -273,6 +273,8 @@ Karta {{ui:inspector.vasePrint}} říká, co váza potřebuje k tisku: hmotnost 
 
 {{ui:prop.vaseQuality}} určuje, jak jemně se váza rozdělí na trojúhelníky: jemnější vypadá hladší, ale u velkých váz zpomaluje editor.
 
+Jednoduchá kulatá váza je přesné těleso, jako otočený náčrt: kruh jako {{ui:prop.vaseSection}}, žádný vzor, rovný okraj nahoře i dole a nic do ní není vyříznuto (žádné odtokové otvory, prolamovaná stěna, víko, lampa, nohy ani nástěnná lišta). Pak přijme {{ui:editor.tool.chamfer}}, {{ui:editor.tool.fillet}} i {{ui:editor.tool.deleteFace}} a export STEP zapíše její skutečnou zakřivenou stěnu. Každá jiná váza zůstává sítí trojúhelníků.
+
 ## Patties: deska se vzorem
 
 {{ui:shape.patties}} je plochá deska se vzorem: šablona na glazuru nebo barvu, razítko, podložka, kterou se vzor vyválí do hlíny, podložka pod hrnec, větrací mřížka. Najdete ji v knihovně pod {{ui:library.section.decorative}}. Deska se pokaždé staví ze svého nastavení, takže vše lze kdykoli změnit, i po uložení:

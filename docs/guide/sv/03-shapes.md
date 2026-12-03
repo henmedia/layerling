@@ -277,6 +277,8 @@ Kortet {{ui:inspector.vasePrint}} berättar vad vasen behöver för att skrivas 
 
 {{ui:prop.vaseQuality}} anger hur fint vasen delas upp i trianglar: finare ser slätare ut, men gör redigeraren långsammare med stora vaser.
 
+En slät rund vas är en exakt kropp, som en roterad skiss: en cirkel som {{ui:prop.vaseSection}}, inget mönster, rak kant upptill och nedtill, och inget utskuret (inga dränerhål, genombruten vägg, lock, lampa, ben eller väggskena). Då tar den {{ui:editor.tool.chamfer}}, {{ui:editor.tool.fillet}} och {{ui:editor.tool.deleteFace}}, och STEP-exporten skriver dess verkliga välvda vägg. Varje annan vas förblir ett nät av trianglar.
+
 ## Patties: en mönsterplatta
 
 {{ui:shape.patties}} är en platt platta med ett mönster: en schablon för glasyr eller färg, en stämpel, en matta för att rulla in ett mönster i lera, ett underlägg, ett ventilationsgaller. Du hittar den i biblioteket under {{ui:library.section.decorative}}. Plattan byggs från sina inställningar varje gång, så allt går att ändra när som helst, även efter att du sparat:

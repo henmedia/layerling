@@ -301,7 +301,8 @@ describe("STEP export round-trip (real OCCT kernel)", () => {
 
   it("skips non-exact shapes with descriptive reasons but still exports the rest", async () => {
     const box = shape({ kind: "box", name: "Box", width: 8, depth: 8, height: 8 });
-    const vase = shape({ kind: "vase", name: "Vase", width: 8, depth: 8, height: 8 });
+    // A vase with grooves is not turned the same all round: it has no exact body (a plain one has, #1007).
+    const vase = shape({ kind: "vase", name: "Vase", width: 8, depth: 8, height: 8, vase: { effect: "rillen" } });
     const meshNoBrep = shape({ kind: "mesh", name: "RawMesh" });
 
     const { exportedCount, skipped } = await exportShapesToStep([box, vase, meshNoBrep]);
@@ -731,7 +732,14 @@ describe("STEP export round-trip (real OCCT kernel)", () => {
   });
 
   it("throws when there is nothing exact to export", async () => {
-    await expect(exportShapesToStep([shape({ kind: "vase", name: "Vase" })])).rejects.toThrow(/No exportable B-Rep solids/i);
+    await expect(exportShapesToStep([shape({ kind: "vase", name: "Vase", vase: { effect: "rillen" } })])).rejects.toThrow(/No exportable B-Rep solids/i);
+  });
+
+  it("exports a plain round vase as its turned body (Discussion #1007)", async () => {
+    const vase = shape({ kind: "vase", name: "Vase", width: 60, depth: 60, height: 80, vase: { body: "hohl", profile: "bauchig" } });
+    const { exportedCount, skipped } = await exportShapesToStep([vase]);
+    expect(exportedCount).toBe(1);
+    expect(skipped).toEqual([]);
   });
 });
 

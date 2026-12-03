@@ -273,6 +273,8 @@ La scheda {{ui:inspector.vasePrint}} dice cosa serve per stampare il vaso: il su
 
 {{ui:prop.vaseQuality}} imposta quanto finemente il vaso viene diviso in triangoli: più fine sembra più liscio, ma rende l'editor più lento con vasi grandi.
 
+Un vaso tondo liscio è un corpo esatto, come uno schizzo in rivoluzione: un cerchio come {{ui:prop.vaseSection}}, nessun motivo, bordo e spigolo del fondo dritti, e niente ritagliato (niente fori di drenaggio, parete traforata, coperchio, lampada, piedini o binario a muro). Allora accetta {{ui:editor.tool.chamfer}}, {{ui:editor.tool.fillet}} e {{ui:editor.tool.deleteFace}}, e l'esportazione STEP scrive la sua vera parete curva. Ogni altro vaso resta una mesh di triangoli.
+
 ## Patties: una piastra a motivo
 
 {{ui:shape.patties}} è una piastra piatta con un motivo: uno stencil per smalto o colore, un timbro, un tappetino per imprimere una trama nell'argilla, un sottopentola, una griglia di aerazione. Si trova nella libreria sotto {{ui:library.section.decorative}}. La piastra viene costruita ogni volta dalle sue impostazioni, quindi tutto si può cambiare in qualsiasi momento, anche dopo il salvataggio:

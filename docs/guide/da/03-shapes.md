@@ -282,6 +282,8 @@ Kortet {{ui:inspector.vasePrint}} fortæller hvad vasen kræver at printe: sin v
 
 {{ui:prop.vaseQuality}} sætter, hvor fint vasen deles i trekanter: finere ser glattere ud, men gør programmet langsommere ved store vaser.
 
+En glat rund vase er et eksakt legeme, ligesom en drejet skitse: en cirkel som {{ui:prop.vaseSection}}, intet mønster, lige kant foroven og forneden, og intet skåret ind i den (ingen drænhuller, gennembrudt væg, låg, lampe, ben eller vægskinne). Så tager den {{ui:editor.tool.chamfer}}, {{ui:editor.tool.fillet}} og {{ui:editor.tool.deleteFace}}, og STEP-eksporten skriver dens ægte buede væg. Enhver anden vase forbliver et net af trekanter.
+
 ## Patties: en mønsterplade
 
 {{ui:shape.patties}} er en flad plade med et mønster: en skabelon til glasur eller maling, et stempel, en måtte til at rulle et mønster ned i ler, en bordskåner, en ventilationsrist. Du finder den i biblioteket under {{ui:library.section.decorative}}. Pladen bygges ud fra sine indstillinger hver gang, så alt kan ændres når som helst, også efter at du har gemt:

@@ -277,6 +277,8 @@ A {{ui:inspector.vasePrint}} kártya megmondja, mire van szüksége a váza nyom
 
 A {{ui:prop.vaseQuality}} állítja, milyen finoman osztódik a váza háromszögekre: a finomabb simábbnak látszik, de nagy vázáknál lassítja a szerkesztőt.
 
+A sima kerek váza pontos test, mint egy megforgatott vázlat: kör a {{ui:prop.vaseSection}}, nincs minta, egyenes perem és alsó él, és semmi sincs belevágva (nincs lefolyólyuk, áttört fal, fedő, lámpa, láb vagy fali sín). Ekkor működik rajta a {{ui:editor.tool.chamfer}}, a {{ui:editor.tool.fillet}} és a {{ui:editor.tool.deleteFace}}, és a STEP-export a valódi ívelt falát írja ki. Minden más váza háromszöghálóként marad.
+
 ## Patties: mintás lap
 
 A {{ui:shape.patties}} egy lapos lap, amely mintát hordoz: sablon mázhoz vagy festékhez, bélyegző, lap, amellyel mintát lehet az agyagba hengerelni, edényalátét, szellőzőrács. A könyvtárban a {{ui:library.section.decorative}} alatt található. A lap minden alkalommal a beállításaiból épül fel, ezért minden bármikor módosítható, mentés után is:

@@ -278,6 +278,8 @@ Die Karte {{ui:inspector.vasePrint}} sagt, was die Vase im Druck braucht: das Ge
 
 {{ui:prop.vaseQuality}} legt fest, wie fein die Vase in Dreiecke geteilt wird: Feiner sieht glatter aus, macht den Editor bei großen Vasen aber langsamer.
 
+Eine schlichte runde Vase ist ein exakter Körper, wie eine gedrehte Skizze: ein Kreis als {{ui:prop.vaseSection}}, kein Muster, Rand und Bodenkante gerade, und nichts hineingeschnitten (keine Abflusslöcher, keine durchbrochene Wand, kein Deckel, keine Lampe, keine Beine, keine Wandschiene). Dann nimmt sie {{ui:editor.tool.chamfer}}, {{ui:editor.tool.fillet}} und {{ui:editor.tool.deleteFace}}, und der STEP-Export schreibt ihre echte gewölbte Wand. Jede andere Vase bleibt ein Netz aus Dreiecken.
+
 ## Patties: eine Musterplatte
 
 {{ui:shape.patties}} ist eine flache Platte mit einem Muster: eine Schablone für Glasur oder Farbe, ein Stempel, eine Matte, mit der sich ein Muster in Ton rollen lässt, ein Untersetzer, ein Lüftungsgitter. Du findest sie in der Bibliothek unter {{ui:library.section.decorative}}. Die Platte wird jedes Mal aus ihren Einstellungen gebaut, deshalb lässt sich alles jederzeit ändern, auch nach dem Speichern:
