@@ -13,7 +13,7 @@ import { useMovablePanel, type MovablePanelOptions } from "@/lib/useMovablePanel
 import type { VaseSettings } from "@/lib/vase/vase-geometry.mjs";
 import { profileEditor, sectionEditor, twistEditor, type VaseDrawingBoard, type VaseDrawingOptions, type VaseEdgeLasso } from "@/lib/vase/vase-editors.mjs";
 import { vaseNote } from "@/lib/vaseNotes";
-import { vaseDrawingPatch, vaseDrawingSettings } from "@/lib/vaseShape";
+import { vaseDrawingPatch, vaseDrawingPatchOffThread, vaseDrawingSettings } from "@/lib/vaseShape";
 import { resizedImportedMeshPositions } from "@/lib/workplaneShapes";
 import type { WorkplaneShape } from "@/types/layerling";
 
@@ -62,8 +62,9 @@ const WINDOW: MovablePanelOptions = {
  * The vase tool's drawing boards in a window of their own over the editor: the vase's body form from the side, its
  * cross-section from above and its twist up the height, in real millimetres, as large as the window. It moves by its
  * title bar and grows from its corner; the vase in the view follows every change. A drag is one step of undo; while
- * it lasts the vase is shown roughly (draft quality), at its end in full. Keys pressed in the window stay in it - an
- * arrow moves a point, Delete removes one, not the vase - except shortcuts with Ctrl or Cmd (undo).
+ * it lasts the vase is shown roughly (draft quality), at its end in full, built off the main thread. Keys pressed in
+ * the window stay in it - an arrow moves a point, Delete removes one, not the vase - except shortcuts with Ctrl or Cmd
+ * (undo).
  */
 export function VaseDrawingWindow({
   shape,
@@ -164,6 +165,10 @@ function VaseDrawingHost({
   // What the board draws: the vase's settings in real millimetres, ahead of the shape while a drag runs.
   const drawingRef = useRef<VaseSettings | null>(null);
   const dragRef = useRef<{ quality: string } | null>(null);
+  // Every change sent counts up: a body built for an older one is not handed on. `releasing` while the end of a drag
+  // waits for its body, which may outlast the board (the window closed): the drag ends only once it is on the vase.
+  const sentRef = useRef(0);
+  const releasingRef = useRef(false);
 
   useEffect(() => {
     const host = hostRef.current;
@@ -173,8 +178,27 @@ function VaseDrawingHost({
       frame = 0;
       const drawing = drawingRef.current;
       if (!drawing) return;
+      const sent = ++sentRef.current;
+      if (draft) {
+        // A step of the drag, built coarse: quick enough to build here.
+        releasingRef.current = false;
+        callbacks.current.onUpdate(vaseDrawingPatch(shapeRef.current, { ...drawing, quality: "entwurf" }));
+        return;
+      }
+      // The vase in its own detail takes a moment to build: it is built off the main thread and handed on when it is
+      // there (Discussion #2232). A drag ends then, so its steps and its end are one step to undo.
+      releasingRef.current = dragRef.current !== null;
       const quality = dragRef.current?.quality ?? drawing.quality;
-      callbacks.current.onUpdate(vaseDrawingPatch(shapeRef.current, { ...drawing, quality: draft ? "entwurf" : quality }));
+      vaseDrawingPatchOffThread(shapeRef.current, { ...drawing, quality }, (patch) => {
+        // A newer change came in the meantime (another drag began): that one follows.
+        if (sent !== sentRef.current) return;
+        callbacks.current.onUpdate(patch);
+        releasingRef.current = false;
+        if (dragRef.current) {
+          dragRef.current = null;
+          callbacks.current.onInteractionActiveChange?.(false);
+        }
+      });
     };
     const options: VaseDrawingOptions = {
       get: () => drawingRef.current ?? (drawingRef.current = vaseDrawingSettings(shapeRef.current)),
@@ -194,10 +218,6 @@ function VaseDrawingHost({
         }
         if (frame) cancelAnimationFrame(frame);
         send(false);
-        if (dragRef.current) {
-          dragRef.current = null;
-          callbacks.current.onInteractionActiveChange?.(false);
-        }
       },
       tr: (key, params) => t(key as MessageKey, params),
       note: vaseNote,
@@ -212,7 +232,8 @@ function VaseDrawingHost({
     return () => {
       cancelAnimationFrame(fitFrame);
       if (frame) cancelAnimationFrame(frame);
-      if (dragRef.current) {
+      // A drag whose end is being built ends when that is on the vase; one that was cut short ends here.
+      if (dragRef.current && !releasingRef.current) {
         dragRef.current = null;
         callbacks.current.onInteractionActiveChange?.(false);
       }
