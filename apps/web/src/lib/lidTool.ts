@@ -343,8 +343,12 @@ const MAGNET_OVERCUT = 1;
 const CORNER_SCREW_SEAT = 0.4;
 /** How much of the lid's plate is kept round a screw's head, out to the plate's edge, in mm. */
 const CORNER_SCREW_HEAD_EDGE = 0.8;
-/** The lid types a hinge goes with: a rim round the outside would hit the back wall as the lid swings open. */
-export const LID_HINGE_TYPES: readonly LidType[] = ["plug", "flat"];
+/**
+ * The lid types a hinge goes with. A plug's or flat lid's axis is flush with its top; a cap's lies below its rim
+ * (Discussion #1220), so the rim swings up and away from the body instead of into it. A lip and a rim together would
+ * still hit the back wall from inside as the lid swings open.
+ */
+export const LID_HINGE_TYPES: readonly LidType[] = ["plug", "flat", "cap"];
 export const LID_HINGE_SIDES: readonly LidHingeSide[] = ["back", "right", "front", "left"];
 export const LID_HINGE_STYLES: readonly LidHingeStyle[] = ["outside", "flush", "pivot"];
 /** How wide the ledge is that holds a pivot lid up inside the opening, in mm; its underside steps back at 45 degrees. */
@@ -359,6 +363,11 @@ const PIVOT_MIN_WALL = 0.8;
  */
 /** How far a flush hinge's filling of its wall reaches into the wall round it, in mm. */
 const WALL_FILL_OVERLAP = 0.05;
+/**
+ * How far a hinged cap is turned open, in degrees, while the body's top is cut out of its rim (Discussion #1220): by then
+ * its front has risen by seven tenths of its distance from the axis, clear of the body for any rim less deep than that.
+ */
+const CAP_HINGE_SWEEP = 45;
 const HINGE_SIDE_TURN: Record<LidHingeSide, number> = { back: 0, right: 90, front: 180, left: -90 };
 export const MIN_HINGE_PIN = 1;
 export const MAX_HINGE_PIN = 8;
@@ -995,6 +1004,8 @@ export function normalizeLidOptions(value?: Partial<Record<keyof LidOptions, unk
     .map((label) => (typeof label === "string" || typeof label === "number" ? String(label).replace(/\s+/g, " ").trim().slice(0, MAX_LID_LABEL_LENGTH).trim() : ""));
   while (labels.length && !labels[labels.length - 1]) labels.pop();
   result.labels = labels;
+  // A cap's hinge sits below its rim, outside (Discussion #1220): the other styles do not go with a cap.
+  result.hingeStyle = lidHingeStyle(result);
   return result;
 }
 
@@ -1249,7 +1260,7 @@ export function lidNeckFitPatch(shape: WorkplaneShape, standard: Exclude<LidThre
  * its thread.
  */
 export function lidClickBumpsFit(options: Pick<LidOptions, "type" | "hinge" | "hingeStyle">) {
-  return options.type !== "flat" && lidTakesExtras(options) && !(options.hinge && LID_HINGE_TYPES.includes(options.type) && options.hingeStyle === "pivot");
+  return options.type !== "flat" && lidTakesExtras(options) && !(options.hinge && LID_HINGE_TYPES.includes(options.type) && lidHingeStyle(options) === "pivot");
 }
 
 /**
@@ -1257,7 +1268,15 @@ export function lidClickBumpsFit(options: Pick<LidOptions, "type" | "hinge" | "h
  * and a screw lid is turned, not lifted.
  */
 export function lidHandleFits(options: Pick<LidOptions, "type" | "hinge" | "hingeStyle">) {
-  return lidTakesExtras(options) && !(options.hinge && LID_HINGE_TYPES.includes(options.type) && options.hingeStyle === "pivot");
+  return lidTakesExtras(options) && !(options.hinge && LID_HINGE_TYPES.includes(options.type) && lidHingeStyle(options) === "pivot");
+}
+
+/**
+ * The hinge style a lid really gets: a cap's hinge is always outside, below its rim (Discussion #1220), as a cap has no
+ * room in the body's wall for a flush hinge and no plate in the opening to turn on pins.
+ */
+export function lidHingeStyle(options: Pick<LidOptions, "type" | "hingeStyle">): LidHingeStyle {
+  return options.type === "cap" ? "outside" : options.hingeStyle;
 }
 
 /**
@@ -1331,20 +1350,25 @@ export function hingePlan(polygons: readonly (readonly Point[])[], options: LidO
     return width(count) < MIN_KNUCKLE_WIDTH ? null : { count, width: width(count), start: range[0] + margin, end: range[1] - margin };
   };
   const straight = knuckles(longest);
-  const cap = straight ? null : outlineCapAtBack(polygons, back, radius);
-  const fit = straight ?? knuckles(cap);
+  const roundBack = straight ? null : outlineCapAtBack(polygons, back, radius);
+  const fit = straight ?? knuckles(roundBack);
   if (!fit) return { error: { code: "hingeNoBack" } };
   const { count, start, end } = fit;
   const curved = !straight;
   const reach = curved ? radius + HINGE_WALL_REACH : HINGE_WALL_REACH;
   // Flush with the lid's top: outside, behind the back side by the gap; flush, inside it, flush with its outer face.
   const flush = options.hingeStyle === "flush";
-  const axisY = flush ? back - radius : back + radius + gap;
-  const axisZ = top + options.thickness - radius;
+  // A cap's hinge (Discussion #1220) lies behind its rim and below it, the body's knuckles a gap under the rim's edge:
+  // every part of the cap is then above the axis and swings up and back as it opens, away from the body, where a hinge
+  // flush with its top would push the rim's back into the body's back wall.
+  const cap = options.type === "cap";
+  const out = cap ? options.gap + options.wall : 0;
+  const axisY = flush ? back - radius : back + out + radius + gap;
+  const axisZ = cap ? top - options.depth - gap - radius : top + options.thickness - radius;
   // A 45 degree slope from the wall to the bottom of the knuckle: outside, from the back face; flush, from the wall's
   // inner face, where a knuckle reaches into the opening past a wall thinner than it.
   const inner = innerBack ?? back - 2 * radius;
-  const low = flush ? axisZ - radius * Math.SQRT2 + (axisY - inner) : axisZ - (radius + gap) - radius * Math.SQRT2;
+  const low = flush ? axisZ - radius * Math.SQRT2 + (axisY - inner) : axisZ - (axisY - back) - radius * Math.SQRT2;
   if (low < bottom + 0.4) return { error: { code: "hingeTooLow" } };
   const w = fit.width;
   const segments = Array.from({ length: count }, (_, index): [number, number] => [start + index * (w + gap), start + index * (w + gap) + w]);
@@ -3663,7 +3687,7 @@ function lidForStandingSolid(runtime: ManifoldToplevel, body: ManifoldSolid, giv
     // plate over that, and on the plate a rim like the body's round a tray the next box's foot goes into. With a hinge, the
     // lid is as tall as the knuckles need for a 45 degree slope from its back face, so they print without support.
     const stackTop = options.stackTop;
-    if (stackTop && (!lidStackTopFits(options) || !hasOpening || (options.hinge && options.hingeStyle !== "outside"))) return { error: { code: "stackTopType" } };
+    if (stackTop && (!lidStackTopFits(options) || !hasOpening || (options.hinge && (options.hingeStyle !== "outside" || options.type === "cap")))) return { error: { code: "stackTopType" } };
     if (stackTop && (options.magnets || options.cornerScrews || options.clickBumps || options.handle !== "none" || options.tether || options.flipTop)) return { error: { code: "stackTopExtras" } };
     // A slider's nose hangs from the lid's plate as it prints turned over; a stacking lid prints upright.
     if (stackTop && options.latches > 0 && options.latchStyle !== "clip") return { error: { code: "sliderStackTop" } };
@@ -4169,7 +4193,15 @@ function lidForStandingSolid(runtime: ManifoldToplevel, body: ManifoldSolid, giv
       plan.segments.forEach(([from, to], index) => {
         const round = along(from, to, plan.radius, plan.axisY, plan.axisZ);
         if (index % 2) {
-          if (stackTop) {
+          if (options.type === "cap") {
+            // A cap's knuckle (Discussion #1220): a fin behind its rim from the axis up to the plate's top, its outer face
+            // straight up and its inner face sloping in to the rim, so it prints on the plate without support as the cap
+            // lies turned over. On a round side it reaches in to the rim; what would reach into the body is taken off below.
+            const rimBottom = top - options.depth;
+            const rimOut = plan.backY + options.gap + options.wall;
+            const fin = keep(created, keep(created, runtime.Manifold.cube([to - from, plan.axisY + plan.radius - (rimOut - webReach), lidTop - rimBottom])).translate([from, rimOut - webReach, rimBottom]));
+            lidPieces.push(keep(created, runtime.Manifold.hull([round, fin])));
+          } else if (stackTop) {
             // Printed upright: the knuckle on a 45 degree slope from the lid's back face above the flare.
             const strip = keep(created, keep(created, runtime.Manifold.cube([to - from, webReach, lidTop - top - flareHeight])).translate([from, plan.backY - webReach, top + flareHeight]));
             lidPieces.push(keep(created, runtime.Manifold.hull([round, strip])));
@@ -4194,7 +4226,22 @@ function lidForStandingSolid(runtime: ManifoldToplevel, body: ManifoldSolid, giv
       // (#1220). The body's point is the lower for its smaller round, so it keeps more than TEARDROP_WALL above it.
       const holeFor = (radius: number, tip: 1 | -1) => unturned(options.hingeTeardrop ? teardropAlong(plan.start - 1, plan.end + 1, radius, tip, plan.radius - TEARDROP_WALL, plan.axisY, plan.axisZ) : along(plan.start - 1, plan.end + 1, radius, plan.axisY, plan.axisZ));
       // With a stacking top the lid prints upright too, so its point faces up as well.
-      made = keep(created, keep(created, made.add(unturned(keep(created, runtime.Manifold.union(lidPieces))))).subtract(holeFor(plan.lidHole, stackTop ? 1 : -1)));
+      let lidKnuckles = unturned(keep(created, runtime.Manifold.union(lidPieces)));
+      // A cap's knuckles are kept out of the room inside its rim, where the body goes.
+      if (options.type === "cap") lidKnuckles = keep(created, lidKnuckles.subtract(prism(inner, box.min[2] - 1, top)));
+      made = keep(created, keep(created, made.add(lidKnuckles)).subtract(holeFor(plan.lidHole, stackTop ? 1 : -1)));
+      if (options.type === "cap") {
+        // As a cap swings up, its rim in front moves in towards the body until it has risen past the body's top: what the
+        // body's top sweeps through, seen from the cap, is taken off the inside of the rim, a little at its lower edge in
+        // front (more for a deep rim on a short body), so the cap opens without catching (Discussion #1220).
+        const band = keep(created, up.intersect(keep(created, keep(created, runtime.Manifold.cube([box.max[0] - box.min[0] + 2, box.max[1] - box.min[1] + 2, options.depth + 1])).translate([box.min[0] - 1, box.min[1] - 1, top - options.depth - 1]))));
+        const there = keep(created, keep(created, turn ? keep(created, band.rotate([0, 0, turn])) : band).translate([0, -plan.axisY, -plan.axisZ]));
+        const swept: ManifoldSolid[] = [];
+        for (let angle = 1; angle <= CAP_HINGE_SWEEP; angle += 1) {
+          swept.push(unturned(keep(created, keep(created, there.rotate([angle, 0, 0])).translate([0, plan.axisY, plan.axisZ]))));
+        }
+        made = keep(created, made.subtract(keep(created, runtime.Manifold.union(swept))));
+      }
       let knuckleBody = unturned(keep(created, runtime.Manifold.union(bodyPieces)));
       // A block reaching in past a thin round wall is kept out of the opening.
       if (plan.curved) knuckleBody = keep(created, knuckleBody.subtract(keep(created, keep(created, opening.extrude(top - box.min[2] + 2)).translate([0, 0, box.min[2] - 1]))));
