@@ -26,6 +26,12 @@ Mehr dazu: [Deine Daten, deine Sicherung](chapter:dateien-und-speichern#deine-da
 
 Mehr dazu: [Frühere Fassungen](chapter:dateien-und-speichern#fruehere-fassungen)
 
+### Wie sichere ich auf iPhone oder iPad in einen Ordner?
+
+Auf iPhone und iPad gibt {{ui:dashboard.backupAll}} die ZIP-Datei an das Teilen-Menü. Wähle dort „In Dateien sichern“ und einen Ordner, etwa auf dem iPad oder in iCloud Drive. Dauert das Packen länger, öffnet erst ein Tipp auf {{ui:status.backupShareNow}} in der Meldung das Menü, denn Safari verlangt dafür einen frischen Tipp. Schließt du das Menü, ohne zu sichern, bietet die Meldung {{ui:status.saveAsDownload}} an. Als Download fragt Safari „… auf layerling.com laden?“; gemeint ist: von layerling.com herunterladen.
+
+Mehr dazu: [Sichern und Weitergeben](chapter:dateien-und-speichern#sichern-und-weitergeben)
+
 ### Welche Sicherungs-ZIPs muss ich aufheben?
 
 Jede ZIP aus {{ui:dashboard.backupAll}} enthält alle Entwürfe dieses Browsers zu diesem Zeitpunkt, mit ihren Ordnern und deinen eigenen Formen; die neueste allein holt also alles zurück. Ältere ZIPs braucht man nur für einen Entwurf, den du seitdem gelöscht hast, oder für einen älteren Stand eines Entwurfs. Die letzten paar und eine pro Monat aufzuheben, reicht reichlich.

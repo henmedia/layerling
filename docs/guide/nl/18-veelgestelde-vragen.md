@@ -26,6 +26,12 @@ Meer: [Jouw ontwerpen, jouw back-up](chapter:bestanden-en-opslaan#jouw-ontwerpen
 
 Meer: [Eerdere versies](chapter:bestanden-en-opslaan#eerdere-versies)
 
+### Hoe maak ik op een iPhone of iPad een back-up in een map?
+
+Op iPhone en iPad geeft {{ui:dashboard.backupAll}} het ZIP-bestand aan het deelmenu. Kies daar 'Bewaar in Bestanden' en een map, bijvoorbeeld op de iPad of in iCloud Drive. Duurt het inpakken langer, dan opent pas een tik op {{ui:status.backupShareNow}} in de melding het menu, want Safari wil daarvoor een verse tik. Sluit je het menu zonder te bewaren, dan biedt de melding {{ui:status.saveAsDownload}} aan. Als download vraagt Safari of je het bestand 'op layerling.com' wilt downloaden; bedoeld is: van layerling.com.
+
+Meer: [Back-up maken en doorgeven](chapter:bestanden-en-opslaan#back-up-maken-en-doorgeven)
+
 ### Welke back-up-ZIP's moet ik bewaren?
 
 Elke ZIP van {{ui:dashboard.backupAll}} bevat alle ontwerpen van deze browser op dat moment, met hun mappen en je eigen vormen, dus de nieuwste alleen haalt alles terug. Oudere ZIP's heb je alleen nodig voor een ontwerp dat je sindsdien hebt verwijderd of voor een oudere stand van een ontwerp. De laatste paar en één per maand bewaren is ruim voldoende.

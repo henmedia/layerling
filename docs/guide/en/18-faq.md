@@ -26,6 +26,12 @@ More: [Your designs, your backup](chapter:files-and-saving#your-designs-your-bac
 
 More: [Earlier versions](chapter:files-and-saving#earlier-versions)
 
+### How do I back up into a folder on an iPhone or iPad?
+
+On an iPhone or iPad, {{ui:dashboard.backupAll}} hands the ZIP file to the share menu. Choose "Save to Files" there and a folder, on the iPad or in iCloud Drive for example. If packing takes longer, a tap on {{ui:status.backupShareNow}} in the message opens the menu, since Safari wants a fresh tap for it. If you close the menu without saving, the message offers {{ui:status.saveAsDownload}}. As a download, Safari asks "Do you want to download … on layerling.com?"; it means downloading from layerling.com.
+
+More: [Backing up and passing on](chapter:files-and-saving#backing-up-and-passing-on)
+
 ### Which backup ZIPs do I need to keep?
 
 Each ZIP from {{ui:dashboard.backupAll}} holds every design of this browser at that moment, with its folders and your custom shapes, so the newest one alone brings everything back. Older ZIPs are only needed for a design you have deleted since or for an older state of a design. Keeping the last few and one per month is plenty.

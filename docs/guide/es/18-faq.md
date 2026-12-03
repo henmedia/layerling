@@ -26,6 +26,12 @@ Más información: [Tus diseños, tu copia de seguridad](chapter:files-and-savin
 
 Más información: [Versiones anteriores](chapter:files-and-saving#versiones-anteriores)
 
+### ¿Cómo hago una copia de seguridad en una carpeta en iPhone o iPad?
+
+En iPhone y iPad, {{ui:dashboard.backupAll}} pasa el archivo ZIP al menú de compartir. Elige allí «Guardar en Archivos» y una carpeta, por ejemplo en el iPad o en iCloud Drive. Si empaquetar tarda más, un toque en {{ui:status.backupShareNow}} en el mensaje abre el menú, porque Safari exige un toque reciente. Si cierras el menú sin guardar, el mensaje ofrece {{ui:status.saveAsDownload}}. Como descarga, Safari pregunta si quieres descargar el archivo «en layerling.com»; quiere decir: desde layerling.com.
+
+Más información: [Hacer copias de seguridad y compartir](chapter:files-and-saving#backing-up-and-passing-on)
+
 ### ¿Qué ZIP de copia de seguridad tengo que guardar?
 
 Cada ZIP de {{ui:dashboard.backupAll}} contiene todos los diseños de este navegador en ese momento, con sus carpetas y tus formas propias, así que el más reciente basta para recuperarlo todo. Los ZIP más antiguos solo hacen falta para un diseño que hayas borrado desde entonces o para un estado anterior de un diseño. Guardar los últimos y uno por mes es más que suficiente.

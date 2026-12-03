@@ -26,6 +26,12 @@ Więcej: [Twoje projekty, twoja kopia](chapter:files-and-saving#twoje-projekty-t
 
 Więcej: [Wcześniejsze wersje](chapter:files-and-saving#wczesniejsze-wersje)
 
+### Jak zrobić kopię zapasową do folderu na iPhonie lub iPadzie?
+
+Na iPhonie i iPadzie {{ui:dashboard.backupAll}} przekazuje plik ZIP do menu udostępniania. Wybierz tam „Zachowaj w Plikach” i folder, na przykład na iPadzie lub w iCloud Drive. Jeśli pakowanie trwa dłużej, menu otwiera dopiero stuknięcie {{ui:status.backupShareNow}} w komunikacie, bo Safari wymaga do tego świeżego stuknięcia. Jeśli zamkniesz menu bez zapisania, komunikat zaproponuje {{ui:status.saveAsDownload}}. Przy pobieraniu Safari pyta, czy pobrać plik „na layerling.com”; chodzi o pobranie z layerling.com.
+
+Więcej: [Kopie zapasowe i przekazywanie](chapter:files-and-saving#backing-up-and-passing-on)
+
 ### Które pliki ZIP z kopią zapasową muszę zachować?
 
 Każdy ZIP z {{ui:dashboard.backupAll}} zawiera wszystkie projekty tej przeglądarki z danej chwili, z ich folderami i Twoimi własnymi kształtami, więc najnowszy sam przywraca wszystko. Starsze ZIP-y są potrzebne tylko dla projektu usuniętego w międzyczasie albo dla wcześniejszego stanu projektu. Zachowanie kilku ostatnich i jednego na miesiąc w zupełności wystarczy.

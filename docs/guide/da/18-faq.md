@@ -26,6 +26,12 @@ Mere: [Dine designs, din sikkerhedskopi](chapter:files-and-saving#dine-designs-d
 
 Mere: [Tidligere versioner](chapter:files-and-saving#tidligere-versioner)
 
+### Hvordan sikkerhedskopierer jeg til en mappe på iPhone eller iPad?
+
+På iPhone og iPad giver {{ui:dashboard.backupAll}} ZIP-filen videre til delingsmenuen. Vælg "Gem i Filer" dér og en mappe, for eksempel på iPad'en eller i iCloud Drive. Tager pakningen længere tid, åbner først et tryk på {{ui:status.backupShareNow}} i beskeden menuen, for Safari kræver et nyt tryk til det. Lukker du menuen uden at gemme, tilbyder beskeden {{ui:status.saveAsDownload}}. Som download spørger Safari, om filen skal hentes "på layerling.com"; det betyder: fra layerling.com.
+
+Mere: [Sikkerhedskopiér og giv videre](chapter:files-and-saving#backing-up-and-passing-on)
+
 ### Hvilke backup-ZIP-filer skal jeg gemme?
 
 Hver ZIP fra {{ui:dashboard.backupAll}} indeholder alle denne browsers designs på det tidspunkt, med deres mapper og dine egne former, så den nyeste alene henter det hele tilbage. Ældre ZIP-filer skal du kun bruge til et design, du har slettet siden, eller til en ældre udgave af et design. Det rækker rigeligt at gemme de seneste par stykker og én om måneden.

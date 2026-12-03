@@ -26,6 +26,12 @@ Pour en savoir plus : [Vos dessins, votre sauvegarde](chapter:files-and-saving#v
 
 Pour en savoir plus : [Versions précédentes](chapter:files-and-saving#versions-precedentes)
 
+### Comment sauvegarder dans un dossier sur iPhone ou iPad ?
+
+Sur iPhone et iPad, {{ui:dashboard.backupAll}} transmet le fichier ZIP au menu de partage. Choisissez-y « Enregistrer dans Fichiers » et un dossier, par exemple sur l'iPad ou dans iCloud Drive. Si l'emballage prend plus de temps, un toucher sur {{ui:status.backupShareNow}} dans le message ouvre le menu, car Safari exige pour cela un toucher récent. Si vous fermez le menu sans enregistrer, le message propose {{ui:status.saveAsDownload}}. En téléchargement, Safari demande s'il faut télécharger le fichier « sur layerling.com » ; cela signifie : depuis layerling.com.
+
+Pour en savoir plus : [Sauvegarde et transmission](chapter:files-and-saving#backing-up-and-passing-on)
+
 ### Quels ZIP de sauvegarde dois-je garder ?
 
 Chaque ZIP de {{ui:dashboard.backupAll}} contient toutes les créations de ce navigateur à ce moment-là, avec leurs dossiers et vos formes personnelles : le plus récent suffit donc à tout récupérer. Les ZIP plus anciens ne servent que pour une création supprimée depuis ou pour un état antérieur d'une création. Garder les derniers et un par mois suffit largement.

@@ -106,7 +106,7 @@ import { backupNoteState, readLastFullBackup, rememberFullBackup } from "@/lib/b
 import { FileBackupsDialog, type FileBackupsScope } from "@/components/FileBackupsDialog";
 import { addFileBackup, FILE_BACKUP_SETTINGS_EVENT, readFileBackupSettings } from "@/lib/fileBackups";
 import { backupUrgency, BACKUP_STORE_LIMIT_BYTES, daysBetween, DEFAULT_FILE_BACKUP_SETTINGS } from "@/lib/fileBackupRules";
-import { downloadBackup, pngDataUrl, projectThumbnailBlob, projectThumbnailPngBytes, serverCustomShapesBackupEntries, writeServerBackup } from "@/lib/backupDownload";
+import { backupDoneKey, backupShareFile, downloadBackup, pngDataUrl, shareBackupFile, type BackupShareResult, projectThumbnailBlob, projectThumbnailPngBytes, serverCustomShapesBackupEntries, writeServerBackup } from "@/lib/backupDownload";
 import { customShapesBackupEntries, restoreCustomShapesFromBackup } from "@/lib/myShapes";
 import { SHARED_PROJECTS_ENDPOINT } from "@/lib/sharedProjectsEndpoint";
 import { sendSavedWorkspaceDefaultsToServer, syncWorkspaceDefaultWithServer } from "@/lib/serverWorkspaceDefault";
@@ -309,6 +309,10 @@ const NEW_DESIGNS_ON_SERVER_KEY = "layerling.newDesignsOnServer";
  */
 const BACKUP_PROGRESS_KEY = "layerling.backupInProgress";
 type BackupProgress = { index: number; total: number; name: string };
+
+function backupDoneNotice(count: number, shapes: number, name: string) {
+  return t(backupDoneKey(count, shapes), { count, shapes, name });
+}
 
 function writeBackupProgress(progress: BackupProgress | null) {
   try {
@@ -1114,6 +1118,37 @@ export default function Home() {
     const notice = t("notice.backupNothingChosen");
     setDashboardNotice(notice);
     setDashboardNoticeAction({ notice, label: t("status.saveAsDownload"), run: retryAsDownload });
+  }, []);
+  // A finished backup ZIP without a picked file: a download, or on an iPhone or iPad the share sheet with "Save to
+  // Files" (mail from Jürgen Keller, 03.12.2026). true when it is out now; false when `onSaved` follows later, after a
+  // tap on the message once the browser wants a fresh one, or never, when the sheet is closed without saving.
+  const handOverBackup = useCallback(async (fileName: string, zip: Blob, onSaved: () => void): Promise<boolean> => {
+    const file = backupShareFile(zip, fileName);
+    if (!file) {
+      downloadBackup(zip, fileName);
+      return true;
+    }
+    const settle = (result: BackupShareResult) => {
+      if (result === "saved") return true;
+      if (result === "failed") {
+        downloadBackup(zip, fileName);
+        return true;
+      }
+      if (result === "needsTap") {
+        const notice = t("notice.backupShareReady", { name: fileName });
+        setDashboardNotice(notice);
+        setDashboardNoticeAction({ notice, label: t("status.backupShareNow"), run: () => void shareBackupFile(file).then((later) => { if (settle(later)) onSaved(); }) });
+        return false;
+      }
+      const notice = t("notice.backupShareCancelled");
+      setDashboardNotice(notice);
+      setDashboardNoticeAction({ notice, label: t("status.saveAsDownload"), run: () => {
+        downloadBackup(zip, fileName);
+        onSaved();
+      } });
+      return false;
+    };
+    return settle(await shareBackupFile(file));
   }, []);
   // A backup that holds the settings of the browser it came from asks, before it is restored, whether they come along
   // (Discussion #1678). The answer: true or false for the tick box, null for Cancel.
@@ -2859,28 +2894,28 @@ export default function Home() {
       const foldersAlong = !scope ? designFolders : "folderId" in scope ? designFolders.filter((folder) => inFolder(scope.folderId, folder.id)) : [];
       const emptyFolders = foldersAlong.filter((folder) => !holding.has(folder.id) && !designFolders.some((other) => other.parentId === folder.id));
       backupFolderPaths(emptyFolders.map((folder) => folderPathNames(designFolders, folder.id))).forEach((name) => writer.add(name, new Uint8Array()));
-      await writeBackupTarget(target, writer.finish(), (name, zip) => downloadBackup(zip, name));
-      const fileName = target.fileName;
       writeBackupProgress(null);
+      const fileName = target.fileName;
       const saved = designs.length - skipped.length;
-      if (!scope && skipped.length === 0 && designs.length > 0) {
-        rememberFullBackup(startedAt);
-        setLastFullBackup(startedAt);
-      }
-      const done = shapeCount
-        ? t("notice.backupDoneWithShapes", { count: saved, shapes: shapeCount, name: fileName })
-        : t("notice.backupDone", { count: saved, name: fileName });
-      const notes = [
-        done,
-        ...(skipped.length ? [t("notice.backupSkipped", { count: skipped.length, names: skipped.join("; ") })] : []),
-        ...(empty.length ? [t("notice.backupEmptyDesigns", { count: empty.length, names: empty.join("; ") })] : []),
-      ];
-      setDashboardNotice(notes.join(" "));
+      // Only a backup that is really out counts as the last one; on an iPad that can be after a tap on the message.
+      const finished = () => {
+        if (!scope && skipped.length === 0 && designs.length > 0) {
+          rememberFullBackup(startedAt);
+          setLastFullBackup(startedAt);
+        }
+        const notes = [
+          backupDoneNotice(saved, shapeCount, fileName),
+          ...(skipped.length ? [t("notice.backupSkipped", { count: skipped.length, names: skipped.join("; ") })] : []),
+          ...(empty.length ? [t("notice.backupEmptyDesigns", { count: empty.length, names: empty.join("; ") })] : []),
+        ];
+        setDashboardNotice(notes.join(" "));
+      };
+      if (await writeBackupTarget(target, writer.finish(), (name, zip) => handOverBackup(name, zip, finished))) finished();
     } catch (error) {
       writeBackupProgress(null);
       setDashboardNotice(t("notice.backupFailed", { reason: error instanceof Error ? localizedError(error.message) : String(error) }));
     }
-  }, [designFolders, localDesigns, noticeNoBackupChosen]);
+  }, [designFolders, localDesigns, noticeNoBackupChosen, handOverBackup]);
   const backupAllProjects = useCallback(() => backupProjects(null), [backupProjects]);
 
   // Every design of the server, in its folders, and its custom shapes, as the same kind of ZIP:
@@ -2913,17 +2948,16 @@ export default function Home() {
         setDashboardNotice(t("notice.backupEmpty"));
         return;
       }
-      await writeBackupTarget(target, writer.finish(), (name, zip) => downloadBackup(zip, name));
-      const fileName = target.fileName;
-      const done = shapes.count
-        ? t("notice.backupDoneWithShapes", { count, shapes: shapes.count, name: fileName })
-        : t("notice.backupDone", { count, name: fileName });
-      setDashboardNotice(skipped.length ? `${done} ${t("notice.backupSkipped", { count: skipped.length, names: skipped.join("; ") })}` : done);
+      const finished = () => {
+        const done = backupDoneNotice(count, shapes.count, target.fileName);
+        setDashboardNotice(skipped.length ? `${done} ${t("notice.backupSkipped", { count: skipped.length, names: skipped.join("; ") })}` : done);
+      };
+      if (await writeBackupTarget(target, writer.finish(), (name, zip) => handOverBackup(name, zip, finished))) finished();
     } catch (error) {
       writeBackupProgress(null);
       setDashboardNotice(t("notice.backupFailed", { reason: error instanceof Error ? localizedError(error.message) : String(error) }));
     }
-  }, [noticeNoBackupChosen]);
+  }, [noticeNoBackupChosen, handOverBackup]);
 
   // A backup brings every design back as a new design of this browser; the
   // editor stays closed, so the whole set lands on the start page at once.

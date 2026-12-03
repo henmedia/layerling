@@ -276,10 +276,17 @@ export async function pickBackupTarget(suggestedName: string, asDownload = false
   }
 }
 
-/** Puts a backup where `pickBackupTarget` said: into the picked file, or as a download. */
-export async function writeBackupTarget(target: BackupTarget, zip: Blob, download: (fileName: string, zip: Blob) => unknown) {
-  if (target.handle) await writeLylFile(target.handle, zip);
-  else await download(target.fileName, zip);
+/**
+ * Puts a backup where `pickBackupTarget` said: into the picked file, or as a download. true when the backup is in
+ * place now; false when `download` handed it on to something that finishes later (the share sheet on an iPad, which
+ * may wait for a tap) and reports back itself.
+ */
+export async function writeBackupTarget(target: BackupTarget, zip: Blob, download: (fileName: string, zip: Blob) => boolean | Promise<boolean>) {
+  if (target.handle) {
+    await writeLylFile(target.handle, zip);
+    return true;
+  }
+  return await download(target.fileName, zip);
 }
 
 /** A picked file that is left empty after all (nothing to back up) is removed again, where the browser can. */

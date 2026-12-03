@@ -1,4 +1,5 @@
 import { listServerCustomShapes, readServerCustomShape } from "@/lib/customShapesServer";
+import { isAppleTouchDevice } from "@/lib/fileAccept";
 import { importLylProject } from "@/lib/lylProject";
 import { packCustomShapesBackup, type CustomShapeBackupItem } from "@/lib/myShapes";
 import { backupEntryPaths, backupFolderPaths, backupThumbnailPath, createBackupWriter, type BackupEntry } from "@/lib/projectBackup";
@@ -58,6 +59,57 @@ export function downloadBackup(zip: Blob, fileName: string) {
   link.download = fileName;
   link.click();
   window.setTimeout(() => URL.revokeObjectURL(url), 10_000);
+}
+
+/**
+ * On an iPhone or iPad a backup goes out through the share sheet, where "Save to Files" lets one pick the folder,
+ * instead of as a download: Safari asks about every download with its own "Do you want to download ... on
+ * layerling.com?", which reads as if the file went to the website (mail from Jürgen Keller, 03.12.2026). The ZIP as
+ * the file to share, or null where the share sheet cannot take it - every other device, and an older iOS - and the
+ * download stays.
+ */
+export function backupShareFile(zip: Blob, fileName: string, nav: Navigator | undefined = typeof navigator === "undefined" ? undefined : navigator): File | null {
+  if (!nav || !isAppleTouchDevice(nav.userAgent, nav.maxTouchPoints)) return null;
+  if (typeof nav.share !== "function" || typeof nav.canShare !== "function") return null;
+  const file = new File([zip], fileName, { type: "application/zip" });
+  try {
+    return nav.canShare({ files: [file] }) ? file : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * What became of a backup handed to the share sheet: "saved" once something took it, "cancelled" when the sheet was
+ * closed without that, "needsTap" when the browser wants a fresh tap first (the tap on Back up is too long ago after
+ * the designs were packed), "failed" for anything else, which the download then covers.
+ */
+export type BackupShareResult = "saved" | "cancelled" | "needsTap" | "failed";
+
+export function backupShareErrorResult(error: unknown): Exclude<BackupShareResult, "saved"> {
+  const name = typeof error === "object" && error !== null && "name" in error ? String((error as { name: unknown }).name) : "";
+  if (name === "AbortError") return "cancelled";
+  if (name === "NotAllowedError") return "needsTap";
+  return "failed";
+}
+
+export async function shareBackupFile(file: File, nav: Navigator = navigator): Promise<BackupShareResult> {
+  try {
+    await nav.share({ files: [file] });
+    return "saved";
+  } catch (error) {
+    return backupShareErrorResult(error);
+  }
+}
+
+/**
+ * The message after a backup, with "1 design" and "1 custom shape" in the singular (mail from Jürgen Keller,
+ * 03.12.2026: "1 Entwürfe in ... gesichert").
+ */
+export function backupDoneKey(count: number, shapes: number) {
+  if (!shapes) return count === 1 ? "notice.backupDoneOne" : "notice.backupDone";
+  if (count === 1) return shapes === 1 ? "notice.backupDoneWithShapesOneEach" : "notice.backupDoneWithShapesOneDesign";
+  return shapes === 1 ? "notice.backupDoneWithShapesOneShape" : "notice.backupDoneWithShapes";
 }
 
 type BackupWriter = ReturnType<typeof createBackupWriter>;
