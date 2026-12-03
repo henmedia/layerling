@@ -649,6 +649,11 @@ export function aabbsOverlap(a: Aabb, b: Aabb): boolean {
  * where the kernel gives none.
  */
 function builtAabb(solid: BrepSolid, shape: WorkplaneShape): Aabb {
+  return solidAabb(solid) ?? worldAabb(shape);
+}
+
+/** The kernel's loose box of a solid, or null where it gives none. */
+function solidAabb(solid: BrepSolid): Aabb | null {
   const kernel = occtKernel();
   const id = (solid as { wrapped?: { id?: unknown } }).wrapped?.id;
   if (kernel && typeof id === "number") {
@@ -662,7 +667,7 @@ function builtAabb(solid: BrepSolid, shape: WorkplaneShape): Aabb {
       throwIfKernelBroken(error);
     }
   }
-  return worldAabb(shape);
+  return null;
 }
 
 type ScopePart = { solid: BrepSolid; box: Aabb; name: string; kind: WorkplaneShape["kind"]; color: string; bundle?: number; boreOwner?: number; fromBundle?: boolean };
@@ -832,7 +837,7 @@ async function buildScope(brep: Brep, shapes: WorkplaneShape[], skipped: Skipped
       // Shown in one colour, its touching solids are one body; with Multicolor each part keeps its own (#2372).
       const inner = await buildScope(brep, restoreGroupedChildren(shape).filter((child) => !child.hidden), skipped, budget, true, groupShowsPartColors(shape) ? undefined : shape.name);
       // A group shown in one colour gives it to all its parts, as the editor draws it; with Multicolor they keep their own (#1305).
-      parts.push(...inner.map((part) => ({ ...part, ...(groupShowsPartColors(shape) ? {} : { color: shape.color }), bundle, fromBundle })));
+      parts.push(...inner.map((part) => ({ ...part, ...(groupShowsPartColors(shape) ? {} : { color: shape.color }), bundle, fromBundle: part.fromBundle || fromBundle })));
       continue;
     }
     const sourced = await buildSourcedBody(brep, shape, source, budget);
@@ -864,14 +869,18 @@ async function buildScope(brep: Brep, shapes: WorkplaneShape[], skipped: Skipped
     return part;
   });
   const joined = joinAs === undefined ? cutParts : joinTouchingParts(brep, cutParts, joinAs);
-  return joined.map(({ bundle: _bundle, boreOwner: _boreOwner, fromBundle: _fromBundle, ...part }) => part);
+  // A bundle's parts keep their mark, so a group further out leaves them apart as well.
+  return joined.map(({ bundle: _bundle, boreOwner: _boreOwner, ...part }) => part);
 }
 
 /**
  * The solids of a plain group joined where they meet, as the editor and the STL show the group: one body, not an
  * assembly of overlapping parts (#2372: two overlapping boxes went to a CNC service as two bodies). Parts whose boxes
  * meet are joined; parts apart from the rest stay bodies of their own. The parts of a bundle in the group stay apart,
- * as a bundle keeps them. Where the kernel cannot join them, they go out as they were.
+ * as a bundle keeps them. Where the kernel cannot join them, they go out as they were. Boxes can meet where the bodies
+ * do not (two turned bars side by side, boxes touching at an edge): the kernel then hands back a compound of the
+ * bodies it could not join, which the file would carry as one assembly entry without its colour. Such a cluster goes
+ * out as its parts, or, where some of them joined, as the bodies that came out of it.
  */
 function joinTouchingParts(brep: Brep, parts: ScopePart[], name: string): ScopePart[] {
   const joinable = parts.filter((part) => !part.fromBundle);
@@ -892,7 +901,20 @@ function joinTouchingParts(brep: Brep, parts: ScopePart[], name: string): ScopeP
       min: [0, 1, 2].map((axis) => Math.min(...cluster.map((part) => part.box.min[axis]))) as Aabb["min"],
       max: [0, 1, 2].map((axis) => Math.max(...cluster.map((part) => part.box.max[axis]))) as Aabb["max"],
     };
-    return { solid: fused.value as BrepSolid, box, name, kind: cluster[0].kind, color: cluster[0].color };
+    const joinedPart = { box, name, kind: cluster[0].kind, color: cluster[0].color };
+    const solids = brep.getSolids(fused.value);
+    if (solids.length <= 1) return { ...joinedPart, solid: fused.value as BrepSolid };
+    // A text of several letters or a hinge is several solids already: nothing joined unless the count went down.
+    const given = cluster.reduce((sum, part) => sum + Math.max(1, brep.getSolids(part.solid).length), 0);
+    if (solids.length >= given) return cluster;
+    // Some joined, some not: each body that came out on its own. Cloned, as the solids belong to the compound.
+    const apart: ScopePart[] = [];
+    for (const solid of solids) {
+      const own = brep.clone(solid);
+      if (!own.ok) return cluster;
+      apart.push({ ...joinedPart, solid: own.value as BrepSolid, box: solidAabb(own.value as BrepSolid) ?? box });
+    }
+    return apart;
   }).flat();
   return [...joined, ...parts.filter((part) => part.fromBundle)];
 }

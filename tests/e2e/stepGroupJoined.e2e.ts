@@ -88,6 +88,32 @@ describe("a plain group of overlapping solids in the STEP export (real OCCT kern
     expect(volume).toBeCloseTo(2500, 3);
   });
 
+  it("leaves bodies apart whose boxes meet but which do not touch, each with the group's colour (Antigravity on #2372)", async () => {
+    // Two round posts set diagonally: their boxes overlap, the posts (12.7 apart, 10 wide) do not touch.
+    const post = (id: string, x: number, z: number) => shape({ id, name: id, kind: "cylinder", x, z });
+    const { exportedCount, solids, text } = await exported([group([post("P", 0, 0), post("Q", 9, 9)], { color: "#d12a2a" })]);
+    expect(exportedCount).toBe(2);
+    expect(solids).toBe(2);
+    expect(text).not.toContain("'COMPOUND'");
+    expect(text.match(/STYLED_ITEM/g)?.length ?? 0).toBeGreaterThanOrEqual(2);
+  });
+
+  it("splits a cluster where only some parts joined into the bodies that came out", async () => {
+    // A and B overlap; the post at the corner of B is in their box cluster but 5.4 from B's corner, radius 5.
+    const post = shape({ id: "post", name: "Post", kind: "cylinder", x: 13, z: 9.5 });
+    const { exportedCount, solids, text, volume } = await exported([group([a(), b(), post])]);
+    expect(solids).toBe(2);
+    expect(exportedCount).toBe(2);
+    expect(text).not.toContain("'COMPOUND'");
+    expect(volume).toBeCloseTo(1500 + Math.PI * 25 * 10, 1);
+  });
+
+  it("keeps a bundle apart through more than one group around it (Antigravity on #2372)", async () => {
+    const middle = group([bundleOf([a(), b()]), shape({ id: "c", name: "C", x: 40 })]);
+    const { exportedCount } = await exported([group([middle, shape({ id: "d", name: "D", x: 80 })], { name: "Outer" })]);
+    expect(exportedCount).toBe(4);
+  });
+
   it("keeps the parts of a Multicolor group and of a bundle in the group apart", async () => {
     const multicolor = await exported([group([a(), b()], { multicolor: true })]);
     expect(multicolor.exportedCount).toBe(2);
