@@ -395,7 +395,7 @@ export function useCustomShapes(options: CustomShapesOptions) {
       await downloadBlob(name, blob);
       return true;
     });
-    setNotice(t("status.myShapesBackedUp", { count }));
+    setNotice(t(count === 1 ? "status.myShapesBackedUpOne" : "status.myShapesBackedUp", { count }));
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   /**

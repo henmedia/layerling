@@ -1114,6 +1114,12 @@ export default function Home() {
   // A notice may carry one button, shown while that notice stands: a backup whose save dialog handed back no file
   // offers to make it a download instead (Facebook group, 12.11.2026).
   const [dashboardNoticeAction, setDashboardNoticeAction] = useState<{ notice: string; label: string; run: () => void } | null>(null);
+  // A button belongs to its message: once another message replaces it, or it is cleared, the button goes too, and with
+  // it whatever its click held on to - a packed backup ZIP waiting for the share sheet, say. Such a backup then does not
+  // count as made, so the note about the last backup still asks for one.
+  useEffect(() => {
+    setDashboardNoticeAction((action) => (action && action.notice !== dashboardNotice ? null : action));
+  }, [dashboardNotice]);
   const noticeNoBackupChosen = useCallback((retryAsDownload: () => void) => {
     const notice = t("notice.backupNothingChosen");
     setDashboardNotice(notice);
@@ -1122,25 +1128,35 @@ export default function Home() {
   // A finished backup ZIP without a picked file: a download, or on an iPhone or iPad the share sheet with "Save to
   // Files" (mail from Jürgen Keller, 03.12.2026). true when it is out now; false when `onSaved` follows later, after a
   // tap on the message once the browser wants a fresh one, or never, when the sheet is closed without saving.
+  // One backup at a time: a second tap on Back up while the first is packing or its share sheet is open would ask for a
+  // second sheet, which iOS refuses.
+  const backupBusyRef = useRef(false);
+  const oneBackupAtATime = useCallback(async (run: () => Promise<void>) => {
+    if (backupBusyRef.current) return;
+    backupBusyRef.current = true;
+    try {
+      await run();
+    } finally {
+      backupBusyRef.current = false;
+    }
+  }, []);
   const handOverBackup = useCallback(async (fileName: string, zip: Blob, onSaved: () => void): Promise<boolean> => {
     const file = backupShareFile(zip, fileName);
     if (!file) {
       downloadBackup(zip, fileName);
       return true;
     }
-    const settle = (result: BackupShareResult) => {
+    // A second try from the tap on "Save backup" that fails again, or a sheet that cannot open at all, offers the
+    // download from a fresh tap: a download started without one may be blocked on iOS without a word.
+    const settle = (result: BackupShareResult, retried = false): boolean => {
       if (result === "saved") return true;
-      if (result === "failed") {
-        downloadBackup(zip, fileName);
-        return true;
-      }
-      if (result === "needsTap") {
+      if (result === "needsTap" && !retried) {
         const notice = t("notice.backupShareReady", { name: fileName });
         setDashboardNotice(notice);
-        setDashboardNoticeAction({ notice, label: t("status.backupShareNow"), run: () => void shareBackupFile(file).then((later) => { if (settle(later)) onSaved(); }) });
+        setDashboardNoticeAction({ notice, label: t("status.backupShareNow"), run: () => void shareBackupFile(file).then((later) => { if (settle(later, true)) onSaved(); }) });
         return false;
       }
-      const notice = t("notice.backupShareCancelled");
+      const notice = t(result === "cancelled" ? "notice.backupShareCancelled" : "notice.backupShareFailed");
       setDashboardNotice(notice);
       setDashboardNoticeAction({ notice, label: t("status.saveAsDownload"), run: () => {
         downloadBackup(zip, fileName);
@@ -2916,7 +2932,7 @@ export default function Home() {
       setDashboardNotice(t("notice.backupFailed", { reason: error instanceof Error ? localizedError(error.message) : String(error) }));
     }
   }, [designFolders, localDesigns, noticeNoBackupChosen, handOverBackup]);
-  const backupAllProjects = useCallback(() => backupProjects(null), [backupProjects]);
+  const backupAllProjects = useCallback(() => oneBackupAtATime(() => backupProjects(null)), [backupProjects, oneBackupAtATime]);
 
   // Every design of the server, in its folders, and its custom shapes, as the same kind of ZIP:
   // "Restore backup" brings it back, on this computer or another.
@@ -3720,9 +3736,9 @@ export default function Home() {
           onSaveSharedDescription={saveSharedDescription}
           onImportFile={() => void pickDashboardImport()}
           onBackupAll={() => void backupAllProjects()}
-          onBackupProjects={(designIds) => void backupProjects({ designIds })}
-          onBackupFolder={(folderId) => void backupProjects({ folderId })}
-          onBackupAllServer={() => void backupAllServerDesigns()}
+          onBackupProjects={(designIds) => void oneBackupAtATime(() => backupProjects({ designIds }))}
+          onBackupFolder={(folderId) => void oneBackupAtATime(() => backupProjects({ folderId }))}
+          onBackupAllServer={() => void oneBackupAtATime(() => backupAllServerDesigns())}
           onRestoreBackup={() => backupRestoreInputRef.current?.click()}
           openingSharedKey={openingSharedKey}
           onOpenSharedProject={(project) => void openSharedProject(project)}
