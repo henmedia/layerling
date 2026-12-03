@@ -137,6 +137,7 @@ import type { LayerView } from "./workplane/LayerViewOverlay";
 import { readLayerCheckSettings, writeLayerCheckSettings } from "@/lib/layerCheckSettings";
 import { filterFindings, stepFinding, type Finding, type FindingKind } from "@/lib/findings";
 import { findingLine, findingRemedy } from "./workplane/findingText";
+import { printCheckOverhangs, type PrintCheckOverhangs } from "@/lib/printCheckOverhangs";
 import { PrintCheckPanel, printCheckLineFocus, printCheckLineIds, type PrintCheckLine, type PrintCheckSettings, type PrintCheckToolState } from "./workplane/PrintCheckPanel";
 import { normalizePrintCheckOptions, printCheckFloating, printCheckSmallContacts, printCheckTopLevelId, printCheckWarnings, PRINT_CHECK_NOZZLE_LIMITS, readPrintCheckSettings, writePrintCheckSettings } from "@/lib/printCheck";
 import { scaleShapesByPercent, worldBoxOfShapes } from "@/lib/scaleByPercent";
@@ -3408,6 +3409,10 @@ export function LayerlingEditor({
   const [overhangsVisible, setOverhangsVisible] = useState(false);
   const overhangsVisibleRef = useRef(overhangsVisible);
   overhangsVisibleRef.current = overhangsVisible;
+  // Whether the print check switched Show overhangs on itself, so that closing it switches it off again (#2336).
+  const printCheckOverhangsRef = useRef<PrintCheckOverhangs | null>(null);
+  printCheckOverhangsRef.current ??= printCheckOverhangs();
+  printCheckOverhangsRef.current.seen(overhangsVisible);
   const [noteMode, setNoteMode] = useState(false);
   const [projectAssets, setProjectAssets] = useState<ProjectAsset[]>(() => dedupeProjectAssets(initialAssets));
   const [projectAttachments, setProjectAttachments] = useState<ProjectAttachment[]>(() => initialAttachments ?? NO_ATTACHMENTS);
@@ -14091,7 +14096,15 @@ export function LayerlingEditor({
     printCheckAbortRef.current?.abort();
     printCheckAbortRef.current = null;
     setPrintCheckTool(null);
-  }, []);
+    // Show overhangs that the check switched on itself goes off with it, so its line under the view does not stay
+    // behind as if it belonged to the closed window (Discussion #2336). Switched on by hand, it stays.
+    if (printCheckOverhangsRef.current?.close(overhangsVisibleRef.current)) {
+      setOverhangsVisible(false);
+      overhangsVisibleRef.current = false;
+      // Its notice about the hatching would otherwise stay up for hatching that is gone.
+      setNotice(t("status.overhangsHidden"));
+    }
+  }, [setNotice]);
 
   const togglePrintCheck = useCallback(() => {
     if (printCheckTool) {
@@ -14129,7 +14142,10 @@ export function LayerlingEditor({
   const showPrintCheckLine = useCallback((line: PrintCheckLine) => {
     const result = printCheckTool?.result;
     if (!result) return;
-    if (line === "overhang" && !overhangsVisible) toggleOverhangsVisible();
+    if (line === "overhang" && !overhangsVisible) {
+      printCheckOverhangsRef.current?.switchedOnByCheck();
+      toggleOverhangsVisible();
+    }
     const ids = [...new Set(printCheckLineIds(result, line).map((id) => printCheckTopLevelId(shapesRef.current, id)).filter((id): id is string => Boolean(id)))];
     if (ids.length) setSelectedIds(ids);
     const focus = printCheckLineFocus(result, line);
