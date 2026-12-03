@@ -15444,8 +15444,16 @@ html[data-theme="dark"] .workspace-reset-row button {
     padding: 0;
   }
 
+  /* In a small window the whole right side scrolls, so the buttons under the settings stay reachable however tall they are (Discussion #2382). */
+  .workspace-modal-content {
+    grid-template-rows: none;
+    grid-auto-rows: max-content;
+    overflow-y: auto;
+  }
+
   .workspace-modal-body {
     padding: 16px;
+    overflow: visible;
   }
 
   .workspace-modal-footer {
