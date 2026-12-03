@@ -424,7 +424,7 @@ export const MESSAGES_ES: Partial<Record<MessageKey, string>> = {
   "installHint.firefoxWindows": "En Firefox: el icono «Añadir pestaña a la barra de tareas», a la derecha de la barra de direcciones (no en una ventana privada).",
   "installHint.firefox": "Firefox no puede instalar aplicaciones aquí, pero layerling arranca igualmente sin conexión en la pestaña.",
   "welcome.moreLanguagesTitle": "Tu idioma",
-  "welcome.moreLanguagesBody": "el programa y su guía están en inglés, alemán y 23 idiomas más; la lista de idiomas está arriba del todo a la derecha, y también en los ajustes de la página de inicio.",
+  "welcome.moreLanguagesBody": "el programa y su guía están en inglés, alemán y 24 idiomas más; la lista de idiomas está arriba del todo a la derecha, y también en los ajustes de la página de inicio.",
   "welcome.moreOfflineTitle": "Funciona sin conexión",
   "welcome.moreOfflineBody": "tras la primera visita, layerling arranca también sin internet; instálalo como un programa normal y tus diseños se quedan en tu ordenador.",
   "welcome.moreAiTitle": "Construir con IA",

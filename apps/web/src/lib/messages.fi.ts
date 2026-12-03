@@ -414,7 +414,7 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "installHint.firefoxWindows": "Firefoxissa: osoitepalkin oikeassa reunassa oleva ”Lisää välilehti tehtäväpalkkiin” -kuvake (ei yksityisessä ikkunassa).",
   "installHint.firefox": "Firefox ei voi asentaa sovelluksia tässä – layerling käynnistyy silti välilehdessä ilman verkkoyhteyttä.",
   "welcome.moreLanguagesTitle": "Oma kielesi",
-  "welcome.moreLanguagesBody": "ohjelma ja sen käyttöopas puhuvat englantia, saksaa ja 23 muuta kieltä; kieliluettelo on aivan oikeassa yläkulmassa sekä aloitussivun asetuksissa.",
+  "welcome.moreLanguagesBody": "ohjelma ja sen käyttöopas puhuvat englantia, saksaa ja 24 muuta kieltä; kieliluettelo on aivan oikeassa yläkulmassa sekä aloitussivun asetuksissa.",
   "welcome.moreOfflineTitle": "Toimii ilman verkkoyhteyttä",
   "welcome.moreOfflineBody": "ensimmäisen käynnin jälkeen layerling käynnistyy myös ilman internet-yhteyttä – asenna se kuten tavallinen ohjelma, suunnitelmasi säilyvät tietokoneellasi.",
   "welcome.moreAiTitle": "Rakenna tekoälyn kanssa",

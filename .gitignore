@@ -116,3 +116,6 @@ apps/web/public/opas/
 
 # Built Norwegian user guide.
 apps/web/public/veiledning/
+
+# Built Romanian user guide.
+apps/web/public/ghid/

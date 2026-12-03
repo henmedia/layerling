@@ -16,7 +16,7 @@
  * (Čeština, Dansk, Deutsch, Français, ...); then the others, by the name in their own script.
  * A new language goes in at its place, not at the end.
  */
-export const LANGUAGES = ["en", "ms", "cs", "da", "de", "es", "fr", "it", "hu", "nl", "nb", "pl", "pt-pt", "pt-br", "sl", "fi", "sv", "tr", "ru", "he", "ar", "ko", "ja", "zh-cn", "zh-tw"] as const;
+export const LANGUAGES = ["en", "ms", "cs", "da", "de", "es", "fr", "it", "hu", "nl", "nb", "pl", "pt-pt", "pt-br", "ro", "sl", "fi", "sv", "tr", "ru", "he", "ar", "ko", "ja", "zh-cn", "zh-tw"] as const;
 export type Language = (typeof LANGUAGES)[number];
 export const DEFAULT_LANGUAGE: Language = "en";
 
@@ -660,6 +660,47 @@ export const LANGUAGE_INFO: Readonly<Record<Language, LanguageInfo>> = {
       printAllLead: "Kaikki luvut peräkkäin tulostettavaksi tai tallennettavaksi PDF-tiedostona: paina Ctrl+P ja poista tulostusasetuksista käytöstä \"Ylä- ja alatunnisteet\". Jos haluat tulostaa vain osan, valitse siellä sivunumerot.",
       printContents: "Sisältö",
       printButton: "Tulosta",
+    },
+  },
+  // Romanian: the whole interface and the 18 chapters of the guide. Informal "tu", like the German "du". Not marked complete
+  // on purpose, like Finnish and Norwegian: sentences added later show in English until the Romanian ones follow, so a release
+  // never waits for them. The README stays English, so readme and quickstartAnchor point at the English one.
+  ro: {
+    name: "Română",
+    htmlLang: "ro",
+    numberLocale: "ro-RO",
+    quotes: ["„", "”"],
+    guideDir: "ghid",
+    communityUrl: GITHUB_DISCUSSIONS,
+    readme: "README.md",
+    quickstartAnchor: "windows-quickstart",
+    legal: { imprint: "Informații legale", privacy: "Confidențialitate" },
+    // Romanian keyboards label the keys in English; only the mouse actions get Romanian names.
+    keyNames: { Click: "Clic", RightClick: "Clic dreapta", MiddleClick: "Clic mijloc", Drag: "Trage" },
+    asciiUmlauts: false,
+    complete: false,
+    guide: {
+      site: "Ghidul de utilizare layerling",
+      home: "Ghid de utilizare",
+      openEditor: "Deschide editorul",
+      backToEditor: "Înapoi la editor",
+      editorElsewhere: "Editorul este deja deschis într-o altă filă - treci la ea.",
+      chapters: "Capitole",
+      onThisPage: "Pe această pagină",
+      previous: "Capitolul anterior",
+      next: "Capitolul următor",
+      overviewLead: "Tot ce poate face layerling, pas cu pas. Imaginile sunt luate din programul în funcțiune și se înnoiesc la fiecare versiune.",
+      sourceNote: "Acest ghid crește odată cu programul. Dacă lipsește ceva sau ceva nu este corect, spune-ne în",
+      forum: "discuții",
+      notTranslated: "Acest capitol nu este încă tradus în română. Urmează textul în engleză.",
+      languageMenu: "Limbă",
+      search: "Caută în ghid",
+      searchNothing: "Nu s-a găsit nimic.",
+      printAll: "Ghidul complet, pentru tipărit",
+      printAllTitle: "Întregul ghid pe o singură pagină",
+      printAllLead: "Toate capitolele unul după altul, pentru tipărit sau salvat ca PDF: apasă Ctrl+P și dezactivează „Antete și subsoluri” în setările de tipărire. Dacă vrei să tipărești doar o parte, alege acolo numerele paginilor.",
+      printContents: "Cuprins",
+      printButton: "Tipărește",
     },
   },
   sl: {

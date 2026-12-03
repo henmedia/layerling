@@ -108,7 +108,7 @@ describe("language detection", () => {
     expect(languageFromTag("fr-FR")).toBe("fr");
     expect(languageFromTag("ru-RU")).toBe("ru");
     expect(languageFromTag("sv-SE")).toBe("sv");
-    expect(languageFromTag("nb-NO")).toBe(null);
+    expect(languageFromTag("sk-SK")).toBe(null);
     expect(languageFromTag(undefined)).toBe(null);
   });
 
@@ -136,7 +136,7 @@ describe("language detection", () => {
     expect(isLanguage("ar")).toBe(true);
     expect(isLanguage("es")).toBe(true);
     expect(isLanguage("sv")).toBe(true);
-    expect(isLanguage("ko")).toBe(false);
+    expect(isLanguage("sk")).toBe(false);
     expect(isLanguage(null)).toBe(false);
   });
 
@@ -167,11 +167,11 @@ describe("language detection", () => {
     expect(withBrowser(["de-AT", "de"])).toBe("de");
     expect(withBrowser(["de"])).toBe("de");
     // A language we do not serve falls back to English rather than to nothing.
-    expect(withBrowser(["nb-NO", "ko"])).toBe("en");
+    expect(withBrowser(["sk-SK", "bg"])).toBe("en");
     expect(withBrowser(["sv-SE"])).toBe("sv");
     expect(withBrowser(["ja-JP", "ja"])).toBe("ja");
     // The first tag we can serve wins, even behind one we cannot.
-    expect(withBrowser(["nb-NO", "de-DE"])).toBe("de");
+    expect(withBrowser(["sk-SK", "de-DE"])).toBe("de");
     // A stored choice outranks the browser in both directions.
     expect(withBrowser(["de-DE"], "en")).toBe("en");
     expect(withBrowser(["en-US"], "de")).toBe("de");
