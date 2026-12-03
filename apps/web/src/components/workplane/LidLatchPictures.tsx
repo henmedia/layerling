@@ -110,6 +110,21 @@ function Latch({ kind }: { kind: LidLatchStyle }) {
           </g>
         </>
       );
+    case "hook":
+      // A nose hanging from the lid's edge with a stud out of it, a boss on the wall below with the hook's pin, and the
+      // hook seen edge on in front of both, round the stud and on its pin.
+      return (
+        <>
+          <g {...NEUTRAL}>
+            <path d="M6.5 10h0.4v4.6h2.6V6.5" />
+            <path d="M6.5 17h3v3.6l-3 3" />
+            <path d="M9.5 12.2h3.1M9.5 18.8h3.8" />
+          </g>
+          <g {...ACCENT}>
+            <rect x={10.1} y={9.6} width={1.9} height={12} rx={0.6} />
+          </g>
+        </>
+      );
     default:
       return null;
   }

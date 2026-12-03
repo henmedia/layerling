@@ -6957,4 +6957,10 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "lid.latchLedgesName": "{name} forgózár-párkányok",
   "lid.turnButtonsName": "{name} forgózárak",
   "status.lidTurnButtons": "{count} forgózár, a helyén nyomtatva a csapjukon a testen: tartáshoz fordítsd mindegyiket negyed fordulattal a fedél éle fölé, nyitáshoz vissza a fal mentén.",
+  "lid.latchStyle.hook": "Kampós zárak",
+  "lid.hookLength": "A kampó hossza",
+  "lid.hookHint": "Kampós zár, mint egy régi ékszerdobozon vagy ládán: a kampó a helyén nyomtatódik a peremen alatti csapján, a fedél pedig egy orrot kap egy pöckkel. Tedd fel a fedelet, és lendítsd fel a kampót, amíg a hornya körbe nem fogja a pöcköt: a fedél zárva marad. Nyitáshoz told a jobb oldali fület balra; a kampó elengedi a pöcköt és lelóg. A doboz álljon egyenesen: a kampó saját súlya zárva tartja.",
+  "lid.latchBossesName": "{name} zártömbjei",
+  "lid.hookClaspsName": "{name} kampós zárai",
+  "status.lidHookClasps": "{count} kampós zár, a helyén nyomtatva a testen lévő csapjain: tedd fel a fedelet, és lendítsd fel mindegyik kampót a fedél orrán lévő pöck köré; nyitáshoz told a fülét balra.",
 };
