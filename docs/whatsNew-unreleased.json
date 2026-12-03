@@ -137,6 +137,20 @@
   },
   {
     "topic": {
+      "de": "Sprachen",
+      "en": "Languages"
+    },
+    "title": {
+      "de": "Koreanisch neu, Japanisch vollständig",
+      "en": "Korean is new, Japanese is complete"
+    },
+    "body": {
+      "de": "layerling gibt es jetzt auch auf Koreanisch (한국어): die ganze Oberfläche, die Anleitung mit allen 18 Kapiteln und die README. Japanisch (日本語) hat jetzt ebenfalls die komplette Anleitung und die letzten fehlenden Sätze der Oberfläche; die Texte sind weiter für Kinder der oberen Grundschule und ihre Lehrkräfte geschrieben.\n\nDie Sprachliste findest du oben rechts und in den Einstellungen auf der Startseite. Damit sprechen Programm und Anleitung Englisch, Deutsch und 21 weitere Sprachen. Was in einer Sprache noch fehlt, erscheint auf Englisch.",
+      "en": "layerling now also speaks Korean (한국어): the whole interface, the guide with all 18 chapters and the README. Japanese (日本語) now has the complete guide too, and the last missing sentences of the interface; the texts are still written for children in upper primary school and their teachers.\n\nThe language list is at the very top right and in the settings on the start page. The program and its guide now speak English, German and 21 more languages. Anything a language does not have yet shows in English."
+    }
+  },
+  {
+    "topic": {
       "de": "Sonstiges",
       "en": "Other"
     },
