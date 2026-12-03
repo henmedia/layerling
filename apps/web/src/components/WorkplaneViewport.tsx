@@ -3488,6 +3488,26 @@ export function WorkplaneViewport({
     }
   }, [mirrorReferenceShapes]);
 
+  // A tag shown from its Back is only drawn turned over; the model stays as it is. A face tool (magnet pocket, thread insert,
+  // align faces, hole pattern ...) reads the clicked point and normal against the model, so on the turned drawing it read
+  // the front face, mirrored (Discussion #2335: the magnet pocket measured the 1.2 mm top layer on the back). While such a tool
+  // is open the tag is shown as it is, and turned over again when it closes.
+  const turnedForFaceToolRef = useRef<string[]>([]);
+  const faceToolOpen = Boolean(mateFacePick);
+  useEffect(() => {
+    if (faceToolOpen) {
+      const turned = tagsShownTurnedNow();
+      if (turned.length) {
+        turnedForFaceToolRef.current = turned;
+        turnTagsShown(threeRef.current, []);
+      }
+      return;
+    }
+    const again = turnedForFaceToolRef.current;
+    turnedForFaceToolRef.current = [];
+    if (again.length) turnTagsShown(threeRef.current, again.filter((id) => selectedIdsRef.current.includes(id)));
+  }, [faceToolOpen]);
+
   useEffect(() => {
     alignModeRef.current = alignMode;
     mirrorModeRef.current = mirrorMode;
