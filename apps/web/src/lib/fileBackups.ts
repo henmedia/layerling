@@ -15,6 +15,8 @@ import {
   designContentOf,
   folderBackupName,
   folderBackupsToRemove,
+  fullBackupFolderName,
+  fullBackupsToRemove,
   newestInGroup,
   normalizeFileBackupSettings,
   type FileBackupKind,
@@ -289,19 +291,16 @@ export type FileBackupInput = {
   /** For an overwrite: the file written over. */
   fileName?: string | null;
   fileHandle?: LylFileHandle | null;
-  settings?: FileBackupSettings;
   at?: Date;
 };
 
 /**
  * Keeps a backup: in the browser, and as a copy in the backup folder when there is one the browser may still write
- * to. Nothing is kept when the kind is switched off, the bytes are empty, or they are the same as the newest backup
- * of the same file or design.
+ * to. Nothing is kept when the bytes are empty, or they are the same as the newest backup of the same file or design.
  */
 export async function addFileBackup(input: FileBackupInput): Promise<FileBackupResult> {
-  const settings = input.settings ?? readFileBackupSettings();
-  const keep = backupsKeptFor(input.kind, settings);
-  if (keep <= 0 || (input.kind === "snapshot" && settings.snapshotMinutes <= 0) || input.bytes.byteLength === 0) return { backup: null, folder: "none" };
+  const keep = backupsKeptFor(input.kind);
+  if (input.bytes.byteLength === 0) return { backup: null, folder: "none" };
   const at = input.at ?? new Date();
   const fileName = input.fileName ?? null;
   const groupKey = input.kind === "overwrite"
@@ -330,7 +329,7 @@ export async function addFileBackup(input: FileBackupInput): Promise<FileBackupR
   if (input.bytes.byteLength > BACKUP_STORE_LIMIT_BYTES / 2) {
     return { backup: null, folder: await copyIntoBackupFolder(folderName, input.kind, input.bytes, at, keep) };
   }
-  const drop = backupsToDrop([...all, meta], meta, settings);
+  const drop = backupsToDrop([...all, meta], meta);
   await transact([META, BYTES], "readwrite", (transaction) => {
     transaction.objectStore(META).put(meta);
     transaction.objectStore(BYTES).put(new Blob([input.bytes as unknown as ArrayBuffer]), meta.id);
@@ -462,4 +461,45 @@ async function writeIntoBackupFolder(name: string, kind: FileBackupKind, bytes: 
   } catch {
     return "failed";
   }
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// All designs together, once an hour, into the same folder: one ZIP, as "Back up all" makes it, of which the last
+// few stay. Only while the browser lets the page write there: a permission question is never raised from a timer.
+
+/** True when the page may write into the backup folder right now, without asking anything. */
+export async function backupFolderWritable(): Promise<boolean> {
+  const state = await backupFolderState().catch(() => null);
+  return Boolean(state && state.permission === "granted");
+}
+
+/** Puts a full backup into the backup folder and removes the oldest beyond the ones kept. */
+export async function writeFullBackupIntoFolder(zip: Blob, at: Date = new Date()): Promise<FolderOutcome> {
+  const write = async (): Promise<FolderOutcome> => {
+    const folder = await storedFolder();
+    if (!folder) return "none";
+    try {
+      if (folder.queryPermission && (await folder.queryPermission({ mode: "readwrite" })) !== "granted") return "noPermission";
+      const file = await folder.getFileHandle(fullBackupFolderName(at), { create: true });
+      const writable = await file.createWritable();
+      try {
+        await writable.write(zip);
+        await writable.close();
+      } catch (error) {
+        await writable.abort().catch(() => undefined);
+        throw error;
+      }
+      // Only names this pattern made are counted and removed; anything else in the folder stays.
+      if (folder.keys) {
+        const names: string[] = [];
+        for await (const entry of folder.keys()) names.push(entry);
+        for (const old of fullBackupsToRemove(names)) await folder.removeEntry(old).catch(() => undefined);
+      }
+      return "written";
+    } catch {
+      return "failed";
+    }
+  };
+  // Many designs make a large file: the time it may take grows with it, as for a copy of one design.
+  return withinTime(write(), fileStuckMs(zip.size)).catch((): FolderOutcome => "failed");
 }
