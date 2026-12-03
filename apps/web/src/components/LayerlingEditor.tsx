@@ -19269,7 +19269,8 @@ export function LayerlingEditor({
           [wrapped.id],
           t("status.mcpWrapped"),
         );
-        return { object: mcpShapeSummary(wrapped) };
+        // The diameter the body was laid on: with fullCircle the one taken from its length, for the cylinder to go with it.
+        return { object: mcpShapeSummary(wrapped), diameter: wrapped.cylinderWrap?.diameter ?? diameter };
       }
 
       if (command.action === "take_rotation_as_zero") {

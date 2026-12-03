@@ -38,6 +38,8 @@ export type CylinderWrapBender = (flat: CylinderWrapInput & {
   last: number;
   innerRadius: number;
   bend: (point: CylinderWrapVec3) => CylinderWrapVec3;
+  /** Once around: the first and last strips overlap on purpose, and that overlap leaves the volume when they are joined. */
+  fullCircle?: boolean;
 }) => number[] | null;
 
 export type CylinderWrapResult = {
@@ -117,7 +119,7 @@ export function wrapMeshAroundCylinder(mesh: CylinderWrapInput, options: Cylinde
     // The back edge on the plate (smallest z) becomes the top of the wall.
     return [r * Math.sin(angle), depth / 2 - z, r * Math.cos(angle)];
   };
-  let positions = bender?.({ vertices, faces: mesh.faces, step, first, last, innerRadius, bend }) ?? null;
+  let positions = bender?.({ vertices, faces: mesh.faces, step, first, last, innerRadius, bend, fullCircle: options.fullCircle }) ?? null;
   if (!positions) {
     positions = [];
     const faces = cutAcrossArc(vertices, mesh.faces, step, first, last);

@@ -119,6 +119,19 @@ describe("wrapping with the solid kernel", () => {
       const outer = inward ? ring.diameter / 2 + CYLINDER_WRAP_INWARD_OVERSHOOT_MM : ring.diameter / 2 + 2;
       expect(Math.abs(signedVolume(ring.positions) / (Math.PI * (outer * outer - inner * inner) * 10) - 1)).toBeLessThan(3e-3);
     }
+    // Thick ends on a thin band: the overlap was more than the volume check allowed, and it fell back to the open cut (Antigravity).
+    for (const [band, end] of [[[100, 1, 10], [2, 10, 20]], [[100, 0.2, 1], [1, 10, 20]]] as const) {
+      const body = runtime.Manifold.cube([...band]).translate([-band[0] / 2, 0, -band[2] / 2])
+        .add(runtime.Manifold.cube([...end]).translate([-band[0] / 2, 0, -end[2] / 2]))
+        .add(runtime.Manifold.cube([...end]).translate([band[0] / 2 - end[0], 0, -end[2] / 2]));
+      const flat = wrapMeshAroundCylinder(meshOf(body), { diameter: 0, fullCircle: true });
+      const thick = wrapMeshAroundCylinder(meshOf(body), { diameter: 0, fullCircle: true }, solidWrapBender(runtime));
+      if ("error" in thick || "error" in flat) throw new Error("not wrapped");
+      expect(thick.positions.length).toBeLessThan(flat.positions.length / 10);
+      expect(shells(thick.positions)).toBe(1);
+      expect(genus(thick.positions)).toBe(1);
+      expect(openEdges(thick.positions)).toBe(0);
+    }
     // Ends of different shapes: an L whose foot lies at one end only.
     const l = runtime.Manifold.cube([80, 2, 10]).translate([-40, 0, -5]).add(runtime.Manifold.cube([10, 2, 10]).translate([-40, 0, 5]));
     const ring = wrapMeshAroundCylinder(meshOf(l), { diameter: 0, fullCircle: true }, solidWrapBender(runtime));
