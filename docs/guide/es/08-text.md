@@ -72,7 +72,7 @@ Por tanto:
 - **Las exportaciones solo contienen geometría.** STL, 3MF, OBJ, STEP y SVG contienen cuerpos y contornos, no la fuente.
 - **Las versiones antiguas de layerling** todavía no admiten fuentes propias y dibujan esos textos en Multilanguage.
 
-**Licencias:** Las fuentes están protegidas por derechos de autor, y su licencia dice qué puedes hacer con ellas. Los contornos de letras incrustados son lo mismo que los archivos PDF se llevan de una fuente, y la mayoría de las licencias lo permiten. Sin embargo, algunas fuentes comerciales prohíben distribuir incluso letras sueltas. Antes de compartir o publicar un diseño con una fuente propia, comprueba la licencia de la fuente. Las fuentes libres, como las de Google Fonts (casi siempre con la SIL Open Font License), se pueden compartir sin problema. Para una pieza impresa o un STL exportado da igual: ya no contienen ninguna fuente, solo geometría.
+**Licencias:** Las fuentes están protegidas por derechos de autor, y su licencia dice qué puedes hacer con ellas. Los contornos de letras incrustados son lo mismo que los archivos PDF se llevan de una fuente, y la mayoría de las licencias lo permiten. Un diseño siempre lleva consigo de la A a la Z y de la a a la z, mientras que un PDF suele conservar solo las letras usadas. Sin embargo, algunas fuentes comerciales prohíben distribuir incluso letras sueltas. Antes de compartir o publicar un diseño con una fuente propia, comprueba la licencia de la fuente. Las fuentes libres, como las de Google Fonts (casi siempre con la SIL Open Font License), se pueden compartir sin problema. Para una pieza impresa o un STL exportado da igual: ya no contienen ninguna fuente, solo geometría.
 
 ## En relieve o grabado
 

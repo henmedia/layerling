@@ -72,7 +72,7 @@ Deci:
 - **Exporturile conțin doar geometrie.** STL, 3MF, OBJ, STEP și SVG conțin corpuri și contururi, nu un font.
 - **Versiunile mai vechi de layerling** nu cunosc încă fonturile proprii și desenează astfel de texte în Multilanguage.
 
-**Licențe:** Fonturile sunt protejate prin drepturi de autor, iar licența lor spune ce ai voie să faci cu ele. Contururile literelor încorporate sunt ceea ce preiau fișierele PDF dintr-un font, iar majoritatea licențelor permit asta. Unele fonturi comerciale interzic însă transmiterea chiar și a unor litere singure. Înainte să transmiți sau să publici un proiect cu un font propriu, verifică licența fontului. Fonturile gratuite, cum sunt cele de la Google Fonts (în mare parte sub SIL Open Font License), pot fi transmise fără griji. Pentru o piesă printată sau un STL exportat nu contează: ele nu mai conțin niciun font, doar geometrie.
+**Licențe:** Fonturile sunt protejate prin drepturi de autor, iar licența lor spune ce ai voie să faci cu ele. Contururile literelor încorporate sunt ceea ce preiau fișierele PDF dintr-un font, iar majoritatea licențelor permit asta. Un proiect poartă mereu A–Z și a–z, în timp ce un PDF păstrează de obicei doar literele folosite. Unele fonturi comerciale interzic însă transmiterea chiar și a unor litere singure. Înainte să transmiți sau să publici un proiect cu un font propriu, verifică licența fontului. Fonturile gratuite, cum sunt cele de la Google Fonts (în mare parte sub SIL Open Font License), pot fi transmise fără griji. Pentru o piesă printată sau un STL exportat nu contează: ele nu mai conțin niciun font, doar geometrie.
 
 ## În relief sau gravat
 

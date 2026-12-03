@@ -72,7 +72,7 @@ Tästä seuraa:
 - **Vientitiedostot sisältävät vain geometriaa.** STL, 3MF, OBJ, STEP ja SVG sisältävät kappaleita ja ääriviivoja, eivät fonttia.
 - **Vanhemmat layerling-versiot** eivät vielä tunne omia fontteja ja piirtävät tällaiset tekstit Multilanguage-fontilla.
 
-**Lisenssit:** Fontit ovat tekijänoikeudella suojattuja, ja niiden lisenssi kertoo, mitä niillä saa tehdä. Upotetut kirjainten ääriviivat ovat sama asia kuin mitä PDF-tiedostot ottavat mukaansa fontista, ja useimmat lisenssit sallivat sen. Jotkin kaupalliset fontit kuitenkin kieltävät jopa yksittäisten kirjainten välittämisen eteenpäin. Ennen kuin jaat tai julkaiset omaa fonttia käyttävän suunnitelman, tarkista fontin lisenssi. Ilmaisia fontteja, kuten Google Fontsin fontteja (yleensä SIL Open Font License -lisenssillä), voi jakaa huoletta. Tulostetun osan tai viedyn STL-tiedoston kohdalla sillä ei ole väliä: niissä ei enää ole fonttia, ainoastaan geometriaa.
+**Lisenssit:** Fontit ovat tekijänoikeudella suojattuja, ja niiden lisenssi kertoo, mitä niillä saa tehdä. Upotetut kirjainten ääriviivat ovat sama asia kuin mitä PDF-tiedostot ottavat mukaansa fontista, ja useimmat lisenssit sallivat sen. Suunnitelma kantaa aina mukanaan A–Z ja a–z, kun taas PDF säilyttää yleensä vain käytetyt kirjaimet. Jotkin kaupalliset fontit kuitenkin kieltävät jopa yksittäisten kirjainten välittämisen eteenpäin. Ennen kuin jaat tai julkaiset omaa fonttia käyttävän suunnitelman, tarkista fontin lisenssi. Ilmaisia fontteja, kuten Google Fontsin fontteja (yleensä SIL Open Font License -lisenssillä), voi jakaa huoletta. Tulostetun osan tai viedyn STL-tiedoston kohdalla sillä ei ole väliä: niissä ei enää ole fonttia, ainoastaan geometriaa.
 
 ## Kohotettu tai kaiverrettu
 

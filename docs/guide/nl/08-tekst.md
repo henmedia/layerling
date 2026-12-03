@@ -69,7 +69,7 @@ Dus:
 - **Exports bevatten alleen geometrie.** STL, 3MF, OBJ, STEP en SVG bevatten lichamen en contouren, geen lettertype.
 - **Oudere layerling-versies** kennen eigen lettertypen nog niet en tekenen zulke teksten in Multilanguage.
 
-**Licenties:** Lettertypen zijn auteursrechtelijk beschermd, en hun licentie bepaalt wat je ermee mag. De ingesloten lettercontouren zijn wat PDF-bestanden van een lettertype meenemen, en de meeste licenties staan dat toe. Sommige commerciële lettertypen verbieden echter zelfs het doorgeven van losse letters. Controleer de licentie van het lettertype voordat je een ontwerp met een eigen lettertype doorgeeft of publiceert. Gratis lettertypen zoals die van Google Fonts (meestal onder de SIL Open Font License) kun je zonder zorgen doorgeven. Voor een geprint onderdeel of een geëxporteerde STL maakt het niet uit: die bevatten geen lettertype meer, alleen geometrie.
+**Licenties:** Lettertypen zijn auteursrechtelijk beschermd, en hun licentie bepaalt wat je ermee mag. De ingesloten lettercontouren zijn wat PDF-bestanden van een lettertype meenemen, en de meeste licenties staan dat toe. Een ontwerp neemt altijd A tot Z en a tot z mee, terwijl een pdf meestal alleen de gebruikte letters bewaart. Sommige commerciële lettertypen verbieden echter zelfs het doorgeven van losse letters. Controleer de licentie van het lettertype voordat je een ontwerp met een eigen lettertype doorgeeft of publiceert. Gratis lettertypen zoals die van Google Fonts (meestal onder de SIL Open Font License) kun je zonder zorgen doorgeven. Voor een geprint onderdeel of een geëxporteerde STL maakt het niet uit: die bevatten geen lettertype meer, alleen geometrie.
 
 ## Verhoogd of gegraveerd
 

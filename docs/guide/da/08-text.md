@@ -72,7 +72,7 @@ Så:
 - **Eksporter holder kun geometri.** STL, 3MF, OBJ, STEP og SVG indeholder former og omrids, ingen font.
 - **Ældre layerling-versioner** kender ikke egne fonte endnu og tegner sådanne tekster i Multilanguage.
 
-**Licenser:** Fonte er beskyttet af ophavsret, og deres licens siger hvad du må gøre med dem. De indlejrede bogstavomrids er hvad PDF-filer tager med fra en font, og de fleste licenser tillader det. Nogle kommercielle fonte forbyder dog at give selv enkelte bogstaver videre. Før du giver et design med en font du selv har videre, tjek fontens licens. Gratis fonte som dem fra Google Fonts (for det meste under SIL Open Font License) kan gives videre uden problemer. For en printet del eller en eksporteret STL er det ligegyldigt: de indeholder ingen font længere, kun geometri.
+**Licenser:** Fonte er beskyttet af ophavsret, og deres licens siger hvad du må gøre med dem. De indlejrede bogstavomrids er hvad PDF-filer tager med fra en font, og de fleste licenser tillader det. Et design har altid A til Z og a til z med, mens en PDF som regel kun beholder de brugte bogstaver. Nogle kommercielle fonte forbyder dog at give selv enkelte bogstaver videre. Før du giver et design med en font du selv har videre, tjek fontens licens. Gratis fonte som dem fra Google Fonts (for det meste under SIL Open Font License) kan gives videre uden problemer. For en printet del eller en eksporteret STL er det ligegyldigt: de indeholder ingen font længere, kun geometri.
 
 ## Ophøjet eller graveret
 

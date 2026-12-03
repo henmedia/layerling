@@ -72,7 +72,7 @@ Derfor:
 - **Eksporter inneholder bare geometri.** STL, 3MF, OBJ, STEP og SVG inneholder legemer og omriss, ingen skrifttype.
 - **Eldre layerling-versjoner** kjenner ikke til egne skrifttyper ennå og tegner slike tekster i Multilanguage.
 
-**Lisenser:** Skrifttyper er beskyttet av opphavsrett, og lisensen deres sier hva du har lov til å gjøre med dem. De innebygde bokstavomrissene er det samme som PDF-filer tar med fra en skrifttype, og de fleste lisenser tillater det. Enkelte kommersielle skrifttyper forbyr likevel å gi videre selv enkeltbokstaver. Før du sender videre eller publiserer et design med en egen skrifttype, bør du sjekke lisensen til skrifttypen. Gratis skrifttyper som de fra Google Fonts (som regel under SIL Open Font License) kan deles videre uten bekymring. For en utskrevet del eller en eksportert STL spiller det ingen rolle: de inneholder ikke noen skrifttype lenger, bare geometri.
+**Lisenser:** Skrifttyper er beskyttet av opphavsrett, og lisensen deres sier hva du har lov til å gjøre med dem. De innebygde bokstavomrissene er det samme som PDF-filer tar med fra en skrifttype, og de fleste lisenser tillater det. Et design tar alltid med A til Z og a til z, mens en PDF som regel bare beholder bokstavene som er brukt. Enkelte kommersielle skrifttyper forbyr likevel å gi videre selv enkeltbokstaver. Før du sender videre eller publiserer et design med en egen skrifttype, bør du sjekke lisensen til skrifttypen. Gratis skrifttyper som de fra Google Fonts (som regel under SIL Open Font License) kan deles videre uten bekymring. For en utskrevet del eller en eksportert STL spiller det ingen rolle: de inneholder ikke noen skrifttype lenger, bare geometri.
 
 ## Opphøyd eller gravert
 

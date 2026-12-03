@@ -72,7 +72,7 @@ Alltså:
 - **Exporter innehåller bara geometri.** STL, 3MF, OBJ, STEP och SVG rymmer kroppar och konturer, inga typsnitt.
 - **Äldre versioner av layerling** känner ännu inte till egna typsnitt och ritar sådana texter med Multilanguage.
 
-**Licenser:** Typsnitt är skyddade av upphovsrätt, och deras licens avgör vad du får göra med dem. De inbäddade bokstavskonturerna motsvarar det som PDF-filer tar med sig från ett typsnitt, vilket de flesta licenser tillåter. Vissa kommersiella typsnitt förbjuder dock att ens enstaka bokstäver skickas vidare. Kontrollera typsnittets licens innan du delar eller publicerar en design med eget typsnitt. Fria typsnitt som de från Google Fonts (oftast under SIL Open Font License) kan delas vidare utan bekymmer. För en utskriven del eller exporterad STL spelar det ingen roll: de innehåller inget typsnitt längre, bara geometri.
+**Licenser:** Typsnitt är skyddade av upphovsrätt, och deras licens avgör vad du får göra med dem. De inbäddade bokstavskonturerna motsvarar det som PDF-filer tar med sig från ett typsnitt, vilket de flesta licenser tillåter. En design tar alltid med A till Z och a till z, medan en PDF oftast bara behåller de använda bokstäverna. Vissa kommersiella typsnitt förbjuder dock att ens enstaka bokstäver skickas vidare. Kontrollera typsnittets licens innan du delar eller publicerar en design med eget typsnitt. Fria typsnitt som de från Google Fonts (oftast under SIL Open Font License) kan delas vidare utan bekymmer. För en utskriven del eller exporterad STL spelar det ingen roll: de innehåller inget typsnitt längre, bara geometri.
 
 ## Upphöjd eller graverad
 

@@ -72,7 +72,7 @@ Portanto:
 - **As exportações contêm só geometria.** STL, 3MF, OBJ, STEP e SVG trazem corpos e contornos, nenhuma fonte.
 - **Versões mais antigas do layerling** ainda não conhecem fontes próprias e desenham esses textos em Multilanguage.
 
-**Licenças:** As fontes são protegidas por direitos autorais, e a licença delas diz o que você pode fazer com elas. Os contornos de letras incorporados são a mesma coisa que arquivos PDF levam de uma fonte, e a maioria das licenças permite isso. Algumas fontes comerciais, porém, proíbem repassar até mesmo letras isoladas. Antes de repassar ou publicar um projeto com uma fonte sua, confira a licença dela. Fontes gratuitas como as do Google Fonts (em geral sob a licença SIL Open Font License) podem ser compartilhadas sem preocupação. Para uma peça impressa ou um STL exportado, isso não importa: ali não há mais nenhuma fonte, só geometria.
+**Licenças:** As fontes são protegidas por direitos autorais, e a licença delas diz o que você pode fazer com elas. Os contornos de letras incorporados são a mesma coisa que arquivos PDF levam de uma fonte, e a maioria das licenças permite isso. Um projeto sempre leva de A a Z e de a a z, enquanto um PDF costuma guardar apenas as letras usadas. Algumas fontes comerciais, porém, proíbem repassar até mesmo letras isoladas. Antes de repassar ou publicar um projeto com uma fonte sua, confira a licença dela. Fontes gratuitas como as do Google Fonts (em geral sob a licença SIL Open Font License) podem ser compartilhadas sem preocupação. Para uma peça impressa ou um STL exportado, isso não importa: ali não há mais nenhuma fonte, só geometria.
 
 ## Em relevo ou gravado
 
