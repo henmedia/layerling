@@ -104,7 +104,7 @@ När toppen är den enda öppna sidan lägger {{ui:shell.shelf}} en kant hela v�
 
 En låda som i stället är öppen framtill får också kanterna, som en bokhylla eller ett dockhus: med en sida som enda öppna sida, eller två motstående sidor, och med toppen stängd. Kanterna löper då längs de väggar som är kvar och slutar i liv med den öppna sidan, och skivorna skjuts in vågrätt därifrån. Därför behåller varje kant hela bredden, och {{ui:shell.shelfCount}} går upp till 20. Varje kant måste ligga minst 1 mm under toppens insida.
 
-**{{ui:shell.openWall}}:** {{ui:shell.openWallHint}} {{ui:shell.openWallOnHint}} {{ui:shell.openWallFloorHint}}
+**{{ui:shell.openWall}}:** {{ui:shell.openWallHint}} {{ui:shell.openWallOnHint}} {{ui:shell.openWallFloorHint}} {{ui:shell.openWallExcludesHint}}
 
 ![Resultatet: ett skal med 3 mm vägg, öppet upptill.](shot:hollow-result)
 

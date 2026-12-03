@@ -104,7 +104,7 @@ summary: שיפוע ועיגול פינה בקצוות שנבחרו, ודפנו�
 
 קופסה פתוחה בחזית מקבלת גם היא את הזיזים, כמו ארון ספרים או בית בובות: כשצד אחד הוא הצד הפתוח היחיד, או שני צדדים הפונים זה לזה, והחלק העליון סגור. הזיזים רצים אז לאורך הדפנות שנותרו ומסתיימים בגובה אחד עם הצד הפתוח, והלוחות מחליקים פנימה ישר משם. לכן כל זיז שומר על הרוחב המלא, ו-{{ui:shell.shelfCount}} מגיע עד 20. כל זיז חייב להיות לפחות 1 מ״מ מתחת לפנים של החלק העליון.
 
-**{{ui:shell.openWall}}:** {{ui:shell.openWallHint}} {{ui:shell.openWallOnHint}} {{ui:shell.openWallFloorHint}}
+**{{ui:shell.openWall}}:** {{ui:shell.openWallHint}} {{ui:shell.openWallOnHint}} {{ui:shell.openWallFloorHint}} {{ui:shell.openWallExcludesHint}}
 
 ![התוצאה: מעטפת עם דופן של 3 מ״מ, פתוחה למעלה.](shot:hollow-result)
 

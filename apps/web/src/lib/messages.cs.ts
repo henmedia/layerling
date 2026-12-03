@@ -1638,6 +1638,7 @@ export const MESSAGES_CS: Record<MessageKey, string> = {
   "shell.openWallHint": "Buňky skrz celou stěnu, jako u prolamované vázy, na libovolném tělese: lucerna, stínidlo, vajíčko se scénou uvnitř.",
   "shell.openWallOnHint": "Buňky se rozloží po vnější straně tělesa a prořežou stěnu; otevřená strana si ponechá plný okraj. Těleso se stane sítí a Zpět vrátí uzavřené.",
   "shell.openWallFloorHint": "Spodek, na kterém těleso stojí, zůstane zavřený, aby se první vrstva vytiskla celá.",
+  "shell.openWallExcludesHint": "Buňky nejdou kombinovat se stohovací patkou ani s volnou vložkou: zapnutí buněk tyto volby vypne a naopak.",
   "shell.openWallTooMany": "To by bylo {count} buněk, víc než {limit}. Zvětšete buňky.",
   "shell.openWallFailed": "Buňky se touto stěnou nepodařilo prořezat. Zkuste větší buňky nebo užší můstek.",
   "shell.shelfCountHint": "Každá vyšší římsa je o {step} užší než ta pod ní. Deska přiříznutá na nižší římsu tak projde shora kolem vyšších, třeba pro patra budovy.",

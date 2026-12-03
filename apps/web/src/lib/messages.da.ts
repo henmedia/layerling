@@ -2215,6 +2215,7 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "shell.openWallHint": "Celler gennem hele væggen, som på en gennembrudt vase, på ethvert legeme: en lygte, en lampeskærm, et æg med en scene indeni.",
   "shell.openWallOnHint": "Cellerne lægges hen over legemets yderside og skæres gennem væggen; en åben side beholder en massiv kant. Legemet bliver et mesh, og Fortryd giver det lukkede tilbage.",
   "shell.openWallFloorHint": "Undersiden, som legemet står på, forbliver lukket, så det første lag printes helt.",
+  "shell.openWallExcludesHint": "Cellerne kan ikke kombineres med stablefod eller løs indsats: slår du dem til, slås de fra, og omvendt.",
   "shell.openWallTooMany": "Det ville give {count} celler, flere end {limit}. Gør cellerne større.",
   "shell.openWallFailed": "Cellerne kunne ikke skæres gennem denne væg. Prøv større celler eller en smallere bro.",
   "shell.shelfCountHint": "Hver kant længere oppe er {step} smallere end den nedenunder. Så kan en plade, der er skåret til en lavere kant, komme ned forbi de øverste fra toppen, fx til etagerne i en bygning.",

@@ -1521,6 +1521,7 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "shell.openWallHint": "Celle che attraversano tutta la parete, come in un vaso traforato, su qualsiasi corpo: una lanterna, un paralume, un uovo con una scena dentro.",
   "shell.openWallOnHint": "Le celle vengono disposte sull'esterno del corpo e attraversano la parete; un lato aperto mantiene un bordo pieno. Il corpo diventa una mesh, e Annulla restituisce quello chiuso.",
   "shell.openWallFloorHint": "La base su cui poggia il corpo resta chiusa, così il primo strato si stampa intero.",
+  "shell.openWallExcludesHint": "Le celle non si combinano con un piede impilabile né con un inserto libero: attivarle disattiva quelli, e viceversa.",
   "shell.openWallTooMany": "Sarebbero {count} celle, più di {limit}. Ingrandisci le celle.",
   "shell.openWallFailed": "Non è stato possibile tagliare le celle attraverso questa parete. Prova celle più grandi o un ponte più stretto.",
   "shell.shelfCountHint": "Ogni bordo più in alto è più stretto di {step} rispetto a quello sotto. Così una lastra tagliata per poggiare su un bordo inferiore passa dall'alto accanto a quelli superiori, per esempio per i piani di un edificio.",

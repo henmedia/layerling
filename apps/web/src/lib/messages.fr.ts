@@ -1442,6 +1442,7 @@ export const MESSAGES_FR: Partial<Record<MessageKey, string>> = {
   "shell.openWallHint": "Des cellules à travers toute la paroi, comme sur un vase ajouré, sur n'importe quel corps : une lanterne, un abat-jour, un œuf avec une scène à l'intérieur.",
   "shell.openWallOnHint": "Les cellules sont posées sur l'extérieur du corps et traversent la paroi ; un côté ouvert garde un bord plein. Le corps devient un maillage, et Annuler rend le corps fermé.",
   "shell.openWallFloorHint": "Le dessous sur lequel le corps repose reste fermé, pour une première couche entière.",
+  "shell.openWallExcludesHint": "Les cellules ne se combinent ni avec un pied empilable ni avec un insert amovible : les activer désactive ceux-ci, et inversement.",
   "shell.openWallTooMany": "Cela ferait {count} cellules, plus que {limit}. Agrandissez les cellules.",
   "shell.openWallFailed": "Les cellules n'ont pas pu traverser cette paroi. Essayez des cellules plus grandes ou une bande plus étroite.",
   "shell.shelfCountHint": "Chaque rebord plus haut est plus étroit de {step} que celui du dessous. Une plaque découpée pour reposer sur un rebord inférieur passe ainsi par le haut devant les rebords supérieurs, par exemple pour les étages d'un bâtiment.",

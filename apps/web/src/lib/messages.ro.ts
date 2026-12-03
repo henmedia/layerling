@@ -1440,6 +1440,7 @@ export const MESSAGES_RO: Partial<Record<MessageKey, string>> = {
   "shell.openWallHint": "Celule prin tot peretele, ca la o vază ajurată, pe orice corp: un felinar, un abajur, un ou cu o scenă înăuntru.",
   "shell.openWallOnHint": "Celulele sunt așezate pe exteriorul corpului și tăiate prin perete; o latură deschisă păstrează o margine plină. Corpul devine o plasă, iar Anulează îl readuce pe cel închis.",
   "shell.openWallFloorHint": "Partea de jos pe care stă corpul rămâne închisă, ca primul strat să se imprime întreg.",
+  "shell.openWallExcludesHint": "Celulele nu se pot combina cu un picior de stivuire sau cu un insert liber: pornirea lor le oprește pe acestea, și invers.",
   "shell.openWallTooMany": "Ar fi {count} celule, mai multe decât {limit}. Măriți celulele.",
   "shell.openWallFailed": "Celulele nu au putut fi tăiate prin acest perete. Încercați celule mai mari sau o nervură mai îngustă.",
   "shell.shelfCountHint": "Fiecare prag de deasupra este cu {step} mai îngust decât cel de dedesubt. Astfel, o placă tăiată să stea pe un prag mai jos intră în continuare pe lângă cele de deasupra, de sus, de exemplu pentru etajele unei clădiri.",

@@ -2453,6 +2453,7 @@ export const MESSAGES_PT_BR: Partial<Record<MessageKey, string>> = {
   "shell.openWallHint": "Células que atravessam toda a parede, como num vaso vazado, em qualquer corpo: uma lanterna, uma cúpula de luminária, um ovo com uma cena dentro.",
   "shell.openWallOnHint": "As células são distribuídas pelo lado de fora do corpo e atravessam a parede; um lado aberto mantém uma borda maciça. O corpo vira uma malha, e Desfazer devolve o corpo fechado.",
   "shell.openWallFloorHint": "A base em que o corpo se apoia fica fechada, para que a primeira camada saia inteira.",
+  "shell.openWallExcludesHint": "As células não podem ser combinadas com um pé empilhável nem com um inserto solto: ligá-las desliga esses, e vice-versa.",
   "shell.openWallTooMany": "Seriam {count} células, mais que {limit}. Aumente as células.",
   "shell.openWallFailed": "Não foi possível cortar as células através desta parede. Tente células maiores ou uma ponte mais estreita.",
   "shell.shelfCountHint": "Cada apoio mais alto é {step} mais estreito que o de baixo. Assim uma placa cortada para um apoio inferior passa por cima, ao lado dos superiores, por exemplo para os andares de um prédio.",

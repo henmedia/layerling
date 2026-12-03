@@ -104,7 +104,7 @@ Lorsque le dessus est le seul côté ouvert, {{ui:shell.shelf}} pose un rebord s
 
 Une boîte ouverte à l'avant à la place reçoit aussi les rebords, comme une bibliothèque ou une maison de poupée : avec un côté pour seul côté ouvert, ou deux côtés opposés, et le dessus fermé. Les rebords longent alors les parois restantes et s'arrêtent au ras du côté ouvert, et les plaques se glissent à plat par là. Chaque rebord garde donc toute sa largeur, et {{ui:shell.shelfCount}} va jusqu'à 20. Chaque rebord doit se trouver au moins 1 mm sous l'intérieur du dessus.
 
-**{{ui:shell.openWall}}:** {{ui:shell.openWallHint}} {{ui:shell.openWallOnHint}} {{ui:shell.openWallFloorHint}}
+**{{ui:shell.openWall}}:** {{ui:shell.openWallHint}} {{ui:shell.openWallOnHint}} {{ui:shell.openWallFloorHint}} {{ui:shell.openWallExcludesHint}}
 
 ![Le résultat : une coque avec une paroi de 3 mm, ouverte en haut.](shot:hollow-result)
 

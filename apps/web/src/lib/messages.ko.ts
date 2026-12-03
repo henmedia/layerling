@@ -1440,6 +1440,7 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "shell.openWallHint": "뚫린 꽃병처럼 벽을 관통하는 셀을 어떤 바디에나 만듭니다. 랜턴, 램프 갓, 안에 작은 장면이 들어 있는 달걀 등에 쓸 수 있습니다.",
   "shell.openWallOnHint": "셀은 바디의 바깥면에 배치되어 벽을 관통해 잘립니다. 열린 면에는 막힌 테두리가 남습니다. 바디는 메시가 되며, 실행 취소하면 막힌 바디로 돌아갑니다.",
   "shell.openWallFloorHint": "바디가 놓이는 바닥면은 막힌 채로 남아 첫 레이어가 온전히 출력됩니다.",
+  "shell.openWallExcludesHint": "셀은 적층용 발이나 분리형 인서트와 함께 쓸 수 없습니다. 셀을 켜면 그 둘이 꺼지고, 반대도 마찬가지입니다.",
   "shell.openWallTooMany": "셀이 {count}개가 되어 {limit}개를 넘습니다. 셀을 더 크게 설정하세요.",
   "shell.openWallFailed": "이 벽에는 셀을 뚫을 수 없었습니다. 셀을 더 크게 하거나 살을 더 얇게 해 보세요.",
   "shell.shelfCountHint": "위쪽 받침 턱은 아래쪽보다 {step}씩 더 좁습니다. 따라서 건물 층판처럼 위쪽에서 판재를 내려 넣어 아래쪽 받침 턱에 걸리게 할 수 있습니다.",

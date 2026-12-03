@@ -104,7 +104,7 @@ Ko je zgornja stran edina odprta stran, {{ui:shell.shelf}} naredi rob po vsej no
 
 Robove dobi tudi škatla, ki je namesto tega odprta spredaj, kot knjižna polica ali hišica za punčke: z eno stranico kot edino odprto stranjo ali z dvema nasprotnima stranicama in z zaprtim vrhom. Robovi takrat tečejo vzdolž preostalih sten in se končajo poravnano z odprto stranjo, plošče pa se od tam vstavijo vodoravno. Zato vsak rob ohrani polno širino, {{ui:shell.shelfCount}} pa gre do 20. Vsak rob mora ležati vsaj 1 mm pod notranjo stranjo vrha.
 
-**{{ui:shell.openWall}}:** {{ui:shell.openWallHint}} {{ui:shell.openWallOnHint}} {{ui:shell.openWallFloorHint}}
+**{{ui:shell.openWall}}:** {{ui:shell.openWallHint}} {{ui:shell.openWallOnHint}} {{ui:shell.openWallFloorHint}} {{ui:shell.openWallExcludesHint}}
 
 ![Rezultat: lupina s steno 3 mm, zgoraj odprta.](shot:hollow-result)
 

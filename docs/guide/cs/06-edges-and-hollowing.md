@@ -103,7 +103,7 @@ Je-li horní strana jedinou otevřenou stranou, {{ui:shell.shelf}} vytvoří po 
 
 Římsy dostane i krabička, která je místo toho otevřená vpředu, jako knihovna nebo domeček pro panenky: s jednou boční stranou jako jedinou otevřenou stranou, nebo se dvěma protilehlými, a s uzavřeným vrškem. Římsy pak vedou podél zbylých stěn a končí v rovině s otevřenou stranou a desky se odtud zasouvají vodorovně. Každá římsa si proto ponechá plnou šířku a {{ui:shell.shelfCount}} jde až do 20. Každá římsa musí ležet aspoň 1 mm pod vnitřní stranou vršku.
 
-**{{ui:shell.openWall}}:** {{ui:shell.openWallHint}} {{ui:shell.openWallOnHint}} {{ui:shell.openWallFloorHint}}
+**{{ui:shell.openWall}}:** {{ui:shell.openWallHint}} {{ui:shell.openWallOnHint}} {{ui:shell.openWallFloorHint}} {{ui:shell.openWallExcludesHint}}
 
 ![Výsledný kryt se stěnou 3 mm a otevřenou horní stranou.](shot:hollow-result)
 

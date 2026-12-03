@@ -1440,6 +1440,7 @@ export const MESSAGES_NB: Partial<Record<MessageKey, string>> = {
   "shell.openWallHint": "Celler helt gjennom veggen, som på en åpen vase, på et hvilket som helst legeme: en lykt, en lampeskjerm, et egg med en scene inni.",
   "shell.openWallOnHint": "Cellene legges over utsiden av legemet og skjæres gjennom veggen; en åpen side beholder en hel kant. Legemet blir et nett, og Angre gir tilbake det lukkede.",
   "shell.openWallFloorHint": "Undersiden legemet står på forblir lukket, så det første laget skrives ut helt.",
+  "shell.openWallExcludesHint": "Cellene kan ikke kombineres med stablefot eller løst innsatsrom: slår du dem på, slås disse av, og omvendt.",
   "shell.openWallTooMany": "Det ville blitt {count} celler, flere enn {limit}. Gjør cellene større.",
   "shell.openWallFailed": "Cellene kunne ikke skjæres gjennom denne veggen. Prøv større celler eller et smalere steg.",
   "shell.shelfCountHint": "Hver hyllekant over er {step} smalere enn den under. Dermed kan en plate som er tilpasset en lavere hyllekant fortsatt gli inn forbi dem over ovenfra, for eksempel til etasjene i en bygning.",

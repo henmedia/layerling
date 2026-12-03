@@ -104,7 +104,7 @@ Ist oben die einzige offene Seite, legt {{ui:shell.shelf}} rundum an der Innense
 
 Auch eine Box, die stattdessen vorn offen ist, bekommt die Auflagen, wie ein Bücherregal oder ein Puppenhaus: mit einer Seite als einziger offener Seite oder mit zwei gegenüberliegenden Seiten, oben geschlossen. Die Auflagen laufen dann an den übrigen Wänden entlang und enden bündig mit der offenen Seite, und die Platten werden von dort waagerecht eingeschoben. Deshalb behält jede Auflage die volle Breite, und {{ui:shell.shelfCount}} geht bis 20. Jede Auflage muss mindestens 1 mm unter der Innenseite der Decke liegen.
 
-**{{ui:shell.openWall}}:** {{ui:shell.openWallHint}} {{ui:shell.openWallOnHint}} {{ui:shell.openWallFloorHint}}
+**{{ui:shell.openWall}}:** {{ui:shell.openWallHint}} {{ui:shell.openWallOnHint}} {{ui:shell.openWallFloorHint}} {{ui:shell.openWallExcludesHint}}
 
 ![Das Ergebnis: eine Schale mit 3 mm Wand, oben offen.](shot:hollow-result)
 

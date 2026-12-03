@@ -1451,6 +1451,7 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "shell.openWallHint": "Zellen durch die ganze Wand, wie bei der durchbrochenen Vase, an jedem Körper: ein Windlicht, ein Lampenschirm, ein Ei mit einer Szene darin.",
   "shell.openWallOnHint": "Die Zellen werden über die Außenseite des Körpers gelegt und durch die Wand geschnitten; eine offene Seite behält einen festen Rand. Der Körper wird zum Netz, Rückgängig bringt den geschlossenen zurück.",
   "shell.openWallFloorHint": "Die Unterseite, auf der der Körper steht, bleibt geschlossen, damit die erste Schicht ganz gedruckt wird.",
+  "shell.openWallExcludesHint": "Die Zellen lassen sich nicht mit Stapelfuß oder losem Einsatz kombinieren: Wer sie einschaltet, schaltet diese aus, und umgekehrt.",
   "shell.openWallTooMany": "Das wären {count} Zellen, mehr als {limit}. Die Zellen größer stellen.",
   "shell.openWallFailed": "Die Zellen ließen sich nicht durch diese Wand schneiden. Größere Zellen oder einen schmaleren Steg versuchen.",
   "shell.shelfCountHint": "Jede Auflage darüber ist {step} schmaler als die darunter. So passt eine Platte für eine untere Auflage von oben an den höheren vorbei, etwa für die Stockwerke eines Gebäudes.",

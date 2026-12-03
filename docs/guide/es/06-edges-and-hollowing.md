@@ -104,7 +104,7 @@ Con la parte superior como único lado abierto, {{ui:shell.shelf}} coloca un sal
 
 Una caja abierta por delante en su lugar también admite los salientes, como una estantería o una casa de muñecas: con un lado como único lado abierto, o dos lados opuestos, y la parte superior cerrada. Los salientes recorren entonces las paredes que quedan y terminan a ras del lado abierto, y las placas entran en horizontal por ahí. Así cada saliente conserva todo su ancho, y {{ui:shell.shelfCount}} llega hasta 20. Cada saliente debe quedar al menos 1 mm por debajo del interior de la parte superior.
 
-**{{ui:shell.openWall}}:** {{ui:shell.openWallHint}} {{ui:shell.openWallOnHint}} {{ui:shell.openWallFloorHint}}
+**{{ui:shell.openWall}}:** {{ui:shell.openWallHint}} {{ui:shell.openWallOnHint}} {{ui:shell.openWallFloorHint}} {{ui:shell.openWallExcludesHint}}
 
 ![El resultado: un cuerpo hueco con una pared de 3 mm, abierto por arriba.](shot:hollow-result)
 

@@ -104,7 +104,7 @@ summary: الشطف والتنعيم على حواف مختارة، وجدران
 
 الصندوق المفتوح من الأمام بدلًا من ذلك يأخذ الحواف أيضًا، مثل خزانة كتب أو بيت دمى: بجانب واحد كجانب مفتوح وحيد، أو بجانبين متقابلين، مع إغلاق الأعلى. تمتد الحواف عندئذ على الجدران الباقية وتنتهي بمحاذاة الجانب المفتوح، وتُدخَل الألواح أفقيًا من هناك. لذلك تحتفظ كل حافة بعرضها الكامل، ويصل {{ui:shell.shelfCount}} إلى 20. يجب أن تقع كل حافة على مسافة 1 مم على الأقل تحت الجانب الداخلي للأعلى.
 
-**{{ui:shell.openWall}}:** {{ui:shell.openWallHint}} {{ui:shell.openWallOnHint}} {{ui:shell.openWallFloorHint}}
+**{{ui:shell.openWall}}:** {{ui:shell.openWallHint}} {{ui:shell.openWallOnHint}} {{ui:shell.openWallFloorHint}} {{ui:shell.openWallExcludesHint}}
 
 ![النتيجة: قشرة بجدار 3 مم، مفتوحة في الأعلى.](shot:hollow-result)
 

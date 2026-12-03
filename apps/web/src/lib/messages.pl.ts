@@ -1407,6 +1407,7 @@ export const MESSAGES_PL: Partial<Record<MessageKey, string>> = {
   "shell.openWallHint": "Komórki przez całą ściankę, jak w ażurowym wazonie, na dowolnej bryle: lampion, abażur, jajko ze scenką w środku.",
   "shell.openWallOnHint": "Komórki są rozłożone na zewnętrznej stronie bryły i przecinają ściankę; otwarta strona zachowuje pełny brzeg. Bryła staje się siatką, a Cofnij przywraca zamkniętą.",
   "shell.openWallFloorHint": "Spód, na którym stoi bryła, pozostaje zamknięty, więc pierwsza warstwa drukuje się w całości.",
+  "shell.openWallExcludesHint": "Komórek nie można łączyć ze stopką do układania w stos ani z luźną wkładką: włączenie komórek wyłącza je i odwrotnie.",
   "shell.openWallTooMany": "To byłoby {count} komórek, więcej niż {limit}. Powiększ komórki.",
   "shell.openWallFailed": "Nie udało się przeciąć komórek przez tę ściankę. Spróbuj większych komórek lub węższego mostka.",
   "shell.shelfCountHint": "Każdy wyższy występ jest o {step} węższy od niższego. Płyta docięta na niższy występ przejdzie więc od góry obok wyższych, np. na piętra budynku.",

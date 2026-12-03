@@ -1452,6 +1452,7 @@ export const MESSAGES_EN = {
   "shell.openWallHint": "Cells right through the wall, as on an open vase, on any body: a lantern, a lampshade, an egg with a scene inside.",
   "shell.openWallOnHint": "The cells are laid over the outside of the body and cut through the wall; an open side keeps a solid rim. The body becomes a mesh, and Undo gives back the closed one.",
   "shell.openWallFloorHint": "The bottom the body stands on stays closed, so it prints with a whole first layer.",
+  "shell.openWallExcludesHint": "The cells cannot be combined with a stacking foot or a loose insert: switching them on turns those off, and the other way round.",
   "shell.openWallTooMany": "That would be {count} cells, more than {limit}. Make the cells larger.",
   "shell.openWallFailed": "The cells could not be cut through this wall. Try larger cells or a narrower web.",
   "shell.shelfCountHint": "Each ledge above is {step} narrower than the one below. So a plate cut to rest on a lower ledge still slides in past the ones above, from the top, for the floors of a building, say.",

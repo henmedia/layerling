@@ -934,7 +934,7 @@ export function ShellPanel({
               </div>
             </>
           ) : null}
-          <span className="shell-openings-summary">{openWall ? `${t("shell.openWallOnHint")} ${t("shell.openWallFloorHint")}` : t("shell.openWallHint")}</span>
+          <span className="shell-openings-summary">{openWall ? `${t("shell.openWallOnHint")} ${t("shell.openWallFloorHint")} ${t("shell.openWallExcludesHint")}` : t("shell.openWallHint")}</span>
         </div>
       ) : null}
 

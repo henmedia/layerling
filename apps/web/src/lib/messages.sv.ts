@@ -1523,6 +1523,7 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "shell.openWallHint": "Celler genom hela väggen, som på en genombruten vas, på vilken kropp som helst: en lykta, en lampskärm, ett ägg med en scen inuti.",
   "shell.openWallOnHint": "Cellerna läggs över kroppens utsida och skärs genom väggen; en öppen sida behåller en massiv kant. Kroppen blir ett nät, och Ångra ger tillbaka den slutna.",
   "shell.openWallFloorHint": "Undersidan som kroppen står på förblir stängd, så att det första lagret skrivs ut helt.",
+  "shell.openWallExcludesHint": "Cellerna kan inte kombineras med staplingsfot eller lös insats: slår du på dem stängs dessa av, och tvärtom.",
   "shell.openWallTooMany": "Det skulle bli {count} celler, fler än {limit}. Gör cellerna större.",
   "shell.openWallFailed": "Cellerna kunde inte skäras genom den här väggen. Prova större celler eller en smalare brygga.",
   "shell.shelfCountHint": "Varje högre kant är {step} smalare än den under. Då kommer en skiva som är kapad för en lägre kant ner förbi de övre från toppen, till exempel för våningarna i ett hus.",

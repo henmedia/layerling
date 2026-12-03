@@ -1408,6 +1408,7 @@ export const MESSAGES_ZH_TW: Partial<Record<MessageKey, string>> = {
   "shell.openWallHint": "像鏤空花瓶那樣貫穿整面壁的單元，可用於任何物體：燈籠、燈罩、裡面放一個場景的蛋。",
   "shell.openWallOnHint": "單元鋪在物體外表面上並穿透壁；開口的一側保留一圈實心邊緣。物體會變成網格，復原可恢復封閉的物體。",
   "shell.openWallFloorHint": "物體立在上面的底部保持封閉，第一層可以完整列印。",
+  "shell.openWallExcludesHint": "儲存格不能與堆疊底腳或活動內襯同時使用：開啟儲存格會關閉它們，反之亦然。",
   "shell.openWallTooMany": "那將是 {count} 個單元，超過 {limit}。請把單元調大。",
   "shell.openWallFailed": "無法在這面壁上切出單元。請嘗試更大的單元或更窄的筋。",
   "shell.shelfCountHint": "每往上一階比下面的窄 {step}。這樣為下層階裁好的板也能從上方經過上層階放進去，例如建築物的各層樓板。",

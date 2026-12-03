@@ -6184,6 +6184,7 @@ export const MESSAGES_SL: Partial<Record<MessageKey, string>> = {
   "shell.openWallHint": "Celice skozi vso steno, kot pri predrti vazi, na katerem koli telesu: svetilka, senčnik, jajce s prizorom v notranjosti.",
   "shell.openWallOnHint": "Celice se razporedijo po zunanjosti telesa in prerežejo steno; odprta stran ohrani poln rob. Telo postane mreža, Razveljavi pa vrne zaprto.",
   "shell.openWallFloorHint": "Spodnja stran, na kateri telo stoji, ostane zaprta, da se prva plast natisne cela.",
+  "shell.openWallExcludesHint": "Celic ni mogoče združiti z nogo za zlaganje ali ohlapnim vložkom: vklop celic ju izklopi in obratno.",
   "shell.openWallTooMany": "To bi bilo {count} celic, več kot {limit}. Povečajte celice.",
   "shell.openWallFailed": "Celic ni bilo mogoče prerezati skozi to steno. Poskusite večje celice ali ožji mostiček.",
   "shell.shelfCountHint": "Vsak višji rob je za {step} ožji od spodnjega. Tako plošča, odrezana za nižji rob, od zgoraj gre mimo višjih, na primer za nadstropja stavbe.",

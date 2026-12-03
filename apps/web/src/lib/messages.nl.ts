@@ -1451,6 +1451,7 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "shell.openWallHint": "Cellen dwars door de hele wand, zoals bij een opengewerkte vaas, op elk lichaam: een lantaarn, een lampenkap, een ei met een tafereel erin.",
   "shell.openWallOnHint": "De cellen worden over de buitenkant van het lichaam gelegd en door de wand gesneden; een open zijde houdt een dichte rand. Het lichaam wordt een mesh, en Ongedaan maken geeft het gesloten lichaam terug.",
   "shell.openWallFloorHint": "De onderkant waarop het lichaam staat blijft dicht, zodat de eerste laag heel wordt geprint.",
+  "shell.openWallExcludesHint": "De cellen zijn niet te combineren met een stapelvoet of een losse inzet: de cellen inschakelen zet die uit, en andersom.",
   "shell.openWallTooMany": "Dat zouden {count} cellen zijn, meer dan {limit}. Maak de cellen groter.",
   "shell.openWallFailed": "De cellen konden niet door deze wand worden gesneden. Probeer grotere cellen of een smallere brug.",
   "shell.shelfCountHint": "Elke hogere rand is {step} smaller dan die eronder. Zo past een plaat voor een lagere rand van bovenaf langs de hogere, bijvoorbeeld voor de verdiepingen van een gebouw.",

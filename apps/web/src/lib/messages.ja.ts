@@ -1439,6 +1439,7 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "shell.openWallHint": "透かしの花瓶のように壁を貫くセルを、どんな形にも：ランタン、ランプシェード、中に情景を入れた卵。",
   "shell.openWallOnHint": "セルはボディの外側に並べられ、壁を貫いて切り抜かれます。開いた面にはしっかりした縁が残ります。ボディはメッシュになり、元に戻すと閉じたボディに戻ります。",
   "shell.openWallFloorHint": "ボディが置かれる底面は閉じたままなので、最初の層が欠けずに印刷されます。",
+  "shell.openWallExcludesHint": "セルはスタック用の脚や取り外し式のインサートとは併用できません。セルをオンにするとそれらがオフになり、その逆も同様です。",
   "shell.openWallTooMany": "セルが {count} 個になり、上限の {limit} を超えます。セルを大きくしてください。",
   "shell.openWallFailed": "この壁にセルを切り抜けませんでした。セルを大きくするか、ブリッジを細くしてみてください。",
   "shell.shelfCountHint": "上の段はそれぞれ下の段より{step}狭くなります。下の段に載せる板も、上から上の段の脇を通して入れられます。建物の各階などに。",

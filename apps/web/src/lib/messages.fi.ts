@@ -1440,6 +1440,7 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "shell.openWallHint": "Solut seinän läpi kuten avoimessa maljakossa, missä tahansa kappaleessa: lyhty, lampunvarjostin, muna, jonka sisällä on pienoismaisema.",
   "shell.openWallOnHint": "Solut asetetaan kappaleen ulkopinnalle ja leikataan seinän läpi; avoin sivu säilyttää umpinaisen reunan. Kappaleesta tulee verkko, ja Kumoa palauttaa umpinaisen.",
   "shell.openWallFloorHint": "Alapinta, jonka varassa kappale seisoo, pysyy umpinaisena, jotta ensimmäinen kerros tulostuu kokonaisena.",
+  "shell.openWallExcludesHint": "Soluja ei voi yhdistää pinottavaan jalkaan eikä irralliseen lisäkkeeseen: solujen päälle kytkeminen sammuttaa nämä ja päinvastoin.",
   "shell.openWallTooMany": "Siitä tulisi {count} solua, enemmän kuin {limit}. Suurenna soluja.",
   "shell.openWallFailed": "Soluja ei voitu leikata tämän seinän läpi. Kokeile suurempia soluja tai kapeampaa kannasta.",
   "shell.shelfCountHint": "Jokainen ylempi olake on {step} kapeampi kuin sen alla oleva. Näin alemmalle olakkeelle mitoitettu levy mahtuu yhä liukumaan ylempien ohi ylhäältä, esimerkiksi rakennuksen kerroksia varten.",

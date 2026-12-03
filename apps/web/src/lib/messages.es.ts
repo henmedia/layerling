@@ -1531,6 +1531,7 @@ export const MESSAGES_ES: Partial<Record<MessageKey, string>> = {
   "shell.openWallHint": "Celdas que atraviesan toda la pared, como en un jarrón calado, en cualquier cuerpo: un farol, una pantalla de lámpara, un huevo con una escena dentro.",
   "shell.openWallOnHint": "Las celdas se reparten por el exterior del cuerpo y atraviesan la pared; un lado abierto conserva un borde macizo. El cuerpo pasa a ser una malla, y Deshacer devuelve el cuerpo cerrado.",
   "shell.openWallFloorHint": "La base sobre la que se apoya el cuerpo queda cerrada, para que la primera capa se imprima entera.",
+  "shell.openWallExcludesHint": "Las celdas no se pueden combinar con un pie apilable ni con un inserto suelto: al activarlas se desactivan esos, y al revés.",
   "shell.openWallTooMany": "Serían {count} celdas, más de {limit}. Haz las celdas más grandes.",
   "shell.openWallFailed": "No se pudieron cortar las celdas a través de esta pared. Prueba con celdas más grandes o un puente más estrecho.",
   "shell.shelfCountHint": "Cada saliente superior es {step} más estrecho que el de abajo. Así una placa cortada para apoyarse en un saliente inferior pasa desde arriba junto a los superiores, por ejemplo para los pisos de un edificio.",

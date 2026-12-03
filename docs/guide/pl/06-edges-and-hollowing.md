@@ -104,7 +104,7 @@ Gdy jedyną otwartą stroną jest góra, {{ui:shell.shelf}} układa dookoła wn�
 
 Pudełko otwarte zamiast tego z przodu też dostaje występy, jak regał na książki albo domek dla lalek: z jednym bokiem jako jedyną otwartą stroną albo z dwoma przeciwległymi bokami, z zamkniętą górą. Występy biegną wtedy wzdłuż pozostałych ścian i kończą się równo z otwartą stroną, a płyty wsuwa się stamtąd poziomo. Każdy występ zachowuje więc pełną szerokość, a {{ui:shell.shelfCount}} sięga 20. Każdy występ musi leżeć co najmniej 1 mm poniżej wnętrza góry.
 
-**{{ui:shell.openWall}}:** {{ui:shell.openWallHint}} {{ui:shell.openWallOnHint}} {{ui:shell.openWallFloorHint}}
+**{{ui:shell.openWall}}:** {{ui:shell.openWallHint}} {{ui:shell.openWallOnHint}} {{ui:shell.openWallFloorHint}} {{ui:shell.openWallExcludesHint}}
 
 ![Wynik: skorupa ze ścianką 3 mm, otwarta u góry.](shot:hollow-result)
 

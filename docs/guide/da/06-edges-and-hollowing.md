@@ -104,7 +104,7 @@ Når toppen er den eneste åbne side, lægger {{ui:shell.shelf}} en kant hele ve
 
 En kasse, der i stedet er åben foran, får også kanterne, som en bogreol eller et dukkehus: med én side som den eneste åbne side eller to modstående sider, og med toppen lukket. Kanterne løber så langs de vægge, der er tilbage, og ender plant med den åbne side, og pladerne skubbes vandret ind derfra. Derfor beholder hver kant den fulde bredde, og {{ui:shell.shelfCount}} går op til 20. Hver kant skal ligge mindst 1 mm under indersiden af toppen.
 
-**{{ui:shell.openWall}}:** {{ui:shell.openWallHint}} {{ui:shell.openWallOnHint}} {{ui:shell.openWallFloorHint}}
+**{{ui:shell.openWall}}:** {{ui:shell.openWallHint}} {{ui:shell.openWallOnHint}} {{ui:shell.openWallFloorHint}} {{ui:shell.openWallExcludesHint}}
 
 ![Resultatet: en skal med 3 mm væg, åben foroven.](shot:hollow-result)
 
