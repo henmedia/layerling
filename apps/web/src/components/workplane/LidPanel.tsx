@@ -850,10 +850,20 @@ export function LidPanel({
           <input type="checkbox" checked={settings.hingeTeardrop} disabled={busy} onChange={(event) => onChange({ hingeTeardrop: event.target.checked })} />
           <span>{t("lid.hingeTeardrop")}</span>
         </label>
-        <label className="edge-modifier-field offset-copy">
-          <input type="checkbox" checked={settings.hingePrintPin} disabled={busy} onChange={(event) => onChange({ hingePrintPin: event.target.checked })} />
-          <span>{t("lid.hingePrintPin")}</span>
-        </label>
+        {/* Outside, the lid's knuckles can be clips that snap onto a pin printed on the box's (Discussion #1969). */}
+        {settings.hingeStyle === "outside" ? (<>
+          <label className="edge-modifier-field offset-copy">
+            <input type="checkbox" checked={settings.hingeSnap} disabled={busy} onChange={(event) => onChange({ hingeSnap: event.target.checked })} />
+            <span>{t("lid.hingeSnap")}</span>
+          </label>
+          {settings.hingeSnap ? <span className="shell-openings-summary">{t("lid.hingeSnapHint")}</span> : null}
+        </>) : null}
+        {settings.hingeStyle === "outside" && settings.hingeSnap ? null : (
+          <label className="edge-modifier-field offset-copy">
+            <input type="checkbox" checked={settings.hingePrintPin} disabled={busy} onChange={(event) => onChange({ hingePrintPin: event.target.checked })} />
+            <span>{t("lid.hingePrintPin")}</span>
+          </label>
+        )}
         {/* A flush hinge's pin hole ends in the body's outer face: a plug at each end closes it (Discussion #1387). */}
         {settings.hingeStyle === "flush" ? (<>
           <label className="edge-modifier-field offset-copy">

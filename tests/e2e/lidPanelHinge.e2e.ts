@@ -146,6 +146,26 @@ describe("the lid's panel with a hinge", () => {
     expect(texts(on.panel)).toContain("it is thickened inwards to the hinge's depth");
   });
 
+  it("offers a snap-in hinge with the hinge outside only, and then no pin printed apart (Discussion #1969)", () => {
+    for (const hingeStyle of ["flush", "pivot"] as const) {
+      const other = mount({ hinge: true, hingeStyle });
+      expect(checkbox(other.panel, "Snap-in hinge"), hingeStyle).toBeNull();
+      act(() => root?.unmount());
+    }
+    const off = mount({ hinge: true });
+    const snap = checkbox(off.panel, "Snap-in hinge")!;
+    expect(snap.checked).toBe(false);
+    expect(checkbox(off.panel, "Print the pin too")).not.toBeNull();
+    expect(texts(off.panel)).not.toContain("open clips");
+    act(() => snap.click());
+    expect(off.changes.at(-1)).toEqual({ hingeSnap: true });
+    act(() => root?.unmount());
+    const on = mount({ hinge: true, hingeSnap: true });
+    expect(checkbox(on.panel, "Snap-in hinge")!.checked).toBe(true);
+    expect(checkbox(on.panel, "Print the pin too")).toBeNull();
+    expect(texts(on.panel)).toContain("the lid's knuckles are open clips");
+  });
+
   it("goes with a lid that pushes in or a flat one, and says so for one with a rim round the outside", () => {
     const cap = mount({ type: "cap", hinge: true });
     const hinge = checkbox(cap.panel, "Hinge")!;

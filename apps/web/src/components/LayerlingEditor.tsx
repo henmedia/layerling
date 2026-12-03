@@ -18865,6 +18865,7 @@ export function LayerlingEditor({
           hingeStyle: params.hingeStyle,
           hingeEndPlugs: params.hingeEndPlugs,
           hingeWallFill: params.hingeWallFill,
+          hingeSnap: params.hingeSnap,
           clickBumps: params.clickBumps,
           clickBumpHeight: params.clickBumpHeight,
           handle: params.handle,
