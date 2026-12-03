@@ -2878,10 +2878,10 @@ export function surfaceTextureValueAt(x: number, y: number, z: number, nx: numbe
     return patternValue(...turnOnFace(pos[i1], pos[i2], s, layout), s, layout, i1, planeKey(pos[AXIS_INDEX[s.axis]]));
   }
   // All round: three projections, weighted by the normal; the one along the axis turned (see faceTurn).
-  const [wx, wy, wz] = WALL_PATTERNS.includes(s.pattern) ? wallWeights(nx, ny, nz) : [nx ** 4, ny ** 4, nz ** 4];
+  const nl = Math.hypot(nx, ny, nz) || 1;
+  const [wx, wy, wz] = WALL_PATTERNS.includes(s.pattern) ? wallWeights(nx / nl, ny / nl, nz / nl) : [nx ** 4, ny ** 4, nz ** 4];
   const sum = wx + wy + wz || 1;
   const ax = AXIS_INDEX[s.axis];
-  const nl = Math.hypot(nx, ny, nz) || 1;
   const normal = [nx, ny, nz];
   const along = (k: number, u: number, v: number, uAxis: number) => {
     const face = allRoundFace(pos[k], normal[k] / nl);

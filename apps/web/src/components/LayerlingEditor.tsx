@@ -10802,7 +10802,14 @@ export function LayerlingEditor({
         if (openWallClosedRef.current?.shape === closed) openWallClosedRef.current = null;
       });
     }
-    return closed.then((shape) => withOpenWall(sized, shape, openWall, thickness, openings));
+    // The cells are laid over the outside of the body as it was before hollowing, also when it is hollowed again.
+    const outer = (() => {
+      const entry = hollowed ? shellRebuildEntry(target) : null;
+      if (!entry) return sized;
+      const reference = shellRebuildReference(target, entry);
+      return rebuiltInPoseOf(restoreShapeBeforeEdgeTreatment(shapeInHollowingPose(target, reference.appliedFrame), reference), target, reference.appliedFrame);
+    })();
+    return closed.then((shape) => withOpenWall(outer, shape, openWall, thickness, openings));
   }, [shellShape]);
 
   /** Why a body could not be hollowed, in the panel's words. */
