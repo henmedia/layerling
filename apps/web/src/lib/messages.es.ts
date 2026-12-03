@@ -2882,7 +2882,7 @@ export const MESSAGES_ES: Partial<Record<MessageKey, string>> = {
   "array.cancel": "Cancelar patrón",
   "array.helpRow": "La selección se repite con una separación uniforme, a lo largo de X, Y y Z a la vez si quieres (una fila en diagonal, una escalera). Con una separación negativa, la fila va en sentido contrario en ese eje.",
   "array.helpGrid": "La selección se repite en columnas a lo largo de X y filas a lo largo de Y, como los orificios de una placa perforada. Una columna o una fila da una sola línea. Una separación negativa va en sentido contrario.",
-  "array.helpCircle": "La selección se reparte alrededor del centro. Una subida por copia forma una hélice; un cambio de radio, una espiral. Consejo: haz clic en una cara con «Fijar el punto de giro» y el centro quedará ahí.",
+  "array.helpCircle": "La selección se reparte alrededor del centro. Una subida por copia forma una hélice; un cambio de radio, una espiral. Consejo: haz clic en una cara con «Fijar el punto de giro» y el centro quedará ahí. Sin punto de giro, el centro es el medio de la placa, así que una pieza alejada de él obtiene un círculo grande.",
   "array.helpCirclePivot": "La selección se reparte alrededor del centro, que es el punto de giro que has fijado.",
   "array.mode": "Disposición",
   "array.mode.row": "Fila",

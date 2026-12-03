@@ -2805,7 +2805,7 @@ export const MESSAGES_EN = {
   "array.cancel": "Cancel pattern",
   "array.helpRow": "The selection repeats at an even spacing, along X, Y and Z at once if you like (a diagonal row, a staircase). A negative spacing runs that way the other way.",
   "array.helpGrid": "The selection repeats in columns along X and rows along Y, like the holes of a perforated plate. One column or one row gives a single line. A negative spacing runs that way the other way.",
-  "array.helpCircle": "The selection is spread around the centre. A rise per copy makes a screw, a radius change a spiral. Tip: click a face with \"Set rotation pivot\" and the centre sits there.",
+  "array.helpCircle": "The selection is spread around the centre. A rise per copy makes a screw, a radius change a spiral. Tip: click a face with \"Set rotation pivot\" and the centre sits there. Without a pivot, the centre is the middle of the plate, so a part standing away from it gets a wide circle.",
   "array.helpCirclePivot": "The selection is spread around the centre - it comes from the rotation pivot you set.",
   "array.mode": "Layout",
   "array.mode.row": "Row",

@@ -2493,7 +2493,7 @@ export const MESSAGES_PT_BR: Partial<Record<MessageKey, string>> = {
   "array.targetMany": "{count} formas",
   "array.cancel": "Cancelar padrão",
   "array.helpRow": "A seleção se repete com espaçamento uniforme, ao longo de X, Y e Z ao mesmo tempo se quiser (uma fileira diagonal, uma escada). Um espaçamento negativo vai no sentido contrário.",
-  "array.helpCircle": "A seleção é distribuída ao redor do centro. Uma subida por cópia cria uma disposição em forma de parafuso; uma mudança de raio cria uma espiral. Dica: clique numa face com \"Definir ponto de rotação\" para colocar o centro nela.",
+  "array.helpCircle": "A seleção é distribuída ao redor do centro. Uma subida por cópia cria uma disposição em forma de parafuso; uma mudança de raio cria uma espiral. Dica: clique numa face com \"Definir ponto de rotação\" para colocar o centro nela. Sem ponto de rotação, o centro é o meio da placa, então uma peça afastada dele ganha um círculo grande.",
   "array.helpCirclePivot": "A seleção é distribuída em volta do centro - ele vem do ponto de rotação que você definiu.",
   "array.mode": "Disposição",
   "array.mode.row": "Fileira",

@@ -352,6 +352,12 @@ More: [Equal gaps](chapter:select-and-arrange#equal-gaps)
 
 More: [Pushing a face out or in](chapter:select-and-arrange#pushing-a-face-out-or-in)
 
+### Why are the copies of a circle pattern so far apart?
+
+A circle pattern turns the copies around a centre, and the distance from the part to that centre is the radius. Unless you set a rotation pivot, the centre is the middle of the plate. A part that stands away from the middle therefore gets a wide circle. For a tight ring set {{ui:array.centerX}} and {{ui:array.centerY}} in the pattern to the part's own position, or click a face of the part with {{ui:editor.tool.rotationPivot}} before opening the pattern.
+
+More: [Patterns: row and circle](chapter:select-and-arrange#patterns-row-and-circle)
+
 ## Printing and export
 
 ### STL, 3MF, OBJ or STEP: which one?

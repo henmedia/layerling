@@ -2278,7 +2278,7 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "array.targetMany": "{count} alakzat",
   "array.cancel": "Ismétlés megszakítása",
   "array.helpRow": "A kijelölés egyenletes távolságokban ismétlődik, ha akarod, egyszerre X, Y és Z irányban is (átlós sor, lépcső). Negatív távolsággal abban az irányban a másik oldalra halad.",
-  "array.helpCircle": "A kijelölés a középpont körül oszlik el. Másolatonkénti emelkedéssel csavarvonal, a sugár változtatásával spirál lesz belőle. Tipp: kattints egy lapra a „Forgatási pont megadása” eszközzel, és a középpont oda kerül.",
+  "array.helpCircle": "A kijelölés a középpont körül oszlik el. Másolatonkénti emelkedéssel csavarvonal, a sugár változtatásával spirál lesz belőle. Tipp: kattints egy lapra a „Forgatási pont megadása” eszközzel, és a középpont oda kerül. Forgatási pont nélkül a középpont a lap közepe, ezért a tőle távol álló darab nagy kört kap.",
   "array.helpCirclePivot": "A kijelölés a középpont körül oszlik el – ez az általad megadott forgatási pontból jön.",
   "array.mode": "Elrendezés",
   "array.mode.row": "Sor",

@@ -1943,7 +1943,7 @@ export const MESSAGES_SL: Partial<Record<MessageKey, string>> = {
   "array.cancel": "Prekliči polje",
   "array.helpRow": "Izbor se ponavlja v enakomernem razmaku, po želji hkrati po X, Y in Z (diagonalna vrsta, stopnice). Negativen razmak poteka v nasprotno smer.",
   "array.helpGrid": "Izbor se ponovi v stolpcih vzdolž X in vrstah vzdolž Y, kot luknje perforirane plošče. En stolpec ali ena vrsta da eno samo črto. Negativni razmik teče v nasprotno smer.",
-  "array.helpCircle": "Izbor se razporedi okoli središča. Dvig na kopijo naredi vijačnico, sprememba polmera spiralo. Namig: klikni ploskev z \"Nastavi os vrtenja\" in središče bo tam.",
+  "array.helpCircle": "Izbor se razporedi okoli središča. Dvig na kopijo naredi vijačnico, sprememba polmera spiralo. Namig: klikni ploskev z \"Nastavi os vrtenja\" in središče bo tam. Brez osi vrtenja je središče sredina plošče, zato dobi del, ki stoji stran od nje, velik krog.",
   "array.helpCirclePivot": "Izbor se razporedi okoli središča - to izhaja iz osi vrtenja, ki ste jo nastavili.",
   "array.mode": "Razporeditev",
   "array.mode.row": "Vrsta",

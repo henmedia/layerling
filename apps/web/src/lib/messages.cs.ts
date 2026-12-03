@@ -2964,7 +2964,7 @@ export const MESSAGES_CS: Record<MessageKey, string> = {
   "array.cancel": "Zrušit opakování",
   "array.helpRow": "Výběr se opakuje se stejnou roztečí, i současně v X, Y a Z pro šikmou řadu či schodiště. Záporná rozteč obrátí směr dané osy.",
   "array.helpGrid": "Výběr se opakuje ve sloupcích podél X a v řadách podél Y, například pro otvory děrované desky. Jeden sloupec nebo jedna řada dá jedinou linii. Záporná rozteč běží opačným směrem.",
-  "array.helpCircle": "Výběr se rozmístí kolem středu. Výškový posun na kopii vytvoří šroubovici, změna poloměru spirálu. Tip: nástrojem „Nastavit střed otáčení“ klikněte na plochu a střed bude právě tam.",
+  "array.helpCircle": "Výběr se rozmístí kolem středu. Výškový posun na kopii vytvoří šroubovici, změna poloměru spirálu. Tip: nástrojem „Nastavit střed otáčení“ klikněte na plochu a střed bude právě tam. Bez středu otáčení je střed uprostřed desky, takže díl ležící stranou dostane velký kruh.",
   "array.helpCirclePivot": "Výběr se rozmístí kolem nastaveného středu otáčení.",
   "array.mode": "Rozmístění",
   "array.mode.row": "Řada",

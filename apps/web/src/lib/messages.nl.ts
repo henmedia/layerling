@@ -2804,7 +2804,7 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "array.cancel": "Patroon annuleren",
   "array.helpRow": "De selectie herhaalt zich met een gelijke tussenafstand, desgewenst tegelijk langs X, Y en Z (een diagonale rij, een trap). Een negatieve tussenafstand loopt die kant juist andersom.",
   "array.helpGrid": "De selectie herhaalt zich in kolommen langs X en rijen langs Y, zoals de gaten van een geperforeerde plaat. Eén kolom of één rij geeft een enkele lijn. Een negatieve afstand loopt de andere kant op.",
-  "array.helpCircle": "De selectie wordt rond het middelpunt verdeeld. Een stijging per kopie maakt een schroef, een straalverandering een spiraal. Tip: klik met \"Draaipunt instellen\" op een vlak en het middelpunt komt daar te liggen.",
+  "array.helpCircle": "De selectie wordt rond het middelpunt verdeeld. Een stijging per kopie maakt een schroef, een straalverandering een spiraal. Tip: klik met \"Draaipunt instellen\" op een vlak en het middelpunt komt daar te liggen. Zonder draaipunt is het middelpunt het midden van de plaat, dus een onderdeel dat daarbuiten staat krijgt een grote cirkel.",
   "array.helpCirclePivot": "De selectie wordt rond het middelpunt verdeeld - dat komt van het draaipunt dat je hebt ingesteld.",
   "array.mode": "Indeling",
   "array.mode.row": "Rij",

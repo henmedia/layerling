@@ -2876,7 +2876,7 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "array.cancel": "Avbryt mönster",
   "array.helpRow": "Markeringen upprepas med jämnt avstånd, längs X, Y och Z samtidigt om du vill (en diagonal rad, en trappa). Ett negativt avstånd går åt motsatt håll.",
   "array.helpGrid": "Markeringen upprepas i kolumner längs X och rader längs Y, som hålen i en perforerad plåt. En kolumn eller en rad ger en enkel linje. Ett negativt avstånd går åt motsatt håll.",
-  "array.helpCircle": "Markeringen fördelas runt mittpunkten. En stigning per kopia ger en skruv, en radieförändring en spiral. Tips: klicka på en yta med ”Ange rotationspunkt” så hamnar mittpunkten där.",
+  "array.helpCircle": "Markeringen fördelas runt mittpunkten. En stigning per kopia ger en skruv, en radieförändring en spiral. Tips: klicka på en yta med ”Ange rotationspunkt” så hamnar mittpunkten där. Utan rotationspunkt är mittpunkten mitt på plattan, så en del som står vid sidan om får en stor cirkel.",
   "array.helpCirclePivot": "Markeringen fördelas runt mittpunkten – den kommer från den rotationspunkt du har angett.",
   "array.mode": "Layout",
   "array.mode.row": "Rad",

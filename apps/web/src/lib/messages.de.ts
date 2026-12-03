@@ -2804,7 +2804,7 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "array.cancel": "Muster abbrechen",
   "array.helpRow": "Die Auswahl wird mit gleichem Abstand wiederholt, wenn du willst in X, Y und Z zugleich (eine schräge Reihe, eine Treppe). Ein negativer Abstand legt die Reihe in diese Richtung andersherum.",
   "array.helpGrid": "Die Auswahl wiederholt sich in Spalten entlang X und Reihen entlang Y, etwa für die Löcher einer Lochplatte. Eine Spalte oder eine Reihe ergibt eine einzelne Linie. Ein negativer Abstand läuft in die andere Richtung.",
-  "array.helpCircle": "Die Auswahl wird um den Mittelpunkt verteilt. Ein Anstieg pro Kopie ergibt eine Schraube, eine Radiusänderung eine Spirale. Tipp: Mit „Drehpunkt setzen\" auf eine Fläche klicken, dann liegt der Mittelpunkt dort.",
+  "array.helpCircle": "Die Auswahl wird um den Mittelpunkt verteilt. Ein Anstieg pro Kopie ergibt eine Schraube, eine Radiusänderung eine Spirale. Tipp: Mit „Drehpunkt setzen\" auf eine Fläche klicken, dann liegt der Mittelpunkt dort. Ohne Drehpunkt ist der Mittelpunkt die Mitte der Platte, ein Teil abseits davon bekommt also einen weiten Kreis.",
   "array.helpCirclePivot": "Die Auswahl wird um den Mittelpunkt verteilt - er kommt vom gesetzten Drehpunkt.",
   "array.mode": "Anordnung",
   "array.mode.row": "Reihe",

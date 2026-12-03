@@ -2756,7 +2756,7 @@ export const MESSAGES_ZH_CN: Partial<Record<MessageKey, string>> = {
   "array.cancel": "取消阵列",
   "array.helpRow": "选中项按等距重复，可同时沿 X、Y 和 Z 排列（斜向一排、阶梯状）。间距为负时朝反方向排列。",
   "array.helpGrid": "选中项沿 X 方向按列、沿 Y 方向按行重复，比如冲孔板上的孔。只有一列或一行时就是一条直线。间距为负时朝反方向排列。",
-  "array.helpCircle": "选中项围绕中心分布。每份副本升高可形成螺钉，半径变化可形成螺旋。提示：用“设置旋转中心”点击某个面，中心就落在那里。",
+  "array.helpCircle": "选中项围绕中心分布。每份副本升高可形成螺钉，半径变化可形成螺旋。提示：用“设置旋转中心”点击某个面，中心就落在那里。 没有旋转中心时，中心就是工作板的中央，所以离中央较远的零件会得到一个很大的圆。",
   "array.helpCirclePivot": "选中项围绕中心分布，该中心来自你设置的旋转中心。",
   "array.mode": "布局",
   "array.mode.row": "行",

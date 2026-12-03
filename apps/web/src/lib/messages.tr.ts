@@ -1611,7 +1611,7 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "array.targetMany": "{count} şekil",
   "array.cancel": "Deseni iptal et",
   "array.helpRow": "Seçim eşit aralıkla tekrarlanır; istersen aynı anda X, Y ve Z boyunca (çapraz bir sıra, bir merdiven). Negatif aralık o yönde ters tarafa gider.",
-  "array.helpCircle": "Seçim merkezin etrafına dağıtılır. Kopya başına yükselme bir vida, yarıçap değişimi bir spiral yapar. İpucu: \"Dönme noktası ayarla\" ile bir yüzeye tıkla, merkez oraya oturur.",
+  "array.helpCircle": "Seçim merkezin etrafına dağıtılır. Kopya başına yükselme bir vida, yarıçap değişimi bir spiral yapar. İpucu: \"Dönme noktası ayarla\" ile bir yüzeye tıkla, merkez oraya oturur. Dönme noktası yoksa merkez tablanın ortasıdır; bu yüzden ortadan uzaktaki bir parça geniş bir daire alır.",
   "array.helpCirclePivot": "Seçim merkezin etrafına dağıtılır - merkez ayarladığın dönme noktasından gelir.",
   "array.mode": "Yerleşim",
   "array.mode.row": "Sıra",

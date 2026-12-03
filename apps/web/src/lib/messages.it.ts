@@ -2869,7 +2869,7 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "array.cancel": "Annulla schema",
   "array.helpRow": "La selezione viene ripetuta a intervalli regolari lungo gli assi X, Y e Z, anche contemporaneamente, se lo desideri (una fila diagonale o una scala). Una spaziatura negativa inverte la direzione.",
   "array.helpGrid": "La selezione si ripete in colonne lungo X e righe lungo Y, come i fori di una lamiera forata. Una sola colonna o una sola riga dà una linea. Una spaziatura negativa va nel verso opposto.",
-  "array.helpCircle": "La selezione viene distribuita attorno al centro. Un incremento di altezza per copia crea una vite, mentre una variazione del raggio crea una spirale. Suggerimento: fai clic su una faccia con \"Imposta punto di rotazione\" per collocare lì il centro.",
+  "array.helpCircle": "La selezione viene distribuita attorno al centro. Un incremento di altezza per copia crea una vite, mentre una variazione del raggio crea una spirale. Suggerimento: fai clic su una faccia con \"Imposta punto di rotazione\" per collocare lì il centro. Senza punto di rotazione il centro è il centro del piano, quindi un pezzo lontano da esso ottiene un cerchio ampio.",
   "array.helpCirclePivot": "La selezione viene distribuita attorno al centro definito dal punto di rotazione impostato.",
   "array.mode": "Disposizione",
   "array.mode.row": "Fila",

@@ -2788,7 +2788,7 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "array.cancel": "Peruuta kuvio",
   "array.helpRow": "Valinta toistuu tasaisin välein – halutessasi X-, Y- ja Z-suunnassa samanaikaisesti (vino rivi, portaat). Negatiivinen väli kulkee vastakkaiseen suuntaan.",
   "array.helpGrid": "Valinta toistuu sarakkeina X-suunnassa ja riveinä Y-suunnassa, kuten reikälevyn reiät. Yksi sarake tai yksi rivi tekee yhden suoran. Negatiivinen väli kulkee vastakkaiseen suuntaan.",
-  "array.helpCircle": "Valinta jaetaan keskipisteen ympärille. Nousu kopiota kohden tekee ruuvin ja säteen muutos spiraalin. Vinkki: napsauta pintaa ”Aseta kiertopiste” -työkalulla, niin keskipiste asettuu siihen.",
+  "array.helpCircle": "Valinta jaetaan keskipisteen ympärille. Nousu kopiota kohden tekee ruuvin ja säteen muutos spiraalin. Vinkki: napsauta pintaa ”Aseta kiertopiste” -työkalulla, niin keskipiste asettuu siihen. Ilman kiertopistettä keskipiste on alustan keskellä, joten sivussa oleva kappale saa suuren ympyrän.",
   "array.helpCirclePivot": "Valinta jaetaan keskipisteen ympärille – se saadaan asettamastasi kiertopisteestä.",
   "array.mode": "Asettelu",
   "array.mode.row": "Rivi",

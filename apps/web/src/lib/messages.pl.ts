@@ -2758,7 +2758,7 @@ export const MESSAGES_PL: Partial<Record<MessageKey, string>> = {
   "array.cancel": "Anuluj szyk",
   "array.helpRow": "Zaznaczenie powtarza się w równych odstępach, jeśli chcesz, to jednocześnie wzdłuż X, Y i Z (rząd po skosie, schody). Ujemny odstęp prowadzi rząd w przeciwną stronę.",
   "array.helpGrid": "Zaznaczenie powtarza się w kolumnach wzdłuż X i rzędach wzdłuż Y, jak otwory w blasze perforowanej. Jedna kolumna lub jeden rząd daje pojedynczą linię. Ujemny odstęp biegnie w przeciwną stronę.",
-  "array.helpCircle": "Zaznaczenie rozkłada się wokół środka. Wzniesienie na kopię daje śrubę, zmiana promienia spiralę. Wskazówka: kliknij ścianę narzędziem „Ustaw punkt obrotu”, a środek znajdzie się tam.",
+  "array.helpCircle": "Zaznaczenie rozkłada się wokół środka. Wzniesienie na kopię daje śrubę, zmiana promienia spiralę. Wskazówka: kliknij ścianę narzędziem „Ustaw punkt obrotu”, a środek znajdzie się tam. Bez punktu obrotu środkiem jest środek płyty, więc element stojący z dala od niego dostaje duży okrąg.",
   "array.helpCirclePivot": "Zaznaczenie rozkłada się wokół środka, który pochodzi z ustawionego punktu obrotu.",
   "array.mode": "Układ",
   "array.mode.row": "Rząd",

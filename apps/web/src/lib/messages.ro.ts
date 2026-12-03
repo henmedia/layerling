@@ -2788,7 +2788,7 @@ export const MESSAGES_RO: Partial<Record<MessageKey, string>> = {
   "array.cancel": "Anulează matricea",
   "array.helpRow": "Selecția se repetă la un spațiu egal, dacă vrei pe X, Y și Z în același timp (un rând diagonal, o scară). Un spațiu negativ merge în direcția opusă.",
   "array.helpGrid": "Selecția se repetă în coloane pe X și în rânduri pe Y, ca găurile unei plăci perforate. O singură coloană sau un singur rând dă o linie simplă. Un spațiu negativ merge în direcția opusă.",
-  "array.helpCircle": "Selecția este distribuită în jurul centrului. O creștere pe copie face un șurub, o schimbare de rază o spirală. Sfat: fă clic pe o față cu „Setează pivotul de rotație” și centrul se va afla acolo.",
+  "array.helpCircle": "Selecția este distribuită în jurul centrului. O creștere pe copie face un șurub, o schimbare de rază o spirală. Sfat: fă clic pe o față cu „Setează pivotul de rotație” și centrul se va afla acolo. Fără pivot de rotație, centrul este mijlocul plăcii, așa că o piesă aflată departe de el primește un cerc mare.",
   "array.helpCirclePivot": "Selecția este distribuită în jurul centrului - acesta provine din pivotul de rotație pe care l-ai setat.",
   "array.mode": "Dispunere",
   "array.mode.row": "Rând",

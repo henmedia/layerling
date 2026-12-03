@@ -2792,7 +2792,7 @@ export const MESSAGES_FR: Partial<Record<MessageKey, string>> = {
   "array.cancel": "Annuler le modèle",
   "array.helpRow": "La sélection se répète à un espacement régulier, le long de X, Y et Z à la fois si vous le souhaitez (une rangée diagonale, un escalier). Un espacement négatif va dans ce sens dans l’autre sens.",
   "array.helpGrid": "La sélection se répète en colonnes le long de X et en rangées le long de Y, comme les trous d'une plaque perforée. Une seule colonne ou une seule rangée donne une ligne. Un espacement négatif va dans l'autre sens.",
-  "array.helpCircle": "La sélection est répartie autour du centre. Une montée par copie fait une vis, un rayon change une spirale. Astuce : cliquez sur une face avec \"Définir le pivot de rotation\" et le centre se trouve là.",
+  "array.helpCircle": "La sélection est répartie autour du centre. Une montée par copie fait une vis, un rayon change une spirale. Astuce : cliquez sur une face avec \"Définir le pivot de rotation\" et le centre se trouve là. Sans pivot, le centre est le milieu du plateau : une pièce éloignée du milieu obtient donc un grand cercle.",
   "array.helpCirclePivot": "La sélection est répartie autour du centre - elle provient du pivot de rotation que vous avez défini.",
   "array.mode": "Disposition",
   "array.mode.row": "Rangée",

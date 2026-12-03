@@ -2516,7 +2516,7 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "array.cancel": "Batal corak",
   "array.helpRow": "Pilihan diulang pada jarak sekata sepanjang X, Y dan Z serentak jika dikehendaki (baris pepenjuru atau tangga). Jarak negatif menghala ke arah bertentangan.",
   "array.helpGrid": "Pilihan diulang dalam lajur sepanjang X dan baris sepanjang Y, seperti lubang pada plat berlubang. Satu lajur atau satu baris menghasilkan satu garisan. Jarak negatif menghala ke arah bertentangan.",
-  "array.helpCircle": "Pilihan diagihkan mengelilingi pusat. Kenaikan bagi setiap salinan menghasilkan bentuk skru, manakala perubahan jejari menghasilkan lingkaran. Petua: klik muka menggunakan “Tetapkan pangsi putaran” supaya pusat berada di situ.",
+  "array.helpCircle": "Pilihan diagihkan mengelilingi pusat. Kenaikan bagi setiap salinan menghasilkan bentuk skru, manakala perubahan jejari menghasilkan lingkaran. Petua: klik muka menggunakan “Tetapkan pangsi putaran” supaya pusat berada di situ. Tanpa pangsi putaran, pusat ialah tengah plat, jadi bahagian yang jauh daripadanya mendapat bulatan yang besar.",
   "array.helpCirclePivot": "Pilihan diagihkan mengelilingi pusat — pusatnya berdasarkan pangsi putaran yang anda tetapkan.",
   "array.mode": "Tataletak",
   "array.mode.row": "Baris",

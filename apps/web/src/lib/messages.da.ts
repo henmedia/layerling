@@ -3368,7 +3368,7 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "array.cancel": "Annullér mønster",
   "array.helpRow": "Markeringen gentages med jævn afstand, langs X, Y og Z på én gang hvis du vil (en diagonal række, en trappe). Negativ afstand løber den anden vej.",
   "array.helpGrid": "Markeringen gentages i kolonner langs X og rækker langs Y, som hullerne i en hulplade. Én kolonne eller én række giver en enkelt linje. En negativ afstand går den anden vej.",
-  "array.helpCircle": "Markeringen spredes rundt om centrum. En stigning pr. kopi laver en skrue, en radiusændring en spiral. Tip: klik en flade med \"Sæt rotationspunkt\" så sidder centrum der.",
+  "array.helpCircle": "Markeringen spredes rundt om centrum. En stigning pr. kopi laver en skrue, en radiusændring en spiral. Tip: klik en flade med \"Sæt rotationspunkt\" så sidder centrum der. Uden rotationspunkt er centrum midten af pladen, så en del uden for midten får en stor cirkel.",
   "array.helpCirclePivot": "Markeringen spredes rundt om centrum – det kommer fra det rotationspunkt du har sat.",
   "array.mode": "Layout",
   "array.mode.row": "Række",

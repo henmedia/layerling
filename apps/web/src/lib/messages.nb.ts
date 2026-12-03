@@ -2788,7 +2788,7 @@ export const MESSAGES_NB: Partial<Record<MessageKey, string>> = {
   "array.cancel": "Avbryt mønster",
   "array.helpRow": "Utvalget gjentas med jevn avstand, langs X, Y og Z samtidig om du vil (en skrå rad, en trapp). En negativ avstand går i motsatt retning.",
   "array.helpGrid": "Utvalget gjentas i kolonner langs X og rader langs Y, som hullene i en hullplate. Én kolonne eller én rad gir én enkelt linje. En negativ avstand går i motsatt retning.",
-  "array.helpCircle": "Utvalget fordeles rundt midtpunktet. En stigning per kopi lager en skrue, og en radiusendring lager en spiral. Tips: klikk på en flate med «Sett rotasjonspunkt», så plasseres midtpunktet der.",
+  "array.helpCircle": "Utvalget fordeles rundt midtpunktet. En stigning per kopi lager en skrue, og en radiusendring lager en spiral. Tips: klikk på en flate med «Sett rotasjonspunkt», så plasseres midtpunktet der. Uten rotasjonspunkt er midtpunktet midten av platen, så en del som står utenfor midten får en stor sirkel.",
   "array.helpCirclePivot": "Utvalget fordeles rundt midtpunktet – det hentes fra rotasjonspunktet du har satt.",
   "array.mode": "Oppsett",
   "array.mode.row": "Rad",

@@ -2472,7 +2472,7 @@ export const MESSAGES_PT_PT: Partial<Record<MessageKey, string>> = {
   "array.cancel": "Cancelar padrão",
   "array.helpRow": "A seleção repete-se com espaçamento regular, ao longo de X, Y e Z em simultâneo, se quiseres (uma fila diagonal ou uma escada). Um espaçamento negativo inverte o sentido nesse eixo.",
   "array.helpGrid": "A seleção repete-se em colunas ao longo de X e em filas ao longo de Y, como os furos de uma placa perfurada. Uma única coluna ou fila produz uma linha. Um espaçamento negativo inverte o sentido nessa direção.",
-  "array.helpCircle": "A seleção é distribuída em torno do centro. Uma subida por cópia cria uma hélice e uma variação do raio cria uma espiral. Dica: clica numa face com \"Definir pivô de rotação\" para colocar aí o centro.",
+  "array.helpCircle": "A seleção é distribuída em torno do centro. Uma subida por cópia cria uma hélice e uma variação do raio cria uma espiral. Dica: clica numa face com \"Definir pivô de rotação\" para colocar aí o centro. Sem pivô de rotação, o centro é o meio da placa, por isso uma peça afastada dele fica com um círculo grande.",
   "array.helpCirclePivot": "A seleção é distribuída em torno do centro definido pelo pivô de rotação.",
   "array.mode": "Disposição",
   "array.mode.row": "Fila",
