@@ -785,6 +785,20 @@ export const SURFACE_TEXTURE_PREVIEW_TRIANGLES = 200_000;
 
 /** Cut along their cell borders (see sliceCells; bricks: sliceBricks; squares and triangles: sliceTiles; half-timbering: sliceTimber). */
 const CELL_PATTERNS: readonly SurfaceTexturePattern[] = ["honeycomb", "bumps", "cells", "bricks", "timber", "squares", "triangles"];
+/** A face looks straight along an axis when its normal lies within 2 degrees of it (as a box's sides do). */
+const STRAIGHT_FLAT = 0.9994;
+/**
+ * Bricks, half-timbering, stone walls, squares and triangles all round (Discussion #1204): a face leaning up to 30 degrees
+ * off an axis counts as that axis' flat face too. On a slightly bent wall (a model railway's, its outside a row of
+ * narrow faces each turned a little further) only the faces within 2 degrees of the axis were cut along the joints; the
+ * others were refined and took the pattern's value at their points, and the joints there came out ragged, doubled and
+ * broken off. Now they are cut as the straight ones, seen along the axis - the bricks there a little longer, by 1/cos
+ * of the lean (15 % at 30 degrees) - and the pattern there is that axis' projection alone (see wallWeights).
+ */
+const LEANING_FLAT = Math.cos(Math.PI / 6);
+/** The patterns whose joints and edges are cut along straight lines in the plane, which a leaning face takes too (see LEANING_FLAT). */
+const WALL_PATTERNS: readonly SurfaceTexturePattern[] = ["bricks", "timber", "stones", "squares", "triangles"];
+
 /** Tiles of one size with one gap in a grid (see fitTiles, tileValue and sliceTiles). */
 const TILE_PATTERNS: readonly SurfaceTexturePattern[] = ["squares", "triangles"];
 /**
@@ -2784,19 +2798,43 @@ export function surfaceTextureValueAt(x: number, y: number, z: number, nx: numbe
     return patternValue(...turnOnFace(pos[i1], pos[i2], s, layout), s, layout, i1, planeKey(pos[AXIS_INDEX[s.axis]]));
   }
   // All round: three projections, weighted by the normal; the one along the axis turned (see faceTurn).
-  const wx = nx ** 4, wy = ny ** 4, wz = nz ** 4;
+  const [wx, wy, wz] = WALL_PATTERNS.includes(s.pattern) ? wallWeights(nx, ny, nz) : [nx ** 4, ny ** 4, nz ** 4];
   const sum = wx + wy + wz || 1;
   const ax = AXIS_INDEX[s.axis];
-  const along = (k: number, u: number, v: number, uAxis: number) => (k === ax ? patternValue(...turnOnFace(u, v, s, layout), s, layout, uAxis, planeKey(pos[k])) : patternValue(u, v, s, layout, uAxis, planeKey(pos[k])));
+  const nl = Math.hypot(nx, ny, nz) || 1;
+  const normal = [nx / nl, ny / nl, nz / nl];
+  const along = (k: number, u: number, v: number, uAxis: number) => (k === ax ? patternValue(...turnOnFace(u, v, s, layout), s, layout, uAxis, allRoundFace(pos[k], normal[k])) : patternValue(u, v, s, layout, uAxis, allRoundFace(pos[k], normal[k])));
   // Seen along z, a top or bottom: its bricks fitted of its own (see SurfaceTextureLayout.capBricks).
   // A projection without weight is not asked for (on a box's face two of three).
   return ((wx > 0 ? wx * along(0, y, z, 1) : 0) + (wy > 0 ? wy * along(1, x, z, 0) : 0) + (wz > 0 ? wz * along(2, x, y, 3) : 0)) / sum;
+}
+
+/**
+ * A wall pattern's weights of the three projections all round: none for an axis the normal leans more than 60 degrees
+ * from (|n| below a half), so on a face leaning up to 30 degrees off an axis that axis' projection is alone, as the face is
+ * cut (see LEANING_FLAT); between those cones the projections blend, evenly where the normal leans as far from all three.
+ */
+function wallWeights(nx: number, ny: number, nz: number): [number, number, number] {
+  const w = (n: number) => Math.max(0, Math.abs(n) - 0.5) ** 2;
+  return [w(nx), w(ny), w(nz)];
 }
 
 /** A face seen along an axis, told apart from the others seen that way by where it lies along it (to a thousandth of a mm). */
 function planeKey(at: number) {
   return Math.round(at * 1000);
 }
+
+/**
+ * All round, the face a point lies on seen along an axis (see planeKey), `n` the share of its normal along it: a straight
+ * face by where it lies, a leaning one (see LEANING_FLAT) by the side it faces alone - its points lie at many places
+ * along the axis, and the head joints a border leaves as stubs are told by face (see brickJointsOff).
+ */
+function allRoundFace(at: number, n: number) {
+  return Math.abs(n) >= STRAIGHT_FLAT ? planeKey(at) : n >= 0 ? LEANING_FACE : -LEANING_FACE;
+}
+
+/** The face key of a leaning face (see allRoundFace): beyond any place a straight face's key stands for. */
+const LEANING_FACE = Number.MAX_SAFE_INTEGER;
 
 /** Round the axis: 1 on a wall facing away from it, -1 on one facing it (a cup's inside). */
 function wallSide(pos: number[], normal: number[], s: SurfaceTextureSettings, layout: SurfaceTextureLayout) {
@@ -2822,7 +2860,8 @@ function brickFrame(x: number, y: number, z: number, nx: number, ny: number, nz:
     return { u: pos[i1], v: pos[i2], axis: i1, face: planeKey(pos[AXIS_INDEX[s.axis]]) };
   }
   const k = Math.abs(nx) >= Math.abs(ny) && Math.abs(nx) >= Math.abs(nz) ? 0 : Math.abs(ny) >= Math.abs(nz) ? 1 : 2;
-  return k === 0 ? { u: y, v: z, axis: 1, face: planeKey(x) } : k === 1 ? { u: x, v: z, axis: 0, face: planeKey(y) } : { u: x, v: y, axis: 3, face: planeKey(z) };
+  const face = allRoundFace(pos[k], normal[k] / (Math.hypot(nx, ny, nz) || 1));
+  return k === 0 ? { u: y, v: z, axis: 1, face } : k === 1 ? { u: x, v: z, axis: 0, face } : { u: x, v: y, axis: 3, face };
 }
 
 /**
@@ -3387,9 +3426,10 @@ function sidesAlongAxes(outline: SurfaceOutline) {
 /**
  * All round: the input faces that look straight along an axis (|normal| within 2 degrees of it, like a box's sides),
  * by axis (0, 1, 2) - there the pattern is that axis' flat projection alone and can be cut like a flat one. 255 for the
- * rest and for faces that stay smooth; null when no face is straight.
+ * rest and for faces that stay smooth; null when no face is straight. `within`: the least share of the normal along the
+ * axis - a wall pattern takes faces leaning further too (see LEANING_FLAT).
  */
-function straightFaces(base: SurfaceBase, smoothFace: Uint8Array) {
+function straightFaces(base: SurfaceBase, smoothFace: Uint8Array, within = STRAIGHT_FLAT) {
   const v = base.vertices, I = base.indices;
   const axisOf = new Uint8Array(I.length / 3).fill(255);
   let any = false;
@@ -3399,7 +3439,7 @@ function straightFaces(base: SurfaceBase, smoothFace: Uint8Array) {
     const l = Math.hypot(n[0], n[1], n[2]);
     if (l === 0) continue;
     for (let k = 0; k < 3; k += 1) {
-      if (Math.abs(n[k]) / l >= 0.9994) {
+      if (Math.abs(n[k]) / l >= within) {
         axisOf[t / 3] = k;
         any = true;
       }
@@ -7040,7 +7080,7 @@ export function createSurfaceTextureSession(positions: ArrayLike<number>) {
     const cutsFlat = stripes || stones || CELL_PATTERNS.includes(s.pattern);
     // Around a cylinder, a picked top or bottom lies flat (see SurfaceTextureLayout.flatCaps): cut like a straight face.
     const caps = layout.flatCaps ? capFaces(base, smooth.faces, AXIS_INDEX[s.axis]) : null;
-    const straight = s.projection === "allRound" && cutsFlat ? straightFaces(base, smooth.faces) : cutsFlat ? caps : null;
+    const straight = s.projection === "allRound" && cutsFlat ? straightFaces(base, smooth.faces, WALL_PATTERNS.includes(s.pattern) ? LEANING_FLAT : STRAIGHT_FLAT) : cutsFlat ? caps : null;
     // Faces the pattern is not cut into round the axis: those staying smooth and the flat top and bottom.
     const roundSkip = caps ? Uint8Array.from(smooth.faces, (sm, f) => (sm || caps[f] !== 255 ? 1 : 0)) : smooth.faces;
     // Each axis' straight faces as flat ones: turned (faceTurn) only on those seen along the body's axis.
