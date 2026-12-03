@@ -21268,3 +21268,102 @@ html[data-theme="dark"] .layer-view-chart path {
   cursor: default;
   opacity: 0.55;
 }
+
+/* The material look at the bottom of the colour card (Discussion #1529): finishes as small chips, ready materials as swatches with their name. */
+.finish-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.finish-choice {
+  padding: 4px 8px;
+  border: 1px solid rgba(68, 50, 31, 0.22);
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.finish-choice[aria-pressed="true"] {
+  border-color: #c4682c;
+  background: rgba(196, 104, 44, 0.14);
+  font-weight: 700;
+}
+
+.finish-presets {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 5px;
+}
+
+.finish-preset {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  padding: 3px 6px 3px 3px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 12px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.finish-preset > span:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.finish-preset:hover:not(:disabled),
+.finish-choice:hover:not(:disabled) {
+  background: rgba(152, 132, 111, 0.12);
+}
+
+.finish-preset.selected {
+  border-color: #c4682c;
+}
+
+.finish-preset-swatch {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  border: 1px solid rgba(68, 50, 31, 0.22);
+  border-radius: 999px;
+  background: var(--shape-swatch);
+}
+
+/* A hint of the look on the swatch itself: a highlight for metal, rings for wood, mottling for stone. */
+.finish-preset[data-finish="metal"] .finish-preset-swatch,
+.finish-preset[data-finish="brushed"] .finish-preset-swatch {
+  background: radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 0.85), transparent 45%), linear-gradient(160deg, var(--shape-swatch) 30%, rgba(0, 0, 0, 0.35)), var(--shape-swatch);
+}
+
+.finish-preset[data-finish="wood"] .finish-preset-swatch {
+  background: repeating-radial-gradient(circle at 0% 50%, transparent 0 3px, rgba(60, 30, 10, 0.28) 3px 4px), var(--shape-swatch);
+}
+
+.finish-preset[data-finish="stone"] .finish-preset-swatch {
+  background: radial-gradient(circle at 30% 60%, rgba(0, 0, 0, 0.22) 0 2px, transparent 3px), radial-gradient(circle at 70% 30%, rgba(0, 0, 0, 0.18) 0 2px, transparent 3px), linear-gradient(135deg, transparent 45%, rgba(0, 0, 0, 0.25) 50%, transparent 55%), var(--shape-swatch);
+}
+
+.finish-hint {
+  color: #84715d;
+  font-size: 11px;
+  line-height: 1.35;
+}
+
+html[data-theme="dark"] .finish-choice,
+html[data-theme="dark"] .finish-preset-swatch {
+  border-color: #6a5640;
+}
+
+html[data-theme="dark"] .finish-hint {
+  color: #b9a68f;
+}

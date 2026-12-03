@@ -7,6 +7,7 @@ import { deleteSketchDraft, loadSketchDraft, saveSketchDraft, sketchHasWork, typ
 import { normalizeNarrowStart, normalizeSlopeCurve, normalizeSlopeFrom, normalizeSlopeSide, shapeSupportsNarrow, shapeSupportsSlope } from "@/lib/slopeAlong";
 import { AlertTriangle, X } from "lucide-react";
 import { bodyLocked, groupHeld, holdsShapeLock, patchFitsShapeLock, shapeLockBroken } from "@/lib/shapeLock";
+import { SHAPE_FINISHES, isShapeFinish } from "@/lib/shapeFinish";
 import { ObjectListPanel } from "@/components/workplane/ObjectListPanel";
 import { useSelectionSets } from "@/components/workplane/useSelectionSets";
 import { readSelectionSets } from "@/lib/selectionSets";
@@ -17014,6 +17015,12 @@ export function LayerlingEditor({
         if (typeof params.shapeLocked === "boolean") patch.shapeLocked = params.shapeLocked || undefined;
         if (typeof params.hidden === "boolean") patch.hidden = params.hidden;
         if (typeof params.transparent === "boolean") patch.transparent = params.transparent || undefined;
+        // A material look in the view (Discussion #1529); "standard" takes it away.
+        if (params.finish !== undefined) {
+          if (params.finish !== "standard" && !isShapeFinish(params.finish)) throw new Error(`finish must be standard, ${SHAPE_FINISHES.join(", ")}`);
+          if (params.finish !== "standard" && (patch.hole ?? target.hole)) throw new Error("A hole has no material look");
+          patch.finish = params.finish === "standard" ? undefined : params.finish;
+        }
         if (typeof params.multicolor === "boolean") patch.multicolor = params.multicolor;
         // What the group does with its parts when it is resized (Discussion #526).
         if (params.groupResize !== undefined) {

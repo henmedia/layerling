@@ -494,7 +494,7 @@ export const tools = [
   },
   {
     name: "layerling_read_scene",
-    description: "Read the current scene, selection, workspace units, and exact object dimensions from an open Layerling editor. selectionSets lists the selections kept under a name with their object ids. Every object has a settings block beside its dimensions (side count, thread size and pitch, spring turns, taper, lettering ...); each value in it can be passed again to layerling_create_shape and layerling_update_object. settings.sidesFollowSize true: no fixed side count, the number shown follows the current size. Where they apply an object also reports textBack (a tag's back text) and textBackFill, transparent, multicolor, lidFor / insertFor (the body a lid or insert was made for) and vaseAssembled.",
+    description: "Read the current scene, selection, workspace units, and exact object dimensions from an open Layerling editor. selectionSets lists the selections kept under a name with their object ids. Every object has a settings block beside its dimensions (side count, thread size and pitch, spring turns, taper, lettering ...); each value in it can be passed again to layerling_create_shape and layerling_update_object. settings.sidesFollowSize true: no fixed side count, the number shown follows the current size. Where they apply an object also reports textBack (a tag's back text) and textBackFill, transparent, finish (the material look), multicolor, lidFor / insertFor (the body a lid or insert was made for) and vaseAssembled.",
     inputSchema: {
       ...editorTargetSchema,
       properties: {
@@ -683,7 +683,7 @@ export const tools = [
   },
   {
     name: "layerling_update_object",
-    description: "Update one object: exact dimensions, position, color, name, hole state, see-through display, rotations, locked, shape-locked and hidden state, and everything the shape has beyond its size - the side count of a cylinder, the diameter of a thread, the turns of a spring, the lettering of a text. Changing a thread's diameter or pitch moves width and depth with it.",
+    description: "Update one object: exact dimensions, position, color, name, hole state, see-through display, material look (finish), rotations, locked, shape-locked and hidden state, and everything the shape has beyond its size - the side count of a cylinder, the diameter of a thread, the turns of a spring, the lettering of a text. Changing a thread's diameter or pitch moves width and depth with it.",
     inputSchema: {
       ...editorTargetSchema,
       required: ["id"],
@@ -695,6 +695,7 @@ export const tools = [
         hole: { type: "boolean" },
         makeEllipse: { type: "boolean", description: "Cylinder only: make it an ellipse - the same body, but width and depth can then differ (a cylinder always stays round). Not for a cylinder with an edge treatment or a wall, or a turned, imported or grouped one. Pass width and depth in the same call to set them." },
         transparent: { type: "boolean" },
+        finish: { type: "string", enum: ["standard", "matte", "glossy", "metal", "brushed", "wood", "stone"], description: "The material look in the 3D view (Discussion #1529), together with color: metal in grey reads as steel, in gold as brass; wood and stone draw grain or mottling over the colour. Display only, like transparent - the body, its colour in files and every export stay as they are. standard takes it away. Not for holes. read_scene reports it as finish." },
         multicolor: { type: "boolean", description: "Groups only: show every part in its own colour (Tinkercad's Multicolor) instead of the group colour." },
         groupResize: { type: "string", enum: ["stretch", "keepParts"], description: "Groups and bundles only: what the group does with its parts when it is resized (Discussion #526). stretch (the default) stretches them all with it. keepParts stretches only the parts that reach across at least nine tenths of the group along the axis that changes (the plate, a wall, the hollow of a box), keeping their distance to both sides; every other part keeps its own size and its distance to the nearer side, and a centred one stays centred - so the corner holes of a plate made longer stay round and where they were. A group inside that the resize stretches is built again by the same rule, as deep as the groups go (#2171). A part the group becomes too small for shrinks with it after all. Applies to every later resize (width, depth, height here, scale_objects, the handles) and, set on a group that is stretched already, at once; the answer comes after the group is built again. A mirrored, tapered or deformed group, or one with fillets, chamfers or a texture of its own, stretches everything." },
         rotationPivot: {
@@ -709,7 +710,7 @@ export const tools = [
           description: "The point this body turns about, in workplane coordinates like x, z and elevation. It stays with the body: it moves, turns and scales with it, and the rotate handle and R key turn the body about it. null removes it.",
         },
         locked: { type: "boolean", description: "A locked object refuses every change until a call passes locked: false." },
-        shapeLocked: { type: "boolean", description: "Lock shape (#1277), the second level of locking: the object can still be moved, turned, lifted, aligned, copied and grouped with others, but its size, its settings, its name and its body stay as they are - no resizing, ungrouping, mirroring, edge tools or deleting, and a group holding such a part keeps its size. A copy keeps the lock. While it is on, update_object takes only x, z, elevation, rotation, rotationX, rotationZ, rotationPivot, hidden, transparent and locked; pass shapeLocked: false in the same call to change anything else." },
+        shapeLocked: { type: "boolean", description: "Lock shape (#1277), the second level of locking: the object can still be moved, turned, lifted, aligned, copied and grouped with others, but its size, its settings, its name and its body stay as they are - no resizing, ungrouping, mirroring, edge tools or deleting, and a group holding such a part keeps its size. A copy keeps the lock. While it is on, update_object takes only x, z, elevation, rotation, rotationX, rotationZ, rotationPivot, hidden, transparent, finish and locked; pass shapeLocked: false in the same call to change anything else." },
         hidden: { type: "boolean" },
         stroke: {
           anyOf: [

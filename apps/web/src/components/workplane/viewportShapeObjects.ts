@@ -60,6 +60,14 @@ import { createPyramidGeometry } from "@/lib/pyramidGeometry";
 import { bandLevels, positionsForTwist, twistBandCount, twistEdgeLength } from "@/lib/heightSlices";
 import { toCreasedNormals } from "@/lib/creasedNormals";
 import { canPaintShape } from "@/lib/paint";
+import { finishLook, shapeFinish, type ShapeFinishPattern } from "@/lib/shapeFinish";
+import {
+  FINISH_PATTERN_FRAGMENT_DECLARATION,
+  FINISH_PATTERN_VERTEX,
+  FINISH_PATTERN_VERTEX_DECLARATION,
+  finishEnvironmentTexture,
+  finishPatternFragment,
+} from "@/components/workplane/finishMaterial";
 import { paintedBodyMesh } from "@/lib/paintMesh";
 import { shapeHasAlongDeform, slopePositions } from "@/lib/slopeAlong";
 import { DEFAULT_EDGE_LINE_COLOR } from "@/lib/workplaneGrid";
@@ -656,6 +664,8 @@ export function shapeMaterialSignature(shape: WorkplaneShape): string {
     letterColor: gridfinityLabelColor(shape),
     hole: shape.hole ? `${strongHoles ? "strong" : "plain"}:${holeOpacitySetting}` : false,
     transparent: Boolean(shape.transparent),
+    // A material look of its own (Discussion #1529) draws the body with another material.
+    finish: shapeFinish(shape) ?? "",
     multicolor: shape.groupedShapes?.length ? groupShowsPartColors(shape) : undefined,
     // A group turned into a bundle (or back) changes the colour of its selection outline.
     selectionOutline: selectionOutlineColorForShape(shape),
@@ -2059,13 +2069,21 @@ export function sharedShapeMaterial(shape: WorkplaneShape, vertexColors = false)
   if (look) vertexColors = false;
   const seeThrough = !look && !shape.hole && Boolean(shape.transparent);
   const color = look ? TEXTURE_LOOK_COLOR : shape.hole ? (strongHoles ? STRONG_HOLE_COLOR : "#b7c0c9") : vertexColors ? "#ffffff" : shape.color;
-  const roughness = look ? 0.82 : shape.hole ? 0.88 : 0.57;
+  // A material look of its own (Discussion #1529), for a solid only and not while the texture is looked at.
+  const finish = look ? finishLook(undefined) : finishLook(shapeFinish(shape));
+  const roughness = look ? 0.82 : shape.hole ? 0.88 : finish.roughness;
+  const metalness = shape.hole ? 0.02 : finish.metalness;
+  const pattern = shape.hole ? undefined : finish.pattern;
+  const reflection = shape.hole ? 0 : finish.reflection;
   const key = JSON.stringify({
     color,
     vertexColors,
     transparent: Boolean(shape.hole) || seeThrough,
     opacity: shape.hole ? holeOpacity(shape) : seeThrough ? TRANSPARENT_SOLID_OPACITY : 1,
     roughness,
+    metalness,
+    pattern,
+    reflection,
     depthWrite: !seeThrough,
     side: "double",
   });
@@ -2081,11 +2099,15 @@ export function sharedShapeMaterial(shape: WorkplaneShape, vertexColors = false)
     transparent: Boolean(shape.hole) || seeThrough,
     opacity: shape.hole ? holeOpacity(shape) : seeThrough ? TRANSPARENT_SOLID_OPACITY : 1,
     roughness,
-    metalness: 0.02,
+    metalness,
     depthWrite: !seeThrough,
     side: THREE.DoubleSide,
   });
-  if (!shape.hole) addOverhangTint(material);
+  if (reflection > 0) {
+    material.envMap = finishEnvironmentTexture();
+    material.envMapIntensity = reflection;
+  }
+  if (!shape.hole) addOverhangTint(material, pattern);
   material.userData.cached = true;
   material.userData.sharedShapeMaterialKey = key;
   sharedShapeMaterialCache.set(key, { material, users: 0 });
@@ -2097,26 +2119,31 @@ export function sharedShapeMaterial(shape: WorkplaneShape, vertexColors = false)
  * space - steeper than the limit towards the ground and not lying on the
  * plate. Same rule as overhangArea() for MCP.
  */
-export function addOverhangTint(material: THREE.MeshStandardMaterial) {
+export function addOverhangTint(material: THREE.MeshStandardMaterial, pattern?: ShapeFinishPattern) {
+  // The pattern of a material look (Discussion #1529) goes in first, so the overhang hatching still covers it.
+  const patternVertex = pattern ? `\n${FINISH_PATTERN_VERTEX_DECLARATION}` : "";
+  const patternPosition = pattern ? `\n${FINISH_PATTERN_VERTEX}` : "";
+  const patternDeclaration = pattern ? `\n${FINISH_PATTERN_FRAGMENT_DECLARATION}` : "";
+  const patternColor = pattern ? `\n${finishPatternFragment(pattern)}` : "";
   material.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, overhangUniforms);
     shader.vertexShader = shader.vertexShader
-      .replace("#include <common>", "#include <common>\nvarying vec3 vOverhangNormal;\nvarying float vOverhangY;")
+      .replace("#include <common>", `#include <common>\nvarying vec3 vOverhangNormal;\nvarying float vOverhangY;${patternVertex}`)
       .replace(
         "#include <project_vertex>",
-        "#include <project_vertex>\nvOverhangNormal = normalize( transpose( inverse( mat3( modelMatrix ) ) ) * objectNormal );\nvOverhangY = ( modelMatrix * vec4( transformed, 1.0 ) ).y;",
+        `#include <project_vertex>\nvOverhangNormal = normalize( transpose( inverse( mat3( modelMatrix ) ) ) * objectNormal );\nvOverhangY = ( modelMatrix * vec4( transformed, 1.0 ) ).y;${patternPosition}`,
       );
     shader.fragmentShader = shader.fragmentShader
       .replace(
         "#include <common>",
-        "#include <common>\nvarying vec3 vOverhangNormal;\nvarying float vOverhangY;\nuniform float uOverhangOn;\nuniform float uOverhangLimit;\nuniform float uOverhangPlateY;\nuniform vec3 uOverhangColor;",
+        `#include <common>\nvarying vec3 vOverhangNormal;\nvarying float vOverhangY;\nuniform float uOverhangOn;\nuniform float uOverhangLimit;\nuniform float uOverhangPlateY;\nuniform vec3 uOverhangColor;${patternDeclaration}`,
       )
       .replace(
         "#include <color_fragment>",
-        "#include <color_fragment>\nif ( uOverhangOn > 0.5 && vOverhangY > uOverhangPlateY && -normalize( vOverhangNormal ).y > uOverhangLimit ) diffuseColor.rgb = mod( gl_FragCoord.x + gl_FragCoord.y, 14.0 ) < 7.0 ? uOverhangColor : vec3( 1.0, 0.86, 0.82 );",
+        `#include <color_fragment>${patternColor}\nif ( uOverhangOn > 0.5 && vOverhangY > uOverhangPlateY && -normalize( vOverhangNormal ).y > uOverhangLimit ) diffuseColor.rgb = mod( gl_FragCoord.x + gl_FragCoord.y, 14.0 ) < 7.0 ? uOverhangColor : vec3( 1.0, 0.86, 0.82 );`,
       );
   };
-  material.customProgramCacheKey = () => "layerling-overhang";
+  material.customProgramCacheKey = () => (pattern ? `layerling-overhang-${pattern}` : "layerling-overhang");
 }
 
 

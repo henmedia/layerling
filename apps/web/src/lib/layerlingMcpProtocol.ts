@@ -78,6 +78,8 @@ export type LayerlingMcpShapeSummary = {
   textBack?: TagBack;
   textBackFill?: boolean;
   transparent?: boolean;
+  /** The material look in the 3D view (Discussion #1529), when the object has one. */
+  finish?: WorkplaneShape["finish"];
   multicolor?: boolean;
   /** The id of the body a lid or an insert was made for. */
   lidFor?: string;
