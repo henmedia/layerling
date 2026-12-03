@@ -21,7 +21,7 @@ import { sha256Hex } from "@/lib/projectAssets";
  *   would make bodies that run through each other. A merged letter has straight pieces where
  *   it had curves, fine enough not to show.
  *
- * A design keeps only the letters its texts use (typefaceSubset), never the whole file.
+ * A design keeps only A to Z, a to z and the other letters its texts use (typefaceSubset), never the whole file.
  */
 
 export const CUSTOM_FONT_PREFIX = "custom:";

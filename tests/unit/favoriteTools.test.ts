@@ -155,7 +155,7 @@ describe("favourites in the editor (Discussion #2327)", () => {
     expect(HISTORY_VIEW_COMMANDS.has("attachments")).toBe(true);
   });
 
-  it("draws the group with its buttons and a button that lets it float", () => {
+  it("draws the group with its buttons", () => {
     const items = [
       { id: "fillet", label: "Fillet", group: "edgesWalls", node: createElement("button", { "data-favorite-id": "fillet" }, "F") },
       { id: "export", label: "Export", group: "manage", node: createElement("button", { "data-favorite-id": "export" }, "E") },
@@ -165,7 +165,6 @@ describe("favourites in the editor (Discussion #2327)", () => {
     expect(section?.dataset.group).toBe("favorites");
     expect(section?.dataset.collapse).toBe("20");
     expect([...host.querySelectorAll<HTMLElement>("[data-favorite-slot]")].map((slot) => slot.dataset.favoriteSlot)).toEqual(["fillet", "export"]);
-    act(() => host.querySelector<HTMLButtonElement>(".favorites-float-button")!.click());
-    expect(readFavoriteTools().floating).toBe(true);
+    expect(host.querySelector(".favorites-float-button")).toBeNull();
   });
 });

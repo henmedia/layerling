@@ -351,8 +351,8 @@ export async function loadGlyphsForText(text: string): Promise<void> {
 
 /*
  * Fonts of one's own (customFonts.ts), by their id ("custom:<hash of the file>"). A font read
- * from a file or from the computer is complete; one a design brought along holds only the
- * letters its texts use. A complete one always wins; the letters of several designs add up.
+ * from a file or from the computer is complete; one a design brought along holds only A to Z,
+ * a to z and the other letters its texts use. A complete one always wins; the letters of several designs add up.
  */
 type CustomFontEntry = { id: string; name: string; data: FontData; complete: boolean; font: Font | null; revision: number };
 

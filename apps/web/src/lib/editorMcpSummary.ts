@@ -1,4 +1,5 @@
 
+import { shapeFinish } from "@/lib/shapeFinish";
 import { paintColors } from "@/lib/paint";
 import { loftMeasures } from "@/lib/loftGeometry";
 import { roundSideCount } from "@/lib/roundSideCount";
@@ -208,6 +209,7 @@ export function mcpShapeSummary(shape: WorkplaneShape): LayerlingMcpShapeSummary
     ...(shape.textBack ? { textBack: shape.textBack } : {}),
     ...(shape.textBackFill ? { textBackFill: true } : {}),
     ...(shape.transparent ? { transparent: true } : {}),
+    ...(shapeFinish(shape) ? { finish: shapeFinish(shape) } : {}),
     ...(shape.multicolor ? { multicolor: true } : {}),
     // A lid and an insert say which body they were made for.
     ...(shape.lidFor ? { lidFor: shape.lidFor.body } : {}),
@@ -219,6 +221,7 @@ export function mcpShapeSummary(shape: WorkplaneShape): LayerlingMcpShapeSummary
     ...(shape.qrCode ? { qrCode: shape.qrCode } : {}),
     ...(shape.sbcBoard ? { sbcBoard: shape.sbcBoard } : {}),
     ...(shape.fan ? { fan: shape.fan } : {}),
+    ...(shape.foldingHandle ? { foldingHandle: shape.foldingHandle } : {}),
     // A surface texture: its settings, the masks as a count, and whether the body under it is kept to change or remove it.
     ...(shape.surfaceTexture ? { surfaceTexture: { ...shape.surfaceTexture, masks: shape.surfaceTexture.masks.length, changeable: Boolean(surfaceTextureEntry(shape)) } } : {}),
     ...(shape.surfaceTextureLayers?.length ? { surfaceTextureLayers: shape.surfaceTextureLayers.map((layer) => ({ pattern: layer.pattern, faces: layer.faces.length, ...(layer.region ? { region: layer.region.points.length } : {}) })) } : {}),

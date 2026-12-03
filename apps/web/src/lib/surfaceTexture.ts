@@ -37,6 +37,9 @@
  * - A natural stone wall: refined evenly, finer at the stones' edges, then
  *   cut along every stone's outline and the rounding of its edge (see
  *   stoneCuts); another seed, other stones.
+ * - A roof (for model buildings, see surfaceTextureRoof.ts): shingles, shakes,
+ *   slate, pantiles, beaver tails or a metal roof, laid in courses from the
+ *   eave up the slope of every face; refined evenly, finer at the butts.
  * - Knitting, rope, basket weave, carbon (twill), grain and an image (a grey
  *   height map, see surfaceTextureImages.ts): refined evenly, finer where the
  *   value jumps; round the axis a weave and carbon are cut along their bands too.
@@ -92,6 +95,7 @@ import {
 import { crackEdgeNear, crackFillBody, crackNetwork, crackValue, surfaceFillBody, surfaceIndex, type CrackNetwork, type CrackSurfaceIndex } from "@/lib/surfaceTextureCracks";
 import { SURFACE_IMAGE_OUTLINE_UNITS } from "@/lib/surfaceImageOutline";
 import { nearestSurfacePoint, unfoldSurface } from "@/lib/surfaceTextureUnfold";
+import { ROOF_KINDS, roofFit, roofValue } from "@/lib/surfaceTextureRoof";
 import { BARK_KINDS, BARK_STARTS, BARK_WOOD, barkValue, WOOD_CUTS, WOOD_KINDS, WOOD_RINGS, woodFrame, woodValue, type WoodFrame } from "@/lib/surfaceTextureWood";
 import { nearestOnOutline, outlineAngle, outlineRing, prismOutline, type SurfaceOutline } from "@/lib/surfaceTextureOutline";
 import {
@@ -101,13 +105,14 @@ import {
   ownImageKey,
   sampleGreyImage,
   SURFACE_TEXTURE_IMAGE_PRESETS,
+  SURFACE_TEXTURE_ROUND_IMAGES,
   SURFACE_TEXTURE_IMAGE_TILE,
   surfaceTexturePresetImage,
   type GreyImage,
   type SurfaceTextureOwnImage,
 } from "@/lib/surfaceTextureImages";
 
-export const SURFACE_TEXTURE_PATTERNS = ["grooves", "knurl", "honeycomb", "bumps", "cells", "hammered", "topographic", "bricks", "siding", "timber", "stones", "squares", "triangles", "knit", "rope", "weave", "bark", "wood", "carbon", "grain", "image", "cracks", "text"] as const;
+export const SURFACE_TEXTURE_PATTERNS = ["grooves", "knurl", "honeycomb", "bumps", "cells", "hammered", "topographic", "bricks", "siding", "timber", "stones", "roof", "squares", "triangles", "knit", "rope", "weave", "bark", "wood", "carbon", "grain", "image", "cracks", "text"] as const;
 export type SurfaceTexturePattern = (typeof SURFACE_TEXTURE_PATTERNS)[number];
 /** Cross-section of a groove or joint: round (cosine), pointed (V) or flat (a flat floor with steep flanks). */
 /** round: a soft bell; pointed: a V (a cone on a bump); flat: a flat floor or top; dome: a half circle (half a ball on a bump). */
@@ -154,6 +159,13 @@ export type SurfaceTextureBrickBond = (typeof SURFACE_TEXTURE_BRICK_BONDS)[numbe
 /** Siding: the boards lie level, one above the other, or stand upright, side by side. */
 export const SURFACE_TEXTURE_SIDING_BOARDS = ["level", "upright"] as const;
 export type SurfaceTextureSidingBoards = (typeof SURFACE_TEXTURE_SIDING_BOARDS)[number];
+
+/**
+ * A roof's covering: asphalt shingles, wooden shakes, slate, clay pantiles, beaver-tail tiles or a standing-seam metal
+ * roof (Discussion #2333, see surfaceTextureRoof.ts).
+ */
+export const SURFACE_TEXTURE_ROOF_TYPES = ROOF_KINDS;
+export type SurfaceTextureRoofType = (typeof SURFACE_TEXTURE_ROOF_TYPES)[number];
 
 /**
  * Half-timbering: what the panels between the posts hold - nothing, braces (a diagonal in every field, leaning towards
@@ -530,6 +542,16 @@ export type SurfaceTextureSettings = {
   /** Natural stone wall: the mortar joint's width, mm. The seed lays the stones out anew. */
   stoneJoint: number;
   /**
+   * Roof: its covering. The spacing is a course's height (what a piece shows of itself), up the slope; a metal roof's
+   * the distance between two seams. The courses begin at the body's lowest point, the eave, and run level along it.
+   * The seed lays shakes and slates out anew.
+   */
+  roofType: SurfaceTextureRoofType;
+  /** Roof: a piece's width, mm (0: the covering's own, a share of the course's height); a metal roof's panel width. */
+  roofWidth: number;
+  /** Roof: the joint between two pieces of a course, mm (0: none). Pantiles and metal have none. */
+  roofGap: number;
+  /**
    * Squares and triangles: the gap between two of them, mm, from side to side (the spacing is a square's or a triangle's
    * side). Size and gap stay as set; round a body the gap is rounded so that a whole number goes round (see fitTiles).
    * Triangles stand in rows, pointing up and down in turn.
@@ -639,6 +661,9 @@ export const SURFACE_TEXTURE_DEFAULTS: Readonly<SurfaceTextureSettings> = Object
   stoneVary: 0.5,
   stoneRound: 0.5,
   stoneJoint: 0.8,
+  roofType: "shingles",
+  roofWidth: 0,
+  roofGap: 0.3,
   tileGap: 2,
   tileFromBottom: false,
   barkType: "oak",
@@ -697,6 +722,8 @@ export const SURFACE_TEXTURE_LIMITS: Record<NumberKey, [number, number]> = {
   stoneVary: [0, 1],
   stoneRound: [0, 1],
   stoneJoint: [0.1, 10],
+  roofWidth: [0, 200],
+  roofGap: [0, 5],
   tileGap: [0.2, 50],
   ringWidth: [0.3, 20],
   woodKnots: [0, 12],
@@ -719,6 +746,7 @@ const CHOICES = {
   carbonWeave: SURFACE_TEXTURE_CARBON_WEAVES,
   brickBond: SURFACE_TEXTURE_BRICK_BONDS,
   sidingBoards: SURFACE_TEXTURE_SIDING_BOARDS,
+  roofType: SURFACE_TEXTURE_ROOF_TYPES,
   timberBracing: SURFACE_TEXTURE_TIMBER_BRACINGS,
   barkType: SURFACE_TEXTURE_BARK_TYPES,
   woodType: SURFACE_TEXTURE_WOOD_TYPES,
@@ -902,6 +930,9 @@ export const SURFACE_TEXTURE_STARTERS: Partial<Record<SurfaceTexturePattern, Par
   // A panel about a metre wide and beams of 20 cm at 1:87; a corner post on both sides of a corner, as on a house.
   timber: { spacing: 12, depth: 0.8, direction: "outward", keepEdges: false },
   stones: { spacing: 8, depth: 0.8, direction: "outward", keepEdges: false },
+  // Courses of about 22 cm at 1:87, standing out, up to the ridge and the corners; faces up to 10 degrees from level stay
+  // smooth (a flat roof or a box's top), so a gentle roof of 15 degrees gets it as a steep one does.
+  roof: { spacing: 2.5, depth: 0.5, direction: "outward", keepEdges: false, topFree: 10 },
   // Squares and triangles stand out as tiles with steep walls (see TILE_WALL), sizes a 0.4 mm nozzle draws in whole lines.
   squares: { spacing: 4, depth: 0.6, profile: "flat", direction: "outward" },
   triangles: { spacing: 6, depth: 0.6, profile: "flat", direction: "outward" },
@@ -2185,6 +2216,8 @@ export type SurfaceTextureLayout = {
    * the body's bottom, so a whole board stands on it and the top one is cut, as on a house.
    */
   sidingRows?: { axis: number; origin: number };
+  /** Roof: the eave's height (the body's lowest z), where the first course begins, and where it begins along y on a level face. */
+  roofEave?: { z: number; y: number };
   /** Bricks flat or all round: per axis x, y, z a brick's length as fitted to the body's size along it, and where they begin. */
   brickAxes?: { origin: number; cell: number }[];
   /**
@@ -2616,7 +2649,7 @@ function beadValue(c: number, along: number, length: number, s: SurfaceTextureSe
  * rings, folded over one in rows), a border, or nothing (null: sharp).
  */
 function capEdgeMode(s: SurfaceTextureSettings, layout: SurfaceTextureLayout): "over" | "fold" | "bead" | null {
-  if (!layout.flatCaps || stuckOn(s) || s.pattern === "cracks" || s.pattern === "grain" || s.pattern === "wood") return null;
+  if (!layout.flatCaps || stuckOn(s) || s.pattern === "cracks" || s.pattern === "grain" || s.pattern === "wood" || s.pattern === "roof") return null;
   const canRunOver = RING_PATTERNS.includes(s.pattern) && (!layout.outline || layout.outline.ringable);
   if (s.capEdge === "bead") return "bead";
   if (!canRunOver || s.capEdge === "sharp") return null;
@@ -2685,6 +2718,10 @@ function patternValue(u: number, v: number, s: SurfaceTextureSettings, layout: S
     case "bark":
       return barkValue(s.barkType, u, v, layout.cell, layout.around, s.seed);
     case "image":
+      // A round image on a face seen along the axis: a tile's middle on the face's middle (Discussion #2309).
+      if (axis >= 0 && s.imageTiling !== "once" && (SURFACE_TEXTURE_ROUND_IMAGES as readonly string[]).includes(s.image)) {
+        return imageValue(u - layout.center[0] + layout.cell / 2, v - layout.center[1] + (layout.tileHeight || layout.cell) / 2, s, layout);
+      }
       return imageValue(u, v, s, layout);
     default:
       return 0;
@@ -2753,6 +2790,47 @@ function beadOver(value: number, [bead, keep]: [number, number]) {
 /** Under a border round a rim the pattern fades out between these shares of its half width (see surfaceTextureBeadAt). */
 const BEAD_KEEP = [0.5, 1.15];
 
+/**
+ * All round, patterns whose look has a direction (grooves, knurling, siding, knitting, rope, weave, carbon): on a face
+ * that leans to one side, as a pyramid's or a roof's do, the projection along the axis is laid the way the side
+ * projection it leans towards is. Seen from above alone, u ran along x on every face, so below about 45 degrees of
+ * slope - where the view from above weighs more than the view from the side - the grooves ran down the front and back
+ * but across the left and right (discussion #1543). Patterns fitted to the body's edges (bricks, timber, stones, tiles)
+ * and patterns without a direction keep the plain view from above.
+ */
+const LEANING_PATTERNS: readonly SurfaceTexturePattern[] = ["grooves", "knurl", "siding", "knit", "rope", "weave", "carbon"];
+
+/** How much a point counts as leaning, from its normal's share across the axis: none on a level top, all from about 6 degrees of slope on. */
+const LEAN_FROM = 0.03, LEAN_FULL = 0.1;
+
+function leanBlend(across: number) {
+  const t = clamp((across - LEAN_FROM) / (LEAN_FULL - LEAN_FROM), 0, 1);
+  return t * t * (3 - 2 * t);
+}
+
+/** The axes (u, v) the all-round projection along axis `k` uses (see surfaceTextureValueAt). */
+function projectionAxes(k: number): [number, number] {
+  return k === 0 ? [1, 2] : k === 1 ? [0, 2] : [0, 1];
+}
+
+/**
+ * The pattern seen along the axis `ax` on a leaning point: for each side `k` across the axis, the side projection's (u, v)
+ * with the axis' coordinate (height on that side) replaced by the distance towards the middle across the plane, so up the
+ * slope is up the side; weighted between the two sides by the normal as the projections are.
+ */
+function leaningValue(pos: number[], normal: number[], ax: number, uAxis: number, s: SurfaceTextureSettings, layout: SurfaceTextureLayout) {
+  let sum = 0, weight = 0;
+  for (const k of projectionAxes(ax)) {
+    const w = normal[k] ** 4;
+    if (w === 0) continue;
+    const toMiddle = -Math.sign(normal[k]) * pos[k];
+    const [u, v] = projectionAxes(k).map((i) => (i === ax ? toMiddle : pos[i]));
+    sum += w * patternValue(u, v, s, layout, uAxis, planeKey(pos[ax]));
+    weight += w;
+  }
+  return weight > 0 ? sum / weight : 0;
+}
+
 /** Pattern value 0 to 1 at a point with its normal. */
 export function surfaceTextureValueAt(x: number, y: number, z: number, nx: number, ny: number, nz: number, s: SurfaceTextureSettings, layout: SurfaceTextureLayout) {
   // Cracks lie on the surface itself, not in a projection.
@@ -2760,6 +2838,8 @@ export function surfaceTextureValueAt(x: number, y: number, z: number, nx: numbe
   // Grain is noise in space: no projection. So is wood, a piece cut from a trunk.
   if (s.pattern === "grain") return grain(x, y, z, s.spacing, s.seed);
   if (s.pattern === "wood") return layout.wood ? woodValue(s.woodType, layout.wood, x, y, z, s.ringWidth, s.woodWobble, s.seed, [nx, ny, nz]) : 0;
+  // A roof is laid up the slope of every face, whichever way it looks (see roofAt).
+  if (s.pattern === "roof") return roofAt(x, y, z, nx, ny, nz, s, layout);
   // A log with bark shows the annual rings of its wood on its ends, less deep than the bark.
   if (s.pattern === "bark" && layout.wood && Math.abs([nx, ny, nz][AXIS_INDEX[s.axis]]) > 0.7) {
     return BARK_END_DEPTH * woodValue(BARK_WOOD[s.barkType], layout.wood, x, y, z, s.ringWidth, 0.5, s.seed, [nx, ny, nz]);
@@ -2787,10 +2867,43 @@ export function surfaceTextureValueAt(x: number, y: number, z: number, nx: numbe
   const wx = nx ** 4, wy = ny ** 4, wz = nz ** 4;
   const sum = wx + wy + wz || 1;
   const ax = AXIS_INDEX[s.axis];
-  const along = (k: number, u: number, v: number, uAxis: number) => (k === ax ? patternValue(...turnOnFace(u, v, s, layout), s, layout, uAxis, planeKey(pos[k])) : patternValue(u, v, s, layout, uAxis, planeKey(pos[k])));
+  const normal = [nx, ny, nz];
+  const along = (k: number, u: number, v: number, uAxis: number) => {
+    if (k !== ax) return patternValue(u, v, s, layout, uAxis, planeKey(pos[k]));
+    const flat = patternValue(...turnOnFace(u, v, s, layout), s, layout, uAxis, planeKey(pos[k]));
+    const lean = LEANING_PATTERNS.includes(s.pattern) ? leanBlend(Math.hypot(...acrossAxes(s.axis).map((i) => normal[i]))) : 0;
+    return lean > 0 ? (1 - lean) * flat + lean * leaningValue(pos, normal, ax, uAxis, s, layout) : flat;
+  };
   // Seen along z, a top or bottom: its bricks fitted of its own (see SurfaceTextureLayout.capBricks).
   // A projection without weight is not asked for (on a box's face two of three).
   return ((wx > 0 ? wx * along(0, y, z, 1) : 0) + (wy > 0 ? wy * along(1, x, z, 0) : 0) + (wz > 0 ? wz * along(2, x, y, 3) : 0)) / sum;
+}
+
+/** Faces whose normal leans less than this from straight up or down (about 11 degrees) are level: their courses run along x. */
+const ROOF_LEVEL = 0.2;
+
+/**
+ * A roof at a point with its normal: courses from the eave (the body's lowest point) up the slope of the face, level
+ * along it, so every side of a gable or hip roof has its butts at the bottom. Up the slope is the height over the
+ * slope's sine (the normal's share across z); along it, the distance level across the normal - or round the axis when
+ * the pattern goes round a body standing upright (a tower's cone roof, a round hut), with a whole number of pieces round.
+ */
+function roofAt(x: number, y: number, z: number, nx: number, ny: number, nz: number, s: SurfaceTextureSettings, layout: SurfaceTextureLayout) {
+  const eave = layout.roofEave ?? { z: 0, y: 0 };
+  const across = Math.hypot(nx, ny);
+  const projection = s.projection === "auto" ? layout.projection : s.projection;
+  const round = projection === "cylinder" && s.axis === "z";
+  let u: number, v: number;
+  if (across < ROOF_LEVEL) {
+    u = x;
+    v = y - eave.y;
+  } else {
+    u = round ? aroundAngle(layout, x, y) * layout.radius : (-ny * x + nx * y) / across;
+    v = (z - eave.z) / across;
+  }
+  const { W, count } = roofFit(s.roofType, s.spacing, s.roofWidth, round && across >= ROOF_LEVEL ? 2 * Math.PI * layout.radius : null);
+  const value = roofValue(s.roofType, u, v, s.spacing, W, s.roofGap, count, s.seed);
+  return s.direction === "inward" ? 1 - value : value;
 }
 
 /** A face seen along an axis, told apart from the others seen that way by where it lies along it (to a thousandth of a mm). */
@@ -3055,6 +3168,7 @@ export function makeSurfaceTextureLayout(base: SurfaceBase, asked: SurfaceTextur
     const rows = s.projection === "cylinder" ? AXIS_INDEX[s.axis] : s.projection === "allRound" ? 2 : acrossAxes(s.axis)[1];
     layout.sidingRows = { axis: rows, origin: base.min[rows] };
   }
+  if (s.pattern === "roof") layout.roofEave = { z: base.min[2], y: base.min[1] };
   if (tilePattern(s)) fitTiles(base, s, kept, layout);
   if (s.pattern === "timber") fitTimber(base, s, kept, layout);
   if (s.pattern === "stones") fitStones(base, s, kept, layout);
@@ -3543,6 +3657,7 @@ function patternExtras(s: SurfaceTextureSettings, layout: SurfaceTextureLayout) 
   if (tilePattern(s)) return [s.tileGap, s.tileFromBottom, layout.tiles ?? null];
   if (s.pattern === "timber") return [s.timberHeight, s.timberBeam, s.timberRails, s.timberBracing, s.timberGrain, s.patternPart, layout.timber ?? null];
   if (s.pattern === "stones") return [s.seed, s.stoneVary, s.stoneRound, s.stoneJoint, layout.stones?.ranges ?? null];
+  if (s.pattern === "roof") return [s.roofType, s.roofWidth, s.roofGap, s.seed, s.direction === "inward", layout.roofEave ?? null];
   if (s.pattern === "bark") return [s.barkType, s.seed, s.ringWidth];
   if (s.pattern === "wood") return [s.woodType, s.woodCut, s.ringWidth, s.woodKnots, s.woodWobble, s.seed];
   if (s.pattern === "image") return [s.image === "own" && s.imageOwn ? ownImageKey(s.imageOwn) : s.image, s.tileHeight, s.imageTurn, s.imageInvert, s.imageBlur, s.imageTiling];
@@ -3564,6 +3679,8 @@ function targetEdge(s: SurfaceTextureSettings) {
   // refined after (see refineFlanks). Finer, the estimate of the budget counted a box's straight faces too, which are cut
   // and not refined, and called a box's top coarser than asked.
   if (tilePattern(s)) return Math.min(s.spacing, s.tileGap) / 2;
+  // A roof: the narrower of a course and a piece, its butts and joints refined after (see refineFlanks).
+  if (s.pattern === "roof") return Math.min(s.spacing, roofFit(s.roofType, s.spacing, s.roofWidth, null).W) / (1.5 * steps);
   const narrow = s.width < 0.35 && s.pattern !== "grain" && s.pattern !== "bricks" && s.pattern !== "bark" && s.pattern !== "wood" ? 0.65 : 1;
   // Knitting: a stitch has two loops of about a quarter of its width each; a rope's strands, the weave's rows and a carbon
   // band's edges are narrower than the spacing too (round the axis those are cut along, see carbonCuts).

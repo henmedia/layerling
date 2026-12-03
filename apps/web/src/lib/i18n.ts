@@ -95,6 +95,7 @@ export function createCatalogueStore(
 const LOADERS: Partial<Record<Language, CatalogueLoader>> = {
   cs: () => import("@/lib/messages.cs").then((module) => module.MESSAGES_CS),
   nl: () => import("@/lib/messages.nl").then((module) => module.MESSAGES_NL),
+  nb: () => import("@/lib/messages.nb").then((module) => module.MESSAGES_NB),
   da: () => import("@/lib/messages.da").then((module) => module.MESSAGES_DA),
   es: () => import("@/lib/messages.es").then((module) => module.MESSAGES_ES),
   fr: () => import("@/lib/messages.fr").then((module) => module.MESSAGES_FR),
@@ -105,14 +106,17 @@ const LOADERS: Partial<Record<Language, CatalogueLoader>> = {
   "pt-pt": () => import("@/lib/messages.pt-pt").then((module) => module.MESSAGES_PT_PT),
   // Russian is a separate chunk as well: the fork adds it, the author has no Russian.
   ru: () => import("@/lib/messages.ru").then((module) => module.MESSAGES_RU),
+  ro: () => import("@/lib/messages.ro").then((module) => module.MESSAGES_RO),
   sl: () => import("@/lib/messages.sl").then((module) => module.MESSAGES_SL),
   sv: () => import("@/lib/messages.sv").then((module) => module.MESSAGES_SV),
+  fi: () => import("@/lib/messages.fi").then((module) => module.MESSAGES_FI),
   tr: () => import("@/lib/messages.tr").then((module) => module.MESSAGES_TR),
   hu: () => import("@/lib/messages.hu").then((module) => module.MESSAGES_HU),
   it: () => import("@/lib/messages.it").then((module) => module.MESSAGES_IT),
   he: () => import("@/lib/messages.he").then((module) => module.MESSAGES_HE),
   ar: () => import("@/lib/messages.ar").then((module) => module.MESSAGES_AR),
   ja: () => import("@/lib/messages.ja").then((module) => module.MESSAGES_JA),
+  ko: () => import("@/lib/messages.ko").then((module) => module.MESSAGES_KO),
   "zh-cn": () => import("@/lib/messages.zh-cn").then((module) => module.MESSAGES_ZH_CN),
   "zh-tw": () => import("@/lib/messages.zh-tw").then((module) => module.MESSAGES_ZH_TW),
 };

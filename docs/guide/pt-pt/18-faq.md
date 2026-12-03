@@ -26,6 +26,12 @@ Mais informações: [Os teus projetos, a tua cópia de segurança](chapter:files
 
 Mais informações: [Versões anteriores](chapter:files-and-saving#earlier-versions)
 
+### Como faço uma cópia de segurança para uma pasta no iPhone ou iPad?
+
+No iPhone e no iPad, {{ui:dashboard.backupAll}} entrega o ficheiro ZIP ao menu de partilha. Escolhe "Guardar em Ficheiros" e uma pasta, por exemplo no iPad ou no iCloud Drive. Se o empacotamento demorar mais, um toque em {{ui:status.backupShareNow}} na mensagem abre o menu, porque o Safari exige um toque recente. Se fechares o menu sem guardar, a mensagem oferece {{ui:status.saveAsDownload}}. Como transferência, o Safari pergunta se queres transferir o ficheiro "em layerling.com"; quer dizer: de layerling.com.
+
+Mais informações: [Backing up and passing on](chapter:files-and-saving#backing-up-and-passing-on)
+
 ### Que ZIPs de cópia de segurança preciso de guardar?
 
 Cada ZIP de {{ui:dashboard.backupAll}} contém todos os designs deste navegador nesse momento, com as suas pastas e as suas formas próprias, por isso o mais recente sozinho recupera tudo. Os ZIPs mais antigos só são precisos para um design que entretanto apagou ou para um estado anterior de um design. Guardar os últimos e um por mês é mais do que suficiente.

@@ -63,7 +63,7 @@ Własna czcionka zostaje **w tej przeglądarce na tym komputerze**. Inna przegl�
 
 ### Przekazywanie projektów z własną czcionką
 
-Projekt **nie przechowuje pliku czcionki**, tylko kontury liter, których używają jego teksty, także we wcześniejszych krokach historii. Jeśli tekst brzmi „Hej”, razem z nim wędrują tylko H, e i j. Dotyczy to każdego sposobu zapisu projektu: w przeglądarce, na Twoim własnym serwerze, jako plik `.lyl` i w sekcji {{ui:myShapes.title}}.
+Projekt **nie przechowuje pliku czcionki**, tylko kontury liter od A do Z i od a do z, według których mierzy się wielkość i odstępy jego liter, oraz pozostałych znaków, których używają jego teksty, także we wcześniejszych krokach historii. Jeśli tekst brzmi „Cześć 2”, razem z nim wędrują litery łacińskie, ś, ć i 2. Dotyczy to każdego sposobu zapisu projektu: w przeglądarce, na Twoim własnym serwerze, jako plik `.lyl` i w sekcji {{ui:myShapes.title}}.
 
 Zatem:
 
@@ -72,7 +72,7 @@ Zatem:
 - **Eksporty zawierają tylko geometrię.** STL, 3MF, OBJ, STEP i SVG zawierają bryły i kontury, bez czcionki.
 - **Starsze wersje layerling** nie znają jeszcze własnych czcionek i rysują takie teksty krojem Multilanguage.
 
-**Licencje:** czcionki są chronione prawem autorskim, a ich licencja mówi, co wolno z nimi robić. Osadzone kontury liter to to, co z czcionki zabierają pliki PDF, a większość licencji na to pozwala. Niektóre czcionki komercyjne zabraniają jednak przekazywania nawet pojedynczych liter. Zanim przekażesz albo opublikujesz projekt z własną czcionką, sprawdź licencję czcionki. Darmowe czcionki, takie jak te z Google Fonts (przeważnie na licencji SIL Open Font License), możesz przekazywać bez obaw. Dla wydrukowanej części albo wyeksportowanego STL nie ma to znaczenia: nie zawierają już czcionki, tylko geometrię.
+**Licencje:** czcionki są chronione prawem autorskim, a ich licencja mówi, co wolno z nimi robić. Osadzone kontury liter to to, co z czcionki zabierają pliki PDF, a większość licencji na to pozwala. Projekt zawsze zabiera A–Z i a–z, a PDF zwykle tylko użyte litery. Niektóre czcionki komercyjne zabraniają jednak przekazywania nawet pojedynczych liter. Zanim przekażesz albo opublikujesz projekt z własną czcionką, sprawdź licencję czcionki. Darmowe czcionki, takie jak te z Google Fonts (przeważnie na licencji SIL Open Font License), możesz przekazywać bez obaw. Dla wydrukowanej części albo wyeksportowanego STL nie ma to znaczenia: nie zawierają już czcionki, tylko geometrię.
 
 ## Wypukły czy grawerowany
 

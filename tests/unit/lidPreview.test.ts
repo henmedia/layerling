@@ -14,9 +14,12 @@ describe("what the lid panel asks for", () => {
     // A screw lid takes no magnets, hinge, click bumps or handle; a flip-top only goes with a cap.
     const screw = lidPanelAsk(normalizeLidOptions({ type: "screw", magnets: true, hinge: true, clickBumps: true, handle: "tab", latches: 2 }, LID_DEFAULTS));
     expect(screw).toMatchObject({ magnets: false, hinge: false, clickBumps: false, handle: "none", latches: 0 });
-    // A hinge only goes with a plug or a flat lid, end plugs only with a flush hinge.
-    const cap = lidPanelAsk(normalizeLidOptions({ type: "cap", hinge: true, hingeEndPlugs: true }, LID_DEFAULTS));
-    expect(cap.hinge).toBe(false);
+    // A hinge goes with a plug, a flat lid or a cap (Discussion #1220), not with a lip and a rim together; end plugs only
+    // with a flush hinge, which a cap does not take.
+    const both = lidPanelAsk(normalizeLidOptions({ type: "both", hinge: true }, LID_DEFAULTS));
+    expect(both.hinge).toBe(false);
+    const cap = lidPanelAsk(normalizeLidOptions({ type: "cap", hinge: true, hingeStyle: "flush", hingeEndPlugs: true }, LID_DEFAULTS));
+    expect(cap).toMatchObject({ hinge: true, hingeStyle: "outside", hingeEndPlugs: false });
     const plug = lidPanelAsk(normalizeLidOptions({ type: "plug", hinge: true, hingeStyle: "outside", hingeEndPlugs: true }, LID_DEFAULTS));
     expect(plug).toMatchObject({ hinge: true, hingeEndPlugs: false });
     // Latches on the back only without a hinge; clips in place not with a stacking top.

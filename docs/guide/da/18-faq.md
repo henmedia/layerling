@@ -26,6 +26,12 @@ Mere: [Dine designs, din sikkerhedskopi](chapter:files-and-saving#dine-designs-d
 
 Mere: [Tidligere versioner](chapter:files-and-saving#tidligere-versioner)
 
+### Hvordan sikkerhedskopierer jeg til en mappe på iPhone eller iPad?
+
+På iPhone og iPad giver {{ui:dashboard.backupAll}} ZIP-filen videre til delingsmenuen. Vælg "Gem i Filer" dér og en mappe, for eksempel på iPad'en eller i iCloud Drive. Tager pakningen længere tid, åbner først et tryk på {{ui:status.backupShareNow}} i beskeden menuen, for Safari kræver et nyt tryk til det. Lukker du menuen uden at gemme, tilbyder beskeden {{ui:status.saveAsDownload}}. Som download spørger Safari, om filen skal hentes "på layerling.com"; det betyder: fra layerling.com.
+
+Mere: [Sikkerhedskopiér og giv videre](chapter:files-and-saving#backing-up-and-passing-on)
+
 ### Hvilke backup-ZIP-filer skal jeg gemme?
 
 Hver ZIP fra {{ui:dashboard.backupAll}} indeholder alle denne browsers designs på det tidspunkt, med deres mapper og dine egne former, så den nyeste alene henter det hele tilbage. Ældre ZIP-filer skal du kun bruge til et design, du har slettet siden, eller til en ældre udgave af et design. Det rækker rigeligt at gemme de seneste par stykker og én om måneden.
@@ -140,7 +146,7 @@ Mere: [Antigravity](chapter:ai-with-mcp#antigravity)
 
 ### Hvordan får min egen kopi opdateringer?
 
-Starter du den med genvejen "Start layerling", henter den den nyeste version, hver gang den starter, MCP-serveren med. Er den startet på en anden måde, for eksempel af AI'en med `npm run dev`, forbliver den, som den er: start den fremover med genvejen, eller bed AI'en om at opdatere layerling (`git pull` og `npm install`) og starte den igen. Genstart bagefter også AI-klienten, så den ser nye værktøjer. Kører layerling stadig, åbner genvejen det bare igen: luk først vinduet "layerling server". Vinduet, som genvejen åbner, fortæller, om det opdaterede, eller hvorfor det sprang opdateringen over, for eksempel fordi filer i mappen er ændret. Du skal ikke bruge zip-filen fra udgivelsesnoterne.
+Starter du den med genvejen "Start layerling", henter den den nyeste version, hver gang den starter, MCP-serveren med. Er den startet på en anden måde, for eksempel af AI'en med `npm run dev`, forbliver den, som den er: start den fremover med genvejen, eller bed AI'en om at opdatere layerling (`git pull` og `npm install`) og starte den igen. Genstart bagefter også AI-klienten, så den ser nye værktøjer. Kører layerling stadig, åbner genvejen det bare igen: luk først vinduet "layerling server". Vinduet, som genvejen åbner, fortæller, om det opdaterede, eller hvorfor det sprang opdateringen over, for eksempel fordi filer i mappen er ændret. Vil du beholde versionen og springe opdateringen over, så opret en tom fil med navnet no-update.txt i layerling-mappen; slet den, så kommer opdateringerne igen. Du skal ikke bruge zip-filen fra udgivelsesnoterne.
 
 Mere: [Opsætning](chapter:ai-with-mcp#ops-tning)
 

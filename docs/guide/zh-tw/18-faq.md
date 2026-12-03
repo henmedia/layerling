@@ -26,6 +26,12 @@ contents: questions
 
 更多：[早期版本](chapter:files-and-saving#earlier-versions)
 
+### 在 iPhone 或 iPad 上如何把備份存到資料夾？
+
+在 iPhone 和 iPad 上，{{ui:dashboard.backupAll}} 會把 ZIP 檔交給分享選單。在那裡選擇「儲存到『檔案』」和一個資料夾，例如 iPad 上或 iCloud 雲碟中。如果打包時間較長，需要點一下訊息中的 {{ui:status.backupShareNow}} 才會打開選單，因為 Safari 要求一次新的點按。如果沒有儲存就關閉了選單，訊息會提供 {{ui:status.saveAsDownload}}。作為下載時，Safari 會問是否「在 layerling.com 上」下載該檔案，意思是從 layerling.com 下載。
+
+更多：[備份與轉交](chapter:files-and-saving#backing-up-and-passing-on)
+
 ### 備份 ZIP 需要保留哪些？
 
 {{ui:dashboard.backupAll}} 產生的每個 ZIP 都包含此瀏覽器當時的全部設計，連同資料夾和你的自訂形狀，所以只用最新的一個就能還原一切。較舊的 ZIP 只在需要找回之後刪除的設計或某個設計的較早狀態時才用得上。保留最近幾個，再每月留一個，就足夠了。
@@ -140,7 +146,7 @@ AI 和編輯器之間的橋接只存在於在你自己電腦上執行的 layerli
 
 ### 我自己的副本怎麼更新？
 
-如果你用捷徑「Start layerling」啟動它，它每次啟動時都會先取得最新版本，MCP 伺服器也一併更新。如果它是以別的方式啟動的，例如由 AI 用 `npm run dev` 啟動，它就維持原樣：之後改用捷徑啟動，或請 AI 更新 layerling（`git pull` 和 `npm install`）並重新啟動。之後也請重新啟動 AI 用戶端，讓它看到新工具。 如果 layerling 仍在執行，捷徑只會再次開啟它：請先關閉「layerling server」視窗。捷徑開啟的視窗會說明是否已更新，或為何跳過了更新，例如因為資料夾中的檔案被改動過。你不需要版本說明裡的 zip 檔。
+如果你用捷徑「Start layerling」啟動它，它每次啟動時都會先取得最新版本，MCP 伺服器也一併更新。如果它是以別的方式啟動的，例如由 AI 用 `npm run dev` 啟動，它就維持原樣：之後改用捷徑啟動，或請 AI 更新 layerling（`git pull` 和 `npm install`）並重新啟動。之後也請重新啟動 AI 用戶端，讓它看到新工具。 如果 layerling 仍在執行，捷徑只會再次開啟它：請先關閉「layerling server」視窗。捷徑開啟的視窗會說明是否已更新，或為何跳過了更新，例如因為資料夾中的檔案被改動過。若想保持目前版本、不再更新，請在 layerling 資料夾中新增一個名為 no-update.txt 的空檔案；刪除它即可恢復更新。 你不需要版本說明裡的 zip 檔。
 
 更多：[設定](chapter:ai-with-mcp#setting-up)
 

@@ -242,11 +242,21 @@ export function shellGridEstimate(width: number, depth: number, wall: number) {
 }
 
 /**
+ * Whether a box with these open sides takes a loose tray as a drawer: open at one upright side, with the top open as
+ * well (Discussion #2221) or closed over it (Discussion #2256), where the tray slides in at that side under the top.
+ * Not with the bottom open, which leaves the tray nothing to stand on.
+ */
+export function shellDrawerOffered(sides: readonly ShellSide[]) {
+  const upright = sides.filter((side) => side !== "top" && side !== "bottom");
+  return upright.length === 1 && !sides.includes("bottom");
+}
+
+/**
  * What of a box's dividers and shelf ledge stays when its openings change. Dividers are only for a box with the top as
- * its one open side (`topOnly`). A loose tray without dividers stays for a box open at one upright side as well, where
- * it is a drawer (Discussion #2221), and only there keeps its knob: back to the top alone the knob goes, and its size
- * with it, which the window no longer shows. A shelf ledge stays only for the openings the window offers one at;
- * otherwise it would stay on out of sight.
+ * its one open side (`topOnly`). A loose tray without dividers stays for a box open at one upright side, with the top or
+ * without it, where it is a drawer (Discussions #2221, #2256), and only there keeps its knob: back to the top alone the
+ * knob goes, and its size with it, which the window no longer shows. A shelf ledge stays only for the openings the
+ * window offers one at; otherwise it would stay on out of sight.
  */
 export function shellKeptForOpenings(sides: readonly ShellSide[], dividers: ShellDividers | null | undefined, shelf: number) {
   const topOnly = sides.length === 1 && sides[0] === "top";
@@ -256,7 +266,7 @@ export function shellKeptForOpenings(sides: readonly ShellSide[], dividers: Shel
       const { insertKnob: _knob, insertKnobSize: _size, ...rest } = dividers;
       kept = rest;
     } else kept = dividers;
-  } else if (sides.length === 2 && sides.includes("top") && !sides.includes("bottom") && dividers?.insert === true && shellDividerCount(dividers) === 0) {
+  } else if (shellDrawerOffered(sides) && dividers?.insert === true && shellDividerCount(dividers) === 0) {
     kept = { x: 0, z: 0, insert: true, ...(dividers.insertPlay !== undefined ? { insertPlay: dividers.insertPlay } : {}), ...(dividers.height !== undefined ? { height: dividers.height } : {}), ...(dividers.insertKnob ? { insertKnob: dividers.insertKnob } : {}), ...(dividers.insertKnobSize !== undefined ? { insertKnobSize: dividers.insertKnobSize } : {}) };
   }
   return { topOnly, dividers: kept, shelf: shellShelfEntry(sides) === null ? 0 : shelf };

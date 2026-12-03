@@ -26,6 +26,12 @@ Per saperne di più: [I tuoi progetti, il tuo backup](chapter:files-and-saving#i
 
 Per saperne di più: [Versioni precedenti](chapter:files-and-saving#versioni-precedenti)
 
+### Come faccio il backup in una cartella su iPhone o iPad?
+
+Su iPhone e iPad, {{ui:dashboard.backupAll}} passa il file ZIP al menu di condivisione. Scegli lì «Salva su File» e una cartella, per esempio sull'iPad o in iCloud Drive. Se la preparazione richiede più tempo, un tocco su {{ui:status.backupShareNow}} nel messaggio apre il menu, perché Safari richiede un tocco recente. Se chiudi il menu senza salvare, il messaggio offre {{ui:status.saveAsDownload}}. Come download, Safari chiede se scaricare il file «su layerling.com»; significa: da layerling.com.
+
+Per saperne di più: [Fare copie di sicurezza e condividere i progetti](chapter:files-and-saving#backing-up-and-passing-on)
+
 ### Quali ZIP di backup devo conservare?
 
 Ogni ZIP di {{ui:dashboard.backupAll}} contiene tutti i progetti di questo browser in quel momento, con le loro cartelle e le tue forme personalizzate, quindi il più recente da solo riporta indietro tutto. Gli ZIP più vecchi servono solo per un progetto che hai eliminato nel frattempo o per uno stato precedente di un progetto. Tenere gli ultimi e uno al mese è più che sufficiente.
@@ -140,7 +146,7 @@ Per saperne di più: [Antigravity](chapter:ai-with-mcp#antigravity)
 
 ### Come si aggiorna la mia copia?
 
-Se la avvii con il collegamento "Start layerling", a ogni avvio scarica la versione più recente, server MCP compreso. Se è stata avviata in un altro modo, per esempio dall’IA con `npm run dev`, resta com’è: da allora avviala con il collegamento, oppure chiedi all’IA di aggiornare layerling (`git pull` e `npm install`) e di riavviarlo. Poi riavvia anche il client dell’IA, così vede i nuovi strumenti. Finché layerling è ancora in esecuzione, il collegamento lo riapre soltanto: chiudi prima la finestra "layerling server". La finestra che apre il collegamento dice se ha aggiornato o perché ha saltato l'aggiornamento, per esempio perché dei file nella cartella sono stati modificati. Lo zip delle note di rilascio non ti serve.
+Se la avvii con il collegamento "Start layerling", a ogni avvio scarica la versione più recente, server MCP compreso. Se è stata avviata in un altro modo, per esempio dall’IA con `npm run dev`, resta com’è: da allora avviala con il collegamento, oppure chiedi all’IA di aggiornare layerling (`git pull` e `npm install`) e di riavviarlo. Poi riavvia anche il client dell’IA, così vede i nuovi strumenti. Finché layerling è ancora in esecuzione, il collegamento lo riapre soltanto: chiudi prima la finestra "layerling server". La finestra che apre il collegamento dice se ha aggiornato o perché ha saltato l'aggiornamento, per esempio perché dei file nella cartella sono stati modificati. Se vuoi tenere la versione com'è e non aggiornare, crea nella cartella di layerling un file vuoto chiamato no-update.txt; cancellalo per tornare ad avere gli aggiornamenti. Lo zip delle note di rilascio non ti serve.
 
 Per saperne di più: [Configurazione](chapter:ai-with-mcp#configurazione)
 

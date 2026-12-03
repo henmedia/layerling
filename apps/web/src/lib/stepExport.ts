@@ -649,6 +649,11 @@ export function aabbsOverlap(a: Aabb, b: Aabb): boolean {
  * where the kernel gives none.
  */
 function builtAabb(solid: BrepSolid, shape: WorkplaneShape): Aabb {
+  return solidAabb(solid) ?? worldAabb(shape);
+}
+
+/** The kernel's loose box of a solid, or null where it gives none. */
+function solidAabb(solid: BrepSolid): Aabb | null {
   const kernel = occtKernel();
   const id = (solid as { wrapped?: { id?: unknown } }).wrapped?.id;
   if (kernel && typeof id === "number") {
@@ -662,13 +667,13 @@ function builtAabb(solid: BrepSolid, shape: WorkplaneShape): Aabb {
       throwIfKernelBroken(error);
     }
   }
-  return worldAabb(shape);
+  return null;
 }
 
-type ScopePart = { solid: BrepSolid; box: Aabb; name: string; kind: WorkplaneShape["kind"]; color: string; bundle?: number; boreOwner?: number };
+type ScopePart = { solid: BrepSolid; box: Aabb; name: string; kind: WorkplaneShape["kind"]; color: string; bundle?: number; boreOwner?: number; fromBundle?: boolean };
 /** `bundle`: the hole of a bundle, passing its own solids by (#646); `boreOwner`: a tube's bore, passing its tube by (#892). */
 type ScopeHole = { box: Aabb; solid: BrepSolid; bundle?: number; boreOwner?: number };
-type ScopeEntry = { shape: WorkplaneShape; bundle?: number; boreOwner?: number };
+type ScopeEntry = { shape: WorkplaneShape; bundle?: number; boreOwner?: number; fromBundle?: boolean };
 
 /**
  * A plain group, taken apart: its parts are built as the exact bodies they are, and its holes cut
@@ -692,7 +697,7 @@ function isOpenableGroup(shape: WorkplaneShape) {
  * grouped with, not its own solids, as the editor cuts it (#646). One set as a hole is its parts as holes, which
  * restoreGroupedChildren makes of them. A bundle of one body (a CAD source, edge treatments, a taper or a twist) stays whole.
  */
-function withBundlesOpened(shapes: WorkplaneShape[]): { shape: WorkplaneShape; bundle?: number }[] {
+function withBundlesOpened(shapes: WorkplaneShape[]): { shape: WorkplaneShape; bundle?: number; fromBundle?: boolean }[] {
   let bundles = 0;
   return shapes.flatMap((shape) => {
     const opens = shape.groupOperation === "bundle"
@@ -705,9 +710,9 @@ function withBundlesOpened(shapes: WorkplaneShape[]): { shape: WorkplaneShape; b
     const parts = expandBundles([shape]);
     // A tube whose bore cuts as a hole holds a hole too, as bundleParts takes it apart in the editor (#892).
     const holds = (part: WorkplaneShape) => part.hole || splitBoreTube(part).length > 1;
-    if (shape.hole || !parts.some(holds) || !parts.some((part) => !part.hole)) return parts.map((part) => ({ shape: part }));
+    if (shape.hole || !parts.some(holds) || !parts.some((part) => !part.hole)) return parts.map((part) => ({ shape: part, fromBundle: true }));
     const bundle = bundles++;
-    return parts.map((part) => ({ shape: part, bundle }));
+    return parts.map((part) => ({ shape: part, bundle, fromBundle: true }));
   });
 }
 
@@ -715,7 +720,7 @@ function withBundlesOpened(shapes: WorkplaneShape[]): { shape: WorkplaneShape; b
  * Inside a group, a tube whose bore cuts as a hole (#892) is cut as the editor cuts the group (splitBoreTube): its bore
  * cuts the other parts. The tube itself stays the hollow body it is, so its bore is marked as its own and passes it by.
  */
-function withGroupBoresSplit(entries: { shape: WorkplaneShape; bundle?: number }[]): ScopeEntry[] {
+function withGroupBoresSplit(entries: { shape: WorkplaneShape; bundle?: number; fromBundle?: boolean }[]): ScopeEntry[] {
   let owners = 0;
   return entries.flatMap((entry) => {
     if (entry.shape.hole || entry.shape.tubeBoreHole !== true) return [entry];
@@ -801,9 +806,10 @@ async function collectHoles(brep: Brep, shapes: WorkplaneShape[], skipped: Skipp
 
 /**
  * The solids of these shapes with the holes among them cut out; a group is a scope of its own. In a group (`inGroup`)
- * a tube's bore that cuts as a hole cuts the other parts too (#892); on the plate it does not, as in the STL.
+ * a tube's bore that cuts as a hole cuts the other parts too (#892); on the plate it does not, as in the STL. With
+ * `joinAs`, the group's name, the solids that touch are joined into one body, as the editor shows the group (#2372).
  */
-async function buildScope(brep: Brep, shapes: WorkplaneShape[], skipped: SkippedShape[], budget: ExactExportBudget, inGroup = false): Promise<ScopePart[]> {
+async function buildScope(brep: Brep, shapes: WorkplaneShape[], skipped: SkippedShape[], budget: ExactExportBudget, inGroup = false, joinAs?: string): Promise<ScopePart[]> {
   const opened = withBundlesOpened(shapes);
   const entries: ScopeEntry[] = inGroup ? withGroupBoresSplit(opened) : opened;
   const isBore = (entry: ScopeEntry) => entry.shape.hole === true && entry.boreOwner !== undefined;
@@ -823,14 +829,15 @@ async function buildScope(brep: Brep, shapes: WorkplaneShape[], skipped: Skipped
   }
 
   const parts: ScopePart[] = [];
-  for (const { shape, bundle, boreOwner } of entries.filter((entry) => !entry.shape.hole)) {
+  for (const { shape, bundle, boreOwner, fromBundle } of entries.filter((entry) => !entry.shape.hole)) {
     let built: BuildOutcome;
     const source = stepSourceForShape(shape);
     if (source === "unsupported" && isOpenableGroup(shape)) {
       // Its holes were cut inside; the holes around it still reach its bodies below.
-      const inner = await buildScope(brep, restoreGroupedChildren(shape).filter((child) => !child.hidden), skipped, budget, true);
+      // Shown in one colour, its touching solids are one body; with Multicolor each part keeps its own (#2372).
+      const inner = await buildScope(brep, restoreGroupedChildren(shape).filter((child) => !child.hidden), skipped, budget, true, groupShowsPartColors(shape) ? undefined : shape.name);
       // A group shown in one colour gives it to all its parts, as the editor draws it; with Multicolor they keep their own (#1305).
-      parts.push(...inner.map((part) => ({ ...part, ...(groupShowsPartColors(shape) ? {} : { color: shape.color }), bundle })));
+      parts.push(...inner.map((part) => ({ ...part, ...(groupShowsPartColors(shape) ? {} : { color: shape.color }), bundle, fromBundle: part.fromBundle || fromBundle })));
       continue;
     }
     const sourced = await buildSourcedBody(brep, shape, source, budget);
@@ -847,13 +854,13 @@ async function buildScope(brep: Brep, shapes: WorkplaneShape[], skipped: Skipped
       skipped.push(describe(shape, built.skip));
       continue;
     }
-    parts.push({ solid: built.solid, box: builtAabb(built.solid, shape), name: shape.name, kind: shape.kind, color: shape.color, bundle, boreOwner });
+    parts.push({ solid: built.solid, box: builtAabb(built.solid, shape), name: shape.name, kind: shape.kind, color: shape.color, bundle, boreOwner, fromBundle });
   }
 
   // The number of a bundle, and of a tube's bore, counts in this scope only.
-  return parts.map(({ bundle, boreOwner, ...part }) => {
-    const overlapping = holes.filter((hole) => (hole.bundle === undefined || hole.bundle !== bundle)
-      && (hole.boreOwner === undefined || hole.boreOwner !== boreOwner)
+  const cutParts = parts.map((part) => {
+    const overlapping = holes.filter((hole) => (hole.bundle === undefined || hole.bundle !== part.bundle)
+      && (hole.boreOwner === undefined || hole.boreOwner !== part.boreOwner)
       && aabbsOverlap(part.box, hole.box));
     if (overlapping.length === 0) return part;
     const cut = brep.cutAll(part.solid, overlapping.map((hole) => hole.solid));
@@ -861,6 +868,55 @@ async function buildScope(brep: Brep, shapes: WorkplaneShape[], skipped: Skipped
     skipped.push(holeCutSkipped(part));
     return part;
   });
+  const joined = joinAs === undefined ? cutParts : joinTouchingParts(brep, cutParts, joinAs);
+  // A bundle's parts keep their mark, so a group further out leaves them apart as well.
+  return joined.map(({ bundle: _bundle, boreOwner: _boreOwner, ...part }) => part);
+}
+
+/**
+ * The solids of a plain group joined where they meet, as the editor and the STL show the group: one body, not an
+ * assembly of overlapping parts (#2372: two overlapping boxes went to a CNC service as two bodies). Parts whose boxes
+ * meet are joined; parts apart from the rest stay bodies of their own. The parts of a bundle in the group stay apart,
+ * as a bundle keeps them. Where the kernel cannot join them, they go out as they were. Boxes can meet where the bodies
+ * do not (two turned bars side by side, boxes touching at an edge): the kernel then hands back a compound of the
+ * bodies it could not join, which the file would carry as one assembly entry without its colour. Such a cluster goes
+ * out as its parts, or, where some of them joined, as the bodies that came out of it.
+ */
+function joinTouchingParts(brep: Brep, parts: ScopePart[], name: string): ScopePart[] {
+  const joinable = parts.filter((part) => !part.fromBundle);
+  if (joinable.length < 2) return parts;
+  // Clusters of parts whose boxes meet, directly or through others.
+  const clusters: ScopePart[][] = [];
+  for (const part of joinable) {
+    const meeting = clusters.filter((cluster) => cluster.some((other) => aabbsOverlap(part.box, other.box)));
+    const merged = [part, ...meeting.flat()];
+    for (const cluster of meeting) clusters.splice(clusters.indexOf(cluster), 1);
+    clusters.push(merged);
+  }
+  const joined = clusters.map((cluster) => {
+    if (cluster.length === 1) return cluster[0];
+    const fused = brep.fuseAll(cluster.map((part) => part.solid) as Parameters<Brep["fuseAll"]>[0]);
+    if (!fused.ok) return cluster;
+    const box: Aabb = {
+      min: [0, 1, 2].map((axis) => Math.min(...cluster.map((part) => part.box.min[axis]))) as Aabb["min"],
+      max: [0, 1, 2].map((axis) => Math.max(...cluster.map((part) => part.box.max[axis]))) as Aabb["max"],
+    };
+    const joinedPart = { box, name, kind: cluster[0].kind, color: cluster[0].color };
+    const solids = brep.getSolids(fused.value);
+    if (solids.length <= 1) return { ...joinedPart, solid: fused.value as BrepSolid };
+    // A text of several letters or a hinge is several solids already: nothing joined unless the count went down.
+    const given = cluster.reduce((sum, part) => sum + Math.max(1, brep.getSolids(part.solid).length), 0);
+    if (solids.length >= given) return cluster;
+    // Some joined, some not: each body that came out on its own. Cloned, as the solids belong to the compound.
+    const apart: ScopePart[] = [];
+    for (const solid of solids) {
+      const own = brep.clone(solid);
+      if (!own.ok) return cluster;
+      apart.push({ ...joinedPart, solid: own.value as BrepSolid, box: solidAabb(own.value as BrepSolid) ?? box });
+    }
+    return apart;
+  }).flat();
+  return [...joined, ...parts.filter((part) => part.fromBundle)];
 }
 
 /**

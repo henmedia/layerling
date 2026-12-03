@@ -13,7 +13,7 @@ import { formatLengthWithUnit } from "@/lib/measurementUnits";
 import { useLanguage } from "@/lib/useLanguage";
 import { SHELL_STACK_GRIP_AT_MAX, SHELL_STACK_GRIP_HEIGHT_MAX, SHELL_STACK_GRIP_HEIGHT_MIN, SHELL_STACK_GRIP_SIDES, DEFAULT_SHELL_STACK_GRIP, DEFAULT_SHELL_STACK_GRIP_DEPTH, DEFAULT_SHELL_STACK_HEIGHT, SHELL_STACK_GRIP_DEPTH_MAX, SHELL_STACK_GRIP_DEPTH_MIN, SHELL_STACK_GRIP_MAX, SHELL_STACK_GRIP_MIN, SHELL_STACK_MAX_HEIGHT, SHELL_STACK_MIN_HEIGHT, SHELL_STACK_MIN_WALL, type ShellStackFoot } from "@/lib/shellStackLimits";
 import { ShellScoopsEditor, ShellWallsEditor, shellGridWalls } from "@/components/workplane/ShellWallsEditor";
-import { MAX_SHELL_POCKETS, type ShellPocket, MAX_SHELL_SCOOP_RADIUS, MIN_SHELL_SCOOP_RADIUS, SHELL_SCOOP_RADIUS, MAX_SHELL_DIVIDERS, MAX_SHELL_DIVIDER_THICKNESS, MIN_SHELL_DIVIDER_HEIGHT, MIN_SHELL_DIVIDER_THICKNESS, SHELL_DIVIDER_THICKNESS, type ShellDividers } from "@/lib/shellGridLimits";
+import { MAX_SHELL_POCKETS, type ShellPocket, MAX_SHELL_SCOOP_RADIUS, MIN_SHELL_SCOOP_RADIUS, SHELL_SCOOP_RADIUS, MAX_SHELL_DIVIDERS, MAX_SHELL_DIVIDER_THICKNESS, MIN_SHELL_DIVIDER_HEIGHT, MIN_SHELL_DIVIDER_THICKNESS, SHELL_DIVIDER_THICKNESS, shellDrawerOffered, type ShellDividers } from "@/lib/shellGridLimits";
 import { DEFAULT_SHELL_SHELF_SPACING, DEFAULT_SHELL_SHELF_WIDTH, SHELL_SHELF_MAX_SPACING, SHELL_SHELF_MIN_SPACING, SHELL_SHELF_STEP, clampShellShelfCount, shellShelfEntry, shellShelfMaxCount, SHELL_SHELF_MAX_HEIGHT, SHELL_SHELF_MAX_WIDTH, SHELL_SHELF_MIN_HEIGHT, SHELL_SHELF_MIN_WIDTH, shellShelfDrop } from "@/lib/shellShelfLimits";
 import { DEFAULT_SHELL_OPEN_WALL, SHELL_OPEN_WALL_MAX_CELL, SHELL_OPEN_WALL_MAX_SEED, SHELL_OPEN_WALL_MAX_WEB, SHELL_OPEN_WALL_MIN_CELL, SHELL_OPEN_WALL_MIN_WEB, type ShellOpenWall } from "@/lib/shellOpenWall";
 import { MIN_SHELL_WALL, SHELL_SIDES, shellOpeningsFor, shellOpenSides } from "@/lib/shellLimits";
@@ -190,8 +190,10 @@ export function ShellPanel({
   const openSides = shellOpenSides(openings);
   // Where the plates come in: from an open side every ledge keeps its width, so the count does not depend on it (#2188).
   const shelfEntry = shellShelfEntry(openSides) ?? "top";
-  // A box open at the top and at one upright side: its loose tray closes that side and is a drawer (Discussion #2221).
-  const drawerOffered = !stackOffered && openSides.length === 2 && openSides.includes("top") && !openSides.includes("bottom");
+  // A box open at one upright side, with the top open as well or closed: its loose tray closes that side and is a drawer
+  // (Discussions #2221, #2256). Closed at the top, it slides in at that side under the top.
+  const drawerOffered = !stackOffered && shellDrawerOffered(openSides);
+  const roofed = drawerOffered && !openSides.includes("top");
   // Without dividers the insert is a plain tray to lift out (Discussion #2193); Dividers then gives it compartments. It is
   // offered with the dividers, and by itself for a box open at one side as well as the top, where it is a drawer.
   const trayFields = gridCells === 0 && !(dividers && (dividers.manual === true || dividers.x + dividers.z > 0)) ? (<>
@@ -237,10 +239,10 @@ export function ShellPanel({
             }}
           />
         ) : null}
-        <span className="shell-openings-summary">{t("shell.trayHint")}</span>
+        <span className="shell-openings-summary">{t(roofed ? "shell.trayRoofHint" : "shell.trayHint")}</span>
         {shelf > 0 ? <span className="shell-openings-summary">{t("shell.trayOnShelfHint")}</span> : null}
         {/* In a box open at one side as well the tray is a drawer, with a knob to pull it out by (Discussion #2221). */}
-        {openSides.includes("top") && openSides.some((side) => side !== "top" && side !== "bottom") ? (() => {
+        {shellDrawerOffered(openSides) ? (() => {
           // The knob is no larger than the tray's wall is high; the slider ends there.
           const tall = Math.min(dividers.height ?? trayFullHeight, trayFullHeight);
           const largest = shellInsertKnobSize(MAX_SHELL_INSERT_KNOB_SIZE, tall);

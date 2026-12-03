@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cadFaceHighlightPositions, cadTriangleFaces } from "@/lib/cadFacePick";
+import { cadFaceHighlightColor, cadFaceHighlightPositions, cadTriangleFaces } from "@/lib/cadFacePick";
 
 describe("which CAD face a triangle of the tessellation belongs to", () => {
   it("reads the kernel's face groups, counted in index entries, by the faces' hashes", () => {
@@ -27,5 +27,24 @@ describe("the highlight of picked CAD faces", () => {
 
   it("is empty when nothing is picked", () => {
     expect(cadFaceHighlightPositions(positions, indices, triangleFaces, [])).toHaveLength(0);
+  });
+});
+
+describe("the colour picked faces are lit in (Discussion #1705)", () => {
+  it("keeps the editor's blue on a body that is not blue", () => {
+    expect(cadFaceHighlightColor("#e8590c", "light").color).toBe("#079bc6");
+    expect(cadFaceHighlightColor("#2f9e44", "dark").color).toBe("#69d9ff");
+    expect(cadFaceHighlightColor("#adb5bd", "light").color).toBe("#079bc6");
+    expect(cadFaceHighlightColor(undefined, "light").color).toBe("#079bc6");
+    expect(cadFaceHighlightColor("no colour", "light").color).toBe("#079bc6");
+  });
+
+  it("turns orange on a blue or cyan body, such as an import in its default colour", () => {
+    expect(cadFaceHighlightColor("#0098c7", "light").color).toBe("#f06a00");
+    expect(cadFaceHighlightColor("#1c7ed6", "dark").color).toBe("#ffb02e");
+    expect(cadFaceHighlightColor("#0af", "light").color).toBe("#f06a00");
+    expect(cadFaceHighlightColor("#0098c7ff", "light").color).toBe("#f06a00");
+    // Laid on more strongly than the blue, so it does not turn muddy over the body's blue.
+    expect(cadFaceHighlightColor("#0098c7", "light").picked).toBeGreaterThan(cadFaceHighlightColor("#e8590c", "light").picked);
   });
 });

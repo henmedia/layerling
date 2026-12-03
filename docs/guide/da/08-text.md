@@ -63,7 +63,7 @@ En font du selv har bliver **i denne browser på denne computer**. En anden brow
 
 ### Giv designs videre med en font du selv har
 
-Et design gemmer **ikke fontfilen**, kun omridset af de bogstaver dets tekster bruger, også dem i tidligere trin i historikken. Hvis en tekst siger "Hej", rejser kun H, e, j med den. Det gælder for enhver måde et design gemmes på: i browseren, på din egen server, som en `.lyl`-fil og i {{ui:myShapes.title}}.
+Et design gemmer **ikke fontfilen**, kun omridset af A til Z og a til z, som dets bogstavers størrelse og afstand måles på, og af de øvrige tegn dets tekster bruger, også dem i tidligere trin i historikken. Hvis en tekst siger "Øl 2", rejser de latinske bogstaver, Ø og 2 med den. Det gælder for enhver måde et design gemmes på: i browseren, på din egen server, som en `.lyl`-fil og i {{ui:myShapes.title}}.
 
 Så:
 
@@ -72,7 +72,7 @@ Så:
 - **Eksporter holder kun geometri.** STL, 3MF, OBJ, STEP og SVG indeholder former og omrids, ingen font.
 - **Ældre layerling-versioner** kender ikke egne fonte endnu og tegner sådanne tekster i Multilanguage.
 
-**Licenser:** Fonte er beskyttet af ophavsret, og deres licens siger hvad du må gøre med dem. De indlejrede bogstavomrids er hvad PDF-filer tager med fra en font, og de fleste licenser tillader det. Nogle kommercielle fonte forbyder dog at give selv enkelte bogstaver videre. Før du giver et design med en font du selv har videre, tjek fontens licens. Gratis fonte som dem fra Google Fonts (for det meste under SIL Open Font License) kan gives videre uden problemer. For en printet del eller en eksporteret STL er det ligegyldigt: de indeholder ingen font længere, kun geometri.
+**Licenser:** Fonte er beskyttet af ophavsret, og deres licens siger hvad du må gøre med dem. De indlejrede bogstavomrids er hvad PDF-filer tager med fra en font, og de fleste licenser tillader det. Et design har altid A til Z og a til z med, mens en PDF som regel kun beholder de brugte bogstaver. Nogle kommercielle fonte forbyder dog at give selv enkelte bogstaver videre. Før du giver et design med en font du selv har videre, tjek fontens licens. Gratis fonte som dem fra Google Fonts (for det meste under SIL Open Font License) kan gives videre uden problemer. For en printet del eller en eksporteret STL er det ligegyldigt: de indeholder ingen font længere, kun geometri.
 
 ## Ophøjet eller graveret
 

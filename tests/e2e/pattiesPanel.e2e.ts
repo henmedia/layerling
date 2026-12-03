@@ -181,7 +181,7 @@ describe("Patties in the settings panel", () => {
     const patches: Partial<WorkplaneShape>[] = [];
     const ready = mount({ ...PATTIES_PRESETS.motif, pattern: "motif" }, (patch) => patches.push(patch));
     const motif = selectWith(ready, "heart")!;
-    expect([...motif.options].map((option) => option.textContent)).toEqual(["Heart", "Drop", "Moon", "Cross", "Leaf", "Paw"]);
+    expect([...motif.options].map((option) => option.textContent)).toEqual(["Heart", "Drop", "Moon", "Cross", "Leaf", "Paw", "Hexagon", "Star"]);
     choose(motif, "paw");
     expect(patches.at(-1)?.patties).toMatchObject({ pattern: "motif", motif: "paw" });
     expect(ready.querySelector("[data-testid=patties-motif-load]")?.textContent).toBe("Load own figure (SVG, PNG, JPG)");
@@ -230,5 +230,22 @@ describe("Patties in the settings panel", () => {
     expect(text(mount({ pattern: "petals", count: 40, gap: 6 }))).toContain("No figure fits with these settings");
     act(() => root?.unmount());
     expect(text(mount({ pattern: "dots", count: 60, gap: 0.4, frame: 0 }, () => {}, { width: 200, depth: 200, size: 200 }))).toContain("Too many figures to build");
+  });
+
+  it("shakes the figures of every pattern but the pegboard, and offers the seed once they are shaken (Discussion #1975)", () => {
+    const patches: Partial<WorkplaneShape>[] = [];
+    const still = mount({}, (patch) => patches.push(patch));
+    expect(rangeNames(still)).toEqual(expect.arrayContaining(["Shift at random", "Turn at random", "Size at random"]));
+    expect(rangeNames(still)).not.toContain("Random layout");
+    type(field(still, "Shift at random"), "40");
+    expect(patches.at(-1)?.patties).toEqual({ ...DEFAULT_PATTIES, shakeMove: 40 });
+    act(() => root?.unmount());
+    const shaken = mount({ shakeTurn: 30 }, (patch) => patches.push(patch));
+    expect(rangeNames(shaken)).toContain("Random layout");
+    expect(text(shaken)).toContain("Every number shakes the figures differently.");
+    type(field(shaken, "Random layout"), "12");
+    expect(patches.at(-1)?.patties).toMatchObject({ shakeTurn: 30, seed: 12 });
+    act(() => root?.unmount());
+    expect(rangeNames(mount({ pattern: "pegboard", shakeMove: 50 }))).not.toContain("Shift at random");
   });
 });

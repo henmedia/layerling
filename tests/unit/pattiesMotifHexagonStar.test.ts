@@ -1,0 +1,88 @@
+import { describe, expect, it } from "vitest";
+import { DEFAULT_PATTIES, PATTIES_PRESETS, normalizePatties, pattiesPlan, pattiesSettingsProblem, type PattiesLoop, type PattiesPoint } from "@/lib/pattiesPattern";
+import { PATTIES_MOTIFS, PATTIES_READY_MOTIFS, pattiesMotifOutlines } from "@/lib/pattiesMotifShapes";
+
+/**
+ * Discussion #2055: the motif pattern offers a hexagon and a star as ready figures, so a plate of hexagons or stars
+ * no longer needs a drawing of one's own.
+ */
+
+function pointToEdge(p: PattiesPoint, a: PattiesPoint, b: PattiesPoint) {
+  const dx = b.x - a.x, dy = b.y - a.y;
+  const length = dx * dx + dy * dy;
+  const t = length ? Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / length)) : 0;
+  return Math.hypot(p.x - a.x - t * dx, p.y - a.y - t * dy);
+}
+
+/** The least distance between two loops that do not cross. */
+function loopDistance(first: PattiesLoop, second: PattiesLoop) {
+  let least = Infinity;
+  for (let i = 0; i < first.length; i += 1) {
+    const a = first[i], b = first[(i + 1) % first.length];
+    for (let j = 0; j < second.length; j += 1) {
+      const c = second[j], d = second[(j + 1) % second.length];
+      least = Math.min(least, pointToEdge(a, c, d), pointToEdge(b, c, d), pointToEdge(c, a, b), pointToEdge(d, a, b));
+    }
+  }
+  return least;
+}
+
+function plan(motif: "hexagon" | "star", change: Record<string, unknown> = {}) {
+  return pattiesPlan(normalizePatties({ ...DEFAULT_PATTIES, ...PATTIES_PRESETS.motif, pattern: "motif", motif, count: 5, ...change }), 80, 80);
+}
+
+describe("Patties: the hexagon and the star as ready motifs (Discussion #2055)", () => {
+  it("are offered with the other ready figures, before one's own", () => {
+    expect(PATTIES_READY_MOTIFS).toEqual(["heart", "drop", "moon", "cross", "leaf", "paw", "hexagon", "star"]);
+    expect(PATTIES_MOTIFS.at(-1)).toBe("custom");
+    expect(normalizePatties({ motif: "star" }).motif).toBe("star");
+    expect(pattiesSettingsProblem({ pattern: "motif", motif: "hexagon" })).toBeNull();
+  });
+
+  it("make a hexagon of six even sides with a corner at the top", () => {
+    const [loop] = pattiesMotifOutlines("hexagon", undefined);
+    expect(loop).toHaveLength(6);
+    const sides = loop.map((p, i) => Math.hypot(loop[(i + 1) % 6].x - p.x, loop[(i + 1) % 6].y - p.y));
+    for (const side of sides) expect(side).toBeCloseTo(sides[0], 9);
+    expect(Math.max(...loop.map((p) => p.y))).toBeCloseTo(1, 9);
+    expect(loop.find((p) => p.y > 0.999)!.x).toBeCloseTo(0, 9);
+  });
+
+  it("make a star of five points, its inward corners nearer the middle", () => {
+    const [loop] = pattiesMotifOutlines("star", undefined);
+    expect(loop).toHaveLength(10);
+    const middle = { x: loop.reduce((sum, p) => sum + p.x, 0) / 10, y: loop.reduce((sum, p) => sum + p.y, 0) / 10 };
+    const reach = loop.map((p) => Math.hypot(p.x - middle.x, p.y - middle.y));
+    for (let i = 0; i < 10; i += 2) {
+      expect(reach[i]).toBeCloseTo(reach[0], 6);
+      expect(reach[i + 1]).toBeCloseTo(reach[0] * 0.45, 6);
+    }
+    // One point stands straight up.
+    const top = loop.reduce((best, p) => (p.y > best.y ? p : best));
+    expect(top.x).toBeCloseTo(middle.x, 9);
+  });
+
+  it("fill a stencil in rows and in rings and keep the bar between every two figures", () => {
+    for (const motif of ["hexagon", "star"] as const) {
+      for (const layout of ["straight", "polar"] as const) {
+        const { figures } = plan(motif, { layout, gap: 1.6 });
+        expect(figures.length, `${motif} ${layout}`).toBeGreaterThan(layout === "polar" ? 3 : 8);
+        // In rows a figure keeps its corners; round a ring it is bent with the ring and gets more points.
+        if (layout === "straight") for (const figure of figures) expect(figure.length, motif).toBe(motif === "hexagon" ? 6 : 10);
+        for (let i = 0; i < figures.length; i += 1) {
+          for (let j = i + 1; j < figures.length; j += 1) expect(loopDistance(figures[i], figures[j])).toBeGreaterThan(1.6 - 1e-6);
+        }
+      }
+    }
+  });
+
+  it("stay figures of their own kind on a round plate, as raised and as sunk", () => {
+    for (const mode of ["raised", "sunk"] as const) {
+      const stars = plan("star", { outline: "round", mode });
+      const hexagons = plan("hexagon", { outline: "round", mode });
+      expect(stars.figures.length).toBeGreaterThan(0);
+      expect(hexagons.figures.length).toBeGreaterThan(0);
+      expect(stars.figures).not.toEqual(hexagons.figures);
+    }
+  });
+});

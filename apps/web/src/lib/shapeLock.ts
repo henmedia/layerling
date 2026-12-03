@@ -19,6 +19,8 @@ export const SHAPE_LOCK_PATCH_KEYS = new Set([
   "shapeLocked",
   "hidden",
   "transparent",
+  // A material look is display only, like see-through (Discussion #1529).
+  "finish",
   "x",
   "z",
   "elevation",

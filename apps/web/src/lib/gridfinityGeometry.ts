@@ -32,8 +32,7 @@ import type { GridfinityCompartmentLabel, GridfinityCompartmentSplit, Gridfinity
  * The wall (0.95 mm unless it is set), the floor (1.2 mm) and the depth of the
  * magnet holes (2.4 mm) are not in the specification; the floor and the holes'
  * depth are fixed here. The top of the lip is sharp as drawn; the edge tool
- * rounds it. A baseplate has no magnet holes: the specification's plate is an
- * open frame with nothing to hold one.
+ * rounds it.
  *
  * Every outline of the body is an inset of one rounded rectangle whose corner
  * centres stay where they are - the outer wall, the inside, each step of the
@@ -74,8 +73,8 @@ import type { GridfinityCompartmentLabel, GridfinityCompartmentSplit, Gridfinity
  * common generators' half-size bins, it changes only the grid: a bin is still
  * 0.5 mm smaller than its cells, a foot has the same steps and corners (20.5 mm
  * across at the top), and the lip follows the outline. The magnet holes, one
- * under each foot, stay where a baseplate with magnets from another generator
- * has them.
+ * under each foot, stay where a baseplate with magnets, from layerling or another
+ * generator, has them.
  *
  * A bin's floor can be raised (#455), for a bin blank to cut shapes into: the
  * bin is solid up to it, at most to where the lip's support leaves the wall,
@@ -156,6 +155,14 @@ import type { GridfinityCompartmentLabel, GridfinityCompartmentSplit, Gridfinity
  * pressed into the pockets across a seam from below and held by the lips. With
  * Corner pockets only (Discussion #1859) only the first and last cell of each
  * side have a pocket. A plate fitted into an outline has none.
+ *
+ * A baseplate can hold magnets as well (Discussion #2236): it then stands on the
+ * floor a hollowed box gets with them (Discussion #1693), 3.6 mm, and in each
+ * corner of every socket a hole opens upwards in it, under a bin's own, with 1.2
+ * mm of floor below. A half cell has one, where a whole cell's would be if the
+ * grid went on into the padding. With Swallowtail as well the plate keeps the one
+ * floor, the thicker. A plate fitted into an outline has none, and the
+ * specification's plate has none either.
  *
  * A baseplate can also have clip notches, for the wall clips of ostat's
  * Gridfinity Extended baseplates (Connector_Clip, size 10, tolerance 0.1), so
@@ -383,7 +390,34 @@ export const GRIDFINITY_FOOT: GridfinityStep[] = [[2.95, 0], [2.15, 0.8], [2.15,
 export const GRIDFINITY_SOCKET: GridfinityStep[] = [[2.85, 0], [2.85, 0.35], [2.15, 1.05], [2.15, 2.85], [0, 5]];
 
 /**
- * A socket as it is cut out of a baseplate standing on `floor` (Swallowtail's, or none): ending on the floor, or running
+ * The floor a baseplate stands on: with magnet holes the floor a hollowed box gets with them (Discussion #1693), else
+ * Swallowtail's, or none.
+ */
+function gridfinityPlateFloor(swallowtail: boolean, magnets: boolean) {
+  return magnets ? GRIDFINITY_FLOOR + GRIDFINITY_MAGNET_DEPTH : swallowtail ? GRIDFINITY_SWALLOWTAIL_FLOOR : 0;
+}
+
+/**
+ * A shape as an opened project gives it, without magnet holes a baseplate was only carrying (Discussion #2236): a bin made
+ * into a baseplate kept `gridfinityMagnets`, which a plate ignored until then, so it was saved 5 mm tall (7.4 with Swallowtail),
+ * without the floor. Left on, it would grow by 3.6 mm on opening, into the bins standing on it and out of its group's box.
+ * A plate saved with the floor has its height; the switch in the inspector turns the holes on, with the floor, as before.
+ * Groups and bundles are followed down.
+ */
+export function withoutStaleBaseplateMagnets<T extends GridfinityShapeFields & { kind?: string; height: number; groupedShapes?: T[] }>(shape: T): T {
+  let next = shape;
+  if (shape.kind === "gridfinity" && shape.gridfinityMagnets === true && normalizeGridfinityType(shape.gridfinityType) === "baseplate" && shape.height < GRIDFINITY_BASEPLATE_HEIGHT + GRIDFINITY_FLOOR + GRIDFINITY_MAGNET_DEPTH - 0.01) {
+    next = { ...next, gridfinityMagnets: false };
+  }
+  if (shape.groupedShapes?.length) {
+    const children = shape.groupedShapes.map(withoutStaleBaseplateMagnets);
+    if (children.some((child, index) => child !== shape.groupedShapes?.[index])) next = { ...next, groupedShapes: children };
+  }
+  return next;
+}
+
+/**
+ * A socket as it is cut out of a baseplate standing on `floor` (gridfinityPlateFloor): ending on the floor, or running
  * `past` under the plate without one, and `past` over its top, so the cutter shares no face with the plate.
  */
 export function gridfinitySocketSteps(floor: number, past: number): GridfinityStep[] {
@@ -586,12 +620,12 @@ export function gridfinityUnits(shape: GridfinityShapeFields) {
 
 /**
  * The size of a bin or baseplate of so many units; a bin on the half-size grid counts units of 21 mm, and its box
- * takes its growth in (gridfinityGrowth): a baseplate's padding, and with Swallowtail its floor (#1061), or a bin's
- * overhang.
+ * takes its growth in (gridfinityGrowth): a baseplate's padding, and its floor with Swallowtail (#1061) or magnet holes
+ * (Discussion #2236), or a bin's overhang.
  */
-export function gridfinitySize(type: GridfinityType, count: { x: number; z: number; y: number }, lip = true, pitch = GRIDFINITY_GRID, growth = NO_GRIDFINITY_PADDING, swallowtail = false) {
+export function gridfinitySize(type: GridfinityType, count: { x: number; z: number; y: number }, lip = true, pitch = GRIDFINITY_GRID, growth = NO_GRIDFINITY_PADDING, swallowtail = false, magnets = false) {
   // To 0.01 mm, as the padding is stored, so 252 + 22.98 + 22.97 is 297.95.
-  if (type === "baseplate") return { width: Math.round((count.x * GRIDFINITY_GRID + growth.left + growth.right) * 100) / 100, depth: Math.round((count.z * GRIDFINITY_GRID + growth.back + growth.front) * 100) / 100, height: GRIDFINITY_BASEPLATE_HEIGHT + (swallowtail ? GRIDFINITY_SWALLOWTAIL_FLOOR : 0) };
+  if (type === "baseplate") return { width: Math.round((count.x * GRIDFINITY_GRID + growth.left + growth.right) * 100) / 100, depth: Math.round((count.z * GRIDFINITY_GRID + growth.back + growth.front) * 100) / 100, height: GRIDFINITY_BASEPLATE_HEIGHT + gridfinityPlateFloor(swallowtail, magnets) };
   return {
     width: Math.round((count.x * pitch - 2 * GRIDFINITY_CLEARANCE + growth.left + growth.right) * 100) / 100,
     depth: Math.round((count.z * pitch - 2 * GRIDFINITY_CLEARANCE + growth.back + growth.front) * 100) / 100,
@@ -607,7 +641,7 @@ export function gridfinitySize(type: GridfinityType, count: { x: number; z: numb
 export function gridfinityFootprintPatch(shape: GridfinityShapeFields) {
   if (normalizeGridfinityType(shape.gridfinityType) === "tray") return gridfinityTraySize(shape);
   if (normalizeGridfinityType(shape.gridfinityType) === "baseplate" && normalizeGridfinityOutline(shape.gridfinityOutline)) return gridfinityOutlineSize(shape);
-  return gridfinitySize(normalizeGridfinityType(shape.gridfinityType), gridfinityUnits(shape), shape.gridfinityLip !== false, gridfinityPitch(shape), gridfinityGrowth(shape), shape.gridfinitySwallowtail === true);
+  return gridfinitySize(normalizeGridfinityType(shape.gridfinityType), gridfinityUnits(shape), shape.gridfinityLip !== false, gridfinityPitch(shape), gridfinityGrowth(shape), shape.gridfinitySwallowtail === true, shape.gridfinityMagnets === true);
 }
 
 /**
@@ -622,7 +656,7 @@ export function gridfinityFootprintPatch(shape: GridfinityShapeFields) {
  * many units as the bed takes (#1917). A large plate switched off goes back to
  * at most 6 units and keeps its padding.
  */
-export function gridfinityShapePatch(shape: GridfinityShapeFields, next: { type?: GridfinityType; x?: number; z?: number; y?: number; lip?: boolean; halfGrid?: boolean; largePlate?: boolean; swallowtail?: boolean }, bed: GridfinityBed = null) {
+export function gridfinityShapePatch(shape: GridfinityShapeFields, next: { type?: GridfinityType; x?: number; z?: number; y?: number; lip?: boolean; halfGrid?: boolean; largePlate?: boolean; swallowtail?: boolean; magnets?: boolean }, bed: GridfinityBed = null) {
   const current = gridfinityUnits(shape);
   const currentType = normalizeGridfinityType(shape.gridfinityType);
   const type = next.type ?? currentType;
@@ -630,6 +664,7 @@ export function gridfinityShapePatch(shape: GridfinityShapeFields, next: { type?
   const halfGrid = next.halfGrid ?? shape.gridfinityHalfGrid === true;
   const largePlate = next.largePlate ?? shape.gridfinityLargePlate === true;
   const swallowtail = next.swallowtail ?? shape.gridfinitySwallowtail === true;
+  const magnets = next.magnets ?? shape.gridfinityMagnets === true;
   // An outline is a baseplate's alone (#1061): a baseplate keeps it and its box, anything else drops it.
   const outlined = currentType === "baseplate" && normalizeGridfinityOutline(shape.gridfinityOutline) !== undefined;
   if (outlined && type === "baseplate") {
@@ -656,8 +691,8 @@ export function gridfinityShapePatch(shape: GridfinityShapeFields, next: { type?
     y: units(next.y ?? (currentType === "bin" ? current.y : currentType === "tray" ? (shape.height - GRIDFINITY_LIP_HEIGHT / 2) / GRIDFINITY_HEIGHT_UNIT : DEFAULT_GRIDFINITY_UNITS.y), DEFAULT_GRIDFINITY_UNITS.y, MAX_GRIDFINITY_HEIGHT_UNITS),
   };
   // A bin turned into a baseplate takes back the padding it kept, and a baseplate turned into a bin its overhang.
-  const size = gridfinitySize(type, count, lip, pitch, gridfinityGrowth({ ...shape, ...grid }), swallowtail);
-  return { gridfinityType: type, gridfinityLip: lip, ...(next.halfGrid !== undefined ? { gridfinityHalfGrid: halfGrid } : {}), ...(next.largePlate !== undefined ? { gridfinityLargePlate: largePlate } : {}), ...(next.swallowtail !== undefined ? { gridfinitySwallowtail: swallowtail } : {}), ...dropOutline, ...size };
+  const size = gridfinitySize(type, count, lip, pitch, gridfinityGrowth({ ...shape, ...grid }), swallowtail, magnets);
+  return { gridfinityType: type, gridfinityLip: lip, ...(next.halfGrid !== undefined ? { gridfinityHalfGrid: halfGrid } : {}), ...(next.largePlate !== undefined ? { gridfinityLargePlate: largePlate } : {}), ...(next.swallowtail !== undefined ? { gridfinitySwallowtail: swallowtail } : {}), ...(next.magnets !== undefined ? { gridfinityMagnets: magnets } : {}), ...dropOutline, ...size };
 }
 
 /** Each side's padding on a baseplate (#455). */
@@ -1131,7 +1166,7 @@ function gridfinityPlanOf(shape: GridfinityShapeFields) {
   const outlineCells = outline && shape.gridfinityOutline ? cachedOutlineCells(shape, shape.gridfinityOutline, outline) : [];
   const count = outline ? { x: new Set(outlineCells.map((c) => c.x)).size, z: new Set(outlineCells.map((c) => c.z)).size, y: 1 } : gridfinityUnits(shape);
   const lip = type === "bin" && shape.gridfinityLip !== false;
-  const magnets = type === "bin" && Boolean(shape.gridfinityMagnets);
+  const magnets = (type === "bin" || (type === "baseplate" && !outline)) && Boolean(shape.gridfinityMagnets);
   const pitch = gridfinityPitch(shape);
   const padding = outline ? NO_GRIDFINITY_PADDING : gridfinityPadding(shape);
   // A baseplate's padding or a bin's overhang (#455): the box takes it in, and the grid moves away from it. A
@@ -1140,7 +1175,7 @@ function gridfinityPlanOf(shape: GridfinityShapeFields) {
   const tray = type === "tray";
   // Swallowtail (#1061) on a grid baseplate: an outline plate is one piece for the whole drawer.
   const swallowtail = type === "baseplate" && !outline && shape.gridfinitySwallowtail === true;
-  const size = tray ? gridfinityTraySize(shape) : outline ? gridfinityOutlineSize(shape) : gridfinitySize(type, count, lip, pitch, growth, swallowtail);
+  const size = tray ? gridfinityTraySize(shape) : outline ? gridfinityOutlineSize(shape) : gridfinitySize(type, count, lip, pitch, growth, swallowtail, magnets);
   // The grid moves away from the padded or overhung sides: its middle is half the difference off the box's.
   const centre = { x: (growth.left - growth.right) / 2, z: (growth.back - growth.front) / 2 };
   // A tray stands on a flat bottom, with no grid of feet under it.
@@ -1188,9 +1223,18 @@ function gridfinityPlanOf(shape: GridfinityShapeFields) {
   }
   // On the half-size grid one hole a foot, towards its cell's corner on the 42 mm grid, as far from it as on a whole unit.
   const halfOffset = pitch / 2 - (GRIDFINITY_GRID / 2 - GRIDFINITY_MAGNET_OFFSET);
+  // A half cell of a plate with magnets has one hole, where a whole cell's would be if the grid went on into the padding:
+  // of the two holes of the unit it would lie in, on each axis the one inside it (Discussion #2236).
+  const unitHole = (v: number, first: number) => {
+    const middle = first + Math.round((v - first) / pitch) * pitch;
+    return middle + Math.sign(v - middle) * GRIDFINITY_MAGNET_OFFSET;
+  };
   const magnetHoles = magnets
     ? pitch === GRIDFINITY_GRID
-      ? cells.flatMap((cell) => [-1, 1].flatMap((sx) => [-1, 1].map((sz) => ({ x: cell.x + sx * GRIDFINITY_MAGNET_OFFSET, z: cell.z + sz * GRIDFINITY_MAGNET_OFFSET }))))
+      ? [
+          ...cells.flatMap((cell) => [-1, 1].flatMap((sx) => [-1, 1].map((sz) => ({ x: cell.x + sx * GRIDFINITY_MAGNET_OFFSET, z: cell.z + sz * GRIDFINITY_MAGNET_OFFSET })))),
+          ...halfCells.map((cell) => ({ x: unitHole(cell.x, cells[0].x), z: unitHole(cell.z, cells[0].z) })),
+        ]
       : cells.map((cell) => ({ x: cell.x + (cell.i % 2 === 0 ? -1 : 1) * halfOffset, z: cell.z + (cell.j % 2 === 0 ? -1 : 1) * halfOffset }))
     : [];
   const top = tray ? size.height : count.y * GRIDFINITY_HEIGHT_UNIT;
@@ -1246,7 +1290,7 @@ function gridfinityPlanOf(shape: GridfinityShapeFields) {
   const span = (length: number, before: number, after: number) => (before + after > 0 ? Math.round((length + before + after) * 100) / 100 : length);
   const box = { width: span(size.width, puzzleReach.left, puzzleReach.right), depth: span(size.depth, puzzleReach.back, puzzleReach.front) };
   const offset = { x: (puzzleReach.left - puzzleReach.right) / 2, z: (puzzleReach.back - puzzleReach.front) / 2 };
-  return { type, count, lip, magnets, halfGrid: pitch !== GRIDFINITY_GRID, largePlate: type === "baseplate" && shape.gridfinityLargePlate === true, swallowtail, pockets, clipNotches, clips, halfCells, puzzle, puzzleFit, box, offset, pitch, size, cells, outline, magnetHoles, top, base, dividerTop, dividerHeightTop, floor, floorRounding, open, switched, notches, openingCorner, openingCornerSize, padding, growth, centre, cornerRadius, wallRadius, lipChamfer: filled ? 0 : lipChamfer, wallThickness, innerRadius, solid, filled, reach: gridfinityOpenReach(wallThickness) };
+  return { type, count, lip, magnets, plateFloor: type === "baseplate" ? gridfinityPlateFloor(swallowtail, magnets) : 0, halfGrid: pitch !== GRIDFINITY_GRID, largePlate: type === "baseplate" && shape.gridfinityLargePlate === true, swallowtail, pockets, clipNotches, clips, halfCells, puzzle, puzzleFit, box, offset, pitch, size, cells, outline, magnetHoles, top, base, dividerTop, dividerHeightTop, floor, floorRounding, open, switched, notches, openingCorner, openingCornerSize, padding, growth, centre, cornerRadius, wallRadius, lipChamfer: filled ? 0 : lipChamfer, wallThickness, innerRadius, solid, filled, reach: gridfinityOpenReach(wallThickness) };
 }
 
 /** Half a Swallowtail pocket (#1061): its side of the plate and the middle of that side's cell edge, in the plate's x and z. */
@@ -1281,11 +1325,11 @@ function sideOutline({ side, x, z }: GridfinityPocket, local: Array<[number, num
  * The cutters of a plate's clip notches, as gridfinitySwallowtailCuts gives the pockets': one takes the rim behind the
  * kept wall, from the clip's seat, half the tolerance under where the socket's wall turns upright, up through the top,
  * and one the rim over the kept wall, 1.6 mm less the tolerance tall, and out past the side. Both are the clip's 10 mm and
- * the tolerance on each side wide, and reach as far in, into the socket. On a Swallowtail plate they stand on its floor.
+ * the tolerance on each side wide, and reach as far in, into the socket. On a plate with a floor they stand on it.
  */
-export function gridfinityClipCuts(plan: Pick<GridfinityPlan, "clips" | "swallowtail" | "size">, past: number) {
+export function gridfinityClipCuts(plan: Pick<GridfinityPlan, "clips" | "plateFloor" | "size">, past: number) {
   const half = CLIP_SIZE / 2 + CLIP_TOLERANCE;
-  const seat = (plan.swallowtail ? GRIDFINITY_SWALLOWTAIL_FLOOR : 0) + GRIDFINITY_SOCKET[2][1] - CLIP_TOLERANCE / 2;
+  const seat = plan.plateFloor + GRIDFINITY_SOCKET[2][1] - CLIP_TOLERANCE / 2;
   const wallTop = seat + CLIP_WALL_HEIGHT - CLIP_TOLERANCE;
   const top = plan.size.height + past;
   const box = (clip: GridfinityPocket, u0: number, u1: number) => sideOutline(clip, [[u0, -half], [u1, -half], [u1, half], [u0, half]]);
@@ -1541,7 +1585,7 @@ export function gridfinityHasPuzzle(plan: Pick<GridfinityPlan, "puzzle">) {
 }
 
 /** Every cutter of a baseplate's sides: its Swallowtail pockets (#1061) and its clip notches. */
-export function gridfinityPlateCuts(plan: Pick<GridfinityPlan, "pockets" | "clips" | "swallowtail" | "size">, past: number) {
+export function gridfinityPlateCuts(plan: Pick<GridfinityPlan, "pockets" | "clips" | "plateFloor" | "size">, past: number) {
   return [...gridfinitySwallowtailCuts(plan, past), ...gridfinityClipCuts(plan, past)];
 }
 
@@ -1751,7 +1795,7 @@ export function gridfinityPlatePieces(plate: WorkplaneShape, pieces: GridfinityP
       gridfinityPuzzleSides: sides,
       rotationPivot: undefined,
     };
-    Object.assign(made, gridfinitySize("baseplate", { ...piece.count, y: 1 }, false, GRIDFINITY_GRID, gridfinityGrowth(made), swallowtail));
+    Object.assign(made, gridfinitySize("baseplate", { ...piece.count, y: 1 }, false, GRIDFINITY_GRID, gridfinityGrowth(made), swallowtail, plate.gridfinityMagnets === true));
     return plate.paint?.length ? { ...made, paint: repaint(made) } : made;
   });
 }
@@ -4233,9 +4277,22 @@ export function gridfinityTriangles(shape: GridfinityShapeFields) {
     const angle = (2 * Math.PI * k) / MAGNET_SIDES;
     return { x: c.x + (GRIDFINITY_MAGNET_DIAMETER / 2) * Math.cos(angle), z: c.z + (GRIDFINITY_MAGNET_DIAMETER / 2) * Math.sin(angle) };
   });
+  /** A magnet's hole: its wall from the face it opens in, at `open`, to its end at `closed`. */
+  const magnetHole = (hole: ReturnType<typeof circle>, open: number, closed: number) => {
+    const centre = { x: hole.reduce((sum, h) => sum + h.x, 0) / hole.length, z: hole.reduce((sum, h) => sum + h.z, 0) / hole.length };
+    hole.forEach((p, k) => {
+      const q = hole[(k + 1) % hole.length];
+      const want: Vec3 = [centre.x - p.x, 0, centre.z - p.z];
+      push(at(p, open), at(q, open), at(q, closed), want);
+      push(at(p, open), at(q, closed), at(p, closed), want);
+    });
+    cap(hole, [], closed, open > closed ? 1 : -1);
+  };
 
   const { size, cells, count, pitch } = plan;
   const half = (n: number) => (n * pitch) / 2;
+  /** The magnets' holes under a cell, as circles. */
+  const holesIn = (cell: { x: number; z: number }) => plan.magnetHoles.filter((hole) => Math.abs(hole.x - cell.x) < half(1) && Math.abs(hole.z - cell.z) < half(1)).map(circle);
   const cellHalf = plan.type === "bin" ? pitch / 2 - GRIDFINITY_CLEARANCE : pitch / 2;
   const radius = plan.type === "bin" ? GRIDFINITY_BIN_RADIUS : GRIDFINITY_BASEPLATE_RADIUS;
   // Points on the long sides: every grid line inside, and where each foot or socket's corner begins; off the middle with the grid of a padded baseplate.
@@ -4351,18 +4408,9 @@ export function gridfinityTriangles(shape: GridfinityShapeFields) {
     cells.forEach((cell) => {
       sweep((inset) => cellOf(cell, inset), GRIDFINITY_FOOT, 1);
       ring(cellOf(cell, 0), cellBox(cell), GRIDFINITY_FOOT_HEIGHT, -1);
-      const holes = plan.magnetHoles.filter((hole) => Math.abs(hole.x - cell.x) < half(1) && Math.abs(hole.z - cell.z) < half(1)).map(circle);
+      const holes = holesIn(cell);
       cap(cellOf(cell, GRIDFINITY_FOOT[0][0]), holes, 0, -1);
-      holes.forEach((hole) => {
-        hole.forEach((p, k) => {
-          const q = hole[(k + 1) % hole.length];
-          const centre = { x: hole.reduce((sum, h) => sum + h.x, 0) / hole.length, z: hole.reduce((sum, h) => sum + h.z, 0) / hole.length };
-          const want: Vec3 = [centre.x - p.x, 0, centre.z - p.z];
-          push(at(p, 0), at(q, 0), at(q, GRIDFINITY_MAGNET_DEPTH), want);
-          push(at(p, 0), at(q, GRIDFINITY_MAGNET_DEPTH), at(p, GRIDFINITY_MAGNET_DEPTH), want);
-        });
-        cap(hole, [], GRIDFINITY_MAGNET_DEPTH, -1);
-      });
+      holes.forEach((hole) => magnetHole(hole, 0, GRIDFINITY_MAGNET_DEPTH));
     });
   } else if (plan.outline) {
     // An outline plate (#1061) as its plain slab: Manifold cuts its sockets (gridfinityOutlineTriangles).
@@ -4376,15 +4424,20 @@ export function gridfinityTriangles(shape: GridfinityShapeFields) {
     cap(loop, [], 0, -1);
     cap(loop, [], GRIDFINITY_BASEPLATE_HEIGHT, 1);
   } else {
-    // On a Swallowtail plate's floor (#1061) each socket ends on it; Manifold cuts the pockets (gridfinitySwallowtailTriangles).
-    const floor = plan.swallowtail ? GRIDFINITY_SWALLOWTAIL_FLOOR : 0;
+    // On a plate's floor (Swallowtail's, #1061, or for magnets, Discussion #2236) each socket ends on it, and with
+    // magnets a hole opens up in the floor in each of the socket's corners; Manifold cuts the pockets
+    // (gridfinitySwallowtailTriangles).
+    const floor = plan.plateFloor;
     sweep(outline, [[0, 0], [0, size.height]], 1);
     if (floor) cap(distinctPoints(outline(0)), [], 0, -1);
     cells.forEach((cell) => {
       sweep((inset) => cellOf(cell, inset), GRIDFINITY_SOCKET.map(([inset, y]) => [inset, y + floor]), -1);
       ring(cellOf(cell, 0), cellBox(cell), size.height, 1);
-      if (floor) cap(distinctPoints(cellOf(cell, GRIDFINITY_SOCKET[0][0])), [], floor, 1);
-      else ring(cellOf(cell, GRIDFINITY_SOCKET[0][0]), cellBox(cell), 0, -1, cellOf(cell, 0));
+      if (floor) {
+        const holes = holesIn(cell);
+        cap(distinctPoints(cellOf(cell, GRIDFINITY_SOCKET[0][0])), holes, floor, 1);
+        holes.forEach((hole) => magnetHole(hole, floor, floor - GRIDFINITY_MAGNET_DEPTH));
+      } else ring(cellOf(cell, GRIDFINITY_SOCKET[0][0]), cellBox(cell), 0, -1, cellOf(cell, 0));
     });
   }
 
@@ -4759,8 +4812,8 @@ function gridfinityOutlineTriangles(runtime: ManifoldToplevel, plan: GridfinityP
 /**
  * A Swallowtail plate (#1061) or one with clip notches, the GridFlock puzzle or half cells (Discussion #2078) as closed
  * triangles: the plate less its pockets and notches, each cutter the hull of its outline's corners, less its half cells'
- * sockets, and with its puzzle (gridfinityPuzzleParts), cut and joined by Manifold as the exact body is; the plate
- * without them if that fails.
+ * sockets and their magnets' holes, and with its puzzle (gridfinityPuzzleParts), cut and joined by Manifold as the exact
+ * body is; the plate without them if that fails.
  */
 function gridfinitySwallowtailTriangles(runtime: ManifoldToplevel, plan: GridfinityPlan, plateTriangles: Vec3[][]): Vec3[][] {
   const { Manifold } = runtime;
@@ -4775,10 +4828,16 @@ function gridfinitySwallowtailTriangles(runtime: ManifoldToplevel, plan: Gridfin
     if (plan.halfCells.length > 0) {
       // One half socket (Discussion #2078), moved to each half cell: a hull from each of its outlines to the next, as one
       // hull of them all would fill in where its sides stand upright.
-      const steps = gridfinitySocketSteps(plan.swallowtail ? GRIDFINITY_SWALLOWTAIL_FLOOR : 0, SWALLOWTAIL_PAST).map(([inset, y]): GridfinityStep => (inset > 0 ? [inset, y] : [HALF_SOCKET_LAND, y - HALF_SOCKET_LAND]));
+      const steps = gridfinitySocketSteps(plan.plateFloor, SWALLOWTAIL_PAST).map(([inset, y]): GridfinityStep => (inset > 0 ? [inset, y] : [HALF_SOCKET_LAND, y - HALF_SOCKET_LAND]));
       const loop = ([inset, y]: GridfinityStep) => roundedLoop(0, 0, HALF_CELL / 2, HALF_CELL / 2, GRIDFINITY_BASEPLATE_RADIUS, inset).map((p): Vec3 => [p.x, y, p.z]);
       const socket = keep(Manifold.union(steps.slice(1).map((step, k) => keep(Manifold.hull([...loop(steps[k]), ...loop(step)])))));
       plan.halfCells.forEach((cell) => cutters.push(keep(socket.translate([cell.x, 0, cell.z]))));
+      // Their magnets' holes, from their bottom in the floor up into the socket's air; the whole cells' are in the triangles.
+      const holes = plan.magnetHoles.filter((hole) => plan.cells.every((cell) => Math.abs(hole.x - cell.x) >= plan.pitch / 2 || Math.abs(hole.z - cell.z) >= plan.pitch / 2));
+      if (holes.length > 0) {
+        const hole = keep(keep(Manifold.cylinder(GRIDFINITY_MAGNET_DEPTH + SWALLOWTAIL_PAST, GRIDFINITY_MAGNET_DIAMETER / 2, GRIDFINITY_MAGNET_DIAMETER / 2, MAGNET_SIDES)).rotate([-90, 0, 0]));
+        holes.forEach((at) => cutters.push(keep(hole.translate([at.x, plan.plateFloor - GRIDFINITY_MAGNET_DEPTH, at.z]))));
+      }
     }
     if (cutters.length > 0) plate = keep(plate.subtract(keep(Manifold.union(cutters))));
     const puzzle = gridfinityPuzzleParts(plan);

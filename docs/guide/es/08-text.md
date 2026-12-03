@@ -63,7 +63,7 @@ Una fuente propia se queda **en este navegador de este ordenador**. Otro navegad
 
 ### Compartir diseños con una fuente propia
 
-Un diseño **no guarda el archivo de la fuente**, sino solo los contornos de las letras que usan sus textos, incluidas las de pasos anteriores del historial. Si un texto dice «Hola», solo viajan con él la H, la o, la l y la a. Esto vale para todas las formas de guardar un diseño: en el navegador, en tu propio servidor, como archivo `.lyl` y en {{ui:myShapes.title}}.
+Un diseño **no guarda el archivo de la fuente**, sino solo los contornos de la A a la Z y de la a a la z, con los que se miden el tamaño y el espaciado de sus letras, y los de los demás caracteres que usan sus textos, incluidos los de pasos anteriores del historial. Si un texto dice «Año 2», viajan con él las letras latinas, la ñ y el 2. Esto vale para todas las formas de guardar un diseño: en el navegador, en tu propio servidor, como archivo `.lyl` y en {{ui:myShapes.title}}.
 
 Por tanto:
 
@@ -72,7 +72,7 @@ Por tanto:
 - **Las exportaciones solo contienen geometría.** STL, 3MF, OBJ, STEP y SVG contienen cuerpos y contornos, no la fuente.
 - **Las versiones antiguas de layerling** todavía no admiten fuentes propias y dibujan esos textos en Multilanguage.
 
-**Licencias:** Las fuentes están protegidas por derechos de autor, y su licencia dice qué puedes hacer con ellas. Los contornos de letras incrustados son lo mismo que los archivos PDF se llevan de una fuente, y la mayoría de las licencias lo permiten. Sin embargo, algunas fuentes comerciales prohíben distribuir incluso letras sueltas. Antes de compartir o publicar un diseño con una fuente propia, comprueba la licencia de la fuente. Las fuentes libres, como las de Google Fonts (casi siempre con la SIL Open Font License), se pueden compartir sin problema. Para una pieza impresa o un STL exportado da igual: ya no contienen ninguna fuente, solo geometría.
+**Licencias:** Las fuentes están protegidas por derechos de autor, y su licencia dice qué puedes hacer con ellas. Los contornos de letras incrustados son lo mismo que los archivos PDF se llevan de una fuente, y la mayoría de las licencias lo permiten. Un diseño siempre lleva consigo de la A a la Z y de la a a la z, mientras que un PDF suele conservar solo las letras usadas. Sin embargo, algunas fuentes comerciales prohíben distribuir incluso letras sueltas. Antes de compartir o publicar un diseño con una fuente propia, comprueba la licencia de la fuente. Las fuentes libres, como las de Google Fonts (casi siempre con la SIL Open Font License), se pueden compartir sin problema. Para una pieza impresa o un STL exportado da igual: ya no contienen ninguna fuente, solo geometría.
 
 ## En relieve o grabado
 

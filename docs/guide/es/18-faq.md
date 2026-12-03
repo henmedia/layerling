@@ -26,6 +26,12 @@ Más información: [Tus diseños, tu copia de seguridad](chapter:files-and-savin
 
 Más información: [Versiones anteriores](chapter:files-and-saving#versiones-anteriores)
 
+### ¿Cómo hago una copia de seguridad en una carpeta en iPhone o iPad?
+
+En iPhone y iPad, {{ui:dashboard.backupAll}} pasa el archivo ZIP al menú de compartir. Elige allí «Guardar en Archivos» y una carpeta, por ejemplo en el iPad o en iCloud Drive. Si empaquetar tarda más, un toque en {{ui:status.backupShareNow}} en el mensaje abre el menú, porque Safari exige un toque reciente. Si cierras el menú sin guardar, el mensaje ofrece {{ui:status.saveAsDownload}}. Como descarga, Safari pregunta si quieres descargar el archivo «en layerling.com»; quiere decir: desde layerling.com.
+
+Más información: [Hacer copias de seguridad y compartir](chapter:files-and-saving#backing-up-and-passing-on)
+
 ### ¿Qué ZIP de copia de seguridad tengo que guardar?
 
 Cada ZIP de {{ui:dashboard.backupAll}} contiene todos los diseños de este navegador en ese momento, con sus carpetas y tus formas propias, así que el más reciente basta para recuperarlo todo. Los ZIP más antiguos solo hacen falta para un diseño que hayas borrado desde entonces o para un estado anterior de un diseño. Guardar los últimos y uno por mes es más que suficiente.
@@ -140,7 +146,7 @@ Más información: [Antigravity](chapter:ai-with-mcp#antigravity)
 
 ### ¿Cómo se actualiza mi propia copia?
 
-Si la inicias con el acceso directo "Start layerling", descarga la versión más reciente cada vez que arranca, incluido el servidor MCP. Si se inició de otra forma, por ejemplo la IA con `npm run dev`, se queda como está: a partir de entonces inicíala con el acceso directo, o pide a la IA que actualice layerling (`git pull` y `npm install`) y lo vuelva a iniciar. Después reinicia también el cliente de IA para que vea las herramientas nuevas. Mientras layerling sigue en marcha, el acceso directo solo lo vuelve a abrir: cierra primero la ventana "layerling server". La ventana que abre el acceso directo dice si se actualizó o por qué se saltó la actualización, por ejemplo porque se cambiaron archivos de la carpeta. No necesitas el zip de las notas de la versión.
+Si la inicias con el acceso directo "Start layerling", descarga la versión más reciente cada vez que arranca, incluido el servidor MCP. Si se inició de otra forma, por ejemplo la IA con `npm run dev`, se queda como está: a partir de entonces inicíala con el acceso directo, o pide a la IA que actualice layerling (`git pull` y `npm install`) y lo vuelva a iniciar. Después reinicia también el cliente de IA para que vea las herramientas nuevas. Mientras layerling sigue en marcha, el acceso directo solo lo vuelve a abrir: cierra primero la ventana "layerling server". La ventana que abre el acceso directo dice si se actualizó o por qué se saltó la actualización, por ejemplo porque se cambiaron archivos de la carpeta. Si quieres conservar la versión y no actualizar, crea en la carpeta de layerling un archivo vacío llamado no-update.txt; bórralo para volver a recibir actualizaciones. No necesitas el zip de las notas de la versión.
 
 Más información: [Configuración](chapter:ai-with-mcp#configuracion)
 

@@ -10,7 +10,7 @@ import type { PattiesMotif } from "@/types/layerling";
 
 export type MotifPoint = { x: number; y: number };
 
-export const PATTIES_MOTIFS = ["heart", "drop", "moon", "cross", "leaf", "paw", "custom"] as const satisfies readonly PattiesMotif[];
+export const PATTIES_MOTIFS = ["heart", "drop", "moon", "cross", "leaf", "paw", "hexagon", "star", "custom"] as const satisfies readonly PattiesMotif[];
 /** The ready motifs, without one's own. */
 export const PATTIES_READY_MOTIFS = PATTIES_MOTIFS.filter((motif) => motif !== "custom");
 export const DEFAULT_PATTIES_MOTIF: PattiesMotif = "heart";
@@ -175,6 +175,22 @@ function ready(motif: Exclude<PattiesMotif, "custom">): MotifPoint[][] {
       const pad = Array.from({ length: 28 }, (_, i) => ({ x: 0.5 * Math.cos((i / 28) * TAU), y: -0.34 + 0.4 * Math.sin((i / 28) * TAU) }));
       const toe = (x: number, y: number) => arc(x, y, 0.18, 0, TAU, 14).slice(0, -1);
       return [pad, toe(-0.68, 0.16), toe(-0.26, 0.66), toe(0.26, 0.66), toe(0.68, 0.16)];
+    }
+    case "hexagon":
+      // Six even sides with a corner at the top, the way the polygon outline of the plate stands (Discussion #2055).
+      return [Array.from({ length: 6 }, (_, i) => {
+        const a = Math.PI / 2 + (i / 6) * TAU;
+        return { x: Math.cos(a), y: Math.sin(a) };
+      })];
+    case "star": {
+      // Five points with one at the top. The inward corners sit a little further out than in a drawn pentagram,
+      // so the arms stay wide enough to print and to cut cleanly from a thin stencil.
+      const inner = 0.45;
+      return [Array.from({ length: 10 }, (_, i) => {
+        const a = Math.PI / 2 + (i / 10) * TAU;
+        const r = i % 2 ? inner : 1;
+        return { x: r * Math.cos(a), y: r * Math.sin(a) };
+      })];
     }
   }
 }
