@@ -3496,7 +3496,7 @@ export function WorkplaneViewport({
   // magnet pocket measured the 1.2 mm top layer on the back). While such a tool is open the tags are drawn as they are;
   // what the tag card chose is kept and shows again when the tool closes (suspendTagTurn).
   const faceToolOpen = Boolean(
-    viewAsIs || mateFacePick || layFlatPickMode || pivotPickMode || noteMode || faceSketchPick || matePointPick?.picking
+    viewAsIs || mateFacePick || layFlatPickMode || pivotPickMode || noteMode || workplaneMode || faceSketchPick || cornerRulerMode || matePointPick?.picking
     || paintPick || surfaceRegionDrawing || cadFacePick || moldPreview?.openingPick,
   );
   useEffect(() => {
