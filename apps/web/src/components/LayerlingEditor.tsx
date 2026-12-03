@@ -19122,6 +19122,7 @@ export function LayerlingEditor({
           clickBumps: params.clickBumps,
           clickBumpHeight: params.clickBumpHeight,
           handle: params.handle,
+          notches: params.notches,
           threadPitch: params.threadPitch,
           threadTurns: params.threadTurns,
           threadOffset: params.threadOffset,

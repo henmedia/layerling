@@ -22,6 +22,10 @@ code still carries it - so a lower number further down is older, not newer.
 
 - **Revolve sketch aligned with moved body (Discussion #2344, MartinShake):** Editing an upright revolved body that has been moved (for instance after combining designs and stacking parts) now opens its sketch at the body's current elevation and centres the surrounding reference bodies on its axis, instead of dropping the sketch back onto the workplane. Moving the bottom of the profile up or down while editing moves the body's elevation accordingly, so what the edit left alone stays in place.
 
+### Speed
+
+- **Gridfinity: a bin of many compartments is drawn about 1.2 times as fast, also at each step of a divider drag (Discussion #2232):** Every step of the drag draws the bin again, and each compartment's cutter was the hull of four balls and four posts made for it alone; one ball and one post are now made once and moved to each corner (`gridfinityInnerLabelledTriangles` in `gridfinityGeometry.ts`). A bin of 4 x 3 units with 6 x 4 compartments: 95 ms instead of 118 ms a step, with 4 x 3 compartments 61 ms instead of 75 ms, with a label and a scoop as well 144 ms instead of 168 ms (measured in Node). In the browser a whole step of the drag, with the view's own work, takes about 155 ms instead of 171 ms for the bin with 6 x 4 compartments and a scoop (development build). Same mesh to the last bit on 381 bins, among them a divider dragged from 20 to 60 mm in 0.5 mm steps. Contributed by @mlugo-apx.
+
 ## 1.191.0
 
 ### Lid
