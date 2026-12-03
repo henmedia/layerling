@@ -214,6 +214,12 @@ G 规格是符合 ISO 228-1 的平行惠氏管螺纹，常见于水、燃气、�
 
 {{ui:hinge.leafRaised}} 把前片抬高，使铰链合上时它平贴在后片上，中间留出 {{ui:prop.hingeClearance}}：它抬高的量为 {{ui:prop.hingeKnuckleDiameter}} 减去两倍 {{ui:prop.hingeLeafThickness}} 再减去间隙，并且起点离轴稍远一些，以保持与其他铰节之间的间隙。这样的铰链在两片相碰之前能打开到远远越过平躺的位置：铰节 6 mm、叶片 1.1 mm 时，低于 0° 约 125°，也就是从闭合算起约 305°，而普通铰链在 84° 左右就会停住。抬高的叶片是悬空打印的，所以要从平台开始给它加支撑。螺钉孔、沉头和螺母槽随它一起移动，合上时仍朝向另一片。使用 {{ui:hinge.styleCone}} 样式时，两片叶片及其间的间隙必须容纳在铰节直径之内，因此较厚的叶片会被调薄。
 
+## 折叠提手
+
+{{ui:library.section.connections}} 中的 {{ui:shape.foldingHandle}} 是一种可折平的提手，一次打印即装配完成：一根横杆两端各有一条臂，每条臂末端是一个圆形轴眼，绕着旁边支座伸出的销轴转动。它以折叠状态生成。支座和销轴立在面上，提手悬在其上方 {{ui:foldingHandle.play}} 的高度，就像切片软件在零件和支撑之间留下的缝隙：打印后向上推一次，它就会脱开并转动。在它的卡片中可以设置 {{ui:foldingHandle.span}}（两臂之间的空间）、{{ui:foldingHandle.reach}}（从销轴到横杆外侧）、{{ui:foldingHandle.grip}}、{{ui:foldingHandle.armWidth}}、{{ui:foldingHandle.thickness}} 和 {{ui:foldingHandle.pin}}；销轴会保持足够细，使轴眼保留 1.2 mm 的环。{{ui:foldingHandle.play}} 是每根销轴周围、每个轴眼旁边以及折叠提手下方的缝隙，起始为 0.3 mm；如果你已测量过打印机的间隙，提手会以它为起点。
+
+在 {{ui:foldingHandle.mount}} 下，{{ui:foldingHandle.mount.external}} 把支座放在你拖放提手的面上：将它与主体编组，支座就会与主体连成一体，而提手保持活动。{{ui:foldingHandle.mount.recessed}} 把提手放进自带的托槽：底板和边框围成一个凹槽，折叠的提手躺在其中，顶面与边框齐平，横杆前留有放手指的空间。卡片会显示托槽的尺寸：把它沉入同样厚度的壁中，或用长方体孔切出同样大小的开口再放入托槽。每次修改都会围绕销轴重新生成提手，所以它会留在原处。
+
 ## 弹性关节（Flexi）
 
 {{ui:editor.tool.flexi}} 把一个扁平的实体变成可以活动的小玩偶，例如鱼、蛇或龙，一次打印成型（print-in-place）。实体由你自己画或搭建，例如用草图或拉伸的 SVG。工具沿实体长度横向把它切成若干节，并在每个切口处加一个关节：一节带着一根竖直的轴，中间比上下两端粗，下一节带间隙地把它包住。这样关节既能卡住又不会粘连，所有斜面都是 45°，无需支撑即可打印。各节之间留出一道楔形缺口，宽度对应各节向两侧摆动的角度。

@@ -23,6 +23,7 @@ import {
 } from "@/lib/projectAttachments";
 import { normalizeQrSettings } from "@/lib/qrCode";
 import { FAN_ORDER, MAX_FAN_CLEARANCE, MAX_FAN_REACH } from "@/lib/fans";
+import { FOLDING_HANDLE_LIMITS, FOLDING_HANDLE_MOUNTS } from "@/lib/foldingHandle";
 import { pattiesSettingsProblem } from "@/lib/pattiesPattern";
 import { MAX_SBC_BUTTON_REACH, MAX_SBC_CLEARANCE, MAX_SBC_REACH, MAX_SBC_UP_REACH, MIN_SBC_UP_REACH, SBC_BOARD_ORDER } from "@/lib/sbcBoards";
 import { importedShapeFromStl, stlReadBeforeZUp, type StlReadOptions } from "@/lib/stlImport";
@@ -1709,6 +1710,19 @@ function validateShapeDefinition(definition: Record<string, unknown>, label: str
       const value = fan[key];
       if (value !== undefined && (typeof value !== "number" || !Number.isFinite(value) || value < 0 || value > MAX_FAN_REACH)) {
         throw new Error(`${label}.fan.${key} is outside the supported range`);
+      }
+    }
+  }
+  // A folding handle's settings (Discussion #1897): a known mount and every measure within its limits. Old projects have none.
+  if (definition.foldingHandle !== undefined) {
+    const handle = definition.foldingHandle as Record<string, unknown> | null;
+    if (!handle || typeof handle !== "object" || !FOLDING_HANDLE_MOUNTS.includes(handle.mount as never)) {
+      throw new Error(`${label}.foldingHandle.mount must be one of ${FOLDING_HANDLE_MOUNTS.join(", ")}`);
+    }
+    for (const [key, limits] of Object.entries(FOLDING_HANDLE_LIMITS)) {
+      const value = handle[key];
+      if (typeof value !== "number" || !Number.isFinite(value) || value < limits.min || value > limits.max) {
+        throw new Error(`${label}.foldingHandle.${key} is outside the supported range`);
       }
     }
   }

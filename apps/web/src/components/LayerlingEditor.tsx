@@ -61,6 +61,8 @@ import { QrCodePanel } from "@/components/workplane/QrCodePanel";
 import { qrCodeOf, qrCodeShape, regeneratedQrCodeShape } from "@/lib/editorQrCode";
 import { regeneratedSbcBoardShape, sbcBoardOf, sbcBoardShape } from "@/lib/editorSbcBoard";
 import { fanOf, fanShape, regeneratedFanShape } from "@/lib/editorFan";
+import { foldingHandleOf, foldingHandleShape, regeneratedFoldingHandleShape } from "@/lib/editorFoldingHandle";
+import { FOLDING_HANDLE_DEFAULTS, FOLDING_HANDLE_LIMITS, FOLDING_HANDLE_MOUNTS, normalizeFoldingHandleSettings, type FoldingHandleSettings } from "@/lib/foldingHandle";
 import { DEFAULT_FAN, FAN_ORDER, MAX_FAN_CLEARANCE, MAX_FAN_REACH, type FanSettings, type FanType } from "@/lib/fans";
 import { portWithScrewHolesGroup } from "@/lib/editorPortScrewHoles";
 import { DEFAULT_SBC_BOARD, MAX_SBC_BUTTON_REACH, MAX_SBC_CLEARANCE, MAX_SBC_REACH, MAX_SBC_UP_REACH, MIN_SBC_UP_REACH, SBC_BOARD_ORDER, type SbcBoardSettings, type SbcBoardType } from "@/lib/sbcBoards";
@@ -247,7 +249,7 @@ import { addFileBackup, allowBackupFolder, allowBackupFolderForSave, fileBackups
 import { backupFileBeforeOverwrite, takeEditorBackupReminder } from "@/components/workplane/fileBackupEditor";
 import { copyNamePatterns, shapeNamesIn, withCopyName } from "@/lib/shapeCopyName";
 import { nameForNewGroup } from "@/lib/groupName";
-import { clipboardShape, displayShapeName, hasOwnShapeName, iconTagAsset, qrCodeAsset, makeShapeFromAsset, nameTagAsset, libraryAssetCustomization, libraryAssetTurnX, roofAsset, sbcBoardAsset, fanAsset, shapeAssetLabel, toolbarShapeAssets } from "@/lib/shapeCatalog";
+import { clipboardShape, displayShapeName, hasOwnShapeName, iconTagAsset, qrCodeAsset, makeShapeFromAsset, nameTagAsset, libraryAssetCustomization, libraryAssetTurnX, roofAsset, sbcBoardAsset, fanAsset, foldingHandleAsset, shapeAssetLabel, toolbarShapeAssets } from "@/lib/shapeCatalog";
 import { storeRecentShape } from "@/lib/shapeLibrarySections";
 import { PORT_PRESET_ORDER, PORT_PRESETS, portPresetSize, type PortPreset } from "@/lib/portGeometry";
 import { WASHER_SIZE_ORDER, isWasherSize, washerTubeFields } from "@/lib/washerSizes";
@@ -3819,6 +3821,8 @@ export function LayerlingEditor({
   const placeSbcBoardRef = useRef<((point?: PlacementPoint, onFace?: PlacementWorkplane) => Promise<void>) | null>(null);
   /** Builds a fan from the library (Discussion #1962), as the SBC board is built. */
   const placeFanRef = useRef<((point?: PlacementPoint, onFace?: PlacementWorkplane) => Promise<void>) | null>(null);
+  /** Builds a folding handle from the library (Discussion #1897), as the fan is built. */
+  const placeFoldingHandleRef = useRef<((point?: PlacementPoint, onFace?: PlacementWorkplane) => void) | null>(null);
   const notesRef = useRef(notes);
   const projectAssetsRef = useRef(projectAssets);
   /** The imported files a state of this design has named so far (projectAssetPruning.ts). */
@@ -4559,7 +4563,7 @@ export function LayerlingEditor({
   // click: the one taken up last wins and puts the other one down.
   const startCruise = useCallback((asset: ShapeAsset) => {
     // The icon tag, the QR code and the SBC board are not carried, so this is where they are put in (#1170).
-    if (asset.id === iconTagAsset.id || asset.id === qrCodeAsset.id || asset.id === sbcBoardAsset.id || asset.id === fanAsset.id) storeRecentShape(asset.id);
+    if (asset.id === iconTagAsset.id || asset.id === qrCodeAsset.id || asset.id === sbcBoardAsset.id || asset.id === fanAsset.id || asset.id === foldingHandleAsset.id) storeRecentShape(asset.id);
     // The icon tag has no shape to carry: it starts from an SVG file, in its own window.
     if (asset.id === iconTagAsset.id) {
       setQrCodePanelOpen(false);
@@ -4580,6 +4584,11 @@ export function LayerlingEditor({
     // The fan (Discussion #1962) too.
     if (asset.id === fanAsset.id) {
       void placeFanRef.current?.();
+      return;
+    }
+    // The folding handle (Discussion #1897) too.
+    if (asset.id === foldingHandleAsset.id) {
+      placeFoldingHandleRef.current?.();
       return;
     }
     closeSplit();
@@ -7313,6 +7322,10 @@ export function LayerlingEditor({
       }
       if (asset.id === fanAsset.id) {
         void placeFanRef.current?.(point, onFace);
+        return;
+      }
+      if (asset.id === foldingHandleAsset.id) {
+        placeFoldingHandleRef.current?.(point, onFace);
         return;
       }
       // The saved defaults of the kind, and where they say nothing, the printer's play (printerPlay.ts).
@@ -15757,6 +15770,23 @@ export function LayerlingEditor({
   placeFanRef.current = placeFan;
 
   /**
+   * The folding handle from the library (Discussion #1897): the default handle, with the printer's play where one is
+   * known, standing on the face it was dropped on or on the workplane at the point, selected.
+   */
+  const placeFoldingHandle = useCallback((point?: PlacementPoint, onFace?: PlacementWorkplane) => {
+    try {
+      const play = getPrinterPlay();
+      const built = foldingHandleShape({ ...FOLDING_HANDLE_DEFAULTS, ...(play === null ? {} : { play: Math.max(FOLDING_HANDLE_LIMITS.play.min, play) }) });
+      const workplane = onFace ?? placementWorkplaneRef.current;
+      const shape = canonicalizeShape({ ...built, ...placementPatchForNewShape(built, workplane, point ?? workplane.origin) });
+      commitShapes([...shapesRef.current, shape], [shape.id], t("status.foldingHandleAdded", { name: shape.name }));
+    } catch (error) {
+      setNotice(error instanceof Error ? localizedError(error.message) : t("foldingHandle.failed"), true);
+    }
+  }, [commitShapes, setNotice]);
+  placeFoldingHandleRef.current = placeFoldingHandle;
+
+  /**
    * The fit test (fitTest.ts) that measures the printer's play: on the plate new shapes land on, in front of what stands
    * there already when its middle is taken, selected. The settings window's button and the MCP tool place it; it returns
    * the new bundle, or why it could not be made, as the notice says it.
@@ -15814,6 +15844,19 @@ export function LayerlingEditor({
     const settings = selectedShapes.length === 1 && !bodyLocked(selectedShape) ? fanOf(selectedShape) : null;
     return settings ? { settings, onRegenerate: regenerateSelectedFan } : null;
   }, [regenerateSelectedFan, selectedShape, selectedShapes.length]);
+
+  /** The folding handle card: another mount or other measures, made again round the pins' axis where it stands. */
+  const regenerateSelectedFoldingHandle = useCallback(async (settings: FoldingHandleSettings) => {
+    const current = selectedShapes.length === 1 ? selectedShape : null;
+    if (!current || !foldingHandleOf(current)) return;
+    const next = regeneratedFoldingHandleShape(current, settings);
+    commitShapes(shapesRef.current.map((shape) => (shape.id === current.id ? next : shape)), [next.id], t("status.foldingHandleRegenerated", { name: next.name }));
+  }, [commitShapes, selectedShape, selectedShapes.length]);
+
+  const foldingHandleControls = useMemo(() => {
+    const settings = selectedShapes.length === 1 && !bodyLocked(selectedShape) ? foldingHandleOf(selectedShape) : null;
+    return settings ? { settings, onRegenerate: regenerateSelectedFoldingHandle } : null;
+  }, [regenerateSelectedFoldingHandle, selectedShape, selectedShapes.length]);
 
   const sbcBoardControls = useMemo(() => {
     const settings = selectedShapes.length === 1 && !bodyLocked(selectedShape) ? sbcBoardOf(selectedShape) : null;
@@ -18579,6 +18622,36 @@ export function LayerlingEditor({
         });
         commitShapes([...currentShapes(), shape], shape.id, t("status.fanAdded", { name: shape.name }));
         return { object: mcpShapeSummary(shape) };
+      }
+
+      if (command.action === "create_folding_handle") {
+        // A folding handle (Discussion #1897) as the library places it: every measure optional, each within its limits.
+        const input: Partial<FoldingHandleSettings> = {};
+        if (params.mount !== undefined) {
+          if (typeof params.mount !== "string" || !FOLDING_HANDLE_MOUNTS.includes(params.mount as FoldingHandleSettings["mount"])) throw new Error(`mount must be one of ${FOLDING_HANDLE_MOUNTS.join(", ")}`);
+          input.mount = params.mount as FoldingHandleSettings["mount"];
+        }
+        for (const key of Object.keys(FOLDING_HANDLE_LIMITS) as Array<keyof typeof FOLDING_HANDLE_LIMITS>) {
+          const value = params[key];
+          if (value === undefined) continue;
+          const limits = FOLDING_HANDLE_LIMITS[key];
+          if (typeof value !== "number" || !Number.isFinite(value) || value < limits.min || value > limits.max) throw new Error(`${key} must be ${limits.min} to ${limits.max} mm`);
+          input[key] = value;
+        }
+        for (const axis of ["x", "z"] as const) {
+          if (params[axis] !== undefined && (typeof params[axis] !== "number" || !Number.isFinite(params[axis]))) throw new Error(`${axis} must be a number`);
+        }
+        const play = input.play ?? getPrinterPlay();
+        const settings = normalizeFoldingHandleSettings({ ...FOLDING_HANDLE_DEFAULTS, ...(play === null ? {} : { play: Math.max(FOLDING_HANDLE_LIMITS.play.min, play) }), ...input }) ?? FOLDING_HANDLE_DEFAULTS;
+        const built = foldingHandleShape(settings);
+        const shape = canonicalizeShape({
+          ...built,
+          ...(typeof params.x === "number" ? { x: params.x } : {}),
+          ...(typeof params.z === "number" ? { z: params.z } : {}),
+          ...(typeof params.name === "string" && params.name.trim() ? { name: params.name.trim().slice(0, 60) } : {}),
+        });
+        commitShapes([...currentShapes(), shape], shape.id, t("status.foldingHandleAdded", { name: shape.name }));
+        return { object: mcpShapeSummary(shape), settings };
       }
 
       if (command.action === "printer_play") {
@@ -23792,6 +23865,7 @@ export function LayerlingEditor({
           qrCode={historyViewState ? null : qrCodeControls}
           sbcBoard={historyViewState ? null : sbcBoardControls}
           fan={historyViewState ? null : fanControls}
+          foldingHandle={historyViewState ? null : foldingHandleControls}
           referenceImage={referenceImageControls}
           toolMemory={viewportToolMemoryRef}
           pasteAtPointer={pasteAtPointerRef}

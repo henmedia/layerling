@@ -205,6 +205,7 @@ type GuideShape = {
   sbcBoard?: unknown;
   imagePlate?: unknown;
   fan?: unknown;
+  foldingHandle?: unknown;
 };
 
 export function guideSectionForShape(shape: GuideShape): GuideSection {
@@ -220,6 +221,8 @@ export function guideSectionForShape(shape: GuideShape): GuideSection {
   if (shape.imagePlate) return "referenceImage";
   // A fan is a group, but it comes from the shape library and is named where the library is explained.
   if (shape.fan) return "addShape";
+  // A folding handle (Discussion #1897) too.
+  if (shape.foldingHandle) return "addShape";
   if (shape.groupedShapes?.length) {
     if (shape.groupOperation === "bundle") return "bundling";
     // A loft between two sketches is explained next to the hull and the cookie cutter.
