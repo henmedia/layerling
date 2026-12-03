@@ -921,7 +921,8 @@ export const LANGUAGE_INFO: Readonly<Record<Language, LanguageInfo>> = {
     },
   },
   // Japanese: written for upper primary school children and their teachers, with Tinkercad's
-  // Japanese terms where Tinkercad has one. The guide is not translated yet; the README is.
+  // Japanese terms where Tinkercad has one. The whole interface, the 18 chapters of the guide and the README are there;
+  // not marked complete on purpose, so a release never waits for it.
   ja: {
     name: "日本語",
     htmlLang: "ja",
