@@ -9855,6 +9855,63 @@ html[data-theme="dark"]:where([data-palette="graphite"]) .layer-view-chart path 
   border-top: 1px solid var(--line, rgba(0, 0, 0, 0.08));
 }
 
+:where(html[data-theme="dark"][data-palette="graphite"]) .finish-choice {
+  border: 1px solid rgba(53, 53, 53, 0.22);
+  background: transparent;
+  color: inherit;
+}
+
+:where(html[data-theme="dark"][data-palette="graphite"]) .finish-choice[aria-pressed="true"] {
+  border-color: #c4682c;
+  background: rgba(196, 104, 44, 0.14);
+}
+
+:where(html[data-theme="dark"][data-palette="graphite"]) .finish-preset {
+  border: 1px solid transparent;
+  background: transparent;
+  color: inherit;
+}
+
+:where(html[data-theme="dark"][data-palette="graphite"]) .finish-preset:hover:not(:disabled),
+:where(html[data-theme="dark"][data-palette="graphite"]) .finish-choice:hover:not(:disabled) {
+  background: rgba(116, 116, 116, 0.12);
+}
+
+:where(html[data-theme="dark"][data-palette="graphite"]) .finish-preset.selected {
+  border-color: #c4682c;
+}
+
+:where(html[data-theme="dark"][data-palette="graphite"]) .finish-preset-swatch {
+  border: 1px solid rgba(53, 53, 53, 0.22);
+  background: var(--shape-swatch);
+}
+
+:where(html[data-theme="dark"][data-palette="graphite"]) .finish-preset[data-finish="metal"] .finish-preset-swatch,
+:where(html[data-theme="dark"][data-palette="graphite"]) .finish-preset[data-finish="brushed"] .finish-preset-swatch {
+  background: radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 0.85), transparent 45%), linear-gradient(160deg, var(--shape-swatch) 30%, rgba(0, 0, 0, 0.35)), var(--shape-swatch);
+}
+
+:where(html[data-theme="dark"][data-palette="graphite"]) .finish-preset[data-finish="wood"] .finish-preset-swatch {
+  background: repeating-radial-gradient(circle at 0% 50%, transparent 0 3px, rgba(40, 40, 40, 0.28) 3px 4px), var(--shape-swatch);
+}
+
+:where(html[data-theme="dark"][data-palette="graphite"]) .finish-preset[data-finish="stone"] .finish-preset-swatch {
+  background: radial-gradient(circle at 30% 60%, rgba(0, 0, 0, 0.22) 0 2px, transparent 3px), radial-gradient(circle at 70% 30%, rgba(0, 0, 0, 0.18) 0 2px, transparent 3px), linear-gradient(135deg, transparent 45%, rgba(0, 0, 0, 0.25) 50%, transparent 55%), var(--shape-swatch);
+}
+
+:where(html[data-theme="dark"][data-palette="graphite"]) .finish-hint {
+  color: #636363;
+}
+
+html[data-theme="dark"]:where([data-palette="graphite"]) .finish-choice,
+html[data-theme="dark"]:where([data-palette="graphite"]) .finish-preset-swatch {
+  border-color: #555555;
+}
+
+html[data-theme="dark"]:where([data-palette="graphite"]) .finish-hint {
+  color: #909090;
+}
+
 :where(html[data-theme="dark"][data-palette="graphite"]) .dashboard-welcome-hide {
   color: #717171;
   background: transparent;
