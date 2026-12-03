@@ -115,7 +115,7 @@ Bovenaan staat de bestandsnaam, daaronder kies je het formaat. De voorgestelde n
 
 Een gat dat je niet hebt gegroepeerd, wordt bij het exporteren uit elk lichaam gehaald dat het raakt, zoals de weergave het toont. Je hoeft dus niet voor elke export te groeperen. Met een selectie tellen alleen de geselecteerde gaten. Een gat kan niet op zichzelf worden geëxporteerd; layerling wijst je daarop.
 
-STEP bevat alleen exacte CAD-lichamen. Een geïmporteerde mesh wordt voor het bestand exact gemaakt, zoals {{ui:editor.tool.makeExact}} dat doet (zie "Een geïmporteerde mesh exact maken" hieronder), waardoor de export tot een minuut kan duren; een mesh die grotendeels vrije vorm is, zoals een figuur, wordt weggelaten, net als al het andere dat niet exact kan worden geschreven. De melding na de export noemt die lichamen en zegt waarom. Gebruik voor de printer STL of 3MF, die alles bevatten.
+STEP bevat alleen exacte CAD-lichamen. Een geïmporteerde mesh wordt voor het bestand exact gemaakt, zoals {{ui:editor.tool.makeExact}} dat doet (zie "Een geïmporteerde mesh exact maken" hieronder), waardoor de export tot een minuut kan duren; een mesh die grotendeels vrije vorm is, zoals een figuur, wordt weggelaten, net als al het andere dat niet exact kan worden geschreven. De melding na de export noemt die lichamen en zegt waarom. Gebruik voor de printer STL of 3MF, die alles bevatten. Een groep gaat als één lichaam in het bestand waar de delen elkaar raken, zoals je hem ziet; met {{ui:inspector.multicolor}} aan blijft elk deel een eigen lichaam in zijn kleur.
 
 ### Een tekening voor de werkplaats
 

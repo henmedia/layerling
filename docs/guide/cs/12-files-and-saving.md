@@ -115,7 +115,7 @@ Nahoře je název souboru, pod ním formát. Navržený název je název projekt
 
 Nesloučený výřez se při exportu odečte od všech těles, která protíná, tak jako v zobrazení. Před každým exportem tedy nemusíte slučovat. U exportu výběru se zohlední jen vybrané výřezy. Samotný výřez exportovat nelze a program na to upozorní.
 
-STEP přenáší pouze přesná CAD tělesa. Importovaná síť se pro soubor převede na přesné těleso, jako to dělá {{ui:editor.tool.makeExact}} (viz „Převod importované sítě na přesné těleso“ níže), takže export může trvat až minutu; síť převážně volného tvaru, třeba figurku, vynechá, stejně jako vše ostatní bez přesné geometrie. Závěrečné hlášení uvede jejich názvy a důvody. Pro tisk použijte STL nebo 3MF, které zahrnou všechny díly.
+STEP přenáší pouze přesná CAD tělesa. Importovaná síť se pro soubor převede na přesné těleso, jako to dělá {{ui:editor.tool.makeExact}} (viz „Převod importované sítě na přesné těleso“ níže), takže export může trvat až minutu; síť převážně volného tvaru, třeba figurku, vynechá, stejně jako vše ostatní bez přesné geometrie. Závěrečné hlášení uvede jejich názvy a důvody. Pro tisk použijte STL nebo 3MF, které zahrnou všechny díly. Skupina jde do souboru jako jedno těleso tam, kde se její části dotýkají, tak jak ji vidíš; se zapnutým {{ui:inspector.multicolor}} zůstane každá část samostatným tělesem ve své barvě.
 
 ### Výkres pro dílnu
 

@@ -115,7 +115,7 @@ Dækker vinduet noget, trækker du det i titellinjen hen til et andet sted; impo
 
 Et hul du ikke har grupperet tages ud af hver form det når når du eksporterer, som visningen viser det. Så der er ingen grund til at gruppere før hver eksport. Med en markering tæller kun de valgte huller. Et hul kan ikke eksporteres alene; layerling gør opmærksom på det.
 
-STEP bærer kun eksakte CAD-former. Et importeret mesh gøres eksakt til filen, som {{ui:editor.tool.makeExact}} gør det (se "Gør et importeret mesh eksakt" nedenfor), så eksporten kan tage op til et minut; et mesh, der mest er fri form, som en figur, udelades, ligesom alt andet, der ikke kan skrives eksakt. Beskeden efter eksporten navngiver de former og siger hvorfor. Til printeren, brug STL eller 3MF, som bærer alt.
+STEP bærer kun eksakte CAD-former. Et importeret mesh gøres eksakt til filen, som {{ui:editor.tool.makeExact}} gør det (se "Gør et importeret mesh eksakt" nedenfor), så eksporten kan tage op til et minut; et mesh, der mest er fri form, som en figur, udelades, ligesom alt andet, der ikke kan skrives eksakt. Beskeden efter eksporten navngiver de former og siger hvorfor. Til printeren, brug STL eller 3MF, som bærer alt. En gruppe kommer i filen som ét legeme, hvor dens dele mødes, sådan som du ser den; med {{ui:inspector.multicolor}} slået til forbliver hver del et legeme for sig i sin farve.
 
 ### SVG til en laserskærer eller plotter
 

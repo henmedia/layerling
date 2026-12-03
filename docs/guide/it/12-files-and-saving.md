@@ -115,7 +115,7 @@ In alto trovi il nome del file; sotto puoi scegliere il formato. Il nome propost
 
 Un foro non raggruppato viene sottratto da tutti i corpi che interseca quando esporti, proprio come nella vista: non serve quindi raggrupparlo prima di ogni esportazione. Se c’è una selezione, vengono considerati solo i fori selezionati. Non puoi esportare un foro da solo; layerling te lo segnala.
 
-STEP include solo i corpi CAD esatti. Una mesh importata viene resa esatta per il file, come fa {{ui:editor.tool.makeExact}} (vedi «Rendere esatta una mesh importata» più sotto), quindi l'esportazione può durare fino a un minuto; una mesh per lo più a forma libera, come una figura, viene esclusa, come tutto ciò che non può essere rappresentato con precisione. Il messaggio al termine dell’esportazione indica quali corpi sono stati esclusi e il motivo. Per la stampante usa STL o 3MF, che includono tutto.
+STEP include solo i corpi CAD esatti. Una mesh importata viene resa esatta per il file, come fa {{ui:editor.tool.makeExact}} (vedi «Rendere esatta una mesh importata» più sotto), quindi l'esportazione può durare fino a un minuto; una mesh per lo più a forma libera, come una figura, viene esclusa, come tutto ciò che non può essere rappresentato con precisione. Il messaggio al termine dell’esportazione indica quali corpi sono stati esclusi e il motivo. Per la stampante usa STL o 3MF, che includono tutto. Un gruppo entra nel file come un solo corpo dove le sue parti si toccano, così come lo vedi; con {{ui:inspector.multicolor}} attivo, ogni parte resta un corpo a sé nel suo colore.
 
 ### SVG per laser o plotter
 

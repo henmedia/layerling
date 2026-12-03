@@ -115,7 +115,7 @@ En haut se trouve le nom du fichier, en dessous vous choisissez le format. Le no
 
 Un trou que vous n'avez pas regroupé est retiré de chaque corps qu'il atteint lors de l'exportation, comme le montre la vue. Il n’est donc pas nécessaire de regrouper avant chaque export. Avec une sélection, seuls les trous sélectionnés comptent. Un trou ne peut pas être exporté seul ; layerling le signale.
 
-STEP ne propose que des corps CAO exacts. Un maillage importé est rendu exact pour le fichier, comme le fait {{ui:editor.tool.makeExact}} (voir "Rendre exact un maillage importé" plus bas), ce qui peut faire durer l'exportation jusqu'à une minute ; un maillage surtout de forme libre, comme une figurine, est laissé de côté, comme tout ce qui ne peut pas être écrit exactement. Le message après l'exportation nomme ces corps et explique pourquoi. Pour l'imprimante, utilisez STL ou 3MF, qui transportent tout.
+STEP ne propose que des corps CAO exacts. Un maillage importé est rendu exact pour le fichier, comme le fait {{ui:editor.tool.makeExact}} (voir "Rendre exact un maillage importé" plus bas), ce qui peut faire durer l'exportation jusqu'à une minute ; un maillage surtout de forme libre, comme une figurine, est laissé de côté, comme tout ce qui ne peut pas être écrit exactement. Le message après l'exportation nomme ces corps et explique pourquoi. Pour l'imprimante, utilisez STL ou 3MF, qui transportent tout. Un groupe entre dans le fichier comme un seul corps là où ses parties se touchent, tel que tu le vois ; avec {{ui:inspector.multicolor}} activé, chaque partie reste un corps à part dans sa couleur.
 
 ### SVG pour un laser ou un traceur
 
