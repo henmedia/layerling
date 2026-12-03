@@ -18,12 +18,13 @@ import type { MeshExportFile, MeshExportFormat } from "@/lib/meshExportFile";
 import type { ModelSplitPlane } from "@/lib/modelSplit";
 import type { SplitConnectorOptions } from "@/lib/splitConnectors";
 import { meshOffsetPositions, type MeshOffsetResult } from "@/lib/meshOffset";
+import { openWallPositions, type OpenWallResult, type ShellOpenWall } from "@/lib/shellOpenWall";
 import { simplifyTrianglePositions, type SimplifiedMesh, type SimplifyOptions } from "@/lib/meshSimplify";
 import { importedShapesFromObj, type ObjImportResult } from "@/lib/objImport";
 import { importedShapeFromStl, type MeshPlacement, type StlReadOptions } from "@/lib/stlImport";
 import { importedShapesFromStepFile, type StepFileImport } from "@/lib/stepFileImport";
 import type { StepExportResult } from "@/lib/stepExport";
-import type { WorkplaneShape } from "@/types/layerling";
+import type { ShellSide, WorkplaneShape } from "@/types/layerling";
 
 /**
  * Grouping, cutting and splitting in workers/geometry.worker.ts, so the editor does not freeze
@@ -567,6 +568,16 @@ export function simplifyTrianglePositionsOffThread(positions: ArrayLike<number>,
  */
 export function meshOffsetPositionsOffThread(shape: WorkplaneShape, distance: number, shrink: boolean): Promise<MeshOffsetResult> {
   return runGeometryTask<MeshOffsetResult>("meshOffset", { shape, distance, shrink }, () => meshOffsetPositions(shape, distance, shrink), () => {
+    throw new Error(t("status.computeTimedOut"));
+  });
+}
+
+/**
+ * A hollowed body with Voronoi cells cut through its wall (openWallPositions in lib/shellOpenWall.ts, Discussion #1880),
+ * off the page: a second or two for a few hundred cells.
+ */
+export function openWallPositionsOffThread(outer: WorkplaneShape, hollowed: WorkplaneShape, settings: ShellOpenWall, wall: number, openSides: ShellSide[]): Promise<OpenWallResult> {
+  return runGeometryTask<OpenWallResult>("openWall", { outer, hollowed, settings, wall, openSides }, () => openWallPositions(outer, hollowed, settings, wall, openSides), () => {
     throw new Error(t("status.computeTimedOut"));
   });
 }
