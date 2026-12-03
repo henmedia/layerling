@@ -237,6 +237,31 @@ describe("small pieces a body was drawn with (Issue #1781)", () => {
       expect(result.mesh.faces.length).toBe(plate.faces.length + 2 * slab(0, 0).faces.length);
     });
 
+    it("takes out a foil under the skin and a cut cone, though each has its top on the skin (Antigravity)", () => {
+      // What a later colour left of the plate's top, 0.02 mm thick; and a cone cut flat, 0.4 mm across on top, 0.32 below.
+      const foil = moved(prism(16, 0.5, 0.02), 40, 1.33, 10);
+      const frustum = (x: number, z: number): Part => {
+        const vertices: Vec[] = [];
+        for (const [y, r] of [[0.8, 0.32], [1.35, 0.4]] as const) {
+          for (let k = 0; k < 16; k += 1) vertices.push([x + r * Math.cos((k / 16) * 2 * Math.PI), y, z + r * Math.sin((k / 16) * 2 * Math.PI)]);
+        }
+        const faces: [number, number, number][] = [];
+        for (let k = 1; k < 15; k += 1) faces.push([0, k + 1, k], [16, 16 + k, 16 + k + 1]);
+        for (let k = 0; k < 16; k += 1) faces.push([k, (k + 1) % 16, 16 + ((k + 1) % 16)], [k, 16 + ((k + 1) % 16), 16 + k]);
+        return { vertices, faces };
+      };
+      const cut = join("outline", [plate, foil, frustum(35, 15), slab(45, 10)]);
+      expect(removeLooseSplinters(cut, [drawn]).removed).toBe(2);
+    });
+
+    it("does not take a face inside two joined bodies for skin that looks the other way (Antigravity)", () => {
+      // Two bodies of one colour joined: the lower one's top at 0.8 lies inside the upper one. A grain standing on it
+      // has its underside there, looking down, where the lower body's top looks up.
+      const joined: DrawnMesh = { ...join("joined", [plate, box([30, 0, 0], [50, 0.8, 20]), box([30, 0.79, 0], [50, 2, 20])]), workedOut: true };
+      const grain = moved(prism(16, 0.3, 0.4), 40, 0.8, 10);
+      expect(removeLooseSplinters(join("joined", [plate, grain]), [joined]).removed).toBe(1);
+    });
+
     it("does not keep a handful of triangles, though it is such a slab", () => {
       const corner = box([30, 0.8, 0], [30.4, 1.35, 0.4]);
       expect(removeLooseSplinters(join("outline", [plate, corner]), [drawn]).removed).toBe(1);
