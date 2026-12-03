@@ -4,6 +4,7 @@ import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeAll, describe, expect, it } from "vitest";
 import { ShapeInspector } from "@/components/workplane/ShapeInspector";
 import { normalizeSurfaceTexture, SURFACE_TEXTURE_PATTERNS, type SurfaceTextureFace, type SurfaceTextureSettings } from "@/lib/surfaceTexture";
+import { forgetSurfaceTexture } from "@/lib/surfaceTextureMemory";
 import { surfaceTexturedShape, surfaceTextureInput, surfaceTextureResultShape, textureSurfacePositions } from "@/lib/surfaceTextureShape";
 import { DEFAULT_SNAP_GRID, DEFAULT_WORKPLANE_WORKSPACE } from "@/lib/workplaneSettings";
 import { canonicalizeShape } from "@/lib/workplaneShapes";
@@ -30,6 +31,8 @@ afterEach(() => {
   container?.remove();
   container = null;
   root = null;
+  // Each test starts as a freshly opened editor: the card shows the defaults, not the texture an earlier test made.
+  forgetSurfaceTexture();
 });
 
 const cylinder = canonicalizeShape({
