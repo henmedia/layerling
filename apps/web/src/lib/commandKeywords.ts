@@ -105,6 +105,7 @@ export const SHAPE_KEYWORDS: Readonly<Record<string, readonly string[]>> = {
   cylinder: ["tube", "pipe", "rod", "zylinder", "rohr", "stab", "walze", "drill point", "drilled hole", "blind hole", "bohrerspitze", "bohrspitze", "bohrung", "sackloch"],
   sphere: ["ball", "kugel"],
   // The French names have left the carpenter's and the machinist's words behind; the old ones still find the shape.
+  skadis: ["skadis", "skådis", "ikea", "pegboard", "peg board", "lochwand", "lochplatte", "pegboard hook", "haken", "wandhalter", "wall mount", "hook"],
   dovetail: ["queue d'aronde", "schwalbenschwanz", "trapezoid", "trapèze"],
   bentTube: ["tube courbé", "tube plié", "gebogenes rohr", "rohrbogen"],
   counterbore: ["lamage", "senkbohrung", "zylindersenkung", "drill point", "bohrerspitze", "slotted hole", "langloch", "chamfer", "fase", "chanfrein"],

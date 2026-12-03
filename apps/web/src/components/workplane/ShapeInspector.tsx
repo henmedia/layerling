@@ -218,6 +218,7 @@ import { MAX_TEARDROP_TIP_ANGLE, MIN_TEARDROP_TIP_ANGLE, normalizeTeardropTipAng
 import { coveLand, coveMaxLand, coveMinRadius, coveRadius, normalizeCoveLand, normalizeCoveRadius } from "@/lib/coveGeometry";
 import { MAX_WEDGE_ANGLE, MIN_WEDGE_ANGLE, wedgeAngle, wedgeHeightForAngle } from "@/lib/wedgeAngle";
 import { MAX_PORT_CLEARANCE, maxPortCorner, normalizePortClearance, normalizePortCorner, PORT_PRESET_ORDER, PORT_PRESETS, portPresetFor, portPresetSize, type PortPreset } from "@/lib/portGeometry";
+import { MAX_SKADIS_CLEARANCE, MIN_SKADIS_HEIGHT, MIN_SKADIS_PLATE, MIN_SKADIS_WIDTH, normalizeSkadisClearance, skadisDepthForPlate, skadisLayout, skadisPlateThickness } from "@/lib/skadisGeometry";
 import { MAX_DOVETAIL_CLEARANCE, maxDovetailNeckWidth, normalizeDovetailClearance, normalizeDovetailNeckWidth } from "@/lib/dovetailGeometry";
 import { DEFAULT_SKETCH_STROKE, MAX_SKETCH_STROKE_WIDTH, MIN_SKETCH_STROKE_EDGE, MIN_SKETCH_STROKE_WIDTH, normalizeSketchStroke, SKETCH_STROKE_JOINS } from "@/lib/sketchStroke";
 import { isTextEdgeSide, MAX_EDGED_TEXT_LENGTH, MAX_TEXT_EDGE, maxTextEdgeSize, MIN_TEXT_EDGE, normalizeTextEdge, SLOW_BOTH_EDGES_LENGTH, TEXT_EDGE_SIDES, textAllowsEdge, textEdgeBuildsSlowly, textEdgeSide, textHasEdge } from "@/lib/textEdge";
@@ -3049,6 +3050,33 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
         max: MAX_DOVETAIL_CLEARANCE,
         step: 0.05,
         onChange: (value) => onUpdate({ dovetailClearance: normalizeDovetailClearance(value) }),
+      },
+    ];
+  }
+
+  if (shape.kind === "skadis") {
+    // The depth is plate and hooks together; the plate's thickness is typed, the hooks behind it stay as the board needs
+    // them, and a new room keeps the plate as it is.
+    const clearance = normalizeSkadisClearance(shape.skadisClearance);
+    const plate = skadisPlateThickness(depth, clearance);
+    const layout = skadisLayout(width, shape.height, clearance);
+    const hint = t("skadis.layoutHint", { hooks: layout.columns.length, pegs: layout.columns.length * layout.pegRows.length });
+    return [
+      { id: "width", label: t("prop.width"), value: width, min: MIN_SKADIS_WIDTH, max: 400, hint, onChange: setWidth },
+      { id: "height", label: t("prop.height"), value: shape.height, min: MIN_SKADIS_HEIGHT, max: 400, onChange: setHeight },
+      { id: "skadisPlate", label: t("prop.skadisPlate"), value: plate, min: MIN_SKADIS_PLATE, max: 50, step: 0.1, onChange: (value) => onUpdate({ depth: skadisDepthForPlate(value, clearance) }) },
+      {
+        id: "skadisClearance",
+        label: t("prop.skadisClearance"),
+        value: clearance,
+        min: 0,
+        max: MAX_SKADIS_CLEARANCE,
+        step: 0.05,
+        hint: t("skadis.clearanceHint"),
+        onChange: (value) => {
+          const next = normalizeSkadisClearance(value);
+          onUpdate({ skadisClearance: next, depth: skadisDepthForPlate(plate, next) });
+        },
       },
     ];
   }
