@@ -5364,6 +5364,114 @@ describe("gridfinity half cells in a baseplate's padding (Discussion #2078)", { 
   });
 });
 
+describe("gridfinity baseplate with magnets (Discussion #2236)", { timeout: 60_000 }, () => {
+  let runtime: ManifoldToplevel;
+
+  beforeAll(async () => {
+    runtime = await manifoldModule();
+    runtime.setup();
+    rememberManifoldRuntime(runtime);
+  });
+
+  const magnets = (fields: Record<string, unknown> = {}) => plate({ height: 8.6, gridfinityMagnets: true, ...fields });
+  const holes = (fields: Record<string, unknown> = {}) => gridfinityPlan(magnets(fields)).magnetHoles.map((h) => `${h.x} ${h.z}`).sort();
+  // A hole is a 32-gon 6.5 mm across and 2.4 mm deep; a plate's outline has 4 mm corners drawn in 8 steps.
+  const hole = 0.5 * 32 * 3.25 ** 2 * Math.sin((2 * Math.PI) / 32) * 2.4;
+  const area = (width: number, depth: number) => width * depth - 4 * (16 - 64 * Math.sin(Math.PI / 16));
+
+  it("puts the plate on a 3.6 mm floor, 8.6 mm tall, with the switch, also with Swallowtail, and leaves it as it was without", () => {
+    expect(gridfinityFootprintPatch(magnets())).toEqual({ width: 84, depth: 42, height: 8.6 });
+    expect(gridfinityShapePatch(plate(), { magnets: true })).toMatchObject({ gridfinityMagnets: true, height: 8.6 });
+    expect(gridfinityShapePatch(magnets(), { magnets: false })).toMatchObject({ gridfinityMagnets: false, height: 5 });
+    // With Swallowtail one floor, the thicker; Swallowtail alone keeps its 2.4 mm.
+    expect(gridfinityShapePatch(magnets(), { swallowtail: true })).toMatchObject({ height: 8.6 });
+    expect(gridfinityFootprintPatch(plate({ gridfinitySwallowtail: true }))).toMatchObject({ height: 7.4 });
+    // A bin keeps its holes as before; a baseplate made from it is 8.6 mm tall.
+    expect(gridfinityShapePatch(bin({ gridfinityMagnets: true }), { type: "baseplate" })).toMatchObject({ height: 8.6 });
+    // Not on a plate fitted to an outline, which stays 5 mm.
+    const outline = [{ x: -60, z: -30 }, { x: 60, z: -30 }, { x: 60, z: 30 }, { x: -60, z: 30 }];
+    const fitted = { width: 120, depth: 60, height: 5, gridfinityType: "baseplate" as const, gridfinityOutline: outline, gridfinityMagnets: true };
+    expect(gridfinityPlan(fitted).magnetHoles).toHaveLength(0);
+    expect(gridfinityFootprintPatch(fitted)).toMatchObject({ height: 5 });
+  });
+
+  it("has a hole in each corner of every socket, under a bin's own, and one in each half cell where the grid would put it", () => {
+    // 3 x 2 units: 13 mm from each cell's middle both ways, exactly under a 3 x 2 bin's holes.
+    expect(holes({ width: 126, depth: 84 })).toEqual(gridfinityPlan(bin({ width: 125.5, depth: 83.5, gridfinityMagnets: true })).magnetHoles.map((h) => `${h.x} ${h.z}`).sort());
+    // 2 x 1 with 21 mm of half cells at the back: the grid's middle 10.5 back, the row at -21, its holes 2.5 mm off the half
+    // cells' middles, along the row towards their unit's corner and across it towards the grid; with 25 mm the row is at -19.
+    const half = (back: number) => holes({ depth: 42 + back, gridfinityPaddingBack: back, gridfinityHalfCells: true });
+    expect(half(21)).toEqual(["-34 -18.5", "-34 -2.5", "-34 23.5", "-8 -18.5", "-8 -2.5", "-8 23.5", "34 -18.5", "34 -2.5", "34 23.5", "8 -18.5", "8 -2.5", "8 23.5"]);
+    expect(half(25).filter((h) => h.endsWith(" -16.5"))).toHaveLength(4);
+    // 2 x 2 with 21 mm all round: the 16 holes of the sockets, and in each half cell, along its row or column, the hole of
+    // the unit its middle lies in (52.5 -> 50, 31.5 -> 34, 10.5 -> 8), across it 50 from the middle: 20 more.
+    const along = [-50, -34, -8, 8, 34, 50];
+    const inner = [-34, -8, 8, 34];
+    const allRound = [
+      ...inner.flatMap((x) => inner.map((z) => `${x} ${z}`)),
+      ...along.flatMap((x) => [`${x} -50`, `${x} 50`]),
+      ...inner.flatMap((z) => [`-50 ${z}`, `50 ${z}`]),
+    ].sort();
+    expect(holes({ width: 126, depth: 126, gridfinityPaddingBack: 21, gridfinityPaddingFront: 21, gridfinityPaddingLeft: 21, gridfinityPaddingRight: 21, gridfinityHalfCells: true })).toEqual(allRound);
+    // A half cell where two rows meet has one hole, towards the grid both ways.
+    expect(holes({ width: 63, depth: 63, gridfinityPaddingBack: 21, gridfinityPaddingLeft: 21, gridfinityHalfCells: true })).toContain("-18.5 -18.5");
+  });
+
+  it("draws the plate with its holes as a closed mesh with the volume worked out by hand", () => {
+    const volume = (fields: Record<string, unknown>) => signedVolume(gridfinityLabelledTriangles(runtime, fields));
+    expect(volume(magnets()) - volume(plate())).toBeCloseTo(area(84, 42) * 3.6 - 8 * hole, 2);
+    expect(volume(magnets({ width: 126, depth: 84 })) - volume(plate({ width: 126, depth: 84 }))).toBeCloseTo(area(126, 84) * 3.6 - 24 * hole, 2);
+    // Swallowtail's floor of 2.4 mm becomes 3.6, and the holes go into it.
+    expect(volume(magnets({ gridfinitySwallowtail: true })) - volume(plate({ height: 7.4, gridfinitySwallowtail: true }))).toBeCloseTo(area(84, 42) * 1.2 - 8 * hole, 2);
+    // A row of half cells at the back: their four holes as well.
+    const halfRow = { depth: 63, gridfinityPaddingBack: 21, gridfinityHalfCells: true };
+    expect(volume(magnets(halfRow)) - volume(plate(halfRow))).toBeCloseTo(area(84, 63) * 3.6 - 12 * hole, 2);
+    for (const fields of [
+      { width: 42, depth: 42 },
+      { width: 126, depth: 84 },
+      { width: 504, depth: 504, gridfinityLargePlate: true },
+      { width: 94, gridfinityPaddingRight: 10 },
+      { width: 104, depth: 62, gridfinityPaddingBack: 10, gridfinityPaddingFront: 10, gridfinityPaddingLeft: 10, gridfinityPaddingRight: 10, gridfinityCornerRadius: 0 },
+      { depth: 63, gridfinityPaddingBack: 21, gridfinityHalfCells: true },
+      { width: 126, depth: 84, gridfinityPaddingBack: 21, gridfinityPaddingFront: 21, gridfinityPaddingLeft: 21, gridfinityPaddingRight: 21, gridfinityHalfCells: true },
+      { gridfinitySwallowtail: true },
+      { gridfinitySwallowtail: true, gridfinitySwallowtailCorners: true, width: 126, depth: 84 },
+      { gridfinityClipNotches: true },
+      { depth: 63, gridfinityPaddingBack: 21, gridfinityHalfCells: true, gridfinitySwallowtail: true, gridfinityClipNotches: true },
+    ]) {
+      const triangles = gridfinityLabelledTriangles(runtime, magnets(fields));
+      const context = JSON.stringify(fields);
+      expect(edgeProblems(triangles), context).toBe(0);
+      expect(components(triangles), context).toBe(1);
+      expect(signedVolume(triangles), context).toBeGreaterThan(0);
+    }
+    // Through two holes of a 1 x 1 plate, off their corners: the solid floor under them up to 1.2 mm, the holes from there
+    // up to the sockets' bottom at 3.6.
+    const one = gridfinityTriangles(magnets({ width: 42, depth: 42 }));
+    expect(crossings(one, 1, 13.5)).toEqual([-21, 21]);
+    const through = crossings(one, 2.4, 13.5);
+    expect([through.length, through[0], through[5]]).toEqual([6, -21, 21]);
+    expect(through[2] - through[1]).toBeCloseTo(6.42, 1);
+  });
+
+  it("stands the clip notches' seat on the plate's floor", () => {
+    const seat = (fields: Record<string, unknown>) => gridfinityClipCuts(gridfinityPlan(plate({ gridfinityClipNotches: true, ...fields })), 0.1)[0].y0;
+    expect(seat({})).toBeCloseTo(1);
+    expect(seat({ gridfinitySwallowtail: true })).toBeCloseTo(3.4);
+    expect(seat({ gridfinityMagnets: true })).toBeCloseTo(4.6);
+    expect(seat({ gridfinityMagnets: true, gridfinitySwallowtail: true })).toBeCloseTo(4.6);
+  });
+
+  it("carries the switch to every place that builds the plate", () => {
+    const shape = canonicalizeShape(binShape(magnets({ height: 5 })));
+    expect(shape).toMatchObject({ height: 8.6, gridfinityMagnets: true });
+    expect(Math.max(...meshForShape(shape).vertices.map(([, y]) => y))).toBeCloseTo(8.6, 6);
+    expect(cadModifierGridfinityForShape(shape)).toMatchObject({ gridfinityMagnets: true, height: 8.6 });
+    const asset = toolbarShapeAssets.find((entry) => entry.kind === "gridfinity")!;
+    expect(makeShapeFromAsset(asset, { x: 0, z: 0 }, { gridfinityType: "baseplate", gridfinityMagnets: true })).toMatchObject({ height: 8.6 });
+  });
+});
+
 describe("gridfinity label shelf text", { timeout: 60_000 }, () => {
   let runtime: ManifoldToplevel;
 
