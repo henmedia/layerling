@@ -71,7 +71,7 @@ import { torusRadii, torusTubeRatio } from "@/lib/torusShape";
 import type { WorkplaneShape } from "@/types/layerling";
 import { OVERHANG_PLATE_TOLERANCE, overhangDownwardLimit } from "@/lib/overhangLimits";
 import type { CadModifierEdge } from "@/lib/cadModifierTypes";
-import { cadFaceHighlightPositions, type CadFacePick } from "@/lib/cadFacePick";
+import { cadFaceHighlightColor, cadFaceHighlightPositions, type CadFacePick } from "@/lib/cadFacePick";
 import { cadFacePickMesh, disposeCadFacePickMesh } from "@/lib/cadFacePickMesh";
 import { referenceImageOpacity } from "@/lib/referenceImage";
 import { RENDER_LAYER_SHAPES } from "@/components/workplane/viewportPicking";
@@ -1781,7 +1781,7 @@ export function syncCadFaceLayer(state: ThreeState | null, pick: CadFacePick | n
   const layer = state.cadFaceLayer;
   if (!layer) return;
   disposeChildren(layer);
-  const color = theme === "dark" ? "#69d9ff" : "#079bc6";
+  const { color, picked, hover } = cadFaceHighlightColor(pick.bodyColor, theme);
   const highlight = (faceIds: number[], opacity: number, renderOrder: number) => {
     const corners = cadFaceHighlightPositions(pick.positions, pick.indices, pick.triangleFaces, faceIds);
     if (corners.length === 0) return;
@@ -1806,8 +1806,8 @@ export function syncCadFaceLayer(state: ThreeState | null, pick: CadFacePick | n
     mesh.raycast = () => undefined;
     layer.add(mesh);
   };
-  highlight(pick.selectedFaceIds, 0.55, 960);
-  if (hoverFaceId !== null && !pick.selectedFaceIds.includes(hoverFaceId)) highlight([hoverFaceId], 0.3, 961);
+  highlight(pick.selectedFaceIds, picked, 960);
+  if (hoverFaceId !== null && !pick.selectedFaceIds.includes(hoverFaceId)) highlight([hoverFaceId], hover, 961);
   layer.visible = layer.children.length > 0;
   state.needsRender = true;
 }

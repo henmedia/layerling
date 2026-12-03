@@ -13548,6 +13548,9 @@ export function LayerlingEditor({
   // The hair-thin faces that go with the picked ones (cadThinFaces), shown picked with them.
   const deleteFaceTakenAlong = useMemo(() => deleteFaceTool?.faces ? thinFacesWith(deleteFaceTool.selectedFaceIds, deleteFaceTool.faces.list) : [], [deleteFaceTool]);
 
+  // The colour of the body Delete face works on, so its picked faces are lit in a colour that shows on it (Discussion #1705).
+  const deleteFaceBodyColor = useMemo(() => deleteFaceTool ? shapes.find((shape) => shape.id === deleteFaceTool.shapeId)?.color : undefined, [deleteFaceTool, shapes]);
+
   const cadFacePick = useMemo(() => deleteFaceTool?.faces?.mesh
     ? {
         shapeId: deleteFaceTool.shapeId,
@@ -13555,6 +13558,7 @@ export function LayerlingEditor({
         indices: deleteFaceTool.faces.mesh.indices,
         triangleFaces: deleteFaceTool.faces.mesh.triangleFaces,
         selectedFaceIds: [...deleteFaceTool.selectedFaceIds, ...deleteFaceTakenAlong],
+        bodyColor: deleteFaceBodyColor,
       }
     : surfaceFacePick && !deleteFaceTool
       ? {
@@ -13563,8 +13567,9 @@ export function LayerlingEditor({
           indices: surfaceFacePick.pick.indices,
           triangleFaces: surfaceFacePick.pick.triangleFaces,
           selectedFaceIds: surfaceTexturePickedFaceIds(surfaceFacePick.pick, surfaceFacePick.faces).filter((id) => id >= 0),
+          bodyColor: surfaceFacePick.shape.color,
         }
-      : null, [deleteFaceTakenAlong, deleteFaceTool, surfaceFacePick]);
+      : null, [deleteFaceBodyColor, deleteFaceTakenAlong, deleteFaceTool, surfaceFacePick]);
 
   // Picking faces for the texture (#954): on the body the texture is made on - under a texture there is - where the
   // selected body stands. Started again with other faces (all of them again) on the same body, the faces it has stay.

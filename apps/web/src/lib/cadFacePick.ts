@@ -1,3 +1,5 @@
+import type { ResolvedAppTheme } from "@/lib/appTheme";
+
 /**
  * Picking whole CAD faces for the Delete face tool (#451): every triangle of
  * the prepared body's tessellation knows the face it came from, so a click on
@@ -11,7 +13,33 @@ export type CadFacePick = {
   indices: Uint32Array;
   triangleFaces: Int32Array;
   selectedFaceIds: number[];
+  /** The body's own colour, so the picked faces can be lit in a colour that stands out from it (Discussion #1705). */
+  bodyColor?: string;
 };
+
+/**
+ * The colour picked faces are lit in. It is the editor's blue, unless the body
+ * itself is blue or cyan - an imported body is #0098c7 by default - because then
+ * the picked faces would hardly show on it (Discussion #1705). Such a body gets
+ * a warm orange instead, laid on more strongly, as a see-through orange over blue
+ * turns muddy. A grey or nearly white body keeps the blue. The opacities are
+ * for the picked faces and for the face under the pointer.
+ */
+export function cadFaceHighlightColor(bodyColor: string | null | undefined, theme: ResolvedAppTheme) {
+  const blue = { color: theme === "dark" ? "#69d9ff" : "#079bc6", picked: 0.55, hover: 0.3 };
+  const orange = { color: theme === "dark" ? "#ffb02e" : "#f06a00", picked: 0.85, hover: 0.5 };
+  const match = /^#?([0-9a-f]{6})$/i.exec(bodyColor?.trim().slice(0, 7) ?? "") ?? /^#?([0-9a-f]{3})$/i.exec(bodyColor?.trim() ?? "");
+  if (!match) return blue;
+  const hex = match[1].length === 3 ? [...match[1]].map((digit) => digit + digit).join("") : match[1];
+  const [red, green, blueChannel] = [0, 2, 4].map((at) => parseInt(hex.slice(at, at + 2), 16) / 255);
+  const max = Math.max(red, green, blueChannel);
+  const min = Math.min(red, green, blueChannel);
+  // Too grey (or too dark) to have a hue of its own: the blue shows well on it.
+  if (max - min < 0.15 || max < 0.2) return blue;
+  const hue = max === red ? 60 * (((green - blueChannel) / (max - min)) % 6) : max === green ? 60 * ((blueChannel - red) / (max - min) + 2) : 60 * ((red - green) / (max - min) + 4);
+  const degrees = (hue + 360) % 360;
+  return degrees >= 165 && degrees <= 255 ? orange : blue;
+}
 
 /**
  * The face id (its place in the body's face list) of every triangle. The
