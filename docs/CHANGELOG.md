@@ -64,6 +64,7 @@ code still carries it - so a lower number further down is older, not newer.
 
 ### Fixes
 
+- **The Skådis hook takes no taper:** Its hooks and pegs have fixed sizes, so the Taper field did nothing sensible on it; it is gone, as on the other parts with fixed sizes (found in the full check before this release).
 - **Print check: Show overhangs it switched on goes off again (Discussion #2336, PabloJonesUK; PR #2353, @marcus040473):** Closing the print check by Close, the cross, Esc, Export or another tool switches the hatching and the line under the view off again, when the check switched them on; switched on by hand they stay on.
 - **STEP export: touching solids of a plain group go out as one body (Discussion #2372):** As the editor and the STL show them. Bodies whose boxes meet but do not touch go out apart; Multicolor groups and bundles keep their parts apart.
 - **Favourites: the Float button is gone (Discussion #2373, steveeglon):** The button at the end of the favourites repeated what dragging their name down into the view does, and took a button's room. Floating still works by dragging the name or from the right-click menu; the guide says so in every language.
