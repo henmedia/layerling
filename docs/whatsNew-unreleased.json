@@ -1,6 +1,156 @@
 [
   {
     "topic": {
+      "de": "Deckel",
+      "en": "Lid"
+    },
+    "title": {
+      "de": "Neue Scharniere und Verschlüsse für Deckel",
+      "en": "New hinges and clasps for lids"
+    },
+    "body": {
+      "de": "„Deckel machen“ kann jetzt mehr:\n\n– Schnapp-Scharnier: Bei einem Scharnier außen sitzt der Stift auf der Box, die Gelenke des Deckels werden offene Klammern. Der Deckel wird von oben aufgedrückt, bis es klickt.\n– Scharnier an einer Kappe, die außen über den Körper greift, etwa bei einem Fernrohr: Die Achse liegt hinter und unter dem Rand, die Kappe schwingt nach oben weg.\n– Hakenverschluss als siebte Verschlussart, wie bei einer alten Schmuckschatulle: Der Haken hängt an einem Stift an der Wand der Box und greift einen Zapfen am Deckel.\n– Magnete oder Eckschrauben nur in den zwei Ecken gegenüber dem Scharnier (ohne Scharnier vorn), auch bei schmalen Boxen, in denen vier keinen Platz haben.",
+      "en": "„Make lid“ can do more now:\n\n– Snap-in hinge: with the hinge outside, the pin is printed on the box and the lid's knuckles become open clips. The lid is pressed on from above until it clicks.\n– A hinge on a cap that goes over the outside, as on a telescope tube: the axis lies behind and below the rim, so the cap swings up and away.\n– A hook clasp as a seventh kind of latch, as on an old jewellery box: the hook hangs on a pin on the box's wall and catches a stud on the lid.\n– Magnets or corner screws in only the two corners opposite the hinge (the front without a hinge), also in a narrow box that has no room for four."
+    },
+    "guide": {
+      "section": "lid"
+    }
+  },
+  {
+    "topic": {
+      "de": "Deckel",
+      "en": "Lid"
+    },
+    "title": {
+      "de": "Deckel für mehr Boxen",
+      "en": "Lids for more boxes"
+    },
+    "body": {
+      "de": "– Schiebedeckel auf schrägem Rand: Eine Box, deren Oberkante schräg abgeschnitten ist (bis 30°), bekommt Nuten, die der Schräge folgen.\n– Loses Tablett als Schublade auch in einer Box, die oben geschlossen und nur an einer Seite offen ist, zum Beispiel vorn.\n– Bei einem Scharnier hinten oder vorn bleiben Riegel, Drehknöpfe und Hebel auf der Box, ein Stapeldeckel wird nicht gedreht, und ein gesperrter loser Einsatz hält die Box an ihrem Platz.\n– Das Spiel des Scharnierstifts: Die Löcher der Box bekommen die Hälfte davon. Ist ein Filamentstift zu stramm, genügt es, das Spiel zu erhöhen.",
+      "en": "– Slide-in lid on a sloped rim: a box whose top is cut off at an angle (up to 30°) gets grooves that follow the slope.\n– The loose tray as a drawer also in a box that is closed at the top and open at one side only, for example the front.\n– With a hinge at the back or the front, bolts, turn buttons and levers stay on the box, a stacking top is not turned, and a locked loose insert keeps the box where it is.\n– The hinge pin's play: the box's holes get half of it, so a filament pin that is too tight needs only a higher play."
+    },
+    "guide": {
+      "section": "lid"
+    }
+  },
+  {
+    "topic": {
+      "de": "Oberflächentextur",
+      "en": "Surface texture"
+    },
+    "title": {
+      "de": "Neue Oberflächen: Dächer, Spirale, Dartscheibe, Materialien",
+      "en": "New surfaces: roofs, spiral, dartboard, materials"
+    },
+    "body": {
+      "de": "– Dach: Schindeln, Holzschindeln, Schiefer, Hohlziegel, Biberschwänze und Stehfalzdach für Modellhäuser, in Reihen vom Dachrand nach oben verlegt, auch rund um ein Turmdach.\n– Runde Bilder: Spirale, Dartscheibe und Kreise. Spirale und Dartscheibe sitzen einmal in der Mitte einer runden Fläche.\n– Material in der Farbkarte: Matt, Glänzend, Metall, Gebürstetes Metall, Holz, Stein und fertige Materialien wie Stahl, Messing, Eiche oder Marmor. Das gilt nur für die Ansicht, der Körper und jeder Export bleiben, wie sie sind.\n– Die Einstellungen der zuletzt gemachten Textur gelten beim nächsten Körper wieder, bis der Editor geschlossen wird.",
+      "en": "– Roof: shingles, wooden shakes, slate, clay pantiles, beaver tails and a standing-seam metal roof for model buildings, laid in courses from the eave upwards, also round a tower's roof.\n– Round images: a spiral, a dartboard and circles. The spiral and the dartboard sit once in the middle of a round face.\n– Material in the colour card: Matte, Glossy, Metal, Brushed metal, Wood, Stone and ready materials such as steel, brass, oak or marble. This is for the view only; the body and every export stay as they are.\n– The settings of the texture made last come back on the next body, until the editor is closed."
+    },
+    "guide": {
+      "section": "surfaceTexture"
+    }
+  },
+  {
+    "topic": {
+      "de": "Oberflächentextur",
+      "en": "Surface texture"
+    },
+    "title": {
+      "de": "Rillen und gewählte Flächen besser zu sehen",
+      "en": "Grooves and picked faces easier to see"
+    },
+    "body": {
+      "de": "– Auf einer flachen Pyramide laufen die Rillen bei „rundum“ jetzt auf allen vier Seiten die Schräge hinab, nicht nur vorn und hinten.\n– Gewählte Flächen leuchten auf einem blauen oder türkisen Körper, etwa einem Import, jetzt orange statt blau und sind gut zu erkennen. Das gilt auch für „Fläche löschen“.",
+      "en": "– On a low pyramid with “all round”, the grooves now run down the slope on all four sides, not only at the front and the back.\n– Picked faces on a blue or turquoise body, such as an import, are now lit in orange instead of blue and easy to see. This applies to Delete face too."
+    },
+    "guide": {
+      "section": "surfaceTexture"
+    }
+  },
+  {
+    "topic": {
+      "de": "Neue Formen",
+      "en": "New shapes"
+    },
+    "title": {
+      "de": "Klappgriff zum Tragen, im Druck beweglich",
+      "en": "A carry handle that folds flat, printed in place"
+    },
+    "body": {
+      "de": "Ein Tragegriff, der sich flach klappen lässt und in einem Druck fertig wird: ein Bügel mit je einem Arm an den Enden, jeder Arm endet in einem runden Auge, das sich auf einem Stift am Sockel dreht. Der Griff wird eingeklappt gebaut und löst sich nach dem Druck mit einem Stoß. Er sitzt entweder auf einer Fläche oder versenkt in einer Wanne. Platz für die Hand, Reichweite, Breiten, Dicke, Stiftdurchmesser und Spiel stellst du in der Eigenschaftskarte ein.",
+      "en": "A carry handle that folds flat and is finished in one print: a bar with an arm at each end, each arm ending in a round eye that turns on a pin at its lug. The handle is built folded and breaks free with one push after printing. It sits on a face or recessed in a tray. Room for the hand, reach, widths, thickness, pin diameter and play are set in the properties card."
+    },
+    "guide": {
+      "section": "hinge"
+    }
+  },
+  {
+    "topic": {
+      "de": "Neue Formen",
+      "en": "New shapes"
+    },
+    "title": {
+      "de": "Skådis-Haken für die IKEA-Lochwand",
+      "en": "Skådis hook for the IKEA pegboard"
+    },
+    "body": {
+      "de": "Eine Platte mit Haken für die IKEA-Skådis-Lochwand, in der Formenbibliothek unter „Systeme und Vorlagen“. Oben sitzt eine Reihe Haken im Abstand von 40 mm, die durch die Schlitze fallen, weiter unten stützen Zapfen, damit die Platte nicht kippt. Breite, Höhe, Plattendicke und das Spiel im Schlitz stellst du ein.",
+      "en": "A plate with hooks for the IKEA Skådis pegboard, in the shape library under Systems & templates. A row of hooks 40 mm apart along the top drops through the slots, and pegs further down keep the plate from tilting. Width, height, plate thickness and the room in the slot are set in the inspector."
+    },
+    "guide": {
+      "section": "skadis"
+    }
+  },
+  {
+    "topic": {
+      "de": "Patties",
+      "en": "Patties"
+    },
+    "title": {
+      "de": "Patties: Zufall, Sechseck und Stern",
+      "en": "Patties: random shake, hexagon and star"
+    },
+    "body": {
+      "de": "– Verschieben, Drehen und Größe lassen sich bei jedem Muster außer der Lochwand zufällig streuen. Keine Figur kommt der nächsten oder dem Rand näher als der Steg.\n– Sechseck und Stern sind zwei weitere fertige Figuren für das Motivmuster.",
+      "en": "– Shift, turn and size can be shaken at random on every pattern except the pegboard. No figure gets closer than the bar to another figure or the edge.\n– Hexagon and star are two more ready figures for the motif pattern."
+    },
+    "guide": {
+      "section": "patties"
+    }
+  },
+  {
+    "topic": {
+      "de": "Vase",
+      "en": "Vase"
+    },
+    "title": {
+      "de": "Die glatte runde Vase bekommt einen exakten Körper",
+      "en": "The plain round vase gets an exact body"
+    },
+    "body": {
+      "de": "Eine Vase mit kreisrundem Querschnitt, ohne Muster, mit geradem Rand und Fuß und ohne Einschnitte ist jetzt ein exakter Körper: „Fläche löschen“, das Kantenwerkzeug und der STEP-Export nehmen sie an. Außerdem hängt die Warteschlange der Vase nicht mehr, wenn die Antwort des Rechenprozesses ausbleibt, und das Zeichenfenster baut den Körper am Ende des Ziehens im Hintergrund.",
+      "en": "A vase with a circle as its section, no pattern, a straight rim and foot and nothing cut into it is now an exact body: Delete face, the edge tool and STEP export take it. Also, the vase's queue no longer gets stuck when the worker's answer is lost, and the drawing window builds the body in the background when a drag ends."
+    },
+    "guide": {
+      "section": "vase"
+    }
+  },
+  {
+    "topic": {
+      "de": "Sonstiges",
+      "en": "Other"
+    },
+    "title": {
+      "de": "Sicherung auf iPhone und iPad, Version behalten, STEP und Druckprüfung",
+      "en": "Backup on iPhone and iPad, keep a version, STEP and print check"
+    },
+    "body": {
+      "de": "– Auf dem iPhone und dem iPad läuft die Sicherung über das Teilen-Menü, statt dass Safari fragt, ob die Datei geladen werden soll.\n– Eine leere Datei „no-update.txt“ im layerling-Ordner hält die laufende Version: Die Verknüpfung „Start layerling“ lädt dann beim Start keine neuere.\n– STEP: Sich berührende Körper einer einfachen Gruppe gehen als ein Körper hinaus, wie der Editor und die STL-Datei sie zeigen.\n– Die Druckprüfung schaltet „Überhänge zeigen“ beim Schließen wieder aus, wenn sie es selbst eingeschaltet hatte.",
+      "en": "– On an iPhone or iPad the backup goes through the share sheet instead of Safari asking whether to download the file.\n– An empty file named “no-update.txt” in the layerling folder keeps the running version: the “Start layerling” shortcut then fetches no newer one at start.\n– STEP: the touching bodies of a plain group go out as one body, as the editor and the STL show them.\n– The print check switches “Show overhangs” off again when it closes, if it had switched it on itself."
+    }
+  },
+  {
+    "topic": {
       "de": "Versetzen",
       "en": "Offset"
     },
