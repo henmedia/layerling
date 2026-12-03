@@ -241,7 +241,7 @@ import { buildSketchRevolveMesh, DEFAULT_SKETCH_REVOLVE_SETTINGS, normalizeSketc
 import { AppFooter } from "@/components/AppFooter";
 import { useFileAccept } from "@/lib/fileAccept";
 import { exportLylProject, LYL_CREATED_WITH_VERSION, LYL_MEDIA_TYPE, lylThumbnailFiles } from "@/lib/lylProject";
-import { projectThumbnailPngBytes } from "@/lib/backupDownload";
+import { capturedDesignPicture, exportThumbnail, projectThumbnailPngBytes } from "@/lib/backupDownload";
 import { isBuildMessage, reportWorkerBuild } from "@/lib/buildStamp";
 import { createKernelGate, isKernelStatusMessage, warmKernelMessage, type KernelGate } from "@/lib/cadKernelGate";
 import { saveWithLessHistoryIfNeeded, serverSaveRetryDelay } from "@/lib/historyTrim";
@@ -3204,18 +3204,6 @@ function withSelectionPivot(shape: WorkplaneShape, pivot: PivotPoint | null): Wo
 /** Where the cookie cutter panel keeps its settings for the next cutter (#982). */
 const COOKIE_CUTTER_SETTINGS_STORAGE_KEY = "layerling.cookieCutterSettings";
 
-
-/**
- * The picture of the design as its card shows it, for the file it is saved in (#1226), or "" when the view cannot give
- * one: a view of no size (a hidden tab) throws at once. The file then goes without it; saving never fails over it.
- */
-async function capturedDesignPicture(onlyIds?: readonly string[]): Promise<string> {
-  try {
-    return (await window.layerlingCaptureCanvasAsync?.(onlyIds)) ?? "";
-  } catch {
-    return "";
-  }
-}
 /** The shapes a hole pattern can repeat as its own shape (#1235): every other object of the scene that is a body or a hole. */
 function holePatternCustomChoices(shapes: readonly WorkplaneShape[], sourceId: string) {
   return shapes.filter((shape) => shape.id !== sourceId && !isNonSolidShape(shape));
@@ -20723,7 +20711,7 @@ export function LayerlingEditor({
           return { format, view: svgView, fileName: projectExportFileName(projectName, "svg"), bytes: svgBytes.length, ...(outlines === undefined ? {} : { outlines }), ...(fellBack ? { fellBack } : {}), base64: btoa(svgBinary) };
         }
         // Made in the worker, as the export window's file is (meshExportFile).
-        const { bytes, bodies, triangles, merged, failed, splinters } = await meshExportFileOffThread(visible, format, projectName);
+        const { bytes, bodies, triangles, merged, failed, splinters } = await meshExportFileOffThread(visible, format, projectName, await exportThumbnail(format, scoped));
         let binary = "";
         for (let index = 0; index < bytes.length; index += 8192) binary += String.fromCharCode(...bytes.subarray(index, index + 8192));
         return {
@@ -21449,7 +21437,7 @@ export function LayerlingEditor({
     // Awaited, so "One file per plate" (#456) writes the plates one after the other.
     // Loose holes cut the bodies they reach first (#203), a group keeps its parts' colours in 3MF and OBJ (#153) and a
     // painted body its paint: all of it in the worker (meshExportFile), so the editor stays free while the file is made.
-    await meshExportFileOffThread(sourceShapes, format, exportName.trim() || projectName)
+    await meshExportFileOffThread(sourceShapes, format, exportName.trim() || projectName, await exportThumbnail(format, source.shapes))
       .then(async ({ bytes, merged: verschmolzen, failed: gescheitert, splinters }) => {
         if (format === "stl") {
           await writeExport(projectExportFileName(exportName, "stl"), bytes, "model/stl");

@@ -30,19 +30,22 @@ const MODEL_PATH = "3D/3dmodel.model";
 const CORE_NAMESPACE = "http://schemas.microsoft.com/3dmanufacturing/core/2015/02";
 const MATERIAL_NAMESPACE = "http://schemas.microsoft.com/3dmanufacturing/material/2015/02";
 const MODEL_RELATIONSHIP = "http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel";
+const THUMBNAIL_PATH = "Metadata/thumbnail.png";
+const THUMBNAIL_RELATIONSHIP = "http://schemas.openxmlformats.org/package/2006/relationships/metadata/thumbnail";
 const DEFAULT_COLOR = "#D97813";
 
-const CONTENT_TYPES = `<?xml version="1.0" encoding="UTF-8"?>
+// The package picture (3MF Core, "Package thumbnail"), as PrusaSlicer writes it: file browsers and slicers show it.
+const contentTypes = (thumbnail: boolean) => `<?xml version="1.0" encoding="UTF-8"?>
 <Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
   <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
   <Default Extension="model" ContentType="application/vnd.ms-package.3dmanufacturing-3dmodel+xml"/>
-</Types>
+${thumbnail ? '  <Default Extension="png" ContentType="image/png"/>\n' : ""}</Types>
 `;
 
-const ROOT_RELATIONSHIPS = `<?xml version="1.0" encoding="UTF-8"?>
+const rootRelationships = (thumbnail: boolean) => `<?xml version="1.0" encoding="UTF-8"?>
 <Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
   <Relationship Target="/${MODEL_PATH}" Id="rel0" Type="${MODEL_RELATIONSHIP}"/>
-</Relationships>
+${thumbnail ? `  <Relationship Target="/${THUMBNAIL_PATH}" Id="rel1" Type="${THUMBNAIL_RELATIONSHIP}"/>\n` : ""}</Relationships>
 `;
 
 function escapeXml(value: string) {
@@ -126,7 +129,7 @@ const THREE_MF_ZIP_OPTIONS = { level: 6 } as const;
  * `colorOrder`: the order the colours go into the file, and so the slicer's filaments (exportColorOrder): the order the
  * export window shows. Colours it does not name come after them, as they turn up.
  */
-export type ThreeMfMetadata = { title?: string; colorOrder?: readonly string[] };
+export type ThreeMfMetadata = { title?: string; colorOrder?: readonly string[]; /** PNG bytes of the design's picture. */ thumbnail?: Uint8Array };
 
 function threeMfPackageFiles(meshes: readonly ThreeMfExportMesh[], metadata: ThreeMfMetadata) {
   const bodies = meshes.map((mesh) => ({ mesh, welded: weldMeshVertices(mesh) })).filter(({ welded }) => welded.faces.length > 0);
@@ -201,9 +204,12 @@ ${items.join("\n")}
 </model>
 `);
 
+  const thumbnail = metadata.thumbnail?.byteLength ? metadata.thumbnail : null;
   return {
-    "[Content_Types].xml": strToU8(CONTENT_TYPES),
-    "_rels/.rels": strToU8(ROOT_RELATIONSHIPS),
+    "[Content_Types].xml": strToU8(contentTypes(Boolean(thumbnail))),
+    "_rels/.rels": strToU8(rootRelationships(Boolean(thumbnail))),
     [MODEL_PATH]: model.bytes(),
+    // A PNG is packed already: stored as it is.
+    ...(thumbnail ? { [THUMBNAIL_PATH]: [thumbnail, { level: 0 }] as [Uint8Array, { level: 0 }] } : {}),
   };
 }

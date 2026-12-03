@@ -10,6 +10,49 @@ import { SHARED_PROJECTS_ENDPOINT } from "@/lib/sharedProjectsEndpoint";
  * the designs of the server gathered into the same kind of ZIP as the browser's own.
  */
 
+/**
+ * The picture of the design as its card shows it, for the file it is saved in (#1226), or "" when the view cannot give
+ * one: a view of no size (a hidden tab) throws at once. The file then goes without it; saving never fails over it.
+ */
+export async function capturedDesignPicture(onlyIds?: readonly string[]): Promise<string> {
+  try {
+    return (await window.layerlingCaptureCanvasAsync?.(onlyIds)) ?? "";
+  } catch {
+    return "";
+  }
+}
+
+/**
+ * The picture a 3MF carries, of only the shapes in it (one file per plate shows its plate); none for other formats or
+ * when the view gives none. Square, as PrusaSlicer writes it: macOS Quick Look stretched the wide card picture into a
+ * square, so it is set in the middle of one, the sides filled with its own background.
+ */
+export async function exportThumbnail(format: string, shapes: readonly { id: string }[]): Promise<Uint8Array | undefined> {
+  if (format !== "3mf") return undefined;
+  const picture = await capturedDesignPicture(shapes.map((shape) => shape.id));
+  if (!picture) return undefined;
+  try {
+    const image = new Image();
+    image.src = picture;
+    await image.decode();
+    const side = Math.max(image.width, image.height);
+    const canvas = document.createElement("canvas");
+    canvas.width = side;
+    canvas.height = side;
+    const context = canvas.getContext("2d", { alpha: false });
+    if (!context) return undefined;
+    context.drawImage(image, 0, 0);
+    const [red, green, blue] = context.getImageData(0, 0, 1, 1).data;
+    context.fillStyle = `rgb(${red}, ${green}, ${blue})`;
+    context.fillRect(0, 0, side, side);
+    context.drawImage(image, Math.round((side - image.width) / 2), Math.round((side - image.height) / 2));
+    const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/png"));
+    return blob ? new Uint8Array(await blob.arrayBuffer()) : undefined;
+  } catch {
+    return undefined; // The file goes without a picture; an export never fails over it.
+  }
+}
+
 /** The card picture as a PNG the server will take, or nothing. */
 export async function projectThumbnailBlob(thumbnailUrl: string | null | undefined): Promise<Blob | null> {
   if (!thumbnailUrl) return null;

@@ -516,12 +516,12 @@ export async function exportShapesToStepOffThread(shapes: readonly WorkplaneShap
  * the file had been picked. A design with text in it is written on the page, where the fonts are; so is one the
  * worker fails on, so an export never goes wrong only because it was moved.
  */
-export async function meshExportFileOffThread(shapes: readonly WorkplaneShape[], format: MeshExportFormat, title: string): Promise<MeshExportFile> {
-  const onPage = async () => (await import("@/lib/meshExportFile")).meshExportFile([...shapes], format, title);
+export async function meshExportFileOffThread(shapes: readonly WorkplaneShape[], format: MeshExportFormat, title: string, thumbnail?: Uint8Array): Promise<MeshExportFile> {
+  const onPage = async () => (await import("@/lib/meshExportFile")).meshExportFile([...shapes], format, title, thumbnail);
   if (containsText(shapes)) return onPage();
   const timedOut = new Error(t("status.computeTimedOut"));
   try {
-    return await runGeometryTask<MeshExportFile>("meshExport", { shapes: [...shapes], format, title }, onPage, () => {
+    return await runGeometryTask<MeshExportFile>("meshExport", { shapes: [...shapes], format, title, thumbnail }, onPage, () => {
       throw timedOut;
     });
   } catch (error) {

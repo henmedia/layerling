@@ -215,3 +215,23 @@ describe("exportMeshesTo3mf painting a body of several colours for OrcaSlicer (D
     }
   });
 });
+
+describe("3MF package thumbnail", () => {
+  const png = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 1, 2, 3]);
+
+  it("carries the design's picture as the package thumbnail", () => {
+    const files = unzipSync(exportMeshesTo3mf([cube("Box", "#ff0000")], { thumbnail: png }));
+    expect(files["Metadata/thumbnail.png"]).toEqual(png);
+    expect(strFromU8(files["[Content_Types].xml"])).toContain('<Default Extension="png" ContentType="image/png"/>');
+    expect(strFromU8(files["_rels/.rels"])).toContain('<Relationship Target="/Metadata/thumbnail.png" Id="rel1" Type="http://schemas.openxmlformats.org/package/2006/relationships/metadata/thumbnail"/>');
+  });
+
+  it("is left out without a picture", () => {
+    for (const thumbnail of [undefined, new Uint8Array()]) {
+      const { names, contentTypes, rels } = readPackage(exportMeshesTo3mf([cube("Box", "#ff0000")], { thumbnail }));
+      expect(names).not.toContain("Metadata/thumbnail.png");
+      expect(contentTypes).not.toContain("png");
+      expect(rels).not.toContain("thumbnail");
+    }
+  });
+});

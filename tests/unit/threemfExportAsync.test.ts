@@ -1,3 +1,4 @@
+import { unzipSync } from "fflate";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { exportMeshesTo3mf, exportMeshesTo3mfAsync, type ThreeMfExportMesh } from "@/lib/threemfExport";
 
@@ -35,5 +36,11 @@ describe("3MF packed off the page", () => {
     const offPage = await exportMeshesTo3mfAsync(meshes, { title: "Test" });
     expect(offPage.length).toBe(onPage.length);
     expect(Buffer.from(offPage).equals(Buffer.from(onPage))).toBe(true);
+  });
+
+  it("packs the design's picture as it is", async () => {
+    const png = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 1, 2, 3]);
+    const offPage = await exportMeshesTo3mfAsync([sphere("Ball", 8)], { thumbnail: png });
+    expect(unzipSync(offPage)["Metadata/thumbnail.png"]).toEqual(png);
   });
 });
