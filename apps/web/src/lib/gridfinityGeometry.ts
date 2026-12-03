@@ -398,6 +398,25 @@ function gridfinityPlateFloor(swallowtail: boolean, magnets: boolean) {
 }
 
 /**
+ * A shape as an opened project gives it, without magnet holes a baseplate was only carrying (Discussion #2236): a bin made
+ * into a baseplate kept `gridfinityMagnets`, which a plate ignored until then, so it was saved 5 mm tall (7.4 with Swallowtail),
+ * without the floor. Left on, it would grow by 3.6 mm on opening, into the bins standing on it and out of its group's box.
+ * A plate saved with the floor has its height; the switch in the inspector turns the holes on, with the floor, as before.
+ * Groups and bundles are followed down.
+ */
+export function withoutStaleBaseplateMagnets<T extends GridfinityShapeFields & { kind?: string; height: number; groupedShapes?: T[] }>(shape: T): T {
+  let next = shape;
+  if (shape.kind === "gridfinity" && shape.gridfinityMagnets === true && normalizeGridfinityType(shape.gridfinityType) === "baseplate" && shape.height < GRIDFINITY_BASEPLATE_HEIGHT + GRIDFINITY_FLOOR + GRIDFINITY_MAGNET_DEPTH - 0.01) {
+    next = { ...next, gridfinityMagnets: false };
+  }
+  if (shape.groupedShapes?.length) {
+    const children = shape.groupedShapes.map(withoutStaleBaseplateMagnets);
+    if (children.some((child, index) => child !== shape.groupedShapes?.[index])) next = { ...next, groupedShapes: children };
+  }
+  return next;
+}
+
+/**
  * A socket as it is cut out of a baseplate standing on `floor` (gridfinityPlateFloor): ending on the floor, or running
  * `past` under the plate without one, and `past` over its top, so the cutter shares no face with the plate.
  */

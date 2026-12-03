@@ -43,7 +43,7 @@ import { isThreadProfile } from "@/lib/threadProfiles";
 import { PORT_PROFILES } from "@/lib/portGeometry";
 import { normalizePaintStroke, PAINT_MAX_STROKES } from "@/lib/paint";
 import { MAX_GEAR_TEETH, MIN_GEAR_TEETH } from "@/lib/gearGeometry";
-import { GRIDFINITY_LABEL_FONTS, GRIDFINITY_LABEL_TEXT_KEYS, MAX_GRIDFINITY_LABEL_TEXT_LENGTH, MAX_GRIDFINITY_OUTLINE_POINTS } from "@/lib/gridfinityGeometry";
+import { GRIDFINITY_LABEL_FONTS, GRIDFINITY_LABEL_TEXT_KEYS, MAX_GRIDFINITY_LABEL_TEXT_LENGTH, MAX_GRIDFINITY_OUTLINE_POINTS, withoutStaleBaseplateMagnets } from "@/lib/gridfinityGeometry";
 import type { PortProfile } from "@/types/layerling";
 import { normalizeSnapGrid, normalizeWorkspaceSettings } from "@/lib/workplaneSettings";
 import type { CadDisplayEdge, GridSize, ProjectAsset, ProjectAssetSourceFormat, ProjectAttachment, SketchOperation, SketchRevolveSettings, WorkplaneNote, WorkplaneShape, WorkplaneWorkspaceSettings } from "@/types/layerling";
@@ -2760,13 +2760,13 @@ async function restoreShapeFromNode(
   restoring.delete(nodeId);
   // Curved text saved before #2196 had a box symmetric about its circle's centre: it opens with a box of its own
   // letters, the letters where they were. The design's fonts are registered before its shapes are restored.
-  return curvedTextMovedOver(canonicalizeShape({
+  return curvedTextMovedOver(canonicalizeShape(withoutStaleBaseplateMagnets({
     ...(definition as WorkplaneShape),
     ...(importedMesh ? { importedMesh } : {}),
     ...(groupedShapes ? { groupedShapes } : {}),
     ...(edgeTreatmentHistory ? { edgeTreatmentHistory } : {}),
     ...(cadBrepRecord ? { cadBrep: archiveBrepText(files, cadBrepRecord) } : {}),
-  }));
+  })));
 }
 
 async function restoreV1(document: LylProjectDocumentV1, assetById: Map<string, LylAssetRecordV1>, files: ArchiveFiles, options: ImportLylOptions) {
@@ -2869,7 +2869,7 @@ function migrateV0(raw: Record<string, unknown>): LylRestoredProject {
     raw.placementWorkplane,
     placementElevation,
   );
-  const hydrated = hydrateEditorHistoryState(shapes.map(canonicalizeShape), historyRaw, requestedIndex, "unlimited", [], placementWorkplane);
+  const hydrated = hydrateEditorHistoryState(shapes.map((shape) => canonicalizeShape(withoutStaleBaseplateMagnets(shape))), historyRaw?.map((entry) => ({ ...entry, shapes: entry.shapes?.map(withoutStaleBaseplateMagnets) })), requestedIndex, "unlimited", [], placementWorkplane);
   const now = Date.now();
   return {
     sourceProjectId: typeof project.id === "string" ? project.id : undefined,
