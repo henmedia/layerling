@@ -5,7 +5,6 @@ import { NoticeHelpLink } from "@/components/NoticeHelpLink";
 import { MovableToolPanel } from "@/components/workplane/MovableToolPanel";
 import { Check, LoaderCircle, X } from "lucide-react";
 import { EdgeFeatureHistory, EdgeModifierSlider, type EdgeHistoryOption } from "@/components/workplane/EdgeModifierPanel";
-import { cadModifierUserErrorMessage } from "@/lib/cadModifierRuntime";
 import { t } from "@/lib/i18n";
 import { useLanguage } from "@/lib/useLanguage";
 import type { ShellEdges, WorkplaneWorkspaceSettings } from "@/types/layerling";
@@ -78,7 +77,7 @@ export function OffsetPanel({
         </div>
         <div className="panel-header-actions">
           <GuideHelpLink section="offset" />
-          <button type="button" aria-label={t("offset.cancel")} onClick={onCancel}><X size={20} /></button>
+          <button type="button" aria-label={t("offset.cancel")} disabled={busy} onClick={onCancel}><X size={20} /></button>
         </div>
       </div>
 
@@ -156,9 +155,9 @@ export function OffsetPanel({
         <span>{t("offset.copy")}</span>
       </label>
 
-      {error ? <div className="edge-modifier-error" role="alert">{cadModifierUserErrorMessage(error)} <NoticeHelpLink message={cadModifierUserErrorMessage(error)} /></div> : null}
+      {error ? <div className="edge-modifier-error" role="alert">{error} <NoticeHelpLink message={error} /></div> : null}
       <div className="edge-modifier-footer">
-        <button type="button" className="secondary" onClick={onCancel}>{t("common.cancel")}</button>
+        <button type="button" className="secondary" disabled={busy} onClick={onCancel}>{t("common.cancel")}</button>
         <button type="button" className="primary" disabled={busy} onClick={onApply}>
           {busy ? <LoaderCircle className="edge-modifier-spinner" size={17} /> : <Check size={17} />}
           {busy ? t("offset.working") : t("offset.apply")}

@@ -10806,13 +10806,24 @@ export function LayerlingEditor({
             const { shape: offset, asMesh } = await offsetShape(one, thickness, shrink, edges, keepCopy, shellTool.sideways === true);
             made.push({ target: one, offset, asMesh });
           } catch (error) {
-            const message = error instanceof Error ? localizedError(error.message) : String(error);
+            // Translated once here; the panel shows the text as it is (a name in front must not be lost or wrapped again).
+            const raw = error instanceof Error ? error.message : String(error);
+            const message = cadModifierUserErrorMessage(raw) ?? raw;
             throw new Error(targets.length > 1 ? t("offset.errorBody", { name: displayShapeName(one), message }) : message);
           }
         }
         return made;
       })()
         .then((results) => {
+          // A body changed, moved or removed while the others were being offset: nothing is replaced (all or nothing).
+          const changedMeanwhile = results.some((entry) => {
+            const now = shapesRef.current.find((candidate) => candidate.id === entry.target.id);
+            return !now || projectShapesFingerprint([now]) !== projectShapesFingerprint([entry.target]);
+          });
+          if (changedMeanwhile) {
+            const raw = "The object or project changed while it was being hollowed; try again";
+            throw new Error(cadModifierUserErrorMessage(raw) ?? raw);
+          }
           const byId = new Map(results.map((entry) => [entry.target.id, entry.offset]));
           // A body offset in place may come back unturned, its turn baked into its mesh: its pinned notes stay where they were.
           if (!keepCopy && !historyViewStateRef.current) {
@@ -11026,7 +11037,7 @@ export function LayerlingEditor({
   // The panel belongs to one selected body; a new selection closes it.
   useEffect(() => {
     setShellTool((current) => current && !current.busy ? null : current);
-  }, [selectedShape?.id]);
+  }, [selectedIds]);
 
   /*
    * Ein ausgehoehlter Koerper wird nach dem Groesse-Aendern neu ausgehoehlt:
