@@ -334,12 +334,96 @@ describe("a lid with a hinge along the back or another side (real Manifold kerne
     }
   });
 
-  it("goes with a push-in or a flat lid, and says why not otherwise", async () => {
+  /**
+   * The hinged cap turned back over and set on the body as it closes it: its plate on the rim, its rim round the body's
+   * sides and front with the gap (its knuckles stand out at the back).
+   */
+  function capClosing(body: Body, lid: Body, options: { thickness: number; gap: number; wall: number }, created: Solid[]) {
+    const turned = lid.rotate([180, 0, 0]);
+    const bodyBox = body.boundingBox();
+    const box = turned.boundingBox();
+    const middle = (bodyBox.min[0] + bodyBox.max[0]) / 2 - (box.min[0] + box.max[0]) / 2;
+    const placed = turned.translate([middle, bodyBox.max[1] + options.thickness - box.max[1], bodyBox.max[2] + options.gap + options.wall - box.max[2]]);
+    created.push(turned, placed);
+    return placed;
+  }
+
+  it("goes on a cap too (Discussion #1220): its axis below the rim, so the rim swings up and away from the body", async () => {
+    const kernel = await runtime();
+    const created: Solid[] = [];
+    try {
+      const shallow = normalizeLidOptions({ ...HINGED, type: "cap", hingeStyle: "flush" });
+      const deep = normalizeLidOptions({ ...HINGED, type: "cap", depth: 10 });
+      // A cap's hinge is always outside, below its rim.
+      expect(shallow.hingeStyle).toBe("outside");
+      const radius = hingeKnuckleRadius({ hingePin: 1.75 });
+      // Behind the rim by the hinge's gap and a knuckle's radius, a gap and a radius below its edge.
+      const axisZ = -(20 + 0.2 + 1.6 + 0.3 + radius);
+      const check = (body: Body, count: number, options = shallow) => {
+        const axisY = 30 - options.depth - 0.3 - radius;
+        const result = lidForSolid(kernel, body, options);
+        if ("error" in result) throw new Error(JSON.stringify(result.error));
+        const { knuckles } = result.hinge!;
+        created.push(result.lid, knuckles);
+        expect(result.hinge!.count).toBe(count);
+        expect(knuckles.status()).toBe("NoError");
+        expect(result.lid.status()).toBe("NoError");
+        const whole = body.add(knuckles);
+        created.push(whole);
+        expect(whole.decompose().length).toBe(1);
+        // The body's knuckles stay below the rim's edge, by the hinge's gap.
+        expect(knuckles.boundingBox().max[1]).toBeLessThan(30 - options.depth - 0.25);
+        const closed = capClosing(body, result.lid, options, created);
+        const parts = closed.decompose();
+        created.push(...parts);
+        expect(parts.length).toBe(1);
+        const overlap = closed.intersect(whole);
+        created.push(overlap);
+        expect(overlap.volume()).toBeLessThan(0.01);
+        expect(closed.minGap(knuckles, 1)).toBeGreaterThan(0.25);
+        for (const degrees of [5, 10, 30, 60, 90, 120, 150, 170]) {
+          const open = swung(closed, axisY, axisZ, degrees, created);
+          const hit = open.intersect(whole);
+          created.push(hit);
+          expect(hit.volume(), `open ${degrees} degrees`).toBeLessThan(0.01);
+        }
+        const filament = kernel.Manifold.cylinder(80, 0.875, 0.875, 48).rotate([0, 90, 0]).translate([-40, axisY, axisZ]);
+        created.push(filament);
+        const onPin = [closed.intersect(filament), whole.intersect(filament)];
+        created.push(...onPin);
+        onPin.forEach((part) => expect(part.volume()).toBeLessThan(0.001));
+      };
+      check(openBox(kernel, created), 5);
+      // A tube closed at the bottom, 40 across, as on a telescope: the knuckles go where its wall stays near the hinge's line.
+      const outer = kernel.Manifold.cylinder(30, 20, 20, 96).rotate([-90, 0, 0]);
+      const cavity = kernel.Manifold.cylinder(30, 18, 18, 96).rotate([-90, 0, 0]).translate([0, 2, 0]);
+      const tube = outer.subtract(cavity);
+      created.push(outer, cavity, tube);
+      check(tube, 3);
+      // A deep rim swings in further in front before it is clear of the body: the inside of its lower edge is cut to clear it.
+      check(openBox(kernel, created), 5, deep);
+      // On another side the same cap, turned: on a square box its volume and its rim's cut are the same on every side.
+      const square = kernel.Manifold.cube([40, 30, 40], true).translate([0, 15, 0]).subtract(kernel.Manifold.cube([36, 30, 36], true).translate([0, 17, 0]));
+      created.push(square);
+      const volumes = (["back", "right", "front", "left"] as const).map((hingeSide) => {
+        const result = lidForSolid(kernel, square, normalizeLidOptions({ ...HINGED, type: "cap", depth: 10, hingeSide }));
+        if ("error" in result) throw new Error(JSON.stringify(result.error));
+        created.push(result.lid, result.hinge!.knuckles);
+        return result.lid.volume();
+      });
+      volumes.forEach((volume) => expect(volume).toBeCloseTo(volumes[0], 1));
+      // Not with a stacking top, which prints upright.
+      expect(lidForSolid(kernel, openBox(kernel, created), normalizeLidOptions({ ...HINGED, type: "cap", stackTop: true }))).toEqual({ error: { code: "stackTopType" } });
+    } finally {
+      dispose(created);
+    }
+  });
+
+  it("goes with a push-in, a flat lid or a cap, and says why not otherwise", async () => {
     const kernel = await runtime();
     const created: Solid[] = [];
     try {
       const body = openBox(kernel, created);
-      expect(lidForSolid(kernel, body, normalizeLidOptions({ ...HINGED, type: "cap" }))).toEqual({ error: { code: "hingeLidType" } });
       expect(lidForSolid(kernel, body, normalizeLidOptions({ ...HINGED, type: "both" }))).toEqual({ error: { code: "hingeLidType" } });
       const flat = lidForSolid(kernel, body, normalizeLidOptions({ ...HINGED, type: "flat" }));
       if ("error" in flat) throw new Error(JSON.stringify(flat.error));
