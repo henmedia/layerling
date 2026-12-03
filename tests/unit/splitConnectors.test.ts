@@ -291,6 +291,11 @@ describe("filament as dowels (Discussion #1986)", () => {
     expect(placeConnectorsOnPiece([rectangle(80, 2.8)], connectorPlacement(filament))).toEqual([]);
   });
 
+  it("treats a missing clearance as none", () => {
+    expect(connectorEndPlay(Number.NaN)).toBe(0);
+    expect(connectorEndPlay(-1)).toBe(0);
+  });
+
   it("cuts the pieces to a loose dowel's length, down to the next half millimetre", () => {
     expect(filamentDowelLength({ depth: 6 })).toBe(11);
     expect(filamentDowelLength({ depth: 2 })).toBe(3);

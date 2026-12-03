@@ -138,7 +138,7 @@ export const CONNECTOR_END_PLAY = 0.3;
  * at the end of a dovetail). A filament dowel keeps the full end play; its length is cut to steps of half a millimetre.
  */
 export function connectorEndPlay(clearance: number) {
-  return Math.min(CONNECTOR_END_PLAY, Math.max(0, clearance) * 1.5);
+  return clearance > 0 ? Math.min(CONNECTOR_END_PLAY, clearance * 1.5) : 0;
 }
 /** How much skin a hole keeps below its floor in the half, at least, in mm; a half thinner than that there gets no connector. */
 export const CONNECTOR_FLOOR_SKIN = 0.6;
@@ -303,8 +303,8 @@ export function dowelLength(options: Pick<SplitConnectorOptions, "depth" | "clea
  * The piece of filament to cut for each pair of holes, in mm: a loose dowel's length, down to the next half millimetre,
  * so it is easy to measure and never longer than its holes.
  */
-export function filamentDowelLength(options: Pick<SplitConnectorOptions, "depth" | "clearance">) {
-  return Math.floor(dowelLength(options, CONNECTOR_END_PLAY) / DOWEL_FILAMENT_STEP + 1e-6) * DOWEL_FILAMENT_STEP;
+export function filamentDowelLength(options: Pick<SplitConnectorOptions, "depth">) {
+  return Math.floor(dowelLength({ depth: options.depth, clearance: 0 }, CONNECTOR_END_PLAY) / DOWEL_FILAMENT_STEP + 1e-6) * DOWEL_FILAMENT_STEP;
 }
 
 /** How far a plug's peg stands out of the cut face: its hole's depth, less the end play. */
