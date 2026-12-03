@@ -158,7 +158,10 @@ describe("the surface texture card in a shape's settings", () => {
     expect(selectWith(panel, "dome")?.value).toBe("dome");
     choosePattern(panel, "Image");
     const images = selectWith(panel, "topography")!;
-    expect(images.options).toHaveLength(12);
+    expect(images.options).toHaveLength(15);
+    // The round ones too (Discussion #2309), by their names.
+    const named = Object.fromEntries([...images.options].map((option) => [option.value, option.textContent]));
+    expect(named).toMatchObject({ spiral: "Spiral", dartboard: "Dartboard", circles: "Circles" });
     expect(button(panel, "Load your own image…")).toBeDefined();
   });
 

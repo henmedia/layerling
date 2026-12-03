@@ -1546,7 +1546,7 @@ export const tools = [
         ringWidth: { type: "number", description: "Wood, and the ends of a log with bark: an annual ring's width in mm, 0.3 to 20 - small for fine grain, large for coarse. Default by wood: oak 3, ash 3.5, beech 2.5, pine 4, walnut 3." },
         woodKnots: { type: "number", description: "Wood: how many knots, 0 to 12; the rings bend round them. Default 0." },
         woodWobble: { type: "number", description: "Wood: how unevenly the tree grew, 0 (even rings) to 1. Default 0.5." },
-        image: { type: "string", enum: ["topography", "wood", "woodRift", "guilloche", "terrazzo", "craquelure", "cord", "moire", "mosaic", "folds", "fingerprint", "rosettes", "own"], description: "Image: a ready height map drawn in code (each tiles without a seam), or own for imageOwn. Default topography." },
+        image: { type: "string", enum: ["topography", "wood", "woodRift", "guilloche", "terrazzo", "craquelure", "cord", "moire", "mosaic", "folds", "fingerprint", "rosettes", "spiral", "dartboard", "circles", "own"], description: "Image: a ready height map drawn in code (each tiles without a seam), or own for imageOwn. spiral and dartboard are round, centred on the tile with flat corners; with imageTiling once they sit a single time round the spot they are put. circles lays round abstract shapes over each other. Default topography." },
         imageOwn: {
           type: "object",
           description: "Image: one's own height map, kept with the design: width and height (2 to 512 each) and data, width × height grey values 0 to 255, a row at a time from the top, as Base64. Light is the full depth.",
