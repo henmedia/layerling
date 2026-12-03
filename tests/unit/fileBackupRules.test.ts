@@ -4,6 +4,7 @@ import {
   BACKUP_STORE_LIMIT_BYTES,
   backupNameStem,
   backupStamp,
+  backupsKeptFor,
   backupsToDrop,
   backupUrgency,
   designContentOf,
@@ -12,10 +13,17 @@ import {
   editorBackupReminderDue,
   folderBackupName,
   folderBackupsToRemove,
+  FULL_BACKUP_INTERVAL_MS,
+  FULL_BACKUP_KEEP,
+  fullBackupDue,
+  fullBackupFolderName,
+  fullBackupsToRemove,
   localDay,
   newestInGroup,
   normalizeFileBackupSettings,
+  OVERWRITE_COUNT,
   SNAPSHOT_COUNT,
+  SNAPSHOT_MINUTE_OPTIONS,
   type FileBackupMeta,
 } from "@/lib/fileBackupRules";
 
@@ -35,13 +43,68 @@ const backup = (patch: Partial<FileBackupMeta>): FileBackupMeta => ({
 });
 
 describe("normalizeFileBackupSettings", () => {
-  it("starts with 5 earlier versions, a state every 10 minutes and a reminder after 7 days", () => {
-    expect(normalizeFileBackupSettings(null)).toEqual({ overwriteCount: 5, snapshotMinutes: 10, reminderDays: 7 });
+  it("starts with an automatic backup every 10 minutes and a reminder after 7 days", () => {
+    expect(normalizeFileBackupSettings(null)).toEqual({ snapshotMinutes: 10, reminderDays: 7 });
   });
 
   it("keeps the choices the settings offer and drops anything else", () => {
-    expect(normalizeFileBackupSettings({ overwriteCount: 0, snapshotMinutes: 30, reminderDays: 0 })).toEqual({ overwriteCount: 0, snapshotMinutes: 30, reminderDays: 0 });
-    expect(normalizeFileBackupSettings({ overwriteCount: 7, snapshotMinutes: "10", reminderDays: -1 })).toEqual(DEFAULT_FILE_BACKUP_SETTINGS);
+    expect(normalizeFileBackupSettings({ snapshotMinutes: 30, reminderDays: 0 })).toEqual({ snapshotMinutes: 30, reminderDays: 0 });
+    expect(normalizeFileBackupSettings({ snapshotMinutes: "10", reminderDays: -1 })).toEqual(DEFAULT_FILE_BACKUP_SETTINGS);
+  });
+
+  it("cannot be switched off: the 'never' of an older setting becomes the default, and the old count is ignored", () => {
+    expect(normalizeFileBackupSettings({ snapshotMinutes: 0 }).snapshotMinutes).toBe(10);
+    expect(normalizeFileBackupSettings({ overwriteCount: 0 })).toEqual(DEFAULT_FILE_BACKUP_SETTINGS);
+  });
+});
+
+describe("the automatic backup while working", () => {
+  it("is one copy per design, made every few minutes the settings offer", () => {
+    expect(SNAPSHOT_COUNT).toBe(1);
+    expect([...SNAPSHOT_MINUTE_OPTIONS]).toEqual([2, 5, 10, 15, 30]);
+    expect(normalizeFileBackupSettings({ snapshotMinutes: 2 }).snapshotMinutes).toBe(2);
+    expect(backupsKeptFor("snapshot")).toBe(1);
+  });
+
+  it("keeps the last three versions of a file written over, without a setting", () => {
+    expect(OVERWRITE_COUNT).toBe(3);
+    expect(backupsKeptFor("overwrite")).toBe(3);
+  });
+});
+
+describe("the full backup into the backup folder", () => {
+  const at = new Date(2026, 10, 11, 20, 31, 5);
+  const hour = FULL_BACKUP_INTERVAL_MS;
+
+  it("is named after the time, so the names sort like the times", () => {
+    expect(fullBackupFolderName(at)).toBe("layerling backup 2026-11-11 20-31-05.zip");
+  });
+
+  it("lets the oldest go beyond the last three and never touches other files", () => {
+    const names = [
+      "layerling backup 2026-11-11 09-00-00.zip",
+      "layerling backup 2026-11-11 10-00-00.zip",
+      "layerling backup 2026-11-11 11-00-00.zip",
+      "layerling backup 2026-11-11 12-00-00.zip",
+      "layerling backup 2026-11-10 23-00-00.zip",
+      "Bracket 2026-11-11 10-00-00.lyl",
+      "my own layerling backup.zip",
+    ];
+    expect(FULL_BACKUP_KEEP).toBe(3);
+    expect(fullBackupsToRemove(names).sort()).toEqual(["layerling backup 2026-11-10 23-00-00.zip", "layerling backup 2026-11-11 09-00-00.zip"]);
+    expect(fullBackupsToRemove(names.slice(0, 3))).toEqual([]);
+  });
+
+  it("is due at once for designs without any copy in the folder, and then once an hour, when one changed", () => {
+    const now = 100 * hour;
+    expect(fullBackupDue({ lastFullBackup: null, designs: [], now })).toBe(false);
+    expect(fullBackupDue({ lastFullBackup: null, designs: [{ updatedAt: 1 }], now })).toBe(true);
+    // Changed since, but not an hour yet.
+    expect(fullBackupDue({ lastFullBackup: now - hour / 2, designs: [{ updatedAt: now - 1000 }], now })).toBe(false);
+    // An hour, and changed since.
+    expect(fullBackupDue({ lastFullBackup: now - hour, designs: [{ updatedAt: now - hour + 1 }], now })).toBe(true);
+    // An hour, but nothing changed: no new copy pushes out the good ones.
+    expect(fullBackupDue({ lastFullBackup: now - 3 * hour, designs: [{ updatedAt: now - 5 * hour }], now })).toBe(false);
   });
 });
 
@@ -49,17 +112,17 @@ describe("backupsToDrop", () => {
   it("lets the oldest of a file go beyond the number kept", () => {
     const old = [1, 2, 3, 4, 5].map((n) => backup({ id: `o${n}`, createdAt: n }));
     const added = backup({ id: "new", createdAt: 10 });
-    expect(backupsToDrop([...old, added], added, { ...DEFAULT_FILE_BACKUP_SETTINGS, overwriteCount: 5 })).toEqual(["o1"]);
-    expect(backupsToDrop([...old, added], added, { ...DEFAULT_FILE_BACKUP_SETTINGS, overwriteCount: 3 }).sort()).toEqual(["o1", "o2", "o3"]);
+    expect(backupsToDrop([...old, added], added).sort()).toEqual(["o1", "o2", "o3"]);
+    expect(backupsToDrop([...old.slice(0, 2), added], added)).toEqual([]);
   });
 
   it("counts each file and each design on its own, and states apart from files", () => {
     const other = [1, 2, 3].map((n) => backup({ id: `x${n}`, groupKey: "file:b", createdAt: n }));
     const snapshots = Array.from({ length: SNAPSHOT_COUNT }, (_, n) => backup({ id: `s${n}`, kind: "snapshot", groupKey: "project:p1", createdAt: n }));
     const added = backup({ id: "new", groupKey: "file:a", createdAt: 100 });
-    expect(backupsToDrop([...other, ...snapshots, added], added, { ...DEFAULT_FILE_BACKUP_SETTINGS, overwriteCount: 1 })).toEqual([]);
+    expect(backupsToDrop([...other, ...snapshots, added], added)).toEqual([]);
     const addedSnapshot = backup({ id: "snap", kind: "snapshot", groupKey: "project:p1", createdAt: 100 });
-    expect(backupsToDrop([...snapshots, addedSnapshot], addedSnapshot, DEFAULT_FILE_BACKUP_SETTINGS)).toEqual(["s0"]);
+    expect(backupsToDrop([...snapshots, addedSnapshot], addedSnapshot)).toEqual(["s0"]);
   });
 
   it("keeps all of them under the size limit, the oldest states going first and the new one never", () => {
@@ -68,7 +131,7 @@ describe("backupsToDrop", () => {
     const stateOld = backup({ id: "stateOld", kind: "snapshot", groupKey: "project:a", createdAt: 2, size: big });
     const stateNew = backup({ id: "stateNew", kind: "snapshot", groupKey: "project:b", createdAt: 3, size: big });
     const added = backup({ id: "added", createdAt: 4, size: big * 2.5, groupKey: "file:y" });
-    expect(backupsToDrop([file, stateOld, stateNew, added], added, DEFAULT_FILE_BACKUP_SETTINGS)).toEqual(["stateOld", "stateNew"]);
+    expect(backupsToDrop([file, stateOld, stateNew, added], added)).toEqual(["stateOld", "stateNew"]);
   });
 });
 

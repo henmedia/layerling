@@ -6,7 +6,7 @@ import { GuideHelpLink } from "@/components/GuideHelpLink";
 import { t } from "@/lib/i18n";
 import type { BackupNoteState } from "@/lib/backupState";
 import type { BackupUrgency } from "@/lib/fileBackupRules";
-import { askToKeepBackups } from "@/lib/fileBackups";
+import { askToKeepBackups, type BackupFolderState } from "@/lib/fileBackups";
 
 export type DesignTab<Id extends string> = {
   id: Id;
@@ -66,17 +66,57 @@ export function DesignTabs<Id extends string>({ tabs, active, onSelect, children
  * day and time. The longer the last backup lies back, the louder it gets (`urgency`): with a button to back up now
  * once it is overdue, and in red when there has been none with several designs, or none for a month.
  */
-export function BrowserBackupNote({ state, when, urgency = "changed", days = 0, count = 0, onBackUpNow }: {
+export function BrowserBackupNote({ state, when, urgency = "changed", days = 0, count = 0, onBackUpNow, folder = "unsupported", automaticWhen = "", onChooseFolder, onAllowFolder }: {
   state: BackupNoteState;
   when: string;
   urgency?: BackupUrgency;
   days?: number;
   count?: number;
   onBackUpNow?: () => void;
+  /**
+   * The backup folder: "unsupported" where the browser cannot write into one (everything stays as it is there), "none"
+   * before one is chosen - the notice asks for it - or the chosen one. With a folder the page may write to, all designs
+   * go into it by themselves, and the notice says so calmly (`automaticWhen`: when that last happened, "" before the
+   * first time). A folder the browser wants to be asked about again asks for a click.
+   */
+  folder?: NonNullable<BackupFolderState> | "none" | "unsupported";
+  automaticWhen?: string;
+  onChooseFolder?: () => void;
+  onAllowFolder?: () => void;
 }) {
   const button = t("dashboard.backupAll");
   const loud = urgency === "overdue" || urgency === "urgent";
-  const text = loud
+  const folderReady = typeof folder === "object" && folder.permission === "granted";
+  const automatic = folderReady && automaticWhen !== "";
+  const needsAllow = typeof folder === "object" && folder.permission !== "granted";
+  const wantsFolder = folder === "none";
+  if (automatic) {
+    return (
+      <p className="browser-backup-note backed-up">
+        <ShieldCheck size={24} aria-hidden="true" />
+        <span>{t("storageNotice.automatic", { when: automaticWhen })}</span>
+        <GuideHelpLink chapter="files" section="yourBackup" className="browser-backup-help" iconSize={18} />
+      </p>
+    );
+  }
+  if (needsAllow) {
+    return (
+      <p className="browser-backup-note">
+        <ShieldAlert size={24} aria-hidden="true" />
+        <span>{t("backups.folderNeedsPermission", { name: folder.name })}</span>
+        {onAllowFolder ? (
+          <button type="button" className="browser-backup-now" onClick={onAllowFolder}>
+            <Archive size={16} aria-hidden="true" />
+            <span>{t("backups.allowFolder")}</span>
+          </button>
+        ) : null}
+        <GuideHelpLink chapter="files" section="yourBackup" className="browser-backup-help" iconSize={18} />
+      </p>
+    );
+  }
+  const text = wantsFolder && !loud && state.kind !== "current"
+    ? t("storageNotice.chooseFolder")
+    : loud
     ? state.kind === "never"
       ? t("storageNotice.urgentNever", { count })
       : t(urgency === "urgent" ? "storageNotice.urgentDays" : "storageNotice.overdue", { days, when })
@@ -91,6 +131,12 @@ export function BrowserBackupNote({ state, when, urgency = "changed", days = 0, 
     <p className={`browser-backup-note${level}`} role={loud ? "alert" : undefined}>
       <Icon size={24} aria-hidden="true" />
       <span>{text}</span>
+      {wantsFolder && onChooseFolder ? (
+        <button type="button" className="browser-backup-now" onClick={onChooseFolder}>
+          <Archive size={16} aria-hidden="true" />
+          <span>{t("backups.folderChoose")}</span>
+        </button>
+      ) : null}
       {loud && onBackUpNow ? (
         <button type="button" className="browser-backup-now" onClick={onBackUpNow}>
           <Archive size={16} aria-hidden="true" />

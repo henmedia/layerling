@@ -22,6 +22,31 @@ export function rememberFullBackup(at: number) {
   }
 }
 
+/**
+ * When all designs last went into the backup folder by themselves. Apart from "Back up all": a copy in a file the
+ * user keeps does not say the folder holds one, and the other way round.
+ */
+const LAST_FOLDER_BACKUP_KEY = "layerling.lastFolderBackupAt";
+
+export function readLastFolderBackup(): number | null {
+  try {
+    const value = Number(window.localStorage.getItem(LAST_FOLDER_BACKUP_KEY));
+    return Number.isFinite(value) && value > 0 ? value : null;
+  } catch {
+    return null;
+  }
+}
+
+/** null forgets it: a new backup folder holds nothing yet, so the first copy goes there at once. */
+export function rememberFolderBackup(at: number | null) {
+  try {
+    if (at === null) window.localStorage.removeItem(LAST_FOLDER_BACKUP_KEY);
+    else window.localStorage.setItem(LAST_FOLDER_BACKUP_KEY, String(at));
+  } catch {
+    // Without storage the next full backup goes into the folder as soon as the page opens, which does no harm.
+  }
+}
+
 export type BackupNoteState =
   | { kind: "never" }
   | { kind: "changed"; at: number; count: number }
