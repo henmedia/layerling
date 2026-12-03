@@ -127,7 +127,7 @@ describe("the surface texture card in a shape's settings", () => {
     act(() => patternField(panel).click());
     const tiles = patternTiles(panel);
     expect(tiles.map((tile) => tile.textContent)).toEqual([
-      "Grooves", "Knurling", "Honeycomb", "Bumps", "Cells", "Hammered", "Topographic", "Bricks", "Siding", "Half-timbering", "Stone wall", "Squares", "Triangles", "Knitting", "Rope", "Basket weave", "Bark", "Wood grain", "Carbon (twill)", "Grain", "Image", "Cracks (kintsugi)", "Text (stuck on)",
+      "Grooves", "Knurling", "Honeycomb", "Bumps", "Cells", "Hammered", "Topographic", "Bricks", "Siding", "Half-timbering", "Stone wall", "Roof", "Squares", "Triangles", "Knitting", "Rope", "Basket weave", "Bark", "Wood grain", "Carbon (twill)", "Grain", "Image", "Cracks (kintsugi)", "Text (stuck on)",
     ]);
     expect(tiles.map((tile) => tile.querySelector("img")?.getAttribute("src"))).toEqual(SURFACE_TEXTURE_PATTERNS.map((pattern) => `assets/editor/surface-patterns/${pattern}.png`));
     expect(tiles.filter((tile) => tile.getAttribute("aria-selected") === "true").map((tile) => tile.textContent)).toEqual(["Knurling"]);
@@ -231,6 +231,37 @@ describe("the surface texture card in a shape's settings", () => {
     await act(async () => button(panel, "Apply texture")!.click());
     expect(calls.applied[0]).toMatchObject({ pattern: "siding", sidingBoards: "upright", sidingLap: 0.5, sidingGap: 0.6, spacing: 2.4, depth: 0.5, direction: "outward", keepEdges: false, angle: 0 });
     // Leaving it gives knurling its own spacing back.
+    choosePattern(panel, "Knurling");
+    expect(rangeNamed(panel, "Spacing")?.value).toBe("3.00");
+  });
+
+  it("covers a roof: its covering, a course's height, a piece's width and the joint (Discussion #2333)", async () => {
+    const { panel, calls } = mount(cylinder);
+    choosePattern(panel, "Roof");
+    const covering = selectWith(panel, "beaver")!;
+    expect(covering.value).toBe("shingles");
+    expect([...covering.options].map((option) => option.textContent)).toEqual(["Shingles", "Wooden shakes", "Slate", "Pantiles", "Beaver tails", "Metal (standing seam)"]);
+    // The spacing is a course's height; the pieces stand out, a gentle roof gets them and a flat top stays smooth.
+    expect(rangeNamed(panel, "Course height")?.value).toBe("2.50");
+    expect(rangeNamed(panel, "Spacing")).toBeUndefined();
+    expect(rangeNamed(panel, "Depth")?.value).toBe("0.50");
+    expect(rangeNamed(panel, "Piece width (0: automatic)")?.value).toBe("0.00");
+    expect(rangeNamed(panel, "Joint width")?.value).toBe("0.30");
+    expect(card(panel).textContent).toContain("laid in courses from the lowest edge (the eave) up the slope of every face");
+    // Shingles have no seed; shakes do, pantiles have no joint.
+    expect(rangeNamed(panel, "Arrangement")).toBeUndefined();
+    choose(covering, "shakes");
+    expect(rangeNamed(panel, "Arrangement")).toBeDefined();
+    choose(covering, "tiles");
+    expect(rangeNamed(panel, "Joint width")).toBeUndefined();
+    choose(covering, "slate");
+    type(rangeNamed(panel, "Piece width (0: automatic)")!, "3");
+    type(rangeNamed(panel, "Joint width")!, "0.5");
+    act(() => button(panel, "More")!.click());
+    expect(rangeNamed(panel, "Groove width (%)")).toBeUndefined();
+    expect(selectWith(panel, "pointed")).toBeUndefined();
+    await act(async () => button(panel, "Apply texture")!.click());
+    expect(calls.applied[0]).toMatchObject({ pattern: "roof", roofType: "slate", roofWidth: 3, roofGap: 0.5, spacing: 2.5, depth: 0.5, direction: "outward", keepEdges: false, topFree: 10 });
     choosePattern(panel, "Knurling");
     expect(rangeNamed(panel, "Spacing")?.value).toBe("3.00");
   });

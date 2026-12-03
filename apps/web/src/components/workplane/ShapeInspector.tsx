@@ -193,7 +193,7 @@ import { normalizeHexColor } from "@/lib/coloredImport";
 import { displayShapeName, makeShapeFromAsset, renamedShapeName, shapeAssetDefaultDimensions } from "@/lib/shapeCatalog";
 import { cylinderToEllipsePatch } from "@/lib/cylinderToEllipse";
 import { rememberSurfaceTexture, surfaceTextureStart } from "@/lib/surfaceTextureMemory";
-import { normalizeSurfaceTexture, SURFACE_TEXTURE_AXES, SURFACE_TEXTURE_CAP_EDGES, SURFACE_TEXTURE_CAP_STYLES, SURFACE_TEXTURE_CARBON_WEAVES, SURFACE_TEXTURE_BARK_TYPES, SURFACE_TEXTURE_BRICK_BONDS, SURFACE_TEXTURE_BUMP_GRIDS, SURFACE_TEXTURE_CRACK_STARTS, SURFACE_TEXTURE_TOPO_DEPTH, SURFACE_TEXTURE_TOPO_STYLES, SURFACE_TEXTURE_CRACK_STYLES, SURFACE_TEXTURE_DEFAULTS, SURFACE_TEXTURE_DETAILS, SURFACE_TEXTURE_DIRECTIONS, SURFACE_TEXTURE_IMAGES, SURFACE_TEXTURE_LIMITS, SURFACE_TEXTURE_MASK_MODES, SURFACE_TEXTURE_PROFILES, SURFACE_TEXTURE_PROJECTIONS, SURFACE_TEXTURE_STARTERS, SURFACE_TEXTURE_TILINGS, SURFACE_TEXTURE_SIDING_BOARDS, SURFACE_TEXTURE_TIMBER_BRACINGS, SURFACE_TEXTURE_WOOD_CUTS, SURFACE_TEXTURE_WOOD_TYPES, surfaceTextureImageTile, type SurfaceTextureFace, type SurfaceTextureMaskMode, type SurfaceTexturePattern, type SurfaceTextureRegion, type SurfaceTextureSettings } from "@/lib/surfaceTexture";
+import { normalizeSurfaceTexture, SURFACE_TEXTURE_AXES, SURFACE_TEXTURE_CAP_EDGES, SURFACE_TEXTURE_CAP_STYLES, SURFACE_TEXTURE_CARBON_WEAVES, SURFACE_TEXTURE_BARK_TYPES, SURFACE_TEXTURE_BRICK_BONDS, SURFACE_TEXTURE_BUMP_GRIDS, SURFACE_TEXTURE_CRACK_STARTS, SURFACE_TEXTURE_TOPO_DEPTH, SURFACE_TEXTURE_TOPO_STYLES, SURFACE_TEXTURE_CRACK_STYLES, SURFACE_TEXTURE_DEFAULTS, SURFACE_TEXTURE_DETAILS, SURFACE_TEXTURE_DIRECTIONS, SURFACE_TEXTURE_IMAGES, SURFACE_TEXTURE_LIMITS, SURFACE_TEXTURE_MASK_MODES, SURFACE_TEXTURE_PROFILES, SURFACE_TEXTURE_PROJECTIONS, SURFACE_TEXTURE_STARTERS, SURFACE_TEXTURE_TILINGS, SURFACE_TEXTURE_SIDING_BOARDS, SURFACE_TEXTURE_ROOF_TYPES, SURFACE_TEXTURE_TIMBER_BRACINGS, SURFACE_TEXTURE_WOOD_CUTS, SURFACE_TEXTURE_WOOD_TYPES, surfaceTextureImageTile, type SurfaceTextureFace, type SurfaceTextureMaskMode, type SurfaceTexturePattern, type SurfaceTextureRegion, type SurfaceTextureSettings } from "@/lib/surfaceTexture";
 import { SURFACE_TEXTURE_OWN_IMAGE_SIZE, surfaceTextureOwnImage } from "@/lib/surfaceTextureImages";
 import { ownImageOutline, SURFACE_IMAGE_OUTLINE_RASTER } from "@/lib/surfaceImageOutline";
 import { BARK_STARTS, WOOD_RINGS } from "@/lib/surfaceTextureWood";
@@ -8415,6 +8415,7 @@ const SURFACE_SPACING_LABEL: Partial<Record<SurfaceTexturePattern, MessageKey>> 
   siding: "inspector.surfaceSpacingSiding",
   timber: "inspector.surfaceSpacingTimber",
   stones: "inspector.surfaceSpacingStones",
+  roof: "inspector.surfaceSpacingRoof",
   squares: "inspector.surfaceSpacingSquares",
   triangles: "inspector.surfaceSpacingTriangles",
   knit: "inspector.surfaceSpacingKnit",
@@ -8855,6 +8856,8 @@ export function SurfaceTextureCard({
   const timber = settings.pattern === "timber";
   // A natural stone wall: how different and how round its stones are, the joint in mm, and its arrangement.
   const stones = settings.pattern === "stones";
+  // A roof: its covering, a piece's width and the joint in mm, the seed for shakes and slates.
+  const roof = settings.pattern === "roof";
   // Bark and wood: a tree and a wood of their own, and the annual rings on a log's ends.
   const bark = settings.pattern === "bark";
   const wood = settings.pattern === "wood";
@@ -9089,6 +9092,17 @@ export function SurfaceTextureCard({
                       onChange={(value) => set({ sidingBoards: value as SurfaceTextureSettings["sidingBoards"] })}
                     />
                   ) : null}
+                  {roof ? (
+                    <SelectProperty
+                      type="select"
+                      label={t("inspector.surfaceRoofType")}
+                      value={settings.roofType}
+                      options={options(SURFACE_TEXTURE_ROOF_TYPES, (value) => t(SURFACE_TEXTURE_LABELS.roofType[value]))}
+                      hint={t(SURFACE_TEXTURE_LABELS.roofTypeHint[settings.roofType])}
+                      disabled={disabled || busy}
+                      onChange={(value) => set({ roofType: value as SurfaceTextureSettings["roofType"] })}
+                    />
+                  ) : null}
                   {timber ? (
                     <SelectProperty
                       type="select"
@@ -9206,6 +9220,14 @@ export function SurfaceTextureCard({
                       {percent("surfaceTimberGrain", t("inspector.surfaceTimberGrain"), settings.timberGrain, (timberGrain) => set({ timberGrain }))}
                       <p className="cylinder-wrap-hint">{t("inspector.surfaceTimberGrainHint")}</p>
                       <p className="cylinder-wrap-hint">{t("inspector.surfaceTimberHint")}</p>
+                    </>
+                  ) : null}
+                  {roof ? (
+                    <>
+                      {range("surfaceRoofWidth", t("inspector.surfaceRoofWidth"), settings.roofWidth, [SURFACE_TEXTURE_LIMITS.roofWidth[0], 30], 0.1, (roofWidth) => set({ roofWidth }))}
+                      {settings.roofType === "tiles" || settings.roofType === "metal" ? null : range("surfaceRoofGap", t("inspector.surfaceRoofGap"), settings.roofGap, [SURFACE_TEXTURE_LIMITS.roofGap[0], 2], 0.05, (roofGap) => set({ roofGap }))}
+                      {settings.roofType === "shakes" || settings.roofType === "slate" ? range("surfaceSeed", t("inspector.surfaceSeed"), settings.seed, [1, 999], 1, (seed) => set({ seed })) : null}
+                      <p className="cylinder-wrap-hint">{t("inspector.surfaceRoofHint")}</p>
                     </>
                   ) : null}
                   {stones ? (
@@ -9455,7 +9477,7 @@ export function SurfaceTextureCard({
                         </>
                       ) : null}
                     </>
-                  ) : tiles || siding || timber || stones ? null : (
+                  ) : tiles || siding || timber || stones || roof ? null : (
                     range(
                       "surfaceCoverage",
                       t(SURFACE_COVERAGE_LABEL[settings.pattern] ?? "inspector.surfaceCoverage"),
@@ -9467,7 +9489,7 @@ export function SurfaceTextureCard({
                   )}
                   {placedHere ? null : (
                     <>
-                      {settings.pattern === "bumps" || grain || image || bark || wood || siding || timber || stones ? null : (
+                      {settings.pattern === "bumps" || grain || image || bark || wood || siding || timber || stones || roof ? null : (
                         <SelectProperty
                           type="select"
                           label={t("inspector.surfaceProfile")}
