@@ -6348,7 +6348,7 @@ export const MESSAGES_SL: Partial<Record<MessageKey, string>> = {
   "prop.threadChamferTop": "Posnetje, zgornji konec",
   "prop.threadChamferBottom": "Posnetje, spodnji konec",
   "thread.clearanceHint": "Dodaten prostor čez ves premer. Natisnjen navoj potrebuje več, kot bi mislil: razmak med bočnicama je le približno polovica tega. Okoli 0,3 je tesno, 0,4 običajno, 0,5 ohlapno. Najprej natisni preizkusni par.",
-  "thread.boltClearanceHint": "Vijak naredi za toliko tanjši, za kovinsko matico, ki sama nima zračnosti (0,3 do 0,4, toliko kot bi je imela natisnjena matica). Pri natisnjeni matici pusti 0 in daj prostor matici.",
+  "thread.boltClearanceHint": "Samo za vijak, ki gre v matico ali navoj, ki ga nisi naredil tukaj, na primer kovinsko matico: vijak je za toliko tanjši (0,3 do 0,4 mm), da ostane zračnost. Če tukaj natisneš vijak in njegovo matico, pusti 0 in daj zračnost matici, v njenem polju za zračnost.",
   "status.exportFileFailed": "V {name} ni bilo mogoče pisati. Morda je odprta v drugem programu; naslednji izvoz {format} spet vpraša za datoteko.",
   "status.stlSavedToFile": "{format} shranjen v {name}. Poznejši izvozi {format} tega načrta prepišejo to datoteko, razen če v oknu za izvoz uporabiš Shrani kot.",
   "export.stlLinkedFile": "Shrani v {name}",

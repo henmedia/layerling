@@ -2594,7 +2594,7 @@ export const MESSAGES_PT_BR: Partial<Record<MessageKey, string>> = {
   "thread.startsLeadHint": "Cada filete avança {lead} mm por volta ({starts} × {pitch} mm).",
   "thread.axialClearanceHint": "Folga extra ao longo do eixo da rosca, em mm, além da folga normal. Cada dente da porca fica mais fino nessa medida, sem alterar o diâmetro. Para a rosca girar livremente sem folga lateral excessiva, mantenha a folga normal em torno de 0,2 a 0,3 mm e use 0,2 mm aqui. Com 0, a folga vem só da folga normal, que abre os flancos só cerca de metade disso.",
   "thread.clearanceHint": "O espaço extra em todo o diâmetro. Uma rosca impressa precisa de mais do que se imagina: o vão entre os flancos é só cerca de metade disso. Em torno de 0,3 é justo, 0,4 o normal, 0,5 folgado. Imprima um par de teste antes.",
-  "thread.boltClearanceHint": "Deixa o parafuso mais fino nessa medida, para uma porca de metal que não tem folga própria (0,3 a 0,4, a mesma folga que uma porca impressa teria). Com uma porca impressa deixe em 0 e dê a folga à porca.",
+  "thread.boltClearanceHint": "Só para um parafuso que entra em uma porca ou rosca que você não fez aqui, por exemplo uma porca de metal: o parafuso fica mais fino por este valor (0,3 a 0,4 mm) para deixar folga. Se você imprime aqui o parafuso e a porca, deixe em 0 e dê a folga à porca, no campo de folga dela.",
 
   "split.title": "Dividir",
   "split.subtitle": "Posicione o plano e depois crie dois sólidos",

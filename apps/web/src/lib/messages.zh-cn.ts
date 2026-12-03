@@ -4018,7 +4018,7 @@ export const MESSAGES_ZH_CN: Partial<Record<MessageKey, string>> = {
   "prop.threadChamferBottom": "倒角，底端",
   "thread.axialClearanceHint": "沿螺纹方向的额外活动量（mm），在间隙之上叠加：螺母的每个牙会变薄这么多，而直径保持不变。若想让螺纹转动顺畅又不左右晃动：把间隙保持在 0.2 到 0.3 左右，并在此处设为 0.2。设为 0 时，活动量仅来自间隙，而间隙对牙面的张开只有大约一半的效果。",
   "thread.clearanceHint": "整个直径上的额外余量。打印螺纹需要的余量比想象中更多：牙面之间的间隙大约只有它的一半。0.3 左右偏紧，0.4 常见，0.5 偏松。建议先打印一对测试。",
-  "thread.boltClearanceHint": "让螺栓变细这么多，用于本身没有活动量的金属螺母（0.3 到 0.4，与打印螺母原本会有的余量相当）。搭配打印螺母时请保持为 0，把余量留给螺母。",
+  "thread.boltClearanceHint": "仅用于装入不是在此制作的螺母或螺纹(例如金属螺母)的螺栓:螺栓按此值变细(0.3 至 0.4 mm)以留出余隙。如果在此同时打印螺栓和螺母,请保持为 0,把余隙设在螺母自己的间隙栏里。",
   "prop.boltClearance": "用于杆件和螺钉的间隙",
   "prop.axialClearance": "沿轴向（Z）的活动量",
   "prop.headHeight": "头部高度",

@@ -4130,7 +4130,7 @@ export const MESSAGES_CS: Record<MessageKey, string> = {
   "prop.threadChamferTop": "Zkosení horního konce",
   "prop.threadChamferBottom": "Zkosení spodního konce",
   "thread.clearanceHint": "Vůle se přidává k celému průměru. Tištěný závit potřebuje větší vůli, než se zdá: mezera mezi boky závitu je přibližně poloviční. Asi 0,3 je těsné uložení, 0,4 běžné a 0,5 volné. Nejdřív vytiskněte zkušební dvojici.",
-  "thread.boltClearanceHint": "Zmenší průměr šroubu pro kovovou matici, která sama nemá přidanou vůli (0,3 až 0,4, stejně jako tištěná matice). S tištěnou maticí ponechte 0 a vůli přidejte matici.",
+  "thread.boltClearanceHint": "Jen pro šroub, který jde do matice nebo závitu, který jste tu nevytvořili, například kovové matice: šroub bude o tuto hodnotu tenčí (0,3 až 0,4 mm), aby zůstala vůle. Pokud tu tisknete šroub i jeho matici, nechte 0 a vůli dejte matici, v jejím vlastním poli vůle.",
   "prop.boltClearance": "Vůle tyčí a šroubů",
   "prop.headHeight": "Výška hlavy",
   "prop.chamfer": "Zkosení",

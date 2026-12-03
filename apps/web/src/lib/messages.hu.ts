@@ -3234,7 +3234,7 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "prop.threadChamferBottom": "Letörés, alsó vég",
   "thread.axialClearanceHint": "Plusz játék a menet mentén, mm-ben, a hézagon felül: az anya minden foga ennyivel vékonyabb lesz, miközben az átmérő marad. Könnyen forgó, de oldalirányban nem lötyögő menethez a hézag maradjon 0,2–0,3 körül, és itt állíts be 0,2-t. 0-nál a játék csak a hézagból jön, ami a fogoldalakat csak nagyjából feleannyira nyitja.",
   "thread.clearanceHint": "A plusz hely a teljes átmérőn. Egy nyomtatott menetnek több kell, mint gondolnád: a fogoldalak közötti rés csak nagyjából a fele. 0,3 körül szoros, 0,4 a szokásos, 0,5 laza. Előbb nyomtass egy próbapárt.",
-  "thread.boltClearanceHint": "Ennyivel vékonyabbá teszi a csavart egy fém anyához, amelynek nincs saját játéka (0,3–0,4, amennyi egy nyomtatott anyának lenne). Nyomtatott anyánál hagyd 0-n, és az anyának adj helyet.",
+  "thread.boltClearanceHint": "Csak olyan csavarhoz, amely olyan anyába vagy menetbe kerül, amelyet nem itt készítettél, például fémanyába: a csavar ennyivel vékonyabb lesz (0,3–0,4 mm), hogy maradjon hézag. Ha a csavart és az anyáját itt nyomtatod, hagyd 0-n, és az anyának add a hézagot, a saját hézag mezőjében.",
   "vase.profileBottle": "Palack",
   "vase.profileBellied": "Hasas",
   "vase.profileBowl": "Tál nyakkal",

@@ -4050,7 +4050,7 @@ export const MESSAGES_NB: Partial<Record<MessageKey, string>> = {
   "prop.threadChamferBottom": "Fas, nedre ende",
   "thread.axialClearanceHint": "Ekstra spillrom langs gjengen, i mm, i tillegg til klaringen: hver gjengetann i mutteren blir så mye tynnere mens diameteren forblir den samme. For en gjenge som går lett rundt uten å rakle sideveis: hold klaringen rundt 0,2 til 0,3 og sett 0,2 her. Ved 0 kommer spillrommet bare fra klaringen, noe som åpner flankene omtrent halvparten så mye.",
   "thread.clearanceHint": "Det ekstra rommet over hele diameteren. En utskrevet gjenge trenger mer enn man skulle tro: spalten mellom flankene er bare omtrent halvparten av dette. Rundt 0,3 er stramt, 0,4 vanlig og 0,5 løst. Skriv ut et prøvepar først.",
-  "thread.boltClearanceHint": "Gjør bolten så mye tynnere, for en metallmutter som ikke har noe eget spillrom (0,3 til 0,4, like mye som en utskrevet mutter ville hatt). Med en utskrevet mutter lar du verdien stå på 0 og gir mutteren klaringen.",
+  "thread.boltClearanceHint": "Bare for en bolt som skal i en mutter eller gjenge du ikke har laget her, for eksempel en metallmutter: bolten blir så mye tynnere (0,3 til 0,4 mm) for å gi plass. Skriver du ut bolt og mutter her, la det stå på 0 og gi mutteren spillet, i dens eget spillefelt.",
   "prop.boltClearance": "Klaring for stenger og skruer",
   "prop.axialClearance": "Spillrom langs aksen (Z)",
   "prop.headHeight": "Hodehøyde",

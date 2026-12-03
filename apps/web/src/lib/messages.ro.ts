@@ -4050,7 +4050,7 @@ export const MESSAGES_RO: Partial<Record<MessageKey, string>> = {
   "prop.threadChamferBottom": "Teșitură, capătul de jos",
   "thread.axialClearanceHint": "Joc suplimentar de-a lungul filetului, în mm, peste jocul obișnuit: fiecare dinte al piuliței devine cu atât mai subțire, în timp ce diametrul rămâne. Pentru un filet care se rotește liber, dar nu zornăie lateral: păstrează jocul în jur de 0,2 până la 0,3 și setează aici 0,2. La 0, jocul provine doar din joc obișnuit, care deschide flancurile doar cam pe jumătate.",
   "thread.clearanceHint": "Spațiul suplimentar pe tot diametrul. Un filet printat are nevoie de mai mult decât ai crede: golul dintre flancuri este doar cam jumătate din el. Aproximativ 0,3 este strâns, 0,4 obișnuit, 0,5 larg. Printează mai întâi o pereche de test.",
-  "thread.boltClearanceHint": "Face șurubul mai subțire cu această valoare, pentru o piulița metalică care nu are joc propriu (0,3 până la 0,4, cât ar avea o piuliță printată). Cu o piuliță printată lasă 0 și dă piuliței spațiul.",
+  "thread.boltClearanceHint": "Doar pentru un șurub care intră într-o piuliță sau un filet pe care nu l-ai făcut aici, de exemplu o piuliță metalică: șurubul devine cu atât mai subțire (0,3 până la 0,4 mm) ca să rămână joc. Dacă printezi aici șurubul și piulița, lasă 0 și dă jocul piuliței, în câmpul ei de joc.",
   "prop.boltClearance": "Joc pentru tije și șuruburi",
   "prop.axialClearance": "Joc pe axă (Z)",
   "prop.headHeight": "Înălțimea capului",
