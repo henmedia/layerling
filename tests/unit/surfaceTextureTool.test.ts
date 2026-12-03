@@ -241,3 +241,62 @@ describe("the surface texture card with several texture groups", () => {
     expect(looks).toEqual([true]);
   });
 });
+
+// The edges and the frame round the pattern together and in sight (Discussion #2281), with a frame width of their own.
+describe("the edges and the frame in the surface texture card", () => {
+  let container: HTMLDivElement | null = null;
+  let root: Root | null = null;
+  afterEach(() => {
+    act(() => root?.unmount());
+    container?.remove();
+    container = null;
+    root = null;
+  });
+
+  const box: WorkplaneShape = canonicalizeShape({
+    id: "b1", name: "Box", kind: "box", color: "#3fa7d6", x: 0, z: 0, elevation: 0, size: 60, width: 60, depth: 40, height: 40, rotation: 0,
+  });
+  const mount = (onApply: (settings: unknown) => void) => {
+    container = document.createElement("div");
+    document.body.appendChild(container);
+    root = createRoot(container);
+    act(() => root!.render(createElement(SurfaceTextureCard, { shape: box, workspace: DEFAULT_WORKPLANE_WORKSPACE, disabled: false, onApply, open: true, onOpenChange: () => {}, onRegionDraw: () => {} })));
+  };
+  const row = (property: string) => container!.querySelector<HTMLLabelElement>(`.range-property[data-property="${property}"]`);
+  const moreOpen = () => container!.querySelector(".name-tag-more")?.getAttribute("aria-expanded") === "true";
+
+  it("shows the edge, the frame width and the fade without opening More", () => {
+    mount(() => {});
+    expect(moreOpen()).toBe(false);
+    const text = container!.textContent ?? "";
+    expect(text).toContain("Edges and frame");
+    expect(text).toContain("Keep sharp edges smooth");
+    expect(text).toContain("Edge at top and bottom");
+    expect(row("surfaceMargin")?.textContent).toContain("Frame width");
+    expect(row("surfaceFade")?.textContent).toContain("Fade in over");
+    // Grouped in this order, before the region drawn on a face.
+    const order = ["Edges and frame", "Frame width", "Fade in over", "Draw region"].map((label) => text.indexOf(label));
+    expect(order.every((at) => at >= 0)).toBe(true);
+    expect([...order].sort((a, b) => a - b)).toEqual(order);
+  });
+
+  it("hands the frame width to the texture as its margin", () => {
+    const applied: unknown[] = [];
+    mount((settings) => applied.push(settings));
+    const input = row("surfaceMargin")!.querySelector<HTMLInputElement>("input[type=number], input[inputmode]")!;
+    act(() => {
+      const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!;
+      setter.call(input, "6");
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+    act(() => {
+      input.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+      input.dispatchEvent(new FocusEvent("blur", { bubbles: true }));
+      input.dispatchEvent(new FocusEvent("focusout", { bubbles: true }));
+    });
+    const apply = Array.from(container!.querySelectorAll<HTMLButtonElement>(".surface-texture-actions button")).find((button) => button.textContent?.includes("Apply texture"))!;
+    act(() => apply.click());
+    expect(applied).toHaveLength(1);
+    expect(applied[0]).toMatchObject({ margin: 6 });
+  });
+});
