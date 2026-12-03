@@ -6,6 +6,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+## 1.191.0
+
 ### Lid
 
 - **Make lid: a snap-in hinge (Discussion #1969, tmorgan003; PR #2362, @marcus040473):** With the hinge **Outside**, **Snap-in hinge** prints the pin on the box's knuckles, from the first to the last, and the lid's knuckles become open clips, a slot towards the back 0.3 mm narrower than the pin with a 45 degree lead-in. Held upright, the lid is pressed onto the pin from above until it clicks; closed, it cannot lift off. No pin is printed apart. A flush hinge or a pivot lid with it gives a clear error.
