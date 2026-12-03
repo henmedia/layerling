@@ -100,6 +100,12 @@ layerling 从浏览器中安装：安装后它有自己的图标和窗口，没�
 
 更多：[移动视图](chapter:view-and-workplane#moving-around)
 
+### 点击视图立方体的顶面，整个设计都转了一圈，为什么？
+
+顶面总是把视图转到打印板正面朝下的方向。如果你之前是从后面或侧面看的，设计就会为此转过来。要让视图保持当前的旋转，请打开设置，在{{ui:workspace.appearance}}下开启{{ui:workspace.viewCubeKeepsTurn}}：之后顶面和底面以及 [[5]] 和 [[6]] 键会正对下方或上方，并保留旋转，取整到最近的四分之一圈。
+
+更多： [外观：视图](chapter:view-and-workplane#appearance-the-view)
+
 ## AI
 
 ### 设置 AI 最简单的方法是什么？
@@ -240,6 +246,12 @@ SVG 导入后是一个高 4 mm 的草图实体，它的点可以在草图模式�
 
 ## 圆角与倒角
 
+### 如何把盒子或平板的角做成圆角？
+
+做新零件时，从{{ui:library.section.basic}}中选{{ui:shape.roundedBox}}，而不是{{ui:shape.box}}。在它的属性里用{{ui:prop.cornerFillet}}，或拖动模型上的圆点，设定四个竖直角的半径；改变尺寸时它们仍保持圆形。{{ui:prop.topBottomFillet}}还会把顶部和底部的边做成圆角；做平板时保持为 0。对于已有的实体，选中它，点击{{ui:editor.tool.fillet}}，再点{{ui:edge.verticalEdges}}，设定大小后点击{{ui:edge.apply}}。
+
+更多：[为边做倒角与圆角](chapter:edges-and-hollowing#chamfering-and-filleting-edges)
+
 ### 为什么圆角加不上去？
 
 多半是对那个位置来说圆角太大了：它会延伸到相邻的面上，或者边的弯曲比圆角半径还急。通常少一两毫米就够了；在尖角处，圆角需要的空间比半径看上去的要多。如果这些边无法一起倒圆角，请一次少选几条；碍事的那条边会画成红色。{{ui:edge.findLargest}} 会替你找出合适的尺寸。
@@ -267,6 +279,12 @@ STL、OBJ 和 3MF 只带来三角形，而边缘工具只能处理最多 4,000 �
 调整分组大小时，里面的所有内容都会被拉伸，就像画在橡皮上一样。在分组设置的 {{ui:inspector.groupResize}} 下选择 {{ui:inspector.groupResizeKeepParts}}：横跨整个分组的部件会被拉伸，孔和小零件则保持原来的大小，以及它们到较近一侧的距离。
 
 更多：[调整分组大小：保持孔和小零件](chapter:solids-and-holes#resizing-a-group-keeping-holes-and-small-parts)
+
+### 为什么拉一侧时圆柱仍然是圆的？
+
+圆柱只有一个直径，所以每个手柄都会同时改变两侧，无论 {{ui:inspector.keepProportions}} 是否开启。要得到椭圆，选中圆柱，在它的属性中点击 {{ui:inspector.makeEllipse}}：它会变成 {{ui:shape.ellipse}}，仍是同一个实体，之后可以分别设置长度和宽度。带倒角、圆角或壁厚的圆柱，以及旋转过或已分组的圆柱，不能这样转换；这些情况请一开始就使用 {{ui:shape.ellipse}}。
+
+更多：[形状的设置](chapter:shapes#the-shape-s-settings)
 
 ### 为什么分组失败？为什么结果有缝隙？
 
@@ -316,6 +334,12 @@ STL、OBJ 和 3MF 只带来三角形，而边缘工具只能处理最多 4,000 �
 
 更多：[等间距 (Equal gaps)](chapter:select-and-arrange#equal-gaps)
 
+### 如何让掏空物体的底部比侧壁更厚？
+
+{{ui:editor.tool.hollow}} 会让侧壁和底部厚度相同。先把物体掏空，然后选中它，在 {{ui:editor.section.mirrorPattern}} 组中打开 {{ui:faceTool.title}}，点击底部内侧，选择 {{ui:faceTool.direction.out}}，将 {{ui:faceTool.inset}} 保持为 0，并把 {{ui:faceTool.depth}} 设为额外增加的厚度，例如在 2 mm 的侧壁下做 4 mm 厚的底部，就设为 2 mm。然后点击 {{ui:faceTool.apply}}。外形尺寸保持不变。
+
+更多：[将面推出或推入 (Pushing a face out or in)](chapter:select-and-arrange#pushing-a-face-out-or-in)
+
 ## 打印与导出
 
 ### STL、3MF、OBJ 还是 STEP：该选哪个？
@@ -326,7 +350,7 @@ STL、OBJ 和 3MF 只带来三角形，而边缘工具只能处理最多 4,000 �
 
 ### 怎样把我的颜色带进切片软件？
 
-导出 3MF。每个实体都保留自己的颜色，涂了多种颜色的实体，其面上带有上色信息。Bambu Studio 和 OrcaSlicer 在打开时会询问这些颜色如何对应到你的耗材。如果文件中有不止一种颜色，每个面还会用其颜色对应的耗材涂色，这样 OrcaSlicer 以及基于它的切片软件也能带上颜色。导出窗口在 {{ui:export.colors.title}} 下列出各颜色，编号顺序就是切片软件把它们设为耗材 1、2、3 … 的顺序：如果打印出来颜色对调了，请检查每个编号对应的耗材。两种几乎一样的颜色仍会成为两种耗材；{{ui:export.colors.merge}} 会把它们合并为一种。
+导出 3MF。每个实体都保留自己的颜色，涂了多种颜色的实体，其面上带有上色信息。Bambu Studio 和 OrcaSlicer 在打开时会询问这些颜色如何对应到你的耗材。每个实体都以其颜色对应的耗材导入，你可以在切片软件中更改；有多种颜色的实体还会用对应的耗材为其面涂色，这样 OrcaSlicer 以及基于它的切片软件也能带上这些颜色。导出窗口在 {{ui:export.colors.title}} 下列出各颜色，编号顺序就是切片软件把它们设为耗材 1、2、3 … 的顺序：如果打印出来颜色对调了，请检查每个编号对应的耗材。两种几乎一样的颜色仍会成为两种耗材；{{ui:export.colors.merge}} 会把它们合并为一种。
 任意另外两种颜色可在 {{ui:export.colors.combine}} 下合并：选择要去掉的颜色和它变成的颜色。这样也能去掉一种几乎处处都被涂盖、最后一点残留却仍成为单独耗材的颜色。
 
 如果您的切片软件（例如 Creality Print）没有读取各个独立实体的颜色，请选中所有零件，点击{{ui:editor.tool.group}}，打开{{ui:inspector.multicolor}}（[[Shift+M]]），然后重新导出 3MF。

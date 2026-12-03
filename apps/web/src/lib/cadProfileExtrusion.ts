@@ -1259,6 +1259,12 @@ export function cadProfileForShapeKind(shape: WorkplaneShape, designedRound = fa
       const own = anyEnd ? undefined : normalizeCornerFillets(shape.cornerFillets, Math.min(width, depth) / 2);
       // Quality 1 is drawn as a flat chamfer (#239); the exact round would contradict what the view shows.
       if (normalizeRoundedBoxQuality(shape.roundedBoxQuality) === 1 && (corner > 1e-4 || anyEnd || own?.some((value) => value > 1e-4))) return null;
+      // An end rounded further than half the narrower side is drawn as part of an ellipse (createRoundedBoxGeometry
+      // sets it in no further than that). The kernel's round is a circle: there it either fails or comes back valid
+      // but turned inside out at the end (10 × 10 × 30 with 6 mm: the middle of the top lies outside the body), and
+      // the volume check does not see it. Such a box stays the mesh the view shows.
+      const maxCircularEnd = Math.min(width, depth) / 2;
+      if (top > maxCircularEnd + 1e-6 || bottom > maxCircularEnd + 1e-6) return null;
       const loops = [roundedRectLoop(width, depth, corner, own)];
       // Top and bottom on their own: the top radius is `capFillet` (0 when flat) and the bottom one `capFilletBottom`.
       if (shape.bottomFillet !== undefined && shape.bottomFillet !== null) return { loops, ...(anyEnd ? { capFillet: top, capFilletBottom: bottom } : {}) };

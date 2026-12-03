@@ -100,6 +100,12 @@ En Chrome o Edge, abre los ajustes, haz clic dentro de {{ui:workspace.controls}}
 
 Más información: [Moverse por la escena](chapter:view-and-workplane#moving-around)
 
+### Al hacer clic en Superior en el cubo de vista, todo mi diseño gira. ¿Por qué?
+
+Superior siempre gira la vista para que el frente de la placa quede abajo. Si antes mirabas desde atrás o desde un lado, el diseño da la vuelta para llegar ahí. Para que la vista se quede girada como está, abre los ajustes y en {{ui:workspace.appearance}} activa {{ui:workspace.viewCubeKeepsTurn}}: Superior e Inferior, y las teclas [[5]] y [[6]], miran entonces recto hacia abajo o hacia arriba y mantienen el giro, redondeado al cuarto de vuelta más cercano.
+
+Más información: [Aspecto: la vista](chapter:view-and-workplane#appearance-the-view)
+
 ## IA
 
 ### ¿Cuál es la forma más fácil de configurar una IA?
@@ -240,6 +246,12 @@ Más información: [Importar](chapter:files-and-saving#importar)
 
 ## Redondeos y chaflanes
 
+### ¿Cómo redondeo las esquinas de una caja o una placa?
+
+Para una pieza nueva, toma {{ui:shape.roundedBox}} de {{ui:library.section.basic}} en lugar de {{ui:shape.box}}. {{ui:prop.cornerFillet}} en sus propiedades, o el punto sobre el modelo, fija el radio de las cuatro esquinas verticales, y siguen redondas cuando cambias el tamaño. {{ui:prop.topBottomFillet}} redondea también las aristas de arriba y de abajo; déjalo en 0 para una placa plana. En un cuerpo que ya existe, selecciónalo, haz clic en {{ui:editor.tool.fillet}}, luego en {{ui:edge.verticalEdges}}, ajusta el tamaño y haz clic en {{ui:edge.apply}}.
+
+Más información: [Achaflanar y redondear aristas](chapter:edges-and-hollowing#achaflanar-y-redondear-aristas)
+
 ### ¿Por qué no se puede aplicar un redondeo?
 
 Casi siempre es demasiado grande para ese sitio: invadiría las caras vecinas, o la arista se curva más de lo que permite el radio. A menudo basta con uno o dos milímetros menos, y en los ángulos agudos un redondeo necesita más espacio del que su radio hace pensar. Si las aristas no se pueden redondear juntas, coge menos a la vez; la arista que estorba se dibuja en rojo. {{ui:edge.findLargest}} busca el tamaño por ti.
@@ -267,6 +279,12 @@ Más información: [Hacer exacta una malla importada](chapter:files-and-saving#h
 Un grupo al que se le cambia el tamaño estira todo lo que contiene, como si estuviera dibujado sobre goma. En los ajustes del grupo, elige {{ui:inspector.groupResizeKeepParts}} en {{ui:inspector.groupResize}}: las piezas que atraviesan el grupo de lado a lado se estiran, y los orificios y las piezas pequeñas conservan su tamaño y su distancia al lado más cercano.
 
 Más información: [Cambiar el tamaño de un grupo: mantener orificios y piezas pequeñas](chapter:solids-and-holes#cambiar-el-tamano-de-un-grupo-mantener-orificios-y-piezas-pequenas)
+
+### ¿Por qué mi cilindro sigue redondo cuando tiro de un lado?
+
+Un cilindro tiene un solo diámetro, así que cada tirador cambia los dos lados a la vez, esté {{ui:inspector.keepProportions}} activado o no. Para un óvalo, selecciona el cilindro y haz clic en {{ui:inspector.makeEllipse}} en sus propiedades: se convierte en una {{ui:shape.ellipse}}, el mismo cuerpo, cuyo largo y ancho ajustas luego por separado. Un cilindro con chaflán, redondeo o pared, o uno girado o agrupado, no se puede cambiar así; para esos usa la {{ui:shape.ellipse}} desde el principio.
+
+Más información: [Los ajustes de la forma](chapter:shapes#los-ajustes-de-la-forma)
 
 ### ¿Por qué falla la agrupación, o por qué el resultado tiene huecos?
 
@@ -316,6 +334,12 @@ Selecciona tres piezas o más, pulsa [[L]] ({{ui:editor.tool.align}}) y haz clic
 
 Más información: [Espaciado igual](chapter:select-and-arrange#espaciado-igual)
 
+### ¿Cómo hago que el fondo de un cuerpo vaciado sea más grueso que sus paredes?
+
+{{ui:editor.tool.hollow}} da a las paredes y al fondo el mismo grosor. Primero vacía el cuerpo, luego selecciónalo y abre {{ui:faceTool.title}} en el grupo {{ui:editor.section.mirrorPattern}}, haz clic en el interior del fondo, elige {{ui:faceTool.direction.out}}, deja {{ui:faceTool.inset}} en 0 y pon {{ui:faceTool.depth}} en el grosor adicional, por ejemplo 2 mm para un fondo de 4 mm bajo paredes de 2 mm. Después haz clic en {{ui:faceTool.apply}}. El tamaño exterior se mantiene como estaba.
+
+Más información: [Empujar una cara hacia fuera o hacia dentro](chapter:select-and-arrange#empujar-una-cara-hacia-fuera-o-hacia-dentro)
+
 ## Impresión y exportación
 
 ### STL, 3MF, OBJ o STEP: ¿cuál elijo?
@@ -326,7 +350,7 @@ Más información: [Exportar](chapter:files-and-saving#exportar)
 
 ### ¿Cómo llegan mis colores al laminador?
 
-Exporta en 3MF. Cada cuerpo conserva su color, y un cuerpo pintado de varios colores lleva la pintura en sus caras. Al abrirlo, Bambu Studio y OrcaSlicer preguntan cómo se asignan los colores a tus filamentos. Un archivo con más de un color tiene además cada cara pintada con el filamento de su color, de modo que OrcaSlicer y los laminadores basados en él también toman los colores. La ventana de exportación muestra los colores en {{ui:export.colors.title}}, numerados en el orden en que el laminador los convierte en los filamentos 1, 2, 3 …: si en la impresión salen colores cambiados, mira qué filamento recibió cada número. Dos colores casi iguales siguen siendo dos filamentos; {{ui:export.colors.merge}} los une en uno.
+Exporta en 3MF. Cada cuerpo conserva su color, y un cuerpo pintado de varios colores lleva la pintura en sus caras. Al abrirlo, Bambu Studio y OrcaSlicer preguntan cómo se asignan los colores a tus filamentos. Cada cuerpo llega con el filamento de su color, que puedes cambiar en el laminador; un cuerpo de varios colores tiene además sus caras pintadas con sus filamentos, de modo que OrcaSlicer y los laminadores basados en él también toman esos colores. La ventana de exportación muestra los colores en {{ui:export.colors.title}}, numerados en el orden en que el laminador los convierte en los filamentos 1, 2, 3 …: si en la impresión salen colores cambiados, mira qué filamento recibió cada número. Dos colores casi iguales siguen siendo dos filamentos; {{ui:export.colors.merge}} los une en uno.
 Otros dos cualesquiera se unen en {{ui:export.colors.combine}}: elige el color que desaparece y el color en que se convierte. Así también desaparece un color que pintaste encima casi en todas partes y cuyos últimos restos seguían siendo un filamento propio.
 
 Si tu laminador, por ejemplo Creality Print, no toma los colores de cuerpos separados, selecciona todas las piezas, haz clic en {{ui:editor.tool.group}}, activa {{ui:inspector.multicolor}} ([[Shift+M]]) y vuelve a exportar en 3MF.

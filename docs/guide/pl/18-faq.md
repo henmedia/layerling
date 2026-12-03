@@ -100,6 +100,12 @@ W Chrome lub Edge otwórz ustawienia, w sekcji {{ui:workspace.controls}} kliknij
 
 Więcej: [Poruszanie się](chapter:view-and-workplane#moving-around)
 
+### Kliknięcie Góra na kostce widoku obraca cały mój projekt. Dlaczego?
+
+Góra zawsze obraca widok tak, żeby przód płyty był na dole. Jeśli wcześniej patrzyłeś z tyłu albo z boku, projekt obraca się, żeby tam dojść. Aby widok został obrócony tak, jak stoi, otwórz ustawienia i w sekcji {{ui:workspace.appearance}} włącz {{ui:workspace.viewCubeKeepsTurn}}: Góra i Dół oraz klawisze [[5]] i [[6]] patrzą wtedy prosto w dół lub w górę i zachowują obrót, zaokrąglony do najbliższej ćwiartki obrotu.
+
+Więcej: [Wygląd: widok](chapter:view-and-workplane#appearance-the-view)
+
 ## AI
 
 ### Jak najprościej skonfigurować AI?
@@ -240,6 +246,12 @@ Więcej: [Import](chapter:files-and-saving#import)
 
 ## Zaokrąglenia i fazki
 
+### Jak zaokrąglić narożniki pudełka albo płytki?
+
+Do nowej części weź {{ui:shape.roundedBox}} z {{ui:library.section.basic}} zamiast {{ui:shape.box}}. {{ui:prop.cornerFillet}} we właściwościach albo punkt na modelu ustawia promień czterech pionowych narożników, a te zostają okrągłe, gdy zmieniasz rozmiar. {{ui:prop.topBottomFillet}} zaokrągla też krawędzie u góry i u dołu; dla płaskiej płytki zostaw 0. W bryle, która już istnieje: zaznacz ją, kliknij {{ui:editor.tool.fillet}}, potem {{ui:edge.verticalEdges}}, ustaw rozmiar i kliknij {{ui:edge.apply}}.
+
+Więcej: [Fazowanie i zaokrąglanie krawędzi](chapter:edges-and-hollowing#fazowanie-i-zaokraglanie-krawedzi)
+
 ### Dlaczego nie można zastosować zaokrąglenia?
 
 Najczęściej jest za duże dla tego miejsca: weszłoby w sąsiednie powierzchnie albo krawędź zakręca ciaśniej niż promień. Często wystarcza o jeden lub dwa milimetry mniej, a przy ostrych kątach zaokrąglenie potrzebuje więcej miejsca, niż sugeruje jego promień. Jeśli krawędzi nie da się zaokrąglić razem, bierz ich mniej naraz; krawędź, która przeszkadza, jest rysowana na czerwono. {{ui:edge.findLargest}} szuka rozmiaru za Ciebie.
@@ -267,6 +279,12 @@ Więcej: [Zamiana zaimportowanej siatki na dokładną bryłę](chapter:files-and
 Grupa, której zmieniasz rozmiar, rozciąga wszystko, co w niej jest, jakby było narysowane na gumie. W ustawieniach grupy, w polu {{ui:inspector.groupResize}}, wybierz {{ui:inspector.groupResizeKeepParts}}: części sięgające przez całą grupę się rozciągają, a otwory i małe części zachowują rozmiar i odległość od bliższego boku.
 
 Więcej: [Zmiana rozmiaru grupy: otwory i małe części zostają](chapter:solids-and-holes#zmiana-rozmiaru-grupy-otwory-i-male-czesci-zostaja)
+
+### Dlaczego mój walec zostaje okrągły, gdy ciągnę za jeden bok?
+
+Walec ma jedną średnicę, więc każdy uchwyt zmienia oba boki naraz, niezależnie od tego, czy {{ui:inspector.keepProportions}} jest włączone. Aby uzyskać owal, zaznacz walec i kliknij {{ui:inspector.makeEllipse}} w jego właściwościach: staje się {{ui:shape.ellipse}}, tą samą bryłą, której długość i szerokość ustawiasz potem osobno. Walca z fazą, zaokrągleniem lub ścianką ani obróconego czy zgrupowanego nie da się tak zmienić; w takim przypadku od razu użyj {{ui:shape.ellipse}}.
+
+Więcej: [Ustawienia kształtu](chapter:shapes#ustawienia-ksztaltu)
 
 ### Dlaczego grupowanie się nie udaje albo dlaczego wynik ma luki?
 
@@ -316,6 +334,12 @@ Zaznacz co najmniej trzy części, naciśnij [[L]] ({{ui:editor.tool.align}}) i 
 
 Więcej: [Równe odstępy](chapter:select-and-arrange#rowne-odstepy)
 
+### Jak zrobić dno wydrążonej bryły grubsze niż jej ściany?
+
+{{ui:editor.tool.hollow}} nadaje ścianom i dnu tę samą grubość. Najpierw wydrąż bryłę, potem zaznacz ją i otwórz {{ui:faceTool.title}} w grupie {{ui:editor.section.mirrorPattern}}, kliknij wnętrze dna, wybierz {{ui:faceTool.direction.out}}, zostaw {{ui:faceTool.inset}} na 0 i ustaw {{ui:faceTool.depth}} na dodatkową grubość, na przykład 2 mm dla dna o grubości 4 mm pod ściankami o grubości 2 mm. Potem kliknij {{ui:faceTool.apply}}. Wymiary zewnętrzne pozostają bez zmian.
+
+Więcej: [Wypychanie ściany na zewnątrz lub do środka](chapter:select-and-arrange#wypychanie-sciany-na-zewnatrz-lub-do-srodka)
+
 ## Druk i eksport
 
 ### STL, 3MF, OBJ czy STEP: co wybrać?
@@ -326,7 +350,7 @@ Więcej: [Eksport](chapter:files-and-saving#eksport)
 
 ### Jak przenieść moje kolory do slicera?
 
-Wyeksportuj 3MF. Każda bryła zachowuje swój kolor, a bryła pomalowana w kilku kolorach ma te kolory na swoich powierzchniach. Bambu Studio i OrcaSlicer pytają przy otwieraniu, jak przypisać kolory do Twoich filamentów. W pliku z więcej niż jednym kolorem każda ściana jest też pomalowana filamentem swojego koloru, dzięki czemu kolory przejmują także OrcaSlicer i slicery na nim oparte. Okno eksportu pokazuje kolory w sekcji {{ui:export.colors.title}}, ponumerowane w kolejności, w jakiej slicer zrobi z nich filamenty 1, 2, 3 …: jeśli na wydruku kolory wyjdą zamienione, sprawdź, jaki filament dostał każdy numer. Dwa prawie takie same kolory to nadal dwa filamenty; {{ui:export.colors.merge}} łączy je w jeden.
+Wyeksportuj 3MF. Każda bryła zachowuje swój kolor, a bryła pomalowana w kilku kolorach ma te kolory na swoich powierzchniach. Bambu Studio i OrcaSlicer pytają przy otwieraniu, jak przypisać kolory do Twoich filamentów. Każda bryła trafia do slicera z filamentem swojego koloru, który możesz tam zmienić; bryła w kilku kolorach ma też ściany pomalowane ich filamentami, dzięki czemu te kolory przejmują także OrcaSlicer i slicery na nim oparte. Okno eksportu pokazuje kolory w sekcji {{ui:export.colors.title}}, ponumerowane w kolejności, w jakiej slicer zrobi z nich filamenty 1, 2, 3 …: jeśli na wydruku kolory wyjdą zamienione, sprawdź, jaki filament dostał każdy numer. Dwa prawie takie same kolory to nadal dwa filamenty; {{ui:export.colors.merge}} łączy je w jeden.
 Dowolne dwa inne połączysz w {{ui:export.colors.combine}}: wybierz kolor, który znika, i ten, którym się stanie. Tak znika też kolor zamalowany prawie wszędzie, którego ostatnie okruchy i tak stawały się osobnym filamentem.
 
 Jeśli twój slicer, na przykład Creality Print, nie przejmuje kolorów osobnych brył, zaznacz wszystkie części, kliknij {{ui:editor.tool.group}}, włącz {{ui:inspector.multicolor}} ([[Shift+M]]) i wyeksportuj ponownie do 3MF.

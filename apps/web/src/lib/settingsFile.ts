@@ -1,5 +1,6 @@
 import { normalizeAppThemePreference, type AppThemePreference } from "@/lib/appTheme";
 import { CUSTOM_SHORTCUTS_STORAGE_KEY, normalizeCustomShortcuts, type CustomShortcuts } from "@/lib/customShortcuts";
+import { FAVORITE_TOOLS_STORAGE_KEY, normalizeFavoriteTools, type FavoriteTools } from "@/lib/favoriteTools";
 import { normalizePrinterPlay, PRINTER_PLAYS_STORAGE_KEY } from "@/lib/printerPlay";
 import { normalizeRibbonHidden, RIBBON_HIDDEN_STORAGE_KEY } from "@/lib/ribbonHidden";
 import { normalizeRibbonOrder, RIBBON_ORDER_STORAGE_KEY } from "@/lib/ribbonOrder";
@@ -45,6 +46,8 @@ export type BrowserSettings = {
   ribbonToolOrder?: Record<string, string[]>;
   /** How each group folds (Discussion #1551); read only from a file that has it. */
   ribbonFold?: Record<string, string>;
+  /** The favourites and their bar (Discussion #2327); read only from a file that has them. */
+  favoriteTools?: FavoriteTools;
   /** Whether the view bar is shown and whether the measuring tools have a bar of their own (#2073). */
   viewBars?: { viewBar: boolean; measureBar: boolean };
   /** The named workspace profiles (#850); read only from a file that has them. */
@@ -127,6 +130,12 @@ export function readBrowserSettings(storage: Pick<Storage, "getItem"> | null): B
   } catch {
     ribbonFold = {};
   }
+  let favoriteTools: FavoriteTools;
+  try {
+    favoriteTools = normalizeFavoriteTools(JSON.parse(readText(storage, FAVORITE_TOOLS_STORAGE_KEY) ?? "null"));
+  } catch {
+    favoriteTools = normalizeFavoriteTools(null);
+  }
   const workspaceProfiles = readWorkspaceProfiles(storage);
   return {
     theme: normalizeAppThemePreference(readText(storage, APP_THEME_STORAGE_KEY)),
@@ -140,6 +149,7 @@ export function readBrowserSettings(storage: Pick<Storage, "getItem"> | null): B
     ribbonToolOrder: { ...ribbonToolOrder } as Record<string, string[]>,
     ribbonFold: { ...ribbonFold },
     viewBars: { ...normalizeViewBars(viewBars) },
+    favoriteTools,
     ...(workspaceProfiles.length ? { workspaceProfiles } : {}),
   };
 }
@@ -202,6 +212,7 @@ export function parseSettingsFile(text: string): SettingsFile | null {
       ...("ribbonFold" in browser ? { ribbonFold: { ...normalizeRibbonFold(browser.ribbonFold) } } : {}),
       ...("workspaceProfiles" in browser ? { workspaceProfiles: normalizeWorkspaceProfiles(browser.workspaceProfiles) } : {}),
       ...("viewBars" in browser ? { viewBars: { ...normalizeViewBars(browser.viewBars) } } : {}),
+      ...("favoriteTools" in browser ? { favoriteTools: normalizeFavoriteTools(browser.favoriteTools) } : {}),
     },
   };
 }

@@ -34,14 +34,14 @@ const EPSILON = 0.0005;
 
 /**
  * The plate as the align tool's reference: a click on empty space in Align mode makes it the fixed part.
- * It joins the selection as a thin locked box of the plate's size round the origin, so equal gaps take it
+ * It joins the selection as a thin locked box of the plate's size round the middle of the plate the parts stand on, so equal gaps take it
  * as the frame and spread the parts over the whole plate, and the other dots line them up on its edges or
  * its middle. It is never in the design, so nothing ever moves it or draws it.
  */
 export const ALIGN_PLATE_ID = "align-plate";
 
-export function alignPlateShape(width: number, depth: number): WorkplaneShape {
-  return { id: ALIGN_PLATE_ID, name: "plate", kind: "box", color: "#000000", x: 0, z: 0, elevation: 0, size: Math.max(width, depth), width, depth, height: 0.001, rotation: 0, locked: true } as WorkplaneShape;
+export function alignPlateShape(width: number, depth: number, x = 0, z = 0): WorkplaneShape {
+  return { id: ALIGN_PLATE_ID, name: "plate", kind: "box", color: "#000000", x, z, elevation: 0, size: Math.max(width, depth), width, depth, height: 0.001, rotation: 0, locked: true } as WorkplaneShape;
 }
 
 type Range = { min: number; max: number };
@@ -86,15 +86,18 @@ export function shiftedShape(shape: WorkplaneShape, axis: AlignAxis, delta: numb
 }
 
 /** The part that runs past all the others along the axis and is longer than each: the board they lie on. */
-function frameOf(members: Member[], anchorId: string | null): Member | null {
+function frameOf(members: Member[], anchorId: string | null, axis: AlignAxis): Member | null {
   if (members.length < 2) return null;
+  const anchor = anchorId ? members.find((member) => member.shape.id === anchorId) : undefined;
+  // The plate as the reference is the frame across the floor even when a part stands out past its edge: tested as
+  // a part that has to enclose the others, it became a locked part in the row, and spreading said "lockedBetween".
+  if (anchor?.shape.id === ALIGN_PLATE_ID && axis !== "y") return anchor;
   const encloses = (candidate: Member) =>
     members.every((other) => other === candidate || (
       candidate.along.min <= other.along.min + EPSILON
       && candidate.along.max >= other.along.max - EPSILON
       && candidate.along.max - candidate.along.min > other.along.max - other.along.min + EPSILON
     ));
-  const anchor = anchorId ? members.find((member) => member.shape.id === anchorId) : undefined;
   if (anchor && encloses(anchor)) return anchor;
   return members.find(encloses) ?? null;
 }
@@ -208,7 +211,7 @@ export function distributedShapesForSelection(
     const bounds = alignBounds(shape, axes);
     return { shape, bounds, along: rangeAlong(bounds, axis), fixed: Boolean(shape.locked) || shape.id === anchorId };
   });
-  const frame = frameOf(members, anchorId);
+  const frame = frameOf(members, anchorId, axis);
   const parts = frame ? members.filter((member) => member !== frame) : members;
   const least = frame ? 1 : gap !== null ? 2 : 3;
   if (parts.length < least) return none("tooFew");

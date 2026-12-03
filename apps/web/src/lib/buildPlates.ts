@@ -133,6 +133,41 @@ export function platesExtentZ(workspace: PlateWorkspace): { minZ: number; maxZ: 
   return { minZ: -half, maxZ: plateCenterZ(workspace, plateCount(workspace) - 1) + half };
 }
 
+/**
+ * A point on the plate floor kept within reach of all plates, not only the first (Discussion #2323): a note or a
+ * measuring point set beside the bodies on plate 2 was pulled back to the first plate's right edge.
+ */
+export function clampToPlates(workspace: PlateWorkspace, x: number, z: number): { x: number; z: number } {
+  const { minX, maxX } = platesExtentX(workspace);
+  const { minZ, maxZ } = platesExtentZ(workspace);
+  return { x: Math.min(maxX, Math.max(minX, x)), z: Math.min(maxZ, Math.max(minZ, z)) };
+}
+
+/** Whether the floor point lies on one of the plates, not in a gap between them or beyond them. */
+export function isPointOnAnyPlate(workspace: PlateWorkspace, x: number, z: number): boolean {
+  const index = plateIndexAt(workspace, x, z);
+  return Math.abs(x - plateCenterX(workspace, index)) <= workspace.width / 2
+    && Math.abs(z - plateCenterZ(workspace, index)) <= workspace.depth / 2;
+}
+
+/** The plate under the middle of all the bodies together; 0 with one plate or no bodies. */
+export function plateOfShapes(workspace: PlateWorkspace, shapes: readonly WorkplaneShape[]): number {
+  if (plateCount(workspace) <= 1 || shapes.length === 0) return 0;
+  let minX = Infinity;
+  let maxX = -Infinity;
+  let minZ = Infinity;
+  let maxZ = -Infinity;
+  for (const shape of shapes) {
+    const footprint = shapeBedFootprint(shape);
+    minX = Math.min(minX, footprint.minX);
+    maxX = Math.max(maxX, footprint.maxX);
+    minZ = Math.min(minZ, footprint.minZ);
+    maxZ = Math.max(maxZ, footprint.maxZ);
+  }
+  if (!Number.isFinite(minX) || !Number.isFinite(minZ)) return 0;
+  return plateIndexAt(workspace, (minX + maxX) / 2, (minZ + maxZ) / 2);
+}
+
 /** What the plates `from` to `to` cover together, on X and Z. */
 export function platesBounds(workspace: PlateWorkspace, from: number, to: number) {
   const bounds = { minX: Number.POSITIVE_INFINITY, maxX: Number.NEGATIVE_INFINITY, minZ: Number.POSITIVE_INFINITY, maxZ: Number.NEGATIVE_INFINITY };
@@ -163,20 +198,7 @@ export function shapeMovedBy(shape: WorkplaneShape, dx: number, dz: number): Wor
  * design or another one (Discussion #2124), as an import does (#1514).
  */
 export function shapesOntoFirstPlate(workspace: PlateWorkspace, shapes: WorkplaneShape[]): WorkplaneShape[] {
-  if (plateCount(workspace) <= 1 || shapes.length === 0) return shapes;
-  let minX = Infinity;
-  let maxX = -Infinity;
-  let minZ = Infinity;
-  let maxZ = -Infinity;
-  for (const shape of shapes) {
-    const footprint = shapeBedFootprint(shape);
-    minX = Math.min(minX, footprint.minX);
-    maxX = Math.max(maxX, footprint.maxX);
-    minZ = Math.min(minZ, footprint.minZ);
-    maxZ = Math.max(maxZ, footprint.maxZ);
-  }
-  if (!Number.isFinite(minX) || !Number.isFinite(minZ)) return shapes;
-  const index = plateIndexAt(workspace, (minX + maxX) / 2, (minZ + maxZ) / 2);
+  const index = plateOfShapes(workspace, shapes);
   if (index <= 0) return shapes;
   const dx = plateCenterX(workspace, index);
   const dz = plateCenterZ(workspace, index);
@@ -334,7 +356,10 @@ export function packOntoPlates(
   const margin = options.margin ?? PLATE_PACK_MARGIN;
   const usableWidth = options.round ? workspace.width * Math.SQRT1_2 : workspace.width;
   const usableDepth = options.round ? workspace.width * Math.SQRT1_2 : workspace.depth;
-  const chosen = shapes.filter((shape) => ids.has(shape.id) && !isNonSolidShape(shape));
+  const solid = shapes.filter((shape) => ids.has(shape.id) && !isNonSolidShape(shape));
+  // A locked body holds still (Lock): it stays where it is, and the others are packed round it, not on top of it.
+  const chosen = solid.filter((shape) => !shape.locked);
+  const held = solid.filter((shape) => shape.locked).map((shape) => shapeBedFootprint(shape));
   const sized = chosen.map((shape) => {
     const footprint = shapeBedFootprint(shape);
     return { shape, footprint, width: footprint.maxX - footprint.minX, depth: footprint.maxZ - footprint.minZ };
@@ -353,24 +378,40 @@ export function packOntoPlates(
       leftOver.push(item.shape.id);
       continue;
     }
-    if (cursorX + item.width > usableWidth - margin + 1e-6) {
-      cursorX = margin;
-      rowTop += rowDepth + margin;
-      rowDepth = 0;
-    }
-    if (rowTop + item.depth > usableDepth - margin + 1e-6) {
-      plate += 1;
-      cursorX = margin;
-      rowTop = margin;
-      rowDepth = 0;
+    let left = 0;
+    let back = 0;
+    for (;;) {
+      if (cursorX + item.width > usableWidth - margin + 1e-6) {
+        cursorX = margin;
+        rowTop += rowDepth + margin;
+        rowDepth = 0;
+      }
+      if (rowTop + item.depth > usableDepth - margin + 1e-6) {
+        plate += 1;
+        cursorX = margin;
+        rowTop = margin;
+        rowDepth = 0;
+      }
+      if (plate >= MAX_BUILD_PLATES) break;
+      // From the plate's back left corner (smallest X and Z), in the frame of plate `plate`.
+      const plateLeft = plateCenterX(workspace, plate) - usableWidth / 2;
+      left = plateLeft + cursorX;
+      back = plateCenterZ(workspace, plate) - usableDepth / 2 + rowTop;
+      // Past a locked body in the way, keeping the gap to it; then the row, or the plate, may run out.
+      let past = -Infinity;
+      for (const footprint of held) {
+        if (left < footprint.maxX + margin - 1e-6 && left + item.width > footprint.minX - margin + 1e-6
+          && back < footprint.maxZ + margin - 1e-6 && back + item.depth > footprint.minZ - margin + 1e-6) {
+          past = Math.max(past, footprint.maxX + margin);
+        }
+      }
+      if (past === -Infinity) break;
+      cursorX = past - plateLeft;
     }
     if (plate >= MAX_BUILD_PLATES) {
       leftOver.push(item.shape.id);
       continue;
     }
-    // From the plate's back left corner (smallest X and Z), in the frame of plate `plate`.
-    const left = plateCenterX(workspace, plate) - usableWidth / 2 + cursorX;
-    const back = plateCenterZ(workspace, plate) - usableDepth / 2 + rowTop;
     placed.set(item.shape.id, { dx: left - item.footprint.minX, dz: back - item.footprint.minZ });
     cursorX += item.width + margin;
     rowDepth = Math.max(rowDepth, item.depth);

@@ -100,6 +100,12 @@ In Chrome o Edge apri le impostazioni, fai clic sotto {{ui:workspace.controls}} 
 
 Per saperne di più: [Muoversi nella scena](chapter:view-and-workplane#moving-around)
 
+### Un clic su Alto del cubo di vista fa girare tutto il mio progetto. Perché?
+
+Alto gira sempre la vista in modo che il fronte del piatto stia in basso. Se prima guardavi da dietro o di lato, il progetto ruota per arrivarci. Per lasciare la vista ruotata com'è, apri le impostazioni e in {{ui:workspace.appearance}} attiva {{ui:workspace.viewCubeKeepsTurn}}: Alto e Basso, e i tasti [[5]] e [[6]], guardano allora dritto in basso o in alto e mantengono la rotazione, arrotondata al quarto di giro più vicino.
+
+Per saperne di più: [Aspetto: vista](chapter:view-and-workplane#appearance-the-view)
+
 ## IA
 
 ### Qual è il modo più semplice per configurare un’IA?
@@ -240,6 +246,12 @@ Per saperne di più: [Importare](chapter:files-and-saving#importare)
 
 ## Raccordi e smussi
 
+### Come arrotondo gli angoli di una scatola o di una piastra?
+
+Per un pezzo nuovo, prendi {{ui:shape.roundedBox}} da {{ui:library.section.basic}} invece di {{ui:shape.box}}. {{ui:prop.cornerFillet}} nelle sue proprietà, o il punto sul modello, imposta il raggio dei quattro angoli verticali, che restano tondi quando cambi la dimensione. {{ui:prop.topBottomFillet}} arrotonda anche gli spigoli in alto e in basso; lascialo a 0 per una piastra piatta. Su un corpo che esiste già, selezionalo, fai clic su {{ui:editor.tool.fillet}}, poi su {{ui:edge.verticalEdges}}, imposta la dimensione e fai clic su {{ui:edge.apply}}.
+
+Per saperne di più: [Smussare e raccordare gli spigoli](chapter:edges-and-hollowing#smussare-e-raccordare-gli-spigoli)
+
 ### Perché non si riesce ad applicare un raccordo?
 
 Di solito è troppo grande per quel punto: finirebbe nelle facce vicine, oppure lo spigolo curva più stretto del raggio. Spesso bastano uno o due millimetri in meno, e negli angoli acuti un raccordo ha bisogno di più spazio di quanto il raggio faccia pensare. Se gli spigoli non si possono arrotondare insieme, prendine meno alla volta; lo spigolo che dà problemi è disegnato in rosso. {{ui:edge.findLargest}} cerca la misura per te.
@@ -267,6 +279,12 @@ Per saperne di più: [Rendere esatta una mesh importata](chapter:files-and-savin
 Un gruppo che viene ridimensionato allunga tutto quello che contiene, come se fosse disegnato sulla gomma. Nelle impostazioni del gruppo scegli {{ui:inspector.groupResizeKeepParts}} sotto {{ui:inspector.groupResize}}: le parti che attraversano il gruppo si allungano, mentre i fori e le parti piccole mantengono la loro dimensione e la distanza dal lato più vicino.
 
 Per saperne di più: [Ridimensionare un gruppo: mantenere fori e parti piccole](chapter:solids-and-holes#ridimensionare-un-gruppo-mantenere-fori-e-parti-piccole)
+
+### Perché il mio cilindro resta rotondo quando tiro un lato?
+
+Un cilindro ha un solo diametro, quindi ogni maniglia cambia entrambi i lati insieme, che {{ui:inspector.keepProportions}} sia attivo o no. Per un ovale seleziona il cilindro e fai clic su {{ui:inspector.makeEllipse}} nelle sue proprietà: diventa un'{{ui:shape.ellipse}}, lo stesso corpo, di cui poi imposti lunghezza e larghezza separatamente. Un cilindro con smusso, raccordo o parete, oppure ruotato o raggruppato, non si può cambiare così; in quel caso prendi subito l'{{ui:shape.ellipse}}.
+
+Per saperne di più: [Le impostazioni della forma](chapter:shapes#le-impostazioni-della-forma)
 
 ### Perché il raggruppamento non riesce, o perché il risultato ha delle aperture?
 
@@ -316,6 +334,12 @@ Seleziona tre o più pezzi, premi [[L]] ({{ui:editor.tool.align}}) e, accanto al
 
 Per saperne di più: [Spaziatura uguale](chapter:select-and-arrange#spaziatura-uguale)
 
+### Come faccio il fondo di un corpo svuotato più spesso delle sue pareti?
+
+{{ui:editor.tool.hollow}} dà alle pareti e al fondo lo stesso spessore. Svuota prima il corpo, poi selezionalo e apri {{ui:faceTool.title}} nel gruppo {{ui:editor.section.mirrorPattern}}, fai clic sull’interno del fondo, scegli {{ui:faceTool.direction.out}}, lascia {{ui:faceTool.inset}} a 0 e imposta {{ui:faceTool.depth}} sullo spessore aggiuntivo, per esempio 2 mm per un fondo di 4 mm sotto pareti di 2 mm. Poi fai clic su {{ui:faceTool.apply}}. Le dimensioni esterne restano quelle che sono.
+
+Per saperne di più: [Estrudere una faccia verso l’esterno o l’interno](chapter:select-and-arrange#estrudere-una-faccia-verso-l-esterno-o-l-interno)
+
 ## Stampa ed esportazione
 
 ### STL, 3MF, OBJ o STEP: quale scelgo?
@@ -326,7 +350,7 @@ Per saperne di più: [Esportare](chapter:files-and-saving#esportare)
 
 ### Come arrivano i miei colori nello slicer?
 
-Esporta in 3MF. Ogni corpo mantiene il suo colore, e un corpo dipinto in più colori porta la pittura sulle sue facce. All’apertura, Bambu Studio e OrcaSlicer chiedono come abbinare i colori ai tuoi filamenti. Un file con più di un colore ha anche ogni faccia dipinta con il filamento del suo colore, così anche OrcaSlicer e gli slicer basati su di esso riprendono i colori. La finestra di esportazione elenca i colori in {{ui:export.colors.title}}, numerati nell'ordine in cui lo slicer li trasforma nei filamenti 1, 2, 3 …: se nella stampa i colori escono scambiati, controlla quale filamento ha avuto ogni numero. Due colori quasi uguali diventano comunque due filamenti; {{ui:export.colors.merge}} li unisce in uno.
+Esporta in 3MF. Ogni corpo mantiene il suo colore, e un corpo dipinto in più colori porta la pittura sulle sue facce. All’apertura, Bambu Studio e OrcaSlicer chiedono come abbinare i colori ai tuoi filamenti. Ogni corpo arriva con il filamento del suo colore, che puoi cambiare nello slicer; un corpo di più colori ha anche le facce dipinte con i loro filamenti, così anche OrcaSlicer e gli slicer basati su di esso riprendono quei colori. La finestra di esportazione elenca i colori in {{ui:export.colors.title}}, numerati nell'ordine in cui lo slicer li trasforma nei filamenti 1, 2, 3 …: se nella stampa i colori escono scambiati, controlla quale filamento ha avuto ogni numero. Due colori quasi uguali diventano comunque due filamenti; {{ui:export.colors.merge}} li unisce in uno.
 Altri due colori qualsiasi si uniscono sotto {{ui:export.colors.combine}}: scegli il colore che sparisce e quello che diventa. Così sparisce anche un colore ridipinto quasi ovunque i cui ultimi residui diventavano ancora un filamento a sé.
 
 Se il tuo slicer, per esempio Creality Print, non riprende i colori di corpi separati, seleziona tutte le parti, fai clic su {{ui:editor.tool.group}}, attiva {{ui:inspector.multicolor}} ([[Shift+M]]) ed esporta di nuovo in 3MF.

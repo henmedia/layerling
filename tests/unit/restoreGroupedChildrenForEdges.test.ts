@@ -168,4 +168,12 @@ describe("the bodies of a group for the edge tool", () => {
       ["plate", false, []],
     ]);
   });
+
+  it("leaves out parts hidden in the group and in a group inside it (round 16)", () => {
+    const inner = groupedShape([shape({ id: "kept-inner" }), shape({ id: "hidden-inner", x: 30, hidden: true })]);
+    if (!inner) throw new Error("did not group");
+    const group = groupedShape([inner, shape({ id: "plate", x: -40 }), shape({ id: "hidden-plate", x: 80, hidden: true })]);
+    if (!group) throw new Error("did not group");
+    expect(restoreGroupedChildrenForEdges(group).map((part) => baseId(part.id)).sort()).toEqual(["kept-inner", "plate"]);
+  });
 });

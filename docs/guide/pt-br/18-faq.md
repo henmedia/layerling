@@ -100,6 +100,12 @@ No Chrome ou no Edge, abra as configurações, clique em {{ui:workspace.spaceMou
 
 Saiba mais: [Moving around](chapter:view-and-workplane#moving-around)
 
+### Clicar em Cima no cubo de visualização gira todo o meu projeto. Por quê?
+
+Cima sempre gira a vista para que a frente da mesa fique embaixo. Se você estava olhando de trás ou de lado, o projeto dá a volta para chegar lá. Para manter a vista girada como está, abra as configurações e em {{ui:workspace.appearance}} ative {{ui:workspace.viewCubeKeepsTurn}}: Cima e Baixo, e as teclas [[5]] e [[6]], passam a olhar direto para baixo ou para cima e mantêm o giro, arredondado para o quarto de volta mais próximo.
+
+Saiba mais: [Appearance: the view](chapter:view-and-workplane#appearance-the-view)
+
 ## IA
 
 ### Qual é o jeito mais fácil de configurar uma IA?
@@ -240,6 +246,12 @@ Saiba mais: [Importando](chapter:files-and-saving#importing)
 
 ## Arredondamentos e chanfros
 
+### Como arredondo os cantos de uma caixa ou placa?
+
+Para uma peça nova, use {{ui:shape.roundedBox}} de {{ui:library.section.basic}} em vez de {{ui:shape.box}}. {{ui:prop.cornerFillet}} nas propriedades, ou o ponto no modelo, define o raio dos quatro cantos verticais, e eles continuam redondos quando você muda o tamanho. {{ui:prop.topBottomFillet}} arredonda também as arestas de cima e de baixo; deixe em 0 para uma placa plana. Num corpo que já existe, selecione-o, clique em {{ui:editor.tool.fillet}}, depois em {{ui:edge.verticalEdges}}, defina o tamanho e clique em {{ui:edge.apply}}.
+
+Saiba mais: [Chanfrando e arredondando arestas](chapter:edges-and-hollowing#chamfering-and-filleting-edges)
+
 ### Por que não é possível aplicar um arredondamento?
 
 Quase sempre ele é grande demais para o lugar: invadiria as faces vizinhas, ou a aresta faz uma curva mais fechada que o raio. Muitas vezes um ou dois milímetros a menos resolvem, e em ângulos agudos um arredondamento precisa de mais espaço do que o raio sugere. Se não for possível arredondar as arestas juntas, pegue menos de cada vez; a aresta que atrapalha é desenhada em vermelho. {{ui:edge.findLargest}} procura o tamanho para você.
@@ -267,6 +279,12 @@ Saiba mais: [Tornando exata uma malha importada](chapter:files-and-saving#making
 Um grupo redimensionado estica tudo o que está dentro dele, como se estivesse desenhado em borracha. Nas configurações do grupo, escolha {{ui:inspector.groupResizeKeepParts}} em {{ui:inspector.groupResize}}: as peças que atravessam o grupo se esticam, e os furos e as peças pequenas mantêm o tamanho e a distância até o lado mais próximo.
 
 Saiba mais: [Redimensionando um grupo de união: mantendo furos e peças pequenas](chapter:solids-and-holes#redimensionando-um-grupo-de-uniao-mantendo-furos-e-pecas-pequenas)
+
+### Por que meu cilindro continua redondo quando puxo um lado?
+
+Um cilindro tem um só diâmetro, então cada alça muda os dois lados juntos, com {{ui:inspector.keepProportions}} ligado ou não. Para um oval, selecione o cilindro e clique em {{ui:inspector.makeEllipse}} nas propriedades dele: ele vira uma {{ui:shape.ellipse}}, o mesmo corpo, cujo comprimento e largura você ajusta separadamente. Um cilindro com chanfro, arredondamento ou parede, ou girado ou agrupado, não pode ser mudado assim; nesses casos, use a {{ui:shape.ellipse}} desde o início.
+
+Saiba mais: [As configurações da forma](chapter:shapes#the-shape-s-settings)
 
 ### Por que o agrupamento falha, ou por que o resultado tem frestas?
 
@@ -316,6 +334,12 @@ Selecione três peças ou mais, pressione [[L]] ({{ui:editor.tool.align}}) e cli
 
 Saiba mais: [Equal gaps](chapter:select-and-arrange#equal-gaps)
 
+### Como faço o fundo de um corpo esvaziado ficar mais grosso que suas paredes?
+
+{{ui:editor.tool.hollow}} dá às paredes e ao fundo a mesma espessura. Esvazie o corpo primeiro, depois selecione-o e abra {{ui:faceTool.title}} no grupo {{ui:editor.section.mirrorPattern}}, clique no lado de dentro do fundo, escolha {{ui:faceTool.direction.out}}, deixe {{ui:faceTool.inset}} em 0 e defina {{ui:faceTool.depth}} como a espessura extra, por exemplo 2 mm para um fundo de 4 mm sob paredes de 2 mm. Depois clique em {{ui:faceTool.apply}}. O tamanho externo continua como está.
+
+Saiba mais: [Pushing a face out or in](chapter:select-and-arrange#pushing-a-face-out-or-in)
+
 ## Impressão e exportação
 
 ### STL, 3MF, OBJ ou STEP: qual usar?
@@ -326,7 +350,7 @@ Saiba mais: [Exportando](chapter:files-and-saving#exporting)
 
 ### Como as minhas cores chegam ao fatiador?
 
-Exporte em 3MF. Cada sólido mantém a sua cor, e um sólido pintado com várias cores leva a pintura nas faces. Ao abrir, o Bambu Studio e o OrcaSlicer perguntam como as cores correspondem aos seus filamentos. Um arquivo com mais de uma cor também tem cada face pintada com o filamento da sua cor, de modo que o OrcaSlicer e os fatiadores baseados nele também assumem as cores. A janela de exportação mostra as cores em {{ui:export.colors.title}}, numeradas na ordem em que o fatiador as transforma nos filamentos 1, 2, 3 …: se as cores saírem trocadas na impressão, veja qual filamento cada número recebeu. Duas cores quase iguais continuam sendo dois filamentos; {{ui:export.colors.merge}} junta as duas em uma.
+Exporte em 3MF. Cada sólido mantém a sua cor, e um sólido pintado com várias cores leva a pintura nas faces. Ao abrir, o Bambu Studio e o OrcaSlicer perguntam como as cores correspondem aos seus filamentos. Cada sólido chega com o filamento da sua cor, que você pode trocar no fatiador; um sólido de várias cores também tem as faces pintadas com os seus filamentos, de modo que o OrcaSlicer e os fatiadores baseados nele também assumem essas cores. A janela de exportação mostra as cores em {{ui:export.colors.title}}, numeradas na ordem em que o fatiador as transforma nos filamentos 1, 2, 3 …: se as cores saírem trocadas na impressão, veja qual filamento cada número recebeu. Duas cores quase iguais continuam sendo dois filamentos; {{ui:export.colors.merge}} junta as duas em uma.
 Outras duas cores quaisquer se juntam em {{ui:export.colors.combine}}: escolha a cor que sai e a cor em que ela se torna. Assim some também uma cor que você pintou por cima quase em toda parte e cujos últimos restos ainda viravam um filamento próprio.
 
 Se o seu fatiador, por exemplo o Creality Print, não aproveitar as cores de corpos separados, selecione todas as peças, clique em {{ui:editor.tool.group}}, ative {{ui:inspector.multicolor}} ([[Shift+M]]) e exporte em 3MF novamente.

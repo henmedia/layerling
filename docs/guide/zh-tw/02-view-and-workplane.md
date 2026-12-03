@@ -191,6 +191,8 @@ X 與 [[Esc]] 會關閉視窗；若正在量測，[[Esc]] 會先結束量測。�
 
 群組清單中 {{ui:workspace.ribbonGroupShown}} 下方的 {{ui:workspace.ribbonFold}} 決定視窗放不下所有群組時這個群組怎麼做。{{ui:workspace.ribbonFoldAuto}} 是預設設定：最少用到的群組先摺疊。{{ui:workspace.ribbonFoldAlways}} 讓這個群組即使在寬視窗中也摺疊成一個按鈕，佔用空間很少，又隨手可用。{{ui:workspace.ribbonFoldKeep}} 讓它在其他所有群組之後才摺疊。{{ui:workspace.ribbonResetOrder}} 也會恢復這項選擇。{{ui:editor.section.mirrorPattern}}、{{ui:editor.section.splitShape}}、{{ui:editor.section.edgesWalls}} 與 {{ui:editor.section.surface}} 是四個獨立的群組：每個都可以單獨移動、摺疊和移除。
 
+{{ui:favorites.title}} 把你最常用的工具從各個分組集中到一處。右鍵點擊功能區的按鈕或形狀庫中的形狀，選擇 {{ui:favorites.add}}；在平板上則改為按住它片刻。上面清單中按鈕旁的星號也能做到同樣的事。收藏作為單獨的分組位於 {{ui:editor.group.file}} 旁邊。把它的名稱向下拖入視圖，或點擊末端的按鈕，收藏就會像測量列一樣作為工具列浮動在視圖上：第一個按鈕將其摺疊，拖動該按鈕可移動它，在功能區上方放開則回到功能區。右下角的把手決定並排放幾個按鈕，從一欄到一列。把一個收藏拖到另一個上即可改變順序（在平板上先按住它片刻，再移動它），也可以右鍵點擊它。即使把按鈕從它原來的分組中移除，收藏仍然保留。所有內容都保存在此瀏覽器中，並寫入 {{ui:workspace.exportSettings}} 的檔案。
+
 ### 外觀：快速模式
 
 {{ui:workspace.fastMode}} 適用於較慢的電腦。它會關閉陰影、所有實體的邊線與相機慣性，並且只以螢幕解析度繪製檢視。你自己的設定會保留供日後使用，開啟期間被它覆寫的開關會顯示 {{ui:workspace.offInFastMode}}。更多有助於慢速電腦的說明，請見下文「layerling 感覺很慢的時候」。

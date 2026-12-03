@@ -100,6 +100,12 @@ In Chrome or Edge, open the settings and under {{ui:workspace.controls}} click {
 
 More: [Moving around](chapter:view-and-workplane#moving-around)
 
+### Clicking Top on the view cube spins my whole design. Why?
+
+Top always turns the view so the front of the plate is at the bottom. If you were looking from the back or a side, the design swings round to get there. To keep the view turned as it stands, open the settings and under {{ui:workspace.appearance}} switch on {{ui:workspace.viewCubeKeepsTurn}}: Top and Bottom, and the keys [[5]] and [[6]], then look straight down or up and keep the turn, rounded to the nearest quarter turn.
+
+More: [Appearance: the view](chapter:view-and-workplane#appearance-the-view)
+
 ## AI
 
 ### What is the easiest way to set up an AI?
@@ -240,6 +246,12 @@ More: [Fill and silhouette](chapter:sketches#fill-and-silhouette)
 
 ## Fillets and chamfers
 
+### How do I round the corners of a box or plate?
+
+For a new part, take {{ui:shape.roundedBox}} from {{ui:library.section.basic}} instead of the {{ui:shape.box}}. {{ui:prop.cornerFillet}} in its properties, or the dot on the model, sets the radius of the four upright corners, and they stay round when you change the size. {{ui:prop.topBottomFillet}} rounds the top and bottom edges too; leave it at 0 for a flat plate. On a body that already exists, select it, click {{ui:editor.tool.fillet}}, then {{ui:edge.verticalEdges}}, set the size and click {{ui:edge.apply}}.
+
+More: [Chamfering and filleting edges](chapter:edges-and-hollowing#chamfering-and-filleting-edges)
+
 ### Why can a fillet not be applied?
 
 Mostly it is too large for the place: it would run into the neighbouring faces, or the edge bends tighter than the radius. One or two millimetres less often do, and at sharp angles a fillet needs more room than its radius suggests. If the edges cannot be rounded together, take fewer at once; the edge in the way is drawn red. {{ui:edge.findLargest}} searches the size for you.
@@ -267,6 +279,12 @@ More: [Making an imported mesh exact](chapter:files-and-saving#making-an-importe
 A group that is resized stretches everything in it, as if it were drawn on rubber. Choose {{ui:inspector.groupResizeKeepParts}} under {{ui:inspector.groupResize}} in the group's settings: parts that reach across the group stretch, and holes and small parts keep their size and their distance to the nearer side.
 
 More: [Resizing a group: keeping holes and small parts](chapter:solids-and-holes#resizing-a-group-keeping-holes-and-small-parts)
+
+### Why does my cylinder stay round when I pull one side?
+
+A cylinder has one diameter, so every handle changes both sides together, whether {{ui:inspector.keepProportions}} is on or off. For an oval, select the cylinder and click {{ui:inspector.makeEllipse}} in its properties: it becomes an {{ui:shape.ellipse}}, the same body, whose length and width you then set one by one. A cylinder with a chamfer, a fillet or a wall, or a turned or grouped one, cannot be changed this way; take the {{ui:shape.ellipse}} from the start for those.
+
+More: [The shape's settings](chapter:shapes#the-shape-s-settings)
 
 ### Why does grouping fail, or why does the result have gaps?
 
@@ -316,6 +334,12 @@ Select three or more parts, press [[L]] ({{ui:editor.tool.align}}) and click the
 
 More: [Equal gaps](chapter:select-and-arrange#equal-gaps)
 
+### How do I make the floor of a hollowed body thicker than its walls?
+
+{{ui:editor.tool.hollow}} gives the walls and the floor the same thickness. Hollow the body first, then select it and open {{ui:faceTool.title}} in the {{ui:editor.section.mirrorPattern}} group, click the inside of the floor, choose {{ui:faceTool.direction.out}}, leave {{ui:faceTool.inset}} at 0 and set {{ui:faceTool.depth}} to the extra thickness, for example 2 mm for a 4 mm floor under 2 mm walls. Then click {{ui:faceTool.apply}}. The outside size stays as it is.
+
+More: [Pushing a face out or in](chapter:select-and-arrange#pushing-a-face-out-or-in)
+
 ## Printing and export
 
 ### STL, 3MF, OBJ or STEP: which one?
@@ -326,7 +350,7 @@ More: [Exporting](chapter:files-and-saving#exporting)
 
 ### How do my colours get into the slicer?
 
-Export 3MF. Every body keeps its colour, and a body painted in several colours carries the paint on its faces. Bambu Studio and OrcaSlicer ask on opening how the colours map to your filaments. A file with more than one colour also has every face painted with its colour's filament, so OrcaSlicer and the slicers built on it take the colours as well. The export window lists the colours under {{ui:export.colors.title}}, numbered in the order the slicer makes them filaments 1, 2, 3 …: if colours come out swapped in the print, check which filament each number got. Two colours that look nearly alike still become two filaments; {{ui:export.colors.merge}} makes them one.
+Export 3MF. Every body keeps its colour, and a body painted in several colours carries the paint on its faces. Bambu Studio and OrcaSlicer ask on opening how the colours map to your filaments. Each body comes in on the filament of its colour, which you can change in the slicer; a body of several colours also has its faces painted with their filaments, so OrcaSlicer and the slicers built on it take those colours as well. The export window lists the colours under {{ui:export.colors.title}}, numbered in the order the slicer makes them filaments 1, 2, 3 …: if colours come out swapped in the print, check which filament each number got. Two colours that look nearly alike still become two filaments; {{ui:export.colors.merge}} makes them one.
 Any other two go together under {{ui:export.colors.combine}}: pick the colour that goes and the one it becomes. That also clears a colour you painted over almost everywhere, whose last few specks still made a filament of their own.
 
 If your slicer, such as Creality Print, does not take over the colours of separate bodies, select all parts, click {{ui:editor.tool.group}}, switch {{ui:inspector.multicolor}} on ([[Shift+M]]) and export 3MF again.

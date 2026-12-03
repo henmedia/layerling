@@ -181,6 +181,9 @@ function roundFaceFromGraph(graph: RoundFaceGraph, positions: ArrayLike<number>,
     const circle = fitCircle(positions, triangles, axis);
     if (!circle) return null;
     if (widestFacetSpan(positions, normals, triangles, circle) > MAX_FACET_SPAN) return null;
+    // Two flat strips give only three corners across the axis, and any three corners lie on a circle: a flat face beside a
+    // chamfer, or a squashed four- to six-sided prism, was taken for a round wall (Discussion #2338).
+    if (distinctFacets(normals, triangles) < 3) return null;
     return { triangles, axis: circle };
   };
 
@@ -246,6 +249,17 @@ function widestFacetSpan(positions: ArrayLike<number>, normals: Float64Array, tr
     }
   }
   return strips.reduce((widest, strip) => Math.max(widest, strip.high - strip.low), 0);
+}
+
+/** How many flat strips of different direction the triangles make up. */
+function distinctFacets(normals: Float64Array, triangles: number[]) {
+  const seen: Vec[] = [];
+  for (const triangle of triangles) {
+    const normal = normalAt(normals, triangle);
+    if (!seen.some((entry) => entry.x * normal.x + entry.y * normal.y + entry.z * normal.z >= SAME_FACET)) seen.push(normal);
+    if (seen.length >= 3) break;
+  }
+  return seen.length;
 }
 
 function normalAt(normals: Float64Array, triangle: number): Vec {

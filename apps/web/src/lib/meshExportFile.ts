@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { disposeBoundsTree } from "three-mesh-bvh";
-import { colorSeparatedExportMeshes, exportBodiesWithLooseHoles, exportColorOrder, exportFaceColors, multicolorExportSolids, unionOverlappingExportMeshes } from "@/lib/editorBooleans";
+import { colorSeparatedExportMeshes, exportBodiesWithLooseHoles, exportColorOrder, exportFaceColors, multicolorExportSolids, resolvedExportColor, unionOverlappingExportMeshes } from "@/lib/editorBooleans";
 import type { MeshData } from "@/lib/editorMeshCore";
 import { exportMeshesToObjBytes } from "@/lib/objExport";
 import { paintedExportFaceColors } from "@/lib/paintMesh";
@@ -55,12 +55,13 @@ export async function meshExportFile(shapes: readonly WorkplaneShape[], format: 
   } else if (format === "3mf") {
     const bodies = joined.meshes.map((mesh, index) => {
       const source = cutSolids[joined.quellen[index]];
-      return { ...mesh, name: source?.name || mesh.name, color: source?.color, faceColors: partFaceColors(mesh, joined.quellen[index]) };
+      // A Multicolor group of parts in one colour goes in that colour, as it is shown, not in its own hidden one.
+      return { ...mesh, name: source?.name || mesh.name, color: resolvedExportColor(source), faceColors: partFaceColors(mesh, joined.quellen[index]) };
     });
     // The colours in the order the export window lists them: the slicer's filaments 1, 2, 3 ...
     bytes = await exportMeshesTo3mfAsync(bodies, { title, colorOrder: exportColorOrder(shapes) });
   } else {
-    const bodies = joined.meshes.map((mesh, index) => ({ ...mesh, color: cutSolids[joined.quellen[index]]?.color, faceColors: partFaceColors(mesh, joined.quellen[index]) }));
+    const bodies = joined.meshes.map((mesh, index) => ({ ...mesh, color: resolvedExportColor(cutSolids[joined.quellen[index]]), faceColors: partFaceColors(mesh, joined.quellen[index]) }));
     bytes = exportMeshesToObjBytes(bodies);
   }
   return {

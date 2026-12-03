@@ -44,9 +44,14 @@ function dot(a: Vec, b: Vec) {
   return a.x * b.x + a.z * b.z;
 }
 
+/** A side without a kind is a line, as everywhere else in the sketch (older sketches saved none). */
+function isLine(segment: SketchSegment) {
+  return (segment.kind ?? "line") === "line";
+}
+
 /** The handle a side uses at one of its ends: handleOut at its start, handleIn at its end. */
 function handleAt(point: SketchPoint, segment: SketchSegment): Vec | undefined {
-  if (segment.kind === "line") return undefined;
+  if (isLine(segment)) return undefined;
   return segment.startId === point.id ? point.handleOut : point.handleIn;
 }
 
@@ -72,7 +77,7 @@ function runOnInOneLine(point: SketchPoint) {
 }
 
 function joinedKind(a: SketchSegment, b: SketchSegment): SketchSegment["kind"] {
-  if (a.kind === "line" && b.kind === "line") return "line";
+  if (isLine(a) && isLine(b)) return "line";
   return a.kind === "smooth" || b.kind === "smooth" ? "smooth" : "bezier";
 }
 
@@ -114,7 +119,7 @@ export function sketchProfileWithoutPoint(profile: SketchProfile, id: string): S
       const da = oa && leavingDirection(removed, a, oa);
       const db = ob && leavingDirection(removed, b, ob);
       // A line touching the circle runs on both ways; there the arc keeps to the arc.
-      const mixed = (a.kind === "line") !== (b.kind === "line") ? 0.01 : 0;
+      const mixed = isLine(a) !== isLine(b) ? 0.01 : 0;
       return da && db ? dot(da, db) + mixed : 1;
     };
     const [s0, s1, s2, s3] = sides;
@@ -137,7 +142,7 @@ export function sketchProfileWithoutPoint(profile: SketchProfile, id: string): S
   const pointById = new Map(points.map((point) => [point.id, point]));
   // The handle a curve bends by is taken: one that starts at a point holds its out handle, one that ends there its in handle.
   const heldSlot = (pointId: string, slot: HandleSlot) => remaining.some((segment) =>
-    segment.kind !== "line" && (slot === "handleOut" ? segment.startId === pointId : segment.endId === pointId));
+    !isLine(segment) && (slot === "handleOut" ? segment.startId === pointId : segment.endId === pointId));
   for (const [a, b] of pairs) {
     let startSide = a.endId === id ? a : b.endId === id ? b : a;
     let endSide = startSide === a ? b : a;
@@ -157,12 +162,17 @@ export function sketchProfileWithoutPoint(profile: SketchProfile, id: string): S
      * slot where it is free, and what lay there takes its place, as the two handles of a point change places when
      * a curve is turned round. Where another curve bends by that slot, or the point is locked, the side is laid
      * the other way round if that end can take it. Where neither can, the side stays as it always was laid.
+     * A line joined with a curve is laid so that the curve's end keeps the handle it had, and the line's end does
+     * not read a handle another curve bends by.
      */
     let handedOver = false;
-    if (a.kind !== "line" && b.kind !== "line" && (startSide.startId !== startId || endSide.endId !== endId)) {
+    const naturalFits = (side: SketchSegment, pointId: string, slot: HandleSlot) =>
+      isLine(side) ? !heldSlot(pointId, slot) : (side.startId === pointId ? "handleOut" : "handleIn") === slot;
+    if ((!isLine(a) || !isLine(b)) && (!naturalFits(startSide, startId, "handleOut") || !naturalFits(endSide, endId, "handleIn"))) {
       const handOver = (pointId: string, side: SketchSegment, slot: HandleSlot): HandOver | "fits" | null => {
         const point = pointById.get(pointId);
         if (!point) return null;
+        if (isLine(side)) return heldSlot(pointId, slot) ? null : "fits";
         const handle = handleAt(point, side);
         const from: HandleSlot = side.startId === pointId ? "handleOut" : "handleIn";
         if (from === slot) return "fits";
@@ -173,6 +183,10 @@ export function sketchProfileWithoutPoint(profile: SketchProfile, id: string): S
         { startSide, endSide, startId, endId },
         { startSide: endSide, endSide: startSide, startId: endId, endId: startId },
       ];
+      // The way round that hands over fewer handles comes first; on a tie the side stays as it was laid.
+      const handOvers = (laying: (typeof layings)[number]) =>
+        [handOver(laying.startId, laying.startSide, "handleOut"), handOver(laying.endId, laying.endSide, "handleIn")].filter((change) => change !== "fits").length;
+      if (handOvers(layings[1]) < handOvers(layings[0])) layings.reverse();
       for (const laying of layings) {
         const atStart = handOver(laying.startId, laying.startSide, "handleOut");
         const atEnd = handOver(laying.endId, laying.endSide, "handleIn");
@@ -201,12 +215,13 @@ export function sketchProfileWithoutPoint(profile: SketchProfile, id: string): S
     // Both halves curved, and both read as arcs of one circle: lengthen the handles to the whole arc.
     const start = pointById.get(startId);
     const end = pointById.get(endId);
-    if (!start || !end || a.kind === "line" || b.kind === "line") continue;
+    if (!start || !end || isLine(a) || isLine(b)) continue;
     // Only a chain that runs one way (start -> removed -> end) hands its handles on as they are:
     // the start's handleOut and the end's handleIn then belonged to the removed sides alone.
     if (!handedOver && (startSide.startId !== startId || endSide.endId !== endId)) continue;
-    // A locked point keeps its handles; the editor would refuse the whole deletion over the longer one.
-    if (handedOver && (start.locked || end.locked)) continue;
+    // A locked point keeps its handles; the editor would refuse the whole deletion over the longer one. That holds
+    // for a chain that runs one way too: beside a locked point the joined curve keeps the handles it has.
+    if (start.locked || end.locked) continue;
     const startHandle = start.handleOut;
     const endHandle = end.handleIn;
     const startArc = arcFromHandle(start, startHandle, removed);

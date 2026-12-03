@@ -1,5 +1,6 @@
 import { isConstructionSegment } from "@/lib/sketchConstruction";
 import { nestOutlines, polygonInside } from "@/lib/sketchContainment";
+import { walkClosesRing } from "@/lib/sketchRingClosed";
 import type { SketchPoint, SketchProfile, SketchSegment } from "@/types/layerling";
 
 export type OrderedCadSketchStep = { segment: SketchSegment; from: SketchPoint; to: SketchPoint };
@@ -263,7 +264,7 @@ function walkSketchPaths(profile: SketchProfile, segments: readonly SketchSegmen
       if (currentId === startId) break;
       points.push(to);
     }
-    paths.push({ id: seed.id, points, steps, closed: currentId === startId && steps.length >= 3 });
+    paths.push({ id: seed.id, points, steps, closed: currentId === startId && walkClosesRing(steps) });
   }
   return paths;
 }
@@ -275,7 +276,7 @@ function sampledPath(path: OrderedCadSketchPath) {
     const forward = segment.startId === from.id;
     const first = forward ? from.handleOut : from.handleIn;
     const second = forward ? to.handleIn : to.handleOut;
-    if (segment.kind === "line" || !first || !second) {
+    if ((segment.kind ?? "line") === "line" || !first || !second) {
       samples.push({ x: to.x, z: to.z });
       return;
     }

@@ -100,6 +100,12 @@ Dans Chrome ou Edge, ouvrez les réglages, cliquez sous {{ui:workspace.controls}
 
 Pour en savoir plus : [Se déplacer](chapter:view-and-workplane#moving-around)
 
+### Un clic sur Haut du cube de vue fait tourner tout mon design. Pourquoi ?
+
+Haut tourne toujours la vue pour que l'avant du plateau soit en bas. Si vous regardiez de derrière ou de côté, le design pivote pour y arriver. Pour garder la vue tournée comme elle est, ouvrez les réglages et, sous {{ui:workspace.appearance}}, activez {{ui:workspace.viewCubeKeepsTurn}} : Haut et Bas, ainsi que les touches [[5]] et [[6]], regardent alors droit vers le bas ou vers le haut et gardent la rotation, arrondie au quart de tour le plus proche.
+
+Pour en savoir plus : [Apparence : la vue](chapter:view-and-workplane#appearance-the-view)
+
 ## IA
 
 ### Quelle est la façon la plus simple de mettre en place une IA ?
@@ -240,6 +246,12 @@ Pour en savoir plus : [Importation](chapter:files-and-saving#importation)
 
 ## Congés et chanfreins
 
+### Comment arrondir les coins d'une boîte ou d'une plaque ?
+
+Pour une nouvelle pièce, prends {{ui:shape.roundedBox}} dans {{ui:library.section.basic}} au lieu de {{ui:shape.box}}. {{ui:prop.cornerFillet}} dans ses propriétés, ou le point sur le modèle, règle le rayon des quatre coins verticaux, et ils restent ronds quand tu changes la taille. {{ui:prop.topBottomFillet}} arrondit aussi les bords du haut et du bas ; laisse-le à 0 pour une plaque plate. Sur un corps qui existe déjà, sélectionne-le, clique sur {{ui:editor.tool.fillet}}, puis sur {{ui:edge.verticalEdges}}, règle la taille et clique sur {{ui:edge.apply}}.
+
+Pour en savoir plus : [Chanfreinage et congés des bords](chapter:edges-and-hollowing#chanfreinage-et-conges-des-bords)
+
 ### Pourquoi un congé ne peut-il pas être appliqué ?
 
 Le plus souvent, il est trop grand pour cet endroit : il déborderait sur les faces voisines, ou l'arête se courbe plus serré que le rayon. Un ou deux millimètres de moins suffisent souvent, et dans les angles aigus un congé a besoin de plus de place que son rayon ne le laisse penser. Si les arêtes ne peuvent pas être arrondies ensemble, prenez-en moins à la fois ; l'arête qui gêne est dessinée en rouge. {{ui:edge.findLargest}} cherche la taille à votre place.
@@ -267,6 +279,12 @@ Pour en savoir plus : [Rendre exact un maillage importé](chapter:files-and-savi
 Un groupe que l'on redimensionne étire tout ce qu'il contient, comme si c'était dessiné sur du caoutchouc. Dans les réglages du groupe, choisissez {{ui:inspector.groupResizeKeepParts}} sous {{ui:inspector.groupResize}} : les pièces qui traversent le groupe s'étirent, tandis que les trous et les petites pièces gardent leur taille et leur distance au côté le plus proche.
 
 Pour en savoir plus : [Redimensionner un groupe : garder trous et petites pièces](chapter:solids-and-holes#redimensionner-un-groupe-garder-trous-et-petites-pieces)
+
+### Pourquoi mon cylindre reste-t-il rond quand je tire sur un côté ?
+
+Un cylindre n'a qu'un diamètre : chaque poignée change donc les deux côtés à la fois, que {{ui:inspector.keepProportions}} soit activé ou non. Pour un ovale, sélectionnez le cylindre et cliquez sur {{ui:inspector.makeEllipse}} dans ses propriétés : il devient une {{ui:shape.ellipse}}, le même corps, dont vous réglez ensuite la longueur et la largeur séparément. Un cylindre avec un chanfrein, un congé ou une paroi, ou un cylindre tourné ou groupé, ne peut pas être changé ainsi ; prenez alors l'{{ui:shape.ellipse}} dès le départ.
+
+Pour en savoir plus : [Les paramètres de la forme](chapter:shapes#les-parametres-de-la-forme)
 
 ### Pourquoi le groupement échoue-t-il, ou pourquoi le résultat a-t-il des trous ?
 
@@ -316,6 +334,12 @@ Sélectionnez au moins trois pièces, appuyez sur [[L]] ({{ui:editor.tool.align}
 
 Pour en savoir plus : [Espacement égal](chapter:select-and-arrange#espacement-egal)
 
+### Comment rendre le fond d’un corps évidé plus épais que ses parois ?
+
+{{ui:editor.tool.hollow}} donne aux parois et au fond la même épaisseur. Évide d’abord le corps, sélectionne-le ensuite et ouvre {{ui:faceTool.title}} dans le groupe {{ui:editor.section.mirrorPattern}}, clique sur l’intérieur du fond, choisis {{ui:faceTool.direction.out}}, laisse {{ui:faceTool.inset}} à 0 et règle {{ui:faceTool.depth}} sur l’épaisseur supplémentaire, par exemple 2 mm pour un fond de 4 mm sous des parois de 2 mm. Clique ensuite sur {{ui:faceTool.apply}}. Les dimensions extérieures restent inchangées.
+
+Pour en savoir plus : [Tirer une face vers l'extérieur ou l'intérieur](chapter:select-and-arrange#tirer-une-face-vers-l-exterieur-ou-l-interieur)
+
 ## Impression et export
 
 ### STL, 3MF, OBJ ou STEP : lequel choisir ?
@@ -326,7 +350,7 @@ Pour en savoir plus : [Exportation](chapter:files-and-saving#exportation)
 
 ### Comment mes couleurs arrivent-elles dans le slicer ?
 
-Exportez en 3MF. Chaque corps garde sa couleur, et un corps peint en plusieurs couleurs porte la peinture sur ses faces. À l'ouverture, Bambu Studio et OrcaSlicer demandent comment faire correspondre les couleurs à vos filaments. Dans un fichier de plus d'une couleur, chaque face est aussi peinte avec le filament de sa couleur, si bien qu'OrcaSlicer et les trancheurs qui en dérivent reprennent eux aussi les couleurs. La fenêtre d'export liste les couleurs sous {{ui:export.colors.title}}, numérotées dans l'ordre où le trancheur en fait les filaments 1, 2, 3 … : si des couleurs sortent inversées à l'impression, vérifiez quel filament chaque numéro a reçu. Deux couleurs presque identiques donnent quand même deux filaments ; {{ui:export.colors.merge}} les réunit en une seule.
+Exportez en 3MF. Chaque corps garde sa couleur, et un corps peint en plusieurs couleurs porte la peinture sur ses faces. À l'ouverture, Bambu Studio et OrcaSlicer demandent comment faire correspondre les couleurs à vos filaments. Chaque corps arrive avec le filament de sa couleur, que vous pouvez changer dans le trancheur ; un corps de plusieurs couleurs a aussi ses faces peintes avec leurs filaments, si bien qu'OrcaSlicer et les trancheurs qui en dérivent reprennent eux aussi ces couleurs. La fenêtre d'export liste les couleurs sous {{ui:export.colors.title}}, numérotées dans l'ordre où le trancheur en fait les filaments 1, 2, 3 … : si des couleurs sortent inversées à l'impression, vérifiez quel filament chaque numéro a reçu. Deux couleurs presque identiques donnent quand même deux filaments ; {{ui:export.colors.merge}} les réunit en une seule.
 Deux autres couleurs quelconques se réunissent sous {{ui:export.colors.combine}} : choisis la couleur qui disparaît et celle qu'elle devient. Ainsi disparaît aussi une couleur repeinte presque partout dont les derniers restes faisaient encore un filament à part.
 
 Si votre trancheur, par exemple Creality Print, ne reprend pas les couleurs de corps séparés, sélectionnez toutes les pièces, cliquez sur {{ui:editor.tool.group}}, activez {{ui:inspector.multicolor}} ([[Shift+M]]) et exportez de nouveau en 3MF.

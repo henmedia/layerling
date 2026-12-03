@@ -1009,6 +1009,12 @@ export function LidPanel({
         </ToolAdvanced>
       ) : null}
 
+      <label className="edge-modifier-field offset-copy">
+        <input type="checkbox" checked={settings.centreOnPlate} disabled={busy} onChange={(event) => onChange({ centreOnPlate: event.target.checked })} data-testid="lid-centre-on-plate" />
+        <span>{t("lid.centreOnPlate")}</span>
+      </label>
+      {settings.centreOnPlate ? <span className="shell-openings-summary">{t("lid.centreOnPlateHint")}</span> : null}
+
       {preview ? (
         <div className="lid-preview" data-testid="lid-preview">
           <label className="edge-modifier-field offset-copy">

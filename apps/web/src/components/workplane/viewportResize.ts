@@ -11,7 +11,7 @@ import { edgeSnapGuide, snapResizeEdge, type EdgeSnapTarget, type MoveWallSnap, 
 import { footprintFollowerPatch, scaledHorizontalShapePatch, worldBoxOfShapes } from "@/lib/scaleByPercent";
 import { POSITION_TYPED_LIMIT } from "@/lib/workplaneSettings";
 import { heightPatchKeepingBase, shapeIsTurned } from "@/lib/rotationPivot";
-import { cleanNearZero, proportionalResizeScale, resizedImportedMeshPositions, resizedShapeSize, shapeDepth, shapeHasTaper, shapeWidth } from "@/lib/workplaneShapes";
+import { cleanNearZero, keepsRoundFootprint, proportionalResizeScale, resizedImportedMeshPositions, resizedShapeSize, shapeDepth, shapeHasTaper, shapeWidth } from "@/lib/workplaneShapes";
 import { type DimensionMark, type RotationAxis, type RotationPlaneView, type RotationWheelView, type TransformHandleKind } from "@/components/workplane/TransformOverlay";
 import type { WorkplaneShape } from "@/types/layerling";
 import { directionIsOwnShapeAxis } from "@/lib/geometryRotation";
@@ -181,7 +181,8 @@ export function resizedShapePatchFromFrame(shape: WorkplaneShape, center: THREE.
     ...footprintFollowerPatch(shape, width / Math.max(MIN_SHAPE_SIZE, shapeWidth(shape)), depth / Math.max(MIN_SHAPE_SIZE, shapeDepth(shape))),
   };
   if (shape.kind === "cone") {
-    patch.baseRadius = width / 2;
+    // A cone on its tip (base radius 0, from MCP or a script) stays on its tip: its top radius follows the width.
+    patch.baseRadius = shape.baseRadius === 0 ? 0 : width / 2;
   }
   if (shape.kind === "star") {
     Object.assign(patch, starSettingsForSize({ ...shape, width: shapeWidth(shape), depth: shapeDepth(shape) }, width, depth));
@@ -383,7 +384,8 @@ function resizeShapeFromFrameHandleBox(
   // A Hirth joint too: stretched, its teeth no longer interlock all round (#1016).
   // Not for a body lying on its side (Discussion #1838): its footprint is then its length and one diameter (see below).
   const lying = Boolean(frame.lying);
-  if (!lying && (shape.kind === "cylinder" || shape.kind === "star" || shape.kind === "hirth" || shape.kind === "pulley" || shape.kind === "finishingWasher") && (signs.x || signs.z)) {
+  // A knurl and a round gear as well: canonicalizeShape makes them round again, and the body slid off its handle.
+  if (!lying && keepsRoundFootprint(shape) && (signs.x || signs.z)) {
     const diameter = signs.x && signs.z ? (nextWidth + nextDepth) / 2 : signs.x ? nextWidth : nextDepth;
     nextWidth = diameter;
     nextDepth = diameter;
@@ -663,7 +665,8 @@ function resizeShapeAlongFrameNormalBox(
   };
   // A body lying on its side (Discussion #1838): the height handle pulls one of its sideways measures. A round body
   // keeps its diameter round, and a cone, a star or a tapered body the settings that follow its width and length.
-  if (frame.lying && dimensionAxis.axis !== "height") {
+  // Not only alone: in a selection with others the frame is not the lying body's own, but its axis is still sideways.
+  if (dimensionAxis.axis !== "height") {
     const round = keepsRoundFootprint(shape);
     const scaleX = dimensionAxis.axis === "width" || round ? Math.abs(scale) : 1;
     const scaleZ = dimensionAxis.axis === "depth" || round ? Math.abs(scale) : 1;
@@ -679,18 +682,8 @@ function resizeShapeAlongFrameNormalBox(
       elevation: cleanNearZero(tidy(nextCenter.y - shape.height / 2), 0.0005),
     };
   }
-  if (dimensionAxis.axis === "width") {
-    patch.width = Math.max(MIN_SHAPE_SIZE, shapeWidth(shape) * Math.abs(scale));
-    patch.size = resizedShapeSize(patch.width, shapeDepth(shape));
-    patch.elevation = cleanNearZero(nextCenter.y - shape.height / 2, 0.0005);
-  } else if (dimensionAxis.axis === "depth") {
-    patch.depth = Math.max(MIN_SHAPE_SIZE, shapeDepth(shape) * Math.abs(scale));
-    patch.size = resizedShapeSize(shapeWidth(shape), patch.depth);
-    patch.elevation = cleanNearZero(nextCenter.y - shape.height / 2, 0.0005);
-  } else {
-    patch.height = Math.max(MIN_SHAPE_SIZE, shape.height * Math.abs(scale));
-    patch.elevation = cleanNearZero(nextCenter.y - patch.height / 2, 0.0005);
-  }
+  patch.height = Math.max(MIN_SHAPE_SIZE, shape.height * Math.abs(scale));
+  patch.elevation = cleanNearZero(nextCenter.y - patch.height / 2, 0.0005);
   return patch;
 }
 
@@ -796,23 +789,18 @@ export function scaleSelectionItems(
     const depth = sized(shapeDepth(item.startShape) * Math.abs(nextZ.scale));
     const actualScaleX = width / Math.max(MIN_SHAPE_SIZE, shapeWidth(item.startShape));
     const actualScaleZ = depth / Math.max(MIN_SHAPE_SIZE, shapeDepth(item.startShape));
-    const patch = {
+    // A GT2 pulley (Discussion #1319) takes its new size as teeth before a Shift scale sets its belt width from them.
+    const patch = pulleySizedPatch(item.startShape, {
       ...scaledHorizontalShapePatch(item.startShape, actualScaleX, actualScaleZ),
       x: nextItemCenter.x,
       z: nextItemCenter.z,
       elevation: cleanNearZero(nextItemCenter.y - item.startShape.height / 2, 0.0005),
-    } satisfies Partial<WorkplaneShape>;
+    });
     return {
       id: item.id,
       patch: patchWithUniformHeightScale(item.startShape, patch, uniformScale, heightAnchorY),
     };
   });
-}
-
-/** Bodies that are round across: their width and depth are one diameter, so they never become an oval. */
-function keepsRoundFootprint(shape: WorkplaneShape) {
-  if (shape.kind === "gear") return shape.gearType !== "rack" && (shape.gearProfile === "involute" || shape.gearProfile === "round");
-  return shape.kind === "cylinder" || shape.kind === "star" || shape.kind === "knurl" || shape.kind === "hirth" || shape.kind === "pulley" || shape.kind === "finishingWasher";
 }
 
 /**
@@ -918,13 +906,14 @@ export function turnedItemScalePatch(
   const width = sized(shapeWidth(shape) * widthScale);
   const depth = sized(shapeDepth(shape) * depthScale);
   const height = Math.abs(heightScale - 1) < 1e-9 ? shape.height : sized(shape.height * heightScale);
-  const patch: Partial<WorkplaneShape> = {
+  // A GT2 pulley (Discussion #1319) takes the sizes as teeth and belt width; its bottom is set below from what they give.
+  const patch: Partial<WorkplaneShape> = pulleySizedPatch(shape, {
     ...scaledHorizontalShapePatch(shape, width / Math.max(MIN_SHAPE_SIZE, shapeWidth(shape)), depth / Math.max(MIN_SHAPE_SIZE, shapeDepth(shape))),
     ...(height !== shape.height ? { height } : {}),
     x: center.x,
     z: center.z,
     elevation: center.y - height / 2,
-  };
+  });
   const startBottom = worldBoxOfShapes([shape]).min.y;
   const wantedBottom = heightAnchorY + (startBottom - heightAnchorY) * uniformScale;
   const delta = wantedBottom - worldBoxOfShapes([{ ...shape, ...patch } as WorkplaneShape]).min.y;

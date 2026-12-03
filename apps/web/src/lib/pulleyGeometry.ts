@@ -156,12 +156,17 @@ export function pulleyFromSize(shape: PulleySource, size: { width?: number; heig
 }
 
 /**
- * A patch that sizes a pulley - a dragged handle, a typed width or height - turned into the teeth
- * and the belt width that make that size, with the box they then give. Other shapes' patches pass.
+ * A patch that sizes a pulley - a dragged handle, a typed width or height, a scale - turned into the teeth
+ * and the belt width that make that size, with the box they then give. Other shapes' patches pass. Its
+ * diameter is the width or the depth that changes; of two that change apart, the one that changes the most.
  */
 export function pulleySizedPatch(shape: WorkplaneShape, patch: Partial<WorkplaneShape>): Partial<WorkplaneShape> {
   if (shape.kind !== "pulley") return patch;
-  const sized = pulleyFromSize({ ...shape, ...patch }, { width: patch.width ?? patch.depth, height: patch.height });
+  const change = (next: number | undefined, current: number) => (Number.isFinite(next) && (next as number) > 0 && current > 0 && Math.abs((next as number) - current) > 1e-6 ? Math.abs(Math.log((next as number) / current)) : 0);
+  const widthChange = change(patch.width, shape.width);
+  const depthChange = change(patch.depth, shape.depth ?? shape.width);
+  const diameter = depthChange > widthChange ? patch.depth : widthChange > 0 ? patch.width : patch.width ?? patch.depth;
+  const sized = pulleyFromSize({ ...shape, ...patch }, { width: diameter, height: patch.height });
   return { ...patch, ...sized, ...pulleyFootprint({ ...shape, ...patch, ...sized }) };
 }
 

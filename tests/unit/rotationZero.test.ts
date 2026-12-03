@@ -3,7 +3,8 @@ import { selectionFrameForShapes } from "@/components/workplane/viewportShapeObj
 import { meshForShape } from "@/lib/editorMeshCore";
 import { noteAnchorWorld } from "@/lib/noteAnchoring";
 import { shapeIsTurned, shapePivotFromWorld, shapePivotWorld } from "@/lib/rotationPivot";
-import { canTakeRotationAsZero, notesOnNewFrame, rotationTakenAsZero } from "@/lib/rotationZero";
+import { groupedShape, quaternionForShape, restoreGroupedChildren } from "@/lib/editorBooleans";
+import { canTakeGroupRotationAsZero, canTakeRotationAsZero, groupPartsForRotationAsZero, groupTakenAsZero, notesOnNewFrame, rotationTakenAsZero } from "@/lib/rotationZero";
 import { canonicalizeShape } from "@/lib/workplaneShapes";
 import type { WorkplaneNote, WorkplaneShape } from "@/types/layerling";
 
@@ -85,5 +86,72 @@ describe("a mesh's rotation taken as zero (Discussion #2067)", () => {
       expect(canTakeRotationAsZero(shape)).toBe(false);
       expect(rotationTakenAsZero(shape)).toBeNull();
     });
+  });
+});
+
+describe("a group's rotation taken as zero (Discussion #2321)", () => {
+  const part = (id: string, kind: string, patch: Partial<WorkplaneShape>) => canonicalizeShape({
+    id, name: id, kind, color: "#d41721", x: 0, z: 0, elevation: 0, size: 20, width: 20, depth: 20, height: 10, rotation: 0, ...patch,
+  } as WorkplaneShape);
+
+  /** Boxes, a cylinder and a wedge grouped, then laid on a slant as "Lay flat on face" leaves a group. */
+  function turnedGroup(patch: Partial<WorkplaneShape> = {}) {
+    const group = groupedShape([
+      part("box1", "box", { x: -15, width: 10, depth: 120, height: 14 }),
+      part("box2", "box", { x: 15, width: 10, depth: 120, height: 14 }),
+      part("tube", "cylinder", { width: 16, depth: 16, height: 120, rotationX: 90, elevation: 0, z: 0 }),
+      part("wedge", "wedge", { x: 0, z: 70, width: 40, depth: 20, height: 14 }),
+    ])!;
+    return canonicalizeShape({ ...group, name: "Profile", rotation: 20, rotationX: 48.37, ...patch });
+  }
+
+  const regroup = (before: WorkplaneShape) => groupTakenAsZero(before, canonicalizeShape(groupedShape(groupPartsForRotationAsZero(before)!)!));
+
+  it("groups the parts again where they stand, with the frame along the plate and their measures kept", () => {
+    const before = turnedGroup();
+    expect(canTakeGroupRotationAsZero(before)).toBe(true);
+    const after = regroup(before);
+    expect(shapeIsTurned(after)).toBe(false);
+    expect(after.id).toBe(before.id);
+    expect(after.name).toBe("Profile");
+    const frame = selectionFrameForShapes([after], [after.id])!;
+    [[frame.xAxis, [1, 0, 0]], [frame.yAxis, [0, 1, 0]], [frame.zAxis, [0, 0, 1]]].forEach(([axis, want]) =>
+      (axis as { toArray(): number[] }).toArray().forEach((value, i) => expect(value).toBeCloseTo((want as number[])[i], 9)));
+    // Opened again, every part is the same shape, with the same measures, at the same spot and turned the same way.
+    const was = restoreGroupedChildren(before);
+    const is = restoreGroupedChildren(after);
+    expect(is.map((shape) => shape.kind)).toEqual(was.map((shape) => shape.kind));
+    is.forEach((shape, i) => {
+      (["x", "z", "elevation", "width", "depth", "height"] as const).forEach((key) => expect(shape[key] ?? 0).toBeCloseTo(was[i][key] ?? 0, 6));
+      expect(Math.abs(quaternionForShape(shape).dot(quaternionForShape(was[i])))).toBeCloseTo(1, 9);
+    });
+  });
+
+  it("keeps the pivot and pinned notes on their spot", () => {
+    const plain = turnedGroup();
+    const before = { ...plain, rotationPivot: shapePivotFromWorld(plain, { x: 3, y: 9, z: -4 } as never) };
+    const after = regroup(before);
+    const pivot = shapePivotWorld(after)!;
+    expect(pivot.x).toBeCloseTo(3, 6);
+    expect(pivot.y).toBeCloseTo(9, 6);
+    expect(pivot.z).toBeCloseTo(-4, 6);
+    const note = { id: "n", text: "here", anchor: { shapeId: before.id, normalized: [0.2, 0.9, -0.4] } } as unknown as WorkplaneNote;
+    const [moved] = notesOnNewFrame([note], before, after);
+    const spot = noteAnchorWorld(before, note.anchor!.normalized);
+    const now = noteAnchorWorld(after, moved.anchor!.normalized);
+    (["x", "y", "z"] as const).forEach((axis) => expect(now[axis]).toBeCloseTo(spot[axis], 6));
+  });
+
+  it("refuses groups that would lose something, and one that is not turned", () => {
+    expect(groupPartsForRotationAsZero(turnedGroup({ rotation: 0, rotationX: 0 }))).toBeNull();
+    const plain = turnedGroup();
+    [
+      { ...plain, groupOperation: "bundle" },
+      { ...plain, groupOperation: "hull" },
+      { ...plain, locked: true },
+      { ...plain, edgeTreatments: [{}] },
+      { ...plain, groupedShapes: plain.groupedShapes!.map((shape, i) => (i === 0 ? { ...shape, locked: true } : shape)) },
+    ].forEach((shape) => expect(canTakeGroupRotationAsZero(shape as unknown as WorkplaneShape)).toBe(false));
+    expect(canTakeRotationAsZero(plain)).toBe(false);
   });
 });

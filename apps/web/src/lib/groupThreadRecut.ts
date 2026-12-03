@@ -1,6 +1,13 @@
+import * as THREE from "three";
 import { restoreGroupedChildren } from "@/lib/editorBooleans";
 import { localGroupBounds } from "@/lib/editorMeshCore";
+import { quaternionForShape } from "@/lib/geometryRotation";
+import { groupMarksOf } from "@/lib/groupMarks";
 import { groupedContentScale, groupKeepsPartsOnResize } from "@/lib/groupScale";
+import { canPaintShape } from "@/lib/paint";
+import { rebasePaintStrokes } from "@/lib/paintMesh";
+import { carryShapePivot } from "@/lib/rotationPivot";
+import { mirrorSign, shapeHasShapeDeform } from "@/lib/workplaneShapes";
 import type { WorkplaneShape } from "@/types/layerling";
 
 /** A group stretched by less than this along every axis counts as its own size. */
@@ -14,13 +21,14 @@ function holdsThread(parts: readonly WorkplaneShape[]): boolean {
  * A group with a thread in it that has been resized (Discussion #1066). A group with a hole is cut into one body when
  * it is made, and resizing only stretches that body, the thread's turns and tapped holes with it; such a group is
  * cut again from its parts, the thread round and at its chosen size. A locked
- * group stays as it is, and one with edges or a texture on it keeps them rather than losing them to a new cut.
+ * group stays as it is, and one with edges, a texture or a taper, twist or lean on it keeps them rather than losing
+ * them to a new cut.
  */
 export function groupNeedsThreadRecut(shape: WorkplaneShape): boolean {
   const parts = shape.groupedShapes;
   // Only a plain group is cut as Group cuts it; an intersection, a hull or a loft is made another way.
   if (!parts?.length || (shape.groupOperation && shape.groupOperation !== "group") || shape.locked) return false;
-  if (shape.edgeTreatments?.length || shape.surfaceTexture) return false;
+  if (shape.edgeTreatments?.length || shape.surfaceTexture || shapeHasShapeDeform(shape)) return false;
   // A group that keeps its holes and small parts is built again from its parts anyway, its threads as chosen (#526).
   if (groupKeepsPartsOnResize(shape)) return false;
   if (!holdsThread(parts)) return false;
@@ -35,8 +43,27 @@ export function groupNeedsThreadRecut(shape: WorkplaneShape): boolean {
  */
 export function threadRecutParts(shape: WorkplaneShape): WorkplaneShape[] {
   const children = shape.groupedShapes ?? [];
-  const restored = restoreGroupedChildren({ ...shape, rotation: 0, rotationX: 0, rotationZ: 0, mirrorX: false, mirrorY: false, mirrorZ: false });
+  // Shown: a hidden group's parts would come back hidden and be left out of the cut, and the group lost its body.
+  const restored = restoreGroupedChildren({ ...shape, hidden: false, rotation: 0, rotationX: 0, rotationZ: 0, mirrorX: false, mirrorY: false, mirrorZ: false });
   return restored.map((part, index) => threadAsChosen(part, children[index]));
+}
+
+/**
+ * The group cut again from its parts, a stretched group with a thread inside it first (its tapped hole would otherwise
+ * go into the new cut stretched as it is), and put where the old one stood. Null when a cut could not be made.
+ */
+export async function threadRecutGroup(
+  shape: WorkplaneShape,
+  build: (parts: WorkplaneShape[]) => Promise<{ group: WorkplaneShape | null }>,
+): Promise<WorkplaneShape | null> {
+  const parts = threadRecutParts(shape);
+  for (let index = 0; index < parts.length; index += 1) {
+    if (!groupNeedsThreadRecut(parts[index])) continue;
+    const inner = await threadRecutGroup(parts[index], build);
+    if (inner) parts[index] = inner;
+  }
+  const result = await build(parts);
+  return result.group ? placeRecutGroup(result.group, shape) : null;
 }
 
 /**
@@ -63,12 +90,18 @@ export function threadAsChosen(part: WorkplaneShape, original: WorkplaneShape | 
 }
 
 /**
- * The group cut again, put where the old one stood: the same object (id, name, colour and other settings), turned and
- * mirrored as it was, its middle where the old one's was.
+ * The group cut again, put where the old one stood: the same object (id, name, colour and its other settings), turned
+ * and mirrored as it was. The parts were laid out round the old group's middle; where the new cut's middle lies off it
+ * (a thread that kept its size at one side), that offset turns and mirrors with the group, so every part stays put.
  */
 export function placeRecutGroup(recut: WorkplaneShape, original: WorkplaneShape): WorkplaneShape {
-  const middle = (original.elevation ?? 0) + original.height / 2;
-  return {
+  const middle = new THREE.Vector3(original.x, (original.elevation ?? 0) + original.height / 2, original.z);
+  const offset = new THREE.Vector3(
+    (recut.x - original.x) * mirrorSign(original.mirrorX),
+    ((recut.elevation ?? 0) + recut.height / 2 - middle.y) * mirrorSign(original.mirrorY),
+    (recut.z - original.z) * mirrorSign(original.mirrorZ),
+  ).applyQuaternion(quaternionForShape(original));
+  const placed: WorkplaneShape = {
     ...recut,
     id: original.id,
     name: original.name,
@@ -78,15 +111,25 @@ export function placeRecutGroup(recut: WorkplaneShape, original: WorkplaneShape)
     hidden: original.hidden,
     groupOperation: original.groupOperation,
     multicolor: original.multicolor,
-    rotationPivot: original.rotationPivot,
+    groupResize: original.groupResize,
+    edgeResizeMode: original.edgeResizeMode,
+    formulas: original.formulas,
+    supportRibFor: original.supportRibFor,
+    breakawayBase: original.breakawayBase,
+    stencilBridge: original.stencilBridge,
+    ...groupMarksOf(original),
+    rotationPivot: undefined,
     rotation: original.rotation,
     rotationX: original.rotationX,
     rotationZ: original.rotationZ,
     mirrorX: original.mirrorX,
     mirrorY: original.mirrorY,
     mirrorZ: original.mirrorZ,
-    x: original.x,
-    z: original.z,
-    elevation: middle - recut.height / 2,
+    x: middle.x + offset.x,
+    z: middle.z + offset.z,
+    elevation: middle.y + offset.y - recut.height / 2,
   };
+  // Paint lay on the old body, where it stays in the world (as Done after opening a group carries it).
+  if (original.paint?.length && canPaintShape(placed)) placed.paint = rebasePaintStrokes(original.paint, original, placed);
+  return carryShapePivot(original, placed);
 }

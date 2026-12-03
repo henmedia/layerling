@@ -20,6 +20,7 @@ import { shellOpenSides } from "@/lib/shellLimits";
 import { offsetTorusRadii, torusSolid } from "@/lib/cadTorus";
 import { CANNOT_OFFSET_MESSAGE, offsetSolid, offsetSolidSideways, orientedFaceNormal, shellLoftByCavity, shellSolid, shellThreadByCore, threadShellCoreOf, type ThreadShellCore } from "@/lib/cadShell";
 import { chamfilletSolid } from "@/lib/cadChamfillet";
+import { chamferDistAngleFromSharedFaces } from "@/lib/cadChamferReference";
 import { isBundleScopeKey } from "@/lib/cadModifierGroups";
 import { cadLidSolid } from "@/lib/cadLid";
 import { concaveFilletSolid } from "@/lib/cadConcaveFillet";
@@ -249,7 +250,8 @@ function reconstructPrimitiveSolid(cad: OcctKernel, primitive: CadModifierPrimit
     const baseRadius = primitive.baseRadius;
     const topRadius = primitive.topRadius;
     const height = primitive.height;
-    if (![baseRadius, topRadius, height].every(Number.isFinite) || baseRadius <= 0 || topRadius < 0 || height <= 0) {
+    // Either end may be a point (a cone on its tip has a base radius of 0), not both.
+    if (![baseRadius, topRadius, height].every(Number.isFinite) || baseRadius < 0 || topRadius < 0 || !(baseRadius > 0 || topRadius > 0) || height <= 0) {
       throw new Error("The selected primitive has invalid dimensions");
     }
     // The kernel refuses a cone of two equal radii: that one is a cylinder, standing the same way on the same base.
@@ -1066,7 +1068,7 @@ function treatEdges(cad: OcctKernel, solid: ShapeHandle, edges: ShapeHandle[], r
   if (request.kind === "chamfillet") return chamfilletSolid(cad, solid, edges, request.amount, request.chamferAngle);
   return Math.abs(request.chamferAngle - 45) < 0.001
     ? cad.chamfer(solid, edges, request.amount)
-    : cad.chamferDistAngle(solid, edges, request.amount, request.chamferAngle);
+    : chamferDistAngleFromSharedFaces(cad, solid, edges, request.amount, request.chamferAngle);
 }
 
 /*
@@ -1181,7 +1183,8 @@ function treatPastInnerCorners(cad: OcctKernel, solid: ShapeHandle, entries: { i
   const touchingIds = edgesTouchingEnds(edgeInfos, entries.map((entry) => entry.id));
   // An edge shorter than the size, a sliver where one disc barely shows between two others, leaves the kernel nothing
   // to hold on to: forced past it, it made faces that crossed or crashed outright. Then the refusal stands.
-  if ([...entries.map((entry) => entry.id), ...touchingIds].some((id) => polylineLength(edgeInfos[id]?.points ?? []) < request.amount)) return null;
+  const edgeById = new Map(edgeInfos.map((edge) => [edge.id, edge]));
+  if ([...entries.map((entry) => entry.id), ...touchingIds].some((id) => polylineLength(edgeById.get(id)?.points ?? []) < request.amount)) return null;
   const touching = touchingIds.map((id) => edgeHandles[id]).filter((edge): edge is ShapeHandle => edge !== undefined);
   // The look for the corners counts towards the time as well: on a body of many faces it alone took 14 s (Issue #1812).
   const corners = innerCornerEdges(cad, solid, touching, request.amount, deadline);
@@ -1662,7 +1665,7 @@ self.onmessage = async (event: MessageEvent<CadModifierWorkerRequest>) => {
     });
     return;
   }
-  const kernelRefused = request.type === "preview" && (rawMessage.includes("WebAssembly.Exception") || rawMessage.includes("fillet:") || rawMessage.includes("chamfer:") || rawMessage.includes("chamferDistAngle:"));
+  const kernelRefused = request.type === "preview" && (rawMessage.includes("WebAssembly.Exception") || rawMessage.includes("fillet:") || rawMessage.includes("filletVariable:") || rawMessage.includes("chamfer:") || rawMessage.includes("chamferDistAngle:"));
   const message = kernelRefused
     ? request.kind === "deleteFace"
       ? DELETE_FACES_UNCHANGED_MESSAGE
@@ -1677,7 +1680,8 @@ self.onmessage = async (event: MessageEvent<CadModifierWorkerRequest>) => {
     post({ type: "error", requestId: request.requestId, message: rawMessage, failedEdgeIds: error.failedEdgeIds, tightestBend: error.tightestBend });
     return;
   }
-  const failedEdgeIds = kernelRefused && error instanceof EdgeTreatmentError ? error.failedEdgeIds : undefined;
+  // A scoop keeps the kernel's own words, which the panel translates, and marks the edges that refuse alone as well.
+  const failedEdgeIds = (kernelRefused || rawMessage.includes("filletConcave:")) && error instanceof EdgeTreatmentError ? error.failedEdgeIds : undefined;
   post({ type: "error", requestId: request.requestId, message, ...(failedEdgeIds ? { failedEdgeIds } : {}) });
 };
 

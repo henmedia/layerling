@@ -100,6 +100,12 @@ Klicke in Chrome oder Edge in den Einstellungen unter {{ui:workspace.controls}} 
 
 Mehr dazu: [Sich bewegen](chapter:ansicht-und-arbeitsebene#sich-bewegen)
 
+### Ein Klick auf Oben im Ansichtswürfel dreht meinen ganzen Entwurf. Warum?
+
+Oben dreht die Ansicht immer so, dass die Vorderseite der Platte unten liegt. Hast du vorher von hinten oder von der Seite geschaut, schwenkt der Entwurf dafür herum. Soll die Ansicht so gedreht bleiben, wie sie steht, öffne die Einstellungen und schalte unter {{ui:workspace.appearance}} {{ui:workspace.viewCubeKeepsTurn}} ein: Oben und Unten, auch die Tasten [[5]] und [[6]], schauen dann gerade hinunter oder hinauf und behalten die Drehung, auf die nächste Vierteldrehung gerundet.
+
+Mehr dazu: [Darstellung: die Ansicht](chapter:ansicht-und-arbeitsebene#darstellung-die-ansicht)
+
 ## KI
 
 ### Wie richte ich eine KI am einfachsten ein?
@@ -240,6 +246,12 @@ Mehr dazu: [Füllung und Silhouette](chapter:skizzen#fuellung-und-silhouette)
 
 ## Verrunden und Fasen
 
+### Wie runde ich die Ecken einer Box oder Platte ab?
+
+Für ein neues Teil nimm {{ui:shape.roundedBox}} aus {{ui:library.section.basic}} statt der {{ui:shape.box}}. {{ui:prop.cornerFillet}} in den Eigenschaften oder der Punkt am Modell stellt den Radius der vier senkrechten Ecken ein, und sie bleiben rund, wenn du die Größe änderst. {{ui:prop.topBottomFillet}} rundet auch die Kanten oben und unten; für eine flache Platte lass es auf 0. Bei einem Körper, den es schon gibt: wähle ihn, klicke {{ui:editor.tool.fillet}}, dann {{ui:edge.verticalEdges}}, stelle die Größe ein und klicke {{ui:edge.apply}}.
+
+Mehr dazu: [Kanten fasen und verrunden](chapter:kanten-und-aushoehlen#kanten-fasen-und-verrunden)
+
 ### Warum lässt sich eine Verrundung nicht anwenden?
 
 Meist ist sie für die Stelle zu groß: Sie würde in die Nachbarflächen laufen, oder die Kante biegt enger, als der Radius ist. Oft reichen ein oder zwei Millimeter weniger, und an spitzen Winkeln braucht eine Verrundung mehr Platz, als ihr Radius vermuten lässt. Lassen sich die Kanten nicht zusammen verrunden, nimm weniger auf einmal; die Kante, die im Weg ist, wird rot gezeichnet. {{ui:edge.findLargest}} sucht die Größe für dich.
@@ -267,6 +279,12 @@ Mehr dazu: [Ein importiertes Netz exakt machen](chapter:dateien-und-speichern#ei
 Eine Gruppe, deren Größe geändert wird, streckt alles in ihr, als wäre es auf Gummi gezeichnet. Wähle in den Einstellungen der Gruppe unter {{ui:inspector.groupResize}} den Punkt {{ui:inspector.groupResizeKeepParts}}: Teile, die über die ganze Gruppe reichen, werden gestreckt, Löcher und kleine Teile behalten ihre Größe und ihren Abstand zur näheren Seite.
 
 Mehr dazu: [Größe ändern: Aussparungen und kleine Teile behalten](chapter:koerper-und-aussparungen#groesse-aendern-aussparungen-und-kleine-teile-behalten)
+
+### Warum bleibt mein Zylinder rund, wenn ich an einer Seite ziehe?
+
+Ein Zylinder hat nur einen Durchmesser, darum ändert jeder Griff beide Seiten zugleich, ob {{ui:inspector.keepProportions}} an ist oder nicht. Für ein Oval wähle den Zylinder und klicke in seinen Eigenschaften auf {{ui:inspector.makeEllipse}}: Er wird zur {{ui:shape.ellipse}}, derselbe Körper, deren Länge und Breite du dann einzeln einstellst. Ein Zylinder mit Fase, Verrundung oder Wand oder ein gedrehter oder gruppierter lässt sich so nicht umwandeln; nimm dafür gleich die {{ui:shape.ellipse}}.
+
+Mehr dazu: [Die Einstellungen der Form](chapter:formen#die-einstellungen-der-form)
 
 ### Warum klappt das Gruppieren nicht, oder warum hat das Ergebnis Lücken?
 
@@ -316,6 +334,12 @@ Wähle mindestens drei Teile aus, drücke [[L]] ({{ui:editor.tool.align}}) und k
 
 Mehr dazu: [Gleiche Abstände](chapter:auswaehlen-und-anordnen#gleiche-abstaende)
 
+### Wie mache ich den Boden eines ausgehöhlten Körpers dicker als die Wände?
+
+{{ui:editor.tool.hollow}} gibt Wänden und Boden dieselbe Dicke. Höhle den Körper zuerst aus, wähle ihn dann aus und öffne {{ui:faceTool.title}} in der Gruppe {{ui:editor.section.mirrorPattern}}, klicke auf die Innenseite des Bodens, wähle {{ui:faceTool.direction.out}}, lass {{ui:faceTool.inset}} auf 0 und stelle {{ui:faceTool.depth}} auf die zusätzliche Dicke ein, zum Beispiel 2 mm für einen 4 mm dicken Boden unter 2 mm Wänden. Klicke dann auf {{ui:faceTool.apply}}. Die Außenmaße bleiben, wie sie sind.
+
+Mehr dazu: [Eine Fläche heraus- oder hineinziehen](chapter:auswaehlen-und-anordnen#eine-flaeche-heraus-oder-hineinziehen)
+
 ## Drucken und Export
 
 ### STL, 3MF, OBJ oder STEP: Was nehme ich?
@@ -326,7 +350,7 @@ Mehr dazu: [Exportieren](chapter:dateien-und-speichern#exportieren)
 
 ### Wie kommen meine Farben in den Slicer?
 
-Exportiere 3MF. Jeder Körper behält seine Farbe, und ein Körper, der in mehreren Farben bemalt ist, trägt die Bemalung auf seinen Flächen. Bambu Studio und OrcaSlicer fragen beim Öffnen, wie die Farben deinen Filamenten zugeordnet werden. In einer Datei mit mehr als einer Farbe ist zusätzlich jede Fläche mit dem Filament ihrer Farbe bemalt, damit auch OrcaSlicer und die darauf aufbauenden Slicer die Farben übernehmen. Das Exportfenster zeigt die Farben unter {{ui:export.colors.title}}, nummeriert in der Reihenfolge, in der der Slicer daraus die Filamente 1, 2, 3 … macht: Kommen im Druck Farben vertauscht heraus, sieh nach, welches Filament jede Nummer bekommen hat. Zwei fast gleiche Farben werden trotzdem zwei Filamente; {{ui:export.colors.merge}} macht eine daraus.
+Exportiere 3MF. Jeder Körper behält seine Farbe, und ein Körper, der in mehreren Farben bemalt ist, trägt die Bemalung auf seinen Flächen. Bambu Studio und OrcaSlicer fragen beim Öffnen, wie die Farben deinen Filamenten zugeordnet werden. Jeder Körper kommt mit dem Filament seiner Farbe an, das du im Slicer ändern kannst; bei einem Körper mit mehreren Farben sind zusätzlich die Flächen mit ihren Filamenten bemalt, damit auch OrcaSlicer und die darauf aufbauenden Slicer diese Farben übernehmen. Das Exportfenster zeigt die Farben unter {{ui:export.colors.title}}, nummeriert in der Reihenfolge, in der der Slicer daraus die Filamente 1, 2, 3 … macht: Kommen im Druck Farben vertauscht heraus, sieh nach, welches Filament jede Nummer bekommen hat. Zwei fast gleiche Farben werden trotzdem zwei Filamente; {{ui:export.colors.merge}} macht eine daraus.
 Zwei beliebige andere legst du unter {{ui:export.colors.combine}} zusammen: Wähle die Farbe, die wegfällt, und die, zu der sie wird. So verschwindet auch eine Farbe, die du fast überall übermalt hast und deren letzte Krümel trotzdem ein eigenes Filament wurden.
 
 Übernimmt dein Slicer, zum Beispiel Creality Print, die Farben einzelner Körper nicht, wähle alle Teile aus, klicke {{ui:editor.tool.group}}, schalte {{ui:inspector.multicolor}} ein ([[Shift+M]]) und exportiere noch einmal als 3MF.

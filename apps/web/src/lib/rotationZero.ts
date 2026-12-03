@@ -1,7 +1,9 @@
 import * as THREE from "three";
 import { meshForShape } from "@/lib/editorMeshCore";
 import { noteAnchorFromWorld, noteAnchorWorld } from "@/lib/noteAnchoring";
+import { restoreGroupedChildren } from "@/lib/editorBooleans";
 import { carryShapePivot, shapeIsTurned } from "@/lib/rotationPivot";
+import { groupHeld } from "@/lib/shapeLock";
 import { cleanNearZero, meshYawDegrees, shapeDepth, shapeHasShapeDeform, shapeWidth } from "@/lib/workplaneShapes";
 import type { WorkplaneNote, WorkplaneShape } from "@/types/layerling";
 
@@ -26,6 +28,66 @@ export function canTakeRotationAsZero(shape: WorkplaneShape) {
     && !shape.edgeTreatments?.length && !shape.edgeTreatmentHistory?.length
     && !shape.paint?.length && !shape.surfaceTexture && !shape.cylinderWrap && !shape.moldOf
     && !shapeHasShapeDeform(shape);
+}
+
+/**
+ * Whether the body is a plain group that can take its rotation as zero by being grouped again where it stands
+ * (Discussion #2321): its parts keep their measures and come back turned the way they stand, and the new group's
+ * frame lies along the plate. A locked group, a bundle, a hull, an intersection, a loft and a group with edge work,
+ * paint, a texture, a wrap or a taper would lose what they are. A mirrored group is fine: its parts come back mirrored.
+ */
+export function canTakeGroupRotationAsZero(shape: WorkplaneShape) {
+  // Grouping leaves a locked part out, so a group holding one is not built again.
+  return (shape.groupedShapes?.length ?? 0) >= 2 && !shape.groupedShapes?.some((part) => part.locked)
+    && (shape.groupOperation ?? "group") === "group"
+    && !groupHeld(shape)
+    // A QR code, SBC board or fan is made again from its card in its own frame: with the turn in its parts it would lose it.
+    && !shape.layeredText && !shape.layeredIcon && !shape.qrCode && !shape.sbcBoard && !shape.fan
+    && !shape.edgeTreatments?.length && !shape.edgeTreatmentHistory?.length
+    && !shape.paint?.length && !shape.surfaceTexture && !shape.cylinderWrap && !shape.moldOf
+    && !shape.previewOnly
+    && !shapeHasShapeDeform(shape);
+}
+
+/** Whether the body's turn can be taken as zero: a plain mesh, or a plain group. */
+export function canTakeAnyRotationAsZero(shape: WorkplaneShape) {
+  return canTakeRotationAsZero(shape) || canTakeGroupRotationAsZero(shape);
+}
+
+/** The parts of a group where they stand, to be grouped again with a frame along the plate; null when it cannot be done. */
+export function groupPartsForRotationAsZero(shape: WorkplaneShape): WorkplaneShape[] | null {
+  if (!canTakeGroupRotationAsZero(shape) || !shapeIsTurned(shape)) return null;
+  // A hidden group's parts come back shown: hidden, they were left out of the new cut and the group lost its body.
+  const parts = restoreGroupedChildren(shape.hidden ? { ...shape, hidden: false } : shape);
+  return parts.length ? parts : null;
+}
+
+/**
+ * The group built again from its parts, carrying what the group itself had: its id, so notes and the selection stay
+ * with it, its name, colour, hole and pivot. A mirror of the group is in its parts now, and a taper of its own it cannot have.
+ */
+export function groupTakenAsZero(before: WorkplaneShape, rebuilt: WorkplaneShape): WorkplaneShape {
+  return carryShapePivot(before, {
+    ...rebuilt,
+    id: before.id,
+    name: before.name,
+    color: before.color,
+    hole: before.hole || rebuilt.hole,
+    transparent: before.transparent,
+    hidden: before.hidden,
+    groupResize: before.groupResize,
+    edgeResizeMode: before.edgeResizeMode,
+    supportRibFor: before.supportRibFor,
+    breakawayBase: before.breakawayBase,
+    stencilBridge: before.stencilBridge,
+    groupOperation: "group",
+    // Built again, the group is not a new one: it keeps the colours it showed (#1029).
+    multicolor: before.multicolor,
+    rotation: 0,
+    rotationX: 0,
+    rotationZ: 0,
+    formulas: undefined,
+  });
 }
 
 /** The body where it stands, with its turn in its mesh; null when it cannot be done or there is no turn. */

@@ -76,7 +76,7 @@ import { EDGE_ON_WORKPLANE_SINE, edgeOnWorkplanePoint, horizontalPlacementWorkpl
 import { capturePointer } from "@/lib/pointerCapture";
 import { useMiddleClick } from "@/lib/middleClick";
 import { printerPresetById } from "@/lib/printBed";
-import { plateCount, plateName, platesBounds, platesExtentX, platesExtentZ } from "@/lib/buildPlates";
+import { clampToPlates, isPointOnAnyPlate, plateCount, plateName, platesBounds, platesExtentX, platesExtentZ } from "@/lib/buildPlates";
 import { GuideHelpLink } from "@/components/GuideHelpLink";
 import { heightWithFaceOnGrid, liftDeltaOnGrid, liftGeometryForFrame, type SelectionFrame } from "@/lib/liftGeometry";
 import { slideAxisForHandle, slideAxisVector } from "@/lib/slideArrows";
@@ -92,7 +92,7 @@ import { useSpaceMouse } from "@/components/workplane/useSpaceMouse";
 import { canBeginShapeDrag, handleDimensionLimit, heightHandleLimit, typedDimensionLimit, DEFAULT_SNAP_GRID, effectiveViewSettings, normalizeSnapGrid, normalizeWorkspaceSettings, readWorkspaceDefault, saveShapeDefaultsForNewDesigns, saveWorkspaceDefault, customSnapGridLabel, snapGridForShortcut, snapGridForUnits, snapGridOptions, snapGridStep as snapStep, workplaneSettingsFingerprint, workspaceForUnits, workspaceHydrationSyncDecision, zoomDistanceScale, ZOOM_STEP_IN, ZOOM_STEP_OUT } from "@/lib/workplaneSettings";
 import { withShapeDefaults } from "@/lib/shapeDefaults";
 import { WORKPLANE_LINE_ELEVATION } from "@/lib/workplaneGrid";
-import { cleanNearZero, cleanRotationDegrees, isNonSolidShape, resizedShapeSize, shapeDepth, shapeHasTaper, shapeWidth, shapeWithParametricSource } from "@/lib/workplaneShapes";
+import { cleanNearZero, cleanRotationDegrees, isNonSolidShape, keepsRoundFootprint, resizedShapeSize, shapeDepth, shapeHasTaper, shapeWidth, shapeWithParametricSource } from "@/lib/workplaneShapes";
 import type { LayerlingMcpViewFace } from "@/lib/layerlingMcpProtocol";
 import { ownHeightSidePressed, ownSideForMark } from "@/lib/dimensionSides";
 import { SelectionCounter } from "@/components/workplane/SelectionCounter";
@@ -588,7 +588,7 @@ function patchWithKeptProportions(
   const followers = Object.fromEntries(Object.entries(footprintFollowerPatch(shape, factor, factor)).filter(([key]) => !(key in patch)));
   const horizontal = Math.abs(widthStep - 1) > 1e-6 || Math.abs(depthStep - 1) > 1e-6
     ? { ...patch, ...scaledHorizontalShapePatch(draft, widthStep, depthStep), ...followers }
-    : patch;
+    : Object.keys(followers).length ? { ...patch, ...followers } : patch;
   const frame = selectionFrameForShapes([shape], [shape.id]);
   if (!frame) return horizontal;
   return patchWithUniformHeightScale(shape, horizontal, heightStep, selectionWorldYBounds(frame).min);
@@ -1774,6 +1774,8 @@ function resizeSelectionToSizes(
   sizes: { width?: number; depth?: number },
   signs: ResizeSigns,
   maxSize: number,
+  uniformScale = 1,
+  heightAnchorY = selectionWorldYBounds(frame).min,
 ) {
   const axisSize = (current: number, size: number | undefined) => (
     size === undefined ? { size: current, scale: 1 } : { size, scale: size / Math.max(MIN_SHAPE_SIZE, current) }
@@ -1782,7 +1784,7 @@ function resizeSelectionToSizes(
   const nextZ = axisSize(frame.depth, sizes.depth);
   const activeSigns = { x: sizes.width === undefined ? 0 : signs.x, z: sizes.depth === undefined ? 0 : signs.z };
   const nextCenter = resizeCenterFromAnchor(frame, resizeAnchorPointForFrame(frame, activeSigns), activeSigns, nextX.size, nextZ.size);
-  return scaleSelectionItems(frame, items, nextX, nextZ, 1, nextCenter, selectionWorldYBounds(frame).min, 0, maxSize);
+  return scaleSelectionItems(frame, items, nextX, nextZ, uniformScale, nextCenter, heightAnchorY, 0, maxSize);
 }
 
 /**
@@ -4639,10 +4641,12 @@ export function WorkplaneViewport({
     }
 
     const step = snapStep(snapRef.current);
-    const bounds = workspaceRef.current;
+    // Within reach of every plate, not only the first: on plate 2 the point stuck to plate 1's right edge.
+    const { minX, maxX } = platesExtentX(workspaceRef.current);
+    const { minZ, maxZ } = platesExtentZ(workspaceRef.current);
     return {
-      x: clamp(snapValue(hit.x, step), -bounds.width / 2 + 6, bounds.width / 2 - 6),
-      z: clamp(snapValue(hit.z, step), -bounds.depth / 2 + 6, bounds.depth / 2 - 6),
+      x: clamp(snapValue(hit.x, step), minX + 6, maxX - 6),
+      z: clamp(snapValue(hit.z, step), minZ + 6, maxZ - 6),
     };
   }, [toRawPlanePoint]);
   const toPlanePoint = useCallback((clientX: number, clientY: number) => toPlanePointAtY(clientX, clientY, 0), [toPlanePointAtY]);
@@ -5104,19 +5108,12 @@ export function WorkplaneViewport({
       const raw = toRawPlanePoint(clientX, clientY, state.dragPlane);
       if (!raw) return null;
       const step = snapStep(snapRef.current);
-      const bounds = workspaceRef.current;
-      let snapped = {
-        x: clamp(snapValue(raw.x, step), -bounds.width / 2, bounds.width / 2),
-        y: 0,
-        z: clamp(snapValue(raw.z, step), -bounds.depth / 2, bounds.depth / 2),
-      };
+      // A measuring point beside the bodies of any plate, not only the first (Discussion #2323).
+      const onPlates = (x: number, z: number) => ({ ...clampToPlates(workspaceRef.current, x, z), y: 0 });
+      let snapped = onPlates(snapValue(raw.x, step), snapValue(raw.z, step));
       if (shiftKey && startWorld) {
         const locked = axisLockedPoint(startWorld, new THREE.Vector3(snapped.x, 0, snapped.z), new THREE.Vector3(0, 1, 0));
-        snapped = {
-          x: clamp(locked.x, -bounds.width / 2, bounds.width / 2),
-          y: 0,
-          z: clamp(locked.z, -bounds.depth / 2, bounds.depth / 2),
-        };
+        snapped = onPlates(locked.x, locked.z);
       }
       const existing = model.points.find((point) => Math.hypot(point.x - snapped.x, point.y, point.z - snapped.z) < 0.001 && !point.attachment);
       return offered({ ...snapped, pointId: existing?.id });
@@ -6318,8 +6315,10 @@ export function WorkplaneViewport({
         const nextCenter = signs.x
           ? resizeCenterFromAnchor(frame, resizeAnchorPointForFrame(frame, signs), signs, nextValue, frame.depth)
           : frame.center.clone();
+        // A tapered round body stays round: its depth and its taper's depths follow the width.
+        const round = keepsRoundFootprint(shape);
         return {
-          ...scaledHorizontalShapePatch(shape, scaleX, 1),
+          ...scaledHorizontalShapePatch(shape, scaleX, round ? scaleX : 1),
           x: cleanNearZero(nextCenter.x, 0.0005),
           z: cleanNearZero(nextCenter.z, 0.0005),
           elevation: cleanNearZero(nextCenter.y - shape.height / 2, 0.0005),
@@ -6327,13 +6326,13 @@ export function WorkplaneViewport({
       } else {
         // A cylinder is always circular - the diameter mark writes both
         // fields, the same as the inspector's diameter field does.
-        const patch: Partial<WorkplaneShape> = shape.kind === "cylinder" || shape.kind === "star" || shape.kind === "hirth" || shape.kind === "pulley" || shape.kind === "finishingWasher"
+        const patch: Partial<WorkplaneShape> = keepsRoundFootprint(shape)
           ? { width: nextValue, depth: nextValue, size: nextValue }
           : { width: nextValue, size: resizedShapeSize(nextValue, shapeDepth(shape)) };
         // A cone's top radius, a pyramid's top face and a lean stretch with the footprint, as with the handles.
         Object.assign(patch, footprintFollowerPatch(shape, nextValue / Math.max(MIN_SHAPE_SIZE, shapeWidth(shape)), patch.depth === undefined ? 1 : nextValue / Math.max(MIN_SHAPE_SIZE, shapeDepth(shape))));
         if (shape.kind === "cone") {
-          patch.baseRadius = nextValue / 2;
+          patch.baseRadius = shape.baseRadius === 0 ? 0 : nextValue / 2;
         }
         if (shape.kind === "star") {
           Object.assign(patch, starSettingsForSize({ ...shape, width: shapeWidth(shape), depth: shapeDepth(shape) }, nextValue, nextValue));
@@ -6348,8 +6347,9 @@ export function WorkplaneViewport({
         const nextCenter = signs.z
           ? resizeCenterFromAnchor(frame, resizeAnchorPointForFrame(frame, signs), signs, frame.width, nextValue)
           : frame.center.clone();
+        const round = keepsRoundFootprint(shape);
         return {
-          ...scaledHorizontalShapePatch(shape, 1, scaleZ),
+          ...scaledHorizontalShapePatch(shape, round ? scaleZ : 1, scaleZ),
           x: cleanNearZero(nextCenter.x, 0.0005),
           z: cleanNearZero(nextCenter.z, 0.0005),
           elevation: cleanNearZero(nextCenter.y - shape.height / 2, 0.0005),
@@ -6358,10 +6358,14 @@ export function WorkplaneViewport({
         // Defense in depth: the cylinder's dimension mark never offers this
         // axis (see makeFootprintDimensionMark above), but keep it circular
         // regardless of how the patch got here.
-        const patch: Partial<WorkplaneShape> = shape.kind === "cylinder" || shape.kind === "star" || shape.kind === "hirth" || shape.kind === "pulley" || shape.kind === "finishingWasher"
+        const patch: Partial<WorkplaneShape> = keepsRoundFootprint(shape)
           ? { width: nextValue, depth: nextValue, size: nextValue }
           : { depth: nextValue, size: resizedShapeSize(shapeWidth(shape), nextValue) };
         Object.assign(patch, footprintFollowerPatch(shape, patch.width === undefined ? 1 : nextValue / Math.max(MIN_SHAPE_SIZE, shapeWidth(shape)), nextValue / Math.max(MIN_SHAPE_SIZE, shapeDepth(shape))));
+        // A star's points grow with it, as on the width.
+        if (shape.kind === "star") {
+          Object.assign(patch, starSettingsForSize({ ...shape, width: shapeWidth(shape), depth: shapeDepth(shape) }, nextValue, nextValue));
+        }
         return patchWithResizeAnchor(shape, kept(patch, axis), axis, anchor);
       }
     } else {
@@ -6424,10 +6428,14 @@ export function WorkplaneViewport({
     });
     const patches: { id: string; patch: Partial<WorkplaneShape> }[] = [];
     if (sizes.width !== undefined || sizes.depth !== undefined) {
+      // Width, depth and height in one pass: a second patch for the height started again from the bodies as they were
+      // and put back where they had stood before the width moved them.
       const signs = anchor?.signs ?? { x: 0, z: 0 };
-      patches.push(...resizeSelectionToSizes(frame, items, sizes, signs, maxSize));
-    }
-    if (height !== undefined) {
+      const uniformScale = height !== undefined ? height / Math.max(MIN_SHAPE_SIZE, frame.height) : 1;
+      const yBounds = selectionWorldYBounds(frame);
+      const heightAnchorY = anchor?.pressedY === "bottom" ? yBounds.max : yBounds.min;
+      patches.push(...resizeSelectionToSizes(frame, items, sizes, signs, maxSize, uniformScale, heightAnchorY));
+    } else if (height !== undefined) {
       const fromBottom = anchor?.pressedY === "bottom";
       items.forEach((item) => patches.push({ id: item.id, patch: resizeShapeAlongFrameNormal(item.startShape, frame, height as number, fromBottom) }));
     }
@@ -7059,11 +7067,12 @@ export function WorkplaneViewport({
     }
     const raw = toRawPlanePoint(clientX, clientY, state.dragPlane);
     if (!raw) return null;
-    const bounds = workspaceRef.current;
+    // On every plate, not only the first (Discussion #2323).
+    const onPlates = clampToPlates(workspaceRef.current, raw.x, raw.z);
     return {
-      x: clamp(raw.x, -bounds.width / 2, bounds.width / 2),
+      x: onPlates.x,
       y: 0,
-      z: clamp(raw.z, -bounds.depth / 2, bounds.depth / 2),
+      z: onPlates.z,
       anchor: undefined,
     };
   }, [toRawPlanePoint]);
@@ -8207,7 +8216,7 @@ export function WorkplaneViewport({
           // A click near the middle, or beside the plate, puts it back on the plate's own origin.
           const raw = toRawPlanePoint(event.clientX, event.clientY, new THREE.Plane(new THREE.Vector3(0, 1, 0), 0));
           const plate = workspaceRef.current;
-          const onPlate = raw && Math.abs(raw.x) <= plate.width / 2 && Math.abs(raw.z) <= plate.depth / 2;
+          const onPlate = Boolean(raw && isPointOnAnyPlate(plate, raw.x, raw.z));
           const point = onPlate ? toPlanePoint(event.clientX, event.clientY) : null;
           onSetPlacementWorkplane(
             point ? { ...horizontalPlacementWorkplane(), origin: { x: point.x, y: 0, z: point.z } } : horizontalPlacementWorkplane(),

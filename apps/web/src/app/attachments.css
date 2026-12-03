@@ -439,3 +439,8 @@ html[data-theme="dark"] .markdown-image {
   justify-content: flex-end;
   min-height: 0;
 }
+
+/* The clip among the favourites (Discussion #2327) carries the same dot. */
+.toolbar-icon.has-attachments {
+  position: relative;
+}

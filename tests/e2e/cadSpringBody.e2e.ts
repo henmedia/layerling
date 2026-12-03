@@ -219,6 +219,19 @@ describe("the spring's exact body", () => {
     expect(Math.abs(cad.getVolume(solid) - cad.getVolume(body(spring({ springQuality: 96 }))))).toBeLessThan(1e-6 * cad.getVolume(solid));
   });
 
+  it("builds the exact body of a spring smaller than the thinnest wire allowed (Antigravity round 15)", () => {
+    // Up to 0.6 mm across the kernel refused the measures: the 0.3 mm wire was as thick as the coil itself.
+    for (const [across, height] of [[0.2, 0.2], [0.5, 0.5], [0.6, 2], [2, 0.3]]) {
+      const small = spring({ width: across, depth: across, size: across, height, springTurns: undefined, springWire: undefined });
+      const solid = body(small);
+      expect(cad.isValid(solid), `${across} x ${height}`).toBe(true);
+      const box = cad.getBoundingBox(solid);
+      expect(box.ymax - box.ymin, `${across} x ${height}`).toBeLessThanOrEqual(height * 1.001);
+      expect(box.xmax - box.xmin, `${across} x ${height}`).toBeLessThanOrEqual(across * 1.001);
+      expect(Math.abs(cad.getVolume(solid) / roundWireVolume(small) - 1), `${across} x ${height}`).toBeLessThan(0.01);
+    }
+  });
+
   it("takes edge treatment: both wire ends rounded", () => {
     const solid = body(spring());
     // The two rims where the wire's square ends meet its surface: the edges of the two flat faces.

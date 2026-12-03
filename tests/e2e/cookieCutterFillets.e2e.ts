@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import Module from "manifold-3d";
-import { COOKIE_CUTTER_DEFAULTS, cookieCutterFillets, cookieCutterProfiles } from "@/lib/cookieCutter";
+import { COOKIE_CUTTER_DEFAULTS, cookieCutterFillets, cookieCutterProfiles, normalizeCookieCutterOptions } from "@/lib/cookieCutter";
 import type { SketchProfile } from "@/types/layerling";
 
 /** Squares of `half` round (cx, cz), one outline each, as a sketch. */
@@ -60,5 +60,37 @@ describe("cookie cutter fillets (real Manifold kernel, avxmw #982)", () => {
     const plated = { ...bridged, plate: 1 };
     const onPlate = cookieCutterFillets(runtime, cookieCutterProfiles(framed, plated), plated)!;
     expect(heights(onPlate).low).toBeCloseTo(1, 6);
+  });
+
+  it("ends a fillet on the bridges or the plate where its wall ends (Antigravity round 15)", async () => {
+    const runtime = await Module();
+    runtime.setup();
+    const framed = squares([0, 0, 20], [0, 0, 8]);
+    /** The highest point of the fillets round the inner wall, and of all of them. */
+    const tops = (given: Partial<typeof COOKIE_CUTTER_DEFAULTS>) => {
+      const options = normalizeCookieCutterOptions({ ...COOKIE_CUTTER_DEFAULTS, mirror: false, ...given });
+      const mesh = cookieCutterFillets(runtime, cookieCutterProfiles(framed, options), options)!;
+      let inner = Number.NEGATIVE_INFINITY;
+      for (let index = 0; index < mesh.positions.length; index += 3) {
+        if (Math.max(Math.abs(mesh.positions[index]), Math.abs(mesh.positions[index + 2])) < 12) inner = Math.max(inner, mesh.positions[index + 1]);
+      }
+      return { inner, all: heights(mesh).high, triangles: mesh.indices.length / 3 };
+    };
+    // High bridges: the fillet on them rose to 15.75 mm beside a wall of 15 mm.
+    const high = tops({ fillet: 5, rim: 5, bridgeHeight: 11 });
+    expect(high.all).toBeLessThanOrEqual(15 + 1e-5);
+    expect(high.all).toBeGreaterThan(15 - 0.25);
+    // Inner walls that only press, 1.5 mm lower: their fillet rose to 4.97 mm beside a wall of 3.5 mm.
+    const pressed = tops({ fillet: 5, rim: 5, height: 5, rimHeight: 0.4, bridgeHeight: 0.6, imprint: 1.5 });
+    expect(pressed.inner).toBeLessThanOrEqual(3.5 + 1e-5);
+    expect(pressed.inner).toBeGreaterThan(3.5 - 0.2);
+    expect(pressed.all).toBeLessThanOrEqual(5 + 1e-5);
+    // The same on a plate.
+    const plated = tops({ fillet: 5, rim: 5, height: 5, rimHeight: 0.4, plate: 2, imprint: 2 });
+    expect(plated.inner).toBeLessThanOrEqual(3 + 1e-5);
+    expect(plated.all).toBeLessThanOrEqual(5 + 1e-5);
+    // With room for the fillet nothing changes, an imprint or none: 3.9 mm on bridges of 3 mm.
+    expect(tops({}).inner).toBeCloseTo(3.9, 5);
+    expect(tops({ imprint: 3 })).toEqual(tops({}));
   });
 });

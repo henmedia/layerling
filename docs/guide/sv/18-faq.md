@@ -100,6 +100,12 @@ Mer: [Vyfältet](chapter:view-and-workplane#the-view-bar)
 
 Mer: [Förflytta sig i vyn](chapter:view-and-workplane#moving-around)
 
+### Ett klick på Ovan på vykuben vrider hela min design. Varför?
+
+Ovan vrider alltid vyn så att plattans framsida hamnar nederst. Tittade du innan bakifrån eller från sidan svänger designen runt för att komma dit. Vill du att vyn ska stå kvar vriden som den är, öppna inställningarna och slå på {{ui:workspace.viewCubeKeepsTurn}} under {{ui:workspace.appearance}}: Ovan och Under, och tangenterna [[5]] och [[6]], tittar då rakt ned eller upp och behåller vridningen, avrundad till närmaste kvarts varv.
+
+Mer: [Utseende: vyn](chapter:view-and-workplane#appearance-the-view)
+
 ## AI
 
 ### Vad är det enklaste sättet att ställa in en AI?
@@ -240,6 +246,12 @@ Mer: [Importera](chapter:files-and-saving#importera)
 
 ## Avrundningar och fasningar
 
+### Hur rundar jag av hörnen på en låda eller platta?
+
+För en ny del tar du {{ui:shape.roundedBox}} från {{ui:library.section.basic}} i stället för {{ui:shape.box}}. {{ui:prop.cornerFillet}} i egenskaperna, eller punkten på modellen, ställer in radien för de fyra stående hörnen, och de förblir runda när du ändrar storleken. {{ui:prop.topBottomFillet}} rundar även kanterna upptill och nedtill; låt den stå på 0 för en platt platta. På en kropp som redan finns: markera den, klicka på {{ui:editor.tool.fillet}}, sedan på {{ui:edge.verticalEdges}}, ställ in storleken och klicka på {{ui:edge.apply}}.
+
+Mer: [Fasa och avrunda kanter](chapter:edges-and-hollowing#fasa-och-avrunda-kanter)
+
 ### Varför går en avrundning inte att använda?
 
 Oftast är den för stor för platsen: den skulle gå in i de angränsande ytorna, eller så böjer kanten snävare än radien. En eller två millimeter mindre räcker ofta, och vid spetsiga vinklar behöver en avrundning mer plats än radien antyder. Om kanterna inte kan avrundas tillsammans tar du färre åt gången; kanten som är i vägen ritas röd. {{ui:edge.findLargest}} söker fram storleken åt dig.
@@ -267,6 +279,12 @@ Mer: [Göra en importerad mesh exakt](chapter:files-and-saving#goera-en-importer
 En grupp som får ny storlek sträcker ut allt i den, som om det vore ritat på gummi. Välj {{ui:inspector.groupResizeKeepParts}} under {{ui:inspector.groupResize}} i gruppens inställningar: delar som sträcker sig tvärs över gruppen sträcks ut, och hål och små delar behåller sin storlek och sitt avstånd till den närmaste sidan.
 
 Mer: [Ändra storlek på en grupp: behålla hål och små delar](chapter:solids-and-holes#aendra-storlek-pa-en-grupp-behalla-hal-och-sma-delar)
+
+### Varför förblir min cylinder rund när jag drar i en sida?
+
+En cylinder har bara en diameter, så varje handtag ändrar båda sidorna samtidigt, oavsett om {{ui:inspector.keepProportions}} är på eller av. För en oval markerar du cylindern och klickar på {{ui:inspector.makeEllipse}} i dess egenskaper: den blir en {{ui:shape.ellipse}}, samma kropp, vars längd och bredd du sedan ställer in var för sig. En cylinder med fas, avrundning eller vägg, eller en vriden eller grupperad, kan inte ändras så; ta {{ui:shape.ellipse}} från början för dem.
+
+Mer: [Formens inställningar](chapter:shapes#formens-instaellningar)
 
 ### Varför misslyckas grupperingen, eller varför har resultatet glipor?
 
@@ -316,6 +334,12 @@ Markera tre eller fler delar, tryck på [[L]] ({{ui:editor.tool.align}}) och kli
 
 Mer: [Lika mellanrum](chapter:select-and-arrange#lika-mellanrum)
 
+### Hur gör jag botten på en urholkad kropp tjockare än väggarna?
+
+{{ui:editor.tool.hollow}} ger väggarna och botten samma tjocklek. Urholka först kroppen, markera den sedan och öppna {{ui:faceTool.title}} i gruppen {{ui:editor.section.mirrorPattern}}, klicka på insidan av botten, välj {{ui:faceTool.direction.out}}, låt {{ui:faceTool.inset}} stå på 0 och ställ in {{ui:faceTool.depth}} på den extra tjockleken, till exempel 2 mm för en 4 mm tjock botten under 2 mm tjocka väggar. Klicka sedan på {{ui:faceTool.apply}}. Yttermåtten förblir som de är.
+
+Mer: [Dra ut eller trycka in en yta](chapter:select-and-arrange#dra-ut-eller-trycka-in-en-yta)
+
 ## Utskrift och export
 
 ### STL, 3MF, OBJ eller STEP: vilken ska jag välja?
@@ -326,7 +350,7 @@ Mer: [Exportera](chapter:files-and-saving#exportera)
 
 ### Hur får jag in mina färger i slicern?
 
-Exportera 3MF. Varje kropp behåller sin färg, och en kropp som är målad i flera färger har målningen på sina ytor. Bambu Studio och OrcaSlicer frågar vid öppning hur färgerna ska fördelas på dina filament. En fil med mer än en färg har också varje yta målad med sin färgs filament, så att även OrcaSlicer och slicers som bygger på den tar med färgerna. Exportfönstret visar färgerna under {{ui:export.colors.title}}, numrerade i den ordning slicern gör dem till filament 1, 2, 3 …: kommer färgerna ombytta i utskriften, kontrollera vilket filament varje nummer fick. Två nästan likadana färger blir ändå två filament; {{ui:export.colors.merge}} gör dem till en.
+Exportera 3MF. Varje kropp behåller sin färg, och en kropp som är målad i flera färger har målningen på sina ytor. Bambu Studio och OrcaSlicer frågar vid öppning hur färgerna ska fördelas på dina filament. Varje kropp kommer in med sin färgs filament, som du kan ändra i slicern; en kropp i flera färger har också sina ytor målade med sina filament, så att även OrcaSlicer och slicers som bygger på den tar med de färgerna. Exportfönstret visar färgerna under {{ui:export.colors.title}}, numrerade i den ordning slicern gör dem till filament 1, 2, 3 …: kommer färgerna ombytta i utskriften, kontrollera vilket filament varje nummer fick. Två nästan likadana färger blir ändå två filament; {{ui:export.colors.merge}} gör dem till en.
 Två valfria andra slår du ihop under {{ui:export.colors.combine}}: välj färgen som försvinner och den den blir. Så försvinner också en färg som du har målat över nästan överallt men vars sista fläckar ändå blev ett eget filament.
 
 Om din slicer, till exempel Creality Print, inte tar över färgerna från separata kroppar, markera alla delar, klicka på {{ui:editor.tool.group}}, slå på {{ui:inspector.multicolor}} ([[Shift+M]]) och exportera 3MF igen.

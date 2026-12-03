@@ -340,6 +340,13 @@ export function placementWorkplaneIsBase(workplane: PlacementWorkplane) {
     && Math.abs(workplane.normal.x) < 1e-6
     && Math.abs(workplane.normal.y - 1) < 1e-6
     && Math.abs(workplane.normal.z) < 1e-6
+    // Turned about the upright axis it is a plane of its own: aligning runs along its axes, and undo has to bring it back.
+    && Math.abs(workplane.xAxis.x - 1) < 1e-6
+    && Math.abs(workplane.xAxis.y) < 1e-6
+    && Math.abs(workplane.xAxis.z) < 1e-6
+    && Math.abs(workplane.zAxis.x) < 1e-6
+    && Math.abs(workplane.zAxis.y) < 1e-6
+    && Math.abs(workplane.zAxis.z - 1) < 1e-6
   );
 }
 

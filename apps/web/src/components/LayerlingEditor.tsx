@@ -40,7 +40,7 @@ import { limitedText } from "@/lib/textLength";
 import { NAME_TAG_LAYERS, NAME_TAG_LETTER_SIZE, textKerningPatch, textLetterSize, textLetterSizePatch, textShrinkPatch, textSpacingPatch } from "@/lib/nameTag";
 import { DEFAULT_ICON_TAG_WIDTH, ICON_TAG_LAYERS, iconLayersReach, iconTagFinishedWidth, iconWidthInFinished, MAX_ICON_TAG_WIDTH, MIN_ICON_TAG_WIDTH, isIconLayerBody, layersOnlyRecolored, normalizeIconTagCount } from "@/lib/iconTag";
 import { automaticFlexiJoints, automaticFoldJoints, DEFAULT_FLEXI_FOLD, FLEXI_DEFAULTS, normalizeFlexiOptions, type FlexiOptions } from "@/lib/flexiJoints";
-import { isLidBox, lidBodyUp, lidGroupBody, lidGroupBodyResized, lidGroupStretched, lidOnOtherEndOnly, lidOnTop, lidPlaceAgain, lidsAllOnTop, lidToChange } from "@/lib/lidGroup";
+import { isLidBox, lidBodyUp, lidGroupBody, lidGroupBodyResized, lidGroupStretched, lidOnOtherEndOnly, lidOnTop, lidPartsTurned, lidPlaceAgain, lidSetMoved, lidSetToPlateMiddle, lidsAllOnTop, lidToChange, lidTurnsWithHinge } from "@/lib/lidGroup";
 import { shellInsertForShapes, shellInsertLaid } from "@/lib/shellInsertShapes";
 import { SHELL_INSERT_LID_ROOM } from "@/lib/shellInsert";
 import { LID_DEFAULTS, groupedWithMagnets, lidTargetsWithoutCorners, lidHingedBefore, lidPanelAsk, lidPreviewParts, type LidPreviewPart, lidLabelHoles, lidLabelsFit, lidLabelsMoved, lidDefaults, lidNeckFit, lidNeckFitPatch, lidStandardThread, magnetPocketDepth, normalizeLidOptions, type LidOptions, type LidThreadStandard } from "@/lib/lidTool";
@@ -75,7 +75,7 @@ import { curveThroughPoints } from "@/lib/sketchCurveThroughPoints";
 import { addFreehandStroke, FREEHAND_CLOSE_PX, FREEHAND_TOLERANCE_PX, freehandStroke } from "@/lib/sketchFreehand";
 import { changesLockedOutline, setSketchPointsLocked, sketchLockState, withoutDanglingSegments } from "@/lib/sketchLock";
 import { curveSketchSegment, isSegmentCurved, straightenSketchSegment } from "@/lib/sketchSegmentCurve";
-import { chordHandles, withBezierHandles, withBezierStartHandle } from "@/lib/sketchBezierHandles";
+import { clickedHandles, withBezierHandles, withBezierStartHandle } from "@/lib/sketchBezierHandles";
 import { sketchProfileWithoutPoint } from "@/lib/sketchPointRemoval";
 import { toolSwitchKeepsChain } from "@/lib/sketchPointerControls";
 import { sketchProfileWithArc, type SketchArcEnd } from "@/lib/sketchArc";
@@ -120,7 +120,7 @@ import { faceToolBodies, faceToolBody } from "@/lib/faceToolBody";
 import { DEFAULT_HOLE_PATTERN, HOLE_PATTERN_MAX_HOLES, HOLE_PATTERN_MAX_SEED, holeCenterApplies, holeCenterTakesOwnSize, holeTiltRadians, normalizeHolePattern, type HolePatternSettings } from "@/lib/holePattern";
 import { holePatternCustomFootprint, holePatternScrewPatch, holePatternScrewSizes, holePatternShapes, isRoundWallFace, readHolePatternFace, readPerforableFace, type HolePatternFace, type HolePatternPlan, type PerforableFace } from "@/lib/holePatternShapes";
 import { honeycombReplacementParts } from "@/lib/honeycombMigration";
-import { groupNeedsThreadRecut, placeRecutGroup, threadRecutParts } from "@/lib/groupThreadRecut";
+import { groupNeedsThreadRecut, threadRecutGroup } from "@/lib/groupThreadRecut";
 import { groupsStretchedInstead, groupsToKeepParts, keptPartsGroup } from "@/lib/groupKeepParts";
 import { offersGroupResize } from "@/lib/groupScale";
 import { MeshSimplifyPanel } from "./workplane/MeshSimplifyPanel";
@@ -148,7 +148,7 @@ import { rememberGroupMulticolor, withRememberedMulticolor } from "@/lib/groupCo
 import { clampShellStackHeight, normalizeShellStackFoot, shellStackFloor, type ShellStackFoot } from "@/lib/shellStackLimits";
 import { GRIDFINITY_GRID } from "@/lib/gridfinityGeometry";
 import { magnetsGridLeastSize, magnetsMeetGridCells } from "@/lib/shellGridMagnets";
-import { DIVIDERS_WITH_GRID_MESSAGE, shellGridFloor, SHELL_GRID_PLAY, MAX_SHELL_GRID_CELLS, normalizeShellDividers, normalizeShellGrid, shellDividerCount, shellGridEstimate, SHELL_DIVIDER_THICKNESS, type ShellDividerWall, type ShellDividers, type ShellGrid, type ShellScoop, MAX_SHELL_POCKETS, shellSettingsList } from "@/lib/shellGridLimits";
+import { DIVIDERS_WITH_GRID_MESSAGE, shellGridFloor, SHELL_GRID_PLAY, MAX_SHELL_GRID_CELLS, normalizeShellDividers, normalizeShellGrid, shellDividerCount, shellGridEstimate, shellKeptForOpenings, SHELL_DIVIDER_THICKNESS, type ShellDividerWall, type ShellDividers, type ShellGrid, type ShellScoop, MAX_SHELL_POCKETS, shellSettingsList } from "@/lib/shellGridLimits";
 import { shellPocketOutlines } from "@/lib/shellWalls";
 import { DEFAULT_SHELL_SHELF_HEIGHT, DEFAULT_SHELL_SHELF_SPACING, clampShellShelfCount, clampShellShelfHeight, clampShellShelfSpacing, clampShellShelfWidth, shellShelfEntry } from "@/lib/shellShelfLimits";
 import { loftShellCavity } from "@/lib/loftShellCavity";
@@ -156,12 +156,12 @@ import { SHELL_SIDES, shellMaxThickness, shellOpeningsFor, shellOpenSides } from
 import { createLatestJobRunner, shellPreviewKey } from "@/lib/shellPreview";
 import { arrayCirclePivot, arrayFitGap, arrayFitShift, arrayFollowingPivot, arrayGridSize, arrayGroupsCopies, arrayWithFit, circleStepDegrees, clampArrayCount, gridOffsets, moveAlongRadius, rotateAroundVertical, rowOffset, singleAxisSpacing, type ArraySettings } from "@/lib/shapeArray";
 import { keepDismissedOverhangs, printerPresetById, shapeBedFootprint, type BedOverhang } from "@/lib/printBed";
-import { MAX_BUILD_PLATES, PLATE_GAP, plateCenterX, plateCenterZ, plateIndexAt, plateRowsZ, platesLieAlike, plateName, plateOfShape, plateOverhangs, shapesOnPlateFrame, shapesAfterPlateResize, plateCount as buildPlateCount, shapeMovedBy, shapesOntoFirstPlate } from "@/lib/buildPlates";
+import { MAX_BUILD_PLATES, PLATE_GAP, plateCenterX, plateCenterZ, plateIndexAt, plateRowsZ, platesLieAlike, plateName, plateOfShape, plateOfShapes, plateOverhangs, shapesOnPlateFrame, shapesAfterPlateResize, plateCount as buildPlateCount, shapeMovedBy, shapesOntoFirstPlate } from "@/lib/buildPlates";
 import { plateDisplayLabel, useBuildPlates } from "@/components/workplane/useBuildPlates";
 import { zipSync } from "fflate";
 import { PlateBar } from "@/components/workplane/PlateBar";
 import { SplitPanel, type SplitConnectorPreviewState, type SplitMode, type SplitWorkplaneDirection } from "./workplane/SplitPanel";
-import { MAX_SPLIT_PIECES, NO_SPLIT_ROTATION, clampSplitPieces, modelSplitPieces, modelSplitPlane, snapSplitPositionToVertices, splitOrientationForNormal, splitPositionAlongWorkplane, splitAxisFromLabel, splitAxisLabel, splitRotationAxes, type SplitRotation } from "@/lib/modelSplit";
+import { MAX_SPLIT_PIECES, NO_SPLIT_ROTATION, clampSplitPieces, modelSplitPieces, modelSplitPlane, snapSplitPositionToVertices, splitOrientationForNormal, splitPositionAlongWorkplane, splitAxisFromLabel, splitAxisLabel, splitShapeFromWorldPositions, splitRotationAxes, type SplitRotation } from "@/lib/modelSplit";
 import { connectorHoleRadius, connectorPinGhost, filamentDowelLength, filamentDowels, normalizeSplitConnectorOptions, splitConnectorDefaults, splitMagnetPocket, DOWEL_FILAMENT_DIAMETER, SPLIT_CONNECTOR_KINDS, type SplitConnectorOptions } from "@/lib/splitConnectors";
 import { AttachmentViewer } from "./workplane/AttachmentViewer";
 import { GuideModal } from "./workplane/GuideModal";
@@ -267,7 +267,7 @@ import type { CrossSection } from "manifold-3d";
 import { DrawingTooComplexError } from "@/lib/drawingProjection";
 import { DEFAULT_TAPER_DIMENSION_MAX, keyboardNudgeCoarseFactor, keyboardNudgeStep, normalizeShapeCustomizations, normalizeSnapGrid, normalizeWorkspaceSettings, shapeDimensionLimit, workplaneSettingsFingerprint } from "@/lib/workplaneSettings";
 import { latchBox, latchPlan } from "@/lib/latchShape";
-import { MCP_GRIDFINITY_SPLIT_NEEDS, mcpGridfinityOutlinePatch, mcpGridfinityOverhangPatch, mcpLoftPatch, mcpGridfinityPatch, mcpGridfinityPaddingPatch, mcpGridfinitySplitCheck, mcpThreadSizeParams } from "@/lib/mcpShapeSettings";
+import { MCP_GRIDFINITY_SPLIT_NEEDS, mcpGridfinityOutlinePatch, mcpGridfinityOverhangPatch, mcpLoftPatch, mcpGridfinityPatch, mcpFootprintSizePatch, mcpPulleySizePatch, mcpGridfinityPaddingPatch, mcpGridfinitySplitCheck, mcpThreadSizeParams } from "@/lib/mcpShapeSettings";
 import { createNoteId, normalizeNotes, NOTE_COUNT_LIMIT, NOTE_TEXT_LIMIT, referencePoints } from "@/lib/workplaneNotes";
 import { findShapeInHistoryState } from "@/lib/historyRestore";
 import { noteAnchorFromWorld, notesAfterShapeChange, notesPinnedTo, notesPutBack } from "@/lib/noteAnchoring";
@@ -303,7 +303,7 @@ import { tightBendShown } from "@/lib/cadTightBends";
 import { angleAtVertex, angleBetweenFaces, formatFaceAngles, formatProtractorAngle } from "@/lib/protractor";
 import { wrapMeshAroundCylinder, type CylinderWrapError } from "@/lib/cylinderWrap";
 import { solidWrapBender } from "@/lib/cylinderWrapSolid";
-import { canTakeRotationAsZero, notesOnNewFrame, rotationTakenAsZero } from "@/lib/rotationZero";
+import { canTakeAnyRotationAsZero, canTakeGroupRotationAsZero, groupPartsForRotationAsZero, groupTakenAsZero, notesOnNewFrame, rotationTakenAsZero } from "@/lib/rotationZero";
 import { normalizeSurfaceTexture, SURFACE_TEXTURE_AXES, SURFACE_TEXTURE_CAP_EDGES, SURFACE_TEXTURE_CAP_STYLES, SURFACE_TEXTURE_CARBON_WEAVES, SURFACE_TEXTURE_BARK_TYPES, SURFACE_TEXTURE_BRICK_BONDS, SURFACE_TEXTURE_SIDING_BOARDS, SURFACE_TEXTURE_TIMBER_BRACINGS, SURFACE_TEXTURE_BUMP_GRIDS, SURFACE_TEXTURE_TOPO_STYLES, SURFACE_TEXTURE_CRACK_STARTS, SURFACE_TEXTURE_CRACK_STYLES, SURFACE_TEXTURE_DETAILS, SURFACE_TEXTURE_DIRECTIONS, SURFACE_TEXTURE_IMAGES, SURFACE_TEXTURE_LIMITS, SURFACE_TEXTURE_PATTERNS, SURFACE_TEXTURE_PROFILES, SURFACE_TEXTURE_PROJECTIONS, SURFACE_TEXTURE_TILINGS, SURFACE_TEXTURE_FACE_NAMES, normalizeSurfaceTextureFaces, normalizeSurfaceTextureRegion, SURFACE_TEXTURE_MAX_REGION_POINTS, surfaceTextureFacePick, surfaceTexturePickedFaceIds, surfaceTextureRegionFromLasso, toggleSurfaceTexturePickedFace, type SurfaceTextureFace, type SurfaceTextureFacePick, type SurfaceTextureRegion, SURFACE_TEXTURE_WOOD_CUTS, SURFACE_TEXTURE_WOOD_TYPES, type SurfaceTextureMask, type SurfaceTextureSettings } from "@/lib/surfaceTexture";
 import { useToolForBody } from "@/lib/toolSidebar";
 import { normalizeSurfaceTextureOwnImage, SURFACE_TEXTURE_OWN_IMAGE_SIZE } from "@/lib/surfaceTextureImages";
@@ -328,13 +328,14 @@ import { FOOTPRINT_CUT_HEIGHT, footprintCutOffset, projectSectionPoint, SECTION_
 import type { AlignAxis, AlignHandleStatus, AlignSpread, AlignTarget, EdgeTreatmentFeature, EdgeTreatmentHistoryEntry, GridSize, ParametricSource, ProjectAsset, ProjectAttachment, ShapeAsset, ShapeCustomization, ShapeKind, SketchImage, SketchOperation, SketchPoint, SketchProfile, SketchRevolveSettings, SketchSegment, ShellEdges, ShellOpenings, ShellSide, SweepAnchor, WorkplaneNote, WorkplaneShape, WorkplaneWorkspaceSettings } from "@/types/layerling";
 import { type MeshData, type Cuboid, type ShapeUpdatePatch, type ManifoldSolid, MIN_SHAPE_DIMENSION, resetManifoldRuntime, cleanModelDimension, getManifoldRuntime, meshForShape, forEachShapeWorldPoint, importedMeshWorldPositions, meshReachAlong, formatTriangleCount, boundsForShapes, boundsForCuboids, meshAabb, boundsForPositions, quantizedPointKey, sameShapeApartFromPlacement } from "@/lib/editorMeshCore";
 import { meshPartCount, meshPartCountOfPositions } from "@/lib/meshPartCount";
-import { overhangFiguresOffThread, splitBoltOffThread } from "@/lib/geometryWorker";
+import { meshOffsetPositionsOffThread, overhangFiguresOffThread, splitBoltOffThread } from "@/lib/geometryWorker";
+import { MESH_OFFSET_MAX_TRIANGLES, offersMeshOffset } from "@/lib/meshOffset";
 import { buildGroupedShapeOffThread, exportSolidVolumeOffThread, callOffFaceRead, faceReadInWorker, createFaceReadKeeper, faceReadPositionsOffThread, simplifyTrianglePositionsOffThread, splitShapesByPlaneOffThread, previewSplitConnectorsOffThread, previewStretchOffThread, articulateShapesOffThread, lidForShapesOffThread, lidPreviewOffThread, meshExportFileOffThread, lidTopOffThread, lidRoomsOffThread, checkClearanceOffThread, checkPrintOffThread, moldForShapesOffThread, analyseMoldOffThread, forgetMoldMasterOffThread, checkLayersOffThread, subscribeGeometryBusy, warmGeometryWorker } from "@/lib/geometryWorker";
 import { roundedAlignedValue } from "@/lib/alignRounding";
 import { buildSketchLoftFromSelection, canSketchLoft } from "@/lib/sketchLoft";
 import { alignBounds, sizeAlignmentState, sizedShapesForSelection } from "@/lib/alignSize";
 import { ALIGN_PLATE_ID, alignPlateShape, distributedShapesForSelection, distributionState, type DistributeProblem, type DistributeResult } from "@/lib/alignDistribute";
-import { cloneAsGroupChild, meshDataToManifoldMesh, shapeToManifoldSolid, splitShapesIntoPieces, mergeSplitConnectorPreviews, withClosedHolesNote, withConnectorsNote, stretchNotice, stretchLengthLabel, type RebuildStretchedGroup, MAX_STRETCH_LENGTH, DEFAULT_STRETCH_LENGTH, exportBodiesWithLooseHoles, formatSectionOffset, SECTION_SEEN_FROM_KEYS, visibleExportShapes, colorSeparatedExportMeshes, exportColorOrder, disposeManifold, canIntersectShapes, buildIntersectionShapeFromSelection, canHullShapes, buildHullShapeFromSelection, groupedShape, quaternionForShape, rotationFromQuaternion, cleanShapePatch, restoreGroupedChildren, restoreGroupedChildrenForEdges, openEdgesAddedByEdgeTreatment } from "@/lib/editorBooleans";
+import { cloneAsGroupChild, meshDataToManifoldMesh, shapeToManifoldSolid, splitShapesIntoPieces, mergeSplitConnectorPreviews, withClosedHolesNote, withConnectorsNote, stretchNotice, stretchLengthLabel, type RebuildStretchedGroup, MAX_STRETCH_LENGTH, DEFAULT_STRETCH_LENGTH, exportBodiesWithLooseHoles, formatSectionOffset, SECTION_SEEN_FROM_KEYS, visibleExportShapes, colorSeparatedExportMeshes, exportColorOrder, disposeManifold, canIntersectShapes, buildIntersectionShapeFromSelection, canHullShapes, buildHullShapeFromSelection, groupedShape, quaternionForShape, rotationFromQuaternion, cleanShapePatch, restoreGroupedChildren, restoreGroupedChildrenForEdges, openEdgesAddedByEdgeTreatment, resolvedExportColor } from "@/lib/editorBooleans";
 import { handleViewArrowKey } from "@/lib/viewArrowKeys";
 import { createKeyRepeatBatch } from "@/lib/keyRepeatBatch";
 import { shapeAxisKeyHeld } from "@/lib/shapeAxisKey";
@@ -1599,7 +1600,7 @@ async function footprintSvg(shapes: readonly WorkplaneShape[], title: string) {
   const offset = footprintCutOffset(meshes);
   const bodies = offset === null ? [] : meshes.map((mesh, index) => {
     const body = solids[quellen[index]];
-    return { name: body ? displayShapeName(body) : mesh.name, color: body?.color ?? "#000000", loops: sliceMeshContours(mesh, "y", offset) };
+    return { name: body ? displayShapeName(body) : mesh.name, color: resolvedExportColor(body) ?? "#000000", loops: sliceMeshContours(mesh, "y", offset) };
   });
   const result = offset === null ? null : sectionSvgDocument(bodies, "y", offset, title);
   if (!result) throw new Error(t("status.sectionSvgNothing"));
@@ -1679,7 +1680,7 @@ async function visibleEdgesSvg(shapes: readonly WorkplaneShape[], title: string)
   if (meshes.length === 0) throw new Error(t("status.sectionSvgNothing"));
   const bodies = meshes.map((mesh, index) => {
     const body = solids[quellen[index]];
-    return { name: body ? displayShapeName(body) : mesh.name, color: body?.color ?? "#000000", mesh };
+    return { name: body ? displayShapeName(body) : mesh.name, color: resolvedExportColor(body) ?? "#000000", mesh };
   });
   try {
     return toSvgTopEdges(bodies, title);
@@ -1701,7 +1702,7 @@ async function currentViewSvg(shapes: readonly WorkplaneShape[], title: string, 
   if (meshes.length === 0) throw new Error(t("status.sectionSvgNothing"));
   const bodies = meshes.map((mesh, index) => {
     const body = solids[quellen[index]];
-    return { name: body ? displayShapeName(body) : mesh.name, color: body?.color ?? "#000000", mesh };
+    return { name: body ? displayShapeName(body) : mesh.name, color: resolvedExportColor(body) ?? "#000000", mesh };
   });
   try {
     return toSvgViewEdges(bodies, camera, view === "viewHidden" ? "hidden" : view === "viewOutline" ? "outline" : view === "viewMesh" ? "mesh" : "edges", title);
@@ -4809,8 +4810,13 @@ export function LayerlingEditor({
   const alignAxes = useMemo(() => alignAxesForWorkplane(placementWorkplane), [placementWorkplane]);
   // With the plate as the reference it joins the parts the align tool measures, as a locked part of its own.
   const alignSelection = useMemo(
-    () => (effectiveAlignAnchorId === ALIGN_PLATE_ID ? [...selectedShapes, alignPlateShape(workspaceSettings.width, workspaceSettings.depth)] : selectedShapes),
-    [effectiveAlignAnchorId, selectedShapes, workspaceSettings.depth, workspaceSettings.width],
+    () => {
+      if (effectiveAlignAnchorId !== ALIGN_PLATE_ID) return selectedShapes;
+      // The plate the parts stand on, not always the first one.
+      const plate = plateOfShapes(workspaceSettings, selectedShapes);
+      return [...selectedShapes, alignPlateShape(workspaceSettings.width, workspaceSettings.depth, plateCenterX(workspaceSettings, plate), plateCenterZ(workspaceSettings, plate))];
+    },
+    [effectiveAlignAnchorId, selectedShapes, workspaceSettings],
   );
   const alignHandleStatuses = useMemo(() => (alignMode ? alignmentStatuses(alignSelection, effectiveAlignAnchorId, alignAxes) : []), [alignAxes, alignMode, alignSelection, effectiveAlignAnchorId]);
   // Align by size (#998) stretches no part past the largest size the settings allow, as scaling by percent.
@@ -6474,15 +6480,15 @@ export function LayerlingEditor({
         }
         return;
       }
-      // A plain click with the Bezier tool pulled nothing out: the handles then run along the side that leads to the point, so they can be seen and taken (#636).
+      // A plain click with the Bezier tool pulled nothing out: the point is a corner whose handle lies on it, as in Tinkercad, and is drawn where it can be taken (#636).
       const clicked = handles && Math.hypot(handles.handleOut.x - position.x, handles.handleOut.z - position.z) < 1e-9;
       const leadsFrom = sketchActivePointId ? sketchProfile.points.find((entry) => entry.id === sketchActivePointId) ?? null : null;
-      const newHandles = clicked ? chordHandles(leadsFrom, position) : handles;
+      const newHandles = clicked ? clickedHandles(leadsFrom, position) : handles;
       const point: SketchPoint = {
         id: createLocalId("sketch-point"),
         ...position,
         ...(newHandles ?? {}),
-        mode: sketchTool === "line" ? "corner" : sketchTool === "smooth" ? "smooth" : newHandles ? "smooth" : "corner",
+        mode: sketchTool === "line" ? "corner" : sketchTool === "smooth" ? "smooth" : newHandles && !clicked ? "smooth" : "corner",
       };
       const middle = sketchFromMiddle && sketchTool === "line" && sketchActivePointId ? sketchProfile.points.find((entry) => entry.id === sketchActivePointId) : null;
       if (middle) {
@@ -6507,7 +6513,7 @@ export function LayerlingEditor({
       if (sketchActivePointId) {
         next.segments = [...next.segments, { id: createLocalId("sketch-segment"), startId: sketchActivePointId, endId: point.id, kind: curveKind, ...(sketchConstruction ? { construction: true } : {}) }];
       }
-      const prepared = sketchTool === "smooth" ? withSmoothSketchHandles(next) : sketchTool === "bezier" ? withBezierStartHandle(next, sketchActivePointId, position) : next;
+      const prepared = sketchTool === "smooth" ? withSmoothSketchHandles(next) : sketchTool === "bezier" ? withBezierStartHandle(next, sketchActivePointId) : next;
       // A line drawn across a locked outline is refused (#653), and its end is then not in the sketch.
       // The next line must not start there (#2259): it was saved without a start, and the project no longer opened.
       if (!commitSketchProfile(prepared, sketchActivePointId ? t("status.sketchPointSegmentAdded") : t("status.sketchPointAdded"))) return;
@@ -6902,7 +6908,7 @@ export function LayerlingEditor({
       setNotice(t("status.rotationClosedOnly"));
       return;
     }
-    transformSketchPoints(rotateSketchPoints(selectedPoints), "Rotated closed sketch selection by 45°");
+    transformSketchPoints(rotateSketchPoints(selectedPoints, 45, sketchProfile.segments), "Rotated closed sketch selection by 45°");
   }, [sketchProfile, sketchSelection, transformSketchPoints]);
 
   const moveSketchHandle = useCallback((id: string, handle: "in" | "out", position: { x: number; z: number }, keyRunKey?: string) => {
@@ -6940,7 +6946,9 @@ export function LayerlingEditor({
 
   const curveSketchSegmentAction = useCallback((id: string) => {
     const next = curveSketchSegment(sketchProfile, id);
+    // Null when both ends' handles are taken by other curves (a point holds one handle each way).
     if (next) commitSketchProfile(next, t("status.sketchLineCurved"));
+    else setNotice(t("status.sketchLineCannotCurve"));
   }, [commitSketchProfile, sketchProfile]);
 
   /** Curves every selected straight line at once, one undo step (#283). */
@@ -6957,6 +6965,7 @@ export function LayerlingEditor({
       }
     }
     if (count > 0) commitSketchProfile(next, count === 1 ? t("status.sketchLineCurved") : t("status.sketchLinesCurved", { count }));
+    else if (ids.some((id) => next.segments.some((entry) => entry.id === id && !isSegmentCurved(next, entry)))) setNotice(t("status.sketchLineCannotCurve"));
   }, [commitSketchProfile, sketchProfile]);
 
   /** Makes every selected curved line straight again at once (#283). */
@@ -9260,21 +9269,51 @@ export function LayerlingEditor({
 
   /**
    * Offset (#919): every face of the body moved by `distance`, out or in. With `keepCopy` the body stays as it is and the
-   * offset one is a copy of it, kept as a hole: the clearance to cut a press fit with.
+   * offset one is a copy of it, kept as a hole: the clearance to cut a press fit with. `asMesh` says the body went the
+   * mesh way, its edges round whatever was asked.
    */
-  const offsetShape = useCallback(async (target: WorkplaneShape, distance: number, shrink: boolean, edges: ShellEdges, keepCopy: boolean, sideways = false) => {
+  const offsetShape = useCallback(async (target: WorkplaneShape, distance: number, shrink: boolean, edges: ShellEdges, keepCopy: boolean, sideways = false): Promise<{ shape: WorkplaneShape; asMesh: boolean }> => {
+    // As Hollow refuses them: the mesh way below never reaches its check, and a locked texture lost its lock.
+    if (bodyLocked(target) || isNonSolidShape(target)) throw new Error("Select one unlocked object to hollow");
     const source = keepCopy ? cloneWorkplaneShapeTreeWithFreshIds(target, "offset") : target;
-    let offset: WorkplaneShape;
+    const sourceFingerprint = projectShapesFingerprint([target]);
+    const sourceProjectId = projectInfoRef.current.projectId;
+    const finished = (offset: WorkplaneShape, asMesh: boolean) => ({ shape: keepCopy ? withHoleMode(offset, true) : offset, asMesh });
+    // The kernel cannot offset a body of flat triangles at all, however few (Issue #1562): a ball is rolled over the mesh
+    // instead, which always gives round edges. Null when that gives no body either.
+    const meshOffset = async () => {
+      const made = await meshOffsetPositionsOffThread(source, distance, shrink);
+      if ("tooDense" in made) {
+        throw new Error(t("offset.errorMeshTooDense", { count: formatTriangleCount(made.tooDense), limit: formatTriangleCount(MESH_OFFSET_MAX_TRIANGLES) }));
+      }
+      const meshed = "positions" in made ? splitShapeFromWorldPositions(source, made.positions, source.id, source.name) : null;
+      const current = shapesRef.current.find((candidate) => candidate.id === target.id);
+      if (projectInfoRef.current.projectId !== sourceProjectId || !current || projectShapesFingerprint([current]) !== sourceFingerprint) {
+        throw new Error("The object or project changed while it was being hollowed; try again");
+      }
+      return meshed ? canonicalizeShape({ ...meshed, ...(source.transparent ? { transparent: true } : {}) }) : null;
+    };
+    // A surface texture is a relief of triangles with no exact body behind it: the kernel spent 3 to 8 s on one of a few
+    // hundred triangles before it gave up, so it goes the mesh way at once.
+    if (!sideways && offersMeshOffset(source) && source.surfaceTexture && !source.cadBrep) {
+      const meshed = await meshOffset();
+      if (!meshed) throw new Error(t("offset.errorFailed"));
+      return finished(meshed, true);
+    }
     try {
-      offset = await shellShape(source, distance, "none", edges, target, { shrink, sideways });
+      return finished(await shellShape(source, distance, "none", edges, target, { shrink, sideways }), false);
     } catch (error) {
+      const cannot = error instanceof Error && (error.message.includes("This body cannot be grown or shrunk by this distance") || error.message.includes("Timed out waiting for the CAD worker"));
+      if (!cannot) throw error;
       // Some letters stop the kernel's offset (Discussion #1037); a plain text is then offset through its outlines.
       // A script lettering the kernel does not finish in time goes the same way.
-      const asFill = error instanceof Error && (error.message.includes("This body cannot be grown or shrunk by this distance") || error.message.includes("Timed out waiting for the CAD worker")) ? textOffsetAsFill(source, distance, shrink, edges, sideways) : null;
-      if (!asFill) throw error;
-      offset = asFill;
+      const asFill = textOffsetAsFill(source, distance, shrink, edges, sideways);
+      if (asFill) return finished(asFill, false);
+      if (sideways || !offersMeshOffset(source)) throw error;
+      const meshed = await meshOffset();
+      if (!meshed) throw error;
+      return finished(meshed, true);
     }
-    return keepCopy ? withHoleMode(offset, true) : offset;
   }, [shellShape]);
 
   /*
@@ -9457,7 +9496,7 @@ export function LayerlingEditor({
     const hole = textHole
       ? withHoleMode(textHole, true)
       : clearance > 0.0001
-      ? await offsetShape(part, clearance, false, "round", true)
+      ? (await offsetShape(part, clearance, false, "round", true)).shape
       : withHoleMode(cloneWorkplaneShapeTreeWithFreshIds(part, "cutout"), true);
     const result = await buildGroupedShapeOffThread([host, hole], workspaceSettingsRef.current.booleanTriangleLimit, geometryAbortRef.current?.signal);
     if (projectInfoRef.current.projectId !== sourceProjectId || projectShapesFingerprint(shapesRef.current) !== sourceFingerprint) {
@@ -9866,6 +9905,17 @@ export function LayerlingEditor({
     const sourceFingerprint = projectShapesFingerprint(shapesRef.current);
     const sourceProjectId = projectInfoRef.current.projectId;
     const changed = () => projectInfoRef.current.projectId !== sourceProjectId || projectShapesFingerprint(shapesRef.current) !== sourceFingerprint;
+    // The box, the new lid, their loose parts and the box's loose insert, moved together into the middle of the plate the
+    // box stands on (Discussion #2308), so the lid laid beside the box does not reach past the plate. A locked body stays.
+    let centred = { dx: 0, dz: 0 };
+    const toPlateMiddle = (list: WorkplaneShape[], box: readonly WorkplaneShape[], made: readonly WorkplaneShape[]) => {
+      if (!options.centreOnPlate || targets.some((shape) => bodyLocked(shape))) return list;
+      const boxIds = new Set(box.map((shape) => shape.id));
+      const ids = new Set([...boxIds, ...made.map((shape) => shape.id)]);
+      list.forEach((shape) => { if (shape.insertFor && boxIds.has(shape.insertFor.body)) ids.add(shape.id); });
+      centred = lidSetToPlateMiddle(workspaceSettingsRef.current, list.filter((shape) => boxIds.has(shape.id)), list.filter((shape) => ids.has(shape.id)));
+      return lidSetMoved(list, ids, centred);
+    };
     setNotice(t("lid.working"), true);
     // A body that has magnets' pockets or screws' holes from an earlier lid (Discussion #1985): the new lid's magnets or
     // screws take their place, posts and all. A lid that brings none leaves the body as it is, and is worked out as if
@@ -10009,9 +10059,9 @@ export function LayerlingEditor({
             said = `${said} ${t("status.insertRemade")}`;
           }
         }
-        commitShapes(list, lid.id, said);
+        commitShapes(toPlateMiddle(list, targets, [lid]), lid.id, said);
       }
-      return { ok: true as const, id: lid.id, type: options.type, handle, ...(screwAnswer ? { screw: screwAnswer } : {}) };
+      return { ok: true as const, id: lid.id, type: options.type, handle, ...(screwAnswer ? { screw: screwAnswer } : {}), ...(centred.dx || centred.dz ? { moved: centred } : {}) };
     }
     const posts = result.magnets?.posts ?? [];
     // A flush hinge's slots, a pivot lid's pin holes and a slide-in lid's grooves are cut into the body as the magnets'
@@ -10086,7 +10136,14 @@ export function LayerlingEditor({
         ? t(posts.length ? "status.lidMadeMagnetsPosts" : "status.lidMadeMagnets", { type, count: magnetCount })
         : t("status.lidMade", { type });
     // A pin printed apart, end plugs and a tether are bodies of their own beside the lid.
-    const loose = [...(hinge?.pin ? [hinge.pin] : []), ...(hinge?.plugs ? [hinge.plugs] : []), ...(latch?.clips ? [latch.clips] : []), ...(tether ? [tether.part] : [])];
+    let loose = [...(hinge?.pin ? [hinge.pin] : []), ...(hinge?.plugs ? [hinge.plugs] : []), ...(latch?.clips ? [latch.clips] : []), ...(tether ? [tether.part] : [])];
+    // A lid hinged at the back or the front turned half round with what is printed on it or beside it (Discussion #2308),
+    // so its hinge lies on the same side as the box's.
+    if (hinge && lidTurnsWithHinge(options.hinge, options.hingeSide)) {
+      const [turned, ...parts] = lidPartsTurned([lid, ...loose], { x: lid.x, z: lid.z }, 180);
+      lid = turned;
+      loose = parts;
+    }
     lid = linked(lid, body, loose);
     if (into) into({ body, lid, loose, message: withClosedHolesNote(withExtras(message), grouped.closedHoles) });
     else {
@@ -10104,10 +10161,10 @@ export function LayerlingEditor({
           said = `${said} ${t("status.insertRemade")}`;
         }
       }
-      commitShapes(list, lid.id, said);
+      commitShapes(toPlateMiddle(list, [body], [lid, ...loose]), lid.id, said);
     }
     return {
-      ok: true as const, id: lid.id, type: options.type, bodyId: body.id, magnets: magnetCount, posts: posts.length > 0,
+      ok: true as const, id: lid.id, type: options.type, bodyId: body.id, ...(centred.dx || centred.dz ? { moved: centred } : {}), magnets: magnetCount, posts: posts.length > 0,
       ...(cornerScrews ? { cornerScrews: { size: options.cornerScrewSize, fastener: options.cornerScrewFastener, head: options.cornerScrewHead, count: result.magnets?.pockets.length ?? 0, holeDiameter: cornerScrews.hole, holeDepth: cornerScrews.depth, lidHoleDiameter: cornerScrews.shaft, headDiameter: cornerScrews.head } } : {}), clickBumps: result.clickBumps?.count ?? slide?.bumps ?? 0, handle,
       ...(hinge ? { hinge: {
         knuckles: hinge.style === "pivot" ? 0 : hinge.count, pins: hinge.style === "pivot" ? 2 : 1, pinDiameter: options.hingePin, side: options.hingeSide, style: hinge.style, pinId: hinge.pin?.id ?? null,
@@ -10164,7 +10221,11 @@ export function LayerlingEditor({
       const dx = place.x - plan.lid.x;
       const dz = place.z - plan.lid.z;
       const dy = (place.elevation ?? 0) - (plan.lid.elevation ?? 0);
-      const loose = plan.loose.map((part, index) => ({ ...part, id: link.parts?.[index] ?? part.id, x: part.x + dx, z: part.z + dz, elevation: (part.elevation ?? 0) + dy }));
+      const shifted = plan.loose.map((part, index) => ({ ...part, id: link.parts?.[index] ?? part.id, x: part.x + dx, z: part.z + dz, elevation: (part.elevation ?? 0) + dy }));
+      // The lid takes the old one's turn: where that differs from the new one's only about the vertical (a lid turned
+      // half round with its hinge, Discussion #2308, or by hand), its loose parts turn round it by as much.
+      const aboutVertical = Math.abs((old.rotationX ?? 0) - (plan.lid.rotationX ?? 0)) < 1e-6 && Math.abs((old.rotationZ ?? 0) - (plan.lid.rotationZ ?? 0)) < 1e-6;
+      const loose = aboutVertical ? lidPartsTurned(shifted, { x: place.x, z: place.z }, (old.rotation ?? 0) - (plan.lid.rotation ?? 0)) : shifted;
       const lid: WorkplaneShape = canonicalizeShape({
         ...plan.lid, id: old.id, name: old.name, color: old.color, ...place, rotation: old.rotation, rotationX: old.rotationX, rotationZ: old.rotationZ,
         mirrorX: old.mirrorX, mirrorY: old.mirrorY, mirrorZ: old.mirrorZ, ...(old.locked ? { locked: old.locked } : {}),
@@ -10712,11 +10773,14 @@ export function LayerlingEditor({
       const keepCopy = shellTool.keepCopy === true;
       const size = `${shrink ? "-" : "+"}${Number(thickness.toFixed(2))}`;
       void offsetShape(target, thickness, shrink, edges, keepCopy, shellTool.sideways === true)
-        .then((offset) => {
+        .then(({ shape: offset, asMesh }) => {
+          // A body offset in place may come back unturned, its turn baked into its mesh: its pinned notes stay where they were.
+          if (!keepCopy && !historyViewStateRef.current) notesRef.current = notesOnNewFrame(notesRef.current, target, offset);
+          const done = keepCopy ? t("status.offsetCopy", { size }) : t(shrink ? "status.offsetShrunk" : "status.offsetGrown", { size: Number(thickness.toFixed(2)) });
           commitShapes(
             keepCopy ? [...shapesRef.current, offset] : shapesRef.current.map((candidate) => candidate.id === target.id ? offset : candidate),
             offset.id,
-            keepCopy ? t("status.offsetCopy", { size }) : t(shrink ? "status.offsetShrunk" : "status.offsetGrown", { size: Number(thickness.toFixed(2)) }),
+            asMesh ? `${done}. ${t("status.offsetAsMesh")}` : done,
           );
           setShellTool(null);
         })
@@ -13630,8 +13694,9 @@ export function LayerlingEditor({
     void (async () => {
       const replacements = new Map<string, WorkplaneShape>();
       for (const shape of pending) {
-        const result = await buildGroupedShapeOffThread(threadRecutParts(shape), workspaceSettingsRef.current.booleanTriangleLimit, geometryAbortRef.current?.signal);
-        if (result.group) replacements.set(shape.id, placeRecutGroup(result.group, shape));
+        // A stretched group with a thread inside it is cut again first, so its tapped hole stays round too.
+        const recut = await threadRecutGroup(shape, (parts) => buildGroupedShapeOffThread(parts, workspaceSettingsRef.current.booleanTriangleLimit, geometryAbortRef.current?.signal));
+        if (recut) replacements.set(shape.id, recut);
       }
       if (replacements.size === 0) return;
       if (projectInfoRef.current.projectId !== sourceProjectId || projectShapesFingerprint(shapesRef.current) !== sourceFingerprint) return;
@@ -14617,7 +14682,8 @@ export function LayerlingEditor({
     const group = shapesRef.current.find((shape) => shape.id === id);
     if (!group?.groupedShapes?.length) return refuseOpenGroupStep(t("status.selectGroupFirst"));
     if (groupHeld(group)) return refuseOpenGroupStep(t("status.objectLocked"));
-    const parts = restoreGroupedChildren(group);
+    // A hidden group opens with its parts shown: hidden, Done left them out of its body and the group lost it. Done hides the group again.
+    const parts = restoreGroupedChildren(group.hidden ? { ...group, hidden: false } : group);
     const childIds = parts.map((shape) => shape.id);
     const message = t("status.groupOpened", { name: displayShapeName(group) });
     commitOpenGroupTransition(
@@ -14800,7 +14866,8 @@ export function LayerlingEditor({
     openGroupBusyRef.current = true;
     setOpenGroupBusy(true);
     try {
-      const result = await rebuildGroupFromParts(group, [...restoreGroupedChildren(group), ...added]);
+      // Its parts shown: a hidden group's parts come back hidden and the new cut would leave them out; it stays hidden itself.
+      const result = await rebuildGroupFromParts(group, [...restoreGroupedChildren(group.hidden ? { ...group, hidden: false } : group), ...added]);
       if (projectInfoRef.current.projectId !== sourceProjectId || projectShapesFingerprint(shapesRef.current) !== sourceFingerprint) {
         return refuseOpenGroupStep(t("status.groupChanged"));
       }
@@ -14855,7 +14922,9 @@ export function LayerlingEditor({
     openGroupBusyRef.current = true;
     setOpenGroupBusy(true);
     try {
-      const result = await rebuildGroupFromParts(group, rest);
+      // The parts that stay, shown, as the group is built again: hidden ones would be left out of its cut. It stays hidden itself.
+      const kept = group.hidden ? restoreGroupedChildren({ ...group, hidden: false }).filter((_, at) => at !== index) : rest;
+      const result = await rebuildGroupFromParts(group, kept);
       if (projectInfoRef.current.projectId !== sourceProjectId || projectShapesFingerprint(shapesRef.current) !== sourceFingerprint) {
         return refuseOpenGroupStep(t("status.groupChanged"));
       }
@@ -14925,7 +14994,7 @@ export function LayerlingEditor({
     const sourceFingerprint = projectShapesFingerprint(shapesRef.current);
     const sourceProjectId = projectInfoRef.current.projectId;
     setNotice(t("status.hulling"));
-    const result = await rebuildGroupFromParts({ ...hull, hullKeepHoles: keepHoles }, restoreGroupedChildren(hull));
+    const result = await rebuildGroupFromParts({ ...hull, hullKeepHoles: keepHoles }, restoreGroupedChildren(hull.hidden ? { ...hull, hidden: false } : hull));
     if (projectInfoRef.current.projectId !== sourceProjectId || projectShapesFingerprint(shapesRef.current) !== sourceFingerprint) {
       const message = t("status.hullChanged");
       setNotice(message);
@@ -15095,10 +15164,38 @@ export function LayerlingEditor({
     return straight;
   }, [commitShapes]);
 
+  /**
+   * A plain group takes its turn as zero by being grouped again where it stands (Discussion #2321): its parts keep
+   * their measures, the new group's frame lies along the plate. Null when it could not be built or the design changed.
+   */
+  const commitGroupRotationAsZero = useCallback(async (target: WorkplaneShape, message: string) => {
+    const parts = groupPartsForRotationAsZero(target);
+    if (!parts) return null;
+    const sourceFingerprint = projectShapesFingerprint(shapesRef.current);
+    const sourceProjectId = projectInfoRef.current.projectId;
+    const result = await buildGroupedShapeOffThread(parts, workspaceSettingsRef.current.booleanTriangleLimit, geometryAbortRef.current?.signal);
+    if (projectInfoRef.current.projectId !== sourceProjectId || projectShapesFingerprint(shapesRef.current) !== sourceFingerprint) {
+      setNotice(t("status.groupChanged"));
+      return null;
+    }
+    if (!result.group) {
+      setNotice(result.failureNotice);
+      return null;
+    }
+    const straight = groupTakenAsZero(target, canonicalizeShape(result.group));
+    if (!historyViewStateRef.current) notesRef.current = notesOnNewFrame(notesRef.current, target, straight);
+    commitShapes(shapesRef.current.map((shape) => (shape.id === target.id ? straight : shape)), [target.id], message);
+    return straight;
+  }, [commitShapes]);
+
   const takeSelectedRotationAsZero = useCallback(() => {
     if (selectedShapes.length !== 1 || !selectedShape || bodyLocked(selectedShape)) return;
+    if (canTakeGroupRotationAsZero(selectedShape)) {
+      void commitGroupRotationAsZero(selectedShape, t("status.rotationTakenAsZero"));
+      return;
+    }
     commitRotationAsZero(selectedShape, t("status.rotationTakenAsZero"));
-  }, [commitRotationAsZero, selectedShape, selectedShapes.length]);
+  }, [commitGroupRotationAsZero, commitRotationAsZero, selectedShape, selectedShapes.length]);
 
   /**
    * Lays a surface texture onto the selected body. The texture is computed on its worker; when the
@@ -16174,7 +16271,7 @@ export function LayerlingEditor({
       return {
         name: source ? displayShapeName(source) : mesh.name,
         sourceId: source?.id ?? null,
-        color: source?.color ?? "#000000",
+        color: resolvedExportColor(source) ?? "#000000",
         seeThrough: Boolean(source?.transparent) && !source?.hole,
         // A turned plane (#644) slices the bodies moved into its frame; the outlines are then in the frame's terms.
         loops: sliceMeshContours(sectionMeshInFrame(mesh, frame), axis, offset),
@@ -17161,6 +17258,10 @@ export function LayerlingEditor({
             }
           }
         }
+        // A pulley's width, depth, size or height become its teeth and belt width, as a dragged handle does.
+        Object.assign(patch, mcpPulleySizePatch(target, patch));
+        // A cone's radii, a pyramid's top, a lean and a taper follow a new width or depth, as a typed measure moves them.
+        Object.assign(patch, mcpFootprintSizePatch(target, patch, params));
         const pivotRequest = mcpPivotRequest(params.rotationPivot);
         const withPivotRequest = (shape: WorkplaneShape) => pivotRequest === undefined
           ? shape
@@ -18188,7 +18289,8 @@ export function LayerlingEditor({
         const anchorId = effectiveAlignmentAnchorId(selectedForAlign, requestedAnchorId);
         if (anchorId === ALIGN_PLATE_ID) {
           const workspace = workspaceSettingsRef.current;
-          selectedForAlign.push(alignPlateShape(workspace.width, workspace.depth));
+          const plate = plateOfShapes(workspace, selectedForAlign);
+          selectedForAlign.push(alignPlateShape(workspace.width, workspace.depth, plateCenterX(workspace, plate), plateCenterZ(workspace, plate)));
         }
         if (params.mode === "spread") {
           const gap = params.gap === undefined || params.gap === null ? null : Number(params.gap);
@@ -18916,20 +19018,23 @@ export function LayerlingEditor({
           latchLabel: params.latchLabel,
           stackTop: params.stackTop,
           leaveOpenings: params.leaveOpenings,
+          centreOnPlate: params.centreOnPlate,
           labelSide: params.labelSide,
           labels: params.labels,
         }, targets);
         if (!result.ok) throw new Error(fittedToNeck !== null ? `${result.message} (The body was fitted to the neck first, ${fittedToNeck} mm across; undo takes that back.)` : result.message);
         const made = currentShapes().find((shape) => shape.id === result.id);
         const fitted = fittedToNeck !== null ? { fittedToNeck } : {};
-        if (!("bodyId" in result)) return { object: made ? mcpShapeSummary(made) : { id: result.id }, type: result.type, ...(result.handle !== "none" ? { handle: result.handle } : {}), ...("screw" in result && result.screw ? { screw: result.screw } : {}), ...fitted };
+        // How far Make lid moved the body and the lid into the middle of the plate (Discussion #2308), where it did.
+        const moved = "moved" in result && result.moved ? { moved: result.moved } : {};
+        if (!("bodyId" in result)) return { object: made ? mcpShapeSummary(made) : { id: result.id }, type: result.type, ...moved, ...(result.handle !== "none" ? { handle: result.handle } : {}), ...("screw" in result && result.screw ? { screw: result.screw } : {}), ...fitted };
         const body = currentShapes().find((shape) => shape.id === result.bodyId);
         const pin = "hinge" in result && result.hinge?.pinId ? currentShapes().find((shape) => shape.id === result.hinge!.pinId) : null;
         const plugs = "hinge" in result && result.hinge?.plugsId ? currentShapes().find((shape) => shape.id === result.hinge!.plugsId) : null;
         const tether = "tether" in result && result.tether ? currentShapes().find((shape) => shape.id === result.tether!.partId) : null;
         const clips = "latches" in result && result.latches ? currentShapes().find((shape) => shape.id === result.latches!.clipsId) : null;
         return {
-          object: made ? mcpShapeSummary(made) : { id: result.id }, type: result.type, body: body ? mcpShapeSummary(body) : { id: result.bodyId }, magnets: result.magnets, posts: result.posts,
+          object: made ? mcpShapeSummary(made) : { id: result.id }, type: result.type, body: body ? mcpShapeSummary(body) : { id: result.bodyId }, ...moved, magnets: result.magnets, posts: result.posts,
           ...("cornerScrews" in result && result.cornerScrews ? { cornerScrews: result.cornerScrews } : {}),
           ...(result.clickBumps ? { clickBumps: result.clickBumps } : {}), ...(result.handle !== "none" ? { handle: result.handle } : {}),
           ...("hinge" in result && result.hinge ? { hinge: {
@@ -19073,8 +19178,13 @@ export function LayerlingEditor({
         const target = mcpTargetShape(params.id);
         if (!target) throw new Error("Select one object, or pass its id");
         if (bodyLocked(target)) throw new Error("Unlock the object before taking its rotation as zero");
-        if (!canTakeRotationAsZero(target)) throw new Error("Only a plain mesh, such as an imported STL, OBJ or 3MF, can take its rotation as zero; a shape with measures of its own, a group, text, an exact body, or a body with paint, a surface texture, a wrap or edge work cannot");
+        if (!canTakeAnyRotationAsZero(target)) throw new Error("Only a plain mesh, such as an imported STL, OBJ or 3MF, or a plain group can take its rotation as zero; a shape with measures of its own, text, an exact body, a locked group, a bundle, a hull, an intersection, a loft, a group holding a locked part, or a body with paint, a surface texture, a wrap or edge work cannot");
         if (!shapeIsTurned(target)) throw new Error("The object's rotation is 0 already");
+        if (canTakeGroupRotationAsZero(target)) {
+          const regrouped = await commitGroupRotationAsZero(target, t("status.mcpRotationTakenAsZero"));
+          if (!regrouped) throw new Error("The group could not be grouped again where it stands");
+          return { object: mcpShapeSummary(regrouped) };
+        }
         const straight = commitRotationAsZero(target, t("status.mcpRotationTakenAsZero"));
         if (!straight) throw new Error("There is no mesh to turn");
         return { object: mcpShapeSummary(straight) };
@@ -19552,13 +19662,15 @@ export function LayerlingEditor({
         const asHole = params.asHole === true;
         const sideways = params.sideways === true;
         const edges: ShellEdges = params.edges === "sharp" ? "sharp" : "round";
-        const offset = await offsetShape(target, distance, shrink, edges, asHole, sideways);
+        const { shape: offset, asMesh } = await offsetShape(target, distance, shrink, edges, asHole, sideways);
+        if (!asHole && !historyViewStateRef.current) notesRef.current = notesOnNewFrame(notesRef.current, target, offset);
         commitShapes(
           asHole ? [...shapesRef.current, offset] : shapesRef.current.map((candidate) => candidate.id === target.id ? offset : candidate),
           offset.id,
           t("status.offsetMcp", { size: `${shrink ? "-" : "+"}${Number(distance.toFixed(2))}` }),
         );
-        return { object: mcpShapeSummary(offset), distance, shrink, sideways, edges, asHole };
+        // A mesh the kernel could not offset was offset as a mesh, with round edges (Issue #1562).
+        return { object: mcpShapeSummary(offset), distance, shrink, sideways, edges: asMesh ? "round" : edges, asHole, ...(asMesh ? { asMesh: true } : {}) };
       }
 
       if (command.action === "cut_out") {
@@ -20513,7 +20625,7 @@ export function LayerlingEditor({
         }
         if (format === "svg") result.svg = drawingToSvg(drawing);
         else {
-          const bytes = drawingToPdf(drawing);
+          const bytes = drawingToPdf(drawing, getLanguage());
           let binary = "";
           for (let index = 0; index < bytes.length; index += 8192) binary += String.fromCharCode(...bytes.subarray(index, index + 8192));
           result.pdfBase64 = btoa(binary);
@@ -21411,7 +21523,7 @@ export function LayerlingEditor({
       const filename = projectExportFileName(`${title} drawing`, format);
       const savedOn = format === "svg"
         ? await deliverExportFile(filename, drawingToSvg(drawing), "image/svg+xml;charset=utf-8", destination)
-        : await deliverExportFile(filename, new Blob([drawingToPdf(drawing) as BlobPart], { type: "application/pdf" }), "application/pdf", destination);
+        : await deliverExportFile(filename, new Blob([drawingToPdf(drawing, getLanguage()) as BlobPart], { type: "application/pdf" }), "application/pdf", destination);
       setTopPanel(null);
       // Dimensions picked by hand whose corners the part no longer has are left out (forum, Lofo 628562): say so.
       const dropped = drawing.droppedDimensions ? t("status.drawingDimensionsDropped", { count: drawing.droppedDimensions }) : "";
@@ -23766,7 +23878,7 @@ export function LayerlingEditor({
           onSelectionMakeBoxPocket={makeBoxPocket}
           onSelectionLock={toggleLocked}
           onSelectionHide={toggleHidden}
-          onTakeRotationAsZero={selectedShapes.length === 1 && selectedShape && canTakeRotationAsZero(selectedShape) ? takeSelectedRotationAsZero : undefined}
+          onTakeRotationAsZero={selectedShapes.length === 1 && selectedShape && canTakeAnyRotationAsZero(selectedShape) ? takeSelectedRotationAsZero : undefined}
           onWrapAroundCylinder={selectedShapes.length === 1 && offersCylinderWrap(selectedShape) ? wrapSelectionAroundCylinder : undefined}
           onSurfaceTexture={selectedShapes.length === 1 && offersSurfaceTexture(selectedShape) ? textureSelectedSurface : undefined}
           onRemoveSurfaceTexture={selectedShapes.length === 1 && surfaceTextureEntry(selectedShape) ? removeSelectedSurfaceTexture : undefined}
@@ -24512,13 +24624,10 @@ export function LayerlingEditor({
             if (!current) return current;
             // A wall that fitted a frame may be too thick once a floor has to stay.
             const max = shellMaxThickness({ width: shapeWidth(shellBody), depth: shapeDepth(shellBody), height: shellBody.height }, value);
-            // Stacking, the Gridfinity floor and the dividers are only for a box with the top as its one open side.
-            const sides = shellOpenSides(value);
-            const topOnly = sides.length === 1 && sides[0] === "top";
-            // A loose tray without dividers stays for a box open at one upright side as well: there it is a drawer (Discussion #2221).
-            const drawer = sides.length === 2 && sides.includes("top") && !sides.includes("bottom") && current.dividers?.insert === true && shellDividerCount(current.dividers) === 0;
-            const tray = drawer && current.dividers ? { x: 0, z: 0, insert: true, ...(current.dividers.insertPlay !== undefined ? { insertPlay: current.dividers.insertPlay } : {}), ...(current.dividers.height !== undefined ? { height: current.dividers.height } : {}), ...(current.dividers.insertKnob ? { insertKnob: current.dividers.insertKnob } : {}), ...(current.dividers.insertKnobSize !== undefined ? { insertKnobSize: current.dividers.insertKnobSize } : {}) } : null;
-            return { ...current, openings: value, thickness: Math.min(current.thickness, max), error: null, ...(topOnly ? {} : { stack: 0, gridCells: 0, gridFit: false, dividers: tray }) };
+            // Stacking, the Gridfinity floor and the dividers are only for a box with the top as its one open side; a drawer's
+            // tray, its knob and a shelf ledge stay only where the openings still have room for them.
+            const kept = shellKeptForOpenings(shellOpenSides(value), current.dividers, current.shelf ?? 0);
+            return { ...current, openings: value, thickness: Math.min(current.thickness, max), error: null, ...(kept.shelf !== (current.shelf ?? 0) ? { shelf: kept.shelf } : {}), ...(kept.topOnly ? { dividers: kept.dividers } : { stack: 0, gridCells: 0, gridFit: false, dividers: kept.dividers }) };
           })}
           gridCells={shellTool.gridCells ?? 0}
           gridFit={shellTool.gridFit === true}

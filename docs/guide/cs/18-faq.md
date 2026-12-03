@@ -100,6 +100,12 @@ V Chrome nebo Edge otevřete nastavení, v {{ui:workspace.controls}} klikněte n
 
 Více: [Pohyb ve scéně](chapter:view-and-workplane#moving-around)
 
+### Klik na Shora na kostce pohledu otočí celý můj návrh. Proč?
+
+Shora vždy otočí pohled tak, aby přední strana desky byla dole. Pokud ses předtím díval zezadu nebo z boku, návrh se kvůli tomu otočí. Chceš-li, aby pohled zůstal otočený, jak je, otevři nastavení a v části {{ui:workspace.appearance}} zapni {{ui:workspace.viewCubeKeepsTurn}}: Shora a Zdola i klávesy [[5]] a [[6]] se pak podívají přímo dolů nebo nahoru a ponechají otočení, zaokrouhlené na nejbližší čtvrtotáčku.
+
+Více: [Vzhled: pohled](chapter:view-and-workplane#appearance-the-view)
+
 ## AI
 
 ### Jak AI nastavím nejsnáze?
@@ -240,6 +246,12 @@ Více: [Import](chapter:files-and-saving#import)
 
 ## Zaoblení a zkosení
 
+### Jak zaoblím rohy kvádru nebo desky?
+
+Pro nový díl vezmi {{ui:shape.roundedBox}} z {{ui:library.section.basic}} místo {{ui:shape.box}}. {{ui:prop.cornerFillet}} ve vlastnostech, nebo bod na modelu, nastaví poloměr čtyř svislých rohů, a ty zůstanou kulaté, i když změníš velikost. {{ui:prop.topBottomFillet}} zaoblí i horní a dolní hrany; pro plochou desku ho nech na 0. U tělesa, které už existuje, ho vyber, klikni na {{ui:editor.tool.fillet}}, pak na {{ui:edge.verticalEdges}}, nastav velikost a klikni na {{ui:edge.apply}}.
+
+Více: [Zkosení a zaoblení hran](chapter:edges-and-hollowing#zkoseni-a-zaobleni-hran)
+
 ### Proč nelze použít zaoblení?
 
 Většinou je pro dané místo příliš velké: zasáhlo by do sousedních ploch, nebo se hrana ohýbá těsněji, než je poloměr. Často stačí o jeden nebo dva milimetry méně a v ostrých úhlech potřebuje zaoblení víc místa, než by poloměr napovídal. Pokud hrany nelze zaoblit společně, vezměte jich najednou méně; hrana, která překáží, se vykreslí červeně. {{ui:edge.findLargest}} najde velikost za vás.
@@ -267,6 +279,12 @@ Více: [Převod importované sítě na přesné těleso](chapter:files-and-savin
 Sloučení, jehož velikost měníte, natáhne všechno uvnitř, jako by bylo nakreslené na gumě. V nastavení sloučení zvolte u položky {{ui:inspector.groupResize}} možnost {{ui:inspector.groupResizeKeepParts}}: díly, které sahají přes celé sloučení, se natáhnou, a otvory a malé díly si ponechají velikost i vzdálenost od bližší strany.
 
 Více: [Změna velikosti sloučení: výřezy a malé díly zůstanou](chapter:solids-and-holes#zmena-velikosti-slouceni-vyrezy-a-male-dily-zustanou)
+
+### Proč zůstává můj válec kulatý, když táhnu za jednu stranu?
+
+Válec má jen jeden průměr, takže každé táhlo mění obě strany zároveň, ať je {{ui:inspector.keepProportions}} zapnuté, nebo ne. Pro ovál vyberte válec a ve vlastnostech klikněte na {{ui:inspector.makeEllipse}}: stane se z něj {{ui:shape.ellipse}}, stejné těleso, jehož délku a šířku pak nastavíte zvlášť. Válec se zkosením, zaoblením nebo stěnou, nebo otočený či seskupený, takto změnit nelze; pro ně rovnou použijte {{ui:shape.ellipse}}.
+
+Více: [Nastavení tvaru](chapter:shapes#nastaveni-tvaru)
 
 ### Proč se sloučení nezdaří, nebo proč má výsledek mezery?
 
@@ -316,6 +334,12 @@ Vyberte tři nebo více dílů, stiskněte [[L]] ({{ui:editor.tool.align}}) a ve
 
 Více: [Stejné mezery](chapter:select-and-arrange#stejne-mezery)
 
+### Jak udělám dno vyduté součásti silnější než její stěny?
+
+{{ui:editor.tool.hollow}} dá stěnám i dnu stejnou tloušťku. Těleso nejprve vydlabejte, pak ho vyberte a otevřete {{ui:faceTool.title}} ve skupině {{ui:editor.section.mirrorPattern}}, klikněte na vnitřní stranu dna, zvolte {{ui:faceTool.direction.out}}, {{ui:faceTool.inset}} nechte na 0 a {{ui:faceTool.depth}} nastavte na tloušťku navíc, například 2 mm pro 4 mm silné dno pod 2 mm silnými stěnami. Pak klikněte na {{ui:faceTool.apply}}. Vnější rozměry zůstanou, jaké jsou.
+
+Více: [Vysunutí plochy ven nebo dovnitř](chapter:select-and-arrange#vysunuti-plochy-ven-nebo-dovnitr)
+
 ## Tisk a export
 
 ### STL, 3MF, OBJ, nebo STEP: co zvolit?
@@ -326,7 +350,7 @@ Více: [Export](chapter:files-and-saving#export)
 
 ### Jak dostanu své barvy do sliceru?
 
-Exportujte 3MF. Každé těleso si ponechá barvu a těleso pomalované více barvami nese malbu na svých plochách. Bambu Studio a OrcaSlicer se při otevření zeptají, jak barvy přiřadit k vašim filamentům. Soubor s více než jednou barvou má navíc každou plochu pomalovanou filamentem její barvy, takže barvy převezmou i OrcaSlicer a slicery na něm postavené. Okno exportu ukazuje barvy pod {{ui:export.colors.title}}, očíslované v pořadí, v jakém z nich slicer udělá filamenty 1, 2, 3 …: pokud výtisk vyjde s prohozenými barvami, zkontrolujte, jaký filament dostalo které číslo. Dvě skoro stejné barvy jsou přesto dva filamenty; {{ui:export.colors.merge}} z nich udělá jednu.
+Exportujte 3MF. Každé těleso si ponechá barvu a těleso pomalované více barvami nese malbu na svých plochách. Bambu Studio a OrcaSlicer se při otevření zeptají, jak barvy přiřadit k vašim filamentům. Každé těleso přijde s filamentem své barvy, který ve sliceru můžete změnit; těleso s více barvami má navíc plochy pomalované jejich filamenty, takže tyto barvy převezmou i OrcaSlicer a slicery na něm postavené. Okno exportu ukazuje barvy pod {{ui:export.colors.title}}, očíslované v pořadí, v jakém z nich slicer udělá filamenty 1, 2, 3 …: pokud výtisk vyjde s prohozenými barvami, zkontrolujte, jaký filament dostalo které číslo. Dvě skoro stejné barvy jsou přesto dva filamenty; {{ui:export.colors.merge}} z nich udělá jednu.
 Jakékoli jiné dvě barvy spojíš pod {{ui:export.colors.combine}}: vyber barvu, která zmizí, a tu, kterou se stane. Tak zmizí i barva, kterou jsi skoro všude přemaloval a jejíž poslední drobky přesto tvořily vlastní filament.
 
 Pokud váš slicer, například Creality Print, nepřevezme barvy samostatných těles, vyberte všechny díly, klikněte na {{ui:editor.tool.group}}, zapněte {{ui:inspector.multicolor}} ([[Shift+M]]) a znovu exportujte 3MF.

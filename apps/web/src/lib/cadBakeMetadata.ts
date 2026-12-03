@@ -157,10 +157,12 @@ export function cadModifierPrimitiveForAnalyticShape(shape: WorkplaneShape): Cad
     if (Math.abs(width - depth) > 1e-4) {
       return null;
     }
-    const baseRadius = width / 2;
+    // A base radius of 0 is a cone standing on its tip, as its mesh is drawn (THREE.CylinderGeometry(top, 0)): the
+    // top radius then counts in millimetres. Taken as "no base radius" it became a full cylinder of the width.
+    const baseRadius = shape.baseRadius === 0 ? 0 : width / 2;
     const topScale = shape.baseRadius ? (shape.topRadius ?? 0) / shape.baseRadius : 0;
     const topRadius = Math.max(0, shape.baseRadius ? baseRadius * topScale : (shape.topRadius ?? 0));
-    if (!Number.isFinite(baseRadius) || baseRadius <= 0 || !Number.isFinite(topRadius) || topRadius < 0) {
+    if (!Number.isFinite(baseRadius) || baseRadius < 0 || !Number.isFinite(topRadius) || topRadius < 0 || !(baseRadius > 0 || topRadius > 0)) {
       return null;
     }
     // Drawn with few sides it is a pyramid, and its display mesh already has the flat faces.

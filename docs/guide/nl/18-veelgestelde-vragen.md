@@ -100,6 +100,12 @@ Open in Chrome of Edge de instellingen, klik onder {{ui:workspace.controls}} op 
 
 Meer: [Rondkijken](chapter:weergave-en-werkvlak#rondkijken)
 
+### Een klik op Boven van de weergavekubus draait mijn hele ontwerp rond. Waarom?
+
+Boven draait de weergave altijd zo dat de voorkant van de plaat onderaan ligt. Keek je eerst van achteren of van opzij, dan zwaait het ontwerp daarvoor rond. Wil je de weergave gedraaid houden zoals ze staat, open dan de instellingen en zet onder {{ui:workspace.appearance}} {{ui:workspace.viewCubeKeepsTurn}} aan: Boven en Onder, en de toetsen [[5]] en [[6]], kijken dan recht omlaag of omhoog en houden de draaiing, afgerond op de dichtstbijzijnde kwartslag.
+
+Meer: [Weergave: het beeld](chapter:weergave-en-werkvlak#weergave-het-beeld)
+
 ## AI
 
 ### Wat is de makkelijkste manier om een AI in te stellen?
@@ -240,6 +246,12 @@ Meer: [Importeren](chapter:bestanden-en-opslaan#importeren)
 
 ## Afrondingen en afschuiningen
 
+### Hoe rond ik de hoeken van een blok of plaat af?
+
+Voor een nieuw onderdeel neem je {{ui:shape.roundedBox}} uit {{ui:library.section.basic}} in plaats van {{ui:shape.box}}. {{ui:prop.cornerFillet}} in de eigenschappen, of de stip op het model, stelt de straal van de vier staande hoeken in, en die blijven rond als je de maat verandert. {{ui:prop.topBottomFillet}} rondt ook de randen boven en onder af; laat het op 0 voor een vlakke plaat. Bij een lichaam dat er al is: selecteer het, klik op {{ui:editor.tool.fillet}}, dan op {{ui:edge.verticalEdges}}, stel de maat in en klik op {{ui:edge.apply}}.
+
+Meer: [Randen afschuinen en afronden](chapter:randen-en-uithollen#randen-afschuinen-en-afronden)
+
 ### Waarom kan een afronding niet worden toegepast?
 
 Meestal is ze te groot voor die plek: ze zou in de aangrenzende vlakken lopen, of de rand buigt scherper dan de straal. Eén of twee millimeter minder is vaak genoeg, en bij scherpe hoeken heeft een afronding meer ruimte nodig dan haar straal doet vermoeden. Kunnen de randen niet samen worden afgerond, neem er dan minder tegelijk; de rand die in de weg zit, wordt rood getekend. {{ui:edge.findLargest}} zoekt de maat voor je.
@@ -267,6 +279,12 @@ Meer: [Een geïmporteerde mesh exact maken](chapter:bestanden-en-opslaan#een-gei
 Een groep die van formaat verandert, rekt alles erin uit, alsof het op rubber getekend is. Kies in de instellingen van de groep onder {{ui:inspector.groupResize}} de optie {{ui:inspector.groupResizeKeepParts}}: onderdelen die over de hele groep reiken, rekken mee, en gaten en kleine onderdelen houden hun grootte en hun afstand tot de dichtstbijzijnde zijde.
 
 Meer: [Een groep van formaat veranderen: gaten en kleine onderdelen behouden](chapter:lichamen-en-gaten#een-groep-van-formaat-veranderen-gaten-en-kleine-onderdelen-behouden)
+
+### Waarom blijft mijn cilinder rond als ik aan één kant trek?
+
+Een cilinder heeft één diameter, dus elke greep verandert beide zijden tegelijk, of {{ui:inspector.keepProportions}} nu aan staat of niet. Voor een ovaal selecteer je de cilinder en klik je in de eigenschappen op {{ui:inspector.makeEllipse}}: hij wordt een {{ui:shape.ellipse}}, hetzelfde lichaam, waarvan je lengte en breedte daarna los instelt. Een cilinder met een afschuining, afronding of wand, of een gedraaide of gegroepeerde, kan zo niet worden omgezet; neem daarvoor meteen de {{ui:shape.ellipse}}.
+
+Meer: [De instellingen van de vorm](chapter:vormen#de-instellingen-van-de-vorm)
 
 ### Waarom mislukt het groeperen, of waarom heeft het resultaat openingen?
 
@@ -316,6 +334,12 @@ Selecteer drie of meer onderdelen, druk op [[L]] ({{ui:editor.tool.align}}) en k
 
 Meer: [Gelijke tussenruimte](chapter:selecteren-en-schikken#gelijke-tussenruimte)
 
+### Hoe maak ik de bodem van een uitgehold lichaam dikker dan de wanden?
+
+{{ui:editor.tool.hollow}} geeft de wanden en de bodem dezelfde dikte. Hol het lichaam eerst uit, selecteer het dan en open {{ui:faceTool.title}} in de groep {{ui:editor.section.mirrorPattern}}, klik op de binnenkant van de bodem, kies {{ui:faceTool.direction.out}}, laat {{ui:faceTool.inset}} op 0 staan en zet {{ui:faceTool.depth}} op de extra dikte, bijvoorbeeld 2 mm voor een bodem van 4 mm onder wanden van 2 mm. Klik daarna op {{ui:faceTool.apply}}. De buitenmaten blijven zoals ze zijn.
+
+Meer: [Een vlak naar buiten of naar binnen trekken](chapter:selecteren-en-schikken#een-vlak-naar-buiten-of-naar-binnen-trekken)
+
 ## Printen en exporteren
 
 ### STL, 3MF, OBJ of STEP: welke kies ik?
@@ -326,7 +350,7 @@ Meer: [Exporteren](chapter:bestanden-en-opslaan#exporteren)
 
 ### Hoe komen mijn kleuren in de slicer?
 
-Exporteer 3MF. Elk lichaam houdt zijn kleur, en een lichaam dat in meerdere kleuren is beschilderd, heeft de verf op zijn vlakken. Bambu Studio en OrcaSlicer vragen bij het openen hoe de kleuren aan je filamenten moeten worden gekoppeld. In een bestand met meer dan één kleur is ook elk vlak beschilderd met het filament van zijn kleur, zodat ook OrcaSlicer en de slicers die daarop gebouwd zijn de kleuren overnemen. Het exportvenster toont de kleuren onder {{ui:export.colors.title}}, genummerd in de volgorde waarin de slicer er filament 1, 2, 3 … van maakt: komen kleuren in de print verwisseld uit, kijk dan welk filament elk nummer kreeg. Twee bijna gelijke kleuren worden toch twee filamenten; {{ui:export.colors.merge}} maakt er één van.
+Exporteer 3MF. Elk lichaam houdt zijn kleur, en een lichaam dat in meerdere kleuren is beschilderd, heeft de verf op zijn vlakken. Bambu Studio en OrcaSlicer vragen bij het openen hoe de kleuren aan je filamenten moeten worden gekoppeld. Elk lichaam komt binnen op het filament van zijn kleur, dat je in de slicer kunt wijzigen; bij een lichaam met meerdere kleuren zijn ook de vlakken beschilderd met hun filamenten, zodat ook OrcaSlicer en de slicers die daarop gebouwd zijn die kleuren overnemen. Het exportvenster toont de kleuren onder {{ui:export.colors.title}}, genummerd in de volgorde waarin de slicer er filament 1, 2, 3 … van maakt: komen kleuren in de print verwisseld uit, kijk dan welk filament elk nummer kreeg. Twee bijna gelijke kleuren worden toch twee filamenten; {{ui:export.colors.merge}} maakt er één van.
 Twee willekeurige andere voeg je samen onder {{ui:export.colors.combine}}: kies de kleur die verdwijnt en de kleur die het wordt. Zo verdwijnt ook een kleur die je bijna overal hebt overgeschilderd, maar waarvan de laatste spikkels toch een eigen filament werden.
 
 Neemt je slicer, bijvoorbeeld Creality Print, de kleuren van losse lichamen niet over, selecteer dan alle onderdelen, klik op {{ui:editor.tool.group}}, zet {{ui:inspector.multicolor}} aan ([[Shift+M]]) en exporteer opnieuw als 3MF.

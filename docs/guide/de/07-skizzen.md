@@ -44,8 +44,10 @@ Einen dritten Punkt anklicken, durch den der Bogen laufen soll.
 Punkt anklicken und ziehen, und zwar in die Richtung, in der die Linie weiterlaufen soll, wie mit dem Zeichenstift in Illustrator oder Inkscape.
 => Je weiter du ziehst, desto stärker biegt sie sich.
 => Der Abschnitt zum neuen Punkt biegt sich schon während des Ziehens mit, so dass du siehst, was entsteht.
+=> Nach dem Loslassen biegt sich auch die gestrichelte Linie zum Mauszeiger: Sie zeigt den nächsten Abschnitt so, wie ein Klick ihn zeichnen würde.
 > Du kommst aus Tinkercad und willst nur Punkte anklicken? Nimm die {{ui:sketch.smooth}}.
 > Der erste Abschnitt biegt sich an seinem Anfang nur, wenn du auch am ersten Punkt ziehst. Nur angeklickt, verlässt ihn die Linie gerade; um ihn später zu biegen, wählst du den Punkt mit {{ui:sketch.select}} aus und ziehst an seinem Griff.
+> Ein nur angeklickter Punkt zieht nicht an der Linie: Zwischen zwei angeklickten Punkten bleibt sie gerade, wie in Tinkercad. Seine Griffe werden trotzdem angezeigt, du kannst sie also später biegen.
 :::
 
 ::: icon=smooth {{ui:sketch.smooth}} | [[3]]

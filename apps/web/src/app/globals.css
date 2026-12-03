@@ -2623,6 +2623,12 @@ html[data-theme="dark"] .announcement-body li::marker {
   box-shadow: 0 10px 28px rgba(60, 43, 24, 0.18);
 }
 
+/* At the foot of the window the menu opens upwards and ends just above the button (Discussion #2318). */
+.project-card-menu.opens-up {
+  top: auto;
+  bottom: calc(100% - 8px);
+}
+
 .project-card-menu button {
   display: flex;
   align-items: center;

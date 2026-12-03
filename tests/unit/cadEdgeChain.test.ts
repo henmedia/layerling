@@ -99,4 +99,58 @@ describe("tangent chains of CAD edges", () => {
     expect(oldChain(edges, 0, allowed).length).toBe(64);
     expect(oldChain(edges, edges.length - 1, allowed).length).toBe(8);
   });
+
+  it("does not run on round a fold back: the two edges at the tip of a thin wedge are no chain", () => {
+    // Two edges leaving one point 10 degrees apart. Both directions point away from the point, so they are nearly
+    // the same, and the absolute value of their dot product took that for running straight on.
+    const tip = (degrees: number) => {
+      const angle = (degrees * Math.PI) / 180;
+      return [edge(0, [0, 0, 0, 10, 0, 0]), edge(1, [0, 0, 0, 10 * Math.cos(angle), 0, 10 * Math.sin(angle)])];
+    };
+    for (const degrees of [0.5, 5, 10, 16]) {
+      expect(tangentCadEdgeChain(tip(degrees), 0, new Set([0, 1]))).toEqual([0]);
+      expect(oldChain(tip(degrees), 0, new Set([0, 1]))).toEqual([0, 1]);
+    }
+    // Straight on, and bent by up to 16 degrees, is a chain as before; bent further it is not.
+    expect(tangentCadEdgeChain(tip(180), 0, new Set([0, 1]))).toEqual([0, 1]);
+    expect(tangentCadEdgeChain(tip(165), 0, new Set([0, 1]))).toEqual([0, 1]);
+    expect(tangentCadEdgeChain(tip(160), 0, new Set([0, 1]))).toEqual([0]);
+  });
+
+  it("keeps every smooth chain whichever way its edges are stored, and runs on into a closed edge at its seam", () => {
+    // The rim, its seams and the rounded rectangle with each edge's points turned round at random.
+    let seed = 7;
+    const random = () => (seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648;
+    for (let round = 0; round < 20; round += 1) {
+      const edges = sampleEdges().map((candidate) => {
+        if (random() < 0.5) return candidate;
+        const turned: number[] = [];
+        for (let index = candidate.points.length - 3; index >= 0; index -= 3) turned.push(candidate.points[index], candidate.points[index + 1], candidate.points[index + 2]);
+        return { ...candidate, points: turned };
+      });
+      const allowed = new Set(edges.map((candidate) => candidate.id));
+      for (const start of [0, 64, 130, edges.length - 1]) {
+        expect(tangentCadEdgeChain(edges, start, allowed).sort((a, b) => a - b)).toEqual(oldChain(edges, start, allowed).sort((a, b) => a - b));
+      }
+    }
+    // A full circle stored as one closed edge, and a line leaving its seam along the tangent: a chain whichever
+    // way round the circle is stored (its first step leaves the seam away from the line, or towards it).
+    const circle = (clockwise: boolean) => {
+      const points: number[] = [];
+      for (let step = 0; step <= 64; step += 1) {
+        const angle = ((clockwise ? -step : step) / 64) * Math.PI * 2;
+        points.push(10 * Math.cos(angle), 0, 10 * Math.sin(angle));
+      }
+      return points;
+    };
+    for (const clockwise of [false, true]) {
+      for (const line of [[10, 0, 0, 10, 0, -20], [10, 0, -20, 10, 0, 0], [10, 0, 0, 10, 0, 20]]) {
+        const edges = [edge(0, circle(clockwise)), edge(1, line)];
+        expect(tangentCadEdgeChain(edges, 0, new Set([0, 1]))).toEqual([0, 1]);
+        expect(tangentCadEdgeChain(edges, 1, new Set([0, 1])).sort()).toEqual([0, 1]);
+      }
+      // A line leaving the seam square to the circle is none.
+      expect(tangentCadEdgeChain([edge(0, circle(clockwise)), edge(1, [10, 0, 0, 30, 0, 0])], 0, new Set([0, 1]))).toEqual([0]);
+    }
+  });
 });

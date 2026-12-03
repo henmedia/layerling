@@ -693,9 +693,13 @@ export function holePatternShapes(
   const patternSize = head ? { width: head.width, height: head.width } : holeFootprintSize(settings);
   // The head on the far side of the wall (Discussion #2256): the same shape turned over, its head HOLE_OVERSHOOT past the
   // wall's inner surface and its shaft out through the face. Heads never slope, so the frame is the face's own turned over.
-  const farSide = holeHeadOnFarSide(settings) ? Math.max(0.5, face.wall ?? face.thickness) : null;
+  // Each hole measures the wall behind its own place, as a sloping hole does: the wall at the click may be a side wall
+  // seen end on (60 mm on a hollow box picked near its edge), and the heads went through the box to the far wall.
+  const farSideWall = holeHeadOnFarSide(settings) ? Math.max(0.5, face.wall ?? face.thickness) : null;
+  const farSideBody = farSideWall !== null && face.body && centers.length * (face.body.length / 9) <= SLOPED_RAY_BUDGET ? face.body : null;
   const { workplane } = face;
   const normal = new THREE.Vector3(workplane.normal.x, workplane.normal.y, workplane.normal.z);
+  const intoFace = normal.clone().negate();
   const origin = new THREE.Vector3(workplane.origin.x, workplane.origin.y, workplane.origin.z);
   const xAxis = new THREE.Vector3(workplane.xAxis.x, workplane.xAxis.y, workplane.xAxis.z);
   const zAxis = new THREE.Vector3(workplane.zAxis.x, workplane.zAxis.y, workplane.zAxis.z);
@@ -726,7 +730,9 @@ export function holePatternShapes(
       top = onFace.clone().addScaledVector(out, sloped.cap);
       base = onFace.clone().addScaledVector(out, -(inside + (settings.depth === null ? sloped.cap : 0)));
       length = top.distanceTo(base);
-    } else if (farSide !== null) {
+    } else if (farSideWall !== null) {
+      const behind = farSideBody ? nearestRayHit(farSideBody, onFace, intoFace) : null;
+      const farSide = behind === null ? farSideWall : Math.max(0.5, behind);
       top = onFace.clone().addScaledVector(normal, -(farSide + HOLE_OVERSHOOT));
       length = farSide + 2 * HOLE_OVERSHOOT;
       base = onFace.clone().addScaledVector(normal, HOLE_OVERSHOOT);
@@ -750,7 +756,7 @@ export function holePatternShapes(
       },
     );
     const sized = { ...made, ...box, size: Math.max(box.width, box.depth) };
-    const placed = { ...sized, ...placementPatchForNewShape(sized, farSide !== null ? turnedOver(holeFrame) : holeFrame, base, false, teardrop ? -90 : 0), ...(previewIdPrefix ? { id: `${previewIdPrefix}-${index}` } : {}) };
+    const placed = { ...sized, ...placementPatchForNewShape(sized, farSideWall !== null ? turnedOver(holeFrame) : holeFrame, base, false, teardrop ? -90 : 0), ...(previewIdPrefix ? { id: `${previewIdPrefix}-${index}` } : {}) };
     return canonicalizeShape(withHoleMode(placed, true));
   });
   const frame = edgeCut && edgeCut.border > 0 ? holePatternFrame(face, edgeCut.border, namePrefix, previewIdPrefix) : null;

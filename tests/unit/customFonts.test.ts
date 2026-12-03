@@ -210,6 +210,13 @@ describe("fonts of one's own", () => {
     // A back in a font that is not of one's own adds none, and a tag without a back is as before.
     expect(await exported([tag("Sans", "Zug", "Sans")])).toEqual([]);
     expect(await exported([tag(typeface.id, undefined, undefined)])).toEqual([[" ", "A", "b", "c"]]);
+    // An icon tag (a layered sketch) keeps its back text in the bottom layer's sketch, also inside its group.
+    const bottom = {
+      id: "s", name: "Layer", kind: "sketch", color: "#000", x: 0, z: 0, size: 40, width: 40, depth: 40, height: 1, rotation: 0,
+      sketchProfile: { points: [], segments: [], back: { text: "Zug", size: 4, depth: 0.6, font: typeface.id } },
+    } as unknown as WorkplaneShape;
+    expect(await exported([bottom])).toEqual([[" ", "Z", "g", "u"]]);
+    expect(await exported([{ ...bottom, id: "g", kind: "group", sketchProfile: undefined, groupedShapes: [bottom] } as WorkplaneShape])).toEqual([[" ", "Z", "g", "u"]]);
   });
 
   it("keeps the letters of a text as it was before a fillet or chamfer, which taking the edges back builds again", async () => {

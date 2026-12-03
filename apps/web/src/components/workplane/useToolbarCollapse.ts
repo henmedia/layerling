@@ -75,13 +75,20 @@ export function useToolbarCollapse(contentRef: RefObject<HTMLElement | null>, en
       section.querySelector("[data-collapse-trigger]")?.setAttribute("aria-expanded", "true");
       // Near the right edge the tools open towards the left, so none of them lies outside the window.
       const tools = section.querySelector<HTMLElement>(":scope > .toolbar-section-tools:not(.toolbar-collapse-box), :scope > .action-buttons");
-      if (tools && tools.getBoundingClientRect().right > window.innerWidth - 8) section.setAttribute("data-open", "end");
+      // Measured from its own place, never from a push left over from before.
+      tools?.style.removeProperty("margin-right");
+      if (tools && tools.getBoundingClientRect().right > window.innerWidth - 8) {
+        section.setAttribute("data-open", "end");
+        // Wider than the room left of its group's right edge (a long list of favourites on a narrow window), the box
+        // ran out on the left: it is pushed right as far as the window allows.
+        const left = tools.getBoundingClientRect().left;
+        if (left < 8) tools.style.marginRight = `${Math.round(left - 8)}px`;
+      }
     };
     function close(section: HTMLElement) {
       window.clearTimeout(timers.get(section));
       openedByHover.delete(section);
-      section.removeAttribute("data-open");
-      section.querySelector("[data-collapse-trigger]")?.setAttribute("aria-expanded", "false");
+      resetOpenBox(section);
     }
 
     const onPointerOver = (event: PointerEvent) => {
@@ -141,13 +148,23 @@ export function useToolbarCollapse(contentRef: RefObject<HTMLElement | null>, en
 }
 
 /**
+ * A group's opened box shut: its push back inside a narrow window goes with it, or unfolded on a wider window it
+ * covered the next group, and opened again it was measured from where the push had left it.
+ */
+function resetOpenBox(section: HTMLElement) {
+  section.removeAttribute("data-open");
+  section.querySelector("[data-collapse-trigger]")?.setAttribute("aria-expanded", "false");
+  section.querySelector<HTMLElement>(":scope > .toolbar-section-tools:not(.toolbar-collapse-box), :scope > .action-buttons")?.style.removeProperty("margin-right");
+}
+
+/**
  * Opens every group, measures the bar and folds what does not fit. A group set to stay folded (`data-fold="always"`,
  * Discussion #1551) folds before the bar is measured, also while the pin keeps the others open: it was asked for.
  */
 function fitToolbar(content: HTMLElement, enabled: boolean) {
   const sections = [...content.querySelectorAll<HTMLElement>(".toolbar-section")];
   sections.forEach((section) => {
-    section.removeAttribute("data-open");
+    if (section.hasAttribute("data-open")) resetOpenBox(section);
     if (section.dataset.fold === "always" && section.dataset.collapse) section.setAttribute("data-collapsed", "");
     else section.removeAttribute("data-collapsed");
   });

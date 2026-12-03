@@ -16,6 +16,7 @@ import { resultMeshes, type GeometryWorkerRequest, type GeometryWorkerResponse }
 import type { HeightColourPlan } from "@/lib/threemfImport";
 import { meshExportFile, type MeshExportFormat } from "@/lib/meshExportFile";
 import { prepareImportedMeshDisplay } from "@/lib/importedMeshDisplay";
+import { meshOffsetPositions } from "@/lib/meshOffset";
 import { forgetSimplifySources, simplifyKeptSource, simplifyTrianglePositions, type SimplifyOptions } from "@/lib/meshSimplify";
 import { importedShapesFromObj } from "@/lib/objImport";
 import { importedShapeFromStl, type MeshPlacement, type StlReadOptions } from "@/lib/stlImport";
@@ -129,6 +130,9 @@ self.onmessage = async (event: MessageEvent<GeometryWorkerRequest>) => {
       const { positions, sourceKey, target, options } = args as { positions?: number[]; sourceKey?: number; target: number; options?: SimplifyOptions };
       // The panel's mesh is read once and kept under its key: the next count comes without the positions.
       result = sourceKey !== undefined ? await simplifyKeptSource(sourceKey, positions, target, options) : await simplifyTrianglePositions(positions ?? [], target, options);
+    } else if (request.task === "meshOffset") {
+      const { shape, distance, shrink } = args as { shape: WorkplaneShape; distance: number; shrink: boolean };
+      result = await meshOffsetPositions(shape, distance, shrink);
     } else if (request.task === "simplifyForget") {
       forgetSimplifySources();
       result = null;

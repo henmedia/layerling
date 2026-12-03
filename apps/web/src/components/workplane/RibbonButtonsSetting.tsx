@@ -1,12 +1,13 @@
 "use client";
 
 import { useId } from "react";
-import { ChevronDown, ChevronUp } from "lucide-react";
+import { ChevronDown, ChevronUp, Star, StarOff } from "lucide-react";
 import { GuideHelpLink } from "@/components/GuideHelpLink";
 import { t } from "@/lib/i18n";
 import { ribbonGroupKey, ribbonLayout, setRibbonEntryShown, useRibbonHidden, writeRibbonHidden } from "@/lib/ribbonHidden";
 import { isDefaultRibbonOrder, moveRibbonGroupPast, readRibbonOrder, type RibbonGroupName, useRibbonOrder, writeRibbonOrder } from "@/lib/ribbonOrder";
 import { moveRibbonTool, readRibbonToolOrder, useRibbonToolOrder, withRibbonToolOrder, writeRibbonToolOrder } from "@/lib/ribbonToolOrder";
+import { clearFavoriteTools, favoriteToolLabel, MAX_FAVORITES, moveFavoriteTool, setFavoriteTool, setFavoritesFloating, useFavoriteTools } from "@/lib/favoriteTools";
 import { readRibbonFold, ribbonFoldOf, ribbonGroupFolds, type RibbonFold, useRibbonFold, withRibbonFold, writeRibbonFold } from "@/lib/ribbonFold";
 
 /**
@@ -19,6 +20,7 @@ export function RibbonButtonsSetting() {
   const order = useRibbonOrder();
   const toolOrder = useRibbonToolOrder();
   const folds = useRibbonFold();
+  const favorites = useFavoriteTools();
   // Names each button's box for its label, which else hands a click to its first control, the arrow up (Discussion #2072).
   const boxId = useId();
   const layout = ribbonLayout();
@@ -110,6 +112,28 @@ export function RibbonButtonsSetting() {
                     <span>{tool.label}</span>
                   </span>
                   <span className="ribbon-buttons-tool-moves">
+                    {(() => {
+                      // The star puts the button among the favourites (Discussion #2327), the way a right click on it does in the ribbon.
+                      const favorite = favorites.ids.includes(tool.id);
+                      const label = t(favorite ? "favorites.remove" : "favorites.add");
+                      return (
+                        <button
+                          type="button"
+                          className={`ribbon-buttons-move ribbon-buttons-star${favorite ? " active" : ""}`}
+                          aria-label={`${tool.label}: ${label}`}
+                          aria-pressed={favorite}
+                          title={label}
+                          disabled={!favorite && favorites.ids.length >= MAX_FAVORITES}
+                          onClick={(event) => {
+                            event.preventDefault();
+                            event.stopPropagation();
+                            setFavoriteTool(tool.id, !favorite);
+                          }}
+                        >
+                          <Star size={16} fill={favorite ? "currentColor" : "none"} />
+                        </button>
+                      );
+                    })()}
                     {[-1, 1].map((step) => {
                       // A button moves past the next one of its own section (Modify has named sections), never out of it.
                       const candidates = step === -1 ? group.tools.slice(0, toolIndex).reverse() : group.tools.slice(toolIndex + 1);
@@ -150,6 +174,81 @@ export function RibbonButtonsSetting() {
           </details>
         );
       })}
+      <FavoritesSetting />
+    </div>
+  );
+}
+
+/**
+ * The favourites in the settings window (Discussion #2327): their order, taking one out, and whether they float over
+ * the view or stand in the ribbon. Adding one is the star beside a button above, or a right click in the ribbon.
+ */
+function FavoritesSetting() {
+  const favorites = useFavoriteTools();
+  return (
+    <div className="ribbon-favorites-setting" data-help={t("favorites.title")}>
+      <div className="workspace-toggle ribbon-buttons-head">
+        <span className="workspace-toggle-copy">
+          <span>
+            {t("favorites.title")} <GuideHelpLink section="ribbonButtons" iconSize={14} />
+          </span>
+          <small>{t("favorites.settingsHint")}</small>
+        </span>
+        <span className="ribbon-buttons-head-actions">
+          <button type="button" className="make-default-button" disabled={favorites.ids.length === 0} onClick={clearFavoriteTools}>
+            {t("favorites.clear")}
+          </button>
+        </span>
+      </div>
+      <label className="workspace-toggle ribbon-buttons-row">
+        <span className="workspace-toggle-copy">
+          <span>{t("favorites.float")}</span>
+        </span>
+        <input type="checkbox" checked={favorites.floating} onChange={(event) => setFavoritesFloating(event.currentTarget.checked)} />
+      </label>
+      {favorites.ids.length === 0 ? (
+        <p className="ribbon-favorites-empty">{t("favorites.empty")}</p>
+      ) : (
+        <ol className="ribbon-buttons-tools ribbon-favorites-list">
+          {favorites.ids.map((id, index) => {
+            const name = favoriteToolLabel(id) ?? id;
+            return (
+              <li className="workspace-toggle ribbon-buttons-row" key={id}>
+                <span className="workspace-toggle-copy">
+                  <span>{name}</span>
+                </span>
+                <span className="ribbon-buttons-tool-moves">
+                  {[-1, 1].map((step) => {
+                    const label = t(step === -1 ? "workspace.ribbonMoveUp" : "workspace.ribbonMoveDown", { group: name });
+                    return (
+                      <button
+                        type="button"
+                        key={step}
+                        className="ribbon-buttons-move"
+                        disabled={step === -1 ? index === 0 : index === favorites.ids.length - 1}
+                        aria-label={label}
+                        title={label}
+                        onClick={() => moveFavoriteTool(id, step)}
+                      >
+                        {step === -1 ? <ChevronUp size={18} /> : <ChevronDown size={18} />}
+                      </button>
+                    );
+                  })}
+                  <button
+                    type="button"
+                    className="ribbon-buttons-move"
+                    aria-label={`${name}: ${t("favorites.remove")}`}
+                    title={t("favorites.remove")}
+                    onClick={() => setFavoriteTool(id, false)}
+                  >
+                    <StarOff size={16} />
+                  </button>
+                </span>
+              </li>
+            );
+          })}
+        </ol>
+      )}
     </div>
   );
 }

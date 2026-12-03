@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { changesLockedOutline } from "@/lib/sketchLock";
 import { sketchProfileWithoutPoint } from "@/lib/sketchPointRemoval";
 import type { SketchPoint, SketchProfile, SketchSegment } from "@/types/layerling";
 
@@ -226,5 +227,19 @@ describe("deleting the point two curves both end at, or both start at", () => {
     const next = sketchProfileWithoutPoint({ points: base.points, segments: base.segments }, "e");
     expect(next.segments.map((segment) => `${segment.startId}>${segment.endId}`)).toEqual(["sw", "wn", "ns"].map((pair) => `${pair[0]}>${pair[1]}`));
     expect(next.points.find((entry) => entry.id === "w")).toEqual(base.points.find((entry) => entry.id === "w"));
+  });
+});
+
+describe("deleting a point of an arc beside a locked point (round 15)", () => {
+  it("leaves the locked point's handles alone in a chain that runs one way, so the deletion is not refused", () => {
+    const base = circle(10);
+    const locked = { points: base.points.map((entry) => (entry.id === "s" ? { ...entry, locked: true } : entry)), segments: base.segments };
+    const next = sketchProfileWithoutPoint(locked, "e");
+    expect(next.points.find((entry) => entry.id === "s")).toEqual(locked.points.find((entry) => entry.id === "s"));
+    expect(changesLockedOutline(locked, next)).toBe(false);
+    expect(next.segments.map((segment) => `${segment.startId}>${segment.endId}`)).toContain("n>s");
+    // Without the lock the two quarters are still rounded out to one half circle.
+    const free = sketchProfileWithoutPoint({ points: base.points, segments: base.segments }, "e");
+    expect(free.points.find((entry) => entry.id === "s")!.handleIn!.x).toBeCloseTo((4 / 3) * 10);
   });
 });

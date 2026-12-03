@@ -118,8 +118,8 @@ export function mirrorSketchSelection(
   const slotKey = (pointId: string, slot: HandleSlot) => `${pointId}|${slot}`;
   const heldSlots = new Set<string>();
   profile.segments.forEach((segment) => {
-    // A side without a kind is drawn as a curve once both of its handles are there, so it holds them too.
-    if (segment.kind === "line") return;
+    // A side without a kind is a line (old sketches), as the body and the drawing take it: it holds no handle.
+    if ((segment.kind ?? "line") === "line") return;
     heldSlots.add(slotKey(segment.startId, "handleOut"));
     heldSlots.add(slotKey(segment.endId, "handleIn"));
   });
@@ -127,7 +127,7 @@ export function mirrorSketchSelection(
   const reversedSegmentIds = new Set<string>();
   const reversedPointIds = new Set<string>();
   pieces.forEach((piece) => {
-    const atAxis = piece.flatMap((segment) => segment.kind === "line" ? [] : [
+    const atAxis = piece.flatMap((segment) => (segment.kind ?? "line") === "line" ? [] : [
       ...(onAxis(segment.startId) ? [{ pointId: segment.startId, slot: "handleOut" as HandleSlot }] : []),
       ...(onAxis(segment.endId) ? [{ pointId: segment.endId, slot: "handleIn" as HandleSlot }] : []),
     ]);
@@ -171,7 +171,7 @@ export function mirrorSketchSelection(
     });
 
   const existing = new Set(profile.segments.map((segment) => [segment.startId, segment.endId].sort().join("|")));
-  const existingCurves = new Set(profile.segments.filter((segment) => segment.kind !== "line").map((segment) => `${segment.startId}>${segment.endId}`));
+  const existingCurves = new Set(profile.segments.filter((segment) => (segment.kind ?? "line") !== "line").map((segment) => `${segment.startId}>${segment.endId}`));
   const segments: SketchSegment[] = [];
   copied.segments.forEach((segment) => {
     const reversed = reversedSegmentIds.has(segment.id);

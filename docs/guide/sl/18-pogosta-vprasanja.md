@@ -100,6 +100,12 @@ V Chromu ali Edgeu odpri nastavitve, pod {{ui:workspace.controls}} klikni {{ui:w
 
 Več: [Premikanje](chapter:pogled-in-delovna-ravnina#premikanje)
 
+### Klik na Zgoraj na kocki pogleda zavrti ves moj načrt. Zakaj?
+
+Zgoraj pogled vedno zavrti tako, da je sprednja stran plošče spodaj. Če si prej gledal od zadaj ali od strani, se načrt zato zavrti naokrog. Če želiš, da pogled ostane zavrten, kot je, odpri nastavitve in pod {{ui:workspace.appearance}} vklopi {{ui:workspace.viewCubeKeepsTurn}}: Zgoraj in Spodaj ter tipki [[5]] in [[6]] potem pogledajo naravnost navzdol ali navzgor in obdržijo zasuk, zaokrožen na najbližjo četrtino obrata.
+
+Več: [Videz: pogled](chapter:pogled-in-delovna-ravnina#videz-pogled)
+
 ## Umetna inteligenca
 
 ### Kako najlažje nastavim umetno inteligenco?
@@ -240,6 +246,12 @@ Več: [Uvoz](chapter:datoteke-in-shranjevanje#uvoz)
 
 ## Zaokrožitve in posnetja
 
+### Kako zaokrožim vogale kvadra ali plošče?
+
+Za nov del vzemi {{ui:shape.roundedBox}} iz {{ui:library.section.basic}} namesto {{ui:shape.box}}. {{ui:prop.cornerFillet}} v lastnostih ali pika na modelu nastavi polmer štirih navpičnih vogalov, ki ostanejo okrogli, ko spremeniš velikost. {{ui:prop.topBottomFillet}} zaokroži tudi zgornje in spodnje robove; za ravno ploščo ga pusti na 0. Pri telesu, ki že obstaja, ga izberi, klikni {{ui:editor.tool.fillet}}, nato {{ui:edge.verticalEdges}}, nastavi velikost in klikni {{ui:edge.apply}}.
+
+Več: [Posnetje in zaokrožitev robov](chapter:robovi-in-izdolbljenje#posnetje-in-zaokrozitev-robov)
+
 ### Zakaj zaokrožitve ni mogoče uporabiti?
 
 Večinoma je za to mesto prevelika: segla bi v sosednje ploskve ali pa se rob krivi tesneje, kot je polmer. Pogosto zadošča milimeter ali dva manj, pri ostrih kotih pa zaokrožitev potrebuje več prostora, kot bi sklepal po polmeru. Če robov ni mogoče zaokrožiti skupaj, jih vzemi manj naenkrat; rob, ki je v napoto, je narisan rdeče. {{ui:edge.findLargest}} poišče velikost namesto tebe.
@@ -267,6 +279,12 @@ Več: [Uvoženo mrežo naredi natančno](chapter:datoteke-in-shranjevanje#uvozen
 Skupina, ki ji spremeniš velikost, raztegne vse v sebi, kot bi bilo narisano na gumi. V nastavitvah skupine pri {{ui:inspector.groupResize}} izberi {{ui:inspector.groupResizeKeepParts}}: deli, ki segajo čez vso skupino, se raztegnejo, luknje in majhni deli pa ohranijo svojo velikost in razdaljo do bližje strani.
 
 Več: [Spreminjanje velikosti skupine: luknje in majhni deli ostanejo](chapter:telesa-in-luknje#spreminjanje-velikosti-skupine-luknje-in-majhni-deli-ostanejo)
+
+### Zakaj moj valj ostane okrogel, ko vlečem eno stran?
+
+Valj ima en sam premer, zato vsaka ročica spremeni obe strani hkrati, ne glede na to, ali je {{ui:inspector.keepProportions}} vklopljeno. Za oval izberi valj in v njegovih lastnostih klikni {{ui:inspector.makeEllipse}}: postane {{ui:shape.ellipse}}, isto telo, ki mu nato dolžino in širino nastaviš posebej. Valja s posnetjem, zaokrožitvijo ali steno ali zasukanega ali združenega v skupino ni mogoče tako spremeniti; zanje že na začetku vzemi {{ui:shape.ellipse}}.
+
+Več: [Nastavitve oblike](chapter:oblike#nastavitve-oblike)
 
 ### Zakaj združevanje v skupino ne uspe ali zakaj ima rezultat vrzeli?
 
@@ -316,6 +334,12 @@ Izberi tri ali več delov, pritisni [[L]] ({{ui:editor.tool.align}}) in ob sredn
 
 Več: [Enaki razmiki](chapter:izbiranje-in-razporejanje#enaki-razmiki)
 
+### Kako naredim dno izdolbenega telesa debelejše od njegovih sten?
+
+{{ui:editor.tool.hollow}} da stenam in dnu enako debelino. Telo najprej izdolbi, nato ga izberi in odpri {{ui:faceTool.title}} v skupini {{ui:editor.section.mirrorPattern}}, klikni na notranjo stran dna, izberi {{ui:faceTool.direction.out}}, pusti {{ui:faceTool.inset}} pri 0 in nastavi {{ui:faceTool.depth}} na dodatno debelino, na primer 2 mm za 4 mm debelo dno pod 2 mm debelimi stenami. Nato klikni {{ui:faceTool.apply}}. Zunanje mere ostanejo take, kot so.
+
+Več: [Vlečenje ploskve navzven ali navznoter](chapter:izbiranje-in-razporejanje#vlecenje-ploskve-navzven-ali-navznoter)
+
 ## Tiskanje in izvoz
 
 ### STL, 3MF, OBJ ali STEP: kaj izbrati?
@@ -326,7 +350,7 @@ Več: [Izvoz](chapter:datoteke-in-shranjevanje#izvoz)
 
 ### Kako spravim svoje barve v rezalnik?
 
-Izvozi 3MF. Vsako telo ohrani svojo barvo, telo, pobarvano z več barvami, pa ima barve na svojih ploskvah. Bambu Studio in OrcaSlicer ob odpiranju vprašata, kako se barve ujemajo s tvojimi filamenti. Datoteka z več kot eno barvo ima vsako ploskev pobarvano še s filamentom njene barve, tako da barve prevzamejo tudi OrcaSlicer in rezalniki, zgrajeni na njem. Okno za izvoz pokaže barve pod {{ui:export.colors.title}}, oštevilčene v vrstnem redu, v katerem jih rezalnik spremeni v filamente 1, 2, 3 …: če pridejo barve v tisku zamenjane, poglej, kateri filament je dobila katera številka. Dve skoraj enaki barvi sta kljub temu dva filamenta; {{ui:export.colors.merge}} ju združi v eno.
+Izvozi 3MF. Vsako telo ohrani svojo barvo, telo, pobarvano z več barvami, pa ima barve na svojih ploskvah. Bambu Studio in OrcaSlicer ob odpiranju vprašata, kako se barve ujemajo s tvojimi filamenti. Vsako telo pride s filamentom svoje barve, ki ga lahko v rezalniku spremeniš; telo z več barvami ima ploskve pobarvane še z njihovimi filamenti, tako da te barve prevzamejo tudi OrcaSlicer in rezalniki, zgrajeni na njem. Okno za izvoz pokaže barve pod {{ui:export.colors.title}}, oštevilčene v vrstnem redu, v katerem jih rezalnik spremeni v filamente 1, 2, 3 …: če pridejo barve v tisku zamenjane, poglej, kateri filament je dobila katera številka. Dve skoraj enaki barvi sta kljub temu dva filamenta; {{ui:export.colors.merge}} ju združi v eno.
 Kateri koli drugi dve barvi združiš pod {{ui:export.colors.combine}}: izberi barvo, ki izgine, in tisto, v katero se spremeni. Tako izgine tudi barva, ki si jo skoraj povsod prebarval, a so njeni zadnji ostanki še vedno postali svoj filament.
 
 Če vaš rezalnik, na primer Creality Print, ne prevzame barv ločenih teles, izberite vse dele, kliknite {{ui:editor.tool.group}}, vklopite {{ui:inspector.multicolor}} ([[Shift+M]]) in znova izvozite v 3MF.

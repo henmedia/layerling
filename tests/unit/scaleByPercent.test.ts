@@ -85,6 +85,20 @@ describe("scaling by percent (#179)", () => {
     expect("topRadius" in patchOf(scaleShapesByPercent([box("p", 0, 0, 20, 0, { kind: "cone", baseRadius: 10 })], 25, "together", noLimit), "p")).toBe(false);
   });
 
+  // A cone on its tip has a base radius of 0 (made by MCP or a script). Every resize set the base to half the width,
+  // so the tip became a cone's wide end and the body a truncated cone.
+  it("keeps a cone that stands on its tip on its tip", () => {
+    const cone = box("c", 0, 0, 20, 0, { kind: "cone", baseRadius: 0, topRadius: 10, sides: 64 });
+    for (const patch of [
+      scaledHorizontalShapePatch(cone, 2, 2),
+      resizedShapePatchFromFrame(cone, new THREE.Vector3(0, 10, 0), 40, 40),
+      patchOf(scaleShapesByPercent([cone], 200, "together", noLimit), "c"),
+    ]) {
+      expect(patch.baseRadius).toBe(0);
+      expect(patch.topRadius).toBeCloseTo(20, 9);
+    }
+  });
+
   it("keeps the top of a cone round in step with its base when only the width grows", () => {
     const cone = box("c", 0, 0, 20, 0, { kind: "cone", baseRadius: 10, topRadius: 5, sides: 64 });
     // Before, the top kept its 5 mm along the width and was squeezed to 2.5 mm across.

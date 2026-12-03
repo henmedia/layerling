@@ -246,6 +246,12 @@ export type LidOptions = {
   labelSide: LidLabelSide;
   /** The labels, one for each compartment in `lidRooms` order (rows from the back, each from the left); empty for none. */
   labels: string[];
+  /**
+   * Whether Make lid moves the box, the new lid and their loose parts together into the middle of the plate the box
+   * stands on (Discussion #2308), so a lid laid beside a box near the plate's edge does not reach past it. Only where
+   * the lid is made the first time: one made again lies where the old one lay.
+   */
+  centreOnPlate: boolean;
 };
 
 /** The screws in the corners (Discussion #1938): metric sizes there are heat-set inserts for. */
@@ -297,7 +303,7 @@ export const LID_DEFAULTS: LidOptions = {
   flipTop: false, flipTopOpening: 8, topEdge: "square", topEdgeSize: 1, slideSide: "front", slideFrame: 0,
   latches: 0, latchBack: false, latchWidth: DEFAULT_LID_LATCH_WIDTH, latchGrip: DEFAULT_LID_LATCH_GRIP, latchInPlace: false,
   latchStyle: "clip", turnLength: DEFAULT_LID_TURN_LENGTH, drawClamp: DEFAULT_LID_DRAW_CLAMP, snapUndercut: DEFAULT_LID_SNAP_UNDERCUT, boltDiameter: 6, boltPlay: 0.3, boltTravel: 4, sliderWidth: 22, sliderPlay: 0.3, latchLabel: "OPEN", stackTop: false, leaveOpenings: true,
-  labelSide: "none", labels: [],
+  labelSide: "none", labels: [], centreOnPlate: true,
 };
 /**
  * What a lid starts from with this printer's play (printerPlay.ts): the gap per side and the hinge pin's play take it,
@@ -961,6 +967,8 @@ export function normalizeLidOptions(value?: Partial<Record<keyof LidOptions, unk
   const latchGrip = finiteNumber(value?.latchGrip);
   if (latchGrip !== null) result.latchGrip = clamp(latchGrip, MIN_LID_LATCH_GRIP, MAX_LID_LATCH_GRIP);
   if (value?.latchInPlace === true || value?.latchInPlace === "true") result.latchInPlace = true;
+  if (value?.centreOnPlate === false || value?.centreOnPlate === "false") result.centreOnPlate = false;
+  else if (value?.centreOnPlate === true || value?.centreOnPlate === "true") result.centreOnPlate = true;
   const latchStyle = typeof value?.latchStyle === "string" ? value.latchStyle.trim() : "";
   if ((LID_LATCH_STYLES as readonly string[]).includes(latchStyle)) result.latchStyle = latchStyle as LidLatchStyle;
   const turnLength = finiteNumber(value?.turnLength);

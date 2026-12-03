@@ -100,6 +100,12 @@ Chrome-ban vagy Edge-ben nyisd meg a beállításokat, a(z) {{ui:workspace.contr
 
 Bővebben: [Mozgás a jelenetben](chapter:view-and-workplane#moving-around)
 
+### A nézetkocka Felül lapjára kattintva az egész tervem megfordul. Miért?
+
+A Felül mindig úgy fordítja a nézetet, hogy a tálca eleje legyen alul. Ha előtte hátulról vagy oldalról néztél, a terv ehhez körbefordul. Ha azt szeretnéd, hogy a nézet úgy maradjon elfordítva, ahogy áll, nyisd meg a beállításokat, és a(z) {{ui:workspace.appearance}} alatt kapcsold be: {{ui:workspace.viewCubeKeepsTurn}}. Ekkor a Felül és az Alul, valamint az [[5]] és [[6]] billentyű egyenesen lefelé vagy felfelé néz, és megtartja az elfordítást a legközelebbi negyed fordulatra kerekítve.
+
+Bővebben: [Megjelenés: a nézet](chapter:view-and-workplane#appearance-the-view)
+
 ## MI
 
 ### Hogyan állíthatok be egy MI-t a legegyszerűbben?
@@ -240,6 +246,12 @@ Bővebben: [Importálás](chapter:files-and-saving#importalas)
 
 ## Lekerekítések és letörések
 
+### Hogyan kerekítem le egy doboz vagy lap sarkait?
+
+Új alkatrészhez a {{ui:shape.box}} helyett válaszd a {{ui:shape.roundedBox}} alakzatot a {{ui:library.section.basic}} közül. A tulajdonságai között a {{ui:prop.cornerFillet}}, vagy a modellen lévő pont, állítja be a négy függőleges sarok sugarát, és azok kerekek maradnak, ha megváltoztatod a méretet. A {{ui:prop.topBottomFillet}} a felső és alsó éleket is lekerekíti; lapos laphoz hagyd 0-n. Egy már meglévő testnél jelöld ki, kattints a {{ui:editor.tool.fillet}} gombra, majd a {{ui:edge.verticalEdges}} gombra, állítsd be a méretet, és kattints az {{ui:edge.apply}} gombra.
+
+Bővebben: [Élek letörése és lekerekítése](chapter:edges-and-hollowing#elek-letoerese-es-lekerekitese)
+
 ### Miért nem alkalmazható egy lekerekítés?
 
 Többnyire túl nagy az adott helyhez: belefutna a szomszédos lapokba, vagy az él szűkebben kanyarodik, mint a sugár. Sokszor elég egy-két milliméterrel kevesebb, és hegyes szögeknél a lekerekítésnek több hely kell, mint amit a sugara sejtet. Ha az éleket nem lehet együtt lekerekíteni, vegyél egyszerre kevesebbet; az útban lévő él pirossal jelenik meg. A {{ui:edge.findLargest}} megkeresi helyetted a méretet.
@@ -267,6 +279,12 @@ Bővebben: [Importált háló pontossá tétele](chapter:files-and-saving#import
 Az átméretezett csoport mindent megnyújt, ami benne van, mintha gumira lenne rajzolva. A csoport beállításaiban a {{ui:inspector.groupResize}} pontnál válaszd ezt: {{ui:inspector.groupResizeKeepParts}}. Az egész csoporton átérő részek megnyúlnak, a lyukak és a kis részek pedig megtartják a méretüket és a közelebbi oldaltól mért távolságukat.
 
 Bővebben: [Csoport átméretezése: a lyukak és kis részek megmaradnak](chapter:solids-and-holes#csoport-atmeretezese-a-lyukak-es-kis-reszek-megmaradnak)
+
+### Miért marad kerek a hengerem, ha az egyik oldalát húzom?
+
+A hengernek egyetlen átmérője van, ezért minden fogantyú egyszerre változtatja mindkét oldalt, akár be van kapcsolva a(z) {{ui:inspector.keepProportions}}, akár nem. Oválishoz jelöld ki a hengert, és a tulajdonságai között kattints a(z) {{ui:inspector.makeEllipse}} gombra: {{ui:shape.ellipse}} lesz belőle, ugyanaz a test, amelynek hosszát és szélességét ezután külön állítod be. Letöréssel, lekerekítéssel vagy fallal ellátott, illetve elforgatott vagy csoportosított henger így nem alakítható át; ezekhez eleve a(z) {{ui:shape.ellipse}} alakzatot használd.
+
+Bővebben: [Az alakzat beállításai](chapter:shapes#az-alakzat-beallitasai)
 
 ### Miért nem sikerül a csoportosítás, vagy miért vannak rések az eredményben?
 
@@ -316,6 +334,12 @@ Jelölj ki legalább három alkatrészt, nyomd meg az [[L]] billentyűt ({{ui:ed
 
 Bővebben: [Egyenlő közök](chapter:select-and-arrange#egyenlo-koezoek)
 
+### Hogyan készítsem a kivájt test alját vastagabbra, mint a falait?
+
+A {{ui:editor.tool.hollow}} a falaknak és az aljnak ugyanazt a vastagságot adja. Előbb váj ki a testet, jelöld ki, nyisd meg a {{ui:faceTool.title}} eszközt a {{ui:editor.section.mirrorPattern}} csoportban, kattints az alj belső oldalára, válaszd a {{ui:faceTool.direction.out}} lehetőséget, hagyd a {{ui:faceTool.inset}} értékét 0-n, a {{ui:faceTool.depth}} értékét pedig állítsd a többletvastagságra, például 2 mm-re egy 4 mm vastag aljhoz 2 mm vastag falak alatt. Ezután kattints az {{ui:faceTool.apply}} gombra. A külső méret változatlan marad.
+
+Bővebben: [Lap kitolása vagy benyomása](chapter:select-and-arrange#lap-kitolasa-vagy-benyomasa)
+
 ## Nyomtatás és exportálás
 
 ### STL, 3MF, OBJ vagy STEP: melyiket válasszam?
@@ -326,7 +350,7 @@ Bővebben: [Exportálás](chapter:files-and-saving#exportalas)
 
 ### Hogyan jutnak el a színeim a szeletelőbe?
 
-Exportálj 3MF-et. Minden test megtartja a színét, a több színnel festett testnél pedig a festés a lapokon marad. A Bambu Studio és az OrcaSlicer megnyitáskor megkérdezi, hogyan rendelje a színeket a filamentjeidhez. Ha a fájlban egynél több szín van, minden lapja a színe filamentjével is ki van festve, így az OrcaSlicer és a rá épülő szeletelők is átveszik a színeket. Az exportablak a {{ui:export.colors.title}} alatt mutatja a színeket, abban a sorrendben számozva, ahogy a szeletelő 1., 2., 3. … filamentet csinál belőlük: ha a nyomatban felcserélődnek a színek, nézd meg, melyik szám melyik filamentet kapta. Két majdnem egyforma szín mégis két filament lesz; a {{ui:export.colors.merge}} eggyé teszi őket.
+Exportálj 3MF-et. Minden test megtartja a színét, a több színnel festett testnél pedig a festés a lapokon marad. A Bambu Studio és az OrcaSlicer megnyitáskor megkérdezi, hogyan rendelje a színeket a filamentjeidhez. Minden test a színe filamentjével érkezik, amelyet a szeletelőben módosíthatsz; a több színű test lapjai a filamentjeikkel is ki vannak festve, így az OrcaSlicer és a rá épülő szeletelők is átveszik ezeket a színeket. Az exportablak a {{ui:export.colors.title}} alatt mutatja a színeket, abban a sorrendben számozva, ahogy a szeletelő 1., 2., 3. … filamentet csinál belőlük: ha a nyomatban felcserélődnek a színek, nézd meg, melyik szám melyik filamentet kapta. Két majdnem egyforma szín mégis két filament lesz; a {{ui:export.colors.merge}} eggyé teszi őket.
 Bármely két másik színt a {{ui:export.colors.combine}} alatt vonhatsz össze: válaszd ki a megszűnő színt és azt, amivé válik. Így eltűnik az a szín is, amelyet szinte mindenhol átfestettél, de az utolsó morzsái mégis külön filamentet kaptak.
 
 Ha a szeletelője, például a Creality Print, nem veszi át a különálló testek színeit, jelölje ki az összes alkatrészt, kattintson a {{ui:editor.tool.group}} gombra, kapcsolja be a {{ui:inspector.multicolor}} beállítást ([[Shift+M]]), és exportálja újra 3MF-ként.

@@ -4,7 +4,9 @@ import { normalizeHexColor } from "@/lib/coloredImport";
 import { holdsShapeLock } from "@/lib/shapeLock";
 import { GRIDFINITY_OVERHANG_KEYS, GRIDFINITY_PADDING_KEYS, gridfinityLabelTextPatch, gridfinityListPatch, normalizeGridfinityPuzzleSides, gridfinityOverhangPatch, gridfinityOutlineFit, gridfinityOutlineLimit, gridfinityOutlineNeedsLargePlate, gridfinityOutlineRemovalPatch, gridfinityPaddingPatch, gridfinityPlateSplit, gridfinityPlateToWorld, gridfinityShapePatch, normalizeGridfinityOutline, normalizeGridfinityType, type GridfinityWall } from "@/lib/gridfinityGeometry";
 import { loftShapePatch, type LoftMeasures } from "@/lib/loftGeometry";
-import { resizedShapeSize, shapeLocalOffset } from "@/lib/workplaneShapes";
+import { pulleySizedPatch } from "@/lib/pulleyGeometry";
+import { footprintFollowerPatch } from "@/lib/scaleByPercent";
+import { keepsRoundFootprint, resizedShapeSize, shapeDepth, shapeHasTaper, shapeLocalOffset, shapeTaperDimensions, shapeWidth } from "@/lib/workplaneShapes";
 import { normalizeThreadProfile, THREAD_SIZES, threadSettings, threadSizeById, threadSizeFor, threadSizeSettings, threadStandardSize } from "@/lib/threadGeometry";
 
 /**
@@ -261,4 +263,74 @@ export function mcpGridfinityListParams(params: Record<string, unknown>) {
     if (key in params && typeof params[key] !== "number") lists[key] = list(params[key]);
   }
   return lists;
+}
+
+/**
+ * update_object's width, depth, size or height on a GT2 pulley: as a dragged handle does, they become the teeth that
+ * come nearest that diameter and the belt width that gives that height (pulleySizedPatch). Before, they were dropped
+ * without a word, because the pulley's box follows from its measures. Teeth or a belt width asked for in the same call
+ * win over the size they would change.
+ */
+export function mcpPulleySizePatch(target: WorkplaneShape, patch: Partial<WorkplaneShape>): Partial<WorkplaneShape> {
+  if (target.kind !== "pulley") return {};
+  const { width, depth, height, size: _size, ...rest } = patch;
+  if (width === undefined && depth === undefined && height === undefined) return {};
+  const teethAsked = rest.teeth !== undefined;
+  const beltAsked = rest.pulleyBeltWidth !== undefined;
+  const sized = pulleySizedPatch({ ...target, ...rest } as WorkplaneShape, {
+    width: teethAsked ? undefined : width,
+    depth: teethAsked ? undefined : depth,
+    height: beltAsked ? undefined : height,
+  });
+  return { teeth: sized.teeth, pulleyBeltWidth: sized.pulleyBeltWidth, width: sized.width, depth: sized.depth, height: sized.height, size: sized.size };
+}
+
+/**
+ * update_object's width, depth or size on a body whose other measures hang on its footprint, as a typed measure in
+ * the editor changes them (Round 17): a cone's base radius (its mesh is drawn from it, so a width alone left the cone
+ * as it was while its exact body and box grew), its top radius, a pyramid's top, a lean and a taper. A base radius
+ * given alone sets the cone's box, and so does a top radius on a cone on its tip; a depth alone on a round body
+ * brings its width along (Round 18). Whatever the same call gives itself wins. A star keeps its points, as the
+ * inspector's size field does without Keep proportions.
+ */
+export function mcpFootprintSizePatch(target: WorkplaneShape, patch: Partial<WorkplaneShape>, params: Record<string, unknown>): Partial<WorkplaneShape> {
+  const given = (key: string) => params[key] !== undefined;
+  const sizeGiven = given("width") || given("depth") || given("size");
+  // A cone on its tip (base radius 0) takes its box from its top radius, so a top radius given alone sets it too.
+  const onTip = (patch.baseRadius ?? target.baseRadius) === 0;
+  if (target.kind === "cone" && !sizeGiven && (typeof patch.baseRadius === "number" || (onTip && typeof patch.topRadius === "number"))) {
+    const base = patch.baseRadius ?? target.baseRadius ?? 0;
+    const top = patch.topRadius ?? target.topRadius ?? 0;
+    const diameter = base > 0 ? base * 2 : top * 2;
+    return diameter > 0 ? { width: diameter, depth: diameter, size: diameter } : {};
+  }
+  if (patch.width === undefined && patch.depth === undefined) return {};
+  const oldWidth = shapeWidth(target);
+  const oldDepth = shapeDepth(target);
+  const round = keepsRoundFootprint(target);
+  const nextWidth = patch.width ?? (round ? patch.depth : undefined) ?? oldWidth;
+  const nextDepth = patch.depth ?? (round ? patch.width : undefined) ?? oldDepth;
+  const scaleX = oldWidth > 1e-9 ? nextWidth / oldWidth : 1;
+  const scaleZ = oldDepth > 1e-9 ? nextDepth / oldDepth : 1;
+  if (Math.abs(scaleX - 1) < 1e-9 && Math.abs(scaleZ - 1) < 1e-9) return {};
+  const out: Partial<WorkplaneShape> = { ...footprintFollowerPatch(target, scaleX, scaleZ) };
+  // A round body's width is its diameter and canonicalizeShape sets its depth from it: a depth given alone would be
+  // undone there while its taper and lean had already grown, so the width comes along.
+  if (round && patch.width === undefined) {
+    out.width = nextWidth;
+    out.size = nextWidth;
+  }
+  if (target.kind === "cone") out.baseRadius = target.baseRadius === 0 ? 0 : nextWidth / 2;
+  if (shapeHasTaper(target)) {
+    const taper = shapeTaperDimensions(target);
+    out.taperTopWidth = taper.topWidth * scaleX;
+    out.taperBottomWidth = taper.bottomWidth * scaleX;
+    out.taperTopDepth = taper.topDepth * scaleZ;
+    out.taperBottomDepth = taper.bottomDepth * scaleZ;
+  }
+  // What the call gives itself wins, and what does not change is left out.
+  for (const [key, value] of Object.entries(out)) {
+    if (given(key) || value === (target as Record<string, unknown>)[key]) delete (out as Record<string, unknown>)[key];
+  }
+  return out;
 }

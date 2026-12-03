@@ -3,9 +3,11 @@
 import { requestPersistentStorage } from "@/lib/persistentStorage";
 import { NoticeHelpLink } from "@/components/NoticeHelpLink";
 import { clearDesignOpening, forgetDesignOpening, markDesignOpening, takeUnfinishedOpening } from "@/lib/openingDesignGuard";
+import { editorAddress } from "@/lib/editorAddress";
 import { keepShownSelection, localDesignKey, selectionHasStale, serverDesignKey, toggleDesignSelection } from "@/lib/designSelection";
 import { Archive, ArchiveRestore, Check, History, CheckSquare, Clock3, Copy, CopyPlus, EllipsisVertical, FileText, Folder, FolderInput, FolderKanban, FolderPlus, FolderUp, Grid3X3, List, LoaderCircle, MonitorDown, Pencil, Plus, RefreshCw, Search, Server, Shapes, SlidersHorizontal, Sparkles, Trash2, X } from "lucide-react";
-import { Fragment, useCallback, useEffect, useMemo, useRef, useState, type DragEvent } from "react";
+import { cardMenuShouldOpenUp } from "@/lib/cardMenuPlacement";
+import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type DragEvent } from "react";
 import { AppFooter } from "@/components/AppFooter";
 import { LanguageSwitch } from "@/components/LanguageSwitch";
 import { ThemeSwitch } from "@/components/ThemeSwitch";
@@ -158,6 +160,20 @@ type SharedProject = {
  * into a description work as tags: "coaster, drinks" there finds the design by "coaster"
  * (Discussion #2278). `normalizedQuery` is already trimmed and lower case.
  */
+/**
+ * What the start page shows of a card menu's surroundings: the box it scrolls in (not the window), from under the title
+ * bar that stays at the top to the bottom of the window (Discussion #2318).
+ */
+function cardMenuView(menu: HTMLElement) {
+  let scroller: HTMLElement | null = menu.parentElement;
+  while (scroller && !(/(auto|scroll)/.test(getComputedStyle(scroller).overflowY) && scroller.scrollHeight > scroller.clientHeight)) scroller = scroller.parentElement;
+  const box = scroller?.getBoundingClientRect();
+  const titleBar = document.querySelector(".dashboard-topbar")?.getBoundingClientRect();
+  const top = Math.max(0, box?.top ?? 0, titleBar && titleBar.bottom > 0 ? titleBar.bottom : 0);
+  const bottom = Math.min(window.innerHeight, box?.bottom ?? window.innerHeight);
+  return { scroller, top, bottom };
+}
+
 function designMatchesQuery(design: { name: string; description?: string }, normalizedQuery: string) {
   return design.name.toLowerCase().includes(normalizedQuery) || (design.description?.toLowerCase().includes(normalizedQuery) ?? false);
 }
@@ -1039,6 +1055,7 @@ export default function Home() {
   const [editorStarted, setEditorStarted] = useState(false);
   const [editorLoading, setEditorLoading] = useState(false);
   const [activeProjectId, setActiveProjectId] = useState<string | null>(null);
+  const [bareEditorStart, setBareEditorStart] = useState(false);
   const [projects, setProjects] = useState<DashboardProject[]>([]);
   // Folders for the designs of this browser (#496), and the one that is open on the start page.
   const [designFolders, setDesignFolders] = useState<DesignFolder[]>([]);
@@ -1385,9 +1402,17 @@ export default function Home() {
       // reopening it straight away would crash the page again, so the start page comes first (#1157).
       setDashboardNotice(t("notice.designDidNotOpen", { name: requestedProject.name }));
       window.history.replaceState(null, "", "/");
+    } else if (requestedProjectId && !requestedProject) {
+      // A design that is not in this browser (deleted, or the address came from another one) opens no editor without a
+      // design, where nothing would be stored: the start page comes, as when such a design is opened from the list.
+      window.history.replaceState(null, "", "/");
     } else if (params.has("codexBooleanCase") || params.get("editor") === "1") {
       if (requestedProject) {
         setActiveProjectId(requestedProject.id);
+      } else if (!requestedProjectId && params.get("editor") === "1") {
+        // An editor opened by the AI (or by hand) at a bare /?editor=1 belongs to no design: nothing would be stored and
+        // Home would drop it (Discussion #2317). It gets a design of its own, made once the list is in place.
+        setBareEditorStart(true);
       }
       startEditorTransition();
       setEditorStarted(true);
@@ -1693,7 +1718,7 @@ export default function Home() {
     return sortDesigns(filtered, sortMode);
   }, [query, sharedProjects, sortMode]);
 
-  const openEditor = (projectId: string | null, options: { allowMissingFromStorage?: boolean } = {}) => {
+  const openEditor = (projectId: string | null, options: { allowMissingFromStorage?: boolean; keepQuery?: boolean } = {}) => {
     if (projectId && typeof window !== "undefined" && !options.allowMissingFromStorage) {
       const storedProjects = readProjects();
       const storedProject = storedProjects.find((project) => project.id === projectId);
@@ -1713,8 +1738,7 @@ export default function Home() {
     setEditorStarted(true);
     setView("editor");
     if (typeof window !== "undefined") {
-      const nextUrl = projectId ? `/?editor=1&project=${encodeURIComponent(projectId)}` : "/?editor=1";
-      window.history.replaceState(null, "", nextUrl);
+      window.history.replaceState(null, "", editorAddress(projectId, options.keepQuery ? window.location.search : undefined));
     }
   };
 
@@ -1974,7 +1998,7 @@ export default function Home() {
     });
   }, []);
 
-  const createAndOpenProject = (name?: string) => {
+  const createAndOpenProject = (name?: string, options: { keepQuery?: boolean } = {}) => {
     const project = newProject(name ?? t("dashboard.untitledDesign", { number: projects.length + 1 }), projects.length, 0, openFolderId);
     seedStartCornerRuler(project.id, project.workspace);
     setProjectShapesById((current) => ({
@@ -1989,8 +2013,16 @@ export default function Home() {
       setDashboardNotice(t("notice.projectShapesPrepareFailed"));
     });
     setProjects((current) => [project, ...current]);
-    openEditor(project.id, { allowMissingFromStorage: true });
+    openEditor(project.id, { allowMissingFromStorage: true, keepQuery: options.keepQuery });
   };
+
+  useEffect(() => {
+    if (!bareEditorStart || !mounted) return;
+    setBareEditorStart(false);
+    // What else the address carried (the screenshot script's guide mark, diagnose, test cases) stays on it.
+    createAndOpenProject(undefined, { keepQuery: true });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [bareEditorStart, mounted]);
 
   const openLylProjectFromFile = useCallback(async (file: File, sharedProject?: SharedProject, fileHandle?: LylFileHandle, options?: { name?: string; onSlow?: (message: string) => void }) => {
     setDashboardNotice(t("notice.validatingFile", { name: file.name }));
@@ -4097,6 +4129,28 @@ function Dashboard({
   const [localFolderDialog, setLocalFolderDialog] = useState<{ mode: "create" } | { mode: "rename"; id: string; current: string } | null>(null);
   const [localFolderNameDraft, setLocalFolderNameDraft] = useState("");
   const [openLocalFolderMenuId, setOpenLocalFolderMenuId] = useState<string | null>(null);
+  // A card menu at the foot of the window opens upwards, so Delete is not hidden under the taskbar (Discussion #2318).
+  const [cardMenuOpensUp, setCardMenuOpensUp] = useState(false);
+  useLayoutEffect(() => {
+    const menu = document.querySelector<HTMLElement>(".project-card-menu");
+    const card = menu?.offsetParent;
+    const view = menu && cardMenuView(menu);
+    if (!menu || !card || !view) return;
+    const cardTop = card.getBoundingClientRect().top - view.top;
+    setCardMenuOpensUp(cardMenuShouldOpenUp(cardTop, menu.offsetHeight, view.bottom - view.top, view.scroller ? view.scroller.scrollTop : window.scrollY));
+  }, [openProjectMenuId, openSharedProjectMenuKey, openFolderMenuName, openLocalFolderMenuId]);
+  // What still stands out of the view, under the title bar or below, is scrolled into it.
+  useLayoutEffect(() => {
+    const menu = document.querySelector<HTMLElement>(".project-card-menu");
+    const view = menu && cardMenuView(menu);
+    if (!menu || !view) return;
+    const rect = menu.getBoundingClientRect();
+    const shift = rect.top < view.top + 8 ? rect.top - view.top - 8 : rect.bottom > view.bottom - 8 ? Math.min(rect.bottom - view.bottom + 8, rect.top - view.top - 8) : 0;
+    if (shift === 0) return;
+    if (view.scroller) view.scroller.scrollTop += shift;
+    else window.scrollBy(0, shift);
+  }, [cardMenuOpensUp, openProjectMenuId, openSharedProjectMenuKey, openFolderMenuName, openLocalFolderMenuId]);
+  const cardMenuClass = cardMenuOpensUp ? "project-card-menu opens-up" : "project-card-menu";
   const [localFolderPendingDeleteId, setLocalFolderPendingDeleteId] = useState<string | null>(null);
   const [designPendingMoveId, setDesignPendingMoveId] = useState<string | null>(null);
   const [draggedFolderId, setDraggedFolderId] = useState<string | null>(null);
@@ -4850,7 +4904,7 @@ function Dashboard({
                         <EllipsisVertical size={19} strokeWidth={2.5} />
                       </button>
                       {openFolderMenuName === folder.name ? (
-                        <div className="project-card-menu" role="menu" aria-label={t("shared.folderMenuFor", { name: folder.name })}>
+                        <div className={cardMenuClass} role="menu" aria-label={t("shared.folderMenuFor", { name: folder.name })}>
                           <button
                             type="button"
                             role="menuitem"
@@ -4986,7 +5040,7 @@ function Dashboard({
                       </button>
                       )}
                       {!selecting && openSharedProjectMenuKey === key ? (
-                        <div className="project-card-menu" role="menu" aria-label={t("shared.menuFor", { name: project.name })}>
+                        <div className={cardMenuClass} role="menu" aria-label={t("shared.menuFor", { name: project.name })}>
                           {/* Verschieben bietet die Ordner an, die hier offen
                               stehen - in einer Trefferliste waeren das die
                               falschen. Dorthin fuehrt der Ordnerknopf. */}
@@ -5198,7 +5252,7 @@ function Dashboard({
                               <EllipsisVertical size={19} strokeWidth={2.5} />
                             </button>
                             {openLocalFolderMenuId === folder.id ? (
-                              <div className="project-card-menu" role="menu" aria-label={t("shared.folderMenuFor", { name: folder.name })}>
+                              <div className={cardMenuClass} role="menu" aria-label={t("shared.folderMenuFor", { name: folder.name })}>
                                 <button
                                   type="button"
                                   role="menuitem"
@@ -5337,7 +5391,7 @@ function Dashboard({
                       </button>
                       )}
                       {!selecting && openProjectMenuId === project.id ? (
-                        <div className="project-card-menu" role="menu" aria-label={t("dashboard.optionsFor", { name: project.name })}>
+                        <div className={cardMenuClass} role="menu" aria-label={t("dashboard.optionsFor", { name: project.name })}>
                           <button type="button" role="menuitem" onClick={() => startProjectRename(project)}>
                             <Pencil size={16} />
                             <span>{t("common.rename")}</span>

@@ -40,8 +40,13 @@ export function createCatalogueStore(
   const loaded: Partial<Record<string, Catalogue>> = { ...initial };
   const loading = new Map<string, Promise<void>>();
   const sentenceSets = new Map<string, Set<string>>();
+  const templateLists = new Map<string, RegExp[]>();
   return {
-    /** Whether a text is one of a language's own sentences, as it stands. */
+    /**
+     * Whether a text is one of a language's own sentences, as it stands or with its {placeholders} filled in: a Dutch
+     * message with a count in it, plain ASCII with "is" and "of", was taken for English and wrapped as an unknown error
+     * (Issue #1562).
+     */
     hasSentence(language: string, text: string): boolean {
       const catalogue = loaded[language];
       if (!catalogue) return false;
@@ -50,7 +55,15 @@ export function createCatalogueStore(
         sentences = new Set(Object.values(catalogue));
         sentenceSets.set(language, sentences);
       }
-      return sentences.has(text);
+      if (sentences.has(text)) return true;
+      let templates = templateLists.get(language);
+      if (!templates) {
+        templates = Object.values(catalogue)
+          .filter((sentence) => /\{\w+\}/.test(sentence) && sentence.replace(/\{\w+\}/g, "").trim().length >= 12)
+          .map((sentence) => new RegExp(`^${sentence.split(/\{\w+\}/).map((part) => part.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join(".+?")}$`, "s"));
+        templateLists.set(language, templates);
+      }
+      return templates.some((template) => template.test(text));
     },
     isLoaded: (language: string) => Boolean(loaded[language]),
     /** Fetches a language's sentences once; resolves when they are there. */

@@ -12,7 +12,8 @@ export type DrawingInfo = DesignDrawingInfo & { drawnBy: string };
  * Points are in mm from the lower-left corner of the view's overall size, y up - the frame the bore table
  * uses. `horizontal` and `vertical` measure along the sheet's axes, `aligned` straight from a to b; `at` is
  * where the dimension line lies: its y (horizontal), its x (vertical), or its distance beside a-b, to the left
- * looking from a to b (aligned). `diameter` names the bore whose centre is a; b is where its label sits.
+ * looking from a to b (aligned). `diameter` names the bore whose centre is a; b is where its label sits, and `at`
+ * its diameter, to tell bores round one centre apart (0, as saved before, is the first of them).
  * The drawing keeps a dimension only while both points still lie on a corner, edge end or bore of the view.
  */
 export type DrawingDimensionKind = "horizontal" | "vertical" | "aligned" | "diameter";

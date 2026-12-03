@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { shellMaxThickness, shellOpeningsFor, shellOpenSides } from "@/lib/shellLimits";
+import { wallTooThickForBox } from "@/lib/cadShell";
 
 describe("thickest wall the Hollow tool offers", () => {
   const plate = { width: 40, depth: 30, height: 1 };
@@ -50,3 +51,17 @@ describe("open sides", () => {
   });
 });
 
+describe("a wall too thick for the body's box", () => {
+  const cylinder = { xmin: -10, xmax: 10, ymin: 0, ymax: 20, zmin: -10, zmax: 10 };
+  it("needs room for the cavity between two walls across an axis closed at both ends", () => {
+    expect(wallTooThickForBox(cylinder, 9.9, ["top"])).toBe(false);
+    expect(wallTooThickForBox(cylinder, 10, ["top"])).toBe(true);
+    expect(wallTooThickForBox(cylinder, 15, ["front"])).toBe(true);
+  });
+  it("lets one wall reach almost to the far side across an axis open at one end, and leaves an axis open at both ends alone", () => {
+    const plate = { xmin: 0, xmax: 40, ymin: 0, ymax: 1, zmin: 0, zmax: 30 };
+    expect(wallTooThickForBox(plate, 0.8, ["top"])).toBe(false);
+    expect(wallTooThickForBox(plate, 1, ["top"])).toBe(true);
+    expect(wallTooThickForBox(plate, 1, ["top", "bottom"])).toBe(false);
+  });
+});

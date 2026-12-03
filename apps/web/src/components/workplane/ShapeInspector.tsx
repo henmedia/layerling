@@ -66,7 +66,7 @@ import {
   rackToothHeight,
 } from "@/lib/gearGeometry";
 import {
-  MAX_THREAD_CLEARANCE,
+  threadClearanceLimit,
   MAX_THREAD_DIAMETER,
   MAX_THREAD_QUALITY,
   MIN_THREAD_CLEARANCE,
@@ -1083,13 +1083,20 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
   const setDepth = (value: number) => onUpdate(depthPatch(value), { resizeAxis: "depth" });
   const setConeWidth = (value: number) => {
     const patch = widthPatch(value);
-    patch.baseRadius = Math.max(MIN_SHAPE_SIZE, (patch.width ?? baseWidth) / 2);
+    // A cone on its tip (base radius 0, from MCP or a script) stays on its tip, and its top, the only circle it has,
+    // follows the width as it does at the handles.
+    patch.baseRadius = shape.baseRadius === 0 ? 0 : Math.max(MIN_SHAPE_SIZE, (patch.width ?? baseWidth) / 2);
+    if (shape.baseRadius === 0 && shape.topRadius !== undefined) patch.topRadius = shape.topRadius * ((patch.width ?? baseWidth) / Math.max(MIN_SHAPE_SIZE, baseWidth));
     onUpdate(patch, { resizeAxis: "width" });
   };
+  // One diameter, both ways: a tapered round body's taper scales in width and depth alike, or it went oval.
+  const roundPatch = (value: number): Partial<WorkplaneShape> => {
+    const patch = { ...depthPatch(value), ...widthPatch(value) };
+    const diameter = patch.width ?? value;
+    return { ...patch, width: diameter, depth: diameter, size: resizedShapeSize(diameter, diameter) };
+  };
   const setCylinderDiameter = (value: number) => {
-    const patch = widthPatch(value);
-    patch.depth = patch.width ?? value;
-    onUpdate(patch, { resizeAxis: "width" });
+    onUpdate(roundPatch(value), { resizeAxis: "width" });
   };
   // A radius is a circle's: width and length both follow it (#1476); before, only the width did and the cone went oval.
   const setBaseRadius = (value: number) => {
@@ -1172,8 +1179,10 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
     const innerFilletMax = Math.max(1, Math.min(40, Math.ceil(maxLimits.maxInnerRadius * 10) / 10));
     const setStarOuterSize = (value: number) => {
       // With Keep proportions the points grow along with the star, as when its frame is dragged (Discussion #2267).
-      const points = view.keepProportions || proportionsKeptOnce() ? starSettingsForSize({ ...shape, width: baseWidth, depth: baseDepth }, value, value) : {};
-      onUpdate({ width: value, depth: value, size: value, ...points }, { resizeAxis: "width" });
+      const sized = roundPatch(value);
+      const diameter = sized.width ?? value;
+      const points = view.keepProportions || proportionsKeptOnce() ? starSettingsForSize({ ...shape, width: baseWidth, depth: baseDepth }, diameter, diameter) : {};
+      onUpdate({ ...sized, ...points }, { resizeAxis: "width" });
     };
     return [
       {
@@ -4091,7 +4100,7 @@ if (box.boxPart !== "insert") properties.push({ id: "boxWall", label: t("prop.bo
       const next: ThreadSettings = { ...settings, ...patch };
       next.diameter = normalizeThreadDiameter(next.diameter);
       next.pitch = normalizeThreadPitch(next.pitch, next.diameter);
-      next.clearance = normalizeThreadClearance(next.clearance);
+      next.clearance = normalizeThreadClearance(next.clearance, next);
       next.boltClearance = normalizeThreadBoltClearance(next.boltClearance);
       next.axialClearance = normalizeThreadAxialClearance(next.axialClearance, next.pitch);
       // A size from the menu is one thread (#1348); otherwise the starts stay, as far as the new measures allow.
@@ -4101,8 +4110,8 @@ if (box.boxPart !== "insert") properties.push({ id: "boxWall", label: t("prop.bo
       next.flankAngle = normalizeThreadFlankAngle(next.flankAngle);
       next.depth = normalizeThreadDepth(next.depth, next.pitch, next.diameter, next.flankAngle);
       next.quality = normalizeThreadQuality(next.quality);
-      next.chamfer = normalizeThreadChamfer(next.chamfer, { role: next.role, diameter: next.diameter, pitch: next.pitch, profile: next.profile });
-      next.chamferLow = normalizeThreadChamfer(next.chamferLow, { role: next.role, diameter: next.diameter, pitch: next.pitch, profile: next.profile });
+      next.chamfer = normalizeThreadChamfer(next.chamfer, { role: next.role, diameter: next.diameter, pitch: next.pitch, profile: next.profile, clearance: next.clearance });
+      next.chamferLow = normalizeThreadChamfer(next.chamferLow, { role: next.role, diameter: next.diameter, pitch: next.pitch, profile: next.profile, clearance: next.clearance });
       const headBase = { role: next.role, head: next.head, diameter: next.diameter, pitch: next.pitch };
       const keepHeadHeight = patch.headHeight !== undefined || !headFollowsStandard;
       next.headHeight = normalizeThreadHeadHeight(
@@ -4124,7 +4133,7 @@ if (box.boxPart !== "insert") properties.push({ id: "boxWall", label: t("prop.bo
       }, headSize);
       Object.assign(next, threadDriveSettings(driveFields, headSize));
       // The collar (#1152) keeps its height on another head and stays within the head's width.
-      const collarHead = { ...headSize, headDiameter: next.headDiameter };
+      const collarHead = { ...headSize, headDiameter: next.headDiameter, clearance: next.clearance, chamfer: next.chamfer };
       const collarFields = threadCollarFields({
         threadCollarHeight: patch.collarHeight ?? shape.threadCollarHeight,
         threadCollarDiameter: patch.collarDiameter ?? shape.threadCollarDiameter,
@@ -4132,7 +4141,7 @@ if (box.boxPart !== "insert") properties.push({ id: "boxWall", label: t("prop.bo
       Object.assign(next, threadCollarSettings(collarFields, collarHead));
       // Die Kopffase haengt am Kopf: wer den Kopf flacher zieht oder auf
       // Senkkopf umschaltet, darf keine Fase behalten, die es dort nicht gibt.
-      next.headChamfer = normalizeThreadHeadChamfer(next.headChamfer, { ...headSize, headDiameter: next.headDiameter, drive: next.drive, driveSize: next.driveSize, chamferLow: next.chamferLow, profile: next.profile, collarHeight: next.collarHeight, collarDiameter: next.collarDiameter });
+      next.headChamfer = normalizeThreadHeadChamfer(next.headChamfer, { ...headSize, headDiameter: next.headDiameter, drive: next.drive, driveSize: next.driveSize, clearance: next.clearance, chamfer: next.chamfer, chamferLow: next.chamferLow, profile: next.profile, collarHeight: next.collarHeight, collarDiameter: next.collarDiameter });
       const footprint = threadNaturalFootprint(next);
       const update: Partial<WorkplaneShape> = {
         threadRole: next.role,
@@ -4436,7 +4445,8 @@ if (box.boxPart !== "insert") properties.push({ id: "boxWall", label: t("prop.bo
         label: t("prop.clearance"),
         value: settings.clearance,
         min: MIN_THREAD_CLEARANCE,
-        max: MAX_THREAD_CLEARANCE,
+        // A small nut has less room between its thread and its flats than the full play.
+        max: threadClearanceLimit(settings),
         step: 0.05,
         hint: t("thread.clearanceHint"),
         onChange: (clearance) => applyThread({ clearance }),

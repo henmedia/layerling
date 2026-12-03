@@ -31,6 +31,10 @@ function multiply(a: Matrix, b: Matrix): Matrix {
   return result;
 }
 
+function boxDiagonal(box: { xmin: number; xmax: number; ymin: number; ymax: number; zmin: number; zmax: number }) {
+  return Math.hypot(box.xmax - box.xmin, box.ymax - box.ymin, box.zmax - box.zmin);
+}
+
 function translation(x: number, y: number, z: number): Matrix {
   return [1, 0, 0, x, 0, 1, 0, y, 0, 0, 1, z];
 }
@@ -49,11 +53,39 @@ export type StepAssemblyResult = {
   tree: StepAssemblyLevel[][];
 };
 
+/** What the XCAF read brings: the parts of an assembly (`assembly` true, with `tree`), or the file's one body. */
+export type StepXcafImportResult = {
+  shapes: WorkplaneShape[];
+  assembly: boolean;
+  tree?: StepAssemblyLevel[][];
+  /** A single body whose file gives it a colour: that colour wins over the one chosen in the import window. */
+  colored?: boolean;
+};
+
+/**
+ * The deflection the plain read meshes with (brepjs's `mesh()` at its standard quality: 0.001 mm, scaled up for bodies
+ * longer than 10 mm across, and 0.1 rad), so a single body read through XCAF comes in as finely as it always did.
+ */
+function plainReadDeflection(diagonal: number) {
+  return { linearDeflection: 0.001 * Math.max(1, diagonal / 10), angularDeflection: 0.1 };
+}
+
 /**
  * The parts of a STEP file, or null when it holds only one (or too many, or the kernel cannot read its structure) and the
  * file should come in as one body as before.
  */
 export async function importedShapesFromStepAssembly(fileName: string, buffer: ArrayBuffer): Promise<StepAssemblyResult | null> {
+  const result = await importedStepFileWithXcaf(fileName, buffer);
+  return result?.assembly && result.tree ? { shapes: result.shapes, tree: result.tree } : null;
+}
+
+/**
+ * A STEP file read once through the kernel's XCAF document: several solids come in as one body each (`assembly` true),
+ * a single one as one body with the colour the file gives it (Antigravity round 17: the plain read lost it, and the file
+ * was parsed twice). Null when the file is empty, holds too many parts, or XCAF cannot read it; the caller then reads it
+ * the plain way.
+ */
+export async function importedStepFileWithXcaf(fileName: string, buffer: ArrayBuffer): Promise<StepXcafImportResult | null> {
   await loadBrepWithOcct();
   const kernel = occtKernel();
   if (!kernel || typeof kernel.importXCAFFromSTEP !== "function") return null;
@@ -105,16 +137,16 @@ export async function importedShapesFromStepAssembly(fileName: string, buffer: A
       return [shape];
     };
     doc.getRoots().forEach((root) => walk(root, Z_UP_TO_Y_UP, []));
-    if (leaves.length < 2 || leaves.length > MAX_STEP_ASSEMBLY_PARTS) return null;
+    if (leaves.length < 1 || leaves.length > MAX_STEP_ASSEMBLY_PARTS) return null;
 
-    const parts: ColoredPart[] = [];
-    const steps: string[] = [];
-    const tree: StepAssemblyLevel[][] = [];
-    for (const leaf of leaves) {
+    // A leaf in its place, meshed as one triangle soup, and its exact body recentred as the mesh is (x and z centred, the
+    // bottom at y = 0), so a STEP export hands it back exactly. Null when it has no triangles.
+    const meshed = (leaf: Leaf, single: boolean) => {
       const placed = kernel.located(leaf.shape, leaf.matrix);
       handles.push(placed);
-      const mesh = kernel.tessellate(placed);
-      if (mesh.triangleCount === 0) continue;
+      // One body alone is meshed as finely as the plain read did it; the parts of an assembly as they always were.
+      const mesh = single ? kernel.tessellate(placed, plainReadDeflection(boxDiagonal(kernel.getBoundingBox(placed, true)))) : kernel.tessellate(placed);
+      if (mesh.triangleCount === 0) return null;
       const positions: number[] = [];
       const normals: number[] = [];
       for (let index = 0; index < mesh.indices.length; index += 1) {
@@ -122,8 +154,6 @@ export async function importedShapesFromStepAssembly(fileName: string, buffer: A
         positions.push(mesh.positions[vertex], mesh.positions[vertex + 1], mesh.positions[vertex + 2]);
         normals.push(mesh.normals[vertex], mesh.normals[vertex + 1], mesh.normals[vertex + 2]);
       }
-      // The exact body goes with the part, recentred as its mesh is (x and z centred, the bottom at y = 0), so a STEP
-      // export hands the part back exactly.
       let minX = Infinity, maxX = -Infinity, minY = Infinity, minZ = Infinity, maxZ = -Infinity;
       for (let index = 0; index < positions.length; index += 3) {
         minX = Math.min(minX, positions[index]); maxX = Math.max(maxX, positions[index]);
@@ -132,8 +162,28 @@ export async function importedShapesFromStepAssembly(fileName: string, buffer: A
       }
       const centred = kernel.located(placed, translation(-(minX + maxX) / 2, -minY, -(minZ + maxZ) / 2));
       handles.push(centred);
-      steps.push(kernel.exportStep(centred));
-      parts.push({ label: leaf.name || undefined, color: leaf.color, positions, normals });
+      return { positions, normals, step: kernel.exportStep(centred) };
+    };
+
+    // One body: no second read of the file, and the colour the file gives it comes along.
+    if (leaves.length === 1) {
+      const [leaf] = leaves;
+      const body = meshed(leaf, true);
+      if (!body) return null;
+      const shape = importedShapeFromTriangleSoup(fileName, body.positions, body.normals, "step");
+      if (shape.importedMesh) shape.importedMesh.brepStep = body.step;
+      if (leaf.color) shape.color = leaf.color;
+      return { shapes: [shape], assembly: false, colored: Boolean(leaf.color) };
+    }
+
+    const parts: ColoredPart[] = [];
+    const steps: string[] = [];
+    const tree: StepAssemblyLevel[][] = [];
+    for (const leaf of leaves) {
+      const body = meshed(leaf, false);
+      if (!body) continue;
+      steps.push(body.step);
+      parts.push({ label: leaf.name || undefined, color: leaf.color, positions: body.positions, normals: body.normals });
       tree.push(leaf.path);
     }
     if (parts.length < 2) return null;
@@ -145,7 +195,7 @@ export async function importedShapesFromStepAssembly(fileName: string, buffer: A
         name: parts[index].label ?? `${baseName} ${index + 1}`,
         importedMesh: { ...shape.importedMesh!, brepStep: steps[index] },
       }));
-    return { shapes, tree };
+    return { shapes, assembly: true, tree };
   } finally {
     handles.forEach((handle) => {
       try { kernel.release(handle); } catch { /* already released with its document */ }

@@ -110,6 +110,33 @@ describe("a stroked or widened sketch as an exact solid, with the real OCCT kern
     expect(kernel.getVolume(grown)).toBeCloseTo((44 * 34 - 36) * HEIGHT, 0);
   });
 
+  it("moves an outline inward past a neck into its separate pieces (round 15)", () => {
+    // Two 20 x 20 squares joined by a neck 2 mm wide: 2 mm inward the neck is gone and two 16 x 16 squares are left.
+    const dumbbell = loop("d", [[0, 0], [20, 0], [20, 9], [30, 9], [30, 0], [50, 0], [50, 20], [30, 20], [30, 11], [20, 11], [20, 20], [0, 20]]);
+    // With round corners each square reaches a little way into the neck's mouth, as far as it is 2 mm from both of the neck's corners.
+    const mouths = 4 * (2 - (Math.sqrt(3) / 2 + 2 * Math.asin(1 / 2)));
+    for (const join of ["round", "miter"] as const) {
+      const squares = 2 * 16 * 16 + (join === "round" ? mouths : 0);
+      const narrowed = buildStrokedSketchSolid(kernel, dumbbell, stroke("shrink", 2, join), HEIGHT)!;
+      expect(narrowed).not.toBeNull();
+      expect(kernel.isValid(narrowed)).toBe(true);
+      expect(kernel.getSubShapes(narrowed, "solid")).toHaveLength(2);
+      expect(kernel.getVolume(narrowed)).toBeCloseTo(squares * HEIGHT, 2);
+      const frame = buildStrokedSketchSolid(kernel, dumbbell, stroke("inside", 2, join), HEIGHT)!;
+      expect(frame).not.toBeNull();
+      expect(kernel.isValid(frame)).toBe(true);
+      expect(kernel.getSubShapes(frame, "solid")).toHaveLength(1);
+      expect(kernel.getVolume(frame)).toBeCloseTo((820 - squares) * HEIGHT, 2);
+    }
+    // The other way round: a channel around a 20 x 20 post, open through a gap 2 mm wide. Grown by 1.5 mm the gap
+    // closes and what is left of the post's place is a hole, 17 x 17.
+    const channel = loop("c", [[10, 10], [50, 10], [50, 29], [40, 29], [40, 20], [20, 20], [20, 40], [40, 40], [40, 31], [50, 31], [50, 50], [10, 50]]);
+    const grown = buildStrokedSketchSolid(kernel, channel, stroke("grow", 1.5, "miter"), HEIGHT)!;
+    expect(grown).not.toBeNull();
+    expect(kernel.isValid(grown)).toBe(true);
+    expect(kernel.getVolume(grown)).toBeCloseTo((43 * 43 - 17 * 17) * HEIGHT, 2);
+  });
+
   it("leaves what the kernel cannot do to the polygon stroke", () => {
     expect(buildStrokedSketchSolid(kernel, roundedRectangle(), stroke("inside", 2, "bevel"), HEIGHT)).toBeNull();
     // A stroke wider than the outline is thick: the inside is gone.

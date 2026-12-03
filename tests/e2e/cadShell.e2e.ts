@@ -137,6 +137,25 @@ describe("hollowing a solid with the real OCCT kernel", () => {
     kernel.release(solid);
   });
 
+  it("calls a wall as thick as a cylinder's radius or thicker too thick, standing or lying (occt-wasm 5.24.1)", () => {
+    // Standing, open on top: at the radius the outline came back as a faceted prism with a pinhole.
+    const standing = yUp(kernel.makeCylinder(10, 20));
+    for (const wall of [10, 12]) {
+      expect(() => shellSolid(kernel, standing, wall, "top")).toThrow("The walls cannot be this thick for this body");
+    }
+    // Just under the radius it is still a cup.
+    const cup = shellSolid(kernel, standing, 9.5, "top");
+    expect(kernel.isValid(cup)).toBe(true);
+    kernel.release(cup);
+    kernel.release(standing);
+    // Lying along the depth, open at the front: past the radius the thick solid turned the wall inside out.
+    const lying = kernel.makeCylinder(10, 20);
+    for (const wall of [10, 10.5, 15, 19.9]) {
+      expect(() => shellSolid(kernel, lying, wall, ["front"])).toThrow("The walls cannot be this thick for this body");
+    }
+    kernel.release(lying);
+  });
+
   it("hollows a sphere, which has no flat face, as a closed shell", () => {
     const solid = kernel.makeSphere(10);
     const result = shellSolid(kernel, solid, 1, "none");
@@ -417,6 +436,49 @@ describe("hollowing a solid with the real OCCT kernel", () => {
   // #1521: a box rounded by 1 mm with 2 mm walls. The cavity's roundings would shrink below nothing;
   // the kernel's offset came back turned inside out or in loose pieces. Inside such a wall the box
   // is hollowed as if its edges were sharp, and the outside keeps its roundings.
+  // Two 20 x 20 rooms joined by a neck 2 mm wide, 10 mm tall: with a wall of 1.5 mm the neck is solid and the
+  // outline moved inward comes back as two wires.
+  const DUMBBELL: Array<[number, number]> = [[0, 0], [20, 0], [20, 9], [30, 9], [30, 0], [50, 0], [50, 20], [30, 20], [30, 11], [20, 11], [20, 20], [0, 20]];
+  function prismOf(outline: Array<[number, number]>, holes: Array<Array<[number, number]>> = []) {
+    const faceOf = (points: Array<[number, number]>) =>
+      kernel.makeFace(kernel.makeWire(points.map(([x, z], index) => {
+        const [nx, nz] = points[(index + 1) % points.length];
+        return kernel.makeLineEdge({ x, y: 0, z }, { x: nx, y: 0, z: nz });
+      })));
+    const face = holes.reduce((whole, hole) => kernel.cut(whole, faceOf(hole)), faceOf(outline));
+    return kernel.extrude(face, 0, 10, 0);
+  }
+
+  it("hollows a body whose neck is thinner than two walls into its separate rooms (round 15)", () => {
+    // With round edges each room reaches a little way into the neck's mouth, as far as it is 1.5 mm from both of
+    // the neck's corners; with sharp ones the wall runs straight past it.
+    const square = 2 * 17 * 17;
+    const rooms = square + 4 * (1.5 - (Math.sqrt(1.25) / 2 + 1.125 * Math.asin(1 / 1.5)));
+    for (const edges of ["round", "sharp"] as const) {
+      const tray = shellSolid(kernel, prismOf(DUMBBELL), 1.5, "top", edges);
+      expect(kernel.isValid(tray)).toBe(true);
+      expect(kernel.getSubShapes(tray, "solid").length).toBeLessThanOrEqual(1);
+      // 820 mm2 of outline, two rooms of 17 x 17 above a floor of 1.5 mm.
+      expect(kernel.getVolume(tray)).toBeCloseTo(820 * 10 - (edges === "round" ? rooms : square) * 8.5, 2);
+    }
+    const closed = shellSolid(kernel, prismOf(DUMBBELL), 1.5, "none");
+    expect(kernel.getVolume(closed)).toBeCloseTo(820 * 10 - rooms * 7, 2);
+    // A post in each room keeps its wall, and so does one in the neck's own room only.
+    const posts = prismOf(DUMBBELL, [[[8, 8], [12, 8], [12, 12], [8, 12]], [[38, 8], [42, 8], [42, 12], [38, 12]]]);
+    const around = shellSolid(kernel, posts, 1.5, "top", "sharp");
+    expect(kernel.isValid(around)).toBe(true);
+    expect(kernel.getVolume(around)).toBeCloseTo((820 - 32) * 10 - (square - 2 * 7 * 7) * 8.5, 2);
+    // A wall the rooms have no place for is still too thick.
+    expect(() => shellSolid(kernel, prismOf(DUMBBELL), 10.5, "top")).toThrow(/cannot be this thick/);
+    // The other way round: a channel around a post that a bridge 2 mm wide holds. The wall around the channel closes
+    // over the bridge, and the post behind it is a room of its own, 17 x 17.
+    const channel: Array<[number, number]> = [[10, 10], [50, 10], [50, 29], [40, 29], [40, 20], [20, 20], [20, 40], [40, 40], [40, 31], [50, 31], [50, 50], [10, 50]];
+    const plate = prismOf([[0, 0], [60, 0], [60, 60], [0, 60]], [channel]);
+    const bridged = shellSolid(kernel, plate, 1.5, "top", "sharp");
+    expect(kernel.isValid(bridged)).toBe(true);
+    expect(kernel.getVolume(bridged)).toBeCloseTo((3600 - 1180) * 10 - (57 * 57 - 43 * 43 + 17 * 17) * 8.5, 2);
+  });
+
   it("hollows a box whose rounded edges are thinner than the wall, closed and open at the bottom", () => {
     const box = kernel.makeBox(160, 50, 185);
     const rounded = kernel.fillet(box, kernel.getSubShapes(box, "edge"), 1);

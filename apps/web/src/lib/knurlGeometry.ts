@@ -215,6 +215,15 @@ export function createKnurlGeometry(shape: KnurlShapeFields): THREE.BufferGeomet
     if (diamond) {
       const rows = Math.max(1, Math.min(2000, Math.round(knurlTwist(diameter, height, angle) / columnStep)));
       for (let row = 0; row <= rows; row += 1) levels.push({ y: (row / rows) * height, turn: row * columnStep });
+      // A flat grip has so few rows that none may lie between the two chamfers: the 45 degree cones then cut the
+      // whole grip down to the diameter less twice the chamfer (Runde 17). Rings where the chamfers end, or at the
+      // middle where they meet, turned as far as their height; a grip with a row in between keeps its grid.
+      if (chamfer > 0 && !levels.some(({ y }) => y >= chamfer - 1e-9 && y <= height - chamfer + 1e-9)) {
+        const extra = chamfer * 2 < height ? [chamfer, height - chamfer] : [height / 2];
+        const endTurn = rows * columnStep;
+        extra.forEach((y) => levels.push({ y, turn: (y / height) * endTurn }));
+        levels.sort((first, second) => first.y - second.y);
+      }
     } else {
       const steps = 8;
       for (let step = 0; step <= steps; step += 1) levels.push({ y: (step / steps) * chamfer, turn: 0 });
