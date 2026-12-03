@@ -113,6 +113,7 @@ const LOADERS: Partial<Record<Language, CatalogueLoader>> = {
   he: () => import("@/lib/messages.he").then((module) => module.MESSAGES_HE),
   ar: () => import("@/lib/messages.ar").then((module) => module.MESSAGES_AR),
   ja: () => import("@/lib/messages.ja").then((module) => module.MESSAGES_JA),
+  ko: () => import("@/lib/messages.ko").then((module) => module.MESSAGES_KO),
   "zh-cn": () => import("@/lib/messages.zh-cn").then((module) => module.MESSAGES_ZH_CN),
   "zh-tw": () => import("@/lib/messages.zh-tw").then((module) => module.MESSAGES_ZH_TW),
 };

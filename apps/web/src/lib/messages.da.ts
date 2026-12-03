@@ -1744,7 +1744,7 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "installHint.firefoxWindows": "I Firefox: ikonet „Føj faneblad til proceslinjen“ til højre i adresselinjen (ikke i et privat vindue).",
   "installHint.firefox": "Firefox kan ikke installere apps her – layerling starter stadig offline i fanen.",
   "welcome.moreLanguagesTitle": "Dit sprog",
-  "welcome.moreLanguagesBody": "programmet og dets brugervejledning findes på engelsk, tysk og 20 andre sprog; sproglisten står helt oppe i højre hjørne og i indstillingerne på startsiden.",
+  "welcome.moreLanguagesBody": "programmet og dets brugervejledning findes på engelsk, tysk og 21 andre sprog; sproglisten står helt oppe i højre hjørne og i indstillingerne på startsiden.",
   "welcome.moreOfflineTitle": "Virker offline",
   "welcome.moreOfflineBody": "efter det første besøg starter layerling også uden internet – installér det som et almindeligt program, dine designs bliver på din computer.",
   "welcome.moreAiTitle": "Byg med AI",
