@@ -6,13 +6,29 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
-### Rotating
+### Hollowing and wall patterns
 
-- **Alt with the curved arrows copies (Discussion #2403, dkuhlmann1975):** Held from the start, Alt makes a rotate handle turn a copy while the shape stays as it is, as in Tinkercad. The copy is selected afterwards, and one undo takes it away. Without Alt nothing changes.
+- **Hollow: an open wall of Voronoi cells through any body, an egg as well as a vase (Discussion #1880, Ians30; PR #2381, @marcus040473):** The Hollow tool gets **Open wall** with Voronoi cells, a cell size, a web between the cells and another layout. Seeds are scattered over the outside of the body before hollowing, and each seed's cell, cut back by half the web, reaches through the wall and no further; all cells leave the hollowed body in one boolean on the geometry worker. An open side and the bottom the body stands on keep a solid rim. While only the cells change, the body hollowed for the other settings is kept, so a new layout takes about a second. Voronoi cells and the stacking foot or loose insert exclude each other: switching one on turns the other off. MCP: `layerling_hollow_object` takes `openWall`, `openWallCell`, `openWallWeb` and `openWallSeed`. Guide chapter 6 in every language.
 
-### Languages
+- **Wall patterns on slightly bent walls (Discussion #1204, BobV-K; PR #2380, @marcus040473):** Bricks all round on a slightly bent wall, such as a model railway's, whose outside is a row of narrow faces each turned a little further, came out clean only where a face stood within 2 degrees of an axis; the others were refined instead of cut along the joints, so the joints came out ragged, doubled and broken off. Bricks, half-timbering, stone walls, squares and triangles now count a face leaning up to 30 degrees off an axis as that axis' flat face and cut it like the straight ones; the bricks there are a little longer, by 1/cos of the lean.
 
-- **Thai (ภาษาไทย):** The interface is available in Thai: all 7,389 sentences, translated by Claude and not yet read by a native speaker, so a correction in the discussions is very welcome. The guide still shows the English chapters. Thailand is the largest group of visitors without a language of its own yet.
+### Surface texture
+
+- **Tree rings (Discussion #2309, dave57000):** A fourth round image for the pattern **Image**: annual rings round a pith a little off the middle, of uneven widths and gently wavy, a few drying cracks running in from the edge and a band of rough bark round it all, like the end of a sawn log. Like the spiral and the dartboard it fills a disc in the middle of the tile, so on a round top it sits in the middle. Named in every language, the guide, the MCP tool and the skill.
+
+- **Frame width with the edges, and the lid of a textured box (Discussion #2281, uninteressant2026):** The card gets a group **Edges and frame** outside More: the edge at top and bottom, keep sharp edges smooth, a new **Frame width** slider (the texture's margin, which only MCP could set so far) and Fade in over, with Draw region right below; Frame width leaves a smooth frame round the pattern, like a picture in its frame. A box that was textured after it got a lid with a hinge now lets Make lid change that lid on the body under the texture and lays the texture on again with the same settings, instead of failing on the textured knuckles; the preview shows the change too.
+
+### Lid
+
+- **Finger notches on two or four sides (Discussion #2378, Zwinks; @marcus040473):** A new lid setting, **Notches**, cuts the finger notch on more than one side for a lid that sits tight: 1 at the front as before, 2 at the front and the back, or 4, one in the middle of every side. Each is worked out as the first is, with its side turned to the front, so a round pot gets them too. A lid on a hinge opens only opposite it and keeps one. MCP and the skill take it.
+
+### Patties
+
+- **Patties: one list for patterns and figures (Discussion #2055, PabloJonesUK; @marcus040473):** The pattern list shows every shape in one place, under two headings: the patterns whose shapes fill the plate together, and the ready figures laid out in rows or rings (heart, drop, hexagon, star and one's own once loaded). The separate Figure field is gone, and the button that loads one's own figure now stands right under the list instead of at the end of the settings.
+
+### Splitting
+
+- **Dovetail clearance 0 leaves no gap (Discussion #2387, BigToyBox):** The end play of the dovetail tongue, pins and pegs now follows the clearance, so a clearance of 0 gives a joint without a gap; a filament length no longer asks for a clearance either. Guide chapter 5 in every language names the clearance usual for the fixed dovetail.
 
 ### Offset
 
@@ -22,13 +38,51 @@ code still carries it - so a lower number further down is older, not newer.
 
 - **Full circle: a closed ring (Discussion #2383, willi1955):** The new switch **Full circle (360°)** takes the diameter from the body's length and lets the two ends overlap by a ten-thousandth of it, so the solid kernel joins them into one closed ring. The smallest diameter typed by hand left a hairline slit: it was rounded to the shown accuracy, and even exactly the two ends only touched as faces back to back. MCP: `layerling_wrap_around_cylinder` takes `fullCircle`, then without a diameter. Guide chapter 3 in 23 languages.
 
+### Rotating
+
+- **Alt with the curved arrows copies (Discussion #2403, dkuhlmann1975):** Held from the start, Alt makes a rotate handle turn a copy while the shape stays as it is, as in Tinkercad. The copy is selected afterwards, and one undo takes it away. Without Alt nothing changes.
+
 ### Sketches
 
 - **Revolve sketch aligned with moved body (Discussion #2344, MartinShake):** Editing an upright revolved body that has been moved (for instance after combining designs and stacking parts) now opens its sketch at the body's current elevation and centres the surrounding reference bodies on its axis, instead of dropping the sketch back onto the workplane. Moving the bottom of the profile up or down while editing moves the body's elevation accordingly, so what the edit left alone stays in place.
 
+### Tags and text
+
+- **Magnet pocket on a tag shown from its Back (Discussion #2335, markstarnes):** The tag card's Back only draws the tag turned over, while the picked point and normal were read against the unturned model, so the pocket measured the front face (1.2 mm) mirrored. While a face or point tool is open the tag is now drawn as it is, and turned again when the tool closes, also while the workplane tool and the corner ruler wait for a click.
+
+- **Text keeps its letter size (Discussion #2397, AAWAV67):** Emptying the words and typing new ones about doubled the letters; the size now stays.
+
+### Files and backups
+
+- **3MF carries a picture of the design (PR #2377, @gogades):** A 3MF file holds a small square preview picture, so a program that reads the file can show the design. The picture never holds up the export: capture, decoding and PNG together wait at most 2.5 s (a hidden tab gives up sooner), hidden shapes and reference images are left out, and the margin takes the colour that most corners have.
+
+- **Simpler backups (Discussion #2376, @plazmabokor; PR #2396, #2408):** One mechanism instead of three: an always-on automatic backup per design, with the interval in minutes, one earlier version of a file written over (the next save replaces it, so the folder does not fill up), and a backup folder asked for on the start page in Chrome and Edge, into which all designs go once an hour as a ZIP, only when something changed, the last three kept. The reminder banner and the backup card disappear while the folder works. A write that fails leaves no empty file behind, a good file of the same name stays, and manual and hourly backups never run together.
+
+### Settings
+
+- **Hover hints off (Discussion #2400, SteveThomas-US):** A new setting switches off the browser's own hover labels on buttons, handles and arrows everywhere, for those who find them in the way. Interactive Help, the settings search and the automatic titles keep working. Guide chapter 2.
+
+- **Settings window (Discussion #2382, @plazmabokor):** The button is now **Save as default for new designs**, and the line above the buttons says that changes apply at once. In a small window only the footer of the window scrolls inside itself, so the buttons under the settings stay reachable.
+
+### Languages
+
+- **Thai (ภาษาไทย):** The interface is available in Thai: all 7,389 sentences, translated by Claude and not yet read by a native speaker, so a correction in the discussions is very welcome. The guide still shows the English chapters. Thailand is the largest group of visitors without a language of its own yet.
+
+### Guide and FAQ
+
+- **New frequent questions:** Files from Dropbox missing on an iPad (Dropbox's classic integration, Issue #2385, A01732), how to make a hollow imported model solid (Separate Parts splits off the inner shell, then delete it; Discussion #2404, wilmorrtr), and whether there is an app to download (no installers: layerling is only ever got from layerling.com). The circle pattern's centre without a rotation pivot is the middle of the plate, now said in the guide and the help in 27 languages (Issue #2334, jwv2d7r4kn-star).
+
+### Fixes
+
+- **3D mouse: one set of reversed directions (Issue #2257, Jeff-Haas):** A SpaceMouse over WebHID and one the browser lists as a game controller now share the same reversed axes.
+
+- **Antigravity full check:** the favourites bar no longer loops at the right edge and holds a touch drag in its slot; a skipped autosave no longer counts as saved; undo and redo of notes and workplanes are saved; a new backup folder starts fresh; a click on a curve handle no longer moves it; deleted designs leave no drafts or links behind; export colours change only the bodies that are exported, and a merge goes into the colour a locked body keeps; merged groups are let go where another design is loaded but keep the merge the new design asked for; a narrow hinge (1 to 1.5 mm) keeps its clearance below what its knuckles and bore can hold, which stops open meshes; a screw head's drive face no longer folds on torx lobes (folded heads 56 of 720 down to 0); the geometry worker takes one request at a time and answers the pending ones when it restarts.
+
 ### Speed
 
 - **Gridfinity: a bin of many compartments is drawn about 1.2 times as fast, also at each step of a divider drag (Discussion #2232):** Every step of the drag draws the bin again, and each compartment's cutter was the hull of four balls and four posts made for it alone; one ball and one post are now made once and moved to each corner (`gridfinityInnerLabelledTriangles` in `gridfinityGeometry.ts`). A bin of 4 x 3 units with 6 x 4 compartments: 95 ms instead of 118 ms a step, with 4 x 3 compartments 61 ms instead of 75 ms, with a label and a scoop as well 144 ms instead of 168 ms (measured in Node). In the browser a whole step of the drag, with the view's own work, takes about 155 ms instead of 171 ms for the bin with 6 x 4 compartments and a scoop (development build). Same mesh to the last bit on 381 bins, among them a divider dragged from 20 to 60 mm in 0.5 mm steps. Contributed by @mlugo-apx.
+
+- **Many editing steps on big bodies are faster (Antigravity full check, results unchanged and compared old against new):** Outlines in a sketch are nested with a box test first and each pair asked once: 48 ms instead of 117 ms on 400 random sets. Open mesh edges counted by corner numbers: 741 ms instead of 1068 ms. Open-wall seeds and cells by numbered grid cells: 227 ms instead of 381 ms. A precise drawing of 200,704 triangles takes 360 ms instead of 602 ms, two bodies 375 ms instead of 556 ms. The cable channel takes 859 ms instead of 1007 ms, the mold's air traps 679 ms instead of 771 ms, the five thread standards of the lid 2264 ms instead of 2530 ms, the bent tube's crossing check 373 ms instead of 450 ms, and surface segmentation 142 ms instead of 184 ms. A flat-face rebuild on a box mesh holds 17 instead of 47 handles, and a vase volume is read in place (4 ms instead of 63 ms per million triangles). The sketch also keeps its hover point while the pointer stays on it and works out its fills only when the lines change.
 
 ## 1.191.0
 
@@ -329,7 +383,7 @@ code still carries it - so a lower number further down is older, not newer.
 - **A design's description shows formatted, in a box of its own (Discussion #2278):** Resting the mouse (or the keyboard focus) on a card with a description now opens a box beside the card in place of the browser's tooltip. Markdown works there (bold, lists, links, headings, tables), every typed line stays a line, a long text scrolls, and links open in a new tab. It also replaces the card's drag hint on such cards, which could show instead of the description.
 - **Designs on a server have a description too (Discussion #2278):** Their cards have **Description** in the menu (also on a right click), the mark and the box. The text is written into the file on the server, with the same guard against overwriting somebody else's change as a save. The server (Node route and `store.php`) keeps a copy beside the card's picture for the listing and takes it along on copy, rename, move and delete. A design saved to a server with 1.187.0 shows its text after its next save. An installation of your own needs the new `store.php`. Opening a server design whose file changed elsewhere now takes over its description, so an older copy in the browser no longer writes the old one back.
 
-### Split
+### Splitting
 
 - **Dovetail ends without the chamfer (Discussion #2258):** The new switch **Chamfered ends** is on to begin with. Switched off, the tongue's ends and the groove's mouth are square, so the joint ends flush. MCP: `dovetailChamfers` in `layerling_split_objects`. By @marcus040473 in #2292.
 - **A distance from the picked face (Discussion #2282):** After **Pick face** the Split window shows a field **From face**, at 0: how far the plane stands from the face it was laid on. Type -25 and the plane goes 25 mm below the face, so a cut a set distance from a face needs no sums; the plane position above keeps the real height. The field goes when the plane takes another orientation or rotation. The plane position also drops the sums' last digits: a plane through a centred part reads 0.00 instead of -0.00002. Texts in 16 languages, guide chapter 5 in every language. Tests in `splitFaceOffset.test.ts`.
@@ -391,7 +445,7 @@ code still carries it - so a lower number further down is older, not newer.
 - **The tray as a drawer, with a knob or a grip bar (PR #2274, by @marcus040473, Discussion #2221):** A box that is open at one upright side as well as the top now gets its loose tray as a drawer, which closes the open side with its own wall. It can carry a **Round knob** or a **Grip bar** of 8 to 40 mm that print without supports. MCP: `insertKnob` and `insertKnobSize`.
 - **Shelf ledges in a box open at the front (PR #2276, by @marcus040473, Discussion #2188):** A box hollowed with one side open instead of the top, or with two facing sides open, now takes shelf ledges too, like a bookcase. The plates slide in level, so every ledge keeps the full width and there can be up to 20 of them. With the top open nothing changes.
 
-### Split
+### Splitting
 
 - **Dowels, filament dowels and plugs show as see-through pins in the preview (PR #2272, by @marcus040473, Discussion #2251):** Each connector was only marked as the ring of its hole on the cut plane, which is hardly to be seen on a thin plate. It now also lies through the plane as the see-through body it will be. The guide says that with the number per cut face at 0 a shorter cut can get one connector fewer.
 
@@ -555,7 +609,7 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## 1.184.0
 
-### Split
+### Splitting
 
 - **Split into more pieces at once (Discussion #2244, asked by @mjfvapro-tech):** Split always cut in two, so a part in three or four equal pieces took a split per cut, with the plane's position worked out by hand each time. **Pieces** in the Split panel, 2 to 10, now spreads that many minus one parallel planes evenly along the plane's direction over the whole selection, so 4 on a box 100 mm tall cut level gives four pieces 25 mm tall; the same length means the same distance between the planes, not the same volume. All planes show in the view, without the arrow; the plane position is not used then, and Pick face only sets the direction. The cuts go one after the other from the lowest plane, each with the connectors set (the panel adds up what fits on all cut faces), so a loose dowel is never cut again, and the dowels of the later cuts stand on the first set's floor in a row in front of it. The pieces are named after the body and counted along the plane's direction, "Box (1/4)" to "Box (4/4)", a body only some planes cross gets as many pieces as they make, and one Undo takes the whole split back. MCP: `layerling_split_objects` takes `pieces` and returns the planes' `positions`. Texts in 15 languages, guide chapter 5 in 17 languages and all three SKILL.md. Tests in `splitPieces.test.ts` and `splitPanelConnectors.e2e.ts`.
 
@@ -742,7 +796,7 @@ code still carries it - so a lower number further down is older, not newer.
 
 - **Paint: basic colours in the window:** The swatches were only the colours of the design, so a design in few colours offered few. The basic colours of a shape's colour card now follow under them. Asked by @hlmodtech in #2210.
 
-### Split
+### Splitting
 
 - **Split, dovetail: a switch for the automatic direction:** **Automatic direction** (on to begin with) runs the tongues lengthwise where they fit and across where they do not. Switched off, **Direction** holds as set, and 0 really is lengthwise; before, 0 also meant automatic, so a lengthwise tongue could not be asked for. MCP: a `dovetailDirection` left out is automatic, a given 0 is lengthwise. Guide chapter 5 in 18 languages, texts in 19. Asked for by KorbenDev (Discussion #2201).
 
@@ -789,7 +843,7 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## 1.180.0
 
-### Split
+### Splitting
 
 - **Split: a lip that joins the halves of a hollow part (Discussion #2181, wished by @forrrge):** A new connector, **Lip**, for a long pipe, a flute or a hollow box that is too big for the bed. A ring round the opening stands on the minus half and goes into a recess in the plus half. It is made of the inner part of the wall, so the bore stays smooth and the outside keeps its shape. **Lip depth** (the recess; the ring is 0.3 mm shorter, with a 0.3 mm step at its tip and a wider mouth), **Lip width** (0: half the thinnest wall round the opening, at most 3 mm) and the clearance, which starts from the printer's play. Each hollow piece of the cut face gets its own; a solid face, or one with less than about 1.8 mm of wall, gets none and the panel says so. The preview shows the ring's two edges on the plane. MCP: `connectors: "lip"`, `lipWidth`. Tests: `splitLip.test.ts`.
 
@@ -854,7 +908,7 @@ code still carries it - so a lower number further down is older, not newer.
 
 - **An app that frames the editor takes the export directly (PR #2169, by @joaobordignon; Discussion #2144):** A slicer plugin that shows layerling in a tab can introduce itself, and the export window then offers **Send to <name>** next to the download, for the formats it takes (STL and 3MF unless it says otherwise). It sends the file the window would write, on the user's click only; the host cannot ask for the design, only the framing window is listened to, and nothing changes in an ordinary tab. Format in `docs/EMBEDDING.md`. Today this works with OrcaSlicer 2.5 or newer through the plugin orca-layerling (a separate project, Linux only for now, linked in guide chapter 12). Added after the merge: the media types sent are the documented ones also for OBJ, STEP and DXF, the four texts in all languages and the guide section in all translations. Tests: `embedHost.test.ts`.
 
-### Split
+### Splitting
 
 - **Split keeps a group's parts (Discussion #2171, reported by @BigToyBox):** Splitting a group gave two meshes that had lost all its parts. Without connectors, a group now becomes two groups, named after their side: a part the plane crosses is cut, every other part goes to its side with its settings, and a hole of the group that the plane crosses goes whole into both halves, so it stays an exact hole. A group inside is split the same way, and a side with a single part is that part itself. With connectors, and for hulls, intersections, lofts and mirrored, deformed, filleted, textured or wrapped groups, a group is still cut as one body, as is one where only a hole reaches across the plane. Also through MCP (`layerling_split_objects`).
 
@@ -980,7 +1034,7 @@ code still carries it - so a lower number further down is older, not newer.
 
 - **A diameter for a circle of holes (Discussion #2102, BigToyBox):** A group's panel has **Hole circle** under **Hole diameter** for holes of one size spaced evenly on one circle, such as the bolt holes of a flange made with Pattern's circle: it moves them in or out from the circle's middle, so the circle has the new diameter and the holes keep their size. A hole in the middle and holes of another size stay. It is offered for three or more holes evenly all round and for an arc from four holes on; grids of holes, an L of three and the corners of an oblong rectangle get none, the corners of a square do. By @plazmabokor in PR #2125; the detection made stricter before the merge. Guide chapter 5. Unit tests `groupHoles`; checked in the editor with a flange and a 3 x 3 grid.
 
-### Split
+### Splitting
 
 - **Dovetail: direction and size found by themselves, and a clearer preview (Discussion #2129, BigToyBox):** On a narrow cut face, such as a beam, no tongue fitted lengthwise with the walls it keeps beside it, and the dovetail only worked after making it smaller by hand and turning it to -90. **Direction** at 0 is now automatic: the tongues run lengthwise where they fit and across the cut face where they do not. With **Per cut face** at 0, a tongue too wide or too deep for the face is made smaller until it fits, width and depth together, down to 3 mm wide and 1.5 mm deep; the size as set is kept first and the tongue turns across before it gets smaller. The panel says what it did (**No room lengthwise, so the tongues run across the cut face.**, **Made smaller to fit: … mm wide, … mm deep.**), and the split makes the tongues as the preview showed them. The preview shows each tongue as a see-through body standing out of the plane, with an arrow at each end for the way the halves slide together. MCP description and skill. Guide chapter 5 in 17 languages, texts in every language. Unit tests `splitDovetail`, kernel tests `splitDovetail`, `splitPanelConnectors`.
 
