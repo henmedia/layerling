@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { DEFAULT_PATTIES, PATTIES_PRESETS, normalizePatties, pattiesPlan, pattiesSettingsProblem, type PattiesLoop, type PattiesPoint } from "@/lib/pattiesPattern";
-import { PATTIES_MOTIFS, PATTIES_READY_MOTIFS, pattiesMotifOutlines } from "@/lib/pattiesMotifShapes";
+import { PATTIES_MOTIFS, PATTIES_READY_MOTIFS, pattiesMotifFromRings, pattiesMotifOutlines } from "@/lib/pattiesMotifShapes";
 
 /**
  * Discussion #2055: the motif pattern offers a hexagon and a star as ready figures, so a plate of hexagons or stars
@@ -95,6 +95,38 @@ describe("Patties: the hexagon and the star as ready motifs (Discussion #2055)",
     const { figures } = plan("hexagon", { layout: "straight", gap: 0.4 });
     const near = figures.flatMap((a, i) => figures.slice(i + 1).map((b) => loopDistance(a, b))).filter((d) => d < 2);
     for (const d of near) expect(d).toBeCloseTo(0.4, 3);
+  });
+
+  it("keep the bar for long figures, two separate parts and a figure in a figure, and are quick (Antigravity on #2415)", () => {
+    const ring = (points: [number, number][]) => points.map(([x, y]) => ({ x, y }));
+    const rect = (x0: number, y0: number, x1: number, y1: number) => ring([[x0, y0], [x1, y0], [x1, y1], [x0, y1]]);
+    const motifs = {
+      // A tall bar reaches past the first ring of neighbours.
+      bar: pattiesMotifFromRings([rect(-8, -100, 8, 100)], false)!,
+      // Two parts that pass each other at a larger size.
+      dots: pattiesMotifFromRings([rect(-95, -10, -75, 10), rect(75, -10, 95, 10)], false)!,
+      // A small part that would land inside the neighbour's large one.
+      disc: pattiesMotifFromRings([rect(-80, -50, 20, 50), rect(70, -8, 90, 8)], false)!,
+    };
+    for (const [name, motifLoops] of Object.entries(motifs)) {
+      for (const turn of [0, 60]) {
+        const { figures } = pattiesPlan(normalizePatties({ pattern: "motif", motif: "custom", motifLoops, count: 6, gap: 0.4, bulge: 0, turn }), 80, 80);
+        expect(figures.length, name).toBeGreaterThan(2);
+        // Parts of one figure may touch; figures never do. Only two loops of different figures are compared, so
+        // loops are compared when they are not the parts of one motif.
+        const parts = Math.max(1, motifLoops.length);
+        for (let i = 0; i < figures.length; i += 1) {
+          for (let j = i + 1; j < figures.length; j += 1) {
+            if (Math.floor(i / parts) === Math.floor(j / parts)) continue;
+            expect(loopDistance(figures[i], figures[j]), `${name} ${turn}`).toBeGreaterThan(0.4 - 1e-4);
+          }
+        }
+      }
+    }
+    // The heart is a ready figure with many points: the fit must not make a plate slow.
+    const started = performance.now();
+    pattiesPlan(normalizePatties({ pattern: "motif", motif: "heart", count: 6, gap: 0.4, bulge: 0 }), 80, 80);
+    expect(performance.now() - started).toBeLessThan(400);
   });
 
   it("stay figures of their own kind on a round plate, as raised and as sunk", () => {
