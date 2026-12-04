@@ -1692,22 +1692,27 @@ export default function Home() {
     markDesignOpening(window.localStorage, activeProjectId);
     void loadProjectShapes(activeProjectId)
       .then((record) => {
-        window.setTimeout(() => clearDesignOpening(window.localStorage, activeProjectId), DESIGN_OPENED_AFTER_MS);
-        if (canceled) return;
         // The card counts shapes, but the browser holds nothing for the design: its content was lost (the browser
         // cleared its storage, #2411). Opened empty, the first save would write the empty design over the card for
         // good. It stays on the start page instead, with a word on where the design can come back from; opening it a
         // second time starts it empty, so a card that cannot come back is not stuck.
-        if (!record && activeProject.shapes > 0 && !projectShapesByIdRef.current[activeProjectId]
+        // Its opening mark goes at once, as for a design that could not be read: left for the usual 10 s, it would
+        // greet the next opening with "did not open last time" and clear the mark of a design opened meanwhile.
+        if (!canceled && !record && activeProject.shapes > 0 && !projectShapesByIdRef.current[activeProjectId]
           && !contentMissingShownRef.current.has(activeProjectId)) {
+          clearDesignOpening(window.localStorage, activeProjectId);
           contentMissingShownRef.current.add(activeProjectId);
           setDashboardNotice(t("notice.designContentMissing", { name: activeProject.name }));
           setActiveProjectId(null);
+          // No empty editor is left behind the start page (with its canvas and its place in the AI bridge).
+          setEditorStarted(false);
           setEditorLoading(false);
           setView("dashboard");
           window.history.replaceState(null, "", "/");
           return;
         }
+        window.setTimeout(() => clearDesignOpening(window.localStorage, activeProjectId), DESIGN_OPENED_AFTER_MS);
+        if (canceled) return;
         const loadedRevision = record?.revision ?? 0;
         const revision = Math.max(activeProject.revision ?? 0, loadedRevision, 1);
         const loadedEntry = projectShapeCacheEntry(Math.max(loadedRevision, 1), record?.shapes ?? [], record?.history, record?.historyIndex, record?.assets, record?.attachments);
@@ -1754,6 +1759,7 @@ export default function Home() {
         const reason = error instanceof Error ? localizedError(error.message) : t("notice.projectShapesLoadFailed");
         setDashboardNotice(t("notice.designNotOpened", { name: activeProject.name, reason }));
         setActiveProjectId(null);
+        setEditorStarted(false);
         setEditorLoading(false);
         setView("dashboard");
         window.history.replaceState(null, "", "/");
@@ -2597,7 +2603,10 @@ export default function Home() {
   /** Puts a project into a folder of the store as a file that is not there yet. */
   const putProjectOnServer = useCallback(async (project: DashboardProject, targetPath: string) => {
     // The file carries the card's picture, for other programs to show (#1226).
-    const bytes = await withLylThumbnail((await projectPackageBytes(project)).bytes, await projectThumbnailPngBytes(project.thumbnailUrl).catch(() => null));
+    const packed = await projectPackageBytes(project);
+    // A design whose content the browser lost goes up empty and its card is bound to that empty file (#2411).
+    if (packed.missing && project.shapes > 0) throw new Error(t("notice.designContentMissing", { name: project.name }));
+    const bytes = await withLylThumbnail(packed.bytes, await projectThumbnailPngBytes(project.thumbnailUrl).catch(() => null));
     const { fileName } = sharedProjectSaveTarget({ projectName: project.name, exportName: project.name, binding: undefined });
     const body = bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer;
     const projectBlob = new Blob([body], { type: LYL_MEDIA_TYPE });
