@@ -5105,6 +5105,24 @@ describe("gridfinity baseplate split to fit the printer", () => {
     expect(split.map((piece) => piece.count)).toEqual([{ x: 2, z: 2 }, { x: 3, z: 3 }, { x: 2, z: 4 }, { x: 3, z: 3 }]);
   });
 
+  it("measures a puzzle piece on a round bed with its corners squared by the puzzle (Antigravity, PR #2412)", () => {
+    // The puzzle squares every corner beside a seam, so a piece reaches the bed further than its rounded corner would. 6 x 10 units on the
+    // RostockMAX v4 (280 mm round) took 3 x 6 pieces that overhung it by 0.6 mm; the straight split of 6 x 11 by 1.3 mm.
+    const rostock = printerPresetById("seemecnc-rostockmax-v4")!;
+    const flsun = printerPresetById("flsun-s1")!;
+    for (const [bed, x, z] of [[rostock, 6, 10], [rostock, 6, 11], [flsun, 7, 11]] as const) {
+      const shape = plateShape({ width: x * 42, depth: z * 42, gridfinityPuzzle: true, gridfinityPaddingBack: 0, gridfinityPaddingFront: 0, gridfinityPaddingLeft: 0, gridfinityPaddingRight: 0 });
+      for (const staggered of [false, true]) {
+        const split = gridfinityPlateSplit(shape, bed, staggered);
+        if (!split) continue;
+        for (const piece of gridfinityPlatePieces(shape, split, "Gridfinity", ids("piece"), repaint(shape))) {
+          const alone = { ...piece, x: 0, z: 0 };
+          expect(bedOverhangs([alone], bed.width, bed.depth, undefined, bed.round).length > 0 && bedOverhangs([{ ...alone, rotation: 90 }], bed.width, bed.depth, undefined, bed.round).length > 0, `${bed.model} ${x} x ${z} ${staggered}`).toBe(false);
+        }
+      }
+    }
+  });
+
   it("turns every piece a quarter where only that way the other column keeps as many pieces, and keeps a strip one cell deep off the plate's edge", () => {
     // 6 x 8 units with 20 mm of padding on the CORE One (250 x 220 mm): 2 x 2 pieces of 3 x 4, 146 x 188 mm. As they lie the
     // right column would need 2 + 4 + 2; turned a quarter it takes 3 + 5, 146 x 230 mm, still 4 pieces.

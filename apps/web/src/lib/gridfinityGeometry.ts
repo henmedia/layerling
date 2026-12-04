@@ -1731,7 +1731,6 @@ export function gridfinityPlateSplit(shape: GridfinityShapeFields & GridfinityPl
   if (!bed || shape.kind !== "gridfinity" || shape.hole || normalizeGridfinityType(shape.gridfinityType) !== "baseplate" || normalizeGridfinityOutline(shape.gridfinityOutline) || !gridfinityPlateFlat(shape)) return null;
   const count = gridfinityUnits(shape);
   const padding = gridfinityPadding(shape);
-  const radius = bed.round ? gridfinityCornerRadius(shape) : 0;
   // Half the plate against half the bed, as the bed warning measures each side. On a round bed a plate reaches furthest at its
   // corners' rounding: this takes the true arc, the bed warning the plate's mesh, which reaches about 0.02 mm less.
   const fits = (width: number, depth: number) => bed.round
@@ -1739,6 +1738,8 @@ export function gridfinityPlateSplit(shape: GridfinityShapeFields & GridfinityPl
     : width / 2 - bed.width / 2 <= GRIDFINITY_SPLIT_BED_TOLERANCE && depth / 2 - bed.depth / 2 <= GRIDFINITY_SPLIT_BED_TOLERANCE;
   // With the GridFlock puzzle each piece's box takes in the tabs and fingers on its cut sides, and the plate's own on its outer ones.
   const puzzle = gridfinityPlateSplitsWithPuzzle(shape);
+  // The puzzle squares every corner beside a seam (gridfinityPuzzleParts), so a piece there reaches the bed with a sharp corner, not a rounded one (Antigravity, PR #2412).
+  const radius = bed.round && !puzzle ? gridfinityCornerRadius(shape) : 0;
   const seam = puzzle ? gridfinityPuzzleReach({ gridfinityType: "baseplate", gridfinityPuzzle: true, gridfinityPuzzleSides: PUZZLE_SIDES, gridfinityPuzzleFit: shape.gridfinityPuzzleFit }) : NO_GRIDFINITY_PADDING;
   const own = gridfinityPuzzleReach(shape);
   const reachX = { start: seam.left, end: seam.right, outerStart: own.left, outerEnd: own.right, offset: (own.left - own.right) / 2 };
