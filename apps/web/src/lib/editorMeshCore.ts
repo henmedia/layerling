@@ -932,6 +932,29 @@ function framingMeshForShape(shape: WorkplaneShape): MeshData {
   return meshForShape(shape);
 }
 
+/** The parts groupedContentMesh takes: the visible ones, a solid bundle's holes left out unless `withHoles`. */
+function groupedContentChildren(shape: WorkplaneShape, withHoles: boolean) {
+  const leaveOutHoles = !withHoles && bundleLeavesOutHoles(shape);
+  return (shape.groupedShapes ?? []).filter((child) => !child.hidden && !(leaveOutHoles && child.hole));
+}
+
+/**
+ * Where each part's vertices lie in groupedContentMesh (and so in the group's own mesh, which keeps their order): the
+ * parts in that order, threads last, each with its range. A sketch shows each part's outline from it (#778).
+ */
+export function groupedContentRanges(shape: WorkplaneShape): { child: WorkplaneShape; start: number; end: number }[] {
+  const stretch = groupedContentScale(shape, localGroupBounds(shape.groupedShapes ?? []));
+  const children = groupedContentChildren(shape, false);
+  const ordered = [...children.filter((child) => child.kind !== "thread"), ...children.filter((child) => child.kind === "thread")];
+  let start = 0;
+  return ordered.map((child) => {
+    const count = meshForShape(child.kind === "thread" ? groupedThreadAtStretch(child, stretch) : child).vertices.length;
+    const range = { child, start, end: start + count };
+    start += count;
+    return range;
+  });
+}
+
 /**
  * A group's parts in its own frame, stretched to its size, before its own taper, twist and placement (transformMesh).
  * A solid bundle's holes are left out, unless `withHoles` asks for the whole frame (its box, its taper's extent).
@@ -941,11 +964,10 @@ export function groupedContentMesh(shape: WorkplaneShape, withHoles = false): Me
   const faces: [number, number, number][] = [];
   const children = shape.groupedShapes ?? [];
   const stretch = groupedContentScale(shape, localGroupBounds(children));
-  const leaveOutHoles = !withHoles && bundleLeavesOutHoles(shape);
   // A thread is not stretched with the group: it is built again at the size the stretch gives it, as Ungroup builds
   // it, so its turns keep their shape instead of coming out squeezed or pulled (Discussion #1066).
   const rebuilt: MeshData[] = [];
-  children.filter((child) => !child.hidden && !(leaveOutHoles && child.hole)).forEach((child) => {
+  groupedContentChildren(shape, withHoles).forEach((child) => {
     if (child.kind === "thread") rebuilt.push(meshForShape(groupedThreadAtStretch(child, stretch)));
     else appendMeshData(vertices, faces, withHoles ? framingMeshForShape(child) : meshForShape(child));
   });

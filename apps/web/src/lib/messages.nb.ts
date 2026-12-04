@@ -6191,6 +6191,7 @@ export const MESSAGES_NB: Partial<Record<MessageKey, string>> = {
   "edge.errorPrepareTimeout": "Klargjøringen av kanter tok for lang tid. Dette nettet er for detaljert for interaktiv behandling.",
   "edge.errorPreviewTimeout": "Forhåndsvisningen av kanter tok for lang tid. Avbryt verktøyet og prøv igjen.",
   "edge.errorWorkerFailed": "CAD-motoren kunne ikke starte. Som regel betyr dette at layerling nettopp ble oppdatert: last inn siden på nytt og fortsett. Hvis det ikke hjelper, oppdater nettleseren.",
+  "edge.errorWorkerRestarted": "CAD-motoren ble startet på nytt mens den arbeidet med dette. Prøv igjen.",
   "edge.errorFilletTogether": "De valgte kantene kan ikke avrundes sammen med denne størrelsen. Reduser størrelsen eller velg færre sammenhengende kanter.",
   "edge.errorTightBend": "Kanten svinger krappere på utsiden enn denne radiusen: den krappeste svingen har en radius på {bend}. Velg en mindre radius, eller tegn den svingen rundere. Kantene med den svingen er tegnet i rødt.",
   "edge.errorChamferTogether": "De valgte kantene kan ikke fases sammen med denne størrelsen. Reduser størrelsen eller velg færre sammenhengende kanter.",

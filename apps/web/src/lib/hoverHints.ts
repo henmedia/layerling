@@ -23,27 +23,33 @@ function hasSvgTitle(element: Element) {
   return false;
 }
 
-/** The SVG `<title>` texts directly inside `element`, whose text is blanked while held: a text node is changed, not replaced, so React's own stays valid. */
+/**
+ * The SVG `<title>` texts directly inside `element`, whose text is blanked while held: each text node is changed, not
+ * replaced, so React's own stay valid. A title may hold several text nodes (`{name} {size}` in JSX), and React may add
+ * one meanwhile: all of them are held.
+ */
 function holdSvgTitles(element: Element) {
   const restores: Array<() => void> = [];
   if (element.namespaceURI !== SVG_NS) return restores;
   for (const child of Array.from(element.children)) {
     if (child.localName !== "title") continue;
-    const text = child.firstChild;
-    if (!text || text.nodeType !== 3 || !(text as Text).data) continue;
-    let latest = (text as Text).data;
-    (text as Text).data = "";
+    const latest = new Map<Text, string>();
+    const blank = () => {
+      for (const node of Array.from(child.childNodes)) {
+        if (node.nodeType !== 3) continue;
+        const text = node as Text;
+        if (!text.data) continue;
+        latest.set(text, text.data);
+        text.data = "";
+      }
+    };
+    blank();
     // A text React sets meanwhile is kept for the release and blanked again.
-    const observer = new MutationObserver(() => {
-      const now = (text as Text).data;
-      if (!now) return;
-      latest = now;
-      (text as Text).data = "";
-    });
-    observer.observe(text, { characterData: true });
+    const observer = new MutationObserver(blank);
+    observer.observe(child, { characterData: true, childList: true, subtree: true });
     restores.push(() => {
       observer.disconnect();
-      if (child.isConnected && (text as Text).data === "") (text as Text).data = latest;
+      for (const [text, data] of latest) if (text.parentNode === child && text.data === "") text.data = data;
     });
   }
   return restores;
@@ -81,6 +87,15 @@ export function suppressHoverHints(root: Document = document): () => void {
   root.addEventListener("pointerover", take, true);
   root.addEventListener("pointerout", leave, true);
   root.addEventListener("pointercancel", releaseAll, true);
+  // Switched on with the mouse already over a control (the setting's own checkbox): its title is held at once, not only
+  // after the next move.
+  try {
+    const hovered = root.querySelectorAll(":hover");
+    const under = hovered[hovered.length - 1];
+    if (under) take({ target: under } as unknown as Event);
+  } catch {
+    // A page that cannot answer ":hover" holds the titles from the next move on.
+  }
   return () => {
     root.removeEventListener("pointerover", take, true);
     root.removeEventListener("pointerout", leave, true);

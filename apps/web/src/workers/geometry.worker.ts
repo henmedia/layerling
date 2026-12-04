@@ -39,7 +39,18 @@ function post(message: GeometryWorkerResponse, transfer: Transferable[] = []) {
 // The first thing the page hears: which build this worker is from (lib/buildStamp.ts).
 self.postMessage(buildMessage());
 
-self.onmessage = async (event: MessageEvent<GeometryWorkerRequest>) => {
+/*
+ * One request after the other. The handler awaits (a runtime that loads, the STEP kernel), and a second request run in
+ * between would share the kernel's arena with the first: a STEP export's checkpoint and release could take the import's
+ * shapes along, and forgetting a kept mould master could delete it under a check still reading it.
+ */
+let queue: Promise<void> = Promise.resolve();
+self.onmessage = (event: MessageEvent<GeometryWorkerRequest>) => {
+  // A request that fails past its own catch (an answer that cannot be sent) must not stop the ones after it.
+  queue = queue.then(() => handleRequest(event)).catch(() => undefined);
+};
+
+async function handleRequest(event: MessageEvent<GeometryWorkerRequest>) {
   const request = event.data;
   try {
     setManifoldAssetBase(request.assetBase);
@@ -168,4 +179,4 @@ self.onmessage = async (event: MessageEvent<GeometryWorkerRequest>) => {
       name: error instanceof Error ? error.name : "Error",
     });
   }
-};
+}

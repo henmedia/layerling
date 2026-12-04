@@ -73,6 +73,21 @@ describe("suppressHoverHints (Discussion #2400)", () => {
     });
   });
 
+  it("blanks every text of an SVG title, and one React adds while hovered", () => {
+    document.body.innerHTML = `<svg><g id="g"><title>Width</title><path id="p"/></g></svg>`;
+    const title = document.querySelector("title")!;
+    title.appendChild(document.createTextNode(" 20 mm"));
+    const stop = suppressHoverHints();
+    fire(document.getElementById("p")!, "pointerover");
+    expect(title.textContent).toBe("");
+    title.appendChild(document.createTextNode(" (locked)"));
+    return Promise.resolve().then(() => {
+      expect(title.textContent).toBe("");
+      stop();
+      expect(title.textContent).toBe("Width 20 mm (locked)");
+    });
+  });
+
   it("does nothing once stopped", () => {
     document.body.innerHTML = `<button id="a" title="Resize">x</button>`;
     const a = document.getElementById("a")!;

@@ -375,6 +375,9 @@ export function cadModifierSizeRefusal(rawError: string | null | undefined) {
  * bei OpenCASCADE, Timeouts oder Worker-Ausfälle) in verständliche, lokalisierte
  * Hinweistexte für die Benutzeroberfläche um.
  */
+/** A request the CAD worker was still working on when it was started again (a time limit, a cancelled tool). */
+export const CAD_WORKER_RESTARTED_MESSAGE = "The CAD worker was restarted; try again";
+
 export function cadModifierUserErrorMessage(rawError: string | null | undefined): string | null {
   if (!rawError) return null;
   if (rawError.includes("creates invalid or overlapping edge geometry")) {
@@ -420,6 +423,7 @@ export function cadModifierUserErrorMessage(rawError: string | null | undefined)
   if (rawError.includes("filletConcave:")) {
     return t("edge.errorFilletTogether");
   }
+  if (rawError.includes(CAD_WORKER_RESTARTED_MESSAGE)) return t("edge.errorWorkerRestarted");
   if (
     rawError.includes("The CAD worker could not start") ||
     rawError.includes("The CAD worker was closed") ||

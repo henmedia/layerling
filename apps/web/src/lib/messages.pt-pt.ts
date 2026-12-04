@@ -5667,6 +5667,7 @@ export const MESSAGES_PT_PT: Partial<Record<MessageKey, string>> = {
   "edge.errorPrepareTimeout": "A preparação das arestas excedeu o tempo limite. Esta malha é demasiado detalhada para processamento interativo.",
   "edge.errorPreviewTimeout": "A pré-visualização das arestas excedeu o tempo limite. Cancela a ferramenta e tenta novamente.",
   "edge.errorWorkerFailed": "Não foi possível iniciar o motor CAD. Normalmente, isto acontece após uma atualização do layerling: recarrega a página e continua. Se não resolver, atualiza o navegador.",
+  "edge.errorWorkerRestarted": "O motor CAD foi reiniciado enquanto trabalhava nisto. Tente novamente.",
   "edge.errorFilletTogether": "Não é possível arredondar em conjunto as arestas selecionadas com este tamanho. Reduz o tamanho ou seleciona menos arestas ligadas entre si.",
   "edge.errorTightBend": "A aresta curva para o exterior com um raio inferior ao escolhido: a curva mais apertada tem um raio de {bend}. Escolhe um raio menor ou desenha essa curva com um raio maior. As arestas com essa curvatura são mostradas a vermelho.",
   "edge.errorChamferTogether": "Não é possível chanfrar em conjunto as arestas selecionadas com este tamanho. Reduz o tamanho ou seleciona menos arestas ligadas entre si.",

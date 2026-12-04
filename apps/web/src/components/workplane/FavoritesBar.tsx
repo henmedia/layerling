@@ -40,7 +40,7 @@ function FavoriteSlots({ items, vertical }: { items: FavoriteItem[]; vertical: b
    * A touch screen sends no drag events: there a favourite is held for a moment, then moved onto another one. Held and
    * let go without moving, the press opens the favourite's menu instead (the long press of the toolbar).
    */
-  const touchRef = useRef<{ pointerId: number; id: string; x: number; y: number; timer: number; lifted: boolean; button: Element | null } | null>(null);
+  const touchRef = useRef<{ pointerId: number; id: string; x: number; y: number; timer: number; lifted: boolean; moved: boolean } | null>(null);
   const swallowClickRef = useRef(false);
   // On an iPad a long press on a draggable element starts the system's own drag and cancels the pointer, which ended
   // both the move and the long-press menu: a touch screen moves favourites by holding them instead.
@@ -74,8 +74,7 @@ function FavoriteSlots({ items, vertical }: { items: FavoriteItem[]; vertical: b
     if (event.pointerType !== "touch") return;
     // A move moves the slot in the page, and then the browser often sends no click at all: a new touch starts clean.
     swallowClickRef.current = false;
-    const button = (event.target as Element).closest("button");
-    const touch = { pointerId: event.pointerId, id, x: event.clientX, y: event.clientY, timer: 0, lifted: false, button };
+    const touch = { pointerId: event.pointerId, id, x: event.clientX, y: event.clientY, timer: 0, lifted: false, moved: false };
     touch.timer = window.setTimeout(() => {
       touch.lifted = true;
       setLifted(id);
@@ -91,7 +90,11 @@ function FavoriteSlots({ items, vertical }: { items: FavoriteItem[]; vertical: b
       if (far) endTouch();
       return;
     }
-    if (far) capturePointer(touch.button, event.pointerId);
+    // Held by the slot itself: a touch on its edge, beside the button, still ends here when it is let go elsewhere.
+    if (far) {
+      touch.moved = true;
+      capturePointer(event.currentTarget, event.pointerId);
+    }
     const slot = slotAt(event.clientX, event.clientY);
     const target = slot?.dataset.favoriteSlot ?? null;
     setOver(target && target !== touch.id ? target : null);
@@ -99,7 +102,8 @@ function FavoriteSlots({ items, vertical }: { items: FavoriteItem[]; vertical: b
   const onTouchUp = (event: ReactPointerEvent<HTMLDivElement>) => {
     const touch = touchRef.current;
     if (!touch || touch.pointerId !== event.pointerId) return;
-    const moved = touch.lifted && Math.hypot(event.clientX - touch.x, event.clientY - touch.y) > TOUCH_SLOP;
+    // Once dragged, it stays a drag: brought back to where it began, the tap is no click on the button either.
+    const moved = touch.lifted && touch.moved;
     endTouch();
     if (!moved) return;
     swallowClickRef.current = true;

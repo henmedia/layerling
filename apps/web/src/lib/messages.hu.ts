@@ -5134,6 +5134,7 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "edge.errorPrepareTimeout": "Az élek előkészítése túllépte az időkorlátot. Ez a háló túl részletes az interaktív feldolgozáshoz.",
   "edge.errorPreviewTimeout": "Az élelőnézet túllépte az időkorlátot. Szakítsd meg az eszközt, és próbáld újra.",
   "edge.errorWorkerFailed": "A CAD-motor nem tudott elindulni. Általában a layerling épp frissült: töltsd újra az oldalt, és folytasd. Ha ez nem segít, frissítsd a böngésződet.",
+  "edge.errorWorkerRestarted": "A CAD-motor újraindult, miközben ezen dolgozott. Próbáld újra.",
   "edge.errorFilletTogether": "A kijelölt élek ekkora méretben nem kerekíthetők le együtt. Csökkentsd a méretet, vagy jelölj ki kevesebb összefüggő élt.",
   "edge.errorChamferTogether": "A kijelölt élek ekkora méretben nem törhetők le együtt. Csökkentsd a méretet, vagy jelölj ki kevesebb összefüggő élt.",
   "edge.errorKernelFailed": "A CAD-mag nem tudta befejezni ezt az élműveletet.",

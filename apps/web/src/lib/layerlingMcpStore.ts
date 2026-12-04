@@ -195,6 +195,14 @@ export function dispatchLayerlingMcpCommand({
   return new Promise<LayerlingMcpCommandResult>((resolve) => {
     const timer = setTimeout(() => {
       state.pending.delete(command.id);
+      // Not yet picked up by the editor (a tab in the background polls rarely): it must not run later, when the caller has
+      // been told it timed out and may well have sent it again.
+      const queue = state.queues.get(editor.editorId);
+      const waiting = queue?.findIndex((entry) => entry.id === command.id) ?? -1;
+      if (queue && waiting >= 0) {
+        queue.splice(waiting, 1);
+        if (queue.length === 0) state.queues.delete(editor.editorId);
+      }
       resolve({
         commandId: command.id,
         ok: false,

@@ -1058,8 +1058,17 @@ function handle_rename_folder(string $root, string $folder, string $name): void
     $target = $parent . DIRECTORY_SEPARATOR . $name;
     // A file system that ignores case reports the folder itself as being in
     // the way when only the spelling of the name changes. That one is allowed.
-    $sameFolderInOtherCase = strcasecmp($name, $current) === 0;
-    if (!$sameFolderInOtherCase && (is_dir($target) || regular_file_stat($target) !== null)) {
+    // One that minds case may hold a second folder of exactly that name, which
+    // rename() would replace if it is empty - so the parent's own listing
+    // decides. Umlauts count too ("Über" and "über").
+    $sameFolderInOtherCase = function_exists('mb_strtolower')
+        ? mb_strtolower($name, 'UTF-8') === mb_strtolower($current, 'UTF-8')
+        : strcasecmp($name, $current) === 0;
+    if ($sameFolderInOtherCase) {
+        if (in_array($name, scandir($parent) ?: [], true)) {
+            fail('A folder of that name is already there', 409);
+        }
+    } elseif (is_dir($target) || regular_file_stat($target) !== null) {
         fail('A folder of that name is already there', 409);
     }
     if (!@rename($folder, $target)) {

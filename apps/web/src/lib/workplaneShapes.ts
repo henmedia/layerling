@@ -719,6 +719,14 @@ function canonicalEdgeTreatmentHistory(history: readonly EdgeTreatmentHistoryEnt
   return next;
 }
 
+/** Two revolve settings alike: canonicalizeShape builds the object anew each time, so an unchanged revolve is not the same object. */
+function sketchRevolveEqual(a: WorkplaneShape["sketchRevolve"], b: WorkplaneShape["sketchRevolve"]) {
+  if (a === b) return true;
+  if (!a || !b) return false;
+  return a.startAngle === b.startAngle && a.sweepAngle === b.sweepAngle && a.sides === b.sides && a.quality === b.quality
+    && (a.pitch || 0) === (b.pitch || 0) && (a.smoothness ?? "standard") === (b.smoothness ?? "standard");
+}
+
 /** Two strokes (#154/#215) with the same width, position, corners and ends. */
 export function sketchStrokesEqual(a: SketchStroke | undefined, b: SketchStroke | undefined) {
   if (a === b) return true;
@@ -1088,7 +1096,7 @@ export function workplaneShapesEqual(a: WorkplaneShape, b: WorkplaneShape) {
     a.imagePlate === b.imagePlate &&
     a.sketchProfile === b.sketchProfile &&
     a.sketchOperation === b.sketchOperation &&
-    a.sketchRevolve === b.sketchRevolve &&
+    sketchRevolveEqual(a.sketchRevolve, b.sketchRevolve) &&
     a.edgeTreatments === b.edgeTreatments &&
     a.edgeTreatmentHistory === b.edgeTreatmentHistory &&
     a.cadDisplayEdges === b.cadDisplayEdges &&

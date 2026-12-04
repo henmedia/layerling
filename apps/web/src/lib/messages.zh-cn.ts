@@ -6199,6 +6199,7 @@ export const MESSAGES_ZH_CN: Partial<Record<MessageKey, string>> = {
   "edge.errorPrepareTimeout": "边准备超时。此网格细节过多，无法进行交互处理。",
   "edge.errorPreviewTimeout": "边预览超时。请取消工具后重试。",
   "edge.errorWorkerFailed": "CAD 引擎无法启动。通常是因为 layerling 刚更新过：重新加载页面即可继续。如果仍不行，请更新浏览器。",
+  "edge.errorWorkerRestarted": "CAD 引擎在处理此操作时被重新启动。请重试。",
   "edge.errorFilletTogether": "所选边在此尺寸下无法一起倒圆角。请减小尺寸，或少选几条相连的边。",
   "edge.errorTightBend": "这条边向外弯曲得比此半径更紧：最紧处的弯曲半径为 {bend}。请选择更小的半径，或把这处弯曲画得更圆。有此弯曲的边以红色显示。",
   "edge.errorChamferTogether": "所选边在此尺寸下无法一起倒角。请减小尺寸，或少选几条相连的边。",

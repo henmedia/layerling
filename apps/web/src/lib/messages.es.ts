@@ -6294,6 +6294,7 @@ export const MESSAGES_ES: Partial<Record<MessageKey, string>> = {
   "edge.errorPrepareTimeout": "La preparación de las aristas ha tardado demasiado. Esta malla es demasiado detallada para procesarla de forma interactiva.",
   "edge.errorPreviewTimeout": "La vista previa de las aristas ha tardado demasiado. Cancela la herramienta y vuelve a intentarlo.",
   "edge.errorWorkerFailed": "El núcleo CAD no ha podido arrancar. Normalmente es porque layerling se acaba de actualizar: recarga la página y sigue. Si no se arregla, actualiza el navegador.",
+  "edge.errorWorkerRestarted": "El motor CAD se reinició mientras trabajaba en esto. Inténtalo de nuevo.",
   "edge.errorFilletTogether": "Las aristas seleccionadas no se pueden redondear juntas con este tamaño. Reduce el tamaño o selecciona menos aristas conectadas.",
   "edge.errorTightBend": "El borde se curva hacia fuera más cerrado que este radio: su curva más cerrada tiene un radio de {bend}. Elige un radio menor o dibuja esa curva más abierta. Los bordes con esa curva se muestran en rojo.",
   "edge.errorChamferTogether": "Las aristas seleccionadas no se pueden achaflanar juntas con este tamaño. Reduce el tamaño o selecciona menos aristas conectadas.",

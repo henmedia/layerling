@@ -178,7 +178,8 @@ export function planarFaceTriangles(positions: ArrayLike<number>, hitTriangle: n
   const coords: number[] = [];
   const planar: number[] = [];
   const corners: number[] = [];
-  let seed = 0;
+  // The hit triangle's place among the plane's triangles; -1 while it is not one of them.
+  let seed = -1;
   for (let triangle = 0; triangle < triangleCount; triangle += 1) {
     if (!coplanar(triangle)) continue;
     if (triangle === hitTriangle) seed = planar.length;
@@ -219,6 +220,9 @@ export function planarFaceTriangles(positions: ArrayLike<number>, hitTriangle: n
   // plane round it. Where they make one fan at every corner, what it reached hangs together over edges; when another
   // triangle of the plane meets its box, the plane's other triangles are sorted against it, for those a T-junction joins
   // to it.
+  // The plane fitted round the hit triangle left that triangle itself out: grown from another one, the face would be a
+  // stranger's of the same plane, or nothing at all. The hit triangle stands for the face then, on its own plane.
+  if (seed < 0) return { triangles: [hitTriangle], areas };
   const cornerCount = coords.length / 3;
   const { roundStart, round } = trianglesAtCorners(corners, cornerCount);
   const coordOf = (id: number, axis: number) => coords[id * 3 + axis];

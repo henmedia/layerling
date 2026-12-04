@@ -6191,6 +6191,7 @@ export const MESSAGES_RO: Partial<Record<MessageKey, string>> = {
   "edge.errorPrepareTimeout": "Pregătirea muchiilor a depășit timpul. Această plasă (mesh) este prea detaliată pentru procesare interactivă.",
   "edge.errorPreviewTimeout": "Previzualizarea muchiilor a depășit timpul. Anulează instrumentul și încearcă din nou.",
   "edge.errorWorkerFailed": "Motorul CAD nu a putut porni. De obicei layerling tocmai a fost actualizat: reîncarcă pagina și continuă. Dacă nu ajută, actualizează browserul.",
+  "edge.errorWorkerRestarted": "Motorul CAD a fost repornit în timp ce lucra la aceasta. Încearcă din nou.",
   "edge.errorFilletTogether": "Muchiile selectate nu pot fi rotunjite împreună la această dimensiune. Micșorează dimensiunea sau selectează mai puține muchii conectate.",
   "edge.errorTightBend": "Muchia se curbează pe exterior mai strâns decât această rază: cea mai strânsă curbură a ei are raza {bend}. Alege o rază mai mică sau desenează acea curbură mai rotunjită. Muchiile cu acea curbură sunt desenate în roșu.",
   "edge.errorChamferTogether": "Muchiile selectate nu pot fi teșite împreună la această dimensiune. Micșorează dimensiunea sau selectează mai puține muchii conectate.",

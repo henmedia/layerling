@@ -5891,6 +5891,7 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "edge.errorPrepareTimeout": "Penyediaan tepi tamat masa. Mesh ini terlalu terperinci untuk pemprosesan interaktif.",
   "edge.errorPreviewTimeout": "Pratonton tepi tamat masa. Sila batalkan alat ini dan cuba lagi.",
   "edge.errorWorkerFailed": "Enjin CAD tidak dapat dimulakan. Biasanya Layerling baru sahaja dikemas kini: muat semula halaman dan teruskan. Jika masih tidak berjaya, kemas kini pelayar anda.",
+  "edge.errorWorkerRestarted": "Enjin CAD telah dimulakan semula semasa ia sedang mengerjakan ini. Sila cuba lagi.",
   "edge.errorFilletTogether": "Tepi yang dipilih tidak boleh difillet bersama pada saiz ini. Kurangkan saiz atau pilih lebih sedikit tepi yang bersambung.",
   "edge.errorTightBend": "Tepi ini membengkok di bahagian luar dengan lebih ketat daripada jejari ini: lengkungan paling ketatnya mempunyai jejari {bend}. Pilih jejari yang lebih kecil atau lukis lengkungan itu dengan lebih bulat. Tepi dengan lengkungan tersebut ditandakan merah.",
   "edge.errorChamferTogether": "Tepi yang dipilih tidak boleh dichamfer bersama pada saiz ini. Kurangkan saiz atau pilih lebih sedikit tepi yang bersambung.",

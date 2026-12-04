@@ -192,7 +192,7 @@ import { DEFAULT_INFILL_PERCENT, DEFAULT_WALLS, PRINT_MATERIAL_DENSITY, PRINT_MA
 import { matchingEdgeIds, sameNumberedEdgeIds } from "@/lib/edgeMatching";
 import { readEdgeModifierSettings, rememberEdgeModifierSetting, startingEdgeModifierAmount, type EdgeModifierSettings } from "@/lib/edgeModifierMemory";
 import { getEditorProfile, profileBooleanValue } from "@/lib/editorProfile";
-import { CAD_MODIFIER_MAX_SHARP_ANGLE, CAD_MODIFIER_REQUEST_TIMEOUT_MS, CAD_MODIFIER_PREPARE_TRIANGLE_LIMIT, cadModifierPrepareTimeoutMs, cadModifierTimeoutMessage, cadModifierSizeRefusal, cadModifierUserErrorMessage, cadModifierWorkerFailureMessage, cadModifierCandidateEdge, cadModifierPresetValues, cadModifierPreviewKey, defaultCadModifierTangentChain, rescueSharpAngleForEdges, selectableCadModifierEdge, type CadModifierRequestPhase } from "@/lib/cadModifierRuntime";
+import { CAD_MODIFIER_MAX_SHARP_ANGLE, CAD_WORKER_RESTARTED_MESSAGE, CAD_MODIFIER_REQUEST_TIMEOUT_MS, CAD_MODIFIER_PREPARE_TRIANGLE_LIMIT, cadModifierPrepareTimeoutMs, cadModifierTimeoutMessage, cadModifierSizeRefusal, cadModifierUserErrorMessage, cadModifierWorkerFailureMessage, cadModifierCandidateEdge, cadModifierPresetValues, cadModifierPreviewKey, defaultCadModifierTangentChain, rescueSharpAngleForEdges, selectableCadModifierEdge, type CadModifierRequestPhase } from "@/lib/cadModifierRuntime";
 import { cadFaceWall, toggledFaces } from "@/lib/cadFaceWall";
 import { isThinFace, thinFacesWith } from "@/lib/cadThinFaces";
 import { createCadPreviewQueue } from "@/lib/cadPreviewQueue";
@@ -4113,6 +4113,9 @@ export function LayerlingEditor({
     };
     const createWorker = (warm: boolean) => {
       if (disposed) return null;
+      // What the old worker was still asked never answers now: said at once, or its caller (an AI command, a hollowing)
+      // would wait for ever, and the old request's time limit would later stop the new worker.
+      rejectPendingRequests(CAD_WORKER_RESTARTED_MESSAGE);
       cadModifierWorkerRef.current?.terminate();
       cadModifierKernelGateRef.current?.dispose();
       cadModifierKernelGateRef.current = null;
@@ -8679,10 +8682,12 @@ export function LayerlingEditor({
     cadModifierRequestRef.current = requestId;
     return new Promise<CadModifierWorkerResponse>((resolve, reject) => {
       const cancelTimer = cadModifierTimeout(() => {
-        if (!cadModifierPendingRef.current.has(requestId)) return;
+        // Answered, or the worker it went to was replaced meanwhile: this limit is not the new worker's.
+        if (!cadModifierPendingRef.current.has(requestId) || cadModifierWorkerRef.current !== worker) return;
         const pendingRequests = [...cadModifierPendingRef.current.values()];
         cadModifierPendingRef.current.clear();
         pendingRequests.forEach((pending) => pending.cancelTimer());
+        clearCadModifierWatchdog();
         cadModifierWorkerRef.current?.terminate();
         cadModifierWorkerRef.current = null;
         cadPreviewQueueRef.current.reset();
@@ -8706,7 +8711,7 @@ export function LayerlingEditor({
         reject(error instanceof Error ? error : new Error("The CAD worker rejected the request"));
       }
     });
-  }, [cadModifierTimeout]);
+  }, [cadModifierTimeout, clearCadModifierWatchdog]);
 
   const cancelEdgeModifier = useCallback(() => {
     invalidateCadModifierSession();
@@ -18447,7 +18452,9 @@ export function LayerlingEditor({
         const requestedIds = mcpObjectIds(params.ids);
         const ids = requestedIds.length ? requestedIds : selectedIdsRef.current;
         const selectedForAlign = currentShapes().filter((shape) => ids.includes(shape.id));
-        if (selectedForAlign.length < 2) throw new Error("Select at least two objects to align");
+        // With the plate as the reference one object is enough, as in the align tool: the plate is the second.
+        const toPlate = params.anchorId === "plate";
+        if (selectedForAlign.length < (toPlate ? 1 : 2)) throw new Error(toPlate ? "Select at least one object to align to the plate" : "Select at least two objects to align");
         const validIds = selectedForAlign.map((shape) => shape.id);
         const requestedAnchorId = params.anchorId === "plate" ? ALIGN_PLATE_ID : typeof params.anchorId === "string" ? params.anchorId : null;
         const anchorId = effectiveAlignmentAnchorId(selectedForAlign, requestedAnchorId);

@@ -6288,6 +6288,7 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "edge.errorPrepareTimeout": "Förberedelsen av kanter tog för lång tid. Det här nätet är för detaljerat för interaktiv bearbetning.",
   "edge.errorPreviewTimeout": "Förhandsgranskningen av kanter tog för lång tid. Avbryt verktyget och försök igen.",
   "edge.errorWorkerFailed": "CAD-motorn kunde inte starta. Vanligtvis har layerling just uppdaterats: ladda om sidan och fortsätt. Om det inte hjälper, uppdatera din webbläsare.",
+  "edge.errorWorkerRestarted": "CAD-motorn startades om medan den arbetade med detta. Försök igen.",
   "edge.errorFilletTogether": "De markerade kanterna kan inte avrundas tillsammans med den här storleken. Minska storleken eller markera färre sammanhängande kanter.",
   "edge.errorTightBend": "Kanten böjer sig skarpare runt utsidan än den här radien: dess snävaste böj har radien {bend}. Välj en mindre radie eller rita den böjen rundare. Kanterna med den böjen är ritade i rött.",
   "edge.errorChamferTogether": "De markerade kanterna kan inte fasas tillsammans med den här storleken. Minska storleken eller markera färre sammanhängande kanter.",

@@ -5907,6 +5907,7 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "edge.errorPrepareTimeout": "Klargøring af kanter tog for lang tid. Dette mesh er for detaljeret til interaktiv behandling.",
   "edge.errorPreviewTimeout": "Kantforhåndsvisningen tog for lang tid. Annullér værktøjet og prøv igen.",
   "edge.errorWorkerFailed": "CAD-motoren kunne ikke starte. Normalt er layerling lige opdateret: genindlæs siden og fortsæt. Hvis det ikke hjælper, opdatér din browser.",
+  "edge.errorWorkerRestarted": "CAD-motoren blev startet igen, mens den arbejdede på dette. Prøv igen.",
   "edge.errorFilletTogether": "De valgte kanter kan ikke rundes sammen ved denne størrelse. Mindsk størrelsen eller vælg færre forbundne kanter.",
   "edge.errorTightBend": "Kanten bøjer udad tættere end denne radius: dens skarpeste bøjning har en radius på {bend}. Vælg en mindre radius, eller tegn bøjningen rundere. Kanterne med den bøjning er røde.",
   "edge.errorChamferTogether": "De valgte kanter kan ikke fases sammen ved denne størrelse. Mindsk størrelsen eller vælg færre forbundne kanter.",

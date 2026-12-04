@@ -6191,6 +6191,7 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "edge.errorPrepareTimeout": "Särmien valmistelu aikakatkaistiin. Tämä verkko on liian yksityiskohtainen interaktiiviseen käsittelyyn.",
   "edge.errorPreviewTimeout": "Särmän esikatselu aikakatkaistiin. Peruuta työkalu ja yritä uudelleen.",
   "edge.errorWorkerFailed": "CAD-moottoria ei voitu käynnistää. Yleensä layerling on juuri päivitetty: lataa sivu uudelleen ja jatka. Jos se ei auta, päivitä selaimesi.",
+  "edge.errorWorkerRestarted": "CAD-moottori käynnistettiin uudelleen kesken tämän työn. Yritä uudelleen.",
   "edge.errorFilletTogether": "Valittuja särmiä ei voida pyöristää yhdessä tässä koossa. Pienennä kokoa tai valitse vähemmän toisiinsa liittyviä särmiä.",
   "edge.errorTightBend": "Särmä kaareutuu ulkoreunalta tätä sädettä tiukemmin: sen tiukimman kaarroksen säde on {bend}. Valitse pienempi säde tai piirrä kaarre loivemmaksi. Kyseiset särmät on piirretty punaisella.",
   "edge.errorChamferTogether": "Valittuja särmiä ei voida viistää yhdessä tässä koossa. Pienennä kokoa tai valitse vähemmän toisiinsa liittyviä särmiä.",

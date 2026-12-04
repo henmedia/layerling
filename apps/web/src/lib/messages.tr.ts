@@ -3524,6 +3524,7 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "edge.errorPrepareTimeout": "Kenar hazırlığı zaman aşımına uğradı. Bu ağ etkileşimli işlem için çok ayrıntılı.",
   "edge.errorPreviewTimeout": "Kenar önizlemesi zaman aşımına uğradı. Lütfen aracı iptal edip tekrar dene.",
   "edge.errorWorkerFailed": "CAD motoru başlatılamadı. Genelde layerling yeni güncellenmiştir: sayfayı yeniden yükle ve devam et. Bu yardımcı olmazsa tarayıcını güncelle.",
+  "edge.errorWorkerRestarted": "CAD motoru bu işlem sırasında yeniden başlatıldı. Lütfen tekrar deneyin.",
   "edge.errorFilletTogether": "Seçili kenarlar bu boyutta birlikte yuvarlatılamıyor. Boyutu küçült veya daha az bağlı kenar seç.",
   "edge.concaveTooLarge": "Oyuk bu boyutta sığmıyor: kavisli bir kenarın en dar kıvrımından küçük olmalı ve seçilen kenarlar birbirinden boyutun iki katından daha uzak olmalı. Daha küçük bir boyut seç.",
   "edge.concaveTooSmall": "Oyuk bu kenarlar için çok küçük. Daha büyük bir boyut seç.",

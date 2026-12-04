@@ -676,9 +676,15 @@ async function renameFolder(root: string, folder: string, name: string) {
   if (wanted === current) throw new RequestFailure("That folder is already called that", 409);
   const target = path.join(path.dirname(folder), wanted);
   // A file system that ignores case reports the folder itself as being in the
-  // way when only the spelling of the name changes. That one is allowed.
+  // way when only the spelling of the name changes. That one is allowed. One
+  // that minds case may hold a second folder of exactly that name, which
+  // rename() would replace if it is empty - so the parent's own listing decides.
   const sameFolderInOtherCase = wanted.toLowerCase() === current.toLowerCase();
-  if (!sameFolderInOtherCase && await fs.stat(target).then(() => true, () => false)) {
+  if (sameFolderInOtherCase) {
+    if ((await fs.readdir(path.dirname(folder))).includes(wanted)) {
+      throw new RequestFailure("A folder of that name is already there", 409);
+    }
+  } else if (await fs.stat(target).then(() => true, () => false)) {
     throw new RequestFailure("A folder of that name is already there", 409);
   }
   await fs.rename(folder, target);

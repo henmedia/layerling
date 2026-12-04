@@ -6191,6 +6191,7 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "edge.errorPrepareTimeout": "모서리 준비 시간이 초과되었습니다. 이 메시는 대화형으로 처리하기에 너무 세밀합니다.",
   "edge.errorPreviewTimeout": "모서리 미리보기 시간이 초과되었습니다. 도구를 취소하고 다시 시도하세요.",
   "edge.errorWorkerFailed": "CAD 엔진을 시작하지 못했습니다. 보통 layerling이 방금 업데이트된 경우이므로 페이지를 새로고침하고 계속 진행하세요. 해결되지 않으면 브라우저를 업데이트하세요.",
+  "edge.errorWorkerRestarted": "작업 중에 CAD 엔진이 다시 시작되었습니다. 다시 시도해 주세요.",
   "edge.errorFilletTogether": "선택한 모서리들은 이 크기로 함께 모깎기할 수 없습니다. 크기를 줄이거나 연결된 모서리를 더 적게 선택하세요.",
   "edge.errorTightBend": "모서리의 바깥쪽 굽이가 이 반지름보다 급격합니다. 가장 급한 굽이의 반지름은 {bend}입니다. 더 작은 반지름을 선택하거나 해당 굽이를 더 완만하게 그리세요. 해당 굽이가 있는 모서리는 빨간색으로 표시됩니다.",
   "edge.errorChamferTogether": "선택한 모서리들은 이 크기로 함께 모따기할 수 없습니다. 크기를 줄이거나 연결된 모서리를 더 적게 선택하세요.",

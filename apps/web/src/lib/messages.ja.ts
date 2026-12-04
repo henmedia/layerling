@@ -5865,6 +5865,7 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "edge.errorPrepareTimeout": "エッジの準備に時間がかかりすぎて止まりました。このメッシュは、その場で処理するには細かすぎます。",
   "edge.errorPreviewTimeout": "エッジのプレビューに時間がかかりすぎて止まりました。ツールをキャンセルして、もう一度試してください。",
   "edge.errorWorkerFailed": "CADエンジンを起動できませんでした。layerlingが更新された直後によくあります。ページを再読みこみして続けてください。それでも直らないときは、ブラウザーを更新してください。",
+  "edge.errorWorkerRestarted": "処理中に CAD エンジンが再起動されました。もう一度お試しください。",
   "edge.errorFilletTogether": "選んだエッジは、このサイズでは一緒にフィレットできません。サイズを小さくするか、つながったエッジを減らしてください。",
   "edge.errorTightBend": "エッジが、この半径よりきつく外側に曲がっています。いちばんきつい曲がりの半径は{bend}です。半径を小さくするか、その曲がりをもっと丸く描いてください。その曲がりのあるエッジを赤で表示しています。",
   "edge.errorChamferTogether": "選んだエッジは、このサイズでは一緒に面取りできません。サイズを小さくするか、つながったエッジを減らしてください。",
