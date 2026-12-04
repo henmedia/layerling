@@ -629,33 +629,39 @@ function flatRebuiltMeshSolid(cad: OcctKernel, part: CadModifierMeshPart) {
   if (part.positions && part.indices && part.indices.length / 3 <= PLANAR_FACE_TRIANGLE_LIMIT) {
     try {
       const flat = planarMeshFaces(cad, part.positions, part.indices);
-      // The face counts are handles too: counted and let go, the session keeps only the solid it goes on with.
-      const plainFaces = flat && plain !== null ? faceCount(cad, plain) : 0;
-      if (flat && (plain === null || plainFaces > flat.faceCount)) {
+      if (flat) {
         try {
-          for (const tolerance of [1e-6, 1e-5, 1e-4]) {
-            let candidate = cad.sewAndSolidify(flat.faces, tolerance);
-            // Each step gives a new handle: the one before is let go, or up to fifteen bodies stay for the session.
-            const step = (next: ShapeHandle) => {
-              if (next !== candidate) releaseHandles(cad, [candidate]);
-              candidate = next;
-            };
-            step(cad.fixShape(candidate));
-            if (cad.isSolid(candidate)) step(cad.healSolid(candidate, tolerance));
-            step(cad.fixFaceOrientations(candidate));
-            step(cad.removeDegenerateEdges(candidate));
-            step(cad.unifySameDomain(candidate));
-            if (cad.isSolid(candidate) && cadShapeIsValid(cad, candidate) && (plain === null || faceCount(cad, candidate) < plainFaces)) {
-              if (plain !== null) releaseHandles(cad, [plain]);
-              return candidate;
+          // The face counts are handles too: counted and let go, the session keeps only the solid it goes on with.
+          const plainFaces = plain !== null ? faceCount(cad, plain) : 0;
+          if (plain === null || plainFaces > flat.faceCount) {
+            for (const tolerance of [1e-6, 1e-5, 1e-4]) {
+              let candidate: ShapeHandle | null = cad.sewAndSolidify(flat.faces, tolerance);
+              try {
+                // Each step gives a new handle: the one before is let go, or up to fifteen bodies stay for the session.
+                const step = (next: ShapeHandle) => {
+                  if (next !== candidate && candidate !== null) releaseHandles(cad, [candidate]);
+                  candidate = next;
+                };
+                step(cad.fixShape(candidate));
+                if (cad.isSolid(candidate)) step(cad.healSolid(candidate, tolerance));
+                step(cad.fixFaceOrientations(candidate));
+                step(cad.removeDegenerateEdges(candidate));
+                step(cad.unifySameDomain(candidate));
+                if (cad.isSolid(candidate) && cadShapeIsValid(cad, candidate) && (plain === null || faceCount(cad, candidate) < plainFaces)) {
+                  const made: ShapeHandle = candidate;
+                  candidate = null;
+                  if (plain !== null) releaseHandles(cad, [plain]);
+                  return made;
+                }
+              } finally {
+                // Refused, or a step that threw (the plain solid stays then): this tolerance's body goes.
+                if (candidate !== null) releaseHandles(cad, [candidate]);
+              }
             }
-            releaseHandles(cad, [candidate]);
           }
         } finally {
           releaseHandles(cad, flat.faces);
         }
-      } else if (flat) {
-        releaseHandles(cad, flat.faces);
       }
     } catch (error) {
       if (isFatalKernelFault(error)) throw error;

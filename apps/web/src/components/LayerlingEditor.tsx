@@ -6310,6 +6310,7 @@ export function LayerlingEditor({
         revolve: sketchRevolveSettings,
         turn: sketchEditTurnRef.current,
         anchor: sketchEditAnchorRef.current,
+        switchedFrom: sketchOperationSwitchRef.current,
         savedAt: Date.now(),
       });
     };
@@ -6358,6 +6359,12 @@ export function LayerlingEditor({
     beginSketch(draft.operation, draft.profile, draft.editingId, draft.revolve as Partial<SketchRevolveSettings> | undefined, draft.workplane, null);
     sketchEditTurnRef.current = draft.turn;
     sketchEditAnchorRef.current = draft.anchor;
+    // A body's sketch switched to another kind stays switched (Antigravity, 04.12.2026): without it a flat body
+    // switched into a revolve was turned back on Finish and tilted. Drafts from before tell it by the body's own kind.
+    const editedBody = draft.editingId ? shapes.find((shape) => shape.id === draft.editingId) : undefined;
+    const ownOperation = editedBody ? sketchBodyOperation(editedBody) : null;
+    sketchOperationSwitchRef.current = draft.switchedFrom
+      ?? (ownOperation && ownOperation !== draft.operation ? { operation: ownOperation, workplane: draft.workplane } : null);
   }, [beginSketch, shapes, sketchActive, sketchDraftLoaded]);
 
   /**
@@ -12640,6 +12647,8 @@ export function LayerlingEditor({
           let kept = magnetPartnerTrianglesRef.current.get(shape.id);
           if (!kept || kept.fingerprint !== fingerprint) {
             kept = { fingerprint, triangles: await faceReadPositionsOffThread(shape, controller.signal) };
+            // The tool closed meanwhile (a read on the page does not stop when asked): its faces are not kept.
+            if (controller.signal.aborted || run !== magnetPartnerRunRef.current) return;
             magnetPartnerTrianglesRef.current.set(shape.id, kept);
           }
           if (controller.signal.aborted || run !== magnetPartnerRunRef.current) return;

@@ -242,13 +242,25 @@ export function planarMeshFaces(cad: OcctKernel, positions: ArrayLike<number>, i
       }
     }
   };
-  mesh.clusters.forEach((cluster) => {
-    const ring = cluster.triangles.length >= 2 ? outline(mesh, cluster) : null;
-    if (ring) {
-      faces.push(faceOf(ring, cluster));
-      return;
+  try {
+    mesh.clusters.forEach((cluster) => {
+      const ring = cluster.triangles.length >= 2 ? outline(mesh, cluster) : null;
+      if (ring) {
+        faces.push(faceOf(ring, cluster));
+        return;
+      }
+      cluster.triangles.forEach((index) => faces.push(faceOf(mesh.triangles[index])));
+    });
+  } catch (error) {
+    // A face the kernel refused: the ones made before it are let go, not left in the session.
+    for (const face of faces) {
+      try {
+        cad.release(face);
+      } catch {
+        // Gone already.
+      }
     }
-    cluster.triangles.forEach((index) => faces.push(faceOf(mesh.triangles[index])));
-  });
+    throw error;
+  }
   return { faces, faceCount: mesh.clusters.length };
 }

@@ -63,6 +63,13 @@ describe("the colours of a 3MF as the slicer's filaments", () => {
       expect(next.map((shape) => shape.color)).toEqual(["#FFDD00", "#FFDD00", "#FFDD00"]);
       expect(next[0]).toBe(shapes[0]);
     }
+    // One locked body beside free ones of the same colour still holds it: the other colour becomes it.
+    const mixed = [box("locked", "#FFDD00", { locked: true }), box("free-y", "#FFDD00"), box("o1", "#FFC800"), box("o2", "#FFC800"), box("o3", "#FFC800")];
+    const mixedScope = exportColorScope(mixed);
+    expect(mergedColorTarget(mixed, "#FFDD00", "#FFC800", mixed.filter(mixedScope))).toEqual({ from: "#FFC800", to: "#FFDD00" });
+    // A hidden body brings no colour into the file and is not counted.
+    const hiddenMany = [box("h1", "#FFDD00", { hidden: true }), box("h2", "#FFDD00", { hidden: true }), box("v", "#FFC800")];
+    expect(mergedColorTarget(hiddenMany, "#FFDD00", "#FFC800")).toEqual({ from: "#FFDD00", to: "#FFC800" });
     // Both changeable: the one more bodies carry stays, as before.
     const open = shapes.map((shape) => ({ ...shape, locked: undefined }));
     expect(mergedColorTarget(open, "#FFC800", "#FFDD00", open)).toEqual({ from: "#FFC800", to: "#FFDD00" });

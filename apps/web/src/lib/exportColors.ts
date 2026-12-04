@@ -100,13 +100,16 @@ export function exportColorsAnswer(colors: readonly string[]) {
 
 /** Of two similar colours, the one both become: the one more bodies, parts and strokes carry, else the first. */
 export function mergedColorTarget(shapes: readonly WorkplaneShape[], a: string, b: string, changeable?: readonly WorkplaneShape[]) {
+  // Counted on what the file holds: hidden bodies and holes bring no colour into it.
+  const uses = colorUses(shapes.filter((shape) => !shape.hidden && !shape.hole));
+  const count = (map: Map<string, number>, color: string) => map.get(exportColorKey(color) ?? "") ?? 0;
   if (changeable) {
-    // A colour only locked or hidden bodies carry cannot be given up: the other one becomes it, whatever the counts say.
+    // A colour some locked body carries cannot be given up there: when only one of the two is held so, the other one
+    // becomes it, whatever the counts say (Antigravity, 04.12.2026).
     const can = colorUses(changeable);
-    const canA = (can.get(exportColorKey(a) ?? "") ?? 0) > 0;
-    const canB = (can.get(exportColorKey(b) ?? "") ?? 0) > 0;
-    if (canA !== canB) return canA ? { from: a, to: b } : { from: b, to: a };
+    const fixedA = count(uses, a) > count(can, a);
+    const fixedB = count(uses, b) > count(can, b);
+    if (fixedA !== fixedB) return fixedA ? { from: b, to: a } : { from: a, to: b };
   }
-  const uses = colorUses(shapes);
-  return (uses.get(exportColorKey(b) ?? "") ?? 0) > (uses.get(exportColorKey(a) ?? "") ?? 0) ? { from: a, to: b } : { from: b, to: a };
+  return count(uses, b) > count(uses, a) ? { from: a, to: b } : { from: b, to: a };
 }

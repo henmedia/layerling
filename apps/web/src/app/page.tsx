@@ -557,6 +557,7 @@ async function loadProjectShapes(projectId: string, options: { currentStateOnly?
     request.onerror = () => reject(request.error ?? new Error("Could not load project shapes"));
     request.onsuccess = () => resolve((request.result as ProjectShapeRecord | undefined) ?? null);
     transaction.onerror = () => reject(transaction.error ?? new Error("Could not load project shapes"));
+    transaction.onabort = () => reject(transaction.error ?? new Error("Could not load project shapes"));
   }));
   if (!record) {
     database.close();
@@ -714,6 +715,7 @@ async function loadProjectPackage(projectId: string): Promise<Uint8Array | null>
     request.onerror = () => reject(request.error ?? new Error("Could not load project shapes"));
     request.onsuccess = () => resolve((request.result as ProjectShapeRecord | undefined) ?? null);
     transaction.onerror = () => reject(transaction.error ?? new Error("Could not load project shapes"));
+    transaction.onabort = () => reject(transaction.error ?? new Error("Could not load project shapes"));
   }));
   database.close();
   const stored = record?.lylPackage ?? record?.skfPackage ?? null;
@@ -737,7 +739,8 @@ async function saveProjectShapes(projectId: string, entry: ProjectShapeCacheEntr
 
 async function writeProjectPackage(projectId: string, revision: number, lylPackage: Awaited<ReturnType<typeof exportLylProject>>): Promise<void> {
   const database = await openProjectShapesDb();
-  return new Promise<void>((resolve, reject) => {
+  // A transaction the browser refuses outright throws: the database is closed then as well (Antigravity, 04.12.2026).
+  return closingOnFailure(database, new Promise<void>((resolve, reject) => {
     const transaction = database.transaction(PROJECT_SHAPES_STORE_NAME, "readwrite");
     const store = transaction.objectStore(PROJECT_SHAPES_STORE_NAME);
     const existingRequest = store.get(projectId);
@@ -768,7 +771,7 @@ async function writeProjectPackage(projectId: string, revision: number, lylPacka
       database.close();
       reject(transaction.error ?? new Error("Could not save project shapes"));
     };
-  });
+  }));
 }
 
 /** The newest revision of each project that the editor has asked to be saved. */
@@ -817,7 +820,7 @@ function saveProjectShapesWhenIdle(projectId: string, entry: ProjectShapeCacheEn
 
 async function deleteProjectShapes(projectId: string) {
   const database = await openProjectShapesDb();
-  return new Promise<void>((resolve, reject) => {
+  return closingOnFailure(database, new Promise<void>((resolve, reject) => {
     const transaction = database.transaction(PROJECT_SHAPES_STORE_NAME, "readwrite");
     transaction.objectStore(PROJECT_SHAPES_STORE_NAME).delete(projectId);
     transaction.oncomplete = () => {
@@ -828,7 +831,11 @@ async function deleteProjectShapes(projectId: string) {
       database.close();
       reject(transaction.error ?? new Error("Could not delete project shapes"));
     };
-  });
+    transaction.onabort = () => {
+      database.close();
+      reject(transaction.error ?? new Error("Could not delete project shapes"));
+    };
+  }));
 }
 
 /** The ids of every design whose shapes are kept in this browser. */

@@ -95,8 +95,9 @@ describe("the tape measure's buttons, moved away from the measure bar", () => {
   });
 });
 
+let handledSlop = 0;
 function Handled() {
-  const move = useMovablePanel<HTMLDivElement>("test.handled");
+  const move = useMovablePanel<HTMLDivElement>("test.handled", { dragSlop: handledSlop });
   useEffect(() => { moveBar = (to) => move.moveTo(to); });
   return createElement("div", { ref: move.panelRef, "data-role": "bar", style: move.style }, createElement("div", { "data-role": "handle", ...move.handleProps }));
 }
@@ -134,5 +135,25 @@ describe("a click on a panel's handle (Antigravity, 04.12.2026)", () => {
     fire(handle, "pointermove", 160, 140);
     fire(handle, "pointerup", 160, 140);
     expect(JSON.parse(window.localStorage.getItem("test.handled")!)).toEqual({ left: 150, top: 130 });
+  });
+
+  it("takes a press that wanders within the handle's slop as a click, not a move (the view bar's fold button)", () => {
+    handledSlop = 4;
+    try {
+      const handle = placedByThePage();
+      const bar = host!.querySelector<HTMLElement>("[data-role=bar]")!;
+      const before = bar.getAttribute("style");
+      fire(handle, "pointerdown", 110, 110);
+      fire(handle, "pointermove", 113, 112);
+      fire(handle, "pointerup", 113, 112);
+      expect(window.localStorage.getItem("test.handled")).toBeNull();
+      expect(bar.getAttribute("style")).toBe(before);
+      fire(handle, "pointerdown", 110, 110);
+      fire(handle, "pointermove", 116, 110);
+      fire(handle, "pointerup", 116, 110);
+      expect(JSON.parse(window.localStorage.getItem("test.handled")!)).toEqual({ left: 106, top: 100 });
+    } finally {
+      handledSlop = 0;
+    }
   });
 });

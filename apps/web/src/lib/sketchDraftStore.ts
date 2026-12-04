@@ -24,6 +24,11 @@ export type SketchDraft = {
   revolve?: unknown;
   turn: SketchEditTurn | null;
   anchor: SketchAnchor | null;
+  /**
+   * The edited body's own kind and plane when the sketch was switched to another kind (#655): finishing then makes a
+   * new body of that kind, and a flat body switched into a revolve is not turned back (Antigravity, 04.12.2026).
+   */
+  switchedFrom?: { operation: SketchOperation; workplane: PlacementWorkplane } | null;
   savedAt: number;
 };
 
