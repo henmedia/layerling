@@ -4388,6 +4388,7 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "status.gridfinityKeysNone": "Diese Platte hat hinten und rechts keine Taschen, weil dort ein Ausgleich ist, und bringt daher keine Verbinder mit. Setze den Ausgleich einer dieser Seiten auf 0 oder mit „Halbe Zellen im Ausgleich“ auf 21 mm, damit sie Taschen bekommt.",
   "status.gridfinityKeysChanged": "Der Entwurf hat sich geändert, während die Verbinder angelegt wurden. Versuche es noch einmal.",
   "inspector.gridfinitySplit": "Passend zum Drucker teilen",
+  "inspector.gridfinitySplitStaggered": "Versetzte Fugen",
   "gridfinity.splitHint": "Teilt die Platte an den Zellgrenzen in {count} Platten, die auf das Druckbett des {printer} passen, jede mit Swallowtail, und legt ihre Verbinder davor an.",
   "status.gridfinitySplit": "In {count} Platten geteilt, die auf das Druckbett des {printer} passen. Verbinder davor: {keys}. Drücke jeden von unten in eine Tasche über einer Fuge, bis er einrastet. Die Platten liegen, wo ihre Zellen waren, also wird jede, die über das Druckbett hinausragt, markiert, bis sie, verschoben oder um eine Vierteldrehung gedreht, darauf liegt.",
   "gridfinity.splitHintClips": "Teilt die Platte an den Zellgrenzen in {count} Platten, die auf das Druckbett des {printer} passen, mit Clip-Kerben auch an den Schnittkanten, und legt die Clips für die Nähte davor an.",

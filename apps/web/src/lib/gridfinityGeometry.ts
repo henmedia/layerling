@@ -1693,8 +1693,17 @@ const GRIDFINITY_SPLIT_BED_TOLERANCE = 0.01;
  * 168 mm, not 198 and 126.
  */
 function gridfinitySplitAxis(cells: number, k: number, start: number, end: number, reach = NO_SPLIT_REACH) {
-  const pieces = Array.from({ length: k }, (_, i) => ({ count: Math.floor(cells / k), start: i === 0 ? start : 0, end: i === k - 1 ? end : 0, reachStart: i === 0 ? reach.outerStart : reach.start, reachEnd: i === k - 1 ? reach.outerEnd : reach.end, size: 0, middle: 0 }));
-  [...pieces].sort((a, b) => a.start + a.end - b.start - b.end).slice(0, cells % k).forEach((piece) => { piece.count += 1; });
+  const counts = Array.from({ length: k }, () => Math.floor(cells / k));
+  const padding = (i: number) => (i === 0 ? start : 0) + (i === k - 1 ? end : 0);
+  counts.map((_, i) => i).sort((a, b) => padding(a) - padding(b)).slice(0, cells % k).forEach((i) => { counts[i] += 1; });
+  return gridfinitySplitPieces(counts, start, end, reach);
+}
+
+/** The pieces of one axis cut into the given numbers of cells, in order from its start: as gridfinitySplitAxis. */
+function gridfinitySplitPieces(counts: number[], start: number, end: number, reach = NO_SPLIT_REACH) {
+  const k = counts.length;
+  const pieces = counts.map((count, i) => ({ count, start: i === 0 ? start : 0, end: i === k - 1 ? end : 0, reachStart: i === 0 ? reach.outerStart : reach.start, reachEnd: i === k - 1 ? reach.outerEnd : reach.end, size: 0, middle: 0 }));
+  const cells = counts.reduce((sum, count) => sum + count, 0);
   let at = -(cells * GRIDFINITY_GRID + start + end) / 2 + reach.offset;
   for (const piece of pieces) {
     // A piece's box takes in how far its GridFlock puzzle reaches past it (gridfinityGrowth), and its middle moves by half the
@@ -1715,9 +1724,10 @@ function gridfinitySplitAxis(cells: number, k: number, start: number, end: numbe
  * 0.01 mm past each edge, so a plate of the bed's size fits, and a round bed takes it as far as its rounded corners reach. The pieces all fit as they lie or
  * all turned a quarter; when two cuts give as many pieces, the one that needs fewer keys wins, with Corner pockets only
  * (Discussion #1859) at most two along each piece's side where keys alone join them, and on a tie the one that would
- * win without it.
+ * win without it. With `staggered` (Discussion #2242) the columns of that cut take turns with two cuts in depth whose seams never line
+ * up (below), and null when there is no such pair, no crossing to avoid, or Swallowtail with Corner pockets only.
  */
-export function gridfinityPlateSplit(shape: GridfinityShapeFields & GridfinityPlacement & Pick<WorkplaneShape, "kind" | "hole">, bed: { width: number; depth: number; round?: boolean } | null): GridfinityPlatePiece[] | null {
+export function gridfinityPlateSplit(shape: GridfinityShapeFields & GridfinityPlacement & Pick<WorkplaneShape, "kind" | "hole">, bed: { width: number; depth: number; round?: boolean } | null, staggered = false): GridfinityPlatePiece[] | null {
   if (!bed || shape.kind !== "gridfinity" || shape.hole || normalizeGridfinityType(shape.gridfinityType) !== "baseplate" || normalizeGridfinityOutline(shape.gridfinityOutline) || !gridfinityPlateFlat(shape)) return null;
   const count = gridfinityUnits(shape);
   const padding = gridfinityPadding(shape);
@@ -1751,14 +1761,56 @@ export function gridfinityPlateSplit(shape: GridfinityShapeFields & GridfinityPl
   }
   if (!best || best.plates === 1) return null;
   const { across, deep } = best;
-  return deep.pieces.flatMap((d, j) => across.pieces.map((a, i) => ({
-    count: { x: a.count, z: d.count },
-    padding: { back: d.start, front: d.end, left: a.start, right: a.end },
-    x: a.middle,
-    z: d.middle,
-    keys: (i < across.pieces.length - 1 ? d.count : 0) + (j > 0 ? a.count : 0),
-    seams: PUZZLE_SIDES.filter((side) => (side === "back" ? j > 0 : side === "front" ? j < deep.pieces.length - 1 : side === "left" ? i > 0 : i < across.pieces.length - 1)),
-  })));
+  let odd = deep;
+  if (staggered) {
+    // Staggered seams (Discussion #2242): every other column is cut in depth with none of its seams in line with those of
+    // the columns beside it, so no four pieces meet at a point. Columns rather than rows: at each T the halves of
+    // GridFlock's tab and socket on the two pieces whose seam ends there make a whole one only where the seam that goes on
+    // runs from back to front (gridfinityPuzzleParts). Not with Corner pockets only, some of whose pockets under a side's
+    // first and last cell would face none across a T.
+    if (across.pieces.length < 2 || deep.pieces.length < 2 || (shape.gridfinitySwallowtail === true && shape.gridfinitySwallowtailCorners === true)) return null;
+    const taken: number[] = [];
+    for (const d of deep.pieces.slice(0, -1)) taken.push((taken.at(-1) ?? 0) + d.count);
+    const free = Array.from({ length: count.z - 1 }, (_, n) => n + 1).filter((line) => !taken.includes(line));
+    // Each column against its own width, all pieces as they lie or all turned: on a round bed a narrower column fits deeper pieces.
+    const widest = (parity: number) => Math.max(...across.pieces.filter((_, i) => i % 2 === parity).map((a) => a.size));
+    const evenWide = widest(0);
+    const oddWide = widest(1);
+    // As few pieces as the other columns if that can be done, one more if not; then the seams furthest from theirs and
+    // from the plate's back and front, which counts a strip one cell deep at the edge as close as a seam one cell from
+    // theirs; no narrow strip (the largest smallest piece); and the seams nearest the back.
+    const away = [0, ...taken, count.z];
+    let other: { cut: (typeof deeps)[number]; distance: number; smallest: number } | null = null;
+    for (const k of [deep.pieces.length, deep.pieces.length + 1]) {
+      for (const seams of gridfinityChoose(free, k - 1)) {
+        const cut = gridfinitySplitPieces(seams.concat(count.z).map((line, n) => line - (seams[n - 1] ?? 0)), padding.back, padding.front, reachZ);
+        if (!(fits(evenWide, deep.largest) && fits(oddWide, cut.largest)) && !(fits(deep.largest, evenWide) && fits(cut.largest, oddWide))) continue;
+        const distance = Math.min(...seams.map((seam) => Math.min(...away.map((line) => Math.abs(seam - line)))));
+        const smallest = Math.min(...cut.pieces.map((d) => d.size));
+        if (!other || distance > other.distance || (distance === other.distance && smallest > other.smallest)) other = { cut, distance, smallest };
+      }
+      if (other) break;
+    }
+    if (!other) return null;
+    odd = other.cut;
+  }
+  // From the back, and from the left where two pieces' middles are as far back.
+  return across.pieces.flatMap((a, i) => {
+    const column = i % 2 === 0 ? deep : odd;
+    return column.pieces.map((d, j) => ({
+      count: { x: a.count, z: d.count },
+      padding: { back: d.start, front: d.end, left: a.start, right: a.end },
+      x: a.middle,
+      z: d.middle,
+      keys: (i < across.pieces.length - 1 ? d.count : 0) + (j > 0 ? a.count : 0),
+      seams: PUZZLE_SIDES.filter((side) => (side === "back" ? j > 0 : side === "front" ? j < column.pieces.length - 1 : side === "left" ? i > 0 : i < across.pieces.length - 1)),
+    }));
+  }).sort((p, q) => p.z - q.z || p.x - q.x);
+}
+
+/** Every way to pick k of the numbers, each list in order. */
+function gridfinityChoose(items: number[], k: number): number[][] {
+  return k === 0 ? [[]] : items.flatMap((item, n) => gridfinityChoose(items.slice(n + 1), k - 1).map((rest) => [item, ...rest]));
 }
 
 /**

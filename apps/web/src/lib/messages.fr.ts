@@ -4375,6 +4375,7 @@ export const MESSAGES_FR: Partial<Record<MessageKey, string>> = {
   "status.gridfinityKeysNone": "Ce socle n'a pas de cavité à l'arrière ni à droite, car ces côtés ont une bordure ; il n'apporte donc pas d'agrafes. Réglez la bordure de l'un d'eux sur 0, ou sur 21 mm avec Demi-cellules dans la bordure, pour lui donner des cavités.",
   "status.gridfinityKeysChanged": "Le projet a changé pendant la création des agrafes ; réessayez.",
   "inspector.gridfinitySplit": "Découper pour l'imprimante",
+  "inspector.gridfinitySplitStaggered": "Joints décalés",
   "gridfinity.splitHint": "Découpe le socle en suivant les bords des cellules en {count} socles qui tiennent sur le plateau de {printer}, chacun avec Swallowtail, et dispose leurs agrafes devant eux.",
   "status.gridfinitySplit": "Découpé en {count} socles qui tiennent sur le plateau de {printer}. Agrafes devant eux : {keys}. Enfoncez chacune par-dessous dans une cavité à cheval sur un joint jusqu'au déclic. Les socles restent là où était le socle d'origine, donc tout socle qui dépasse du plateau est signalé jusqu'à ce que vous l'y déplaciez, au besoin tourné d'un quart de tour.",
   "gridfinity.splitHintClips": "Découpe le socle en suivant les bords des cellules en {count} socles qui tiennent sur le plateau de {printer}, avec des encoches pour clips aussi sur les côtés découpés, et dispose devant eux les clips des jointures.",

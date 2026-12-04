@@ -4451,6 +4451,7 @@ export const MESSAGES_CS: Record<MessageKey, string> = {
   "status.gridfinityKeysNone": "Tato deska nemá vzadu ani vpravo kapsy, protože tam má pruh, takže k ní nepatří žádné spojky. Nastav pruh jedné z těchto stran na 0, nebo s volbou Poloviční buňky v pruhu na 21 mm, aby dostala kapsy.",
   "status.gridfinityKeysChanged": "Návrh se změnil, zatímco se vytvářely spojky. Zkus to znovu.",
   "inspector.gridfinitySplit": "Rozdělit pro tiskárnu",
+  "inspector.gridfinitySplitStaggered": "Střídané spáry",
   "gridfinity.splitHint": "Rozřízne desku podél hranic buněk na desky, které se vejdou na podložku tiskárny {printer} (počet: {count}), každou se Swallowtail, a před nimi rozloží jejich spojky.",
   "status.gridfinitySplit": "Rozděleno na desky, které se vejdou na podložku tiskárny {printer}: {count}, spojky před nimi: {keys}. Každou spojku zespodu zatlač do kapsy přes spáru, až zacvakne. Desky leží tam, kde byla původní deska, takže každá, která přesahuje podložku, je označená, dokud ji na podložku nepřesuneš, případně i otočenou o čtvrt otáčky.",
   "gridfinity.splitHintClips": "Rozřízne desku podél hranic buněk na desky, které se vejdou na podložku tiskárny {printer} (počet: {count}), s výřezy pro spony i na řezných stranách, a před nimi rozloží spony pro spoje.",

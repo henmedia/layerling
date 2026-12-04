@@ -4389,6 +4389,7 @@ export const MESSAGES_EN = {
   "status.gridfinityKeysNone": "This plate has no pockets at its back or right, as those sides are padded, so it brings no keys. Set the padding of one of them to 0, or to 21 mm with Half cells in the padding, to give it pockets.",
   "status.gridfinityKeysChanged": "The design changed while the keys were made. Try again.",
   "inspector.gridfinitySplit": "Split to fit the printer",
+  "inspector.gridfinitySplitStaggered": "Staggered seams",
   "gridfinity.splitHint": "Cuts the plate on its cell lines into {count} plates that fit the {printer}, each with Swallowtail, and lays out their keys in front of them.",
   "status.gridfinitySplit": "Split into {count} plates that fit the {printer}. Keys in front of them: {keys}. Press each into a pocket across a seam from below until it clicks. The plates lie where their cells were, so any that reach past the bed are flagged until moved, or turned a quarter, onto it.",
   "gridfinity.splitHintClips": "Cuts the plate on its cell lines into {count} plates that fit the {printer}, with clip notches on the cut sides too, and lays out the clips for the seams in front of them.",

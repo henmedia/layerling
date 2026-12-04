@@ -2717,6 +2717,7 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "status.gridfinityKeysNone": "Bu plakanın arkasında ve sağında cep yok, çünkü o kenarlarda şerit var; bu yüzden bağlantı parçası da yok. Cep eklemek için bu kenarlardan birinin şeridini 0 yap ya da Şeritte yarım hücreler açıkken 21 mm yap.",
   "status.gridfinityKeysChanged": "Bağlantı parçaları yapılırken tasarım değişti. Yeniden dene.",
   "inspector.gridfinitySplit": "Yazıcıya göre böl",
+  "inspector.gridfinitySplitStaggered": "Şaşırtmalı ek yerleri",
   "gridfinity.splitHint": "Plakayı hücre sınırları boyunca {printer} tablasına sığan {count} plakaya keser, her birine Swallowtail verir ve bağlantı parçalarını önlerine dizer.",
   "status.gridfinitySplit": "{printer} tablasına sığan {count} plakaya bölündü, önlerinde {keys} bağlantı parçası var. Her bağlantı parçasını alttan, bir birleşim yerinin üzerindeki cebe yerine oturana kadar bastır. Plakalar eski plakanın yerinde durur, bu yüzden tabladan taşan her plaka gerekirse 90° döndürülüp tablaya yerleştirilene kadar işaretlenir.",
   "gridfinity.splitHintClips": "Plakayı hücre sınırları boyunca {printer} tablasına sığan {count} plakaya keser, kesilen kenarlara da klips çentikleri açar ve ek yerlerinin klipslerini önlerine dizer.",

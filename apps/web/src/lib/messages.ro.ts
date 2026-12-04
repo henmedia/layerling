@@ -4370,6 +4370,7 @@ export const MESSAGES_RO: Partial<Record<MessageKey, string>> = {
   "status.gridfinityKeysNone": "Această placă nu are buzunare în spate sau în dreapta, deoarece acele părți au margine, deci nu vine cu chei. Setează marginea uneia dintre ele la 0 sau la 21 mm cu Jumătăți de celule în margine, ca să-i dai buzunare.",
   "status.gridfinityKeysChanged": "Proiectul s-a schimbat cât timp se făceau cheile. Încearcă din nou.",
   "inspector.gridfinitySplit": "Împarte pentru imprimantă",
+  "inspector.gridfinitySplitStaggered": "Îmbinări decalate",
   "gridfinity.splitHint": "Taie placa pe liniile celulelor în {count} plăci care încap pe {printer}, fiecare cu Swallowtail, și așază cheile lor în fața lor.",
   "status.gridfinitySplit": "Împărțită în {count} plăci care încap pe {printer}. Chei în fața lor: {keys}. Apasă fiecare într-un buzunar de la o îmbinare, de jos, până face clic. Plăcile stau unde erau celulele lor, deci cele care depășesc platforma sunt semnalate până când sunt mutate sau rotite cu un sfert pe ea.",
   "gridfinity.splitHintClips": "Taie placa pe liniile celulelor în {count} plăci care încap pe {printer}, cu crestături pentru cleme și pe părțile tăiate, și așază în fața lor clemele pentru îmbinări.",

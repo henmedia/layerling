@@ -4787,6 +4787,7 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "status.gridfinityKeysNone": "Denne plade har ingen lommer bagtil eller til højre, da de sider har en stribe, så den har ingen samlestykker. Sæt striben på en af dem til 0, eller til 21 mm med Halve celler i striben, for at give den lommer.",
   "status.gridfinityKeysChanged": "Designet ændrede sig, mens samlestykkerne blev lavet; prøv igen.",
   "inspector.gridfinitySplit": "Del til printeren",
+  "inspector.gridfinitySplitStaggered": "Forskudte samlinger",
   "gridfinity.splitHint": "Skærer pladen langs cellernes kanter i {count} plader, der passer på {printer}-byggepladen, hver med Svalehale, og lægger deres samlestykker frem foran dem.",
   "status.gridfinitySplit": "Delt i {count} plader, der passer på {printer}-byggepladen. Samlestykker foran dem: {keys}. Tryk hvert ind nedefra i en lomme over en samling, til det klikker. Pladerne ligger, hvor den store plade lå, så en plade, der når ud over byggepladen, markeres, indtil den flyttes, eller drejes en kvart omgang, ind på den.",
   "gridfinity.splitHintClips": "Skærer pladen langs cellernes kanter i {count} plader, der passer på {printer}-byggepladen, med clipsudskæringer også på de skårne sider, og lægger clipsene til samlingerne frem foran dem.",

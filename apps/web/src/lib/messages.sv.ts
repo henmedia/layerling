@@ -4460,6 +4460,7 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "status.gridfinityKeysNone": "Den här plattan har inga fickor baktill eller till höger eftersom de sidorna har utfyllnad, så den ger inga kilar. Sätt utfyllnaden på en av dem till 0, eller till 21 mm med Halva rutor i utfyllnaden, för att ge den fickor.",
   "status.gridfinityKeysChanged": "Designen ändrades medan kilarna skapades. Försök igen.",
   "inspector.gridfinitySplit": "Dela för skrivaren",
+  "inspector.gridfinitySplitStaggered": "Förskjutna skarvar",
   "gridfinity.splitHint": "Skär plattan längs rutornas kanter i {count} plattor som får plats på byggplattan för {printer}, var och en med Laxstjärt, och lägger ut deras kilar framför dem.",
   "status.gridfinitySplit": "Delad i {count} plattor som får plats på byggplattan för {printer}. Kilar framför dem: {keys}. Tryck in var och en underifrån i en ficka över en skarv tills den klickar fast. Plattorna ligger där den ursprungliga plattan låg, så en platta som sticker ut utanför byggplattan markeras tills den flyttas, eller vrids ett kvarts varv, in på den.",
   "gridfinity.splitHintClips": "Skär plattan längs rutornas kanter i {count} plattor som får plats på byggplattan för {printer}, med clipsurtag även på de skurna sidorna, och lägger ut clipsen för skarvarna framför dem.",

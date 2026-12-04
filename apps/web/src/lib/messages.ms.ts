@@ -4093,6 +4093,7 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "status.gridfinityKeysNone": "Plat ini tiada poket di bahagian belakang atau kanan kerana sisi tersebut mempunyai padding, jadi tiada kunci dihasilkan. Tetapkan padding salah satu sisi itu kepada 0, atau 21 mm dengan Sel separuh dalam padding, untuk menghasilkan poket.",
   "status.gridfinityKeysChanged": "Reka bentuk berubah semasa kunci dibuat. Cuba lagi.",
   "inspector.gridfinitySplit": "Pisahkan supaya muat pada pencetak",
+  "inspector.gridfinitySplitStaggered": "Sambungan berselang-seli",
   "gridfinity.splitHint": "Memotong plat pada garisan sel menjadi {count} plat yang muat pada {printer}, setiap satu dengan Swallowtail, dan menyusun kuncinya di hadapan.",
   "status.gridfinitySplit": "Dipecahkan kepada {count} plat yang muat pada {printer}. Kunci di hadapan: {keys}. Tekan setiap kunci dari bawah ke dalam poket merentasi sambungan sehingga berbunyi klik. Plat kekal pada kedudukan asal selnya, jadi mana-mana yang melepasi Platform akan ditandakan sehingga dialihkan atau diputar 90° supaya muat.",
   "gridfinity.splitHintClips": "Memotong plat pada garisan sel menjadi {count} plat yang muat pada {printer}, dengan takuk klip juga pada sisi potongan, dan menyusun klip untuk sambungan di hadapan plat.",
