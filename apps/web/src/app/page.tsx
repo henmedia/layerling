@@ -1692,13 +1692,16 @@ export default function Home() {
     markDesignOpening(window.localStorage, activeProjectId);
     void loadProjectShapes(activeProjectId)
       .then((record) => {
+        // A newer run of this effect (the list written back, the design switched) owns the opening mark and its timer;
+        // this one arms none, or it would clear the mark of a later opening (Antigravity, #2411).
+        if (canceled) return;
         // The card counts shapes, but the browser holds nothing for the design: its content was lost (the browser
         // cleared its storage, #2411). Opened empty, the first save would write the empty design over the card for
         // good. It stays on the start page instead, with a word on where the design can come back from; opening it a
         // second time starts it empty, so a card that cannot come back is not stuck.
         // Its opening mark goes at once, as for a design that could not be read: left for the usual 10 s, it would
         // greet the next opening with "did not open last time" and clear the mark of a design opened meanwhile.
-        if (!canceled && !record && activeProject.shapes > 0 && !projectShapesByIdRef.current[activeProjectId]
+        if (!record && activeProject.shapes > 0 && !projectShapesByIdRef.current[activeProjectId]
           && !contentMissingShownRef.current.has(activeProjectId)) {
           clearDesignOpening(window.localStorage, activeProjectId);
           contentMissingShownRef.current.add(activeProjectId);
@@ -1712,7 +1715,6 @@ export default function Home() {
           return;
         }
         window.setTimeout(() => clearDesignOpening(window.localStorage, activeProjectId), DESIGN_OPENED_AFTER_MS);
-        if (canceled) return;
         const loadedRevision = record?.revision ?? 0;
         const revision = Math.max(activeProject.revision ?? 0, loadedRevision, 1);
         const loadedEntry = projectShapeCacheEntry(Math.max(loadedRevision, 1), record?.shapes ?? [], record?.history, record?.historyIndex, record?.assets, record?.attachments);
