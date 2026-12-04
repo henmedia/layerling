@@ -6663,6 +6663,7 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "status.backupShareNow": "Salva backup",
   "notice.backupShapesRestored": "Forme personalizzate: {count} aggiunte, {skipped} già presenti.",
   "notice.backupFailed": "Backup non riuscito: {reason}",
+  "notice.autoBackupRunning": "Il backup automatico nella cartella è in corso. Riprova tra un momento.",
   "notice.backupInterrupted": "L'ultimo backup si è fermato al progetto {index} di {total}, «{name}», e la pagina è stata ricaricata. Probabilmente il browser ha esaurito la memoria: salva quel progetto da solo come file (Esporta, LYL) o semplifica le sue mesh più grandi, poi rifai il backup.",
   "notice.backupSkipped": "{count} non sono stati letti e mancano nel backup: {names}",
   "notice.backupEmptyDesigns": "{count} non hanno contenuto salvato in questo browser e sono nel backup come progetti vuoti: {names}",

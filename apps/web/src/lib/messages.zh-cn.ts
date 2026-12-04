@@ -6590,6 +6590,7 @@ export const MESSAGES_ZH_CN: Partial<Record<MessageKey, string>> = {
   "status.backupShareNow": "保存备份",
   "notice.backupShapesRestored": "自定义形状：已添加 {count} 个，{skipped} 个已存在。",
   "notice.backupFailed": "备份失败：{reason}",
+  "notice.autoBackupRunning": "正在自动备份到文件夹，请稍后再试。",
   "notice.backupInterrupted": "上次备份在第 {index} / {total} 个设计“{name}”处停止，页面已重新加载。很可能是浏览器内存不足：请把这个设计单独另存为文件（导出，LYL），或简化其中最大的网格，然后再备份一次。",
   "notice.backupSkipped": "{count} 个无法读取，未包含在备份中：{names}",
   "notice.backupEmptyDesigns": "{count} 个在此浏览器中没有保存的内容，在备份中为空设计：{names}",

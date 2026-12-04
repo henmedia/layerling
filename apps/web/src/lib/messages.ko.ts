@@ -6582,6 +6582,7 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "status.backupShareNow": "백업 저장",
   "notice.backupShapesRestored": "사용자 지정 도형: {count}개 추가됨, {skipped}개는 이미 있습니다.",
   "notice.backupFailed": "백업에 실패했습니다: {reason}",
+  "notice.autoBackupRunning": "폴더로 자동 백업이 진행 중입니다. 잠시 후 다시 시도하세요.",
   "notice.backupInterrupted": "이전 백업이 {total}개 중 {index}번째 디자인인 “{name}”에서 중단되어 페이지가 다시 로드되었습니다. 브라우저 메모리 부족이 원인일 가능성이 높습니다. 해당 디자인만 별도 파일로 저장(내보내기, LYL)하거나 가장 큰 메시를 단순화한 후 다시 백업하세요.",
   "notice.backupSkipped": "{count}개는 읽을 수 없어 백업에서 누락되었습니다: {names}",
   "notice.backupEmptyDesigns": "{count}개는 이 브라우저에 저장된 내용이 없어 빈 디자인으로 백업되었습니다: {names}",

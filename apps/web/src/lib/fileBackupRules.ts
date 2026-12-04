@@ -129,13 +129,26 @@ export function folderBackupName(name: string, date: Date, kind: FileBackupKind)
 
 const escapeRegExp = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
+/** The pattern of one design's copies of one kind in the backup folder, its time stamp caught. */
+function folderBackupPattern(name: string, kind: FileBackupKind) {
+  return new RegExp(`^${escapeRegExp(backupNameStem(name))} (\\d{4}-\\d{2}-\\d{2} \\d{2}-\\d{2}-\\d{2})${kind === "snapshot" ? " auto" : ""}\\.lyl$`);
+}
+
+/** Whether a file in the backup folder is one of this design's copies of this kind. */
+export function isFolderBackupOf(fileName: string, name: string, kind: FileBackupKind) {
+  return folderBackupPattern(name, kind).test(fileName);
+}
+
 /**
  * The copies of one design and kind in the backup folder that go, oldest first, so that `keep` stay. Only names
- * this very pattern made count: anything else in the folder is never touched.
+ * this very pattern made count: anything else in the folder is never touched. An empty file (`empty`, left by a
+ * write that failed or never finished) is no copy: it neither keeps a place nor is removed here, so it never pushes
+ * a good copy out (review of #2396).
  */
-export function folderBackupsToRemove(fileNames: readonly string[], name: string, kind: FileBackupKind, keep: number) {
-  const pattern = new RegExp(`^${escapeRegExp(backupNameStem(name))} (\\d{4}-\\d{2}-\\d{2} \\d{2}-\\d{2}-\\d{2})${kind === "snapshot" ? " auto" : ""}\\.lyl$`);
+export function folderBackupsToRemove(fileNames: readonly string[], name: string, kind: FileBackupKind, keep: number, empty: ReadonlySet<string> = new Set()) {
+  const pattern = folderBackupPattern(name, kind);
   const ours = fileNames
+    .filter((fileName) => !empty.has(fileName))
     .map((fileName) => ({ fileName, stamp: pattern.exec(fileName)?.[1] }))
     .filter((entry): entry is { fileName: string; stamp: string } => Boolean(entry.stamp))
     .sort((a, b) => b.stamp.localeCompare(a.stamp));
@@ -149,9 +162,18 @@ export function fullBackupFolderName(date: Date) {
 
 const FULL_BACKUP_NAME = /^layerling backup (\d{4}-\d{2}-\d{2} \d{2}-\d{2}-\d{2})\.zip$/;
 
-/** The full backups in the backup folder that go, oldest first, so that `keep` stay. Other files are never touched. */
-export function fullBackupsToRemove(fileNames: readonly string[], keep = FULL_BACKUP_KEEP) {
+/** Whether a file in the backup folder is one of the full backups this page makes. */
+export function isFullBackupFolderName(fileName: string) {
+  return FULL_BACKUP_NAME.test(fileName);
+}
+
+/**
+ * The full backups in the backup folder that go, oldest first, so that `keep` stay. Other files are never touched.
+ * An empty file (`empty`) is no backup: it neither keeps a place nor is removed here (review of #2396).
+ */
+export function fullBackupsToRemove(fileNames: readonly string[], keep = FULL_BACKUP_KEEP, empty: ReadonlySet<string> = new Set()) {
   const ours = fileNames
+    .filter((fileName) => !empty.has(fileName))
     .map((fileName) => ({ fileName, stamp: FULL_BACKUP_NAME.exec(fileName)?.[1] }))
     .filter((entry): entry is { fileName: string; stamp: string } => Boolean(entry.stamp))
     .sort((a, b) => b.stamp.localeCompare(a.stamp));

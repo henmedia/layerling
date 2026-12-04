@@ -6614,6 +6614,7 @@ export const MESSAGES_PL: Partial<Record<MessageKey, string>> = {
   "status.backupShareNow": "Zapisz kopię",
   "notice.backupShapesRestored": "Własne kształty: dodane {count}, już były {skipped}.",
   "notice.backupFailed": "Kopia zapasowa się nie powiodła: {reason}",
+  "notice.autoBackupRunning": "Trwa automatyczna kopia zapasowa do folderu. Spróbuj ponownie za chwilę.",
   "notice.backupInterrupted": "Ostatnia kopia zapasowa zatrzymała się na projekcie {index} z {total}, „{name}”, a strona została przeładowana. Najpewniej przeglądarce zabrakło pamięci: zapisz ten projekt osobno jako plik (Eksport, LYL) lub uprość jego największe siatki i zrób kopię ponownie.",
   "notice.backupSkipped": "{count} nie udało się odczytać i brakuje ich w kopii: {names}",
   "notice.backupEmptyDesigns": "{count} nie ma zapisanej zawartości w tej przeglądarce i są w kopii jako puste projekty: {names}",

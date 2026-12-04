@@ -6688,6 +6688,7 @@ export const MESSAGES_ES: Partial<Record<MessageKey, string>> = {
   "status.backupShareNow": "Guardar copia",
   "notice.backupShapesRestored": "Formas personalizadas: {count} añadidas, {skipped} ya estaban.",
   "notice.backupFailed": "La copia de seguridad ha fallado: {reason}",
+  "notice.autoBackupRunning": "La copia de seguridad automática en la carpeta está en curso. Vuelve a intentarlo en un momento.",
   "notice.backupInterrupted": "La última copia de seguridad se detuvo en el diseño {index} de {total}, «{name}», y la página se recargó. Lo más probable es que el navegador se quedara sin memoria con él: guarda ese diseño por separado como archivo (Exportar, LYL) o simplifica sus mallas más grandes y vuelve a hacer la copia.",
   "notice.backupSkipped": "{count} no se pudieron leer y faltan en la copia: {names}",
   "notice.backupEmptyDesigns": "{count} no tienen contenido guardado en este navegador y están en la copia como diseños vacíos: {names}",

@@ -6582,6 +6582,7 @@ export const MESSAGES_RO: Partial<Record<MessageKey, string>> = {
   "status.backupShareNow": "Salvează copia",
   "notice.backupShapesRestored": "Forme proprii: {count} adăugate, {skipped} deja existente.",
   "notice.backupFailed": "Copia de rezervă a eșuat: {reason}",
+  "notice.autoBackupRunning": "Copia de rezervă automată în dosar rulează acum. Încearcă din nou peste câteva momente.",
   "notice.backupInterrupted": "Ultima copie de rezervă s-a oprit la proiectul {index} din {total}, \"{name}\", iar pagina a fost reîncărcată. Cel mai probabil browserului i s-a terminat memoria la el: salvează acel proiect separat ca fișier (Exportă, LYL) sau simplifică cele mai mari plase ale lui, apoi fă din nou copia de rezervă.",
   "notice.backupSkipped": "{count} nu au putut fi citite și lipsesc din copia de rezervă: {names}",
   "notice.backupEmptyDesigns": "{count} nu au conținut stocat în acest browser și sunt în copia de rezervă ca proiecte goale: {names}",

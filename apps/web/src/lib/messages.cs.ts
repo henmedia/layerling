@@ -6578,6 +6578,7 @@ export const MESSAGES_CS: Record<MessageKey, string> = {
   "status.backupShareNow": "Uložit zálohu",
   "notice.backupShapesRestored": "Vlastní tvary: přidáno {count}, již existovalo {skipped}.",
   "notice.backupFailed": "Záloha se nezdařila: {reason}",
+  "notice.autoBackupRunning": "Právě běží automatická záloha do složky. Zkus to znovu za chvíli.",
   "notice.backupInterrupted": "Poslední záloha se zastavila u návrhu {index} z {total}, „{name}“, a stránka se znovu načetla. Nejspíš u něj prohlížeči došla paměť: ulož tento návrh samostatně jako soubor (Export, LYL) nebo zjednoduš jeho největší sítě a pak zálohuj znovu.",
   "notice.backupSkipped": "{count} se nepodařilo přečíst a v záloze chybí: {names}",
   "notice.backupEmptyDesigns": "{count} nemá v tomto prohlížeči uložený obsah a v záloze jsou jako prázdné projekty: {names}",

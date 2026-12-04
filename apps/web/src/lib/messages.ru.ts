@@ -6348,6 +6348,7 @@ export const MESSAGES_RU: Partial<Record<MessageKey, string>> = {
   "status.backupShareNow": "Сохранить копию",
   "notice.backupShapesRestored": "Собственные фигуры: добавлено {count}, уже были: {skipped}.",
   "notice.backupFailed": "Не удалось создать резервную копию: {reason}",
+  "notice.autoBackupRunning": "Сейчас идёт автоматическое резервное копирование в папку. Попробуйте ещё раз чуть позже.",
   "notice.backupInterrupted": "Последнее резервное копирование остановилось на проекте {index} из {total}, «{name}», и страница перезагрузилась. Скорее всего, браузеру не хватило памяти: сохрани этот проект отдельно как файл (Экспорт, LYL) или упрости его самые большие сетки, а затем сделай копию снова.",
   "notice.backupSkipped": "{count} не удалось прочитать, их нет в копии: {names}",
   "notice.backupEmptyDesigns": "Для {count} в этом браузере нет сохранённого содержимого, в копии они пустые: {names}",

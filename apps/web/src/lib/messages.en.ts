@@ -6611,6 +6611,7 @@ export const MESSAGES_EN = {
   "status.backupShareNow": "Save backup",
   "notice.backupShapesRestored": "Custom shapes: {count} added, {skipped} already there.",
   "notice.backupFailed": "Backup failed: {reason}",
+  "notice.autoBackupRunning": "The automatic backup into the folder is running. Try again in a moment.",
   "notice.backupInterrupted": "The last backup stopped at design {index} of {total}, \"{name}\", and the page was reloaded. Most likely the browser ran out of memory on it: save that design on its own as a file (Export, LYL) or simplify its largest meshes, then back up again.",
   "notice.backupSkipped": "{count} could not be read and are missing from the backup: {names}",
   "notice.backupEmptyDesigns": "{count} have no content stored in this browser and are in the backup as empty designs: {names}",

@@ -6233,6 +6233,7 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "status.backupShareNow": "バックアップを保存",
   "notice.backupShapesRestored": "カスタムシェイプ：{count}個を追加、{skipped}個はすでにありました。",
   "notice.backupFailed": "バックアップに失敗しました：{reason}",
+  "notice.autoBackupRunning": "フォルダーへの自動バックアップを実行中です。少し待ってからもう一度お試しください。",
   "notice.backupInterrupted": "前回のバックアップは {total} 件中 {index} 件目のデザイン「{name}」で止まり、ページが再読みこみされました。おそらくブラウザーのメモリーが不足しました。このデザインだけをファイルとして保存する（エクスポート、LYL）か、最大のメッシュを簡略化してから、もう一度バックアップしてください。",
   "notice.backupSkipped": "{count} 件を読みこめず、バックアップに含まれていません: {names}",
   "notice.backupEmptyDesigns": "{count}個は、このブラウザーに中身が保存されていないので、空のデザインとしてバックアップに入っています: {names}",

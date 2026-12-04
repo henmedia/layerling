@@ -6611,6 +6611,7 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "status.backupShareNow": "Back-up bewaren",
   "notice.backupShapesRestored": "Eigen vormen: {count} toegevoegd, {skipped} waren er al.",
   "notice.backupFailed": "Back-up mislukt: {reason}",
+  "notice.autoBackupRunning": "De automatische back-up naar de map loopt nu. Probeer het zo meteen opnieuw.",
   "notice.backupInterrupted": "De laatste back-up stopte bij ontwerp {index} van {total}, ‘{name}’, en de pagina werd opnieuw geladen. Waarschijnlijk had de browser er geen geheugen meer voor: sla dat ontwerp apart op als bestand (Exporteren, LYL) of vereenvoudig de grootste meshes, en maak dan opnieuw een back-up.",
   "notice.backupSkipped": "{count} konden niet worden gelezen en ontbreken in de back-up: {names}",
   "notice.backupEmptyDesigns": "Van {count} is in deze browser geen inhoud opgeslagen; ze staan als lege ontwerpen in de back-up: {names}",
