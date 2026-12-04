@@ -920,6 +920,7 @@ export const MESSAGES_SL: Partial<Record<MessageKey, string>> = {
   "lid.hingeHint": "Členki se izmenjujejo na telesu in pokrovu, skozi vse gre luknja za zatič. 1,75 mm ustreza kosu filamenta, natisnjen zatič drži od približno 3 mm. Členki {diameter} mm.",
   "lid.latches": "Zaponke",
   "lid.latchBack": "Zaponke tudi zadaj",
+  "lid.latchSides": "Zaponke na vsaki strani",
   "lid.leaveOpenings": "Prehodne odprtine pusti odprte",
   "lid.leaveOpeningsHint": "Odprtina, ki gre skozi celo telo, na primer cev sredi okrogle škatle, ostane odprta tudi v pokrovu. Preostalo pokrov zapre.",
   "lid.centreOnPlate": "Premakni škatlo in pokrov na sredino plošče",

@@ -1079,6 +1079,7 @@ export const MESSAGES_FR: Partial<Record<MessageKey, string>> = {
   "lid.hingeHint": "Les nœuds alternent entre le corps et le couvercle, avec un trou pour l'axe à travers tous. 1,75 mm reçoit un bout de filament, un axe imprimé tient à partir d'environ 3 mm. Nœuds de {diameter} mm.",
   "lid.latches": "Fermetures",
   "lid.latchBack": "Fermetures aussi à l'arrière",
+  "lid.latchSides": "Fermetures sur chaque côté",
   "lid.leaveOpenings": "Laisser libres les ouvertures traversantes",
   "lid.leaveOpeningsHint": "Une ouverture qui traverse tout le corps, comme un tube au milieu d'une boîte ronde, reste ouverte dans le couvercle aussi. Le couvercle ferme le reste.",
   "lid.centreOnPlate": "Placer la boîte et le couvercle au milieu du plateau",

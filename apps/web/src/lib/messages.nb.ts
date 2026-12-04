@@ -1077,6 +1077,7 @@ export const MESSAGES_NB: Partial<Record<MessageKey, string>> = {
   "lid.hingeHint": "Hengselleddene veksler mellom legemet og lokket, med hull for pinnen gjennom alle sammen. 1,75 mm passer til en bit filament, mens en utskrevet pinne holder fra rundt 3 mm. Hengselledd {diameter} mm.",
   "lid.latches": "Låser",
   "lid.latchBack": "Låser på baksiden også",
+  "lid.latchSides": "Låser på hver side",
   "lid.leaveOpenings": "La gjennomgående åpninger være åpne",
   "lid.leaveOpeningsHint": "En åpning som går rett gjennom legemet, som et rør i midten av en rund boks, forblir åpen i lokket også. Lokket lukker resten.",
   "lid.centreOnPlate": "Flytt boks og lokk til midten av platen",

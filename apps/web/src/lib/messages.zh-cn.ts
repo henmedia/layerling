@@ -1045,6 +1045,7 @@ export const MESSAGES_ZH_CN: Partial<Record<MessageKey, string>> = {
   "lid.hingeHint": "铰节在主体和盖子上交替排列，所有铰节都有一个销钉孔。1.75 mm 可穿一段耗材，打印的销钉约 3 mm 起才结实。铰节 {diameter} mm。",
   "lid.latches": "锁扣",
   "lid.latchBack": "背面也加锁扣",
+  "lid.latchSides": "左右两侧锁扣（每侧）",
   "lid.leaveOpenings": "保留贯通的开口",
   "lid.leaveOpeningsHint": "贯穿整个物体的开口（例如圆盒中间的一根管子）在盖子上也保持敞开。其余部分由盖子盖住。",
   "lid.centreOnPlate": "把盒子和盖子移到打印板中央",

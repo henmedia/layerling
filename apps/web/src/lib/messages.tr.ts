@@ -1077,6 +1077,7 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "lid.hingeHint": "Boğumlar gövde ve kapak arasında sırayla dizilir ve hepsinin içinden pim deliği geçer. 1.75 mm bir parça filamente uygundur; yazdırılan pim ise yaklaşık 3 mm'den itibaren dayanıklı olur. Boğum çapı {diameter} mm.",
   "lid.latches": "Mandallar",
   "lid.latchBack": "Arkada da mandallar",
+  "lid.latchSides": "Her yanda mandal",
   "lid.leaveOpenings": "Boydan boya açıklıkları açık bırak",
   "lid.leaveOpeningsHint": "Gövdeyi boydan boya geçen bir açıklık, örneğin yuvarlak bir kutunun ortasındaki boru, kapakta da açık kalır. Kapak geri kalanı kapatır.",
   "lid.centreOnPlate": "Kutuyu ve kapağı tablanın ortasına taşı",

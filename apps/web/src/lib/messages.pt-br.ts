@@ -1083,6 +1083,7 @@ export const MESSAGES_PT_BR: Partial<Record<MessageKey, string>> = {
   "lid.hingeHint": "Os nós se alternam no corpo e na tampa, com um furo para o pino atravessando todos eles. 1,75 mm aceita um pedaço de filamento; um pino impresso aguenta a partir de uns 3 mm. Nós {diameter} mm.",
   "lid.latches": "Travas",
   "lid.latchBack": "Travas atrás também",
+  "lid.latchSides": "Travas em cada lateral",
   "lid.leaveOpenings": "Deixar livres as aberturas passantes",
   "lid.leaveOpeningsHint": "Uma abertura que atravessa todo o corpo, como um tubo no meio de uma caixa redonda, fica aberta também na tampa. A tampa fecha o resto.",
   "lid.centreOnPlate": "Levar caixa e tampa para o meio da mesa",

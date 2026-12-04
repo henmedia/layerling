@@ -1168,6 +1168,7 @@ export const MESSAGES_ES: Partial<Record<MessageKey, string>> = {
   "lid.hingeHint": "Los nudillos se alternan entre el cuerpo y la tapa, con un agujero para el pasador a través de todos. 1,75 mm admite un trozo de filamento; un pasador impreso aguanta desde unos 3 mm. Nudillos de {diameter} mm.",
   "lid.latches": "Cierres",
   "lid.latchBack": "Cierres también detrás",
+  "lid.latchSides": "Cierres en cada lateral",
   "lid.leaveOpenings": "Dejar libres las aberturas pasantes",
   "lid.leaveOpeningsHint": "Una abertura que atraviesa todo el cuerpo, como un tubo en el centro de una caja redonda, queda abierta también en la tapa. La tapa cierra el resto.",
   "lid.centreOnPlate": "Llevar la caja y la tapa al centro de la placa",

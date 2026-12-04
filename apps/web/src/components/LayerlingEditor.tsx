@@ -19258,6 +19258,7 @@ export function LayerlingEditor({
           topEdgeSize: params.topEdgeSize,
           latches: params.latches,
           latchBack: params.latchBack,
+          latchSides: params.latchSides,
           latchWidth: params.latchWidth,
           latchGrip: params.latchGrip,
           latchInPlace: params.latchInPlace,

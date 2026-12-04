@@ -1284,6 +1284,7 @@ export const MESSAGES_CS: Record<MessageKey, string> = {
   "lid.hingeHint": "Kloubky se střídají na těle a víku, všemi prochází otvor pro čep. 1,75 mm se hodí pro kousek filamentu, tištěný čep drží zhruba od 3 mm. Kloubky {diameter} mm.",
   "lid.latches": "Zámky",
   "lid.latchBack": "Zámky i vzadu",
+  "lid.latchSides": "Zámky na každém boku",
   "lid.leaveOpenings": "Průchozí otvory nechat volné",
   "lid.leaveOpeningsHint": "Otvor, který prochází celým tělesem, třeba trubka uprostřed kulaté krabičky, zůstane volný i ve víku. Zbytek víko zavře.",
   "lid.centreOnPlate": "Posunout krabičku a víko doprostřed podložky",
