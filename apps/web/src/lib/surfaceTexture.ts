@@ -791,8 +791,22 @@ const RUN_OUT_STEPS = 4;
 const CORNER_STEPS = 4;
 /** Where a weave's stakes are cut across (see weaveCuts): shares of the stake's half width from its middle. */
 const WEAVE_STAKE_PLACES = [0.4, 0.7, 0.87, 0.95, 0.99];
-/** Where its weavers' bands are cut along: shares of the band's half height from its middle (its joints too). */
-const WEAVE_BAND_PLACES = [0.4, 0.7, 0.9];
+/**
+ * Where its weavers' bands are cut along: shares of the band's half height from its middle (its joints too). The two
+ * closest to the joint hold the step there to a narrow band of even width: from 0.9 on, the points of the grid left
+ * between the last cut and the joint (on a box's long walls the grid runs aslant) each sloped down to it on their own,
+ * in teeth (Discussion #2281).
+ */
+const WEAVE_BAND_PLACES = [0.4, 0.7, 0.9, 0.97, 0.99];
+/** How many of those a weave is cut at when all of them would go beyond the triangle budget (see weaveCuts). */
+const WEAVE_BAND_FIRST = 3;
+/**
+ * About how many times its grid's triangles a weave round the axis has once cut at its stakes and the bands' first
+ * places (see weaveCuts). A grid that would go beyond the budget so is made coarser first: with half the budget, as
+ * honeycomb takes, the cuts of a large box went beyond it, were all left out, and its stakes, joints and rim came out
+ * in teeth over the grid (Discussion #2281).
+ */
+const WEAVE_CUT_GROWTH = 2.7;
 /** How far past the fade the distance to a smooth edge is known: the longest triangle on a straight face reaching into it. */
 const FADE_BEYOND = 10;
 /**
@@ -1399,8 +1413,21 @@ function rope(u: number, v: number, cellU: number, s: SurfaceTextureSettings) {
  */
 function weave(u: number, v: number, S: number, s: SurfaceTextureSettings) {
   const rowH = (2 / 3) * S;
+  // On a joint between two rows (where weaveCuts puts a line of points) the lower of the two rows' edges, whichever row
+  // the point's rounding puts it in: a point there took one row's edge or the other's by a rounding grain, and the joint
+  // came out as a sawtooth along the long walls of a box (Discussion #2281).
+  const k = Math.round(v / rowH);
+  if (Math.abs(v - k * rowH) <= WEAVE_JOINT * S) return Math.min(weaveRow(u, k - 1, 0.5 * rowH, S, s), weaveRow(u, k, -0.5 * rowH, S, s));
   const j = Math.floor(v / rowH);
-  const y = v - (j + 0.5) * rowH;
+  return weaveRow(u, j, v - (j + 0.5) * rowH, S, s);
+}
+
+/** A point this close to a weave's joint (a share of the spacing) lies on it (see weave). */
+const WEAVE_JOINT = 1e-5;
+
+/** A weave's value in row `j`, `y` from the row's middle (see weave). */
+function weaveRow(u: number, j: number, y: number, S: number, s: SurfaceTextureSettings) {
+  const rowH = (2 / 3) * S;
   const over = 0.5 + 0.5 * Math.cos((Math.PI * u) / S + Math.PI * j);
   const band = 0.45 + 0.55 * surfaceFalloff(Math.abs((2 * y) / rowH), s.profile);
   const weaver = (0.25 + 0.75 * over) * band;
@@ -3672,11 +3699,16 @@ function onceJumpsAlong(U: Float64Array, V: Float64Array, a: number, b: number, 
  * Grooves and knurling cut in round a body (a cylinder, along an angular body's outline) end at a border with a short
  * wall too (see BORDER_WALL), as on the straight faces of a body all round: faded out over the fade, a V groove's end
  * was a ramp of two twisted halves, and came out as a crooked arrow. So does an image cut in: its dark places ran out
- * at the rim over the grid's triangles, in notches with teeth along their top.
+ * at the rim over the grid's triangles, in notches with teeth along their top. Honeycomb, cells and a weave pressed in
+ * likewise (see WALLED_ROUND): their row of cells cut by a box's top rim faded out over the grid's triangles, in broken
+ * pieces along the rim and round its rounded corners (Discussion #2281).
  */
 function endsInWall(s: SurfaceTextureSettings) {
-  return !standsOut(s) && s.projection === "cylinder" && (striped(s) || s.pattern === "image");
+  return !standsOut(s) && s.projection === "cylinder" && (striped(s) || s.pattern === "image" || WALLED_ROUND.includes(s.pattern));
 }
+
+/** Patterns cut along their joints round a body that end at a border with a wall when pressed in (see endsInWall). */
+const WALLED_ROUND: readonly SurfaceTexturePattern[] = ["honeycomb", "cells", "weave"];
 
 /** Grooves and knurling around a cylinder or flat are cut into strips along the grooves (see sliceStripes). */
 function stripesAreCut(s: SurfaceTextureSettings) {
@@ -6839,12 +6871,21 @@ export function createSurfaceTextureSession(positions: ArrayLike<number>) {
       return d - turn * Math.round(d / turn);
     };
     const across = WEAVE_STAKE_PLACES.flatMap((t) => [t * r, S - t * r]);
-    let out = soundOr(mesh, sliceByField(mesh, U, du, S, across, sides(mesh)));
-    v = out.vertices;
+    const stakes = soundOr(mesh, sliceByField(mesh, U, du, S, across, sides(mesh)));
+    v = stakes.vertices;
     const V = Float64Array.from({ length: v.length / 3 }, (_, i) => v[i * 3 + ax]);
-    const along = [0, ...WEAVE_BAND_PLACES.flatMap((t) => [rowH * (0.5 - 0.5 * t), rowH * (0.5 + 0.5 * t)])];
-    out = soundOr(out, sliceByField(out, V, (i, j) => V[j] - V[i], rowH, along, sides(out)));
-    return out.indices.length / 3 > maxTriangles ? mesh : out;
+    const rows = (places: readonly number[]) => {
+      const along = [0, ...places.flatMap((t) => [rowH * (0.5 - 0.5 * t), rowH * (0.5 + 0.5 * t)])];
+      return soundOr(stakes, sliceByField(stakes, V, (i, j) => V[j] - V[i], rowH, along, sides(stakes)));
+    };
+    // Every place within the budget; else the bands' first places alone, as they were cut before; else the stakes alone
+    // (over the budget all cuts were left out before, and the stakes and joints came out in teeth over the grid).
+    const fits = (m: SurfaceMesh) => m.indices.length / 3 <= maxTriangles;
+    const full = rows(WEAVE_BAND_PLACES);
+    if (fits(full)) return full;
+    const fewer = rows(WEAVE_BAND_PLACES.slice(0, WEAVE_BAND_FIRST));
+    if (fits(fewer)) return fewer;
+    return fits(stakes) ? stakes : mesh;
   }
 
   /**
@@ -7506,6 +7547,13 @@ export function createSurfaceTextureSession(positions: ArrayLike<number>) {
       // Halving takes up to four times the triangles in one pass: when the budget stopped it half way, the grid would be
       // uneven and the pattern neither cut nor refined. Rather a little coarser all over.
       for (let tries = 0; mesh.limited && tries < 8; tries += 1) {
+        edge *= 1.25;
+        raised = true;
+        mesh = even(edge);
+      }
+      // A weave round the axis: coarser still where its cuts would not fit in (see WEAVE_CUT_GROWTH).
+      const weaveCut = s.pattern === "weave" && s.projection === "cylinder";
+      for (let tries = 0; weaveCut && !mesh.limited && (mesh.indices.length / 3) * WEAVE_CUT_GROWTH > maxTriangles && tries < 8; tries += 1) {
         edge *= 1.25;
         raised = true;
         mesh = even(edge);
