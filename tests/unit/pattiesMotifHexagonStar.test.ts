@@ -76,6 +76,27 @@ describe("Patties: the hexagon and the star as ready motifs (Discussion #2055)",
     }
   });
 
+  it("stand exactly a bar from their neighbours at the closest point, as the diamonds do (#2415)", () => {
+    // A ready figure used to be fitted into a circle, so a hexagon at the thinnest bar left a gap of about 1.7 mm
+    // along its flat sides. Now the closest distance between two figures is the bar, whatever the figure.
+    for (const motif of ["hexagon", "star"] as const) {
+      for (const gap of [0.4, 1.6]) {
+        const { figures } = plan(motif, { layout: "straight", gap });
+        let closest = Infinity;
+        for (let i = 0; i < figures.length; i += 1) {
+          for (let j = i + 1; j < figures.length; j += 1) closest = Math.min(closest, loopDistance(figures[i], figures[j]));
+        }
+        expect(closest, `${motif} ${gap}`).toBeGreaterThan(gap - 1e-6);
+        expect(closest, `${motif} ${gap}`).toBeLessThan(gap + 1e-3);
+      }
+    }
+    // Neighbours in a row of hexagons touch along flat sides: every pair of neighbours is a bar apart, not only the
+    // closest pair on the plate.
+    const { figures } = plan("hexagon", { layout: "straight", gap: 0.4 });
+    const near = figures.flatMap((a, i) => figures.slice(i + 1).map((b) => loopDistance(a, b))).filter((d) => d < 2);
+    for (const d of near) expect(d).toBeCloseTo(0.4, 3);
+  });
+
   it("stay figures of their own kind on a round plate, as raised and as sunk", () => {
     for (const mode of ["raised", "sunk"] as const) {
       const stars = plan("star", { outline: "round", mode });

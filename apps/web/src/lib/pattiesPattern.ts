@@ -1634,17 +1634,35 @@ function pegboardFigures(context: Context): PattiesLoop[] {
  */
 function motifFigures(context: Context): PattiesLoop[] {
   const { settings, region } = context;
-  const full = (context.pitch - settings.gap) / 2;
   const outlines = pattiesMotifOutlines(settings.motif, settings.motifLoops).map((loop) => turned(loop, (settings.turn * Math.PI) / 180));
   const others = settings.alternate === "mirror"
     ? outlines.map((loop) => loop.map((p) => ({ x: -p.x, y: p.y })).reverse())
     : settings.alternate === "turn"
       ? outlines.map((loop) => turned(loop, Math.PI))
       : outlines;
+  // Each figure is as large as lets it come no closer than a bar to the figures round it, whatever its outline.
+  const fits = new Map<string, number>();
+  const fitted = (odd: boolean, bar: number) => {
+    const key = `${odd ? 1 : 0}:${bar.toFixed(5)}`;
+    let radius = fits.get(key);
+    if (radius === undefined) {
+      // Round a ring the figures are bent and grow outwards: they stay in their circle there.
+      radius = region.period ? (context.pitch - bar) / 2 : motifFitRadius(odd ? others : outlines, odd ? outlines : others, context.pitch, bar);
+      fits.set(key, radius);
+    }
+    return radius;
+  };
+  // The rows keep room for the tallest figure, which may stand taller than the circle it used to be drawn in.
+  const reach = (parts: PattiesLoop[]) => Math.max(0, ...parts.flat().map((p) => Math.abs(p.y)));
+  const tall = Math.max(
+    context.pitch - settings.gap,
+    2 * fitted(false, settings.gap) * reach(outlines),
+    2 * fitted(true, settings.gap) * reach(others),
+  );
   const figures: PattiesLoop[] = [];
-  for (const centre of staggeredCentres(context, Math.max(full * 2, 0), (context.pitch * Math.sqrt(3)) / 2)) {
+  for (const centre of staggeredCentres(context, Math.max(tall, 0), (context.pitch * Math.sqrt(3)) / 2)) {
     const k = context.shrink(centre.v - context.pitch / 2, centre.v + context.pitch / 2);
-    const r = ((context.pitch - settings.gap * k) / 2) * bulgeScale(settings, region, centre.u, centre.v);
+    const r = fitted(centre.odd, settings.gap * k) * bulgeScale(settings, region, centre.u, centre.v);
     if (r < MIN_FIGURE * k) continue;
     const parts = (centre.odd ? others : outlines).map((outline) => placed(outline, centre.u, centre.v, r));
     // A figure of several parts is kept whole or not at all: two toes of a paw without the paw are no figure.
@@ -1655,6 +1673,62 @@ function motifFigures(context: Context): PattiesLoop[] {
     for (const part of parts) MOTIF_PARTS.set(part, parts);
   }
   return figures;
+}
+
+function edgesCross(a: PattiesPoint, b: PattiesPoint, c: PattiesPoint, d: PattiesPoint) {
+  const side = (p: PattiesPoint, q: PattiesPoint, r: PattiesPoint) => (q.x - p.x) * (r.y - p.y) - (q.y - p.y) * (r.x - p.x);
+  return side(a, b, c) * side(a, b, d) < 0 && side(c, d, a) * side(c, d, b) < 0;
+}
+
+/** The smallest distance between two sets of loops that do not cross. */
+function loopsDistance(first: readonly (readonly PattiesPoint[])[], second: readonly (readonly PattiesPoint[])[]) {
+  let best = Infinity;
+  for (const one of first) {
+    for (const two of second) {
+      for (let i = 0; i < one.length; i += 1) {
+        const a = one[i], b = one[(i + 1) % one.length];
+        for (let j = 0; j < two.length; j += 1) {
+          const c = two[j], d = two[(j + 1) % two.length];
+          // Two edges that cross are no distance apart, whatever their ends say.
+          best = edgesCross(a, b, c, d) ? 0 : Math.min(best, pointToEdge(a, c, d), pointToEdge(b, c, d), pointToEdge(c, a, b), pointToEdge(d, a, b));
+          if (best === 0) return 0;
+        }
+      }
+    }
+  }
+  return best;
+}
+
+/**
+ * The scale at which a figure of a honeycomb lattice stands exactly `bar` from its six neighbours at its closest
+ * point: the two in its row are `own`, the four in the rows above and below are `other`. A circle of that radius
+ * would leave the same bar; a hexagon or a heart is larger than the circle and its sides are a bar apart too.
+ */
+function motifFitRadius(own: readonly PattiesLoop[], other: readonly PattiesLoop[], pitch: number, bar: number) {
+  const step = (pitch * Math.sqrt(3)) / 2;
+  const neighbours: { dx: number; dy: number; loops: readonly PattiesLoop[] }[] = [
+    { dx: pitch, dy: 0, loops: own },
+    { dx: -pitch, dy: 0, loops: own },
+    ...[1, -1].flatMap((sign) => [{ dx: pitch / 2, dy: sign * step, loops: other }, { dx: -pitch / 2, dy: sign * step, loops: other }]),
+  ];
+  const clear = (radius: number) => {
+    const here = own.map((loop) => loop.map((p) => ({ x: p.x * radius, y: p.y * radius })));
+    return neighbours.every(({ dx, dy, loops }) => {
+      const there = loops.map((loop) => loop.map((p) => ({ x: dx + p.x * radius, y: dy + p.y * radius })));
+      return loopsDistance(here, there) >= bar - 1e-9;
+    });
+  };
+  const circle = (pitch - bar) / 2;
+  // A figure inside the unit circle is at least as far from its neighbours as that circle's radius makes it.
+  let low = circle, high = circle * 2;
+  if (!clear(low)) return circle;
+  if (clear(high)) return high;
+  for (let i = 0; i < 24; i += 1) {
+    const middle = (low + high) / 2;
+    if (clear(middle)) low = middle;
+    else high = middle;
+  }
+  return low;
 }
 
 /** The parts of a motif that stands in one place, for each of them: the plate's edge keeps them all or none. */
