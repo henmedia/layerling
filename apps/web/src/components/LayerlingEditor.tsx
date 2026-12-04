@@ -7809,6 +7809,29 @@ export function LayerlingEditor({
     commitShapes([...shapesRef.current, duplicate], [duplicate.id], t("status.duplicatedOne"));
   }, [commitShapes]);
 
+  /**
+   * A rotate handle dragged with Alt (#2403): the shapes go back to how they started, in the same step the copies
+   * are made from them with the turn the drag ended on, as Tinkercad does. The copies are selected.
+   */
+  const duplicateShapesRotated = useCallback((starts: WorkplaneShape[], rotated: Record<string, Partial<WorkplaneShape>>) => {
+    const startById = new Map(starts.map((shape) => [shape.id, shape]));
+    const current = shapesRef.current.map((shape) => startById.get(shape.id) ?? shape);
+    const takenNames = shapeNamesIn(current);
+    const duplicates = starts.flatMap((start) => {
+      const patch = rotated[start.id];
+      if (!patch) return [];
+      const copy = withCopyName(cloneWorkplaneShapeTreeWithFreshIds(start, "copy"), takenNames, copyNamePatterns());
+      return [shapeWithInspectorPatch(copy, patch, true)];
+    });
+    if (duplicates.length === 0) return;
+    smartDuplicateRef.current = null;
+    commitShapes(
+      [...current, ...duplicates],
+      duplicates.map((shape) => shape.id),
+      duplicates.length === 1 ? t("status.duplicatedOne") : t("status.duplicatedMany", { count: duplicates.length }),
+    );
+  }, [commitShapes]);
+
   /** Alt-drag: copies of the dragged shapes at the place they were dropped, selected like the drag was. */
   const duplicateShapesMoved = useCallback((
     ids: string[],
@@ -24068,6 +24091,7 @@ export function LayerlingEditor({
           onUpdateShape={updateShape}
           onDuplicateShapeAt={duplicateShapeAt}
           onDuplicateShapesMoved={duplicateShapesMoved}
+          onDuplicateShapesRotated={duplicateShapesRotated}
           notes={historyViewState ? historyViewState.notes : notes}
           notesVisible={notesVisible}
           noteCount={notes.length}

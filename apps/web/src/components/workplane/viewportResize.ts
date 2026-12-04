@@ -74,7 +74,12 @@ export type TransformDragState = {
    * `last` is where the move last put the first shape; the copy goes by it, not by the editor's shapes, which may
    * not have taken that move yet (#2302).
    */
-  duplicate?: { standIns: THREE.Object3D[]; last?: { x: number; z: number; elevation: number } };
+  duplicate?: {
+    standIns: THREE.Object3D[];
+    last?: { x: number; z: number; elevation: number };
+    /** A rotate handle dragged with Alt (#2403): what the last turn made of each shape, which the copy gets. */
+    rotated?: Record<string, Partial<WorkplaneShape>>;
+  };
   /**
    * An X or Y arrow on the flat workplane (Discussion #1434): the footprints and walls it snaps to, as a drag does;
    * guideY: where its lines are drawn.

@@ -368,6 +368,11 @@ type WorkplaneViewportProps = {
     delta: { dx: number; dz: number; delevation: number },
     origins?: Record<string, { x: number; z: number; elevation: number }>,
   ) => void;
+  /**
+   * A rotate handle dragged with Alt (#2403): the shapes stood in for the copies, so they go back to `starts` and
+   * the copies are made from them with the turn in `rotated`.
+   */
+  onDuplicateShapesRotated?: (starts: WorkplaneShape[], rotated: Record<string, Partial<WorkplaneShape>>) => void;
   notes?: WorkplaneNote[];
   notesVisible?: boolean;
   /** The note buttons of the camera bar: put a note, show or hide them all (Stefan, 31.10.2026: they moved here from Manage). */
@@ -2020,6 +2025,7 @@ export function WorkplaneViewport({
   onUpdateShape,
   onDuplicateShapeAt,
   onDuplicateShapesMoved,
+  onDuplicateShapesRotated,
   notes = EMPTY_NOTES,
   notesVisible = true,
   onNoteTool,
@@ -5527,7 +5533,7 @@ export function WorkplaneViewport({
         liftHandlePoint,
         liftStartValue,
         // Alt copies with the lift arrow (#865) and with the arrows that slide sideways (#2302), as a drag of the body does.
-        duplicate: (kind === "lift" || kind === "slide") && event.altKey && state ? beginLiftDuplicate(state, frame.ids) : undefined,
+        duplicate: (kind === "lift" || kind === "slide" || kind === "rotate") && event.altKey && state ? beginLiftDuplicate(state, frame.ids) : undefined,
         slideSnap,
         resizeSnap,
         rotationAxisVector: kind === "rotate" ? axisVector : undefined,
@@ -6063,6 +6069,7 @@ export function WorkplaneViewport({
           patch.z = nextCenter.z;
           patch.elevation = clamp(nextCenter.y - item.startShape.height / 2, MIN_ELEVATION, MAX_ELEVATION);
         }
+        if (transform.duplicate) (transform.duplicate.rotated ??= {})[item.id] = patch;
         onUpdateShape(item.id, patch);
       });
       return true;
@@ -6139,6 +6146,16 @@ export function WorkplaneViewport({
   const settleTransformDuplicate = useCallback((transform: TransformDragState) => {
     if (!transform.duplicate) return;
     transform.duplicate.standIns.forEach((standIn) => standIn.removeFromParent());
+    if (transform.kind === "rotate") {
+      // The turned shapes stood in for the copies (#2403): they go back, the copies keep the turn.
+      const rotated = transform.duplicate.rotated;
+      if (rotated && Object.keys(rotated).length > 0 && onDuplicateShapesRotated) {
+        onDuplicateShapesRotated(transform.items.map((item) => item.startShape), rotated);
+      } else {
+        transform.items.forEach((item) => onUpdateShape(item.id, item.startShape));
+      }
+      return;
+    }
     // The way shown belongs to the shapes, which go back; typing it would move the original, so it goes, as
     // after a copy dragged by the body.
     clearMoveDimensions();
@@ -6157,7 +6174,7 @@ export function WorkplaneViewport({
     }
     // Back where it started: no copy, and the shapes stand where they were.
     transform.items.forEach((item) => onUpdateShape(item.id, origins[item.id]));
-  }, [clearMoveDimensions, onDuplicateShapesMoved, onUpdateShape]);
+  }, [clearMoveDimensions, onDuplicateShapesMoved, onDuplicateShapesRotated, onUpdateShape]);
 
   const finishTransform = useCallback((event: ReactPointerEvent<Element>) => {
     const transform = transformRef.current;
@@ -6167,7 +6184,8 @@ export function WorkplaneViewport({
     if (event.currentTarget.hasPointerCapture(transform.pointerId)) {
       event.currentTarget.releasePointerCapture(transform.pointerId);
     }
-    const bakeRotatedShapes = transform.kind === "rotate" && transform.hasMoved ? transform.ids : [];
+    // A turn with Alt is made on the copies, which the editor bakes itself (#2403).
+    const bakeRotatedShapes = transform.kind === "rotate" && transform.hasMoved && !transform.duplicate ? transform.ids : [];
     settleTransformDuplicate(transform);
     if (transform.kind === "lift") {
       setPinnedMeasureKey(getElevationMeasureKey(transformOverlayRef.current));

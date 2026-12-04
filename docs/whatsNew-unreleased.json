@@ -1,6 +1,20 @@
 [
   {
     "topic": {
+      "de": "Drehen",
+      "en": "Rotating"
+    },
+    "title": {
+      "de": "Kopieren mit Alt an den Drehgriffen",
+      "en": "Copy with Alt on the rotate handles"
+    },
+    "body": {
+      "de": "Hältst du Alt schon beim Greifen eines Drehgriffs, bleibt die Form stehen und eine Kopie macht die Drehung mit, wie in Tinkercad. So entsteht aus einem Balken und seiner um 90° gedrehten Kopie in einem Zug ein Kreuz.\n\nDank an dkuhlmann1975 für die Idee.",
+      "en": "Hold Alt when you grab a rotate handle and the shape stays put while a copy takes the turn, as in Tinkercad. A bar and its copy turned by 90° make a cross in one go.\n\nThanks to dkuhlmann1975 for the idea."
+    }
+  },
+  {
+    "topic": {
       "de": "Versetzen",
       "en": "Offset"
     },

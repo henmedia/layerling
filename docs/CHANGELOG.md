@@ -6,6 +6,10 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+### Rotating
+
+- **Alt with the curved arrows copies (Discussion #2403, dkuhlmann1975):** Held from the start, Alt makes a rotate handle turn a copy while the shape stays as it is, as in Tinkercad. The copy is selected afterwards, and one undo takes it away. Without Alt nothing changes.
+
 ### Languages
 
 - **Thai (ภาษาไทย):** The interface is available in Thai: all 7,389 sentences, translated by Claude and not yet read by a native speaker, so a correction in the discussions is very welcome. The guide still shows the English chapters. Thailand is the largest group of visitors without a language of its own yet.
