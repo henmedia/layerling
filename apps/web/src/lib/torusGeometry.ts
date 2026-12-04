@@ -55,3 +55,186 @@ export function torusBaseGeometry(majorRadius: number, tubeRadius: number, tubeS
   geometry.setAttribute("normal", new THREE.Float32BufferAttribute(normals, 3));
   return geometry;
 }
+
+type SectionVertex = { r: number; y: number; normal: { r: number; y: number } };
+type SectionEdge = { from: SectionVertex; to: SectionVertex };
+
+/** Points along an arc of the tube's cut about (R, 0), from `start` by `sweep` (radians; negative runs clockwise). */
+function arcPoints(majorRadius: number, radius: number, start: number, sweep: number, steps: number, outward: 1 | -1) {
+  return Array.from({ length: steps + 1 }, (_, index) => {
+    const angle = start + (sweep * index) / steps;
+    const r = majorRadius + radius * Math.cos(angle);
+    const y = radius * Math.sin(angle);
+    return { r, y, normal: { r: outward * Math.cos(angle), y: outward * Math.sin(angle) } };
+  });
+}
+
+/** The edges of a straight side from `a` to `b`, its normal turned away from the inside (the section runs clockwise). */
+function straightEdge(a: { r: number; y: number }, b: { r: number; y: number }): SectionEdge {
+  const length = Math.hypot(b.r - a.r, b.y - a.y) || 1;
+  const normal = { r: -(b.y - a.y) / length, y: (b.r - a.r) / length };
+  return { from: { r: a.r, y: a.y, normal }, to: { r: b.r, y: b.y, normal } };
+}
+
+function arcEdges(points: SectionVertex[]): SectionEdge[] {
+  return points.slice(1).map((point, index) => ({ from: points[index], to: point }));
+}
+
+/** Where an edge crosses the axis (r = 0), with the normal taken along. */
+function axisCrossing(a: SectionVertex, b: SectionVertex): SectionVertex {
+  const t = a.r / (a.r - b.r);
+  const normal = { r: a.normal.r + (b.normal.r - a.normal.r) * t, y: a.normal.y + (b.normal.y - a.normal.y) * t };
+  const length = Math.hypot(normal.r, normal.y) || 1;
+  return { r: 0, y: a.y + (b.y - a.y) * t, normal: { r: normal.r / length, y: normal.y / length } };
+}
+
+/** Keeps a closed section on the outside of the axis (r >= 0): a spindle's cut would turn through itself. */
+function clipAtAxis(edges: SectionEdge[]): SectionEdge[] {
+  const kept: SectionEdge[] = [];
+  for (const edge of edges) {
+    const fromIn = edge.from.r >= 0;
+    const toIn = edge.to.r >= 0;
+    if (fromIn && toIn) kept.push(edge);
+    else if (fromIn) kept.push({ from: edge.from, to: axisCrossing(edge.from, edge.to) });
+    else if (toIn) kept.push({ from: axisCrossing(edge.from, edge.to), to: edge.to });
+  }
+  // The side along the axis turns into a line when turned round: it needs no surface.
+  return kept;
+}
+
+/**
+ * The tube's cut for a torus that is only part of a tube (the angle) and/or hollow, as loops of edges to
+ * turn round the axis. The cut is centred on the bottom of the tube and grows up both sides evenly, so the
+ * gap opens at the top: at 180 degrees it is the lower half with a flat top. Solid, a straight chord closes it from its end back to its start;
+ * hollow, it is a band of the wall, cut off straight towards the tube's middle at both ends. A whole
+ * hollow tube is two loops, the wall and the hollow.
+ */
+export function torusSectionLoops(majorRadius: number, tubeRadius: number, cavityRadius: number, angleDegrees: number, tubeSteps: number): SectionEdge[][] {
+  const sweep = (Math.min(360, Math.max(1, angleDegrees)) * Math.PI) / 180;
+  const whole = angleDegrees >= 360;
+  // Even, so the middle of the arc (the bottom) is a point of it; at least 8, so a thin sliver is still round.
+  const steps = 2 * Math.max(4, Math.ceil((Math.max(6, tubeSteps) * sweep) / (Math.PI * 4)));
+  // Clockwise in (r, y) from half the sweep before the bottom (-pi/2) to half the sweep after it: the gap is at the top.
+  const start = -Math.PI / 2 + sweep / 2;
+  const outer = arcPoints(majorRadius, tubeRadius, start, -sweep, steps, 1);
+  const loops: SectionEdge[][] = [];
+  if (cavityRadius <= 0) {
+    loops.push([...arcEdges(outer), ...(whole ? [] : [straightEdge(outer[outer.length - 1], outer[0])])]);
+  } else if (whole) {
+    loops.push(arcEdges(outer));
+    loops.push(arcEdges(arcPoints(majorRadius, cavityRadius, start - sweep, sweep, steps, -1)));
+  } else {
+    const inner = arcPoints(majorRadius, cavityRadius, start - sweep, sweep, steps, -1);
+    loops.push([
+      ...arcEdges(outer),
+      straightEdge(outer[outer.length - 1], inner[0]),
+      ...arcEdges(inner),
+      straightEdge(inner[inner.length - 1], outer[0]),
+    ]);
+  }
+  // The loops above run clockwise in (r, y) (the hollow anticlockwise); the normals already face away from the solid.
+  return majorRadius < tubeRadius ? loops.map(clipAtAxis).filter((loop) => loop.length > 0) : loops;
+}
+
+/** A loop's corners, the side along the axis (left out of a clipped loop) closing it again. */
+function loopPoints(loop: SectionEdge[]) {
+  const points: { r: number; y: number }[] = [];
+  loop.forEach((edge, index) => {
+    points.push(edge.from);
+    const next = loop[(index + 1) % loop.length].from;
+    if (Math.abs(next.r - edge.to.r) > 1e-9 || Math.abs(next.y - edge.to.y) > 1e-9) points.push(edge.to);
+  });
+  return points;
+}
+
+/** Turns a clipped loop so it starts just after its side along the axis and ends just before it. */
+function fromAxis(points: { r: number; y: number }[]) {
+  const gap = points.findIndex((point, index) => point.r < 1e-9 && points[(index + 1) % points.length].r < 1e-9);
+  return gap < 0 ? points : [...points.slice(gap + 1), ...points.slice(0, gap + 1)];
+}
+
+/**
+ * The flat cut at each end of a piece of the ring: the tube's cut as an outline with holes. Where a
+ * spindle's hollow reaches the axis too, wall and hollow meet along the axis and make one outline.
+ */
+function capShape(loops: SectionEdge[][]) {
+  const [first, ...rest] = loops.map(loopPoints);
+  const touchesAxis = (points: { r: number; y: number }[]) => points.some((point) => point.r < 1e-9);
+  if (rest.length === 1 && touchesAxis(first) && touchesAxis(rest[0])) {
+    return { contour: [...fromAxis(first), ...fromAxis(rest[0])], holes: [] as { r: number; y: number }[][] };
+  }
+  return { contour: first, holes: rest };
+}
+
+/**
+ * The torus made from that cut: the cut turned round the y axis, the whole way or - the ring angle - from
+ * twelve o'clock clockwise seen from above, like the sector, with a flat cut at both ends. The bottom of
+ * the tube is always kept, so it stays on the floor of the frame.
+ */
+export function torusSectionGeometry(
+  majorRadius: number,
+  tubeRadius: number,
+  cavityRadius: number,
+  angleDegrees: number,
+  tubeSteps: number,
+  ringSides: number,
+  ringAngleDegrees = 360,
+) {
+  const loops = torusSectionLoops(majorRadius, tubeRadius, cavityRadius, angleDegrees, tubeSteps);
+  const ringSweep = (Math.min(360, Math.max(1, ringAngleDegrees)) * Math.PI) / 180;
+  const wholeRing = ringAngleDegrees >= 360;
+  const sides = Math.max(1, Math.ceil((Math.max(3, Math.round(ringSides)) * ringSweep) / (Math.PI * 2)));
+  const positions: number[] = [];
+  const normals: number[] = [];
+  // Twelve o'clock is -z, three o'clock +x.
+  const point = (turn: number, v: { r: number; y: number }) => new THREE.Vector3(v.r * Math.sin(turn), v.y, -v.r * Math.cos(turn));
+  const normalAt = (turn: number, v: SectionVertex) => new THREE.Vector3(v.normal.r * Math.sin(turn), v.normal.y, -v.normal.r * Math.cos(turn));
+  const edgeA = new THREE.Vector3();
+  const edgeB = new THREE.Vector3();
+  const facing = new THREE.Vector3();
+  const triangle = (corners: THREE.Vector3[], cornerNormals: THREE.Vector3[], outward: THREE.Vector3) => {
+    edgeA.subVectors(corners[1], corners[0]);
+    edgeB.subVectors(corners[2], corners[0]);
+    facing.crossVectors(edgeA, edgeB);
+    if (facing.lengthSq() < 1e-18) return;
+    const order = facing.dot(outward) < 0 ? [0, 2, 1] : [0, 1, 2];
+    for (const index of order) {
+      positions.push(corners[index].x, corners[index].y, corners[index].z);
+      normals.push(cornerNormals[index].x, cornerNormals[index].y, cornerNormals[index].z);
+    }
+  };
+  for (const loop of loops) {
+    for (const { from, to } of loop) {
+      if (from.r < 1e-9 && to.r < 1e-9) continue;
+      for (let side = 0; side < sides; side += 1) {
+        const a = (ringSweep * side) / sides;
+        const b = (ringSweep * (side + 1)) / sides;
+        const corners = [point(a, from), point(b, from), point(b, to), point(a, to)];
+        const cornerNormals = [normalAt(a, from), normalAt(b, from), normalAt(b, to), normalAt(a, to)];
+        const outward = cornerNormals[0].clone().add(cornerNormals[1]).add(cornerNormals[2]).add(cornerNormals[3]);
+        triangle([corners[0], corners[1], corners[2]], [cornerNormals[0], cornerNormals[1], cornerNormals[2]], outward);
+        triangle([corners[0], corners[2], corners[3]], [cornerNormals[0], cornerNormals[2], cornerNormals[3]], outward);
+      }
+    }
+  }
+  if (!wholeRing) {
+    const { contour, holes } = capShape(loops);
+    const flat = [...contour, ...holes.flat()];
+    const faces = THREE.ShapeUtils.triangulateShape(
+      contour.map((p) => new THREE.Vector2(p.r, p.y)),
+      holes.map((hole) => hole.map((p) => new THREE.Vector2(p.r, p.y))),
+    );
+    for (const [turn, outward] of [
+      [0, new THREE.Vector3(-1, 0, 0)],
+      [ringSweep, new THREE.Vector3(Math.cos(ringSweep), 0, Math.sin(ringSweep))],
+    ] as const) {
+      for (const face of faces) {
+        triangle(face.map((index) => point(turn, flat[index])), [outward, outward, outward], outward);
+      }
+    }
+  }
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
+  geometry.setAttribute("normal", new THREE.Float32BufferAttribute(normals, 3));
+  return geometry;
+}

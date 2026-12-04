@@ -1029,6 +1029,10 @@ export function workplaneShapesEqual(a: WorkplaneShape, b: WorkplaneShape) {
     a.coveRadius === b.coveRadius &&
     a.coveLand === b.coveLand &&
     a.torusTubeRatio === b.torusTubeRatio &&
+    a.torusAngle === b.torusAngle &&
+    a.torusRingAngle === b.torusRingAngle &&
+    a.torusHollow === b.torusHollow &&
+    a.torusWall === b.torusWall &&
     a.loftTiltX === b.loftTiltX &&
     a.loftTiltZ === b.loftTiltZ &&
     a.screwHoleShaft === b.screwHoleShaft &&

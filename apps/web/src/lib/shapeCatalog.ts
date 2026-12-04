@@ -227,7 +227,7 @@ import {
   normalizedBentTubeFields,
 } from "@/lib/bentTubeGeometry";
 import { t, type MessageKey } from "@/lib/i18n";
-import { torusTubeRatio } from "@/lib/torusShape";
+import { MAX_TORUS_ANGLE, normalizeTorusAngle, torusTubeRatio } from "@/lib/torusShape";
 import type { ShapeAsset, ShapeCustomization, ShapeKind, WorkplaneShape } from "@/types/layerling";
 import { DEFAULT_PATTIES, DEFAULT_PATTIES_DEPTH, DEFAULT_PATTIES_HEIGHT, DEFAULT_PATTIES_WIDTH, normalizePatties } from "@/lib/pattiesPattern";
 import { DEFAULT_PULLEY_BELT_WIDTH, DEFAULT_PULLEY_BORE, DEFAULT_PULLEY_FLANGE, DEFAULT_PULLEY_FLANGE_RISE, DEFAULT_PULLEY_HUB_DIAMETER, DEFAULT_PULLEY_HUB_HEIGHT, DEFAULT_PULLEY_TEETH, normalizePulleyTeeth, pulleyFootprint, pulleyFromSize } from "@/lib/pulleyGeometry";
@@ -1149,6 +1149,10 @@ export function sceneShape(shape: Partial<WorkplaneShape> & Pick<WorkplaneShape,
     coveRadius: shape.coveRadius,
     coveLand: shape.coveLand,
     torusTubeRatio: shape.torusTubeRatio,
+    torusAngle: shape.torusAngle,
+    torusRingAngle: shape.torusRingAngle,
+    torusHollow: shape.torusHollow,
+    torusWall: shape.torusWall,
     loftTiltX: shape.loftTiltX,
     loftTiltZ: shape.loftTiltZ,
     screwHoleShaft: shape.screwHoleShaft,
@@ -1440,6 +1444,11 @@ export function makeShapeFromAsset(
     textKerning: asset.kind === "text" ? customization.textKerning ?? true : undefined,
     steps: asset.kind === "box" ? 10 : asset.kind === "sphere" ? customization.steps ?? 24 : asset.kind === "halfSphere" || asset.kind === "paraboloid" ? customization.steps ?? 32 : asset.kind === "torus" ? customization.steps : undefined,
     torusTubeRatio: asset.kind === "torus" ? customization.torusTubeRatio ?? torusTubeRatio({ width, depth, height }) : undefined,
+    // A whole, solid tube unless part of a tube or a hollow one was saved as the default.
+    torusAngle: asset.kind === "torus" && customization.torusAngle !== undefined && customization.torusAngle < MAX_TORUS_ANGLE ? normalizeTorusAngle(customization.torusAngle) : undefined,
+    torusRingAngle: asset.kind === "torus" && customization.torusRingAngle !== undefined && customization.torusRingAngle < MAX_TORUS_ANGLE ? normalizeTorusAngle(customization.torusRingAngle) : undefined,
+    torusHollow: asset.kind === "torus" && customization.torusHollow ? true : undefined,
+    torusWall: asset.kind === "torus" && (customization.torusWall ?? 0) > 0 ? customization.torusWall : undefined,
     // A tube saved as default with its bore cutting through what it stands in starts that way.
     tubeBoreHole: (asset.kind === "tube" || asset.kind === "ring" || asset.kind === "bentTube") && customization.tubeBoreHole ? true : undefined,
     // Saved as default: a capsule's smaller end (two equal ends are no setting), a cove's edge thickness and radius.

@@ -75,8 +75,8 @@ import { DEFAULT_EDGE_LINE_COLOR } from "@/lib/workplaneGrid";
 import { deformsAboutOrigin, extrudeTwistPivot, mirroredAxisCount, mirrorSign, preservesEdgeTreatmentSize, resizedImportedCoordinates, resizedImportedMeshPositions, shapeDepth, shapeExtrudeDeformAt, shapeHasExtrudeDeform, shapeHasShapeDeform, shapeHasTaper, shapeSupportsTaper, shapeTaperDimensions, shapeTaperScaleAt, shapeWidth } from "@/lib/workplaneShapes";
 import { sphereTessellation } from "@/lib/sphereTessellation";
 import { torusTessellation } from "@/lib/torusTessellation";
-import { torusBaseGeometry } from "@/lib/torusGeometry";
-import { torusRadii, torusTubeRatio } from "@/lib/torusShape";
+import { torusBaseGeometry, torusSectionGeometry } from "@/lib/torusGeometry";
+import { normalizeTorusAngle, torusCavityRadius, torusIsFullSolid, torusRadii, torusTubeRatio } from "@/lib/torusShape";
 import type { WorkplaneShape } from "@/types/layerling";
 import { OVERHANG_PLATE_TOLERANCE, overhangDownwardLimit } from "@/lib/overhangLimits";
 import type { CadModifierEdge } from "@/lib/cadModifierTypes";
@@ -324,6 +324,10 @@ export function tapeShapeTopologyKey(shape: WorkplaneShape): string {
     steps: shape.steps,
     sides: shape.sides,
     torusTubeRatio: shape.torusTubeRatio,
+    torusAngle: shape.torusAngle,
+    torusRingAngle: shape.torusRingAngle,
+    torusHollow: shape.torusHollow,
+    torusWall: shape.torusWall,
     bevel: shape.bevel,
     segments: shape.segments,
     topRadius: shape.topRadius,
@@ -810,6 +814,10 @@ export function shapeGeometrySignature(shape: WorkplaneShape): string {
     steps: shape.steps,
     sides: shape.sides,
     torusTubeRatio: shape.torusTubeRatio,
+    torusAngle: shape.torusAngle,
+    torusRingAngle: shape.torusRingAngle,
+    torusHollow: shape.torusHollow,
+    torusWall: shape.torusWall,
     bevel: shape.bevel,
     segments: shape.segments,
     topRadius: shape.topRadius,
@@ -4007,10 +4015,15 @@ export function createWedgeGeometry(width: number, height: number, depth: number
   return geometry.toNonIndexed();
 }
 
-export function createTorusGeometry(width: number, height: number, depth: number, shape: Pick<WorkplaneShape, "sides" | "steps" | "torusTubeRatio">) {
+export function createTorusGeometry(width: number, height: number, depth: number, shape: Pick<WorkplaneShape, "sides" | "steps" | "torusTubeRatio" | "torusAngle" | "torusRingAngle" | "torusHollow" | "torusWall">) {
   const { tubeRadius, majorRadius, outerDiameter, verticalScale } = torusRadii(width, depth, height, torusTubeRatio({ ...shape, width, depth, height }));
   const { ringSides, tubeSteps } = torusTessellation(shape, width, depth, height);
-  const geometry = torusBaseGeometry(majorRadius, tubeRadius, tubeSteps, ringSides);
+  const angle = normalizeTorusAngle(shape.torusAngle);
+  const cavity = torusCavityRadius(tubeRadius, shape.torusHollow, shape.torusWall);
+  const ringAngle = normalizeTorusAngle(shape.torusRingAngle);
+  const geometry = torusIsFullSolid(angle, cavity, ringAngle)
+    ? torusBaseGeometry(majorRadius, tubeRadius, tubeSteps, ringSides)
+    : torusSectionGeometry(majorRadius, tubeRadius, cavity, angle, tubeSteps, ringSides, ringAngle);
   geometry.scale(width / outerDiameter, verticalScale, depth / outerDiameter);
   return geometry.index ? geometry.toNonIndexed() : geometry;
 }

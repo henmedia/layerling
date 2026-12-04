@@ -63,6 +63,12 @@ export type CadModifierPrimitivePart =
       kind: "torus";
       majorRadius: number;
       minorRadius: number;
+      /** How far the tube's cut runs round its middle from the inside of the ring, in degrees; left out for a whole tube. */
+      sectionAngle?: number;
+      /** How far the ring runs round from twelve o'clock, clockwise seen from above, in degrees; left out for a whole ring. */
+      ringAngle?: number;
+      /** The hollow inside the tube; left out for a solid tube. */
+      cavityRadius?: number;
       width: number;
       depth: number;
       height: number;

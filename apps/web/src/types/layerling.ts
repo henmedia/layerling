@@ -526,6 +526,14 @@ export type ShapeCustomization = {
   coveLand?: number;
   /** Torus: how thick the tube is seen from above, as a share of the outer size; the height only squashes it (#981). */
   torusTubeRatio?: number;
+  /** Torus: how far the tube's cut runs round its own middle, centred on its bottom, the gap opening at the top, in degrees (1 to 360; 180 is the lower half with a flat top). */
+  torusAngle?: number;
+  /** Torus: how far the ring runs round from twelve o'clock, clockwise seen from above, in degrees (1 to 360). */
+  torusRingAngle?: number;
+  /** Torus: a hollow tube, like a swim ring. */
+  torusHollow?: boolean;
+  /** Torus: the hollow tube's wall in mm. */
+  torusWall?: number;
   /** Transition: degrees the top end tilts about the x axis and about the z axis (#205). */
   loftTiltX?: number;
   loftTiltZ?: number;
@@ -1129,6 +1137,9 @@ export type CadPrimitiveFrame = {
   topRadius?: number;
   majorRadius?: number;
   minorRadius?: number;
+  sectionAngle?: number;
+  ringAngle?: number;
+  cavityRadius?: number;
   frame: CadBrepFrame;
 };
 
@@ -1632,6 +1643,14 @@ export type WorkplaneShape = {
   coveLand?: number;
   /** Torus: how thick the tube is seen from above, as a share of the outer size; the height only squashes it (#981). */
   torusTubeRatio?: number;
+  /** Torus: how far the tube's cut runs round its own middle, centred on its bottom, the gap opening at the top, in degrees (1 to 360; 180 is the lower half with a flat top). */
+  torusAngle?: number;
+  /** Torus: how far the ring runs round from twelve o'clock, clockwise seen from above, in degrees (1 to 360). */
+  torusRingAngle?: number;
+  /** Torus: a hollow tube, like a swim ring. */
+  torusHollow?: boolean;
+  /** Torus: the hollow tube's wall in mm. */
+  torusWall?: number;
   /** Transition: degrees the top end tilts about the x axis and about the z axis (#205). */
   loftTiltX?: number;
   loftTiltZ?: number;

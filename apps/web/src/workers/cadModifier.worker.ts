@@ -265,7 +265,7 @@ function reconstructPrimitiveSolid(cad: OcctKernel, primitive: CadModifierPrimit
     }
     solid = cad.makeSphere(radius);
   } else if (primitive.kind === "torus") {
-    solid = torusSolid(cad, primitive.majorRadius, primitive.minorRadius);
+    solid = torusSolid(cad, primitive.majorRadius, primitive.minorRadius, primitive.sectionAngle, primitive.cavityRadius, primitive.ringAngle);
   } else {
     throw new Error(`Unsupported CAD primitive: ${(primitive as { kind: string }).kind}`);
   }
@@ -334,6 +334,8 @@ function plainTorusOf(parts: CadModifierMeshPart[]) {
   if (parts.length !== 1) return null;
   const primitive = parts[0].primitive;
   if (primitive?.kind !== "torus" || parts[0].profile) return null;
+  // Part of a tube or a hollow tube is no plain torus: its offset is left to the kernel's own offset.
+  if (primitive.sectionAngle !== undefined || primitive.ringAngle !== undefined || primitive.cavityRadius !== undefined) return null;
   const transform = primitive.transform;
   if (transform && (transform.length !== 12 || cadTransformRequiresGeneralTransform(transform))) return null;
   const scale = transform ? Math.hypot(transform[0], transform[4], transform[8]) : 1;
