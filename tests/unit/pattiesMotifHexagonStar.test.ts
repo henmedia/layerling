@@ -16,6 +16,24 @@ function pointToEdge(p: PattiesPoint, a: PattiesPoint, b: PattiesPoint) {
 
 /** The least distance between two loops that do not cross. */
 function loopDistance(first: PattiesLoop, second: PattiesLoop) {
+  // Loops that cross, or lie one inside the other, are no distance apart.
+  const side = (a: PattiesPoint, b: PattiesPoint, p: PattiesPoint) => (b.x - a.x) * (p.y - a.y) - (b.y - a.y) * (p.x - a.x);
+  const inside = (p: PattiesPoint, loop: PattiesLoop) => {
+    let in_ = false;
+    for (let i = 0, j = loop.length - 1; i < loop.length; j = i, i += 1) {
+      const a = loop[i], b = loop[j];
+      if (a.y > p.y !== b.y > p.y && p.x < ((b.x - a.x) * (p.y - a.y)) / (b.y - a.y) + a.x) in_ = !in_;
+    }
+    return in_;
+  };
+  for (let i = 0; i < first.length; i += 1) {
+    const a = first[i], b = first[(i + 1) % first.length];
+    for (let j = 0; j < second.length; j += 1) {
+      const c = second[j], d = second[(j + 1) % second.length];
+      if (side(a, b, c) * side(a, b, d) < 0 && side(c, d, a) * side(c, d, b) < 0) return 0;
+    }
+  }
+  if (inside(first[0], second) || inside(second[0], first)) return 0;
   let least = Infinity;
   for (let i = 0; i < first.length; i += 1) {
     const a = first[i], b = first[(i + 1) % first.length];
@@ -109,8 +127,8 @@ describe("Patties: the hexagon and the star as ready motifs (Discussion #2055)",
       disc: pattiesMotifFromRings([rect(-80, -50, 20, 50), rect(70, -8, 90, 8)], false)!,
     };
     for (const [name, motifLoops] of Object.entries(motifs)) {
-      for (const turn of [0, 60]) {
-        const { figures } = pattiesPlan(normalizePatties({ pattern: "motif", motif: "custom", motifLoops, count: 6, gap: 0.4, bulge: 0, turn }), 80, 80);
+      for (const [turn, bulge, cutEdge] of [[0, 0, false], [60, 0, false], [0, 40, false], [60, 0, true]] as const) {
+        const { figures } = pattiesPlan(normalizePatties({ pattern: "motif", motif: "custom", motifLoops, count: 6, gap: 0.4, bulge, turn, cutEdge }), 80, 80);
         expect(figures.length, name).toBeGreaterThan(2);
         // Parts of one figure may touch; figures never do. Only two loops of different figures are compared, so
         // loops are compared when they are not the parts of one motif.
@@ -118,7 +136,7 @@ describe("Patties: the hexagon and the star as ready motifs (Discussion #2055)",
         for (let i = 0; i < figures.length; i += 1) {
           for (let j = i + 1; j < figures.length; j += 1) {
             if (Math.floor(i / parts) === Math.floor(j / parts)) continue;
-            expect(loopDistance(figures[i], figures[j]), `${name} ${turn}`).toBeGreaterThan(0.4 - 1e-4);
+            expect(loopDistance(figures[i], figures[j]), `${name} ${turn} ${bulge} ${cutEdge}`).toBeGreaterThan(0.4 - 1e-4);
           }
         }
       }

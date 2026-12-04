@@ -1650,10 +1650,10 @@ function motifFigures(context: Context): PattiesLoop[] {
   const fitted = (bar: number) => {
     const circle = (context.pitch - bar) / 2;
     if (!flat) return circle;
-    // The even and the odd rows fit alike: the neighbours of one are the mirror image of the other's.
-    const radius = motifFitRadius(outlines, others, context.pitch, bar);
-    // Never beyond the figure's own column, nor taller than the plate.
-    return Math.max(circle, Math.min(radius, circle / reachX, room / 2 / reachY));
+    // The even and the odd rows fit alike: the neighbours of one are the mirror image of the other's. Where the
+    // plate's edge does not cut the figures, none may grow beyond its own column or taller than the plate.
+    const cap = settings.cutEdge ? circle * 2 : Math.max(circle, Math.min(circle * 2, circle / reachX, room / 2 / reachY));
+    return motifFitRadius(outlines, others, context.pitch, bar, cap);
   };
   const full = fitted(settings.gap);
   // With the plate's edge cutting the figures, the rows keep the room of a circle; otherwise the tallest figure's.
@@ -1683,8 +1683,8 @@ const MOTIF_FITS = new Map<string, number>();
  * is larger than the circle and its sides are a bar apart too. The loops stay inside the unit circle, or the
  * circle's radius is returned.
  */
-function motifFitRadius(own: readonly PattiesLoop[], other: readonly PattiesLoop[], pitch: number, bar: number) {
-  const key = `${pitch.toFixed(5)}:${bar.toFixed(5)}:${own.map((l) => l.map((p) => `${p.x.toFixed(4)},${p.y.toFixed(4)}`).join(" ")).join("|")}#${other === own ? "" : other.map((l) => l.map((p) => `${p.x.toFixed(4)},${p.y.toFixed(4)}`).join(" ")).join("|")}`;
+function motifFitRadius(own: readonly PattiesLoop[], other: readonly PattiesLoop[], pitch: number, bar: number, cap: number) {
+  const key = `${pitch.toFixed(5)}:${bar.toFixed(5)}:${cap.toFixed(5)}:${own.map((l) => l.map((p) => `${p.x.toFixed(4)},${p.y.toFixed(4)}`).join(" ")).join("|")}#${other === own ? "" : other.map((l) => l.map((p) => `${p.x.toFixed(4)},${p.y.toFixed(4)}`).join(" ")).join("|")}`;
   const known = MOTIF_FITS.get(key);
   if (known !== undefined) return known;
   const step = (pitch * Math.sqrt(3)) / 2;
@@ -1710,14 +1710,22 @@ function motifFitRadius(own: readonly PattiesLoop[], other: readonly PattiesLoop
   if (clear(circle)) {
     // Walk outwards to the first radius that no longer keeps the bar, so a figure that passes its neighbour at a
     // larger size is not taken for clear; then close in on the limit.
-    let low = circle, high = circle * 2;
+    const limit = Math.max(circle, Math.min(circle * 2, cap));
+    let low = circle, high = limit;
     const stepSize = circle / 8;
-    for (let radius = circle + stepSize; radius <= circle * 2 + 1e-9; radius += stepSize) {
+    let broke = false;
+    for (let radius = circle + stepSize; radius < limit - 1e-9; radius += stepSize) {
       if (clear(radius)) low = radius;
       else {
         high = radius;
+        broke = true;
         break;
       }
+    }
+    // Where the walk ends at the limit, the limit itself has to be clear too, or the search goes on below it.
+    if (!broke && limit > low) {
+      if (clear(limit)) low = high = limit;
+      else high = limit;
     }
     if (high > low) {
       for (let i = 0; i < 14; i += 1) {
