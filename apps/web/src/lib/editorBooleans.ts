@@ -234,8 +234,35 @@ function holeShapeInverseRotation(shape: WorkplaneShape) {
 /** One vector for every ask: nothing below keeps it or asks again while it is in use. */
 const holeShapeLocalPoint = new THREE.Vector3();
 
+/**
+ * A point of a box frame's bars or of a cylinder's slice, in the shape's own frame (`local` about its middle, `localY` up
+ * from its bottom): the frame is solid where at most one of the three coordinates is inside the opening, the slice where
+ * the point is inside the cylinder and its angle, from twelve o'clock (-z) clockwise, is within the slice.
+ */
+function pointInsidePartialHole(shape: WorkplaneShape, local: THREE.Vector3, localY: number, strictInterior: boolean) {
+  const inset = strictInterior ? CUTTER_RESIDUAL_INSET : -POINT_TOLERANCE;
+  const halfWidth = shapeWidth(shape) / 2;
+  const halfDepth = shapeDepth(shape) / 2;
+  const yInset = strictInterior ? Math.min(inset, shape.height * 0.25) : inset;
+  if (localY <= yInset || localY >= shape.height - yInset) return false;
+  const frame = shapeBoxFrame(shape);
+  if (frame) {
+    const xInset = strictInterior ? Math.min(inset, halfWidth * 0.25) : inset;
+    const zInset = strictInterior ? Math.min(inset, halfDepth * 0.25) : inset;
+    if (Math.abs(local.x) >= halfWidth - xInset || Math.abs(local.z) >= halfDepth - zInset) return false;
+    const inOpening = (Math.abs(local.x) < frame.x / 2 ? 1 : 0) + (Math.abs(localY - shape.height / 2) < frame.z / 2 ? 1 : 0) + (Math.abs(local.z) < frame.y / 2 ? 1 : 0);
+    return inOpening <= 1;
+  }
+  const slice = shapeCylinderSlice(shape);
+  const nx = local.x / Math.max(POINT_TOLERANCE, halfWidth - (strictInterior ? Math.min(inset, halfWidth * 0.25) : inset));
+  const nz = local.z / Math.max(POINT_TOLERANCE, halfDepth - (strictInterior ? Math.min(inset, halfDepth * 0.25) : inset));
+  if (nx * nx + nz * nz > 1) return false;
+  const angle = ((Math.atan2(local.x, -local.z) + 2 * Math.PI) % (2 * Math.PI)) * (180 / Math.PI);
+  return angle <= (slice ?? 360) + (strictInterior ? -0.5 : 0.5);
+}
+
 function pointInsideHoleShape(point: Vec3, shape: WorkplaneShape, strictInterior = false) {
-  if (shape.importedMesh || shape.groupedShapes?.length || shapeBoxFrame(shape) || shapeCylinderSlice(shape) !== undefined) {
+  if (shape.importedMesh || shape.groupedShapes?.length) {
     return pointInsideCuboid(point, holeShapeBounds(shape), strictInterior ? CUTTER_RESIDUAL_INSET : -POINT_TOLERANCE);
   }
 
@@ -244,6 +271,7 @@ function pointInsideHoleShape(point: Vec3, shape: WorkplaneShape, strictInterior
     .set(point[0] - shape.x, point[1] - (shape.elevation ?? 0) - centerY, point[2] - shape.z)
     .applyMatrix4(holeShapeInverseRotation(shape));
   const localY = local.y + centerY;
+  if (shapeBoxFrame(shape) || shapeCylinderSlice(shape) !== undefined) return pointInsidePartialHole(shape, local, localY, strictInterior);
   const halfWidth = shapeWidth(shape) / 2;
   const halfDepth = shapeDepth(shape) / 2;
   if (strictInterior) {

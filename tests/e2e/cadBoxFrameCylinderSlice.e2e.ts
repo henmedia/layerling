@@ -56,11 +56,10 @@ describe("box frame and cylinder slice with the real OCCT kernel", () => {
     void THREE;
   });
 
-  // Review of PR #2410: a slice that is tapered, twisted or sloped stays a slice, not a whole cylinder.
+  // Review of PR #2410: a slice that is tapered or twisted stays a slice, not a whole cylinder (a sloped one keeps its mesh).
   it.each([
     ["tapered", { taperTopWidth: 15, taperTopDepth: 15 }],
     ["twisted", { extrudeTwist: 45 }],
-    ["sloped", { slopeEnd: 10 }],
   ])("keeps a %s 90 degree slice a quarter of the whole cylinder", (_name, extra) => {
     const base = { id: "slice", name: "slice", kind: "cylinder", x: 0, z: 0, elevation: 0, size: 30, width: 30, depth: 30, height: 20, rotation: 0, color: "#ff8800", ...extra } as WorkplaneShape;
     const volumes = [90, 360].map((angle) => {

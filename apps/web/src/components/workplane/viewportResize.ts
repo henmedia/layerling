@@ -9,6 +9,7 @@ import { pulleyFootprint, pulleyFromSize, pulleySizedPatch } from "@/lib/pulleyG
 import { type SelectionFrame } from "@/lib/liftGeometry";
 import { edgeSnapGuide, snapResizeEdge, type EdgeSnapTarget, type MoveWallSnap, type ObjectSnapGuide, type SnapBox } from "@/lib/objectSnap";
 import { footprintFollowerPatch, scaledHorizontalShapePatch, worldBoxOfShapes } from "@/lib/scaleByPercent";
+import { boxFrameHeightFollowerPatch } from "@/lib/boxFrame";
 import { POSITION_TYPED_LIMIT } from "@/lib/workplaneSettings";
 import { heightPatchKeepingBase, shapeIsTurned } from "@/lib/rotationPivot";
 import { cleanNearZero, keepsRoundFootprint, proportionalResizeScale, resizedImportedMeshPositions, resizedShapeSize, shapeDepth, shapeHasTaper, shapeWidth } from "@/lib/workplaneShapes";
@@ -696,6 +697,7 @@ function resizeShapeAlongFrameNormalBox(
     };
   }
   patch.height = Math.max(MIN_SHAPE_SIZE, shape.height * Math.abs(scale));
+  Object.assign(patch, boxFrameHeightFollowerPatch(shape, patch.height));
   patch.elevation = cleanNearZero(nextCenter.y - patch.height / 2, 0.0005);
   return patch;
 }

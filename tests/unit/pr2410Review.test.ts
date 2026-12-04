@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { describe, expect, it } from "vitest";
-import { shapeTakesBoxFrame, shapeBoxFrame } from "@/lib/boxFrame";
+import { boxFrameHeightFollowerPatch, shapeTakesBoxFrame, shapeBoxFrame } from "@/lib/boxFrame";
+import { cadModifierProfileForShape } from "@/lib/cadProfileExtrusion";
 import { cylinderToEllipsePatch } from "@/lib/cylinderToEllipse";
 import { isRoundHole } from "@/lib/groupHoles";
 import { scaleShapesByPercent } from "@/lib/scaleByPercent";
@@ -101,5 +102,49 @@ describe("PR #2410 review: hollow part torus mesh", () => {
   it("closes the hollow ring whose hollow touches the axis at one point", () => {
     const geometry = torusSectionGeometry(10, 20, 10, 360, 32, 48, 90);
     expect(openEdges(geometry)).toBe(0);
+  });
+});
+
+function signedVolume(geometry: THREE.BufferGeometry) {
+  const position = geometry.getAttribute("position");
+  let six = 0;
+  for (let i = 0; i < position.count; i += 3) {
+    const [a, b, c] = [0, 1, 2].map((k) => new THREE.Vector3(position.getX(i + k), position.getY(i + k), position.getZ(i + k)));
+    six += a.dot(b.clone().cross(c));
+  }
+  return six / 6;
+}
+
+describe("PR #2410 review, round 2: hollow part torus mesh over a grid", () => {
+  const cases: Array<[number, number, number, number, number, number]> = [];
+  for (const [major, tube] of [[20, 10], [15, 15], [10, 20], [0, 30], [22.5, 7.5], [6, 24]] as const) {
+    for (const wallFraction of [0.25, 0.5, 0.75]) {
+      for (const sectionAngle of [180, 320, 360]) {
+        for (const ring of [1, 90, 270]) {
+          for (const steps of [16, 24, 32]) cases.push([major, tube, tube * (1 - wallFraction), sectionAngle, ring, steps]);
+        }
+      }
+    }
+  }
+  it("closes every hollow part torus with a positive volume", () => {
+    const bad: string[] = [];
+    for (const [major, tube, cavity, sectionAngle, ring, steps] of cases) {
+      const geometry = torusSectionGeometry(major, tube, cavity, sectionAngle, steps, 48, ring);
+      if (openEdges(geometry) !== 0 || signedVolume(geometry) <= 0) bad.push(`${major}/${tube}/${cavity}/${sectionAngle}/${ring}/${steps}`);
+    }
+    expect(bad).toEqual([]);
+  });
+});
+
+describe("PR #2410 review, round 2: the box frame's opening up follows its height", () => {
+  it("scales an explicit opening and leaves other shapes alone", () => {
+    expect(boxFrameHeightFollowerPatch(shape("box", { boxFrame: true, boxFrameZ: 16 }), 40)).toEqual({ boxFrameZ: 32 });
+    expect(boxFrameHeightFollowerPatch(shape("box", { boxFrame: true }), 40)).toEqual({});
+    expect(boxFrameHeightFollowerPatch(shape("box", { boxFrameZ: 16 }), 40)).toEqual({});
+  });
+
+  it("keeps the display mesh for a sloped cylinder slice and the exact body for a whole one", () => {
+    expect(cadModifierProfileForShape(shape("cylinder", { cylinderAngle: 90, slopeEnd: 10 }))).toBeNull();
+    expect(cadModifierProfileForShape(shape("cylinder", { slopeEnd: 10 }))).not.toBeNull();
   });
 });

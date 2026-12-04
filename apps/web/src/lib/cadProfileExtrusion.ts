@@ -1504,6 +1504,8 @@ function slopedProfile(shape: WorkplaneShape, width: number, depth: number, desi
  * the top exactly on that line: the same body.
  */
 function trimmedUprightProfile(shape: WorkplaneShape, width: number, depth: number, designedRound?: boolean): CadModifierProfilePart | null {
+  // The display slopes a cylinder slice across the slice's own extent, not the whole circle's: the display mesh stays (PR #2410 review).
+  if (shape.kind === "cylinder" && shapeCylinderSlice(shape) !== undefined) return null;
   // A round cylinder is an analytic primitive without an outline of its own: as an ellipse it gets the circle.
   const base = cadProfileForShapeKind(shape.kind === "cylinder" && shapeCylinderSlice(shape) === undefined ? { ...shape, kind: "ellipse" } : shape, designedRound);
   if (!base || base.frame || base.capChamfer || base.grow) return null;

@@ -94,11 +94,13 @@ function clipAtAxis(edges: SectionEdge[]): SectionEdge[] {
   for (const edge of edges) {
     // A corner on the axis within rounding is on it: the tangent point and the ring of nothing would otherwise leave a zero-length edge.
     const snap = (v: SectionVertex): SectionVertex => (Math.abs(v.r) < 1e-9 ? { ...v, r: 0 } : v);
-    const fromIn = snap(edge.from).r >= 0;
-    const toIn = snap(edge.to).r >= 0;
-    if (fromIn && toIn) kept.push(edge);
-    else if (fromIn) kept.push({ from: edge.from, to: axisCrossing(edge.from, edge.to) });
-    else if (toIn) kept.push({ from: axisCrossing(edge.from, edge.to), to: edge.to });
+    const from = snap(edge.from);
+    const to = snap(edge.to);
+    // An edge along the axis, or on its far side, turns into nothing.
+    if (from.r <= 0 && to.r <= 0) continue;
+    if (from.r >= 0 && to.r >= 0) kept.push({ from, to });
+    else if (from.r > 0) kept.push({ from, to: axisCrossing(from, to) });
+    else kept.push({ from: axisCrossing(from, to), to });
   }
   // The side along the axis turns into a line when turned round: it needs no surface.
   return kept;
@@ -196,6 +198,13 @@ export function torusSectionGeometry(
   const edgeA = new THREE.Vector3();
   const edgeB = new THREE.Vector3();
   const facing = new THREE.Vector3();
+  /** A cap triangle keeps the winding the triangulation gave it (all alike), turned over at the start end: no test of a collinear one. */
+  const capTriangle = (corners: THREE.Vector3[], cornerNormals: THREE.Vector3[], flip: boolean) => {
+    for (const index of flip ? [0, 2, 1] : [0, 1, 2]) {
+      positions.push(corners[index].x, corners[index].y, corners[index].z);
+      normals.push(cornerNormals[index].x, cornerNormals[index].y, cornerNormals[index].z);
+    }
+  };
   const triangle = (corners: THREE.Vector3[], cornerNormals: THREE.Vector3[], outward: THREE.Vector3) => {
     edgeA.subVectors(corners[1], corners[0]);
     edgeB.subVectors(corners[2], corners[0]);
@@ -226,16 +235,36 @@ export function torusSectionGeometry(
   if (!wholeRing) {
     const { contour, holes } = capShape(loops);
     const flat = [...contour, ...holes.flat()];
-    const faces = THREE.ShapeUtils.triangulateShape(
+    let faces = THREE.ShapeUtils.triangulateShape(
       contour.map((p) => new THREE.Vector2(p.r, p.y)),
       holes.map((hole) => hole.map((p) => new THREE.Vector2(p.r, p.y))),
     );
+    const area = (face: number[]) => {
+      const [a, b, c] = face.map((index) => flat[index]);
+      return (b.r - a.r) * (c.y - a.y) - (c.r - a.r) * (b.y - a.y);
+    };
+    const orientation = Math.sign(faces.reduce((sum, face) => sum + area(face), 0)) || 1;
+    // A whole hollow tube that no axis clips is a ring of quads between two circles with as many corners: the
+    // triangulation can lose a triangle on such a ring when corners lie on one line, so its quads are laid directly.
+    if (angleDegrees >= 360 && holes.length === 1 && holes[0].length === contour.length && contour.length >= 3) {
+      const [centreR, centreY] = [majorRadius, 0];
+      const byAngle = (points: { r: number; y: number }[], offset: number) =>
+        points.map((p, index) => ({ index: index + offset, angle: Math.atan2(p.y - centreY, p.r - centreR) })).sort((x, y) => x.angle - y.angle).map((entry) => entry.index);
+      const outer = byAngle(contour, 0);
+      const inner = byAngle(holes[0], contour.length);
+      const ring: number[][] = [];
+      for (let k = 0; k < outer.length; k += 1) {
+        const [o0, o1, i0, i1] = [outer[k], outer[(k + 1) % outer.length], inner[k], inner[(k + 1) % inner.length]];
+        for (const face of [[o0, o1, i1], [o0, i1, i0]]) ring.push(Math.sign(area(face)) === orientation || area(face) === 0 ? face : [face[0], face[2], face[1]]);
+      }
+      if (ring.length >= faces.length) faces = ring;
+    }
     for (const [turn, outward] of [
       [0, new THREE.Vector3(-1, 0, 0)],
       [ringSweep, new THREE.Vector3(Math.cos(ringSweep), 0, Math.sin(ringSweep))],
     ] as const) {
       for (const face of faces) {
-        triangle(face.map((index) => point(turn, flat[index])), [outward, outward, outward], outward);
+        capTriangle(face.map((index) => point(turn, flat[index])), [outward, outward, outward], turn === 0);
       }
     }
   }

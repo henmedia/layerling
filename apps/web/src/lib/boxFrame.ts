@@ -11,6 +11,12 @@ import type { WorkplaneShape } from "@/types/layerling";
  */
 export type BoxFrame = { x: number; y: number; z: number };
 
+/** An explicit opening up (boxFrameZ) follows the box's height, as the two across follow its footprint; nothing else changes. */
+export function boxFrameHeightFollowerPatch(shape: WorkplaneShape, height: number): Partial<WorkplaneShape> {
+  if (shape.kind !== "box" || !shape.boxFrame || !shape.boxFrameZ || !(shape.height > 0)) return {};
+  return { boxFrameZ: (shape.boxFrameZ * height) / shape.height };
+}
+
 /** The bars a box gets when it is first made a frame. */
 export const DEFAULT_BOX_FRAME_BAR = 2;
 /** The thinnest bar the frame leaves, and the smallest opening. */

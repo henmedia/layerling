@@ -57,4 +57,28 @@ describe("holes made of a box frame or a cylinder slice", () => {
     expect(left).toBeGreaterThan(2700);
     expect(left).toBeLessThan(3534);
   });
+
+  // Round 2: the cut must not take a solid it does not touch for consumed.
+  it("does not consume a solid in the empty middle of a box frame", async () => {
+    const inside = solid("box", "inside", { width: 10, depth: 10, size: 10, height: 10, elevation: 5 });
+    const frame = solid("box", "frame", { width: 30, depth: 30, size: 30, hole: true, boxFrame: true });
+    const result = await buildGroupedShapeFromSelection([inside, frame], 200_000);
+    expect(result.consumed).not.toBe(true);
+  });
+
+  it("does not consume a solid in the empty corner of a slice's box", async () => {
+    const corner = solid("box", "corner", { width: 2, depth: 2, size: 2, height: 10, x: 13, z: -13, elevation: 5 });
+    const slice = solid("cylinder", "slice", { width: 30, depth: 30, size: 30, hole: true, cylinderAngle: 90 });
+    const result = await buildGroupedShapeFromSelection([corner, slice], 200_000);
+    expect(result.consumed).not.toBe(true);
+  });
+
+  it("still consumes a solid that lies in the bars and in the slice", async () => {
+    const bar = solid("box", "bar", { width: 1, depth: 1, size: 1, height: 1, x: 14, z: 14, elevation: 0.5 });
+    const frame = solid("box", "frame", { width: 30, depth: 30, size: 30, hole: true, boxFrame: true });
+    expect((await buildGroupedShapeFromSelection([bar, frame], 200_000)).consumed).toBe(true);
+    const inSlice = solid("box", "inSlice", { width: 4, depth: 4, size: 4, height: 4, x: 7, z: -7, elevation: 2 });
+    const slice = solid("cylinder", "slice", { width: 30, depth: 30, size: 30, hole: true, cylinderAngle: 90 });
+    expect((await buildGroupedShapeFromSelection([inSlice, slice], 200_000)).consumed).toBe(true);
+  });
 });
