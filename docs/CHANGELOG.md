@@ -6,6 +6,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+## 1.192.0
+
 ### Hollowing and wall patterns
 
 - **Hollow: an open wall of Voronoi cells through any body, an egg as well as a vase (Discussion #1880, Ians30; PR #2381, @marcus040473):** The Hollow tool gets **Open wall** with Voronoi cells, a cell size, a web between the cells and another layout. Seeds are scattered over the outside of the body before hollowing, and each seed's cell, cut back by half the web, reaches through the wall and no further; all cells leave the hollowed body in one boolean on the geometry worker. An open side and the bottom the body stands on keep a solid rim. While only the cells change, the body hollowed for the other settings is kept, so a new layout takes about a second. Voronoi cells and the stacking foot or loose insert exclude each other: switching one on turns the other off. MCP: `layerling_hollow_object` takes `openWall`, `openWallCell`, `openWallWeb` and `openWallSeed`. Guide chapter 6 in every language.
