@@ -3595,6 +3595,8 @@ export function LayerlingEditor({
   // The pivot belongs to the selection it was set for; another selection
   // turns around its own centre again.
   const [rotationPivot, setRotationPivot] = useState<{ selectionKey: string; point: PivotPoint } | null>(null);
+  const rotationPivotStateRef = useRef(rotationPivot);
+  rotationPivotStateRef.current = rotationPivot;
   const [pivotPickMode, setPivotPickMode] = useState(false);
   const pivotPickModeRef = useRef(pivotPickMode);
   pivotPickModeRef.current = pivotPickMode;
@@ -7817,17 +7819,30 @@ export function LayerlingEditor({
    * are made from them with the turn the drag ended on, as Tinkercad does. The copies are selected.
    */
   const duplicateShapesRotated = useCallback((starts: WorkplaneShape[], rotated: Record<string, Partial<WorkplaneShape>>) => {
-    const startById = new Map(starts.map((shape) => [shape.id, shape]));
-    const current = shapesRef.current.map((shape) => startById.get(shape.id) ?? shape);
+    // Only the pose goes back, so what was changed on the shapes during the drag stays, and a shape deleted
+    // meanwhile stays gone.
+    const poseById = new Map(starts.map((shape) => [shape.id, {
+      x: shape.x, z: shape.z, elevation: shape.elevation, rotation: shape.rotation, rotationX: shape.rotationX, rotationZ: shape.rotationZ,
+    }]));
+    const current = shapesRef.current.map((shape) => {
+      const pose = poseById.get(shape.id);
+      return pose ? shapeWithInspectorPatch(shape, pose, false) : shape;
+    });
     const takenNames = shapeNamesIn(current);
     const duplicates = starts.flatMap((start) => {
       const patch = rotated[start.id];
-      if (!patch) return [];
-      const copy = withCopyName(cloneWorkplaneShapeTreeWithFreshIds(start, "copy"), takenNames, copyNamePatterns());
+      const base = current.find((entry) => entry.id === start.id);
+      if (!patch || !base) return [];
+      const copy = withCopyName(cloneWorkplaneShapeTreeWithFreshIds(base, "copy"), takenNames, copyNamePatterns());
       return [shapeWithInspectorPatch(copy, patch, true)];
     });
     if (duplicates.length === 0) return;
     smartDuplicateRef.current = null;
+    // The pivot set for several shapes goes with the copies, which are selected now (as for a pattern).
+    const pivotSet = rotationPivotStateRef.current;
+    if (pivotSet && pivotSet.selectionKey === selectedIdsRef.current.join("|")) {
+      setRotationPivot({ selectionKey: duplicates.map((shape) => shape.id).join("|"), point: pivotSet.point });
+    }
     commitShapes(
       [...current, ...duplicates],
       duplicates.map((shape) => shape.id),

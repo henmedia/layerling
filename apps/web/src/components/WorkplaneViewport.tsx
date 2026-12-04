@@ -6051,6 +6051,7 @@ export function WorkplaneViewport({
           fine: shiftKey && insideSnapWheel,
         });
       }
+      if (transform.duplicate && Math.abs(delta) <= 0.0005) transform.duplicate.rotated = undefined;
       transform.items.forEach((item) => {
         const nextQuaternion = rotationDelta.clone().multiply(item.startQuaternion);
         const patch: Partial<WorkplaneShape> = rotationPatchFromQuaternion(nextQuaternion);
@@ -6069,7 +6070,8 @@ export function WorkplaneViewport({
           patch.z = nextCenter.z;
           patch.elevation = clamp(nextCenter.y - item.startShape.height / 2, MIN_ELEVATION, MAX_ELEVATION);
         }
-        if (transform.duplicate) (transform.duplicate.rotated ??= {})[item.id] = patch;
+        // A turn that ends back at 0° makes no copy, as a body drag that ends where it began (#2403).
+        if (transform.duplicate && Math.abs(delta) > 0.0005) (transform.duplicate.rotated ??= {})[item.id] = patch;
         onUpdateShape(item.id, patch);
       });
       return true;
@@ -6149,10 +6151,10 @@ export function WorkplaneViewport({
     if (transform.kind === "rotate") {
       // The turned shapes stood in for the copies (#2403): they go back, the copies keep the turn.
       const rotated = transform.duplicate.rotated;
+      // Without a turn left the shapes already stand as they began, so nothing is written back: a full write
+      // would rebuild a sketch body or be refused on a locked shape.
       if (rotated && Object.keys(rotated).length > 0 && onDuplicateShapesRotated) {
         onDuplicateShapesRotated(transform.items.map((item) => item.startShape), rotated);
-      } else {
-        transform.items.forEach((item) => onUpdateShape(item.id, item.startShape));
       }
       return;
     }
@@ -6183,6 +6185,11 @@ export function WorkplaneViewport({
     }
     if (event.currentTarget.hasPointerCapture(transform.pointerId)) {
       event.currentTarget.releasePointerCapture(transform.pointerId);
+    }
+    // A cancelled Alt drag makes no copy (#2403).
+    if (event.type === "pointercancel" && transform.duplicate) {
+      cancelActiveDragRef.current();
+      return;
     }
     // A turn with Alt is made on the copies, which the editor bakes itself (#2403).
     const bakeRotatedShapes = transform.kind === "rotate" && transform.hasMoved && !transform.duplicate ? transform.ids : [];
@@ -9255,6 +9262,9 @@ export function WorkplaneViewport({
         if (event.currentTarget.hasPointerCapture(transform.pointerId)) {
           event.currentTarget.releasePointerCapture(transform.pointerId);
         }
+        // The overlay is gone (Delete, ungroup) and no copy is made: the stand-in pictures go (#2403).
+        transform.duplicate?.standIns.forEach((standIn) => standIn.removeFromParent());
+        setPinnedRotationWheelView(null);
         if (transform.kind === "lift") {
           setPinnedMeasureKey(getElevationMeasureKey(transformOverlayRef.current));
           settleLiftMoveDimension();
