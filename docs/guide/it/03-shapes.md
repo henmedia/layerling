@@ -308,3 +308,26 @@ Con {{ui:patties.group.figures}} viene ripetuta una sola figura: un cuore, una g
 {{ui:inspector.pattiesSvg}}, sotto le impostazioni, salva il bordo della piastra e ogni figura come disegno in millimetri, per un taglio laser o un plotter da taglio.
 
 Una piastra a motivo è una mesh, come un modello importato: si può raggruppare, tagliare ed esportare come STL o 3MF; un'esportazione STEP la tralascia.
+
+## Elementi per case in miniatura
+
+Porte, finestre, vetrine, abbaini, camini, doccioni e insegne per una casa in miniatura o un plastico ferroviario: la libreria li ha in {{ui:library.section.architecture}}, una tessera per ogni stile. Una tessera inserisce un elemento del suo stile; nella scheda dell'elemento scegli uno qualsiasi dei 60 elementi in {{ui:archPart.model}}, filtrando con {{ui:archPart.style}} o con una parola in {{ui:archPart.search}}. L'elemento è costruito dalle sue impostazioni, quindi tutto si può cambiare in qualsiasi momento:
+
+- {{ui:archPart.width}} e {{ui:archPart.height}} ricostruiscono l'elemento a quella misura, così archi e mattoni mantengono la forma. Trascinare le maniglie lo stira soltanto.
+- Le righe sotto mostrano ciò che ha questo elemento: {{ui:archPart.relief}}, le suddivisioni (traversini, pannelli, assi), {{ui:archPart.arch}}, {{ui:archPart.roofAngle}} per un abbaino, {{ui:archPart.text}} per un'insegna, {{ui:archPart.hollow}} con {{ui:archPart.smokeDia}} per un generatore di fumo, e {{ui:archPart.openPanes}} per inserire da dietro una pellicola trasparente.
+- {{ui:archPart.bevel}}: davanzali e cornici sono inclinati sotto, così l'elemento si stampa senza supporti.
+
+Un elemento nuovo è sdraiato sul dorso, il lato che si incolla: è anche il modo in cui si stampa meglio. Passalo sopra un muro e vi si posa in piedi, come ogni forma nuova si posa sulla faccia sotto il puntatore; un elemento che hai già ci arriva con [[C]]. Un abbaino si posa allo stesso modo su un tetto inclinato. Un'insegna sporgente e un camino offrono anche {{ui:archPart.posePrint}} in {{ui:archPart.pose}}.
+
+Posiziona prima gli elementi, poi dai al muro la sua trama di superficie: mattoni, pietre, assi e graticcio finiscono puliti attorno a ogni elemento sul muro, con il {{ui:archPart.clearance}} in più, e l'elemento poggia su un letto liscio. {{ui:archPart.smoothTexture}} lo disattiva per un elemento. Se sposti un elemento in seguito, rifai la trama.
+
+{{ui:archPart.addCutout}} mette accanto all'elemento, come foro, l'apertura che va dietro di esso: le aperture dietro i vetri per una luce, l'apertura sotto un abbaino, la canna di un camino cavo attraverso il tetto. {{ui:archPart.wall}} ne stabilisce la profondità. Raggruppala con il muro o il tetto e lo attraversa.
+
+### Passo per passo: un muro di mattoni con una finestra
+
+1. Inserisci un {{ui:shape.box}} come muro e dagli per esempio 100 × 4 × 70 mm.
+2. Apri {{ui:library.section.architecture}} nella libreria e trascina una finestra sulla faccia anteriore del muro. Si posa in piedi sul muro, con il dorso contro di esso.
+3. Nella scheda della finestra scegli un altro elemento in {{ui:archPart.model}}, se vuoi, e imposta {{ui:archPart.width}} e {{ui:archPart.height}}.
+4. Per una luce dentro la casa, imposta {{ui:archPart.wall}} sullo spessore del muro (qui 4 mm) e fai clic su {{ui:archPart.addCutout}}. Seleziona il muro e l'apertura e fai clic su {{ui:editor.tool.group}} ([[Ctrl]]+[[G]]): ora il muro ha l'apertura dietro i vetri.
+5. Seleziona il muro, apri {{ui:inspector.surfaceTexture}} e scegli {{ui:surfaceTexture.bricks}}. I mattoni si fermano attorno alla finestra, che mantiene un letto liscio su cui incollarla.
+6. Stampa la finestra sdraiata sul dorso, come si trova un elemento nuovo, e incollala sul suo letto. Oppure stampala insieme al muro, con il muro sdraiato sul dorso: i davanzali inclinati non hanno bisogno di supporti.

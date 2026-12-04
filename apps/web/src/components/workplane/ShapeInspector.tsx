@@ -188,7 +188,7 @@ import {
 import { alignBounds } from "@/lib/alignSize";
 import { fullCircleWrapDiameter } from "@/lib/cylinderWrap";
 import { currentLengthUnitLabel, displayStepFromMillimeters, formatFractionalInches, formatLengthMm, showsInchFractions, displayToMillimeters, formatMeasurementNumber, lengthDisplayUnit, measurementOptionLabel, millimetersToDisplay, parseMeasurementInput, resolveMeasurementInput } from "@/lib/measurementUnits";
-import { numberLocale, t, type MessageKey } from "@/lib/i18n";
+import { getLanguage, numberLocale, t, type MessageKey } from "@/lib/i18n";
 import { localizedError } from "@/lib/userErrors";
 import { normalizeHexColor } from "@/lib/coloredImport";
 import { displayShapeName, makeShapeFromAsset, renamedShapeName, shapeAssetDefaultDimensions } from "@/lib/shapeCatalog";
@@ -217,6 +217,8 @@ import { DEFAULT_DRILL_POINT_ANGLE, DRILL_POINT_ANGLES, MAX_DRILL_POINT_ANGLE, M
 import { DEFAULT_CORNER_RELIEF, MAX_CORNER_RELIEF, MIN_CORNER_RELIEF, normalizeCornerRelief, shapeTakesCornerRelief } from "@/lib/cornerRelief";
 import { MAX_TEARDROP_TIP_ANGLE, MIN_TEARDROP_TIP_ANGLE, normalizeTeardropTipAngle, teardropHeightForTipAngle, teardropTipAngle } from "@/lib/teardropGeometry";
 import { coveLand, coveMaxLand, coveMinRadius, coveRadius, normalizeCoveLand, normalizeCoveRadius } from "@/lib/coveGeometry";
+import { ARCH_PART_CATEGORIES, ARCH_PART_LIMITS, ARCH_PART_MAX_TEXT, ARCH_PART_MODELS, archPartHasCutout, archPartModelOf, archPartModelText, archPartOffers, archPartParams } from "@/lib/archPartShape";
+import { archPartModelPatch, archPartSettingsPatch } from "@/lib/archPartWall";
 import { MAX_WEDGE_ANGLE, MIN_WEDGE_ANGLE, wedgeAngle, wedgeHeightForAngle } from "@/lib/wedgeAngle";
 import { MAX_PORT_CLEARANCE, maxPortCorner, normalizePortClearance, normalizePortCorner, PORT_PRESET_ORDER, PORT_PRESETS, portPresetFor, portPresetSize, type PortPreset } from "@/lib/portGeometry";
 import { MAX_SKADIS_CLEARANCE, MIN_SKADIS_HEIGHT, MIN_SKADIS_PLATE, MIN_SKADIS_WIDTH, normalizeSkadisClearance, skadisDepthForPlate, skadisLayout, skadisPlateThickness } from "@/lib/skadisGeometry";
@@ -850,7 +852,7 @@ function scrollingAncestor(element: HTMLElement): HTMLElement | null {
 }
 
 export function propertyUsesLengthUnit(key: string) {
-  return ["pattiesGap", "pattiesFrame", "pattiesChamfer", "pattiesBase", "pattiesFanTop", "pattiesFanBottom", "pattiesFanSide", "textLineWidth", "textBlockGap", "textEdgeSize", "letterSize", "flushDepth", "iconWidth", "keyringDiameter", "keyringAlong", "positionX", "positionY", "positionZ", "pivotX", "pivotY", "pivotZ", "radius", "length", "width", "height", "bevel", "topRadius", "baseRadius", "curvedConeTop", "thickness", "outerDiameter", "innerDiameter", "textRadius", "extrudeTopOffsetX", "extrudeTopOffsetZ", "toothSize", "toothWidth", "gearBacklash", "centerHole", "slotSmallEnd", "slotCentreDistance", "torusTube", "torusWall", "boxFrameX", "boxFrameY", "boxFrameZ", "sketchLineWidth", "sketchCuttingEdge", "topLength", "topWidth", "bottomLength", "bottomWidth", "diameter", "pitch", "clearance", "axialClearance", "boltClearance", "threadDepth", "threadCoreDiameter", "threadLength", "headHeight", "headDiameter", "collarHeight", "collarDiameter", "driveSize", "driveDepth", "chamfer", "chamferBottom", "headChamfer", "wire", "starOuterSize", "starInnerSize", "starOuterFillet", "starInnerFillet", "heartTipFillet", "crescentThickness", "crescentTipFillet", "sectorEndRadius", "honeycombCellSize", "honeycombWallThickness", "honeycombFrameWidth", "cornerFillet", "topBottomFillet", "bentTubeSize", "bentTubeInner", "bentTubeWall", "bentTubeSegmentLength", "bentTubeBendRadius", "dovetailNeckWidth", "dovetailClearance", "skadisPlate", "skadisClearance", "screwBossHole", "screwBossHoleDepth", "screwBossDiameter", "screwBossGussetHeight", "screwBossGussetThickness", "screwBossReach", "snapFitThickness", "snapFitUndercut", "snapFitClearance", "snapFitFoot", "ribLength", "ribThickness", "ribFootThickness", "portClearance", "hingePinDiameter", "hingeLeafThickness", "hingeClearance", "hingeCornerRadius", "hingeScrewDiameter", "hingeScrewSpacing", "hingeScrewAcross", "hingeNutWidth", "hingeSnapGrip", "screwHoleShaft", "screwHoleHeadDepth", "screwHoleSlotLength", "screwHoleRecess", "screwHoleChamfer", "screwHoleLengthBelowHead", "knurlDepth", "knurlChamfer", "loftBottomWidth", "loftBottomDepth", "loftTopWidth", "loftTopDepth", "loftBottomCorner", "loftTopCorner", "loftOffsetX", "loftOffsetZ", "loftWall", "loftTopWall", "loftSectionHeight", "loftSectionWidth", "loftSectionDepth", "loftSectionCorner", "loftSectionOffsetX", "loftSectionOffsetZ", "gridfinityLabelBackLength", "gridfinityLabelBackOffset", "gridfinityLabelBackWidth", "gridfinityLabelCornerSize", "gridfinityLabelTextSize", "gridfinityLabelFrontLength", "gridfinityLabelFrontOffset", "gridfinityLabelFrontWidth", "gridfinityLabelLeftLength", "gridfinityLabelLeftOffset", "gridfinityLabelLeftWidth", "gridfinityLabelRightLength", "gridfinityLabelRightOffset", "gridfinityLabelRightWidth", "gridfinityScoopRadius", "gridfinityFloorHeight", "gridfinityLipChamfer", "gridfinityWallThickness", "gridfinityDrawerWidth", "gridfinityDrawerDepth", "gridfinityPaddingBack", "gridfinityPaddingFront", "gridfinityPaddingLeft", "gridfinityPaddingRight", "gridfinityOverhangBack", "gridfinityOverhangFront", "gridfinityOverhangLeft", "gridfinityOverhangRight", "gridfinityOverhangChamfer", "gridfinityCornerRadius", "gridfinityBinCornerRadius", "gridfinitySwallowtailClearance", "gridfinityDividerThickness", "gridfinityDividerHeight", "gridfinityDividerPositionX", "gridfinityDividerPositionZ", "gridfinityCompartmentLabelWidth", "gridfinityOpeningCornerSize", "gridfinityOpeningDepthBack", "gridfinityOpeningDepthFront", "gridfinityOpeningDepthLeft", "gridfinityOpeningDepthRight", "gridfinityOpeningWidthBack", "gridfinityOpeningWidthFront", "gridfinityOpeningWidthLeft", "gridfinityOpeningWidthRight", "gridfinityOpeningDistanceBack", "gridfinityOpeningDistanceFront", "gridfinityOpeningDistanceLeft", "gridfinityOpeningDistanceRight", "surfaceSpacing", "surfaceDepth", "surfaceFade", "surfaceMargin", "surfaceCrackWidth", "surfaceCrackRecess", "surfaceTextSize", "surfaceCarbonCross", "surfaceBrickHeight", "surfaceBrickJoint", "surfaceTimberHeight", "surfaceTimberBeam", "surfaceStoneJoint", "surfaceTileGap", "surfaceRingWidth", "surfaceTileHeight", "vase.wall", "vase.bottom", "vase.rimEdgeSize", "vase.baseEdgeSize", "vase.ribDepth", "vase.stripeDepth", "vase.voronoiCell", "vase.voronoiGap", "vase.voronoiDepth", "vase.waveAmplitude", "vaseFloor.drainDiameter", "vaseFloor.floorSlope", "vaseFloor.footHeight", "vaseFloor.rubberFootDiameter", "vaseFloor.rubberFootDepth", "vaseFloor.cutoutSize", "vaseFloor.cutoutWeb", "vaseFloor.lampHole", "vaseFloor.puckDiameter", "vaseFloor.lampNotch", "vaseFloor.lampNotchHeight", "vaseFloor.reinforceDepth", "vaseFloor.slitWidth", "vaseFloor.lineWidth", "vasePrint.lineWidth", "vaseParts.legHeight", "vaseParts.legDiameter", "vaseParts.saucerHeight", "vaseParts.saucerGap", "vaseParts.saucerWall", "vaseParts.insertWall", "vaseParts.insertStandoff", "vaseParts.reservoirHeight", "vaseParts.frogHole", "vaseParts.tubeDiameter", "vaseParts.lidClearance", "vaseParts.lidThickness", "vaseParts.lidDepth", "vaseParts.lidHeight", "vaseParts.lidJoint", "vaseParts.threadPitch", "vaseParts.fitClearance"].includes(key);
+  return ["pattiesGap", "pattiesFrame", "pattiesChamfer", "pattiesBase", "pattiesFanTop", "pattiesFanBottom", "pattiesFanSide", "textLineWidth", "textBlockGap", "textEdgeSize", "letterSize", "flushDepth", "iconWidth", "keyringDiameter", "keyringAlong", "positionX", "positionY", "positionZ", "pivotX", "pivotY", "pivotZ", "radius", "length", "width", "height", "bevel", "topRadius", "baseRadius", "curvedConeTop", "thickness", "outerDiameter", "innerDiameter", "textRadius", "extrudeTopOffsetX", "extrudeTopOffsetZ", "toothSize", "toothWidth", "gearBacklash", "centerHole", "slotSmallEnd", "slotCentreDistance", "torusTube", "torusWall", "boxFrameX", "boxFrameY", "boxFrameZ", "sketchLineWidth", "sketchCuttingEdge", "topLength", "topWidth", "bottomLength", "bottomWidth", "diameter", "pitch", "clearance", "axialClearance", "boltClearance", "threadDepth", "threadCoreDiameter", "threadLength", "headHeight", "headDiameter", "collarHeight", "collarDiameter", "driveSize", "driveDepth", "chamfer", "chamferBottom", "headChamfer", "wire", "starOuterSize", "starInnerSize", "starOuterFillet", "starInnerFillet", "heartTipFillet", "crescentThickness", "crescentTipFillet", "sectorEndRadius", "honeycombCellSize", "honeycombWallThickness", "honeycombFrameWidth", "cornerFillet", "topBottomFillet", "bentTubeSize", "bentTubeInner", "bentTubeWall", "bentTubeSegmentLength", "bentTubeBendRadius", "dovetailNeckWidth", "dovetailClearance", "skadisPlate", "skadisClearance", "screwBossHole", "screwBossHoleDepth", "screwBossDiameter", "screwBossGussetHeight", "screwBossGussetThickness", "screwBossReach", "snapFitThickness", "snapFitUndercut", "snapFitClearance", "snapFitFoot", "ribLength", "ribThickness", "ribFootThickness", "portClearance", "hingePinDiameter", "hingeLeafThickness", "hingeClearance", "hingeCornerRadius", "hingeScrewDiameter", "hingeScrewSpacing", "hingeScrewAcross", "hingeNutWidth", "hingeSnapGrip", "screwHoleShaft", "screwHoleHeadDepth", "screwHoleSlotLength", "screwHoleRecess", "screwHoleChamfer", "screwHoleLengthBelowHead", "knurlDepth", "knurlChamfer", "loftBottomWidth", "loftBottomDepth", "loftTopWidth", "loftTopDepth", "loftBottomCorner", "loftTopCorner", "loftOffsetX", "loftOffsetZ", "loftWall", "loftTopWall", "loftSectionHeight", "loftSectionWidth", "loftSectionDepth", "loftSectionCorner", "loftSectionOffsetX", "loftSectionOffsetZ", "gridfinityLabelBackLength", "gridfinityLabelBackOffset", "gridfinityLabelBackWidth", "gridfinityLabelCornerSize", "gridfinityLabelTextSize", "gridfinityLabelFrontLength", "gridfinityLabelFrontOffset", "gridfinityLabelFrontWidth", "gridfinityLabelLeftLength", "gridfinityLabelLeftOffset", "gridfinityLabelLeftWidth", "gridfinityLabelRightLength", "gridfinityLabelRightOffset", "gridfinityLabelRightWidth", "gridfinityScoopRadius", "gridfinityFloorHeight", "gridfinityLipChamfer", "gridfinityWallThickness", "gridfinityDrawerWidth", "gridfinityDrawerDepth", "gridfinityPaddingBack", "gridfinityPaddingFront", "gridfinityPaddingLeft", "gridfinityPaddingRight", "gridfinityOverhangBack", "gridfinityOverhangFront", "gridfinityOverhangLeft", "gridfinityOverhangRight", "gridfinityOverhangChamfer", "gridfinityCornerRadius", "gridfinityBinCornerRadius", "gridfinitySwallowtailClearance", "gridfinityDividerThickness", "gridfinityDividerHeight", "gridfinityDividerPositionX", "gridfinityDividerPositionZ", "gridfinityCompartmentLabelWidth", "gridfinityOpeningCornerSize", "gridfinityOpeningDepthBack", "gridfinityOpeningDepthFront", "gridfinityOpeningDepthLeft", "gridfinityOpeningDepthRight", "gridfinityOpeningWidthBack", "gridfinityOpeningWidthFront", "gridfinityOpeningWidthLeft", "gridfinityOpeningWidthRight", "gridfinityOpeningDistanceBack", "gridfinityOpeningDistanceFront", "gridfinityOpeningDistanceLeft", "gridfinityOpeningDistanceRight", "surfaceSpacing", "surfaceDepth", "surfaceFade", "surfaceMargin", "surfaceCrackWidth", "surfaceCrackRecess", "surfaceTextSize", "surfaceCarbonCross", "surfaceBrickHeight", "surfaceBrickJoint", "surfaceTimberHeight", "surfaceTimberBeam", "surfaceStoneJoint", "surfaceTileGap", "surfaceRingWidth", "surfaceTileHeight", "vase.wall", "vase.bottom", "vase.rimEdgeSize", "vase.baseEdgeSize", "vase.ribDepth", "vase.stripeDepth", "vase.voronoiCell", "vase.voronoiGap", "vase.voronoiDepth", "vase.waveAmplitude", "vaseFloor.drainDiameter", "vaseFloor.floorSlope", "vaseFloor.footHeight", "vaseFloor.rubberFootDiameter", "vaseFloor.rubberFootDepth", "vaseFloor.cutoutSize", "vaseFloor.cutoutWeb", "vaseFloor.lampHole", "vaseFloor.puckDiameter", "vaseFloor.lampNotch", "vaseFloor.lampNotchHeight", "vaseFloor.reinforceDepth", "vaseFloor.slitWidth", "vaseFloor.lineWidth", "vasePrint.lineWidth", "vaseParts.legHeight", "vaseParts.legDiameter", "vaseParts.saucerHeight", "vaseParts.saucerGap", "vaseParts.saucerWall", "vaseParts.insertWall", "vaseParts.insertStandoff", "vaseParts.reservoirHeight", "vaseParts.frogHole", "vaseParts.tubeDiameter", "vaseParts.lidClearance", "vaseParts.lidThickness", "vaseParts.lidDepth", "vaseParts.lidHeight", "vaseParts.lidJoint", "vaseParts.threadPitch", "vaseParts.fitClearance", "archPartWidth", "archPartHeight", "archPartRelief", "archPartSmokeDia", "archPartWall", "archPartClearance"].includes(key);
 }
 
 /**
@@ -1049,6 +1051,151 @@ type ShapePropertyView = {
   keepProportions?: boolean;
 };
 const NO_PROPERTY_VIEW: ShapePropertyView = { loftSection: 0, setLoftSection: () => undefined };
+
+/**
+ * A building part's settings (archPartShape.ts), those its part of the catalogue has: each builds it anew, and its box
+ * follows, stretched as much as it was (archPartSettingsPatch). Which part it is, the search and the cutout are in its
+ * card (ArchPartCard). A cutout has its box only.
+ */
+function archPartProperties(shape: WorkplaneShape, onUpdate: ShapeInspectorUpdate): ShapePropertyConfig[] {
+  if (shape.archPartCutout) return [];
+  const model = archPartModelOf(shape.archPartModel);
+  const params = archPartParams(shape);
+  const offers = archPartOffers(model);
+  const text = archPartModelText(model, getLanguage());
+  const set = (patch: Partial<WorkplaneShape>) => onUpdate(archPartSettingsPatch(shape, patch));
+  const range = (id: keyof WorkplaneShape & string, label: string, value: number, [min, max]: readonly [number, number], step: number, hint?: string): ShapePropertyConfig => ({
+    id,
+    label,
+    value,
+    min,
+    max,
+    step,
+    hint,
+    onChange: (next: number) => set({ [id]: Math.min(max, Math.max(min, step >= 1 ? Math.round(next) : next)) }),
+  });
+  const toggle = (id: keyof WorkplaneShape & string, label: string, value: boolean, hint?: string): ShapePropertyConfig => ({
+    type: "toggle",
+    id,
+    label,
+    value,
+    hint,
+    onChange: (next: boolean) => set({ [id]: next }),
+  });
+  const mount = shape.archPartPose !== "print" || !offers.printPose;
+  return [
+    ...(offers.printPose ? [{
+      type: "select" as const,
+      id: "archPartPose",
+      label: t("archPart.pose"),
+      value: shape.archPartPose === "print" ? "print" : "mount",
+      options: [{ value: "mount", label: t("archPart.poseMount") }, { value: "print", label: t("archPart.posePrint") }],
+      hint: shape.archPartPose === "print" ? text.bed : undefined,
+      onChange: (value: string) => set({ archPartPose: value === "print" ? "print" : undefined }),
+    }] : []),
+    range("archPartWidth", text.width ?? t("archPart.width"), params.w, ARCH_PART_LIMITS.width, 0.5),
+    range("archPartHeight", t("archPart.height"), params.h, ARCH_PART_LIMITS.height, 0.5, t("archPart.sizeHint")),
+    range("archPartRelief", t("archPart.relief"), params.relief, ARCH_PART_LIMITS.relief, 0.1),
+    range("archPartPanes", text.panes || t("archPart.panes"), params.panes, ARCH_PART_LIMITS.panes, 1),
+    ...(offers.arch ? [range("archPartArch", t("archPart.arch"), params.arch, ARCH_PART_LIMITS.arch, 1)] : []),
+    ...(offers.roof ? [range("archPartRoofAngle", t("archPart.roofAngle"), params.roofAngle, ARCH_PART_LIMITS.roofAngle, 1)] : []),
+    ...(offers.text ? [{
+      type: "text" as const,
+      id: "archPartText",
+      label: t("archPart.text"),
+      value: params.signText ?? "",
+      maxLength: ARCH_PART_MAX_TEXT,
+      onChange: (value: string) => set({ archPartText: value }),
+    }] : []),
+    ...(offers.glass ? [toggle("archPartOpenPanes", t("archPart.openPanes"), params.windowEmpty)] : []),
+    ...(offers.lightHole ? [toggle("archPartLightHole", t("archPart.lightHole"), params.lightHole)] : []),
+    ...(offers.chimney ? [toggle("archPartHollow", t("archPart.hollow"), params.chimneyHollow)] : []),
+    ...(offers.chimney && params.chimneyHollow ? [range("archPartSmokeDia", t("archPart.smokeDia"), params.smokeDia, ARCH_PART_LIMITS.smokeDia, 0.1)] : []),
+    ...(offers.cutout ? [range("archPartWall", t("archPart.wall"), params.wall, ARCH_PART_LIMITS.wall, 0.1)] : []),
+    range("archPartClearance", t("archPart.clearance"), params.clearance, ARCH_PART_LIMITS.clearance, 0.05),
+    toggle("archPartBevel", t("archPart.bevel"), params.bevel45),
+    ...(mount ? [toggle("archPartSmoothTexture", t("archPart.smoothTexture"), shape.archPartSmoothTexture !== false, t("archPart.smoothTextureHint"))] : []),
+  ];
+}
+
+/**
+ * A building part's card, open and first: which part of the catalogue it is - found by its style or by a word, in German
+ * or English - what it is like and how it prints, and the cutout to lay beside it.
+ */
+function ArchPartCard({ shape, disabled, onUpdate, onAddCutout }: {
+  shape: WorkplaneShape;
+  disabled: boolean;
+  onUpdate: ShapeInspectorUpdate;
+  onAddCutout?: () => void;
+}) {
+  const [open, setOpen] = useState(true);
+  const [query, setQuery] = useState("");
+  const [style, setStyle] = useState("");
+  const language = getLanguage();
+  if (shape.archPartCutout) {
+    return <p className="name-tag-hint arch-part-cutout-note">{t("archPart.cutoutNote")}</p>;
+  }
+  const model = archPartModelOf(shape.archPartModel);
+  const text = archPartModelText(model, language);
+  const words = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const shown = ARCH_PART_MODELS.filter((entry) => {
+    if (style && entry.cat !== style) return false;
+    const haystack = `${entry.name} ${entry.enName} ${entry.id} ${entry.hint} ${entry.enHint}`.toLowerCase();
+    return words.every((word) => haystack.includes(word));
+  });
+  const categoryLabel = (id: string) => t(`archPart.cat.${id}` as MessageKey);
+  // The part it is stays in the list, also when the search would leave it out, so the field never shows another.
+  const options = [...(shown.some((entry) => entry.id === model.id) ? [] : [model]), ...shown].map((entry) => ({
+    value: entry.id,
+    label: archPartModelText(entry, language).name,
+    group: categoryLabel(entry.cat),
+  }));
+  const offers = archPartOffers(model);
+  const cutoutPossible = offers.cutout && shape.archPartPose !== "print" && archPartHasCutout(shape);
+  return (
+    <div className={`property-card name-tag-card arch-part-card ${open ? "" : "collapsed"}`}>
+      <button className="property-card-header" type="button" aria-expanded={open} aria-controls={`arch-part-${shape.id}`} onClick={() => setOpen((current) => !current)}>
+        <span>{t("shape.archPart")}</span>
+        <ChevronUp className={open ? "" : "collapsed"} size={25} strokeWidth={2.8} />
+      </button>
+      {open ? (
+        <div className="property-list name-tag-body" id={`arch-part-${shape.id}`} data-testid="arch-part-card">
+          <label className="text-property arch-part-search">
+            <span>{t("archPart.search")}</span>
+            <input type="search" value={query} disabled={disabled} placeholder={t("archPart.search")} onChange={(event) => setQuery(event.currentTarget.value)} />
+          </label>
+          <SelectProperty
+            type="select"
+            label={t("archPart.style")}
+            value={style}
+            options={[{ value: "", label: t("archPart.allStyles") }, ...ARCH_PART_CATEGORIES.map((category) => ({ value: category.id, label: categoryLabel(category.id) }))]}
+            disabled={disabled}
+            onChange={setStyle}
+          />
+          <SelectProperty
+            type="select"
+            label={t("archPart.model")}
+            value={model.id}
+            options={options}
+            hint={shown.length ? text.hint : t("archPart.noMatch")}
+            disabled={disabled}
+            onChange={(id) => {
+              if (id !== model.id) onUpdate(archPartModelPatch(shape, id));
+            }}
+          />
+          {offers.cutout && onAddCutout ? (
+            <>
+              <button className="inspector-action-button arch-part-add-cutout" type="button" disabled={disabled || !cutoutPossible} onClick={onAddCutout}>
+                {t("archPart.addCutout")}
+              </button>
+              <p className="name-tag-hint">{t(cutoutPossible ? "archPart.cutoutHint" : "archPart.noCutout")}</p>
+            </>
+          ) : null}
+        </div>
+      ) : null}
+    </div>
+  );
+}
 
 /** How a ready figure of Patties stands in the one list of patterns and figures: this, then the figure's name. */
 const MOTIF_CHOICE = "motif:";
@@ -3485,6 +3632,16 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
     ];
   }
 
+  if (shape.kind === "archPart") {
+    // The box stretches the part; its own settings build it anew.
+    return [
+      { id: "length", label: t("prop.length"), value: depth, min: MIN_SHAPE_SIZE, max: 400, onChange: setDepth },
+      { id: "width", label: t("prop.width"), value: width, min: MIN_SHAPE_SIZE, max: 400, onChange: setWidth },
+      { id: "height", label: t("prop.height"), value: shape.height, min: MIN_SHAPE_SIZE, max: 400, onChange: setHeight },
+      ...archPartProperties(shape, onUpdate),
+    ];
+  }
+
   if (shape.kind === "cove") {
     // The hollow's radius beside the sizes: the smallest the sides allow unless one is set, and never below it.
     const land = coveLand(width, shape.height, shape.coveLand);
@@ -5538,6 +5695,7 @@ export function ShapeInspector({
   fan,
   foldingHandle,
   referenceImage,
+  onArchPartCutout,
   onInteractionActiveChange,
   onSnapGridAwayChange,
   proportionLock = false,
@@ -5635,6 +5793,8 @@ export function ShapeInspector({
   foldingHandle?: FoldingHandleControls | null;
   /** The reference image card's wiring (#680), for a reference image; null for anything else. */
   referenceImage?: ReferenceImageControls | null;
+  /** Lays a building part's cutout beside it (archPartCutoutShape); missing where that cannot be done. */
+  onArchPartCutout?: () => void;
   onInteractionActiveChange?: (active: boolean) => void;
   /** The snap control lives in the expanded panel; collapsed, the workplane shows its own. */
   /** Called with true while the inspector does not carry the snap grid control (collapsed, or floating), so the workplane shows it. */
@@ -6229,6 +6389,7 @@ export function ShapeInspector({
       {shape.kind === "text" && onLayerText ? <MakeLayersButton disabled={frozen} onLayerText={onLayerText} /> : null}
       {qrCode ? <QrCodeCard key={`qr-code-${shape.id}`} shapeId={shape.id} controls={qrCode} disabled={frozen} /> : null}
       {foldingHandle ? <FoldingHandleCard key={`folding-handle-${shape.id}`} shapeId={shape.id} controls={foldingHandle} workspace={workspace} disabled={frozen} onInteractionActiveChange={onInteractionActiveChange} /> : null}
+      {shape.kind === "archPart" ? <ArchPartCard key={`arch-part-${shape.id}`} shape={shape} disabled={frozen} onUpdate={onUpdate} onAddCutout={onArchPartCutout} /> : null}
       {fan ? <FanCard key={`fan-${shape.id}`} shapeId={shape.id} controls={fan} workspace={workspace} disabled={frozen} onInteractionActiveChange={onInteractionActiveChange} /> : null}
       {sbcBoard ? <SbcBoardCard key={`sbc-board-${shape.id}`} shapeId={shape.id} controls={sbcBoard} workspace={workspace} disabled={frozen} onInteractionActiveChange={onInteractionActiveChange} /> : null}
       {referenceImage ? <ReferenceImageCard key={`reference-image-${shape.id}`} shapeId={shape.id} controls={referenceImage} workspace={workspace} locked={frozen} onInteractionActiveChange={onInteractionActiveChange} /> : null}

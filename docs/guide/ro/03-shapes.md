@@ -312,3 +312,26 @@ Cu {{ui:patties.group.figures}} se repetă o singură figură: o inimă, o pică
 {{ui:inspector.pattiesSvg}}, sub setări, salvează marginea plăcii și fiecare figură ca desen în milimetri, pentru un laser de tăiat sau un plotter de tăiere.
 
 O placă cu model este o plasă (mesh), ca un model importat: poate fi grupată, tăiată și exportată ca STL sau 3MF, iar un export STEP o omite.
+
+## Elemente de construcție pentru case în miniatură
+
+Uși, ferestre, vitrine, lucarne, coșuri de fum, garguie și firme pentru o casă în miniatură sau o machetă de cale ferată: biblioteca le are sub {{ui:library.section.architecture}}, câte o plăcuță pentru fiecare stil. O plăcuță inserează un element în stilul ei; în cardul elementului alegi apoi oricare dintre cele 60 de elemente sub {{ui:archPart.model}}, restrângând lista cu {{ui:archPart.style}} sau cu un cuvânt în {{ui:archPart.search}}. Elementul se construiește din setările lui, așa că totul se poate schimba oricând:
+
+- {{ui:archPart.width}} și {{ui:archPart.height}} reconstruiesc elementul la acea mărime, așa că arcele și cărămizile își păstrează forma. Tragerea de mânere doar îl întinde.
+- Rândurile de dedesubt arată ce are acest element: {{ui:archPart.relief}}, împărțirea lui (șprosuri, panouri, scânduri), {{ui:archPart.arch}}, {{ui:archPart.roofAngle}} pentru o lucarnă, {{ui:archPart.text}} pentru o firmă, {{ui:archPart.hollow}} cu {{ui:archPart.smokeDia}} pentru un generator de fum și {{ui:archPart.openPanes}} pentru a pune folie transparentă din spate.
+- {{ui:archPart.bevel}}: glafurile și cornișele sunt înclinate dedesubt, așa că elementul se printează fără suporturi.
+
+Un element nou stă culcat pe spate, pe partea care se lipește: așa se și printează cel mai bine. Mută-l peste un perete și se așază vertical pe perete, așa cum orice formă nouă se așază pe fața de sub cursor; un element pe care îl ai deja ajunge acolo cu [[C]]. O lucarnă se așază la fel pe un acoperiș înclinat. O firmă suspendată și un coș de fum oferă și {{ui:archPart.posePrint}} sub {{ui:archPart.pose}}.
+
+Așază întâi elementele, apoi dă-i peretelui textura de suprafață: cărămizile, pietrele, scândurile și Fachwerk-ul se termină curat în jurul fiecărui element de pe perete, cu {{ui:archPart.clearance}} mai departe, iar elementul stă pe un pat neted. {{ui:archPart.smoothTexture}} dezactivează asta pentru un element. Dacă muți un element mai târziu, refă textura.
+
+{{ui:archPart.addCutout}} pune lângă element, ca gaură, deschiderea care îi aparține în spate: deschiderile din spatele geamurilor pentru o lumină, deschiderea de sub o lucarnă, canalul de fum al unui coș gol prin acoperiș. {{ui:archPart.wall}} stabilește cât de adânc ajunge. Grupeaz-o cu peretele sau cu acoperișul și trece prin ele.
+
+### Pas cu pas: un perete de cărămidă cu o fereastră
+
+1. Inserează o {{ui:shape.box}} ca perete și dă-i, de exemplu, 100 × 4 × 70 mm.
+2. Deschide {{ui:library.section.architecture}} în bibliotecă și trage o fereastră pe fața din față a peretelui. Stă vertical pe perete, cu spatele lipit de el.
+3. În cardul ferestrei, alege alt element sub {{ui:archPart.model}} dacă vrei și setează {{ui:archPart.width}} și {{ui:archPart.height}}.
+4. Pentru o lumină în casă, setează {{ui:archPart.wall}} la grosimea peretelui (aici 4 mm) și fă clic pe {{ui:archPart.addCutout}}. Selectează peretele și decupajul și fă clic pe {{ui:editor.tool.group}} ([[Ctrl]]+[[G]]): acum peretele are deschiderea din spatele geamurilor.
+5. Selectează peretele, deschide {{ui:inspector.surfaceTexture}} și alege {{ui:surfaceTexture.bricks}}. Cărămizile se opresc în jurul ferestrei, iar ea păstrează un pat neted pe care să fie lipită.
+6. Printează fereastra culcată pe spate, așa cum stă un element nou, și lipește-o pe patul ei. Sau printeaz-o împreună cu peretele, cu peretele culcat pe spate: glafurile înclinate nu au nevoie de suporturi.

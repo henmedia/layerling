@@ -837,7 +837,8 @@ export function SecondaryToolbar({
       }
       return;
     }
-    onAddShape({ ...shape, name: shapeAssetLabel(shape) });
+    // A building part keeps the plain name: it is then called after the part it is, not after its style's tile.
+    onAddShape({ ...shape, name: shape.kind === "archPart" ? shape.name : shapeAssetLabel(shape) });
     closeShapesAfterPick();
   };
   const addSketchShapeFromMenu = (primitive: SketchPrimitive) => {

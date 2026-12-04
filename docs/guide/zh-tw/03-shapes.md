@@ -308,3 +308,26 @@ layerling 的每個零件都從一個形狀開始。其餘一切都是由形狀�
 設定下方的 {{ui:inspector.pattiesSvg}} 會把板的邊緣和每個圖形儲存為以公釐為單位的圖面，用於雷射切割機或割字機。
 
 圖案板是網格，和匯入的模型一樣：可以成組、切割，並匯出為 STL 或 3MF；STEP 匯出會略過它。
+
+## 模型房屋的建築部件
+
+用於模型房屋或鐵道模型的門、窗、店面、老虎窗、煙囪、滴水獸和招牌：資料庫的 {{ui:library.section.architecture}} 下有它們，每種風格一個圖塊。圖塊會放入該風格的一個部件；接著在部件卡片的 {{ui:archPart.model}} 中可選擇 60 個部件中的任何一個，可用 {{ui:archPart.style}} 或在 {{ui:archPart.search}} 中輸入詞語來縮小範圍。部件由自身的設定產生，因此隨時都能修改：
+
+- {{ui:archPart.width}} 和 {{ui:archPart.height}} 會依該尺寸重新產生部件，拱和磚塊保持原有形狀。拖曳控制點只會拉伸它。
+- 下方各列顯示這個部件具備的選項：{{ui:archPart.relief}}、它的分格（窗櫺、鑲板、木板）、{{ui:archPart.arch}}、老虎窗的 {{ui:archPart.roofAngle}}、招牌的 {{ui:archPart.text}}、用於發煙器的 {{ui:archPart.hollow}} 和 {{ui:archPart.smokeDia}}，以及從背面裝入透明膠片的 {{ui:archPart.openPanes}}。
+- {{ui:archPart.bevel}}：窗台和簷口底部是斜的，因此部件不需支撐即可列印。
+
+新部件背面朝下躺著，也就是黏貼的那一面：這樣列印效果也最好。把它移到牆上方，它就會直立落在牆上，就像每個新形狀都會落在指標下方的面上一樣；已有的部件可以用 [[C]] 移過去。老虎窗同樣會落在斜屋頂上。掛式招牌和煙囪在 {{ui:archPart.pose}} 中還提供 {{ui:archPart.posePrint}}。
+
+先放好部件，再為牆產生表面紋理：磚、石、木板和木構架會在牆上每個部件周圍整齊地結束，留出 {{ui:archPart.clearance}}，部件坐在平滑的底面上。{{ui:archPart.smoothTexture}} 可為單一部件關閉此功能。之後若移動了部件，請重新產生紋理。
+
+{{ui:archPart.addCutout}} 會把部件背後所需的開口當作孔放在它旁邊：玻璃後方放燈的開口、老虎窗下方的開口、空心煙囪穿過屋頂的煙道。{{ui:archPart.wall}} 決定它有多深。將它與牆或屋頂組成群組，它就會穿透過去。
+
+### 逐步操作：有窗戶的磚牆
+
+1. 放入一個 {{ui:shape.box}} 當作牆，例如設為 100 × 4 × 70 mm。
+2. 在資料庫中開啟 {{ui:library.section.architecture}}，把一扇窗拖到牆的正面。它會直立在牆上，背面貼著牆。
+3. 如果需要，可在窗戶的卡片中從 {{ui:archPart.model}} 選擇另一個部件，並設定 {{ui:archPart.width}} 和 {{ui:archPart.height}}。
+4. 若要在房屋裡裝燈，把 {{ui:archPart.wall}} 設為牆的厚度（這裡是 4 mm），然後點擊 {{ui:archPart.addCutout}}。選取牆和開孔，點擊 {{ui:editor.tool.group}}（[[Ctrl]]+[[G]]）：現在牆上就有了玻璃後方的開口。
+5. 選取牆，開啟 {{ui:inspector.surfaceTexture}}，選擇 {{ui:surfaceTexture.bricks}}。磚塊會在窗戶周圍停止，窗戶保留一塊平滑的底面以便黏貼。
+6. 讓窗戶背面朝下列印，就像新部件躺著的樣子，然後把它黏到底面上。也可以讓牆背面朝下，把窗戶和牆一起列印：傾斜的窗台不需支撐。

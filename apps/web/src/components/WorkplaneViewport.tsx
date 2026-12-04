@@ -329,6 +329,8 @@ type WorkplaneViewportProps = {
   onTextBlock?: (lines: string[], options: TextBlockOptions) => void;
   /** Fixes the selected key ring tab to the nearest tag, where it was put (#598). */
   onFixKeyringTab?: () => void;
+  /** Lays the selected building part's cutout beside it (archPartWall.ts). */
+  onArchPartCutout?: () => void;
   /** Puts the selected D-Sub opening's screw holes beside it. */
   onPortPresetWithScrewHoles?: (patch: Partial<WorkplaneShape>) => void;
   /** The selected name tag as its card shows it (#215). */
@@ -2012,6 +2014,7 @@ export function WorkplaneViewport({
   onTextTags,
   onTextBlock,
   onFixKeyringTab,
+  onArchPartCutout,
   onPortPresetWithScrewHoles,
   textLayerStack,
   iconTag,
@@ -11231,6 +11234,7 @@ export function WorkplaneViewport({
           onTextTags={onTextTags}
           onTextBlock={onTextBlock}
           onFixKeyringTab={onFixKeyringTab}
+          onArchPartCutout={onArchPartCutout}
           onPortPresetWithScrewHoles={onPortPresetWithScrewHoles}
           textLayerStack={textLayerStack}
           iconTag={iconTag}

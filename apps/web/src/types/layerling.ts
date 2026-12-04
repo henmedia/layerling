@@ -52,6 +52,7 @@ export type ShapeKind =
   | "polygon"
   | "icosahedron"
   | "ruler"
+  | "archPart"
   | "mesh";
 
 /** Outline of a port opening (portGeometry.ts): rounded corners, or the lower corners cut as on these sockets. */
@@ -1650,6 +1651,49 @@ export type WorkplaneShape = {
   coveRadius?: number;
   /** Cove: how thick its two thin ends are cut square, in mm; missing or 0 lets the hollow run out to nothing (lib/coveGeometry). */
   coveLand?: number;
+  /**
+   * Architectural part (lib/archPartShape.ts, the generator in lib/archParts/engine.ts): which of the 60 doors, windows,
+   * shop fronts, dormers, chimneys and signs it is, by the catalogue's id. Its box is the part's size; the settings
+   * below are the generator's, each missing for the model's own default.
+   */
+  archPartModel?: string;
+  /** The part's own width and height on the facade, mm (a hanging sign: how far it reaches out, and its height). */
+  archPartWidth?: number;
+  archPartHeight?: number;
+  /** How far the frame stands out of the wall, mm. */
+  archPartRelief?: number;
+  /** Panes, planks, stones or tracery: how many divisions (0 to 5; what they divide depends on the model). */
+  archPartPanes?: number;
+  /** The arch: 12 to 34 a flat segmental arch, 50 a round arch, 75 to 100 a pointed Gothic arch. */
+  archPartArch?: number;
+  /** The panes left open for a clear film glued behind them (missing: open); false prints them closed. */
+  archPartOpenPanes?: boolean;
+  /** The opening behind the panes cut through the wall for a light inside (the cutout, archPartCutout; missing: yes). */
+  archPartLightHole?: boolean;
+  /** A chimney hollow all the way down for a smoke generator, with the flue cut through the roof (missing: yes). */
+  archPartHollow?: boolean;
+  /** The flue's inside diameter, mm (3.5 to 10). */
+  archPartSmokeDia?: number;
+  /** Raised letters on a sign or shop front. */
+  archPartText?: string;
+  /** The roof's pitch in degrees (25 to 58), for dormers and roof chimneys. */
+  archPartRoofAngle?: number;
+  /** The wall's (or the roof's) thickness, mm: how deep the cutout for the light or the flue goes. */
+  archPartWall?: number;
+  /** The gap left between the part and the bricks, stones, boards or tiles of a textured wall round it, mm. */
+  archPartClearance?: number;
+  /** Sills and cornices bevelled at 45 degrees underneath, so they print without supports (missing: yes). */
+  archPartBevel?: boolean;
+  /**
+   * How the part lies: "mount" (missing) with its back - the face glued to the wall or roof - as its underside, so it
+   * goes onto a wall with Cruise (C) and prints flat; "print" turned for printing without supports where that differs
+   * (a hanging sign on its side, a roof chimney upside down, a dormer on its roof cut).
+   */
+  archPartPose?: "mount" | "print";
+  /** This body is the part's cutout, a hole: the openings for the light behind its panes, a dormer's roof opening or a chimney's flue. */
+  archPartCutout?: boolean;
+  /** A textured wall or roof the part sits on keeps its texture away from under the part (missing: yes). */
+  archPartSmoothTexture?: boolean;
   /** Torus: how thick the tube is seen from above, as a share of the outer size; the height only squashes it (#981). */
   torusTubeRatio?: number;
   /** Torus: how far the tube's cut runs round its own middle, centred on its bottom, the gap opening at the top, in degrees (1 to 360; 180 is the lower half with a flat top). */

@@ -312,3 +312,26 @@ Med {{ui:patties.group.figures}} gjentas én figur: et hjerte, en dråpe, en må
 {{ui:inspector.pattiesSvg}}, nedenfor innstillingene, lagrer kanten på platen og hver figur som en tegning i millimeter, for laserskjærer eller skjæreplotter.
 
 En mønsterplate er et nett slik som en importert modell: den kan grupperes, kuttes og eksporteres som STL eller 3MF, og en STEP-eksport utelater den.
+
+## Bygningsdeler til modellhus
+
+Dører, vinduer, butikkfasader, arker, skorsteiner, gargoyler og skilt til et modellhus eller en modelljernbane: biblioteket har dem under {{ui:library.section.architecture}}, én rute for hver stil. En rute setter inn en del i sin stil; i delens kort velger du så hvilken som helst av de 60 delene under {{ui:archPart.model}}, avgrenset med {{ui:archPart.style}} eller med et ord i {{ui:archPart.search}}. Delen bygges ut fra innstillingene sine, så alt kan endres når som helst:
+
+- {{ui:archPart.width}} og {{ui:archPart.height}} bygger delen på nytt i den størrelsen, så buer og murstein beholder formen. Å dra i håndtakene strekker den bare.
+- Radene under viser hva akkurat denne delen har: {{ui:archPart.relief}}, inndelingen (sprosser, speil, bord), {{ui:archPart.arch}}, {{ui:archPart.roofAngle}} for en ark, {{ui:archPart.text}} for et skilt, {{ui:archPart.hollow}} med {{ui:archPart.smokeDia}} for en røykgenerator, og {{ui:archPart.openPanes}} for å sette inn klar folie bakfra.
+- {{ui:archPart.bevel}}: vinduskarmer og gesimser er skrå på undersiden, så delen skrives ut uten støtte.
+
+En ny del ligger på ryggen, på siden som limes på: slik skrives den også best ut. Før den over en vegg, så lander den oppreist på veggen, slik hver ny form lander på flaten under pekeren; en del du allerede har, flytter du dit med [[C]]. En ark lander på samme måte på et skrått tak. Et hengeskilt og en skorstein tilbyr også {{ui:archPart.posePrint}} under {{ui:archPart.pose}}.
+
+Plasser delene først, og gi så veggen overflatestrukturen sin: murstein, stein, bord og bindingsverk slutter pent rundt hver del på veggen, {{ui:archPart.clearance}} lenger ute, og delen sitter på et glatt leie. {{ui:archPart.smoothTexture}} slår dette av for én del. Flytter du en del senere, lager du strukturen på nytt.
+
+{{ui:archPart.addCutout}} legger åpningen som hører til bak delen, ved siden av den som et hull: åpningene bak rutene for en lampe, åpningen under en ark, røykkanalen i en hul skorstein gjennom taket. {{ui:archPart.wall}} bestemmer hvor dypt det går. Grupper det med veggen eller taket, så går det gjennom.
+
+### Steg for steg: en mursteinsvegg med vindu
+
+1. Sett inn en {{ui:shape.box}} som vegg, og gi den for eksempel 100 × 4 × 70 mm.
+2. Åpne {{ui:library.section.architecture}} i biblioteket, og dra et vindu over på forsiden av veggen. Det står oppreist på veggen, med ryggen mot den.
+3. I vinduets kort velger du en annen del under {{ui:archPart.model}} hvis du vil, og stiller inn {{ui:archPart.width}} og {{ui:archPart.height}}.
+4. For en lampe inne i huset setter du {{ui:archPart.wall}} til veggens tykkelse (her 4 mm) og klikker på {{ui:archPart.addCutout}}. Velg veggen og utskjæringen, og klikk på {{ui:editor.tool.group}} ([[Ctrl]]+[[G]]): nå har veggen åpningen bak rutene.
+5. Velg veggen, åpne {{ui:inspector.surfaceTexture}} og velg {{ui:surfaceTexture.bricks}}. Mursteinene stopper rundt vinduet, og det beholder et glatt leie å limes på.
+6. Skriv ut vinduet på ryggen, slik en ny del ligger, og lim det på leiet sitt. Eller skriv det ut sammen med veggen, mens veggen ligger på ryggen: de skrå vinduskarmene trenger ingen støtte.

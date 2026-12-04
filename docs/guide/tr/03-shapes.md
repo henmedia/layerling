@@ -312,3 +312,26 @@ Düz, yuvarlak bir vazo, döndürülmüş bir eskiz gibi tam bir katı gövdedir
 Ayarların altındaki {{ui:inspector.pattiesSvg}}, lazer kesici veya kesim plotteri için plakanın kenarını ve her figürü milimetre cinsinden bir çizim olarak kaydeder.
 
 Desen plakası, içe aktarılmış bir model gibi bir ağdır: gruplandırılabilir, kesilebilir ve STL veya 3MF olarak dışa aktarılabilir; STEP dışa aktarımı ise onu dışarıda bırakır.
+
+## Maket evler için yapı parçaları
+
+Bir maket ev veya model demiryolu düzeni için kapılar, pencereler, dükkân cepheleri, çatı pencereleri, bacalar, gargoyller ve tabelalar: kütüphanede {{ui:library.section.architecture}} altında bulunurlar, her stil için bir kutucuk. Bir kutucuk kendi stilinde bir parça ekler; parçanın kartında {{ui:archPart.model}} altında 60 parçadan herhangi birini seçebilir, listeyi {{ui:archPart.style}} ile veya {{ui:archPart.search}} alanına bir kelime yazarak daraltabilirsiniz. Parça kendi ayarlarından oluşturulur, bu yüzden her şeyi her an değiştirebilirsiniz:
+
+- {{ui:archPart.width}} ve {{ui:archPart.height}} parçayı o boyutta yeniden oluşturur, böylece kemerler ve tuğlalar biçimlerini korur. Tutamaçlardan çekmek onu yalnızca uzatır.
+- Alttaki satırlar bu parçada nelerin olduğunu gösterir: {{ui:archPart.relief}}, bölmeleri (kayıtlar, tablalar, tahtalar), {{ui:archPart.arch}}, çatı penceresi için {{ui:archPart.roofAngle}}, tabela için {{ui:archPart.text}}, duman jeneratörü için {{ui:archPart.hollow}} ile {{ui:archPart.smokeDia}} ve arkadan şeffaf film yerleştirmek için {{ui:archPart.openPanes}}.
+- {{ui:archPart.bevel}}: pencere denizlikleri ve silmeler alttan eğimlidir, böylece parça desteksiz yazdırılır.
+
+Yeni bir parça sırtüstü, yapıştırılan yüzü üzerinde yatar: en iyi yazdırıldığı konum da budur. Onu bir duvarın üzerine getirdiğinizde duvara dik olarak oturur; tıpkı her yeni şeklin işaretçinin altındaki yüzeye oturması gibi. Zaten var olan bir parçayı oraya [[C]] ile taşırsınız. Bir çatı penceresi de eğimli bir çatıya aynı şekilde oturur. Asılı bir tabela ve bir baca, {{ui:archPart.pose}} altında {{ui:archPart.posePrint}} seçeneğini de sunar.
+
+Önce parçaları yerleştirin, ardından duvara yüzey dokusunu verin: tuğlalar, taşlar, tahtalar ve ahşap karkas, duvardaki her parçanın çevresinde {{ui:archPart.clearance}} kadar dışarıda temiz bir şekilde biter ve parça pürüzsüz bir yatağın üzerinde durur. {{ui:archPart.smoothTexture}} bunu tek bir parça için kapatır. Bir parçayı sonradan taşırsanız dokuyu yeniden oluşturun.
+
+{{ui:archPart.addCutout}}, parçanın arkasına ait olan açıklığı bir delik olarak parçanın yanına koyar: ışık için camların arkasındaki açıklıklar, bir çatı penceresinin altındaki açıklık, içi boş bir bacanın çatıdan geçen duman kanalı. {{ui:archPart.wall}} ne kadar derine ulaştığını belirler. Onu duvarla veya çatıyla gruplayın, içinden geçer.
+
+### Adım adım: pencereli bir tuğla duvar
+
+1. Duvar olarak bir {{ui:shape.box}} ekleyin ve ona örneğin 100 × 4 × 70 mm ölçü verin.
+2. Kütüphanede {{ui:library.section.architecture}} bölümünü açın ve bir pencereyi duvarın ön yüzüne sürükleyin. Pencere, sırtı duvara dayalı olarak duvarın üzerinde dik durur.
+3. İsterseniz pencerenin kartında {{ui:archPart.model}} altında başka bir parça seçin ve {{ui:archPart.width}} ile {{ui:archPart.height}} değerlerini ayarlayın.
+4. Evin içinde bir ışık için {{ui:archPart.wall}} değerini duvarın kalınlığına (burada 4 mm) ayarlayın ve {{ui:archPart.addCutout}} öğesine tıklayın. Duvarı ve kesimi seçip {{ui:editor.tool.group}} ([[Ctrl]]+[[G]]) öğesine tıklayın: duvarda artık camların arkasındaki açıklık var.
+5. Duvarı seçin, {{ui:inspector.surfaceTexture}} kartını açın ve {{ui:surfaceTexture.bricks}} seçeneğini seçin. Tuğlalar pencerenin çevresinde durur ve pencerenin yapıştırılacağı pürüzsüz bir yatak kalır.
+6. Pencereyi, yeni bir parçanın yattığı gibi sırtüstü yazdırın ve yatağına yapıştırın. Ya da duvar sırtüstü yatarken onu duvarla birlikte yazdırın: eğimli denizlikler destek gerektirmez.

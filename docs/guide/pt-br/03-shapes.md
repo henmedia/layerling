@@ -312,3 +312,26 @@ Com {{ui:patties.group.figures}}, uma única figura se repete: um coração, uma
 {{ui:inspector.pattiesSvg}}, abaixo das configurações, salva a borda da placa e cada figura como um desenho em milímetros, para uma cortadora a laser ou plotter de recorte.
 
 Uma placa com padrão é uma malha, como um modelo importado: pode ser agrupada, recortada e exportada como STL ou 3MF, e uma exportação STEP a deixa de fora.
+
+## Peças de construção para casas em miniatura
+
+Portas, janelas, fachadas de loja, águas-furtadas, chaminés, gárgulas e placas para uma casa em miniatura ou uma maquete de ferrovia: a biblioteca as tem em {{ui:library.section.architecture}}, um bloco para cada estilo. Um bloco insere uma peça do seu estilo; no cartão da peça você escolhe qualquer uma das 60 peças em {{ui:archPart.model}}, filtrando com {{ui:archPart.style}} ou com uma palavra em {{ui:archPart.search}}. A peça é construída a partir das suas configurações, então tudo pode ser mudado a qualquer momento:
+
+- {{ui:archPart.width}} e {{ui:archPart.height}} constroem a peça de novo nesse tamanho, então arcos e tijolos mantêm a forma. Puxar as alças só a estica.
+- As linhas abaixo mostram o que esta peça tem: {{ui:archPart.relief}}, suas divisões (travessas, almofadas, tábuas), {{ui:archPart.arch}}, {{ui:archPart.roofAngle}} para uma água-furtada, {{ui:archPart.text}} para uma placa, {{ui:archPart.hollow}} com {{ui:archPart.smokeDia}} para um gerador de fumaça, e {{ui:archPart.openPanes}} para colocar filme transparente por trás.
+- {{ui:archPart.bevel}}: peitoris e cornijas são inclinados por baixo, então a peça imprime sem suportes.
+
+Uma peça nova fica deitada de costas, sobre o lado que é colado: é também assim que ela imprime melhor. Passe-a sobre uma parede e ela pousa em pé na parede, como toda forma nova pousa na face sob o ponteiro; uma peça que você já tem vai para lá com [[C]]. Uma água-furtada pousa do mesmo jeito sobre um telhado inclinado. Uma placa pendurada e uma chaminé também oferecem {{ui:archPart.posePrint}} em {{ui:archPart.pose}}.
+
+Posicione as peças primeiro e depois dê à parede sua textura de superfície: tijolos, pedras, tábuas e enxaimel terminam de forma limpa em volta de cada peça na parede, com {{ui:archPart.clearance}} a mais, e a peça fica sobre um leito liso. {{ui:archPart.smoothTexture}} desliga isso para uma peça. Se você mover uma peça depois, faça a textura de novo.
+
+{{ui:archPart.addCutout}} coloca ao lado da peça, como furo, a abertura que fica atrás dela: as aberturas atrás dos vidros para uma luz, a abertura sob uma água-furtada, o duto de uma chaminé oca atravessando o telhado. {{ui:archPart.wall}} define até onde ela vai. Agrupe-a com a parede ou o telhado e ela os atravessa.
+
+### Passo a passo: uma parede de tijolos com janela
+
+1. Insira uma {{ui:shape.box}} como parede e dê a ela, por exemplo, 100 × 4 × 70 mm.
+2. Abra {{ui:library.section.architecture}} na biblioteca e arraste uma janela para a frente da parede. Ela fica em pé na parede, com as costas encostadas nela.
+3. No cartão da janela, escolha outra peça em {{ui:archPart.model}} se quiser, e ajuste {{ui:archPart.width}} e {{ui:archPart.height}}.
+4. Para uma luz dentro da casa, ajuste {{ui:archPart.wall}} para a espessura da parede (aqui 4 mm) e clique em {{ui:archPart.addCutout}}. Selecione a parede e o recorte e clique em {{ui:editor.tool.group}} ([[Ctrl]]+[[G]]): agora a parede tem a abertura atrás dos vidros.
+5. Selecione a parede, abra {{ui:inspector.surfaceTexture}} e escolha {{ui:surfaceTexture.bricks}}. Os tijolos param em volta da janela, e ela mantém um leito liso para ser colada.
+6. Imprima a janela deitada de costas, como fica uma peça nova, e cole-a sobre o seu leito. Ou imprima-a junto com a parede, com a parede deitada de costas: os peitoris inclinados não precisam de suportes.

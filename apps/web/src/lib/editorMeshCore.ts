@@ -20,6 +20,7 @@ import { createHeartGeometry } from "@/lib/heartGeometry";
 import { createCrescentGeometry } from "@/lib/crescentGeometry";
 import { createSectorGeometry } from "@/lib/sectorGeometry";
 import { createCoveGeometry } from "@/lib/coveGeometry";
+import { createArchPartGeometry } from "@/lib/archPartShape";
 import { createSlotGeometry } from "@/lib/slotGeometry";
 import { createDovetailGeometry } from "@/lib/dovetailGeometry";
 import { createSkadisGeometry } from "@/lib/skadisGeometry";
@@ -55,7 +56,7 @@ import { roundSideCount } from "@/lib/roundSideCount";
 import { createThreadGeometry } from "@/lib/threadGeometry";
 import { createSpringGeometry } from "@/lib/springGeometry";
 import { textDisplayGeometry } from "@/lib/textFill";
-import { rememberManifoldRuntime, setManifoldLoader } from "@/lib/manifoldHandle";
+import { loadedManifoldRuntime, rememberManifoldRuntime, setManifoldLoader } from "@/lib/manifoldHandle";
 import { meshForTwist, twistBandCount } from "@/lib/heightSlices";
 import { groupedContentScale, groupedPartSizeScale, scaleGroupedVertices } from "@/lib/groupScale";
 import { quaternionForShape } from "@/lib/geometryRotation";
@@ -830,6 +831,10 @@ function geometryMeshForShape(shape: WorkplaneShape): MeshData | null {
     case "cove":
       geometry = createCoveGeometry(width, height, depth, shape.coveRadius, shape.coveLand);
       break;
+    case "archPart":
+      // As a body for the other tools: the pieces joined, without the open bits the kernel could not take.
+      geometry = createArchPartGeometry(shape, false);
+      break;
     case "polygon":
       geometry = (shape.cornerFillet ?? 0) > 0
         ? createRoundedPolygonGeometry(width, height, depth, shape.sides ?? 6, shape.cornerFillet ?? 0, Boolean(shape.polygonFlat))
@@ -1036,6 +1041,8 @@ function cachedUnplacedMesh(shape: WorkplaneShape) {
 }
 
 function rememberUnplacedMesh(shape: WorkplaneShape, mesh: MeshData) {
+  // A building part built before the kernel arrived is its pieces as they are, not yet one body: built again then.
+  if (shape.kind === "archPart" && !loadedManifoldRuntime()) return;
   if (shape.kind === "text" || (lettered(shape) && !textFontsLoaded()) || mesh.vertices.length > MAX_UNPLACED_MESH_VERTICES) return;
   unplacedMeshCache.push({ shape: { ...shape }, mesh: { name: mesh.name, vertices: mesh.vertices, faces: mesh.faces.map(([a, b, c]) => [a, b, c]) }, fontRevision: customFontRevision(shape.gridfinityLabelFont) });
   let vertexCount = unplacedMeshCache.reduce((sum, entry) => sum + entry.mesh.vertices.length, 0);

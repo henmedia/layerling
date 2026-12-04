@@ -312,3 +312,26 @@ Di bawah {{ui:patties.group.figures}}, satu bentuk diulangi - salah satu daripad
 {{ui:inspector.pattiesSvg}}, di bawah tetapan, menyimpan pinggir plat dan setiap bentuk sebagai lukisan dalam milimeter, untuk pemotong laser atau pemplot pemotong.
 
 Plat corak ialah mesh, seperti model yang diimport: ia boleh dikumpulkan, dipotong dan dieksport sebagai STL atau 3MF, manakala eksport STEP mengabaikannya.
+
+## Bahagian bangunan untuk rumah model
+
+Pintu, tingkap, muka kedai, tingkap loteng, cerobong, gargoyle dan papan tanda untuk rumah model atau susun atur kereta api model: pustaka menyimpannya di bawah {{ui:library.section.architecture}}, satu jubin bagi setiap gaya. Jubin memasukkan satu bahagian dalam gayanya; dalam kad bahagian itu anda boleh memilih mana-mana daripada 60 bahagian di bawah {{ui:archPart.model}}, disaring dengan {{ui:archPart.style}} atau dengan satu perkataan dalam {{ui:archPart.search}}. Bahagian dibina daripada tetapannya, jadi semuanya boleh diubah pada bila-bila masa:
+
+- {{ui:archPart.width}} dan {{ui:archPart.height}} membina semula bahagian pada saiz itu, jadi gerbang dan bata mengekalkan bentuknya. Menarik pemegang hanya meregangkannya.
+- Baris di bawahnya menunjukkan apa yang ada pada bahagian ini: {{ui:archPart.relief}}, pembahagiannya (jeriji, panel, papan), {{ui:archPart.arch}}, {{ui:archPart.roofAngle}} untuk tingkap loteng, {{ui:archPart.text}} untuk papan tanda, {{ui:archPart.hollow}} dengan {{ui:archPart.smokeDia}} untuk penjana asap, dan {{ui:archPart.openPanes}} untuk memasang filem lut sinar dari belakang.
+- {{ui:archPart.bevel}}: ambang tingkap dan bendul condong di sebelah bawah, jadi bahagian itu dicetak tanpa penyokong.
+
+Bahagian baharu terbaring di atas belakangnya, iaitu sisi yang dilekatkan: begitu juga ia paling baik dicetak. Gerakkan ia ke atas dinding dan ia mendarat tegak pada dinding, sama seperti setiap bentuk baharu mendarat pada permukaan di bawah penuding; bahagian yang sudah ada boleh dipindahkan ke situ dengan [[C]]. Tingkap loteng mendarat pada bumbung condong dengan cara yang sama. Papan tanda gantung dan cerobong juga menawarkan {{ui:archPart.posePrint}} di bawah {{ui:archPart.pose}}.
+
+Letakkan bahagian dahulu, kemudian berikan dinding tekstur permukaannya: bata, batu, papan dan rangka kayu separuh timber berakhir dengan kemas di sekeliling setiap bahagian pada dinding, sejauh {{ui:archPart.clearance}} ke luar, dan bahagian duduk di atas alas yang licin. {{ui:archPart.smoothTexture}} mematikan ciri ini untuk satu bahagian. Jika anda mengalihkan bahagian kemudian, buat semula tekstur itu.
+
+{{ui:archPart.addCutout}} meletakkan bukaan yang sepatutnya berada di belakang bahagian di sebelahnya, sebagai lubang: bukaan di belakang kaca tingkap untuk lampu, bukaan di bawah tingkap loteng, serombong cerobong berongga yang menembusi bumbung. {{ui:archPart.wall}} menentukan sedalam mana ia sampai. Kumpulkan ia dengan dinding atau bumbung dan ia akan menembusinya.
+
+### Langkah demi langkah: dinding bata dengan tingkap
+
+1. Masukkan {{ui:shape.box}} sebagai dinding dan berikan saiz, contohnya, 100 × 4 × 70 mm.
+2. Buka {{ui:library.section.architecture}} dalam pustaka dan seret tingkap ke muka depan dinding. Tingkap itu berdiri tegak pada dinding, dengan belakangnya rapat pada dinding.
+3. Dalam kad tingkap, pilih bahagian lain di bawah {{ui:archPart.model}} jika anda mahu, dan tetapkan {{ui:archPart.width}} dan {{ui:archPart.height}}.
+4. Untuk lampu di dalam rumah, tetapkan {{ui:archPart.wall}} kepada ketebalan dinding (4 mm di sini) dan klik {{ui:archPart.addCutout}}. Pilih dinding dan potongan itu, kemudian klik {{ui:editor.tool.group}} ([[Ctrl]]+[[G]]): kini dinding mempunyai bukaan di belakang kaca tingkap.
+5. Pilih dinding, buka {{ui:inspector.surfaceTexture}} dan pilih {{ui:surfaceTexture.bricks}}. Bata berhenti di sekeliling tingkap, dan tingkap kekal dengan alas licin untuk dilekatkan.
+6. Cetak tingkap dalam keadaan terbaring di atas belakangnya, seperti bahagian baharu terletak, dan lekatkan pada alasnya. Atau cetak ia bersama dinding, dengan dinding terbaring di atas belakangnya: ambang tingkap yang condong tidak memerlukan penyokong.
