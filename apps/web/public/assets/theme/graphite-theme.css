@@ -8966,6 +8966,51 @@ html[data-theme="dark"]:where([data-palette="graphite"]) .qr-code-panel small.qr
   color: #ff8a70;
 }
 
+:where(html[data-theme="dark"][data-palette="graphite"]) .tool-insert-paper select {
+  color: #3f3f3f;
+  background: #fff;
+  border: 1px solid #e1e1e1;
+}
+
+:where(html[data-theme="dark"][data-palette="graphite"]) .tool-insert-sheet-edge {
+  fill: rgba(208, 114, 16, 0.12);
+  stroke: #d07210;
+}
+
+:where(html[data-theme="dark"][data-palette="graphite"]) .tool-insert-corner {
+  fill: rgba(255, 255, 255, 0.55);
+  stroke: #d07210;
+}
+
+:where(html[data-theme="dark"][data-palette="graphite"]) .tool-insert-ground {
+  fill: #fff;
+}
+
+:where(html[data-theme="dark"][data-palette="graphite"]) .tool-insert-edge {
+  fill: none;
+  stroke: #2f6fb3;
+}
+
+:where(html[data-theme="dark"][data-palette="graphite"]) .tool-insert-pocket {
+  fill: rgba(208, 114, 16, 0.22);
+  stroke: #d07210;
+}
+
+:where(html[data-theme="dark"][data-palette="graphite"]) .tool-insert-grip {
+  fill: rgba(47, 111, 179, 0.3);
+  stroke: #2f6fb3;
+}
+
+:where(html[data-theme="dark"][data-palette="graphite"]) .tool-insert-panel .tool-insert-size {
+  color: var(--foreground);
+}
+
+html[data-theme="dark"]:where([data-palette="graphite"]) .tool-insert-paper select {
+  color: #cbcbcb;
+  background: #2d2d2d;
+  border-color: #4d4d4d;
+}
+
 :where(html[data-theme="dark"][data-palette="graphite"]) .new-version-notice {
   color: #343434;
   background: #f9f9f9;

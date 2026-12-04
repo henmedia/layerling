@@ -198,6 +198,34 @@ Basplattor utskrivna i flera delar kan fogas ihop med {{ui:prop.gridfinitySwallo
 
 {{ui:prop.gridfinityPuzzle}} fogar ihop delarna av en delad platta med GridFlocks korsningspussel, Jonas Konrads OpenSCAD-generator för basplattor (MIT-licens), utan kilar eller clips att skriva ut. Påslaget ändrar det ingenting på en hel platta; {{ui:inspector.gridfinitySplit}} ger då varje del en flik vid varje cellhörn längs dess skurna sidor bak och till höger, och ett fäste för den på dess skurna sidor fram och till vänster, i plattans hela höjd, så att delarna trycks ihop uppifrån. Hörnen på en del bredvid dess skurna sidor förblir räta, så de hopfogade delarna har inga glipor där. En flik når ungefär 1,2 mm utanför sin del, och ett fästes fingrar, som griper om flikens hals, ungefär 0,5 mm: varje dels storlek rymmer dem, och delningen lämnar plats för dem på byggplattan, så en platta kan behöva en del mer än utan pusslet. {{ui:prop.gridfinityPuzzleFit}} går från 0, löst, till 1, hårt, som GridFlocks passning, och är 0,7 om du inte ändrar den (GridFlock själv börjar på 1): delar utskrivna i PLA och i PETG höll ihop vid 0,5 och något fastare vid 0,7. Sänk den om delarna inte går att trycka ihop, höj den om de sitter löst, och dela igen. Flikarna och fästenas fingrar är små, så de hopfogade plattorna är tänkta att läggas i en låda en gång och ligga kvar där, inte att tas isär om och om igen. {{ui:editor.tool.printCheck}} visar dem under {{ui:printCheck.thin.title}}, med ungefär 0,5 mm: det hör till GridFlocks form. Plattan behåller {{ui:prop.gridfinitySwallowtail}} som den har det, med dess kilar också utlagda, och delarnas clipsurtag finns kvar men får inga clips. En platta som passats in i en kontur har inget pussel.
 
+## Verktygsinsats
+
+{{ui:shape.toolInsert}} i formbiblioteket, bredvid {{ui:shape.gridfinity}}, skapar en insats med en ficka för varje verktyg, formad efter verktygens egna konturer – för en verktygslåda, en utdragslåda eller en Gridfinity-basplatta. Konturerna kommer från ett foto eller från en SVG-ritning; {{ui:toolInsert.browse}} tar emot båda.
+
+För ett foto lägger du verktygen på ett pappersark på ett mörkare bord, så som de ska ligga i insatsen, och tar bilden rakt uppifrån med hela arket i bild. Arket ger skalan: välj dess storlek under {{ui:toolInsert.paper}} – A3 till A6 och B5, de nordamerikanska formaten Letter, Legal, Tabloid, Half Letter och Executive, eller {{ui:toolInsert.paper.custom}} med dess två sidor i mm. Om det ligger på höjden eller på tvären spelar ingen roll. layerling hittar arket, rätar upp bilden och beskär den till arket, så även ett foto som är taget lite snett ger rätt mått. Några saker gör resultatet bättre:
+
+- Ta fotot från så högt upp du kan och zooma in vid behov. Bara det som ligger plant på arket är skalenligt: på nära håll ser ett tjockt verktyg större ut än det är, och dess sidor syns.
+- Använd jämnt ljus utan hårda skuggor, och ingen blixt på blanka verktyg.
+- Bordet måste vara tydligt mörkare än papperet, och arkets alla fyra kanter bör synas. Ett verktyg får sticka ut över en kant, men det som ligger bredvid arket kommer inte med i insatsen.
+
+{{ui:toolInsert.view.sheet}} under {{ui:toolInsert.view}} visar fotot med en ram runt arket. Om ett hörn på ramen sitter fel, eller om inget ark hittades, drar du de fyra hörnen till arkets hörn. {{ui:toolInsert.view.pockets}} visar det upprätade arket med fickorna inritade. {{ui:toolInsert.sensitivity}} ställer in hur mycket av fotot som räknas som verktyg: höj den när ett ljust eller blankt verktyg bara hittas delvis, och sänk den när skuggor kommer med. Små fläckar utelämnas, och ett hål i ett verktyg, som ögat på en ringnyckel, fylls igen så att verktyget ligger i en enda ficka.
+
+I en SVG-fil är varje sluten kontur ett verktyg. {{ui:toolInsert.drawingWidth}} ställer in hur bred hela ritningen är i mm; den börjar på SVG-filens egen storlek.
+
+De övriga inställningarna är desamma för båda:
+
+- **{{ui:toolInsert.clearance}}:** mellanrummet mellan ett verktyg och väggen i dess ficka, 0 till 5 mm. Med 0,5 mm går ett verktyg lätt att lägga i och ta upp utan att det glider omkring. Verktyg som ligger närmare varandra än två gånger detta mellanrum delar på en ficka.
+- **{{ui:toolInsert.pocketDepth}}:** hur djupa fickorna är, 1 till 120 mm. Alla fickor är lika djupa; ungefär halva tjockleken på det tjockaste verktyget håller det bra och gör det ändå lätt att ta tag i.
+- **{{ui:toolInsert.floor}}:** det som blir kvar under fickorna, från 0,6 mm.
+- **{{ui:toolInsert.gripDiameter}}:** greppurtagens bredd, 8 till 50 mm. Klicka i bilden {{ui:toolInsert.view.pockets}} för att sätta en rund fördjupning som är lika djup som fickorna, så att ett finger kommer in under verktyget – bäst tvärs över ett skaft, till hälften bredvid. Dra ett greppurtag för att flytta det, klicka på det igen för att ta bort det; det kan finnas upp till 24.
+
+Under {{ui:toolInsert.base}} väljer du vad insatsen är till för:
+
+- **{{ui:toolInsert.base.box}}:** ett block med rundade hörn ({{ui:toolInsert.cornerRadius}}). Det är så stort som fickorna kräver plus {{ui:toolInsert.rim}} – eller, med {{ui:toolInsert.fixedSize}}, exakt så brett och djupt som du skriver in, för en låda eller utdragslåda som du har mätt upp, med fickorna i mitten. Ett meddelande talar om när fickorna behöver mer plats än så.
+- **{{ui:toolInsert.base.gridfinity}}:** en massiv Gridfinity-låda utan staplingskant som står i vilken basplatta som helst, så många rutor om 42 mm bred och djup som fickorna kräver (högst 6 × 6) och så många enheter om 7 mm hög som fickorna och botten kräver.
+
+Raden under inställningarna anger den färdiga storleken. {{ui:toolInsert.ok}} ställer insatsen mitt på plattan som en grupp av insatsen och dess hål: öppna gruppen för att göra en enskild ficka djupare, flytta ett greppurtag eller ändra insatsen. Innan du skriver ut en stor insats bör du kontrollera ett mått i vyn mot det riktiga verktyget.
+
 ## IKEA Skådis
 
 {{ui:shape.skadis}} (formbiblioteket, under {{ui:library.section.systems}}) hänger upp saker på en IKEA Skådis-tavla. Den står som den hänger på väggen: en platta med krokar på baksidan som går in i tavlans slitsar, 5 × 15 mm i ett rutnät på 40 mm, i en tavla som är ungefär 5 mm tjock. Bredd och höjd är plattans. Upptill löper en rad krokar med 40 mm mellanrum, så många som bredden rymmer: 30 mm ger en krok, 80 mm två. Varje 40 mm längre ner, så långt plattan räcker, får en rad tappar som hindrar den från att tippa. {{ui:prop.skadisPlate}} anger hur tjock plattan är och {{ui:prop.skadisClearance}} spelet per sida i slitsarna, 0,2 mm om du inte ändrar det: större om kroken är svår att hänga i, mindre om den vickar.

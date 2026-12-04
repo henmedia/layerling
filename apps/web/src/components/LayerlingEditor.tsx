@@ -60,6 +60,37 @@ import type { IconLayerPatch, IconTagControls, ReferenceImageControls, TextLayer
 import { calibratedReferenceImage, dataUrlByteLength, isReferenceImage, LARGE_REFERENCE_IMAGE_BYTES, mirrorHidesReferenceImage, referenceImageOpacity, referenceImagePixelDistance, referenceImageShape } from "@/lib/referenceImage";
 import { IconTagPanel } from "@/components/workplane/IconTagPanel";
 import { QrCodePanel } from "@/components/workplane/QrCodePanel";
+import { ToolInsertPanel } from "@/components/workplane/ToolInsertPanel";
+import { TOOL_PHOTO_SIDE, toolDrawingFromSvg, toolDrawingPicture, toolInsertShape, toolPhotoSheet } from "@/lib/editorToolInsert";
+import { MAX_PAPER_SIDE, MIN_PAPER_SIDE, PAPER_FORMAT_IDS, normalizePaperFormat, type PaperCorners } from "@/lib/paperPhoto";
+import {
+  defaultToolSensitivity,
+  MAX_DRAWING_WIDTH,
+  MAX_TOOL_INSERT_CLEARANCE,
+  MAX_TOOL_INSERT_CORNER_RADIUS,
+  MAX_TOOL_INSERT_FLOOR,
+  MAX_TOOL_INSERT_GRIP,
+  MAX_TOOL_INSERT_GRIPS,
+  MAX_TOOL_INSERT_POCKET_DEPTH,
+  MAX_TOOL_INSERT_RIM,
+  MAX_TOOL_INSERT_SIZE,
+  MIN_DRAWING_WIDTH,
+  MIN_TOOL_INSERT_CLEARANCE,
+  MIN_TOOL_INSERT_FLOOR,
+  MIN_TOOL_INSERT_GRIP,
+  MIN_TOOL_INSERT_POCKET_DEPTH,
+  MIN_TOOL_INSERT_RIM,
+  MIN_TOOL_INSERT_SIZE,
+  normalizeToolInsertSettings,
+  pocketOutline,
+  TOOL_INSERT_DEFAULTS,
+  toolField,
+  toolInsertGripPlaces,
+  toolInsertPlan,
+  type PocketOutline,
+  type ToolInsertSettings,
+  type ToolPicture,
+} from "@/lib/toolInsert";
 import { qrCodeOf, qrCodeShape, regeneratedQrCodeShape } from "@/lib/editorQrCode";
 import { regeneratedSbcBoardShape, sbcBoardOf, sbcBoardShape } from "@/lib/editorSbcBoard";
 import { fanOf, fanShape, regeneratedFanShape } from "@/lib/editorFan";
@@ -252,7 +283,7 @@ import { addFileBackup, allowBackupFolder, allowBackupFolderForSave, fileBackups
 import { backupFileBeforeOverwrite, takeEditorBackupReminder } from "@/components/workplane/fileBackupEditor";
 import { copyNamePatterns, shapeNamesIn, withCopyName } from "@/lib/shapeCopyName";
 import { nameForNewGroup } from "@/lib/groupName";
-import { clipboardShape, displayShapeName, hasOwnShapeName, iconTagAsset, qrCodeAsset, makeShapeFromAsset, nameTagAsset, libraryAssetCustomization, libraryAssetTurnX, roofAsset, sbcBoardAsset, fanAsset, foldingHandleAsset, shapeAssetLabel, toolbarShapeAssets } from "@/lib/shapeCatalog";
+import { clipboardShape, displayShapeName, hasOwnShapeName, iconTagAsset, qrCodeAsset, toolInsertAsset, makeShapeFromAsset, nameTagAsset, libraryAssetCustomization, libraryAssetTurnX, roofAsset, sbcBoardAsset, fanAsset, foldingHandleAsset, shapeAssetLabel, toolbarShapeAssets } from "@/lib/shapeCatalog";
 import { storeRecentShape } from "@/lib/shapeLibrarySections";
 import { PORT_PRESET_ORDER, PORT_PRESETS, portPresetSize, type PortPreset } from "@/lib/portGeometry";
 import { WASHER_SIZE_ORDER, isWasherSize, washerTubeFields } from "@/lib/washerSizes";
@@ -3503,6 +3534,7 @@ export function LayerlingEditor({
   /** The icon tag window: an SVG file, its width and OK (the library's Icon tag). */
   const [iconTagPanelOpen, setIconTagPanelOpen] = useState(false);
   const [qrCodePanelOpen, setQrCodePanelOpen] = useState(false);
+  const [toolInsertPanelOpen, setToolInsertPanelOpen] = useState(false);
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
   // The list of updates over the design (#1530), so it can be read while a new tool is tried.
   const [whatsNewOpen, setWhatsNewOpen] = useState(false);
@@ -4602,17 +4634,26 @@ export function LayerlingEditor({
   // click: the one taken up last wins and puts the other one down.
   const startCruise = useCallback((asset: ShapeAsset) => {
     // The icon tag, the QR code and the SBC board are not carried, so this is where they are put in (#1170).
-    if (asset.id === iconTagAsset.id || asset.id === qrCodeAsset.id || asset.id === sbcBoardAsset.id || asset.id === fanAsset.id || asset.id === foldingHandleAsset.id) storeRecentShape(asset.id);
+    if (asset.id === iconTagAsset.id || asset.id === qrCodeAsset.id || asset.id === toolInsertAsset.id || asset.id === sbcBoardAsset.id || asset.id === fanAsset.id || asset.id === foldingHandleAsset.id) storeRecentShape(asset.id);
     // The icon tag has no shape to carry: it starts from an SVG file, in its own window.
     if (asset.id === iconTagAsset.id) {
       setQrCodePanelOpen(false);
+      setToolInsertPanelOpen(false);
       setIconTagPanelOpen(true);
       return;
     }
     // The QR code (#553) starts from a text, in its own window too.
     if (asset.id === qrCodeAsset.id) {
       setIconTagPanelOpen(false);
+      setToolInsertPanelOpen(false);
       setQrCodePanelOpen(true);
+      return;
+    }
+    // The tool insert starts from a photo or a drawing of the tools, in its own window.
+    if (asset.id === toolInsertAsset.id) {
+      setIconTagPanelOpen(false);
+      setQrCodePanelOpen(false);
+      setToolInsertPanelOpen(true);
       return;
     }
     // The SBC board (#1098) is built, not carried: it lands on the middle of the workplane.
@@ -7407,12 +7448,20 @@ export function LayerlingEditor({
       storeRecentShape(asset.id);
       if (asset.id === iconTagAsset.id) {
         setQrCodePanelOpen(false);
+        setToolInsertPanelOpen(false);
         setIconTagPanelOpen(true);
         return;
       }
       if (asset.id === qrCodeAsset.id) {
         setIconTagPanelOpen(false);
+        setToolInsertPanelOpen(false);
         setQrCodePanelOpen(true);
+        return;
+      }
+      if (asset.id === toolInsertAsset.id) {
+        setIconTagPanelOpen(false);
+        setQrCodePanelOpen(false);
+        setToolInsertPanelOpen(true);
         return;
       }
       // The SBC board (#1098) is built where it was dropped.
@@ -16007,6 +16056,13 @@ export function LayerlingEditor({
     setQrCodePanelOpen(false);
   }, [commitShapes]);
 
+  /** The tool insert window's button: the tray with its pockets and grip recesses as one group on the middle of the plate, selected. */
+  const createToolInsert = useCallback(async (outline: PocketOutline, settings: ToolInsertSettings) => {
+    const shape = await toolInsertShape(outline, settings, workspaceSettingsRef.current.booleanTriangleLimit);
+    commitShapes([...shapesRef.current, shape], [shape.id], t("status.toolInsertAdded"));
+    setToolInsertPanelOpen(false);
+  }, [commitShapes]);
+
   /** The QR code card's "Make again": the selected code with a new text, where it stood and as wide as it is. */
   const regenerateSelectedQrCode = useCallback(async (text: string) => {
     const current = selectedShapes.length === 1 ? selectedShape : null;
@@ -18810,6 +18866,83 @@ export function LayerlingEditor({
         }
         commitShapes(withImage, image.id, status);
         return { object: mcpShapeSummary(image) };
+      }
+
+      // A tool insert as the window makes it, from a photo of the tools on a sheet of paper or from an SVG drawing.
+      if (command.action === "create_tool_insert") {
+        const inRange = (value: unknown, min: number, max: number) => typeof value === "number" && Number.isFinite(value) && value >= min && value <= max;
+        const ranges: Array<[keyof typeof params & string, number, number]> = [
+          ["sensitivity", 0, 100], ["clearance", MIN_TOOL_INSERT_CLEARANCE, MAX_TOOL_INSERT_CLEARANCE], ["pocketDepth", MIN_TOOL_INSERT_POCKET_DEPTH, MAX_TOOL_INSERT_POCKET_DEPTH],
+          ["floor", MIN_TOOL_INSERT_FLOOR, MAX_TOOL_INSERT_FLOOR], ["rim", MIN_TOOL_INSERT_RIM, MAX_TOOL_INSERT_RIM], ["width", MIN_TOOL_INSERT_SIZE, MAX_TOOL_INSERT_SIZE], ["depth", MIN_TOOL_INSERT_SIZE, MAX_TOOL_INSERT_SIZE],
+          ["cornerRadius", 0, MAX_TOOL_INSERT_CORNER_RADIUS], ["gripDiameter", MIN_TOOL_INSERT_GRIP, MAX_TOOL_INSERT_GRIP], ["drawingWidth", MIN_DRAWING_WIDTH, MAX_DRAWING_WIDTH],
+          ["paperWidth", MIN_PAPER_SIDE, MAX_PAPER_SIDE], ["paperHeight", MIN_PAPER_SIDE, MAX_PAPER_SIDE],
+        ];
+        for (const [key, min, max] of ranges) if (params[key] !== undefined && !inRange(params[key], min, max)) throw new Error(`${key} must be ${min} to ${max}`);
+        if (params.base !== undefined && params.base !== "box" && params.base !== "gridfinity") throw new Error("base must be box or gridfinity");
+        if ((params.width === undefined) !== (params.depth === undefined)) throw new Error("width and depth go together: give both for a box of a set size, or neither");
+        const hasSvg = typeof params.svg === "string" && params.svg.trim() !== "";
+        const hasPhoto = typeof params.base64 === "string" && params.base64 !== "";
+        if (hasSvg === hasPhoto) throw new Error("create_tool_insert needs either svg (the text of an SVG drawing of the tools) or base64 (a PNG or JPG photo of the tools on a sheet of paper)");
+        let picture: ToolPicture;
+        let sheet: { found: boolean; corners: number[][] } | null = null;
+        if (hasSvg) {
+          const drawing = toolDrawingFromSvg(params.svg as string);
+          picture = toolDrawingPicture(drawing, typeof params.drawingWidth === "number" ? params.drawingWidth : drawing.width);
+        } else {
+          const fileName = mcpString(params.fileName, "tools.jpg").trim() || "tools.jpg";
+          const mimeType = { png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg" }[fileName.split(".").pop()?.toLowerCase() ?? ""];
+          if (!mimeType) throw new Error("fileName must end in .png, .jpg or .jpeg");
+          if (params.paper !== undefined && !(PAPER_FORMAT_IDS as unknown[]).includes(params.paper)) throw new Error(`paper must be one of ${PAPER_FORMAT_IDS.join(", ")}`);
+          const format = normalizePaperFormat(params.paper);
+          if (format === "custom" && (params.paperWidth === undefined || params.paperHeight === undefined)) throw new Error("paper custom needs paperWidth and paperHeight in mm");
+          const photo = await picturePixels(`data:${mimeType};base64,${params.base64 as string}`, TOOL_PHOTO_SIDE);
+          let corners: PaperCorners | null = null;
+          if (params.corners !== undefined) {
+            const given = Array.isArray(params.corners) ? params.corners : [];
+            const points = given.map((entry) => (Array.isArray(entry) && entry.length === 2 && entry.every((value) => inRange(value, 0, 1)) ? { x: (entry[0] as number) * photo.width, y: (entry[1] as number) * photo.height } : null));
+            if (points.length !== 4 || points.some((point) => !point)) throw new Error("corners must be four [x, y] pairs, each 0 to 1 as a share of the photo's width and height: top left, top right, bottom right, bottom left");
+            corners = points as PaperCorners;
+          }
+          const read = toolPhotoSheet(photo, { format, width: params.paperWidth as number | undefined, height: params.paperHeight as number | undefined }, corners);
+          if (!read.found) throw new Error("No sheet of paper was found in the photo: it must lie on a darker ground. Pass corners (four [x, y] shares of the photo) to say where the sheet is.");
+          if (!read.picture) throw new Error("The corners do not make a sheet: give them in order, top left, top right, bottom right, bottom left");
+          picture = read.picture;
+          const share = (value: number, side: number) => Math.round((value / side) * 10000) / 10000;
+          sheet = { found: !corners, corners: read.corners.map((corner) => [share(corner.x, photo.width), share(corner.y, photo.height)]) };
+        }
+        const sensitivity = typeof params.sensitivity === "number" ? params.sensitivity : hasSvg ? TOOL_INSERT_DEFAULTS.sensitivity : defaultToolSensitivity(picture);
+        const draft = normalizeToolInsertSettings({
+          ...TOOL_INSERT_DEFAULTS,
+          sensitivity,
+          ...(params.base === "gridfinity" ? { base: "gridfinity" as const } : {}),
+          ...(typeof params.clearance === "number" ? { clearance: params.clearance } : {}),
+          ...(typeof params.pocketDepth === "number" ? { pocketDepth: params.pocketDepth } : {}),
+          ...(typeof params.floor === "number" ? { floor: params.floor } : {}),
+          ...(typeof params.rim === "number" ? { rim: params.rim } : {}),
+          ...(typeof params.width === "number" && typeof params.depth === "number" ? { fixedSize: true, width: params.width, depth: params.depth } : {}),
+          ...(typeof params.cornerRadius === "number" ? { cornerRadius: params.cornerRadius } : {}),
+          ...(typeof params.gripDiameter === "number" ? { gripDiameter: params.gripDiameter } : {}),
+        });
+        const outline = pocketOutline(toolField(picture, draft.sensitivity), draft.clearance);
+        const plan = toolInsertPlan(draft, outline.box);
+        // Grips are given from the insert's middle, as the finished body is measured; the picture counts from its corner.
+        const grips = params.grips === undefined ? [] : Array.isArray(params.grips) ? params.grips : null;
+        if (!grips || grips.length > MAX_TOOL_INSERT_GRIPS || grips.some((grip) => !grip || typeof grip !== "object" || !Number.isFinite((grip as { x?: unknown }).x) || !Number.isFinite((grip as { z?: unknown }).z))) {
+          throw new Error(`grips must be up to ${MAX_TOOL_INSERT_GRIPS} objects with x and z in mm from the insert's middle`);
+        }
+        const settings = normalizeToolInsertSettings({ ...draft, grips: (grips as Array<{ x: number; z: number }>).map((grip, index) => ({ id: `grip-${index + 1}`, x: plan.centre.x + grip.x, y: plan.centre.y + grip.z })) });
+        const built = await toolInsertShape(outline, settings, workspaceSettingsRef.current.booleanTriangleLimit);
+        const shape = canonicalizeShape({ ...built, ...(typeof params.name === "string" && params.name.trim() ? { name: params.name.trim().slice(0, 60) } : {}) });
+        commitShapes([...currentShapes(), shape], shape.id, t("status.toolInsertAdded"));
+        return {
+          object: mcpShapeSummary(shape),
+          pockets: outline.rings.length,
+          size: { width: plan.width, depth: plan.depth, height: plan.height },
+          ...(plan.cells ? { cells: plan.cells } : {}),
+          grips: toolInsertGripPlaces(settings, plan).length,
+          sensitivity: settings.sensitivity,
+          ...(sheet ? { sheet } : {}),
+        };
       }
 
       if (command.action === "create_qr_code") {
@@ -25105,6 +25238,9 @@ export function LayerlingEditor({
       ) : null}
       {qrCodePanelOpen && !historyViewState ? (
         <QrCodePanel onClose={() => setQrCodePanelOpen(false)} onCreate={createQrCode} />
+      ) : null}
+      {toolInsertPanelOpen && !historyViewState ? (
+        <ToolInsertPanel workspace={workspaceSettings} onClose={() => setToolInsertPanelOpen(false)} onCreate={createToolInsert} />
       ) : null}
       {topPanel ? (
         <TopActionPanel

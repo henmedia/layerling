@@ -1,0 +1,219 @@
+import { fileURLToPath, pathToFileURL } from "node:url";
+import { dirname, join, resolve } from "node:path";
+import { beforeAll, describe, expect, it, vi } from "vitest";
+// The exact kernel (Manifold) loads its files relative to the page; in node they are the public folder.
+(globalThis as unknown as { window: unknown }).window = { location: { href: pathToFileURL(resolve("apps/web/public") + "/").href } };
+import { OcctKernel } from "occt-wasm";
+import { toolInsertShape } from "@/lib/editorToolInsert";
+import { cadSketchRegions } from "@/lib/sketchCadProfile";
+import { pathWire } from "@/lib/sketchCadWire";
+import { pocketOutline, pocketSketchProfile, TOOL_INSERT_DEFAULTS, toolField, toolInsertPlan, type ToolInsertSettings, type ToolPicture } from "@/lib/toolInsert";
+import type { SketchProfile, WorkplaneShape } from "@/types/layerling";
+
+/*
+ * The tool insert built as the editor builds it, with the real Manifold kernel: the tray, the pockets cut
+ * into its top and the grip recesses in one group, as a box and as a Gridfinity block - and the pockets'
+ * outline, traced from a picture, built as an exact body by the real OCCT kernel.
+ */
+
+// The sketch worker is not here: the pockets' body is a box round their outline, standing where the kernel
+// puts a sketch body - at the middle of its outline.
+vi.mock("@/lib/editorSketchCad", async () => {
+  const { createLocalId } = await import("@/lib/localIds");
+  return {
+    cadShapeFromSketchProfile: async (sketchProfile: SketchProfile, height: number) => {
+      const xs = sketchProfile.points.map((point) => point.x);
+      const zs = sketchProfile.points.map((point) => point.z);
+      const width = Math.max(...xs) - Math.min(...xs);
+      const depth = Math.max(...zs) - Math.min(...zs);
+      return { id: createLocalId("sketch-extrusion"), name: "Sketch", kind: "box", color: "#888888", x: (Math.max(...xs) + Math.min(...xs)) / 2, z: (Math.max(...zs) + Math.min(...zs)) / 2, elevation: 0, size: width, width, depth, height, rotation: 0, sketchProfile, sketchOperation: "extrude" };
+    },
+  };
+});
+
+const LIMIT = 250_000;
+const PIXELS_PER_MM = 4;
+const STEEL: [number, number, number] = [40, 42, 48];
+
+/** A sheet of `width` x `height` mm seen from above, 4 pixels to the millimetre: `tool` says for a spot in mm whether a tool lies there. */
+function sheet(width: number, height: number, tool: (x: number, y: number) => boolean): ToolPicture {
+  const pixelWidth = width * PIXELS_PER_MM;
+  const pixelHeight = height * PIXELS_PER_MM;
+  const data = new Uint8ClampedArray(pixelWidth * pixelHeight * 4);
+  for (let row = 0; row < pixelHeight; row += 1) {
+    for (let column = 0; column < pixelWidth; column += 1) {
+      let dark = 0;
+      for (let sy = 0; sy < 3; sy += 1) for (let sx = 0; sx < 3; sx += 1) if (tool((column + (sx + 0.5) / 3) / PIXELS_PER_MM, (row + (sy + 0.5) / 3) / PIXELS_PER_MM)) dark += 1 / 9;
+      data.set([...STEEL.map((value) => 245 + (value - 245) * dark), 255], (row * pixelWidth + column) * 4);
+    }
+  }
+  return { pixels: { width: pixelWidth, height: pixelHeight, data }, pixelsPerMm: PIXELS_PER_MM };
+}
+
+/** A bar of 60 x 20 mm, its left top corner 30 mm from the left and 25 mm from the top of the sheet. */
+const bar = (x: number, y: number) => x >= 30 && x <= 90 && y >= 25 && y <= 45;
+/** The bar, and a round of 30 mm beside it. */
+const barAndRound = (x: number, y: number) => bar(x, y) || Math.hypot(x - 125, y - 35) <= 15;
+
+const outlineOf = (picture: ToolPicture, clearance: number) => pocketOutline(toolField(picture, 60), clearance);
+const settings = (patch: Partial<ToolInsertSettings>): ToolInsertSettings => ({ ...TOOL_INSERT_DEFAULTS, ...patch });
+
+/** The volume of a closed triangle soup, from the signed tetrahedra to the origin. */
+function meshVolume(positions: readonly number[]) {
+  let volume = 0;
+  for (let i = 0; i < positions.length; i += 9) {
+    const [ax, ay, az, bx, by, bz, cx, cy, cz] = positions.slice(i, i + 9);
+    volume += (ax * (by * cz - bz * cy) - ay * (bx * cz - bz * cx) + az * (bx * cy - by * cx)) / 6;
+  }
+  return Math.abs(volume);
+}
+
+/** How far a shape's own mesh reaches each way, in mm. */
+function extent(shape: WorkplaneShape) {
+  const positions = shape.importedMesh!.positions;
+  const span = (offset: number) => {
+    let min = Infinity;
+    let max = -Infinity;
+    for (let i = offset; i < positions.length; i += 3) {
+      min = Math.min(min, positions[i]);
+      max = Math.max(max, positions[i]);
+    }
+    return max - min;
+  };
+  return { width: span(0), height: span(1), depth: span(2) };
+}
+
+describe("the tool insert as a group", () => {
+  it("cuts the pockets into the top of a block that is as large as they need", async () => {
+    const outline = outlineOf(sheet(120, 70, bar), 1);
+    const set = settings({ clearance: 1, pocketDepth: 8, floor: 2, rim: 5, cornerRadius: 0 });
+    const plan = toolInsertPlan(set, outline.box);
+    // The bar and 1 mm round it, and a rim of 5 mm round that.
+    expect(Math.abs(plan.width - 72)).toBeLessThan(0.6);
+    expect(Math.abs(plan.depth - 32)).toBeLessThan(0.6);
+    expect(plan.height).toBe(10);
+
+    const insert = await toolInsertShape(outline, set, LIMIT);
+    expect(insert.name).toBe("Tool insert");
+    expect(insert.groupOperation).toBe("group");
+    expect(insert.hole).toBeFalsy();
+    expect([insert.x, insert.z, insert.elevation]).toEqual([0, 0, 0]);
+    const [tray, pockets, ...grips] = insert.groupedShapes ?? [];
+    expect(tray).toMatchObject({ name: "Insert tray", kind: "box", width: plan.width, depth: plan.depth, height: 10 });
+    expect(tray.hole).toBeFalsy();
+    // The pockets start 8 mm under the top and reach a little above it, so no skin is left.
+    expect(pockets).toMatchObject({ name: "Insert pockets", hole: true, elevation: 2 });
+    expect(pockets.height).toBeCloseTo(8.2, 6);
+    expect(grips).toHaveLength(0);
+
+    const size = extent(insert);
+    expect(size.width).toBeCloseTo(plan.width, 3);
+    expect(size.depth).toBeCloseTo(plan.depth, 3);
+    expect(size.height).toBeCloseTo(10, 3);
+    // The block less the pocket, which here is the box round the bar grown by 1 mm.
+    expect(Math.abs(pockets.width - 62)).toBeLessThan(0.6);
+    expect(Math.abs(pockets.depth! - 22)).toBeLessThan(0.6);
+    expect(Math.abs(meshVolume(insert.importedMesh!.positions) - (plan.width * plan.depth * 10 - pockets.width * pockets.depth! * 8))).toBeLessThan(3);
+  });
+
+  it("cuts a grip recess as deep as the pockets where it was set, and none that lies beside the insert", async () => {
+    const outline = outlineOf(sheet(120, 70, bar), 1);
+    const plain = settings({ clearance: 1, pocketDepth: 8, floor: 2, rim: 10, cornerRadius: 0, gripDiameter: 20 });
+    // One across the bar's lower edge, half beside it; one far off the insert.
+    const gripped = { ...plain, grips: [{ id: "a", x: 60, y: 45 }, { id: "b", x: 400, y: 300 }] };
+    const plan = toolInsertPlan(gripped, outline.box);
+    const without = await toolInsertShape(outline, plain, LIMIT);
+    const insert = await toolInsertShape(outline, gripped, LIMIT);
+    const grips = (insert.groupedShapes ?? []).slice(2);
+    expect(grips).toHaveLength(1);
+    expect(grips[0]).toMatchObject({ name: "Grip recess", kind: "cylinder", hole: true, width: 20, depth: 20, elevation: 2 });
+    expect(grips[0].x).toBeCloseTo(60 - plan.centre.x, 3);
+    expect(grips[0].z).toBeCloseTo(45 - plan.centre.y, 3);
+    // It takes away what of its round lies outside the pocket: about half of it, 8 mm deep.
+    const taken = meshVolume(without.importedMesh!.positions) - meshVolume(insert.importedMesh!.positions);
+    const half = (Math.PI * 10 * 10 * 8) / 2;
+    expect(taken).toBeGreaterThan(half * 0.8);
+    expect(taken).toBeLessThan(half * 1.2);
+    expect(extent(insert).height).toBeCloseTo(10, 3);
+  });
+
+  it("rounds the block's corners, and makes it exactly as wide and deep as set", async () => {
+    const outline = outlineOf(sheet(120, 70, bar), 0.5);
+    const insert = await toolInsertShape(outline, settings({ fixedSize: true, width: 100, depth: 50, cornerRadius: 6, pocketDepth: 6, floor: 3 }), LIMIT);
+    const tray = insert.groupedShapes![0];
+    expect(tray).toMatchObject({ kind: "roundedBox", width: 100, depth: 50, height: 9, cornerFillet: 6 });
+    const size = extent(insert);
+    expect(size.width).toBeCloseTo(100, 2);
+    expect(size.depth).toBeCloseTo(50, 2);
+    // The pocket lies in the block's middle, wherever the bar lay on the sheet.
+    const pockets = insert.groupedShapes![1];
+    expect(pockets.x).toBeCloseTo(0, 1);
+    expect(pockets.z).toBeCloseTo(0, 1);
+  });
+
+  it("refuses a block the pockets do not fit, and a picture without a tool", async () => {
+    const outline = outlineOf(sheet(120, 70, bar), 1);
+    await expect(toolInsertShape(outline, settings({ fixedSize: true, width: 50, depth: 50 }), LIMIT)).rejects.toThrow(/at least \d+(\.\d+)? × \d+(\.\d+)? mm/);
+    const empty = outlineOf(sheet(60, 40, () => false), 1);
+    expect(empty.rings).toHaveLength(0);
+    await expect(toolInsertShape(empty, settings({}), LIMIT)).rejects.toThrow(/No tool was found/);
+  });
+
+  it("builds a Gridfinity block of whole cells and units, filled to its top, without a stacking lip", async () => {
+    const outline = outlineOf(sheet(180, 70, barAndRound), 1);
+    expect(outline.rings).toHaveLength(2);
+    const set = settings({ base: "gridfinity", clearance: 1, pocketDepth: 12, floor: 2 });
+    const plan = toolInsertPlan(set, outline.box);
+    // 112 mm of tools and room, a rim of 4 mm each side: three cells of 42 mm; 12 + 2 mm on the feet: three units.
+    expect(plan.cells).toEqual({ x: 3, z: 1, y: 3 });
+    expect(plan).toMatchObject({ width: 125.5, depth: 41.5, height: 21 });
+
+    const insert = await toolInsertShape(outline, set, LIMIT);
+    const [tray, pockets] = insert.groupedShapes ?? [];
+    expect(tray).toMatchObject({ name: "Insert tray", kind: "gridfinity", gridfinityType: "bin", width: 125.5, depth: 41.5, height: 21, gridfinityLip: false, gridfinityFloorHeight: 21 });
+    expect(pockets).toMatchObject({ hole: true, elevation: 9 });
+    const size = extent(insert);
+    expect(size.width).toBeCloseTo(125.5, 2);
+    expect(size.depth).toBeCloseTo(41.5, 2);
+    expect(size.height).toBeCloseTo(21, 2);
+    // Solid but for the pockets: more than a block from the feet's top up, less than the whole box.
+    const volume = meshVolume(insert.importedMesh!.positions);
+    const pocket = pockets.width * pockets.depth! * 12;
+    expect(volume).toBeLessThan(125.5 * 41.5 * 21 - pocket);
+    expect(volume).toBeGreaterThan(125.5 * 41.5 * (21 - 4.75) - pocket);
+  });
+});
+
+describe("the pockets' outline as an exact body", () => {
+  let cad: OcctKernel;
+
+  beforeAll(async () => {
+    const wasm = join(dirname(fileURLToPath(import.meta.resolve("occt-wasm"))), "occt-wasm.wasm");
+    cad = await OcctKernel.init({ wasm });
+  });
+
+  it("is built by the kernel as one valid solid per tool, as large as the tool and the room round it", () => {
+    const outline = outlineOf(sheet(180, 70, barAndRound), 1);
+    let id = 0;
+    const profile = pocketSketchProfile(outline, { x: 0, y: 0 }, (prefix) => `${prefix}-${(id += 1)}`);
+    const regions = cadSketchRegions(profile);
+    expect(regions).toHaveLength(2);
+    const solids = regions.map((region) => {
+      expect(region.holes).toHaveLength(0);
+      // As the sketch worker extrudes an area: a face in the outline, raised.
+      const solid = cad.extrude(cad.makeFace(pathWire(cad, region.outer)), 0, 10, 0);
+      expect(cad.isValid(solid)).toBe(true);
+      return cad.getBoundingBox(solid);
+    }).sort((a, b) => a.xmin - b.xmin);
+    const spans = solids.map((box) => [box.xmax - box.xmin, box.ymax - box.ymin, box.zmax - box.zmin].sort((a, b) => a - b));
+    // The bar of 60 x 20 mm and the round of 30 mm, each 1 mm larger all round, 10 mm high.
+    expect(Math.abs(spans[0][0] - 10)).toBeLessThan(1e-6);
+    expect(Math.abs(spans[0][1] - 22)).toBeLessThan(0.5);
+    expect(Math.abs(spans[0][2] - 62)).toBeLessThan(0.5);
+    expect(Math.abs(spans[1][1] - 32)).toBeLessThan(0.5);
+    expect(Math.abs(spans[1][2] - 32)).toBeLessThan(0.5);
+    // Where they lie on the sheet: the bar's left edge 29 mm from the left, the round's right edge at 141 mm.
+    expect(Math.abs(solids[0].xmin - 29)).toBeLessThan(0.5);
+    expect(Math.abs(solids[1].xmax - 141)).toBeLessThan(0.5);
+  });
+});

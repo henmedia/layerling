@@ -19789,6 +19789,106 @@ html[data-theme="dark"] .qr-code-panel small.qr-code-warning {
   color: #ff8a70;
 }
 
+/* The tool insert window: the photo with the sheet's corners to drag, or the sheet seen from above with the
+   pockets, the insert's edge and the grip recesses. The picture is worked in, so it is larger than an icon's. */
+.tool-insert-panel .top-action-body {
+  max-height: calc(100vh - var(--editor-toolbar-height) - var(--editor-footer-height) - 96px);
+  overflow-y: auto;
+}
+
+.tool-insert-panel .tool-insert-preview {
+  height: 264px;
+  padding: 6px;
+}
+
+.tool-insert-preview svg {
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  user-select: none;
+}
+
+.tool-insert-paper select {
+  height: 32px;
+  min-width: 0;
+  padding: 0 6px;
+  color: #523c26;
+  font: inherit;
+  background: #fff;
+  border: 1px solid #ebe4d7;
+  border-radius: 6px;
+}
+
+.tool-insert-panel .tool-insert-paper {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+
+.tool-insert-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.tool-insert-sheet-edge {
+  fill: rgba(208, 114, 16, 0.12);
+  stroke: #d07210;
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+}
+
+.tool-insert-corner {
+  fill: rgba(255, 255, 255, 0.55);
+  stroke: #d07210;
+  stroke-width: 2.5;
+  vector-effect: non-scaling-stroke;
+  cursor: grab;
+}
+
+.tool-insert-ground {
+  fill: #fff;
+  cursor: crosshair;
+}
+
+.tool-insert-edge {
+  fill: none;
+  stroke: #2f6fb3;
+  stroke-width: 1.5;
+  stroke-dasharray: 6 4;
+  vector-effect: non-scaling-stroke;
+}
+
+.tool-insert-pocket {
+  fill: rgba(208, 114, 16, 0.22);
+  stroke: #d07210;
+  stroke-width: 1.75;
+  vector-effect: non-scaling-stroke;
+}
+
+.tool-insert-grip {
+  fill: rgba(47, 111, 179, 0.3);
+  stroke: #2f6fb3;
+  stroke-width: 1.75;
+  vector-effect: non-scaling-stroke;
+  cursor: grab;
+}
+
+.top-action-body .tool-insert-clear {
+  justify-self: start;
+  padding: 4px 10px;
+  font-size: 12px;
+}
+
+.tool-insert-panel .tool-insert-size {
+  color: var(--foreground);
+  font-size: 12px;
+}
+
+html[data-theme="dark"] .tool-insert-paper select {
+  color: #ddccb9;
+  background: #35281b;
+  border-color: #5e4c3a;
+}
+
 /* An update arrived while this page was open: offer to reload (lib/newVersionWatch.ts). */
 .new-version-notice {
   position: fixed;

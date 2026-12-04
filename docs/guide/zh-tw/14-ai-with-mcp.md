@@ -148,6 +148,7 @@ AI 使用的是與你相同的功能，走的也是你在編輯器中操作時�
 | `layerling_text_block` | 產生文字區塊：一段文字成為多行中的第一行，每行都是上一行下方的獨立文字，靠左、置中或靠右對齊，每行大小相同或更小 |
 | `layerling_layer_icon` | 把 SVG 圖示（檔案中的文字，或擠出後的草圖實體）變成多色列印用的分層圖示牌——圖示、較寬的外框、無孔底板——或以新的寬度或層數重建；給出數量時，用副本鋪滿平台；`flush` 把各層嵌入最底層，使所有顏色終止於同一個平面（true、false 或 0.2 至 5 公釐的深度） |
 | `layerling_create_qr_code` | 從文字或網址產生 QR Code，就像形狀庫中的 {{ui:shape.qrCode}}——可只留 QR Code 本身、在平台上凸起或雕刻，並設定糾錯等級、寬度、高度與靜區，也能指定做成孔；模組小於 0.8 mm 時會提出警告 |
+| `layerling_create_tool_insert` | 做出帶有貼合工具的凹槽的托盤，就像形狀庫中的 {{ui:shape.toolInsert}}——依據工具放在一張紙上的照片（A4、Letter 等尺寸，或指定紙張的四個角）或 SVG 圖形，可設定工具四周的餘量、凹槽深度、底面、指槽，並可做成用於盒子或抽屜的方塊，或做成 Gridfinity 收納盒 |
 | `layerling_create_sbc_board` | 放置按實際尺寸的 SBC 主機板，就像形狀庫中的 {{ui:shape.sbcBoard}}——Raspberry Pi 5、4、3 B+、Zero 2 W 或 BIGTREETECH Pi，帶孔和接頭，可設定邊緣接頭的間隙與位置，也可作為孔來切割外殼 |
 | `layerling_create_fan` | 放置按實際尺寸的風扇，就像形狀庫中的 {{ui:shape.fan}}——5015 鼓風機或 30 x 10 軸流風扇；進風口、出風口和螺絲孔可以向外延伸以切穿牆壁 |
 | `layerling_create_folding_handle` | 放置一個折疊提把，就像形狀庫中的 {{ui:shape.foldingHandle}}：連同支座和銷軸一次列印組裝完成，可放在面上或嵌入自帶的托槽 |

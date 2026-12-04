@@ -63,8 +63,8 @@ async function pictureElement(source: Blob | string): Promise<HTMLImageElement> 
   }
 }
 
-/** The pixels of a PNG or JPG, drawn by the browser no larger than the tracer takes them. */
-export async function picturePixels(source: Blob | string): Promise<RasterPixels> {
+/** The pixels of a PNG or JPG, drawn by the browser no larger than the tracer takes them, or than `maxSide` pixels along its longer side. */
+export async function picturePixels(source: Blob | string, maxSide = MAX_RASTER_TRACE_SIDE): Promise<RasterPixels> {
   let bitmap: CanvasImageSource & { width: number; height: number; close?: () => void };
   try {
     bitmap = await createImageBitmap(typeof source === "string" ? dataUrlBlob(source) : source);
@@ -72,7 +72,7 @@ export async function picturePixels(source: Blob | string): Promise<RasterPixels
     // Firefox does not make a bitmap of an SVG file (#1661); an image element reads it.
     bitmap = await pictureElement(source);
   }
-  const factor = Math.min(1, MAX_RASTER_TRACE_SIDE / Math.max(bitmap.width, bitmap.height, 1));
+  const factor = Math.min(1, maxSide / Math.max(bitmap.width, bitmap.height, 1));
   const width = Math.max(1, Math.round(bitmap.width * factor));
   const height = Math.max(1, Math.round(bitmap.height * factor));
   const canvas = document.createElement("canvas");

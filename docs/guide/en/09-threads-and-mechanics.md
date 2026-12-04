@@ -198,6 +198,34 @@ Baseplates printed in several pieces can be joined with {{ui:prop.gridfinitySwal
 
 {{ui:prop.gridfinityPuzzle}} joins the pieces of a split plate with the intersection puzzle of GridFlock, Jonas Konrad's OpenSCAD baseplate generator (MIT licence), with no keys or clips to print. Switched on, it changes nothing on a whole plate; {{ui:inspector.gridfinitySplit}} then gives each piece a tab at every cell corner along its cut sides at the back and right, and a socket for it on its cut sides at the front and left, the full height of the plate, so the pieces press together from above. The corners of a piece beside its cut sides stay square, so the joined pieces have no gaps there. A tab reaches about 1.2 mm past its piece, and a socket's fingers, which reach round the tab's neck, about 0.5 mm: each piece's size takes them in, and the split leaves room for them on the bed, so a plate may need one more piece than without the puzzle. {{ui:prop.gridfinityPuzzleFit}} runs from 0, loose, to 1, tight, as GridFlock's fit does, and is 0.7 unless you change it (GridFlock itself starts at 1): pieces printed in PLA and in PETG held together at 0.5 and a little more firmly at 0.7. Lower it if your pieces will not press together, raise it if they sit loose, and split again. The tabs and the sockets' fingers are small, so the joined plates are meant to be put into a drawer once and stay there, not to be taken apart again and again. {{ui:editor.tool.printCheck}} lists them under {{ui:printCheck.thin.title}}, at about 0.5 mm: that comes with GridFlock's shape. The plate keeps {{ui:prop.gridfinitySwallowtail}} as it has it, with its keys laid out as well, and its pieces' clip notches stay but get no clips. A plate fitted into an outline has no puzzle.
 
+## Tool insert
+
+{{ui:shape.toolInsert}} in the shape library, beside {{ui:shape.gridfinity}}, makes a tray with a pocket for every tool, fitted to the tools' own outlines - for a toolbox, a drawer or a Gridfinity baseplate. The outlines come from a photo or from an SVG drawing; {{ui:toolInsert.browse}} takes either.
+
+For a photo, lay the tools on a sheet of paper on a darker table, the way they should lie in the insert, and take the picture from straight above with the whole sheet in it. The sheet gives the scale: choose its size under {{ui:toolInsert.paper}} - A3 to A6 and B5, the North American Letter, Legal, Tabloid, Half Letter and Executive, or {{ui:toolInsert.paper.custom}} with its two sides in mm. Whether it lies upright or crosswise does not matter. layerling finds the sheet, straightens the picture and cuts it to the sheet, so a photo taken a little at a slant still gives the right measures. A few things make the result better:
+
+- Take the photo from as far up as you can and zoom in if needed. Only what lies flat on the sheet is true to scale: seen from near by, a thick tool looks larger than it is, and its sides show.
+- Use even light without hard shadows, and no flash on shiny tools.
+- The table must be clearly darker than the paper, and all four edges of the sheet should be visible. A tool may reach over an edge, but what lies beside the sheet is not part of the insert.
+
+{{ui:toolInsert.view.sheet}} under {{ui:toolInsert.view}} shows the photo with a frame round the sheet. If a corner of the frame is off, or no sheet was found, drag the four corners onto the corners of the sheet. {{ui:toolInsert.view.pockets}} shows the straightened sheet with the pockets drawn on it. {{ui:toolInsert.sensitivity}} sets how much of the photo counts as tool: raise it when a light or shiny tool is missed in part, lower it when shadows are taken along. Small specks are left out, and a hole in a tool, like the eye of a ring spanner, is filled, so the tool lies in one pocket.
+
+For an SVG file, every closed outline is a tool. {{ui:toolInsert.drawingWidth}} sets how wide the whole drawing is in mm; it starts at the SVG's own size.
+
+The other settings are the same for both:
+
+- **{{ui:toolInsert.clearance}}:** the gap between a tool and the wall of its pocket, 0 to 5 mm. With 0.5 mm a tool goes in and out easily without sliding about. Tools that lie closer together than twice this gap share one pocket.
+- **{{ui:toolInsert.pocketDepth}}:** how deep the pockets go, 1 to 120 mm. All pockets are equally deep; about half the thickness of the thickest tool holds it well and still leaves it easy to take hold of.
+- **{{ui:toolInsert.floor}}:** what stays under the pockets, from 0.6 mm.
+- **{{ui:toolInsert.gripDiameter}}:** the width of the grip recesses, 8 to 50 mm. Click in the {{ui:toolInsert.view.pockets}} picture to set a round recess as deep as the pockets, so a finger gets under the tool - best across a shaft, half beside it. Drag a recess to move it, click it again to remove it; there can be up to 24.
+
+Under {{ui:toolInsert.base}} you choose what the insert is for:
+
+- **{{ui:toolInsert.base.box}}:** a block with rounded corners ({{ui:toolInsert.cornerRadius}}). It is as large as the pockets need plus the {{ui:toolInsert.rim}} - or, with {{ui:toolInsert.fixedSize}}, exactly as wide and deep as you type, for a box or drawer you have measured, with the pockets in its middle. A note says when the pockets need more room than that.
+- **{{ui:toolInsert.base.gridfinity}}:** a filled Gridfinity bin without a stacking lip that stands in any baseplate, as many 42 mm cells wide and deep as the pockets need (6 × 6 at most) and as many 7 mm units high as the pockets and the floor need.
+
+The line under the settings gives the finished size. {{ui:toolInsert.ok}} puts the insert on the middle of the plate as a group of the tray and its holes: open the group to make a single pocket deeper, move a grip recess or change the tray. Before printing a large insert, check one measure in the view against the real tool.
+
 ## IKEA Skådis
 
 The {{ui:shape.skadis}} (shape library, under {{ui:library.section.systems}}) hangs things on an IKEA Skådis pegboard. It stands as it hangs on the wall: a plate with hooks on its back that go into the board's slots, which are 5 × 15 mm on a 40 mm grid in a board about 5 mm thick. Width and height are the plate's. A row of hooks 40 mm apart runs along its top, as many as the width holds: 30 mm gives one hook, 80 mm two. Every 40 mm further down that the plate reaches gets a row of pegs that keep it from tilting. {{ui:prop.skadisPlate}} sets how thick the plate is, and {{ui:prop.skadisClearance}} the room per side in the slots, 0.2 mm unless you change it: make it larger if the hook is hard to hang in, smaller if it wobbles.

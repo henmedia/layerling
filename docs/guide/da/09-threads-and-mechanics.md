@@ -198,6 +198,34 @@ Grundplader, der printes i flere stykker, kan samles med {{ui:prop.gridfinitySwa
 
 {{ui:prop.gridfinityPuzzle}} samler delene af en delt plade med GridFlocks krydspuslespil, Jonas Konrads OpenSCAD-generator til bundplader (MIT-licens), uden samlestykker eller clips at printe. Slået til ændrer den intet ved en hel plade; {{ui:inspector.gridfinitySplit}} giver så hver del en tap ved hvert cellehjørne langs dens skårne sider bagtil og til højre og en fatning til den på dens skårne sider fortil og til venstre, i pladens fulde højde, så delene trykkes sammen ovenfra. Hjørnerne på en del ved siden af dens skårne sider forbliver firkantede, så de samlede dele ikke har huller der. En tap rager omkring 1,2 mm ud over sin del, og en fatnings fingre, der griber om tappens hals, omkring 0,5 mm: hver dels størrelse tager dem med, og delingen levner plads til dem på byggepladen, så en plade kan få brug for én del mere end uden puslespillet. {{ui:prop.gridfinityPuzzleFit}} går fra 0, løs, til 1, stram, som GridFlocks pasning, og er 0,7, medmindre du ændrer den (GridFlock selv starter ved 1): dele printet i PLA og i PETG holdt sammen ved 0,5 og lidt fastere ved 0,7. Sænk den, hvis delene ikke vil trykkes sammen, hæv den, hvis de sidder løst, og del igen. Tappene og fatningernes fingre er små, så de samlede plader er beregnet til at blive lagt i en skuffe én gang og blive der, ikke til at blive skilt ad igen og igen. {{ui:editor.tool.printCheck}} viser dem under {{ui:printCheck.thin.title}}, med omkring 0,5 mm: det hører til GridFlocks form. Pladen beholder {{ui:prop.gridfinitySwallowtail}}, som den har det, med dens samlestykker også lagt ud, og delenes clipsudskæringer bliver, men får ingen clips. En plade tilpasset et omrids har intet puslespil.
 
+## Værktøjsindsats
+
+{{ui:shape.toolInsert}} i formbiblioteket, ved siden af {{ui:shape.gridfinity}}, laver en indsats med en lomme til hvert værktøj, tilpasset værktøjets eget omrids - til en værktøjskasse, en skuffe eller en Gridfinity-bundplade. Omridsene kommer fra et foto eller fra en SVG-tegning; {{ui:toolInsert.browse}} tager begge dele.
+
+Til et foto lægger du værktøjet på et ark papir på et mørkere bord, sådan som det skal ligge i indsatsen, og tager billedet lige ovenfra med hele arket i billedet. Arket giver målestokken: vælg dets størrelse under {{ui:toolInsert.paper}} - A3 til A6 og B5, de nordamerikanske formater Letter, Legal, Tabloid, Half Letter og Executive, eller {{ui:toolInsert.paper.custom}} med dets to sider i mm. Om det ligger på højkant eller på tværs, er lige meget. layerling finder arket, retter billedet op og beskærer det til arket, så også et foto, der er taget lidt skævt, giver de rigtige mål. Et par ting gør resultatet bedre:
+
+- Tag billedet så højt oppefra, som du kan, og zoom ind, hvis det er nødvendigt. Kun det, der ligger fladt på arket, er i rigtig målestok: tæt på ser et tykt værktøj større ud, end det er, og man ser dets sider.
+- Brug jævnt lys uden hårde skygger, og ingen blitz på blankt værktøj.
+- Bordet skal være tydeligt mørkere end papiret, og alle fire kanter af arket bør kunne ses. Et værktøj må gerne rage ud over en kant, men det, der ligger ved siden af arket, kommer ikke med i indsatsen.
+
+{{ui:toolInsert.view.sheet}} under {{ui:toolInsert.view}} viser fotoet med en ramme om arket. Sidder et hjørne af rammen forkert, eller blev der ikke fundet noget ark, så træk de fire hjørner hen på arkets hjørner. {{ui:toolInsert.view.pockets}} viser arket rettet op, med lommerne tegnet ind. {{ui:toolInsert.sensitivity}} bestemmer, hvor meget af fotoet der tæller som værktøj: sæt den op, når et lyst eller blankt værktøj kun bliver fundet delvist, og ned, når skygger kommer med. Små pletter udelades, og et hul i et værktøj, som øjet i en ringnøgle, fyldes ud, så værktøjet ligger i én lomme.
+
+I en SVG-fil er hvert lukket omrids et værktøj. {{ui:toolInsert.drawingWidth}} bestemmer, hvor bred hele tegningen er i mm; den starter på SVG-filens egen størrelse.
+
+De øvrige indstillinger er ens for begge:
+
+- **{{ui:toolInsert.clearance}}:** afstanden mellem et værktøj og væggen i dets lomme, 0 til 5 mm. Med 0,5 mm er et værktøj let at lægge i og tage op, uden at det ligger og glider. Værktøj, der ligger tættere på hinanden end to gange denne afstand, deler én lomme.
+- **{{ui:toolInsert.pocketDepth}}:** hvor dybe lommerne er, 1 til 120 mm. Alle lommer er lige dybe; cirka halvdelen af det tykkeste værktøjs tykkelse holder det godt og gør det stadig let at få fat i.
+- **{{ui:toolInsert.floor}}:** det, der bliver stående under lommerne, fra 0,6 mm.
+- **{{ui:toolInsert.gripDiameter}}:** fingergrebenes bredde, 8 til 50 mm. Klik i billedet {{ui:toolInsert.view.pockets}} for at sætte en rund fordybning, der er lige så dyb som lommerne, så en finger kan komme ind under værktøjet - bedst på tværs af et skaft, halvt ved siden af. Træk i et fingergreb for at flytte det, klik på det igen for at fjerne det; der kan være op til 24.
+
+Under {{ui:toolInsert.base}} vælger du, hvad indsatsen er til:
+
+- **{{ui:toolInsert.base.box}}:** en blok med runde hjørner ({{ui:toolInsert.cornerRadius}}). Den er så stor, som lommerne kræver, plus {{ui:toolInsert.rim}} - eller, med {{ui:toolInsert.fixedSize}}, præcis så bred og dyb, som du skriver, til en kasse eller skuffe, du har målt op, med lommerne i midten. En besked siger til, når lommerne kræver mere plads end det.
+- **{{ui:toolInsert.base.gridfinity}}:** en massiv Gridfinity-bakke uden stabelkrave, som står i enhver bundplade, så mange celler på 42 mm bred og dyb, som lommerne kræver (højst 6 × 6), og så mange enheder på 7 mm høj, som lommerne og bunden kræver.
+
+Linjen under indstillingerne viser den færdige størrelse. {{ui:toolInsert.ok}} sætter indsatsen midt på pladen som en gruppe af indsatsen og dens huller: åbn gruppen for at gøre en enkelt lomme dybere, flytte et fingergreb eller ændre indsatsen. Før du printer en stor indsats, så tjek ét mål i visningen mod det rigtige værktøj.
+
 ## IKEA Skådis
 
 {{ui:shape.skadis}} (formbiblioteket, under {{ui:library.section.systems}}) hænger ting op på en IKEA Skådis-opslagstavle. Den står, som den hænger på væggen: en plade med kroge på bagsiden, der går ind i tavlens slidser, 5 × 15 mm i et net på 40 mm, i en tavle på ca. 5 mm. Bredde og højde er pladens. Øverst løber en række kroge med 40 mm imellem, så mange som bredden rummer: 30 mm giver én krog, 80 mm to. For hver 40 mm længere nede, så langt pladen rækker, kommer en række tapper, så den ikke vipper. {{ui:prop.skadisPlate}} bestemmer, hvor tyk pladen er, og {{ui:prop.skadisClearance}} frirummet pr. side i slidserne, 0,2 mm, medmindre du ændrer det: større, hvis krogen er svær at hænge i, mindre, hvis den vipper.

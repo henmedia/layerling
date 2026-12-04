@@ -780,6 +780,42 @@ describe("palette icon of the icon tag", () => {
   });
 });
 
+describe("palette icon of the tool insert", () => {
+  it("renders a tray with the pocket of a wrench and a grip recess", async () => {
+    const runtime = await manifoldModule();
+    runtime.setup();
+    const { CrossSection } = runtime;
+    const height = 9;
+    const depth = 5;
+    const tray = CrossSection.square([64, 34], true).offset(-4, "Round").offset(4, "Round", 2, 48).extrude(height);
+    // A wrench: a round jaw with its mouth cut open, the shaft, the ring at the other end.
+    const jaw = CrossSection.circle(9, 48).translate([-20, 0]).subtract(CrossSection.square([10, 7], true).translate([-27, 0]));
+    const shaft = CrossSection.square([36, 6], true);
+    const ring = CrossSection.circle(6.5, 48).translate([20, 0]);
+    const wrench = jaw.add(shaft).add(ring).offset(0.8, "Round", 2, 24);
+    const grip = CrossSection.circle(7, 48).translate([2, -5]);
+    const mesh = tray.subtract(wrench.add(grip).extrude(depth + 1).translate([0, 0, height - depth])).getMesh();
+    const { BufferGeometry, Float32BufferAttribute } = await import("three");
+    const positions: number[] = [];
+    for (let index = 0; index < mesh.triVerts.length; index += 1) {
+      const at = mesh.triVerts[index] * mesh.numProp;
+      // The kernel's z is up; the picture's y is.
+      positions.push(mesh.vertProperties[at], mesh.vertProperties[at + 2], -mesh.vertProperties[at + 1]);
+    }
+    const geometry = new BufferGeometry();
+    geometry.setAttribute("position", new Float32BufferAttribute(positions, 3));
+    geometry.computeVertexNormals();
+    render({
+      name: "apps/web/public/assets/editor/shape-icons-gray/toolInsert.png",
+      height,
+      lay: false,
+      azimuth: 28,
+      elevation: 48,
+      build: () => geometry,
+    });
+  });
+});
+
 describe("palette icon of the torus", () => {
   it("renders a donut with a round profile, as the editor builds it", () => {
     // The old picture was SketchForge's flat ring with a square profile (reported by DrJones).
