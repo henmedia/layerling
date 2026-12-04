@@ -149,7 +149,8 @@ export function SecondViewWindow({ popup, showHoverHints = true, threeRef, proje
     noticeTimerRef.current = window.setTimeout(() => setNotice(null), 2500);
   }, []);
   useEffect(() => () => window.clearTimeout(noticeTimerRef.current), []);
-  useEffect(() => (showHoverHints ? undefined : suppressHoverHints(popup.document)), [popup, showHoverHints]);
+  // The container's own document: the window's page is replaced when /view.html has loaded.
+  useEffect(() => (!container || showHoverHints ? undefined : suppressHoverHints(container.ownerDocument)), [container, showHoverHints]);
   const getRig = useCallback(() => rigRef.current, []);
   const closeTimerRef = useRef(0);
   const [orthographic, setOrthographic] = useState(false);

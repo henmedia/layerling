@@ -61,6 +61,18 @@ describe("suppressHoverHints (Discussion #2400)", () => {
     stop();
   });
 
+  it("keeps an SVG title blank when its text is updated while hovered, and restores the latest", () => {
+    document.body.innerHTML = `<svg><g id="g"><title>20 mm</title><path id="p"/></g></svg>`;
+    const stop = suppressHoverHints();
+    fire(document.getElementById("p")!, "pointerover");
+    document.querySelector("title")!.firstChild!.nodeValue = "25 mm";
+    return Promise.resolve().then(() => {
+      expect(document.querySelector("title")!.textContent).toBe("");
+      stop();
+      expect(document.querySelector("title")!.textContent).toBe("25 mm");
+    });
+  });
+
   it("does nothing once stopped", () => {
     document.body.innerHTML = `<button id="a" title="Resize">x</button>`;
     const a = document.getElementById("a")!;
