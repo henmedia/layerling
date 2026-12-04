@@ -7,7 +7,9 @@ import type { WorkplaneShape } from "@/types/layerling";
  * A box as an open frame, its edges only: an opening cut right through it in all three directions. The opening is
  * given as the inner block the three cuts share - its size across (x, the box's width), along (y, its length) and up
  * (z, its height). From above the cut is x by y, from the front x by z, from the side y by z; what stays is the twelve
- * bars along the edges, each as thick as the box less the opening, halved.
+ * bars along the edges, each as thick as the box less the opening, halved. An opening of 0 in one direction leaves
+ * out the two cuts that need it: with z at 0 only the cut from above stays, a square tube; with all three at 0 the
+ * box is solid.
  */
 export type BoxFrame = { x: number; y: number; z: number };
 
@@ -19,9 +21,9 @@ export function boxFrameHeightFollowerPatch(shape: WorkplaneShape, height: numbe
 
 /** The bars a box gets when it is first made a frame. */
 export const DEFAULT_BOX_FRAME_BAR = 2;
-/** The thinnest bar the frame leaves, and the smallest opening. */
+/** The thinnest bar the frame leaves; an opening starts at 0 (no cut that way). */
 const MIN_BOX_FRAME_BAR = 0.1;
-const MIN_BOX_FRAME_OPENING = 0.1;
+const MIN_BOX_FRAME_OPENING = 0;
 
 /** Whether the box can be a frame: a plain box, not bent, sloped or tapered, whose frame the exact body builds too. */
 export function shapeTakesBoxFrame(shape: WorkplaneShape) {
@@ -34,7 +36,7 @@ export function shapeTakesBoxFrame(shape: WorkplaneShape) {
     && !shapeHasShapeDeform(shape)
     && !shapeHasAlongDeform(shape)
     // Too thin for an opening and two bars: the exact body could not be built.
-    && Math.min(shapeWidth(shape), shapeDepth(shape), shape.height) >= MIN_BOX_FRAME_OPENING + 2 * MIN_BOX_FRAME_BAR;
+    && Math.min(shapeWidth(shape), shapeDepth(shape), shape.height) >= 0.1 + 2 * MIN_BOX_FRAME_BAR;
 }
 
 /** The largest opening a side of `size` can have, a thin bar left on either side. */
@@ -42,9 +44,9 @@ export function maxBoxFrameOpening(size: number) {
   return Math.max(MIN_BOX_FRAME_OPENING, size - 2 * MIN_BOX_FRAME_BAR);
 }
 
-/** An opening in its range; without one of its own it leaves the default bars. */
+/** An opening in its range, 0 for none that way; without one of its own it leaves the default bars. */
 export function normalizeBoxFrameOpening(value: number | undefined, size: number) {
-  const opening = typeof value === "number" && Number.isFinite(value) && value > 0 ? value : size - 2 * DEFAULT_BOX_FRAME_BAR;
+  const opening = typeof value === "number" && Number.isFinite(value) && value >= 0 ? value : size - 2 * DEFAULT_BOX_FRAME_BAR;
   return Math.min(maxBoxFrameOpening(size), Math.max(MIN_BOX_FRAME_OPENING, opening));
 }
 
@@ -64,13 +66,18 @@ export function shapeBoxFrame(shape: WorkplaneShape): BoxFrame | null {
  * most one direction (a corner or a bar), and its faces are drawn where it meets a block taken out or the outside.
  */
 export function createBoxFrameGeometry(width: number, height: number, depth: number, frame: BoxFrame): THREE.BufferGeometry {
-  const cuts = (size: number, opening: number) => [-size / 2, -opening / 2, opening / 2, size / 2];
-  const xs = cuts(width, frame.x);
-  const ys = cuts(height, frame.z);
-  const zs = cuts(depth, frame.y);
+  // The slabs along one direction: three with the opening's in the middle, or one whole slab where the opening is 0,
+  // so no face is drawn inside the body where a cut of no width would be.
+  type Slab = { from: number; to: number; middle: boolean };
+  const slabs = (size: number, opening: number): Slab[] => opening > 0
+    ? [{ from: -size / 2, to: -opening / 2, middle: false }, { from: -opening / 2, to: opening / 2, middle: true }, { from: opening / 2, to: size / 2, middle: false }]
+    : [{ from: -size / 2, to: size / 2, middle: false }];
+  const xs = slabs(width, frame.x);
+  const ys = slabs(height, frame.z);
+  const zs = slabs(depth, frame.y);
   const solid = (i: number, j: number, k: number) => {
-    if (i < 0 || j < 0 || k < 0 || i > 2 || j > 2 || k > 2) return false;
-    return (i === 1 ? 1 : 0) + (j === 1 ? 1 : 0) + (k === 1 ? 1 : 0) <= 1;
+    if (i < 0 || j < 0 || k < 0 || i >= xs.length || j >= ys.length || k >= zs.length) return false;
+    return (xs[i].middle ? 1 : 0) + (ys[j].middle ? 1 : 0) + (zs[k].middle ? 1 : 0) <= 1;
   };
   const positions: number[] = [];
   const normals: number[] = [];
@@ -80,11 +87,11 @@ export function createBoxFrameGeometry(width: number, height: number, depth: num
       normals.push(...normal);
     }
   };
-  for (let i = 0; i < 3; i += 1) {
-    for (let j = 0; j < 3; j += 1) {
-      for (let k = 0; k < 3; k += 1) {
+  for (let i = 0; i < xs.length; i += 1) {
+    for (let j = 0; j < ys.length; j += 1) {
+      for (let k = 0; k < zs.length; k += 1) {
         if (!solid(i, j, k)) continue;
-        const [x0, x1, y0, y1, z0, z1] = [xs[i], xs[i + 1], ys[j], ys[j + 1], zs[k], zs[k + 1]];
+        const [x0, x1, y0, y1, z0, z1] = [xs[i].from, xs[i].to, ys[j].from, ys[j].to, zs[k].from, zs[k].to];
         // Each face anticlockwise seen from outside.
         if (!solid(i + 1, j, k)) quad([[x1, y0, z0], [x1, y1, z0], [x1, y1, z1], [x1, y0, z1]], [1, 0, 0]);
         if (!solid(i - 1, j, k)) quad([[x0, y0, z0], [x0, y0, z1], [x0, y1, z1], [x0, y1, z0]], [-1, 0, 0]);

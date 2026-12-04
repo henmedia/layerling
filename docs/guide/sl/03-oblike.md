@@ -44,7 +44,7 @@ Trikotnik dobiš na dva načina: {{ui:shape.polygon}} s tremi stranicami je enak
 
 {{ui:shape.cylinder}} lahko prirežeš na enak način: pod 360° {{ui:prop.cylinderAngle}} pusti kos kot od torte, od dvanajste ure v smeri urinega kazalca. Nastavitve, ki na kos ne vplivajo, na primer stranice, so takrat skrite. Kos ostane natančno telo.
 
-{{ui:prop.boxFrame}} v enem koraku spremeni {{ui:shape.box}} v odprt okvir: ostanejo samo palice vzdolž njegovih dvanajstih robov. {{ui:prop.boxFrameX}}, {{ui:prop.boxFrameY}} in {{ui:prop.boxFrameZ}} določajo odprtino, ki gre skozi v vseh treh smereh; kar ostane od širine, dolžine in višine, tvori palice, na začetku debele 2 mm. Kvader z naklonom, zožitvijo ali zožanjem ne more biti okvir, zato je tam stikalo sivo. Okvir ostane natančno telo za zaobljanje in STEP.
+{{ui:prop.boxFrame}} v enem koraku spremeni {{ui:shape.box}} v odprt okvir: ostanejo samo palice vzdolž njegovih dvanajstih robov. {{ui:prop.boxFrameX}}, {{ui:prop.boxFrameY}} in {{ui:prop.boxFrameZ}} določajo odprtino, ki gre skozi v vseh treh smereh; kar ostane od širine, dolžine in višine, tvori palice, na začetku debele 2 mm. Kvader z naklonom, zožitvijo ali zožanjem ne more biti okvir, zato je tam stikalo sivo. Okvir ostane natančno telo za zaobljanje in STEP. Odprtina 0 izpusti reze, ki jo potrebujejo: z {{ui:prop.boxFrameZ}} na 0 postane kvader kvadratna cev.
 
 {{ui:shape.polygon}} ima pod {{ui:prop.sides}} drsnik {{ui:prop.cornerFillet}} in vlečno točko na modelu, tako kot {{ui:shape.roundedBox}}. Isti polmer velja za vse vogale, pri poljubnem številu stranic. Podan je v milimetrih, zato raztegnjen večkotnik obdrži okrogle vogale; največja vrednost je tam, kjer se sosednji zaobljitvi srečata, 0 pa je navaden večkotnik.
 

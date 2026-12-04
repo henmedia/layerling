@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { describe, expect, it } from "vitest";
 import { cadModifierPrimitiveForAnalyticShape } from "@/lib/cadBakeMetadata";
 import { cadModifierProfileForShape } from "@/lib/cadProfileExtrusion";
-import { createBoxFrameGeometry, shapeBoxFrame } from "@/lib/boxFrame";
+import { createBoxFrameGeometry, normalizeBoxFrameOpening, shapeBoxFrame } from "@/lib/boxFrame";
 import { shapeDrillPointAngle } from "@/lib/drillPoint";
 import { createSectorGeometry } from "@/lib/sectorGeometry";
 import { stepSourceForShape } from "@/lib/stepExport";
@@ -57,6 +57,26 @@ describe("box frame", () => {
     const geometry = createBoxFrameGeometry(30, 20, 40, { x: 26, y: 34, z: 16 });
     expect(openEdges(geometry)).toBe(0);
     expect(signedVolume(geometry)).toBeCloseTo(frameVolume(30, 40, 20, 26, 34, 16), 3);
+  });
+
+  it("starts each opening at 0: no cut that way and no face inside the body", () => {
+    // Height (z) 0: only the cut from above stays, a square tube, its ends flat - no slit round the sides.
+    const tube = createBoxFrameGeometry(30, 20, 40, { x: 26, y: 34, z: 0 });
+    expect(openEdges(tube)).toBe(0);
+    expect(signedVolume(tube)).toBeCloseTo(frameVolume(30, 40, 20, 26, 34, 0), 3);
+    const heights = new Set(Array.from({ length: tube.getAttribute("position").count }, (_, i) => tube.getAttribute("position").getY(i)));
+    expect([...heights].sort((a, b) => a - b)).toEqual([-10, 10]);
+    // Width (x) 0: only the cut from the side stays.
+    const side = createBoxFrameGeometry(30, 20, 40, { x: 0, y: 34, z: 16 });
+    expect(openEdges(side)).toBe(0);
+    expect(signedVolume(side)).toBeCloseTo(frameVolume(30, 40, 20, 0, 34, 16), 3);
+    // All three 0: the whole box, its six faces only.
+    const whole = createBoxFrameGeometry(30, 20, 40, { x: 0, y: 0, z: 0 });
+    expect(whole.getAttribute("position").count).toBe(36);
+    expect(signedVolume(whole)).toBeCloseTo(30 * 20 * 40, 3);
+    // The setting keeps the 0.
+    expect(normalizeBoxFrameOpening(0, 20)).toBe(0);
+    expect(shapeBoxFrame(shape("box", { boxFrame: true, boxFrameZ: 0 }))?.z).toBe(0);
   });
 
   it("gives a box 2 mm bars when it is first made a frame, and none while it is solid", () => {

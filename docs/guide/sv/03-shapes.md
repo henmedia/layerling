@@ -44,7 +44,7 @@ En triangel får du på två sätt: {{ui:shape.polygon}} med tre sidor är en li
 
 {{ui:shape.cylinder}} kan skäras tillbaka på samma sätt: under 360° lämnar {{ui:prop.cylinderAngle}} kvar en bit som av en tårta, från klockan tolv medurs. Inställningar som inte påverkar en bit, som sidorna, är då dolda. Biten förblir en exakt kropp.
 
-{{ui:prop.boxFrame}} gör {{ui:shape.box}} till en öppen ram i ett steg: bara stängerna längs de tolv kanterna blir kvar. {{ui:prop.boxFrameX}}, {{ui:prop.boxFrameY}} och {{ui:prop.boxFrameZ}} bestämmer öppningen, som går igenom i alla tre riktningar; det som blir kvar av bredd, längd och höjd bildar stängerna, först 2 mm tjocka. En låda som lutar, smalnar eller avsmalnar kan inte vara en ram, så där är reglaget grått. Ramen förblir en exakt kropp för avrundningar och STEP.
+{{ui:prop.boxFrame}} gör {{ui:shape.box}} till en öppen ram i ett steg: bara stängerna längs de tolv kanterna blir kvar. {{ui:prop.boxFrameX}}, {{ui:prop.boxFrameY}} och {{ui:prop.boxFrameZ}} bestämmer öppningen, som går igenom i alla tre riktningar; det som blir kvar av bredd, längd och höjd bildar stängerna, först 2 mm tjocka. En låda som lutar, smalnar eller avsmalnar kan inte vara en ram, så där är reglaget grått. Ramen förblir en exakt kropp för avrundningar och STEP. En öppning på 0 utelämnar de snitt som behöver den: med {{ui:prop.boxFrameZ}} på 0 blir lådan ett fyrkantsrör.
 
 {{ui:shape.polygon}} har reglaget {{ui:prop.cornerFillet}} under {{ui:prop.sides}} och en dragpunkt på modellen, precis som {{ui:shape.roundedBox}}. En enda radie gäller för alla hörn, oavsett antal sidor. Den anges i millimeter, så en utsträckt polygon behåller runda hörn; det största värdet är där angränsande rundningar möts, och 0 är den vanliga polygonen.
 

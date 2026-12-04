@@ -32,6 +32,18 @@ describe("box frame and cylinder slice with the real OCCT kernel", () => {
     kernel.release(solid);
   });
 
+  it("leaves out a cut whose opening is 0: a square tube, or the whole box", () => {
+    const [w, d, h] = [30, 40, 20];
+    const tube = boxFrameSolid(kernel, w, d, h, { x: 26, y: 34, z: 0 });
+    expect(kernel.isSolid(tube)).toBe(true);
+    expect(kernel.isValid(tube)).toBe(true);
+    expect(kernel.getVolume(tube)).toBeCloseTo(w * d * h - 26 * 34 * h, 3);
+    kernel.release(tube);
+    const whole = boxFrameSolid(kernel, w, d, h, { x: 0, y: 0, z: 0 });
+    expect(kernel.getVolume(whole)).toBeCloseTo(w * d * h, 3);
+    kernel.release(whole);
+  });
+
   it.each([1, 90, 200, 359])("builds a %s degree cylinder slice that matches its display mesh", (angle) => {
     const shape = { id: "slice", name: "slice", kind: "cylinder", x: 0, z: 0, elevation: 0, size: 30, width: 30, depth: 30, height: 20, rotation: 0, color: "#ff8800", cylinderAngle: angle } as WorkplaneShape;
     const profile = cadModifierProfileForShape(shape)!;

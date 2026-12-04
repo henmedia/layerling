@@ -44,7 +44,7 @@ Trojúhelník získáte dvěma způsoby. {{ui:shape.polygon}} se třemi stranami
 
 {{ui:shape.cylinder}} jde zkrátit stejně: pod 360° nechá {{ui:prop.cylinderAngle}} kus jako dílek dortu, od dvanácti hodin po směru hodinových ručiček. Nastavení, která na dílek nepůsobí, například strany, jsou pak skrytá. Dílek zůstává přesným tělesem.
 
-{{ui:prop.boxFrame}} udělá z tvaru {{ui:shape.box}} jedním krokem otevřený rám: zůstanou jen tyče podél jeho dvanácti hran. {{ui:prop.boxFrameX}}, {{ui:prop.boxFrameY}} a {{ui:prop.boxFrameZ}} určují otvor, který prochází ve všech třech směrech; co zbude ze šířky, délky a výšky, tvoří tyče, zpočátku silné 2 mm. Kvádr se sklonem, zúžením nebo zkosením nemůže být rámem, tam je přepínač šedý. Rám zůstává přesným tělesem pro zaoblení a STEP.
+{{ui:prop.boxFrame}} udělá z tvaru {{ui:shape.box}} jedním krokem otevřený rám: zůstanou jen tyče podél jeho dvanácti hran. {{ui:prop.boxFrameX}}, {{ui:prop.boxFrameY}} a {{ui:prop.boxFrameZ}} určují otvor, který prochází ve všech třech směrech; co zbude ze šířky, délky a výšky, tvoří tyče, zpočátku silné 2 mm. Kvádr se sklonem, zúžením nebo zkosením nemůže být rámem, tam je přepínač šedý. Rám zůstává přesným tělesem pro zaoblení a STEP. Otvor 0 vynechá řezy, které ho potřebují: s {{ui:prop.boxFrameZ}} na 0 se z kvádru stane čtyřhranná trubka.
 
 {{ui:shape.polygon}} má pod {{ui:prop.sides}} posuvník {{ui:prop.cornerFillet}} a tažný bod na modelu, stejně jako {{ui:shape.roundedBox}}. Jeden poloměr platí pro všechny rohy, při libovolném počtu stran. Zadává se v milimetrech, takže natažený mnohoúhelník si zachová kulaté rohy; největší hodnota je tam, kde se sousední zaoblení dotknou, a 0 je obyčejný mnohoúhelník.
 

@@ -3,10 +3,11 @@ import type { OcctKernel, ShapeHandle } from "occt-wasm";
 /**
  * The box frame (boxFrame.ts) as the kernel's exact body: the box, standing on y = 0 round the y axis, less three
  * blocks through it - the opening's x by y from above, x by z from the front, y by z from the side.
- * `opening` is { x: across (width), y: along (depth), z: up (height) }.
+ * `opening` is { x: across (width), y: along (depth), z: up (height) }; a block with an opening of 0 in it is left out.
  */
 export function boxFrameSolid(cad: OcctKernel, width: number, depth: number, height: number, opening: { x: number; y: number; z: number }): ShapeHandle {
-  if (![width, depth, height, opening.x, opening.y, opening.z].every((value) => Number.isFinite(value) && value > 0)) {
+  if (![width, depth, height].every((value) => Number.isFinite(value) && value > 0)
+    || ![opening.x, opening.y, opening.z].every((value) => Number.isFinite(value) && value >= 0)) {
     throw new Error("The selected primitive has invalid dimensions");
   }
   const made: ShapeHandle[] = [];
@@ -19,8 +20,10 @@ export function boxFrameSolid(cad: OcctKernel, width: number, depth: number, hei
     // Each cut reaches a little past the box, so no face of it lies on the box's own.
     const reach = 2 * Math.max(width, depth, height) + 2;
     let body = block(width, height, depth);
-    for (const tool of [block(opening.x, reach, opening.y), block(opening.x, opening.z, reach), block(reach, opening.z, opening.y)]) {
-      body = cad.cut(body, tool);
+    const cuts: Array<[number, number, number]> = [[opening.x, reach, opening.y], [opening.x, opening.z, reach], [reach, opening.z, opening.y]];
+    for (const [sx, sy, sz] of cuts) {
+      if (!(sx > 0 && sy > 0 && sz > 0)) continue;
+      body = cad.cut(body, block(sx, sy, sz));
       made.push(body);
     }
     made.pop();
