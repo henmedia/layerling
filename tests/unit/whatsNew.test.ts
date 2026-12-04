@@ -151,6 +151,16 @@ describe("topics", () => {
     expect(entryRead.items.map((item) => item.topic)).toEqual([{ en: "Vase", de: "Die Vase" }, undefined]);
   });
 
+  it("names nobody on a card: no thanks line, in any language", () => {
+    const waiting = JSON.parse(readFileSync("docs/whatsNew-unreleased.json", "utf8")) as WhatsNewItem[];
+    const thanks = /\b(thanks to|dank an|danke an)\b/i;
+    for (const items of [...WHATS_NEW.map((entryItem) => entryItem.items), waiting]) {
+      for (const item of items) {
+        for (const text of [...Object.values(item.title), ...Object.values(item.body)]) expect(text, item.title.en).not.toMatch(thanks);
+      }
+    }
+  });
+
   it("is on all cards of a version or on none, in both languages, and each topic in one place", () => {
     const waiting = JSON.parse(readFileSync("docs/whatsNew-unreleased.json", "utf8")) as WhatsNewItem[];
     for (const items of [...WHATS_NEW.map((entryItem) => entryItem.items), waiting]) {
