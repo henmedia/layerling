@@ -70,6 +70,15 @@ describe("the colours of a 3MF as the slicer's filaments", () => {
     // A hidden body brings no colour into the file and is not counted.
     const hiddenMany = [box("h1", "#FFDD00", { hidden: true }), box("h2", "#FFDD00", { hidden: true }), box("v", "#FFC800")];
     expect(mergedColorTarget(hiddenMany, "#FFDD00", "#FFC800")).toEqual({ from: "#FFDD00", to: "#FFC800" });
+    // A free hole or reference image of the locked colour brings nothing into the file: the locked body still holds it,
+    // and neither is recoloured (Antigravity round 2, 04.12.2026).
+    for (const extra of [{ hole: true }, { imagePlate: true }] as Partial<WorkplaneShape>[]) {
+      const withExtra = [box("locked", "#FFDD00", { locked: true }), box("extra", "#FFDD00", extra), box("o1", "#FFC800"), box("o2", "#FFC800")];
+      const extraScope = exportColorScope(withExtra);
+      const target = mergedColorTarget(withExtra, "#FFDD00", "#FFC800", withExtra.filter(extraScope));
+      expect(target).toEqual({ from: "#FFC800", to: "#FFDD00" });
+      expect(shapesWithColorReplaced(withExtra, "#FFDD00", "#FFC800", extraScope)[1]).toBe(withExtra[1]);
+    }
     // Both changeable: the one more bodies carry stays, as before.
     const open = shapes.map((shape) => ({ ...shape, locked: undefined }));
     expect(mergedColorTarget(open, "#FFC800", "#FFDD00", open)).toEqual({ from: "#FFC800", to: "#FFDD00" });

@@ -847,6 +847,8 @@ async function storedProjectShapeIds(): Promise<string[]> {
       const request = transaction.objectStore(PROJECT_SHAPES_STORE_NAME).getAllKeys();
       request.onsuccess = () => resolve(request.result.filter((key): key is string => typeof key === "string"));
       request.onerror = () => reject(request.error ?? new Error("Could not list project shapes"));
+      transaction.onerror = () => reject(transaction.error ?? new Error("Could not list project shapes"));
+      transaction.onabort = () => reject(transaction.error ?? new Error("Could not list project shapes"));
     });
   } finally {
     database.close();
@@ -861,6 +863,8 @@ async function loadProjectShapeRecord(projectId: string): Promise<ProjectShapeRe
       const request = transaction.objectStore(PROJECT_SHAPES_STORE_NAME).get(projectId);
       request.onsuccess = () => resolve((request.result as ProjectShapeRecord | undefined) ?? null);
       request.onerror = () => reject(request.error ?? new Error("Could not load project shapes"));
+      transaction.onerror = () => reject(transaction.error ?? new Error("Could not load project shapes"));
+      transaction.onabort = () => reject(transaction.error ?? new Error("Could not load project shapes"));
     });
   } finally {
     database.close();

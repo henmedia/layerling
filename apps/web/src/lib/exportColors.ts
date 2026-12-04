@@ -45,7 +45,10 @@ export function similarColorPairs(colors: readonly string[], limit = SIMILAR_COL
   return pairs;
 }
 
-/** How many bodies, parts and paint strokes carry each colour: the one used more is the one two similar colours become. */
+/**
+ * How many bodies, parts and paint strokes carry each colour: the one used more is the one two similar colours become.
+ * Counted on what the file holds: hidden bodies, holes and reference images bring no colour into it, in a group neither.
+ */
 export function colorUses(shapes: readonly WorkplaneShape[]) {
   const uses = new Map<string, number>();
   const add = (color: string | undefined | null) => {
@@ -53,6 +56,7 @@ export function colorUses(shapes: readonly WorkplaneShape[]) {
     if (key) uses.set(key, (uses.get(key) ?? 0) + 1);
   };
   const walk = (shape: WorkplaneShape) => {
+    if (shape.hidden || shape.hole || shape.imagePlate) return;
     add(shape.color);
     if (shape.gridfinityLabelColor) add(shape.gridfinityLabelColor);
     shape.paint?.forEach((stroke) => add(stroke.color));
@@ -86,9 +90,9 @@ export function shapesWithColorReplaced(shapes: readonly WorkplaneShape[], from:
   return shapes.map((shape) => (!only || only(shape) ? change(shape) : shape));
 }
 
-/** The bodies whose colours the export window may change: those of `targets` that are neither locked nor hidden. */
+/** The bodies whose colours the export window may change: those of `targets` the file takes that are not locked. */
 export function exportColorScope(targets: readonly WorkplaneShape[]) {
-  const ids = new Set(targets.filter((shape) => !shape.locked && !shape.hidden).map((shape) => shape.id));
+  const ids = new Set(targets.filter((shape) => !shape.locked && !shape.hidden && !shape.hole && !shape.imagePlate).map((shape) => shape.id));
   return (shape: WorkplaneShape) => ids.has(shape.id);
 }
 
@@ -100,8 +104,7 @@ export function exportColorsAnswer(colors: readonly string[]) {
 
 /** Of two similar colours, the one both become: the one more bodies, parts and strokes carry, else the first. */
 export function mergedColorTarget(shapes: readonly WorkplaneShape[], a: string, b: string, changeable?: readonly WorkplaneShape[]) {
-  // Counted on what the file holds: hidden bodies and holes bring no colour into it.
-  const uses = colorUses(shapes.filter((shape) => !shape.hidden && !shape.hole));
+  const uses = colorUses(shapes);
   const count = (map: Map<string, number>, color: string) => map.get(exportColorKey(color) ?? "") ?? 0;
   if (changeable) {
     // A colour some locked body carries cannot be given up there: when only one of the two is held so, the other one
