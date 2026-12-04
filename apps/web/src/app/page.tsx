@@ -713,7 +713,8 @@ async function loadProjectPackage(projectId: string): Promise<Uint8Array | null>
 }
 
 /** What a save did besides saving: the stored copy keeps a part of the history only, because the whole one was too big (#475). */
-type ProjectShapesSaveResult = { historyTrimmed?: { kept: number; total: number } };
+/** `skipped`: not written, because a newer state of the same design was already waiting to be saved. */
+type ProjectShapesSaveResult = { historyTrimmed?: { kept: number; total: number }; skipped?: true };
 
 async function saveProjectShapes(projectId: string, entry: ProjectShapeCacheEntry, context: ProjectShapeSaveContext): Promise<ProjectShapesSaveResult> {
   // Too big with the whole history, out of memory packing it (#1652), or refused by the browser (#1728): the newest
@@ -774,13 +775,13 @@ function saveProjectShapesWhenIdle(projectId: string, entry: ProjectShapeCacheEn
   return new Promise<ProjectShapesSaveResult | void>((resolve, reject) => {
     const save = () => {
       if (superseded()) {
-        resolve();
+        resolve({ skipped: true });
         return;
       }
       void saveProjectShapes(projectId, entry, context).then(resolve, reject);
     };
     if (superseded()) {
-      resolve();
+      resolve({ skipped: true });
       return;
     }
     // A hidden window may be frozen or closed before it is ever idle again.
@@ -1195,7 +1196,20 @@ export default function Home() {
   // The backup folder (Chrome and Edge): with one the page may write to, all designs are backed up by themselves.
   const [backupFolder, setBackupFolder] = useState<BackupFolderState>(null);
   useEffect(() => {
-    const read = () => void backupFolderState().then(setBackupFolder).catch(() => setBackupFolder(null));
+    let folderName: string | null | undefined;
+    const read = () => {
+      void backupFolderState()
+        .then((state) => {
+          setBackupFolder(state);
+          // A folder chosen or forgotten in the editor's settings starts without a last backup: the next one is due
+          // at once, not an hour after the last try into the old folder.
+          const name = state?.name ?? null;
+          if (folderName !== undefined && name !== folderName) autoBackupTriedRef.current = 0;
+          folderName = name;
+          setLastFolderBackup(readLastFolderBackup());
+        })
+        .catch(() => setBackupFolder(null));
+    };
     read();
     window.addEventListener(FILE_BACKUPS_CHANGED_EVENT, read);
     return () => window.removeEventListener(FILE_BACKUPS_CHANGED_EVENT, read);
@@ -1955,6 +1969,8 @@ export default function Home() {
 
     void queuedSave
       .then((result) => {
+        // Skipped for a newer state: nothing was written, so nothing is known to be saved yet. The newer save says it.
+        if (result?.skipped) return;
         setProjectSaveFailure(null);
         // Stored with the whole history only: a copy stored with fewer steps is not what memory holds.
         if (!result?.historyTrimmed) storedShapeEntriesRef.current.add(entry);
@@ -2975,12 +2991,20 @@ export default function Home() {
     autoBackupRunningRef.current = true;
     try {
       if (!(await backupFolderWritable())) return;
+      // Packing every design takes a while on the main thread: not in the middle of a drag or while typing.
+      watchUserInput();
+      await waitForInputPause();
+      // A backup started by hand meanwhile goes first; this one tries again in a minute.
+      if (backupBusyRef.current) return;
       // Counted from when it began, and tried once an hour even when a design could not be read.
       const startedAt = Date.now();
       autoBackupTriedRef.current = startedAt;
       const shapeEntries = await customShapesBackupEntries().catch(() => []);
       const { zip, skipped } = await packBackup(designs, null, shapeEntries);
-      if ((await writeFullBackupIntoFolder(zip, new Date(startedAt))) === "written" && skipped.length === 0) {
+      // Only whole backups go into the folder: the folder keeps the last three, and a backup that left a design out
+      // would push a whole one out each hour, until none had that design any more.
+      if (skipped.length > 0) return;
+      if ((await writeFullBackupIntoFolder(zip, new Date(startedAt))) === "written") {
         rememberFolderBackup(startedAt);
         setLastFolderBackup(startedAt);
         // It is a full backup too, so the reminders for "Back up all" stay quiet.
@@ -3007,7 +3031,6 @@ export default function Home() {
     try {
       // A new folder holds nothing yet: the first copy goes there at once.
       if (await chooseBackupFolder()) {
-        rememberFolderBackup(null);
         setLastFolderBackup(null);
         autoBackupTriedRef.current = 0;
       }

@@ -1,7 +1,7 @@
 import { strFromU8, unzipSync } from "fflate";
 import { describe, expect, it } from "vitest";
 import { exportColorOrder } from "@/lib/editorBooleans";
-import { colorDifference, exportColorsAnswer, mergedColorTarget, shapesWithColorReplaced, similarColorPairs } from "@/lib/exportColors";
+import { colorDifference, exportColorScope, exportColorsAnswer, mergedColorTarget, shapesWithColorReplaced, similarColorPairs } from "@/lib/exportColors";
 import { exportMeshesTo3mf } from "@/lib/threemfExport";
 import type { WorkplaneShape } from "@/types/layerling";
 
@@ -43,6 +43,14 @@ describe("the colours of a 3MF as the slicer's filaments", () => {
     expect(merged[0].paint![2].color).toBeUndefined();
     // What does not carry the colour keeps its object.
     expect(merged[1]).toBe(grouped[1]);
+  });
+
+  it("changes only the bodies the export takes, none locked or hidden", () => {
+    const shapes = [box("a", "#ffdd00"), box("b", "#ffdd00"), box("locked", "#ffdd00", { locked: true }), box("hidden", "#ffdd00", { hidden: true })];
+    const scope = exportColorScope([shapes[0], shapes[2], shapes[3]]);
+    const changed = shapesWithColorReplaced(shapes, "#FFDD00", "#FFC800", scope);
+    expect(changed.map((shape) => shape.color)).toEqual(["#FFC800", "#ffdd00", "#ffdd00", "#ffdd00"]);
+    expect(changed[1]).toBe(shapes[1]);
   });
 
   it("writes the colours into the file in that order", () => {

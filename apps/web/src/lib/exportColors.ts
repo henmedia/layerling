@@ -64,9 +64,10 @@ export function colorUses(shapes: readonly WorkplaneShape[]) {
 
 /**
  * The design with one colour turned into another: bodies and parts of groups, the letters of a Gridfinity bin and
- * paint strokes, all the way down. What does not change keeps its object, so nothing else is redrawn.
+ * paint strokes, all the way down. What does not change keeps its object, so nothing else is redrawn. With `only`,
+ * just the bodies it lets through change: those the export takes, and none that is locked or hidden.
  */
-export function shapesWithColorReplaced(shapes: readonly WorkplaneShape[], from: string, to: string): WorkplaneShape[] {
+export function shapesWithColorReplaced(shapes: readonly WorkplaneShape[], from: string, to: string, only?: (shape: WorkplaneShape) => boolean): WorkplaneShape[] {
   const source = exportColorKey(from);
   if (!source) return [...shapes];
   const same = (color: string | undefined | null) => exportColorKey(color) === source;
@@ -82,7 +83,13 @@ export function shapesWithColorReplaced(shapes: readonly WorkplaneShape[], from:
     }
     return next;
   };
-  return shapes.map(change);
+  return shapes.map((shape) => (!only || only(shape) ? change(shape) : shape));
+}
+
+/** The bodies whose colours the export window may change: those of `targets` that are neither locked nor hidden. */
+export function exportColorScope(targets: readonly WorkplaneShape[]) {
+  const ids = new Set(targets.filter((shape) => !shape.locked && !shape.hidden).map((shape) => shape.id));
+  return (shape: WorkplaneShape) => ids.has(shape.id);
 }
 
 /** What the AI bridge's 3MF export says about the colours: the filaments in order and the pairs nearly alike. */

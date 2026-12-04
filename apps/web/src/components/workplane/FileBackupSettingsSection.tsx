@@ -38,7 +38,7 @@ export function FileBackupSettingsSection() {
   const [usage, setUsage] = useState<{ count: number; bytes: number } | null>(null);
   const [problem, setProblem] = useState("");
   // With a backup folder the page may write to, all designs are backed up by themselves: nobody needs reminding.
-  const automatic = backupFolderSupported() && folder !== null;
+  const automatic = backupFolderSupported() && folder?.permission === "granted";
 
   const refresh = useCallback(() => {
     void backupFolderState().then(setFolder).catch(() => setFolder(null));

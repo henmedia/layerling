@@ -3,7 +3,7 @@ import { t } from "@/lib/i18n";
 import { quaternionForShape } from "@/lib/geometryRotation";
 import { iconEarOffset, sketchOutlineBounds } from "@/lib/sketchKeyring";
 import { flushLayersFor, nameTagOffsets, textLayerShapes, textLayersOf, type NameTagKeyring, type TagFlush, type TextLayer, type TextLayerStack } from "@/lib/textLayers";
-import { textLetterSize, textLetterSizePatch } from "@/lib/nameTag";
+import { refilledTextPatch, textLetterSize, textLetterSizePatch } from "@/lib/nameTag";
 import { ICON_TAG_LAYERS, iconLayerElevations, iconLayerKeyrings, iconLayerProfile, iconLayersOf, iconSourceProfile, iconTagGrid, isIconLayerBody, MAX_ICON_TAG_WIDTH, MIN_ICON_TAG_WIDTH, normalizeIconTagCount, scaledIconProfile, type IconLayerStack, type IconTagPlace } from "@/lib/iconTag";
 import { shapeBedFootprint } from "@/lib/printBed";
 import { freeKeyringAt, freeKeyringCenter, KEYRING_HOLE_EDGE_DISTANCE, keyringEarRadius, MAX_KEYRING_DIAMETER, MIN_KEYRING_DIAMETER } from "@/lib/textGeometry";
@@ -86,7 +86,8 @@ export function nameTagSource(source: WorkplaneShape, change: { text?: string; f
     ...(change.vertical !== undefined ? { textVertical: change.vertical || undefined } : {}),
   };
   if (change.text === undefined && change.font === undefined && change.letterSize === undefined && change.vertical === undefined) return next;
-  return { ...next, ...textLetterSizePatch(next, change.letterSize ?? textLetterSize(source)) };
+  // An emptied tag keeps its letter size (textLetterSizePatch), and gets it back with the next words (Discussion #2397).
+  return { ...next, ...textLetterSizePatch(next, change.letterSize ?? textLetterSize(source)), ...refilledTextPatch(source, next) };
 }
 
 /**

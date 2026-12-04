@@ -25,6 +25,7 @@ import {
 } from "@/lib/fileBackupRules";
 import { LYL_THUMBNAIL_FILE } from "@/lib/lylProject";
 import { FILE_STUCK_MS, fileStuckMs, withinTime, type LylFileHandle } from "@/lib/lylFileAccess";
+import { rememberFolderBackup } from "@/lib/backupState";
 
 const DB_NAME = "layerling-file-backups";
 const DB_VERSION = 1;
@@ -420,6 +421,8 @@ export async function chooseBackupFolder(): Promise<string | null> {
   await transact([HANDLES], "readwrite", (transaction) => {
     transaction.objectStore(HANDLES).put(folder, FOLDER_KEY);
   });
+  // A new folder holds nothing yet: the time of the last backup into the old one would say all is backed up.
+  rememberFolderBackup(null);
   changed();
   return folder.name;
 }
@@ -429,6 +432,7 @@ export async function forgetBackupFolder() {
   await transact([HANDLES], "readwrite", (transaction) => {
     transaction.objectStore(HANDLES).delete(FOLDER_KEY);
   });
+  rememberFolderBackup(null);
   changed();
 }
 

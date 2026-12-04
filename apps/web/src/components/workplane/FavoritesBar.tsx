@@ -262,26 +262,29 @@ function FloatingBar({ items, favorites }: { items: FavoriteItem[]; favorites: F
   // up out of the view under the ribbon, its handle out of reach. Then it is pulled inside, without remembering the spot.
   // When the window has room again the pull is let go, and the bar is back at its usual spot (a bar the user moved stays).
   const { moved, moveTo, release, currentPosition, panelRef } = move;
-  const pulledRef = useRef(false);
-  if (move.dragging) pulledRef.current = false;
+  // Where the bar's left edge stood at its usual spot, from the view's left, while it is pulled inside; null when not pulled.
+  const pulledRef = useRef<number | null>(null);
+  if (move.dragging) pulledRef.current = null;
   useLayoutEffect(() => {
     const panel = panelRef.current;
     const stage = panel?.closest<HTMLElement>(".workplane-stage");
-    if (!panel || !stage || (moved && !pulledRef.current)) return;
+    if (!panel || !stage || (moved && pulledRef.current === null)) return;
     const fit = () => {
       const box = panel.getBoundingClientRect();
       const area = stage.getBoundingClientRect();
       if (moved) {
-        // The usual spot stands 56 px above the view's foot (ribbonButtons.css).
-        if (pulledRef.current && box.height + 56 <= area.height - 1) {
-          pulledRef.current = false;
+        // The usual spot stands 56 px above the view's foot (ribbonButtons.css). Let go only when the bar fits there both
+        // ways: a bar pulled in from the right edge would otherwise be let go at once and pulled in again, round and round.
+        const usualLeft = pulledRef.current;
+        if (usualLeft !== null && box.height + 56 <= area.height - 1 && area.left + usualLeft + box.width <= area.right + 1) {
+          pulledRef.current = null;
           release();
         }
         return;
       }
       if (box.top >= area.top - 1 && box.bottom <= area.bottom + 1 && box.right <= area.right + 1) return;
       const position = currentPosition();
-      if (position && moveTo({ left: position.left, top: position.top })) pulledRef.current = true;
+      if (position && moveTo({ left: position.left, top: position.top })) pulledRef.current = box.left - area.left;
     };
     fit();
     if (typeof ResizeObserver === "undefined") return;

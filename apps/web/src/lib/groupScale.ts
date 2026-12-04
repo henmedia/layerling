@@ -123,7 +123,7 @@ export function keepPartAlongAxis(
     : nearMin < nearMax ? to.min + nearMin : to.max - nearMax - own;
   const max = min + own;
   // It may not reach further past a side than it did before.
-  const fits = min >= to.min + Math.min(0, nearMin) - PLACEMENT_EPSILON && max <= to.max + Math.min(0, nearMax) + PLACEMENT_EPSILON;
+  const fits = min >= to.min + Math.min(0, nearMin) - PLACEMENT_EPSILON && max <= to.max - Math.min(0, nearMax) + PLACEMENT_EPSILON;
   return fits ? { min, max, shrunk: false } : stretched();
 }
 

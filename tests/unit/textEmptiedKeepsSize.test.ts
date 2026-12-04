@@ -1,4 +1,5 @@
 import { beforeAll, describe, expect, it } from "vitest";
+import { nameTagSource } from "@/lib/editorTextTags";
 import { textLetterSize, textLetterSizePatch, textWordsPatch } from "@/lib/nameTag";
 import { loadTextFonts } from "@/lib/textFonts";
 import type { WorkplaneShape } from "@/types/layerling";
@@ -33,5 +34,23 @@ describe("a text that is emptied and filled again (Discussion #2397)", () => {
   it("does the same on a duplicate and when it is emptied twice", () => {
     const copy = { ...start, id: "t2", x: 30 } as WorkplaneShape;
     expect(textLetterSize(type(type(type(copy, ""), ""), "Hi"))).toBeCloseTo(10, 2);
+  });
+
+  it("takes a size set on the empty text for the words typed next, and forgets it once they are there", () => {
+    const empty = type(start, "");
+    const resized = { ...empty, ...textLetterSizePatch(empty, 14) } as WorkplaneShape;
+    expect(textLetterSize(resized)).toBeCloseTo(14, 2);
+    const filled = type(resized, "AB");
+    expect(textLetterSize(filled)).toBeCloseTo(14, 2);
+    expect(filled.textSize).toBeUndefined();
+  });
+
+  it("keeps the letter size of a name tag emptied and typed again", () => {
+    let shape = start;
+    for (const text of ["", "N", "NEW"]) {
+      shape = nameTagSource(shape, { text });
+      if (text) expect(textLetterSize(shape)).toBeCloseTo(10, 2);
+    }
+    expect(shape.textSize).toBeUndefined();
   });
 });

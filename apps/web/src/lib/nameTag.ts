@@ -232,9 +232,12 @@ function isBlankText(shape: WorkplaneShape) {
 export function textWordsPatch(shape: WorkplaneShape, text: string): Partial<WorkplaneShape> {
   const size = textLetterSize(shape);
   const next = { ...shape, text } as WorkplaneShape;
-  const patch = textLetterSizePatch(next, size);
-  if (!shape.textCurved && isBlankText(next)) return { ...patch, textSize: Number(size.toFixed(3)) };
-  return patch;
+  return { ...textLetterSizePatch(next, size), ...refilledTextPatch(shape, next) };
+}
+
+/** A straight text that gets words again no longer needs the size it kept while it was empty. */
+export function refilledTextPatch(before: WorkplaneShape, after: WorkplaneShape): Partial<WorkplaneShape> {
+  return !after.textCurved && isBlankText(before) && !isBlankText(after) ? { textSize: undefined } : {};
 }
 
 /**
@@ -250,7 +253,9 @@ export function textLetterSizePatch(shape: WorkplaneShape, size: number): Partia
   // A stretched text (#382) keeps the width of its box and changes only its depth.
   const width = shape.textStretch ? textLetterBox(shape).width : measures.width * scale;
   // Round the letters the fill's reach all round, and a key ring's ear on its side.
-  return textBoxAroundLetters(shape, { width, depth: measures.depth * scale });
+  const box = textBoxAroundLetters(shape, { width, depth: measures.depth * scale });
+  // An empty text has no letters to show the size by: it keeps it, for the words typed next (Discussion #2397).
+  return isBlankText(shape) ? { ...box, textSize: Number(letterSize.toFixed(3)) } : box;
 }
 /**
  * Whether a layer of this name tag or icon tag has a step of its own (a surface texture, rounded or bevelled edges,

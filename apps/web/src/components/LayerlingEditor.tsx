@@ -259,7 +259,7 @@ import { finishingWasherFields, finishingWasherSizes, isFinishingWasherSize, isS
 import { NUT_POCKET_SIZE_ORDER, isNutPocketSize, nutPocketFields } from "@/lib/nutPocketSizes";
 import { importedShapeFromStl } from "@/lib/stlImport";
 import { THREE_MF_MEDIA_TYPE } from "@/lib/threemfExport";
-import { exportColorsAnswer, mergedColorTarget, shapesWithColorReplaced } from "@/lib/exportColors";
+import { exportColorScope, exportColorsAnswer, mergedColorTarget, shapesWithColorReplaced } from "@/lib/exportColors";
 import { importedShapeFromSvg, invalidSvgMeshReason } from "@/lib/svgImport";
 import { toSvgProjection, toSvgTopEdges, toSvgViewEdges, type SvgProjectionLayer } from "@/lib/svgExport";
 import { leaveGuardReleased } from "@/lib/leaveGuard";
@@ -3954,7 +3954,16 @@ export function LayerlingEditor({
   }, [sketchSelection, sketchTool, sketchActive]);
   const [edgeModifier, setEdgeModifier] = useState<EdgeModifierSession | null>(null);
   // `mode: "offset"` is the Offset tool (#919), which shares the hollow tool's state: `thickness` is then the distance.
+  /**
+   * Counts the times the Hollow or Offset panel opened, closed or turned into the other: a hollowing or offset that
+   * finishes after its panel was closed (another tool opened) is dropped, not laid into the design nobody waits on.
+   */
+  const shellRunRef = useRef(0);
   const [shellTool, setShellTool] = useState<{ mode?: "offset"; shrink?: boolean; sideways?: boolean; keepCopy?: boolean; thickness: number; openings: ShellOpenings; edges: ShellEdges; stack?: number; stackFoot?: ShellStackFoot | null; gridCells?: number; gridFit?: boolean; gridMagnets?: boolean; gridScrews?: boolean; gridColumns?: number; gridRows?: number; dividers?: ShellDividers | null; shelf?: number; shelfHeight?: number; shelfSlope?: boolean; shelfCount?: number; shelfSpacing?: number; openWall?: ShellOpenWall | null; busy: boolean; error: string | null } | null>(null);
+  const shellToolKind = shellTool ? (shellTool.mode ?? "hollow") : null;
+  useEffect(() => {
+    shellRunRef.current += 1;
+  }, [shellToolKind]);
   /**
    * The Hollow panel's preview (Discussion #1811): the body hollowed with the panel's settings, shown in the body's place
    * until Apply or Cancel. `fingerprint` is the body it was built from; a body changed since is shown as it is.
@@ -7995,7 +8004,8 @@ export function LayerlingEditor({
     setSelectedIds(nextSelection);
     setPlacementWorkplane(nextWorkplane);
     setPlacementElevation(nextElevation);
-    syncProjectShapes(nextShapes);
+    // Forced: a step that only took back a note or the workplane leaves the shapes as they were, and would not be saved.
+    syncProjectShapes(nextShapes, true);
     setNotice(modifierCancelled
       ? t("status.edgeCancelledUndo")
       : workplaneChanged ? t(placementWorkplaneIsBase(nextWorkplane) ? "status.undoWorkplaneBase" : "status.undoWorkplaneFace")
@@ -8041,7 +8051,8 @@ export function LayerlingEditor({
     setSelectedIds(nextSelection);
     setPlacementWorkplane(nextWorkplane);
     setPlacementElevation(nextElevation);
-    syncProjectShapes(nextShapes);
+    // Forced: a step that only took back a note or the workplane leaves the shapes as they were, and would not be saved.
+    syncProjectShapes(nextShapes, true);
     setNotice(modifierCancelled
       ? t("status.edgeCancelledRedo")
       : workplaneChanged ? t(placementWorkplaneIsBase(nextWorkplane) ? "status.redoWorkplaneBase" : "status.redoWorkplaneFace")
@@ -9364,7 +9375,8 @@ export function LayerlingEditor({
       if (projectInfoRef.current.projectId !== sourceProjectId || !current || projectShapesFingerprint([current]) !== sourceFingerprint) {
         throw new Error("The object or project changed while it was being hollowed; try again");
       }
-      return meshed ? canonicalizeShape({ ...meshed, ...(source.transparent ? { transparent: true } : {}) }) : null;
+      // The mesh keeps how the body looks and the point it turns about, as the kernel's way does.
+      return meshed ? canonicalizeShape(carryShapePivot(source, { ...meshed, ...(source.transparent ? { transparent: true } : {}), ...(source.finish ? { finish: source.finish } : {}) })) : null;
     };
     // A surface texture is a relief of triangles with no exact body behind it: the kernel spent 3 to 8 s on one of a few
     // hundred triangles before it gave up, so it goes the mesh way at once.
@@ -10926,6 +10938,7 @@ export function LayerlingEditor({
     }
     const { thickness, openings, edges } = shellTool;
     setShellTool((current) => current ? { ...current, busy: true, error: null } : current);
+    const run = shellRunRef.current;
     if (shellTool.mode === "offset") {
       const shrink = shellTool.shrink === true;
       const keepCopy = shellTool.keepCopy === true;
@@ -10949,6 +10962,8 @@ export function LayerlingEditor({
         return made;
       })()
         .then((results) => {
+          // The panel was closed (another tool opened) while the kernel worked: the offset nobody waits for is not laid in.
+          if (shellRunRef.current !== run) return;
           // A body changed, moved or removed while the others were being offset: nothing is replaced (all or nothing).
           const changedMeanwhile = results.some((entry) => {
             const now = shapesRef.current.find((candidate) => candidate.id === entry.target.id);
@@ -10985,12 +11000,14 @@ export function LayerlingEditor({
     const key = shellPreviewKey(projectShapesFingerprint([target]), shellTool);
     void shellPreviewRunnerRef.current.request(key, () => hollowedWithTool(target, shellTool), { retryFailed: true })
       .then(async (modifiedShape) => {
+        if (shellRunRef.current !== run) return;
         if (!modifiedShape) {
           setShellTool((current) => current ? { ...current, busy: false } : current);
           return;
         }
         // A lid made for this body follows it: made again for the box as it is now, in the same step.
         const next = await withPartsRemade(shapesRef.current.map((candidate) => candidate.id === target.id ? modifiedShape : candidate), modifiedShape);
+        if (shellRunRef.current !== run) return;
         commitShapes(
           next.shapes,
           modifiedShape.id,
@@ -25046,12 +25063,14 @@ export function LayerlingEditor({
           exportColors={exportColors}
           onMergeExportColors={historyViewState ? undefined : (a, b) => {
             // Two colours nearly alike become the one more bodies and strokes carry: one filament instead of two.
-            const { from, to } = mergedColorTarget(shapesRef.current, a, b);
-            commitShapes(shapesWithColorReplaced(shapesRef.current, from, to), selectedIds, t("status.exportColorsMerged", { from, to }));
+            // Only in the bodies the export takes (the selection, when it is scoped to it), none locked or hidden.
+            const scope = exportColorScope(exportTargetShapes);
+            const { from, to } = mergedColorTarget(shapesRef.current.filter(scope), a, b);
+            commitShapes(shapesWithColorReplaced(shapesRef.current, from, to, scope), selectedIds, t("status.exportColorsMerged", { from, to }));
           }}
           onReplaceExportColor={historyViewState ? undefined : (from, to) => {
             // Any two colours as one, the first given up for the second (Discussion #2210).
-            commitShapes(shapesWithColorReplaced(shapesRef.current, from, to), selectedIds, t("status.exportColorsMerged", { from, to }));
+            commitShapes(shapesWithColorReplaced(shapesRef.current, from, to, exportColorScope(exportTargetShapes)), selectedIds, t("status.exportColorsMerged", { from, to }));
           }}
           estimateShapes={exportTargetShapes}
           onEstimatePrint={exportSolidVolumeOffThread}
