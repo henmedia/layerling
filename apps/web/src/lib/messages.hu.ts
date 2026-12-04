@@ -3204,7 +3204,7 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "prop.cylinderAngle": "Szög",
   "prop.boxFrame": "Élváz",
   "prop.boxFrameX": "Nyílás X (szélesség)",
-  "prop.boxFrameY": "Nyílás Y (hossz)",
+  "prop.boxFrameY": "Nyílás Y (hosszúság)",
   "prop.boxFrameZ": "Nyílás Z (magasság)",
   "prop.torusHollow": "Üreges",
   "prop.teeth": "Fogszám",
