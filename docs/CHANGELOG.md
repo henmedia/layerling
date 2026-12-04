@@ -12,6 +12,14 @@ code still carries it - so a lower number further down is older, not newer.
 
 - **Wall patterns on slightly bent walls (Discussion #1204, BobV-K; PR #2380, @marcus040473):** Bricks all round on a slightly bent wall, such as a model railway's, whose outside is a row of narrow faces each turned a little further, came out clean only where a face stood within 2 degrees of an axis; the others were refined instead of cut along the joints, so the joints came out ragged, doubled and broken off. Bricks, half-timbering, stone walls, squares and triangles now count a face leaning up to 30 degrees off an axis as that axis' flat face and cut it like the straight ones; the bricks there are a little longer, by 1/cos of the lean.
 
+### Shapes
+
+- **Torus: tube angle, ring angle and hollow (Discussion #2409, @plazmabokor; PR #2410):** The **Tube angle** (1 to 360°) keeps only part of the tube: the gap opens at the top and grows down both sides evenly, so at 180° the lower half is left with a flat top, and the bottom always stays, so the torus lies on the plate without being moved. The **Ring angle** (1 to 360°) cuts the ring from twelve o'clock clockwise, seen from above, with flat ends, and combines with the tube angle. The **Hollow** switch with **Wall thickness** (1 mm by default, greyed out while the tube is solid) makes the tube a pipe. An exact body (`torusSolid`); a spindle torus is clipped at the axis.
+
+- **Cylinder: angle (Discussion #2409, @plazmabokor; PR #2410):** The **Angle** (1 to 360°) makes a slice from twelve o'clock clockwise, like the Sector. Rows that do not apply to a slice, the sides and the hole's bottom, are hidden. It stays an exact body with true arcs.
+
+- **Box: open frame (Discussion #2409, @plazmabokor; PR #2410):** The **Open frame** switch turns a box into an edge frame in one step. **Opening X (width), Y (length) and Z (height)** set the opening, which goes through in all three directions; only the edge bars stay (2 mm by default). The switch is greyed out on sloped, narrowed or tapered boxes. Exact body (`boxFrameSolid`). All three shapes keep their settings in the .lyl file, and MCP takes `torusAngle`, `torusRingAngle`, `torusHollow`, `torusWall`, `cylinderAngle`, `boxFrame` and `boxFrameX/Y/Z`. Guide chapter 3 in every language.
+
 ### Surface texture
 
 - **Tree rings (Discussion #2309, dave57000):** A fourth round image for the pattern **Image**: annual rings round a pith a little off the middle, of uneven widths and gently wavy, a few drying cracks running in from the edge and a band of rough bark round it all, like the end of a sawn log. Like the spiral and the dartboard it fills a disc in the middle of the tile, so on a round top it sits in the middle. Named in every language, the guide, the MCP tool and the skill.

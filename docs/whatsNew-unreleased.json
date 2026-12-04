@@ -35,6 +35,57 @@
   },
   {
     "topic": {
+      "de": "Formen",
+      "en": "Shapes"
+    },
+    "title": {
+      "de": "Torus mit Winkeln und hohl",
+      "en": "Torus with angles and hollow"
+    },
+    "body": {
+      "de": "Der Torus hat zwei neue Winkel: Der Röhrenwinkel (1 bis 360°) lässt nur einen Teil der Röhre stehen, die Lücke öffnet sich oben, der Boden bleibt, der Torus liegt also ohne Verschieben auf der Platte. Der Ringwinkel (1 bis 360°) schneidet den Ring ab 12 Uhr im Uhrzeigersinn mit flachen Enden. Beide lassen sich kombinieren.\n\nMit dem Schalter „Hohl“ und einer Wandstärke (Standard 1 mm) wird aus der Röhre ein Rohr.",
+      "en": "The torus has two new angles: the tube angle (1 to 360°) keeps only part of the tube, the gap opens at the top and the bottom stays, so the torus lies on the plate without being moved. The ring angle (1 to 360°) cuts the ring from twelve o'clock clockwise with flat ends. Both can be combined.\n\nWith the switch \"Hollow\" and a wall thickness (1 mm by default) the tube becomes a pipe."
+    },
+    "guide": {
+      "section": "shapeSettings"
+    }
+  },
+  {
+    "topic": {
+      "de": "Formen",
+      "en": "Shapes"
+    },
+    "title": {
+      "de": "Zylinder mit Winkel",
+      "en": "Cylinder with an angle"
+    },
+    "body": {
+      "de": "Der Zylinder hat einen Winkel (1 bis 360°): Es entsteht eine Scheibe ab 12 Uhr im Uhrzeigersinn, wie beim Sektor. Einstellungen, die dafür nicht passen, sind ausgeblendet. Der Körper bleibt exakt, mit echten Bögen.",
+      "en": "The cylinder has an angle (1 to 360°): you get a slice from twelve o'clock clockwise, like the Sector. Settings that do not fit a slice are hidden. The body stays exact, with true arcs."
+    },
+    "guide": {
+      "section": "shapeSettings"
+    }
+  },
+  {
+    "topic": {
+      "de": "Formen",
+      "en": "Shapes"
+    },
+    "title": {
+      "de": "Box als offener Rahmen",
+      "en": "Box as an open frame"
+    },
+    "body": {
+      "de": "Mit dem Schalter „Offener Rahmen“ wird aus einer Box in einem Schritt ein Kantenrahmen. Die Öffnung (X, Y und Z) geht in allen drei Richtungen durch, nur die Kantenstege (standardmäßig 2 mm) bleiben stehen. Bei schrägen, verschmälerten oder verjüngten Boxen ist der Schalter grau.",
+      "en": "The switch \"Open frame\" turns a box into an edge frame in one step. The opening (X, Y and Z) goes through in all three directions, and only the edge bars (2 mm by default) stay. On sloped, narrowed or tapered boxes the switch is greyed out."
+    },
+    "guide": {
+      "section": "shapeSettings"
+    }
+  },
+  {
+    "topic": {
       "de": "Oberflächentextur",
       "en": "Surface texture"
     },
