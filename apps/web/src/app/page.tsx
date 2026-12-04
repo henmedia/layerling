@@ -1150,8 +1150,16 @@ export default function Home() {
   // One backup at a time: a second tap on Back up while the first is packing or its share sheet is open would ask for a
   // second sheet, which iOS refuses.
   const backupBusyRef = useRef(false);
+  // The hourly backup into the folder (backupAllIntoFolder below) while it packs or writes. A backup by hand does not
+  // start beside it: the two together would hold every design twice in memory (#887; review of #2396). It is not
+  // made to wait either, as a save dialog or share sheet may only open soon after the tap: it says so instead.
+  const autoBackupRunningRef = useRef(false);
   const oneBackupAtATime = useCallback(async (run: () => Promise<void>) => {
     if (backupBusyRef.current) return;
+    if (autoBackupRunningRef.current) {
+      setDashboardNotice(t("notice.autoBackupRunning"));
+      return;
+    }
     backupBusyRef.current = true;
     try {
       await run();
@@ -3003,7 +3011,6 @@ export default function Home() {
   const autoBackupDesignsRef = useRef(localDesigns);
   autoBackupDesignsRef.current = localDesigns;
   const autoBackupTriedRef = useRef(0);
-  const autoBackupRunningRef = useRef(false);
   const backupAllIntoFolder = useCallback(async () => {
     if (autoBackupRunningRef.current || backupBusyRef.current) return;
     const designs = autoBackupDesignsRef.current;

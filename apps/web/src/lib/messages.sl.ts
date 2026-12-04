@@ -5096,6 +5096,7 @@ export const MESSAGES_SL: Partial<Record<MessageKey, string>> = {
   "status.backupShareNow": "Shrani kopijo",
   "notice.backupShapesRestored": "Lastne oblike: dodanih {count}, že obstoječih {skipped}.",
   "notice.backupFailed": "Varnostno kopiranje ni uspelo: {reason}",
+  "notice.autoBackupRunning": "Samodejna varnostna kopija v mapo pravkar teče. Poskusi znova čez trenutek.",
   "notice.backupInterrupted": "Zadnja varnostna kopija se je ustavila pri načrtu {index} od {total}, »{name}«, in stran se je znova naložila. Najverjetneje je brskalniku zmanjkalo pomnilnika: shrani ta načrt posebej kot datoteko (Izvoz, LYL) ali poenostavi njegove največje mreže in nato ponovi kopiranje.",
   "notice.backupSkipped": "{count} ni bilo mogoče prebrati in manjkajo v kopiji: {names}",
   "notice.backupEmptyDesigns": "{count} v tem brskalniku nima shranjene vsebine in so v kopiji kot prazni projekti: {names}",

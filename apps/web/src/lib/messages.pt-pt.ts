@@ -6002,6 +6002,7 @@ export const MESSAGES_PT_PT: Partial<Record<MessageKey, string>> = {
   "status.backupShareNow": "Guardar cópia",
   "notice.backupShapesRestored": "Formas personalizadas: {count} adicionadas, {skipped} já existentes.",
   "notice.backupFailed": "A cópia de segurança falhou: {reason}",
+  "notice.autoBackupRunning": "A cópia de segurança automática para a pasta está a decorrer. Tenta novamente daqui a pouco.",
   "notice.backupInterrupted": "A última cópia de segurança parou no projeto {index} de {total}, \"{name}\", e a página foi recarregada. Provavelmente, o navegador ficou sem memória ao processá-lo: guarda esse projeto individualmente como ficheiro (Exportar, LYL) ou simplifica as maiores malhas e depois volta a criar a cópia de segurança.",
   "notice.backupSkipped": "Não foi possível ler {count} projetos, que ficaram de fora da cópia de segurança: {names}",
   "notice.backupNotReadable": "{name} não é um ficheiro ZIP legível",

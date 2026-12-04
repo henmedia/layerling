@@ -17,6 +17,8 @@ import {
   folderBackupsToRemove,
   fullBackupFolderName,
   fullBackupsToRemove,
+  isFolderBackupOf,
+  isFullBackupFolderName,
   newestInGroup,
   normalizeFileBackupSettings,
   type FileBackupKind,
@@ -350,7 +352,7 @@ export async function addFileBackup(input: FileBackupInput): Promise<FileBackupR
 // usually asks again before a page may write there, and it asks only in answer to a click or a key - so Save asks at
 // its start, and the timed snapshots write there only while the permission holds.
 
-type DirectoryHandle = {
+export type DirectoryHandle = {
   readonly name: string;
   getFileHandle(name: string, options?: { create?: boolean }): Promise<LylFileHandle>;
   removeEntry(name: string): Promise<void>;
@@ -442,25 +444,52 @@ async function copyIntoBackupFolder(name: string, kind: FileBackupKind, bytes: U
   return withinTime(writeIntoBackupFolder(name, kind, bytes, at, keep), fileStuckMs(bytes.byteLength)).catch((): FolderOutcome => "failed");
 }
 
-async function writeIntoBackupFolder(name: string, kind: FileBackupKind, bytes: Uint8Array, at: Date, keep: number): Promise<FolderOutcome> {
-  const folder = await storedFolder();
-  if (!folder) return "none";
+/**
+ * Writes one file into the backup folder. Creating the file makes it at once, empty: when the write then fails, the
+ * empty file is taken out again, so it cannot sit among the copies kept (review of #2396). Nothing empty is written.
+ */
+export async function writeBackupFile(folder: DirectoryHandle, fileName: string, data: Blob | Uint8Array) {
+  if ((data instanceof Blob ? data.size : data.byteLength) === 0) throw new Error("An empty backup is not written");
+  const file = await folder.getFileHandle(fileName, { create: true });
   try {
-    if (folder.queryPermission && (await folder.queryPermission({ mode: "readwrite" })) !== "granted") return "noPermission";
-    const file = await folder.getFileHandle(folderBackupName(name, at, kind), { create: true });
     const writable = await file.createWritable();
     try {
-      await writable.write(bytes);
+      await writable.write(data);
       await writable.close();
     } catch (error) {
       await writable.abort().catch(() => undefined);
       throw error;
     }
-    // Only names this pattern made are counted and removed; anything else in the folder stays.
+  } catch (error) {
+    await folder.removeEntry(fileName).catch(() => undefined);
+    throw error;
+  }
+}
+
+/** The names in the backup folder, and which of those `ours` picks out are empty files (a write that never ended). */
+export async function folderNames(folder: DirectoryHandle, ours: (fileName: string) => boolean) {
+  const names: string[] = [];
+  const empty = new Set<string>();
+  if (!folder.keys) return { names, empty };
+  for await (const entry of folder.keys()) names.push(entry);
+  for (const fileName of names.filter(ours)) {
+    const size = await folder.getFileHandle(fileName).then((handle) => handle.getFile()).then((file) => file.size).catch(() => null);
+    if (size === 0) empty.add(fileName);
+  }
+  return { names, empty };
+}
+
+async function writeIntoBackupFolder(name: string, kind: FileBackupKind, bytes: Uint8Array, at: Date, keep: number): Promise<FolderOutcome> {
+  const folder = await storedFolder();
+  if (!folder) return "none";
+  try {
+    if (folder.queryPermission && (await folder.queryPermission({ mode: "readwrite" })) !== "granted") return "noPermission";
+    await writeBackupFile(folder, folderBackupName(name, at, kind), bytes);
+    // Only names this pattern made are counted and removed; anything else in the folder stays, and an empty file
+    // keeps no place.
     if (folder.keys) {
-      const names: string[] = [];
-      for await (const entry of folder.keys()) names.push(entry);
-      for (const old of folderBackupsToRemove(names, name, kind, keep)) await folder.removeEntry(old).catch(() => undefined);
+      const { names, empty } = await folderNames(folder, (fileName) => isFolderBackupOf(fileName, name, kind));
+      for (const old of folderBackupsToRemove(names, name, kind, keep, empty)) await folder.removeEntry(old).catch(() => undefined);
     }
     return "written";
   } catch {
@@ -485,20 +514,12 @@ export async function writeFullBackupIntoFolder(zip: Blob, at: Date = new Date()
     if (!folder) return "none";
     try {
       if (folder.queryPermission && (await folder.queryPermission({ mode: "readwrite" })) !== "granted") return "noPermission";
-      const file = await folder.getFileHandle(fullBackupFolderName(at), { create: true });
-      const writable = await file.createWritable();
-      try {
-        await writable.write(zip);
-        await writable.close();
-      } catch (error) {
-        await writable.abort().catch(() => undefined);
-        throw error;
-      }
-      // Only names this pattern made are counted and removed; anything else in the folder stays.
+      await writeBackupFile(folder, fullBackupFolderName(at), zip);
+      // Only names this pattern made are counted and removed; anything else in the folder stays, and an empty file
+      // keeps no place.
       if (folder.keys) {
-        const names: string[] = [];
-        for await (const entry of folder.keys()) names.push(entry);
-        for (const old of fullBackupsToRemove(names)) await folder.removeEntry(old).catch(() => undefined);
+        const { names, empty } = await folderNames(folder, isFullBackupFolderName);
+        for (const old of fullBackupsToRemove(names, undefined, empty)) await folder.removeEntry(old).catch(() => undefined);
       }
       return "written";
     } catch {

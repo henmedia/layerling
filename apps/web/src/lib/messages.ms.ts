@@ -6277,6 +6277,7 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "status.backupShareNow": "Simpan sandaran",
   "notice.backupShapesRestored": "Bentuk tersuai: {count} ditambah, {skipped} sudah tersedia.",
   "notice.backupFailed": "Sandaran gagal: {reason}",
+  "notice.autoBackupRunning": "Sandaran automatik ke folder sedang berjalan. Cuba lagi sebentar lagi.",
   "notice.backupInterrupted": "Sandaran terakhir terhenti pada reka bentuk {index} daripada {total}, \"{name}\", dan halaman dimuat semula. Kemungkinan besar pelayar kehabisan memori ketika memprosesnya: simpan reka bentuk itu secara berasingan sebagai fail (Eksport, LYL) atau ringkaskan mesh terbesarnya, kemudian buat sandaran semula.",
   "notice.backupSkipped": "{count} tidak dapat dibaca dan tiada dalam sandaran: {names}",
   "notice.backupEmptyDesigns": "{count} tiada kandungan tersimpan dalam pelayar ini dan dimasukkan sebagai reka bentuk kosong dalam sandaran: {names}",

@@ -6582,6 +6582,7 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "status.backupShareNow": "Tallenna varmuuskopio",
   "notice.backupShapesRestored": "Omat muodot: lisätty {count}, jo olemassa {skipped}.",
   "notice.backupFailed": "Varmuuskopiointi epäonnistui: {reason}",
+  "notice.autoBackupRunning": "Automaattinen varmuuskopiointi kansioon on käynnissä. Yritä hetken kuluttua uudelleen.",
   "notice.backupInterrupted": "Edellinen varmuuskopiointi keskeytyi suunnitelman {index}/{total} (”{name}”) kohdalla, ja sivu ladattiin uudelleen. Todennäköisesti selaimen muisti loppui sen kohdalla: tallenna tuo suunnitelma erikseen tiedostoksi (Vie, LYL) tai yksinkertaista sen suurimmat verkot ja varmuuskopioi sitten uudelleen.",
   "notice.backupSkipped": "Lukematta jääneet ({count}) puuttuvat varmuuskopiosta: {names}",
   "notice.backupEmptyDesigns": "Selaimessa ilman sisältöä olevat ({count}) tallennettiin varmuuskopioon tyhjinä suunnitelmina: {names}",

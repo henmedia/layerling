@@ -6682,6 +6682,7 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "status.backupShareNow": "Spara säkerhetskopia",
   "notice.backupShapesRestored": "Egna former: {count} tillagda, {skipped} fanns redan.",
   "notice.backupFailed": "Säkerhetskopieringen misslyckades: {reason}",
+  "notice.autoBackupRunning": "Den automatiska säkerhetskopieringen till mappen pågår. Försök igen om en stund.",
   "notice.backupInterrupted": "Den senaste säkerhetskopieringen stannade vid design {index} av {total}, \"{name}\", och sidan laddades om. Troligen fick webbläsaren slut på minne för den: spara just den designen för sig som en fil (Exportera, LYL) eller förenkla dess största nät, och säkerhetskopiera sedan igen.",
   "notice.backupSkipped": "{count} kunde inte läsas och saknas i säkerhetskopian: {names}",
   "notice.backupEmptyDesigns": "{count} har inget innehåll sparat i den här webbläsaren och ligger i säkerhetskopian som tomma designer: {names}",

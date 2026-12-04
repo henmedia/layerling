@@ -6695,6 +6695,7 @@ export const MESSAGES_AR: Partial<Record<MessageKey, string>> = {
   "status.backupShareNow": "حفظ النسخة الاحتياطية",
   "notice.backupShapesRestored": "الأشكال المخصصة: أُضيف {count}، وكان {skipped} موجودًا من قبل.",
   "notice.backupFailed": "فشل النسخ الاحتياطي: {reason}",
+  "notice.autoBackupRunning": "النسخ الاحتياطي التلقائي إلى المجلد قيد التشغيل الآن. حاول مرة أخرى بعد قليل.",
   "notice.backupInterrupted": "توقفت آخر نسخة احتياطية عند التصميم {index} من {total}، \"{name}\"، وأُعيد تحميل الصفحة. على الأرجح نفدت ذاكرة المتصفح عنده: احفظ هذا التصميم وحده كملف (تصدير، LYL) أو بسّط أكبر شبكاته، ثم أعد النسخ الاحتياطي.",
   "notice.backupSkipped": "تعذّرت قراءة {count} وهي غير موجودة في النسخة الاحتياطية: {names}",
   "notice.backupEmptyDesigns": "لا يوجد محتوى محفوظ في هذا المتصفح لـ {count}، وهي في النسخة الاحتياطية كتصاميم فارغة: {names}",

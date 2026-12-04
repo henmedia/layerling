@@ -6598,6 +6598,7 @@ export const MESSAGES_HE: Partial<Record<MessageKey, string>> = {
   "status.backupShareNow": "שמירת הגיבוי",
   "notice.backupShapesRestored": "צורות מותאמות: {count} נוספו, {skipped} כבר היו.",
   "notice.backupFailed": "הגיבוי נכשל: {reason}",
+  "notice.autoBackupRunning": "הגיבוי האוטומטי לתיקייה פועל כעת. יש לנסות שוב בעוד רגע.",
   "notice.backupInterrupted": "הגיבוי האחרון נעצר בעיצוב {index} מתוך {total}, «{name}», והדף נטען מחדש. כנראה שלדפדפן נגמר הזיכרון עליו: יש לשמור את העיצוב הזה לבד כקובץ (ייצוא, LYL) או לפשט את הרשתות הגדולות ביותר שלו, ואז לגבות שוב.",
   "notice.backupSkipped": "{count} לא ניתן היה לקרוא והם חסרים בגיבוי: {names}",
   "notice.backupEmptyDesigns": "ל-{count} אין תוכן שמור בדפדפן הזה והם בגיבוי כעיצובים ריקים: {names}",

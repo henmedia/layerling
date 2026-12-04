@@ -6543,6 +6543,7 @@ export const MESSAGES_TH: Partial<Record<MessageKey, string>> = {
   "status.backupShareNow": "บันทึกไฟล์สำรอง",
   "notice.backupShapesRestored": "รูปทรงที่สร้างเอง: เพิ่ม {count} มีอยู่แล้ว {skipped}",
   "notice.backupFailed": "สำรองข้อมูลไม่สำเร็จ: {reason}",
+  "notice.autoBackupRunning": "กำลังสำรองข้อมูลอัตโนมัติไปยังโฟลเดอร์ ลองอีกครั้งในอีกสักครู่",
   "notice.backupInterrupted": "การสำรองข้อมูลครั้งล่าสุดหยุดที่ดีไซน์ {index} จาก {total} คือ “{name}” และหน้าถูกโหลดใหม่ ส่วนใหญ่เป็นเพราะหน่วยความจำของเบราว์เซอร์หมดตอนนั้น: บันทึกดีไซน์นั้นเป็นไฟล์เดี่ยว (ส่งออก, LYL) หรือลดความละเอียดเมชที่ใหญ่ที่สุด แล้วสำรองข้อมูลอีกครั้ง",
   "notice.backupSkipped": "อ่านไม่ได้ {count} ดีไซน์ และไม่อยู่ในไฟล์สำรอง: {names}",
   "notice.backupEmptyDesigns": "{count} ดีไซน์ไม่มีเนื้อหาเก็บไว้ในเบราว์เซอร์นี้ และอยู่ในไฟล์สำรองเป็นดีไซน์ว่าง: {names}",

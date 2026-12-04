@@ -6293,6 +6293,7 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "status.backupShareNow": "Gem sikkerhedskopi",
   "notice.backupShapesRestored": "Egne former: {count} tilføjet, {skipped} var der allerede.",
   "notice.backupFailed": "Sikkerhedskopiering fejlede: {reason}",
+  "notice.autoBackupRunning": "Den automatiske sikkerhedskopi til mappen kører lige nu. Prøv igen om et øjeblik.",
   "notice.backupInterrupted": "Den seneste sikkerhedskopi stoppede ved design {index} af {total}, \"{name}\", og siden blev genindlæst. Sandsynligvis løb browseren tør for hukommelse ved det: gem det design alene som fil (Eksporter, LYL) eller forenkl dets største meshes, og tag så sikkerhedskopien igen.",
   "notice.backupSkipped": "{count} kunne ikke læses og mangler i sikkerhedskopien: {names}",
   "notice.backupEmptyDesigns": "{count} har intet indhold gemt i denne browser og ligger i sikkerhedskopien som tomme designs: {names}",

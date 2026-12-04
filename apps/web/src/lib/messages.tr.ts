@@ -3791,6 +3791,7 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "status.backupShareNow": "Yedeği kaydet",
   "notice.backupShapesRestored": "Özel şekiller: {count} eklendi, {skipped} tanesi zaten vardı.",
   "notice.backupFailed": "Yedekleme başarısız: {reason}",
+  "notice.autoBackupRunning": "Klasöre otomatik yedekleme şu anda çalışıyor. Birazdan yeniden dene.",
   "notice.backupInterrupted": "Son yedekleme {total} tasarımdan {index}. tasarımda (\"{name}\") durdu ve sayfa yeniden yüklendi. Büyük olasılıkla tarayıcının belleği yetmedi: bu tasarımı ayrı bir dosya olarak kaydedin (Dışa aktar, LYL) ya da en büyük ağlarını basitleştirin, sonra yeniden yedekleyin.",
   "notice.backupSkipped": "{count} okunamadı ve yedekte yok: {names}",
   "notice.backupNotReadable": "{name} okunabilir bir ZIP dosyası değil",

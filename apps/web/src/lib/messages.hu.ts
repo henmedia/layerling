@@ -5406,6 +5406,7 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "status.backupShareNow": "Mentés tárolása",
   "notice.backupShapesRestored": "Saját alakzatok: {count} hozzáadva, {skipped} már megvolt.",
   "notice.backupFailed": "A biztonsági mentés nem sikerült: {reason}",
+  "notice.autoBackupRunning": "Most fut az automatikus mentés a mappába. Próbáld újra egy kicsit később.",
   "notice.backupInterrupted": "Az utolsó biztonsági mentés a(z) {total} tervből a(z) {index}. tervnél („{name}”) leállt, és az oldal újratöltődött. Valószínűleg a böngészőnek elfogyott a memóriája: mentsd ezt a tervet külön fájlba (Exportálás, LYL), vagy egyszerűsítsd a legnagyobb hálóit, aztán ments újra.",
   "notice.backupSkipped": "{count} nem olvasható, és hiányzik a mentésből: {names}",
   "notice.backupNotReadable": "{name}: nem olvasható ZIP-fájl",
