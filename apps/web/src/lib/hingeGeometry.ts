@@ -414,7 +414,9 @@ export function hingePlan(shape: HingeShapeFields) {
   const depth = Math.max(minimumHingeDepth(height, leaf, clearance, lift), shape.depth ?? shape.width);
   const segments = Array.from({ length: knuckles }, (_, index) => {
     const x0 = -width / 2 + index * (knuckleLength + clearance);
-    return { x0, x1: x0 + knuckleLength, owner: index % 2 === 0 ? "a" as const : "b" as const };
+    // The last knuckle ends on the hinge's own end, where the cap and the leaf end: summed up it could miss that by a
+    // rounding grain, and the seam came apart for a welder that compares coordinates exactly (Antigravity, 04.12.2026).
+    return { x0, x1: index === knuckles - 1 ? width / 2 : x0 + knuckleLength, owner: index % 2 === 0 ? "a" as const : "b" as const };
   });
   // A multiple of four puts a corner exactly at the bottom of every circle.
   const sides = Math.max(16, Math.ceil(roundSideCount(shape.sides, height, height) / 4) * 4);
