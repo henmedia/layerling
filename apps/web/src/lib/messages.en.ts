@@ -3089,6 +3089,7 @@ export const MESSAGES_EN = {
   "status.insertDesignEmpty": "{name} has no bodies to insert",
   "status.insertDesignFailed": "Could not insert {name}",
   "status.revolveUpdated": "Revolve updated",
+  "status.revolveEditScaleLost": "Uneven 3D scaling cannot be kept in the revolve sketch. Finishing rebuilds the round profile.",
   "status.filletedOne": "Filleted 1 edge",
   "status.filletedMany": "Filleted {count} edges",
   "status.chamferedOne": "Chamfered 1 edge",

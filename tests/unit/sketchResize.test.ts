@@ -1,5 +1,15 @@
 import { describe, expect, it } from "vitest";
-import { sketchBodyStretch, stretchedSketchProfile } from "@/lib/sketchResize";
+import { revolveAxisShift } from "@/lib/revolveAxis";
+import { revolveEditVerticalTurn } from "@/lib/sketchEditTurn";
+import {
+  revolveBodyStretch,
+  scaledRevolveSettings,
+  scaledRevolveSketchProfile,
+  sketchBodyStretch,
+  stretchedSketchProfile,
+} from "@/lib/sketchResize";
+import { MAX_SKETCH_REVOLVE_PITCH } from "@/lib/sketchRevolve";
+import { MAX_SKETCH_STROKE_WIDTH, MIN_SKETCH_STROKE_WIDTH } from "@/lib/sketchStroke";
 import type { SketchProfile, WorkplaneShape } from "@/types/layerling";
 
 const profile: SketchProfile = {
@@ -122,5 +132,175 @@ describe("resizing a sketch body (#115)", () => {
     // The usual values are left out, as everywhere else, and nothing is added to a sketch without them.
     const plain = stretchedSketchProfile({ ...profile, sweepAnchor: "center", sweepEndSize: 100 }, 2, 0.5);
     expect(Object.keys(plain).sort()).toEqual(["images", "points", "segments"]);
+  });
+});
+
+describe("resizing a revolved sketch body", () => {
+  const ringProfile: SketchProfile = {
+    points: [
+      { id: "r1", x: -10, z: -20 },
+      { id: "r2", x: -5, z: -20, handleOut: { x: -5, z: -15 } },
+      { id: "r3", x: -5, z: -5, handleIn: { x: -6, z: -5 } },
+      { id: "r4", x: -10, z: -5 },
+    ],
+    segments: [
+      { id: "s1", startId: "r1", endId: "r2", kind: "line" },
+      { id: "s2", startId: "r2", endId: "r3", kind: "bezier" },
+      { id: "s3", startId: "r3", endId: "r4", kind: "line" },
+      { id: "s4", startId: "r4", endId: "r1", kind: "line" },
+    ],
+  };
+
+  function revolveBody(overrides: Partial<WorkplaneShape> = {}): WorkplaneShape {
+    return {
+      id: "rev", name: "Sketch revolve", kind: "mesh", color: "#78b96b", x: 0, z: 0, elevation: 5,
+      size: 20, width: 20, depth: 20, height: 15, rotation: 0, locked: false, hidden: false,
+      sketchProfile: ringProfile, sketchOperation: "revolve",
+      sketchRevolve: { startAngle: 0, sweepAngle: 360, sides: 64, quality: 6 },
+      cadBrep: "brep",
+      cadBrepFrame: { width: 20, depth: 20, height: 15 } as WorkplaneShape["cadBrepFrame"],
+      ...overrides,
+    } as WorkplaneShape;
+  }
+
+  it("detects unscaled, uniformly scaled, independently scaled and oval-stretched revolves", () => {
+    expect(revolveBodyStretch(revolveBody())).toBeNull();
+    // 200% uniform scale on CAD and mesh-only bodies.
+    expect(revolveBodyStretch(revolveBody({ width: 40, depth: 40, height: 30 }))).toEqual({
+      kind: "round",
+      radiusScale: 2,
+      heightScale: 2,
+    });
+    expect(revolveBodyStretch(revolveBody({
+      cadBrep: undefined,
+      cadBrepFrame: undefined,
+      importedMesh: { positions: [0, 0, 0], baseWidth: 20, baseDepth: 20, baseHeight: 15, triangleCount: 1, sourceFormat: "json" },
+      width: 40,
+      depth: 40,
+      height: 30,
+    }))).toEqual({ kind: "round", radiusScale: 2, heightScale: 2 });
+    // Independent radial vs height scaling still produces an exact revolve sketch.
+    expect(revolveBodyStretch(revolveBody({ width: 40, depth: 40, height: 22.5 }))).toEqual({
+      kind: "round",
+      radiusScale: 2,
+      heightScale: 1.5,
+    });
+    // Uneven radial scaling (oval) cannot be kept in a 2D revolve sketch.
+    expect(revolveBodyStretch(revolveBody({ width: 40, depth: 20, height: 15 }))).toEqual({
+      kind: "unmatched",
+      scaleX: 2,
+      scaleZ: 1,
+      heightScale: 1,
+    });
+  });
+
+  it("skips treated/locked bodies in background rebuilds, while allowTreated unlocks Edit sketch scaling", () => {
+    const treatedShapes: WorkplaneShape[] = [
+      revolveBody({ width: 40, depth: 40, height: 30, edgeTreatments: [{ kind: "fillet", amount: 1, edgeCount: 1 }] }),
+      revolveBody({ width: 40, depth: 40, height: 30, locked: true }),
+      revolveBody({ width: 40, depth: 40, height: 30, surfaceTexture: { kind: "ribbed" } as WorkplaneShape["surfaceTexture"] }),
+      revolveBody({ width: 40, depth: 40, height: 30, paint: [{ points: [[0, 0, 0]], color: "#ffffff", radius: 1 }] as WorkplaneShape["paint"] }),
+      revolveBody({ width: 40, depth: 40, height: 30, extrudeTwist: 45 }),
+    ];
+    for (const candidate of treatedShapes) {
+      expect(revolveBodyStretch(candidate)).toBeNull();
+      expect(revolveBodyStretch(candidate, { allowTreated: true })).toEqual({ kind: "round", radiusScale: 2, heightScale: 2 });
+    }
+    const grouped = revolveBody({ width: 40, depth: 40, height: 30, groupedShapes: [revolveBody()] });
+    expect(revolveBodyStretch(grouped)).toBeNull();
+    expect(revolveBodyStretch(grouped, { allowTreated: true })).toBeNull();
+  });
+
+  it("handles stroked revolves (uniform within limits vs non-uniform or out-of-range)", () => {
+    const stroked: SketchProfile = { ...ringProfile, stroke: { width: 2, align: "center", join: "miter", cap: "flat", edge: 0.5 } };
+    expect(revolveBodyStretch(revolveBody({ sketchProfile: stroked, width: 40, depth: 40, height: 30 }))).toEqual({
+      kind: "round",
+      radiusScale: 2,
+      heightScale: 2,
+    });
+    // Non-uniform radius vs height on a stroked revolve cannot keep uniform stroke thickness.
+    expect(revolveBodyStretch(revolveBody({ sketchProfile: stroked, width: 40, depth: 40, height: 15 }))).toEqual({
+      kind: "unmatched",
+      scaleX: 2,
+      scaleZ: 2,
+      heightScale: 1,
+    });
+    // Exceeding stroke width bounds falls back to unmatched.
+    const tooWide = { ...ringProfile, stroke: { width: MAX_SKETCH_STROKE_WIDTH / 2 + 10, align: "center" as const, join: "miter" as const, cap: "flat" as const } };
+    expect(revolveBodyStretch(revolveBody({ sketchProfile: tooWide, width: 40, depth: 40, height: 30 }))?.kind).toBe("unmatched");
+    const tooNarrow = { ...ringProfile, stroke: { width: MIN_SKETCH_STROKE_WIDTH, align: "center" as const, join: "miter" as const, cap: "flat" as const } };
+    expect(revolveBodyStretch(revolveBody({ sketchProfile: tooNarrow, width: 10, depth: 10, height: 7.5 }))?.kind).toBe("unmatched");
+
+    const scaled = scaledRevolveSketchProfile(stroked, 2, 2);
+    expect(scaled.stroke).toEqual({ width: 4, align: "center", join: "miter", cap: "flat", edge: 1 });
+  });
+
+  it("scales helical pitch with heightScale and rejects pitch past MAX_SKETCH_REVOLVE_PITCH", () => {
+    const helix = revolveBody({
+      width: 40,
+      depth: 40,
+      height: 30,
+      sketchRevolve: { startAngle: 0, sweepAngle: 720, sides: 64, quality: 6, pitch: 20 },
+    });
+    expect(revolveBodyStretch(helix)).toEqual({ kind: "round", radiusScale: 2, heightScale: 2 });
+    expect(scaledRevolveSettings(helix.sketchRevolve, 2)?.pitch).toBe(40);
+    expect(scaledRevolveSettings(revolveBody().sketchRevolve, 2)?.pitch).toBeUndefined();
+
+    const overMaxPitch = revolveBody({
+      width: 40,
+      depth: 40,
+      height: 30,
+      sketchRevolve: { startAngle: 0, sweepAngle: 720, sides: 64, quality: 6, pitch: MAX_SKETCH_REVOLVE_PITCH / 2 + 1 },
+    });
+    expect(revolveBodyStretch(overMaxPitch)?.kind).toBe("unmatched");
+  });
+
+  it("scales about the revolution axis (x = 0) and anchors the profile bottom at maxZ", () => {
+    const picture = { id: "img", name: "ref.png", dataUrl: "data:", mimeType: "image/png", pixelWidth: 100, pixelHeight: 50, x: -8, z: -10, width: 4, depth: 2 };
+    const full: SketchProfile = {
+      ...ringProfile,
+      images: [picture],
+      notes: [{ id: "n1", text: "wall", x: -5, z: -20 }],
+    };
+    const scaled = scaledRevolveSketchProfile(full, 2, 1.5);
+    // Hollow ring inner/outer radii double cleanly about x = 0; bottom stays pinned at z = -5.
+    expect(scaled.points.map((point) => [point.x, point.z])).toEqual([
+      [-20, -27.5],
+      [-10, -27.5],
+      [-10, -5],
+      [-20, -5],
+    ]);
+    expect(scaled.points[1].handleOut).toEqual({ x: -10, z: -20 });
+    expect(scaled.points[2].handleIn).toEqual({ x: -12, z: -5 });
+    expect(scaled.images?.[0]).toEqual({ ...picture, x: -16, z: -12.5, width: 8, depth: 3 });
+    expect(scaled.notes).toEqual([{ id: "n1", text: "wall", x: -10, z: -27.5 }]);
+    // Input profile was not mutated.
+    expect(ringProfile.points[0]).toEqual({ id: "r1", x: -10, z: -20 });
+  });
+
+  it("keeps partial-sweep axis position and upright elevation turn exact after scaling", () => {
+    const partial = revolveBody({
+      width: 40,
+      depth: 40,
+      height: 30,
+      sketchRevolve: { startAngle: 0, sweepAngle: 180, sides: 64, quality: 6 },
+    });
+    const scaled = scaledRevolveSketchProfile(ringProfile, 2, 2);
+    const shift = revolveAxisShift(
+      partial,
+      { profile: ringProfile, settings: partial.sketchRevolve ?? {} },
+      { profile: scaled, settings: partial.sketchRevolve ?? {} },
+      2,
+      2,
+      1,
+      1,
+    );
+    expect(shift.x).toBeCloseTo(0, 6);
+    expect(shift.y).toBeCloseTo(0, 6);
+    expect(shift.z).toBeCloseTo(0, 6);
+
+    const beforeTurn = revolveEditVerticalTurn(partial.elevation ?? 0, -5);
+    const afterTurn = revolveEditVerticalTurn(partial.elevation ?? 0, Math.max(...scaled.points.map((p) => p.z)));
+    expect(afterTurn).toEqual(beforeTurn);
   });
 });

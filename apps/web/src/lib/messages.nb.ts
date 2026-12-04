@@ -3073,6 +3073,7 @@ export const MESSAGES_NB: Partial<Record<MessageKey, string>> = {
   "status.insertDesignEmpty": "{name} har ingen legemer å sette inn",
   "status.insertDesignFailed": "Kunne ikke sette inn {name}",
   "status.revolveUpdated": "Rotering oppdatert",
+  "status.revolveEditScaleLost": "Ujevn 3D-skalering kan ikke beholdes i roteringsskissen. Fullføring bygger den runde profilen på nytt.",
   "status.filletedOne": "Avrundet 1 kant",
   "status.filletedMany": "Avrundet {count} kanter",
   "status.chamferedOne": "Faset 1 kant",

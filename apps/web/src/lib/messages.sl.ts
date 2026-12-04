@@ -2118,6 +2118,7 @@ export const MESSAGES_SL: Partial<Record<MessageKey, string>> = {
   "status.insertDesignEmpty": "Projekt {name} nima teles za vstavljanje",
   "status.insertDesignFailed": "Projekta {name} ni mogoče vstaviti",
   "status.revolveUpdated": "Zasuk posodobljen",
+  "status.revolveEditScaleLost": "Neenakomernega 3D-skaliranja ni mogoče ohraniti v skici zasuka. Zaključek znova zgradi okrogli profil.",
   "status.filletedOne": "Zaokrožen 1 rob",
   "status.filletedMany": "Zaokroženih robov: {count}",
   "status.chamferedOne": "Posnet 1 rob",

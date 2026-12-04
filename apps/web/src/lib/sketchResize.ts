@@ -1,6 +1,8 @@
 import { orderedCadSketchPaths } from "@/lib/sketchCadProfile";
-import { sampledPath } from "@/lib/sketchStroke";
-import type { SketchProfile, WorkplaneShape } from "@/types/layerling";
+import { MAX_SKETCH_REVOLVE_PITCH } from "@/lib/sketchRevolve";
+import { MAX_SKETCH_STROKE_WIDTH, MIN_SKETCH_STROKE_EDGE, MIN_SKETCH_STROKE_WIDTH, sampledPath } from "@/lib/sketchStroke";
+import { shapeHasShapeDeform } from "@/lib/workplaneShapes";
+import type { SketchProfile, SketchRevolveSettings, SketchStroke, WorkplaneShape } from "@/types/layerling";
 
 /*
  * A body extruded from a sketch carries its exact CAD body as it was built.
@@ -43,13 +45,17 @@ export function sketchBodyStretch(shape: WorkplaneShape) {
   };
 }
 
-/** The sketch stretched about the middle of its points by `x` across and `z` along. */
-export function stretchedSketchProfile(profile: SketchProfile, x: number, z: number): SketchProfile {
-  const xs = profile.points.map((point) => point.x);
-  const zs = profile.points.map((point) => point.z);
-  const centerX = xs.length ? (Math.min(...xs) + Math.max(...xs)) / 2 : 0;
-  const centerZ = zs.length ? (Math.min(...zs) + Math.max(...zs)) / 2 : 0;
-  const map = (point: { x: number; z: number }) => ({ x: centerX + (point.x - centerX) * x, z: centerZ + (point.z - centerZ) * z });
+function clampValue(value: number, min: number, max: number) {
+  return Math.min(max, Math.max(min, value));
+}
+
+function mappedSketchProfile(
+  profile: SketchProfile,
+  map: (point: { x: number; z: number }) => { x: number; z: number },
+  scaleX: number,
+  scaleZ: number,
+  stroke?: SketchStroke,
+): SketchProfile {
   return {
     points: profile.points.map((point) => ({
       ...point,
@@ -68,12 +74,12 @@ export function stretchedSketchProfile(profile: SketchProfile, x: number, z: num
       return {
         ...image,
         ...map(image),
-        width: image.width * Math.hypot(x * cos, z * sin),
-        depth: image.depth * Math.hypot(x * sin, z * cos),
+        width: image.width * Math.hypot(scaleX * cos, scaleZ * sin),
+        depth: image.depth * Math.hypot(scaleX * sin, scaleZ * cos),
       };
     }),
-    // The stroke keeps its width: a stretched frame keeps its wall.
-    ...(profile.stroke ? { stroke: { ...profile.stroke } } : {}),
+    // The stroke keeps its width on an extrusion; a revolve scales it when resized uniformly.
+    ...(stroke ? { stroke } : {}),
     ...(profile.silhouette ? { silhouette: true } : {}),
     // The hole keeps its size and moves with the outline it sits beside.
     ...(profile.keyring ? { keyring: { ...profile.keyring, ...map(profile.keyring) } } : {}),
@@ -89,5 +95,110 @@ export function stretchedSketchProfile(profile: SketchProfile, x: number, z: num
     ...(profile.sweepEndSize !== undefined && profile.sweepEndSize !== 100 ? { sweepEndSize: profile.sweepEndSize } : {}),
     // A note stays at the place of the outline it was put at.
     ...(profile.notes ? { notes: profile.notes.map((note) => ({ ...note, ...map(note) })) } : {}),
+  };
+}
+
+/** The sketch stretched about the middle of its points by `x` across and `z` along. */
+export function stretchedSketchProfile(profile: SketchProfile, x: number, z: number): SketchProfile {
+  const xs = profile.points.map((point) => point.x);
+  const zs = profile.points.map((point) => point.z);
+  const centerX = xs.length ? (Math.min(...xs) + Math.max(...xs)) / 2 : 0;
+  const centerZ = zs.length ? (Math.min(...zs) + Math.max(...zs)) / 2 : 0;
+  const map = (point: { x: number; z: number }) => ({ x: centerX + (point.x - centerX) * x, z: centerZ + (point.z - centerZ) * z });
+  return mappedSketchProfile(profile, map, x, z, profile.stroke ? { ...profile.stroke } : undefined);
+}
+
+/** How a revolved sketch body was resized since it was built, or null when it still matches its profile. */
+export type RevolveBodyStretch =
+  | { kind: "round"; radiusScale: number; heightScale: number }
+  | { kind: "unmatched"; scaleX: number; scaleZ: number; heightScale: number };
+
+/** How much a revolved sketch body was scaled in 3D since it was built, or null when unscaled or ineligible. */
+export function revolveBodyStretch(shape: WorkplaneShape, options?: { allowTreated?: boolean }): RevolveBodyStretch | null {
+  if (!shape.sketchProfile || shape.sketchOperation !== "revolve" || shape.groupedShapes?.length) return null;
+  if (!options?.allowTreated && (
+    shape.edgeTreatments?.length
+    || shape.locked
+    || shape.surfaceTexture
+    || shape.surfaceTextureLayers?.length
+    || shape.paint?.length
+    || shapeHasShapeDeform(shape)
+  )) {
+    return null;
+  }
+  const baseWidth = shape.cadBrep && shape.cadBrepFrame ? shape.cadBrepFrame.width : shape.importedMesh?.baseWidth;
+  const baseDepth = shape.cadBrep && shape.cadBrepFrame ? shape.cadBrepFrame.depth : shape.importedMesh?.baseDepth;
+  const baseHeight = shape.cadBrep && shape.cadBrepFrame ? shape.cadBrepFrame.height : shape.importedMesh?.baseHeight;
+  if (!baseWidth || !baseDepth || !baseHeight || baseWidth <= 0.001 || baseDepth <= 0.001 || baseHeight <= 0.001) return null;
+  const changed = Math.abs(shape.width - baseWidth) > 0.005
+    || Math.abs(shape.depth - baseDepth) > 0.005
+    || Math.abs(shape.height - baseHeight) > 0.005;
+  if (!changed) return null;
+
+  const scaleX = shape.width / baseWidth;
+  const scaleZ = shape.depth / baseDepth;
+  const heightScale = shape.height / baseHeight;
+  if (Math.abs(scaleX - scaleZ) / Math.max(scaleX, scaleZ) > 0.005) {
+    return { kind: "unmatched", scaleX, scaleZ, heightScale };
+  }
+
+  const radiusScale = (scaleX + scaleZ) / 2;
+  if (shape.sketchProfile.stroke) {
+    const uniform = Math.abs(radiusScale - heightScale) / Math.max(radiusScale, heightScale) <= 0.005;
+    const nextWidth = shape.sketchProfile.stroke.width * radiusScale;
+    if (!uniform || nextWidth < MIN_SKETCH_STROKE_WIDTH || nextWidth > MAX_SKETCH_STROKE_WIDTH) {
+      return { kind: "unmatched", scaleX, scaleZ, heightScale };
+    }
+  }
+
+  const pitch = shape.sketchRevolve?.pitch ?? 0;
+  if (pitch > 0 && pitch * heightScale > MAX_SKETCH_REVOLVE_PITCH) {
+    return { kind: "unmatched", scaleX, scaleZ, heightScale };
+  }
+
+  return { kind: "round", radiusScale, heightScale };
+}
+
+/**
+ * The revolved sketch scaled about the revolution axis (x = 0) radially and its bottom (anchorZ / maxZ) vertically,
+ * so inner/outer radii and upright elevation stay exact when opened or rebuilt.
+ */
+export function scaledRevolveSketchProfile(
+  profile: SketchProfile,
+  radiusScale: number,
+  heightScale: number,
+  anchorZ?: number,
+): SketchProfile {
+  const zs = profile.points.map((point) => point.z);
+  const z0 = anchorZ !== undefined && Number.isFinite(anchorZ)
+    ? anchorZ
+    : zs.length
+      ? Math.max(...zs) + (profile.stroke ? profile.stroke.width / 2 : 0)
+      : 0;
+  const map = (point: { x: number; z: number }) => ({
+    x: point.x * radiusScale,
+    z: z0 + (point.z - z0) * heightScale,
+  });
+  const stroke: SketchStroke | undefined = profile.stroke
+    ? {
+        ...profile.stroke,
+        width: clampValue(profile.stroke.width * radiusScale, MIN_SKETCH_STROKE_WIDTH, MAX_SKETCH_STROKE_WIDTH),
+        ...(profile.stroke.edge !== undefined
+          ? { edge: clampValue(profile.stroke.edge * radiusScale, MIN_SKETCH_STROKE_EDGE, MAX_SKETCH_STROKE_WIDTH) }
+          : {}),
+      }
+    : undefined;
+  return mappedSketchProfile(profile, map, radiusScale, heightScale, stroke);
+}
+
+/** Helical revolve pitch scaled along the revolution height, keeping non-helical settings unchanged. */
+export function scaledRevolveSettings(
+  settings: SketchRevolveSettings | undefined,
+  heightScale: number,
+): SketchRevolveSettings | undefined {
+  if (!settings?.pitch) return settings;
+  return {
+    ...settings,
+    pitch: Math.min(MAX_SKETCH_REVOLVE_PITCH, settings.pitch * heightScale),
   };
 }

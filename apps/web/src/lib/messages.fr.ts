@@ -3075,6 +3075,7 @@ export const MESSAGES_FR: Partial<Record<MessageKey, string>> = {
   "status.insertDesignEmpty": "{name} n'a aucun corps à insérer",
   "status.insertDesignFailed": "Impossible d'insérer {name}",
   "status.revolveUpdated": "Révolution mise à jour",
+  "status.revolveEditScaleLost": "La mise à l'échelle 3D inégale ne peut pas être conservée dans l'esquisse de révolution. Terminer reconstruit le profil rond.",
   "status.filletedOne": "1 arête arrondie",
   "status.filletedMany": "{count} arêtes arrondies",
   "status.chamferedOne": "1 arête chanfreinée",

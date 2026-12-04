@@ -3054,6 +3054,7 @@ export const MESSAGES_PL: Partial<Record<MessageKey, string>> = {
   "status.insertDesignEmpty": "{name} nie zawiera brył do wstawienia",
   "status.insertDesignFailed": "Nie udało się wstawić {name}",
   "status.revolveUpdated": "Obrót zaktualizowany",
+  "status.revolveEditScaleLost": "Nierównomiernego skalowania 3D nie można zachować w szkicu obrotu. Zakończenie odbuduje okrągły profil.",
   "status.filletedOne": "Zaokrąglono 1 krawędź",
   "status.filletedMany": "Zaokrąglono krawędzie: {count}",
   "status.chamferedOne": "Sfazowano 1 krawędź",

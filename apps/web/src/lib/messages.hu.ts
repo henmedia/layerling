@@ -3079,6 +3079,7 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "status.insertDesignEmpty": "{name}: nincs beilleszthető test",
   "status.insertDesignFailed": "Nem sikerült beilleszteni: {name}",
   "status.revolveUpdated": "Forgatás frissítve",
+  "status.revolveEditScaleLost": "Az egyenlőtlen 3D-s méretezés nem tartható meg a forgatási vázlatban. A befejezés újraépíti a kerek profilt.",
   "status.filletedOne": "1 él lekerekítve",
   "status.filletedMany": "{count} él lekerekítve",
   "status.chamferedOne": "1 él letörve",

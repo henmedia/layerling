@@ -3073,6 +3073,7 @@ export const MESSAGES_PT_PT: Partial<Record<MessageKey, string>> = {
   "status.insertDesignEmpty": "{name} não contém sólidos para inserir",
   "status.insertDesignFailed": "Não foi possível inserir {name}",
   "status.revolveUpdated": "Revolução atualizada",
+  "status.revolveEditScaleLost": "A escala 3D desigual não pode ser mantida no esboço de revolução. Concluir reconstrói o perfil redondo.",
   "status.filletedOne": "1 aresta arredondada",
   "status.filletedMany": "{count} arestas arredondadas",
   "status.chamferedOne": "1 aresta chanfrada",

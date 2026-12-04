@@ -3175,6 +3175,7 @@ export const MESSAGES_AR: Partial<Record<MessageKey, string>> = {
   "status.insertDesignEmpty": "{name} لا يحتوي على أجسام لإدراجها",
   "status.insertDesignFailed": "تعذر إدراج {name}",
   "status.revolveUpdated": "تم تحديث الدوران",
+  "status.revolveEditScaleLost": "لا يمكن الاحتفاظ بالتحجيم ثلاثي الأبعاد غير المنتظم في رسم الدوران التخطيطي. سيؤدي الإنهاء إلى إعادة بناء المقطع المستدير.",
   "status.filletedOne": "تم تنعيم حافة واحدة",
   "status.filletedMany": "تم تنعيم الحواف: {count}",
   "status.chamferedOne": "تم شطف حافة واحدة",

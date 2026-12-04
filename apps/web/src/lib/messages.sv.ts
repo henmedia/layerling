@@ -3160,6 +3160,7 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "status.insertDesignEmpty": "{name} har inga kroppar att infoga",
   "status.insertDesignFailed": "Kunde inte infoga {name}",
   "status.revolveUpdated": "Rotationskroppen uppdaterad",
+  "status.revolveEditScaleLost": "Ojämn 3D-skalning kan inte behållas i rotationsskissen. Slutför bygger om den runda profilen.",
   "status.filletedOne": "Avrundade 1 kant",
   "status.filletedMany": "Avrundade {count} kanter",
   "status.chamferedOne": "Fasade 1 kant",

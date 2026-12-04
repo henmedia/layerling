@@ -3073,6 +3073,7 @@ export const MESSAGES_RO: Partial<Record<MessageKey, string>> = {
   "status.insertDesignEmpty": "{name} nu are corpuri de inserat",
   "status.insertDesignFailed": "Nu s-a putut insera {name}",
   "status.revolveUpdated": "Revoluția a fost actualizată",
+  "status.revolveEditScaleLost": "Scalarea 3D neuniformă nu poate fi păstrată în schița de revoluție. Finalizarea reconstruiește profilul rotund.",
   "status.filletedOne": "O muchie rotunjită",
   "status.filletedMany": "{count} muchii rotunjite",
   "status.chamferedOne": "O muchie teșită",

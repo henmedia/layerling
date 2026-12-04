@@ -3645,6 +3645,7 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "status.insertDesignEmpty": "{name} har ingen former at indsætte",
   "status.insertDesignFailed": "Kunne ikke indsætte {name}",
   "status.revolveUpdated": "Revolvering opdateret",
+  "status.revolveEditScaleLost": "Ujævn 3D-skalering kan ikke overføres til revolveringsskitsen. Når du afslutter, bygges den runde profil på ny.",
   "status.filletedOne": "Rundede 1 kant",
   "status.filletedMany": "Rundede {count} kanter",
   "status.chamferedOne": "Fasede 1 kant",

@@ -3073,6 +3073,7 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "status.insertDesignEmpty": "{name} içinde eklenecek gövde yok",
   "status.insertDesignFailed": "{name} eklenemedi",
   "status.revolveUpdated": "Döndürme güncellendi",
+  "status.revolveEditScaleLost": "Eşit olmayan 3B ölçekleme döndürme eskizinde korunamaz. Tamamlamak yuvarlak profili yeniden oluşturur.",
   "status.filletedOne": "1 kenar yuvarlatıldı",
   "status.filletedMany": "{count} kenar yuvarlatıldı",
   "status.chamferedOne": "1 kenara pah kırıldı",

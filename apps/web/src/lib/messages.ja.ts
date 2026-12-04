@@ -3081,6 +3081,7 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "status.insertDesignEmpty": "{name}には挿入できるボディがありません",
   "status.insertDesignFailed": "{name}を挿入できませんでした",
   "status.revolveUpdated": "回転体を更新しました",
+  "status.revolveEditScaleLost": "不均一な 3D スケーリングは回転スケッチに保持できません。完了すると丸いプロファイルが再作成されます。",
   "status.filletedOne": "1本のエッジにフィレットを付けました",
   "status.filletedMany": "{count}本のエッジにフィレットを付けました",
   "status.chamferedOne": "1本のエッジを面取りしました",

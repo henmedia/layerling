@@ -3073,6 +3073,7 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "status.insertDesignEmpty": "{name}에 삽입할 바디가 없습니다",
   "status.insertDesignFailed": "{name}을(를) 삽입할 수 없습니다",
   "status.revolveUpdated": "회전 조형이 업데이트되었습니다",
+  "status.revolveEditScaleLost": "불균일한 3D 크기 조절은 회전 스케치에 유지할 수 없습니다. 완료하면 둥근 프로파일이 다시 생성됩니다.",
   "status.filletedOne": "모서리 1개를 모깎기했습니다",
   "status.filletedMany": "모서리 {count}개를 모깎기했습니다",
   "status.chamferedOne": "모서리 1개를 모따기했습니다",
