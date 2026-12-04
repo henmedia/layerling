@@ -176,14 +176,23 @@ function mergeNextGroup() {
 }
 
 /**
- * Lets go of every merged group body: a design that is closed or left for another keeps none of its groups' meshes (each
- * up to megabytes, and through them the cached display geometry) in memory for the rest of the session.
+ * Lets go of the merged group bodies but those of the groups in `keepShapes` (the design opened now): a design that is
+ * closed or left for another keeps none of its groups' meshes (each up to megabytes, and through them the cached
+ * display geometry) for the rest of the session.
  */
-export function forgetGroupDisplayMeshes() {
-  if (groupMergeTimer !== undefined) clearTimeout(groupMergeTimer);
-  groupMergeTimer = undefined;
-  pendingGroupMerges.clear();
-  displayGroupMeshes.clear();
+export function forgetGroupDisplayMeshes(keepShapes: readonly WorkplaneShape[] = []) {
+  const keep = new Set<string>();
+  const walk = (list: readonly WorkplaneShape[]) => list.forEach((shape) => {
+    keep.add(shape.id);
+    if (shape.groupedShapes?.length) walk(shape.groupedShapes);
+  });
+  walk(keepShapes);
+  for (const id of [...pendingGroupMerges.keys()]) if (!keep.has(id)) pendingGroupMerges.delete(id);
+  for (const id of [...displayGroupMeshes.keys()]) if (!keep.has(id)) displayGroupMeshes.delete(id);
+  if (pendingGroupMerges.size === 0 && groupMergeTimer !== undefined) {
+    clearTimeout(groupMergeTimer);
+    groupMergeTimer = undefined;
+  }
 }
 
 /** Merges every group that waits, at once: for tests, which draw without waiting. */
@@ -2966,6 +2975,8 @@ export function createImagePlateMaterials(shape: WorkplaneShape, sideMaterial: T
       decodedImagePlates.set(dataUrl, decoded);
       texture = new THREE.Texture(decoded);
       texture.needsUpdate = true;
+      // Told as a loaded picture is told, once the plate is built: a view that draws only when asked draws it then.
+      queueMicrotask(() => onTextureReady?.());
     } else {
       let disposed = false;
       texture = imageTextureLoader.load(dataUrl, (loaded) => {

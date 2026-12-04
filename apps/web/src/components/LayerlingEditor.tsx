@@ -4447,8 +4447,8 @@ export function LayerlingEditor({
     projectInfoRef.current = { projectId: projectId ?? null, projectName, projectCreatedAt };
   }, [projectCreatedAt, projectId, projectName]);
 
-  // Leaving a design (another one opened, or the editor closed) lets go of its merged group bodies.
-  useEffect(() => () => forgetGroupDisplayMeshes(), [projectId]);
+  // The editor closed: its merged group bodies go with it. (Another design opened lets go of them where it is loaded.)
+  useEffect(() => () => forgetGroupDisplayMeshes(), []);
 
   // The MCP bridge renames the project the way the pencil beside its name does (Discussion #1483).
   const onProjectNameChangeRef = useRef(onProjectNameChange);
@@ -7322,6 +7322,9 @@ export function LayerlingEditor({
       incomingNotes,
     );
     projectHydratingRef.current = true;
+    // Another design opened: the merged group bodies of the one before go, those of groups it has as well are kept.
+    // Here, before the new shapes are drawn, so no merge asked for by them is dropped.
+    if (projectChanged) forgetGroupDisplayMeshes(incoming);
     shapesRef.current = incoming;
     selectedIdsRef.current = [];
     notesRef.current = incomingNotes;
