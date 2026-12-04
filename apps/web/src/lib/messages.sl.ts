@@ -5078,6 +5078,7 @@ export const MESSAGES_SL: Partial<Record<MessageKey, string>> = {
   "notice.openWithoutHistoryFailed": "Projekta ni bilo mogoče odpreti brez zgodovine",
   "notice.designDidNotOpen": "{name} se zadnjič ni odprl, verjetno je brskalniku zmanjkalo pomnilnika. Odpri ga znova ali v njegovem meniju izberi »Odpri brez zgodovine«.",
   "notice.designNotOpened": "{name} ni bilo mogoče prebrati, zato se ni odprl in v njem se ni nič spremenilo: {reason}",
+  "notice.designContentMissing": "Ta brskalnik nima več vsebine {name}, zato se ni odprl. Vrnite ga z »Obnovi varnostno kopijo« ali »Prejšnje različice«. Če ga odprete znova, se začne kot prazen načrt.",
   "notice.sendingToServer": "Shranjevanje projekta {name} na strežnik ...",
   "notice.takingIntoBrowser": "{name} se prenaša v ta brskalnik ...",
   "notice.takenIntoBrowser": "{name} je zdaj v tem brskalniku in ne več na strežniku",

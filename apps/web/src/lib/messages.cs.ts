@@ -6569,6 +6569,7 @@ export const MESSAGES_CS: Record<MessageKey, string> = {
   "notice.openWithoutHistoryFailed": "Projekt se nepodařilo otevřít bez historie",
   "notice.designDidNotOpen": "{name} se minule neotevřel, nejspíš došla prohlížeči paměť. Otevři ho znovu, nebo v jeho nabídce zvol „Otevřít bez historie“.",
   "notice.designNotOpened": "{name} se nepodařilo přečíst, proto se neotevřel a nic se v něm nezměnilo: {reason}",
+  "notice.designContentMissing": "Tento prohlížeč už nemá obsah návrhu {name}, proto se neotevřel. Vraťte ho pomocí „Obnovit ze zálohy“ nebo „Dřívější verze“. Když ho otevřete znovu, začne jako prázdný návrh.",
   "notice.sendingToServer": "Ukládání {name} na server…",
   "notice.takingIntoBrowser": "{name} se přesouvá do tohoto prohlížeče ...",
   "notice.takenIntoBrowser": "{name} je teď v tomto prohlížeči a už ne na serveru",

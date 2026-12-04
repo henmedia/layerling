@@ -1272,6 +1272,8 @@ export default function Home() {
    * to it. Only such an entry may leave memory (releaseIdleProjectShapes); one that is not yet stored stays.
    */
   const storedShapeEntriesRef = useRef(new WeakSet<ProjectShapeCacheEntry>());
+  // Designs whose card counts shapes but whose content the browser no longer holds, already said so this visit (#2411).
+  const contentMissingShownRef = useRef(new Set<string>());
   const projectsJsonRef = useRef("");
   const sharedPathRef = useRef("");
   // Where a new design goes is known only once the server has answered: its defaults (LAYERLING_NEW_DESIGNS_ON_SERVER)
@@ -1599,7 +1601,7 @@ export default function Home() {
     }
   }, [mounted, projects]);
 
-  // With a design to keep, ask the browser once not to clear the storage first (lib/persistentStorage.ts).
+  // With a design to keep, ask the browser not to clear the storage first (lib/persistentStorage.ts).
   useEffect(() => {
     if (mounted && projects.length > 0) void requestPersistentStorage();
   }, [mounted, projects.length]);
@@ -1692,6 +1694,20 @@ export default function Home() {
       .then((record) => {
         window.setTimeout(() => clearDesignOpening(window.localStorage, activeProjectId), DESIGN_OPENED_AFTER_MS);
         if (canceled) return;
+        // The card counts shapes, but the browser holds nothing for the design: its content was lost (the browser
+        // cleared its storage, #2411). Opened empty, the first save would write the empty design over the card for
+        // good. It stays on the start page instead, with a word on where the design can come back from; opening it a
+        // second time starts it empty, so a card that cannot come back is not stuck.
+        if (!record && activeProject.shapes > 0 && !projectShapesByIdRef.current[activeProjectId]
+          && !contentMissingShownRef.current.has(activeProjectId)) {
+          contentMissingShownRef.current.add(activeProjectId);
+          setDashboardNotice(t("notice.designContentMissing", { name: activeProject.name }));
+          setActiveProjectId(null);
+          setEditorLoading(false);
+          setView("dashboard");
+          window.history.replaceState(null, "", "/");
+          return;
+        }
         const loadedRevision = record?.revision ?? 0;
         const revision = Math.max(activeProject.revision ?? 0, loadedRevision, 1);
         const loadedEntry = projectShapeCacheEntry(Math.max(loadedRevision, 1), record?.shapes ?? [], record?.history, record?.historyIndex, record?.assets, record?.attachments);

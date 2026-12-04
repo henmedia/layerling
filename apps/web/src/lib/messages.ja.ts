@@ -6224,6 +6224,7 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "notice.openWithoutHistoryFailed": "デザインを履歴なしで開けませんでした",
   "notice.designDidNotOpen": "{name}は前回開けませんでした。ブラウザーのメモリーが足りなかったのかもしれません。もう一度開くか、メニューの「履歴なしで開く」を選んでください。",
   "notice.designNotOpened": "{name}を読めなかったので、開いていません。中身は何も変わっていません: {reason}",
+  "notice.designContentMissing": "このブラウザーには{name}の中身がもうないため、開いていません。「バックアップをもどす」か「前のバージョン」で取り戻してください。もう一度開くと、空のデザインとして始まります。",
   "notice.sendingToServer": "{name}をサーバーに保存しています ...",
   "notice.takingIntoBrowser": "{name} をこのブラウザーに移しています...",
   "notice.takenIntoBrowser": "{name} はこのブラウザーに移り、サーバーからはなくなりました",

@@ -6286,6 +6286,7 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "notice.openWithoutHistoryFailed": "Kunne ikke åbne designet uden historik",
   "notice.designDidNotOpen": "{name} åbnede ikke sidste gang, sandsynligvis fordi browseren løb tør for hukommelse. Åbn det igen, eller vælg „Åbn uden historik“ i dets menu.",
   "notice.designNotOpened": "{name} kunne ikke læses, så det blev ikke åbnet, og intet i det er ændret: {reason}",
+  "notice.designContentMissing": "Denne browser har ikke længere indholdet af {name}, så det blev ikke åbnet. Hent det tilbage med \"Gendan sikkerhedskopi\" eller \"Tidligere versioner\". Åbner du det igen, starter det som et tomt design.",
   "notice.sendingToServer": "Gemmer {name} på serveren …",
   "notice.takingIntoBrowser": "Lægger {name} i denne browser ...",
   "notice.takenIntoBrowser": "{name} ligger nu i denne browser og ikke længere på serveren",

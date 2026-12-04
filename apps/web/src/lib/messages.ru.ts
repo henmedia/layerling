@@ -6338,6 +6338,7 @@ export const MESSAGES_RU: Partial<Record<MessageKey, string>> = {
   "notice.openWithoutHistoryFailed": "Не удалось открыть проект без истории",
   "notice.designDidNotOpen": "{name} в прошлый раз не открылся, скорее всего браузеру не хватило памяти. Открой его снова или выбери в его меню «Открыть без истории».",
   "notice.designNotOpened": "Не удалось прочитать {name}, поэтому проект не открыт и в нём ничего не изменилось: {reason}",
+  "notice.designContentMissing": "В этом браузере больше нет содержимого {name}, поэтому проект не открыт. Верните его через «Восстановить из копии» или «Предыдущие версии». Если открыть его снова, он начнётся как пустой проект.",
   "notice.sendingToServer": "Сохранение {name} на сервер…",
   "notice.takingIntoBrowser": "Перенос {name} в этот браузер…",
   "notice.takenIntoBrowser": "{name} теперь в этом браузере и больше не на сервере",

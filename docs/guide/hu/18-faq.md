@@ -16,7 +16,7 @@ Bővebben: [Hol vannak a terveid](chapter:files-and-saving#hol-vannak-a-terveid)
 
 ### Eltűntek a terveim. Mi történt?
 
-A tervek egy számítógép egyetlen böngészőjében vannak. Eltűnnek, ha a böngészőben törölték az oldal adatait, és másik böngészőben vagy másik számítógépen nem jelennek meg. A Safari Macen, iPhone-on és iPaden hét látogatás nélküli nap után törli egy oldal adatait, kivéve, ha a layerling alkalmazásként van telepítve. Ha van biztonsági mentésed, a kezdőlapon a {{ui:dashboard.restoreBackup}} visszahozza a terveket a mappáikkal és képeikkel együtt.
+A tervek egy számítógép egyetlen böngészőjében vannak. Eltűnnek, ha a böngészőben törölték az oldal adatait, és másik böngészőben vagy másik számítógépen nem jelennek meg. A Safari Macen, iPhone-on és iPaden hét látogatás nélküli nap után törli egy oldal adatait, kivéve, ha a layerling alkalmazásként van telepítve. Ha van biztonsági mentésed, a kezdőlapon a {{ui:dashboard.restoreBackup}} visszahozza a terveket a mappáikkal és képeikkel együtt. Ha egy terv kártyája még megvan, de a tartalma eltűnt, a layerling nem nyitja meg üresen, így semmi sem mentődik rá; hozza vissza a(z) {{ui:dashboard.restoreBackup}} vagy a(z) {{ui:backups.title}} segítségével.
 
 Bővebben: [A terveid, a te biztonsági mentésed](chapter:files-and-saving#a-terveid-a-te-biztonsagi-mentesed)
 

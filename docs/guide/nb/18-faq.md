@@ -16,7 +16,7 @@ Mer: [Hvor designene dine ligger](chapter:files-and-saving#where-your-designs-li
 
 ### Designene mine er borte. Hva skjedde?
 
-Designene ligger i én nettleser på én datamaskin. De blir borte hvis nettleserens data for siden er slettet, og de vises ikke i en annen nettleser eller på en annen datamaskin. Safari på Mac, iPhone og iPad sletter dataene til en side etter sju dager uten besøk, med mindre layerling er installert som en app. Hvis du har en sikkerhetskopi, henter knappen {{ui:dashboard.restoreBackup}} på startsiden designene tilbake, med mapper og bilder.
+Designene ligger i én nettleser på én datamaskin. De blir borte hvis nettleserens data for siden er slettet, og de vises ikke i en annen nettleser eller på en annen datamaskin. Safari på Mac, iPhone og iPad sletter dataene til en side etter sju dager uten besøk, med mindre layerling er installert som en app. Hvis du har en sikkerhetskopi, henter knappen {{ui:dashboard.restoreBackup}} på startsiden designene tilbake, med mapper og bilder. Står kortet til et design der fortsatt, men innholdet mangler, åpner ikke layerling det tomt, så ingenting lagres over det; hent det tilbake med {{ui:dashboard.restoreBackup}} eller {{ui:backups.title}}.
 
 Mer: [Dine design, din sikkerhetskopi](chapter:files-and-saving#your-designs-your-backup)
 

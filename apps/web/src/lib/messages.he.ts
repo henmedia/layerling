@@ -6589,6 +6589,7 @@ export const MESSAGES_HE: Partial<Record<MessageKey, string>> = {
   "notice.openWithoutHistoryFailed": "לא ניתן היה לפתוח את העיצוב ללא היסטוריה",
   "notice.designDidNotOpen": "{name} לא נפתח בפעם הקודמת, כנראה כי לדפדפן נגמר הזיכרון. אפשר לפתוח אותו שוב, או לבחור «פתיחה ללא היסטוריה» בתפריט שלו.",
   "notice.designNotOpened": "לא ניתן היה לקרוא את {name}, ולכן הוא לא נפתח ושום דבר בו לא השתנה: {reason}",
+  "notice.designContentMissing": "הדפדפן הזה כבר לא שומר את התוכן של {name}, ולכן הוא לא נפתח. אפשר להחזיר אותו דרך „שחזור גיבוי” או „גרסאות קודמות”. פתיחה נוספת תתחיל אותו כעיצוב ריק.",
   "notice.sendingToServer": "שומר את {name} בשרת...",
   "notice.takingIntoBrowser": "מעביר את {name} לדפדפן הזה...",
   "notice.takenIntoBrowser": "{name} נמצא עכשיו בדפדפן הזה וכבר לא בשרת",

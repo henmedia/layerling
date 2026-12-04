@@ -6656,6 +6656,7 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "notice.openWithoutHistoryFailed": "Impossibile aprire il progetto senza cronologia",
   "notice.designDidNotOpen": "{name} non si è aperto l'ultima volta, probabilmente perché il browser ha esaurito la memoria. Aprilo di nuovo oppure scegli «Apri senza cronologia» nel suo menu.",
   "notice.designNotOpened": "{name} non è stato letto, quindi non è stato aperto e non è cambiato nulla: {reason}",
+  "notice.designContentMissing": "Questo browser non contiene più il contenuto di {name}, quindi non è stato aperto. Recuperalo con \"Ripristina backup\" o \"Versioni precedenti\". Se lo apri di nuovo, inizia come un progetto vuoto.",
   "notice.sendingToServer": "Salvataggio di {name} sul server ...",
   "notice.takingIntoBrowser": "{name} viene messo in questo browser...",
   "notice.takenIntoBrowser": "{name} ora è in questo browser e non più sul server",

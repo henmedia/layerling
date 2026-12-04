@@ -7390,6 +7390,7 @@ export const MESSAGES_PT_BR: Partial<Record<MessageKey, string>> = {
   "notice.openWithoutHistoryFailed": "Não foi possível abrir o projeto sem histórico",
   "notice.designDidNotOpen": "{name} não abriu da última vez, provavelmente porque o navegador ficou sem memória. Abra-o de novo, ou escolha “Abrir sem histórico” no menu dele.",
   "notice.designNotOpened": "Não foi possível ler {name}, então ele não foi aberto e nada nele mudou: {reason}",
+  "notice.designContentMissing": "Este navegador não guarda mais o conteúdo de {name}, então ele não foi aberto. Recupere-o com \"Restaurar backup\" ou \"Versões anteriores\". Se você abri-lo de novo, ele começa como um design vazio.",
   "notice.backupNothingChosen": "Nenhum backup criado: nenhum arquivo foi escolhido na janela de salvar. Se você escolheu uma pasta, tente outra, por exemplo Documentos.",
   "notice.backupEmptyDesigns": "{count} não têm conteúdo guardado neste navegador e vão no backup como projetos vazios: {names}",
   "notice.backupSettingsTaken": "As configurações do backup foram aplicadas.",

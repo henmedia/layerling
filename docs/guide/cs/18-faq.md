@@ -16,7 +16,7 @@ Více: [Kde jsou projekty uložené](chapter:files-and-saving#kde-jsou-projekty-
 
 ### Moje návrhy zmizely. Co se stalo?
 
-Návrhy jsou uložené v jednom prohlížeči na jednom počítači. Zmizí, když se smažou data prohlížeče pro tuto stránku, a v jiném prohlížeči ani na jiném počítači se neobjeví. Safari na Macu, iPhonu a iPadu maže data stránky po sedmi dnech bez návštěvy, pokud layerling není nainstalovaný jako aplikace. Máte-li zálohu, {{ui:dashboard.restoreBackup}} na úvodní stránce vrátí návrhy zpět i se složkami a obrázky.
+Návrhy jsou uložené v jednom prohlížeči na jednom počítači. Zmizí, když se smažou data prohlížeče pro tuto stránku, a v jiném prohlížeči ani na jiném počítači se neobjeví. Safari na Macu, iPhonu a iPadu maže data stránky po sedmi dnech bez návštěvy, pokud layerling není nainstalovaný jako aplikace. Máte-li zálohu, {{ui:dashboard.restoreBackup}} na úvodní stránce vrátí návrhy zpět i se složkami a obrázky. Pokud karta návrhu zůstala, ale jeho obsah zmizel, layerling ho neotevře prázdný, aby se přes něj nic neuložilo; vraťte ho pomocí {{ui:dashboard.restoreBackup}} nebo {{ui:backups.title}}.
 
 Více: [Vaše návrhy, vaše záloha](chapter:files-and-saving#vase-navrhy-vase-zaloha)
 

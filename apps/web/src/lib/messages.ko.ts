@@ -6573,6 +6573,7 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "notice.openWithoutHistoryFailed": "작업 내역 없이 디자인을 열 수 없습니다.",
   "notice.designDidNotOpen": "브라우저 메모리 부족으로 인해 지난번에 {name} 디자인이 열리지 않았습니다. 다시 열거나 메뉴에서 “작업 내역 없이 열기”를 선택하세요.",
   "notice.designNotOpened": "{name} 디자인을 읽을 수 없어 열지 않았으며, 내부 내용은 변경되지 않았습니다: {reason}",
+  "notice.designContentMissing": "이 브라우저에 {name}의 내용이 더 이상 없어 열지 않았습니다. \"백업 복원\" 또는 \"이전 버전\"으로 되돌리세요. 다시 열면 빈 디자인으로 시작합니다.",
   "notice.sendingToServer": "{name} 디자인을 서버에 저장하는 중입니다...",
   "notice.takingIntoBrowser": "{name} 디자인을 이 브라우저로 가져오는 중입니다...",
   "notice.takenIntoBrowser": "{name} 디자인이 이제 이 브라우저에 있으며, 서버에서는 제거되었습니다.",

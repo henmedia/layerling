@@ -6602,6 +6602,7 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "notice.openWithoutHistoryFailed": "Kon het ontwerp niet openen zonder geschiedenis",
   "notice.designDidNotOpen": "{name} ging de vorige keer niet open, waarschijnlijk omdat de browser geen geheugen meer had. Open het opnieuw of kies ‘Openen zonder geschiedenis’ in het menu ervan.",
   "notice.designNotOpened": "{name} kon niet worden gelezen, dus het is niet geopend en er is niets aan veranderd: {reason}",
+  "notice.designContentMissing": "Deze browser bevat de inhoud van {name} niet meer, dus het is niet geopend. Haal het terug met \"Back-up terugzetten\" of \"Eerdere versies\". Open je het nog eens, dan begint het als een leeg ontwerp.",
   "notice.sendingToServer": "{name} wordt op de server opgeslagen ...",
   "notice.takingIntoBrowser": "{name} wordt in deze browser gezet ...",
   "notice.takenIntoBrowser": "{name} staat nu in deze browser en niet meer op de server",

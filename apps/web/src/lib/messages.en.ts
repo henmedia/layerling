@@ -6602,6 +6602,7 @@ export const MESSAGES_EN = {
   "notice.openWithoutHistoryFailed": "Could not open the design without history",
   "notice.designDidNotOpen": "{name} did not open last time, probably because the browser ran out of memory. Open it again, or choose \"Open without history\" in its menu.",
   "notice.designNotOpened": "{name} could not be read, so it was not opened and nothing in it has changed: {reason}",
+  "notice.designContentMissing": "This browser no longer holds the content of {name}, so it was not opened. Bring it back with \"Restore backup\" or \"Earlier versions\". Opening it again starts it as an empty design.",
   "notice.sendingToServer": "Saving {name} to the server ...",
   "notice.takingIntoBrowser": "Putting {name} in this browser ...",
   "notice.takenIntoBrowser": "{name} is now in this browser and no longer on the server",

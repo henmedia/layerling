@@ -6681,6 +6681,7 @@ export const MESSAGES_ES: Partial<Record<MessageKey, string>> = {
   "notice.openWithoutHistoryFailed": "No se ha podido abrir el diseño sin historial",
   "notice.designDidNotOpen": "{name} no se abrió la última vez, probablemente porque el navegador se quedó sin memoria. Ábrelo de nuevo o elige «Abrir sin historial» en su menú.",
   "notice.designNotOpened": "{name} no se pudo leer, así que no se abrió y no ha cambiado nada en él: {reason}",
+  "notice.designContentMissing": "Este navegador ya no guarda el contenido de {name}, así que no se abrió. Recupéralo con «Restaurar copia de seguridad» o «Versiones anteriores». Si lo abres de nuevo, empezará como un diseño vacío.",
   "notice.sendingToServer": "Guardando {name} en el servidor…",
   "notice.takingIntoBrowser": "Poniendo {name} en este navegador...",
   "notice.takenIntoBrowser": "{name} está ahora en este navegador y ya no en el servidor",

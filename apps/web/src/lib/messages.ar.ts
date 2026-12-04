@@ -6688,6 +6688,7 @@ export const MESSAGES_AR: Partial<Record<MessageKey, string>> = {
   "notice.openWithoutHistoryFailed": "تعذر فتح التصميم بدون السجل",
   "notice.designDidNotOpen": "لم يُفتح {name} في المرة السابقة، غالبًا لأن ذاكرة المتصفح نفدت. افتحه مرة أخرى أو اختر «فتح بدون السجل» من قائمته.",
   "notice.designNotOpened": "تعذّرت قراءة {name}، لذلك لم يُفتح ولم يتغيّر فيه شيء: {reason}",
+  "notice.designContentMissing": "لم يعد هذا المتصفح يحتفظ بمحتوى {name}، لذلك لم يُفتح. استعده عبر «استعادة نسخة احتياطية» أو «الإصدارات السابقة». إذا فتحته مرة أخرى فسيبدأ تصميمًا فارغًا.",
   "notice.sendingToServer": "جارٍ حفظ {name} على الخادم ...",
   "notice.takingIntoBrowser": "جارٍ وضع {name} في هذا المتصفح...",
   "notice.takenIntoBrowser": "أصبح {name} الآن في هذا المتصفح ولم يعد على الخادم",

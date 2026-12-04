@@ -6673,6 +6673,7 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "notice.openWithoutHistoryFailed": "Kunde inte öppna designen utan historik",
   "notice.designDidNotOpen": "{name} öppnades inte förra gången, troligen för att webbläsaren fick slut på minne. Öppna den igen, eller välj \"Öppna utan historik\" i dess meny.",
   "notice.designNotOpened": "{name} kunde inte läsas, så den öppnades inte och inget i den har ändrats: {reason}",
+  "notice.designContentMissing": "Den här webbläsaren har inte längre innehållet i {name}, så den öppnades inte. Hämta tillbaka den med ”Återställ säkerhetskopia” eller ”Tidigare versioner”. Öppnar du den igen börjar den som en tom design.",
   "notice.sendingToServer": "Sparar {name} på servern ...",
   "notice.takingIntoBrowser": "Lägger {name} i den här webbläsaren ...",
   "notice.takenIntoBrowser": "{name} finns nu i den här webbläsaren och inte längre på servern",

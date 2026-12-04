@@ -6,6 +6,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+- **A design whose content the browser lost no longer opens empty (#2411, danynos):** When the browser had cleared a design's stored content while its card on the start page still counted shapes, opening it started an empty design, and the first save wrote that empty state over it for good. It now stays on the start page with a message (notice.designContentMissing) pointing to "Restore backup" and "Earlier versions"; opening it a second time starts it empty, so a card that cannot come back is not stuck. Chrome and Edge are now asked to keep the site's storage on every visit until they grant it, not only once per browser, since their first answer is often no; Firefox, which asks the person, is still asked once. FAQ "My designs are gone" in every language.
+
 ## 1.192.0
 
 ### Hollowing and wall patterns

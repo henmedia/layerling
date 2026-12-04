@@ -6601,6 +6601,7 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "notice.openWithoutHistoryFailed": "Der Entwurf ließ sich nicht ohne Verlauf öffnen",
   "notice.designDidNotOpen": "{name} ging beim letzten Mal nicht auf, vermutlich war der Speicher des Browsers voll. Öffne den Entwurf noch einmal oder wähle in seinem Menü „Ohne Verlauf öffnen“.",
   "notice.designNotOpened": "{name} ließ sich nicht lesen. Der Entwurf wurde deshalb nicht geöffnet, an ihm hat sich nichts geändert: {reason}",
+  "notice.designContentMissing": "Dieser Browser hat den Inhalt von {name} nicht mehr, deshalb wurde der Entwurf nicht geöffnet. Hol ihn mit „Sicherung wiederherstellen“ oder „Frühere Fassungen“ zurück. Öffnest du ihn noch einmal, beginnt er als leerer Entwurf.",
   "notice.sendingToServer": "{name} wird auf dem Server gespeichert ...",
   "notice.takingIntoBrowser": "{name} wird in diesen Browser geholt ...",
   "notice.takenIntoBrowser": "{name} liegt jetzt in diesem Browser und nicht mehr auf dem Server",

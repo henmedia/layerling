@@ -6573,6 +6573,7 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "notice.openWithoutHistoryFailed": "Suunnitelmaa ei voitu avata ilman historiaa",
   "notice.designDidNotOpen": "Suunnitelma {name} ei avautunut viime kerralla, todennäköisesti selaimen muistin loputtua. Avaa se uudelleen tai valitse sen valikosta ”Avaa ilman historiaa”.",
   "notice.designNotOpened": "Suunnitelmaa {name} ei voitu lukea, joten sitä ei avattu eikä mikään siinä muuttunut: {reason}",
+  "notice.designContentMissing": "Tässä selaimessa ei ole enää suunnitelman {name} sisältöä, joten sitä ei avattu. Palauta se toiminnolla \"Palauta varmuuskopio\" tai \"Aiemmat versiot\". Jos avaat sen uudelleen, se alkaa tyhjänä suunnitelmana.",
   "notice.sendingToServer": "Tallennetaan suunnitelmaa {name} palvelimelle…",
   "notice.takingIntoBrowser": "Siirretään suunnitelmaa {name} tähän selaimeen…",
   "notice.takenIntoBrowser": "Suunnitelma {name} on nyt tässä selaimessa eikä enää palvelimella",

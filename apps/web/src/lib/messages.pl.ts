@@ -6607,6 +6607,7 @@ export const MESSAGES_PL: Partial<Record<MessageKey, string>> = {
   "notice.openWithoutHistoryFailed": "Nie udało się otworzyć projektu bez historii",
   "notice.designDidNotOpen": "{name} nie otworzył się ostatnim razem, prawdopodobnie przeglądarce zabrakło pamięci. Otwórz go ponownie albo wybierz w jego menu „Otwórz bez historii”.",
   "notice.designNotOpened": "Nie udało się odczytać {name}, więc projekt nie został otwarty i nic się w nim nie zmieniło: {reason}",
+  "notice.designContentMissing": "Ta przeglądarka nie ma już zawartości projektu {name}, więc nie został otwarty. Przywróć go przez „Przywróć kopię zapasową” lub „Wcześniejsze wersje”. Jeśli otworzysz go ponownie, zacznie się jako pusty projekt.",
   "notice.sendingToServer": "Zapisywanie {name} na serwerze ...",
   "notice.takingIntoBrowser": "Przenoszenie {name} do tej przeglądarki...",
   "notice.takenIntoBrowser": "{name} jest teraz w tej przeglądarce i nie ma go już na serwerze",

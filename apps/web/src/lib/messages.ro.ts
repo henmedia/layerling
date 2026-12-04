@@ -6573,6 +6573,7 @@ export const MESSAGES_RO: Partial<Record<MessageKey, string>> = {
   "notice.openWithoutHistoryFailed": "Proiectul nu a putut fi deschis fără istoric",
   "notice.designDidNotOpen": "{name} nu s-a deschis data trecută, probabil pentru că browserului i s-a terminat memoria. Deschide-l din nou sau alege \"Deschide fără istoric\" în meniul său.",
   "notice.designNotOpened": "{name} nu a putut fi citit, așa că nu a fost deschis și nimic în el nu s-a schimbat: {reason}",
+  "notice.designContentMissing": "Acest browser nu mai păstrează conținutul lui {name}, așa că nu a fost deschis. Adu-l înapoi cu „Restaurează backup” sau „Versiuni anterioare”. Dacă îl deschizi din nou, pornește ca un design gol.",
   "notice.sendingToServer": "Se salvează {name} pe server ...",
   "notice.takingIntoBrowser": "Se pune {name} în acest browser ...",
   "notice.takenIntoBrowser": "{name} este acum în acest browser și nu mai este pe server",

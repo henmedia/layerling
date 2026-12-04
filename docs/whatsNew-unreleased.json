@@ -1,1 +1,15 @@
-[]
+[
+  {
+    "title": {
+      "de": "Ein Entwurf ohne Inhalt geht nicht mehr leer auf",
+      "en": "A design without content no longer opens empty"
+    },
+    "body": {
+      "de": "Hat der Browser den Inhalt eines Entwurfs verloren, während die Karte auf der Startseite noch steht, ging der Entwurf leer auf, und das erste Speichern schrieb den leeren Stand für immer darüber.\n\nJetzt bleibt er auf der Startseite, und eine Meldung sagt, dass du ihn mit „Sicherung wiederherstellen“ oder „Frühere Fassungen“ zurückholen kannst. Außerdem bittet layerling Chrome und Edge bei jedem Besuch wieder darum, deine Entwürfe auch bei knappem Speicherplatz zu behalten.",
+      "en": "When the browser had lost the content of a design while its card on the start page was still there, the design opened empty, and the first save wrote the empty state over it for good.\n\nNow it stays on the start page, and a message tells you to bring it back with \"Restore backup\" or \"Earlier versions\". layerling also asks Chrome and Edge again on every visit to keep your designs even when the disk is getting full."
+    },
+    "guide": {
+      "section": "backingUp"
+    }
+  }
+]

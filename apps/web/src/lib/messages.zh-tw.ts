@@ -6583,6 +6583,7 @@ export const MESSAGES_ZH_TW: Partial<Record<MessageKey, string>> = {
   "notice.openWithoutHistoryFailed": "無法不帶歷史記錄開啟設計",
   "notice.designDidNotOpen": "{name} 上次沒有開啟，可能是瀏覽器記憶體不足。請再次開啟它，或在它的選單中選擇「不帶歷史記錄開啟」。",
   "notice.designNotOpened": "無法讀取 {name}，因此沒有開啟它，其中的內容也沒有任何改動：{reason}",
+  "notice.designContentMissing": "此瀏覽器中已沒有 {name} 的內容，因此沒有開啟它。請用「還原備份」或「早期版本」找回。再次開啟時，它會以空白設計開始。",
   "notice.sendingToServer": "正在將 {name} 儲存到伺服器……",
   "notice.takingIntoBrowser": "正在將 {name} 放到此瀏覽器中……",
   "notice.takenIntoBrowser": "{name} 現在在此瀏覽器中，已不在伺服器上",
