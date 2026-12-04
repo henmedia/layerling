@@ -84,6 +84,10 @@ code still carries it - so a lower number further down is older, not newer.
 
 - **Many editing steps on big bodies are faster (Antigravity full check, results unchanged and compared old against new):** Outlines in a sketch are nested with a box test first and each pair asked once: 48 ms instead of 117 ms on 400 random sets. Open mesh edges counted by corner numbers: 741 ms instead of 1068 ms. Open-wall seeds and cells by numbered grid cells: 227 ms instead of 381 ms. A precise drawing of 200,704 triangles takes 360 ms instead of 602 ms, two bodies 375 ms instead of 556 ms. The cable channel takes 859 ms instead of 1007 ms, the mold's air traps 679 ms instead of 771 ms, the five thread standards of the lid 2264 ms instead of 2530 ms, the bent tube's crossing check 373 ms instead of 450 ms, and surface segmentation 142 ms instead of 184 ms. A flat-face rebuild on a box mesh holds 17 instead of 47 handles, and a vase volume is read in place (4 ms instead of 63 ms per million triangles). The sketch also keeps its hover point while the pointer stays on it and works out its fills only when the lines change.
 
+### Kernel
+
+- **brepjs 20.30.1 (from 20.29.0):** The 2D part's SVG import now takes arcs with the right sweep, size and ellipse shape; layerling does not use that function, so nothing changes for designs. Checked against the release notes and the package contents (no changed functions among the 19 we call, none of our own workarounds touched), and the four STEP e2e suites (59 tests) pass.
+
 ## 1.191.0
 
 ### Lid
