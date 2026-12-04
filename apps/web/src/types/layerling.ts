@@ -477,6 +477,8 @@ export type ShapeCustomization = {
   dovetailClearance?: number;
   /** Skådis hook: room in mm per side between its tabs and the pegboard's slots; the board's thickness gets twice it. */
   skadisClearance?: number;
+  /** Skådis hook: radius in mm of the rounded inner corners above its tabs and pegs, where they leave the plate; 0 or missing for sharp ones. */
+  skadisFillet?: number;
   /**
    * A lid made by the Lid tool: the body it closes (its id; the group, where the lid's parts were grouped with the body),
    * the settings it was made with (lidTool.ts LidOptions), the loose parts lying beside it (a pin, clips, end plugs) and,
@@ -1603,6 +1605,8 @@ export type WorkplaneShape = {
   dovetailClearance?: number;
   /** Skådis hook: room in mm per side between its tabs and the pegboard's slots; the board's thickness gets twice it. */
   skadisClearance?: number;
+  /** Skådis hook: radius in mm of the rounded inner corners above its tabs and pegs, where they leave the plate; 0 or missing for sharp ones. */
+  skadisFillet?: number;
   /**
    * A lid made by the Lid tool: the body it closes (its id; the group, where the lid's parts were grouped with the body),
    * the settings it was made with (lidTool.ts LidOptions), the loose parts lying beside it (a pin, clips, end plugs) and,

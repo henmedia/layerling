@@ -4135,6 +4135,8 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "prop.skadisClearance": "Speling in de sleuf",
   "skadis.layoutHint": "Haken boven: {hooks}, pennen eronder: {pegs} – één per Skådis-sleuf, 40 mm uit elkaar.",
   "skadis.clearanceHint": "Speling per kant tussen de haken en de sleuven van 5 × 15 mm in het bord. Groter als de haak moeilijk inhaakt, kleiner als hij wiebelt.",
+  "prop.skadisFillet": "Ronde binnenhoeken",
+  "skadis.filletHint": "Rondt de hoek boven elke haak en pen af, waar die uit de plaat komt, zodat de haak minder snel breekt. Tot {max} mm bij deze speling in de sleuf. De onderkant blijft scherp, omdat die op de rand van de sleuf rust.",
   "prop.screwBossFastener": "Bevestiging",
   "prop.screwBossSize": "Maat",
   "prop.screwBossHole": "Gatdiameter",

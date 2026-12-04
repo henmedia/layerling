@@ -4118,6 +4118,8 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "prop.skadisClearance": "슬롯 내 여유 공간",
   "skadis.layoutHint": "위쪽 고리: {hooks}, 아래쪽 핀: {pegs} — Skådis 슬롯당 1개씩, 40 mm 간격입니다.",
   "skadis.clearanceHint": "고리와 보드의 5 × 15 mm 슬롯 사이 좌우 여유 공간입니다. 걸기 어렵다면 값을 키우고, 흔들린다면 값을 줄이세요.",
+  "prop.skadisFillet": "안쪽 모서리 둥글게",
+  "skadis.filletHint": "각 고리와 핀이 판에서 나오는 부분의 위쪽 모서리를 둥글게 해 고리가 쉽게 부러지지 않게 합니다. 이 슬롯 여유에서는 최대 {max} mm입니다. 아래쪽은 슬롯 가장자리에 얹히므로 각진 채로 둡니다.",
   "prop.screwBossFastener": "체결 부품",
   "prop.screwBossSize": "규격",
   "prop.screwBossHole": "구멍 지름",

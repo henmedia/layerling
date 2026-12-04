@@ -202,6 +202,8 @@ Las placas base impresas en varias piezas se pueden unir con {{ui:prop.gridfinit
 
 El {{ui:shape.skadis}} (biblioteca de formas, en {{ui:library.section.systems}}) cuelga cosas en un tablero perforado IKEA Skådis. Está colocado tal como cuelga en la pared: una placa con ganchos detrás que entran en las ranuras del tablero, de 5 × 15 mm en una cuadrícula de 40 mm, en un tablero de unos 5 mm de grosor. El ancho y el alto son los de la placa. Arriba va una fila de ganchos separados 40 mm, tantos como caben en el ancho: 30 mm dan un gancho, 80 mm dos. Cada 40 mm más abajo, hasta donde llega la placa, una fila de espigas evita que se incline. {{ui:prop.skadisPlate}} fija el grosor de la placa y {{ui:prop.skadisClearance}} la holgura por lado en las ranuras, 0,2 mm si no la cambias: más si el gancho entra con dificultad, menos si baila.
 
+{{ui:prop.skadisFillet}} redondea la esquina interior sobre cada gancho y espiga, donde sale de la placa, para que una carga en la placa no tire de una muesca viva; un gancho nuevo tiene 1 mm. Solo se redondea el lado de arriba: el de abajo se apoya en el borde de la ranura y el labio descansa contra la parte trasera del tablero, así que quedan en ángulo recto. El redondeo entra en la ranura con el gancho, por eso mide como mucho 2 mm, y menos con poca holgura, por ejemplo 1 mm con 0,1 mm de holgura.
+
 Coloca lo que debe sostener – un vaso, una repisa, una caja – contra el frente de la placa y agrupa ambos en una sola pieza. Para colgarlo, empuja los ganchos rectos en las ranuras y deja que la pieza baje; levántala para quitarla. Imprímelo tumbado sobre su frente, con los ganchos hacia arriba y soportes para los labios que bajan detrás del tablero.
 
 ## Bisagra

@@ -202,6 +202,8 @@ Plăcile de bază printate în mai multe bucăți pot fi unite cu {{ui:prop.grid
 
 {{ui:shape.skadis}} (biblioteca de forme, la {{ui:library.section.systems}}) agață lucruri pe un panou perforat IKEA Skådis. Stă așa cum atârnă pe perete: o placă cu cârlige pe spate, care intră în fantele panoului, de 5 × 15 mm pe o grilă de 40 mm, într-un panou gros de aproximativ 5 mm. Lățimea și înălțimea sunt cele ale plăcii. De-a lungul marginii de sus merge un rând de cârlige la 40 mm unul de altul, câte încap pe lățime: 30 mm dau un cârlig, 80 mm două. Fiecare 40 mm mai jos până unde ajunge placa primește un rând de știfturi care o împiedică să se încline. {{ui:prop.skadisPlate}} stabilește cât de groasă e placa, iar {{ui:prop.skadisClearance}} spațiul de pe fiecare parte din fante, 0,2 mm dacă nu îl schimbi: mărește-l dacă cârligul se agață greu, micșorează-l dacă se clatină.
 
+{{ui:prop.skadisFillet}} rotunjește colțul interior de deasupra fiecărui cârlig și știft, acolo unde iese din placă, ca o sarcină pe placă să nu tragă de o crestătură ascuțită; un cârlig nou are 1 mm. Se rotunjește doar partea de sus: partea de jos se sprijină pe marginea fantei, iar buza stă lipită de spatele panoului, deci rămân drepte. Rotunjirea intră în fantă împreună cu cârligul, așa că are cel mult 2 mm și mai puțin când jocul e mic, de exemplu 1 mm la 0,1 mm joc.
+
 Pune ce trebuie să țină - o cană, un raft, o cutie - lipit de fața plăcii și grupează-le într-o singură piesă. Ca s-o agăți, împinge cârligele drept în fante și lasă piesa să cadă; ridică-o ca s-o scoți. Printează-o culcată pe față, cu cârligele în sus, cu suporturi pentru buzele care coboară în spatele panoului.
 
 ## Balama

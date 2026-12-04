@@ -4134,6 +4134,8 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "prop.skadisClearance": "Luft im Schlitz",
   "skadis.layoutHint": "Haken oben: {hooks}, Stifte darunter: {pegs} – je einer pro Skådis-Schlitz, 40 mm auseinander.",
   "skadis.clearanceHint": "Luft je Seite zwischen den Haken und den 5 × 15 mm großen Schlitzen der Lochwand. Größer, wenn der Haken schwer hineingeht, kleiner, wenn er wackelt.",
+  "prop.skadisFillet": "Runde Innenecken",
+  "skadis.filletHint": "Rundet die Ecke über jedem Haken und Zapfen ab, wo er aus der Platte kommt, damit der Haken nicht so leicht bricht. Bis {max} mm bei dieser Luft im Schlitz. Die Unterseite bleibt kantig, weil sie auf dem Rand des Schlitzes aufliegt.",
   "prop.screwBossFastener": "Befestigung",
   "prop.screwBossSize": "Größe",
   "prop.screwBossHole": "Lochdurchmesser",

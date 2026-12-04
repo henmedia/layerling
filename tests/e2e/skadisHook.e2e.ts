@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 (globalThis as unknown as { window: unknown }).window = { location: { href: pathToFileURL(resolve("apps/web/public") + "/").href } };
 import { buildGroupedShapeFromSelection } from "@/lib/editorBooleans";
 import { makeShapeFromAsset, toolbarShapeAssets } from "@/lib/shapeCatalog";
-import { skadisBoxes } from "@/lib/skadisGeometry";
+import { skadisBoxes, skadisFillets } from "@/lib/skadisGeometry";
 import type { WorkplaneShape } from "@/types/layerling";
 
 function volume(shape: WorkplaneShape) {
@@ -18,7 +18,10 @@ function volume(shape: WorkplaneShape) {
   return Math.abs(total / 6);
 }
 
-const hookVolume = (shape: WorkplaneShape) => skadisBoxes(shape).reduce((sum, box) => sum + (box.x1 - box.x0) * (box.y1 - box.y0) * (box.z1 - box.z0), 0);
+// A rounded corner fills its square less the fan of 8 straight pieces drawn from the quarter circle's middle.
+const filletArea = (r: number) => r * r - 4 * r * r * Math.sin(Math.PI / 16);
+const hookVolume = (shape: WorkplaneShape) => skadisBoxes(shape).reduce((sum, box) => sum + (box.x1 - box.x0) * (box.y1 - box.y0) * (box.z1 - box.z0), 0)
+  + skadisFillets(shape).reduce((sum, fillet) => sum + (fillet.x1 - fillet.x0) * filletArea(fillet.r), 0);
 
 describe("a Skådis hook in the editor's kernel (Discussion #1427)", () => {
   it("is a closed body the kernel cuts: a screw hole through the plate takes the plate's material and nothing else", async () => {
@@ -32,5 +35,20 @@ describe("a Skådis hook in the editor's kernel (Discussion #1427)", () => {
     const result = await buildGroupedShapeFromSelection([hook, hole], 250_000);
     expect(result.group?.importedMesh).toBeTruthy();
     expect(volume(result.group!)).toBeCloseTo(hookVolume(hook) - 6 * 10 * 4, 0);
+  });
+
+  it("keeps its rounded inner corners through the kernel, as sharp ones", async () => {
+    const asset = toolbarShapeAssets.find((entry) => entry.kind === "skadis")!;
+    const base = { ...makeShapeFromAsset(asset, { x: 0, z: 0 }), elevation: 0, width: 80, height: 50 } as WorkplaneShape;
+    // A new hook rounds its corners; one per hook and peg: two columns of a hook and a peg.
+    expect(skadisFillets(base)).toHaveLength(4);
+    for (const skadisFillet of [0, 1, 2]) {
+      const hook = { ...base, id: `hook-${skadisFillet}`, skadisFillet } as WorkplaneShape;
+      // The same hole through the plate as above, between the columns, so the kernel takes the whole hook in.
+      const hole = { id: `hole-${skadisFillet}`, name: "hole", kind: "box", color: "#999999", x: 0, z: hook.depth! / 2 - 2, elevation: 15, size: 6, width: 6, depth: 10, height: 10, rotation: 0, hole: true } as unknown as WorkplaneShape;
+      const result = await buildGroupedShapeFromSelection([hook, hole], 250_000);
+      expect(result.group?.importedMesh, `r ${skadisFillet}`).toBeTruthy();
+      expect(volume(result.group!), `r ${skadisFillet}`).toBeCloseTo(hookVolume(hook) - 6 * 10 * 4, 0);
+    }
   });
 });

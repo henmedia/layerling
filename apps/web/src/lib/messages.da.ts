@@ -4533,6 +4533,8 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "prop.skadisClearance": "Frirum i slidsen",
   "skadis.layoutHint": "Kroge øverst: {hooks}, tapper nedenunder: {pegs} – én pr. Skådis-slids, 40 mm fra hinanden.",
   "skadis.clearanceHint": "Frirum pr. side mellem krogene og pladens slidser på 5 × 15 mm. Gør det større, hvis krogen er svær at hænge i, mindre, hvis den vipper.",
+  "prop.skadisFillet": "Afrundede inderhjørner",
+  "skadis.filletHint": "Afrunder hjørnet over hver krog og tap, hvor den går ud af pladen, så krogen ikke så let knækker. Op til {max} mm med dette spillerum i slidsen. Undersiden forbliver skarp, fordi den hviler på slidsens kant.",
   "prop.screwBossFastener": "Fastgørelse",
   "prop.screwBossSize": "Størrelse",
   "prop.screwBossHole": "Huldiameter",

@@ -4100,6 +4100,8 @@ export const MESSAGES_PL: Partial<Record<MessageKey, string>> = {
   "prop.skadisClearance": "Luz w szczelinie",
   "skadis.layoutHint": "Haczyki u góry: {hooks}, kołki poniżej: {pegs} – po jednym na szczelinę Skådis, co 40 mm.",
   "skadis.clearanceHint": "Luz na stronę między haczykami a szczelinami 5 × 15 mm w tablicy. Zwiększ, jeśli haczyk trudno wchodzi, zmniejsz, jeśli się chwieje.",
+  "prop.skadisFillet": "Zaokrąglone narożniki wewnętrzne",
+  "skadis.filletHint": "Zaokrągla narożnik nad każdym hakiem i kołkiem, tam gdzie wychodzi z płytki, żeby hak trudniej się łamał. Do {max} mm przy tym luzie w szczelinie. Spód zostaje ostry, bo opiera się na krawędzi szczeliny.",
   "prop.screwBossFastener": "Mocowanie",
   "prop.screwBossSize": "Rozmiar",
   "prop.screwBossHole": "Średnica otworu",

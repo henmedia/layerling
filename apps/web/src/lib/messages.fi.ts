@@ -4118,6 +4118,8 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "prop.skadisClearance": "Välys urassa",
   "skadis.layoutHint": "Koukkuja ylhäällä: {hooks}, tappeja alla: {pegs} – yksi per Skådis-ura, 40 mm:n välein.",
   "skadis.clearanceHint": "Välys puolta kohden koukkujen ja levyn 5 × 15 mm:n urien välillä. Suurenna arvoa, jos koukkua on vaikea ripustaa, ja pienennä, jos se heiluu.",
+  "prop.skadisFillet": "Pyöristetyt sisäkulmat",
+  "skadis.filletHint": "Pyöristää kulman jokaisen koukun ja tapin yläpuolella, kohdassa jossa se lähtee levystä, jotta koukku ei katkea yhtä helposti. Enintään {max} mm tällä välyksellä raossa. Alapuoli jää teräväksi, koska se lepää raon reunalla.",
   "prop.screwBossFastener": "Kiinnike",
   "prop.screwBossSize": "Koko",
   "prop.screwBossHole": "Reiän halkaisija",

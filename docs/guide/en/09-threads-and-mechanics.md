@@ -202,6 +202,8 @@ Baseplates printed in several pieces can be joined with {{ui:prop.gridfinitySwal
 
 The {{ui:shape.skadis}} (shape library, under {{ui:library.section.systems}}) hangs things on an IKEA Skådis pegboard. It stands as it hangs on the wall: a plate with hooks on its back that go into the board's slots, which are 5 × 15 mm on a 40 mm grid in a board about 5 mm thick. Width and height are the plate's. A row of hooks 40 mm apart runs along its top, as many as the width holds: 30 mm gives one hook, 80 mm two. Every 40 mm further down that the plate reaches gets a row of pegs that keep it from tilting. {{ui:prop.skadisPlate}} sets how thick the plate is, and {{ui:prop.skadisClearance}} the room per side in the slots, 0.2 mm unless you change it: make it larger if the hook is hard to hang in, smaller if it wobbles.
 
+{{ui:prop.skadisFillet}} rounds the inner corner above every hook and peg, where it leaves the plate, so a load on the plate does not pull on a sharp notch there; a new hook has 1 mm. Only the top side is rounded: the underside rests on the edge of the slot and the lip lies against the back of the board, so they stay square. The rounding goes into the slot with the hook, so it is at most 2 mm, and less with little room in the slot, such as 1 mm at 0.1 mm room.
+
 Put what it should hold - a cup, a shelf, a box - against the plate's front and group the two into one part. To hang it, push the hooks straight into the slots and let the part drop; lift it to take it off. Print it lying on its front, the hooks pointing up, with supports for the lips that reach down behind the board.
 
 ## Hinge

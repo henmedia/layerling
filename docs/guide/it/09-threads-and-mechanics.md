@@ -203,6 +203,8 @@ Un contenitore può sporgere sopra l'imbottitura di una piastra, così che i con
 
 Il {{ui:shape.skadis}} (libreria delle forme, in {{ui:library.section.systems}}) appende oggetti a un pannello forato IKEA Skådis. Sta come pende dalla parete: una piastra con ganci sul retro che entrano nelle fessure del pannello, di 5 × 15 mm su una griglia di 40 mm, in un pannello spesso circa 5 mm. Larghezza e altezza sono quelle della piastra. In alto corre una fila di ganci a 40 mm l'uno dall'altro, quanti ne stanno nella larghezza: 30 mm danno un gancio, 80 mm due. Ogni 40 mm più in basso, fin dove arriva la piastra, una fila di perni le impedisce di inclinarsi. {{ui:prop.skadisPlate}} imposta lo spessore della piastra e {{ui:prop.skadisClearance}} il gioco per lato nelle fessure, 0,2 mm se non lo cambi: più grande se il gancio entra a fatica, più piccolo se balla.
 
+{{ui:prop.skadisFillet}} arrotonda l'angolo interno sopra ogni gancio e perno, dove esce dalla piastra, così un carico sulla piastra non tira su un intaglio vivo; un gancio nuovo ha 1 mm. Viene arrotondato solo il lato superiore: quello inferiore poggia sul bordo della fessura e il dente si appoggia al retro del pannello, quindi restano a spigolo vivo. L'arrotondamento entra nella fessura con il gancio, quindi è al massimo 2 mm, e meno con poco gioco, per esempio 1 mm con 0,1 mm di gioco.
+
 Metti ciò che deve reggere – un bicchiere, una mensola, una scatola – contro il fronte della piastra e raggruppa i due in un solo pezzo. Per appenderlo, spingi i ganci dritti nelle fessure e lascia scendere il pezzo; sollevalo per toglierlo. Stampalo sdraiato sul fronte, con i ganci verso l'alto e i supporti per i labbri che scendono dietro il pannello.
 
 ## Cerniera

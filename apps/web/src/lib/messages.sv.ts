@@ -4206,6 +4206,8 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "prop.skadisClearance": "Spel i slitsen",
   "skadis.layoutHint": "Krokar upptill: {hooks}, tappar under: {pegs} – en per Skådis-slits, 40 mm isär.",
   "skadis.clearanceHint": "Spel per sida mellan krokarna och tavlans slitsar på 5 × 15 mm. Öka det om kroken är svår att hänga i, minska det om den vickar.",
+  "prop.skadisFillet": "Rundade innerhörn",
+  "skadis.filletHint": "Rundar av hörnet ovanför varje krok och tapp, där den går ut från plattan, så att kroken inte bryts lika lätt. Upp till {max} mm med det här spelet i springan. Undersidan förblir skarp eftersom den vilar på springans kant.",
   "prop.screwBossFastener": "Fästelement",
   "prop.screwBossSize": "Storlek",
   "prop.screwBossHole": "Håldiameter",

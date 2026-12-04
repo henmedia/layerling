@@ -258,6 +258,7 @@ export const settingKinds = {
   torusWall: ["torus"],
   dovetailClearance: ["dovetail"],
   skadisClearance: ["skadis"],
+  skadisFillet: ["skadis"],
   portProfile: ["port"],
   portClearance: ["port"],
   polygonFlat: ["polygon", "roof"],

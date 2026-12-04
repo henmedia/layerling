@@ -202,6 +202,8 @@ Podstawki drukowane w kilku częściach można połączyć opcją {{ui:prop.grid
 
 {{ui:shape.skadis}} (biblioteka kształtów, w {{ui:library.section.systems}}) wiesza rzeczy na tablicy perforowanej IKEA Skådis. Stoi tak, jak wisi na ścianie: płytka z haczykami z tyłu, które wchodzą w szczeliny tablicy, 5 × 15 mm w siatce 40 mm, w tablicy grubej na około 5 mm. Szerokość i wysokość to wymiary płytki. Na górze biegnie rząd haczyków co 40 mm, tyle, ile zmieści szerokość: 30 mm daje jeden haczyk, 80 mm dwa. Co 40 mm niżej, dokąd sięga płytka, rząd kołków chroni ją przed przechyleniem. {{ui:prop.skadisPlate}} ustala grubość płytki, a {{ui:prop.skadisClearance}} luz na stronę w szczelinach, 0,2 mm, jeśli go nie zmienisz: większy, gdy haczyk trudno wchodzi, mniejszy, gdy się chwieje.
 
+{{ui:prop.skadisFillet}} zaokrągla wewnętrzny narożnik nad każdym hakiem i kołkiem, tam gdzie wychodzi z płytki, żeby obciążenie płytki nie ciągnęło za ostry karb; nowy hak ma 1 mm. Zaokrąglana jest tylko górna strona: dolna opiera się na krawędzi szczeliny, a zaczep przylega do tyłu tablicy, więc zostają ostre. Zaokrąglenie wchodzi do szczeliny razem z hakiem, dlatego ma najwyżej 2 mm, a przy małym luzie mniej, na przykład 1 mm przy luzie 0,1 mm.
+
 Przyłóż to, co ma trzymać – kubek, półkę, pudełko – do przodu płytki i zgrupuj oba w jedną część. Aby powiesić, wsuń haczyki prosto w szczeliny i pozwól części opaść; unieś ją, aby zdjąć. Drukuj ją leżącą na przodzie, haczykami do góry, z podporami pod wargami, które sięgają w dół za tablicą.
 
 ## Zawias

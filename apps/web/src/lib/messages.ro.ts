@@ -4118,6 +4118,8 @@ export const MESSAGES_RO: Partial<Record<MessageKey, string>> = {
   "prop.skadisClearance": "Spațiu în fantă",
   "skadis.layoutHint": "Cârlige sus: {hooks}, cuie jos: {pegs} - câte unul pentru fiecare fantă Skådis, la 40 mm distanță.",
   "skadis.clearanceHint": "Spațiu pe fiecare parte între cârlige și fantele de 5 × 15 mm ale panoului. Fă-l mai mare dacă cârligul se agață greu, mai mic dacă se mișcă.",
+  "prop.skadisFillet": "Colțuri interioare rotunjite",
+  "skadis.filletHint": "Rotunjește colțul de deasupra fiecărui cârlig și știft, acolo unde iese din placă, ca să nu se rupă cârligul atât de ușor. Până la {max} mm cu acest joc în fantă. Partea de jos rămâne ascuțită, pentru că se sprijină pe marginea fantei.",
   "prop.screwBossFastener": "Element de fixare",
   "prop.screwBossSize": "Mărime",
   "prop.screwBossHole": "Diametrul găurii",

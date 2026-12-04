@@ -202,6 +202,8 @@ Draagplaten die in meerdere stukken geprint worden, kun je verbinden met {{ui:pr
 
 De {{ui:shape.skadis}} (vormenbibliotheek, onder {{ui:library.section.systems}}) hangt dingen aan een IKEA Skådis-gaatjesbord. Hij staat zoals hij aan de muur hangt: een plaat met haken aan de achterkant die in de sleuven van het bord gaan, 5 × 15 mm op een raster van 40 mm in een bord van ongeveer 5 mm dik. Breedte en hoogte zijn die van de plaat. Bovenaan loopt een rij haken op 40 mm van elkaar, zoveel als in de breedte passen: 30 mm geeft één haak, 80 mm twee. Elke 40 mm lager, zover de plaat reikt, komt een rij pennen die hem recht houden. {{ui:prop.skadisPlate}} bepaalt hoe dik de plaat is en {{ui:prop.skadisClearance}} de speling per kant in de sleuven, 0,2 mm tenzij je het wijzigt: groter als de haak moeilijk inhaakt, kleiner als hij wiebelt.
 
+{{ui:prop.skadisFillet}} rondt de binnenhoek boven elke haak en pen af, waar die uit de plaat komt, zodat een last op de plaat daar niet aan een scherpe kerf trekt; een nieuwe haak heeft 1 mm. Alleen de bovenkant wordt afgerond: de onderkant rust op de rand van de sleuf en de lip ligt tegen de achterkant van het bord, dus die blijven haaks. De afronding gaat met de haak de sleuf in, daarom is ze hoogstens 2 mm, en kleiner bij weinig speling, bijvoorbeeld 1 mm bij 0,1 mm speling.
+
 Zet wat hij moet dragen – een beker, een plankje, een bakje – tegen de voorkant van de plaat en groepeer beide tot één onderdeel. Ophangen: duw de haken recht in de sleuven en laat het onderdeel zakken; til het op om het eraf te halen. Print hem liggend op de voorkant, de haken omhoog, met ondersteuning voor de lippen die achter het bord omlaag reiken.
 
 ## Scharnier

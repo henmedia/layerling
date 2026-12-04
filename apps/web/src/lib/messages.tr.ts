@@ -4118,6 +4118,8 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "prop.skadisClearance": "Yuvadaki boşluk",
   "skadis.layoutHint": "Üstteki kancalar: {hooks}, alttaki pimler: {pegs} – her Skådis yuvasına bir tane, 40 mm arayla.",
   "skadis.clearanceHint": "Kancalarla panonun 5 × 15 mm yuvaları arasında her yandaki boşluk. Kanca zor takılıyorsa artırın, sallanıyorsa azaltın.",
+  "prop.skadisFillet": "Yuvarlatılmış iç köşeler",
+  "skadis.filletHint": "Her kanca ve pimin plakadan çıktığı yerdeki üst köşeyi yuvarlatır, böylece kanca o kadar kolay kırılmaz. Yuvadaki bu boşlukla en fazla {max} mm. Alt taraf keskin kalır, çünkü yuvanın kenarına oturur.",
   "prop.screwBossFastener": "Bağlantı elemanı",
   "prop.screwBossSize": "Boyut",
   "prop.screwBossHole": "Delik çapı",

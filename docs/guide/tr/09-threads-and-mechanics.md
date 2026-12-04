@@ -202,6 +202,8 @@ Birden fazla parça hâlinde basılan taban plakaları, adını Mısır tapınak
 
 {{ui:shape.skadis}} (şekil kütüphanesi, {{ui:library.section.systems}} altında), eşyaları bir IKEA Skådis delikli panoya asar. Duvarda asılı durduğu şekliyle durur: yaklaşık 5 mm kalınlığındaki panoda 40 mm'lik bir ızgara üzerinde 5 × 15 mm boyutlarındaki yuvalara giren, arkasında kancalar bulunan bir plakadır. Genişlik ve yükseklik plakanın ölçüleridir. Üst kısmı boyunca 40 mm aralıklarla, genişliğin alabildiği kadar kancadan oluşan bir sıra uzanır: 30 mm bir kanca, 80 mm iki kanca verir. Plakanın aşağı doğru ulaştığı her 40 mm'lik mesafede eğilmesini önleyen bir pim sırası bulunur. {{ui:prop.skadisPlate}} plakanın kalınlığını, {{ui:prop.skadisClearance}} ise yuvalardaki kenar başına boşluk payını ayarlar; siz değiştirmediğiniz sürece 0,2 mm'dir: kancayı takmak zorsa artırın, sallanıyorsa azaltın.
 
+{{ui:prop.skadisFillet}}, her kanca ve pimin plakadan çıktığı yerdeki iç köşeyi yuvarlatır; böylece plakadaki yük orada keskin bir çentiği çekmez. Yeni bir kancada 1 mm'dir. Yalnızca üst taraf yuvarlatılır: alt taraf yuvanın kenarına oturur ve dil panonun arkasına yaslanır, bu yüzden keskin kalırlar. Yuvarlama kancayla birlikte yuvaya girer, bu yüzden en fazla 2 mm'dir ve boşluk azsa daha küçüktür; örneğin 0,1 mm boşlukta 1 mm.
+
 Tutacağı şeyi — bir bardak, bir raf, bir kutu — plakanın ön yüzüne yerleştirin ve ikisini tek bir parça hâlinde gruplayın. Asmak için kancaları doğrudan yuvalara itin ve parçayı aşağı bırakın; çıkarmak için yukarı kaldırın. Ön yüzü üzerine yatırılmış, kancaları yukarı bakacak şekilde, panonun arkasından aşağı inen çıkıntılar için destekle basın.
 
 ## Menteşe

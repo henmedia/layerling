@@ -202,6 +202,8 @@ Bunnplater som skrives ut i flere deler kan kobles sammen med {{ui:prop.gridfini
 
 Formen {{ui:shape.skadis}} (i formbiblioteket under {{ui:library.section.systems}}) henger opp ting på en IKEA Skådis-oppbevaringstavle. Den står slik den henger på veggen: en plate med kroker på baksiden som går inn i sporene på tavlen, som er 5 × 15 mm på et 40 mm rutenett i en tavle på omtrent 5 mm tykkelse. Bredde og høyde tilhører platen. En rad med kroker med 40 mm mellomrom går langs toppen, så mange som bredden har plass til: 30 mm gir én krok, 80 mm gir to. Hver 40 mm lenger ned som platen rekker får en rad med tapper som hindrer den i å vippe. {{ui:prop.skadisPlate}} bestemmer hvor tykk platen er, og {{ui:prop.skadisClearance}} hvor mye spillerom det er per side i sporene, 0,2 mm inntil du endrer den: gjør den større hvis kroken er vanskelig å henge inn, mindre hvis den vakler.
 
+{{ui:prop.skadisFillet}} runder av innerhjørnet over hver krok og tapp, der den går ut av platen, så en last på platen ikke trekker i et skarpt hakk; en ny krok har 1 mm. Bare oversiden rundes av: undersiden hviler på kanten av spalten og leppen ligger mot baksiden av tavlen, så de forblir skarpe. Avrundingen går inn i spalten sammen med kroken, så den er høyst 2 mm og mindre med lite klaring, for eksempel 1 mm ved 0,1 mm klaring.
+
 Sett det den skal holde – en kopp, en hylle, en boks – mot forsiden av platen og grupper de to sammen til én del. For å henge den opp skyver du krokene rett inn i sporene og lar delen sige ned; løft den opp for å ta den av. Skriv den ut liggende på forsiden, med krokene pekende oppover, med støtte under leppene som griper ned bak tavlen.
 
 ## Hengsel

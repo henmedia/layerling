@@ -4214,6 +4214,8 @@ export const MESSAGES_ES: Partial<Record<MessageKey, string>> = {
   "prop.skadisClearance": "Holgura en la ranura",
   "skadis.layoutHint": "Ganchos arriba: {hooks}, espigas debajo: {pegs} – uno por ranura Skådis, separados 40 mm.",
   "skadis.clearanceHint": "Holgura por lado entre los ganchos y las ranuras de 5 × 15 mm del tablero. Auméntala si el gancho entra con dificultad, redúcela si baila.",
+  "prop.skadisFillet": "Esquinas interiores redondeadas",
+  "skadis.filletHint": "Redondea la esquina sobre cada gancho y espiga, donde sale de la placa, para que el gancho se rompa con menos facilidad. Hasta {max} mm con esta holgura en la ranura. La parte de abajo queda en ángulo recto porque se apoya en el borde de la ranura.",
   "prop.screwBossFastener": "Fijación",
   "prop.screwBossSize": "Tamaño",
   "prop.screwBossHole": "Diámetro del orificio",

@@ -4126,6 +4126,8 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "prop.skadisClearance": "スロットのすき間",
   "skadis.layoutHint": "上部のフック: {hooks}、下のピン: {pegs} – Skådis のスロットごとに 1 つ、40 mm 間隔。",
   "skadis.clearanceHint": "フックとボードの 5 × 15 mm スロットの片側ごとのすき間。掛けにくいときは大きく、ぐらつくときは小さくしてください。",
+  "prop.skadisFillet": "内側の角を丸める",
+  "skadis.filletHint": "各フックとピンがプレートから出る部分の上側の角を丸め、フックを折れにくくします。このスロットのすき間では最大 {max} mm です。下側はスロットの縁に載るため、角のままです。",
   "prop.screwBossFastener": "留めるもの",
   "prop.screwBossSize": "サイズ",
   "prop.screwBossHole": "穴の直径",

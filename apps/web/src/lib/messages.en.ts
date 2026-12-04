@@ -4135,6 +4135,8 @@ export const MESSAGES_EN = {
   "prop.skadisClearance": "Room in the slot",
   "skadis.layoutHint": "Hooks at the top: {hooks}, pegs below: {pegs} - one per Skådis slot, 40 mm apart.",
   "skadis.clearanceHint": "Room per side between the hooks and the board's 5 × 15 mm slots. Make it larger if the hook is hard to hang in, smaller if it wobbles.",
+  "prop.skadisFillet": "Rounded inner corners",
+  "skadis.filletHint": "Rounds the corner above every hook and peg, where it leaves the plate, so the hook breaks less easily. Up to {max} mm with this room in the slot. The underside stays sharp because it rests on the slot's edge.",
   "prop.screwBossFastener": "Fastener",
   "prop.screwBossSize": "Size",
   "prop.screwBossHole": "Hole diameter",

@@ -202,6 +202,8 @@ Useammassa osassa tulostetut pohjalevyt voi liittää toisiinsa valinnalla {{ui:
 
 {{ui:shape.skadis}} (muotokirjasto, kohdassa {{ui:library.section.systems}}) ripustaa tavaroita IKEA Skådis -reikätauluun. Se seisoo siinä asennossa kuin se riippuu seinällä: levy, jonka takana on koukut taulun 5 × 15 mm:n aukkoihin, jotka ovat 40 mm:n ruudukossa noin 5 mm paksussa levyssä. Leveys ja korkeus ovat levyn mitat. Yläreunassa kulkee rivi koukkuja 40 mm:n välein niin monta kuin leveyteen mahtuu: 30 mm antaa yhden koukun, 80 mm kaksi. Jokaista 40 mm:ä kohden alempana, johon levy yltää, tulee rivi tappeja, jotka estävät sitä kallistumasta. {{ui:prop.skadisPlate}} määrittää levyn paksuuden ja {{ui:prop.skadisClearance}} välyksen kummallakin puolella aukossa, lähtöarvona 0,2 mm: suurenna sitä, jos koukkua on vaikea ripustaa, ja pienennä, jos se heiluu.
 
+{{ui:prop.skadisFillet}} pyöristää sisäkulman jokaisen koukun ja tapin yläpuolella, kohdassa jossa se lähtee levystä, jotta levyn kuorma ei vedä terävästä lovesta; uudessa koukussa se on 1 mm. Vain yläpuoli pyöristetään: alapuoli lepää raon reunalla ja kieleke on taulun takapintaa vasten, joten ne jäävät teräviksi. Pyöristys menee rakoon koukun mukana, joten se on enintään 2 mm ja pienempi, jos välystä on vähän, esimerkiksi 1 mm 0,1 mm:n välyksellä.
+
 Aseta kannateltava osa – kuppi, hylly, laatikko – levyn etupuolta vasten ja ryhmitä ne yhdeksi kappaleeksi. Ripusta se työntämällä koukut suoraan aukkoihin ja päästämällä osa laskeutumaan alas; nosta ylöspäin irrottaaksesi sen. Tulosta se etupuoli alustaa vasten koukut ylöspäin osoittaen ja lisää tuet kielekkeille, jotka laskeutuvat taulun taakse.
 
 ## Sarana

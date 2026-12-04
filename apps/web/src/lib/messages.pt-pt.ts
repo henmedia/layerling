@@ -4118,6 +4118,8 @@ export const MESSAGES_PT_PT: Partial<Record<MessageKey, string>> = {
   "prop.skadisClearance": "Folga na ranhura",
   "skadis.layoutHint": "Ganchos em cima: {hooks}, pinos em baixo: {pegs} – um por ranhura Skådis, a 40 mm de distância.",
   "skadis.clearanceHint": "Folga por lado entre os ganchos e as ranhuras de 5 × 15 mm do painel. Aumente se o gancho entrar com dificuldade, diminua se abanar.",
+  "prop.skadisFillet": "Cantos interiores arredondados",
+  "skadis.filletHint": "Arredonda o canto acima de cada gancho e pino, onde sai da placa, para que o gancho parta com menos facilidade. Até {max} mm com esta folga na ranhura. A parte de baixo fica em aresta viva porque assenta na borda da ranhura.",
   "prop.screwBossFastener": "Elemento de fixação",
   "prop.screwBossSize": "Tamanho",
   "prop.screwBossHole": "Diâmetro do furo",
