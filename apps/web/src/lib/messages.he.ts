@@ -4386,6 +4386,7 @@ export const MESSAGES_HE: Partial<Record<MessageKey, string>> = {
   "status.gridfinityKeysNone": "ללוח הזה אין כיסים מאחור או מימין, כי הצדדים האלה מרופדים, ולכן הוא לא מביא מפתחות. קביעת הריפוד של אחד מהם ל-0, או ל-21 מ״מ עם «חצאי תאים בריפוד», נותנת לו כיסים.",
   "status.gridfinityKeysChanged": "העיצוב השתנה בזמן יצירת המפתחות. כדאי לנסות שוב.",
   "inspector.gridfinitySplit": "פיצול להתאמה למדפסת",
+  "inspector.gridfinitySplitStaggered": "תפרים מוסטים",
   "gridfinity.splitHint": "חותך את הלוח על קווי התאים ל-{count} לוחות שמתאימים ל-{printer}, כל אחד עם זנב סנונית, ומסדר את המפתחות לפניהם.",
   "gridfinity.splitHintPuzzle": "חותך את הלוח על קווי התאים ל-{count} לוחות שמתאימים ל-{printer}, מחוברים בפאזל של GridFlock: לשוניות בצדדים החתוכים מאחור ומימין, שקעים מלפנים ומשמאל.",
   "gridfinity.splitHintPuzzleKeys": "חותך את הלוח על קווי התאים ל-{count} לוחות שמתאימים ל-{printer}, מחוברים בפאזל של GridFlock: לשוניות בצדדים החתוכים מאחור ומימין, שקעים מלפנים ומשמאל. מפתחות זנב הסנונית שלהם מסודרים לפניהם.",

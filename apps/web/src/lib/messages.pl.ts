@@ -4340,6 +4340,7 @@ export const MESSAGES_PL: Partial<Record<MessageKey, string>> = {
   "status.gridfinityKeysNone": "Ta podstawka nie ma kieszeni z tyłu ani z prawej, bo te boki mają obrzeże, więc nie ma łączników. Ustaw obrzeże jednego z nich na 0 albo z opcją Połówki komórek w obrzeżu na 21 mm, aby dostał kieszenie.",
   "status.gridfinityKeysChanged": "Projekt zmienił się podczas tworzenia łączników. Spróbuj ponownie.",
   "inspector.gridfinitySplit": "Podziel pod drukarkę",
+  "inspector.gridfinitySplitStaggered": "Przesunięte styki",
   "gridfinity.splitHint": "Tnie podstawkę wzdłuż granic komórek na podstawki mieszczące się na stole drukarki {printer} (liczba: {count}), każdą ze Swallowtail, i układa przed nimi ich łączniki.",
   "status.gridfinitySplit": "Podzielono na podstawki mieszczące się na stole drukarki {printer}: {count}, łączniki przed nimi: {keys}. Wciśnij każdy łącznik od spodu w kieszeń na styku, aż się zatrzaśnie. Podstawki leżą tam, gdzie była pierwotna podstawka, więc każda wystająca poza stół zostanie oznaczona, dopóki jej na niego nie przesuniesz, w razie potrzeby obróconej o ćwierć obrotu.",
   "gridfinity.splitHintClips": "Tnie podstawkę wzdłuż granic komórek na podstawki mieszczące się na stole drukarki {printer} (liczba: {count}), z wycięciami na klipsy także na ciętych bokach, i układa przed nimi klipsy do łączeń.",

@@ -3976,6 +3976,7 @@ export const MESSAGES_PT_PT: Partial<Record<MessageKey, string>> = {
   "status.gridfinityKeysNone": "Esta placa não tem alojamentos atrás nem à direita porque esses lados têm margens adicionais, pelo que não inclui chavetas. Define uma dessas margens para 0, ou para 21 mm com Meias células na margem adicional, para criar alojamentos.",
   "status.gridfinityKeysChanged": "O projeto foi alterado durante a criação das chavetas. Tenta novamente.",
   "inspector.gridfinitySplit": "Dividir para a impressora",
+  "inspector.gridfinitySplitStaggered": "Uniões desencontradas",
   "gridfinity.splitHint": "Corta a placa pelos limites das células em {count} placas que cabem na base de impressão da {printer}, cada uma com encaixe em cauda de andorinha, e dispõe as respetivas chavetas à frente.",
   "status.gridfinitySplit": "Dividida em {count} placas que cabem na base de impressão da {printer}. Chavetas à frente: {keys}. Introduz cada uma à pressão por baixo, num alojamento sobre uma união entre placas, até encaixar. As placas ficam onde estava a placa original, por isso cada uma que ultrapassa a base de impressão é assinalada até a colocares sobre ela, rodada um quarto de volta se for preciso.",
   "gridfinity.splitHintClips": "Corta a placa pelos limites das células em {count} placas que cabem na base de impressão da {printer}, com entalhes para clipes também nos lados cortados, e dispõe à frente os clipes das uniões.",

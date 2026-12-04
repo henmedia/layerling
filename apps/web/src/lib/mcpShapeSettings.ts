@@ -200,17 +200,20 @@ export function mcpGridfinityOutlinePatch(shape: WorkplaneShape, params: Record<
 }
 
 export const MCP_GRIDFINITY_SPLIT_NEEDS = "gridfinitySplit needs a Gridfinity baseplate (not a hole) of whole units (not fitted to an outline), lying flat, larger than the bed of the printer chosen in the design's workspace settings, whose single cells, with their padding, fit it";
+export const MCP_GRIDFINITY_SPLIT_STAGGERED_NEEDS = "gridfinitySplitStaggered needs gridfinitySplit, a split in which four plates would meet at a point, a division of every other column into plates that fit the bed with no seam in line with those of the columns beside it, and a plate that does not have both gridfinitySwallowtail and gridfinitySwallowtailCorners on";
 export const MCP_GRIDFINITY_SPLIT_ALONE = "gridfinitySplit goes without gridfinityKeys or gridfinityClips and without locking the plate: the split lays out its own keys and clips, and a locked plate is not split";
 
 /**
  * Refuses update_object's gridfinitySplit (#1388) before anything changes, for the plate as the call leaves it: asked for
  * together with gridfinityKeys or gridfinityClips, on a locked or shape-locked plate, or when `bed`, the chosen printer's, gives the plate no
- * split.
+ * split; gridfinitySplitStaggered (Discussion #2242) without gridfinitySplit, or where the split cannot be staggered.
  */
 export function mcpGridfinitySplitCheck(shape: WorkplaneShape, params: Record<string, unknown>, bed: { width: number; depth: number; round?: boolean } | null) {
+  if (params.gridfinitySplitStaggered === true && params.gridfinitySplit !== true) throw new Error(MCP_GRIDFINITY_SPLIT_STAGGERED_NEEDS);
   if (params.gridfinitySplit !== true) return;
   if (params.gridfinityKeys === true || params.gridfinityClips === true || shape.locked || holdsShapeLock(shape)) throw new Error(MCP_GRIDFINITY_SPLIT_ALONE);
   if (!gridfinityPlateSplit(shape, bed)) throw new Error(MCP_GRIDFINITY_SPLIT_NEEDS);
+  if (params.gridfinitySplitStaggered === true && !gridfinityPlateSplit(shape, bed, true)) throw new Error(MCP_GRIDFINITY_SPLIT_STAGGERED_NEEDS);
 }
 
 /**

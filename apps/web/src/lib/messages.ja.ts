@@ -4148,6 +4148,7 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "status.gridfinityKeysNone": "このプレートは奥と右に余白があるため、そこにポケットがなく、連結ピースはありません。そのどちらかの余白を0にするか、「余白に半分のマス」をオンにして21 mmにすると、ポケットができます。",
   "status.gridfinityKeysChanged": "連結ピースを作っている間にデザインが変わりました。もう一度お試しください。",
   "inspector.gridfinitySplit": "プリンターに合わせて分割",
+  "inspector.gridfinitySplitStaggered": "継ぎ目を互い違いに",
   "gridfinity.splitHint": "プレートをマスの境目で、{printer}のベッドに収まる{count}枚に分け、それぞれをSwallowtailにして、その連結ピースを手前に並べます。",
   "status.gridfinitySplit": "{printer}のベッドに収まる{count}枚に分けました。手前に連結ピースが{keys}個あります。それぞれを下から、継ぎ目をまたぐポケットにカチッとはまるまで押しこんでください。分けた底板は元の底板の位置にあるため、ベッドからはみ出すものにはベッド上に移す（必要なら4分の1回転させる）まで印が付きます。",
   "gridfinity.splitHintClips": "プレートをマスの境目で、{printer}のベッドに収まる{count}枚に分け、切った辺にもクリップ用の切り欠きを付けて、継ぎ目用のクリップを手前に並べます。",

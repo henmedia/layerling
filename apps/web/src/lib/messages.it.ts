@@ -4451,6 +4451,7 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "status.gridfinityKeysNone": "Questa piastra non ha cavità dietro né a destra, perché quei lati hanno una fascia, quindi non ha tasselli. Imposta a 0 la fascia di uno dei due, o a 21 mm con Mezze celle nella fascia, per dargli delle cavità.",
   "status.gridfinityKeysChanged": "Il progetto è cambiato durante la creazione dei tasselli. Riprova.",
   "inspector.gridfinitySplit": "Dividi per la stampante",
+  "inspector.gridfinitySplitStaggered": "Giunzioni sfalsate",
   "gridfinity.splitHint": "Taglia la piastra lungo i bordi delle celle in {count} piastre che stanno sul piano di stampa della {printer}, ciascuna con Swallowtail, e dispone i loro tasselli davanti.",
   "status.gridfinitySplit": "Divisa in {count} piastre che stanno sul piano di stampa della {printer}. Tasselli davanti: {keys}. Premi ciascuno dal basso in una cavità a cavallo di una giunzione finché scatta. Le piastre restano dove era quella originale, quindi ognuna che supera il piano di stampa viene segnalata finché non la sposti sopra, ruotandola di un quarto di giro se serve.",
   "gridfinity.splitHintClips": "Taglia la piastra lungo i bordi delle celle in {count} piastre che stanno sul piano di stampa della {printer}, con le tacche per clip anche sui lati tagliati, e dispone davanti le clip per le giunzioni.",

@@ -3059,6 +3059,7 @@ export const MESSAGES_SL: Partial<Record<MessageKey, string>> = {
   "status.gridfinityKeysNone": "Ta podstavek zadaj in desno nima žepov, ker imata ti strani pas, zato nima spojnikov. Pas ene od teh strani nastavi na 0 ali z možnostjo Polovične celice v pasu na 21 mm, da dobi žepe.",
   "status.gridfinityKeysChanged": "Načrt se je spremenil, medtem ko so se delali spojniki. Poskusi znova.",
   "inspector.gridfinitySplit": "Razdeli za tiskalnik",
+  "inspector.gridfinitySplitStaggered": "Zamaknjeni stiki",
   "gridfinity.splitHint": "Razreže podstavek po mejah celic na podstavke, ki gredo na ploščo tiskalnika {printer} (število: {count}), vsakega s Swallowtail, in pred njimi razporedi njihove spojnike.",
   "status.gridfinitySplit": "Razdeljeno na podstavke, ki gredo na ploščo tiskalnika {printer}: {count}, spojniki pred njimi: {keys}. Vsak spojnik od spodaj vtisni v žep čez stik, dokler se ne zaskoči. Podstavki ležijo tam, kjer je bil prvotni podstavek, zato je vsak, ki sega čez ploščo, označen, dokler ga ne premakneš nanjo, po potrebi zasukanega za četrt obrata.",
   "gridfinity.splitHintClips": "Razreže podstavek po mejah celic na podstavke, ki gredo na ploščo tiskalnika {printer} (število: {count}), z zarezami za sponke tudi na odrezanih straneh, in pred njimi razporedi sponke za spoje.",

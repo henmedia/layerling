@@ -4370,6 +4370,7 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "status.gridfinityKeysNone": "이 플레이트는 뒤쪽과 오른쪽에 여백이 있어 해당 면에 포켓이 없으므로 키가 생성되지 않습니다. 포켓을 만들려면 둘 중 한 변의 여백을 0으로 설정하거나 여백 내 반 칸 셀을 켜고 여백을 21 mm로 설정하세요.",
   "status.gridfinityKeysChanged": "키를 만드는 동안 디자인이 변경되었습니다. 다시 시도하세요.",
   "inspector.gridfinitySplit": "프린터 크기에 맞게 분할",
+  "inspector.gridfinitySplitStaggered": "엇갈린 이음새",
   "gridfinity.splitHint": "플레이트를 셀 경계선을 따라 {printer}에 맞는 {count}개의 플레이트로 분할하며, 각각 제비꼬리 연결을 적용하고 앞쪽에 키를 배치합니다.",
   "status.gridfinitySplit": "{printer}에 맞는 {count}개의 플레이트로 분할했습니다. 앞쪽에 키 {keys}개가 배치되었습니다. 각 키를 이음새 아래쪽 포켓에 딸깍 소리가 날 때까지 눌러 끼우세요. 분할된 플레이트는 원래 셀 위치에 놓이므로 베드를 벗어난 조각은 베드 위로 옮기거나 90° 회전할 때까지 경고가 표시됩니다.",
   "gridfinity.splitHintClips": "플레이트를 셀 경계선을 따라 {printer}에 맞는 {count}개의 플레이트로 분할하며, 잘린 면에도 클립 홈을 만들고 이음새용 클립을 앞쪽에 배치합니다.",

@@ -4326,6 +4326,7 @@ export const MESSAGES_ZH_CN: Partial<Record<MessageKey, string>> = {
   "status.gridfinityKeysNone": "这块底板的后侧和右侧有留边，因此那里没有凹槽，也就没有连接件。将其中一侧的留边设为 0，或在开启“留边内的半格”时设为 21 mm，即可在该侧生成凹槽。",
   "status.gridfinityKeysChanged": "生成连接件期间设计发生了变化；请重试。",
   "inspector.gridfinitySplit": "按打印机分割",
+  "inspector.gridfinitySplitStaggered": "错开接缝",
   "gridfinity.splitHint": "沿格子边界把底板切成 {count} 块，每块都能放进 {printer} 的打印平台，均带 Swallowtail，并把它们的连接件摆在前方。",
   "status.gridfinitySplit": "已分割成 {count} 块能放进 {printer} 打印平台的底板，前方有 {keys} 个连接件。从下方将每个连接件压入跨越接缝的一个凹槽，直到卡入到位。这些底板留在原底板的位置，超出打印平台的底板会被标记，直到移到平台上（必要时旋转四分之一圈）。",
   "gridfinity.splitHintClips": "沿格子边界把底板切成 {count} 块，每块都能放进 {printer} 的打印平台，切开的边上也带卡扣缺口，并把接缝用的卡扣摆在前方。",

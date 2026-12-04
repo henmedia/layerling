@@ -3728,6 +3728,7 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "status.gridfinityKeysNone": "Ennek a keretnek nincs zsebe hátul és jobbra, mert azokon az oldalakon szegélysáv van, így nem jár hozzá kötőelem. Állítsd 0-ra az egyik oldal szegélysávját, vagy a Félcellák a szegélysávban beállítással 21 mm-re, hogy zsebeket kapjon.",
   "status.gridfinityKeysChanged": "A terv megváltozott, miközben a kötőelemek készültek. Próbáld újra.",
   "inspector.gridfinitySplit": "Felosztás a nyomtatóhoz",
+  "inspector.gridfinitySplitStaggered": "Eltolt illesztések",
   "gridfinity.splitHint": "A cellahatárok mentén {count} keretre vágja a keretet, amelyek elférnek a nyomtató tárgyasztalán ({printer}), mindegyiket Swallowtaillel, és eléjük helyezi a kötőelemeiket.",
   "status.gridfinitySplit": "Felosztva {count} keretre, amelyek elférnek a nyomtató tárgyasztalán ({printer}), előttük {keys} kötőelemmel. Minden kötőelemet alulról nyomj be egy, az illesztésen átnyúló zsebbe, amíg be nem kattan. A keretek ott vannak, ahol az eredeti keret volt, ezért a tárgyasztalon túllógó keretek jelölést kapnak, amíg rá nem teszed őket, ha kell, 90°-kal elforgatva.",
   "gridfinity.splitHintClips": "A cellahatárok mentén {count} keretre vágja a keretet, amelyek elférnek a nyomtató tárgyasztalán ({printer}), a vágott oldalakon is kapocsbevágásokkal, és eléjük helyezi az illesztések kapcsait.",

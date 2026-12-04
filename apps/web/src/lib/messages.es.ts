@@ -4466,6 +4466,7 @@ export const MESSAGES_ES: Partial<Record<MessageKey, string>> = {
   "status.gridfinityKeysNone": "Esta placa no tiene cavidades detrás ni a la derecha, porque esos lados tienen franja, así que no lleva conectores. Pon a 0 la franja de uno de ellos, o a 21 mm con Medias celdas en la franja, para que tenga cavidades.",
   "status.gridfinityKeysChanged": "El diseño cambió mientras se creaban los conectores. Inténtalo de nuevo.",
   "inspector.gridfinitySplit": "Dividir para la impresora",
+  "inspector.gridfinitySplitStaggered": "Juntas alternadas",
   "gridfinity.splitHint": "Corta la placa por los bordes de las celdas en {count} placas que caben en la cama de {printer}, cada una con Swallowtail, y coloca sus conectores delante.",
   "status.gridfinitySplit": "Dividida en {count} placas que caben en la cama de {printer}. Conectores delante: {keys}. Encaja cada uno desde abajo en una cavidad a través de una junta hasta que haga clic. Las placas quedan donde estaba la placa original, así que se marca cada una que se salga de la cama hasta que la pongas sobre ella, girándola un cuarto de vuelta si hace falta.",
   "gridfinity.splitHintClips": "Corta la placa por los bordes de las celdas en {count} placas que caben en la cama de {printer}, con muescas para clips también en los lados cortados, y coloca delante los clips de las juntas.",

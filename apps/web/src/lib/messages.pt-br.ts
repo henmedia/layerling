@@ -1297,6 +1297,7 @@ export const MESSAGES_PT_BR: Partial<Record<MessageKey, string>> = {
   "status.gridfinityKeysNone": "Esta base não tem cavidades atrás nem à direita, porque esses lados têm faixa, então não leva conectores. Defina a faixa de um deles como 0, ou como 21 mm com Meias células na faixa, para que ele tenha cavidades.",
   "status.gridfinityKeysChanged": "O projeto mudou enquanto os conectores eram criados. Tente de novo.",
   "inspector.gridfinitySplit": "Dividir para a impressora",
+  "inspector.gridfinitySplitStaggered": "Juntas desencontradas",
   "gridfinity.splitHint": "Corta a base nas bordas das células em {count} bases que cabem na mesa da {printer}, cada uma com Swallowtail, e coloca os conectores delas na frente.",
   "status.gridfinitySplit": "Dividida em {count} bases que cabem na mesa da {printer}. Conectores na frente: {keys}. Encaixe cada um por baixo numa cavidade sobre uma junta até ouvir o clique. As bases ficam onde estava a base original, então cada uma que passa da mesa é sinalizada até ser colocada sobre ela, girada 90° se preciso.",
   "gridfinity.splitHintClips": "Corta a base nas bordas das células em {count} bases que cabem na mesa da {printer}, com entalhes para clipes também nos lados cortados, e coloca na frente os clipes das junções.",

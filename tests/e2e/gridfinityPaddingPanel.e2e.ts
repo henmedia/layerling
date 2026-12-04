@@ -346,6 +346,42 @@ describe("a Gridfinity baseplate's split to fit the printer (#1388)", () => {
     expect(made).toBe(1);
   });
 
+  it("offers staggered seams where four plates would meet, counts the plates it takes, and hands the choice on", () => {
+    const made: boolean[] = [];
+    const panel = mount(large, undefined, coreOne, { onGridfinitySplit: (staggered: boolean) => { made.push(staggered); } });
+    const box = panel.querySelector<HTMLInputElement>('[data-testid="gridfinity-split-staggered"]')!;
+    expect(box.checked).toBe(false);
+    expect(box.closest("label")!.textContent).toBe("Staggered seams");
+    act(() => splitButton(panel)!.click());
+    // Staggered, the right column of 8 cells takes 2 + 4 + 2 rather than 4 + 4: one plate more.
+    act(() => box.click());
+    expect(panel.textContent).toContain("into 5 plates that fit the Prusa CORE One");
+    act(() => splitButton(panel)!.click());
+    expect(made).toEqual([false, true]);
+    act(() => root?.unmount());
+    // 8 x 4 units in two plates side by side: no four meet.
+    const side = mount({ ...plate, width: 336, depth: 168, gridfinityLargePlate: true }, undefined, coreOne, actions);
+    expect(side.textContent).toContain("into 2 plates");
+    expect(side.querySelector('[data-testid="gridfinity-split-staggered"]')).toBeNull();
+  });
+
+  it("splits straight once another plate can no longer be staggered, though the box was ticked, and greys the box out on a locked plate", () => {
+    const made: boolean[] = [];
+    const onGridfinitySplit = (staggered: boolean) => { made.push(staggered); };
+    const panel = mount(large, undefined, coreOne, { onGridfinitySplit });
+    act(() => panel.querySelector<HTMLInputElement>('[data-testid="gridfinity-split-staggered"]')!.click());
+    // The same panel shows a plate with Swallowtail and Corner pockets only, which has no staggered split.
+    const asset = toolbarShapeAssets.find((entry) => entry.kind === "gridfinity")!;
+    const corners = { ...makeShapeFromAsset(asset, { x: 0, z: 0 }), ...large, gridfinitySwallowtail: true, gridfinitySwallowtailCorners: true, height: 7.4 } as WorkplaneShape;
+    act(() => root!.render(createElement(ShapeInspector, { shape: corners, snap: DEFAULT_SNAP_GRID, snapOpen: false, workspace: coreOne, onUpdate: () => {}, onSnapChange: () => {}, onSnapOpenChange: () => {}, onGridfinitySplit })));
+    expect(panel.querySelector('[data-testid="gridfinity-split-staggered"]')).toBeNull();
+    expect(panel.textContent).toContain("into 4 plates");
+    act(() => splitButton(panel)!.click());
+    expect(made).toEqual([false]);
+    act(() => root?.unmount());
+    expect(mount({ ...large, locked: true }, undefined, coreOne, actions).querySelector<HTMLInputElement>('[data-testid="gridfinity-split-staggered"]')!.disabled).toBe(true);
+  });
+
   it("says a plate with clip notches is joined by clips, with notches on the cut sides too", () => {
     const panel = mount({ ...large, gridfinityClipNotches: true }, undefined, coreOne, actions);
     expect(panel.textContent).toContain("into 4 plates that fit the Prusa CORE One, with clip notches on the cut sides too, and lays out the clips for the seams");

@@ -4370,6 +4370,7 @@ export const MESSAGES_NB: Partial<Record<MessageKey, string>> = {
   "status.gridfinityKeysNone": "Denne platen har ingen lommer bak eller til høyre, siden disse sidene har utfylling, så den har ingen kiler. Sett utfyllingen på én av dem til 0, eller til 21 mm med «Halvceller i utfyllingen», for å gi den lommer.",
   "status.gridfinityKeysChanged": "Designet ble endret mens kilene ble laget. Prøv igjen.",
   "inspector.gridfinitySplit": "Del for å passe til skriveren",
+  "inspector.gridfinitySplitStaggered": "Forskjøvne skjøter",
   "gridfinity.splitHint": "Deler platen langs cellelinjene i {count} plater som passer til {printer}, hver med Swallowtail, og legger ut kilene foran dem.",
   "status.gridfinitySplit": "Delt inn i {count} plater som passer til {printer}. Kiler foran dem: {keys}. Trykk hver kile inn i en lomme over en skjøt nedenfra til den klikker på plass. Platene ligger der cellene var, så plater som stikker utenfor utskriftsplaten markeres til du flytter dem – eller dreier dem en kvart omdreining – inn på den.",
   "gridfinity.splitHintClips": "Deler platen langs cellelinjene i {count} plater som passer til {printer}, også med klipsutsparinger på kuttsidene, og legger ut klipsene for skjøtene foran dem.",

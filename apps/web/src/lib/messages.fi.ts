@@ -4370,6 +4370,7 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "status.gridfinityKeysNone": "Tämän levyn taka- tai oikealla sivulla ei ole koloja, koska niissä on reunatäyte, joten avaimia ei luoda. Aseta jommankumman reunatäytteeksi 0 tai 21 mm ja ota käyttöön ”Puoliruudut reunatäytteessä” saadaksesi kolot.",
   "status.gridfinityKeysChanged": "Suunnitelma muuttui avaimia luotaessa. Yritä uudelleen.",
   "inspector.gridfinitySplit": "Jaa tulostimeen sopivaksi",
+  "inspector.gridfinitySplitStaggered": "Limitetyt saumat",
   "gridfinity.splitHint": "Leikkaa levyn ruutuviivoja pitkin tulostimelle {printer} sopiviksi levyiksi ({count} kpl), joissa jokaisessa on lohenpyrstöliitos, ja asettelee niiden avaimet eteen.",
   "status.gridfinitySplit": "Jaettu tulostimelle {printer} sopiviksi levyiksi ({count} kpl). Avaimet edessä: {keys}. Paina kukin alhaaltapäin sauman yli olevaan koloon, kunnes se napsahtaa. Levyt jäävät ruutujensa kohdalle, joten tulostusalustan ulkopuolelle jäävät merkitään, kunnes siirrät tai käännät ne neljänneksen alustalle.",
   "gridfinity.splitHintClips": "Leikkaa levyn ruutuviivoja pitkin tulostimelle {printer} sopiviksi levyiksi ({count} kpl), joissa on kiinnikelovet myös leikkausreunoilla, ja asettelee saumojen kiinnikkeet niiden eteen.",
