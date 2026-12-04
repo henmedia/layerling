@@ -356,18 +356,20 @@ function pinchedApart(ring: Point[]): Point[][] {
   });
   const rings: Point[][] = [];
   const path: Point[] = [];
-  const seen = new Map<string, number>();
+  // Corners passed by x, then y: no text per corner (Antigravity, 04.12.2026). A map takes 0 and -0 as one, as the text did.
+  const seen = new Map<number, Map<number, number>>();
   for (const point of points) {
-    const key = `${point.x},${point.y}`;
-    const at = seen.get(key);
+    const row = seen.get(point.x);
+    const at = row?.get(point.y);
     if (at === undefined) {
-      seen.set(key, path.length);
+      if (row) row.set(point.y, path.length);
+      else seen.set(point.x, new Map([[point.y, path.length]]));
       path.push(point);
       continue;
     }
     // Back at a corner passed before: the loop since then is a ring of its own.
     const loop = path.splice(at + 1);
-    loop.forEach((corner) => seen.delete(`${corner.x},${corner.y}`));
+    loop.forEach((corner) => seen.get(corner.x)?.delete(corner.y));
     if (loop.length >= 2) rings.push([path[at], ...loop]);
   }
   if (path.length >= 3) rings.push(path);

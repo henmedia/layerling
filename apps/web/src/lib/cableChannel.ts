@@ -254,19 +254,43 @@ function wallAcross(grid: CableGrid, point: Vec3, tangent: Vec3, radius: number)
 /** How much a cube near the hull costs more: 1 + PULL / (clearance)^1.5, clearance in mm beyond the channel's radius. */
 const PULL = 40;
 
+/**
+ * The tables one search of the channel's walks shares between its leads (Antigravity, 04.12.2026): each lead took about
+ * 30 MB of fresh tables for a grid of 1.7 million cubes and worked out the price of every cube, most of which the walk
+ * never reaches. The price is the same for every lead (same diameter and wall), so it is worked out once per cube, when
+ * the walk first comes to it; the other tables are emptied for each lead.
+ */
+type WalkTables = { radius: number; need: number; cost: Float32Array; g: Float64Array; came: Int32Array; done: Uint8Array };
+const walkTablesOf = new WeakMap<object, WalkTables>();
+
+function walkTables(owner: object, total: number, radius: number, need: number): WalkTables {
+  let tables = walkTablesOf.get(owner);
+  if (!tables || tables.cost.length !== total || tables.radius !== radius || tables.need !== need) {
+    tables = { radius, need, cost: new Float32Array(total).fill(Number.NaN), g: new Float64Array(total), came: new Int32Array(total), done: new Uint8Array(total) };
+    walkTablesOf.set(owner, tables);
+  }
+  return tables;
+}
+
 /** The cheapest walk from cube `from` to cube `to` (A*), as cube indices, or null when there is none. */
-function cheapestWalk(grid: CableGrid, from: number, to: number, radius: number, need: number): number[] | null {
+function cheapestWalk(grid: CableGrid, from: number, to: number, radius: number, need: number, owner: object = {}): number[] | null {
   const [nx, ny, nz] = grid.n;
   const total = nx * ny * nz;
-  const cost = new Float32Array(total);
-  for (let index = 0; index < total; index += 1) {
-    const d = grid.distance[index];
-    cost[index] = grid.inside[index] && d >= need ? 1 + PULL / Math.pow(Math.max(d - radius, 0.5), 1.5) : Infinity;
-  }
-  if (!Number.isFinite(cost[from]) || !Number.isFinite(cost[to])) return null;
-  const g = new Float64Array(total).fill(Infinity);
-  const came = new Int32Array(total).fill(-1);
-  const done = new Uint8Array(total);
+  const { cost, g, came, done } = walkTables(owner, total, radius, need);
+  // A cube's price, kept as the 32-bit table holds it.
+  const costOf = (index: number) => {
+    let price = cost[index];
+    if (price !== price) {
+      const d = grid.distance[index];
+      cost[index] = grid.inside[index] && d >= need ? 1 + PULL / Math.pow(Math.max(d - radius, 0.5), 1.5) : Infinity;
+      price = cost[index];
+    }
+    return price;
+  };
+  if (!Number.isFinite(costOf(from)) || !Number.isFinite(costOf(to))) return null;
+  g.fill(Infinity);
+  came.fill(-1);
+  done.fill(0);
   const ti = Math.floor(to / (ny * nz)), tj = Math.floor(to / nz) % ny, tk = to % nz;
   const heuristic = (index: number) => {
     const i = Math.floor(index / (ny * nz)), j = Math.floor(index / nz) % ny, k = index % nz;
@@ -316,8 +340,8 @@ function cheapestWalk(grid: CableGrid, from: number, to: number, radius: number,
     if (i === 0 || j === 0 || k === 0 || i === nx - 1 || j === ny - 1 || k === nz - 1) continue;
     for (const [offset, length] of steps) {
       const next = current + offset;
-      if (done[next] || !Number.isFinite(cost[next])) continue;
-      const tentative = g[current] + length * (cost[current] + cost[next]) / 2;
+      if (done[next] || !Number.isFinite(costOf(next))) continue;
+      const tentative = g[current] + length * (costOf(current) + costOf(next)) / 2;
       if (tentative < g[next]) {
         g[next] = tentative;
         came[next] = current;
@@ -385,7 +409,7 @@ function solveWithLead(grid: CableGrid, entry: CableEnd, exit: CableEnd, options
   const from = cubeAt(grid, s0), to = cubeAt(grid, t0);
   if (from < 0 || to < 0 || sampleDistance(grid, s0) < need || sampleDistance(grid, t0) < need) return { ok: false, error: "endTooThin" };
   // The walk depends only on the lead; the ways of straightening it are tried on the same walk.
-  if (!walks.has(lead)) walks.set(lead, cheapestWalk(grid, from, to, radius, need));
+  if (!walks.has(lead)) walks.set(lead, cheapestWalk(grid, from, to, radius, need, walks));
   const walk = walks.get(lead)!;
   if (!walk) return { ok: false, error: "noWay" };
   const room = (a: Vec3, b: Vec3, margin: number) => {

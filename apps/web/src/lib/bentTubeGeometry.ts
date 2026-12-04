@@ -673,19 +673,31 @@ export function bentTubeSelfIntersects(shape: BentTubeShapeFields) {
   // round it. Every section is checked: only the first 800 were before, which let a long tube
   // cross its own start unreported.
   const size = radius * 2;
-  const cubes = new Map<string, number[]>();
+  // A cube is a number within the stations' box and one cube round it, not a text: 27 texts per section before
+  // (Antigravity, 04.12.2026; the same answer).
+  const low = [Infinity, Infinity, Infinity], high = [-Infinity, -Infinity, -Infinity];
+  for (const station of stations) {
+    for (let axis = 0; axis < 3; axis += 1) {
+      const at = Math.floor(station.point[axis] / size);
+      if (at < low[axis]) low[axis] = at;
+      if (at > high[axis]) high[axis] = at;
+    }
+  }
+  const spanY = high[1] - low[1] + 3, spanZ = high[2] - low[2] + 3;
+  const cubeKey = (x: number, y: number, z: number) => ((x - low[0] + 1) * spanY + (y - low[1] + 1)) * spanZ + (z - low[2] + 1);
+  const cubes = new Map<number, number[]>();
   for (let index = 0; index < stations.length; index += 1) {
     const [x, y, z] = stations[index].point.map((value) => Math.floor(value / size));
     for (let dx = -1; dx <= 1; dx += 1) {
       for (let dy = -1; dy <= 1; dy += 1) {
         for (let dz = -1; dz <= 1; dz += 1) {
-          for (const other of cubes.get(`${x + dx},${y + dy},${z + dz}`) ?? []) {
+          for (const other of cubes.get(cubeKey(x + dx, y + dy, z + dz)) ?? []) {
             if (sectionsOverlap(stations[other], stations[index], radius)) return true;
           }
         }
       }
     }
-    const key = `${x},${y},${z}`;
+    const key = cubeKey(x, y, z);
     const cube = cubes.get(key);
     if (cube) cube.push(index);
     else cubes.set(key, [index]);

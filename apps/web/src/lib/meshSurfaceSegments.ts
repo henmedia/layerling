@@ -460,7 +460,11 @@ export function segmentMesh(mesh: WeldedMesh, options: SegmentationOptions = {})
     return s;
   };
   const attempted = new Set<number>();
-  const remaining = [...Array(T).keys()].filter(isFree).sort((a, b) => interiorScore(b) - interiorScore(a));
+  // Each triangle's score once, not twice per comparison of the sort (Antigravity, 04.12.2026; the same order).
+  const scores = new Float64Array(T);
+  const free = [...Array(T).keys()].filter(isFree);
+  for (const t of free) scores[t] = interiorScore(t);
+  const remaining = free.sort((a, b) => scores[b] - scores[a]);
   function interiorScore(t: number) {
     let score = 0;
     for (let k = 0; k < 3; k += 1) if (crease(t, k) < SMOOTH_ANGLE) score += 1;

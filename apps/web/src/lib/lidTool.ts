@@ -3005,7 +3005,10 @@ function windingMesh(runtime: ManifoldToplevel, centre: Point, sides: number, pi
   }
   const at = (sheet: 0 | 1, side: number, row: number) => (sheet * count + row) * sides + side;
   const triangles: number[] = [];
-  const outerEdges = new Set<string>();
+  // An edge is the number from * corners + to, in the order the edges come (Antigravity, 04.12.2026: a fine thread
+  // made some 740,000 texts here, each split again).
+  const cornerCount = 2 * count * sides;
+  const outerEdges = new Set<number>();
   const quad = (a: number, b: number, c: number, d: number) => triangles.push(a, b, c, a, c, d);
   for (let row = 0; row + 1 < count; row += 1) {
     for (let side = 0; side < sides; side += 1) {
@@ -3015,7 +3018,7 @@ function windingMesh(runtime: ManifoldToplevel, centre: Point, sides: number, pi
       const corners4 = [[side, row], last ? [0, row + perPitch] : [side + 1, row], last ? [0, row + 1 + perPitch] : [side + 1, row + 1], [side, row + 1]];
       const [a, b, c, d] = corners4.map(([s, r]) => at(0, s, r));
       quad(a, b, c, d);
-      [[a, b], [b, c], [c, a], [a, c], [c, d], [d, a]].forEach(([from, to]) => outerEdges.add(`${from},${to}`));
+      [[a, b], [b, c], [c, a], [a, c], [c, d], [d, a]].forEach(([from, to]) => outerEdges.add(from * cornerCount + to));
       const [ia, ib, ic, id] = corners4.map(([s, r]) => at(1, s, r));
       quad(ia, id, ic, ib);
     }
@@ -3023,8 +3026,8 @@ function windingMesh(runtime: ManifoldToplevel, centre: Point, sides: number, pi
   // The edges of the outer sheet that no other triangle of it shares are its two winding ends: a wall joins each to the
   // inner sheet's.
   for (const edge of outerEdges) {
-    const [from, to] = edge.split(",").map(Number);
-    if (outerEdges.has(`${to},${from}`)) continue;
+    const from = Math.floor(edge / cornerCount), to = edge - from * cornerCount;
+    if (outerEdges.has(to * cornerCount + from)) continue;
     quad(from, from + count * sides, to + count * sides, to);
   }
   const mesh = new runtime.Mesh({ numProp: 3, vertProperties: new Float32Array(positions), triVerts: new Uint32Array(triangles) });
@@ -3599,7 +3602,7 @@ export function rimSlope(up: ManifoldSolid): { a: number; b: number; degrees: nu
   };
   const least = Math.cos((RIM_SLOPE_LEAST * Math.PI) / 180);
   const most = Math.cos((RIM_SLOPE_MOST * Math.PI) / 180);
-  const faces = new Map<string, { area: number; normal: [number, number, number] }>();
+  const faces = new Map<number, { area: number; normal: [number, number, number] }>();
   for (let index = 0; index + 2 < mesh.triVerts.length; index += 3) {
     const [p, q, r] = [at(mesh.triVerts[index]), at(mesh.triVerts[index + 1]), at(mesh.triVerts[index + 2])];
     const u = [q[0] - p[0], q[1] - p[1], q[2] - p[2]];
@@ -3610,7 +3613,8 @@ export function rimSlope(up: ManifoldSolid): { a: number; b: number; degrees: nu
     const normal = cross.map((value) => value / twice) as [number, number, number];
     if (normal[2] >= least || normal[2] <= most) continue;
     // Triangles of one flat face share their direction, to within rounding.
-    const key = normal.map((value) => Math.round(value * 1000)).join(",");
+    // The rounded direction as one number (each part -1000 ... 1000), not a text per triangle (Antigravity, 04.12.2026).
+    const key = ((Math.round(normal[0] * 1000) + 1000) * 2001 + (Math.round(normal[1] * 1000) + 1000)) * 2001 + (Math.round(normal[2] * 1000) + 1000);
     const face = faces.get(key) ?? { area: 0, normal: [0, 0, 0] };
     face.area += twice / 2;
     face.normal = [face.normal[0] + cross[0], face.normal[1] + cross[1], face.normal[2] + cross[2]];
