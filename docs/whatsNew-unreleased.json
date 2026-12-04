@@ -1,5 +1,9 @@
 [
   {
+    "topic": {
+      "de": "Speichern",
+      "en": "Saving"
+    },
     "title": {
       "de": "Ein Entwurf ohne Inhalt geht nicht mehr leer auf",
       "en": "A design without content no longer opens empty"
@@ -30,6 +34,10 @@
     }
   },
   {
+    "topic": {
+      "de": "Bedienung",
+      "en": "Controls"
+    },
     "title": {
       "de": "Schloss und Auge: größer und gut zu erkennen",
       "en": "Lock and eye: larger and easy to see"
