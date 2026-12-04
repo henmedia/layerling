@@ -5793,7 +5793,6 @@ export const MESSAGES_TH: Partial<Record<MessageKey, string>> = {
   "workspace.spaceMouseInvertZoom": "ซูม",
   "workspace.spaceMouseInvertTilt": "เอียง",
   "workspace.spaceMouseInvertTwist": "บิด",
-  "workspace.spaceMouseInvertPad": "ตอนนี้เบราว์เซอร์แสดงเมาส์เป็นจอยเกม สิ่งที่คุณติ๊กตรงนี้จึงใช้กับกรณีนี้เท่านั้น หลังจากคลิก เชื่อมต่อเมาส์ 3 มิติ ทิศที่ติ๊กไว้สำหรับมันจะกลับมาใช้อีกครั้ง",
   "workspace.spaceMouseSpeedHint": "ความเร็วที่เมาส์ 3 มิติหมุน เลื่อน และซูมมุมมอง ความเร็วซูมและความเร็วเลื่อนใช้กับเมาส์ปกติเท่านั้น",
   "workspace.spaceMouseSpeed": "ความเร็วเมาส์ 3 มิติ",
   "workspace.slow": "ช้า",

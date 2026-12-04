@@ -145,6 +145,7 @@ export const ERROR_RULES: ErrorRule[] = [
   { pattern: /STEP export failed/i, key: "error.stepExport" },
   { pattern: /STL export exceeds/i, key: "error.stlExportLimit" },
   { pattern: /3MF export needs at least one body/i, key: "error.threemfExportEmpty" },
+  { pattern: /could not be built as one body/i, key: "error.notOneBody" },
   { pattern: /Unsupported project asset type/i, key: "error.projectAssetType" },
   // my shapes and storage
   { pattern: /This browser keeps no local database/i, key: "error.noLocalDatabase" },

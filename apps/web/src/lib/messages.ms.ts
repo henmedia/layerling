@@ -5536,7 +5536,6 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "workspace.spaceMouseInvertZoom": "Zum",
   "workspace.spaceMouseInvertTilt": "Condong",
   "workspace.spaceMouseInvertTwist": "Pusing",
-  "workspace.spaceMouseInvertPad": "Pada masa ini, pelayar mengesan tetikus sebagai pengawal permainan. Pilihan yang ditandakan di sini hanya digunakan untuk mod itu; selepas anda klik Sambungkan tetikus 3D, arah yang ditandakan untuk tetikus tersebut akan digunakan semula.",
   "workspace.spaceMouseSpeedHint": "Kelajuan tetikus 3D memutar, mengalih dan mengezum paparan. Kelajuan zum dan Kelajuan pan hanya untuk tetikus biasa.",
   "workspace.spaceMouseSpeed": "Kelajuan tetikus 3D",
   "workspace.slow": "Perlahan",

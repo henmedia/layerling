@@ -253,6 +253,8 @@ A(z) {{ui:workspace.zoomSpeed}} egy csúszka lassútól gyorsig: milyen gyorsan 
 
 {{ui:workspace.viewBarOpensOnHover}}: a becsukott nézetsáv kinyílik, amíg az egér a nyila fölött van, és nem sokkal azután, hogy az egér elhagyta, újra becsukódik, hacsak valamelyik eszköze nincs használatban. Ha így nyitva van, egy kattintás a nyílra nyitva tartja. Csak egérrel működik; érintőképernyőn egy koppintás nyitja ki a sávot, mint eddig.
 
+{{ui:workspace.showHoverHints}}: a kis feliratok, amelyek akkor jelennek meg, ha az egér egy gombon, egy fogantyún vagy egy nyilon megpihen. Kikapcsolva sehol sem jelennek meg; a kérdőjelek és a parancskeresés ([[Ctrl]]+[[K]]) továbbra is elmagyarázzák az eszközöket.
+
 {{ui:workspace.showStepNotices}}: egy lépés, például egyesítés után a nézetkocka mellett rövid üzenet mondja el, mi történt, és felajánlja a(z) {{ui:shortcuts.undo}} lehetőséget. Kikapcsolva ezek az üzenetek elmaradnak; azok, amelyek valamit kérnek tőled vagy hibát jeleznek, továbbra is megjelennek, és a menüszalagon a(z) {{ui:editor.tool.undo}} gomb rámutatáskor továbbra is megnevezi a lépést.
 
 {{ui:workspace.viewCubeKeepsTurn}}: a nézetkocka Felül vagy Alul lapjára kattintás, vagy az 5 és 6 billentyű, egyenesen lefelé vagy felfelé néz, és a nézetet úgy elforgatva hagyja, ahogy áll, a legközelebbi negyedfordulatra kerekítve. Ha jobbról nézted a tálcát, a jobb oldal marad alul. Kikapcsolva, ahogy kezdetben, az eleje mindig alul van.

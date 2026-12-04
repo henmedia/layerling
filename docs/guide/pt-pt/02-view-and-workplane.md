@@ -274,6 +274,8 @@ A vista de esboço tem as suas próprias cores: {{ui:workspace.sketchBackground}
 
 {{ui:workspace.viewBarOpensOnHover}} abre uma barra de vistas recolhida enquanto o ponteiro está sobre a respetiva seta. A barra volta a recolher pouco depois de o ponteiro sair, exceto se uma das suas ferramentas estiver em utilização. Clicar na seta enquanto a barra está aberta desta forma mantém-na aberta. Este comportamento aplica-se apenas ao rato; num ecrã tátil, um toque abre a barra da forma habitual.
 
+{{ui:workspace.showHoverHints}} mostra as pequenas etiquetas que surgem quando o rato fica parado sobre um botão, uma pega ou uma seta. Desligadas, não aparecem em lado nenhum; os pontos de interrogação e a pesquisa de comandos ([[Ctrl]]+[[K]]) continuam a explicar as ferramentas.
+
 {{ui:workspace.showStepNotices}} apresenta, após um passo como uma união, uma mensagem breve junto ao cubo de vistas que indica a ação realizada e disponibiliza {{ui:shortcuts.undo}}. Se desativares esta opção, estas mensagens deixam de aparecer; as que pedem uma ação ou indicam um problema continuam a ser apresentadas. {{ui:editor.tool.undo}}, na faixa de ferramentas, continua a indicar o nome do passo ao passares o ponteiro sobre o botão.
 
 {{ui:workspace.viewCubeKeepsTurn}}: um clique em Cima ou Baixo do cubo de vista, ou as teclas 5 e 6, olha a direito para baixo ou para cima e mantém a vista rodada como está, arredondada ao quarto de volta mais próximo. Se olhavas para a base pela direita, o lado direito fica em baixo. Desligado, como ao início, a frente fica sempre em baixo.
