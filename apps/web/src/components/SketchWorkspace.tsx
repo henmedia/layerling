@@ -912,7 +912,12 @@ export function SketchWorkspace({
   // Where the last left press on the empty plate began a selection frame; any other press clears it, so only a
   // double click there centres the view, as in the 3D view.
   const emptyPressRef = useRef<{ x: number; y: number } | null>(null);
-  const [hover, setHover] = useState<{ x: number; z: number } | null>(null);
+  const [hover, setHoverPoint] = useState<{ x: number; z: number } | null>(null);
+  // The pointer moves within one grid step far more often than past one: the same point keeps the state, and the
+  // sketch is not drawn again for it (Antigravity, 04.12.2026).
+  const setHover = useCallback((next: { x: number; z: number } | null) => {
+    setHoverPoint((current) => (current && next && current.x === next.x && current.z === next.z ? current : next));
+  }, []);
   // The point the pointer rests on: a small label beside it says where it lies (Discussion #1801).
   const [hoveredPointId, setHoveredPointId] = useState<string | null>(null);
   // Where a shape dragged in from the Shapes menu would land on a snap point (#1236).
@@ -1183,6 +1188,8 @@ export function SketchWorkspace({
   }, [keyNudge, pointerAction, profile.images]);
   const pointById = useMemo(() => new Map(displayProfile.points.map((point) => [point.id, point])), [displayProfile.points]);
   const paths = useMemo(() => orderedPaths(displayProfile), [displayProfile]);
+  // Which outlines are bodies and which their holes changes with the lines only, not with the pointer.
+  const fillRegions = useMemo(() => closedPathRegions(paths), [paths]);
   const closedEdges = useMemo(() => pathEdges(paths.filter((path) => path.closed)), [paths]);
   const allEdges = useMemo(() => pathEdges(paths), [paths]);
   const profileCentroid = useMemo(() => {
@@ -3103,7 +3110,7 @@ export function SketchWorkspace({
           ) : null}
           <g className={`sketch-profile-fills ${profile.stroke ? "stroked" : ""}`} pointerEvents="none">
             {/* One body at a time, with its holes: pushed over each other, two shapes show as one body, not as a hole (#239). */}
-            {closedPathRegions(paths).map((region) => (
+            {fillRegions.map((region) => (
               <path key={region.outer.id} d={[region.outer, ...region.holes].map(pathData).join(" ")} />
             ))}
           </g>

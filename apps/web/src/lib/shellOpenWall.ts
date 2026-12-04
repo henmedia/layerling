@@ -110,8 +110,12 @@ export function openWallSeeds(mesh: MeshData, settings: ShellOpenWall, openSides
   const rims = openSides.map((side) => openSidePlane(side, box));
   const random = seededRandom(0x9e3779b1 ^ Math.imul(settings.seed, 2654435761));
   const throws = Math.min(200_000, Math.ceil((total / (spacing * spacing)) * 24));
-  const grid = new Map<string, OpenWallSeed[]>();
-  const keyOf = (p: Vec3) => `${Math.floor(p[0] / spacing)},${Math.floor(p[1] / spacing)},${Math.floor(p[2] / spacing)}`;
+  // The cells of the spacing grid numbered within the body's box (with room to spare for the neighbours looked at), not
+  // named by a text: up to 27 texts per throw and 200,000 throws (Antigravity, 04.12.2026; the same seeds).
+  const lowX = Math.floor(box.min[0] / spacing) - 3, lowY = Math.floor(box.min[1] / spacing) - 3, lowZ = Math.floor(box.min[2] / spacing) - 3;
+  const spanY = Math.floor(box.max[1] / spacing) - lowY + 4, spanZ = Math.floor(box.max[2] / spacing) - lowZ + 4;
+  const cellKey = (cx: number, cy: number, cz: number) => ((cx - lowX) * spanY + (cy - lowY)) * spanZ + (cz - lowZ);
+  const grid = new Map<number, OpenWallSeed[]>();
   const seeds: OpenWallSeed[] = [];
   for (let attempt = 0; attempt < throws && seeds.length <= SHELL_OPEN_WALL_MAX_CELLS; attempt += 1) {
     // The triangle by its share of the area, then a point spread evenly over it.
@@ -137,7 +141,7 @@ export function openWallSeeds(mesh: MeshData, settings: ShellOpenWall, openSides
     for (let dx = -1; dx <= 1 && !crowded; dx += 1) {
       for (let dy = -1; dy <= 1 && !crowded; dy += 1) {
         for (let dz = -1; dz <= 1 && !crowded; dz += 1) {
-          for (const other of grid.get(`${cx + dx},${cy + dy},${cz + dz}`) ?? []) {
+          for (const other of grid.get(cellKey(cx + dx, cy + dy, cz + dz)) ?? []) {
             if (length(sub(other.point, point)) < spacing) { crowded = true; break; }
           }
         }
@@ -146,7 +150,7 @@ export function openWallSeeds(mesh: MeshData, settings: ShellOpenWall, openSides
     if (crowded) continue;
     const seed = { point, normal: normals[low] };
     seeds.push(seed);
-    const key = keyOf(point);
+    const key = cellKey(cx, cy, cz);
     const bucket = grid.get(key);
     if (bucket) bucket.push(seed);
     else grid.set(key, [seed]);
@@ -219,8 +223,29 @@ export function openWallCells(seeds: readonly OpenWallSeed[], settings: ShellOpe
   const bounds: Box = { min: sub(outer.min, [reach, reach, reach]), max: [outer.max[0] + reach, outer.max[1] + reach, outer.max[2] + reach] };
   const rims = openSides.map((side) => openSidePlane(side, outer));
   const cells: Vec3[][] = [];
-  for (const seed of seeds) {
-    const nearest = seeds
+  // Only seeds nearer than four cells count: a grid of that size hands each seed those of its 27 squares, in the order of
+  // the seeds, instead of every seed being measured against every other (Antigravity, 04.12.2026; the same cells).
+  const near = settings.cell * 4;
+  const placeOf = (point: Vec3) => [Math.floor(point[0] / near), Math.floor(point[1] / near), Math.floor(point[2] / near)];
+  const squares = new Map<string, number[]>();
+  const places = seeds.map((seed, index) => {
+    const place = placeOf(seed.point);
+    const key = place.join(",");
+    const square = squares.get(key);
+    if (square) square.push(index);
+    else squares.set(key, [index]);
+    return place;
+  });
+  for (const [index, seed] of seeds.entries()) {
+    const [px, py, pz] = places[index];
+    const around: number[] = [];
+    for (let dx = -1; dx <= 1; dx += 1) for (let dy = -1; dy <= 1; dy += 1) for (let dz = -1; dz <= 1; dz += 1) {
+      const square = squares.get(`${px + dx},${py + dy},${pz + dz}`);
+      if (square) around.push(...square);
+    }
+    around.sort((left, right) => left - right);
+    const nearest = around
+      .map((other) => seeds[other])
       .filter((other) => other !== seed)
       .map((other) => ({ other, distance: length(sub(other.point, seed.point)) }))
       .filter((entry) => entry.distance > 1e-6 && entry.distance < settings.cell * 4)

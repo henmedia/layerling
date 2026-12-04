@@ -362,8 +362,27 @@ function stripCap(rim: number[], vertices: Vec3[]): MeshHoleCap | null {
   // Both sides from the first tip to the second: the one the rim runs, and the one it comes back on.
   const side = rim.slice(first, second + 1);
   const back = [...rim.slice(second), ...rim.slice(0, first + 1)].reverse();
-  const near = (corner: number, line: number[]) => line.some((from, i) => i + 1 < line.length && pointToSegment(vertices[corner], vertices[from], vertices[line[i + 1]]) <= SLIVER_WIDTH);
-  if (!side.every((corner) => near(corner, back)) || !back.every((corner) => near(corner, side))) return null;
+  // Whether a corner lies within a sliver's width of some piece of the other side. The pieces are looked at outward from
+  // where the last corner found one: along a sliver both sides run together, so that is where the next one lies, and the
+  // answer is the same as going through all of them from the start (Antigravity, 04.12.2026: a rim of 4,000 corners
+  // went through millions of pieces).
+  const nearAll = (corners: number[], line: number[]) => {
+    const pieces = line.length - 1;
+    let hint = 0;
+    for (const corner of corners) {
+      const point = vertices[corner];
+      let found = -1;
+      for (let step = 0; step < 2 * pieces && found < 0; step += 1) {
+        const piece = hint + (step % 2 === 0 ? step / 2 : -(step + 1) / 2);
+        if (piece < 0 || piece >= pieces) continue;
+        if (pointToSegment(point, vertices[line[piece]], vertices[line[piece + 1]]) <= SLIVER_WIDTH) found = piece;
+      }
+      if (found < 0) return false;
+      hint = found;
+    }
+    return true;
+  };
+  if (!nearAll(side, back) || !nearAll(back, side)) return null;
   const faces: [number, number, number][] = [];
   const normal: Vec3 = [0, 0, 0];
   let i = 0;
