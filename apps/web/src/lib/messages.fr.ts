@@ -347,6 +347,8 @@ export const MESSAGES_FR: Partial<Record<MessageKey, string>> = {
   "whatsNew.dismiss": "Je l'ai compris",
   "whatsNew.close": "Fermez cet indice",
   "whatsNew.footerLink": "Quoi de neuf ?",
+  "whatsNew.loading": "Chargement de la liste …",
+  "whatsNew.unavailable": "La liste n'a pas pu être chargée pour l'instant. Elle sera rechargée à la prochaine ouverture.",
   "announcement.footerLink": "Annonce",
   "dashboard.welcomeLink": "Nouveau sur layerling ?",
   "dashboard.facebookGroup": "Groupe Facebook",

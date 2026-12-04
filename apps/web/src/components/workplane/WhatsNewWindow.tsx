@@ -24,7 +24,7 @@ import { latestWhatsNew, whatsNewBefore } from "@/lib/whatsNew";
  */
 export function WhatsNewWindow({ onClose }: { onClose: () => void }) {
   useLanguage();
-  const all = useWhatsNewEntries();
+  const { all, status } = useWhatsNewEntries();
   const entries = useMemo(() => latestWhatsNew(LYL_CREATED_WITH_VERSION, all), [all]);
   const [showEarlier, setShowEarlier] = useState(false);
   const oldestShown = entries[entries.length - 1]?.version;
@@ -67,6 +67,8 @@ export function WhatsNewWindow({ onClose }: { onClose: () => void }) {
         <div className="workspace-modal-content">
           <div className="workspace-modal-body whats-new-window-body">
             <WhatsNewNote />
+            {status === "loading" ? <p aria-live="polite">{t("whatsNew.loading")}</p> : null}
+            {status === "failed" ? <p aria-live="polite">{t("whatsNew.unavailable")}</p> : null}
             <WhatsNewList entries={entries} />
             {showEarlier && earlier.length > 0 ? (
               <>

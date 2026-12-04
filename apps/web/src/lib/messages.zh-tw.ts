@@ -351,6 +351,8 @@ export const MESSAGES_ZH_TW: Partial<Record<MessageKey, string>> = {
   "whatsNew.dismiss": "知道了",
   "whatsNew.close": "關閉這個提示",
   "whatsNew.footerLink": "有哪些新功能？",
+  "whatsNew.loading": "正在載入清單 …",
+  "whatsNew.unavailable": "目前無法載入清單。下次開啟時會重新取得。",
   "announcement.footerLink": "公告",
   "dashboard.welcomeLink": "初次使用 layerling？",
   "dashboard.facebookGroup": "Facebook 社團",

@@ -349,6 +349,8 @@ export const MESSAGES_AR: Partial<Record<MessageKey, string>> = {
   "whatsNew.dismiss": "فهمت",
   "whatsNew.close": "إغلاق هذا التلميح",
   "whatsNew.footerLink": "ما الجديد؟",
+  "whatsNew.loading": "يتم تحميل القائمة …",
+  "whatsNew.unavailable": "تعذّر تحميل القائمة الآن. سيُعاد جلبها عند فتحها في المرة القادمة.",
   "announcement.footerLink": "إعلان",
   "dashboard.welcomeLink": "جديد في layerling؟",
   "dashboard.facebookGroup": "مجموعة فيسبوك",

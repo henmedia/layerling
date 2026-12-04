@@ -352,6 +352,8 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "whatsNew.dismiss": "Verstanden",
   "whatsNew.close": "Hinweis schließen",
   "whatsNew.footerLink": "Was ist neu?",
+  "whatsNew.loading": "Die Liste wird geladen …",
+  "whatsNew.unavailable": "Die Liste ließ sich gerade nicht laden. Beim nächsten Öffnen wird sie erneut geholt.",
   "announcement.footerLink": "Ankündigung",
   "dashboard.welcomeLink": "Neu bei layerling?",
   "dashboard.facebookGroup": "Facebook-Gruppe",

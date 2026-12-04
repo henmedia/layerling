@@ -343,6 +343,8 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "whatsNew.dismiss": "Selvä",
   "whatsNew.close": "Sulje tämä vihje",
   "whatsNew.footerLink": "Mitä uutta?",
+  "whatsNew.loading": "Luetteloa ladataan …",
+  "whatsNew.unavailable": "Luetteloa ei juuri nyt voitu ladata. Se haetaan uudelleen, kun se avataan seuraavan kerran.",
   "announcement.footerLink": "Ilmoitus",
   "dashboard.welcomeLink": "Uusi layerling-käyttäjä?",
   "dashboard.facebookGroup": "Facebook-ryhmä",

@@ -548,6 +548,8 @@ export const MESSAGES_CS: Record<MessageKey, string> = {
   "whatsNew.dismiss": "Rozumím",
   "whatsNew.close": "Zavřít tip",
   "whatsNew.footerLink": "Co je nového?",
+  "whatsNew.loading": "Seznam se načítá …",
+  "whatsNew.unavailable": "Seznam se teď nepodařilo načíst. Při dalším otevření se načte znovu.",
   "announcement.footerLink": "Oznámení",
   "dashboard.welcomeLink": "Nový v layerlingu?",
   "dashboard.facebookGroup": "Skupina na Facebooku",

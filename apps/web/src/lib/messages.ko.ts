@@ -343,6 +343,8 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "whatsNew.dismiss": "확인했습니다",
   "whatsNew.close": "이 안내 닫기",
   "whatsNew.footerLink": "새로운 기능",
+  "whatsNew.loading": "목록을 불러오는 중 …",
+  "whatsNew.unavailable": "지금은 목록을 불러올 수 없습니다. 다음에 열 때 다시 불러옵니다.",
   "announcement.footerLink": "공지 사항",
   "dashboard.welcomeLink": "layerling이 처음이신가요?",
   "dashboard.facebookGroup": "Facebook 그룹",

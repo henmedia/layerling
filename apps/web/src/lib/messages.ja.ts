@@ -353,6 +353,8 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "whatsNew.dismiss": "わかりました",
   "whatsNew.close": "このヒントを閉じる",
   "whatsNew.footerLink": "新機能は？",
+  "whatsNew.loading": "一覧を読み込んでいます …",
+  "whatsNew.unavailable": "現在、一覧を読み込めませんでした。次に開いたときに改めて読み込みます。",
   "announcement.footerLink": "お知らせ",
   "dashboard.welcomeLink": "layerling は初めて？",
   "dashboard.facebookGroup": "Facebook グループ",

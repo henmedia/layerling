@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { compareVersions, lastSeenVersion, latestWhatsNew, loadWhatsNew, whatsNewSince, type WhatsNewEntry } from "@/lib/whatsNew";
+import { compareVersions, lastSeenVersion, latestWhatsNew, loadedWhatsNewEntries, loadWhatsNew, whatsNewSince, type WhatsNewEntry } from "@/lib/whatsNew";
 
 const LAST_SEEN_KEY = "layerling.lastSeenVersion";
 const PROJECTS_KEY = "layerling.projects";
@@ -17,19 +17,30 @@ export type WhatsNewView = {
 
 const NO_ENTRIES: readonly WhatsNewEntry[] = [];
 
-/** Every entry once loadWhatsNew has fetched them, none until then (a moment, the first time). */
-export function useWhatsNewEntries() {
-  const [all, setAll] = useState(NO_ENTRIES);
+export type WhatsNewEntries = { all: readonly WhatsNewEntry[]; status: "loading" | "ready" | "failed" };
+
+/**
+ * Every entry once loadWhatsNew has fetched them, at once when that happened before; none while they come (a moment, the
+ * first time) or when they could not be fetched, which `status` tells apart.
+ */
+export function useWhatsNewEntries(): WhatsNewEntries {
+  const [state, setState] = useState<WhatsNewEntries>(() => {
+    const loaded = loadedWhatsNewEntries();
+    return loaded ? { all: loaded, status: "ready" } : { all: NO_ENTRIES, status: "loading" };
+  });
+  const ready = state.status === "ready";
   useEffect(() => {
+    if (ready) return;
     let live = true;
-    void loadWhatsNew().then((loaded) => {
-      if (live) setAll(loaded);
+    void loadWhatsNew().then(() => {
+      const loaded = loadedWhatsNewEntries();
+      if (live) setState(loaded ? { all: loaded, status: "ready" } : { all: NO_ENTRIES, status: "failed" });
     });
     return () => {
       live = false;
     };
-  }, []);
-  return all;
+  }, [ready]);
+  return state;
 }
 
 function readLastSeen() {
@@ -78,7 +89,7 @@ export function useWhatsNew(current: string) {
       if (!live) return;
       const entries = whatsNewSince(seen, current, all);
       // No entries also when the list could not be fetched: then nothing is remembered, so it comes next time.
-      if (entries.length > 0) setView((previous) => previous ?? { entries, from: seen });
+      if (entries.length > 0) setView({ entries, from: seen });
       else if (all.length > 0) rememberVersion(current);
     });
     return () => {

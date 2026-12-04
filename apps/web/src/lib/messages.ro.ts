@@ -343,6 +343,8 @@ export const MESSAGES_RO: Partial<Record<MessageKey, string>> = {
   "whatsNew.dismiss": "Am înțeles",
   "whatsNew.close": "Închide acest indiciu",
   "whatsNew.footerLink": "Ce este nou?",
+  "whatsNew.loading": "Se încarcă lista …",
+  "whatsNew.unavailable": "Lista nu a putut fi încărcată acum. Va fi preluată din nou la următoarea deschidere.",
   "announcement.footerLink": "Anunț",
   "dashboard.welcomeLink": "Nou la layerling?",
   "dashboard.facebookGroup": "Grup Facebook",
