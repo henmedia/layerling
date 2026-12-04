@@ -128,8 +128,8 @@
       "en": "Offset for several bodies at once"
     },
     "body": {
-      "de": "Markiere mehrere Körper, und „Versetzen“ vergrößert oder verkleinert jeden für sich, um dieselbe Strecke und mit denselben Einstellungen. Jedes Ergebnis bleibt ein eigener Körper. Das ist praktisch bei vielen kleinen Bohrlöchern, die alle gleich viel Spiel bekommen sollen.\n\nLässt sich einer der Körper nicht versetzen, bleibt alles unverändert, und das Fenster nennt ihn.\n\nDank an Elkniwt für die Idee.",
-      "en": "Select several bodies and Offset grows or shrinks each of them on its own, by the same distance and with the same settings. Every result stays a body of its own. That is handy for many small drill holes that should all get the same room.\n\nIf one of the bodies cannot be offset, nothing is changed and the window names it.\n\nThanks to Elkniwt for the idea."
+      "de": "Markiere mehrere Körper, und „Versetzen“ vergrößert oder verkleinert jeden für sich, um dieselbe Strecke und mit denselben Einstellungen. Jedes Ergebnis bleibt ein eigener Körper. Das ist praktisch bei vielen kleinen Bohrlöchern, die alle gleich viel Spiel bekommen sollen.\n\nLässt sich einer der Körper nicht versetzen, bleibt alles unverändert, und das Fenster nennt ihn.",
+      "en": "Select several bodies and Offset grows or shrinks each of them on its own, by the same distance and with the same settings. Every result stays a body of its own. That is handy for many small drill holes that should all get the same room.\n\nIf one of the bodies cannot be offset, nothing is changed and the window names it."
     },
     "guide": {
       "section": "offset"
@@ -145,8 +145,8 @@
       "en": "Full circle: a closed ring"
     },
     "body": {
-      "de": "Beim Wickeln um einen Zylinder gibt es den neuen Schalter „Ganz herum (360°)“. Dann nimmt layerling den Durchmesser aus der Länge der Form, und die beiden Enden werden zu einem geschlossenen Ring, ohne Spalt an der Stoßstelle.\n\nDank an willi1955 für die Idee.",
-      "en": "Wrapping around a cylinder has a new switch, \"Full circle (360°)\". layerling then takes the diameter from the shape's length, and both ends join into one closed ring, with no slit where they meet.\n\nThanks to willi1955 for the idea."
+      "de": "Beim Wickeln um einen Zylinder gibt es den neuen Schalter „Ganz herum (360°)“. Dann nimmt layerling den Durchmesser aus der Länge der Form, und die beiden Enden werden zu einem geschlossenen Ring, ohne Spalt an der Stoßstelle.",
+      "en": "Wrapping around a cylinder has a new switch, \"Full circle (360°)\". layerling then takes the diameter from the shape's length, and both ends join into one closed ring, with no slit where they meet."
     },
     "guide": {
       "section": "wrapCylinder"
@@ -162,8 +162,8 @@
       "en": "Copy with Alt on the rotate handles"
     },
     "body": {
-      "de": "Hältst du Alt schon beim Greifen eines Drehgriffs, bleibt die Form stehen und eine Kopie macht die Drehung mit, wie in Tinkercad. So entsteht aus einem Balken und seiner um 90° gedrehten Kopie in einem Zug ein Kreuz.\n\nDank an dkuhlmann1975 für die Idee.",
-      "en": "Hold Alt when you grab a rotate handle and the shape stays put while a copy takes the turn, as in Tinkercad. A bar and its copy turned by 90° make a cross in one go.\n\nThanks to dkuhlmann1975 for the idea."
+      "de": "Hältst du Alt schon beim Greifen eines Drehgriffs, bleibt die Form stehen und eine Kopie macht die Drehung mit, wie in Tinkercad. So entsteht aus einem Balken und seiner um 90° gedrehten Kopie in einem Zug ein Kreuz.",
+      "en": "Hold Alt when you grab a rotate handle and the shape stays put while a copy takes the turn, as in Tinkercad. A bar and its copy turned by 90° make a cross in one go."
     }
   },
   {
