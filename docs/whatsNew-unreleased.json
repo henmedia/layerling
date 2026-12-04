@@ -30,6 +30,23 @@
     }
   },
   {
+    "topic": {
+      "de": "Gridfinity",
+      "en": "Gridfinity"
+    },
+    "title": {
+      "de": "Gridfinity: Ausgleich als eigene Teile",
+      "en": "Gridfinity: padding as separate parts"
+    },
+    "body": {
+      "de": "„Passend zum Drucker teilen“ hat den neuen Schalter „Ausgleich als eigene Teile“: Der Ausgleich wird als Streifen abgetrennt, die mit den Platten und untereinander durch dieselben Swallowtail-Verbinder oder Clips verbunden sind. Wird der ganze Ausgleich abgetrennt, bestehen die Platten nur aus ganzen Zellen, sodass gleich große Platten überall in der Schublade passen.\n\nJede Seite mit mindestens 14,2 mm Ausgleich wird zu Streifen; schmalerer Ausgleich bleibt an den Platten. Nicht mit dem GridFlock-Puzzle, mit halben Zellen im Ausgleich oder mit „Nur Ecktaschen“ zusammen mit Clip-Kerben.",
+      "en": "Split to fit the printer has a new switch, \"Padding as separate parts\": the padding comes off as strips that join the plates and each other with the same Swallowtail keys or clips. Where all of it comes off, the plates have only whole cells, so plates of the same size fit anywhere in the drawer.\n\nEvery side with at least 14.2 mm of padding becomes strips; narrower padding stays on the plates. Not with the GridFlock puzzle, half cells in the padding, or Corner pockets only together with clip notches."
+    },
+    "guide": {
+      "section": "gridfinity"
+    }
+  },
+  {
     "title": {
       "de": "Schloss und Auge: größer und gut zu erkennen",
       "en": "Lock and eye: larger and easy to see"

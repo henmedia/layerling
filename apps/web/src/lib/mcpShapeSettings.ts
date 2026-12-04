@@ -3,7 +3,7 @@ import { boxFrameHeightFollowerPatch } from "@/lib/boxFrame";
 import { isThreadProfile } from "@/lib/threadProfiles";
 import { normalizeHexColor } from "@/lib/coloredImport";
 import { holdsShapeLock } from "@/lib/shapeLock";
-import { GRIDFINITY_OVERHANG_KEYS, GRIDFINITY_PADDING_KEYS, gridfinityLabelTextPatch, gridfinityListPatch, normalizeGridfinityPuzzleSides, gridfinityOverhangPatch, gridfinityOutlineFit, gridfinityOutlineLimit, gridfinityOutlineNeedsLargePlate, gridfinityOutlineRemovalPatch, gridfinityPaddingPatch, gridfinityPlateSplit, gridfinityPlateToWorld, gridfinityShapePatch, normalizeGridfinityOutline, normalizeGridfinityType, type GridfinityWall } from "@/lib/gridfinityGeometry";
+import { GRIDFINITY_OVERHANG_KEYS, GRIDFINITY_PADDING_KEYS, gridfinityLabelTextPatch, gridfinityListPatch, normalizeGridfinityStrip, normalizeGridfinityPuzzleSides, gridfinityOverhangPatch, gridfinityOutlineFit, gridfinityOutlineLimit, gridfinityOutlineNeedsLargePlate, gridfinityOutlineRemovalPatch, gridfinityPaddingPatch, gridfinityPlateSplit, gridfinityPlateToWorld, gridfinityShapePatch, normalizeGridfinityOutline, normalizeGridfinityType, type GridfinityWall } from "@/lib/gridfinityGeometry";
 import { loftShapePatch, type LoftMeasures } from "@/lib/loftGeometry";
 import { pulleySizedPatch } from "@/lib/pulleyGeometry";
 import { footprintFollowerPatch } from "@/lib/scaleByPercent";
@@ -44,7 +44,7 @@ export const MCP_SHAPE_SETTING_KEYS = [
   "heartTipFillet", "heartQuality",
   "crescentThickness", "crescentTipFillet", "crescentQuality", "sectorAngle", "sectorInnerDiameter", "sectorEndRadius",
   "tubeBoreHole", "hingeKnuckles", "hingeKnuckleWidth", "hingeStyle", "hingeConeSize", "hingeSnapGrip", "hingePinDiameter", "hingeLeafThickness", "hingeClearance", "hingePinless", "hingeAngle", "hingeScrewHoles", "hingeScrewDiameter", "hingeScrewSpacing", "hingeScrewAcross", "hingeScrewCountersink", "hingeCornerRadius", "hingeLeafStyle", "hingeScrewHead", "hingeNutWidth",
-  "gridfinityType", "gridfinityLip", "gridfinityMagnets", "gridfinityHalfGrid", "gridfinityLargePlate", "gridfinitySwallowtail", "gridfinitySwallowtailClearance", "gridfinitySwallowtailCorners", "gridfinityClipNotches", "gridfinityClipCount", "gridfinityHalfCells", "gridfinityPuzzle", "gridfinityPuzzleSides", "gridfinityPuzzleFit",
+  "gridfinityType", "gridfinityLip", "gridfinityMagnets", "gridfinityHalfGrid", "gridfinityLargePlate", "gridfinitySwallowtail", "gridfinitySwallowtailClearance", "gridfinitySwallowtailCorners", "gridfinityClipNotches", "gridfinityClipCount", "gridfinityHalfCells", "gridfinityPuzzle", "gridfinityPuzzleSides", "gridfinityPuzzleFit", "gridfinityStrip",
   "gridfinityLabelBack", "gridfinityLabelFront", "gridfinityLabelLeft", "gridfinityLabelRight", "gridfinityLabelBackWidth", "gridfinityLabelBackLength", "gridfinityLabelBackOffset", "gridfinityLabelFrontWidth", "gridfinityLabelFrontLength", "gridfinityLabelFrontOffset", "gridfinityLabelLeftWidth", "gridfinityLabelLeftLength", "gridfinityLabelLeftOffset", "gridfinityLabelRightWidth", "gridfinityLabelRightLength", "gridfinityLabelRightOffset", "gridfinityLabelCorner", "gridfinityLabelCornerSize",
   "gridfinityLabelBackText", "gridfinityLabelFrontText", "gridfinityLabelLeftText", "gridfinityLabelRightText", "gridfinityLabelFont", "gridfinityLabelColor", "gridfinityLabelTextSize",
   "gridfinityScoopBack", "gridfinityScoopFront", "gridfinityScoopLeft", "gridfinityScoopRight", "gridfinityScoopRadius", "gridfinityFloorHeight", "gridfinityOpenBack", "gridfinityOpenFront", "gridfinityOpenLeft", "gridfinityOpenRight", "gridfinityLipChamfer", "gridfinityWallThickness", "gridfinityPaddingBack", "gridfinityPaddingFront", "gridfinityPaddingLeft", "gridfinityPaddingRight", "gridfinityOverhangBack", "gridfinityOverhangFront", "gridfinityOverhangLeft", "gridfinityOverhangRight", "gridfinityOverhangChamfer", "gridfinityOverhangSolid", "gridfinityOverhangLipOnGrid", "gridfinityCornerRadius", "gridfinityBinCornerRadius",
@@ -202,19 +202,24 @@ export function mcpGridfinityOutlinePatch(shape: WorkplaneShape, params: Record<
 
 export const MCP_GRIDFINITY_SPLIT_NEEDS = "gridfinitySplit needs a Gridfinity baseplate (not a hole) of whole units (not fitted to an outline), lying flat, larger than the bed of the printer chosen in the design's workspace settings, whose single cells, with their padding, fit it";
 export const MCP_GRIDFINITY_SPLIT_STAGGERED_NEEDS = "gridfinitySplitStaggered needs gridfinitySplit, a split in which four plates would meet at a point, a division of every other column into plates that fit the bed with no seam in line with those of the columns beside it, and a plate that does not have both gridfinitySwallowtail and gridfinitySwallowtailCorners on";
+export const MCP_GRIDFINITY_SPLIT_STRIPS_NEEDS = "gridfinitySplitStrips needs gridfinitySplit and a plate with padding of at least 14.2 mm on a side, without gridfinityPuzzle or half cells in its padding, and not with gridfinitySwallowtail, gridfinitySwallowtailCorners and gridfinityClipNotches all on";
 export const MCP_GRIDFINITY_SPLIT_ALONE = "gridfinitySplit goes without gridfinityKeys or gridfinityClips and without locking the plate: the split lays out its own keys and clips, and a locked plate is not split";
 
 /**
  * Refuses update_object's gridfinitySplit (#1388) before anything changes, for the plate as the call leaves it: asked for
  * together with gridfinityKeys or gridfinityClips, on a locked or shape-locked plate, or when `bed`, the chosen printer's, gives the plate no
- * split; gridfinitySplitStaggered (Discussion #2242) without gridfinitySplit, or where the split cannot be staggered.
+ * split; gridfinitySplitStaggered (Discussion #2242) without gridfinitySplit, or where the split cannot be staggered;
+ * gridfinitySplitStrips (Discussion #2236) without gridfinitySplit, or where the padding cannot come as strips.
  */
 export function mcpGridfinitySplitCheck(shape: WorkplaneShape, params: Record<string, unknown>, bed: { width: number; depth: number; round?: boolean } | null) {
   if (params.gridfinitySplitStaggered === true && params.gridfinitySplit !== true) throw new Error(MCP_GRIDFINITY_SPLIT_STAGGERED_NEEDS);
+  const strips = params.gridfinitySplitStrips === true;
+  if (strips && params.gridfinitySplit !== true) throw new Error(MCP_GRIDFINITY_SPLIT_STRIPS_NEEDS);
   if (params.gridfinitySplit !== true) return;
   if (params.gridfinityKeys === true || params.gridfinityClips === true || shape.locked || holdsShapeLock(shape)) throw new Error(MCP_GRIDFINITY_SPLIT_ALONE);
   if (!gridfinityPlateSplit(shape, bed)) throw new Error(MCP_GRIDFINITY_SPLIT_NEEDS);
-  if (params.gridfinitySplitStaggered === true && !gridfinityPlateSplit(shape, bed, true)) throw new Error(MCP_GRIDFINITY_SPLIT_STAGGERED_NEEDS);
+  if (strips && !gridfinityPlateSplit(shape, bed, false, true)) throw new Error(MCP_GRIDFINITY_SPLIT_STRIPS_NEEDS);
+  if (params.gridfinitySplitStaggered === true && !gridfinityPlateSplit(shape, bed, true, strips)) throw new Error(MCP_GRIDFINITY_SPLIT_STAGGERED_NEEDS);
 }
 
 /**
@@ -226,7 +231,28 @@ export function mcpGridfinitySplitCheck(shape: WorkplaneShape, params: Record<st
  */
 export function mcpGridfinityPatch(params: Record<string, unknown>) {
   const lists = mcpGridfinityListParams(params);
-  return { ...gridfinityListPatch(lists), ...gridfinityLabelTextPatch(params), ...mcpGridfinityLabelColorPatch(params.gridfinityLabelColor), ...mcpGridfinityPuzzleSidesPatch(lists.gridfinityPuzzleSides, "gridfinityPuzzleSides" in params) };
+  return { ...gridfinityListPatch(lists), ...gridfinityLabelTextPatch(params), ...mcpGridfinityLabelColorPatch(params.gridfinityLabelColor), ...mcpGridfinityPuzzleSidesPatch(lists.gridfinityPuzzleSides, "gridfinityPuzzleSides" in params), ...mcpGridfinityStripPatch(params.gridfinityStrip, "gridfinityStrip" in params) };
+}
+
+/** A padding strip's joins (Discussion #2236), as an object or its text: for each of back, front, left and right a list of places in mm. */
+function mcpGridfinityStripPatch(value: unknown, given: boolean): Partial<Pick<WorkplaneShape, "gridfinityStrip">> {
+  if (!given) return {};
+  let parsed = value;
+  if (typeof value === "string") {
+    try {
+      parsed = JSON.parse(value);
+    } catch {
+      // Text that is no object is refused below.
+      parsed = undefined;
+    }
+  }
+  // As the sides of the puzzle, nothing is dropped without a word: an unknown side or a place that is no number is refused.
+  const entries = parsed && typeof parsed === "object" && !Array.isArray(parsed) ? Object.entries(parsed) : null;
+  const strip = normalizeGridfinityStrip(parsed);
+  if (!entries || !strip || entries.some(([side, places]) => !["back", "front", "left", "right"].includes(side) || !Array.isArray(places) || places.some((place) => typeof place !== "number" || !Number.isFinite(place)))) {
+    throw new Error("gridfinityStrip must give back, front, left or right each a list of places in mm from the strip's middle");
+  }
+  return { gridfinityStrip: strip };
 }
 
 /** The sides a plate's GridFlock puzzle is kept to: each of back, front, left and right at most once, anything else refused. */

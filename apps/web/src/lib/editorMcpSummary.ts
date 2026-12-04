@@ -103,6 +103,9 @@ function mcpShapeSettings(shape: WorkplaneShape): Record<string, string | number
       // Eine Liste passt nicht in die flache Auskunft; als Text geht sie
       // hinaus und wird so auch wieder angenommen.
       settings[key] = JSON.stringify(value);
+    } else if (key === "gridfinityStrip" && value && typeof value === "object") {
+      // A padding strip's joins (Discussion #2236) as text, taken back so too.
+      settings[key] = JSON.stringify(value);
     } else if (key === "vase" && value && typeof value === "object") {
       // The vase's many settings go out as text too, only those that differ from the defaults; one's own picture for a
       // relief by its size alone (given back so, the vase keeps the picture it has).
