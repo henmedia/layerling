@@ -1421,7 +1421,7 @@ function deformedLoftProfile(shape: WorkplaneShape, width: number, depth: number
   } else {
     // A round cylinder has no outline of its own (it is an analytic
     // primitive); as an ellipse it gets the same circle, or its drawn polygon.
-    const base = cadProfileForShapeKind(shape.kind === "cylinder" ? { ...shape, kind: "ellipse" } : shape);
+    const base = cadProfileForShapeKind(shape.kind === "cylinder" && shapeCylinderSlice(shape) === undefined ? { ...shape, kind: "ellipse" } : shape);
     if (!base || base.frame || base.capFillet || base.capFilletBottom !== undefined) return null;
     loops = base.loops;
     capChamfer = base.capChamfer;
@@ -1505,7 +1505,7 @@ function slopedProfile(shape: WorkplaneShape, width: number, depth: number, desi
  */
 function trimmedUprightProfile(shape: WorkplaneShape, width: number, depth: number, designedRound?: boolean): CadModifierProfilePart | null {
   // A round cylinder is an analytic primitive without an outline of its own: as an ellipse it gets the circle.
-  const base = cadProfileForShapeKind(shape.kind === "cylinder" ? { ...shape, kind: "ellipse" } : shape, designedRound);
+  const base = cadProfileForShapeKind(shape.kind === "cylinder" && shapeCylinderSlice(shape) === undefined ? { ...shape, kind: "ellipse" } : shape, designedRound);
   if (!base || base.frame || base.capChamfer || base.grow) return null;
   const side = normalizeSlopeSide(shape.kind, shape.slopeSide);
   const curve = slopeCurveForShape(shape);

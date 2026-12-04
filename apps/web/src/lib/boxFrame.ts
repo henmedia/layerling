@@ -26,7 +26,9 @@ export function shapeTakesBoxFrame(shape: WorkplaneShape) {
     && !shape.cadBrep
     && !shape.groupedShapes?.length
     && !shapeHasShapeDeform(shape)
-    && !shapeHasAlongDeform(shape);
+    && !shapeHasAlongDeform(shape)
+    // Too thin for an opening and two bars: the exact body could not be built.
+    && Math.min(shapeWidth(shape), shapeDepth(shape), shape.height) >= MIN_BOX_FRAME_OPENING + 2 * MIN_BOX_FRAME_BAR;
 }
 
 /** The largest opening a side of `size` can have, a thin bar left on either side. */

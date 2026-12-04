@@ -26,6 +26,7 @@ import { aimPickRay, firstShapeHit, RENDER_LAYER_SHAPES } from "@/components/wor
 import { type ThreeState, type RotationHandleSide, type RotationHandleSides, syncTransformGuideWorldLines, formatMeasure, findShapeObject, disposeChildren } from "@/components/workplane/ViewportOverlays";
 import { MIN_SHAPE_SIZE, RENDER_LAYER_PREVIEWS, clamp, selectionFrameForShapes, shapeResourceId } from "./viewportShapeObjects";
 import { shapeCornerReliefDiameter } from "@/lib/cornerRelief";
+import { shapeBoxFrame } from "@/lib/boxFrame";
 import { keepsRoundFootprint } from "@/lib/workplaneShapes";
 
 /** World-space offset from the height handle to the lift handle, as a fraction of selection height. */
@@ -483,7 +484,9 @@ export function syncTransformOverlay(
   // dragged along the edge, the radius follows. A plain Box has it too, with no radius yet: the first pull turns it into
   // a Rounded box with flat top and bottom. The dot keeps clear of the other handles on the screen.
   // A box hole with corner relief (Discussion #2296) keeps it: rounding its corners would undo the relief.
-  const plainBox = frame.singleShape?.kind === "box" && !frame.singleShape.imagePlate && !((frame.singleShape.radius ?? 0) > 0) && shapeCornerReliefDiameter(frame.singleShape) === 0;
+  const plainBox = frame.singleShape?.kind === "box" && !frame.singleShape.imagePlate && !((frame.singleShape.radius ?? 0) > 0) && shapeCornerReliefDiameter(frame.singleShape) === 0
+    // An open frame is no plain box: rounding its corners would turn it into a solid rounded box.
+    && !shapeBoxFrame(frame.singleShape);
   const cornerShape = frame.singleShape?.kind === "roundedBox" || plainBox ? frame.singleShape : null;
   const polygonShape = frame.singleShape?.kind === "polygon" ? frame.singleShape : null;
   const cornerEntries = (() => {

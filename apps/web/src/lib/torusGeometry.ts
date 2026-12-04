@@ -92,8 +92,10 @@ function axisCrossing(a: SectionVertex, b: SectionVertex): SectionVertex {
 function clipAtAxis(edges: SectionEdge[]): SectionEdge[] {
   const kept: SectionEdge[] = [];
   for (const edge of edges) {
-    const fromIn = edge.from.r >= 0;
-    const toIn = edge.to.r >= 0;
+    // A corner on the axis within rounding is on it: the tangent point and the ring of nothing would otherwise leave a zero-length edge.
+    const snap = (v: SectionVertex): SectionVertex => (Math.abs(v.r) < 1e-9 ? { ...v, r: 0 } : v);
+    const fromIn = snap(edge.from).r >= 0;
+    const toIn = snap(edge.to).r >= 0;
     if (fromIn && toIn) kept.push(edge);
     else if (fromIn) kept.push({ from: edge.from, to: axisCrossing(edge.from, edge.to) });
     else if (toIn) kept.push({ from: axisCrossing(edge.from, edge.to), to: edge.to });
@@ -160,7 +162,9 @@ function fromAxis(points: { r: number; y: number }[]) {
 function capShape(loops: SectionEdge[][]) {
   const [first, ...rest] = loops.map(loopPoints);
   const touchesAxis = (points: { r: number; y: number }[]) => points.some((point) => point.r < 1e-9);
-  if (rest.length === 1 && touchesAxis(first) && touchesAxis(rest[0])) {
+  // Wall and hollow only make one outline where both run along the axis for a stretch (two distinct points on it); touching it at one point is no gap.
+  const hasAxisGap = (points: { r: number; y: number }[]) => points.some((point, index) => point.r < 1e-9 && points[(index + 1) % points.length].r < 1e-9);
+  if (rest.length === 1 && touchesAxis(first) && touchesAxis(rest[0]) && hasAxisGap(first) && hasAxisGap(rest[0])) {
     return { contour: [...fromAxis(first), ...fromAxis(rest[0])], holes: [] as { r: number; y: number }[][] };
   }
   return { contour: first, holes: rest };
@@ -196,7 +200,9 @@ export function torusSectionGeometry(
     edgeA.subVectors(corners[1], corners[0]);
     edgeB.subVectors(corners[2], corners[0]);
     facing.crossVectors(edgeA, edgeB);
-    if (facing.lengthSq() < 1e-18) return;
+    // A side quad on the axis collapses to a line (two corners the same) and needs no triangle; a cap triangle with
+    // three distinct corners on a line still closes the T-junction of its neighbours, so it stays.
+    if (facing.lengthSq() < 1e-18 && (corners[0].distanceToSquared(corners[1]) < 1e-18 || corners[1].distanceToSquared(corners[2]) < 1e-18 || corners[0].distanceToSquared(corners[2]) < 1e-18)) return;
     const order = facing.dot(outward) < 0 ? [0, 2, 1] : [0, 1, 2];
     for (const index of order) {
       positions.push(corners[index].x, corners[index].y, corners[index].z);

@@ -11,6 +11,7 @@ import { qrSettingsEqual } from "@/lib/qrCode";
 import { pattiesSettingsEqual } from "@/lib/pattiesPattern";
 import { torusTubeRatio } from "@/lib/torusShape";
 import { shapeHasAlongDeform } from "@/lib/slopeAlong";
+import { shapeCylinderSlice } from "@/lib/cylinderAngle";
 import type { EdgeTreatmentHistoryEntry, GroupResizeMode, SketchStroke, WorkplaneShape } from "@/types/layerling";
 
 /** Bauwerte der Wabengitter, die es nur noch in alten Entwuerfen gibt: Die Form wird nicht mehr angeboten (#223), bleibt aber bearbeitbar. */
@@ -331,6 +332,8 @@ export function meshYawDegrees(shape: WorkplaneShape) {
   if (!isRoundPrimitive || !isCircular) {
     return shape.rotation;
   }
+  // A slice of a cylinder is no longer the same turned about its axis: its yaw is the way it points.
+  if (shapeCylinderSlice(shape) !== undefined) return shape.rotation;
   // The yaw only turns a round body about its own axis while that axis stands up. The Euler order
   // (XYZ) applies the tilt about Z before the yaw, so a body tipped about Z lies on its side and
   // the yaw decides where it points (forum 617836: pins laid round a ring all faced one way once

@@ -32,6 +32,11 @@ export function footprintFollowerPatch(shape: WorkplaneShape, scaleX: number, sc
     if (shape.topWidth !== undefined && shape.topWidth > 0) patch.topWidth = shape.topWidth * scaleX;
     if (shape.topDepth !== undefined && shape.topDepth > 0) patch.topDepth = shape.topDepth * scaleZ;
   }
+  // An open box frame (boxFrame.ts) keeps its bars when the box is scaled: its openings follow the box's own sides.
+  if (shape.kind === "box" && shape.boxFrame) {
+    if (shape.boxFrameX) patch.boxFrameX = shape.boxFrameX * scaleX;
+    if (shape.boxFrameY) patch.boxFrameY = shape.boxFrameY * scaleZ;
+  }
   if (shape.extrudeTopOffsetX) patch.extrudeTopOffsetX = shape.extrudeTopOffsetX * scaleX;
   if (shape.extrudeTopOffsetZ) patch.extrudeTopOffsetZ = shape.extrudeTopOffsetZ * scaleZ;
   return patch;
@@ -130,6 +135,7 @@ export function scaleShapesByPercent(
       id: shape.id,
       patch: pulleySizedPatch(shape, {
         ...scaledHorizontalShapePatch(shape, factor, factor),
+        ...(shape.kind === "box" && shape.boxFrame && shape.boxFrameZ ? { boxFrameZ: shape.boxFrameZ * factor } : {}),
         height,
         x: cleanNearZero(next.x, 0.0005),
         z: cleanNearZero(next.z, 0.0005),

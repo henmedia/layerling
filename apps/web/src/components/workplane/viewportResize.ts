@@ -566,6 +566,14 @@ export function resizeImportedShapeAlongFrameNormal(
         height: primitive.height,
         ...(primitive.kind === "cylinder" ? { radius: primitive.radius } : {}),
         ...(primitive.kind === "cone" ? { baseRadius: primitive.baseRadius, topRadius: primitive.topRadius } : {}),
+        ...(primitive.kind === "box" && primitive.frame ? { boxFrame: primitive.frame } : {}),
+        ...(primitive.kind === "torus" ? {
+          majorRadius: primitive.majorRadius,
+          minorRadius: primitive.minorRadius,
+          ...(primitive.sectionAngle !== undefined ? { sectionAngle: primitive.sectionAngle } : {}),
+          ...(primitive.ringAngle !== undefined ? { ringAngle: primitive.ringAngle } : {}),
+          ...(primitive.cavityRadius !== undefined ? { cavityRadius: primitive.cavityRadius } : {}),
+        } : {}),
         frame: {
           x: centerX,
           z: centerZ,

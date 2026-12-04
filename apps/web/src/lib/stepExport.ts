@@ -213,7 +213,8 @@ export function shapeYawDegrees(shape: WorkplaneShape): number {
   // Tipped about Z first, the yaw decides where a round body points (meshYawDegrees).
   const tippedAboutZ = Math.abs(shape.rotationZ ?? 0) > 1e-9;
   // A taper or a lean follows the body's own axes, so the yaw stays (meshYawDegrees, #504).
-  return round && circular && !tippedAboutZ && !shapeHasShapeDeform(shape) ? 0 : shape.rotation;
+  // A slice of a cylinder has a front and a back: its yaw is the way it points.
+  return round && circular && !tippedAboutZ && !shapeHasShapeDeform(shape) && shapeCylinderSlice(shape) === undefined ? 0 : shape.rotation;
 }
 
 type BuildOutcome = { solid: BrepSolid } | { skip: string };

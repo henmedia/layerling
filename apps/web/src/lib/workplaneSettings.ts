@@ -543,6 +543,10 @@ export function normalizeShapeCustomizations(value: unknown, fallback: ShapeCust
       entry.boxFrameX = optionalShapeNumber(source.boxFrameX, fallbackEntry?.boxFrameX, 0, MAX_CUSTOM_SHAPE_DIMENSION);
       entry.boxFrameY = optionalShapeNumber(source.boxFrameY, fallbackEntry?.boxFrameY, 0, MAX_CUSTOM_SHAPE_DIMENSION);
       entry.boxFrameZ = optionalShapeNumber(source.boxFrameZ, fallbackEntry?.boxFrameZ, 0, MAX_CUSTOM_SHAPE_DIMENSION);
+      // An opening of nothing is no opening: left out, the frame keeps its default bars (the .lyl file refuses a 0).
+      if (entry.boxFrameX !== undefined && entry.boxFrameX <= 0) entry.boxFrameX = undefined;
+      if (entry.boxFrameY !== undefined && entry.boxFrameY <= 0) entry.boxFrameY = undefined;
+      if (entry.boxFrameZ !== undefined && entry.boxFrameZ <= 0) entry.boxFrameZ = undefined;
     }
     if (kind === "box") {
       // Corner relief on a box hole (Discussion #2296); 0 or less stands for none, so a patch can switch it off.
