@@ -461,7 +461,9 @@ export async function writeBackupFile(folder: DirectoryHandle, fileName: string,
       throw error;
     }
   } catch (error) {
-    await folder.removeEntry(fileName).catch(() => undefined);
+    // Only the empty file this call made goes: a good file of the same name (the same second) stays.
+    const size = await file.getFile().then((written) => written.size).catch(() => 0);
+    if (size === 0) await folder.removeEntry(fileName).catch(() => undefined);
     throw error;
   }
 }

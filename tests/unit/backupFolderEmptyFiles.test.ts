@@ -55,6 +55,12 @@ describe("empty files in the backup folder", () => {
     expect(folder.files).toEqual({});
   });
 
+  it("keeps a good file of the same name when a write over it fails", async () => {
+    const folder = memoryFolder({ [full("2026-12-04 10-00-00")]: 10 }, true);
+    await expect(writeBackupFile(folder, full("2026-12-04 10-00-00"), new Blob(["zip"]))).rejects.toThrow();
+    expect(folder.files).toEqual({ [full("2026-12-04 10-00-00")]: 10 });
+  });
+
   it("never writes an empty backup", async () => {
     const folder = memoryFolder({});
     await expect(writeBackupFile(folder, full("2026-12-04 10-00-00"), new Blob([]))).rejects.toThrow();
