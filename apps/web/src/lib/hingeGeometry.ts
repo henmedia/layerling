@@ -644,10 +644,13 @@ export function hingeTriangles(shape: HingeShapeFields) {
     const sign = solid ? 1 : -1;
     for (let k = 0; k < plan.sides; k += 1) {
       const a0 = -Math.PI / 2 + (2 * Math.PI * k) / plan.sides;
-      const a1 = -Math.PI / 2 + (2 * Math.PI * (k + 1)) / plan.sides;
+      // The last side ends on the first one's angle, not on a full turn: that differs by a rounding grain, and the rim
+      // came apart there for a welder that compares coordinates exactly (Antigravity, 04.12.2026).
+      const a1 = -Math.PI / 2 + (2 * Math.PI * ((k + 1) % plan.sides)) / plan.sides;
+      const end = -Math.PI / 2 + (2 * Math.PI * (k + 1)) / plan.sides;
       const p: P = { u: r * Math.cos(a0), v: plan.radius + r * Math.sin(a0) };
       const q: P = { u: r * Math.cos(a1), v: plan.radius + r * Math.sin(a1) };
-      const mid = (a0 + a1) / 2;
+      const mid = (a0 + end) / 2;
       push(at(x, p), at(x, q), axis, [toward, sign * Math.sin(mid), sign * Math.cos(mid)]);
     }
   };
