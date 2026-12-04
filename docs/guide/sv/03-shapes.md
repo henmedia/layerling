@@ -42,6 +42,10 @@ En triangel får du på två sätt: {{ui:shape.polygon}} med tre sidor är en li
 
 {{ui:shape.sector}} är en skiva som du skär bort med {{ui:prop.sectorAngle}} (1 till 360°) som en visare på en klocka, från klockan tolv medsols. {{ui:prop.innerDiameter}} gör den till en ring eller ett ringsegment (vid 0 förblir delen massiv), och {{ui:prop.sectorEndRadius}} rundar de båda ändarna till en halvcirkel: det ger ett kurvat spår, till exempel för monitorfästen och andra delar som vrids och spänns fast. Diameter och höjd ställer du in som på cylindern. Ramen förblir hela cirkeln, så formen vrids kring cirkelns mittpunkt.
 
+{{ui:shape.cylinder}} kan skäras tillbaka på samma sätt: under 360° lämnar {{ui:prop.cylinderAngle}} kvar en bit som av en tårta, från klockan tolv medurs. Inställningar som inte påverkar en bit, som sidorna, är då dolda. Biten förblir en exakt kropp.
+
+{{ui:prop.boxFrame}} gör {{ui:shape.box}} till en öppen ram i ett steg: bara stängerna längs de tolv kanterna blir kvar. {{ui:prop.boxFrameX}}, {{ui:prop.boxFrameY}} och {{ui:prop.boxFrameZ}} bestämmer öppningen, som går igenom i alla tre riktningar; det som blir kvar av bredd, längd och höjd bildar stängerna, först 2 mm tjocka. En låda som lutar, smalnar eller avsmalnar kan inte vara en ram, så där är reglaget grått. Ramen förblir en exakt kropp för avrundningar och STEP.
+
 {{ui:shape.polygon}} har reglaget {{ui:prop.cornerFillet}} under {{ui:prop.sides}} och en dragpunkt på modellen, precis som {{ui:shape.roundedBox}}. En enda radie gäller för alla hörn, oavsett antal sidor. Den anges i millimeter, så en utsträckt polygon behåller runda hörn; det största värdet är där angränsande rundningar möts, och 0 är den vanliga polygonen.
 
 {{ui:prop.polygonFlat}} vrider polygonen en halv sida, så att en plan sida vänder framåt i stället för ett hörn. Längd och bredd mäts på ramen runt polygonen: en åttahörning rör den annars med fyra hörn, så båda måtten går från hörn till hörn; med reglaget på rör den ramen med fyra plana sidor och båda måtten går från plan sida till plan sida, alltså nyckelvidden. En sexhörning har då sina plana sidor fram och bak i stället för till vänster och höger. När du växlar förblir kroppen som den är och de två talen följer med.
@@ -96,6 +100,8 @@ Färgerna för arbetsområdet i inställningarna har en egen, enklare väljare m
 Runda former som cylinder, kon, rör, ellips eller hålen har brytaren {{ui:prop.sidesFollowSize}} och reglaget {{ui:prop.sides}} i sina egenskaper. {{ui:shape.torus}} har två reglage: {{ui:prop.torusSides}} runt ringen och {{ui:prop.torusSteps}} runt röret. De följer storleken där också tills du anger dem själv, så att en stor torus inte visar fasetter. Skälet är att layerling för vyn och för STL, 3MF och OBJ ritar en cirkel som en polygon av många små sidor. Ju fler sidor, desto slätare blir den, och desto fler trianglar krävs.
 
 {{ui:prop.torusTube}} anger hur tjockt röret är sett uppifrån. Höjden bara trycker ihop eller drar ut röret, så en platt ring behåller sitt hål; vid halva yttermåttet stängs hålet. Ännu tjockare är röret bredare än ringen: torusen förblir rund utvändigt och får en grop upptill och nedtill där hålet var; vid hela yttermåttet är den ett klot. Att dra i handtagen skalar röret längs med. Endast en torus vars rör är lika tjockt som torusen är hög förblir en exakt kropp för fasningar, avrundningar och STEP.
+
+{{ui:prop.torusAngle}} (1 till 360°) behåller bara en del av röret: öppningen börjar upptill och växer lika mycket nedåt på båda sidor, så vid 180° blir den nedre halvan kvar, platt upptill. Botten blir alltid kvar, så torusen ligger på plattan. {{ui:prop.torusRingAngle}} behåller bara en del av ringen, sett ovanifrån från klockan tolv medurs, med platta ändar; de två vinklarna kan kombineras. {{ui:prop.torusHollow}} gör röret ihåligt som en badring, och väggen ställs in med {{ui:prop.torusWall}} (först 1 mm; grått så länge röret är massivt).
 
 **När sidantalet spelar roll**
 

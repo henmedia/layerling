@@ -440,6 +440,10 @@ export function normalizeShapeCustomizations(value: unknown, fallback: ShapeCust
     if (kind === "torus") {
       entry.sides = optionalShapeNumber(source.sides, fallbackEntry?.sides, 12, MAX_HIGH_RESOLUTION_SIDES, true);
       entry.torusTubeRatio = optionalShapeNumber(source.torusTubeRatio, fallbackEntry?.torusTubeRatio, TORUS_MIN_TUBE_RATIO, TORUS_MAX_TUBE_RATIO);
+      entry.torusAngle = optionalShapeNumber(source.torusAngle, fallbackEntry?.torusAngle, 1, 360);
+      entry.torusRingAngle = optionalShapeNumber(source.torusRingAngle, fallbackEntry?.torusRingAngle, 1, 360);
+      entry.torusWall = optionalShapeNumber(source.torusWall, fallbackEntry?.torusWall, 0, MAX_CUSTOM_SHAPE_DIMENSION);
+      entry.torusHollow = typeof source.torusHollow === "boolean" ? source.torusHollow : fallbackEntry?.torusHollow;
     }
     if (kind === "cylinder" || kind === "ellipse" || kind === "slot" || kind === "cone" || kind === "curvedCone" || kind === "tube" || kind === "ring" || kind === "counterbore" || kind === "countersink" || kind === "doubleCountersink" || kind === "finishingWasher" || kind === "teardrop") {
       entry.sides = optionalShapeNumber(source.sides, fallbackEntry?.sides, 3, MAX_HIGH_RESOLUTION_SIDES, true);
@@ -528,6 +532,17 @@ export function normalizeShapeCustomizations(value: unknown, fallback: ShapeCust
       entry.drillPointAngle = typeof source.drillPointAngle === "number" && source.drillPointAngle <= 0
         ? 0
         : optionalShapeNumber(source.drillPointAngle, fallbackEntry?.drillPointAngle, MIN_DRILL_POINT_ANGLE, MAX_DRILL_POINT_ANGLE);
+    }
+    if (kind === "cylinder") {
+      // A slice, from twelve o'clock clockwise (cylinderAngle.ts).
+      entry.cylinderAngle = optionalShapeNumber(source.cylinderAngle, fallbackEntry?.cylinderAngle, 1, 360);
+    }
+    if (kind === "box") {
+      // An open frame (boxFrame.ts).
+      entry.boxFrame = typeof source.boxFrame === "boolean" ? source.boxFrame : fallbackEntry?.boxFrame;
+      entry.boxFrameX = optionalShapeNumber(source.boxFrameX, fallbackEntry?.boxFrameX, 0, MAX_CUSTOM_SHAPE_DIMENSION);
+      entry.boxFrameY = optionalShapeNumber(source.boxFrameY, fallbackEntry?.boxFrameY, 0, MAX_CUSTOM_SHAPE_DIMENSION);
+      entry.boxFrameZ = optionalShapeNumber(source.boxFrameZ, fallbackEntry?.boxFrameZ, 0, MAX_CUSTOM_SHAPE_DIMENSION);
     }
     if (kind === "box") {
       // Corner relief on a box hole (Discussion #2296); 0 or less stands for none, so a patch can switch it off.

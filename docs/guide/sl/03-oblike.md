@@ -42,6 +42,10 @@ Trikotnik dobiš na dva načina: {{ui:shape.polygon}} s tremi stranicami je enak
 
 {{ui:shape.sector}} je disk, ki ga z {{ui:prop.sectorAngle}} (od 1 do 360°) odrežeš kot kazalec ure, od dvanajstih v smeri urnega kazalca. {{ui:prop.innerDiameter}} ga spremeni v obroč ali izsek obroča (pri 0 ostane kos poln), {{ui:prop.sectorEndRadius}} pa oba konca zaobli v polkrog: nastane ukrivljena reža, na primer za nosilce monitorjev in druge dele, ki se vrtijo in vpenjajo. Premer in višino nastaviš kot pri valju. Okvir ostane cel krog, zato se oblika vrti okoli središča kroga.
 
+{{ui:shape.cylinder}} lahko prirežeš na enak način: pod 360° {{ui:prop.cylinderAngle}} pusti kos kot od torte, od dvanajste ure v smeri urinega kazalca. Nastavitve, ki na kos ne vplivajo, na primer stranice, so takrat skrite. Kos ostane natančno telo.
+
+{{ui:prop.boxFrame}} v enem koraku spremeni {{ui:shape.box}} v odprt okvir: ostanejo samo palice vzdolž njegovih dvanajstih robov. {{ui:prop.boxFrameX}}, {{ui:prop.boxFrameY}} in {{ui:prop.boxFrameZ}} določajo odprtino, ki gre skozi v vseh treh smereh; kar ostane od širine, dolžine in višine, tvori palice, na začetku debele 2 mm. Kvader z naklonom, zožitvijo ali zožanjem ne more biti okvir, zato je tam stikalo sivo. Okvir ostane natančno telo za zaobljanje in STEP.
+
 {{ui:shape.polygon}} ima pod {{ui:prop.sides}} drsnik {{ui:prop.cornerFillet}} in vlečno točko na modelu, tako kot {{ui:shape.roundedBox}}. Isti polmer velja za vse vogale, pri poljubnem številu stranic. Podan je v milimetrih, zato raztegnjen večkotnik obdrži okrogle vogale; največja vrednost je tam, kjer se sosednji zaobljitvi srečata, 0 pa je navaden večkotnik.
 
 {{ui:prop.polygonFlat}} zasuka mnogokotnik za pol stranice, tako da je spredaj ravna stranica namesto vogala. Dolžina in širina se merita na okvirju okoli mnogokotnika: osemkotnik se ga sicer dotika s štirimi vogali, zato obe meri tečeta od vogala do vogala; z vklopljenim stikalom se ga dotika s štirimi ravnimi stranicami in obe meri tečeta od stranice do stranice, kar je mera ključa. Šestkotnik ima nato ravni stranici spredaj in zadaj namesto levo in desno. Ob preklopu ostane telo takšno, kot je, številki pa se spremenita z njim.
@@ -96,6 +100,8 @@ Barve delovne površine v nastavitvah imajo svoj preprostejši izbirnik, z barvn
 Okrogle oblike, kot so valj, stožec, cev, elipsa ali izvrtine, imajo v lastnostih stikalo {{ui:prop.sidesFollowSize}} in drsnik {{ui:prop.sides}}. {{ui:shape.torus}} ima dva drsnika: {{ui:prop.torusSides}} okoli obroča in {{ui:prop.torusSteps}} okoli cevi. Tudi tam sledita velikosti, dokler ju ne primeš, zato velik torus ne kaže robov. Ozadje: za prikaz ter za STL, 3MF in OBJ layerling krog nariše kot večkotnik iz mnogo majhnih stranic. Več stranic, bolj gladko, a več trikotnikov.
 
 {{ui:prop.torusTube}} določa, kako debela je cev, gledano od zgoraj. Višina cev le stisne ali raztegne, zato plosk obroč obdrži luknjo; pri polovici zunanje mere se luknja zapre. Še debelejša cev je širša od obroča: torus ostane zunaj okrogel, namesto luknje pa ima zgoraj in spodaj vdolbino; pri celotni zunanji meri je krogla. Ko vlečeš ročaje, se cev skalira skupaj z obliko. Natančno telo za posnetja, zaokrožitve in STEP ostane le torus, katerega cev je tako debela, kot je torus visok.
+
+{{ui:prop.torusAngle}} (od 1 do 360°) pusti samo del cevi: reža se odpre zgoraj in raste navzdol na obeh straneh enako, zato pri 180° ostane spodnja polovica, zgoraj ravna. Spodnji del ostane vedno, zato torus leži na plošči. {{ui:prop.torusRingAngle}} pusti samo del obroča, gledano od zgoraj od dvanajste ure v smeri urinega kazalca, z ravnimi konci; oba kota lahko združiš. {{ui:prop.torusHollow}} naredi cev votlo kot rešilni obroč, steno nastavi {{ui:prop.torusWall}} (na začetku 1 mm; sivo, dokler je cev polna).
 
 **Kje je število stranic pomembno**
 

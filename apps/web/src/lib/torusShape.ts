@@ -73,3 +73,46 @@ export function torusSectionPoints(majorRadius: number, tubeRadius: number, step
   }));
   return points;
 }
+
+/**
+ * Wie weit der Querschnitt des Wulstes um seine eigene Mitte herumlaeuft, in Grad: er liegt mittig um den
+ * tiefsten Punkt und waechst zu beiden Seiten gleich hoch, die Luecke oeffnet sich also oben. Bei 360 ein
+ * ganzer Wulst, bei 180 die untere Haelfte mit flacher Oberseite; darunter schliesst eine gerade Sehne vom
+ * Ende zum Anfang den Querschnitt. Der Boden bleibt immer, der Torus liegt so stets auf der Platte.
+ */
+export const DEFAULT_TORUS_ANGLE = 360;
+export const MIN_TORUS_ANGLE = 1;
+export const MAX_TORUS_ANGLE = 360;
+/** Die Wand, die ein Wulst bekommt, sobald er hohl wird. */
+export const DEFAULT_TORUS_WALL = 1;
+
+export function normalizeTorusAngle(value?: number) {
+  const angle = typeof value === "number" && Number.isFinite(value) ? value : DEFAULT_TORUS_ANGLE;
+  return Math.min(MAX_TORUS_ANGLE, Math.max(MIN_TORUS_ANGLE, angle));
+}
+
+/** So viel Hohlraum bleibt mindestens, wenn der Wulst hohl ist. */
+const MIN_TORUS_CAVITY = 0.1;
+
+/** Die dickste Wand, die ein Wulst von `tubeRadius` haben kann und noch hohl bleibt. */
+export function maxTorusWall(tubeRadius: number) {
+  return Math.max(0.1, tubeRadius - MIN_TORUS_CAVITY);
+}
+
+/** Die Wand des hohlen Wulstes in mm, innerhalb dessen, was der Wulst hergibt. */
+export function normalizeTorusWall(value: number | undefined, tubeRadius: number) {
+  const wall = typeof value === "number" && Number.isFinite(value) && value > 0 ? value : DEFAULT_TORUS_WALL;
+  return Math.max(0.1, Math.min(wall, maxTorusWall(tubeRadius)));
+}
+
+/** Der Radius des Hohlraums im Wulst, 0 fuer einen vollen Wulst. */
+export function torusCavityRadius(tubeRadius: number, hollow: boolean | undefined, wall: number | undefined) {
+  if (!hollow) return 0;
+  const cavity = tubeRadius - normalizeTorusWall(wall, tubeRadius);
+  return cavity >= MIN_TORUS_CAVITY ? cavity : 0;
+}
+
+/** Ob der Torus ein ganzer, voller Wulst rundum ist - so, wie er vor Winkeln und Wand immer war. */
+export function torusIsFullSolid(angle: number, cavityRadius: number, ringAngle = MAX_TORUS_ANGLE) {
+  return normalizeTorusAngle(angle) >= MAX_TORUS_ANGLE && normalizeTorusAngle(ringAngle) >= MAX_TORUS_ANGLE && cavityRadius <= 0;
+}

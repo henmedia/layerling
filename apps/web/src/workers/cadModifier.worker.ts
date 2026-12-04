@@ -18,6 +18,7 @@ import { SHELF_NEEDS_TOP_MESSAGE, shellShelvesSolid, shellSideShelvesSolid } fro
 import { DEFAULT_SHELL_SHELF_HEIGHT, clampShellShelfHeight, shellShelfEntry, shellShelfLevels } from "@/lib/shellShelfLimits";
 import { shellOpenSides } from "@/lib/shellLimits";
 import { offsetTorusRadii, torusSolid } from "@/lib/cadTorus";
+import { boxFrameSolid } from "@/lib/cadBoxFrame";
 import { CANNOT_OFFSET_MESSAGE, offsetSolid, offsetSolidSideways, orientedFaceNormal, shellLoftByCavity, shellSolid, shellThreadByCore, threadShellCoreOf, type ThreadShellCore } from "@/lib/cadShell";
 import { chamfilletSolid } from "@/lib/cadChamfillet";
 import { chamferDistAngleFromSharedFaces } from "@/lib/cadChamferReference";
@@ -233,10 +234,12 @@ function reconstructPrimitiveSolid(cad: OcctKernel, primitive: CadModifierPrimit
     if (![width, depth, height].every((value) => Number.isFinite(value) && value > 0)) {
       throw new Error("The selected primitive has invalid dimensions");
     }
-    solid = cad.makeBoxFromCorners(
-      { x: -width / 2, y: 0, z: -depth / 2 },
-      { x: width / 2, y: height, z: depth / 2 },
-    );
+    solid = primitive.frame
+      ? boxFrameSolid(cad, width, depth, height, primitive.frame)
+      : cad.makeBoxFromCorners(
+        { x: -width / 2, y: 0, z: -depth / 2 },
+        { x: width / 2, y: height, z: depth / 2 },
+      );
   } else if (primitive.kind === "cylinder") {
     const radius = primitive.radius;
     const height = primitive.height;
@@ -265,7 +268,7 @@ function reconstructPrimitiveSolid(cad: OcctKernel, primitive: CadModifierPrimit
     }
     solid = cad.makeSphere(radius);
   } else if (primitive.kind === "torus") {
-    solid = torusSolid(cad, primitive.majorRadius, primitive.minorRadius);
+    solid = torusSolid(cad, primitive.majorRadius, primitive.minorRadius, primitive.sectionAngle, primitive.cavityRadius, primitive.ringAngle);
   } else {
     throw new Error(`Unsupported CAD primitive: ${(primitive as { kind: string }).kind}`);
   }
@@ -334,6 +337,8 @@ function plainTorusOf(parts: CadModifierMeshPart[]) {
   if (parts.length !== 1) return null;
   const primitive = parts[0].primitive;
   if (primitive?.kind !== "torus" || parts[0].profile) return null;
+  // Part of a tube or a hollow tube is no plain torus: its offset is left to the kernel's own offset.
+  if (primitive.sectionAngle !== undefined || primitive.ringAngle !== undefined || primitive.cavityRadius !== undefined) return null;
   const transform = primitive.transform;
   if (transform && (transform.length !== 12 || cadTransformRequiresGeneralTransform(transform))) return null;
   const scale = transform ? Math.hypot(transform[0], transform[4], transform[8]) : 1;

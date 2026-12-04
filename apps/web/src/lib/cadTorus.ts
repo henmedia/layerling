@@ -10,10 +10,19 @@ const ROTATE_Z_TO_Y = [1, 0, 0, 0, 0, 0, 1, 0, 0, -1, 0, 0];
  * the surface through itself, so only the part of the circle outside the axis is turned: a spindle
  * torus, round outside with a dimple on top and below where the hole was. A ring of nothing is a sphere.
  */
-export function torusSolid(cad: OcctKernel, majorRadius: number, minorRadius: number): ShapeHandle {
-  if (![majorRadius, minorRadius].every(Number.isFinite) || majorRadius < 0 || minorRadius <= 0) {
+export function torusSolid(cad: OcctKernel, majorRadius: number, minorRadius: number, sectionAngle = 360, cavityRadius = 0, ringAngle = 360): ShapeHandle {
+  if (![majorRadius, minorRadius, sectionAngle, cavityRadius, ringAngle].every(Number.isFinite) || majorRadius < 0 || minorRadius <= 0) {
     throw new Error("The selected primitive has invalid dimensions");
   }
+  const clamp = (angle: number) => Math.max(1, Math.min(360, angle));
+  const hollow = cavityRadius > 0 && cavityRadius < minorRadius;
+  if (sectionAngle < 360 || ringAngle < 360 || hollow) {
+    return partTorusSolid(cad, majorRadius, minorRadius, clamp(sectionAngle), hollow ? cavityRadius : 0, clamp(ringAngle));
+  }
+  return wholeTorusSolid(cad, majorRadius, minorRadius);
+}
+
+function wholeTorusSolid(cad: OcctKernel, majorRadius: number, minorRadius: number): ShapeHandle {
   if (majorRadius >= minorRadius) {
     const raw = cad.makeTorus(majorRadius, minorRadius);
     try {
@@ -38,6 +47,91 @@ export function torusSolid(cad: OcctKernel, majorRadius: number, minorRadius: nu
     const axis = keep(cad.makeLineEdge(top, bottom));
     const face = keep(cad.makeFace(keep(cad.makeWire([arc, axis]))));
     return cad.revolve(face, Y_AXIS, 2 * Math.PI);
+  } finally {
+    for (const handle of made) cad.release(handle);
+  }
+}
+
+/** The kernel's boolean comes back as a compound around the one shape it leaves: that shape. */
+function onlyOne(cad: OcctKernel, shape: ShapeHandle, kind: "solid" | "face"): ShapeHandle {
+  if (kind === "solid" ? cad.isSolid(shape) : cad.getShapeType(shape) === "face") return shape;
+  const parts = cad.getSubShapes(shape, kind);
+  if (parts.length !== 1) {
+    for (const part of parts) cad.release(part);
+    cad.release(shape);
+    throw new Error("The torus could not be built as one body");
+  }
+  cad.release(shape);
+  return parts[0];
+}
+
+/**
+ * Part of a torus and/or a hollow one. The tube's cut is centred on its bottom (angle -pi/2 about the
+ * tube's middle) and reaches half the section angle up each side, so the gap opens at the top; below a whole turn a straight
+ * chord closes it, or, hollow, it is a band of the wall cut off straight towards the middle at both ends.
+ * The cut - only what lies outside the axis for a spindle - is turned round the y axis, the whole way or
+ * by the ring angle from twelve o'clock clockwise seen from above. The bottom is always kept, so it stays
+ * on the floor of the frame, as the mesh in torusSectionGeometry does.
+ */
+function partTorusSolid(cad: OcctKernel, majorRadius: number, minorRadius: number, sectionAngle: number, cavityRadius: number, ringAngle: number): ShapeHandle {
+  const made: ShapeHandle[] = [];
+  const keep = (handle: ShapeHandle) => {
+    made.push(handle);
+    return handle;
+  };
+  try {
+    if (sectionAngle >= 360 && ringAngle >= 360) {
+      // A whole hollow tube: the whole torus less the whole hollow.
+      const outer = keep(wholeTorusSolid(cad, majorRadius, minorRadius));
+      const inner = keep(wholeTorusSolid(cad, majorRadius, cavityRadius));
+      return onlyOne(cad, cad.cut(outer, inner), "solid");
+    }
+    const at = (radius: number, angle: number) => ({ x: majorRadius + radius * Math.cos(angle), y: radius * Math.sin(angle), z: 0 });
+    const disc = (radius: number) => {
+      const circle = keep(cad.makeCircleEdge({ x: majorRadius, y: 0, z: 0 }, { x: 0, y: 0, z: 1 }, radius));
+      return keep(cad.makeFace(keep(cad.makeWire([circle]))));
+    };
+    let face: ShapeHandle;
+    if (sectionAngle >= 360) {
+      face = disc(minorRadius);
+      if (cavityRadius > 0) face = keep(onlyOne(cad, cad.cut(face, disc(cavityRadius)), "face"));
+    } else {
+      const sweep = (sectionAngle * Math.PI) / 180;
+      const middle = -Math.PI / 2;
+      const start = middle + sweep / 2;
+      const end = middle - sweep / 2;
+      const edges: ShapeHandle[] = [keep(cad.makeArcEdge(at(minorRadius, start), at(minorRadius, middle), at(minorRadius, end)))];
+      if (cavityRadius > 0) {
+        edges.push(keep(cad.makeLineEdge(at(minorRadius, end), at(cavityRadius, end))));
+        edges.push(keep(cad.makeArcEdge(at(cavityRadius, end), at(cavityRadius, middle), at(cavityRadius, start))));
+        edges.push(keep(cad.makeLineEdge(at(cavityRadius, start), at(minorRadius, start))));
+      } else {
+        edges.push(keep(cad.makeLineEdge(at(minorRadius, end), at(minorRadius, start))));
+      }
+      face = keep(cad.makeFace(keep(cad.makeWire(edges))));
+    }
+    if (majorRadius < minorRadius) {
+      // A spindle's cut reaches over the axis: only the part outside it is turned, or it would turn through itself.
+      const reach = 4 * (majorRadius + minorRadius) + 1;
+      const corners = [
+        { x: 0, y: -reach, z: 0 },
+        { x: reach, y: -reach, z: 0 },
+        { x: reach, y: reach, z: 0 },
+        { x: 0, y: reach, z: 0 },
+      ];
+      const sides = corners.map((corner, index) => keep(cad.makeLineEdge(corner, corners[(index + 1) % corners.length])));
+      const half = keep(cad.makeFace(keep(cad.makeWire(sides))));
+      face = keep(onlyOne(cad, cad.common(face, half), "face"));
+    }
+    const ringSweep = (ringAngle * Math.PI) / 180;
+    const solid = keep(cad.revolve(face, Y_AXIS, ringAngle >= 360 ? 2 * Math.PI : ringSweep));
+    if (ringAngle >= 360) return cad.transform(solid, [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0]);
+    // Turned about +y the piece runs from +x anticlockwise seen from above; turned on by 90 degrees less the
+    // ring angle, it ends at twelve o'clock, so it runs from twelve o'clock clockwise.
+    const turn = Math.PI / 2 - ringSweep;
+    const cos = Math.cos(turn);
+    const sin = Math.sin(turn);
+    return cad.transform(solid, [cos, 0, sin, 0, 0, 1, 0, 0, -sin, 0, cos, 0]);
   } finally {
     for (const handle of made) cad.release(handle);
   }

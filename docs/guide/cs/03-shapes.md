@@ -42,6 +42,10 @@ Trojúhelník získáte dvěma způsoby. {{ui:shape.polygon}} se třemi stranami
 
 {{ui:shape.sector}} je kotouč, který ubíráte pomocí {{ui:prop.sectorAngle}} (1 až 360°) jako ručičku hodin, od dvanácté ve směru hodinových ručiček. {{ui:prop.innerDiameter}} z něj udělá prstenec nebo jeho výseč (při 0 zůstane díl plný) a {{ui:prop.sectorEndRadius}} zaoblí oba konce do půlkruhu: tak vznikne zakřivená drážka, například pro držáky monitorů a další díly, které se otáčejí a upínají. Průměr a výšku nastavíte jako u válce. Rám zůstává celým kruhem, takže se tvar otáčí kolem středu kruhu.
 
+{{ui:shape.cylinder}} jde zkrátit stejně: pod 360° nechá {{ui:prop.cylinderAngle}} kus jako dílek dortu, od dvanácti hodin po směru hodinových ručiček. Nastavení, která na dílek nepůsobí, například strany, jsou pak skrytá. Dílek zůstává přesným tělesem.
+
+{{ui:prop.boxFrame}} udělá z tvaru {{ui:shape.box}} jedním krokem otevřený rám: zůstanou jen tyče podél jeho dvanácti hran. {{ui:prop.boxFrameX}}, {{ui:prop.boxFrameY}} a {{ui:prop.boxFrameZ}} určují otvor, který prochází ve všech třech směrech; co zbude ze šířky, délky a výšky, tvoří tyče, zpočátku silné 2 mm. Kvádr se sklonem, zúžením nebo zkosením nemůže být rámem, tam je přepínač šedý. Rám zůstává přesným tělesem pro zaoblení a STEP.
+
 {{ui:shape.polygon}} má pod {{ui:prop.sides}} posuvník {{ui:prop.cornerFillet}} a tažný bod na modelu, stejně jako {{ui:shape.roundedBox}}. Jeden poloměr platí pro všechny rohy, při libovolném počtu stran. Zadává se v milimetrech, takže natažený mnohoúhelník si zachová kulaté rohy; největší hodnota je tam, kde se sousední zaoblení dotknou, a 0 je obyčejný mnohoúhelník.
 
 {{ui:prop.polygonFlat}} otočí mnohoúhelník o půl strany, takže vpředu je plochá strana místo rohu. Délka a šířka se měří na rámu kolem mnohoúhelníku: osmiúhelník se ho jinak dotýká čtyřmi rohy, obě míry tedy jdou od rohu k rohu; se zapnutým přepínačem se ho dotýká čtyřmi plochými stranami a obě míry jdou od strany ke straně, což je rozměr klíče. Šestiúhelník má pak ploché strany vpředu a vzadu místo vlevo a vpravo. Při přepnutí zůstane těleso, jak je, a obě čísla se změní s ním.
@@ -92,6 +96,8 @@ Barvy pracovní plochy v nastavení mají vlastní, jednodušší výběr barev 
 Válec, kužel, trubka, elipsa a otvory mají {{ui:prop.sidesFollowSize}} a {{ui:prop.sides}}. {{ui:shape.torus}} má {{ui:prop.torusSides}} kolem prstence a {{ui:prop.torusSteps}} kolem průřezu trubice. Obě hodnoty automaticky sledují velikost, dokud je nenastavíte ručně. Pro zobrazení a STL, 3MF a OBJ se totiž kružnice nahrazuje mnoha úsečkami. Vyšší počet znamená hladší tvar i více trojúhelníků.
 
 {{ui:prop.torusTube}} určuje, jak silný je prstenec při pohledu shora. Výška prstenec jen stlačí nebo natáhne, takže plochý kroužek si otvor ponechá; při polovině vnějšího rozměru se otvor uzavře. Ještě silnější prstenec je širší než kruh: torus zůstane zvenku kulatý a nahoře i dole má místo otvoru prohlubeň; při celém vnějším rozměru je z něj koule. Tažením úchytů se prstenec zvětšuje spolu s tvarem. Přesným tělesem pro zkosení, zaoblení a STEP zůstává jen torus, jehož prstenec je stejně silný, jako je torus vysoký.
+
+{{ui:prop.torusAngle}} (1 až 360°) ponechá jen část trubky: mezera se otevírá nahoře a roste dolů po obou stranách stejně, takže při 180° zbude spodní polovina s plochým vrškem. Spodek zůstává vždy, takže torus leží na podložce. {{ui:prop.torusRingAngle}} ponechá jen část prstence, při pohledu shora od dvanácti hodin po směru hodinových ručiček, s rovnými konci; oba úhly lze kombinovat. {{ui:prop.torusHollow}} udělá trubku dutou jako plavací kruh, stěnu nastavuje {{ui:prop.torusWall}} (zpočátku 1 mm; šedé, dokud je trubka plná).
 
 **Kde počet stran rozhoduje**
 
