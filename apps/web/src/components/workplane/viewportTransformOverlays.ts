@@ -991,7 +991,8 @@ export function syncAlignOverlay(
   }
 
   const next = { guides, handles, spreads };
-
+  // The same handles at the same places are not set again with every frame the view renders.
+  if (overlayRef.current && JSON.stringify(overlayRef.current) === JSON.stringify(next)) return;
   overlayRef.current = next;
   setOverlay(next);
 }
@@ -1123,7 +1124,7 @@ export function syncMirrorOverlay(
     next.guides = next.guides.filter((guide) => !blocked.has(guide.key));
     next.handles = next.handles.filter((handle) => !blocked.has(handle.axis));
   }
-
+  if (overlayRef.current && JSON.stringify(overlayRef.current) === JSON.stringify(next)) return;
   overlayRef.current = next;
   setOverlay(next);
 }

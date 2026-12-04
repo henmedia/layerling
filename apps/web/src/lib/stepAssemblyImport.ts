@@ -166,17 +166,18 @@ export async function importedStepFileWithXcaf(fileName: string, buffer: ArrayBu
     };
 
     // One body: no second read of the file, and the colour the file gives it comes along.
-    if (leaves.length === 1) {
-      const [leaf] = leaves;
+    const alone = (leaf: Leaf) => {
       const body = meshed(leaf, true);
       if (!body) return null;
       const shape = importedShapeFromTriangleSoup(fileName, body.positions, body.normals, "step");
       if (shape.importedMesh) shape.importedMesh.brepStep = body.step;
       if (leaf.color) shape.color = leaf.color;
       return { shapes: [shape], assembly: false, colored: Boolean(leaf.color) };
-    }
+    };
+    if (leaves.length === 1) return alone(leaves[0]);
 
     const parts: ColoredPart[] = [];
+    const partLeaves: Leaf[] = [];
     const steps: string[] = [];
     const tree: StepAssemblyLevel[][] = [];
     for (const leaf of leaves) {
@@ -184,8 +185,12 @@ export async function importedStepFileWithXcaf(fileName: string, buffer: ArrayBu
       if (!body) continue;
       steps.push(body.step);
       parts.push({ label: leaf.name || undefined, color: leaf.color, positions: body.positions, normals: body.normals });
+      partLeaves.push(leaf);
       tree.push(leaf.path);
     }
+    // One body beside leaves without triangles (a datum, an empty helper): it is that one body, meshed as finely as one
+    // alone, instead of reading the whole file a second time and losing its colour (Antigravity, 04.12.2026).
+    if (parts.length === 1) return alone(partLeaves[0]);
     if (parts.length < 2) return null;
     const baseName = fileName.replace(/\.[^.]+$/, "") || "STEP";
     const shapes = placeColoredParts(baseName, parts, (positions, normals) => importedShapeFromTriangleSoup(fileName, positions, normals, "step"))

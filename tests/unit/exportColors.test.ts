@@ -53,6 +53,21 @@ describe("the colours of a 3MF as the slicer's filaments", () => {
     expect(changed[1]).toBe(shapes[1]);
   });
 
+  it("merges into a colour only locked bodies carry, never away from it (Antigravity, 04.12.2026)", () => {
+    const shapes = [box("locked1", "#FFDD00", { locked: true }), box("locked2", "#FFDD00", { locked: true }), box("free", "#FFC800")];
+    const scope = exportColorScope(shapes);
+    for (const [a, b] of [["#FFDD00", "#FFC800"], ["#FFC800", "#FFDD00"]]) {
+      const { from, to } = mergedColorTarget(shapes, a, b, shapes.filter(scope));
+      expect({ from, to }).toEqual({ from: "#FFC800", to: "#FFDD00" });
+      const next = shapesWithColorReplaced(shapes, from, to, scope);
+      expect(next.map((shape) => shape.color)).toEqual(["#FFDD00", "#FFDD00", "#FFDD00"]);
+      expect(next[0]).toBe(shapes[0]);
+    }
+    // Both changeable: the one more bodies carry stays, as before.
+    const open = shapes.map((shape) => ({ ...shape, locked: undefined }));
+    expect(mergedColorTarget(open, "#FFC800", "#FFDD00", open)).toEqual({ from: "#FFC800", to: "#FFDD00" });
+  });
+
   it("writes the colours into the file in that order", () => {
     const triangle = { vertices: [[0, 0, 0], [1, 0, 0], [0, 0, 1]] as [number, number, number][], faces: [[0, 1, 2]] as [number, number, number][] };
     const meshes = [

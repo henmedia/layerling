@@ -2621,6 +2621,14 @@ export function WorkplaneViewport({
   const paintCursorRef = useRef<THREE.Mesh<THREE.SphereGeometry, THREE.MeshBasicMaterial> | null>(null);
   const paintCursorAtRef = useRef<{ x: number; y: number; pressure: number | null } | null>(null);
   const paintCursorFrameRef = useRef<number | null>(null);
+  useEffect(
+    () => () => {
+      // A frame still asked for when the view goes would place the cursor in a scene already let go.
+      if (paintCursorFrameRef.current !== null) cancelAnimationFrame(paintCursorFrameRef.current);
+      paintCursorFrameRef.current = null;
+    },
+    [],
+  );
   // The height band shows as a see-through ring round the body at the pointer's height, as tall as the band.
   const paintBandRef = useRef<THREE.Mesh<THREE.CylinderGeometry, THREE.MeshBasicMaterial> | null>(null);
   const placePaintCursor = useCallback((at: { x: number; y: number; pressure: number | null } | null) => {

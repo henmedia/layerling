@@ -1579,6 +1579,9 @@ export function syncRulerDimensionOverlay(
     return;
   }
   const next = { items };
+  // Drawn again in every frame the view renders: the same labels at the same places are not set again, or the whole
+  // view would be drawn anew by React with each frame.
+  if (previous && JSON.stringify(previous) === JSON.stringify(next)) return;
   overlayRef.current = next;
   setOverlay(next);
 }
@@ -1957,6 +1960,9 @@ export function syncCornerRulerToolOverlay(
     return;
   }
   const next = { items };
+  // Drawn again in every frame the view renders: the same labels at the same places are not set again, or the whole
+  // view would be drawn anew by React with each frame.
+  if (previous && JSON.stringify(previous) === JSON.stringify(next)) return;
   overlayRef.current = next;
   setOverlay(next);
 }

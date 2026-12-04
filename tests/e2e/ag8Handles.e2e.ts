@@ -158,4 +158,26 @@ describe("handles the edge tool's worker leaves alive", () => {
     expect(told(await ask(fillet))).toBe(first);
     await ask({ type: "dispose" });
   });
+
+  it("keeps no edges, wires or sewing steps from a mesh rebuilt with flat faces", async () => {
+    const cad = await worker();
+    // A box as a mesh: two triangles a side, rebuilt as six flat faces (Antigravity full check 04.12.2026, 2.1).
+    const corners = [[0, 0, 0], [40, 0, 0], [40, 0, 30], [0, 0, 30], [0, 20, 0], [40, 20, 0], [40, 20, 30], [0, 20, 30]];
+    const quads = [[0, 1, 2, 3], [4, 7, 6, 5], [0, 4, 5, 1], [1, 5, 6, 2], [2, 6, 7, 3], [3, 7, 4, 0]];
+    const mesh: CadModifierMeshPart = {
+      positions: new Float32Array(corners.flat()),
+      indices: new Uint32Array(quads.flatMap(([a, b, c, d]) => [a, c, b, a, d, c])),
+      hole: false,
+    };
+    const ready = await prepared([mesh]);
+    expect(ready.selectableEdgeIds).toHaveLength(12);
+    const fromMesh = cad.shapeCount;
+    await ask({ type: "dispose" });
+    await prepared([box]);
+    const fromBox = cad.shapeCount;
+    // The same body, the same handles: the solid, its edges and faces, nothing left over from building it.
+    expect(fromMesh).toBe(fromBox);
+    await ask({ type: "dispose" });
+    expect(cad.shapeCount).toBe(0);
+  });
 });

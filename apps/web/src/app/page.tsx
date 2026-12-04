@@ -541,15 +541,23 @@ function projectResourceRecordId(projectId: string, kind: ProjectShapeResourceRe
 /** The kernel's worker is only loaded for a design that has a body to mesh lighter (lib/cadMeshRelief.ts). */
 const remeshCadBrepLater: RemeshCadBrep = (brep, deflection, capped) => import("@/lib/editorSketchCad").then(({ remeshCadBrep }) => remeshCadBrep(brep, deflection, capped));
 
+/** A read that fails closes the database it came through: a connection left open blocks the next upgrade of it. */
+function closingOnFailure<T>(database: IDBDatabase, pending: Promise<T>) {
+  return pending.catch((error: unknown) => {
+    database.close();
+    throw error;
+  });
+}
+
 async function loadProjectShapes(projectId: string, options: { currentStateOnly?: boolean } = {}) {
   const database = await openProjectShapesDb();
-  const record = await new Promise<ProjectShapeRecord | null>((resolve, reject) => {
+  const record = await closingOnFailure(database, new Promise<ProjectShapeRecord | null>((resolve, reject) => {
     const transaction = database.transaction(PROJECT_SHAPES_STORE_NAME, "readonly");
     const request = transaction.objectStore(PROJECT_SHAPES_STORE_NAME).get(projectId);
     request.onerror = () => reject(request.error ?? new Error("Could not load project shapes"));
     request.onsuccess = () => resolve((request.result as ProjectShapeRecord | undefined) ?? null);
     transaction.onerror = () => reject(transaction.error ?? new Error("Could not load project shapes"));
-  });
+  }));
   if (!record) {
     database.close();
     return null;
@@ -580,7 +588,7 @@ async function loadProjectShapes(projectId: string, options: { currentStateOnly?
     };
   }
 
-  const resourceRecords = await new Promise<ProjectShapeResourceRecord[]>((resolve, reject) => {
+  const resourceRecords = await closingOnFailure(database, new Promise<ProjectShapeResourceRecord[]>((resolve, reject) => {
     const transaction = database.transaction(PROJECT_SHAPE_RESOURCES_STORE_NAME, "readonly");
     const store = transaction.objectStore(PROJECT_SHAPE_RESOURCES_STORE_NAME);
     const records: ProjectShapeResourceRecord[] = [];
@@ -599,7 +607,7 @@ async function loadProjectShapes(projectId: string, options: { currentStateOnly?
     transaction.oncomplete = () => resolve(records);
     transaction.onerror = () => reject(transaction.error ?? new Error("Could not load project shape resources"));
     transaction.onabort = () => reject(transaction.error ?? new Error("Could not load project shape resources"));
-  });
+  }));
   database.close();
 
   const meshResources = new Map<string, ImportedMeshResource>();
@@ -700,13 +708,13 @@ async function projectThumbnailDataUrl(thumbnailUrl: string | null | undefined):
  */
 async function loadProjectPackage(projectId: string): Promise<Uint8Array | null> {
   const database = await openProjectShapesDb();
-  const record = await new Promise<ProjectShapeRecord | null>((resolve, reject) => {
+  const record = await closingOnFailure(database, new Promise<ProjectShapeRecord | null>((resolve, reject) => {
     const transaction = database.transaction(PROJECT_SHAPES_STORE_NAME, "readonly");
     const request = transaction.objectStore(PROJECT_SHAPES_STORE_NAME).get(projectId);
     request.onerror = () => reject(request.error ?? new Error("Could not load project shapes"));
     request.onsuccess = () => resolve((request.result as ProjectShapeRecord | undefined) ?? null);
     transaction.onerror = () => reject(transaction.error ?? new Error("Could not load project shapes"));
-  });
+  }));
   database.close();
   const stored = record?.lylPackage ?? record?.skfPackage ?? null;
   return stored ? new Uint8Array(stored) : null;
@@ -1197,14 +1205,16 @@ export default function Home() {
   const [backupFolder, setBackupFolder] = useState<BackupFolderState>(null);
   useEffect(() => {
     let folderName: string | null | undefined;
-    const read = () => {
+    const read = (event?: Event) => {
+      // Told by the folder choice itself: a folder of the same name elsewhere is another folder all the same.
+      const folderChanged = (event as CustomEvent<{ folderChanged?: boolean } | null> | undefined)?.detail?.folderChanged === true;
       void backupFolderState()
         .then((state) => {
           setBackupFolder(state);
           // A folder chosen or forgotten in the editor's settings starts without a last backup: the next one is due
           // at once, not an hour after the last try into the old folder.
           const name = state?.name ?? null;
-          if (folderName !== undefined && name !== folderName) autoBackupTriedRef.current = 0;
+          if (folderChanged || (folderName !== undefined && name !== folderName)) autoBackupTriedRef.current = 0;
           folderName = name;
           setLastFolderBackup(readLastFolderBackup());
         })
@@ -2996,11 +3006,14 @@ export default function Home() {
       await waitForInputPause();
       // A backup started by hand meanwhile goes first; this one tries again in a minute.
       if (backupBusyRef.current) return;
+      // The designs as they are now, after the wait: one made, imported or deleted meanwhile counts as it is.
+      const current = autoBackupDesignsRef.current;
+      if (current.length === 0) return;
       // Counted from when it began, and tried once an hour even when a design could not be read.
       const startedAt = Date.now();
       autoBackupTriedRef.current = startedAt;
       const shapeEntries = await customShapesBackupEntries().catch(() => []);
-      const { zip, skipped } = await packBackup(designs, null, shapeEntries);
+      const { zip, skipped } = await packBackup(current, null, shapeEntries);
       // Only whole backups go into the folder: the folder keeps the last three, and a backup that left a design out
       // would push a whole one out each hour, until none had that design any more.
       if (skipped.length > 0) return;
@@ -3522,7 +3535,13 @@ export default function Home() {
         .catch(() => {
           setDashboardNotice(t("notice.projectShapesDeleteFailed"));
         });
+      // A sketch left half drawn, and the files on disk the design was linked to in this tab, as removeWorkingCopies.
+      void deleteSketchDraft(projectId).catch(() => undefined);
+      forgetLylFile(projectId);
+      (["stl", "3mf"] as const).forEach((format) => forgetExportFile(projectId, format));
     });
+    // What the browser kept beside the designs (views, named selections, measurements) goes with them.
+    removeDesignStorage(deleted.map((project) => project.id));
     if (deleted.length > 1) setDashboardNotice(t("notice.deletedDesigns", { count: deleted.length }));
   };
 

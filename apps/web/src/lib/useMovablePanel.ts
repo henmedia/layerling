@@ -82,10 +82,12 @@ export function useMovablePanel<T extends HTMLElement = HTMLDivElement>(storageK
   const [placement, setPlacement] = useState<Placement | null>(null);
   const placementRef = useRef(placement);
   placementRef.current = placement;
-  const dragRef = useRef<{ pointerId: number; startX: number; startY: number; left: number; top: number } | null>(null);
+  const dragRef = useRef<{ pointerId: number; startX: number; startY: number; left: number; top: number; moved?: boolean } | null>(null);
   /** The spot the panel was dragged away from, when it was docked. */
   const dockRef = useRef<PanelPosition | null>(null);
   const [dragging, setDragging] = useState(false);
+  // Moved by the pointer in this drag: a click on the handle (to fold the panel) moves nothing.
+  const [dragMoved, setDragMoved] = useState(false);
   const areaRef = useRef(area);
   areaRef.current = area;
   const belowRef = useRef(below);
@@ -294,6 +296,11 @@ export function useMovablePanel<T extends HTMLElement = HTMLDivElement>(storageK
   const onPointerMove = useCallback((event: PointerEvent<HTMLElement>) => {
     const drag = dragRef.current;
     if (!drag || drag.pointerId !== event.pointerId) return;
+    if (!drag.moved) {
+      if (event.clientX === drag.startX && event.clientY === drag.startY) return;
+      drag.moved = true;
+      setDragMoved(true);
+    }
     announceRef.current = true;
     setPlacement(place({ left: drag.left + event.clientX - drag.startX, top: drag.top + event.clientY - drag.startY }));
   }, [place]);
@@ -303,7 +310,10 @@ export function useMovablePanel<T extends HTMLElement = HTMLDivElement>(storageK
     if (!drag || drag.pointerId !== event.pointerId) return;
     dragRef.current = null;
     setDragging(false);
+    setDragMoved(false);
     if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId);
+    // A click moved nothing: where the panel stands (perhaps put there by the page, not the user) is not kept as chosen.
+    if (!drag.moved) return;
     const dropped = placementRef.current?.position;
     if (!dropped) return;
     const measured = measure();
@@ -352,6 +362,8 @@ export function useMovablePanel<T extends HTMLElement = HTMLDivElement>(storageK
     /** True once the panel has been moved away from where the stylesheet puts it. */
     moved: placement !== null,
     dragging,
+    /** True while a drag has really moved the panel. */
+    dragMoved,
     currentPosition,
     moveTo,
     release,

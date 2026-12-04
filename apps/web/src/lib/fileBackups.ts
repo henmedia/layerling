@@ -103,8 +103,9 @@ async function transact<T>(stores: string[], mode: IDBTransactionMode, work: (tr
   }
 }
 
-function changed() {
-  if (typeof window !== "undefined") window.dispatchEvent(new CustomEvent(FILE_BACKUPS_CHANGED_EVENT));
+/** `folderChanged`: another backup folder chosen, or none (one of the same name elsewhere included). */
+function changed(folderChanged = false) {
+  if (typeof window !== "undefined") window.dispatchEvent(new CustomEvent(FILE_BACKUPS_CHANGED_EVENT, folderChanged ? { detail: { folderChanged: true } } : undefined));
 }
 
 /** Every backup of this browser, newest first. Never fails: without a database there are none. */
@@ -423,7 +424,7 @@ export async function chooseBackupFolder(): Promise<string | null> {
   });
   // A new folder holds nothing yet: the time of the last backup into the old one would say all is backed up.
   rememberFolderBackup(null);
-  changed();
+  changed(true);
   return folder.name;
 }
 
@@ -433,7 +434,7 @@ export async function forgetBackupFolder() {
     transaction.objectStore(HANDLES).delete(FOLDER_KEY);
   });
   rememberFolderBackup(null);
-  changed();
+  changed(true);
 }
 
 /** A folder that never answers (a drive or cloud that is away) counts as failed: it must not hold a save up. */

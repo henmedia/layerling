@@ -268,7 +268,8 @@ function FloatingBar({ items, favorites }: { items: FavoriteItem[]; favorites: F
   const { moved, moveTo, release, currentPosition, panelRef } = move;
   // Where the bar's left edge stood at its usual spot, from the view's left, while it is pulled inside; null when not pulled.
   const pulledRef = useRef<number | null>(null);
-  if (move.dragging) pulledRef.current = null;
+  // Moved by hand: from now on where the user put it. A click on the handle (folding the bar) leaves it pulled in.
+  if (move.dragMoved) pulledRef.current = null;
   useLayoutEffect(() => {
     const panel = panelRef.current;
     const stage = panel?.closest<HTMLElement>(".workplane-stage");

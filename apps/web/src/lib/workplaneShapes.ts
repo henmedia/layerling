@@ -64,9 +64,22 @@ export function shapeTransformShouldRemainEditable(_shape: WorkplaneShape) {
  * Netzes. Geaendert wird ueber denselben Weg: der Editor baut den Koerper neu
  * und dreht ihn wieder.
  */
+// The same body gives the same object back: the inspector, drawn again with every frame the view turns, keeps what it
+// worked out for the body (its memos go by the object) instead of starting over each frame.
+const withParametricSource = new WeakMap<WorkplaneShape, WorkplaneShape>();
+
 export function shapeWithParametricSource(shape: WorkplaneShape): WorkplaneShape {
-  const source = shape.parametricSource;
-  if (!source) return shape;
+  if (!shape.parametricSource) return shape;
+  let made = withParametricSource.get(shape);
+  if (!made) {
+    made = shapeWithParametricSourceNew(shape);
+    withParametricSource.set(shape, made);
+  }
+  return made;
+}
+
+function shapeWithParametricSourceNew(shape: WorkplaneShape): WorkplaneShape {
+  const source = shape.parametricSource!;
   return {
     ...shape,
     kind: source.kind,

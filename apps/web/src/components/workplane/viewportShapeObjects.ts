@@ -175,6 +175,17 @@ function mergeNextGroup() {
   return true;
 }
 
+/**
+ * Lets go of every merged group body: a design that is closed or left for another keeps none of its groups' meshes (each
+ * up to megabytes, and through them the cached display geometry) in memory for the rest of the session.
+ */
+export function forgetGroupDisplayMeshes() {
+  if (groupMergeTimer !== undefined) clearTimeout(groupMergeTimer);
+  groupMergeTimer = undefined;
+  pendingGroupMerges.clear();
+  displayGroupMeshes.clear();
+}
+
 /** Merges every group that waits, at once: for tests, which draw without waiting. */
 export function flushGroupDisplayMerges() {
   if (groupMergeTimer !== undefined) clearTimeout(groupMergeTimer);
@@ -2906,6 +2917,20 @@ export function createRulerMaterials(shape: WorkplaneShape, sideMaterial: THREE.
   return [sideMaterials[0], sideMaterials[1], topMaterial, sideMaterials[2], sideMaterials[3], sideMaterials[4]];
 }
 
+/** The last pictures of image plates, decoded: few, as each is a whole picture in memory. */
+const decodedImagePlates = new Map<string, HTMLImageElement>();
+const MAX_DECODED_IMAGE_PLATES = 3;
+
+function rememberDecodedImagePlate(dataUrl: string, image: HTMLImageElement) {
+  decodedImagePlates.delete(dataUrl);
+  decodedImagePlates.set(dataUrl, image);
+  while (decodedImagePlates.size > MAX_DECODED_IMAGE_PLATES) {
+    const oldest = decodedImagePlates.keys().next().value;
+    if (oldest === undefined) break;
+    decodedImagePlates.delete(oldest);
+  }
+}
+
 export function createImagePlateMaterials(shape: WorkplaneShape, sideMaterial: THREE.MeshStandardMaterial, onTextureReady?: () => void) {
   const sideMaterials = Array.from({ length: 5 }, (_, index) => (index === 0 ? sideMaterial : cloneOwnMaterial(sideMaterial)));
   // A reference image (#680) is drawn as see-through as it is set; its thin sides go with it.
@@ -2932,11 +2957,29 @@ export function createImagePlateMaterials(shape: WorkplaneShape, sideMaterial: T
   });
 
   if (shape.imagePlate?.dataUrl) {
-    const texture = imageTextureLoader.load(shape.imagePlate.dataUrl, () => {
+    const dataUrl = shape.imagePlate.dataUrl;
+    const decoded = decodedImagePlates.get(dataUrl);
+    let texture: THREE.Texture;
+    if (decoded) {
+      // Decoded already (the plate redrawn for a new see-through value, a slider step each): the picture is taken as it is.
+      decodedImagePlates.delete(dataUrl);
+      decodedImagePlates.set(dataUrl, decoded);
+      texture = new THREE.Texture(decoded);
       texture.needsUpdate = true;
-      topMaterial.needsUpdate = true;
-      onTextureReady?.();
-    });
+    } else {
+      let disposed = false;
+      texture = imageTextureLoader.load(dataUrl, (loaded) => {
+        rememberDecodedImagePlate(dataUrl, loaded.image);
+        // A plate redrawn or taken away while its picture loaded: its texture is gone, and is not to be sent again.
+        if (disposed) return;
+        texture.needsUpdate = true;
+        topMaterial.needsUpdate = true;
+        onTextureReady?.();
+      });
+      texture.addEventListener("dispose", () => {
+        disposed = true;
+      });
+    }
     texture.colorSpace = THREE.SRGBColorSpace;
     texture.anisotropy = 4;
     texture.wrapS = THREE.ClampToEdgeWrapping;

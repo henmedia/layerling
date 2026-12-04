@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { fastEdgesGeometry } from "@/lib/fastEdgesGeometry";
-import { RENDER_LAYER_HELPERS, disposeObject, releaseSharedShapeMaterials, setObjectRenderLayer, type ThreeState } from "@/components/workplane/ViewportOverlays";
+import { RENDER_LAYER_HELPERS, disposeMaterialResource, disposeObject, releaseSharedShapeMaterials, setObjectRenderLayer, trimSharedShapeMaterialCache, type ThreeState } from "@/components/workplane/ViewportOverlays";
 import { createShapeObject } from "@/components/workplane/viewportShapeObjects";
 import type { LidPreviewPart } from "@/lib/lidTool";
 import type { WorkplaneShape } from "@/types/layerling";
@@ -37,8 +37,12 @@ function flatten(object: THREE.Object3D, opacity: number, dark: boolean) {
     mesh.raycast = () => {};
     mesh.castShadow = false;
     mesh.receiveShadow = false;
+    // The material drawn before goes as disposeObject lets it go: a shared one back to its cache, an own one (a painted
+    // body's, an image plate's with its texture) freed, or every preview would leave it behind on the graphics card.
+    const before = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
     releaseSharedShapeMaterials(mesh);
     mesh.userData.sharedShapeMaterialKeys = [];
+    before.forEach(disposeMaterialResource);
     // Pushed back a hair: where a part lies in a face of the body (a magnet's post in its corner, flush with the wall) the
     // body is drawn, not the two flickering through each other.
     mesh.material = new THREE.MeshLambertMaterial({ color: fill, transparent: true, opacity, depthWrite: false, side: THREE.DoubleSide, flatShading: true, polygonOffset: true, polygonOffsetFactor: 2, polygonOffsetUnits: 2 });
@@ -48,6 +52,7 @@ function flatten(object: THREE.Object3D, opacity: number, dark: boolean) {
     lines.renderOrder = 901;
     mesh.add(lines);
   }
+  trimSharedShapeMaterialCache();
 }
 
 /** Draws the preview, replacing what was drawn before; null or no parts takes it away. */

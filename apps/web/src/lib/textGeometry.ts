@@ -699,6 +699,8 @@ function curvedTextMeasure(shape: WorkplaneShape, tight = curvedTextTight(shape)
     geometry.dispose();
   }
   footprintCache.set(key, result);
+  // One entry for every text typed letter by letter: the oldest go.
+  if (footprintCache.size > 256) footprintCache.delete(footprintCache.keys().next().value!);
   return result;
 }
 

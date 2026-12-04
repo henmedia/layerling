@@ -562,7 +562,10 @@ function boundsOf(positions: number[], count: number, transform?: (point: Vec3) 
  * shape's width, depth and height when it is made; a changed parameter keeps a stretch the handles gave it.
  */
 export function bentTubeNaturalDimensions(shape: BentTubeShapeFields) {
-  const mesh = buildBentTubeMesh(bentTubeSettings(shape));
+  return naturalDimensionsOf(buildBentTubeMesh(bentTubeSettings(shape)));
+}
+
+function naturalDimensionsOf(mesh: BentTubeMesh) {
   const { min, max } = boundsOf(mesh.positions, mesh.outerVertexCount);
   const width = max[0] - min[0];
   const height = max[1] - min[1];
@@ -731,9 +734,8 @@ type Placement = Pick<WorkplaneShape, "x" | "z" | "elevation" | "width" | "depth
  * baked, and then the position is the centre of the rotated body's bounds -
  * that case is measured the same way here.
  */
-function startOffset(shape: Placement & BentTubeShapeFields, fitted: { width: number; depth: number; height: number }) {
-  const settings = bentTubeSettings(shape);
-  const mesh = buildBentTubeMesh(settings);
+function startOffset(shape: Placement & BentTubeShapeFields, fitted: { width: number; depth: number; height: number }, meshFor: (fields: BentTubeShapeFields) => BentTubeMesh = (fields) => buildBentTubeMesh(bentTubeSettings(fields))) {
+  const mesh = meshFor(shape);
   const toLocal = localFrame(mesh, fitted.width, fitted.depth, fitted.height);
   const source = shape.parametricSource;
   const baked = Boolean(source);
@@ -773,8 +775,20 @@ function startOffset(shape: Placement & BentTubeShapeFields, fitted: { width: nu
 export function bentTubeParameterPatch(shape: Placement & BentTubeShapeFields, changes: BentTubeShapeFields): Partial<WorkplaneShape> {
   const current = normalizedBentTubeFields(shape);
   const nextFields = normalizedBentTubeFields({ ...current, ...changes });
-  const naturalNow = bentTubeNaturalDimensions(current);
-  const natural = bentTubeNaturalDimensions(nextFields);
+  // Each tube built once: its size and where it starts were worked out from two builds of the same settings each.
+  const built = new Map<string, BentTubeMesh>();
+  const meshFor = (fields: BentTubeShapeFields) => {
+    const settings = bentTubeSettings(fields);
+    const key = JSON.stringify(settings);
+    let mesh = built.get(key);
+    if (!mesh) {
+      mesh = buildBentTubeMesh(settings);
+      built.set(key, mesh);
+    }
+    return mesh;
+  };
+  const naturalNow = naturalDimensionsOf(meshFor(current));
+  const natural = naturalDimensionsOf(meshFor(nextFields));
   // A tube pulled larger or smaller by its handles keeps that stretch: the new size is the new natural size by the
   // factor it had before, so changing the inner profile or the wall does not put it back to its natural size (#737).
   const stretch = (now: number, natural0: number) => (now > 0 && natural0 > 0 && Number.isFinite(now / natural0) ? now / natural0 : 1);
@@ -783,8 +797,8 @@ export function bentTubeParameterPatch(shape: Placement & BentTubeShapeFields, c
     depth: natural.depth * stretch(shape.depth, naturalNow.depth),
     height: natural.height * stretch(shape.height, naturalNow.height),
   };
-  const beforeStart = startOffset(shape, { width: shape.width, depth: shape.depth, height: shape.height });
-  const afterStart = startOffset({ ...shape, ...nextFields }, stretched);
+  const beforeStart = startOffset(shape, { width: shape.width, depth: shape.depth, height: shape.height }, meshFor);
+  const afterStart = startOffset({ ...shape, ...nextFields }, stretched, meshFor);
   const before = beforeStart.offset;
   const after = afterStart.offset;
   // The start's height: the body's floor, half its height up to its centre, and the start's offset from that centre.

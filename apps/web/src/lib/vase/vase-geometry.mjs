@@ -2985,8 +2985,11 @@ export function printWeight(mm3, material = 'pla') {
 /** Volume in mm^3 (divergence theorem) - for weight and filament. */
 export function meshVolume(positions) {
   let v = 0
+  // Read in place: a view of nine numbers made for every triangle was most of the time, and a plain list has no subarray.
   for (let i = 0; i < positions.length; i += 9) {
-    const [ax, ay, az, bx, by, bz, cx, cy, cz] = positions.subarray(i, i + 9)
+    const ax = positions[i], ay = positions[i + 1], az = positions[i + 2]
+    const bx = positions[i + 3], by = positions[i + 4], bz = positions[i + 5]
+    const cx = positions[i + 6], cy = positions[i + 7], cz = positions[i + 8]
     v += ax * (by * cz - bz * cy) - ay * (bx * cz - bz * cx) + az * (bx * cy - by * cx)
   }
   return v / 6

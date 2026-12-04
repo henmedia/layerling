@@ -99,7 +99,14 @@ export function exportColorsAnswer(colors: readonly string[]) {
 }
 
 /** Of two similar colours, the one both become: the one more bodies, parts and strokes carry, else the first. */
-export function mergedColorTarget(shapes: readonly WorkplaneShape[], a: string, b: string) {
+export function mergedColorTarget(shapes: readonly WorkplaneShape[], a: string, b: string, changeable?: readonly WorkplaneShape[]) {
+  if (changeable) {
+    // A colour only locked or hidden bodies carry cannot be given up: the other one becomes it, whatever the counts say.
+    const can = colorUses(changeable);
+    const canA = (can.get(exportColorKey(a) ?? "") ?? 0) > 0;
+    const canB = (can.get(exportColorKey(b) ?? "") ?? 0) > 0;
+    if (canA !== canB) return canA ? { from: a, to: b } : { from: b, to: a };
+  }
   const uses = colorUses(shapes);
   return (uses.get(exportColorKey(b) ?? "") ?? 0) > (uses.get(exportColorKey(a) ?? "") ?? 0) ? { from: a, to: b } : { from: b, to: a };
 }

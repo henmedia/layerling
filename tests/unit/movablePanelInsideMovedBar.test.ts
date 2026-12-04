@@ -94,3 +94,45 @@ describe("the tape measure's buttons, moved away from the measure bar", () => {
     expect(screenBox(tape)).toEqual({ left: 300, top: 50 });
   });
 });
+
+function Handled() {
+  const move = useMovablePanel<HTMLDivElement>("test.handled");
+  useEffect(() => { moveBar = (to) => move.moveTo(to); });
+  return createElement("div", { ref: move.panelRef, "data-role": "bar", style: move.style }, createElement("div", { "data-role": "handle", ...move.handleProps }));
+}
+
+describe("a click on a panel's handle (Antigravity, 04.12.2026)", () => {
+  function fire(target: Element, type: string, x: number, y: number) {
+    act(() => {
+      const event = new MouseEvent(type, { bubbles: true, cancelable: true, button: 0, clientX: x, clientY: y });
+      Object.defineProperty(event, "pointerId", { value: 1 });
+      target.dispatchEvent(event);
+    });
+  }
+
+  function placedByThePage() {
+    (HTMLElement.prototype as unknown as { hasPointerCapture: () => boolean }).hasPointerCapture = () => false;
+    host = document.createElement("div");
+    host.dataset.role = "stage";
+    document.body.appendChild(host);
+    act(() => createRoot(host!).render(createElement(Handled)));
+    // Pulled in by the page (the favourites bar on a narrow screen), not by the user.
+    act(() => moveBar!({ left: 100, top: 100 }));
+    return host.querySelector<HTMLElement>("[data-role=handle]")!;
+  }
+
+  it("does not keep where the page put the panel as chosen", () => {
+    const handle = placedByThePage();
+    fire(handle, "pointerdown", 110, 110);
+    fire(handle, "pointerup", 110, 110);
+    expect(window.localStorage.getItem("test.handled")).toBeNull();
+  });
+
+  it("keeps it once the panel is really dragged", () => {
+    const handle = placedByThePage();
+    fire(handle, "pointerdown", 110, 110);
+    fire(handle, "pointermove", 160, 140);
+    fire(handle, "pointerup", 160, 140);
+    expect(JSON.parse(window.localStorage.getItem("test.handled")!)).toEqual({ left: 150, top: 130 });
+  });
+});

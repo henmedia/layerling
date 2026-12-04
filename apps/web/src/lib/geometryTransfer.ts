@@ -80,6 +80,27 @@ export function packValue(value: unknown, shared?: ReadonlyMap<unknown[], number
   return { value: packedValue, buffers, lists };
 }
 
+/**
+ * The buffers of the typed arrays in an answer (a file's bytes, a face read's positions), to be handed over instead of
+ * copied: only one a view spans whole (a part of a larger buffer would hand over the rest with it), looked for in the
+ * answer itself and its plain objects, not in lists. None twice, and none already in `already`.
+ */
+export function viewTransfer(value: unknown, already: readonly Transferable[] = []): ArrayBuffer[] {
+  const found = new Set<ArrayBuffer>();
+  const known = new Set<unknown>(already);
+  const walk = (current: unknown, depth: number) => {
+    if (ArrayBuffer.isView(current)) {
+      const buffer = current.buffer;
+      if (buffer instanceof ArrayBuffer && current.byteOffset === 0 && current.byteLength === buffer.byteLength && buffer.byteLength > 0 && !known.has(buffer)) found.add(buffer);
+      return;
+    }
+    if (depth > 3 || !isPlainObject(current)) return;
+    for (const key of Object.keys(current)) walk(current[key], depth + 1);
+  };
+  walk(value, 0);
+  return [...found];
+}
+
 /** The transfer list for postMessage. */
 export function packedTransfer(packed: PackedValue): ArrayBuffer[] {
   return packed.buffers.map((buffer) => buffer.buffer as ArrayBuffer);

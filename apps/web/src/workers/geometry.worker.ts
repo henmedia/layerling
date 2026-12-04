@@ -11,7 +11,7 @@ import { overhangFigures } from "@/lib/overhangFigures";
 import { checkLayers, type LayerCheckOptions } from "@/lib/layerCheck";
 import { buildGroupedShapeFromSelection, exportSolidVolume, faceReadPositions, previewSplitConnectors, splitShapeIfCrossed, splitShapeIntoHeightBands } from "@/lib/editorBooleans";
 import { getManifoldRuntime, setManifoldAssetBase } from "@/lib/editorMeshCore";
-import { packValue, packedTransfer, unpackValue } from "@/lib/geometryTransfer";
+import { packValue, packedTransfer, unpackValue, viewTransfer } from "@/lib/geometryTransfer";
 import { resultMeshes, type GeometryWorkerRequest, type GeometryWorkerResponse } from "@/lib/geometryWorkerTypes";
 import type { HeightColourPlan } from "@/lib/threemfImport";
 import { meshExportFile, type MeshExportFormat } from "@/lib/meshExportFile";
@@ -170,6 +170,9 @@ async function handleRequest(event: MessageEvent<GeometryWorkerRequest>) {
       transfer.push(...prepared.transfer);
       return prepared.display;
     });
+    // A file's bytes or a face read's positions are handed over, not copied: made for this answer and kept nowhere here,
+    // unlike what other tasks give back (a simplified mesh stays kept under its key for the next count).
+    if (request.task === "meshExport" || request.task === "face") transfer.push(...viewTransfer(result, transfer));
     post({ requestId: request.requestId, ok: true, payload: packed.value, buffers: packed.buffers, displays }, transfer);
   } catch (error) {
     post({
