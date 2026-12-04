@@ -9264,6 +9264,14 @@ export function WorkplaneViewport({
         }
         // The overlay is gone (Delete, ungroup) and no copy is made: the stand-in pictures go (#2403).
         transform.duplicate?.standIns.forEach((standIn) => standIn.removeFromParent());
+        if (transform.duplicate && transform.hasMoved) {
+          // The shapes that are left stood in for the copies: back to where they began (#2403).
+          clearMoveDimensions();
+          transform.items.forEach((item) => onUpdateShape(item.id, {
+            x: item.startShape.x, z: item.startShape.z, elevation: item.startShape.elevation,
+            rotation: item.startShape.rotation, rotationX: item.startShape.rotationX, rotationZ: item.startShape.rotationZ,
+          }));
+        }
         setPinnedRotationWheelView(null);
         if (transform.kind === "lift") {
           setPinnedMeasureKey(getElevationMeasureKey(transformOverlayRef.current));
