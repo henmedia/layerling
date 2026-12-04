@@ -21383,14 +21383,14 @@ html[data-theme="dark"] .finish-hint {
 
 /* Lock, shield and eye in the properties header (#2413): larger, and a lock or hidden state is a filled orange button that stands out on any colour scheme. */
 .shape-inspector-header .inspector-header-actions .inspector-header-icon {
-  width: 32px;
-  height: 32px;
+  width: 28px;
+  height: 28px;
   border-radius: 7px;
 }
 
 .shape-inspector-header .inspector-header-actions .inspector-header-icon > svg {
-  width: 21px;
-  height: 21px;
+  width: 20px;
+  height: 20px;
 }
 
 .shape-inspector-header .inspector-header-actions .inspector-header-icon.active,

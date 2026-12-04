@@ -9912,6 +9912,20 @@ html[data-theme="dark"]:where([data-palette="graphite"]) .finish-hint {
   color: #909090;
 }
 
+:where(html[data-theme="dark"][data-palette="graphite"]) .shape-inspector-header .inspector-header-actions .inspector-header-icon.active,
+:where(html[data-theme="dark"][data-palette="graphite"]) .shape-inspector-header.movable .inspector-header-actions .inspector-header-icon.active,
+html[data-theme="dark"]:where([data-palette="graphite"]) .shape-inspector-header.movable .inspector-header-actions .inspector-header-icon.active {
+  color: #ffffff;
+  background: #d3710c;
+}
+
+:where(html[data-theme="dark"][data-palette="graphite"]) .shape-inspector-header .inspector-header-actions .inspector-header-icon.active:hover,
+:where(html[data-theme="dark"][data-palette="graphite"]) .shape-inspector-header.movable .inspector-header-actions .inspector-header-icon.active:hover,
+html[data-theme="dark"]:where([data-palette="graphite"]) .shape-inspector-header.movable .inspector-header-actions .inspector-header-icon.active:hover {
+  color: #ffffff;
+  background: #b85f08;
+}
+
 :where(html[data-theme="dark"][data-palette="graphite"]) .dashboard-welcome-hide {
   color: #717171;
   background: transparent;
