@@ -3011,12 +3011,15 @@ export default function Home() {
   const autoBackupDesignsRef = useRef(localDesigns);
   autoBackupDesignsRef.current = localDesigns;
   const autoBackupTriedRef = useRef(0);
+  // The timer's call is under way (it may still be waiting for a pause in the input); autoBackupRunningRef is true only from
+  // when it packs, so a backup by hand is held back only while the two could really hold every design twice (#887).
+  const autoBackupEnteredRef = useRef(false);
   const backupAllIntoFolder = useCallback(async () => {
-    if (autoBackupRunningRef.current || backupBusyRef.current) return;
+    if (autoBackupEnteredRef.current || backupBusyRef.current) return;
     const designs = autoBackupDesignsRef.current;
     const last = Math.max(readLastFolderBackup() ?? 0, autoBackupTriedRef.current) || null;
     if (!fullBackupDue({ lastFullBackup: last, designs, now: Date.now() })) return;
-    autoBackupRunningRef.current = true;
+    autoBackupEnteredRef.current = true;
     try {
       if (!(await backupFolderWritable())) return;
       // Packing every design takes a while on the main thread: not in the middle of a drag or while typing.
@@ -3027,6 +3030,7 @@ export default function Home() {
       // The designs as they are now, after the wait: one made, imported or deleted meanwhile counts as it is.
       const current = autoBackupDesignsRef.current;
       if (current.length === 0) return;
+      autoBackupRunningRef.current = true;
       // Counted from when it began, and tried once an hour even when a design could not be read.
       const startedAt = Date.now();
       autoBackupTriedRef.current = startedAt;
@@ -3046,6 +3050,7 @@ export default function Home() {
       // The next hour tries again; the designs stay where they are.
     } finally {
       autoBackupRunningRef.current = false;
+      autoBackupEnteredRef.current = false;
     }
   }, [packBackup]);
   useEffect(() => {

@@ -61,6 +61,26 @@ describe("empty files in the backup folder", () => {
     expect(folder.files).toEqual({ [full("2026-12-04 10-00-00")]: 10 });
   });
 
+  it("fails when the drive drops the bytes without an error, and never removes a file it did not make", async () => {
+    const files: Record<string, number> = { [full("2026-12-04 07-00-00")]: 1000 };
+    const folder = memoryFolder(files);
+    const original = folder.getFileHandle.bind(folder);
+    folder.getFileHandle = async (name, options) => {
+      const handle = await original(name, options);
+      return { ...handle, createWritable: async () => ({ write: async () => undefined, close: async () => { files[name] = 50; }, abort: async () => undefined }) } as LylFileHandle;
+    };
+    await expect(writeBackupFile(folder, full("2026-12-04 10-00-00"), new Blob(["x".repeat(1000)]))).rejects.toThrow();
+    // Partial file: not empty, so it stays as it is (it is no copy that counts, but also not ours to guess about).
+    expect(files[full("2026-12-04 07-00-00")]).toBe(1000);
+  });
+
+  it("writes nothing when the caller has given up before the write came back", async () => {
+    const folder = memoryFolder({});
+    const guard = { gaveUp: true };
+    await expect(writeBackupFile(folder, full("2026-12-04 10-00-00"), new Blob(["zip"]), guard)).rejects.toThrow();
+    expect(folder.files).toEqual({});
+  });
+
   it("never writes an empty backup", async () => {
     const folder = memoryFolder({});
     await expect(writeBackupFile(folder, full("2026-12-04 10-00-00"), new Blob([]))).rejects.toThrow();
@@ -110,6 +130,8 @@ describe("a backup by hand beside the hourly one", () => {
     expect(guard).toContain('t("notice.autoBackupRunning")');
     // And the hourly one does not start beside a backup by hand.
     const hourly = page.slice(page.indexOf("const backupAllIntoFolder"), page.indexOf("const chooseBackupFolderNow"));
-    expect(hourly).toContain("if (autoBackupRunningRef.current || backupBusyRef.current) return;");
+    expect(hourly).toContain("if (autoBackupEnteredRef.current || backupBusyRef.current) return;");
+    // A manual backup is held back only from when the hourly one packs, not while it waits for a pause in the input.
+    expect(hourly.indexOf("autoBackupRunningRef.current = true")).toBeGreaterThan(hourly.indexOf("await waitForInputPause()"));
   });
 });
