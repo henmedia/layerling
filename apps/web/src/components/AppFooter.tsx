@@ -96,6 +96,7 @@ function joinWithDots(items: ReactNode[]) {
 export function AppFooter({
   variant = "dashboard",
   version,
+  showHoverHints,
   updateInfo,
   onBugReport,
   onShowWelcome,
@@ -103,6 +104,8 @@ export function AppFooter({
 }: {
   variant?: "dashboard" | "editor";
   version: string;
+  /** Off keeps the hover bubble of the installed app and the pen away too (Discussion #2400). */
+  showHoverHints?: boolean;
   updateInfo?: AppUpdateInfo | null;
   /** Im Editor: den Entwurf als Fehlerbericht speichern. */
   onBugReport?: () => void;
@@ -131,7 +134,7 @@ export function AppFooter({
     <>
     {variant === "editor" ? <InstallAppHint variant="editor" /> : null}
     {variant === "editor" ? <TabletHint variant="editor" /> : null}
-    {variant === "editor" ? <PenHoverTips /> : null}
+    {variant === "editor" && showHoverHints !== false ? <PenHoverTips /> : null}
     {sponsor && supportCardEnabled(SUPPORT_SETTINGS) ? <SupportNudge href={sponsor.href} /> : null}
     <footer className={variant === "editor" ? "dashboard-legal editor-legal" : "dashboard-legal"}>
       <div className="dashboard-legal-group">

@@ -1,4 +1,5 @@
 import { queryTokens, searchWords, wordHolds } from "@/lib/commandSearch";
+import { HELD_TITLE } from "@/lib/penHoverTip";
 
 /**
  * The search of the settings window. It reads what the window shows - label, hint and choices of every row - so a new
@@ -98,12 +99,12 @@ function textNodes(root: Element): Text[] {
 
 function rowTexts(element: Element): string[] {
   const texts = textNodes(element).map((node) => node.data);
-  for (const entry of [element, ...element.querySelectorAll("[data-help], [title]")]) {
+  for (const entry of [element, ...element.querySelectorAll(`[data-help], [title], [${HELD_TITLE}]`)]) {
     if (entry.matches(".ribbon-buttons-move, .guide-help-link")) continue;
     // The fields of a shape carry the name of their tab as help, which would find all of them.
     const help = entry.closest(".workspace-shape-card") ? null : entry.getAttribute("data-help");
     if (help) texts.push(help);
-    const title = entry.getAttribute("title");
+    const title = entry.getAttribute("title") ?? entry.getAttribute(HELD_TITLE);
     if (title) texts.push(title);
   }
   return texts;
