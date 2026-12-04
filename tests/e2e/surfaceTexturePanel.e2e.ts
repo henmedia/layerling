@@ -497,6 +497,28 @@ describe("the surface texture card in a shape's settings", () => {
     expect(tabs().map((tab) => tab.textContent)).toEqual(["1Grooves"]);
   });
 
+  it("copies a textured body's texture onto another textured body, keeping that one's place and further groups (Discussion #2333)", async () => {
+    // The first body carries slates; the second grooves on all but its top, which a knurled group of its own takes.
+    const slates = normalizeSurfaceTexture({ pattern: "roof", roofType: "slate", spacing: 7, depth: 0.8 });
+    const from = surfaceTexturedShape(cylinder, textureSurfacePositions(surfaceTextureInput(cylinder), slates, 150_000).positions, slates)!;
+    const source = mount(from);
+    act(() => button(source.panel, "Copy texture")!.click());
+    expect(card(source.panel).textContent).toContain("Roof copied.");
+    act(() => root?.unmount());
+    container?.remove();
+    const grooves = normalizeSurfaceTexture({ pattern: "grooves" });
+    const knurl = normalizeSurfaceTexture({ pattern: "knurl", faces: [{ at: [0.5, 1, 0.5], normal: [0, 1, 0] }] });
+    const other = { ...cylinder, id: "c2" };
+    const onto = surfaceTexturedShape(other, textureSurfacePositions(surfaceTextureInput(other), grooves, 150_000).positions, grooves, Date.now(), [knurl])!;
+    const { panel, calls } = mount(onto);
+    await act(async () => button(panel, "Paste texture")!.click());
+    // Made at once with the copied slates; the knurled top stays as it was.
+    expect(calls.applied[0]).toMatchObject({ pattern: "roof", roofType: "slate", spacing: 7, depth: 0.8, faces: [] });
+    expect(calls.layers[0]).toHaveLength(1);
+    expect(calls.layers[0][0]).toMatchObject({ pattern: "knurl" });
+    expect(patternShown(panel)).toBe("Roof");
+  });
+
   /** A check box of the card by its words. */
   const check = (panel: HTMLElement, name: string) => [...card(panel).querySelectorAll<HTMLLabelElement>("label.check-property")].find((row) => row.textContent === name)?.querySelector("input");
   const swatch = (panel: HTMLElement) => card(panel).querySelector<HTMLInputElement>(".surface-pattern-color input[type=color]");

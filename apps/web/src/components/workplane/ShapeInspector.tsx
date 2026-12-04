@@ -7,7 +7,7 @@ import { GuideHelpLink } from "@/components/GuideHelpLink";
 import { SnapGridMenuItems } from "@/components/workplane/SnapGridMenu";
 import { guideChapterForShape, guideSectionForShape } from "@/lib/guideLinks";
 import { useInspectorCard } from "@/lib/inspectorCards";
-import { Scissors, AlignCenter, Amphora, Boxes, Cone, ChevronDown, ChevronUp, Cylinder, Download, Eraser, Eye, EyeOff, FolderOpen, Grid3x3, ImageUp, Lamp, Lasso, Layers, Link2, Lock, Minus, Move3d, MousePointerClick, Pencil, Plus, RefreshCw, RotateCcw, Rotate3d, Ruler, Shield, ShieldCheck, Shrink, SlidersHorizontal, Spline, Split, Sprout, Tags, Trash2, TrendingDown, Unlock, Waves, X } from "lucide-react";
+import { Scissors, AlignCenter, Amphora, Boxes, ClipboardPaste, Cone, ChevronDown, ChevronUp, Copy, Cylinder, Download, Eraser, Eye, EyeOff, FolderOpen, Grid3x3, ImageUp, Lamp, Lasso, Layers, Link2, Lock, Minus, Move3d, MousePointerClick, Pencil, Plus, RefreshCw, RotateCcw, Rotate3d, Ruler, Shield, ShieldCheck, Shrink, SlidersHorizontal, Spline, Split, Sprout, Tags, Trash2, TrendingDown, Unlock, Waves, X } from "lucide-react";
 import { holdsShapeLock } from "@/lib/shapeLock";
 import { selectionSizeFields, selectionTakesSizes } from "@/lib/selectionSizes";
 import { createPortal } from "react-dom";
@@ -193,7 +193,7 @@ import { localizedError } from "@/lib/userErrors";
 import { normalizeHexColor } from "@/lib/coloredImport";
 import { displayShapeName, makeShapeFromAsset, renamedShapeName, shapeAssetDefaultDimensions } from "@/lib/shapeCatalog";
 import { cylinderToEllipsePatch } from "@/lib/cylinderToEllipse";
-import { rememberSurfaceTexture, surfaceTextureStart } from "@/lib/surfaceTextureMemory";
+import { copiedSurfaceTexture, pastedSurfaceTexture, rememberSurfaceTexture, surfaceTextureStart } from "@/lib/surfaceTextureMemory";
 import { normalizeSurfaceTexture, SURFACE_TEXTURE_AXES, SURFACE_TEXTURE_CAP_EDGES, SURFACE_TEXTURE_CAP_STYLES, SURFACE_TEXTURE_CARBON_WEAVES, SURFACE_TEXTURE_BARK_TYPES, SURFACE_TEXTURE_BRICK_BONDS, SURFACE_TEXTURE_BUMP_GRIDS, SURFACE_TEXTURE_CRACK_STARTS, SURFACE_TEXTURE_TOPO_DEPTH, SURFACE_TEXTURE_TOPO_STYLES, SURFACE_TEXTURE_CRACK_STYLES, SURFACE_TEXTURE_DEFAULTS, SURFACE_TEXTURE_DETAILS, SURFACE_TEXTURE_DIRECTIONS, SURFACE_TEXTURE_IMAGES, SURFACE_TEXTURE_LIMITS, SURFACE_TEXTURE_MASK_MODES, SURFACE_TEXTURE_PROFILES, SURFACE_TEXTURE_PROJECTIONS, SURFACE_TEXTURE_STARTERS, SURFACE_TEXTURE_TILINGS, SURFACE_TEXTURE_SIDING_BOARDS, SURFACE_TEXTURE_ROOF_TYPES, SURFACE_TEXTURE_TIMBER_BRACINGS, SURFACE_TEXTURE_WOOD_CUTS, SURFACE_TEXTURE_WOOD_TYPES, surfaceTextureImageTile, type SurfaceTextureFace, type SurfaceTextureMaskMode, type SurfaceTexturePattern, type SurfaceTextureRegion, type SurfaceTextureSettings } from "@/lib/surfaceTexture";
 import { SURFACE_TEXTURE_OWN_IMAGE_SIZE, surfaceTextureOwnImage } from "@/lib/surfaceTextureImages";
 import { ownImageOutline, SURFACE_IMAGE_OUTLINE_RASTER } from "@/lib/surfaceImageOutline";
@@ -9180,10 +9180,48 @@ export function SurfaceTextureCard({
       await onApply(layers[0], layers.slice(1));
       // The next body's card starts with these settings, until the editor is closed.
       rememberSurfaceTexture(layers[0]);
+      setCopied(copiedSurfaceTexture());
     } finally {
       setBusy(false);
     }
   };
+  // Copy and paste (Discussion #2333): like a format painter, the texture of one body goes onto another that has a
+  // texture of its own already. A body without one starts with the copied texture anyway (see surfaceTextureStart).
+  const [copied, setCopied] = useState(() => copiedSurfaceTexture());
+  const [copiedNote, setCopiedNote] = useState(false);
+  /** Remembers the texture this body carries (its first layer, as made, not what the card shows unapplied) for the next body. */
+  const copyTexture = () => {
+    if (!applied) return;
+    rememberSurfaceTexture(applied);
+    setCopied(copiedSurfaceTexture());
+    setCopiedNote(true);
+  };
+  /**
+   * Makes the texture of this body again with the copied pattern and settings, in the place its own texture had (see
+   * pastedSurfaceTexture); its further layers stay. One click, as a format painter does; undo takes it back.
+   */
+  const pasteTexture = async () => {
+    if (!copied) return;
+    const next = [pastedSurfaceTexture(layers[0], copied), ...layers.slice(1)];
+    if (facePicking || facesShown) onFacePick?.(null, settings.edgeAngle);
+    if (regionDrawing) onRegionDraw?.(false);
+    setLayers(next);
+    setLayerIndex(0);
+    pickedLayer.current = 0;
+    setBusy(true);
+    try {
+      await onApply(next[0], next.slice(1));
+    } finally {
+      setBusy(false);
+    }
+  };
+  // The note "copied" belongs to the body it was copied from.
+  const [copiedNoteShape, setCopiedNoteShape] = useState(shape.id);
+  if (shape.id !== copiedNoteShape) {
+    setCopiedNoteShape(shape.id);
+    setCopiedNote(false);
+    setCopied(copiedSurfaceTexture());
+  }
   return (
     <div className={`property-card ${open ? "" : "collapsed"}`} ref={cardRef}>
       <button
@@ -9880,6 +9918,25 @@ export function SurfaceTextureCard({
                   <span>{t("inspector.surfaceRemove")}</span>
                 </button>
               ) : null}
+              {applied ? (
+                <div className="surface-texture-copy">
+                  <button className="inspector-action-button" type="button" disabled={disabled || busy} onClick={copyTexture}>
+                    <Copy size={17} strokeWidth={2.5} />
+                    <span>{t("inspector.surfaceCopy")}</span>
+                  </button>
+                  <button
+                    className="inspector-action-button"
+                    type="button"
+                    disabled={disabled || busy || !copied}
+                    title={copied ? t("inspector.surfacePasteTitle", { pattern: surfacePatternLabel(copied.pattern) }) : t("inspector.surfacePasteNone")}
+                    onClick={pasteTexture}
+                  >
+                    <ClipboardPaste size={17} strokeWidth={2.5} />
+                    <span>{t("inspector.surfacePaste")}</span>
+                  </button>
+                </div>
+              ) : null}
+              {applied && copiedNote && copied ? <p className="cylinder-wrap-hint" role="status">{t("inspector.surfaceCopied", { pattern: surfacePatternLabel(copied.pattern) })}</p> : null}
             </>
           )}
         </div>

@@ -4,7 +4,7 @@ import { createRoot, type Root } from "react-dom/client";
 import { afterEach, describe, expect, it } from "vitest";
 import { SurfaceTextureCard } from "@/components/workplane/ShapeInspector";
 import { normalizeSurfaceTexture, SURFACE_TEXTURE_DEFAULTS, type SurfaceTextureSettings } from "@/lib/surfaceTexture";
-import { forgetSurfaceTexture, rememberSurfaceTexture, surfaceTextureStart } from "@/lib/surfaceTextureMemory";
+import { copiedSurfaceTexture, forgetSurfaceTexture, pastedSurfaceTexture, rememberSurfaceTexture, surfaceTextureStart } from "@/lib/surfaceTextureMemory";
 import { DEFAULT_WORKPLANE_WORKSPACE } from "@/lib/workplaneSettings";
 import { canonicalizeShape } from "@/lib/workplaneShapes";
 import type { WorkplaneShape } from "@/types/layerling";
@@ -84,5 +84,81 @@ describe("the surface texture made last", () => {
     forgetSurfaceTexture();
     const made = await applyOn(body("c3"));
     expect(made.pattern).toBe(SURFACE_TEXTURE_DEFAULTS.pattern);
+  });
+});
+
+// Discussion #2333: the texture of one body copied onto another that has a texture of its own already, like a format painter.
+describe("copying a surface texture onto a textured body", () => {
+  let container: HTMLDivElement | null = null;
+  let root: Root | null = null;
+  afterEach(() => {
+    act(() => root?.unmount());
+    container?.remove();
+    container = null;
+    root = null;
+    forgetSurfaceTexture();
+  });
+  const side = { at: [1, 0, 0.5] as [number, number, number], normal: [1, 0, 0] as [number, number, number] };
+  const textured = (id: string, settings: Partial<SurfaceTextureSettings>) =>
+    ({ ...body(id), surfaceTexture: normalizeSurfaceTexture(settings), edgeTreatmentHistory: [{ feature: { kind: "surfaceTexture" } }] }) as unknown as WorkplaneShape;
+
+  /** Shows the card of `shape` and gives back what the editor is handed when a texture is made. */
+  const cardFor = (shape: WorkplaneShape) => {
+    const made: SurfaceTextureSettings[][] = [];
+    container = document.createElement("div");
+    document.body.appendChild(container);
+    root = createRoot(container);
+    act(() => root!.render(createElement(SurfaceTextureCard, {
+      shape, workspace: DEFAULT_WORKPLANE_WORKSPACE, disabled: false, open: true, onOpenChange: () => {}, onRemove: () => {},
+      onApply: (settings: SurfaceTextureSettings, layers?: SurfaceTextureSettings[]) => {
+        made.push([settings, ...(layers ?? [])]);
+      },
+    })));
+    const button = (label: string) => [...container!.querySelectorAll<HTMLButtonElement>(".surface-texture-copy button")].find((one) => one.textContent === label)!;
+    return { made, copy: button("Copy texture"), paste: button("Paste texture") };
+  };
+  const close = () => {
+    act(() => root!.unmount());
+    container!.remove();
+    root = null;
+    container = null;
+  };
+
+  it("takes the pattern and its settings but keeps the place of the body's own texture", () => {
+    const own = normalizeSurfaceTexture({ pattern: "knurl", exceptFaces: [side], masks: [{ mode: "exclude", planes: [1, 0, 0, 5] }] });
+    const pasted = pastedSurfaceTexture(own, normalizeSurfaceTexture({ pattern: "roof", spacing: 9, depth: 0.7, faces: [side] }));
+    expect(pasted.pattern).toBe("roof");
+    expect(pasted.spacing).toBe(9);
+    expect(pasted.depth).toBe(0.7);
+    // The body's texture went everywhere but the side its second layer takes: so does the pasted one.
+    expect(pasted.faces).toEqual([]);
+    expect(pasted.exceptFaces).toEqual([side]);
+    expect(pasted.masks).toEqual(own.masks);
+  });
+
+  it("copies on one body and pastes on another with one click each", async () => {
+    // r1 carries slates, r2 knurling on its top.
+    const from = cardFor(textured("r1", { pattern: "roof", spacing: 8, depth: 0.9, faces: [side] }));
+    expect(from.paste.disabled).toBe(true);
+    act(() => from.copy.click());
+    expect(container!.textContent).toContain("copied");
+    expect(copiedSurfaceTexture()?.pattern).toBe("roof");
+    close();
+    const onto = cardFor(textured("r2", { pattern: "knurl", faces: [top] }));
+    expect(onto.paste.disabled).toBe(false);
+    await act(async () => onto.paste.click());
+    // r2 is made again at once: the slates of r1 with their settings, on the top r2 had its own texture on.
+    expect(onto.made).toHaveLength(1);
+    const [made] = onto.made[0];
+    expect(made.pattern).toBe("roof");
+    expect(made.spacing).toBe(8);
+    expect(made.depth).toBe(0.9);
+    expect(made.faces).toEqual([top]);
+  });
+
+  it("has nothing to paste while no texture was copied or made", () => {
+    const card = cardFor(textured("r3", { pattern: "knurl" }));
+    expect(card.paste.disabled).toBe(true);
+    expect(card.made).toHaveLength(0);
   });
 });
