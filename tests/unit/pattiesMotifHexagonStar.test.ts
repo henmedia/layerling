@@ -130,12 +130,10 @@ describe("Patties: the hexagon and the star as ready motifs (Discussion #2055)",
       for (const [turn, bulge, cutEdge] of [[0, 0, false], [60, 0, false], [0, 40, false], [60, 0, true]] as const) {
         const { figures } = pattiesPlan(normalizePatties({ pattern: "motif", motif: "custom", motifLoops, count: 6, gap: 0.4, bulge, turn, cutEdge }), 80, 80);
         expect(figures.length, name).toBeGreaterThan(2);
-        // Parts of one figure may touch; figures never do. Only two loops of different figures are compared, so
-        // loops are compared when they are not the parts of one motif.
-        const parts = Math.max(1, motifLoops.length);
+        // Every two loops are compared, the parts of one figure too: they stay more than a bar apart here, and the
+        // plate's edge may drop single parts, so no fixed count of parts can tell the figures apart.
         for (let i = 0; i < figures.length; i += 1) {
           for (let j = i + 1; j < figures.length; j += 1) {
-            if (Math.floor(i / parts) === Math.floor(j / parts)) continue;
             expect(loopDistance(figures[i], figures[j]), `${name} ${turn} ${bulge} ${cutEdge}`).toBeGreaterThan(0.4 - 1e-4);
           }
         }

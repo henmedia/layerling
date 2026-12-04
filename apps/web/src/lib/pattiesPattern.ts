@@ -1684,7 +1684,7 @@ const MOTIF_FITS = new Map<string, number>();
  * circle's radius is returned.
  */
 function motifFitRadius(own: readonly PattiesLoop[], other: readonly PattiesLoop[], pitch: number, bar: number, cap: number) {
-  const key = `${pitch.toFixed(5)}:${bar.toFixed(5)}:${cap.toFixed(5)}:${own.map((l) => l.map((p) => `${p.x.toFixed(4)},${p.y.toFixed(4)}`).join(" ")).join("|")}#${other === own ? "" : other.map((l) => l.map((p) => `${p.x.toFixed(4)},${p.y.toFixed(4)}`).join(" ")).join("|")}`;
+  const key = `${pitch}:${bar}:${cap}:${own.map((l) => l.map((p) => `${p.x.toFixed(4)},${p.y.toFixed(4)}`).join(" ")).join("|")}#${other === own ? "" : other.map((l) => l.map((p) => `${p.x.toFixed(4)},${p.y.toFixed(4)}`).join(" ")).join("|")}`;
   const known = MOTIF_FITS.get(key);
   if (known !== undefined) return known;
   const step = (pitch * Math.sqrt(3)) / 2;
