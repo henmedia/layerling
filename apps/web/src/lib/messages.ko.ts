@@ -5744,6 +5744,8 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "workspace.showRotationAngles": "회전한 바디의 각도 표시",
   "workspace.showSlideArrows": "빨강 및 초록 이동 화살표 표시",
   "workspace.showSlideArrowsHint": "선택 영역 상단 주변에서 X 또는 Y축으로만 이동시키는 화살표입니다. 작업에 방해가 되면 끌 수 있으며, 회전 화살표와 높이 조절 화살표는 유지됩니다.",
+  "workspace.showHoverHints": "호버 힌트",
+  "workspace.showHoverHintsHint": "마우스가 버튼, 핸들, 화살표 위에 머물 때 브라우저가 보여 주는 작은 라벨(Height, Width, Resize 등)입니다. 작업을 가리면 끄세요. 물음표 도움말과 명령 검색은 그대로 남습니다.",
   "workspace.startInPerspective": "원근 보기로 에디터 시작",
   "workspace.startWithCornerRuler": "직각자를 배치한 상태로 새 디자인 시작",
   "workspace.startWithCornerRulerHint": "이 브라우저에서 만드는 모든 새 디자인에 적용됩니다. 이미 만든 디자인은 그대로 유지됩니다.",

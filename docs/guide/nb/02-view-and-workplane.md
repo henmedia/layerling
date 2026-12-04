@@ -255,6 +255,8 @@ Skissevisningen har sine egne farger: {{ui:workspace.sketchBackground}} for vind
 
 {{ui:workspace.showStepNotices}}: etter et trinn som en sammenslåing forteller en kort melding ved siden av visningskuben hva som ble gjort, og tilbyr {{ui:shortcuts.undo}}. Slått av uteblir disse meldingene; meldinger som vil noe fra deg eller melder om et problem, vises fortsatt, og knappen {{ui:editor.tool.undo}} i verktøybåndet nevner fortsatt trinnet når du peker på den.
 
+{{ui:workspace.showHoverHints}}: de små skiltene som vises når musen hviler på en knapp, et håndtak eller en pil. Slått av holder de seg borte overalt; spørsmålstegnene og kommandosøket ([[Ctrl]]+[[K]]) forklarer fortsatt verktøyene.
+
 {{ui:workspace.viewCubeKeepsTurn}}: et klikk på Topp eller Bunn på visningskuben, eller tastene 5 og 6, ser rett ned eller opp og beholder visningen dreid slik den står, avrundet til nærmeste kvarte omdreining. Hvis du så på platen fra høyre, blir høyre side værende nederst. Av, slik den starter, ligger forsiden alltid nederst.
 
 {{ui:workspace.startView}} bestemmer vinkelen et nytt design åpner i, og som {{ui:camera.home}} går tilbake til. Drei og zoom visningen slik du liker den, og klikk deretter på {{ui:workspace.startViewUseCurrent}}; {{ui:workspace.startViewStandard}} henter tilbake den vanlige visningen forfra til høyre. Det gjelder for alle design i denne nettleseren. Et design du åpner på nytt, åpner fortsatt slik du forlot det.

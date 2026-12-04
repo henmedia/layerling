@@ -255,6 +255,8 @@ A vista de esboço tem suas próprias cores: {{ui:workspace.sketchBackground}} p
 
 {{ui:workspace.showStepNotices}}: depois de um passo como uma união, uma mensagem curta ao lado do cubo de visualização diz o que foi feito e oferece {{ui:shortcuts.undo}}. Desligada, essas mensagens não aparecem; mensagens que pedem algo de você ou relatam um problema continuam aparecendo, e {{ui:editor.tool.undo}} na barra de opções continua nomeando o passo quando você aponta para ele.
 
+{{ui:workspace.showHoverHints}}: os pequenos rótulos que aparecem quando o mouse para sobre um botão, uma alça ou uma seta. Desligados, não aparecem em lugar nenhum; os pontos de interrogação e a busca de comandos ([[Ctrl]]+[[K]]) continuam explicando as ferramentas.
+
 {{ui:workspace.viewCubeKeepsTurn}}: um clique em Superior ou Inferior do cubo de visualização, ou as teclas 5 e 6, olha direto para baixo ou para cima e mantém a vista girada como está, arredondada para o quarto de volta mais próximo. Se você estava olhando a mesa pela direita, o lado direito continua embaixo. Desligado, como começa, a frente fica sempre embaixo.
 
 {{ui:workspace.startView}} define o ângulo em que um novo projeto abre e ao qual {{ui:camera.home}} retorna. Gire e dê zoom na vista do jeito que preferir, depois clique em {{ui:workspace.startViewUseCurrent}}; {{ui:workspace.startViewStandard}} traz de volta a vista comum pela frente à direita. Vale para todo projeto neste navegador. Um projeto que você reabre continua abrindo do jeito que você o deixou.

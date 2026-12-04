@@ -5836,6 +5836,8 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "workspace.showRotationAngles": "Visa vinklar för roterade kroppar",
   "workspace.showSlideArrows": "Visa de röda och gröna flyttpilarna",
   "workspace.showSlideArrowsHint": "Pilarna runt ovansidan av en markering som bara flyttar den längs X eller Y. Stäng av om de är i vägen; vridpilarna och lyftpilen finns kvar.",
+  "workspace.showHoverHints": "Hjälptexter vid hovring",
+  "workspace.showHoverHintsHint": "De små skyltar som webbläsaren visar när musen vilar på en knapp, ett handtag eller en pil (Height, Width, Resize ...). Stäng av om de täcker arbetet; frågetecknen och kommandosökningen finns kvar.",
   "workspace.startInPerspective": "Starta redigeraren i perspektivvy",
   "workspace.startWithCornerRuler": "Starta nya designer med en vinkelhake",
   "workspace.startWithCornerRulerHint": "Gäller för varje ny design i den här webbläsaren. Designer du redan har förblir som de är.",

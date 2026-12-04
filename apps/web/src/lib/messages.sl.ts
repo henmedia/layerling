@@ -5201,6 +5201,8 @@ export const MESSAGES_SL: Partial<Record<MessageKey, string>> = {
   "workspace.showRotationAngles": "Prikaži kote zasukanih teles",
   "workspace.showSlideArrows": "Prikaži rdečo in zeleno puščico za premik",
   "workspace.showSlideArrowsHint": "Puščici na vrhu izbire, ki jo premikata samo vzdolž X ali Y. Izklopi ju, če sta v napoto; puščice za vrtenje in puščica za dvig ostanejo.",
+  "workspace.showHoverHints": "Namigi ob prehodu",
+  "workspace.showHoverHintsHint": "Majhne oznake, ki jih brskalnik pokaže, ko miška obstane na gumbu, ročaju ali puščici (Height, Width, Resize ...). Izklopi jih, če zakrivajo delo; vprašaji in iskanje ukazov ostanejo.",
   "sketch.segmentActions": "Dejanja črte",
   "sketch.curveLine": "Ukrivi črto",
   "sketch.curveLineHint": "Ukrivi to ravno stranico v krivuljo; z vlečenjem obeh ročajev ji oblikuješ obliko",

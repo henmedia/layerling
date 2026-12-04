@@ -255,6 +255,8 @@ Vederea schiței are culorile ei proprii: {{ui:workspace.sketchBackground}} pent
 
 {{ui:workspace.showStepNotices}}: după un pas precum o reuniune, un mesaj scurt de lângă cubul de vizualizare spune ce s-a făcut și oferă {{ui:shortcuts.undo}}. Oprit, aceste mesaje nu mai apar; mesajele care cer ceva de la tine sau raportează o problemă apar în continuare, iar {{ui:editor.tool.undo}} din panglică tot numește pasul când îl indici.
 
+{{ui:workspace.showHoverHints}}: etichetele mici care apar când mouse-ul se oprește pe un buton, un mâner sau o săgeată. Dezactivate, nu apar nicăieri; semnele de întrebare și căutarea de comenzi ([[Ctrl]]+[[K]]) explică în continuare uneltele.
+
 {{ui:workspace.viewCubeKeepsTurn}}: un clic pe Sus sau Jos pe cubul de vizualizare, sau tastele 5 și 6, privește drept în jos sau în sus și păstrează vederea rotită așa cum stă, rotunjită la cel mai apropiat sfert de tură. Dacă te uitai la platformă din dreapta, partea dreaptă rămâne jos. Oprit, cum pornește, fața din față este mereu jos.
 
 {{ui:workspace.startView}} stabilește unghiul în care se deschide un proiect nou și la care revine {{ui:camera.home}}. Rotește și mărește vederea cum îți place, apoi fă clic pe {{ui:workspace.startViewUseCurrent}}; {{ui:workspace.startViewStandard}} readuce vederea obișnuită din față-dreapta. Este valabilă pentru toate proiectele din acest browser. Un proiect pe care îl redeschizi se deschide în continuare așa cum l-ai lăsat.

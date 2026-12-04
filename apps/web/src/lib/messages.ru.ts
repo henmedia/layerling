@@ -5756,6 +5756,8 @@ export const MESSAGES_RU: Partial<Record<MessageKey, string>> = {
   "workspace.showRotationAngles": "Показывать углы повёрнутых тел",
   "workspace.showSlideArrows": "Показывать красную и зелёную стрелки перемещения",
   "workspace.showSlideArrowsHint": "Стрелки сверху выделения, которые двигают его только по X или Y. Выключите, если мешают; стрелки поворота и стрелка подъёма остаются.",
+  "workspace.showHoverHints": "Подсказки при наведении",
+  "workspace.showHoverHintsHint": "Маленькие подписи, которые браузер показывает, когда мышь задерживается на кнопке, маркере или стрелке (Height, Width, Resize ...). Отключите их, если они закрывают работу; вопросительные знаки и поиск команд остаются.",
   "workspace.startInPerspective": "Открывать редактор в перспективном виде",
   "workspace.startWithCornerRuler": "Начинать новые проекты с угольником",
   "workspace.startWithCornerRulerHint": "Действует для каждого нового проекта в этом браузере. Уже существующие проекты остаются как есть.",

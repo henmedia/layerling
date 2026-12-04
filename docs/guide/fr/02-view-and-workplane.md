@@ -253,6 +253,8 @@ La vue d'esquisse a ses propres couleurs : {{ui:workspace.sketchBackground}} pou
 
 {{ui:workspace.showStepNotices}} : après une étape comme une union, un court message à côté du cube de vue dit ce qui a été fait et propose {{ui:shortcuts.undo}}. Désactivé, ces messages n'apparaissent plus ; ceux qui attendent quelque chose de vous ou signalent un problème s'affichent toujours, et {{ui:editor.tool.undo}} dans le ruban nomme toujours l'étape quand vous le survolez.
 
+{{ui:workspace.showHoverHints}} : les petites étiquettes qui apparaissent quand la souris s'arrête sur un bouton, une poignée ou une flèche. Désactivées, elles n'apparaissent nulle part ; les points d'interrogation et la recherche de commandes ([[Ctrl]]+[[K]]) expliquent toujours les outils.
+
 {{ui:workspace.viewCubeKeepsTurn}} : un clic sur Haut ou Bas du cube de vue, ou les touches 5 et 6, regarde droit vers le bas ou vers le haut et garde la vue tournée comme elle est, arrondie au quart de tour le plus proche. Si tu regardais le plateau depuis la droite, le côté droit reste en bas. Désactivé, comme au départ, l'avant est toujours en bas.
 
 {{ui:workspace.startView}} définit l'angle sous lequel s'ouvre une nouvelle conception et auquel revient {{ui:camera.home}}. Tournez et zoomez la vue comme vous l'aimez, puis cliquez sur {{ui:workspace.startViewUseCurrent}} ; {{ui:workspace.startViewStandard}} ramène la vue habituelle de l'avant droit. Cela vaut pour chaque conception de ce navigateur. Une conception que vous rouvrez s'ouvre toujours comme vous l'avez laissée.

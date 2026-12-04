@@ -84,6 +84,11 @@ describe("workplane settings helpers", () => {
     expect(normalizeWorkspaceSettings({}).showSlideArrows).toBe(true);
     expect(normalizeWorkspaceSettings({ showSlideArrows: false }).showSlideArrows).toBe(false);
     expect(normalizeWorkspaceSettings({ showSlideArrows: "no" }).showSlideArrows).toBe(true);
+    // The browser's hover hints can be switched off (Discussion #2400); older settings keep them.
+    expect(DEFAULT_WORKPLANE_WORKSPACE.showHoverHints).toBe(true);
+    expect(normalizeWorkspaceSettings({}).showHoverHints).toBe(true);
+    expect(normalizeWorkspaceSettings({ showHoverHints: false }).showHoverHints).toBe(false);
+    expect(normalizeWorkspaceSettings({ showHoverHints: "no" }).showHoverHints).toBe(true);
     // The message after each step can be switched off (Discussion #1708); older settings keep it.
     expect(DEFAULT_WORKPLANE_WORKSPACE.showStepNotices).toBe(true);
     expect(normalizeWorkspaceSettings({}).showStepNotices).toBe(true);

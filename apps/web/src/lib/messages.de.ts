@@ -5764,6 +5764,8 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "workspace.showRotationAngles": "Drehwinkel gedrehter Körper anzeigen",
   "workspace.showSlideArrows": "Rote und grüne Verschiebepfeile anzeigen",
   "workspace.showSlideArrowsHint": "Die Pfeile oben an der Auswahl, die sie nur entlang X oder Y verschieben. Ausschalten, wenn sie stören; die Drehpfeile und der Hebepfeil bleiben.",
+  "workspace.showHoverHints": "Hinweise beim Überfahren",
+  "workspace.showHoverHintsHint": "Die kleinen Schilder, die der Browser zeigt, wenn die Maus auf einem Knopf, Griff oder Pfeil ruht (Height, Width, Resize ...). Ausschalten, wenn sie die Arbeit verdecken; die Fragezeichen und die Befehlssuche bleiben.",
   "workspace.startInPerspective": "Editor in perspektivischer Ansicht starten",
   "workspace.startWithCornerRuler": "Neue Entwürfe mit Winkellineal beginnen",
   "workspace.startWithCornerRulerHint": "Gilt für jeden neuen Entwurf in diesem Browser. Vorhandene Entwürfe bleiben, wie sie sind.",

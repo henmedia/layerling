@@ -5744,6 +5744,8 @@ export const MESSAGES_RO: Partial<Record<MessageKey, string>> = {
   "workspace.showRotationAngles": "Arată unghiurile corpurilor rotite",
   "workspace.showSlideArrows": "Arată săgețile roșii și verzi de mutare",
   "workspace.showSlideArrowsHint": "Săgețile din jurul părții de sus a unei selecții, care o mută doar pe X sau pe Y. Oprește-le când te incomodează; săgețile de rotire și săgeata de ridicare rămân.",
+  "workspace.showHoverHints": "Sugestii la survol",
+  "workspace.showHoverHintsHint": "Etichetele mici pe care browserul le arată când mouse-ul se oprește pe un buton, un mâner sau o săgeată (Height, Width, Resize ...). Dezactivează-le dacă îți acoperă lucrul; semnele de întrebare și căutarea de comenzi rămân.",
   "workspace.startInPerspective": "Pornește editorul în vedere în perspectivă",
   "workspace.startWithCornerRuler": "Pornește proiectele noi cu un echer",
   "workspace.startWithCornerRulerHint": "Se aplică fiecărui proiect nou din acest browser. Proiectele pe care le ai deja rămân neschimbate.",

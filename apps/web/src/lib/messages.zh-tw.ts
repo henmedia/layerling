@@ -5752,6 +5752,8 @@ export const MESSAGES_ZH_TW: Partial<Record<MessageKey, string>> = {
   "workspace.showRotationAngles": "顯示旋轉後實體的角度",
   "workspace.showSlideArrows": "顯示紅色和綠色移動箭頭",
   "workspace.showSlideArrowsHint": "選取範圍頂部那兩個只沿 X 或 Y 移動它的箭頭。礙事時可關閉；旋轉箭頭和抬升箭頭仍會保留。",
+  "workspace.showHoverHints": "懸停提示",
+  "workspace.showHoverHintsHint": "滑鼠停在按鈕、控點或箭頭上時，瀏覽器顯示的小標籤（Height、Width、Resize 等）。如果它們擋住了你的工作，可以關閉；問號和指令搜尋仍然保留。",
   "workspace.startInPerspective": "編輯器以透視視圖啟動",
   "workspace.startWithCornerRuler": "新設計自帶角尺",
   "workspace.startWithCornerRulerHint": "適用於此瀏覽器中的每個新設計。既有的設計保持不變。",

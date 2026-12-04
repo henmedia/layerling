@@ -5765,6 +5765,8 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "workspace.showRotationAngles": "Hoeken van gedraaide lichamen tonen",
   "workspace.showSlideArrows": "Rode en groene verplaatspijlen tonen",
   "workspace.showSlideArrowsHint": "De pijlen boven aan de selectie die haar alleen langs X of Y verplaatsen. Zet ze uit als ze in de weg zitten; de draaipijlen en de optilpijl blijven.",
+  "workspace.showHoverHints": "Hints bij aanwijzen",
+  "workspace.showHoverHintsHint": "De kleine labels die de browser toont als de muis stilstaat op een knop, een greep of een pijl (Height, Width, Resize ...). Zet ze uit als ze je werk bedekken; de vraagtekens en het zoeken naar commando's blijven.",
   "workspace.startInPerspective": "Editor starten in perspectiefweergave",
   "workspace.startWithCornerRuler": "Nieuwe ontwerpen starten met een winkelhaak",
   "workspace.startWithCornerRulerHint": "Geldt voor elk nieuw ontwerp in deze browser. Bestaande ontwerpen blijven zoals ze zijn.",

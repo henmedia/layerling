@@ -5744,6 +5744,8 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "workspace.showRotationAngles": "Näytä käännettyjen kappaleiden kulmat",
   "workspace.showSlideArrows": "Näytä punaiset ja vihreät siirtonuolet",
   "workspace.showSlideArrowsHint": "Valinnan yläreunan ympärillä olevat nuolet, jotka siirtävät sitä vain X- tai Y-suunnassa. Kytke pois päältä, jos ne ovat tiellä; kiertonuolet ja nostonuoli jäävät näkyviin.",
+  "workspace.showHoverHints": "Vihjeet osoitettaessa",
+  "workspace.showHoverHintsHint": "Pienet kyltit, jotka selain näyttää, kun hiiri pysähtyy painikkeen, kahvan tai nuolen päälle (Height, Width, Resize ...). Sammuta, jos ne peittävät työn; kysymysmerkit ja komentohaku säilyvät.",
   "workspace.startInPerspective": "Avaa muokkain perspektiivinäkymässä",
   "workspace.startWithCornerRuler": "Aloita uudet suunnitelmat suorakulmalla",
   "workspace.startWithCornerRulerHint": "Koskee jokaista uutta suunnitelmaa tässä selaimessa. Jo olemassa olevat suunnitelmasi pysyvät ennallaan.",

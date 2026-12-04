@@ -255,6 +255,8 @@ Sen alla oleva {{ui:workspace.holeOpacity}} määrittää, kuinka peittävinä r
 
 {{ui:workspace.showStepNotices}}: vaiheen, kuten yhdistämisen, jälkeen näkymäkuution vieressä oleva lyhyt viesti kertoo, mitä tehtiin, ja tarjoaa painikkeen {{ui:shortcuts.undo}}. Pois kytkettynä nämä viestit pysyvät poissa; viestit, jotka vaativat sinulta jotain tai kertovat ongelmasta, näkyvät yhä, ja valintanauhan {{ui:editor.tool.undo}} nimeää edelleen vaiheen, kun osoitat sitä.
 
+{{ui:workspace.showHoverHints}}: pienet kyltit, jotka ilmestyvät, kun hiiri pysähtyy painikkeen, kahvan tai nuolen päälle. Pois päältä ne eivät näy missään; kysymysmerkit ja komentohaku ([[Ctrl]]+[[K]]) selittävät työkalut edelleen.
+
 {{ui:workspace.viewCubeKeepsTurn}}: näkymäkuution Ylhäältä- tai Alhaalta-kohdan napsautus tai näppäimet 5 ja 6 katsovat suoraan alas tai ylös ja pitävät näkymän käännettynä nykyiseen suuntaansa pyöristettynä lähimpään neljänneskierrokseen. Jos katsoit alustaa oikealta, oikea puoli pysyy alareunassa. Pois päältä, kuten oletuksena, etupuoli on aina alareunassa.
 
 {{ui:workspace.startView}} määrittää kulman, jossa uusi suunnitelma avautuu ja johon {{ui:camera.home}} palaa. Käännä ja zoomaa näkymä haluamaksesi ja napsauta sitten {{ui:workspace.startViewUseCurrent}}; {{ui:workspace.startViewStandard}} palauttaa tavanomaisen näkymän edestä oikealta. Se koskee kaikkia suunnitelmia tässä selaimessa. Aiemmin avaamasi suunnitelma avautuu edelleen sellaisena kuin sen jätit.

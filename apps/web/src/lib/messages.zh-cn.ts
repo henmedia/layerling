@@ -5752,6 +5752,8 @@ export const MESSAGES_ZH_CN: Partial<Record<MessageKey, string>> = {
   "workspace.showRotationAngles": "显示旋转后实体的角度",
   "workspace.showSlideArrows": "显示红色和绿色移动箭头",
   "workspace.showSlideArrowsHint": "选中项顶部那两个只沿 X 或 Y 移动它的箭头。碍事时可关闭；旋转箭头和抬升箭头仍会保留。",
+  "workspace.showHoverHints": "悬停提示",
+  "workspace.showHoverHintsHint": "鼠标停在按钮、手柄或箭头上时，浏览器显示的小标签（Height、Width、Resize 等）。如果它们遮住了你的工作，可以关闭；问号和命令搜索仍然保留。",
   "workspace.startInPerspective": "编辑器以透视视图启动",
   "workspace.startWithCornerRuler": "新设计自带直角尺",
   "workspace.startWithCornerRulerHint": "适用于此浏览器中的每个新设计。已有的设计保持不变。",

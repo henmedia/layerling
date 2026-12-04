@@ -5760,6 +5760,8 @@ export const MESSAGES_HE: Partial<Record<MessageKey, string>> = {
   "workspace.showRotationAngles": "הצגת הזוויות של גופים מסובבים",
   "workspace.showSlideArrows": "הצגת חיצי ההזזה האדום והירוק",
   "workspace.showSlideArrowsHint": "החיצים סביב ראש הבחירה שמזיזים אותה רק לאורך X או Y. כיבוי כשהם מפריעים; חיצי הסיבוב וחץ ההרמה נשארים.",
+  "workspace.showHoverHints": "רמזים בריחוף",
+  "workspace.showHoverHintsHint": "התוויות הקטנות שהדפדפן מציג כשהעכבר נח על כפתור, ידית או חץ (Height, Width, Resize ...). כבו אותן אם הן מסתירות את העבודה; סימני השאלה וחיפוש הפקודות נשארים.",
   "workspace.startInPerspective": "פתיחת העורך בתצוגת פרספקטיבה",
   "workspace.startWithCornerRuler": "פתיחת עיצובים חדשים עם זווית נגרים בנקודת האפס",
   "workspace.startWithCornerRulerHint": "חל על כל עיצוב חדש בדפדפן הזה. עיצובים קיימים נשארים כמו שהם.",

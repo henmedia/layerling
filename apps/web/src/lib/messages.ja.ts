@@ -5409,6 +5409,8 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "workspace.showRotationAngles": "回転したボディの角度を表示",
   "workspace.showSlideArrows": "赤と緑の移動矢印を表示",
   "workspace.showSlideArrowsHint": "選択範囲の上にある、X または Y 方向にだけ移動させる矢印です。邪魔なときはオフにします。回転矢印と持ち上げ矢印は残ります。",
+  "workspace.showHoverHints": "ホバーヒント",
+  "workspace.showHoverHintsHint": "マウスがボタン、ハンドル、矢印の上で止まったときにブラウザーが表示する小さなラベル（Height、Width、Resize など）。作業の邪魔になるときはオフにします。ヘルプの「？」とコマンド検索は残ります。",
   "workspace.startInPerspective": "エディターを透視投影表示で開始",
   "workspace.startWithCornerRuler": "新しいデザインを角定規を置いて開始",
   "workspace.startWithCornerRulerHint": "このブラウザーで作るすべての新しいデザインに適用されます。既存のデザインはそのままです。",

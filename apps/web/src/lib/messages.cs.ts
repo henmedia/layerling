@@ -5750,6 +5750,8 @@ export const MESSAGES_CS: Record<MessageKey, string> = {
   "workspace.showRotationAngles": "Zobrazit úhly natočených těles",
   "workspace.showSlideArrows": "Zobrazit červenou a zelenou šipku posunu",
   "workspace.showSlideArrowsHint": "Šipky nahoře u výběru, které ho posouvají jen ve směru X nebo Y. Vypněte je, když překážejí; šipky otáčení a šipka zvednutí zůstanou.",
+  "workspace.showHoverHints": "Nápovědy při najetí",
+  "workspace.showHoverHintsHint": "Malé štítky, které prohlížeč ukáže, když myš spočine na tlačítku, úchytu nebo šipce (Height, Width, Resize ...). Vypněte je, pokud zakrývají práci; otazníky a vyhledávání příkazů zůstávají.",
   "workspace.startInPerspective": "Spouštět editor v perspektivním pohledu",
   "workspace.startWithCornerRuler": "Začínat nové návrhy s úhelníkem",
   "workspace.startWithCornerRulerHint": "Platí pro každý nový návrh v tomto prohlížeči. Stávající návrhy zůstanou, jak jsou.",

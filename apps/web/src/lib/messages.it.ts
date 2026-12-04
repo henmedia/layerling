@@ -5825,6 +5825,8 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "workspace.showRotationAngles": "Mostra gli angoli di rotazione dei corpi",
   "workspace.showSlideArrows": "Mostra le frecce di spostamento rossa e verde",
   "workspace.showSlideArrowsHint": "Le frecce sopra la selezione che la spostano solo lungo X o Y. Disattivale se danno fastidio; le frecce di rotazione e quella di sollevamento restano.",
+  "workspace.showHoverHints": "Suggerimenti al passaggio",
+  "workspace.showHoverHintsHint": "Le piccole etichette che il browser mostra quando il mouse si ferma su un pulsante, una maniglia o una freccia (Height, Width, Resize ...). Disattivale se coprono il lavoro; i punti interrogativi e la ricerca dei comandi restano.",
   "workspace.startInPerspective": "Avvia l'editor in vista prospettica",
   "workspace.startWithCornerRuler": "Avvia i nuovi progetti con una squadra",
   "workspace.startWithCornerRulerHint": "Vale per ogni nuovo progetto in questo browser. I progetti che esistono già restano come sono.",

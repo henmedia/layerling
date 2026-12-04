@@ -5749,6 +5749,8 @@ export const MESSAGES_FR: Partial<Record<MessageKey, string>> = {
   "workspace.showRotationAngles": "Afficher les angles des corps tournés",
   "workspace.showSlideArrows": "Afficher les flèches de déplacement rouge et verte",
   "workspace.showSlideArrowsHint": "Les flèches en haut de la sélection qui la déplacent uniquement le long de X ou Y. Désactivez-les si elles gênent ; les flèches de rotation et la flèche de levée restent.",
+  "workspace.showHoverHints": "Info-bulles au survol",
+  "workspace.showHoverHintsHint": "Les petites étiquettes que le navigateur affiche quand la souris s'arrête sur un bouton, une poignée ou une flèche (Height, Width, Resize ...). Désactivez-les si elles masquent votre travail ; les points d'interrogation et la recherche de commandes restent.",
   "workspace.startInPerspective": "Démarrer l'éditeur en vue perspective",
   "workspace.startWithCornerRuler": "Commencer les nouveaux designs avec un carré de charpente",
   "workspace.startWithCornerRulerHint": "Vaut pour chaque nouveau design de ce navigateur. Les designs existants restent tels quels.",

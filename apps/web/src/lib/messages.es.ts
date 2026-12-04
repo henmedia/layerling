@@ -5842,6 +5842,8 @@ export const MESSAGES_ES: Partial<Record<MessageKey, string>> = {
   "workspace.showRotationAngles": "Mostrar los ángulos de los cuerpos girados",
   "workspace.showSlideArrows": "Mostrar las flechas de mover roja y verde",
   "workspace.showSlideArrowsHint": "Las flechas en la parte superior de la selección que la mueven solo a lo largo de X o Y. Desactívalas si estorban; las flechas de girar y la de elevar se quedan.",
+  "workspace.showHoverHints": "Avisos al pasar el ratón",
+  "workspace.showHoverHintsHint": "Las etiquetas pequeñas que muestra el navegador cuando el ratón se detiene sobre un botón, un tirador o una flecha (Height, Width, Resize ...). Desactívalas si tapan tu trabajo; los signos de interrogación y la búsqueda de comandos siguen ahí.",
   "workspace.startInPerspective": "Abrir el editor en vista en perspectiva",
   "workspace.startWithCornerRuler": "Empezar los diseños nuevos con una escuadra",
   "workspace.startWithCornerRulerHint": "Vale para cada diseño nuevo de este navegador. Los diseños que ya existen se quedan como están.",

@@ -254,6 +254,8 @@ Con {{ui:workspace.startWithScrollbars}} un progetto si apre con le barre di sco
 
 {{ui:workspace.showStepNotices}}: dopo un passo come un'unione, un breve messaggio accanto al cubo di vista dice cosa è stato fatto e offre {{ui:shortcuts.undo}}. Disattivato, questi messaggi non compaiono; quelli che ti chiedono qualcosa o segnalano un problema compaiono comunque, e {{ui:editor.tool.undo}} nella barra multifunzione indica ancora il passo quando ci passi sopra.
 
+{{ui:workspace.showHoverHints}}: le piccole etichette che compaiono quando il mouse si ferma su un pulsante, una maniglia o una freccia. Disattivate, non compaiono da nessuna parte; i punti interrogativi e la ricerca dei comandi ([[Ctrl]]+[[K]]) continuano a spiegare gli strumenti.
+
 {{ui:workspace.viewCubeKeepsTurn}}: un clic su Alto o Basso del cubo di vista, o i tasti 5 e 6, guarda dritto in basso o in alto e lascia la vista ruotata com'è, arrotondata al quarto di giro più vicino. Se guardavi il piano da destra, il lato destro resta in basso. Disattivato, come all'inizio, il fronte è sempre in basso.
 
 {{ui:workspace.startView}} fissa l'angolo da cui si apre un nuovo progetto e a cui torna {{ui:camera.home}}. Ruota e ingrandisci la vista come ti piace, poi fai clic su {{ui:workspace.startViewUseCurrent}}; {{ui:workspace.startViewStandard}} riporta la vista consueta da davanti a destra. Vale per ogni progetto in questo browser. Un progetto che riapri si apre comunque come lo hai lasciato.

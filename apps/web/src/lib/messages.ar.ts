@@ -5849,6 +5849,8 @@ export const MESSAGES_AR: Partial<Record<MessageKey, string>> = {
   "workspace.showRotationAngles": "إظهار زوايا الأجسام المدارة",
   "workspace.showSlideArrows": "إظهار أسهم التحريك الحمراء والخضراء",
   "workspace.showSlideArrowsHint": "الأسهم أعلى التحديد التي تحرّكه على X أو Y فقط. أوقفها إن كانت تعيق العمل؛ تبقى أسهم التدوير وسهم الرفع.",
+  "workspace.showHoverHints": "تلميحات المرور",
+  "workspace.showHoverHintsHint": "التسميات الصغيرة التي يعرضها المتصفح عندما يتوقف المؤشر على زر أو مقبض أو سهم (الارتفاع، العرض، تغيير الحجم ...). أوقفها إن غطّت عملك؛ تبقى علامات الاستفهام والبحث عن الأوامر.",
   "workspace.startInPerspective": "بدء المحرر في عرض المنظور (Perspective)",
   "workspace.startWithCornerRuler": "بدء التصاميم الجديدة مع زاوية النجار",
   "workspace.startWithCornerRulerHint": "ينطبق على كل تصميم جديد في هذا المتصفح. تبقى التصاميم الموجودة كما هي.",

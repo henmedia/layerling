@@ -5744,6 +5744,8 @@ export const MESSAGES_NB: Partial<Record<MessageKey, string>> = {
   "workspace.showRotationAngles": "Vis vinklene på roterte legemer",
   "workspace.showSlideArrows": "Vis de røde og grønne flyttepilene",
   "workspace.showSlideArrowsHint": "Pilene rundt toppen av et utvalg som bare flytter det langs X eller Y. Slå av hvis de er i veien; dreiepilene og løftepilen blir værende.",
+  "workspace.showHoverHints": "Hint ved sveving",
+  "workspace.showHoverHintsHint": "De små skiltene nettleseren viser når musen hviler på en knapp, et håndtak eller en pil (Height, Width, Resize ...). Slå av hvis de dekker arbeidet; spørsmålstegnene og kommandosøket blir.",
   "workspace.startInPerspective": "Start redigeringsvisningen i perspektivvisning",
   "workspace.startWithCornerRuler": "Start nye design med en vinkelhake",
   "workspace.startWithCornerRulerHint": "Gjelder for alle nye design i denne nettleseren. Design du allerede har, forblir som de er.",

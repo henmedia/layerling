@@ -5768,6 +5768,8 @@ export const MESSAGES_PL: Partial<Record<MessageKey, string>> = {
   "workspace.showRotationAngles": "Pokazuj kąty obróconych brył",
   "workspace.showSlideArrows": "Pokazuj czerwoną i zieloną strzałkę przesuwania",
   "workspace.showSlideArrowsHint": "Strzałki u góry zaznaczenia, które przesuwają je tylko wzdłuż X lub Y. Wyłącz je, gdy przeszkadzają; strzałki obrotu i strzałka podnoszenia zostają.",
+  "workspace.showHoverHints": "Podpowiedzi po najechaniu",
+  "workspace.showHoverHintsHint": "Małe etykiety, które przeglądarka pokazuje, gdy mysz zatrzyma się na przycisku, uchwycie lub strzałce (Height, Width, Resize ...). Wyłącz je, jeśli zasłaniają pracę; znaki zapytania i wyszukiwarka poleceń zostają.",
   "workspace.startInPerspective": "Uruchamiaj edytor w widoku perspektywicznym",
   "workspace.startWithCornerRuler": "Zaczynaj nowe projekty z kątownikiem",
   "workspace.startWithCornerRulerHint": "Dotyczy każdego nowego projektu w tej przeglądarce. Istniejące projekty pozostają bez zmian.",

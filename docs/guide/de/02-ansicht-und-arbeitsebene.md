@@ -255,6 +255,8 @@ Die Skizzenansicht hat eigene Farben: {{ui:workspace.sketchBackground}} für das
 
 {{ui:workspace.showStepNotices}}: Nach einem Schritt wie Vereinen sagt eine kurze Meldung neben dem Ansichtswürfel, was geschehen ist, und bietet {{ui:shortcuts.undo}} an. Ausgeschaltet bleiben diese Meldungen weg; Meldungen, die etwas von dir wollen oder ein Problem melden, erscheinen weiter, und {{ui:editor.tool.undo}} im Menüband nennt den Schritt weiterhin, wenn du darauf zeigst.
 
+{{ui:workspace.showHoverHints}}: die kleinen Schilder, die erscheinen, wenn die Maus auf einem Knopf, einem Griff oder einem Pfeil ruht. Ausgeschaltet bleiben sie überall weg; die Fragezeichen und die Befehlssuche ([[Strg]]+[[K]]) erklären die Werkzeuge weiterhin.
+
 {{ui:workspace.viewCubeKeepsTurn}}: Ein Klick auf Oben oder Unten im Ansichtswürfel, oder die Tasten 5 und 6, schaut gerade hinunter oder hinauf und lässt die Ansicht so gedreht, wie sie steht, auf die nächste Vierteldrehung gerundet. Hast du die Platte von rechts angeschaut, bleibt die rechte Seite unten. Aus, wie zu Beginn, liegt die Vorderseite immer unten.
 
 {{ui:workspace.startView}} legt den Blickwinkel fest, in dem ein neuer Entwurf öffnet und zu dem {{ui:camera.home}} zurückkehrt. Dreh und zoome die Ansicht, wie du sie magst, und klicke dann {{ui:workspace.startViewUseCurrent}}; {{ui:workspace.startViewStandard}} bringt den gewohnten Blick von vorne rechts zurück. Das gilt für alle Entwürfe in diesem Browser. Ein Entwurf, den du wieder öffnest, öffnet weiter so, wie du ihn verlassen hast.

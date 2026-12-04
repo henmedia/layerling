@@ -5514,6 +5514,8 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "workspace.showRotationAngles": "Vis vinkler på vendte former",
   "workspace.showSlideArrows": "Vis de røde og grønne flyttepile",
   "workspace.showSlideArrowsHint": "Pilene øverst ved markeringen, der kun flytter den langs X eller Y. Slå dem fra, når de er i vejen; drejepilene og løftepilen bliver.",
+  "workspace.showHoverHints": "Hjælpetekster ved berøring",
+  "workspace.showHoverHintsHint": "De små skilte, browseren viser, når musen hviler på en knap, et håndtag eller en pil (Height, Width, Resize ...). Slå fra, hvis de dækker dit arbejde; spørgsmålstegnene og kommandosøgningen bliver.",
   "workspace.startInPerspective": "Start editoren i perspektivvisning",
   "workspace.startWithCornerRuler": "Start nye designs med vinkelmåler",
   "workspace.startWithCornerRulerHint": "Gælder hvert nyt design i denne browser. Eksisterende designs forbliver, som de er.",
