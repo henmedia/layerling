@@ -21380,3 +21380,29 @@ html[data-theme="dark"] .finish-preset-swatch {
 html[data-theme="dark"] .finish-hint {
   color: #b9a68f;
 }
+
+/* Lock, shield and eye in the properties header (#2413): larger, and a lock or hidden state is a filled orange button that stands out on any colour scheme. */
+.shape-inspector-header .inspector-header-actions .inspector-header-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 7px;
+}
+
+.shape-inspector-header .inspector-header-actions .inspector-header-icon > svg {
+  width: 21px;
+  height: 21px;
+}
+
+.shape-inspector-header .inspector-header-actions .inspector-header-icon.active,
+.shape-inspector-header.movable .inspector-header-actions .inspector-header-icon.active,
+html[data-theme="dark"] .shape-inspector-header.movable .inspector-header-actions .inspector-header-icon.active {
+  color: #ffffff;
+  background: #d3710c;
+}
+
+.shape-inspector-header .inspector-header-actions .inspector-header-icon.active:hover,
+.shape-inspector-header.movable .inspector-header-actions .inspector-header-icon.active:hover,
+html[data-theme="dark"] .shape-inspector-header.movable .inspector-header-actions .inspector-header-icon.active:hover {
+  color: #ffffff;
+  background: #b85f08;
+}
