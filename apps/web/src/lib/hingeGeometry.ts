@@ -69,6 +69,8 @@ export const MIN_HINGE_ANGLE = -180;
 export const MAX_HINGE_ANGLE = 180;
 const MIN_LEAF = 0.4;
 const MIN_KNUCKLE_LENGTH = 1;
+/** What a tiny hinge keeps of a knuckle's length and between bore and outside, when the clearance has to give way. */
+const TINY_HINGE_KEEP = 0.05;
 /** The cone hinge needs a cone at least this big to hold; knuckles that are too short for it are made fewer. */
 const MIN_CONE_RADIUS = 0.8;
 /** A wall at least this thick stays in a knuckle between the two recesses. */
@@ -333,7 +335,14 @@ export function hingePlan(shape: HingeShapeFields) {
   const width = Math.max(1, shape.width);
   const height = Math.max(1, shape.height);
   const radius = height / 2;
-  const clearance = normalizeHingeClearance(shape.hingeClearance);
+  // A tiny hinge with a large clearance had knuckles of no length or less, and a bore wider than its knuckle, an open
+  // body (Antigravity, 04.12.2026, measured: a 1 mm wide hinge from 0.5 mm clearance, one 1-1.5 mm high from 0.35 mm).
+  // The clearance is held below where that starts; a hinge that was whole keeps its clearance.
+  const askedStyle = normalizeHingeStyle(shape.hingeStyle, shape.hingePinless);
+  const fewestKnuckles = askedStyle === "liftOff" ? 2 : MIN_HINGE_KNUCKLES;
+  // A cone hinge has no bore.
+  const boreRoom = askedStyle === "cone" ? Number.POSITIVE_INFINITY : radius - 0.1 - TINY_HINGE_KEEP;
+  const clearance = Math.max(MIN_HINGE_CLEARANCE, Math.min(normalizeHingeClearance(shape.hingeClearance), (width - fewestKnuckles * TINY_HINGE_KEEP) / (fewestKnuckles - 1), boreRoom));
   const pinDiameter = normalizeHingePinDiameter(shape.hingePinDiameter, height, clearance);
   const pinRadius = pinDiameter / 2;
   const boreRadius = pinRadius + clearance;
@@ -367,7 +376,8 @@ export function hingePlan(shape: HingeShapeFields) {
   // Knuckles too short to carry a cone are made fewer, the way ones shorter than 1 mm are.
   if (style === "cone") while (knuckles > MIN_HINGE_KNUCKLES && hingeConeRadius(lengthFor(knuckles), height, clearance) < MIN_CONE_RADIUS) knuckles -= 2;
   const knuckleLength = lengthFor(knuckles);
-  const largestCone = Math.max(0.3, hingeConeRadius(knuckleLength, height, clearance));
+  // At least 0.3, but never more than half the knuckle: a larger one came out the far side (Antigravity, 04.12.2026).
+  const largestCone = Math.min(Math.max(0.3, hingeConeRadius(knuckleLength, height, clearance)), knuckleLength / 2);
   const coneRadius = style === "cone"
     ? Number.isFinite(shape.hingeConeSize) && (shape.hingeConeSize as number) > 0 ? clamp((shape.hingeConeSize as number) / 2, 0.3, largestCone) : largestCone
     : 0;

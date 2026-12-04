@@ -849,7 +849,7 @@ export function threadSettings(shape: ThreadShapeFields): ThreadSettings {
     chamferLow,
     // Die Aussenfase kennt ihre Grenze erst, wenn Kopfhoehe und Ansenkung
     // feststehen - bei der Mutter frisst die Ansenkung von innen mit.
-    headChamfer: normalizeThreadHeadChamfer(shape.threadHeadChamfer, { ...head, headHeight, ...drive, clearance, chamfer, chamferLow, profile, ...collar }),
+    headChamfer: normalizeThreadHeadChamfer(shape.threadHeadChamfer, { ...head, headHeight, ...drive, clearance, chamfer, chamferLow, profile, ...collar, quality: normalizeThreadQuality(shape.threadQuality) }),
     ...drive,
     ...collar,
   };
@@ -1307,7 +1307,7 @@ function circleThrough(a: DrivePoint, b: DrivePoint, c: DrivePoint) {
 }
 
 type HeadChamferShape = Pick<ThreadSettings, "role" | "head" | "diameter" | "pitch" | "headHeight" | "profile">
-  & { clearance?: number; chamfer?: number; chamferLow?: number; headDiameter?: number; drive?: ThreadDrive; driveSize?: number; collarHeight?: number; collarDiameter?: number };
+  & { clearance?: number; chamfer?: number; chamferLow?: number; headDiameter?: number; drive?: ThreadDrive; driveSize?: number; collarHeight?: number; collarDiameter?: number; quality?: number };
 
 /**
  * Der Kopf steht auf seinem freien Ende. `inscribed` ist der kleinste Radius
@@ -1351,6 +1351,9 @@ function chamferRimHeight(settings: HeadChamferShape) {
  *
  * Der Senkkopf bekommt keine: sein Kegel ist die Fase.
  */
+/** How near a drive's corner may come to the free face's ring of columns when the head is chamfered. */
+const HEAD_FACE_KEEP = 0.02;
+
 export function threadHeadChamferLimits(settings: HeadChamferShape) {
   // The outline shapes (#1131) keep sharp rims: a cone round the axis would cut a square's corners or a knob's lobes unevenly.
   const gilt = (settings.role === "nut" || (settings.role === "screw" && settings.head !== "countersunk")) && !outlineShaped(settings);
@@ -1372,7 +1375,24 @@ export function threadHeadChamferLimits(settings: HeadChamferShape) {
   const play = settings.role === "nut" ? settings.clearance ?? 0 : 0;
   const roomToBore = Math.max(0, inscribed - innen - Math.max(0.2, Math.min(play - 0.2, play / 2 + 0.05)));
   const roomToHeight = Math.max(0, chamferRimHeight(settings) * 0.35 - (circumscribed - inscribed));
-  return { min: 0, max: Math.max(0, Math.min(inscribed * 0.4, roomToBore, roomToHeight)) };
+  // The free face round the drive is a ring of `quality` columns, not a circle: between two columns it comes in to
+  // cos(pi / columns) of its radius. With few columns a drive's corner that lies there came out through it, and the face
+  // folded over (Antigravity, 04.12.2026, measured: 8 of 180 heads at 12 columns, none at 18 or more). The chamfer stops
+  // where a corner would come within a hair of the ring; elsewhere the limit is what it was.
+  let roomToColumns = Number.POSITIVE_INFINITY;
+  const outline = settings.role === "screw" && settings.quality ? threadDriveOutline(drive, settings.driveSize ?? threadSizeSpec(settings.diameter, settings.pitch).socket) : null;
+  if (outline) {
+    const columns = normalizeThreadQuality(settings.quality);
+    const step = (2 * Math.PI) / columns;
+    const inward = Math.cos(Math.PI / columns);
+    let need = 0;
+    for (const [x, z] of threadDriveOutlinePoints(outline)) {
+      const along = ((Math.atan2(z, x) % step) + step) % step;
+      need = Math.max(need, (Math.hypot(x, z) * Math.cos(along - step / 2) + HEAD_FACE_KEEP) / inward);
+    }
+    roomToColumns = Math.max(0, inscribed - need);
+  }
+  return { min: 0, max: Math.max(0, Math.min(inscribed * 0.4, roomToBore, roomToHeight, roomToColumns)) };
 }
 
 export function normalizeThreadHeadChamfer(value: number | undefined, settings: HeadChamferShape) {
@@ -1970,7 +1990,7 @@ export function threadFootprintPatch(shape: ThreadShapeFields & { width?: number
       headHeight,
       chamfer,
       chamferLow,
-      headChamfer: normalizeThreadHeadChamfer(settings.headChamfer * factor, { ...head, headHeight, ...drive, clearance: settings.clearance, chamfer, chamferLow, profile: settings.profile, ...collar }),
+      headChamfer: normalizeThreadHeadChamfer(settings.headChamfer * factor, { ...head, headHeight, ...drive, clearance: settings.clearance, chamfer, chamferLow, profile: settings.profile, ...collar, quality: settings.quality }),
       ...drive,
       ...collar,
     };
@@ -2298,7 +2318,10 @@ export function createThreadGeometry(options: ThreadGeometryOptions) {
       });
       const socketMouth = driveRing(0);
       const socketFloor = driveRing(socketDepth);
-      zipRings(builder, socketMouth, driveAngles, headBottom, angles.map((_, index) => (index / segments) * Math.PI * 2));
+      // A torx's lobes, or a drive whose corners come near a chamfered head's few columns, do not see all of the ring
+      // between: zipped by angle, triangles there folded over (Antigravity, 04.12.2026, measured on round and hex heads
+      // from 12 to 36 columns). Such a face is filled as an outline with a hole, as a knob's or a wing's is.
+      zipOrFillRings(builder, socketMouth, driveAngles, headBottom, angles.map((_, index) => (index / segments) * Math.PI * 2));
       wall(builder, socketMouth, socketFloor, true);
       capFan(builder, socketFloor, socketDepth, false);
     } else {
