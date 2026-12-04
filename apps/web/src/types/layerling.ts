@@ -301,6 +301,10 @@ export type ShapeCustomization = {
   hingeStyle?: "pin" | "pinless" | "cone" | "liftOff" | "snap";
   /** Hinge, snap style: how much narrower the clips' opening is than the pin in mm; left out, 0.3 (#1520). */
   hingeSnapGrip?: number;
+  /** Hinge: the bores have a point on top at 45 degrees, so they do not droop when printed (#2405); not for cones or the snap style. */
+  hingeTeardrop?: boolean;
+  /** Hinge, pinless style: the first part's bores only a little larger than the pin, so a piece of filament sits tight in them (#2405). */
+  hingePinTight?: boolean;
   /** Hinge: diameter of the pin in mm; the other part's bore is wider by the clearance. */
   hingePinDiameter?: number;
   /** Hinge: thickness of the two leaves in mm. */
@@ -1407,6 +1411,10 @@ export type WorkplaneShape = {
   hingeStyle?: "pin" | "pinless" | "cone" | "liftOff" | "snap";
   /** Hinge, snap style: how much narrower the clips' opening is than the pin in mm; left out, 0.3 (#1520). */
   hingeSnapGrip?: number;
+  /** Hinge: the bores have a point on top at 45 degrees, so they do not droop when printed (#2405); not for cones or the snap style. */
+  hingeTeardrop?: boolean;
+  /** Hinge, pinless style: the first part's bores only a little larger than the pin, so a piece of filament sits tight in them (#2405). */
+  hingePinTight?: boolean;
   /** Hinge: diameter of the pin in mm; the other part's bore is wider by the clearance. */
   hingePinDiameter?: number;
   /** Hinge: thickness of the two leaves in mm. */

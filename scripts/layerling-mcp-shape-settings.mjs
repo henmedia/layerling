@@ -123,6 +123,8 @@ export const settingKinds = {
   hingeStyle: ["hinge"],
   hingeConeSize: ["hinge"],
   hingeSnapGrip: ["hinge"],
+  hingeTeardrop: ["hinge"],
+  hingePinTight: ["hinge"],
   hingePinDiameter: ["hinge"],
   hingeLeafThickness: ["hinge"],
   hingeClearance: ["hinge"],

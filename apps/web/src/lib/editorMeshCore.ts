@@ -602,6 +602,8 @@ function geometryMeshForShape(shape: WorkplaneShape): MeshData | null {
         hingeConeSize: shape.hingeConeSize,
         hingeStyle: shape.hingeStyle,
         hingeSnapGrip: shape.hingeSnapGrip,
+        hingeTeardrop: shape.hingeTeardrop,
+        hingePinTight: shape.hingePinTight,
         hingePinDiameter: shape.hingePinDiameter,
         hingeLeafThickness: shape.hingeLeafThickness,
         hingeClearance: shape.hingeClearance,

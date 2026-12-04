@@ -214,6 +214,8 @@ G 規格是符合 ISO 228-1 的平行惠氏管螺紋，常見於水、瓦斯、�
 
 {{ui:hinge.styleSnap}} 做出兩半分開列印、再喀一聲扣合的鉸鏈。後片的鉸節照常帶著銷子；前片的鉸節是卡夾，頂部開口，開在鉸鏈闔上時面對另一片的那一側。開口比銷子窄 {{ui:prop.hingeSnapGrip}} 所設的量，預設 0.3 mm，開口邊緣的 45° 倒角把銷子引進去。用 {{ui:inspector.separateParts}} 把鉸鏈拆開，兩半都照原樣平放列印，不需支撐：卡夾正好在孔需要搭橋的地方開口，銷子只跨過它的鉸節之間的短間隙。組裝時，把帶卡夾的一半按闔上的姿態放到銷子上，按下直到喀一聲卡入；之後它可以自由轉動，銷子周圍留有間隙（{{ui:prop.hingeClearance}}）。卡緊量越大越牢，但需要的力也越大：卡夾裂了就調小，兩半太容易脫開就調大。選 {{ui:hinge.leafRaised}} 時，只有前片在開口下方仍連著它的卡夾，才會被抬高。
 
+和蓋子的鉸鏈一樣，{{ui:prop.hingeTeardrop}} 讓孔頂部帶一個 45° 的尖角，鉸鏈平躺列印時孔不會下垂。尖角總是朝上，即使前片用 {{ui:prop.hingeAngle}} 折起也一樣，並在上方至少留 0.8 mm 的鉸節；小鉸節裡的粗銷子會讓尖角從稍低處開始。除了沒有孔的 {{ui:hinge.styleCone}} 和卡夾頂部開口的 {{ui:hinge.styleSnap}}，其他樣式都可以用。用一段線材當銷子時，選擇 {{ui:prop.hingePinless}}，把 {{ui:prop.hingePinDiameter}} 設為你的線材（1.75 mm），並開啟 {{ui:prop.hingePinTight}}：後片的孔每側只比銷子大一半的間隙（至少 0.05 mm），銷子在裡面卡緊不會滑出，前片則以完整的間隙繞它轉動，規則與蓋子的鉸鏈相同。線材插不進去時，加大 {{ui:prop.hingeClearance}}。
+
 {{ui:prop.hingeStyle}}有五個選項：{{ui:hinge.stylePin}}、{{ui:prop.hingePinless}}（為自備銷留的孔）、{{ui:hinge.styleCone}}、{{ui:hinge.styleLiftOff}}和{{ui:hinge.styleSnap}}。選圓錐時，{{ui:prop.hingeConeSize}}決定圓錐從關節長出處的大小；圓錐越大越牢固，預設取能放下的最大值。帶圓錐的鉸鏈沒有銷也沒有孔，所以它的翼板可以和整個關節一樣厚：把{{ui:prop.hingeLeafThickness}}設為關節直徑，翼板就與關節齊平；這樣的鉸鏈最多開啟約 90°，因為厚翼板會相碰。
 
 要用螺絲固定鉸鏈，設定 {{ui:prop.hingeScrewHoles}}：沿軸最多六個孔，孔徑為你選擇的 {{ui:prop.hingeScrewDiameter}}。在 {{ui:prop.hingeScrewHead}} 下，它們預設為 {{ui:hinge.screwCountersunk}}，90° 用於沉頭螺絲，位於鉸鏈合上時朝向另一片的那一面，因此螺絲頭齊平；{{ui:hinge.screwStraight}} 則保持直孔。不設其他數值時，孔平均分配長度並位於每片的中間；{{ui:prop.hingeScrewSpacing}} 與 {{ui:prop.hingeScrewAcross}} 依中心距設定它們，例如為了對上你要替換的購買鉸鏈。每個孔到邊緣、鉸節與下一個孔之間都至少保留半毫米的片；放不下那麼多時就少放，欄位會說明。{{ui:prop.hingeCornerRadius}} 會把兩片的四個外角倒圓。無論有無銷軸，孔與圓角在 STEP 匯出與邊緣工具中都保持精確。

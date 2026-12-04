@@ -1030,6 +1030,8 @@ export function sceneShape(shape: Partial<WorkplaneShape> & Pick<WorkplaneShape,
     hingeConeSize: shape.hingeConeSize,
     hingeStyle: shape.hingeStyle,
     hingeSnapGrip: shape.hingeSnapGrip,
+    hingeTeardrop: shape.hingeTeardrop,
+    hingePinTight: shape.hingePinTight,
     hingePinDiameter: shape.hingePinDiameter,
     hingeLeafThickness: shape.hingeLeafThickness,
     hingeClearance: shape.hingeClearance,
@@ -1641,6 +1643,9 @@ export function makeShapeFromAsset(
     hingeStyle: asset.kind === "hinge" && (customization.hingeStyle === "cone" || customization.hingeStyle === "pinless" || customization.hingeStyle === "liftOff" || customization.hingeStyle === "snap") ? customization.hingeStyle : undefined,
     hingeConeSize: asset.kind === "hinge" && customization.hingeStyle === "cone" && Number.isFinite(customization.hingeConeSize) ? customization.hingeConeSize : undefined,
     hingeSnapGrip: asset.kind === "hinge" && customization.hingeStyle === "snap" && Number.isFinite(customization.hingeSnapGrip) ? normalizeHingeSnapGrip(customization.hingeSnapGrip) : undefined,
+    // Teardrop bores and a tight pin of one's own only when the defaults ask for them (#2405).
+    hingeTeardrop: asset.kind === "hinge" && customization.hingeTeardrop === true ? true : undefined,
+    hingePinTight: asset.kind === "hinge" && customization.hingePinTight === true ? true : undefined,
     // Screw holes and round corners only when the defaults ask for them; the geometry fits them to the leaf.
     hingeScrewHoles: asset.kind === "hinge" && normalizeHingeScrewHoles(customization.hingeScrewHoles) > 0 ? normalizeHingeScrewHoles(customization.hingeScrewHoles) : undefined,
     hingeScrewDiameter: asset.kind === "hinge" && Number.isFinite(customization.hingeScrewDiameter) ? normalizeHingeScrewDiameter(customization.hingeScrewDiameter) : undefined,
