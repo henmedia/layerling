@@ -145,6 +145,8 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "storageNotice.line": "이 디자인들은 이 브라우저에만 저장됩니다. 충돌이나 브라우저 업데이트로 삭제될 수 있습니다. 위의 “{button}”을 사용하여 모두 한 파일로 저장하세요.",
   "storageNotice.changed": "마지막 백업: {when}. 이후 새로 추가되거나 변경된 디자인 {count}개는 이 브라우저에만 있습니다. 위의 “{button}”으로 다시 백업하세요.",
   "storageNotice.current": "모든 디자인이 백업되었습니다 (마지막 백업: {when}). 원본은 이 브라우저에, 백업은 저장하신 파일에 보관됩니다.",
+  "storageNotice.automatic": "모든 디자인이 백업 폴더에 자동으로 백업됩니다 (마지막: {when}). 다른 드라이브에 있거나 클라우드와 동기화되는 폴더가 가장 안전한 곳입니다.",
+  "storageNotice.chooseFolder": "백업 폴더를 선택하면 layerling이 한 시간에 한 번씩 알아서 모든 디자인을 그곳에 백업합니다. 그전까지는 이 브라우저에만 보관됩니다.",
   "storageNotice.overdue": "{days}일 동안 백업하지 않았으며 (마지막: {when}), 그사이 디자인이 변경되었습니다. 이 브라우저에만 저장되어 있으므로 파일로 백업하여 다른 곳에 보관하세요.",
   "storageNotice.urgentDays": "{days}일 동안 백업하지 않았습니다 (마지막: {when}). 드라이브 고장이나 브라우저 데이터 삭제로 그사이의 작업이 사라질 수 있습니다. 지금 백업하여 다른 곳에 보관하세요.",
   "storageNotice.urgentNever": "디자인 {count}개가 아직 한 번도 백업되지 않았습니다. 이 브라우저에만 저장되어 있어 드라이브 고장이나 브라우저 데이터 삭제 시 모두 사라집니다. 지금 백업하여 다른 곳에 보관하세요.",

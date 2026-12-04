@@ -145,6 +145,8 @@ export const MESSAGES_RO: Partial<Record<MessageKey, string>> = {
   "storageNotice.line": "Aceste proiecte sunt stocate doar în acest browser. O cădere sau o actualizare a browserului le poate șterge. Folosește „{button}” de mai sus ca să le salvezi pe toate într-un singur fișier.",
   "storageNotice.changed": "Ultimul backup: {when}. Noi sau modificate de atunci: {count}, iar acestea sunt doar în acest browser. „{button}” de mai sus le salvează din nou.",
   "storageNotice.current": "Toate proiectele sunt salvate ca backup (ultimul backup: {when}). Ele se află în acest browser, backupul în fișierul tău.",
+  "storageNotice.automatic": "Toate proiectele sunt salvate automat ca backup în dosarul tău de backup (ultimul: {when}). Un dosar pe alt disc sau sincronizat cu cloudul este cel mai sigur loc.",
+  "storageNotice.chooseFolder": "Alege un dosar de backup, iar layerling face singur backup pentru toate proiectele tale acolo, o dată pe oră. Până atunci, ele se află doar în acest browser.",
   "storageNotice.overdue": "Niciun backup de {days} zile (ultimul: {when}), iar proiectele s-au modificat de atunci. Ele se află doar în acest browser: salvează-le într-un fișier și păstrează-l într-un al doilea loc.",
   "storageNotice.urgentDays": "Niciun backup de {days} zile (ultimul: {when}). Un disc defect sau datele browserului șterse, și munca de atunci dispare. Fă acum un backup și păstrează fișierul într-un al doilea loc.",
   "storageNotice.urgentNever": "{count} proiecte și niciun backup încă. Ele se află doar în acest browser: un disc defect sau datele browserului șterse, și dispar. Fă acum un backup și păstrează fișierul într-un al doilea loc.",

@@ -145,6 +145,8 @@ export const MESSAGES_NB: Partial<Record<MessageKey, string>> = {
   "storageNotice.line": "Disse designene lagres bare i denne nettleseren. En krasj eller nettleseroppdatering kan slette dem. Bruk «{button}» over for å lagre alle i én fil.",
   "storageNotice.changed": "Siste sikkerhetskopi: {when}. Nye eller endrede siden da: {count}, og disse finnes bare i denne nettleseren. «{button}» over sikkerhetskopierer dem på nytt.",
   "storageNotice.current": "Alle design er sikkerhetskopiert (siste sikkerhetskopi: {when}). De ligger i denne nettleseren, sikkerhetskopien i filen din.",
+  "storageNotice.automatic": "Alle design sikkerhetskopieres automatisk til sikkerhetskopimappen din (siste: {when}). En mappe på en annen disk eller som synkroniseres til skyen, er det tryggeste stedet.",
+  "storageNotice.chooseFolder": "Velg en sikkerhetskopimappe, så sikkerhetskopierer layerling alle designene dine dit av seg selv én gang i timen. Frem til da ligger de bare i denne nettleseren.",
   "storageNotice.overdue": "Ingen sikkerhetskopi på {days} dager (siste: {when}), og design er endret siden da. De ligger bare i denne nettleseren: sikkerhetskopier dem til en fil og oppbevar den et annet sted.",
   "storageNotice.urgentDays": "Ingen sikkerhetskopi på {days} dager (siste: {when}). En ødelagt disk eller tømte nettleserdata, så er arbeidet siden da borte. Ta en sikkerhetskopi nå, og oppbevar filen et annet sted.",
   "storageNotice.urgentNever": "{count} design og ingen sikkerhetskopi ennå. De ligger bare i denne nettleseren: en ødelagt disk eller tømte nettleserdata, så er de borte. Ta en sikkerhetskopi nå, og oppbevar filen et annet sted.",

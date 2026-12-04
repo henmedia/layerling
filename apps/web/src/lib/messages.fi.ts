@@ -145,6 +145,8 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "storageNotice.line": "Nämä suunnitelmat on tallennettu vain tähän selaimeen. Kaatuminen tai selaimen päivitys voi pyyhkiä ne pois. Tallenna ne kaikki yhteen tiedostoon käyttämällä yllä olevaa painiketta ”{button}”.",
   "storageNotice.changed": "Edellinen varmuuskopio: {when}. Uusia tai muuttuneita sen jälkeen: {count}, ja ne ovat vain tässä selaimessa. Yllä oleva painike ”{button}” varmuuskopioi ne uudelleen.",
   "storageNotice.current": "Kaikki suunnitelmat on varmuuskopioitu (edellinen varmuuskopio: {when}). Ne ovat tässä selaimessa ja varmuuskopio tiedostossasi.",
+  "storageNotice.automatic": "Kaikki suunnitelmat varmuuskopioidaan automaattisesti varmuuskopiokansioosi (edellinen: {when}). Toisella asemalla oleva tai pilveen synkronoitu kansio on turvallisin paikka.",
+  "storageNotice.chooseFolder": "Valitse varmuuskopiokansio, niin layerling varmuuskopioi kaikki suunnitelmasi sinne itsestään kerran tunnissa. Siihen asti ne ovat vain tässä selaimessa.",
   "storageNotice.overdue": "Ei varmuuskopiota {days} päivään (edellinen: {when}), ja suunnitelmat ovat muuttuneet sen jälkeen. Ne ovat vain tässä selaimessa: varmuuskopioi ne tiedostoon ja säilytä sitä toisessa paikassa.",
   "storageNotice.urgentDays": "Ei varmuuskopiota {days} päivään (edellinen: {when}). Rikkoutunut asema tai tyhjennetyt selaintiedot hävittävät sen jälkeen tehdyn työn. Varmuuskopioi nyt ja säilytä tiedosto toisessa paikassa.",
   "storageNotice.urgentNever": "Suunnitelmia: {count}, eikä vielä yhtään varmuuskopiota. Ne ovat vain tässä selaimessa: rikkoutunut asema tai tyhjennetyt selaintiedot hävittävät ne. Varmuuskopioi nyt ja säilytä tiedosto toisessa paikassa.",
