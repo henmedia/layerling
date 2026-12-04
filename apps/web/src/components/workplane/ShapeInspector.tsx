@@ -2687,8 +2687,10 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
         step: 0.05,
         onChange: (value) => {
           const clearance = normalizeHingeClearance(value);
-          const pin = normalizeHingePinDiameter(plan.pinRadius * 2, shape.height, clearance);
-          onUpdate({ hingeClearance: clearance, hingePinDiameter: pin, hingeLeafThickness: normalizeHingeLeafThickness(plan.leaf, shape.height, pin, clearance, plan.style) });
+          // Pin and leaf follow the clearance the hinge will get, which a tiny hinge holds below the one asked for.
+          const built = hingePlan({ ...shape, hingeClearance: clearance }).clearance;
+          const pin = normalizeHingePinDiameter(plan.pinRadius * 2, shape.height, built);
+          onUpdate({ hingeClearance: clearance, hingePinDiameter: pin, hingeLeafThickness: normalizeHingeLeafThickness(plan.leaf, shape.height, pin, built, plan.style) });
         },
       },
       ...roundSideProperties(shape, shape.height, shape.height, onUpdate),

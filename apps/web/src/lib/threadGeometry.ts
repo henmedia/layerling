@@ -1351,8 +1351,11 @@ function chamferRimHeight(settings: HeadChamferShape) {
  *
  * Der Senkkopf bekommt keine: sein Kegel ist die Fase.
  */
-/** How near a drive's corner may come to the free face's ring of columns when the head is chamfered. */
-const HEAD_FACE_KEEP = 0.02;
+/**
+ * How near a drive's corner may come to the free face's ring of columns when the head is chamfered: only a hair, above
+ * the rounding of the stored corners, so a head that was whole keeps its chamfer.
+ */
+const HEAD_FACE_KEEP = 0.002;
 
 export function threadHeadChamferLimits(settings: HeadChamferShape) {
   // The outline shapes (#1131) keep sharp rims: a cone round the axis would cut a square's corners or a knob's lobes unevenly.
@@ -2271,8 +2274,13 @@ export function createThreadGeometry(options: ThreadGeometryOptions) {
       }
       return settings.headDiameter / 2;
     };
-    const gebrochen = plan.headBroken;
-    const faceRadius = plan.headFaceRadius;
+    // A thread with too many rows for the quality asked is built with fewer columns, the head too: its chamfer then stops
+    // where it does for those columns, or a drive's corner came out through the face (Antigravity, 04.12.2026).
+    const headChamfer = segments < requested && plan.headBroken && plan.driveOutline
+      ? Math.min(plan.headChamfer, threadHeadChamferLimits({ ...settings, quality: segments }).max)
+      : plan.headChamfer;
+    const gebrochen = headChamfer > 0.001;
+    const faceRadius = plan.rimRadii.inscribed - headChamfer;
     const headBottom = gebrochen
       ? ring(builder, angles, () => faceRadius, 0)
       : ring(builder, angles, (angle) => headRadiusAt(angle, 0), 0);
