@@ -256,6 +256,12 @@ Un SVG en plusieurs couleurs arrive en un corps par couleur, son remplissage ne 
 
 Pour en savoir plus : [Importation](chapter:files-and-saving#importation)
 
+### Comment rendre plein un modèle importé creux ?
+
+Un modèle exporté avec une paroi et un intérieur vide se compose de deux surfaces : la coque extérieure et la coque intérieure. Sélectionne-le et clique sur {{ui:inspector.separateParts}} (aussi dans le menu du clic droit) : la coque intérieure devient un corps à part. Sélectionne-la et supprime-la, la coque extérieure reste comme corps plein. Aucune coupe n'est nécessaire.
+
+Pour en savoir plus : [Séparation des pièces](chapter:solids-and-holes#separation-des-pieces)
+
 ## Congés et chanfreins
 
 ### Comment arrondir les coins d'une boîte ou d'une plaque ?

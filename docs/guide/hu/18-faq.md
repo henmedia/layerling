@@ -256,6 +256,12 @@ A többszínű SVG színenként egy testként érkezik, ezért a kitöltése nem
 
 Bővebben: [Importálás](chapter:files-and-saving#importalas)
 
+### Hogyan tehetek tömörré egy üreges importált modellt?
+
+A fallal és üres belsővel exportált modell két felületből áll: a külső és a belső héjból. Jelöld ki, és kattints a(z) {{ui:inspector.separateParts}} gombra (a jobb gombos menüben is megtalálod): a belső héj önálló testté válik. Jelöld ki és told ki: a külső héj tömör testként marad meg. Vágásra nincs szükség.
+
+Bővebben: [Részek szétválasztása](chapter:solids-and-holes#reszek-szetvalasztasa)
+
 ## Lekerekítések és letörések
 
 ### Hogyan kerekítem le egy doboz vagy lap sarkait?

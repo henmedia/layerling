@@ -256,6 +256,12 @@ Un SVG de varios colores entra como un cuerpo por color, así que su relleno no 
 
 Más información: [Importar](chapter:files-and-saving#importar)
 
+### ¿Cómo hago macizo un modelo importado hueco?
+
+Un modelo exportado con pared e interior vacío consta de dos superficies: la cáscara exterior y la interior. Selecciónalo y haz clic en {{ui:inspector.separateParts}} (también está en el menú del clic derecho): la cáscara interior se convierte en un cuerpo propio. Selecciónala y bórrala, y la cáscara exterior queda como cuerpo macizo. No hace falta cortar.
+
+Más información: [Separar piezas](chapter:solids-and-holes#separar-piezas)
+
 ## Redondeos y chaflanes
 
 ### ¿Cómo redondeo las esquinas de una caja o una placa?

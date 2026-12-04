@@ -256,6 +256,12 @@ Eine SVG in mehreren Farben kommt als ein Körper je Farbe herein, deshalb läss
 
 Mehr dazu: [Füllung und Silhouette](chapter:skizzen#fuellung-und-silhouette)
 
+### Wie mache ich ein hohles importiertes Modell massiv?
+
+Ein Modell, das mit Wand und leerem Innenraum exportiert wurde, besteht aus zwei Oberflächen: der äußeren und der inneren Schale. Wähle es aus und klicke auf {{ui:inspector.separateParts}} (auch im Menü per Rechtsklick): Die innere Schale wird zu einem eigenen Körper. Wähle sie aus und lösche sie, dann bleibt die äußere Schale als massiver Körper übrig. Ein Schnitt ist nicht nötig.
+
+Mehr dazu: [Teile trennen](chapter:koerper-und-aussparungen#teile-trennen)
+
 ## Verrunden und Fasen
 
 ### Wie runde ich die Ecken einer Box oder Platte ab?

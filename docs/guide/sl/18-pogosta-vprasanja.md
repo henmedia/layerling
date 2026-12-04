@@ -256,6 +256,12 @@ Večbarvni SVG pride kot eno telo za vsako barvo, zato njegovega polnila ni mogo
 
 Več: [Uvoz](chapter:datoteke-in-shranjevanje#uvoz)
 
+### Kako votel uvožen model naredim poln?
+
+Model, izvožen s steno in praznim notranjim delom, je sestavljen iz dveh površin: zunanje in notranje lupine. Izberi ga in klikni {{ui:inspector.separateParts}} (je tudi v meniju z desnim klikom): notranja lupina postane samostojno telo. Izberi jo in jo izbriši, zunanja lupina pa ostane kot polno telo. Rezanje ni potrebno.
+
+Več: [Ločevanje delov](chapter:telesa-in-luknje#locevanje-delov)
+
 ## Zaokrožitve in posnetja
 
 ### Kako zaokrožim vogale kvadra ali plošče?

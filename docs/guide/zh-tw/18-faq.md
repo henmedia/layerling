@@ -256,6 +256,12 @@ SVG 匯入後是一個高 4 mm 的草圖實體，它的點可以在草圖模式�
 
 更多：[匯入](chapter:files-and-saving#importing)
 
+### 怎樣把匯入的空心模型變成實心？
+
+帶壁厚、內部為空匯出的模型由兩層表面組成：外殼和內殼。選取模型，按一下 {{ui:inspector.separateParts}}（右鍵選單裡也有）：內殼就會變成一個獨立的實體。選取它並刪除，外殼就會作為實心實體保留下來。不需要做切割。
+
+更多：[分離部件](chapter:solids-and-holes#separating-parts)
+
 ## 圓角與倒角
 
 ### 如何把盒子或平板的角做成圓角？

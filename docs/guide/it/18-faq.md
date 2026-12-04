@@ -256,6 +256,12 @@ Un SVG a più colori entra come un corpo per colore, quindi il suo riempimento n
 
 Per saperne di più: [Importare](chapter:files-and-saving#importare)
 
+### Come rendo pieno un modello importato cavo?
+
+Un modello esportato con una parete e un interno vuoto è formato da due superfici: il guscio esterno e quello interno. Selezionalo e fai clic su {{ui:inspector.separateParts}} (c'è anche nel menu del clic destro): il guscio interno diventa un corpo a sé. Selezionalo ed eliminalo, e il guscio esterno resta come corpo pieno. Non serve alcun taglio.
+
+Per saperne di più: [Separare le parti](chapter:solids-and-holes#separare-le-parti)
+
 ## Raccordi e smussi
 
 ### Come arrotondo gli angoli di una scatola o di una piastra?

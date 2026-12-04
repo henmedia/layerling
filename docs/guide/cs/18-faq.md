@@ -256,6 +256,12 @@ Vícebarevné SVG se načte jako jedno těleso pro každou barvu, takže jeho v�
 
 Více: [Import](chapter:files-and-saving#import)
 
+### Jak udělám dutý importovaný model plný?
+
+Model exportovaný se stěnou a prázdným vnitřkem se skládá ze dvou povrchů: vnější a vnitřní skořepiny. Vyber ho a klikni na {{ui:inspector.separateParts}} (je také v nabídce po kliknutí pravým tlačítkem): vnitřní skořepina se stane samostatným tělesem. Vyber ji a smaž, vnější skořepina zůstane jako plné těleso. Řez není potřeba.
+
+Více: [Oddělení částí](chapter:solids-and-holes#oddeleni-casti)
+
 ## Zaoblení a zkosení
 
 ### Jak zaoblím rohy kvádru nebo desky?

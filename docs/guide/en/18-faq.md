@@ -256,6 +256,12 @@ An SVG in several colours comes in as one body per colour, so its fill cannot be
 
 More: [Fill and silhouette](chapter:sketches#fill-and-silhouette)
 
+### How do I make a hollow imported model solid?
+
+A model exported with a wall and an empty inside consists of two surfaces: the outer shell and the inner one. Select it and click {{ui:inspector.separateParts}} (also in the right-click menu): the inner shell becomes a body of its own. Select it and delete it, and the outer shell stays as a solid body. No cut is needed.
+
+More: [Separating parts](chapter:solids-and-holes#separating-parts)
+
 ## Fillets and chamfers
 
 ### How do I round the corners of a box or plate?

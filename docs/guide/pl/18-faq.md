@@ -256,6 +256,12 @@ Wielokolorowy SVG wchodzi jako jedna bryła na każdy kolor, więc jego wypełni
 
 Więcej: [Import](chapter:files-and-saving#import)
 
+### Jak zrobić z pustego w środku zaimportowanego modelu bryłę pełną?
+
+Model wyeksportowany ze ścianką i pustym wnętrzem składa się z dwóch powierzchni: zewnętrznej i wewnętrznej powłoki. Zaznacz go i kliknij {{ui:inspector.separateParts}} (jest też w menu pod prawym przyciskiem myszy): wewnętrzna powłoka staje się osobną bryłą. Zaznacz ją i usuń, a zewnętrzna powłoka zostanie jako bryła pełna. Cięcie nie jest potrzebne.
+
+Więcej: [Rozdzielanie części](chapter:solids-and-holes#rozdzielanie-czesci)
+
 ## Zaokrąglenia i fazki
 
 ### Jak zaokrąglić narożniki pudełka albo płytki?

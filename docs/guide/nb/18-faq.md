@@ -256,6 +256,12 @@ En SVG i flere farger kommer inn som ett legeme per farge, så fyllet kan ikke s
 
 Mer: [Fyll og silhuett](chapter:sketches#fill-and-silhouette)
 
+### Hvordan gjør jeg en hul importert modell massiv?
+
+En modell som er eksportert med vegg og tomt indre, består av to overflater: det ytre og det indre skallet. Marker den og klikk på {{ui:inspector.separateParts}} (finnes også i menyen med høyreklikk): Det indre skallet blir et eget legeme. Marker det og slett det, så står det ytre skallet igjen som et massivt legeme. Du trenger ikke å skjære.
+
+Mer: [Skille deler](chapter:solids-and-holes#skille-deler)
+
 ## Avrundinger og faser
 
 ### Hvordan runder jeg av hjørnene på en boks eller plate?

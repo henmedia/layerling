@@ -256,6 +256,12 @@ Um SVG com várias cores entra como um corpo por cor, então o preenchimento nã
 
 Saiba mais: [Importando](chapter:files-and-saving#importing)
 
+### Como deixo maciço um modelo importado oco?
+
+Um modelo exportado com parede e interior vazio tem duas superfícies: a casca externa e a interna. Selecione-o e clique em {{ui:inspector.separateParts}} (também no menu do botão direito): a casca interna vira um corpo próprio. Selecione-a e apague, e a casca externa fica como corpo maciço. Não é preciso cortar.
+
+Saiba mais: [Separando peças](chapter:solids-and-holes#separando-pecas)
+
 ## Arredondamentos e chanfros
 
 ### Como arredondo os cantos de uma caixa ou placa?

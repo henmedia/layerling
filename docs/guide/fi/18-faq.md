@@ -256,6 +256,12 @@ Monivärinen SVG tuodaan yhtenä kappaleena kutakin väriä kohden, joten sen t�
 
 Lisätietoja: [Täyttö ja siluetti](chapter:sketches#fill-and-silhouette)
 
+### Miten teen ontosta tuodusta mallista umpinaisen?
+
+Malli, joka on viety seinämän ja tyhjän sisätilan kanssa, koostuu kahdesta pinnasta: ulommasta ja sisemmästä kuoresta. Valitse malli ja napsauta {{ui:inspector.separateParts}} (löytyy myös hiiren kakkospainikkeen valikosta): sisempi kuori muuttuu omaksi kappaleekseen. Valitse se ja poista se, jolloin ulompi kuori jää umpinaiseksi kappaleeksi. Leikkausta ei tarvita.
+
+Lisätietoja: [Osien erottaminen](chapter:solids-and-holes#osien-erottaminen)
+
 ## Pyöristykset ja viisteet
 
 ### Miten pyöristän laatikon tai levyn kulmat?

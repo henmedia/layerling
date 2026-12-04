@@ -256,6 +256,12 @@ SVG 导入后是一个高 4 mm 的草图实体，它的点可以在草图模式�
 
 更多：[导入](chapter:files-and-saving#importing)
 
+### 怎样把导入的空心模型变成实心？
+
+带壁厚、内部为空导出的模型由两层表面组成：外壳和内壳。选中模型，点击 {{ui:inspector.separateParts}}（右键菜单里也有）：内壳就会变成一个独立的实体。选中它并删除，外壳就作为实心实体保留下来。不需要做切割。
+
+更多：[分离部件](chapter:solids-and-holes#separating-parts)
+
 ## 圆角与倒角
 
 ### 如何把盒子或平板的角做成圆角？

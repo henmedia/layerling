@@ -256,6 +256,12 @@ En SVG i flere farver kommer ind som ét legeme pr. farve, så dens fyld kan ikk
 
 Mere: [Import](chapter:files-and-saving#import)
 
+### Hvordan gør jeg en hul importeret model massiv?
+
+En model, der er eksporteret med væg og tomt indre, består af to overflader: den ydre og den indre skal. Markér den, og klik på {{ui:inspector.separateParts}} (findes også i menuen med højreklik): Den indre skal bliver til et selvstændigt legeme. Markér den og slet den, så er den ydre skal tilbage som et massivt legeme. Der skal ikke skæres.
+
+Mere: [Adskil dele](chapter:solids-and-holes#adskil-dele)
+
 ## Rundinger og faser
 
 ### Hvordan runder jeg hjørnerne på en kasse eller plade?

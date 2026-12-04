@@ -256,6 +256,12 @@ En SVG i flera färger kommer in som en kropp per färg, så dess fyllning går 
 
 Mer: [Importera](chapter:files-and-saving#importera)
 
+### Hur gör jag en ihålig importerad modell massiv?
+
+En modell som exporterats med vägg och tomt inre består av två ytor: det yttre och det inre skalet. Markera den och klicka på {{ui:inspector.separateParts}} (finns också i menyn med högerklick): det inre skalet blir en egen kropp. Markera det och radera det, så finns det yttre skalet kvar som en massiv kropp. Du behöver inte skära.
+
+Mer: [Dela upp delar](chapter:solids-and-holes#dela-upp-delar)
+
 ## Avrundningar och fasningar
 
 ### Hur rundar jag av hörnen på en låda eller platta?

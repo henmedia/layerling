@@ -256,6 +256,12 @@ Un SVG în mai multe culori intră ca un corp pentru fiecare culoare, deci umple
 
 Mai mult: [Umplere și siluetă](chapter:sketches#fill-and-silhouette)
 
+### Cum fac plin un model importat gol pe dinăuntru?
+
+Un model exportat cu perete și interior gol are două suprafețe: învelișul exterior și cel interior. Selectează-l și fă clic pe {{ui:inspector.separateParts}} (se găsește și în meniul de la clic dreapta): învelișul interior devine un corp separat. Selectează-l și șterge-l, iar învelișul exterior rămâne ca un corp plin. Nu este nevoie de nicio tăietură.
+
+Mai mult: [Separarea pieselor](chapter:solids-and-holes#separarea-pieselor)
+
 ## Rotunjiri și teșituri
 
 ### Cum rotunjesc colțurile unei cutii sau ale unei plăci?

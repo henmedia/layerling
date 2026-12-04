@@ -256,6 +256,12 @@ Een SVG met meerdere kleuren komt binnen als één lichaam per kleur, dus de vul
 
 Meer: [Importeren](chapter:bestanden-en-opslaan#importeren)
 
+### Hoe maak ik een hol geïmporteerd model massief?
+
+Een model dat met een wand en een lege binnenkant is geëxporteerd, bestaat uit twee oppervlakken: de buitenste en de binnenste schil. Selecteer het en klik op {{ui:inspector.separateParts}} (ook in het menu met de rechtermuisknop): de binnenste schil wordt een eigen lichaam. Selecteer die en verwijder hem, dan blijft de buitenste schil over als massief lichaam. Een snede is niet nodig.
+
+Meer: [Onderdelen scheiden](chapter:lichamen-en-gaten#onderdelen-scheiden)
+
 ## Afrondingen en afschuiningen
 
 ### Hoe rond ik de hoeken van een blok of plaat af?
