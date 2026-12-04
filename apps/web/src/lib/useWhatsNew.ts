@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { compareVersions, lastSeenVersion, latestWhatsNew, whatsNewSince, type WhatsNewEntry } from "@/lib/whatsNew";
+import { compareVersions, lastSeenVersion, latestWhatsNew, loadWhatsNew, whatsNewSince, type WhatsNewEntry } from "@/lib/whatsNew";
 
 const LAST_SEEN_KEY = "layerling.lastSeenVersion";
 const PROJECTS_KEY = "layerling.projects";
@@ -14,6 +14,23 @@ export type WhatsNewView = {
   /** The version this browser last saw, or null when the list was opened by hand. */
   from: string | null;
 };
+
+const NO_ENTRIES: readonly WhatsNewEntry[] = [];
+
+/** Every entry once loadWhatsNew has fetched them, none until then (a moment, the first time). */
+export function useWhatsNewEntries() {
+  const [all, setAll] = useState(NO_ENTRIES);
+  useEffect(() => {
+    let live = true;
+    void loadWhatsNew().then((loaded) => {
+      if (live) setAll(loaded);
+    });
+    return () => {
+      live = false;
+    };
+  }, []);
+  return all;
+}
 
 function readLastSeen() {
   try {
@@ -56,18 +73,32 @@ export function useWhatsNew(current: string) {
       return;
     }
     if (compareVersions(seen, current) >= 0) return;
-    const entries = whatsNewSince(seen, current);
-    if (entries.length > 0) setView({ entries, from: seen });
-    else rememberVersion(current);
+    let live = true;
+    void loadWhatsNew().then((all) => {
+      if (!live) return;
+      const entries = whatsNewSince(seen, current, all);
+      // No entries also when the list could not be fetched: then nothing is remembered, so it comes next time.
+      if (entries.length > 0) setView((previous) => previous ?? { entries, from: seen });
+      else if (all.length > 0) rememberVersion(current);
+    });
+    return () => {
+      live = false;
+    };
   }, [current]);
 
   useEffect(() => {
+    let live = true;
     const showAgain = () => {
-      const entries = latestWhatsNew(current);
-      if (entries.length > 0) setView((previous) => previous ?? { entries, from: null });
+      void loadWhatsNew().then((all) => {
+        const entries = latestWhatsNew(current, all);
+        if (live && entries.length > 0) setView((previous) => previous ?? { entries, from: null });
+      });
     };
     window.addEventListener(SHOW_WHATS_NEW_EVENT, showAgain);
-    return () => window.removeEventListener(SHOW_WHATS_NEW_EVENT, showAgain);
+    return () => {
+      live = false;
+      window.removeEventListener(SHOW_WHATS_NEW_EVENT, showAgain);
+    };
   }, [current]);
 
   const dismiss = useCallback(() => {

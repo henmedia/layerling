@@ -5,7 +5,6 @@ import {
   lastSeenVersion,
   latestWhatsNew,
   parseVersion,
-  WHATS_NEW,
   WHATS_NEW_BASELINE,
   WHATS_NEW_MANUAL_VERSIONS,
   WHATS_NEW_MAX_VERSIONS,
@@ -18,6 +17,7 @@ import {
   type WhatsNewEntry,
   type WhatsNewItem,
 } from "@/lib/whatsNew";
+import { WHATS_NEW } from "@/lib/whatsNewEntries";
 import { GUIDE_CHAPTERS, GUIDE_SECTIONS } from "@/lib/guideLinks";
 
 const entry = (version: string): WhatsNewEntry => ({

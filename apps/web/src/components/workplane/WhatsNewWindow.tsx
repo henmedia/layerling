@@ -8,6 +8,7 @@ import { t } from "@/lib/i18n";
 import { LYL_CREATED_WITH_VERSION } from "@/lib/lylProject";
 import { useLanguage } from "@/lib/useLanguage";
 import { useMovablePanel } from "@/lib/useMovablePanel";
+import { useWhatsNewEntries } from "@/lib/useWhatsNew";
 import { latestWhatsNew, whatsNewBefore } from "@/lib/whatsNew";
 
 /**
@@ -23,10 +24,11 @@ import { latestWhatsNew, whatsNewBefore } from "@/lib/whatsNew";
  */
 export function WhatsNewWindow({ onClose }: { onClose: () => void }) {
   useLanguage();
-  const entries = useMemo(() => latestWhatsNew(LYL_CREATED_WITH_VERSION), []);
+  const all = useWhatsNewEntries();
+  const entries = useMemo(() => latestWhatsNew(LYL_CREATED_WITH_VERSION, all), [all]);
   const [showEarlier, setShowEarlier] = useState(false);
   const oldestShown = entries[entries.length - 1]?.version;
-  const earlier = useMemo(() => (oldestShown ? whatsNewBefore(oldestShown) : []), [oldestShown]);
+  const earlier = useMemo(() => (oldestShown ? whatsNewBefore(oldestShown, all) : []), [oldestShown, all]);
   const movable = useMovablePanel<HTMLDivElement>("layerling.editor.whatsNewPosition", { floatingStyle: { position: "absolute", margin: 0 } });
   const cardRef = movable.panelRef;
   const title = t("whatsNew.footerLink");

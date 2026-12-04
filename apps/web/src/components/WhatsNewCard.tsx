@@ -6,7 +6,7 @@ import { GuideHelpLink } from "@/components/GuideHelpLink";
 import { releaseNotesUrl } from "@/lib/appUpdate";
 import { localizedText, t } from "@/lib/i18n";
 import { useLanguage } from "@/lib/useLanguage";
-import type { WhatsNewView } from "@/lib/useWhatsNew";
+import { useWhatsNewEntries, type WhatsNewView } from "@/lib/useWhatsNew";
 import { whatsNewBefore, whatsNewBlocks, whatsNewGuideLinks, whatsNewTopics, type WhatsNewEntry } from "@/lib/whatsNew";
 
 /** The cards are a selection: smaller changes and fixes are only in the release notes on GitHub. */
@@ -82,8 +82,9 @@ export function WhatsNewList({ entries }: { entries: readonly WhatsNewEntry[] })
 export function WhatsNewCard({ view, current, onClose }: { view: WhatsNewView; current: string; onClose: () => void }) {
   useLanguage();
   const [showEarlier, setShowEarlier] = useState(false);
+  const all = useWhatsNewEntries();
   const oldestShown = view.entries[view.entries.length - 1]?.version;
-  const earlier = useMemo(() => (oldestShown ? whatsNewBefore(oldestShown) : []), [oldestShown]);
+  const earlier = useMemo(() => (oldestShown ? whatsNewBefore(oldestShown, all) : []), [oldestShown, all]);
   const title = view.from
     ? t("whatsNew.title", { from: view.from, to: current })
     : t("whatsNew.titleRecent");
