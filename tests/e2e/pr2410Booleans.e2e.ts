@@ -81,4 +81,13 @@ describe("holes made of a box frame or a cylinder slice", () => {
     const slice = solid("cylinder", "slice", { width: 30, depth: 30, size: 30, hole: true, cylinderAngle: 90 });
     expect((await buildGroupedShapeFromSelection([inSlice, slice], 200_000)).consumed).toBe(true);
   });
+
+  it("takes the mirror of a slice hole into account", async () => {
+    // A 90 degree slice from twelve o'clock clockwise covers x > 0, z < 0; mirrored in x it covers x < 0, z < 0.
+    const slice = solid("cylinder", "slice", { width: 30, depth: 30, size: 30, hole: true, cylinderAngle: 90, mirrorX: true });
+    const inSlice = solid("box", "inSlice", { width: 4, depth: 4, size: 4, height: 4, x: -7, z: -7, elevation: 2 });
+    expect((await buildGroupedShapeFromSelection([inSlice, slice], 200_000)).consumed).toBe(true);
+    const outside = solid("box", "outside", { width: 4, depth: 4, size: 4, height: 4, x: 7, z: -7, elevation: 2 });
+    expect((await buildGroupedShapeFromSelection([outside, slice], 200_000)).consumed).not.toBe(true);
+  });
 });

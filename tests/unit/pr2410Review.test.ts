@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { describe, expect, it } from "vitest";
+import { mcpFootprintSizePatch } from "@/lib/mcpShapeSettings";
 import { boxFrameHeightFollowerPatch, shapeTakesBoxFrame, shapeBoxFrame } from "@/lib/boxFrame";
 import { cadModifierProfileForShape } from "@/lib/cadProfileExtrusion";
 import { cylinderToEllipsePatch } from "@/lib/cylinderToEllipse";
@@ -146,5 +147,16 @@ describe("PR #2410 review, round 2: the box frame's opening up follows its heigh
   it("keeps the display mesh for a sloped cylinder slice and the exact body for a whole one", () => {
     expect(cadModifierProfileForShape(shape("cylinder", { cylinderAngle: 90, slopeEnd: 10 }))).toBeNull();
     expect(cadModifierProfileForShape(shape("cylinder", { slopeEnd: 10 }))).not.toBeNull();
+  });
+});
+
+describe("PR #2410 review, round 3: MCP size changes follow the frame's openings", () => {
+  const frame = shape("box", { boxFrame: true, boxFrameX: 26, boxFrameY: 26, boxFrameZ: 16 });
+  it("scales the opening up with a height asked for alone, and the others with the footprint", () => {
+    expect(mcpFootprintSizePatch(frame, { height: 40 }, { height: 40 })).toEqual({ boxFrameZ: 32 });
+    expect(mcpFootprintSizePatch(frame, { width: 60, depth: 60, height: 40 }, { width: 60, depth: 60, height: 40 })).toMatchObject({ boxFrameX: 52, boxFrameY: 52, boxFrameZ: 32 });
+  });
+  it("leaves an opening the call gives itself", () => {
+    expect(mcpFootprintSizePatch(frame, { height: 40, boxFrameZ: 10 }, { height: 40, boxFrameZ: 10 })).toEqual({});
   });
 });

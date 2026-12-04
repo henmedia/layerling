@@ -439,6 +439,14 @@ function resizeShapeFromFrameHandleBox(
       dims[boxDimensions.y] = Math.max(MIN_SHAPE_SIZE, frame.height * uniformScale);
       if (!altKey) center.addScaledVector(frame.yAxis, (dims[boxDimensions.y] - frame.height) / 2);
     }
+    // An open box frame's openings follow the box's own sides (width, depth, height), whichever way they lie.
+    const frameFollow: Partial<WorkplaneShape> = shape.kind === "box" && shape.boxFrame
+      ? {
+          ...(shape.boxFrameX ? { boxFrameX: shape.boxFrameX * (dims.width / Math.max(MIN_SHAPE_SIZE, shapeWidth(shape))) } : {}),
+          ...(shape.boxFrameY ? { boxFrameY: shape.boxFrameY * (dims.depth / Math.max(MIN_SHAPE_SIZE, shapeDepth(shape))) } : {}),
+          ...boxFrameHeightFollowerPatch(shape, dims.height),
+        }
+      : {};
     return {
       x: cleanNearZero(center.x, 0.0005),
       z: cleanNearZero(center.z, 0.0005),
@@ -447,6 +455,7 @@ function resizeShapeFromFrameHandleBox(
       depth: dims.depth,
       height: dims.height,
       size: resizedShapeSize(dims.width, dims.depth),
+      ...frameFollow,
     };
   }
   // A body lying on its side on a level workplane (Discussion #1838): its handles stand upright on the workplane,
@@ -924,7 +933,7 @@ export function turnedItemScalePatch(
   // A GT2 pulley (Discussion #1319) takes the sizes as teeth and belt width; its bottom is set below from what they give.
   const patch: Partial<WorkplaneShape> = pulleySizedPatch(shape, {
     ...scaledHorizontalShapePatch(shape, width / Math.max(MIN_SHAPE_SIZE, shapeWidth(shape)), depth / Math.max(MIN_SHAPE_SIZE, shapeDepth(shape))),
-    ...(height !== shape.height ? { height } : {}),
+    ...(height !== shape.height ? { height, ...boxFrameHeightFollowerPatch(shape, height) } : {}),
     x: center.x,
     z: center.z,
     elevation: center.y - height / 2,

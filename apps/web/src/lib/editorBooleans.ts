@@ -270,6 +270,10 @@ function pointInsideHoleShape(point: Vec3, shape: WorkplaneShape, strictInterior
   const local = holeShapeLocalPoint
     .set(point[0] - shape.x, point[1] - (shape.elevation ?? 0) - centerY, point[2] - shape.z)
     .applyMatrix4(holeShapeInverseRotation(shape));
+  // The shape is built turned, then mirrored (primitiveTransformMatrix), so the point is mirrored back after the turn.
+  local.x *= mirrorSign(shape.mirrorX);
+  local.y *= mirrorSign(shape.mirrorY);
+  local.z *= mirrorSign(shape.mirrorZ);
   const localY = local.y + centerY;
   if (shapeBoxFrame(shape) || shapeCylinderSlice(shape) !== undefined) return pointInsidePartialHole(shape, local, localY, strictInterior);
   const halfWidth = shapeWidth(shape) / 2;

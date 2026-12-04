@@ -1,4 +1,5 @@
 import type { ThreadProfile, WorkplaneShape } from "@/types/layerling";
+import { boxFrameHeightFollowerPatch } from "@/lib/boxFrame";
 import { isThreadProfile } from "@/lib/threadProfiles";
 import { normalizeHexColor } from "@/lib/coloredImport";
 import { holdsShapeLock } from "@/lib/shapeLock";
@@ -304,7 +305,10 @@ export function mcpFootprintSizePatch(target: WorkplaneShape, patch: Partial<Wor
     const diameter = base > 0 ? base * 2 : top * 2;
     return diameter > 0 ? { width: diameter, depth: diameter, size: diameter } : {};
   }
-  if (patch.width === undefined && patch.depth === undefined) return {};
+  // An open box frame's opening up follows the height asked for; what the call gives itself wins.
+  const heightFollow = typeof patch.height === "number" ? boxFrameHeightFollowerPatch(target, patch.height) : {};
+  const own = (follow: Partial<WorkplaneShape>) => Object.fromEntries(Object.entries(follow).filter(([key, value]) => !given(key) && value !== (target as Record<string, unknown>)[key])) as Partial<WorkplaneShape>;
+  if (patch.width === undefined && patch.depth === undefined) return own(heightFollow);
   const oldWidth = shapeWidth(target);
   const oldDepth = shapeDepth(target);
   const round = keepsRoundFootprint(target);
@@ -312,8 +316,8 @@ export function mcpFootprintSizePatch(target: WorkplaneShape, patch: Partial<Wor
   const nextDepth = patch.depth ?? (round ? patch.width : undefined) ?? oldDepth;
   const scaleX = oldWidth > 1e-9 ? nextWidth / oldWidth : 1;
   const scaleZ = oldDepth > 1e-9 ? nextDepth / oldDepth : 1;
-  if (Math.abs(scaleX - 1) < 1e-9 && Math.abs(scaleZ - 1) < 1e-9) return {};
-  const out: Partial<WorkplaneShape> = { ...footprintFollowerPatch(target, scaleX, scaleZ) };
+  if (Math.abs(scaleX - 1) < 1e-9 && Math.abs(scaleZ - 1) < 1e-9) return own(heightFollow);
+  const out: Partial<WorkplaneShape> = { ...footprintFollowerPatch(target, scaleX, scaleZ), ...heightFollow };
   // A round body's width is its diameter and canonicalizeShape sets its depth from it: a depth given alone would be
   // undone there while its taper and lean had already grown, so the width comes along.
   if (round && patch.width === undefined) {
