@@ -3,6 +3,9 @@ import type { WorkplaneShape } from "@/types/layerling";
 import { preservesEdgeTreatmentSize, shapeDepth, shapeHasShapeDeform, shapeWidth } from "@/lib/workplaneShapes";
 import { cadBrepTransformForShape, cadModifierPrimitiveForAnalyticShape } from "@/lib/cadBakeMetadata";
 import { torusSolid } from "@/lib/cadTorus";
+import { boxFrameSolid } from "@/lib/cadBoxFrame";
+import { shapeBoxFrame } from "@/lib/boxFrame";
+import { shapeCylinderSlice } from "@/lib/cylinderAngle";
 import { dropOcctKernel, loadBrepWithOcct, occtKernel, type Brep, type BrepSolid } from "@/lib/brepKernel";
 import { asDesignedRound, cadModifierEnclosureForShape, cadModifierGridfinityForShape, cadModifierHelicalGearForShape, cadModifierHirthForShape, cadModifierProfileForShape, cadModifierSpringForShape, cadModifierThreadForShape, textGlyphProfiles } from "@/lib/cadProfileExtrusion";
 import { threadPartSolid } from "@/lib/threadSolid";
@@ -144,6 +147,15 @@ function hasExactGridfinity(shape: WorkplaneShape) {
  * A torus as the exact body the edge tool gets: the kernel's torus, a spindle torus where the tube is wider than the
  * ring (#2187), also after an offset, which only changes its tube. Null for one the height squashes, which is a mesh.
  */
+function exactBoxFramePart(shape: WorkplaneShape) {
+  if (shape.kind !== "box" || shape.cadBrep || !shapeBoxFrame(shape)) return null;
+  try {
+    return cadModifierPrimitiveForAnalyticShape(shape);
+  } catch {
+    return null;
+  }
+}
+
 function exactTorusPart(shape: WorkplaneShape) {
   if (shape.kind !== "torus" || shape.cadBrep) return null;
   try {
@@ -173,7 +185,9 @@ export function stepSourceForShape(shape: WorkplaneShape): StepSource {
   const relieved = shapeCornerReliefDiameter(shape) > 0;
   // A box with a rounded radius (only older files carry one) is drawn round, not as the kernel's sharp box.
   const roundedLegacyBox = shape.kind === "box" && (shape.radius ?? 0) > 0;
-  if (EXACT_KINDS.has(shape.kind) && !oval && !drilled && !relieved && !roundedLegacyBox) return "primitive";
+  // A slice of a cylinder goes out as its outline pushed up.
+  const sliced = shapeCylinderSlice(shape) !== undefined;
+  if (EXACT_KINDS.has(shape.kind) && !oval && !drilled && !relieved && !roundedLegacyBox && !sliced) return "primitive";
   if (exactTorusPart(shape)) return "primitive";
   if (shape.cadBrep) return "baked";
   if (hasExactProfile(shape)) return "profile";
@@ -184,7 +198,7 @@ export function stepSourceForShape(shape: WorkplaneShape): StepSource {
   if (hasExactHirth(shape)) return "hirth";
   if (hasExactEnclosure(shape)) return "enclosure";
   // An oval cylinder or cone without a profile: the builder says why it is skipped.
-  if (EXACT_KINDS.has(shape.kind) && !roundedLegacyBox) return "primitive";
+  if (EXACT_KINDS.has(shape.kind) && !roundedLegacyBox && !sliced) return "primitive";
   return "unsupported";
 }
 
@@ -210,6 +224,12 @@ function buildExactSolid(brep: Brep, shape: WorkplaneShape): BuildOutcome {
   // A torus is built and placed by the kernel, as the CAD worker does it; its part carries the placement.
   const torus = exactTorusPart(shape);
   if (torus) return buildPlacedBody(brep, torus, (kernel) => torusSolid(kernel, torus.majorRadius, torus.minorRadius, torus.sectionAngle, torus.cavityRadius, torus.ringAngle), "torus");
+  // An open box frame is built and placed by the kernel, as the CAD worker does it.
+  const framed = exactBoxFramePart(shape);
+  if (framed?.kind === "box" && framed.frame) {
+    const opening = framed.frame;
+    return buildPlacedBody(brep, framed, (kernel) => boxFrameSolid(kernel, framed.width, framed.depth, framed.height, opening), "box frame");
+  }
   const width = shapeWidth(shape);
   const depth = shapeDepth(shape);
   const height = shape.height;

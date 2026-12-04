@@ -43,6 +43,8 @@ import { createPrismGeometry } from "@/lib/prismGeometry";
 import { createHoneycombGeometry } from "@/lib/honeycombGeometry";
 import { createRoundedBoxGeometry } from "@/lib/roundedBoxGeometry";
 import { createCornerReliefBoxGeometry, shapeCornerReliefDiameter } from "@/lib/cornerRelief";
+import { createBoxFrameGeometry, shapeBoxFrame } from "@/lib/boxFrame";
+import { shapeCylinderSlice } from "@/lib/cylinderAngle";
 import { createBentTubeGeometry, createBentTubeSegmentGeometry } from "@/lib/bentTubeGeometry";
 import { createThreadGeometry } from "@/lib/threadGeometry";
 import { createSpringGeometry } from "@/lib/springGeometry";
@@ -785,11 +787,17 @@ export function shapeGeometrySignature(shape: WorkplaneShape): string {
     // Corner relief (Discussion #2296) is built at its size: the circles keep their diameter when the box is resized.
     const relief = shapeCornerReliefDiameter(shape);
     if (relief > 0) return JSON.stringify({ kind: "box", relief, size: [shapeWidth(shape), shapeDepth(shape), shape.height] });
+    // A frame is built at its size: its bars keep their thickness when the box is resized.
+    const frame = shapeBoxFrame(shape);
+    if (frame) return JSON.stringify({ kind: "box", frame, size: [shapeWidth(shape), shapeDepth(shape), shape.height] });
     return JSON.stringify({ kind: "box", taper, deform, size });
   }
   if (shape.kind === "cylinder" || shape.kind === "ellipse") {
     // A drilled hole is built at its size (Discussion #621): its tip follows the diameter, not the height.
     const drillPoint = shapeDrillPointAngle(shape);
+    // A slice of a cylinder is built at its size, like the sector it is drawn as.
+    const slice = shapeCylinderSlice(shape);
+    if (slice !== undefined) return JSON.stringify({ kind: "cylinder", slice, taper, deform, size: [shapeWidth(shape), shapeDepth(shape), shape.height] });
     return JSON.stringify({ kind: shape.kind, sides: polygonSidesForShape(shape), segments: shape.segments, taper, deform, size: drillPoint === undefined ? size : [shapeWidth(shape), shapeDepth(shape), shape.height], drillPoint });
   }
   if (shape.kind === "polygon") {
@@ -1377,9 +1385,9 @@ export function syncShapeObjectDimensions(object: THREE.Group, shape: WorkplaneS
       shape.height / Math.max(0.001, shape.importedMesh.baseHeight),
       depth / Math.max(0.001, shape.importedMesh.baseDepth),
     );
-  } else if (shape.kind === "box" && !(shape.radius && shape.radius > 0) && shapeCornerReliefDiameter(shape) === 0) {
+  } else if (shape.kind === "box" && !(shape.radius && shape.radius > 0) && shapeCornerReliefDiameter(shape) === 0 && !shapeBoxFrame(shape)) {
     scale = new THREE.Vector3(width, shape.height, depth);
-  } else if ((shape.kind === "cylinder" && shapeDrillPointLength(shape) === 0) || shape.kind === "ellipse" || (shape.kind === "polygon" && !((shape.cornerFillet ?? 0) > 0))) {
+  } else if ((shape.kind === "cylinder" && shapeDrillPointLength(shape) === 0 && shapeCylinderSlice(shape) === undefined) || shape.kind === "ellipse" || (shape.kind === "polygon" && !((shape.cornerFillet ?? 0) > 0))) {
     // A drilled hole is no unit body (Discussion #621): it was built at its size and is built again when that changes.
     const fit = regularPolygonFootprintScale(width, depth, polygonSidesForShape(shape), polygonFlatAngleForShape(shape));
     scale = new THREE.Vector3(fit.x, shape.height, fit.z);
@@ -2371,7 +2379,8 @@ export function createShapeObject(
     case "box": {
       // A box hole with corner relief (Discussion #2296) is built at its size, like the old rounded box.
       const relief = shapeCornerReliefDiameter(shape);
-      const sized = Boolean(shape.radius && shape.radius > 0) || relief > 0;
+      const frame = shapeBoxFrame(shape);
+      const sized = Boolean(shape.radius && shape.radius > 0) || relief > 0 || Boolean(frame);
       addMesh(
         group,
         sharedShapeGeometry(
@@ -2380,7 +2389,9 @@ export function createShapeObject(
             ? new RoundedBoxGeometry(width, height, depth, Math.max(1, shape.steps ?? 10), shape.radius)
             : relief > 0
               ? createCornerReliefBoxGeometry(width, height, depth, relief)
-              : new THREE.BoxGeometry(1, 1, 1),
+              : frame
+                ? createBoxFrameGeometry(width, height, depth, frame)
+                : new THREE.BoxGeometry(1, 1, 1),
         ),
         shape.imagePlate && !shape.hole ? createImagePlateMaterials(shape, material, onTextureReady) : material,
         shape,
@@ -2408,6 +2419,12 @@ export function createShapeObject(
       // Seitenzahl bzw. Fussabdruck. Die Geometrie bleibt ein Einheitskoerper
       // und wird ueber die Maschenskalierung in den Rahmen gesetzt - so baut
       // ein Zug am Anfasser nicht jedes Mal ein neues Vieleck.
+      const slice = shapeCylinderSlice(shape);
+      if (slice !== undefined) {
+        // A slice of a cylinder (from twelve o'clock clockwise) is the sector of that angle, built at its size.
+        addMesh(group, sharedShapeGeometry(geometryCacheKey, () => createSectorGeometry({ width, depth, height, sectorAngle: slice })), material, shape);
+        break;
+      }
       const sides = polygonSidesForShape(shape);
       const drillPoint = shape.kind === "cylinder" ? shapeDrillPointLength(shape) : 0;
       if (drillPoint > 0) {

@@ -2221,6 +2221,18 @@ function validateShapeDefinition(definition: Record<string, unknown>, label: str
     const angle = finiteNumber(definition.torusAngle, `${label}.torusAngle`);
     if (angle < 1 || angle > 360) throw new Error(`${label}.torusAngle is outside the supported range`);
   }
+  if (kind === "cylinder" && definition.cylinderAngle !== undefined) {
+    const angle = finiteNumber(definition.cylinderAngle, `${label}.cylinderAngle`);
+    if (angle < 1 || angle > 360) throw new Error(`${label}.cylinderAngle is outside the supported range`);
+  }
+  if (kind === "box" && definition.boxFrame !== undefined && typeof definition.boxFrame !== "boolean") {
+    throw new Error(`${label}.boxFrame must be true or false`);
+  }
+  for (const field of ["boxFrameX", "boxFrameY", "boxFrameZ"] as const) {
+    if (kind === "box" && definition[field] !== undefined && finiteNumber(definition[field], `${label}.${field}`) <= 0) {
+      throw new Error(`${label}.${field} must be above 0`);
+    }
+  }
   if (kind === "torus" && definition.torusRingAngle !== undefined) {
     const angle = finiteNumber(definition.torusRingAngle, `${label}.torusRingAngle`);
     if (angle < 1 || angle > 360) throw new Error(`${label}.torusRingAngle is outside the supported range`);

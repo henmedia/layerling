@@ -530,6 +530,14 @@ export type ShapeCustomization = {
   torusAngle?: number;
   /** Torus: how far the ring runs round from twelve o'clock, clockwise seen from above, in degrees (1 to 360). */
   torusRingAngle?: number;
+  /** Cylinder: how far it runs round from twelve o'clock, clockwise seen from above, in degrees (1 to 360; less is a slice). */
+  cylinderAngle?: number;
+  /** Box: an open frame, only its edges, with an opening cut through it in all three directions. */
+  boxFrame?: boolean;
+  /** Box frame: the opening across (x, the width), along (y, the length) and up (z, the height), in mm. */
+  boxFrameX?: number;
+  boxFrameY?: number;
+  boxFrameZ?: number;
   /** Torus: a hollow tube, like a swim ring. */
   torusHollow?: boolean;
   /** Torus: the hollow tube's wall in mm. */
@@ -1139,6 +1147,7 @@ export type CadPrimitiveFrame = {
   minorRadius?: number;
   sectionAngle?: number;
   ringAngle?: number;
+  boxFrame?: { x: number; y: number; z: number };
   cavityRadius?: number;
   frame: CadBrepFrame;
 };
@@ -1647,6 +1656,14 @@ export type WorkplaneShape = {
   torusAngle?: number;
   /** Torus: how far the ring runs round from twelve o'clock, clockwise seen from above, in degrees (1 to 360). */
   torusRingAngle?: number;
+  /** Cylinder: how far it runs round from twelve o'clock, clockwise seen from above, in degrees (1 to 360; less is a slice). */
+  cylinderAngle?: number;
+  /** Box: an open frame, only its edges, with an opening cut through it in all three directions. */
+  boxFrame?: boolean;
+  /** Box frame: the opening across (x, the width), along (y, the length) and up (z, the height), in mm. */
+  boxFrameX?: number;
+  boxFrameY?: number;
+  boxFrameZ?: number;
   /** Torus: a hollow tube, like a swim ring. */
   torusHollow?: boolean;
   /** Torus: the hollow tube's wall in mm. */

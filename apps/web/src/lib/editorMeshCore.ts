@@ -35,6 +35,8 @@ import { createPortGeometry } from "@/lib/portGeometry";
 import { createScrewHoleGeometry } from "@/lib/screwHoleGeometry";
 import { shapeDrillPointAngle, shapeDrillPointLength } from "@/lib/drillPoint";
 import { createCornerReliefBoxGeometry, shapeCornerReliefDiameter } from "@/lib/cornerRelief";
+import { createBoxFrameGeometry, shapeBoxFrame } from "@/lib/boxFrame";
+import { shapeCylinderSlice } from "@/lib/cylinderAngle";
 import { createHoneycombGeometry } from "@/lib/honeycombGeometry";
 import { createRoundedBoxGeometry } from "@/lib/roundedBoxGeometry";
 import { createBentTubeGeometry } from "@/lib/bentTubeGeometry";
@@ -440,7 +442,10 @@ function geometryMeshForShape(shape: WorkplaneShape): MeshData | null {
         // A box hole with corner relief (Discussion #2296) is its outline pushed up, a circle on each corner.
         : shapeCornerReliefDiameter(shape) > 0
           ? createCornerReliefBoxGeometry(width, height, depth, shapeCornerReliefDiameter(shape))
-          : new THREE.BoxGeometry(width, height, depth);
+          // An open frame: an opening cut through the box in all three directions.
+          : shapeBoxFrame(shape)
+            ? createBoxFrameGeometry(width, height, depth, shapeBoxFrame(shape)!)
+            : new THREE.BoxGeometry(width, height, depth);
       break;
     case "ruler":
       // Reines Messwerkzeug, keine echte Formgeometrie - derselbe schlichte
@@ -453,6 +458,11 @@ function geometryMeshForShape(shape: WorkplaneShape): MeshData | null {
       break;
     case "cylinder":
     case "ellipse":
+      // A slice of a cylinder is the sector of that angle (from twelve o'clock clockwise).
+      if (shapeCylinderSlice(shape) !== undefined) {
+        geometry = createSectorGeometry({ width, depth, height, sectorAngle: shapeCylinderSlice(shape) });
+        break;
+      }
       // A cylinder set as a hole may end in a drill point below its bottom (Discussion #621).
       geometry = createPrismGeometry(width, height, depth, roundSideCount(shape.sides, width, depth), shape.segments ?? 1, shapeDrillPointLength(shape));
       break;

@@ -533,6 +533,17 @@ export function normalizeShapeCustomizations(value: unknown, fallback: ShapeCust
         ? 0
         : optionalShapeNumber(source.drillPointAngle, fallbackEntry?.drillPointAngle, MIN_DRILL_POINT_ANGLE, MAX_DRILL_POINT_ANGLE);
     }
+    if (kind === "cylinder") {
+      // A slice, from twelve o'clock clockwise (cylinderAngle.ts).
+      entry.cylinderAngle = optionalShapeNumber(source.cylinderAngle, fallbackEntry?.cylinderAngle, 1, 360);
+    }
+    if (kind === "box") {
+      // An open frame (boxFrame.ts).
+      entry.boxFrame = typeof source.boxFrame === "boolean" ? source.boxFrame : fallbackEntry?.boxFrame;
+      entry.boxFrameX = optionalShapeNumber(source.boxFrameX, fallbackEntry?.boxFrameX, 0, MAX_CUSTOM_SHAPE_DIMENSION);
+      entry.boxFrameY = optionalShapeNumber(source.boxFrameY, fallbackEntry?.boxFrameY, 0, MAX_CUSTOM_SHAPE_DIMENSION);
+      entry.boxFrameZ = optionalShapeNumber(source.boxFrameZ, fallbackEntry?.boxFrameZ, 0, MAX_CUSTOM_SHAPE_DIMENSION);
+    }
     if (kind === "box") {
       // Corner relief on a box hole (Discussion #2296); 0 or less stands for none, so a patch can switch it off.
       entry.cornerRelief = typeof source.cornerRelief === "number" && source.cornerRelief <= 0
