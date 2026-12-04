@@ -1206,6 +1206,7 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "lid.error.handlePivot": "軸ピンのふたは開いたところの中にあるので、つまみも指かけも付けられません。",
   "lid.error.handleSideShort": "取っ手を付ける側（前、またはヒンジと反対の側）が短すぎます。つまみには16 mm、指かけには14 mm必要です。",
   "lid.error.handleNotchNoRoom": "前の壁に指かけの場所がありません。厚さ1.2 mm以上の壁と、ふたのふちの下に5.8 mmの高さが必要です。",
+  "lid.error.handleNotchesTouch": "この本体には指かけを並べて置けません。幅10 mmにしても隣どうしがつながってしまいます。指かけの数を減らすか、本体を大きくしてください。",
   "lid.error.cutsKernel": "くぼみや指かけをボディに切り抜けませんでした。",
   "lid.error.screwExtras": "ねじのふたはねじで止まります。磁石、ヒンジ、クリック用の出っぱり、取っ手は付けられません。",
   "lid.error.screwNotRound": "ねじのふたには丸いボディが必要です。上から見て、ふちからねじが届くところまで、外側が円（円柱、チューブ、丸い鉢）でなければなりません。",

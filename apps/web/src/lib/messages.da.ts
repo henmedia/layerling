@@ -428,6 +428,7 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "lid.error.handlePivot": "Et drejelåg ligger i åbningen: det får hverken en trækflig eller et fingergreb.",
   "lid.error.handleSideShort": "Siden til grebet (forsiden, eller den over for hængslet) er for kort: en trækflig skal bruge 16 mm, et fingergreb 14 mm.",
   "lid.error.handleNotchNoRoom": "Der er ikke plads til et fingergreb i forvæggen: det kræver en væg på mindst 1,2 mm og 5,8 mm højde under lågets kant.",
+  "lid.error.handleNotchesTouch": "Fingergrebene er ikke plads til side om side på dette legeme: selv 10 mm brede ville nabogreb løbe sammen. Vælg færre greb eller et større legeme.",
   "lid.error.cutsKernel": "Klikfordybningerne eller fingergrebet kunne ikke skæres ind i kroppen.",
   "lid.error.screwExtras": "Et skruelåg holder med sit gevind: magneter, hængsel, klikknopper og greb passer ikke til det.",
   "lid.error.screwNotRound": "Et skruelåg kræver et rundt legeme: set fra oven skal det udvendigt være en cirkel (en cylinder, et rør, en rund krukke), fra kanten og så langt ned, som gevindet går.",

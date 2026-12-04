@@ -1204,6 +1204,7 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "lid.error.handlePivot": "A forgó fedél a nyílásban fekszik: sem fogantyúfület, sem ujjbemélyedést nem kap.",
   "lid.error.handleSideShort": "A fogantyú oldala (elöl, vagy a zsanérral szemben) túl rövid: a fogantyúfülhöz 16 mm, az ujjbemélyedéshez 14 mm kell.",
   "lid.error.handleNotchNoRoom": "Az elülső falban nincs hely ujjbemélyedésnek: legalább 1,2 mm vastag fal és 5,8 mm magasság kell a fedél éle alatt.",
+  "lid.error.handleNotchesTouch": "Az ujjbemélyedések nem férnek el egymás mellett ezen a testen: még 10 mm szélesen is összefolynának a szomszédosak. Válassz kevesebb bemélyedést vagy nagyobb testet.",
   "lid.error.cutsKernel": "A mélyedéseket vagy az ujjbemélyedést nem sikerült kivágni a testből.",
   "lid.error.screwExtras": "A csavaros fedelet a menete tartja: mágnesek, zsanér, bepattanó bütykök és fogantyú nem tartoznak hozzá.",
   "lid.error.screwNotRound": "A csavaros fedélhez kerek test kell: felülről nézve a külsejének körnek kell lennie (henger, cső, kerek edény) a peremtől le, ameddig a menet ér.",

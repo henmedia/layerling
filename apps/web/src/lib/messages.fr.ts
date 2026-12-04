@@ -1200,6 +1200,7 @@ export const MESSAGES_FR: Partial<Record<MessageKey, string>> = {
   "lid.error.handlePivot": "Un couvercle pivotant est posé dans l'ouverture : il ne prend ni languette ni encoche pour le doigt.",
   "lid.error.handleSideShort": "Le côté de la poignée (l'avant, ou celui opposé à la charnière) est trop court : une languette demande 16 mm, une encoche pour le doigt 14 mm.",
   "lid.error.handleNotchNoRoom": "Il n'y a pas de place pour une encoche pour le doigt dans la paroi avant : il faut une paroi d'au moins 1,2 mm et 5,8 mm de hauteur sous le bord du couvercle.",
+  "lid.error.handleNotchesTouch": "Les encoches pour le doigt ne tiennent pas côte à côte sur ce corps : même à 10 mm de large, les voisines se rejoindraient. Choisis moins d'encoches ou un corps plus grand.",
   "lid.error.cutsKernel": "Les creux de clipsage ou l'encoche pour le doigt n'ont pas pu être découpés dans le corps.",
   "lid.error.screwExtras": "Un couvercle à vis tient par son filetage : aimants, charnière, picots de clipsage et poignée ne vont pas avec.",
   "lid.error.screwNotRound": "Un couvercle à vis demande un corps rond : vu d'en haut, son extérieur doit être un cercle (un cylindre, un tube, un pot rond), depuis le bord jusqu'aussi bas que va le filetage.",

@@ -1198,6 +1198,7 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "lid.error.handlePivot": "Tappikansi lepää aukossa: siihen ei voi lisätä vetokielekettä eikä sormikoloa.",
   "lid.error.handleSideShort": "Kahvan puoli (etuosa tai saranaa vastapäätä oleva sivu) on liian lyhyt: vetokieleke vaatii 16 mm ja sormikolo 14 mm.",
   "lid.error.handleNotchNoRoom": "Etuseinämässä ei ole tilaa sormikololle: se vaatii vähintään 1,2 mm paksun seinämän ja 5,8 mm korkeutta kannen reunan alapuolella.",
+  "lid.error.handleNotchesTouch": "Sormikolot eivät mahdu vierekkäin tähän kappaleeseen: vierekkäiset kolot sulautuisivat yhteen 10 mm leveinäkin. Valitse vähemmän koloja tai suurempi kappale.",
   "lid.error.cutsKernel": "Napsautuskuoppia tai sormikoloa ei voitu leikata kappaleeseen.",
   "lid.error.screwExtras": "Kierrekansi pysyy kiinni kierteellään: magneetit, sarana, napsautuskyhmyt ja kahva eivät sovi sen kanssa.",
   "lid.error.screwNotRound": "Kierrekansi vaatii pyöreän kappaleen: ylhäältä katsottuna sen ulkoreunan on oltava ympyrä (sylinteri, putki tai pyöreä purkki) yläreunasta niin pitkälle alaspäin kuin kierre ulottuu.",

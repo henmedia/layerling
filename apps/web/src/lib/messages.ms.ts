@@ -1198,6 +1198,7 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "lid.error.handlePivot": "Penutup berpaksi terletak di dalam bukaan: ia tidak menggunakan tab tarik atau takuk jari.",
   "lid.error.handleSideShort": "Sisi untuk pemegang (bahagian hadapan atau sisi bertentangan dengan engsel) terlalu pendek: tab tarik memerlukan 16 mm, takuk jari 14 mm.",
   "lid.error.handleNotchNoRoom": "Tiada ruang untuk takuk jari pada dinding hadapan: dinding perlu sekurang-kurangnya 1.2 mm tebal dan 5.8 mm tinggi di bawah tepi penutup.",
+  "lid.error.handleNotchesTouch": "Takuk jari tidak muat bersebelahan pada badan ini: walaupun selebar 10 mm, takuk bersebelahan akan bercantum. Pilih kurang takuk atau badan yang lebih besar.",
   "lid.error.cutsKernel": "Dimples atau takuk jari tidak dapat dipotong ke dalam badan.",
   "lid.error.screwExtras": "Penutup berulir dikunci oleh ulirnya: magnet, engsel, bonjolan klik dan pemegang tidak boleh digunakan bersamanya.",
   "lid.error.screwNotRound": "Penutup berulir memerlukan badan bulat: dilihat dari atas, bahagian luarnya mesti berbentuk bulatan (silinder, tiub atau bekas bulat), dari rim hingga ke kedalaman ulir.",

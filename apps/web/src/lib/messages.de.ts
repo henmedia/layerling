@@ -1209,6 +1209,7 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "lid.error.handlePivot": "Ein Deckel auf Drehzapfen liegt in der Öffnung: Er bekommt weder eine Grifflasche noch eine Griffmulde.",
   "lid.error.handleSideShort": "Die Seite für den Griff (vorn oder gegenüber dem Scharnier) ist zu kurz: Eine Grifflasche braucht 16 mm, eine Griffmulde 14 mm.",
   "lid.error.handleNotchNoRoom": "In der Vorderwand ist kein Platz für eine Griffmulde: Sie braucht eine mindestens 1,2 mm dicke Wand und 5,8 mm Höhe unter der Deckelkante.",
+  "lid.error.handleNotchesTouch": "Die Griffmulden passen an diesem Körper nicht nebeneinander: Selbst 10 mm breit würden benachbarte ineinanderlaufen. Wähle weniger Mulden oder einen größeren Körper.",
   "lid.error.cutsKernel": "Die Rastmulden oder die Griffmulde ließen sich nicht in den Körper schneiden.",
   "lid.error.screwExtras": "Ein Schraubdeckel hält mit seinem Gewinde: Magnete, Scharnier, Rastnoppen und Griff gehen damit nicht.",
   "lid.error.screwNotRound": "Ein Schraubdeckel braucht einen runden Körper: Von oben gesehen muss er außen ein Kreis sein (Zylinder, Rohr, runder Topf), vom Rand hinunter, so weit das Gewinde reicht.",

@@ -1289,6 +1289,7 @@ export const MESSAGES_ES: Partial<Record<MessageKey, string>> = {
   "lid.error.handlePivot": "Una tapa giratoria queda dentro de la abertura: no admite pestaña ni muesca para el dedo.",
   "lid.error.handleSideShort": "El lado del agarre (el delantero, o el opuesto a la bisagra) es demasiado corto: una pestaña necesita 16 mm y una muesca para el dedo 14 mm.",
   "lid.error.handleNotchNoRoom": "No hay sitio para una muesca para el dedo en la pared delantera: necesita una pared de al menos 1,2 mm y 5,8 mm de altura debajo del borde de la tapa.",
+  "lid.error.handleNotchesTouch": "Las muescas para el dedo no caben una junto a otra en este cuerpo: incluso con 10 mm de ancho, las vecinas se juntarían. Elige menos muescas o un cuerpo más grande.",
   "lid.error.cutsKernel": "No se pudieron recortar en el cuerpo los hoyuelos de clic ni la muesca para el dedo.",
   "lid.error.screwExtras": "Una tapa de rosca se sujeta con su rosca: imanes, bisagra, resaltes de clic y agarre no van con ella.",
   "lid.error.screwNotRound": "Una tapa de rosca necesita un cuerpo redondo: visto desde arriba, por fuera tiene que ser un círculo (un cilindro, un tubo, un bote redondo), desde el borde hacia abajo hasta donde llega la rosca.",

@@ -1210,6 +1210,7 @@ export const MESSAGES_EN = {
   "lid.error.handlePivot": "A pivot lid lies in the opening: it takes neither a pull tab nor a finger notch.",
   "lid.error.handleSideShort": "The side for the handle (the front, or the one opposite the hinge) is too short: a pull tab needs 16 mm, a finger notch 14 mm.",
   "lid.error.handleNotchNoRoom": "There is no room for a finger notch in the front wall: it needs a wall at least 1.2 mm thick and 5.8 mm of height below the lid's edge.",
+  "lid.error.handleNotchesTouch": "The finger notches do not fit side by side on this body: even at 10 mm wide, neighbouring ones would run into each other. Choose fewer notches or a larger body.",
   "lid.error.cutsKernel": "The dimples or the finger notch could not be cut into the body.",
   "lid.error.screwExtras": "A screw lid holds by its thread: magnets, a hinge, click bumps and a handle do not go with it.",
   "lid.error.screwNotRound": "A screw lid needs a round body: seen from above, its outside must be a circle (a cylinder, a tube, a round pot) from the rim down as far as the thread goes.",

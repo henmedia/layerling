@@ -1209,6 +1209,7 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "lid.error.handlePivot": "Een draaideksel ligt in de opening: het krijgt geen treklip en geen vingergreep.",
   "lid.error.handleSideShort": "De kant voor de greep (voor, of tegenover het scharnier) is te kort: een treklip heeft 16 mm nodig, een vingergreep 14 mm.",
   "lid.error.handleNotchNoRoom": "Er is geen plaats voor een vingergreep in de voorwand: die heeft een wand van minstens 1,2 mm nodig en 5,8 mm hoogte onder de rand van het deksel.",
+  "lid.error.handleNotchesTouch": "De vingergrepen passen op dit lichaam niet naast elkaar: zelfs 10 mm breed zouden naburige in elkaar lopen. Kies minder grepen of een groter lichaam.",
   "lid.error.cutsKernel": "De klikkuiltjes of de vingergreep konden niet in het lichaam worden gesneden.",
   "lid.error.screwExtras": "Een schroefdeksel houdt met zijn schroefdraad: magneten, een scharnier, kliknokjes en een greep gaan daar niet mee samen.",
   "lid.error.screwNotRound": "Een schroefdeksel heeft een ronde vorm nodig: van boven gezien moet de buitenkant een cirkel zijn (een cilinder, een buis, een ronde pot), vanaf de rand zo ver naar beneden als de schroefdraad gaat.",

@@ -1198,6 +1198,7 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "lid.error.handlePivot": "Döner kapak açıklığın içine oturur: ne çekme kulakçığı ne de parmak çentiği alır.",
   "lid.error.handleSideShort": "Tutamak tarafı (ön kenar veya menteşenin karşısındaki kenar) çok kısa: çekme kulakçığı için 16 mm, parmak çentiği için 14 mm gerekir.",
   "lid.error.handleNotchNoRoom": "Ön duvarda parmak çentiği için yer yok: en az 1,2 mm kalınlığında bir duvar ve kapak kenarının altında 5,8 mm yükseklik gerekir.",
+  "lid.error.handleNotchesTouch": "Parmak çentikleri bu gövdede yan yana sığmıyor: 10 mm genişlikte bile komşu çentikler birbirine karışır. Daha az çentik ya da daha büyük bir gövde seç.",
   "lid.error.cutsKernel": "Çukurlar veya parmak çentiği gövdeye açılamadı.",
   "lid.error.screwExtras": "Vidalı kapak dişleriyle tutunur: mıknatıslar, menteşe, çıtçıt çıkıntıları ve tutamak onunla kullanılmaz.",
   "lid.error.screwNotRound": "Vidalı kapak için yuvarlak bir gövde gerekir: üstten bakıldığında dış yüzeyi, ağız kenarından dişin ulaştığı yere kadar tam bir daire (silindir, boru veya yuvarlak kap) olmalıdır.",

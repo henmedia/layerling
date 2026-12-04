@@ -1165,6 +1165,7 @@ export const MESSAGES_PL: Partial<Record<MessageKey, string>> = {
   "lid.error.handlePivot": "Pokrywa obrotowa leży w otworze: nie dostaje ani języczka, ani wgłębienia na palec.",
   "lid.error.handleSideShort": "Bok na uchwyt (przedni albo naprzeciw zawiasu) jest za krótki: języczek potrzebuje 16 mm, wgłębienie na palec 14 mm.",
   "lid.error.handleNotchNoRoom": "W przedniej ścianie nie ma miejsca na wgłębienie na palec: potrzebna jest ścianka o grubości co najmniej 1,2 mm i 5,8 mm wysokości pod krawędzią pokrywki.",
+  "lid.error.handleNotchesTouch": "Wgłębienia na palec nie mieszczą się obok siebie na tej bryle: nawet przy 10 mm szerokości sąsiednie by się połączyły. Wybierz mniej wgłębień albo większą bryłę.",
   "lid.error.cutsKernel": "Nie udało się wyciąć w korpusie zagłębień zatrzasków ani wgłębienia na palec.",
   "lid.error.screwExtras": "Pokrywka zakręcana trzyma się na gwincie: magnesy, zawias, wypustki zatrzaskowe i uchwyt do niej nie pasują.",
   "lid.error.screwNotRound": "Pokrywka zakręcana wymaga okrągłej bryły: z góry jej zewnętrze musi być okręgiem (walec, rura, okrągły pojemnik), od krawędzi w dół tak daleko, jak sięga gwint.",
