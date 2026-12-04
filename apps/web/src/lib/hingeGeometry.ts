@@ -69,8 +69,11 @@ export const MIN_HINGE_ANGLE = -180;
 export const MAX_HINGE_ANGLE = 180;
 const MIN_LEAF = 0.4;
 const MIN_KNUCKLE_LENGTH = 1;
-/** What a tiny hinge keeps of a knuckle's length and between bore and outside, when the clearance has to give way. */
-const TINY_HINGE_KEEP = 0.05;
+/**
+ * What a tiny hinge keeps of a knuckle's length, between bore and outside, and a cone's recess of the knuckle, when the
+ * clearance or the cone has to give way: only just more than nothing, so a hinge that was whole keeps its sizes.
+ */
+const TINY_HINGE_KEEP = 0.001;
 /** The cone hinge needs a cone at least this big to hold; knuckles that are too short for it are made fewer. */
 const MIN_CONE_RADIUS = 0.8;
 /** A wall at least this thick stays in a knuckle between the two recesses. */
@@ -234,9 +237,20 @@ export function minimumHingeDepth(height: number, leaf: number, clearance: numbe
   return 2 * (leafReach(height / 2, lift, lift + leaf, clearance) + 0.5);
 }
 
+/**
+ * The largest cone radius on knuckles `length` long: at least 0.3 where the knuckle takes it, but the recess round it
+ * (as much wider and deeper than the cone as the gap is wider than the clearance) stays inside the knuckle's round end
+ * and short of the middle, where the recess from the other end comes; deeper, the two met and came out the far side
+ * (Antigravity, 04.12.2026).
+ */
+function largestHingeCone(length: number, height: number, clearance: number) {
+  const recessExtra = coneGap(clearance) - clearance;
+  return Math.min(Math.max(0.3, hingeConeRadius(length, height, clearance)), length / 2 - recessExtra - TINY_HINGE_KEEP, height / 2 - recessExtra - TINY_HINGE_KEEP);
+}
+
 /** The largest cone diameter that fits knuckles `length` long on a hinge `height` high, for the size field. */
 export function hingeLargestConeSize(length: number, height: number, clearance: number) {
-  return 2 * Math.max(0.3, hingeConeRadius(length, height, clearance));
+  return 2 * Math.max(0, largestHingeCone(length, height, clearance));
 }
 
 export type HingeLeafStyle = "plate" | "fingers" | "raised";
@@ -340,8 +354,12 @@ export function hingePlan(shape: HingeShapeFields) {
   // The clearance is held below where that starts; a hinge that was whole keeps its clearance.
   const askedStyle = normalizeHingeStyle(shape.hingeStyle, shape.hingePinless);
   const fewestKnuckles = askedStyle === "liftOff" ? 2 : MIN_HINGE_KNUCKLES;
-  // A cone hinge has no bore.
-  const boreRoom = askedStyle === "cone" ? Number.POSITIVE_INFINITY : radius - 0.1 - TINY_HINGE_KEEP;
+  // A cone hinge has no bore, but its recess is wider and deeper than the cone by (sqrt 2 - 1) times the clearance: that
+  // has to leave a cone, however small, inside the knuckle's round end and short of its middle (see largestHingeCone).
+  const recessGrowth = Math.SQRT2 - 1;
+  const boreRoom = askedStyle === "cone"
+    ? Math.min((radius - 2 * TINY_HINGE_KEEP) / recessGrowth, (width / (2 * fewestKnuckles) - 2 * TINY_HINGE_KEEP) / ((fewestKnuckles - 1) / (2 * fewestKnuckles) + recessGrowth))
+    : radius - 0.1 - TINY_HINGE_KEEP;
   const clearance = Math.max(MIN_HINGE_CLEARANCE, Math.min(normalizeHingeClearance(shape.hingeClearance), (width - fewestKnuckles * TINY_HINGE_KEEP) / (fewestKnuckles - 1), boreRoom));
   const pinDiameter = normalizeHingePinDiameter(shape.hingePinDiameter, height, clearance);
   const pinRadius = pinDiameter / 2;
@@ -376,8 +394,7 @@ export function hingePlan(shape: HingeShapeFields) {
   // Knuckles too short to carry a cone are made fewer, the way ones shorter than 1 mm are.
   if (style === "cone") while (knuckles > MIN_HINGE_KNUCKLES && hingeConeRadius(lengthFor(knuckles), height, clearance) < MIN_CONE_RADIUS) knuckles -= 2;
   const knuckleLength = lengthFor(knuckles);
-  // At least 0.3, but never more than half the knuckle: a larger one came out the far side (Antigravity, 04.12.2026).
-  const largestCone = Math.min(Math.max(0.3, hingeConeRadius(knuckleLength, height, clearance)), knuckleLength / 2);
+  const largestCone = largestHingeCone(knuckleLength, height, clearance);
   const coneRadius = style === "cone"
     ? Number.isFinite(shape.hingeConeSize) && (shape.hingeConeSize as number) > 0 ? clamp((shape.hingeConeSize as number) / 2, 0.3, largestCone) : largestCone
     : 0;
@@ -627,10 +644,13 @@ export function hingeTriangles(shape: HingeShapeFields) {
     const sign = solid ? 1 : -1;
     for (let k = 0; k < plan.sides; k += 1) {
       const a0 = -Math.PI / 2 + (2 * Math.PI * k) / plan.sides;
-      const a1 = -Math.PI / 2 + (2 * Math.PI * (k + 1)) / plan.sides;
+      // The last side ends on the first one's angle, not on a full turn: that differs by a rounding grain, and the rim
+      // came apart there for a welder that compares coordinates exactly (Antigravity, 04.12.2026).
+      const a1 = -Math.PI / 2 + (2 * Math.PI * ((k + 1) % plan.sides)) / plan.sides;
+      const end = -Math.PI / 2 + (2 * Math.PI * (k + 1)) / plan.sides;
       const p: P = { u: r * Math.cos(a0), v: plan.radius + r * Math.sin(a0) };
       const q: P = { u: r * Math.cos(a1), v: plan.radius + r * Math.sin(a1) };
-      const mid = (a0 + a1) / 2;
+      const mid = (a0 + end) / 2;
       push(at(x, p), at(x, q), axis, [toward, sign * Math.sin(mid), sign * Math.cos(mid)]);
     }
   };
