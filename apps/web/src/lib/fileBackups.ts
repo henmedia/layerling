@@ -462,8 +462,11 @@ export async function writeBackupFile(folder: DirectoryHandle, fileName: string,
   const size = data instanceof Blob ? data.size : data.byteLength;
   if (size === 0) throw new Error("An empty backup is not written");
   const existed = await folder.getFileHandle(fileName).then(() => true, (error) => !(error instanceof DOMException && error.name === "NotFoundError"));
+  if (guard.gaveUp) throw new Error("The folder answered too late");
   const file = await folder.getFileHandle(fileName, { create: true });
+  let badSize: number | null = null;
   try {
+    if (guard.gaveUp) throw new Error("The folder answered too late");
     const writable = await file.createWritable();
     try {
       if (guard.gaveUp) throw new Error("The folder answered too late");
@@ -475,11 +478,15 @@ export async function writeBackupFile(folder: DirectoryHandle, fileName: string,
       throw error;
     }
     const written = await file.getFile().then((found) => found.size, () => size);
-    if (written !== size) throw new Error(`Wrote ${size} bytes, the file has ${written}`);
+    if (written !== size) {
+      badSize = written;
+      throw new Error(`Wrote ${size} bytes, the file has ${written}`);
+    }
   } catch (error) {
     if (!existed) {
       const left = await file.getFile().then((found) => found.size, () => null);
-      if (left === 0) await folder.removeEntry(fileName).catch(() => undefined);
+      // Empty, or cut short by the drive: a copy that is no copy must not take one of the places kept.
+      if (left === 0 || (badSize !== null && left === badSize)) await folder.removeEntry(fileName).catch(() => undefined);
     }
     throw error;
   }
@@ -509,7 +516,10 @@ async function writeIntoBackupFolder(name: string, kind: FileBackupKind, bytes: 
     // keeps no place.
     if (folder.keys) {
       const { names, empty } = await folderNames(folder, (fileName) => isFolderBackupOf(fileName, name, kind));
-      for (const old of folderBackupsToRemove(names, name, kind, keep, empty)) await folder.removeEntry(old).catch(() => undefined);
+      for (const old of folderBackupsToRemove(names, name, kind, keep, empty)) {
+        if (guard.gaveUp) return "failed";
+        await folder.removeEntry(old).catch(() => undefined);
+      }
     }
     return "written";
   } catch {
@@ -541,7 +551,10 @@ export async function writeFullBackupIntoFolder(zip: Blob, at: Date = new Date()
       // keeps no place.
       if (folder.keys) {
         const { names, empty } = await folderNames(folder, isFullBackupFolderName);
-        for (const old of fullBackupsToRemove(names, undefined, empty)) await folder.removeEntry(old).catch(() => undefined);
+        for (const old of fullBackupsToRemove(names, undefined, empty)) {
+          if (guard.gaveUp) return "failed";
+          await folder.removeEntry(old).catch(() => undefined);
+        }
       }
       return "written";
     } catch {

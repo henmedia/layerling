@@ -70,8 +70,12 @@ describe("empty files in the backup folder", () => {
       return { ...handle, createWritable: async () => ({ write: async () => undefined, close: async () => { files[name] = 50; }, abort: async () => undefined }) } as LylFileHandle;
     };
     await expect(writeBackupFile(folder, full("2026-12-04 10-00-00"), new Blob(["x".repeat(1000)]))).rejects.toThrow();
-    // Partial file: not empty, so it stays as it is (it is no copy that counts, but also not ours to guess about).
-    expect(files[full("2026-12-04 07-00-00")]).toBe(1000);
+    // The cut-short file is no copy: it is taken out again, and the good older one stays.
+    expect(files).toEqual({ [full("2026-12-04 07-00-00")]: 1000 });
+    // A file of the same name that was there before is not ours to remove, even when the new write comes out cut short.
+    files[full("2026-12-04 11-00-00")] = 1000;
+    await expect(writeBackupFile(folder, full("2026-12-04 11-00-00"), new Blob(["x".repeat(1000)]))).rejects.toThrow();
+    expect(files[full("2026-12-04 11-00-00")]).toBe(50);
   });
 
   it("writes nothing when the caller has given up before the write came back", async () => {
