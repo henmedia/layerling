@@ -183,8 +183,10 @@ function distanceToHull(inside: Uint8Array, [nx, ny, nz]: [number, number, numbe
   const longest = Math.max(nx, ny, nz);
   const f = new Float64Array(longest), out = new Float64Array(longest);
   const v = new Int32Array(longest), z = new Float64Array(longest + 1);
-  const pass = (count: number, read: (i: number) => number, write: (i: number, value: number) => void) => {
-    for (let i = 0; i < count; i += 1) f[i] = read(i);
+  // One row of cubes along an axis: `count` cubes from `start`, `stride` apart in d2 (no reader and writer made per
+  // row, which nearly doubled the time of a large grid).
+  const pass = (count: number, start: number, stride: number) => {
+    for (let i = 0, p = start; i < count; i += 1, p += stride) f[i] = d2[p];
     let k = 0;
     v[0] = 0; z[0] = -Infinity; z[1] = Infinity;
     for (let q = 1; q < count; q += 1) {
@@ -200,11 +202,11 @@ function distanceToHull(inside: Uint8Array, [nx, ny, nz]: [number, number, numbe
       while (z[k + 1] < q) k += 1;
       out[q] = (q - v[k]) * (q - v[k]) + f[v[k]];
     }
-    for (let i = 0; i < count; i += 1) write(i, out[i]);
+    for (let i = 0, p = start; i < count; i += 1, p += stride) d2[p] = out[i];
   };
-  for (let i = 0; i < nx; i += 1) for (let j = 0; j < ny; j += 1) pass(nz, (k) => d2[(i * ny + j) * nz + k], (k, value) => { d2[(i * ny + j) * nz + k] = value; });
-  for (let i = 0; i < nx; i += 1) for (let k = 0; k < nz; k += 1) pass(ny, (j) => d2[(i * ny + j) * nz + k], (j, value) => { d2[(i * ny + j) * nz + k] = value; });
-  for (let j = 0; j < ny; j += 1) for (let k = 0; k < nz; k += 1) pass(nx, (i) => d2[(i * ny + j) * nz + k], (i, value) => { d2[(i * ny + j) * nz + k] = value; });
+  for (let i = 0; i < nx; i += 1) for (let j = 0; j < ny; j += 1) pass(nz, (i * ny + j) * nz, 1);
+  for (let i = 0; i < nx; i += 1) for (let k = 0; k < nz; k += 1) pass(ny, i * ny * nz + k, nz);
+  for (let j = 0; j < ny; j += 1) for (let k = 0; k < nz; k += 1) pass(nx, j * nz + k, ny * nz);
   const distance = new Float32Array(total);
   for (let index = 0; index < total; index += 1) distance[index] = inside[index] ? Math.max(0, Math.sqrt(d2[index]) * step - step / 2) : 0;
   return distance;
