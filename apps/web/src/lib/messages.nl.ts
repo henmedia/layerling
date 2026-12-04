@@ -352,6 +352,8 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "whatsNew.dismiss": "Begrepen",
   "whatsNew.close": "Deze tip sluiten",
   "whatsNew.footerLink": "Wat is er nieuw?",
+  "whatsNew.loading": "De lijst wordt geladen …",
+  "whatsNew.unavailable": "De lijst kon nu niet worden geladen. Bij de volgende keer openen wordt hij opnieuw opgehaald.",
   "announcement.footerLink": "Mededeling",
   "dashboard.welcomeLink": "Nieuw bij layerling?",
   "dashboard.facebookGroup": "Facebookgroep",

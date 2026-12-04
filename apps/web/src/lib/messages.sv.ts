@@ -348,6 +348,8 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "whatsNew.dismiss": "Uppfattat",
   "whatsNew.close": "Stäng det här tipset",
   "whatsNew.footerLink": "Vad är nytt?",
+  "whatsNew.loading": "Listan läses in …",
+  "whatsNew.unavailable": "Listan kunde inte läsas in just nu. Den hämtas igen nästa gång den öppnas.",
   "announcement.footerLink": "Meddelande",
   "dashboard.welcomeLink": "Ny i layerling?",
   "dashboard.facebookGroup": "Facebookgrupp",

@@ -359,6 +359,8 @@ export const MESSAGES_HE: Partial<Record<MessageKey, string>> = {
   "whatsNew.dismiss": "הבנתי",
   "whatsNew.close": "סגירת הרמז",
   "whatsNew.footerLink": "מה חדש?",
+  "whatsNew.loading": "הרשימה נטענת …",
+  "whatsNew.unavailable": "לא ניתן היה לטעון את הרשימה כרגע. היא תיטען שוב בפעם הבאה שתיפתח.",
   "announcement.footerLink": "הודעה",
   "dashboard.welcomeLink": "חדשים ב-layerling?",
   "dashboard.facebookGroup": "קבוצת פייסבוק",

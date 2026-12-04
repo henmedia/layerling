@@ -356,6 +356,8 @@ export const MESSAGES_RU: Partial<Record<MessageKey, string>> = {
   "whatsNew.dismiss": "Понятно",
   "whatsNew.close": "Закрыть подсказку",
   "whatsNew.footerLink": "Что нового?",
+  "whatsNew.loading": "Список загружается …",
+  "whatsNew.unavailable": "Сейчас не удалось загрузить список. Он будет загружен заново при следующем открытии.",
   "announcement.footerLink": "Объявление",
   "dashboard.welcomeLink": "Впервые в layerling?",
   "dashboard.facebookGroup": "Группа в Facebook",

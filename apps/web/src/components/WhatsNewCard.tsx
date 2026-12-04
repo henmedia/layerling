@@ -82,7 +82,7 @@ export function WhatsNewList({ entries }: { entries: readonly WhatsNewEntry[] })
 export function WhatsNewCard({ view, current, onClose }: { view: WhatsNewView; current: string; onClose: () => void }) {
   useLanguage();
   const [showEarlier, setShowEarlier] = useState(false);
-  const all = useWhatsNewEntries();
+  const { all } = useWhatsNewEntries();
   const oldestShown = view.entries[view.entries.length - 1]?.version;
   const earlier = useMemo(() => (oldestShown ? whatsNewBefore(oldestShown, all) : []), [oldestShown, all]);
   const title = view.from

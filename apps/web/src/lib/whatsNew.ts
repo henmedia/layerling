@@ -86,6 +86,7 @@ export function whatsNewBlocks(text: string): WhatsNewBlock[] {
 export type WhatsNewEntry = { version: string; items: WhatsNewItem[] };
 
 let loadingWhatsNew: Promise<readonly WhatsNewEntry[]> | null = null;
+let loadedWhatsNew: readonly WhatsNewEntry[] | null = null;
 
 /**
  * The highlights of every release (whatsNewEntries.ts), fetched the first time they are needed: they are about two
@@ -94,13 +95,18 @@ let loadingWhatsNew: Promise<readonly WhatsNewEntry[]> | null = null;
  */
 export function loadWhatsNew(): Promise<readonly WhatsNewEntry[]> {
   loadingWhatsNew ??= import("./whatsNewEntries").then(
-    (module) => module.WHATS_NEW,
+    (module) => (loadedWhatsNew = module.WHATS_NEW),
     () => {
       loadingWhatsNew = null;
       return [];
     },
   );
   return loadingWhatsNew;
+}
+
+/** The entries once loadWhatsNew has fetched them, null before or after a failed fetch: a list opened again draws at once. */
+export function loadedWhatsNewEntries() {
+  return loadedWhatsNew;
 }
 
 /**

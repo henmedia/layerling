@@ -353,6 +353,8 @@ export const MESSAGES_EN = {
   "whatsNew.dismiss": "Got it",
   "whatsNew.close": "Close this hint",
   "whatsNew.footerLink": "What is new?",
+  "whatsNew.loading": "Loading the list …",
+  "whatsNew.unavailable": "The list could not be loaded just now. It is fetched again the next time it is opened.",
   "announcement.footerLink": "Announcement",
   "dashboard.welcomeLink": "New to layerling?",
   "dashboard.facebookGroup": "Facebook group",

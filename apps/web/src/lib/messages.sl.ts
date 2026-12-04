@@ -327,6 +327,8 @@ export const MESSAGES_SL: Partial<Record<MessageKey, string>> = {
   "whatsNew.dismiss": "Razumem",
   "whatsNew.close": "Zapri ta namig",
   "whatsNew.footerLink": "Kaj je novega?",
+  "whatsNew.loading": "Seznam se nalaga …",
+  "whatsNew.unavailable": "Seznama trenutno ni bilo mogoče naložiti. Ob naslednjem odpiranju se naloži znova.",
   "announcement.footerLink": "Obvestilo",
   "dashboard.welcomeLink": "Novi v layerlingu?",
   "dashboard.facebookGroup": "Skupina na Facebooku",
