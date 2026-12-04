@@ -84,6 +84,33 @@ describe("the colours of a 3MF as the slicer's filaments", () => {
     expect(mergedColorTarget(open, "#FFC800", "#FFDD00", open)).toEqual({ from: "#FFC800", to: "#FFDD00" });
   });
 
+  it("counts and changes group colours as the file takes them (Antigravity round 3, 04.12.2026)", () => {
+    // A locked white group in one colour hides its part's yellow: only the locked orange holds, the yellows become it.
+    const single = (id: string, extra: Partial<WorkplaneShape> = {}) => box(id, "#FFFFFF", { kind: "group", multicolor: false, groupedShapes: [box(`${id}-part`, "#FFDD00")], ...extra });
+    const lockedGroup = [box("locked-o", "#FFC800", { locked: true }), single("white", { locked: true }), box("y1", "#FFDD00"), box("y2", "#FFDD00")];
+    const lockedScope = exportColorScope(lockedGroup);
+    expect(mergedColorTarget(lockedGroup, "#FFC800", "#FFDD00", lockedGroup.filter(lockedScope))).toEqual({ from: "#FFDD00", to: "#FFC800" });
+    // Unlocked: the hidden part colours do not tip the count either.
+    const counted = [single("white"), box("y", "#FFDD00"), box("o1", "#FFC800"), box("o2", "#FFC800"), box("o3", "#FFC800")];
+    expect(mergedColorTarget(counted, "#FFDD00", "#FFC800")).toEqual({ from: "#FFDD00", to: "#FFC800" });
+    // Replacing a colour leaves what the file does not take: a single-colour group's part, a bundle's unused own colour,
+    // a hidden part and a hole in a bundle.
+    const bundle = (id: string, parts: WorkplaneShape[], color = "#FFFFFF") => box(id, color, { kind: "group", groupOperation: "bundle", groupedShapes: parts });
+    const untouched = [
+      box("locked-y", "#FFDD00", { locked: true }),
+      single("white"),
+      bundle("unused", [box("u-part", "#FFFFFF")], "#FFDD00"),
+      bundle("inner", [box("i-hidden", "#FFDD00", { hidden: true }), box("i-hole", "#FFDD00", { hole: true }), box("i-part", "#0008FF")]),
+    ];
+    const replaced = shapesWithColorReplaced(untouched, "#FFDD00", "#FFC800", exportColorScope(untouched));
+    replaced.forEach((shape, index) => expect(shape).toBe(untouched[index]));
+    // A bundle part that the file takes changes, and the bundle's own colour of the same yellow goes along with it.
+    const shown = [bundle("shown", [box("s-part", "#FFDD00")], "#FFDD00")];
+    const [changed] = shapesWithColorReplaced(shown, "#FFDD00", "#FFC800", exportColorScope(shown));
+    expect(changed.groupedShapes![0].color).toBe("#FFC800");
+    expect(changed.color).toBe("#FFC800");
+  });
+
   it("writes the colours into the file in that order", () => {
     const triangle = { vertices: [[0, 0, 0], [1, 0, 0], [0, 0, 1]] as [number, number, number][], faces: [[0, 1, 2]] as [number, number, number][] };
     const meshes = [

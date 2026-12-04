@@ -5,6 +5,7 @@
  * order and points out the pairs that are nearly alike.
  */
 import type { WorkplaneShape } from "@/types/layerling";
+import { groupShowsPartColors } from "@/lib/groupColors";
 
 /** "#RRGGBB" in capitals, as the 3MF file writes it; null for anything else. */
 export function exportColorKey(color: string | undefined | null) {
@@ -55,12 +56,17 @@ export function colorUses(shapes: readonly WorkplaneShape[]) {
     const key = exportColorKey(color);
     if (key) uses.set(key, (uses.get(key) ?? 0) + 1);
   };
+  // As exportColorOrder goes: a group that shows its parts' colours brings those, one in a single colour only its own
+  // (Antigravity round 3, 04.12.2026: a part colour the group hides counted, and so did a bundle's unused own colour).
   const walk = (shape: WorkplaneShape) => {
     if (shape.hidden || shape.hole || shape.imagePlate) return;
+    if (groupShowsPartColors(shape)) {
+      shape.groupedShapes!.forEach(walk);
+      return;
+    }
     add(shape.color);
     if (shape.gridfinityLabelColor) add(shape.gridfinityLabelColor);
     shape.paint?.forEach((stroke) => add(stroke.color));
-    shape.groupedShapes?.forEach(walk);
   };
   shapes.forEach(walk);
   return uses;
@@ -75,16 +81,21 @@ export function shapesWithColorReplaced(shapes: readonly WorkplaneShape[], from:
   const source = exportColorKey(from);
   if (!source) return [...shapes];
   const same = (color: string | undefined | null) => exportColorKey(color) === source;
+  // Only what the file takes changes, as exportColorOrder goes: a colour a hidden part, a hole or a group's unshown own
+  // colour carries is no filament, and changing it only changed the design behind the user's back (Antigravity round 3).
   const change = (shape: WorkplaneShape): WorkplaneShape => {
+    if (shape.hidden || shape.hole || shape.imagePlate) return shape;
+    if (groupShowsPartColors(shape)) {
+      const parts = shape.groupedShapes!.map(change);
+      if (parts.every((part, index) => part === shape.groupedShapes![index])) return shape;
+      // The group's own colour is the export's fallback for a face no part claims: it goes along with its parts.
+      return { ...shape, ...(same(shape.color) ? { color: to } : {}), groupedShapes: parts };
+    }
     let next = shape;
     const patch = (fields: Partial<WorkplaneShape>) => { next = { ...next, ...fields }; };
     if (same(shape.color)) patch({ color: to });
     if (same(shape.gridfinityLabelColor)) patch({ gridfinityLabelColor: to });
     if (shape.paint?.some((stroke) => same(stroke.color))) patch({ paint: shape.paint.map((stroke) => (same(stroke.color) ? { ...stroke, color: to } : stroke)) });
-    if (shape.groupedShapes?.length) {
-      const parts = shape.groupedShapes.map(change);
-      if (parts.some((part, index) => part !== shape.groupedShapes![index])) patch({ groupedShapes: parts });
-    }
     return next;
   };
   return shapes.map((shape) => (!only || only(shape) ? change(shape) : shape));
