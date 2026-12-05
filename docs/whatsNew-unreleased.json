@@ -5,6 +5,40 @@
       "en": "Shapes"
     },
     "title": {
+      "de": "Bauteile für Modellhäuser: Türen, Fenster, Gauben, Schornsteine und Schilder",
+      "en": "Building parts for model houses: doors, windows, dormers, chimneys and signs"
+    },
+    "body": {
+      "de": "Eine neue Formart „Bauteil“ mit 60 Türen, Fenstern, Schaufenstern, Gauben, Schornsteinen, Wasserspeiern und Schildern in neun Stilen, vom englischen Cottage bis zum Wilden Westen. In der Formenbibliothek steht sie unter „Häuser & Bauteile“, eine Karte mit Suche und Stilfilter hilft beim Aussuchen, und alle Einstellungen des Bauteils stehen im Eigenschaftenfenster.\n\nAuf einer Wand mit Oberflächenstruktur hält das Bauteil die Struktur frei und sitzt auf einem glatten Klebebett; für Lichtloch, Öffnung unter der Gaube oder Rauchabzug schneidet es die Aussparung gleich mit. Schilder und Schornsteine liegen in einer Druckpose.",
+      "en": "A new shape kind \"Building part\" with 60 doors, windows, shop fronts, dormers, chimneys, gargoyles and signs in nine styles, from an English cottage to the Old West. In the shape library it stands under \"Houses & building parts\", a card with search and a style filter helps you choose, and every setting of the part is in the properties window.\n\nOn a wall with a surface texture the part keeps the texture clear and sits on a smooth glue bed; it cuts the light hole, the opening under a dormer or the flue as well. Signs and chimneys come in a print pose."
+    },
+    "guide": {
+      "chapter": "shapes"
+    }
+  },
+  {
+    "topic": {
+      "de": "Formen",
+      "en": "Shapes"
+    },
+    "title": {
+      "de": "Werkzeugeinsatz: eine Schale mit passender Mulde für jedes Werkzeug",
+      "en": "Tool insert: a tray with a pocket fitted to every tool"
+    },
+    "body": {
+      "de": "Lege die Werkzeuge auf ein Blatt Papier, fotografiere sie von oben, und layerling schneidet für jedes eine passende Mulde in eine Schale für Werkzeugkasten, Schublade oder einen Gridfinity-Block. Das Blatt (A3 bis A6, B5, Letter, Legal und mehr oder eine eigene Größe) gibt den Maßstab; seine Ecken findet layerling selbst und du kannst sie verschieben. Statt eines Fotos geht auch eine SVG-Zeichnung, jede geschlossene Kontur wird eine Mulde. Ein Klick setzt eine Griffmulde.",
+      "en": "Lay the tools on a sheet of paper, take a photo from above, and layerling cuts a pocket fitted to each one into a tray for a toolbox, a drawer or a Gridfinity block. The sheet (A3 to A6, B5, Letter, Legal and more, or a size of your own) gives the scale; layerling finds its corners itself and you can drag them. An SVG drawing works instead of a photo: every closed outline becomes a pocket. One click sets a grip recess."
+    },
+    "guide": {
+      "section": "toolInsert"
+    }
+  },
+  {
+    "topic": {
+      "de": "Formen",
+      "en": "Shapes"
+    },
+    "title": {
       "de": "Riemenscheibe, Zahnrad und Hirth-Verzahnung passen auf Motorwellen",
       "en": "Pulley, gear and Hirth joint fit motor shafts"
     },
@@ -18,36 +52,104 @@
   },
   {
     "topic": {
-      "de": "Speichern",
-      "en": "Saving"
+      "de": "Formen",
+      "en": "Shapes"
     },
     "title": {
-      "de": "Ein Entwurf ohne Inhalt geht nicht mehr leer auf",
-      "en": "A design without content no longer opens empty"
+      "de": "Kistenrahmen: Öffnungen ab 0 und runde Ecken",
+      "en": "Box frame: openings from 0, and a frame from a Rounded box"
     },
     "body": {
-      "de": "Hat der Browser den Inhalt eines Entwurfs verloren, während die Karte auf der Startseite noch steht, ging der Entwurf leer auf, und das erste Speichern schrieb den leeren Stand für immer darüber.\n\nJetzt bleibt er auf der Startseite, und eine Meldung sagt, dass du ihn mit „Sicherung wiederherstellen“ oder „Frühere Fassungen“ zurückholen kannst. Außerdem bittet layerling Chrome und Edge bei jedem Besuch wieder darum, deine Entwürfe auch bei knappem Speicherplatz zu behalten.",
-      "en": "When the browser had lost the content of a design while its card on the start page was still there, the design opened empty, and the first save wrote the empty state over it for good.\n\nNow it stays on the start page, and a message tells you to bring it back with \"Restore backup\" or \"Earlier versions\". layerling also asks Chrome and Edge again on every visit to keep your designs even when the disk is getting full."
+      "de": "Jede Öffnung des offenen Rahmens beginnt jetzt bei 0 und lässt bei 0 die Schnitte weg, die sie braucht: Mit Öffnung Z gleich 0 bleibt nur der Schnitt von oben, es entsteht ein Vierkantrohr, und mit allen dreien auf 0 ein Vollkörper. Vorher blieb bei „zu“ ein Schlitz von 0,1 mm.\n\nAuch die abgerundete Kiste kann ein Rahmen sein: Ecken, oben und unten werden gerundet, ein neuer Punkt an der Vorderseite stellt die Rundung der oberen Kanten ein, und die drei Öffnungen können runde Ecken bekommen, zusammen oder einzeln.",
+      "en": "Each opening of the open frame now starts at 0, and 0 leaves out the cuts it needs: with Opening Z at 0 only the cut from above stays and you get a square tube, and with all three at 0 a solid box. Before, \"closed\" left a 0.1 mm slit.\n\nA Rounded box can be a frame too: corners, top and bottom are rounded, a new dot on the front sets the rounding of the top edges, and the three openings can have rounded corners, together or each on its own."
     },
     "guide": {
-      "section": "backingUp"
+      "chapter": "shapes"
     }
   },
   {
     "topic": {
-      "de": "Speichern",
-      "en": "Saving"
+      "de": "Formen",
+      "en": "Shapes"
     },
     "title": {
-      "de": "Die rote Meldung „nicht gespeichert“ lässt sich wegklappen und verschieben",
-      "en": "The red \"not saved\" note can be folded away and moved"
+      "de": "Scharnier: Tropfenbohrungen und ein fest sitzender Filamentstift",
+      "en": "Hinge: teardrop pin holes and a tight filament pin"
     },
     "body": {
-      "de": "Solange das Speichern nicht klappt, bleibt die rote Meldung stehen und lag mitten auf der Arbeitsfläche. Mit dem Pfeil oben rechts klappst du sie zu einem schmalen Streifen unten links zusammen, und an ihrer Titelleiste schiebst du sie dorthin, wo sie nicht stört. Der Streifen bleibt, bis das Speichern wieder klappt; eine andere Ursache klappt sie wieder auf.",
-      "en": "While saving does not work the red note stays, and it lay in the middle of the work area. The arrow at its top right folds it to a small strip in the lower left corner, and its title bar moves it where it is out of your way. The strip stays until saving works again; a different reason opens it again."
+      "de": "Das Scharnier aus der Formenbibliothek hat zwei Optionen des Deckelscharniers: Tropfenförmige Stiftlöcher haben oben eine Spitze von 45 Grad, damit sie beim liegenden Druck nicht durchhängen. „Stift sitzt fest im hinteren Flügel“ ist für ein Stück Filament als Stift gedacht: Der hintere Flügel hält ihn mit wenig Spiel, der vordere dreht sich mit vollem Spiel.",
+      "en": "The hinge from the shape library has two options of the lid's hinge: teardrop pin holes have a 45 degree point on top, so they do not droop when the hinge prints lying flat. \"Pin sits tight in the back leaf\" is for a piece of filament as the pin: the back leaf holds it with little play, and the front leaf turns on it with the full clearance."
     },
     "guide": {
-      "section": "faqStorageBroken"
+      "section": "hinge"
+    }
+  },
+  {
+    "topic": {
+      "de": "Formen",
+      "en": "Shapes"
+    },
+    "title": {
+      "de": "Skådis-Haken mit gerundeten Innenecken",
+      "en": "Skådis hook with rounded inner corners"
+    },
+    "body": {
+      "de": "Eine neue Einstellung „Gerundete Innenecken“ rundet die Ecke über jedem Haken und Zapfen, wo er die Platte verlässt, damit eine Last nicht an einer scharfen Kerbe zieht. Neue Haken bekommen 1 mm; gespeicherte Haken behalten ihre scharfen Ecken.",
+      "en": "A new setting \"Rounded inner corners\" rounds the corner above every hook and peg where it leaves the plate, so a load does not pull on a sharp notch. New hooks get 1 mm; saved hooks keep their sharp corners."
+    },
+    "guide": {
+      "section": "skadis"
+    }
+  },
+  {
+    "topic": {
+      "de": "Formen",
+      "en": "Shapes"
+    },
+    "title": {
+      "de": "Blumentopf: Ablauflöcher genau einstellen",
+      "en": "Plant pot: set the drain holes in detail"
+    },
+    "body": {
+      "de": "Das Loch in der Mitte lässt sich ein- und ausschalten und hat einen eigenen Durchmesser. Die Löcher ringsum stehen auf einem „Lochkreis“, den du einstellst, und beginnen bei einem „Startwinkel“; bis zu 25 Löcher sind möglich. Passen Löcher nicht, sagt die Prüfung jetzt warum und nennt den kleinsten Kreis, der geht. Die Zeilen heißen verständlicher, und unter „Hohler Fuß“ steht eine kurze Erklärung.",
+      "en": "The middle hole can be switched on and off and has a diameter of its own. The holes around stand on a \"Hole circle\" that you set and start at a \"Start angle\"; up to 25 holes are possible. When holes do not fit, the check now says why and names the smallest circle that works. The rows have clearer names, and \"Hollow foot\" has a short explanation."
+    },
+    "guide": {
+      "section": "vase"
+    }
+  },
+  {
+    "topic": {
+      "de": "Deckel",
+      "en": "Lid"
+    },
+    "title": {
+      "de": "Deckel: Verschlüsse auch links und rechts, Fingerkerben bleiben getrennt",
+      "en": "Lid: latches on the left and right too, finger notches stay apart"
+    },
+    "body": {
+      "de": "Ohne Scharnier setzt die neue Einstellung „Verschlüsse je Seite“ (0 bis 4) Verschlüsse auch an die linke und rechte Seite, bei jeder Verschlussart. So kann eine lange Kiste vorn und hinten einen und an jeder Längsseite zwei oder drei haben; wo sie sich um eine Ecke treffen, halten sie Abstand.\n\nAuf einem kleinen Topf liefen vier Fingerkerben zu einem Schnitt zusammen. Nachbarkerben werden jetzt Millimeter für Millimeter schmaler, bis mindestens 1 mm Wand zwischen ihnen bleibt; reicht auch das nicht, sagt eine Meldung es.",
+      "en": "Without a hinge, the new setting \"Latches on each side\" (0 to 4) also puts latches on the left and right sides, for every latch kind. A long box can have one at each end and two or three along each long side; where they meet round a corner they keep apart.\n\nOn a small pot four finger notches ran into one cut. Neighbouring notches now get a millimetre narrower at a time until at least 1 mm of wall stays between them; if even that is too close, a message says so."
+    },
+    "guide": {
+      "section": "lid"
+    }
+  },
+  {
+    "topic": {
+      "de": "Oberflächenstruktur",
+      "en": "Surface texture"
+    },
+    "title": {
+      "de": "Oberflächenstruktur: kopieren, einfügen und saubere Ränder",
+      "en": "Surface texture: copy, paste and clean edges"
+    },
+    "body": {
+      "de": "Die Karte einer Struktur hat „Struktur kopieren“ und „Struktur einfügen“ wie ein Formatpinsel: Du übernimmst die Struktur mit allen Einstellungen auf einen anderen Körper, der schon eine eigene hat; seine gewählten Flächen und Bereiche bleiben. Rückgängig macht es.\n\nWaben, Zellen und Korbgeflecht enden am Rand einer Kiste und an ihren runden Ecken jetzt sauber an einer geraden Kante unter einem glatten Rand, statt in Bruchstücken auszulaufen; die Stoßstellen eines Geflechts sind nicht mehr gezackt.",
+      "en": "The texture card has \"Copy texture\" and \"Paste texture\" like a format painter: you take a texture with all its settings onto another body that already has one of its own; its picked faces and regions stay. Undo takes it back.\n\nHoneycomb, cells and basket weave now end cleanly at a box's rim and rounded corners, at a straight border under a smooth rim instead of fading out in broken pieces; the joints of a weave are no longer jagged."
+    },
+    "guide": {
+      "section": "surfaceTexture"
     }
   },
   {
@@ -82,6 +184,57 @@
     },
     "guide": {
       "section": "gridfinity"
+    }
+  },
+  {
+    "topic": {
+      "de": "Bewegen",
+      "en": "Moving"
+    },
+    "title": {
+      "de": "Cruise lässt ein umgedrehtes Teil umgedreht",
+      "en": "Cruise keeps a part that was turned upside down"
+    },
+    "body": {
+      "de": "Ein Deckel, den du zum Drucken auf den Kopf gedreht hast, sprang beim Tragen mit C in seine alte Lage zurück. Jetzt bleibt die Seite, die nach unten zeigt, die Seite, die auf die Fläche kommt. Ein nur geneigtes oder auf der Seite liegendes Teil steht weiter wieder aufrecht.",
+      "en": "A lid you flipped to print on its top went back to its old pose when you carried it with C. Now the side facing down stays the side that goes onto the face. A part that is only tilted or lies on its side still stands upright again."
+    },
+    "guide": {
+      "chapter": "select"
+    }
+  },
+  {
+    "topic": {
+      "de": "Speichern",
+      "en": "Saving"
+    },
+    "title": {
+      "de": "Ein Entwurf ohne Inhalt geht nicht mehr leer auf",
+      "en": "A design without content no longer opens empty"
+    },
+    "body": {
+      "de": "Hat der Browser den Inhalt eines Entwurfs verloren, während die Karte auf der Startseite noch steht, ging der Entwurf leer auf, und das erste Speichern schrieb den leeren Stand für immer darüber.\n\nJetzt bleibt er auf der Startseite, und eine Meldung sagt, dass du ihn mit „Sicherung wiederherstellen“ oder „Frühere Fassungen“ zurückholen kannst. Außerdem bittet layerling Chrome und Edge bei jedem Besuch wieder darum, deine Entwürfe auch bei knappem Speicherplatz zu behalten.",
+      "en": "When the browser had lost the content of a design while its card on the start page was still there, the design opened empty, and the first save wrote the empty state over it for good.\n\nNow it stays on the start page, and a message tells you to bring it back with \"Restore backup\" or \"Earlier versions\". layerling also asks Chrome and Edge again on every visit to keep your designs even when the disk is getting full."
+    },
+    "guide": {
+      "section": "backingUp"
+    }
+  },
+  {
+    "topic": {
+      "de": "Speichern",
+      "en": "Saving"
+    },
+    "title": {
+      "de": "Die rote Meldung „nicht gespeichert“ lässt sich wegklappen und verschieben",
+      "en": "The red \"not saved\" note can be folded away and moved"
+    },
+    "body": {
+      "de": "Solange das Speichern nicht klappt, bleibt die rote Meldung stehen und lag mitten auf der Arbeitsfläche. Mit dem Pfeil oben rechts klappst du sie zu einem schmalen Streifen unten links zusammen, und an ihrer Titelleiste schiebst du sie dorthin, wo sie nicht stört. Der Streifen bleibt, bis das Speichern wieder klappt; eine andere Ursache klappt sie wieder auf.",
+      "en": "While saving does not work the red note stays, and it lay in the middle of the work area. The arrow at its top right folds it to a small strip in the lower left corner, and its title bar moves it where it is out of your way. The strip stays until saving works again; a different reason opens it again."
+    },
+    "guide": {
+      "section": "faqStorageBroken"
     }
   },
   {
@@ -150,6 +303,37 @@
     },
     "guide": {
       "chapter": "offline"
+    }
+  },
+  {
+    "topic": {
+      "de": "Sprache",
+      "en": "Language"
+    },
+    "title": {
+      "de": "Alle 27 Sprachen vollständig",
+      "en": "All 27 languages complete"
+    },
+    "body": {
+      "de": "Jeder Text des Programms, jedes Kapitel der Anleitung und jede Antwort der häufigen Fragen gibt es jetzt in allen 27 Sprachen; vorher fielen manche Sprachen bei neueren Funktionen auf Englisch zurück. Die Anleitungsbilder in Spanisch, Französisch, brasilianischem Portugiesisch, vereinfachtem Chinesisch und Russisch sind neu aufgenommen. Neu in den häufigen Fragen: wie layerling gebaut wird und was es kostet.",
+      "en": "Every text of the program, every chapter of the guide and every FAQ answer now exists in all 27 languages; before, some languages fell back to English for newer features. The guide pictures in Spanish, French, Brazilian Portuguese, Simplified Chinese and Russian were taken anew. New in the FAQ: how layerling is built and what it costs."
+    },
+    "guide": {
+      "chapter": "faq"
+    }
+  },
+  {
+    "topic": {
+      "de": "Kleinere Korrekturen",
+      "en": "Smaller fixes"
+    },
+    "title": {
+      "de": "Kleinere Korrekturen",
+      "en": "Smaller fixes"
+    },
+    "body": {
+      "de": "– Gebogenes Rohr: Die Hülle um das gewählte Segment erscheint nur noch, solange du die Karte „Segmente“ bearbeitest, und nie beim Ziehen.\n– Deckel mit Riegelverschluss: Die Bohrung des Riegels bricht nicht mehr durch das Rohr.\n– Patties: Fertige Figuren halten den eingestellten Steg, auch lange und mehrteilige.\n– Gedrehte Körper behalten ihre 3D-Skalierung, wenn du die Skizze bearbeitest.\n– OBJ-Ausfuhr: Das letzte Dreieck geht in Bambu Studio nicht mehr verloren.\n– Teilen: Die Verbinder-Einstellungen bleiben für das nächste Mal gespeichert.",
+      "en": "– Bent tube: the sleeve round the chosen segment shows only while you work in the Segments card, and never during a drag.\n– Lid with bolt latch: the bolt's bore no longer breaks through the tube.\n– Patties: ready figures keep the bar you set, long and multi-part ones too.\n– Revolved bodies keep their 3D scaling when you edit the sketch.\n– OBJ export: the last triangle is no longer lost in Bambu Studio.\n– Split: the connector settings are remembered for next time."
     }
   }
 ]
