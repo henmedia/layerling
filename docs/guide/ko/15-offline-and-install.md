@@ -32,7 +32,7 @@ layerling을 여러 탭에 열어 둔 경우 탭끼리 서로 상태를 확인�
 
 오른쪽 위의 언어 목록에서 언어를 선택할 수 있습니다. 그 옆의 색상 테마에서는 {{ui:theme.short.system}}(운영체제 설정 따름), {{ui:theme.short.light}}, {{ui:theme.short.dark}} 및 무채색 어두운 회색인 {{ui:theme.short.graphite}} 중에서 선택할 수 있습니다.
 
-필요한 언어가 몇 개뿐이라면 목록 끝의 {{ui:common.languageChoose}}로 체크한 언어만 남길 수 있고, {{ui:common.languageShowAll}}로 모두 되돌립니다.
+필요한 언어가 몇 개뿐이라면 목록 끝의 {{ui:common.languageChoose}}으로 체크한 언어만 남길 수 있고, {{ui:common.languageShowAll}}로 모두 되돌립니다.
 
 ## 직접 실행하기
 

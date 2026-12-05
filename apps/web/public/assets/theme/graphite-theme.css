@@ -282,13 +282,18 @@ html[data-theme="dark"]:where([data-palette="graphite"]) .dashboard-trademark {
   box-shadow: 0 8px 24px rgba(44, 44, 44, 0.12), 0 2px 6px rgba(44, 44, 44, 0.06);
 }
 
+:where(html[data-theme="dark"][data-palette="graphite"]) .language-menu-footer {
+  background: inherit;
+  border-top: 1px solid rgba(128, 128, 128, 0.25);
+}
+
 :where(html[data-theme="dark"][data-palette="graphite"]) .theme-dropdown-item {
   color: #555555;
   background: transparent;
   border: 0;
 }
 
-:where(html[data-theme="dark"][data-palette="graphite"]) .theme-dropdown-item:hover,
+:where(html[data-theme="dark"][data-palette="graphite"]) .theme-dropdown-item:not(:disabled):hover,
 :where(html[data-theme="dark"][data-palette="graphite"]) .theme-dropdown-item:focus-visible {
   color: #2d2d2d;
   background: #ebebeb;

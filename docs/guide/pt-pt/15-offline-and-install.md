@@ -32,7 +32,7 @@ Quando o layerling está aberto em vários separadores, eles vigiam-se mutuament
 
 Escolhes o idioma no canto superior direito, na lista de idiomas. Ao lado, o esquema de cores oferece {{ui:theme.short.system}} (segue o sistema operativo), {{ui:theme.short.light}}, {{ui:theme.short.dark}} e {{ui:theme.short.graphite}}, um cinzento-escuro neutro.
 
-Se precisa apenas de alguns, {{ui:common.languageChoose}} no fim da lista mantém só os que assinalar; {{ui:common.languageShowAll}} traz todos de volta.
+Se precisas apenas de alguns, {{ui:common.languageChoose}} no fim da lista mantém só os que assinalares; {{ui:common.languageShowAll}} traz todos de volta.
 
 ## Executar por conta própria
 

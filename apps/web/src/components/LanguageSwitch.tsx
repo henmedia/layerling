@@ -22,6 +22,7 @@ export function LanguageSwitch() {
   const [picking, setPicking] = useState(false);
   const [chosen, setChosen] = useState<readonly string[] | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
+  const doneRef = useRef<HTMLButtonElement>(null);
   const shown = choice ?? language;
 
   useEffect(() => {
@@ -30,7 +31,7 @@ export function LanguageSwitch() {
   }, [isOpen]);
 
   const toggleLanguage = (option: string) => {
-    const now: readonly string[] = chosen ?? LANGUAGES;
+    const now: readonly string[] = chosen ? [...chosen, language] : LANGUAGES;
     const next = LANGUAGES.filter((code) => (code === option ? !now.includes(code) : now.includes(code)));
     if (next.length === 0) return;
     const list = next.length === LANGUAGES.length ? null : next;
@@ -103,11 +104,11 @@ export function LanguageSwitch() {
             {picking ? (
               <>
                 {chosen ? (
-                  <button type="button" role="menuitem" className="theme-dropdown-item" onClick={() => { setChosen(null); writeLanguageList(null); }}>
+                  <button type="button" role="menuitem" className="theme-dropdown-item" onClick={() => { setChosen(null); writeLanguageList(null); doneRef.current?.focus(); }}>
                     <span className="theme-item-label">{t("common.languageShowAll")}</span>
                   </button>
                 ) : null}
-                <button type="button" role="menuitem" className="theme-dropdown-item active" onClick={() => setPicking(false)}>
+                <button type="button" role="menuitem" className="theme-dropdown-item active" ref={doneRef} onClick={() => setPicking(false)}>
                   <span className="theme-item-label">{t("common.languageDone")}</span>
                 </button>
               </>

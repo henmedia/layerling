@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { LANGUAGE_LIST_STORAGE_KEY, visibleLanguages, writeLanguageList } from "@/lib/languageList";
 import { LANGUAGES } from "@/lib/languages";
 
@@ -29,6 +29,17 @@ describe("the languages the list shows (Discussion #2432)", () => {
   it("writes a choice and removes it again for all", () => {
     writeLanguageList(["en", "de"]);
     expect(visibleLanguages()).toEqual(["en", "de"]);
+    writeLanguageList(null);
+    expect(visibleLanguages()).toBeNull();
+  });
+
+  it("keeps the choice for the visit when the browser refuses to store it", () => {
+    const setItem = vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+      throw new Error("QuotaExceededError");
+    });
+    writeLanguageList(["en", "de"]);
+    expect(visibleLanguages()).toEqual(["en", "de"]);
+    setItem.mockRestore();
     writeLanguageList(null);
     expect(visibleLanguages()).toBeNull();
   });
