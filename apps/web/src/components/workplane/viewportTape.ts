@@ -510,7 +510,9 @@ export function pickModelTapeCandidate(
           let from = screen;
           let to = next;
           if (da < -0.001 || db < -0.001) {
-            const cut = screenOf(a.clone().lerp(b, da / (da - db)));
+            // Cut where the plane's own margin lies, kept on the edge: one that runs almost along the plane would otherwise
+            // reach far off the screen (Antigravity, round 3).
+            const cut = screenOf(a.clone().lerp(b, clamp((da + 0.001) / (da - db), 0, 1)));
             if (da < -0.001) from = cut;
             else to = cut;
           }
