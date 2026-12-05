@@ -4415,6 +4415,11 @@ html[data-theme="dark"] .cable-channel-status.warning {
   opacity: 0.5;
 }
 
+/* Stretch's Flip direction (Discussion #2428) stands in the panel itself, not in the position's grid: it keeps the panel's gap. */
+.split-stretch-flip {
+  margin-top: 12px;
+}
+
 .split-position-control > input[type="range"] {
   width: 100%;
   accent-color: #d07313;
