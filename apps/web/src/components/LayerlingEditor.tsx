@@ -6184,11 +6184,15 @@ export function LayerlingEditor({
     revolveSettings?: Partial<SketchRevolveSettings>,
     workplaneOverride?: PlacementWorkplane,
     turn?: SketchEditTurn | null,
+    /** The sketch was scaled from the size the body was built at: width, height and depth shares. */
+    noteScale?: [number, number, number],
+    /** Said after the usual notice, as that one tells what the edit does to the body's treatments. */
+    extraNotice?: string,
   ) => {
     const body = editingId ? shapesRef.current.find((shape) => shape.id === editingId) : undefined;
     const drawn = profile ?? emptySketchProfile();
     // The body's notes come along, shown on the sketch, and go back to the body when it is finished.
-    const own = { ...drawn, notes: body ? sketchNotesFromBody(notesRef.current, body, sketchNoteFrame(body, operation, drawn, revolveSettings)) : drawn.notes ?? [] };
+    const own = { ...drawn, notes: body ? sketchNotesFromBody(notesRef.current, body, sketchNoteFrame(body, operation, drawn, revolveSettings, noteScale)) : drawn.notes ?? [] };
     sketchEditTurnRef.current = turn ?? null;
     const initial = cloneSketchProfile(turn ? turnedSketchProfile(own, turn, "toPlate") : own);
     setCruiseAsset(null);
@@ -6215,7 +6219,10 @@ export function LayerlingEditor({
     setEditingSketchShapeId(editingId);
     // A face tool body shows the face's outline; the body is built set in from it, which the sketch does not draw.
     // Finishing builds the body anew, without what the edge tools did to it: said before the work is put in (#1804).
-    if (body && sketchRebuildDropsTreatments(body)) setNotice(t(edgeTreatmentsToRelay(body) ? "status.editingProfileEdgesKept" : "status.editingProfileEdgesLost"), true);
+    if (body && sketchRebuildDropsTreatments(body)) {
+      const treatments = t(edgeTreatmentsToRelay(body) ? "status.editingProfileEdgesKept" : "status.editingProfileEdgesLost");
+      setNotice(extraNotice ? `${treatments} ${extraNotice}` : treatments, true);
+    } else if (extraNotice) setNotice(extraNotice, true);
     else setNotice(editingId
       ? initial.inset
         ? t("status.editingInsetProfile", { distance: Number(initial.inset.distance.toFixed(2)), radius: Number(initial.inset.radius.toFixed(2)) })
@@ -6223,7 +6230,7 @@ export function LayerlingEditor({
       : operation === "revolve" ? t("status.revolveStarted") : operation === "sweep" ? t("status.sweepStarted") : t("status.sketchStarted"));
   }, [sketchWorkplaneOnActivePlate]);
 
-  const beginSketchEdit = useCallback(() => {
+  const beginSketchEdit = useCallback(async () => {
     if (selectedShapes.length !== 1 || !selectedShape?.sketchProfile) {
       setNotice(t("status.selectSketchShape"));
       return;
@@ -6232,6 +6239,7 @@ export function LayerlingEditor({
     let initialProfile = selectedShape.sketchProfile;
     let initialRevolve = selectedShape.sketchRevolve;
     let unmatchedScale = false;
+    let noteScale: [number, number, number] | undefined;
     let editWorkplane: PlacementWorkplane | undefined;
     let turn: SketchEditTurn | null = null;
     sketchEditAnchorRef.current = null;
@@ -6286,6 +6294,9 @@ export function LayerlingEditor({
         { x: normal.x, y: normal.y, z: normal.z },
         { x: xAxis.x, y: xAxis.y, z: xAxis.z },
       );
+      // A line drawn with a stroke turns as the band it makes: the height of the sketch needs the runtime, also in a
+      // project that was just opened.
+      if (selectedShape.sketchProfile.stroke && !loadedManifoldRuntime()) await getManifoldRuntime().catch(() => null);
       const runtime = selectedShape.sketchProfile.stroke ? loadedManifoldRuntime() : null;
       let built = selectedShape.sketchProfile;
       try {
@@ -6304,6 +6315,7 @@ export function LayerlingEditor({
       if (stretch?.kind === "round") {
         initialProfile = scaledRevolveSketchProfile(selectedShape.sketchProfile, stretch.radiusScale, stretch.heightScale, maxZ);
         initialRevolve = scaledRevolveSettings(selectedShape.sketchRevolve, stretch.heightScale);
+        noteScale = [stretch.radiusScale, stretch.heightScale, stretch.radiusScale];
       } else if (stretch?.kind === "unmatched") {
         unmatchedScale = true;
       }
@@ -6312,8 +6324,7 @@ export function LayerlingEditor({
         turn = revolveEditVerticalTurn(selectedShape.elevation ?? 0, maxZ);
       }
     }
-    beginSketch(operation, initialProfile, selectedShape.id, initialRevolve, editWorkplane, turn);
-    if (unmatchedScale) setNotice(t("status.revolveEditScaleLost"), true);
+    beginSketch(operation, initialProfile, selectedShape.id, initialRevolve, editWorkplane, turn, noteScale, unmatchedScale ? t("status.revolveEditScaleLost") : undefined);
   }, [beginSketch, selectedShape, selectedShapes.length, setNotice]);
 
   const cancelSketch = useCallback(() => {
@@ -11685,6 +11696,7 @@ export function LayerlingEditor({
             ...(stale.transparent !== undefined ? { transparent: stale.transparent } : {}),
             ...(stale.finish !== undefined ? { finish: stale.finish } : {}),
             ...(stale.rotationPivot ? { rotationPivot: stale.rotationPivot } : {}),
+            ...(stale.formulas ? { formulas: stale.formulas } : {}),
           });
           if (revolveBodyStretch(placed)) {
             sketchRebuildFailedRef.current.add(fingerprint);

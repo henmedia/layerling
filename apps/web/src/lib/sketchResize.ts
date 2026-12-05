@@ -28,8 +28,10 @@ function sketchMargin(profile: SketchProfile, frame: { width: number; depth: num
 
 /** How much the body was stretched since its exact body was built, or null when it was not. */
 export function sketchBodyStretch(shape: WorkplaneShape) {
-  if (!shape.sketchProfile || shape.sketchOperation === "revolve" || shape.sketchOperation === "sweep" || !shape.cadBrep || !shape.cadBrepFrame) return null;
-  if (shape.groupedShapes?.length || shape.edgeTreatments?.length || shape.locked) return null;
+  // A body from before `sketchOperation` was kept tells its kind by its revolve settings.
+  const kind = shape.sketchOperation ?? (shape.sketchRevolve ? "revolve" : "extrude");
+  if (!shape.sketchProfile || kind === "revolve" || kind === "sweep" || !shape.cadBrep || !shape.cadBrepFrame) return null;
+  if (shape.groupedShapes?.length || shape.edgeTreatments?.length || shape.locked || shape.shapeLocked) return null;
   const frame = shape.cadBrepFrame;
   const width = shape.width;
   const depth = shape.depth;
@@ -115,7 +117,8 @@ export type RevolveBodyStretch =
 
 /** How much a revolved sketch body was scaled in 3D since it was built, or null when unscaled or ineligible. */
 export function revolveBodyStretch(shape: WorkplaneShape, options?: { allowTreated?: boolean }): RevolveBodyStretch | null {
-  if (!shape.sketchProfile || shape.sketchOperation !== "revolve" || shape.groupedShapes?.length) return null;
+  if (!shape.sketchProfile || (shape.sketchOperation ?? (shape.sketchRevolve ? "revolve" : "extrude")) !== "revolve" || shape.groupedShapes?.length) return null;
+  if (shape.shapeLocked) return null;
   if (!options?.allowTreated && (
     shape.edgeTreatments?.length
     || shape.locked

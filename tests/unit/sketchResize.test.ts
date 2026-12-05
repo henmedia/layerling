@@ -163,6 +163,15 @@ describe("resizing a revolved sketch body", () => {
     } as WorkplaneShape;
   }
 
+  it("leaves a shape-locked revolve alone and tells an older revolve (no sketchOperation) by its settings (Antigravity on #2431)", () => {
+    const scaled = { width: 40, depth: 40, height: 30 };
+    expect(revolveBodyStretch(revolveBody({ ...scaled, shapeLocked: true }))).toBeNull();
+    expect(sketchBodyStretch(revolveBody({ ...scaled, shapeLocked: true, sketchOperation: "extrude" }))).toBeNull();
+    // A body from before `sketchOperation` was kept is a revolve when it has revolve settings, and no extrusion.
+    expect(revolveBodyStretch(revolveBody({ ...scaled, sketchOperation: undefined }))).toEqual({ kind: "round", radiusScale: 2, heightScale: 2 });
+    expect(sketchBodyStretch(revolveBody({ ...scaled, sketchOperation: undefined }))).toBeNull();
+  });
+
   it("detects unscaled, uniformly scaled, independently scaled and oval-stretched revolves", () => {
     expect(revolveBodyStretch(revolveBody())).toBeNull();
     // 200% uniform scale on CAD and mesh-only bodies.

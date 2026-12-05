@@ -3090,7 +3090,7 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "status.insertDesignEmpty": "In {name} sind keine Körper zum Einfügen",
   "status.insertDesignFailed": "{name} ließ sich nicht einfügen",
   "status.revolveUpdated": "Rotation aktualisiert",
-  "status.revolveEditScaleLost": "Ungleichmäßige 3D-Skalierung kann nicht in die Rotationsskizze übernommen werden. Beim Abschließen wird das runde Profil neu erzeugt.",
+  "status.revolveEditScaleLost": "Diese 3D-Skalierung kann nicht in die Rotationsskizze übernommen werden (sie ist ungleichmäßig oder liegt außerhalb der erlaubten Strichbreite oder Steigung). Beim Abschließen wird der Körper in seiner ursprünglichen Größe neu erzeugt.",
   "status.filletedOne": "1 Kante verrundet",
   "status.filletedMany": "{count} Kanten verrundet",
   "status.chamferedOne": "1 Kante gefast",
