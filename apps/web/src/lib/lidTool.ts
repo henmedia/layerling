@@ -309,6 +309,24 @@ export const MIN_LID_BOLT_DIAMETER = 5;
 export const MAX_LID_BOLT_DIAMETER = 10;
 export const MIN_LID_BOLT_PLAY = 0.15;
 export const MAX_LID_BOLT_PLAY = 0.5;
+/** Wall left between the tip of a bolt latch's teardrop bore and the outside of its tube or keeper (Discussion #2438). */
+export const LID_BOLT_TEAR_WALL = 1.2;
+
+/**
+ * The tip of a teardrop round a bore of `radius`: its 45 degree roof meets `radius` times the square root of 2 from the
+ * axis. Where that comes nearer than LID_BOLT_TEAR_WALL to an outside `outer` from the axis, the tip is cut off flat at
+ * that wall, `halfWidth` either side of the middle - a short flat roof bridges, and the wall stays whole (#2438).
+ */
+/** The outside radius of a bolt latch's tube: the bore (bolt and play) and 1.6 mm of wall round it. */
+export function lidBoltTubeRadius(boltDiameter: number, boltPlay: number) {
+  return boltDiameter / 2 + boltPlay + 1.6;
+}
+
+export function lidBoltTearTip(radius: number, outer: number) {
+  const full = radius * Math.SQRT2;
+  const height = Math.min(full, outer - LID_BOLT_TEAR_WALL);
+  return { height, halfWidth: Math.max(0, full - height) };
+}
 export const MIN_LID_BOLT_TRAVEL = 3;
 export const MAX_LID_BOLT_TRAVEL = 8;
 export const MIN_LID_SLIDER_WIDTH = 16;
@@ -4534,7 +4552,7 @@ function lidForStandingSolid(runtime: ManifoldToplevel, body: ManifoldSolid, giv
       const rb = options.boltDiameter / 2;
       const g = options.boltPlay;
       const travel = options.boltTravel + 2;
-      const rt = rb + g + 1.6;
+      const rt = lidBoltTubeRadius(options.boltDiameter, g);
       const axisOut = rt - 0.4;
       const zc = top - g - rt;
       const knobW = 3;
@@ -4560,12 +4578,16 @@ function lidForStandingSolid(runtime: ManifoldToplevel, body: ManifoldSolid, giv
         if (!places) return { error: { code: "latchSideShort" } };
         const front = places.front;
         const ay = front - axisOut;
-        // A round rod along x from x0 to x1 about the tube's axis; with `tear`, a 45 degree roof over it to `tear` times
-        // its radius above the axis (pointing down when negative).
-        const rod = (x0: number, x1: number, radius: number, tear = 0) => {
+        // A round rod along x from x0 to x1 about the tube's axis; with `tear`, a 45 degree roof over it (under it when
+        // negative). Given `outer`, the outside that far from the axis, the roof is cut off flat where it would leave
+        // less than LID_BOLT_TEAR_WALL of wall: its tip went through the tube's top at a large bolt (#2438).
+        const rod = (x0: number, x1: number, radius: number, tear = 0, outer = Infinity) => {
           const round = keep(created, keep(created, keep(created, runtime.Manifold.cylinder(x1 - x0, radius, radius, HINGE_SIDES * 2)).rotate([0, 90, 0])).translate([x0, ay, zc]));
           if (!tear) return round;
-          const tip = cube(x0, ay - 0.01, zc + tear * radius * Math.SQRT2 - 0.01, x1, ay + 0.01, zc + tear * radius * Math.SQRT2 + 0.01);
+          const { height, halfWidth } = lidBoltTearTip(radius, outer);
+          const w = Math.max(0.01, halfWidth);
+          const z = zc + tear * height;
+          const tip = cube(x0, ay - w, z - 0.01, x1, ay + w, z + 0.01);
           return keep(created, runtime.Manifold.hull([round, tip]));
         };
         const aboutAxis = (solid: ManifoldSolid, degrees: number) => keep(created, keep(created, keep(created, solid.translate([0, -ay, -zc])).rotate([degrees, 0, 0])).translate([0, ay, zc]));
@@ -4578,7 +4600,7 @@ function lidForStandingSolid(runtime: ManifoldToplevel, body: ManifoldSolid, giv
           // The tube and the web to the wall under it, sloping at 45 degrees; the bore, and the slot for the knob with a
           // notch at each end the knob tips forward into.
           let tube = keep(created, runtime.Manifold.hull([rod(xa, xb, rt, -1), cube(xa, front - 0.01, lowest, xb, front + 0.4, zc + rt)]));
-          tube = keep(created, tube.subtract(rod(xa - 1, xb + 1, rb + g, 1)));
+          tube = keep(created, tube.subtract(rod(xa - 1, xb + 1, rb + g, 1, rt)));
           const knobOpen = xa + 4;
           const slot = cube(knobOpen - g, ay - knobT / 2 - g, zc, knobOpen + knobW + travel + g, ay + knobT / 2 + g, zc + rt + 1);
           tube = keep(created, tube.subtract(slot));
@@ -4594,7 +4616,7 @@ function lidForStandingSolid(runtime: ManifoldToplevel, body: ManifoldSolid, giv
           const k0 = xb + 0.6;
           const k1 = k0 + keeperLength;
           let keeper = keep(created, cube(k0, ay - rt, zc - rt, k1, front - g, top + options.thickness).add(cube(k0, ay - rt, top, k1, front + 1, top + options.thickness)));
-          keeper = keep(created, keeper.subtract(rod(k0 - 1, k1 + 1, rb + 0.4, -1)));
+          keeper = keep(created, keeper.subtract(rod(k0 - 1, k1 + 1, rb + 0.4, -1, rt)));
           keeper = keep(created, keeper.subtract(keep(created, keep(created, keep(created, runtime.Manifold.cylinder(0.8, rb + 1.2, rb + 0.4, HINGE_SIDES * 2)).rotate([0, 90, 0])).translate([k0 - 0.01, ay, zc]))));
           sideLid.push(keeper);
           // The label's right end on the wall under the tube's slope, below the knob's open place.

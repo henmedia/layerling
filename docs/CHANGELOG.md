@@ -6,6 +6,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+- **Lid with bolt latch: the bore no longer breaks through the tube (Discussion #2438, alansusee):** The bolt's bore is a teardrop pointing up, so it prints without supports, but its tip came too near the top of the tube: with the default 6 mm bolt only 0.23 mm of wall was left above it, which a slicer drops, and from a bolt of about 7.5 mm the tip went right through and weakened the latch. The teardrop is now cut off flat where it would leave less than 1.2 mm of wall; the flat bit is a short bridge, about 2 mm across at the default bolt and at most 4.2 mm. The keeper on the lid, whose teardrop points down, keeps 1.2 mm under it the same way.
+
 - **OBJ export: the last triangle is no longer lost in Bambu Studio:** The OBJ file ended without a line break after its last line, and Bambu Studio's reader dropped that triangle, leaving a small hole in the body. The file now ends with a line break.
 
 - **Language list: show only the languages you need (Discussion #2432, WimSnor):** The language list at the top right had grown to 27 entries. Its last entry, **Choose languages…**, now turns the list into one with ticks: tick the languages you use, and the list then shows only those and the one in use. **Show all** brings the whole list back, **Done** closes the choice. It is kept in the browser. Guide chapter 15 says so in all 27 languages.
