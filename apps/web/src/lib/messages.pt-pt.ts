@@ -5884,6 +5884,7 @@ export const MESSAGES_PT_PT: Partial<Record<MessageKey, string>> = {
   "workspace.toolbarSize": "Tamanho da barra de ferramentas",
   "workspace.ribbonButtons": "Botões da faixa de ferramentas",
   "workspace.ribbonButtonsHint": "Retira os grupos e botões que não usas. Continuam na pesquisa de comandos (Ctrl+K) e nas suas teclas, e a ordem da faixa de ferramentas mantém-se.",
+  "workspace.ribbonButtonsInDesign": "Os botões do friso e os teus favoritos escolhem-se num design: abre um e depois esta secção.",
   "workspace.ribbonShowAll": "Mostrar tudo",
   "workspace.ribbonGroupShown": "Mostrar este grupo",
   "workspace.ribbonGroupCount": "{shown} de {total} visíveis",

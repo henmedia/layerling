@@ -5965,6 +5965,7 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "workspace.toolbarSize": "Dimensione dei controlli",
   "workspace.ribbonButtons": "Pulsanti della barra multifunzione",
   "workspace.ribbonButtonsHint": "Togli i gruppi e i pulsanti che non usi e sposta gruppi e pulsanti con le loro frecce: il primo di un elenco sta per primo nella barra. Ciò che togli resta nella ricerca comandi (Ctrl+K) e sui suoi tasti.",
+  "workspace.ribbonButtonsInDesign": "I pulsanti della barra multifunzione e i tuoi preferiti si scelgono in un progetto: aprine uno e poi questa sezione.",
   "workspace.ribbonShowAll": "Mostra tutto",
   "workspace.ribbonGroupShown": "Mostra questo gruppo",
   "workspace.ribbonGroupCount": "{shown} di {total} visibili",

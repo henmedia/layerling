@@ -5903,6 +5903,7 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "workspace.toolbarSize": "Grootte van de bedieningselementen",
   "workspace.ribbonButtons": "Knoppen in het lint",
   "workspace.ribbonButtonsHint": "Haal de groepen en knoppen weg die je niet gebruikt en verplaats groepen en knoppen met hun pijlen: de eerste in een lijst staat vooraan in het lint. Wat je weghaalt, blijft in het zoeken naar opdrachten (Ctrl+K) en op zijn toetsen.",
+  "workspace.ribbonButtonsInDesign": "Welke knoppen het lint toont en je favorieten stel je in een ontwerp in: open er een en dan dit onderdeel.",
   "workspace.ribbonShowAll": "Alles tonen",
   "workspace.ribbonGroupShown": "Deze groep tonen",
   "workspace.ribbonGroupCount": "{shown} van {total} zichtbaar",

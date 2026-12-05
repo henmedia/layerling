@@ -24,7 +24,8 @@ export function RibbonButtonsSetting() {
   // Names each button's box for its label, which else hands a click to its first control, the arrow up (Discussion #2072).
   const boxId = useId();
   const layout = ribbonLayout();
-  if (layout.length === 0) return null;
+  // The ribbon is drawn only in a design; without one (the start page) the list of its buttons is not known.
+  if (layout.length === 0) return <p className="workspace-backup-hint">{t("workspace.ribbonButtonsInDesign")}</p>;
   return (
     <div className="ribbon-buttons-setting" data-help={t("workspace.ribbonButtons")}>
       <div className="workspace-toggle ribbon-buttons-head">

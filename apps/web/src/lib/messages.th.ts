@@ -5884,6 +5884,7 @@ export const MESSAGES_TH: Partial<Record<MessageKey, string>> = {
   "workspace.toolbarSize": "ขนาดตัวควบคุม",
   "workspace.ribbonButtons": "ปุ่มในริบบอน",
   "workspace.ribbonButtonsHint": "เอากลุ่มและปุ่มที่ไม่ได้ใช้ออกได้ และย้ายกลุ่มกับปุ่มด้วยลูกศร: อันแรกในรายการจะอยู่หน้าสุดในริบบอน สิ่งที่เอาออกยังอยู่ในการค้นหาคำสั่ง (Ctrl+K) และใช้ปุ่มลัดได้",
+  "workspace.ribbonButtonsInDesign": "ปุ่มที่แสดงบนริบบอนและรายการโปรดตั้งค่าได้ในงานออกแบบ: เปิดงานออกแบบก่อน แล้วจึงเปิดส่วนนี้",
   "workspace.ribbonShowAll": "แสดงทั้งหมด",
   "workspace.ribbonGroupShown": "แสดงกลุ่มนี้",
   "workspace.ribbonGroupCount": "แสดง {shown} จาก {total}",

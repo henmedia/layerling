@@ -6266,6 +6266,7 @@ export const MESSAGES_SL: Partial<Record<MessageKey, string>> = {
   "workspace.toolbarSize": "Velikost kontrolnikov",
   "workspace.ribbonButtons": "Gumbi v orodni vrstici",
   "workspace.ribbonButtonsHint": "Odstrani skupine in gumbe, ki jih ne uporabljaš, in skupine ter gumbe premikaj z njihovimi puščicami: prvi na seznamu stoji v orodni vrstici prvi. Odstranjeno ostane v iskanju ukazov (Ctrl+K) in na svojih tipkah.",
+  "workspace.ribbonButtonsInDesign": "Katere gumbe kaže trak in priljubljene nastaviš v načrtu: odpri enega in nato to področje.",
   "workspace.ribbonShowAll": "Pokaži vse",
   "workspace.ribbonGroupShown": "Pokaži to skupino",
   "workspace.ribbonGroupCount": "Vidnih {shown} od {total}",

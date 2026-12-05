@@ -5884,6 +5884,7 @@ export const MESSAGES_NB: Partial<Record<MessageKey, string>> = {
   "workspace.toolbarSize": "Størrelse på kontroller",
   "workspace.ribbonButtons": "Knapper i verktøybåndet",
   "workspace.ribbonButtonsHint": "Ta ut gruppene og knappene du ikke bruker, og flytt grupper og knapper med pilene: den første i en liste står først i verktøybåndet. Det som tas ut, blir værende i kommandosøket (Ctrl+K) og på tastene sine.",
+  "workspace.ribbonButtonsInDesign": "Hvilke knapper båndet viser og favorittene dine stiller du inn i et design: åpne et og deretter dette området.",
   "workspace.ribbonShowAll": "Vis alle",
   "workspace.ribbonGroupShown": "Vis denne gruppen",
   "workspace.ribbonGroupCount": "{shown} av {total} vist",

@@ -5974,6 +5974,7 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "workspace.toolbarSize": "Kontrollernas storlek",
   "workspace.ribbonButtons": "Knappar i verktygsfältet",
   "workspace.ribbonButtonsHint": "Ta bort de grupper och knappar du inte använder och flytta grupper och knappar med pilarna: det som ligger först i listan hamnar först i verktygsfältet. Det som tas bort finns kvar i kommandosökningen (Ctrl+K) och på sina tangenter.",
+  "workspace.ribbonButtonsInDesign": "Vilka knappar menyfliksområdet visar och dina favoriter ställer du in i en design: öppna en och sedan det här avsnittet.",
   "workspace.ribbonShowAll": "Visa alla",
   "workspace.ribbonGroupShown": "Visa den här gruppen",
   "workspace.ribbonGroupCount": "{shown} av {total} visas",

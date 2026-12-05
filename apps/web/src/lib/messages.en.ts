@@ -5903,6 +5903,7 @@ export const MESSAGES_EN = {
   "workspace.toolbarSize": "Control size",
   "workspace.ribbonButtons": "Buttons in the ribbon",
   "workspace.ribbonButtonsHint": "Take out the groups and buttons you don't use, and move groups and buttons with their arrows: the first in a list stands first in the ribbon. What is taken out stays in the command search (Ctrl+K) and on its keys.",
+  "workspace.ribbonButtonsInDesign": "Which buttons the ribbon shows and your favourites are set in a design: open one, then this area.",
   "workspace.ribbonShowAll": "Show all",
   "workspace.ribbonGroupShown": "Show this group",
   "workspace.ribbonGroupCount": "{shown} of {total} shown",

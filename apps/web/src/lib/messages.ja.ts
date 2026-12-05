@@ -5892,6 +5892,7 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "workspace.toolbarSize": "コントロールのサイズ",
   "workspace.ribbonButtons": "リボンのボタン",
   "workspace.ribbonButtonsHint": "使わないグループやボタンは外せます。矢印でグループやボタンを動かせます。リストの最初のものが、リボンでも最初にきます。外したものも、コマンド検索（Ctrl+K）とそのキーで使えます。",
+  "workspace.ribbonButtonsInDesign": "リボンに表示するボタンとお気に入りはデザインの中で設定します。デザインを開いてからこの項目を開いてください。",
   "workspace.ribbonShowAll": "すべて表示",
   "workspace.ribbonGroupShown": "このグループを表示",
   "workspace.ribbonGroupCount": "{total}個中{shown}個を表示",

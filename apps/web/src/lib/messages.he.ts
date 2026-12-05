@@ -5900,6 +5900,7 @@ export const MESSAGES_HE: Partial<Record<MessageKey, string>> = {
   "workspace.toolbarSize": "גודל הפקדים",
   "workspace.ribbonButtons": "כפתורים בסרגל הכלים",
   "workspace.ribbonButtonsHint": "אפשר להוציא את הקבוצות והכפתורים שלא משתמשים בהם, ולהזיז קבוצות וכפתורים עם החיצים שלהם: הראשון ברשימה עומד ראשון בסרגל. מה שהוצא נשאר בחיפוש הפקודות (Ctrl+K) ובמקשים שלו.",
+  "workspace.ribbonButtonsInDesign": "את הכפתורים שברצועה ואת המועדפים שלך מגדירים בתוך עיצוב: פתח עיצוב ואז את האזור הזה.",
   "workspace.ribbonShowAll": "הצגת הכול",
   "workspace.ribbonGroupShown": "הצגת הקבוצה הזו",
   "workspace.ribbonGroupCount": "{shown} מתוך {total} מוצגים",

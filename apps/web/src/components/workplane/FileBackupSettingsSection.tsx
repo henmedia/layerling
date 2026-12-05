@@ -32,7 +32,8 @@ import {
  * itself - and the room it all takes. These settings belong to this browser, not to the design: a design's file does
  * not carry them.
  */
-export function FileBackupSettingsSection() {
+/** `canShowBackups` is false on the start page, where no editor is there to open the list of backups. */
+export function FileBackupSettingsSection({ canShowBackups = true }: { canShowBackups?: boolean } = {}) {
   const [settings, setSettings] = useState<FileBackupSettings>(readFileBackupSettings);
   const [folder, setFolder] = useState<BackupFolderState>(null);
   const [usage, setUsage] = useState<{ count: number; bytes: number } | null>(null);
@@ -133,7 +134,7 @@ export function FileBackupSettingsSection() {
         <div className="workspace-backup-usage">
           <span>{usage ? t("backups.usage", { count: usage.count, size: formatFileSize(usage.bytes) }) : ""}</span>
           <span className="workspace-backup-buttons">
-            <button type="button" onClick={() => window.dispatchEvent(new Event(OPEN_FILE_BACKUPS_EVENT))}>{t("backups.show")}</button>
+            {canShowBackups ? <button type="button" onClick={() => window.dispatchEvent(new Event(OPEN_FILE_BACKUPS_EVENT))}>{t("backups.show")}</button> : null}
             <button
               type="button"
               disabled={!usage || usage.count === 0}

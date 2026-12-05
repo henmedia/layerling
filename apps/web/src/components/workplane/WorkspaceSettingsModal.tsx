@@ -1901,7 +1901,7 @@ export function WorkspaceSettingsModal({
 
               {showsSection("backups") ? (
                 <section className="workspace-settings-section" data-settings-section="backups">
-                  <FileBackupSettingsSection />
+                  <FileBackupSettingsSection canShowBackups={!forNewDesigns} />
                 </section>
               ) : null}
 
@@ -1971,6 +1971,7 @@ export function WorkspaceSettingsModal({
                 onWorkspaceChange({ ...next, scale: normalizeScaleForUnits(next.units, next.scale) });
               }}
               onSnapChange={onSnapChange}
+              forNewDesigns={forNewDesigns}
             />
             <div className="workspace-modal-footer">
               <span className="workspace-footer-hint">{forNewDesigns ? t("workspace.footerHintNewDesigns", { button: t("workspace.useMyDefault") }) : t("workspace.footerHint")}</span>
@@ -1988,7 +1989,7 @@ export function WorkspaceSettingsModal({
                     {t("workspace.useMyDefault")}
                   </button>
                 ) : null}
-                <SettingsFileButtons workspace={workspace} snap={snap} onWorkspaceChange={onWorkspaceChange} onSnapChange={onSnapChange} />
+                <SettingsFileButtons workspace={workspace} snap={snap} onWorkspaceChange={onWorkspaceChange} onSnapChange={onSnapChange} forNewDesigns={forNewDesigns} />
                 {forNewDesigns ? null : <button
                   className="make-default-button"
                   onClick={() => {

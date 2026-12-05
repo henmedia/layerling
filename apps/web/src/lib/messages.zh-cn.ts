@@ -5892,6 +5892,7 @@ export const MESSAGES_ZH_CN: Partial<Record<MessageKey, string>> = {
   "workspace.toolbarSize": "控件大小",
   "workspace.ribbonButtons": "功能区中的按钮",
   "workspace.ribbonButtonsHint": "移除你不用的组和按钮，并用箭头移动组和按钮：列表中的第一项排在功能区最前面。移除的内容仍在命令搜索（Ctrl+K）中和各自的快捷键上。",
+  "workspace.ribbonButtonsInDesign": "功能区显示哪些按钮以及你的收藏要在设计中设置：先打开一个设计，再打开此部分。",
   "workspace.ribbonShowAll": "全部显示",
   "workspace.ribbonGroupShown": "显示此组",
   "workspace.ribbonGroupCount": "显示 {shown} / {total}",

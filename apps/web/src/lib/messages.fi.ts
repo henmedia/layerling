@@ -5884,6 +5884,7 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "workspace.toolbarSize": "Säätimien koko",
   "workspace.ribbonButtons": "Valintanauhan painikkeet",
   "workspace.ribbonButtonsHint": "Poista ryhmät ja painikkeet, joita et käytä, ja siirrä niitä nuolilla: listan ensimmäinen tulee valintanauhassa ensimmäiseksi. Poistetut jäävät yhä komentohakuun (Ctrl+K) ja pikanäppäimiinsä.",
+  "workspace.ribbonButtonsInDesign": "Valintanauhan painikkeet ja suosikit asetetaan suunnitelmassa: avaa jokin ja sitten tämä osio.",
   "workspace.ribbonShowAll": "Näytä kaikki",
   "workspace.ribbonGroupShown": "Näytä tämä ryhmä",
   "workspace.ribbonGroupCount": "Näkyvissä {shown} / {total}",

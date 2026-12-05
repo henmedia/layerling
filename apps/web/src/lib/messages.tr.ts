@@ -5884,6 +5884,7 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "workspace.toolbarSize": "Denetim boyutu",
   "workspace.ribbonButtons": "Şeritteki düğmeler",
   "workspace.ribbonButtonsHint": "Kullanmadığınız grupları ve düğmeleri çıkarın; grup ve düğmeleri oklarıyla taşıyın: listedeki ilk öğe şeritte ilk sırada yer alır. Çıkarılanlar komut aramasında (Ctrl+K) ve kısayol tuşlarında kalır.",
+  "workspace.ribbonButtonsInDesign": "Şeritte hangi düğmelerin görüneceğini ve favorilerini bir tasarımda ayarlarsın: birini aç, sonra bu bölümü.",
   "workspace.ribbonShowAll": "Tümünü göster",
   "workspace.ribbonGroupShown": "Bu grubu göster",
   "workspace.ribbonGroupCount": "{total} öğeden {shown} tanesi gösteriliyor",

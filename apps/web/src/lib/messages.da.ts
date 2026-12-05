@@ -5653,6 +5653,7 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "workspace.toolbarSize": "Størrelse på betjeningselementer",
   "workspace.ribbonButtons": "Knapper i båndet",
   "workspace.ribbonButtonsHint": "Tag de grupper og knapper ud, du ikke bruger, og flyt grupper og knapper med deres pile: den første på en liste står først i båndet. Det, du tager ud, bliver i kommandosøgningen (Ctrl+K) og på sine taster.",
+  "workspace.ribbonButtonsInDesign": "Hvilke knapper båndet viser og dine favoritter indstiller du i et design: åbn et og derefter dette område.",
   "workspace.ribbonShowAll": "Vis alle",
   "workspace.ribbonGroupShown": "Vis denne gruppe",
   "workspace.ribbonGroupCount": "{shown} af {total} vist",

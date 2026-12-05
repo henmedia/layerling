@@ -5989,6 +5989,7 @@ export const MESSAGES_AR: Partial<Record<MessageKey, string>> = {
   "workspace.toolbarSize": "حجم عناصر التحكم",
   "workspace.ribbonButtons": "الأزرار في الشريط",
   "workspace.ribbonButtonsHint": "أزل المجموعات والأزرار التي لا تستخدمها، وحرّك المجموعات والأزرار بأسهمها: أول عنصر في القائمة يظهر أولًا في الشريط. ما تُزيله يبقى في بحث الأوامر (Ctrl+K) وعلى مفاتيحه.",
+  "workspace.ribbonButtonsInDesign": "تختار أزرار الشريط ومفضلاتك داخل تصميم: افتح تصميمًا ثم هذا القسم.",
   "workspace.ribbonShowAll": "إظهار الكل",
   "workspace.ribbonGroupShown": "إظهار هذه المجموعة",
   "workspace.ribbonGroupCount": "{shown} من {total} ظاهرة",

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { WorkspaceSettingsModal } from "@/components/workplane/WorkspaceSettingsModal";
 import { setAppTheme } from "@/lib/appTheme";
 import { readStartView, writeStartView } from "@/lib/designView";
@@ -20,13 +20,16 @@ import type { GridSize, WorkplaneWorkspaceSettings } from "@/types/layerling";
 /**
  * The settings window from the start page (Discussion #2450): without a design open, what it changes is this
  * browser's default for new designs, saved at once, beside the settings that are the browser's anyway (backups, the
- * ribbon, your own keys, the theme). Before, the window opened only in a design, and someone who wanted the backup
+ * ribbon, the theme). Before, the window opened only in a design, and someone who wanted the backup
  * settings had to make an empty design to reach them.
  */
 export function StartPageSettings({ onClose }: { onClose: () => void }) {
   const [initial] = useState(() => readWorkspaceDefault());
   const [workspace, setWorkspace] = useState<WorkplaneWorkspaceSettings>(() => initial?.workspace ?? normalizeWorkspaceSettings(undefined));
   const [snap, setSnap] = useState<GridSize>(() => initial?.snap ?? DEFAULT_SNAP_GRID);
+  // The latest of both, as units and an imported file change them one after the other in the same click: each save
+  // takes the other from here, not from the render before, which would put the old workspace back.
+  const latest = useRef({ workspace, snap });
   const themePreference = useAppTheme();
   const [moveDimensionsEnabled, setMoveDimensionsEnabled] = useState(readMoveDimensionsEnabled);
   const [originDimensionsEnabled, setOriginDimensionsEnabled] = useState(readOriginDimensionsEnabled);
@@ -43,13 +46,15 @@ export function StartPageSettings({ onClose }: { onClose: () => void }) {
       startInPerspective={startInPerspective}
       onWorkspaceChange={(next) => {
         const normalized = normalizeWorkspaceSettings(next);
+        latest.current = { ...latest.current, workspace: normalized };
         setWorkspace(normalized);
-        saveWorkspaceDefault(normalized, snap);
+        saveWorkspaceDefault(normalized, latest.current.snap);
       }}
       onSnapChange={(next) => {
         const normalized = normalizeSnapGrid(next, DEFAULT_SNAP_GRID);
+        latest.current = { ...latest.current, snap: normalized };
         setSnap(normalized);
-        saveWorkspaceDefault(workspace, normalized);
+        saveWorkspaceDefault(latest.current.workspace, normalized);
       }}
       onThemePreferenceChange={(preference) => setAppTheme(preference)}
       onMoveDimensionsEnabledChange={(enabled) => {
@@ -69,7 +74,7 @@ export function StartPageSettings({ onClose }: { onClose: () => void }) {
         writeStartView(null);
         setHasStartView(false);
       }}
-      onMakeDefault={() => saveWorkspaceDefault(workspace, snap)}
+      onMakeDefault={() => saveWorkspaceDefault(latest.current.workspace, latest.current.snap)}
       onClose={onClose}
     />
   );

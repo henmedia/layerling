@@ -5884,6 +5884,7 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "workspace.toolbarSize": "컨트롤 크기",
   "workspace.ribbonButtons": "리본 메뉴 버튼",
   "workspace.ribbonButtonsHint": "사용하지 않는 그룹과 버튼을 숨기고, 화살표로 그룹과 버튼의 순서를 바꿀 수 있습니다. 목록 맨 위에 있는 항목이 리본 메뉴 맨 앞에 표시됩니다. 숨긴 항목도 명령 검색(Ctrl+K)과 단축키로는 계속 사용할 수 있습니다.",
+  "workspace.ribbonButtonsInDesign": "리본에 표시할 버튼과 즐겨찾기는 디자인 안에서 설정합니다. 디자인을 연 다음 이 영역을 여세요.",
   "workspace.ribbonShowAll": "모두 표시",
   "workspace.ribbonGroupShown": "이 그룹 표시",
   "workspace.ribbonGroupCount": "{total}개 중 {shown}개 표시됨",
