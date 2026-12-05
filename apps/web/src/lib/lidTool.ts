@@ -8,6 +8,7 @@ import { DEFAULT_LID_DRAW_CLAMP, DRAW_LATCH_EMBED, MAX_LID_DRAW_CLAMP, MIN_LID_D
 import { DEFAULT_LID_HOOK_LENGTH, MAX_LID_HOOK_LENGTH, MIN_LID_HOOK_LENGTH, lidHookClaspMeasures, lidHookClaspSection } from "@/lib/lidHookClasp";
 import { DEFAULT_LID_TURN_LENGTH, MAX_LID_TURN_LENGTH, MIN_LID_TURN_LENGTH, lidTurnButtonLedge, lidTurnButtonMeasures } from "@/lib/lidTurnButton";
 import { DEFAULT_LID_LATCH_GRIP, DEFAULT_LID_LATCH_WIDTH, MAX_LID_LATCHES, MAX_LID_LATCH_GRIP, MAX_LID_LATCH_WIDTH, MIN_LID_LATCH_GRIP, MIN_LID_LATCH_WIDTH, lidLatchClipProfile, lidLatchInPlaceMeasures, lidLatchInPlaceParts, lidLatchMeasures, type LidLatchMeasures } from "@/lib/lidLatch";
+import { HINGE_PIN_GRIP, HINGE_PIN_GRIP_SHARE, HINGE_TEARDROP_WALL, filamentPinGrip } from "@/lib/hingeGeometry";
 import { splitShapeFromWorldPositions } from "@/lib/modelSplit";
 import { printerPlayStart } from "@/lib/printerPlay";
 import { DEFAULT_SHELL_STACK_HEIGHT, SHELL_STACK_FOOT_CHAMFER } from "@/lib/shellStackLimits";
@@ -409,19 +410,11 @@ export const MAX_HINGE_KNUCKLES = 15;
 export const MIN_HINGE_PIN_PLAY = 0.05;
 export const MAX_HINGE_PIN_PLAY = 0.5;
 /**
- * The least that the body's holes are larger than a piece of filament as the pin, per side, in mm: the pin sits tight in
- * the body's part of the hinge and only the lid turns on it, so the filament does not slide out (#1220). A printed hole
- * comes out a little smaller than drawn, so this presses filament in. The same as the least play, so the body's knuckles
- * keep at least HINGE_KNUCKLE_WALL round their hole. Usually the grip is more: HINGE_PIN_GRIP_SHARE of the play.
+ * HINGE_PIN_GRIP, the least that the body's holes are larger than a piece of filament as the pin, per side, in mm, and
+ * HINGE_PIN_GRIP_SHARE, the share of the pin's play they usually get (#1220), live with the hinge shape, which holds a
+ * piece of filament the same way (#2405): see `filamentPinGrip`.
  */
-export const HINGE_PIN_GRIP = 0.05;
-/**
- * The share of the pin's play the body's holes get round a piece of filament: half, so 0.1 mm per side with the 0.2 mm
- * the play starts from. At a fixed 0.05 mm the filament went in hard or not at all on many printers with the default
- * settings (#1220, 1.151.0); following the play, the grip grows with a printer that needs more room - the play takes the
- * fit test's value - and with a play opened by hand, and stays tighter than the lid's holes.
- */
-export const HINGE_PIN_GRIP_SHARE = 0.5;
+export { HINGE_PIN_GRIP, HINGE_PIN_GRIP_SHARE };
 /**
  * How much larger than the pin the body's holes are, per side, in mm, when the pin is printed apart: a printed pin comes
  * out at its full diameter and the holes a little smaller than drawn, so at HINGE_PIN_GRIP it hardly ever went in (a
@@ -450,7 +443,7 @@ const LEAN_MAX_SLOPE = 4;
 /** How far the hinge stays from the ends of the straight back side, in mm (its corners may be rounded). */
 const HINGE_END_MARGIN = 0.5;
 /** How much of a knuckle a teardrop hole leaves above its point, in mm: a point that would reach closer is cut flat. */
-const TEARDROP_WALL = 0.8;
+const TEARDROP_WALL = HINGE_TEARDROP_WALL;
 /**
  * A snap-in hinge (Discussion #1969): how much narrower the opening of the lid's clips is than the pin, in mm, as on the
  * hinge shape's snap style (DEFAULT_HINGE_SNAP_GRIP); how much wider their 45 degree lead-in is each side where it
@@ -1371,8 +1364,7 @@ export function hingeKnuckleRadius(options: Pick<LidOptions, "hingePin"> & Parti
  * play, so the body's holes are never looser than the lid's and its knuckles keep at least HINGE_KNUCKLE_WALL round them.
  */
 export function hingePinGrip(options: Pick<LidOptions, "hingePinPlay"> & Partial<Pick<LidOptions, "hingePrintPin">>) {
-  const grip = options.hingePrintPin ? HINGE_PRINTED_PIN_GRIP : Math.max(HINGE_PIN_GRIP, HINGE_PIN_GRIP_SHARE * options.hingePinPlay);
-  return Math.min(grip, options.hingePinPlay);
+  return options.hingePrintPin ? Math.min(HINGE_PRINTED_PIN_GRIP, options.hingePinPlay) : filamentPinGrip(options.hingePinPlay);
 }
 
 /**

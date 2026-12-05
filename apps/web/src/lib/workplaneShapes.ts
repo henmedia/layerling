@@ -916,6 +916,8 @@ export function workplaneShapesEqual(a: WorkplaneShape, b: WorkplaneShape) {
     a.hingeStyle === b.hingeStyle &&
     a.hingeConeSize === b.hingeConeSize &&
     a.hingeSnapGrip === b.hingeSnapGrip &&
+    a.hingeTeardrop === b.hingeTeardrop &&
+    a.hingePinTight === b.hingePinTight &&
     a.hingePinDiameter === b.hingePinDiameter &&
     a.hingeLeafThickness === b.hingeLeafThickness &&
     a.hingeClearance === b.hingeClearance &&

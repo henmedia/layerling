@@ -2217,6 +2217,9 @@ function validateShapeDefinition(definition: Record<string, unknown>, label: str
       // The opening angle may fold the leaf down below lying flat (#1259).
       if ((key !== "hingeAngle" && value < 0) || Math.abs(value) > 1e6) throw new Error(`${label}.${key} is outside the supported range`);
     }
+    for (const key of ["hingeTeardrop", "hingePinTight"] as const) {
+      if (definition[key] !== undefined && typeof definition[key] !== "boolean") throw new Error(`${label}.${key} must be true or false`);
+    }
   }
   if (kind === "torus" && definition.torusTubeRatio !== undefined) {
     // Up to 1, not 0.5: a design from before #981 carries its height as the tube, and that may have been taller than the hole allowed.
