@@ -4250,6 +4250,7 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "prop.skadisOpening": "Larghezza della curva",
   "prop.skadisForkGap": "Distanza della forcella",
   "skadis.hookStyleHint": "Cosa regge la piastra davanti: Standard è la piastra da sola per un supporto tuo; gli altri aggiungono un braccio, una forcella, una mensola o dei pioli. La loro lunghezza fa parte della profondità, la piastra mantiene il suo spessore.",
+  "skadis.pinsHint": "Una fila di perni con pomelli per le chiavi. I perni sporgono nel vuoto quando la piastra viene stampata come è appesa: stampa questo stile con supporti sotto i perni. La loro lunghezza fa parte della profondità, la piastra mantiene il suo spessore.",
   "skadis.openingHint": "Larghezza interna della curva, per cuffie o un cavo arrotolato; al massimo quanto consentono la lunghezza del braccio e l'altezza.",
   "skadis.tipHint": "Quanto sale l'estremità sopra il braccio perché nulla scivoli via; al massimo fino all'altezza della piastra.",
   "shape.skadisBin": "Nordic Box",

@@ -285,6 +285,7 @@ import { addFileBackup, allowBackupFolder, allowBackupFolderForSave, fileBackups
 import { backupFileBeforeOverwrite, takeEditorBackupReminder } from "@/components/workplane/fileBackupEditor";
 import { copyNamePatterns, shapeNamesIn, withCopyName } from "@/lib/shapeCopyName";
 import { nameForNewGroup } from "@/lib/groupName";
+import { normalizeSkadisHookStyle, normalizeSkadisPart, skadisArmReach, skadisDepthForPlate, skadisPlateThickness } from "@/lib/skadisGeometry";
 import { clipboardShape, displayShapeName, hasOwnShapeName, iconTagAsset, qrCodeAsset, toolInsertAsset, makeShapeFromAsset, nameTagAsset, libraryAssetCustomization, libraryAssetTurnX, roofAsset, sbcBoardAsset, fanAsset, foldingHandleAsset, shapeAssetLabel, toolbarShapeAssets } from "@/lib/shapeCatalog";
 import { storeRecentShape } from "@/lib/shapeLibrarySections";
 import { PORT_PRESET_ORDER, PORT_PRESETS, portPresetSize, type PortPreset } from "@/lib/portGeometry";
@@ -2997,6 +2998,20 @@ function mcpRibFootPatch(target: WorkplaneShape, patch: Partial<WorkplaneShape>,
   const placed = [params.x, params.z, params.elevation].every((value) => value === undefined);
   const keepWall = placed && normalizeRibStyle(patch.ribStyle ?? target.ribStyle) === "gusset" && length.width !== undefined && Math.abs(length.width - rib.width) > 1e-9;
   return { ...change, ...length, ...(keepWall ? ribGussetWallKeepingPlace(rib, length.width!) : {}), size: Math.max(nextWidth, change.depth ?? patch.depth ?? rib.depth) };
+}
+
+/**
+ * The Wall-System part and the hook's style from a request. Neither is a shape default (a saved one would turn every
+ * new Nordic Hook into a bin, or give it a holder), so they do not come through `mcpShapeCustomization`: a new shape
+ * is handed them here, and `update_object` sets the style with the depth it needs.
+ */
+function mcpSkadisMarks(params: Record<string, unknown>): Pick<ShapeCustomization, "skadisPart" | "skadisHookStyle"> {
+  const part = typeof params.skadisPart === "string" ? normalizeSkadisPart(params.skadisPart) : "hook";
+  const style = typeof params.skadisHookStyle === "string" ? normalizeSkadisHookStyle(params.skadisHookStyle) : "standard";
+  return {
+    ...(part !== "hook" && params.skadisPart === part ? { skadisPart: part } : {}),
+    ...(style !== "standard" && params.skadisHookStyle === style ? { skadisHookStyle: style } : {}),
+  };
 }
 
 function mcpShapeCustomization(kind: ShapeKind, params: Record<string, unknown>): ShapeCustomization {
@@ -17191,6 +17206,7 @@ export function LayerlingEditor({
                   }
                   : shapeParams,
               ), getPrinterPlay()),
+              ...(kind === "skadis" ? mcpSkadisMarks(params) : {}),
               // The roof's mark is no shape default either (see update_object), so it is handed in here.
               ...(roof || (kind === "polygon" && params.polygonRoof === true) ? { sides: 3, polygonFlat: false, polygonRoof: true } : {}),
               width: requestedWidth ?? (roof ? libraryAssetCustomization(roofAsset).width : undefined),
@@ -17523,6 +17539,19 @@ export function LayerlingEditor({
         // roof), so it does not come through the settings above: it is set here, with the three sides it keeps.
         if (target.kind === "polygon" && typeof params.polygonRoof === "boolean") {
           Object.assign(patch, params.polygonRoof ? { polygonRoof: true, sides: 3, polygonFlat: false } : { polygonRoof: undefined });
+        }
+        // A Nordic Hook's style (a mark, not a shape default) with the depth its holder needs: the plate keeps its thickness.
+        if (target.kind === "skadis" && params.skadisPart !== undefined && normalizeSkadisPart(typeof params.skadisPart === "string" ? params.skadisPart : undefined) !== normalizeSkadisPart(target.skadisPart)) {
+          throw new Error("skadisPart cannot be changed on a shape that is already made: create a new Wall-System shape with it");
+        }
+        if (target.kind === "skadis" && normalizeSkadisPart(target.skadisPart) === "hook" && typeof params.skadisHookStyle === "string") {
+          const style = normalizeSkadisHookStyle(params.skadisHookStyle);
+          if (style !== params.skadisHookStyle) throw new Error("skadisHookStyle must be standard, j, double, fork, shelf or pins");
+          const withSettings = { ...target, ...patch };
+          const clearance = withSettings.skadisClearance ?? 0.2;
+          const plate = skadisPlateThickness(shapeDepth(target), clearance, skadisArmReach(target));
+          const nextDepth = skadisDepthForPlate(plate, clearance, skadisArmReach({ skadisPart: undefined, skadisHookStyle: style, skadisArm: withSettings.skadisArm }));
+          Object.assign(patch, { skadisHookStyle: style === "standard" ? undefined : style }, typeof params.depth === "number" || typeof params.size === "number" ? {} : { depth: nextDepth, size: resizedShapeSize(shapeWidth(withSettings), nextDepth) });
         }
         if (target.kind === "rib") Object.assign(patch, mcpRibFootPatch(target, patch, params));
         if (target.kind === "loft") {

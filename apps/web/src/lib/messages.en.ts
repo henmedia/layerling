@@ -4186,6 +4186,7 @@ export const MESSAGES_EN = {
   "prop.skadisOpening": "Curve width",
   "prop.skadisForkGap": "Fork gap",
   "skadis.hookStyleHint": "What the plate holds in front: Standard is the plain plate for a holder of your own; the others bring an arm, a fork, a shelf or pins. Their length is part of the depth, the plate keeps its thickness.",
+  "skadis.pinsHint": "A row of pins with knobs for keys. The pins reach out sideways into the air when the plate prints as it hangs, so print this style with supports under the pins. Their length is part of the depth, the plate keeps its thickness.",
   "skadis.openingHint": "Inner width of the curve, for headphones or a coil of cable; held to what the arm length and the height allow.",
   "skadis.tipHint": "How high the end rises above the arm so nothing slides off; held to the plate's height.",
   "shape.skadisBin": "Nordic Box",

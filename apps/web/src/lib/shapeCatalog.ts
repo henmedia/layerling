@@ -163,7 +163,7 @@ import {
   normalizeDovetailClearance,
   normalizeDovetailNeckWidth,
 } from "@/lib/dovetailGeometry";
-import { DEFAULT_SKADIS_CLEARANCE, DEFAULT_SKADIS_FILLET, normalizeSkadisArm, normalizeSkadisArmThickness, normalizeSkadisForkGap, normalizeSkadisOpening, normalizeSkadisTip, normalizeSkadisFillet, normalizeSkadisRound, DEFAULT_SKADIS_HEIGHT, DEFAULT_SKADIS_PLATE, DEFAULT_SKADIS_WIDTH, normalizeSkadisBoard, normalizeSkadisClearance, normalizeSkadisCornerRadius, normalizeSkadisFloor, normalizeSkadisPart, normalizeSkadisWall, normalizeSkadisNotchWidth, normalizeSkadisNotchDepth, MIN_SKADIS_LABEL, MAX_SKADIS_LABEL, MIN_SKADIS_LABEL_THICKNESS, MAX_SKADIS_LABEL_THICKNESS, SKADIS_PART_START, skadisDepthForHolder, skadisDepthForPlate, type SkadisPart } from "@/lib/skadisGeometry";
+import { DEFAULT_SKADIS_CLEARANCE, DEFAULT_SKADIS_FILLET, normalizeSkadisArm, normalizeSkadisArmThickness, normalizeSkadisForkGap, normalizeSkadisOpening, normalizeSkadisTip, normalizeSkadisFillet, normalizeSkadisRound, DEFAULT_SKADIS_HEIGHT, DEFAULT_SKADIS_PLATE, DEFAULT_SKADIS_WIDTH, normalizeSkadisBoard, normalizeSkadisClearance, normalizeSkadisCornerRadius, normalizeSkadisFloor, normalizeSkadisPart, normalizeSkadisHookStyle, skadisArmReach, normalizeSkadisWall, normalizeSkadisNotchWidth, normalizeSkadisNotchDepth, MIN_SKADIS_LABEL, MAX_SKADIS_LABEL, MIN_SKADIS_LABEL_THICKNESS, MAX_SKADIS_LABEL_THICKNESS, SKADIS_PART_START, skadisDepthForHolder, skadisDepthForPlate, type SkadisPart } from "@/lib/skadisGeometry";
 import {
   DEFAULT_HINGE_CLEARANCE,
   DEFAULT_HINGE_DEPTH,
@@ -1222,6 +1222,7 @@ export function sceneShape(shape: Partial<WorkplaneShape> & Pick<WorkplaneShape,
     skadisFillet: shape.skadisFillet,
     skadisRound: shape.skadisRound,
     skadisHookStyle: shape.skadisHookStyle,
+    skadisPart: shape.skadisPart,
     skadisArm: shape.skadisArm,
     skadisArmThickness: shape.skadisArmThickness,
     skadisTip: shape.skadisTip,
@@ -1392,9 +1393,12 @@ export function makeShapeFromAsset(
   // A Skådis bin, cup or board starts in its own size; its depth is the holder and the hooks behind it, or the board and its bosses.
   const skadisPart = asset.kind === "skadis" ? skadisAssetPart(asset, customization) : undefined;
   const skadisStart = skadisPart && skadisPart !== "hook" ? SKADIS_PART_START[skadisPart] : undefined;
+  // A hook with a holder (a request names the style; a saved default never does) starts as deep as the holder needs.
+  const skadisStyle = skadisPart === "hook" ? normalizeSkadisHookStyle(customization.skadisHookStyle) : "standard";
   const defaults = asset.kind === "spring" && customization.springForm === "flat" ? (customization.springPattern === "spiral" ? spiralSpringDimensions(customization) : FLAT_SPRING_DIMENSIONS)
     : asset.kind === "polygon" && customization.polygonFlat ? flatPolygonDefaultDimensions(customization.sides)
       : vaseStart?.size ? { width: vaseStart.size.width, depth: vaseStart.size.width, height: vaseStart.size.height }
+        : skadisStyle !== "standard" ? { width: DEFAULT_SKADIS_WIDTH, height: DEFAULT_SKADIS_HEIGHT, depth: skadisDepthForPlate(DEFAULT_SKADIS_PLATE, normalizeSkadisClearance(customization.skadisClearance), skadisArmReach({ skadisHookStyle: skadisStyle, skadisArm: customization.skadisArm })) }
         : skadisStart ? { width: skadisStart.width, height: skadisStart.height, depth: skadisPart === "board" || skadisPart === "label" ? skadisStart.holder : skadisDepthForHolder(skadisStart.holder, normalizeSkadisClearance(customization.skadisClearance)) }
         // A latch's box follows its width, grip and spacing: one saved as default starts in the box those give.
         : asset.kind === "latch" ? latchBox(customization)
@@ -1837,6 +1841,7 @@ export function makeShapeFromAsset(
     skadisOpening: skadisPart === "hook" && customization.skadisOpening !== undefined ? normalizeSkadisOpening(customization.skadisOpening) : undefined,
     skadisForkGap: skadisPart === "hook" && customization.skadisForkGap !== undefined ? normalizeSkadisForkGap(customization.skadisForkGap) : undefined,
     skadisPart: skadisPart && skadisPart !== "hook" ? skadisPart : undefined,
+    skadisHookStyle: skadisStyle !== "standard" ? skadisStyle : undefined,
     skadisWall: skadisPart === "bin" || skadisPart === "cup" ? normalizeSkadisWall(customization.skadisWall) : undefined,
     skadisFloor: skadisPart === "bin" || skadisPart === "cup" ? normalizeSkadisFloor(customization.skadisFloor, skadisPart) : undefined,
     skadisCornerRadius: skadisPart === "bin" || skadisPart === "board" ? normalizeSkadisCornerRadius(customization.skadisCornerRadius) : undefined,

@@ -4173,6 +4173,7 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "prop.skadisOpening": "Ív szélessége",
   "prop.skadisForkGap": "Villa hézaga",
   "skadis.hookStyleHint": "Mit tart a lap elöl: a Normál a puszta lap egy saját tartóhoz, a többiek kart, villát, polcot vagy csapokat adnak hozzá. A hosszuk a mélység része, a lap megtartja a vastagságát.",
+  "skadis.pinsHint": "Gombos csapok sora kulcsokhoz. A csapok a levegőbe nyúlnak, ha a lap úgy nyomtatódik, ahogy lóg, ezért ezt a stílust támaszokkal nyomtasd a csapok alatt. A hosszuk a mélység része, a lap megtartja a vastagságát.",
   "skadis.openingHint": "Az ív belső szélessége fejhallgatóhoz vagy kábelköteghez; legfeljebb amennyit a karhossz és a magasság enged.",
   "skadis.tipHint": "Milyen magasra emelkedik a vég a kar fölé, hogy semmi ne csússzon le; legfeljebb a lap magasságáig.",
   "shape.skadisBin": "Nordic Box",

@@ -4167,6 +4167,7 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "prop.skadisOpening": "Kıvrım genişliği",
   "prop.skadisForkGap": "Çatal aralığı",
   "skadis.hookStyleHint": "Plakanın önde taşıdığı şey: Standart, kendi tutucunuz için yalnızca plakadır; diğerleri bir kol, çatal, raf ya da pimler ekler. Uzunlukları derinliğe dahildir, plaka kalınlığını korur.",
+  "skadis.pinsHint": "Anahtarlar için başlıklı bir sıra çubuk. Plaka asıldığı konumda basıldığında çubuklar havada yana uzanır, bu yüzden bu stili çubukların altına destekle bas. Uzunlukları derinliğin parçasıdır, plaka kalınlığını korur.",
   "skadis.openingHint": "Kıvrımın iç genişliği, kulaklık ya da sarılı kablo için; en fazla kol uzunluğu ve yüksekliğin izin verdiği kadar.",
   "skadis.tipHint": "Hiçbir şey kaymasın diye ucun kolun ne kadar üstüne çıktığı; en fazla plakanın yüksekliğine kadar.",
   "shape.skadisBin": "Nordic Box",

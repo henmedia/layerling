@@ -4151,6 +4151,7 @@ export const MESSAGES_PL: Partial<Record<MessageKey, string>> = {
   "prop.skadisOpening": "Szerokość łuku",
   "prop.skadisForkGap": "Rozstaw widelca",
   "skadis.hookStyleHint": "Co płytka niesie z przodu: Standardowy to sama płytka na własny uchwyt, pozostałe dodają ramię, widelec, półkę lub kołki. Ich długość wlicza się do głębokości, płytka zachowuje grubość.",
+  "skadis.pinsHint": "Rząd kołków z główkami na klucze. Kołki wystają w powietrze, gdy płytę drukuje się tak, jak wisi, więc drukuj ten styl z podporami pod kołkami. Ich długość jest częścią głębokości, płyta zachowuje grubość.",
   "skadis.openingHint": "Wewnętrzna szerokość łuku, na słuchawki lub zwinięty kabel; najwyżej tyle, ile pozwalają długość ramienia i wysokość.",
   "skadis.tipHint": "Jak wysoko koniec wznosi się nad ramię, żeby nic nie zsunęło się; najwyżej do wysokości płytki.",
   "shape.skadisBin": "Nordic Box",

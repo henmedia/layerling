@@ -4185,6 +4185,7 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "prop.skadisOpening": "Weite der Rundung",
   "prop.skadisForkGap": "Gabelabstand",
   "skadis.hookStyleHint": "Was die Platte vorne trägt: Standard ist die bloße Platte für einen eigenen Halter, die anderen bringen einen Arm, eine Gabel, eine Ablage oder Stifte mit. Ihre Länge gehört zur Tiefe, die Platte behält ihre Dicke.",
+  "skadis.pinsHint": "Eine Reihe Stifte mit Knöpfen für Schlüssel. Die Stifte ragen frei in die Luft, wenn die Platte so gedruckt wird, wie sie hängt: drucke diesen Stil mit Stützen unter den Stiften. Ihre Länge gehört zur Tiefe, die Platte behält ihre Dicke.",
   "skadis.openingHint": "Innere Weite der Rundung, für Kopfhörer oder ein Kabelbündel; höchstens so viel, wie Armlänge und Höhe zulassen.",
   "skadis.tipHint": "Wie hoch das Ende über den Arm steigt, damit nichts herunterrutscht; höchstens bis zur Höhe der Platte.",
   "shape.skadisBin": "Nordic Box",

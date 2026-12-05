@@ -294,7 +294,8 @@ type SkadisHookPlan = ReturnType<typeof skadisHookPlan>;
 export function skadisArmPlan(shape: SkadisBodyOptions) {
   const plan = skadisHookPlan(shape);
   const { width, height, reach } = plan;
-  const thickness = Math.min(normalizeSkadisArmThickness(shape.skadisArmThickness), height - 1, Math.max(1, reach - 1));
+  // A pin is a round shaft and its knob stays within the width, so on a narrow plate a pin is no thicker than the plate is wide.
+  const thickness = Math.min(normalizeSkadisArmThickness(shape.skadisArmThickness), height - 1, Math.max(1, reach - 1), plan.style === "pins" ? width : Infinity);
   const inner = clamp(normalizeSkadisOpening(shape.skadisOpening) / 2, 0.5, Math.max(0.5, Math.min(reach - thickness, height - thickness)));
   const tipRoom = plan.style === "j" ? height - thickness - inner : height - thickness;
   const tip = clamp(normalizeSkadisTip(shape.skadisTip), 0, Math.max(0, tipRoom));
@@ -1110,7 +1111,7 @@ function skadisPartSolid(runtime: ManifoldToplevel, options: SkadisGeometryOptio
       // The stop under the label, its underside sloping at 45° back to the wall.
       const points: Vec3[] = [];
       for (const x of [-railEdge, railEdge]) {
-        points.push([x, bottom - label.reach - overlap, face - overlap], [x, bottom, face + label.reach], [x, rest, face + label.reach], [x, rest, face - overlap]);
+        points.push([x, Math.max(0, bottom - label.reach - overlap), face - overlap], [x, bottom, face + label.reach], [x, rest, face + label.reach], [x, rest, face - overlap]);
       }
       extras.push(keep(Manifold.hull(points)));
     }

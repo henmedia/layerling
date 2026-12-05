@@ -4169,6 +4169,7 @@ export const MESSAGES_NB: Partial<Record<MessageKey, string>> = {
   "prop.skadisOpening": "Buens bredde",
   "prop.skadisForkGap": "Gaffelavstand",
   "skadis.hookStyleHint": "Hva platen bærer foran: Standard er bare platen for en egen holder, de andre legger til en arm, en gaffel, en hylle eller pinner. Lengden deres er en del av dybden, platen beholder tykkelsen.",
+  "skadis.pinsHint": "En rad med knotter til nøkler. Knottene stikker ut i luften når platen skrives ut slik den henger, så skriv ut denne stilen med støtte under knottene. Lengden er en del av dybden, platen beholder tykkelsen.",
   "skadis.openingHint": "Buens innvendige bredde, for hodetelefoner eller en kabelkveil; høyst det armlengden og høyden tillater.",
   "skadis.tipHint": "Hvor høyt enden reiser seg over armen så ingenting glir av; høyst til platens høyde.",
   "shape.skadisBin": "Nordic Box",

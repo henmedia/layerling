@@ -4257,6 +4257,7 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "prop.skadisOpening": "Böjens bredd",
   "prop.skadisForkGap": "Gaffelavstånd",
   "skadis.hookStyleHint": "Vad plattan bär framtill: Standard är bara plattan för en egen hållare, de andra lägger till en arm, en gaffel, en hylla eller piggar. Deras längd ingår i djupet, plattan behåller sin tjocklek.",
+  "skadis.pinsHint": "En rad stift med knoppar för nycklar. Stiften sticker ut i luften när plattan skrivs ut som den hänger, så skriv ut den här stilen med stöd under stiften. Längden ingår i djupet, plattan behåller sin tjocklek.",
   "skadis.openingHint": "Böjens inre bredd, för hörlurar eller en kabelrulle; högst vad armlängden och höjden tillåter.",
   "skadis.tipHint": "Hur högt änden reser sig över armen så att inget glider av; högst till plattans höjd.",
   "shape.skadisBin": "Nordic Box",

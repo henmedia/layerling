@@ -4169,6 +4169,7 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "prop.skadisOpening": "Kaaren leveys",
   "prop.skadisForkGap": "Haarukan väli",
   "skadis.hookStyleHint": "Mitä levy kantaa edessään: Vakio on pelkkä levy omaa pidikettä varten, muut tuovat varren, haarukan, hyllyn tai tappeja. Niiden pituus kuuluu syvyyteen, levy säilyttää paksuutensa.",
+  "skadis.pinsHint": "Rivi tappeja, joissa on nuppi avaimille. Tapit ulottuvat ilmaan, kun levy tulostetaan sellaisena kuin se roikkuu, joten tulosta tämä tyyli tuilla tappien alla. Niiden pituus kuuluu syvyyteen, levy säilyttää paksuutensa.",
   "skadis.openingHint": "Kaaren sisäleveys kuulokkeille tai kaapelikerälle; enintään sen verran kuin varren pituus ja korkeus sallivat.",
   "skadis.tipHint": "Kuinka korkealle pää nousee varren yläpuolelle, jottei mikään liu'u pois; enintään levyn korkeuteen.",
   "shape.skadisBin": "Nordic Box",

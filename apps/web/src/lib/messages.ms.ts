@@ -4169,6 +4169,7 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "prop.skadisOpening": "Lebar lengkung",
   "prop.skadisForkGap": "Jarak garpu",
   "skadis.hookStyleHint": "Apa yang dibawa plat di hadapan: Standard ialah plat sahaja untuk pemegang anda sendiri; yang lain menambah lengan, garpu, rak atau pin. Panjangnya sebahagian daripada kedalaman, plat mengekalkan ketebalannya.",
+  "skadis.pinsHint": "Satu baris pin dengan tombol untuk kunci. Pin menjulur ke udara apabila plat dicetak seperti ia digantung, jadi cetak gaya ini dengan sokongan di bawah pin. Panjangnya sebahagian daripada kedalaman, plat mengekalkan ketebalannya.",
   "skadis.openingHint": "Lebar dalam lengkung, untuk fon kepala atau gulungan kabel; paling banyak yang dibenarkan oleh panjang lengan dan ketinggian.",
   "skadis.tipHint": "Setinggi mana hujung naik di atas lengan supaya tiada yang tergelincir; paling tinggi setakat ketinggian plat.",
   "shape.skadisBin": "Nordic Box",

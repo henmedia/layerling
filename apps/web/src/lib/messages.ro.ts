@@ -4169,6 +4169,7 @@ export const MESSAGES_RO: Partial<Record<MessageKey, string>> = {
   "prop.skadisOpening": "Lățimea curbei",
   "prop.skadisForkGap": "Distanța furcii",
   "skadis.hookStyleHint": "Ce poartă placa în față: Standard este doar placa, pentru un suport al tău; celelalte adaugă un braț, o furcă, un raft sau știfturi. Lungimea lor face parte din adâncime, placa își păstrează grosimea.",
+  "skadis.pinsHint": "Un rând de cuie cu capete pentru chei. Cuiele ies în aer când placa se imprimă așa cum atârnă, așa că imprimă acest stil cu suporturi sub cuie. Lungimea lor face parte din adâncime, placa își păstrează grosimea.",
   "skadis.openingHint": "Lățimea interioară a curbei, pentru căști sau un colac de cablu; cel mult cât permit lungimea brațului și înălțimea.",
   "skadis.tipHint": "Cât de sus se ridică capătul deasupra brațului ca nimic să nu alunece; cel mult până la înălțimea plăcii.",
   "shape.skadisBin": "Nordic Box",

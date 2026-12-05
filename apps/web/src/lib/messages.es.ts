@@ -4265,6 +4265,7 @@ export const MESSAGES_ES: Partial<Record<MessageKey, string>> = {
   "prop.skadisOpening": "Anchura de la curva",
   "prop.skadisForkGap": "Separación de la horquilla",
   "skadis.hookStyleHint": "Lo que la placa sostiene delante: Estándar es la placa sola para un soporte propio; los demás añaden un brazo, una horquilla, una repisa o pernos. Su longitud forma parte de la profundidad y la placa conserva su grosor.",
+  "skadis.pinsHint": "Una fila de clavijas con remates para llaves. Las clavijas sobresalen en el aire cuando la placa se imprime como cuelga, así que imprime este estilo con soportes bajo las clavijas. Su longitud forma parte de la profundidad, la placa conserva su grosor.",
   "skadis.openingHint": "Anchura interior de la curva, para auriculares o un rollo de cable; como mucho lo que permiten la longitud del brazo y la altura.",
   "skadis.tipHint": "Cuánto sube el extremo sobre el brazo para que nada se deslice; como mucho hasta la altura de la placa.",
   "shape.skadisBin": "Nordic Box",

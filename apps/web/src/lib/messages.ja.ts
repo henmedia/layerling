@@ -4177,6 +4177,7 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "prop.skadisOpening": "カーブの幅",
   "prop.skadisForkGap": "フォークの間隔",
   "skadis.hookStyleHint": "プレートの前に付けるもの：標準は自分のホルダー用のプレートだけで、ほかはアーム、フォーク、棚、ピンを加えます。その長さは奥行きに含まれ、プレートの厚さは変わりません。",
+  "skadis.pinsHint": "鍵用のノブ付きピンの列です。プレートを掛けた向きのまま印刷すると、ピンが横に空中へ張り出すので、このスタイルはピンの下にサポートを付けて印刷してください。長さは奥行きの一部で、プレートの厚さは変わりません。",
   "skadis.openingHint": "カーブの内側の幅（ヘッドホンや巻いたケーブル用）。アームの長さと高さが許す範囲までです。",
   "skadis.tipHint": "物が滑り落ちないよう、先端がアームの上にどれだけ立ち上がるか。プレートの高さまでです。",
   "shape.skadisBin": "Nordic Box",

@@ -4137,6 +4137,7 @@ export const MESSAGES_ZH_CN: Partial<Record<MessageKey, string>> = {
   "prop.skadisOpening": "弯曲宽度",
   "prop.skadisForkGap": "叉口间距",
   "skadis.hookStyleHint": "板前面承载的部分：标准只有板本身，可配自己的支架；其他样式会加上臂、叉架、托架或挂钉。它们的长度计入深度，板厚保持不变。",
+  "skadis.pinsHint": "一排带头的钥匙挂钉。按挂着的方向打印时，挂钉会横向悬空伸出，所以这种样式要在挂钉下加支撑再打印。它们的长度算在深度里，板的厚度不变。",
   "skadis.openingHint": "弯曲处的内侧宽度，用于耳机或成卷的线缆；最大不超过臂长和高度允许的范围。",
   "skadis.tipHint": "末端高出臂多少，防止物品滑落；最高到板的高度。",
   "shape.skadisBin": "Nordic Box",

@@ -4586,6 +4586,7 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "prop.skadisOpening": "Buens bredde",
   "prop.skadisForkGap": "Gaffelafstand",
   "skadis.hookStyleHint": "Hvad pladen bærer foran: Standard er den rene plade til din egen holder, de andre tilføjer en arm, en gaffel, en hylde eller pinde. Deres længde er en del af dybden, pladen beholder sin tykkelse.",
+  "skadis.pinsHint": "En række stifter med knopper til nøgler. Stifterne rager ud i luften, når pladen printes, som den hænger, så print denne stil med støtte under stifterne. Deres længde er en del af dybden, pladen beholder sin tykkelse.",
   "skadis.openingHint": "Buens indvendige bredde, til hovedtelefoner eller et kabelbundt; højst hvad armlængden og højden tillader.",
   "skadis.tipHint": "Hvor højt enden rejser sig over armen, så intet glider af; højst til pladens højde.",
   "shape.skadisBin": "Nordic Box",

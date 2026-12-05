@@ -3825,7 +3825,7 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
         id: "skadisHookStyle",
         label: t("prop.skadisHookStyle"),
         value: style,
-        hint: t("skadis.hookStyleHint"),
+        hint: t(style === "pins" ? "skadis.pinsHint" : "skadis.hookStyleHint"),
         options: SKADIS_HOOK_STYLES.map((value) => ({ value, label: t(styleLabels[value]) })),
         onChange: (value) => {
           const next = normalizeSkadisHookStyle(value);

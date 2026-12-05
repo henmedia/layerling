@@ -4172,6 +4172,7 @@ export const MESSAGES_FR: Partial<Record<MessageKey, string>> = {
   "prop.skadisOpening": "Largeur de la courbe",
   "prop.skadisForkGap": "Écart de la fourche",
   "skadis.hookStyleHint": "Ce que la plaque porte à l'avant : Standard est la plaque seule pour un support de votre choix ; les autres ajoutent un bras, une fourche, une tablette ou des tiges. Leur longueur fait partie de la profondeur, la plaque garde son épaisseur.",
+  "skadis.pinsHint": "Une rangée de chevilles avec boutons pour des clés. Les chevilles dépassent dans le vide quand la plaque s'imprime comme elle est accrochée : imprimez ce style avec des supports sous les chevilles. Leur longueur fait partie de la profondeur, la plaque garde son épaisseur.",
   "skadis.openingHint": "Largeur intérieure de la courbe, pour un casque ou un câble enroulé ; au plus ce que permettent la longueur du bras et la hauteur.",
   "skadis.tipHint": "De combien l'extrémité monte au-dessus du bras pour que rien ne glisse ; au plus jusqu'à la hauteur de la plaque.",
   "shape.skadisBin": "Nordic Box",

@@ -4169,6 +4169,7 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "prop.skadisOpening": "곡선 너비",
   "prop.skadisForkGap": "포크 간격",
   "skadis.hookStyleHint": "판 앞쪽에 다는 것: 기본은 직접 만든 홀더를 위한 판만 있고, 나머지는 팔, 포크, 선반 또는 핀을 더합니다. 그 길이는 깊이에 포함되며 판 두께는 그대로입니다.",
+  "skadis.pinsHint": "열쇠용 머리가 달린 핀 한 줄입니다. 판을 걸린 방향 그대로 출력하면 핀이 옆으로 허공에 뻗으므로, 이 스타일은 핀 아래에 서포트를 넣어 출력하세요. 길이는 깊이의 일부이고 판의 두께는 그대로입니다.",
   "skadis.openingHint": "곡선 안쪽 너비로, 헤드폰이나 감은 케이블용입니다. 팔 길이와 높이가 허용하는 만큼까지입니다.",
   "skadis.tipHint": "물건이 미끄러지지 않도록 끝이 팔 위로 올라오는 높이입니다. 판 높이까지입니다.",
   "shape.skadisBin": "Nordic Box",

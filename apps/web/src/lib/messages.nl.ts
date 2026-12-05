@@ -4186,6 +4186,7 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "prop.skadisOpening": "Breedte van de bocht",
   "prop.skadisForkGap": "Vorkafstand",
   "skadis.hookStyleHint": "Wat de plaat aan de voorkant draagt: Standaard is alleen de plaat voor een eigen houder, de andere voegen een arm, een vork, een plankje of pennen toe. Hun lengte hoort bij de diepte, de plaat houdt haar dikte.",
+  "skadis.pinsHint": "Een rij pinnen met knoppen voor sleutels. De pinnen steken in de lucht uit als de plaat wordt geprint zoals hij hangt, dus print deze stijl met support onder de pinnen. Hun lengte hoort bij de diepte, de plaat houdt zijn dikte.",
   "skadis.openingHint": "Binnenbreedte van de bocht, voor een koptelefoon of een kabelrol; hoogstens wat armlengte en hoogte toelaten.",
   "skadis.tipHint": "Hoe hoog het uiteinde boven de arm uitsteekt zodat niets eraf glijdt; hoogstens tot de hoogte van de plaat.",
   "shape.skadisBin": "Nordic Box",

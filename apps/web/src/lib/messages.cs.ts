@@ -4248,6 +4248,7 @@ export const MESSAGES_CS: Record<MessageKey, string> = {
   "prop.skadisOpening": "Šířka oblouku",
   "prop.skadisForkGap": "Mezera vidlice",
   "skadis.hookStyleHint": "Co destička nese vpředu: Standardní je samotná destička pro vlastní držák, ostatní přidají rameno, vidlici, poličku nebo kolíky. Jejich délka je součástí hloubky, destička si ponechá tloušťku.",
+  "skadis.pinsHint": "Řada kolíků s hlavičkami pro klíče. Kolíky vyčnívají do vzduchu, když se deska tiskne tak, jak visí, proto tento styl tiskni s podpěrami pod kolíky. Jejich délka je součástí hloubky, deska si drží tloušťku.",
   "skadis.openingHint": "Vnitřní šířka oblouku, pro sluchátka nebo smotaný kabel; nejvýš tolik, kolik dovolí délka ramene a výška.",
   "skadis.tipHint": "Jak vysoko konec stoupá nad rameno, aby nic nesklouzlo; nejvýš do výšky destičky.",
   "shape.skadisBin": "Nordic Box",

@@ -2844,6 +2844,7 @@ export const MESSAGES_SL: Partial<Record<MessageKey, string>> = {
   "prop.skadisOpening": "Širina loka",
   "prop.skadisForkGap": "Razmik vilic",
   "skadis.hookStyleHint": "Kaj ploščica nosi spredaj: Standardna je sama ploščica za lasten nosilec, druge dodajo roko, vilice, poličko ali zatiče. Njihova dolžina je del globine, ploščica obdrži debelino.",
+  "skadis.pinsHint": "Vrsta klinov z glavami za ključe. Klini štrlijo v zrak, če ploščo natisneš tako, kot visi, zato ta slog natisni s podporami pod kliniti. Njihova dolžina je del globine, plošča ohrani debelino.",
   "skadis.openingHint": "Notranja širina loka, za slušalke ali zvit kabel; največ toliko, kot dopuščata dolžina roke in višina.",
   "skadis.tipHint": "Kako visoko se konec dvigne nad roko, da nič ne zdrsne; največ do višine ploščice.",
   "shape.skadisBin": "Nordic Box",

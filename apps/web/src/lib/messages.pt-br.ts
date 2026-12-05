@@ -4175,6 +4175,7 @@ export const MESSAGES_PT_BR: Partial<Record<MessageKey, string>> = {
   "prop.skadisOpening": "Largura da curva",
   "prop.skadisForkGap": "Vão do garfo",
   "skadis.hookStyleHint": "O que a placa segura na frente: Padrão é só a placa para um suporte seu; os outros acrescentam um braço, um garfo, uma prateleira ou pinos. O comprimento deles faz parte da profundidade e a placa mantém a espessura.",
+  "skadis.pinsHint": "Uma fileira de pinos com cabeças para chaves. Os pinos ficam no ar quando a placa é impressa como pendura, então imprima este estilo com suportes sob os pinos. O comprimento faz parte da profundidade, a placa mantém a espessura.",
   "skadis.openingHint": "Largura interna da curva, para fones de ouvido ou um rolo de cabo; no máximo o que o comprimento do braço e a altura permitem.",
   "skadis.tipHint": "Quanto a ponta sobe acima do braço para nada escorregar; no máximo até a altura da placa.",
   "shape.skadisBin": "Nordic Box",
