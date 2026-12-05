@@ -18720,6 +18720,17 @@ html[data-theme="dark"] .export-holes-only-warning svg {
   left: 16px;
 }
 
+/* Steps right of the touch button for several parts and of the view cube when that stands in the lower left (Antigravity). */
+.layerling-editor:has(.touch-multi-select) .unsaved-design-banner.folded:not(.floating) {
+  left: 84px;
+}
+
+@media (min-width: 641px) {
+  html[data-view-cube-position="bottom-left"] .unsaved-design-banner.folded:not(.floating) {
+    left: 100px;
+  }
+}
+
 .unsaved-design-banner.folded {
   width: max-content;
   padding: 4px 6px 4px 12px;
