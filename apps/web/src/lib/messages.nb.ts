@@ -1198,6 +1198,7 @@ export const MESSAGES_NB: Partial<Record<MessageKey, string>> = {
   "lid.error.handlePivot": "Et svinglokk ligger nede i åpningen: det kan verken ha trekkfane eller fingergrep.",
   "lid.error.handleSideShort": "Siden for håndtaket (forsiden, eller siden motsatt av hengslet) er for kort: en trekkfane trenger 16 mm, et fingergrep trenger 14 mm.",
   "lid.error.handleNotchNoRoom": "Det er ikke plass til fingergrep i frontveggen: det krever en vegg på minst 1,2 mm tykkelse og 5,8 mm høyde under lokkets kant.",
+  "lid.error.handleNotchesTouch": "Fingergrepene får ikke plass ved siden av hverandre på dette legemet: selv 10 mm brede ville nabogrep gå i hverandre. Velg færre grep eller et større legeme.",
   "lid.error.cutsKernel": "Fordypningene eller fingergrepet kunne ikke skjæres inn i legemet.",
   "lid.error.screwExtras": "Et skrulokk holder seg fast med gjengene sine: magneter, hengsel, klikknaster og håndtak passer ikke til det.",
   "lid.error.screwNotRound": "Et skrulokk krever et rundt legeme: sett ovenfra må utsiden være en sirkel (en sylinder, et rør, en rund krukke) fra kanten og så langt ned som gjengene går.",

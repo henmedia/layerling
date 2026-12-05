@@ -1204,6 +1204,7 @@ export const MESSAGES_PT_BR: Partial<Record<MessageKey, string>> = {
   "lid.error.handlePivot": "Uma tampa com pinos pivô fica dentro da abertura: não aceita aba de puxar nem entalhe para dedo.",
   "lid.error.handleSideShort": "O lado do puxador (a frente, ou o oposto à dobradiça) é curto demais: uma aba de puxar precisa de 16 mm, e um entalhe para dedo de 14 mm.",
   "lid.error.handleNotchNoRoom": "Não há espaço para um entalhe para dedo na parede da frente: ela precisa de pelo menos 1,2 mm de espessura e 5,8 mm de altura abaixo da borda da tampa.",
+  "lid.error.handleNotchesTouch": "Os entalhes para dedo não cabem lado a lado neste corpo: mesmo com 10 mm de largura, os vizinhos se juntariam. Escolha menos entalhes ou um corpo maior.",
   "lid.error.cutsKernel": "Não foi possível cortar as cavidades de clique ou o entalhe para dedo no corpo.",
   "lid.error.screwExtras": "Uma tampa de rosca segura pela própria rosca: ímãs, dobradiça, ressaltos de clique e puxador não combinam com ela.",
   "lid.error.screwNotRound": "Uma tampa de rosca precisa de um corpo redondo: visto de cima, o lado de fora deve ser um círculo (um cilindro, um tubo, um pote redondo) da borda para baixo até onde vai a rosca.",

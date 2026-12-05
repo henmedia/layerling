@@ -1279,6 +1279,7 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "lid.error.handlePivot": "Un coperchio girevole sta nell'apertura: non prende né una linguetta né un incavo per il dito.",
   "lid.error.handleSideShort": "Il lato per la presa (davanti, o quello opposto alla cerniera) è troppo corto: una linguetta richiede 16 mm, un incavo per il dito 14 mm.",
   "lid.error.handleNotchNoRoom": "Non c'è posto per un incavo per il dito nella parete anteriore: richiede una parete spessa almeno 1,2 mm e 5,8 mm di altezza sotto il bordo del coperchio.",
+  "lid.error.handleNotchesTouch": "Gli incavi per il dito non stanno uno accanto all'altro su questo corpo: anche larghi 10 mm, quelli vicini si unirebbero. Scegli meno incavi o un corpo più grande.",
   "lid.error.cutsKernel": "Non è stato possibile ricavare nel corpo gli incavi a scatto o l'incavo per il dito.",
   "lid.error.screwExtras": "Un coperchio a vite si regge sulla sua filettatura: magneti, cerniera, dentini a scatto e presa non si possono combinare con esso.",
   "lid.error.screwNotRound": "Un coperchio a vite richiede un corpo rotondo: visto dall'alto, il suo esterno deve essere un cerchio (un cilindro, un tubo, un vaso rotondo), dal bordo verso il basso fin dove arriva la filettatura.",

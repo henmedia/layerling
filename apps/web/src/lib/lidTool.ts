@@ -516,6 +516,12 @@ const NOTCH_RADIUS = 5;
 const NOTCH_WIDTH = 16;
 /** How much of the wall a finger notch always leaves, in mm. */
 const NOTCH_SKIN = 0.8;
+/**
+ * How much wall two finger notches next to each other leave between them at least, in mm (Discussion #2378): on a small
+ * body, four notches of NOTCH_WIDTH would run into one cut, or a groove all the way round, so they are made narrower
+ * until this much is left, down to twice NOTCH_RADIUS; closer than that they are refused.
+ */
+const NOTCH_APART = 1;
 /** A finger notch shallower than this on average is no notch, in mm. */
 const MIN_NOTCH_DEPTH = 0.4;
 /**
@@ -1699,16 +1705,18 @@ function pullTabArea(runtime: ManifoldToplevel, plate: CrossSection, created: { 
  * A finger notch in the body's outer wall at its front (least y): seen from the front, a half round of NOTCH_RADIUS drawn
  * out to NOTCH_WIDTH (less where the front is narrow), hanging from `edge`, the lid's lowest edge on the outside; cut in
  * along y as deep as the wall allows less NOTCH_SKIN, and NOTCH_RADIUS at most. `over` takes a millimetre above the edge
- * too, where the edge is the body's top, so the cut leaves no sheet of no thickness there. Its footprint from above comes
- * with it, and how deep it is on average. An error when the front is too narrow or the wall too thin for one.
+ * too, where the edge is the body's top, so the cut leaves no sheet of no thickness there. `widest` caps its width below
+ * NOTCH_WIDTH, so that several notches on a small body keep apart (Discussion #2378). Its footprint from above comes
+ * with it, the part of that in the wall, its width and how deep it is on average. An error when the front is too narrow
+ * or the wall too thin for one.
  */
-function fingerNotch(runtime: ManifoldToplevel, outline: CrossSection, opening: CrossSection | null, edge: number, over: boolean, created: { delete?: () => void }[]):
-  | { solid: ManifoldSolid; area: CrossSection; depth: number }
+function fingerNotch(runtime: ManifoldToplevel, outline: CrossSection, opening: CrossSection | null, edge: number, over: boolean, widest: number, created: { delete?: () => void }[]):
+  | { solid: ManifoldSolid; area: CrossSection; inWall: CrossSection; width: number; depth: number }
   | { error: LidError } {
   const polygons = outline.toPolygons() as Point[][];
   if (!polygons.length) return { error: { code: "handleSideShort" } };
   const { front, middle, width } = frontOf(polygons);
-  const notchWidth = Math.min(NOTCH_WIDTH, width - 4);
+  const notchWidth = Math.min(NOTCH_WIDTH, widest, width - 4);
   if (notchWidth < 2 * NOTCH_RADIUS) return { error: { code: "handleSideShort" } };
   const left = middle - notchWidth / 2;
   // From above: from a millimetre in front of the wall in to NOTCH_RADIUS behind its front, less what lies within
@@ -1718,7 +1726,8 @@ function fingerNotch(runtime: ManifoldToplevel, outline: CrossSection, opening: 
   const pieces = clear.decompose().map((piece) => keep(created, piece)).filter((piece) => piece.bounds().min[1] < front - 0.5);
   if (!pieces.length) return { error: { code: "handleNotchNoRoom" } };
   const area = pieces.length === 1 ? pieces[0] : keep(created, runtime.CrossSection.union(pieces));
-  const depth = keep(created, area.intersect(outline)).area() / notchWidth;
+  const inWall = keep(created, area.intersect(outline));
+  const depth = inWall.area() / notchWidth;
   if (depth < MIN_NOTCH_DEPTH) return { error: { code: "handleNotchNoRoom" } };
   // From the front (x across, then the height): the half round drawn out, below the edge.
   const round = (x: number) => keep(created, keep(created, runtime.CrossSection.circle(NOTCH_RADIUS, 48)).translate([x, edge]));
@@ -1731,7 +1740,17 @@ function fingerNotch(runtime: ManifoldToplevel, outline: CrossSection, opening: 
   const along = NOTCH_RADIUS + 2;
   const cutter = keep(created, keep(created, keep(created, profile.extrude(along)).rotate([90, 0, 0])).translate([0, front + NOTCH_RADIUS + 0.5, 0]));
   const footprint = keep(created, keep(created, area.extrude(NOTCH_RADIUS + 4)).translate([0, 0, edge - NOTCH_RADIUS - 1]));
-  return { solid: keep(created, cutter.intersect(footprint)), area, depth };
+  return { solid: keep(created, cutter.intersect(footprint)), area, inWall, width: notchWidth, depth };
+}
+
+/**
+ * Whether any two of the finger notches' parts in the wall, seen from above, come closer than NOTCH_APART (Discussion
+ * #2378): each grown by half of it all round, any two that overlap.
+ */
+function notchesTouch(walls: readonly CrossSection[], created: { delete?: () => void }[]) {
+  if (walls.length < 2) return false;
+  const grown = walls.map((wall) => keep(created, wall.offset(NOTCH_APART / 2, "Round", 2, 48)));
+  return grown.some((wall, index) => grown.slice(index + 1).some((other) => keep(created, wall.intersect(other)).area() > 1e-6));
 }
 
 /**
@@ -1788,7 +1807,7 @@ export type LidError =
   | { code: "notClosed" | "notOpen" | "sideOpen" | "rimNotLevel" | "tooSmall" | "tooShallow" | "empty" | "magnetsNoRoom" | "hingeLidType" | "hingeNoBack" | "hingeTooLow" | "hingeStyleStraight" | "hingeStyleMagnets" | "pivotNoSides" }
   | { code: "endPlugsFlush" | "endPlugsShort" | "hingeSnapOutside" }
   | { code: "stackTopType" | "stackTopExtras" }
-  | { code: "clickBumpsNoLip" | "clickBumpsNoRoom" | "handlePivot" | "handleSideShort" | "handleNotchNoRoom" }
+  | { code: "clickBumpsNoLip" | "clickBumpsNoRoom" | "handlePivot" | "handleSideShort" | "handleNotchNoRoom" | "handleNotchesTouch" }
   | { code: "screwExtras" | "screwNotRound" | "screwThinWall" }
   | { code: "screwTooLow" | "screwRimRound"; height: number }
   | { code: "screwGapDeep" | "screwStandardGapDeep"; gap: number }
@@ -5054,14 +5073,29 @@ function lidForStandingSolid(runtime: ManifoldToplevel, body: ManifoldSolid, giv
       if (edge - NOTCH_RADIUS < box.min[2] + NOTCH_SKIN) return { error: { code: "handleNotchNoRoom" } };
       // Without a hinge, a tight lid may take two notches, front and back, or four, one on every side (Discussion
       // #2378): each worked out as the first is, with its side turned to the front. A hinged lid opens only opposite it.
+      // On a small body, neighbouring notches of the full width would touch and run into one cut, so they get a
+      // millimetre narrower at a time until NOTCH_APART of wall is left between them; at twice NOTCH_RADIUS wide and
+      // still too close, they are refused.
       const turns = notchTurns(options).map((extra) => handleTurn + extra);
-      const solids: ManifoldSolid[] = [];
-      const areas: CrossSection[] = [];
-      for (const notchTurn of turns) {
-        const cut = fingerNotch(runtime, keep(created, outline.rotate(notchTurn)), hasOpening ? keep(created, opening.rotate(notchTurn)) : null, edge, edge >= top, created);
-        if ("error" in cut) return { error: cut.error };
-        solids.push(notchTurn ? keep(created, cut.solid.rotate([0, 0, -notchTurn])) : cut.solid);
-        areas.push(notchTurn ? keep(created, cut.area.rotate(-notchTurn)) : cut.area);
+      let widest = NOTCH_WIDTH;
+      let solids: ManifoldSolid[] = [];
+      let areas: CrossSection[] = [];
+      for (;;) {
+        solids = [];
+        areas = [];
+        const walls: CrossSection[] = [];
+        let width = 0;
+        for (const notchTurn of turns) {
+          const cut = fingerNotch(runtime, keep(created, outline.rotate(notchTurn)), hasOpening ? keep(created, opening.rotate(notchTurn)) : null, edge, edge >= top, widest, created);
+          if ("error" in cut) return { error: cut.error };
+          solids.push(notchTurn ? keep(created, cut.solid.rotate([0, 0, -notchTurn])) : cut.solid);
+          areas.push(notchTurn ? keep(created, cut.area.rotate(-notchTurn)) : cut.area);
+          walls.push(notchTurn ? keep(created, cut.inWall.rotate(-notchTurn)) : cut.inWall);
+          width = Math.max(width, cut.width);
+        }
+        if (!notchesTouch(walls, created)) break;
+        if (width <= 2 * NOTCH_RADIUS) return { error: { code: "handleNotchesTouch" } };
+        widest = Math.max(2 * NOTCH_RADIUS, width - 1);
       }
       const area = areas.length === 1 ? areas[0] : keep(created, runtime.CrossSection.union(areas));
       notch = { solid: unionOf(solids), area, low: edge - NOTCH_RADIUS, high: edge };
@@ -5493,6 +5527,8 @@ export function lidErrorMessage(error: LidError) {
       return t("lid.error.latchBodyLow", { height: error.height.toLocaleString(numberLocale()) });
     case "handleNotchNoRoom":
       return t("lid.error.handleNotchNoRoom");
+    case "handleNotchesTouch":
+      return t("lid.error.handleNotchesTouch");
     case "screwExtras":
       return t("lid.error.screwExtras");
     case "screwNotRound":

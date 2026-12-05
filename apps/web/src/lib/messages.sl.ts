@@ -1041,6 +1041,7 @@ export const MESSAGES_SL: Partial<Record<MessageKey, string>> = {
   "lid.error.handlePivot": "Vrtljiv pokrov leži v odprtini: ne dobi ne jezička ne vdolbine za prst.",
   "lid.error.handleSideShort": "Stran za ročaj (spredaj ali nasproti tečaja) je prekratka: jeziček potrebuje 16 mm, vdolbina za prst 14 mm.",
   "lid.error.handleNotchNoRoom": "V sprednji steni ni prostora za vdolbino za prst: potrebuje steno, debelo vsaj 1,2 mm, in 5,8 mm višine pod robom pokrova.",
+  "lid.error.handleNotchesTouch": "Vdolbine za prst na tem telesu ne gredo druga ob drugo: tudi pri širini 10 mm bi se sosednji zlili. Izberi manj vdolbin ali večje telo.",
   "lid.error.cutsKernel": "Jamic za zaskok ali vdolbine za prst ni bilo mogoče izrezati v telo.",
   "lid.error.screwExtras": "Navojni pokrov drži z navojem: magneti, tečaj, zaskočne izbokline in ročaj ne gredo zraven.",
   "lid.error.screwNotRound": "Navojni pokrov potrebuje okroglo telo: od zgoraj gledano mora biti zunaj krog (valj, cev, okrogla posoda), od roba navzdol, kolikor seže navoj.",

@@ -1198,6 +1198,7 @@ export const MESSAGES_RO: Partial<Record<MessageKey, string>> = {
   "lid.error.handlePivot": "Un capac pivotant stă în deschidere: nu primește nici limbă de tragere, nici scobitură pentru deget.",
   "lid.error.handleSideShort": "Latura pentru mâner (cea din față sau cea opusă balamalei) este prea scurtă: o limbă de tragere cere 16 mm, o scobitură pentru deget 14 mm.",
   "lid.error.handleNotchNoRoom": "Nu este loc pentru o scobitură pentru deget în peretele din față: cere un perete gros de cel puțin 1,2 mm și 5,8 mm înălțime sub marginea capacului.",
+  "lid.error.handleNotchesTouch": "Scobiturile pentru deget nu încap una lângă alta pe acest corp: chiar și late de 10 mm, cele vecine s-ar uni. Alege mai puține scobituri sau un corp mai mare.",
   "lid.error.cutsKernel": "Adânciturile sau scobitura pentru deget nu au putut fi tăiate în corp.",
   "lid.error.screwExtras": "Un capac filetat ține prin filetul său: magneții, balamaua, proeminențele de clic și mânerul nu se potrivesc cu el.",
   "lid.error.screwNotRound": "Un capac filetat cere un corp rotund: văzut de sus, exteriorul lui trebuie să fie un cerc (un cilindru, un tub, un vas rotund) de la margine în jos până unde ajunge filetul.",

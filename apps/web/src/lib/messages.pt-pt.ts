@@ -1198,6 +1198,7 @@ export const MESSAGES_PT_PT: Partial<Record<MessageKey, string>> = {
   "lid.error.handlePivot": "Uma tampa com pinos de rotação fica dentro da abertura e não permite usar uma patilha para puxar nem uma reentrância para o dedo.",
   "lid.error.handleSideShort": "O lado da pega, frontal ou oposto à dobradiça, é demasiado curto: uma patilha precisa de 16 mm e uma reentrância para o dedo de 14 mm.",
   "lid.error.handleNotchNoRoom": "Não há espaço para uma reentrância para o dedo na parede frontal: são necessários pelo menos 1,2 mm de espessura de parede e 5,8 mm de altura abaixo da aresta da tampa.",
+  "lid.error.handleNotchesTouch": "As reentrâncias para o dedo não cabem lado a lado neste corpo: mesmo com 10 mm de largura, as vizinhas juntar-se-iam. Escolhe menos reentrâncias ou um corpo maior.",
   "lid.error.cutsKernel": "Não foi possível criar as reentrâncias de encaixe ou a reentrância para o dedo no sólido.",
   "lid.error.screwExtras": "Uma tampa de rosca fixa-se pela rosca: não é compatível com ímanes, dobradiça, ressaltos de encaixe ou pega.",
   "lid.error.screwNotRound": "Uma tampa de rosca precisa de um sólido redondo: visto de cima, o exterior tem de ser circular, como num cilindro, tubo ou recipiente redondo, desde o bordo até à profundidade da rosca.",

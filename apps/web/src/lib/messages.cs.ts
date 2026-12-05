@@ -1405,6 +1405,7 @@ export const MESSAGES_CS: Record<MessageKey, string> = {
   "lid.error.handlePivot": "Otočné víko leží v otvoru: nedostane jazýček ani prohlubeň pro prst.",
   "lid.error.handleSideShort": "Strana pro úchyt (přední, nebo naproti pantu) je příliš krátká: jazýček potřebuje 16 mm, prohlubeň pro prst 14 mm.",
   "lid.error.handleNotchNoRoom": "V přední stěně není místo pro prohlubeň pro prst: potřebuje stěnu silnou alespoň 1,2 mm a 5,8 mm výšky pod hranou víka.",
+  "lid.error.handleNotchesTouch": "Prohlubně pro prst se na toto těleso nevejdou vedle sebe: i při šířce 10 mm by se sousední slily. Zvol méně prohlubní nebo větší těleso.",
   "lid.error.cutsKernel": "Důlky pro zacvaknutí ani prohlubeň pro prst se nepodařilo vyříznout do těla.",
   "lid.error.screwExtras": "Šroubovací víko drží závitem: magnety, pant, zacvakávací výstupky ani úchyt k němu nepatří.",
   "lid.error.screwNotRound": "Šroubovací víko potřebuje kulaté těleso: shora musí být jeho vnějšek kruh (válec, trubka, kulatá nádoba), od okraje dolů tak daleko, kam sahá závit.",

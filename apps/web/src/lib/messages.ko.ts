@@ -1198,6 +1198,7 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "lid.error.handlePivot": "회전 핀 뚜껑은 입구 안쪽에 들어가므로 당김 탭이나 손가락 홈을 달 수 없습니다.",
   "lid.error.handleSideShort": "손잡이를 달 면(앞면 또는 경첩 반대편 면)이 너무 짧습니다. 당김 탭은 16 mm, 손가락 홈은 14 mm가 필요합니다.",
   "lid.error.handleNotchNoRoom": "앞벽에 손가락 홈을 팔 공간이 부족합니다. 벽 두께 최소 1.2 mm와 뚜껑 가장자리 아래로 5.8 mm의 높이가 필요합니다.",
+  "lid.error.handleNotchesTouch": "이 몸체에는 손가락 홈을 나란히 넣을 수 없습니다. 폭 10 mm로도 이웃한 홈이 서로 이어집니다. 홈 수를 줄이거나 더 큰 몸체를 고르세요.",
   "lid.error.cutsKernel": "바디에 딸깍 홈이나 손가락 홈을 팔 수 없습니다.",
   "lid.error.screwExtras": "나사식 뚜껑은 나사산으로 고정되므로 자석, 경첩, 딸깍 돌기, 손잡이를 함께 사용할 수 없습니다.",
   "lid.error.screwNotRound": "나사식 뚜껑은 둥근 바디가 필요합니다. 위에서 보았을 때 테두리부터 나사산이 끝나는 깊이까지 바깥 윤곽이 원형(원기둥, 튜브, 둥근 통 등)이어야 합니다.",

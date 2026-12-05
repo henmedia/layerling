@@ -1166,6 +1166,7 @@ export const MESSAGES_ZH_CN: Partial<Record<MessageKey, string>> = {
   "lid.error.handlePivot": "转轴盖位于开口之内：不能加拉片，也不能加指槽。",
   "lid.error.handleSideShort": "放把手的那一侧（前面，或铰链对面）太短：拉片需要 16 mm，指槽需要 14 mm。",
   "lid.error.handleNotchNoRoom": "前壁上没有放指槽的空间：需要至少 1.2 mm 厚的壁，以及盖子边缘下方 5.8 mm 的高度。",
+  "lid.error.handleNotchesTouch": "这个物体上放不下并排的指槽：即使宽 10 mm，相邻的指槽也会连在一起。请选择更少的指槽，或使用更大的物体。",
   "lid.error.cutsKernel": "无法在主体上切出卡扣凹坑或指槽。",
   "lid.error.screwExtras": "旋盖靠螺纹固定：不能与磁铁、铰链、卡扣凸点或把手同时使用。",
   "lid.error.screwNotRound": "旋盖需要圆形实体：从上方看，其外轮廓必须是圆（圆柱、管子、圆罐），从边缘向下一直到螺纹所及之处。",

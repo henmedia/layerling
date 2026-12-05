@@ -1281,6 +1281,7 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "lid.error.handlePivot": "Ett vridlock ligger nere i öppningen: det kan varken ha dragflik eller fingerurtag.",
   "lid.error.handleSideShort": "Sidan för handtaget (framsidan eller sidan mitt emot gångjärnet) är för kort: en dragflik kräver 16 mm, ett fingerurtag 14 mm.",
   "lid.error.handleNotchNoRoom": "Det finns inte plats för ett fingerurtag i framväggen: det kräver en vägg på minst 1,2 mm tjocklek och 5,8 mm höjd under lockets kant.",
+  "lid.error.handleNotchesTouch": "Fingerurtagen får inte plats bredvid varandra på den här kroppen: även 10 mm breda skulle grannurtag gå ihop. Välj färre urtag eller en större kropp.",
   "lid.error.cutsKernel": "Groparna eller fingerurtaget kunde inte skäras ut i kroppen.",
   "lid.error.screwExtras": "Ett skruvlock hålls fast av sin gänga: magneter, gångjärn, klickknölar och handtag fungerar inte ihop med det.",
   "lid.error.screwNotRound": "Ett skruvlock kräver en rund kropp: sett uppifrån måste utsidan vara en cirkel (en cylinder, ett rör eller en rund kruka) från överkanten ner så långt som gängan når.",
