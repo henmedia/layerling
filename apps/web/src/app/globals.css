@@ -12432,6 +12432,11 @@ html[data-theme="dark"] .mesh-compare-actions .secondary {
   margin: 0 10px;
 }
 
+/* Copy and paste a texture (Discussion #2333): the two buttons under "Remove texture", one under the other. */
+.surface-texture-copy {
+  display: grid;
+}
+
 /* The vase's drawing boards (card Draw): the vase tool's boards, in the editor's colours. */
 .vase-drawing {
   --accent: var(--primary);
