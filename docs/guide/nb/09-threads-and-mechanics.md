@@ -198,6 +198,34 @@ Bunnplater som skrives ut i flere deler kan kobles sammen med {{ui:prop.gridfini
 
 {{ui:prop.gridfinityPuzzle}} kobler sammen delene av en delt plate med puslespillskjøten fra GridFlock, Jonas Konrads OpenSCAD-bunnplategenerator (MIT-lisens), uten kiler eller klips å skrive ut. Når den er slått på, endrer den ingenting på en hel plate; {{ui:inspector.gridfinitySplit}} gir deretter hver del en tapp ved hvert cellehjørne langs kuttsidene sine bak og til høyre, og en fordypning for den på kuttsidene foran og til venstre, i hele høyden på platen, slik at delene trykkes sammen ovenfra. Hjørnene på en del ved siden av kuttsidene forblir skarpe, slik at de sammensatte delene ikke får noen glipe der. En tapp stikker omtrent 1,2 mm utenfor delen sin, og armene på en fordypning, som griper rundt halsen på tappen, stikker omtrent 0,5 mm ut: størrelsen på hver del tar høyde for dem, og delingen gir plass til dem på utskriftsplaten, så en plate kan trenge én del mer enn uten puslespillet. {{ui:prop.gridfinityPuzzleFit}} går fra 0, løs, til 1, stram, slik pasningen i GridFlock fungerer, og er 0,7 inntil du endrer den (GridFlock selv starter på 1): deler skrevet ut i PLA og PETG holdt sammen ved 0,5 og litt fastere ved 0,7. Senk den hvis delene dine ikke lar seg trykke sammen, øk den hvis de sitter løst, og del på nytt. Tappene og armene på fordypningene er små, så de sammensatte platene er ment å legges i en skuff én gang og bli liggende der, ikke tas fra hverandre om og om igjen. Verktøyet {{ui:editor.tool.printCheck}} lister dem opp under {{ui:printCheck.thin.title}}, på omtrent 0,5 mm: det følger med formen til GridFlock. Platen beholder {{ui:prop.gridfinitySwallowtail}} slik den har det, med kilene lagt ut i tillegg, og klipsutsparingene på delene blir værende, men får ingen klips. En plate som er tilpasset et omriss har ikke puslespill.
 
+## Verktøyinnsats
+
+{{ui:shape.toolInsert}} i formbiblioteket, ved siden av {{ui:shape.gridfinity}}, lager en innsats med en lomme til hvert verktøy, formet etter verktøyenes egne omriss – til en verktøykasse, en skuff eller en Gridfinity-bunnplate. Omrissene kommer fra et foto eller fra en SVG-tegning; {{ui:toolInsert.browse}} tar imot begge deler.
+
+For et foto legger du verktøyene på et papirark på et mørkere bord, slik de skal ligge i innsatsen, og tar bildet rett ovenfra med hele arket i bildet. Arket gir målestokken: velg størrelsen under {{ui:toolInsert.paper}} – A3 til A6 og B5, de nordamerikanske formatene Letter, Legal, Tabloid, Half Letter og Executive, eller {{ui:toolInsert.paper.custom}} med de to sidene i mm. Det spiller ingen rolle om arket ligger på høykant eller på tvers. layerling finner arket, retter opp bildet og beskjærer det til arket, så selv et foto som er tatt litt på skrå, gir riktige mål. Noen ting gjør resultatet bedre:
+
+- Ta bildet fra så høyt oppe som du kan, og zoom inn ved behov. Bare det som ligger flatt på arket, har riktig målestokk: sett på nært hold ser et tykt verktøy større ut enn det er, og sidene på det synes.
+- Bruk jevnt lys uten harde skygger, og ikke blits på blanke verktøy.
+- Bordet må være tydelig mørkere enn papiret, og alle fire kantene på arket bør synes. Et verktøy kan stikke ut over en kant, men det som ligger ved siden av arket, blir ikke med i innsatsen.
+
+{{ui:toolInsert.view.sheet}} under {{ui:toolInsert.view}} viser bildet med en ramme rundt arket. Hvis et hjørne av rammen sitter feil, eller hvis det ikke ble funnet noe ark, drar du de fire hjørnene til hjørnene av arket. {{ui:toolInsert.view.pockets}} viser arket rettet opp, med lommene tegnet inn. {{ui:toolInsert.sensitivity}} bestemmer hvor mye av bildet som regnes som verktøy: øk den når et lyst eller blankt verktøy bare blir funnet delvis, og senk den når skygger blir tatt med. Små flekker utelates, og et hull i et verktøy, som øyet på en ringnøkkel, fylles, slik at verktøyet ligger i én lomme.
+
+For en SVG-fil er hvert lukket omriss et verktøy. {{ui:toolInsert.drawingWidth}} angir hvor bred hele tegningen er i mm; den starter på SVG-filens egen størrelse.
+
+De andre innstillingene er de samme for begge:
+
+- **{{ui:toolInsert.clearance}}:** avstanden mellom et verktøy og veggen i lommen, fra 0 til 5 mm. Med 0,5 mm går et verktøy lett inn og ut uten å skli rundt. Verktøy som ligger nærmere hverandre enn to ganger denne avstanden, deler én lomme.
+- **{{ui:toolInsert.pocketDepth}}:** hvor dype lommene er, fra 1 til 120 mm. Alle lommene er like dype; omtrent halve tykkelsen til det tykkeste verktøyet holder det godt og gjør det likevel lett å ta tak i.
+- **{{ui:toolInsert.floor}}:** det som blir igjen under lommene, fra 0,6 mm.
+- **{{ui:toolInsert.gripDiameter}}:** bredden på fingergrepene, fra 8 til 50 mm. Klikk i bildet {{ui:toolInsert.view.pockets}} for å sette en rund fordypning like dyp som lommene, slik at en finger kommer under verktøyet – helst på tvers av et skaft, halvt ved siden av det. Dra et fingergrep for å flytte det, og klikk på det igjen for å fjerne det; det kan være opptil 24.
+
+Under {{ui:toolInsert.base}} velger du hva innsatsen skal brukes til:
+
+- **{{ui:toolInsert.base.box}}:** en blokk med avrundede hjørner ({{ui:toolInsert.cornerRadius}}). Den er så stor som lommene trenger, pluss {{ui:toolInsert.rim}} – eller, med {{ui:toolInsert.fixedSize}}, nøyaktig så bred og dyp som du skriver inn, til en boks eller skuff du har målt, med lommene i midten. En melding sier fra når lommene trenger mer plass enn det.
+- **{{ui:toolInsert.base.gridfinity}}:** en massiv Gridfinity-boks uten stablekant som står i enhver bunnplate, så mange rutenettenheter på 42 mm i bredden og dybden som lommene trenger (høyst 6 × 6), og så mange høydeenheter på 7 mm som lommene og bunnen trenger.
+
+Linjen under innstillingene viser den ferdige størrelsen. Knappen {{ui:toolInsert.ok}} setter innsatsen midt på utskriftsplaten som en gruppe av innsatsen og hullene: åpne gruppen for å gjøre én enkelt lomme dypere, flytte et fingergrep eller endre innsatsen. Før du skriver ut en stor innsats, bør du sjekke ett mål i visningen mot det virkelige verktøyet.
+
 ## IKEA Skådis
 
 Formen {{ui:shape.skadis}} (i formbiblioteket under {{ui:library.section.systems}}) henger opp ting på en IKEA Skådis-oppbevaringstavle. Den står slik den henger på veggen: en plate med kroker på baksiden som går inn i sporene på tavlen, som er 5 × 15 mm på et 40 mm rutenett i en tavle på omtrent 5 mm tykkelse. Bredde og høyde tilhører platen. En rad med kroker med 40 mm mellomrom går langs toppen, så mange som bredden har plass til: 30 mm gir én krok, 80 mm gir to. Hver 40 mm lenger ned som platen rekker får en rad med tapper som hindrer den i å vippe. {{ui:prop.skadisPlate}} bestemmer hvor tykk platen er, og {{ui:prop.skadisClearance}} hvor mye spillerom det er per side i sporene, 0,2 mm inntil du endrer den: gjør den større hvis kroken er vanskelig å henge inn, mindre hvis den vakler.

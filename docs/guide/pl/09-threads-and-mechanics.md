@@ -198,6 +198,34 @@ Podstawki drukowane w kilku częściach można połączyć opcją {{ui:prop.grid
 
 {{ui:prop.gridfinityPuzzle}} łączy części podzielonej podstawki układanką przecięć z GridFlock, generatora podstawek w OpenSCAD autorstwa Jonasa Konrada (licencja MIT), bez łączników i klipsów do wydrukowania. Włączony nie zmienia niczego na całej podstawce; {{ui:inspector.gridfinitySplit}} daje wtedy każdej części występ przy każdym narożniku komórki wzdłuż jej ciętych boków z tyłu i po prawej oraz gniazdo na niego na jej ciętych bokach z przodu i po lewej, na całą wysokość podstawki, więc części wciska się w siebie od góry. Narożniki części przy jej ciętych bokach pozostają kwadratowe, więc połączone części nie mają tam szczelin. Występ wystaje około 1,2 mm poza swoją część, a palce gniazda, które obejmują szyjkę występu, około 0,5 mm: rozmiar każdej części je uwzględnia, a podział zostawia na nie miejsce na stole, więc podstawka może potrzebować o jedną część więcej niż bez układanki. {{ui:prop.gridfinityPuzzleFit}} biegnie od 0, luźno, do 1, ciasno, jak dopasowanie w GridFlock, i wynosi 0,7, dopóki go nie zmienisz (sam GridFlock zaczyna od 1): części wydrukowane z PLA i z PETG trzymały się razem przy 0,5, a nieco mocniej przy 0,7. Obniż je, jeśli części nie dają się wcisnąć, podnieś, jeśli siedzą luźno, i podziel ponownie. Występy i palce gniazd są małe, więc połączone podstawki są przeznaczone do jednorazowego włożenia do szuflady i pozostawienia tam, a nie do rozbierania raz po raz. {{ui:editor.tool.printCheck}} pokazuje je w {{ui:printCheck.thin.title}}, przy około 0,5 mm: wynika to z kształtu GridFlock. Podstawka zachowuje {{ui:prop.gridfinitySwallowtail}} tak, jak ma, z ułożonymi także jego łącznikami, a wycięcia na klipsy jej części zostają, ale nie dostają klipsów. Podstawka dopasowana do obrysu nie ma układanki.
 
+## Wkładka na narzędzia
+
+{{ui:shape.toolInsert}} w bibliotece kształtów, obok {{ui:shape.gridfinity}}, tworzy tackę z gniazdem na każde narzędzie, dopasowanym do jego konturu - do skrzynki narzędziowej, szuflady albo na podstawkę Gridfinity. Kontury pochodzą ze zdjęcia albo z rysunku SVG; {{ui:toolInsert.browse}} przyjmuje jedno i drugie.
+
+Do zdjęcia połóż narzędzia na kartce papieru na ciemniejszym stole, tak jak mają leżeć we wkładce, i zrób zdjęcie dokładnie z góry, z całą kartką w kadrze. Kartka wyznacza skalę: wybierz jej rozmiar w polu {{ui:toolInsert.paper}} - od A3 do A6 i B5, północnoamerykańskie Letter, Legal, Tabloid, Half Letter i Executive albo {{ui:toolInsert.paper.custom}} z dwoma bokami w mm. Nie ma znaczenia, czy leży pionowo, czy poziomo. layerling znajduje kartkę, prostuje obraz i przycina go do kartki, więc także zdjęcie zrobione trochę pod kątem daje właściwe wymiary. Kilka rzeczy poprawia wynik:
+
+- Rób zdjęcie z jak największej wysokości i w razie potrzeby przybliż obraz. W skali jest tylko to, co leży płasko na kartce: z bliska grube narzędzie wygląda na większe, niż jest, i widać jego boki.
+- Użyj równego światła bez ostrych cieni, a przy błyszczących narzędziach nie używaj lampy błyskowej.
+- Stół musi być wyraźnie ciemniejszy od papieru, a wszystkie cztery krawędzie kartki powinny być widoczne. Narzędzie może wystawać poza krawędź, ale to, co leży obok kartki, nie należy do wkładki.
+
+{{ui:toolInsert.view.sheet}} w polu {{ui:toolInsert.view}} pokazuje zdjęcie z ramką wokół kartki. Jeśli któryś róg ramki się nie zgadza albo nie znaleziono kartki, przeciągnij cztery rogi na rogi kartki. {{ui:toolInsert.view.pockets}} pokazuje wyprostowaną kartkę z narysowanymi gniazdami. {{ui:toolInsert.sensitivity}} ustala, ile ze zdjęcia liczy się jako narzędzie: zwiększ ją, gdy jasne lub błyszczące narzędzie jest uchwycone tylko częściowo, a zmniejsz, gdy łapią się też cienie. Drobne plamki są pomijane, a otwór w narzędziu, na przykład oczko klucza oczkowego, jest wypełniany, więc narzędzie leży w jednym gnieździe.
+
+W pliku SVG każdy zamknięty kontur to jedno narzędzie. {{ui:toolInsert.drawingWidth}} ustala, jak szeroki jest cały rysunek w mm; na początku jest tam własny rozmiar pliku SVG.
+
+Pozostałe ustawienia są takie same w obu przypadkach:
+
+- **{{ui:toolInsert.clearance}}:** odstęp między narzędziem a ścianką jego gniazda, od 0 do 5 mm. Przy 0,5 mm narzędzie łatwo wchodzi i wychodzi, a mimo to się nie przesuwa. Narzędzia leżące bliżej siebie niż dwukrotność tego odstępu mają wspólne gniazdo.
+- **{{ui:toolInsert.pocketDepth}}:** jak głębokie są gniazda, od 1 do 120 mm. Wszystkie gniazda są jednakowo głębokie; mniej więcej połowa grubości najgrubszego narzędzia dobrze je trzyma, a nadal łatwo je chwycić.
+- **{{ui:toolInsert.floor}}:** to, co zostaje pod gniazdami, od 0,6 mm.
+- **{{ui:toolInsert.gripDiameter}}:** szerokość wgłębień na palec, od 8 do 50 mm. Kliknij w obraz {{ui:toolInsert.view.pockets}}, aby dodać okrągłe wgłębienie tak głębokie jak gniazda, żeby palec wszedł pod narzędzie - najlepiej w poprzek trzonu, w połowie obok niego. Przeciągnij wgłębienie, aby je przesunąć, kliknij je ponownie, aby je usunąć; może ich być do 24.
+
+W polu {{ui:toolInsert.base}} wybierasz, do czego jest wkładka:
+
+- **{{ui:toolInsert.base.box}}:** blok z zaokrąglonymi narożnikami ({{ui:toolInsert.cornerRadius}}). Jest tak duży, jak wymagają gniazda, plus {{ui:toolInsert.rim}} - albo, z opcją {{ui:toolInsert.fixedSize}}, dokładnie tak szeroki i głęboki, jak wpiszesz, do zmierzonego pudełka lub szuflady, z gniazdami na środku. Komunikat informuje, gdy gniazda potrzebują więcej miejsca.
+- **{{ui:toolInsert.base.gridfinity}}:** pełny pojemnik Gridfinity bez kołnierza piętrowania, który stoi w każdej podstawce, szeroki i głęboki na tyle komórek po 42 mm, ile potrzebują gniazda (najwyżej 6 × 6), i wysoki na tyle jednostek po 7 mm, ile potrzebują gniazda i dno.
+
+Wiersz pod ustawieniami podaje gotowy rozmiar. {{ui:toolInsert.ok}} stawia wkładkę na środku płyty jako grupę z tacki i jej otworów: otwórz grupę, aby pogłębić jedno gniazdo, przesunąć wgłębienie na palec albo zmienić tackę. Przed wydrukiem dużej wkładki sprawdź jeden wymiar w widoku z prawdziwym narzędziem.
+
 ## IKEA Skådis
 
 {{ui:shape.skadis}} (biblioteka kształtów, w {{ui:library.section.systems}}) wiesza rzeczy na tablicy perforowanej IKEA Skådis. Stoi tak, jak wisi na ścianie: płytka z haczykami z tyłu, które wchodzą w szczeliny tablicy, 5 × 15 mm w siatce 40 mm, w tablicy grubej na około 5 mm. Szerokość i wysokość to wymiary płytki. Na górze biegnie rząd haczyków co 40 mm, tyle, ile zmieści szerokość: 30 mm daje jeden haczyk, 80 mm dwa. Co 40 mm niżej, dokąd sięga płytka, rząd kołków chroni ją przed przechyleniem. {{ui:prop.skadisPlate}} ustala grubość płytki, a {{ui:prop.skadisClearance}} luz na stronę w szczelinach, 0,2 mm, jeśli go nie zmienisz: większy, gdy haczyk trudno wchodzi, mniejszy, gdy się chwieje.

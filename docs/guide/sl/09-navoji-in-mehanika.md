@@ -198,6 +198,34 @@ Podstavke, natisnjene v več kosih, lahko povežeš s stikalom {{ui:prop.gridfin
 
 {{ui:prop.gridfinityPuzzle}} poveže kose razdeljenega podstavka s presečno sestavljanko GridFlock, generatorjem podstavkov v OpenSCAD, ki ga je napisal Jonas Konrad (licenca MIT), brez spojnikov ali sponk za tiskanje. Vklopljeno na celem podstavku ne spremeni ničesar; {{ui:inspector.gridfinitySplit}} nato vsakemu kosu doda jeziček ob vsakem vogalu celice vzdolž njegovih odrezanih strani zadaj in desno ter ležišče zanj na njegovih odrezanih straneh spredaj in levo, v polni višini podstavka, tako da se kosi stisnejo skupaj od zgoraj. Vogali kosa ob njegovih odrezanih straneh ostanejo pravokotni, zato združeni kosi tam nimajo rež. Jeziček sega približno 1,2 mm čez svoj kos, prsti ležišča, ki objamejo vrat jezička, pa približno 0,5 mm: velikost vsakega kosa ju upošteva, razrez pa zanju pusti prostor na plošči, zato lahko podstavek potrebuje en kos več kot brez sestavljanke. {{ui:prop.gridfinityPuzzleFit}} teče od 0, ohlapno, do 1, tesno, kot tesnost v GridFlock, in je 0,7, če je ne spremenite (GridFlock sam začne pri 1): kosi, natisnjeni iz PLA in iz PETG, so pri 0,5 držali skupaj, pri 0,7 pa nekoliko trdneje. Zmanjšajte jo, če se kosi ne dajo stisniti skupaj, povečajte, če sedijo ohlapno, in razdelite znova. Jezički in prsti ležišč so majhni, zato so sestavljeni podstavki namenjeni temu, da jih enkrat položite v predal in tam ostanejo, ne pa da jih vedno znova razstavljate. {{ui:editor.tool.printCheck}} jih navede pod {{ui:printCheck.thin.title}}, s približno 0,5 mm: to izhaja iz oblike GridFlock. Podstavek obdrži {{ui:prop.gridfinitySwallowtail}} tako, kot ga ima, z razporejenimi tudi njegovimi spojniki, zareze za sponke njegovih kosov ostanejo, vendar sponk ne dobijo. Podstavek, prilagojen obrisu, nima sestavljanke.
 
+## Vložek za orodje
+
+{{ui:shape.toolInsert}} v knjižnici oblik, poleg {{ui:shape.gridfinity}}, naredi pladenj z ležiščem za vsako orodje, natančno po obrisih orodij - za zaboj za orodje, predal ali podstavek Gridfinity. Obrisi pridejo iz fotografije ali iz risbe SVG; {{ui:toolInsert.browse}} sprejme oboje.
+
+Za fotografijo položi orodja na list papirja na temnejši mizi, tako kot naj ležijo v vložku, in jih fotografiraj naravnost od zgoraj, tako da je na sliki ves list. List določa merilo: njegovo velikost izberi pod {{ui:toolInsert.paper}} - A3 do A6 in B5, severnoameriški formati Letter, Legal, Tabloid, Half Letter in Executive, ali {{ui:toolInsert.paper.custom}} z obema stranicama v mm. Ni pomembno, ali leži pokonci ali počez. layerling najde list, poravna sliko in jo obreže na list, zato da prave mere tudi fotografija, posneta malo postrani. Nekaj stvari izboljša rezultat:
+
+- Fotografiraj s čim večje višine in po potrebi približaj sliko. V merilu je samo tisto, kar leži plosko na listu: od blizu je debelo orodje videti večje, kot je, in vidijo se njegove stranice.
+- Uporabi enakomerno svetlobo brez ostrih senc, pri svetlečih orodjih pa ne uporabljaj bliskavice.
+- Miza mora biti občutno temnejša od papirja in vidni naj bodo vsi štirje robovi lista. Orodje sme segati čez rob, toda kar leži ob listu, ni del vložka.
+
+{{ui:toolInsert.view.sheet}} pod {{ui:toolInsert.view}} pokaže fotografijo z okvirom okoli lista. Če kateri vogal okvira ni na mestu ali lista ni bilo mogoče najti, povleci štiri vogale na vogale lista. {{ui:toolInsert.view.pockets}} pokaže poravnan list z vrisanimi ležišči. {{ui:toolInsert.sensitivity}} določa, koliko fotografije šteje za orodje: zvišaj jo, če svetlo ali svetleče orodje ni zajeto v celoti, in znižaj jo, če so zajete tudi sence. Drobne pike se izpustijo, luknja v orodju, na primer oko obročnega ključa, pa se zapolni, tako da orodje leži v enem ležišču.
+
+Pri datoteki SVG je vsak sklenjen obris eno orodje. {{ui:toolInsert.drawingWidth}} določa, kako široka je cela risba v mm; na začetku je tam lastna velikost datoteke SVG.
+
+Druge nastavitve so za oboje enake:
+
+- **{{ui:toolInsert.clearance}}:** reža med orodjem in steno njegovega ležišča, 0 do 5 mm. Z 0,5 mm gre orodje zlahka noter in ven, pa vendar ne drsi sem in tja. Orodja, ki ležijo bliže skupaj kot dvakratnik te reže, si delijo eno ležišče.
+- **{{ui:toolInsert.pocketDepth}}:** kako globoka so ležišča, 1 do 120 mm. Vsa ležišča so enako globoka; približno polovica debeline najdebelejšega orodja ga dobro drži, pa ga je še vedno lahko prijeti.
+- **{{ui:toolInsert.floor}}:** kar ostane pod ležišči, od 0,6 mm naprej.
+- **{{ui:toolInsert.gripDiameter}}:** širina vdolbin za prste, 8 do 50 mm. Klikni v sliko {{ui:toolInsert.view.pockets}}, da postaviš okroglo vdolbino, globoko kot ležišča, da prst pride pod orodje - najbolje počez čez steblo, napol ob njem. Povleci vdolbino, da jo premakneš, klikni jo znova, da jo odstraniš; lahko jih je do 24.
+
+Pod {{ui:toolInsert.base}} izbereš, za kaj je vložek:
+
+- **{{ui:toolInsert.base.box}}:** blok z zaobljenimi vogali ({{ui:toolInsert.cornerRadius}}). Velik je toliko, kolikor potrebujejo ležišča, in še {{ui:toolInsert.rim}} - ali pa je z možnostjo {{ui:toolInsert.fixedSize}} natanko tako širok in globok, kot vneseš, za škatlo ali predal, ki ga prej izmeriš, z ležišči na sredini. Opomba pove, kdaj ležišča potrebujejo več prostora.
+- **{{ui:toolInsert.base.gridfinity}}:** polna posoda Gridfinity brez obrobe za zlaganje, ki stoji v vsakem podstavku, široka in globoka toliko celic po 42 mm, kolikor jih potrebujejo ležišča (največ 6 × 6), in visoka toliko enot po 7 mm, kolikor jih potrebujejo ležišča in dno.
+
+Vrstica pod nastavitvami pove končno velikost. {{ui:toolInsert.ok}} postavi vložek na sredino plošče kot skupino pladnja in njegovih lukenj: odpri skupino, da poglobiš posamezno ležišče, premakneš vdolbino za prste ali spremeniš pladenj. Preden natisneš velik vložek, preveri eno mero v pogledu ob pravem orodju.
+
 ## IKEA Skådis
 
 {{ui:shape.skadis}} (knjižnica oblik, pod {{ui:library.section.systems}}) obesi stvari na luknjasto ploščo IKEA Skådis. Stoji tako, kot visi na steni: ploščica s kavlji zadaj, ki gredo v reže plošče, 5 × 15 mm v mreži 40 mm, v plošči debeline približno 5 mm. Širina in višina sta mere ploščice. Zgoraj teče vrsta kavljev na 40 mm, kolikor jih gre v širino: 30 mm da en kavelj, 80 mm dva. Vsakih 40 mm niže, kamor seže ploščica, dobi vrsto zatičev, da se ne nagne. {{ui:prop.skadisPlate}} določa debelino ploščice, {{ui:prop.skadisClearance}} pa zračnost na stran v režah, 0,2 mm, če je ne spremenite: večjo, če kavelj težko gre noter, manjšo, če se maje.

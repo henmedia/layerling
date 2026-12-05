@@ -261,6 +261,7 @@ const SHAPE_LABEL_KEYS: Record<string, MessageKey> = {
   nameTag: "shape.nameTag",
   iconTag: "shape.iconTag",
   qrCode: "shape.qrCode",
+  toolInsert: "shape.toolInsert",
   sbcBoard: "shape.sbcBoard",
   fan: "shape.fan",
   foldingHandle: "shape.foldingHandle",
@@ -381,6 +382,20 @@ export const iconTagAsset: ToolbarShapeAsset = {
   menuIcon: "assets/editor/shape-icons-gray/iconTag.png",
   kind: "text",
   color: "#ffffff",
+};
+
+/**
+ * The tool insert: a tray with a pocket for every tool, from a photo of the tools on a sheet of paper or
+ * from a drawing. Like the icon tag, the library entry opens a window instead of a shape to place; the
+ * kind only names its picture.
+ */
+export const toolInsertAsset: ToolbarShapeAsset = {
+  id: "toolInsert",
+  name: "Tool insert",
+  src: "assets/editor/shape-icons-gray/toolInsert.png",
+  menuIcon: "assets/editor/shape-icons-gray/toolInsert.png",
+  kind: "gridfinity",
+  color: "#5f6b76",
 };
 
 /**
@@ -536,7 +551,7 @@ export const archPartLibraryAssets: ToolbarShapeAsset[] = ARCH_PART_LIBRARY_ENTR
   color: entry.color,
 }));
 
-export const libraryShapeAssets: ToolbarShapeAsset[] = [threadInsertLibraryAsset, magnetPocketLibraryAsset, ...toolbarShapeAssets.flatMap((asset) => (asset.id === "text" ? [asset, nameTagAsset, iconTagAsset, qrCodeAsset] : asset.id === "port" ? [asset, sbcBoardAsset, fanAsset] : asset.id === "hinge" ? [asset, foldingHandleAsset] : asset.id === "vase" ? [asset, planterAsset, lampshadeAsset] : asset.id === "round-roof" ? [roofAsset, asset] : asset.id === "archPart" ? [asset, ...archPartLibraryAssets] : asset.id === "doubleCountersink" ? [] : [asset]))];
+export const libraryShapeAssets: ToolbarShapeAsset[] = [threadInsertLibraryAsset, magnetPocketLibraryAsset, ...toolbarShapeAssets.flatMap((asset) => (asset.id === "text" ? [asset, nameTagAsset, iconTagAsset, qrCodeAsset] : asset.id === "gridfinity" ? [asset, toolInsertAsset] : asset.id === "port" ? [asset, sbcBoardAsset, fanAsset] : asset.id === "hinge" ? [asset, foldingHandleAsset] : asset.id === "vase" ? [asset, planterAsset, lampshadeAsset] : asset.id === "round-roof" ? [roofAsset, asset] : asset.id === "archPart" ? [asset, ...archPartLibraryAssets] : asset.id === "doubleCountersink" ? [] : [asset]))];
 
 /**
  * The colour a new shape of this asset starts with: the asset's own, unless the shape
@@ -1795,6 +1810,10 @@ const GENERATED_NAME_KEYS: Record<string, MessageKey> = {
   "Icon tag": "shape.iconTag",
   "QR code": "shape.qrCode",
   "QR plate": "shape.qrPlate",
+  "Tool insert": "shape.toolInsert",
+  "Insert tray": "toolInsert.part.tray",
+  "Insert pockets": "toolInsert.part.pockets",
+  "Grip recess": "toolInsert.part.grip",
   Board: "sbcBoard.board",
   // The roof (#1931) is a polygon from the library, not the toolbar, so its name is not found among the toolbar shapes.
   Roof: "shape.roof",

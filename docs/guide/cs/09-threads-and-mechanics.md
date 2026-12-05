@@ -198,6 +198,34 @@ Nosné desky tištěné z několika kusů lze spojit přepínačem {{ui:prop.gri
 
 {{ui:prop.gridfinityPuzzle}} spojuje díly rozdělené desky puzzlem GridFlock, generátoru desek v OpenSCADu od Jonase Konrada (licence MIT), bez spojek či spon k vytištění. Zapnutý nic nemění na celé desce; {{ui:inspector.gridfinitySplit}} pak dá každému dílu výstupek u každého rohu buňky podél jeho řezných stran vzadu a vpravo a zámek pro něj na jeho řezných stranách vpředu a vlevo, v plné výšce desky, takže se díly zatlačí k sobě shora. Rohy dílu vedle jeho řezných stran zůstanou hranaté, takže spojené díly tam nemají mezery. Výstupek přesahuje svůj díl asi o 1,2 mm a prsty zámku, které obepínají krček výstupku, asi o 0,5 mm: velikost každého dílu je zahrnuje a dělení pro ně nechává místo na podložce, takže deska může potřebovat o jeden díl víc než bez puzzle. {{ui:prop.gridfinityPuzzleFit}} jde od 0, volně, do 1, těsně, jako těsnost v GridFlocku, a je 0,7, pokud ji nezměníte (GridFlock sám začíná na 1): díly vytištěné z PLA a z PETG držely pohromadě při 0,5 a o něco pevněji při 0,7. Snižte ji, pokud díly nejdou zatlačit k sobě, zvyšte, pokud drží volně, a rozdělte znovu. Výstupky a prsty zámků jsou malé, takže spojené desky jsou určeny k tomu, aby se jednou vložily do zásuvky a zůstaly tam, ne aby se znovu a znovu rozebíraly. {{ui:editor.tool.printCheck}} je uvádí pod {{ui:printCheck.thin.title}}, s asi 0,5 mm: to patří k tvaru GridFlocku. Deska si ponechá {{ui:prop.gridfinitySwallowtail}} tak, jak ho má, s rozloženými i jeho spojkami, a výřezy pro spony jejích dílů zůstanou, ale spony nedostanou. Deska vsazená do obrysu puzzle nemá.
 
+## Vložka na nářadí
+
+{{ui:shape.toolInsert}} v knihovně tvarů, vedle {{ui:shape.gridfinity}}, vytvoří podnos s lůžkem pro každý nástroj, přesně podle obrysů nástrojů - do kufru na nářadí, do zásuvky nebo na nosnou desku Gridfinity. Obrysy se berou z fotografie nebo z kresby SVG; {{ui:toolInsert.browse}} přijme obojí.
+
+Pro fotografii položte nástroje na list papíru na tmavším stole tak, jak mají ve vložce ležet, a vyfoťte je přímo shora, s celým listem na snímku. List udává měřítko: jeho velikost zvolte v poli {{ui:toolInsert.paper}} - A3 až A6 a B5, severoamerické formáty Letter, Legal, Tabloid, Half Letter a Executive, nebo {{ui:toolInsert.paper.custom}} s oběma stranami v mm. Nezáleží na tom, jestli leží na výšku, nebo na šířku. layerling list najde, snímek narovná a ořízne ho na list, takže správné rozměry dá i fotografie pořízená trochu šikmo. Výsledek zlepší několik věcí:
+
+- Foťte z co největší výšky a podle potřeby si obraz přibližte. V měřítku je jen to, co leží naplocho na listu: zblízka vypadá tlustý nástroj větší, než je, a jsou vidět jeho boky.
+- Použijte rovnoměrné světlo bez ostrých stínů a u lesklých nástrojů nepoužívejte blesk.
+- Stůl musí být zřetelně tmavší než papír a vidět by měly být všechny čtyři hrany listu. Nástroj může přes hranu přesahovat, ale co leží vedle listu, k vložce nepatří.
+
+{{ui:toolInsert.view.sheet}} u volby {{ui:toolInsert.view}} ukáže fotografii s rámečkem kolem listu. Pokud některý roh rámečku nesedí nebo list nebyl nalezen, přetáhněte čtyři rohy na rohy listu. {{ui:toolInsert.view.pockets}} ukáže narovnaný list se zakreslenými lůžky. {{ui:toolInsert.sensitivity}} určuje, kolik z fotografie se počítá jako nástroj: zvyšte ji, když se světlý nebo lesklý nástroj zachytí jen zčásti, a snižte ji, když se přiberou i stíny. Drobné skvrnky se vynechají a otvor v nástroji, třeba oko očkového klíče, se vyplní, takže nástroj leží v jednom lůžku.
+
+U souboru SVG je každý uzavřený obrys jedním nástrojem. {{ui:toolInsert.drawingWidth}} určuje, jak široká je celá kresba v mm; na začátku je tam vlastní velikost souboru SVG.
+
+Ostatní nastavení jsou pro obojí stejná:
+
+- **{{ui:toolInsert.clearance}}:** mezera mezi nástrojem a stěnou jeho lůžka, 0 až 5 mm. S 0,5 mm jde nástroj snadno dovnitř i ven a přitom se neposouvá. Nástroje, které leží blíž u sebe než dvojnásobek této mezery, mají jedno společné lůžko.
+- **{{ui:toolInsert.pocketDepth}}:** jak hluboká lůžka jsou, 1 až 120 mm. Všechna lůžka jsou stejně hluboká; asi polovina tloušťky nejtlustšího nástroje ho dobře drží a přitom se dá ještě snadno uchopit.
+- **{{ui:toolInsert.floor}}:** co zůstane pod lůžky, od 0,6 mm.
+- **{{ui:toolInsert.gripDiameter}}:** šířka prohlubní pro prsty, 8 až 50 mm. Kliknutím do obrázku {{ui:toolInsert.view.pockets}} vložíte kulatou prohlubeň hlubokou jako lůžka, aby se prst dostal pod nástroj - nejlépe napříč přes dřík, napůl vedle něj. Tažením prohlubeň posunete, dalším kliknutím na ni ji odstraníte; může jich být až 24.
+
+V poli {{ui:toolInsert.base}} zvolíte, k čemu vložka je:
+
+- **{{ui:toolInsert.base.box}}:** blok se zaoblenými rohy ({{ui:toolInsert.cornerRadius}}). Je tak velký, kolik lůžka potřebují, plus {{ui:toolInsert.rim}} - nebo s volbou {{ui:toolInsert.fixedSize}} přesně tak široký a hluboký, jak zadáte, pro krabici nebo zásuvku, kterou jste si změřili, s lůžky uprostřed. Když lůžka potřebují víc místa, upozorní na to poznámka.
+- **{{ui:toolInsert.base.gridfinity}}:** plná krabička Gridfinity bez stohovacího okraje, která stojí v každé nosné desce, široká a hluboká tolik buněk po 42 mm, kolik lůžka potřebují (nejvýš 6 × 6), a vysoká tolik jednotek po 7 mm, kolik potřebují lůžka a dno.
+
+Řádek pod nastavením uvádí hotovou velikost. {{ui:toolInsert.ok}} postaví vložku doprostřed podložky jako skupinu z podnosu a jeho výřezů: otevřete skupinu, chcete-li jedno lůžko prohloubit, posunout prohlubeň pro prsty nebo změnit podnos. Než začnete velkou vložku tisknout, porovnejte jeden rozměr v pohledu se skutečným nástrojem.
+
 ## IKEA Skådis
 
 {{ui:shape.skadis}} (knihovna tvarů, v {{ui:library.section.systems}}) věší věci na děrovanou desku IKEA Skådis. Stojí tak, jak visí na stěně: destička s háčky vzadu, které zapadnou do štěrbin desky, 5 × 15 mm v rastru 40 mm, v desce silné asi 5 mm. Šířka a výška jsou rozměry destičky. Nahoře vede řada háčků po 40 mm, tolik, kolik se vejde do šířky: 30 mm dá jeden háček, 80 mm dva. Každých 40 mm níže, kam destička sahá, přidá řadu kolíků, aby se nenakláněla. {{ui:prop.skadisPlate}} určuje tloušťku destičky a {{ui:prop.skadisClearance}} vůli na stranu ve štěrbinách, 0,2 mm, pokud ji nezměníte: větší, když háček jde ztuha, menší, když se viklá.
