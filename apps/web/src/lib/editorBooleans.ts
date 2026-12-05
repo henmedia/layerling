@@ -16,7 +16,7 @@ import { roundSideCount } from "@/lib/roundSideCount";
 import { regularPolygonFootprintScale } from "@/lib/regularPolygonFootprint";
 import { groupDisplayMergeable, groupShowsPartColors } from "@/lib/groupColors";
 import { gridfinityLabelColor, gridfinityLetterMeshes } from "@/lib/gridfinityLetterColor";
-import { acceleratedRaycast, computeBoundsTree } from "three-mesh-bvh";
+import { acceleratedRaycast, computeBoundsTree, disposeBoundsTree } from "three-mesh-bvh";
 import { groupCanKeepParts, groupedContentScale, groupedPartSizeScale, scaleGroupedVertices, type GroupPartPlacement } from "@/lib/groupScale";
 import { applySplitConnectors, dovetailSizeOf, dropSplitSlivers, lipOutlines, planSplitConnectors, splitByPlaneClearOfFaces, unionSplitManifoldComponents } from "@/lib/manifoldSplit";
 import { paintedWorldMesh } from "@/lib/paintMesh";
@@ -2488,6 +2488,87 @@ export async function faceReadPositions(shape: WorkplaneShape): Promise<Float64A
     });
   });
   return positions;
+}
+
+export type ColoredExportMesh = MeshData & { color?: string; faceColors?: readonly string[] };
+
+/**
+ * An OBJ holds no parts: a slicer reads all its bodies as one mesh. The colour bodies the export cut apart touch along
+ * their borders, and there their walls stood inside that mesh: the slicer drew walls along every colour border and
+ * broke its infill there (Issue #2435). Bodies that touch or reach each other are joined into one closed body here,
+ * every face taking the colour of the colour body it lies on. A group that cannot be joined goes as it was.
+ */
+export async function joinColorBodiesForObj(bodies: readonly ColoredExportMesh[]): Promise<ColoredExportMesh[]> {
+  if (bodies.length < 2) return [...bodies];
+  const clusters = overlappingExportClusters(bodies.map((body) => meshBounds(body.vertices)));
+  if (clusters.every((cluster) => cluster.length === 1)) return [...bodies];
+  const runtime = await getManifoldRuntime().catch(() => null);
+  if (!runtime) return [...bodies];
+  const result: ColoredExportMesh[] = [];
+  for (const cluster of clusters) {
+    const members = cluster.map((index) => bodies[index]);
+    if (members.length === 1) {
+      result.push(members[0]);
+      continue;
+    }
+    const created: ManifoldSolid[] = [];
+    let joined: MeshData | null = null;
+    try {
+      // One snap for all of them, so the walls two colours share lie in one plane and cancel.
+      const onCutPlanes = exportCutSnapper(members[0], members.slice(1));
+      const parts = members.map((member) => normalizedMeshManifold(runtime, onCutPlanes(member), created));
+      if (parts.every(Boolean)) {
+        const union = runtime.Manifold.union(parts as ManifoldSolid[]);
+        created.push(union);
+        if (union.status() === "NoError" && union.numTri() > 0) joined = manifoldMeshToMeshData(union.getMesh(), members[0].name);
+      }
+    } catch {
+      joined = null;
+    } finally {
+      Array.from(new Set(created)).forEach(disposeManifold);
+    }
+    if (!joined || joined.faces.length === 0) {
+      result.push(...members);
+      continue;
+    }
+    result.push({ ...joined, color: members[0].color, faceColors: faceColorsFromNearestBody(joined, members) });
+  }
+  return result;
+}
+
+/** Every face of a joined body in the colour of the face of a colour body nearest its middle: the one it came from. */
+function faceColorsFromNearestBody(joined: MeshData, members: readonly ColoredExportMesh[]): string[] {
+  const probes = members.map((member) => {
+    const positions = new Float32Array(member.faces.length * 9);
+    member.faces.forEach((face, faceIndex) => face.forEach((point, corner) => {
+      const vertex = member.vertices[point];
+      positions.set([vertex[0], vertex[1], vertex[2]], faceIndex * 9 + corner * 3);
+    }));
+    const geometry = new THREE.BufferGeometry();
+    geometry.setAttribute("position", new THREE.BufferAttribute(positions, 3));
+    computeBoundsTree.call(geometry, { targetLeafSize: 12 });
+    return geometry;
+  });
+  const middle = new THREE.Vector3();
+  const colors = joined.faces.map(([ia, ib, ic]) => {
+    const [a, b, c] = [joined.vertices[ia], joined.vertices[ib], joined.vertices[ic]];
+    middle.set((a[0] + b[0] + c[0]) / 3, (a[1] + b[1] + c[1]) / 3, (a[2] + b[2] + c[2]) / 3);
+    let bestColor = members[0].color ?? "";
+    let bestDistance = Infinity;
+    probes.forEach((geometry, index) => {
+      const hit = (geometry as THREE.BufferGeometry & { boundsTree?: { closestPointToPoint: (point: THREE.Vector3) => { distance: number; faceIndex: number } | null } }).boundsTree?.closestPointToPoint(middle);
+      if (!hit || hit.distance >= bestDistance) return;
+      bestDistance = hit.distance;
+      const member = members[index];
+      bestColor = member.faceColors?.[hit.faceIndex] ?? member.color ?? "";
+    });
+    return bestColor;
+  });
+  probes.forEach((geometry) => {
+    disposeBoundsTree.call(geometry);
+    geometry.dispose();
+  });
+  return colors;
 }
 
 export async function colorSeparatedExportMeshes(shapes: WorkplaneShape[], meshes: MeshData[], cut?: readonly boolean[]) {
