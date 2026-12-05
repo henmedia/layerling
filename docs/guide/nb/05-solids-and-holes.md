@@ -144,6 +144,7 @@ Valget {{ui:split.connectors.dovetail}} holder halvdelene sammen uten lim, akkur
 - Når {{ui:split.connectorCount}} står på 0, blir en tunge som er for bred eller for dyp for snittflaten gjort mindre til den passer, ned til 3 mm bredde og 1,5 mm dybde. Panelet viser da hvilken størrelse den fikk.
 - I forhåndsvisningen stikker også hver tunge ut av planet som et gjennomsiktig legeme, og piler i endene viser hvilken vei halvdelene skyves sammen.
 - {{ui:split.connectorClearance}} er klaringen på hver side mellom tungen og sporet, hentet fra pasningstesten på samme måte som for dyvlene. Endene på tungen er faset rundt det hele så den lett finner sporet, og sporet har en fas ved åpningen. Ved 0 er det heller ikke noe slingringsmonn i enden av tungen; fra 0,2 mm er sporet 0,3 mm dypere enn tungen er lang, slik at tungen aldri står på bunnen.
+- Panelet husker i denne nettleseren hva du endrer i disse innstillingene (typen skjøt, målene, fasene, klaringen) og starter med det neste gang.
 
 Når du skal skrive ut, legger du halvdelen med sporet på snittflaten sin, og skriver ut halvdelen med tungen opp ned med snittflaten øverst: da skråner flankene på tungen ikke mer enn sin egen vinkel, noe som kan skrives ut uten støtte.
 

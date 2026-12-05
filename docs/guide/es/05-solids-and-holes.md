@@ -144,6 +144,7 @@ Los {{ui:split.connectors}} vuelven a alinear las mitades, como hacen las herram
 - Con {{ui:split.connectorCount}} en 0, una lengüeta demasiado ancha o profunda para la cara de corte se reduce hasta que cabe, hasta 3 mm de ancho y 1,5 mm de profundidad. El panel dice entonces el tamaño que recibió.
 - En la vista previa cada lengüeta sobresale además del plano como un cuerpo translúcido, y unas flechas en sus extremos muestran hacia dónde se deslizan las mitades para unirlas.
 - {{ui:split.connectorClearance}} es el espacio a cada lado entre la lengüeta y su ranura, de tu prueba de ajuste como para las clavijas. Los extremos de la lengüeta están achaflanados por todo el contorno para que encuentre la ranura, y la ranura tiene un chaflán en su entrada. Con 0 tampoco hay holgura en el extremo de la lengüeta; desde 0,2 mm la ranura es 0,3 mm más profunda que la longitud de la lengüeta, para que nunca toque el fondo.
+- El panel recuerda en este navegador lo que cambias en estos ajustes (el tipo de unión, sus medidas, los chaflanes, la holgura) y empieza con ello la próxima vez.
 
 Para imprimir, apoya la mitad con la ranura sobre su cara de corte e imprime la mitad con la lengüeta al revés, con la cara de corte arriba: así los flancos de la lengüeta no se inclinan hacia fuera más que su ángulo, lo que se imprime sin soportes.
 

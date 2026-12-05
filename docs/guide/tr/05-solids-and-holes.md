@@ -144,6 +144,7 @@ Bir not: **tüm** gruba uygulamış olduğunuz yuvarlatmalar ve pahlar yeniden o
 - {{ui:split.connectorCount}} değeri 0 iken kesim yüzeyi için fazla geniş veya fazla derin olan bir dil, sığana kadar en fazla 3 mm genişliğe ve 1,5 mm derinliğe kadar küçültülür. Panel o zaman aldığı boyutu gösterir.
 - Önizlemede her dil ayrıca düzlemden çıkan yarı saydam bir gövde olarak görünür ve uçlarındaki oklar yarıların hangi yönde kayarak birleşeceğini gösterir.
 - {{ui:split.connectorClearance}}, dil ile oluğu arasındaki her iki yandaki boşluk payıdır; serbest pimlerde olduğu gibi uyum testinizden gelir. Dilin uçları oluğu kolayca bulması için çepeçevre pahlıdır ve oluğun ağzında da pah bulunur. 0'da dilin ucunda da hiç oynama payı olmaz; 0,2 mm'den itibaren oluk dilin uzunluğundan 0,3 mm daha derindir, böylece dil asla tabanına oturmaz.
+- Panel, bu ayarlarda değiştirdiklerinizi (bağlantı türü, ölçüleri, pahlar, boşluk) bu tarayıcıda hatırlar ve bir dahaki sefere bunlarla başlar.
 
 Yazdırmak için oluklu yarıyı kesim yüzeyi üzerine yatırın, dilli yarıyı ise ters çevirip kesim yüzeyi üste gelecek şekilde yazdırın: böylece dilin yan yüzeyleri en fazla kendi açıları kadar dışa eğilir ve bu da destek olmadan yazdırılır.
 

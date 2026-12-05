@@ -144,6 +144,7 @@ Nota: os boleados e chanfros que tiveres aplicado ao grupo **inteiro** perdem-se
 - Com {{ui:split.connectorCount}} a 0, uma lingueta demasiado larga ou profunda para a face de corte é reduzida até caber, até um mínimo de 3 mm de largura e 1,5 mm de profundidade. O painel indica depois o tamanho obtido.
 - Na pré-visualização, cada lingueta também sobressai do plano como um corpo translúcido, e setas nas pontas mostram a direção em que as metades deslizam uma na outra.
 - {{ui:split.connectorClearance}} é a folga de cada lado entre a lingueta e a sua ranhura, obtida do teu teste de ajuste tal como para as cavilhas. As pontas da lingueta são chanfradas a toda a volta para entrar facilmente na ranhura, e a ranhura tem um chanfro na entrada. A 0 também não há folga na ponta da lingueta; a partir de 0,2 mm, a ranhura é 0,3 mm mais funda do que o comprimento da lingueta, para que esta nunca assente no fundo.
+- O painel recorda neste navegador o que alteras nestas definições (o tipo de ligação, as medidas, os chanfros, a folga) e começa com isso da próxima vez.
 
 Para imprimir, deita a metade com a ranhura sobre a face de corte e imprime a metade com a lingueta ao contrário, com a face de corte virada para cima: os flancos da lingueta inclinam-se no máximo pelo seu ângulo, o que imprime sem suportes.
 

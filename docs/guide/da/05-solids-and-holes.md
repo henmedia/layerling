@@ -145,6 +145,7 @@ En bemærkning: fas og rund du har lagt på **hele** gruppen mistes ved genopbyg
 - Står {{ui:split.connectorCount}} på 0, gøres en liste, der er for bred eller for dyb til snitfladen, mindre, til den passer, ned til 3 mm bred og 1,5 mm dyb. Panelet siger så, hvilken størrelse den fik.
 - I forhåndsvisningen står hver liste desuden ud af planet som et gennemsigtigt legeme, og pile ved dens ender viser, hvilken vej halvdelene skubbes sammen.
 - {{ui:split.connectorClearance}} er pladsen på hver side mellem listen og dens not, fra din pasprøve som ved dyvlerne. Listens ender er affaset hele vejen rundt, så den finder noten, og noten har en affasning ved sin åbning. Ved 0 er der heller ingen frigang i tungens ende; fra 0,2 mm er noten 0,3 mm dybere, end tungen er lang, så tungen aldrig støder mod bunden.
+- Panelet husker i denne browser, hvad du ændrer i disse indstillinger (typen af samling, dens mål, affasningerne, slækken), og starter med det næste gang.
 
 Til printning lægger du halvdelen med noten på sin snitflade og printer halvdelen med listen omvendt, med snitfladen opad: så hælder listens flanker kun udad med deres vinkel, og det kan printes uden støtte.
 

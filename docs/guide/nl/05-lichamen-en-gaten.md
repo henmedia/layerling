@@ -140,6 +140,7 @@ Let op: afrondingen en afschuiningen die je op de **hele** groep had gezet, gaan
 - Staat {{ui:split.connectorCount}} op 0, dan wordt een richel die te breed of te diep is voor het snijvlak kleiner gemaakt tot hij past, tot 3 mm breed en 1,5 mm diep. Het paneel zegt dan welke maat hij kreeg.
 - In de voorvertoning steekt elke richel bovendien als doorschijnend lichaam uit het vlak, en pijlen aan de uiteinden laten zien in welke richting de helften in elkaar schuiven.
 - {{ui:split.connectorClearance}} is de ruimte aan elke kant tussen de richel en zijn groef, uit je pastest zoals bij de deuvels. De uiteinden van de richel zijn rondom afgeschuind, zodat hij de groef vindt, en de groef heeft een afschuining aan zijn opening. Bij 0 is er ook aan het eind van de tong geen speling; vanaf 0,2 mm is de groef 0,3 mm dieper dan de tong lang is, zodat de tong nooit op de bodem staat.
+- Het paneel onthoudt in deze browser wat je in deze instellingen wijzigt (de soort verbinding, de maten, de afschuiningen, de speling) en begint er de volgende keer mee.
 
 Leg voor het printen de helft met de groef op zijn snijvlak, en print de helft met de richel andersom, met het snijvlak boven: de flanken van de richel hellen dan niet verder naar buiten dan hun hoek, en dat print zonder ondersteuning.
 

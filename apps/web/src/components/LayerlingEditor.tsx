@@ -197,6 +197,7 @@ import { zipSync } from "fflate";
 import { PlateBar } from "@/components/workplane/PlateBar";
 import { SplitPanel, type SplitConnectorPreviewState, type SplitMode, type SplitWorkplaneDirection } from "./workplane/SplitPanel";
 import { MAX_SPLIT_PIECES, NO_SPLIT_ROTATION, clampSplitPieces, modelSplitPieces, modelSplitPlane, snapSplitPositionToVertices, splitOrientationForNormal, splitPositionAlongWorkplane, splitAxisFromLabel, splitAxisLabel, splitShapeFromWorldPositions, splitRotationAxes, type SplitRotation } from "@/lib/modelSplit";
+import { rememberSplitConnectors, splitConnectorStart } from "@/lib/splitConnectorMemory";
 import { connectorHoleRadius, connectorPinGhost, filamentDowelLength, filamentDowels, normalizeSplitConnectorOptions, splitConnectorDefaults, splitMagnetPocket, DOWEL_FILAMENT_DIAMETER, SPLIT_CONNECTOR_KINDS, type SplitConnectorOptions } from "@/lib/splitConnectors";
 import { AttachmentViewer } from "./workplane/AttachmentViewer";
 import { GuideModal } from "./workplane/GuideModal";
@@ -8492,7 +8493,7 @@ export function LayerlingEditor({
       busy: false,
       error: null,
       picking: false,
-      connectors: splitConnectorDefaults(getPrinterPlay()),
+      connectors: splitConnectorStart(splitConnectorDefaults(getPrinterPlay())),
       mode: "split",
       stretch: DEFAULT_STRETCH_LENGTH,
       pieces: 2,
@@ -8579,6 +8580,7 @@ export function LayerlingEditor({
   }, []);
 
   const changeSplitConnectors = useCallback((patch: Partial<SplitConnectorOptions>) => {
+    rememberSplitConnectors(patch);
     setSplitSession((current) => current && !current.busy ? { ...current, connectors: normalizeSplitConnectorOptions(patch, current.connectors), error: null } : current);
   }, []);
 

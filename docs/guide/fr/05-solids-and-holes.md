@@ -140,6 +140,7 @@ Les {{ui:split.connectors}} réalignent les moitiés, comme le font les outils d
 - Avec {{ui:split.connectorCount}} à 0, une languette trop large ou trop profonde pour la face de coupe est réduite jusqu'à ce qu'elle tienne, jusqu'à 3 mm de large et 1,5 mm de profondeur. Le panneau indique alors la taille obtenue.
 - Dans l'aperçu, chaque languette ressort aussi du plan comme un corps translucide, et des flèches à ses extrémités montrent dans quel sens les moitiés glissent l'une dans l'autre.
 - {{ui:split.connectorClearance}} : la place de chaque côté entre la languette et sa rainure, issue de votre test d'ajustement comme pour les goujons. Les extrémités de la languette sont chanfreinées tout autour pour qu'elle trouve la rainure, et la rainure a un chanfrein à son entrée. À 0, il n'y a pas de jeu non plus au bout de la languette ; à partir de 0,2 mm, la rainure est plus profonde de 0,3 mm que la languette n'est longue, pour que celle-ci ne touche jamais le fond.
+- Le panneau retient dans ce navigateur ce que vous changez dans ces réglages (le genre de liaison, ses dimensions, les chanfreins, le jeu) et repart de là la fois suivante.
 
 Pour l'impression, posez la moitié à rainure sur sa face de coupe, et imprimez la moitié à languette dans l'autre sens, face de coupe en haut : les flancs de la languette ne s'écartent alors que de leur angle, ce qui s'imprime sans supports.
 

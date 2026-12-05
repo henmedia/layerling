@@ -144,6 +144,7 @@ A note: fillets and chamfers you had put on the **whole** group are lost on rebu
 - With {{ui:split.connectorCount}} at 0, a tongue too wide or too deep for the cut face is made smaller until it fits, down to 3 mm wide and 1.5 mm deep. The panel then says the size it got.
 - In the preview each tongue also stands out of the plane as a see-through body, and arrows at its ends show the way the halves slide together.
 - {{ui:split.connectorClearance}} is the room on each side between the tongue and its groove, from your fit test as for the dowels. The tongue's ends are chamfered all round so it finds the groove, and the groove has a chamfer at its mouth. At 0 there is no play at the tongue's end either; from 0.2 mm up the groove is 0.3 mm deeper than the tongue is long, so the tongue never stands on its floor.
+- The panel remembers what you change in these settings (the kind of connector, its sizes, the chamfers, the clearance) in this browser and starts with them the next time.
 
 For printing, lay the half with the groove on its cut face, and print the half with the tongue the other way up, its cut face on top: the tongue's flanks then lean out by no more than their angle, which prints without supports.
 

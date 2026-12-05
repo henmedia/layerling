@@ -144,6 +144,7 @@ Obs: avrundningar och fasningar som du hade lagt på **hela** gruppen går förl
 - Står {{ui:split.connectorCount}} på 0 görs en tunga som är för bred eller för djup för snittytan mindre tills den får plats, ned till 3 mm bred och 1,5 mm djup. Panelen säger då vilken storlek den fick.
 - I förhandsvisningen sticker varje tunga dessutom ut ur planet som en genomskinlig kropp, och pilar vid dess ändar visar åt vilket håll halvorna skjuts ihop.
 - {{ui:split.connectorClearance}} är utrymmet på vardera sidan mellan tunga och spår, hämtat från ditt passningstest på samma sätt som för styrstiften. Tungans ändar fasas runtom så att den lätt hittar in i spåret, och spåret får en fas vid mynningen. Vid 0 finns inte heller något spel i tungans ände; från 0,2 mm är spåret 0,3 mm djupare än tungan är lång, så att tungan aldrig sätter sig på botten.
+- Panelen minns i den här webbläsaren vad du ändrar i de här inställningarna (typen av fog, dess mått, fasningarna, spelet) och börjar med det nästa gång.
 
 För utskrift lägger du halvan med spåret på sin snittyta, och skriver ut halvan med tungan upp och ned med snittytan uppåt: då lutar tungans sidor bara med sin egen vinkel och kan skrivas ut utan stöd.
 

@@ -144,6 +144,7 @@ Opomba: posnetja in zaokrožitve, ki si jih položil na **celotno** skupino, se 
 - Če je {{ui:split.connectorCount}} 0, se letev, ki je za ploskev reza preširoka ali pregloboka, pomanjša, dokler ne gre, do 3 mm širine in 1,5 mm globine. Plošča nato pove, kakšno velikost je dobila.
 - V predogledu vsaka letev poleg tega štrli iz ravnine kot prosojno telo, puščice na njenih koncih pa kažejo, v katero smer se polovici potisneta skupaj.
 - {{ui:split.connectorClearance}} je prostor na vsaki strani med letvijo in njenim utorom, iz tvojega preizkusa ujemanja kot pri moznikih. Konca letve sta naokoli posneta, da najde utor, utor pa ima posnetje ob ustju. Pri 0 ni zračnosti niti na koncu jezička; od 0,2 mm je utor 0,3 mm globlji, kot je jeziček dolg, da jeziček nikoli ne stoji na dnu.
+- Podokno si v tem brskalniku zapomni, kar spremenite v teh nastavitvah (vrsto spoja, mere, posnetja, zračnost), in naslednjič začne z njimi.
 
 Za tisk položi polovico z utorom na njeno ploskev reza, polovico z letvijo pa natisni obrnjeno, s ploskvijo reza zgoraj: boka letve se tedaj nagibata navzven le za svoj kot, kar se natisne brez podpor.
 

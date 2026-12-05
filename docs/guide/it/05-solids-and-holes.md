@@ -142,6 +142,7 @@ I {{ui:split.connectors}} riallineano le metà, come fanno gli strumenti di tagl
 - Con {{ui:split.connectorCount}} a 0, una linguetta troppo larga o profonda per la faccia di taglio viene rimpicciolita finché ci sta, fino a 3 mm di larghezza e 1,5 mm di profondità. Il pannello dice poi la misura che ha ricevuto.
 - Nell'anteprima ogni linguetta sporge inoltre dal piano come un corpo trasparente, e delle frecce alle sue estremità mostrano in che verso le metà scorrono l'una nell'altra.
 - {{ui:split.connectorClearance}} è lo spazio su ciascun lato tra la linguetta e la sua scanalatura, dalla tua prova di accoppiamento come per le spine. Le estremità della linguetta sono smussate tutto intorno perché trovi la scanalatura, e la scanalatura ha uno smusso all'imbocco. Con 0 non c'è gioco nemmeno all'estremità della linguetta; da 0,2 mm in su la scanalatura è più profonda di 0,3 mm della lunghezza della linguetta, così non tocca mai il fondo.
+- Il pannello ricorda in questo browser ciò che modifichi in queste impostazioni (il tipo di giunto, le sue misure, gli smussi, il gioco) e la volta successiva riparte da lì.
 
 Per la stampa appoggia la metà con la scanalatura sulla sua faccia di taglio e stampa la metà con la linguetta al contrario, con la faccia di taglio in alto: i fianchi della linguetta si inclinano allora verso l'esterno solo del loro angolo, e si stampa senza supporti.
 

@@ -140,6 +140,7 @@ Upozornění: zkosení a zaoblení provedená na **celém** sloučeném tělese 
 - Když je {{ui:split.connectorCount}} na 0, lišta příliš široká nebo hluboká pro plochu řezu se zmenší, až se vejde, nejvýš na 3 mm šířky a 1,5 mm hloubky. Panel pak řekne, jakou velikost dostala.
 - V náhledu navíc každá lišta vystupuje z roviny jako průsvitné těleso a šipky na jejích koncích ukazují, kterým směrem se poloviny zasunou do sebe.
 - {{ui:split.connectorClearance}} je místo na každé straně mezi lištou a její drážkou, z vašeho testu vůle jako u kolíků. Konce lišty jsou dokola sražené, aby našla drážku, a drážka má sražení u svého ústí. Při 0 není žádná vůle ani na konci jazýčku; od 0,2 mm je drážka o 0,3 mm hlubší, než je jazýček dlouhý, aby jazýček nikdy nestál na dně.
+- Panel si v tomto prohlížeči pamatuje, co v těchto nastaveních změníte (druh spoje, jeho rozměry, zkosení, vůli), a příště začne s nimi.
 
 Pro tisk položte polovinu s drážkou na její plochu řezu a polovinu s lištou tiskněte obráceně, plochou řezu nahoru: boky lišty se pak odklánějí ven jen o svůj úhel, a to se vytiskne bez podpor.
 

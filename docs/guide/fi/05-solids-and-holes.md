@@ -144,6 +144,7 @@ Liitin {{ui:split.connectors.dovetail}} pitää puoliskot yhdessä ilman liimaa,
 - Kun asetus {{ui:split.connectorCount}} on 0, leikkauspinnalle liian leveää tai syvää kielekettä pienennetään kunnes se mahtuu, aina 3 mm leveyteen ja 1.5 mm syvyyteen asti. Paneeli ilmoittaa sen jälkeen kielekkeen saaman koon.
 - Esikatselussa jokainen kieleke myös kohoaa tasosta läpinäkyvänä kappaleena, ja sen päissä olevat nuolet näyttävät suunnan, johon puoliskot liu’utetaan yhteen.
 - {{ui:split.connectorClearance}} on kielekkeen ja uran välissä kummallakin puolella oleva tila, joka otetaan sovitustestistä samoin kuin tapeille. Kielekkeen päät on viistetty joka puolelta, jotta se löytää uraan, ja uran suulla on viiste. Arvolla 0 ei jää väljyyttä myöskään kielen päähän; 0,2 mm:stä ylöspäin ura on 0,3 mm syvempi kuin kieli on pitkä, jotta kieli ei koskaan osu uran pohjaan.
+- Paneeli muistaa tässä selaimessa, mitä muutat näissä asetuksissa (liitoksen tyypin, mitat, viistot, välyksen) ja aloittaa niillä seuraavalla kerralla.
 
 Tulostamista varten aseta urallinen puolisko leikkauspinnalleen ja tulosta kielekkeellinen puolisko toisin päin, leikkauspinta ylöspäin: silloin kielekkeen kyljet kallistuvat ulospäin enintään oman kulmansa verran, mikä tulostuu ilman tukia.
 

@@ -144,6 +144,7 @@ Satu nota: filet dan serongan yang anda letakkan pada **keseluruhan** kumpulan a
 - Dengan {{ui:split.connectorCount}} pada 0, lidah yang terlalu lebar atau terlalu dalam untuk muka potongan akan dikecilkan sehingga ia muat, sehingga serendah 3 mm lebar dan 1.5 mm dalam. Panel kemudian menyatakan saiz yang diperoleh.
 - Dalam pratonton, setiap lidah juga menonjol keluar dari satah sebagai jasad lut cahaya, dan anak panah di hujungnya menunjukkan arah kedua-dua belah digelongsorkan bersama.
 - {{ui:split.connectorClearance}} ialah ruang pada setiap sisi antara lidah dan alurnya, daripada ujian padanan anda sama seperti pasak. Hujung lidah diserongkan di sekelilingnya supaya ia mudah masuk ke dalam alur, dan alur mempunyai serong di mulutnya. Pada nilai 0 tiada kelegaan di hujung lidah juga; dari 0.2 mm ke atas, alur adalah 0.3 mm lebih dalam daripada panjang lidah, supaya lidah tidak pernah berdiri di dasarnya.
+- Panel mengingati dalam pelayar ini apa yang anda ubah dalam tetapan ini (jenis sambungan, ukurannya, serong, kelegaan) dan bermula dengannya pada kali berikutnya.
 
 Untuk mencetak, baringkan belah yang beralur pada muka potongannya, dan cetak belah yang berlidah secara terbalik, dengan muka potongannya di atas: sisi lidah kemudian condong keluar tidak lebih daripada sudutnya, yang boleh dicetak tanpa sokongan.
 

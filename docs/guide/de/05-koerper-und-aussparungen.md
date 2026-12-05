@@ -144,6 +144,7 @@ Ein Hinweis: Fasen und Verrundungen, die du auf die **ganze** Gruppe gelegt hatt
 - Steht {{ui:split.connectorCount}} auf 0, wird eine Leiste, die zu breit oder zu tief für die Schnittfläche ist, verkleinert, bis sie passt, bis hinunter auf 3 mm Breite und 1,5 mm Tiefe. Das Fenster sagt dann, welche Größe sie bekommen hat.
 - In der Vorschau steht jede Leiste außerdem als durchscheinender Körper aus der Ebene, und Pfeile an ihren Enden zeigen, in welche Richtung die Hälften zusammengeschoben werden.
 - {{ui:split.connectorClearance}} ist der Raum auf jeder Seite zwischen Leiste und Nut, aus deiner Passprobe wie bei den Dübeln. Die Enden der Leiste sind rundum angefast, damit sie die Nut findet, und die Nut hat eine Fase an ihrer Öffnung. Bei 0 gibt es auch am Ende der Zunge kein Spiel; ab 0,2 mm ist die Nut 0,3 mm tiefer, als die Zunge lang ist, damit die Zunge nie auf dem Nutboden aufsitzt.
+- Das Fenster merkt sich in diesem Browser, was du in diesen Einstellungen änderst (die Art der Verbindung, ihre Maße, die Fasen, das Spiel), und beginnt beim nächsten Mal damit.
 
 Zum Drucken legst du die Hälfte mit der Nut auf ihre Schnittfläche und druckst die Hälfte mit der Leiste andersherum, die Schnittfläche oben: Dann neigen sich die Flanken der Leiste nur um ihren Winkel nach außen, und das geht ohne Stützen.
 

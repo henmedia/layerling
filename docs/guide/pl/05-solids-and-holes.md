@@ -144,6 +144,7 @@ Uwaga: zaokrąglenia i fazki nałożone na **całą** grupę przepadają przy od
 - Gdy {{ui:split.connectorCount}} wynosi 0, listwa za szeroka lub za głęboka dla powierzchni cięcia jest zmniejszana, aż się zmieści, najwyżej do 3 mm szerokości i 1,5 mm głębokości. Panel podaje wtedy, jaki rozmiar dostała.
 - W podglądzie każda listwa wystaje też z płaszczyzny jako półprzezroczysta bryła, a strzałki na jej końcach pokazują, w którą stronę wsuwa się połówki.
 - {{ui:split.connectorClearance}} to miejsce z każdej strony między listwą a jej rowkiem, z twojego testu pasowania jak przy kołkach. Końce listwy są sfazowane dookoła, żeby trafiła w rowek, a rowek ma fazę przy wejściu. Przy 0 nie ma luzu także na końcu wpustu; od 0,2 mm rowek jest o 0,3 mm głębszy, niż wpust jest długi, żeby wpust nigdy nie opierał się o dno.
+- Panel zapamiętuje w tej przeglądarce to, co zmienisz w tych ustawieniach (rodzaj łącznika, jego wymiary, fazy, luz) i następnym razem zaczyna od tego.
 
 Do druku połóż połówkę z rowkiem na jej powierzchni cięcia, a połówkę z listwą drukuj odwrotnie, powierzchnią cięcia do góry: boki listwy odchylają się wtedy na zewnątrz tylko o swój kąt, co drukuje się bez podpór.
 

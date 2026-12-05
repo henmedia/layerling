@@ -144,6 +144,7 @@ Uma observação: arredondamentos e chanfros que você aplicou no grupo de uniã
 - Com {{ui:split.connectorCount}} em 0, uma lingueta larga ou funda demais para a face de corte é reduzida até caber, até 3 mm de largura e 1,5 mm de profundidade. O painel diz então o tamanho que ela recebeu.
 - Na pré-visualização cada lingueta também sai do plano como um corpo translúcido, e setas nas pontas mostram para que lado as metades deslizam uma na outra.
 - {{ui:split.connectorClearance}} é a folga de cada lado entre a lingueta e a sua ranhura, do seu teste de encaixe como para os pinos. As pontas da lingueta são chanfradas em volta para que ela encontre a ranhura, e a ranhura tem um chanfro na boca. Com 0 também não há folga na ponta da lingueta; a partir de 0,2 mm o encaixe é 0,3 mm mais fundo do que a lingueta é comprida, para que ela nunca encoste no fundo.
+- O painel lembra neste navegador o que você muda nestas configurações (o tipo de encaixe, as medidas, os chanfros, a folga) e começa com isso da próxima vez.
 
 Para imprimir, apoie a metade com a ranhura sobre a sua face de corte e imprima a metade com a lingueta ao contrário, com a face de corte para cima: assim os flancos da lingueta se inclinam para fora só pelo seu ângulo, o que se imprime sem suportes.
 
