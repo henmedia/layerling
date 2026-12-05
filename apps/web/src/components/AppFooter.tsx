@@ -97,6 +97,7 @@ export function AppFooter({
   variant = "dashboard",
   version,
   showHoverHints,
+  hoverHintsSkip,
   updateInfo,
   onBugReport,
   onShowWelcome,
@@ -106,6 +107,8 @@ export function AppFooter({
   version: string;
   /** Off keeps the hover bubble of the installed app and the pen away too (Discussion #2400). */
   showHoverHints?: boolean;
+  /** Controls that get no hover bubble while the hints are off only on the workplane (Discussion #2459). */
+  hoverHintsSkip?: (element: Element) => boolean;
   updateInfo?: AppUpdateInfo | null;
   /** Im Editor: den Entwurf als Fehlerbericht speichern. */
   onBugReport?: () => void;
@@ -134,7 +137,7 @@ export function AppFooter({
     <>
     {variant === "editor" ? <InstallAppHint variant="editor" /> : null}
     {variant === "editor" ? <TabletHint variant="editor" /> : null}
-    {variant === "editor" && showHoverHints !== false ? <PenHoverTips /> : null}
+    {variant === "editor" && showHoverHints !== false ? <PenHoverTips skip={hoverHintsSkip} /> : null}
     {sponsor && supportCardEnabled(SUPPORT_SETTINGS) ? <SupportNudge href={sponsor.href} /> : null}
     <footer className={variant === "editor" ? "dashboard-legal editor-legal" : "dashboard-legal"}>
       <div className="dashboard-legal-group">

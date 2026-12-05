@@ -58,12 +58,17 @@ export function allRibbonGroupsFolded(folds: RibbonFoldMap, groups: readonly str
 }
 
 /**
- * The map with every one of `groups` folded into its one button, or, with `folded` false, back to folding when there is
- * no room: one click for a short ribbon whose groups open under the mouse (Discussion #2459).
+ * The map with every one of `groups` folded into its one button, or, with `folded` false, each one kept folded back to
+ * folding when there is no room (a group kept open stays so): one click for a short ribbon whose groups open under the
+ * mouse (Discussion #2459).
  */
 export function withAllRibbonGroupsFolded(folds: RibbonFoldMap, groups: readonly string[], folded = true): RibbonFoldMap {
   let next = folds;
-  for (const group of groups) if (ribbonGroupFolds(group)) next = withRibbonFold(next, group, folded ? "always" : "auto");
+  for (const group of groups) {
+    if (!ribbonGroupFolds(group)) continue;
+    if (folded) next = withRibbonFold(next, group, "always");
+    else if (next[group] === "always") next = withRibbonFold(next, group, "auto");
+  }
   return next;
 }
 

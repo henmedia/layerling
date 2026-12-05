@@ -5,7 +5,7 @@ import { ChevronDown, ChevronUp, Star, StarOff } from "lucide-react";
 import { GuideHelpLink } from "@/components/GuideHelpLink";
 import { t } from "@/lib/i18n";
 import { ribbonGroupKey, ribbonLayout, setRibbonEntryShown, useRibbonHidden, writeRibbonHidden } from "@/lib/ribbonHidden";
-import { isDefaultRibbonOrder, moveRibbonGroupPast, readRibbonOrder, type RibbonGroupName, useRibbonOrder, writeRibbonOrder } from "@/lib/ribbonOrder";
+import { isDefaultRibbonOrder, RIBBON_GROUP_ORDER, moveRibbonGroupPast, readRibbonOrder, type RibbonGroupName, useRibbonOrder, writeRibbonOrder } from "@/lib/ribbonOrder";
 import { moveRibbonTool, readRibbonToolOrder, useRibbonToolOrder, withRibbonToolOrder, writeRibbonToolOrder } from "@/lib/ribbonToolOrder";
 import { clearFavoriteTools, favoriteToolLabel, MAX_FAVORITES, moveFavoriteTool, setFavoriteTool, setFavoritesFloating, useFavoriteTools } from "@/lib/favoriteTools";
 import { allRibbonGroupsFolded, readRibbonFold, ribbonFoldOf, ribbonGroupFolds, type RibbonFold, useRibbonFold, withAllRibbonGroupsFolded, withRibbonFold, writeRibbonFold } from "@/lib/ribbonFold";
@@ -43,7 +43,8 @@ export function RibbonButtonsSetting() {
             type="button"
             className="make-default-button"
             title={t(allFolded ? "workspace.ribbonUnfoldAllHint" : "workspace.ribbonFoldAllHint")}
-            onClick={() => writeRibbonFold(withAllRibbonGroupsFolded(readRibbonFold(), groupNames, !allFolded))}
+            // Unfolding takes every group, also one the simple mode leaves out of the list, so none stays folded unseen.
+            onClick={() => writeRibbonFold(withAllRibbonGroupsFolded(readRibbonFold(), allFolded ? RIBBON_GROUP_ORDER : groupNames, !allFolded))}
           >
             {t(allFolded ? "workspace.ribbonUnfoldAll" : "workspace.ribbonFoldAll")}
           </button>

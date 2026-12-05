@@ -51,6 +51,8 @@ describe("how each group of the ribbon folds (Discussion #1551)", () => {
     expect(folded).toEqual({ combine: "always", history: "always" });
     expect(allRibbonGroupsFolded(folded, groups)).toBe(true);
     expect(withAllRibbonGroupsFolded(folded, groups, false)).toEqual({});
+    // Unfolding leaves a group kept open as it is.
+    expect(withAllRibbonGroupsFolded({ combine: "always", history: "keep" }, groups, false)).toEqual({ history: "keep" });
     expect(allRibbonGroupsFolded({}, ["shapes"])).toBe(false);
   });
 

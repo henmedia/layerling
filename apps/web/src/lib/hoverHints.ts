@@ -57,11 +57,11 @@ function holdSvgTitles(element: Element) {
 
 /**
  * Whether `element` is on the workplane itself - the plate of the 3D view with its handles and sizes, the sketch's plate,
- * the second view - and not on a bar, the view cube or a window floating there: those keep their hints when the hints are
+ * the second view - and not on a bar, the view cube, a note card or a window floating there: those keep their hints when the hints are
  * off only on the workplane (Discussion #2459).
  */
 const WORKPLANE_AREAS = ".workplane-wrap, .sketch-plate-wrap, .second-view-stage";
-const KEPT_ON_THE_WORKPLANE = ".camera-controls, .view-cube, .grid-settings, .shape-inspector, .sketch-point-actions";
+const KEPT_ON_THE_WORKPLANE = ".camera-controls, .view-cube, .grid-settings, .shape-inspector, .sketch-point-actions, .plate-bar, .note-card";
 export function onTheWorkplane(element: Element) {
   return !!element.closest(WORKPLANE_AREAS) && !element.closest(KEPT_ON_THE_WORKPLANE);
 }
