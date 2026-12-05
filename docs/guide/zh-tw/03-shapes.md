@@ -30,7 +30,7 @@ layerling 的每個零件都從一個形狀開始。其餘一切都是由形狀�
 - **{{ui:library.section.systems}}：** {{ui:shape.gridfinity}} 收納盒與底板，以及 {{ui:shape.sbcBoard}}，一塊依實際尺寸製作的單板電腦，用來圍繞它設計外殼；還有 {{ui:shape.fan}}，離心與軸流風扇，其螺絲孔和風口可以穿過牆壁。
 - **{{ui:library.section.wallSystem}}：** {{ui:shape.skadis}}、{{ui:shape.skadisBin}}、{{ui:shape.skadisCup}} 和 {{ui:shape.skadisBoard}}，用於槽為 5 × 15 mm、間距 40 mm 的洞洞板。更多內容見[螺紋與機械件](chapter:threads-and-mechanics)。
 - **{{ui:library.section.lettering}}：** {{ui:shape.text}}，也可沿圓弧排列，以及 {{ui:shape.nameTag}}、{{ui:shape.iconTag}} 與 {{ui:shape.qrCode}}。更多內容見[文字](chapter:text)。
-- **{{ui:library.section.decorative}}：** {{ui:shape.star}}、{{ui:shape.heart}}、{{ui:shape.crescent}}、用於握持的 {{ui:shape.knurl}}，以及 {{ui:shape.patties}}，一塊用於鏤空模板和印章的圖案板。
+- **{{ui:library.section.decorative}}：** {{ui:shape.star}}、{{ui:shape.heart}}、{{ui:shape.crescent}}、用於握持的 {{ui:shape.knurl}}、{{ui:shape.patties}}（一塊用於鏤空模板和印章的圖案板），以及 {{ui:shape.pictureFrame}}。
 - **{{ui:library.section.helpers}}：** {{ui:shape.ruler}}，它只是量測工具，永遠不會出現在匯出檔案中。
 
 要得到三角形有兩種方式：三邊的 {{ui:shape.polygon}} 是等腰三角形，也就是 Tinkercad 的「Roof」；{{ui:shape.wedge}} 則是直角三角形。兩者都是真正的三角柱。想挖出三角形孔，可複製該形狀、把副本縮小、標記為孔，再用 {{ui:editor.tool.centerOnWorkplane}} 或 {{ui:editor.tool.align}} 對齊。兩者都按形狀的邊界框運作，也就是包住它的最小方框，所以切掉一半的正方形仍算作完整正方形。命令搜尋（[[Ctrl]]+[[K]]）在「triangle」或「roof」下也找得到這兩種形狀。楔形的屬性裡還有{{ui:prop.wedgeAngle}}，即其斜面與平台的夾角。輸入一個角度，高度會在寬度不變的情況下隨之改變，便於把面上的工作平面設成一定的傾角。
@@ -311,6 +311,20 @@ layerling 的每個零件都從一個形狀開始。其餘一切都是由形狀�
 設定下方的 {{ui:inspector.pattiesSvg}} 會把板的邊緣和每個圖形儲存為以公釐為單位的圖面，用於雷射切割機或割字機。
 
 圖案板是網格，和匯入的模型一樣：可以成組、切割，並匯出為 STL 或 3MF；STEP 匯出會略過它。
+
+## 相框
+
+{{ui:shape.pictureFrame}} 是用來裝照片或印刷畫的框，背面有裁口，用來放玻璃、圖片、卡紙和背板。它在資料庫的 {{ui:library.section.decorative}} 中。它背面朝下平躺，正面朝上，這樣列印不需要支撐。相框每次都由它的設定產生，所以一切隨時都能更改：
+
+- {{ui:pictureFrame.format}}：常見尺寸，如 13 × 18 cm 或 A4，或者選 {{ui:pictureFrame.formatOwn}}，再填 {{ui:pictureFrame.artWidth}} 和 {{ui:pictureFrame.artHeight}}。{{ui:pictureFrame.overlap}} 是相框正面壓住圖片邊緣的寬度。
+- {{ui:pictureFrame.glass}}、{{ui:pictureFrame.artThickness}} 和 {{ui:pictureFrame.backerThickness}} 決定裁口有多深。開啟 {{ui:pictureFrame.mat}} 後，照片前面會放一張卡紙；{{ui:pictureFrame.matBorder}} 是卡紙在照片四周露出的寬度，相框也隨之變大同樣的尺寸。
+- {{ui:pictureFrame.outline}}：{{ui:pictureFrame.outline.rect}}、{{ui:pictureFrame.outline.rounded}}（搭配 {{ui:pictureFrame.cornerRadius}}）、{{ui:pictureFrame.outline.arch}} 或 {{ui:pictureFrame.outline.oval}}。
+- {{ui:pictureFrame.profile}}：{{ui:pictureFrame.profile.flat}}、{{ui:pictureFrame.profile.bevel}}、{{ui:pictureFrame.profile.rising}}、{{ui:pictureFrame.profile.cove}}、{{ui:pictureFrame.profile.bead}}、{{ui:pictureFrame.profile.ogee}}、{{ui:pictureFrame.profile.steps}}、{{ui:pictureFrame.profile.astragal}} 或 {{ui:pictureFrame.profile.channel}}。{{ui:pictureFrame.profileWidth}} 和 {{ui:pictureFrame.profileHeight}} 是框條的尺寸，{{ui:pictureFrame.relief}} 是其形狀的深度，{{ui:pictureFrame.edgeBreak}} 讓兩條可見的稜邊不再鋒利。
+- {{ui:pictureFrame.edge}}：{{ui:pictureFrame.edge.plain}}、{{ui:pictureFrame.edge.waves}}、{{ui:pictureFrame.edge.scallops}}、{{ui:pictureFrame.edge.pearls}} 或 {{ui:pictureFrame.edge.zigzag}}，並可設定 {{ui:pictureFrame.edgeAmplitude}} 和 {{ui:pictureFrame.edgePitch}}。花邊的間距會自動調整，使它繞相框一圈均勻閉合。
+
+設定下方的一行說明玻璃、卡紙和背板最大能有多大、圖片能露出多少，以及裁口有多深。如果裁口需要的空間比框條多，框條會做得更高或更寬，這一行也會說明。
+
+比列印平台大的相框，目前可以用 {{ui:editor.tool.split}} 切開。相框是網格，和匯入的模型一樣：可以成組、切割，並匯出為 STL 或 3MF；STEP 匯出會略過它。
 
 ## 模型房屋的建築部件
 

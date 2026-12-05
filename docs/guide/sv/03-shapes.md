@@ -30,7 +30,7 @@ Vad biblioteket erbjuder:
 - **{{ui:library.section.systems}}:** {{ui:shape.gridfinity}}-lådor och bottenplattor samt {{ui:shape.sbcBoard}}, ett enkortsdator-kort i verklig storlek att bygga ett chassi runt, och {{ui:shape.fan}}, radial- och axialfläktar vars skruvhål och luftöppningar kan nå genom en vägg.
 - **{{ui:library.section.wallSystem}}:** {{ui:shape.skadis}}, {{ui:shape.skadisBin}}, {{ui:shape.skadisCup}} och {{ui:shape.skadisBoard}} för hålväggar med slitsar på 5 × 15 mm i ett rutnät på 40 mm. Mer i [Gängor och mekanik](chapter:threads-and-mechanics).
 - **{{ui:library.section.lettering}}:** {{ui:shape.text}}, även längs en cirkelbåge, {{ui:shape.nameTag}}, {{ui:shape.iconTag}} och {{ui:shape.qrCode}}. Mer i [Text](chapter:text).
-- **{{ui:library.section.decorative}}:** {{ui:shape.star}}, {{ui:shape.heart}}, {{ui:shape.crescent}}, {{ui:shape.knurl}} för grepp och {{ui:shape.patties}}, en platta med mönster för schabloner och stämplar.
+- **{{ui:library.section.decorative}}:** {{ui:shape.star}}, {{ui:shape.heart}}, {{ui:shape.crescent}}, {{ui:shape.knurl}} för grepp, {{ui:shape.patties}}, en platta med mönster för schabloner och stämplar, och {{ui:shape.pictureFrame}}.
 - **{{ui:library.section.helpers}}:** {{ui:shape.ruler}}, som bara är ett mätverktyg och aldrig kommer med i en export.
 
 En triangel får du på två sätt: {{ui:shape.polygon}} med tre sidor är en likbent triangel – Tinkercads ”Roof” – och {{ui:shape.wedge}} är en rätvinklig triangel. Båda är riktiga triangulära prismor. För ett triangulärt hål kopierar du formen, gör kopian mindre, gör den till ett hål och riktar in den med {{ui:editor.tool.centerOnWorkplane}} eller {{ui:editor.tool.align}}. Båda arbetar med formens omslutande låda, den minsta box som omsluter den, så en halverad kvadrat räknas fortfarande som en hel kvadrat. Kommandosökningen ([[Ctrl]]+[[K]]) hittar också båda formerna under ”triangle” eller ”roof”. Kilens egenskaper visar också {{ui:prop.wedgeAngle}}, vinkeln på dess sluttning mot plattan. Skriv en vinkel så ändras höjden så att den passar vid samma bredd, praktiskt för att ställa ett arbetsplan på en yta snett.
@@ -315,6 +315,20 @@ Med {{ui:patties.group.figures}} upprepas en figur: ett hjärta, en droppe, en m
 {{ui:inspector.pattiesSvg}}, under inställningarna, sparar plattans kant och varje figur som en ritning i millimeter, för en laserskärare eller en skärplotter.
 
 En mönsterplatta är ett nät, som en importerad modell: den går att gruppera, skära och exportera som STL eller 3MF; en STEP-export hoppar över den.
+
+## En tavelram
+
+{{ui:shape.pictureFrame}} är en ram för ett foto eller ett tryck, med en fals på baksidan för glas, bild, passepartout och bakskiva. Du hittar den i biblioteket under {{ui:library.section.decorative}}. Den ligger på rygg med framsidan uppåt, för så skrivs den ut utan stöd. Ramen byggs från sina inställningar varje gång, så allt går att ändra när som helst:
+
+- {{ui:pictureFrame.format}}: en vanlig storlek som 13 × 18 cm eller A4, eller {{ui:pictureFrame.formatOwn}} med {{ui:pictureFrame.artWidth}} och {{ui:pictureFrame.artHeight}}. {{ui:pictureFrame.overlap}} är hur långt ramen når in över bildens kant framtill.
+- {{ui:pictureFrame.glass}}, {{ui:pictureFrame.artThickness}} och {{ui:pictureFrame.backerThickness}} bestämmer hur djup falsen är. Med {{ui:pictureFrame.mat}} ligger en passepartout framför fotot; {{ui:pictureFrame.matBorder}} är hur bred den syns runt fotot, och ramen växer lika mycket.
+- {{ui:pictureFrame.outline}}: {{ui:pictureFrame.outline.rect}}, {{ui:pictureFrame.outline.rounded}} (med {{ui:pictureFrame.cornerRadius}}), {{ui:pictureFrame.outline.arch}} eller {{ui:pictureFrame.outline.oval}}.
+- {{ui:pictureFrame.profile}}: {{ui:pictureFrame.profile.flat}}, {{ui:pictureFrame.profile.bevel}}, {{ui:pictureFrame.profile.rising}}, {{ui:pictureFrame.profile.cove}}, {{ui:pictureFrame.profile.bead}}, {{ui:pictureFrame.profile.ogee}}, {{ui:pictureFrame.profile.steps}}, {{ui:pictureFrame.profile.astragal}} eller {{ui:pictureFrame.profile.channel}}. {{ui:pictureFrame.profileWidth}} och {{ui:pictureFrame.profileHeight}} är listens mått, {{ui:pictureFrame.relief}} hur djupt dess form går, och {{ui:pictureFrame.edgeBreak}} tar bort skärpan från båda synliga kanterna.
+- {{ui:pictureFrame.edge}}: {{ui:pictureFrame.edge.plain}}, {{ui:pictureFrame.edge.waves}}, {{ui:pictureFrame.edge.scallops}}, {{ui:pictureFrame.edge.pearls}} eller {{ui:pictureFrame.edge.zigzag}}, med {{ui:pictureFrame.edgeAmplitude}} och {{ui:pictureFrame.edgePitch}}. Mönstret fördelas så att det går jämnt ut runt hela ramen.
+
+Raden under inställningarna säger hur stora glas, passepartout och bakskiva får vara som mest, hur mycket av bilden som syns och hur djup falsen är. Där falsen behöver mer plats än listen har byggs listen högre eller bredare, och det står också på raden.
+
+En ram som är större än byggplattan kan tills vidare delas med {{ui:editor.tool.split}}. En tavelram är ett nät, som en importerad modell: den går att gruppera, skära och exportera som STL eller 3MF; en STEP-export hoppar över den.
 
 ## Husdelar för modellhus
 

@@ -30,7 +30,7 @@ O que a biblioteca oferece:
 - **{{ui:library.section.systems}}:** caixas e placas de base {{ui:shape.gridfinity}}, a {{ui:shape.sbcBoard}}, um computador de placa única em tamanho real para construir uma carcaça ao redor, e {{ui:shape.fan}}, sopradores radiais e ventiladores axiais cujos furos de parafuso e aberturas de ar podem atravessar uma parede.
 - **{{ui:library.section.wallSystem}}:** o {{ui:shape.skadis}}, a {{ui:shape.skadisBin}}, o {{ui:shape.skadisCup}} e o {{ui:shape.skadisBoard}}, para painéis perfurados com fendas de 5 × 15 mm em uma grade de 40 mm. Mais em [Roscas e mecânica](chapter:threads-and-mechanics).
 - **{{ui:library.section.lettering}}:** {{ui:shape.text}}, também ao longo de um arco circular, a {{ui:shape.nameTag}}, a {{ui:shape.iconTag}} e o {{ui:shape.qrCode}}. Mais em [Texto](chapter:text).
-- **{{ui:library.section.decorative}}:** {{ui:shape.star}}, {{ui:shape.heart}}, {{ui:shape.crescent}}, o {{ui:shape.knurl}} para empunhaduras e {{ui:shape.patties}}, uma placa com um padrão para estênceis e carimbos.
+- **{{ui:library.section.decorative}}:** {{ui:shape.star}}, {{ui:shape.heart}}, {{ui:shape.crescent}}, o {{ui:shape.knurl}} para empunhaduras, {{ui:shape.patties}}, uma placa com um padrão para estênceis e carimbos, e o {{ui:shape.pictureFrame}}.
 - **{{ui:library.section.helpers}}:** a {{ui:shape.ruler}}, que é apenas uma ferramenta de medição e nunca aparece em uma exportação.
 
 Você consegue um triângulo de duas maneiras: o {{ui:shape.polygon}} com três lados é um triângulo isósceles, o "Telhado" do Tinkercad, e a {{ui:shape.wedge}} é um triângulo retângulo. Ambos são prismas triangulares de verdade. Para um furo triangular, copie a forma, deixe a cópia menor, marque-a como buraco e alinhe-a com {{ui:editor.tool.centerOnWorkplane}} ou {{ui:editor.tool.align}}. Os dois trabalham com a caixa envolvente da forma, a menor caixa que a contém, então um quadrado cortado ao meio ainda conta como um quadrado inteiro. A busca de comandos ([[Ctrl]]+[[K]]) também encontra as duas formas por "triângulo" ou "telhado". As propriedades da rampa também mostram {{ui:prop.wedgeAngle}}, o ângulo da inclinação dela em relação à mesa. Digite um ângulo e a altura muda para acompanhar com a mesma largura, o que é prático para posicionar um plano de trabalho sobre uma face inclinada.
@@ -315,6 +315,20 @@ Com {{ui:patties.group.figures}}, uma única figura se repete: um coração, uma
 {{ui:inspector.pattiesSvg}}, abaixo das configurações, salva a borda da placa e cada figura como um desenho em milímetros, para uma cortadora a laser ou plotter de recorte.
 
 Uma placa com padrão é uma malha, como um modelo importado: pode ser agrupada, recortada e exportada como STL ou 3MF, e uma exportação STEP a deixa de fora.
+
+## Um porta-retrato
+
+{{ui:shape.pictureFrame}} é uma moldura para uma foto ou uma gravura, com um rebaixo atrás para o vidro, a imagem, o passe-partout e o fundo. Você o encontra na biblioteca em {{ui:library.section.decorative}}. Ele fica deitado de costas, com a frente para cima, que é como se imprime sem suportes. A moldura é gerada a partir dos ajustes toda vez, então tudo pode ser mudado a qualquer momento:
+
+- {{ui:pictureFrame.format}}: um tamanho comum como 13 × 18 cm ou A4, ou {{ui:pictureFrame.formatOwn}} com {{ui:pictureFrame.artWidth}} e {{ui:pictureFrame.artHeight}}. {{ui:pictureFrame.overlap}} é quanto a moldura cobre a borda da imagem na frente.
+- {{ui:pictureFrame.glass}}, {{ui:pictureFrame.artThickness}} e {{ui:pictureFrame.backerThickness}} definem a profundidade do rebaixo. Com {{ui:pictureFrame.mat}}, um passe-partout fica na frente da foto; {{ui:pictureFrame.matBorder}} é quanto dele aparece em volta da foto, e a moldura cresce na mesma medida.
+- {{ui:pictureFrame.outline}}: {{ui:pictureFrame.outline.rect}}, {{ui:pictureFrame.outline.rounded}} (com {{ui:pictureFrame.cornerRadius}}), {{ui:pictureFrame.outline.arch}} ou {{ui:pictureFrame.outline.oval}}.
+- {{ui:pictureFrame.profile}}: {{ui:pictureFrame.profile.flat}}, {{ui:pictureFrame.profile.bevel}}, {{ui:pictureFrame.profile.rising}}, {{ui:pictureFrame.profile.cove}}, {{ui:pictureFrame.profile.bead}}, {{ui:pictureFrame.profile.ogee}}, {{ui:pictureFrame.profile.steps}}, {{ui:pictureFrame.profile.astragal}} ou {{ui:pictureFrame.profile.channel}}. {{ui:pictureFrame.profileWidth}} e {{ui:pictureFrame.profileHeight}} são o tamanho do perfil, {{ui:pictureFrame.relief}} é a profundidade da sua forma, e {{ui:pictureFrame.edgeBreak}} tira o fio das duas arestas visíveis.
+- {{ui:pictureFrame.edge}}: {{ui:pictureFrame.edge.plain}}, {{ui:pictureFrame.edge.waves}}, {{ui:pictureFrame.edge.scallops}}, {{ui:pictureFrame.edge.pearls}} ou {{ui:pictureFrame.edge.zigzag}}, com {{ui:pictureFrame.edgeAmplitude}} e {{ui:pictureFrame.edgePitch}}. O padrão é espaçado para fechar por igual em volta da moldura.
+
+A linha abaixo dos ajustes diz o tamanho máximo do vidro, do passe-partout e do fundo, quanto da imagem aparece e qual a profundidade do rebaixo. Quando o rebaixo precisa de mais espaço do que o perfil tem, o perfil é feito mais alto ou mais largo, e a linha também avisa isso.
+
+Por enquanto, uma moldura maior que a mesa de impressão pode ser cortada com {{ui:editor.tool.split}}. Um porta-retrato é uma malha, como um modelo importado: pode ser agrupado, recortado e exportado como STL ou 3MF, e uma exportação STEP o deixa de fora.
 
 ## Peças de construção para casas em miniatura
 

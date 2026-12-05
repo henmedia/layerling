@@ -100,7 +100,7 @@ export const LYL_LIMITS = {
 
 const SHAPE_KINDS = new Set([
   "box", "roundedBox", "cylinder", "slot", "ellipse", "sphere", "sketch", "scribble", "cone", "pyramid", "roof", "text", "roundRoof",
-  "halfSphere", "paraboloid", "curvedCone", "torus", "tube", "bentTube", "star", "heart", "crescent", "sector", "gear", "hirth", "pulley", "patties", "honeycomb", "hinge", "knurl", "dovetail", "skadis", "screwBoss", "snapFit", "latch", "rib", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "teardrop", "port", "loft", "vase", "thread", "spring", "gridfinity", "ring", "wedge", "cove", "archPart", "polygon", "icosahedron", "ruler", "mesh",
+  "halfSphere", "paraboloid", "curvedCone", "torus", "tube", "bentTube", "star", "heart", "crescent", "sector", "gear", "hirth", "pulley", "patties", "honeycomb", "hinge", "knurl", "dovetail", "skadis", "screwBoss", "snapFit", "latch", "rib", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "teardrop", "port", "loft", "vase", "thread", "spring", "gridfinity", "ring", "wedge", "cove", "archPart", "pictureFrame", "polygon", "icosahedron", "ruler", "mesh",
 ]);
 
 const FEATURE_TYPES = new Set([
@@ -1678,6 +1678,11 @@ function validateShapeDefinition(definition: Record<string, unknown>, label: str
   if (definition.patties !== undefined) {
     const problem = pattiesSettingsProblem(definition.patties);
     if (problem) throw new Error(`${label}.patties${problem}`);
+  }
+  // A picture frame's settings (Discussion #2448): an object; each value is brought within its limits when the frame is
+  // built (lib/pictureFrame/frameSettings), so only what is not an object at all is refused.
+  if (definition.pictureFrame !== undefined && (definition.pictureFrame === null || typeof definition.pictureFrame !== "object" || Array.isArray(definition.pictureFrame))) {
+    throw new Error(`${label}.pictureFrame must be an object of frame settings`);
   }
   // A QR code's settings (#553): a text and known choices. Old projects have none.
   if (definition.qrCode !== undefined && !normalizeQrSettings(definition.qrCode)) {

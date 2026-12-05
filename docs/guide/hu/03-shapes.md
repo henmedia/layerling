@@ -30,7 +30,7 @@ Amit a tár kínál:
 - **{{ui:library.section.systems}}:** {{ui:shape.gridfinity}}-rekeszek és -alapkeretek, valamint a(z) {{ui:shape.sbcBoard}}, egy valódi méretű egykártyás számítógép, amely köré házat építhetsz, és a(z) {{ui:shape.fan}}: radiális és axiális ventilátorok, amelyek csavarfuratai és légnyílásai átérhetnek egy falon.
 - **{{ui:library.section.wallSystem}}:** a(z) {{ui:shape.skadis}}, a(z) {{ui:shape.skadisBin}}, a(z) {{ui:shape.skadisCup}} és a(z) {{ui:shape.skadisBoard}} 5 × 15 mm-es résekkel, 40 mm-es raszterben készült lyukacsos táblákhoz. Bővebben a [Menetek és mechanika](chapter:threads-and-mechanics) fejezetben.
 - **{{ui:library.section.lettering}}:** {{ui:shape.text}}, körív mentén is, a(z) {{ui:shape.nameTag}}, a(z) {{ui:shape.iconTag}} és a(z) {{ui:shape.qrCode}}. Bővebben a [Szöveg](chapter:text) fejezetben.
-- **{{ui:library.section.decorative}}:** {{ui:shape.star}}, {{ui:shape.heart}}, {{ui:shape.crescent}}, a fogantyúkhoz való {{ui:shape.knurl}} és a {{ui:shape.patties}}, egy mintás lap sablonokhoz és bélyegzőkhöz.
+- **{{ui:library.section.decorative}}:** {{ui:shape.star}}, {{ui:shape.heart}}, {{ui:shape.crescent}}, a fogantyúkhoz való {{ui:shape.knurl}}, a {{ui:shape.patties}}, egy mintás lap sablonokhoz és bélyegzőkhöz, valamint a {{ui:shape.pictureFrame}}.
 - **{{ui:library.section.helpers}}:** a(z) {{ui:shape.ruler}}, amely csak mérőeszköz, és sosem kerül bele egy exportba.
 
 Háromszöget kétféleképpen kapsz: a háromoldalú {{ui:shape.polygon}} egyenlő szárú háromszög, a Tinkercad „Roof” (tető) alakzata, az {{ui:shape.wedge}} pedig derékszögű háromszög. Mindkettő valódi háromszög alapú hasáb. Háromszög alakú lyukhoz másold le az alakzatot, kisebbítsd a másolatot, jelöld lyuknak, és igazítsd a {{ui:editor.tool.centerOnWorkplane}} vagy az {{ui:editor.tool.align}} paranccsal. Mindkettő az alakzat befoglaló dobozával dolgozik, a legkisebb dobozzal, amely körülveszi, így egy félbevágott négyzet is egész négyzetnek számít. A parancskereső ([[Ctrl]]+[[K]]) mindkét alakzatot megtalálja a „háromszög” vagy a „tető” szóra is. Az ék tulajdonságai a {{ui:prop.wedgeAngle}} értéket is mutatják, a lejtő szögét a tálcához képest. Írj be egy szöget, és a magasság ugyanakkora szélesség mellett hozzáigazodik; ez jól jön, ha egy felületen lévő munkasíkot ferdére akarsz állítani.
@@ -315,6 +315,20 @@ A {{ui:patties.outline.fan}} a {{ui:prop.pattiesOutline}} alatt sablont készít
 A beállítások alatti {{ui:inspector.pattiesSvg}} a lap szélét és minden alakzatot milliméteres rajzként menti, lézervágóhoz vagy vágóplotterhez.
 
 A mintás lap háló, akár egy importált modell: csoportosítható, vágható, és STL- vagy 3MF-fájlként exportálható; a STEP-export kihagyja.
+
+## Egy képkeret
+
+A {{ui:shape.pictureFrame}} keret egy fényképhez vagy nyomathoz, hátul falccal az üveg, a kép, a paszpartu és a hátlap számára. A könyvtárban a {{ui:library.section.decorative}} alatt található. A hátán fekszik, előlappal felfelé, mert így támasz nélkül nyomtatható. A keret minden alkalommal a beállításaiból épül fel, ezért minden bármikor módosítható:
+
+- {{ui:pictureFrame.format}}: egy szokásos méret, például 13 × 18 cm vagy A4, vagy {{ui:pictureFrame.formatOwn}} a {{ui:pictureFrame.artWidth}} és a {{ui:pictureFrame.artHeight}} mezővel. Az {{ui:pictureFrame.overlap}} azt adja meg, mennyire nyúlik rá elöl a keret a kép szélére.
+- Az {{ui:pictureFrame.glass}}, a {{ui:pictureFrame.artThickness}} és a {{ui:pictureFrame.backerThickness}} határozza meg, milyen mély a falc. A {{ui:pictureFrame.mat}} beállítással paszpartu kerül a fénykép elé; a {{ui:pictureFrame.matBorder}} az a szélesség, amennyi a fénykép körül látszik belőle, és ennyivel lesz nagyobb a keret.
+- {{ui:pictureFrame.outline}}: {{ui:pictureFrame.outline.rect}}, {{ui:pictureFrame.outline.rounded}} (a {{ui:pictureFrame.cornerRadius}} mezővel), {{ui:pictureFrame.outline.arch}} vagy {{ui:pictureFrame.outline.oval}}.
+- {{ui:pictureFrame.profile}}: {{ui:pictureFrame.profile.flat}}, {{ui:pictureFrame.profile.bevel}}, {{ui:pictureFrame.profile.rising}}, {{ui:pictureFrame.profile.cove}}, {{ui:pictureFrame.profile.bead}}, {{ui:pictureFrame.profile.ogee}}, {{ui:pictureFrame.profile.steps}}, {{ui:pictureFrame.profile.astragal}} vagy {{ui:pictureFrame.profile.channel}}. A {{ui:pictureFrame.profileWidth}} és a {{ui:pictureFrame.profileHeight}} a léc mérete, a {{ui:pictureFrame.relief}} azt mutatja, milyen mélyre megy a formája, a {{ui:pictureFrame.edgeBreak}} pedig mindkét látható élről leveszi az élességet.
+- {{ui:pictureFrame.edge}}: {{ui:pictureFrame.edge.plain}}, {{ui:pictureFrame.edge.waves}}, {{ui:pictureFrame.edge.scallops}}, {{ui:pictureFrame.edge.pearls}} vagy {{ui:pictureFrame.edge.zigzag}}, a {{ui:pictureFrame.edgeAmplitude}} és a {{ui:pictureFrame.edgePitch}} mezővel. A minta úgy oszlik el, hogy a keret körül egyenletesen záródjon.
+
+A beállítások alatti sor megmondja, legfeljebb mekkora lehet az üveg, a paszpartu és a hátlap, mennyi látszik a képből, és milyen mély a falc. Ahol a falcnak több hely kell, mint amennyi a lécben van, a léc magasabb vagy szélesebb lesz, és ezt is jelzi a sor.
+
+A nyomtatóasztalnál nagyobb keretet egyelőre a {{ui:editor.tool.split}} eszközzel vághatod szét. A képkeret háló, akár egy importált modell: csoportosítható, vágható, és STL- vagy 3MF-fájlként exportálható; a STEP-export kihagyja.
 
 ## Épületelemek makettházakhoz
 

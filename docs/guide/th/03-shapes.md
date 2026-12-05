@@ -30,7 +30,7 @@ summary: คลังรูปทรง การกำหนดขนาดด�
 - **{{ui:library.section.systems}}:** กล่องและแผ่นฐาน {{ui:shape.gridfinity}}, {{ui:shape.sbcBoard}} ซึ่งเป็นบอร์ดคอมพิวเตอร์ขนาดจริงเพื่อใช้ออกแบบเคสครอบ และ {{ui:shape.fan}} ทั้งพัดลมหอยโข่ง (radial blower) และพัดลมแกน (axial fan) ที่รูสกรูและช่องลมสามารถเจาะทะลุผนังได้
 - **{{ui:library.section.wallSystem}}:** {{ui:shape.skadis}}, {{ui:shape.skadisBin}}, {{ui:shape.skadisCup}} และ {{ui:shape.skadisBoard}} สำหรับแผ่นเพ็กบอร์ดที่มีร่อง 5 × 15 mm บนกริด 40 mm อ่านเพิ่มเติมได้ใน [เกลียวและกลไก](chapter:threads-and-mechanics)
 - **{{ui:library.section.lettering}}:** {{ui:shape.text}} รวมถึงแบบโค้งตามส่วนโค้งวงกลม, {{ui:shape.nameTag}}, {{ui:shape.iconTag}} และ {{ui:shape.qrCode}} อ่านเพิ่มเติมได้ใน [ข้อความ](chapter:text)
-- **{{ui:library.section.decorative}}:** {{ui:shape.star}}, {{ui:shape.heart}}, {{ui:shape.crescent}}, {{ui:shape.knurl}} สำหรับทำลวดลายกันลื่นที่ด้ามจับ และ {{ui:shape.patties}} แผ่นที่มีลวดลายสำหรับทำแผ่นฉลุลายและตราปั๊ม
+- **{{ui:library.section.decorative}}:** {{ui:shape.star}}, {{ui:shape.heart}}, {{ui:shape.crescent}}, {{ui:shape.knurl}} สำหรับทำลวดลายกันลื่นที่ด้ามจับ {{ui:shape.patties}} แผ่นที่มีลวดลายสำหรับทำแผ่นฉลุลายและตราปั๊ม และ {{ui:shape.pictureFrame}}
 - **{{ui:library.section.helpers}}:** {{ui:shape.ruler}} ซึ่งเป็นเครื่องมือวัดเพียงอย่างเดียวและจะไม่ปรากฏในการส่งออกไฟล์
 
 คุณสามารถสร้างรูปสามเหลี่ยมได้ 2 วิธี: {{ui:shape.polygon}} ที่มี 3 ด้านจะเป็นสามเหลี่ยมหน้าจั่วเหมือน "Roof" ใน Tinkercad และ {{ui:shape.wedge}} จะเป็นสามเหลี่ยมมุมฉาก ทั้งสองแบบเป็นปริซึมสามเหลี่ยมจริง หากต้องการทำรูสามเหลี่ยม ให้คัดลอกรูปทรง ปรับขนาดตัวสำเนาให้เล็กลง กำหนดให้เป็นรูเจาะ แล้วจัดแนวด้วย {{ui:editor.tool.centerOnWorkplane}} หรือ {{ui:editor.tool.align}} ทั้งสองคำสั่งทำงานโดยอิงจากกล่องขอบเขตของรูปทรง ซึ่งเป็นกล่องที่เล็กที่สุดที่ครอบรูปทรงนั้นไว้ ดังนั้นสี่เหลี่ยมจัตุรัสที่ถูกผ่าครึ่งก็ยังคงนับเป็นสี่เหลี่ยมจัตุรัสเต็มรูป การค้นหาคำสั่ง ([[Ctrl]]+[[K]]) ก็สามารถค้นหารูปทรงทั้งสองนี้ได้ด้วยคำว่า "triangle" หรือ "roof" เช่นกัน ในคุณสมบัติของรูปลิ่มยังแสดงค่า {{ui:prop.wedgeAngle}} ซึ่งเป็นมุมเอียงเทียบกับฐานพิมพ์ เมื่อพิมพ์ค่ามุมลงไป ความสูงจะปรับตามให้สอดคล้องกันโดยใช้ความกว้างเดิม ซึ่งสะดวกมากสำหรับการตั้งค่าระนาบทำงานบนพื้นผิวตามมุมที่ต้องการ
@@ -315,6 +315,20 @@ summary: คลังรูปทรง การกำหนดขนาดด�
 {{ui:inspector.pattiesSvg}} ที่อยู่ด้านล่างของการตั้งค่า จะบันทึกขอบแผ่นและรูปทรงทุกรูปออกมาเป็นไฟล์ภาพวาดในหน่วยมิลลิเมตร สำหรับนำไปใช้กับเครื่องตัดเลเซอร์หรือเครื่องตัดพล็อตเตอร์
 
 แผ่นลวดลายมีสถานะเป็นเมชเช่นเดียวกับโมเดลที่นำเข้า จึงสามารถจัดกลุ่ม ตัด และส่งออกเป็น STL หรือ 3MF ได้ แต่ในการส่งออกเป็น STEP จะไม่รวมแผ่นนี้เข้าไปด้วย
+
+## กรอบรูป
+
+{{ui:shape.pictureFrame}} คือกรอบสำหรับรูปถ่ายหรือภาพพิมพ์ ด้านหลังมีบ่าสำหรับใส่กระจก ภาพ แมท และแผ่นหลัง อยู่ในไลบรารีที่ {{ui:library.section.decorative}} กรอบจะวางหงายโดยให้ด้านหน้าหันขึ้น เพราะแบบนี้พิมพ์ได้โดยไม่ต้องมีซัพพอร์ต กรอบถูกสร้างขึ้นใหม่จากการตั้งค่าทุกครั้ง จึงเปลี่ยนแปลงทุกอย่างได้ตลอดเวลา:
+
+- {{ui:pictureFrame.format}}: ขนาดที่ใช้กันทั่วไป เช่น 13 × 18 ซม. หรือ A4 หรือ {{ui:pictureFrame.formatOwn}} พร้อม {{ui:pictureFrame.artWidth}} และ {{ui:pictureFrame.artHeight}} ส่วน {{ui:pictureFrame.overlap}} คือระยะที่กรอบยื่นทับขอบภาพด้านหน้า
+- {{ui:pictureFrame.glass}} {{ui:pictureFrame.artThickness}} และ {{ui:pictureFrame.backerThickness}} กำหนดความลึกของบ่า เมื่อเลือก {{ui:pictureFrame.mat}} จะมีแมทวางอยู่หน้ารูปถ่าย {{ui:pictureFrame.matBorder}} คือความกว้างของแมทที่มองเห็นรอบรูป และกรอบจะใหญ่ขึ้นเท่ากันนั้น
+- {{ui:pictureFrame.outline}}: {{ui:pictureFrame.outline.rect}} {{ui:pictureFrame.outline.rounded}} (พร้อม {{ui:pictureFrame.cornerRadius}}) {{ui:pictureFrame.outline.arch}} หรือ {{ui:pictureFrame.outline.oval}}
+- {{ui:pictureFrame.profile}}: {{ui:pictureFrame.profile.flat}} {{ui:pictureFrame.profile.bevel}} {{ui:pictureFrame.profile.rising}} {{ui:pictureFrame.profile.cove}} {{ui:pictureFrame.profile.bead}} {{ui:pictureFrame.profile.ogee}} {{ui:pictureFrame.profile.steps}} {{ui:pictureFrame.profile.astragal}} หรือ {{ui:pictureFrame.profile.channel}} โดย {{ui:pictureFrame.profileWidth}} และ {{ui:pictureFrame.profileHeight}} คือขนาดของไม้กรอบ {{ui:pictureFrame.relief}} คือความลึกของรูปทรง และ {{ui:pictureFrame.edgeBreak}} ช่วยลบความคมของขอบที่มองเห็นทั้งสองด้าน
+- {{ui:pictureFrame.edge}}: {{ui:pictureFrame.edge.plain}} {{ui:pictureFrame.edge.waves}} {{ui:pictureFrame.edge.scallops}} {{ui:pictureFrame.edge.pearls}} หรือ {{ui:pictureFrame.edge.zigzag}} พร้อม {{ui:pictureFrame.edgeAmplitude}} และ {{ui:pictureFrame.edgePitch}} ลวดลายจะถูกเว้นระยะให้บรรจบกันอย่างสม่ำเสมอรอบกรอบ
+
+บรรทัดใต้การตั้งค่าจะบอกว่ากระจก แมท และแผ่นหลังมีขนาดได้ไม่เกินเท่าไร มองเห็นภาพได้แค่ไหน และบ่าลึกเท่าไร ถ้าบ่าต้องการพื้นที่มากกว่าที่ไม้กรอบมี ไม้กรอบจะถูกสร้างให้สูงขึ้นหรือกว้างขึ้น และบรรทัดนี้ก็จะแจ้งไว้ด้วย
+
+ตอนนี้กรอบที่ใหญ่กว่าฐานพิมพ์สามารถตัดแบ่งได้ด้วย {{ui:editor.tool.split}} กรอบรูปมีสถานะเป็นเมชเช่นเดียวกับโมเดลที่นำเข้า จึงสามารถจัดกลุ่ม ตัด และส่งออกเป็น STL หรือ 3MF ได้ แต่ในการส่งออกเป็น STEP จะไม่รวมกรอบนี้เข้าไปด้วย
 
 ## ชิ้นส่วนอาคารสำหรับบ้านจำลอง
 

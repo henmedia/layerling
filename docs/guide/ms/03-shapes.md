@@ -30,7 +30,7 @@ Apa yang ditawarkan oleh pustaka:
 - **{{ui:library.section.systems}}:** bekas dan plat tapak {{ui:shape.gridfinity}}, {{ui:shape.sbcBoard}}, iaitu komputer papan tunggal mengikut saiz sebenar untuk membina bekas di sekelilingnya, serta {{ui:shape.fan}}, penghembus jejarian dan kipas paksi yang lubang skru dan bukaan udaranya boleh menembusi dinding.
 - **{{ui:library.section.wallSystem}}:** {{ui:shape.skadis}}, {{ui:shape.skadisBin}}, {{ui:shape.skadisCup}} dan {{ui:shape.skadisBoard}} untuk papan berlubang dengan slot 5 × 15 mm pada grid 40 mm. Lanjut dalam [Ulir dan mekanik](chapter:threads-and-mechanics).
 - **{{ui:library.section.lettering}}:** {{ui:shape.text}}, juga sepanjang lengkok bulatan, {{ui:shape.nameTag}}, {{ui:shape.iconTag}} dan {{ui:shape.qrCode}}. Lanjut dalam [Teks](chapter:text).
-- **{{ui:library.section.decorative}}:** {{ui:shape.star}}, {{ui:shape.heart}}, {{ui:shape.crescent}}, {{ui:shape.knurl}} untuk cengkaman dan {{ui:shape.patties}}, iaitu plat bercorak untuk stensil dan cop.
+- **{{ui:library.section.decorative}}:** {{ui:shape.star}}, {{ui:shape.heart}}, {{ui:shape.crescent}}, {{ui:shape.knurl}} untuk cengkaman, {{ui:shape.patties}}, iaitu plat bercorak untuk stensil dan cop, serta {{ui:shape.pictureFrame}}.
 - **{{ui:library.section.helpers}}:** {{ui:shape.ruler}}, yang hanya merupakan alat pengukur dan tidak pernah muncul dalam eksport.
 
 Anda boleh mendapatkan segi tiga melalui dua cara: {{ui:shape.polygon}} dengan tiga sisi ialah segi tiga sama kaki, iaitu "Roof" dalam Tinkercad, manakala {{ui:shape.wedge}} ialah segi tiga bersudut tegak. Kedua-duanya ialah prisma segi tiga sebenar. Untuk lubang segi tiga, salin bentuk tersebut, kecilkan salinannya, tandakannya sebagai lubang dan jajarkannya dengan {{ui:editor.tool.centerOnWorkplane}} atau {{ui:editor.tool.align}}. Kedua-duanya berfungsi dengan kotak sempadan bentuk itu, iaitu kotak terkecil yang merangkuminya, maka segi empat sama yang dibelah dua masih dikira sebagai segi empat sama penuh. Carian arahan ([[Ctrl]]+[[K]]) juga menemui kedua-dua bentuk ini di bawah "triangle" atau "roof". Sifat baji turut memaparkan {{ui:prop.wedgeAngle}}, iaitu sudut kecondongannya terhadap plat. Taip suatu sudut dan ketinggiannya berubah mengikut kelebaran yang sama, yang sangat berguna untuk menetapkan satah kerja permukaan pada sudut tertentu.
@@ -315,6 +315,20 @@ Di bawah {{ui:patties.group.figures}}, satu bentuk diulangi - salah satu daripad
 {{ui:inspector.pattiesSvg}}, di bawah tetapan, menyimpan pinggir plat dan setiap bentuk sebagai lukisan dalam milimeter, untuk pemotong laser atau pemplot pemotong.
 
 Plat corak ialah mesh, seperti model yang diimport: ia boleh dikumpulkan, dipotong dan dieksport sebagai STL atau 3MF, manakala eksport STEP mengabaikannya.
+
+## Bingkai gambar
+
+{{ui:shape.pictureFrame}} ialah bingkai untuk foto atau cetakan, dengan rabet di belakang untuk kaca, gambar, mat dan papan belakang. Anda boleh menemuinya dalam pustaka di bawah {{ui:library.section.decorative}}. Ia berbaring terlentang dengan bahagian depan menghadap ke atas, kerana begitulah ia dicetak tanpa sokongan. Bingkai ini dibina daripada tetapannya setiap kali, jadi kesemuanya boleh diubah pada bila-bila masa:
+
+- {{ui:pictureFrame.format}}: saiz biasa seperti 13 × 18 cm atau A4, atau {{ui:pictureFrame.formatOwn}} dengan {{ui:pictureFrame.artWidth}} dan {{ui:pictureFrame.artHeight}}. {{ui:pictureFrame.overlap}} ialah sejauh mana bingkai menutupi tepi gambar di bahagian depan.
+- {{ui:pictureFrame.glass}}, {{ui:pictureFrame.artThickness}} dan {{ui:pictureFrame.backerThickness}} menentukan kedalaman rabet. Dengan {{ui:pictureFrame.mat}}, sekeping mat diletakkan di depan foto; {{ui:pictureFrame.matBorder}} ialah lebar mat yang kelihatan di sekeliling foto, dan bingkai bertambah besar sebanyak itu.
+- {{ui:pictureFrame.outline}}: {{ui:pictureFrame.outline.rect}}, {{ui:pictureFrame.outline.rounded}} (dengan {{ui:pictureFrame.cornerRadius}}), {{ui:pictureFrame.outline.arch}} atau {{ui:pictureFrame.outline.oval}}.
+- {{ui:pictureFrame.profile}}: {{ui:pictureFrame.profile.flat}}, {{ui:pictureFrame.profile.bevel}}, {{ui:pictureFrame.profile.rising}}, {{ui:pictureFrame.profile.cove}}, {{ui:pictureFrame.profile.bead}}, {{ui:pictureFrame.profile.ogee}}, {{ui:pictureFrame.profile.steps}}, {{ui:pictureFrame.profile.astragal}} atau {{ui:pictureFrame.profile.channel}}. {{ui:pictureFrame.profileWidth}} dan {{ui:pictureFrame.profileHeight}} ialah saiz bilah, {{ui:pictureFrame.relief}} ialah kedalaman bentuknya, dan {{ui:pictureFrame.edgeBreak}} menghilangkan ketajaman kedua-dua tepi yang kelihatan.
+- {{ui:pictureFrame.edge}}: {{ui:pictureFrame.edge.plain}}, {{ui:pictureFrame.edge.waves}}, {{ui:pictureFrame.edge.scallops}}, {{ui:pictureFrame.edge.pearls}} atau {{ui:pictureFrame.edge.zigzag}}, dengan {{ui:pictureFrame.edgeAmplitude}} dan {{ui:pictureFrame.edgePitch}}. Corak dijarakkan supaya ia bertemu dengan sekata di sekeliling bingkai.
+
+Baris di bawah tetapan menyatakan saiz maksimum kaca, mat dan papan belakang, berapa banyak gambar yang kelihatan, dan kedalaman rabet. Jika rabet memerlukan lebih banyak ruang daripada yang ada pada bilah, bilah dibina lebih tinggi atau lebih lebar, dan baris itu juga menyatakannya.
+
+Buat masa ini, bingkai yang lebih besar daripada katil cetak boleh dipotong dengan {{ui:editor.tool.split}}. Bingkai gambar ialah mesh, seperti model yang diimport: ia boleh dikumpulkan, dipotong dan dieksport sebagai STL atau 3MF, manakala eksport STEP mengabaikannya.
 
 ## Bahagian bangunan untuk rumah model
 

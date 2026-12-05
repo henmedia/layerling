@@ -30,7 +30,7 @@ La libreria contiene:
 - **{{ui:library.section.systems}}:** contenitori e piastre {{ui:shape.gridfinity}}, e {{ui:shape.sbcBoard}}, un computer a scheda singola in scala reale attorno a cui costruire un case, e {{ui:shape.fan}}, ventole radiali e assiali i cui fori per le viti e le cui aperture per l’aria possono attraversare una parete.
 - **{{ui:library.section.wallSystem}}:** il {{ui:shape.skadis}}, il {{ui:shape.skadisBin}}, il {{ui:shape.skadisCup}} e il {{ui:shape.skadisBoard}}, per pannelli forati con fessure di 5 × 15 mm su una griglia di 40 mm. Altre informazioni in [Filettature e meccanica](chapter:threads-and-mechanics).
 - **{{ui:library.section.lettering}}:** {{ui:shape.text}}, anche disposto lungo un arco circolare, {{ui:shape.nameTag}}, {{ui:shape.iconTag}} e {{ui:shape.qrCode}}. Altre informazioni in [Testo](chapter:text).
-- **{{ui:library.section.decorative}}:** {{ui:shape.star}}, {{ui:shape.heart}}, {{ui:shape.crescent}}, {{ui:shape.knurl}} per le impugnature e {{ui:shape.patties}}, una piastra a motivo per stencil e timbri.
+- **{{ui:library.section.decorative}}:** {{ui:shape.star}}, {{ui:shape.heart}}, {{ui:shape.crescent}}, {{ui:shape.knurl}} per le impugnature, {{ui:shape.patties}}, una piastra a motivo per stencil e timbri, e la {{ui:shape.pictureFrame}}.
 - **{{ui:library.section.helpers}}:** {{ui:shape.ruler}}, che è solo uno strumento di misura e non compare mai nelle esportazioni.
 
 Puoi ottenere un triangolo in due modi: {{ui:shape.polygon}} con tre lati crea un triangolo isoscele, il “Tetto” di Tinkercad; {{ui:shape.wedge}} crea invece un triangolo rettangolo. Entrambi sono veri prismi triangolari. Per creare un foro triangolare, duplica la forma, rimpicciolisci la copia, impostala come foro e allineala con {{ui:editor.tool.centerOnWorkplane}} o {{ui:editor.tool.align}}. Entrambi i comandi usano il riquadro d’ingombro della forma, cioè il più piccolo parallelepipedo che la contiene; perciò anche un quadrato tagliato a metà viene considerato un quadrato intero. La ricerca dei comandi ([[Ctrl]]+[[K]]) trova entrambe le forme anche cercando “triangolo” o “tetto”. Le proprietà del cuneo mostrano anche {{ui:prop.wedgeAngle}}, l'angolo della sua pendenza rispetto al piatto. Digita un angolo e l'altezza cambia di conseguenza a parità di larghezza, utile per inclinare un piano di lavoro su una faccia.
@@ -311,6 +311,20 @@ Con {{ui:patties.group.figures}} viene ripetuta una sola figura: un cuore, una g
 {{ui:inspector.pattiesSvg}}, sotto le impostazioni, salva il bordo della piastra e ogni figura come disegno in millimetri, per un taglio laser o un plotter da taglio.
 
 Una piastra a motivo è una mesh, come un modello importato: si può raggruppare, tagliare ed esportare come STL o 3MF; un'esportazione STEP la tralascia.
+
+## Una cornice
+
+{{ui:shape.pictureFrame}} è una cornice per una foto o una stampa, con una battuta sul retro per vetro, immagine, passe-partout e retro. Si trova nella libreria sotto {{ui:library.section.decorative}}. È coricata sul dorso, con la faccia in alto, perché così si stampa senza supporti. La cornice viene costruita ogni volta dalle sue impostazioni, quindi tutto si può cambiare in qualsiasi momento:
+
+- {{ui:pictureFrame.format}}: un formato comune come 13 × 18 cm o A4, oppure {{ui:pictureFrame.formatOwn}} con {{ui:pictureFrame.artWidth}} e {{ui:pictureFrame.artHeight}}. {{ui:pictureFrame.overlap}} indica quanto la cornice copre il bordo dell'immagine sul davanti.
+- {{ui:pictureFrame.glass}}, {{ui:pictureFrame.artThickness}} e {{ui:pictureFrame.backerThickness}} stabiliscono quanto è profonda la battuta. Con {{ui:pictureFrame.mat}} un passe-partout sta davanti alla foto; {{ui:pictureFrame.matBorder}} è quanto se ne vede intorno alla foto, e la cornice cresce di altrettanto.
+- {{ui:pictureFrame.outline}}: {{ui:pictureFrame.outline.rect}}, {{ui:pictureFrame.outline.rounded}} (con {{ui:pictureFrame.cornerRadius}}), {{ui:pictureFrame.outline.arch}} o {{ui:pictureFrame.outline.oval}}.
+- {{ui:pictureFrame.profile}}: {{ui:pictureFrame.profile.flat}}, {{ui:pictureFrame.profile.bevel}}, {{ui:pictureFrame.profile.rising}}, {{ui:pictureFrame.profile.cove}}, {{ui:pictureFrame.profile.bead}}, {{ui:pictureFrame.profile.ogee}}, {{ui:pictureFrame.profile.steps}}, {{ui:pictureFrame.profile.astragal}} o {{ui:pictureFrame.profile.channel}}. {{ui:pictureFrame.profileWidth}} e {{ui:pictureFrame.profileHeight}} sono le misure dell'asta, {{ui:pictureFrame.relief}} quanto è profonda la sua forma, e {{ui:pictureFrame.edgeBreak}} toglie il filo ai due spigoli visibili.
+- {{ui:pictureFrame.edge}}: {{ui:pictureFrame.edge.plain}}, {{ui:pictureFrame.edge.waves}}, {{ui:pictureFrame.edge.scallops}}, {{ui:pictureFrame.edge.pearls}} o {{ui:pictureFrame.edge.zigzag}}, con {{ui:pictureFrame.edgeAmplitude}} e {{ui:pictureFrame.edgePitch}}. Il motivo è distribuito in modo da chiudersi uniformemente tutto intorno alla cornice.
+
+La riga sotto le impostazioni dice quanto possono essere grandi al massimo vetro, passe-partout e retro, quanto si vede dell'immagine e quanto è profonda la battuta. Se la battuta richiede più spazio di quello che l'asta ha, l'asta viene costruita più alta o più larga, e anche questo è indicato nella riga.
+
+Per ora una cornice più grande del piano di stampa si può tagliare con {{ui:editor.tool.split}}. Una cornice è una mesh, come un modello importato: si può raggruppare, tagliare ed esportare come STL o 3MF; un'esportazione STEP la tralascia.
 
 ## Elementi per case in miniatura
 

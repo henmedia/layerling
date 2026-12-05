@@ -327,6 +327,7 @@ export const settingKinds = {
   bentTubeSegments: ["bentTube"],
   patties: ["patties"],
   vase: ["vase"],
+  pictureFrame: ["pictureFrame"],
   text: ["text"],
   font: ["text"],
   textCurved: ["text"],

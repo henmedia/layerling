@@ -30,7 +30,7 @@ What the library offers:
 - **{{ui:library.section.systems}}:** {{ui:shape.gridfinity}} bins and baseplates, the {{ui:shape.sbcBoard}}, a single-board computer true to size to build a case around, and the {{ui:shape.fan}}, radial blowers and axial fans whose screw holes and air openings can reach through a wall.
 - **{{ui:library.section.wallSystem}}:** the {{ui:shape.skadis}}, the {{ui:shape.skadisBin}}, the {{ui:shape.skadisCup}} and the {{ui:shape.skadisBoard}}, for pegboards with 5 × 15 mm slots on a 40 mm grid. More in [Threads and mechanics](chapter:threads-and-mechanics).
 - **{{ui:library.section.lettering}}:** {{ui:shape.text}}, also along a circular arc, the {{ui:shape.nameTag}}, the {{ui:shape.iconTag}} and the {{ui:shape.qrCode}}. More in [Text](chapter:text).
-- **{{ui:library.section.decorative}}:** {{ui:shape.star}}, {{ui:shape.heart}}, {{ui:shape.crescent}}, the {{ui:shape.knurl}} for grips and {{ui:shape.patties}}, a plate with a pattern for stencils and stamps.
+- **{{ui:library.section.decorative}}:** {{ui:shape.star}}, {{ui:shape.heart}}, {{ui:shape.crescent}}, the {{ui:shape.knurl}} for grips, {{ui:shape.patties}}, a plate with a pattern for stencils and stamps, and the {{ui:shape.pictureFrame}}.
 - **{{ui:library.section.helpers}}:** the {{ui:shape.ruler}}, which is only a measuring tool and never shows up in an export.
 
 You get a triangle in two ways: the {{ui:shape.polygon}} with three sides is an isosceles triangle, the "Roof" of Tinkercad, and the {{ui:shape.wedge}} is a right triangle. Both are true triangular prisms. For a triangular hole, copy the shape, make the copy smaller, mark it as a hole and line it up with {{ui:editor.tool.centerOnWorkplane}} or {{ui:editor.tool.align}}. Both work with the shape's bounding box, the smallest box that encloses it, so a halved square still counts as a whole square. The command search ([[Ctrl]]+[[K]]) also finds both shapes under "triangle" or "roof". The wedge's properties also show {{ui:prop.wedgeAngle}}, the angle of its slope to the plate. Type an angle and the height changes to match at the same width, which is handy for setting a face workplane at an angle.
@@ -315,6 +315,20 @@ Under {{ui:patties.group.figures}} one figure is repeated - one of the ready one
 {{ui:inspector.pattiesSvg}}, below the settings, saves the plate's edge and every figure as a drawing in millimetres, for a laser cutter or a cutting plotter.
 
 A pattern plate is a mesh, like an imported model: it can be grouped, cut and exported as STL or 3MF, and a STEP export leaves it out.
+
+## A picture frame
+
+{{ui:shape.pictureFrame}} is a frame for a photo or a print, with a rabbet at the back for glass, picture, mat and backing. You find it in the library under {{ui:library.section.decorative}}. It lies on its back, face up, the way it prints without supports. The frame is built from its settings every time, so all of it can be changed at any time:
+
+- {{ui:pictureFrame.format}}: a common size such as 13 × 18 cm or A4, or {{ui:pictureFrame.formatOwn}} with {{ui:pictureFrame.artWidth}} and {{ui:pictureFrame.artHeight}}. {{ui:pictureFrame.overlap}} is how far the frame reaches over the picture's edge at the front.
+- {{ui:pictureFrame.glass}}, {{ui:pictureFrame.artThickness}} and {{ui:pictureFrame.backerThickness}} set how deep the rabbet is. With {{ui:pictureFrame.mat}} a mat lies in front of the photo; {{ui:pictureFrame.matBorder}} is how wide it shows round the photo, and the frame grows by that much.
+- {{ui:pictureFrame.outline}}: {{ui:pictureFrame.outline.rect}}, {{ui:pictureFrame.outline.rounded}} (with {{ui:pictureFrame.cornerRadius}}), {{ui:pictureFrame.outline.arch}} or {{ui:pictureFrame.outline.oval}}.
+- {{ui:pictureFrame.profile}}: {{ui:pictureFrame.profile.flat}}, {{ui:pictureFrame.profile.bevel}}, {{ui:pictureFrame.profile.rising}}, {{ui:pictureFrame.profile.cove}}, {{ui:pictureFrame.profile.bead}}, {{ui:pictureFrame.profile.ogee}}, {{ui:pictureFrame.profile.steps}}, {{ui:pictureFrame.profile.astragal}} or {{ui:pictureFrame.profile.channel}}. {{ui:pictureFrame.profileWidth}} and {{ui:pictureFrame.profileHeight}} are the moulding's size, {{ui:pictureFrame.relief}} how deep its shape goes, and {{ui:pictureFrame.edgeBreak}} takes the sharpness off both visible edges.
+- {{ui:pictureFrame.edge}}: {{ui:pictureFrame.edge.plain}}, {{ui:pictureFrame.edge.waves}}, {{ui:pictureFrame.edge.scallops}}, {{ui:pictureFrame.edge.pearls}} or {{ui:pictureFrame.edge.zigzag}}, with {{ui:pictureFrame.edgeAmplitude}} and {{ui:pictureFrame.edgePitch}}. The pattern is spaced so that it closes evenly round the frame.
+
+The line under the settings says what size glass, mat and backing may be at most, how much of the picture shows, and how deep the rabbet is. Where the rabbet needs more room than the moulding has, the moulding is built higher or wider, and the line says so too.
+
+A frame larger than the print bed can be cut with {{ui:editor.tool.split}} for now. A picture frame is a mesh, like an imported model: it can be grouped, cut and exported as STL or 3MF, and a STEP export leaves it out.
 
 ## Building parts for model houses
 

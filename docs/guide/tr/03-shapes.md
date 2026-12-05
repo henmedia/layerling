@@ -30,7 +30,7 @@ Kütüphanenin sundukları:
 - **{{ui:library.section.systems}}:** {{ui:shape.gridfinity}} kutuları ve taban plakaları, etrafına kasa tasarlamak için gerçek ölçülerde tek kartlı bilgisayar modeli {{ui:shape.sbcBoard}} ve vida delikleri ile hava açıklıkları bir duvarı boydan boya geçebilen radyal üfleyiciler ile eksenel fanlar sunan {{ui:shape.fan}}.
 - **{{ui:library.section.wallSystem}}:** 40 mm ızgarada 5 × 15 mm yuvaları olan delikli panolar için {{ui:shape.skadis}}, {{ui:shape.skadisBin}}, {{ui:shape.skadisCup}} ve {{ui:shape.skadisBoard}}. Ayrıntılar için bkz. [Dişler ve mekanik](chapter:threads-and-mechanics).
 - **{{ui:library.section.lettering}}:** dairesel bir yay boyunca da yerleştirilebilen {{ui:shape.text}}, {{ui:shape.nameTag}}, {{ui:shape.iconTag}} ve {{ui:shape.qrCode}}. Ayrıntılar için bkz. [Metin](chapter:text).
-- **{{ui:library.section.decorative}}:** {{ui:shape.star}}, {{ui:shape.heart}}, {{ui:shape.crescent}}, tutamak yüzeyleri için {{ui:shape.knurl}} ve şablonlar ile damgalar için desenli bir plaka olan {{ui:shape.patties}}.
+- **{{ui:library.section.decorative}}:** {{ui:shape.star}}, {{ui:shape.heart}}, {{ui:shape.crescent}}, tutamak yüzeyleri için {{ui:shape.knurl}}, şablonlar ile damgalar için desenli bir plaka olan {{ui:shape.patties}} ve {{ui:shape.pictureFrame}}.
 - **{{ui:library.section.helpers}}:** yalnızca bir ölçüm aracı olan ve dışa aktarımlarda asla yer almayan {{ui:shape.ruler}}.
 
 Üçgen elde etmenin iki yolu vardır: üç kenarlı {{ui:shape.polygon}} bir ikizkenar üçgendir — Tinkercad'deki "Roof" gibi — ve {{ui:shape.wedge}} bir dik üçgendir. İkisi de gerçek üçgen prizmadır. Üçgen bir delik için şekli kopyalayın, kopyayı küçültün, delik olarak işaretleyin ve {{ui:editor.tool.centerOnWorkplane}} veya {{ui:editor.tool.align}} ile hizalayın. İkisi de şeklin sınır kutusuyla — yani onu çevreleyen en küçük kutuyla — çalışır; bu nedenle ikiye bölünmüş bir kare hâlâ tam bir kare olarak hesaplanır. Komut araması ([[Ctrl]]+[[K]]) da her iki şekli "üçgen" veya "çatı" (ya da "triangle" / "roof") aramalarında bulur. Takozun özelliklerinde eğimin plakaya göre açısı olan {{ui:prop.wedgeAngle}} da yer alır. Bir açı girdiğinizde genişlik aynı kalarak yükseklik buna uyacak biçimde değişir; bu da eğimli bir yüzey çalışma düzlemi ayarlamak için kullanışlıdır.
@@ -315,6 +315,20 @@ Düz, yuvarlak bir vazo, döndürülmüş bir eskiz gibi tam bir katı gövdedir
 Ayarların altındaki {{ui:inspector.pattiesSvg}}, lazer kesici veya kesim plotteri için plakanın kenarını ve her figürü milimetre cinsinden bir çizim olarak kaydeder.
 
 Desen plakası, içe aktarılmış bir model gibi bir ağdır: gruplandırılabilir, kesilebilir ve STL veya 3MF olarak dışa aktarılabilir; STEP dışa aktarımı ise onu dışarıda bırakır.
+
+## Bir resim çerçevesi
+
+{{ui:shape.pictureFrame}}, bir fotoğraf veya baskı için arkasında cam, resim, paspartu ve arka panel için lamba bulunan bir çerçevedir. Kitaplıkta {{ui:library.section.decorative}} altında bulabilirsiniz. Ön yüzü yukarı bakacak şekilde sırtüstü yatar, çünkü desteksiz böyle basılır. Çerçeve her seferinde ayarlarından yeniden oluşturulur, bu nedenle her şey dilediğiniz zaman değiştirilebilir:
+
+- {{ui:pictureFrame.format}}: 13 × 18 cm veya A4 gibi yaygın bir boyut ya da {{ui:pictureFrame.artWidth}} ve {{ui:pictureFrame.artHeight}} ile {{ui:pictureFrame.formatOwn}}. {{ui:pictureFrame.overlap}}, çerçevenin önde resmin kenarının üzerine ne kadar bindiğidir.
+- {{ui:pictureFrame.glass}}, {{ui:pictureFrame.artThickness}} ve {{ui:pictureFrame.backerThickness}} lambanın ne kadar derin olduğunu belirler. {{ui:pictureFrame.mat}} ile fotoğrafın önüne bir paspartu gelir; {{ui:pictureFrame.matBorder}} paspartunun fotoğrafın çevresinde ne kadar geniş göründüğüdür ve çerçeve de o kadar büyür.
+- {{ui:pictureFrame.outline}}: {{ui:pictureFrame.outline.rect}}, {{ui:pictureFrame.outline.rounded}} ({{ui:pictureFrame.cornerRadius}} ile), {{ui:pictureFrame.outline.arch}} veya {{ui:pictureFrame.outline.oval}}.
+- {{ui:pictureFrame.profile}}: {{ui:pictureFrame.profile.flat}}, {{ui:pictureFrame.profile.bevel}}, {{ui:pictureFrame.profile.rising}}, {{ui:pictureFrame.profile.cove}}, {{ui:pictureFrame.profile.bead}}, {{ui:pictureFrame.profile.ogee}}, {{ui:pictureFrame.profile.steps}}, {{ui:pictureFrame.profile.astragal}} veya {{ui:pictureFrame.profile.channel}}. {{ui:pictureFrame.profileWidth}} ve {{ui:pictureFrame.profileHeight}} çıtanın ölçüleridir, {{ui:pictureFrame.relief}} şeklinin ne kadar derine indiğini belirler, {{ui:pictureFrame.edgeBreak}} ise görünen iki kenarın keskinliğini alır.
+- {{ui:pictureFrame.edge}}: {{ui:pictureFrame.edge.plain}}, {{ui:pictureFrame.edge.waves}}, {{ui:pictureFrame.edge.scallops}}, {{ui:pictureFrame.edge.pearls}} veya {{ui:pictureFrame.edge.zigzag}}; {{ui:pictureFrame.edgeAmplitude}} ve {{ui:pictureFrame.edgePitch}} ile birlikte. Desen, çerçevenin çevresinde eşit biçimde kapanacak şekilde aralıklandırılır.
+
+Ayarların altındaki satır camın, paspartunun ve arka panelin en fazla ne büyüklükte olabileceğini, resmin ne kadarının göründüğünü ve lambanın ne kadar derin olduğunu söyler. Lambanın çıtadakinden daha fazla yere ihtiyacı olduğunda çıta daha yüksek veya daha geniş yapılır ve satır bunu da belirtir.
+
+Baskı tablasından büyük bir çerçeve şimdilik {{ui:editor.tool.split}} ile kesilebilir. Resim çerçevesi, içe aktarılmış bir model gibi bir ağdır: gruplandırılabilir, kesilebilir ve STL veya 3MF olarak dışa aktarılabilir; STEP dışa aktarımı ise onu dışarıda bırakır.
 
 ## Maket evler için yapı parçaları
 

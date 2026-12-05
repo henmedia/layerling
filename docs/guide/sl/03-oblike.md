@@ -30,7 +30,7 @@ Kaj ponuja knjižnica:
 - **{{ui:library.section.systems}}:** posode in podstavki {{ui:shape.gridfinity}} ter {{ui:shape.sbcBoard}}, enoploščni računalnik v pravi velikosti, okoli katerega zgradiš ohišje, in {{ui:shape.fan}}, radialni in aksialni ventilatorji, katerih luknje za vijake in zračne odprtine lahko segajo skozi steno.
 - **{{ui:library.section.wallSystem}}:** {{ui:shape.skadis}}, {{ui:shape.skadisBin}}, {{ui:shape.skadisCup}} in {{ui:shape.skadisBoard}} za luknjaste plošče z režami 5 × 15 mm v mreži 40 mm. Več v poglavju [Navoji in mehanika](chapter:navoji-in-mehanika).
 - **{{ui:library.section.lettering}}:** {{ui:shape.text}}, tudi na krožnem loku, {{ui:shape.nameTag}}, {{ui:shape.iconTag}} in {{ui:shape.qrCode}}. Več v poglavju [Besedilo](chapter:besedilo).
-- **{{ui:library.section.decorative}}:** {{ui:shape.star}}, {{ui:shape.heart}}, {{ui:shape.crescent}}, {{ui:shape.knurl}} za ročaje in {{ui:shape.patties}}, plošča z vzorcem za šablone in žige.
+- **{{ui:library.section.decorative}}:** {{ui:shape.star}}, {{ui:shape.heart}}, {{ui:shape.crescent}}, {{ui:shape.knurl}} za ročaje, {{ui:shape.patties}}, plošča z vzorcem za šablone in žige, ter {{ui:shape.pictureFrame}}.
 - **{{ui:library.section.helpers}}:** {{ui:shape.ruler}}, ki je samo merilno orodje in se v nobenem izvozu ne pojavi.
 
 Trikotnik dobiš na dva načina: {{ui:shape.polygon}} s tremi stranicami je enakokraki trikotnik, »streha« iz Tinkercada, {{ui:shape.wedge}} pa pravokotni. Oba sta prava trikotna prizma. Za trikotno luknjo oblike kopiraš, kopijo narediš manjšo, jo označiš kot luknjo in jo poravnaš z {{ui:editor.tool.centerOnWorkplane}} ali {{ui:editor.tool.align}}. Oboje dela z obdajajočo škatlo oblike, torej najmanjšim kvadrom, ki jo obdaja; razpolovljen kvadrat zato še vedno velja kot cel kvadrat. Z iskanjem ukazov ([[Ctrl]]+[[K]]) najdeš obe obliki tudi pod »trikotnik« ali »streha«. Lastnosti klina kažejo tudi {{ui:prop.wedgeAngle}}, kot njegove poševnine glede na ploščo. Vpišite kot in višina se pri enaki širini ustrezno spremeni, kar je priročno za nagib delovne ravnine na ploskvi.
@@ -315,6 +315,20 @@ Pri vzorcu {{ui:patties.group.figures}} se ponavlja en lik: srce, kaplja, luna, 
 {{ui:inspector.pattiesSvg}} pod nastavitvami shrani rob plošče in vsak lik kot risbo v milimetrih, za laserski rezalnik ali rezalni ploter.
 
 Plošča z vzorcem je mreža kot uvožen model: mogoče jo je združiti, rezati in izvoziti kot STL ali 3MF; izvoz STEP jo izpusti.
+
+## Okvir za sliko
+
+{{ui:shape.pictureFrame}} je okvir za fotografijo ali tisk, z utorom zadaj za steklo, sliko, paspartu in hrbtno ploščo. Najdete ga v knjižnici pod {{ui:library.section.decorative}}. Leži na hrbtu, s sprednjo stranjo navzgor, ker se tako natisne brez podpor. Okvir se vsakič zgradi iz svojih nastavitev, zato je vse mogoče kadar koli spremeniti:
+
+- {{ui:pictureFrame.format}}: običajna velikost, kot je 13 × 18 cm ali A4, ali {{ui:pictureFrame.formatOwn}} z nastavitvama {{ui:pictureFrame.artWidth}} in {{ui:pictureFrame.artHeight}}. {{ui:pictureFrame.overlap}} pove, koliko okvir spredaj sega čez rob slike.
+- {{ui:pictureFrame.glass}}, {{ui:pictureFrame.artThickness}} in {{ui:pictureFrame.backerThickness}} določajo, kako globok je utor. Z možnostjo {{ui:pictureFrame.mat}} pred fotografijo leži paspartu; {{ui:pictureFrame.matBorder}} je širina, v kateri se vidi okoli fotografije, in za toliko se okvir poveča.
+- {{ui:pictureFrame.outline}}: {{ui:pictureFrame.outline.rect}}, {{ui:pictureFrame.outline.rounded}} (z nastavitvijo {{ui:pictureFrame.cornerRadius}}), {{ui:pictureFrame.outline.arch}} ali {{ui:pictureFrame.outline.oval}}.
+- {{ui:pictureFrame.profile}}: {{ui:pictureFrame.profile.flat}}, {{ui:pictureFrame.profile.bevel}}, {{ui:pictureFrame.profile.rising}}, {{ui:pictureFrame.profile.cove}}, {{ui:pictureFrame.profile.bead}}, {{ui:pictureFrame.profile.ogee}}, {{ui:pictureFrame.profile.steps}}, {{ui:pictureFrame.profile.astragal}} ali {{ui:pictureFrame.profile.channel}}. {{ui:pictureFrame.profileWidth}} in {{ui:pictureFrame.profileHeight}} sta meri letve, {{ui:pictureFrame.relief}} pove, kako globoko gre njena oblika, {{ui:pictureFrame.edgeBreak}} pa vzame ostrino obema vidnima robovoma.
+- {{ui:pictureFrame.edge}}: {{ui:pictureFrame.edge.plain}}, {{ui:pictureFrame.edge.waves}}, {{ui:pictureFrame.edge.scallops}}, {{ui:pictureFrame.edge.pearls}} ali {{ui:pictureFrame.edge.zigzag}}, z nastavitvama {{ui:pictureFrame.edgeAmplitude}} in {{ui:pictureFrame.edgePitch}}. Vzorec je razporejen tako, da se okoli okvirja enakomerno sklene.
+
+Vrstica pod nastavitvami pove, kako veliki smejo biti največ steklo, paspartu in hrbtna plošča, koliko slike se vidi in kako globok je utor. Kjer utor potrebuje več prostora, kot ga ima letev, se letev zgradi višja ali širša, in tudi to piše v vrstici.
+
+Okvir, ki je večji od tiskalne podlage, lahko zaenkrat razrežete z orodjem {{ui:editor.tool.split}}. Okvir za sliko je mreža kot uvožen model: mogoče ga je združiti, rezati in izvoziti kot STL ali 3MF; izvoz STEP ga izpusti.
 
 ## Gradbeni deli za modelne hiše
 

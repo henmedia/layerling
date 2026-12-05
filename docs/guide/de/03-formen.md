@@ -30,7 +30,7 @@ Was die Bibliothek bietet:
 - **{{ui:library.section.systems}}:** {{ui:shape.gridfinity}}-Behälter und -Bodenplatten, die {{ui:shape.sbcBoard}}, ein Einplatinencomputer in echter Größe, um ein Gehäuse darum zu bauen, und den {{ui:shape.fan}}, Radial- und Axiallüfter, deren Schraublöcher und Luftöffnungen durch eine Wand reichen können.
 - **{{ui:library.section.wallSystem}}:** der {{ui:shape.skadis}}, die {{ui:shape.skadisBin}}, der {{ui:shape.skadisCup}} und das {{ui:shape.skadisBoard}}, für Lochwände mit 5 × 15 mm großen Schlitzen im 40-mm-Raster. Mehr im Kapitel [Gewinde und Mechanik](chapter:gewinde-und-mechanik).
 - **{{ui:library.section.lettering}}:** {{ui:shape.text}}, auch auf einem Kreisbogen, das {{ui:shape.nameTag}}, das {{ui:shape.iconTag}} und der {{ui:shape.qrCode}}. Mehr im Kapitel [Text](chapter:text).
-- **{{ui:library.section.decorative}}:** {{ui:shape.star}}, {{ui:shape.heart}}, {{ui:shape.crescent}}, die {{ui:shape.knurl}} für Griffe und {{ui:shape.patties}}, eine Platte mit Muster für Schablonen und Stempel.
+- **{{ui:library.section.decorative}}:** {{ui:shape.star}}, {{ui:shape.heart}}, {{ui:shape.crescent}}, die {{ui:shape.knurl}} für Griffe, {{ui:shape.patties}}, eine Platte mit Muster für Schablonen und Stempel, und der {{ui:shape.pictureFrame}}.
 - **{{ui:library.section.helpers}}:** das {{ui:shape.ruler}}, das nur ein Messwerkzeug ist und in keinem Export auftaucht.
 
 Ein Dreieck bekommst du auf zwei Wegen: Der {{ui:shape.polygon}} mit drei Seiten ist ein gleichschenkliges Dreieck, das „Dach“ aus Tinkercad, der {{ui:shape.wedge}} ein rechtwinkliges. Beide sind echte Dreiecksprismen. Für ein dreieckiges Loch kopierst du die Form, machst die Kopie kleiner, markierst sie als Aussparung und richtest sie mit {{ui:editor.tool.centerOnWorkplane}} oder {{ui:editor.tool.align}} aus. Beides arbeitet mit dem Umgrenzungskasten der Form, also dem kleinsten Quader, der sie umschließt; ein halbiertes Quadrat gilt deshalb weiter als ganzes Quadrat. Mit der Befehlssuche ([[Strg]]+[[K]]) findest du beide Formen auch unter „Dreieck“ oder „Dach“. In den Eigenschaften des Keils steht außerdem {{ui:prop.wedgeAngle}}, der Winkel seiner Schräge zur Platte. Tippst du einen Winkel ein, ändert sich die Höhe passend bei gleicher Breite. Das hilft, wenn du eine Arbeitsebene auf einer Fläche schräg stellen willst.
@@ -316,6 +316,20 @@ Unter {{ui:patties.group.figures}} wird eine Figur wiederholt – eine der ferti
 {{ui:inspector.pattiesSvg}}, unter den Einstellungen, speichert den Rand der Platte und jede Figur als Zeichnung in Millimetern, für Laser oder Schneidplotter.
 
 Eine Musterplatte ist ein Netz wie ein importiertes Modell: Sie lässt sich gruppieren, schneiden und als STL oder 3MF exportieren; ein STEP-Export lässt sie aus.
+
+## Ein Bilderrahmen
+
+{{ui:shape.pictureFrame}} ist ein Rahmen für ein Foto oder einen Druck, mit einem Falz auf der Rückseite für Glas, Bild, Passepartout und Rückwand. Du findest ihn in der Bibliothek unter {{ui:library.section.decorative}}. Er liegt auf dem Rücken, die Vorderseite nach oben, so lässt er sich ohne Stützen drucken. Der Rahmen wird jedes Mal aus seinen Einstellungen gebaut, deshalb lässt sich alles jederzeit ändern:
+
+- {{ui:pictureFrame.format}}: eine übliche Größe wie 13 × 18 cm oder A4, oder {{ui:pictureFrame.formatOwn}} mit {{ui:pictureFrame.artWidth}} und {{ui:pictureFrame.artHeight}}. {{ui:pictureFrame.overlap}} sagt, wie weit der Rahmen vorne über den Rand des Bildes reicht.
+- {{ui:pictureFrame.glass}}, {{ui:pictureFrame.artThickness}} und {{ui:pictureFrame.backerThickness}} legen fest, wie tief der Falz ist. Mit {{ui:pictureFrame.mat}} liegt ein Passepartout vor dem Foto; {{ui:pictureFrame.matBorder}} ist die Breite, mit der es rund um das Foto zu sehen ist, und um so viel wird der Rahmen größer.
+- {{ui:pictureFrame.outline}}: {{ui:pictureFrame.outline.rect}}, {{ui:pictureFrame.outline.rounded}} (mit {{ui:pictureFrame.cornerRadius}}), {{ui:pictureFrame.outline.arch}} oder {{ui:pictureFrame.outline.oval}}.
+- {{ui:pictureFrame.profile}}: {{ui:pictureFrame.profile.flat}}, {{ui:pictureFrame.profile.bevel}}, {{ui:pictureFrame.profile.rising}}, {{ui:pictureFrame.profile.cove}}, {{ui:pictureFrame.profile.bead}}, {{ui:pictureFrame.profile.ogee}}, {{ui:pictureFrame.profile.steps}}, {{ui:pictureFrame.profile.astragal}} oder {{ui:pictureFrame.profile.channel}}. {{ui:pictureFrame.profileWidth}} und {{ui:pictureFrame.profileHeight}} sind die Maße der Leiste, {{ui:pictureFrame.relief}} sagt, wie tief ihre Form geht, und {{ui:pictureFrame.edgeBreak}} nimmt den beiden sichtbaren Kanten die Schärfe.
+- {{ui:pictureFrame.edge}}: {{ui:pictureFrame.edge.plain}}, {{ui:pictureFrame.edge.waves}}, {{ui:pictureFrame.edge.scallops}}, {{ui:pictureFrame.edge.pearls}} oder {{ui:pictureFrame.edge.zigzag}}, mit {{ui:pictureFrame.edgeAmplitude}} und {{ui:pictureFrame.edgePitch}}. Das Muster wird so verteilt, dass es rund um den Rahmen gleichmäßig aufgeht.
+
+Die Zeile unter den Einstellungen sagt, wie groß Glas, Passepartout und Rückwand höchstens sein dürfen, wie viel vom Bild zu sehen ist und wie tief der Falz ist. Braucht der Falz mehr Platz, als die Leiste hat, wird die Leiste höher oder breiter gebaut, und auch das steht in der Zeile.
+
+Einen Rahmen, der größer als das Druckbett ist, kannst du vorerst mit {{ui:editor.tool.split}} teilen. Ein Bilderrahmen ist ein Netz wie ein importiertes Modell: Er lässt sich gruppieren, schneiden und als STL oder 3MF exportieren; ein STEP-Export lässt ihn aus.
 
 ## Bauteile für Modellhäuser
 
