@@ -250,8 +250,21 @@ function pointInsidePartialHole(shape: WorkplaneShape, local: THREE.Vector3, loc
     const xInset = strictInterior ? Math.min(inset, halfWidth * 0.25) : inset;
     const zInset = strictInterior ? Math.min(inset, halfDepth * 0.25) : inset;
     if (Math.abs(local.x) >= halfWidth - xInset || Math.abs(local.z) >= halfDepth - zInset) return false;
-    const inOpening = (Math.abs(local.x) < frame.x / 2 ? 1 : 0) + (Math.abs(localY - shape.height / 2) < frame.z / 2 ? 1 : 0) + (Math.abs(local.z) < frame.y / 2 ? 1 : 0);
-    return inOpening <= 1;
+    // A Rounded box's corners: outside the arc there is nothing.
+    const corner = [{ sx: -1, sz: -1 }, { sx: 1, sz: -1 }, { sx: 1, sz: 1 }, { sx: -1, sz: 1 }].findIndex(({ sx, sz }) => Math.sign(local.x) === sx && Math.sign(local.z) === sz);
+    const radius = corner >= 0 ? frame.radii?.[corner] ?? 0 : 0;
+    if (radius > 0) {
+      const dx = Math.abs(local.x) - (halfWidth - radius);
+      const dz = Math.abs(local.z) - (halfDepth - radius);
+      if (dx > 0 && dz > 0 && Math.hypot(dx, dz) >= radius - Math.min(xInset, zInset)) return false;
+    }
+    const inX = Math.abs(local.x) < frame.x / 2;
+    const inUp = Math.abs(localY - shape.height / 2) < frame.z / 2;
+    const inZ = Math.abs(local.z) < frame.y / 2;
+    // The opening from above leaves a sliver in a corner it rounds.
+    const innerRadius = corner >= 0 ? frame.innerRadii?.[corner] ?? 0 : 0;
+    const sliver = innerRadius > 0 && Math.hypot(Math.max(0, Math.abs(local.x) - (frame.x / 2 - innerRadius)), Math.max(0, Math.abs(local.z) - (frame.y / 2 - innerRadius))) > innerRadius;
+    return !((inX && inZ && !sliver) || (inX && inUp) || (inZ && inUp));
   }
   const slice = shapeCylinderSlice(shape);
   const nx = local.x / Math.max(POINT_TOLERANCE, halfWidth - (strictInterior ? Math.min(inset, halfWidth * 0.25) : inset));

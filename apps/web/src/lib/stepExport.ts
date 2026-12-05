@@ -148,7 +148,7 @@ function hasExactGridfinity(shape: WorkplaneShape) {
  * ring (#2187), also after an offset, which only changes its tube. Null for one the height squashes, which is a mesh.
  */
 function exactBoxFramePart(shape: WorkplaneShape) {
-  if (shape.kind !== "box" || shape.cadBrep || !shapeBoxFrame(shape)) return null;
+  if ((shape.kind !== "box" && shape.kind !== "roundedBox") || shape.cadBrep || !shapeBoxFrame(shape)) return null;
   try {
     return cadModifierPrimitiveForAnalyticShape(shape);
   } catch {
@@ -188,7 +188,7 @@ export function stepSourceForShape(shape: WorkplaneShape): StepSource {
   // A slice of a cylinder goes out as its outline pushed up.
   const sliced = shapeCylinderSlice(shape) !== undefined;
   if (EXACT_KINDS.has(shape.kind) && !oval && !drilled && !relieved && !roundedLegacyBox && !sliced) return "primitive";
-  if (exactTorusPart(shape)) return "primitive";
+  if (exactTorusPart(shape) || exactBoxFramePart(shape)) return "primitive";
   if (shape.cadBrep) return "baked";
   if (hasExactProfile(shape)) return "profile";
   if (hasExactThread(shape)) return "thread";

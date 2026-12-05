@@ -32,6 +32,7 @@ import { cornerReliefArcs, shapeCornerReliefDiameter } from "@/lib/cornerRelief"
 import { curvedConeSection } from "@/lib/curvedCone";
 import { vaseExactSection } from "@/lib/vaseExact";
 import { finishingWasherMeasures } from "@/lib/finishingWasherGeometry";
+import { shapeBoxFrame } from "@/lib/boxFrame";
 import { DEFAULT_ROUNDED_BOX_CORNER_FILLET, DEFAULT_ROUNDED_BOX_TOP_BOTTOM_FILLET, normalizeCornerFillet, normalizeCornerFillets, normalizeEndFillets, normalizeRoundedBoxQuality } from "@/lib/roundedBoxGeometry";
 import { textGlyphShapes, textKeyringOf } from "@/lib/textGeometry";
 import { normalizeSketchStroke } from "@/lib/sketchStroke";
@@ -1270,6 +1271,8 @@ export function cadProfileForShapeKind(shape: WorkplaneShape, designedRound = fa
       return { loops: [loop], frame: alongDepthFrame(depth) };
     }
     case "roundedBox": {
+      // Made a frame, it is the kernel's box frame (cadBakeMetadata.ts), not its outline pushed up.
+      if (shapeBoxFrame(shape)) return null;
       const corner = normalizeCornerFillet(shape.cornerFillet ?? DEFAULT_ROUNDED_BOX_CORNER_FILLET, Math.min(width, depth) / 2);
       const [top, bottom] = normalizeEndFillets(shape.topBottomFillet ?? DEFAULT_ROUNDED_BOX_TOP_BOTTOM_FILLET, shape.bottomFillet, shape.height);
       const anyEnd = top > 1e-4 || bottom > 1e-4;

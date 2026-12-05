@@ -36,7 +36,8 @@ import { createPortGeometry } from "@/lib/portGeometry";
 import { createScrewHoleGeometry } from "@/lib/screwHoleGeometry";
 import { shapeDrillPointAngle, shapeDrillPointLength } from "@/lib/drillPoint";
 import { createCornerReliefBoxGeometry, shapeCornerReliefDiameter } from "@/lib/cornerRelief";
-import { createBoxFrameGeometry, shapeBoxFrame } from "@/lib/boxFrame";
+import { shapeBoxFrame } from "@/lib/boxFrame";
+import { createBoxFrameWithEndsGeometry } from "@/lib/boxFrameEnds";
 import { shapeCylinderSlice } from "@/lib/cylinderAngle";
 import { createHoneycombGeometry } from "@/lib/honeycombGeometry";
 import { createRoundedBoxGeometry } from "@/lib/roundedBoxGeometry";
@@ -445,7 +446,7 @@ function geometryMeshForShape(shape: WorkplaneShape): MeshData | null {
           ? createCornerReliefBoxGeometry(width, height, depth, shapeCornerReliefDiameter(shape))
           // An open frame: an opening cut through the box in all three directions.
           : shapeBoxFrame(shape)
-            ? createBoxFrameGeometry(width, height, depth, shapeBoxFrame(shape)!)
+            ? createBoxFrameWithEndsGeometry(width, height, depth, shapeBoxFrame(shape)!)
             : new THREE.BoxGeometry(width, height, depth);
       break;
     case "ruler":
@@ -774,6 +775,11 @@ function geometryMeshForShape(shape: WorkplaneShape): MeshData | null {
       });
       break;
     case "roundedBox":
+      // Made a frame: the frame's bars, its outer upright corners rounded.
+      if (shapeBoxFrame(shape)) {
+        geometry = createBoxFrameWithEndsGeometry(width, height, depth, shapeBoxFrame(shape)!, shape.roundedBoxQuality);
+        break;
+      }
       geometry = createRoundedBoxGeometry({
         width,
         depth,

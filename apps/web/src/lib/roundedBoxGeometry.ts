@@ -64,6 +64,24 @@ export function cornerRadiusDragPatch(
 }
 
 /**
+ * The edge dot (the corner dot's partner): on the front, where the rounding of the top edges starts, dragged up and
+ * down by `delta` mm. Pulled down the rounding grows. It sets the top's rounding, which the bottom shares unless it
+ * has one of its own (bottomFillet). A plain Box's first pull turns it into a Rounded box with sharp corners.
+ */
+export function endRadiusDragPatch(
+  start: { kind: string; width?: number; depth?: number; size: number; height: number; topBottomFillet?: number; bottomFillet?: number },
+  delta: number,
+): { kind?: "roundedBox"; cornerFillet?: number; topBottomFillet: number } {
+  const plainBox = start.kind === "box";
+  const [top, bottom] = plainBox ? [0, 0] : normalizeEndFillets(start.topBottomFillet ?? DEFAULT_ROUNDED_BOX_TOP_BOTTOM_FILLET, start.bottomFillet, start.height);
+  const own = !plainBox && start.bottomFillet !== undefined && start.bottomFillet !== null;
+  // No further than the end the Rounded box draws: half the height when the two share, the height less the bottom's otherwise.
+  const largest = own ? Math.max(0, start.height - bottom) : start.height / 2;
+  const next = Math.round(Math.max(0, Math.min(largest, top - delta)) * 1e2) / 1e2;
+  return plainBox ? { kind: "roundedBox", cornerFillet: 0, topBottomFillet: next } : { topBottomFillet: next };
+}
+
+/**
  * The rounding of the top and of the bottom edges, in mm: `[top, bottom]`. A missing `bottomFillet` means the bottom
  * is rounded like the top (one shared value, each up to half the height, as it always was). With an own bottom the
  * two may not meet: the top is at most the height less the bottom, so one end can be rounded far more than the other.

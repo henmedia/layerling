@@ -422,7 +422,7 @@ import { LATCH_PARTS, latchBox, latchPlan, MAX_LATCH_GRIP, MAX_LATCH_SPACING, MA
 import { snapFitCatchBox, snapFitPlan, SNAP_FIT_STRAIN_PLA, SNAP_FIT_STRAIN_TOUGH, type SnapFitPart } from "@/lib/snapFit";
 import { MIN_RIB_FOOT_OVERHANG, MIN_RIB_FOOT_THICKNESS, normalizeRibFootShape, normalizeRibStyle, normalizeRibTop, ribBoxWidth, ribFootSwitch, ribGussetWallKeepingPlace, ribLengthKeepingPatch, ribSize, ribThicknessOnFootPatch } from "@/lib/rib";
 import { torusTessellation } from "@/lib/torusTessellation";
-import { maxBoxFrameOpening, normalizeBoxFrameOpening, shapeTakesBoxFrame } from "@/lib/boxFrame";
+import { boxFrameOpeningRadius, boxFrameOwnOpeningRadius, maxBoxFrameOpening, maxBoxFrameOpeningCornerRadius, normalizeBoxFrameOpening, shapeBoxFrame, shapeTakesBoxFrame } from "@/lib/boxFrame";
 import { MAX_CYLINDER_ANGLE, MIN_CYLINDER_ANGLE, normalizeCylinderAngle, shapeCylinderSlice } from "@/lib/cylinderAngle";
 import { MAX_TORUS_ANGLE, MIN_TORUS_ANGLE, TORUS_MAX_TUBE_RATIO, TORUS_MIN_TUBE_RATIO, maxTorusWall, normalizeTorusAngle, normalizeTorusWall, torusTubeRatio, torusTubeThickness } from "@/lib/torusShape";
 import { normalizePyramidTop } from "@/lib/pyramidGeometry";
@@ -976,8 +976,9 @@ function roundSideProperties(
  */
 /**
  * A box as an open frame, its edges only: the switch, and under it the opening cut through the box in all three
- * directions - greyed out while the box is solid. A sloped, narrowed or tapered box cannot be a frame: the switch is
- * greyed out then too.
+ * directions - greyed out while the box is solid. A sloped, narrowed or tapered box cannot be a frame, nor a Rounded
+ * box with a rounded top or bottom: the switch is greyed out then too. A Rounded box's corners keep the openings
+ * across that far from its sides.
  */
 function boxFrameProperties(shape: WorkplaneShape, width: number, depth: number, onUpdate: ShapeInspectorUpdate): ShapePropertyConfig[] {
   const takes = shapeTakesBoxFrame(shape);
@@ -985,12 +986,12 @@ function boxFrameProperties(shape: WorkplaneShape, width: number, depth: number,
   const opening = (id: "boxFrameX" | "boxFrameY" | "boxFrameZ", label: "prop.boxFrameX" | "prop.boxFrameY" | "prop.boxFrameZ", size: number): ShapePropertyConfig => ({
     id,
     label: t(label),
-    value: normalizeBoxFrameOpening(shape[id], size),
+    value: normalizeBoxFrameOpening(shape[id], size, boxFrameOpeningRadius(shape, id)),
     min: 0,
-    max: maxBoxFrameOpening(size),
+    max: maxBoxFrameOpening(size, boxFrameOpeningRadius(shape, id)),
     step: 0.1,
     disabled: !on,
-    onChange: (value) => onUpdate({ [id]: normalizeBoxFrameOpening(value, size) }),
+    onChange: (value) => onUpdate({ [id]: normalizeBoxFrameOpening(value, size, boxFrameOpeningRadius(shape, id)) }),
   });
   return [
     {
@@ -1004,6 +1005,87 @@ function boxFrameProperties(shape: WorkplaneShape, width: number, depth: number,
     opening("boxFrameX", "prop.boxFrameX", width),
     opening("boxFrameY", "prop.boxFrameY", depth),
     opening("boxFrameZ", "prop.boxFrameZ", shape.height),
+    ...boxFrameInnerProperties(shape, on, onUpdate),
+  ];
+}
+
+/**
+ * The rounding of the corners of all three openings, from above, the front and the side (all six faces), at once:
+ * by default like the outside corners (the switch under it on, the slider showing it but greyed out); off, the
+ * slider sets one of their own, each opening up to half its narrower side. Greyed out without any opening.
+ */
+function boxFrameInnerProperties(shape: WorkplaneShape, on: boolean, onUpdate: ShapeInspectorUpdate): ShapePropertyConfig[] {
+  const frame = on ? shapeBoxFrame(shape) : null;
+  // Any opening at all: from above, from the front or from the side.
+  const largest = frame ? maxBoxFrameOpeningCornerRadius(frame) : 0;
+  const fromAbove = largest > 0;
+  const own = Boolean(shape.boxFrameInnerOwn);
+  const each = own && Boolean(shape.boxFrameInnerEach);
+  const current = Math.max(0, ...(frame?.innerRadii ?? [0]), ...(frame?.sideRadii ?? [0]));
+  // Each opening as it is now, so switching to one each changes nothing until a slider moves.
+  const now = {
+    boxFrameInnerTop: Math.max(0, ...(frame?.innerRadii ?? [0])),
+    boxFrameInnerFront: frame?.sideRadii?.[0] ?? 0,
+    boxFrameInnerSide: frame?.sideRadii?.[1] ?? 0,
+  };
+  // One opening's own slider, up to half its narrower side; greyed out where that opening is 0.
+  const opening = (id: "boxFrameInnerTop" | "boxFrameInnerFront" | "boxFrameInnerSide", label: Parameters<typeof t>[0], a: number, b: number): ShapePropertyConfig => {
+    const half = a > 0 && b > 0 ? Math.min(a, b) / 2 : 0;
+    return {
+      id,
+      label: t(label),
+      value: Math.min(half, boxFrameOwnOpeningRadius(shape, id === "boxFrameInnerTop" ? "top" : id === "boxFrameInnerFront" ? "front" : "side")),
+      min: 0,
+      max: Math.max(0.1, half),
+      step: 0.05,
+      disabled: !(half > 0),
+      onChange: (value) => onUpdate({ [id]: Math.min(half, Math.max(0, value)) }),
+    };
+  };
+  return [
+    {
+      id: "boxFrameInnerRadius",
+      label: t("prop.boxFrameInnerRadius"),
+      value: own ? Math.min(largest, Math.max(0, shape.boxFrameInnerRadius ?? 0)) : current,
+      min: 0,
+      max: Math.max(0.1, largest),
+      step: 0.05,
+      disabled: !fromAbove || !own || each,
+      onChange: (value) => onUpdate({ boxFrameInnerRadius: Math.min(largest, Math.max(0, value)) }),
+    },
+    {
+      type: "toggle",
+      id: "boxFrameInnerLinked",
+      sub: true,
+      label: t("prop.boxFrameInnerLinked"),
+      value: !own,
+      disabled: !fromAbove,
+      // Off, the opening's corners start as they were, so nothing changes shape until the slider moves; on again, they
+      // follow the outside and no opening keeps a rounding of its own.
+      onChange: (linked) => onUpdate(linked
+        ? { boxFrameInnerOwn: undefined, boxFrameInnerRadius: undefined, boxFrameInnerEach: undefined, boxFrameInnerTop: undefined, boxFrameInnerFront: undefined, boxFrameInnerSide: undefined }
+        : { boxFrameInnerOwn: true, boxFrameInnerRadius: current }),
+    },
+    {
+      type: "toggle",
+      id: "boxFrameInnerEach",
+      sub: true,
+      label: t("prop.boxFrameInnerEach"),
+      value: each,
+      // Only for corners of their own: while they follow the outside there is nothing to set apart.
+      disabled: !fromAbove || !own,
+      onChange: (apart) => onUpdate(apart
+        ? { boxFrameInnerEach: true, ...now }
+        : { boxFrameInnerEach: undefined, boxFrameInnerTop: undefined, boxFrameInnerFront: undefined, boxFrameInnerSide: undefined }),
+    },
+    // The three openings' own sliders, shown only while each has its own: top and bottom, front and back, left and right.
+    ...(each && frame
+      ? [
+        opening("boxFrameInnerTop", "prop.boxFrameInnerTop", frame.x, frame.y),
+        opening("boxFrameInnerFront", "prop.boxFrameInnerFront", frame.x, frame.z),
+        opening("boxFrameInnerSide", "prop.boxFrameInnerSide", frame.y, frame.z),
+      ]
+      : []),
   ];
 }
 
@@ -1815,6 +1897,8 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
       { id: "length", label: t("prop.length"), value: depth, min: MIN_SHAPE_SIZE, max: 200, onChange: setDepth },
       { id: "width", label: t("prop.width"), value: width, min: MIN_SHAPE_SIZE, max: 200, onChange: setWidth },
       { id: "height", label: t("prop.height"), value: shape.height, min: MIN_SHAPE_SIZE, max: 160, onChange: setHeight },
+      // An open frame, as on the Box: with a flat top and bottom; the corners round its upright outer edges.
+      ...boxFrameProperties(shape, width, depth, onUpdate),
     ];
   }
 

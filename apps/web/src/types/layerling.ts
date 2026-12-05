@@ -553,6 +553,15 @@ export type ShapeCustomization = {
   boxFrameX?: number;
   boxFrameY?: number;
   boxFrameZ?: number;
+  /** The frame's opening from above with corners of its own rounding: off (unset), they follow the outside corners. */
+  boxFrameInnerOwn?: boolean;
+  /** The rounding of the opening's corners in mm, while boxFrameInnerOwn is on. */
+  boxFrameInnerRadius?: number;
+  /** With boxFrameInnerOwn: each opening's corners their own rounding - from above (top and bottom faces), the front (front and back) and the side (left and right), in mm. */
+  boxFrameInnerEach?: boolean;
+  boxFrameInnerTop?: number;
+  boxFrameInnerFront?: number;
+  boxFrameInnerSide?: number;
   /** Torus: a hollow tube, like a swim ring. */
   torusHollow?: boolean;
   /** Torus: the hollow tube's wall in mm. */
@@ -1162,7 +1171,7 @@ export type CadPrimitiveFrame = {
   minorRadius?: number;
   sectionAngle?: number;
   ringAngle?: number;
-  boxFrame?: { x: number; y: number; z: number };
+  boxFrame?: { x: number; y: number; z: number; radii?: [number, number, number, number]; innerRadii?: [number, number, number, number]; ends?: [number, number] };
   cavityRadius?: number;
   frame: CadBrepFrame;
 };
@@ -1736,6 +1745,15 @@ export type WorkplaneShape = {
   boxFrameX?: number;
   boxFrameY?: number;
   boxFrameZ?: number;
+  /** The frame's opening from above with corners of its own rounding: off (unset), they follow the outside corners. */
+  boxFrameInnerOwn?: boolean;
+  /** The rounding of the opening's corners in mm, while boxFrameInnerOwn is on. */
+  boxFrameInnerRadius?: number;
+  /** With boxFrameInnerOwn: each opening's corners their own rounding - from above (top and bottom faces), the front (front and back) and the side (left and right), in mm. */
+  boxFrameInnerEach?: boolean;
+  boxFrameInnerTop?: number;
+  boxFrameInnerFront?: number;
+  boxFrameInnerSide?: number;
   /** Torus: a hollow tube, like a swim ring. */
   torusHollow?: boolean;
   /** Torus: the hollow tube's wall in mm. */
