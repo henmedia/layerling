@@ -1,5 +1,5 @@
-import { GUIDE_CHAPTERS } from "@/lib/guideLinks";
-import type { MessageKey } from "@/lib/i18n";
+import { guideHref, type GuideChapter } from "@/lib/guideLinks";
+import { LANGUAGE_INFO, type Language, type MessageKey } from "@/lib/i18n";
 import { LAYERLING_VIDEOS } from "@/lib/layerlingVideos";
 
 type Translate = (key: MessageKey) => string;
@@ -12,99 +12,38 @@ const STEPS = [
 ] as const satisfies ReadonlyArray<readonly [MessageKey, MessageKey]>;
 
 /**
- * Everything beyond the first steps. New features belong here, in both
- * languages - the same text is what search engines read (see StaticIntro).
+ * What layerling does, in a few groups. The full list is the guide chapter "features" the link below
+ * leads to; a new feature goes there, and here only when a group no longer says what it is. The same
+ * text is what search engines read (see StaticIntro).
  */
-const MORE = [
-  ["welcome.moreHollowTitle", "welcome.moreHollowBody"],
-  ["welcome.moreDeleteFaceTitle", "welcome.moreDeleteFaceBody"],
-  ["welcome.moreSplitTitle", "welcome.moreSplitBody"],
-  ["welcome.moreHullTitle", "welcome.moreHullBody"],
-  ["welcome.moreCookieCutterTitle", "welcome.moreCookieCutterBody"],
-  ["welcome.moreFlexiTitle", "welcome.moreFlexiBody"],
-  ["welcome.moreLidTitle", "welcome.moreLidBody"],
-  ["welcome.moreMoldTitle", "welcome.moreMoldBody"],
-  ["welcome.moreCableChannelTitle", "welcome.moreCableChannelBody"],
-  ["welcome.moreSlopeTitle", "welcome.moreSlopeBody"],
-  ["welcome.moreLoftSketchesTitle", "welcome.moreLoftSketchesBody"],
-  ["welcome.moreSketchTitle", "welcome.moreSketchBody"],
-  ["welcome.moreLibraryTitle", "welcome.moreLibraryBody"],
-  ["welcome.moreSbcTitle", "welcome.moreSbcBody"],
-  ["welcome.morePatternTitle", "welcome.morePatternBody"],
-  ["welcome.moreHolePatternTitle", "welcome.moreHolePatternBody"],
-  ["welcome.moreThreadInsertTitle", "welcome.moreThreadInsertBody"],
-  ["welcome.moreMagnetPocketTitle", "welcome.moreMagnetPocketBody"],
-  ["welcome.moreSupportRibTitle", "welcome.moreSupportRibBody"],
-  ["welcome.moreStencilBridgesTitle", "welcome.moreStencilBridgesBody"],
-  ["welcome.moreFaceTitle", "welcome.moreFaceBody"],
-  ["welcome.moreOffsetTitle", "welcome.moreOffsetBody"],
-  ["welcome.morePunchTitle", "welcome.morePunchBody"],
-  ["welcome.moreClearanceTitle", "welcome.moreClearanceBody"],
-  ["welcome.moreTextureTitle", "welcome.moreTextureBody"],
-  ["welcome.morePaintTitle", "welcome.morePaintBody"],
-  ["welcome.moreVaseTitle", "welcome.moreVaseBody"],
-  ["welcome.moreBundleTitle", "welcome.moreBundleBody"],
-  ["welcome.moreWorkplaneTitle", "welcome.moreWorkplaneBody"],
-  ["welcome.morePlaceTitle", "welcome.morePlaceBody"],
-  ["welcome.moreSnapTitle", "welcome.moreSnapBody"],
-  ["welcome.moreGridTitle", "welcome.moreGridBody"],
-  ["welcome.moreWindowsTitle", "welcome.moreWindowsBody"],
-  ["welcome.morePivotTitle", "welcome.morePivotBody"],
-  ["welcome.moreLayFlatTitle", "welcome.moreLayFlatBody"],
-  ["welcome.moreMeasureTitle", "welcome.moreMeasureBody"],
-  ["welcome.moreDetailTitle", "welcome.moreDetailBody"],
-  ["welcome.moreOwnAxesTitle", "welcome.moreOwnAxesBody"],
-  ["welcome.moreNamedTitle", "welcome.moreNamedBody"],
-  ["welcome.moreAttachmentsTitle", "welcome.moreAttachmentsBody"],
-  ["welcome.moreSaveTitle", "welcome.moreSaveBody"],
-  ["welcome.moreBackupTitle", "welcome.moreBackupBody"],
-  ["welcome.moreEarlierVersionsTitle", "welcome.moreEarlierVersionsBody"],
-  ["welcome.morePrintersTitle", "welcome.morePrintersBody"],
-  ["welcome.morePrintCheckTitle", "welcome.morePrintCheckBody"],
-  ["welcome.moreImportTitle", "welcome.moreImportBody"],
-  ["welcome.moreLanguagesTitle", "welcome.moreLanguagesBody"],
-  ["welcome.moreOfflineTitle", "welcome.moreOfflineBody"],
-  ["welcome.moreAiTitle", "welcome.moreAiBody"],
-  ["welcome.morePointsTitle", "welcome.morePointsBody"],
-  ["welcome.moreSearchTitle", "welcome.moreSearchBody"],
-  ["welcome.moreHelpTitle", "welcome.moreHelpBody"],
-  ["welcome.moreSimplifyTitle", "welcome.moreSimplifyBody"],
-  ["welcome.moreHistoryTitle", "welcome.moreHistoryBody"],
-  ["welcome.moreDrawingTitle", "welcome.moreDrawingBody"],
-  ["welcome.moreLookTitle", "welcome.moreLookBody"],
-  ["welcome.moreControlsTitle", "welcome.moreControlsBody"],
-  ["welcome.moreTabletTitle", "welcome.moreTabletBody"],
+const GROUPS = [
+  ["welcome.groupBuildTitle", "welcome.groupBuildBody"],
+  ["welcome.groupEdgesTitle", "welcome.groupEdgesBody"],
+  ["welcome.groupShapeTitle", "welcome.groupShapeBody"],
+  ["welcome.groupFitTitle", "welcome.groupFitBody"],
+  ["welcome.groupHelpersTitle", "welcome.groupHelpersBody"],
+  ["welcome.groupPrintTitle", "welcome.groupPrintBody"],
+  ["welcome.groupFilesTitle", "welcome.groupFilesBody"],
+  ["welcome.groupWayTitle", "welcome.groupWayBody"],
+  ["welcome.groupAiTitle", "welcome.groupAiBody"],
 ] as const satisfies ReadonlyArray<readonly [MessageKey, MessageKey]>;
-
-/** What andere Programme cannot do: the short list that follows the switch note. */
-const GAPS = [
-  "welcome.gap1",
-  "welcome.gap2",
-  "welcome.gap3",
-  "welcome.gap4",
-  "welcome.gap5",
-  "welcome.gap6",
-  "welcome.gap7",
-  "welcome.gap8",
-] as const satisfies ReadonlyArray<MessageKey>;
 
 /** A bookmark by a member of the community that turns a Tinkercad design into a .lyl file; not part of layerling. */
 const TINKERCAD_IMPORTER_URL = "https://taylormadearmy.github.io/tinkercad-layerling-importer/";
 
-/** The body of the welcome panel on the start page. */
 /**
- * The FAQ chapter next to a language's guide overview ("/guide/index.html"). This text is also written out for every
- * language at build time, with nothing but the translations at hand, so the address is worked out from the overview's:
- * German has a chapter of its own, every other language shows it under the English name until it is translated.
+ * A chapter next to a language's guide overview ("/guide/index.html"). This text is also written out for every
+ * language at build time, with nothing but the translations at hand, so the language is found by its overview's
+ * folder; an overview of no known folder gets the English chapter name, which every language's guide has.
  */
-function faqHref(overview: string) {
-  const own = overview.startsWith("/anleitung/") ? GUIDE_CHAPTERS.faq.de : GUIDE_CHAPTERS.faq.en;
-  return overview.replace(/index\.html$/, `${own}.html`);
+function chapterHref(overview: string, chapter: GuideChapter) {
+  const language = (Object.keys(LANGUAGE_INFO) as Language[]).find((code) => overview === `/${LANGUAGE_INFO[code].guideDir}/index.html`);
+  if (language) return guideHref(language, chapter);
+  return overview.replace(/index\.html$/, `${guideHref("en", chapter).split("/").pop()}`);
 }
 
-export function WelcomeGuideBody({ tr, offline = true }: { tr: Translate; offline?: boolean }) {
-  // Where no service worker can run (the Docker image, a plain-http address) the page must not promise "works offline" (#571).
-  const more = MORE.filter(([title]) => offline || title !== "welcome.moreOfflineTitle");
+/** The body of the welcome panel on the start page. */
+export function WelcomeGuideBody({ tr }: { tr: Translate }) {
   return (
     <>
       <p>{tr("welcome.lead")}</p>
@@ -115,12 +54,18 @@ export function WelcomeGuideBody({ tr, offline = true }: { tr: Translate; offlin
         </a>
       </p>
       <div className="dashboard-welcome-more">
-        <h3>{tr("welcome.gapTitle")}</h3>
+        <h3>{tr("welcome.groupsTitle")}</h3>
         <ul>
-          {GAPS.map((key) => (
-            <li key={key}>{tr(key)}</li>
+          {GROUPS.map(([title, body]) => (
+            <li key={title}>
+              <strong>{tr(title)}:</strong> {tr(body)}
+            </li>
           ))}
         </ul>
+        <a className="dashboard-welcome-guide-link" href={chapterHref(tr("welcome.guideUrl"), "features")}>
+          {tr("welcome.allFeatures")}
+          <span aria-hidden="true">&rarr;</span>
+        </a>
       </div>
       <ol>
         {STEPS.map(([title, body]) => (
@@ -130,16 +75,6 @@ export function WelcomeGuideBody({ tr, offline = true }: { tr: Translate; offlin
           </li>
         ))}
       </ol>
-      <div className="dashboard-welcome-more">
-        <h3>{tr("welcome.moreTitle")}</h3>
-        <ul>
-          {more.map(([title, body]) => (
-            <li key={title}>
-              <strong>{tr(title)}:</strong> {tr(body)}
-            </li>
-          ))}
-        </ul>
-      </div>
       <div className="dashboard-welcome-more dashboard-welcome-videos">
         <h3>{tr("welcome.videosTitle")}</h3>
         <ul>
@@ -165,7 +100,7 @@ export function WelcomeGuideBody({ tr, offline = true }: { tr: Translate; offlin
         {tr("welcome.guideLink")}
         <span aria-hidden="true">&rarr;</span>
       </a>
-      <a className="dashboard-welcome-guide-link" href={faqHref(tr("welcome.guideUrl"))}>
+      <a className="dashboard-welcome-guide-link" href={chapterHref(tr("welcome.guideUrl"), "faq")}>
         {tr("dashboard.faq")}
         <span aria-hidden="true">&rarr;</span>
       </a>

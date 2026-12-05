@@ -27,6 +27,8 @@ export const GUIDE_CHAPTERS = {
   offline: { de: "offline-und-installieren", en: "offline-and-install", nl: "offline-en-installeren", ru: "offline-and-install", cs: "offline-and-install", sl: "offline-in-namestitev", hu: "offline-and-install", es: "offline-and-install" },
   // Frequent questions, each answered in a few sentences with the way into the chapters.
   faq: { de: "haeufige-fragen", en: "faq", cs: "faq", es: "faq", hu: "faq", nl: "veelgestelde-vragen", ru: "faq", sl: "pogosta-vprasanja" },
+  // Everything layerling can do in one list; the start page and the README link to it.
+  features: { de: "alles-auf-einen-blick", en: "features", nl: "alles-in-een-oogopslag", ru: "features", cs: "features" },
 } as const satisfies Record<string, { en: string } & Partial<Record<Language, string>>>;
 
 export type GuideChapter = keyof typeof GUIDE_CHAPTERS;
