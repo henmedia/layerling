@@ -151,6 +151,31 @@ describe("setting parts down on a face (#195)", () => {
       }
     });
 
+    it("keeps repeat carries of a flipped lid put on walls, steep slopes and overhangs", () => {
+      const normals = [{ x: 1, y: 0, z: 0 }, { x: 0, y: 0.5, z: 0.866 }, { x: 0, y: -0.5, z: 0.866 }, { x: 0, y: -0.7071067811865476, z: -0.7071067811865476 }];
+      normals.forEach((normal) => {
+        let part = box("a", { rotationX: 180, height: 4, elevation: 3 });
+        const dots: number[] = [];
+        for (let i = 0; i < 3; i += 1) {
+          part = { ...part, ...carriedOntoFace([part], ["a"], { point: flat, normal }).get("a")! } as WorkplaneShape;
+          dots.push(Math.round(up(part).dot(new THREE.Vector3(normal.x, normal.y, normal.z)) * 1e6) / 1e6);
+        }
+        expect(dots[1]).toBe(dots[2]);
+        expect(dots[0]).toBe(dots[1]);
+      });
+    });
+
+    it("keeps a flipped lid on a 45 degree slope flipped when it is carried again, for every turn about the up axis", () => {
+      const normal = new THREE.Vector3(1, 1, 0).normalize();
+      for (let spin = 0; spin < 360; spin += 7) {
+        let part = box("a", { rotationX: 180, rotation: spin, height: 4, elevation: 3 });
+        for (let i = 0; i < 2; i += 1) {
+          part = { ...part, ...carriedOntoFace([part], ["a"], { point: flat, normal }).get("a")! } as WorkplaneShape;
+          expect(up(part).dot(normal)).toBeCloseTo(-1, 3);
+        }
+      }
+    });
+
     it("still stands a part tilted less than upside down upright again", () => {
       const tilted = box("a", { rotationX: 130, elevation: 5 });
       const patch = carriedOntoFace([tilted], ["a"], { point: flat, normal: plateUp }).get("a")!;

@@ -36,10 +36,11 @@ export function carriedOntoFace(
   const faceFrame = target.workplane ? placementWorkplaneQuaternion(target.workplane) : frameFacing(target.normal);
   const faceUp = new THREE.Vector3(0, 1, 0).applyQuaternion(faceFrame).normalize();
   const standingUp = new THREE.Vector3(0, 1, 0).applyQuaternion(standing).normalize();
-  // Upside down on purpose: the frame is counted from the top, turned half about the part's own X axis. Not on a
-  // downward-facing face or when the part already rests on this face: a part set on an underside is upside down
-  // by nature, and carrying it again must not turn it over every time.
-  const flipped = upsideDown(standing) && faceUp.y >= -Math.SQRT1_2 - 1e-6 && standingUp.dot(faceUp) < Math.SQRT1_2;
+  // Upside down on purpose: the frame is counted from the top, turned half about the part's own X axis. Only on a face
+  // that is level or leans at most 45 degrees from level: on a steeper wall or an underside a part rests on its
+  // underside, so carrying it again turns it over no more (repeat carries stay put). A part already lying top-down
+  // on such a slope counts as flipped too, because its up axis is then only 45 degrees from straight down.
+  const flipped = faceUp.y >= Math.SQRT1_2 - 1e-6 && (upsideDown(standing) || standingUp.dot(faceUp) < -1 + 1e-3);
   const leadTurn = flipped ? standing.multiply(HALF_TURN_X) : standing;
   const up = new THREE.Vector3(0, 1, 0).applyQuaternion(leadTurn).normalize();
   // The lead's own spin about its up axis, measured against the frame a face facing `up` has.
