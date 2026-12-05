@@ -1017,6 +1017,12 @@ export function workplaneShapesEqual(a: WorkplaneShape, b: WorkplaneShape) {
     a.skadisClearance === b.skadisClearance &&
     a.skadisFillet === b.skadisFillet &&
     a.skadisRound === b.skadisRound &&
+    a.skadisHookStyle === b.skadisHookStyle &&
+    a.skadisArm === b.skadisArm &&
+    a.skadisArmThickness === b.skadisArmThickness &&
+    a.skadisTip === b.skadisTip &&
+    a.skadisOpening === b.skadisOpening &&
+    a.skadisForkGap === b.skadisForkGap &&
     a.skadisPart === b.skadisPart &&
     a.skadisWall === b.skadisWall &&
     a.skadisFloor === b.skadisFloor &&

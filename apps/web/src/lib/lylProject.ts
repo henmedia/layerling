@@ -2337,9 +2337,12 @@ function validateShapeDefinition(definition: Record<string, unknown>, label: str
     }
   }
   if (kind === "skadis") {
-    // Lenient as the dovetail's: the geometry clamps the room and the roundings itself; only nonsense is refused. A
-    // design saved before the roundings has neither and keeps its sharp corners and edges.
-    for (const key of ["skadisClearance", "skadisFillet", "skadisRound"] as const) {
+    // Lenient as the dovetail's: the geometry clamps the room, the roundings and the holder itself; only nonsense is
+    // refused. A design saved before them has none of them: sharp corners and edges and no holder, as it was.
+    if (definition.skadisHookStyle !== undefined && !["standard", "j", "double", "fork", "shelf", "pins"].includes(definition.skadisHookStyle as string)) {
+      throw new Error(`${label}.skadisHookStyle must be standard, j, double, fork, shelf or pins`);
+    }
+    for (const key of ["skadisClearance", "skadisFillet", "skadisRound", "skadisArm", "skadisArmThickness", "skadisTip", "skadisOpening", "skadisForkGap"] as const) {
       if (definition[key] === undefined) continue;
       const value = finiteNumber(definition[key], `${label}.${key}`);
       if (value < 0 || value > 1e6) throw new Error(`${label}.${key} is outside the supported range`);

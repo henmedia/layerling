@@ -492,8 +492,23 @@ export type ShapeCustomization = {
   skadisClearance?: number;
   /** Skådis hook, bin and cup: radius in mm of the rounded inner corners above its tabs and pegs, where they leave the plate; 0 or missing for sharp ones. */
   skadisFillet?: number;
-  /** Skådis hook, bin and cup: radius in mm of the rounded outer edges of its tabs, lips and pegs and of the visible edges of its body; 0 or missing for sharp ones. */
+  /** Skådis hook, bin and cup: radius in mm of the rounded outer edges of its tabs, lips and pegs (and a hook style's arm); the plate, bin and cup keep their edges. 0 or missing for sharp ones. */
   skadisRound?: number;
+  /**
+   * Skådis hook: the holder on the plate's front (skadisGeometry.ts): none ("standard", also when unset, the plate as
+   * before), a J-shaped arm curving up, two straight arms with a raised tip, a fork, a small shelf or a row of pins.
+   */
+  skadisHookStyle?: "standard" | "j" | "double" | "fork" | "shelf" | "pins";
+  /** Skådis hook with a holder: how far it reaches in front of the plate (the pins' length), in mm; part of the depth. */
+  skadisArm?: number;
+  /** Skådis hook with a holder: the arm's thickness, top to bottom (the pins' diameter), in mm. */
+  skadisArmThickness?: number;
+  /** Skådis hook with a J, double arms or a shelf: how far the end rises above the arm, in mm. */
+  skadisTip?: number;
+  /** Skådis J hook: the inner width of its curve, twice the radius inside the bend, in mm. */
+  skadisOpening?: number;
+  /** Skådis fork: the room between its two prongs, in mm. */
+  skadisForkGap?: number;
   /**
    * Skådis: which part the shape is (skadisGeometry.ts): the hook plate ("hook", also when unset), a bin open at the top,
    * a round cup, both with the hooks on their back, or the pegboard itself.
@@ -1658,8 +1673,23 @@ export type WorkplaneShape = {
   skadisClearance?: number;
   /** Skådis hook, bin and cup: radius in mm of the rounded inner corners above its tabs and pegs, where they leave the plate; 0 or missing for sharp ones. */
   skadisFillet?: number;
-  /** Skådis hook, bin and cup: radius in mm of the rounded outer edges of its tabs, lips and pegs and of the visible edges of its body; 0 or missing for sharp ones. */
+  /** Skådis hook, bin and cup: radius in mm of the rounded outer edges of its tabs, lips and pegs (and a hook style's arm); the plate, bin and cup keep their edges. 0 or missing for sharp ones. */
   skadisRound?: number;
+  /**
+   * Skådis hook: the holder on the plate's front (skadisGeometry.ts): none ("standard", also when unset, the plate as
+   * before), a J-shaped arm curving up, two straight arms with a raised tip, a fork, a small shelf or a row of pins.
+   */
+  skadisHookStyle?: "standard" | "j" | "double" | "fork" | "shelf" | "pins";
+  /** Skådis hook with a holder: how far it reaches in front of the plate (the pins' length), in mm; part of the depth. */
+  skadisArm?: number;
+  /** Skådis hook with a holder: the arm's thickness, top to bottom (the pins' diameter), in mm. */
+  skadisArmThickness?: number;
+  /** Skådis hook with a J, double arms or a shelf: how far the end rises above the arm, in mm. */
+  skadisTip?: number;
+  /** Skådis J hook: the inner width of its curve, twice the radius inside the bend, in mm. */
+  skadisOpening?: number;
+  /** Skådis fork: the room between its two prongs, in mm. */
+  skadisForkGap?: number;
   /**
    * Skådis: which part the shape is (skadisGeometry.ts): the hook plate ("hook", also when unset), a bin open at the top,
    * a round cup, both with the hooks on their back, or the pegboard itself.

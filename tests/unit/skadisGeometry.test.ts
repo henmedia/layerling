@@ -17,6 +17,18 @@ import {
   skadisMaxFillet,
   skadisMaxRound,
   skadisNeedsKernel,
+  skadisArmPlan,
+  skadisArmReach,
+  normalizeSkadisHookStyle,
+  normalizeSkadisArm,
+  normalizeSkadisArmThickness,
+  normalizeSkadisTip,
+  normalizeSkadisOpening,
+  normalizeSkadisForkGap,
+  SKADIS_HOOK_STYLES,
+  DEFAULT_SKADIS_ARM,
+  MAX_SKADIS_ARM,
+  MIN_SKADIS_ARM,
   skadisDepthForPlate,
   skadisHookDepth,
   skadisLayout,
@@ -371,7 +383,7 @@ describe("Skådis bin, cup and board", () => {
   });
 });
 
-describe("Nordic hook, box and cup with rounded outer edges (Discussion #1427)", () => {
+describe("Nordic hook, box and cup with rounded hooks (Discussion #1427)", () => {
   beforeAll(async () => {
     const runtime = await manifoldModule();
     runtime.setup();
@@ -447,19 +459,149 @@ describe("Nordic hook, box and cup with rounded outer edges (Discussion #1427)",
     }
   });
 
-  it("rounds the box and the cup and keeps them closed, their box the same", () => {
+  it("rounds only the hooks of the box and the cup and keeps them closed, their box the same", () => {
     for (const shape of [holder("bin", { skadisRound: 1.5 }), holder("bin", { skadisRound: 1, skadisCornerRadius: 0, skadisFillet: 1 }), holder("cup", { skadisRound: 1.5 }), holder("cup", { skadisRound: 1, skadisFloor: 0 })]) {
       const label = `${shape.skadisPart} r${shape.skadisRound}`;
       const geometry = createSkadisGeometry(shape);
       expect(openEdges(geometry), label).toBe(0);
       const sharp = signedVolume(createSkadisGeometry({ ...shape, skadisRound: 0 }));
       expect(signedVolume(geometry), label).toBeGreaterThan(0);
-      expect(signedVolume(geometry), label).toBeLessThan(sharp - 1);
+      expect(signedVolume(geometry), label).toBeLessThan(sharp - 0.1);
       const box = geometry.boundingBox!;
       expect(box.max.x - box.min.x, label).toBeCloseTo(shape.width, 1);
       expect(box.min.y, label).toBeCloseTo(0, 1);
       expect(box.max.y, label).toBeCloseTo(shape.height, 1);
       expect(box.max.z - box.min.z, label).toBeCloseTo(shape.depth, 1);
     }
+  });
+
+  it("keeps the plate, the box and the cup as they are; only the hooks behind them are rounded", () => {
+    const front = (geometry: THREE.BufferGeometry, from: number) => {
+      const p = geometry.getAttribute("position").array as Float32Array;
+      const set = new Set<string>();
+      for (let i = 0; i < p.length; i += 3) if (p[i + 2] > from) set.add(`${p[i].toFixed(3)},${p[i + 1].toFixed(3)},${p[i + 2].toFixed(3)}`);
+      return set;
+    };
+    // The hook's plate is a plain box in front of its back: only its eight corners, nothing rounded off.
+    for (const [width, height, radius, fillet] of [[30, 30, 1.5, 0], [84, 90, 1, 1]]) {
+      const shape = hook({ width, height, skadisRound: radius, skadisFillet: fillet });
+      const plateBack = shape.depth / 2 - skadisPlateThickness(shape.depth, 0.2);
+      const corners = new Set<string>();
+      for (const x of [-width / 2, width / 2]) for (const y of [0, height]) corners.add(`${x.toFixed(3)},${y.toFixed(3)},${(shape.depth / 2).toFixed(3)}`);
+      expect([...front(createSkadisGeometry(shape), plateBack + 0.05)].sort(), `${width}x${height}`).toEqual([...corners].sort());
+    }
+    for (const shape of [holder("bin", { skadisRound: 1.5 }), holder("bin", { skadisRound: 1, skadisCornerRadius: 0, skadisFillet: 1 }), holder("cup", { skadisRound: 1.5 }), holder("cup", { skadisRound: 1, skadisFloor: 0 })]) {
+      const plateBack = shape.depth / 2 - skadisHolderDepth(shape.depth, 0.2);
+      const label = `${shape.skadisPart} r${shape.skadisRound}`;
+      expect([...front(createSkadisGeometry(shape), plateBack + 0.05)].sort(), label).toEqual([...front(createSkadisGeometry({ ...shape, skadisRound: 0 }), plateBack + 0.05)].sort());
+    }
+  });
+});
+
+describe("Nordic Hook styles", () => {
+  beforeAll(async () => {
+    const runtime = await manifoldModule();
+    runtime.setup();
+    rememberManifoldRuntime(runtime);
+  });
+
+  type Style = (typeof SKADIS_HOOK_STYLES)[number];
+  const styled = (style: Style, extra: Partial<WorkplaneShape> = {}) => {
+    const arm = extra.skadisArm ?? DEFAULT_SKADIS_ARM;
+    return { width: 40, height: 30, depth: skadisDepthForPlate(4, 0.2, style === "standard" ? 0 : normalizeSkadisArm(arm)), skadisClearance: 0.2, skadisHookStyle: style, ...extra };
+  };
+  const positions = (geometry: THREE.BufferGeometry) => Array.from(geometry.getAttribute("position").array);
+
+  /** Closed, its box the shape's, and everything behind the plate the tabs, lips and pegs that pass the slot. */
+  const expectSound = (shape: ReturnType<typeof styled>, label: string) => {
+    const geometry = createSkadisGeometry(shape);
+    expect(openEdges(geometry), label).toBe(0);
+    expect(signedVolume(geometry), label).toBeGreaterThan(0);
+    const box = geometry.boundingBox!;
+    expect(box.max.x - box.min.x, label).toBeLessThanOrEqual(shape.width + 0.05);
+    expect(box.max.x - box.min.x, label).toBeGreaterThan(shape.width - 0.05);
+    expect(box.min.y, label).toBeCloseTo(0, 1);
+    expect(box.max.y, label).toBeLessThanOrEqual(shape.height + 0.05);
+    expect(box.max.z - box.min.z, label).toBeCloseTo(shape.depth, 1);
+    expect(box.max.z + box.min.z, label).toBeCloseTo(0, 1);
+    const reach = skadisArmReach(shape);
+    const plate = skadisPlateThickness(shape.depth, 0.2, reach);
+    expect(plate, label).toBeCloseTo(4, 5);
+    const plateBack = shape.depth / 2 - reach - plate;
+    const layout = skadisLayout(shape.width, shape.height, 0.2);
+    const p = geometry.getAttribute("position").array as Float32Array;
+    for (let i = 0; i < p.length; i += 3) {
+      if (p[i + 2] > plateBack - 0.01) continue;
+      const column = layout.columns.reduce((best, x) => (Math.abs(x - p[i]) < Math.abs(best - p[i]) ? x : best));
+      expect(Math.abs(p[i] - column), label).toBeLessThanOrEqual(layout.tabWidth / 2 + 1e-3);
+      expect(p[i + 1], label).toBeLessThanOrEqual(layout.tabTop + (shape.skadisFillet ?? 0) + 1e-3);
+    }
+    return geometry;
+  };
+
+  it("keeps the standard hook, and a hook saved without a style, exactly as before", () => {
+    const old = { width: 40, height: 30, depth: skadisDepthForPlate(4, 0.2), skadisClearance: 0.2, skadisFillet: 1 };
+    const before = positions(createSkadisGeometry(old));
+    expect(positions(createSkadisGeometry({ ...old, skadisHookStyle: "standard" }))).toEqual(before);
+    // The holder's measures alone change nothing while the style is standard.
+    expect(positions(createSkadisGeometry({ ...old, skadisArm: 80, skadisTip: 20, skadisForkGap: 12 }))).toEqual(before);
+    expect(skadisArmReach({ skadisArm: 80 })).toBe(0);
+    expect(skadisArmReach({ skadisHookStyle: "j", skadisPart: "bin", skadisArm: 80 })).toBe(0);
+    expect(skadisNeedsKernel("hook", 0, 0.2, "standard")).toBe(false);
+    expect(skadisNeedsKernel("hook", 0, 0.2, "fork")).toBe(true);
+    expect(normalizeSkadisHookStyle("hanger")).toBe("standard");
+    expect(normalizeSkadisHookStyle(undefined)).toBe("standard");
+  });
+
+  it("builds every style as a closed body in its box, the hooks behind unchanged", () => {
+    for (const style of SKADIS_HOOK_STYLES) {
+      const sharp = expectSound(styled(style), style);
+      const rounded = expectSound(styled(style, { skadisRound: 1.5, skadisFillet: 1 }), `${style} rounded`);
+      if (style === "standard") continue;
+      // A holder adds material in front of the plate; rounding takes a little off again.
+      const plain = signedVolume(createSkadisGeometry({ width: 40, height: 30, depth: skadisDepthForPlate(4, 0.2), skadisClearance: 0.2 }));
+      expect(signedVolume(sharp), style).toBeGreaterThan(plain + 50);
+      expect(signedVolume(rounded), style).not.toBeCloseTo(signedVolume(sharp), 0);
+    }
+  });
+
+  it("stays sound at the ends of every range", () => {
+    const extremes: Array<[Style, Partial<WorkplaneShape>]> = [
+      ["j", { skadisArm: MIN_SKADIS_ARM, skadisArmThickness: 15, skadisOpening: 150, skadisTip: 100 }],
+      ["j", { skadisArm: MAX_SKADIS_ARM, skadisArmThickness: 2, skadisOpening: 2, skadisTip: 0, height: 13, width: 5 }],
+      ["j", { skadisArm: MAX_SKADIS_ARM, skadisOpening: 150, skadisTip: 100, height: 200, skadisRound: 1.5, skadisFillet: 2 }],
+      ["double", { skadisArm: MIN_SKADIS_ARM, skadisArmThickness: 15, skadisTip: 100, width: 5, height: 13 }],
+      ["double", { skadisArm: MAX_SKADIS_ARM, skadisArmThickness: 2, skadisTip: 0, width: 200 }],
+      ["fork", { skadisForkGap: 80, width: 20 }],
+      ["fork", { skadisForkGap: 2, skadisArm: MAX_SKADIS_ARM, width: 100, skadisRound: 1.5 }],
+      ["shelf", { skadisArm: MAX_SKADIS_ARM, skadisArmThickness: 15, skadisTip: 100, width: 120, height: 60 }],
+      ["shelf", { skadisArm: MIN_SKADIS_ARM, skadisArmThickness: 2, skadisTip: 0, width: 5, height: 13, skadisRound: 1.5 }],
+      ["pins", { skadisArm: MIN_SKADIS_ARM, skadisArmThickness: 15, width: 5, height: 13 }],
+      ["pins", { skadisArm: MAX_SKADIS_ARM, skadisArmThickness: 2, width: 200, skadisRound: 1.5 }],
+    ];
+    for (const [style, extra] of extremes) expectSound(styled(style, extra), `${style} ${JSON.stringify(extra)}`);
+    expect(normalizeSkadisArm(1000)).toBe(MAX_SKADIS_ARM);
+    expect(normalizeSkadisArm(0)).toBe(MIN_SKADIS_ARM);
+    expect(normalizeSkadisArmThickness(0)).toBe(2);
+    expect(normalizeSkadisTip(-3)).toBe(0);
+    expect(normalizeSkadisOpening(1000)).toBe(150);
+    expect(normalizeSkadisForkGap(Number.NaN)).toBe(8);
+  });
+
+  it("holds the holder to the plate: tip and curve within its height, the fork's gap within its width, more pins on a wider plate", () => {
+    const j = skadisArmPlan(styled("j", { skadisOpening: 100, skadisTip: 100 }));
+    expect(j.thickness + j.inner + j.tip).toBeLessThanOrEqual(30 + 1e-9);
+    expect(j.inner).toBeLessThanOrEqual(j.reach - j.thickness + 1e-9);
+    const fork = skadisArmPlan(styled("fork", { skadisForkGap: 80 }));
+    expect(fork.gap).toBeLessThanOrEqual(40 - 4);
+    expect(fork.gap + 2 * fork.prong).toBeLessThanOrEqual(40 + 1e-9);
+    expect(skadisArmPlan(styled("pins", { width: 120 })).pinXs.length).toBeGreaterThan(skadisArmPlan(styled("pins", { width: 30 })).pinXs.length);
+    // The fork's gap is the room between the prongs in the body.
+    const geometry = createSkadisGeometry(styled("fork", { skadisForkGap: 10 }));
+    const p = geometry.getAttribute("position").array as Float32Array;
+    const front = styled("fork").depth / 2 - DEFAULT_SKADIS_ARM;
+    let inGap = 0;
+    for (let i = 0; i < p.length; i += 3) if (p[i + 2] > front + 1 && Math.abs(p[i]) < 5 - 1e-3) inGap += 1;
+    expect(inGap).toBe(0);
   });
 });

@@ -33,7 +33,7 @@ import { torusTessellation } from "@/lib/torusTessellation";
 import { printerPresetById } from "@/lib/printBed";
 import { PRINTER_PRESETS } from "@/lib/printerPresets.generated";
 import { maxDovetailNeckWidth } from "@/lib/dovetailGeometry";
-import { DEFAULT_SKADIS_FILLET, MAX_SKADIS_FILLET, MAX_SKADIS_ROUND } from "@/lib/skadisGeometry";
+import { DEFAULT_SKADIS_ARM, DEFAULT_SKADIS_ARM_THICKNESS, DEFAULT_SKADIS_FILLET, DEFAULT_SKADIS_FORK_GAP, DEFAULT_SKADIS_OPENING, DEFAULT_SKADIS_TIP, MAX_SKADIS_ARM, MAX_SKADIS_ARM_THICKNESS, MAX_SKADIS_FILLET, MAX_SKADIS_FORK_GAP, MAX_SKADIS_OPENING, MAX_SKADIS_ROUND, MAX_SKADIS_TIP, MIN_SKADIS_ARM, MIN_SKADIS_ARM_THICKNESS, MIN_SKADIS_FORK_GAP, MIN_SKADIS_OPENING } from "@/lib/skadisGeometry";
 import {
   DEFAULT_THREAD_CLEARANCE,
   DEFAULT_THREAD_BOLT_CLEARANCE,
@@ -240,7 +240,7 @@ const BENT_TUBE_PROFILE_OPTIONS: Array<{ value: BentTubeProfile; label: MessageK
   { value: "octagon", label: "bentTube.profileOctagon" },
 ];
 
-type ShapeSpecialNumberKey = "steps" | "sides" | "bevel" | "segments" | "topRadius" | "baseRadius" | "teeth" | "toothSize" | "toothWidth" | "centerHoleSize" | "helixAngle" | "helixQuality" | "gearPressureAngle" | "gearBacklash" | "gearRim" | "threadDiameter" | "threadPitch" | "threadClearance" | "threadBoltClearance" | "threadAxialClearance" | "threadQuality" | "threadChamfer" | "threadHeadChamfer" | "springTurns" | "springWire" | "springInner" | "springQuality" | "topWidth" | "topDepth" | "starPoints" | "starInnerSize" | "starOuterFillet" | "starInnerFillet" | "starQuality" | "heartTipFillet" | "heartQuality" | "crescentThickness" | "crescentTipFillet" | "crescentQuality" | "honeycombCellSize" | "honeycombWallThickness" | "honeycombFrameWidth" | "dovetailNeckWidth" | "dovetailClearance" | "skadisClearance" | "skadisFillet" | "skadisRound" | "hingeKnuckles" | "hingePinDiameter" | "hingeLeafThickness" | "hingeClearance" | "screwHoleShaft" | "screwHoleHeadDepth" | "screwHoleAngle" | "cornerFillet" | "topBottomFillet" | "roundedBoxQuality" | "bentTubeSize" | "bentTubeWall" | "bentTubeQuality" | "knurlCount" | "knurlDepth" | "knurlAngle" | "knurlChamfer"
+type ShapeSpecialNumberKey = "steps" | "sides" | "bevel" | "segments" | "topRadius" | "baseRadius" | "teeth" | "toothSize" | "toothWidth" | "centerHoleSize" | "helixAngle" | "helixQuality" | "gearPressureAngle" | "gearBacklash" | "gearRim" | "threadDiameter" | "threadPitch" | "threadClearance" | "threadBoltClearance" | "threadAxialClearance" | "threadQuality" | "threadChamfer" | "threadHeadChamfer" | "springTurns" | "springWire" | "springInner" | "springQuality" | "topWidth" | "topDepth" | "starPoints" | "starInnerSize" | "starOuterFillet" | "starInnerFillet" | "starQuality" | "heartTipFillet" | "heartQuality" | "crescentThickness" | "crescentTipFillet" | "crescentQuality" | "honeycombCellSize" | "honeycombWallThickness" | "honeycombFrameWidth" | "dovetailNeckWidth" | "dovetailClearance" | "skadisClearance" | "skadisFillet" | "skadisRound" | "skadisArm" | "skadisArmThickness" | "skadisTip" | "skadisOpening" | "skadisForkGap" | "hingeKnuckles" | "hingePinDiameter" | "hingeLeafThickness" | "hingeClearance" | "screwHoleShaft" | "screwHoleHeadDepth" | "screwHoleAngle" | "cornerFillet" | "topBottomFillet" | "roundedBoxQuality" | "bentTubeSize" | "bentTubeWall" | "bentTubeQuality" | "knurlCount" | "knurlDepth" | "knurlAngle" | "knurlChamfer"
   | "loftBottomWidth" | "loftBottomDepth" | "loftTopWidth" | "loftTopDepth" | "loftWall"
   | "pulleyBeltWidth" | "pulleyFlange" | "pulleyFlangeRise" | "pulleyHubHeight" | "pulleyHubDiameter";
 type ShapeSpecialField =
@@ -492,6 +492,11 @@ function specialFieldsForShape(
       { type: "number", key: "skadisClearance", label: t("prop.skadisClearance"), defaultValue: defaults.skadisClearance ?? 0.2, min: 0, max: 1, step: 0.05, unit: "mm" },
       { type: "number", key: "skadisFillet", label: t("prop.skadisFillet"), defaultValue: defaults.skadisFillet ?? DEFAULT_SKADIS_FILLET, min: 0, max: MAX_SKADIS_FILLET, step: 0.1, unit: "mm" },
       { type: "number", key: "skadisRound", label: t("prop.skadisRound"), defaultValue: defaults.skadisRound ?? 0, min: 0, max: MAX_SKADIS_ROUND, step: 0.1, unit: "mm" },
+      { type: "number", key: "skadisArm", label: t("prop.skadisArm"), defaultValue: defaults.skadisArm ?? DEFAULT_SKADIS_ARM, min: MIN_SKADIS_ARM, max: MAX_SKADIS_ARM, step: 1, unit: "mm" },
+      { type: "number", key: "skadisArmThickness", label: t("prop.skadisArmThickness"), defaultValue: defaults.skadisArmThickness ?? DEFAULT_SKADIS_ARM_THICKNESS, min: MIN_SKADIS_ARM_THICKNESS, max: MAX_SKADIS_ARM_THICKNESS, step: 0.5, unit: "mm" },
+      { type: "number", key: "skadisTip", label: t("prop.skadisTip"), defaultValue: defaults.skadisTip ?? DEFAULT_SKADIS_TIP, min: 0, max: MAX_SKADIS_TIP, step: 0.5, unit: "mm" },
+      { type: "number", key: "skadisOpening", label: t("prop.skadisOpening"), defaultValue: defaults.skadisOpening ?? DEFAULT_SKADIS_OPENING, min: MIN_SKADIS_OPENING, max: MAX_SKADIS_OPENING, step: 0.5, unit: "mm" },
+      { type: "number", key: "skadisForkGap", label: t("prop.skadisForkGap"), defaultValue: defaults.skadisForkGap ?? DEFAULT_SKADIS_FORK_GAP, min: MIN_SKADIS_FORK_GAP, max: MAX_SKADIS_FORK_GAP, step: 0.5, unit: "mm" },
     ];
   }
   if (kind === "heart") {
