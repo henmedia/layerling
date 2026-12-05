@@ -401,6 +401,14 @@ Mer: [Dropphål](chapter:threads-and-mechanics#dropphal)
 
 ## Om layerling
 
+### Hur byggs layerling, och vad kostar det?
+
+layerling utvecklas på heltid, varje dag, tillsammans med AI-agenter. En agent bygger en ändring, andra agenter granskar den oberoende av varandra, försöker hitta fel och testar den, och sedan går den tillbaka till den första för att rättas. Det går fram och tillbaka genom många varv, och varje varv tar lång tid, eftersom varje steg kontrolleras ordentligt innan något går ut. Moduler som andra har bidragit med till layerling går igenom exakt samma kontroller, och det gör även rapporter och pull requests från användare: AI:n arbetar med allt detta.
+
+layerling är gratis, kräver inget konto och kommer att förbli gratis. Att göra det är däremot inte gratis: AI-agenterna bakom kostar mycket pengar varje månad, och layerling är ett heltidsjobb som också måste gå att leva på. En [liten donation](support:) hjälper till att betala för allt detta: AI-arbetet, servern och utvecklarens tid.
+
+Mer: [Köra själv](chapter:offline-and-install#koera-sjaelv)
+
 ### Är layerling gratis, och får jag sälja det jag designar med det?
 
 layerling är fri programvara under licensen AGPL-3.0, utan konto. Licensen gäller programmet: den som ändrar layerling och erbjuder det till andra via ett nätverk måste också erbjuda källkoden. Den ställer inga villkor för modellerna du gör. Typsnitt och modeller som du importerar behåller sina egna licenser.

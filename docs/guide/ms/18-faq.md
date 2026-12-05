@@ -401,6 +401,14 @@ Lagi: [Lubang titisan](chapter:threads-and-mechanics#teardrop-hole)
 
 ## Mengenai layerling
 
+### Bagaimanakah layerling dibina, dan berapakah kosnya?
+
+layerling dibangunkan sepenuh masa, setiap hari, bersama ejen AI. Satu ejen membina sesuatu perubahan, ejen lain melihatnya secara bebas, cuba mencari kesilapan dan mengujinya, kemudian ia dikembalikan kepada ejen pertama untuk dibetulkan. Itu berulang-alik melalui banyak pusingan, dan setiap pusingan mengambil masa yang lama, kerana setiap langkah disemak dengan betul sebelum apa-apa dikeluarkan. Modul yang disumbangkan oleh orang lain kepada layerling melalui semakan yang sama sepenuhnya, begitu juga laporan dan pull request daripada pengguna: AI mengusahakan semuanya.
+
+layerling percuma, tidak memerlukan akaun dan akan kekal percuma. Namun membinanya tidak percuma: ejen AI di sebaliknya menelan banyak wang setiap bulan, dan layerling ialah kerja sepenuh masa yang perlu menyara hidup juga. [Sumbangan kecil](support:) membantu membayar semuanya: kerja AI, pelayan dan masa pembangun.
+
+Lagi: [Menjalankannya sendiri](chapter:offline-and-install#running-it-yourself)
+
 ### Adakah layerling percuma, dan bolehkah saya menjual hasil yang saya reka dengannya?
 
 layerling ialah perisian percuma di bawah lesen AGPL-3.0, tanpa akaun. Lesen tersebut adalah berkaitan program ini: sesiapa yang mengubah layerling dan menawarkannya kepada orang lain melalui rangkaian perlu menawarkan kod sumbernya juga. Ia tidak menetapkan sebarang syarat untuk model yang anda hasilkan. Fon dan model yang anda import mengekalkan lesen masing-masing.

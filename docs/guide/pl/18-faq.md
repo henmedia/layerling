@@ -401,6 +401,14 @@ Więcej: [Otwór łezkowy](chapter:threads-and-mechanics#otwor-lezkowy)
 
 ## O layerlingu
 
+### Jak powstaje layerling i ile kosztuje?
+
+layerling jest rozwijany na pełny etat, codziennie, razem z agentami AI. Jeden agent buduje zmianę, inni agenci oglądają ją niezależnie, szukają błędów i ją testują, a potem wraca do pierwszego, żeby ją poprawił. Tak toczy się to tam i z powrotem przez wiele rund, a każda runda trwa długo, bo każdy krok jest porządnie sprawdzany, zanim cokolwiek wyjdzie na zewnątrz. Moduły, które inni wnieśli do layerlinga, przechodzą dokładnie te same kontrole, tak samo jak zgłoszenia i pull requesty od użytkowników: nad wszystkim pracuje AI.
+
+layerling jest darmowy, nie wymaga konta i takim pozostanie. Jego tworzenie darmowe nie jest: agenci AI, którzy za nim stoją, kosztują co miesiąc dużo pieniędzy, a layerling to praca na pełny etat, która musi też zapewniać utrzymanie. [Drobna wpłata](support:) pomaga to wszystko pokryć: pracę AI, serwer i czas dewelopera.
+
+Więcej: [Własna instalacja](chapter:offline-and-install#wlasna-instalacja)
+
 ### Czy layerling jest darmowy i czy mogę sprzedawać to, co w nim zaprojektuję?
 
 layerling to wolne oprogramowanie na licencji AGPL-3.0, bez konta. Licencja dotyczy programu: kto zmienia layerling i udostępnia go innym przez sieć, musi udostępnić też kod źródłowy. Dla modeli, które tworzysz, nie stawia żadnych warunków. Czcionki i modele, które importujesz, zachowują własne licencje.

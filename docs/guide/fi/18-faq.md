@@ -401,6 +401,14 @@ Lisätietoja: [Pisaranmuotoinen reikä](chapter:threads-and-mechanics#teardrop-h
 
 ## Tietoja layerling-ohjelmasta
 
+### Miten layerling tehdään, ja paljonko se maksaa?
+
+layerlingiä kehitetään kokopäiväisesti, joka päivä, yhdessä tekoälyagenttien kanssa. Yksi agentti rakentaa muutoksen, muut agentit tarkastelevat sitä itsenäisesti, yrittävät löytää virheitä ja testaavat sen, ja sitten se palaa ensimmäiselle agentille korjattavaksi. Tämä käy edestakaisin monen kierroksen ajan, ja jokainen kierros vie paljon aikaa, koska jokainen vaihe tarkistetaan kunnolla ennen kuin mitään julkaistaan. Muiden layerlingiin tekemät moduulit käyvät läpi täsmälleen samat tarkistukset, samoin käyttäjien ilmoitukset ja pull requestit: tekoäly työstää kaiken tämän.
+
+layerling on ilmainen, ei vaadi käyttäjätiliä ja pysyy ilmaisena. Sen tekeminen ei kuitenkaan ole ilmaista: sen takana olevat tekoälyagentit maksavat joka kuukausi paljon rahaa, ja layerling on kokopäivätyö, jonka on myös elätettävä tekijänsä. [Pieni lahjoitus](support:) auttaa maksamaan kaiken tämän: tekoälytyön, palvelimen ja kehittäjän ajan.
+
+Lisätietoja: [Ajaminen omalla koneella tai palvelimella](chapter:offline-and-install#running-it-yourself)
+
 ### Onko layerling ilmainen, ja saanko myydä sillä suunnittelemiani malleja?
 
 layerling on AGPL-3.0-lisenssillä julkaistu vapaa ohjelmisto ilman käyttäjätiliä. Lisenssi koskee itse ohjelmaa: jokaisen, joka muuttaa layerling-ohjelmaa ja tarjoaa sitä muille verkon yli, on tarjottava myös lähdekoodi. Se ei aseta ehtoja suunnittelemillesi malleille. Tuomasi fontit ja mallit säilyttävät omat lisenssinsä.

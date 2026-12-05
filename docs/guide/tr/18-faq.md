@@ -401,6 +401,14 @@ Daha fazla bilgi: [Gözyaşı damlası delik](chapter:threads-and-mechanics#tear
 
 ## layerling hakkında
 
+### layerling nasıl geliştiriliyor ve maliyeti nedir?
+
+layerling her gün, tam zamanlı olarak, yapay zekâ ajanlarıyla birlikte geliştiriliyor. Bir ajan bir değişiklik yapar, diğer ajanlar onu bağımsız olarak inceler, hata bulmaya çalışır ve test eder, sonra düzeltilmek üzere ilk ajana geri döner. Bu, birçok tur boyunca gider gelir ve her tur uzun sürer, çünkü bir şey yayına çıkmadan önce her adım düzgünce kontrol edilir. Başkalarının layerling'e kattığı modüller de tamamen aynı kontrollerden geçer; kullanıcıların bildirimleri ve pull request'leri de öyle: hepsi üzerinde yapay zekâ çalışır.
+
+layerling ücretsizdir, hesap gerektirmez ve ücretsiz kalacaktır. Ama onu yapmak ücretsiz değil: arkasındaki yapay zekâ ajanları her ay çok para tutuyor ve layerling, aynı zamanda geçimini de sağlaması gereken tam zamanlı bir iş. [Küçük bir bağış](support:) bunların hepsini karşılamaya yardımcı olur: yapay zekâ çalışmasını, sunucuyu ve geliştiricinin zamanını.
+
+Daha fazla bilgi: [Kendiniz çalıştırma](chapter:offline-and-install#running-it-yourself)
+
 ### layerling ücretsiz mi ve onunla tasarladıklarımı satabilir miyim?
 
 layerling, AGPL-3.0 lisansı altında sunulan ücretsiz ve hesap gerektirmeyen bir yazılımdır. Lisans programın kendisiyle ilgilidir: layerling'i değiştiren ve başkalarına bir ağ üzerinden sunan herkes kaynak kodunu da sunmak zorundadır. Yaptığınız modeller için hiçbir koşul koymaz. İçe aktardığınız yazı tipleri ve modeller kendi lisanslarını korur.

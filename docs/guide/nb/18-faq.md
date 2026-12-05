@@ -401,6 +401,14 @@ Mer: [Dråpeformet hull](chapter:threads-and-mechanics#teardrop-hole)
 
 ## Om layerling
 
+### Hvordan er layerling bygget, og hva koster det?
+
+layerling utvikles på heltid, hver dag, sammen med KI-agenter. En agent bygger en endring, andre agenter ser på den uavhengig av hverandre, prøver å finne feil og tester den, og så går den tilbake til den første for å bli rettet. Dette går fram og tilbake gjennom mange runder, og hver runde tar lang tid, fordi hvert trinn blir ordentlig kontrollert før noe går ut. Moduler som andre har bidratt med til layerling går gjennom nøyaktig de samme kontrollene, og det samme gjelder meldinger og pull requests fra brukere: KI-en jobber med alt sammen.
+
+layerling er gratis, trenger ingen konto og skal fortsette å være gratis. Det er likevel ikke gratis å lage: KI-agentene bak koster mye penger hver måned, og layerling er en heltidsjobb som også må kunne forsørge noen. Et [lite bidrag](support:) hjelper til med å betale for alt dette: KI-arbeidet, serveren og utviklerens tid.
+
+Mer: [Kjøre det selv](chapter:offline-and-install#running-it-yourself)
+
 ### Er layerling gratis, og kan jeg selge det jeg designer med det?
 
 layerling er fri programvare under lisensen AGPL-3.0, uten konto. Lisensen gjelder programmet: den som endrer layerling og tilbyr det til andre over et nettverk, må også tilby kildekoden. Den stiller ingen betingelser for modellene du lager. Skrifttyper og modeller du importerer, beholder sine egne lisenser.

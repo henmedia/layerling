@@ -401,6 +401,14 @@ Meer hierover: [Druppelgat](chapter:schroefdraad-en-mechanica#druppelgat)
 
 ## Over layerling
 
+### Hoe is layerling gebouwd, en wat kost het?
+
+layerling wordt fulltime ontwikkeld, elke dag, samen met AI-agenten. Een agent bouwt een wijziging, andere agenten bekijken die onafhankelijk, zoeken naar fouten en testen haar, en dan gaat ze terug naar de eerste om verbeterd te worden. Dat gaat in veel rondes heen en weer, en elke ronde duurt lang, omdat elke stap goed wordt gecontroleerd voordat er iets uitgaat. Modules die anderen aan layerling hebben bijgedragen gaan door precies dezelfde controles, en dat geldt ook voor meldingen en pull requests van gebruikers: de AI werkt aan alles.
+
+layerling is gratis, heeft geen account nodig en blijft gratis. Maken is wel niet gratis: de AI-agenten erachter kosten elke maand veel geld, en layerling is een fulltime baan die ook een inkomen moet opleveren. Een [kleine bijdrage](support:) helpt om dat allemaal te betalen: het AI-werk, de server en de tijd van de ontwikkelaar.
+
+Meer: [Zelf draaien](chapter:offline-en-installeren#zelf-draaien)
+
 ### Is layerling gratis, en mag ik verkopen wat ik ermee ontwerp?
 
 layerling is vrije software onder de AGPL-3.0-licentie, zonder account. De licentie gaat over het programma: wie layerling wijzigt en via een netwerk aan anderen aanbiedt, moet ook de broncode aanbieden. Ze stelt geen voorwaarden aan de modellen die je maakt. Lettertypen en modellen die je importeert, houden hun eigen licenties.

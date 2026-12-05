@@ -401,6 +401,14 @@ Více: [Kapkovitý otvor](chapter:threads-and-mechanics#kapkovity-otvor)
 
 ## O programu layerling
 
+### Jak se layerling vyvíjí a kolik stojí?
+
+layerling se vyvíjí na plný úvazek, každý den, společně s AI agenty. Jeden agent vytvoří změnu, další agenti ji nezávisle prohlédnou, snaží se najít chyby a otestují ji, a pak se vrací k prvnímu agentovi k opravě. To se opakuje v mnoha kolech a každé kolo trvá dlouho, protože každý krok se pořádně zkontroluje, než cokoli vyjde ven. Moduly, které do layerlingu přispěli jiní, procházejí úplně stejnými kontrolami, a stejně tak hlášení a pull requests od uživatelů: AI pracuje na všem.
+
+layerling je zdarma, nevyžaduje účet a zůstane zdarma. Vytvářet ho ale zdarma není: AI agenti, kteří za ním stojí, stojí každý měsíc hodně peněz a layerling je práce na plný úvazek, která se musí také uživit. [Malý příspěvek](support:) pomáhá zaplatit to všechno: práci AI, server i čas vývojáře.
+
+Více: [Vlastní provoz](chapter:offline-and-install#vlastni-provoz)
+
 ### Je layerling zdarma a smím prodávat to, co v něm navrhnu?
 
 layerling je svobodný software pod licencí AGPL-3.0, bez účtu. Licence se týká programu: kdo layerling upraví a nabízí ho ostatním přes síť, musí nabídnout i zdrojový kód. Pro modely, které vytvoříte, nestanoví žádné podmínky. Písma a modely, které importujete, si ponechávají vlastní licence.

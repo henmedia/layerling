@@ -401,6 +401,14 @@ Mehr dazu: [Tropfenbohrung](chapter:gewinde-und-mechanik#tropfenbohrung)
 
 ## Rund um layerling
 
+### Wie wird layerling gebaut, und was kostet das?
+
+layerling wird Vollzeit und jeden Tag gemeinsam mit KI-Agenten entwickelt. Ein Agent baut eine Änderung, andere sehen sie unabhängig an, suchen Fehler und testen sie, und danach geht sie zur Korrektur zurück an den ersten. Das läuft in vielen Runden hin und her, und jede Runde dauert lange, weil jeder Schritt gründlich geprüft wird, bevor etwas veröffentlicht wird. Module, die andere zu layerling beigesteuert haben, durchlaufen genau dieselben Prüfungen, ebenso Meldungen und Pull Requests von Nutzern: Die KI arbeitet an allem mit.
+
+layerling ist kostenlos, braucht kein Konto und bleibt es auch. Kostenlos zu entwickeln ist es nicht: Die KI-Agenten dahinter kosten jeden Monat viel Geld, und layerling ist ein Vollzeitjob, der auch den Lebensunterhalt tragen muss. Eine [kleine Spende](support:) hilft, das alles zu bezahlen: die KI-Arbeit, den Server und die Arbeitszeit des Entwicklers.
+
+Mehr dazu: [Selbst betreiben](chapter:offline-und-installieren#selbst-betreiben)
+
 ### Ist layerling kostenlos, und darf ich verkaufen, was ich damit entwerfe?
 
 layerling ist freie Software unter der Lizenz AGPL-3.0, ohne Konto. Die Lizenz betrifft das Programm: Wer layerling ändert und anderen über ein Netz anbietet, muss auch den Quelltext anbieten. Für die Modelle, die du baust, stellt sie keine Bedingungen. Schriften und Modelle, die du importierst, behalten ihre eigenen Lizenzen.

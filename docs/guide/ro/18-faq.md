@@ -401,6 +401,14 @@ Mai mult: [Gaura în formă de picătură](chapter:threads-and-mechanics#teardro
 
 ## Despre layerling
 
+### Cum este construit layerling și cât costă?
+
+layerling este dezvoltat cu normă întreagă, în fiecare zi, împreună cu agenți AI. Un agent construiește o modificare, alți agenți o privesc independent, încearcă să găsească greșeli și o testează, apoi ea se întoarce la primul ca să fie corectată. Asta se repetă prin multe runde, iar fiecare rundă durează mult, pentru că fiecare pas este verificat temeinic înainte să iasă ceva. Modulele pe care alții le-au adus în layerling trec prin exact aceleași verificări, la fel și rapoartele și pull requests ale utilizatorilor: AI-ul lucrează la toate acestea.
+
+layerling este gratuit, nu cere cont și va rămâne gratuit. Dar a-l face nu este gratuit: agenții AI din spatele lui costă foarte mulți bani în fiecare lună, iar layerling este o muncă cu normă întreagă, care trebuie să aducă și un trai. O [mică donație](support:) ajută să se plătească toate acestea: munca AI-ului, serverul și timpul dezvoltatorului.
+
+Mai mult: [Rularea pe cont propriu](chapter:offline-and-install#running-it-yourself)
+
 ### Este layerling gratuit și pot vinde ce proiectez cu el?
 
 layerling este software liber, sub licența AGPL-3.0, fără cont. Licența privește programul: cine modifică layerling și îl oferă altora printr-o rețea trebuie să ofere și codul sursă. Nu impune nicio condiție pentru modelele pe care le creezi. Fonturile și modelele pe care le imporți își păstrează propriile licențe.

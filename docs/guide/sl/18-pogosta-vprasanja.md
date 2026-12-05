@@ -401,6 +401,14 @@ Več: [Kapljična izvrtina](chapter:navoji-in-mehanika#kapljicna-izvrtina)
 
 ## O programu layerling
 
+### Kako nastaja layerling in koliko stane?
+
+layerling razvijamo polni delovni čas, vsak dan, skupaj z agenti umetne inteligence. En agent zgradi spremembo, drugi agenti jo neodvisno pregledajo, poskusijo najti napake in jo preizkusijo, nato se vrne k prvemu, da jo popravi. To se ponavlja v številnih krogih in vsak krog traja dolgo, ker se vsak korak temeljito preveri, preden gre karkoli ven. Moduli, ki so jih drugi prispevali v layerling, gredo skozi popolnoma enaka preverjanja, prav tako prijave in pull requesti uporabnikov: umetna inteligenca dela na vsem tem.
+
+layerling je brezplačen, ne zahteva računa in bo ostal brezplačen. Ni pa brezplačno narediti ga: agenti umetne inteligence zanj vsak mesec stanejo veliko denarja, layerling pa je delo s polnim delovnim časom, ki mora tudi nekaj prinesti za preživetje. [Majhna donacija](support:) pomaga pokriti vse to: delo umetne inteligence, strežnik in razvijalčev čas.
+
+Več: [Lastno upravljanje](chapter:offline-in-namestitev#lastno-upravljanje)
+
 ### Ali je layerling brezplačen in ali smem prodajati, kar v njem oblikujem?
 
 layerling je prosta programska oprema pod licenco AGPL-3.0, brez računa. Licenca se nanaša na program: kdor layerling spremeni in ga drugim ponuja prek omrežja, mora ponuditi tudi izvorno kodo. Za modele, ki jih narediš, ne postavlja nobenih pogojev. Pisave in modeli, ki jih uvoziš, ohranijo svoje licence.

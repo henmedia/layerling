@@ -401,6 +401,14 @@ More: [Teardrop hole](chapter:threads-and-mechanics#teardrop-hole)
 
 ## About layerling
 
+### How is layerling built, and what does it cost?
+
+layerling is developed full time, every day, together with AI agents. An agent builds a change, other agents look at it independently, try to find mistakes and test it, and then it goes back to the first one to be corrected. That goes back and forth through many rounds, and every round takes a long time, because each step is checked properly before anything goes out. Modules that others have contributed to layerling go through exactly the same checks, and so do reports and pull requests from users: the AI works on all of it.
+
+layerling is free, needs no account and will stay free. It is not free to make: the AI agents behind it cost a lot of money every month, and layerling is a full-time job that has to earn a living as well. A [small donation](support:) helps to pay for all of it: the AI work, the server and the developer's time.
+
+More: [Running it yourself](chapter:offline-and-install#running-it-yourself)
+
 ### Is layerling free, and may I sell what I design with it?
 
 layerling is free software under the AGPL-3.0 licence, without an account. The licence is about the program: whoever changes layerling and offers it to others over a network has to offer the source too. It sets no conditions for the models you make. Fonts and models you import keep their own licences.

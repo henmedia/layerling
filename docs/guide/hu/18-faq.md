@@ -401,6 +401,14 @@ Bővebben: [Csepp alakú lyuk](chapter:threads-and-mechanics#csepp-alaku-lyuk)
 
 ## A layerlingről
 
+### Hogyan készül a layerling, és mennyibe kerül?
+
+A layerlinget teljes munkaidőben fejlesztik, minden nap, MI-ügynökökkel együtt. Az egyik ügynök elkészít egy módosítást, más ügynökök függetlenül megnézik, hibákat keresnek benne és tesztelik, majd visszakerül az elsőhöz javításra. Ez sok körön át megy oda-vissza, és minden kör sokáig tart, mert minden lépést alaposan ellenőriznek, mielőtt bármi kikerülne. A layerlingbe mások által készített modulok pontosan ugyanezeken az ellenőrzéseken mennek át, ahogy a felhasználók hibabejelentései és pull requestjei is: az MI mindezen dolgozik.
+
+A layerling ingyenes, nem kér fiókot, és ingyenes is marad. Elkészíteni viszont nem ingyen lehet: a mögötte álló MI-ügynökök havonta sok pénzbe kerülnek, és a layerling teljes munkaidős munka, amelyből a fejlesztőnek meg is kell élnie. Egy [kis adomány](support:) segít mindezt kifizetni: az MI munkáját, a szervert és a fejlesztő idejét.
+
+Bővebben: [Saját üzemeltetés](chapter:offline-and-install#sajat-uezemeltetes)
+
 ### Ingyenes a layerling, és eladhatom, amit benne tervezek?
 
 A layerling az AGPL-3.0 licenc alatt kiadott szabad szoftver, fiók nélkül. A licenc a programra vonatkozik: aki módosítja a layerlinget, és hálózaton keresztül mások rendelkezésére bocsátja, annak a forráskódot is elérhetővé kell tennie. Az általad készített modellekre nem szab feltételeket. Az importált betűtípusok és modellek megtartják a saját licencüket.

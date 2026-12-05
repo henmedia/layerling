@@ -401,6 +401,14 @@ Más información: [Orificio en lágrima](chapter:threads-and-mechanics#orificio
 
 ## Sobre layerling
 
+### ¿Cómo se desarrolla layerling y cuánto cuesta?
+
+layerling se desarrolla a tiempo completo, todos los días, junto con agentes de IA. Un agente construye un cambio, otros agentes lo revisan de forma independiente, intentan encontrar errores y lo prueban, y después vuelve al primero para que lo corrija. Eso va y viene durante muchas rondas, y cada ronda lleva mucho tiempo, porque cada paso se comprueba a fondo antes de que salga nada. Los módulos que otras personas han aportado a layerling pasan exactamente por las mismas comprobaciones, y lo mismo ocurre con los informes y las pull requests de los usuarios: la IA trabaja en todo ello.
+
+layerling es gratuito, no necesita cuenta y seguirá siendo gratuito. Hacerlo no es gratis: los agentes de IA que hay detrás cuestan mucho dinero cada mes, y layerling es un trabajo a tiempo completo que también tiene que dar para vivir. Una [pequeña donación](support:) ayuda a pagar todo eso: el trabajo de la IA, el servidor y el tiempo del desarrollador.
+
+Más información: [Alojarlo tú mismo](chapter:offline-and-install#alojarlo-tu-mismo)
+
 ### ¿Es gratis layerling? ¿Puedo vender lo que diseño con él?
 
 layerling es software libre bajo la licencia AGPL-3.0, sin cuenta. La licencia se refiere al programa: quien modifique layerling y lo ofrezca a otros a través de una red tiene que ofrecer también el código fuente. No pone condiciones a los modelos que hagas. Las fuentes tipográficas y los modelos que importes conservan sus propias licencias.
