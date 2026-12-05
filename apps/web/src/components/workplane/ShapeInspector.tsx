@@ -10213,8 +10213,12 @@ function BentTubeSegmentsCard({
   useEffect(() => {
     const card = cardRef.current;
     if (!card) return;
-    setHovered(card.matches(":hover"));
     setFocused(card.contains(document.activeElement));
+    // The browser marks a new element as hovered only a frame or two after it is put in, so ask again then.
+    let frame = requestAnimationFrame(() => {
+      frame = requestAnimationFrame(() => setHovered(card.matches(":hover")));
+    });
+    return () => cancelAnimationFrame(frame);
   }, []);
   const lit = open && (hovered || focused);
   useEffect(() => {
@@ -10278,6 +10282,9 @@ function BentTubeSegmentsCard({
       ref={cardRef}
       className={`property-card ${open ? "" : "collapsed"}`}
       onPointerEnter={() => setHovered(true)}
+      onPointerMove={() => {
+        if (!hovered) setHovered(true);
+      }}
       onPointerLeave={() => setHovered(false)}
       onFocus={() => setFocused(true)}
       onBlur={(event) => {
