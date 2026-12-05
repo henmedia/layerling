@@ -26,18 +26,22 @@ const box = (id: string, patch: Record<string, unknown> = {}) => ({ id, name: id
 // A plate the full height, an inlay in another colour standing in it, as the sign maker builds them.
 const design = [box("plate"), box("inlay", { color: "#0055aa", width: 10, depth: 10, size: 10 })];
 
-type Obj = { objects: number; vertices: number[][]; faces: number[][] };
+type Obj = { objects: number; vertices: number[][]; colors: string[]; faces: number[][] };
 function readObj(text: string): Obj {
   const vertices: number[][] = [];
+  const colors: string[] = [];
   const faces: number[][] = [];
   let objects = 0;
   text.split("\n").forEach((line) => {
     const parts = line.trim().split(/\s+/);
     if (parts[0] === "o") objects += 1;
-    if (parts[0] === "v") vertices.push(parts.slice(1).map(Number));
+    if (parts[0] === "v") {
+      vertices.push(parts.slice(1, 4).map(Number));
+      colors.push(`#${parts.slice(4, 7).map((channel) => Math.round(Number(channel) * 255).toString(16).padStart(2, "0")).join("")}`);
+    }
     if (parts[0] === "f") faces.push(parts.slice(1).map((part) => Number(part.split("/")[0]) - 1));
   });
-  return { objects, vertices, faces };
+  return { objects, vertices, colors, faces };
 }
 
 const middle = (obj: Obj, face: number[]) => [0, 1, 2].map((axis) => face.reduce((sum, index) => sum + obj.vertices[index][axis], 0) / face.length);
@@ -48,11 +52,14 @@ describe("an OBJ of colour bodies that touch (Issue #2435)", () => {
     const obj = readObj(strFromU8(file.bytes));
     expect(obj.objects).toBe(1);
     expect(file.bodies).toBe(1);
-    // Closed: every edge is used by exactly two faces.
+    // Closed: every edge, by where its ends lie, is used by exactly two faces. A corner on a colour border goes once
+    // per colour, so the faces are counted by place, as a slicer chains its slices.
+    const at = (index: number) => obj.vertices[index].map((value) => value.toFixed(6)).join(" ");
     const edges = new Map<string, number>();
-    obj.faces.forEach((face) => face.forEach((a, corner) => {
-      const b = face[(corner + 1) % face.length];
-      const key = a < b ? `${a},${b}` : `${b},${a}`;
+    obj.faces.forEach((face) => face.forEach((corner, cornerIndex) => {
+      const a = at(corner);
+      const b = at(face[(cornerIndex + 1) % face.length]);
+      const key = a < b ? `${a}|${b}` : `${b}|${a}`;
       edges.set(key, (edges.get(key) ?? 0) + 1);
     }));
     expect([...edges.values()].every((count) => count === 2)).toBe(true);
@@ -62,6 +69,53 @@ describe("an OBJ of colour bodies that touch (Issue #2435)", () => {
       return Math.abs(x) < 19.99 && Math.abs(y) < 19.99 && z > 0.01 && z < 3.99;
     });
     expect(inside).toEqual([]);
+    // The inlay keeps its colour in the file: every corner of a face on its top is blue, every corner on the plate's
+    // top around it red. Its corners all lie on the border, so shared with the plate they came out red.
+    const top = obj.faces.filter((face) => face.every((index) => Math.abs(obj.vertices[index][2] - 4) < 1e-6));
+    const inlayTop = top.filter((face) => face.every((index) => Math.abs(obj.vertices[index][0]) <= 5 + 1e-6 && Math.abs(obj.vertices[index][1]) <= 5 + 1e-6));
+    expect(inlayTop.length).toBeGreaterThan(0);
+    inlayTop.forEach((face) => expect(face.map((index) => obj.colors[index])).toEqual(["#0055aa", "#0055aa", "#0055aa"]));
+    top.filter((face) => !inlayTop.includes(face)).forEach((face) => expect(face.map((index) => obj.colors[index])).toEqual(["#cc3300", "#cc3300", "#cc3300"]));
+  });
+
+  it("keeps a painted body's colours on their own faces when it is joined", async () => {
+    // A two-colour body (its own colours per face, as paint or a Multicolor group gives) touching a plain one: the
+    // tree that finds the nearest face must give the face's own number, not the one it sorted the face to.
+    // A round inlay: more triangles than a leaf of the tree holds, so the tree sorts them.
+    const round = [box("plate"), box("inlay", { kind: "cylinder", color: "#0055aa", width: 10, depth: 10, size: 10 })];
+    const { solids, meshes, cut } = await exportBodiesWithLooseHoles(round, { painted: true });
+    const separated = await colorSeparatedExportMeshes(solids, meshes, cut);
+    const inlayIndex = separated.quellen.findIndex((source) => solids[source].id === "inlay");
+    const inlay = separated.meshes[inlayIndex];
+    const centre = (face: readonly number[]) => [0, 1, 2].map((axis) => face.reduce((sum, point) => sum + inlay.vertices[point][axis], 0) / 3);
+    // Paint the inlay's faces by side: x < 0 green, x >= 0 yellow; the top and bottom by their own middle.
+    const painted = inlay.faces.map((face) => (centre(face)[0] < 0 ? "#00aa00" : "#ffcc00"));
+    const bodies = separated.meshes.map((mesh, index) => ({ ...mesh, color: solids[separated.quellen[index]].color, faceColors: index === inlayIndex ? painted : undefined }));
+    const [joined] = await joinColorBodiesForObj(bodies);
+    expect(inlay.faces.length).toBeGreaterThan(12);
+    let checked = 0;
+    joined.faces.forEach((face, index) => {
+      const [x, y, z] = [0, 1, 2].map((axis) => face.reduce((sum, point) => sum + joined.vertices[point][axis], 0) / 3);
+      if (Math.hypot(x, z) < 4.5 && Math.abs(x) > 0.2 && Math.abs(y - 4) < 1e-6) {
+        checked += 1;
+        expect(joined.faceColors![index]).toBe(x < 0 ? "#00aa00" : "#ffcc00");
+      }
+    });
+    expect(checked).toBeGreaterThan(4);
+  });
+
+  it("joins three bodies in a row whose second and third meet beyond the first", async () => {
+    // The seam between B and C lies outside A's reach, a hair apart: snapped against A alone it stayed a wall.
+    const row = [
+      box("a", { width: 10, depth: 10, size: 10, height: 2, x: 5 }),
+      box("b", { width: 10, depth: 10, size: 10, height: 4, x: 15, color: "#0055aa" }),
+      box("c", { width: 10, depth: 10, size: 10, height: 4, x: 25 + 5e-7, color: "#00aa00" }),
+    ];
+    const { solids, meshes } = await exportBodiesWithLooseHoles(row, { painted: true });
+    const joined = await joinColorBodiesForObj(meshes.map((mesh, index) => ({ ...mesh, color: solids[index].color })));
+    expect(joined).toHaveLength(1);
+    const walls = joined[0].faces.filter((face) => face.every((point) => Math.abs(joined[0].vertices[point][0] - 20) < 1e-3));
+    expect(walls).toEqual([]);
   });
 
   it("gives every face the colour of the body it came from", async () => {

@@ -2490,7 +2490,7 @@ export async function faceReadPositions(shape: WorkplaneShape): Promise<Float64A
   return positions;
 }
 
-export type ColoredExportMesh = MeshData & { color?: string; faceColors?: readonly string[] };
+export type ColoredExportMesh = MeshData & { color?: string; faceColors?: readonly string[]; indexed?: boolean };
 
 /**
  * An OBJ holds no parts: a slicer reads all its bodies as one mesh. The colour bodies the export cut apart touch along
@@ -2514,8 +2514,10 @@ export async function joinColorBodiesForObj(bodies: readonly ColoredExportMesh[]
     const created: ManifoldSolid[] = [];
     let joined: MeshData | null = null;
     try {
-      // One snap for all of them, so the walls two colours share lie in one plane and cancel.
-      const onCutPlanes = exportCutSnapper(members[0], members.slice(1));
+      // One snap for all of them, so the walls any two colours share lie in one plane and cancel: measured against
+      // all of them at once, not only the first, or a seam between the second and third stayed a wall.
+      const all: MeshData = { name: members[0].name, vertices: members.flatMap((member) => member.vertices), faces: [] };
+      const onCutPlanes = exportCutSnapper(all, members);
       const parts = members.map((member) => normalizedMeshManifold(runtime, onCutPlanes(member), created));
       if (parts.every(Boolean)) {
         const union = runtime.Manifold.union(parts as ManifoldSolid[]);
@@ -2531,7 +2533,9 @@ export async function joinColorBodiesForObj(bodies: readonly ColoredExportMesh[]
       result.push(...members);
       continue;
     }
-    result.push({ ...joined, color: members[0].color, faceColors: faceColorsFromNearestBody(joined, members) });
+    // Manifold's mesh shares its corners exactly: welded again, the slivers along a seam folded into edges with four
+    // faces. The OBJ writer takes it as it is.
+    result.push({ ...joined, color: members[0].color, faceColors: faceColorsFromNearestBody(joined, members), indexed: true });
   }
   return result;
 }
@@ -2546,25 +2550,40 @@ function faceColorsFromNearestBody(joined: MeshData, members: readonly ColoredEx
     }));
     const geometry = new THREE.BufferGeometry();
     geometry.setAttribute("position", new THREE.BufferAttribute(positions, 3));
-    computeBoundsTree.call(geometry, { targetLeafSize: 12 });
-    return geometry;
+    geometry.computeBoundingBox();
+    // Indirect: the tree keeps the triangles in their order, so the face it finds is the member's own face number and
+    // its colour the right one. Without it the tree sorted them and a painted body's colours landed on other faces.
+    computeBoundsTree.call(geometry, { targetLeafSize: 12, indirect: true });
+    return { geometry, box: geometry.boundingBox ?? new THREE.Box3() };
   });
+  type Tree = { closestPointToPoint: (point: THREE.Vector3, target: { point: THREE.Vector3; distance: number; faceIndex: number }, minThreshold: number, maxThreshold: number) => unknown };
   const middle = new THREE.Vector3();
+  const hit = { point: new THREE.Vector3(), distance: Infinity, faceIndex: -1 };
+  const order = probes.map((_, index) => index);
+  const boxDistance = probes.map(() => 0);
   const colors = joined.faces.map(([ia, ib, ic]) => {
     const [a, b, c] = [joined.vertices[ia], joined.vertices[ib], joined.vertices[ic]];
     middle.set((a[0] + b[0] + c[0]) / 3, (a[1] + b[1] + c[1]) / 3, (a[2] + b[2] + c[2]) / 3);
+    probes.forEach((probe, index) => { boxDistance[index] = probe.box.distanceToPoint(middle); });
+    order.sort((left, right) => boxDistance[left] - boxDistance[right]);
     let bestColor = members[0].color ?? "";
     let bestDistance = Infinity;
-    probes.forEach((geometry, index) => {
-      const hit = (geometry as THREE.BufferGeometry & { boundsTree?: { closestPointToPoint: (point: THREE.Vector3) => { distance: number; faceIndex: number } | null } }).boundsTree?.closestPointToPoint(middle);
-      if (!hit || hit.distance >= bestDistance) return;
+    for (const index of order) {
+      // A body whose box lies farther off than the best face found so far holds no nearer face.
+      if (boxDistance[index] >= bestDistance) break;
+      hit.distance = Infinity;
+      hit.faceIndex = -1;
+      const found = (probes[index].geometry as THREE.BufferGeometry & { boundsTree?: Tree }).boundsTree?.closestPointToPoint(middle, hit, 0, bestDistance);
+      if (!found || hit.faceIndex < 0 || hit.distance >= bestDistance) continue;
       bestDistance = hit.distance;
       const member = members[index];
       bestColor = member.faceColors?.[hit.faceIndex] ?? member.color ?? "";
-    });
+      // On the face itself: no other body can be nearer.
+      if (bestDistance <= 1e-7) break;
+    }
     return bestColor;
   });
-  probes.forEach((geometry) => {
+  probes.forEach(({ geometry }) => {
     disposeBoundsTree.call(geometry);
     geometry.dispose();
   });

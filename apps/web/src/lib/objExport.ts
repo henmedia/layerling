@@ -7,6 +7,8 @@ export type ObjExportMesh = {
   color?: string;
   /** A colour per face, for a body whose parts keep their own colours (#153); wins over `color`. */
   faceColors?: readonly string[];
+  /** Corners already shared exactly (the kernel's mesh): written as they are, not welded again (Issue #2435). */
+  indexed?: boolean;
   vertices: readonly MeshPoint[];
   faces: readonly (readonly [number, number, number])[];
 };
@@ -132,24 +134,42 @@ function writeObj(meshes: readonly ObjExportMesh[], line: (text: string) => void
   let offset = 1;
 
   meshes.forEach((mesh) => {
-    const welded = weldMeshVertices(mesh);
+    const welded = mesh.indexed ? { vertices: mesh.vertices, faces: mesh.faces, kept: mesh.faces.map((_, index) => index) } : weldMeshVertices(mesh);
     const color = objVertexColor(mesh.color);
-    // OBJ has colours per point only: with colours per face, a point takes the colour of the
-    // first face that uses it, so the border between two colours runs along those faces.
-    const pointColors: string[] = [];
+    let vertices: readonly MeshPoint[] = welded.vertices;
+    let faces: readonly (readonly [number, number, number])[] = welded.faces;
+    let pointColors: string[] = [];
     if (mesh.faceColors?.length) {
-      welded.faces.forEach((face, index) => {
+      // OBJ has colours per point only. A point on the border between two colours goes once per colour, so every
+      // face's three corners carry its own colour: shared, the first face's colour won, and an inlay flush with a
+      // plate, all of whose corners lie on the border, came out in the plate's colour (Issue #2435). The copies lie
+      // on one spot; a slicer chains the slices along them as along shared corners.
+      const copies = new Map<string, number>();
+      const ownVertices: MeshPoint[] = [];
+      pointColors = [];
+      faces = welded.faces.map((face, index) => {
         const faceColor = objVertexColor(mesh.faceColors?.[welded.kept[index]]) || color;
-        face.forEach((point) => { pointColors[point] ??= faceColor; });
+        return face.map((point) => {
+          const key = `${point}|${faceColor}`;
+          let copy = copies.get(key);
+          if (copy === undefined) {
+            copy = ownVertices.length;
+            ownVertices.push(welded.vertices[point]);
+            pointColors.push(faceColor);
+            copies.set(key, copy);
+          }
+          return copy;
+        }) as unknown as readonly [number, number, number];
       });
+      vertices = ownVertices;
     }
     line(`o ${mesh.name}`);
-    welded.vertices.forEach((vertex, index) => {
+    vertices.forEach((vertex, index) => {
       const [x, y, z] = layerlingToZUp(vertex);
       line(`v ${objNumber(x)} ${objNumber(y)} ${objNumber(z)}${pointColors[index] ?? color}`);
     });
-    welded.faces.forEach(([a, b, c]) => line(`f ${a + offset} ${b + offset} ${c + offset}`));
-    offset += welded.vertices.length;
+    faces.forEach(([a, b, c]) => line(`f ${a + offset} ${b + offset} ${c + offset}`));
+    offset += vertices.length;
   });
 }
 

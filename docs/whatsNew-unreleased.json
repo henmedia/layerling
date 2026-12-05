@@ -111,8 +111,8 @@
       "en": "Multi-colour OBJ: clean infill in the slicer"
     },
     "body": {
-      "de": "Ein OBJ aus Körpern in mehreren Farben, etwa ein Schild mit Farbflächen in einer Platte, gab im Slicer eine Füllung mit Linien entlang jeder Farbgrenze. Der Slicer liest ein OBJ als ein Netz, und die Wände zwischen den Farbkörpern blieben darin stehen.\n\nJetzt gehen Körper, die sich berühren, als ein geschlossener Körper ins OBJ, jede Fläche in ihrer Farbe. Die Füllung läuft durch wie bei 3MF. Soll jede Farbe ein eigenes Teil bleiben, nimm 3MF.",
-      "en": "An OBJ of bodies in several colours, such as a sign with coloured areas in a plate, gave infill with lines along every colour border in the slicer. A slicer reads an OBJ as one mesh, and the walls between the colour bodies stayed in it.\n\nNow bodies that touch go into the OBJ as one closed body, every face in its colour. The infill runs through as with 3MF. To keep each colour a part of its own, use 3MF."
+      "de": "Ein OBJ aus Körpern in mehreren Farben, etwa ein Schild mit Farbflächen in einer Platte, gab im Slicer eine Füllung mit Linien entlang jeder Farbgrenze. Der Slicer liest ein OBJ als ein Netz, und die Wände zwischen den Farbkörpern blieben darin stehen.\n\nJetzt gehen Körper, die sich berühren, als ein geschlossener Körper ins OBJ, jede Fläche in ihrer Farbe, auch an den Farbgrenzen scharf. Die Füllung läuft durch wie bei 3MF. Soll jede Farbe ein eigenes Teil bleiben, nimm 3MF.",
+      "en": "An OBJ of bodies in several colours, such as a sign with coloured areas in a plate, gave infill with lines along every colour border in the slicer. A slicer reads an OBJ as one mesh, and the walls between the colour bodies stayed in it.\n\nNow bodies that touch go into the OBJ as one closed body, every face in its colour, sharp along the colour borders too. The infill runs through as with 3MF. To keep each colour a part of its own, use 3MF."
     },
     "guide": {
       "section": "exporting"
