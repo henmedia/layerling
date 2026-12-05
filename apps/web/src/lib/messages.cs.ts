@@ -7380,6 +7380,7 @@ export const MESSAGES_CS: Record<MessageKey, string> = {
   "prop.vaseDrainStartAngle": "Počáteční úhel",
   "vase.drainRingHint": "Průměr kružnice středy otvorů kolem; při 0 se řídí velikostí dna.",
   "vase.drainStartAngleHint": "Kde je první otvor kolem: 0° je vpravo, počítáno proti směru hodinových ručiček při pohledu shora.",
+  "vase.footHeightHint": "Prázdný prostor pod dnem: květináč stojí na prstenci své stěny a může se v něm skrýt podmisek nebo objímka lampy. 0 = žádná dutá noha; nejvýše 40 % výšky. S dutou nohou nejsou důlky pro nožičky ani zasouvací nohy.",
   "vase.floorSlopeHint": "O kolik hlouběji je vnitřní dno u otvorů než u stěny, v mm.",
   "vase.drainTotal": "Odtokové otvory ve dně: {count}",
   "vase.saucerDocked": "Připojená pod květináčem",

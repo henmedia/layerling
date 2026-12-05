@@ -7375,6 +7375,7 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "prop.vaseDrainStartAngle": "Startvinkel",
   "vase.drainRingHint": "Diameter på cirkeln genom mitten av hålen runt om; vid 0 väljs den efter bottnens storlek.",
   "vase.drainStartAngleHint": "Var det första hålet runt om sitter: 0° är till höger, räknat moturs sett ovanifrån.",
+  "vase.footHeightHint": "Det tomma utrymmet under botten: krukan står på ringen av sin vägg, och ett fat eller en lampsockel kan sitta gömd i det. 0 = ingen ihålig fot; högst 40 % av höjden. Med ihålig fot finns varken fördjupningar för fötter eller ben att sticka i.",
   "vase.floorSlopeHint": "Hur mycket djupare innerbotten ligger vid hålen än vid väggen, i mm.",
   "vase.drainTotal": "Dräneringshål i botten: {count}",
   "vase.saucerDocked": "Dockad under krukan",

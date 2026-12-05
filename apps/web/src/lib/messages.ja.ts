@@ -7357,6 +7357,7 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "prop.vaseDrainStartAngle": "開始角度",
   "vase.drainRingHint": "まわりの穴の中心を通る円の直径です。0のときは底の大きさから決まります。",
   "vase.drainStartAngleHint": "最初のまわりの穴の位置です。0°が右で、上から見て反時計回りに数えます。",
+  "vase.footHeightHint": "底の下の空きスペース:鉢は壁のリングの上に立ち、受け皿やランプのソケットをその中に隠せます。0 = 中空の足なし、高さの40 %まで。中空の足があると、足用のくぼみも差し込み脚もありません。",
   "vase.floorSlopeHint": "内側の底が、壁ぎわより穴のところでどれだけ深いか（mm）。",
   "vase.drainTotal": "底の水ぬき穴：{count}",
   "vase.saucerDocked": "鉢の下にドッキング",

@@ -7349,6 +7349,7 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "prop.vaseDrainStartAngle": "시작 각도",
   "vase.drainRingHint": "둘레 구멍들의 중심을 지나는 원의 지름입니다. 0이면 바닥 크기에 맞춰 정해집니다.",
   "vase.drainStartAngleHint": "첫 번째 둘레 구멍의 위치: 0°는 오른쪽이며, 위에서 볼 때 시계 반대 방향으로 셉니다.",
+  "vase.footHeightHint": "바닥 아래의 빈 공간: 화분은 벽의 고리 위에 서고, 받침이나 램프 소켓을 그 안에 숨길 수 있습니다. 0 = 속 빈 발 없음, 높이의 최대 40 %. 속 빈 발이 있으면 발용 홈도 끼우는 다리도 없습니다.",
   "vase.floorSlopeHint": "안쪽 바닥이 벽 쪽보다 구멍 쪽에서 얼마나 더 깊은지(mm).",
   "vase.drainTotal": "바닥 배수 구멍: {count}",
   "vase.saucerDocked": "화분 아래 결합형",

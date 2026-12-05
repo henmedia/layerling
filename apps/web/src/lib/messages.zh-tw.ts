@@ -7362,6 +7362,7 @@ export const MESSAGES_ZH_TW: Partial<Record<MessageKey, string>> = {
   "prop.vaseDrainStartAngle": "起始角度",
   "vase.drainRingHint": "穿過周圍各孔中心的圓的直徑；為 0 時依底部大小自動選擇。",
   "vase.drainStartAngleHint": "第一個周圍孔的位置：0° 在右側，從上方看依逆時針計算。",
+  "vase.footHeightHint": "底部下方的空腔:花盆立在壁的圈上,托盤或燈座可以藏在裡面。0 = 沒有空心腳;最高為高度的 40 %。有空心腳時,沒有腳用的凹槽,也沒有插入式支腳。",
   "vase.floorSlopeHint": "內底在孔處比在壁處低多少，單位 mm。",
   "vase.drainTotal": "底部排水孔：{count}",
   "vase.saucerDocked": "對接在花盆下方",

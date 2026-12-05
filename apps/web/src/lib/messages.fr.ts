@@ -7357,6 +7357,7 @@ export const MESSAGES_FR: Partial<Record<MessageKey, string>> = {
   "prop.vaseDrainStartAngle": "Angle de départ",
   "vase.drainRingHint": "Diamètre du cercle passant par le milieu des trous autour ; 0 le choisit selon la taille du fond.",
   "vase.drainStartAngleHint": "Où se trouve le premier trou autour : 0° est à droite, compté dans le sens inverse des aiguilles d'une montre, vu d'en haut.",
+  "vase.footHeightHint": "L'espace vide sous le fond : le pot repose sur l'anneau de sa paroi, et une soucoupe ou une douille de lampe peut s'y cacher. 0 = pas de pied creux ; au plus 40 % de la hauteur. Avec un pied creux, il n'y a ni creux pour des pieds ni pieds à enficher.",
   "vase.floorSlopeHint": "De combien le fond intérieur est plus bas aux trous qu'à la paroi, en mm.",
   "vase.drainTotal": "Trous d'écoulement dans le fond : {count}",
   "vase.saucerDocked": "Accolée sous le pot",

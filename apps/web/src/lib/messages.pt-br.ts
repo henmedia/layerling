@@ -7355,6 +7355,7 @@ export const MESSAGES_PT_BR: Partial<Record<MessageKey, string>> = {
   "prop.vaseDrainStartAngle": "Ângulo inicial",
   "vase.drainRingHint": "Diâmetro do círculo pelo centro dos furos ao redor; 0 escolhe pelo tamanho do fundo.",
   "vase.drainStartAngleHint": "Onde fica o primeiro furo ao redor: 0° é à direita, contado no sentido anti-horário visto de cima.",
+  "vase.footHeightHint": "O espaço vazio sob o fundo: o vaso fica apoiado no anel de sua parede, e um pires ou um soquete de lâmpada pode ficar escondido ali. 0 = sem pé oco; no máximo 40 % da altura. Com pé oco não há rebaixos para pés nem pernas de encaixe.",
   "vase.floorSlopeHint": "Quanto o fundo interno fica mais baixo nos furos do que na parede, em mm.",
   "vase.drainTotal": "Furos de drenagem no fundo: {count}",
   "vase.saucerDocked": "Acoplada sob o vaso",

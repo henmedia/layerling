@@ -7383,6 +7383,7 @@ export const MESSAGES_ES: Partial<Record<MessageKey, string>> = {
   "prop.vaseDrainStartAngle": "Ángulo inicial",
   "vase.drainRingHint": "Diámetro del círculo que pasa por el centro de los agujeros alrededor; 0 lo elige según el tamaño del fondo.",
   "vase.drainStartAngleHint": "Dónde está el primer agujero alrededor: 0° es a la derecha, contando en sentido antihorario visto desde arriba.",
+  "vase.footHeightHint": "El espacio vacío bajo el fondo: la maceta se apoya en el anillo de su pared, y dentro puede ir oculto un plato o un portalámparas. 0 = sin pie hueco; como máximo el 40 % de la altura. Con pie hueco no hay huecos para pies ni patas enchufables.",
   "vase.floorSlopeHint": "Cuánto más bajo está el fondo interior en los agujeros que junto a la pared, en mm.",
   "vase.drainTotal": "Agujeros de drenaje en el fondo: {count}",
   "vase.saucerDocked": "Acoplado bajo la maceta",

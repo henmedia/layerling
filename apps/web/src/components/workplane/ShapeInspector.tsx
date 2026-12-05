@@ -2180,7 +2180,7 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
         }
         properties.push(drainRow(range("floorSlope", "prop.vaseFloorSlope", 0.1, "vase.floorSlopeHint")));
       }
-      if (vase.lamp !== "puck" && vase.lamp !== "sockel") properties.push(floor(range("footHeight", "prop.vaseFootHeight", 1)));
+      if (vase.lamp !== "puck" && vase.lamp !== "sockel") properties.push(floor(range("footHeight", "prop.vaseFootHeight", 1, "vase.footHeightHint")));
     }
     properties.push(floor(range("rubberFeet", "prop.vaseRubberFeet", 1)));
     if (vase.rubberFeet > 0) properties.push(floor(range("rubberFootDiameter", "prop.vaseRubberFootDiameter", 0.5)), floor(range("rubberFootDepth", "prop.vaseRubberFootDepth", 0.1)));

@@ -7358,6 +7358,7 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "prop.vaseDrainStartAngle": "Angolo di partenza",
   "vase.drainRingHint": "Diametro del cerchio che passa per il centro dei fori intorno; con 0 viene scelto in base alla grandezza del fondo.",
   "vase.drainStartAngleHint": "Dove si trova il primo foro intorno: 0° è a destra, contando in senso antiorario visto dall'alto.",
+  "vase.footHeightHint": "Lo spazio vuoto sotto il fondo: il vaso poggia sull'anello della sua parete, e al suo interno possono stare nascosti un sottovaso o un portalampada. 0 = nessun piede cavo; al massimo il 40 % dell'altezza. Con il piede cavo non ci sono incavi per i piedini né gambe a innesto.",
   "vase.floorSlopeHint": "Di quanto il fondo interno è più basso ai fori che alla parete, in mm.",
   "vase.drainTotal": "Fori di drenaggio nel fondo: {count}",
   "vase.saucerDocked": "Agganciata sotto il vaso",

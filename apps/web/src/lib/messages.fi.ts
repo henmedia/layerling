@@ -7349,6 +7349,7 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "prop.vaseDrainStartAngle": "Aloituskulma",
   "vase.drainRingHint": "Ympärillä olevien reikien keskipisteiden kautta kulkevan ympyrän halkaisija; 0 valitsee sen pohjan koon mukaan.",
   "vase.drainStartAngleHint": "Missä ensimmäinen ympärillä oleva reikä on: 0° on oikealla, laskettuna vastapäivään ylhäältä katsottuna.",
+  "vase.footHeightHint": "Tyhjä tila pohjan alla: ruukku seisoo seinänsä renkaan varassa, ja aluslautanen tai lampun kanta voi olla piilossa siinä. 0 = ei onttoa jalkaa; enintään 40 % korkeudesta. Ontolla jalalla ei ole koloja jaloille eikä tapitettavia jalkoja.",
   "vase.floorSlopeHint": "Kuinka paljon syvemmällä sisäpohja on reikien kohdalla kuin seinän vieressä, mm.",
   "vase.drainTotal": "Vedenpoistoreiät pohjassa: {count}",
   "vase.saucerDocked": "Ruukun alle kiinnittyvä",

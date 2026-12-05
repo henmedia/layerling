@@ -264,22 +264,22 @@ describe("a vase in its settings", () => {
     const { panel, calls } = mount({ vase: { ...normalizeVaseSettings({}), ...pot } });
     const card = (target: HTMLElement) => header(target, "Plant pot").closest<HTMLElement>(".property-card")!;
     // A middle hole and four around it; all five fit, and the card says so.
-    const middle = switchNamed(card(panel), "Hole in the middle")!;
+    const middle = switchNamed(card(panel), "Include center hole")!;
     expect(middle.checked).toBe(true);
     expect(card(panel).textContent).toContain("Drain holes in the bottom: 5");
-    for (const name of ["Middle hole diameter", "Holes around", "Diameter of the holes around", "Hole circle", "Start angle", "Slope to the holes"]) expect(rangeNamed(card(panel), name), name).toBeDefined();
+    for (const name of ["Center hole diameter", "Holes around", "Diameter of the holes around", "Outer hole center diameter", "Start angle", "Slope to the holes"]) expect(rangeNamed(card(panel), name), name).toBeDefined();
     expect(rangeNamed(card(panel), "Holes around")!.querySelector<HTMLInputElement>("input[type=range]")!.value).toBe("4");
     // Without the middle hole the four around stay four.
     act(() => middle.click());
     expect(calls.updates.at(-1)?.vase).toMatchObject({ drainCenter: "nein", drainHoles: 4 });
     const plain = mount({ vase: { ...normalizeVaseSettings({}), ...pot, drainCenter: "nein", drainHoles: 4 } });
-    expect(rangeNamed(card(plain.panel), "Middle hole diameter")).toBeUndefined();
-    act(() => switchNamed(card(plain.panel), "Hole in the middle")!.click());
+    expect(rangeNamed(card(plain.panel), "Center hole diameter")).toBeUndefined();
+    act(() => switchNamed(card(plain.panel), "Include center hole")!.click());
     expect(plain.calls.updates.at(-1)?.vase).toMatchObject({ drainCenter: "ja", drainHoles: 5 });
     // Only the middle hole: nothing to set for holes around it.
     const single = mount({ vase: { ...normalizeVaseSettings({}), ...pot, drainHoles: 1 } });
-    expect(rangeNamed(card(single.panel), "Hole circle")).toBeUndefined();
-    expect(rangeNamed(card(single.panel), "Middle hole diameter")).toBeDefined();
+    expect(rangeNamed(card(single.panel), "Outer hole center diameter")).toBeUndefined();
+    expect(rangeNamed(card(single.panel), "Center hole diameter")).toBeDefined();
   });
 
   it("gives a plant pot a card of its own: drainage, saucer, inner pot and wall mount, and puts the parts together", () => {

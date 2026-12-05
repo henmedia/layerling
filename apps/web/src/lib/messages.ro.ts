@@ -7349,6 +7349,7 @@ export const MESSAGES_RO: Partial<Record<MessageKey, string>> = {
   "prop.vaseDrainStartAngle": "Unghi de pornire",
   "vase.drainRingHint": "Diametrul cercului prin mijlocul găurilor de jur împrejur; la 0 se alege după mărimea fundului.",
   "vase.drainStartAngleHint": "Unde stă prima gaură de jur împrejur: 0° este la dreapta, numărat în sens invers acelor de ceas, privit de sus.",
+  "vase.footHeightHint": "Spațiul gol de sub fund: ghiveciul stă pe inelul peretelui său, iar în el pot sta ascunse o farfurie sau un dulie de lampă. 0 = fără picior gol; cel mult 40 % din înălțime. Cu picior gol nu există adâncituri pentru picioruse și nici picioare de înfipt.",
   "vase.floorSlopeHint": "Cu cât este mai jos fundul interior la găuri decât la perete, în mm.",
   "vase.drainTotal": "Găuri de scurgere în fund: {count}",
   "vase.saucerDocked": "Atașat sub ghiveci",

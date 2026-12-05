@@ -7355,6 +7355,7 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "prop.vaseDrainStartAngle": "Startvinkel",
   "vase.drainRingHint": "Diameter på cirklen gennem midten af hullerne rundt om; ved 0 vælges den efter bundens størrelse.",
   "vase.drainStartAngleHint": "Hvor det første hul rundt om sidder: 0° er til højre, talt mod uret set ovenfra.",
+  "vase.footHeightHint": "Det tomme rum under bunden: potten står på ringen af sin væg, og en underskål eller en lampefatning kan sidde skjult i det. 0 = ingen hul fod; højst 40 % af højden. Med en hul fod er der hverken fordybninger til fødder eller ben til at stikke i.",
   "vase.floorSlopeHint": "Hvor meget dybere den indre bund ligger ved hullerne end ved væggen, i mm.",
   "vase.drainTotal": "Drænhuller i bunden: {count}",
   "vase.saucerDocked": "Påsat under potten",

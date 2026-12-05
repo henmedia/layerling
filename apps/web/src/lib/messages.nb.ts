@@ -7349,6 +7349,7 @@ export const MESSAGES_NB: Partial<Record<MessageKey, string>> = {
   "prop.vaseDrainStartAngle": "Startvinkel",
   "vase.drainRingHint": "Diameter på sirkelen gjennom midten av hullene rundt; ved 0 velges den etter bunnens størrelse.",
   "vase.drainStartAngleHint": "Hvor det første hullet rundt sitter: 0° er til høyre, telt mot klokka sett ovenfra.",
+  "vase.footHeightHint": "Det tomme rommet under bunnen: potten står på ringen av veggen sin, og et underfat eller en lampefatning kan sitte skjult i det. 0 = ingen hul fot; høyst 40 % av høyden. Med hul fot er det verken fordypninger for føtter eller ben til å stikke i.",
   "vase.floorSlopeHint": "Hvor mye dypere innerbunnen ligger ved hullene enn ved veggen, i mm.",
   "vase.drainTotal": "Dreneringshull i bunnen: {count}",
   "vase.saucerDocked": "Festet under potten",

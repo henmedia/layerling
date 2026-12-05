@@ -7359,6 +7359,7 @@ export const MESSAGES_SL: Partial<Record<MessageKey, string>> = {
   "prop.vaseDrainStartAngle": "Začetni kot",
   "vase.drainRingHint": "Premer kroga skozi središča lukenj naokrog; pri 0 se izbere po velikosti dna.",
   "vase.drainStartAngleHint": "Kje je prva luknja naokrog: 0° je desno, šteto v nasprotni smeri urinega kazalca, gledano od zgoraj.",
+  "vase.footHeightHint": "Prazen prostor pod dnom: lonec stoji na obroču svoje stene, v njem pa sta lahko skrita podstavek ali grlo svetilke. 0 = brez votle noge; največ 40 % višine. Z votlo nogo ni vdolbin za nogice in ne vtičnih nog.",
   "vase.floorSlopeHint": "Za koliko globlje je notranje dno pri luknjah kot ob steni, v mm.",
   "vase.drainTotal": "Odtočne luknje v dnu: {count}",
   "vase.saucerDocked": "Priklopljena pod loncem",

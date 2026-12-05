@@ -7381,6 +7381,7 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "prop.vaseDrainStartAngle": "Beginhoek",
   "vase.drainRingHint": "Diameter van de cirkel door het midden van de gaten rondom; 0 kiest hem naar de grootte van de bodem.",
   "vase.drainStartAngleHint": "Waar het eerste gat rondom zit: 0° is rechts, tegen de klok in geteld, van boven gezien.",
+  "vase.footHeightHint": "De lege ruimte onder de bodem: de pot staat op de ring van zijn wand, en een schotel of een lampfitting kan er verborgen in zitten. 0 = geen holle voet; hoogstens 40 % van de hoogte. Met een holle voet zijn er geen uitsparingen voor voetjes en geen insteekpoten.",
   "vase.floorSlopeHint": "Hoeveel dieper de binnenbodem bij de gaten ligt dan bij de wand, in mm.",
   "vase.drainTotal": "Afvoergaten in de bodem: {count}",
   "vase.saucerDocked": "Aangekoppeld onder de pot",

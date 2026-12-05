@@ -7386,6 +7386,7 @@ export const MESSAGES_PL: Partial<Record<MessageKey, string>> = {
   "prop.vaseDrainStartAngle": "Kąt początkowy",
   "vase.drainRingHint": "Średnica okręgu przez środki otworów dookoła; 0 dobiera ją do wielkości dna.",
   "vase.drainStartAngleHint": "Gdzie jest pierwszy otwór dookoła: 0° to prawo, liczone przeciwnie do ruchu wskazówek zegara, patrząc z góry.",
+  "vase.footHeightHint": "Puste miejsce pod dnem: doniczka stoi na pierścieniu swojej ściany, a w środku może się ukryć podstawka lub oprawka lampy. 0 = brak pustej stopy; najwyżej 40 % wysokości. Przy pustej stopie nie ma wgłębień na nóżki ani nóg wtykanych.",
   "vase.floorSlopeHint": "O ile głębiej leży dno wewnętrzne przy otworach niż przy ściance, w mm.",
   "vase.drainTotal": "Otwory odpływowe w dnie: {count}",
   "vase.saucerDocked": "Dołączona pod doniczką",
