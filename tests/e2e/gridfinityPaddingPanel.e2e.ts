@@ -755,6 +755,24 @@ describe("a Gridfinity baseplate's Keep the drawer size switch (Discussion #2242
     expect(updates[2]).toMatchObject({ gridfinityPaddingLeft: 5, width: 262, size: 262 });
   });
 
+  it("switched on, the fields and sliders reach only as far as the opposite side can give or take (Antigravity, PR #2445)", () => {
+    const range = (panel: HTMLElement, side: string) => { const r = rowNamed(panel, side)!.querySelector<HTMLInputElement>("input[type=range]")!; return [Number(r.min), Number(r.max)]; };
+    const panel = mount(even);
+    expect(range(panel, sides[0])).toEqual([0, 41]);
+    flip(panel);
+    // 9.75 + 9.75 = 19.5 mm in all: each side goes from 0 to 19.5.
+    expect(range(panel, sides[0])).toEqual([0, 19.5]);
+    expect(range(panel, sides[1])).toEqual([0, 19.5]);
+    // No padding on the axis: nothing to move.
+    expect(range(panel, sides[2])).toEqual([0, 0]);
+    // 30 + 20 = 50 mm across, at most 41 a side: 9 to 41.
+    act(() => root?.unmount());
+    const wide = mount({ ...plate, width: 302, gridfinityPaddingLeft: 30, gridfinityPaddingRight: 20 });
+    flip(wide);
+    expect(range(wide, sides[2])).toEqual([9, 41]);
+    expect(range(wide, sides[3])).toEqual([9, 41]);
+  });
+
   it("on a plate with GridFlock's puzzle on its sides, says why padding does not move onto or off them, and writes nothing for it", () => {
     const updates: Partial<WorkplaneShape>[] = [];
     // A split piece with 10 mm on the left and the puzzle's tabs on its cut side at the right.

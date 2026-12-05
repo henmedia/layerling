@@ -750,7 +750,7 @@ export function gridfinityPaddingToSidePatch(shape: GridfinityShapeFields, wall:
  * away or bring them in.
  */
 export function gridfinityPaddingKeepDrawerPatch(shape: GridfinityShapeFields, wall: GridfinityWall, value: number) {
-  if (normalizeGridfinityOutline(shape.gridfinityOutline)) return null;
+  if (!Number.isFinite(value) || normalizeGridfinityOutline(shape.gridfinityOutline)) return null;
   const other = ({ back: "front", front: "back", left: "right", right: "left" } as const)[wall];
   const padding = gridfinityPadding(shape);
   const total = padding[wall] + padding[other];

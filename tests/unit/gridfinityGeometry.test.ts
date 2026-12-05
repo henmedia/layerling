@@ -2657,6 +2657,8 @@ describe("gridfinity baseplate padding", { timeout: 60_000 }, () => {
     expect(gridfinityPaddingKeepDrawerPatch(even, "left", 5)).toBeNull();
     // At the far side's 41 mm, 41.7 - 41 is 0.7000000000000028: rounded, the side keeps its 0.7 and nothing is written.
     expect(gridfinityPaddingKeepDrawerPatch(padded(6, 2, 0.7, 41, 0, 0), "back", 0)).toBeNull();
+    // A value that is no number (the API takes any) writes nothing, instead of moving all the padding to the other side (Antigravity, PR #2445).
+    for (const value of [Number.NaN, Number.POSITIVE_INFINITY, Number.NEGATIVE_INFINITY]) expect(gridfinityPaddingKeepDrawerPatch(even, "back", value)).toBeNull();
   });
 
   it("with Keep the drawer size, puts the half cells where the padding is moved to", () => {

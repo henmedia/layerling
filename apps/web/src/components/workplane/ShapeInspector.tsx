@@ -379,6 +379,7 @@ import {
   gridfinityPaddingKeepDrawerPatch,
   gridfinityPaddingPatch,
   gridfinityPaddingToSidePatch,
+  gridfinityPuzzleSides,
   GRIDFINITY_OVERHANG_KEYS,
   gridfinityOverhangChamfer,
   gridfinityOverhangChamferMax,
@@ -2627,13 +2628,18 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
         { wall: "right", label: "prop.gridfinityPaddingRight" },
       ] as const;
       const keepDrawer = view.gridfinityKeepDrawer === true;
+      const puzzleSides = gridfinityPuzzleSides(shape);
       walls.forEach(({ wall, label }, k) => {
         const key = GRIDFINITY_PADDING_KEYS[wall];
+        // With Keep the drawer size a side goes only as far as the opposite one can give or take, and not at all next to a puzzle side: the field's steps and slider stop there (Antigravity, PR #2445).
+        const other = ({ back: "front", front: "back", left: "right", right: "left" } as const)[wall];
+        const total = Math.round((plan.padding[wall] + plan.padding[other]) * 100) / 100;
+        const reach = !keepDrawer ? { min: 0, max: MAX_GRIDFINITY_PADDING } : puzzleSides[wall] || puzzleSides[other] ? { min: plan.padding[wall], max: plan.padding[wall] } : { min: Math.max(0, Math.round((total - MAX_GRIDFINITY_PADDING) * 100) / 100), max: Math.min(MAX_GRIDFINITY_PADDING, total) };
         const update = (value: number) => {
           const patch = keepDrawer ? gridfinityPaddingKeepDrawerPatch({ ...shape, depth }, wall, value) : gridfinityPaddingPatch({ ...shape, depth }, { [wall]: value });
           if (patch) onUpdate({ ...patch, size: resizedShapeSize(patch.width, patch.depth) });
         };
-        properties.push({ id: key, label: t(label), value: plan.padding[wall], min: 0, max: MAX_GRIDFINITY_PADDING, step: 0.1, hint: k === 0 ? t("gridfinity.paddingHint") : undefined, onChange: update });
+        properties.push({ id: key, label: t(label), value: plan.padding[wall], min: reach.min, max: reach.max, step: 0.1, hint: k === 0 ? t("gridfinity.paddingHint") : undefined, onChange: update });
       });
       if (view.setGridfinityKeepDrawer) {
         const listed = shape.gridfinityPuzzle === true && Boolean(shape.gridfinityPuzzleSides?.length);
