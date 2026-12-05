@@ -209,6 +209,13 @@ export const DEFAULTS = Object.freeze({
   // a hidden drip tray. Recesses for rubber feet also work with a solid body.
   drainHoles: 0,
   drainDiameter: 6,
+  // The holes in detail (Discussion #2402): a hole in the middle or not and its own diameter, the circle the other
+  // holes stand on (diameter through their middles, mm; 0: chosen from the bottom's size) and the angle the first of
+  // them starts at (degrees, counterclockwise seen from above, 0 = to the right). `drainHoles` counts all of them.
+  drainCenter: 'ja',
+  drainCenterDiameter: 6,
+  drainRingDiameter: 0,
+  drainStartAngle: 0,
   floorSlope: 0,
   footHeight: 0,
   rubberFeet: 0,
@@ -423,8 +430,11 @@ export const LIMITS = {
   sectionWaves: [2, 80],
   sectionWaveAmp: [0, 0.4],
   sectionFinWidth: [0.15, 0.85],
-  drainHoles: [0, 13],
+  drainHoles: [0, 25],
   drainDiameter: [3, 14],
+  drainCenterDiameter: [3, 30],
+  drainRingDiameter: [0, 400],
+  drainStartAngle: [0, 359],
   floorSlope: [0, 8],
   footHeight: [0, 80],
   rubberFeet: [0, 8],
@@ -519,6 +529,9 @@ function reliefIsEmpty(p) {
   return p.effect === 'bild' && !p.patternImage
 }
 
+/** The angle (degrees) the ring of drain holes started at before it could be set: 0.4 rad. */
+const OLD_DRAIN_START_ANGLE = (0.4 * 180) / Math.PI
+
 /** Completes and clamps settings; unknown fields are dropped. */
 export function normalizeParams(input = {}) {
   const p = { ...DEFAULTS }
@@ -538,6 +551,12 @@ export function normalizeParams(input = {}) {
   p.profilePoints = normalizeProfilePoints(input.profilePoints)
   p.twistPoints = normalizeTwistPoints(input.twistPoints)
   p.leafPoints = normalizeLeafPoints(input.leafPoints)
+  // Settings saved before the holes could be set in detail (Discussion #2402) keep the holes where they were: the
+  // middle one as large as the others, the ring turned by 0.4 rad as it always was.
+  if (input && typeof input === 'object' && input.drainHoles !== undefined) {
+    if (input.drainCenterDiameter === undefined) p.drainCenterDiameter = p.drainDiameter
+    if (input.drainStartAngle === undefined) p.drainStartAngle = OLD_DRAIN_START_ANGLE
+  }
   p.patternImage = normalizeOwnPicture(input.patternImage)
   for (const [key, [min, max]] of Object.entries(LIMITS)) p[key] = clamp(p[key], min, max)
   p.ribCount = Math.round(p.ribCount)
@@ -553,6 +572,7 @@ export function normalizeParams(input = {}) {
   if (!SAUCER_HOLDS[p.saucerHold]) p.saucerHold = DEFAULTS.saucerHold
   if (!WALL_MOUNTS[p.wallMount]) p.wallMount = DEFAULTS.wallMount
   if (!LID_MODES[p.lidMode]) p.lidMode = DEFAULTS.lidMode
+  if (!YES_NO[p.drainCenter]) p.drainCenter = DEFAULTS.drainCenter
   if (!YES_NO[p.lidGrip]) p.lidGrip = DEFAULTS.lidGrip
   if (!YES_NO[p.lidKnob]) p.lidKnob = DEFAULTS.lidKnob
   if (!YES_NO[p.leafVeins]) p.leafVeins = DEFAULTS.leafVeins
@@ -1894,15 +1914,33 @@ export function floorLayout(input) {
     const under = foot > 0 ? (a) => shape.innerAt(a, foot) : shape.rimAt
     const floorAt = (a) => Math.min(top(a), under(a))
     const innerMin = Math.max(5, Math.min(...Array.from({ length: 36 }, (_, k) => floorAt((2 * Math.PI * k) / 36))))
-    const candidates = [{ cx: 0, cy: 0, r }]
-    const ring = p.drainHoles - 1
-    const rr = Math.max(r * 2 + 2, innerMin * 0.45)
+    // The hole in the middle (with its own diameter), then the others on a ring (Discussion #2402). The ring's
+    // diameter runs through the holes' middles; 0 lets the bottom's size choose it, as before.
+    const center = p.drainCenter === 'ja'
+    const middle = center ? { cx: 0, cy: 0, r: p.drainCenterDiameter / 2 } : null
+    const ring = p.drainHoles - (center ? 1 : 0)
+    const set = p.drainRingDiameter > 0
+    const rr = set ? p.drainRingDiameter / 2 : ring === 1 && !center ? 0 : Math.max(r * 2 + 2, innerMin * 0.45, middle ? middle.r + r + 2 : 0)
+    const start = (p.drainStartAngle * Math.PI) / 180
+    const around = []
     for (let k = 0; k < ring; k++) {
-      const a = (2 * Math.PI * k) / ring + 0.4
-      candidates.push({ cx: rr * Math.cos(a), cy: rr * Math.sin(a), r })
+      const a = (2 * Math.PI * k) / ring + start
+      around.push({ cx: rr * Math.cos(a), cy: rr * Math.sin(a), r })
     }
-    for (const c of candidates) if (circleFits(c, floorAt, 1.2) && [...drains, ...blind].every((b) => apart(b, c, 2))) drains.push(c)
+    // Why holes are left out, each said once: the middle and the ring run into each other, the holes on the ring stand
+    // too close, or the ring reaches beyond the bottom.
+    let tooClose = false, overMiddle = false, outside = false
+    if (middle && circleFits(middle, floorAt, 1.2) && blind.every((b) => apart(b, middle, 2))) drains.push(middle)
+    for (const c of around) {
+      if (!circleFits(c, floorAt, 1.2)) { outside = true; continue }
+      if (drains.some((b) => b === middle && !apart(b, c, 2))) { overMiddle = true; continue }
+      if (drains.some((b) => b !== middle && !apart(b, c, 2))) { tooClose = true; continue }
+      if (blind.every((b) => apart(b, c, 2))) drains.push(c)
+    }
     if (drains.length < p.drainHoles) notes.push(drains.length ? `Nur ${drains.length} Ablauflöcher passen in den Boden.` : 'Kein Ablaufloch passt in den Boden – kleiner wählen.')
+    if (set && overMiddle) notes.push(`Die Löcher auf dem Lochkreis laufen in das Mittelloch – den Lochkreis mindestens ${fmtMm(Math.ceil(2 * (middle.r + r + 2)))} mm groß wählen.`)
+    if (set && tooClose) notes.push(`Auf dem Lochkreis stehen die Löcher zu dicht – den Lochkreis größer oder weniger Löcher wählen (mindestens ${fmtMm(Math.ceil((2 * r + 2) / Math.sin(Math.PI / Math.max(2, ring))))} mm).`)
+    if (set && outside) notes.push('Der Lochkreis reicht über den Boden hinaus – den Lochkreis kleiner wählen.')
     slope = Math.min(p.floorSlope, Math.max(0, floor - 1.2))
     if (p.floorSlope > slope + 1e-9) notes.push(`Gefälle auf ${slope.toFixed(1).replace('.', ',')} mm begrenzt (Boden ${floor.toFixed(1).replace('.', ',')} mm).`)
   } else if (!hollow && p.drainHoles > 0) notes.push('Ablauflöcher gibt es nur bei einer hohlen Vase.')

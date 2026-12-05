@@ -259,6 +259,29 @@ describe("a vase in its settings", () => {
     expect(back.height).toBeUndefined();
   });
 
+  it("sets the drain holes in detail: a middle hole of its own size, the circle and start angle of the holes around (Discussion #2402)", () => {
+    const pot = { purpose: "topf", body: "hohl", profile: "topfKlassik", drainHoles: 5, saucerMode: "keine" };
+    const { panel, calls } = mount({ vase: { ...normalizeVaseSettings({}), ...pot } });
+    const card = (target: HTMLElement) => header(target, "Plant pot").closest<HTMLElement>(".property-card")!;
+    // A middle hole and four around it; all five fit, and the card says so.
+    const middle = switchNamed(card(panel), "Hole in the middle")!;
+    expect(middle.checked).toBe(true);
+    expect(card(panel).textContent).toContain("Drain holes in the bottom: 5");
+    for (const name of ["Middle hole diameter", "Holes around", "Diameter of the holes around", "Hole circle", "Start angle", "Slope to the holes"]) expect(rangeNamed(card(panel), name), name).toBeDefined();
+    expect(rangeNamed(card(panel), "Holes around")!.querySelector<HTMLInputElement>("input[type=range]")!.value).toBe("4");
+    // Without the middle hole the four around stay four.
+    act(() => middle.click());
+    expect(calls.updates.at(-1)?.vase).toMatchObject({ drainCenter: "nein", drainHoles: 4 });
+    const plain = mount({ vase: { ...normalizeVaseSettings({}), ...pot, drainCenter: "nein", drainHoles: 4 } });
+    expect(rangeNamed(card(plain.panel), "Middle hole diameter")).toBeUndefined();
+    act(() => switchNamed(card(plain.panel), "Hole in the middle")!.click());
+    expect(plain.calls.updates.at(-1)?.vase).toMatchObject({ drainCenter: "ja", drainHoles: 5 });
+    // Only the middle hole: nothing to set for holes around it.
+    const single = mount({ vase: { ...normalizeVaseSettings({}), ...pot, drainHoles: 1 } });
+    expect(rangeNamed(card(single.panel), "Hole circle")).toBeUndefined();
+    expect(rangeNamed(card(single.panel), "Middle hole diameter")).toBeDefined();
+  });
+
   it("gives a plant pot a card of its own: drainage, saucer, inner pot and wall mount, and puts the parts together", () => {
     const pot = { purpose: "topf", body: "hohl", profile: "topfKlassik", drainHoles: 3, saucerMode: "schale" };
     const { panel, calls } = mount({ vase: { ...normalizeVaseSettings({}), ...pot } });
@@ -266,12 +289,12 @@ describe("a vase in its settings", () => {
     // The drain holes are switched on and off; how many and how wide is set beside the switch.
     const holes = switchNamed(card(panel), "Drain holes")!;
     expect(holes.checked).toBe(true);
-    expect(rangeNamed(card(panel), "Number of holes")).toBeDefined();
-    expect(rangeNamed(card(panel), "Hole diameter")).toBeDefined();
+    expect(rangeNamed(card(panel), "Holes around")).toBeDefined();
+    expect(rangeNamed(card(panel), "Diameter of the holes around")).toBeDefined();
     act(() => holes.click());
     expect(calls.updates.at(-1)?.vase?.drainHoles).toBe(0);
     const tight = mount({ vase: { ...normalizeVaseSettings({}), ...pot, drainHoles: 0 } });
-    expect(rangeNamed(card(tight.panel), "Number of holes")).toBeUndefined();
+    expect(rangeNamed(card(tight.panel), "Holes around")).toBeUndefined();
     act(() => switchNamed(card(tight.panel), "Drain holes")!.click());
     expect(tight.calls.updates.at(-1)?.vase?.drainHoles).toBe(3);
     // The saucer: a dish (a plate, or hugging the pot; with a slanted rim), a bowl docked under the pot, or hidden.
