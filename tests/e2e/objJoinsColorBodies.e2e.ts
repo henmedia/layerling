@@ -52,14 +52,12 @@ describe("an OBJ of colour bodies that touch (Issue #2435)", () => {
     const obj = readObj(strFromU8(file.bytes));
     expect(obj.objects).toBe(1);
     expect(file.bodies).toBe(1);
-    // Closed: every edge, by where its ends lie, is used by exactly two faces. A corner on a colour border goes once
-    // per colour, so the faces are counted by place, as a slicer chains its slices.
-    const at = (index: number) => obj.vertices[index].map((value) => value.toFixed(6)).join(" ");
+    // Closed: every edge is used by exactly two faces, by the corners' numbers, as a slicer chains its slices. With a
+    // corner written once per colour the body was open along every colour border, and the slicer drew walls there.
     const edges = new Map<string, number>();
-    obj.faces.forEach((face) => face.forEach((corner, cornerIndex) => {
-      const a = at(corner);
-      const b = at(face[(cornerIndex + 1) % face.length]);
-      const key = a < b ? `${a}|${b}` : `${b}|${a}`;
+    obj.faces.forEach((face) => face.forEach((a, corner) => {
+      const b = face[(corner + 1) % face.length];
+      const key = a < b ? `${a},${b}` : `${b},${a}`;
       edges.set(key, (edges.get(key) ?? 0) + 1);
     }));
     expect([...edges.values()].every((count) => count === 2)).toBe(true);
@@ -69,13 +67,31 @@ describe("an OBJ of colour bodies that touch (Issue #2435)", () => {
       return Math.abs(x) < 19.99 && Math.abs(y) < 19.99 && z > 0.01 && z < 3.99;
     });
     expect(inside).toEqual([]);
-    // The inlay keeps its colour in the file: every corner of a face on its top is blue, every corner on the plate's
-    // top around it red. Its corners all lie on the border, so shared with the plate they came out red.
+    // Every face on top shows its colour on most of its corners and on the first, as slicers read it: blue inside the
+    // inlay, red around it. The inlay's corners all lie on the border; shared with the plate they came out red. Only
+    // the hair-thin slivers a face keeps along a border edge show the other colour.
+    const area = (face: number[]) => {
+      const [a, b, c] = face.map((index) => obj.vertices[index]);
+      const u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]];
+      const v = [c[0] - a[0], c[1] - a[1], c[2] - a[2]];
+      return Math.hypot(u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]) / 2;
+    };
     const top = obj.faces.filter((face) => face.every((index) => Math.abs(obj.vertices[index][2] - 4) < 1e-6));
-    const inlayTop = top.filter((face) => face.every((index) => Math.abs(obj.vertices[index][0]) <= 5 + 1e-6 && Math.abs(obj.vertices[index][1]) <= 5 + 1e-6));
-    expect(inlayTop.length).toBeGreaterThan(0);
-    inlayTop.forEach((face) => expect(face.map((index) => obj.colors[index])).toEqual(["#0055aa", "#0055aa", "#0055aa"]));
-    top.filter((face) => !inlayTop.includes(face)).forEach((face) => expect(face.map((index) => obj.colors[index])).toEqual(["#cc3300", "#cc3300", "#cc3300"]));
+    let blue = 0;
+    let wrongArea = 0;
+    let topArea = 0;
+    top.forEach((face) => {
+      const [x, y] = middle(obj, face);
+      const want = Math.abs(x) < 5 && Math.abs(y) < 5 ? "#0055aa" : "#cc3300";
+      const colors = face.map((index) => obj.colors[index]);
+      const most = colors.filter((one) => one === want).length >= 2;
+      topArea += area(face);
+      if (!most) wrongArea += area(face);
+      else expect(colors[0]).toBe(want);
+      if (most && want === "#0055aa") blue += area(face);
+    });
+    expect(blue).toBeCloseTo(100, 0);
+    expect(wrongArea / topArea).toBeLessThan(0.01);
   });
 
   it("keeps a painted body's colours on their own faces when it is joined", async () => {

@@ -2564,7 +2564,11 @@ function faceColorsFromNearestBody(joined: MeshData, members: readonly ColoredEx
   const colors = joined.faces.map(([ia, ib, ic]) => {
     const [a, b, c] = [joined.vertices[ia], joined.vertices[ib], joined.vertices[ic]];
     middle.set((a[0] + b[0] + c[0]) / 3, (a[1] + b[1] + c[1]) / 3, (a[2] + b[2] + c[2]) / 3);
-    probes.forEach((probe, index) => { boxDistance[index] = probe.box.distanceToPoint(middle); });
+    probes.forEach((probe, index) => {
+      boxDistance[index] = probe.box.distanceToPoint(middle);
+      // From the bodies' own order each time: between equal boxes the first body, not the last face's winner.
+      order[index] = index;
+    });
     order.sort((left, right) => boxDistance[left] - boxDistance[right]);
     let bestColor = members[0].color ?? "";
     let bestDistance = Infinity;
@@ -2578,8 +2582,8 @@ function faceColorsFromNearestBody(joined: MeshData, members: readonly ColoredEx
       bestDistance = hit.distance;
       const member = members[index];
       bestColor = member.faceColors?.[hit.faceIndex] ?? member.color ?? "";
-      // On the face itself: no other body can be nearer.
-      if (bestDistance <= 1e-7) break;
+      // On the face itself: no other body can be nearer. A face a hair off it is no such proof (Issue #2435).
+      if (bestDistance === 0) break;
     }
     return bestColor;
   });
