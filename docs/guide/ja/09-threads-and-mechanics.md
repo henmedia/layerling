@@ -108,6 +108,8 @@ G サイズは ISO 228-1 に沿ったウィット規格の平行管用ねじで�
 
 歯車、ハースカップリング、プーリーは平面のあるモーター軸に合わせられます。{{ui:prop.centerHole}} の下の {{ui:prop.boreShaft}} で、NEMA 17・14・11(5 mm D カット)、NEMA 23(6.35 mm D カット)、28BYJ-48(5 mm 二面カット)の穴を入れられます。ほかの軸では {{ui:prop.boreForm}} を {{ui:prop.boreFormD}} か {{ui:prop.boreFormDoubleD}} にして、データシートの {{ui:prop.boreFlatD}} または {{ui:prop.boreFlatDoubleD}} を入力します。平面は作成したときの形の右側(+X)にあります。{{ui:prop.boreClearance}} は平面も含めて各側に余裕を足します。0 では穴が軸と同じ大きさになり、たいていきつく印刷されます。0.1〜0.2 mm で差し込めます。
 
+![モーター軸を NEMA 17 にした GT2 プーリー。穴の形 D と、平らな面までの寸法が入力されています。](shot:motor-shaft-bore)
+
 ## ばね
 
 {{ui:shape.spring}}には{{ui:prop.turns}}と{{ui:prop.wire}}があります。高さといっしょに、ばねのやわらかさが決まります。{{ui:prop.springHand}}で線材の巻き方を決めます（ふつうの押しばねのような{{ui:spring.right}}、または{{ui:spring.left}}）。

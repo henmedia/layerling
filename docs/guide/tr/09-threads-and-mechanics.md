@@ -108,6 +108,8 @@ Kenar aracı ve STEP dışa aktarımı her dişliyi tam gövde olarak, evolvent 
 
 Dişli, Hirth bağlantısı ve kasnak düzlüklü bir motor miline oturur: {{ui:prop.centerHole}} altında {{ui:prop.boreShaft}}, NEMA 17, 14 veya 11 (5 mm D), NEMA 23 (6,35 mm D) ya da 28BYJ-48 (5 mm çift D) için deliği doldurur. Başka bir mil için {{ui:prop.boreForm}} değerini {{ui:prop.boreFormD}} veya {{ui:prop.boreFormDoubleD}} yap ve {{ui:prop.boreFlatD}} ya da {{ui:prop.boreFlatDoubleD}} genişliğini veri sayfasından yaz. Düzlük, biçimin oluşturulduğu hâliyle sağ tarafındadır (+X). {{ui:prop.boreClearance}} her yana, düzlükler dahil boşluk ekler: 0'da delik mil kadardır ve genellikle fazla sıkı basılır; 0,1 ile 0,2 mm ile kayarak geçer.
 
+![Motor mili NEMA 17 olarak ayarlanmış bir GT2 kasnağı: delik biçimi D ve düz yüzey ölçüsü doldurulmuş.](shot:motor-shaft-bore)
+
 ## Yaylar
 
 {{ui:shape.spring}}, {{ui:prop.turns}} ve {{ui:prop.wire}} değerlerine sahiptir. Yükseklikle birlikte yayın ne kadar yumuşak olacağını belirlerler. {{ui:prop.springHand}}, telin hangi yönde ilerlediğini ayarlar: alışılmış bir baskı yayı gibi {{ui:spring.right}} veya {{ui:spring.left}}.

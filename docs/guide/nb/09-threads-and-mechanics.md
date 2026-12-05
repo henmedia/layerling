@@ -108,6 +108,8 @@ Kantverktøyet og STEP-eksporten tar ethvert tannhjul som sitt eksakte legeme, m
 
 Tannhjul, Hirth-kobling og reimskive passer på en motoraksel med flate: under {{ui:prop.centerHole}} fyller {{ui:prop.boreShaft}} inn boringen for en NEMA 17, 14 eller 11 (5 mm D), en NEMA 23 (6,35 mm D) eller en 28BYJ-48 (5 mm dobbel-D). For alle andre aksler setter du {{ui:prop.boreForm}} til {{ui:prop.boreFormD}} eller {{ui:prop.boreFormDoubleD}} og skriver bredden {{ui:prop.boreFlatD}} eller {{ui:prop.boreFlatDoubleD}} fra databladet. Flaten ligger til høyre på formen slik den ble laget (+X). {{ui:prop.boreClearance}} gir plass på hver side, også ved flatene: ved 0 er hullet like stort som akselen, noe som vanligvis skrives ut for trangt; med 0,1 til 0,2 mm glir den inn.
 
+![En GT2-reimskive med motoraksel satt til NEMA 17: hullformen D og målet over flaten er fylt ut.](shot:motor-shaft-bore)
+
 ## Fjærer
 
 Formen {{ui:shape.spring}} har {{ui:prop.turns}} og en {{ui:prop.wire}}. Sammen med høyden bestemmer de hvor myk fjæren er. {{ui:prop.springHand}} angir hvilken vei tråden løper: {{ui:spring.right}} som en vanlig trykkfjær, eller {{ui:spring.left}}.

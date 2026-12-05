@@ -108,6 +108,8 @@ G 규격은 물, 가스, 유압 및 공압 피팅에 쓰이는 ISO 228-1 평행 
 
 기어, 허스 커플링, 풀리는 평면이 있는 모터 축에 맞출 수 있습니다. {{ui:prop.centerHole}} 아래의 {{ui:prop.boreShaft}}로 NEMA 17·14·11(5 mm D컷), NEMA 23(6.35 mm D컷), 28BYJ-48(5 mm 양면 D컷)의 구멍을 채웁니다. 다른 축은 {{ui:prop.boreForm}}을 {{ui:prop.boreFormD}} 또는 {{ui:prop.boreFormDoubleD}}로 하고 데이터시트의 {{ui:prop.boreFlatD}} 또는 {{ui:prop.boreFlatDoubleD}}를 입력합니다. 평면은 처음 만든 상태의 도형 오른쪽(+X)에 있습니다. {{ui:prop.boreClearance}}는 평면을 포함해 각 면에 여유를 더합니다. 0이면 구멍이 축과 같은 크기라 보통 너무 빡빡하게 출력되고, 0.1~0.2 mm면 밀어 끼울 수 있습니다.
 
+![모터 축을 NEMA 17로 설정한 GT2 풀리: 구멍 모양 D와 평면까지의 치수가 채워져 있습니다.](shot:motor-shaft-bore)
+
 ## 스프링
 
 {{ui:shape.spring}} 도형에는 {{ui:prop.turns}} 수와 {{ui:prop.wire}} 굵기가 있으며, 높이와 함께 스프링의 탄성(무르기)을 결정합니다. {{ui:prop.springHand}} 옵션으로 선재가 감기는 방향을 일반 압축 스프링과 같은 {{ui:spring.right}} 또는 {{ui:spring.left}} 중에서 정합니다.

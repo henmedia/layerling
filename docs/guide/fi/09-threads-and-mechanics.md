@@ -108,6 +108,8 @@ Särmätyökalu ja STEP-vienti käsittelevät jokaista hammaspyörää tarkkana 
 
 Hammaspyörä, Hirth-liitos ja hihnapyörä sopivat tasopinnalliselle moottorin akselille: kohdan {{ui:prop.centerHole}} alla {{ui:prop.boreShaft}} täyttää reiän NEMA 17-, 14- tai 11-moottorille (5 mm D), NEMA 23:lle (6,35 mm D) tai 28BYJ-48:lle (5 mm kaksois-D). Muulle akselille aseta {{ui:prop.boreForm}} arvoon {{ui:prop.boreFormD}} tai {{ui:prop.boreFormDoubleD}} ja kirjoita leveys {{ui:prop.boreFlatD}} tai {{ui:prop.boreFlatDoubleD}} sen datalehdestä. Tasopinta on muodon oikealla puolella sellaisena kuin se luotiin (+X). {{ui:prop.boreClearance}} lisää tilaa joka puolelle, myös tasopinnoille: arvolla 0 reikä on akselin kokoinen, mikä tulostuu yleensä liian tiukaksi; 0,1–0,2 mm:llä se liukuu paikalleen.
 
+![GT2-hihnapyörä, jonka moottorin akseliksi on valittu NEMA 17: reiän muoto D ja mitta tasopinnan yli on täytetty.](shot:motor-shaft-bore)
+
 ## Jouset
 
 Muodolla {{ui:shape.spring}} on asetukset {{ui:prop.turns}} ja {{ui:prop.wire}}. Yhdessä korkeuden kanssa ne määräävät, kuinka pehmeä jousi on. {{ui:prop.springHand}} määrää langan kiertosuunnan: {{ui:spring.right}} kuten tavallisessa puristusjousessa, tai {{ui:spring.left}}.

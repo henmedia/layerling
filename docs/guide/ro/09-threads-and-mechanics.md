@@ -108,6 +108,8 @@ Instrumentul de muchii și exportul STEP preiau fiecare roată dințată ca pe c
 
 Roata dințată, cuplajul Hirth și scripetele se potrivesc pe un arbore de motor cu față plană: sub {{ui:prop.centerHole}}, {{ui:prop.boreShaft}} completează alezajul pentru un NEMA 17, 14 sau 11 (5 mm D), un NEMA 23 (6,35 mm D) sau un 28BYJ-48 (5 mm D dublu). Pentru orice alt arbore, setează {{ui:prop.boreForm}} pe {{ui:prop.boreFormD}} sau {{ui:prop.boreFormDoubleD}} și scrie lățimea {{ui:prop.boreFlatD}} sau {{ui:prop.boreFlatDoubleD}} din fișa lui tehnică. Fața plană se află în dreapta formei, așa cum a fost creată (+X). {{ui:prop.boreClearance}} adaugă spațiu pe fiecare parte, inclusiv la fețele plane: la 0 gaura are mărimea arborelui, ceea ce de obicei iese prea strâns la tipărire; cu 0,1–0,2 mm alunecă pe el.
 
+![Un scripete GT2 cu axul motorului setat pe NEMA 17: forma găurii D și cota peste suprafața plată sunt completate.](shot:motor-shaft-bore)
+
 ## Arcuri
 
 {{ui:shape.spring}} are {{ui:prop.turns}} și {{ui:prop.wire}}. Împreună cu înălțimea, ele hotărăsc cât de moale este arcul. {{ui:prop.springHand}} stabilește în ce sens merge sârma: {{ui:spring.right}} ca un arc de compresiune obișnuit, sau {{ui:spring.left}}.

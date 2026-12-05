@@ -108,6 +108,8 @@ A {{ui:shape.pulley}} é uma polia para uma correia dentada GT2 com passo de 2 m
 
 A engrenagem, o acoplamento Hirth e a polia encaixam num veio de motor com plano: em {{ui:prop.centerHole}}, {{ui:prop.boreShaft}} preenche o furo para um NEMA 17, 14 ou 11 (5 mm D), um NEMA 23 (6,35 mm D) ou um 28BYJ-48 (5 mm D duplo). Para qualquer outro veio, põe {{ui:prop.boreForm}} em {{ui:prop.boreFormD}} ou {{ui:prop.boreFormDoubleD}} e escreve a largura {{ui:prop.boreFlatD}} ou {{ui:prop.boreFlatDoubleD}} da folha de dados. O plano fica à direita da forma tal como foi criada (+X). {{ui:prop.boreClearance}} acrescenta espaço de cada lado, planos incluídos: com 0 o furo tem o tamanho do veio, o que costuma imprimir apertado demais; com 0,1 a 0,2 mm desliza.
 
+![Uma polia GT2 com o veio do motor em NEMA 17: a forma do furo D e a medida sobre a face plana já estão preenchidas.](shot:motor-shaft-bore)
+
 ## Molas
 
 A {{ui:shape.spring}} tem {{ui:prop.turns}} e um {{ui:prop.wire}}. Juntamente com a altura, determinam quão flexível é a mola. {{ui:prop.springHand}} define o sentido em que o arame enrola: {{ui:spring.right}}, como numa mola de compressão habitual, ou {{ui:spring.left}}.

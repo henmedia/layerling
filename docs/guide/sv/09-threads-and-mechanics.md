@@ -108,6 +108,8 @@ Kantverktyget och STEP-exporten tar varje kugghjul som sin exakta kropp, evolven
 
 Kugghjul, Hirth-koppling och remskiva passar på en motoraxel med flat sida: under {{ui:prop.centerHole}} fyller {{ui:prop.boreShaft}} i hålet för en NEMA 17, 14 eller 11 (5 mm D), en NEMA 23 (6,35 mm D) eller en 28BYJ-48 (5 mm dubbel-D). För alla andra axlar ställer du {{ui:prop.boreForm}} på {{ui:prop.boreFormD}} eller {{ui:prop.boreFormDoubleD}} och skriver in bredden {{ui:prop.boreFlatD}} eller {{ui:prop.boreFlatDoubleD}} från databladet. Den flata sidan ligger till höger på formen så som den skapades (+X). {{ui:prop.boreClearance}} ger utrymme på varje sida, även vid de flata sidorna: vid 0 är hålet lika stort som axeln, vilket oftast skrivs ut för trångt; med 0,1 till 0,2 mm glider det på.
 
+![En GT2-remskiva med motoraxeln inställd på NEMA 17: hålformen D och måttet över planet är ifyllda.](shot:motor-shaft-bore)
+
 ## Fjädrar
 
 {{ui:shape.spring}} har {{ui:prop.turns}} och {{ui:prop.wire}}. Tillsammans med höjden avgör de hur mjuk fjädern blir. {{ui:prop.springHand}} ställer in vilket håll tråden löper åt: {{ui:spring.right}} som en vanlig tryckfjäder, eller {{ui:spring.left}}.

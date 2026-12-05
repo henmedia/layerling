@@ -108,6 +108,8 @@ Alat tepi dan eksport STEP menerima setiap gear sebagai jasad tepatnya, dengan s
 
 Gear, sambungan Hirth dan takal boleh dipasang pada aci motor yang mempunyai bahagian rata: di bawah {{ui:prop.centerHole}}, {{ui:prop.boreShaft}} mengisi lubang untuk NEMA 17, 14 atau 11 (5 mm D), NEMA 23 (6.35 mm D) atau 28BYJ-48 (5 mm D berganda). Untuk aci lain, tetapkan {{ui:prop.boreForm}} kepada {{ui:prop.boreFormD}} atau {{ui:prop.boreFormDoubleD}} dan taip lebar {{ui:prop.boreFlatD}} atau {{ui:prop.boreFlatDoubleD}} daripada helaian datanya. Bahagian rata terletak di kanan bentuk seperti semasa ia dibuat (+X). {{ui:prop.boreClearance}} menambah ruang di setiap sisi, termasuk bahagian rata: pada 0 lubang sama saiz dengan aci, yang biasanya dicetak terlalu ketat; dengan 0.1 hingga 0.2 mm ia boleh disorong masuk.
 
+![Takal GT2 dengan aci motor ditetapkan kepada NEMA 17: bentuk lubang D dan ukuran merentasi bahagian rata telah diisi.](shot:motor-shaft-bore)
+
 ## Spring
 
 {{ui:shape.spring}} mempunyai {{ui:prop.turns}} dan {{ui:prop.wire}}. Bersama ketinggian, kedua-duanya menentukan kelembutan spring. {{ui:prop.springHand}} menetapkan arah lilitan dawai: {{ui:spring.right}} seperti spring mampatan biasa, atau {{ui:spring.left}}.

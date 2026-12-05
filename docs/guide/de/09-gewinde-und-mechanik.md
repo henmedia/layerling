@@ -108,6 +108,8 @@ Die {{ui:shape.pulley}} ist eine Riemenscheibe für einen GT2-Zahnriemen mit 2 m
 
 Zahnrad, Hirth-Verzahnung und Riemenscheibe passen auf eine Motorwelle mit Abflachung: Unter {{ui:prop.centerHole}} trägt {{ui:prop.boreShaft}} die Bohrung für einen NEMA 17, 14 oder 11 (5 mm D), einen NEMA 23 (6,35 mm D) oder einen 28BYJ-48 (5 mm Doppel-D) ein. Für jede andere Welle stellst du {{ui:prop.boreForm}} auf {{ui:prop.boreFormD}} oder {{ui:prop.boreFormDoubleD}} und gibst die Breite {{ui:prop.boreFlatD}} bzw. {{ui:prop.boreFlatDoubleD}} aus ihrem Datenblatt ein. Die Fläche liegt rechts an der Form, so wie sie angelegt wurde (+X). {{ui:prop.boreClearance}} gibt auf jeder Seite Platz dazu, auch an den Flächen: Bei 0 ist die Bohrung so groß wie die Welle, das wird meist zu eng gedruckt; mit 0,1 bis 0,2 mm lässt sie sich aufschieben.
 
+![Eine GT2-Riemenscheibe mit der Motorwelle NEMA 17: Bohrungsform D und Maß über der Fläche sind eingetragen.](shot:motor-shaft-bore)
+
 ## Federn
 
 Die {{ui:shape.spring}} hat {{ui:prop.turns}} und eine {{ui:prop.wire}}. Zusammen mit der Höhe bestimmen sie, wie weich die Feder wird. Unter {{ui:prop.springHand}} wählst du, wie herum der Draht läuft: {{ui:spring.right}} wie bei einer üblichen Druckfeder, oder {{ui:spring.left}}.

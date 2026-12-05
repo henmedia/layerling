@@ -108,6 +108,8 @@ A ferramenta de arestas e a exportação STEP tratam toda engrenagem como corpo 
 
 A engrenagem, o acoplamento Hirth e a polia encaixam num eixo de motor com plano: em {{ui:prop.centerHole}}, {{ui:prop.boreShaft}} preenche o furo para um NEMA 17, 14 ou 11 (5 mm D), um NEMA 23 (6,35 mm D) ou um 28BYJ-48 (5 mm D duplo). Para qualquer outro eixo, ponha {{ui:prop.boreForm}} em {{ui:prop.boreFormD}} ou {{ui:prop.boreFormDoubleD}} e digite a largura {{ui:prop.boreFlatD}} ou {{ui:prop.boreFlatDoubleD}} da folha de dados. O plano fica à direita da forma como ela foi criada (+X). {{ui:prop.boreClearance}} acrescenta espaço em cada lado, planos incluídos: com 0 o furo tem o tamanho do eixo, o que costuma sair apertado demais na impressão; com 0,1 a 0,2 mm ele desliza.
 
+![Uma polia GT2 com o eixo do motor em NEMA 17: a forma do furo D e a medida sobre a face plana já estão preenchidas.](shot:motor-shaft-bore)
+
 ## Molas
 
 A {{ui:shape.spring}} tem {{ui:prop.turns}} e um {{ui:prop.wire}}. Junto com a altura, eles decidem quão macia a mola fica. {{ui:prop.springHand}} define para que lado o arame gira: {{ui:spring.right}} como uma mola de compressão comum, ou {{ui:spring.left}}.

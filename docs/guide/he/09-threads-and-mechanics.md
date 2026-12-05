@@ -108,6 +108,8 @@ summary: ברגים, אומים וחורים מוברגים שמתאימים ז�
 
 גלגל השיניים, צימוד הירת והגלגלת מתאימים לציר מנוע עם שטח ישר: תחת {{ui:prop.centerHole}}, {{ui:prop.boreShaft}} ממלא את הקדח ל-NEMA 17, 14 או 11 (5 מ"מ D), ל-NEMA 23 (6.35 מ"מ D) או ל-28BYJ-48 (5 מ"מ D כפול). לכל ציר אחר קבע את {{ui:prop.boreForm}} ל-{{ui:prop.boreFormD}} או ל-{{ui:prop.boreFormDoubleD}} והקלד את הרוחב {{ui:prop.boreFlatD}} או {{ui:prop.boreFlatDoubleD}} מדף הנתונים שלו. השטח הישר נמצא בצד ימין של הצורה כפי שנוצרה (+X). {{ui:prop.boreClearance}} מוסיף מקום בכל צד, כולל השטחים הישרים: ב-0 הקדח בגודל הציר, וזה בדרך כלל מודפס צר מדי; עם 0.1 עד 0.2 מ"מ הוא מחליק פנימה.
 
+![גלגלת GT2 כשציר המנוע מוגדר ל-NEMA 17: צורת החור D והמידה מעל השטוח מולאו.](shot:motor-shaft-bore)
+
 ## קפיצים
 
 ל-{{ui:shape.spring}} יש {{ui:prop.turns}} ו-{{ui:prop.wire}}. יחד עם הגובה הם קובעים עד כמה הקפיץ רך. {{ui:prop.springHand}} קובע לאיזה כיוון רץ התיל: {{ui:spring.right}} כמו קפיץ לחיצה רגיל, או {{ui:spring.left}}.

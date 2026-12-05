@@ -108,6 +108,8 @@ La {{ui:shape.pulley}} es una polea para correa dentada GT2 de paso 2 mm, la cor
 
 El engranaje, la unión Hirth y la polea encajan en un eje de motor con plano: bajo {{ui:prop.centerHole}}, {{ui:prop.boreShaft}} rellena el agujero para un NEMA 17, 14 u 11 (5 mm D), un NEMA 23 (6,35 mm D) o un 28BYJ-48 (5 mm doble D). Para cualquier otro eje, pon {{ui:prop.boreForm}} en {{ui:prop.boreFormD}} o {{ui:prop.boreFormDoubleD}} y escribe el ancho {{ui:prop.boreFlatD}} o {{ui:prop.boreFlatDoubleD}} de su hoja de datos. El plano queda a la derecha de la forma tal como se creó (+X). {{ui:prop.boreClearance}} añade espacio a cada lado, planos incluidos: con 0 el agujero mide lo que el eje, y suele imprimirse demasiado justo; con 0,1 a 0,2 mm entra deslizando.
 
+![Una polea GT2 con el eje del motor en NEMA 17: la forma del orificio D y la medida sobre la cara plana ya están rellenadas.](shot:motor-shaft-bore)
+
 ## Muelles
 
 El {{ui:shape.spring}} tiene los ajustes {{ui:prop.turns}} y {{ui:prop.wire}}. Junto con la altura, deciden lo blando que es el muelle. {{ui:prop.springHand}} fija en qué sentido va el alambre: {{ui:spring.right}}, como un muelle de compresión normal, o {{ui:spring.left}}.

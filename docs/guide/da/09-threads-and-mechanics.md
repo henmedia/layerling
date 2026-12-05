@@ -108,6 +108,8 @@ Kantværktøjet og STEP-eksporten tager hvert tandhjul som dets eksakte form, ev
 
 Tandhjul, Hirth-kobling og remskive passer på en motoraksel med flade: under {{ui:prop.centerHole}} udfylder {{ui:prop.boreShaft}} boringen til en NEMA 17, 14 eller 11 (5 mm D), en NEMA 23 (6,35 mm D) eller en 28BYJ-48 (5 mm dobbelt-D). For enhver anden aksel sætter du {{ui:prop.boreForm}} til {{ui:prop.boreFormD}} eller {{ui:prop.boreFormDoubleD}} og skriver bredden {{ui:prop.boreFlatD}} eller {{ui:prop.boreFlatDoubleD}} fra dens datablad. Fladen ligger til højre på formen, som den blev lavet (+X). {{ui:prop.boreClearance}} giver plads på hver side, også ved fladerne: ved 0 er hullet akslens størrelse, hvilket som regel printes for stramt; med 0,1 til 0,2 mm glider det på.
 
+![En GT2-remskive med motorakslen sat til NEMA 17: hullets form D og målet over fladen er udfyldt.](shot:motor-shaft-bore)
+
 ## Fjedre
 
 {{ui:shape.spring}} har {{ui:prop.turns}} og en {{ui:prop.wire}}. Sammen med højden bestemmer de hvor blød fjederen er. {{ui:prop.springHand}} sætter hvilken vej wiren løber: {{ui:spring.right}} som en almindelig trykfjeder, eller {{ui:spring.left}}.

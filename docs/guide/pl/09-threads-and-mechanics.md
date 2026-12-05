@@ -108,6 +108,8 @@ Narzędzie krawędzi i eksport STEP biorą każde koło jako jego dokładną bry
 
 Koło zębate, sprzęgło Hirtha i koło pasowe pasują na wałek silnika ze ścięciem: pod {{ui:prop.centerHole}} pole {{ui:prop.boreShaft}} wypełnia otwór dla NEMA 17, 14 lub 11 (5 mm D), NEMA 23 (6,35 mm D) lub 28BYJ-48 (5 mm podwójne D). Dla każdego innego wałka ustaw {{ui:prop.boreForm}} na {{ui:prop.boreFormD}} lub {{ui:prop.boreFormDoubleD}} i wpisz szerokość {{ui:prop.boreFlatD}} lub {{ui:prop.boreFlatDoubleD}} z jego karty katalogowej. Ścięcie leży po prawej stronie kształtu, tak jak go utworzono (+X). {{ui:prop.boreClearance}} dodaje miejsca z każdej strony, także przy ścięciach: przy 0 otwór ma rozmiar wałka, co zwykle drukuje się za ciasno; przy 0,1–0,2 mm wałek wchodzi wsuwanie.
 
+![Koło pasowe GT2 z wałkiem silnika ustawionym na NEMA 17: kształt otworu D i wymiar przez płaszczyznę są wypełnione.](shot:motor-shaft-bore)
+
 ## Sprężyny
 
 {{ui:shape.spring}} ma {{ui:prop.turns}} i {{ui:prop.wire}}. Razem z wysokością decydują, jak miękka jest sprężyna. {{ui:prop.springHand}} ustawia, w którą stronę biegnie drut: {{ui:spring.right}}, jak zwykła sprężyna naciskowa, albo {{ui:spring.left}}.

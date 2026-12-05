@@ -108,6 +108,8 @@ The edge tool and the STEP export take every gear as its exact body, involute fl
 
 Gear, Hirth joint and pulley fit a motor shaft with flats: under {{ui:prop.centerHole}}, {{ui:prop.boreShaft}} fills in the bore for a NEMA 17, 14 or 11 (5 mm D), a NEMA 23 (6.35 mm D) or a 28BYJ-48 (5 mm double D). For any other shaft, set {{ui:prop.boreForm}} to {{ui:prop.boreFormD}} or {{ui:prop.boreFormDoubleD}} and type the width {{ui:prop.boreFlatD}} or {{ui:prop.boreFlatDoubleD}} from its data sheet. The flat lies on the right of the shape as it was made (+X). {{ui:prop.boreClearance}} adds room on every side, flats included: at 0 the hole is the shaft's size, which usually prints too tight; with 0.1 to 0.2 mm it slides on.
 
+![A GT2 pulley with the Motor shaft set to NEMA 17: the bore shape D and the measure across the flat are filled in.](shot:motor-shaft-bore)
+
 ## Springs
 
 The {{ui:shape.spring}} has {{ui:prop.turns}} and a {{ui:prop.wire}}. Together with the height they decide how soft the spring is. {{ui:prop.springHand}} sets which way the wire runs: {{ui:spring.right}} like a usual compression spring, or {{ui:spring.left}}.
