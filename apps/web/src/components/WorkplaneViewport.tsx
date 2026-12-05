@@ -2966,14 +2966,19 @@ export function WorkplaneViewport({
   }, [bentTubeSegment, carryActive, segmentPaused, selectedShape]);
   // Every drag ends with the pointer let go, wherever that is: a drag whose own end is never reached (the handles
   // unmounted mid-drag, the capture lost and the button let go outside the viewport) would keep the sleeve off.
+  // Only the pointer doing the drag counts: a second finger or pen let go elsewhere must not bring it back mid-drag.
   useEffect(() => {
     if (!segmentPaused) return;
-    const resume = () => setSegmentPaused(false);
-    window.addEventListener("pointerup", resume);
-    window.addEventListener("pointercancel", resume);
+    const resume = (event: PointerEvent) => {
+      const activeId = dragRef.current?.pointerId ?? transformRef.current?.pointerId;
+      if (activeId !== undefined && event.pointerId !== activeId) return;
+      setSegmentPaused(false);
+    };
+    window.addEventListener("pointerup", resume, true);
+    window.addEventListener("pointercancel", resume, true);
     return () => {
-      window.removeEventListener("pointerup", resume);
-      window.removeEventListener("pointercancel", resume);
+      window.removeEventListener("pointerup", resume, true);
+      window.removeEventListener("pointercancel", resume, true);
     };
   }, [segmentPaused]);
   const outlineSelectionIds = useCallback(

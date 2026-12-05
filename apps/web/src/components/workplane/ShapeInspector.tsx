@@ -7052,6 +7052,7 @@ export function ShapeInspector({
       </div>
       {shape.kind === "bentTube" ? (
         <BentTubeSegmentsCard
+          key={`bent-tube-segments-${shape.id}`}
           shape={shape}
           workspace={workspace}
           locked={frozen}
@@ -10204,13 +10205,17 @@ function BentTubeSegmentsCard({
   // While the card is worked in - the pointer over it, or one of its fields in use - the chosen segment is lit up on
   // the tube itself. Lit all the time the tube was selected, the sleeve looked like a stray part round it (#2434).
   const shapeId = shape.id;
+  // The card is made afresh for every tube (its key), so it starts from where the pointer and the focus are now:
+  // a tube copied or undone under a still pointer, or a field kept in use while another tube is picked.
+  const cardRef = useRef<HTMLDivElement>(null);
   const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);
-  // Another tube picked while a field here is in use keeps the card: its focus belongs to the tube before.
   useEffect(() => {
-    setHovered(false);
-    setFocused(false);
-  }, [shapeId]);
+    const card = cardRef.current;
+    if (!card) return;
+    setHovered(card.matches(":hover"));
+    setFocused(card.contains(document.activeElement));
+  }, []);
   const lit = open && (hovered || focused);
   useEffect(() => {
     onSegmentChange?.(shapeId, lit ? index : null);
@@ -10270,6 +10275,7 @@ function BentTubeSegmentsCard({
 
   return (
     <div
+      ref={cardRef}
       className={`property-card ${open ? "" : "collapsed"}`}
       onPointerEnter={() => setHovered(true)}
       onPointerLeave={() => setHovered(false)}
