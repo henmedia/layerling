@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { mcpShapeSummary } from "@/lib/editorMcpSummary";
+import { normalizeVaseSettings } from "@/lib/vaseSettings";
+import { makeShapeFromAsset, planterAsset } from "@/lib/shapeCatalog";
 import { buildVase, normalizeParams } from "@/lib/vase/vase-geometry.mjs";
 import { OWN_PICTURE_SIZE, OWN_TEXT_LENGTH, normalizeOwnPicture, ownPictureKey, ownPictureTile } from "@/lib/vase/vase-own-picture.mjs";
 import { patternPreview } from "@/lib/vase/vase-patterns.mjs";
@@ -190,5 +192,17 @@ describe("one's own picture as a vase's relief", () => {
     expect(vaseSettingsWithTextPicture({ patternText: "", patternImage: drawn.patternImage }, drawn).patternImage).toBeNull();
     const loaded = normalizeParams({ effect: "bild", patternImage: block() });
     expect(vaseSettingsWithTextPicture({ patternText: "", patternImage: loaded.patternImage }, loaded).patternImage).toBe(loaded.patternImage);
+  });
+});
+
+describe("the drain holes keep their start angle and middle hole (Antigravity on #2417)", () => {
+  it("do not read a plant pot or the changes of a vase as settings from before the holes could be set", () => {
+
+
+    expect(makeShapeFromAsset(planterAsset, { x: 0, z: 0 }).vase?.drainStartAngle).toBe(0);
+    const changes = vaseSettingsChanges({ body: "hohl", drainHoles: 5, drainDiameter: 8, drainCenterDiameter: 6, drainStartAngle: 0 });
+    const again = normalizeVaseSettings(changes);
+    expect(again.drainCenterDiameter).toBe(6);
+    expect(again.drainStartAngle).toBe(0);
   });
 });

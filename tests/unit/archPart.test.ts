@@ -155,6 +155,11 @@ describe("building parts (archPart)", () => {
     // Glued on the plate's top: the cutout reaches down into it, below the part's glued side.
     expect(cutout!.elevation!).toBeLessThan(5);
     expect(Math.abs(cutout!.x - 10)).toBeLessThan(window.width!);
+    // What belongs to the part alone stays with it: a hidden or locked part does not make a hidden or locked cutout.
+    const owned = archPartCutoutShape(part({
+      hidden: true, locked: true, shapeLocked: true, rotationPivot: { x: 1, y: 2, z: 3 }, formulas: { width: "20*2" }, transparent: true, finish: "metal",
+    } as never))!;
+    for (const key of ["hidden", "locked", "shapeLocked", "rotationPivot", "formulas", "transparent", "finish"]) expect(owned, key).not.toHaveProperty(key);
     expect(archPartCutoutShape(part({ archPartPose: "print" }))).toBeNull();
     expect(archPartCutoutShape(part({ archPartLightHole: false }))).toBeNull();
     expect(archPartCutoutShape(plate)).toBeNull();
@@ -243,6 +248,20 @@ describe("building parts (archPart)", () => {
     });
     const restored = await importLylProject(bytes);
     expect(JSON.stringify(restored.shapes)).toBe(JSON.stringify(shapes.map(canonicalizeShape)));
+  });
+
+  it("refuses a project in which an arch part switch is not true or false (Antigravity on #2426)", async () => {
+    for (const key of ["archPartOpenPanes", "archPartLightHole", "archPartHollow", "archPartBevel", "archPartCutout", "archPartSmoothTexture"]) {
+      const bad = { ...part(), [key]: "yes" } as never;
+      const shapes = [bad];
+      await expect((async () => {
+        const bytes = await exportLylProject({
+          projectId: "p", projectName: "House", createdAt: 1, modifiedAt: 2, shapes, history: [editorHistoryEntry(shapes, [])], historyIndex: 0,
+          assets: [], workspace: DEFAULT_WORKPLANE_WORKSPACE, snapGrid: DEFAULT_SNAP_GRID, placementElevation: 0,
+        });
+        await importLylProject(bytes);
+      })(), key).rejects.toThrow(/true or false/);
+    }
   });
 
   it("tells parts with other settings apart", () => {

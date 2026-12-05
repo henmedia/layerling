@@ -154,6 +154,15 @@ describe("paperCornersUsable", () => {
     expect(paperCornersUsable([SLANTED[0], SLANTED[2], SLANTED[1], SLANTED[3]])).toBe(false);
     expect(paperCornersUsable([{ x: 0, y: 0 }, { x: 50, y: 0 }, { x: 100, y: 0 }, { x: 0, y: 80 }])).toBe(false);
   });
+
+  it("refuses corners turned the wrong way round, which would mirror the tool (Antigravity on #2426)", () => {
+    // Top left, top right, bottom right, bottom left is the order the picture shows them.
+    const sheet = [{ x: 10, y: 10 }, { x: 110, y: 10 }, { x: 110, y: 90 }, { x: 10, y: 90 }] as const;
+    expect(paperCornersUsable([sheet[0], sheet[1], sheet[2], sheet[3]])).toBe(true);
+    // Flipped left to right, and counter-clockwise from the top left.
+    expect(paperCornersUsable([sheet[1], sheet[0], sheet[3], sheet[2]])).toBe(false);
+    expect(paperCornersUsable([sheet[0], sheet[3], sheet[2], sheet[1]])).toBe(false);
+  });
 });
 
 describe("flatPaper", () => {

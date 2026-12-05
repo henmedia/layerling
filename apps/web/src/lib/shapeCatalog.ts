@@ -1740,7 +1740,8 @@ export function makeShapeFromAsset(
     knurlDepth: asset.kind === "knurl" ? normalizeKnurlDepth(customization.knurlDepth ?? DEFAULT_KNURL_DEPTH, width) : undefined,
     knurlAngle: asset.kind === "knurl" ? normalizeKnurlAngle(customization.knurlAngle ?? DEFAULT_KNURL_ANGLE) : undefined,
     knurlChamfer: asset.kind === "knurl" ? normalizeKnurlChamfer(customization.knurlChamfer ?? DEFAULT_KNURL_CHAMFER, width, height) : undefined,
-    vase: asset.kind === "vase" ? normalizeVaseSettings(vaseStart?.patch) : undefined,
+    // The start's patch comes onto the full defaults: holes without their own start angle read as an older design's (#2402).
+    vase: asset.kind === "vase" ? normalizeVaseSettings(vaseStart ? { ...normalizeVaseSettings(undefined), ...vaseStart.patch } : undefined) : undefined,
     dovetailNeckWidth: asset.kind === "dovetail" ? normalizeDovetailNeckWidth(customization.dovetailNeckWidth, width) : undefined,
     dovetailClearance: asset.kind === "dovetail" ? normalizeDovetailClearance(customization.dovetailClearance ?? DEFAULT_DOVETAIL_CLEARANCE) : undefined,
     skadisClearance: asset.kind === "skadis" ? normalizeSkadisClearance(customization.skadisClearance) : undefined,

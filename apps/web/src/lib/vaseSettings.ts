@@ -51,6 +51,12 @@ export function vaseSettingsChanges(settings: unknown): Partial<VaseSettings> {
     // One's own picture is there or not; its grey values are not gone through for that.
     if (key === "patternImage" ? full[key] !== null : JSON.stringify(full[key]) !== JSON.stringify(DEFAULTS[key])) changes[key] = full[key];
   });
+  // Holes without their own middle hole and start angle read as settings from before those could be set (#2402), so
+  // whoever sets the holes says both, even where they are the defaults.
+  if ("drainHoles" in changes) {
+    changes.drainCenterDiameter = full.drainCenterDiameter;
+    changes.drainStartAngle = full.drainStartAngle;
+  }
   return changes as Partial<VaseSettings>;
 }
 

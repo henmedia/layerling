@@ -118,7 +118,12 @@ export function archPartCutoutShape(part: WorkplaneShape): Omit<WorkplaneShape, 
   // Its middle in the part's frame, then where that stands in the design.
   const [ox, oy, oz] = cutout.offset;
   const [middle] = transformMesh({ name: "cutout", vertices: [[ox * sx, part.height / 2 + oy * sy, oz * sz]], faces: [] }, part).vertices;
-  const { groupedShapes: _children, surfaceTexture: _texture, surfaceTextureLayers: _layers, paint: _paint, ...rest } = part;
+  // The cutout is a new body of its own: what only the part has (hidden, locked, formulas, a pivot, its look) stays with it.
+  const {
+    groupedShapes: _children, surfaceTexture: _texture, surfaceTextureLayers: _layers, paint: _paint,
+    hidden: _hidden, locked: _locked, shapeLocked: _shapeLocked, rotationPivot: _pivot, formulas: _formulas, transparent: _transparent, finish: _finish,
+    ...rest
+  } = part;
   return {
     ...rest,
     // The cutout is a plain block where the opening goes: a taper, twist, slope or narrowing laid on the part would

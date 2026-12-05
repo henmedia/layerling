@@ -369,14 +369,15 @@ export function fallbackPaperCorners({ width, height }: Pick<RasterPixels, "widt
   return [{ x: inset, y: inset }, { x: width - inset, y: inset }, { x: width - inset, y: height - inset }, { x: inset, y: height - inset }];
 }
 
-/** Whether four corners make a sheet that can be read: none of them in line with its neighbours, none turned inwards. */
+/**
+ * Whether four corners make a sheet that can be read: none of them in line with its neighbours, none turned inwards,
+ * and in the order the picture shows them (top left, top right, bottom right, bottom left, as `orderedCorners` puts
+ * them): corners dragged across each other would make a mirrored sheet and a mirrored tool.
+ */
 export function paperCornersUsable(corners: PaperCorners) {
-  let sign = 0;
   for (let index = 0; index < 4; index += 1) {
     const turn = cross(corners[index], corners[(index + 1) % 4], corners[(index + 2) % 4]);
-    if (Math.abs(turn) < 1) return false;
-    if (sign !== 0 && Math.sign(turn) !== sign) return false;
-    sign = Math.sign(turn);
+    if (turn < 1) return false;
   }
   return true;
 }
