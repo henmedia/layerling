@@ -133,6 +133,24 @@ describe("setting parts down on a face (#195)", () => {
       expect(up({ ...onSide, ...patch } as WorkplaneShape).y).toBeCloseTo(1, 9);
     });
 
+    it("does not turn a part over every time it is carried again onto a downward-facing face", () => {
+      const down = { x: 0, y: -1, z: 0 };
+      let part = box("a", { elevation: 5 });
+      for (let i = 0; i < 3; i += 1) {
+        const patch = carriedOntoFace([part], ["a"], { point: { x: 0, y: 0, z: 0 }, normal: down }).get("a")!;
+        part = { ...part, ...patch } as WorkplaneShape;
+        expect(up(part).dot(new THREE.Vector3(down.x, down.y, down.z))).toBeCloseTo(1, 9);
+      }
+    });
+
+    it("counts a part tilted exactly 135 degrees as tilted, whatever its turn about the up axis", () => {
+      for (let spin = 0; spin < 360; spin += 1) {
+        const tilted = box("a", { rotationX: 135, rotation: spin, elevation: 3 });
+        const patch = carriedOntoFace([tilted], ["a"], { point: flat, normal: plateUp }).get("a")!;
+        expect(up({ ...tilted, ...patch } as WorkplaneShape).y).toBeCloseTo(1, 9);
+      }
+    });
+
     it("still stands a part tilted less than upside down upright again", () => {
       const tilted = box("a", { rotationX: 130, elevation: 5 });
       const patch = carriedOntoFace([tilted], ["a"], { point: flat, normal: plateUp }).get("a")!;

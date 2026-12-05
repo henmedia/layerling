@@ -32,12 +32,19 @@ export function carriedOntoFace(
   const lead = moving.find((shape) => shape.id === leadId) ?? moving[0];
   // The lead as it would stand before its resting turn: a roof's "up" is its corner, not its polygon axis (#1956).
   const standing = quaternionForShape(lead).multiply(restingTurn(lead).invert());
-  // Upside down on purpose: the frame is counted from the top, turned half about the part's own X axis.
-  const leadTurn = upsideDown(standing) ? standing.multiply(HALF_TURN_X) : standing;
+  // The way the face's frame points: a part resting on a face has its own up axis along it.
+  const faceFrame = target.workplane ? placementWorkplaneQuaternion(target.workplane) : frameFacing(target.normal);
+  const faceUp = new THREE.Vector3(0, 1, 0).applyQuaternion(faceFrame).normalize();
+  const standingUp = new THREE.Vector3(0, 1, 0).applyQuaternion(standing).normalize();
+  // Upside down on purpose: the frame is counted from the top, turned half about the part's own X axis. Not on a
+  // downward-facing face or when the part already rests on this face: a part set on an underside is upside down
+  // by nature, and carrying it again must not turn it over every time.
+  const flipped = upsideDown(standing) && faceUp.y >= -Math.SQRT1_2 - 1e-6 && standingUp.dot(faceUp) < Math.SQRT1_2;
+  const leadTurn = flipped ? standing.multiply(HALF_TURN_X) : standing;
   const up = new THREE.Vector3(0, 1, 0).applyQuaternion(leadTurn).normalize();
   // The lead's own spin about its up axis, measured against the frame a face facing `up` has.
   const spin = frameFacing(up).invert().multiply(leadTurn);
-  const wanted = (target.workplane ? placementWorkplaneQuaternion(target.workplane) : frameFacing(target.normal)).multiply(spin);
+  const wanted = faceFrame.clone().multiply(spin);
   const turn = wanted.multiply(leadTurn.clone().invert()).normalize();
   const turned = Math.abs(Math.abs(turn.w) - 1) > 1e-12;
 
@@ -81,7 +88,7 @@ const HALF_TURN_X = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1,
  * (more than 135 degrees from up). A part on its side, as it lies after being set on a wall, is not.
  */
 export function upsideDown(turn: THREE.Quaternion) {
-  return new THREE.Vector3(0, 1, 0).applyQuaternion(turn).y < -Math.SQRT1_2;
+  return new THREE.Vector3(0, 1, 0).applyQuaternion(turn).y < -Math.SQRT1_2 - 1e-6;
 }
 
 /**
