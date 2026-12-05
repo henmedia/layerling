@@ -1,1 +1,19 @@
-[]
+[
+  {
+    "topic": {
+      "de": "Gridfinity",
+      "en": "Gridfinity"
+    },
+    "title": {
+      "de": "Gridfinity: Ausgleich verschieben, Schubladengröße beibehalten",
+      "en": "Gridfinity: move the padding, keep the drawer size"
+    },
+    "body": {
+      "de": "Unter den Ausgleichszeilen einer Bodenplatte gibt es den Schalter „Schubladengröße beibehalten“. Ist er eingeschaltet, wird eine Änderung am Ausgleich einer Seite von der gegenüberliegenden Seite genommen oder ihr gegeben, sodass Schubladenbreite und Schubladentiefe bleiben, wie sie sind.\n\nBei 10 mm hinten und 30 mm vorne bleiben vorne 19 mm, wenn du hinten 21 mm eintippst, und mit „Halbe Zellen im Ausgleich (21 mm)“ wandert die Reihe halber Zellen nach hinten.",
+      "en": "Below a baseplate's padding rows there is a switch, \"Keep the drawer size\". With it on, a change of one side's padding is taken from or given to the opposite side, so Drawer width and Drawer depth stay as they are.\n\nWith 10 mm at the back and 30 mm at the front, 21 mm at the back leaves 19 mm at the front, and with \"Half cells in the padding (21 mm)\" the row of half cells moves to the back."
+    },
+    "guide": {
+      "section": "gridfinity"
+    }
+  }
+]

@@ -99,6 +99,7 @@ import {
   gridfinityPlateToWorld,
   gridfinityPadding,
   gridfinityPaddingPatch,
+  gridfinityPaddingKeepDrawerPatch,
   gridfinityPaddingToSidePatch,
   gridfinityPlan,
   gridfinityScoopFits,
@@ -2640,6 +2641,47 @@ describe("gridfinity baseplate padding", { timeout: 60_000 }, () => {
     const outline = [{ x: -50, z: -50 }, { x: 50, z: -50 }, { x: 50, z: 50 }, { x: -50, z: 50 }];
     const fitted = plate({ width: 100, depth: 100, gridfinityOutline: outline, ...pad(4, 6, 0, 0) });
     expect(gridfinityPaddingToSidePatch(fitted, "front")).toBeNull();
+  });
+
+  it("with Keep the drawer size, takes a side's new padding from the opposite side, so the plate keeps its size (Discussion #2242)", () => {
+    // 9.75 mm at the back and the front, 229.5 deep: 5 mm at the back leaves 14.5 at the front.
+    const even = padded(6, 5, 9.75, 9.75, 0, 0);
+    expect(gridfinityPaddingKeepDrawerPatch(even, "back", 5)).toEqual({ gridfinityPaddingBack: 5, gridfinityPaddingFront: 14.5, width: 252, depth: 229.5 });
+    // A side goes only as far as the other has padding to give: 30 mm at the back is the 19.5 there are.
+    expect(gridfinityPaddingKeepDrawerPatch(even, "back", 30)).toEqual({ gridfinityPaddingBack: 19.5, gridfinityPaddingFront: 0, width: 252, depth: 229.5 });
+    // 50 mm across, at most 41 a side: the left takes 9 to 41, the right the rest.
+    const wide = padded(6, 1, 0, 0, 30, 20);
+    expect(gridfinityPaddingKeepDrawerPatch(wide, "left", 45)).toEqual({ gridfinityPaddingLeft: 41, gridfinityPaddingRight: 9, width: 302, depth: 42 });
+    expect(gridfinityPaddingKeepDrawerPatch(wide, "left", 2)).toEqual({ gridfinityPaddingLeft: 9, gridfinityPaddingRight: 41, width: 302, depth: 42 });
+    // Nothing changes: no padding on the axis to take from.
+    expect(gridfinityPaddingKeepDrawerPatch(even, "left", 5)).toBeNull();
+    // At the far side's 41 mm, 41.7 - 41 is 0.7000000000000028: rounded, the side keeps its 0.7 and nothing is written.
+    expect(gridfinityPaddingKeepDrawerPatch(padded(6, 2, 0.7, 41, 0, 0), "back", 0)).toBeNull();
+  });
+
+  it("with Keep the drawer size, puts the half cells where the padding is moved to", () => {
+    // 10 mm at the back and 30 at the front: the half cells are along the front. 21 at the back moves them there.
+    const halved = (back: number, front: number) => ({ ...padded(6, 5, back, front, 0, 0), gridfinityHalfCells: true });
+    const patch = gridfinityPaddingKeepDrawerPatch(halved(10, 30), "back", 21);
+    expect(patch).toEqual({ gridfinityPaddingBack: 21, gridfinityPaddingFront: 19, width: 252, depth: 250 });
+    const before = gridfinityPlan(halved(10, 30));
+    const after = gridfinityPlan({ ...halved(10, 30), ...patch });
+    const backRow = Math.min(...after.cells.map((cell) => cell.z));
+    const frontRow = Math.max(...before.cells.map((cell) => cell.z));
+    expect(before.halfCells).toHaveLength(12);
+    expect(before.halfCells.every((cell) => cell.z > frontRow)).toBe(true);
+    expect(after.halfCells).toHaveLength(12);
+    expect(after.halfCells.every((cell) => cell.z < backRow)).toBe(true);
+  });
+
+  it("with Keep the drawer size, moves no padding onto or off a side with GridFlock's puzzle, which would change the plate's size", () => {
+    // The right listed for the puzzle but padded: emptying it would bring the tabs in.
+    const listed = { ...padded(3, 1, 0, 0, 10, 10), gridfinityPuzzle: true, gridfinityPuzzleSides: ["right" as const] };
+    expect(gridfinityPaddingKeepDrawerPatch(listed, "left", 20)).toBeNull();
+    // Between two padded sides, the puzzle's tabs on the back stay as they are.
+    const between = { ...padded(3, 1, 0, 0, 10, 10), gridfinityPuzzle: true, gridfinityPuzzleSides: ["back" as const] };
+    const depth = gridfinityPaddingPatch(between, {}).depth;
+    expect(gridfinityPaddingKeepDrawerPatch({ ...between, depth }, "left", 4)).toEqual({ gridfinityPaddingLeft: 4, gridfinityPaddingRight: 16, width: 146, depth });
   });
 
   it("pads a baseplate only: a bin keeps its settings and is built as before", () => {

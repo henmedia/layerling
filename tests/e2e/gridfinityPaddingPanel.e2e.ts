@@ -23,7 +23,8 @@ import type { WorkplaneShape } from "@/types/layerling";
  * A plate fitted into an outline (#1061) has its size in mm and a switch to take the outline away; a
  * baseplate and another shape selected together offer the fit. A padded plate's buttons put all the padding
  * of one direction on one side in one change, the plate keeping its size and its place, and a switch puts half cells
- * into any padding of 21 mm or more (Discussion #2078).
+ * into any padding of 21 mm or more (Discussion #2078). With Keep the drawer size switched on (Discussion #2242), a
+ * padding typed in is taken from or given to the opposite side, so the plate keeps its size.
  */
 beforeAll(() => {
   // jsdom lays nothing out; the panel only scrolls itself back to the top.
@@ -708,6 +709,69 @@ describe("a Gridfinity baseplate's half cells in its settings (Discussion #2078)
     for (const fields of [{ depth: 61.5, gridfinityPaddingBack: 19.5 }, {}]) {
       expect(hint(fields)).toBe("No side has 21 mm of padding: set a side to 21 mm or more, or move the padding of one direction to one side.");
       act(() => root?.unmount());
+    }
+  });
+});
+
+describe("a Gridfinity baseplate's Keep the drawer size switch (Discussion #2242)", () => {
+  const keep = "Keep the drawer size";
+  const field = (panel: HTMLElement, side: string) => rowNamed(panel, side)!.querySelector<HTMLInputElement>("input:not([type=range])")!;
+  const keepHint = (panel: HTMLElement) => toggleNamed(panel, keep)!.nextElementSibling!.textContent;
+  const flip = (panel: HTMLElement) => act(() => toggleNamed(panel, keep)!.querySelector("input")!.click());
+  const puzzleHint = "Padding does not move onto a side with the GridFlock puzzle, nor off a side the puzzle would then take: that would change the plate's size.";
+  // A drawer 230 mm deep: 5 units and 9.75 mm at the back and the front.
+  const even = { ...plate, depth: 229.5, gridfinityPaddingBack: 9.75, gridfinityPaddingFront: 9.75 };
+
+  it("offers the switch, off, right after the padding rows on a baseplate, and none on a bin or a plate fitted to an outline", () => {
+    const panel = mount(even);
+    const toggle = toggleNamed(panel, keep)!;
+    expect(toggle.querySelector("input")!.checked).toBe(false);
+    const rows = [...panel.querySelectorAll("label")];
+    expect(rows.indexOf(toggle)).toBe(rows.indexOf(rowNamed(panel, sides[3])!) + 1);
+    expect(keepHint(panel)).toBe("A change of one side's padding is taken from or given to the opposite side, so Drawer width and Drawer depth stay as they are. Each side keeps between 0 and 41 mm, so a side changes only as far as the opposite one can give or take.");
+    expect(toggleNamed(mount({ gridfinityType: "bin" }), keep)).toBeUndefined();
+    const outline = [{ x: -60, z: -40 }, { x: 60, z: -40 }, { x: 60, z: 40 }, { x: -60, z: 40 }];
+    expect(toggleNamed(mount({ ...plate, width: 120, depth: 80, gridfinityOutline: outline }), keep)).toBeUndefined();
+  });
+
+  it("switched on, writes nothing itself, and a padding typed in takes the difference from the opposite side in one change", () => {
+    const updates: Partial<WorkplaneShape>[] = [];
+    const panel = mount(even, (patch) => updates.push(patch));
+    flip(panel);
+    expect(updates).toEqual([]);
+    expect(toggleNamed(panel, keep)!.querySelector("input")!.checked).toBe(true);
+    type(field(panel, sides[0]), "5");
+    expect(updates).toEqual([{ gridfinityPaddingBack: 5, gridfinityPaddingFront: 14.5, width: 252, depth: 229.5, size: 252 }]);
+    // It stays on for the next plate the panel shows, as Staggered seams does.
+    const asset = toolbarShapeAssets.find((entry) => entry.kind === "gridfinity")!;
+    const next = { ...makeShapeFromAsset(asset, { x: 0, z: 0 }), ...plate, width: 267, gridfinityPaddingLeft: 10, gridfinityPaddingRight: 5 } as WorkplaneShape;
+    act(() => root!.render(createElement(ShapeInspector, { shape: next, snap: DEFAULT_SNAP_GRID, snapOpen: false, workspace: DEFAULT_WORKPLANE_WORKSPACE, onUpdate: (patch) => updates.push(patch), onSnapChange: () => {}, onSnapOpenChange: () => {} })));
+    expect(toggleNamed(panel, keep)!.querySelector("input")!.checked).toBe(true);
+    type(field(panel, sides[2]), "12");
+    expect(updates[1]).toMatchObject({ gridfinityPaddingLeft: 12, gridfinityPaddingRight: 3, width: 267 });
+    // Off again, a padding changes the plate's size as before.
+    flip(panel);
+    type(field(panel, sides[2]), "5");
+    expect(updates[2]).toMatchObject({ gridfinityPaddingLeft: 5, width: 262, size: 262 });
+  });
+
+  it("on a plate with GridFlock's puzzle on its sides, says why padding does not move onto or off them, and writes nothing for it", () => {
+    const updates: Partial<WorkplaneShape>[] = [];
+    // A split piece with 10 mm on the left and the puzzle's tabs on its cut side at the right.
+    const piece = { ...plate, width: 136, gridfinityPaddingLeft: 10, gridfinityPuzzle: true, gridfinityPuzzleSides: ["right" as const] };
+    expect(keepHint(mount({ ...piece, width: gridfinityPlan(piece).size.width }))).toContain(puzzleHint);
+    act(() => root?.unmount());
+    // The right listed for the puzzle but padded: emptying it would bring the tabs in.
+    const listed = { ...plate, width: 146, gridfinityPaddingLeft: 10, gridfinityPaddingRight: 10, gridfinityPuzzle: true, gridfinityPuzzleSides: ["right" as const] };
+    const panel = mount(listed, (patch) => updates.push(patch));
+    expect(keepHint(panel)).toContain(puzzleHint);
+    flip(panel);
+    type(field(panel, sides[2]), "20");
+    expect(updates).toEqual([]);
+    // No sentence on a plate without the puzzle, on a whole plate with it (no sides listed), or with sides listed and the puzzle off.
+    for (const fields of [even, { ...even, gridfinityPuzzle: true }, { ...even, gridfinityPuzzle: true, gridfinityPuzzleSides: [] }, { ...listed, gridfinityPuzzle: false }]) {
+      act(() => root?.unmount());
+      expect(keepHint(mount(fields))).not.toContain("GridFlock");
     }
   });
 });

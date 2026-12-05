@@ -376,6 +376,7 @@ import {
   gridfinityOutlineLimit,
   gridfinityOutlineNeedsLargePlate,
   gridfinityOutlineRemovalPatch,
+  gridfinityPaddingKeepDrawerPatch,
   gridfinityPaddingPatch,
   gridfinityPaddingToSidePatch,
   GRIDFINITY_OVERHANG_KEYS,
@@ -1206,6 +1207,9 @@ type ShapePropertyView = {
   gridfinityClips?: (count: number) => void;
   /** Whether "Keep proportions" is on, for sizes the frame does not scale along by itself (a star's points, Discussion #2267). */
   keepProportions?: boolean;
+  /** Whether a baseplate's padding keeps the drawer's size, taking a side's change from the opposite side or giving it to it (Discussion #2242). */
+  gridfinityKeepDrawer?: boolean;
+  setGridfinityKeepDrawer?: (on: boolean) => void;
 };
 const NO_PROPERTY_VIEW: ShapePropertyView = { loftSection: 0, setLoftSection: () => undefined };
 
@@ -2622,14 +2626,19 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
         { wall: "left", label: "prop.gridfinityPaddingLeft" },
         { wall: "right", label: "prop.gridfinityPaddingRight" },
       ] as const;
+      const keepDrawer = view.gridfinityKeepDrawer === true;
       walls.forEach(({ wall, label }, k) => {
         const key = GRIDFINITY_PADDING_KEYS[wall];
         const update = (value: number) => {
-          const patch = gridfinityPaddingPatch({ ...shape, depth }, { [wall]: value });
-          onUpdate({ ...patch, size: resizedShapeSize(patch.width, patch.depth) });
+          const patch = keepDrawer ? gridfinityPaddingKeepDrawerPatch({ ...shape, depth }, wall, value) : gridfinityPaddingPatch({ ...shape, depth }, { [wall]: value });
+          if (patch) onUpdate({ ...patch, size: resizedShapeSize(patch.width, patch.depth) });
         };
         properties.push({ id: key, label: t(label), value: plan.padding[wall], min: 0, max: MAX_GRIDFINITY_PADDING, step: 0.1, hint: k === 0 ? t("gridfinity.paddingHint") : undefined, onChange: update });
       });
+      if (view.setGridfinityKeepDrawer) {
+        const listed = shape.gridfinityPuzzle === true && Boolean(shape.gridfinityPuzzleSides?.length);
+        properties.push({ type: "toggle", id: "gridfinityKeepDrawer", label: t("prop.gridfinityKeepDrawer"), value: keepDrawer, hint: [t("gridfinity.keepDrawerHint"), ...(listed ? [t("gridfinity.keepDrawerPuzzleHint")] : [])].join(" "), onChange: view.setGridfinityKeepDrawer });
+      }
       // Half cells (Discussion #2078): a row of 21 mm cells in each padding of 21 mm or more; the plate's box stays as it is.
       const on = shape.gridfinityHalfCells === true;
       const hint = on ? (plan.halfCells.length > 0 ? [t("gridfinity.halfCellsCount", { count: plan.halfCells.length }), t("gridfinity.halfCellsHint")] : [t("gridfinity.halfCellsNone")]) : [t("gridfinity.halfCellsHint")];
@@ -6042,6 +6051,8 @@ export function ShapeInspector({
   const [boltFilament, setBoltFilament] = useState(false);
   const [gridfinityStaggered, setGridfinityStaggered] = useState(false);
   const [gridfinityStrips, setGridfinityStrips] = useState(false);
+  // Keep the drawer size (Discussion #2242) is the panel's, as Staggered seams is, and not saved with the plate.
+  const [gridfinityKeepDrawer, setGridfinityKeepDrawer] = useState(false);
   const boltSplit = onBoltSplit && boltSplitFits(shape) ? { pinDiameter: boltPinDiameter(shape) } : null;
   const gridfinityFields = { ...shape, depth: shapeDepth(shape) };
   const splitPrinter = onGridfinitySplit ? printerPresetById(workspace.printer) : null;
@@ -6094,7 +6105,7 @@ export function ShapeInspector({
       reportHold.current?.(true);
     } else endVaseDraft(() => reportHold.current?.(false));
   }, [shape.id]);
-  const properties = withFitTestNotes(getShapeProperties(shownShape, onUpdate, workspace, { loftSection, setLoftSection, portPresetWithScrewHoles: onPortPresetWithScrewHoles, gridfinityClips: onGridfinityClips, keepProportions: proportionLock }), shape.kind, printerPlay);
+  const properties = withFitTestNotes(getShapeProperties(shownShape, onUpdate, workspace, { loftSection, setLoftSection, portPresetWithScrewHoles: onPortPresetWithScrewHoles, gridfinityClips: onGridfinityClips, keepProportions: proportionLock, gridfinityKeepDrawer, setGridfinityKeepDrawer }), shape.kind, printerPlay);
   const tiltedMeasures = orientedMeasures(shape).kind === "tilted";
   // A shape with settings of its own that got a fillet or chamfer shows only its measures now; the note names it
   // and says how its settings come back (#1689). A plain box had nothing more, so it gets no note.
