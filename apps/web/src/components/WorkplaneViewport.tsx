@@ -5107,7 +5107,13 @@ export function WorkplaneViewport({
       };
       // The selected bodies come first. Where the pointer finds nothing on them, the other bodies count too, so a
       // point over a body that is not selected lands on it, not on the plate under it (Discussion #2123).
-      const { centres, candidate: modelCandidate } = pickTapeSelectionFirst(selectedShapeIds, visibleShapeIds, pickOn);
+      // The marks the selection offered stay, with those of the other bodies.
+      const { centres, candidate: modelCandidate } = pickTapeSelectionFirst(selectedShapeIds, visibleShapeIds, pickOn, (onSelection, onOthers) => ({
+        ...onOthers,
+        centres: onSelection.centres?.offers.length && onOthers.centres
+          ? { ...onOthers.centres, offers: [...onSelection.centres.offers, ...onOthers.centres.offers] }
+          : onOthers.centres ?? onSelection.centres,
+      }));
       const offered = (candidate: TapeCandidate): TapeCandidate => (centres?.offers.length ? { ...candidate, centres: centres.offers } : candidate);
       if (modelCandidate) {
         if (!modelCandidate.edge) return offered(modelCandidate);

@@ -98,4 +98,28 @@ describe("the tape measure with a body selected (Discussion #2123)", () => {
     pickTapeSelectionFirst(ids, ids, pickOn);
     expect(calls).toEqual([ids, ids]);
   });
+
+  it("searches only the other bodies the second time, and keeps what the selection offered", () => {
+    const calls: string[][] = [];
+    const picked = pickTapeSelectionFirst(
+      [small.id],
+      ids,
+      (shapeIds) => {
+        calls.push(shapeIds);
+        return { candidate: shapeIds.includes(big.id) ? "on big" : null, offers: [shapeIds.join()] };
+      },
+      (onSelection, onOthers) => ({ ...onOthers, offers: [...onSelection.offers, ...onOthers.offers] }),
+    );
+    expect(calls).toEqual([[small.id], [big.id]]);
+    expect(picked).toEqual({ candidate: "on big", offers: [small.id, big.id] });
+  });
+
+  it("puts no point on an edge the section view has cut away", () => {
+    const state = scene([small.id]);
+    // Keep what lies below 20 mm: the small box's top edge at 25 mm is cut away.
+    (state as unknown as { sectionPlane: THREE.Plane }).sectionPlane = new THREE.Plane(new THREE.Vector3(0, -1, 0), 20);
+    const { x, y } = screenOf(state, new THREE.Vector3(26, 25, 0));
+    const point = pickModelTapeCandidate(state, [small.id], x, y);
+    expect(point === null || point.y <= 20.001).toBe(true);
+  });
 });

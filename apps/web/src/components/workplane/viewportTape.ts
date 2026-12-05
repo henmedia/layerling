@@ -468,6 +468,9 @@ export function pickModelTapeCandidate(
   const vertexCandidates: Array<{ distance: number; candidate: TapeCandidate }> = [];
   const edgeCandidates: Array<{ distance: number; perpendicular?: boolean; pointerDistance?: number; candidate: TapeCandidate; round?: ReturnType<typeof closedRoundEdge> }> = [];
   const projected = new THREE.Vector3();
+  // A corner or an edge the section view has cut away is not drawn, so no point goes there either: the pick goes on to
+  // what is seen, as for faces (Antigravity on Discussion #2123).
+  const notClipped = (point: THREE.Vector3) => !state.sectionPlane || state.sectionPlane.distanceToPoint(point) >= -0.001;
 
   targets.forEach((target) => {
     const shapeId = target.userData.shapeId as string;
@@ -506,7 +509,7 @@ export function pickModelTapeCandidate(
         endpointIndexes.forEach((index) => {
           const screen = screens[index];
           const distance = Math.hypot(pointerX - screen.x, pointerY - screen.y);
-          if (distance <= vertexReach) {
+          if (distance <= vertexReach && notClipped(worldPoints[index])) {
             vertexCandidates.push({
               distance,
               candidate: {
@@ -540,7 +543,7 @@ export function pickModelTapeCandidate(
               const sx = ((projected.x + 1) / 2) * rect.width;
               const sy = ((1 - projected.y) / 2) * rect.height;
               const screenDistance = Math.hypot(pointerX - sx, pointerY - sy);
-              if (screenDistance <= perpReach || shiftKey) {
+              if ((screenDistance <= perpReach || shiftKey) && notClipped(radial)) {
                 const attachment = tapeAttachmentFromWorld(state, shapeId, radial, "edge");
                 if (attachment && (!bestPerp || screenDistance < bestPerp.screenDistance)) {
                   bestPerp = {
@@ -561,7 +564,7 @@ export function pickModelTapeCandidate(
             const sx = ((projected.x + 1) / 2) * rect.width;
             const sy = ((1 - projected.y) / 2) * rect.height;
             const screenDistance = Math.hypot(pointerX - sx, pointerY - sy);
-            if (screenDistance <= perpReach || shiftKey) {
+            if ((screenDistance <= perpReach || shiftKey) && notClipped(foot.point)) {
               const normalizedA = normalizedPoints[index];
               const normalizedB = normalizedPoints[index + 1];
               const normalized: [number, number, number] = [
@@ -614,8 +617,8 @@ export function pickModelTapeCandidate(
           const dy = bScreen.y - aScreen.y;
           const amount = dx * dx + dy * dy > 0.001 ? clamp(((pointerX - aScreen.x) * dx + (pointerY - aScreen.y) * dy) / (dx * dx + dy * dy), 0, 1) : 0;
           const distance = Math.hypot(pointerX - (aScreen.x + dx * amount), pointerY - (aScreen.y + dy * amount));
-          if (distance <= edgeReach) {
-            const world = worldPoints[index].clone().lerp(worldPoints[index + 1], amount);
+          const world = worldPoints[index].clone().lerp(worldPoints[index + 1], amount);
+          if (distance <= edgeReach && notClipped(world)) {
             const normalizedA = normalizedPoints[index];
             const normalizedB = normalizedPoints[index + 1];
             edgeCandidates.push({
@@ -704,11 +707,20 @@ export function pickModelTapeCandidate(
  * a body that is not selected lands on that body and not on the plate under it (Discussion #2123). With nothing
  * selected, or everything, it picks once on all of them.
  */
-export function pickTapeSelectionFirst<T extends { candidate: unknown }>(selectedIds: string[], visibleIds: string[], pickOn: (shapeIds: string[]) => T): T {
+export function pickTapeSelectionFirst<T extends { candidate: unknown }>(
+  selectedIds: string[],
+  visibleIds: string[],
+  pickOn: (shapeIds: string[]) => T,
+  /** Joins what the selection offered (its centre marks) to the pick on the other bodies. */
+  merge: (onSelection: T, onOthers: T) => T = (_onSelection, onOthers) => onOthers,
+): T {
   if (selectedIds.length === 0) return pickOn(visibleIds);
   const onSelection = pickOn(selectedIds);
-  if (onSelection.candidate || visibleIds.every((id) => selectedIds.includes(id))) return onSelection;
-  return pickOn(visibleIds);
+  if (onSelection.candidate) return onSelection;
+  // The selected bodies have been searched already: only the others are, not every body twice.
+  const selected = new Set(selectedIds);
+  const otherIds = visibleIds.filter((id) => !selected.has(id));
+  return otherIds.length > 0 ? merge(onSelection, pickOn(otherIds)) : onSelection;
 }
 
 export function distanceToScreenSegment(x: number, y: number, ax: number, ay: number, bx: number, by: number) {
