@@ -66,5 +66,22 @@
     "guide": {
       "chapter": "shapes"
     }
+  },
+  {
+    "topic": {
+      "de": "Bedienung",
+      "en": "Controls"
+    },
+    "title": {
+      "de": "Teilen: der Pfeil der Ebene ist gut zu sehen",
+      "en": "Split: the plane's arrow is easy to see"
+    },
+    "body": {
+      "de": "Der Pfeil, an dem du die Teilungsebene ziehst, war auf Rot und Grau kaum zu erkennen. Jetzt ist er größer, orange und hat einen hellen Rand, wie die Dreh-Pfeile, und er lässt sich leichter anfassen.",
+      "en": "The arrow you drag the split plane by was hard to make out on red and grey. It is now larger, orange and has a light edge, like the rotate arrows, and it is easier to grab."
+    },
+    "guide": {
+      "section": "splitting"
+    }
   }
 ]
