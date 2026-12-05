@@ -75,6 +75,16 @@ describe("the note 'This design is not saved'", () => {
     expect(view.textContent).toContain("Keep this design with Export");
   });
 
+  it("does not fold itself when the first reason comes back after another one opened it", () => {
+    const view = render(tooLarge);
+    click(byTestId("unsaved-design-fold"));
+    render(broken);
+    expect(view.querySelector(".unsaved-design-banner.folded")).toBeNull();
+    render(tooLarge);
+    expect(view.querySelector(".unsaved-design-banner.folded")).toBeNull();
+    expect(view.textContent).toContain("This design is too big to save.");
+  });
+
   it("still deletes the history after the question", () => {
     const onDeleteHistory = vi.fn();
     render(tooLarge, onDeleteHistory);

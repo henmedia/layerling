@@ -18650,12 +18650,14 @@ html[data-theme="dark"] .export-holes-only-warning svg {
 .unsaved-design-banner {
   position: fixed;
   bottom: 140px;
-  left: 50%;
+  /* Centred without a transform, which a moved panel's position cannot count from: the note is as wide as its text up
+     to 640 px, and a fixed width keeps it from being squeezed at the window's edge when it is moved there. */
+  left: max(16px, calc(50% - 320px));
   z-index: 42;
   display: flex;
   flex-direction: column;
   gap: 2px;
-  max-width: min(640px, calc(100vw - 32px));
+  width: min(640px, calc(100vw - 32px));
   padding: 10px 16px;
   color: #fff;
   font-size: 13px;
@@ -18663,7 +18665,6 @@ html[data-theme="dark"] .export-holes-only-warning svg {
   background: #c82031;
   border-radius: 10px;
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
-  transform: translateX(-50%);
 }
 
 .unsaved-design-banner strong {
@@ -18712,15 +18713,15 @@ html[data-theme="dark"] .export-holes-only-warning svg {
   outline-offset: 2px;
 }
 
-/* Folded: only the title and the button, in the lower left corner, off the middle of the work area. Moved by hand, it
+/* Folded: only the title and the button, in the lower left corner above the footer, off the middle of the work area and clear of the camera and favourites bars. Moved by hand, it
    stays where it was put (the floating style gives left and top). */
 .unsaved-design-banner.folded:not(.floating) {
-  bottom: 140px;
+  bottom: 42px;
   left: 16px;
-  transform: none;
 }
 
 .unsaved-design-banner.folded {
+  width: max-content;
   padding: 4px 6px 4px 12px;
   border-radius: 999px;
 }
