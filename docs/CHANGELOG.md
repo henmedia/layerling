@@ -6,6 +6,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+- **Split: the plane's arrow is easy to see (Issue #2429, Jeff-Haas):** The arrow that drags the split plane was dark orange and hard to find on red, grey or white. It is now larger, bright orange with a light edge all round, like the rotate arrows, and turns yellow-orange when the pointer is on it; the grab area around it is larger too.
+
 - **Lock, shape lock and eye in the properties header are larger and show their state (Discussion #2413, PabloJonesUK):** The three buttons at the top right of the properties window are 28 px instead of 26 and their icons 20 px instead of 16. A locked shape, a shape with a locked form or a hidden one now shows its button filled in orange with a white icon, so the state is clear at a glance on a light colour scheme and a small screen too. The same goes for the several-shapes window.
 
 - **Patties: ready figures keep the bar you set between them (#2415, layerthis):** A hexagon, star, heart or any other ready figure was only fitted into a circle, so the bar held at its widest points and the gap along flat sides was much wider (a hexagon at the thinnest bar, 0.40 mm, left about 1.7 mm). Each figure in rows now grows until its closest point is exactly the bar from its neighbours, as the diamonds already did, also turned and with every second row mirrored or upside down. Rings are as before. The 0.40 mm minimum stays: it is one line of a 0.4 mm nozzle. Test: `pattiesMotifHexagonStar.test.ts`.
