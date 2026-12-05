@@ -39,6 +39,8 @@ function sameValue(a: unknown, b: unknown) {
 export function shapeDefaultsAsset(kind: WorkplaneShape["kind"]) {
   // A building part's size and settings belong to the part of the catalogue it is: there is nothing to keep for the kind.
   if (kind === "archPart") return null;
+  // A picture frame's box follows its settings, which its panel sets; there is no size of the kind to keep.
+  if (kind === "pictureFrame") return null;
   return toolbarShapeAssets.find((asset) => asset.kind === kind) ?? null;
 }
 

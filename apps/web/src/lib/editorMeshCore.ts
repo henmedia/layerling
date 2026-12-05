@@ -21,6 +21,7 @@ import { createCrescentGeometry } from "@/lib/crescentGeometry";
 import { createSectorGeometry } from "@/lib/sectorGeometry";
 import { createCoveGeometry } from "@/lib/coveGeometry";
 import { createArchPartGeometry } from "@/lib/archPartShape";
+import { createPictureFrameGeometry } from "@/lib/pictureFrameShape";
 import { createSlotGeometry } from "@/lib/slotGeometry";
 import { createDovetailGeometry } from "@/lib/dovetailGeometry";
 import { createSkadisGeometry } from "@/lib/skadisGeometry";
@@ -874,6 +875,9 @@ function geometryMeshForShape(shape: WorkplaneShape): MeshData | null {
     case "archPart":
       // As a body for the other tools: the pieces joined, without the open bits the kernel could not take.
       geometry = createArchPartGeometry(shape, false);
+      break;
+    case "pictureFrame":
+      geometry = createPictureFrameGeometry(shape);
       break;
     case "polygon":
       geometry = (shape.cornerFillet ?? 0) > 0

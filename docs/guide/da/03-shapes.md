@@ -30,7 +30,7 @@ Hvad biblioteket tilbyder:
 - **{{ui:library.section.systems}}:** Gridfinity-bakke og -grundplader med {{ui:shape.gridfinity}}, og {{ui:shape.sbcBoard}}, en enkortscomputer i fuld størrelse at bygge et kabinet omkring, og {{ui:shape.fan}}, radial- og aksialblæsere, hvis skruehuller og luftåbninger kan nå gennem en væg.
 - **{{ui:library.section.wallSystem}}:** {{ui:shape.skadis}}, {{ui:shape.skadisBin}}, {{ui:shape.skadisCup}} og {{ui:shape.skadisBoard}} til hulplader med slidser på 5 × 15 mm i et raster på 40 mm. Mere i [Gevind og mekanik](chapter:threads-and-mechanics).
 - **{{ui:library.section.lettering}}:** {{ui:shape.text}}, også langs en cirkelbue, {{ui:shape.nameTag}}, {{ui:shape.iconTag}} og {{ui:shape.qrCode}}. Mere i [Tekst](chapter:text).
-- **{{ui:library.section.decorative}}:** {{ui:shape.star}}, {{ui:shape.heart}}, {{ui:shape.crescent}}, {{ui:shape.knurl}} til greb og {{ui:shape.patties}}, en plade med mønster til skabeloner og stempler.
+- **{{ui:library.section.decorative}}:** {{ui:shape.star}}, {{ui:shape.heart}}, {{ui:shape.crescent}}, {{ui:shape.knurl}} til greb, {{ui:shape.patties}}, en plade med mønster til skabeloner og stempler, og {{ui:shape.pictureFrame}}.
 - **{{ui:library.section.helpers}}:** {{ui:shape.ruler}}, som kun er et måleværktøj og aldrig vises i en eksport.
 
 Du får en trekant på to måder: {{ui:shape.polygon}} med tre sider er en ligebenet trekant, Tinkercads "Roof", og {{ui:shape.wedge}} er en retvinklet trekant. Begge er ægte trekantede prismer. For et trekantet hul, kopier formen, gør kopien mindre, markér den som et hul og justér den med {{ui:editor.tool.centerOnWorkplane}} eller {{ui:editor.tool.align}}. Begge arbejder med formens begrænsningsboks, den mindste kasse der omslutter den, så en halveret firkant stadig tæller som en hel firkant. Kommandosøgningen ([[Ctrl]]+[[K]]) finder også begge former under "triangle" eller "roof". Kilens egenskaber viser også {{ui:prop.wedgeAngle}}, vinklen på dens skrå side i forhold til pladen. Skriv en vinkel, så ændres højden til at passe ved samme bredde; det er praktisk, når et arbejdsplan på en flade skal stå skråt.
@@ -320,6 +320,20 @@ Med {{ui:patties.group.figures}} gentages én figur: et hjerte, en dråbe, en m�
 {{ui:inspector.pattiesSvg}}, under indstillingerne, gemmer pladens kant og hver figur som en tegning i millimeter, til en laserskærer eller en skæreplotter.
 
 En mønsterplade er et mesh ligesom en importeret model: den kan grupperes, skæres og eksporteres som STL eller 3MF; en STEP-eksport springer den over.
+
+## En billedramme
+
+{{ui:shape.pictureFrame}} er en ramme til et foto eller et tryk, med en fals på bagsiden til glas, billede, passepartout og bagplade. Du finder den i biblioteket under {{ui:library.section.decorative}}. Den ligger på ryggen med forsiden opad, for sådan printes den uden støtter. Rammen bygges ud fra sine indstillinger hver gang, så alt kan ændres når som helst:
+
+- {{ui:pictureFrame.format}}: en almindelig størrelse som 13 × 18 cm eller A4, eller {{ui:pictureFrame.formatOwn}} med {{ui:pictureFrame.artWidth}} og {{ui:pictureFrame.artHeight}}. {{ui:pictureFrame.overlap}} er, hvor langt rammen når ind over billedets kant forfra.
+- {{ui:pictureFrame.glass}}, {{ui:pictureFrame.artThickness}} og {{ui:pictureFrame.backerThickness}} bestemmer, hvor dyb falsen er. Med {{ui:pictureFrame.mat}} ligger der et passepartout foran fotoet; {{ui:pictureFrame.matBorder}} er, hvor bredt det ses rundt om fotoet, og rammen vokser med lige så meget.
+- {{ui:pictureFrame.outline}}: {{ui:pictureFrame.outline.rect}}, {{ui:pictureFrame.outline.rounded}} (med {{ui:pictureFrame.cornerRadius}}), {{ui:pictureFrame.outline.arch}} eller {{ui:pictureFrame.outline.oval}}.
+- {{ui:pictureFrame.profile}}: {{ui:pictureFrame.profile.flat}}, {{ui:pictureFrame.profile.bevel}}, {{ui:pictureFrame.profile.rising}}, {{ui:pictureFrame.profile.cove}}, {{ui:pictureFrame.profile.bead}}, {{ui:pictureFrame.profile.ogee}}, {{ui:pictureFrame.profile.steps}}, {{ui:pictureFrame.profile.astragal}} eller {{ui:pictureFrame.profile.channel}}. {{ui:pictureFrame.profileWidth}} og {{ui:pictureFrame.profileHeight}} er listens mål, {{ui:pictureFrame.relief}} er, hvor dybt dens form går, og {{ui:pictureFrame.edgeBreak}} tager skarpheden af begge synlige kanter.
+- {{ui:pictureFrame.edge}}: {{ui:pictureFrame.edge.plain}}, {{ui:pictureFrame.edge.waves}}, {{ui:pictureFrame.edge.scallops}}, {{ui:pictureFrame.edge.pearls}} eller {{ui:pictureFrame.edge.zigzag}}, med {{ui:pictureFrame.edgeAmplitude}} og {{ui:pictureFrame.edgePitch}}. Mønstret fordeles, så det går jævnt op hele vejen rundt om rammen.
+
+Linjen under indstillingerne fortæller, hvor store glas, passepartout og bagplade højst må være, hvor meget af billedet der ses, og hvor dyb falsen er. Hvis falsen skal bruge mere plads, end listen har, bygges listen højere eller bredere, og det står også i linjen.
+
+En ramme, der er større end printpladen, kan indtil videre skæres med {{ui:editor.tool.split}}. En billedramme er et mesh ligesom en importeret model: den kan grupperes, skæres og eksporteres som STL eller 3MF; en STEP-eksport springer den over.
 
 ## Bygningsdele til modelhuse
 
