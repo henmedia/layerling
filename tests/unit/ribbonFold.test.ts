@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { beforeEach, describe, expect, it } from "vitest";
 import {
+  allRibbonGroupsFolded,
   forgetRibbonFoldCache,
   KEEP_OPEN_PRIORITY_OFFSET,
   normalizeRibbonFold,
@@ -10,6 +11,7 @@ import {
   ribbonFoldOf,
   ribbonGroupFolds,
   subscribeRibbonFold,
+  withAllRibbonGroupsFolded,
   withRibbonFold,
   writeRibbonFold,
 } from "@/lib/ribbonFold";
@@ -40,6 +42,16 @@ describe("how each group of the ribbon folds (Discussion #1551)", () => {
     const folds = withRibbonFold({}, "combine", "always");
     expect(ribbonFoldOf(folds, "combine")).toBe("always");
     expect(withRibbonFold(folds, "combine", "auto")).toEqual({});
+  });
+
+  it("folds every group at once and unfolds them again, leaving Shapes alone (Discussion #2459)", () => {
+    const groups = ["shapes", "combine", "history"];
+    expect(allRibbonGroupsFolded({}, groups)).toBe(false);
+    const folded = withAllRibbonGroupsFolded({ history: "keep" }, groups);
+    expect(folded).toEqual({ combine: "always", history: "always" });
+    expect(allRibbonGroupsFolded(folded, groups)).toBe(true);
+    expect(withAllRibbonGroupsFolded(folded, groups, false)).toEqual({});
+    expect(allRibbonGroupsFolded({}, ["shapes"])).toBe(false);
   });
 
   it("lets a group kept open fold after every other one", () => {

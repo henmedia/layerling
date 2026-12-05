@@ -310,7 +310,7 @@ import { createNoteId, normalizeNotes, NOTE_COUNT_LIMIT, NOTE_TEXT_LIMIT, refere
 import { findShapeInHistoryState } from "@/lib/historyRestore";
 import { noteAnchorFromWorld, notesAfterShapeChange, notesPinnedTo, notesPutBack } from "@/lib/noteAnchoring";
 import { noticeReportsLastChange, showsNotice } from "@/lib/noticeTiming";
-import { suppressHoverHints } from "@/lib/hoverHints";
+import { onTheWorkplane, suppressHoverHints } from "@/lib/hoverHints";
 import { referencePointsForBox, unionReferenceBoxes, type ReferencePointSpot, type ReferencePosition } from "@/lib/referencePoints";
 import { normalizePlacementWorkplane, placementPatchForNewShape, restingPatchWithOwnTurn, placementWorkplaneCoordinates, placementWorkplaneFingerprint, placementWorkplaneHeight, placementWorkplaneFromSurface, placementWorkplaneIsBase, placementWorkplanePlateShift, placementWorkplanePoint, horizontalPlacementWorkplane, translationToWorkplaneOfPoints, type PlacementPoint, REVOLVE_REFERENCE_WORKPLANE, revolveBodyStandsUpright, revolveReferenceWorkplaneFor, type PlacementWorkplane } from "@/lib/placementWorkplane";
 import { localizedError } from "@/lib/userErrors";
@@ -3530,7 +3530,11 @@ export function LayerlingEditor({
   });
   const [workspaceSettings, setWorkspaceSettings] = useState<WorkplaneWorkspaceSettings>(() => normalizeWorkspaceSettings(initialWorkspace));
   // Hover hints off (Discussion #2400): the browser's own title hints are taken away while the mouse is over them.
-  useEffect(() => (workspaceSettings.showHoverHints ? undefined : suppressHoverHints()), [workspaceSettings.showHoverHints]);
+  // Or only over the 3D view and the sketch, with the ribbon's hints kept (Discussion #2459).
+  useEffect(
+    () => (workspaceSettings.showHoverHints ? undefined : suppressHoverHints(document, workspaceSettings.hoverHintsOffOnWorkplaneOnly ? onTheWorkplane : undefined)),
+    [workspaceSettings.showHoverHints, workspaceSettings.hoverHintsOffOnWorkplaneOnly],
+  );
   const bedPrinter = printerPresetById(workspaceSettings.printer);
   const overhangs = useMemo(
     // Each body against the build plate it stands on (Discussion #456); with one plate, as before.
@@ -24635,7 +24639,7 @@ export function LayerlingEditor({
           onClose={closeShapeContextMenu}
         />
       ) : null}
-      <AppFooter variant="editor" showHoverHints={workspaceSettings.showHoverHints} version={LYL_CREATED_WITH_VERSION} onBugReport={() => void saveBugReport()} />
+      <AppFooter variant="editor" showHoverHints={workspaceSettings.showHoverHints || workspaceSettings.hoverHintsOffOnWorkplaneOnly} version={LYL_CREATED_WITH_VERSION} onBugReport={() => void saveBugReport()} />
       {historyViewState && toolbarMode === "geometry" ? (
         <HistoryViewOverlay
           index={historyViewState.index}

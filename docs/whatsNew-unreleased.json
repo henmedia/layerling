@@ -69,5 +69,22 @@
       "de": "Oben auf der Startseite, neben Farbschema und Sprache, öffnet „Einstellungen“ jetzt das Einstellungsfenster, ohne dass ein Entwurf offen sein muss. Was du dort änderst, gilt als Vorgabe für neue Entwürfe; die Sicherungen und die anderen Einstellungen des Browsers sind dieselben wie im Entwurf.\n\n„Vor dem Schließen des Tabs fragen“ gilt jetzt für den ganzen Browser statt für einen einzelnen Entwurf. Die Fußleiste ist kürzer und hat einen Link zu den Tastenkürzeln.",
       "en": "At the top of the start page, beside the theme and the language, Settings now opens the settings window without a design open. What you change there is your default for new designs; the backups and the other settings of the browser are the same as in a design.\n\nAsk before closing the tab now holds for the whole browser instead of one design. The footer is shorter and has a link to the keyboard shortcuts."
     }
+  },
+  {
+    "topic": {
+      "ar": "الشريط",
+      "de": "Menüband",
+      "en": "Ribbon"
+    },
+    "title": {
+      "ar": "طيّ الشريط كله بنقرة",
+      "de": "Das ganze Menüband auf einmal einklappen",
+      "en": "Fold the whole ribbon at once"
+    },
+    "body": {
+      "ar": "في الإعدادات تحت «الشريط» يطوي «طيّ الكل» كل مجموعة في زرها الواحد دفعة واحدة، فيبقى الشريط قصيرًا حتى في نافذة عريضة، وتُفتح كل مجموعة تحت الفأرة.\n\nوعند إيقاف «تلميحات المرور» يمكنك الآن إيقافها فوق مساحة العمل فقط: يحتفظ الشريط وشريط العرض والنوافذ بتلميحاتها.",
+      "de": "In den Einstellungen unter „Menüband“ klappt „Alle einklappen“ jede Gruppe auf einmal in ihren einen Knopf ein. So bleibt das Menüband auch im breiten Fenster kurz, und jede Gruppe öffnet sich unter der Maus.\n\nSind die „Hinweise beim Überfahren“ aus, lassen sie sich jetzt nur auf der Arbeitsfläche ausschalten: Menüband, Ansichtsleiste und Fenster behalten ihre Hinweise.",
+      "en": "In the settings under Ribbon, Fold all folds every group into its one button at once. The ribbon stays short even in a wide window, and each group opens under the mouse.\n\nWith Hover hints off, they can now be switched off only on the workplane: the ribbon, the view bar and the windows keep their hints."
+    }
   }
 ]

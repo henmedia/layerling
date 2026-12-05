@@ -8,7 +8,7 @@ import { ribbonGroupKey, ribbonLayout, setRibbonEntryShown, useRibbonHidden, wri
 import { isDefaultRibbonOrder, moveRibbonGroupPast, readRibbonOrder, type RibbonGroupName, useRibbonOrder, writeRibbonOrder } from "@/lib/ribbonOrder";
 import { moveRibbonTool, readRibbonToolOrder, useRibbonToolOrder, withRibbonToolOrder, writeRibbonToolOrder } from "@/lib/ribbonToolOrder";
 import { clearFavoriteTools, favoriteToolLabel, MAX_FAVORITES, moveFavoriteTool, setFavoriteTool, setFavoritesFloating, useFavoriteTools } from "@/lib/favoriteTools";
-import { readRibbonFold, ribbonFoldOf, ribbonGroupFolds, type RibbonFold, useRibbonFold, withRibbonFold, writeRibbonFold } from "@/lib/ribbonFold";
+import { allRibbonGroupsFolded, readRibbonFold, ribbonFoldOf, ribbonGroupFolds, type RibbonFold, useRibbonFold, withAllRibbonGroupsFolded, withRibbonFold, writeRibbonFold } from "@/lib/ribbonFold";
 
 /**
  * "Buttons in the ribbon" in the settings window (Discussion #1519, #1087, #1502): every group of the 3D ribbon folds open to
@@ -26,6 +26,8 @@ export function RibbonButtonsSetting() {
   const layout = ribbonLayout();
   // The ribbon is drawn only in a design; without one (the start page) the list of its buttons is not known.
   if (layout.length === 0) return <p className="workspace-backup-hint">{t("workspace.ribbonButtonsInDesign")}</p>;
+  const groupNames = layout.map((group) => group.group);
+  const allFolded = allRibbonGroupsFolded(folds, groupNames);
   return (
     <div className="ribbon-buttons-setting" data-help={t("workspace.ribbonButtons")}>
       <div className="workspace-toggle ribbon-buttons-head">
@@ -36,6 +38,15 @@ export function RibbonButtonsSetting() {
           <small>{t("workspace.ribbonButtonsHint")}</small>
         </span>
         <span className="ribbon-buttons-head-actions">
+          {/* Every group folded into its one button, which opens under the mouse, or all back as they were (Discussion #2459). */}
+          <button
+            type="button"
+            className="make-default-button"
+            title={t(allFolded ? "workspace.ribbonUnfoldAllHint" : "workspace.ribbonFoldAllHint")}
+            onClick={() => writeRibbonFold(withAllRibbonGroupsFolded(readRibbonFold(), groupNames, !allFolded))}
+          >
+            {t(allFolded ? "workspace.ribbonUnfoldAll" : "workspace.ribbonFoldAll")}
+          </button>
           <button type="button" className="make-default-button" disabled={hidden.size === 0} onClick={() => writeRibbonHidden([])}>
             {t("workspace.ribbonShowAll")}
           </button>

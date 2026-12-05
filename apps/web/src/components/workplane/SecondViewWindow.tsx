@@ -32,7 +32,7 @@ import { savedViewForKey } from "@/lib/designView";
 import { viewFaceForKey } from "@/lib/viewCubeDrag";
 import { ZOOM_STEP_IN, ZOOM_STEP_OUT } from "@/lib/workplaneSettings";
 import { timedCameraDamping } from "@/lib/cameraInertia";
-import { suppressHoverHints } from "@/lib/hoverHints";
+import { onTheWorkplane, suppressHoverHints } from "@/lib/hoverHints";
 
 /**
  * A second view of the design in a window of its own: the same scene, seen through a camera of
@@ -119,6 +119,8 @@ type SecondViewWindowProps = {
   popup: Window;
   /** Off takes the browser's hover hints away in this window as well (Discussion #2400). */
   showHoverHints?: boolean;
+  /** Hover hints off only over the view itself (Discussion #2459). */
+  hoverHintsOffOnWorkplaneOnly?: boolean;
   /** The 3D view whose scene the window draws. */
   threeRef: RefObject<ThreeState | null>;
   /** The design, whose four saved views (7, 8, 9, 0) this window shares with the 3D view. */
@@ -129,7 +131,7 @@ type SecondViewWindowProps = {
   onClosed: () => void;
 };
 
-export function SecondViewWindow({ popup, showHoverHints = true, threeRef, projectId, getSelectedIds, onClosed }: SecondViewWindowProps) {
+export function SecondViewWindow({ popup, showHoverHints = true, hoverHintsOffOnWorkplaneOnly = false, threeRef, projectId, getSelectedIds, onClosed }: SecondViewWindowProps) {
   const [container, setContainer] = useState<HTMLElement | null>(null);
   const hostRef = useRef<HTMLDivElement | null>(null);
   const cubeRef = useRef<HTMLDivElement | null>(null);
@@ -150,7 +152,10 @@ export function SecondViewWindow({ popup, showHoverHints = true, threeRef, proje
   }, []);
   useEffect(() => () => window.clearTimeout(noticeTimerRef.current), []);
   // The container's own document: the window's page is replaced when /view.html has loaded.
-  useEffect(() => (!container || showHoverHints ? undefined : suppressHoverHints(container.ownerDocument)), [container, showHoverHints]);
+  useEffect(
+    () => (!container || showHoverHints ? undefined : suppressHoverHints(container.ownerDocument, hoverHintsOffOnWorkplaneOnly ? onTheWorkplane : undefined)),
+    [container, showHoverHints, hoverHintsOffOnWorkplaneOnly],
+  );
   const getRig = useCallback(() => rigRef.current, []);
   const closeTimerRef = useRef(0);
   const [orthographic, setOrthographic] = useState(false);

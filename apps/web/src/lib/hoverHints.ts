@@ -55,8 +55,19 @@ function holdSvgTitles(element: Element) {
   return restores;
 }
 
-/** Returns the function that puts everything back and stops. */
-export function suppressHoverHints(root: Document = document): () => void {
+/**
+ * Whether `element` is on the workplane itself - the plate of the 3D view with its handles and sizes, the sketch's plate,
+ * the second view - and not on a bar, the view cube or a window floating there: those keep their hints when the hints are
+ * off only on the workplane (Discussion #2459).
+ */
+const WORKPLANE_AREAS = ".workplane-wrap, .sketch-plate-wrap, .second-view-stage";
+const KEPT_ON_THE_WORKPLANE = ".camera-controls, .view-cube, .grid-settings, .shape-inspector, .sketch-point-actions";
+export function onTheWorkplane(element: Element) {
+  return !!element.closest(WORKPLANE_AREAS) && !element.closest(KEPT_ON_THE_WORKPLANE);
+}
+
+/** Returns the function that puts everything back and stops. `only`, when given, limits it to the controls it accepts. */
+export function suppressHoverHints(root: Document = document, only?: (element: Element) => boolean): () => void {
   const held = new Map<Element, () => void>();
   const release = (element: Element) => {
     held.get(element)?.();
@@ -68,6 +79,8 @@ export function suppressHoverHints(root: Document = document): () => void {
     const target = event.target;
     if (!isElement(target)) return;
     const wanted = new Set<Element>();
+    // Outside the area it is limited to, every title is given back and none held.
+    if (only && !only(target)) return releaseAll();
     for (let element: Element | null = target; element; element = element.parentElement) {
       if (element.hasAttribute("title") || element.hasAttribute("data-hover-title") || hasSvgTitle(element)) wanted.add(element);
     }

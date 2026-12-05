@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from "vitest";
-import { suppressHoverHints } from "@/lib/hoverHints";
+import { onTheWorkplane, suppressHoverHints } from "@/lib/hoverHints";
 import { hoverTitleOf } from "@/lib/penHoverTip";
 
 function fire(target: Element, type: string, related: Element | null = null) {
@@ -86,6 +86,26 @@ describe("suppressHoverHints (Discussion #2400)", () => {
       stop();
       expect(title.textContent).toBe("Width 20 mm (locked)");
     });
+  });
+
+  it("off only on the workplane, holds the titles over the 3D view and keeps those of the ribbon and the view bar (Discussion #2459)", () => {
+    document.body.innerHTML = `<div class="toolbar"><button id="ribbon" title="Box">x</button></div>`
+      + `<main class="workplane-stage"><section class="workplane-wrap"><div id="handle" title="Height">h</div></section>`
+      + `<div class="camera-controls"><button id="home" title="Home">⌂</button></div></main>`;
+    const ribbon = document.getElementById("ribbon")!;
+    const handle = document.getElementById("handle")!;
+    const home = document.getElementById("home")!;
+    expect([ribbon, handle, home].map(onTheWorkplane)).toEqual([false, true, false]);
+    const stop = suppressHoverHints(document, onTheWorkplane);
+    fire(handle, "pointerover");
+    expect(handle.hasAttribute("title")).toBe(false);
+    fire(ribbon, "pointerover");
+    expect(ribbon.getAttribute("title")).toBe("Box");
+    // Leaving the workplane for the ribbon gives the handle's title back.
+    expect(handle.getAttribute("title")).toBe("Height");
+    fire(home, "pointerover");
+    expect(home.getAttribute("title")).toBe("Home");
+    stop();
   });
 
   it("does nothing once stopped", () => {

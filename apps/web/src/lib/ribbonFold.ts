@@ -49,6 +49,25 @@ export function withRibbonFold(folds: RibbonFoldMap, group: string, fold: Ribbon
 }
 
 /**
+ * Whether every one of `groups` that can fold is kept folded: then the button in the settings unfolds them all again
+ * (Discussion #2459).
+ */
+export function allRibbonGroupsFolded(folds: RibbonFoldMap, groups: readonly string[]) {
+  const foldable = groups.filter(ribbonGroupFolds);
+  return foldable.length > 0 && foldable.every((group) => folds[group] === "always");
+}
+
+/**
+ * The map with every one of `groups` folded into its one button, or, with `folded` false, back to folding when there is
+ * no room: one click for a short ribbon whose groups open under the mouse (Discussion #2459).
+ */
+export function withAllRibbonGroupsFolded(folds: RibbonFoldMap, groups: readonly string[], folded = true): RibbonFoldMap {
+  let next = folds;
+  for (const group of groups) if (ribbonGroupFolds(group)) next = withRibbonFold(next, group, folded ? "always" : "auto");
+  return next;
+}
+
+/**
  * The `data-collapse` a group carries in the ribbon: its usual place in the folding order (lower folds first), moved
  * behind every other group when it is to be kept open.
  */

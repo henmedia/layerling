@@ -189,7 +189,7 @@ X 버튼과 [[Esc]] 키는 도구 창을 닫습니다. 측정이 진행 중일 �
 
 목록에서 빼더라도 리본 화면에서만 안 보일 뿐, 명령 검색([[Ctrl]]+[[K]])으로 여전히 찾을 수 있고 단축키도 그대로 작동합니다. 그룹 옆의 화살표로 목록에서 순서를 위아래로 옮겨 리본 상의 배치 순서를 바꿀 수 있으며, {{ui:workspace.ribbonResetOrder}} 버튼으로 초기 순서로 되돌릴 수 있습니다. 버튼 옆의 화살표는 그룹 안에서 버튼 순서를 바꿉니다. 도움말 버튼은 항상 남습니다. 도형 그룹도 다른 그룹처럼 순서를 옮기거나 뺄 수 있으며, 빼더라도 명령 검색에서 패널을 열 수 있습니다. 이 설정은 이 브라우저에 저장되고 {{ui:workspace.exportSettings}} 파일에도 포함됩니다. 이 구성은 3D 편집기에 적용되며, 스케치에는 별도의 도구 막대가 있습니다. 스케치에서는 3D 리본에서 {{ui:editor.group.clipboard}} 및 {{ui:editor.group.history}} 그룹이 {{ui:editor.group.shapes}} 그룹 앞에 있는 한 맨 앞에 놓이며, {{ui:editor.group.shapes}} 뒤로 옮기면 {{ui:sketch.group.select}} 뒤쪽에 배치됩니다.
 
-그룹 목록에서 {{ui:workspace.ribbonFold}} 옵션 아래에 있는 설정은 창 공간이 부족할 때 해당 그룹이 어떻게 접힐지 정합니다. {{ui:workspace.ribbonFoldAuto}} 모드가 기본값으로, 덜 쓰는 그룹부터 먼저 접힙니다. {{ui:workspace.ribbonFoldAlways}} 모드는 넓은 창에서도 그룹을 버튼 하나로 접어 두어 자리를 적게 차지하면서도 필요할 때 바로 꺼내 쓸 수 있게 합니다. {{ui:workspace.ribbonFoldKeep}} 모드는 다른 모든 그룹이 접힌 뒤에야 마지막으로 접히게 합니다. {{ui:workspace.ribbonResetOrder}} 버튼은 이 접기 설정도 초기화합니다. {{ui:editor.section.mirrorPattern}}, {{ui:editor.section.splitShape}}, {{ui:editor.section.edgesWalls}}, {{ui:editor.section.surface}} 항목은 각각 독립된 네 개의 그룹으로, 개별적으로 순서를 옮기거나 접거나 숨길 수 있습니다.
+그룹 목록에서 {{ui:workspace.ribbonFold}} 옵션 아래에 있는 설정은 창 공간이 부족할 때 해당 그룹이 어떻게 접힐지 정합니다. {{ui:workspace.ribbonFoldAuto}} 모드가 기본값으로, 덜 쓰는 그룹부터 먼저 접힙니다. {{ui:workspace.ribbonFoldAlways}} 모드는 넓은 창에서도 그룹을 버튼 하나로 접어 두어 자리를 적게 차지하면서도 필요할 때 바로 꺼내 쓸 수 있게 합니다. {{ui:workspace.ribbonFoldKeep}} 모드는 다른 모든 그룹이 접힌 뒤에야 마지막으로 접히게 합니다. {{ui:workspace.ribbonResetOrder}} 버튼은 이 접기 설정도 초기화합니다. {{ui:editor.section.mirrorPattern}}, {{ui:editor.section.splitShape}}, {{ui:editor.section.edgesWalls}}, {{ui:editor.section.surface}} 항목은 각각 독립된 네 개의 그룹으로, 개별적으로 순서를 옮기거나 접거나 숨길 수 있습니다. 목록 위의 {{ui:workspace.ribbonFoldAll}}는 모든 그룹을 한 번에 접어 리본 메뉴를 짧게 유지하고, 각 그룹은 마우스를 올리면 열립니다. {{ui:workspace.ribbonUnfoldAll}}는 이를 되돌립니다.
 
 {{ui:favorites.title}} 기능은 어느 그룹에 있든 가장 자주 쓰는 도구들을 한곳에 모아 줍니다. 리본의 버튼이나 라이브러리의 도형을 오른쪽 클릭해 {{ui:favorites.add}} 항목을 선택하세요(태블릿에서는 길게 누르세요). 위 설정 목록에서 버튼 옆의 별표를 눌러도 됩니다. 즐겨찾기는 {{ui:editor.group.file}} 옆에 별도의 그룹으로 자리합니다. 그룹 이름을 작업 화면 쪽으로 드래그해 내리면 측정 막대처럼 화면 위에 떠 있는 도구 막대가 됩니다. 첫 번째 버튼은 막대를 접고, 그 버튼을 드래그해 막대를 옮길 수 있으며, 리본 위로 끌어다 놓으면 다시 리본에 붙습니다. 오른쪽 아래 모서리의 손잡이를 드래그하면 한 줄에서 한 열까지 가로로 놓일 버튼 수를 조절할 수 있습니다. 즐겨찾기 버튼을 다른 즐겨찾기 버튼 위로 드래그하거나(태블릿에서는 잠시 눌렀다가 이동) 오른쪽 클릭하여 순서를 바꿀 수 있습니다. 원래 그룹에서 버튼을 빼더라도 즐겨찾기에 추가한 버튼은 그대로 유지됩니다. 모든 설정은 이 브라우저에 저장되며 {{ui:workspace.exportSettings}} 파일에도 포함됩니다.
 
@@ -255,7 +255,7 @@ X 버튼과 [[Esc]] 키는 도구 창을 닫습니다. 측정이 진행 중일 �
 
 {{ui:workspace.showStepNotices}} 옵션이 켜져 있으면 합집합 같은 작업을 실행한 뒤 뷰 큐브 옆에 실행 내용을 알리는 짧은 메시지와 함께 {{ui:shortcuts.undo}} 버튼이 뜹니다. 끄면 이러한 알림이 뜨지 않지만, 사용자 입력이 필요하거나 오류를 알리는 메시지는 계속 표시되며, 리본의 {{ui:editor.tool.undo}} 버튼에 마우스를 올리면 여전히 직전 작업 이름을 확인할 수 있습니다.
 
-{{ui:workspace.showHoverHints}}: 마우스가 버튼, 핸들, 화살표 위에 머물 때 나타나는 작은 라벨입니다. 끄면 어디에서도 나타나지 않으며, 물음표와 명령 검색([[Ctrl]]+[[K]])은 계속 도구를 설명해 줍니다.
+{{ui:workspace.showHoverHints}}: 마우스가 버튼, 핸들, 화살표 위에 머물 때 나타나는 작은 라벨입니다. 끄면 어디에서도 나타나지 않으며, 물음표와 명령 검색([[Ctrl]]+[[K]])은 계속 도구를 설명해 줍니다. 끈 상태에서 아래의 {{ui:workspace.hoverHintsOffOnWorkplaneOnly}}을 켜면 리본 메뉴, 보기 막대, 창의 힌트는 남기고 3D 보기와 스케치 위에서만 없앱니다.
 
 {{ui:workspace.viewCubeKeepsTurn}} 옵션을 켜고 뷰 큐브의 위(Top)나 아래(Bottom)를 클릭하거나 숫자 키 5, 6을 누르면, 현재 돌려놓은 각도에서 가장 가까운 90° 단위로 방향을 유지한 채 위아래 정면으로 봅니다. 예를 들어 오른쪽에서 플레이트를 보고 있었다면 오른쪽 면이 아래쪽에 놓인 상태로 위를 봅니다. 기본값인 꺼진 상태에서는 항상 앞면이 아래쪽에 오도록 정렬됩니다.
 
