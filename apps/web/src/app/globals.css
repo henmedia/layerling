@@ -17388,7 +17388,7 @@ html[data-theme="dark"] .theme-dropdown-item {
   color: #c9b49e;
 }
 
-html[data-theme="dark"] .theme-dropdown-item:hover,
+html[data-theme="dark"] .theme-dropdown-item:not(:disabled):hover,
 html[data-theme="dark"] .theme-dropdown-item:focus-visible {
   color: #f5eee4;
   background: #38291a;

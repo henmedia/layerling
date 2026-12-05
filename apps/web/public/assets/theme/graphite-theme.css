@@ -8006,7 +8006,7 @@ html[data-theme="dark"]:where([data-palette="graphite"]) .theme-dropdown-item {
   color: #b3b3b3;
 }
 
-html[data-theme="dark"]:where([data-palette="graphite"]) .theme-dropdown-item:hover,
+html[data-theme="dark"]:where([data-palette="graphite"]) .theme-dropdown-item:not(:disabled):hover,
 html[data-theme="dark"]:where([data-palette="graphite"]) .theme-dropdown-item:focus-visible {
   color: #ededed;
   background: #2e2e2e;
