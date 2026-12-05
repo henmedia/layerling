@@ -2953,16 +2953,29 @@ export function WorkplaneViewport({
   });
 
   const selectedShape = useMemo(() => (selectedIds.length === 1 ? shapes.find((shape) => shape.id === selectedIds[0]) ?? null : null), [selectedIds, shapes]);
-  // While a body or a handle is dragged, the sleeve over a bent tube's segment is not drawn: it is placed where the
-  // tube is saved, so it stood at the old place until the drop while the tube moved on screen (#2434).
-  const [segmentPaused, setSegmentPaused] = useState(false);
-  useEffect(() => {
-    syncBentTubeSegment(threeRef.current, selectedShape, segmentPaused ? null : bentTubeSegment);
-  }, [bentTubeSegment, segmentPaused, selectedShape]);
   // Parts hanging on the pointer (C, or a custom shape from the library, #463) move on the screen only; their
   // measures and handles are worked out from where the parts stand in the design, so they would show at the old
   // place until the click sets the parts down. They stay out while the parts are carried.
   const carryActive = Boolean(carryIds?.length);
+  // While a body or a handle is dragged, or parts are carried, the sleeve over a bent tube's segment is not drawn: it
+  // is placed where the tube is saved, so it stood at the old place until the drop while the tube moved on screen
+  // (#2434).
+  const [segmentPaused, setSegmentPaused] = useState(false);
+  useEffect(() => {
+    syncBentTubeSegment(threeRef.current, selectedShape, segmentPaused || carryActive ? null : bentTubeSegment);
+  }, [bentTubeSegment, carryActive, segmentPaused, selectedShape]);
+  // Every drag ends with the pointer let go, wherever that is: a drag whose own end is never reached (the handles
+  // unmounted mid-drag, the capture lost and the button let go outside the viewport) would keep the sleeve off.
+  useEffect(() => {
+    if (!segmentPaused) return;
+    const resume = () => setSegmentPaused(false);
+    window.addEventListener("pointerup", resume);
+    window.addEventListener("pointercancel", resume);
+    return () => {
+      window.removeEventListener("pointerup", resume);
+      window.removeEventListener("pointercancel", resume);
+    };
+  }, [segmentPaused]);
   const outlineSelectionIds = useCallback(
     (ids = selectedIdsRef.current) => (
       workplaneModeRef.current || splitActiveRef.current || (modifierActiveRef.current && !modifierPreviewActiveRef.current) ? [] : ids
@@ -3549,7 +3562,8 @@ export function WorkplaneViewport({
       setRotationReadout(null);
       setActiveRotationWheel(false);
       setActiveTransformKind(null);
-      setSegmentPaused(false);
+      // Grabbing a body that was not selected selects it as its drag starts: the sleeve stays off until the drop.
+      if (!dragRef.current) setSegmentPaused(false);
     }
     selectedIdsRef.current = selectedIds;
     rebuildShapes(

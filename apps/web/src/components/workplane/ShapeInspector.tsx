@@ -10206,6 +10206,11 @@ function BentTubeSegmentsCard({
   const shapeId = shape.id;
   const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);
+  // Another tube picked while a field here is in use keeps the card: its focus belongs to the tube before.
+  useEffect(() => {
+    setHovered(false);
+    setFocused(false);
+  }, [shapeId]);
   const lit = open && (hovered || focused);
   useEffect(() => {
     onSegmentChange?.(shapeId, lit ? index : null);
