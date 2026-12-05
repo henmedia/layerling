@@ -2947,7 +2947,7 @@ const ROOF_LEVEL = 0.2;
  * slope's sine (the normal's share across z); along it, the distance level across the normal - or round the axis when
  * the pattern goes round a body standing upright (a tower's cone roof, a round hut), with a whole number of pieces round.
  */
-function roofAt(x: number, y: number, z: number, nx: number, ny: number, nz: number, s: SurfaceTextureSettings, layout: SurfaceTextureLayout) {
+function roofAt(x: number, y: number, z: number, nx: number, ny: number, _nz: number, s: SurfaceTextureSettings, layout: SurfaceTextureLayout) {
   const eave = layout.roofEave ?? { z: 0, y: 0 };
   const across = Math.hypot(nx, ny);
   const projection = s.projection === "auto" ? layout.projection : s.projection;

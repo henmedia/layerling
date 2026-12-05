@@ -4,7 +4,6 @@ import {
   buildScene,
   CATEGORIES,
   circleLoop,
-  computeBounds,
   MeshBuilder,
   MODELS,
   orientPartForPrintBed,

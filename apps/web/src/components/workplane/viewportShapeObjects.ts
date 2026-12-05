@@ -42,7 +42,7 @@ import { shapeDrillPointAngle, shapeDrillPointLength } from "@/lib/drillPoint";
 import { createPrismGeometry } from "@/lib/prismGeometry";
 import { createHoneycombGeometry } from "@/lib/honeycombGeometry";
 import { boxFrameNeedsMeshKernel, createBoxFrameWithEndsGeometry } from "@/lib/boxFrameEnds";
-import { createRoundedBoxGeometry } from "@/lib/roundedBoxGeometry";
+import { createRoundedBoxGeometry, DEFAULT_ROUNDED_BOX_QUALITY } from "@/lib/roundedBoxGeometry";
 import { createCornerReliefBoxGeometry, shapeCornerReliefDiameter } from "@/lib/cornerRelief";
 import { shapeBoxFrame } from "@/lib/boxFrame";
 import { shapeCylinderSlice } from "@/lib/cylinderAngle";
@@ -2884,7 +2884,7 @@ export function createShapeObject(
     case "roundedBox":
       // Made a frame: the frame's bars, its outer upright corners rounded.
       if (shapeBoxFrame(shape)) {
-        addMesh(group, sharedShapeGeometry(geometryCacheKey, () => createBoxFrameWithEndsGeometry(width, height, depth, shapeBoxFrame(shape)!, shape.roundedBoxQuality)), material, shape);
+        addMesh(group, sharedShapeGeometry(geometryCacheKey, () => createBoxFrameWithEndsGeometry(width, height, depth, shapeBoxFrame(shape)!, shape.roundedBoxQuality ?? DEFAULT_ROUNDED_BOX_QUALITY)), material, shape);
         break;
       }
       addMesh(group, sharedShapeGeometry(geometryCacheKey, () => createRoundedBoxGeometry({

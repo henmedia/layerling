@@ -2061,7 +2061,8 @@ export default function Home() {
           // The error itself, in the note, the console and the bug report, so a screenshot says why the browser refused (#1639).
           const detail = describeSaveError(error);
           console.error(`layerling: could not save the design: ${detail}`, error);
-          setUnsavedDesign({ projectId: snapshot.projectId, message, kind, detail });
+          // Kept while the browser's storage is probed again: dropping it flipped the note's reason and opened it folded away.
+          setUnsavedDesign((current) => ({ projectId: snapshot.projectId, message, kind, detail, broken: current?.projectId === snapshot.projectId ? current.broken : undefined }));
           void diagnoseSaveFailure(detail).then(({ text, broken }) => {
             setUnsavedDesign((current) => (current?.projectId === snapshot.projectId ? { ...current, detail: text, broken } : current));
           });

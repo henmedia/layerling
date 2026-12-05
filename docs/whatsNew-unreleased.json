@@ -1,67 +1,16 @@
 [
   {
     "topic": {
-      "de": "Formen",
-      "en": "Shapes"
-    },
-    "title": {
-      "de": "Riemenscheibe, Zahnrad und Hirth-Verzahnung passen auf Motorwellen",
-      "en": "Pulley, gear and Hirth joint fit motor shafts"
-    },
-    "body": {
-      "de": "Die Bohrung kann jetzt eine Abflachung haben wie die Welle eines Schrittmotors: D mit einer Fläche oder Doppel-D mit zwei. Unter „Motorwelle“ trägst du sie für einen NEMA 17, 14 oder 11, einen NEMA 23 oder einen 28BYJ-48 mit einem Klick ein, für jede andere Welle gibst du Durchmesser und Breite über der Fläche aus dem Datenblatt ein.\n\n„Spiel der Bohrung“ gibt auf jeder Seite Platz dazu, auch an den Flächen, damit sich das gedruckte Teil auf die Welle schieben lässt.",
-      "en": "The bore can now have a flat like a stepper motor's shaft: a D with one flat or a double D with two. Under \"Motor shaft\" you fill it in for a NEMA 17, 14 or 11, a NEMA 23 or a 28BYJ-48 with one click; for any other shaft you type the diameter and the width across the flat from its data sheet.\n\n\"Bore clearance\" adds room on every side, flats included, so the printed part slides onto the shaft."
-    },
-    "guide": {
-      "section": "gears"
-    }
-  },
-  {
-    "topic": {
-      "de": "Speichern",
-      "en": "Saving"
-    },
-    "title": {
-      "de": "Ein Entwurf ohne Inhalt geht nicht mehr leer auf",
-      "en": "A design without content no longer opens empty"
-    },
-    "body": {
-      "de": "Hat der Browser den Inhalt eines Entwurfs verloren, während die Karte auf der Startseite noch steht, ging der Entwurf leer auf, und das erste Speichern schrieb den leeren Stand für immer darüber.\n\nJetzt bleibt er auf der Startseite, und eine Meldung sagt, dass du ihn mit „Sicherung wiederherstellen“ oder „Frühere Fassungen“ zurückholen kannst. Außerdem bittet layerling Chrome und Edge bei jedem Besuch wieder darum, deine Entwürfe auch bei knappem Speicherplatz zu behalten.",
-      "en": "When the browser had lost the content of a design while its card on the start page was still there, the design opened empty, and the first save wrote the empty state over it for good.\n\nNow it stays on the start page, and a message tells you to bring it back with \"Restore backup\" or \"Earlier versions\". layerling also asks Chrome and Edge again on every visit to keep your designs even when the disk is getting full."
-    },
-    "guide": {
-      "section": "backingUp"
-    }
-  },
-  {
-    "topic": {
-      "de": "Speichern",
-      "en": "Saving"
-    },
-    "title": {
-      "de": "Die rote Meldung „nicht gespeichert“ lässt sich wegklappen und verschieben",
-      "en": "The red \"not saved\" note can be folded away and moved"
-    },
-    "body": {
-      "de": "Solange das Speichern nicht klappt, bleibt die rote Meldung stehen und lag mitten auf der Arbeitsfläche. Mit dem Pfeil oben rechts klappst du sie zu einem schmalen Streifen unten links zusammen, und an ihrer Titelleiste schiebst du sie dorthin, wo sie nicht stört. Der Streifen bleibt, bis das Speichern wieder klappt; eine andere Ursache klappt sie wieder auf.",
-      "en": "While saving does not work the red note stays, and it lay in the middle of the work area. The arrow at its top right folds it to a small strip in the lower left corner, and its title bar moves it where it is out of your way. The strip stays until saving works again; a different reason opens it again."
-    },
-    "guide": {
-      "section": "faqStorageBroken"
-    }
-  },
-  {
-    "topic": {
       "de": "Gridfinity",
       "en": "Gridfinity"
     },
     "title": {
-      "de": "Gridfinity: versetzte Fugen beim Teilen",
-      "en": "Gridfinity: staggered seams when splitting"
+      "de": "Gridfinity: Ausgleich verschieben, Schubladengröße beibehalten",
+      "en": "Gridfinity: move the padding, keep the drawer size"
     },
     "body": {
-      "de": "„Passend zum Drucker teilen“ hat den neuen Schalter „Versetzte Fugen“ für eine Teilung, bei der sich vier Platten in einem Punkt treffen würden. Dann wird jede zweite Spalte von Platten so geteilt, dass keine ihrer Fugen mit einer Fuge der Spalten daneben fluchtet, wie Ziegel im Mauerwerk, sodass sich nie vier Platten treffen und keine Fuge über die ganze Breite läuft.\n\nOft bleibt es bei gleich vielen Platten; die Zeile über der Schaltfläche zählt sie. Swallowtail-Verbinder, Clips und das GridFlock-Puzzle verbinden die Platten wie bisher.",
-      "en": "Split to fit the printer has a new switch, \"Staggered seams\", for a split in which four plates would meet at a point. Every other column of plates is then divided with none of its seams in line with those of the columns beside it, as bricks are laid, so no four plates meet and no seam runs the whole width of the plate.\n\nOften it takes no more plates than before; the line above the button counts them. Swallowtail keys, clips and the GridFlock puzzle join the plates as before."
+      "de": "Unter den Ausgleichszeilen einer Bodenplatte gibt es den Schalter „Schubladengröße beibehalten“. Ist er eingeschaltet, wird eine Änderung am Ausgleich einer Seite von der gegenüberliegenden Seite genommen oder ihr gegeben, sodass Schubladenbreite und Schubladentiefe bleiben, wie sie sind.\n\nBei 10 mm hinten und 30 mm vorne bleiben vorne 19 mm, wenn du hinten 21 mm eintippst, und mit „Halbe Zellen im Ausgleich (21 mm)“ wandert die Reihe halber Zellen nach hinten.",
+      "en": "Below a baseplate's padding rows there is a switch, \"Keep the drawer size\". With it on, a change of one side's padding is taken from or given to the opposite side, so Drawer width and Drawer depth stay as they are.\n\nWith 10 mm at the back and 30 mm at the front, 21 mm at the back leaves 19 mm at the front, and with \"Half cells in the padding (21 mm)\" the row of half cells moves to the back."
     },
     "guide": {
       "section": "gridfinity"
@@ -69,87 +18,16 @@
   },
   {
     "topic": {
-      "de": "Gridfinity",
-      "en": "Gridfinity"
+      "de": "Teilen",
+      "en": "Splitting"
     },
     "title": {
-      "de": "Gridfinity: Ausgleich als eigene Teile",
-      "en": "Gridfinity: padding as separate parts"
+      "de": "Strecken in die andere Richtung",
+      "en": "Stretch in the other direction"
     },
     "body": {
-      "de": "„Passend zum Drucker teilen“ hat den neuen Schalter „Ausgleich als eigene Teile“: Der Ausgleich wird als Streifen abgetrennt, die mit den Platten und untereinander durch dieselben Swallowtail-Verbinder oder Clips verbunden sind. Wird der ganze Ausgleich abgetrennt, bestehen die Platten nur aus ganzen Zellen, sodass gleich große Platten überall in der Schublade passen.\n\nJede Seite mit mindestens 14,2 mm Ausgleich wird zu Streifen; schmalerer Ausgleich bleibt an den Platten. Nicht mit dem GridFlock-Puzzle, mit halben Zellen im Ausgleich oder mit „Nur Ecktaschen“ zusammen mit Clip-Kerben.",
-      "en": "Split to fit the printer has a new switch, \"Padding as separate parts\": the padding comes off as strips that join the plates and each other with the same Swallowtail keys or clips. Where all of it comes off, the plates have only whole cells, so plates of the same size fit anywhere in the drawer.\n\nEvery side with at least 14.2 mm of padding becomes strips; narrower padding stays on the plates. Not with the GridFlock puzzle, half cells in the padding, or Corner pockets only together with clip notches."
-    },
-    "guide": {
-      "section": "gridfinity"
-    }
-  },
-  {
-    "topic": {
-      "de": "Bedienung",
-      "en": "Controls"
-    },
-    "title": {
-      "de": "Schloss und Auge: größer und gut zu erkennen",
-      "en": "Lock and eye: larger and easy to see"
-    },
-    "body": {
-      "de": "Die Knöpfe oben rechts im Eigenschaftenfenster (Schloss, Formschutz, Auge) sind größer. Ist eine Form gesperrt oder ausgeblendet, ist ihr Knopf orange gefüllt, auch bei hellem Farbschema und kleinem Bildschirm.",
-      "en": "The buttons at the top right of the properties window (padlock, shape lock, eye) are larger. When a shape is locked or hidden, its button is filled in orange, on a light colour scheme and a small screen too."
-    },
-    "guide": {
-      "chapter": "shapes"
-    }
-  },
-  {
-    "topic": {
-      "de": "Bedienung",
-      "en": "Controls"
-    },
-    "title": {
-      "de": "Teilen: der Pfeil der Ebene ist gut zu sehen",
-      "en": "Split: the plane's arrow is easy to see"
-    },
-    "body": {
-      "de": "Der Pfeil, an dem du die Teilungsebene ziehst, war auf Rot und Grau kaum zu erkennen. Jetzt ist er größer, orange und hat einen hellen Rand, wie die Dreh-Pfeile, und er lässt sich leichter anfassen.",
-      "en": "The arrow you drag the split plane by was hard to make out on red and grey. It is now larger, orange and has a light edge, like the rotate arrows, and it is easier to grab."
-    },
-    "guide": {
-      "section": "splitting"
-    }
-  },
-  {
-    "topic": {
-      "de": "Messen",
-      "en": "Measuring"
-    },
-    "title": {
-      "de": "Maßband: der zweite Punkt landet auf dem Körper, auf den du zeigst",
-      "en": "Tape measure: the second point lands on the body you point at"
-    },
-    "body": {
-      "de": "War ein Körper ausgewählt, maß das Maßband nur an ihm. Zeigtest du auf einen anderen Körper, fiel der Punkt auf die Druckplatte darunter, und die Zahl stimmte nicht. Jetzt rastet der Punkt zuerst an der Auswahl ein und sonst an jedem anderen sichtbaren Körper, auf Kanten und rechtwinklig gegenüber wie gewohnt.",
-      "en": "With a body selected, the tape measure only measured on that body. Pointing at another body dropped the point onto the build plate under it, and the number was wrong. Now the point snaps to the selection first and otherwise to any other visible body, onto edges and square across as usual."
-    },
-    "guide": {
-      "section": "tapeMeasure"
-    }
-  },
-  {
-    "topic": {
-      "de": "Sprache",
-      "en": "Language"
-    },
-    "title": {
-      "de": "Nur die Sprachen in der Liste, die du brauchst",
-      "en": "Only the languages you need in the language list"
-    },
-    "body": {
-      "de": "Die Sprachliste oben rechts ist mit jeder neuen Sprache länger geworden. Am Ende der Liste wählst du jetzt mit „Sprachen auswählen …“ die Sprachen aus, die du brauchst; die Liste zeigt dann nur diese und die gerade benutzte.\n\n„Alle anzeigen“ holt die ganze Liste zurück. Deine Auswahl bleibt in diesem Browser gespeichert.",
-      "en": "The language list at the top right has grown with every new language. At the end of the list, \"Choose languages…\" now lets you pick the languages you need; the list then shows only those and the one in use.\n\n\"Show all\" brings the whole list back. Your choice is kept in this browser."
-    },
-    "guide": {
-      "chapter": "offline"
+      "de": "Beim Strecken rückte bisher immer der Teil auf der Pfeilseite, und der Pfeil zeigte immer in Achsrichtung. Ein Würfel ließ sich so nur nach rechts verlängern. Jetzt gibt es unter „Strecken“ den Knopf „Richtung umkehren“: Der Pfeil dreht sich um, und der Teil auf der anderen Seite der Ebene rückt in die andere Richtung.\n\nDie Reihe „An Arbeitsebene ausrichten“ erscheint nur noch, wenn die Arbeitsebene verschoben oder gedreht ist. Auf der Grundplatte tat sie dasselbe wie X, Y und Z.",
+      "en": "Stretch always moved the part on the arrow's side, and the arrow always pointed along the axis, so a cube could only be made longer to the right. Under Stretch there is now Flip direction: the arrow turns round and the part on the other side of the plane moves the other way.\n\nThe row Align to workplane now only shows when the workplane is moved or turned. On the base plate it did the same as X, Y and Z."
     }
   }
 ]

@@ -1218,7 +1218,7 @@ export type CadPrimitiveFrame = {
   minorRadius?: number;
   sectionAngle?: number;
   ringAngle?: number;
-  boxFrame?: { x: number; y: number; z: number; radii?: [number, number, number, number]; innerRadii?: [number, number, number, number]; ends?: [number, number] };
+  boxFrame?: { x: number; y: number; z: number; radii?: [number, number, number, number]; innerRadii?: [number, number, number, number]; sideRadii?: [number, number]; ends?: [number, number] };
   cavityRadius?: number;
   frame: CadBrepFrame;
 };

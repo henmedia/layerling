@@ -4415,6 +4415,11 @@ html[data-theme="dark"] .cable-channel-status.warning {
   opacity: 0.5;
 }
 
+/* Stretch's Flip direction (Discussion #2428) stands in the panel itself, not in the position's grid: it keeps the panel's gap. */
+.split-stretch-flip {
+  margin-top: 12px;
+}
+
 .split-position-control > input[type="range"] {
   width: 100%;
   accent-color: #d07313;
@@ -18650,12 +18655,14 @@ html[data-theme="dark"] .export-holes-only-warning svg {
 .unsaved-design-banner {
   position: fixed;
   bottom: 140px;
-  left: 50%;
+  /* Centred without a transform, which a moved panel's position cannot count from: the note is as wide as its text up
+     to 640 px, and a fixed width keeps it from being squeezed at the window's edge when it is moved there. */
+  left: max(16px, calc(50% - 320px));
   z-index: 42;
   display: flex;
   flex-direction: column;
   gap: 2px;
-  max-width: min(640px, calc(100vw - 32px));
+  width: min(640px, calc(100vw - 32px));
   padding: 10px 16px;
   color: #fff;
   font-size: 13px;
@@ -18663,7 +18670,6 @@ html[data-theme="dark"] .export-holes-only-warning svg {
   background: #c82031;
   border-radius: 10px;
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
-  transform: translateX(-50%);
 }
 
 .unsaved-design-banner strong {
@@ -18690,6 +18696,7 @@ html[data-theme="dark"] .export-holes-only-warning svg {
 }
 
 .unsaved-design-banner .unsaved-design-fold {
+  flex-shrink: 0;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -18712,15 +18719,30 @@ html[data-theme="dark"] .export-holes-only-warning svg {
   outline-offset: 2px;
 }
 
-/* Folded: only the title and the button, in the lower left corner, off the middle of the work area. Moved by hand, it
+/* Folded: only the title and the button, in the lower left corner above the footer, off the middle of the work area and clear of the camera and favourites bars. Moved by hand, it
    stays where it was put (the floating style gives left and top). */
 .unsaved-design-banner.folded:not(.floating) {
-  bottom: 140px;
+  bottom: 42px;
   left: 16px;
-  transform: none;
+}
+
+/* Steps right of the touch button for several parts and of the view cube when that stands in the lower left (Antigravity). */
+.layerling-editor:has(.touch-multi-select) .unsaved-design-banner.folded:not(.floating) {
+  left: 84px;
+  max-width: calc(100vw - 100px);
+}
+
+/* The view cube's gap goes before the touch button's: it is the wider one, and both clear the button. */
+@media (min-width: 641px) {
+  html[data-view-cube-position="bottom-left"] .layerling-editor .unsaved-design-banner.folded:not(.floating) {
+    left: 100px;
+    max-width: calc(100vw - 116px);
+  }
 }
 
 .unsaved-design-banner.folded {
+  width: max-content;
+  max-width: calc(100vw - 32px);
   padding: 4px 6px 4px 12px;
   border-radius: 999px;
 }

@@ -216,6 +216,20 @@ function splitFrame(points: readonly Point3[], axis: AlignAxis, rotation: SplitR
   return frame;
 }
 
+/**
+ * The same plane seen from its other side (Discussion #2428): the normal turned round and the position with it, so the
+ * plane stays where it is and only its plus side changes. Stretch moves the part on the plus side, so this is how it is
+ * made to grow the other way. Only the normal and the position change, so min, max and the preview of a full plane no
+ * longer fit it: hand it only to what reads the normal and the position.
+ */
+export function flipSplitPlaneSide<T extends { normal: [number, number, number]; position: number }>(plane: T): T {
+  return {
+    ...plane,
+    normal: [-plane.normal[0] || 0, -plane.normal[1] || 0, -plane.normal[2] || 0],
+    position: -plane.position || 0,
+  };
+}
+
 export function modelSplitPlane(points: readonly Point3[], axis: AlignAxis, requestedPosition?: number, rotation: SplitRotation = NO_SPLIT_ROTATION): ModelSplitPlane | null {
   if (points.length === 0) return null;
   const frame = splitFrame(points, axis, rotation);

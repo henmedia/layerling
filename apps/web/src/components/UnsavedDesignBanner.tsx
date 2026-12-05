@@ -1,12 +1,19 @@
 "use client";
 
 import { ChevronDown, ChevronUp } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { NoticeHelpLink } from "@/components/NoticeHelpLink";
 import { t } from "@/lib/i18n";
 import type { SaveFailureKind } from "@/lib/saveFailureDiagnosis";
 import { useLanguage } from "@/lib/useLanguage";
 import { useMovablePanel } from "@/lib/useMovablePanel";
+
+/** Where the stylesheet docks the folded strip: right of the touch button and of a view cube in the lower left. */
+function foldedLeft(areaWidth: number) {
+  if (areaWidth >= 641 && document.documentElement.dataset.viewCubePosition === "bottom-left") return 100;
+  if (document.querySelector(".layerling-editor .touch-multi-select")) return 84;
+  return 16;
+}
 
 export type UnsavedDesign = { message: string; kind: SaveFailureKind; detail: string; broken?: boolean };
 
@@ -18,20 +25,34 @@ export type UnsavedDesign = { message: string; kind: SaveFailureKind; detail: st
  */
 export function UnsavedDesignBanner({ unsaved, historyLength, onDeleteHistory }: { unsaved: UnsavedDesign; historyLength: number; onDeleteHistory: () => void }) {
   useLanguage();
+  // Folded or not changes where the stylesheet docks the note; dropping it near that spot docks it again.
+  const foldedRef = useRef(false);
+  const heightRef = useRef<() => number>(() => 0);
   const movable = useMovablePanel<HTMLDivElement>("layerling.unsavedDesignBannerPosition", {
-    // Moved, the panel is placed by its own left and top: the stylesheet's centring and bottom edge give way.
-    floatingStyle: { right: "auto", bottom: "auto", transform: "none" },
+    // Moved, the panel is placed by its own left and top: the bottom edge gives way.
+    floatingStyle: { right: "auto", bottom: "auto" },
     // Fixed to the window, the panel has no offset parent: the window is its area.
     area: () => document.documentElement,
+    dockedAt: (area, panel) => {
+      const top = area.height - (foldedRef.current ? 42 : 140) - heightRef.current();
+      // The folded strip's dock stays within what the window lets the panel reach, as the docked strip is wider once it floats.
+      return { left: foldedRef.current ? Math.min(foldedLeft(area.width), Math.max(0, area.width - panel.width)) : Math.max(16, (area.width - panel.width) / 2), top };
+    },
     keepInside: true,
     watchSize: true,
   });
+  heightRef.current = () => movable.panelRef.current?.offsetHeight ?? 0;
   // Asked before the history goes, as the History view asks.
   const [deleteAsked, setDeleteAsked] = useState(false);
   // What was folded away: the reason, not the wording alone, since the browser's own words fill in a moment later.
   const reason = unsaved.broken ? "broken" : unsaved.kind;
   const [foldedFor, setFoldedFor] = useState<string | null>(null);
   const folded = foldedFor === reason;
+  foldedRef.current = folded;
+  // Folded for one reason, opened by another: it does not fold itself when the first one comes back.
+  useEffect(() => {
+    if (foldedFor !== null && foldedFor !== reason) setFoldedFor(null);
+  }, [foldedFor, reason]);
 
   const shown = unsaved.broken ? t("notice.storageBroken", { backupAll: t("dashboard.backupAll") }) : unsaved.message;
   const lighter = unsaved.kind === "outOfMemory" || unsaved.kind === "tooLarge" || unsaved.kind === "partTooLarge";
@@ -74,7 +95,7 @@ export function UnsavedDesignBanner({ unsaved, historyLength, onDeleteHistory }:
         </button>
       </header>
       {/* Refused with most of the room free, the browser's storage for the site is broken: "no room left" would send people deleting designs, which does not help (#1639, Facebook). */}
-      {/* Both lead to their own answer in the FAQ (Facebook, 29.11.2026). */}
+      {/* Both lead to their own answer in the FAQ (Facebook, 29.11.2026); NoticeHelpLink is this note's question mark, a GuideHelpLink to the FAQ. */}
       <span>{shown} <NoticeHelpLink message={shown} /></span>
       {/* Lighter meshes help only where size or memory was the reason; a design of a few plates is refused all the same (#1639). */}
       <span>{t(lighter ? "notice.designNotSavedHint" : "notice.designNotSavedHintCopy")}</span>

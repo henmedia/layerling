@@ -738,11 +738,23 @@ export function gridfinityPaddingPatch(shape: GridfinityShapeFields, next: Parti
  * side, or freeing one, would take its tabs away or bring them in.
  */
 export function gridfinityPaddingToSidePatch(shape: GridfinityShapeFields, wall: GridfinityWall) {
-  if (normalizeGridfinityOutline(shape.gridfinityOutline)) return null;
+  return gridfinityPaddingKeepDrawerPatch(shape, wall, MAX_GRIDFINITY_PADDING);
+}
+
+/**
+ * What a side's padding typed with Keep the drawer size writes (Discussion #2242): the opposite side gives or takes
+ * the difference, so the sum, the plate's size and its place in the drawer stay as they are. Each side keeps 0 to
+ * 41 mm, so a side goes only as far as the other can give or take. None when nothing would move, on a plate fitted
+ * into an outline, whose box is the outline's and not its padding's, or when the move would change the plate's size:
+ * GridFlock's puzzle is only on sides without padding, so padding a puzzle side, or freeing one, would take its tabs
+ * away or bring them in.
+ */
+export function gridfinityPaddingKeepDrawerPatch(shape: GridfinityShapeFields, wall: GridfinityWall, value: number) {
+  if (!Number.isFinite(value) || normalizeGridfinityOutline(shape.gridfinityOutline)) return null;
   const other = ({ back: "front", front: "back", left: "right", right: "left" } as const)[wall];
   const padding = gridfinityPadding(shape);
   const total = padding[wall] + padding[other];
-  const side = Math.min(total, MAX_GRIDFINITY_PADDING);
+  const side = normalizeGridfinityPadding(clamp(value, total - MAX_GRIDFINITY_PADDING, total));
   if (side === padding[wall]) return null;
   const now = gridfinityPaddingPatch(shape, {});
   const patch = gridfinityPaddingPatch(shape, { [wall]: side, [other]: total - side });

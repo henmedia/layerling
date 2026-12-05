@@ -196,8 +196,3 @@ export function shaftBoreCustomization(kind: string, fields: ShaftBoreFields): S
   const flat = form !== "round" && typeof fields.boreFlat === "number" && Number.isFinite(fields.boreFlat) && fields.boreFlat > 0 ? fields.boreFlat : undefined;
   return { boreForm: form === "round" ? undefined : form, boreFlat: flat, boreClearance: clearance > 0 ? clearance : undefined };
 }
-
-/** Whether two shapes' bores are drawn alike (for the caches and the "changed" checks). */
-export function sameShaftBoreFields(a: ShaftBoreFields, b: ShaftBoreFields): boolean {
-  return a.boreForm === b.boreForm && a.boreFlat === b.boreFlat && a.boreClearance === b.boreClearance;
-}
