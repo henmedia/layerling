@@ -16,6 +16,7 @@ import {
   PAPER_FORMAT_NAMES,
   PAPER_FORMATS,
   paperCornersUsable,
+  uprightPaperCorners,
   type PaperCorners,
   type PaperFormat,
   type PaperPoint,
@@ -229,7 +230,8 @@ export function ToolInsertPanel({ workspace, onClose, onCreate }: {
   };
   const dropCorner = () => {
     if (!dragged) return;
-    setCorners(dragged.corners);
+    // Handles moved past each other make the same sheet read the other way round: the sheet is the same, so it is kept.
+    setCorners(uprightPaperCorners(dragged.corners) ?? dragged.corners);
     setSheetFound(true);
     setDragged(null);
     setError("");
@@ -267,7 +269,7 @@ export function ToolInsertPanel({ workspace, onClose, onCreate }: {
     setGripDrag(null);
   };
 
-  const sheetNote = !shownCorners || !paperCornersUsable(shownCorners) ? t("toolInsert.sheetBad") : sheetFound ? t("toolInsert.sheetFound") : t("toolInsert.sheetMissing");
+  const sheetNote = !shownCorners || !uprightPaperCorners(shownCorners) ? t("toolInsert.sheetBad") : sheetFound ? t("toolInsert.sheetFound") : t("toolInsert.sheetMissing");
   const sizeNote = !outline?.box ? null : plan.cells
     ? t("toolInsert.sizeGridfinity", { x: plan.cells.x, z: plan.cells.z, y: plan.cells.y, width: formatMm(plan.width), depth: formatMm(plan.depth), height: formatMm(plan.height) })
     : t("toolInsert.sizeBox", { width: formatMm(plan.width), depth: formatMm(plan.depth), height: formatMm(plan.height) });

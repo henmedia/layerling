@@ -382,6 +382,16 @@ export function paperCornersUsable(corners: PaperCorners) {
   return true;
 }
 
+/**
+ * Corners dragged onto a sheet in the wrong turning order (all four in place, none crossed) put in the order the
+ * picture shows them; corners that already make a sheet stay as they are, and anything crossed or folded gives null.
+ */
+export function uprightPaperCorners(corners: PaperCorners): PaperCorners | null {
+  if (paperCornersUsable(corners)) return corners;
+  const reversed: PaperCorners = [corners[0], corners[3], corners[2], corners[1]];
+  return paperCornersUsable(reversed) ? orderedCorners(reversed) : null;
+}
+
 /** Whether the sheet lies crosswise in the picture: its top and bottom sides are the long ones. */
 export function paperLiesCrosswise(corners: PaperCorners) {
   return distance(corners[0], corners[1]) + distance(corners[3], corners[2]) > distance(corners[1], corners[2]) + distance(corners[0], corners[3]);

@@ -8,6 +8,7 @@ import {
   normalizePaperFormat,
   PAPER_FORMATS,
   paperCornersUsable,
+  uprightPaperCorners,
   paperLiesCrosswise,
   paperSides,
   paperSizeInPicture,
@@ -162,6 +163,16 @@ describe("paperCornersUsable", () => {
     // Flipped left to right, and counter-clockwise from the top left.
     expect(paperCornersUsable([sheet[1], sheet[0], sheet[3], sheet[2]])).toBe(false);
     expect(paperCornersUsable([sheet[0], sheet[3], sheet[2], sheet[1]])).toBe(false);
+    // Handles dragged past each other on a sheet that is all in place are put right; crossed ones are not.
+    const cw = [sheet[0], sheet[1], sheet[2], sheet[3]] as const;
+    expect(uprightPaperCorners([...cw] as never)).toEqual(cw);
+    for (const corners of [[sheet[3], sheet[2], sheet[1], sheet[0]], [sheet[1], sheet[0], sheet[3], sheet[2]], [sheet[0], sheet[3], sheet[2], sheet[1]]]) {
+      const put = uprightPaperCorners(corners as never);
+      expect(put).not.toBeNull();
+      expect(paperCornersUsable(put!)).toBe(true);
+      expect(put![0]).toEqual(sheet[0]);
+    }
+    expect(uprightPaperCorners([sheet[0], sheet[2], sheet[1], sheet[3]] as never)).toBeNull();
   });
 });
 
