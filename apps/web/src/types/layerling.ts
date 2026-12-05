@@ -511,11 +511,26 @@ export type ShapeCustomization = {
   skadisForkGap?: number;
   /**
    * Skådis: which part the shape is (skadisGeometry.ts): the hook plate ("hook", also when unset), a bin open at the top,
-   * a round cup, both with the hooks on their back, or the pegboard itself.
+   * a round cup, both with the hooks on their back, the pegboard itself, or a flat label for the bin's label holder.
    */
-  skadisPart?: "hook" | "bin" | "cup" | "board";
+  skadisPart?: "hook" | "bin" | "cup" | "board" | "label";
   /** Skådis bin and cup: the wall's thickness in mm. */
   skadisWall?: number;
+  /** Skådis bin: a pocket on the front for a slide-in label, open at the top; off unless true. */
+  skadisLabel?: boolean;
+  /** Skådis bin's label holder: the label's width in mm, as wide as the front takes when unset. */
+  skadisLabelWidth?: number;
+  /** Skådis bin's label holder: the label's height in mm (15 when unset). */
+  skadisLabelHeight?: number;
+  /** Skådis bin's label holder: the label's thickness in mm (1 when unset); the pocket adds its play. */
+  skadisLabelThickness?: number;
+  /** Skådis bin and cup: a grip notch from the rim in the middle of the left, front or right wall; off unless true. */
+  skadisNotchLeft?: boolean;
+  skadisNotchFront?: boolean;
+  skadisNotchRight?: boolean;
+  /** Skådis bin and cup: the grip notches' width and how deep they reach down from the rim, in mm (20 and 15). */
+  skadisNotchWidth?: number;
+  skadisNotchDepth?: number;
   /** Skådis bin and cup: the floor's thickness in mm; a cup without one (0) is a ring open at the bottom. */
   skadisFloor?: number;
   /** Skådis bin: the radius of its two front corners; Skådis board: of its four corners, in mm. */
@@ -1692,11 +1707,26 @@ export type WorkplaneShape = {
   skadisForkGap?: number;
   /**
    * Skådis: which part the shape is (skadisGeometry.ts): the hook plate ("hook", also when unset), a bin open at the top,
-   * a round cup, both with the hooks on their back, or the pegboard itself.
+   * a round cup, both with the hooks on their back, the pegboard itself, or a flat label for the bin's label holder.
    */
-  skadisPart?: "hook" | "bin" | "cup" | "board";
+  skadisPart?: "hook" | "bin" | "cup" | "board" | "label";
   /** Skådis bin and cup: the wall's thickness in mm. */
   skadisWall?: number;
+  /** Skådis bin: a pocket on the front for a slide-in label, open at the top; off unless true. */
+  skadisLabel?: boolean;
+  /** Skådis bin's label holder: the label's width in mm, as wide as the front takes when unset. */
+  skadisLabelWidth?: number;
+  /** Skådis bin's label holder: the label's height in mm (15 when unset). */
+  skadisLabelHeight?: number;
+  /** Skådis bin's label holder: the label's thickness in mm (1 when unset); the pocket adds its play. */
+  skadisLabelThickness?: number;
+  /** Skådis bin and cup: a grip notch from the rim in the middle of the left, front or right wall; off unless true. */
+  skadisNotchLeft?: boolean;
+  skadisNotchFront?: boolean;
+  skadisNotchRight?: boolean;
+  /** Skådis bin and cup: the grip notches' width and how deep they reach down from the rim, in mm (20 and 15). */
+  skadisNotchWidth?: number;
+  skadisNotchDepth?: number;
   /** Skådis bin and cup: the floor's thickness in mm; a cup without one (0) is a ring open at the bottom. */
   skadisFloor?: number;
   /** Skådis bin: the radius of its two front corners; Skådis board: of its four corners, in mm. */

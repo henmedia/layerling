@@ -526,7 +526,11 @@ export type SkadisGeometryOptions = Pick<
   WorkplaneShape,
   "width" | "height" | "depth" | "skadisClearance" | "skadisFillet" | "skadisRound" | "skadisPart" | "skadisWall" | "skadisFloor" | "skadisCornerRadius" | "skadisBoard" | "skadisScrewHoles"
 > &
-  Partial<Pick<WorkplaneShape, "skadisHookStyle" | "skadisArm" | "skadisArmThickness" | "skadisTip" | "skadisOpening" | "skadisForkGap">>;
+  Partial<Pick<WorkplaneShape, "skadisHookStyle" | "skadisArm" | "skadisArmThickness" | "skadisTip" | "skadisOpening" | "skadisForkGap">> &
+  Partial<Pick<WorkplaneShape, SkadisExtraKey>>;
+
+/** The bin's label holder and the bin's and cup's grip notches. */
+export type SkadisExtraKey = "skadisLabel" | "skadisLabelWidth" | "skadisLabelHeight" | "skadisLabelThickness" | "skadisNotchLeft" | "skadisNotchFront" | "skadisNotchRight" | "skadisNotchWidth" | "skadisNotchDepth";
 
 /*
  * The parts beside the hook: a bin, a round cup and the pegboard itself, as SKÅPA and Skrädda make
@@ -544,8 +548,8 @@ export type SkadisGeometryOptions = Pick<
  * board without slots), and the viewport draws them again once it is there (manifoldRevision in the cache key).
  */
 
-export type SkadisPart = "hook" | "bin" | "cup" | "board";
-export const SKADIS_PARTS: readonly SkadisPart[] = ["hook", "bin", "cup", "board"];
+export type SkadisPart = "hook" | "bin" | "cup" | "board" | "label";
+export const SKADIS_PARTS: readonly SkadisPart[] = ["hook", "bin", "cup", "board", "label"];
 
 export function normalizeSkadisPart(value?: string | null): SkadisPart {
   return SKADIS_PARTS.includes(value as SkadisPart) ? (value as SkadisPart) : "hook";
@@ -579,6 +583,9 @@ export const SKADIS_PART_START: Record<Exclude<SkadisPart, "hook">, { width: num
   bin: { width: 80, height: 50, holder: 50 },
   cup: { width: 60, height: 90, holder: 60 },
   board: { width: 200, height: 200, holder: DEFAULT_SKADIS_BOARD + DEFAULT_SKADIS_SPACER },
+  // The label for the label holder of a new bin: as wide and as high as its pocket takes (skadisLabelPlan), 1 mm thick,
+  // lying flat, its height the shape's depth and its thickness the shape's height.
+  label: { width: 64, height: 1, holder: 15 },
 };
 
 export function normalizeSkadisWall(value?: number) {
@@ -597,6 +604,21 @@ export function normalizeSkadisCornerRadius(value?: number) {
 
 export function normalizeSkadisBoard(value?: number) {
   return clamp(Number.isFinite(value) ? (value as number) : DEFAULT_SKADIS_BOARD, MIN_SKADIS_BOARD, MAX_SKADIS_BOARD);
+}
+
+/** How far the cup's back reaches beside the outermost hook and peg. */
+export const SKADIS_CUP_PLATE_MARGIN = 2.5;
+/** The least width of the cup's back, so that a cup with one column of hooks still sits on a sound joint. */
+export const MIN_SKADIS_CUP_PLATE = 16;
+
+/**
+ * The width of the cup's back: the hooks and pegs with 2.5 mm beside the outermost ones, at least 16 mm for a sound
+ * joint with the cup, and never wider than the cup. The bin's back is its back wall and stays as wide as the bin.
+ */
+export function skadisCupPlateWidth(width: number, clearance?: number) {
+  const layout = skadisLayout(width, MIN_SKADIS_HEIGHT, clearance);
+  const outer = Math.max(...layout.columns.map((x) => Math.abs(x))) + layout.tabWidth / 2;
+  return Math.min(Math.max(MIN_SKADIS_WIDTH, width), Math.max(2 * (outer + SKADIS_CUP_PLATE_MARGIN), MIN_SKADIS_CUP_PLATE));
 }
 
 /** The holder's depth, front to back, of a bin or cup: the shape's depth less the hooks behind it. */
@@ -619,6 +641,7 @@ export function skadisSpacer(shape: Pick<WorkplaneShape, "depth" | "skadisBoard"
 export function skadisMinimumSize(part: SkadisPart, wall?: number) {
   if (part === "hook") return { width: MIN_SKADIS_WIDTH, height: MIN_SKADIS_HEIGHT };
   if (part === "board") return { width: 30, height: 30 };
+  if (part === "label") return { width: MIN_SKADIS_LABEL, height: MIN_SKADIS_LABEL_THICKNESS };
   const across = 2 * normalizeSkadisWall(wall) + 1;
   return { width: Math.max(MIN_SKADIS_WIDTH, across), height: MIN_SKADIS_HEIGHT };
 }
@@ -660,6 +683,119 @@ export function skadisBoardLayout(width: number, height: number, clearance?: num
     }
   }
   return { slots, screws: [...found.values()] };
+}
+
+/*
+ * The bin's label holder: a pocket on its front, open at the top, for a label slid in from above. Two rails stand
+ * beside the label with a lip each that reaches over its edge, and a stop below carries it. The bin is printed standing
+ * as it hangs, so rails and lips grow straight up on the stop, and the stop's underside slopes at 45° to the front
+ * wall: no flat overhang anywhere. The pocket stands within the bin's depth; the bin's front wall moves back by as much.
+ * The label's top lies at the rim. A label part (skadisPart "label") of the same width and height fits it.
+ */
+export const DEFAULT_SKADIS_LABEL_HEIGHT = 15;
+export const MIN_SKADIS_LABEL = 5;
+export const DEFAULT_SKADIS_LABEL_THICKNESS = 1;
+export const MIN_SKADIS_LABEL_THICKNESS = 0.3;
+export const MAX_SKADIS_LABEL_THICKNESS = 3;
+export const MAX_SKADIS_LABEL = 400;
+/** The play round the label in its pocket: beside it, above it and in front of it. */
+export const SKADIS_LABEL_PLAY = 0.4;
+/** The rail beside the label, the lip over its edge and how thick the lip is; the stop below it. */
+export const SKADIS_LABEL_RAIL = 1.6;
+export const SKADIS_LABEL_LIP = 2;
+const LABEL_LIP_THICKNESS = 1.2;
+const LABEL_STOP = 2;
+/** The room between the rails and the bin's rounded front corners. */
+const LABEL_MARGIN = 1;
+
+type SkadisLabelOptions = Pick<WorkplaneShape, "width" | "height"> & Partial<Pick<WorkplaneShape, "skadisWall" | "skadisCornerRadius" | "skadisLabelWidth" | "skadisLabelHeight" | "skadisLabelThickness">>;
+
+/**
+ * The label and its pocket on a bin of this size: the label as wide as the flat front takes between the rounded
+ * corners unless set narrower, 15 mm high unless set, held to the bin's height; `possible` is false on a bin too small
+ * for any.
+ */
+export function skadisLabelPlan(options: SkadisLabelOptions) {
+  const wall = normalizeSkadisWall(options.skadisWall);
+  const corner = normalizeSkadisCornerRadius(options.skadisCornerRadius);
+  const thickness = clamp(Number.isFinite(options.skadisLabelThickness) ? (options.skadisLabelThickness as number) : DEFAULT_SKADIS_LABEL_THICKNESS, MIN_SKADIS_LABEL_THICKNESS, MAX_SKADIS_LABEL_THICKNESS);
+  const slot = thickness + SKADIS_LABEL_PLAY;
+  const reach = slot + LABEL_LIP_THICKNESS;
+  const maxWidth = Math.min(MAX_SKADIS_LABEL, options.width - 2 * Math.max(corner, wall) - 2 * LABEL_MARGIN - 2 * SKADIS_LABEL_PLAY - 2 * SKADIS_LABEL_RAIL);
+  const maxHeight = Math.min(MAX_SKADIS_LABEL, options.height - SKADIS_LABEL_PLAY - LABEL_STOP - reach);
+  const possible = maxWidth >= MIN_SKADIS_LABEL && maxHeight >= MIN_SKADIS_LABEL;
+  const width = clamp(Number.isFinite(options.skadisLabelWidth) ? (options.skadisLabelWidth as number) : maxWidth, MIN_SKADIS_LABEL, Math.max(MIN_SKADIS_LABEL, maxWidth));
+  const height = clamp(Number.isFinite(options.skadisLabelHeight) ? (options.skadisLabelHeight as number) : DEFAULT_SKADIS_LABEL_HEIGHT, MIN_SKADIS_LABEL, Math.max(MIN_SKADIS_LABEL, maxHeight));
+  return { possible, width, height, thickness, slot, reach, maxWidth: Math.max(MIN_SKADIS_LABEL, maxWidth), maxHeight: Math.max(MIN_SKADIS_LABEL, maxHeight) };
+}
+
+/** Whether the bin has a label holder: switched on and room for one. */
+export function skadisHasLabel(options: Pick<SkadisGeometryOptions, "skadisPart" | "skadisLabel" | "width" | "height" | "skadisWall" | "skadisCornerRadius" | "skadisLabelWidth" | "skadisLabelHeight" | "skadisLabelThickness">) {
+  return normalizeSkadisPart(options.skadisPart) === "bin" && options.skadisLabel === true && skadisLabelPlan(options).possible;
+}
+
+/*
+ * Grip notches: a U-shaped cut down from the rim with a round bottom, in the middle of the left, front or right wall
+ * of a bin or cup, to reach in for paper or small parts. A cut from the top, so it prints without support. The front
+ * of a bin with a label holder has none: the pocket is there.
+ */
+export const DEFAULT_SKADIS_NOTCH_WIDTH = 20;
+export const MIN_SKADIS_NOTCH_WIDTH = 6;
+export const MAX_SKADIS_NOTCH_WIDTH = 400;
+export const DEFAULT_SKADIS_NOTCH_DEPTH = 15;
+export const MIN_SKADIS_NOTCH_DEPTH = 3;
+export const MAX_SKADIS_NOTCH_DEPTH = 400;
+
+export function normalizeSkadisNotchWidth(value?: number) {
+  return clamp(Number.isFinite(value) ? (value as number) : DEFAULT_SKADIS_NOTCH_WIDTH, MIN_SKADIS_NOTCH_WIDTH, MAX_SKADIS_NOTCH_WIDTH);
+}
+
+export function normalizeSkadisNotchDepth(value?: number) {
+  return clamp(Number.isFinite(value) ? (value as number) : DEFAULT_SKADIS_NOTCH_DEPTH, MIN_SKADIS_NOTCH_DEPTH, MAX_SKADIS_NOTCH_DEPTH);
+}
+
+export type SkadisNotch = {
+  side: "left" | "front" | "right";
+  /** Its width and how deep it reaches down from the rim, held to the wall; the round bottom's radius. */
+  width: number;
+  depth: number;
+  radius: number;
+  /** Its middle along the wall: z for the left and right wall, x for the front. */
+  centre: number;
+};
+
+/** The notches a bin or cup of these settings gets, each held to its wall and to above the floor. */
+export function skadisNotches(options: SkadisGeometryOptions): SkadisNotch[] {
+  const plan = skadisPartPlan(options);
+  if (plan.part !== "bin" && plan.part !== "cup") return [];
+  const { width, height, wall, holder, plateBack, corner, floor } = plan;
+  const label = skadisHasLabel(options);
+  const reach = label ? skadisLabelPlan(options).reach : 0;
+  const deepest = Math.min(normalizeSkadisNotchDepth(options.skadisNotchDepth), height - Math.max(floor, 0) - 1);
+  if (deepest < MIN_SKADIS_NOTCH_DEPTH) return [];
+  const notches: SkadisNotch[] = [];
+  const add = (side: SkadisNotch["side"], room: number, centre: number) => {
+    if (room < MIN_SKADIS_NOTCH_WIDTH) return;
+    const notchWidth = Math.min(normalizeSkadisNotchWidth(options.skadisNotchWidth), room);
+    notches.push({ side, width: notchWidth, depth: deepest, radius: Math.min(notchWidth / 2, deepest), centre });
+  };
+  if (plan.part === "bin") {
+    const front = plan.front - reach;
+    if (width - 2 * wall < 0.5 || front - plateBack - 2 * wall < 0.5) return [];
+    // The sides between the back wall and the rounded front corner; the front between its two corners.
+    const sideFrom = plateBack + wall + 1;
+    const sideTo = front - Math.max(corner, wall) - 1;
+    for (const side of ["left", "right"] as const) if (options[side === "left" ? "skadisNotchLeft" : "skadisNotchRight"] === true) add(side, sideTo - sideFrom, (sideFrom + sideTo) / 2);
+    if (options.skadisNotchFront === true && !label) add("front", width - 2 * Math.max(corner, wall) - 2, 0);
+    return notches;
+  }
+  if (width / 2 - wall < 0.25 || holder / 2 - wall < 0.25) return [];
+  // The cup's sides in front of its back, its front less than two thirds of its width.
+  const middle = plateBack + holder / 2;
+  const back = Math.max(wall, 3);
+  for (const side of ["left", "right"] as const) if (options[side === "left" ? "skadisNotchLeft" : "skadisNotchRight"] === true) add(side, holder - 2 * back - 2, middle);
+  if (options.skadisNotchFront === true) add("front", Math.min(width - 2 * wall - 2, (width * 2) / 3), 0);
+  return notches;
 }
 
 type Ring = Array<[number, number]>;
@@ -708,10 +844,10 @@ function skadisPartPlan(options: SkadisGeometryOptions) {
   const floor = Math.min(normalizeSkadisFloor(options.skadisFloor, part), Math.max(0, height - 1));
   const corner = normalizeSkadisCornerRadius(options.skadisCornerRadius);
   const holder = skadisHolderDepth(options.depth ?? 0, gap);
-  const depth = part === "board" ? Math.max(normalizeSkadisBoard(options.skadisBoard), options.depth ?? 0) : holder + skadisHookDepth(gap);
+  const depth = part === "board" ? Math.max(normalizeSkadisBoard(options.skadisBoard), options.depth ?? 0) : part === "label" ? Math.max(MIN_SKADIS_LABEL, options.depth ?? 0) : holder + skadisHookDepth(gap);
   const front = depth / 2;
-  const fillet = part === "board" ? 0 : normalizeSkadisFillet(options.skadisFillet, gap);
-  const round = part === "board" ? 0 : normalizeSkadisRound(options.skadisRound, gap);
+  const fillet = part === "board" || part === "label" ? 0 : normalizeSkadisFillet(options.skadisFillet, gap);
+  const round = part === "board" || part === "label" ? 0 : normalizeSkadisRound(options.skadisRound, gap);
   return { part, wall, width, height, gap, floor, corner, holder, depth, front, plateBack: front - holder, fillet, round };
 }
 
@@ -723,6 +859,7 @@ function skadisPlainBoxes(options: SkadisGeometryOptions): SkadisBox[] {
     const board = normalizeSkadisBoard(options.skadisBoard);
     return [{ x0: -width / 2, x1: width / 2, y0: 0, y1: height, z0: front - board, z1: front }];
   }
+  if (plan.part === "label") return [{ x0: -width / 2, x1: width / 2, y0: 0, y1: height, z0: -front, z1: front }];
   const floor = Math.max(plan.floor, 0);
   const boxes: SkadisBox[] = [
     { x0: -width / 2, x1: width / 2, y0: 0, y1: height, z0: plateBack, z1: plateBack + wall },
@@ -903,6 +1040,16 @@ function skadisPartSolid(runtime: ManifoldToplevel, options: SkadisGeometryOptio
     return keep(keep(keep(Manifold.extrude([flat], to - from)).rotate([-90, 0, 0])).translate([0, from, 0]));
   };
   const hooks = () => hookSolids(runtime, width, height, plateBack, gap, plan.fillet, round, keep);
+  // The grip notches, cut from the rim down through their wall from inside the holder.
+  const notchCuts = (front: number, middle: number) => skadisNotches(options).map((notch) => {
+    const ring = (from: number) => roundedRectangle(from - notch.width / 2, height - notch.depth, from + notch.width / 2, height + notch.width + 1, [notch.radius, notch.radius, 0, 0]);
+    if (notch.side === "front") return keep(keep(Manifold.extrude([ring(notch.centre)], front + 1 - middle)).translate([0, 0, middle]));
+    // Drawn in (-z, y) and turned so that it runs along x: from the middle out through the left or right wall.
+    const along = keep(keep(Manifold.extrude([ring(-notch.centre)], width / 2 + 1)).rotate([0, 90, 0]));
+    return notch.side === "right" ? along : keep(along.translate([-(width / 2 + 1), 0, 0]));
+  });
+
+  if (plan.part === "label") return keep(keep(Manifold.cube([width, height, plan.depth])).translate([-width / 2, 0, -plan.depth / 2]));
 
   if (plan.part === "board") {
     const board = normalizeSkadisBoard(options.skadisBoard);
@@ -933,25 +1080,55 @@ function skadisPartSolid(runtime: ManifoldToplevel, options: SkadisGeometryOptio
   }
 
   if (plan.part === "bin") {
-    // A box open at the top, its back flat against the board and its front corners rounded.
-    const outline = roundedRectangle(-width / 2, plateBack, width / 2, front, [0, 0, corner, corner]);
+    // A box open at the top, its back flat against the board and its front corners rounded. With a label holder its
+    // front wall stands back by the pocket, so that the pocket stays within the depth.
+    const label = skadisHasLabel(options) ? skadisLabelPlan(options) : null;
+    const face = front - (label?.reach ?? 0);
+    const outline = roundedRectangle(-width / 2, plateBack, width / 2, face, [0, 0, corner, corner]);
     let body = standing(outline, 0, height);
-    if (width - 2 * wall >= 0.5 && holder - 2 * wall >= 0.5) {
+    if (width - 2 * wall >= 0.5 && face - plateBack - 2 * wall >= 0.5) {
       const innerCorner = Math.max(0, corner - wall);
-      const inner = roundedRectangle(-width / 2 + wall, plateBack + wall, width / 2 - wall, front - wall, [0, 0, innerCorner, innerCorner]);
+      const inner = roundedRectangle(-width / 2 + wall, plateBack + wall, width / 2 - wall, face - wall, [0, 0, innerCorner, innerCorner]);
       body = keep(body.subtract(standing(inner, plan.floor, height + 1)));
+      const cuts = notchCuts(face, (plateBack + face) / 2);
+      if (cuts.length > 0) body = keep(body.subtract(keep(Manifold.union(cuts))));
     }
-    return keep(Manifold.union([body, ...hooks()]));
+    const extras: Solid[] = [];
+    if (label) {
+      const overlap = 0.01;
+      const slotEdge = label.width / 2 + SKADIS_LABEL_PLAY;
+      const railEdge = slotEdge + SKADIS_LABEL_RAIL;
+      const rest = height - label.height - SKADIS_LABEL_PLAY;
+      const bottom = rest - LABEL_STOP;
+      const box = (x0: number, x1: number, y0: number, y1: number, z0: number, z1: number) => keep(keep(Manifold.cube([x1 - x0, y1 - y0, z1 - z0])).translate([x0, y0, z0]));
+      for (const sign of [-1, 1]) {
+        const [rail0, rail1] = sign > 0 ? [slotEdge, railEdge] : [-railEdge, -slotEdge];
+        const [lip0, lip1] = sign > 0 ? [slotEdge - SKADIS_LABEL_LIP, slotEdge + overlap] : [-slotEdge - overlap, -slotEdge + SKADIS_LABEL_LIP];
+        extras.push(box(rail0, rail1, bottom, height, face - overlap, face + label.reach));
+        extras.push(box(lip0, lip1, bottom, height, face + label.slot, face + label.reach));
+      }
+      // The stop under the label, its underside sloping at 45° back to the wall.
+      const points: Vec3[] = [];
+      for (const x of [-railEdge, railEdge]) {
+        points.push([x, bottom - label.reach - overlap, face - overlap], [x, bottom, face + label.reach], [x, rest, face + label.reach], [x, rest, face - overlap]);
+      }
+      extras.push(keep(Manifold.hull(points)));
+    }
+    return keep(Manifold.union([body, ...extras, ...hooks()]));
   }
 
-  // A round cup in front of a back as wide as it is, the hooks on the back. Wider than deep, or deeper, it is an oval.
+  // A round cup in front of a back that carries the hooks. Wider than deep, or deeper, it is an oval. The back ends
+  // beside the outermost hook (skadisCupPlateWidth), not at the cup's sides.
   const middle = plateBack + holder / 2;
   const back = Math.max(wall, 3);
-  const plate = standing(roundedRectangle(-width / 2, plateBack, width / 2, plateBack + back, [0, 0, 0, 0]), 0, height);
+  const half = skadisCupPlateWidth(width, gap) / 2;
+  const plate = standing(roundedRectangle(-half, plateBack, half, plateBack + back, [0, 0, 0, 0]), 0, height);
   let body = keep(Manifold.union([plate, standing(ellipse(0, middle, width / 2, holder / 2), 0, height)]));
   if (width / 2 - wall >= 0.25 && holder / 2 - wall >= 0.25) {
     const hollow = keep(standing(ellipse(0, middle, width / 2 - wall, holder / 2 - wall), plan.floor > 0 ? plan.floor : -1, height + 1).subtract(plate));
     body = keep(body.subtract(hollow));
+    const cuts = notchCuts(front, middle);
+    if (cuts.length > 0) body = keep(body.subtract(keep(Manifold.union(cuts))));
   }
   return keep(Manifold.union([body, ...hooks()]));
 }
@@ -975,6 +1152,7 @@ function skadisPlainGeometry(options: SkadisGeometryOptions) {
     const body = skadisBody(options);
     return boxesToGeometry(body.boxes, body.fillets);
   }
+  if (plan.part === "label") return boxesToGeometry(skadisPlainBoxes(options));
   return boxesToGeometry(skadisPlainBoxes(options), skadisHookFillets(plan.width, plan.height, plan.plateBack, plan.gap, plan.fillet));
 }
 

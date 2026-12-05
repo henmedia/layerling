@@ -163,7 +163,7 @@ import {
   normalizeDovetailClearance,
   normalizeDovetailNeckWidth,
 } from "@/lib/dovetailGeometry";
-import { DEFAULT_SKADIS_CLEARANCE, DEFAULT_SKADIS_FILLET, normalizeSkadisArm, normalizeSkadisArmThickness, normalizeSkadisForkGap, normalizeSkadisOpening, normalizeSkadisTip, normalizeSkadisFillet, normalizeSkadisRound, DEFAULT_SKADIS_HEIGHT, DEFAULT_SKADIS_PLATE, DEFAULT_SKADIS_WIDTH, normalizeSkadisBoard, normalizeSkadisClearance, normalizeSkadisCornerRadius, normalizeSkadisFloor, normalizeSkadisPart, normalizeSkadisWall, SKADIS_PART_START, skadisDepthForHolder, skadisDepthForPlate, type SkadisPart } from "@/lib/skadisGeometry";
+import { DEFAULT_SKADIS_CLEARANCE, DEFAULT_SKADIS_FILLET, normalizeSkadisArm, normalizeSkadisArmThickness, normalizeSkadisForkGap, normalizeSkadisOpening, normalizeSkadisTip, normalizeSkadisFillet, normalizeSkadisRound, DEFAULT_SKADIS_HEIGHT, DEFAULT_SKADIS_PLATE, DEFAULT_SKADIS_WIDTH, normalizeSkadisBoard, normalizeSkadisClearance, normalizeSkadisCornerRadius, normalizeSkadisFloor, normalizeSkadisPart, normalizeSkadisWall, normalizeSkadisNotchWidth, normalizeSkadisNotchDepth, MIN_SKADIS_LABEL, MAX_SKADIS_LABEL, MIN_SKADIS_LABEL_THICKNESS, MAX_SKADIS_LABEL_THICKNESS, SKADIS_PART_START, skadisDepthForHolder, skadisDepthForPlate, type SkadisPart } from "@/lib/skadisGeometry";
 import {
   DEFAULT_HINGE_CLEARANCE,
   DEFAULT_HINGE_DEPTH,
@@ -1232,6 +1232,15 @@ export function sceneShape(shape: Partial<WorkplaneShape> & Pick<WorkplaneShape,
     skadisCornerRadius: shape.skadisCornerRadius,
     skadisBoard: shape.skadisBoard,
     skadisScrewHoles: shape.skadisScrewHoles,
+    skadisLabel: shape.skadisLabel,
+    skadisLabelWidth: shape.skadisLabelWidth,
+    skadisLabelHeight: shape.skadisLabelHeight,
+    skadisLabelThickness: shape.skadisLabelThickness,
+    skadisNotchLeft: shape.skadisNotchLeft,
+    skadisNotchFront: shape.skadisNotchFront,
+    skadisNotchRight: shape.skadisNotchRight,
+    skadisNotchWidth: shape.skadisNotchWidth,
+    skadisNotchDepth: shape.skadisNotchDepth,
     loftBottomOutline: shape.loftBottomOutline,
     loftTopOutline: shape.loftTopOutline,
     loftBottomWidth: shape.loftBottomWidth,
@@ -1386,7 +1395,7 @@ export function makeShapeFromAsset(
   const defaults = asset.kind === "spring" && customization.springForm === "flat" ? (customization.springPattern === "spiral" ? spiralSpringDimensions(customization) : FLAT_SPRING_DIMENSIONS)
     : asset.kind === "polygon" && customization.polygonFlat ? flatPolygonDefaultDimensions(customization.sides)
       : vaseStart?.size ? { width: vaseStart.size.width, depth: vaseStart.size.width, height: vaseStart.size.height }
-        : skadisStart ? { width: skadisStart.width, height: skadisStart.height, depth: skadisPart === "board" ? skadisStart.holder : skadisDepthForHolder(skadisStart.holder, normalizeSkadisClearance(customization.skadisClearance)) }
+        : skadisStart ? { width: skadisStart.width, height: skadisStart.height, depth: skadisPart === "board" || skadisPart === "label" ? skadisStart.holder : skadisDepthForHolder(skadisStart.holder, normalizeSkadisClearance(customization.skadisClearance)) }
         // A latch's box follows its width, grip and spacing: one saved as default starts in the box those give.
         : asset.kind === "latch" ? latchBox(customization)
           // A building part starts as the part of its library entry, at its own size.
@@ -1819,8 +1828,8 @@ export function makeShapeFromAsset(
     dovetailNeckWidth: asset.kind === "dovetail" ? normalizeDovetailNeckWidth(customization.dovetailNeckWidth, width) : undefined,
     dovetailClearance: asset.kind === "dovetail" ? normalizeDovetailClearance(customization.dovetailClearance ?? DEFAULT_DOVETAIL_CLEARANCE) : undefined,
     skadisClearance: asset.kind === "skadis" ? normalizeSkadisClearance(customization.skadisClearance) : undefined,
-    skadisFillet: asset.kind === "skadis" && skadisPart !== "board" ? normalizeSkadisFillet(customization.skadisFillet ?? DEFAULT_SKADIS_FILLET, customization.skadisClearance) : undefined,
-    skadisRound: asset.kind === "skadis" && skadisPart !== "board" && (customization.skadisRound ?? 0) > 0 ? normalizeSkadisRound(customization.skadisRound, customization.skadisClearance) : undefined,
+    skadisFillet: asset.kind === "skadis" && skadisPart !== "board" && skadisPart !== "label" ? normalizeSkadisFillet(customization.skadisFillet ?? DEFAULT_SKADIS_FILLET, customization.skadisClearance) : undefined,
+    skadisRound: asset.kind === "skadis" && skadisPart !== "board" && skadisPart !== "label" && (customization.skadisRound ?? 0) > 0 ? normalizeSkadisRound(customization.skadisRound, customization.skadisClearance) : undefined,
     // The holder's measures a person saved as defaults; a new hook is the standard one, so they wait for a style.
     skadisArm: skadisPart === "hook" && customization.skadisArm !== undefined ? normalizeSkadisArm(customization.skadisArm) : undefined,
     skadisArmThickness: skadisPart === "hook" && customization.skadisArmThickness !== undefined ? normalizeSkadisArmThickness(customization.skadisArmThickness) : undefined,
@@ -1833,6 +1842,16 @@ export function makeShapeFromAsset(
     skadisCornerRadius: skadisPart === "bin" || skadisPart === "board" ? normalizeSkadisCornerRadius(customization.skadisCornerRadius) : undefined,
     skadisBoard: skadisPart === "board" ? normalizeSkadisBoard(customization.skadisBoard) : undefined,
     skadisScrewHoles: skadisPart === "board" && customization.skadisScrewHoles === false ? false : undefined,
+    // The bin's label holder and the bin's and cup's grip notches, off unless asked for.
+    skadisLabel: skadisPart === "bin" && customization.skadisLabel === true ? true : undefined,
+    skadisLabelWidth: skadisPart === "bin" && customization.skadisLabelWidth !== undefined ? Math.min(MAX_SKADIS_LABEL, Math.max(MIN_SKADIS_LABEL, customization.skadisLabelWidth)) : undefined,
+    skadisLabelHeight: skadisPart === "bin" && customization.skadisLabelHeight !== undefined ? Math.min(MAX_SKADIS_LABEL, Math.max(MIN_SKADIS_LABEL, customization.skadisLabelHeight)) : undefined,
+    skadisLabelThickness: skadisPart === "bin" && customization.skadisLabelThickness !== undefined ? Math.min(MAX_SKADIS_LABEL_THICKNESS, Math.max(MIN_SKADIS_LABEL_THICKNESS, customization.skadisLabelThickness)) : undefined,
+    skadisNotchLeft: (skadisPart === "bin" || skadisPart === "cup") && customization.skadisNotchLeft === true ? true : undefined,
+    skadisNotchFront: (skadisPart === "bin" || skadisPart === "cup") && customization.skadisNotchFront === true ? true : undefined,
+    skadisNotchRight: (skadisPart === "bin" || skadisPart === "cup") && customization.skadisNotchRight === true ? true : undefined,
+    skadisNotchWidth: (skadisPart === "bin" || skadisPart === "cup") && customization.skadisNotchWidth !== undefined ? normalizeSkadisNotchWidth(customization.skadisNotchWidth) : undefined,
+    skadisNotchDepth: (skadisPart === "bin" || skadisPart === "cup") && customization.skadisNotchDepth !== undefined ? normalizeSkadisNotchDepth(customization.skadisNotchDepth) : undefined,
     screwHoleShaft: asset.kind === "counterbore" || asset.kind === "countersink" || asset.kind === "doubleCountersink" ? normalizeScrewHoleShaft(customization.screwHoleShaft ?? DEFAULT_SCREW_HOLE_SHAFT, width)
       : asset.kind === "finishingWasher" ? customization.screwHoleShaft ?? DEFAULT_FINISHING_WASHER_SHAFT : undefined,
     screwHoleHeadDepth: asset.kind === "counterbore" ? normalizeScrewHoleHeadDepth(customization.screwHoleHeadDepth ?? DEFAULT_SCREW_HOLE_HEAD_DEPTH, height)

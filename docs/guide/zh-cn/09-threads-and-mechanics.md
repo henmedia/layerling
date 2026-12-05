@@ -244,6 +244,10 @@ G 规格是符合 ISO 228-1 的平行惠氏管螺纹，常见于水、燃气、�
 
 收纳盒和杯子变大时，挂钩也会随之增加：拉宽时每 40 mm 多一列挂钩，拉高时多一排销，而挂钩保持洞洞板所需的尺寸，不会被拉伸。宽度下方的一行会显示有多少个。收纳盒的宽度和高度就是它自身的尺寸；{{ui:prop.skadisBinDepth}} 是从正面到贴着洞洞板的背面的距离，后面的挂钩另外加上。{{ui:prop.skadisWall}} 和 {{ui:prop.skadisFloor}} 设置侧壁和底部的厚度，{{ui:prop.skadisCornerRadius}} 把前面的两个角倒圆；背面保持平整，贴着洞洞板。杯子没有宽度，而是 {{ui:prop.skadisDiameter}}：在这里输入数值，它就保持圆形；只改 {{ui:prop.skadisCupDepth}}，或拖动控制柄，会让它变成椭圆。底部为 0 时，杯子底部敞开，成为一个可以套住喷漆罐或一卷胶带的圆环。打印收纳盒和杯子时，按挂着的样子立着打印，开口朝上；挂钩在背面伸出，形成短悬垂。
 
+{{ui:prop.skadisLabel}} 在收纳盒正面加一个插袋，标签从上方插入：约 1 mm 厚的打印标签，或透明片后面的纸。两条带压边的导轨压住标签两侧，下方的挡块托住它，使标签顶边与盒沿齐平。挡块底面为 45° 斜面，因此收纳盒仍可直立打印，无需支撑。{{ui:prop.skadisLabelWidth}} 在不设置时取正面能容纳的宽度，{{ui:prop.skadisLabelHeight}} 为 15 mm，{{ui:prop.skadisLabelThickness}} 为 1 mm；插袋再加 0.4 mm 间隙。标签本身是另一种 {{ui:prop.skadisPart}}：{{ui:skadis.partLabel}} 生成一块适合新收纳盒插袋的扁平板。给它与收纳盒相同的标签尺寸，用文字工具在距两侧 2 mm 处加字，然后平放打印。
+
+{{ui:prop.skadisNotchLeft}}、{{ui:prop.skadisNotchFront}} 和 {{ui:prop.skadisNotchRight}} 在收纳盒或杯子上切出取物缺口，不打开时为关闭：从边缘向下、底部为圆形的 U 形，位于壁的中间，方便取纸张或小零件。{{ui:prop.skadisNotchWidth}}（20 mm）和 {{ui:prop.skadisNotchDepth}}（15 mm）适用于所有缺口，并保持在壁内、底板之上。带标签夹的收纳盒正面没有缺口，那里是插袋。
+
 洞洞板上的槽为 5 × 15 mm，排成间距 20 mm 的列，每隔一列高出 20 mm，同一列中的槽间距 40 mm，与常见的洞洞板相同，所以商店买的配套挂钩和形状库里的挂钩都能挂上。宽度和高度就是洞洞板的尺寸；槽居中填满整块板，离边缘至少 7.5 mm。{{ui:prop.skadisBoard}} 为 5 mm，与常见洞洞板相同。{{ui:prop.skadisScrewHoles}} 会在每个角上、列中没有槽的位置开一个用于 4 mm 螺丝的锥形沉孔，背后带一个圆形垫柱，让洞洞板离开墙面；{{ui:prop.skadisSpacer}} 默认为 8 mm：挂钩会伸到洞洞板后面约 4 mm，那里需要留出空间。{{ui:prop.skadisClearance}} 让每侧的槽加大这么多，因为打印出来的孔会稍小一些。比打印机平台更大的洞洞板，可以用 {{ui:editor.tool.split}} 工具分割。打印洞洞板时正面朝下平放，垫柱朝上。
 
 ## 铰链

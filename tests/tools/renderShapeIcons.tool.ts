@@ -945,6 +945,31 @@ describe("palette icons of the Nordic Hook and the tools beside the shapes", () 
     });
   });
 
+  it("renders the Nordic Cup with two columns of hooks, its back ending beside them", async () => {
+    const runtime = await manifoldModule();
+    runtime.setup();
+    rememberManifoldRuntime(runtime);
+    const { createSkadisGeometry, DEFAULT_SKADIS_CLEARANCE, DEFAULT_SKADIS_FILLET, skadisDepthForHolder } = await import("@/lib/skadisGeometry");
+    const width = 74;
+    const height = 70;
+    const geometry = createSkadisGeometry({
+      width,
+      height,
+      depth: skadisDepthForHolder(width, DEFAULT_SKADIS_CLEARANCE),
+      skadisClearance: DEFAULT_SKADIS_CLEARANCE,
+      skadisFillet: DEFAULT_SKADIS_FILLET,
+      skadisPart: "cup",
+    });
+    render({
+      name: "apps/web/public/assets/editor/shape-icons-gray/skadisCup.png",
+      height,
+      lay: false,
+      azimuth: 125,
+      elevation: 32,
+      build: () => geometry,
+    });
+  });
+
   it("renders the magnet pocket: a block with the pocket and its glue well, the magnet above it", async () => {
     const runtime = await manifoldModule();
     runtime.setup();

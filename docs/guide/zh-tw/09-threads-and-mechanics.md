@@ -244,6 +244,10 @@ G 規格是符合 ISO 228-1 的平行惠氏管螺紋，常見於水、瓦斯、�
 
 收納盒和杯子變大時，掛鉤也會隨之增加：拉寬時每 40 mm 多一欄掛鉤，拉高時多一排銷，而掛鉤保持洞洞板所需的尺寸，不會被拉伸。寬度下方的一行會顯示有多少個。收納盒的寬度和高度就是它本身的尺寸；{{ui:prop.skadisBinDepth}} 是從正面到貼著洞洞板的背面的距離，後面的掛鉤另外加上。{{ui:prop.skadisWall}} 和 {{ui:prop.skadisFloor}} 設定側壁和底部的厚度，{{ui:prop.skadisCornerRadius}} 把前面的兩個角倒圓；背面保持平整，貼著洞洞板。杯子沒有寬度，而是 {{ui:prop.skadisDiameter}}：在這裡輸入數值，它就保持圓形；只改 {{ui:prop.skadisCupDepth}}，或拖曳控制柄，會讓它變成橢圓。底部為 0 時，杯子底部開口，成為一個可以套住噴漆罐或一捲膠帶的圓環。列印收納盒和杯子時，按掛著的樣子立著列印，開口朝上；掛鉤在背面伸出，形成短懸垂。
 
+{{ui:prop.skadisLabel}} 在收納盒正面加一個插袋，標籤從上方插入：約 1 mm 厚的列印標籤，或透明片後面的紙。兩條帶壓邊的導軌壓住標籤兩側，下方的擋塊托住它，使標籤頂邊與盒沿齊平。擋塊底面為 45° 斜面，因此收納盒仍可直立列印，無需支撐。{{ui:prop.skadisLabelWidth}} 在不設定時取正面能容納的寬度，{{ui:prop.skadisLabelHeight}} 為 15 mm，{{ui:prop.skadisLabelThickness}} 為 1 mm；插袋再加 0.4 mm 間隙。標籤本身是另一種 {{ui:prop.skadisPart}}：{{ui:skadis.partLabel}} 產生一塊適合新收納盒插袋的扁平板。給它與收納盒相同的標籤尺寸，用文字工具在距兩側 2 mm 處加字，然後平放列印。
+
+{{ui:prop.skadisNotchLeft}}、{{ui:prop.skadisNotchFront}} 和 {{ui:prop.skadisNotchRight}} 在收納盒或杯子上切出取物缺口，不開啟時為關閉：從邊緣向下、底部為圓形的 U 形，位於壁的中間，方便取紙張或小零件。{{ui:prop.skadisNotchWidth}}（20 mm）和 {{ui:prop.skadisNotchDepth}}（15 mm）適用於所有缺口，並保持在壁內、底板之上。帶標籤夾的收納盒正面沒有缺口，那裡是插袋。
+
 洞洞板上的槽為 5 × 15 mm，排成間距 20 mm 的欄，每隔一欄高出 20 mm，同一欄中的槽間距 40 mm，與常見的洞洞板相同，所以商店買的配套掛鉤和形狀庫裡的掛鉤都能掛上。寬度和高度就是洞洞板的尺寸；槽置中填滿整塊板，離邊緣至少 7.5 mm。{{ui:prop.skadisBoard}} 為 5 mm，與常見洞洞板相同。{{ui:prop.skadisScrewHoles}} 會在每個角上、欄中沒有槽的位置開一個用於 4 mm 螺絲的錐形沉頭孔，背後帶一個圓形墊柱，讓洞洞板離開牆面；{{ui:prop.skadisSpacer}} 預設為 8 mm：掛鉤會伸到洞洞板後面約 4 mm，那裡需要留出空間。{{ui:prop.skadisClearance}} 讓每側的槽加大這麼多，因為列印出來的孔會稍小一些。比印表機平台更大的洞洞板，可以用 {{ui:editor.tool.split}} 工具分割。列印洞洞板時正面朝下平放，墊柱朝上。
 
 ## 鉸鏈

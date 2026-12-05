@@ -735,6 +735,15 @@ function geometryMeshForShape(shape: WorkplaneShape): MeshData | null {
         skadisCornerRadius: shape.skadisCornerRadius,
         skadisBoard: shape.skadisBoard,
         skadisScrewHoles: shape.skadisScrewHoles,
+        skadisLabel: shape.skadisLabel,
+        skadisLabelWidth: shape.skadisLabelWidth,
+        skadisLabelHeight: shape.skadisLabelHeight,
+        skadisLabelThickness: shape.skadisLabelThickness,
+        skadisNotchLeft: shape.skadisNotchLeft,
+        skadisNotchFront: shape.skadisNotchFront,
+        skadisNotchRight: shape.skadisNotchRight,
+        skadisNotchWidth: shape.skadisNotchWidth,
+        skadisNotchDepth: shape.skadisNotchDepth,
       });
       break;
     case "gear":

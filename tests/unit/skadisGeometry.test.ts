@@ -48,6 +48,14 @@ import {
   SKADIS_BOSS_DIAMETER,
   skadisBoardLayout,
   skadisDepthForHolder,
+  skadisCupPlateWidth,
+  skadisLabelPlan,
+  skadisNotches,
+  SKADIS_LABEL_PLAY,
+  SKADIS_LABEL_LIP,
+  SKADIS_PART_START,
+  SKADIS_CUP_PLATE_MARGIN,
+  MIN_SKADIS_CUP_PLATE,
   skadisHolderDepth,
   skadisSpacer,
 } from "@/lib/skadisGeometry";
@@ -603,5 +611,168 @@ describe("Nordic Hook styles", () => {
     let inGap = 0;
     for (let i = 0; i < p.length; i += 3) if (p[i + 2] > front + 1 && Math.abs(p[i]) < 5 - 1e-3) inGap += 1;
     expect(inGap).toBe(0);
+  });
+});
+
+describe("Nordic Cup back as wide as its hooks", () => {
+  beforeAll(async () => {
+    const runtime = await manifoldModule();
+    runtime.setup();
+    rememberManifoldRuntime(runtime);
+  });
+
+  it("ends 2.5 mm beside the outermost hook, at least 16 mm wide and never wider than the cup", () => {
+    for (const [width, clearance] of [[74, 0.2], [60, 0.2], [130, 0.5], [200, 0]]) {
+      const layout = skadisLayout(width, 90, clearance);
+      const outer = Math.max(...layout.columns.map(Math.abs)) + layout.tabWidth / 2;
+      expect(skadisCupPlateWidth(width, clearance), `${width}`).toBeCloseTo(Math.max(2 * (outer + SKADIS_CUP_PLATE_MARGIN), MIN_SKADIS_CUP_PLATE), 6);
+    }
+    expect(skadisCupPlateWidth(74, 0.2)).toBeCloseTo(2 * (20 + 2.3 + 2.5), 6);
+    expect(skadisCupPlateWidth(12, 0.2)).toBe(12);
+  });
+
+  it("builds a closed cup whose back stops beside the hooks, its box the same", () => {
+    for (const [width, holder, floor] of [[74, 74, 2], [60, 60, 2], [130, 70, 0], [20, 30, 2]]) {
+      const shape = { width, height: 90, depth: skadisDepthForHolder(holder, 0.2), skadisClearance: 0.2, skadisPart: "cup" as const, skadisFloor: floor };
+      const label = `${width}x${holder} f${floor}`;
+      const geometry = createSkadisGeometry(shape);
+      expect(openEdges(geometry), label).toBe(0);
+      expect(signedVolume(geometry), label).toBeGreaterThan(0);
+      const box = geometry.boundingBox!;
+      expect(box.max.x - box.min.x, label).toBeCloseTo(width, 1);
+      expect(box.max.z - box.min.z, label).toBeCloseTo(shape.depth, 1);
+      // Just in front of the back face only the back and the hooks' joint are there, no wider than the back.
+      const plateBack = shape.depth / 2 - skadisHolderDepth(shape.depth, 0.2);
+      const half = skadisCupPlateWidth(width, 0.2) / 2;
+      const p = geometry.getAttribute("position").array as Float32Array;
+      let widest = 0;
+      for (let i = 0; i < p.length; i += 3) if (Math.abs(p[i + 2] - plateBack) < 1e-3) widest = Math.max(widest, Math.abs(p[i]));
+      expect(widest, label).toBeLessThanOrEqual(half + 1e-3);
+      expect(widest, label).toBeGreaterThan(half - 1e-3);
+    }
+  });
+});
+
+describe("Nordic Box label holder, label and grip notches", () => {
+  beforeAll(async () => {
+    const runtime = await manifoldModule();
+    runtime.setup();
+    rememberManifoldRuntime(runtime);
+  });
+
+  const bin = (extra: Partial<WorkplaneShape> = {}) => ({ width: 80, height: 50, depth: skadisDepthForHolder(50, 0.2), skadisClearance: 0.2, skadisPart: "bin" as const, ...extra });
+  const cup = (extra: Partial<WorkplaneShape> = {}) => ({ width: 60, height: 90, depth: skadisDepthForHolder(60, 0.2), skadisClearance: 0.2, skadisPart: "cup" as const, ...extra });
+  const positions = (geometry: THREE.BufferGeometry) => Array.from(geometry.getAttribute("position").array);
+  const expectClosed = (geometry: THREE.BufferGeometry, shape: { width: number; height: number; depth: number }, label: string) => {
+    expect(openEdges(geometry), label).toBe(0);
+    expect(signedVolume(geometry), label).toBeGreaterThan(0);
+    const box = geometry.boundingBox!;
+    expect(box.max.x - box.min.x, label).toBeCloseTo(shape.width, 1);
+    expect(box.min.y, label).toBeCloseTo(0, 1);
+    expect(box.max.y, label).toBeCloseTo(shape.height, 1);
+    expect(box.max.z - box.min.z, label).toBeCloseTo(shape.depth, 1);
+  };
+
+  it("leaves a bin and a cup without them exactly as before", () => {
+    for (const shape of [bin(), cup()]) {
+      const before = positions(createSkadisGeometry(shape));
+      expect(positions(createSkadisGeometry({ ...shape, skadisLabel: false, skadisNotchLeft: false, skadisNotchFront: false, skadisNotchRight: false, skadisNotchWidth: 30, skadisLabelHeight: 20 }))).toEqual(before);
+    }
+    // The cup has no label holder.
+    expect(positions(createSkadisGeometry(cup({ skadisLabel: true })))).toEqual(positions(createSkadisGeometry(cup())));
+  });
+
+  it("sizes the label to the flat front and the bin's height, and a new label part to a new bin's pocket", () => {
+    const plan = skadisLabelPlan(bin());
+    expect(plan.possible).toBe(true);
+    expect(plan.width).toBeCloseTo(SKADIS_PART_START.label.width, 6);
+    expect(plan.height).toBe(SKADIS_PART_START.label.holder);
+    expect(plan.thickness).toBe(SKADIS_PART_START.label.height);
+    expect(skadisLabelPlan(bin({ skadisLabelWidth: 500, skadisLabelHeight: 500 })).width).toBeCloseTo(plan.maxWidth, 6);
+    expect(skadisLabelPlan(bin({ skadisLabelHeight: 500 })).height).toBeLessThan(50);
+    expect(skadisLabelPlan(bin({ skadisLabelWidth: 1 })).width).toBe(5);
+    expect(skadisLabelPlan({ width: 12, height: 50 }).possible).toBe(false);
+  });
+
+  it("puts a closed pocket on the front that the label slides into, within the bin's box and printable standing", () => {
+    for (const extra of [{}, { skadisLabelWidth: 40, skadisLabelHeight: 25, skadisLabelThickness: 2 }, { skadisCornerRadius: 0, skadisWall: 3, skadisRound: 1, skadisFillet: 1 }] as Array<Partial<WorkplaneShape>>) {
+      const shape = bin({ skadisLabel: true, ...extra });
+      const label = JSON.stringify(extra);
+      const geometry = createSkadisGeometry(shape);
+      expectClosed(geometry, shape, label);
+      const plan = skadisLabelPlan(shape);
+      const front = shape.depth / 2;
+      const face = front - plan.reach;
+      const rest = shape.height - plan.height - SKADIS_LABEL_PLAY;
+      const p = geometry.getAttribute("position").array as Float32Array;
+      let inLabel = 0;
+      let onLip = 0;
+      for (let i = 0; i < p.length; i += 3) {
+        const [x, y, z] = [p[i], p[i + 1], p[i + 2]];
+        // Nothing of the bin where the label goes, with its play round it.
+        if (Math.abs(x) < plan.width / 2 - 1e-3 && y > rest + 1e-3 && y < rest + plan.height - 1e-3 && z > face + 1e-3 && z < face + plan.thickness - 1e-3) inLabel += 1;
+        // The lips reach over the label's edges, in front of it.
+        if (Math.abs(Math.abs(x) - (plan.width / 2 + SKADIS_LABEL_PLAY - SKADIS_LABEL_LIP)) < 1e-3 && z > face + plan.thickness) onLip += 1;
+      }
+      expect(inLabel, label).toBe(0);
+      expect(onLip, label).toBeGreaterThan(0);
+      // Standing as printed (y up), nothing in front of the wall faces down more steeply than 45°.
+      const a = new THREE.Vector3();
+      const b = new THREE.Vector3();
+      const c = new THREE.Vector3();
+      const n = new THREE.Vector3();
+      for (let i = 0; i < p.length; i += 9) {
+        a.set(p[i], p[i + 1], p[i + 2]);
+        b.set(p[i + 3], p[i + 4], p[i + 5]);
+        c.set(p[i + 6], p[i + 7], p[i + 8]);
+        if ((a.z + b.z + c.z) / 3 < face + 0.05 || (a.y + b.y + c.y) / 3 < 0.05) continue;
+        n.subVectors(b, a).cross(c.clone().sub(a)).normalize();
+        expect(n.y, label).toBeGreaterThan(-Math.SQRT1_2 - 1e-3);
+      }
+    }
+  });
+
+  it("makes a label part as a flat plate of its width, height and thickness that fits the pocket with play", () => {
+    const start = SKADIS_PART_START.label;
+    const shape = { width: start.width, height: start.height, depth: start.holder, skadisPart: "label" as const };
+    const geometry = createSkadisGeometry(shape);
+    expectClosed(geometry, shape, "label");
+    expect(signedVolume(geometry)).toBeCloseTo(start.width * start.height * start.holder, 1);
+    const plan = skadisLabelPlan(bin());
+    expect(plan.width + 2 * SKADIS_LABEL_PLAY).toBeGreaterThan(start.width);
+    expect(plan.slot).toBeGreaterThan(start.height);
+  });
+
+  it("cuts grip notches with a round bottom into the bin's and the cup's walls, and none in front of a label", () => {
+    for (const shape of [
+      bin({ skadisNotchLeft: true, skadisNotchFront: true, skadisNotchRight: true }),
+      bin({ skadisNotchFront: true, skadisNotchWidth: 500, skadisNotchDepth: 500, skadisFloor: 4 }),
+      bin({ skadisNotchLeft: true, skadisNotchRight: true, skadisLabel: true, skadisRound: 1.5 }),
+      cup({ skadisNotchLeft: true, skadisNotchFront: true, skadisNotchRight: true }),
+      cup({ skadisNotchFront: true, skadisFloor: 0, skadisNotchWidth: 40, skadisNotchDepth: 80 }),
+    ]) {
+      const label = JSON.stringify(shape);
+      const geometry = createSkadisGeometry(shape);
+      expectClosed(geometry, shape, label);
+      const notches = skadisNotches(shape);
+      expect(notches.length, label).toBeGreaterThan(0);
+      const plain = { ...shape, skadisNotchLeft: false, skadisNotchFront: false, skadisNotchRight: false };
+      expect(signedVolume(geometry), label).toBeLessThan(signedVolume(createSkadisGeometry(plain)) - 1);
+      const p = geometry.getAttribute("position").array as Float32Array;
+      for (const notch of notches) {
+        expect(notch.depth, label).toBeLessThanOrEqual(shape.height - (shape.skadisFloor ?? 2) - 1 + 1e-6);
+        // The bottom of the U at its middle.
+        let found = false;
+        for (let i = 0; i < p.length; i += 3) {
+          const along = notch.side === "front" ? p[i] : p[i + 2];
+          const across = notch.side === "front" ? p[i + 2] > 0 : notch.side === "right" ? p[i] > 0 : p[i] < 0;
+          if (across && Math.abs(along - notch.centre) < 0.5 && Math.abs(p[i + 1] - (shape.height - notch.depth)) < 0.05) found = true;
+        }
+        expect(found, `${label} ${notch.side}`).toBe(true);
+      }
+    }
+    expect(skadisNotches(bin({ skadisNotchFront: true, skadisLabel: true }))).toEqual([]);
+    expect(positions(createSkadisGeometry(bin({ skadisNotchFront: true, skadisLabel: true })))).toEqual(positions(createSkadisGeometry(bin({ skadisLabel: true }))));
+    expect(skadisNotches(bin({ skadisNotchFront: true, skadisNotchWidth: 500 }))[0].width).toBeCloseTo(80 - 10 - 2, 6);
   });
 });

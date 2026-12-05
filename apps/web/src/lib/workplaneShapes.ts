@@ -1029,6 +1029,15 @@ export function workplaneShapesEqual(a: WorkplaneShape, b: WorkplaneShape) {
     a.skadisCornerRadius === b.skadisCornerRadius &&
     a.skadisBoard === b.skadisBoard &&
     a.skadisScrewHoles === b.skadisScrewHoles &&
+    a.skadisLabel === b.skadisLabel &&
+    a.skadisLabelWidth === b.skadisLabelWidth &&
+    a.skadisLabelHeight === b.skadisLabelHeight &&
+    a.skadisLabelThickness === b.skadisLabelThickness &&
+    a.skadisNotchLeft === b.skadisNotchLeft &&
+    a.skadisNotchFront === b.skadisNotchFront &&
+    a.skadisNotchRight === b.skadisNotchRight &&
+    a.skadisNotchWidth === b.skadisNotchWidth &&
+    a.skadisNotchDepth === b.skadisNotchDepth &&
     JSON.stringify(a.lidFor ?? null) === JSON.stringify(b.lidFor ?? null) &&
     (a.insertFor?.body ?? null) === (b.insertFor?.body ?? null) &&
     a.loftBottomOutline === b.loftBottomOutline &&
