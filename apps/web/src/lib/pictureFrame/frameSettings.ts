@@ -153,6 +153,8 @@ export const PICTURE_FRAME_BUILD = {
 } as const;
 
 const clampNumber = (value: unknown, [min, max]: readonly [number, number, number], fallback: number) => {
+  // null, "", true and [] would count as 0 or 1 for Number(): they are no numbers, the default stands.
+  if (value === null || value === undefined || typeof value === "boolean" || Array.isArray(value) || (typeof value === "string" && value.trim() === "")) return fallback;
   const number = typeof value === "number" ? value : Number(value);
   if (!Number.isFinite(number)) return fallback;
   return Math.min(max, Math.max(min, number));

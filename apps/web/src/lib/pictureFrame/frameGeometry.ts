@@ -257,6 +257,9 @@ function stationList(outline: PictureFrameOutlinePath, step: number): { s: numbe
   return list;
 }
 
+/** Most stations a patterned edge gets round the frame: a huge frame is drawn a little coarser, not with a million triangles. */
+const MAX_EDGE_STATIONS = 6000;
+
 export type PictureFrameMesh = {
   /** Points (x, y, z), three numbers each: the outline in (x, y), the height in z from the back at 0. */
   positions: Float32Array;
@@ -272,7 +275,7 @@ export function pictureFrameMesh(input?: PictureFrameSettings | null): PictureFr
   const outline = pictureFrameOutline(settings, dims);
   const ts = pictureFrameAcrossSamples(settings, dims);
   const edge = pictureFrameEdgeFunction(settings.edge, dims.edgeAmplitude, settings.edgePitch, outline.length);
-  const stations = stationList(outline, settings.edge === "plain" ? 0 : Math.min(0.75, settings.edgePitch / 16));
+  const stations = stationList(outline, settings.edge === "plain" ? 0 : Math.max(Math.min(0.75, settings.edgePitch / 16), outline.cumulative[outline.cumulative.length - 1] / MAX_EDGE_STATIONS));
   const ring = ts.length + 4;
   const count = stations.length;
   const positions = new Float32Array(count * ring * 3);

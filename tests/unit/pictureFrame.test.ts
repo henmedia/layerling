@@ -12,6 +12,7 @@ import {
 } from "@/lib/pictureFrame/frameSettings";
 import { pictureFrameNaturalSize, pictureFrameTriangles } from "@/lib/pictureFrameShape";
 import { mcpPictureFrameSettings, pictureFrameSettingsPatch } from "@/lib/pictureFrameEdit";
+import { mcpShapeSummary } from "@/lib/editorMcpSummary";
 import { exportLylProject, importLylProject } from "@/lib/lylProject";
 import { editorHistoryEntry } from "@/lib/editorHistory";
 import { DEFAULT_SNAP_GRID, DEFAULT_WORKPLANE_WORKSPACE } from "@/lib/workplaneSettings";
@@ -53,6 +54,28 @@ describe("picture frame settings", () => {
     expect(settings.mat).toBe(false);
     expect(pictureFrameSettingsEqual({}, PICTURE_FRAME_DEFAULTS)).toBe(true);
     expect(pictureFrameSettingsEqual({ edge: "waves" }, PICTURE_FRAME_DEFAULTS)).toBe(false);
+  });
+
+  it("takes null, empty text, booleans and lists for no number: the default stands (Antigravity, #2451)", () => {
+    const settings = normalizePictureFrameSettings({ artWidth: null, profileWidth: "", edgeBreak: true, artHeight: [] as never, overlap: false as never });
+    expect(settings.artWidth).toBe(PICTURE_FRAME_DEFAULTS.artWidth);
+    expect(settings.profileWidth).toBe(PICTURE_FRAME_DEFAULTS.profileWidth);
+    expect(settings.edgeBreak).toBe(PICTURE_FRAME_DEFAULTS.edgeBreak);
+    expect(settings.artHeight).toBe(PICTURE_FRAME_DEFAULTS.artHeight);
+    expect(settings.overlap).toBe(PICTURE_FRAME_DEFAULTS.overlap);
+    expect(normalizePictureFrameSettings({ artWidth: "150" as never }).artWidth).toBe(150);
+  });
+
+  it("is told back by the scene reading with all its settings, taken again as they are (Antigravity, #2451)", () => {
+    const shape = { ...frameShape(), pictureFrame: { artWidth: 210, artHeight: 297, edge: "waves" as const } } as WorkplaneShape;
+    const text = mcpShapeSummary(shape).settings?.pictureFrame;
+    expect(typeof text).toBe("string");
+    expect(normalizePictureFrameSettings(JSON.parse(String(text)))).toEqual(normalizePictureFrameSettings(shape.pictureFrame));
+  });
+
+  it("keeps a patterned edge of a huge frame below a few hundred thousand triangles (Antigravity, #2451)", () => {
+    const mesh = pictureFrameMesh({ artWidth: 1500, artHeight: 1500, mat: true, matBorder: 150, edge: "waves", edgePitch: 6 });
+    expect(mesh.indices.length / 3).toBeLessThan(900000);
   });
 
   it("makes the rabbet deep enough for clips, backing, picture, mat and glass", () => {
