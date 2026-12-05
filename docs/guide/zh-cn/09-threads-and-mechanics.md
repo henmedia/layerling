@@ -226,13 +226,29 @@ G 规格是符合 ISO 228-1 的平行惠氏管螺纹，常见于水、燃气、�
 
 设置下方的一行显示成品尺寸。{{ui:toolInsert.ok}} 会把内衬放到平台中央，它是由托盘和它的孔组成的分组：打开分组，可以把某一个凹槽加深、移动指槽或修改托盘。打印大的内衬之前，先拿视图中的一个尺寸与真实工具核对一下。
 
-## IKEA Skådis
+## Wall-System
 
-{{ui:shape.skadis}}（形状库，位于{{ui:library.section.systems}}）用来把东西挂在 IKEA Skådis 洞洞板上。它按挂在墙上的样子摆放：一块背面带挂钩的板，挂钩插入洞洞板的槽中——槽为 5 × 15 mm，间距 40 mm，板厚约 5 mm。宽度和高度就是这块板的尺寸。顶部有一排间距 40 mm 的挂钩，宽度能放几个就放几个：30 mm 一个，80 mm 两个。板子每向下延伸 40 mm，就多一排销，防止它倾斜。{{ui:prop.skadisPlate}} 设置板的厚度，{{ui:prop.skadisClearance}} 设置每侧在槽中的间隙，默认 0.2 mm：挂钩难以挂入时调大，晃动时调小。
+{{ui:shape.skadis}}（形状库，位于{{ui:library.section.wallSystem}}）用来把东西挂在洞洞板上。它按挂在墙上的样子摆放：一块背面带挂钩的板，挂钩插入洞洞板的槽中——槽为 5 × 15 mm，间距 40 mm，板厚约 5 mm。宽度和高度就是这块板的尺寸。顶部有一排间距 40 mm 的挂钩，宽度能放几个就放几个：30 mm 一个，80 mm 两个。板子每向下延伸 40 mm，就多一排销，防止它倾斜。{{ui:prop.skadisPlate}} 设置板的厚度，{{ui:prop.skadisClearance}} 设置每侧在槽中的间隙，默认 0.2 mm：挂钩难以挂入时调大，晃动时调小。
 
 {{ui:prop.skadisFillet}}把每个挂钩和插销从板上伸出处的上方内角做成圆角，这样板上的载荷就不会拉扯一个尖锐的缺口；新挂钩为 1 mm。只有上侧做圆角：下侧搭在槽的边缘上，钩唇贴着洞洞板的背面，所以它们保持直角。圆角会随挂钩一起进入槽中，因此最大 2 mm，槽内间隙小时更小，例如间隙 0.1 mm 时为 1 mm。
 
+{{ui:prop.skadisRound}} 只把挂钩的外边缘倒圆，默认 0 mm：插入槽中的挂钩、卡舌和插销的边与角，以及挂钩样式的臂；板、盒子和杯子保留原有边缘。它只去除材料，所以挂钩仍能穿过槽；最大 1.5 mm，即 3 mm 厚卡舌的一半，让每个挂钩都保留可以贴靠的平面。两种圆角也都适用于盒子和杯子。
+
+{{ui:prop.skadisHookStyle}} 在同样的挂钩上给板前面加一个自带的支架：{{ui:skadis.styleStandard}} 和以前一样只有板，{{ui:skadis.styleJ}} 是向上弯起的臂（带 {{ui:prop.skadisOpening}}，挂耳机或线缆），{{ui:skadis.styleDouble}} 是两根末端翘起的直臂，{{ui:skadis.styleFork}} 是两根齿，中间留出 {{ui:prop.skadisForkGap}}，放钳子或螺丝刀，{{ui:skadis.styleShelf}} 是前缘翘起的小托板，{{ui:skadis.stylePins}} 是一排带圆头的挂钉，挂钥匙；{{ui:prop.skadisArm}}（计入深度，板厚不变）、{{ui:prop.skadisArmThickness}} 和 {{ui:prop.skadisTip}} 可在板的宽度和高度范围内把它们调大，挂更占地方的东西。
+
 把要承载的东西——杯子、小搁板、盒子——贴在板的正面，并把两者组合成一个零件。挂上时，把挂钩直直插入槽中，让零件向下落；向上抬起即可取下。打印时正面朝下平放，挂钩朝上，并为伸到洞洞板后面的钩唇加支撑。
+
+### 收纳盒、杯子和洞洞板
+
+在形状库中，紧接其后还有三个条目。{{ui:shape.skadisBin}} 是一个顶部敞开的盒子，{{ui:shape.skadisCup}} 是一块背板前的圆杯，两者背面都带有和 Nordic Hook 一样的挂钩。{{ui:shape.skadisBoard}} 就是洞洞板本身，尺寸随意。这三个都是换了 {{ui:prop.skadisPart}} 的 Nordic Hook，因此可以在属性中相互切换。
+
+收纳盒和杯子变大时，挂钩也会随之增加：拉宽时每 40 mm 多一列挂钩，拉高时多一排销，而挂钩保持洞洞板所需的尺寸，不会被拉伸。宽度下方的一行会显示有多少个。收纳盒的宽度和高度就是它自身的尺寸；{{ui:prop.skadisBinDepth}} 是从正面到贴着洞洞板的背面的距离，后面的挂钩另外加上。{{ui:prop.skadisWall}} 和 {{ui:prop.skadisFloor}} 设置侧壁和底部的厚度，{{ui:prop.skadisCornerRadius}} 把前面的两个角倒圆；背面保持平整，贴着洞洞板。杯子没有宽度，而是 {{ui:prop.skadisDiameter}}：在这里输入数值，它就保持圆形；只改 {{ui:prop.skadisCupDepth}}，或拖动控制柄，会让它变成椭圆。底部为 0 时，杯子底部敞开，成为一个可以套住喷漆罐或一卷胶带的圆环。打印收纳盒和杯子时，按挂着的样子立着打印，开口朝上；挂钩在背面伸出，形成短悬垂。
+
+{{ui:prop.skadisLabel}} 在收纳盒正面加一个插袋，标签从上方插入：约 1 mm 厚的打印标签，或透明片后面的纸。两条带压边的导轨压住标签两侧，下方的挡块托住它，使标签顶边与盒沿齐平。挡块底面为 45° 斜面，因此收纳盒仍可直立打印，无需支撑。{{ui:prop.skadisLabelWidth}} 在不设置时取正面能容纳的宽度，{{ui:prop.skadisLabelHeight}} 为 15 mm，{{ui:prop.skadisLabelThickness}} 为 1 mm；插袋再加 0.4 mm 间隙。标签本身是另一种 {{ui:prop.skadisPart}}：{{ui:skadis.partLabel}} 生成一块适合新收纳盒插袋的扁平板。给它与收纳盒相同的标签尺寸，用文字工具在距两侧 2 mm 处加字，然后平放打印。
+
+{{ui:prop.skadisNotchLeft}}、{{ui:prop.skadisNotchFront}} 和 {{ui:prop.skadisNotchRight}} 在收纳盒或杯子上切出取物缺口，不打开时为关闭：从边缘向下、底部为圆形的 U 形，位于壁的中间，方便取纸张或小零件。{{ui:prop.skadisNotchWidth}}（20 mm）和 {{ui:prop.skadisNotchDepth}}（15 mm）适用于所有缺口，并保持在壁内、底板之上。带标签夹的收纳盒正面没有缺口，那里是插袋。
+
+洞洞板上的槽为 5 × 15 mm，排成间距 20 mm 的列，每隔一列高出 20 mm，同一列中的槽间距 40 mm，与常见的洞洞板相同，所以商店买的配套挂钩和形状库里的挂钩都能挂上。宽度和高度就是洞洞板的尺寸；槽居中填满整块板，离边缘至少 7.5 mm。{{ui:prop.skadisBoard}} 为 5 mm，与常见洞洞板相同。{{ui:prop.skadisScrewHoles}} 会在每个角上、列中没有槽的位置开一个用于 4 mm 螺丝的锥形沉孔，背后带一个圆形垫柱，让洞洞板离开墙面；{{ui:prop.skadisSpacer}} 默认为 8 mm：挂钩会伸到洞洞板后面约 4 mm，那里需要留出空间。{{ui:prop.skadisClearance}} 让每侧的槽加大这么多，因为打印出来的孔会稍小一些。比打印机平台更大的洞洞板，可以用 {{ui:editor.tool.split}} 工具分割。打印洞洞板时正面朝下平放，垫柱朝上。
 
 ## 铰链
 

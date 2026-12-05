@@ -15,6 +15,7 @@ export type ShapeLibrarySectionId =
   | "enclosure"
   | "mechanics"
   | "systems"
+  | "wallSystem"
   | "lettering"
   | "decorative"
   | "helpers"
@@ -33,7 +34,9 @@ export const SHAPE_LIBRARY_SECTIONS: readonly { id: Exclude<ShapeLibrarySectionI
   { id: "connections", shapes: ["thread", "finishingWasher", "hinge", "foldingHandle", "dovetail"] },
   { id: "enclosure", shapes: ["screwBoss", "snapFit", "latch", "rib"] },
   { id: "mechanics", shapes: ["spring", "gear", "hirth", "pulley"] },
-  { id: "systems", shapes: ["gridfinity", "toolInsert", "skadis", "sbcBoard", "fan"] },
+  { id: "systems", shapes: ["gridfinity", "toolInsert", "sbcBoard", "fan"] },
+  // The hook, the box, the cup and the board for pegboards with 5 × 15 mm slots: one kind (`skadis`), one section.
+  { id: "wallSystem", shapes: ["skadis", "skadisBin", "skadisCup", "skadisBoard"] },
   { id: "lettering", shapes: ["text", "nameTag", "iconTag", "qrCode"] },
   { id: "decorative", shapes: ["star", "heart", "crescent", "knurl", "patties"] },
   { id: "helpers", shapes: ["ruler"] },
@@ -48,6 +51,7 @@ export const SHAPE_LIBRARY_SECTION_LABELS: Record<ShapeLibrarySectionId, Message
   enclosure: "library.section.enclosure",
   mechanics: "library.section.mechanics",
   systems: "library.section.systems",
+  wallSystem: "library.section.wallSystem",
   lettering: "library.section.lettering",
   decorative: "library.section.decorative",
   helpers: "library.section.helpers",

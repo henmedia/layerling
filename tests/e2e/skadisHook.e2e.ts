@@ -4,8 +4,8 @@ import { describe, expect, it } from "vitest";
 // The exact kernel (Manifold) loads its files relative to the page; in node they are the public folder.
 (globalThis as unknown as { window: unknown }).window = { location: { href: pathToFileURL(resolve("apps/web/public") + "/").href } };
 import { buildGroupedShapeFromSelection } from "@/lib/editorBooleans";
-import { makeShapeFromAsset, toolbarShapeAssets } from "@/lib/shapeCatalog";
-import { skadisBoxes, skadisFillets } from "@/lib/skadisGeometry";
+import { libraryShapeAssets, makeShapeFromAsset, toolbarShapeAssets } from "@/lib/shapeCatalog";
+import { createSkadisGeometry, skadisBoxes, skadisFillets } from "@/lib/skadisGeometry";
 import type { WorkplaneShape } from "@/types/layerling";
 
 function volume(shape: WorkplaneShape) {
@@ -50,5 +50,25 @@ describe("a Skådis hook in the editor's kernel (Discussion #1427)", () => {
       expect(result.group?.importedMesh, `r ${skadisFillet}`).toBeTruthy();
       expect(volume(result.group!), `r ${skadisFillet}`).toBeCloseTo(hookVolume(hook) - 6 * 10 * 4, 0);
     }
+  });
+});
+
+describe("a Skådis bin in the editor's kernel", () => {
+  it("is the round-cornered bin Manifold builds, and a hole through its front takes only the wall", async () => {
+    const asset = libraryShapeAssets.find((entry) => entry.id === "skadisBin")!;
+    const bin = { ...makeShapeFromAsset(asset, { x: 0, z: 0 }), id: "bin", elevation: 0 } as WorkplaneShape;
+    const front = bin.depth! / 2;
+    // 10 x 10 mm through the 2 mm front wall, in its flat middle, above the floor.
+    const hole = { id: "hole", name: "hole", kind: "box", color: "#999999", x: 0, z: front - 1, elevation: 20, size: 10, width: 10, depth: 10, height: 10, rotation: 0, hole: true } as unknown as WorkplaneShape;
+    const result = await buildGroupedShapeFromSelection([bin, hole], 250_000);
+    expect(result.group?.importedMesh).toBeTruthy();
+    // The bin as drawn once Manifold is there: its front corners round, not the plain square one.
+    const positions = createSkadisGeometry(bin).getAttribute("position").array as Float32Array;
+    let drawn = 0;
+    for (let i = 0; i < positions.length; i += 9) {
+      const [ax, ay, az, bx, by, bz, cx, cy, cz] = positions.slice(i, i + 9);
+      drawn += ax * (by * cz - bz * cy) - ay * (bx * cz - bz * cx) + az * (bx * cy - by * cx);
+    }
+    expect(volume(result.group!)).toBeCloseTo(drawn / 6 - 10 * 10 * 2, 0);
   });
 });

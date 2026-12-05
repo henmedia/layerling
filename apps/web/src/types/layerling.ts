@@ -490,8 +490,55 @@ export type ShapeCustomization = {
   dovetailClearance?: number;
   /** Skådis hook: room in mm per side between its tabs and the pegboard's slots; the board's thickness gets twice it. */
   skadisClearance?: number;
-  /** Skådis hook: radius in mm of the rounded inner corners above its tabs and pegs, where they leave the plate; 0 or missing for sharp ones. */
+  /** Skådis hook, bin and cup: radius in mm of the rounded inner corners above its tabs and pegs, where they leave the plate; 0 or missing for sharp ones. */
   skadisFillet?: number;
+  /** Skådis hook, bin and cup: radius in mm of the rounded outer edges of its tabs, lips and pegs (and a hook style's arm); the plate, bin and cup keep their edges. 0 or missing for sharp ones. */
+  skadisRound?: number;
+  /**
+   * Skådis hook: the holder on the plate's front (skadisGeometry.ts): none ("standard", also when unset, the plate as
+   * before), a J-shaped arm curving up, two straight arms with a raised tip, a fork, a small shelf or a row of pins.
+   */
+  skadisHookStyle?: "standard" | "j" | "double" | "fork" | "shelf" | "pins";
+  /** Skådis hook with a holder: how far it reaches in front of the plate (the pins' length), in mm; part of the depth. */
+  skadisArm?: number;
+  /** Skådis hook with a holder: the arm's thickness, top to bottom (the pins' diameter), in mm. */
+  skadisArmThickness?: number;
+  /** Skådis hook with a J, double arms or a shelf: how far the end rises above the arm, in mm. */
+  skadisTip?: number;
+  /** Skådis J hook: the inner width of its curve, twice the radius inside the bend, in mm. */
+  skadisOpening?: number;
+  /** Skådis fork: the room between its two prongs, in mm. */
+  skadisForkGap?: number;
+  /**
+   * Skådis: which part the shape is (skadisGeometry.ts): the hook plate ("hook", also when unset), a bin open at the top,
+   * a round cup, both with the hooks on their back, the pegboard itself, or a flat label for the bin's label holder.
+   */
+  skadisPart?: "hook" | "bin" | "cup" | "board" | "label";
+  /** Skådis bin and cup: the wall's thickness in mm. */
+  skadisWall?: number;
+  /** Skådis bin: a pocket on the front for a slide-in label, open at the top; off unless true. */
+  skadisLabel?: boolean;
+  /** Skådis bin's label holder: the label's width in mm, as wide as the front takes when unset. */
+  skadisLabelWidth?: number;
+  /** Skådis bin's label holder: the label's height in mm (15 when unset). */
+  skadisLabelHeight?: number;
+  /** Skådis bin's label holder: the label's thickness in mm (1 when unset); the pocket adds its play. */
+  skadisLabelThickness?: number;
+  /** Skådis bin and cup: a grip notch from the rim in the middle of the left, front or right wall; off unless true. */
+  skadisNotchLeft?: boolean;
+  skadisNotchFront?: boolean;
+  skadisNotchRight?: boolean;
+  /** Skådis bin and cup: the grip notches' width and how deep they reach down from the rim, in mm (20 and 15). */
+  skadisNotchWidth?: number;
+  skadisNotchDepth?: number;
+  /** Skådis bin and cup: the floor's thickness in mm; a cup without one (0) is a ring open at the bottom. */
+  skadisFloor?: number;
+  /** Skådis bin: the radius of its two front corners; Skådis board: of its four corners, in mm. */
+  skadisCornerRadius?: number;
+  /** Skådis board: its thickness in mm; the shape's depth is the board and the bosses behind it. */
+  skadisBoard?: number;
+  /** Skådis board: screw holes with bosses behind them in its four corners; on unless false. */
+  skadisScrewHoles?: boolean;
   /**
    * A lid made by the Lid tool: the body it closes (its id; the group, where the lid's parts were grouped with the body),
    * the settings it was made with (lidTool.ts LidOptions), the loose parts lying beside it (a pin, clips, end plugs) and,
@@ -1639,8 +1686,55 @@ export type WorkplaneShape = {
   dovetailClearance?: number;
   /** Skådis hook: room in mm per side between its tabs and the pegboard's slots; the board's thickness gets twice it. */
   skadisClearance?: number;
-  /** Skådis hook: radius in mm of the rounded inner corners above its tabs and pegs, where they leave the plate; 0 or missing for sharp ones. */
+  /** Skådis hook, bin and cup: radius in mm of the rounded inner corners above its tabs and pegs, where they leave the plate; 0 or missing for sharp ones. */
   skadisFillet?: number;
+  /** Skådis hook, bin and cup: radius in mm of the rounded outer edges of its tabs, lips and pegs (and a hook style's arm); the plate, bin and cup keep their edges. 0 or missing for sharp ones. */
+  skadisRound?: number;
+  /**
+   * Skådis hook: the holder on the plate's front (skadisGeometry.ts): none ("standard", also when unset, the plate as
+   * before), a J-shaped arm curving up, two straight arms with a raised tip, a fork, a small shelf or a row of pins.
+   */
+  skadisHookStyle?: "standard" | "j" | "double" | "fork" | "shelf" | "pins";
+  /** Skådis hook with a holder: how far it reaches in front of the plate (the pins' length), in mm; part of the depth. */
+  skadisArm?: number;
+  /** Skådis hook with a holder: the arm's thickness, top to bottom (the pins' diameter), in mm. */
+  skadisArmThickness?: number;
+  /** Skådis hook with a J, double arms or a shelf: how far the end rises above the arm, in mm. */
+  skadisTip?: number;
+  /** Skådis J hook: the inner width of its curve, twice the radius inside the bend, in mm. */
+  skadisOpening?: number;
+  /** Skådis fork: the room between its two prongs, in mm. */
+  skadisForkGap?: number;
+  /**
+   * Skådis: which part the shape is (skadisGeometry.ts): the hook plate ("hook", also when unset), a bin open at the top,
+   * a round cup, both with the hooks on their back, the pegboard itself, or a flat label for the bin's label holder.
+   */
+  skadisPart?: "hook" | "bin" | "cup" | "board" | "label";
+  /** Skådis bin and cup: the wall's thickness in mm. */
+  skadisWall?: number;
+  /** Skådis bin: a pocket on the front for a slide-in label, open at the top; off unless true. */
+  skadisLabel?: boolean;
+  /** Skådis bin's label holder: the label's width in mm, as wide as the front takes when unset. */
+  skadisLabelWidth?: number;
+  /** Skådis bin's label holder: the label's height in mm (15 when unset). */
+  skadisLabelHeight?: number;
+  /** Skådis bin's label holder: the label's thickness in mm (1 when unset); the pocket adds its play. */
+  skadisLabelThickness?: number;
+  /** Skådis bin and cup: a grip notch from the rim in the middle of the left, front or right wall; off unless true. */
+  skadisNotchLeft?: boolean;
+  skadisNotchFront?: boolean;
+  skadisNotchRight?: boolean;
+  /** Skådis bin and cup: the grip notches' width and how deep they reach down from the rim, in mm (20 and 15). */
+  skadisNotchWidth?: number;
+  skadisNotchDepth?: number;
+  /** Skådis bin and cup: the floor's thickness in mm; a cup without one (0) is a ring open at the bottom. */
+  skadisFloor?: number;
+  /** Skådis bin: the radius of its two front corners; Skådis board: of its four corners, in mm. */
+  skadisCornerRadius?: number;
+  /** Skådis board: its thickness in mm; the shape's depth is the board and the bosses behind it. */
+  skadisBoard?: number;
+  /** Skådis board: screw holes with bosses behind them in its four corners; on unless false. */
+  skadisScrewHoles?: boolean;
   /**
    * A lid made by the Lid tool: the body it closes (its id; the group, where the lid's parts were grouped with the body),
    * the settings it was made with (lidTool.ts LidOptions), the loose parts lying beside it (a pin, clips, end plugs) and,

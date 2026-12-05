@@ -14,7 +14,7 @@ import { MAX_PULLEY_BELT_WIDTH, MAX_PULLEY_FLANGE, MAX_PULLEY_FLANGE_RISE, MAX_P
 import { MAX_HIRTH_STEEP_FLANK, MAX_HIRTH_TEETH, MIN_HIRTH_STEEP_FLANK, MIN_HIRTH_TEETH, MIN_HIRTH_TOOTH_HEIGHT } from "@/lib/hirthGeometry";
 import { pattiesSettingsInput, normalizePatties } from "@/lib/pattiesPattern";
 import { PORT_PROFILES } from "@/lib/portGeometry";
-import { MAX_SKADIS_FILLET } from "@/lib/skadisGeometry";
+import { MAX_SKADIS_ARM, MAX_SKADIS_ARM_THICKNESS, MAX_SKADIS_FILLET, MAX_SKADIS_FORK_GAP, MAX_SKADIS_OPENING, MAX_SKADIS_ROUND, MAX_SKADIS_TIP, MIN_SKADIS_ARM, MIN_SKADIS_ARM_THICKNESS, MIN_SKADIS_FORK_GAP, MIN_SKADIS_OPENING, MIN_SKADIS_LABEL, MAX_SKADIS_LABEL, MIN_SKADIS_LABEL_THICKNESS, MAX_SKADIS_LABEL_THICKNESS, MIN_SKADIS_NOTCH_WIDTH, MAX_SKADIS_NOTCH_WIDTH, MIN_SKADIS_NOTCH_DEPTH, MAX_SKADIS_NOTCH_DEPTH } from "@/lib/skadisGeometry";
 import { MAX_DRILL_POINT_ANGLE, MIN_DRILL_POINT_ANGLE } from "@/lib/drillPoint";
 import { MAX_CORNER_RELIEF, MIN_CORNER_RELIEF } from "@/lib/cornerRelief";
 import { MAX_GEAR_TEETH, MIN_GEAR_TEETH } from "@/lib/gearGeometry";
@@ -725,6 +725,29 @@ export function normalizeShapeCustomizations(value: unknown, fallback: ShapeCust
     if (kind === "skadis") {
       entry.skadisClearance = optionalShapeNumber(source.skadisClearance, fallbackEntry?.skadisClearance, 0, 1);
       entry.skadisFillet = optionalShapeNumber(source.skadisFillet, fallbackEntry?.skadisFillet, 0, MAX_SKADIS_FILLET);
+      entry.skadisRound = optionalShapeNumber(source.skadisRound, fallbackEntry?.skadisRound, 0, MAX_SKADIS_ROUND);
+      entry.skadisArm = optionalShapeNumber(source.skadisArm, fallbackEntry?.skadisArm, MIN_SKADIS_ARM, MAX_SKADIS_ARM);
+      entry.skadisArmThickness = optionalShapeNumber(source.skadisArmThickness, fallbackEntry?.skadisArmThickness, MIN_SKADIS_ARM_THICKNESS, MAX_SKADIS_ARM_THICKNESS);
+      entry.skadisTip = optionalShapeNumber(source.skadisTip, fallbackEntry?.skadisTip, 0, MAX_SKADIS_TIP);
+      entry.skadisOpening = optionalShapeNumber(source.skadisOpening, fallbackEntry?.skadisOpening, MIN_SKADIS_OPENING, MAX_SKADIS_OPENING);
+      entry.skadisForkGap = optionalShapeNumber(source.skadisForkGap, fallbackEntry?.skadisForkGap, MIN_SKADIS_FORK_GAP, MAX_SKADIS_FORK_GAP);
+      // The bin's, cup's and board's walls; the part itself comes from the library entry.
+      entry.skadisWall = optionalShapeNumber(source.skadisWall, fallbackEntry?.skadisWall, 0.8, 10);
+      entry.skadisFloor = optionalShapeNumber(source.skadisFloor, fallbackEntry?.skadisFloor, 0, 20);
+      entry.skadisCornerRadius = optionalShapeNumber(source.skadisCornerRadius, fallbackEntry?.skadisCornerRadius, 0, 50);
+      entry.skadisBoard = optionalShapeNumber(source.skadisBoard, fallbackEntry?.skadisBoard, 3, 10);
+      const screwHoles = source.skadisScrewHoles ?? fallbackEntry?.skadisScrewHoles;
+      entry.skadisScrewHoles = typeof screwHoles === "boolean" ? screwHoles : undefined;
+      // The bin's label holder and the bin's and cup's grip notches: off and their defaults unless set.
+      for (const key of ["skadisLabel", "skadisNotchLeft", "skadisNotchFront", "skadisNotchRight"] as const) {
+        const value = source[key] ?? fallbackEntry?.[key];
+        entry[key] = typeof value === "boolean" ? value : undefined;
+      }
+      entry.skadisLabelWidth = optionalShapeNumber(source.skadisLabelWidth, fallbackEntry?.skadisLabelWidth, MIN_SKADIS_LABEL, MAX_SKADIS_LABEL);
+      entry.skadisLabelHeight = optionalShapeNumber(source.skadisLabelHeight, fallbackEntry?.skadisLabelHeight, MIN_SKADIS_LABEL, MAX_SKADIS_LABEL);
+      entry.skadisLabelThickness = optionalShapeNumber(source.skadisLabelThickness, fallbackEntry?.skadisLabelThickness, MIN_SKADIS_LABEL_THICKNESS, MAX_SKADIS_LABEL_THICKNESS);
+      entry.skadisNotchWidth = optionalShapeNumber(source.skadisNotchWidth, fallbackEntry?.skadisNotchWidth, MIN_SKADIS_NOTCH_WIDTH, MAX_SKADIS_NOTCH_WIDTH);
+      entry.skadisNotchDepth = optionalShapeNumber(source.skadisNotchDepth, fallbackEntry?.skadisNotchDepth, MIN_SKADIS_NOTCH_DEPTH, MAX_SKADIS_NOTCH_DEPTH);
     }
     if (kind === "port") {
       entry.cornerFillet = optionalShapeNumber(source.cornerFillet, fallbackEntry?.cornerFillet, 0, MAX_CUSTOM_SHAPE_DIMENSION / 2);

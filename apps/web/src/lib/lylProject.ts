@@ -2337,11 +2337,31 @@ function validateShapeDefinition(definition: Record<string, unknown>, label: str
     }
   }
   if (kind === "skadis") {
-    // Lenient as the dovetail's: the geometry clamps the room and the rounding itself; only nonsense is refused.
-    for (const key of ["skadisClearance", "skadisFillet"] as const) {
+    // Lenient as the dovetail's: the geometry clamps the room, the roundings and the holder itself; only nonsense is
+    // refused. A design saved before them has none of them: sharp corners and edges and no holder, as it was.
+    if (definition.skadisHookStyle !== undefined && !["standard", "j", "double", "fork", "shelf", "pins"].includes(definition.skadisHookStyle as string)) {
+      throw new Error(`${label}.skadisHookStyle must be standard, j, double, fork, shelf or pins`);
+    }
+    for (const key of ["skadisClearance", "skadisFillet", "skadisRound", "skadisArm", "skadisArmThickness", "skadisTip", "skadisOpening", "skadisForkGap"] as const) {
       if (definition[key] === undefined) continue;
       const value = finiteNumber(definition[key], `${label}.${key}`);
       if (value < 0 || value > 1e6) throw new Error(`${label}.${key} is outside the supported range`);
+    }
+  }
+  if (kind === "skadis") {
+    // The bin, cup and board beside the hook; lenient the same way, the geometry clamps the values.
+    if (definition.skadisPart !== undefined && !["hook", "bin", "cup", "board", "label"].includes(definition.skadisPart as string)) {
+      throw new Error(`${label}.skadisPart must be hook, bin, cup, board or label`);
+    }
+    for (const key of ["skadisWall", "skadisFloor", "skadisCornerRadius", "skadisBoard", "skadisLabelWidth", "skadisLabelHeight", "skadisLabelThickness", "skadisNotchWidth", "skadisNotchDepth"] as const) {
+      if (definition[key] === undefined) continue;
+      const value = finiteNumber(definition[key], `${label}.${key}`);
+      if (value < 0 || value > 1e6) throw new Error(`${label}.${key} is outside the supported range`);
+    }
+    if (definition.skadisScrewHoles !== undefined && typeof definition.skadisScrewHoles !== "boolean") throw new Error(`${label}.skadisScrewHoles must be true or false`);
+    // The label holder and the grip notches: a design saved before them has none, off as it was.
+    for (const key of ["skadisLabel", "skadisNotchLeft", "skadisNotchFront", "skadisNotchRight"] as const) {
+      if (definition[key] !== undefined && typeof definition[key] !== "boolean") throw new Error(`${label}.${key} must be true or false`);
     }
   }
   if (kind === "honeycomb") {

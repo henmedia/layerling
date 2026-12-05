@@ -226,13 +226,29 @@ G 規格是符合 ISO 228-1 的平行惠氏管螺紋，常見於水、瓦斯、�
 
 設定下方的一行顯示成品尺寸。{{ui:toolInsert.ok}} 會把內襯放到平台中央，它是由托盤和它的孔組成的群組：開啟群組，可以把某一個凹槽加深、移動指槽或修改托盤。列印大的內襯之前，先拿檢視中的一個尺寸與真實工具核對一下。
 
-## IKEA Skådis
+## Wall-System
 
-{{ui:shape.skadis}}（形狀庫，位於{{ui:library.section.systems}}）用來把東西掛在 IKEA Skådis 洞洞板上。它按掛在牆上的樣子擺放：一塊背面帶掛鉤的板，掛鉤插入洞洞板的槽中——槽為 5 × 15 mm，間距 40 mm，板厚約 5 mm。寬度和高度就是這塊板的尺寸。頂部有一排間距 40 mm 的掛鉤，寬度能放幾個就放幾個：30 mm 一個，80 mm 兩個。板子每向下延伸 40 mm，就多一排銷，防止它傾斜。{{ui:prop.skadisPlate}} 設定板的厚度，{{ui:prop.skadisClearance}} 設定每側在槽中的間隙，預設 0.2 mm：掛鉤難以掛入時調大，晃動時調小。
+{{ui:shape.skadis}}（形狀庫，位於{{ui:library.section.wallSystem}}）用來把東西掛在洞洞板上。它按掛在牆上的樣子擺放：一塊背面帶掛鉤的板，掛鉤插入洞洞板的槽中——槽為 5 × 15 mm，間距 40 mm，板厚約 5 mm。寬度和高度就是這塊板的尺寸。頂部有一排間距 40 mm 的掛鉤，寬度能放幾個就放幾個：30 mm 一個，80 mm 兩個。板子每向下延伸 40 mm，就多一排銷，防止它傾斜。{{ui:prop.skadisPlate}} 設定板的厚度，{{ui:prop.skadisClearance}} 設定每側在槽中的間隙，預設 0.2 mm：掛鉤難以掛入時調大，晃動時調小。
 
 {{ui:prop.skadisFillet}}把每個掛鉤和插銷從板上伸出處的上方內角做成圓角，這樣板上的負載就不會拉扯一個尖銳的缺口；新掛鉤為 1 mm。只有上側做圓角：下側靠在槽的邊緣上，鉤唇貼著洞洞板的背面，所以它們保持直角。圓角會隨掛鉤一起進入槽中，因此最大 2 mm，槽內間隙小時更小，例如間隙 0.1 mm 時為 1 mm。
 
+{{ui:prop.skadisRound}} 只把掛鉤的外邊緣倒圓，預設 0 mm：插入槽中的掛鉤、卡舌和插銷的邊與角，以及掛鉤樣式的臂；板、盒子和杯子保留原有邊緣。它只去除材料，所以掛鉤仍能穿過槽；最大 1.5 mm，即 3 mm 厚卡舌的一半，讓每個掛鉤都保留可以貼靠的平面。兩種圓角也都適用於盒子和杯子。
+
+{{ui:prop.skadisHookStyle}} 在同樣的掛鉤上給板前方加一個自帶的支架：{{ui:skadis.styleStandard}} 和以前一樣只有板，{{ui:skadis.styleJ}} 是向上彎起的臂（帶 {{ui:prop.skadisOpening}}，掛耳機或線材），{{ui:skadis.styleDouble}} 是兩根末端翹起的直臂，{{ui:skadis.styleFork}} 是兩根齒，中間留出 {{ui:prop.skadisForkGap}}，放鉗子或螺絲起子，{{ui:skadis.styleShelf}} 是前緣翹起的小托板，{{ui:skadis.stylePins}} 是一排帶圓頭的掛釘，掛鑰匙；{{ui:prop.skadisArm}}（計入深度，板厚不變）、{{ui:prop.skadisArmThickness}} 和 {{ui:prop.skadisTip}} 可在板的寬度和高度範圍內把它們調大，掛更占空間的東西。
+
 把要承載的東西——杯子、小擱板、盒子——貼在板的正面，並把兩者組合成一個零件。掛上時，把掛鉤直直插入槽中，讓零件向下落；向上抬起即可取下。列印時正面朝下平放，掛鉤朝上，並為伸到洞洞板後面的鉤唇加支撐。
+
+### 收納盒、杯子和洞洞板
+
+在形狀庫中，緊接其後還有三個項目。{{ui:shape.skadisBin}} 是一個頂部開口的盒子，{{ui:shape.skadisCup}} 是一塊背板前的圓杯，兩者背面都帶有和 Nordic Hook 一樣的掛鉤。{{ui:shape.skadisBoard}} 就是洞洞板本身，尺寸隨意。這三個都是換了 {{ui:prop.skadisPart}} 的 Nordic Hook，因此可以在屬性中互相切換。
+
+收納盒和杯子變大時，掛鉤也會隨之增加：拉寬時每 40 mm 多一欄掛鉤，拉高時多一排銷，而掛鉤保持洞洞板所需的尺寸，不會被拉伸。寬度下方的一行會顯示有多少個。收納盒的寬度和高度就是它本身的尺寸；{{ui:prop.skadisBinDepth}} 是從正面到貼著洞洞板的背面的距離，後面的掛鉤另外加上。{{ui:prop.skadisWall}} 和 {{ui:prop.skadisFloor}} 設定側壁和底部的厚度，{{ui:prop.skadisCornerRadius}} 把前面的兩個角倒圓；背面保持平整，貼著洞洞板。杯子沒有寬度，而是 {{ui:prop.skadisDiameter}}：在這裡輸入數值，它就保持圓形；只改 {{ui:prop.skadisCupDepth}}，或拖曳控制柄，會讓它變成橢圓。底部為 0 時，杯子底部開口，成為一個可以套住噴漆罐或一捲膠帶的圓環。列印收納盒和杯子時，按掛著的樣子立著列印，開口朝上；掛鉤在背面伸出，形成短懸垂。
+
+{{ui:prop.skadisLabel}} 在收納盒正面加一個插袋，標籤從上方插入：約 1 mm 厚的列印標籤，或透明片後面的紙。兩條帶壓邊的導軌壓住標籤兩側，下方的擋塊托住它，使標籤頂邊與盒沿齊平。擋塊底面為 45° 斜面，因此收納盒仍可直立列印，無需支撐。{{ui:prop.skadisLabelWidth}} 在不設定時取正面能容納的寬度，{{ui:prop.skadisLabelHeight}} 為 15 mm，{{ui:prop.skadisLabelThickness}} 為 1 mm；插袋再加 0.4 mm 間隙。標籤本身是另一種 {{ui:prop.skadisPart}}：{{ui:skadis.partLabel}} 產生一塊適合新收納盒插袋的扁平板。給它與收納盒相同的標籤尺寸，用文字工具在距兩側 2 mm 處加字，然後平放列印。
+
+{{ui:prop.skadisNotchLeft}}、{{ui:prop.skadisNotchFront}} 和 {{ui:prop.skadisNotchRight}} 在收納盒或杯子上切出取物缺口，不開啟時為關閉：從邊緣向下、底部為圓形的 U 形，位於壁的中間，方便取紙張或小零件。{{ui:prop.skadisNotchWidth}}（20 mm）和 {{ui:prop.skadisNotchDepth}}（15 mm）適用於所有缺口，並保持在壁內、底板之上。帶標籤夾的收納盒正面沒有缺口，那裡是插袋。
+
+洞洞板上的槽為 5 × 15 mm，排成間距 20 mm 的欄，每隔一欄高出 20 mm，同一欄中的槽間距 40 mm，與常見的洞洞板相同，所以商店買的配套掛鉤和形狀庫裡的掛鉤都能掛上。寬度和高度就是洞洞板的尺寸；槽置中填滿整塊板，離邊緣至少 7.5 mm。{{ui:prop.skadisBoard}} 為 5 mm，與常見洞洞板相同。{{ui:prop.skadisScrewHoles}} 會在每個角上、欄中沒有槽的位置開一個用於 4 mm 螺絲的錐形沉頭孔，背後帶一個圓形墊柱，讓洞洞板離開牆面；{{ui:prop.skadisSpacer}} 預設為 8 mm：掛鉤會伸到洞洞板後面約 4 mm，那裡需要留出空間。{{ui:prop.skadisClearance}} 讓每側的槽加大這麼多，因為列印出來的孔會稍小一些。比印表機平台更大的洞洞板，可以用 {{ui:editor.tool.split}} 工具分割。列印洞洞板時正面朝下平放，墊柱朝上。
 
 ## 鉸鏈
 

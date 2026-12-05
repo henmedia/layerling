@@ -716,7 +716,35 @@ function geometryMeshForShape(shape: WorkplaneShape): MeshData | null {
       });
       break;
     case "skadis":
-      geometry = createSkadisGeometry({ width, depth, height, skadisClearance: shape.skadisClearance, skadisFillet: shape.skadisFillet });
+      geometry = createSkadisGeometry({
+        width,
+        depth,
+        height,
+        skadisClearance: shape.skadisClearance,
+        skadisFillet: shape.skadisFillet,
+        skadisRound: shape.skadisRound,
+        skadisHookStyle: shape.skadisHookStyle,
+        skadisArm: shape.skadisArm,
+        skadisArmThickness: shape.skadisArmThickness,
+        skadisTip: shape.skadisTip,
+        skadisOpening: shape.skadisOpening,
+        skadisForkGap: shape.skadisForkGap,
+        skadisPart: shape.skadisPart,
+        skadisWall: shape.skadisWall,
+        skadisFloor: shape.skadisFloor,
+        skadisCornerRadius: shape.skadisCornerRadius,
+        skadisBoard: shape.skadisBoard,
+        skadisScrewHoles: shape.skadisScrewHoles,
+        skadisLabel: shape.skadisLabel,
+        skadisLabelWidth: shape.skadisLabelWidth,
+        skadisLabelHeight: shape.skadisLabelHeight,
+        skadisLabelThickness: shape.skadisLabelThickness,
+        skadisNotchLeft: shape.skadisNotchLeft,
+        skadisNotchFront: shape.skadisNotchFront,
+        skadisNotchRight: shape.skadisNotchRight,
+        skadisNotchWidth: shape.skadisNotchWidth,
+        skadisNotchDepth: shape.skadisNotchDepth,
+      });
       break;
     case "gear":
       geometry = createGearGeometry({

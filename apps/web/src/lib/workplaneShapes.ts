@@ -1016,6 +1016,28 @@ export function workplaneShapesEqual(a: WorkplaneShape, b: WorkplaneShape) {
     a.dovetailClearance === b.dovetailClearance &&
     a.skadisClearance === b.skadisClearance &&
     a.skadisFillet === b.skadisFillet &&
+    a.skadisRound === b.skadisRound &&
+    a.skadisHookStyle === b.skadisHookStyle &&
+    a.skadisArm === b.skadisArm &&
+    a.skadisArmThickness === b.skadisArmThickness &&
+    a.skadisTip === b.skadisTip &&
+    a.skadisOpening === b.skadisOpening &&
+    a.skadisForkGap === b.skadisForkGap &&
+    a.skadisPart === b.skadisPart &&
+    a.skadisWall === b.skadisWall &&
+    a.skadisFloor === b.skadisFloor &&
+    a.skadisCornerRadius === b.skadisCornerRadius &&
+    a.skadisBoard === b.skadisBoard &&
+    a.skadisScrewHoles === b.skadisScrewHoles &&
+    a.skadisLabel === b.skadisLabel &&
+    a.skadisLabelWidth === b.skadisLabelWidth &&
+    a.skadisLabelHeight === b.skadisLabelHeight &&
+    a.skadisLabelThickness === b.skadisLabelThickness &&
+    a.skadisNotchLeft === b.skadisNotchLeft &&
+    a.skadisNotchFront === b.skadisNotchFront &&
+    a.skadisNotchRight === b.skadisNotchRight &&
+    a.skadisNotchWidth === b.skadisNotchWidth &&
+    a.skadisNotchDepth === b.skadisNotchDepth &&
     JSON.stringify(a.lidFor ?? null) === JSON.stringify(b.lidFor ?? null) &&
     (a.insertFor?.body ?? null) === (b.insertFor?.body ?? null) &&
     a.loftBottomOutline === b.loftBottomOutline &&

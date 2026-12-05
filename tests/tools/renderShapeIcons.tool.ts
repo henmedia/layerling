@@ -909,3 +909,153 @@ describe("palette icons of the building parts", () => {
     }
   }, 120_000);
 });
+
+/** A Manifold body (the kernel's z up) as a picture's geometry (y up), with flat normals. */
+async function kernelGeometry(solid: { getMesh: () => { triVerts: Uint32Array; vertProperties: Float32Array; numProp: number } }) {
+  const mesh = solid.getMesh();
+  const { BufferGeometry, Float32BufferAttribute } = await import("three");
+  const positions: number[] = [];
+  for (let index = 0; index < mesh.triVerts.length; index += 1) {
+    const at = mesh.triVerts[index] * mesh.numProp;
+    positions.push(mesh.vertProperties[at], mesh.vertProperties[at + 2], -mesh.vertProperties[at + 1]);
+  }
+  const geometry = new BufferGeometry();
+  geometry.setAttribute("position", new Float32BufferAttribute(positions, 3));
+  geometry.computeVertexNormals();
+  return geometry;
+}
+
+describe("palette icons of the Nordic Hook and the tools beside the shapes", () => {
+  it("renders the Nordic Hook as a new one comes from the library, its hooks seen from behind", async () => {
+    const { createSkadisGeometry, DEFAULT_SKADIS_CLEARANCE, DEFAULT_SKADIS_FILLET, DEFAULT_SKADIS_HEIGHT, DEFAULT_SKADIS_PLATE, DEFAULT_SKADIS_WIDTH, skadisDepthForPlate } = await import("@/lib/skadisGeometry");
+    const geometry = createSkadisGeometry({
+      width: DEFAULT_SKADIS_WIDTH,
+      height: DEFAULT_SKADIS_HEIGHT,
+      depth: skadisDepthForPlate(DEFAULT_SKADIS_PLATE, DEFAULT_SKADIS_CLEARANCE),
+      skadisClearance: DEFAULT_SKADIS_CLEARANCE,
+      skadisFillet: DEFAULT_SKADIS_FILLET,
+    });
+    render({
+      name: "apps/web/public/assets/editor/shape-icons-gray/skadis.png",
+      height: DEFAULT_SKADIS_HEIGHT,
+      lay: false,
+      azimuth: 118,
+      elevation: 22,
+      build: () => geometry,
+    });
+  });
+
+  it("renders the Nordic Cup with two columns of hooks, its back ending beside them", async () => {
+    const runtime = await manifoldModule();
+    runtime.setup();
+    rememberManifoldRuntime(runtime);
+    const { createSkadisGeometry, DEFAULT_SKADIS_CLEARANCE, DEFAULT_SKADIS_FILLET, skadisDepthForHolder } = await import("@/lib/skadisGeometry");
+    const width = 74;
+    const height = 70;
+    const geometry = createSkadisGeometry({
+      width,
+      height,
+      depth: skadisDepthForHolder(width, DEFAULT_SKADIS_CLEARANCE),
+      skadisClearance: DEFAULT_SKADIS_CLEARANCE,
+      skadisFillet: DEFAULT_SKADIS_FILLET,
+      skadisPart: "cup",
+    });
+    render({
+      name: "apps/web/public/assets/editor/shape-icons-gray/skadisCup.png",
+      height,
+      lay: false,
+      azimuth: 125,
+      elevation: 32,
+      build: () => geometry,
+    });
+  });
+
+  it("renders the magnet pocket: a block with the pocket and its glue well, the magnet above it", async () => {
+    const runtime = await manifoldModule();
+    runtime.setup();
+    const { Manifold } = runtime;
+    const { MAGNET_POCKET_DEFAULTS, magnetPocketMeasures } = await import("@/lib/magnetPocket");
+    const measures = magnetPocketMeasures(MAGNET_POCKET_DEFAULTS);
+    const block = 14;
+    const thick = 6;
+    let body = Manifold.cube([block, block, thick], true).translate([0, 0, thick / 2]);
+    body = body.subtract(Manifold.cylinder(measures.pocketDepth + 1, measures.pocketDiameter / 2, measures.pocketDiameter / 2, 64).translate([0, 0, thick - measures.pocketDepth]));
+    body = body.subtract(Manifold.cylinder(measures.wellDepth + 0.01, measures.wellDiameter / 2, measures.wellDiameter / 2, 48).translate([0, 0, thick - measures.totalDepth]));
+    const magnet = Manifold.cylinder(MAGNET_POCKET_DEFAULTS.height, MAGNET_POCKET_DEFAULTS.diameter / 2, MAGNET_POCKET_DEFAULTS.diameter / 2, 64).translate([0, 0, thick + 5]);
+    const geometry = await kernelGeometry(Manifold.union([body, magnet]));
+    render({
+      name: "apps/web/public/assets/editor/shape-icons-gray/magnetPocket.png",
+      height: thick + 5 + MAGNET_POCKET_DEFAULTS.height,
+      lay: false,
+      azimuth: 30,
+      elevation: 40,
+      build: () => geometry,
+    });
+  });
+
+  it("renders the thread insert: a block with the insert's hole, the knurled insert above it", async () => {
+    const runtime = await manifoldModule();
+    runtime.setup();
+    const { Manifold, CrossSection } = runtime;
+    const { THREAD_INSERT_DEFAULT, THREAD_INSERT_SIZES } = await import("@/lib/threadInsert");
+    const spec = THREAD_INSERT_SIZES.find((entry) => entry.name === THREAD_INSERT_DEFAULT)!;
+    const block = 4 * spec.d3;
+    const thick = spec.L + 1.5;
+    let body = Manifold.cube([block, block, thick], true).translate([0, 0, thick / 2]);
+    body = body.subtract(Manifold.cylinder(spec.L + 1, spec.d3 / 2, spec.d3 / 2, 64).translate([0, 0, thick - spec.L]));
+    // The insert: a knurled sleeve a little wider than its hole, its thread a plain bore.
+    const ridges = 18;
+    const outer = spec.d3 / 2 + 0.25;
+    const knurl: Array<[number, number]> = [];
+    for (let step = 0; step < ridges * 2; step += 1) {
+      const angle = (step / (ridges * 2)) * Math.PI * 2;
+      const radius = step % 2 === 0 ? outer : outer - 0.35;
+      knurl.push([radius * Math.cos(angle), radius * Math.sin(angle)]);
+    }
+    const sleeve = new CrossSection([knurl]).subtract(CrossSection.circle(spec.d3 * 0.3, 48)).extrude(spec.L).translate([0, 0, thick + 4]);
+    const geometry = await kernelGeometry(Manifold.union([body, sleeve]));
+    render({
+      name: "apps/web/public/assets/editor/shape-icons-gray/threadInsert.png",
+      height: thick + 4 + spec.L,
+      lay: false,
+      azimuth: 30,
+      elevation: 40,
+      build: () => geometry,
+    });
+  });
+
+  it("renders the folding handle with its default measures, the handle swung up about its pins", async () => {
+    const runtime = await manifoldModule();
+    runtime.setup();
+    const { Manifold } = runtime;
+    const { FOLDING_HANDLE_DEFAULTS, foldingHandlePlan } = await import("@/lib/foldingHandle");
+    const plan = foldingHandlePlan(FOLDING_HANDLE_DEFAULTS);
+    const lift = 55;
+    // The plan's frame: x across, z along (in the kernel -y, so the bar is in front), elevation up (the kernel's z).
+    const solids = plan.parts.map((part) => {
+      let solid;
+      if (part.kind === "box") {
+        solid = Manifold.cube([part.width, part.depth, part.height], true).translate([part.x, -part.z, part.elevation + part.height / 2]);
+      } else {
+        const length = part.height;
+        const radius = part.width / 2;
+        let lying = Manifold.cylinder(length, radius, radius, 48, true);
+        if (part.kind === "tube") lying = lying.subtract(Manifold.cylinder(length + 1, radius - (part.wall ?? 1), radius - (part.wall ?? 1), 48, true));
+        solid = lying.rotate([0, 90, 0]).translate([part.x, -part.z, plan.axisHeight]);
+      }
+      // The handle turns about the pins' axis.
+      if (part.role === "handle") solid = solid.translate([0, 0, -plan.axisHeight]).rotate([-lift, 0, 0]).translate([0, 0, plan.axisHeight]);
+      return solid;
+    });
+    const geometry = await kernelGeometry(Manifold.union(solids));
+    geometry.computeBoundingBox();
+    render({
+      name: "apps/web/public/assets/editor/shape-icons-gray/foldingHandle.png",
+      height: geometry.boundingBox!.max.y,
+      lay: false,
+      azimuth: 30,
+      elevation: 26,
+      build: () => geometry,
+    });
+  });
+});
