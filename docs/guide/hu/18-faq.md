@@ -56,6 +56,12 @@ Az abban a böngészőben tárolt tervek törlődnek, és azok a korábbi válto
 
 Bővebben: [A terveid, a te biztonsági mentésed](chapter:files-and-saving#a-terveid-a-te-biztonsagi-mentesed)
 
+### A beállításaim nem maradnak meg az új terveknél. Mit tegyek?
+
+A beállítások ablakában tett változtatások a nyitott tervre vonatkoznak. Hogy minden új terv és minden megnyitott STL- vagy 3MF-fájl ezekkel induljon, nyomd meg a beállítások ablakának alján a {{ui:workspace.makeDefault}} gombot; ezután a gomb ezt mutatja: {{ui:workspace.defaultSaved}}. Egy forma tulajdonságainál a {{ui:inspector.saveDefaults}} csak az adott formafajta méretét, beállításait és színét jegyzi meg. Egy .lyl-fájl a saját beállításait hozza; a {{ui:workspace.useMyDefault}} az ilyen tervnek a tiédet adja. A layerling.com-on az alapértelmezés a böngésző tárhelyén van, ezért a böngészőadatok törlése, bezáráskor is, eltünteti.
+
+Bővebben: [A beállítások ablaka](chapter:view-and-workplane#a-beallitasok-ablaka)
+
 ### Hogyan térhetek vissza egy korábbi állapothoz?
 
 A visszavonás lépésről lépésre halad visszafelé. Az előzménynézet egy csúszkával minden lépést megmutat anélkül, hogy a tervet módosítaná, és bármelyikből új tervet tud készíteni. Ha a ma reggeli vagy a múlt heti állapot kell, a korábbi változatok listája egy régi változatot új tervként nyit meg, a jelenlegit pedig úgy hagyja, ahogy van.

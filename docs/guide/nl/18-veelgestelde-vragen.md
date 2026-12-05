@@ -56,6 +56,12 @@ De ontwerpen die in die browser zijn opgeslagen, worden verwijderd, net als de e
 
 Meer: [Jouw ontwerpen, jouw back-up](chapter:bestanden-en-opslaan#jouw-ontwerpen-jouw-back-up)
 
+### Mijn instellingen blijven niet voor nieuwe ontwerpen. Wat nu?
+
+Wijzigingen in het instellingenvenster gelden voor het ontwerp dat open is. Om elk nieuw ontwerp, en elk STL- of 3MF-bestand dat je opent, ermee te laten beginnen, druk je onderaan het instellingenvenster op {{ui:workspace.makeDefault}}; de knop toont dan {{ui:workspace.defaultSaved}}. {{ui:inspector.saveDefaults}} in de eigenschappen van een vorm onthoudt alleen grootte, instellingen en kleur van dat soort vorm. Een .lyl-bestand brengt zijn eigen instellingen mee; {{ui:workspace.useMyDefault}} geeft zo'n ontwerp de jouwe. Op layerling.com staat de standaard in de opslag van de browser, dus het wissen van browsergegevens, ook bij het sluiten, haalt hem weg.
+
+Meer: [Het instellingenvenster](chapter:weergave-en-werkvlak#het-instellingenvenster)
+
 ### Hoe kom ik terug bij een eerdere stand?
 
 Ongedaan maken gaat stap voor stap terug. De geschiedenisweergave toont met een schuifregelaar elke stap zonder het ontwerp te veranderen, en kan van elke stap een nieuw ontwerp maken. Voor een stand van eerder vandaag of van vorige week opent de lijst met eerdere versies een oude versie als nieuw ontwerp; het huidige blijft zoals het is.

@@ -56,6 +56,12 @@ Designene som er lagret i den nettleseren, blir slettet, og det samme blir de ti
 
 Mer: [Dine design, din sikkerhetskopi](chapter:files-and-saving#your-designs-your-backup)
 
+### Innstillingene mine blir ikke med til nye design. Hva gjør jeg?
+
+Endringer i innstillingsvinduet gjelder designet som er åpent. For at hvert nytt design og hver STL- eller 3MF-fil du åpner skal starte med dem, trykker du {{ui:workspace.makeDefault}} nederst i innstillingsvinduet; knappen viser da {{ui:workspace.defaultSaved}}. {{ui:inspector.saveDefaults}} i egenskapene til en form tar bare vare på størrelse, innstillinger og farge for den typen form. En .lyl-fil har med seg sine egne innstillinger; {{ui:workspace.useMyDefault}} gir et slikt design dine. På layerling.com ligger standarden i nettleserens lagring, så hvis nettleserens data slettes, også når den lukkes, forsvinner den.
+
+Mer: [Innstillingsvinduet](chapter:view-and-workplane#innstillingsvinduet)
+
 ### Hvordan kommer jeg tilbake til en tidligere tilstand?
 
 Angre går tilbake steg for steg. Historikkvisningen viser hvert steg med en glidebryter uten å endre designet, og kan lage et nytt design ut fra hvilket som helst av dem. For en tilstand fra tidligere i dag eller forrige uke åpner listen over tidligere versjoner en gammel versjon som et nytt design og lar det nåværende være som det er.

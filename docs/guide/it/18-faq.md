@@ -56,6 +56,12 @@ I progetti salvati in quel browser vengono eliminati, e così pure le versioni p
 
 Per saperne di più: [I tuoi progetti, il tuo backup](chapter:files-and-saving#i-tuoi-progetti-il-tuo-backup)
 
+### Le mie impostazioni non restano per i nuovi progetti. Cosa faccio?
+
+Le modifiche nella finestra delle impostazioni valgono per il progetto aperto. Perché ogni nuovo progetto, e ogni file STL o 3MF che apri, parta con esse, premi {{ui:workspace.makeDefault}} in fondo alla finestra delle impostazioni; il pulsante mostra poi {{ui:workspace.defaultSaved}}. {{ui:inspector.saveDefaults}} nelle proprietà di una forma conserva solo dimensioni, impostazioni e colore di quel tipo di forma. Un file .lyl porta con sé le proprie impostazioni; {{ui:workspace.useMyDefault}} dà le tue a un progetto così. Su layerling.com il predefinito è nella memoria del browser, quindi cancellare i dati del browser, anche alla chiusura, lo elimina.
+
+Per saperne di più: [La finestra delle impostazioni](chapter:view-and-workplane#la-finestra-delle-impostazioni)
+
 ### Come torno a uno stato precedente?
 
 Annulla torna indietro un passaggio alla volta. La vista cronologia mostra ogni passaggio con un cursore senza modificare il progetto, e può creare un nuovo progetto da uno qualsiasi di essi. Per uno stato di qualche ora prima o della settimana scorsa, l’elenco delle versioni precedenti apre una vecchia versione come nuovo progetto e lascia quello attuale com’è.

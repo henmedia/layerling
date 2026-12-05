@@ -56,6 +56,12 @@ Les designs enregistrés dans ce navigateur sont supprimés, tout comme les vers
 
 Pour en savoir plus : [Vos dessins, votre sauvegarde](chapter:files-and-saving#vos-dessins-votre-sauvegarde)
 
+### Mes réglages ne restent pas pour les nouveaux designs. Que faire ?
+
+Les changements dans la fenêtre des réglages s'appliquent au design ouvert. Pour que chaque nouveau design, et chaque fichier STL ou 3MF que vous ouvrez, commence avec eux, appuyez sur {{ui:workspace.makeDefault}} en bas de la fenêtre des réglages ; le bouton affiche alors {{ui:workspace.defaultSaved}}. {{ui:inspector.saveDefaults}} dans les propriétés d'une forme ne garde que la taille, les réglages et la couleur de ce type de forme. Un fichier .lyl apporte ses propres réglages ; {{ui:workspace.useMyDefault}} donne les vôtres à un tel design. Sur layerling.com, la valeur par défaut est gardée dans le stockage du navigateur : effacer les données du navigateur, même à sa fermeture, la supprime.
+
+Pour en savoir plus : [La fenêtre des réglages](chapter:view-and-workplane#la-fenetre-des-reglages)
+
 ### Comment revenir à un état antérieur ?
 
 L'annulation revient en arrière étape par étape. La vue historique montre chaque étape avec un curseur sans modifier le design, et peut créer un nouveau design à partir de n'importe laquelle. Pour un état datant de plus tôt dans la journée ou de la semaine dernière, la liste des versions précédentes ouvre une ancienne version comme nouveau design et laisse le design actuel tel quel.

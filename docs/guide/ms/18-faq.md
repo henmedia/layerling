@@ -56,6 +56,12 @@ Reka bentuk yang disimpan dalam pelayar tersebut akan dipadamkan, begitu juga ve
 
 Lagi: [Reka bentuk anda, sandaran anda](chapter:files-and-saving#your-designs-your-backup)
 
+### Tetapan saya tidak kekal untuk reka bentuk baharu. Apa perlu saya buat?
+
+Perubahan dalam tetingkap tetapan terpakai pada reka bentuk yang terbuka. Supaya setiap reka bentuk baharu, dan setiap fail STL atau 3MF yang anda buka, bermula dengannya, tekan {{ui:workspace.makeDefault}} di bahagian bawah tetingkap tetapan; butang itu kemudian menunjukkan {{ui:workspace.defaultSaved}}. {{ui:inspector.saveDefaults}} dalam sifat sesuatu bentuk hanya menyimpan saiz, tetapan dan warna jenis bentuk itu. Fail .lyl membawa tetapannya sendiri; {{ui:workspace.useMyDefault}} memberi reka bentuk sebegitu tetapan anda. Di layerling.com, lalai disimpan dalam storan pelayar, jadi mengosongkan data pelayar, juga semasa ditutup, akan membuangnya.
+
+Lagi: [Tetingkap tetapan](chapter:view-and-workplane#tetingkap-tetapan)
+
 ### Bagaimanakah cara kembali ke keadaan yang lebih awal?
 
 Buat asal mengundurkan langkah demi langkah. Paparan sejarah menunjukkan setiap langkah dengan peluncur tanpa mengubah reka bentuk, dan boleh mencipta reka bentuk baharu daripada mana-mana langkah tersebut. Untuk keadaan daripada awal hari ini atau minggu lepas, senarai versi terdahulu membuka versi lama sebagai reka bentuk baharu dan membiarkan reka bentuk semasa seperti sedia ada.

@@ -56,6 +56,12 @@ De designs, der er gemt i den browser, slettes, og det samme gør de tidligere v
 
 Mere: [Dine designs, din sikkerhedskopi](chapter:files-and-saving#dine-designs-din-sikkerhedskopi)
 
+### Mine indstillinger bliver ikke ved nye designs. Hvad gør jeg?
+
+Ændringer i indstillingsvinduet gælder det design, der er åbent. For at hvert nyt design og hver STL- eller 3MF-fil, du åbner, starter med dem, skal du trykke på {{ui:workspace.makeDefault}} nederst i indstillingsvinduet; knappen viser derefter {{ui:workspace.defaultSaved}}. {{ui:inspector.saveDefaults}} i en forms egenskaber gemmer kun størrelse, indstillinger og farve for den slags form. En .lyl-fil har sine egne indstillinger med; {{ui:workspace.useMyDefault}} giver et sådant design dine. På layerling.com ligger standarden i browserens lager, så hvis browserens data ryddes, også når den lukkes, forsvinder den.
+
+Mere: [Indstillingsvinduet](chapter:view-and-workplane#indstillingsvinduet)
+
 ### Hvordan kommer jeg tilbage til en tidligere tilstand?
 
 Fortryd går tilbage trin for trin. Historikvisningen viser hvert trin med en skyder uden at ændre designet og kan lave et nyt design ud fra et hvilket som helst af dem. Til en tilstand fra tidligere i dag eller sidste uge åbner listen over tidligere versioner en gammel version som et nyt design og lader det nuværende være, som det er.

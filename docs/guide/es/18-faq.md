@@ -56,6 +56,12 @@ Se eliminan los diseños guardados en ese navegador, y también las versiones an
 
 Más información: [Tus diseños, tu copia de seguridad](chapter:files-and-saving#tus-disenos-tu-copia-de-seguridad)
 
+### Mis ajustes no se mantienen en los diseños nuevos. ¿Qué hago?
+
+Los cambios en la ventana de ajustes se aplican al diseño abierto. Para que cada diseño nuevo, y cada archivo STL o 3MF que abras, empiece con ellos, pulsa {{ui:workspace.makeDefault}} abajo en la ventana de ajustes; el botón muestra entonces {{ui:workspace.defaultSaved}}. {{ui:inspector.saveDefaults}} en las propiedades de una forma solo guarda el tamaño, los ajustes y el color de ese tipo de forma. Un archivo .lyl trae sus propios ajustes; {{ui:workspace.useMyDefault}} le da a ese diseño los tuyos. En layerling.com el valor por defecto se guarda en el almacenamiento del navegador, así que borrar los datos del navegador, también al cerrarlo, lo elimina.
+
+Más información: [La ventana de ajustes](chapter:view-and-workplane#la-ventana-de-ajustes)
+
 ### ¿Cómo vuelvo a un estado anterior?
 
 Deshacer retrocede paso a paso. La vista del historial muestra cada paso con un control deslizante sin cambiar el diseño, y puede crear un diseño nuevo a partir de cualquiera de ellos. Para un estado de hace unas horas o de la semana pasada, la lista de versiones anteriores abre una versión antigua como diseño nuevo y deja el actual tal como está.

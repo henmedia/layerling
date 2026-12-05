@@ -56,6 +56,12 @@ Os projetos guardados nesse navegador são eliminados, tal como as versões ante
 
 Mais informações: [Os teus projetos, a tua cópia de segurança](chapter:files-and-saving#your-designs-your-backup)
 
+### As minhas definições não ficam para novos projetos. O que faço?
+
+As alterações na janela de definições aplicam-se ao projeto aberto. Para que cada novo projeto, e cada ficheiro STL ou 3MF que abrir, comece com elas, prima {{ui:workspace.makeDefault}} no fundo da janela de definições; o botão mostra então {{ui:workspace.defaultSaved}}. {{ui:inspector.saveDefaults}} nas propriedades de uma forma guarda apenas o tamanho, as definições e a cor desse tipo de forma. Um ficheiro .lyl traz as suas próprias definições; {{ui:workspace.useMyDefault}} dá as suas a esse projeto. No layerling.com a predefinição fica no armazenamento do navegador, por isso limpar os dados do navegador, também ao fechá-lo, apaga-a.
+
+Mais informações: [A janela de definições](chapter:view-and-workplane#a-janela-de-definicoes)
+
 ### Como volto a um estado anterior?
 
 Anular recua passo a passo. A vista do histórico mostra cada passo com um controlo deslizante sem alterar o projeto, e pode criar um projeto novo a partir de qualquer um deles. Para um estado de há umas horas ou da semana passada, a lista de versões anteriores abre uma versão antiga como projeto novo e deixa o atual como está.

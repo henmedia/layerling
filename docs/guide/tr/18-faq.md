@@ -56,6 +56,12 @@ O tarayıcıda saklanan tasarımlar ve layerling'in orada tuttuğu önceki sür�
 
 Ayrıntılar: [Tasarımlarınız, yedeğiniz](chapter:files-and-saving#your-designs-your-backup)
 
+### Ayarlarım yeni tasarımlarda kalmıyor. Ne yapmalıyım?
+
+Ayarlar penceresindeki değişiklikler açık olan tasarım için geçerlidir. Her yeni tasarımın ve açtığın her STL ya da 3MF dosyasının bunlarla başlaması için ayarlar penceresinin altındaki {{ui:workspace.makeDefault}} düğmesine bas; düğme ardından {{ui:workspace.defaultSaved}} gösterir. Bir şeklin özelliklerindeki {{ui:inspector.saveDefaults}} yalnızca o tür şeklin boyutunu, ayarlarını ve rengini saklar. Bir .lyl dosyası kendi ayarlarını getirir; {{ui:workspace.useMyDefault}} böyle bir tasarıma seninkileri verir. layerling.com'da varsayılan tarayıcının depolama alanında tutulur, bu yüzden tarayıcı verilerini silmek, kapanırken de olsa, onu siler.
+
+Ayrıntılar: [Ayarlar penceresi](chapter:view-and-workplane#ayarlar-penceresi)
+
 ### Daha eski bir duruma nasıl geri dönerim?
 
 Geri Al adım adım geriye gider. Geçmiş görünümü tasarımı değiştirmeden her adımı bir kaydırıcıyla gösterir ve bunların herhangi birinden yeni bir tasarım oluşturabilir. Bugünün erken saatlerinden veya geçen haftadan bir durum için, önceki sürümler listesi eski bir sürümü yeni bir tasarım olarak açar ve geçerli olanı olduğu gibi bırakır.

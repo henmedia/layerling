@@ -56,6 +56,12 @@ Smažou se návrhy uložené v tomto prohlížeči a také dřívější verze, 
 
 Více: [Vaše návrhy, vaše záloha](chapter:files-and-saving#vase-navrhy-vase-zaloha)
 
+### Moje nastavení se nedrží u nových návrhů. Co dělat?
+
+Změny v okně nastavení platí pro otevřený návrh. Aby s nimi začínal každý nový návrh i každý otevřený soubor STL nebo 3MF, stiskněte dole v okně nastavení {{ui:workspace.makeDefault}}; tlačítko pak ukáže {{ui:workspace.defaultSaved}}. {{ui:inspector.saveDefaults}} ve vlastnostech tvaru si pamatuje jen velikost, nastavení a barvu tohoto druhu tvaru. Soubor .lyl si nese vlastní nastavení; {{ui:workspace.useMyDefault}} dá takovému návrhu to vaše. Na layerling.com je výchozí nastavení uložené v úložišti prohlížeče, takže smazání dat prohlížeče, i při jeho zavření, ho odstraní.
+
+Více: [Okno nastavení](chapter:view-and-workplane#okno-nastaveni)
+
 ### Jak se vrátím k dřívějšímu stavu?
 
 Funkce Zpět se vrací krok za krokem. Prohlížení historie ukazuje pomocí posuvníku každý krok, aniž by návrh měnilo, a z kteréhokoli z nich umí vytvořit nový návrh. Pro stav z dnešního rána nebo z minulého týdne slouží seznam dřívějších verzí: otevře starou verzi jako nový návrh a ten současný nechá tak, jak je.

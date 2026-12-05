@@ -56,6 +56,12 @@ layerling 只能看到「檔案」App 顯示的內容，因為 iPad 上的檔案
 
 更多：[你的設計，你的備份](chapter:files-and-saving#your-designs-your-backup)
 
+### 我的設定在新設計中沒有保留，怎麼辦？
+
+設定視窗中的變更只作用於目前開啟的設計。要讓每個新設計以及你開啟的每個 STL 或 3MF 檔案都以這些設定開始，請按設定視窗底部的{{ui:workspace.makeDefault}}，按鈕隨後會顯示{{ui:workspace.defaultSaved}}。形狀屬性中的{{ui:inspector.saveDefaults}}只保存該類形狀的尺寸、設定和顏色。.lyl 檔案帶有自己的設定；{{ui:workspace.useMyDefault}}可把你的設定套用到這樣的設計上。在 layerling.com 上，預設值保存在瀏覽器儲存空間中，因此清除瀏覽器資料（包括關閉時自動清除）會將其刪除。
+
+更多：[設定視窗](chapter:view-and-workplane#the-settings-window)
+
 ### 怎樣回到先前的狀態？
 
 復原會一步一步往回走。歷史記錄檢視用滑桿顯示每一步，不會更動設計，還能從任一步建立新設計。如果想要今天稍早或上週的狀態，可以從早期版本清單把舊版本當成新設計開啟，目前的設計保持原樣。

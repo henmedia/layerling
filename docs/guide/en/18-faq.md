@@ -56,6 +56,12 @@ The designs stored in that browser are deleted, and so are the earlier versions 
 
 More: [Your designs, your backup](chapter:files-and-saving#your-designs-your-backup)
 
+### My settings do not stick for new designs. What do I do?
+
+Changes in the settings window apply to the design that is open. To start every new design with them, and every STL or 3MF file you open, press {{ui:workspace.makeDefault}} at the bottom of the settings window; the button then shows {{ui:workspace.defaultSaved}}. {{ui:inspector.saveDefaults}} in a shape's properties keeps only the size, settings and colour of that kind of shape. A .lyl file brings its own settings; {{ui:workspace.useMyDefault}} gives such a design yours. On layerling.com the default is kept in the browser's storage, so clearing the browser's data, also when it closes, takes it away.
+
+More: [The settings window](chapter:view-and-workplane#the-settings-window)
+
 ### How do I get back to an earlier state?
 
 Undo goes back step by step. The history view shows every step with a slider without changing the design, and can make a new design from any of them. For a state from earlier today or last week, the list of earlier versions opens an old version as a new design and leaves the current one as it is.

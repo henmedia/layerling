@@ -56,6 +56,12 @@ Projekty zapisane w tej przeglądarce zostaną usunięte, a także wcześniejsze
 
 Więcej: [Twoje projekty, twoja kopia](chapter:files-and-saving#twoje-projekty-twoja-kopia)
 
+### Moje ustawienia nie zostają dla nowych projektów. Co robić?
+
+Zmiany w oknie ustawień dotyczą otwartego projektu. Aby każdy nowy projekt i każdy otwierany plik STL lub 3MF zaczynał się z nimi, naciśnij {{ui:workspace.makeDefault}} na dole okna ustawień; przycisk pokaże wtedy {{ui:workspace.defaultSaved}}. {{ui:inspector.saveDefaults}} we właściwościach kształtu zapamiętuje tylko rozmiar, ustawienia i kolor tego rodzaju kształtu. Plik .lyl ma własne ustawienia; {{ui:workspace.useMyDefault}} nadaje takiemu projektowi twoje. Na layerling.com ustawienia domyślne są w pamięci przeglądarki, więc wyczyszczenie danych przeglądarki, także przy zamykaniu, je usuwa.
+
+Więcej: [Okno ustawień](chapter:view-and-workplane#okno-ustawien)
+
 ### Jak wrócić do wcześniejszego stanu?
 
 Cofanie idzie krok po kroku. Widok historii pokazuje suwakiem każdy krok bez zmieniania projektu i z każdego z nich potrafi zrobić nowy projekt. Gdy potrzebujesz stanu z dzisiejszego poranka albo z zeszłego tygodnia, lista wcześniejszych wersji otwiera starą wersję jako nowy projekt, a obecny zostawia bez zmian.

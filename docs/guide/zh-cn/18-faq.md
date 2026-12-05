@@ -56,6 +56,12 @@ layerling 只能看到“文件”App 显示的内容，因为 iPad 上的文件
 
 更多：[你的设计，你的备份](chapter:files-and-saving#your-designs-your-backup)
 
+### 我的设置在新设计中没有保留，怎么办？
+
+设置窗口中的更改只作用于当前打开的设计。要让每个新设计以及你打开的每个 STL 或 3MF 文件都以这些设置开始，请点击设置窗口底部的{{ui:workspace.makeDefault}}，按钮随后会显示{{ui:workspace.defaultSaved}}。形状属性中的{{ui:inspector.saveDefaults}}只保存该类形状的尺寸、设置和颜色。.lyl 文件带有自己的设置；{{ui:workspace.useMyDefault}}可把你的设置应用到这样的设计上。在 layerling.com 上，默认设置保存在浏览器存储中，因此清除浏览器数据（包括关闭时自动清除）会将其删除。
+
+更多：[设置窗口](chapter:view-and-workplane#the-settings-window)
+
 ### 怎样回到之前的状态？
 
 撤销会一步一步地后退。历史记录视图用滑块显示每一步，不会改动设计，还能从任意一步生成一个新设计。如果想要今天早些时候或上周的状态，可以在早期版本列表中把旧版本作为新设计打开，当前设计保持原样。

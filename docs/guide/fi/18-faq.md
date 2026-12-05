@@ -56,6 +56,12 @@ Kyseiseen selaimeen tallennetut suunnitelmat poistuvat, ja samoin katoavat sinne
 
 Lisätietoja: [Omat suunnitelmat, oma varmuuskopio](chapter:files-and-saving#your-designs-your-backup)
 
+### Asetukseni eivät pysy uusissa suunnitelmissa. Mitä teen?
+
+Asetusikkunan muutokset koskevat avointa suunnitelmaa. Jotta jokainen uusi suunnitelma ja jokainen avaamasi STL- tai 3MF-tiedosto alkaisi niillä, paina asetusikkunan alareunassa {{ui:workspace.makeDefault}}; painike näyttää sen jälkeen {{ui:workspace.defaultSaved}}. Muodon ominaisuuksien {{ui:inspector.saveDefaults}} muistaa vain sen muotolajin koon, asetukset ja värin. .lyl-tiedosto tuo omat asetuksensa; {{ui:workspace.useMyDefault}} antaa sellaiselle suunnitelmalle sinun asetuksesi. layerling.comissa oletus on selaimen tallennustilassa, joten selaimen tietojen tyhjentäminen, myös sulkemisen yhteydessä, poistaa sen.
+
+Lisätietoja: [Asetusikkuna](chapter:view-and-workplane#asetusikkuna)
+
 ### Miten palaan aiempaan tilaan?
 
 Kumoaminen siirtyy askel kerrallaan taaksepäin. Historianäkymä esittää kaikki vaiheet liukusäätimellä muuttamatta suunnitelmaa, ja mistä tahansa niistä voi luoda uuden suunnitelman. Jos haluat palata aiemmin tänään tai viime viikolla olleeseen tilaan, aiempien versioiden luettelo avaa vanhan version uutena suunnitelmana ja jättää nykyisen ennalleen.

@@ -56,6 +56,12 @@ Proiectele stocate în acel browser sunt șterse, la fel și versiunile anterioa
 
 Mai mult: [Proiectele tale, copia ta de siguranță](chapter:files-and-saving#your-designs-your-backup)
 
+### Setările mele nu rămân pentru proiectele noi. Ce fac?
+
+Modificările din fereastra de setări se aplică proiectului deschis. Ca fiecare proiect nou și fiecare fișier STL sau 3MF pe care îl deschizi să înceapă cu ele, apasă {{ui:workspace.makeDefault}} jos în fereastra de setări; butonul arată apoi {{ui:workspace.defaultSaved}}. {{ui:inspector.saveDefaults}} din proprietățile unei forme păstrează doar mărimea, setările și culoarea acelui tip de formă. Un fișier .lyl își aduce propriile setări; {{ui:workspace.useMyDefault}} îi dă unui astfel de proiect setările tale. Pe layerling.com implicitul stă în stocarea browserului, așa că ștergerea datelor browserului, și la închidere, îl elimină.
+
+Mai mult: [Fereastra de setări](chapter:view-and-workplane#fereastra-de-setari)
+
 ### Cum mă întorc la o stare anterioară?
 
 Anularea merge înapoi pas cu pas. Vederea istoricului arată fiecare pas cu un cursor, fără să modifice proiectul, și poate crea un proiect nou din oricare dintre ei. Pentru o stare de mai devreme azi sau de săptămâna trecută, lista versiunilor anterioare deschide o versiune veche ca proiect nou și lasă proiectul curent neschimbat.

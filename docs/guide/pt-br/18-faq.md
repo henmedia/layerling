@@ -56,6 +56,12 @@ Os projetos guardados naquele navegador são excluídos, assim como as versões 
 
 Saiba mais: [Seus projetos, seu backup](chapter:files-and-saving#your-designs-your-backup)
 
+### Minhas configurações não ficam para novos projetos. O que faço?
+
+As mudanças na janela de configurações valem para o projeto aberto. Para que cada novo projeto, e cada arquivo STL ou 3MF que você abrir, comece com elas, pressione {{ui:workspace.makeDefault}} na parte de baixo da janela de configurações; o botão passa a mostrar {{ui:workspace.defaultSaved}}. {{ui:inspector.saveDefaults}} nas propriedades de uma forma guarda só o tamanho, as configurações e a cor desse tipo de forma. Um arquivo .lyl traz suas próprias configurações; {{ui:workspace.useMyDefault}} dá as suas a esse projeto. No layerling.com o padrão fica no armazenamento do navegador, então limpar os dados do navegador, também ao fechá-lo, o apaga.
+
+Saiba mais: [A janela de configurações](chapter:view-and-workplane#a-janela-de-configuracoes)
+
 ### Como volto a um estado anterior?
 
 Desfazer volta passo a passo. A visualização do histórico mostra cada passo com um controle deslizante sem alterar o projeto, e pode criar um projeto novo a partir de qualquer um deles. Para um estado de mais cedo no mesmo dia ou da semana passada, a lista de versões anteriores abre uma versão antiga como projeto novo e deixa o atual como está.
