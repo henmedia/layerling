@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { exportMeshesToObj, type ObjExportMesh } from "@/lib/objExport";
+import { exportMeshesToObj, exportMeshesToObjBytes, type ObjExportMesh } from "@/lib/objExport";
 
 function duplicatedTetrahedron(): ObjExportMesh {
   const a: [number, number, number] = [0, 0, 0];
@@ -24,6 +24,12 @@ describe("OBJ export", () => {
     expect(vertices).toContain("v 0 0 10");
     expect(obj).toContain("# Z-up");
     expect(obj).not.toContain("# Y-up");
+  });
+
+  it("ends the file with a line break, or Bambu Studio drops the last triangle (Issue #2435)", () => {
+    const obj = exportMeshesToObj([duplicatedTetrahedron()]);
+    expect(obj).toMatch(/\nf \d+ \d+ \d+\n$/);
+    expect(new TextDecoder().decode(exportMeshesToObjBytes([duplicatedTetrahedron()]))).toBe(obj);
   });
 
   it("welds coincident triangle vertices so a closed mesh has no boundary edges", () => {

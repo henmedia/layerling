@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { disposeBoundsTree } from "three-mesh-bvh";
-import { colorSeparatedExportMeshes, exportBodiesWithLooseHoles, exportColorOrder, exportFaceColors, joinColorBodiesForObj, multicolorExportSolids, resolvedExportColor, unionOverlappingExportMeshes } from "@/lib/editorBooleans";
+import { colorSeparatedExportMeshes, exportBodiesWithLooseHoles, exportColorOrder, exportFaceColors, multicolorExportSolids, resolvedExportColor, unionOverlappingExportMeshes } from "@/lib/editorBooleans";
 import type { MeshData } from "@/lib/editorMeshCore";
 import { exportMeshesToObjBytes } from "@/lib/objExport";
 import { paintedExportFaceColors } from "@/lib/paintMesh";
@@ -26,7 +26,7 @@ export type MeshExportFile = {
 
 /**
  * The STL, 3MF or OBJ file of the given bodies: loose holes cut the bodies they reach (#203), bodies lying in each
- * other are joined (STL) or kept apart by colour (3MF; an OBJ joins touching ones again with colours per face), a group showing its parts in their own colours keeps
+ * other are joined (STL) or kept apart by colour (3MF, OBJ), a group showing its parts in their own colours keeps
  * them (#153) and a painted body its paint. `title` is the name a 3MF carries, `thumbnail` (PNG bytes) its picture.
  *
  * One function for the export window and the bridge, so that it can run in the geometry worker
@@ -50,8 +50,6 @@ export async function meshExportFile(shapes: readonly WorkplaneShape[], format: 
     return colors;
   };
   let bytes: Uint8Array;
-  // What the file holds: an OBJ may join bodies once more.
-  let written: readonly MeshData[] = joined.meshes;
   if (format === "stl") {
     bytes = new Uint8Array(exportMeshesToStl(joined.meshes));
   } else if (format === "3mf") {
@@ -64,15 +62,12 @@ export async function meshExportFile(shapes: readonly WorkplaneShape[], format: 
     bytes = await exportMeshesTo3mfAsync(bodies, { title, colorOrder: exportColorOrder(shapes), thumbnail });
   } else {
     const bodies = joined.meshes.map((mesh, index) => ({ ...mesh, color: resolvedExportColor(cutSolids[joined.quellen[index]]), faceColors: partFaceColors(mesh, joined.quellen[index]) }));
-    // A slicer reads an OBJ as one mesh: colour bodies that touch go as one closed body, or their shared walls break the infill (Issue #2435).
-    const objBodies = await joinColorBodiesForObj(bodies);
-    written = objBodies;
-    bytes = exportMeshesToObjBytes(objBodies);
+    bytes = exportMeshesToObjBytes(bodies);
   }
   return {
     bytes,
-    bodies: written.length,
-    triangles: written.reduce((total, mesh) => total + mesh.faces.length, 0),
+    bodies: joined.meshes.length,
+    triangles: joined.meshes.reduce((total, mesh) => total + mesh.faces.length, 0),
     merged: joined.verschmolzen,
     failed: joined.gescheitert + holeCutsFailed,
     splinters: joined.splinters,
