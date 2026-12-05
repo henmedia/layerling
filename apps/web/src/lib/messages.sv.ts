@@ -6570,6 +6570,8 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "split.stretchSubtitle": "Placera planet och gör sedan kroppen längre där",
   "split.stretchTargetHint": "Varje skuret objekt förblir en kropp och blir ett nät.",
   "split.stretchLength": "Längre med (minus: kortare)",
+  "split.stretchFlip": "Vänd riktning",
+  "split.stretchFlipHint": "Vänd pilen: då flyttas delen på andra sidan planet i stället, åt andra hållet",
   "split.stretchHelp": "Delen på den sida pilen pekar åt flyttas så långt bort, och snittet genom kroppen vid planet fyller mellanrummet: raka väggar blir längre, allt annat behåller sin storlek. Ett minusvärde tar bort en skiva med den tjockleken på pilens sida och flyttar resten tillbaka. Medan du ändrar längden visar en streckad kontur var den flyttade sidan hamnar, och en stund senare visas den förlängda delen genomskinlig.",
   "split.stretchApply": "Sträck ut",
   "split.stretchApplying": "Sträcker ut",

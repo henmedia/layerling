@@ -6,6 +6,10 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+### Splitting
+
+- **Stretch in the other direction (Discussion #2428, @BigToyBox):** Stretch always moved the part on the side the arrow points to, and the arrow always pointed along the axis, so a cube cut across X could only grow to the right. Under Stretch the Split panel now has **Flip direction**: the arrow turns round, the part on the other side of the plane moves instead, the other way, and the dashed end plane and the see-through preview follow. `layerling_split_objects` takes it as `stretchSide: "minus"`. The row **Align to workplane** is shown only when the workplane is moved or turned: on the base plate it did just what X, Y and Z do, and its buttons looked like a second copy of them. Guide chapter 5 in every language.
+
 ## 1.193.0
 
 

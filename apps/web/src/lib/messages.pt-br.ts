@@ -6480,6 +6480,8 @@ export const MESSAGES_PT_BR: Partial<Record<MessageKey, string>> = {
   "split.stretchSubtitle": "Posicione o plano e depois deixe o sólido mais longo ali",
   "split.stretchTargetHint": "Cada objeto interceptado continua um único sólido e vira uma malha.",
   "split.stretchLength": "Mais longo em (menos: mais curto)",
+  "split.stretchFlip": "Inverter direção",
+  "split.stretchFlipHint": "Vire a seta: então a parte do outro lado do plano se move, no sentido contrário",
   "split.stretchHelp": "A parte do lado para onde a seta aponta se afasta nessa distância, e o corte pelo sólido no plano preenche o vão: paredes retas ficam mais longas, todo o resto mantém o tamanho. Um valor negativo retira uma fatia dessa espessura do lado da seta e puxa o resto de volta. Enquanto você muda o comprimento, um contorno tracejado mostra onde o lado movido vai parar e, um instante depois, a parte esticada aparece translúcida.",
   "split.stretchApply": "Esticar",
   "split.stretchApplying": "Esticando",

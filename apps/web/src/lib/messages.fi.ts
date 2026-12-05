@@ -6474,6 +6474,8 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "split.stretchSubtitle": "Aseta taso paikalleen ja pidennä kappaletta siitä",
   "split.stretchTargetHint": "Jokainen tason leikkaama kohde pysyy yhtenä kappaleena ja muuttuu verkoksi.",
   "split.stretchLength": "Pidempi (miinus: lyhyempi)",
+  "split.stretchFlip": "Käännä suunta",
+  "split.stretchFlipHint": "Käännä nuoli: silloin tason toisella puolella oleva osa siirtyy, vastakkaiseen suuntaan",
   "split.stretchHelp": "Nuolen osoittamalla puolella oleva osa siirtyy tämän verran poispäin, ja kappaleen leikkauspinta tason kohdalla täyttää välin: suorat seinämät pitenevät, kaikki muu säilyttää kokonsa. Miinusarvo poistaa tämän paksuisen viipaleen nuolen puolelta ja siirtää loput takaisinpäin. Kun muutat pituutta, katkoviivaääriviiva näyttää, mihin siirretty puoli päätyy, ja hetken kuluttua venytetty osa näkyy läpikuultavana.",
   "split.stretchApply": "Venytä",
   "split.stretchApplying": "Venytetään",

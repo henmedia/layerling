@@ -6470,6 +6470,8 @@ export const MESSAGES_CS: Record<MessageKey, string> = {
   "split.stretchSubtitle": "Umístěte rovinu a prodlužte těleso v tomto místě",
   "split.stretchTargetHint": "Každý protnutý objekt zůstane jedním tělesem a stane se polygonovou sítí.",
   "split.stretchLength": "Delší o (minus: kratší)",
+  "split.stretchFlip": "Obrátit směr",
+  "split.stretchFlipHint": "Otočit šipku: posune se pak část na druhé straně roviny, opačným směrem",
   "split.stretchHelp": "Část na straně, kam ukazuje šipka, se posune o tuto délku a řez tělesem v rovině vyplní mezeru: rovné stěny se prodlouží, vše ostatní si zachová velikost. Záporná hodnota odebere na straně šipky plátek této tloušťky a zbytek přisune zpět. Při změně délky ukáže čárkovaný obrys, kam se posunutá strana dostane, a za chvíli se prodloužený díl zobrazí průhledně.",
   "split.stretchApply": "Protáhnout",
   "split.stretchApplying": "Protahování",

@@ -197,7 +197,7 @@ import { plateDisplayLabel, useBuildPlates } from "@/components/workplane/useBui
 import { zipSync } from "fflate";
 import { PlateBar } from "@/components/workplane/PlateBar";
 import { SplitPanel, type SplitConnectorPreviewState, type SplitMode, type SplitWorkplaneDirection } from "./workplane/SplitPanel";
-import { MAX_SPLIT_PIECES, NO_SPLIT_ROTATION, clampSplitPieces, modelSplitPieces, modelSplitPlane, snapSplitPositionToVertices, splitOrientationForNormal, splitPositionAlongWorkplane, splitAxisFromLabel, splitAxisLabel, splitShapeFromWorldPositions, splitRotationAxes, type SplitRotation } from "@/lib/modelSplit";
+import { MAX_SPLIT_PIECES, NO_SPLIT_ROTATION, clampSplitPieces, flipSplitPlaneSide, modelSplitPieces, modelSplitPlane, snapSplitPositionToVertices, splitOrientationForNormal, splitPositionAlongWorkplane, splitAxisFromLabel, splitAxisLabel, splitShapeFromWorldPositions, splitRotationAxes, type SplitRotation } from "@/lib/modelSplit";
 import { rememberSplitConnectors, splitConnectorStart } from "@/lib/splitConnectorMemory";
 import { connectorHoleRadius, connectorPinGhost, filamentDowelLength, filamentDowels, normalizeSplitConnectorOptions, splitConnectorDefaults, splitMagnetPocket, DOWEL_FILAMENT_DIAMETER, SPLIT_CONNECTOR_KINDS, type SplitConnectorOptions } from "@/lib/splitConnectors";
 import { AttachmentViewer } from "./workplane/AttachmentViewer";
@@ -572,6 +572,8 @@ type SplitSession = {
   /** Cut in two, or make each body longer at the plane by `stretch` mm (Discussions #506, #1569; minus: shorter). */
   mode: SplitMode;
   stretch: number;
+  /** Stretch moves the part on the arrow's back side instead (Discussion #2428): the arrow is turned round. */
+  stretchFlipped: boolean;
   /** How many pieces Split cuts into, 2 for the one plane (Discussion #2244); more spreads the planes evenly. */
   pieces: number;
   /**
@@ -8497,6 +8499,7 @@ export function LayerlingEditor({
       connectors: splitConnectorStart(splitConnectorDefaults(getPrinterPlay())),
       mode: "split",
       stretch: DEFAULT_STRETCH_LENGTH,
+      stretchFlipped: false,
       pieces: 2,
     });
     setNotice(t("status.splitReady"));
@@ -8640,14 +8643,15 @@ export function LayerlingEditor({
    */
   const [splitStretchPreview, setSplitStretchPreview] = useState<WorkplaneShape[] | null>(null);
   const splitStretchQuestion = splitSession && !splitSession.busy && splitSession.mode === "stretch" && Math.abs(splitSession.stretch) >= 0.001 && splitPlane
-    ? JSON.stringify([splitSession.stretch, splitPlane.normal, splitPlane.position, splitSession.targetIds, splitSession.sourceFingerprint])
+    ? JSON.stringify([splitSession.stretch, splitSession.stretchFlipped, splitPlane.normal, splitPlane.position, splitSession.targetIds, splitSession.sourceFingerprint])
     : "";
   useEffect(() => {
     setSplitStretchPreview(null);
     if (!splitStretchQuestion || !splitSession || !splitPlane) return;
     const controller = new AbortController();
     const length = splitSession.stretch;
-    const plane = { axis: splitPlane.axis, normal: splitPlane.normal, position: splitPlane.position };
+    const straight = { axis: splitPlane.axis, normal: splitPlane.normal, position: splitPlane.position };
+    const plane = splitSession.stretchFlipped ? flipSplitPlaneSide(straight) : straight;
     const targets = splitTargetShapes;
     const timer = window.setTimeout(() => {
       previewStretchOffThread(targets, plane, length, controller.signal).then((parts) => {
@@ -8708,7 +8712,7 @@ export function LayerlingEditor({
     // Into more pieces, one plane after the other, the lowest first, all in one undo step (Discussion #2244).
     const outcome = stretch === undefined && plane.others?.length
       ? await splitShapesIntoPieces(splitTargetShapes, [plane, ...plane.others], (targets, next) => splitShapesByPlaneOffThread(targets, next, stillCurrent, splitAbort.signal, connectors, undefined, rebuildStretchedGroupRef.current))
-      : await splitShapesByPlaneOffThread(splitTargetShapes, plane, stillCurrent, splitAbort.signal, connectors, stretch, rebuildStretchedGroupRef.current);
+      : await splitShapesByPlaneOffThread(splitTargetShapes, stretch !== undefined && session.stretchFlipped ? flipSplitPlaneSide(plane) : plane, stillCurrent, splitAbort.signal, connectors, stretch, rebuildStretchedGroupRef.current);
     if (splitRunRef.current !== runId) return;
     if (outcome.status === "stale" || !sourceContextIsCurrent()) {
       splitRunRef.current += 1;
@@ -19983,6 +19987,10 @@ export function LayerlingEditor({
         const stretch = params.stretch === undefined ? undefined : params.stretch as number;
         if (stretch !== undefined && (Math.abs(stretch) < 0.001 || Math.abs(stretch) > MAX_STRETCH_LENGTH)) throw new Error(`stretch must be between -${MAX_STRETCH_LENGTH} and ${MAX_STRETCH_LENGTH} mm, and not 0`);
         if (stretch !== undefined && connectorKind !== "none") throw new Error("A stretch keeps each body whole and takes no connectors - leave out connectors");
+        // Which side moves, as the panel's Flip direction (Discussion #2428): plus by default, minus the other one.
+        if (params.stretchSide !== undefined && params.stretchSide !== "plus" && params.stretchSide !== "minus") throw new Error("stretchSide must be plus or minus");
+        if (params.stretchSide !== undefined && stretch === undefined) throw new Error("stretchSide goes with stretch");
+        const stretchMinus = params.stretchSide === "minus";
         // Into more pieces of the same length, with the planes spread evenly (Discussion #2244), as the panel's Pieces.
         if (params.pieces !== undefined && !(typeof params.pieces === "number" && Number.isInteger(params.pieces) && params.pieces >= 2 && params.pieces <= MAX_SPLIT_PIECES)) {
           throw new Error(`pieces must be a whole number from 2 to ${MAX_SPLIT_PIECES}`);
@@ -20039,7 +20047,7 @@ export function LayerlingEditor({
         const asked = connectors.kind === "none" ? undefined : connectors;
         const outcome = plane.others?.length
           ? await splitShapesIntoPieces(targets, [plane, ...plane.others], (cutTargets, next) => splitShapesByPlaneOffThread(cutTargets, next, stillCurrent, geometryAbortRef.current?.signal, asked, undefined, rebuildStretchedGroupRef.current))
-          : await splitShapesByPlaneOffThread(targets, plane, stillCurrent, geometryAbortRef.current?.signal, asked, stretch, rebuildStretchedGroupRef.current);
+          : await splitShapesByPlaneOffThread(targets, stretchMinus ? flipSplitPlaneSide(plane) : plane, stillCurrent, geometryAbortRef.current?.signal, asked, stretch, rebuildStretchedGroupRef.current);
         if (outcome.status === "stale") throw new Error("The scene changed while splitting; run the command again");
         if (outcome.status === "failed") throw new Error(t(stretch === undefined ? "split.error.failed" : "split.error.stretchFailed", { name: outcome.shape.name, detail: outcome.error }));
         if (outcome.splitCount === 0) throw new Error("The plane does not cut through any of the objects - move it with position");
@@ -20057,6 +20065,7 @@ export function LayerlingEditor({
             min: plane.min,
             max: plane.max,
             stretch,
+            stretchSide: stretchMinus ? "minus" : "plus",
             stretchedIds: [...outcome.replacements.keys()],
             ...(outcome.closedHoles ? { closedHoles: outcome.closedHoles } : {}),
             objects: parts.map(mcpShapeSummary),
@@ -24346,6 +24355,7 @@ export function LayerlingEditor({
           splitPlane={splitPlane}
           splitConnectorMarks={splitConnectorMarks}
           splitStretchLength={splitSession && splitSession.mode === "stretch" ? splitSession.stretch : null}
+          splitStretchFlipped={Boolean(splitSession && splitSession.mode === "stretch" && splitSession.stretchFlipped)}
           splitStretchPreview={splitSession && splitSession.mode === "stretch" ? splitStretchPreview : null}
           onSplitPositionChange={changeSplitPosition}
           splitSurfacePick={Boolean(splitSession?.picking)}
@@ -25212,6 +25222,9 @@ export function LayerlingEditor({
           connectorPreview={splitConnectorPreview}
           mode={splitSession.mode}
           stretch={splitSession.stretch}
+          stretchFlipped={splitSession.stretchFlipped}
+          onStretchFlip={() => setSplitSession((current) => current && !current.busy ? { ...current, stretchFlipped: !current.stretchFlipped, error: null } : current)}
+          workplaneAlignable={!placementWorkplaneIsBase(placementWorkplane)}
           pieces={splitSession.pieces}
           onPiecesChange={changeSplitPieces}
           onModeChange={(mode) => setSplitSession((current) => current && !current.busy ? { ...current, mode, error: null } : current)}

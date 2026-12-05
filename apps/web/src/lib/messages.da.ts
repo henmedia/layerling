@@ -6185,6 +6185,8 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "split.stretchSubtitle": "Placer planet, og gør formen længere der",
   "split.stretchTargetHint": "Hvert skåret objekt forbliver én form og bliver til et mesh.",
   "split.stretchLength": "Længere med (minus: kortere)",
+  "split.stretchFlip": "Vend retning",
+  "split.stretchFlipHint": "Vend pilen: så flytter delen på den anden side af planet sig i stedet, den anden vej",
   "split.stretchHelp": "Delen på den side, pilen peger mod, flyttes så langt væk, og snittet gennem formen ved planet fylder hullet: Lige vægge bliver længere, alt andet beholder sin størrelse. En negativ værdi fjerner en skive så tyk på pilens side og flytter resten tilbage. Mens du ændrer længden, viser en stiplet kontur, hvor den flyttede side ender, og et øjeblik efter vises den strakte del gennemsigtigt.",
   "split.stretchApply": "Stræk",
   "split.stretchApplying": "Strækker",

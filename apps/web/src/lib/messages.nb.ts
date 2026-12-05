@@ -6474,6 +6474,8 @@ export const MESSAGES_NB: Partial<Record<MessageKey, string>> = {
   "split.stretchSubtitle": "Plasser planet, og gjør deretter legemet lengre der",
   "split.stretchTargetHint": "Hvert objekt som krysses, forblir ett legeme og blir et nett.",
   "split.stretchLength": "Lengre med (minus: kortere)",
+  "split.stretchFlip": "Snu retning",
+  "split.stretchFlipHint": "Snu pilen: da flytter delen på den andre siden av planet seg i stedet, den andre veien",
   "split.stretchHelp": "Delen på siden pilen peker mot, flyttes så langt bort, og snittet gjennom legemet ved planet fyller mellomrommet: rette vegger blir lengre, mens alt annet beholder størrelsen sin. En minusverdi tar ut en så tykk skive på pilsiden og flytter resten tilbake. Mens du endrer lengden, viser en stiplet kontur hvor den flyttede siden havner, og et øyeblikk senere vises den strukne delen gjennomsiktig.",
   "split.stretchApply": "Strekk",
   "split.stretchApplying": "Strekker",

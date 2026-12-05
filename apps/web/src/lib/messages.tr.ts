@@ -6474,6 +6474,8 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "split.stretchSubtitle": "Düzlemi konumlandırın, ardından gövdeyi oradan uzatın",
   "split.stretchTargetHint": "Kesişilen her nesne tek gövde olarak kalır ve bir ağa dönüşür.",
   "split.stretchLength": "Uzatma miktarı (eksi: kısaltır)",
+  "split.stretchFlip": "Yönü çevir",
+  "split.stretchFlipHint": "Oku çevir: bu kez düzlemin öbür yanındaki parça ters yönde kayar",
   "split.stretchHelp": "Okun gösterdiği taraftaki kısım bu kadar uzağa taşınır ve düzlemdeki gövde kesiti aradaki boşluğu doldurur: düz duvarlar uzar, diğer her şey boyutunu korur. Eksi bir değer ok yönünde o kalınlıkta bir dilim çıkarır ve geri kalanını geri taşır. Uzunluğu değiştirirken kesikli bir dış hat, taşınan tarafın nereye geleceğini gösterir; kısa bir süre sonra da uzatılan parça yarı saydam olarak gösterilir.",
   "split.stretchApply": "Uzat",
   "split.stretchApplying": "Uzatılıyor",
