@@ -13,7 +13,7 @@ layerling은 브라우저에서 바로 실행되는 3D 프린팅용 디자인 �
 
 이어서 작업할 파일이 이미 있다면 {{ui:dashboard.importGeometry}} 버튼을 사용하세요. layerling 디자인(`.lyl`)뿐만 아니라 STL, OBJ, 3MF, STEP 또는 SVG 파일도 불러올 수 있습니다.
 
-모든 디자인은 나중에 시작 페이지에 미리보기 이미지와 함께 표시됩니다. 디자인은 브라우저의 저장소에 보관되며 변경할 때마다 자동으로 저장되므로 별도의 저장 버튼이 없습니다. **layerling은 브라우저에 보관된 디자인에 대해 책임지지 않습니다.** 브라우저에 오류가 발생하거나 브라우저 업데이트로 문제가 생길 수 있으므로, 시작 페이지의 {{ui:dashboard.backupAll}} 기능을 사용해 디자인을 수시로 백업하거나 파일로 저장해 두시기 바랍니다. 백업한 파일은 {{ui:dashboard.restoreBackup}} 기능으로 복원할 수 있습니다. 디자인을 파일로 묶어 내보내고 공유하는 방법은 [파일 및 저장](chapter:files-and-saving)에서 다룹니다. 닫기 전에 알림을 받고 싶다면 설정(리본 메뉴의 톱니바퀴 아이콘)에서 {{ui:workspace.confirmTabClose}} 옵션을 켜세요. 그러면 디자인이 열려 있는 탭을 닫거나 새로고침하기 전에 브라우저가 확인창을 띄워 줍니다.
+모든 디자인은 나중에 시작 페이지에 미리보기 이미지와 함께 표시됩니다. 디자인은 브라우저의 저장소에 보관되며 변경할 때마다 자동으로 저장되므로 별도의 저장 버튼이 없습니다. **layerling은 브라우저에 보관된 디자인에 대해 책임지지 않습니다.** 브라우저에 오류가 발생하거나 브라우저 업데이트로 문제가 생길 수 있으므로, 시작 페이지의 {{ui:dashboard.backupAll}} 기능을 사용해 디자인을 수시로 백업하거나 파일로 저장해 두시기 바랍니다. 백업한 파일은 {{ui:dashboard.restoreBackup}} 기능으로 복원할 수 있습니다. 디자인을 파일로 묶어 내보내고 공유하는 방법은 [파일 및 저장](chapter:files-and-saving)에서 다룹니다. 닫기 전에 알림을 받고 싶다면 설정(리본 메뉴의 톱니바퀴 아이콘)에서 {{ui:workspace.confirmTabClose}} 옵션을 켜세요. 그러면 디자인이 열려 있는 탭을 닫거나 새로고침하기 전에 브라우저가 확인창을 띄워 줍니다. 이 설정은 이 브라우저의 모든 디자인에 적용됩니다.
 
 ## 편집기 한눈에 보기
 
@@ -86,7 +86,7 @@ layerling은 브라우저에서 바로 실행되는 3D 프린팅용 디자인 �
 
 ### 바닥글
 
-창 하단에는 여러 링크가 있습니다. {{ui:dashboard.sponsor}} 항목은 프로젝트를 후원할 수 있는 페이지로 이동하며, {{ui:dashboard.userGuide}} 항목은 이 가이드를 엽니다. {{ui:dashboard.forum}} 항목은 질문, 아이디어 및 버그 제보를 남길 수 있는 공간(GitHub Discussions, 독일어의 경우 drucktipps3d 포럼)으로 연결됩니다. {{ui:editor.bugReport}} 버튼은 버그 제보용 ZIP 파일을 생성하며, {{ui:dashboard.projectOnGitHub}} 항목은 GitHub 프로젝트 페이지로 이동하고, 버전 번호를 누르면 릴리스 노트가 열립니다. 법적 고지(Imprint) 및 개인정보 처리방침 링크는 현재 사용 중인 layerling 사본을 운영하는 주체에 따라 연결됩니다.
+창 하단에는 여러 링크가 있습니다. {{ui:dashboard.sponsor}} 항목은 프로젝트를 후원할 수 있는 페이지로 이동하며, {{ui:dashboard.userGuide}} 항목은 이 가이드를 엽니다. {{ui:dashboard.forum}} 항목은 질문, 아이디어 및 버그 제보를 남길 수 있는 공간(GitHub Discussions, 독일어의 경우 drucktipps3d 포럼)으로 연결됩니다. {{ui:editor.bugReport}} 버튼은 버그 제보용 ZIP 파일을 생성하며, {{ui:dashboard.projectOnGitHub}} 항목은 GitHub 프로젝트 페이지로 이동하고, 버전 번호를 누르면 릴리스 노트가 열립니다. 법적 고지(Imprint) 및 개인정보 처리방침 링크는 현재 사용 중인 layerling 사본을 운영하는 주체에 따라 연결됩니다. 시작 페이지에서 {{ui:dashboard.shortcutsLink}}은 키보드 단축키 목록을 엽니다. 법적 고지와 개인정보 처리방침은 그 아래 작은 줄의 상표 안내 옆에 있습니다.
 
 ### 집중 모드
 

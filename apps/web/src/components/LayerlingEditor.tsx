@@ -402,6 +402,8 @@ import { TopPanel, DirectExportFormat, SvgExportView, DxfExportView, ViewImageOp
 import { createEmbedHostLink, type EmbedHost, type EmbedHostLink } from "@/lib/embedHost";
 import { ToolbarMode, SketchShapeOptions, SecondaryToolbar } from "./workplane/SecondaryToolbar";
 import { useHeightColoursQuestion } from "./HeightColoursQuestion";
+import { confirmTabCloseOn } from "@/lib/confirmTabClose";
+import { useConfirmTabClose } from "@/lib/useConfirmTabClose";
 
 
 
@@ -3911,9 +3913,12 @@ export function LayerlingEditor({
   const plateResizeRef = useRef<((before: WorkplaneWorkspaceSettings, after: WorkplaneWorkspaceSettings) => void) | null>(null);
 
   // "Ask before closing the tab" (a setting, off): the browser's own "Leave site?" question while a design is open. The design is saved
-  // after every change anyway, so this is only a reminder; the wording is the browser's.
+  // after every change anyway, so this is only a reminder; the wording is the browser's. It holds for the whole browser
+  // (Discussion #2450); a browser that never chose follows the design's old setting.
+  const confirmTabCloseStored = useConfirmTabClose();
+  const confirmTabClose = confirmTabCloseOn(confirmTabCloseStored, workspaceSettings.confirmTabClose);
   useEffect(() => {
-    if (!workspaceSettings.confirmTabClose) return;
+    if (!confirmTabClose) return;
     const ask = (event: BeforeUnloadEvent) => {
       if (leaveGuardReleased()) return;
       event.preventDefault();
@@ -3921,7 +3926,7 @@ export function LayerlingEditor({
     };
     window.addEventListener("beforeunload", ask);
     return () => window.removeEventListener("beforeunload", ask);
-  }, [workspaceSettings.confirmTabClose]);
+  }, [confirmTabClose]);
   const snapGridRef = useRef(snapGrid);
   const placementElevationRef = useRef(placementElevation);
   const placementWorkplaneRef = useRef(placementWorkplane);

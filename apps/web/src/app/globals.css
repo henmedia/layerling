@@ -21628,3 +21628,8 @@ html[data-theme="dark"] .shape-inspector-header.movable .inspector-header-action
   color: #ffffff;
   background: #b85f08;
 }
+
+/* The legal pages sit in the trademark line on the start page (Discussion #2450): a little room round their dots. */
+.dashboard-trademark .dashboard-legal-dot {
+  margin: 0 6px;
+}

@@ -10,6 +10,7 @@ import { writeRibbonOrder } from "@/lib/ribbonOrder";
 import { writeRibbonToolOrder } from "@/lib/ribbonToolOrder";
 import { buildSettingsFile, readBrowserSettings, type SettingsFile } from "@/lib/settingsFile";
 import { setShapeColors } from "@/lib/shapeColors";
+import { setConfirmTabClose } from "@/lib/confirmTabClose";
 import { setToolbarSize } from "@/lib/toolbarSize";
 import { setViewCubePosition } from "@/lib/viewCubePosition";
 import { writeViewBars } from "@/lib/viewBars";
@@ -37,6 +38,7 @@ export function applySettingsFile(file: SettingsFile) {
   if (file.browser.ribbonFold) writeRibbonFold(file.browser.ribbonFold);
   if (file.browser.viewBars) writeViewBars(file.browser.viewBars);
   if (file.browser.favoriteTools) writeFavoriteTools(file.browser.favoriteTools);
+  if (typeof file.browser.confirmTabClose === "boolean") setConfirmTabClose(file.browser.confirmTabClose);
   // The file's profiles come to the ones of this browser; one of the same name is taken from the file. This
   // browser's own stay in any case: when both together are more than the list holds, it is the file's new
   // ones at the end that do not fit, not your own.

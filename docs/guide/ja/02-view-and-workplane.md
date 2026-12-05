@@ -165,7 +165,7 @@ summary: シーンの中を動きまわったり、まっすぐ正面から見�
 
 ### 設定ウィンドウ
 
-タイトル行の歯車（{{ui:editor.workspaceSettings}}）を押すと設定が開きます。左側に 9 つのグループがあります：{{ui:workspace.appearance}}、{{ui:workspace.controls}}、{{ui:workspace.output}}、{{ui:workspace.ribbon}}、{{ui:workspace.measurement}}、{{ui:workspace.workplane}}、{{ui:workspace.shapeDefaults}}、{{ui:workspace.history}}、{{ui:backups.settingsTitle}} です。変更はすぐに効きます。下の{{ui:workspace.makeDefault}}は、新しいデザインがそこから始まるように、いまの設定を初期値として保存します。開いたファイルはそれぞれの設定を持ってきますが、隣の{{ui:workspace.useMyDefault}}を押すと、単位はそのままにして、保存しておいた色やグリッドなどを開いているデザインに当てはめます。もしあなたの初期値にプリンターが設定されていれば、そのプリンターとプレートの大きさもいっしょに使われ、プリンターがなければデザインのプレートとプリンターがそのまま残ります。右上の{{ui:workspace.close}}でウィンドウを閉じます。このあと、設定を 1 つずつ見ていきます。
+タイトル行の歯車（{{ui:editor.workspaceSettings}}）を押すと設定が開きます。左側に 9 つのグループがあります：{{ui:workspace.appearance}}、{{ui:workspace.controls}}、{{ui:workspace.output}}、{{ui:workspace.ribbon}}、{{ui:workspace.measurement}}、{{ui:workspace.workplane}}、{{ui:workspace.shapeDefaults}}、{{ui:workspace.history}}、{{ui:backups.settingsTitle}} です。変更はすぐに効きます。下の{{ui:workspace.makeDefault}}は、新しいデザインがそこから始まるように、いまの設定を初期値として保存します。開いたファイルはそれぞれの設定を持ってきますが、隣の{{ui:workspace.useMyDefault}}を押すと、単位はそのままにして、保存しておいた色やグリッドなどを開いているデザインに当てはめます。もしあなたの初期値にプリンターが設定されていれば、そのプリンターとプレートの大きさもいっしょに使われ、プリンターがなければデザインのプレートとプリンターがそのまま残ります。右上の{{ui:workspace.close}}でウィンドウを閉じます。このあと、設定を 1 つずつ見ていきます。スタートページでは、上の{{ui:dashboard.settings}}がデザインなしで同じウィンドウを開きます。そこでの変更はすぐに新しいデザインの既定になり、デザインと既定のあいだで設定を移すボタンはありません。{{ui:backups.settingsTitle}}など、このブラウザーに属する項目はどちらでも同じです。
 
 その上にある{{ui:profiles.title}}では、プリンターごとに 1 つずつというように、いくつもの設定のセットを持っておけます。{{ui:profiles.save}}はウィンドウの設定に名前を付けてこのブラウザーに最大 12 個まで保存し、{{ui:profiles.apply}}は{{ui:workspace.useMyDefault}}と同じように、プリンターとプレート、スナップ刻みもふくめて開いているデザインに当てはめます。設定ファイルにもこれらがいっしょに保存されます。
 

@@ -13,7 +13,7 @@ Otwórz [layerling.com](https://layerling.com/). Na stronie startowej kliknij {{
 
 Jeśli masz już plik, nad którym chcesz pracować dalej, użyj {{ui:dashboard.importGeometry}}. Działa to z projektami layerling (`.lyl`), a także z plikami STL, OBJ, 3MF, STEP i SVG.
 
-Wszystkie Twoje projekty pojawiają się potem na stronie startowej z obrazkiem podglądu. Są przechowywane w pamięci przeglądarki i zapisywane automatycznie po każdej zmianie, dlatego nie ma przycisku zapisu. **layerling nie ponosi odpowiedzialności za projekty przechowywane w przeglądarce.** Przeglądarka może zawieść, a jej aktualizacja może narobić kłopotów, więc co jakiś czas rób kopię zapasową projektów przyciskiem {{ui:dashboard.backupAll}} na stronie startowej albo zapisuj je jako pliki. Kopię przywraca {{ui:dashboard.restoreBackup}}. Jak spakować projekty do pliku i komuś je przekazać, opisuje rozdział [Pliki i zapis](chapter:files-and-saving). Jeśli chcesz mieć przypomnienie, włącz {{ui:workspace.confirmTabClose}} w ustawieniach (koło zębate na wstążce): przeglądarka zapyta wtedy przed zamknięciem lub odświeżeniem karty z otwartym projektem.
+Wszystkie Twoje projekty pojawiają się potem na stronie startowej z obrazkiem podglądu. Są przechowywane w pamięci przeglądarki i zapisywane automatycznie po każdej zmianie, dlatego nie ma przycisku zapisu. **layerling nie ponosi odpowiedzialności za projekty przechowywane w przeglądarce.** Przeglądarka może zawieść, a jej aktualizacja może narobić kłopotów, więc co jakiś czas rób kopię zapasową projektów przyciskiem {{ui:dashboard.backupAll}} na stronie startowej albo zapisuj je jako pliki. Kopię przywraca {{ui:dashboard.restoreBackup}}. Jak spakować projekty do pliku i komuś je przekazać, opisuje rozdział [Pliki i zapis](chapter:files-and-saving). Jeśli chcesz mieć przypomnienie, włącz {{ui:workspace.confirmTabClose}} w ustawieniach (koło zębate na wstążce): przeglądarka zapyta wtedy przed zamknięciem lub odświeżeniem karty z otwartym projektem. To ustawienie obowiązuje dla każdego projektu w tej przeglądarce.
 
 ## Edytor w skrócie
 
@@ -86,7 +86,7 @@ Przełącznik **mm | in** obok {{ui:inspector.snapGrid}} zmienia dla tego projek
 
 ### Stopka
 
-Na dole okna: {{ui:dashboard.sponsor}} prowadzi do strony, na której możesz wesprzeć projekt; {{ui:dashboard.userGuide}} otwiera tę instrukcję; {{ui:dashboard.forum}} prowadzi do miejsca na pytania, pomysły i zgłoszenia błędów (dyskusje na GitHubie, a po niemiecku forum drucktipps3d); {{ui:editor.bugReport}} tworzy plik ZIP do zgłoszenia błędu; {{ui:dashboard.projectOnGitHub}} prowadzi do projektu na GitHubie, a numer wersji otwiera listę zmian. Odnośniki do noty prawnej i polityki prywatności należą do tego, kto prowadzi używaną przez Ciebie kopię layerling.
+Na dole okna: {{ui:dashboard.sponsor}} prowadzi do strony, na której możesz wesprzeć projekt; {{ui:dashboard.userGuide}} otwiera tę instrukcję; {{ui:dashboard.forum}} prowadzi do miejsca na pytania, pomysły i zgłoszenia błędów (dyskusje na GitHubie, a po niemiecku forum drucktipps3d); {{ui:editor.bugReport}} tworzy plik ZIP do zgłoszenia błędu; {{ui:dashboard.projectOnGitHub}} prowadzi do projektu na GitHubie, a numer wersji otwiera listę zmian. Odnośniki do noty prawnej i polityki prywatności należą do tego, kto prowadzi używaną przez Ciebie kopię layerling. Na stronie startowej {{ui:dashboard.shortcutsLink}} otwiera listę skrótów klawiszowych, a nota prawna i polityka prywatności są w małym wierszu poniżej, obok informacji o znaku towarowym.
 
 ### Tryb skupienia
 

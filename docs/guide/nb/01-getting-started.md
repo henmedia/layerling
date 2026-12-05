@@ -13,7 +13,7 @@ layerling er et designprogram for 3D-utskrift som kjører rett i nettleseren din
 
 Hvis du allerede har en fil du vil jobbe videre med, bruker du {{ui:dashboard.importGeometry}}. Det fungerer for design laget i layerling (`.lyl`) så vel som STL-, OBJ-, 3MF-, STEP- eller SVG-filer.
 
-Alle designene dine dukker senere opp på startsiden med et forhåndsbilde. De ligger lagret i nettleserens lager og lagres automatisk etter hver endring, så det finnes ingen lagre-knapp. **layerling tar ikke ansvar for design som oppbevares i nettleseren.** En nettleser kan svikte, eller en nettleseroppdatering kan skape problemer, så ta en sikkerhetskopi av designene dine innimellom med {{ui:dashboard.backupAll}} på startsiden, eller lagre dem som filer. En sikkerhetskopi henter du tilbake med {{ui:dashboard.restoreBackup}}. Hvordan du pakker design inn i en fil og deler dem videre, står i [Filer og lagring](chapter:files-and-saving). Hvis du vil ha en påminnelse, kan du slå på {{ui:workspace.confirmTabClose}} i innstillingene (tannhjulet i verktøybåndet): da spør nettleseren før en fane med et åpent design lukkes eller lastes inn på nytt.
+Alle designene dine dukker senere opp på startsiden med et forhåndsbilde. De ligger lagret i nettleserens lager og lagres automatisk etter hver endring, så det finnes ingen lagre-knapp. **layerling tar ikke ansvar for design som oppbevares i nettleseren.** En nettleser kan svikte, eller en nettleseroppdatering kan skape problemer, så ta en sikkerhetskopi av designene dine innimellom med {{ui:dashboard.backupAll}} på startsiden, eller lagre dem som filer. En sikkerhetskopi henter du tilbake med {{ui:dashboard.restoreBackup}}. Hvordan du pakker design inn i en fil og deler dem videre, står i [Filer og lagring](chapter:files-and-saving). Hvis du vil ha en påminnelse, kan du slå på {{ui:workspace.confirmTabClose}} i innstillingene (tannhjulet i verktøybåndet): da spør nettleseren før en fane med et åpent design lukkes eller lastes inn på nytt. Innstillingen gjelder for alle design i denne nettleseren.
 
 ## Oversikt over editoren
 
@@ -86,7 +86,7 @@ Bryteren **mm | in** ved siden av {{ui:inspector.snapGrid}} endrer enheten, rute
 
 ### Bunnteksten
 
-Nederst i vinduet: {{ui:dashboard.sponsor}} fører til siden der du kan støtte prosjektet; {{ui:dashboard.userGuide}} åpner denne veiledningen; {{ui:dashboard.forum}} fører til stedet for spørsmål, ideer og feilrapporter (diskusjonene på GitHub, eller forumet til drucktipps3d på tysk); {{ui:editor.bugReport}} lager en ZIP-fil til en feilrapport; {{ui:dashboard.projectOnGitHub}} fører til prosjektet på GitHub, og versjonsnummeret åpner utgivelsesnotatene. Lenkene til impressum og personvernerklæring tilhører den som driver kopien av layerling du bruker.
+Nederst i vinduet: {{ui:dashboard.sponsor}} fører til siden der du kan støtte prosjektet; {{ui:dashboard.userGuide}} åpner denne veiledningen; {{ui:dashboard.forum}} fører til stedet for spørsmål, ideer og feilrapporter (diskusjonene på GitHub, eller forumet til drucktipps3d på tysk); {{ui:editor.bugReport}} lager en ZIP-fil til en feilrapport; {{ui:dashboard.projectOnGitHub}} fører til prosjektet på GitHub, og versjonsnummeret åpner utgivelsesnotatene. Lenkene til impressum og personvernerklæring tilhører den som driver kopien av layerling du bruker. På startsiden åpner {{ui:dashboard.shortcutsLink}} listen over hurtigtaster, og kolofon og personvernerklæring står i den lille linjen under, ved siden av varemerkemerknaden.
 
 ### Fokusmodus
 

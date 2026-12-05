@@ -23,6 +23,8 @@ import { useToolbarSize } from "@/lib/useToolbarSize";
 import { useSimpleMode } from "@/lib/useSimpleMode";
 import { useShapeColors } from "@/lib/useShapeColors";
 import { setShapeColors } from "@/lib/shapeColors";
+import { confirmTabCloseOn, setConfirmTabClose } from "@/lib/confirmTabClose";
+import { useConfirmTabClose } from "@/lib/useConfirmTabClose";
 import { isSimpleModeFixed, setSimpleMode } from "@/lib/simpleMode";
 import { useViewCubePosition } from "@/lib/useViewCubePosition";
 import { useViewBars, writeViewBars } from "@/lib/viewBars";
@@ -574,6 +576,7 @@ export function WorkspaceSettingsModal({
   onMakeDefault,
   onMakeFitTest,
   onClose,
+  forNewDesigns = false,
 }: {
   workspace: WorkspaceSettings;
   snap: GridSize;
@@ -596,6 +599,11 @@ export function WorkspaceSettingsModal({
   /** Puts the fit test on the plate (fitTest.ts); the window closes for it. */
   onMakeFitTest?: () => void;
   onClose: () => void;
+  /**
+   * Opened from the start page (Discussion #2450): no design is open, so the window edits this browser's default for
+   * new designs, saved at once, and the buttons that move settings between a design and the default are left out.
+   */
+  forNewDesigns?: boolean;
 }) {
   const [defaultSaved, setDefaultSaved] = useState(false);
   // A default saved earlier or just now: what "Use my default" puts on this design (#754).
@@ -612,6 +620,8 @@ export function WorkspaceSettingsModal({
   const showsSection = (section: WorkspaceSettingsSection) => searching || activeSection === section;
   const toolbarSize = useToolbarSize();
   const shapeColors = useShapeColors();
+  // For the whole browser, not the design (Discussion #2450).
+  const confirmTabClose = confirmTabCloseOn(useConfirmTabClose(), workspace.confirmTabClose);
   const viewCubePosition = useViewCubePosition();
   const viewBars = useViewBars();
   const [selectedShapeKind, setSelectedShapeKind] = useState<ShapeKind>(toolbarShapeAssets[0].kind);
@@ -847,7 +857,7 @@ export function WorkspaceSettingsModal({
       className="workspace-modal"
       role="dialog"
       aria-modal="true"
-      aria-label={t("workspace.title")}
+      aria-label={forNewDesigns ? t("workspace.titleNewDesigns") : t("workspace.title")}
       // Editor and viewport both listen for keys on the window; while the settings are open no key works on the
       // design behind them, and Escape closes the settings (in the search field it empties the search first).
       onKeyDown={(event) => {
@@ -868,7 +878,7 @@ export function WorkspaceSettingsModal({
         onPointerDown={(event) => event.stopPropagation()}
       >
         <header className="workspace-modal-header movable" title={t("panel.moveHint")} {...movable.handleProps}>
-          <strong>{t("workspace.title")}</strong>
+          <strong>{forNewDesigns ? t("workspace.titleNewDesigns") : t("workspace.title")}</strong>
           <div className="panel-header-actions">
             <GuideHelpLink section={searching ? "settingsSearch" : SETTINGS_HELP_SECTION[activeSection]} />
             <button aria-label={t("workspace.close")} onClick={onClose}>
@@ -1476,8 +1486,8 @@ export function WorkspaceSettingsModal({
                   <WorkspaceToggle
                     label={t("workspace.confirmTabClose")}
                     description={t("workspace.confirmTabCloseHint")}
-                    checked={workspace.confirmTabClose}
-                    onChange={(confirmTabClose) => patchWorkspace({ confirmTabClose })}
+                    checked={confirmTabClose}
+                    onChange={setConfirmTabClose}
                   />
                 </section>
               ) : null}
@@ -1963,9 +1973,9 @@ export function WorkspaceSettingsModal({
               onSnapChange={onSnapChange}
             />
             <div className="workspace-modal-footer">
-              <span className="workspace-footer-hint">{t("workspace.footerHint")}</span>
+              <span className="workspace-footer-hint">{forNewDesigns ? t("workspace.footerHintNewDesigns", { button: t("workspace.useMyDefault") }) : t("workspace.footerHint")}</span>
               <div className="workspace-footer-buttons">
-                {savedDefault ? (
+                {savedDefault && !forNewDesigns ? (
                   <button
                     className="make-default-button"
                     title={t("workspace.useMyDefaultHint")}
@@ -1979,7 +1989,7 @@ export function WorkspaceSettingsModal({
                   </button>
                 ) : null}
                 <SettingsFileButtons workspace={workspace} snap={snap} onWorkspaceChange={onWorkspaceChange} onSnapChange={onSnapChange} />
-                <button
+                {forNewDesigns ? null : <button
                   className="make-default-button"
                   onClick={() => {
                     onMakeDefault();
@@ -1987,7 +1997,7 @@ export function WorkspaceSettingsModal({
                   }}
                 >
                   {defaultSaved ? t("workspace.defaultSaved") : t("workspace.makeDefault")}
-                </button>
+                </button>}
               </div>
             </div>
           </div>

@@ -5,7 +5,7 @@ import { NoticeHelpLink } from "@/components/NoticeHelpLink";
 import { clearDesignOpening, forgetDesignOpening, markDesignOpening, takeUnfinishedOpening } from "@/lib/openingDesignGuard";
 import { editorAddress } from "@/lib/editorAddress";
 import { keepShownSelection, localDesignKey, selectionHasStale, serverDesignKey, toggleDesignSelection } from "@/lib/designSelection";
-import { Archive, ArchiveRestore, Check, History, CheckSquare, Clock3, Copy, CopyPlus, EllipsisVertical, FileText, Folder, FolderInput, FolderKanban, FolderPlus, FolderUp, Grid3X3, List, LoaderCircle, MonitorDown, Pencil, Plus, RefreshCw, Search, Server, Shapes, SlidersHorizontal, Sparkles, Trash2, X } from "lucide-react";
+import { Archive, ArchiveRestore, Check, History, CheckSquare, Clock3, Copy, CopyPlus, EllipsisVertical, FileText, Folder, FolderInput, FolderKanban, FolderPlus, FolderUp, Grid3X3, List, LoaderCircle, MonitorDown, Pencil, Plus, RefreshCw, Search, Server, Shapes, Settings, SlidersHorizontal, Sparkles, Trash2, X } from "lucide-react";
 import { cardMenuShouldOpenUp } from "@/lib/cardMenuPlacement";
 import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type DragEvent } from "react";
 import { AppFooter } from "@/components/AppFooter";
@@ -99,6 +99,7 @@ import { relieveOverFineCadMeshes, type RemeshCadBrep } from "@/lib/cadMeshRelie
 import { backupDesignAlreadyThere, backupDifference, designsWithoutStoredContent, backupRefillsDesign, backupEntryPaths, backupFileName, backupFolderPaths, backupNamePrefix, backupThumbnailPath, unpackBackupFolders, isBackupFileName, createBackupWriter, listBackupDesigns, readBackupDesign, unpackBackupSettingsText, SETTINGS_BACKUP_FILE, zipHoldsDesigns, type BackupDiffersChoice } from "@/lib/projectBackup";
 import { BackupDiffersDialog } from "@/components/BackupDiffersDialog";
 import { BackupLostDialog } from "@/components/BackupLostDialog";
+import { StartPageSettings } from "@/components/StartPageSettings";
 import { applySettingsFile, browserSettingsFile } from "@/lib/applySettingsFile";
 import { parseSettingsFile, settingsFileText } from "@/lib/settingsFile";
 import { CUSTOM_SHAPES_FOLDER } from "@/lib/customShapesServer";
@@ -4381,6 +4382,8 @@ function Dashboard({
   latestThumbnailUrl: string | null;
 }) {
   const language = useLanguage();
+  // The settings window from the start page (Discussion #2450).
+  const [settingsOpen, setSettingsOpen] = useState(false);
   // Without a server there are only the browser's designs. When every new design must go to the server and this
   // browser holds none of its own, there are only the server's.
   const backupNote = useMemo(() => backupNoteState(localDesigns, lastFullBackup), [localDesigns, lastFullBackup]);
@@ -4912,10 +4915,22 @@ function Dashboard({
           ) : null}
         </div>
         <div className="dashboard-topbar-actions">
+          {/* The settings without a design open (Discussion #2450): the default for new designs and this browser's own. */}
+          <button
+            type="button"
+            className={`theme-switch-button dashboard-settings-button${settingsOpen ? " active" : ""}`}
+            aria-label={t("dashboard.settings")}
+            title={t("dashboard.settingsHint")}
+            onClick={() => setSettingsOpen(true)}
+          >
+            <Settings size={14} aria-hidden="true" />
+            <span className="theme-switch-label">{t("dashboard.settings")}</span>
+          </button>
           <ThemeSwitch />
           <LanguageSwitch />
         </div>
       </header>
+      {settingsOpen ? <StartPageSettings onClose={() => setSettingsOpen(false)} /> : null}
 
       <div className="dashboard-layout">
         <section className={`dashboard-main${hasProjects ? " has-projects" : ""}`} aria-label={activeSection === "shared" ? t("shared.title") : t("dashboard.projects")}>

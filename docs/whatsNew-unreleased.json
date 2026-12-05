@@ -43,5 +43,19 @@
       "de": "Hatte der Browser den Inhalt von Entwürfen verloren, während ihre Karten noch Formen zählten, kamen sie bisher leer in jede Sicherung. Die stündliche Sicherung in den Sicherungsordner verdrängte so nach drei Stunden die guten älteren Sicherungen.\n\nJetzt bleibt der Sicherungsordner dann, wie er ist, und die Startseite sagt es. „Alle sichern“ nennt solche Entwürfe vorher und warnt davor, die Sicherung über eine ältere zu speichern. Beim Wiederherstellen nennt die Meldung Entwürfe, die schon in der Sicherung leer waren.",
       "en": "When the browser had lost the content of designs while their cards still counted shapes, they went into every backup empty. The hourly backup into the backup folder then pushed the good older backups out after three hours.\n\nNow the backup folder is left as it is, and the start page says so. Back up all names such designs first and warns not to save the backup over an older one. A restore names designs that were already empty in the backup."
     }
+  },
+  {
+    "topic": {
+      "de": "Startseite",
+      "en": "Start page"
+    },
+    "title": {
+      "de": "Einstellungen auf der Startseite",
+      "en": "Settings on the start page"
+    },
+    "body": {
+      "de": "Oben auf der Startseite, neben Farbschema und Sprache, öffnet „Einstellungen“ jetzt das Einstellungsfenster, ohne dass ein Entwurf offen sein muss. Was du dort änderst, gilt als Vorgabe für neue Entwürfe; die Sicherungen und die anderen Einstellungen des Browsers sind dieselben wie im Entwurf.\n\n„Vor dem Schließen des Tabs fragen“ gilt jetzt für den ganzen Browser statt für einen einzelnen Entwurf. Die Fußleiste ist kürzer und hat einen Link zu den Tastenkürzeln.",
+      "en": "At the top of the start page, beside the theme and the language, Settings now opens the settings window without a design open. What you change there is your default for new designs; the backups and the other settings of the browser are the same as in a design.\n\nAsk before closing the tab now holds for the whole browser instead of one design. The footer is shorter and has a link to the keyboard shortcuts."
+    }
   }
 ]

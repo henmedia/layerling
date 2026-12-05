@@ -179,6 +179,12 @@ export function AppFooter({
             {t("dashboard.userGuide")}
           </a>,
           // The frequent questions, between the guide and the places to ask: most of what is asked there is answered here.
+          // The keys, on the start page, where no design is open to show them (Discussion #2450).
+          variant === "dashboard" ? (
+            <a href={guideHref(language, "shortcuts")} target="_blank" rel="noreferrer" key="shortcuts">
+              {t("dashboard.shortcutsLink")}
+            </a>
+          ) : null,
           <a href={guideHref(language, "faq")} target="_blank" rel="noreferrer" key="faq">
             {t("dashboard.faq")}
           </a>,
@@ -205,9 +211,11 @@ export function AppFooter({
               {t("editor.bugReport")}
             </a>
           ) : null,
-          ...legalLinks(language).map((link) => (
+          // On the start page the legal pages go to the line below, beside the trademark note, so the links above fit on
+          // one line (Discussion #2450).
+          ...(variant === "dashboard" ? [] : legalLinks(language).map((link) => (
             <a key={link.href} href={link.href}>{link.label}</a>
-          )),
+          ))),
         ])}
       </div>
       <div className="dashboard-legal-group">
@@ -229,7 +237,8 @@ export function AppFooter({
               {t("whatsNew.footerLink")}
             </a>
           ) : null,
-          <a href={releaseNotesUrl()} target="_blank" rel="noreferrer" key="releases" data-help={t("dashboard.footerHelp")}>
+          // Only the version: the words are the tooltip, which keeps the line short in every language (Discussion #2450).
+          <a href={releaseNotesUrl()} target="_blank" rel="noreferrer" key="releases" title={t("dashboard.releaseNotesTitle")} data-help={t("dashboard.footerHelp")}>
             {t("dashboard.releaseNotes", { version })}
           </a>,
           update ? (
@@ -247,7 +256,16 @@ export function AppFooter({
           ) : null,
         ])}
       </div>
-      {variant === "dashboard" ? <p className="dashboard-trademark">{t("footer.trademark")}</p> : null}
+      {variant === "dashboard" ? (
+        <p className="dashboard-trademark">
+          {joinWithDots([
+            ...legalLinks(language).map((link) => (
+              <a key={link.href} href={link.href}>{link.label}</a>
+            )),
+            <span key="trademark">{t("footer.trademark")}</span>,
+          ])}
+        </p>
+      ) : null}
     </footer>
     </>
   );
