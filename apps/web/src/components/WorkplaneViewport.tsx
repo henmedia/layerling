@@ -7992,7 +7992,11 @@ export function WorkplaneViewport({
         const axisOrigin = new THREE.Vector3(...plane.origin);
         const axisNormal = new THREE.Vector3(...plane.normal).normalize();
         const startParameter = splitAxisParameter(state, event.clientX, event.clientY, axisOrigin, axisNormal);
-        if (startParameter === null) return;
+        if (startParameter === null) {
+          // Looking along the plane's normal the arrow cannot be dragged; the click turns the view as anywhere else.
+          turnInTool();
+          return;
+        }
         event.preventDefault();
         capturePointer(event.currentTarget, event.pointerId);
         splitDragRef.current = { pointerId: event.pointerId, axisOrigin, axisNormal, startParameter, startPosition: plane.position };

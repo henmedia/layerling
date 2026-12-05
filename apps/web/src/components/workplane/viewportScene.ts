@@ -1343,7 +1343,7 @@ export function syncSplitPlane(state: ThreeState | null, plane: ModelSplitPlane 
   const coneWidth = Math.max(2.2, normalLength * 0.14);
   const normalGuide = new THREE.Group();
   const arrowParts = (color: string, grow: number, order: number) => {
-    const material = new THREE.MeshBasicMaterial({ color, depthTest: false, depthWrite: false });
+    const material = new THREE.MeshBasicMaterial({ color, transparent: true, depthTest: false, depthWrite: false });
     const shaft = new THREE.Mesh(new THREE.CylinderGeometry(Math.max(0.3, normalLength * 0.018) + grow, Math.max(0.3, normalLength * 0.018) + grow, shaftLength, 12), material);
     shaft.rotation.x = Math.PI / 2;
     shaft.position.set(0, 0, -normalLength / 2 + shaftLength / 2);
@@ -1567,6 +1567,8 @@ export function syncSplitPlane(state: ThreeState | null, plane: ModelSplitPlane 
     });
     state.splitLayer.add(marks);
   }
+  // The layer was rebuilt: its matrices are current at once, or a pointer move before the next frame would pick the arrow at the origin.
+  state.splitLayer.updateMatrixWorld(true);
   state.splitLayer.visible = true;
   state.needsRender = true;
 }
