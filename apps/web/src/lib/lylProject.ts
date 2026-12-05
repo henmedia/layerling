@@ -2172,6 +2172,12 @@ function validateShapeDefinition(definition: Record<string, unknown>, label: str
         throw new Error(`${label}.gridfinityPuzzleSides must list back, front, left or right at most once each`);
       }
     }
+    if (definition.gridfinityStrip !== undefined) {
+      const strip = definition.gridfinityStrip;
+      if (!strip || typeof strip !== "object" || Array.isArray(strip) || Object.entries(strip).some(([side, places]) => !["back", "front", "left", "right"].includes(side) || !Array.isArray(places) || places.length > 64 || places.some((place) => typeof place !== "number" || !Number.isFinite(place) || Math.abs(place) > 1e6))) {
+        throw new Error(`${label}.gridfinityStrip must give back, front, left or right each a list of at most 64 places`);
+      }
+    }
     if (definition.gridfinityOpenings !== undefined) {
       if (!Array.isArray(definition.gridfinityOpenings)) throw new Error(`${label}.gridfinityOpenings must be an array`);
       const openings = definition.gridfinityOpenings as unknown[];

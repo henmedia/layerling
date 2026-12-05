@@ -318,8 +318,8 @@ type WorkplaneViewportProps = {
    */
   shellWalls?: { source: ShellWallsSource; onWallsChange: (walls: ShellWallsSource["walls"]) => void; onScoopsChange: (scoops: ShellWallsSource["scoops"]) => void } | null;
   onPattiesSvg?: () => void;
-  /** Splits the selected baseplate into plates that fit the printer (#1388), the seams staggered or not (Discussion #2242). */
-  onGridfinitySplit?: (staggered: boolean) => void;
+  /** Splits the selected baseplate into plates that fit the printer (#1388), the seams staggered or not (Discussion #2242), the padding as separate strips or not (Discussion #2236). */
+  onGridfinitySplit?: (staggered: boolean, strips: boolean) => void;
   onBoltSplit?: (pins: boolean, filament: boolean) => void;
   /** Lays so many clips out in front of the selected baseplate, for its clip notches; 0 takes them away. */
   onGridfinityClips?: (count: number) => void;

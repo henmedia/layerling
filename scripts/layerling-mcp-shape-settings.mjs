@@ -150,6 +150,7 @@ export const settingKinds = {
   gridfinityPuzzle: ["gridfinity"],
   gridfinityPuzzleSides: ["gridfinity"],
   gridfinityPuzzleFit: ["gridfinity"],
+  gridfinityStrip: ["gridfinity"],
   gridfinityLabelBack: ["gridfinity"],
   gridfinityLabelFront: ["gridfinity"],
   gridfinityLabelLeft: ["gridfinity"],

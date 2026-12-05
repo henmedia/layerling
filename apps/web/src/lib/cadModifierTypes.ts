@@ -395,6 +395,7 @@ export type CadModifierGridfinityPart = {
   gridfinityPuzzle?: boolean;
   gridfinityPuzzleSides?: Array<"back" | "front" | "left" | "right">;
   gridfinityPuzzleFit?: number;
+  gridfinityStrip?: Partial<Record<"back" | "front" | "left" | "right", number[]>>;
   gridfinityLabelBack?: boolean;
   gridfinityLabelFront?: boolean;
   gridfinityLabelLeft?: boolean;

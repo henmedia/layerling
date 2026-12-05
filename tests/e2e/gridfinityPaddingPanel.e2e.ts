@@ -382,6 +382,66 @@ describe("a Gridfinity baseplate's split to fit the printer (#1388)", () => {
     expect(mount({ ...large, locked: true }, undefined, coreOne, actions).querySelector<HTMLInputElement>('[data-testid="gridfinity-split-staggered"]')!.disabled).toBe(true);
   });
 
+  it("offers the padding as separate parts where a side is wide enough, says what it does, and hands the choice on (Discussion #2236)", () => {
+    const made: Array<[boolean, boolean]> = [];
+    const panel = mount(large, undefined, coreOne, { onGridfinitySplit: (staggered: boolean, strips: boolean) => { made.push([staggered, strips]); } });
+    const box = panel.querySelector<HTMLInputElement>('[data-testid="gridfinity-split-strips"]')!;
+    expect(box.checked).toBe(false);
+    expect(box.disabled).toBe(false);
+    expect(box.closest("label")!.textContent).toBe("Padding as separate parts");
+    expect(panel.textContent).not.toContain("The padding comes off as strips");
+    act(() => box.click());
+    // Four plates of 5 x 4 cells without padding, the 20 mm of padding as strips.
+    expect(panel.textContent).toContain("into 4 plates that fit the Prusa CORE One");
+    expect(panel.textContent).toContain("The padding comes off as strips");
+    expect(panel.textContent).toContain("Padding narrower than 14.2 mm stays on the plates.");
+    act(() => splitButton(panel)!.click());
+    act(() => panel.querySelector<HTMLInputElement>('[data-testid="gridfinity-split-staggered"]')!.click());
+    act(() => splitButton(panel)!.click());
+    expect(made).toEqual([[false, true], [true, true]]);
+    act(() => root?.unmount());
+    // Padding of 4 mm all round, too narrow for a strip: no switch.
+    expect(mount({ ...large, width: 428, depth: 344, gridfinityPaddingBack: 4, gridfinityPaddingFront: 4, gridfinityPaddingLeft: 4, gridfinityPaddingRight: 4 }, undefined, coreOne, actions).querySelector('[data-testid="gridfinity-split-strips"]')).toBeNull();
+  });
+
+  it("says the grid stays one plate where it fits the bed once the strips come off", () => {
+    // 6 x 6 units with 20 mm of padding, 292 mm square, on the 256 mm bed of the A1.
+    const a1 = { ...DEFAULT_WORKPLANE_WORKSPACE, printer: "bambu-lab-a1", width: 256, depth: 256 };
+    const panel = mount({ ...plate, width: 292, depth: 292, gridfinityPaddingBack: 20, gridfinityPaddingFront: 20, gridfinityPaddingLeft: 20, gridfinityPaddingRight: 20 }, undefined, a1, actions);
+    expect(panel.textContent).toContain("into 4 plates that fit the Bambu Lab A1");
+    act(() => panel.querySelector<HTMLInputElement>('[data-testid="gridfinity-split-strips"]')!.click());
+    expect(panel.textContent).toContain("Keeps the grid in one plate that fits the Bambu Lab A1 and cuts the padding of 14.2 mm or more off as strips");
+    expect(panel.textContent).not.toContain("into 1 plates");
+    // The hint about plates of the same size has no place where the grid is one plate.
+    expect(panel.textContent).not.toContain("The padding comes off as strips");
+  });
+
+  it("greys the padding switch out with the puzzle, says why, splits without strips though it was ticked before, and greys it out on a locked plate", () => {
+    const made: Array<[boolean, boolean]> = [];
+    const onGridfinitySplit = (staggered: boolean, strips: boolean) => { made.push([staggered, strips]); };
+    const panel = mount(large, undefined, coreOne, { onGridfinitySplit });
+    act(() => panel.querySelector<HTMLInputElement>('[data-testid="gridfinity-split-strips"]')!.click());
+    // The same panel then shows the plate with the puzzle on.
+    const asset = toolbarShapeAssets.find((entry) => entry.kind === "gridfinity")!;
+    const puzzled = { ...makeShapeFromAsset(asset, { x: 0, z: 0 }), ...large, gridfinityPuzzle: true } as WorkplaneShape;
+    act(() => root!.render(createElement(ShapeInspector, { shape: puzzled, snap: DEFAULT_SNAP_GRID, snapOpen: false, workspace: coreOne, onUpdate: () => {}, onSnapChange: () => {}, onSnapOpenChange: () => {}, onGridfinitySplit })));
+    const box = panel.querySelector<HTMLInputElement>('[data-testid="gridfinity-split-strips"]')!;
+    expect(box.disabled).toBe(true);
+    expect(panel.textContent).toContain("Not with the GridFlock puzzle, with half cells in the padding, or with Corner pockets only and clip notches together.");
+    act(() => splitButton(panel)!.click());
+    expect(made).toEqual([[false, false]]);
+    act(() => root?.unmount());
+    expect(mount({ ...large, locked: true }, undefined, coreOne, actions).querySelector<HTMLInputElement>('[data-testid="gridfinity-split-strips"]')!.disabled).toBe(true);
+  });
+
+  it("shows a padding strip without units, padding, drawer or split, and says what it is", () => {
+    const strip = { ...plate, width: 20, depth: 230, height: 7.4, gridfinitySwallowtail: true, gridfinityStrip: { back: [0], right: [-94, -52, -10, 32, 74, 105] } };
+    const panel = mount(strip, undefined, coreOne, actions);
+    expect(panel.textContent).toContain("A strip of a split plate's padding");
+    for (const label of ["Units across", "Padding at the back", "Drawer width", "Large plate", "Corner pockets only", "GridFlock puzzle"]) expect(panel.textContent, label).not.toContain(label);
+    expect(splitButton(panel)).toBeUndefined();
+  });
+
   it("says a plate with clip notches is joined by clips, with notches on the cut sides too", () => {
     const panel = mount({ ...large, gridfinityClipNotches: true }, undefined, coreOne, actions);
     expect(panel.textContent).toContain("into 4 plates that fit the Prusa CORE One, with clip notches on the cut sides too, and lays out the clips for the seams");

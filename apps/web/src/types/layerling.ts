@@ -353,6 +353,8 @@ export type ShapeCustomization = {
   gridfinityPuzzleSides?: Array<"back" | "front" | "left" | "right">;
   /** Gridfinity baseplate with the GridFlock puzzle: its fit, 0 loose to 1 tight (GridFlock's intersection_puzzle_fit); missing means 0.7. */
   gridfinityPuzzleFit?: number;
+  /** Gridfinity baseplate: a strip of a split plate's padding (Discussion #2236), with no cells and a size in mm; for each side, where along it (mm from its middle) a pocket or clip notch joins it to the next part. */
+  gridfinityStrip?: Partial<Record<"back" | "front" | "left" | "right", number[]>>;
   /** Gridfinity baseplate with Swallowtail: the clearance of the keys Add keys lays out, in mm on every side; missing means 0.05, at most 0.15; the plate stays as it is (#1061). */
   gridfinitySwallowtailClearance?: number;
   /** Gridfinity baseplate with Swallowtail: pockets only under the first and last cell of each side (Discussion #1859); missing means under every cell. */
@@ -1459,6 +1461,8 @@ export type WorkplaneShape = {
   gridfinityPuzzleSides?: Array<"back" | "front" | "left" | "right">;
   /** Gridfinity baseplate with the GridFlock puzzle: its fit, 0 loose to 1 tight (GridFlock's intersection_puzzle_fit); missing means 0.7. */
   gridfinityPuzzleFit?: number;
+  /** Gridfinity baseplate: a strip of a split plate's padding (Discussion #2236), with no cells and a size in mm; for each side, where along it (mm from its middle) a pocket or clip notch joins it to the next part. */
+  gridfinityStrip?: Partial<Record<"back" | "front" | "left" | "right", number[]>>;
   /** Gridfinity baseplate with Swallowtail: the clearance of the keys Add keys lays out, in mm on every side; missing means 0.05, at most 0.15; the plate stays as it is (#1061). */
   gridfinitySwallowtailClearance?: number;
   /** Gridfinity baseplate with Swallowtail: pockets only under the first and last cell of each side (Discussion #1859); missing means under every cell. */

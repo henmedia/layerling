@@ -82,6 +82,21 @@ describe("exact Gridfinity bodies", () => {
     }
   });
 
+  it("builds padding strips as one valid solid with the mesh's volume and box, square where they meet the next part (Discussion #2236)", () => {
+    const cells = [-105, -63, -21, 21, 63, 105];
+    for (const fields of [
+      { gridfinityStrip: { back: cells } },
+      { gridfinityStrip: { back: cells, left: [0], right: [0] }, gridfinitySwallowtail: true },
+      { gridfinityStrip: { back: cells, left: [0], right: [0] }, gridfinityClipNotches: true, gridfinityClipCount: 7 },
+      { gridfinityStrip: { back: cells, right: [0] }, gridfinitySwallowtail: true, gridfinityMagnets: true },
+      { gridfinityStrip: { back: cells }, gridfinityClipNotches: true, gridfinitySwallowtail: true, gridfinityCornerRadius: 1 },
+    ]) {
+      expectBuilt(plate({ width: 252, depth: 20, ...fields }));
+    }
+    // A side strip, 20 mm wide and 230 deep, joined to its plates along its right and to the next strip across its end.
+    expectBuilt(plate({ width: 20, depth: 230, gridfinitySwallowtail: true, gridfinityStrip: { back: [0], right: [-94, -52, -10, 32, 74, 105] } }));
+  });
+
   it("builds plates with the GridFlock puzzle as one valid solid with the mesh's volume and box, set off as the mesh is", () => {
     const sides = ["back", "front", "left", "right"] as const;
     for (const fields of [
