@@ -95,7 +95,7 @@ export function UnsavedDesignBanner({ unsaved, historyLength, onDeleteHistory }:
         </button>
       </header>
       {/* Refused with most of the room free, the browser's storage for the site is broken: "no room left" would send people deleting designs, which does not help (#1639, Facebook). */}
-      {/* Both lead to their own answer in the FAQ (Facebook, 29.11.2026). */}
+      {/* Both lead to their own answer in the FAQ (Facebook, 29.11.2026); NoticeHelpLink is this note's question mark, a GuideHelpLink to the FAQ. */}
       <span>{shown} <NoticeHelpLink message={shown} /></span>
       {/* Lighter meshes help only where size or memory was the reason; a design of a few plates is refused all the same (#1639). */}
       <span>{t(lighter ? "notice.designNotSavedHint" : "notice.designNotSavedHintCopy")}</span>
