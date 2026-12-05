@@ -44,7 +44,7 @@ layerling 的每個零件都從一個形狀開始。其餘一切都是由形狀�
 
 {{ui:shape.cylinder}}也可以用同樣的方式切掉一部分：{{ui:prop.cylinderAngle}}小於 360° 時，會從十二點鐘方向順時針留下一塊，像一塊蛋糕。此時對這一塊不起作用的設定（例如邊數）會隱藏。切出的這一塊仍是精確實體。
 
-{{ui:prop.boxFrame}}一步就把{{ui:shape.box}}變成鏤空框架：只留下沿十二條稜的桿。{{ui:prop.boxFrameX}}、{{ui:prop.boxFrameY}}和{{ui:prop.boxFrameZ}}設定開口，開口在三個方向上都貫通；寬度、長度和高度減去開口後剩下的部分就是桿，初始為 2 mm 粗。帶傾斜、收窄或錐度的長方體不能做成框架，因此那時開關為灰色。框架仍是精確實體，可用於圓角和 STEP。
+{{ui:prop.boxFrame}}一步就把{{ui:shape.box}}變成鏤空框架：只留下沿十二條稜的桿。{{ui:prop.boxFrameX}}、{{ui:prop.boxFrameY}}和{{ui:prop.boxFrameZ}}設定開口，開口在三個方向上都貫通；寬度、長度和高度減去開口後剩下的部分就是桿，初始為 2 mm 粗。帶傾斜、收窄或錐度的長方體不能做成框架，因此那時開關為灰色。框架仍是精確實體，可用於圓角和 STEP。 開口為 0 時，需要它的切口會被省去：{{ui:prop.boxFrameZ}}為 0 時，長方體變成方管。
 
 {{ui:shape.polygon}} 在 {{ui:prop.sides}} 下方有 {{ui:prop.cornerFillet}} 滑桿，模型上還有一個拖曳點，與 {{ui:shape.roundedBox}} 一樣。無論有多少條邊，一個半徑適用於所有角。它以毫米為單位，所以拉伸後的多邊形仍保持圓角；最大值是相鄰圓角恰好相接的位置，0 則是普通多邊形。
 

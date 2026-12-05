@@ -428,7 +428,7 @@ export const shapeSettingSchema = {
   torusRingAngle: { type: "number", description: "Torus only: how far the ring runs round from twelve o'clock, clockwise seen from above, in degrees (1 to 360; 360 is a whole ring). A piece of the ring is closed by a flat cut at each end; it combines with torusAngle." },
   cylinderAngle: { type: "number", description: "Cylinder only: how far it runs round from twelve o'clock, clockwise seen from above, in degrees (1 to 360; 360 is the whole cylinder, less a slice like a piece of cake). A slice has no drill point." },
   boxFrame: { type: "boolean", description: "Box only: true makes the box an open frame, only its edges, with an opening cut through it in all three directions (boxFrameX, boxFrameY, boxFrameZ)." },
-  boxFrameX: { type: "number", description: "Box frame only: the opening across, along the box's width, in mm; the bars are (width - opening) / 2 thick. Without it the bars are 2 mm." },
+  boxFrameX: { type: "number", description: "Box frame only: the opening across, along the box's width, in mm; the bars are (width - opening) / 2 thick. Without it the bars are 2 mm. 0 means no opening that way: with boxFrameZ 0 only the cut from above stays (a square tube)." },
   boxFrameY: { type: "number", description: "Box frame only: the opening along the box's length (depth), in mm." },
   boxFrameZ: { type: "number", description: "Box frame only: the opening up the box's height, in mm." },
   torusHollow: { type: "boolean", description: "Torus only: true makes the tube hollow like a swim ring, with the wall set by torusWall; below 360 degrees a hollow tube is a curved band of that wall." },

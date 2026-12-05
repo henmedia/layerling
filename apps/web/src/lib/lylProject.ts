@@ -2238,8 +2238,8 @@ function validateShapeDefinition(definition: Record<string, unknown>, label: str
     throw new Error(`${label}.boxFrame must be true or false`);
   }
   for (const field of ["boxFrameX", "boxFrameY", "boxFrameZ"] as const) {
-    if (kind === "box" && definition[field] !== undefined && finiteNumber(definition[field], `${label}.${field}`) <= 0) {
-      throw new Error(`${label}.${field} must be above 0`);
+    if (kind === "box" && definition[field] !== undefined && finiteNumber(definition[field], `${label}.${field}`) < 0) {
+      throw new Error(`${label}.${field} must not be below 0`);
     }
   }
   if (kind === "torus" && definition.torusRingAngle !== undefined) {

@@ -67,10 +67,10 @@ describe("PR #2410 review: box frame", () => {
     expect(shapeBoxFrame(shape("box", { boxFrame: true }))).not.toBeNull();
   });
 
-  it("drops an opening of nothing from the MCP settings, so the .lyl file takes it", () => {
+  it("keeps an opening of 0 in the settings (no cut that way), a negative one as 0, so the .lyl file takes it", () => {
     const map = normalizeShapeCustomizations({ box: { boxFrame: true, boxFrameX: 0, boxFrameY: -3, boxFrameZ: 12 } });
-    expect(map.box?.boxFrameX).toBeUndefined();
-    expect(map.box?.boxFrameY).toBeUndefined();
+    expect(map.box?.boxFrameX).toBe(0);
+    expect(map.box?.boxFrameY).toBe(0);
     expect(map.box?.boxFrameZ).toBe(12);
   });
 
