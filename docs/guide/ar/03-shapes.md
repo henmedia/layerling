@@ -290,7 +290,7 @@ summary: مكتبة الأشكال، الأبعاد بالأرقام وبالم�
 
 يضبط {{ui:prop.vaseQuality}} مدى دقة تقسيم المزهرية إلى مثلثات: الأدق يبدو أنعم، لكنه يبطئ المحرر مع المزهريات الكبيرة.
 
-المزهرية المستديرة البسيطة جسم دقيق، مثل رسم مُدار: دائرة في {{ui:prop.vaseSection}}، بلا نقش، وحافة علوية وسفلية مستقيمتان، ولا شيء مقطوع فيها (لا ثقوب تصريف ولا جدار مخرّم ولا غطاء ولا مصباح ولا أرجل ولا سكة جدارية). عندها تقبل {{ui:editor.tool.chamfer}} و{{ui:editor.tool.fillet}} و{{ui:editor.tool.deleteFace}}، ويكتب تصدير STEP جدارها المنحني الحقيقي. وتبقى أي مزهرية أخرى شبكة من المثلثات.
+المزهرية المستديرة البسيطة جسم دقيق، مثل رسم مُدار: دائرة في {{ui:prop.vaseSection}}، بلا نقش، وحافة علوية وسفلية مستقيمتان، ولا شيء مقطوع فيها (لا ثقوب تصريف ولا جدار مفتوح ولا غطاء ولا مصباح ولا أرجل ولا سكة جدارية). عندها تقبل {{ui:editor.tool.chamfer}} و{{ui:editor.tool.fillet}} و{{ui:editor.tool.deleteFace}}، ويكتب تصدير STEP جدارها المنحني الحقيقي. وتبقى أي مزهرية أخرى شبكة من المثلثات.
 
 ## Patties: لوح النقش
 
@@ -318,15 +318,15 @@ summary: مكتبة الأشكال، الأبعاد بالأرقام وبالم�
 
 ## إطار صورة
 
-{{ui:shape.pictureFrame}} إطار لصورة فوتوغرافية أو مطبوعة، وفي ظهره تجويف للزجاج والصورة والباسبارتو واللوح الخلفي. تجده في المكتبة تحت {{ui:library.section.decorative}}. يستلقي على ظهره ووجهه إلى الأعلى، لأنه هكذا يُطبع دون دعامات. يُبنى الإطار من إعداداته في كل مرة، ولذلك يمكن تغيير كل شيء فيه في أي وقت:
+{{ui:shape.pictureFrame}} إطار لصورة فوتوغرافية أو مطبوعة، وفي ظهره تجويف للزجاج والصورة والإطار الداخلي (باس-بارتو) واللوح الخلفي. تجده في المكتبة تحت {{ui:library.section.decorative}}. يستلقي على ظهره ووجهه إلى الأعلى، لأنه هكذا يُطبع دون دعامات. يُبنى الإطار من إعداداته في كل مرة، ولذلك يمكن تغيير كل شيء فيه في أي وقت:
 
 - {{ui:pictureFrame.format}}: مقاس شائع مثل 13 × 18 سم أو A4، أو {{ui:pictureFrame.formatOwn}} مع {{ui:pictureFrame.artWidth}} و{{ui:pictureFrame.artHeight}}. {{ui:pictureFrame.overlap}} هو المسافة التي يغطي بها الإطار حافة الصورة من الأمام.
-- {{ui:pictureFrame.glass}} و{{ui:pictureFrame.artThickness}} و{{ui:pictureFrame.backerThickness}} تحدد عمق التجويف. مع {{ui:pictureFrame.mat}} يوضع باسبارتو أمام الصورة؛ و{{ui:pictureFrame.matBorder}} هو العرض الذي يظهر منه حول الصورة، ويكبر الإطار بالقدر نفسه.
+- {{ui:pictureFrame.glass}} و{{ui:pictureFrame.artThickness}} و{{ui:pictureFrame.backerThickness}} تحدد عمق التجويف. مع {{ui:pictureFrame.mat}} يوضع إطار داخلي أمام الصورة؛ و{{ui:pictureFrame.matBorder}} هو العرض الذي يظهر منه حول الصورة، ويكبر الإطار بالقدر نفسه.
 - {{ui:pictureFrame.outline}}: {{ui:pictureFrame.outline.rect}} أو {{ui:pictureFrame.outline.rounded}} (مع {{ui:pictureFrame.cornerRadius}}) أو {{ui:pictureFrame.outline.arch}} أو {{ui:pictureFrame.outline.oval}}.
 - {{ui:pictureFrame.profile}}: {{ui:pictureFrame.profile.flat}} أو {{ui:pictureFrame.profile.bevel}} أو {{ui:pictureFrame.profile.rising}} أو {{ui:pictureFrame.profile.cove}} أو {{ui:pictureFrame.profile.bead}} أو {{ui:pictureFrame.profile.ogee}} أو {{ui:pictureFrame.profile.steps}} أو {{ui:pictureFrame.profile.astragal}} أو {{ui:pictureFrame.profile.channel}}. {{ui:pictureFrame.profileWidth}} و{{ui:pictureFrame.profileHeight}} هما مقاسا العارضة، و{{ui:pictureFrame.relief}} يحدد مدى عمق شكلها، و{{ui:pictureFrame.edgeBreak}} يزيل الحدة عن الحافتين الظاهرتين.
 - {{ui:pictureFrame.edge}}: {{ui:pictureFrame.edge.plain}} أو {{ui:pictureFrame.edge.waves}} أو {{ui:pictureFrame.edge.scallops}} أو {{ui:pictureFrame.edge.pearls}} أو {{ui:pictureFrame.edge.zigzag}}، مع {{ui:pictureFrame.edgeAmplitude}} و{{ui:pictureFrame.edgePitch}}. تُوزَّع الزخرفة بحيث تنغلق بانتظام حول الإطار.
 
-يذكر السطر الذي تحت الإعدادات أقصى مقاس للزجاج والباسبارتو واللوح الخلفي، وكم يظهر من الصورة، وما عمق التجويف. وحين يحتاج التجويف إلى مساحة أكبر مما في العارضة، تُبنى العارضة أعلى أو أعرض، ويذكر السطر ذلك أيضًا.
+يذكر السطر الذي تحت الإعدادات أقصى مقاس للزجاج والإطار الداخلي واللوح الخلفي، وكم يظهر من الصورة، وما عمق التجويف. وحين يحتاج التجويف إلى مساحة أكبر مما في العارضة، تُبنى العارضة أعلى أو أعرض، ويذكر السطر ذلك أيضًا.
 
 يمكن حاليًا قصّ إطار أكبر من سرير الطباعة باستخدام {{ui:editor.tool.split}}. إطار الصورة شبكة مثل نموذج مستورد: يمكن تجميعه وقصّه وتصديره بصيغة STL أو 3MF، أما تصدير STEP فيتركه.
 

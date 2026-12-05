@@ -411,12 +411,12 @@
           "en": "Hollowing and wall patterns"
         },
         "title": {
-          "ar": "التفريغ بجدار مخرَّم من خلايا فورونوي",
+          "ar": "التفريغ بجدار مفتوح من خلايا فورونوي",
           "de": "Aushöhlen mit offener Wand aus Voronoi-Zellen",
           "en": "Hollowing with an open wall of Voronoi cells"
         },
         "body": {
-          "ar": "صار في التفريغ الآن «جدار مخرَّم»: يُقطع الجدار بخلايا فورونوي، شبكة غير منتظمة كما في العظم أو المصباح. يعمل على أي جسم، على بيضة أو مزهرية أيضًا.\n\nتضبط حجم الخلية والجسر بين الخلايا وترتيبًا آخر. ويحتفظ الجانب المفتوح والجانب السفلي الذي يقف عليه الجسم بحافة صلبة. وما دامت الخلايا وحدها تتغيّر، يستغرق الترتيب الجديد نحو ثانية.\n\nخلايا فورونوي وقاعدة التراص أو الحشوة القابلة للإزالة لا يجتمعان: تشغيل أحدهما يوقف الآخر.",
+          "ar": "صار في التفريغ الآن «جدار مفتوح»: يُقطع الجدار بخلايا فورونوي، شبكة غير منتظمة كما في العظم أو المصباح. يعمل على أي جسم، على بيضة أو مزهرية أيضًا.\n\nتضبط حجم الخلية والجسر بين الخلايا وترتيبًا آخر. ويحتفظ الجانب المفتوح والجانب السفلي الذي يقف عليه الجسم بحافة صلبة. وما دامت الخلايا وحدها تتغيّر، يستغرق الترتيب الجديد نحو ثانية.\n\nخلايا فورونوي وقاعدة التراص أو الحشوة القابلة للإزالة لا يجتمعان: تشغيل أحدهما يوقف الآخر.",
           "de": "Beim Aushöhlen gibt es „Offene Wand“: Die Wand wird von Voronoi-Zellen durchbrochen, einem unregelmäßigen Netz wie bei einem Knochen oder einer Lampe. Das geht bei jedem Körper, auch bei einem Ei oder einer Vase.\n\nDu stellst die Zellgröße, die Stegbreite zwischen den Zellen und eine andere Anordnung ein. Eine offene Seite und der Boden, auf dem der Körper steht, behalten einen geschlossenen Rand. Ändern sich nur die Zellen, dauert eine neue Anordnung etwa eine Sekunde.\n\nVoronoi-Zellen und Stapelfuß oder loser Einsatz schließen sich gegenseitig aus: Schaltest du das eine an, geht das andere aus.",
           "en": "Hollowing now has \"Open wall\": the wall is cut through by Voronoi cells, an irregular net like on a bone or a lamp. It works on any body, an egg or a vase as well.\n\nYou set the cell size, the web between the cells and another layout. An open side and the bottom the body stands on keep a solid rim. While only the cells change, a new layout takes about a second.\n\nVoronoi cells and the stacking foot or loose insert exclude each other: switching one on turns the other off."
         },
