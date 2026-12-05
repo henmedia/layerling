@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { shaftBore, shaftBoreCornerAngles, shaftBoreRadiusAt, type ShaftBore, type ShaftBoreFields } from "@/lib/shaftBore";
 
 /*
  * A Hirth joint (#1016): a disc whose top is a ring of V-shaped teeth running
@@ -53,15 +54,17 @@ export type HirthMeasures = {
   teeth: number;
   /** Crest over root at the rim. */
   toothHeight: number;
-  /** 0 for none. */
+  /** 0 for none; the round part of the bore, its clearance included. */
   boreRadius: number;
+  /** The bore as it is cut, round or with the flats of a motor shaft (Discussion #2436); null for none. In mm, round on any rim. */
+  bore: ShaftBore | null;
   /** Where every crest and root line meets the axis. */
   apexY: number;
   /** How far past its crest a tooth's root lies, as a share of one tooth: 0.5 for symmetric teeth, 0 or 1 for a step. */
   split: number;
 };
 
-type HirthSource = { teeth?: number; toothSize?: number; centerHoleSize?: number; hirthSteepFlank?: number; hirthReverse?: boolean; height: number };
+type HirthSource = { teeth?: number; toothSize?: number; centerHoleSize?: number; hirthSteepFlank?: number; hirthReverse?: boolean; height: number } & ShaftBoreFields;
 
 export function normalizeHirthTeeth(value?: number) {
   const teeth = Math.round(Number.isFinite(value) ? (value as number) : DEFAULT_HIRTH_TEETH);
@@ -134,13 +137,16 @@ export function hirthMeasures(shape: HirthSource, width: number, depth: number):
   const teeth = normalizeHirthTeeth(shape.teeth);
   const height = Math.max(MIN_HIRTH_BASE + MIN_HIRTH_TOOTH_HEIGHT, shape.height);
   const toothHeight = normalizeHirthToothHeight(shape.toothSize, width, depth, height, teeth);
+  // Round, or with the flats of a motor shaft (Discussion #2436), the clearance on top within the ring's limit.
+  const bore = shaftBore(normalizeHirthBore(shape.centerHoleSize, width, depth), shape, hirthBoreLimit(width, depth));
   return {
     rx: width / 2,
     rz: depth / 2,
     height,
     teeth,
     toothHeight,
-    boreRadius: normalizeHirthBore(shape.centerHoleSize, width, depth) / 2,
+    boreRadius: bore?.radius ?? 0,
+    bore,
     apexY: height - toothHeight / 2,
     split: hirthSplit(width, depth, teeth, toothHeight, shape.hirthSteepFlank, shape.hirthReverse),
   };
@@ -202,8 +208,9 @@ export function hirthSurfaceY(measures: HirthMeasures, x: number, z: number) {
  */
 export function createHirthGeometry(width: number, height: number, depth: number, shape: Omit<HirthSource, "height">) {
   const measures = hirthMeasures({ ...shape, height }, width, depth);
-  const { rx, rz, teeth, boreRadius, apexY, toothHeight, split } = measures;
+  const { rx, rz, teeth, boreRadius, bore, apexY, toothHeight, split } = measures;
   const flanks = flankCoefficients(teeth, split);
+  const shapedBore = bore?.flat ? bore : null;
   // At least 128 corners round the rim, two on every flank, and every crest and root among them.
   const raysFor = (flank: Flank) => Math.max(2, Math.ceil(((flank.to - flank.from) * 128) / (2 * Math.PI)));
   const positions: number[] = [];
@@ -213,12 +220,27 @@ export function createHirthGeometry(width: number, height: number, depth: number
     const count = raysFor(flank);
     for (let step = 0; step < count; step += 1) rays.push({ flank: index, angle: flank.from + ((flank.to - flank.from) * step) / count });
   });
+  // A bore with flats (Discussion #2436) gets a ray through every corner, so its flats stay straight and its corners sharp.
+  if (shapedBore) {
+    const start = flanks[0].from;
+    for (const corner of shaftBoreCornerAngles(shapedBore)) {
+      // The corner's direction in the unit frame the rays are counted in.
+      let angle = Math.atan2(Math.sin(corner) / rz, Math.cos(corner) / rx) - start;
+      angle = (((angle % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI)) + start;
+      if (rays.some((ray) => Math.abs(ray.angle - angle) < 1e-9)) continue;
+      const flank = flanks.findIndex((candidate) => angle >= candidate.from && angle < candidate.to);
+      rays.push({ flank: flank >= 0 ? flank : flanks.length - 1, angle });
+    }
+    rays.sort((a, b) => a.angle - b.angle);
+  }
   const surfaceY = (flank: number, u: number, v: number) => apexY + (toothHeight / 2) * (flanks[flank].a * u + flanks[flank].b * v);
   // A ray's points in the unit frame: on the rim, and where it crosses the round bore.
   const outer = (angle: number) => ({ u: Math.cos(angle), v: Math.sin(angle) });
   const inner = (angle: number) => {
     if (boreRadius <= 0) return { u: 0, v: 0 };
-    const along = boreRadius / Math.hypot(rx * Math.cos(angle), rz * Math.sin(angle));
+    // In mm the bore is round, or flat towards x where a flat lies.
+    const reach = shapedBore ? shaftBoreRadiusAt(shapedBore, Math.atan2(rz * Math.sin(angle), rx * Math.cos(angle))) : boreRadius;
+    const along = reach / Math.hypot(rx * Math.cos(angle), rz * Math.sin(angle));
     return { u: Math.cos(angle) * along, v: Math.sin(angle) * along };
   };
   const at = (point: { u: number; v: number }, y: number): [number, number, number] => [point.u * rx, y, point.v * rz];
@@ -236,6 +258,14 @@ export function createHirthGeometry(width: number, height: number, depth: number
     push(flip ? [a, c, b] : [a, b, c], () => [n.x, n.y, n.z]);
   };
   const radial = (point: [number, number, number], sign: number): [number, number, number] => {
+    // The wall of a bore with flats faces in from the flat, or from the round part as a true circle.
+    if (shapedBore && sign < 0) {
+      const flat = shapedBore.flat as NonNullable<ShaftBore["flat"]>;
+      if (point[0] >= flat.offset - 1e-6) return [-1, 0, 0];
+      if (flat.double && point[0] <= -flat.offset + 1e-6) return [1, 0, 0];
+      const length = Math.hypot(point[0], point[2]);
+      return length > 1e-12 ? [-point[0] / length, 0, -point[2] / length] : [0, 0, 0];
+    }
     const n = new THREE.Vector3((point[0] / (rx * rx)) * sign, 0, (point[2] / (rz * rz)) * sign);
     if (n.lengthSq() < 1e-24) return [0, 0, 0];
     n.normalize();

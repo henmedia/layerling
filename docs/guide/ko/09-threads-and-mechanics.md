@@ -106,6 +106,8 @@ G 규격은 물, 가스, 유압 및 공압 피팅에 쓰이는 ISO 228-1 평행 
 
 {{ui:shape.pulley}} 도형은 대부분의 3D 프린터에 쓰이는 피치 2 mm GT2 타이밍 벨트용 풀리입니다. 홈이 원호로 이루어진 GT2 프로파일을 따르므로 기성품 풀리처럼 벨트가 정확히 안착합니다. 피치가 2 mm로 고정되어 있으므로 {{ui:prop.teeth}} 수(10~200개)가 크기를 결정합니다. 바깥지름은 `(잇수 × 2 mm / π) − 0.51 mm`로 20치 풀리의 경우 12.22 mm이며, 속성 패널에 피치원 지름과 함께 표시됩니다. 시중에서 파는 규격 외에 원하는 어떤 잇수도 만들 수 있습니다. 아래에서부터 하단 플랜지, {{ui:prop.pulleyBeltWidth}}(6 mm 벨트는 약 7 mm, 10 mm 벨트는 11 mm) 너비의 이빨 벨트 구간, 상단 플랜지, 허브 순으로 구성됩니다. {{ui:prop.pulleyFlange}} 값은 각 플랜지의 두께(없애려면 0), {{ui:prop.pulleyFlangeRise}} 값은 플랜지가 이빨보다 얼마나 더 높게 튀어나오는지를 설정합니다. {{ui:prop.pulleyHubHeight}}(없애려면 0) 및 {{ui:prop.pulleyHubDiameter}} 값은 허브 크기를, {{ui:prop.centerHole}} 값은 축 구멍 지름을 결정합니다. 너비와 높이는 이 치수들에 따라 자동으로 정해지므로, 작업 평면의 측면 핸들을 당기면 잇수가 바뀌고 위쪽 핸들을 당기면 벨트 너비가 바뀝니다. 고정 나사(무두 볼트)를 넣으려면 허브를 관통하는 구멍 원기둥을 배치해 그룹화하세요. 풀리는 모서리 도구와 STEP 내보내기에서 정밀 바디로 처리되며, 약 117치 이상부터는 모서리 도구에서는 삼각형 메시로 처리되지만 STEP 내보내기는 여전히 정밀 바디를 유지합니다.
 
+기어, 허스 커플링, 풀리는 평면이 있는 모터 축에 맞출 수 있습니다. {{ui:prop.centerHole}} 아래의 {{ui:prop.boreShaft}}로 NEMA 17·14·11(5 mm D컷), NEMA 23(6.35 mm D컷), 28BYJ-48(5 mm 양면 D컷)의 구멍을 채웁니다. 다른 축은 {{ui:prop.boreForm}}을 {{ui:prop.boreFormD}} 또는 {{ui:prop.boreFormDoubleD}}로 하고 데이터시트의 {{ui:prop.boreFlatD}} 또는 {{ui:prop.boreFlatDoubleD}}를 입력합니다. 평면은 처음 만든 상태의 도형 오른쪽(+X)에 있습니다. {{ui:prop.boreClearance}}는 평면을 포함해 각 면에 여유를 더합니다. 0이면 구멍이 축과 같은 크기라 보통 너무 빡빡하게 출력되고, 0.1~0.2 mm면 밀어 끼울 수 있습니다.
+
 ## 스프링
 
 {{ui:shape.spring}} 도형에는 {{ui:prop.turns}} 수와 {{ui:prop.wire}} 굵기가 있으며, 높이와 함께 스프링의 탄성(무르기)을 결정합니다. {{ui:prop.springHand}} 옵션으로 선재가 감기는 방향을 일반 압축 스프링과 같은 {{ui:spring.right}} 또는 {{ui:spring.left}} 중에서 정합니다.

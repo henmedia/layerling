@@ -100,6 +100,8 @@ G 規格是符合 ISO 228-1 的平行惠氏管螺紋，常見於水、瓦斯、�
 
 {{ui:shape.pulley}} 是用於節距 2 mm 的 GT2 同步帶的帶輪，多數 3D 印表機都用這種皮帶；齒槽為由圓弧構成的 GT2 形狀。節距固定，因此由 {{ui:prop.teeth}}（10 到 200）決定大小：外徑 = 齒數 × 2 mm / π 減 0.51 mm，20 齒為 12.22 mm。由下而上依序為：擋邊、寬度為 {{ui:prop.pulleyBeltWidth}} 的齒部（6 mm 皮帶約 7 mm）、第二個擋邊和輪轂；{{ui:prop.pulleyFlange}}（0 表示沒有）、{{ui:prop.pulleyFlangeRise}}、{{ui:prop.pulleyHubHeight}}（0 表示沒有）、{{ui:prop.pulleyHubDiameter}} 和 {{ui:prop.centerHole}} 在屬性中設定。側邊控點改變齒數，頂部控點改變皮帶寬度；如需止付螺絲，用一個孔圓柱穿過輪轂。帶輪是精確實體，可用於邊工具和 STEP 匯出。
 
+齒輪、Hirth 聯軸器和帶輪可以裝在帶平面的馬達軸上：在 {{ui:prop.centerHole}} 下方，{{ui:prop.boreShaft}} 可填入 NEMA 17、14 或 11（5 mm D 形）、NEMA 23（6.35 mm D 形）或 28BYJ-48（5 mm 雙 D 形）的軸孔。其他軸請把 {{ui:prop.boreForm}} 設為 {{ui:prop.boreFormD}} 或 {{ui:prop.boreFormDoubleD}}，並依規格書輸入 {{ui:prop.boreFlatD}} 或 {{ui:prop.boreFlatDoubleD}}。平面位於形狀建立時的右側（+X）。{{ui:prop.boreClearance}} 在每一側（包括平面）加上餘量：為 0 時孔與軸一樣大，印出來通常太緊；0.1 到 0.2 mm 可以推入。
+
 {{ui:gear.rack}} 是半徑無窮大的齒輪：一根單側帶齒的條，使用漸開線齒時齒面是壓力角下的直線。寬度（沿 X）為齒數 × 齒距，齒距為 π × 模數，所以同模數的齒條可以首尾相接，每一端都落在齒槽中。長度（沿 Y）是齒條的厚度，可自由設定，只要齒與半公釐的條身放得下。齒朝前，即朝向主視圖的觀察者；視需要轉動齒條。相同模數的齒輪要在其上滾動，中心必須位於節線前方齒數 × 模數 / 2 處；節線在齒頂後方一個模數處，圓齒則為 0.6 個模數。齒圈與齒條有漸開線齒與圓齒兩種，沒有簡單齒；切換齒輪類型會保留模數。
 
 {{ui:gear.internal}} 和 {{ui:gear.rack}} 也有 {{ui:prop.helixAngle}}（起初為 0，即直齒），這樣就能與斜齒輪或人字齒輪配合運轉。給它們與該齒輪相同的角度，正負號也相同，而不是像兩個斜齒輪之間那樣取相反的角度。{{ui:prop.ringRackHerringbone}} 讓它們的齒在一半高度處折回，用於相同角度的人字齒輪。齒條保持原來的長度：傾斜的齒在兩端被切平。對於內齒圈，{{ui:prop.helixQuality}} 與斜齒輪一樣，決定扭轉畫得多細。邊緣工具和 STEP 匯出都把兩者作為精確實體處理，內齒圈的限制與下文的斜齒輪相同。

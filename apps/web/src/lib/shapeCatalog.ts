@@ -1,3 +1,4 @@
+import { shaftBoreCustomization } from "@/lib/shaftBore";
 import { canonicalizeShape } from "@/lib/workplaneShapes";
 import { curvedTextPatch } from "@/lib/textGeometry";
 import { textFontsLoaded } from "@/lib/textFonts";
@@ -1003,6 +1004,9 @@ export function sceneShape(shape: Partial<WorkplaneShape> & Pick<WorkplaneShape,
     toothSize: shape.toothSize,
     toothWidth: shape.toothWidth,
     centerHoleSize: shape.centerHoleSize,
+    boreForm: shape.boreForm,
+    boreFlat: shape.boreFlat,
+    boreClearance: shape.boreClearance,
     hirthSteepFlank: shape.hirthSteepFlank,
     hirthReverse: shape.hirthReverse,
     patties: shape.patties,
@@ -1577,6 +1581,8 @@ export function makeShapeFromAsset(
     centerHoleSize: asset.kind === "gear"
       ? normalizeGearCenterHoleSize(customization.centerHoleSize ?? DEFAULT_GEAR_CENTER_HOLE_SIZE, width, depth, gearToothSize, { teeth: gearTeeth, gearProfile, gearType })
       : asset.kind === "hirth" ? normalizeHirthBore(customization.centerHoleSize, width, depth) : pulleyFields?.centerHoleSize,
+    // The bore for a motor shaft (Discussion #2436): only what is not the plain round hole is kept.
+    ...shaftBoreCustomization(asset.kind, customization),
     pulleyBeltWidth: pulleyFields?.pulleyBeltWidth,
     pulleyFlange: pulleyFields?.pulleyFlange,
     pulleyFlangeRise: pulleyFields?.pulleyFlangeRise,

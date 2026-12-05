@@ -106,6 +106,8 @@ G サイズは ISO 228-1 に沿ったウィット規格の平行管用ねじで�
 
 {{ui:shape.pulley}}は、多くの 3D プリンターで使われているピッチ 2 mm の GT2 タイミングベルト用プーリーです。みぞは円弧で作られた本物の GT2 の形なので、市販のプーリーと同じようにベルトがはまります。ピッチが決まっているため、{{ui:prop.teeth}}（10〜200）で大きさが決まります。外径は「歯数 × 2 mm ÷ π から 0.51 mm を引いた値」（20 歯で 12.22 mm）になり、プロパティパネルにピッチ円の直径といっしょに表示されます。市販されている歯数だけでなく、好きな歯数で作れます。下から順番に、下のフランジ、{{ui:prop.pulleyBeltWidth}}の幅の歯部（幅 6 mm のベルトなら約 7 mm、10 mm なら 11 mm）、上のフランジ、そしてハブが並びます。{{ui:prop.pulleyFlange}}は各フランジの厚さ（0 ならなし）、{{ui:prop.pulleyFlangeRise}}は歯からどれだけ外に出るかを決めます。{{ui:prop.pulleyHubHeight}}（0 ならなし）と{{ui:prop.pulleyHubDiameter}}でハブを、{{ui:prop.centerHole}}で軸の穴を決めます。幅と高さはこれらの数値から決まり、作業平面の横のハンドルで歯数を、上のハンドルでベルト幅を変えられます。いもねじで軸に留めるには、ハブを横切る穴の円柱を入れてください。プーリーはエッジツールと STEP エクスポートで使える正確なボディですが、約 117 歯からはエッジツールには三角形のメッシュとして渡されます（STEP エクスポートは正確なままです）。
 
+歯車、ハースカップリング、プーリーは平面のあるモーター軸に合わせられます。{{ui:prop.centerHole}} の下の {{ui:prop.boreShaft}} で、NEMA 17・14・11(5 mm D カット)、NEMA 23(6.35 mm D カット)、28BYJ-48(5 mm 二面カット)の穴を入れられます。ほかの軸では {{ui:prop.boreForm}} を {{ui:prop.boreFormD}} か {{ui:prop.boreFormDoubleD}} にして、データシートの {{ui:prop.boreFlatD}} または {{ui:prop.boreFlatDoubleD}} を入力します。平面は作成したときの形の右側(+X)にあります。{{ui:prop.boreClearance}} は平面も含めて各側に余裕を足します。0 では穴が軸と同じ大きさになり、たいていきつく印刷されます。0.1〜0.2 mm で差し込めます。
+
 ## ばね
 
 {{ui:shape.spring}}には{{ui:prop.turns}}と{{ui:prop.wire}}があります。高さといっしょに、ばねのやわらかさが決まります。{{ui:prop.springHand}}で線材の巻き方を決めます（ふつうの押しばねのような{{ui:spring.right}}、または{{ui:spring.left}}）。

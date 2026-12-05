@@ -1,6 +1,23 @@
 [
   {
     "topic": {
+      "de": "Formen",
+      "en": "Shapes"
+    },
+    "title": {
+      "de": "Riemenscheibe, Zahnrad und Hirth-Verzahnung passen auf Motorwellen",
+      "en": "Pulley, gear and Hirth joint fit motor shafts"
+    },
+    "body": {
+      "de": "Die Bohrung kann jetzt eine Abflachung haben wie die Welle eines Schrittmotors: D mit einer Fläche oder Doppel-D mit zwei. Unter „Motorwelle“ trägst du sie für einen NEMA 17, 14 oder 11, einen NEMA 23 oder einen 28BYJ-48 mit einem Klick ein, für jede andere Welle gibst du Durchmesser und Breite über der Fläche aus dem Datenblatt ein.\n\n„Spiel der Bohrung“ gibt auf jeder Seite Platz dazu, auch an den Flächen, damit sich das gedruckte Teil auf die Welle schieben lässt.",
+      "en": "The bore can now have a flat like a stepper motor's shaft: a D with one flat or a double D with two. Under \"Motor shaft\" you fill it in for a NEMA 17, 14 or 11, a NEMA 23 or a 28BYJ-48 with one click; for any other shaft you type the diameter and the width across the flat from its data sheet.\n\n\"Bore clearance\" adds room on every side, flats included, so the printed part slides onto the shaft."
+    },
+    "guide": {
+      "section": "gears"
+    }
+  },
+  {
+    "topic": {
       "de": "Speichern",
       "en": "Saving"
     },

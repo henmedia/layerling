@@ -197,6 +197,12 @@ export type ShapeCustomization = {
   toothSize?: number;
   toothWidth?: number;
   centerHoleSize?: number;
+  /** The centre hole's form on a pulley, gear or Hirth joint (Discussion #2436, shaftBore.ts): round when missing, a D or a double D for a motor shaft. */
+  boreForm?: "round" | "d" | "doubleD";
+  /** A D's width from the flat to the round side, a double D's between its flats, in mm; missing gives a usual share of the diameter. */
+  boreFlat?: number;
+  /** Room on every side of the centre hole, flats included, in mm; missing is 0. */
+  boreClearance?: number;
   /** Hirth joint with saw teeth (Discussion #1320): the steep flank's angle to the face, 45 to 90 degrees; missing or 0 means symmetric teeth. */
   hirthSteepFlank?: number;
   /** Hirth joint with saw teeth: the steep flank on the other side of each tooth. */
@@ -1311,6 +1317,12 @@ export type WorkplaneShape = {
   toothSize?: number;
   toothWidth?: number;
   centerHoleSize?: number;
+  /** The centre hole's form on a pulley, gear or Hirth joint (Discussion #2436, shaftBore.ts): round when missing, a D or a double D for a motor shaft. */
+  boreForm?: "round" | "d" | "doubleD";
+  /** A D's width from the flat to the round side, a double D's between its flats, in mm; missing gives a usual share of the diameter. */
+  boreFlat?: number;
+  /** Room on every side of the centre hole, flats included, in mm; missing is 0. */
+  boreClearance?: number;
   /** Hirth joint with saw teeth (Discussion #1320): the steep flank's angle to the face, 45 to 90 degrees; missing or 0 means symmetric teeth. */
   hirthSteepFlank?: number;
   /** Hirth joint with saw teeth: the steep flank on the other side of each tooth. */

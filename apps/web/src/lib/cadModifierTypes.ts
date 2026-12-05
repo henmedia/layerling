@@ -90,6 +90,12 @@ export type CadModifierProfileSegment =
   | { kind: "arc"; x: number; z: number; cx: number; cz: number; rx: number; rz: number; start: number; end: number }
   | { kind: "bezier"; x: number; z: number; controls: Array<{ x: number; z: number }> };
 
+/**
+ * The flats of a bore for a motor shaft (shaftBore.ts, Discussion #2436): a flat square to x at this distance
+ * from the axis on +x, and with `double` a second on -x.
+ */
+export type CadModifierBoreFlat = { offset: number; double: boolean };
+
 export type CadModifierProfileLoop = {
   x: number;
   z: number;
@@ -198,7 +204,7 @@ export type CadModifierProfilePart = {
    * from `teethBottom` to `teethTop`; the round discs (flanges, hub) on the y axis are joined to it
    * and the bore is cut through the whole height.
    */
-  pulley?: { teethBottom: number; teethTop: number; discs: Array<{ bottom: number; top: number; radius: number }>; boreRadius: number };
+  pulley?: { teethBottom: number; teethTop: number; discs: Array<{ bottom: number; top: number; radius: number }>; boreRadius: number; boreFlat?: CadModifierBoreFlat };
   /**
    * Extrusion only: chamfer a round body at both ends at 45 degrees - keep
    * what lies within `radius` less `size` plus the distance from the nearer
@@ -338,6 +344,8 @@ export type CadModifierHelicalGearPart = {
   stretch: { x: number; z: number };
   /** 0 for none. */
   boreRadius: number;
+  /** The bore's flats for a motor shaft (Discussion #2436); missing for a round bore. */
+  boreFlat?: CadModifierBoreFlat;
   /**
    * A ring gear with slanted teeth (Discussion #1627): the corners are its teeth, turning inside a round rim of
    * this radius (before the stretch); it has no bore.
@@ -367,6 +375,8 @@ export type CadModifierHirthPart = {
   teeth: number;
   toothHeight: number;
   boreRadius: number;
+  /** The bore's flats for a motor shaft (Discussion #2436); missing for a round bore. */
+  boreFlat?: CadModifierBoreFlat;
   /** Saw teeth (Discussion #1320): how far past its crest a root lies, as a share of one tooth; missing means 0.5, symmetric teeth. */
   split?: number;
   transform?: number[];

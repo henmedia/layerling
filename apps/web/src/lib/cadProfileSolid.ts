@@ -1,3 +1,4 @@
+import { shaftBoreCutter } from "@/lib/shaftBoreSolid";
 import { loftEaseShare, LOFT_SMOOTH_SECTIONS } from "@/lib/loftEase";
 import { JoinType, type OcctKernel, type ShapeHandle } from "occt-wasm";
 import type { CadModifierProfileLoop, CadModifierProfilePart, CadModifierProfileSegment } from "@/lib/cadModifierTypes";
@@ -1347,7 +1348,8 @@ function pulleySolid(cad: OcctKernel, profile: CadModifierProfilePart, pulley: N
   const face = cad.makeFace(loopWire(cad, profile.loops[0], profileExtent(profile) * 1e-6));
   let solid = one(cad.translate(cad.extrude(face, 0, teethTop - teethBottom, 0), 0, teethBottom, 0), "teeth");
   for (const disc of discs) solid = one(cad.fuse(solid, cylinder(disc.radius, disc.bottom, disc.top)), "with its flanges and hub");
-  if (boreRadius > 0) solid = one(cad.cut(solid, cylinder(boreRadius, -1, profile.height + 1)), "with its bore");
+  // Round, or with the flats of a motor shaft (Discussion #2436).
+  if (boreRadius > 0) solid = one(cad.cut(solid, shaftBoreCutter(cad, boreRadius, pulley.boreFlat, profile.height)), "with its bore");
   if (!cad.isValid(solid) || !(cad.getVolume(solid) > 0)) throw new Error("The pulley body is not a valid solid");
   return solid;
 }

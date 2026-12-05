@@ -1,4 +1,5 @@
 import type { OcctKernel, ShapeHandle } from "occt-wasm";
+import { shaftBoreCutter } from "@/lib/shaftBoreSolid";
 import type { CadModifierHirthPart } from "@/lib/cadModifierTypes";
 import { hirthCrestAngle, hirthRootAngle } from "@/lib/hirthGeometry";
 
@@ -86,7 +87,8 @@ export function hirthPartSolid(cad: OcctKernel, part: CadModifierHirthPart): Sha
   if (pieces.length !== 1) throw new Error(`The Hirth joint came out as ${pieces.length} solids`);
   let solid = pieces[0];
   if (boreRadius > 0) {
-    const bore = cad.transform(cad.translate(cad.makeCylinder(boreRadius, height + 2), 0, 0, -1), Z_TO_Y_UP);
+    // Round, or with the flats of a motor shaft (Discussion #2436), stood up on y like the rest.
+    const bore = shaftBoreCutter(cad, boreRadius, part.boreFlat, height);
     const cut = cad.cut(solid, bore);
     const solids = cad.isSolid(cut) ? [cut] : cad.getSubShapes(cut, "solid");
     if (solids.length !== 1) throw new Error(`The Hirth joint with its bore came out as ${solids.length} solids`);
