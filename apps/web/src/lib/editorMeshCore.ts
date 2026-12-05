@@ -40,7 +40,7 @@ import { shapeBoxFrame } from "@/lib/boxFrame";
 import { createBoxFrameWithEndsGeometry } from "@/lib/boxFrameEnds";
 import { shapeCylinderSlice } from "@/lib/cylinderAngle";
 import { createHoneycombGeometry } from "@/lib/honeycombGeometry";
-import { createRoundedBoxGeometry } from "@/lib/roundedBoxGeometry";
+import { createRoundedBoxGeometry, DEFAULT_ROUNDED_BOX_QUALITY } from "@/lib/roundedBoxGeometry";
 import { createBentTubeGeometry } from "@/lib/bentTubeGeometry";
 import { createPrismGeometry } from "@/lib/prismGeometry";
 import { polygonFlatAngle } from "@/lib/regularPolygonFootprint";
@@ -777,7 +777,7 @@ function geometryMeshForShape(shape: WorkplaneShape): MeshData | null {
     case "roundedBox":
       // Made a frame: the frame's bars, its outer upright corners rounded.
       if (shapeBoxFrame(shape)) {
-        geometry = createBoxFrameWithEndsGeometry(width, height, depth, shapeBoxFrame(shape)!, shape.roundedBoxQuality);
+        geometry = createBoxFrameWithEndsGeometry(width, height, depth, shapeBoxFrame(shape)!, shape.roundedBoxQuality ?? DEFAULT_ROUNDED_BOX_QUALITY);
         break;
       }
       geometry = createRoundedBoxGeometry({

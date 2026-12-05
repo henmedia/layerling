@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createBoxFrameGeometry } from "@/lib/boxFrame";
+import { boxFrameArcSteps, createBoxFrameGeometry } from "@/lib/boxFrame";
 import { scaleShapesByPercent } from "@/lib/scaleByPercent";
 import { propertyUsesLengthUnit } from "@/components/workplane/ShapeInspector";
 import type { WorkplaneShape } from "@/types/layerling";
@@ -34,5 +34,13 @@ describe("box frame on a Rounded box, review round 1", () => {
     expect(high).toBeGreaterThan(low);
     // A plain Box (no Quality) keeps the count from the radius.
     expect(createBoxFrameGeometry(30, 20, 40, frame).getAttribute("position").count).toBeGreaterThan(0);
+  });
+
+  it("steps a frame's corner arcs as the Rounded box's own outline does (review round 2)", () => {
+    // Flat ends: Quality steps a quarter; rounded ends: twice that, and 1 at Quality 1; no Quality: from the radius.
+    expect([2, 4, 8, 16].map((q) => boxFrameArcSteps(6, {}, q))).toEqual([2, 4, 8, 16]);
+    expect([2, 4, 8, 16].map((q) => boxFrameArcSteps(6, { ends: [2, 2] }, q))).toEqual([4, 8, 16, 32]);
+    expect(boxFrameArcSteps(6, { ends: [2, 2] }, 1)).toBe(1);
+    expect(boxFrameArcSteps(6, {})).toBe(12);
   });
 });

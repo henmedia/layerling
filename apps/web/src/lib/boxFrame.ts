@@ -176,13 +176,19 @@ export function maxBoxFrameOpeningCornerRadius(frame: Pick<BoxFrame, "x" | "y" |
  * most one direction (a corner or a bar), and its faces are drawn where it meets a block taken out or the outside.
  * A block on an outer upright corner of a Rounded box is rounded there, as its footprint seen from above.
  */
+/**
+ * How many steps a corner arc of a frame has. A Rounded box's Quality sets it as the box's own outline does
+ * (roundedBoxGeometry.ts): Quality steps a quarter with flat ends, twice that with rounded ends (and 1 at Quality 1);
+ * a plain Box (no Quality) keeps the count from the radius.
+ */
+export function boxFrameArcSteps(radius: number, frame: Pick<BoxFrame, "ends">, roundedBoxQuality?: number): number {
+  if (roundedBoxQuality === undefined) return Math.max(4, Math.ceil(radius * 2));
+  const quality = normalizeRoundedBoxQuality(roundedBoxQuality);
+  return frame.ends ? (quality === 1 ? 1 : quality * 2) : quality;
+}
+
 export function createBoxFrameGeometry(width: number, height: number, depth: number, frame: BoxFrame, roundedBoxQuality?: number): THREE.BufferGeometry {
-  // A Rounded box's Quality sets how many steps a corner arc has, as its own outline (roundedBoxGeometry.ts); a plain Box keeps the radius-based count.
-  const arcSteps = (radius: number) => {
-    if (roundedBoxQuality === undefined) return Math.max(4, Math.ceil(radius * 2));
-    const quality = normalizeRoundedBoxQuality(roundedBoxQuality);
-    return quality === 1 ? 1 : quality * 2;
-  };
+  const arcSteps = (radius: number) => boxFrameArcSteps(radius, frame, roundedBoxQuality);
   // The slabs along one direction: three with the opening's in the middle, or one whole slab where the opening is 0,
   // so no face is drawn inside the body where a cut of no width would be.
   type Slab = { from: number; to: number; middle: boolean };

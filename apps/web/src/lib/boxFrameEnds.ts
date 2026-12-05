@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { createBoxFrameGeometry, type BoxFrame } from "@/lib/boxFrame";
+import { boxFrameArcSteps, createBoxFrameGeometry, type BoxFrame } from "@/lib/boxFrame";
 import { toCreasedNormals } from "@/lib/creasedNormals";
 import { weldFlatScaled } from "@/lib/gridWeld";
 import { loadedManifoldRuntime, requestManifoldRuntime } from "@/lib/manifoldHandle";
@@ -24,6 +24,7 @@ export function createBoxFrameWithEndsGeometry(width: number, height: number, de
     requestManifoldRuntime();
     return createBoxFrameGeometry(width, height, depth, frame, roundedBoxQuality);
   }
+  const arcSteps = (radius: number) => boxFrameArcSteps(radius, frame, roundedBoxQuality);
   const made: Array<{ delete?: () => void }> = [];
   const keep = <T extends { delete?: () => void }>(value: T) => (made.push(value), value);
   try {
@@ -46,7 +47,7 @@ export function createBoxFrameWithEndsGeometry(width: number, height: number, de
     // From above: a rounded outline pushed up where the opening's corners are rounded, else a box.
     if (frame.x > 0 && frame.y > 0) {
       const cutter = frame.innerRadii?.some((radius) => radius > 1e-6)
-        ? roundedPrism(runtime, keep, frame.x, frame.y, frame.innerRadii, reach)
+        ? roundedPrism(runtime, keep, frame.x, frame.y, frame.innerRadii, reach, arcSteps)
         : keep(runtime.Manifold.cube([frame.x, reach, frame.y], true).translate([0, middle, 0]));
       body = keep(body.subtract(cutter));
     }
@@ -54,13 +55,13 @@ export function createBoxFrameWithEndsGeometry(width: number, height: number, de
     // From the front: x by z, along the depth; from the side: z (up) by y, along the width - each with rounded corners.
     if (frame.x > 0 && frame.z > 0) {
       const cutter = front > 1e-6
-        ? keep(keep(keep(new runtime.CrossSection([sectionOf(frame.x, frame.z, [front, front, front, front])])).extrude(reach)).translate([0, middle, -reach / 2]))
+        ? keep(keep(keep(new runtime.CrossSection([sectionOf(frame.x, frame.z, [front, front, front, front], arcSteps)])).extrude(reach)).translate([0, middle, -reach / 2]))
         : keep(runtime.Manifold.cube([frame.x, frame.z, reach], true).translate([0, middle, 0]));
       body = keep(body.subtract(cutter));
     }
     if (frame.y > 0 && frame.z > 0) {
       const cutter = side > 1e-6
-        ? keep(keep(keep(keep(new runtime.CrossSection([sectionOf(frame.y, frame.z, [side, side, side, side])])).extrude(reach)).rotate([0, 90, 0])).translate([-reach / 2, middle, 0]))
+        ? keep(keep(keep(keep(new runtime.CrossSection([sectionOf(frame.y, frame.z, [side, side, side, side], arcSteps)])).extrude(reach)).rotate([0, 90, 0])).translate([-reach / 2, middle, 0]))
         : keep(runtime.Manifold.cube([reach, frame.z, frame.y], true).translate([0, middle, 0]));
       body = keep(body.subtract(cutter));
     }
@@ -113,7 +114,7 @@ function manifoldOfGeometry(runtime: Runtime, geometry: THREE.BufferGeometry) {
  * A `a` by `b` rectangle round the middle in a section's plane, counter-clockwise, its corners rounded by `radii`
  * (in the order of BoxFrame's radii, read with b for z).
  */
-function sectionOf(a: number, b: number, radii: readonly number[]): Array<[number, number]> {
+function sectionOf(a: number, b: number, radii: readonly number[], arcSteps: (radius: number) => number): Array<[number, number]> {
   const corners = [{ sx: -1, sz: -1, start: Math.PI }, { sx: 1, sz: -1, start: 1.5 * Math.PI }, { sx: 1, sz: 1, start: 0 }, { sx: -1, sz: 1, start: 0.5 * Math.PI }];
   const points: Array<[number, number]> = [];
   corners.forEach((corner, index) => {
@@ -126,7 +127,7 @@ function sectionOf(a: number, b: number, radii: readonly number[]): Array<[numbe
     }
     const cx = px - corner.sx * radius;
     const cz = pz - corner.sz * radius;
-    const steps = Math.max(4, Math.ceil(radius * 2));
+    const steps = arcSteps(radius);
     for (let step = 0; step <= steps; step += 1) {
       const angle = corner.start + (step / steps) * (Math.PI / 2);
       points.push([cx + radius * Math.cos(angle), cz + radius * Math.sin(angle)]);
@@ -140,7 +141,7 @@ function sectionOf(a: number, b: number, radii: readonly number[]): Array<[numbe
 }
 
 /** A `sx` by `sz` outline round the middle, its corners rounded by `radii` (back left first, as BoxFrame), pushed up through all. */
-function roundedPrism(runtime: Runtime, keep: <V extends { delete?: () => void }>(value: V) => V, sx: number, sz: number, radii: readonly number[], reach: number) {
+function roundedPrism(runtime: Runtime, keep: <V extends { delete?: () => void }>(value: V) => V, sx: number, sz: number, radii: readonly number[], reach: number, arcSteps: (radius: number) => number) {
   const corners = [{ sx: -1, sz: -1, start: Math.PI }, { sx: 1, sz: -1, start: 1.5 * Math.PI }, { sx: 1, sz: 1, start: 0 }, { sx: -1, sz: 1, start: 0.5 * Math.PI }];
   const points: Array<[number, number]> = [];
   corners.forEach((corner, index) => {
@@ -153,7 +154,7 @@ function roundedPrism(runtime: Runtime, keep: <V extends { delete?: () => void }
     }
     const cx = px - corner.sx * radius;
     const cz = pz - corner.sz * radius;
-    const steps = Math.max(4, Math.ceil(radius * 2));
+    const steps = arcSteps(radius);
     for (let step = 0; step <= steps; step += 1) {
       const angle = corner.start + (step / steps) * (Math.PI / 2);
       points.push([cx + radius * Math.cos(angle), cz + radius * Math.sin(angle)]);
