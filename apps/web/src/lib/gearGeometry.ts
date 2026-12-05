@@ -1549,7 +1549,6 @@ export function createGearGeometry({
     // Face by face where that closes up, which it does but for a mishap of rounding; slab by slab otherwise.
     return slantedRackGeometry(measures, safeHeight, travel, herringboneRingRack) ?? loftOutlineSlabs(slantedRackSlabs(measures, safeHeight, travel, herringboneRingRack));
   }
-  const toothSize = normalizeGearToothSize(requestedToothSize, safeWidth, safeDepth);
   const profile: GearOutlineOptions = { teeth, toothSize: requestedToothSize, toothWidth: requestedToothWidth, gearProfile, gearPressureAngle, gearBacklash };
   const corners = gearOutlineCorners(safeWidth, safeDepth, profile);
   const involute = involuteOutlineStretch(safeWidth, safeDepth, profile);

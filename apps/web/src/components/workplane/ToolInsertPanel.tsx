@@ -15,7 +15,6 @@ import {
   PAPER_FORMAT_IDS,
   PAPER_FORMAT_NAMES,
   PAPER_FORMATS,
-  paperCornersUsable,
   uprightPaperCorners,
   type PaperCorners,
   type PaperFormat,
