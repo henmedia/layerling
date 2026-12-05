@@ -35,7 +35,8 @@ export function UnsavedDesignBanner({ unsaved, historyLength, onDeleteHistory }:
     area: () => document.documentElement,
     dockedAt: (area, panel) => {
       const top = area.height - (foldedRef.current ? 42 : 140) - heightRef.current();
-      return { left: foldedRef.current ? foldedLeft(area.width) : Math.max(16, (area.width - panel.width) / 2), top };
+      // The folded strip's dock stays within what the window lets the panel reach, as the docked strip is wider once it floats.
+      return { left: foldedRef.current ? Math.min(foldedLeft(area.width), Math.max(0, area.width - panel.width)) : Math.max(16, (area.width - panel.width) / 2), top };
     },
     keepInside: true,
     watchSize: true,
