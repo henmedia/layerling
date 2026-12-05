@@ -862,10 +862,11 @@ export function propertyUsesLengthUnit(key: string) {
 /**
  * The bore of a pulley, gear or Hirth joint for a motor shaft (Discussion #2436, shaftBore.ts), under its centre
  * hole: a motor's shaft to fill it in from, the bore's form, the width across the flat and the room round the
- * shaft. `diameter` is the centre hole as it is; without one there is nothing to shape. `apply` makes the change,
- * so a pulley can size itself round it.
+ * shaft. `diameter` is the centre hole as it is; without one there is nothing to shape. `maxDiameter` is the widest
+ * centre hole the shape allows: a motor whose shaft does not fit is not offered. `apply` makes the change, so a
+ * pulley can size itself round it.
  */
-function shaftBoreProperties(shape: WorkplaneShape, diameter: number, apply: ShapeInspectorUpdate): ShapePropertyConfig[] {
+function shaftBoreProperties(shape: WorkplaneShape, diameter: number, maxDiameter: number, apply: ShapeInspectorUpdate): ShapePropertyConfig[] {
   if (!(diameter > 0)) return [];
   const form = normalizeShaftBoreForm(shape.boreForm);
   const preset = shaftPresetOf(diameter, shape);
@@ -878,7 +879,7 @@ function shaftBoreProperties(shape: WorkplaneShape, diameter: number, apply: Sha
       value: preset?.id ?? "own",
       options: [
         { value: "own", label: t("prop.boreShaftOwn") },
-        ...SHAFT_PRESETS.map((entry) => ({ value: entry.id, label: t("prop.boreShaftOption", { name: entry.name, diameter: plainNumber(entry.diameter), form: formLabel(entry.form) }) })),
+        ...SHAFT_PRESETS.filter((entry) => entry.diameter <= maxDiameter + 1e-9).map((entry) => ({ value: entry.id, label: t("prop.boreShaftOption", { name: entry.name, diameter: plainNumber(entry.diameter), form: formLabel(entry.form) }) })),
       ],
       hint: t("prop.boreShaftHint"),
       onChange: (value) => {
@@ -4663,7 +4664,7 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
         step: 0.1,
         onChange: (value) => applyPulley({ centerHoleSize: Math.min(value, boreLimit) }),
       },
-      ...shaftBoreProperties(shape, measures.shaftDiameter, (patch) => applyPulley(patch.centerHoleSize === undefined ? patch : { ...patch, centerHoleSize: Math.min(patch.centerHoleSize, boreLimit) })),
+      ...shaftBoreProperties(shape, measures.shaftDiameter, boreLimit, (patch) => applyPulley(patch.centerHoleSize === undefined ? patch : { ...patch, centerHoleSize: Math.min(patch.centerHoleSize, boreLimit) })),
       {
         id: "pulleyFlange",
         label: t("prop.pulleyFlange"),
@@ -5034,7 +5035,7 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
         step: 0.1,
         onChange: (value) => onUpdate({ centerHoleSize: normalizeHirthBore(value, baseWidth, baseDepth) }),
       },
-      ...shaftBoreProperties(shape, bore, (patch) => onUpdate(patch.centerHoleSize === undefined ? patch : { ...patch, centerHoleSize: normalizeHirthBore(patch.centerHoleSize, baseWidth, baseDepth) })),
+      ...shaftBoreProperties(shape, bore, hirthBoreLimit(baseWidth, baseDepth), (patch) => onUpdate(patch.centerHoleSize === undefined ? patch : { ...patch, centerHoleSize: normalizeHirthBore(patch.centerHoleSize, baseWidth, baseDepth) })),
       // Round like a cylinder: stretched, the teeth would no longer interlock all round.
       {
         id: "diameter",
@@ -5294,7 +5295,7 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
         max: centerHoleLimits.max,
         step: 0.1,
         onChange: (centerHoleSize) => onUpdate({ centerHoleSize }),
-      }, ...shaftBoreProperties(shape, centerHoleSize, (patch) => onUpdate(patch)));
+      }, ...shaftBoreProperties(shape, centerHoleSize, centerHoleLimits.max, (patch) => onUpdate(patch.centerHoleSize === undefined ? patch : { ...patch, centerHoleSize: normalizeGearCenterHoleSize(patch.centerHoleSize, width, depth, toothSize, shape) })));
     }
     properties.push(
       { id: "length", label: t("prop.length"), value: depth, min: MIN_SHAPE_SIZE, max: 160, onChange: setGearDepth },
@@ -10677,7 +10678,8 @@ function shapePropertyDefaults(kind: WorkplaneShape["kind"], workspace: Workplan
 }
 
 /** Values a reset arrow does not belong to: they are not settings of the shape's look. */
-const NO_RESET_PROPERTY_IDS = new Set(["color", "name"]);
+// The motor shaft is a way to fill in the bore's rows, which reset themselves (Discussion #2436).
+const NO_RESET_PROPERTY_IDS = new Set(["color", "name", "boreShaft"]);
 
 function ShapePropertyRows({
   properties,

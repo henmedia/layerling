@@ -86,8 +86,10 @@ export function shaftBore(diameter: number, fields: ShaftBoreFields, maxDiameter
   if (form === "round") return { radius };
   const double = form === "doubleD";
   const across = normalizeBoreFlat(fields.boreFlat, diameter, form);
-  // A D's flat lies `across` from the far side of the shaft, a double D's flats half of it from the axis.
-  const offset = Math.min(radius, (double ? across / 2 : across - diameter / 2) + clearance);
+  // A D's flat lies `across` from the far side of the shaft, a double D's flats half of it from the axis. The
+  // flats get the room the round part got: all of the clearance, or less where the shape's limit held it.
+  const room = radius - diameter / 2;
+  const offset = Math.min(radius, (double ? across / 2 : across - diameter / 2) + room);
   if (offset >= radius - FLAT_EPSILON * radius) return { radius };
   return { radius, flat: { offset, double } };
 }

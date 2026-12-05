@@ -227,7 +227,8 @@ export function createHirthGeometry(width: number, height: number, depth: number
       // The corner's direction in the unit frame the rays are counted in.
       let angle = Math.atan2(Math.sin(corner) / rz, Math.cos(corner) / rx) - start;
       angle = (((angle % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI)) + start;
-      if (rays.some((ray) => Math.abs(ray.angle - angle) < 1e-9)) continue;
+      // A ray already there, also across the seam where the turn starts again.
+      if (rays.some((ray) => Math.abs(ray.angle - angle) < 1e-9 || Math.abs(ray.angle + 2 * Math.PI - angle) < 1e-9)) continue;
       const flank = flanks.findIndex((candidate) => angle >= candidate.from && angle < candidate.to);
       rays.push({ flank: flank >= 0 ? flank : flanks.length - 1, angle });
     }
@@ -257,12 +258,19 @@ export function createHirthGeometry(width: number, height: number, depth: number
     n.normalize().multiplyScalar(flip ? -1 : 1);
     push(flip ? [a, c, b] : [a, b, c], () => [n.x, n.y, n.z]);
   };
-  const radial = (point: [number, number, number], sign: number): [number, number, number] => {
+  // Which flat of a bore with flats a piece of its wall between two bottom points lies on: 1 on +x, -1 on -x,
+  // 0 on the round part. Both ends decide, so the round part's ends at a corner stay round.
+  const flatSide = (b1: [number, number, number], b2: [number, number, number]) => {
+    const flat = shapedBore?.flat;
+    if (!flat) return 0;
+    if (b1[0] >= flat.offset - 1e-6 && b2[0] >= flat.offset - 1e-6) return 1;
+    if (flat.double && b1[0] <= -flat.offset + 1e-6 && b2[0] <= -flat.offset + 1e-6) return -1;
+    return 0;
+  };
+  const radial = (point: [number, number, number], sign: number, side = 0): [number, number, number] => {
     // The wall of a bore with flats faces in from the flat, or from the round part as a true circle.
     if (shapedBore && sign < 0) {
-      const flat = shapedBore.flat as NonNullable<ShaftBore["flat"]>;
-      if (point[0] >= flat.offset - 1e-6) return [-1, 0, 0];
-      if (flat.double && point[0] <= -flat.offset + 1e-6) return [1, 0, 0];
+      if (side !== 0) return [-side, 0, 0];
       const length = Math.hypot(point[0], point[2]);
       return length > 1e-12 ? [-point[0] / length, 0, -point[2] / length] : [0, 0, 0];
     }
@@ -277,14 +285,15 @@ export function createHirthGeometry(width: number, height: number, depth: number
   // has to pass through. Fanned from the bottom corner across from that side.
   const wall = (b1: P, b2: P, t1: P, t2: P, sign: number, low1?: P, low2?: P) => {
     const polygon: P[] = low1 ? [b2, t2, t1, low1, b1] : low2 ? [b1, b2, low2, t2, t1] : [b1, b2, t2, t1];
+    const side = sign < 0 ? flatSide(b1, b2) : 0;
     for (let corner = 1; corner + 1 < polygon.length; corner += 1) {
       const a = polygon[0];
       const b = polygon[corner];
       const c = polygon[corner + 1];
       const n = new THREE.Vector3().crossVectors(new THREE.Vector3(...b).sub(new THREE.Vector3(...a)), new THREE.Vector3(...c).sub(new THREE.Vector3(...a)));
       if (n.lengthSq() < 1e-24) continue;
-      const facing = new THREE.Vector3(...radial([(a[0] + b[0] + c[0]) / 3, 0, (a[2] + b[2] + c[2]) / 3], sign));
-      push(n.dot(facing) >= 0 ? [a, b, c] : [a, c, b], (point) => radial(point, sign));
+      const facing = new THREE.Vector3(...radial([(a[0] + b[0] + c[0]) / 3, 0, (a[2] + b[2] + c[2]) / 3], sign, side));
+      push(n.dot(facing) >= 0 ? [a, b, c] : [a, c, b], (point) => radial(point, sign, side));
     }
   };
   const tops = (flank: number, i: { u: number; v: number }, o: { u: number; v: number }): [P, P] => [at(i, surfaceY(flank, i.u, i.v)), at(o, surfaceY(flank, o.u, o.v))];
@@ -304,8 +313,17 @@ export function createHirthGeometry(width: number, height: number, depth: number
     const [inner2, outer2] = tops(flank, i2, o2);
     const top: P[] = [inner1, outer1, outer2, inner2];
     const up: P = [0, 1, 0];
-    flat(top[0], top[1], top[2], up);
-    if (boreRadius > 0) flat(top[0], top[2], top[3], up);
+    // A flat through the axis (a D at its deepest) puts a bore point on it: then the strip is split along its
+    // other diagonal, or one of its triangles would lie flat on a line and leave an edge open.
+    const atAxis = (point: { u: number; v: number }) => point.u === 0 && point.v === 0;
+    const across = boreRadius > 0 && atAxis(i1) && !atAxis(i2);
+    if (across) {
+      flat(top[0], top[1], top[3], up);
+      flat(top[1], top[2], top[3], up);
+    } else {
+      flat(top[0], top[1], top[2], up);
+      if (boreRadius > 0) flat(top[0], top[2], top[3], up);
+    }
     // A step at either end: the flank beside it is lower or higher there. A lower one is a corner on this
     // strip's walls; the step's own wall is drawn once, by the strip before it.
     const [prevInner, prevOuter] = tops(previous.flank, i1, o1);
@@ -327,9 +345,14 @@ export function createHirthGeometry(width: number, height: number, depth: number
     wall(at(o1, 0), at(o2, 0), outer1, outer2, 1, lowOuter1, lowOuter2);
     // The flat bottom, a ring (or a fan without a bore).
     const down: P = [0, -1, 0];
-    flat(at(i1, 0), at(o1, 0), at(o2, 0), down);
+    if (across) {
+      flat(at(i1, 0), at(o1, 0), at(i2, 0), down);
+      flat(at(o1, 0), at(o2, 0), at(i2, 0), down);
+    } else {
+      flat(at(i1, 0), at(o1, 0), at(o2, 0), down);
+      if (boreRadius > 0) flat(at(i1, 0), at(o2, 0), at(i2, 0), down);
+    }
     if (boreRadius > 0) {
-      flat(at(i1, 0), at(o2, 0), at(i2, 0), down);
       wall(at(i1, 0), at(i2, 0), inner1, inner2, -1, lowInner1, lowInner2);
     }
   });

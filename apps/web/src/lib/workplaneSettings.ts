@@ -867,7 +867,9 @@ export function normalizeShapeCustomizations(value: unknown, fallback: ShapeCust
       // The bore for a motor shaft (Discussion #2436); a round one keeps nothing.
       if (source.boreForm === "round" || source.boreForm === "d" || source.boreForm === "doubleD") entry.boreForm = source.boreForm === "round" ? undefined : source.boreForm;
       else entry.boreForm = fallbackEntry?.boreForm;
-      entry.boreFlat = optionalShapeNumber(source.boreFlat, fallbackEntry?.boreFlat, 0.1, MAX_CUSTOM_SHAPE_DIMENSION);
+      // A width across a flat belongs to its form: a new form given without one starts from its own.
+      const formChanged = source.boreForm !== undefined && entry.boreForm !== fallbackEntry?.boreForm;
+      entry.boreFlat = optionalShapeNumber(source.boreFlat, formChanged ? undefined : fallbackEntry?.boreFlat, 0.1, MAX_CUSTOM_SHAPE_DIMENSION);
       entry.boreClearance = optionalShapeNumber(source.boreClearance, fallbackEntry?.boreClearance, 0, MAX_BORE_CLEARANCE);
     }
     if (kind === "patties") {

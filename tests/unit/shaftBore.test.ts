@@ -75,6 +75,9 @@ describe("shaft bore measures (Discussion #2436)", () => {
     expect(bore?.radius).toBeCloseTo(2.65, 9);
     expect(bore?.flat?.offset).toBeCloseTo(2.15, 9);
     expect(shaftBore(5, { boreClearance: 0.5 }, 5.4)?.radius).toBeCloseTo(2.7, 9);
+    // Where the limit holds the round part back, the flat gets no more room than it did (Antigravity).
+    expect(shaftBore(10, { boreForm: "d", boreFlat: 9.2, boreClearance: 1 }, 10)).toEqual({ radius: 5, flat: { offset: expect.closeTo(4.2, 9), double: false } });
+    expect(shaftBore(10, { boreForm: "d", boreFlat: 9.2, boreClearance: 1 }, 10.4)?.flat?.offset).toBeCloseTo(4.4, 9);
   });
 
   it("holds the width across the flat where the bore makes sense; a flat across the whole shaft is round", () => {
@@ -183,6 +186,40 @@ describe("meshes with a shaft bore (Discussion #2436)", () => {
     }
   });
 
+  it("keeps a Hirth joint closed with a D cut down to the axis, the deepest the properties allow (Antigravity)", () => {
+    for (const extra of [{}, { width: 50, depth: 30 }, { hirthSteepFlank: 90 }, { teeth: 7 }, { teeth: 31 }]) {
+      const base = { width: 40, depth: 40, height: 10, teeth: 24, toothSize: 2.6, centerHoleSize: 10, ...extra };
+      expect(hirthMeasures({ ...base, boreForm: "d", boreFlat: 5 }, base.width, base.depth).bore!.flat!.offset).toBe(0);
+      expect(isClosed(createHirthGeometry(base.width, base.height, base.depth, { ...base, boreForm: "d", boreFlat: 5 }))).toBe(true);
+    }
+  });
+
+  it("lights a Hirth joint's bore wall as round on the round part and flat on the flats, right up to the corners (Antigravity)", () => {
+    for (const fields of [{ boreForm: "d" as const, boreFlat: 4.5 }, { boreForm: "doubleD" as const, boreFlat: 3 }, { boreForm: "d" as const, boreFlat: 2.5 }]) {
+      const base = { width: 30, depth: 30, height: 8, teeth: 24, toothSize: 2, centerHoleSize: 5, ...fields };
+      const geometry = createHirthGeometry(base.width, base.height, base.depth, base);
+      const m = hirthMeasures(base, base.width, base.depth);
+      const flat = m.bore!.flat!;
+      const position = geometry.getAttribute("position");
+      const normal = geometry.getAttribute("normal");
+      let checked = 0;
+      for (let i = 0; i < position.count; i += 3) {
+        const points = [0, 1, 2].map((k) => new THREE.Vector3(position.getX(i + k), position.getY(i + k), position.getZ(i + k)));
+        if (points.some((p) => Math.hypot(p.x, p.z) > m.bore!.radius + 1e-4)) continue;
+        const face = new THREE.Vector3().crossVectors(points[1].clone().sub(points[0]), points[2].clone().sub(points[0]));
+        if (face.lengthSq() < 1e-16 || Math.abs(face.normalize().y) > 1e-4) continue;
+        const side = points.every((p) => p.x >= flat.offset - 1e-4) ? 1 : flat.double && points.every((p) => p.x <= -flat.offset + 1e-4) ? -1 : 0;
+        points.forEach((p, k) => {
+          const expected = side ? new THREE.Vector3(-side, 0, 0) : new THREE.Vector3(-p.x, 0, -p.z).normalize();
+          const n = new THREE.Vector3(normal.getX(i + k), normal.getY(i + k), normal.getZ(i + k));
+          expect(n.angleTo(expected)).toBeLessThan(0.01);
+          checked += 1;
+        });
+      }
+      expect(checked).toBeGreaterThan(100);
+    }
+  });
+
   it("draws a design without the new settings as before", () => {
     const round = createPulleyGeometry(pulley).getAttribute("position").array;
     const said = createPulleyGeometry({ ...pulley, boreForm: "round", boreClearance: 0 }).getAttribute("position").array;
@@ -204,6 +241,12 @@ describe("shaft bore settings in designs and defaults (Discussion #2436)", () =>
     expect(saved.gear?.boreForm).toBeUndefined();
     expect(saved.gear?.boreClearance).toBe(0);
     expect(saved.hirth?.boreForm).toBeUndefined();
+    // A new form without a width starts from its own, not from the old form's width (Antigravity).
+    const switched = normalizeShapeCustomizations({ pulley: { boreForm: "doubleD" } }, { pulley: { boreForm: "d", boreFlat: 4.5 } });
+    expect(switched.pulley?.boreForm).toBe("doubleD");
+    expect(switched.pulley?.boreFlat).toBeUndefined();
+    const kept = normalizeShapeCustomizations({ pulley: { boreClearance: 0.1 } }, { pulley: { boreForm: "d", boreFlat: 4.5 } });
+    expect(kept.pulley).toMatchObject({ boreForm: "d", boreFlat: 4.5 });
   });
 
   it("makes a pulley from its defaults with the bore, and keeps it through a .lyl file", async () => {
