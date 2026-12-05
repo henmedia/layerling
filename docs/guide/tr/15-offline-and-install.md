@@ -32,6 +32,8 @@ layerling birden fazla sekmede açık olduğunda sekmeler birbirini kontrol eder
 
 Dili sağ üstteki dil listesinden seçebilirsiniz. Yanındaki renk şeması; {{ui:theme.short.system}} (işletim sistemini takip eder), {{ui:theme.short.light}}, {{ui:theme.short.dark}} ve nötr koyu gri bir ton olan {{ui:theme.short.graphite}} seçeneklerini sunar.
 
+Yalnızca birkaç dile ihtiyacınız varsa, listenin sonundaki {{ui:common.languageChoose}} yalnızca işaretlediklerinizi bırakır; {{ui:common.languageShowAll}} hepsini geri getirir.
+
 ## Kendi bilgisayarınızda veya sunucunuzda çalıştırma
 
 layerling özgür bir yazılımdır (AGPL-3.0) ve örneğin bir atölyede, kulüpte veya okulda kendi bilgisayarınızda ya da sunucunuzda çalıştırılabilir. Bunun için [GitHub'daki README](https://github.com/henmedia/layerling/blob/main/README.md#getting-started) dosyasında açıklanan birkaç yöntem vardır:

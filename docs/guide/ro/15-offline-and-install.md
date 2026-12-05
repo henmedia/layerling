@@ -32,6 +32,8 @@ Când layerling este deschis în mai multe file, acestea au grijă una de alta: 
 
 Alegi limba în dreapta sus, din lista de limbi. Schema de culori de alături oferă {{ui:theme.short.system}} (urmează sistemul de operare), {{ui:theme.short.light}}, {{ui:theme.short.dark}} și {{ui:theme.short.graphite}}, un gri închis neutru.
 
+Dacă ai nevoie doar de câteva, {{ui:common.languageChoose}} de la finalul listei păstrează doar limbile bifate; {{ui:common.languageShowAll}} le readuce pe toate.
+
 ## Rularea pe cont propriu
 
 layerling este software liber (AGPL-3.0) și poate fi rulat pe propriul calculator sau server, de exemplu într-un atelier, un club sau o școală. Există mai multe modalități, descrise în [README de pe GitHub](https://github.com/henmedia/layerling/blob/main/README.md#getting-started):

@@ -32,6 +32,8 @@ Ist layerling in mehreren Tabs offen, achten die Tabs aufeinander: Läuft in ein
 
 Die Sprache wählst du oben rechts in der Sprachliste. Das Farbschema daneben bietet {{ui:theme.short.system}} (folgt dem Betriebssystem), {{ui:theme.short.light}}, {{ui:theme.short.dark}} und {{ui:theme.short.graphite}}, ein neutrales Dunkelgrau.
 
+Brauchst du nur wenige, behält {{ui:common.languageChoose}} am Ende der Liste nur die angehakten; {{ui:common.languageShowAll}} holt alle zurück.
+
 ## Selbst betreiben
 
 layerling ist freie Software (AGPL-3.0) und lässt sich auf einem eigenen Rechner oder Server betreiben, etwa in der Werkstatt, im Verein oder in der Schule. Dafür gibt es mehrere Wege, die in der [README auf GitHub](https://github.com/henmedia/layerling/blob/main/README.de.md#loslegen) beschrieben sind:

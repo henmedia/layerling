@@ -32,6 +32,8 @@ Quando o layerling está aberto em vários separadores, eles vigiam-se mutuament
 
 Escolhes o idioma no canto superior direito, na lista de idiomas. Ao lado, o esquema de cores oferece {{ui:theme.short.system}} (segue o sistema operativo), {{ui:theme.short.light}}, {{ui:theme.short.dark}} e {{ui:theme.short.graphite}}, um cinzento-escuro neutro.
 
+Se precisa apenas de alguns, {{ui:common.languageChoose}} no fim da lista mantém só os que assinalar; {{ui:common.languageShowAll}} traz todos de volta.
+
 ## Executar por conta própria
 
 O layerling é software livre (AGPL-3.0) e pode ser executado no teu próprio computador ou servidor, por exemplo numa oficina, num clube ou numa escola. Existem várias formas de o fazer, descritas no [README no GitHub](https://github.com/henmedia/layerling/blob/main/README.md#getting-started):

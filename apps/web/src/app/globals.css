@@ -1140,6 +1140,23 @@ html[data-theme="dark"] .dashboard-trademark {
   box-shadow: 0 8px 24px rgba(74, 40, 5, 0.12), 0 2px 6px rgba(74, 40, 5, 0.06);
 }
 
+.language-dropdown-menu {
+  max-height: calc(100vh - 64px);
+  overflow-y: auto;
+}
+
+/* The choice of languages stays in reach at the foot of the scrolling list (Discussion #2432). */
+.language-menu-footer {
+  position: sticky;
+  bottom: -5px;
+  display: flex;
+  flex-direction: column;
+  margin: 4px -5px -5px;
+  padding: 4px 5px 5px;
+  background: inherit;
+  border-top: 1px solid rgba(128, 128, 128, 0.25);
+}
+
 .theme-dropdown-item {
   display: flex;
   align-items: center;

@@ -32,6 +32,8 @@ layerling 在多个标签页中打开时，它们会互相照应：如果另一�
 
 在右上角从语言列表中选择语言。旁边的配色方案提供 {{ui:theme.short.system}}（跟随操作系统）、{{ui:theme.short.light}}、{{ui:theme.short.dark}} 和 {{ui:theme.short.graphite}}，一种中性的深灰色。
 
+如果只需要几种语言，列表末尾的{{ui:common.languageChoose}}只保留你勾选的语言；{{ui:common.languageShowAll}}可恢复全部。
+
 ## 自行运行
 
 layerling 是自由软件（AGPL-3.0），可以运行在你自己的电脑或服务器上，例如工坊、俱乐部或学校。有几种方式，见 [GitHub 上的 README](https://github.com/henmedia/layerling/blob/main/README.zh-cn.md#快速上手)：

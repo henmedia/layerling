@@ -32,6 +32,8 @@ Is layerling in meerdere tabbladen open, dan letten ze op elkaar: draait een and
 
 De taal kies je rechtsboven in de taallijst. Het kleurenschema ernaast biedt {{ui:theme.short.system}} (volgt het besturingssysteem), {{ui:theme.short.light}}, {{ui:theme.short.dark}} en {{ui:theme.short.graphite}}, een neutraal donkergrijs.
 
+Heb je er maar een paar nodig, dan houdt {{ui:common.languageChoose}} onderaan de lijst alleen de aangevinkte over; {{ui:common.languageShowAll}} haalt ze allemaal terug.
+
 ## Zelf draaien
 
 layerling is vrije software (AGPL-3.0) en kan op je eigen computer of server draaien, bijvoorbeeld in een werkplaats, een vereniging of een school. Daarvoor zijn er meerdere manieren, beschreven in de [README op GitHub](https://github.com/henmedia/layerling/blob/main/README.nl.md#aan-de-slag):

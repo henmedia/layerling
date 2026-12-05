@@ -32,6 +32,8 @@ layerling 同時在好幾個分頁開啟時，它們會互相留意：如果另�
 
 在右上角從語言清單中選擇語言。旁邊的配色方案提供 {{ui:theme.short.system}}（跟隨作業系統）、{{ui:theme.short.light}}、{{ui:theme.short.dark}} 與 {{ui:theme.short.graphite}}，一種中性的深灰色。
 
+如果只需要幾種語言，清單末尾的{{ui:common.languageChoose}}只保留你勾選的語言；{{ui:common.languageShowAll}}可恢復全部。
+
 ## 自行執行
 
 layerling 是自由軟體（AGPL-3.0），可以執行在自己的電腦或伺服器上，例如工作坊、社團或學校。有幾種方式，說明見 [GitHub 上的 README](https://github.com/henmedia/layerling/blob/main/README.zh-tw.md#快速上手)：

@@ -32,6 +32,8 @@ När layerling är öppet i flera flikar håller de utkik efter varandra: om en 
 
 Du väljer språk längst upp till höger i språklistan. Färgtemat bredvid erbjuder {{ui:theme.short.system}} (följer operativsystemet), {{ui:theme.short.light}}, {{ui:theme.short.dark}} och {{ui:theme.short.graphite}}, en neutral mörkgrå nyans.
 
+Behöver du bara några få, behåller {{ui:common.languageChoose}} längst ner i listan bara dem du bockar för; {{ui:common.languageShowAll}} tar tillbaka alla.
+
 ## Köra själv
 
 layerling är fri programvara (AGPL-3.0) och kan köras på din egen dator eller server, exempelvis i en verkstad, en förening eller en skola. Det finns flera sätt, beskrivna i [README på GitHub](https://github.com/henmedia/layerling/blob/main/README.sv.md#komma-igang):

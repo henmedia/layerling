@@ -32,6 +32,8 @@ Kun layerling on avoinna useammassa välilehdessä, ne pitävät huolta toisista
 
 Kielen valitset oikean yläkulman kieliluettelosta. Sen vieressä oleva väriteema tarjoaa vaihtoehdot {{ui:theme.short.system}} (noudattaa käyttöjärjestelmää), {{ui:theme.short.light}}, {{ui:theme.short.dark}} ja {{ui:theme.short.graphite}}, joka on neutraali tummanharmaa.
 
+Jos tarvitset vain muutaman, luettelon lopussa oleva {{ui:common.languageChoose}} jättää vain valitsemasi kielet; {{ui:common.languageShowAll}} tuo ne kaikki takaisin.
+
 ## Oma isännöinti
 
 layerling on vapaa ohjelmisto (AGPL-3.0), ja sitä voi ajaa omalla tietokoneella tai palvelimella – esimerkiksi työpajassa, kerhossa tai koulussa. Tapoja on useita, ja ne kuvataan [GitHubin README-tiedostossa](https://github.com/henmedia/layerling/blob/main/README.md#getting-started):

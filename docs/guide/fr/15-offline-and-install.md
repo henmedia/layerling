@@ -32,6 +32,8 @@ Lorsque layerling est ouvert dans plusieurs onglets, ils se surveillent : si un 
 
 Vous choisissez la langue en haut à droite, dans la liste des langues. La palette de couleurs à côté propose {{ui:theme.short.system}} (suit le système d'exploitation), {{ui:theme.short.light}}, {{ui:theme.short.dark}} et {{ui:theme.short.graphite}}, un gris foncé neutre.
 
+Si vous n'en avez besoin que de quelques-unes, {{ui:common.languageChoose}} en bas de la liste ne garde que celles que vous cochez ; {{ui:common.languageShowAll}} les ramène toutes.
+
 ## Exécutez-le vous-même
 
 layerling est un logiciel libre (AGPL-3.0) et peut être exécuté sur votre propre ordinateur ou serveur, par exemple dans un atelier, un club ou une école. Il existe plusieurs manières, décrites dans le [README sur GitHub](https://github.com/henmedia/layerling/blob/main/README.md#getting-started) :

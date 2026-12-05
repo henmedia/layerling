@@ -6,6 +6,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+- **Language list: show only the languages you need (Discussion #2432, WimSnor):** The language list at the top right had grown to 27 entries. Its last entry, **Choose languages…**, now turns the list into one with ticks: tick the languages you use, and the list then shows only those and the one in use. **Show all** brings the whole list back, **Done** closes the choice. It is kept in the browser. Guide chapter 15 says so in all 27 languages.
+
 - **Split: the connector settings are remembered (Discussion #2428, BigToyBox):** The Split tool always started from the built-in connector settings, so the dovetail chamfers had to be switched off again every time. It now keeps what you changed (the kind of connector, its sizes, the chamfers, the clearance) in this browser and opens with it the next time. A clearance you have not changed still follows your printer's play.
 
 - **Bent tube: no stray sleeve round the tube (Issue #2434, Elkniwt):** The segment chosen in the Segments card is lit up on the tube as a light sleeve, to show which piece the fields there change. It was on all the time the tube was selected, so it looked like a strange extra part, and while the tube was dragged it stayed at the old place until the drop. It now shows only while the pointer is over the Segments card or one of its fields is in use, and never while a body or a handle is dragged.

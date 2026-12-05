@@ -32,6 +32,8 @@ layerling をいくつかのタブで開いているときは、タブどうし�
 
 言語は右上の言語リストから選びます。そのとなりの配色では、{{ui:theme.short.system}}（お使いの OS の設定に合わせます）、{{ui:theme.short.light}}、{{ui:theme.short.dark}}、そして落ち着いた濃い灰色の{{ui:theme.short.graphite}}を選べます。
 
+必要な言語が少しだけなら、リスト末尾の{{ui:common.languageChoose}}でチェックした言語だけを残せます。{{ui:common.languageShowAll}}で全部が元に戻ります。
+
 ## 自分で動かす
 
 layerling はフリーソフトウェア（AGPL-3.0）なので、工作室、クラブ、学校など、自分のコンピューターやサーバーの上で動かせます。やり方はいくつかあり、[GitHub の README（日本語）](https://github.com/henmedia/layerling/blob/main/README.ja.md#はじめに)で説明しています：

@@ -32,6 +32,8 @@ Více otevřených karet se navzájem kontroluje. Pokud jiná karta běží na n
 
 Jazyk se volí vpravo nahoře. Vedle něj je barevný motiv: {{ui:theme.short.system}} podle operačního systému, {{ui:theme.short.light}}, {{ui:theme.short.dark}} a neutrálně tmavošedý {{ui:theme.short.graphite}}.
 
+Pokud potřebujete jen několik, ponechá {{ui:common.languageChoose}} na konci seznamu jen zaškrtnuté jazyky; {{ui:common.languageShowAll}} vrátí všechny.
+
 ## Vlastní provoz
 
 Layerling je svobodný software pod licencí AGPL-3.0. Můžete jej provozovat na vlastním počítači nebo serveru, například v dílně, kroužku či škole. Možnosti podrobně popisuje [README na GitHubu](https://github.com/henmedia/layerling/blob/main/README.md#getting-started):

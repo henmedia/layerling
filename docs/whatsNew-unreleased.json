@@ -117,5 +117,22 @@
     "guide": {
       "section": "exporting"
     }
+  },
+  {
+    "topic": {
+      "de": "Sprache",
+      "en": "Language"
+    },
+    "title": {
+      "de": "Nur die Sprachen in der Liste, die du brauchst",
+      "en": "Only the languages you need in the language list"
+    },
+    "body": {
+      "de": "Die Sprachliste oben rechts ist mit jeder neuen Sprache länger geworden. Am Ende der Liste wählst du jetzt mit „Sprachen auswählen …“ die Sprachen aus, die du brauchst; die Liste zeigt dann nur diese und die gerade benutzte.\n\n„Alle anzeigen“ holt die ganze Liste zurück. Deine Auswahl bleibt in diesem Browser gespeichert.",
+      "en": "The language list at the top right has grown with every new language. At the end of the list, \"Choose languages…\" now lets you pick the languages you need; the list then shows only those and the one in use.\n\n\"Show all\" brings the whole list back. Your choice is kept in this browser."
+    },
+    "guide": {
+      "chapter": "offline"
+    }
   }
 ]

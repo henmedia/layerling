@@ -32,6 +32,8 @@ Ha a layerling több lapon is nyitva van, figyelnek egymásra: ha egy másik lap
 
 A nyelvet a jobb felső sarokban lévő nyelvlistában választod ki. A mellette lévő színséma a {{ui:theme.short.system}} (az operációs rendszert követi), a {{ui:theme.short.light}}, a {{ui:theme.short.dark}} és a {{ui:theme.short.graphite}}, egy semleges sötétszürke lehetőséget kínálja.
 
+Ha csak néhányra van szükséged, a lista végén a {{ui:common.languageChoose}} csak a bejelölteket tartja meg; a {{ui:common.languageShowAll}} mindet visszahozza.
+
 ## Saját üzemeltetés
 
 A layerling szabad szoftver (AGPL-3.0), és futtatható a saját számítógépeden vagy szervereden, például egy műhelyben, egy klubban vagy egy iskolában. Erre több mód van, ezeket a [GitHubon lévő README](https://github.com/henmedia/layerling/blob/main/README.md#getting-started) írja le:

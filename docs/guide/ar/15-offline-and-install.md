@@ -32,6 +32,8 @@ summary: شغّل layerling كبرنامج عادي، حتى دون شبكة، �
 
 تختار اللغة في الأعلى اليمين، من قائمة اللغات. وبجانبها نظام الألوان، وفيه {{ui:theme.short.system}} (يتبع نظام التشغيل) و{{ui:theme.short.light}} و{{ui:theme.short.dark}} و{{ui:theme.short.graphite}}، وهو رمادي داكن محايد.
 
+إن كنت تحتاج إلى بضع لغات فقط، فإن {{ui:common.languageChoose}} في نهاية القائمة يُبقي اللغات التي تحدّدها فقط؛ و{{ui:common.languageShowAll}} يعيدها كلها.
+
 ## التشغيل على جهازك
 
 layerling برنامج حر (AGPL-3.0) ويمكن تشغيله على كمبيوترك أو خادمك الخاص، في ورشة أو نادٍ أو مدرسة مثلًا. وهناك عدة طرق، مشروحة في [README على GitHub](https://github.com/henmedia/layerling/blob/main/README.md#getting-started):

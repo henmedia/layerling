@@ -32,6 +32,8 @@ Gdy layerling jest otwarty w kilku kartach, pilnują się nawzajem: jeśli inna 
 
 Język wybierasz w prawym górnym rogu, z listy języków. Motyw kolorów obok niego oferuje {{ui:theme.short.system}} (podąża za systemem operacyjnym), {{ui:theme.short.light}}, {{ui:theme.short.dark}} i {{ui:theme.short.graphite}}, czyli neutralną ciemną szarość.
 
+Jeśli potrzebujesz tylko kilku, {{ui:common.languageChoose}} na końcu listy zostawia tylko zaznaczone; {{ui:common.languageShowAll}} przywraca wszystkie.
+
 ## Własna instalacja
 
 layerling to wolne oprogramowanie (AGPL-3.0) i można go uruchomić na własnym komputerze albo serwerze, na przykład w warsztacie, klubie albo szkole. Jest kilka sposobów, opisanych w [README na GitHubie](https://github.com/henmedia/layerling/blob/main/README.md#getting-started):

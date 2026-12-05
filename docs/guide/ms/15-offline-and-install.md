@@ -32,6 +32,8 @@ Apabila layerling dibuka dalam beberapa tab, tab-tab ini saling memantau antara 
 
 Anda memilih bahasa di bahagian kanan atas, daripada senarai bahasa. Skema warna di sebelahnya menawarkan {{ui:theme.short.system}} (mengikut sistem pengendalian), {{ui:theme.short.light}}, {{ui:theme.short.dark}} dan {{ui:theme.short.graphite}}, iaitu kelabu gelap neutral.
 
+Jika anda hanya perlukan beberapa, {{ui:common.languageChoose}} di hujung senarai hanya mengekalkan yang anda tandakan; {{ui:common.languageShowAll}} membawa semuanya kembali.
+
 ## Menjalankannya sendiri
 
 layerling ialah perisian bebas (AGPL-3.0) dan boleh dijalankan pada komputer atau pelayan anda sendiri, contohnya di bengkel, kelab atau sekolah. Terdapat beberapa cara yang diterangkan dalam [README di GitHub](https://github.com/henmedia/layerling/blob/main/README.md#getting-started):

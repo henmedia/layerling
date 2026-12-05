@@ -32,6 +32,8 @@ Na layerling.com in na drugih spletnih strežnikih odprta stran posodobitev opaz
 
 Jezik izbereš zgoraj desno, na seznamu jezikov. Barvna shema ob njem ponuja {{ui:theme.short.system}} (sledi operacijskemu sistemu), {{ui:theme.short.light}}, {{ui:theme.short.dark}} in {{ui:theme.short.graphite}}, nevtralno temno sivo.
 
+Če potrebuješ le nekaj jezikov, {{ui:common.languageChoose}} na koncu seznama ohrani samo označene; {{ui:common.languageShowAll}} jih vrne vse.
+
 ## Lastno upravljanje
 
 layerling je prosta programska oprema (AGPL-3.0) in ga lahko upravljaš na lastnem računalniku ali strežniku, na primer v delavnici, društvu ali šoli. Za to je več poti, opisanih v [README na GitHubu](https://github.com/henmedia/layerling/blob/main/README.de.md#loslegen):

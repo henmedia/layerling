@@ -32,6 +32,8 @@ Cuando layerling está abierto en varias pestañas, se vigilan unas a otras: si 
 
 El idioma se elige arriba a la derecha, en la lista de idiomas. El tema, a su lado, ofrece {{ui:theme.short.system}} (sigue al sistema operativo), {{ui:theme.short.light}}, {{ui:theme.short.dark}} y {{ui:theme.short.graphite}}, un gris oscuro neutro.
 
+Si solo necesitas unos pocos, {{ui:common.languageChoose}} al final de la lista deja solo los que marques; {{ui:common.languageShowAll}} los devuelve todos.
+
 ## Alojarlo tú mismo
 
 layerling es software libre (AGPL-3.0) y puedes hacerlo funcionar en tu propio ordenador o servidor, por ejemplo en un taller, una asociación o un colegio. Hay varias formas, que se describen en el [README de GitHub](https://github.com/henmedia/layerling/blob/main/README.es.md#primeros-pasos):

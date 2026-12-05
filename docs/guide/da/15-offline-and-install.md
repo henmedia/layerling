@@ -32,6 +32,8 @@ Når layerling er åben i flere faner, holder de øje med hinanden: hvis en ande
 
 Du sætter sproget øverst til højre, tysk eller engelsk. Farveskemaet ved siden af tilbyder {{ui:theme.short.system}} (følger operativsystemet), {{ui:theme.short.light}}, {{ui:theme.short.dark}} og {{ui:theme.short.graphite}}, en neutral mørkegrå.
 
+Har du kun brug for få, beholder {{ui:common.languageChoose}} nederst på listen kun dem, du sætter flueben ved; {{ui:common.languageShowAll}} henter dem alle tilbage.
+
 ## Kør det selv
 
 layerling er fri software (AGPL-3.0) og kan køres på din egen computer eller server, for eksempel i et værksted, en klub eller en skole. Der er flere måder, beskrevet i [README på GitHub](https://github.com/henmedia/layerling/blob/main/README.md#getting-started):

@@ -32,6 +32,8 @@ summary: להפעיל את layerling כמו תוכנה רגילה, גם ללא �
 
 את השפה בוחרים בפינה הימנית העליונה, מרשימת השפות. ערכת הצבעים שלידה מציעה {{ui:theme.short.system}} (בהתאם למערכת ההפעלה), {{ui:theme.short.light}}, {{ui:theme.short.dark}} ו-{{ui:theme.short.graphite}}, אפור כהה ניטרלי.
 
+אם אתם צריכים רק כמה שפות, {{ui:common.languageChoose}} בסוף הרשימה משאיר רק את אלה שסימנתם; {{ui:common.languageShowAll}} מחזיר את כולן.
+
 ## הרצה עצמית
 
 layerling הוא תוכנה חופשית (AGPL-3.0) ואפשר להריץ אותו במחשב או בשרת שלכם, למשל בסדנה, במועדון או בבית ספר. יש כמה דרכים, המתוארות ב-[README ב-GitHub](https://github.com/henmedia/layerling/blob/main/README.md#getting-started):

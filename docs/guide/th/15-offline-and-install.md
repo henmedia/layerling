@@ -32,6 +32,8 @@ summary: เปิดใช้งาน layerling เหมือนโปรแ
 
 คุณสามารถเลือกภาษาได้ที่มุมขวาบนจากรายการภาษา ส่วนโทนสีที่อยู่ข้างๆ มีตัวเลือก {{ui:theme.short.system}} (ปรับตามระบบปฏิบัติการ), {{ui:theme.short.light}}, {{ui:theme.short.dark}} และ {{ui:theme.short.graphite}} ซึ่งเป็นสีเทาเข้มแบบกลาง
 
+ถ้าต้องการเพียงไม่กี่ภาษา {{ui:common.languageChoose}} ท้ายรายการจะเก็บไว้เฉพาะภาษาที่คุณติ๊ก ส่วน {{ui:common.languageShowAll}} จะนำกลับมาทั้งหมด
+
 ## การรันใช้งานด้วยตัวเอง
 
 layerling เป็นซอฟต์แวร์เสรี (AGPL-3.0) และสามารถนำไปรันบนคอมพิวเตอร์หรือเซิร์ฟเวอร์ของคุณเองได้ เช่น ในเวิร์กช็อป ชมรม หรือโรงเรียน โดยมีหลายวิธีตามที่อธิบายไว้ใน [README บน GitHub](https://github.com/henmedia/layerling/blob/main/README.md#getting-started):
