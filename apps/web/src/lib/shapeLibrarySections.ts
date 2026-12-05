@@ -18,6 +18,7 @@ export type ShapeLibrarySectionId =
   | "lettering"
   | "decorative"
   | "helpers"
+  | "architecture"
   | "other";
 
 /**
@@ -36,6 +37,7 @@ export const SHAPE_LIBRARY_SECTIONS: readonly { id: Exclude<ShapeLibrarySectionI
   { id: "lettering", shapes: ["text", "nameTag", "iconTag", "qrCode"] },
   { id: "decorative", shapes: ["star", "heart", "crescent", "knurl", "patties"] },
   { id: "helpers", shapes: ["ruler"] },
+  { id: "architecture", shapes: ["archPart-cottage", "archPart-brick", "archPart-victorian", "archPart-industrial", "archPart-western", "archPart-gothic", "archPart-signs", "archPart", "archPart-roof"] },
 ];
 
 export const SHAPE_LIBRARY_SECTION_LABELS: Record<ShapeLibrarySectionId, MessageKey> = {
@@ -49,6 +51,7 @@ export const SHAPE_LIBRARY_SECTION_LABELS: Record<ShapeLibrarySectionId, Message
   lettering: "library.section.lettering",
   decorative: "library.section.decorative",
   helpers: "library.section.helpers",
+  architecture: "library.section.architecture",
   other: "library.section.other",
 };
 

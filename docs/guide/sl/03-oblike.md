@@ -314,3 +314,26 @@ Pri vzorcu {{ui:patties.group.figures}} se ponavlja en lik: srce, kaplja, luna, 
 {{ui:inspector.pattiesSvg}} pod nastavitvami shrani rob plošče in vsak lik kot risbo v milimetrih, za laserski rezalnik ali rezalni ploter.
 
 Plošča z vzorcem je mreža kot uvožen model: mogoče jo je združiti, rezati in izvoziti kot STL ali 3MF; izvoz STEP jo izpusti.
+
+## Gradbeni deli za modelne hiše
+
+Vrata, okna, izložbe, strešne frčade, dimniki, bruhalniki in izveski za modelno hišo ali železniško maketo: knjižnica jih ima pod {{ui:library.section.architecture}}, eno ploščico za vsak slog. Ploščica vstavi del svojega sloga; v kartici dela pod {{ui:archPart.model}} izbereš katerega koli od 60 delov, zožiš pa z {{ui:archPart.style}} ali z besedo pod {{ui:archPart.search}}. Del se gradi iz svojih nastavitev, zato je vse mogoče spremeniti kadar koli:
+
+- {{ui:archPart.width}} in {{ui:archPart.height}} zgradita del na novo v tej velikosti, zato loki in opeke ohranijo obliko. Vlečenje ročic ga le raztegne.
+- Vrstice spodaj kažejo, kaj ima ta del: {{ui:archPart.relief}}, njegovo razdelitev (prečke, polnila, deske), {{ui:archPart.arch}}, {{ui:archPart.roofAngle}} pri frčadi, {{ui:archPart.text}} pri izvesku, {{ui:archPart.hollow}} z {{ui:archPart.smokeDia}} za generator dima in {{ui:archPart.openPanes}}, da od zadaj vstaviš prozorno folijo.
+- {{ui:archPart.bevel}}: okenske police in venci so spodaj poševni, zato se del natisne brez podpor.
+
+Nov del leži na hrbtu, na strani, ki se prilepi: tako se tudi najbolje natisne. Pelji ga nad steno in pristane na njej pokonci, tako kot vsaka nova oblika pristane na ploskvi pod kazalcem; del, ki ga že imaš, tja preneseš s [[C]]. Frčada enako pristane na poševni strehi. Izvesek in dimnik pod {{ui:archPart.pose}} ponujata tudi {{ui:archPart.posePrint}}.
+
+Najprej postavi dele, nato steni daj površinski vzorec: opeke, kamni, deske in predalčje se čisto končajo okoli vsakega dela na steni, za {{ui:archPart.clearance}} dlje, in del sedi na gladki podlagi. {{ui:archPart.smoothTexture}} to za en del izklopi. Če del pozneje premakneš, naredi vzorec znova.
+
+{{ui:archPart.addCutout}} položi poleg dela odprtino, ki sodi za njim, kot luknjo: odprtine za stekli za luč, odprtino pod frčado, dimno cev votlega dimnika skozi streho. {{ui:archPart.wall}} določa, kako globoko seže. Združi jo s steno ali streho in gre skoznjo.
+
+### Korak za korakom: opečna stena z oknom
+
+1. Vstavi {{ui:shape.box}} kot steno in mu daj na primer 100 × 4 × 70 mm.
+2. V knjižnici odpri {{ui:library.section.architecture}} in povleci okno na sprednjo stran stene. Na steni stoji pokonci, s hrbtom ob njej.
+3. V kartici okna pod {{ui:archPart.model}} izberi drug del, če želiš, in nastavi {{ui:archPart.width}} in {{ui:archPart.height}}.
+4. Za luč v hiši nastavi {{ui:archPart.wall}} na debelino stene (tukaj 4 mm) in klikni {{ui:archPart.addCutout}}. Izberi steno in izrez ter klikni {{ui:editor.tool.group}} ([[Ctrl]]+[[G]]): zdaj ima stena odprtino za stekli.
+5. Izberi steno, odpri {{ui:inspector.surfaceTexture}} in izberi {{ui:surfaceTexture.bricks}}. Opeke se končajo okoli okna, ki obdrži gladko podlago za lepljenje.
+6. Natisni okno na hrbtu, tako kot leži nov del, in ga prilepi na njegovo podlago. Ali pa ga natisni skupaj s steno, ki pri tem leži na hrbtu: poševne okenske police ne potrebujejo podpor.

@@ -314,3 +314,26 @@ Avec {{ui:patties.group.figures}}, une seule figure est répétée : un cœur, u
 {{ui:inspector.pattiesSvg}}, sous les réglages, enregistre le bord de la plaque et chaque figure sous forme de dessin en millimètres, pour une découpeuse laser ou un plotter de découpe.
 
 Une plaque à motif est un maillage, comme un modèle importé : elle se groupe, se coupe et s'exporte en STL ou 3MF ; un export STEP la laisse de côté.
+
+## Éléments pour maisons miniatures
+
+Portes, fenêtres, devantures, lucarnes, cheminées, gargouilles et enseignes pour une maison miniature ou un réseau de train : la bibliothèque les range sous {{ui:library.section.architecture}}, une tuile par style. Une tuile ajoute un élément de son style ; dans la carte de l'élément, tu choisis l'un des 60 éléments sous {{ui:archPart.model}}, en filtrant avec {{ui:archPart.style}} ou avec un mot dans {{ui:archPart.search}}. L'élément est construit à partir de ses réglages, tout peut donc être modifié à tout moment :
+
+- {{ui:archPart.width}} et {{ui:archPart.height}} reconstruisent l'élément à cette taille : les arcs et les briques gardent leur forme. Tirer sur les poignées ne fait que l'étirer.
+- Les lignes en dessous montrent ce que cet élément possède : {{ui:archPart.relief}}, ses divisions (petits-bois, panneaux, planches), {{ui:archPart.arch}}, {{ui:archPart.roofAngle}} pour une lucarne, {{ui:archPart.text}} pour une enseigne, {{ui:archPart.hollow}} avec {{ui:archPart.smokeDia}} pour un générateur de fumée, et {{ui:archPart.openPanes}} pour glisser un film transparent par l'arrière.
+- {{ui:archPart.bevel}} : les appuis et corniches sont inclinés en dessous, l'élément s'imprime donc sans supports.
+
+Un nouvel élément est couché sur le dos, le côté qui se colle : c'est aussi ainsi qu'il s'imprime le mieux. Passe-le au-dessus d'un mur et il s'y pose debout, comme toute nouvelle forme se pose sur la face sous le pointeur ; un élément déjà présent s'y déplace avec [[C]]. Une lucarne se pose de la même façon sur un toit en pente. Une enseigne suspendue et une cheminée proposent aussi {{ui:archPart.posePrint}} sous {{ui:archPart.pose}}.
+
+Place d'abord les éléments, puis donne au mur sa texture de surface : briques, pierres, planches et colombages s'arrêtent net autour de chaque élément du mur, avec le {{ui:archPart.clearance}} en plus, et l'élément repose sur un lit lisse. {{ui:archPart.smoothTexture}} désactive cela pour un élément. Si tu déplaces un élément plus tard, refais la texture.
+
+{{ui:archPart.addCutout}} pose à côté de l'élément l'ouverture qui va derrière lui, comme un trou : les ouvertures derrière les vitres pour une lumière, l'ouverture sous une lucarne, le conduit d'une cheminée creuse à travers le toit. {{ui:archPart.wall}} règle sa profondeur. Groupe-la avec le mur ou le toit et elle le traverse.
+
+### Pas à pas : un mur de briques avec une fenêtre
+
+1. Ajoute une {{ui:shape.box}} comme mur et donne-lui par exemple 100 × 4 × 70 mm.
+2. Ouvre {{ui:library.section.architecture}} dans la bibliothèque et fais glisser une fenêtre sur la face avant du mur. Elle se pose debout sur le mur, le dos contre lui.
+3. Dans la carte de la fenêtre, choisis un autre élément sous {{ui:archPart.model}} si tu veux, et règle {{ui:archPart.width}} et {{ui:archPart.height}}.
+4. Pour une lumière dans la maison, règle {{ui:archPart.wall}} sur l'épaisseur du mur (ici 4 mm) et clique sur {{ui:archPart.addCutout}}. Sélectionne le mur et la découpe, puis clique sur {{ui:editor.tool.group}} ([[Ctrl]]+[[G]]) : le mur a maintenant l'ouverture derrière les vitres.
+5. Sélectionne le mur, ouvre {{ui:inspector.surfaceTexture}} et choisis {{ui:surfaceTexture.bricks}}. Les briques s'arrêtent autour de la fenêtre, qui garde un lit lisse où la coller.
+6. Imprime la fenêtre couchée sur le dos, comme est couché un nouvel élément, et colle-la sur son lit. Ou imprime-la avec le mur, couché sur le dos : les appuis inclinés n'ont pas besoin de supports.

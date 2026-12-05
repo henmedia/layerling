@@ -314,3 +314,26 @@ Under {{ui:patties.group.figures}} one figure is repeated - one of the ready one
 {{ui:inspector.pattiesSvg}}, below the settings, saves the plate's edge and every figure as a drawing in millimetres, for a laser cutter or a cutting plotter.
 
 A pattern plate is a mesh, like an imported model: it can be grouped, cut and exported as STL or 3MF, and a STEP export leaves it out.
+
+## Building parts for model houses
+
+Doors, windows, shop fronts, dormers, chimneys, gargoyles and signs for a model house or a railway layout: the library has them under {{ui:library.section.architecture}}, one tile for each style. A tile puts in a part of its style; in the part's card you pick any of the 60 parts under {{ui:archPart.model}}, narrowed down with {{ui:archPart.style}} or with a word in {{ui:archPart.search}}. The part is built from its settings, so all of it can be changed at any time:
+
+- {{ui:archPart.width}} and {{ui:archPart.height}} build the part anew at that size, so arches and bricks keep their shape. Pulling at the handles only stretches it.
+- The rows below show what this part has: {{ui:archPart.relief}}, its divisions (muntins, panels, planks), {{ui:archPart.arch}}, {{ui:archPart.roofAngle}} for a dormer, {{ui:archPart.text}} for a sign, {{ui:archPart.hollow}} with its {{ui:archPart.smokeDia}} for a smoke generator, and {{ui:archPart.openPanes}} to put clear film in from behind.
+- {{ui:archPart.bevel}}: sills and ledges are sloped underneath, so the part prints without supports.
+
+A new part lies on its back, the side that is glued on: that is also how it prints best. Move it over a wall and it lands on the wall upright, as every new shape lands on the face under the pointer; a part you already have goes there with [[C]]. A dormer lands on a sloped roof the same way. A hanging sign and a chimney also offer {{ui:archPart.posePrint}} under {{ui:archPart.pose}}.
+
+Place the parts first, then give the wall its surface texture: bricks, stones, boards and half-timbering end cleanly round every part on the wall, the {{ui:archPart.clearance}} further out, and the part sits on a smooth bed. {{ui:archPart.smoothTexture}} switches this off for one part. If you move a part later, make the texture again.
+
+{{ui:archPart.addCutout}} lays the opening that belongs behind the part beside it, as a hole: the openings behind the panes for a light, the opening under a dormer, the flue of a hollow chimney down through the roof. {{ui:archPart.wall}} sets how deep it reaches. Group it with the wall or the roof and it cuts through.
+
+### Step by step: a brick wall with a window
+
+1. Put in a {{ui:shape.box}} as the wall and make it, for example, 100 × 4 × 70 mm.
+2. Open {{ui:library.section.architecture}} in the library and drag a window onto the front of the wall. It stands upright on the wall, its back against it.
+3. In the window's card, pick another part under {{ui:archPart.model}} if you like, and set {{ui:archPart.width}} and {{ui:archPart.height}}.
+4. For a light inside the house, set {{ui:archPart.wall}} to the wall's thickness (4 mm here) and click {{ui:archPart.addCutout}}. Select the wall and the cutout and click {{ui:editor.tool.group}} ([[Ctrl]]+[[G]]): the wall now has the opening behind the panes.
+5. Select the wall, open {{ui:inspector.surfaceTexture}} and choose {{ui:surfaceTexture.bricks}}. The bricks stop round the window, and it keeps a smooth bed to be glued on.
+6. Print the window on its back, as a new part lies, and glue it onto its bed. Or print it on the wall, with the wall lying on its back: the sloped sills need no supports.

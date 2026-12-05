@@ -314,3 +314,26 @@ We wzorze {{ui:patties.group.figures}} powtarzana jest jedna figura: serce, krop
 {{ui:inspector.pattiesSvg}}, pod ustawieniami, zapisuje brzeg płytki i każdą figurę jako rysunek w milimetrach, dla wycinarki laserowej lub plotera tnącego.
 
 Płytka ze wzorem to siatka, tak jak zaimportowany model: można ją grupować, ciąć i eksportować jako STL lub 3MF; eksport STEP ją pomija.
+
+## Elementy budynków do makiet domów
+
+Drzwi, okna, witryny sklepowe, lukarny, kominy, gargulce i szyldy do makiety domu lub kolejki: biblioteka ma je w sekcji {{ui:library.section.architecture}}, po jednym kafelku na każdy styl. Kafelek wstawia element w swoim stylu; w karcie elementu w polu {{ui:archPart.model}} wybierzesz potem dowolny z 60 elementów, zawężając listę przez {{ui:archPart.style}} lub słowem w polu {{ui:archPart.search}}. Element powstaje ze swoich ustawień, więc wszystko można zmienić w każdej chwili:
+
+- {{ui:archPart.width}} i {{ui:archPart.height}} budują element od nowa w tym rozmiarze, więc łuki i cegły zachowują kształt. Ciągnięcie za uchwyty tylko go rozciąga.
+- Wiersze poniżej pokazują, co ma ten element: {{ui:archPart.relief}}, jego podział (szprosy, płyciny, deski), {{ui:archPart.arch}}, {{ui:archPart.roofAngle}} przy lukarnie, {{ui:archPart.text}} przy szyldzie, {{ui:archPart.hollow}} z {{ui:archPart.smokeDia}} dla wytwornicy dymu oraz {{ui:archPart.openPanes}}, aby od tyłu włożyć przezroczystą folię.
+- {{ui:archPart.bevel}}: parapety i gzymsy są od spodu skośne, więc element drukuje się bez podpór.
+
+Nowy element leży na plecach, na stronie, którą się przykleja: tak też najlepiej się drukuje. Przesuń go nad ścianę, a stanie na niej pionowo, tak jak każdy nowy kształt ląduje na powierzchni pod kursorem; element, który już masz, przeniesiesz tam klawiszem [[C]]. Lukarna tak samo ląduje na skośnym dachu. Szyld wiszący i komin oferują w polu {{ui:archPart.pose}} także {{ui:archPart.posePrint}}.
+
+Najpierw rozmieść elementy, potem nadaj ścianie fakturę powierzchni: cegły, kamienie, deski i mur pruski kończą się czysto wokół każdego elementu na ścianie, z odstępem {{ui:archPart.clearance}}, a element leży na gładkim podłożu. {{ui:archPart.smoothTexture}} wyłącza to dla jednego elementu. Jeśli później przesuniesz element, utwórz fakturę ponownie.
+
+{{ui:archPart.addCutout}} kładzie obok elementu otwór, który należy za nim, jako otwór do wycięcia: otwory za szybami na lampkę, otwór pod lukarną, przewód dymowy pustego komina przez dach. {{ui:archPart.wall}} określa, jak głęboko sięga. Zgrupuj go ze ścianą lub dachem, a przejdzie na wylot.
+
+### Krok po kroku: ceglana ściana z oknem
+
+1. Wstaw {{ui:shape.box}} jako ścianę i nadaj mu na przykład 100 × 4 × 70 mm.
+2. Otwórz w bibliotece {{ui:library.section.architecture}} i przeciągnij okno na przednią stronę ściany. Stanie na ścianie pionowo, plecami do niej.
+3. W karcie okna wybierz w polu {{ui:archPart.model}} inny element, jeśli chcesz, i ustaw {{ui:archPart.width}} oraz {{ui:archPart.height}}.
+4. Aby w domu było światło, ustaw {{ui:archPart.wall}} na grubość ściany (tu 4 mm) i kliknij {{ui:archPart.addCutout}}. Zaznacz ścianę i wycięcie, a potem kliknij {{ui:editor.tool.group}} ([[Ctrl]]+[[G]]): teraz ściana ma otwór za szybami.
+5. Zaznacz ścianę, otwórz {{ui:inspector.surfaceTexture}} i wybierz {{ui:surfaceTexture.bricks}}. Cegły kończą się wokół okna, a okno zachowuje gładkie podłoże do przyklejenia.
+6. Wydrukuj okno leżące na plecach, tak jak leży nowy element, i przyklej je na jego podłoże. Albo wydrukuj je razem ze ścianą, która leży wtedy na plecach: skośne parapety nie potrzebują podpór.

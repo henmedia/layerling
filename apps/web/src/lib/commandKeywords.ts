@@ -104,6 +104,16 @@ export const SHAPE_KEYWORDS: Readonly<Record<string, readonly string[]>> = {
   roundedBox: ["rounded cube", "abgerundet", "rounded box", "rundquader"],
   cylinder: ["tube", "pipe", "rod", "zylinder", "rohr", "stab", "walze", "drill point", "drilled hole", "blind hole", "bohrerspitze", "bohrspitze", "bohrung", "sackloch"],
   sphere: ["ball", "kugel"],
+  // Building parts (archPartShape.ts): what they are for, and the parts each style has.
+  archPart: ["window", "door", "facade", "house", "building", "model railway", "diorama", "dollhouse", "arch window", "shutters", "flower box", "bullseye", "barn door", "bay window", "fenster", "tür", "tuer", "haustür", "fassade", "haus", "gebäude", "modellbahn", "puppenhaus", "bogenfenster", "fensterläden", "blumenkasten", "rundfenster", "scheunentor", "erker", "fenêtre", "porte", "façade", "ventana", "puerta", "finestra", "porta", "raam", "deur", "okno", "drzwi", "dveře", "vrata", "окно", "дверь", "фасад", "窗", "门", "門", "窗户", "窗戶"],
+  "archPart-cottage": ["cottage", "country house", "thatch", "stable door", "porch", "landhaus", "reetdach", "klöntür", "stalltür", "vordach", "chimney"],
+  "archPart-brick": ["brick", "town house", "shop", "shopfront", "café", "hotel", "keystone", "klinker", "ziegel", "backstein", "stadthaus", "laden", "ladenfront", "schlussstein"],
+  "archPart-victorian": ["victorian", "old town", "sash window", "georgian", "oriel", "arcade", "viktorianisch", "altstadt", "schiebefenster", "kastenerker", "arkade"],
+  "archPart-industrial": ["factory", "industrial", "mill", "warehouse", "gate", "skylight", "smokestack", "fabrik", "industrie", "speicher", "fabriktor", "schiebetor", "sheddach", "schlot"],
+  "archPart-western": ["western", "wild west", "old west", "saloon", "batwing", "false front", "veranda", "wilder westen", "schwingtür"],
+  "archPart-gothic": ["gothic", "gargoyle", "cathedral", "church", "rose window", "lancet", "tracery", "castle", "arrow slit", "gotik", "wasserspeier", "kirche", "kathedrale", "rosette", "maßwerk", "burg", "schießscharte"],
+  "archPart-signs": ["sign", "hanging sign", "tavern", "inn", "shop sign", "coat of arms", "schild", "aushängeschild", "nasenschild", "gasthaus", "wirtshaus", "wappen", "ladenschild"],
+  "archPart-roof": ["dormer", "chimney", "roof window", "smoke", "gaube", "dachgaube", "kamin", "schornstein", "dachfenster", "rauch", "lucarne", "cheminée"],
   // The French names have left the carpenter's and the machinist's words behind; the old ones still find the shape.
   skadis: ["skadis", "skådis", "ikea", "pegboard", "peg board", "lochwand", "lochplatte", "pegboard hook", "haken", "wandhalter", "wall mount", "hook"],
   dovetail: ["queue d'aronde", "schwalbenschwanz", "trapezoid", "trapèze"],

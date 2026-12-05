@@ -1,0 +1,672 @@
+import * as THREE from "three";
+import type { ManifoldToplevel } from "manifold-3d";
+import {
+  buildScene,
+  CATEGORIES,
+  circleLoop,
+  computeBounds,
+  MeshBuilder,
+  MODELS,
+  orientPartForPrintBed,
+  type ArchPartCategory,
+  type ArchPartModel,
+  type ArchPartParams,
+  type ArchPartScene,
+  type Color,
+  type Loop,
+} from "@/lib/archParts/engine";
+import { toCreasedNormals } from "@/lib/creasedNormals";
+import { loadedManifoldRuntime, manifoldRevision, requestManifoldRuntime } from "@/lib/manifoldHandle";
+import type { WorkplaneShape } from "@/types/layerling";
+
+/**
+ * Architectural parts as a shape of the editor (kind "archPart"): the 60 doors, windows, shop fronts, dormers, chimneys,
+ * gargoyles and signs of the catalogue (lib/archParts/engine.ts), each with its settings in the inspector.
+ *
+ * How a part lies (archPartPose):
+ * - "mount" (the default): its back, the face glued onto the wall or the roof, is its underside, and the top of the
+ *   facade points to the back (-z). Cruise (C) then sets it onto a wall upright, a dormer onto a roof face with its
+ *   front down the slope; and a wall part lies on the plate as it prints, flat and without supports.
+ * - "print": as the generator lays it for printing where that differs from its back (a hanging sign on its side, a roof
+ *   chimney upside down on its cap, the cottage's outside chimney upright on its foot); for every other part it is the
+ *   mount pose.
+ *
+ * With the wall: the part is glued on, the wall stays whole. Two things join it to the house:
+ * - A wall or roof with a surface texture (bricks, stones, boards, half-timbering) keeps the texture away from under
+ *   the part, the outlines grown by the glue clearance (archPartTextureRegions): the bricks end cleanly at the arch,
+ *   the jambs' teeth and the sill, and the part sits on a smooth bed.
+ * - The cutout (archPartCutout, a hole made with "Add the cutout"): the openings behind the panes for a light inside,
+ *   the opening under a dormer, the flue of a hollow chimney down through the roof - grouped with the wall or roof.
+ *
+ * The generator builds a part from many small closed pieces that overlap; with the kernel (Manifold) loaded they are
+ * joined into one closed body, before that they are drawn as they are and the part is built again when it arrives.
+ */
+
+export type ArchPartPose = "mount" | "print";
+export const ARCH_PART_POSES: readonly ArchPartPose[] = ["mount", "print"];
+export const ARCH_PART_MODELS: readonly ArchPartModel[] = MODELS;
+export const ARCH_PART_CATEGORIES: readonly ArchPartCategory[] = CATEGORIES;
+export const ARCH_PART_DEFAULT_MODEL = "rundbogenfenster";
+
+/**
+ * The library's entries, one per style of the catalogue (shapeCatalog.ts): each puts in a part of its style, and the
+ * panel then offers every part of every style. "archPart" is the classic one, the kind's own entry.
+ */
+export const ARCH_PART_LIBRARY_ENTRIES: readonly { id: string; category: string; model: string; color: string }[] = [
+  { id: "archPart-cottage", category: "cottage", model: "cottage_vordach_eingang", color: "#b98a5a" },
+  { id: "archPart-brick", category: "klinker_stadthaus", model: "klinker_stichbogen_t_fenster", color: "#a9543f" },
+  { id: "archPart-victorian", category: "viktorianisch", model: "viktorian_zwillingsbogen", color: "#6f7f8f" },
+  { id: "archPart-industrial", category: "industrie", model: "fabrik_rundbogen_strahlen", color: "#8a5a44" },
+  { id: "archPart-western", category: "western", model: "saloon_schwingtuer", color: "#9b7448" },
+  { id: "archPart-gothic", category: "gotik", model: "spitzbogenfenster", color: "#8d8a83" },
+  { id: "archPart-signs", category: "schilder", model: "nasenschild_zunft", color: "#7d5b3a" },
+  { id: "archPart", category: "klassisch", model: ARCH_PART_DEFAULT_MODEL, color: "#c8b8a0" },
+  { id: "archPart-roof", category: "dach", model: "satteldachgaube", color: "#8f4f3f" },
+];
+
+/** The model a library entry puts in (the kind's own entry: the round-arched window). */
+export function archPartEntryModel(assetId: string): string {
+  return ARCH_PART_LIBRARY_ENTRIES.find((entry) => entry.id === assetId)?.model ?? ARCH_PART_DEFAULT_MODEL;
+}
+
+/** A model's name, hint and labels in the interface's language: the catalogue has them in German and English. */
+export function archPartModelText(model: ArchPartModel, language: string) {
+  const german = language === "de";
+  return {
+    name: german ? model.name : model.enName,
+    hint: german ? model.hint : model.enHint,
+    panes: german ? model.panesLabel : model.enPanes,
+    bed: german ? model.bedNote : model.enBed,
+    width: (german ? model.widthLabel : model.enWidth) ?? null,
+  };
+}
+
+/** The settings' limits, as the catalogue's sliders had them. */
+export const ARCH_PART_LIMITS = {
+  width: [2, 400],
+  height: [2, 400],
+  relief: [0.4, 12],
+  panes: [0, 5],
+  arch: [12, 100],
+  smokeDia: [3.5, 10],
+  roofAngle: [25, 58],
+  wall: [0.8, 30],
+  clearance: [0, 2],
+} as const satisfies Record<string, readonly [number, number]>;
+
+export const ARCH_PART_DEFAULTS = { smokeDia: 5, clearance: 0.2, brickDepth: 1.4 } as const;
+export const ARCH_PART_MAX_TEXT = 24;
+
+/** The fields of a shape the part is built from. */
+export type ArchPartFields = Pick<
+  WorkplaneShape,
+  | "archPartModel"
+  | "archPartWidth"
+  | "archPartHeight"
+  | "archPartRelief"
+  | "archPartPanes"
+  | "archPartArch"
+  | "archPartOpenPanes"
+  | "archPartLightHole"
+  | "archPartHollow"
+  | "archPartSmokeDia"
+  | "archPartText"
+  | "archPartRoofAngle"
+  | "archPartWall"
+  | "archPartClearance"
+  | "archPartBevel"
+  | "archPartPose"
+  | "archPartCutout"
+>;
+
+export const ARCH_PART_FIELD_KEYS = [
+  "archPartModel",
+  "archPartWidth",
+  "archPartHeight",
+  "archPartRelief",
+  "archPartPanes",
+  "archPartArch",
+  "archPartOpenPanes",
+  "archPartLightHole",
+  "archPartHollow",
+  "archPartSmokeDia",
+  "archPartText",
+  "archPartRoofAngle",
+  "archPartWall",
+  "archPartClearance",
+  "archPartBevel",
+  "archPartPose",
+  "archPartCutout",
+  "archPartSmoothTexture",
+] as const satisfies readonly (keyof WorkplaneShape)[];
+
+/** The model of the catalogue by its id; an unknown or missing id is the round-arched window. */
+export function archPartModelOf(id: string | undefined): ArchPartModel {
+  return MODELS.find((model) => model.id === id) ?? MODELS.find((model) => model.id === ARCH_PART_DEFAULT_MODEL)!;
+}
+
+function clampTo(value: number | undefined, [lo, hi]: readonly [number, number], fallback: number) {
+  const number = typeof value === "number" && Number.isFinite(value) ? value : fallback;
+  return Math.min(hi, Math.max(lo, number));
+}
+
+/** A sign's text on one line, at most ARCH_PART_MAX_TEXT characters (letters the block font lacks are left out). */
+export function normalizeArchPartText(value: unknown): string | undefined {
+  if (typeof value !== "string") return undefined;
+  return value.replace(/[\r\n\t]+/g, " ").slice(0, ARCH_PART_MAX_TEXT);
+}
+
+/** The generator's settings for a shape: its own where given and usable, else the model's defaults. */
+export function archPartParams(fields: ArchPartFields): ArchPartParams {
+  const model = archPartModelOf(fields.archPartModel);
+  const d = model.defaults;
+  return {
+    w: clampTo(fields.archPartWidth, ARCH_PART_LIMITS.width, d.w),
+    h: clampTo(fields.archPartHeight, ARCH_PART_LIMITS.height, d.h),
+    wall: clampTo(fields.archPartWall, ARCH_PART_LIMITS.wall, d.wall),
+    relief: clampTo(fields.archPartRelief, ARCH_PART_LIMITS.relief, d.relief),
+    panes: Math.round(clampTo(fields.archPartPanes, ARCH_PART_LIMITS.panes, d.panes)),
+    arch: clampTo(fields.archPartArch, ARCH_PART_LIMITS.arch, d.arch),
+    windowEmpty: fields.archPartOpenPanes !== false,
+    lightHole: fields.archPartLightHole !== false,
+    chimneyHollow: fields.archPartHollow !== false,
+    smokeDia: clampTo(fields.archPartSmokeDia, ARCH_PART_LIMITS.smokeDia, ARCH_PART_DEFAULTS.smokeDia),
+    signText: normalizeArchPartText(fields.archPartText) ?? model.defaultText,
+    roofAngle: clampTo(fields.archPartRoofAngle, ARCH_PART_LIMITS.roofAngle, d.roofAngle),
+    clearance: clampTo(fields.archPartClearance, ARCH_PART_LIMITS.clearance, ARCH_PART_DEFAULTS.clearance),
+    brickDepth: ARCH_PART_DEFAULTS.brickDepth,
+    bevel45: fields.archPartBevel !== false,
+  };
+}
+
+/** Which of the settings mean something for this model. */
+export function archPartOffers(model: ArchPartModel) {
+  return {
+    arch: Boolean(model.hasArch),
+    panes: true,
+    glass: Boolean(model.hasGlass),
+    lightHole: Boolean(model.hasGlass),
+    chimney: Boolean(model.isChimney),
+    text: Boolean(model.hasSign),
+    roof: model.mount === "roof",
+    /** A cutout to make: a light behind its panes, an opening under a dormer, or a flue down through the roof. */
+    cutout: Boolean(model.hasGlass) || model.mount === "roof",
+    /** Whether the print pose differs from the mount pose. */
+    printPose: model.mount === "wallSign" || Boolean(model.isChimney) || model.id === "cottage_aussenkamin",
+  };
+}
+
+type Vec3 = [number, number, number];
+
+/** How the generator's frame (x along the facade, y up, z out of the wall) turns into the pose's, before it is centred. */
+function poseMap(model: ArchPartModel, params: ArchPartParams, pose: ArchPartPose): ((x: number, y: number, z: number) => Vec3) | null {
+  if (pose === "print" && archPartOffers(model).printPose) return null;
+  // Mount: turned about x until the plane glued on lies flat, its outside up - for a wall by a right angle, for a roof
+  // by its pitch. The top of the facade (or the ridge's way) then points to the back.
+  const angle = model.mount === "roof" ? (params.roofAngle * Math.PI) / 180 : Math.PI / 2;
+  const c = Math.cos(angle), s = Math.sin(angle);
+  return (x, y, z) => [x, y * c + z * s, -y * s + z * c];
+}
+
+/** A part as built, in the editor's frame at its own (natural) size: centred on x and z, from y = 0 up. */
+export type ArchPartBuild = {
+  model: ArchPartModel;
+  params: ArchPartParams;
+  pose: ArchPartPose;
+  scene: ArchPartScene;
+  /** Nine numbers per triangle. */
+  positions: Float32Array;
+  /** The closed piece each triangle belongs to (-1: loose triangles). */
+  pieces: Int32Array;
+  /** Per triangle, its colour in the catalogue (r, g, b from 0 to 1). */
+  colors: Float32Array;
+  natural: { width: number; height: number; depth: number };
+  /** A point of the generator's frame in this one; null in a pose the generator turned itself (print). */
+  toLocal: ((x: number, y: number, z: number) => Vec3) | null;
+};
+
+const buildCache = new Map<string, ArchPartBuild>();
+const BUILD_CACHE_SIZE = 24;
+
+function buildKey(fields: ArchPartFields) {
+  return JSON.stringify([archPartModelOf(fields.archPartModel).id, archPartParams(fields), fields.archPartPose === "print" ? "print" : "mount"]);
+}
+
+/** The box of triangles (nine numbers each) as far as they reach above `floor`, cut off there; a unit box for none. */
+function boundsAbove(positions: Float32Array, floor: number) {
+  let minX = Infinity, minY = Infinity, minZ = Infinity, maxX = -Infinity, maxY = -Infinity, maxZ = -Infinity;
+  const take = (x: number, y: number, z: number) => {
+    minX = Math.min(minX, x); maxX = Math.max(maxX, x);
+    minY = Math.min(minY, y); maxY = Math.max(maxY, y);
+    minZ = Math.min(minZ, z); maxZ = Math.max(maxZ, z);
+  };
+  for (let t = 0; t < positions.length; t += 9) {
+    for (let k = 0; k < 3; k += 1) {
+      const a = t + k * 3, b = t + ((k + 1) % 3) * 3;
+      const ya = positions[a + 1], yb = positions[b + 1];
+      if (ya >= floor) take(positions[a], ya, positions[a + 2]);
+      // Where an edge crosses the floor.
+      if ((ya < floor) !== (yb < floor)) {
+        const f = (floor - ya) / (yb - ya);
+        take(positions[a] + (positions[b] - positions[a]) * f, floor, positions[a + 2] + (positions[b + 2] - positions[a + 2]) * f);
+      }
+    }
+  }
+  return minX <= maxX ? { minX, minY, minZ, maxX, maxY, maxZ } : { minX: 0, minY: 0, minZ: 0, maxX: 1, maxY: 1, maxZ: 1 };
+}
+
+/** The part for these settings (kept for the last few, the view and the export ask for the same one). */
+export function archPartBuild(fields: ArchPartFields): ArchPartBuild {
+  const key = buildKey(fields);
+  const known = buildCache.get(key);
+  if (known) {
+    buildCache.delete(key);
+    buildCache.set(key, known);
+    return known;
+  }
+  const model = archPartModelOf(fields.archPartModel);
+  const params = archPartParams(fields);
+  const pose: ArchPartPose = fields.archPartPose === "print" ? "print" : "mount";
+  const scene = buildScene(model, params, true, false);
+  const map = poseMap(model, params, pose);
+  const source = map ? scene.part : orientPartForPrintBed(scene.part, model, params);
+  const tris = source.stlTris;
+  const positions = new Float32Array(tris.length * 9);
+  tris.forEach((t, index) => {
+    for (let k = 0; k < 3; k += 1) {
+      const [x, y, z] = map ? map(t[k * 3], t[k * 3 + 1], t[k * 3 + 2]) : [t[k * 3], t[k * 3 + 1], t[k * 3 + 2]];
+      positions[index * 9 + k * 3] = x;
+      positions[index * 9 + k * 3 + 1] = y;
+      positions[index * 9 + k * 3 + 2] = z;
+    }
+  });
+  const { minX, minY, minZ, maxX, maxY, maxZ } = boundsAbove(positions, map ? 0 : -Infinity);
+  // Centred on x and z, standing on y = 0: as the editor builds every shape. In the mount pose y = 0 is the plane glued
+  // on, whatever reaches below it (a dormer's cheeks run on into the roof) is cut off there once the kernel joins it.
+  const cx = (minX + maxX) / 2, cz = (minZ + maxZ) / 2;
+  const baseY = map ? 0 : minY;
+  for (let i = 0; i < positions.length; i += 3) {
+    positions[i] -= cx;
+    positions[i + 1] -= baseY;
+    positions[i + 2] -= cz;
+  }
+  const colors = new Float32Array(tris.length * 3);
+  source.stlColors.forEach((color: Color, index: number) => {
+    colors[index * 3] = color[0];
+    colors[index * 3 + 1] = color[1];
+    colors[index * 3 + 2] = color[2];
+  });
+  const build: ArchPartBuild = {
+    model,
+    params,
+    pose,
+    scene,
+    positions,
+    pieces: Int32Array.from(source.stlPieces),
+    colors,
+    natural: { width: Math.max(0.01, maxX - minX), height: Math.max(0.01, maxY - baseY), depth: Math.max(0.01, maxZ - minZ) },
+    toLocal: map
+      ? (x, y, z) => {
+          const [px, py, pz] = map(x, y, z);
+          return [px - cx, py - baseY, pz - cz];
+        }
+      : null,
+  };
+  buildCache.set(key, build);
+  while (buildCache.size > BUILD_CACHE_SIZE) buildCache.delete(buildCache.keys().next().value!);
+  return build;
+}
+
+/** The part's own size in the editor's frame: what its box is when it is made or its settings change. */
+export function archPartNaturalSize(fields: ArchPartFields) {
+  return fields.archPartCutout ? archPartCutoutBuild(fields).natural : archPartBuild(fields).natural;
+}
+
+type Sized = { width?: number; depth?: number; height: number; size?: number };
+
+/** How much the box stretches the part's natural size, per axis (1 when the box is the natural size). */
+function stretchOf(natural: { width: number; height: number; depth: number }, box: Sized): Vec3 {
+  const width = box.width ?? box.size ?? natural.width;
+  const depth = box.depth ?? box.size ?? natural.depth;
+  const ratio = (value: number, own: number) => (Number.isFinite(value) && value > 0 ? value / own : 1);
+  return [ratio(width, natural.width), ratio(box.height, natural.height), ratio(depth, natural.depth)];
+}
+
+/* ------------------------------------------------------------------ */
+/* One closed body from the pieces                                     */
+/* ------------------------------------------------------------------ */
+
+const weldKey = (x: number, y: number, z: number) => `${Math.round(x * 1e4)},${Math.round(y * 1e4)},${Math.round(z * 1e4)}`;
+
+/** Triangles (nine numbers each) welded into points and corners, and whether every edge has exactly two triangles. */
+function welded(positions: ArrayLike<number>, triangles: readonly number[]) {
+  const index = new Map<string, number>();
+  const points: number[] = [];
+  const corners: number[] = [];
+  for (const t of triangles) {
+    for (let k = 0; k < 3; k += 1) {
+      const x = positions[t * 9 + k * 3], y = positions[t * 9 + k * 3 + 1], z = positions[t * 9 + k * 3 + 2];
+      const key = weldKey(x, y, z);
+      let at = index.get(key);
+      if (at === undefined) {
+        at = points.length / 3;
+        index.set(key, at);
+        points.push(x, y, z);
+      }
+      corners.push(at);
+    }
+  }
+  const edges = new Map<string, number>();
+  for (let i = 0; i < corners.length; i += 3) {
+    for (let k = 0; k < 3; k += 1) {
+      const a = corners[i + k], b = corners[i + ((k + 1) % 3)];
+      // Directed: a closed, consistently wound shell has every edge once each way.
+      const key = `${a}>${b}`;
+      edges.set(key, (edges.get(key) ?? 0) + 1);
+    }
+  }
+  let closed = corners.length > 0;
+  for (const [key, count] of edges) {
+    const [a, b] = key.split(">");
+    if (count !== 1 || edges.get(`${b}>${a}`) !== 1) {
+      closed = false;
+      break;
+    }
+  }
+  return { points, corners, closed };
+}
+
+/** The triangles in groups that share edges (loose triangles that make closed shells together). */
+function connectedGroups(positions: ArrayLike<number>, triangles: readonly number[]) {
+  const parent = triangles.map((_, i) => i);
+  const find = (i: number): number => (parent[i] === i ? i : (parent[i] = find(parent[i])));
+  const byEdge = new Map<string, number>();
+  triangles.forEach((t, i) => {
+    const keys = [0, 1, 2].map((k) => weldKey(positions[t * 9 + k * 3], positions[t * 9 + k * 3 + 1], positions[t * 9 + k * 3 + 2]));
+    for (let k = 0; k < 3; k += 1) {
+      const a = keys[k], b = keys[(k + 1) % 3];
+      const key = a < b ? `${a}|${b}` : `${b}|${a}`;
+      const other = byEdge.get(key);
+      if (other === undefined) byEdge.set(key, i);
+      else parent[find(i)] = find(other);
+    }
+  });
+  const groups = new Map<number, number[]>();
+  triangles.forEach((t, i) => {
+    const root = find(i);
+    if (!groups.has(root)) groups.set(root, []);
+    groups.get(root)!.push(t);
+  });
+  return [...groups.values()];
+}
+
+type Shells = { closed: { points: number[]; corners: number[] }[]; open: number[] };
+
+/** The part's triangles sorted into closed shells (to be joined) and the rest (drawn as they are). */
+function shellsOf(positions: ArrayLike<number>, pieces: ArrayLike<number>): Shells {
+  const byPiece = new Map<number, number[]>();
+  for (let t = 0; t < pieces.length; t += 1) {
+    const piece = pieces[t];
+    if (!byPiece.has(piece)) byPiece.set(piece, []);
+    byPiece.get(piece)!.push(t);
+  }
+  const closed: Shells["closed"] = [];
+  const rest: number[] = [];
+  for (const [piece, triangles] of byPiece) {
+    if (piece < 0) {
+      rest.push(...triangles);
+      continue;
+    }
+    const shell = welded(positions, triangles);
+    if (shell.closed) closed.push(shell);
+    else rest.push(...triangles);
+  }
+  const open: number[] = [];
+  // Loose triangles and pieces left open may still close together (a pyramid roof drawn face by face).
+  for (const group of connectedGroups(positions, rest)) {
+    const shell = welded(positions, group);
+    if (shell.closed) closed.push(shell);
+    else open.push(...group);
+  }
+  return { closed, open };
+}
+
+/**
+ * The closed shells joined into one body by Manifold, cut off below y = 0 with `trim`; null when it refuses them. Nine
+ * numbers per triangle.
+ */
+export function unionArchPartShells(runtime: ManifoldToplevel, positions: ArrayLike<number>, pieces: ArrayLike<number>, trim = false): { positions: Float32Array; open: number[] } | null {
+  const { closed, open } = shellsOf(positions, pieces);
+  const made: { delete(): void }[] = [];
+  try {
+    const solids = [];
+    for (const shell of closed) {
+      const mesh = new runtime.Mesh({ numProp: 3, vertProperties: Float32Array.from(shell.points), triVerts: Uint32Array.from(shell.corners), tolerance: 1e-5 });
+      mesh.merge();
+      try {
+        const solid = runtime.Manifold.ofMesh(mesh);
+        made.push(solid);
+        if (solid.status() === "NoError" && !solid.isEmpty()) solids.push(solid);
+      } catch {
+        // A shell the kernel refuses is drawn as it is (below).
+      } finally {
+        (mesh as unknown as { delete?: () => void }).delete?.();
+      }
+    }
+    if (!solids.length) return null;
+    let joined = runtime.Manifold.union(solids);
+    made.push(joined);
+    if (trim) {
+      joined = joined.trimByPlane([0, 1, 0], 0);
+      made.push(joined);
+    }
+    const mesh = joined.getMesh();
+    const out = new Float32Array(mesh.triVerts.length * 3);
+    for (let i = 0; i < mesh.triVerts.length; i += 1) {
+      const at = mesh.triVerts[i] * mesh.numProp;
+      out[i * 3] = mesh.vertProperties[at];
+      out[i * 3 + 1] = mesh.vertProperties[at + 1];
+      out[i * 3 + 2] = mesh.vertProperties[at + 2];
+    }
+    (mesh as unknown as { delete?: () => void }).delete?.();
+    return { positions: out, open };
+  } catch {
+    return null;
+  } finally {
+    made.forEach((value) => value.delete());
+  }
+}
+
+/** Triangles stretched by the box (nine numbers each). */
+function stretched(positions: ArrayLike<number>, [sx, sy, sz]: Vec3) {
+  const out = new Float32Array(positions.length);
+  for (let i = 0; i < positions.length; i += 3) {
+    out[i] = positions[i] * sx;
+    out[i + 1] = positions[i + 1] * sy;
+    out[i + 2] = positions[i + 2] * sz;
+  }
+  return out;
+}
+
+/** Only the triangles named, nine numbers each. */
+function picked(positions: ArrayLike<number>, triangles: readonly number[]) {
+  const out = new Float32Array(triangles.length * 9);
+  triangles.forEach((t, i) => {
+    for (let k = 0; k < 9; k += 1) out[i * 9 + k] = positions[t * 9 + k];
+  });
+  return out;
+}
+
+function joinedPositions(positions: Float32Array, pieces: Int32Array, joinOpen: boolean, trim: boolean) {
+  const runtime = loadedManifoldRuntime();
+  if (!runtime) {
+    try {
+      requestManifoldRuntime();
+    } catch {
+      // Where the kernel cannot be fetched (a unit test), the pieces stay as they are.
+    }
+    return positions;
+  }
+  const joined = unionArchPartShells(runtime, positions, pieces, trim);
+  if (!joined) return positions;
+  if (!joinOpen || !joined.open.length) return joined.positions;
+  const open = picked(positions, joined.open);
+  const out = new Float32Array(joined.positions.length + open.length);
+  out.set(joined.positions);
+  out.set(open, joined.positions.length);
+  return out;
+}
+
+/**
+ * The part's triangles at the size of its box, nine numbers each: one closed body once the kernel has loaded.
+ * `withOpen` adds the few pieces that are not closed (a flat lid on a chimney pot) for the view; a solid for the export
+ * and the booleans leaves them out.
+ */
+export function archPartTriangles(shape: ArchPartFields & Sized, withOpen = true): Float32Array {
+  if (shape.archPartCutout) {
+    const cutout = archPartCutoutBuild(shape);
+    return stretched(joinedPositions(cutout.positions, cutout.pieces, withOpen, false), stretchOf(cutout.natural, shape));
+  }
+  const build = archPartBuild(shape);
+  // In the mount pose the plane glued on is y = 0: what runs on below it goes.
+  const joined = joinedPositions(build.positions, build.pieces, withOpen, build.toLocal !== null);
+  return stretched(joined, stretchOf(build.natural, shape));
+}
+
+/** Whether the kernel joins the part when it is built now (for cache keys, see manifoldRevision). */
+export function archPartKernelRevision() {
+  return manifoldRevision();
+}
+
+/** The part as the view draws it (and the mesh the editor's other tools take, see editorMeshCore). */
+export function createArchPartGeometry(shape: ArchPartFields & Sized, withOpen = true): THREE.BufferGeometry {
+  const raw = new THREE.BufferGeometry();
+  raw.setAttribute("position", new THREE.Float32BufferAttribute(archPartTriangles(shape, withOpen), 3));
+  const geometry = toCreasedNormals(raw, THREE.MathUtils.degToRad(30));
+  raw.dispose();
+  geometry.computeBoundingBox();
+  return geometry;
+}
+
+/* ------------------------------------------------------------------ */
+/* The cutout                                                          */
+/* ------------------------------------------------------------------ */
+
+/** A prism standing on a loop of the facade (x, y), from z0 to z1 in the generator's frame. */
+function addLoopPrism(mb: MeshBuilder, loop: Loop, z0: number, z1: number, color: Color) {
+  mb.addExtrudedZ(loop, z0, z1, color, true, 0.99);
+}
+
+/**
+ * A cylinder standing upright in the generator's frame round (cx, cz), cut at the planes y = -z tan(a) + bottom and
+ * + top: the flue of a chimney through a roof of pitch a, from under its inside to just above its outside.
+ */
+function addRoofFlue(mb: MeshBuilder, cx: number, cz: number, r: number, tanA: number, bottom: number, top: number, color: Color) {
+  const ring = circleLoop(cx, cz, r, 32);
+  const y = (z: number, off: number) => -z * tanA + off;
+  const n = ring.length;
+  // The ring runs from +x towards +z, clockwise seen from above: the walls are wound against it to face out.
+  const pts = ring;
+  for (let i = 0; i < n; i += 1) {
+    const [ax, az] = pts[i], [bx, bz] = pts[(i + 1) % n];
+    mb.addQuad([ax, y(az, bottom), az], [ax, y(az, top), az], [bx, y(bz, top), bz], [bx, y(bz, bottom), bz], color);
+  }
+  for (let i = 1; i < n - 1; i += 1) {
+    const [ax, az] = pts[0], [bx, bz] = pts[i], [ccx, ccz] = pts[i + 1];
+    mb.addTri(ax, y(az, top), az, ccx, y(ccz, top), ccz, bx, y(bz, top), bz, color);
+    mb.addTri(ax, y(az, bottom), az, bx, y(bz, bottom), bz, ccx, y(ccz, bottom), ccz, color);
+  }
+}
+
+/** The cutout of a part in the generator's frame: what goes through the wall or the roof behind it. */
+function cutoutMesh(model: ArchPartModel, params: ArchPartParams, scene: ArchPartScene) {
+  const mb = new MeshBuilder();
+  const color: Color = [0.98, 0.52, 0.16];
+  // Just past the face glued on, so the cut opens the wall's face; the part sits on that face and is not touched.
+  const over = 0.05;
+  if (model.mount !== "roof") {
+    if (params.lightHole && model.hasGlass) for (const loop of scene.lightList) addLoopPrism(mb, loop, -params.wall - 1, over, color);
+    return mb;
+  }
+  const radA = (params.roofAngle * Math.PI) / 180, tanA = Math.tan(radA), cosA = Math.cos(radA);
+  const vThick = params.wall / Math.max(0.35, cosA);
+  if (scene.roofSmokeTube) {
+    addRoofFlue(mb, scene.roofSmokeTube.cx, scene.roofSmokeTube.cz, scene.roofSmokeTube.r, tanA, -vThick - 1, over, color);
+  } else if (params.lightHole && scene.roofHoleBox) {
+    const [hx0, hx1, hzFar, hzNear] = scene.roofHoleBox;
+    mb.addExtrudedX([[hzNear, -hzNear * tanA - vThick - 1], [hzFar, -hzFar * tanA - vThick - 1], [hzFar, -hzFar * tanA + over], [hzNear, -hzNear * tanA + over]], hx0, hx1, color);
+  }
+  return mb;
+}
+
+/** Whether this part has a cutout to make with these settings. */
+export function archPartHasCutout(fields: ArchPartFields) {
+  const build = archPartBuild({ ...fields, archPartCutout: undefined, archPartPose: "mount" });
+  return cutoutMesh(build.model, build.params, build.scene).stlTris.length > 0;
+}
+
+/**
+ * The cutout as a build of its own, in the mount pose: its triangles centred on x and z from y = 0 up, as any shape,
+ * and where its box lies in the part's (`offset`: its middle less the part's, at their natural sizes).
+ */
+export function archPartCutoutBuild(fields: ArchPartFields) {
+  const part = archPartBuild({ ...fields, archPartCutout: undefined, archPartPose: "mount" });
+  const mesh = cutoutMesh(part.model, part.params, part.scene);
+  const toLocal = part.toLocal!;
+  const tris = mesh.stlTris;
+  const raw = new Float32Array(tris.length * 9);
+  let minX = Infinity, minY = Infinity, minZ = Infinity, maxX = -Infinity, maxY = -Infinity, maxZ = -Infinity;
+  tris.forEach((t, index) => {
+    for (let k = 0; k < 3; k += 1) {
+      const [x, y, z] = toLocal(t[k * 3], t[k * 3 + 1], t[k * 3 + 2]);
+      raw.set([x, y, z], index * 9 + k * 3);
+      minX = Math.min(minX, x); maxX = Math.max(maxX, x);
+      minY = Math.min(minY, y); maxY = Math.max(maxY, y);
+      minZ = Math.min(minZ, z); maxZ = Math.max(maxZ, z);
+    }
+  });
+  if (!tris.length) {
+    minX = minY = minZ = -0.5;
+    maxX = maxY = maxZ = 0.5;
+  }
+  const cx = (minX + maxX) / 2, cz = (minZ + maxZ) / 2;
+  for (let i = 0; i < raw.length; i += 3) {
+    raw[i] -= cx;
+    raw[i + 1] -= minY;
+    raw[i + 2] -= cz;
+  }
+  const natural = { width: Math.max(0.01, maxX - minX), height: Math.max(0.01, maxY - minY), depth: Math.max(0.01, maxZ - minZ) };
+  return {
+    positions: raw,
+    pieces: Int32Array.from(mesh.stlPieces),
+    natural,
+    /** Its box's middle less the part's box's middle, in the part's frame at natural size. */
+    offset: [cx, minY + natural.height / 2 - part.natural.height / 2, cz] as Vec3,
+    partNatural: part.natural,
+  };
+}
+
+/* ------------------------------------------------------------------ */
+/* With a texture                                                      */
+/* ------------------------------------------------------------------ */
+
+/**
+ * The outlines the part keeps a wall's texture away from, in its own frame at the size of its box: one convex loop of
+ * points per outline, on its underside (the plane it is glued on), grown by the clearance. Empty in the print pose
+ * and for a cutout.
+ */
+export function archPartOutlines(shape: ArchPartFields & Sized): Vec3[][] {
+  if (shape.archPartCutout || shape.archPartPose === "print") return [];
+  const build = archPartBuild(shape);
+  if (!build.toLocal) return [];
+  const toLocal = build.toLocal;
+  const [sx, sy, sz] = stretchOf(build.natural, shape);
+  const radA = (build.params.roofAngle * Math.PI) / 180, tanA = Math.tan(radA);
+  return build.scene.obstacles.map((obstacle) =>
+    obstacle.pts.map(([a, b]) => {
+      // A wall part's outlines lie on its face (x, y, 0); a roof part's on the roof's plane, b being how far back.
+      const [x, y, z] = build.model.mount === "roof" ? toLocal(a, b * tanA, -b) : toLocal(a, b, 0);
+      return [x * sx, y * sy, z * sz] as Vec3;
+    }),
+  );
+}

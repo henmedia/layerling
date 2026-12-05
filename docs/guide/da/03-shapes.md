@@ -319,3 +319,26 @@ Med {{ui:patties.group.figures}} gentages én figur: et hjerte, en dråbe, en m�
 {{ui:inspector.pattiesSvg}}, under indstillingerne, gemmer pladens kant og hver figur som en tegning i millimeter, til en laserskærer eller en skæreplotter.
 
 En mønsterplade er et mesh ligesom en importeret model: den kan grupperes, skæres og eksporteres som STL eller 3MF; en STEP-eksport springer den over.
+
+## Bygningsdele til modelhuse
+
+Døre, vinduer, butiksfacader, kviste, skorstene, gargoiler og skilte til et modelhus eller en modeljernbane: biblioteket har dem under {{ui:library.section.architecture}}, én flise for hver stil. En flise sætter en del i sin stil ind; i delens kort vælger du derefter en hvilken som helst af de 60 dele under {{ui:archPart.model}}, afgrænset med {{ui:archPart.style}} eller med et ord i {{ui:archPart.search}}. Delen bygges ud fra sine indstillinger, så alt kan ændres når som helst:
+
+- {{ui:archPart.width}} og {{ui:archPart.height}} bygger delen igen i den størrelse, så buer og mursten beholder deres form. At trække i håndtagene strækker den kun.
+- Rækkerne nedenunder viser, hvad netop denne del har: {{ui:archPart.relief}}, dens inddeling (sprosser, fyldinger, brædder), {{ui:archPart.arch}}, {{ui:archPart.roofAngle}} for en kvist, {{ui:archPart.text}} for et skilt, {{ui:archPart.hollow}} med {{ui:archPart.smokeDia}} til en røggenerator og {{ui:archPart.openPanes}} til at sætte klar folie i bagfra.
+- {{ui:archPart.bevel}}: vindueskarme og gesimser er skrå forneden, så delen printes uden støtte.
+
+En ny del ligger på ryggen, på den side der limes på: sådan printes den også bedst. Før den hen over en væg, så lander den oprejst på væggen, ligesom enhver ny form lander på fladen under markøren; en del du allerede har, flytter du derhen med [[C]]. En kvist lander på samme måde på et skråt tag. Et hængeskilt og en skorsten tilbyder også {{ui:archPart.posePrint}} under {{ui:archPart.pose}}.
+
+Placér delene først, og giv så væggen dens overflademønster: mursten, sten, brædder og bindingsværk slutter pænt rundt om hver del på væggen, med {{ui:archPart.clearance}} afstand, og delen sidder på et glat leje. {{ui:archPart.smoothTexture}} slår det fra for én del. Flytter du en del senere, så lav mønstret igen.
+
+{{ui:archPart.addCutout}} lægger åbningen, der hører bag delen, ved siden af den som et hul: åbningerne bag ruderne til en lampe, åbningen under en kvist, røgkanalen i en hul skorsten gennem taget. {{ui:archPart.wall}} bestemmer, hvor dybt det går. Gruppér det med væggen eller taget, så går det igennem.
+
+### Trin for trin: en murstensvæg med et vindue
+
+1. Sæt en {{ui:shape.box}} ind som væg, og giv den for eksempel 100 × 4 × 70 mm.
+2. Åbn {{ui:library.section.architecture}} i biblioteket, og træk et vindue hen på forsiden af væggen. Det står oprejst på væggen med ryggen mod den.
+3. I vinduets kort vælger du en anden del under {{ui:archPart.model}}, hvis du vil, og indstiller {{ui:archPart.width}} og {{ui:archPart.height}}.
+4. Til en lampe inde i huset sætter du {{ui:archPart.wall}} til væggens tykkelse (her 4 mm) og klikker på {{ui:archPart.addCutout}}. Vælg væggen og udsparingen, og klik på {{ui:editor.tool.group}} ([[Ctrl]]+[[G]]): nu har væggen åbningen bag ruderne.
+5. Vælg væggen, åbn {{ui:inspector.surfaceTexture}}, og vælg {{ui:surfaceTexture.bricks}}. Murstenene stopper rundt om vinduet, og det beholder et glat leje at blive limet på.
+6. Print vinduet på ryggen, sådan som en ny del ligger, og lim det på dets leje. Eller print det sammen med væggen, mens væggen ligger på ryggen: de skrå vindueskarme behøver ingen støtte.

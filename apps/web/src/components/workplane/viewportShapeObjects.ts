@@ -50,6 +50,7 @@ import { createThreadGeometry } from "@/lib/threadGeometry";
 import { createSpringGeometry } from "@/lib/springGeometry";
 import { textDisplayGeometry } from "@/lib/textFill";
 import { loadedManifoldRuntime, manifoldRevision, requestManifoldRuntime } from "@/lib/manifoldHandle";
+import { createArchPartGeometry } from "@/lib/archPartShape";
 import { buildGroupDisplayMesh } from "@/lib/editorBooleans";
 import { boundsForShapesOfVertices } from "@/lib/editorMeshCore";
 import { customFontRevision } from "@/lib/textFonts";
@@ -587,6 +588,25 @@ export function tapeShapeTopologyKey(shape: WorkplaneShape): string {
     slotEndRatio: shape.slotEndRatio,
     coveRadius: shape.coveRadius,
     coveLand: shape.coveLand,
+    archPartModel: shape.archPartModel,
+    archPartWidth: shape.archPartWidth,
+    archPartHeight: shape.archPartHeight,
+    archPartRelief: shape.archPartRelief,
+    archPartPanes: shape.archPartPanes,
+    archPartArch: shape.archPartArch,
+    archPartOpenPanes: shape.archPartOpenPanes,
+    archPartLightHole: shape.archPartLightHole,
+    archPartHollow: shape.archPartHollow,
+    archPartSmokeDia: shape.archPartSmokeDia,
+    archPartText: shape.archPartText,
+    archPartRoofAngle: shape.archPartRoofAngle,
+    archPartWall: shape.archPartWall,
+    archPartClearance: shape.archPartClearance,
+    archPartBevel: shape.archPartBevel,
+    archPartPose: shape.archPartPose,
+    archPartCutout: shape.archPartCutout,
+    // A building part is joined into one body once the kernel is there (archPartShape.ts).
+    archPartKernel: shape.kind === "archPart" ? manifoldRevision() : undefined,
     loftTiltX: shape.loftTiltX,
     loftTiltZ: shape.loftTiltZ,
     screwHoleShaft: shape.screwHoleShaft,
@@ -1087,6 +1107,25 @@ export function shapeGeometrySignature(shape: WorkplaneShape): string {
     slotEndRatio: shape.slotEndRatio,
     coveRadius: shape.coveRadius,
     coveLand: shape.coveLand,
+    archPartModel: shape.archPartModel,
+    archPartWidth: shape.archPartWidth,
+    archPartHeight: shape.archPartHeight,
+    archPartRelief: shape.archPartRelief,
+    archPartPanes: shape.archPartPanes,
+    archPartArch: shape.archPartArch,
+    archPartOpenPanes: shape.archPartOpenPanes,
+    archPartLightHole: shape.archPartLightHole,
+    archPartHollow: shape.archPartHollow,
+    archPartSmokeDia: shape.archPartSmokeDia,
+    archPartText: shape.archPartText,
+    archPartRoofAngle: shape.archPartRoofAngle,
+    archPartWall: shape.archPartWall,
+    archPartClearance: shape.archPartClearance,
+    archPartBevel: shape.archPartBevel,
+    archPartPose: shape.archPartPose,
+    archPartCutout: shape.archPartCutout,
+    // A building part is joined into one body once the kernel is there (archPartShape.ts).
+    archPartKernel: shape.kind === "archPart" ? manifoldRevision() : undefined,
     loftTiltX: shape.loftTiltX,
     loftTiltZ: shape.loftTiltZ,
     screwHoleShaft: shape.screwHoleShaft,
@@ -2827,6 +2866,10 @@ export function createShapeObject(
     case "cove":
       addMesh(group, sharedShapeGeometry(geometryCacheKey, () => createCoveGeometry(width, height, depth, shape.coveRadius, shape.coveLand)), material, shape);
       break;
+    case "archPart":
+      // Drawn as built until the kernel arrives to join its pieces, then built again (the key holds its revision).
+      addMesh(group, sharedShapeGeometry(geometryCacheKey, () => createArchPartGeometry(shape)), material, shape);
+      break;
     case "icosahedron":
       addMesh(group, sharedShapeGeometry(geometryCacheKey, () => new THREE.IcosahedronGeometry(size / 2, 1)), material, shape);
       break;
@@ -3405,7 +3448,7 @@ export function addShapeEdgeDecorations(group: THREE.Group, mesh: THREE.Mesh, pr
   const complexEdges =
     shape.kind === "mesh" ||
     Boolean(shape.importedMesh) ||
-    ["cone", "pyramid", "roof", "roundRoof", "halfSphere", "paraboloid", "curvedCone", "torus", "tube", "ring", "star", "gear", "hirth", "pulley", "wedge", "cove", "polygon", "heart", "crescent", "sector", "slot", "dovetail", "skadis", "screwBoss", "snapFit", "latch", "rib", "hinge", "gridfinity", "knurl", "teardrop", "port", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "honeycomb", "patties", "loft"].includes(shape.kind);
+    ["cone", "pyramid", "roof", "roundRoof", "halfSphere", "paraboloid", "curvedCone", "torus", "tube", "ring", "star", "gear", "hirth", "pulley", "wedge", "cove", "archPart", "polygon", "heart", "crescent", "sector", "slot", "dovetail", "skadis", "screwBoss", "snapFit", "latch", "rib", "hinge", "gridfinity", "knurl", "teardrop", "port", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "honeycomb", "patties", "loft"].includes(shape.kind);
   const importedTriangleCount = shape.importedMesh?.triangleCount ?? 0;
   // A vase's relief has an edge at every rib: drawn like a heavy imported mesh, without the lines.
   const skipHeavyImportedEdges = (Boolean(shape.importedMesh) && importedTriangleCount > IMPORTED_SELECTED_EDGE_TRIANGLE_LIMIT)

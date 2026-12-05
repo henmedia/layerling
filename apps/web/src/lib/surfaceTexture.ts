@@ -379,10 +379,16 @@ export function normalizeSurfaceTextureRegion(input: unknown): SurfaceTextureReg
   return { normal: [normal[0] / length, normal[1] / length, normal[2] / length], points: ring };
 }
 
-/** Regions others take (see SurfaceTextureSettings.exceptRegions): each one usable, at most SURFACE_TEXTURE_MAX_FACES. */
+/**
+ * At most this many regions left smooth (SurfaceTextureSettings.exceptRegions): the later layers' and the outlines of
+ * the architectural parts on a wall (archPartWall.ts), several per door or window.
+ */
+export const SURFACE_TEXTURE_MAX_EXCEPT_REGIONS = 512;
+
+/** Regions others take (see SurfaceTextureSettings.exceptRegions): each one usable, at most SURFACE_TEXTURE_MAX_EXCEPT_REGIONS. */
 function normalizeSurfaceTextureRegions(input: unknown): SurfaceTextureRegion[] {
   if (!Array.isArray(input)) return [];
-  return input.slice(0, SURFACE_TEXTURE_MAX_FACES).map(normalizeSurfaceTextureRegion).filter((region): region is SurfaceTextureRegion => region !== null);
+  return input.slice(0, SURFACE_TEXTURE_MAX_EXCEPT_REGIONS).map(normalizeSurfaceTextureRegion).filter((region): region is SurfaceTextureRegion => region !== null);
 }
 
 export type SurfaceTextureSettings = {

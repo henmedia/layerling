@@ -310,3 +310,26 @@ Bij {{ui:patties.group.figures}} wordt één figuur herhaald: een hart, een drup
 {{ui:inspector.pattiesSvg}}, onder de instellingen, slaat de rand van de plaat en elke figuur op als tekening in millimeters, voor een lasersnijder of een snijplotter.
 
 Een patroonplaat is een mesh, net als een geïmporteerd model: hij is te groeperen, te snijden en te exporteren als STL of 3MF; een STEP-export laat hem weg.
+
+## Bouwdelen voor modelhuizen
+
+Deuren, ramen, winkelpuien, dakkapellen, schoorstenen, waterspuwers en uithangborden voor een modelhuis of een modelspoorbaan: de bibliotheek heeft ze onder {{ui:library.section.architecture}}, één tegel per stijl. Een tegel zet een bouwdeel van die stijl neer; in de kaart van het bouwdeel kies je onder {{ui:archPart.model}} elk van de 60 bouwdelen, beperkt met {{ui:archPart.style}} of met een woord onder {{ui:archPart.search}}. Het bouwdeel wordt uit zijn instellingen gebouwd, dus alles is altijd te veranderen:
+
+- {{ui:archPart.width}} en {{ui:archPart.height}} bouwen het deel opnieuw in die maat, zo houden bogen en stenen hun vorm. Aan de grepen trekken rekt het alleen uit.
+- De regels daaronder tonen wat dit deel heeft: {{ui:archPart.relief}}, de indeling (roeden, panelen, planken), {{ui:archPart.arch}}, {{ui:archPart.roofAngle}} bij een dakkapel, {{ui:archPart.text}} bij een bord, {{ui:archPart.hollow}} met {{ui:archPart.smokeDia}} voor een rookgenerator, en {{ui:archPart.openPanes}} om van achteren doorzichtige folie te plaatsen.
+- {{ui:archPart.bevel}}: vensterbanken en lijsten zijn onderaan schuin, zo print het deel zonder steun.
+
+Een nieuw bouwdeel ligt op zijn rug, de kant die wordt vastgelijmd: zo print het ook het best. Beweeg je het over een muur, dan landt het rechtop op de muur, zoals elke nieuwe vorm op het vlak onder de aanwijzer landt; een deel dat er al is breng je er met [[C]] heen. Een dakkapel landt zo ook op een schuin dak. Een uithangbord en een schoorsteen bieden onder {{ui:archPart.pose}} ook {{ui:archPart.posePrint}}.
+
+Zet eerst de bouwdelen, geef dan de muur zijn oppervlak: bakstenen, stenen, planken en vakwerk houden netjes op rond elk bouwdeel op de muur, de {{ui:archPart.clearance}} verder naar buiten, en het deel ligt op een glad bed. {{ui:archPart.smoothTexture}} zet dat voor één deel uit. Verschuif je later een deel, maak het oppervlak dan opnieuw.
+
+{{ui:archPart.addCutout}} legt de opening die achter het bouwdeel hoort er als uitsparing naast: de openingen achter de ruiten voor een lampje, de opening onder een dakkapel, het rookkanaal van een holle schoorsteen door het dak. {{ui:archPart.wall}} bepaalt hoe diep ze reikt. Groepeer ze met de muur of het dak, dan gaat ze erdoorheen.
+
+### Stap voor stap: een bakstenen muur met een raam
+
+1. Zet een {{ui:shape.box}} neer als muur en geef het bijvoorbeeld 100 × 4 × 70 mm.
+2. Open {{ui:library.section.architecture}} in de bibliotheek en sleep een raam op de voorkant van de muur. Het staat rechtop op de muur, met zijn rug ertegen.
+3. Kies in de kaart van het raam onder {{ui:archPart.model}} een ander bouwdeel als je wilt, en stel {{ui:archPart.width}} en {{ui:archPart.height}} in.
+4. Voor een lampje in het huis zet je {{ui:archPart.wall}} op de dikte van de muur (hier 4 mm) en klik je op {{ui:archPart.addCutout}}. Selecteer de muur en de uitsparing en klik op {{ui:editor.tool.group}} ([[Ctrl]]+[[G]]): nu heeft de muur de opening achter de ruiten.
+5. Selecteer de muur, open {{ui:inspector.surfaceTexture}} en kies {{ui:surfaceTexture.bricks}}. De bakstenen houden op rond het raam, en het raam houdt een glad bed om op te lijmen.
+6. Print het raam op zijn rug, zoals een nieuw bouwdeel ligt, en lijm het op zijn bed. Of print het samen met de muur, die dan op zijn rug ligt: de schuine vensterbanken hebben geen steun nodig.

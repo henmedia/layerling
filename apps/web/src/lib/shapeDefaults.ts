@@ -37,6 +37,8 @@ function sameValue(a: unknown, b: unknown) {
 
 /** The toolbar asset a shape was made from, or null for a sketch, a mesh, a group or anything else without defaults. */
 export function shapeDefaultsAsset(kind: WorkplaneShape["kind"]) {
+  // A building part's size and settings belong to the part of the catalogue it is: there is nothing to keep for the kind.
+  if (kind === "archPart") return null;
   return toolbarShapeAssets.find((asset) => asset.kind === kind) ?? null;
 }
 

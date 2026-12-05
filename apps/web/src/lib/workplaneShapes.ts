@@ -1034,6 +1034,24 @@ export function workplaneShapesEqual(a: WorkplaneShape, b: WorkplaneShape) {
     a.slotEndRatio === b.slotEndRatio &&
     a.coveRadius === b.coveRadius &&
     a.coveLand === b.coveLand &&
+    a.archPartModel === b.archPartModel &&
+    a.archPartWidth === b.archPartWidth &&
+    a.archPartHeight === b.archPartHeight &&
+    a.archPartRelief === b.archPartRelief &&
+    a.archPartPanes === b.archPartPanes &&
+    a.archPartArch === b.archPartArch &&
+    a.archPartOpenPanes === b.archPartOpenPanes &&
+    a.archPartLightHole === b.archPartLightHole &&
+    a.archPartHollow === b.archPartHollow &&
+    a.archPartSmokeDia === b.archPartSmokeDia &&
+    a.archPartText === b.archPartText &&
+    a.archPartRoofAngle === b.archPartRoofAngle &&
+    a.archPartWall === b.archPartWall &&
+    a.archPartClearance === b.archPartClearance &&
+    a.archPartBevel === b.archPartBevel &&
+    a.archPartPose === b.archPartPose &&
+    a.archPartCutout === b.archPartCutout &&
+    a.archPartSmoothTexture === b.archPartSmoothTexture &&
     a.torusTubeRatio === b.torusTubeRatio &&
     a.torusAngle === b.torusAngle &&
     a.torusRingAngle === b.torusRingAngle &&

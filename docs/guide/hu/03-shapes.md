@@ -314,3 +314,26 @@ A {{ui:patties.outline.fan}} a {{ui:prop.pattiesOutline}} alatt sablont készít
 A beállítások alatti {{ui:inspector.pattiesSvg}} a lap szélét és minden alakzatot milliméteres rajzként menti, lézervágóhoz vagy vágóplotterhez.
 
 A mintás lap háló, akár egy importált modell: csoportosítható, vágható, és STL- vagy 3MF-fájlként exportálható; a STEP-export kihagyja.
+
+## Épületelemek makettházakhoz
+
+Ajtók, ablakok, kirakatok, tetőablakok, kémények, vízköpők és cégérek makettházhoz vagy vasútmodellhez: a könyvtárban a {{ui:library.section.architecture}} részben vannak, minden stílushoz egy csempe. Egy csempe a saját stílusának egy elemét teszi be; az elem kártyáján a {{ui:archPart.model}} mezőben aztán a 60 elem bármelyikét választhatod, a {{ui:archPart.style}} mezővel vagy egy szóval a {{ui:archPart.search}} mezőben szűkítve. Az elem a saját beállításaiból épül fel, így bármikor minden módosítható:
+
+- Az {{ui:archPart.width}} és a {{ui:archPart.height}} újraépíti az elemet abban a méretben, így az ívek és a téglák megtartják alakjukat. A fogantyúk húzása csak megnyújtja.
+- Az alatta lévő sorok azt mutatják, mi van ennél az elemnél: {{ui:archPart.relief}}, a felosztása (osztók, betétek, deszkák), {{ui:archPart.arch}}, tetőablaknál {{ui:archPart.roofAngle}}, cégérnél {{ui:archPart.text}}, füstgenerátorhoz {{ui:archPart.hollow}} és {{ui:archPart.smokeDia}}, valamint {{ui:archPart.openPanes}}, hogy hátulról átlátszó fóliát tehess bele.
+- {{ui:archPart.bevel}}: az ablakpárkányok és a párkányok alul ferdék, így az elem támasz nélkül nyomtatható.
+
+Egy új elem a hátán fekszik, azon az oldalon, amelyet felragasztasz: így nyomtatható a legjobban is. Vidd egy fal fölé, és függőlegesen áll rá a falra, ahogy minden új alakzat a mutató alatti felületre kerül; egy meglévő elemet a [[C]] billentyűvel viszel oda. A tetőablak ugyanígy kerül a ferde tetőre. A függő cégér és a kémény a {{ui:archPart.pose}} mezőben {{ui:archPart.posePrint}} lehetőséget is kínál.
+
+Előbb helyezd el az elemeket, utána add meg a fal felületi mintáját: a téglák, kövek, deszkák és a favázas rész szépen véget érnek minden elem körül a falon, {{ui:archPart.clearance}} távolsággal, és az elem sima ágyon ül. A {{ui:archPart.smoothTexture}} ezt egy elemnél kikapcsolja. Ha később elmozdítasz egy elemet, készítsd el újra a mintát.
+
+A {{ui:archPart.addCutout}} az elem mellé teszi lyukként azt a nyílást, amely mögé tartozik: a lámpához az üvegek mögötti nyílásokat, a tetőablak alatti nyílást, az üreges kémény füstcsatornáját a tetőn át. A {{ui:archPart.wall}} adja meg, milyen mélyre ér. Csoportosítsd a fallal vagy a tetővel, és átmegy rajta.
+
+### Lépésről lépésre: téglafal ablakkal
+
+1. Tegyél be egy {{ui:shape.box}} alakzatot falnak, és adj neki például 100 × 4 × 70 mm méretet.
+2. Nyisd meg a könyvtárban a {{ui:library.section.architecture}} részt, és húzz egy ablakot a fal elülső oldalára. Függőlegesen áll a falon, a hátával a falnak támaszkodva.
+3. Az ablak kártyáján válassz másik elemet az {{ui:archPart.model}} mezőben, ha szeretnél, és állítsd be az {{ui:archPart.width}} és az {{ui:archPart.height}} értékét.
+4. Ha lámpát szeretnél a házba, állítsd a {{ui:archPart.wall}} értékét a fal vastagságára (itt 4 mm), és kattints a {{ui:archPart.addCutout}} gombra. Jelöld ki a falat és a kivágást, és kattints a {{ui:editor.tool.group}} gombra ([[Ctrl]]+[[G]]): a falban most ott a nyílás az üvegek mögött.
+5. Jelöld ki a falat, nyisd meg a {{ui:inspector.surfaceTexture}} kártyát, és válaszd a {{ui:surfaceTexture.bricks}} mintát. A téglák az ablak körül véget érnek, és az ablak megtart egy sima ágyat, amelyre felragaszthatod.
+6. Nyomtasd ki az ablakot a hátán fekve, ahogy egy új elem fekszik, és ragaszd fel az ágyára. Vagy nyomtasd ki a fallal együtt, a falat a hátára fektetve: a ferde ablakpárkányokhoz nem kell támasz.

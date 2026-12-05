@@ -314,3 +314,26 @@ Vaihtoehto {{ui:patties.outline.fan}} kohdassa {{ui:prop.pattiesOutline}} tekee 
 Asetusten alapuolella oleva {{ui:inspector.pattiesSvg}} tallentaa levyn reunan ja jokaisen hahmon piirroksena millimetreinä laserleikkuria tai leikkuupiirturia varten.
 
 Kuviolevy on kolmioverkko kuten tuotu malli: sen voi ryhmitellä, leikata ja viedä STL- tai 3MF-tiedostona, ja STEP-vienti jättää sen pois.
+
+## Rakennusosia pienoistaloihin
+
+Ovet, ikkunat, liikkeiden julkisivut, kattolyhdyt, savupiiput, vesisylkijät ja kyltit pienoistaloon tai pienoisrautatielle: kirjastossa ne ovat kohdassa {{ui:library.section.architecture}}, yksi ruutu kutakin tyyliä kohti. Ruutu lisää tyylinsä osan; osan kortissa voit sitten valita kohdasta {{ui:archPart.model}} minkä tahansa 60 osasta ja rajata valintaa asetuksella {{ui:archPart.style}} tai sanalla kohdassa {{ui:archPart.search}}. Osa rakennetaan asetuksistaan, joten kaikkea voi muuttaa milloin tahansa:
+
+- {{ui:archPart.width}} ja {{ui:archPart.height}} rakentavat osan uudelleen siinä koossa, joten kaaret ja tiilet säilyttävät muotonsa. Kahvoista vetäminen vain venyttää sitä.
+- Alla olevat rivit näyttävät, mitä tässä osassa on: {{ui:archPart.relief}}, sen jako (ikkunapuitteet, peilit, laudat), {{ui:archPart.arch}}, kattolyhdyn {{ui:archPart.roofAngle}}, kyltin {{ui:archPart.text}}, savugeneraattoria varten {{ui:archPart.hollow}} ja {{ui:archPart.smokeDia}} sekä {{ui:archPart.openPanes}}, jotta voit asettaa kirkkaan kalvon paikalleen takaa.
+- {{ui:archPart.bevel}}: ikkunalaudat ja listat ovat alta viistoja, joten osa tulostuu ilman tukia.
+
+Uusi osa makaa selällään, sillä puolella, joka liimataan kiinni: niin se myös tulostuu parhaiten. Vie se seinän päälle, niin se asettuu seinälle pystyyn, kuten jokainen uusi muoto asettuu osoittimen alla olevalle pinnalle; jo olemassa olevan osan viet sinne näppäimellä [[C]]. Kattolyhty asettuu samalla tavalla viistolle katolle. Riippuva kyltti ja savupiippu tarjoavat kohdassa {{ui:archPart.pose}} myös vaihtoehdon {{ui:archPart.posePrint}}.
+
+Aseta osat ensin ja anna sitten seinälle sen pintakuviointi: tiilet, kivet, laudat ja ristikkorakenne päättyvät siististi jokaisen seinällä olevan osan ympärille, {{ui:archPart.clearance}} kauempana, ja osa istuu sileällä alustalla. {{ui:archPart.smoothTexture}} kytkee tämän pois yhdeltä osalta. Jos siirrät osaa myöhemmin, tee kuviointi uudelleen.
+
+{{ui:archPart.addCutout}} asettaa osan viereen reikänä aukon, joka kuuluu osan taakse: ikkunalasien takana olevat aukot valoa varten, kattolyhdyn alla olevan aukon, onton savupiipun hormin katon läpi. {{ui:archPart.wall}} määrää, kuinka syvälle se ulottuu. Ryhmitä se seinän tai katon kanssa, niin se menee läpi.
+
+### Vaihe vaiheelta: tiiliseinä, jossa on ikkuna
+
+1. Lisää {{ui:shape.box}} seinäksi ja anna sille esimerkiksi mitat 100 × 4 × 70 mm.
+2. Avaa kirjastosta {{ui:library.section.architecture}} ja vedä ikkuna seinän etupinnalle. Se seisoo pystyssä seinällä selkä seinää vasten.
+3. Valitse halutessasi ikkunan kortista kohdasta {{ui:archPart.model}} toinen osa ja aseta {{ui:archPart.width}} ja {{ui:archPart.height}}.
+4. Jos haluat valon talon sisälle, aseta {{ui:archPart.wall}} seinän paksuiseksi (tässä 4 mm) ja napsauta {{ui:archPart.addCutout}}. Valitse seinä ja aukko ja napsauta {{ui:editor.tool.group}} ([[Ctrl]]+[[G]]): nyt seinässä on aukko ikkunalasien takana.
+5. Valitse seinä, avaa {{ui:inspector.surfaceTexture}} ja valitse {{ui:surfaceTexture.bricks}}. Tiilet päättyvät ikkunan ympärille, ja ikkunalle jää sileä alusta, johon se liimataan.
+6. Tulosta ikkuna selällään, niin kuin uusi osa makaa, ja liimaa se alustalleen. Tai tulosta se seinän kanssa niin, että seinä makaa selällään: viistot ikkunalaudat eivät tarvitse tukia.

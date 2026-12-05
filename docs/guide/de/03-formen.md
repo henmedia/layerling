@@ -315,3 +315,26 @@ Unter {{ui:patties.group.figures}} wird eine Figur wiederholt – eine der ferti
 {{ui:inspector.pattiesSvg}}, unter den Einstellungen, speichert den Rand der Platte und jede Figur als Zeichnung in Millimetern, für Laser oder Schneidplotter.
 
 Eine Musterplatte ist ein Netz wie ein importiertes Modell: Sie lässt sich gruppieren, schneiden und als STL oder 3MF exportieren; ein STEP-Export lässt sie aus.
+
+## Bauteile für Modellhäuser
+
+Türen, Fenster, Ladenfronten, Gauben, Kamine, Wasserspeier und Schilder für ein Modellhaus oder eine Modellbahn: Die Bibliothek hat sie unter {{ui:library.section.architecture}}, eine Kachel für jeden Stil. Eine Kachel setzt ein Bauteil dieses Stils ein; in seiner Karte wählst du unter {{ui:archPart.model}} jedes der 60 Bauteile, eingegrenzt mit {{ui:archPart.style}} oder mit einem Wort unter {{ui:archPart.search}}. Das Bauteil wird aus seinen Einstellungen gebaut, deshalb lässt sich alles jederzeit ändern:
+
+- {{ui:archPart.width}} und {{ui:archPart.height}} bauen das Teil in dieser Größe neu, so behalten Bögen und Steine ihre Form. Ziehen an den Anfassern streckt es nur.
+- Die Zeilen darunter zeigen, was dieses Teil hat: {{ui:archPart.relief}}, seine Teilung (Sprossen, Kassetten, Bretter), {{ui:archPart.arch}}, {{ui:archPart.roofAngle}} bei einer Gaube, {{ui:archPart.text}} bei einem Schild, {{ui:archPart.hollow}} mit {{ui:archPart.smokeDia}} für einen Rauchgenerator und {{ui:archPart.openPanes}}, um von hinten Klarsichtfolie einzusetzen.
+- {{ui:archPart.bevel}}: Fensterbänke und Simse sind unten schräg, so druckt das Teil ohne Stützen.
+
+Ein neues Bauteil liegt auf dem Rücken, der Seite, die angeklebt wird: So druckt es auch am besten. Fährst du damit über eine Wand, landet es aufrecht auf ihr, wie jede neue Form auf der Fläche unter dem Zeiger landet; ein Teil, das schon da ist, bringst du mit [[C]] dorthin. Eine Gaube landet genauso auf einem schrägen Dach. Ein Aushängeschild und ein Kamin bieten unter {{ui:archPart.pose}} auch {{ui:archPart.posePrint}}.
+
+Setz zuerst die Bauteile, dann gib der Wand ihre Oberfläche: Ziegel, Steine, Bretter und Fachwerk enden sauber um jedes Bauteil auf der Wand, um den {{ui:archPart.clearance}} weiter außen, und das Teil sitzt auf einem glatten Bett. {{ui:archPart.smoothTexture}} schaltet das für ein Teil ab. Verschiebst du später ein Teil, mach die Oberfläche neu.
+
+{{ui:archPart.addCutout}} legt die Öffnung, die hinter das Bauteil gehört, als Aussparung daneben: die Öffnungen hinter den Scheiben für ein Licht, die Öffnung unter einer Gaube, das Rauchrohr eines hohlen Kamins durch das Dach. {{ui:archPart.wall}} legt fest, wie tief sie reicht. Gruppiere sie mit der Wand oder dem Dach, dann geht sie hindurch.
+
+### Schritt für Schritt: eine Ziegelwand mit Fenster
+
+1. Setz einen {{ui:shape.box}} als Wand ein und gib ihm zum Beispiel 100 × 4 × 70 mm.
+2. Öffne in der Bibliothek {{ui:library.section.architecture}} und zieh ein Fenster auf die Vorderseite der Wand. Es steht aufrecht auf der Wand, mit dem Rücken an ihr.
+3. Wähl in der Karte des Fensters unter {{ui:archPart.model}} ein anderes Teil, wenn du magst, und stell {{ui:archPart.width}} und {{ui:archPart.height}} ein.
+4. Für ein Licht im Haus stellst du {{ui:archPart.wall}} auf die Dicke der Wand (hier 4 mm) und klickst {{ui:archPart.addCutout}}. Wähl die Wand und die Aussparung aus und klick {{ui:editor.tool.group}} ([[Strg]]+[[G]]): Jetzt hat die Wand die Öffnung hinter den Scheiben.
+5. Wähl die Wand aus, öffne {{ui:inspector.surfaceTexture}} und nimm {{ui:surfaceTexture.bricks}}. Die Ziegel hören um das Fenster herum auf, und es behält ein glattes Bett zum Ankleben.
+6. Druck das Fenster auf dem Rücken, so wie ein neues Teil liegt, und kleb es auf sein Bett. Oder druck es mit der Wand, die dabei auf dem Rücken liegt: Die schrägen Fensterbänke brauchen keine Stützen.
