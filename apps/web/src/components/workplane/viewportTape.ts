@@ -490,10 +490,31 @@ export function pickModelTapeCandidate(
           return { x: ((projected.x + 1) / 2) * rect.width, y: ((1 - projected.y) / 2) * rect.height };
         });
         // Anything near the pointer? Only then are the attachments of this path worth building.
+        // Only the part of the path the section view leaves counts: with Shift, a pointer near a cut-away piece would
+        // otherwise snap across to the far side of the body (Antigravity on Discussion #2123).
+        const screenOf = (point: THREE.Vector3) => {
+          projected.copy(point).project(state.camera);
+          return { x: ((projected.x + 1) / 2) * rect.width, y: ((1 - projected.y) / 2) * rect.height };
+        };
+        const plane = state.sectionPlane;
         const closeToPointer = screens.some((screen, index) => {
-          if (Math.hypot(pointerX - screen.x, pointerY - screen.y) <= vertexReach) return true;
+          if (Math.hypot(pointerX - screen.x, pointerY - screen.y) <= vertexReach && notClipped(worldPoints[index])) return true;
           const next = screens[index + 1];
-          return next ? distanceToScreenSegment(pointerX, pointerY, screen.x, screen.y, next.x, next.y) <= edgeReach : false;
+          if (!next) return false;
+          if (!plane) return distanceToScreenSegment(pointerX, pointerY, screen.x, screen.y, next.x, next.y) <= edgeReach;
+          const a = worldPoints[index];
+          const b = worldPoints[index + 1];
+          const da = plane.distanceToPoint(a);
+          const db = plane.distanceToPoint(b);
+          if (da < -0.001 && db < -0.001) return false;
+          let from = screen;
+          let to = next;
+          if (da < -0.001 || db < -0.001) {
+            const cut = screenOf(a.clone().lerp(b, da / (da - db)));
+            if (da < -0.001) from = cut;
+            else to = cut;
+          }
+          return distanceToScreenSegment(pointerX, pointerY, from.x, from.y, to.x, to.y) <= edgeReach;
         });
         if (!closeToPointer) return;
         const attachments = worldPoints.map((point) => tapeAttachmentFromWorld(state, shapeId, point, "edge"));

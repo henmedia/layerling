@@ -5111,7 +5111,14 @@ export function WorkplaneViewport({
       const { centres, candidate: modelCandidate } = pickTapeSelectionFirst(selectedShapeIds, visibleShapeIds, pickOn, (onSelection, onOthers) => ({
         ...onOthers,
         centres: onSelection.centres?.offers.length && onOthers.centres
-          ? { ...onOthers.centres, offers: [...onSelection.centres.offers, ...onOthers.centres.offers] }
+          ? {
+            ...onOthers.centres,
+            // A centre both offer, the hole of a selected plate over the face of the box under it, is marked once.
+            offers: [
+              ...onSelection.centres.offers,
+              ...onOthers.centres.offers.filter((offer) => !onSelection.centres!.offers.some((own) => Math.hypot(own.x - offer.x, own.y - offer.y, own.z - offer.z) <= 1e-3)),
+            ],
+          }
           : onOthers.centres ?? onSelection.centres,
       }));
       const offered = (candidate: TapeCandidate): TapeCandidate => (centres?.offers.length ? { ...candidate, centres: centres.offers } : candidate);

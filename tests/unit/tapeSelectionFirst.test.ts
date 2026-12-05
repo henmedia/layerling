@@ -122,4 +122,18 @@ describe("the tape measure with a body selected (Discussion #2123)", () => {
     const point = pickModelTapeCandidate(state, [small.id], x, y);
     expect(point === null || point.y <= 20.001).toBe(true);
   });
+
+  it("does not snap across with Shift from an edge the section view has cut away", () => {
+    const state = scene([small.id]);
+    // Keep what lies at x up to 20 mm: the small box's side at x = 26 is cut away.
+    (state as unknown as { sectionPlane: THREE.Plane }).sectionPlane = new THREE.Plane(new THREE.Vector3(-1, 0, 0), 20);
+    const pointer = screenOf(state, new THREE.Vector3(26, 25, 0));
+    const point = pickModelTapeCandidate(state, [small.id], pointer.x, pointer.y, new THREE.Vector3(0, 18, 0), null, true);
+    // It used to land on the far side, at (0, 25, -34) or (-26, 25, 0); now on what the cut leaves under the pointer,
+    // the inside of the small box's floor straight in from the cut-away side.
+    expect(point).not.toBeNull();
+    expect(point!.x).toBeGreaterThan(0);
+    expect(point!.x).toBeLessThanOrEqual(20.001);
+    expect(point!.z).toBeCloseTo(0, 4);
+  });
 });
