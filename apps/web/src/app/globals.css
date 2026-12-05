@@ -18691,6 +18691,7 @@ html[data-theme="dark"] .export-holes-only-warning svg {
 }
 
 .unsaved-design-banner .unsaved-design-fold {
+  flex-shrink: 0;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -18723,16 +18724,20 @@ html[data-theme="dark"] .export-holes-only-warning svg {
 /* Steps right of the touch button for several parts and of the view cube when that stands in the lower left (Antigravity). */
 .layerling-editor:has(.touch-multi-select) .unsaved-design-banner.folded:not(.floating) {
   left: 84px;
+  max-width: calc(100vw - 100px);
 }
 
+/* The view cube's gap goes before the touch button's: it is the wider one, and both clear the button. */
 @media (min-width: 641px) {
-  html[data-view-cube-position="bottom-left"] .unsaved-design-banner.folded:not(.floating) {
+  html[data-view-cube-position="bottom-left"] .layerling-editor .unsaved-design-banner.folded:not(.floating) {
     left: 100px;
+    max-width: calc(100vw - 116px);
   }
 }
 
 .unsaved-design-banner.folded {
   width: max-content;
+  max-width: calc(100vw - 32px);
   padding: 4px 6px 4px 12px;
   border-radius: 999px;
 }

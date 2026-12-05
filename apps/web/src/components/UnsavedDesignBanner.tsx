@@ -10,8 +10,8 @@ import { useMovablePanel } from "@/lib/useMovablePanel";
 
 /** Where the stylesheet docks the folded strip: right of the touch button and of a view cube in the lower left. */
 function foldedLeft(areaWidth: number) {
-  if (document.querySelector(".layerling-editor .touch-multi-select")) return 84;
   if (areaWidth >= 641 && document.documentElement.dataset.viewCubePosition === "bottom-left") return 100;
+  if (document.querySelector(".layerling-editor .touch-multi-select")) return 84;
   return 16;
 }
 
