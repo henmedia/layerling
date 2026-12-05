@@ -1077,6 +1077,7 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "lid.hingeHint": "경첩 고리가 바디와 뚜껑에 번갈아 배치되며 전체를 관통하는 핀 구멍이 뚫립니다. 1.75 mm는 필라멘트 조각을 핀으로 쓸 수 있으며, 출력용 핀은 약 3 mm 이상부터 튼튼합니다. 고리 외경 {diameter} mm.",
   "lid.latches": "걸쇠",
   "lid.latchBack": "뒤쪽에도 걸쇠 추가",
+  "lid.latchSides": "좌우 측면 걸쇠(면마다)",
   "lid.leaveOpenings": "관통 구멍 열린 상태 유지",
   "lid.leaveOpeningsHint": "원형 상자 중앙의 관통 튜브처럼 바디를 끝까지 관통하는 구멍은 뚜껑에서도 열린 상태로 유지합니다. 나머지 부분만 뚜껑으로 덮입니다.",
   "lid.centreOnPlate": "상자와 뚜껑을 빌드 플레이트 중앙으로 이동",

@@ -1077,6 +1077,7 @@ export const MESSAGES_PT_PT: Partial<Record<MessageKey, string>> = {
   "lid.hingeHint": "Os nós alternam entre o sólido e a tampa, com um furo para o pino que os atravessa a todos. Um diâmetro de 1,75 mm permite usar um pedaço de filamento; um pino impresso é resistente a partir de cerca de 3 mm. Diâmetro dos nós: {diameter} mm.",
   "lid.latches": "Fechos",
   "lid.latchBack": "Fechos também atrás",
+  "lid.latchSides": "Fechos em cada lateral",
   "lid.leaveOpenings": "Deixar livres as aberturas passantes",
   "lid.leaveOpeningsHint": "Uma abertura que atravessa todo o corpo, como um tubo no meio de uma caixa redonda, fica aberta também na tampa. A tampa fecha o resto.",
   "lid.centreOnPlate": "Levar caixa e tampa para o meio da base",

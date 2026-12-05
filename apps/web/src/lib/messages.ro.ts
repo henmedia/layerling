@@ -1077,6 +1077,7 @@ export const MESSAGES_RO: Partial<Record<MessageKey, string>> = {
   "lid.hingeHint": "Articulațiile alternează pe corp și pe capac, cu o gaură pentru ax prin toate. 1,75 mm primește o bucată de filament, un ax printat ține de la aproximativ 3 mm. Articulații {diameter} mm.",
   "lid.latches": "Închizători",
   "lid.latchBack": "Închizători și în spate",
+  "lid.latchSides": "Închizători pe fiecare latură",
   "lid.leaveOpenings": "Lasă deschise deschiderile care trec de-a binelea",
   "lid.leaveOpeningsHint": "O deschidere care trece de-a binelea prin corp, cum ar fi un tub în mijlocul unei cutii rotunde, rămâne deschisă și în capac. Capacul închide restul.",
   "lid.centreOnPlate": "Mută cutia și capacul în mijlocul platformei",

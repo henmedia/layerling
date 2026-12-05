@@ -1089,6 +1089,7 @@ export const MESSAGES_EN = {
   "lid.hingeHint": "Knuckles take turns on the body and the lid, with a hole for the pin through all of them. 1.75 mm takes a piece of filament, a printed pin holds from about 3 mm. Knuckles {diameter} mm.",
   "lid.latches": "Latches",
   "lid.latchBack": "Latches on the back too",
+  "lid.latchSides": "Latches on each side",
   "lid.leaveOpenings": "Leave through openings open",
   "lid.leaveOpeningsHint": "An opening that goes right through the body, such as a tube in the middle of a round box, stays open in the lid as well. The lid closes the rest.",
   "lid.centreOnPlate": "Move box and lid to the middle of the plate",

@@ -935,6 +935,20 @@ export function LidPanel({
               <span>{t("lid.latchBack")}</span>
             </label>
           )}
+          {/* Latches on the left and right sides too, as many on each of their own (Discussion #2401); not with a hinge. */}
+          {settings.hinge ? null : (
+            <EdgeModifierSlider
+              label={t("lid.latchSides")}
+              value={settings.latchSides}
+              min={0}
+              max={MAX_LID_LATCHES}
+              step={1}
+              workspace={workspace}
+              decimals={0}
+              disabled={busy}
+              onChange={(value) => onChange({ latchSides: normalizeLidOptions({ latchSides: value }).latchSides })}
+            />
+          )}
           {settings.latchStyle === "bolt" ? (<>
             <EdgeModifierSlider label={t("lid.boltDiameter")} value={settings.boltDiameter} min={MIN_LID_BOLT_DIAMETER} max={MAX_LID_BOLT_DIAMETER} step={0.5} workspace={workspace} length disabled={busy} onChange={(value) => onChange({ boltDiameter: value })} />
             <EdgeModifierSlider label={t("lid.boltTravel")} value={settings.boltTravel} min={MIN_LID_BOLT_TRAVEL} max={MAX_LID_BOLT_TRAVEL} step={0.5} workspace={workspace} length disabled={busy} onChange={(value) => onChange({ boltTravel: value })} />

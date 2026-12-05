@@ -1044,6 +1044,7 @@ export const MESSAGES_PL: Partial<Record<MessageKey, string>> = {
   "lid.hingeHint": "Tuleje na przemian na korpusie i pokrywce, przez wszystkie otwór na sworzeń. 1,75 mm pasuje do kawałka filamentu, drukowany sworzeń trzyma od około 3 mm. Tuleje {diameter} mm.",
   "lid.latches": "Zamki",
   "lid.latchBack": "Zamki także z tyłu",
+  "lid.latchSides": "Zamki na każdym boku",
   "lid.leaveOpenings": "Zostaw otwory przelotowe otwarte",
   "lid.leaveOpeningsHint": "Otwór, który przechodzi przez całą bryłę, na przykład rurka pośrodku okrągłego pudełka, zostaje otwarty także w pokrywie. Resztę pokrywa zamyka.",
   "lid.centreOnPlate": "Przesuń pudełko i pokrywę na środek płyty",

@@ -1088,6 +1088,7 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "lid.hingeHint": "Knöchel abwechselnd an Körper und Deckel, durch alle ein Loch für den Stift. 1,75 mm passt für ein Stück Filament, ein gedruckter Stift hält ab etwa 3 mm. Knöchel {diameter} mm.",
   "lid.latches": "Verschlüsse",
   "lid.latchBack": "Auch hinten Verschlüsse",
+  "lid.latchSides": "Verschlüsse links und rechts, je Seite",
   "lid.leaveOpenings": "Durchgehende Öffnungen frei lassen",
   "lid.leaveOpeningsHint": "Eine Öffnung, die ganz durch den Körper geht, etwa ein Rohr in der Mitte einer runden Dose, bleibt auch im Deckel frei. Den Rest verschließt der Deckel.",
   "lid.centreOnPlate": "Box und Deckel in die Mitte der Platte rücken",

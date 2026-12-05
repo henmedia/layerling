@@ -1093,6 +1093,7 @@ export const MESSAGES_HE: Partial<Record<MessageKey, string>> = {
   "lid.hingeHint": "הפרקים מתחלפים בין הגוף למכסה, עם חור לפין דרך כולם. 1.75 מ״מ מקבל חתיכת פילמנט, פין מודפס מחזיק מכ-3 מ״מ. פרקים {diameter} מ״מ.",
   "lid.latches": "תפסים",
   "lid.latchBack": "תפסים גם מאחור",
+  "lid.latchSides": "תפסים בכל צד",
   "lid.leaveOpenings": "להשאיר פתחים עוברים פתוחים",
   "lid.leaveOpeningsHint": "פתח שעובר דרך כל הגוף, כמו צינור באמצע קופסה עגולה, נשאר פתוח גם במכסה. המכסה סוגר את השאר.",
   "lid.centreOnPlate": "להזיז את הקופסה והמכסה למרכז המשטח",

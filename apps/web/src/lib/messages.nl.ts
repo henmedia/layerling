@@ -1088,6 +1088,7 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "lid.hingeHint": "Knokkels om de beurt aan het lichaam en het deksel, met een gat voor de pen door allemaal. 1,75 mm past voor een stuk filament, een geprinte pen houdt vanaf ongeveer 3 mm. Knokkels {diameter} mm.",
   "lid.latches": "Sluitingen",
   "lid.latchBack": "Ook achter sluitingen",
+  "lid.latchSides": "Sluitingen per zijkant",
   "lid.leaveOpenings": "Doorlopende openingen vrij laten",
   "lid.leaveOpeningsHint": "Een opening die helemaal door het lichaam gaat, zoals een buis midden in een ronde doos, blijft ook in het deksel open. De rest sluit het deksel af.",
   "lid.centreOnPlate": "Doos en deksel naar het midden van de plaat",

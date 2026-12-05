@@ -1085,6 +1085,7 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "lid.hingeHint": "ナックルはボディとふたに交互に付き、全部を通るピンの穴があります。1.75 mmならフィラメントをピンにできます。プリントしたピンは3 mmくらいから丈夫です。ナックルは{diameter} mmです。",
   "lid.latches": "留め具",
   "lid.latchBack": "背面にも留め具",
+  "lid.latchSides": "左右の側面の留め具（各面）",
   "lid.leaveOpenings": "貫通した開口をふさがない",
   "lid.leaveOpeningsHint": "丸い箱の中央に立つ筒のように、ボディを上から下まで貫通する開口は、フタでも開いたままになります。それ以外はフタが閉じます。",
   "lid.centreOnPlate": "箱とふたをプレートの中央へ移動",

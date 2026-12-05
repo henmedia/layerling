@@ -61,7 +61,8 @@ import type { WorkplaneShape } from "@/types/layerling";
  * the body's front wall below the lid's edge: the front, or the side opposite the hinge. Without a hinge, `notches`
  * (Discussion #2378) gives a tight lid two finger notches, at the front and the back, or four, one on every side.
  * With latches (`latches`), clips like those on a camera battery box hold the lid down on the side it opens at (the front,
- * or the side opposite the hinge), and on the back too without a hinge (`latchBack`): the body gets a pin between two
+ * or the side opposite the hinge), and on the back too without a hinge (`latchBack`), and on the left and right sides
+ * too without a hinge (`latchSides`, Discussion #2401): the body gets a pin between two
  * cheeks just below its rim, the lid a pin between two cheeks hanging from a nose at its plate's edge, and a clip snaps
  * over both (see `lidLatch.ts`). The clips lie beside the lid, on their side, as they print; with `latchInPlace`
  * (Discussion #2047) each clip is printed on its pin on the lid instead, closed as on the box with room to turn, its
@@ -153,7 +154,8 @@ export type LidTopEdge = "square" | "round" | "chamfer";
  * With `flipTop`, a screw or bayonet cap's plate has a round opening `flipTopOpening` mm across, closed by a flap printed
  * in it, the gap round it, and joined to the plate by a thin strip that bends as a hinge.
  * `latches` is how many latches go on the side the lid opens at, 0 for none, spread evenly along its straight stretch;
- * with `latchBack` as many on the side opposite it, without a hinge. `latchWidth` is the clip's width, `latchGrip` how
+ * with `latchBack` as many on the side opposite it, without a hinge. `latchSides` is how many go on each of the left and
+ * right sides, without a hinge, 0 for none (Discussion #2401). `latchWidth` is the clip's width, `latchGrip` how
  * much narrower its sockets open than the pins.
  * `topEdge` rounds or chamfers the outer top rim of a screw or bayonet cap by `topEdgeSize` mm, at most the plate's
  * thickness (Discussion #1426): the cap is one mesh with its thread, far too many triangles for the edge tool afterwards.
@@ -214,6 +216,7 @@ export type LidOptions = {
   slideFrame: number;
   latches: number;
   latchBack: boolean;
+  latchSides: number;
   latchWidth: number;
   latchGrip: number;
   /**
@@ -321,7 +324,7 @@ export const LID_DEFAULTS: LidOptions = {
   clickBumps: false, clickBumpHeight: 0.4, handle: "none", notches: 1, threadPitch: 3, threadTurns: 2, threadOffset: 0, threadStandard: "own", flushBase: false,
   bayonetLugs: 3, bayonetDepth: 8, bayonetAxialGap: 0.3, bayonetDetent: 0.3, bayonetTurn: 0, tether: false,
   flipTop: false, flipTopOpening: 8, topEdge: "square", topEdgeSize: 1, slideSide: "front", slideFrame: 0,
-  latches: 0, latchBack: false, latchWidth: DEFAULT_LID_LATCH_WIDTH, latchGrip: DEFAULT_LID_LATCH_GRIP, latchInPlace: false,
+  latches: 0, latchBack: false, latchSides: 0, latchWidth: DEFAULT_LID_LATCH_WIDTH, latchGrip: DEFAULT_LID_LATCH_GRIP, latchInPlace: false,
   latchStyle: "clip", turnLength: DEFAULT_LID_TURN_LENGTH, hookLength: DEFAULT_LID_HOOK_LENGTH, drawClamp: DEFAULT_LID_DRAW_CLAMP, snapUndercut: DEFAULT_LID_SNAP_UNDERCUT, boltDiameter: 6, boltPlay: 0.3, boltTravel: 4, sliderWidth: 22, sliderPlay: 0.3, latchLabel: "OPEN", stackTop: false, leaveOpenings: true,
   labelSide: "none", labels: [], centreOnPlate: true,
 };
@@ -1015,6 +1018,8 @@ export function normalizeLidOptions(value?: Partial<Record<keyof LidOptions, unk
   const latches = finiteNumber(value?.latches);
   if (latches !== null) result.latches = Math.round(clamp(latches, 0, MAX_LID_LATCHES));
   if (value?.latchBack === true || value?.latchBack === "true") result.latchBack = true;
+  const latchSides = finiteNumber(value?.latchSides);
+  if (latchSides !== null) result.latchSides = Math.round(clamp(latchSides, 0, MAX_LID_LATCHES));
   const latchWidth = finiteNumber(value?.latchWidth);
   if (latchWidth !== null) result.latchWidth = clamp(latchWidth, MIN_LID_LATCH_WIDTH, MAX_LID_LATCH_WIDTH);
   const latchGrip = finiteNumber(value?.latchGrip);
@@ -1099,15 +1104,20 @@ export function lidLatchesFit(options: Pick<LidOptions, "type">) {
   return options.type === "plug" || options.type === "flat";
 }
 
-/** Where the latches go along the front (least y) of an outline seen from above, and how far out the front is there. */
-export function lidLatchPlaces(polygons: readonly (readonly Point[])[], count: number, span: number): { front: number; places: number[] } | null {
+/**
+ * Where the latches go along the front (least y) of an outline seen from above, and how far out the front is there.
+ * `margin` keeps them that far from both ends of the straight stretch, so latches on two sides that meet at a corner do
+ * not run into each other there (Discussion #2401).
+ */
+export function lidLatchPlaces(polygons: readonly (readonly Point[])[], count: number, span: number, margin = 0): { front: number; places: number[] } | null {
   const points = polygons.flat();
   if (!points.length || count < 1) return null;
   const front = Math.min(...points.map(([, y]) => y));
   // The straight stretch of the front, where the wall runs along x; the latches are spread evenly along it.
   const near = points.filter(([, y]) => y <= front + 0.05).map(([x]) => x);
-  const from = Math.min(...near);
-  const to = Math.max(...near);
+  const from = Math.min(...near) + margin;
+  const to = Math.max(...near) - margin;
+  if (!(to > from)) return null;
   if ((to - from) / count < span + 1) return null;
   const places = Array.from({ length: count }, (_, index) => from + ((to - from) * (index + 0.5)) / count);
   // Each latch stands on the straight wall, its cheeks too.
@@ -1118,6 +1128,28 @@ export function lidLatchPlaces(polygons: readonly (readonly Point[])[], count: n
     }
   }
   return { front, places };
+}
+
+/**
+ * The sides of the body the latches go on, each as the turn that brings it to the front (least y) and how many latches
+ * it takes: the side the lid opens at; without a hinge also the back with `latchBack`, and the left and right sides with
+ * `latchSides`, each with that many of their own (Discussion #2401). A hinge keeps its side and the ones beside it free.
+ */
+export function lidLatchSides(options: Pick<LidOptions, "latches" | "latchBack" | "latchSides" | "hinge">, frontTurn: number): { turn: number; count: number }[] {
+  const sides = [{ turn: frontTurn, count: options.latches }];
+  if (options.hinge || options.latches < 1) return sides;
+  if (options.latchBack) sides.push({ turn: frontTurn + 180, count: options.latches });
+  if (options.latchSides > 0) sides.push({ turn: frontTurn + 90, count: options.latchSides }, { turn: frontTurn + 270, count: options.latchSides });
+  return sides;
+}
+
+/**
+ * How far from the ends of each side's straight stretch the latches keep: with latches on the left and right sides too,
+ * half a latch's span, so two latches either side of a corner stay clear of each other; otherwise nothing, as before.
+ */
+export function lidLatchMargin(sides: readonly { turn: number }[], span: number) {
+  const turns = new Set(sides.map(({ turn }) => ((turn % 360) + 360) % 360));
+  return sides.some(({ turn }) => turns.has((((turn + 90) % 360) + 360) % 360)) ? span / 2 : 0;
 }
 
 /** Whether the top rim can be rounded or chamfered: a screw or bayonet cap, round as it is (Discussion #1426). */
@@ -4526,13 +4558,13 @@ function lidForStandingSolid(runtime: ManifoldToplevel, body: ManifoldSolid, giv
       const zb = box.min[2];
       if (lowest < zb) return { error: { code: "latchBodyLow", height: Math.ceil((top - lowest + 1) * 2) / 2 } };
       const frontTurn = options.hinge ? turn : 0;
-      const sides = [frontTurn, ...(options.latchBack && !options.hinge ? [frontTurn + 180] : [])];
+      const sides = lidLatchSides(options, frontTurn);
       const bodyPieces: ManifoldSolid[] = [];
       const lidPieces: ManifoldSolid[] = [];
       const boltPieces: ManifoldSolid[] = [];
       const cube = (x0: number, y0: number, z0: number, x1: number, y1: number, z1: number) => keep(created, keep(created, runtime.Manifold.cube([Math.abs(x1 - x0), Math.abs(y1 - y0), Math.abs(z1 - z0)])).translate([Math.min(x0, x1), Math.min(y0, y1), Math.min(z0, z1)]));
-      for (const sideTurn of sides) {
-        const places = lidLatchPlaces(turnedPolygons(outline.toPolygons() as Point[][], sideTurn), options.latches, span + 2);
+      for (const { turn: sideTurn, count: sideCount } of sides) {
+        const places = lidLatchPlaces(turnedPolygons(outline.toPolygons() as Point[][], sideTurn), sideCount, span + 2, lidLatchMargin(sides, span + 2));
         if (!places) return { error: { code: "latchSideShort" } };
         const front = places.front;
         const ay = front - axisOut;
@@ -4623,7 +4655,7 @@ function lidForStandingSolid(runtime: ManifoldToplevel, body: ManifoldSolid, giv
       const outer = inner + thick;
       const catchLow = hold + g;
       const frontTurn = options.hinge ? turn : 0;
-      const sides = [frontTurn, ...(options.latchBack && !options.hinge ? [frontTurn + 180] : [])];
+      const sides = lidLatchSides(options, frontTurn);
       const bodyPieces: ManifoldSolid[] = [];
       const lidPieces: ManifoldSolid[] = [];
       // A prism along x of a profile in (out, z), out from the face at `front`.
@@ -4636,8 +4668,8 @@ function lidForStandingSolid(runtime: ManifoldToplevel, body: ManifoldSolid, giv
         [inner, barbLow], [g, hold - land], [g, hold], [inner, hold], [inner, top - 1], [inner - 1, top], [-1, top],
       ];
       const ledge: [number, number][] = [[-0.4, catchLow], [u, catchLow], [u, catchLow + 0.6], [-0.4, catchLow + 1 + u]];
-      for (const sideTurn of sides) {
-        const places = lidLatchPlaces(turnedPolygons(outline.toPolygons() as Point[][], sideTurn), options.latches, w + 2);
+      for (const { turn: sideTurn, count: sideCount } of sides) {
+        const places = lidLatchPlaces(turnedPolygons(outline.toPolygons() as Point[][], sideTurn), sideCount, w + 2, lidLatchMargin(sides, w + 2));
         if (!places) return { error: { code: "latchSideShort" } };
         const sideBody: ManifoldSolid[] = [];
         const sideLid: ManifoldSolid[] = [];
@@ -4673,14 +4705,14 @@ function lidForStandingSolid(runtime: ManifoldToplevel, body: ManifoldSolid, giv
       const sections = lidDrawLatchSections(runtime, m, created);
       const steps = HINGE_SIDES;
       const frontTurn = options.hinge ? turn : 0;
-      const sides = [frontTurn, ...(options.latchBack && !options.hinge ? [frontTurn + 180] : [])];
+      const sides = lidLatchSides(options, frontTurn);
       const bodyPieces: ManifoldSolid[] = [];
       const lidPieces: ManifoldSolid[] = [];
       const partPieces: ManifoldSolid[] = [];
       const half = m.width / 2;
       const slot = m.linkWidth / 2 + m.play;
-      for (const sideTurn of sides) {
-        const places = lidLatchPlaces(turnedPolygons(outline.toPolygons() as Point[][], sideTurn), options.latches, m.span);
+      for (const { turn: sideTurn, count: sideCount } of sides) {
+        const places = lidLatchPlaces(turnedPolygons(outline.toPolygons() as Point[][], sideTurn), sideCount, m.span, lidLatchMargin(sides, m.span));
         if (!places) return { error: { code: "latchSideShort" } };
         const front = places.front;
         // A side-view section drawn out along the wall from x0 to x1: o out from the face (less y), z up from the lid's pin.
@@ -4753,7 +4785,7 @@ function lidForStandingSolid(runtime: ManifoldToplevel, body: ManifoldSolid, giv
       if (lidTop + ledge.lowest < box.min[2]) return { error: { code: "latchBodyLow", height: Math.ceil((top - lidTop - ledge.lowest) * 2) / 2 } };
       const profile = keep(created, new runtime.CrossSection([ledge.points], "NonZero"));
       const frontTurn = options.hinge ? turn : 0;
-      const sides = [frontTurn, ...(options.latchBack && !options.hinge ? [frontTurn + 180] : [])];
+      const sides = lidLatchSides(options, frontTurn);
       const bodyPieces: ManifoldSolid[] = [];
       const barPieces: ManifoldSolid[] = [];
       const g = m.play;
@@ -4762,8 +4794,8 @@ function lidForStandingSolid(runtime: ManifoldToplevel, body: ManifoldSolid, giv
       const cube = (x0: number, y0: number, z0: number, x1: number, y1: number, z1: number) => keep(created, keep(created, runtime.Manifold.cube([Math.abs(x1 - x0), Math.abs(y1 - y0), Math.abs(z1 - z0)])).translate([Math.min(x0, x1), Math.min(y0, y1), Math.min(z0, z1)]));
       // A round rod standing up at (x, y) from z0 to z1, its radius going from r0 to r1.
       const rod = (x: number, y: number, z0: number, z1: number, r0: number, r1 = r0) => keep(created, keep(created, runtime.Manifold.cylinder(z1 - z0, r0, r1, HINGE_SIDES * 2)).translate([x, y, z0]));
-      for (const sideTurn of sides) {
-        const places = lidLatchPlaces(turnedPolygons(outline.toPolygons() as Point[][], sideTurn), options.latches, m.span);
+      for (const { turn: sideTurn, count: sideCount } of sides) {
+        const places = lidLatchPlaces(turnedPolygons(outline.toPolygons() as Point[][], sideTurn), sideCount, m.span, lidLatchMargin(sides, m.span));
         if (!places) return { error: { code: "latchSideShort" } };
         const front = places.front;
         const y = front - m.out;
@@ -4812,7 +4844,7 @@ function lidForStandingSolid(runtime: ManifoldToplevel, body: ManifoldSolid, giv
       if (lidTop + m.lowest < box.min[2]) return { error: { code: "latchBodyLow", height: Math.ceil((top - lidTop - m.lowest) * 2) / 2 } };
       const section = lidHookClaspSection(runtime, m, created);
       const frontTurn = options.hinge ? turn : 0;
-      const sides = [frontTurn, ...(options.latchBack && !options.hinge ? [frontTurn + 180] : [])];
+      const sides = lidLatchSides(options, frontTurn);
       const bodyPieces: ManifoldSolid[] = [];
       const lidPieces: ManifoldSolid[] = [];
       const hookPieces: ManifoldSolid[] = [];
@@ -4823,8 +4855,8 @@ function lidForStandingSolid(runtime: ManifoldToplevel, body: ManifoldSolid, giv
       const outward = (solid: ManifoldSolid, x: number, z: number, o0: number, front: number) => keep(created, solid.transform([1, 0, 0, 0, 0, 0, 1, 0, 0, -1, 0, 0, x, front - o0, lidTop + z, 1]));
       const rod = (x: number, z: number, o0: number, o1: number, r0: number, r1: number, front: number) => outward(keep(created, runtime.Manifold.cylinder(o1 - o0, r0, r1, HINGE_SIDES * 2)), x, z, o0, front);
       const hookSolid = keep(created, section.extrude(m.thickness));
-      for (const sideTurn of sides) {
-        const places = lidLatchPlaces(turnedPolygons(outline.toPolygons() as Point[][], sideTurn), options.latches, m.span);
+      for (const { turn: sideTurn, count: sideCount } of sides) {
+        const places = lidLatchPlaces(turnedPolygons(outline.toPolygons() as Point[][], sideTurn), sideCount, m.span, lidLatchMargin(sides, m.span));
         if (!places) return { error: { code: "latchSideShort" } };
         const front = places.front;
         const sideBody: ManifoldSolid[] = [];
@@ -4881,7 +4913,7 @@ function lidForStandingSolid(runtime: ManifoldToplevel, body: ManifoldSolid, giv
       const lowest = zR0 - noseOut;
       if (lowest < box.min[2]) return { error: { code: "latchBodyLow", height: Math.ceil((top - lowest + 1) * 2) / 2 } };
       const frontTurn = options.hinge ? turn : 0;
-      const sides = [frontTurn, ...(options.latchBack && !options.hinge ? [frontTurn + 180] : [])];
+      const sides = lidLatchSides(options, frontTurn);
       const bodyPieces: ManifoldSolid[] = [];
       const lidPieces: ManifoldSolid[] = [];
       const cube = (x0: number, y0: number, z0: number, x1: number, y1: number, z1: number) => keep(created, keep(created, runtime.Manifold.cube([Math.abs(x1 - x0), Math.abs(y1 - y0), Math.abs(z1 - z0)])).translate([Math.min(x0, x1), Math.min(y0, y1), Math.min(z0, z1)]));
@@ -4899,9 +4931,9 @@ function lidForStandingSolid(runtime: ManifoldToplevel, body: ManifoldSolid, giv
         ], x0, x1);
       };
       let sliderMade: ManifoldSolid | null = null;
-      for (const sideTurn of sides) {
+      for (const { turn: sideTurn, count: sideCount } of sides) {
         const halfSpan = sw / 2 + travel + 3;
-        const places = lidLatchPlaces(turnedPolygons(outline.toPolygons() as Point[][], sideTurn), options.latches, 2 * halfSpan + 2);
+        const places = lidLatchPlaces(turnedPolygons(outline.toPolygons() as Point[][], sideTurn), sideCount, 2 * halfSpan + 2, lidLatchMargin(sides, 2 * halfSpan + 2));
         if (!places) return { error: { code: "latchSideShort" } };
         const front = places.front;
         const sideBody: ManifoldSolid[] = [];
@@ -4986,7 +5018,7 @@ function lidForStandingSolid(runtime: ManifoldToplevel, body: ManifoldSolid, giv
       const embed = 0.4;
       const steps = HINGE_SIDES;
       const frontTurn = options.hinge ? turn : 0;
-      const sides = [frontTurn, ...(options.latchBack && !options.hinge ? [frontTurn + 180] : [])];
+      const sides = lidLatchSides(options, frontTurn);
       const bodyPieces: ManifoldSolid[] = [];
       const lidPieces: ManifoldSolid[] = [];
       const clipPieces: ManifoldSolid[] = [];
@@ -4995,8 +5027,8 @@ function lidForStandingSolid(runtime: ManifoldToplevel, body: ManifoldSolid, giv
       const inPlace = inPlaceClips
         ? keep(created, latchInPlaceSection(runtime, lidLatchInPlaceParts(measures, top - bodyPin), created).extrude(measures.width))
         : null;
-      for (const sideTurn of sides) {
-        const places = lidLatchPlaces(turnedPolygons(outline.toPolygons() as Point[][], sideTurn), options.latches, measures.span);
+      for (const { turn: sideTurn, count: sideCount } of sides) {
+        const places = lidLatchPlaces(turnedPolygons(outline.toPolygons() as Point[][], sideTurn), sideCount, measures.span, lidLatchMargin(sides, measures.span));
         if (!places) return { error: { code: "latchSideShort" } };
         // A point at `along` across the wall, `out` from it and at height `z`, in the turned frame.
         const at = (along: number, out: number, z: number): [number, number, number] => [along, places.front - out, z];
@@ -5698,6 +5730,7 @@ export function lidPanelAsk(tool: LidOptions): LidOptions {
     topEdge: lidTopEdgeFits(tool) ? tool.topEdge : "square",
     latches: lidLatchesFit(tool) && !(tool.hinge && tool.hingeStyle === "pivot") ? tool.latches : 0,
     latchBack: tool.latchBack && !tool.hinge,
+    latchSides: tool.hinge ? 0 : tool.latchSides,
     latchInPlace: tool.latchInPlace && !tool.stackTop,
     stackTop: tool.stackTop && lidStackTopFits(tool),
     labelSide: lidLabelsFit(tool) ? tool.labelSide : "none",

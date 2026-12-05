@@ -1160,6 +1160,7 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "lid.hingeHint": "Lederna sitter växelvis på kroppen och locket, med ett hål för sprinten genom alla. 1,75 mm passar för en bit filament, en utskriven sprint håller från cirka 3 mm. Leder {diameter} mm.",
   "lid.latches": "Lås",
   "lid.latchBack": "Lås även baktill",
+  "lid.latchSides": "Lås på varje sida",
   "lid.leaveOpenings": "Lämna genomgående öppningar fria",
   "lid.leaveOpeningsHint": "En öppning som går rakt igenom kroppen, till exempel ett rör mitt i en rund ask, förblir öppen även i locket. Resten stänger locket.",
   "lid.centreOnPlate": "Flytta låda och lock till mitten av plattan",

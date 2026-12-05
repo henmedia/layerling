@@ -1158,6 +1158,7 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "lid.hingeHint": "Le nocche si alternano tra corpo e coperchio, con un foro per il perno attraverso tutte. 1,75 mm accoglie un pezzo di filamento, un perno stampato tiene da circa 3 mm. Nocche da {diameter} mm.",
   "lid.latches": "Chiusure",
   "lid.latchBack": "Chiusure anche dietro",
+  "lid.latchSides": "Chiusure su ogni lato",
   "lid.leaveOpenings": "Lascia libere le aperture passanti",
   "lid.leaveOpeningsHint": "Un'apertura che attraversa tutto il corpo, come un tubo al centro di una scatola rotonda, resta aperta anche nel coperchio. Il coperchio chiude il resto.",
   "lid.centreOnPlate": "Porta scatola e coperchio al centro del piatto",

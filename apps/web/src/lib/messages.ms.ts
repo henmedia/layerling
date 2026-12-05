@@ -1077,6 +1077,7 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "lid.hingeHint": "Buku engsel berselang-seli pada badan dan penutup, dengan lubang untuk pin yang menembusi semuanya. Pin 1.75 mm boleh menggunakan cebisan filamen; pin bercetak sesuai mulai kira-kira 3 mm. Diameter buku engsel {diameter} mm.",
   "lid.latches": "Pengancing klip",
   "lid.latchBack": "Pengancing klip di belakang juga",
+  "lid.latchSides": "Pengancing klip pada setiap sisi",
   "lid.leaveOpenings": "Kekalkan bukaan tembus",
   "lid.leaveOpeningsHint": "Bukaan yang menembusi badan sepenuhnya, seperti tiub di tengah kotak bulat, turut kekal terbuka pada penutup. Bahagian lain ditutup oleh penutup.",
   "lid.centreOnPlate": "Alihkan kotak dan penutup ke tengah plat",

@@ -1077,6 +1077,7 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "lid.hingeHint": "Sarananivelet vuorottelevat kappaleessa ja kannessa, ja kaikkien läpi kulkee reikä tapille. 1,75 mm reikään sopii pätkä filamenttia, ja tulostettu tappi kestää noin 3 mm koosta alkaen. Nivelet {diameter} mm.",
   "lid.latches": "Salvat",
   "lid.latchBack": "Salvat myös takaosaan",
+  "lid.latchSides": "Salvat kummallekin sivulle",
   "lid.leaveOpenings": "Jätä läpimenevät aukot auki",
   "lid.leaveOpeningsHint": "Kappaleen läpi kulkeva aukko, kuten putki pyöreän laatikon keskellä, jää avoimeksi myös kannessa. Kansi sulkee muun osan.",
   "lid.centreOnPlate": "Siirrä laatikko ja kansi tulostusalustan keskelle",
