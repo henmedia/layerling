@@ -18,11 +18,11 @@ export function boxFrameNeedsMeshKernel(frame: BoxFrame) {
 }
 
 export function createBoxFrameWithEndsGeometry(width: number, height: number, depth: number, frame: BoxFrame, roundedBoxQuality?: number): THREE.BufferGeometry {
-  if (!boxFrameNeedsMeshKernel(frame)) return createBoxFrameGeometry(width, height, depth, frame);
+  if (!boxFrameNeedsMeshKernel(frame)) return createBoxFrameGeometry(width, height, depth, frame, roundedBoxQuality);
   const runtime = loadedManifoldRuntime();
   if (!runtime) {
     requestManifoldRuntime();
-    return createBoxFrameGeometry(width, height, depth, frame);
+    return createBoxFrameGeometry(width, height, depth, frame, roundedBoxQuality);
   }
   const made: Array<{ delete?: () => void }> = [];
   const keep = <T extends { delete?: () => void }>(value: T) => (made.push(value), value);
@@ -77,7 +77,7 @@ export function createBoxFrameWithEndsGeometry(width: number, height: number, de
     geometry.dispose();
     return creased;
   } catch {
-    return createBoxFrameGeometry(width, height, depth, frame);
+    return createBoxFrameGeometry(width, height, depth, frame, roundedBoxQuality);
   } finally {
     for (const value of made) value.delete?.();
   }

@@ -27,7 +27,7 @@ export function boxFrameSolid(cad: OcctKernel, width: number, depth: number, hei
       : block(width, height, depth);
     const [top, bottom] = [opening.ends?.[0] ?? 0, opening.ends?.[1] ?? 0];
     if (top > 1e-4 || bottom > 1e-4) {
-      body = roundedEnds(cad, made, body, height, top, bottom);
+      body = roundedEnds(cad, made, body, height, top, bottom, Math.min(width, depth) / 2);
       made.push(body);
     }
     // The cut from above, its upright corners rounded where innerRadii asks for it.
@@ -113,7 +113,7 @@ function roundedOutline(cad: OcctKernel, made: ShapeHandle[], width: number, dep
  * fillet for one radius, two for two. Where the two meet with no side wall left the kernel refuses, and the radii are
  * trimmed together to 0.02 mm short of the height, as cadProfileSolid.ts does.
  */
-function roundedEnds(cad: OcctKernel, made: ShapeHandle[], body: ShapeHandle, height: number, top: number, bottom: number): ShapeHandle {
+function roundedEnds(cad: OcctKernel, made: ShapeHandle[], body: ShapeHandle, height: number, top: number, bottom: number, halfNarrow: number): ShapeHandle {
   const endEdges = (shape: ShapeHandle, atTop: boolean) => cad.getSubShapes(shape, "edge").filter((edge) => {
     const box = cad.getBoundingBox(edge);
     return Math.abs(box.ymax - box.ymin) < 1e-6 && Math.abs(box.ymin - (atTop ? height : 0)) < 1e-6;
@@ -136,9 +136,24 @@ function roundedEnds(cad: OcctKernel, made: ShapeHandle[], body: ShapeHandle, he
   try {
     return roundBoth(top, bottom);
   } catch (error) {
-    const sum = top + bottom;
+    // An end rounded to exactly half the narrower side leaves no flat cap where it meets the opposite side's round,
+    // and the kernel refuses; 0.01 mm less is the first radius it takes (Antigravity, PR #2443).
+    const cap = halfNarrow - 0.01;
+    let [topRadius, bottomRadius] = [top, bottom];
+    let trimmed = false;
+    if (cap > 0.02 && (topRadius > cap || bottomRadius > cap)) {
+      topRadius = Math.min(topRadius, cap);
+      bottomRadius = Math.min(bottomRadius, cap);
+      trimmed = true;
+    }
+    const sum = topRadius + bottomRadius;
     const limit = height - 0.02;
-    if (sum > limit && limit > 0.02) return roundBoth((top * limit) / sum, (bottom * limit) / sum);
+    if (sum > limit && limit > 0.02) {
+      topRadius = (topRadius * limit) / sum;
+      bottomRadius = (bottomRadius * limit) / sum;
+      trimmed = true;
+    }
+    if (trimmed) return roundBoth(topRadius, bottomRadius);
     throw error;
   }
 }

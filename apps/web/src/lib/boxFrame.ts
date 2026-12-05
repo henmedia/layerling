@@ -176,7 +176,13 @@ export function maxBoxFrameOpeningCornerRadius(frame: Pick<BoxFrame, "x" | "y" |
  * most one direction (a corner or a bar), and its faces are drawn where it meets a block taken out or the outside.
  * A block on an outer upright corner of a Rounded box is rounded there, as its footprint seen from above.
  */
-export function createBoxFrameGeometry(width: number, height: number, depth: number, frame: BoxFrame): THREE.BufferGeometry {
+export function createBoxFrameGeometry(width: number, height: number, depth: number, frame: BoxFrame, roundedBoxQuality?: number): THREE.BufferGeometry {
+  // A Rounded box's Quality sets how many steps a corner arc has, as its own outline (roundedBoxGeometry.ts); a plain Box keeps the radius-based count.
+  const arcSteps = (radius: number) => {
+    if (roundedBoxQuality === undefined) return Math.max(4, Math.ceil(radius * 2));
+    const quality = normalizeRoundedBoxQuality(roundedBoxQuality);
+    return quality === 1 ? 1 : quality * 2;
+  };
   // The slabs along one direction: three with the opening's in the middle, or one whole slab where the opening is 0,
   // so no face is drawn inside the body where a cut of no width would be.
   type Slab = { from: number; to: number; middle: boolean };
@@ -255,7 +261,7 @@ export function createBoxFrameGeometry(width: number, height: number, depth: num
           }
           const cx = px - corner.sx * radius;
           const cz = pz - corner.sz * radius;
-          const steps = Math.max(4, Math.ceil(radius * 2));
+          const steps = arcSteps(radius);
           for (let step = 0; step <= steps; step += 1) {
             const angle = corner.start + (step / steps) * (Math.PI / 2);
             outline.push({ point: [cx + radius * Math.cos(angle), cz + radius * Math.sin(angle)], normal: [Math.cos(angle), Math.sin(angle)] });
@@ -322,7 +328,7 @@ export function createBoxFrameGeometry(width: number, height: number, depth: num
         const cz = pz - sz * radius;
         const start = sx > 0 ? 0 : Math.PI;
         const sweep = (sz > 0 ? Math.PI / 2 : -Math.PI / 2) * (sx > 0 ? 1 : -1);
-        const steps = Math.max(4, Math.ceil(radius * 2));
+        const steps = arcSteps(radius);
         const arc: Array<[number, number]> = [];
         for (let step = 0; step <= steps; step += 1) {
           const angle = start + (step / steps) * sweep;

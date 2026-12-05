@@ -145,4 +145,13 @@ describe("box frame and cylinder slice with the real OCCT kernel", () => {
     expect(volumes[1]).not.toBeNull();
     expect(volumes[0]! / volumes[1]!).toBeCloseTo(0.25, 1);
   });
+
+  it("rounds both ends to exactly half the narrower side of a box with square corners (review of PR #2443)", () => {
+    // 10 x 30 x 20 with 5 mm on top and bottom: the two rounds meet across the 10 mm side with no flat cap, which the kernel refuses
+    // until the radii are trimmed 0.01 mm short of it.
+    const solid = boxFrameSolid(kernel, 10, 30, 20, { x: 4, y: 20, z: 12, ends: [5, 5] });
+    expect(kernel.isSolid(solid)).toBe(true);
+    expect(kernel.isValid(solid)).toBe(true);
+    expect(kernel.getVolume(solid)).toBeGreaterThan(0);
+  });
 });
