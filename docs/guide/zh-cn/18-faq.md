@@ -16,7 +16,7 @@ contents: questions
 
 ### 我的设计不见了。怎么回事？
 
-设计只存在于一台电脑上的一个浏览器里。如果浏览器中该页面的数据被清除，设计就没有了；在另一个浏览器或另一台电脑上也看不到它们。Mac、iPhone 和 iPad 上的 Safari 会在七天未访问页面后删除其数据，除非 layerling 已安装为应用。如果你有备份，起始页上的 {{ui:dashboard.restoreBackup}} 可以把设计连同文件夹和图片一起找回来。 如果设计的卡片还在，但内容已经不见了，layerling 不会把它作为空白设计打开，这样就不会有空白内容覆盖保存；请用 {{ui:dashboard.restoreBackup}} 或 {{ui:backups.title}} 找回。
+设计只存在于一台电脑上的一个浏览器里。如果浏览器中该页面的数据被清除，设计就没有了；在另一个浏览器或另一台电脑上也看不到它们。Mac、iPhone 和 iPad 上的 Safari 会在七天未访问页面后删除其数据，除非 layerling 已安装为应用。如果你有备份，起始页上的 {{ui:dashboard.restoreBackup}} 可以把设计连同文件夹和图片一起找回来。 如果设计的卡片还在，但内容已经不见了，layerling 不会把它作为空白设计打开，这样就不会有空白内容覆盖保存；请用 {{ui:dashboard.restoreBackup}} 或 {{ui:backups.title}} 找回。如果有设计丢失了内容，{{ui:dashboard.backupAll}} 会在备份前列出它们，备份文件夹保持不变，这样仍包含它们的较早备份不会被覆盖。
 
 更多：[你的设计，你的备份](chapter:files-and-saving#your-designs-your-backup)
 

@@ -16,7 +16,7 @@ Więcej: [Gdzie mieszkają Twoje projekty](chapter:files-and-saving#gdzie-mieszk
 
 ### Moje projekty zniknęły. Co się stało?
 
-Projekty są w jednej przeglądarce na jednym komputerze. Znikają, gdy wyczyszczono dane przeglądarki dla tej strony, i nie pojawiają się w innej przeglądarce ani na innym komputerze. Safari na Macu, iPhonie i iPadzie usuwa dane strony po siedmiu dniach bez odwiedzin, chyba że layerling jest zainstalowany jako aplikacja. Jeśli masz kopię zapasową, {{ui:dashboard.restoreBackup}} na stronie startowej przywraca projekty razem z folderami i obrazami. Jeśli karta projektu nadal jest, ale jego zawartość zniknęła, layerling nie otwiera go pustego, żeby nic go nie nadpisało; przywróć go przez {{ui:dashboard.restoreBackup}} lub {{ui:backups.title}}.
+Projekty są w jednej przeglądarce na jednym komputerze. Znikają, gdy wyczyszczono dane przeglądarki dla tej strony, i nie pojawiają się w innej przeglądarce ani na innym komputerze. Safari na Macu, iPhonie i iPadzie usuwa dane strony po siedmiu dniach bez odwiedzin, chyba że layerling jest zainstalowany jako aplikacja. Jeśli masz kopię zapasową, {{ui:dashboard.restoreBackup}} na stronie startowej przywraca projekty razem z folderami i obrazami. Jeśli karta projektu nadal jest, ale jego zawartość zniknęła, layerling nie otwiera go pustego, żeby nic go nie nadpisało; przywróć go przez {{ui:dashboard.restoreBackup}} lub {{ui:backups.title}}. Jeśli projekty straciły zawartość, {{ui:dashboard.backupAll}} wymienia je przed utworzeniem kopii, a folder kopii zapasowych zostaje bez zmian, aby starsza kopia, która je jeszcze zawiera, nie została nadpisana.
 
 Więcej: [Twoje projekty, twoja kopia](chapter:files-and-saving#twoje-projekty-twoja-kopia)
 

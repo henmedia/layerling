@@ -14,6 +14,10 @@ code still carries it - so a lower number further down is older, not newer.
 
 - **Stretch in the other direction (Discussion #2428, @BigToyBox):** Stretch always moved the part on the side the arrow points to, and the arrow always pointed along the axis, so a cube cut across X could only grow to the right. Under Stretch the Split panel now has **Flip direction**: the arrow turns round, the part on the other side of the plane moves instead, the other way, and the dashed end plane and the see-through preview follow. `layerling_split_objects` takes it as `stretchSide: "minus"`. The row **Align to workplane** is shown only when the workplane is moved or turned: on the base plate it did just what X, Y and Z do, and its buttons looked like a second copy of them. Guide chapter 5 in every language.
 
+### Backups
+
+- **No backup takes the last copy of a lost design away (Issue #2411, danynos):** When the browser had lost the content of designs while their cards still counted shapes, every backup kept them as empty designs without asking. The hourly backup into the backup folder then wrote such a ZIP each hour, and as the folder keeps the last three, after three hours none held the designs any more; a backup by hand saved over an older file did the same. The folder backup now writes nothing while a design's card counts shapes and the browser holds nothing for it, leaves the older ZIPs as they are and says so once per visit. **Back up all** and a backup of chosen designs or a folder first open a window **Designs without content** that names them and warns not to save the backup over an older one; **Cancel** backs up nothing. A restore names the designs that were empty in the backup itself, and their cards get no picture of shapes they do not have. Texts in all 27 languages; guide chapter 12 and the FAQ "My designs are gone" in every language.
+
 ## 1.193.0
 
 

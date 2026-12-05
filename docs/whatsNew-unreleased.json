@@ -29,5 +29,19 @@
       "de": "Beim Strecken rückte bisher immer der Teil auf der Pfeilseite, und der Pfeil zeigte immer in Achsrichtung. Ein Würfel ließ sich so nur nach rechts verlängern. Jetzt gibt es unter „Strecken“ den Knopf „Richtung umkehren“: Der Pfeil dreht sich um, und der Teil auf der anderen Seite der Ebene rückt in die andere Richtung.\n\nDie Reihe „An Arbeitsebene ausrichten“ erscheint nur noch, wenn die Arbeitsebene verschoben oder gedreht ist. Auf der Grundplatte tat sie dasselbe wie X, Y und Z.",
       "en": "Stretch always moved the part on the arrow's side, and the arrow always pointed along the axis, so a cube could only be made longer to the right. Under Stretch there is now Flip direction: the arrow turns round and the part on the other side of the plane moves the other way.\n\nThe row Align to workplane now only shows when the workplane is moved or turned. On the base plate it did the same as X, Y and Z."
     }
+  },
+  {
+    "topic": {
+      "de": "Sicherung",
+      "en": "Backups"
+    },
+    "title": {
+      "de": "Keine Sicherung überschreibt verlorene Entwürfe",
+      "en": "No backup writes over lost designs"
+    },
+    "body": {
+      "de": "Hatte der Browser den Inhalt von Entwürfen verloren, während ihre Karten noch Formen zählten, kamen sie bisher leer in jede Sicherung. Die stündliche Sicherung in den Sicherungsordner verdrängte so nach drei Stunden die guten älteren Sicherungen.\n\nJetzt bleibt der Sicherungsordner dann, wie er ist, und die Startseite sagt es. „Alle sichern“ nennt solche Entwürfe vorher und warnt davor, die Sicherung über eine ältere zu speichern. Beim Wiederherstellen nennt die Meldung Entwürfe, die schon in der Sicherung leer waren.",
+      "en": "When the browser had lost the content of designs while their cards still counted shapes, they went into every backup empty. The hourly backup into the backup folder then pushed the good older backups out after three hours.\n\nNow the backup folder is left as it is, and the start page says so. Back up all names such designs first and warns not to save the backup over an older one. A restore names designs that were already empty in the backup."
+    }
   }
 ]

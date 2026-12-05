@@ -96,8 +96,9 @@ import { deleteSketchDraft } from "@/lib/sketchDraftStore";
 import { dropBackupTarget, forgetExportFile, forgetLylFile, linkedLylFile, lylFileAccessSupported, lylFileStamp, onLylFilesLaunched, pickBackupTarget, pickFilesToImport, rememberLylFile, writeBackupTarget, type LylFileHandle } from "@/lib/lylFileAccess";
 import { exportLylProject, forgetProjectPackingCaches, importLylProject, inspectLylProjectPackage, LYL_CREATED_WITH_VERSION, LYL_MEDIA_TYPE, withLylProjectName, withLylThumbnail } from "@/lib/lylProject";
 import { relieveOverFineCadMeshes, type RemeshCadBrep } from "@/lib/cadMeshRelief";
-import { backupDesignAlreadyThere, backupDifference, backupRefillsDesign, backupEntryPaths, backupFileName, backupFolderPaths, backupNamePrefix, backupThumbnailPath, unpackBackupFolders, isBackupFileName, createBackupWriter, listBackupDesigns, readBackupDesign, unpackBackupSettingsText, SETTINGS_BACKUP_FILE, zipHoldsDesigns, type BackupDiffersChoice } from "@/lib/projectBackup";
+import { backupDesignAlreadyThere, backupDifference, designsWithoutStoredContent, backupRefillsDesign, backupEntryPaths, backupFileName, backupFolderPaths, backupNamePrefix, backupThumbnailPath, unpackBackupFolders, isBackupFileName, createBackupWriter, listBackupDesigns, readBackupDesign, unpackBackupSettingsText, SETTINGS_BACKUP_FILE, zipHoldsDesigns, type BackupDiffersChoice } from "@/lib/projectBackup";
 import { BackupDiffersDialog } from "@/components/BackupDiffersDialog";
+import { BackupLostDialog } from "@/components/BackupLostDialog";
 import { applySettingsFile, browserSettingsFile } from "@/lib/applySettingsFile";
 import { parseSettingsFile, settingsFileText } from "@/lib/settingsFile";
 import { CUSTOM_SHAPES_FOLDER } from "@/lib/customShapesServer";
@@ -677,6 +678,16 @@ async function projectPackageBytes(project: DashboardProject): Promise<{ bytes: 
   return { bytes, missing: !record };
 }
 
+/**
+ * The designs whose card counts shapes while this browser holds nothing for them (#2411): a backup would keep them
+ * empty. Read from the keys only, so it is quick enough to ask before the save dialog. A database that cannot be read
+ * names none; the backup itself still notes them.
+ */
+async function designsWithoutContent(designs: DashboardProject[]): Promise<DashboardProject[]> {
+  if (!designs.some((project) => project.shapes > 0)) return [];
+  return designsWithoutStoredContent(designs, await storedProjectShapeIds().catch(() => designs.map((project) => project.id)));
+}
+
 /** Die beiden Muster, aus denen der Name einer Kopie entsteht. */
 function duplicateNamePatterns(): DuplicateNamePatterns {
   return { copy: t("dashboard.copyOf"), numbered: t("dashboard.copyOfNumbered") };
@@ -1204,6 +1215,12 @@ export default function Home() {
   const answerBackupDiffers = (choice: BackupDiffersChoice) => {
     backupDiffersAsk?.resolve(choice);
     setBackupDiffersAsk(null);
+  };
+  // Designs whose content this browser lost, asked about before a backup by hand (#2411).
+  const [backupLostAsk, setBackupLostAsk] = useState<{ names: string[]; resolve: (backUp: boolean) => void } | null>(null);
+  const answerBackupLost = (backUp: boolean) => {
+    backupLostAsk?.resolve(backUp);
+    setBackupLostAsk(null);
   };
   // When "Back up all" last took every design of this browser, for the notice over them; read once on the page.
   const [lastFullBackup, setLastFullBackup] = useState<number | null>(null);
@@ -2927,12 +2944,15 @@ export default function Home() {
     const skipped: string[] = [];
     // Designs the browser holds nothing for: in the backup as empty designs, and named in the notice (#1638).
     const empty: string[] = [];
+    // Of these, the ones whose card counts shapes: their content was lost, not never made (#2411).
+    const lost: string[] = [];
     for (let index = 0; index < designs.length; index += 1) {
       onDesign?.(index + 1, designs.length, designs[index].name);
       try {
         const { bytes, missing } = await projectPackageBytes(designs[index]);
         writer.add(names[index], bytes);
         if (missing) empty.push(designs[index].name);
+        if (missing && designs[index].shapes > 0) lost.push(designs[index].name);
       } catch (error) {
         // One design that cannot be read does not cost the backup of the others; the message names it.
         skipped.push(`${designs[index].name} (${error instanceof Error ? localizedError(error.message) : String(error)})`);
@@ -2957,7 +2977,7 @@ export default function Home() {
     const foldersAlong = !scope ? designFolders : "folderId" in scope ? designFolders.filter((folder) => inFolder(scope.folderId, folder.id)) : [];
     const emptyFolders = foldersAlong.filter((folder) => !holding.has(folder.id) && !designFolders.some((other) => other.parentId === folder.id));
     backupFolderPaths(emptyFolders.map((folder) => folderPathNames(designFolders, folder.id))).forEach((name) => writer.add(name, new Uint8Array()));
-    return { zip: writer.finish(), skipped, empty };
+    return { zip: writer.finish(), skipped, empty, lost };
   }, [designFolders]);
 
   // Designs of this browser, each as its own .lyl, together in one ZIP. "Back up all" takes every design
@@ -2982,6 +3002,14 @@ export default function Home() {
     if (scope && designs.length === 0) {
       setDashboardNotice(t("notice.backupEmpty"));
       return;
+    }
+    // Designs whose content this browser lost would go in empty: asked before the save dialog, because saved over an
+    // older backup this one would take the last copy of them away (#2411). The answer is a click of its own, so the
+    // save dialog may still open after it.
+    const lostDesigns = await designsWithoutContent(designs);
+    if (lostDesigns.length > 0) {
+      const backUp = await new Promise<boolean>((resolve) => setBackupLostAsk({ names: lostDesigns.map((project) => project.name), resolve }));
+      if (!backUp) return;
     }
     // Where the backup goes is asked first, while the click still counts for the browser: reading the designs can
     // take a while. Chrome and Edge show a save dialog that remembers its folder; elsewhere it is a download.
@@ -3041,6 +3069,8 @@ export default function Home() {
   // The timer's call is under way (it may still be waiting for a pause in the input); autoBackupRunningRef is true only from
   // when it packs, so a backup by hand is held back only while the two could really hold every design twice (#887).
   const autoBackupEnteredRef = useRef(false);
+  // The start page said once in this visit that the folder backup is held back for designs without content (#2411).
+  const folderBackupHeldNotedRef = useRef(false);
   const backupAllIntoFolder = useCallback(async () => {
     if (autoBackupEnteredRef.current || backupBusyRef.current) return;
     const designs = autoBackupDesignsRef.current;
@@ -3062,10 +3092,19 @@ export default function Home() {
       const startedAt = Date.now();
       autoBackupTriedRef.current = startedAt;
       const shapeEntries = await customShapesBackupEntries().catch(() => []);
-      const { zip, skipped } = await packBackup(current, null, shapeEntries);
+      const { zip, skipped, lost } = await packBackup(current, null, shapeEntries);
       // Only whole backups go into the folder: the folder keeps the last three, and a backup that left a design out
-      // would push a whole one out each hour, until none had that design any more.
+      // would push a whole one out each hour, until none had that design any more. A design whose content this browser
+      // lost would go in empty, and the same way push out the backups that still hold it (#2411): the folder is left as
+      // it is, and the start page says so once per visit.
       if (skipped.length > 0) return;
+      if (lost.length > 0) {
+        if (!folderBackupHeldNotedRef.current) {
+          folderBackupHeldNotedRef.current = true;
+          setDashboardNotice(t("notice.folderBackupHeldLost", { count: lost.length, names: lost.join("; ") }));
+        }
+        return;
+      }
       if ((await writeFullBackupIntoFolder(zip, new Date(startedAt))) === "written") {
         rememberFolderBackup(startedAt);
         setLastFolderBackup(startedAt);
@@ -3225,7 +3264,14 @@ export default function Home() {
     // Each design goes on its card as soon as it is stored, with its picture, and is not kept in memory beyond its
     // turn (#1945): an iPad's Safari ends a page that holds a whole backup's designs at once, and a restore cut off
     // there left the designs stored but none of them on the list. A design is read from storage when it is opened.
+    // Designs the backup itself holds empty (#2411): named at the end, and their cards get no picture, which would show
+    // shapes the design does not have.
+    const emptyInBackup: string[] = [];
     const showRestored = async (project: DashboardProject, refilled: boolean, thumbnail: Uint8Array | null | undefined, shapes: number) => {
+      if (shapes === 0) {
+        emptyInBackup.push(project.name);
+        thumbnail = null;
+      }
       if (refilled) {
         refilledProjects.push(project);
         setProjects((current) => current.map((existing) => existing.id === project.id ? project : existing));
@@ -3336,7 +3382,8 @@ export default function Home() {
         if (restored.tapeMeasurements) writeTape(local.id, restored.tapeMeasurements);
         await saveProjectShapes(local.id, entry, projectShapeSaveContext(local));
         let project = local;
-        const thumbnail = design.thumbnail;
+        // A design the backup holds empty goes up without the picture of the shapes it lost (#2411).
+        const thumbnail = restored.shapes.length > 0 ? design.thumbnail : null;
         if (toServer) {
           const where = await storeFolderPath(serverBase, entries[index].folder ?? []);
           // The picture from the backup goes up with the design: the server's card showed none until the design was
@@ -3436,7 +3483,9 @@ export default function Home() {
     const restoredText = (failed
       ? t("notice.backupRestoredPartly", { count: restoredCount, failed, name: file.name })
       : t("notice.backupRestored", { count: restoredCount, name: file.name })) + skippedNote;
-    setDashboardNotice(withVersions(restoredText) + shapesNote + (serverProblem ? ` ${serverProblem}` : ""));
+    const emptyNote = emptyInBackup.length ? ` ${t("notice.backupEmptyInBackup", { count: emptyInBackup.length, names: emptyInBackup.join("; ") })}` : "";
+    const restoredWithVersions = withVersions(restoredText);
+    setDashboardNotice(restoredWithVersions + (emptyNote && !/[.!?。]$/.test(restoredWithVersions) ? "." : "") + emptyNote + shapesNote + (serverProblem ? ` ${serverProblem}` : ""));
   }, [activeProjectId, dashboardSection, designFolders, newDesignsGoToServer, placeNewDesign, projects, refreshSharedProjects, serverAnswer, storeFolderPath, updateProjectSnapshot]);
 
   // A 3MF with colour changes by height asks whether to cut it into a body per colour (Discussion #2108), as in the editor.
@@ -4044,6 +4093,7 @@ export default function Home() {
       {view === "editor" && (editorLoading || !canRenderEditor) ? <EditorLoadingSkeleton /> : null}
       {heightColoursDialog}
       {backupDiffersAsk ? <BackupDiffersDialog names={backupDiffersAsk.names} onAnswer={answerBackupDiffers} /> : null}
+      {backupLostAsk ? <BackupLostDialog names={backupLostAsk.names} onAnswer={answerBackupLost} /> : null}
       {backupSettingsAsk ? (
         <section className="dashboard-confirm-overlay" role="dialog" aria-modal="true" aria-labelledby="backup-settings-title">
           <div className="dashboard-confirm-dialog backup-settings-dialog">
