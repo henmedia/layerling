@@ -184,7 +184,7 @@ Saiba mais: [Seus projetos, seu backup](chapter:files-and-saving#your-designs-yo
 
 ### O projeto não é salvo, embora o armazenamento esteja quase vazio. E agora?
 
-Então o armazenamento do navegador para layerling.com está danificado: ele recusa qualquer gravação mesmo havendo espaço, e nem excluir projetos nem uma atualização ajudam. Primeiro guarde os seus projetos: este exportando como .lyl, os outros com {{ui:dashboard.backupAll}} na página inicial. Depois exclua os dados do site layerling.com nas configurações do navegador (no Chrome em `chrome://settings/content/all`; isso vale também para o app instalado), abra o layerling de novo e recupere tudo com {{ui:dashboard.restoreBackup}}. Se a mensagem voltar, veja quanto espaço livre resta no disco.
+Então o armazenamento do navegador para layerling.com está danificado: ele recusa qualquer gravação mesmo havendo espaço, e nem excluir projetos nem uma atualização ajudam. Primeiro guarde os seus projetos: este exportando como .lyl, os outros com {{ui:dashboard.backupAll}} na página inicial. Depois exclua os dados do site layerling.com nas configurações do navegador (no Chrome em `chrome://settings/content/all`; isso vale também para o app instalado), abra o layerling de novo e recupere tudo com {{ui:dashboard.restoreBackup}}. Se a mensagem voltar, veja quanto espaço livre resta no disco. O aviso vermelho pode ser recolhido em uma pequena faixa com a seta no canto superior direito e movido pela barra de título.
 
 Saiba mais: [Seus projetos, seu backup](chapter:files-and-saving#your-designs-your-backup)
 

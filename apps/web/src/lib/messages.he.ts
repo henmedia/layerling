@@ -6571,6 +6571,8 @@ export const MESSAGES_HE: Partial<Record<MessageKey, string>> = {
   "notice.designNotSavedHintCopy": "השינויים האחרונים נמצאים רק בכרטיסייה הזו: לא לסגור או לטעון אותה מחדש. כדאי לשמור עותק עם ייצוא ← LYL.",
   "notice.storageBroken": "הדפדפן מסרב לשמור משהו עבור layerling, למרות שרוב המקום שלו פנוי: האחסון שלו לאתר הזה פגום, ומחיקת עיצובים לא תעזור. יש לשמור את העיצוב הזה עם ייצוא ← LYL ואת האחרים עם «{backupAll}» בדף הפתיחה. אחר כך למחוק את נתוני האתר של layerling.com בהגדרות הדפדפן (ב-Chrome: chrome://settings/content/all), לפתוח שוב את layerling ולשחזר את הגיבוי.",
   "notice.designNotSavedDetail": "פרטים: {detail}",
+  "notice.designNotSavedFold": "כיווץ",
+  "notice.designNotSavedUnfold": "הצגת ההודעה",
   "notice.projectHistoryTrimmed": "העיצוב הזה גדול: העותק השמור בדפדפן שומר רק את {kept} האחרונים מתוך {total} שלבי היסטוריה. כדי להקל אותו, יש למחוק את השלבים הגדולים ביותר ברשימת ההיסטוריה, או את כל ההיסטוריה.",
   "notice.projectHistoryTrimmedOpen": "הצגת שלבים",
   "notice.historyLarge": "לעיצוב הזה יש היסטוריית ביטול גדולה: כ-{size}. זה מאט את השמירה ועלול להביא את הדפדפן לגבול הזיכרון שלו. מחקו את השלבים הגדולים ביותר, או את כל ההיסטוריה, כשאין בהם עוד צורך.",

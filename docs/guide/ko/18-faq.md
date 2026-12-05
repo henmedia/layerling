@@ -184,7 +184,7 @@ STL은 삼각형들로 이루어진 메시이므로, 삼각형 수가 매우 많
 
 ### 저장 공간이 거의 비어 있는데도 디자인이 저장되지 않습니다. 어떻게 해야 하나요?
 
-layerling.com에 대한 브라우저 저장소가 손상된 상태입니다. 공간이 남아 있어도 모든 쓰기 작업을 거부하므로 디자인을 삭제하거나 업데이트해도 해결되지 않습니다. 먼저 디자인을 백업하세요. 현재 디자인은 .lyl로 내보내고, 나머지 디자인은 시작 페이지의 {{ui:dashboard.backupAll}} 버튼으로 백업합니다. 그런 다음 브라우저 설정에서 layerling.com의 사이트 데이터를 삭제하고(Chrome에서는 `chrome://settings/content/all`, 설치된 앱 데이터도 포함됨), layerling을 다시 연 뒤 {{ui:dashboard.restoreBackup}} 버튼으로 모든 디자인을 복원하세요. 그래도 같은 메시지가 나온다면 디스크의 남은 여유 공간을 확인해 보세요.
+layerling.com에 대한 브라우저 저장소가 손상된 상태입니다. 공간이 남아 있어도 모든 쓰기 작업을 거부하므로 디자인을 삭제하거나 업데이트해도 해결되지 않습니다. 먼저 디자인을 백업하세요. 현재 디자인은 .lyl로 내보내고, 나머지 디자인은 시작 페이지의 {{ui:dashboard.backupAll}} 버튼으로 백업합니다. 그런 다음 브라우저 설정에서 layerling.com의 사이트 데이터를 삭제하고(Chrome에서는 `chrome://settings/content/all`, 설치된 앱 데이터도 포함됨), layerling을 다시 연 뒤 {{ui:dashboard.restoreBackup}} 버튼으로 모든 디자인을 복원하세요. 그래도 같은 메시지가 나온다면 디스크의 남은 여유 공간을 확인해 보세요. 빨간 알림은 오른쪽 위의 화살표로 작은 띠로 접을 수 있고, 제목 표시줄을 끌어 옮길 수 있습니다.
 
 자세히 보기: [내 디자인, 직접 백업하기](chapter:files-and-saving#your-designs-your-backup)
 

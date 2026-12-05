@@ -184,7 +184,7 @@ Více: [Vaše návrhy, vaše záloha](chapter:files-and-saving#vase-navrhy-vase-
 
 ### Návrh se neukládá, i když je úložiště skoro prázdné. Co teď?
 
-Pak je úložiště prohlížeče pro layerling.com poškozené: odmítá každý zápis, přestože je místo, a nepomůže ani mazání návrhů, ani aktualizace. Nejprve si uschovejte návrhy: tento exportem do .lyl, ostatní pomocí {{ui:dashboard.backupAll}} na úvodní stránce. Potom v nastavení prohlížeče smažte data webu layerling.com (v Chrome pod `chrome://settings/content/all`; platí to i pro nainstalovanou aplikaci), znovu otevřete layerling a vše vraťte pomocí {{ui:dashboard.restoreBackup}}. Pokud se hlášení vrátí, zkontrolujte, kolik místa zbývá na disku.
+Pak je úložiště prohlížeče pro layerling.com poškozené: odmítá každý zápis, přestože je místo, a nepomůže ani mazání návrhů, ani aktualizace. Nejprve si uschovejte návrhy: tento exportem do .lyl, ostatní pomocí {{ui:dashboard.backupAll}} na úvodní stránce. Potom v nastavení prohlížeče smažte data webu layerling.com (v Chrome pod `chrome://settings/content/all`; platí to i pro nainstalovanou aplikaci), znovu otevřete layerling a vše vraťte pomocí {{ui:dashboard.restoreBackup}}. Pokud se hlášení vrátí, zkontrolujte, kolik místa zbývá na disku. Červené hlášení lze šipkou vpravo nahoře sbalit do malého pruhu a přesunout za jeho záhlaví.
 
 Více: [Vaše návrhy, vaše záloha](chapter:files-and-saving#vase-navrhy-vase-zaloha)
 

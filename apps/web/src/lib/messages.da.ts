@@ -6266,6 +6266,8 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "notice.designNotSavedHintCopy": "Dine nyeste ændringer findes kun i denne fane: luk den ikke, og genindlæs den ikke. Gem en kopi med Eksportér → LYL.",
   "notice.storageBroken": "Browseren nægter at gemme noget for layerling, selvom det meste af pladsen er fri: dens lager for dette websted er beskadiget, og det hjælper ikke at slette designs. Gem dette design med Export → LYL og de andre med \"{backupAll}\" på startsiden. Slet derefter webstedsdataene for layerling.com i browserens indstillinger (i Chrome: chrome://settings/content/all), åbn layerling igen og gendan sikkerhedskopien.",
   "notice.designNotSavedDetail": "Detaljer: {detail}",
+  "notice.designNotSavedFold": "Fold sammen",
+  "notice.designNotSavedUnfold": "Vis beskeden",
   "notice.projectHistoryTrimmed": "Dette design er stort: den gemte kopi i browseren beholder kun de sidste {kept} af {total} trin i historikken. Gør det lettere ved at slette de største trin i historikkens liste eller hele historikken.",
   "notice.projectHistoryTrimmedOpen": "Vis trin",
   "notice.historyLarge": "Dette design har en stor fortrydelseshistorik: omkring {size}. Det gør gemning langsom og kan bringe browseren til sin hukommelsesgrænse. Slet de største trin, eller hele historikken, når du ikke længere har brug for dem.",

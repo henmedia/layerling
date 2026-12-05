@@ -6636,6 +6636,8 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "notice.designNotSavedHintCopy": "Le modifiche più recenti sono solo in questa scheda: non chiuderla e non ricaricarla. Salva una copia con Esporta → LYL.",
   "notice.storageBroken": "Il browser non salva più nulla per layerling, anche se la maggior parte dello spazio è libera: la sua memoria per questo sito è danneggiata ed eliminare progetti non serve. Salva questo progetto con Export → LYL e gli altri con \"{backupAll}\" nella pagina iniziale. Poi elimina i dati del sito layerling.com nelle impostazioni del browser (in Chrome: chrome://settings/content/all), riapri layerling e ripristina il backup.",
   "notice.designNotSavedDetail": "Dettagli: {detail}",
+  "notice.designNotSavedFold": "Comprimi",
+  "notice.designNotSavedUnfold": "Mostra l'avviso",
   "notice.projectHistoryTrimmed": "Questo progetto è grande: la copia salvata nel browser conserva solo gli ultimi {kept} di {total} passaggi della cronologia. Per alleggerirlo, elimina i passaggi più grandi nell'elenco della cronologia, o tutta la cronologia.",
   "notice.projectHistoryTrimmedOpen": "Mostra passaggi",
   "notice.historyLarge": "Questo progetto porta con sé una cronologia di annullamento grande: circa {size}. Il salvataggio diventa lento e il browser può arrivare al limite di memoria. Elimina i passi più grandi, o tutta la cronologia, quando non ti servono più.",

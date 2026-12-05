@@ -1,0 +1,115 @@
+"use client";
+
+import { ChevronDown, ChevronUp } from "lucide-react";
+import { useState } from "react";
+import { NoticeHelpLink } from "@/components/NoticeHelpLink";
+import { t } from "@/lib/i18n";
+import type { SaveFailureKind } from "@/lib/saveFailureDiagnosis";
+import { useLanguage } from "@/lib/useLanguage";
+import { useMovablePanel } from "@/lib/useMovablePanel";
+
+export type UnsavedDesign = { message: string; kind: SaveFailureKind; detail: string; broken?: boolean };
+
+/**
+ * The red note "This design is not saved". It stays while saving fails, as the newest changes are only in this tab. It
+ * lay in the middle of the work area and could not be put away (Facebook, RD Evans and Helie Gibbs, 05.12.2026), so it
+ * folds to a small strip in the corner and moves by its title bar like every other window. A different reason brings it
+ * back open: folded away, it stays folded for the same reason only.
+ */
+export function UnsavedDesignBanner({ unsaved, historyLength, onDeleteHistory }: { unsaved: UnsavedDesign; historyLength: number; onDeleteHistory: () => void }) {
+  useLanguage();
+  const movable = useMovablePanel<HTMLDivElement>("layerling.unsavedDesignBannerPosition", {
+    // Moved, the panel is placed by its own left and top: the stylesheet's centring and bottom edge give way.
+    floatingStyle: { right: "auto", bottom: "auto", transform: "none" },
+    // Fixed to the window, the panel has no offset parent: the window is its area.
+    area: () => document.documentElement,
+    keepInside: true,
+    watchSize: true,
+  });
+  // Asked before the history goes, as the History view asks.
+  const [deleteAsked, setDeleteAsked] = useState(false);
+  // What was folded away: the reason, not the wording alone, since the browser's own words fill in a moment later.
+  const reason = unsaved.broken ? "broken" : unsaved.kind;
+  const [foldedFor, setFoldedFor] = useState<string | null>(null);
+  const folded = foldedFor === reason;
+
+  const shown = unsaved.broken ? t("notice.storageBroken", { backupAll: t("dashboard.backupAll") }) : unsaved.message;
+  const lighter = unsaved.kind === "outOfMemory" || unsaved.kind === "tooLarge" || unsaved.kind === "partTooLarge";
+  const canDeleteHistory = !unsaved.broken && unsaved.kind !== "other" && unsaved.kind !== "partTooLarge" && historyLength > 1;
+  const classes = `unsaved-design-banner${folded ? " folded" : ""}${movable.moved ? " floating" : ""}${movable.dragging ? " moving" : ""}`;
+
+  if (folded) {
+    return (
+      <div ref={movable.panelRef} className={classes} style={movable.style} role="alert">
+        <header className="unsaved-design-header movable" title={t("panel.moveHint")} {...movable.handleProps}>
+          <strong>{t("notice.designNotSavedTitle")}</strong>
+          <button
+            type="button"
+            className="unsaved-design-fold"
+            data-testid="unsaved-design-unfold"
+            aria-label={t("notice.designNotSavedUnfold")}
+            title={t("notice.designNotSavedUnfold")}
+            onClick={() => setFoldedFor(null)}
+          >
+            <ChevronUp size={16} aria-hidden="true" />
+          </button>
+        </header>
+      </div>
+    );
+  }
+
+  return (
+    <div ref={movable.panelRef} className={classes} style={movable.style} role="alert">
+      <header className="unsaved-design-header movable" title={t("panel.moveHint")} {...movable.handleProps}>
+        <strong>{t("notice.designNotSavedTitle")}</strong>
+        <button
+          type="button"
+          className="unsaved-design-fold"
+          data-testid="unsaved-design-fold"
+          aria-label={t("notice.designNotSavedFold")}
+          title={t("notice.designNotSavedFold")}
+          onClick={() => setFoldedFor(reason)}
+        >
+          <ChevronDown size={16} aria-hidden="true" />
+        </button>
+      </header>
+      {/* Refused with most of the room free, the browser's storage for the site is broken: "no room left" would send people deleting designs, which does not help (#1639, Facebook). */}
+      {/* Both lead to their own answer in the FAQ (Facebook, 29.11.2026). */}
+      <span>{shown} <NoticeHelpLink message={shown} /></span>
+      {/* Lighter meshes help only where size or memory was the reason; a design of a few plates is refused all the same (#1639). */}
+      <span>{t(lighter ? "notice.designNotSavedHint" : "notice.designNotSavedHintCopy")}</span>
+      {/* The browser's own words and its storage figures, so a screenshot tells why (#1639). */}
+      {unsaved.detail ? <small className="unsaved-design-detail">{t("notice.designNotSavedDetail", { detail: unsaved.detail })}</small> : null}
+      {/* The history goes from here, without the History view: opening that on a design this heavy could take the
+          tab down, and the earlier steps are what fills the memory (it asks first, as the History view does). */}
+      {canDeleteHistory ? (
+        deleteAsked ? (
+          <div className="unsaved-design-actions" role="alertdialog" aria-labelledby="unsaved-delete-title" aria-describedby="unsaved-delete-body">
+            <strong id="unsaved-delete-title">{t("historyView.deleteTitle")}</strong>
+            <span id="unsaved-delete-body">{t("historyView.deleteBody")}</span>
+            <div className="unsaved-design-buttons">
+              <button type="button" autoFocus onClick={() => setDeleteAsked(false)}>{t("common.cancel")}</button>
+              <button
+                type="button"
+                className="danger"
+                data-testid="unsaved-design-confirm-delete-history"
+                onClick={() => {
+                  setDeleteAsked(false);
+                  onDeleteHistory();
+                }}
+              >
+                {t("historyView.deleteConfirm")}
+              </button>
+            </div>
+          </div>
+        ) : (
+          <div className="unsaved-design-buttons">
+            <button type="button" data-testid="unsaved-design-delete-history" title={t("historyView.deleteHint")} onClick={() => setDeleteAsked(true)}>
+              {t("historyView.delete")}
+            </button>
+          </div>
+        )
+      ) : null}
+    </div>
+  );
+}

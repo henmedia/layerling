@@ -6558,6 +6558,8 @@ export const MESSAGES_FR: Partial<Record<MessageKey, string>> = {
   "notice.designNotSavedHintCopy": "Vos dernières modifications n'existent que dans cet onglet : ne le fermez pas et ne le rechargez pas. Gardez une copie avec Exporter → LYL.",
   "notice.storageBroken": "Le navigateur refuse de stocker quoi que ce soit pour layerling, alors que la plus grande partie de l'espace est libre : son stockage pour ce site est endommagé, et supprimer des conceptions n'y changera rien. Gardez cette conception avec Export → LYL et les autres avec « {backupAll} » sur la page d'accueil. Supprimez ensuite les données du site layerling.com dans les paramètres du navigateur (dans Chrome : chrome://settings/content/all), rouvrez layerling et restaurez la sauvegarde.",
   "notice.designNotSavedDetail": "Détails : {detail}",
+  "notice.designNotSavedFold": "Réduire",
+  "notice.designNotSavedUnfold": "Afficher l'avis",
   "notice.projectHistoryTrimmed": "Cette conception est grande : la copie enregistrée dans le navigateur ne garde que les {kept} dernières des {total} étapes de l'historique. Pour l'alléger, supprimez ses plus grandes étapes dans la liste de l'historique, ou tout l'historique.",
   "notice.projectHistoryTrimmedOpen": "Voir les étapes",
   "notice.historyLarge": "Ce design porte un gros historique d'annulation : environ {size}. L'enregistrement devient lent et le navigateur peut atteindre sa limite de mémoire. Supprimez les plus grosses étapes, ou tout l'historique, quand vous n'en avez plus besoin.",

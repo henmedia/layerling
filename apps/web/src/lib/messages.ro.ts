@@ -6555,6 +6555,8 @@ export const MESSAGES_RO: Partial<Record<MessageKey, string>> = {
   "notice.designNotSavedHintCopy": "Cele mai recente modificări se află doar în această filă: nu o închide și nu o reîncărca. Păstrează o copie cu Exportă → LYL.",
   "notice.storageBroken": "Browserul refuză să stocheze ceva pentru layerling, deși cea mai mare parte din spațiu este liberă: spațiul său de stocare pentru acest site este deteriorat, iar ștergerea proiectelor nu va ajuta. Păstrează acest proiect cu Exportă → LYL și pe celelalte cu \"{backupAll}\" pe pagina de start. Apoi șterge datele site-ului layerling.com în setările browserului (în Chrome: chrome://settings/content/all), deschide din nou layerling și restaurează copia de rezervă.",
   "notice.designNotSavedDetail": "Detalii: {detail}",
+  "notice.designNotSavedFold": "Restrânge",
+  "notice.designNotSavedUnfold": "Afișează mesajul",
   "notice.projectHistoryTrimmed": "Acest proiect este mare: copia salvată în browser păstrează doar ultimii {kept} din {total} pași din istoric. Pentru a-l face mai ușor, șterge cei mai mari pași din lista istoricului sau întregul istoric.",
   "notice.projectHistoryTrimmedOpen": "Arată pașii",
   "notice.historyLarge": "Acest proiect are un istoric de anulare mare: aproximativ {size}. Asta face salvarea lentă și poate duce browserul la limita de memorie. Șterge cei mai mari pași sau întregul istoric când nu mai ai nevoie de ele.",

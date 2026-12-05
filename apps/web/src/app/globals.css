@@ -18670,6 +18670,69 @@ html[data-theme="dark"] .export-holes-only-warning svg {
   font-size: 14px;
 }
 
+/* The title bar moves the note and holds the button that folds it to a strip (Facebook, 05.12.2026). */
+.unsaved-design-banner .unsaved-design-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: -4px -8px 2px 0;
+}
+
+.unsaved-design-banner .unsaved-design-header.movable {
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+.unsaved-design-banner.moving .unsaved-design-header.movable {
+  cursor: grabbing;
+}
+
+.unsaved-design-banner .unsaved-design-fold {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  color: #fff;
+  background: rgba(255, 255, 255, 0.18);
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.unsaved-design-banner .unsaved-design-fold:hover {
+  background: rgba(255, 255, 255, 0.32);
+}
+
+.unsaved-design-banner .unsaved-design-fold:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+/* Folded: only the title and the button, in the lower left corner, off the middle of the work area. Moved by hand, it
+   stays where it was put (the floating style gives left and top). */
+.unsaved-design-banner.folded:not(.floating) {
+  bottom: 140px;
+  left: 16px;
+  transform: none;
+}
+
+.unsaved-design-banner.folded {
+  padding: 4px 6px 4px 12px;
+  border-radius: 999px;
+}
+
+.unsaved-design-banner.folded .unsaved-design-header {
+  margin: 0;
+}
+
+.unsaved-design-banner.folded strong {
+  font-size: 13px;
+}
+
 /* The browser's own words and its storage figures (#1639): smaller, and selectable to copy. */
 .unsaved-design-banner .unsaved-design-detail {
   margin-top: 4px;

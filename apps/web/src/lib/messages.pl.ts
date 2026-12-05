@@ -6587,6 +6587,8 @@ export const MESSAGES_PL: Partial<Record<MessageKey, string>> = {
   "notice.designNotSavedHintCopy": "Najnowsze zmiany są tylko w tej karcie: nie zamykaj jej ani nie odświeżaj. Zachowaj kopię przez Eksport → LYL.",
   "notice.storageBroken": "Przeglądarka nie zapisuje niczego dla layerling, choć większość miejsca jest wolna: jej pamięć dla tej strony jest uszkodzona i usuwanie projektów nie pomoże. Zachowaj ten projekt przez Export → LYL, a pozostałe przez „{backupAll}” na stronie startowej. Potem w ustawieniach przeglądarki usuń dane witryny layerling.com (w Chrome: chrome://settings/content/all), otwórz layerling ponownie i przywróć kopię.",
   "notice.designNotSavedDetail": "Szczegóły: {detail}",
+  "notice.designNotSavedFold": "Zwiń",
+  "notice.designNotSavedUnfold": "Pokaż komunikat",
   "notice.projectHistoryTrimmed": "Ten projekt jest duży: zapisana kopia w przeglądarce zachowuje tylko ostatnie {kept} z {total} kroków historii. Aby go odciążyć, usuń największe kroki na liście historii albo całą historię.",
   "notice.projectHistoryTrimmedOpen": "Pokaż kroki",
   "notice.historyLarge": "Ten projekt ma dużą historię cofania: około {size}. Zapisywanie jest przez to wolne, a przeglądarka może dojść do granicy pamięci. Usuń największe kroki albo całą historię, gdy nie będą już potrzebne.",
