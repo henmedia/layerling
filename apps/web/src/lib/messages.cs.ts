@@ -4246,6 +4246,8 @@ export const MESSAGES_CS: Record<MessageKey, string> = {
   "prop.skadisClearance": "Vůle ve štěrbině",
   "skadis.layoutHint": "Háčky nahoře: {hooks}, kolíky pod nimi: {pegs} – jeden na každou štěrbinu Skådis, 40 mm od sebe.",
   "skadis.clearanceHint": "Vůle na každé straně mezi háčky a štěrbinami 5 × 15 mm v desce. Zvětšete ji, když háček jde ztuha dovnitř, zmenšete, když se viklá.",
+  "prop.skadisFillet": "Zaoblené vnitřní rohy",
+  "skadis.filletHint": "Zaoblí roh nad každým háčkem a čepem, kde vychází z destičky, aby se háček tak snadno nezlomil. Až {max} mm při této vůli ve štěrbině. Spodní strana zůstává ostrá, protože leží na okraji štěrbiny.",
   "prop.screwBossFastener": "Upevnění",
   "prop.screwBossSize": "Velikost",
   "prop.screwBossHole": "Průměr díry",

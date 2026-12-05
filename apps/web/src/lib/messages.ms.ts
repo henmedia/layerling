@@ -4167,6 +4167,8 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "prop.skadisClearance": "Ruang dalam slot",
   "skadis.layoutHint": "Cangkuk di atas: {hooks}, pasak di bawah: {pegs} – satu bagi setiap slot Skådis, 40 mm jaraknya.",
   "skadis.clearanceHint": "Ruang setiap sisi antara cangkuk dan slot papan 5 × 15 mm. Besarkan jika cangkuk sukar disangkut, kecilkan jika ia bergoyang.",
+  "prop.skadisFillet": "Sudut dalam dibulatkan",
+  "skadis.filletHint": "Membulatkan sudut di atas setiap cangkuk dan pasak, di tempat ia keluar dari plat, supaya cangkuk tidak mudah patah. Sehingga {max} mm dengan ruang ini dalam alur. Bahagian bawah kekal tajam kerana ia terletak pada tepi alur.",
   "prop.screwBossFastener": "Pengikat",
   "prop.screwBossSize": "Saiz",
   "prop.screwBossHole": "Diameter lubang",

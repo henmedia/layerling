@@ -202,6 +202,8 @@ Basplattor utskrivna i flera delar kan fogas ihop med {{ui:prop.gridfinitySwallo
 
 {{ui:shape.skadis}} (formbiblioteket, under {{ui:library.section.systems}}) hänger upp saker på en IKEA Skådis-tavla. Den står som den hänger på väggen: en platta med krokar på baksidan som går in i tavlans slitsar, 5 × 15 mm i ett rutnät på 40 mm, i en tavla som är ungefär 5 mm tjock. Bredd och höjd är plattans. Upptill löper en rad krokar med 40 mm mellanrum, så många som bredden rymmer: 30 mm ger en krok, 80 mm två. Varje 40 mm längre ner, så långt plattan räcker, får en rad tappar som hindrar den från att tippa. {{ui:prop.skadisPlate}} anger hur tjock plattan är och {{ui:prop.skadisClearance}} spelet per sida i slitsarna, 0,2 mm om du inte ändrar det: större om kroken är svår att hänga i, mindre om den vickar.
 
+{{ui:prop.skadisFillet}} rundar av innerhörnet ovanför varje krok och tapp, där den går ut från plattan, så att en last på plattan inte drar i en skarp skåra; en ny krok har 1 mm. Bara ovansidan rundas: undersidan vilar på springans kant och läppen ligger mot tavlans baksida, så de förblir skarpa. Rundningen går in i springan med kroken, så den är högst 2 mm och mindre med lite spel, till exempel 1 mm vid 0,1 mm spel.
+
 Ställ det den ska hålla – en mugg, en hylla, en låda – mot plattans framsida och gruppera dem till en del. Häng upp den genom att skjuta krokarna rakt in i slitsarna och låta delen glida ner; lyft den för att ta bort den. Skriv ut den liggande på framsidan med krokarna uppåt och med stöd under läpparna som når ner bakom tavlan.
 
 ## Gångjärn

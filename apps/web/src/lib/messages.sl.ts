@@ -2854,6 +2854,8 @@ export const MESSAGES_SL: Partial<Record<MessageKey, string>> = {
   "prop.skadisClearance": "Zračnost v reži",
   "skadis.layoutHint": "Kavlji zgoraj: {hooks}, zatiči spodaj: {pegs} – po eden na režo Skådis, 40 mm narazen.",
   "skadis.clearanceHint": "Zračnost na stran med kavlji in režami 5 × 15 mm v plošči. Povečajte jo, če kavelj težko gre noter, zmanjšajte, če se maje.",
+  "prop.skadisFillet": "Zaobljeni notranji koti",
+  "skadis.filletHint": "Zaobli kot nad vsakim kavljem in čepom, kjer izstopa iz ploščice, da se kavelj manj zlahka zlomi. Do {max} mm pri tej zračnosti v reži. Spodnja stran ostane ostra, ker leži na robu reže.",
   "prop.screwBossFastener": "Pritrditev",
   "prop.screwBossSize": "Velikost",
   "prop.screwBossHole": "Premer luknje",

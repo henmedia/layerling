@@ -4173,6 +4173,8 @@ export const MESSAGES_PT_BR: Partial<Record<MessageKey, string>> = {
   "prop.skadisClearance": "Folga na fenda",
   "skadis.layoutHint": "Ganchos em cima: {hooks}, pinos embaixo: {pegs} – um por fenda Skådis, a 40 mm de distância.",
   "skadis.clearanceHint": "Folga por lado entre os ganchos e as fendas de 5 × 15 mm do painel. Aumente se o gancho entrar com dificuldade, diminua se ele balançar.",
+  "prop.skadisFillet": "Cantos internos arredondados",
+  "skadis.filletHint": "Arredonda o canto acima de cada gancho e pino, onde ele sai da placa, para que o gancho quebre com menos facilidade. Até {max} mm com esta folga no rasgo. A parte de baixo continua reta porque se apoia na borda do rasgo.",
   "prop.screwBossFastener": "Fixação",
   "prop.screwBossSize": "Tamanho",
   "prop.screwBossHole": "Diâmetro do furo",

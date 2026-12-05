@@ -4270,6 +4270,8 @@ export const MESSAGES_AR: Partial<Record<MessageKey, string>> = {
   "prop.skadisClearance": "الخلوص في الشق",
   "skadis.layoutHint": "الخطافات في الأعلى: {hooks}، الأوتاد في الأسفل: {pegs} – واحد لكل شق Skådis، بينها 40 مم.",
   "skadis.clearanceHint": "الخلوص لكل جانب بين الخطافات وشقوق اللوح 5 × 15 مم. زِده إذا صعب تعليق الخطاف، وقلّله إذا كان يتأرجح.",
+  "prop.skadisFillet": "زوايا داخلية مستديرة",
+  "skadis.filletHint": "يدوّر الزاوية فوق كل خطاف ووتد حيث يخرج من اللوح، حتى لا ينكسر الخطاف بسهولة. حتى {max} مم مع هذا الخلوص في الشق. يبقى الجانب السفلي حادًا لأنه يستند إلى حافة الشق.",
   "prop.screwBossFastener": "التثبيت",
   "prop.screwBossSize": "المقاس",
   "prop.screwBossHole": "قطر الثقب",

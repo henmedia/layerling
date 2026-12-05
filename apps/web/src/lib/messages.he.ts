@@ -4183,6 +4183,8 @@ export const MESSAGES_HE: Partial<Record<MessageKey, string>> = {
   "prop.skadisClearance": "מרווח בחריץ",
   "skadis.layoutHint": "ווים למעלה: {hooks}, פינים מתחת: {pegs} – אחד לכל חריץ Skådis, במרחק 40 מ\"מ.",
   "skadis.clearanceHint": "מרווח לכל צד בין הווים לחריצי הלוח בגודל 5 × 15 מ\"מ. הגדילו אם קשה לתלות את הוו, הקטינו אם הוא מתנדנד.",
+  "prop.skadisFillet": "פינות פנימיות מעוגלות",
+  "skadis.filletHint": "מעגל את הפינה מעל כל וו ופין, במקום שבו הוא יוצא מהלוח, כדי שהוו לא יישבר בקלות. עד {max} מ\"מ עם המרווח הזה בחריץ. הצד התחתון נשאר חד כי הוא נשען על שפת החריץ.",
   "prop.screwBossFastener": "מחבר",
   "prop.screwBossSize": "גודל",
   "prop.screwBossHole": "קוטר החור",

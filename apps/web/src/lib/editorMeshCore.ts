@@ -715,7 +715,7 @@ function geometryMeshForShape(shape: WorkplaneShape): MeshData | null {
       });
       break;
     case "skadis":
-      geometry = createSkadisGeometry({ width, depth, height, skadisClearance: shape.skadisClearance });
+      geometry = createSkadisGeometry({ width, depth, height, skadisClearance: shape.skadisClearance, skadisFillet: shape.skadisFillet });
       break;
     case "gear":
       geometry = createGearGeometry({

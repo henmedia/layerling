@@ -4167,6 +4167,8 @@ export const MESSAGES_TH: Partial<Record<MessageKey, string>> = {
   "prop.skadisClearance": "ที่ว่างในร่อง",
   "skadis.layoutHint": "ตะขอด้านบน: {hooks} เดือยด้านล่าง: {pegs} หนึ่งอันต่อหนึ่งร่อง Skådis ห่างกัน 40 mm",
   "skadis.clearanceHint": "ที่ว่างต่อด้านระหว่างตะขอกับร่อง 5 × 15 mm ของบอร์ด เพิ่มค่านี้ถ้าแขวนตะขอยาก ลดลงถ้าโยกคลอน",
+  "prop.skadisFillet": "มุมด้านในโค้งมน",
+  "skadis.filletHint": "ทำมุมด้านบนของตะขอและหมุดแต่ละอันตรงที่ยื่นออกจากแผ่นให้โค้งมน เพื่อให้ตะขอหักยากขึ้น สูงสุด {max} มม. เมื่อมีระยะเผื่อในช่องเท่านี้ ด้านล่างยังคงเป็นเหลี่ยม เพราะวางอยู่บนขอบของช่อง",
   "prop.screwBossFastener": "ตัวยึด",
   "prop.screwBossSize": "ขนาด",
   "prop.screwBossHole": "เส้นผ่านศูนย์กลางรู",

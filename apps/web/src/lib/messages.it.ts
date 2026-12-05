@@ -4248,6 +4248,8 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "prop.skadisClearance": "Gioco nella fessura",
   "skadis.layoutHint": "Ganci in alto: {hooks}, perni sotto: {pegs} – uno per fessura Skådis, a 40 mm l'uno dall'altro.",
   "skadis.clearanceHint": "Gioco per lato tra i ganci e le fessure da 5 × 15 mm del pannello. Aumentalo se il gancio entra a fatica, riducilo se balla.",
+  "prop.skadisFillet": "Angoli interni arrotondati",
+  "skadis.filletHint": "Arrotonda l'angolo sopra ogni gancio e perno, dove esce dalla piastra, così il gancio si rompe meno facilmente. Fino a {max} mm con questo gioco nella fessura. Il lato inferiore resta vivo perché poggia sul bordo della fessura.",
   "prop.screwBossFastener": "Fissaggio",
   "prop.screwBossSize": "Misura",
   "prop.screwBossHole": "Diametro del foro",

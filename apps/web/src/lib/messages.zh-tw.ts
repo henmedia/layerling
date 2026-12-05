@@ -4135,6 +4135,8 @@ export const MESSAGES_ZH_TW: Partial<Record<MessageKey, string>> = {
   "prop.skadisClearance": "槽內間隙",
   "skadis.layoutHint": "頂部掛鉤：{hooks}，下方銷：{pegs} – 每個 Skådis 槽一個，間距 40 mm。",
   "skadis.clearanceHint": "掛鉤與洞洞板 5 × 15 mm 槽之間每側的間隙。掛鉤難以掛入時調大，晃動時調小。",
+  "prop.skadisFillet": "內角圓角",
+  "skadis.filletHint": "把每個掛鉤和插銷從板上伸出處的上方內角做成圓角，讓掛鉤不那麼容易斷。在目前槽內間隙下最大 {max} mm。下側保持直角，因為它靠在槽的邊緣上。",
   "prop.screwBossFastener": "固定方式",
   "prop.screwBossSize": "規格",
   "prop.screwBossHole": "孔徑",

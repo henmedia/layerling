@@ -4170,6 +4170,8 @@ export const MESSAGES_FR: Partial<Record<MessageKey, string>> = {
   "prop.skadisClearance": "Jeu dans la fente",
   "skadis.layoutHint": "Crochets en haut : {hooks}, tenons en dessous : {pegs} – un par fente Skådis, espacés de 40 mm.",
   "skadis.clearanceHint": "Jeu par côté entre les crochets et les fentes de 5 × 15 mm du panneau. Augmentez-le si le crochet entre mal, réduisez-le s'il bouge.",
+  "prop.skadisFillet": "Coins intérieurs arrondis",
+  "skadis.filletHint": "Arrondit le coin au-dessus de chaque crochet et tenon, là où il sort de la plaque, pour que le crochet casse moins facilement. Jusqu'à {max} mm avec ce jeu dans la fente. Le dessous reste vif, car il repose sur le bord de la fente.",
   "prop.screwBossFastener": "Fixation",
   "prop.screwBossSize": "Taille",
   "prop.screwBossHole": "Diamètre du trou",

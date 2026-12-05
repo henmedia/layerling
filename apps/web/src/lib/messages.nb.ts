@@ -4167,6 +4167,8 @@ export const MESSAGES_NB: Partial<Record<MessageKey, string>> = {
   "prop.skadisClearance": "Spillerom i sporet",
   "skadis.layoutHint": "Kroker øverst: {hooks}, pinner under: {pegs} – én per Skådis-spor, med 40 mm avstand.",
   "skadis.clearanceHint": "Spillerom per side mellom krokene og platens 5 × 15 mm-spor. Øk det hvis kroken er vanskelig å henge inn, eller reduser det hvis den vakler.",
+  "prop.skadisFillet": "Avrundede innerhjørner",
+  "skadis.filletHint": "Runder av hjørnet over hver krok og tapp, der den går ut av platen, så kroken ikke knekker så lett. Opptil {max} mm med denne klaringen i spalten. Undersiden forblir skarp fordi den hviler på kanten av spalten.",
   "prop.screwBossFastener": "Festeelement",
   "prop.screwBossSize": "Størrelse",
   "prop.screwBossHole": "Hulldiameter",

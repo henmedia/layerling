@@ -4173,6 +4173,8 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "prop.skadisClearance": "Hézag a résben",
   "skadis.layoutHint": "Kampók fent: {hooks}, csapok alatta: {pegs} – Skådis-résenként egy, 40 mm-re egymástól.",
   "skadis.clearanceHint": "Oldalankénti hézag a kampók és a tábla 5 × 15 mm-es rései között. Növeld, ha a kampó nehezen megy be, csökkentsd, ha lötyög.",
+  "prop.skadisFillet": "Lekerekített belső sarkok",
+  "skadis.filletHint": "Lekerekíti a sarkot minden kampó és csap fölött, ahol kilép a lapból, hogy a kampó ne törjön el olyan könnyen. Legfeljebb {max} mm ennél a hézagnál a résben. Az alsó oldal éles marad, mert a rés szélén fekszik fel.",
   "prop.screwBossFastener": "Rögzítőelem",
   "prop.screwBossSize": "Méret",
   "prop.screwBossHole": "Furat átmérője",
