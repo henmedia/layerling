@@ -834,7 +834,7 @@ export const tools = [
   },
   {
     name: "layerling_place_on_face",
-    description: "Set objects down on a face of another object, as the editor's C key (Tinkercad's Cruise) does: their underside - the bottom of the first object as it stands - turns onto the face, sloped faces included, lined up with it the way a new shape dropped there would be (keeping its own turn about its up axis), and the middle of that underside lands on the point. Name the target object and its face as a side of its own box (snaps to the nearest real face; the point is then the middle of the target brought straight onto that face), or give point and normal yourself. Several objects move together and keep their spacing. One undo step.",
+    description: "Set objects down on a face of another object, as the editor's C key (Tinkercad's Cruise) does: their underside - the bottom of the first object as it stands - turns onto the face, sloped faces included, lined up with it the way a new shape dropped there would be (keeping its own turn about its up axis), and the middle of that underside lands on the point. Name the target object and its face as a side of its own box (snaps to the nearest real face; the point is then the middle of the target brought straight onto that face), or give point and normal yourself. An object turned upside down on purpose (its up axis more than 135 degrees from straight up, such as a lid flipped to print on its top) stays upside down: its top goes onto the face. Several objects move together and keep their spacing. One undo step.",
     inputSchema: {
       ...editorTargetSchema,
       properties: {

@@ -128,7 +128,7 @@ Creating
 
 Changing and placing
 - `update_object` - size, position, rotation, colour, hole, lock, hide, pivot, sketch and text fill, every shape setting. `finish` gives a solid a material look in the view only (matte, glossy, metal, brushed, wood, stone; standard takes it away): grey metal reads as steel, golden metal as brass. Exports and the print stay as they are.
-- `align_objects` (align, same size, equal gaps), `mate_faces` (face to face, concentric, point to point), `place_on_face`, `lay_flat`, `scale_objects` (percent or model scale), `take_rotation_as_zero`.
+- `align_objects` (align, same size, equal gaps), `mate_faces` (face to face, concentric, point to point), `place_on_face` (an object turned upside down stays upside down), `lay_flat`, `scale_objects` (percent or model scale), `take_rotation_as_zero`.
 - `array_objects` (row, grid, circle, spiral), `set_workplane` (build on a face), `build_plates` (several plates in one design).
 
 Combining and cutting

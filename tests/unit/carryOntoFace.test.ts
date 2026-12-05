@@ -95,4 +95,48 @@ describe("setting parts down on a face (#195)", () => {
     const edges = [new THREE.Vector3(1, 0, 0), new THREE.Vector3(0, 0, 1)].map((axis) => axis.applyQuaternion(turn));
     expect(Math.min(...edges.map((edge) => Math.abs(edge.y)))).toBeCloseTo(0, 3);
   });
+  describe("a part turned upside down on purpose (Discussion #2388)", () => {
+    const flat = { x: 0, y: 0, z: 0 };
+    const plateUp = { x: 0, y: 1, z: 0 };
+
+    it("keeps a lid flipped over its X axis upside down on the plate", () => {
+      const lid = box("lid", { rotationX: 180, height: 4, elevation: 12 });
+      const patch = carriedOntoFace([lid], ["lid"], { point: { x: 25, y: 0, z: -5 }, normal: plateUp }).get("lid")!;
+      const placed = { ...lid, ...patch } as WorkplaneShape;
+      expect(up(placed).y).toBeCloseTo(-1, 9);
+      expect(placed.elevation).toBeCloseTo(0, 6);
+      expect(placed.x).toBeCloseTo(25, 6);
+      expect(placed.z).toBeCloseTo(-5, 6);
+    });
+
+    it("keeps a lid flipped over its Z axis upside down and its turn about the up axis", () => {
+      const lid = box("lid", { rotation: 30, rotationZ: 180, width: 20, depth: 10, height: 4 });
+      const before = quaternionForShape(lid);
+      const patch = carriedOntoFace([lid], ["lid"], { point: flat, normal: plateUp }).get("lid")!;
+      const placed = { ...lid, ...patch } as WorkplaneShape;
+      // Nothing to turn on a level plate: the lid lands as it was, only moved.
+      expect(quaternionForShape(placed).angleTo(before)).toBeCloseTo(0, 6);
+      expect(placed.elevation).toBeCloseTo(0, 6);
+    });
+
+    it("lays a flipped lid's top onto a sloped face", () => {
+      const lid = box("lid", { rotationX: 180, height: 4 });
+      const normal = new THREE.Vector3(1, 1, 0).normalize();
+      const patch = carriedOntoFace([lid], ["lid"], { point: { x: 5, y: 5, z: 0 }, normal }).get("lid")!;
+      const placed = { ...lid, ...patch } as WorkplaneShape;
+      expect(up(placed).dot(normal)).toBeCloseTo(-1, 9);
+    });
+
+    it("still stands a part on its side upright again", () => {
+      const onSide = box("a", { rotationX: 90, elevation: 5 });
+      const patch = carriedOntoFace([onSide], ["a"], { point: flat, normal: plateUp }).get("a")!;
+      expect(up({ ...onSide, ...patch } as WorkplaneShape).y).toBeCloseTo(1, 9);
+    });
+
+    it("still stands a part tilted less than upside down upright again", () => {
+      const tilted = box("a", { rotationX: 130, elevation: 5 });
+      const patch = carriedOntoFace([tilted], ["a"], { point: flat, normal: plateUp }).get("a")!;
+      expect(up({ ...tilted, ...patch } as WorkplaneShape).y).toBeCloseTo(1, 9);
+    });
+  });
 });
