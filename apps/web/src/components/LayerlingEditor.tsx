@@ -1,6 +1,7 @@
 "use client";
 import { pressedKey } from "@/lib/keyPressed";
 import { NoticeHelpLink } from "@/components/NoticeHelpLink";
+import { UnsavedDesignBanner } from "@/components/UnsavedDesignBanner";
 import { type GroupHoleChange, withHoleDiameters } from "@/lib/groupHoles";
 import { watchAutoTitles } from "@/lib/autoButtonTitles";
 import { deleteSketchDraft, loadSketchDraft, saveSketchDraft, sketchHasWork, type SketchDraft } from "@/lib/sketchDraftStore";
@@ -16827,8 +16828,6 @@ export function LayerlingEditor({
    * Throws away every earlier step of the design: it keeps the state it has now, as its only one
    * (#246 - a file to share without its history, or a design to start the undo steps over).
    */
-  /** Whether the note "This design is not saved" is asking before it deletes the history. */
-  const [unsavedDeleteAsked, setUnsavedDeleteAsked] = useState(false);
   const clearHistory = useCallback(() => {
     if (projectInteractionActiveRef.current) {
       setNotice(t("status.finishBeforeHistory"));
@@ -24599,51 +24598,7 @@ export function LayerlingEditor({
           onClose={closeHistoryView}
         />
       ) : null}
-      {projectUnsaved ? (
-        <div className="unsaved-design-banner" role="alert">
-          <strong>{t("notice.designNotSavedTitle")}</strong>
-          {/* Refused with most of the room free, the browser's storage for the site is broken: "no room left" would send people deleting designs, which does not help (#1639, Facebook). */}
-          {/* Both lead to their own answer in the FAQ (Facebook, 29.11.2026). */}
-          {(() => {
-            const shown = projectUnsaved.broken ? t("notice.storageBroken", { backupAll: t("dashboard.backupAll") }) : projectUnsaved.message;
-            return <span>{shown} <NoticeHelpLink message={shown} /></span>;
-          })()}
-          {/* Lighter meshes help only where size or memory was the reason; a design of a few plates is refused all the same (#1639). */}
-          <span>{t(projectUnsaved.kind === "outOfMemory" || projectUnsaved.kind === "tooLarge" || projectUnsaved.kind === "partTooLarge" ? "notice.designNotSavedHint" : "notice.designNotSavedHintCopy")}</span>
-          {/* The browser's own words and its storage figures, so a screenshot tells why (#1639). */}
-          {projectUnsaved.detail ? <small className="unsaved-design-detail">{t("notice.designNotSavedDetail", { detail: projectUnsaved.detail })}</small> : null}
-          {/* The history goes from here, without the History view: opening that on a design this heavy could take the
-              tab down, and the earlier steps are what fills the memory (it asks first, as the History view does). */}
-          {!projectUnsaved.broken && projectUnsaved.kind !== "other" && projectUnsaved.kind !== "partTooLarge" && history.length > 1 ? (
-            unsavedDeleteAsked ? (
-              <div className="unsaved-design-actions" role="alertdialog" aria-labelledby="unsaved-delete-title" aria-describedby="unsaved-delete-body">
-                <strong id="unsaved-delete-title">{t("historyView.deleteTitle")}</strong>
-                <span id="unsaved-delete-body">{t("historyView.deleteBody")}</span>
-                <div className="unsaved-design-buttons">
-                  <button type="button" autoFocus onClick={() => setUnsavedDeleteAsked(false)}>{t("common.cancel")}</button>
-                  <button
-                    type="button"
-                    className="danger"
-                    data-testid="unsaved-design-confirm-delete-history"
-                    onClick={() => {
-                      setUnsavedDeleteAsked(false);
-                      clearHistory();
-                    }}
-                  >
-                    {t("historyView.deleteConfirm")}
-                  </button>
-                </div>
-              </div>
-            ) : (
-              <div className="unsaved-design-buttons">
-                <button type="button" data-testid="unsaved-design-delete-history" title={t("historyView.deleteHint")} onClick={() => setUnsavedDeleteAsked(true)}>
-                  {t("historyView.delete")}
-                </button>
-              </div>
-            )
-          ) : null}
-        </div>
-      ) : null}
+      {projectUnsaved ? <UnsavedDesignBanner unsaved={projectUnsaved} historyLength={history.length} onDeleteHistory={clearHistory} /> : null}
       {openGroup ? (
         <div className="open-group-banner" role="status">
           <span>

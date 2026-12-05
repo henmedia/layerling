@@ -6589,6 +6589,8 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "notice.designNotSavedHintCopy": "Je nieuwste wijzigingen staan alleen in dit tabblad: sluit het niet en laad het niet opnieuw. Bewaar een kopie met Exporteren → LYL.",
   "notice.storageBroken": "De browser slaat niets meer op voor layerling, hoewel de meeste ruimte vrij is: de opslag voor deze site is beschadigd, en ontwerpen verwijderen helpt niet. Bewaar dit ontwerp met Export → LYL en de andere met \"{backupAll}\" op de startpagina. Verwijder daarna in de instellingen van de browser de sitegegevens van layerling.com (in Chrome: chrome://settings/content/all), open layerling opnieuw en zet de back-up terug.",
   "notice.designNotSavedDetail": "Details: {detail}",
+  "notice.designNotSavedFold": "Inklappen",
+  "notice.designNotSavedUnfold": "Melding tonen",
   "notice.projectHistoryTrimmed": "Dit ontwerp is groot: de opgeslagen kopie in de browser bewaart alleen de laatste {kept} van {total} geschiedenisstappen. Verwijder om het lichter te maken de grootste stappen in de lijst van de geschiedenis, of de hele geschiedenis.",
   "notice.projectHistoryTrimmedOpen": "Stappen tonen",
   "notice.historyLarge": "Dit ontwerp draagt een grote geschiedenis mee: ongeveer {size}. Daardoor gaat opslaan traag en kan de browser aan zijn geheugengrens komen. Verwijder de grootste stappen, of de hele geschiedenis, zodra je ze niet meer nodig hebt.",

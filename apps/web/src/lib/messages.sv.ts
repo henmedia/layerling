@@ -6660,6 +6660,8 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "notice.designNotSavedHintCopy": "Dina senaste ändringar finns bara i den här fliken: stäng den inte och ladda inte om den. Spara en kopia med Exportera → LYL.",
   "notice.storageBroken": "Webbläsaren vägrar spara något för layerling, fast det mesta av utrymmet är ledigt: dess lagring för den här webbplatsen är skadad, och att ta bort designer hjälper inte. Spara den här designen med Export → LYL och de andra med \"{backupAll}\" på startsidan. Ta sedan bort webbplatsdata för layerling.com i webbläsarens inställningar (i Chrome: chrome://settings/content/all), öppna layerling igen och återställ säkerhetskopian.",
   "notice.designNotSavedDetail": "Detaljer: {detail}",
+  "notice.designNotSavedFold": "Fäll ihop",
+  "notice.designNotSavedUnfold": "Visa meddelandet",
   "notice.projectHistoryTrimmed": "Den här designen är stor: den sparade kopian i webbläsaren behåller bara de senaste {kept} av {total} historiksteg. Gör den lättare genom att ta bort de största stegen i historikens lista, eller hela historiken.",
   "notice.projectHistoryTrimmedOpen": "Visa steg",
   "notice.historyLarge": "Den här designen bär på en stor ångrahistorik: omkring {size}. Det gör sparandet långsamt och kan få webbläsaren att nå sin minnesgräns. Ta bort de största stegen, eller hela historiken, när du inte längre behöver dem.",

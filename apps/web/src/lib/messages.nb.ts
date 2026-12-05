@@ -6562,6 +6562,8 @@ export const MESSAGES_NB: Partial<Record<MessageKey, string>> = {
   "notice.designNotSavedHintCopy": "De nyeste endringene dine finnes bare i denne fanen: ikke lukk eller last inn fanen på nytt. Ta vare på en kopi med Eksporter → LYL.",
   "notice.storageBroken": "Nettleseren nekter å lagre noe for layerling, selv om mesteparten av plassen er ledig: lagringen for dette nettstedet er skadet, og det hjelper ikke å slette design. Ta vare på dette designet med Eksporter → LYL og de andre med «{backupAll}» på startsiden. Slett deretter nettstedsdataene for layerling.com i innstillingene for nettleseren (i Chrome: chrome://settings/content/all), åpne layerling på nytt og gjenopprett sikkerhetskopien.",
   "notice.designNotSavedDetail": "Detaljer: {detail}",
+  "notice.designNotSavedFold": "Brett sammen",
+  "notice.designNotSavedUnfold": "Vis meldingen",
   "notice.projectHistoryTrimmed": "Dette designet er stort: den lagrede kopien i nettleseren beholder bare de siste {kept} av {total} historikksteg. For å gjøre det lettere kan du slette de største stegene i historikklisten, eller hele historikken.",
   "notice.projectHistoryTrimmedOpen": "Vis steg",
   "notice.historyLarge": "Dette designet har en stor angrehistorikk: omtrent {size}. Det gjør lagringen treg og kan presse nettleseren mot minnegrensen. Slett de største stegene, eller hele historikken, når du ikke trenger dem lenger.",

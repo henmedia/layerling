@@ -184,7 +184,7 @@ Per saperne di più: [I tuoi progetti, il tuo backup](chapter:files-and-saving#i
 
 ### Il progetto non viene salvato, anche se lo spazio di archiviazione è quasi vuoto. E adesso?
 
-Allora lo spazio di archiviazione del browser per layerling.com è danneggiato: rifiuta ogni scrittura anche se c’è posto, e non aiutano né l’eliminazione di progetti né un aggiornamento. Metti prima al sicuro i tuoi progetti: questo con l’esportazione in .lyl, gli altri con {{ui:dashboard.backupAll}} nella pagina iniziale. Poi elimina i dati del sito layerling.com nelle impostazioni del browser (in Chrome in `chrome://settings/content/all`; vale anche per l’app installata), riapri layerling e recupera tutto con {{ui:dashboard.restoreBackup}}. Se il messaggio torna, controlla quanto spazio libero resta sul disco.
+Allora lo spazio di archiviazione del browser per layerling.com è danneggiato: rifiuta ogni scrittura anche se c’è posto, e non aiutano né l’eliminazione di progetti né un aggiornamento. Metti prima al sicuro i tuoi progetti: questo con l’esportazione in .lyl, gli altri con {{ui:dashboard.backupAll}} nella pagina iniziale. Poi elimina i dati del sito layerling.com nelle impostazioni del browser (in Chrome in `chrome://settings/content/all`; vale anche per l’app installata), riapri layerling e recupera tutto con {{ui:dashboard.restoreBackup}}. Se il messaggio torna, controlla quanto spazio libero resta sul disco. L'avviso rosso si può comprimere in una piccola striscia con la freccia in alto a destra e spostare dalla barra del titolo.
 
 Per saperne di più: [I tuoi progetti, il tuo backup](chapter:files-and-saving#i-tuoi-progetti-il-tuo-backup)
 

@@ -6562,6 +6562,8 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "notice.designNotSavedHintCopy": "Uusimmat muutoksesi ovat vain tässä välilehdessä: älä sulje tai lataa sitä uudelleen. Tallenna kopio valinnalla Vie → LYL.",
   "notice.storageBroken": "Selain kieltäytyy tallentamasta mitään layerling-ohjelmalle, vaikka suurin osa sen tilasta on vapaana: tämän sivuston tallennustila on vioittunut, eikä suunnitelmien poistaminen auta. Tallenna tämä suunnitelma valinnalla Vie → LYL ja muut aloitussivun painikkeella ”{backupAll}”. Poista sitten sivuston layerling.com tiedot selaimen asetuksista (Chromessa: chrome://settings/content/all), avaa layerling uudelleen ja palauta varmuuskopio.",
   "notice.designNotSavedDetail": "Lisätiedot: {detail}",
+  "notice.designNotSavedFold": "Pienennä",
+  "notice.designNotSavedUnfold": "Näytä ilmoitus",
   "notice.projectHistoryTrimmed": "Tämä suunnitelma on suuri: selaimeen tallennettu kopio säilyttää vain {kept} viimeisintä historiavaihetta (yhteensä {total}). Keventääksesi sitä poista suurimmat vaiheet historialuettelosta tai poista koko historia.",
   "notice.projectHistoryTrimmedOpen": "Näytä vaiheet",
   "notice.historyLarge": "Tällä suunnitelmalla on suuri kumoamishistoria: noin {size}. Se hidastaa tallentamista ja voi viedä selaimen muistirajan äärelle. Poista suurimmat vaiheet tai koko historia, kun et enää tarvitse niitä.",

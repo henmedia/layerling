@@ -35,6 +35,23 @@
   },
   {
     "topic": {
+      "de": "Speichern",
+      "en": "Saving"
+    },
+    "title": {
+      "de": "Die rote Meldung „nicht gespeichert“ lässt sich wegklappen und verschieben",
+      "en": "The red \"not saved\" note can be folded away and moved"
+    },
+    "body": {
+      "de": "Solange das Speichern nicht klappt, bleibt die rote Meldung stehen und lag mitten auf der Arbeitsfläche. Mit dem Pfeil oben rechts klappst du sie zu einem schmalen Streifen unten links zusammen, und an ihrer Titelleiste schiebst du sie dorthin, wo sie nicht stört. Der Streifen bleibt, bis das Speichern wieder klappt; eine andere Ursache klappt sie wieder auf.",
+      "en": "While saving does not work the red note stays, and it lay in the middle of the work area. The arrow at its top right folds it to a small strip in the lower left corner, and its title bar moves it where it is out of your way. The strip stays until saving works again; a different reason opens it again."
+    },
+    "guide": {
+      "section": "faqStorageBroken"
+    }
+  },
+  {
+    "topic": {
       "de": "Gridfinity",
       "en": "Gridfinity"
     },

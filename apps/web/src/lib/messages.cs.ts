@@ -6560,6 +6560,8 @@ export const MESSAGES_CS: Record<MessageKey, string> = {
   "notice.designNotSavedHintCopy": "Nejnovější změny jsou jen v této kartě: nezavírejte ji ani ji znovu nenačítejte. Uložte si kopii přes Export → LYL.",
   "notice.storageBroken": "Prohlížeč pro layerling nic neuloží, přestože má většinu místa volnou: jeho úložiště pro tento web je poškozené a mazání návrhů nepomůže. Tento návrh si uložte přes Export → LYL a ostatní přes „{backupAll}“ na úvodní stránce. Pak v nastavení prohlížeče smažte data webu layerling.com (v Chromu: chrome://settings/content/all), znovu otevřete layerling a obnovte zálohu.",
   "notice.designNotSavedDetail": "Podrobnosti: {detail}",
+  "notice.designNotSavedFold": "Sbalit",
+  "notice.designNotSavedUnfold": "Zobrazit hlášení",
   "notice.projectHistoryTrimmed": "Tento projekt je velký: uložená kopie v prohlížeči si ponechává jen posledních {kept} z {total} kroků historie. Aby byl lehčí, smažte v seznamu historie největší kroky, nebo celou historii.",
   "notice.projectHistoryTrimmedOpen": "Zobrazit kroky",
   "notice.historyLarge": "Tento návrh nese velkou historii kroků: asi {size}. Ukládání je pak pomalé a prohlížeč může narazit na hranici paměti. Až je nebudete potřebovat, smažte největší kroky nebo celou historii.",

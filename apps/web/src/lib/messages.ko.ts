@@ -6562,6 +6562,8 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "notice.designNotSavedHintCopy": "최신 변경 사항은 이 탭에만 있으므로 닫거나 새로고침하지 마세요. 내보내기 → LYL로 사본을 저장하세요.",
   "notice.storageBroken": "공간이 대부분 비어 있는데도 브라우저가 layerling의 데이터 저장을 거부하고 있습니다. 이 사이트용 저장소가 손상되었으며 디자인을 삭제해도 해결되지 않습니다. 이 디자인은 내보내기 → LYL로 저장하고, 다른 디자인은 시작 페이지의 “{backupAll}”으로 저장하세요. 그런 다음 브라우저 설정(Chrome: chrome://settings/content/all)에서 layerling.com의 사이트 데이터를 삭제하고 layerling을 다시 열어 백업을 복원하세요.",
   "notice.designNotSavedDetail": "세부 정보: {detail}",
+  "notice.designNotSavedFold": "접기",
+  "notice.designNotSavedUnfold": "알림 펼치기",
   "notice.projectHistoryTrimmed": "이 디자인은 크기가 큽니다. 브라우저에 저장된 사본에는 전체 {total}개 작업 단계 중 최근 {kept}개만 보관됩니다. 용량을 줄이려면 작업 내역 목록에서 가장 큰 단계나 전체 내역을 삭제하세요.",
   "notice.projectHistoryTrimmedOpen": "단계 표시",
   "notice.historyLarge": "이 디자인은 약 {size} 크기의 방대한 실행 취소 내역을 포함하고 있습니다. 이로 인해 저장 속도가 느려지고 브라우저 메모리 한계에 도달할 수 있습니다. 더 이상 필요하지 않다면 가장 큰 단계나 전체 내역을 삭제하세요.",

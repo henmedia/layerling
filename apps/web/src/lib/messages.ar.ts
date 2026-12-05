@@ -6675,6 +6675,8 @@ export const MESSAGES_AR: Partial<Record<MessageKey, string>> = {
   "notice.designNotSavedHintCopy": "أحدث تغييراتك موجودة في علامة التبويب هذه فقط: لا تغلقها ولا تعِد تحميلها. احتفظ بنسخة عبر تصدير ← LYL.",
   "notice.storageBroken": "يرفض المتصفح حفظ أي شيء لـ layerling رغم أن معظم مساحته فارغة: تخزينه لهذا الموقع تالف، وحذف التصاميم لن يفيد. احفظ هذا التصميم عبر «تصدير» ← LYL والباقي عبر «{backupAll}» في صفحة البداية. ثم احذف بيانات موقع layerling.com من إعدادات المتصفح (في Chrome: chrome://settings/content/all)، وافتح layerling من جديد واستعد النسخة الاحتياطية.",
   "notice.designNotSavedDetail": "التفاصيل: {detail}",
+  "notice.designNotSavedFold": "طيّ",
+  "notice.designNotSavedUnfold": "إظهار الملاحظة",
   "notice.projectHistoryTrimmed": "هذا التصميم كبير: النسخة المحفوظة في المتصفح تحتفظ فقط بآخر خطوات السجل ({kept} من {total}). لتخفيفه، احذف أكبر خطواته في قائمة السجل، أو السجل كله.",
   "notice.projectHistoryTrimmedOpen": "عرض الخطوات",
   "notice.historyLarge": "يحمل هذا التصميم سجل تراجع كبيرًا: حوالي {size}. هذا يبطئ الحفظ وقد يوصل المتصفح إلى حد ذاكرته. احذف أكبر الخطوات، أو السجل كله، عندما لا تحتاج إليها.",

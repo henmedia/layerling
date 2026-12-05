@@ -6588,6 +6588,8 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "notice.designNotSavedHintCopy": "Deine neuesten Änderungen gibt es nur in diesem Tab: Schließ ihn nicht und lade ihn nicht neu. Sichere eine Kopie mit Exportieren → LYL.",
   "notice.storageBroken": "Der Browser speichert für layerling gar nichts mehr, obwohl der meiste Platz frei ist: Sein Speicher für diese Seite ist beschädigt, und Entwürfe zu löschen hilft nicht. Sichere diesen Entwurf mit Export → LYL und die anderen mit „{backupAll}“ auf der Startseite. Lösche danach in den Einstellungen des Browsers die Websitedaten von layerling.com (in Chrome: chrome://settings/content/all), öffne layerling neu und spiele die Sicherung zurück.",
   "notice.designNotSavedDetail": "Einzelheiten: {detail}",
+  "notice.designNotSavedFold": "Zuklappen",
+  "notice.designNotSavedUnfold": "Meldung aufklappen",
   "notice.projectHistoryTrimmed": "Dieser Entwurf ist groß: Die gespeicherte Kopie im Browser behält nur die letzten {kept} von {total} Verlaufsschritten. Um ihn leichter zu machen, lösche in der Liste des Verlaufs die größten Schritte oder den ganzen Verlauf.",
   "notice.projectHistoryTrimmedOpen": "Schritte zeigen",
   "notice.historyLarge": "Dieser Entwurf trägt einen großen Verlauf mit sich: etwa {size}. Das macht das Speichern langsam und kann den Browser an seine Speichergrenze bringen. Lösche die größten Schritte oder den ganzen Verlauf, sobald du sie nicht mehr brauchst.",

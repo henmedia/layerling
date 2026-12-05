@@ -6668,6 +6668,8 @@ export const MESSAGES_ES: Partial<Record<MessageKey, string>> = {
   "notice.designNotSavedHintCopy": "Tus cambios más recientes solo están en esta pestaña: no la cierres ni la recargues. Guarda una copia con Exportar → LYL.",
   "notice.storageBroken": "El navegador no guarda nada de layerling, aunque tiene libre la mayor parte del espacio: su almacenamiento para este sitio está dañado y borrar diseños no servirá. Guarda este diseño con Export → LYL y los demás con «{backupAll}» en la página de inicio. Después borra los datos del sitio layerling.com en los ajustes del navegador (en Chrome: chrome://settings/content/all), vuelve a abrir layerling y restaura la copia.",
   "notice.designNotSavedDetail": "Detalles: {detail}",
+  "notice.designNotSavedFold": "Plegar",
+  "notice.designNotSavedUnfold": "Mostrar el aviso",
   "notice.projectHistoryTrimmed": "Este diseño es grande: la copia guardada en el navegador solo conserva los últimos {kept} de {total} pasos del historial. Para aligerarlo, borra sus pasos más grandes en la lista del historial, o todo el historial.",
   "notice.projectHistoryTrimmedOpen": "Ver pasos",
   "notice.historyLarge": "Este diseño lleva un historial de deshacer grande: unos {size}. Eso hace lento el guardado y puede llevar al navegador a su límite de memoria. Borra los pasos más grandes, o todo el historial, cuando ya no los necesites.",
