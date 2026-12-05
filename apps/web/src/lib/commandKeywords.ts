@@ -115,7 +115,11 @@ export const SHAPE_KEYWORDS: Readonly<Record<string, readonly string[]>> = {
   "archPart-signs": ["sign", "hanging sign", "tavern", "inn", "shop sign", "coat of arms", "schild", "aushängeschild", "nasenschild", "gasthaus", "wirtshaus", "wappen", "ladenschild"],
   "archPart-roof": ["dormer", "chimney", "roof window", "smoke", "gaube", "dachgaube", "kamin", "schornstein", "dachfenster", "rauch", "lucarne", "cheminée"],
   // The French names have left the carpenter's and the machinist's words behind; the old ones still find the shape.
-  skadis: ["skadis", "skådis", "ikea", "pegboard", "peg board", "lochwand", "lochplatte", "pegboard hook", "haken", "wandhalter", "wall mount", "hook"],
+  skadis: ["skadis", "skådis", "nordic", "wall-system", "wall system", "pegboard", "peg board", "lochwand", "lochplatte", "pegboard hook", "haken", "wandhalter", "wall mount", "hook"],
+  // The bin, the cup and the board beside the hook.
+  skadisBin: ["skadis", "skådis", "nordic", "wall-system", "wall system", "pegboard", "bin", "box", "tray", "shelf", "kiste", "schale", "kasten", "ablage", "behälter", "skapa"],
+  skadisCup: ["skadis", "skådis", "nordic", "wall-system", "wall system", "pegboard", "cup", "round", "holder", "pen", "spray", "becher", "rund", "halter", "stifte", "köcher", "dose"],
+  skadisBoard: ["skadis", "skådis", "nordic", "wall-system", "wall system", "pegboard", "peg board", "board", "panel", "lochwand", "lochplatte", "platte", "wand", "skrädda", "skraedda"],
   dovetail: ["queue d'aronde", "schwalbenschwanz", "trapezoid", "trapèze"],
   bentTube: ["tube courbé", "tube plié", "gebogenes rohr", "rohrbogen"],
   counterbore: ["lamage", "senkbohrung", "zylindersenkung", "drill point", "bohrerspitze", "slotted hole", "langloch", "chamfer", "fase", "chanfrein"],

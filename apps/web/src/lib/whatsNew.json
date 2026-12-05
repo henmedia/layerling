@@ -460,12 +460,12 @@
           "en": "New shapes"
         },
         "title": {
-          "de": "Skådis-Haken für die IKEA-Lochwand",
-          "en": "Skådis hook for the IKEA pegboard"
+          "de": "Nordic Hook für Lochwände",
+          "en": "Nordic Hook for pegboards"
         },
         "body": {
-          "de": "Eine Platte mit Haken für die IKEA-Skådis-Lochwand, in der Formenbibliothek unter „Systeme und Vorlagen“. Oben sitzt eine Reihe Haken im Abstand von 40 mm, die durch die Schlitze fallen, weiter unten stützen Zapfen, damit die Platte nicht kippt. Breite, Höhe, Plattendicke und das Spiel im Schlitz stellst du ein.",
-          "en": "A plate with hooks for the IKEA Skådis pegboard, in the shape library under Systems & templates. A row of hooks 40 mm apart along the top drops through the slots, and pegs further down keep the plate from tilting. Width, height, plate thickness and the room in the slot are set in the inspector."
+          "de": "Eine Platte mit Haken für Lochwände mit 5 × 15 mm großen Schlitzen im 40-mm-Raster, in der Formenbibliothek unter „Wall-System“. Oben sitzt eine Reihe Haken im Abstand von 40 mm, die durch die Schlitze fallen, weiter unten stützen Zapfen, damit die Platte nicht kippt. Breite, Höhe, Plattendicke und das Spiel im Schlitz stellst du ein.",
+          "en": "A plate with hooks for pegboards with 5 × 15 mm slots on a 40 mm grid, in the shape library under Wall-System. A row of hooks 40 mm apart along the top drops through the slots, and pegs further down keep the plate from tilting. Width, height, plate thickness and the room in the slot are set in the inspector."
         },
         "guide": {
           "section": "skadis"

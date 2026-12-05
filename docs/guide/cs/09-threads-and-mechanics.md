@@ -228,13 +228,23 @@ V poli {{ui:toolInsert.base}} zvolíte, k čemu vložka je:
 
 Řádek pod nastavením uvádí hotovou velikost. {{ui:toolInsert.ok}} postaví vložku doprostřed podložky jako skupinu z podnosu a jeho výřezů: otevřete skupinu, chcete-li jedno lůžko prohloubit, posunout prohlubeň pro prsty nebo změnit podnos. Než začnete velkou vložku tisknout, porovnejte jeden rozměr v pohledu se skutečným nástrojem.
 
-## IKEA Skådis
+## Wall-System
 
-{{ui:shape.skadis}} (knihovna tvarů, v {{ui:library.section.systems}}) věší věci na děrovanou desku IKEA Skådis. Stojí tak, jak visí na stěně: destička s háčky vzadu, které zapadnou do štěrbin desky, 5 × 15 mm v rastru 40 mm, v desce silné asi 5 mm. Šířka a výška jsou rozměry destičky. Nahoře vede řada háčků po 40 mm, tolik, kolik se vejde do šířky: 30 mm dá jeden háček, 80 mm dva. Každých 40 mm níže, kam destička sahá, přidá řadu kolíků, aby se nenakláněla. {{ui:prop.skadisPlate}} určuje tloušťku destičky a {{ui:prop.skadisClearance}} vůli na stranu ve štěrbinách, 0,2 mm, pokud ji nezměníte: větší, když háček jde ztuha, menší, když se viklá.
+{{ui:shape.skadis}} (knihovna tvarů, v {{ui:library.section.wallSystem}}) věší věci na děrovanou desku. Stojí tak, jak visí na stěně: destička s háčky vzadu, které zapadnou do štěrbin desky, 5 × 15 mm v rastru 40 mm, v desce silné asi 5 mm. Šířka a výška jsou rozměry destičky. Nahoře vede řada háčků po 40 mm, tolik, kolik se vejde do šířky: 30 mm dá jeden háček, 80 mm dva. Každých 40 mm níže, kam destička sahá, přidá řadu kolíků, aby se nenakláněla. {{ui:prop.skadisPlate}} určuje tloušťku destičky a {{ui:prop.skadisClearance}} vůli na stranu ve štěrbinách, 0,2 mm, pokud ji nezměníte: větší, když háček jde ztuha, menší, když se viklá.
 
 {{ui:prop.skadisFillet}} zaoblí vnitřní roh nad každým háčkem a čepem, kde vychází z destičky, aby zatížení destičky netahalo za ostrý vrub; nový háček má 1 mm. Zaobluje se jen horní strana: spodní leží na okraji štěrbiny a zobáček doléhá na zadní stranu desky, takže zůstávají ostré. Zaoblení vchází do štěrbiny spolu s háčkem, proto má nejvýš 2 mm a při malé vůli méně, například 1 mm při vůli 0,1 mm.
 
+{{ui:prop.skadisRound}} zaoblí i vnější hrany, 0 mm, dokud to nezměníte: hrany a rohy háčků, západek a čepů a viditelné hrany destičky, krabičky nebo kelímku. Materiál jen ubírá, takže háčky štěrbinou dál projdou, a je nejvýš 1,5 mm, polovina 3 mm silné západky, aby každý háček měl rovnou plochu, na které leží. Obě zaoblení fungují i u krabičky a kelímku.
+
 Přiložte k přední straně destičky to, co má držet – hrnek, poličku, krabičku – a seskupte obojí do jednoho dílu. Pověsíte ho tak, že háčky zasunete rovně do štěrbin a díl necháte sjet dolů; sejmete ho nadzvednutím. Tiskněte ho položený na přední straně, háčky nahoru, s podpěrami pod výstupky, které sahají dolů za desku.
+
+### Krabice, kelímek a děrovaná deska
+
+Hned za ním jsou v knihovně tři další položky. {{ui:shape.skadisBin}} je nahoře otevřená krabice, {{ui:shape.skadisCup}} kulatý kelímek před zadní destičkou, obojí vzadu se stejnými háčky jako Nordic Hook. {{ui:shape.skadisBoard}} je samotná děrovaná deska, v libovolné velikosti. Všechny tři jsou Nordic Hook s jinou hodnotou v {{ui:prop.skadisPart}}, takže mezi nimi můžete přepínat ve vlastnostech.
+
+Krabice a kelímek s velikostí přibírají háčky: když je roztáhnete do šířky, dostanou každých 40 mm další sloupec háčků, do výšky další řadu kolíků, a háčky si drží velikost, kterou deska potřebuje, místo aby se natahovaly. Řádek pod šířkou říká, kolik jich je. Šířka a výška krabice jsou její vlastní; {{ui:prop.skadisBinDepth}} se měří zepředu až dozadu k desce a háčky za ní se přičítají navíc. {{ui:prop.skadisWall}} a {{ui:prop.skadisFloor}} určují, jak silné jsou stěny a dno, a {{ui:prop.skadisCornerRadius}} zaobluje oba přední rohy; zadní strana zůstává rovná u desky. Kelímek má místo šířky {{ui:prop.skadisDiameter}}: když hodnotu zadáte tam, zůstane kulatý; když změníte jen {{ui:prop.skadisCupDepth}} nebo potáhnete za úchyty, bude oválný. S dnem 0 je kelímek dole otevřený, kroužek pro sprej nebo roli lepicí pásky. Tiskněte krabici a kelímek vestoje tak, jak visí, otevřenou stranou nahoru; háčky vzadu vyčnívají jako krátké převisy.
+
+Deska má štěrbiny 5 × 15 mm ve sloupcích po 20 mm, každý druhý sloupec o 20 mm výš, a štěrbiny ve sloupci po 40 mm, jako u běžných děrovaných desek, takže na ni pasují háčky pro ně z obchodu i z knihovny. Šířka a výška jsou rozměry desky; štěrbiny ji vyplní, vystředěné, nejméně 7,5 mm od okraje. {{ui:prop.skadisBoard}} je 5 mm, jako u běžných děrovaných desek. {{ui:prop.skadisScrewHoles}} přidá do každého rohu, kde sloupec nemá štěrbinu, zahloubený otvor pro šroub 4 mm a za něj kulatý distanční sloupek, který drží desku od stěny; {{ui:prop.skadisSpacer}} je 8 mm, pokud hodnotu nezměníte: háčky sahají asi 4 mm za desku a potřebují tam místo. {{ui:prop.skadisClearance}} zvětší štěrbiny o tolik na každou stranu, protože tištěné otvory vycházejí o něco menší. Desku větší než podložka vaší tiskárny můžete rozdělit nástrojem {{ui:editor.tool.split}}. Tiskněte desku položenou na přední straně, sloupky nahoru.
 
 ## Pant
 
