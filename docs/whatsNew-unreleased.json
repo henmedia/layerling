@@ -83,5 +83,22 @@
     "guide": {
       "section": "splitting"
     }
+  },
+  {
+    "topic": {
+      "de": "Messen",
+      "en": "Measuring"
+    },
+    "title": {
+      "de": "Maßband: der zweite Punkt landet auf dem Körper, auf den du zeigst",
+      "en": "Tape measure: the second point lands on the body you point at"
+    },
+    "body": {
+      "de": "War ein Körper ausgewählt, maß das Maßband nur an ihm. Zeigtest du auf einen anderen Körper, fiel der Punkt auf die Druckplatte darunter, und die Zahl stimmte nicht. Jetzt rastet der Punkt zuerst an der Auswahl ein und sonst an jedem anderen sichtbaren Körper, auf Kanten und rechtwinklig gegenüber wie gewohnt.",
+      "en": "With a body selected, the tape measure only measured on that body. Pointing at another body dropped the point onto the build plate under it, and the number was wrong. Now the point snaps to the selection first and otherwise to any other visible body, onto edges and square across as usual."
+    },
+    "guide": {
+      "section": "tapeMeasure"
+    }
   }
 ]

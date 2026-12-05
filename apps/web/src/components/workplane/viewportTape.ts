@@ -699,6 +699,18 @@ export function pickModelTapeCandidate(
   return { x: surfaceHit.point.x, y: surfaceHit.point.y, z: surfaceHit.point.z, attachment, surfaceNormal, ...(thickness ? { thickness } : {}) };
 }
 
+/**
+ * Picks on the selected bodies first; where the pointer finds nothing on them, on every visible body, so a point over
+ * a body that is not selected lands on that body and not on the plate under it (Discussion #2123). With nothing
+ * selected, or everything, it picks once on all of them.
+ */
+export function pickTapeSelectionFirst<T extends { candidate: unknown }>(selectedIds: string[], visibleIds: string[], pickOn: (shapeIds: string[]) => T): T {
+  if (selectedIds.length === 0) return pickOn(visibleIds);
+  const onSelection = pickOn(selectedIds);
+  if (onSelection.candidate || visibleIds.every((id) => selectedIds.includes(id))) return onSelection;
+  return pickOn(visibleIds);
+}
+
 export function distanceToScreenSegment(x: number, y: number, ax: number, ay: number, bx: number, by: number) {
   const dx = bx - ax;
   const dy = by - ay;
