@@ -196,6 +196,8 @@ type WorkplaneViewportProps = {
   splitConnectorMarks?: SplitConnectorMarks | null;
   /** Stretch's length while the Split panel is in Stretch, for the dashed end plane (Discussion #2235); null otherwise. */
   splitStretchLength?: number | null;
+  /** Stretch moves the part behind the plane (Discussion #2428): the arrow and the dashed end plane point the other way. */
+  splitStretchFlipped?: boolean;
   /** The stretched parts, see-through, once the worker has them (Discussion #2235). */
   splitStretchPreview?: readonly WorkplaneShape[] | null;
   /** Dragging the plane's arrow head moves the plane along its normal. */
@@ -1931,6 +1933,7 @@ export function WorkplaneViewport({
   splitPlane = null,
   splitConnectorMarks = null,
   splitStretchLength = null,
+  splitStretchFlipped = false,
   splitStretchPreview = null,
   onSplitPositionChange,
   splitSurfacePick = false,
@@ -2924,6 +2927,8 @@ export function WorkplaneViewport({
   splitConnectorMarksRef.current = splitConnectorMarks;
   const splitStretchLengthRef = useRef(splitStretchLength);
   splitStretchLengthRef.current = splitStretchLength;
+  const splitStretchFlippedRef = useRef(splitStretchFlipped);
+  splitStretchFlippedRef.current = splitStretchFlipped;
   const onSplitPositionChangeRef = useRef(onSplitPositionChange);
   onSplitPositionChangeRef.current = onSplitPositionChange;
   const splitSurfacePickRef = useRef(splitSurfacePick);
@@ -4045,8 +4050,8 @@ export function WorkplaneViewport({
   }, [splitSurfacePick]);
 
   useEffect(() => {
-    syncSplitPlane(threeRef.current, splitPlane, splitHandleState !== null, selectedIds, splitConnectorMarks, splitStretchLength);
-  }, [splitHandleState, splitPlane, selectedIds, splitConnectorMarks, splitStretchLength]);
+    syncSplitPlane(threeRef.current, splitPlane, splitHandleState !== null, selectedIds, splitConnectorMarks, splitStretchLength, splitStretchFlipped);
+  }, [splitHandleState, splitPlane, selectedIds, splitConnectorMarks, splitStretchLength, splitStretchFlipped]);
 
   useLayoutEffect(() => {
     // The plane label carries the project name, so a rename has to redraw it.
@@ -4301,7 +4306,7 @@ export function WorkplaneViewport({
     perfRef.current.lastSample = performance.now();
     resetCamera(state);
     rebuildShapes(state, shapesRef.current, shapeOutlineIds(), false, placementWorkplaneRef.current);
-    syncSplitPlane(state, splitPlaneRef.current, false, selectedIdsRef.current, splitConnectorMarksRef.current, splitStretchLengthRef.current);
+    syncSplitPlane(state, splitPlaneRef.current, false, selectedIdsRef.current, splitConnectorMarksRef.current, splitStretchLengthRef.current, splitStretchFlippedRef.current);
 
     // The camera's glide brakes by the time since the last frame, not per frame (Discussion #1143).
     let lastFrameAt = performance.now();

@@ -6477,6 +6477,8 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "split.stretchSubtitle": "평면을 배치한 다음 해당 위치에서 바디를 늘립니다",
   "split.stretchTargetHint": "교차하는 각 개체는 하나의 바디로 유지되며 메시가 됩니다.",
   "split.stretchLength": "길이 변화 (마이너스: 짧게)",
+  "split.stretchFlip": "방향 뒤집기",
+  "split.stretchFlipHint": "화살표 뒤집기: 평면 반대쪽 부분이 반대 방향으로 이동합니다",
   "split.stretchHelp": "화살표가 가리키는 쪽의 파트가 이 거리만큼 이동하며 평면의 절단면이 그 사이를 채웁니다. 곧은 벽은 길어지고 나머지 부분은 크기를 유지합니다. 마이너스 값을 입력하면 화살표 쪽에서 해당 두께만큼 잘라내고 나머지를 뒤로 당깁니다. 길이를 조절하는 동안 점선 윤곽선이 이동된 쪽의 위치를 보여주고, 잠시 후 늘어난 부분이 반투명하게 표시됩니다.",
   "split.stretchApply": "늘리기/줄이기",
   "split.stretchApplying": "적용 중",

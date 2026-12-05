@@ -6477,6 +6477,8 @@ export const MESSAGES_RO: Partial<Record<MessageKey, string>> = {
   "split.stretchSubtitle": "Poziționează planul, apoi lungește corpul acolo",
   "split.stretchTargetHint": "Fiecare obiect intersectat rămâne un singur corp și devine o plasă (mesh).",
   "split.stretchLength": "Mai lung cu (minus: mai scurt)",
+  "split.stretchFlip": "Inversează direcția",
+  "split.stretchFlipHint": "Întoarce săgeata: se mută atunci partea de pe cealaltă parte a planului, în sens opus",
   "split.stretchHelp": "Partea de pe latura spre care arată săgeata se mută atât de departe, iar secțiunea prin corp la nivelul planului umple golul: pereții drepți devin mai lungi, restul își păstrează dimensiunea. O valoare negativă scoate o felie de această grosime de pe latura săgeții și mută restul înapoi. În timp ce schimbi lungimea, un contur întrerupt arată unde ajunge partea mutată, iar puțin după aceea partea întinsă este afișată transparentă.",
   "split.stretchApply": "Întinde",
   "split.stretchApplying": "Se întinde",

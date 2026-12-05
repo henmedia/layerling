@@ -6493,6 +6493,8 @@ export const MESSAGES_HE: Partial<Record<MessageKey, string>> = {
   "split.stretchSubtitle": "הצבת המישור, ואז הארכת הגוף שם",
   "split.stretchTargetHint": "כל גוף שנחתך נשאר גוף אחד והופך לרשת.",
   "split.stretchLength": "ארוך יותר ב- (מינוס: קצר יותר)",
+  "split.stretchFlip": "הפוך כיוון",
+  "split.stretchFlipHint": "הפוך את החץ: אז זז החלק שבצד השני של המישור, בכיוון ההפוך",
   "split.stretchHelp": "החלק בצד שהחץ מצביע אליו מתרחק במרחק הזה, והחתך דרך הגוף במישור ממלא את הפער: דפנות ישרות מתארכות, כל השאר שומר על גודלו. ערך מינוס מוציא פרוסה בעובי הזה בצד החץ ומזיז את השאר בחזרה. בזמן שינוי האורך, קו מתאר מקווקו מראה לאן מגיע הצד המוזז, וכעבור רגע החלק המוארך מוצג שקוף למחצה.",
   "split.stretchApply": "מתיחה",
   "split.stretchApplying": "מותח",

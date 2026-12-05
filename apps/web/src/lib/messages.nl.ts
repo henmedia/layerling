@@ -6502,6 +6502,8 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "split.stretchSubtitle": "Plaats het vlak en maak het lichaam daar langer",
   "split.stretchTargetHint": "Elk doorsneden object blijft één lichaam en wordt een mesh.",
   "split.stretchLength": "Langer met (min: korter)",
+  "split.stretchFlip": "Richting omdraaien",
+  "split.stretchFlipHint": "Draai de pijl om: dan schuift het deel aan de andere kant van het vlak, de andere kant op",
   "split.stretchHelp": "Het deel aan de kant waar de pijl naar wijst schuift zo ver op, en de doorsnede van het lichaam bij het vlak vult de opening: rechte wanden worden langer, al het andere houdt zijn maat. Een negatieve waarde haalt aan de kant van de pijl een plak van die dikte weg en schuift de rest terug. Terwijl je de lengte aanpast, toont een gestippelde omtrek waar de verschoven kant terechtkomt, en even later verschijnt het uitgerekte deel doorschijnend.",
   "split.stretchApply": "Uitrekken",
   "split.stretchApplying": "Bezig met uitrekken",

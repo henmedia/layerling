@@ -6485,6 +6485,8 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "split.stretchSubtitle": "平面を置いてから、そこでボディを長くします",
   "split.stretchTargetHint": "平面と交わる各オブジェクトは1つのボディのままで、メッシュになります。",
   "split.stretchLength": "長くする長さ（マイナスで短く）",
+  "split.stretchFlip": "向きを反転",
+  "split.stretchFlipHint": "矢印を反転: 平面の反対側の部分が逆向きに動きます",
   "split.stretchHelp": "矢印の向いている側の部分がこれだけはなれ、平面でボディを切った形がすき間をうめます。まっすぐな壁は長くなり、ほかのものは大きさが変わりません。マイナスの値では、矢印の側からその厚さの部分を取りのぞき、のこりをもどします。長さを変えているあいだ、点線のりんかくが動かした側の行き先をしめし、すこしあとで、のばした部分がすけて見えます。",
   "split.stretchApply": "のばす",
   "split.stretchApplying": "のばしています",

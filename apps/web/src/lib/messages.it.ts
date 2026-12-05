@@ -6558,6 +6558,8 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "split.stretchSubtitle": "Posiziona il piano, poi allunga il corpo in quel punto",
   "split.stretchTargetHint": "Ogni oggetto intersecato resta un solo corpo e diventa una mesh.",
   "split.stretchLength": "Più lungo di (meno: più corto)",
+  "split.stretchFlip": "Inverti direzione",
+  "split.stretchFlipHint": "Gira la freccia: si sposta allora la parte dall'altro lato del piano, nella direzione opposta",
   "split.stretchHelp": "La parte sul lato verso cui punta la freccia si sposta di questa lunghezza, e la sezione del corpo sul piano riempie lo spazio: le pareti dritte si allungano, tutto il resto mantiene le sue dimensioni. Un valore negativo toglie una fetta di questo spessore sul lato della freccia e riavvicina il resto. Mentre modifichi la lunghezza, un contorno tratteggiato mostra dove finisce il lato spostato e, un attimo dopo, la parte allungata appare in trasparenza.",
   "split.stretchApply": "Allunga",
   "split.stretchApplying": "Allungamento in corso",

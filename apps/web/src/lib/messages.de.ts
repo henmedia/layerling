@@ -6501,6 +6501,8 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "split.stretchSubtitle": "Ebene setzen, dann den Körper dort verlängern",
   "split.stretchTargetHint": "Jedes geschnittene Objekt bleibt ein Körper und wird zu einem Netz.",
   "split.stretchLength": "Länger um (minus: kürzer)",
+  "split.stretchFlip": "Richtung umkehren",
+  "split.stretchFlipHint": "Pfeil umdrehen: Dann rückt der Teil auf der anderen Seite der Ebene, in die andere Richtung",
   "split.stretchHelp": "Der Teil auf der Seite, in die der Pfeil zeigt, rückt um diese Länge weg, und der Schnitt durch den Körper an der Ebene füllt die Lücke: Gerade Wände werden länger, alles andere behält seine Größe. Ein Minuswert nimmt auf der Pfeilseite eine so dicke Scheibe heraus und rückt den Rest zurück. Während du die Länge änderst, zeigt ein gestrichelter Umriss, wohin die Pfeilseite rückt, und kurz darauf siehst du den gestreckten Teil durchscheinend.",
   "split.stretchApply": "Strecken",
   "split.stretchApplying": "Streckt",

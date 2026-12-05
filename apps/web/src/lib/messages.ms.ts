@@ -6477,6 +6477,8 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "split.stretchSubtitle": "Laraskan kedudukan satah, kemudian panjangkan atau pendekkan badan di situ",
   "split.stretchTargetHint": "Setiap objek yang dipotong kekal sebagai satu badan dan menjadi mesh.",
   "split.stretchLength": "Tambah panjang (nilai negatif: pendekkan)",
+  "split.stretchFlip": "Terbalikkan arah",
+  "split.stretchFlipHint": "Pusingkan anak panah: bahagian di sebelah lain satah pula yang bergerak, ke arah bertentangan",
   "split.stretchHelp": "Bahagian pada arah yang ditunjukkan oleh anak panah akan dialihkan sejauh nilai ini, dan potongan pada badan di satah tersebut akan mengisi ruang: dinding lurus menjadi lebih panjang, manakala bahagian lain mengekalkan saiznya. Nilai negatif membuang hirisan setebal itu pada sisi anak panah dan mengalihkan bahagian selebihnya ke belakang. Semasa panjang diubah, garis putus-putus menunjukkan kedudukan bahagian yang dialihkan; tidak lama kemudian, bahagian yang diregangkan dipaparkan secara lut sinar.",
   "split.stretchApply": "Regangkan",
   "split.stretchApplying": "Sedang meregang",

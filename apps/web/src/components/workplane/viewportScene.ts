@@ -1272,7 +1272,7 @@ export type SplitConnectorMarks = {
   tongues?: ReadonlyArray<{ foot: ReadonlyArray<readonly [number, number, number]>; top: ReadonlyArray<readonly [number, number, number]>; rise: readonly [number, number, number] }>;
 };
 
-export function syncSplitPlane(state: ThreeState | null, plane: ModelSplitPlane | null, handleActive = false, selectedIds: readonly string[] = [], connectorMarks: SplitConnectorMarks | null = null, stretchLength: number | null = null) {
+export function syncSplitPlane(state: ThreeState | null, plane: ModelSplitPlane | null, handleActive = false, selectedIds: readonly string[] = [], connectorMarks: SplitConnectorMarks | null = null, stretchLength: number | null = null, stretchFlipped = false) {
   if (!state) return;
   disposeChildren(state.splitLayer);
   if (!plane) {
@@ -1357,6 +1357,9 @@ export function syncSplitPlane(state: ThreeState | null, plane: ModelSplitPlane 
     return [shaft, cone];
   };
   normalGuide.add(...arrowParts("#fffcf7", Math.max(0.5, normalLength * 0.022), 902.5), ...arrowParts(handleActive ? "#f0973a" : "#d3710c", 0, 903));
+  // Stretch turned round (Discussion #2428): the arrow points to the side that moves, behind the plane.
+  const side = stretchFlipped ? -1 : 1;
+  if (stretchFlipped) normalGuide.rotation.x = Math.PI;
   if (!evenly) root.add(normalGuide);
 
   // The cone alone is a small target; this invisible ball around it takes the
@@ -1365,7 +1368,7 @@ export function syncSplitPlane(state: ThreeState | null, plane: ModelSplitPlane 
     new THREE.SphereGeometry(headLength * 1.5, 12, 8),
     new THREE.MeshBasicMaterial({ visible: false }),
   );
-  handleHit.position.set(0, 0, normalLength / 2 - headLength / 2);
+  handleHit.position.set(0, 0, side * (normalLength / 2 - headLength / 2));
   handleHit.userData.splitPlaneHandle = true;
   if (!evenly) root.add(handleHit);
 
@@ -1375,7 +1378,7 @@ export function syncSplitPlane(state: ThreeState | null, plane: ModelSplitPlane 
   if (stretchLength !== null && Math.abs(stretchLength) >= 0.001) {
     const end = new THREE.Group();
     end.name = "SplitStretchEnd";
-    end.position.set(0, 0, Math.abs(stretchLength));
+    end.position.set(0, 0, side * Math.abs(stretchLength));
     const endFill = new THREE.Mesh(
       surface.geometry,
       new THREE.MeshBasicMaterial({ color: "#d07313", transparent: true, opacity: 0.1, side: THREE.DoubleSide, depthWrite: false }),

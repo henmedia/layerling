@@ -6477,6 +6477,8 @@ export const MESSAGES_PT_PT: Partial<Record<MessageKey, string>> = {
   "split.stretchSubtitle": "Posiciona o plano e aumenta o comprimento do sólido nesse local",
   "split.stretchTargetHint": "Cada objeto intersetado mantém-se como um único sólido e é convertido numa malha.",
   "split.stretchLength": "Aumento do comprimento (negativo: redução)",
+  "split.stretchFlip": "Inverter direção",
+  "split.stretchFlipHint": "Virar a seta: passa a mover-se a parte do outro lado do plano, no sentido contrário",
   "split.stretchHelp": "A parte do lado para onde aponta a seta afasta-se esta distância, e a secção do sólido no plano prolonga-se para preencher o espaço: as paredes retas ficam mais compridas e tudo o resto mantém as dimensões. Um valor negativo retira uma fatia dessa espessura do lado da seta e aproxima a parte restante. Ao alterar o comprimento, um contorno tracejado mostra onde fica o lado deslocado e, pouco depois, a peça esticada surge em transparência.",
   "split.stretchApply": "Alongar",
   "split.stretchApplying": "A alongar",
