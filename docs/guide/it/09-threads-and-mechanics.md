@@ -231,6 +231,8 @@ La riga sotto le impostazioni indica la misura finale. {{ui:toolInsert.ok}} mett
 
 ## Wall-System
 
+Adatto ai pannelli forati IKEA Skådis: fessure da 5 × 15 mm su una griglia da 40 mm, pannelli spessi circa 5 mm. Non affiliato a IKEA.
+
 Il {{ui:shape.skadis}} (libreria delle forme, in {{ui:library.section.wallSystem}}) appende oggetti a un pannello forato. Sta come pende dalla parete: una piastra con ganci sul retro che entrano nelle fessure del pannello, di 5 × 15 mm su una griglia di 40 mm, in un pannello spesso circa 5 mm. Larghezza e altezza sono quelle della piastra. In alto corre una fila di ganci a 40 mm l'uno dall'altro, quanti ne stanno nella larghezza: 30 mm danno un gancio, 80 mm due. Ogni 40 mm più in basso, fin dove arriva la piastra, una fila di perni le impedisce di inclinarsi. {{ui:prop.skadisPlate}} imposta lo spessore della piastra e {{ui:prop.skadisClearance}} il gioco per lato nelle fessure, 0,2 mm se non lo cambi: più grande se il gancio entra a fatica, più piccolo se balla.
 
 {{ui:prop.skadisFillet}} arrotonda l'angolo interno sopra ogni gancio e perno, dove esce dalla piastra, così un carico sulla piastra non tira su un intaglio vivo; un gancio nuovo ha 1 mm. Viene arrotondato solo il lato superiore: quello inferiore poggia sul bordo della fessura e il dente si appoggia al retro del pannello, quindi restano a spigolo vivo. L'arrotondamento entra nella fessura con il gancio, quindi è al massimo 2 mm, e meno con poco gioco, per esempio 1 mm con 0,1 mm di gioco.

@@ -4144,6 +4144,7 @@ export const MESSAGES_FR: Partial<Record<MessageKey, string>> = {
   "prop.skadisRound": "Arrondir les arêtes",
   "skadis.roundHint": "Arrondit seulement les arêtes extérieures des crochets, ergots et tenons qui entrent dans les fentes, et le bras d'une forme de crochet ; la plaque, la boîte et le gobelet gardent leurs arêtes. Jusqu'à {max} mm, la moitié de la pièce la plus fine dans la fente, pour que les crochets y passent encore et reposent à plat. 0 laisse les arêtes vives.",
   "skadis.partLabel": "Étiquette",
+  "skadis.fitsHint": "Compatible avec les panneaux perforés IKEA Skådis : fentes de 5 × 15 mm sur une grille de 40 mm, panneaux d'environ 5 mm d'épaisseur. Sans lien avec IKEA.",
   "prop.skadisLabel": "Porte-étiquette",
   "prop.skadisLabelWidth": "Largeur de l'étiquette",
   "prop.skadisLabelHeight": "Hauteur de l'étiquette",

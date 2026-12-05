@@ -230,6 +230,8 @@ A linha abaixo das configurações mostra o tamanho final. {{ui:toolInsert.ok}} 
 
 ## Wall-System
 
+Serve em painéis perfurados IKEA Skådis: fendas de 5 × 15 mm numa grade de 40 mm, painéis com cerca de 5 mm de espessura. Sem ligação com a IKEA.
+
 O {{ui:shape.skadis}} (biblioteca de formas, em {{ui:library.section.wallSystem}}) pendura coisas em um painel perfurado. Ele fica em pé como se pendura na parede: uma placa com ganchos atrás que entram nas fendas do painel, que medem 5 × 15 mm em uma grade de 40 mm em um painel com cerca de 5 mm de espessura. Largura e altura são as da placa. Uma fileira de ganchos separados por 40 mm corre pelo topo dela, tantos quantos cabem na largura: 30 mm dão um gancho, 80 mm dão dois. A cada 40 mm mais para baixo que a placa alcançar entra uma fileira de pinos que a impedem de inclinar. {{ui:prop.skadisPlate}} define a espessura da placa, e {{ui:prop.skadisClearance}} a folga de cada lado nas fendas, 0,2 mm até você mudar: aumente se o gancho for difícil de pendurar, diminua se ele balançar.
 
 {{ui:prop.skadisFillet}} arredonda o canto interno acima de cada gancho e pino, onde ele sai da placa, para que uma carga na placa não puxe um entalhe vivo; um gancho novo tem 1 mm. Só o lado de cima é arredondado: o de baixo se apoia na borda do rasgo e a aba encosta na parte de trás do painel, então ficam em ângulo reto. O arredondamento entra no rasgo com o gancho, por isso tem no máximo 2 mm, e menos com pouca folga, por exemplo 1 mm com 0,1 mm de folga.

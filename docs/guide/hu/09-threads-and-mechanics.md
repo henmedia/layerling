@@ -230,6 +230,8 @@ A beállítások alatti sor a kész méretet adja meg. A {{ui:toolInsert.ok}} a 
 
 ## Wall-System
 
+Illeszkedik az IKEA Skådis perforált falakhoz: 5 × 15 mm-es nyílások 40 mm-es raszterben, kb. 5 mm vastag lapokhoz. Nincs kapcsolata az IKEA-val.
+
 A {{ui:shape.skadis}} (alakzatkönyvtár, {{ui:library.section.wallSystem}} alatt) lyukacsos táblára akaszt dolgokat. Úgy áll, ahogy a falon lóg: egy lap kampókkal a hátoldalán, amelyek a tábla réseibe akadnak – 5 × 15 mm-esek, 40 mm-es rácsban, egy kb. 5 mm vastag táblában. A szélesség és a magasság a lapé. Felül egy sor kampó fut 40 mm-enként, annyi, amennyi a szélességbe fér: 30 mm egy kampót ad, 80 mm kettőt. Minden további 40 mm-rel lejjebb, ameddig a lap ér, egy sor csap tartja, hogy ne billenjen. A {{ui:prop.skadisPlate}} a lap vastagságát adja meg, a {{ui:prop.skadisClearance}} az oldalankénti hézagot a résekben, 0,2 mm, ha nem változtatod: nagyobb, ha a kampó nehezen megy be, kisebb, ha lötyög.
 
 {{ui:prop.skadisFillet}} lekerekíti a belső sarkot minden kampó és csap fölött, ahol kilép a lapból, hogy a lapra ható terhelés ne egy éles bemetszésnél húzzon; egy új kampón 1 mm. Csak a felső oldal lesz kerek: az alsó a rés szélén fekszik fel, a fül pedig a tábla hátoldalán, ezért ezek élesek maradnak. A lekerekítés a kampóval együtt megy be a résbe, ezért legfeljebb 2 mm, kis hézagnál kisebb, például 0,1 mm hézagnál 1 mm.

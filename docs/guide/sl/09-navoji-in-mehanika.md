@@ -230,6 +230,8 @@ Vrstica pod nastavitvami pove končno velikost. {{ui:toolInsert.ok}} postavi vlo
 
 ## Wall-System
 
+Ustreza perforiranim ploščam IKEA Skådis: reže 5 × 15 mm v mreži 40 mm, plošče debele okoli 5 mm. Brez povezave z IKEA.
+
 {{ui:shape.skadis}} (knjižnica oblik, pod {{ui:library.section.wallSystem}}) obesi stvari na luknjasto ploščo. Stoji tako, kot visi na steni: ploščica s kavlji zadaj, ki gredo v reže plošče, 5 × 15 mm v mreži 40 mm, v plošči debeline približno 5 mm. Širina in višina sta mere ploščice. Zgoraj teče vrsta kavljev na 40 mm, kolikor jih gre v širino: 30 mm da en kavelj, 80 mm dva. Vsakih 40 mm niže, kamor seže ploščica, dobi vrsto zatičev, da se ne nagne. {{ui:prop.skadisPlate}} določa debelino ploščice, {{ui:prop.skadisClearance}} pa zračnost na stran v režah, 0,2 mm, če je ne spremenite: večjo, če kavelj težko gre noter, manjšo, če se maje.
 
 {{ui:prop.skadisFillet}} zaobli notranji kot nad vsakim kavljem in čepom, kjer izstopa iz ploščice, da obremenitev ploščice ne vleče ostre zareze; nov kavelj ima 1 mm. Zaobli se le zgornja stran: spodnja leži na robu reže, zob pa nalega na hrbet plošče, zato ostaneta ostri. Zaobljenje gre v režo skupaj s kavljem, zato meri največ 2 mm in manj pri majhni zračnosti, na primer 1 mm pri 0,1 mm zračnosti.

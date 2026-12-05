@@ -4141,6 +4141,7 @@ export const MESSAGES_RO: Partial<Record<MessageKey, string>> = {
   "prop.skadisRound": "Rotunjește muchiile",
   "skadis.roundHint": "Rotunjește doar muchiile exterioare ale cârligelor, limbilor și știfturilor care intră în fante, și brațul unei forme de cârlig; placa, cutia și paharul își păstrează muchiile. Până la {max} mm, jumătate din cea mai subțire piesă din fantă, ca cârligele să treacă în continuare și să stea drept. 0 lasă muchiile ascuțite.",
   "skadis.partLabel": "Etichetă",
+  "skadis.fitsHint": "Se potrivește plăcilor perforate IKEA Skådis: fante de 5 × 15 mm pe o grilă de 40 mm, plăci groase de aproximativ 5 mm. Fără legătură cu IKEA.",
   "prop.skadisLabel": "Suport de etichetă",
   "prop.skadisLabelWidth": "Lățimea etichetei",
   "prop.skadisLabelHeight": "Înălțimea etichetei",

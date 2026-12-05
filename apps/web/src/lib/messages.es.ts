@@ -4237,6 +4237,7 @@ export const MESSAGES_ES: Partial<Record<MessageKey, string>> = {
   "prop.skadisRound": "Redondear aristas",
   "skadis.roundHint": "Redondea solo las aristas exteriores de los ganchos, pestañas y espigas que entran en las ranuras, y el brazo de una forma de gancho; la placa, la caja y el vaso conservan sus aristas. Hasta {max} mm, la mitad de la pieza más delgada en la ranura, para que los ganchos sigan pasando y apoyen planos. 0 deja las aristas vivas.",
   "skadis.partLabel": "Etiqueta",
+  "skadis.fitsHint": "Compatible con los paneles perforados IKEA Skådis: ranuras de 5 × 15 mm en una cuadrícula de 40 mm, paneles de unos 5 mm de grosor. Sin relación con IKEA.",
   "prop.skadisLabel": "Portaetiquetas",
   "prop.skadisLabelWidth": "Ancho de la etiqueta",
   "prop.skadisLabelHeight": "Alto de la etiqueta",

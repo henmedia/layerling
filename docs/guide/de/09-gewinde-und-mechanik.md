@@ -230,6 +230,8 @@ Die Zeile unter den Einstellungen nennt die fertige Größe. {{ui:toolInsert.ok}
 
 ## Wall-System
 
+Passend für IKEA-Skådis-Lochwände: Schlitze von 5 × 15 mm im 40-mm-Raster, Wände von etwa 5 mm Dicke. Nicht mit IKEA verbunden.
+
 Der {{ui:shape.skadis}} (Formenbibliothek, unter {{ui:library.section.wallSystem}}) hängt Dinge an eine Lochwand. Er steht so, wie er an der Wand hängt: eine Platte mit Haken auf der Rückseite, die in die Schlitze der Wand greifen – 5 × 15 mm groß, im Raster von 40 mm, in einer etwa 5 mm dicken Platte. Breite und Höhe sind die der Platte. Oben läuft eine Reihe Haken im Abstand von 40 mm, so viele, wie in die Breite passen: 30 mm ergeben einen Haken, 80 mm zwei. Alle 40 mm weiter unten, so weit die Platte reicht, sitzt eine Reihe Stifte, damit sie nicht kippt. {{ui:prop.skadisPlate}} legt fest, wie dick die Platte ist, und {{ui:prop.skadisClearance}} die Luft je Seite in den Schlitzen, 0,2 mm, wenn du nichts änderst: größer, wenn der Haken schwer hineingeht, kleiner, wenn er wackelt.
 
 {{ui:prop.skadisFillet}} rundet die Innenecke über jedem Haken und Zapfen ab, wo er aus der Platte kommt, damit eine Last auf der Platte dort nicht an einer scharfen Kerbe zieht; ein neuer Haken hat 1 mm. Gerundet wird nur die Oberseite: Die Unterseite liegt auf dem Rand des Schlitzes auf und die Nase liegt hinten an der Lochwand an, deshalb bleiben sie kantig. Die Rundung geht mit dem Haken in den Schlitz, daher ist sie höchstens 2 mm groß und bei wenig Luft im Schlitz kleiner, etwa 1 mm bei 0,1 mm Luft.

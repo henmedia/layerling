@@ -230,6 +230,8 @@ De regel onder de instellingen geeft de uiteindelijke maat. {{ui:toolInsert.ok}}
 
 ## Wall-System
 
+Past op IKEA Skådis-gatenplaten: sleuven van 5 × 15 mm op een raster van 40 mm, platen van ongeveer 5 mm dik. Niet verbonden aan IKEA.
+
 De {{ui:shape.skadis}} (vormenbibliotheek, onder {{ui:library.section.wallSystem}}) hangt dingen aan een gaatjesbord. Hij staat zoals hij aan de muur hangt: een plaat met haken aan de achterkant die in de sleuven van het bord gaan, 5 × 15 mm op een raster van 40 mm in een bord van ongeveer 5 mm dik. Breedte en hoogte zijn die van de plaat. Bovenaan loopt een rij haken op 40 mm van elkaar, zoveel als in de breedte passen: 30 mm geeft één haak, 80 mm twee. Elke 40 mm lager, zover de plaat reikt, komt een rij pennen die hem recht houden. {{ui:prop.skadisPlate}} bepaalt hoe dik de plaat is en {{ui:prop.skadisClearance}} de speling per kant in de sleuven, 0,2 mm tenzij je het wijzigt: groter als de haak moeilijk inhaakt, kleiner als hij wiebelt.
 
 {{ui:prop.skadisFillet}} rondt de binnenhoek boven elke haak en pen af, waar die uit de plaat komt, zodat een last op de plaat daar niet aan een scherpe kerf trekt; een nieuwe haak heeft 1 mm. Alleen de bovenkant wordt afgerond: de onderkant rust op de rand van de sleuf en de lip ligt tegen de achterkant van het bord, dus die blijven haaks. De afronding gaat met de haak de sleuf in, daarom is ze hoogstens 2 mm, en kleiner bij weinig speling, bijvoorbeeld 1 mm bij 0,1 mm speling.

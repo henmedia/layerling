@@ -4220,6 +4220,7 @@ export const MESSAGES_CS: Record<MessageKey, string> = {
   "prop.skadisRound": "Zaoblit hrany",
   "skadis.roundHint": "Zaoblí jen vnější hrany háčků, západek a čepů, které zapadají do štěrbin, a rameno tvaru háčku; destička, krabička a kelímek si hrany ponechají. Až {max} mm, polovina nejtenčí části ve štěrbině, aby háčky dál procházely a ležely rovně. 0 nechá hrany ostré.",
   "skadis.partLabel": "Štítek",
+  "skadis.fitsHint": "Pasuje na děrované desky IKEA Skådis: otvory 5 × 15 mm v rastru 40 mm, deska silná asi 5 mm. Bez spojení s IKEA.",
   "prop.skadisLabel": "Držák štítku",
   "prop.skadisLabelWidth": "Šířka štítku",
   "prop.skadisLabelHeight": "Výška štítku",

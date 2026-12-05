@@ -230,6 +230,8 @@ Linjen under innstillingene viser den ferdige størrelsen. Knappen {{ui:toolInse
 
 ## Wall-System
 
+Passer til IKEA Skådis-hullplater: spor på 5 × 15 mm i et 40 mm rutenett, plater på ca. 5 mm tykkelse. Ikke tilknyttet IKEA.
+
 Formen {{ui:shape.skadis}} (i formbiblioteket under {{ui:library.section.wallSystem}}) henger opp ting på en hullplate. Den står slik den henger på veggen: en plate med kroker på baksiden som går inn i sporene på tavlen, som er 5 × 15 mm på et 40 mm rutenett i en tavle på omtrent 5 mm tykkelse. Bredde og høyde tilhører platen. En rad med kroker med 40 mm mellomrom går langs toppen, så mange som bredden har plass til: 30 mm gir én krok, 80 mm gir to. Hver 40 mm lenger ned som platen rekker får en rad med tapper som hindrer den i å vippe. {{ui:prop.skadisPlate}} bestemmer hvor tykk platen er, og {{ui:prop.skadisClearance}} hvor mye spillerom det er per side i sporene, 0,2 mm inntil du endrer den: gjør den større hvis kroken er vanskelig å henge inn, mindre hvis den vakler.
 
 {{ui:prop.skadisFillet}} runder av innerhjørnet over hver krok og tapp, der den går ut av platen, så en last på platen ikke trekker i et skarpt hakk; en ny krok har 1 mm. Bare oversiden rundes av: undersiden hviler på kanten av spalten og leppen ligger mot baksiden av tavlen, så de forblir skarpe. Avrundingen går inn i spalten sammen med kroken, så den er høyst 2 mm og mindre med lite klaring, for eksempel 1 mm ved 0,1 mm klaring.

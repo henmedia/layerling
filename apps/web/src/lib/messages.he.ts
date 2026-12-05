@@ -4157,6 +4157,7 @@ export const MESSAGES_HE: Partial<Record<MessageKey, string>> = {
   "prop.skadisRound": "עיגול קצוות",
   "skadis.roundHint": "מעגל רק את הקצוות החיצוניים של הווים, הלשוניות והפינים שנכנסים לחריצים, ואת הזרוע של צורת וו; הלוח, הקופסה והכוס שומרים על הקצוות שלהם. עד {max} מ\"מ, חצי מהחלק הדק ביותר בחריץ, כדי שהווים עדיין יעברו בו וישענו במישור. 0 משאיר את הקצוות חדים.",
   "skadis.partLabel": "תווית",
+  "skadis.fitsHint": "מתאים ללוחות מחוררים של IKEA Skådis: חריצים של 5 × 15 מ״מ ברשת של 40 מ״מ, לוחות בעובי של כ-5 מ״מ. אין קשר ל-IKEA.",
   "prop.skadisLabel": "מחזיק תווית",
   "prop.skadisLabelWidth": "רוחב התווית",
   "prop.skadisLabelHeight": "גובה התווית",

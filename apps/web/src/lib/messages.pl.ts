@@ -4123,6 +4123,7 @@ export const MESSAGES_PL: Partial<Record<MessageKey, string>> = {
   "prop.skadisRound": "Zaokrąglij krawędzie",
   "skadis.roundHint": "Zaokrągla tylko zewnętrzne krawędzie haków, zaczepów i kołków wchodzących w szczeliny oraz ramię kształtu haka; płytka, pojemnik i kubek zachowują swoje krawędzie. Do {max} mm, połowa najcieńszej części w szczelinie, aby haki nadal przez nią przechodziły i leżały płasko. 0 zostawia ostre krawędzie.",
   "skadis.partLabel": "Etykieta",
+  "skadis.fitsHint": "Pasuje do tablic perforowanych IKEA Skådis: szczeliny 5 × 15 mm w siatce 40 mm, płyty o grubości około 5 mm. Bez związku z IKEA.",
   "prop.skadisLabel": "Uchwyt na etykietę",
   "prop.skadisLabelWidth": "Szerokość etykiety",
   "prop.skadisLabelHeight": "Wysokość etykiety",

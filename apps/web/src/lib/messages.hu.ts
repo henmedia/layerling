@@ -4145,6 +4145,7 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "prop.skadisRound": "Élek lekerekítése",
   "skadis.roundHint": "Csak a résekbe nyúló kampók, fülek és csapok külső éleit és egy kampóforma karját kerekíti le; a lap, a doboz és a pohár megtartja az éleit. Legfeljebb {max} mm, a résben lévő legvékonyabb rész fele, hogy a kampók továbbra is átférjenek és laposan feküdjenek fel. 0 esetén az élek élesek maradnak.",
   "skadis.partLabel": "Címke",
+  "skadis.fitsHint": "Illeszkedik az IKEA Skådis perforált falakhoz: 5 × 15 mm-es nyílások 40 mm-es raszterben, kb. 5 mm vastag lapokhoz. Nincs kapcsolata az IKEA-val.",
   "prop.skadisLabel": "Címketartó",
   "prop.skadisLabelWidth": "Címke szélessége",
   "prop.skadisLabelHeight": "Címke magassága",

@@ -4229,6 +4229,7 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "prop.skadisRound": "Runda kanter",
   "skadis.roundHint": "Rundar bara av ytterkanterna på krokarna, näbbarna och tapparna som går in i springorna, och armen på en krokform; plattan, lådan och koppen behåller sina kanter. Upp till {max} mm, hälften av den tunnaste delen i springan, så att krokarna fortfarande går igenom och ligger plant. 0 lämnar kanterna skarpa.",
   "skadis.partLabel": "Etikett",
+  "skadis.fitsHint": "Passar IKEA Skådis hålplattor: spår på 5 × 15 mm i ett 40 mm-rutnät, skivor på cirka 5 mm tjocklek. Inte knutet till IKEA.",
   "prop.skadisLabel": "Etiketthållare",
   "prop.skadisLabelWidth": "Etikettbredd",
   "prop.skadisLabelHeight": "Etiketthöjd",

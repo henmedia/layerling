@@ -230,6 +230,8 @@ La ligne sous les réglages donne la taille finale. {{ui:toolInsert.ok}} pose le
 
 ## Wall-System
 
+Compatible avec les panneaux perforés IKEA Skådis : fentes de 5 × 15 mm sur une grille de 40 mm, panneaux d'environ 5 mm d'épaisseur. Sans lien avec IKEA.
+
 Le {{ui:shape.skadis}} (bibliothèque de formes, sous {{ui:library.section.wallSystem}}) accroche des objets à un panneau perforé. Il est posé comme il pend au mur : une plaque avec des crochets au dos qui entrent dans les fentes du panneau, de 5 × 15 mm sur une grille de 40 mm, dans un panneau d'environ 5 mm d'épaisseur. La largeur et la hauteur sont celles de la plaque. Une rangée de crochets espacés de 40 mm court en haut, autant que la largeur en contient : 30 mm donnent un crochet, 80 mm deux. Tous les 40 mm plus bas, tant que la plaque descend, une rangée de tenons l'empêche de basculer. {{ui:prop.skadisPlate}} règle l'épaisseur de la plaque et {{ui:prop.skadisClearance}} le jeu par côté dans les fentes, 0,2 mm sauf si vous le changez : plus grand si le crochet entre mal, plus petit s'il bouge.
 
 {{ui:prop.skadisFillet}} arrondit le coin intérieur au-dessus de chaque crochet et tenon, là où il sort de la plaque, pour qu'une charge sur la plaque ne tire pas sur une entaille vive ; un nouveau crochet a 1 mm. Seul le dessus est arrondi : le dessous repose sur le bord de la fente et le bec s'appuie contre l'arrière du panneau, ils restent donc à angle vif. L'arrondi entre dans la fente avec le crochet, il fait donc au plus 2 mm, et moins avec peu de jeu, par exemple 1 mm avec 0,1 mm de jeu.

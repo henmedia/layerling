@@ -4149,6 +4149,7 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "prop.skadisRound": "エッジを丸める",
   "skadis.roundHint": "スロットに入るフック、つめ、ピンの外側のエッジとフック形状のアームだけを丸めます。プレート、ボックス、カップのエッジはそのままです。最大 {max} mm（スロットに入る最も薄い部分の半分）なので、フックは引き続きスロットを通り、平らに当たります。0 ではエッジは鋭いままです。",
   "skadis.partLabel": "ラベル",
+  "skadis.fitsHint": "IKEA Skådis の有孔ボードに合います。5 × 15 mm のスロットが 40 mm 間隔で並び、ボードの厚さは約 5 mm です。IKEA とは無関係です。",
   "prop.skadisLabel": "ラベルホルダー",
   "prop.skadisLabelWidth": "ラベル幅",
   "prop.skadisLabelHeight": "ラベル高さ",

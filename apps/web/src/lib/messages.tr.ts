@@ -4139,6 +4139,7 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "prop.skadisRound": "Kenarları yuvarlat",
   "skadis.roundHint": "Yalnızca yuvalara giren kancaların, dillerin ve pimlerin dış kenarlarını ve bir kanca biçiminin kolunu yuvarlatır; plaka, kutu ve bardak kenarlarını korur. En fazla {max} mm, yuvadaki en ince parçanın yarısı; böylece kancalar yine geçer ve düz oturur. 0 kenarları keskin bırakır.",
   "skadis.partLabel": "Etiket",
+  "skadis.fitsHint": "IKEA Skådis delikli panolara uyar: 40 mm ızgarada 5 × 15 mm yuvalar, yaklaşık 5 mm kalınlığında paneller. IKEA ile bağlantısı yoktur.",
   "prop.skadisLabel": "Etiket tutucu",
   "prop.skadisLabelWidth": "Etiket genişliği",
   "prop.skadisLabelHeight": "Etiket yüksekliği",

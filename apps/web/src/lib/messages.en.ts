@@ -4158,6 +4158,7 @@ export const MESSAGES_EN = {
   "prop.skadisRound": "Round edges",
   "skadis.roundHint": "Rounds only the outer edges of the hooks, lips and pegs that go into the slots, and a hook style's arm; the plate, box and cup keep their edges. Up to {max} mm, half the thinnest piece in the slot, so the hooks still pass it and rest flat. 0 keeps the edges sharp.",
   "skadis.partLabel": "Label",
+  "skadis.fitsHint": "Fits IKEA Skådis pegboards: slots of 5 × 15 mm on a 40 mm grid, boards about 5 mm thick. Not affiliated with IKEA.",
   "prop.skadisLabel": "Label holder",
   "prop.skadisLabelWidth": "Label width",
   "prop.skadisLabelHeight": "Label height",

@@ -4141,6 +4141,7 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "prop.skadisRound": "Bulatkan tepi",
   "skadis.roundHint": "Membulatkan hanya tepi luar cangkuk, bibir dan pasak yang masuk ke dalam alur, serta lengan bentuk cangkuk; plat, kotak dan cawan mengekalkan tepinya. Sehingga {max} mm, separuh bahagian paling nipis dalam alur, supaya cangkuk masih boleh melaluinya dan terletak rata. 0 mengekalkan tepi tajam.",
   "skadis.partLabel": "Label",
+  "skadis.fitsHint": "Sesuai dengan papan berlubang IKEA Skådis: slot 5 × 15 mm pada grid 40 mm, papan setebal kira-kira 5 mm. Tiada kaitan dengan IKEA.",
   "prop.skadisLabel": "Pemegang label",
   "prop.skadisLabelWidth": "Lebar label",
   "prop.skadisLabelHeight": "Tinggi label",

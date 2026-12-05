@@ -4244,6 +4244,7 @@ export const MESSAGES_AR: Partial<Record<MessageKey, string>> = {
   "prop.skadisRound": "تدوير الحواف",
   "skadis.roundHint": "يدوّر فقط الحواف الخارجية للخطافات والألسنة والأوتاد التي تدخل في الشقوق، وذراع شكل الخطاف؛ أما اللوح والصندوق والكوب فتبقى حوافها كما هي. حتى {max} مم، أي نصف أرقّ جزء في الشق، حتى تبقى الخطافات تمر فيه وتستند بشكل مستوٍ. القيمة 0 تُبقي الحواف حادة.",
   "skadis.partLabel": "ملصق",
+  "skadis.fitsHint": "يناسب ألواح IKEA Skådis المثقبة: فتحات 5 × 15 مم على شبكة 40 مم، وسُمك اللوح نحو 5 مم. لا ارتباط لنا بـ IKEA.",
   "prop.skadisLabel": "حامل الملصق",
   "prop.skadisLabelWidth": "عرض الملصق",
   "prop.skadisLabelHeight": "ارتفاع الملصق",

@@ -4109,6 +4109,7 @@ export const MESSAGES_ZH_TW: Partial<Record<MessageKey, string>> = {
   "prop.skadisRound": "邊緣倒圓",
   "skadis.roundHint": "只將插入槽中的掛鉤、卡舌和插銷的外邊緣以及掛鉤樣式的臂做成圓角；底板、盒子和杯子保留原有邊緣。最大 {max} mm，即槽內最薄部件的一半，這樣掛鉤仍能穿過槽並平穩貼合。0 保持銳邊。",
   "skadis.partLabel": "標籤",
+  "skadis.fitsHint": "適用於 IKEA Skådis 洞洞板：5 × 15 mm 的槽孔，間距 40 mm，板厚約 5 mm。與 IKEA 無關聯。",
   "prop.skadisLabel": "標籤夾",
   "prop.skadisLabelWidth": "標籤寬度",
   "prop.skadisLabelHeight": "標籤高度",

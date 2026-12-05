@@ -4157,6 +4157,7 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "prop.skadisRound": "Kanten runden",
   "skadis.roundHint": "Rundet nur die Außenkanten der Haken, Nasen und Zapfen, die in die Schlitze greifen, und den Arm einer Hakenform; Platte, Kiste und Becher behalten ihre Kanten. Bis {max} mm, die Hälfte des dünnsten Teils im Schlitz, damit die Haken weiter hindurchpassen und flach aufliegen. 0 lässt die Kanten scharf.",
   "skadis.partLabel": "Schild",
+  "skadis.fitsHint": "Passend für IKEA-Skådis-Lochwände: Schlitze von 5 × 15 mm im 40-mm-Raster, Wände von etwa 5 mm Dicke. Nicht mit IKEA verbunden.",
   "prop.skadisLabel": "Schildhalter",
   "prop.skadisLabelWidth": "Schildbreite",
   "prop.skadisLabelHeight": "Schildhöhe",

@@ -4141,6 +4141,7 @@ export const MESSAGES_NB: Partial<Record<MessageKey, string>> = {
   "prop.skadisRound": "Avrund kanter",
   "skadis.roundHint": "Runder bare av ytterkantene på krokene, nebbene og tappene som går inn i spaltene, og armen på en krokform; platen, boksen og koppen beholder kantene sine. Opptil {max} mm, halvparten av den tynneste delen i spalten, så krokene fortsatt går gjennom og ligger flatt. 0 lar kantene være skarpe.",
   "skadis.partLabel": "Skilt",
+  "skadis.fitsHint": "Passer til IKEA Skådis-hullplater: spor på 5 × 15 mm i et 40 mm rutenett, plater på ca. 5 mm tykkelse. Ikke tilknyttet IKEA.",
   "prop.skadisLabel": "Skiltholder",
   "prop.skadisLabelWidth": "Skiltbredde",
   "prop.skadisLabelHeight": "Skilthøyde",

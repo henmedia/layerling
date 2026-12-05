@@ -4141,6 +4141,7 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "prop.skadisRound": "모서리 둥글게",
   "skadis.roundHint": "슬롯에 들어가는 고리, 걸림턱, 핀의 바깥 모서리와 고리 형태의 팔만 둥글게 합니다. 판, 박스, 컵의 모서리는 그대로입니다. 최대 {max} mm로, 슬롯에 들어가는 가장 얇은 부분의 절반이라 고리가 계속 슬롯을 통과하고 평평하게 걸립니다. 0이면 모서리가 날카롭게 남습니다.",
   "skadis.partLabel": "라벨",
+  "skadis.fitsHint": "IKEA Skådis 타공판에 맞습니다. 5 × 15 mm 슬롯이 40 mm 간격으로 배열되고 판 두께는 약 5 mm입니다. IKEA와 관련이 없습니다.",
   "prop.skadisLabel": "라벨 홀더",
   "prop.skadisLabelWidth": "라벨 너비",
   "prop.skadisLabelHeight": "라벨 높이",

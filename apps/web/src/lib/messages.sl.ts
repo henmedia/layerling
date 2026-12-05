@@ -2816,6 +2816,7 @@ export const MESSAGES_SL: Partial<Record<MessageKey, string>> = {
   "prop.skadisRound": "Zaobli robove",
   "skadis.roundHint": "Zaobli samo zunanje robove kavljev, jezičkov in čepov, ki segajo v reže, ter roko oblike kavlja; ploščica, škatla in lonček ohranijo svoje robove. Do {max} mm, polovica najtanjšega dela v reži, da kavlji še vedno gredo skozi in ležijo ravno. 0 pusti robove ostre.",
   "skadis.partLabel": "Nalepka",
+  "skadis.fitsHint": "Ustreza perforiranim ploščam IKEA Skådis: reže 5 × 15 mm v mreži 40 mm, plošče debele okoli 5 mm. Brez povezave z IKEA.",
   "prop.skadisLabel": "Držalo nalepke",
   "prop.skadisLabelWidth": "Širina nalepke",
   "prop.skadisLabelHeight": "Višina nalepke",

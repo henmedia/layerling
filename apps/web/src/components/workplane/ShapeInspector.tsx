@@ -1442,6 +1442,7 @@ function skadisPartChoice(shape: WorkplaneShape, onUpdate: ShapeInspectorUpdate)
     type: "select",
     id: "skadisPart",
     label: t("prop.skadisPart"),
+    hint: t("skadis.fitsHint"),
     value: part,
     options: (Object.keys(labels) as SkadisPart[]).map((value) => ({ value, label: t(labels[value]) })),
     onChange: (value) => {

@@ -4147,6 +4147,7 @@ export const MESSAGES_PT_BR: Partial<Record<MessageKey, string>> = {
   "prop.skadisRound": "Arredondar arestas",
   "skadis.roundHint": "Arredonda só as arestas externas dos ganchos, abas e pinos que entram nos rasgos, e o braço de um formato de gancho; a placa, a caixa e o copo mantêm suas arestas. Até {max} mm, metade da peça mais fina no rasgo, para que os ganchos continuem passando e se apoiem retos. 0 mantém as arestas vivas.",
   "skadis.partLabel": "Etiqueta",
+  "skadis.fitsHint": "Serve em painéis perfurados IKEA Skådis: fendas de 5 × 15 mm numa grade de 40 mm, painéis com cerca de 5 mm de espessura. Sem ligação com a IKEA.",
   "prop.skadisLabel": "Porta-etiqueta",
   "prop.skadisLabelWidth": "Largura da etiqueta",
   "prop.skadisLabelHeight": "Altura da etiqueta",

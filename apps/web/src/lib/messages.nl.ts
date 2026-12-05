@@ -4158,6 +4158,7 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "prop.skadisRound": "Randen afronden",
   "skadis.roundHint": "Rondt alleen de buitenranden af van de haken, lippen en pennen die in de sleuven gaan, en de arm van een haakvorm; plaat, bak en beker houden hun randen. Tot {max} mm, de helft van het dunste deel in de sleuf, zodat de haken er nog door passen en vlak aanliggen. 0 laat de randen scherp.",
   "skadis.partLabel": "Label",
+  "skadis.fitsHint": "Past op IKEA Skådis-gatenplaten: sleuven van 5 × 15 mm op een raster van 40 mm, platen van ongeveer 5 mm dik. Niet verbonden aan IKEA.",
   "prop.skadisLabel": "Labelhouder",
   "prop.skadisLabelWidth": "Labelbreedte",
   "prop.skadisLabelHeight": "Labelhoogte",

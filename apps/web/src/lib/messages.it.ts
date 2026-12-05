@@ -4222,6 +4222,7 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "prop.skadisRound": "Arrotonda gli spigoli",
   "skadis.roundHint": "Arrotonda solo gli spigoli esterni di ganci, dentini e perni che entrano nelle fessure, e il braccio di una forma di gancio; piastra, scatola e bicchiere mantengono i loro spigoli. Fino a {max} mm, metà del pezzo più sottile nella fessura, così i ganci ci passano ancora e poggiano in piano. 0 lascia gli spigoli vivi.",
   "skadis.partLabel": "Etichetta",
+  "skadis.fitsHint": "Adatto ai pannelli forati IKEA Skådis: fessure da 5 × 15 mm su una griglia da 40 mm, pannelli spessi circa 5 mm. Non affiliato a IKEA.",
   "prop.skadisLabel": "Portaetichetta",
   "prop.skadisLabelWidth": "Larghezza etichetta",
   "prop.skadisLabelHeight": "Altezza etichetta",

@@ -230,6 +230,8 @@ Baris di bawah tetapan memberikan saiz siap. {{ui:toolInsert.ok}} meletakkan sis
 
 ## Wall-System
 
+Sesuai dengan papan berlubang IKEA Skådis: slot 5 × 15 mm pada grid 40 mm, papan setebal kira-kira 5 mm. Tiada kaitan dengan IKEA.
+
 {{ui:shape.skadis}} (pustaka bentuk, di bawah {{ui:library.section.wallSystem}}) menggantung barang pada papan berlubang. Ia berdiri mengikut kedudukannya ketika digantung di dinding: sekeping plat dengan cangkuk di bahagian belakangnya yang masuk ke dalam slot papan, yang bersaiz 5 × 15 mm pada grid 40 mm di dalam papan setebal kira-kira 5 mm. Lebar dan tinggi merujuk kepada ukuran plat tersebut. Sebaris cangkuk berjarak 40 mm antara satu sama lain diletakkan di bahagian atasnya, sebanyak yang muat mengikut lebarnya: 30 mm memberi satu cangkuk, 80 mm memberi dua. Setiap 40 mm ke bawah yang dicapai oleh plat mendapat sebaris pasak yang menghalangnya daripada terjungkit. {{ui:prop.skadisPlate}} menetapkan ketebalan plat, dan {{ui:prop.skadisClearance}} menetapkan ruang kelegaan bagi setiap sisi di dalam slot, iaitu 0.2 mm melainkan anda mengubahnya: besarkannya jika cangkuk sukar disangkut, kecilkannya jika ia bergoyang.
 
 {{ui:prop.skadisFillet}} membulatkan sudut dalam di atas setiap cangkuk dan pasak, di tempat ia keluar dari plat, supaya beban pada plat tidak menarik takuk yang tajam; cangkuk baharu ada 1 mm. Hanya bahagian atas dibulatkan: bahagian bawah terletak pada tepi alur dan bibir bersandar pada belakang papan, jadi ia kekal bersegi. Bulatan itu masuk ke alur bersama cangkuk, jadi paling besar 2 mm, dan lebih kecil jika ruang sedikit, contohnya 1 mm pada ruang 0.1 mm.

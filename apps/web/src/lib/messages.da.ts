@@ -4558,6 +4558,7 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "prop.skadisRound": "Afrund kanter",
   "skadis.roundHint": "Afrunder kun yderkanterne på de kroge, næser og tappe, der går ind i slidserne, og armen på en krogform; plade, kasse og bæger beholder deres kanter. Op til {max} mm, halvdelen af den tyndeste del i slidsen, så krogene stadig passer igennem og ligger plant. 0 lader kanterne være skarpe.",
   "skadis.partLabel": "Skilt",
+  "skadis.fitsHint": "Passer til IKEA Skådis-hulplader: slidser på 5 × 15 mm i et 40 mm gitter, plader på ca. 5 mm tykkelse. Ikke tilknyttet IKEA.",
   "prop.skadisLabel": "Skiltholder",
   "prop.skadisLabelWidth": "Skiltbredde",
   "prop.skadisLabelHeight": "Skilthøjde",
