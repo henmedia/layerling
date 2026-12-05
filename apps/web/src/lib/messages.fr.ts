@@ -5367,7 +5367,7 @@ export const MESSAGES_FR: Partial<Record<MessageKey, string>> = {
   "export.3mf.description": "Projet Slicer avec des couleurs",
   "export.3mf.note": "Pour PrusaSlicer, Bambu Studio, OrcaSlicer et Cura. Chaque corps reste une pièce à part avec son nom et sa couleur. Dans Chrome et Edge, vous choisissez le dossier et le nom une fois, comme pour le STL ; les exportations 3MF suivantes de la conception écrivent dans ce fichier.",
   "export.obj.description": "Maillage 3D universel",
-  "export.obj.note": "Un format de maillage largement compatible pour la modélisation, le rendu et l'échange. Les couleurs sont stockées aux sommets que Bambu Studio et OrcaSlicer lisent.",
+  "export.obj.note": "Un format de maillage largement compatible pour la modélisation, le rendu et l'échange. Les couleurs sont stockées aux sommets que Bambu Studio et OrcaSlicer lisent. Pour les corps peints, utilisez le 3MF : un OBJ ne garde les couleurs qu'aux points, les slicers les mélangent donc le long des limites.",
   "export.step.description": "CAO / B-Rep",
   "export.step.note": "Conserve les boîtes, les cylindres, les sphères et les cônes sous forme de géométrie CAO précise, ainsi que tout ce dont les bords ont été arrondis ou chanfreinés et les corps entrés en STEP. Les fils, les ressorts et les engrenages correspondent également à leur corps exact. Les formes effilées, penchées et torsadées conviennent également. Le texte part aussi exact, lettre par lettre avec les courbes de la police. Les maillages importés partent rendus exacts, leurs plans, cylindres, cônes, sphères et tores en vraies faces ; un maillage de forme libre, comme une figurine, part en STL.",
   "export.svg.description": "Vecteur vue de dessus",

@@ -5138,7 +5138,7 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "export.3mf.description": "Slicer-projekt med farver",
   "export.3mf.note": "Til PrusaSlicer, Bambu Studio, OrcaSlicer og Cura. Hver form bliver sin egen del med navn og farve. I Chrome og Edge vælger du mappe og navn én gang, ligesom med STL; senere 3MF-eksporter af designet skriver ind i den fil.",
   "export.obj.description": "Universelt 3D-mesh",
-  "export.obj.note": "Et bredt kompatibelt meshformat til modellering, rendering og udveksling. Farver gemmes ved hjørnerne, som Bambu Studio og OrcaSlicer læser.",
+  "export.obj.note": "Et bredt kompatibelt meshformat til modellering, rendering og udveksling. Farver gemmes ved hjørnerne, som Bambu Studio og OrcaSlicer læser. Brug 3MF til malede legemer: En OBJ gemmer kun farver i punkterne, så slicere blander dem langs grænserne.",
   "export.step.description": "CAD / B-Rep",
   "export.step.note": "Bevarer kasser, cylindre, kugler og kegler som præcis CAD-geometri, sammen med alt hvad der er rundet eller faset, og former der kom ind som STEP. Gevind, fjedre og tandhjul går også som deres eksakte form. Spidsede, hældende og snoede former går eksakt også. Tekst går også eksakt, bogstav for bogstav med skrifttypens egne kurver. Importerede meshes går med gjort eksakte, med deres planer, cylindre, kegler, kugler og tori som rigtige flader; et mesh i fri form, som en figur, går som STL.",
   "export.svg.description": "Topvisnings-vektor",

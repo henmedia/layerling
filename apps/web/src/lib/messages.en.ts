@@ -5382,7 +5382,7 @@ export const MESSAGES_EN = {
   "export.3mf.description": "Slicer project with colors",
   "export.3mf.note": "For PrusaSlicer, Bambu Studio, OrcaSlicer and Cura. Every body stays a separate part with its name and color. In Chrome and Edge you pick the folder and name once, as with STL; later 3MF exports of the design write into that file.",
   "export.obj.description": "Universal 3D mesh",
-  "export.obj.note": "A broadly compatible mesh format for modeling, rendering, and interchange. Colours are stored at the vertices, which Bambu Studio and OrcaSlicer read.",
+  "export.obj.note": "A broadly compatible mesh format for modeling, rendering, and interchange. Colours are stored at the vertices, which Bambu Studio and OrcaSlicer read. For painted bodies use 3MF: an OBJ keeps colours only at the points, so slicers mix them along the borders.",
   "export.step.description": "CAD / B-Rep",
   "export.step.note": "Keeps boxes, cylinders, spheres and cones as precise CAD geometry, along with anything whose edges were rounded or chamfered and bodies that came in as STEP. Threads, springs and gears go as their exact body too. Tapered, leaning and twisted shapes go exactly too. Text goes exactly too, letter by letter with the font's own curves. Imported meshes go along made exact, their planes, cylinders, cones, spheres and tori as real faces; a free-form mesh, such as a figure, goes as STL.",
   "export.svg.description": "Top-view vector",

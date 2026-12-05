@@ -5381,7 +5381,7 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "export.3mf.description": "Slicer-Datei mit Farben",
   "export.3mf.note": "Für PrusaSlicer, Bambu Studio, OrcaSlicer und Cura. Jeder Körper bleibt ein eigenes Teil mit Namen und Farbe. In Chrome und Edge wählst du Ordner und Namen einmal, wie bei STL; weitere 3MF-Exporte des Entwurfs schreiben in diese Datei.",
   "export.obj.description": "Universelles 3D-Netz",
-  "export.obj.note": "Ein breit unterstütztes Netzformat für Modellierung, Bildberechnung und Austausch. Die Farben stehen an den Eckpunkten, Bambu Studio und OrcaSlicer lesen sie.",
+  "export.obj.note": "Ein breit unterstütztes Netzformat für Modellierung, Bildberechnung und Austausch. Die Farben stehen an den Eckpunkten, Bambu Studio und OrcaSlicer lesen sie. Für bemalte Körper nimm 3MF: Ein OBJ speichert Farben nur an den Punkten, darum mischen Slicer sie an den Grenzen.",
   "export.step.description": "CAD / B-Rep",
   "export.step.note": "Behält Quader, Zylinder, Kugeln und Kegel als exakte CAD-Geometrie, dazu alles mit verrundeten oder gefasten Kanten und Körper, die als STEP hereingekommen sind. Gewinde, Federn und Zahnräder gehen ebenfalls als exakter Körper. Verjüngte, geneigte und verdrehte Formen gehen exakt mit. Text geht ebenfalls exakt mit, Buchstabe für Buchstabe mit den Kurven der Schrift. Eingelesene Netze gehen exakt gemacht mit, ihre Ebenen, Zylinder, Kegel, Kugeln und Tori als echte Flächen; ein Freiform-Netz wie eine Figur geht als STL.",
   "export.svg.description": "Vektor-Draufsicht",

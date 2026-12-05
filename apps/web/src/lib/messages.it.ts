@@ -5445,7 +5445,7 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "export.3mf.description": "Progetto per slicer con colori",
   "export.3mf.note": "Per PrusaSlicer, Bambu Studio, OrcaSlicer e Cura. Ogni corpo rimane una parte separata, con il proprio nome e colore. In Chrome ed Edge scegli cartella e nome una volta, come per l'STL; le successive esportazioni 3MF del progetto scrivono in quel file.",
   "export.obj.description": "Mesh 3D universale",
-  "export.obj.note": "Formato mesh ampiamente compatibile per modellazione, rendering e scambio di dati. I colori sono memorizzati nei vertici e vengono letti da Bambu Studio e OrcaSlicer.",
+  "export.obj.note": "Formato mesh ampiamente compatibile per modellazione, rendering e scambio di dati. I colori sono memorizzati nei vertici e vengono letti da Bambu Studio e OrcaSlicer. Per i corpi dipinti usa il 3MF: un OBJ conserva i colori solo nei punti, quindi gli slicer li mescolano lungo i bordi.",
   "export.step.description": "CAD / B-Rep",
   "export.step.note": "Mantiene scatole, cilindri, sfere e coni come geometrie CAD precise, insieme agli elementi con spigoli raccordati o smussati e ai corpi importati da file STEP. Anche filettature, molle e ingranaggi vengono esportati come corpi esatti. Lo stesso vale per le forme rastremate, inclinate e attorcigliate. Anche il testo va esatto, lettera per lettera con le curve del font. Le mesh importate vengono esportate rese esatte, con piani, cilindri, coni, sfere e tori come facce reali; una mesh a forma libera, come una figura, va come STL.",
   "export.svg.description": "Vettoriale vista dall'alto",

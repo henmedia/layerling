@@ -5382,7 +5382,7 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "export.3mf.description": "Slicerproject met kleuren",
   "export.3mf.note": "Voor PrusaSlicer, Bambu Studio, OrcaSlicer en Cura. Elk lichaam blijft een apart onderdeel met zijn naam en kleur. In Chrome en Edge kies je map en naam één keer, net als bij STL; latere 3MF-exports van het ontwerp schrijven naar dat bestand.",
   "export.obj.description": "Universele 3D-mesh",
-  "export.obj.note": "Een breed ondersteund meshformaat voor modelleren, renderen en uitwisselen. Kleuren worden in de hoekpunten opgeslagen, wat Bambu Studio en OrcaSlicer lezen.",
+  "export.obj.note": "Een breed ondersteund meshformaat voor modelleren, renderen en uitwisselen. Kleuren worden in de hoekpunten opgeslagen, wat Bambu Studio en OrcaSlicer lezen. Gebruik voor geverfde lichamen 3MF: een OBJ bewaart kleuren alleen in de punten, dus slicers mengen ze langs de randen.",
   "export.step.description": "CAD / B-Rep",
   "export.step.note": "Bewaart blokken, cilinders, bollen en kegels als exacte CAD-geometrie, net als alles waarvan de randen zijn afgerond of afgeschuind en lichamen die als STEP binnenkwamen. Schroefdraden, veren en tandwielen gaan ook als hun exacte lichaam mee. Taps toelopende, scheve en getordeerde vormen gaan ook exact mee. Tekst gaat ook exact mee, letter voor letter met de eigen curven van het lettertype. Geïmporteerde meshes gaan exact gemaakt mee, met hun vlakken, cilinders, kegels, bollen en tori als echte vlakken; een mesh in vrije vorm, zoals een figuur, gaat als STL.",
   "export.svg.description": "Vector van bovenaanzicht",

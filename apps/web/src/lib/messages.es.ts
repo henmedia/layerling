@@ -5461,7 +5461,7 @@ export const MESSAGES_ES: Partial<Record<MessageKey, string>> = {
   "export.3mf.description": "Proyecto de laminador con colores",
   "export.3mf.note": "Para PrusaSlicer, Bambu Studio, OrcaSlicer y Cura. Cada cuerpo sigue siendo una pieza aparte, con su nombre y su color. En Chrome y Edge eliges la carpeta y el nombre una vez, como con el STL; las siguientes exportaciones 3MF del diseño escriben en ese archivo.",
   "export.obj.description": "Malla 3D universal",
-  "export.obj.note": "Un formato de malla muy compatible para modelado, renderizado e intercambio. Los colores se guardan en los vértices, y Bambu Studio y OrcaSlicer los leen.",
+  "export.obj.note": "Un formato de malla muy compatible para modelado, renderizado e intercambio. Los colores se guardan en los vértices, y Bambu Studio y OrcaSlicer los leen. Para cuerpos pintados usa 3MF: un OBJ solo guarda los colores en los puntos, así que los slicers los mezclan en los bordes.",
   "export.step.description": "CAD / B-Rep",
   "export.step.note": "Conserva las cajas, cilindros, esferas y conos como geometría CAD precisa, junto con todo lo que tenga aristas redondeadas o achaflanadas y los cuerpos que llegaron como STEP. Las roscas, los muelles y los engranajes también se exportan como cuerpo exacto, igual que las formas ahusadas, inclinadas y retorcidas. El texto también va exacto, letra a letra con las curvas de la fuente. Las mallas importadas se exportan hechas exactas, con sus planos, cilindros, conos, esferas y toros como caras reales; una malla de forma libre, como una figura, va como STL.",
   "export.svg.description": "Vista superior vectorial",

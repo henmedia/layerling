@@ -5372,7 +5372,7 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "export.3mf.description": "色付きのスライサープロジェクト",
   "export.3mf.note": "PrusaSlicer、Bambu Studio、OrcaSlicer、Cura向けです。各ボディは名前と色を保ったまま別々のパーツになります。 ChromeとEdgeでは、STLと同じくフォルダーと名前を一度選びます。このデザインの以降の3MFエクスポートはそのファイルに書き込まれます。",
   "export.obj.description": "汎用3Dメッシュ",
-  "export.obj.note": "モデリング、レンダリング、データ交換に広く使えるメッシュ形式です。色は頂点に保存され、Bambu StudioとOrcaSlicerが読み取れます。",
+  "export.obj.note": "モデリング、レンダリング、データ交換に広く使えるメッシュ形式です。色は頂点に保存され、Bambu StudioとOrcaSlicerが読み取れます。 塗装した本体には3MFを使ってください。OBJは色を点にしか保存しないため、スライサーが境界で色を混ぜてしまいます。",
   "export.step.description": "CAD / B-Rep",
   "export.step.note": "直方体、円柱、球、円錐を正確なCADジオメトリとして保ちます。エッジを丸めたり面取りしたものや、STEPとして読みこんだボディも同じです。ねじ、ばね、歯車も正確なボディとしてエクスポートされます。テーパー、傾き、ねじりのあるシェイプも正確にエクスポートされます。テキストも、フォント本来の曲線で1文字ずつ正確にエクスポートされます。読みこんだメッシュは正確なボディに変換して書き出され、平面・円柱・円錐・球・トーラスが本物の面になります。フィギュアのような自由曲面のメッシュはSTLとしてエクスポートされます。",
   "export.svg.description": "上面図のベクター",

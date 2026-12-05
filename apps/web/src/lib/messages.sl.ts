@@ -4040,7 +4040,7 @@ export const MESSAGES_SL: Partial<Record<MessageKey, string>> = {
   "export.3mf.description": "Projekt za rezalnik z barvami",
   "export.3mf.note": "Za PrusaSlicer, Bambu Studio, OrcaSlicer in Cura. Vsako telo ostane ločen del s svojim imenom in barvo. V Chromu in Edgu mapo in ime izbereš enkrat, kot pri STL; poznejši izvozi 3MF tega načrta pišejo v to datoteko.",
   "export.obj.description": "Univerzalna 3D mreža",
-  "export.obj.note": "Široko združljiv format mreže za modeliranje, upodabljanje in izmenjavo. Barve so shranjene v ogliščih, kar Bambu Studio in OrcaSlicer prebereta.",
+  "export.obj.note": "Široko združljiv format mreže za modeliranje, upodabljanje in izmenjavo. Barve so shranjene v ogliščih, kar Bambu Studio in OrcaSlicer prebereta. Za pobarvana telesa uporabite 3MF: OBJ hrani barve samo v točkah, zato jih slicerji na mejah mešajo.",
   "export.step.description": "CAD / B-Rep",
   "export.step.note": "Ohrani kvadre, valje, krogle in stožce kot natančno CAD geometrijo, prav tako vse z zaokroženimi ali posnetimi robovi in telesa, uvožena kot STEP. Navoji, vzmeti in zobniki se izvozijo kot natančno telo. Zožene, nagnjene in zvite oblike gredo prav tako natančno. Tudi besedilo gre natančno, črko za črko s krivuljami pisave. Uvožene mreže gredo kot natančna telesa, njihove ravnine, valji, stožci, krogle in torusi kot prave ploskve; prostooblikovano mrežo, kot je figura, izvozi kot STL.",
   "export.svg.description": "Vektor pogleda od zgoraj",

@@ -5364,7 +5364,7 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "export.3mf.description": "색상 포함 슬라이서 프로젝트",
   "export.3mf.note": "PrusaSlicer, Bambu Studio, OrcaSlicer 및 Cura용입니다. 모든 바디가 이름과 색상을 유지한 채 개별 부품으로 저장됩니다. Chrome 및 Edge에서는 STL과 마찬가지로 폴더와 파일 이름을 한 번만 지정하면 이후 3MF 내보내기 시 같은 파일에 바로 저장됩니다.",
   "export.obj.description": "범용 3D 메시",
-  "export.obj.note": "모델링, 렌더링 및 데이터 교환을 위해 폭넓게 호환되는 메시 형식입니다. 색상은 버텍스(꼭짓점)에 저장되며 Bambu Studio와 OrcaSlicer에서 읽을 수 있습니다.",
+  "export.obj.note": "모델링, 렌더링 및 데이터 교환을 위해 폭넓게 호환되는 메시 형식입니다. 색상은 버텍스(꼭짓점)에 저장되며 Bambu Studio와 OrcaSlicer에서 읽을 수 있습니다. 칠한 바디에는 3MF를 사용하세요. OBJ는 색을 점에만 저장하므로 슬라이서가 경계에서 색을 섞습니다.",
   "export.step.description": "CAD / B-Rep",
   "export.step.note": "상자, 원기둥, 구, 원뿔은 물론 모서리가 모깎기·모따기된 개체와 STEP으로 가져온 바디를 정밀한 CAD 형상으로 유지합니다. 나사산, 스프링, 기어도 정확한 바디로 내보내지며 테이퍼, 기울기, 비틀림이 적용된 도형도 정밀하게 유지됩니다. 텍스트 역시 글꼴의 곡선 그대로 한 글자씩 정확하게 저장됩니다. 가져온 메시는 평면, 원기둥, 원뿔, 구, 원환면이 실제 면으로 정밀 변환되어 포함되며, 피규어 같은 자유 곡면 메시는 STL로 저장됩니다.",
   "export.svg.description": "평면도 벡터",

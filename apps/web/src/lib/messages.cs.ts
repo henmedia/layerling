@@ -5439,7 +5439,7 @@ export const MESSAGES_CS: Record<MessageKey, string> = {
   "export.3mf.description": "Projekt pro slicer s barvami",
   "export.3mf.note": "Pro PrusaSlicer, Bambu Studio, OrcaSlicer a Cura. Každé těleso zůstane samostatným dílem s názvem a barvou. V Chromu a Edgi zvolíte složku a název jednou, stejně jako u STL; další exporty 3MF projektu se zapisují do tohoto souboru.",
   "export.obj.description": "Univerzální 3D polygonová síť",
-  "export.obj.note": "Široce podporovaný formát pro modelování, vykreslování a výměnu dat. Barvy jsou uložené ve vrcholech, což čtou Bambu Studio a OrcaSlicer.",
+  "export.obj.note": "Široce podporovaný formát pro modelování, vykreslování a výměnu dat. Barvy jsou uložené ve vrcholech, což čtou Bambu Studio a OrcaSlicer. U natřených těles použijte 3MF: OBJ ukládá barvy jen v bodech, a slicery je proto na hranicích míchají.",
   "export.step.description": "CAD / B-Rep",
   "export.step.note": "Zachovává přesnou CAD geometrii kvádrů, válců, koulí, kuželů, těles s upravenými hranami i modelů importovaných jako STEP. Přesně se exportují i závity, pružiny, ozubená kola a zúžené, naklopené či zkroucené tvary. Přesně jde i text, písmeno po písmenu s křivkami písma. Importované polygonové sítě se převedou na přesná tělesa (roviny, válce, kužele, koule a toroidy jako skutečné plochy); síť volného tvaru, třeba figurku, exportujte jako STL.",
   "export.svg.description": "Vektorový pohled shora",

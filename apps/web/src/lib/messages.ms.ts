@@ -5364,7 +5364,7 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "export.3mf.description": "Projek slicer dengan warna",
   "export.3mf.note": "Untuk PrusaSlicer, Bambu Studio, OrcaSlicer dan Cura. Setiap badan kekal sebagai bahagian berasingan dengan nama dan warnanya. Dalam Chrome dan Edge, anda memilih folder dan nama sekali, seperti untuk STL; eksport 3MF reka bentuk seterusnya akan disimpan ke fail itu.",
   "export.obj.description": "Mesh 3D universal",
-  "export.obj.note": "Format mesh yang serasi secara meluas untuk pemodelan, pemaparan dan pertukaran data. Warna disimpan pada bucu, dan dibaca oleh Bambu Studio serta OrcaSlicer.",
+  "export.obj.note": "Format mesh yang serasi secara meluas untuk pemodelan, pemaparan dan pertukaran data. Warna disimpan pada bucu, dan dibaca oleh Bambu Studio serta OrcaSlicer. Untuk jasad yang dicat, gunakan 3MF: OBJ hanya menyimpan warna pada titik, jadi slicer mencampurkannya di sempadan.",
   "export.step.description": "CAD / B-Rep",
   "export.step.note": "Mengekalkan kotak, silinder, sfera dan kon sebagai geometri CAD yang tepat, termasuk objek dengan tepi dibulatkan atau bercamfer serta badan yang diimport sebagai STEP. Ulir, spring dan gear juga dieksport sebagai badan tepatnya. Bentuk tirus, condong dan berpintal turut dikekalkan dengan tepat. Teks dieksport dengan tepat, huruf demi huruf mengikut lengkung fon asal. Mesh yang diimport ditukarkan kepada geometri tepat berdasarkan satah, silinder, kon, sfera dan torusnya; mesh bentuk bebas, seperti figura, dieksport sebagai STL.",
   "export.svg.description": "Vektor pandangan atas",

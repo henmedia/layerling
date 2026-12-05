@@ -5364,7 +5364,7 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "export.3mf.description": "Renkli dilimleyici projesi",
   "export.3mf.note": "PrusaSlicer, Bambu Studio, OrcaSlicer ve Cura için. Her gövde adı ve rengiyle ayrı bir parça olarak kalır. Chrome ve Edge'de klasörü ve adı STL'de olduğu gibi bir kez seçersin; tasarımın sonraki 3MF dışa aktarımları o dosyaya yazılır.",
   "export.obj.description": "Evrensel 3D ağ",
-  "export.obj.note": "Modelleme, görselleştirme ve alışveriş için geniş uyumlu bir ağ biçimi. Renkler, Bambu Studio ve OrcaSlicer'ın okuduğu şekilde köşe noktalarında saklanır.",
+  "export.obj.note": "Modelleme, görselleştirme ve alışveriş için geniş uyumlu bir ağ biçimi. Renkler, Bambu Studio ve OrcaSlicer'ın okuduğu şekilde köşe noktalarında saklanır. Boyalı gövdeler için 3MF kullanın: OBJ renkleri yalnızca noktalarda saklar, bu yüzden dilimleyiciler sınırlarda karıştırır.",
   "export.step.description": "CAD / B-Rep",
   "export.step.note": "Kutuları, silindirleri, küreleri ve konileri, kenarları yuvarlatılmış veya pahlanmış her şeyi ve STEP olarak gelen gövdeleri tam CAD geometrisi olarak korur. Dişler, yaylar ve dişli çarklar da tam gövdeleri olarak gider. Daralan, eğik ve burgulu şekiller de tam gider. Metin de harf harf, yazı tipinin kendi eğrileriyle tam gider. İçe aktarılmış ağlar tam gövdeye dönüştürülerek gider; düzlemleri, silindirleri, konileri, küreleri ve torusları gerçek yüzler olur. Figür gibi serbest biçimli bir ağ STL olarak gider.",
   "export.svg.description": "Üstten görünüş vektörü",

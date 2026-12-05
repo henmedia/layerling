@@ -5370,7 +5370,7 @@ export const MESSAGES_PT_BR: Partial<Record<MessageKey, string>> = {
   "export.3mf.description": "Projeto de fatiador com cores",
   "export.3mf.note": "Para PrusaSlicer, Bambu Studio, OrcaSlicer e Cura. Cada sólido continua uma peça separada com seu nome e sua cor. No Chrome e no Edge você escolhe a pasta e o nome uma vez, como no STL; as próximas exportações 3MF do projeto gravam nesse arquivo.",
   "export.obj.description": "Malha 3D universal",
-  "export.obj.note": "Um formato de malha amplamente compatível para modelagem, renderização e troca. As cores ficam guardadas nos vértices, que o Bambu Studio e o OrcaSlicer leem.",
+  "export.obj.note": "Um formato de malha amplamente compatível para modelagem, renderização e troca. As cores ficam guardadas nos vértices, que o Bambu Studio e o OrcaSlicer leem. Para corpos pintados use 3MF: um OBJ guarda as cores só nos pontos, então os slicers as misturam nas bordas.",
   "export.step.description": "CAD / B-Rep",
   "export.step.note": "Mantém caixas, cilindros, esferas e cones como geometria CAD precisa, junto com tudo que teve arestas arredondadas ou chanfradas e sólidos que vieram como STEP. Roscas, molas e engrenagens também vão como sólido exato. Formas afuniladas, inclinadas e torcidas também vão exatas. Texto também vai exato, letra por letra com as curvas da fonte. Malhas importadas vão convertidas em sólidos exatos, com seus planos, cilindros, cones, esferas e toros como faces reais; uma malha de forma livre, como uma figura, vai como STL.",
   "export.svg.description": "Vetor da vista de cima",

@@ -5297,7 +5297,7 @@ export const MESSAGES_ZH_CN: Partial<Record<MessageKey, string>> = {
   "export.3mf.description": "带颜色的切片工程",
   "export.3mf.note": "适用于 PrusaSlicer、Bambu Studio、OrcaSlicer 和 Cura。每个实体都保留为独立部件，并保留名称和颜色。 在 Chrome 和 Edge 中，与 STL 一样，只需选择一次文件夹和名称；此后导出此设计的 3MF 都会写入该文件。",
   "export.obj.description": "通用 3D 网格",
-  "export.obj.note": "兼容性广的网格格式，用于建模、渲染和数据交换。颜色存储在顶点上，Bambu Studio 和 OrcaSlicer 可读取。",
+  "export.obj.note": "兼容性广的网格格式，用于建模、渲染和数据交换。颜色存储在顶点上，Bambu Studio 和 OrcaSlicer 可读取。 已上色的实体请使用 3MF：OBJ 只在顶点上保存颜色，切片软件会在边界处混合颜色。",
   "export.step.description": "CAD / B-Rep",
   "export.step.note": "将长方体、圆柱体、球体和圆锥体保留为精确的 CAD 几何体，边缘做过圆角或倒角的物体以及以 STEP 导入的实体也一样。螺纹、弹簧和齿轮也按精确实体导出。锥形、倾斜和扭曲的形状同样精确导出。文字也按字体本身的曲线逐字精确导出。导入的网格会转为精确实体一同导出，其平面、圆柱面、圆锥面、球面和圆环面成为真正的面；自由曲面的网格（如人偶）则以 STL 导出。",
   "export.svg.description": "俯视矢量图",

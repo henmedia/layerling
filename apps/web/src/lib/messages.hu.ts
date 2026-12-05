@@ -5370,7 +5370,7 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "export.3mf.description": "Szeletelőprojekt színekkel",
   "export.3mf.note": "PrusaSlicerhez, Bambu Studióhoz, OrcaSlicerhez és Curához. Minden test külön rész marad a nevével és a színével. Chrome-ban és Edge-ben egyszer választod ki a mappát és a nevet, mint az STL-nél; a terv későbbi 3MF-exportjai ebbe a fájlba kerülnek.",
   "export.obj.description": "Univerzális 3D háló",
-  "export.obj.note": "Széles körben támogatott hálóformátum modellezéshez, rendereléshez és adatcseréhez. A színek a csúcspontokon tárolódnak, ezeket a Bambu Studio és az OrcaSlicer beolvassa.",
+  "export.obj.note": "Széles körben támogatott hálóformátum modellezéshez, rendereléshez és adatcseréhez. A színek a csúcspontokon tárolódnak, ezeket a Bambu Studio és az OrcaSlicer beolvassa. Festett testekhez használj 3MF-et: az OBJ a színeket csak a pontokban tárolja, ezért a szeletelők a határokon összekeverik őket.",
   "export.step.description": "CAD / B-Rep",
   "export.step.note": "A dobozokat, hengereket, gömböket és kúpokat pontos CAD-geometriaként őrzi meg, minden olyannal együtt, aminek az éleit lekerekítették vagy letörték, valamint a STEP-ként érkezett testekkel. A menetek, rugók és fogaskerekek is a pontos testükkel mennek. A kúposított, döntött és csavart alakzatok is pontosan mennek. A szöveg is pontosan megy, betűről betűre a betűtípus saját görbéivel. Az importált hálók pontossá alakítva mennek, síkjaik, hengereik, kúpjaik, gömbjeik és tóruszaik valódi lapként; a szabad formájú háló, például egy figura, STL-ként megy.",
   "export.svg.description": "Felülnézeti vektor",

@@ -5364,7 +5364,7 @@ export const MESSAGES_RO: Partial<Record<MessageKey, string>> = {
   "export.3mf.description": "Proiect de slicer cu culori",
   "export.3mf.note": "Pentru PrusaSlicer, Bambu Studio, OrcaSlicer și Cura. Fiecare corp rămâne o piesă separată, cu numele și culoarea lui. În Chrome și Edge alegi folderul și numele o singură dată, ca la STL; exporturile 3MF următoare ale proiectului scriu în acel fișier.",
   "export.obj.description": "Plasă 3D universală",
-  "export.obj.note": "Un format de plasă (mesh) larg compatibil pentru modelare, randare și schimb de date. Culorile sunt stocate în vârfuri, pe care Bambu Studio și OrcaSlicer le citesc.",
+  "export.obj.note": "Un format de plasă (mesh) larg compatibil pentru modelare, randare și schimb de date. Culorile sunt stocate în vârfuri, pe care Bambu Studio și OrcaSlicer le citesc. Pentru corpurile vopsite folosește 3MF: un OBJ păstrează culorile doar în puncte, iar sliceri le amestecă la granițe.",
   "export.step.description": "CAD / B-Rep",
   "export.step.note": "Păstrează casetele, cilindrii, sferele și conurile ca geometrie CAD precisă, împreună cu tot ce are muchii rotunjite sau teșite și cu corpurile care au venit ca STEP. Filetele, arcurile și angrenajele merg și ele ca propriul corp exact. Formele conice, înclinate și răsucite merg tot exact. Textul merge tot exact, literă cu literă, cu curbele proprii ale fontului. Plasele (mesh) importate merg făcute exacte, cu planurile, cilindrii, conurile, sferele și torurile lor ca fețe reale; o plasă (mesh) cu formă liberă, cum ar fi o figurină, merge ca STL.",
   "export.svg.description": "Vectorial, vedere de sus",

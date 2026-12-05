@@ -5312,7 +5312,7 @@ export const MESSAGES_PL: Partial<Record<MessageKey, string>> = {
   "export.3mf.description": "Projekt slicera z kolorami",
   "export.3mf.note": "Dla PrusaSlicer, Bambu Studio, OrcaSlicer i Cura. Każda bryła zostaje osobną częścią ze swoją nazwą i kolorem. W Chrome i Edge wybierasz folder i nazwę raz, tak jak przy STL; kolejne eksporty 3MF projektu zapisują się do tego pliku.",
   "export.obj.description": "Uniwersalna siatka 3D",
-  "export.obj.note": "Szeroko obsługiwany format siatki do modelowania, renderowania i wymiany. Kolory są zapisywane w wierzchołkach, co odczytują Bambu Studio i OrcaSlicer.",
+  "export.obj.note": "Szeroko obsługiwany format siatki do modelowania, renderowania i wymiany. Kolory są zapisywane w wierzchołkach, co odczytują Bambu Studio i OrcaSlicer. Dla malowanych brył użyj 3MF: OBJ zapisuje kolory tylko w punktach, więc slicery mieszają je wzdłuż granic.",
   "export.step.description": "CAD / B-Rep",
   "export.step.note": "Zachowuje prostopadłościany, walce, kule i stożki jako dokładną geometrię CAD, razem ze wszystkim, czego krawędzie zaokrąglono lub sfazowano, oraz bryłami zaimportowanymi jako STEP. Gwinty, sprężyny i koła zębate też trafiają jako dokładne bryły, podobnie kształty zwężone, pochylone i skręcone. Tekst też trafia jako dokładna bryła, litera po literze z krzywymi czcionki. Zaimportowane siatki trafiają jako dokładne bryły, z płaszczyznami, walcami, stożkami, kulami i torusami jako prawdziwymi ścianami; siatka o swobodnym kształcie, jak figurka, trafia jako STL.",
   "export.svg.description": "Wektor z widoku z góry",

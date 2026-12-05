@@ -5364,7 +5364,7 @@ export const MESSAGES_PT_PT: Partial<Record<MessageKey, string>> = {
   "export.3mf.description": "Projeto para preparação da impressão com cores",
   "export.3mf.note": "Para PrusaSlicer, Bambu Studio, OrcaSlicer e Cura. Cada sólido mantém-se como uma peça separada, com o seu nome e cor. No Chrome e no Edge escolhes a pasta e o nome uma vez, como no STL; as próximas exportações 3MF do projeto escrevem nesse ficheiro.",
   "export.obj.description": "Malha 3D universal",
-  "export.obj.note": "Um formato de malha amplamente compatível para modelação, renderização e troca de ficheiros. As cores são guardadas nos vértices e podem ser lidas pelo Bambu Studio e pelo OrcaSlicer.",
+  "export.obj.note": "Um formato de malha amplamente compatível para modelação, renderização e troca de ficheiros. As cores são guardadas nos vértices e podem ser lidas pelo Bambu Studio e pelo OrcaSlicer. Para corpos pintados use 3MF: um OBJ guarda as cores só nos pontos, por isso os slicers misturam-nas nas bordas.",
   "export.step.description": "CAD / B-Rep",
   "export.step.note": "Preserva blocos, cilindros, esferas e cones como geometria CAD exata, assim como as peças com arestas arredondadas ou chanfradas e os sólidos importados em STEP. As roscas, molas, engrenagens e formas afuniladas, inclinadas ou torcidas também são exportadas como sólidos exatos. O texto mantém igualmente a geometria exata, letra a letra, com as curvas do próprio tipo de letra. As malhas importadas são convertidas em sólidos exatos, com planos, cilindros, cones, esferas e superfícies toroidais como faces reais; uma malha de forma livre, como uma figura, é exportada em STL.",
   "export.svg.description": "Vista de cima vetorial",

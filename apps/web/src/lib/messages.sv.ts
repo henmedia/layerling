@@ -5453,7 +5453,7 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "export.3mf.description": "Slicerprojekt med färger",
   "export.3mf.note": "För PrusaSlicer, Bambu Studio, OrcaSlicer och Cura. Varje kropp förblir en separat del med sitt namn och sin färg. I Chrome och Edge väljer du mapp och namn en gång, som för STL; senare 3MF-exporter av designen skrivs till den filen.",
   "export.obj.description": "Universell 3D-mesh",
-  "export.obj.note": "Ett brett kompatibelt meshformat för modellering, rendering och filutbyte. Färger lagras i hörnpunkterna, vilket Bambu Studio och OrcaSlicer läser.",
+  "export.obj.note": "Ett brett kompatibelt meshformat för modellering, rendering och filutbyte. Färger lagras i hörnpunkterna, vilket Bambu Studio och OrcaSlicer läser. Använd 3MF för målade kroppar: En OBJ sparar färger bara i punkterna, så slicers blandar dem längs gränserna.",
   "export.step.description": "CAD / B-Rep",
   "export.step.note": "Behåller rätblock, cylindrar, sfärer och koner som exakt CAD-geometri, liksom allt med avrundade eller fasade kanter och kroppar som kom in som STEP. Gängor, fjädrar och kugghjul följer också med som exakta kroppar. Avsmalnande, lutande och vridna former följer också med exakt. Text följer också med exakt, bokstav för bokstav med typsnittets egna kurvor. Importerade meshar följer med exaktgjorda, med sina plan, cylindrar, koner, sfärer och tori som verkliga ytor; en friformsmesh, som en figur, exporteras som STL.",
   "export.svg.description": "Vektorgrafik uppifrån",

@@ -5364,7 +5364,7 @@ export const MESSAGES_NB: Partial<Record<MessageKey, string>> = {
   "export.3mf.description": "Slicer-prosjekt med farger",
   "export.3mf.note": "For PrusaSlicer, Bambu Studio, OrcaSlicer og Cura. Hvert legeme forblir en egen del med sitt navn og sin farge. I Chrome og Edge velger du mappe og navn én gang, akkurat som med STL; senere 3MF-eksporter av designet skriver til den samme filen.",
   "export.obj.description": "Universelt 3D-nett",
-  "export.obj.note": "Et bredt støttet nettformat for modellering, gjengivelse og utveksling. Farger lagres i hjørnepunktene, noe Bambu Studio og OrcaSlicer leser.",
+  "export.obj.note": "Et bredt støttet nettformat for modellering, gjengivelse og utveksling. Farger lagres i hjørnepunktene, noe Bambu Studio og OrcaSlicer leser. Bruk 3MF for malte legemer: En OBJ lagrer farger bare i punktene, så slicere blander dem langs grensene.",
   "export.step.description": "CAD / B-Rep",
   "export.step.note": "Beholder bokser, sylindere, kuler og kjegler som nøyaktig CAD-geometri, sammen med alt som har fått avrundede eller fasede kanter og legemer som kom inn som STEP. Gjenger, fjærer og tannhjul følger også med som eksakte legemer. Avsmalnende, skråstilte og vridde former blir også eksakte. Tekst blir også eksakt, bokstav for bokstav med skrifttypens egne kurver. Importerte nett blir gjort eksakte før eksport, med sine plan, sylindere, kjegler, kuler og toruser som virkelige flater; et friform-nett, som en figur, eksporteres som STL.",
   "export.svg.description": "Vektor ovenfra",

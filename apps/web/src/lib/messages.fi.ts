@@ -5364,7 +5364,7 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "export.3mf.description": "Viipalointiohjelman projekti väreineen",
   "export.3mf.note": "PrusaSlicer-, Bambu Studio-, OrcaSlicer- ja Cura-ohjelmille. Jokainen kappale säilyy omana osanaan nimineen ja väreineen. Chromessa ja Edgessä valitset kansion ja nimen kerran kuten STL:ssä; suunnitelman myöhemmät 3MF-viennit kirjoitetaan samaan tiedostoon.",
   "export.obj.description": "Yleinen 3D-verkko",
-  "export.obj.note": "Laajasti yhteensopiva verkkomuoto mallinnukseen, renderöintiin ja tiedonsiirtoon. Värit tallennetaan kärkipisteisiin, joita Bambu Studio ja OrcaSlicer lukevat.",
+  "export.obj.note": "Laajasti yhteensopiva verkkomuoto mallinnukseen, renderöintiin ja tiedonsiirtoon. Värit tallennetaan kärkipisteisiin, joita Bambu Studio ja OrcaSlicer lukevat. Käytä maalatuille kappaleille 3MF:ää: OBJ tallentaa värit vain pisteisiin, joten viipaloijat sekoittavat ne rajojen kohdalla.",
   "export.step.description": "CAD / B-Rep",
   "export.step.note": "Säilyttää laatikot, sylinterit, pallot ja kartiot tarkkana CAD-geometriana sekä kaiken, jonka särmiä on pyöristetty tai viistetty, ja STEP-muodossa tuodut kappaleet. Myös kierteet, jouset ja hammaspyörät viedään tarkkoina kappaleina. Samoin kavennetut, kallistetut ja kierretyt muodot viedään tarkkoina. Tekstikin menee tarkasti kirjain kirjaimelta fontin omin käyrin. Tuodut verkot viedään tarkaksi tehtyinä, niiden tasot, sylinterit, kartiot, pallot ja torukset aitoina pintoina; vapaamuotoinen verkko, kuten hahmo, viedään STL-muodossa.",
   "export.svg.description": "Ylhäältä kuvattu vektori",
