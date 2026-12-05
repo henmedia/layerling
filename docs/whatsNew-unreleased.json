@@ -35,23 +35,6 @@
   },
   {
     "topic": {
-      "de": "Bedienung",
-      "en": "Controls"
-    },
-    "title": {
-      "de": "Schloss und Auge: größer und gut zu erkennen",
-      "en": "Lock and eye: larger and easy to see"
-    },
-    "body": {
-      "de": "Die Knöpfe oben rechts im Eigenschaftenfenster (Schloss, Formschutz, Auge) sind größer. Ist eine Form gesperrt oder ausgeblendet, ist ihr Knopf orange gefüllt, auch bei hellem Farbschema und kleinem Bildschirm.",
-      "en": "The buttons at the top right of the properties window (padlock, shape lock, eye) are larger. When a shape is locked or hidden, its button is filled in orange, on a light colour scheme and a small screen too."
-    },
-    "guide": {
-      "chapter": "shapes"
-    }
-  },
-  {
-    "topic": {
       "de": "Gridfinity",
       "en": "Gridfinity"
     },
@@ -65,6 +48,23 @@
     },
     "guide": {
       "section": "gridfinity"
+    }
+  },
+  {
+    "topic": {
+      "de": "Bedienung",
+      "en": "Controls"
+    },
+    "title": {
+      "de": "Schloss und Auge: größer und gut zu erkennen",
+      "en": "Lock and eye: larger and easy to see"
+    },
+    "body": {
+      "de": "Die Knöpfe oben rechts im Eigenschaftenfenster (Schloss, Formschutz, Auge) sind größer. Ist eine Form gesperrt oder ausgeblendet, ist ihr Knopf orange gefüllt, auch bei hellem Farbschema und kleinem Bildschirm.",
+      "en": "The buttons at the top right of the properties window (padlock, shape lock, eye) are larger. When a shape is locked or hidden, its button is filled in orange, on a light colour scheme and a small screen too."
+    },
+    "guide": {
+      "chapter": "shapes"
     }
   }
 ]
