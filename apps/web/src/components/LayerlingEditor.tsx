@@ -313,7 +313,7 @@ import { normalizePlacementWorkplane, placementPatchForNewShape, restingPatchWit
 import { localizedError } from "@/lib/userErrors";
 import { alignNaturalCenter, type AlignPoint } from "@/lib/alignCenter";
 import { cylinderToEllipsePatch } from "@/lib/cylinderToEllipse";
-import { sketchBodyStretch, stretchedSketchProfile } from "@/lib/sketchResize";
+import { revolveBodyStretch, scaledRevolveSketchProfile, scaledRevolveSettings, sketchBodyStretch, stretchedSketchProfile } from "@/lib/sketchResize";
 import { silhouetteSketchProfile } from "@/lib/sketchCadProfile";
 import { svgSketchIsClosed, svgSketchMatchesMesh, untangledSketchProfile, withoutSliverRings } from "@/lib/svgSketch";
 import { imageTraceProfile, sketchGeometryFromTrace, type TracedSize } from "@/lib/sketchImageTrace";
@@ -6229,6 +6229,9 @@ export function LayerlingEditor({
       return;
     }
     const operation = sketchBodyOperation(selectedShape);
+    let initialProfile = selectedShape.sketchProfile;
+    let initialRevolve = selectedShape.sketchRevolve;
+    let unmatchedScale = false;
     let editWorkplane: PlacementWorkplane | undefined;
     let turn: SketchEditTurn | null = null;
     sketchEditAnchorRef.current = null;
@@ -6283,23 +6286,35 @@ export function LayerlingEditor({
         { x: normal.x, y: normal.y, z: normal.z },
         { x: xAxis.x, y: xAxis.y, z: xAxis.z },
       );
+      const runtime = selectedShape.sketchProfile.stroke ? loadedManifoldRuntime() : null;
+      let built = selectedShape.sketchProfile;
+      try {
+        if (runtime) built = revolveBuildProfile(runtime, selectedShape.sketchProfile);
+      } catch {
+        built = selectedShape.sketchProfile;
+      }
+      const bounds = sketchOutlineBounds(built);
+      const zs = selectedShape.sketchProfile.points.map((point) => point.z);
+      const maxZ = bounds
+        ? bounds.maxZ
+        : zs.length
+          ? Math.max(...zs) + (selectedShape.sketchProfile.stroke ? selectedShape.sketchProfile.stroke.width / 2 : 0)
+          : 0;
+      const stretch = revolveBodyStretch(selectedShape, { allowTreated: true });
+      if (stretch?.kind === "round") {
+        initialProfile = scaledRevolveSketchProfile(selectedShape.sketchProfile, stretch.radiusScale, stretch.heightScale, maxZ);
+        initialRevolve = scaledRevolveSettings(selectedShape.sketchRevolve, stretch.heightScale);
+      } else if (stretch?.kind === "unmatched") {
+        unmatchedScale = true;
+      }
       // Open an upright revolved body's sketch at its current elevation so it lines up with surrounding bodies (#2344).
       if (revolveBodyStandsUpright(selectedShape) && !selectedShape.mirrorY) {
-        const runtime = selectedShape.sketchProfile.stroke ? loadedManifoldRuntime() : null;
-        let built = selectedShape.sketchProfile;
-        try {
-          if (runtime) built = revolveBuildProfile(runtime, selectedShape.sketchProfile);
-        } catch {
-          built = selectedShape.sketchProfile;
-        }
-        const bounds = sketchOutlineBounds(built);
-        const zs = selectedShape.sketchProfile.points.map((point) => point.z);
-        const maxZ = bounds ? bounds.maxZ : zs.length ? Math.max(...zs) : 0;
         turn = revolveEditVerticalTurn(selectedShape.elevation ?? 0, maxZ);
       }
     }
-    beginSketch(operation, selectedShape.sketchProfile, selectedShape.id, selectedShape.sketchRevolve, editWorkplane, turn);
-  }, [beginSketch, selectedShape, selectedShapes.length]);
+    beginSketch(operation, initialProfile, selectedShape.id, initialRevolve, editWorkplane, turn);
+    if (unmatchedScale) setNotice(t("status.revolveEditScaleLost"), true);
+  }, [beginSketch, selectedShape, selectedShapes.length, setNotice]);
 
   const cancelSketch = useCallback(() => {
     setSketchActive(false);
@@ -11627,16 +11642,55 @@ export function LayerlingEditor({
   const [sketchRebuildRound, setSketchRebuildRound] = useState(0);
   useEffect(() => {
     if (projectInteractionActive || edgeModifier || shellTool || deleteFaceTool || sketchActive || sketchRebuildBusyRef.current) return;
-    const stale = shapes.find((shape) => sketchBodyStretch(shape) && !sketchRebuildFailedRef.current.has(projectShapesFingerprint([shape])));
+    const stale = shapes.find((shape) => (sketchBodyStretch(shape) || revolveBodyStretch(shape)?.kind === "round") && !sketchRebuildFailedRef.current.has(projectShapesFingerprint([shape])));
     if (!stale?.sketchProfile) return;
     const timer = window.setTimeout(() => {
       const stretch = sketchBodyStretch(stale);
-      if (!stretch || !stale.sketchProfile) return;
       const fingerprint = projectShapesFingerprint([stale]);
+      if (stretch && stale.sketchProfile) {
+        sketchRebuildBusyRef.current = true;
+        void cadShapeFromSketchProfile(stretchedSketchProfile(stale.sketchProfile, stretch.x, stretch.z), stretch.height, stale)
+          .then((extrusion) => {
+            replaceRebuiltShape(stale.id, fingerprint, placeSketchShape(extrusion, placementWorkplaneRef.current, stale));
+          })
+          .catch(() => {
+            sketchRebuildFailedRef.current.add(fingerprint);
+            setNotice(t("status.sketchRebuildFailed"), true);
+          })
+          .finally(() => {
+            sketchRebuildBusyRef.current = false;
+            setSketchRebuildRound((round) => round + 1);
+          });
+        return;
+      }
+      const revolveStretch = revolveBodyStretch(stale);
+      if (revolveStretch?.kind !== "round" || !stale.sketchProfile) return;
+      const sourceProfile = stale.sketchProfile;
       sketchRebuildBusyRef.current = true;
-      void cadShapeFromSketchProfile(stretchedSketchProfile(stale.sketchProfile, stretch.x, stretch.z), stretch.height, stale)
-        .then((extrusion) => {
-          replaceRebuiltShape(stale.id, fingerprint, placeSketchShape(extrusion, placementWorkplaneRef.current, stale));
+      void getManifoldRuntime()
+        .then((runtime) => {
+          let anchorZ: number | undefined;
+          try {
+            anchorZ = sketchOutlineBounds(revolveBuildProfile(runtime, sourceProfile))?.maxZ;
+          } catch {
+            anchorZ = undefined;
+          }
+          const nextProfile = scaledRevolveSketchProfile(sourceProfile, revolveStretch.radiusScale, revolveStretch.heightScale, anchorZ);
+          const nextSettings = scaledRevolveSettings(stale.sketchRevolve, revolveStretch.heightScale) ?? {};
+          return shapeFromRevolvedSketchProfile(nextProfile, nextSettings, stale);
+        })
+        .then((rebuilt) => {
+          const placed = canonicalizeShape({
+            ...placeSketchShape(rebuilt, placementWorkplaneRef.current, stale),
+            ...(stale.transparent !== undefined ? { transparent: stale.transparent } : {}),
+            ...(stale.finish !== undefined ? { finish: stale.finish } : {}),
+            ...(stale.rotationPivot ? { rotationPivot: stale.rotationPivot } : {}),
+          });
+          if (revolveBodyStretch(placed)) {
+            sketchRebuildFailedRef.current.add(fingerprint);
+            return;
+          }
+          replaceRebuiltShape(stale.id, fingerprint, placed);
         })
         .catch(() => {
           sketchRebuildFailedRef.current.add(fingerprint);
@@ -11648,7 +11702,7 @@ export function LayerlingEditor({
         });
     }, 250);
     return () => window.clearTimeout(timer);
-  }, [deleteFaceTool, edgeModifier, projectInteractionActive, replaceRebuiltShape, shapes, shellTool, sketchActive, sketchRebuildRound]);
+  }, [deleteFaceTool, edgeModifier, projectInteractionActive, replaceRebuiltShape, setNotice, shapes, shellTool, sketchActive, sketchRebuildRound]);
 
   useEffect(() => {
     const base = cadModifierBaseShapeRef.current;

@@ -3156,6 +3156,7 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "status.insertDesignEmpty": "{name} non contiene corpi da inserire",
   "status.insertDesignFailed": "Impossibile inserire {name}",
   "status.revolveUpdated": "Rivoluzione aggiornata",
+  "status.revolveEditScaleLost": "La scala 3D non uniforme non può essere mantenuta nello schizzo di rivoluzione. Completando si ricostruisce il profilo rotondo.",
   "status.filletedOne": "Applicato l'arrotondamento a 1 spigolo",
   "status.filletedMany": "Applicati gli arrotondamenti a {count} spigoli",
   "status.chamferedOne": "Applicato uno smusso a 1 spigolo",

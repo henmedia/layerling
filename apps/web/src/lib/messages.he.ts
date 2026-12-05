@@ -3091,6 +3091,7 @@ export const MESSAGES_HE: Partial<Record<MessageKey, string>> = {
   "status.insertDesignEmpty": "ל-{name} אין גופים להכנסה",
   "status.insertDesignFailed": "לא ניתן היה להכניס את {name}",
   "status.revolveUpdated": "הסיבוב עודכן",
+  "status.revolveEditScaleLost": "אי אפשר לשמור שינוי קנה מידה תלת-ממדי לא אחיד בסקיצת הסיבוב. סיום בונה מחדש את הפרופיל העגול.",
   "status.filletedOne": "קצה אחד עוגל",
   "status.filletedMany": "{count} קצוות עוגלו",
   "status.chamferedOne": "קצה אחד שופע",

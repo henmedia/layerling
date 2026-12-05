@@ -3075,6 +3075,7 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "status.insertDesignEmpty": "{name} tiada badan untuk dimasukkan",
   "status.insertDesignFailed": "Tidak dapat memasukkan {name}",
   "status.revolveUpdated": "Revolve dikemas kini",
+  "status.revolveEditScaleLost": "Penskalaan 3D yang tidak sekata tidak boleh dikekalkan dalam lakaran revolve. Menamatkannya membina semula profil bulat.",
   "status.filletedOne": "1 tepi difillet",
   "status.filletedMany": "{count} tepi difillet",
   "status.chamferedOne": "1 tepi chamfer",

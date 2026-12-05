@@ -3084,6 +3084,7 @@ export const MESSAGES_RU: Partial<Record<MessageKey, string>> = {
   "status.insertDesignEmpty": "В {name} нет тел для вставки",
   "status.insertDesignFailed": "Не удалось вставить {name}",
   "status.revolveUpdated": "Вращение обновлено",
+  "status.revolveEditScaleLost": "Неравномерное 3D-масштабирование нельзя сохранить в эскизе вращения. Завершение заново построит круглый профиль.",
   "status.filletedOne": "Скруглена 1 кромка",
   "status.filletedMany": "Скруглено кромок: {count}",
   "status.chamferedOne": "Снята фаска с 1 кромки",

@@ -3075,6 +3075,7 @@ export const MESSAGES_TH: Partial<Record<MessageKey, string>> = {
   "status.insertDesignEmpty": "{name} ไม่มีชิ้นงานให้แทรก",
   "status.insertDesignFailed": "แทรก {name} ไม่ได้",
   "status.revolveUpdated": "อัปเดตการหมุนขึ้นรูปแล้ว",
+  "status.revolveEditScaleLost": "ไม่สามารถเก็บการปรับขนาด 3 มิติที่ไม่เท่ากันไว้ในสเก็ตช์หมุนขึ้นรูปได้ การเสร็จสิ้นจะสร้างโปรไฟล์ทรงกลมขึ้นใหม่",
   "status.filletedOne": "ลบมุมโค้ง 1 ขอบแล้ว",
   "status.filletedMany": "ลบมุมโค้ง {count} ขอบแล้ว",
   "status.chamferedOne": "ลบมุมเฉียง 1 ขอบแล้ว",

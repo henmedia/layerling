@@ -3090,6 +3090,7 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "status.insertDesignEmpty": "{name} heeft geen lichamen om in te voegen",
   "status.insertDesignFailed": "Kon {name} niet invoegen",
   "status.revolveUpdated": "Omwenteling bijgewerkt",
+  "status.revolveEditScaleLost": "Ongelijke 3D-schaling kan niet in de omwentelingsschets worden overgenomen. Voltooien bouwt het ronde profiel opnieuw op.",
   "status.filletedOne": "1 rand afgerond",
   "status.filletedMany": "{count} randen afgerond",
   "status.chamferedOne": "1 rand afgeschuind",

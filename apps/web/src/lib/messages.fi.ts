@@ -3075,6 +3075,7 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "status.insertDesignEmpty": "Suunnitelmassa {name} ei ole lisättäviä kappaleita",
   "status.insertDesignFailed": "Suunnitelmaa {name} ei voitu lisätä",
   "status.revolveUpdated": "Pyöräytys päivitetty",
+  "status.revolveEditScaleLost": "Epätasaista 3D-skaalausta ei voida säilyttää pyöräytysluonnoksessa. Viimeistely rakentaa pyöreän profiilin uudelleen.",
   "status.filletedOne": "Pyöristetty 1 särmä",
   "status.filletedMany": "Pyöristetty {count} särmää",
   "status.chamferedOne": "Viistetty 1 särmä",

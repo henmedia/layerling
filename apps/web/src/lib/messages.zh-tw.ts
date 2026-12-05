@@ -3043,6 +3043,7 @@ export const MESSAGES_ZH_TW: Partial<Record<MessageKey, string>> = {
   "status.insertDesignEmpty": "{name} 沒有可插入的實體",
   "status.insertDesignFailed": "無法插入 {name}",
   "status.revolveUpdated": "旋轉已更新",
+  "status.revolveEditScaleLost": "不均勻的 3D 縮放無法保留在旋轉草圖中。完成操作將重新產生圓形輪廓。",
   "status.filletedOne": "已為 1 條邊加上圓角",
   "status.filletedMany": "已為 {count} 條邊加上圓角",
   "status.chamferedOne": "已為 1 條邊加上倒角",

@@ -3186,6 +3186,7 @@ export const MESSAGES_CS: Record<MessageKey, string> = {
   "status.insertDesignEmpty": "Projekt {name} nemá žádná tělesa k vložení",
   "status.insertDesignFailed": "Projekt {name} se nepodařilo vložit",
   "status.revolveUpdated": "Rotace profilu byla upravena",
+  "status.revolveEditScaleLost": "Nerovnoměrné 3D měřítko nelze přenést do náčrtu rotace. Dokončením se znovu vytvoří kruhový profil.",
   "status.filletedOne": "Zaoblena 1 hrana",
   "status.filletedMany": "Zaoblené hrany: {count}",
   "status.chamferedOne": "Zkosena 1 hrana",
