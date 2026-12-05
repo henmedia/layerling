@@ -21016,10 +21016,11 @@ html[data-theme="dark"] .property-card > button.property-card-header:hover {
   touch-action: manipulation;
 }
 
-/* With a mouse the tool rail stands at the left edge; the switch goes beside it. */
+/* With a mouse the tool rail stands at the left edge; the switch goes beside it. The rail is two buttons wide (10 to about
+   110 pixels) and lies above the switch, so 76 pixels hid the first half of the label under it. */
 @media not all and (any-pointer: coarse) {
   .align-size-toggle {
-    left: 76px;
+    left: 122px;
     bottom: 16px;
   }
 }
