@@ -105,7 +105,7 @@ import { CUSTOM_SHAPES_FOLDER } from "@/lib/customShapesServer";
 import { backupNoteState, readLastFolderBackup, readLastFullBackup, rememberFolderBackup, rememberFullBackup } from "@/lib/backupState";
 import { FileBackupsDialog, type FileBackupsScope } from "@/components/FileBackupsDialog";
 import { addFileBackup, allowBackupFolder, backupFolderState, backupFolderSupported, backupFolderWritable, chooseBackupFolder, FILE_BACKUP_SETTINGS_EVENT, FILE_BACKUPS_CHANGED_EVENT, readFileBackupSettings, writeFullBackupIntoFolder, type BackupFolderState } from "@/lib/fileBackups";
-import { backupUrgency, BACKUP_STORE_LIMIT_BYTES, daysBetween, DEFAULT_FILE_BACKUP_SETTINGS, fullBackupDue } from "@/lib/fileBackupRules";
+import { backupUrgency, BACKUP_STORE_LIMIT_BYTES, daysBetween, DEFAULT_FILE_BACKUP_SETTINGS, FULL_BACKUP_INTERVAL_MS, fullBackupDue } from "@/lib/fileBackupRules";
 import { backupDoneKey, backupShareFile, downloadBackup, pngDataUrl, shareBackupFile, type BackupShareResult, projectThumbnailBlob, projectThumbnailPngBytes, serverCustomShapesBackupEntries, writeServerBackup } from "@/lib/backupDownload";
 import { customShapesBackupEntries, restoreCustomShapesFromBackup } from "@/lib/myShapes";
 import { SHARED_PROJECTS_ENDPOINT } from "@/lib/sharedProjectsEndpoint";
@@ -3074,8 +3074,11 @@ export default function Home() {
   const backupAllIntoFolder = useCallback(async () => {
     if (autoBackupEnteredRef.current || backupBusyRef.current) return;
     const designs = autoBackupDesignsRef.current;
-    const last = Math.max(readLastFolderBackup() ?? 0, autoBackupTriedRef.current) || null;
-    if (!fullBackupDue({ lastFullBackup: last, designs, now: Date.now() })) return;
+    // A try that wrote nothing waits an hour before the next, but what changed is counted from the last ZIP written:
+    // a try held back for a design without content (#2411) must not hide the changes made before it (Antigravity).
+    const now = Date.now();
+    if (autoBackupTriedRef.current && now - autoBackupTriedRef.current < FULL_BACKUP_INTERVAL_MS) return;
+    if (!fullBackupDue({ lastFullBackup: readLastFolderBackup(), designs, now })) return;
     autoBackupEnteredRef.current = true;
     try {
       if (!(await backupFolderWritable())) return;
@@ -3091,6 +3094,8 @@ export default function Home() {
       // Counted from when it began, and tried once an hour even when a design could not be read.
       const startedAt = Date.now();
       autoBackupTriedRef.current = startedAt;
+      // A design whose first save is still waiting for an idle moment would count as one without content.
+      await Promise.all(current.map((project) => settledProjectSaves(projectShapeSaveQueuesRef.current, project.id)));
       const shapeEntries = await customShapesBackupEntries().catch(() => []);
       const { zip, skipped, lost } = await packBackup(current, null, shapeEntries);
       // Only whole backups go into the folder: the folder keeps the last three, and a backup that left a design out
@@ -3415,6 +3420,8 @@ export default function Home() {
             : { ...newProject(t("backupDiffers.copyName", { name }), projects.length + index, restored.shapes.length, card.folderId ?? null), createdAt: restored.createdAt };
           const taken: DashboardProject = {
             ...base,
+            // A version the backup holds empty does not keep the picture of the shapes it replaces (#2411).
+            ...(restored.shapes.length === 0 ? { thumbnailUrl: null, thumbnailVersion: undefined } : {}),
             updatedAt: now,
             revision: now,
             shapes: restored.shapes.length,
@@ -3433,6 +3440,10 @@ export default function Home() {
           if (restored.cornerRulers) writeCornerRulers(taken.id, restored.cornerRulers);
           if (restored.tapeMeasurements) writeTape(taken.id, restored.tapeMeasurements);
           await saveProjectShapes(taken.id, entry, projectShapeSaveContext(taken));
+          if (choice === "replace" && restored.shapes.length === 0) {
+            knownDesignThumbnails.delete(taken.id);
+            void deleteDesignThumbnail(taken.id);
+          }
           if (choice === "replace") {
             // The editor stays mounted behind the start page: it must not keep the old version and save it back.
             if (activeProjectId === taken.id) setActiveProjectId(null);
@@ -3483,7 +3494,10 @@ export default function Home() {
     const restoredText = (failed
       ? t("notice.backupRestoredPartly", { count: restoredCount, failed, name: file.name })
       : t("notice.backupRestored", { count: restoredCount, name: file.name })) + skippedNote;
-    const emptyNote = emptyInBackup.length ? ` ${t("notice.backupEmptyInBackup", { count: emptyInBackup.length, names: emptyInBackup.join("; ") })}` : "";
+    // The names end the sentence: a note after them needs a full stop between.
+    const emptyNote = emptyInBackup.length
+      ? ` ${t("notice.backupEmptyInBackup", { count: emptyInBackup.length, names: emptyInBackup.join("; ") })}${shapesNote || serverProblem ? "." : ""}`
+      : "";
     const restoredWithVersions = withVersions(restoredText);
     setDashboardNotice(restoredWithVersions + (emptyNote && !/[.!?。]$/.test(restoredWithVersions) ? "." : "") + emptyNote + shapesNote + (serverProblem ? ` ${serverProblem}` : ""));
   }, [activeProjectId, dashboardSection, designFolders, newDesignsGoToServer, placeNewDesign, projects, refreshSharedProjects, serverAnswer, storeFolderPath, updateProjectSnapshot]);
