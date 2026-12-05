@@ -2953,9 +2953,12 @@ export function WorkplaneViewport({
   });
 
   const selectedShape = useMemo(() => (selectedIds.length === 1 ? shapes.find((shape) => shape.id === selectedIds[0]) ?? null : null), [selectedIds, shapes]);
+  // While a body or a handle is dragged, the sleeve over a bent tube's segment is not drawn: it is placed where the
+  // tube is saved, so it stood at the old place until the drop while the tube moved on screen (#2434).
+  const [segmentPaused, setSegmentPaused] = useState(false);
   useEffect(() => {
-    syncBentTubeSegment(threeRef.current, selectedShape, bentTubeSegment);
-  }, [bentTubeSegment, selectedShape]);
+    syncBentTubeSegment(threeRef.current, selectedShape, segmentPaused ? null : bentTubeSegment);
+  }, [bentTubeSegment, segmentPaused, selectedShape]);
   // Parts hanging on the pointer (C, or a custom shape from the library, #463) move on the screen only; their
   // measures and handles are worked out from where the parts stand in the design, so they would show at the old
   // place until the click sets the parts down. They stay out while the parts are carried.
@@ -3546,6 +3549,7 @@ export function WorkplaneViewport({
       setRotationReadout(null);
       setActiveRotationWheel(false);
       setActiveTransformKind(null);
+      setSegmentPaused(false);
     }
     selectedIdsRef.current = selectedIds;
     rebuildShapes(
@@ -3992,6 +3996,7 @@ export function WorkplaneViewport({
       setRotationReadout(null);
       setActiveRotationWheel(false);
       setActiveTransformKind(null);
+      setSegmentPaused(false);
       setPinnedRotationWheelView(null);
     }
     if (!workplaneMode) {
@@ -5522,6 +5527,7 @@ export function WorkplaneViewport({
       }
       setActiveRotationWheel(kind === "rotate");
       setActiveTransformKind(kind);
+      setSegmentPaused(true);
       setSelectionHelpersVisible(state ?? null, kind !== "rotate");
       if (kind === "rotate") {
         setRotationWheelAxis(rotationAxis);
@@ -6250,6 +6256,7 @@ export function WorkplaneViewport({
     transformRef.current = null;
     setActiveRotationWheel(false);
     setActiveTransformKind(null);
+    setSegmentPaused(false);
     setPinnedRotationWheelView(null);
     setRotationReadout(null);
     if (threeRef.current) {
@@ -8361,6 +8368,7 @@ export function WorkplaneViewport({
         }
         setActiveRotationWheel(handle.kind === "rotate");
         setActiveTransformKind(handle.kind);
+        setSegmentPaused(true);
         setSelectionHelpersVisible(state, handle.kind !== "rotate");
         if (handle.kind === "rotate") {
           setRotationWheelAxis(rotationAxis);
@@ -8573,6 +8581,7 @@ export function WorkplaneViewport({
         ? shapeGivingAxes(dragIds, shapesRef.current)
         : null;
       const shapeFrame = axisShape ? shapeDragFrameAtGrab(state, event.clientX, event.clientY, id, axisShape, activeWorkplane, toRawPlanePoint) : null;
+      setSegmentPaused(true);
       dragRef.current = {
         primaryId: id,
         offsetX: shape.x - point.x,
@@ -9123,6 +9132,7 @@ export function WorkplaneViewport({
         if (state) applyDragItemPreview(state, item);
       });
       dragRef.current = null;
+      setSegmentPaused(false);
       clearMoveDimensions();
       if (state) {
         syncObjectSnapGuides(state, [], 0);
@@ -9149,6 +9159,7 @@ export function WorkplaneViewport({
       transformRef.current = null;
       setActiveRotationWheel(false);
       setActiveTransformKind(null);
+      setSegmentPaused(false);
       setPinnedRotationWheelView(null);
       setRotationReadout(null);
       setPinnedMeasureKey(null);
@@ -9327,6 +9338,7 @@ export function WorkplaneViewport({
         transformRef.current = null;
         setActiveRotationWheel(false);
         setActiveTransformKind(null);
+        setSegmentPaused(false);
         setRotationReadout(null);
         if (state) {
           setSelectionHelpersVisible(state, true);
@@ -9440,6 +9452,7 @@ export function WorkplaneViewport({
         clearMoveDimensions();
       }
       dragRef.current = null;
+      setSegmentPaused(false);
       if (state) {
         syncMoveDimensionOverlay(
           state,

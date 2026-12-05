@@ -10201,12 +10201,16 @@ function BentTubeSegmentsCard({
 
   useEffect(() => setSelected(0), [shape.id]);
 
-  // While the card is open, the chosen segment is lit up on the tube itself.
+  // While the card is worked in - the pointer over it, or one of its fields in use - the chosen segment is lit up on
+  // the tube itself. Lit all the time the tube was selected, the sleeve looked like a stray part round it (#2434).
   const shapeId = shape.id;
+  const [hovered, setHovered] = useState(false);
+  const [focused, setFocused] = useState(false);
+  const lit = open && (hovered || focused);
   useEffect(() => {
-    onSegmentChange?.(shapeId, open ? index : null);
+    onSegmentChange?.(shapeId, lit ? index : null);
     return () => onSegmentChange?.(shapeId, null);
-  }, [index, onSegmentChange, open, shapeId]);
+  }, [index, lit, onSegmentChange, shapeId]);
 
   const writeSegments = (next: typeof segments) => onUpdate(bentTubeParameterPatch(shape, { bentTubeSegments: next }));
   const changeSegment = (changes: Partial<(typeof segments)[number]>) => {
@@ -10260,7 +10264,15 @@ function BentTubeSegmentsCard({
   ];
 
   return (
-    <div className={`property-card ${open ? "" : "collapsed"}`}>
+    <div
+      className={`property-card ${open ? "" : "collapsed"}`}
+      onPointerEnter={() => setHovered(true)}
+      onPointerLeave={() => setHovered(false)}
+      onFocus={() => setFocused(true)}
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setFocused(false);
+      }}
+    >
       <button
         className="property-card-header"
         type="button"
