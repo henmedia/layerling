@@ -30,7 +30,7 @@ Co oferuje biblioteka:
 - **{{ui:library.section.systems}}:** pojemniki i podstawy {{ui:shape.gridfinity}} oraz {{ui:shape.sbcBoard}}, komputer jednopłytkowy w prawdziwym rozmiarze, wokół którego budujesz obudowę, oraz {{ui:shape.fan}}, wentylatory promieniowe i osiowe, których otwory na śruby i otwory powietrza mogą przechodzić przez ścianę.
 - **{{ui:library.section.wallSystem}}:** {{ui:shape.skadis}}, {{ui:shape.skadisBin}}, {{ui:shape.skadisCup}} i {{ui:shape.skadisBoard}} do tablic perforowanych ze szczelinami 5 × 15 mm w siatce 40 mm. Więcej w rozdziale [Gwinty i mechanika](chapter:threads-and-mechanics).
 - **{{ui:library.section.lettering}}:** {{ui:shape.text}}, także wzdłuż łuku okręgu, {{ui:shape.nameTag}}, {{ui:shape.iconTag}} i {{ui:shape.qrCode}}. Więcej w rozdziale [Tekst](chapter:text).
-- **{{ui:library.section.decorative}}:** {{ui:shape.star}}, {{ui:shape.heart}}, {{ui:shape.crescent}}, {{ui:shape.knurl}} na uchwyty oraz {{ui:shape.patties}}, płytka ze wzorem na szablony i stemple.
+- **{{ui:library.section.decorative}}:** {{ui:shape.star}}, {{ui:shape.heart}}, {{ui:shape.crescent}}, {{ui:shape.knurl}} na uchwyty, {{ui:shape.patties}}, płytka ze wzorem na szablony i stemple, oraz {{ui:shape.pictureFrame}}.
 - **{{ui:library.section.helpers}}:** {{ui:shape.ruler}}, która jest tylko narzędziem pomiarowym i nigdy nie trafia do eksportu.
 
 Trójkąt dostaniesz na dwa sposoby: {{ui:shape.polygon}} z trzema bokami to trójkąt równoramienny, „Dach” z Tinkercada, a {{ui:shape.wedge}} to trójkąt prostokątny. Oba są prawdziwymi graniastosłupami trójkątnymi. Aby zrobić trójkątny otwór, skopiuj kształt, zmniejsz kopię, oznacz ją jako otwór i wyrównaj przyciskiem {{ui:editor.tool.centerOnWorkplane}} albo {{ui:editor.tool.align}}. Oba działają na prostopadłościanie otaczającym kształt, czyli najmniejszym pudełku, które go mieści, więc przepołowiony kwadrat nadal liczy się jak cały kwadrat. Wyszukiwanie poleceń ([[Ctrl]]+[[K]]) znajduje oba kształty także pod hasłem „trójkąt” albo „dach”. Właściwości klina pokazują też {{ui:prop.wedgeAngle}}, kąt jego skosu względem stołu. Wpisz kąt, a wysokość dopasuje się przy tej samej szerokości; przydaje się to do ustawienia płaszczyzny roboczej na ścianie pod kątem.
@@ -315,6 +315,20 @@ We wzorze {{ui:patties.group.figures}} powtarzana jest jedna figura: serce, krop
 {{ui:inspector.pattiesSvg}}, pod ustawieniami, zapisuje brzeg płytki i każdą figurę jako rysunek w milimetrach, dla wycinarki laserowej lub plotera tnącego.
 
 Płytka ze wzorem to siatka, tak jak zaimportowany model: można ją grupować, ciąć i eksportować jako STL lub 3MF; eksport STEP ją pomija.
+
+## Ramka na zdjęcie
+
+{{ui:shape.pictureFrame}} to ramka na zdjęcie lub wydruk, z wrębem z tyłu na szybę, obrazek, passe-partout i plecki. Znajdziesz ją w bibliotece w sekcji {{ui:library.section.decorative}}. Leży na plecach, przodem do góry, bo tak drukuje się bez podpór. Ramka jest za każdym razem budowana ze swoich ustawień, więc wszystko można zmienić w dowolnej chwili:
+
+- {{ui:pictureFrame.format}}: typowy rozmiar, np. 13 × 18 cm lub A4, albo {{ui:pictureFrame.formatOwn}} z polami {{ui:pictureFrame.artWidth}} i {{ui:pictureFrame.artHeight}}. {{ui:pictureFrame.overlap}} mówi, jak daleko ramka zachodzi z przodu na krawędź obrazka.
+- {{ui:pictureFrame.glass}}, {{ui:pictureFrame.artThickness}} i {{ui:pictureFrame.backerThickness}} ustalają głębokość wrębu. Z opcją {{ui:pictureFrame.mat}} przed zdjęciem leży passe-partout; {{ui:pictureFrame.matBorder}} to szerokość, na jaką jest widoczne wokół zdjęcia, i o tyle ramka rośnie.
+- {{ui:pictureFrame.outline}}: {{ui:pictureFrame.outline.rect}}, {{ui:pictureFrame.outline.rounded}} (z polem {{ui:pictureFrame.cornerRadius}}), {{ui:pictureFrame.outline.arch}} lub {{ui:pictureFrame.outline.oval}}.
+- {{ui:pictureFrame.profile}}: {{ui:pictureFrame.profile.flat}}, {{ui:pictureFrame.profile.bevel}}, {{ui:pictureFrame.profile.rising}}, {{ui:pictureFrame.profile.cove}}, {{ui:pictureFrame.profile.bead}}, {{ui:pictureFrame.profile.ogee}}, {{ui:pictureFrame.profile.steps}}, {{ui:pictureFrame.profile.astragal}} lub {{ui:pictureFrame.profile.channel}}. {{ui:pictureFrame.profileWidth}} i {{ui:pictureFrame.profileHeight}} to wymiary listwy, {{ui:pictureFrame.relief}} mówi, jak głęboko sięga jej kształt, a {{ui:pictureFrame.edgeBreak}} stępia obie widoczne krawędzie.
+- {{ui:pictureFrame.edge}}: {{ui:pictureFrame.edge.plain}}, {{ui:pictureFrame.edge.waves}}, {{ui:pictureFrame.edge.scallops}}, {{ui:pictureFrame.edge.pearls}} lub {{ui:pictureFrame.edge.zigzag}}, z polami {{ui:pictureFrame.edgeAmplitude}} i {{ui:pictureFrame.edgePitch}}. Wzór jest rozłożony tak, by równo zamykał się dookoła ramki.
+
+Wiersz pod ustawieniami mówi, jak duże mogą być najwyżej szyba, passe-partout i plecki, ile obrazka widać i jak głęboki jest wrąb. Gdy wrąb potrzebuje więcej miejsca, niż ma listwa, listwa jest budowana wyższa lub szersza, i to też podaje ten wiersz.
+
+Ramkę większą niż stół drukarki można na razie przeciąć narzędziem {{ui:editor.tool.split}}. Ramka na zdjęcie to siatka, tak jak zaimportowany model: można ją grupować, ciąć i eksportować jako STL lub 3MF; eksport STEP ją pomija.
 
 ## Elementy budynków do makiet domów
 

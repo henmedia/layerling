@@ -30,7 +30,7 @@ O que a biblioteca oferece:
 - **{{ui:library.section.systems}}:** caixas e placas de base {{ui:shape.gridfinity}}, {{ui:shape.sbcBoard}}, um computador de placa única em tamanho real para construir uma caixa à volta, e {{ui:shape.fan}}, sopradores radiais e ventoinhas axiais cujos furos para parafusos e aberturas de ar podem atravessar uma parede.
 - **{{ui:library.section.wallSystem}}:** o {{ui:shape.skadis}}, a {{ui:shape.skadisBin}}, o {{ui:shape.skadisCup}} e o {{ui:shape.skadisBoard}}, para painéis perfurados com ranhuras de 5 × 15 mm numa grelha de 40 mm. Mais em [Roscas e mecânica](chapter:threads-and-mechanics).
 - **{{ui:library.section.lettering}}:** {{ui:shape.text}}, também ao longo de um arco circular, {{ui:shape.nameTag}}, {{ui:shape.iconTag}} e {{ui:shape.qrCode}}. Mais em [Texto](chapter:text).
-- **{{ui:library.section.decorative}}:** {{ui:shape.star}}, {{ui:shape.heart}}, {{ui:shape.crescent}}, {{ui:shape.knurl}} para pegas antiderrapantes e {{ui:shape.patties}}, uma placa com um padrão para moldes e carimbos.
+- **{{ui:library.section.decorative}}:** {{ui:shape.star}}, {{ui:shape.heart}}, {{ui:shape.crescent}}, {{ui:shape.knurl}} para pegas antiderrapantes, {{ui:shape.patties}}, uma placa com um padrão para moldes e carimbos, e a {{ui:shape.pictureFrame}}.
 - **{{ui:library.section.helpers}}:** {{ui:shape.ruler}}, que é apenas uma ferramenta de medição e nunca aparece numa exportação.
 
 Obténs um triângulo de duas formas: {{ui:shape.polygon}} com três lados é um triângulo isósceles, o «Roof» do Tinkercad, e {{ui:shape.wedge}} é um triângulo retângulo. Ambos são verdadeiros prismas triangulares. Para fazer um furo triangular, copia a forma, torna a cópia mais pequena, marca-a como furo e alinha-a com {{ui:editor.tool.centerOnWorkplane}} ou {{ui:editor.tool.align}}. Ambos trabalham com a caixa delimitadora da forma, a caixa mais pequena que a envolve, pelo que um quadrado dividido ao meio ainda conta como um quadrado inteiro. A pesquisa de comandos ([[Ctrl]]+[[K]]) também encontra ambas as formas por «triângulo» ou «telhado». As propriedades da cunha também mostram {{ui:prop.wedgeAngle}}, o ângulo da sua inclinação em relação à placa. Escreve um ângulo e a altura ajusta-se mantendo a mesma largura, o que é útil para definir um plano de trabalho inclinado numa face.
@@ -315,6 +315,20 @@ Em {{ui:patties.group.figures}}, uma figura é repetida - uma das já disponíve
 {{ui:inspector.pattiesSvg}}, abaixo das definições, guarda a borda da placa e cada figura como um desenho em milímetros, para uma cortadora a laser ou uma plotter de corte.
 
 Uma placa de padrões é uma malha, tal como um modelo importado: pode ser agrupada, cortada e exportada como STL ou 3MF, e uma exportação STEP omite-a.
+
+## Uma moldura
+
+{{ui:shape.pictureFrame}} é uma moldura para uma fotografia ou uma impressão, com um rebaixo atrás para o vidro, a imagem, o passe-partout e o fundo. Podes encontrá-la na biblioteca em {{ui:library.section.decorative}}. Fica deitada de costas, com a frente para cima, que é como se imprime sem suportes. A moldura é construída a partir das suas definições de cada vez, pelo que tudo pode ser alterado a qualquer momento:
+
+- {{ui:pictureFrame.format}}: um tamanho comum como 13 × 18 cm ou A4, ou {{ui:pictureFrame.formatOwn}} com {{ui:pictureFrame.artWidth}} e {{ui:pictureFrame.artHeight}}. {{ui:pictureFrame.overlap}} é quanto a moldura cobre a margem da imagem à frente.
+- {{ui:pictureFrame.glass}}, {{ui:pictureFrame.artThickness}} e {{ui:pictureFrame.backerThickness}} definem a profundidade do rebaixo. Com {{ui:pictureFrame.mat}}, um passe-partout fica à frente da fotografia; {{ui:pictureFrame.matBorder}} é quanto dele se vê à volta da fotografia, e a moldura cresce na mesma medida.
+- {{ui:pictureFrame.outline}}: {{ui:pictureFrame.outline.rect}}, {{ui:pictureFrame.outline.rounded}} (com {{ui:pictureFrame.cornerRadius}}), {{ui:pictureFrame.outline.arch}} ou {{ui:pictureFrame.outline.oval}}.
+- {{ui:pictureFrame.profile}}: {{ui:pictureFrame.profile.flat}}, {{ui:pictureFrame.profile.bevel}}, {{ui:pictureFrame.profile.rising}}, {{ui:pictureFrame.profile.cove}}, {{ui:pictureFrame.profile.bead}}, {{ui:pictureFrame.profile.ogee}}, {{ui:pictureFrame.profile.steps}}, {{ui:pictureFrame.profile.astragal}} ou {{ui:pictureFrame.profile.channel}}. {{ui:pictureFrame.profileWidth}} e {{ui:pictureFrame.profileHeight}} são o tamanho do perfil, {{ui:pictureFrame.relief}} é a profundidade da sua forma, e {{ui:pictureFrame.edgeBreak}} tira o vivo às duas arestas visíveis.
+- {{ui:pictureFrame.edge}}: {{ui:pictureFrame.edge.plain}}, {{ui:pictureFrame.edge.waves}}, {{ui:pictureFrame.edge.scallops}}, {{ui:pictureFrame.edge.pearls}} ou {{ui:pictureFrame.edge.zigzag}}, com {{ui:pictureFrame.edgeAmplitude}} e {{ui:pictureFrame.edgePitch}}. O padrão é espaçado para fechar por igual à volta da moldura.
+
+A linha por baixo das definições indica o tamanho máximo do vidro, do passe-partout e do fundo, quanto da imagem se vê e a profundidade do rebaixo. Quando o rebaixo precisa de mais espaço do que o perfil tem, o perfil é construído mais alto ou mais largo, e a linha também o indica.
+
+Por agora, uma moldura maior do que a base de impressão pode ser cortada com {{ui:editor.tool.split}}. Uma moldura é uma malha, tal como um modelo importado: pode ser agrupada, cortada e exportada como STL ou 3MF, e uma exportação STEP omite-a.
 
 ## Peças de construção para casas em miniatura
 

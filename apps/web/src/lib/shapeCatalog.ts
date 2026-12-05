@@ -228,6 +228,8 @@ import {
   normalizedBentTubeFields,
 } from "@/lib/bentTubeGeometry";
 import { getLanguage, t, type MessageKey } from "@/lib/i18n";
+import { pictureFrameNaturalSize } from "@/lib/pictureFrameShape";
+import { normalizePictureFrameSettings } from "@/lib/pictureFrame/frameSettings";
 import { ARCH_PART_LIBRARY_ENTRIES, archPartEntryModel, archPartModelOf, archPartModelText, archPartNaturalSize } from "@/lib/archPartShape";
 import { MAX_TORUS_ANGLE, normalizeTorusAngle, torusTubeRatio } from "@/lib/torusShape";
 import type { ShapeAsset, ShapeCustomization, ShapeKind, WorkplaneShape } from "@/types/layerling";
@@ -251,6 +253,7 @@ const SHAPE_LABEL_KEYS: Record<string, MessageKey> = {
   pyramid: "shape.pyramid",
   wedge: "shape.wedge",
   cove: "shape.cove",
+  pictureFrame: "shape.pictureFrame",
   // Building parts (archPartShape.ts): one entry per style of the catalogue, named after the style.
   archPart: "archPart.cat.klassisch",
   "archPart-cottage": "archPart.cat.cottage",
@@ -359,6 +362,7 @@ export const toolbarShapeAssets: ToolbarShapeAsset[] = [
   { id: "heart", name: "Heart", src: "assets/editor/shape-icons-gray/heart.png", menuIcon: "assets/editor/shape-icons-gray/heart.png", kind: "heart", color: "#e0245e" },
   { id: "crescent", name: "Crescent", src: "assets/editor/shape-icons-gray/crescent.png", menuIcon: "assets/editor/shape-icons-gray/crescent.png", kind: "crescent", color: "#f5c518" },
   { id: "patties", name: "Patties", src: "assets/editor/shape-icons-gray/patties.png", menuIcon: "assets/editor/shape-icons-gray/patties.png", kind: "patties", color: "#c9682e" },
+  { id: "pictureFrame", name: "Picture frame", src: "assets/editor/shape-icons-gray/pictureFrame.png", menuIcon: "assets/editor/shape-icons-gray/pictureFrame.png", kind: "pictureFrame", color: "#a0713f" },
   { id: "ruler", name: "Ruler", src: "assets/editor/shape-icons-gray/ruler.png", menuIcon: "assets/editor/shape-icons-gray/ruler.png", kind: "ruler", color: "#f2e4b8" },
 ];
 /**
@@ -664,6 +668,10 @@ export function shapeAssetDefaultDimensions(kind: ShapeKind) {
   if (kind === "archPart") {
     // A building part's box is its own size, which its settings give (archPartShape.ts).
     return archPartNaturalSize({});
+  }
+  if (kind === "pictureFrame") {
+    // A picture frame's box is the frame's own size, which its settings give (pictureFrameShape.ts).
+    return pictureFrameNaturalSize(undefined);
   }
   if (kind === "cove") {
     // A strip for an inside corner: both sides 10 mm, so the hollow is a quarter circle, and 40 mm long.
@@ -1336,6 +1344,7 @@ export function sceneShape(shape: Partial<WorkplaneShape> & Pick<WorkplaneShape,
     surfaceFillOf: shape.surfaceFillOf,
     paint: shape.paint,
     vase: shape.vase,
+    pictureFrame: shape.pictureFrame,
     vasePartOf: shape.vasePartOf,
     vaseAssembled: shape.vaseAssembled,
     gridfinityKeyOf: shape.gridfinityKeyOf,
@@ -1404,6 +1413,8 @@ export function makeShapeFromAsset(
         : asset.kind === "latch" ? latchBox(customization)
           // A building part starts as the part of its library entry, at its own size.
           : asset.kind === "archPart" ? archPartNaturalSize({ archPartModel: archPartEntryModel(asset.id) })
+          // A picture frame starts at the size of a frame with the default settings.
+          : asset.kind === "pictureFrame" ? pictureFrameNaturalSize(undefined)
           : shapeAssetDefaultDimensions(asset.kind);
   // Ein Gewinde bekommt seinen Platzbedarf aus Durchmesser und Art. Eine
   // eingetragene Breite waere hier nicht nur ueberfluessig, sondern falsch:
@@ -1618,6 +1629,7 @@ export function makeShapeFromAsset(
     // Saved as default: a capsule's smaller end (two equal ends are no setting), a cove's edge thickness and radius.
     slotEndRatio: asset.kind === "slot" && customization.slotEndRatio !== undefined && normalizeSlotEndRatio(customization.slotEndRatio) < 1 ? normalizeSlotEndRatio(customization.slotEndRatio) : undefined,
     archPartModel: asset.kind === "archPart" ? archPartEntryModel(asset.id) : undefined,
+    pictureFrame: asset.kind === "pictureFrame" ? normalizePictureFrameSettings(undefined) : undefined,
     coveLand: asset.kind === "cove" ? normalizeCoveLand(width, height, customization.coveLand) : undefined,
     coveRadius: asset.kind === "cove" ? normalizeCoveRadius(width, height, customization.coveRadius, normalizeCoveLand(width, height, customization.coveLand) ?? 0) : undefined,
     sides: asset.kind === "cylinder" || asset.kind === "ellipse" || asset.kind === "slot" || asset.kind === "cone" || asset.kind === "curvedCone" || asset.kind === "tube" || asset.kind === "ring" || asset.kind === "counterbore" || asset.kind === "countersink" || asset.kind === "doubleCountersink" || asset.kind === "finishingWasher" || asset.kind === "teardrop" || asset.kind === "torus" ? customization.sides : asset.kind === "roundRoof" ? customization.sides ?? 64 : asset.kind === "pyramid" ? customization.sides ?? 4 : asset.kind === "polygon" ? customization.sides ?? 6 : undefined,

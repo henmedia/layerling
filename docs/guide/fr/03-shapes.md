@@ -30,7 +30,7 @@ Ce que propose la bibliothèque :
 - **{{ui:library.section.systems}} :** des bacs et socles {{ui:shape.gridfinity}}, et la {{ui:shape.sbcBoard}}, un ordinateur monocarte en vraie grandeur autour duquel construire un boîtier, et le {{ui:shape.fan}}, des ventilateurs radiaux et axiaux dont les trous de vis et les ouvertures d’air peuvent traverser une paroi.
 - **{{ui:library.section.wallSystem}} :** le {{ui:shape.skadis}}, le {{ui:shape.skadisBin}}, le {{ui:shape.skadisCup}} et le {{ui:shape.skadisBoard}}, pour les panneaux perforés à fentes de 5 × 15 mm sur une grille de 40 mm. Plus d'informations dans [Threads et mécanique](chapter:threads-and-mechanics).
 - **{{ui:library.section.lettering}} :** {{ui:shape.text}}, également selon un arc de cercle, le {{ui:shape.nameTag}}, le {{ui:shape.iconTag}} et le {{ui:shape.qrCode}}. Plus dans [Texte](chapter:text).
-- **{{ui:library.section.decorative}} :** {{ui:shape.star}}, {{ui:shape.heart}}, {{ui:shape.crescent}}, le {{ui:shape.knurl}} pour les poignées et {{ui:shape.patties}}, une plaque à motif pour pochoirs et tampons.
+- **{{ui:library.section.decorative}} :** {{ui:shape.star}}, {{ui:shape.heart}}, {{ui:shape.crescent}}, le {{ui:shape.knurl}} pour les poignées, {{ui:shape.patties}}, une plaque à motif pour pochoirs et tampons, et le {{ui:shape.pictureFrame}}.
 - **{{ui:library.section.helpers}} :** la {{ui:shape.ruler}}, qui n'est qu'un outil de mesure et n'apparaît jamais dans une exportation.
 
 Vous obtenez un triangle de deux manières : le {{ui:shape.polygon}} à trois côtés est un triangle isocèle, le "Toit" de Tinkercad, et le {{ui:shape.wedge}} est un triangle rectangle. Les deux sont de véritables prismes triangulaires. Pour un trou triangulaire, copiez la forme, réduisez la taille de la copie, marquez-la comme un trou et alignez-la avec {{ui:editor.tool.centerOnWorkplane}} ou {{ui:editor.tool.align}}. Les deux fonctionnent avec le cadre de délimitation de la forme, le plus petit cadre qui l'entoure, de sorte qu'un carré divisé en deux compte toujours comme un carré entier. La recherche par commande ([[Ctrl]]+[[K]]) trouve également les deux formes sous « triangle » ou « toit ». Les propriétés du coin affichent aussi {{ui:prop.wedgeAngle}}, l'angle de sa pente par rapport à la plaque. Saisissez un angle et la hauteur s'adapte pour la même largeur, pratique pour incliner un plan de travail posé sur une face.
@@ -315,6 +315,20 @@ Avec {{ui:patties.group.figures}}, une seule figure est répétée : un cœur, u
 {{ui:inspector.pattiesSvg}}, sous les réglages, enregistre le bord de la plaque et chaque figure sous forme de dessin en millimètres, pour une découpeuse laser ou un plotter de découpe.
 
 Une plaque à motif est un maillage, comme un modèle importé : elle se groupe, se coupe et s'exporte en STL ou 3MF ; un export STEP la laisse de côté.
+
+## Un cadre photo
+
+{{ui:shape.pictureFrame}} est un cadre pour une photo ou une impression, avec une feuillure à l'arrière pour la vitre, l'image, le passe-partout et le fond. Il se trouve dans la bibliothèque sous {{ui:library.section.decorative}}. Il est posé sur le dos, face vers le haut, car c'est ainsi qu'il s'imprime sans supports. Le cadre est reconstruit à partir de ses réglages à chaque fois, donc tout reste modifiable à tout moment :
+
+- {{ui:pictureFrame.format}} : un format courant comme 13 × 18 cm ou A4, ou {{ui:pictureFrame.formatOwn}} avec {{ui:pictureFrame.artWidth}} et {{ui:pictureFrame.artHeight}}. {{ui:pictureFrame.overlap}} indique jusqu'où le cadre recouvre le bord de l'image à l'avant.
+- {{ui:pictureFrame.glass}}, {{ui:pictureFrame.artThickness}} et {{ui:pictureFrame.backerThickness}} fixent la profondeur de la feuillure. Avec {{ui:pictureFrame.mat}}, un passe-partout se place devant la photo ; {{ui:pictureFrame.matBorder}} est la largeur visible autour de la photo, et le cadre grandit d'autant.
+- {{ui:pictureFrame.outline}} : {{ui:pictureFrame.outline.rect}}, {{ui:pictureFrame.outline.rounded}} (avec {{ui:pictureFrame.cornerRadius}}), {{ui:pictureFrame.outline.arch}} ou {{ui:pictureFrame.outline.oval}}.
+- {{ui:pictureFrame.profile}} : {{ui:pictureFrame.profile.flat}}, {{ui:pictureFrame.profile.bevel}}, {{ui:pictureFrame.profile.rising}}, {{ui:pictureFrame.profile.cove}}, {{ui:pictureFrame.profile.bead}}, {{ui:pictureFrame.profile.ogee}}, {{ui:pictureFrame.profile.steps}}, {{ui:pictureFrame.profile.astragal}} ou {{ui:pictureFrame.profile.channel}}. {{ui:pictureFrame.profileWidth}} et {{ui:pictureFrame.profileHeight}} donnent la taille de la moulure, {{ui:pictureFrame.relief}} la profondeur de sa forme, et {{ui:pictureFrame.edgeBreak}} adoucit les deux arêtes visibles.
+- {{ui:pictureFrame.edge}} : {{ui:pictureFrame.edge.plain}}, {{ui:pictureFrame.edge.waves}}, {{ui:pictureFrame.edge.scallops}}, {{ui:pictureFrame.edge.pearls}} ou {{ui:pictureFrame.edge.zigzag}}, avec {{ui:pictureFrame.edgeAmplitude}} et {{ui:pictureFrame.edgePitch}}. Le motif est espacé de façon à se refermer régulièrement tout autour du cadre.
+
+La ligne sous les réglages indique la taille maximale de la vitre, du passe-partout et du fond, la partie visible de l'image et la profondeur de la feuillure. Quand la feuillure demande plus de place que la moulure n'en a, la moulure est construite plus haute ou plus large, et la ligne le signale aussi.
+
+Pour l'instant, un cadre plus grand que le plateau d'impression peut être coupé avec {{ui:editor.tool.split}}. Un cadre photo est un maillage, comme un modèle importé : il se groupe, se coupe et s'exporte en STL ou 3MF ; un export STEP le laisse de côté.
 
 ## Éléments pour maisons miniatures
 

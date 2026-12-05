@@ -30,7 +30,7 @@ Wat de bibliotheek te bieden heeft:
 - **{{ui:library.section.systems}}:** {{ui:shape.gridfinity}}-bakken en -draagplaten, en het {{ui:shape.sbcBoard}}, een singleboardcomputer op ware grootte om een behuizing omheen te bouwen, en de {{ui:shape.fan}}, radiaal- en axiaalventilatoren waarvan de schroefgaten en luchtopeningen door een wand kunnen reiken.
 - **{{ui:library.section.wallSystem}}:** de {{ui:shape.skadis}}, de {{ui:shape.skadisBin}}, de {{ui:shape.skadisCup}} en het {{ui:shape.skadisBoard}}, voor gaatjesborden met sleuven van 5 × 15 mm in een raster van 40 mm. Meer in [Schroefdraad en mechanica](chapter:schroefdraad-en-mechanica).
 - **{{ui:library.section.lettering}}:** {{ui:shape.text}}, ook langs een cirkelboog, het {{ui:shape.nameTag}}, het {{ui:shape.iconTag}} en de {{ui:shape.qrCode}}. Meer in [Tekst](chapter:tekst).
-- **{{ui:library.section.decorative}}:** {{ui:shape.star}}, {{ui:shape.heart}}, {{ui:shape.crescent}}, de {{ui:shape.knurl}} voor handgrepen en {{ui:shape.patties}}, een plaat met een patroon voor sjablonen en stempels.
+- **{{ui:library.section.decorative}}:** {{ui:shape.star}}, {{ui:shape.heart}}, {{ui:shape.crescent}}, de {{ui:shape.knurl}} voor handgrepen, {{ui:shape.patties}}, een plaat met een patroon voor sjablonen en stempels, en de {{ui:shape.pictureFrame}}.
 - **{{ui:library.section.helpers}}:** de {{ui:shape.ruler}}, die alleen een meetinstrument is en nooit in een export terechtkomt.
 
 Een driehoek krijg je op twee manieren: de {{ui:shape.polygon}} met drie zijden is een gelijkbenige driehoek, het "Roof" van Tinkercad, en de {{ui:shape.wedge}} is een rechthoekige driehoek. Beide zijn echte driehoekige prisma's. Voor een driehoekig gat kopieer je de vorm, maak je de kopie kleiner, markeer je hem als gat en lijn je hem uit met {{ui:editor.tool.centerOnWorkplane}} of {{ui:editor.tool.align}}. Beide werken met de omhullende doos van de vorm, de kleinste doos waar hij in past, dus een gehalveerd vierkant telt nog steeds als een heel vierkant. Opdrachten zoeken ([[Ctrl]]+[[K]]) vindt beide vormen ook onder "driehoek" of "dak". In de eigenschappen van de wig staat ook {{ui:prop.wedgeAngle}}, de hoek van de schuine kant ten opzichte van de plaat. Typ een hoek en de hoogte past zich aan bij dezelfde breedte, handig om een werkvlak op een vlak schuin te zetten.
@@ -311,6 +311,20 @@ Bij {{ui:patties.group.figures}} wordt één figuur herhaald: een hart, een drup
 {{ui:inspector.pattiesSvg}}, onder de instellingen, slaat de rand van de plaat en elke figuur op als tekening in millimeters, voor een lasersnijder of een snijplotter.
 
 Een patroonplaat is een mesh, net als een geïmporteerd model: hij is te groeperen, te snijden en te exporteren als STL of 3MF; een STEP-export laat hem weg.
+
+## Een fotolijst
+
+{{ui:shape.pictureFrame}} is een lijst voor een foto of een prent, met aan de achterkant een sponning voor glas, afbeelding, passe-partout en achterwand. Je vindt hem in de bibliotheek onder {{ui:library.section.decorative}}. Hij ligt op zijn rug, met de voorkant naar boven, want zo print hij zonder ondersteuning. De lijst wordt elke keer uit zijn instellingen opgebouwd, dus alles blijft altijd te wijzigen:
+
+- {{ui:pictureFrame.format}}: een gangbaar formaat zoals 13 × 18 cm of A4, of {{ui:pictureFrame.formatOwn}} met {{ui:pictureFrame.artWidth}} en {{ui:pictureFrame.artHeight}}. {{ui:pictureFrame.overlap}} is hoe ver de lijst aan de voorkant over de rand van de afbeelding reikt.
+- {{ui:pictureFrame.glass}}, {{ui:pictureFrame.artThickness}} en {{ui:pictureFrame.backerThickness}} bepalen hoe diep de sponning is. Met {{ui:pictureFrame.mat}} ligt er een passe-partout voor de foto; {{ui:pictureFrame.matBorder}} is hoe breed het rond de foto te zien is, en de lijst wordt zoveel groter.
+- {{ui:pictureFrame.outline}}: {{ui:pictureFrame.outline.rect}}, {{ui:pictureFrame.outline.rounded}} (met {{ui:pictureFrame.cornerRadius}}), {{ui:pictureFrame.outline.arch}} of {{ui:pictureFrame.outline.oval}}.
+- {{ui:pictureFrame.profile}}: {{ui:pictureFrame.profile.flat}}, {{ui:pictureFrame.profile.bevel}}, {{ui:pictureFrame.profile.rising}}, {{ui:pictureFrame.profile.cove}}, {{ui:pictureFrame.profile.bead}}, {{ui:pictureFrame.profile.ogee}}, {{ui:pictureFrame.profile.steps}}, {{ui:pictureFrame.profile.astragal}} of {{ui:pictureFrame.profile.channel}}. {{ui:pictureFrame.profileWidth}} en {{ui:pictureFrame.profileHeight}} zijn de maten van de lijst, {{ui:pictureFrame.relief}} is hoe diep de vorm gaat, en {{ui:pictureFrame.edgeBreak}} haalt de scherpte van beide zichtbare randen.
+- {{ui:pictureFrame.edge}}: {{ui:pictureFrame.edge.plain}}, {{ui:pictureFrame.edge.waves}}, {{ui:pictureFrame.edge.scallops}}, {{ui:pictureFrame.edge.pearls}} of {{ui:pictureFrame.edge.zigzag}}, met {{ui:pictureFrame.edgeAmplitude}} en {{ui:pictureFrame.edgePitch}}. Het patroon wordt zo verdeeld dat het rond de lijst gelijkmatig sluit.
+
+De regel onder de instellingen zegt hoe groot glas, passe-partout en achterwand hoogstens mogen zijn, hoeveel van de afbeelding te zien is en hoe diep de sponning is. Als de sponning meer ruimte nodig heeft dan de lijst heeft, wordt de lijst hoger of breder gebouwd, en ook dat staat in de regel.
+
+Een lijst die groter is dan het printbed kun je voorlopig met {{ui:editor.tool.split}} snijden. Een fotolijst is een mesh, net als een geïmporteerd model: hij is te groeperen, te snijden en te exporteren als STL of 3MF; een STEP-export laat hem weg.
 
 ## Bouwdelen voor modelhuizen
 

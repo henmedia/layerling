@@ -30,7 +30,7 @@ Mitä kirjasto tarjoaa:
 - **{{ui:library.section.systems}}:** muodon {{ui:shape.gridfinity}} lokerikot ja pohjalevyt, {{ui:shape.sbcBoard}} eli yhden piirilevyn tietokone todellisessa koossaan kotelon rakentamista varten sekä {{ui:shape.fan}} – keskipakopuhaltimet ja aksiaalituulettimet, joiden ruuvinreiät ja ilma-aukot voivat ulottua seinämän läpi.
 - **{{ui:library.section.wallSystem}}:** {{ui:shape.skadis}}, {{ui:shape.skadisBin}}, {{ui:shape.skadisCup}} ja {{ui:shape.skadisBoard}} reikälevyihin, joissa on 5 × 15 mm:n urat 40 mm:n ruudukossa. Lisää aiheesta luvussa [Kierteet ja mekaniikka](chapter:threads-and-mechanics).
 - **{{ui:library.section.lettering}}:** {{ui:shape.text}}, myös ympyrän kaarta pitkin, {{ui:shape.nameTag}}, {{ui:shape.iconTag}} ja {{ui:shape.qrCode}}. Lisää aiheesta luvussa [Teksti](chapter:text).
-- **{{ui:library.section.decorative}}:** {{ui:shape.star}}, {{ui:shape.heart}}, {{ui:shape.crescent}}, {{ui:shape.knurl}} pitopinnoille ja {{ui:shape.patties}}, kuvioitu levy sapluunoita ja leimasimia varten.
+- **{{ui:library.section.decorative}}:** {{ui:shape.star}}, {{ui:shape.heart}}, {{ui:shape.crescent}}, {{ui:shape.knurl}} pitopinnoille, {{ui:shape.patties}}, kuvioitu levy sapluunoita ja leimasimia varten, sekä {{ui:shape.pictureFrame}}.
 - **{{ui:library.section.helpers}}:** {{ui:shape.ruler}}, joka on vain mittaustyökalu eikä koskaan tule mukaan vientiin.
 
 Kolmion saa kahdella tavalla: kolmesivuinen {{ui:shape.polygon}} on tasakylkinen kolmio, Tinkercadin ”Roof”-muoto, ja {{ui:shape.wedge}} on suorakulmainen kolmio. Molemmat ovat aitoja kolmioprismoja. Kolmionmuotoista reikää varten kopioi muoto, pienennä kopiota, merkitse se reiäksi ja kohdista se työkalulla {{ui:editor.tool.centerOnWorkplane}} tai {{ui:editor.tool.align}}. Molemmat toimivat muodon rajaavan laatikon perusteella – siis pienimmän sen sulkevan laatikon mukaan –, joten puolitettu neliö lasketaan edelleen kokonaiseksi neliöksi. Komentohaku ([[Ctrl]]+[[K]]) löytää molemmat muodot myös hakusanoilla ”kolmio” tai ”katto”. Kiilan ominaisuuksissa näkyy myös {{ui:prop.wedgeAngle}}, eli sen luiskan kulma tulostusalustaan nähden. Kirjoita kulma, niin korkeus muuttuu vastaavasti samalla leveydellä – tämä on kätevää, kun haluat asettaa pintatyötason tiettyyn kulmaan.
@@ -315,6 +315,20 @@ Vaihtoehto {{ui:patties.outline.fan}} kohdassa {{ui:prop.pattiesOutline}} tekee 
 Asetusten alapuolella oleva {{ui:inspector.pattiesSvg}} tallentaa levyn reunan ja jokaisen hahmon piirroksena millimetreinä laserleikkuria tai leikkuupiirturia varten.
 
 Kuviolevy on kolmioverkko kuten tuotu malli: sen voi ryhmitellä, leikata ja viedä STL- tai 3MF-tiedostona, ja STEP-vienti jättää sen pois.
+
+## Kuvakehys
+
+{{ui:shape.pictureFrame}} on kehys valokuvalle tai painokuvalle, ja sen takana on falsi lasille, kuvalle, paspatuurille ja taustalevylle. Löydät sen kirjastosta kohdasta {{ui:library.section.decorative}}. Se makaa selällään etupuoli ylöspäin, koska niin se tulostuu ilman tukia. Kehys rakennetaan joka kerta asetustensa perusteella, joten kaikkea voi muuttaa milloin tahansa:
+
+- {{ui:pictureFrame.format}}: tavallinen koko, kuten 13 × 18 cm tai A4, tai {{ui:pictureFrame.formatOwn}}, jolloin annetaan {{ui:pictureFrame.artWidth}} ja {{ui:pictureFrame.artHeight}}. {{ui:pictureFrame.overlap}} kertoo, kuinka pitkälle kehys ulottuu edestä kuvan reunan päälle.
+- {{ui:pictureFrame.glass}}, {{ui:pictureFrame.artThickness}} ja {{ui:pictureFrame.backerThickness}} määräävät, kuinka syvä falsi on. Kun {{ui:pictureFrame.mat}} on valittu, valokuvan edessä on paspatuuri; {{ui:pictureFrame.matBorder}} on se leveys, jolla paspatuuri näkyy kuvan ympärillä, ja kehys kasvaa saman verran.
+- {{ui:pictureFrame.outline}}: {{ui:pictureFrame.outline.rect}}, {{ui:pictureFrame.outline.rounded}} (asetuksella {{ui:pictureFrame.cornerRadius}}), {{ui:pictureFrame.outline.arch}} tai {{ui:pictureFrame.outline.oval}}.
+- {{ui:pictureFrame.profile}}: {{ui:pictureFrame.profile.flat}}, {{ui:pictureFrame.profile.bevel}}, {{ui:pictureFrame.profile.rising}}, {{ui:pictureFrame.profile.cove}}, {{ui:pictureFrame.profile.bead}}, {{ui:pictureFrame.profile.ogee}}, {{ui:pictureFrame.profile.steps}}, {{ui:pictureFrame.profile.astragal}} tai {{ui:pictureFrame.profile.channel}}. {{ui:pictureFrame.profileWidth}} ja {{ui:pictureFrame.profileHeight}} ovat listan mitat, {{ui:pictureFrame.relief}} kertoo, kuinka syvälle sen muoto menee, ja {{ui:pictureFrame.edgeBreak}} poistaa terävyyden molemmista näkyvistä särmistä.
+- {{ui:pictureFrame.edge}}: {{ui:pictureFrame.edge.plain}}, {{ui:pictureFrame.edge.waves}}, {{ui:pictureFrame.edge.scallops}}, {{ui:pictureFrame.edge.pearls}} tai {{ui:pictureFrame.edge.zigzag}}, ja lisäksi {{ui:pictureFrame.edgeAmplitude}} ja {{ui:pictureFrame.edgePitch}}. Kuvio jaetaan niin, että se sulkeutuu tasaisesti kehyksen ympäri.
+
+Asetusten alla oleva rivi kertoo, kuinka suuria lasi, paspatuuri ja taustalevy saavat enintään olla, kuinka paljon kuvasta näkyy ja kuinka syvä falsi on. Jos falsi tarvitsee enemmän tilaa kuin listassa on, lista rakennetaan korkeammaksi tai leveämmäksi, ja rivi kertoo senkin.
+
+Tulostusalustaa suuremman kehyksen voi toistaiseksi jakaa työkalulla {{ui:editor.tool.split}}. Kuvakehys on kolmioverkko kuten tuotu malli: sen voi ryhmitellä, leikata ja viedä STL- tai 3MF-tiedostona, ja STEP-vienti jättää sen pois.
 
 ## Rakennusosia pienoistaloihin
 

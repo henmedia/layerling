@@ -1,0 +1,100 @@
+// @vitest-environment jsdom
+import { act, createElement } from "react";
+import { createRoot, type Root } from "react-dom/client";
+import { afterEach, beforeAll, describe, expect, it } from "vitest";
+import { ShapeInspector } from "@/components/workplane/ShapeInspector";
+import { pictureFrameNaturalSize } from "@/lib/pictureFrameShape";
+import { libraryShapeAssets, makeShapeFromAsset } from "@/lib/shapeCatalog";
+import { DEFAULT_SNAP_GRID, DEFAULT_WORKPLANE_WORKSPACE } from "@/lib/workplaneSettings";
+import type { PictureFrameSettings } from "@/lib/pictureFrame/frameSettings";
+import type { WorkplaneShape } from "@/types/layerling";
+
+(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+
+/**
+ * The picture frame (Discussion #2448) in the settings panel: its rows follow the outline, the mat and the outer edge,
+ * the line under the picture size says what glass and backing are cut to, and every change goes out as the frame's
+ * settings with its box fitted to them.
+ */
+beforeAll(() => {
+  Element.prototype.scrollTo ??= () => {};
+});
+
+let root: Root | null = null;
+let container: HTMLDivElement | null = null;
+
+afterEach(() => {
+  act(() => root?.unmount());
+  container?.remove();
+  container = null;
+  root = null;
+});
+
+function frame(settings: PictureFrameSettings = {}): WorkplaneShape {
+  const asset = libraryShapeAssets.find((entry) => entry.kind === "pictureFrame")!;
+  const shape = makeShapeFromAsset(asset, { x: 0, z: 0, elevation: 0 }) as WorkplaneShape;
+  return { ...shape, pictureFrame: { ...shape.pictureFrame, ...settings }, ...pictureFrameNaturalSize({ ...shape.pictureFrame, ...settings }) };
+}
+
+function mount(shape: WorkplaneShape, onUpdate: (patch: Partial<WorkplaneShape>) => void = () => {}) {
+  container = document.createElement("div");
+  document.body.appendChild(container);
+  root = createRoot(container);
+  act(() => {
+    root!.render(createElement(ShapeInspector, { shape, snap: DEFAULT_SNAP_GRID, snapOpen: false, workspace: DEFAULT_WORKPLANE_WORKSPACE, onUpdate, onSnapChange: () => {}, onSnapOpenChange: () => {} }));
+  });
+  return container;
+}
+
+const rangeNames = (panel: HTMLElement) => [...panel.querySelectorAll<HTMLElement>("label.range-property .range-property-name")].map((name) => name.textContent);
+/** The select that offers this choice: the fields have no names of their own, their choices tell them apart. */
+const selectWith = (panel: HTMLElement, value: string) => [...panel.querySelectorAll<HTMLSelectElement>("select")].find((select) => [...select.options].some((option) => option.value === value));
+const text = (panel: HTMLElement) => panel.textContent ?? "";
+
+function choose(select: HTMLSelectElement, value: string) {
+  act(() => {
+    Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, "value")!.set!.call(select, value);
+    select.dispatchEvent(new Event("change", { bubbles: true }));
+  });
+}
+
+describe("The picture frame in the settings panel", () => {
+  it("offers the four outlines, nine profiles, five outer edges and the glass", () => {
+    const panel = mount(frame());
+    expect([...selectWith(panel, "oval")!.options].map((option) => option.textContent)).toEqual(["Rectangle", "Rounded corners", "Arch on top", "Oval or circle"]);
+    expect([...selectWith(panel, "ogee")!.options].map((option) => option.value)).toEqual(["flat", "bevel", "rising", "cove", "bead", "ogee", "steps", "astragal", "channel"]);
+    expect([...selectWith(panel, "zigzag")!.options].map((option) => option.value)).toEqual(["plain", "waves", "scallops", "pearls", "zigzag"]);
+    expect(selectWith(panel, "acrylic1")!.value).toBe("acrylic1");
+    expect(selectWith(panel, "A4")!.value).toBe("13x18");
+  });
+
+  it("says what glass, mat and backing are cut to and how deep the rabbet is", () => {
+    const panel = mount(frame());
+    expect(text(panel)).toContain("Glass, mat and backing at most 131 × 181 mm. Visible: 122 × 172 mm. Rabbet depth: 6.2 mm.");
+    const matted = mount(frame({ mat: true }));
+    expect(text(matted)).toContain("Mat window: 126 × 176 mm.");
+  });
+
+  it("shows the corner radius, the mat's rows and the edge's rows only where they are used", () => {
+    const plain = rangeNames(mount(frame()));
+    expect(plain).not.toContain("Corner radius");
+    expect(plain).not.toContain("Mat border");
+    expect(plain).not.toContain("Edge depth");
+    const rich = rangeNames(mount(frame({ outline: "rounded", mat: true, edge: "pearls" })));
+    expect(rich).toEqual(expect.arrayContaining(["Corner radius", "Mat border", "Mat thickness", "Edge depth", "Edge spacing"]));
+  });
+
+  it("sends a new profile or picture size as the frame's settings with the box fitted to them", () => {
+    const patches: Partial<WorkplaneShape>[] = [];
+    const shape = frame();
+    const panel = mount(shape, (patch) => patches.push(patch));
+    choose(selectWith(panel, "bead")!, "bead");
+    expect(patches.at(-1)?.pictureFrame?.profile).toBe("bead");
+    expect(patches.at(-1)?.height).toBeCloseTo(pictureFrameNaturalSize({ profile: "bead" }).height, 6);
+    choose(selectWith(panel, "A4")!, "A4");
+    const a4 = patches.at(-1)!;
+    expect(a4.pictureFrame).toMatchObject({ artWidth: 210, artHeight: 297 });
+    expect(a4.width).toBeCloseTo(pictureFrameNaturalSize({ artWidth: 210, artHeight: 297 }).width, 6);
+    expect(a4.depth).toBeGreaterThan(shape.depth!);
+  });
+});

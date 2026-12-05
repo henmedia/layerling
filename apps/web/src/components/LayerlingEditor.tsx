@@ -347,6 +347,9 @@ import { normalizeSurfaceTexture, SURFACE_TEXTURE_AXES, SURFACE_TEXTURE_CAP_EDGE
 import { normalizeSurfaceTextureOwnImage, SURFACE_TEXTURE_OWN_IMAGE_SIZE } from "@/lib/surfaceTextureImages";
 import { SURFACE_TEXT_FONTS, surfaceTextOutline } from "@/lib/surfaceTextOutline";
 import { surfaceTextureCardStaysOpen } from "@/lib/inspectorCards";
+import { mcpPictureFrameSettings, pictureFrameSettingsPatch } from "@/lib/pictureFrameEdit";
+import { pictureFrameNaturalSize } from "@/lib/pictureFrameShape";
+import { normalizePictureFrameSettings } from "@/lib/pictureFrame/frameSettings";
 import { archPartCutoutShape, mcpArchPartPatch, mcpNamesArchPartFields, withArchPartRegions } from "@/lib/archPartWall";
 import { canChangeSurfaceTexture, canTextureSurface, isSurfacePatternBundle, offersSurfaceTexture, offersSurfaceTextureMask, rememberPatternColor, sceneWithSurfaceBody, shapeUnderSurfaceTexture, surfaceTextureEntry, surfaceTextureGoldShape, surfacePatternLabel, surfacePatternPartOf, surfacePatternPartWay, surfaceTextureResultShape, surfaceTextureInput, surfaceTextureMaskOf, surfaceTextureMasksFor, surfaceTextureLayersToMake, surfaceTextureLayerPlaced, mergedSurfaceTextureOutcome, textureSurfaceOffThread } from "@/lib/surfaceTextureShape";
 import { vaseSettingsFromRequest } from "@/lib/vaseRelief";
@@ -17261,6 +17264,16 @@ export function LayerlingEditor({
             if (params.vase !== undefined && !requested) throw new Error("vase must be an object of vase settings, or its JSON text");
             shape = { ...shape, ...vaseShapePatch(shape, normalizeVaseSettings(vaseSettingsFromRequest(requested, shape.vase))) };
           }
+          // A picture frame (Discussion #2448) at its own size for its settings, unless a size is asked for.
+          if (shape.kind === "pictureFrame") {
+            const requested = params.pictureFrame === undefined ? {} : mcpPictureFrameSettings(params.pictureFrame);
+            if (!requested) throw new Error("pictureFrame must be an object of picture frame settings, or its JSON text");
+            const pictureFrame = normalizePictureFrameSettings(requested);
+            const natural = pictureFrameNaturalSize(pictureFrame);
+            const width = requestedWidth ?? natural.width;
+            const depth = requestedDepth ?? natural.depth;
+            shape = { ...shape, pictureFrame, width, depth, height: requestedHeight ?? natural.height, size: resizedShapeSize(width, depth) };
+          }
           if (shape.kind === "patties") {
             if (params.patties !== undefined) {
               const requested = mcpPattiesSettings(params.patties);
@@ -17569,6 +17582,15 @@ export function LayerlingEditor({
           if (next.width !== undefined && next.depth !== undefined && typeof params.width !== "number" && typeof params.depth !== "number") {
             Object.assign(patch, { width: next.width, depth: next.depth, size: resizedShapeSize(next.width, next.depth) });
           }
+        }
+        if (target.kind === "pictureFrame" && params.pictureFrame !== undefined) {
+          // The settings given are laid over the frame's own; its box follows unless a size is asked for as well.
+          const requested = mcpPictureFrameSettings(params.pictureFrame);
+          if (!requested) throw new Error("pictureFrame must be an object of picture frame settings, or its JSON text");
+          const fitted = pictureFrameSettingsPatch(target, requested);
+          Object.entries(fitted).forEach(([key, value]) => {
+            if (!(key in patch)) Object.assign(patch, { [key]: value });
+          });
         }
         if (target.kind === "vase" && params.vase !== undefined) {
           const requested = parseVaseSettingsInput(params.vase);

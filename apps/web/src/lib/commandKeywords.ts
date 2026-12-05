@@ -137,6 +137,7 @@ export const SHAPE_KEYWORDS: Readonly<Record<string, readonly string[]>> = {
   foldingHandle: ["handle", "carry handle", "folding handle", "bail", "bail handle", "grip", "lift handle", "tragegriff", "griff", "klappgriff", "bügelgriff", "buegelgriff", "henkel", "poignée", "poignee", "asa", "maniglia", "handvat", "uchwyt", "rukojeť", "ручка", "把手", "提手"],
   qrCode: ["qr", "qr code", "code", "barcode", "link", "url", "address", "website", "strichcode", "adresse", "webseite"],
   pulley: ["pulley", "gt2", "2gt", "timing belt", "belt", "riemenscheibe", "zahnriemen", "zahnriemenscheibe", "riemen"],
+  pictureFrame: ["picture frame", "photo frame", "frame", "rabbet", "mat", "passe-partout", "moulding", "molding", "bilderrahmen", "fotorahmen", "rahmen", "falz", "passepartout", "leiste", "cadre", "marco", "fotolijst", "lijst", "cornice", "ramka", "рамка"],
   patties: [
     "patties", "pattern", "pattern plate", "stencil", "stamp", "texture mat", "trivet", "screen", "grille", "vent", "voronoi", "cells", "dots", "flowers", "petals", "scales", "waves", "warp grid", "pottery", "ceramics", "clay", "glaze", "mug", "cone",
     "muster", "musterplatte", "mustergenerator", "schablone", "stempel", "strukturmatte", "untersetzer", "gitter", "lüftungsgitter", "lueftungsgitter", "zellen", "punkte", "blüten", "blueten", "blumen", "schuppen", "wellen", "töpfern", "toepfern", "keramik", "ton", "glasur", "becher", "kegel",

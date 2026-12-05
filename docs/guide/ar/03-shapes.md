@@ -30,7 +30,7 @@ summary: مكتبة الأشكال، الأبعاد بالأرقام وبالم�
 - **{{ui:library.section.systems}}:** علب وألواح {{ui:shape.gridfinity}}، و{{ui:shape.sbcBoard}}، حاسوب أحادي اللوحة بمقاسه الحقيقي لتبني حوله علبة، و{{ui:shape.fan}}، مراوح شعاعية ومحورية يمكن لثقوب براغيها وفتحات هوائها أن تمتد عبر الجدار.
 - **{{ui:library.section.wallSystem}}:** {{ui:shape.skadis}} و{{ui:shape.skadisBin}} و{{ui:shape.skadisCup}} و{{ui:shape.skadisBoard}}، للألواح المثقّبة ذات الشقوق 5 × 15 مم على شبكة 40 مم. المزيد في [الأسنان اللولبية والميكانيكا](chapter:threads-and-mechanics).
 - **{{ui:library.section.lettering}}:** {{ui:shape.text}}، وأيضًا على طول قوس دائري، و{{ui:shape.nameTag}} و{{ui:shape.iconTag}} و{{ui:shape.qrCode}}. المزيد في [النص](chapter:text).
-- **{{ui:library.section.decorative}}:** {{ui:shape.star}} و{{ui:shape.heart}} و{{ui:shape.crescent}} و{{ui:shape.knurl}} للمقابض و{{ui:shape.patties}}، وهو لوح بنقش للاستنسل والأختام.
+- **{{ui:library.section.decorative}}:** {{ui:shape.star}} و{{ui:shape.heart}} و{{ui:shape.crescent}} و{{ui:shape.knurl}} للمقابض و{{ui:shape.patties}}، وهو لوح بنقش للاستنسل والأختام، و{{ui:shape.pictureFrame}}.
 - **{{ui:library.section.helpers}}:** {{ui:shape.ruler}}، وهي أداة قياس فقط ولا تظهر أبدًا في التصدير.
 
 تحصل على مثلث بطريقتين: {{ui:shape.polygon}} بثلاثة أضلاع هو مثلث متساوي الساقين، وهو "Roof" في Tinkercad، و{{ui:shape.wedge}} هو مثلث قائم الزاوية. كلاهما منشورات ثلاثية حقيقية. لثقب مثلث، انسخ الشكل، واجعل النسخة أصغر، وعلمها كثقب وقم بمحاذاتها مع {{ui:editor.tool.centerOnWorkplane}} أو {{ui:editor.tool.align}}. كلاهما يعمل مع مربع الإحاطة للشكل، وهو أصغر صندوق يحيط به، لذا فإن المربع المنصف يظل محسوبًا كمربع كامل. البحث عن الأوامر ([[Ctrl]]+[[K]]) يجد كلا الشكلين أيضًا تحت "مثلث" أو "سقف". تعرض خصائص الإسفين أيضًا {{ui:prop.wedgeAngle}}، أي زاوية ميله بالنسبة إلى اللوحة. اكتب زاوية فيتغير الارتفاع ليناسبها بالعرض نفسه، وهذا مفيد لإمالة سطح عمل على وجه.
@@ -315,6 +315,20 @@ summary: مكتبة الأشكال، الأبعاد بالأرقام وبالم�
 {{ui:inspector.pattiesSvg}}، تحت الإعدادات، يحفظ حافة اللوح وكل شكل كرسم بالمليمتر، لقاطعة ليزر أو راسمة قصّ.
 
 لوح النقش شبكة مثل نموذج مستورد: يمكن تجميعه وقصّه وتصديره بصيغة STL أو 3MF، أما تصدير STEP فيتركه.
+
+## إطار صورة
+
+{{ui:shape.pictureFrame}} إطار لصورة فوتوغرافية أو مطبوعة، وفي ظهره تجويف للزجاج والصورة والباسبارتو واللوح الخلفي. تجده في المكتبة تحت {{ui:library.section.decorative}}. يستلقي على ظهره ووجهه إلى الأعلى، لأنه هكذا يُطبع دون دعامات. يُبنى الإطار من إعداداته في كل مرة، ولذلك يمكن تغيير كل شيء فيه في أي وقت:
+
+- {{ui:pictureFrame.format}}: مقاس شائع مثل 13 × 18 سم أو A4، أو {{ui:pictureFrame.formatOwn}} مع {{ui:pictureFrame.artWidth}} و{{ui:pictureFrame.artHeight}}. {{ui:pictureFrame.overlap}} هو المسافة التي يغطي بها الإطار حافة الصورة من الأمام.
+- {{ui:pictureFrame.glass}} و{{ui:pictureFrame.artThickness}} و{{ui:pictureFrame.backerThickness}} تحدد عمق التجويف. مع {{ui:pictureFrame.mat}} يوضع باسبارتو أمام الصورة؛ و{{ui:pictureFrame.matBorder}} هو العرض الذي يظهر منه حول الصورة، ويكبر الإطار بالقدر نفسه.
+- {{ui:pictureFrame.outline}}: {{ui:pictureFrame.outline.rect}} أو {{ui:pictureFrame.outline.rounded}} (مع {{ui:pictureFrame.cornerRadius}}) أو {{ui:pictureFrame.outline.arch}} أو {{ui:pictureFrame.outline.oval}}.
+- {{ui:pictureFrame.profile}}: {{ui:pictureFrame.profile.flat}} أو {{ui:pictureFrame.profile.bevel}} أو {{ui:pictureFrame.profile.rising}} أو {{ui:pictureFrame.profile.cove}} أو {{ui:pictureFrame.profile.bead}} أو {{ui:pictureFrame.profile.ogee}} أو {{ui:pictureFrame.profile.steps}} أو {{ui:pictureFrame.profile.astragal}} أو {{ui:pictureFrame.profile.channel}}. {{ui:pictureFrame.profileWidth}} و{{ui:pictureFrame.profileHeight}} هما مقاسا العارضة، و{{ui:pictureFrame.relief}} يحدد مدى عمق شكلها، و{{ui:pictureFrame.edgeBreak}} يزيل الحدة عن الحافتين الظاهرتين.
+- {{ui:pictureFrame.edge}}: {{ui:pictureFrame.edge.plain}} أو {{ui:pictureFrame.edge.waves}} أو {{ui:pictureFrame.edge.scallops}} أو {{ui:pictureFrame.edge.pearls}} أو {{ui:pictureFrame.edge.zigzag}}، مع {{ui:pictureFrame.edgeAmplitude}} و{{ui:pictureFrame.edgePitch}}. تُوزَّع الزخرفة بحيث تنغلق بانتظام حول الإطار.
+
+يذكر السطر الذي تحت الإعدادات أقصى مقاس للزجاج والباسبارتو واللوح الخلفي، وكم يظهر من الصورة، وما عمق التجويف. وحين يحتاج التجويف إلى مساحة أكبر مما في العارضة، تُبنى العارضة أعلى أو أعرض، ويذكر السطر ذلك أيضًا.
+
+يمكن حاليًا قصّ إطار أكبر من سرير الطباعة باستخدام {{ui:editor.tool.split}}. إطار الصورة شبكة مثل نموذج مستورد: يمكن تجميعه وقصّه وتصديره بصيغة STL أو 3MF، أما تصدير STEP فيتركه.
 
 ## أجزاء مبانٍ لمجسمات المنازل
 

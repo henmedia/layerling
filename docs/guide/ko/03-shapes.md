@@ -30,7 +30,7 @@ layerling의 모든 파트는 도형에서 시작합니다. 도형을 조합하�
 - **{{ui:library.section.systems}}:** {{ui:shape.gridfinity}} 보관함 및 베이스플레이트, 케이스 제작을 위해 실제 크기로 구현된 싱글 보드 컴퓨터 모델인 {{ui:shape.sbcBoard}}, 나사 구멍과 통풍구가 벽을 관통하도록 구성할 수 있는 {{ui:shape.fan}}(블로워 팬 및 축류 팬).
 - **{{ui:library.section.wallSystem}}:** 5 × 15 mm 슬롯이 40 mm 격자로 배치된 타공판용 {{ui:shape.skadis}}, {{ui:shape.skadisBin}}, {{ui:shape.skadisCup}}, {{ui:shape.skadisBoard}}. 자세한 내용은 [나사산과 기구 설계](chapter:threads-and-mechanics)를 참고하세요.
 - **{{ui:library.section.lettering}}:** 원형 호를 따라 배치할 수도 있는 {{ui:shape.text}}, {{ui:shape.nameTag}}, {{ui:shape.iconTag}} 및 {{ui:shape.qrCode}}. 자세한 내용은 [텍스트](chapter:text)를 참고하세요.
-- **{{ui:library.section.decorative}}:** {{ui:shape.star}}, {{ui:shape.heart}}, {{ui:shape.crescent}}, 손잡이 미끄럼 방지용 {{ui:shape.knurl}}, 스텐실과 스탬프용 패턴 판인 {{ui:shape.patties}}.
+- **{{ui:library.section.decorative}}:** {{ui:shape.star}}, {{ui:shape.heart}}, {{ui:shape.crescent}}, 손잡이 미끄럼 방지용 {{ui:shape.knurl}}, 스텐실과 스탬프용 패턴 판인 {{ui:shape.patties}}, {{ui:shape.pictureFrame}}.
 - **{{ui:library.section.helpers}}:** 내보내기 파일에는 포함되지 않는 순수 측정 도구인 {{ui:shape.ruler}}.
 
 삼각형 기둥을 만드는 방법은 두 가지입니다. 3각형으로 설정한 {{ui:shape.polygon}} 도형은 이등변삼각형(Tinkercad의 "Roof"에 해당)이고, {{ui:shape.wedge}} 도형은 직각삼각형입니다. 두 도형 모두 정밀한 삼각기둥 바디입니다. 삼각형 구멍을 만들려면 도형을 복사해 크기를 줄인 뒤 구멍으로 전환하고 {{ui:editor.tool.centerOnWorkplane}} 또는 {{ui:editor.tool.align}} 도구로 정렬하세요. 두 정렬 도구는 도형을 감싸는 가장 작은 상자인 바운딩 박스를 기준으로 작동하므로, 반으로 잘린 정사각형도 기준상 전체 정사각형 크기로 계산됩니다. 명령 검색([[Ctrl]]+[[K]])에서 "triangle" 또는 "roof"를 검색해도 두 도형을 모두 찾을 수 있습니다. 쐐기 도형의 속성에는 빌드 플레이트에 대한 경사각인 {{ui:prop.wedgeAngle}} 항목도 표시됩니다. 각도를 입력하면 동일한 너비를 유지한 채 높이가 자동으로 바뀌므로, 특정 각도의 면 작업 평면을 세울 때 유용합니다.
@@ -315,6 +315,20 @@ layerling의 모든 파트는 도형에서 시작합니다. 도형을 조합하�
 설정 아래의 {{ui:inspector.pattiesSvg}} 버튼은 판의 외곽선과 모든 무늬를 밀리미터 단위의 도면 파일로 저장하여 레이저 커터나 커팅 플로터에서 바로 사용할 수 있게 해 줍니다.
 
 패턴 판은 가져온 모델과 같은 메시 형태이므로 그룹화, 자르기, STL 및 3MF 내보내기가 모두 가능하지만 STEP 내보내기에는 포함되지 않습니다.
+
+## 사진 액자
+
+{{ui:shape.pictureFrame}} 도형은 사진이나 인쇄물을 넣는 액자로, 뒤쪽에 유리, 사진, 매트, 뒤판을 넣는 턱이 있습니다. 라이브러리의 {{ui:library.section.decorative}} 섹션에 있습니다. 앞면이 위를 향하도록 뒤로 누워 있는데, 이렇게 두어야 서포트 없이 출력할 수 있기 때문입니다. 액자는 설정값에 따라 매번 새로 생성되므로 언제든지 모든 것을 바꿀 수 있습니다.
+
+- {{ui:pictureFrame.format}}: 13 × 18 cm나 A4 같은 일반적인 크기, 또는 {{ui:pictureFrame.artWidth}}와 {{ui:pictureFrame.artHeight}}를 입력하는 {{ui:pictureFrame.formatOwn}}. {{ui:pictureFrame.overlap}}은 앞면에서 액자가 사진 가장자리를 덮는 폭입니다.
+- {{ui:pictureFrame.glass}}, {{ui:pictureFrame.artThickness}}, {{ui:pictureFrame.backerThickness}}로 턱의 깊이가 정해집니다. {{ui:pictureFrame.mat}}을 켜면 사진 앞에 매트가 들어가며, {{ui:pictureFrame.matBorder}}는 사진 둘레에 보이는 매트의 폭이고 액자도 그만큼 커집니다.
+- {{ui:pictureFrame.outline}}: {{ui:pictureFrame.outline.rect}}, {{ui:pictureFrame.outline.rounded}}({{ui:pictureFrame.cornerRadius}} 포함), {{ui:pictureFrame.outline.arch}}, {{ui:pictureFrame.outline.oval}}.
+- {{ui:pictureFrame.profile}}: {{ui:pictureFrame.profile.flat}}, {{ui:pictureFrame.profile.bevel}}, {{ui:pictureFrame.profile.rising}}, {{ui:pictureFrame.profile.cove}}, {{ui:pictureFrame.profile.bead}}, {{ui:pictureFrame.profile.ogee}}, {{ui:pictureFrame.profile.steps}}, {{ui:pictureFrame.profile.astragal}}, {{ui:pictureFrame.profile.channel}}. {{ui:pictureFrame.profileWidth}}와 {{ui:pictureFrame.profileHeight}}는 몰딩의 크기, {{ui:pictureFrame.relief}}는 그 모양의 깊이이며, {{ui:pictureFrame.edgeBreak}}는 보이는 두 모서리의 날카로움을 없앱니다.
+- {{ui:pictureFrame.edge}}: {{ui:pictureFrame.edge.plain}}, {{ui:pictureFrame.edge.waves}}, {{ui:pictureFrame.edge.scallops}}, {{ui:pictureFrame.edge.pearls}}, {{ui:pictureFrame.edge.zigzag}}와 함께 {{ui:pictureFrame.edgeAmplitude}}, {{ui:pictureFrame.edgePitch}}를 설정합니다. 무늬는 액자 둘레를 따라 고르게 맞물리도록 간격이 조정됩니다.
+
+설정 아래 줄에는 유리, 매트, 뒤판의 최대 크기, 사진이 보이는 범위, 턱의 깊이가 표시됩니다. 턱에 몰딩보다 더 많은 공간이 필요하면 몰딩이 더 높거나 넓게 만들어지며, 이 줄에 그 내용도 표시됩니다.
+
+출력 베드보다 큰 액자는 지금은 {{ui:editor.tool.split}}로 자를 수 있습니다. 사진 액자는 가져온 모델과 같은 메시 형태이므로 그룹화, 자르기, STL 및 3MF 내보내기가 모두 가능하지만 STEP 내보내기에는 포함되지 않습니다.
 
 ## 모형 집을 위한 건축 부품
 

@@ -53,6 +53,7 @@ export type ShapeKind =
   | "icosahedron"
   | "ruler"
   | "archPart"
+  | "pictureFrame"
   | "mesh";
 
 /** Outline of a port opening (portGeometry.ts): rounded corners, or the lower corners cut as on these sockets. */
@@ -1825,6 +1826,11 @@ export type WorkplaneShape = {
   archPartCutout?: boolean;
   /** A textured wall or roof the part sits on keeps its texture away from under the part (missing: yes). */
   archPartSmoothTexture?: boolean;
+  /**
+   * Picture frame (lib/pictureFrameShape.ts, the body in lib/pictureFrame/): outline, profile, outer edge, picture,
+   * glass, mat and backing. Its box is the frame's own size; every setting builds it anew (Discussion #2448).
+   */
+  pictureFrame?: import("@/lib/pictureFrame/frameSettings").PictureFrameSettings;
   /** Torus: how thick the tube is seen from above, as a share of the outer size; the height only squashes it (#981). */
   torusTubeRatio?: number;
   /** Torus: how far the tube's cut runs round its own middle, centred on its bottom, the gap opening at the top, in degrees (1 to 360; 180 is the lower half with a flat top). */

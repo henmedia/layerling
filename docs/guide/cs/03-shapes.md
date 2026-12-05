@@ -30,7 +30,7 @@ Knihovna nabízí:
 - **{{ui:library.section.systems}}:** krabičky a nosné desky {{ui:shape.gridfinity}} a {{ui:shape.sbcBoard}}, jednodeskový počítač ve skutečné velikosti, kolem kterého postavíte krabičku, a {{ui:shape.fan}}, radiální a axiální ventilátory, jejichž otvory pro šrouby a vzduchové otvory mohou procházet stěnou.
 - **{{ui:library.section.wallSystem}}:** {{ui:shape.skadis}}, {{ui:shape.skadisBin}}, {{ui:shape.skadisCup}} a {{ui:shape.skadisBoard}} pro děrované desky se štěrbinami 5 × 15 mm v rastru 40 mm. Viz [Závity a mechanické díly](chapter:threads-and-mechanics).
 - **{{ui:library.section.lettering}}:** {{ui:shape.text}}, i po oblouku, {{ui:shape.nameTag}}, {{ui:shape.iconTag}} a {{ui:shape.qrCode}}, viz [Text](chapter:text).
-- **{{ui:library.section.decorative}}:** {{ui:shape.star}}, {{ui:shape.heart}}, {{ui:shape.crescent}}, {{ui:shape.knurl}} pro úchopy a {{ui:shape.patties}}, deska se vzorem pro šablony a razítka.
+- **{{ui:library.section.decorative}}:** {{ui:shape.star}}, {{ui:shape.heart}}, {{ui:shape.crescent}}, {{ui:shape.knurl}} pro úchopy, {{ui:shape.patties}}, deska se vzorem pro šablony a razítka, a {{ui:shape.pictureFrame}}.
 - **{{ui:library.section.helpers}}:** {{ui:shape.ruler}}, které pouze měří a neexportuje se.
 
 Trojúhelník získáte dvěma způsoby. {{ui:shape.polygon}} se třemi stranami tvoří rovnoramenný trojúhelník, obdobu střechy v Tinkercadu. {{ui:shape.wedge}} má pravoúhlý trojúhelník. Oba jsou skutečné trojboké hranoly. Pro trojúhelníkový otvor tvar zkopírujte, zmenšete, přepněte na výřez a zarovnejte přes {{ui:editor.tool.centerOnWorkplane}} nebo {{ui:editor.tool.align}}. Při práci s ohraničením pamatujte, že jde o nejmenší kvádr obklopující tvar: i polovina čtverce má stejné krajní rozměry jako celý čtverec. Vyhledávání [[Ctrl]]+[[K]] najde oba tvary i pod názvy „triangle“ nebo „roof“. Vlastnosti klínu ukazují také {{ui:prop.wedgeAngle}}, úhel jeho šikmé plochy vůči podložce. Zadejte úhel a výška se při stejné šířce přizpůsobí, což se hodí k naklonění pracovní roviny na ploše.
@@ -311,6 +311,20 @@ U vzoru {{ui:patties.group.figures}} se opakuje jeden tvar: srdce, kapka, měsí
 {{ui:inspector.pattiesSvg}} pod nastavením uloží okraj desky a každý tvar jako výkres v milimetrech pro laserovou řezačku nebo řezací plotr.
 
 Deska se vzorem je síť jako importovaný model: dá se seskupit, řezat a exportovat jako STL nebo 3MF; export do STEP ji vynechá.
+
+## Rámeček na obrázky
+
+{{ui:shape.pictureFrame}} je rámeček pro fotografii nebo tisk, se zadní polodrážkou pro sklo, obrázek, paspartu a zadní desku. Najdete ho v knihovně pod {{ui:library.section.decorative}}. Leží na zádech, přední stranou nahoru, protože tak se tiskne bez podpěr. Rámeček se pokaždé staví ze svého nastavení, takže vše lze kdykoli změnit:
+
+- {{ui:pictureFrame.format}}: běžná velikost jako 13 × 18 cm nebo A4, nebo {{ui:pictureFrame.formatOwn}} s hodnotami {{ui:pictureFrame.artWidth}} a {{ui:pictureFrame.artHeight}}. {{ui:pictureFrame.overlap}} udává, jak daleko rámeček vpředu zasahuje přes okraj obrázku.
+- {{ui:pictureFrame.glass}}, {{ui:pictureFrame.artThickness}} a {{ui:pictureFrame.backerThickness}} určují, jak hluboká je polodrážka. S volbou {{ui:pictureFrame.mat}} leží před fotografií pasparta; {{ui:pictureFrame.matBorder}} je šířka, ve které je vidět kolem fotografie, a o tolik se rámeček zvětší.
+- {{ui:pictureFrame.outline}}: {{ui:pictureFrame.outline.rect}}, {{ui:pictureFrame.outline.rounded}} (s hodnotou {{ui:pictureFrame.cornerRadius}}), {{ui:pictureFrame.outline.arch}} nebo {{ui:pictureFrame.outline.oval}}.
+- {{ui:pictureFrame.profile}}: {{ui:pictureFrame.profile.flat}}, {{ui:pictureFrame.profile.bevel}}, {{ui:pictureFrame.profile.rising}}, {{ui:pictureFrame.profile.cove}}, {{ui:pictureFrame.profile.bead}}, {{ui:pictureFrame.profile.ogee}}, {{ui:pictureFrame.profile.steps}}, {{ui:pictureFrame.profile.astragal}} nebo {{ui:pictureFrame.profile.channel}}. {{ui:pictureFrame.profileWidth}} a {{ui:pictureFrame.profileHeight}} jsou rozměry lišty, {{ui:pictureFrame.relief}} udává, jak hluboko jde její tvar, a {{ui:pictureFrame.edgeBreak}} zbaví obě viditelné hrany ostrosti.
+- {{ui:pictureFrame.edge}}: {{ui:pictureFrame.edge.plain}}, {{ui:pictureFrame.edge.waves}}, {{ui:pictureFrame.edge.scallops}}, {{ui:pictureFrame.edge.pearls}} nebo {{ui:pictureFrame.edge.zigzag}}, s hodnotami {{ui:pictureFrame.edgeAmplitude}} a {{ui:pictureFrame.edgePitch}}. Vzor se rozloží tak, aby se kolem rámečku pravidelně uzavřel.
+
+Řádek pod nastavením říká, jak velké smí být nejvýš sklo, pasparta a zadní deska, kolik z obrázku je vidět a jak hluboká je polodrážka. Když polodrážka potřebuje víc místa, než lišta má, postaví se lišta vyšší nebo širší, a i to řádek uvede.
+
+Rámeček větší než tisková podložka zatím můžete rozdělit nástrojem {{ui:editor.tool.split}}. Rámeček na obrázky je síť jako importovaný model: dá se seskupit, řezat a exportovat jako STL nebo 3MF; export do STEP ho vynechá.
 
 ## Stavební díly pro modely domů
 

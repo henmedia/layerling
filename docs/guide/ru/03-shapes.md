@@ -30,7 +30,7 @@ summary: Библиотека фигур, размеры числами и ма�
 - {{ui:library.section.systems}}: контейнеры и базовые плиты {{ui:shape.gridfinity}} и {{ui:shape.sbcBoard}} — одноплатный компьютер в натуральную величину, чтобы построить вокруг него корпус, а также {{ui:shape.fan}} — радиальные и осевые вентиляторы, отверстия под винты и воздушные отверстия которых могут проходить сквозь стенку.
 - {{ui:library.section.wallSystem}}: {{ui:shape.skadis}}, {{ui:shape.skadisBin}}, {{ui:shape.skadisCup}} и {{ui:shape.skadisBoard}} для перфорированных панелей с прорезями 5 × 15 мм в сетке 40 мм. Подробнее в главе [Резьба и механика](chapter:threads-and-mechanics).
 - {{ui:library.section.lettering}}: {{ui:shape.text}}, в том числе по дуге окружности, {{ui:shape.nameTag}}, {{ui:shape.iconTag}} и {{ui:shape.qrCode}}. Подробнее в разделе Текст.
-- {{ui:library.section.decorative}}: {{ui:shape.star}}, {{ui:shape.heart}}, {{ui:shape.crescent}}, {{ui:shape.knurl}} для захвата и {{ui:shape.patties}} — пластина с узором для трафаретов и штампов.
+- {{ui:library.section.decorative}}: {{ui:shape.star}}, {{ui:shape.heart}}, {{ui:shape.crescent}}, {{ui:shape.knurl}} для захвата, {{ui:shape.patties}} — пластина с узором для трафаретов и штампов, а также {{ui:shape.pictureFrame}}.
 - {{ui:library.section.helpers}}: {{ui:shape.ruler}}, которая служит только для измерений и никогда не попадает в экспорт.
 
 Треугольник получается двумя способами: {{ui:shape.polygon}} с тремя сторонами — это равнобедренный треугольник, «крыша» из Tinkercad, а {{ui:shape.wedge}} — прямоугольный. Оба — настоящие треугольные призмы. Для треугольного отверстия скопируйте фигуру, сделайте копию меньше, пометьте её как отверстие и выровняйте через {{ui:editor.tool.centerOnWorkplane}} или {{ui:editor.tool.align}}. Обе команды работают с габаритной коробкой фигуры — наименьшей, в которую она вписывается, — поэтому урезанный вдвое квадрат всё равно считается целым. Поиск команд ([[Ctrl]]+[[K]]) тоже находит обе фигуры — по словам «треугольник» или «крыша». В свойствах клина есть и {{ui:prop.wedgeAngle}} — угол его скоса к столу. Введите угол, и высота подстроится при той же ширине; это удобно, чтобы наклонить рабочую плоскость на грани.
@@ -313,6 +313,20 @@ summary: Библиотека фигур, размеры числами и ма�
 {{ui:inspector.pattiesSvg}}, под настройками, сохраняет край пластины и каждую фигуру как чертёж в миллиметрах — для лазерного резака или режущего плоттера.
 
 Пластина с узором — это сетка, как импортированная модель: её можно группировать, резать и экспортировать в STL или 3MF; экспорт в STEP её пропускает.
+
+## Рамка для фото
+
+{{ui:shape.pictureFrame}} — рамка для фотографии или оттиска с фальцем сзади для стекла, картинки, паспарту и задника. Она находится в библиотеке в разделе {{ui:library.section.decorative}}. Рамка лежит на спине лицевой стороной вверх: так она печатается без поддержек. Она каждый раз строится из своих настроек, поэтому всё можно изменить в любой момент:
+
+- {{ui:pictureFrame.format}}: обычный размер, например 13 × 18 см или A4, или {{ui:pictureFrame.formatOwn}} с полями {{ui:pictureFrame.artWidth}} и {{ui:pictureFrame.artHeight}}. {{ui:pictureFrame.overlap}} — насколько рамка спереди заходит на край картинки.
+- {{ui:pictureFrame.glass}}, {{ui:pictureFrame.artThickness}} и {{ui:pictureFrame.backerThickness}} задают глубину фальца. С {{ui:pictureFrame.mat}} перед фотографией лежит паспарту; {{ui:pictureFrame.matBorder}} — на какую ширину оно видно вокруг фотографии, и на столько же вырастает рамка.
+- {{ui:pictureFrame.outline}}: {{ui:pictureFrame.outline.rect}}, {{ui:pictureFrame.outline.rounded}} (с полем {{ui:pictureFrame.cornerRadius}}), {{ui:pictureFrame.outline.arch}} или {{ui:pictureFrame.outline.oval}}.
+- {{ui:pictureFrame.profile}}: {{ui:pictureFrame.profile.flat}}, {{ui:pictureFrame.profile.bevel}}, {{ui:pictureFrame.profile.rising}}, {{ui:pictureFrame.profile.cove}}, {{ui:pictureFrame.profile.bead}}, {{ui:pictureFrame.profile.ogee}}, {{ui:pictureFrame.profile.steps}}, {{ui:pictureFrame.profile.astragal}} или {{ui:pictureFrame.profile.channel}}. {{ui:pictureFrame.profileWidth}} и {{ui:pictureFrame.profileHeight}} — размеры багета, {{ui:pictureFrame.relief}} — насколько глубока его форма, а {{ui:pictureFrame.edgeBreak}} снимает остроту с обеих видимых кромок.
+- {{ui:pictureFrame.edge}}: {{ui:pictureFrame.edge.plain}}, {{ui:pictureFrame.edge.waves}}, {{ui:pictureFrame.edge.scallops}}, {{ui:pictureFrame.edge.pearls}} или {{ui:pictureFrame.edge.zigzag}}, с полями {{ui:pictureFrame.edgeAmplitude}} и {{ui:pictureFrame.edgePitch}}. Узор распределяется так, чтобы ровно замыкаться вокруг рамки.
+
+Строка под настройками говорит, какого размера могут быть стекло, паспарту и задник, сколько видно от картинки и какой глубины фальц. Если фальцу нужно больше места, чем есть у багета, багет строится выше или шире, и строка сообщает и об этом.
+
+Рамку больше стола принтера пока можно разрезать инструментом {{ui:editor.tool.split}}. Рамка для фото — это сетка, как импортированная модель: её можно группировать, резать и экспортировать в STL или 3MF; экспорт в STEP её пропускает.
 
 ## Детали для моделей домов
 

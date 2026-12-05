@@ -30,7 +30,7 @@ summary: ספריית הצורות, מידות במספרים ובידיות, צ
 - **{{ui:library.section.systems}}:** מגירות ולוחות בסיס של {{ui:shape.gridfinity}}, ה-{{ui:shape.sbcBoard}}, מחשב לוח יחיד בגודל אמיתי לבניית מעטפת סביבו, וה-{{ui:shape.fan}}, מפוחים רדיאליים ומאווררים צירים שחורי הברגים ופתחי האוויר שלהם יכולים לעבור דרך דופן.
 - **{{ui:library.section.wallSystem}}:** ה-{{ui:shape.skadis}}, ה-{{ui:shape.skadisBin}}, ה-{{ui:shape.skadisCup}} וה-{{ui:shape.skadisBoard}}, ללוחות חורים עם חריצים של 5 × 15 מ"מ ברשת של 40 מ"מ. עוד ב-[הברגות ומכניקה](chapter:threads-and-mechanics).
 - **{{ui:library.section.lettering}}:** {{ui:shape.text}}, גם לאורך קשת מעגלית, ה-{{ui:shape.nameTag}}, ה-{{ui:shape.iconTag}} וה-{{ui:shape.qrCode}}. עוד ב-[טקסט](chapter:text).
-- **{{ui:library.section.decorative}}:** {{ui:shape.star}}, {{ui:shape.heart}}, {{ui:shape.crescent}}, ה-{{ui:shape.knurl}} לאחיזה ו-{{ui:shape.patties}}, לוח עם דגם לסטנסילים ולחותמות.
+- **{{ui:library.section.decorative}}:** {{ui:shape.star}}, {{ui:shape.heart}}, {{ui:shape.crescent}}, ה-{{ui:shape.knurl}} לאחיזה, {{ui:shape.patties}}, לוח עם דגם לסטנסילים ולחותמות, ו-{{ui:shape.pictureFrame}}.
 - **{{ui:library.section.helpers}}:** ה-{{ui:shape.ruler}}, שהוא כלי מדידה בלבד ואינו מופיע לעולם בייצוא.
 
 אפשר לקבל משולש בשתי דרכים: ה-{{ui:shape.polygon}} עם שלוש צלעות הוא משולש שווה שוקיים, ה-«Roof» של Tinkercad, וה-{{ui:shape.wedge}} הוא משולש ישר זווית. שניהם מנסרות משולשות אמיתיות. לחור משולש, שכפלו את הצורה, הקטינו את העותק, סמנו אותו כחור ויישרו אותו עם {{ui:editor.tool.centerOnWorkplane}} או {{ui:editor.tool.align}}. שני הכלים עובדים עם תיבת התוחמת של הצורה, התיבה הקטנה ביותר שמקיפה אותה, ולכן ריבוע שחצוי עדיין נחשב לריבוע שלם. חיפוש הפקודות ([[Ctrl]]+[[K]]) מוצא את שתי הצורות גם תחת «triangle» או «roof». מאפייני הטריז מציגים גם את {{ui:prop.wedgeAngle}}, זווית השיפוע שלו ביחס למשטח. הקלידו זווית והגובה משתנה בהתאם באותו רוחב, וזה שימושי להגדרת מישור עבודה של פאה בזווית.
@@ -315,6 +315,20 @@ summary: ספריית הצורות, מידות במספרים ובידיות, צ
 {{ui:inspector.pattiesSvg}}, מתחת להגדרות, שומר את קצה הלוח ואת כל דמות כציור במילימטרים, למכונת חיתוך בלייזר או לפלוטר חיתוך.
 
 לוח דגם הוא רשת משולשים, כמו דגם מיובא: אפשר לקבץ אותו, לחתוך אותו ולייצא אותו כ-STL או 3MF, וייצוא STEP משמיט אותו.
+
+## מסגרת לתמונה
+
+{{ui:shape.pictureFrame}} היא מסגרת לתצלום או להדפס, עם שקע מאחור לזכוכית, לתמונה, לפספרטו ולגב. אפשר למצוא אותה בספרייה תחת {{ui:library.section.decorative}}. היא שוכבת על הגב, עם החזית כלפי מעלה, כי כך היא מודפסת בלי תמיכות. המסגרת נבנית מההגדרות שלה בכל פעם, ולכן אפשר לשנות הכול בכל עת:
+
+- {{ui:pictureFrame.format}}: גודל נפוץ כמו 13 × 18 ס״מ או A4, או {{ui:pictureFrame.formatOwn}} עם {{ui:pictureFrame.artWidth}} ו-{{ui:pictureFrame.artHeight}}. {{ui:pictureFrame.overlap}} הוא כמה המסגרת עולה מלפנים על שולי התמונה.
+- {{ui:pictureFrame.glass}}, {{ui:pictureFrame.artThickness}} ו-{{ui:pictureFrame.backerThickness}} קובעים כמה עמוק השקע. עם {{ui:pictureFrame.mat}} מונח פספרטו לפני התצלום; {{ui:pictureFrame.matBorder}} הוא הרוחב שבו הוא נראה סביב התצלום, והמסגרת גדלה באותה מידה.
+- {{ui:pictureFrame.outline}}: {{ui:pictureFrame.outline.rect}}, {{ui:pictureFrame.outline.rounded}} (עם {{ui:pictureFrame.cornerRadius}}), {{ui:pictureFrame.outline.arch}} או {{ui:pictureFrame.outline.oval}}.
+- {{ui:pictureFrame.profile}}: {{ui:pictureFrame.profile.flat}}, {{ui:pictureFrame.profile.bevel}}, {{ui:pictureFrame.profile.rising}}, {{ui:pictureFrame.profile.cove}}, {{ui:pictureFrame.profile.bead}}, {{ui:pictureFrame.profile.ogee}}, {{ui:pictureFrame.profile.steps}}, {{ui:pictureFrame.profile.astragal}} או {{ui:pictureFrame.profile.channel}}. {{ui:pictureFrame.profileWidth}} ו-{{ui:pictureFrame.profileHeight}} הם מידות הסרגל, {{ui:pictureFrame.relief}} קובע כמה עמוקה הצורה שלו, ו-{{ui:pictureFrame.edgeBreak}} מוריד את החדות משני הקצוות הנראים.
+- {{ui:pictureFrame.edge}}: {{ui:pictureFrame.edge.plain}}, {{ui:pictureFrame.edge.waves}}, {{ui:pictureFrame.edge.scallops}}, {{ui:pictureFrame.edge.pearls}} או {{ui:pictureFrame.edge.zigzag}}, עם {{ui:pictureFrame.edgeAmplitude}} ו-{{ui:pictureFrame.edgePitch}}. הדוגמה מרווחת כך שהיא נסגרת באופן שווה מסביב למסגרת.
+
+השורה שמתחת להגדרות אומרת מה הגודל המרבי של הזכוכית, הפספרטו והגב, כמה מהתמונה נראה וכמה עמוק השקע. כשהשקע צריך יותר מקום ממה שיש בסרגל, הסרגל נבנה גבוה או רחב יותר, וגם את זה השורה אומרת.
+
+בינתיים אפשר לחתוך מסגרת גדולה ממשטח ההדפסה בעזרת {{ui:editor.tool.split}}. מסגרת לתמונה היא רשת משולשים, כמו דגם מיובא: אפשר לקבץ אותה, לחתוך אותה ולייצא אותה כ-STL או 3MF, וייצוא STEP משמיט אותה.
 
 ## רכיבי בניין לדגמי בתים
 

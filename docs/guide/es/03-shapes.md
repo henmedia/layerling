@@ -30,7 +30,7 @@ Lo que ofrece la biblioteca:
 - **{{ui:library.section.systems}}:** cajas y placas base de {{ui:shape.gridfinity}}, y la {{ui:shape.sbcBoard}}, un ordenador de placa única a tamaño real para construirle una caja alrededor, y el {{ui:shape.fan}}, ventiladores radiales y axiales cuyos agujeros de tornillo y aberturas de aire pueden atravesar una pared.
 - **{{ui:library.section.wallSystem}}:** el {{ui:shape.skadis}}, la {{ui:shape.skadisBin}}, el {{ui:shape.skadisCup}} y el {{ui:shape.skadisBoard}}, para tableros perforados con ranuras de 5 × 15 mm en una cuadrícula de 40 mm. Más en [Roscas y mecánica](chapter:threads-and-mechanics).
 - **{{ui:library.section.lettering}}:** {{ui:shape.text}}, también a lo largo de un arco de circunferencia, la {{ui:shape.nameTag}}, la {{ui:shape.iconTag}} y el {{ui:shape.qrCode}}. Más en [Texto](chapter:text).
-- **{{ui:library.section.decorative}}:** {{ui:shape.star}}, {{ui:shape.heart}}, {{ui:shape.crescent}}, el {{ui:shape.knurl}} para empuñaduras y {{ui:shape.patties}}, una placa con patrón para plantillas y sellos.
+- **{{ui:library.section.decorative}}:** {{ui:shape.star}}, {{ui:shape.heart}}, {{ui:shape.crescent}}, el {{ui:shape.knurl}} para empuñaduras, {{ui:shape.patties}}, una placa con patrón para plantillas y sellos, y el {{ui:shape.pictureFrame}}.
 - **{{ui:library.section.helpers}}:** la {{ui:shape.ruler}}, que es solo una herramienta de medida y nunca aparece en una exportación.
 
 Un triángulo se consigue de dos maneras: el {{ui:shape.polygon}} de tres lados es un triángulo isósceles, el «Tejado» de Tinkercad, y la {{ui:shape.wedge}} es un triángulo rectángulo. Los dos son prismas triangulares de verdad. Para un orificio triangular, copia la forma, haz la copia más pequeña, conviértela en orificio y alinéala con {{ui:editor.tool.centerOnWorkplane}} o {{ui:editor.tool.align}}. Las dos herramientas trabajan con el cuadro delimitador de la forma, la caja más pequeña que la contiene, así que un cuadrado partido por la mitad sigue contando como un cuadrado entero. La búsqueda de comandos ([[Ctrl]]+[[K]]) también encuentra las dos formas si buscas «triángulo» o «tejado». Las propiedades de la cuña muestran también {{ui:prop.wedgeAngle}}, el ángulo de su pendiente respecto a la placa. Escribe un ángulo y la altura cambia para que encaje con el mismo ancho, útil para inclinar un plano de trabajo sobre una cara.
@@ -315,6 +315,20 @@ Con {{ui:patties.group.figures}} se repite una sola figura: un corazón, una got
 {{ui:inspector.pattiesSvg}}, debajo de los ajustes, guarda el borde de la placa y cada figura como dibujo en milímetros, para una cortadora láser o un plóter de corte.
 
 Una placa con patrón es una malla, como un modelo importado: se puede agrupar, cortar y exportar como STL o 3MF; una exportación STEP la deja fuera.
+
+## Un marco de fotos
+
+{{ui:shape.pictureFrame}} es un marco para una foto o una lámina, con un galce detrás para el vidrio, la imagen, el paspartú y la trasera. Está en la biblioteca, en {{ui:library.section.decorative}}. Queda tumbado de espaldas, con la cara hacia arriba, que es como se imprime sin soportes. El marco se construye cada vez a partir de sus ajustes, así que todo se puede cambiar en cualquier momento:
+
+- {{ui:pictureFrame.format}}: un tamaño habitual como 13 × 18 cm o A4, o {{ui:pictureFrame.formatOwn}} con {{ui:pictureFrame.artWidth}} y {{ui:pictureFrame.artHeight}}. {{ui:pictureFrame.overlap}} es cuánto cubre el marco el borde de la imagen por delante.
+- {{ui:pictureFrame.glass}}, {{ui:pictureFrame.artThickness}} y {{ui:pictureFrame.backerThickness}} fijan la profundidad del galce. Con {{ui:pictureFrame.mat}} se coloca un paspartú delante de la foto; {{ui:pictureFrame.matBorder}} es lo ancho que se ve alrededor de la foto, y el marco crece otro tanto.
+- {{ui:pictureFrame.outline}}: {{ui:pictureFrame.outline.rect}}, {{ui:pictureFrame.outline.rounded}} (con {{ui:pictureFrame.cornerRadius}}), {{ui:pictureFrame.outline.arch}} u {{ui:pictureFrame.outline.oval}}.
+- {{ui:pictureFrame.profile}}: {{ui:pictureFrame.profile.flat}}, {{ui:pictureFrame.profile.bevel}}, {{ui:pictureFrame.profile.rising}}, {{ui:pictureFrame.profile.cove}}, {{ui:pictureFrame.profile.bead}}, {{ui:pictureFrame.profile.ogee}}, {{ui:pictureFrame.profile.steps}}, {{ui:pictureFrame.profile.astragal}} o {{ui:pictureFrame.profile.channel}}. {{ui:pictureFrame.profileWidth}} y {{ui:pictureFrame.profileHeight}} son el tamaño de la moldura, {{ui:pictureFrame.relief}} la profundidad de su forma, y {{ui:pictureFrame.edgeBreak}} suaviza las dos aristas visibles.
+- {{ui:pictureFrame.edge}}: {{ui:pictureFrame.edge.plain}}, {{ui:pictureFrame.edge.waves}}, {{ui:pictureFrame.edge.scallops}}, {{ui:pictureFrame.edge.pearls}} o {{ui:pictureFrame.edge.zigzag}}, con {{ui:pictureFrame.edgeAmplitude}} y {{ui:pictureFrame.edgePitch}}. El patrón se reparte para que cierre de forma regular alrededor del marco.
+
+La línea bajo los ajustes indica el tamaño máximo del vidrio, el paspartú y la trasera, cuánto se ve de la imagen y la profundidad del galce. Si el galce necesita más espacio del que tiene la moldura, la moldura se construye más alta o más ancha, y la línea también lo indica.
+
+Por ahora, un marco más grande que la cama de impresión se puede cortar con {{ui:editor.tool.split}}. Un marco de fotos es una malla, como un modelo importado: se puede agrupar, cortar y exportar como STL o 3MF; una exportación STEP lo deja fuera.
 
 ## Piezas para casas en miniatura
 

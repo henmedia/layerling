@@ -30,7 +30,7 @@ Ce oferă biblioteca:
 - **{{ui:library.section.systems}}:** casete și plăci de bază {{ui:shape.gridfinity}}, {{ui:shape.sbcBoard}}, un calculator pe o singură placă la dimensiunea reală, în jurul căruia poți construi o carcasă, și {{ui:shape.fan}}, ventilatoare radiale și axiale ale căror găuri de șuruburi și deschideri de aer pot trece printr-un perete.
 - **{{ui:library.section.wallSystem}}:** {{ui:shape.skadis}}, {{ui:shape.skadisBin}}, {{ui:shape.skadisCup}} și {{ui:shape.skadisBoard}}, pentru panouri perforate cu fante de 5 × 15 mm pe o grilă de 40 mm. Mai multe în [Filete și mecanisme](chapter:threads-and-mechanics).
 - **{{ui:library.section.lettering}}:** {{ui:shape.text}}, și de-a lungul unui arc de cerc, {{ui:shape.nameTag}}, {{ui:shape.iconTag}} și {{ui:shape.qrCode}}. Mai multe în [Text](chapter:text).
-- **{{ui:library.section.decorative}}:** {{ui:shape.star}}, {{ui:shape.heart}}, {{ui:shape.crescent}}, {{ui:shape.knurl}} pentru prindere și {{ui:shape.patties}}, o placă cu model pentru șabloane și ștampile.
+- **{{ui:library.section.decorative}}:** {{ui:shape.star}}, {{ui:shape.heart}}, {{ui:shape.crescent}}, {{ui:shape.knurl}} pentru prindere, {{ui:shape.patties}}, o placă cu model pentru șabloane și ștampile, și {{ui:shape.pictureFrame}}.
 - **{{ui:library.section.helpers}}:** {{ui:shape.ruler}}, care este doar o unealtă de măsurare și nu apare niciodată într-un export.
 
 Un triunghi se obține în două feluri: {{ui:shape.polygon}} cu trei laturi este un triunghi isoscel, „Roof” din Tinkercad, iar {{ui:shape.wedge}} este un triunghi dreptunghic. Ambele sunt prisme triunghiulare adevărate. Pentru o gaură triunghiulară, copiază forma, fă copia mai mică, marchează-o ca gaură și aliniază-o cu {{ui:editor.tool.centerOnWorkplane}} sau {{ui:editor.tool.align}}. Ambele lucrează cu caseta de încadrare a formei, cea mai mică casetă care o cuprinde, așa că un pătrat înjumătățit contează tot ca pătrat întreg. Căutarea de comenzi ([[Ctrl]]+[[K]]) găsește ambele forme și sub „triangle” sau „roof”. Proprietățile penei arată și {{ui:prop.wedgeAngle}}, unghiul pantei ei față de platformă. Scrie un unghi și înălțimea se schimbă potrivit, la aceeași lățime, ceea ce este util pentru a așeza un plan de lucru pe o față, în unghi.
@@ -315,6 +315,20 @@ Cu {{ui:patties.group.figures}} se repetă o singură figură: o inimă, o pică
 {{ui:inspector.pattiesSvg}}, sub setări, salvează marginea plăcii și fiecare figură ca desen în milimetri, pentru un laser de tăiat sau un plotter de tăiere.
 
 O placă cu model este o plasă (mesh), ca un model importat: poate fi grupată, tăiată și exportată ca STL sau 3MF, iar un export STEP o omite.
+
+## O ramă foto
+
+{{ui:shape.pictureFrame}} este o ramă pentru o fotografie sau o imprimare, cu un falț în spate pentru geam, imagine, paspartu și spate. O găsești în bibliotecă sub {{ui:library.section.decorative}}. Stă culcată pe spate, cu fața în sus, pentru că așa se imprimă fără suporturi. Rama este construită de fiecare dată din setările ei, așa că totul poate fi modificat oricând:
+
+- {{ui:pictureFrame.format}}: o mărime obișnuită, cum ar fi 13 × 18 cm sau A4, sau {{ui:pictureFrame.formatOwn}} cu {{ui:pictureFrame.artWidth}} și {{ui:pictureFrame.artHeight}}. {{ui:pictureFrame.overlap}} arată cât de mult acoperă rama marginea imaginii în față.
+- {{ui:pictureFrame.glass}}, {{ui:pictureFrame.artThickness}} și {{ui:pictureFrame.backerThickness}} stabilesc cât de adânc este falțul. Cu {{ui:pictureFrame.mat}}, un paspartu stă în fața fotografiei; {{ui:pictureFrame.matBorder}} este cât de lat se vede în jurul fotografiei, iar rama crește cu tot atât.
+- {{ui:pictureFrame.outline}}: {{ui:pictureFrame.outline.rect}}, {{ui:pictureFrame.outline.rounded}} (cu {{ui:pictureFrame.cornerRadius}}), {{ui:pictureFrame.outline.arch}} sau {{ui:pictureFrame.outline.oval}}.
+- {{ui:pictureFrame.profile}}: {{ui:pictureFrame.profile.flat}}, {{ui:pictureFrame.profile.bevel}}, {{ui:pictureFrame.profile.rising}}, {{ui:pictureFrame.profile.cove}}, {{ui:pictureFrame.profile.bead}}, {{ui:pictureFrame.profile.ogee}}, {{ui:pictureFrame.profile.steps}}, {{ui:pictureFrame.profile.astragal}} sau {{ui:pictureFrame.profile.channel}}. {{ui:pictureFrame.profileWidth}} și {{ui:pictureFrame.profileHeight}} sunt dimensiunile baghetei, {{ui:pictureFrame.relief}} cât de adânc merge forma ei, iar {{ui:pictureFrame.edgeBreak}} ia ascuțimea de pe ambele muchii vizibile.
+- {{ui:pictureFrame.edge}}: {{ui:pictureFrame.edge.plain}}, {{ui:pictureFrame.edge.waves}}, {{ui:pictureFrame.edge.scallops}}, {{ui:pictureFrame.edge.pearls}} sau {{ui:pictureFrame.edge.zigzag}}, cu {{ui:pictureFrame.edgeAmplitude}} și {{ui:pictureFrame.edgePitch}}. Modelul este distribuit astfel încât să se închidă uniform în jurul ramei.
+
+Rândul de sub setări spune cât de mari pot fi cel mult geamul, paspartuul și spatele, cât se vede din imagine și cât de adânc este falțul. Acolo unde falțul are nevoie de mai mult loc decât are bagheta, bagheta este construită mai înaltă sau mai lată, iar rândul spune și asta.
+
+Deocamdată, o ramă mai mare decât patul de imprimare poate fi tăiată cu {{ui:editor.tool.split}}. O ramă foto este o plasă (mesh), ca un model importat: poate fi grupată, tăiată și exportată ca STL sau 3MF, iar un export STEP o omite.
 
 ## Elemente de construcție pentru case în miniatură
 
