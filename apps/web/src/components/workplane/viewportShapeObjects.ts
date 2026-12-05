@@ -41,9 +41,10 @@ import { createScrewHoleGeometry } from "@/lib/screwHoleGeometry";
 import { shapeDrillPointAngle, shapeDrillPointLength } from "@/lib/drillPoint";
 import { createPrismGeometry } from "@/lib/prismGeometry";
 import { createHoneycombGeometry } from "@/lib/honeycombGeometry";
+import { boxFrameNeedsMeshKernel, createBoxFrameWithEndsGeometry } from "@/lib/boxFrameEnds";
 import { createRoundedBoxGeometry } from "@/lib/roundedBoxGeometry";
 import { createCornerReliefBoxGeometry, shapeCornerReliefDiameter } from "@/lib/cornerRelief";
-import { createBoxFrameGeometry, shapeBoxFrame } from "@/lib/boxFrame";
+import { shapeBoxFrame } from "@/lib/boxFrame";
 import { shapeCylinderSlice } from "@/lib/cylinderAngle";
 import { createBentTubeGeometry, createBentTubeSegmentGeometry } from "@/lib/bentTubeGeometry";
 import { createThreadGeometry } from "@/lib/threadGeometry";
@@ -336,6 +337,12 @@ export function tapeShapeTopologyKey(shape: WorkplaneShape): string {
     boxFrameX: shape.boxFrameX,
     boxFrameY: shape.boxFrameY,
     boxFrameZ: shape.boxFrameZ,
+    boxFrameInnerOwn: shape.boxFrameInnerOwn,
+    boxFrameInnerRadius: shape.boxFrameInnerRadius,
+    boxFrameInnerEach: shape.boxFrameInnerEach,
+    boxFrameInnerTop: shape.boxFrameInnerTop,
+    boxFrameInnerFront: shape.boxFrameInnerFront,
+    boxFrameInnerSide: shape.boxFrameInnerSide,
     bevel: shape.bevel,
     segments: shape.segments,
     topRadius: shape.topRadius,
@@ -821,8 +828,15 @@ export function shapeGeometrySignature(shape: WorkplaneShape): string {
     if (relief > 0) return JSON.stringify({ kind: "box", relief, size: [shapeWidth(shape), shapeDepth(shape), shape.height] });
     // A frame is built at its size: its bars keep their thickness when the box is resized.
     const frame = shapeBoxFrame(shape);
-    if (frame) return JSON.stringify({ kind: "box", frame, size: [shapeWidth(shape), shapeDepth(shape), shape.height] });
+    // Openings with rounded corners from the front and side are cut by the mesh kernel: built again once it has loaded.
+    if (frame) return JSON.stringify({ kind: "box", frame, kernel: boxFrameNeedsMeshKernel(frame) ? manifoldRevision() : 0, size: [shapeWidth(shape), shapeDepth(shape), shape.height] });
     return JSON.stringify({ kind: "box", taper, deform, size });
+  }
+  if (shape.kind === "roundedBox") {
+    // Made a frame, it is built at its size with its corners and the opening's corners in the frame.
+    const frame = shapeBoxFrame(shape);
+    // With a rounded top or bottom it is cut by the mesh kernel, so it is built again once that has loaded (boxFrameEnds.ts).
+    if (frame) return JSON.stringify({ kind: "roundedBox", frame, quality: shape.roundedBoxQuality, kernel: boxFrameNeedsMeshKernel(frame) ? manifoldRevision() : 0, size: [shapeWidth(shape), shapeDepth(shape), shape.height] });
   }
   if (shape.kind === "cylinder" || shape.kind === "ellipse") {
     // A drilled hole is built at its size (Discussion #621): its tip follows the diameter, not the height.
@@ -2448,7 +2462,7 @@ export function createShapeObject(
             : relief > 0
               ? createCornerReliefBoxGeometry(width, height, depth, relief)
               : frame
-                ? createBoxFrameGeometry(width, height, depth, frame)
+                ? createBoxFrameWithEndsGeometry(width, height, depth, frame)
                 : new THREE.BoxGeometry(1, 1, 1),
         ),
         shape.imagePlate && !shape.hole ? createImagePlateMaterials(shape, material, onTextureReady) : material,
@@ -2820,6 +2834,11 @@ export function createShapeObject(
       })), material, shape);
       break;
     case "roundedBox":
+      // Made a frame: the frame's bars, its outer upright corners rounded.
+      if (shapeBoxFrame(shape)) {
+        addMesh(group, sharedShapeGeometry(geometryCacheKey, () => createBoxFrameWithEndsGeometry(width, height, depth, shapeBoxFrame(shape)!, shape.roundedBoxQuality)), material, shape);
+        break;
+      }
       addMesh(group, sharedShapeGeometry(geometryCacheKey, () => createRoundedBoxGeometry({
         width,
         depth,

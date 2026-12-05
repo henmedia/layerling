@@ -539,12 +539,19 @@ export function normalizeShapeCustomizations(value: unknown, fallback: ShapeCust
       // A slice, from twelve o'clock clockwise (cylinderAngle.ts).
       entry.cylinderAngle = optionalShapeNumber(source.cylinderAngle, fallbackEntry?.cylinderAngle, 1, 360);
     }
-    if (kind === "box") {
-      // An open frame (boxFrame.ts).
+    if (kind === "box" || kind === "roundedBox") {
+      // An open frame (boxFrame.ts); a Rounded box's corners round it.
       entry.boxFrame = typeof source.boxFrame === "boolean" ? source.boxFrame : fallbackEntry?.boxFrame;
       entry.boxFrameX = optionalShapeNumber(source.boxFrameX, fallbackEntry?.boxFrameX, 0, MAX_CUSTOM_SHAPE_DIMENSION);
       entry.boxFrameY = optionalShapeNumber(source.boxFrameY, fallbackEntry?.boxFrameY, 0, MAX_CUSTOM_SHAPE_DIMENSION);
       entry.boxFrameZ = optionalShapeNumber(source.boxFrameZ, fallbackEntry?.boxFrameZ, 0, MAX_CUSTOM_SHAPE_DIMENSION);
+      // The opening's corners: following the outside unless rounded on their own.
+      entry.boxFrameInnerOwn = typeof source.boxFrameInnerOwn === "boolean" ? source.boxFrameInnerOwn : fallbackEntry?.boxFrameInnerOwn;
+      entry.boxFrameInnerRadius = optionalShapeNumber(source.boxFrameInnerRadius, fallbackEntry?.boxFrameInnerRadius, 0, MAX_CUSTOM_SHAPE_DIMENSION / 2);
+      entry.boxFrameInnerEach = typeof source.boxFrameInnerEach === "boolean" ? source.boxFrameInnerEach : fallbackEntry?.boxFrameInnerEach;
+      entry.boxFrameInnerTop = optionalShapeNumber(source.boxFrameInnerTop, fallbackEntry?.boxFrameInnerTop, 0, MAX_CUSTOM_SHAPE_DIMENSION / 2);
+      entry.boxFrameInnerFront = optionalShapeNumber(source.boxFrameInnerFront, fallbackEntry?.boxFrameInnerFront, 0, MAX_CUSTOM_SHAPE_DIMENSION / 2);
+      entry.boxFrameInnerSide = optionalShapeNumber(source.boxFrameInnerSide, fallbackEntry?.boxFrameInnerSide, 0, MAX_CUSTOM_SHAPE_DIMENSION / 2);
       // An opening of 0 is kept: no cut that way (a square tube with z at 0).
     }
     if (kind === "box") {

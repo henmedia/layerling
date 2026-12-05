@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import * as THREE from "three";
 import { syncTransformOverlay } from "@/components/workplane/viewportTransformOverlays";
 import { CORNER_DOT_MIN_SCREEN_DISTANCE, handleClearOfOthers } from "@/components/workplane/transformOverlayTypes";
-import { cornerRadiusDragPatch, CORNER_SIGNS } from "@/lib/roundedBoxGeometry";
+import { cornerRadiusDragPatch, CORNER_SIGNS, endRadiusDragPatch } from "@/lib/roundedBoxGeometry";
 import type { ThreeState } from "@/components/workplane/ViewportOverlays";
 import type { TransformOverlayState } from "@/components/workplane/TransformOverlay";
 import type { WorkplaneShape } from "@/types/layerling";
@@ -188,5 +188,37 @@ describe("a handle kept clear of the others on the screen", () => {
     const others = [{ x: 100, y: 100 }, { x: 70, y: 100 }];
     const moved = handleClearOfOthers({ x: 100, y: 100 }, edge, others);
     for (const other of others) expect(Math.hypot(other.x - moved.x, other.y - moved.y)).toBeGreaterThanOrEqual(CORNER_DOT_MIN_SCREEN_DISTANCE);
+  });
+});
+
+describe("the edge dot: the rounding of the top edges", () => {
+  it("turns a plain Box into a Rounded box with sharp corners on the first pull, and sets a Rounded box's top", () => {
+    // Pulled down (negative) the rounding grows.
+    expect(endRadiusDragPatch(shape(), -3)).toEqual({ kind: "roundedBox", cornerFillet: 0, topBottomFillet: 3 });
+    const rounded = shape({ kind: "roundedBox", cornerFillet: 6, topBottomFillet: 2 });
+    expect(endRadiusDragPatch(rounded, -3)).toEqual({ topBottomFillet: 5 });
+    expect(endRadiusDragPatch(rounded, 9)).toEqual({ topBottomFillet: 0 });
+    // Shared with the bottom: at most half the height; with a bottom of its own, the height less the bottom.
+    expect(endRadiusDragPatch(rounded, -99)).toEqual({ topBottomFillet: 10 });
+    expect(endRadiusDragPatch({ ...rounded, bottomFillet: 4 }, -99)).toEqual({ topBottomFillet: 16 });
+  });
+
+  it("has its dot on a Box, a Rounded box and an open frame, clear of every other handle in six views", () => {
+    for (const source of [shape(), shape({ kind: "roundedBox", cornerFillet: 4, topBottomFillet: 3 }), shape({ boxFrame: true }), shape({ kind: "roundedBox", cornerFillets: [2, 4, 6, 8], topBottomFillet: 0 })]) {
+      for (const [name, position, up] of VIEWS) {
+        const handles = handlesFor(source, position, up);
+        const dot = handles.find((handle) => handle.key === "end-radius");
+        if (!dot) continue;
+        for (const other of handles.filter((handle) => handle.key !== "end-radius" && handle.kind !== "rotate")) {
+          expect(Math.hypot(other.x - dot.x, other.y - dot.y), `${name}: end-radius near ${other.key}`).toBeGreaterThanOrEqual(CORNER_DOT_MIN_SCREEN_DISTANCE - 1e-6);
+        }
+      }
+      expect(handlesFor(source, [0, 150, 190]).some((handle) => handle.key === "end-radius")).toBe(true);
+    }
+  });
+
+  it("goes down the front as the rounding grows", () => {
+    const at = (topBottomFillet: number) => handlesFor(shape({ kind: "roundedBox", cornerFillet: 0, topBottomFillet }), [0, 60, 220]).find((handle) => handle.key === "end-radius")!;
+    expect(at(6).y).toBeGreaterThan(at(1).y);
   });
 });

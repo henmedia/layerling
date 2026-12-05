@@ -134,6 +134,12 @@ export function cadModifierPrimitiveForAnalyticShape(shape: WorkplaneShape): Cad
     };
   }
 
+  // A Rounded box made a frame is the kernel's frame too, its outline rounded at the corners.
+  if (shape.kind === "roundedBox") {
+    const frame = shapeBoxFrame(shape);
+    if (frame) return { kind: "box", width, depth, height, frame, transform: finalTransform };
+  }
+
   if (shape.kind === "cylinder") {
     // A drilled hole ends in a cone (Discussion #621): it is turned from its section in cadProfileExtrusion.ts.
     if (Math.abs(width - depth) > 1e-4 || shapeDrillPointAngle(shape) !== undefined) {

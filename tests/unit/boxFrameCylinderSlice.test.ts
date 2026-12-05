@@ -2,7 +2,8 @@ import * as THREE from "three";
 import { describe, expect, it } from "vitest";
 import { cadModifierPrimitiveForAnalyticShape } from "@/lib/cadBakeMetadata";
 import { cadModifierProfileForShape } from "@/lib/cadProfileExtrusion";
-import { createBoxFrameGeometry, normalizeBoxFrameOpening, shapeBoxFrame } from "@/lib/boxFrame";
+import { shapeGeometrySignature } from "@/components/workplane/viewportShapeObjects";
+import { createBoxFrameGeometry, normalizeBoxFrameOpening, shapeBoxFrame, shapeTakesBoxFrame } from "@/lib/boxFrame";
 import { shapeDrillPointAngle } from "@/lib/drillPoint";
 import { createSectorGeometry } from "@/lib/sectorGeometry";
 import { stepSourceForShape } from "@/lib/stepExport";
@@ -72,11 +73,83 @@ describe("box frame", () => {
     expect(signedVolume(side)).toBeCloseTo(frameVolume(30, 40, 20, 0, 34, 16), 3);
     // All three 0: the whole box, its six faces only.
     const whole = createBoxFrameGeometry(30, 20, 40, { x: 0, y: 0, z: 0 });
-    expect(whole.getAttribute("position").count).toBe(36);
+    expect(openEdges(whole)).toBe(0);
     expect(signedVolume(whole)).toBeCloseTo(30 * 20 * 40, 3);
     // The setting keeps the 0.
     expect(normalizeBoxFrameOpening(0, 20)).toBe(0);
     expect(shapeBoxFrame(shape("box", { boxFrame: true, boxFrameZ: 0 }))?.z).toBe(0);
+  });
+
+  it("frames a Rounded box with a flat top and bottom, its corners rounding the upright outer edges", () => {
+    const rounded = shape("roundedBox", { boxFrame: true, cornerFillet: 3, topBottomFillet: 0, width: 30, depth: 40, height: 20, boxFrameX: 26, boxFrameY: 34, boxFrameZ: 16 });
+    expect(shapeTakesBoxFrame(rounded)).toBe(true);
+    const frame = shapeBoxFrame(rounded)!;
+    expect(frame.radii).toEqual([3, 3, 3, 3]);
+    // The openings across keep the rounding clear: bars at least 3 mm, so 30 - 6 and 40 - 6; the one up stays.
+    expect([frame.x, frame.y, frame.z]).toEqual([24, 34, 16]);
+    const geometry = createBoxFrameGeometry(30, 20, 40, frame);
+    expect(openEdges(geometry)).toBe(0);
+    // Each corner loses r² less the quarter circle all the way up; the drawn arc is a polygon inside it.
+    const exact = frameVolume(30, 40, 20, 24, 34, 16) - 4 * 9 * (1 - Math.PI / 4) * 20;
+    // Six straight pieces to a quarter at 3 mm: the chords leave each corner a sliver short of the arc.
+    const sliver = (9 / 2) * (Math.PI / 2 - 6 * Math.sin(Math.PI / 12));
+    // The opening's corners round like the outside (3 mm), leaving slivers above and below the side cuts.
+    expect(signedVolume(geometry)).toBeCloseTo(exact - 4 * sliver * 20 + 4 * (9 * (1 - Math.PI / 4) + sliver) * (20 - 16), 2);
+    // Its own corners, and the exact body is the kernel's frame with them.
+    const own = shapeBoxFrame({ ...rounded, cornerFillets: [0, 2, 0, 4] })!;
+    expect(own.radii).toEqual([0, 2, 0, 4]);
+    expect(openEdges(createBoxFrameGeometry(30, 20, 40, own))).toBe(0);
+    const part = cadModifierPrimitiveForAnalyticShape(rounded);
+    expect(part).toMatchObject({ kind: "box", width: 30, depth: 40, height: 20, frame: { x: 24, y: 34, z: 16, radii: [3, 3, 3, 3] } });
+    expect(stepSourceForShape(rounded)).toBe("primitive");
+    expect(cadModifierProfileForShape(rounded)).toBeNull();
+  });
+
+  it("rounds the upright corners of the opening from above like the outside, or on their own", () => {
+    const rounded = shape("roundedBox", { boxFrame: true, cornerFillet: 3, topBottomFillet: 0, width: 30, depth: 40, height: 20, boxFrameX: 24, boxFrameY: 34, boxFrameZ: 16 });
+    expect(shapeBoxFrame(rounded)!.innerRadii).toEqual([3, 3, 3, 3]);
+    expect(shapeBoxFrame({ ...rounded, cornerFillets: [0, 2, 0, 4] })!.innerRadii).toEqual([0, 2, 0, 4]);
+    expect(shapeBoxFrame({ ...rounded, boxFrameInnerOwn: true, boxFrameInnerRadius: 5 })!.innerRadii).toEqual([5, 5, 5, 5]);
+    // At most half the opening's narrower side; on its own also on a plain box; none without an opening from above.
+    expect(shapeBoxFrame({ ...rounded, boxFrameInnerOwn: true, boxFrameInnerRadius: 50 })!.innerRadii).toEqual([12, 12, 12, 12]);
+    expect(shapeBoxFrame({ ...rounded, boxFrameInnerOwn: true, boxFrameInnerRadius: 0 })!.innerRadii).toBeUndefined();
+    expect(shapeBoxFrame(shape("box", { boxFrame: true }))!.innerRadii).toBeUndefined();
+    expect(shapeBoxFrame(shape("box", { boxFrame: true, boxFrameInnerOwn: true, boxFrameInnerRadius: 2 }))!.innerRadii).toEqual([2, 2, 2, 2]);
+    expect(shapeBoxFrame({ ...rounded, boxFrameX: 0 })!.innerRadii).toBeUndefined();
+
+    // The mesh is closed, with the slivers in the opening's corners above and below the side cuts.
+    const sliver = (r: number, steps: number) => r * r - ((r * r) / 2) * steps * Math.sin(Math.PI / (2 * steps));
+    for (const [frame, outerSteps, innerSteps] of [
+      [shapeBoxFrame(rounded)!, 6, 6],
+      [shapeBoxFrame({ ...rounded, boxFrameInnerOwn: true, boxFrameInnerRadius: 5 })!, 6, 10],
+      [shapeBoxFrame({ ...rounded, boxFrameZ: 0 })!, 6, 6],
+    ] as const) {
+      const geometry = createBoxFrameGeometry(30, 20, 40, frame);
+      expect(openEdges(geometry)).toBe(0);
+      const r = frame.radii![0];
+      const ri = frame.innerRadii![0];
+      const outsideLoss = 4 * sliver(r, outerSteps) * 20;
+      const insideGain = 4 * sliver(ri, innerSteps) * (20 - frame.z);
+      expect(signedVolume(geometry)).toBeCloseTo(frameVolume(30, 40, 20, frame.x, frame.y, frame.z) - outsideLoss + insideGain, 2);
+    }
+    // The exact body gets them too.
+    expect(cadModifierPrimitiveForAnalyticShape(rounded)).toMatchObject({ frame: { innerRadii: [3, 3, 3, 3] } });
+    // The drawn body is built again whenever the frame, its corners or the opening's corners change.
+    const signatures = new Set([
+      rounded,
+      { ...rounded, boxFrame: false },
+      { ...rounded, boxFrameX: 20 },
+      { ...rounded, cornerFillet: 2 },
+      { ...rounded, cornerFillets: [0, 2, 0, 3] as [number, number, number, number] },
+      { ...rounded, boxFrameInnerOwn: true, boxFrameInnerRadius: 5 },
+      { ...rounded, boxFrameInnerOwn: true, boxFrameInnerRadius: 6 },
+      { ...rounded, boxFrameInnerOwn: true, boxFrameInnerRadius: 6, boxFrameInnerEach: true, boxFrameInnerFront: 2 },
+    ].map((variant) => shapeGeometrySignature(variant)));
+    expect(signatures.size).toBe(8);
+  });
+
+  it("frames a Rounded box with no rounding as a plain frame (its rounded top and bottom: boxFrameEnds.test.ts)", () => {
+    expect(shapeBoxFrame(shape("roundedBox", { boxFrame: true, cornerFillet: 0, topBottomFillet: 0 }))?.radii).toBeUndefined();
   });
 
   it("gives a box 2 mm bars when it is first made a frame, and none while it is solid", () => {

@@ -33,7 +33,7 @@ export type CadModifierPrimitivePart =
       depth: number;
       height: number;
       /** An open frame: the opening across (x), along (y) and up (z), cut through in all three directions. */
-      frame?: { x: number; y: number; z: number };
+      frame?: { x: number; y: number; z: number; radii?: [number, number, number, number]; innerRadii?: [number, number, number, number]; ends?: [number, number] };
       transform?: number[];
     }
   | {

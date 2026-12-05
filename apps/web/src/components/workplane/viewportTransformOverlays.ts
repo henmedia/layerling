@@ -9,13 +9,13 @@ import { type ResolvedAppTheme } from "@/lib/appTheme";
 import { t } from "@/lib/i18n";
 import { horizontalPlacementWorkplane, type PlacementWorkplane } from "@/lib/placementWorkplane";
 import { liftGeometryForFrame, type SelectionFrame } from "@/lib/liftGeometry";
-import { handleClearOfOthers, liftHandleScreenPoint } from "@/components/workplane/transformOverlayTypes";
+import { CORNER_DOT_MIN_SCREEN_DISTANCE, handleClearOfOthers, liftHandleScreenPoint } from "@/components/workplane/transformOverlayTypes";
 import { SLIDE_AXES, SLIDE_HANDLE_KEYS, slideArrowLayout, slideAxisVector } from "@/lib/slideArrows";
 import { dimensionMarkNeedsScreenLayout, dimensionMarkScreenPush, isPointInsideTransformBounds, screenSpaceDimensionMark, rotateHandleArrow, rotationPlaneDirectionSign, transformBoundsIntersectClipVolume, transformOverlayScreenPoint, type DimensionMark, type RotationAxis, type RotationPlaneView, type TransformOverlayState } from "@/components/workplane/TransformOverlay";
 import { cuboidCorners, pointAlongAxes } from "@/lib/alignFrame";
 import type { AlignAxis, AlignHandleStatus, AlignTarget, MeasurementAccuracy, WorkplaneShape } from "@/types/layerling";
 import { outwardFaceNormal } from "@/lib/layFlat";
-import { CORNER_SIGNS, DEFAULT_ROUNDED_BOX_CORNER_FILLET, normalizeCornerFillets } from "@/lib/roundedBoxGeometry";
+import { CORNER_SIGNS, DEFAULT_ROUNDED_BOX_CORNER_FILLET, DEFAULT_ROUNDED_BOX_TOP_BOTTOM_FILLET, normalizeCornerFillets, normalizeEndFillets } from "@/lib/roundedBoxGeometry";
 import { spreadRotateArrows, withRotateArrowRooms } from "@/lib/rotateArrowSpacing";
 import { narrowEndWidth, normalizeSlopeSide, shapeSupportsNarrow, shapeSupportsSlope, slopeEndHeight } from "@/lib/slopeAlong";
 import { JOINED_FACE_REACH, litFaceHolds, nearestFaceTriangle, planarFaceTriangles, type LitFace } from "@/lib/rotationPivot";
@@ -26,7 +26,6 @@ import { aimPickRay, firstShapeHit, RENDER_LAYER_SHAPES } from "@/components/wor
 import { type ThreeState, type RotationHandleSide, type RotationHandleSides, syncTransformGuideWorldLines, formatMeasure, findShapeObject, disposeChildren } from "@/components/workplane/ViewportOverlays";
 import { MIN_SHAPE_SIZE, RENDER_LAYER_PREVIEWS, clamp, selectionFrameForShapes, shapeResourceId } from "./viewportShapeObjects";
 import { shapeCornerReliefDiameter } from "@/lib/cornerRelief";
-import { shapeBoxFrame } from "@/lib/boxFrame";
 import { keepsRoundFootprint } from "@/lib/workplaneShapes";
 
 /** World-space offset from the height handle to the lift handle, as a fraction of selection height. */
@@ -484,9 +483,8 @@ export function syncTransformOverlay(
   // dragged along the edge, the radius follows. A plain Box has it too, with no radius yet: the first pull turns it into
   // a Rounded box with flat top and bottom. The dot keeps clear of the other handles on the screen.
   // A box hole with corner relief (Discussion #2296) keeps it: rounding its corners would undo the relief.
-  const plainBox = frame.singleShape?.kind === "box" && !frame.singleShape.imagePlate && !((frame.singleShape.radius ?? 0) > 0) && shapeCornerReliefDiameter(frame.singleShape) === 0
-    // An open frame is no plain box: rounding its corners would turn it into a solid rounded box.
-    && !shapeBoxFrame(frame.singleShape);
+  // An open frame keeps it: the Rounded box it turns into stays a frame, its corners rounded (boxFrame.ts).
+  const plainBox = frame.singleShape?.kind === "box" && !frame.singleShape.imagePlate && !((frame.singleShape.radius ?? 0) > 0) && shapeCornerReliefDiameter(frame.singleShape) === 0;
   const cornerShape = frame.singleShape?.kind === "roundedBox" || plainBox ? frame.singleShape : null;
   const polygonShape = frame.singleShape?.kind === "polygon" ? frame.singleShape : null;
   const cornerEntries = (() => {
@@ -521,6 +519,28 @@ export function syncTransformOverlay(
       if (clear.visible) others.push(clear);
       return { point: clear, handle: { key, className: "height-top slope-end", kind: "height" as const, x: clear.x, y: clear.y, title: t("transform.cornerRadius") } };
     });
+  })();
+  // The edge dot: the rounding of the top edges, on the front halfway across, where the rounding starts down the front;
+  // dragged up and down, the rounding follows (pulled down it grows). A plain Box has it too: the first pull turns it
+  // into a Rounded box with sharp corners. It keeps clear of the other handles, the corner dots too, sliding along the front.
+  const endEntries = (() => {
+    if (!cornerShape) return [];
+    const height = dotFrame.max.y - dotFrame.min.y;
+    const top = plainBox ? 0 : normalizeEndFillets(cornerShape.topBottomFillet ?? DEFAULT_ROUNDED_BOX_TOP_BOTTOM_FILLET, cornerShape.bottomFillet, height)[0];
+    const midX = (dotFrame.min.x + dotFrame.max.x) / 2;
+    const point = project(framePoint(dotFrame, midX, dotFrame.max.y - top, dotFrame.max.z));
+    // To leave room it slides down the front, along it left or right as the corner dots slide along their edge, or in
+    // over the top: the first way that clears every other handle (seen from above the front's handles crowd together).
+    const others = [bottom.nearLeft, bottom.nearRight, bottom.farRight, bottom.farLeft, mid.near, mid.right, mid.far, mid.left, heightPoint, slopePoint, narrowPoint, liftPoint, ...cornerEntries.map((entry) => entry.point)].filter((other) => other.visible);
+    const ways = [
+      project(framePoint(dotFrame, midX, dotFrame.min.y, dotFrame.max.z)),
+      project(framePoint(dotFrame, dotFrame.min.x, dotFrame.max.y - top, dotFrame.max.z)),
+      project(framePoint(dotFrame, dotFrame.max.x, dotFrame.max.y - top, dotFrame.max.z)),
+      project(framePoint(dotFrame, midX, dotFrame.max.y, (dotFrame.min.z + dotFrame.max.z) / 2)),
+    ];
+    const isClear = (candidate: { x: number; y: number }) => others.every((other) => Math.hypot(other.x - candidate.x, other.y - candidate.y) >= CORNER_DOT_MIN_SCREEN_DISTANCE - 1e-6);
+    const clear = ways.map((way) => handleClearOfOthers(point, { x: way.x - point.x, y: way.y - point.y }, others)).find(isClear) ?? point;
+    return [{ point: clear, handle: { key: "end-radius", className: "height-top slope-end", kind: "height" as const, x: clear.x, y: clear.y, title: t("transform.endRadius") } }];
   })();
   const liftTargetAngle = THREE.MathUtils.radToDeg(
     Math.atan2(liftPoint.y - liftBasePoint.y, liftPoint.x - liftBasePoint.x),
@@ -705,6 +725,7 @@ export function syncTransformOverlay(
     { point: slopePoint, handle: { key: "slope-end", className: "height-top slope-end", kind: "height" as const, x: slopePoint.x, y: slopePoint.y, title: t("transform.slope") } },
     { point: narrowPoint, handle: { key: "narrow-end", className: "height-top slope-end", kind: "height" as const, x: narrowPoint.x, y: narrowPoint.y, title: t("transform.narrow") } },
     ...cornerEntries,
+    ...endEntries,
     { point: liftPoint, handle: { key: liftHandleKey, className: showLowerLiftHandle ? "height-lift lower" : "height-lift", kind: "lift" as const, x: liftPoint.x, y: liftPoint.y, title: t("transform.lift"), angle: liftHandleAngle } },
   ].filter(({ point, handle }) => point.visible && !endOnHandles.has(handle.key)).map(({ handle }) => handle);
   const rotationChromeVisible = !cameraInsideSelection && centerPoint.visible;

@@ -2234,11 +2234,16 @@ function validateShapeDefinition(definition: Record<string, unknown>, label: str
     const angle = finiteNumber(definition.cylinderAngle, `${label}.cylinderAngle`);
     if (angle < 1 || angle > 360) throw new Error(`${label}.cylinderAngle is outside the supported range`);
   }
-  if (kind === "box" && definition.boxFrame !== undefined && typeof definition.boxFrame !== "boolean") {
+  if ((kind === "box" || kind === "roundedBox") && definition.boxFrame !== undefined && typeof definition.boxFrame !== "boolean") {
     throw new Error(`${label}.boxFrame must be true or false`);
   }
-  for (const field of ["boxFrameX", "boxFrameY", "boxFrameZ"] as const) {
-    if (kind === "box" && definition[field] !== undefined && finiteNumber(definition[field], `${label}.${field}`) < 0) {
+  for (const field of ["boxFrameInnerOwn", "boxFrameInnerEach"] as const) {
+    if ((kind === "box" || kind === "roundedBox") && definition[field] !== undefined && typeof definition[field] !== "boolean") {
+      throw new Error(`${label}.${field} must be true or false`);
+    }
+  }
+  for (const field of ["boxFrameX", "boxFrameY", "boxFrameZ", "boxFrameInnerRadius", "boxFrameInnerTop", "boxFrameInnerFront", "boxFrameInnerSide"] as const) {
+    if ((kind === "box" || kind === "roundedBox") && definition[field] !== undefined && finiteNumber(definition[field], `${label}.${field}`) < 0) {
       throw new Error(`${label}.${field} must not be below 0`);
     }
   }
