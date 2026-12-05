@@ -1,14 +1,17 @@
 [
   {
     "topic": {
+      "ar": "Gridfinity",
       "de": "Gridfinity",
       "en": "Gridfinity"
     },
     "title": {
+      "ar": "Gridfinity: انقل الحاشية واحتفظ بمقاس الدرج",
       "de": "Gridfinity: Ausgleich verschieben, Schubladengröße beibehalten",
       "en": "Gridfinity: move the padding, keep the drawer size"
     },
     "body": {
+      "ar": "تحت أسطر الحاشية في لوح الأساس يوجد مفتاح «الحفاظ على مقاس الدرج». عند تشغيله يُؤخذ تغيير حاشية جانب من الجانب المقابل أو يُعطى له، فيبقى «عرض الدرج» و«عمق الدرج» كما هما.\n\nمع 10 مم في الخلف و30 مم في الأمام، تترك 21 مم في الخلف 19 مم في الأمام، ومع «خلايا نصفية في الحاشية (21 مم)» ينتقل صف الخلايا النصفية إلى الخلف.",
       "de": "Unter den Ausgleichszeilen einer Bodenplatte gibt es den Schalter „Schubladengröße beibehalten“. Ist er eingeschaltet, wird eine Änderung am Ausgleich einer Seite von der gegenüberliegenden Seite genommen oder ihr gegeben, sodass Schubladenbreite und Schubladentiefe bleiben, wie sie sind.\n\nBei 10 mm hinten und 30 mm vorne bleiben vorne 19 mm, wenn du hinten 21 mm eintippst, und mit „Halbe Zellen im Ausgleich (21 mm)“ wandert die Reihe halber Zellen nach hinten.",
       "en": "Below a baseplate's padding rows there is a switch, \"Keep the drawer size\". With it on, a change of one side's padding is taken from or given to the opposite side, so Drawer width and Drawer depth stay as they are.\n\nWith 10 mm at the back and 30 mm at the front, 21 mm at the back leaves 19 mm at the front, and with \"Half cells in the padding (21 mm)\" the row of half cells moves to the back."
     },
@@ -18,42 +21,51 @@
   },
   {
     "topic": {
+      "ar": "التقسيم",
       "de": "Teilen",
       "en": "Splitting"
     },
     "title": {
+      "ar": "«مدّ» في الاتجاه الآخر",
       "de": "Strecken in die andere Richtung",
       "en": "Stretch in the other direction"
     },
     "body": {
+      "ar": "كان «مدّ» يحرّك دائمًا الجزء الواقع على جهة السهم، وكان السهم يشير دائمًا على امتداد المحور، فلم يكن يمكن إطالة المكعب إلا إلى اليمين. صار تحت «مدّ» الآن «اعكس الاتجاه»: يدور السهم ويتحرك الجزء الموجود على الجانب الآخر من المستوى في الاتجاه المعاكس.\n\nوصار سطر «محاذاة مع سطح العمل» لا يظهر الآن إلا عندما يكون سطح العمل منقولًا أو مُدارًا. فعلى اللوح الأساسي كان يفعل ما تفعله X وY وZ.",
       "de": "Beim Strecken rückte bisher immer der Teil auf der Pfeilseite, und der Pfeil zeigte immer in Achsrichtung. Ein Würfel ließ sich so nur nach rechts verlängern. Jetzt gibt es unter „Strecken“ den Knopf „Richtung umkehren“: Der Pfeil dreht sich um, und der Teil auf der anderen Seite der Ebene rückt in die andere Richtung.\n\nDie Reihe „An Arbeitsebene ausrichten“ erscheint nur noch, wenn die Arbeitsebene verschoben oder gedreht ist. Auf der Grundplatte tat sie dasselbe wie X, Y und Z.",
       "en": "Stretch always moved the part on the arrow's side, and the arrow always pointed along the axis, so a cube could only be made longer to the right. Under Stretch there is now Flip direction: the arrow turns round and the part on the other side of the plane moves the other way.\n\nThe row Align to workplane now only shows when the workplane is moved or turned. On the base plate it did the same as X, Y and Z."
     }
   },
   {
     "topic": {
+      "ar": "النسخ الاحتياطية",
       "de": "Sicherung",
       "en": "Backups"
     },
     "title": {
+      "ar": "لا نسخة احتياطية تكتب فوق التصاميم المفقودة",
       "de": "Keine Sicherung überschreibt verlorene Entwürfe",
       "en": "No backup writes over lost designs"
     },
     "body": {
+      "ar": "عندما كان المتصفح قد فقد محتوى تصاميم بينما ما زالت بطاقاتها تعدّ أشكالًا، كانت تدخل في كل نسخة احتياطية فارغة. ثم كانت النسخة الاحتياطية كل ساعة إلى مجلد النسخ الاحتياطية تزيح النسخ الأقدم السليمة بعد ثلاث ساعات.\n\nأما الآن فيُترك مجلد النسخ الاحتياطية كما هو، وتقول الصفحة الرئيسية ذلك. ويذكر «نسخ احتياطي للكل» هذه التصاميم أولًا ويحذّر من حفظ النسخة فوق نسخة أقدم. والاستعادة تذكر التصاميم التي كانت فارغة أصلًا في النسخة الاحتياطية.",
       "de": "Hatte der Browser den Inhalt von Entwürfen verloren, während ihre Karten noch Formen zählten, kamen sie bisher leer in jede Sicherung. Die stündliche Sicherung in den Sicherungsordner verdrängte so nach drei Stunden die guten älteren Sicherungen.\n\nJetzt bleibt der Sicherungsordner dann, wie er ist, und die Startseite sagt es. „Alle sichern“ nennt solche Entwürfe vorher und warnt davor, die Sicherung über eine ältere zu speichern. Beim Wiederherstellen nennt die Meldung Entwürfe, die schon in der Sicherung leer waren.",
       "en": "When the browser had lost the content of designs while their cards still counted shapes, they went into every backup empty. The hourly backup into the backup folder then pushed the good older backups out after three hours.\n\nNow the backup folder is left as it is, and the start page says so. Back up all names such designs first and warns not to save the backup over an older one. A restore names designs that were already empty in the backup."
     }
   },
   {
     "topic": {
+      "ar": "الصفحة الرئيسية",
       "de": "Startseite",
       "en": "Start page"
     },
     "title": {
+      "ar": "الإعدادات في الصفحة الرئيسية",
       "de": "Einstellungen auf der Startseite",
       "en": "Settings on the start page"
     },
     "body": {
+      "ar": "في أعلى الصفحة الرئيسية، بجانب السمة واللغة، صار زر «الإعدادات» يفتح نافذة الإعدادات من دون تصميم مفتوح. ما تغيّره هناك هو إعدادك الافتراضي للتصاميم الجديدة؛ والنسخ الاحتياطية وإعدادات المتصفح الأخرى هي نفسها كما في التصميم.\n\nوصار «السؤال قبل إغلاق علامة التبويب» يسري الآن على المتصفح كله بدل تصميم واحد. وصار التذييل أقصر وفيه رابط إلى اختصارات لوحة المفاتيح.",
       "de": "Oben auf der Startseite, neben Farbschema und Sprache, öffnet „Einstellungen“ jetzt das Einstellungsfenster, ohne dass ein Entwurf offen sein muss. Was du dort änderst, gilt als Vorgabe für neue Entwürfe; die Sicherungen und die anderen Einstellungen des Browsers sind dieselben wie im Entwurf.\n\n„Vor dem Schließen des Tabs fragen“ gilt jetzt für den ganzen Browser statt für einen einzelnen Entwurf. Die Fußleiste ist kürzer und hat einen Link zu den Tastenkürzeln.",
       "en": "At the top of the start page, beside the theme and the language, Settings now opens the settings window without a design open. What you change there is your default for new designs; the backups and the other settings of the browser are the same as in a design.\n\nAsk before closing the tab now holds for the whole browser instead of one design. The footer is shorter and has a link to the keyboard shortcuts."
     }
