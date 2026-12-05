@@ -312,16 +312,16 @@ export const MAX_LID_BOLT_PLAY = 0.5;
 /** Wall left between the tip of a bolt latch's teardrop bore and the outside of its tube or keeper (Discussion #2438). */
 export const LID_BOLT_TEAR_WALL = 1.2;
 
-/**
- * The tip of a teardrop round a bore of `radius`: its 45 degree roof meets `radius` times the square root of 2 from the
- * axis. Where that comes nearer than LID_BOLT_TEAR_WALL to an outside `outer` from the axis, the tip is cut off flat at
- * that wall, `halfWidth` either side of the middle - a short flat roof bridges, and the wall stays whole (#2438).
- */
 /** The outside radius of a bolt latch's tube: the bore (bolt and play) and 1.6 mm of wall round it. */
 export function lidBoltTubeRadius(boltDiameter: number, boltPlay: number) {
   return boltDiameter / 2 + boltPlay + 1.6;
 }
 
+/**
+ * The tip of a teardrop round a bore of `radius`: its 45 degree roof meets `radius` times the square root of 2 from the
+ * axis. Where that comes nearer than LID_BOLT_TEAR_WALL to an outside `outer` from the axis, the tip is cut off flat at
+ * that wall, `halfWidth` either side of the middle - a short flat roof bridges, and the wall stays whole (#2438).
+ */
 export function lidBoltTearTip(radius: number, outer: number) {
   const full = radius * Math.SQRT2;
   const height = Math.min(full, outer - LID_BOLT_TEAR_WALL);
