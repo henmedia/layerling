@@ -185,7 +185,7 @@ AI:n arbetar med samma funktioner som du, via samma väg som din användning i r
 | `layerling_set_section_view` | skär upp vyn längs ett plan för att titta inuti (endast vyn, ingenting skärs isär) |
 | `layerling_measurements` | visar eller döljer måttbandets mätningar och listar dem med sina längder, döljer eller visar måtten runt markeringen som [[Q]], och skriver in en längd för en av dem, vilket flyttar kroppen i dess ände precis som ett klick på dess siffra |
 | `layerling_measure_angle` | mäter en vinkel som gradskivan: vid hörnet mellan tre punkter eller mellan två plana ytor, och visar den i vyn |
-| `layerling_saved_view` | sparar den aktuella vyn under tangenten 7, 8, 9 eller 0 och går tillbaka till den, som Skift+tangent och själva tangenten (endast vyn); anger också startvyn för nya designer |
+| `layerling_saved_view` | sparar den aktuella vyn under tangenten 7, 8, 9 eller 0 och går tillbaka till den, som Skift+tangent och själva tangenten (endast vyn); anger också startvyn för nya designer; med frame zoomar den så att de angivna objekten, eller alla synliga, fyller vyn, som F |
 | `layerling_build_plates` | listar, lägger till, namnger, ordnar och tar bort byggplattorna, flyttar objekt till en platta och ordnar dem på plattorna, som plattraden |
 | `layerling_clear_history` | raderar alla ångra-steg för gott, precis som historikvyns knapp ”Ta bort historik”; kräver `confirm: true` |
 | `layerling_delete_history_steps` | tar bort enskilda tillstånd i historiken för gott, aldrig det aktuella, som papperskorgen bredvid ett steg i historikvyns lista; kräver `steps` och `confirm: true` |

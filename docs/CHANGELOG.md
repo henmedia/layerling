@@ -69,6 +69,10 @@ code still carries it - so a lower number further down is older, not newer.
 - **CAD kernel occt-wasm 5.25.0 (from 5.24.1):** adds `castRays`, which layerling does not use yet; nothing else changes.
 - **The Graphite theme is built, not kept by hand (Discussion #2470, @plazmabokor):** `graphite-theme.css` was generated from `globals.css` by hand and kept in Git, and a unit test failed whenever a colour change was not followed by `npm run theme:graphite`; it fell behind often, and a fork's CI went red on it. It is now written on every dev start, build and static export (`predev`, `prebuild`, `build-static-export.mjs`), like the guide, and ignored by Git; the test that compared it is gone. The theme itself is unchanged.
 
+### AI bridge (MCP)
+
+- **Framing what an assistant looks at:** `layerling_saved_view` takes `frame: true`, which zooms so every visible object, or the objects in `ids`, fills the view from the angle it has, like F on a selection, after anything else the call does (a turn to a saved view or onto the workplane is finished first). An assistant that loaded a mesh larger than the view, or took a picture showing only one surface of it, can see the whole design with `layerling_capture_image` afterwards, from `current` or any face of the view cube, since a turn keeps the distance, and the user sees it too without zooming by hand. The answer has `framed`; `ids` without `frame`, an unknown id or nothing visible is refused. Unit tests in `frameObjects.test.ts`; the guide's MCP table in every guide language and SKILL.md name it.
+
 ## 1.194.0
 
 ### Wall-System
