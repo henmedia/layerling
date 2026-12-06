@@ -480,7 +480,7 @@ export function tapeCentresNear(state: ThreeState, shapeIds: string[], clientX: 
           shapeId: mesh.userData.shapeId as string,
           normal,
           distance: Math.hypot(pointerX - screen.x, pointerY - screen.y),
-          depth: point.distanceTo(cameraPosition),
+          depth: point.clone().sub(cameraPosition).dot(viewDirection),
         };
       }
     }
