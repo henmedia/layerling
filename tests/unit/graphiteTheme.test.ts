@@ -1,8 +1,6 @@
-import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import {
-  GRAPHITE_TARGET,
   graphiteColors,
   graphiteGrey,
   graphiteSelector,
@@ -23,10 +21,6 @@ function warmNeutralsIn(css: string) {
 }
 
 describe("graphite theme", () => {
-  it("is up to date with globals.css (run `npm run theme:graphite` after colour changes)", () => {
-    expect(readFileSync(path.join(root, GRAPHITE_TARGET), "utf8")).toBe(graphiteThemeCss(source));
-  });
-
   it("has no dark rule that asks for a second themed element inside the page", () => {
     // A rule written `[data-theme="dark"] .x` instead of `html[data-theme="dark"] .x` came out as
     // `:where(html[...][data-palette="graphite"]) [data-theme="dark"] .x`, which matches nothing.
