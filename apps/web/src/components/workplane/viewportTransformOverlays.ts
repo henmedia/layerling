@@ -829,6 +829,7 @@ export function syncTransformOverlay(
     alwaysVisibleDimensionKeys,
     pinnedDimensionKeys,
     boreMark: boreMarkClearOfChrome(
+      frame.singleShape?.id ?? "",
       frame.singleShape && selectedIds.length === 1 ? boreDimensionMark("inner-bore", frame.singleShape, frame, accuracy, state.camera.position, { x: rotationSides.x === "right" ? -1 : 1, z: rotationSides.z === "near" ? -1 : 1 }, project) : null,
       [
         ...handles.map((handle) => ({ x: handle.x, y: handle.y, halfWidth: 16, halfHeight: 16 })),
@@ -890,6 +891,7 @@ function boreDimensionMark(
 
 /** Where the number stood last, from its first place: it stays there while that is clear, so it does not jump on a small turn of the camera. */
 let boreNumberOffset = { x: 0, y: 0 };
+let boreNumberOwner = "";
 
 /**
  * The bore's number and pin, moved off the handles and sizes of the selected body: its place is the same point the slide and lift arrows
@@ -897,11 +899,17 @@ let boreNumberOffset = { x: 0, y: 0 };
  * to the nearest of a few places round it that touches none of them.
  */
 function boreMarkClearOfChrome(
+  ownerId: string,
   mark: DimensionMark | null,
   obstacles: Array<{ x: number; y: number; halfWidth: number; halfHeight: number }>,
   width: number,
   height: number,
 ): DimensionMark | null {
+  // Another body, or none, starts from the first place again.
+  if (!mark || ownerId !== boreNumberOwner) {
+    boreNumberOffset = { x: 0, y: 0 };
+    boreNumberOwner = mark ? ownerId : "";
+  }
   if (!mark) return null;
   // The number and, to the right of it, its pin (see pinShiftPx).
   const left = Math.max(43, 15 + 7.4 * mark.label.length) / 2;
