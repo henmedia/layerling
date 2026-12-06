@@ -49,6 +49,10 @@ code still carries it - so a lower number further down is older, not newer.
 
 - **Japanese: 278 more sentences translated (PR #2306, by @yokobond):** The sentences that were missing up to 1.175.0, among them the detail view, lid labels and box actions, the hollow tool's inserts, hand-set dividers, finger scoops and cutter pockets, thread inserts, the fan, deleting history steps and Make exact. Compartment, finger scoop and the magnetic lasso are now called the same everywhere. Sentences added since 1.175.0 still show in English.
 
+### AI bridge (MCP)
+
+- **Framing what an assistant looks at:** `layerling_saved_view` takes `frame: true`, which zooms so every visible object, or the objects in `ids`, fills the view from the angle it has, like F on a selection, after anything else the call does (a turn to a saved view or onto the workplane is finished first). An assistant that loaded a mesh larger than the view, or took a picture showing only one surface of it, can see the whole design with `layerling_capture_image` afterwards, from `current` or any face of the view cube, since a turn keeps the distance, and the user sees it too without zooming by hand. The answer has `framed`; `ids` without `frame`, an unknown id or nothing visible is refused. Unit tests in `frameObjects.test.ts`; the guide's MCP table in every guide language and SKILL.md name it.
+
 ### Fixes
 
 - **Gridfinity: Clip notches says when a plate has no side for them (#2294):** A baseplate that fills a drawer has padding on every side, and a notch is made only on a side without it, so Clip notches changed nothing there, while Add clips laid out clips for notches that were not there. The panel now says why under the switch, and what to do: Split to fit the printer, whose pieces have the notches where they meet, a side's padding at 0, or the padding put on the opposite side with the buttons for it, which keeps the plate's size. Add clips is greyed out on such a plate; clips it already has can still be taken away. The plates themselves stay as they were.

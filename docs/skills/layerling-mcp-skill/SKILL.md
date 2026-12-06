@@ -99,6 +99,7 @@ layerling_list_objects({ editorNumber })
 - To look inside a part (wall thickness after hollowing, a thread in its nut, parts fitting into each other), cut the view open with `layerling_set_section_view` and capture; `layerling_measure_section` measures on the cut. Switch it off with `enabled: false` when done. Only the view is cut, never the design or the exports.
 - To see the underside, hide the plate with `layerling_show_workplane({ visible: false })`, capture `bottom`, and show it again.
 - For a clean picture, `layerling_detail_level` hides aids round the model; set the level back that the answer gave before. For the same angle again and again (before and after), keep the view with `layerling_saved_view({ save: "7" })`, later `show: "7"`, then capture with `face: "current"`.
+- When a picture shows only part of a design (the camera too close, or something larger than the view just loaded or added), frame first: `layerling_saved_view({ frame: true })` zooms so every visible object fills the view, keeping the angle (`ids` frames only those, like F on a selection); then capture with `face: "current"` or a face of the view cube, which keeps the distance. It moves the user's view too, as F does.
 - View tools (section view, workplane visibility, detail level, focus mode, saved views) change only the view; leave it as the user had it.
 
 ## Before printing

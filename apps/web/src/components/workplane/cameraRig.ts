@@ -354,6 +354,23 @@ export function selectionBounds(state: Pick<ThreeState, "shapeRecords">, ids: re
   return bounds.isEmpty() ? null : bounds;
 }
 
+/**
+ * Zooms onto these objects, or onto every visible one when ids are left out, from the side the camera looks
+ * from once a turn under way has ended: F for MCP (layerling_saved_view frame), so a picture taken next shows
+ * them whole. A face of the view cube keeps the distance, so they stay whole from every side. Returns the box
+ * framed, or null when none of them is drawn.
+ */
+export function frameObjects(state: CameraRig & Pick<ThreeState, "shapeRecords">, ids?: readonly string[]) {
+  const chosen = ids?.length ? ids : [...state.shapeRecords.keys()].filter((id) => state.shapeRecords.get(id)?.object.visible);
+  const bounds = selectionBounds(state, chosen);
+  if (!bounds) return null;
+  // A turn to a saved view or onto the workplane in the same call would be cut short, and the
+  // camera left at the angle it started from.
+  if (state.cameraTurn) stepCameraTurn(state, Number.POSITIVE_INFINITY);
+  frameBounds(state, bounds);
+  return bounds;
+}
+
 /** Zooms to a box from the side the camera looks from now (F). */
 export function frameBounds(state: CameraRig, bounds: THREE.Box3) {
   state.cameraTurn = null;
