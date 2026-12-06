@@ -86,5 +86,22 @@
       "de": "In den Einstellungen unter „Menüband“ klappt „Alle einklappen“ jede Gruppe auf einmal in ihren einen Knopf ein. So bleibt das Menüband auch im breiten Fenster kurz, und jede Gruppe öffnet sich unter der Maus.\n\nSind die „Hinweise beim Überfahren“ aus, lassen sie sich jetzt nur auf der Arbeitsfläche ausschalten: Menüband, Ansichtsleiste und Fenster behalten ihre Hinweise.",
       "en": "In the settings under Ribbon, Fold all folds every group into its one button at once. The ribbon stays short even in a wide window, and each group opens under the mouse.\n\nWith Hover hints off, they can now be switched off only on the workplane: the ribbon, the view bar and the windows keep their hints."
     }
+  },
+  {
+    "topic": {
+      "ar": "حشوة أدوات",
+      "de": "Werkzeugeinlage",
+      "en": "Tool insert"
+    },
+    "title": {
+      "ar": "حشوة أدوات: حواف مشطوفة ومساكات مستديرة",
+      "de": "Werkzeugeinlage: Fase an den Taschen und runde Griffmulden",
+      "en": "Tool insert: bevelled pockets and round grip recesses"
+    },
+    "body": {
+      "ar": "صارت الجيوب في حشوة الأدوات تُشطف حوافها العلوية (من 0 إلى 5 مم) فتسقط الأداة فيها بسهولة أكبر، ويمكن جعل المسكة مستديرة بدل المستقيمة. أما الصورة الكبيرة التي يُنقر فيها على الزوايا والمساكات فتُعرض الآن شبه بحجم النافذة بزر في ركن المعاينة.\n\nوهناك أيضًا «تنعيم الحدود» لحواف مسننة من صورة خشنة، و«يُخرج جيبًا» لاستبعاد بقعة أو ظل تعرّفه البرنامج كأداة. الإعدادات الافتراضية كما كانت.",
+      "de": "Die Taschen der Werkzeugeinlage lassen sich jetzt an der oberen Kante abfasen (0 bis 5 mm), damit ein Werkzeug leichter hineinfällt, und die Griffmulde kann rund statt gerade sein. Das Bild, in dem man die Ecken des Blatts und die Griffmulden setzt, zeigt ein Knopf an der Vorschau fast fenstergroß.\n\nNeu sind auch „Umrisse glätten“ für ausgefranste Kanten aus einem rauen Foto und „Nimmt eine Tasche heraus“, um einen Fleck oder Schatten wegzulassen, den layerling für ein Werkzeug hielt. Die Voreinstellungen bleiben wie bisher.",
+      "en": "The pockets of the Tool insert can now be bevelled along their top edge (0 to 5 mm), so a tool drops in more easily, and the grip recess can be round instead of straight. A button on the preview shows the picture, where you set the sheet's corners and the grip recesses, almost as large as the window.\n\nAlso new: Smooth the outlines for ragged edges from a rough photo, and Takes a pocket out to leave out a speck or a shadow that was taken for a tool. The defaults stay as they were."
+    }
   }
 ]
