@@ -344,6 +344,8 @@ Așază întâi elementele, apoi dă-i peretelui textura de suprafață: cărăm
 
 {{ui:archPart.addCutout}} pune lângă element, ca gaură, deschiderea care îi aparține în spate: deschiderile din spatele geamurilor pentru o lumină, deschiderea de sub o lucarnă, canalul de fum al unui coș gol prin acoperiș. {{ui:archPart.wall}} stabilește cât de adânc ajunge. Grupeaz-o cu peretele sau cu acoperișul și trece prin ele.
 
+{{ui:inspector.separateParts}} desface o piesă de clădire în bucățile ei, câte un corp pentru fiecare culoare: toc, foaie de ușă, panouri, geam, firmă și litere. Fiecare bucată rămâne unde era, în culoarea a ceea ce este, așa că o poți revopsi, îi poți da o textură proprie, poți pune o balama la o ușă sau poți tipări geamul și literele cu alt filament. Bucățile încă se suprapun acolo unde erau unite, deci împreună refac piesa. O piesă desfăcută își pierde setările: setează mai întâi dimensiunea.
+
 ### Pas cu pas: un perete de cărămidă cu o fereastră
 
 1. Inserează o {{ui:shape.box}} ca perete și dă-i, de exemplu, 100 × 4 × 70 mm.

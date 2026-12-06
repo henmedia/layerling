@@ -23,6 +23,7 @@ export const SHAPE_LOCK_PATCH_KEYS = new Set([
   "finish",
   // Pinned sizes are display only as well (Discussion #2458).
   "pinnedSizes",
+  "pinnedSelections",
   "x",
   "z",
   "elevation",

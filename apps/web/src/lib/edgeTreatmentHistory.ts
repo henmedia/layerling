@@ -218,6 +218,8 @@ export function restoreShapeBeforeEdgeTreatment(shape: WorkplaneShape, entry: Ed
     hole: shape.hole || undefined,
     locked: shape.locked,
     hidden: shape.hidden,
+    pinnedSizes: shape.pinnedSizes,
+    pinnedSelections: shape.pinnedSelections,
     x: applied ? before.x + shape.x - applied.x : before.x,
     z: applied ? before.z + shape.z - applied.z : before.z,
     // Kept by its middle, as x and z are: a body turned before it was baked has its bottom elsewhere, and kept by

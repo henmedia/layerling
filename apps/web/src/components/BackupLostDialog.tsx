@@ -4,7 +4,9 @@ import { X } from "lucide-react";
 import { GuideHelpLink } from "@/components/GuideHelpLink";
 import { t } from "@/lib/i18n";
 import { useLanguage } from "@/lib/useLanguage";
+import { useModalDialog } from "@/lib/useModalDialog";
 import { useMovablePanel } from "@/lib/useMovablePanel";
+import { useRef } from "react";
 
 /**
  * Asked before a backup by hand when designs count shapes on their card but this browser no longer holds their content
@@ -14,12 +16,16 @@ import { useMovablePanel } from "@/lib/useMovablePanel";
 export function BackupLostDialog({ names, onAnswer }: { names: string[]; onAnswer: (backUp: boolean) => void }) {
   useLanguage();
   const movable = useMovablePanel<HTMLDivElement>("layerling.dashboard.backupLostPosition");
+  // Escape answers as the X does; the window takes the focus, so that Escape and Tab reach it.
+  const dialogRef = useRef<HTMLElement>(null);
+  useModalDialog(dialogRef, { onEscape: () => onAnswer(false), focusOnOpen: movable.panelRef });
   return (
-    <section className="dashboard-confirm-overlay" role="dialog" aria-modal="true" aria-labelledby="backup-lost-title">
+    <section ref={dialogRef} className="dashboard-confirm-overlay" role="dialog" aria-modal="true" aria-labelledby="backup-lost-title">
       <div
         ref={movable.panelRef}
         className={`dashboard-confirm-dialog backup-differs-dialog ${movable.moved ? "floating" : ""} ${movable.dragging ? "moving" : ""}`}
         style={movable.style}
+        tabIndex={-1}
       >
         <header className="movable" title={t("panel.moveHint")} {...movable.handleProps}>
           <strong id="backup-lost-title">{t("backupLost.title")}</strong>

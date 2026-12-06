@@ -438,6 +438,8 @@ export type TransformOverlayState = {
   alwaysVisibleDimensionKeys: string[];
   /** The sizes pinned on the lone selected body (Discussion #2458): their handle keys, shown whatever else is. */
   pinnedDimensionKeys: string[];
+  /** The bore of a lone selected round tube or ring, across its top, with a pin of its own; null for any other body. */
+  boreMark: DimensionMark | null;
   rotationWheel: RotationWheelView | null;
   rotationWheels: Record<RotationAxis, RotationWheelView>;
   rotationPlaneCenters: Record<RotationAxis, { x: number; y: number; z: number }>;

@@ -169,9 +169,16 @@ export function shellInsertForSolids(runtime: ManifoldToplevel, divided: Manifol
     let ceiling = rim;
     let roofed = false;
     if (plain && atRim.area() < MIN_AREA) {
-      let below = (bottom + top) / 2;
-      const halfway = keep(box.slice(below));
-      if (keep(filled(halfway).subtract(halfway)).area() < MIN_AREA && openingAt(below).area() >= MIN_AREA) {
+      // Halfway up first; a floor thicker than half the box (#2466) fills that height, so then every 2 mm down from the
+      // rim: no inside a tray fits into is lower than that.
+      const heights = [(bottom + top) / 2];
+      for (let height = rim - 1; height > bottom; height -= 2) heights.push(height);
+      const start = heights.find((height) => {
+        const across = keep(box.slice(height));
+        return keep(filled(across).subtract(across)).area() < MIN_AREA && openingAt(height).area() >= MIN_AREA;
+      });
+      if (start !== undefined) {
+        let below = start;
         let above = rim;
         while (above - below > FOUND) {
           const middle = (above + below) / 2;

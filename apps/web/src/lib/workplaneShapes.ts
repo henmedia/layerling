@@ -1207,6 +1207,7 @@ export function workplaneShapesEqual(a: WorkplaneShape, b: WorkplaneShape) {
     a.hidden === b.hidden &&
     a.transparent === b.transparent &&
     JSON.stringify(a.pinnedSizes ?? null) === JSON.stringify(b.pinnedSizes ?? null) &&
+    JSON.stringify(a.pinnedSelections ?? null) === JSON.stringify(b.pinnedSelections ?? null) &&
     a.finish === b.finish
   );
 }

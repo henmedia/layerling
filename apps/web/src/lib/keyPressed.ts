@@ -26,6 +26,14 @@ export function pressedKey(event: Press): string {
   return letter && byPlace ? letter.toLowerCase() : key.toLowerCase();
 }
 
+/**
+ * Ctrl+S (Cmd+S on a Mac), on any keyboard: the editor saves with it. A dialog that keeps the keys from the design
+ * behind it lets this one through, or the browser offers to save the web page instead.
+ */
+export function isSaveShortcut(event: Press & { ctrlKey?: boolean; metaKey?: boolean; shiftKey?: boolean; altKey?: boolean }) {
+  return Boolean(event.ctrlKey || event.metaKey) && !event.shiftKey && !event.altKey && pressedKey(event) === "s";
+}
+
 /** Signs the editor has a use for (zoom, the snap step, the typed angle); on a digit's key they stay what they are. */
 const SIGNS_IN_USE = new Set(["+", "=", "-", "_", ",", ".", "<"]);
 

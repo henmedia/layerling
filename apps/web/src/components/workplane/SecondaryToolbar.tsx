@@ -7,6 +7,8 @@ import { setFavoriteToolLabels, useFavoriteTools } from "@/lib/favoriteTools";
 import { ProjectNameField } from "@/components/workplane/ProjectNameField";
 import { comboLabel } from "@/lib/keyNames";
 import { pressedKey } from "@/lib/keyPressed";
+import { editorKeysHeld } from "@/lib/editorKeyTargets";
+import { markEscapeHandled } from "@/lib/escapeHandled";
 import { FOCUS_MODE_CHANGE_EVENT, FOCUS_MODE_SHORTCUT } from "@/lib/focusMode";
 import { ShapeMenuPanel } from "@/components/workplane/ShapeMenuPanel";
 import { ShapeLibraryList } from "@/components/workplane/ShapeLibraryList";
@@ -941,6 +943,8 @@ export function SecondaryToolbar({
     // bar) is not worth keeping here.
     const openOnShortcut = (event: KeyboardEvent) => {
       if (!(event.ctrlKey || event.metaKey) || event.shiftKey || event.altKey || pressedKey(event) !== "k") return;
+      // Not over a dialog that holds the keys, nor behind the start page (Antigravity, round 20).
+      if (editorKeysHeld()) return;
       event.preventDefault();
       openPaletteRef.current();
     };
@@ -1003,17 +1007,20 @@ export function SecondaryToolbar({
     const closeOnPointerDown = (event: PointerEvent) => {
       if (!visibilityMenuRef.current?.contains(event.target as Node)) setVisibilityOpen(false);
     };
+    // Ahead of the editor, which would otherwise take the selection away with the same key (Antigravity, round 20).
     const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setVisibilityOpen(false);
+      if (event.key !== "Escape" || event.isComposing) return;
+      markEscapeHandled(event);
+      setVisibilityOpen(false);
     };
     const closeOnViewportChange = () => setVisibilityOpen(false);
     window.addEventListener("pointerdown", closeOnPointerDown);
-    window.addEventListener("keydown", closeOnEscape);
+    window.addEventListener("keydown", closeOnEscape, true);
     window.addEventListener("resize", closeOnViewportChange);
     window.addEventListener("scroll", closeOnViewportChange, true);
     return () => {
       window.removeEventListener("pointerdown", closeOnPointerDown);
-      window.removeEventListener("keydown", closeOnEscape);
+      window.removeEventListener("keydown", closeOnEscape, true);
       window.removeEventListener("resize", closeOnViewportChange);
       window.removeEventListener("scroll", closeOnViewportChange, true);
     };

@@ -1,7 +1,7 @@
 import { checkedTypefaceData, customFontName, isCustomFontId, repairedTypefaceData, textCharacters, typefaceSubset } from "@/lib/customFonts";
 import { normalizeFlushLayer } from "@/lib/flushLayers";
 import { customFontEntry, registerCustomFont } from "@/lib/textFonts";
-import { strFromU8, strToU8, unzip } from "fflate";
+import { Inflate, strFromU8, strToU8, unzip } from "fflate";
 import { boundedProjectZip, forgetDeflatedProjectEntries } from "@/lib/boundedProjectZip";
 import { editorHistoryEntry, forgetStringSignatures, hydrateEditorHistoryState, type EditorHistoryEntry } from "@/lib/editorHistory";
 import { normalizePlacementWorkplane, placementWorkplaneIsBase, type PlacementWorkplane } from "@/lib/placementWorkplane";
@@ -1456,6 +1456,57 @@ function inspectZipBeforeExpansion(bytes: Uint8Array) {
     offset = end;
   }
   if (!hasProject) throw new Error(".lyl package is missing project.json");
+}
+
+/**
+ * The files of a package (checked by inspectZipBeforeExpansion first), unpacked without trusting the sizes its directory
+ * gives. fflate writes no more than the size given into the file, but it inflates the whole stream behind it to find
+ * its end: an entry that says 100 bytes in front of a stream of hundreds of gigabytes keeps the thread busy for an hour.
+ * Here each stream is fed in small pieces and given up as soon as it yields more than its entry says. For the server,
+ * where one upload would otherwise hold every other request: in the browser the packages are unpacked by fflate's
+ * workers, and a file only hurts the page that opened it.
+ */
+function unzipBounded(bytes: Uint8Array): ArchiveFiles {
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  let eocd = bytes.byteLength - 22;
+  while (eocd >= 0 && view.getUint32(eocd, true) !== 0x06054b50) eocd -= 1;
+  if (eocd < 0) throw new Error(".lyl package is missing its ZIP directory");
+  const entryCount = view.getUint16(eocd + 10, true);
+  let offset = view.getUint32(eocd + 16, true);
+  const files: ArchiveFiles = {};
+  for (let index = 0; index < entryCount; index += 1) {
+    const method = view.getUint16(offset + 10, true);
+    const packed = view.getUint32(offset + 20, true);
+    const expanded = view.getUint32(offset + 24, true);
+    const nameLength = view.getUint16(offset + 28, true);
+    const local = view.getUint32(offset + 42, true);
+    const name = strFromU8(bytes.subarray(offset + 46, offset + 46 + nameLength));
+    offset += 46 + nameLength + view.getUint16(offset + 30, true) + view.getUint16(offset + 32, true);
+    if (local + 30 > bytes.byteLength || view.getUint32(local, true) !== 0x04034b50) throw new Error(`'${name}' is damaged`);
+    const start = local + 30 + view.getUint16(local + 26, true) + view.getUint16(local + 28, true);
+    if (start + packed > bytes.byteLength) throw new Error(`'${name}' is damaged`);
+    const data = bytes.subarray(start, start + packed);
+    if (method === 0) {
+      // Stored as it is: it must be as long as the directory says, or its limits would be checked on a size it is not
+      // (Antigravity, round 21, review round 1).
+      if (packed !== expanded) throw new Error(`'${name}' holds more than its directory says`);
+      files[name] = data.slice();
+      continue;
+    }
+    const out = new Uint8Array(expanded);
+    let filled = 0;
+    const inflater = new Inflate((chunk) => {
+      if (filled + chunk.byteLength > expanded) throw new Error(`'${name}' holds more than its directory says`);
+      out.set(chunk, filled);
+      filled += chunk.byteLength;
+    });
+    // 16 KB of a stream inflate to at most about 17 MB: no piece runs long before it is checked.
+    const piece = 16 * 1024;
+    for (let at = 0; at < data.byteLength; at += piece) inflater.push(data.subarray(at, Math.min(data.byteLength, at + piece)), at + piece >= data.byteLength);
+    if (data.byteLength === 0) inflater.push(new Uint8Array(0), true);
+    files[name] = filled === expanded ? out : out.subarray(0, filled);
+  }
+  return files;
 }
 
 function objectRecord(value: unknown, label: string): Record<string, unknown> {
@@ -3079,12 +3130,14 @@ function unzipOnly(bytes: Uint8Array, paths: Set<string>) {
   });
 }
 
-async function readPackagedLyl(bytes: Uint8Array, currentStateOnly = false) {
+async function readPackagedLyl(bytes: Uint8Array, currentStateOnly = false, bounded = false) {
   inspectZipBeforeExpansion(bytes);
   let files: ArchiveFiles;
   let raw: unknown;
   try {
-    if (currentStateOnly) {
+    if (bounded) {
+      files = unzipBounded(bytes);
+    } else if (currentStateOnly) {
       // project.json first: it says which files the current state needs, and only those are unpacked.
       files = await unzipOnly(bytes, new Set(["project.json"]));
     } else {
@@ -3114,11 +3167,15 @@ async function readPackagedLyl(bytes: Uint8Array, currentStateOnly = false) {
   }
 }
 
-export async function inspectLylProjectPackage(input: ArrayBuffer | Uint8Array): Promise<LylProjectPackageSummary> {
-  const bytes = projectInputBytes(input);
+/**
+ * `bounded` (the server, on an upload): the package is read as it is, without a copy of it, and unpacked by
+ * unzipBounded, which stops at the sizes its directory gives.
+ */
+export async function inspectLylProjectPackage(input: ArrayBuffer | Uint8Array, options: { bounded?: boolean } = {}): Promise<LylProjectPackageSummary> {
+  const bytes = options.bounded && input instanceof Uint8Array && input.byteLength ? input : projectInputBytes(input);
   const prefix = strFromU8(bytes.subarray(0, Math.min(bytes.length, 64))).trimStart();
   if (prefix.startsWith("{")) throw new Error("Shared storage accepts packaged .lyl files, not legacy JSON projects");
-  const { validated } = await readPackagedLyl(bytes);
+  const { validated } = await readPackagedLyl(bytes, false, options.bounded);
   return {
     projectName: validated.document.metadata.projectName,
     createdAt: Date.parse(validated.document.metadata.createdAt),

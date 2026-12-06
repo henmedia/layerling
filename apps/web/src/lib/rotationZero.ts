@@ -83,6 +83,9 @@ export function groupTakenAsZero(before: WorkplaneShape, rebuilt: WorkplaneShape
     groupOperation: "group",
     // Built again, the group is not a new one: it keeps the colours it showed (#1029).
     multicolor: before.multicolor,
+    // Its pinned sizes stay too (Discussions #2458, #2464).
+    pinnedSizes: before.pinnedSizes,
+    pinnedSelections: before.pinnedSelections,
     rotation: 0,
     rotationX: 0,
     rotationZ: 0,

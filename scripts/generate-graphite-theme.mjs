@@ -168,12 +168,21 @@ function declarations(body) {
     });
 }
 
-function transform(css, indent = "") {
+/** White space across lines, as in a selector or value written over several lines, becomes one space. */
+function oneLine(text) {
+  return text.replace(/\s*\n\s*/g, " ");
+}
+
+/**
+ * The repeated rules, written without the indents and line breaks of a hand-kept sheet: only the browser reads the
+ * file, and every rule repeats a long selector (Antigravity).
+ */
+function transform(css) {
   const out = [];
   for (const [prelude, body] of blocks(css)) {
     if (prelude.startsWith("@media") || prelude.startsWith("@supports")) {
-      const inner = transform(body, `${indent}  `);
-      if (inner.length) out.push(`${indent}${prelude} {\n${inner.join("\n\n")}\n${indent}}`);
+      const inner = transform(body);
+      if (inner.length) out.push(`${oneLine(prelude)}{${inner.join("")}}`);
       continue;
     }
     if (prelude.startsWith("@")) continue;
@@ -185,9 +194,9 @@ function transform(css, indent = "") {
     });
     if (!kept.length) continue;
     out.push(
-      `${indent}${selectors.map(graphiteSelector).join(`,\n${indent}`)} {\n`
-      + kept.map(([property, value]) => `${indent}  ${property}: ${graphiteColors(value)};`).join("\n")
-      + `\n${indent}}`,
+      `${selectors.map((selector) => graphiteSelector(oneLine(selector))).join(",")}{`
+      + kept.map(([property, value]) => `${property}:${oneLine(graphiteColors(value))}`).join(";")
+      + "}",
     );
   }
   return out;
@@ -198,10 +207,7 @@ function transform(css, indent = "") {
  * tool group tiles lose their faint group tint (on grey it read as brown under
  * the orange groups); the coloured group borders stay.
  */
-const EXTRAS = `:where(html${GRAPHITE}) .toolbar-section-tools,
-:where(html${GRAPHITE}) .toolbar-section .action-buttons {
-  background: var(--toolbar-tile);
-}`;
+const EXTRAS = `:where(html${GRAPHITE}) .toolbar-section-tools,:where(html${GRAPHITE}) .toolbar-section .action-buttons{background:var(--toolbar-tile)}`;
 
 export function graphiteThemeCss(sourceCss) {
   return [
@@ -210,9 +216,7 @@ export function graphiteThemeCss(sourceCss) {
     " * sheets split off from it on every dev start, build and export - do not",
     " * edit by hand; it is not kept in Git.",
     " */",
-    "",
-    transform(sourceCss).join("\n\n"),
-    "",
+    transform(sourceCss).join("\n"),
     EXTRAS,
     "",
   ].join("\n");

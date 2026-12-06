@@ -226,6 +226,23 @@ describe("a loose tray in a box closed at the top and open at one side only (Dis
     }
   });
 
+  it("finds the way in above a floor thicker than half the box (Discussion #2466)", async () => {
+    const kernel = await runtime();
+    const floor = 0.6 * HEIGHT;
+    const fill = kernel.Manifold.cube([WIDTH - WALL, floor, DEPTH], true).translate([0, floor / 2, 0]);
+    const made = trayOf(kernel, roofedBox(kernel, "front").add(fill));
+    expect(made.roofed).toBe(true);
+    expect(made.insert.boundingBox().min[1]).toBeCloseTo(floor, 1);
+    expect(made.insert.boundingBox().max[1]).toBeCloseTo(HEIGHT - WALL - SHELL_INSERT_ROOF_ROOM, 1);
+    // A tall box with only a low room left under its top.
+    const tall = 100;
+    const high = 91;
+    const filled = roofedBox(kernel, "front", tall).add(kernel.Manifold.cube([WIDTH - WALL, high, DEPTH], true).translate([0, high / 2, 0]));
+    const up = trayOf(kernel, filled);
+    expect(up.roofed).toBe(true);
+    expect(up.insert.boundingBox().min[1]).toBeCloseTo(high, 1);
+  });
+
   it("is refused in a box closed all round, and a box open at the top keeps its tray as before", async () => {
     const kernel = await runtime();
     const outer = kernel.Manifold.cube([WIDTH, HEIGHT, DEPTH], true).translate([0, HEIGHT / 2, 0]);

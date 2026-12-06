@@ -1,5 +1,7 @@
 /// <reference lib="webworker" />
 
+import { shellFloorSolid } from "@/lib/cadShellFloor";
+import { normalizeShellFloor } from "@/lib/shellFloor";
 import { cadHasSolidBody } from "@/lib/cadSolidBody";
 import { cadTreatmentLostFaces, cadTreatmentReach, TREATMENT_LOST_FACES_MESSAGE } from "@/lib/cadLostFaces";
 import { cadFaultyEdgeIds } from "@/lib/cadFaultyEdges";
@@ -1436,19 +1438,28 @@ async function bearbeiteAnfrage(request: CadModifierWorkerRequest, halter: { cad
           ? shellThreadByCore(activeCad, solid, threadShellCore, request.amount, request.shellOpenings ?? "none", request.shellEdges)
           : (request.shellLoftCavity && baseSolids.length === 1 ? shellLoftByCavity(activeCad, solid, request.shellLoftCavity, request.amount, request.shellOpenings ?? "none") : null)
             ?? shellSolid(activeCad, solid, request.amount, request.shellOpenings ?? "none", request.shellEdges);
+        // A floor of its own (#2466) goes in before everything that stands on the floor. A stacking foot or a Gridfinity
+        // floor sets the floor itself.
+        const floor = request.shellStack || normalizeShellGrid(request.shellGrid) ? null : normalizeShellFloor(request.shellFloor, request.amount, request.shellOpenings ?? "none");
+        if (floor !== null) {
+          const floored = shellFloorSolid(activeCad, solid, component, request.amount, floor, request.shellOpenings ?? "none", request.shellEdges);
+          if (floored !== component) activeCad.release(component);
+          component = floored;
+        }
+        const floorThickness = floor ?? request.amount;
         // The shelf ledge (#1663) goes in first, so the foot, the floor and the dividers come after it. Its top, so the
         // dividers end level with it and a shelf plate lies on both.
         let shelfTop: number | null = null;
         if (request.shellShelf && request.shellShelf > 0) {
-          shelfTop = activeCad.getBoundingBox(component).ymin + request.amount + clampShellShelfHeight(request.shellShelfHeight ?? DEFAULT_SHELL_SHELF_HEIGHT);
+          shelfTop = activeCad.getBoundingBox(component).ymin + floorThickness + clampShellShelfHeight(request.shellShelfHeight ?? DEFAULT_SHELL_SHELF_HEIGHT);
           const open = shellOpenSides(request.shellOpenings);
           // Open at the top the plates come in from above; open at the front or a side instead they slide in level (#2188).
           const entry = shellShelfEntry(open);
           if (!entry) throw new Error(SHELF_NEEDS_TOP_MESSAGE);
           const levels = shellShelfLevels(request.shellShelf, request.shellShelfHeight ?? DEFAULT_SHELL_SHELF_HEIGHT, request.shellShelfCount, request.shellShelfSpacing, entry);
           const shelved = entry === "top"
-            ? shellShelvesSolid(activeCad, component, levels, request.amount, request.shellShelfSlope === true)
-            : shellSideShelvesSolid(activeCad, component, levels, request.amount, request.shellShelfSlope === true, open);
+            ? shellShelvesSolid(activeCad, component, levels, request.amount, request.shellShelfSlope === true, floorThickness)
+            : shellSideShelvesSolid(activeCad, component, levels, request.amount, request.shellShelfSlope === true, open, floorThickness);
           if (shelved !== component) activeCad.release(component);
           component = shelved;
         }

@@ -1,6 +1,7 @@
 import type { Mesh, OcctKernel, ShapeHandle, Vec3 } from "occt-wasm";
 import { cadTriangleFaces } from "@/lib/cadFacePick";
 import { cadMeshHasOpenEdges } from "@/lib/cadMeshAccuracy";
+import { isKernelMemoryFault } from "@/lib/kernelFault";
 
 /**
  * Straight strips on the side of an extruded body (#1696).
@@ -480,7 +481,9 @@ export function tessellateWithRuledStrips(cad: OcctKernel, shape: ShapeHandle, o
         triangulated = "sides" in candidate
           ? ruledStripTriangles(mesh.positions, triangles, candidate.sides)
           : isoGridTriangles(cad, faces[face], mesh.positions, triangles, candidate.corners, added);
-      } catch {
+      } catch (error) {
+        // A kernel whose memory broke reaches the worker, which starts a fresh one (Antigravity).
+        if (isKernelMemoryFault(error)) throw error;
         triangulated = null;
       }
       if (triangulated) replaced.set(face, triangulated);
