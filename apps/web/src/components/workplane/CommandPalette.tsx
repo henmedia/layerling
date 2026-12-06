@@ -10,6 +10,7 @@ import { rememberCommand, searchCommands } from "@/lib/commandSearch";
 import { t } from "@/lib/i18n";
 import { useLanguage } from "@/lib/useLanguage";
 import { useMovablePanel } from "@/lib/useMovablePanel";
+import { useModalDialog } from "@/lib/useModalDialog";
 
 /** One entry of the command search: what the toolbar and its menus can do. */
 export type PaletteCommand = {
@@ -117,6 +118,10 @@ export function CommandPalette({ commands, onClose }: { commands: PaletteCommand
   const movable = useMovablePanel<HTMLDivElement>("layerling.editor.commandPalettePosition", {
     floatingStyle: { position: "absolute", margin: 0 },
   });
+  // Where the focus has left the search field after all (a click on the dimmed page round it, before the window
+  // closes), Escape still closes the window and Tab goes round its search field, help and close button (Antigravity,
+  // round 21). Keys from inside are this window's own (below).
+  useModalDialog(movable.panelRef, { onEscape: onClose, ownEscapeInside: true });
 
   return createPortal(
     <div className="command-palette-backdrop" onPointerDown={onClose}>
@@ -128,6 +133,11 @@ export function CommandPalette({ commands, onClose }: { commands: PaletteCommand
         aria-modal="true"
         aria-label={t("palette.title")}
         onPointerDown={(event) => event.stopPropagation()}
+        // A press on the grip, the list or the footer keeps the focus in the search field, so the arrows, Enter and
+        // Escape go on working (it fell to the page's body, where they reached nothing; Antigravity, round 21).
+        onMouseDown={(event) => {
+          if (!(event.target instanceof Element && event.target.closest("input, a, button"))) event.preventDefault();
+        }}
         // The editor and the viewport listen for keys on the window: while this
         // window is open every key stops here.
         onKeyDown={(event) => {
@@ -150,12 +160,11 @@ export function CommandPalette({ commands, onClose }: { commands: PaletteCommand
           } else if (event.key === "End" && results.length > 0) {
             event.preventDefault();
             setIndex(results.length - 1);
-          } else if (event.key === "Enter") {
+          } else if (event.key === "Enter" && event.target === inputRef.current) {
             event.preventDefault();
             choose(results[current]);
-          } else if (event.key === "Tab") {
-            event.preventDefault();
           }
+          // Tab goes on to the help and the close button, and round (useModalDialog): it used to stay in the field.
         }}
       >
         <div className="command-palette-grip movable" title={t("panel.moveHint")} {...movable.handleProps}>

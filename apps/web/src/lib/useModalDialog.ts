@@ -81,8 +81,14 @@ export function useModalDialog(
       return open[open.length - 1] === dialog;
     };
     // Tab in the capture phase: the dialogs that handle their own keys stop them from going on to the document.
+    // A popup of the dialog that sits outside it (portaled to the body, marked `data-modal-popover`: the colour picker
+    // in the settings) keeps Tab inside itself while it holds the focus; it was pulled back to the dialog's first
+    // stop, with the popup still open (Antigravity, round 21, seen in Edge).
     const onTab = (event: KeyboardEvent) => {
-      if (event.key === "Tab" && onTop()) keepTabInDialog(dialog, event);
+      if (event.key !== "Tab" || !onTop()) return;
+      const active = document.activeElement;
+      const popover = active instanceof Element && !dialog.contains(active) ? active.closest<HTMLElement>("[data-modal-popover]") : null;
+      keepTabInDialog(popover ?? dialog, event);
     };
     // Escape in the bubble phase: a dialog's own Escape, where the focus is inside it, comes first and stops it there;
     // from the page's body (Antigravity, round 20, review round 2) it reaches only this one.

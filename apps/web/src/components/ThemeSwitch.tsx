@@ -5,6 +5,8 @@ import { useEffect, useRef, useState } from "react";
 import { APP_THEME_OPTIONS, setAppTheme, type AppThemePreference } from "@/lib/appTheme";
 import { t, type MessageKey } from "@/lib/i18n";
 import { useAppTheme } from "@/lib/useAppTheme";
+import { markEscapeHandled } from "@/lib/escapeHandled";
+import { moveMenuFocus } from "@/lib/menuKeys";
 
 const THEME_LABEL_KEYS: Record<AppThemePreference, MessageKey> = {
   system: "workspace.themeSystem",
@@ -24,6 +26,8 @@ export function ThemeSwitch() {
   const theme = useAppTheme();
   const [isOpen, setIsOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
+  const buttonRef = useRef<HTMLButtonElement>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -32,22 +36,27 @@ export function ThemeSwitch() {
         setIsOpen(false);
       }
     };
+    // Ahead of the editor (capture), which would otherwise take the selection away with the same key; the focus goes
+    // back to the button when it was in the list (Antigravity, round 21).
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        setIsOpen(false);
-      }
+      if (event.key !== "Escape" || event.isComposing) return;
+      event.preventDefault();
+      markEscapeHandled(event);
+      if (containerRef.current?.contains(document.activeElement)) buttonRef.current?.focus();
+      setIsOpen(false);
     };
     window.addEventListener("pointerdown", handlePointerDown);
-    window.addEventListener("keydown", handleKeyDown);
+    window.addEventListener("keydown", handleKeyDown, true);
     return () => {
       window.removeEventListener("pointerdown", handlePointerDown);
-      window.removeEventListener("keydown", handleKeyDown);
+      window.removeEventListener("keydown", handleKeyDown, true);
     };
   }, [isOpen]);
 
   return (
-    <div className="theme-switch" ref={containerRef}>
+    <div className="theme-switch" ref={containerRef} onKeyDown={(event) => { if (isOpen) moveMenuFocus(menuRef.current, event); }}>
       <button
+        ref={buttonRef}
         type="button"
         className={`theme-switch-button${isOpen ? " active" : ""}`}
         onClick={() => setIsOpen((prev) => !prev)}
@@ -62,7 +71,7 @@ export function ThemeSwitch() {
       </button>
 
       {isOpen && (
-        <div className="theme-dropdown-menu" role="menu" aria-label={t("common.theme")}>
+        <div ref={menuRef} className="theme-dropdown-menu" role="menu" aria-label={t("common.theme")}>
           {APP_THEME_OPTIONS.map((option) => {
             const isSelected = option.value === theme;
             return (

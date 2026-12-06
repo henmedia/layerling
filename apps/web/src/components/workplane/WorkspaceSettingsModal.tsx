@@ -2238,6 +2238,8 @@ function ColorSettingControl({
       <div
         ref={popoverRef}
         className="workspace-color-popover"
+        // Tab goes round inside it while it has the focus (useModalDialog), as the settings behind it are a dialog.
+        data-modal-popover=""
         role="group"
         aria-label={label}
         onKeyDown={(event) => {
