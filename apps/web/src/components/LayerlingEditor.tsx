@@ -10449,13 +10449,13 @@ export function LayerlingEditor({
       }
     }
     // A lone box's pins go on the group made of it and the lid's parts, not on the box inside it (Discussion #2464);
-    // of several bodies each keeps its own inside the group. Pins shared by a selection named the old ids: they go.
+    // of several bodies each keeps its own inside the group, and one lid group whose magnets are remade keeps its own. Pins shared by a selection named the old ids: they go.
     const singleBox = targets.length === 1 && !targets[0].hole && bodyTargets.length === 1 && !bodyTargets[0].hole;
     const grouped = await groupedWithMagnets(bodyTargets.map((shape) => (shape.pinnedSelections || (singleBox && shape.pinnedSizes) ? { ...shape, pinnedSizes: singleBox ? undefined : shape.pinnedSizes, pinnedSelections: undefined } : shape)), { posts: [...posts, ...(hinge ? [hinge.knuckles] : []), ...(latch ? [latch.body] : []), ...boltLabels, ...(screwThread ? [screwThread] : []), ...(bayonet ? [bayonet.lugs] : []), ...(tether ? [tether.bead] : [])], pockets }, (shapes) => buildGroupedShapeOffThread(shapes, workspaceSettingsRef.current.booleanTriangleLimit, geometryAbortRef.current?.signal));
     if (changed()) return fail(t("lid.error.changed"));
     if (!grouped.group) return fail(grouped.failureNotice || t(screw ? "lid.error.screwKernel" : bayonet ? "lid.error.bayonetKernel" : slide ? "lid.error.slideKernel" : hinge ? "lid.error.hingeKernel" : result.magnets ? "lid.error.magnetsKernel" : "lid.error.cutsKernel"));
     const boxSource = targets.find((shape) => !shape.hole);
-    const body = canonicalizeShape({ ...grouped.group, groupOperation: "group", name: boxSource?.name ?? grouped.group.name, pinnedSizes: singleBox ? boxSource?.pinnedSizes : undefined });
+    const body = canonicalizeShape({ ...grouped.group, groupOperation: "group", name: boxSource?.name ?? grouped.group.name, pinnedSizes: targets.length === 1 && !targets[0].hole ? targets[0].pinnedSizes : undefined });
     const consumed = new Set(targets.map((shape) => shape.id));
     const remaining = shapesRef.current.filter((shape) => !consumed.has(shape.id));
     const pin = options.hingePin.toLocaleString(numberLocale());
