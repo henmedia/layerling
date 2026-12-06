@@ -1,26 +1,9 @@
 [
   {
     "topic": {
-      "ar": "الأشكال",
-      "de": "Formen",
-      "en": "Shapes"
-    },
-    "title": {
-      "ar": "نظام الجدار: أنواع خطافات وحامل بطاقة",
-      "de": "Wall-System: Hakenarten, Etikettenhalter und Grifföffnungen",
-      "en": "Wall-System: hook styles, label holder and grip notches"
-    },
-    "body": {
-      "ar": "صارت قطع لوح الخطافات (الخطاف والصندوق والكوب واللوحة) في قسم خاص بها في مكتبة الأشكال باسم «Wall-System». للخطاف الآن أنواع: خطاف J وخطاف مزدوج وشوكة ورف ولوحة دبابيس، بأطوال وسماكات يمكن ضبطها، ويمكن تدوير حواف الخطافات.\n\nوللصندوق حامل بطاقة ينزلق من الأعلى وقطعة جديدة «بطاقة» تناسبه، وللصندوق والكوب تجاويف للإصبع على اليسار والأمام واليمين. ولم تعد أسماء العلامات التجارية تظهر في الواجهة.",
-      "de": "Die Teile für die Lochwand (Haken, Box, Becher und Platte) haben in der Formenbibliothek einen eigenen Abschnitt, „Wall-System“. Der Haken gibt es jetzt als J-Haken, Doppelhaken, Gabel, Ablage und Stiftleiste mit einstellbaren Längen und Stärken, und die Kanten der Haken lassen sich abrunden.\n\nDie Box hat einen von oben einschiebbaren Etikettenhalter und ein neues Teil „Etikett“, das dazu passt; Box und Becher bekommen Grifföffnungen links, vorn und rechts. Markennamen stehen nicht mehr in der Oberfläche.",
-      "en": "The parts for the pegboard (hook, box, cup and board) have a section of their own in the shape library, Wall-System. The hook now comes as a J hook, double hook, fork, shelf and pin rack, with arm lengths and thicknesses you set, and the hooks' edges can be rounded.\n\nThe box has a label holder that slides in from the top and a new part, Label, that fits it; the box and the cup get grip notches left, front and right. No trademark is named in the interface any more."
-    }
-  },
-  {
-    "topic": {
-      "ar": "الأشكال",
-      "de": "Formen",
-      "en": "Shapes"
+      "ar": "إطار صورة",
+      "de": "Bilderrahmen",
+      "en": "Picture frame"
     },
     "title": {
       "ar": "إطار صورة",
@@ -52,6 +35,23 @@
   },
   {
     "topic": {
+      "ar": "نظام الجدار",
+      "de": "Wall-System",
+      "en": "Wall-System"
+    },
+    "title": {
+      "ar": "نظام الجدار: أنواع خطافات وحامل بطاقة",
+      "de": "Wall-System: Hakenarten, Etikettenhalter und Grifföffnungen",
+      "en": "Wall-System: hook styles, label holder and grip notches"
+    },
+    "body": {
+      "ar": "صارت قطع لوح الخطافات (الخطاف والصندوق والكوب واللوحة) في قسم خاص بها في مكتبة الأشكال باسم «Wall-System». للخطاف الآن أنواع: خطاف J وخطاف مزدوج وشوكة ورف ولوحة دبابيس، بأطوال وسماكات يمكن ضبطها، ويمكن تدوير حواف الخطافات.\n\nوللصندوق حامل بطاقة ينزلق من الأعلى وقطعة جديدة «بطاقة» تناسبه، وللصندوق والكوب تجاويف للإصبع على اليسار والأمام واليمين. ولم تعد أسماء العلامات التجارية تظهر في الواجهة.",
+      "de": "Die Teile für die Lochwand (Haken, Box, Becher und Platte) haben in der Formenbibliothek einen eigenen Abschnitt, „Wall-System“. Der Haken gibt es jetzt als J-Haken, Doppelhaken, Gabel, Ablage und Stiftleiste mit einstellbaren Längen und Stärken, und die Kanten der Haken lassen sich abrunden.\n\nDie Box hat einen von oben einschiebbaren Etikettenhalter und ein neues Teil „Etikett“, das dazu passt; Box und Becher bekommen Grifföffnungen links, vorn und rechts. Markennamen stehen nicht mehr in der Oberfläche.",
+      "en": "The parts for the pegboard (hook, box, cup and board) have a section of their own in the shape library, Wall-System. The hook now comes as a J hook, double hook, fork, shelf and pin rack, with arm lengths and thicknesses you set, and the hooks' edges can be rounded.\n\nThe box has a label holder that slides in from the top and a new part, Label, that fits it; the box and the cup get grip notches left, front and right. No trademark is named in the interface any more."
+    }
+  },
+  {
+    "topic": {
       "ar": "Gridfinity",
       "de": "Gridfinity",
       "en": "Gridfinity"
@@ -68,6 +68,26 @@
     },
     "guide": {
       "section": "gridfinity"
+    }
+  },
+  {
+    "topic": {
+      "ar": "القياس",
+      "de": "Messen",
+      "en": "Measuring"
+    },
+    "title": {
+      "ar": "شريط القياس: مركز الثقب الصغير والقياس المستقيم بين الأجزاء",
+      "de": "Maßband: Mitte kleiner Bohrungen und gerade Messungen zwischen Teilen",
+      "en": "Tape measure: the centre of small holes, straight measurements between parts"
+    },
+    "body": {
+      "ar": "صار مركز الثقب الصغير يُلتقط دون تكبير العرض، مثل ثقب برغي 3 مم في قطعة كبيرة تُرى كاملة. من قبل كانت الحافة تفوز في كل مكان تقريبًا داخل الثقب. أما الحافة نفسها، لقياس القطر، فتُنقر بعد تكبير قليل.\n\nوعند وضع النقطة الثانية، تلتقط الآن أيضًا على خط مستقيم من النقطة الأولى على امتداد X أو Y أو Z، على حافة جزء آخر أو وجهه، حين يقترب المؤشر من ذلك الموضع: من طرف جزء إلى طرف جزء آخر يُقرأ القياس على محور واحد. والزاوية الأقرب إلى المؤشر تفوز كما كانت.",
+      "de": "Die Mitte einer kleinen Bohrung rastet jetzt ein, ohne dass du hineinzoomen musst, etwa bei einer 3-mm-Schraubenbohrung in einem großen Teil in der Gesamtansicht. Bisher gewann fast überall in der Bohrung ihr Rand. Den Rand selbst, für den Durchmesser, klickst du nach etwas Hineinzoomen an.\n\nBeim zweiten Punkt rastet das Maßband jetzt auch gerade entlang X, Y oder Z vom ersten Punkt aus ein, auf einer Kante oder Fläche eines anderen Teils, wenn der Zeiger dieser Stelle nahe kommt: Vom Ende eines Teils zum Ende eines anderen zeigt die Messung dann nur eine Achse. Eine Ecke näher am Zeiger gewinnt wie bisher.",
+      "en": "The centre of a small hole now catches without zooming in, such as a 3 mm bolt hole in a large part seen whole. Before, its rim won almost everywhere inside the hole. To click the rim itself, for the diameter, zoom in a little.\n\nWhile you place the second point, the tape measure now also snaps straight along X, Y or Z from the first one, onto an edge or a face of another part, when the pointer comes near that spot: from the end of one part to the end of another, the measurement reads along one axis. A corner nearer the pointer still wins."
+    },
+    "guide": {
+      "section": "tapeMeasure"
     }
   },
   {
@@ -153,26 +173,6 @@
       "ar": "في الإعدادات تحت «الشريط» يطوي «طيّ الكل» كل مجموعة في زرها الواحد دفعة واحدة، فيبقى الشريط قصيرًا حتى في نافذة عريضة، وتُفتح كل مجموعة تحت الفأرة.\n\nوعند إيقاف «تلميحات المرور» يمكنك الآن إيقافها فوق مساحة العمل فقط: يحتفظ الشريط وشريط العرض والنوافذ بتلميحاتها.",
       "de": "In den Einstellungen unter „Menüband“ klappt „Alle einklappen“ jede Gruppe auf einmal in ihren einen Knopf ein. So bleibt das Menüband auch im breiten Fenster kurz, und jede Gruppe öffnet sich unter der Maus.\n\nSind die „Hinweise beim Überfahren“ aus, lassen sie sich jetzt nur auf der Arbeitsfläche ausschalten: Menüband, Ansichtsleiste und Fenster behalten ihre Hinweise.",
       "en": "In the settings under Ribbon, Fold all folds every group into its one button at once. The ribbon stays short even in a wide window, and each group opens under the mouse.\n\nWith Hover hints off, they can now be switched off only on the workplane: the ribbon, the view bar and the windows keep their hints."
-    }
-  },
-  {
-    "topic": {
-      "ar": "القياس",
-      "de": "Messen",
-      "en": "Measuring"
-    },
-    "title": {
-      "ar": "شريط القياس: مركز الثقب الصغير والقياس المستقيم بين الأجزاء",
-      "de": "Maßband: Mitte kleiner Bohrungen und gerade Messungen zwischen Teilen",
-      "en": "Tape measure: the centre of small holes, straight measurements between parts"
-    },
-    "body": {
-      "ar": "صار مركز الثقب الصغير يُلتقط دون تكبير العرض، مثل ثقب برغي 3 مم في قطعة كبيرة تُرى كاملة. من قبل كانت الحافة تفوز في كل مكان تقريبًا داخل الثقب. أما الحافة نفسها، لقياس القطر، فتُنقر بعد تكبير قليل.\n\nوعند وضع النقطة الثانية، تلتقط الآن أيضًا على خط مستقيم من النقطة الأولى على امتداد X أو Y أو Z، على حافة جزء آخر أو وجهه، حين يقترب المؤشر من ذلك الموضع: من طرف جزء إلى طرف جزء آخر يُقرأ القياس على محور واحد. والزاوية الأقرب إلى المؤشر تفوز كما كانت.",
-      "de": "Die Mitte einer kleinen Bohrung rastet jetzt ein, ohne dass du hineinzoomen musst, etwa bei einer 3-mm-Schraubenbohrung in einem großen Teil in der Gesamtansicht. Bisher gewann fast überall in der Bohrung ihr Rand. Den Rand selbst, für den Durchmesser, klickst du nach etwas Hineinzoomen an.\n\nBeim zweiten Punkt rastet das Maßband jetzt auch gerade entlang X, Y oder Z vom ersten Punkt aus ein, auf einer Kante oder Fläche eines anderen Teils, wenn der Zeiger dieser Stelle nahe kommt: Vom Ende eines Teils zum Ende eines anderen zeigt die Messung dann nur eine Achse. Eine Ecke näher am Zeiger gewinnt wie bisher.",
-      "en": "The centre of a small hole now catches without zooming in, such as a 3 mm bolt hole in a large part seen whole. Before, its rim won almost everywhere inside the hole. To click the rim itself, for the diameter, zoom in a little.\n\nWhile you place the second point, the tape measure now also snaps straight along X, Y or Z from the first one, onto an edge or a face of another part, when the pointer comes near that spot: from the end of one part to the end of another, the measurement reads along one axis. A corner nearer the pointer still wins."
-    },
-    "guide": {
-      "section": "tapeMeasure"
     }
   }
 ]
