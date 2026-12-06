@@ -56,8 +56,14 @@ function Update-SessionPath {
 function Get-LayerlingPortState {
     # "layerling" when layerling already answers on port 3000, "other" when another
     # program holds the port, "free" otherwise.
+    # At most 15 s for the answer (WebClient waits 100 s on a program that takes the connection and says
+    # nothing); a layerling still compiling answers well within that.
     try {
-        $manifest = (New-Object Net.WebClient).DownloadString("http://127.0.0.1:3000/manifest.webmanifest")
+        $request = [Net.WebRequest]::Create("http://127.0.0.1:3000/manifest.webmanifest")
+        $request.Timeout = 15000
+        $request.ReadWriteTimeout = 15000
+        $response = $request.GetResponse()
+        try { $manifest = (New-Object IO.StreamReader($response.GetResponseStream())).ReadToEnd() } finally { $response.Close() }
         if ($manifest -match "layerling") { return "layerling" }
         return "other"
     } catch {
