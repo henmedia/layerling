@@ -7,10 +7,11 @@ import { setFavoriteToolLabels, useFavoriteTools } from "@/lib/favoriteTools";
 import { ProjectNameField } from "@/components/workplane/ProjectNameField";
 import { comboLabel } from "@/lib/keyNames";
 import { pressedKey } from "@/lib/keyPressed";
+import { copiedSurfaceTexture } from "@/lib/surfaceTextureMemory";
 import { FOCUS_MODE_CHANGE_EVENT, FOCUS_MODE_SHORTCUT } from "@/lib/focusMode";
 import { ShapeMenuPanel } from "@/components/workplane/ShapeMenuPanel";
 import { ShapeLibraryList } from "@/components/workplane/ShapeLibraryList";
-import { AlertTriangle, PanelLeft, ArchiveRestore, ArrowDownToLine, ArrowLeftRight, BookmarkPlus, ArrowUpFromLine, BookOpen, Check, CircleHelp, Percent, Circle as CircleIcon, Eye, EyeOff, Hexagon as HexagonIcon, ListTree, Maximize2, Minimize2, Palette, Pentagon as PentagonIcon, Pin, PinOff, Rotate3d, Route as RouteIcon, ScanEye, Search, Sparkles, Square as SquareIcon, Star as StarIcon, Triangle as TriangleIcon, X } from "lucide-react";
+import { AlertTriangle, ClipboardPaste, Copy, PanelLeft, ArchiveRestore, ArrowDownToLine, ArrowLeftRight, BookmarkPlus, ArrowUpFromLine, BookOpen, Check, CircleHelp, Percent, Circle as CircleIcon, Eye, EyeOff, Hexagon as HexagonIcon, ListTree, Maximize2, Minimize2, Palette, Pentagon as PentagonIcon, Pin, PinOff, Rotate3d, Route as RouteIcon, ScanEye, Search, Sparkles, Square as SquareIcon, Star as StarIcon, Triangle as TriangleIcon, X } from "lucide-react";
 import { OPEN_FILE_BACKUPS_EVENT } from "@/lib/fileBackups";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent } from "react";
 import { createPortal } from "react-dom";
@@ -388,6 +389,9 @@ export function SecondaryToolbar({
   canSurfaceTexture,
   onSurfaceTextureTool,
   surfaceTextureActive,
+  canCopySurfaceTexture = false,
+  onCopySurfaceTexture,
+  onPasteSurfaceTexture,
   canPaint,
   onPaint,
   paintActive,
@@ -603,6 +607,12 @@ export function SecondaryToolbar({
   /** Opens or closes the selected body's surface texture card. */
   onSurfaceTextureTool: () => void;
   surfaceTextureActive: boolean;
+  /** One textured body selected, whose texture can be copied (Discussion #2333). */
+  canCopySurfaceTexture?: boolean;
+  /** Copies the selected body's texture, as the card's "Copy texture" does. */
+  onCopySurfaceTexture?: () => void;
+  /** Pastes the texture copied last onto every selected body that can take it. */
+  onPasteSurfaceTexture?: () => void;
   /** One solid body selected that can be painted (paint.ts). */
   canPaint: boolean;
   /** Opens or closes the paint tool for the selected body. */
@@ -1398,6 +1408,9 @@ export function SecondaryToolbar({
       ...combineTools.map((tool) => fromTool(tool, t("editor.group.combine"))),
       plain("ungroup-all", t("contextMenu.ungroupAll"), t("editor.group.combine"), canUngroupAll, onUngroupAll, { icon: ToolbarUngroupIcon }),
       ...modifyTools.map((tool) => fromTool(tool, t(modifySectionLabel(tool.section)))),
+      // Copy and paste a texture as commands of their own, so they can go on keys of your own too (Discussion #2333).
+      ...(onCopySurfaceTexture ? [plain("surface-texture-copy", t("inspector.surfaceCopy"), t(modifySectionLabel("surface")), canCopySurfaceTexture, onCopySurfaceTexture, { icon: Copy })] : []),
+      ...(onPasteSurfaceTexture ? [plain("surface-texture-paste", t("inspector.surfacePaste"), t(modifySectionLabel("surface")), hasSelection && copiedSurfaceTexture() !== null, onPasteSurfaceTexture, { icon: ClipboardPaste })] : []),
       plain("carry", t("contextMenu.carry"), t("editor.group.arrange"), canModifySelection, onCarryOntoFace, { icon: ArrowDownToLine }),
       plain("scalePercent", t("scalePercent.title"), t("editor.group.modify"), canModifySelection, onScalePercent, { icon: Percent, active: scalePercentActive }),
       ...arrangeTools.map((tool) => fromTool(tool, t("editor.group.arrange"))),
