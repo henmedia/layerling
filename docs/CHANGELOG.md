@@ -17,7 +17,7 @@ code still carries it - so a lower number further down is older, not newer.
 
 ### Backups
 
-- **Earlier versions scrolls again (#2411, danynos):** With more versions than fit, the list in the "Earlier versions" window was cut off at the bottom with no scrollbar, and the footer went with it. The list now scrolls under the window's header.
+- **Earlier versions scrolls again (#2411, danynos):** With more versions than fit, the list in the "Earlier versions" window was cut off at the bottom with no scrollbar, and the footer went with it. The list now scrolls under the window's header. Opened from the export window in the editor, the window also lay partly under the export window, which covered its scrollbar, buttons and footer; it now opens above it.
 
 ### Development
 
