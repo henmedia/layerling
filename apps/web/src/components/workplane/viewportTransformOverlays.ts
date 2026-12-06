@@ -27,7 +27,7 @@ import { type ThreeState, type RotationHandleSide, type RotationHandleSides, syn
 import { MIN_SHAPE_SIZE, RENDER_LAYER_PREVIEWS, clamp, selectionFrameForShapes, shapeResourceId } from "./viewportShapeObjects";
 import { shapeCornerReliefDiameter } from "@/lib/cornerRelief";
 import { keepsRoundFootprint } from "@/lib/workplaneShapes";
-import { pinnableBoreDiameter, pinnedSizesOf, type PinnedSizeAxis } from "@/lib/pinnedSizes";
+import { pinShiftPx, pinnableBoreDiameter, pinnedSizesOf, type PinnedSizeAxis } from "@/lib/pinnedSizes";
 
 /** World-space offset from the height handle to the lift handle, as a fraction of selection height. */
 export const LIFT_HANDLE_HEIGHT_OFFSET_FRACTION = 0.30;
@@ -832,7 +832,7 @@ export function syncTransformOverlay(
       frame.singleShape && selectedIds.length === 1 ? boreDimensionMark("inner-bore", frame.singleShape, frame, accuracy, state.camera.position, { x: rotationSides.x === "right" ? -1 : 1, z: rotationSides.z === "near" ? -1 : 1 }, project) : null,
       [
         ...handles.map((handle) => ({ x: handle.x, y: handle.y, halfWidth: 16, halfHeight: 16 })),
-        ...rotateHandles.map((handle) => ({ x: handle.x, y: handle.y, halfWidth: 24, halfHeight: 24 })),
+        ...rotateHandles.map((handle) => ({ x: handle.x, y: handle.y, halfWidth: 26, halfHeight: 26 })),
         ...slideHandles.map((handle) => ({ x: handle.x, y: handle.y, halfWidth: 20, halfHeight: 20 })),
         // The sizes that stand with it: the always-visible and pinned ones.
         ...[...new Set([...alwaysVisibleDimensionKeys, ...pinnedDimensionKeys])].flatMap((key) => dimensionMarks[key] ?? []).map((mark) => ({ x: mark.labelX, y: mark.labelY, halfWidth: 58, halfHeight: 16 })),
@@ -888,6 +888,9 @@ function boreDimensionMark(
   return [mark.labelX, mark.labelY].every(Number.isFinite) ? mark : null;
 }
 
+/** Where the number stood last, from its first place: it stays there while that is clear, so it does not jump on a small turn of the camera. */
+let boreNumberOffset = { x: 0, y: 0 };
+
 /**
  * The bore's number and pin, moved off the handles and sizes of the selected body: its place is the same point the slide and lift arrows
  * start from, and which of them stand near depends on the view, so no fixed side stays clear. The rails stay on the bore; only the number moves,
@@ -900,17 +903,23 @@ function boreMarkClearOfChrome(
   height: number,
 ): DimensionMark | null {
   if (!mark) return null;
-  // The number and, to the right of it, its pin.
+  // The number and, to the right of it, its pin (see pinShiftPx).
+  const left = Math.max(43, 15 + 7.4 * mark.label.length) / 2;
+  const right = pinShiftPx(mark.label) + 11;
   const hits = (x: number, y: number) =>
-    x - 28 < 0 || x + 44 > width || y - 16 < 0 || y + 16 > height
-    || obstacles.some((box) => Math.abs(box.x - (x + 8)) < box.halfWidth + 36 && Math.abs(box.y - y) < box.halfHeight + 16);
-  if (!hits(mark.labelX, mark.labelY)) return mark;
-  for (const distance of [34, 60, 90, 130]) {
-    for (let step = 0; step < 8; step += 1) {
+    x - left < 0 || x + right > width || y - 16 < 0 || y + 16 > height
+    || obstacles.some((box) => Math.abs(box.x - (x + (right - left) / 2)) < box.halfWidth + (left + right) / 2 && Math.abs(box.y - y) < box.halfHeight + 16);
+  const at = (offset: { x: number; y: number }) => ({ x: mark.labelX + offset.x, y: mark.labelY + offset.y });
+  const kept = at(boreNumberOffset);
+  if (!hits(kept.x, kept.y)) return boreNumberOffset.x === 0 && boreNumberOffset.y === 0 ? mark : { ...mark, labelX: kept.x, labelY: kept.y };
+  for (const distance of [0, 28, 46, 66, 90, 120]) {
+    for (let step = 0; step < (distance === 0 ? 1 : 8); step += 1) {
       const angle = (step * Math.PI) / 4;
-      const x = mark.labelX + Math.cos(angle) * distance;
-      const y = mark.labelY + Math.sin(angle) * distance;
-      if (!hits(x, y)) return { ...mark, labelX: x, labelY: y };
+      const offset = { x: Math.cos(angle) * distance, y: Math.sin(angle) * distance };
+      const place = at(offset);
+      if (hits(place.x, place.y)) continue;
+      boreNumberOffset = offset;
+      return distance === 0 ? mark : { ...mark, labelX: place.x, labelY: place.y };
     }
   }
   return mark;
