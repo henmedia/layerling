@@ -226,6 +226,9 @@ export function MeshSimplifyPanel({
     const state: CompareState = { renderer, scene, camera, controls, sides: [side(), side()], solid, wire, needsRender: true };
     stateRef.current = state;
     controls.addEventListener("change", () => { state.needsRender = true; });
+    // three.js keeps a lost context and uploads everything again once it is back; the panel draws only on a change.
+    const onContextRestored = () => { state.needsRender = true; };
+    canvas.addEventListener("webglcontextrestored", onContextRestored);
 
     const resize = () => {
       const width = canvas.clientWidth;
@@ -261,6 +264,7 @@ export function MeshSimplifyPanel({
       window.cancelAnimationFrame(frame);
       observer.disconnect();
       canvas.removeEventListener("pointerdown", onPointerDown, { capture: true });
+      canvas.removeEventListener("webglcontextrestored", onContextRestored);
       controls.dispose();
       state.sides.forEach((group) => setSideGeometry(group, null).dispose());
       solid.dispose();

@@ -376,6 +376,10 @@ export function createThreeScene(host: HTMLDivElement): ThreeState {
   renderer.domElement.addEventListener("wheel", countWheelNotch, { passive: true, capture: true });
   renderer.domElement.addEventListener("wheel", endWheelNotch, { passive: true });
   renderer.domElement.addEventListener("pointerdown", requestRender);
+  // A lost context (the GPU reset, the machine slept, a tab put away on an iPad) is kept by three.js itself, which
+  // prevents the loss's default and uploads everything again once it is back; the view only draws on a change, so it
+  // stays blank after that until something moves. The restored context asks for a frame.
+  renderer.domElement.addEventListener("webglcontextrestored", requestRender);
   const ownWindow = renderer.domElement.ownerDocument.defaultView;
   ownWindow?.addEventListener("pointermove", releaseLostCameraDrags, { capture: true });
   ownWindow?.addEventListener("blur", releaseAllCameraDrags);
@@ -393,6 +397,7 @@ export function createThreeScene(host: HTMLDivElement): ThreeState {
     renderer.domElement.removeEventListener("contextmenu", preventContextMenu);
     renderer.domElement.removeEventListener("wheel", requestRender);
     renderer.domElement.removeEventListener("pointerdown", requestRender);
+    renderer.domElement.removeEventListener("webglcontextrestored", requestRender);
     SAFARI_GESTURES.forEach((name) => renderer.domElement.removeEventListener(name, preventSafariGesture));
   };
   rebuildWorkplane(state, DEFAULT_WORKSPACE);
