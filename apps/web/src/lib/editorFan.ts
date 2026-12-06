@@ -199,5 +199,7 @@ export async function regeneratedFanShape(old: WorkplaneShape, settings: FanSett
     hole: old.hole,
     locked: old.locked,
     hidden: old.hidden,
+    pinnedSizes: old.pinnedSizes,
+    pinnedSelections: old.pinnedSelections,
   });
 }

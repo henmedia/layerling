@@ -1309,6 +1309,8 @@ async function restoreEdgeTreatmentInShape(shape: WorkplaneShape, path: number[]
       hole: shape.hole || rebuilt.group.hole,
       locked: shape.locked,
       hidden: shape.hidden,
+      pinnedSizes: shape.pinnedSizes,
+      pinnedSelections: shape.pinnedSelections,
       edgeResizeMode: shape.edgeResizeMode,
       groupOperation: shape.groupOperation,
       // Built again, the group is not a new one: it keeps the colours it showed (#1029).
@@ -2634,6 +2636,8 @@ function cylinderWrappedShape(shape: WorkplaneShape, requestedDiameter: number, 
     cylinderWrap: { diameter, ...(inward ? { inward: true } : {}), ...(fullCircle ? { fullCircle: true } : {}) },
     locked: false,
     hidden: shape.hidden,
+    pinnedSizes: shape.pinnedSizes,
+    pinnedSelections: shape.pinnedSelections,
   });
 }
 
@@ -7726,6 +7730,8 @@ export function LayerlingEditor({
       mirrorZ: current.mirrorZ,
       locked: current.locked,
       hidden: current.hidden,
+      pinnedSizes: current.pinnedSizes,
+      pinnedSelections: current.pinnedSelections,
       sketchRevolve: settings,
     });
   }, []);
@@ -10203,6 +10209,7 @@ export function LayerlingEditor({
             ...fresh, id: old.id, name: old.name, color: old.color,
             ...lidPlaceAgain(old, { x: fresh.x, z: fresh.z, elevation: fresh.elevation, width: shapeWidth(fresh), depth: shapeDepth(fresh) }, box, how.clear === true),
             rotation: old.rotation, rotationX: old.rotationX, rotationZ: old.rotationZ, mirrorX: old.mirrorX, mirrorY: old.mirrorY, mirrorZ: old.mirrorZ, ...(old.locked ? { locked: old.locked } : {}),
+            pinnedSizes: old.pinnedSizes, pinnedSelections: old.pinnedSelections,
           })
           : fresh;
         const gone = new Set(olds.slice(1).map((shape) => shape.id));
@@ -10583,9 +10590,10 @@ export function LayerlingEditor({
       const lid: WorkplaneShape = canonicalizeShape({
         ...plan.lid, id: old.id, name: old.name, color: old.color, ...place, rotation: facing.rotation, rotationX: facing.rotationX, rotationZ: facing.rotationZ,
         mirrorX: old.mirrorX, mirrorY: old.mirrorY, mirrorZ: old.mirrorZ, ...(old.locked ? { locked: old.locked } : {}),
+        pinnedSizes: old.pinnedSizes, pinnedSelections: old.pinnedSelections,
         lidFor: { ...plan.lid.lidFor!, body: body.id, parts: loose.map((part) => part.id) },
       });
-      const grouped = plan.body ? canonicalizeShape({ ...plan.body, id: body.id }) : null;
+      const grouped = plan.body ? canonicalizeShape({ ...plan.body, id: body.id, pinnedSizes: body.pinnedSizes, pinnedSelections: body.pinnedSelections }) : null;
       const gone = new Set(link.parts ?? []);
       shapes = [
         ...shapes.filter((shape) => !gone.has(shape.id)).map((shape) => shape.id === old.id ? lid : grouped && shape.id === body.id ? grouped : shape),
@@ -14176,7 +14184,7 @@ export function LayerlingEditor({
         if (!parts) continue;
         const result = await buildGroupedShapeOffThread([parts.body, ...parts.holes], workspaceSettingsRef.current.booleanTriangleLimit, geometryAbortRef.current?.signal);
         if (!result.group) continue;
-        replacements.set(shape.id, canonicalizeShape({ ...result.group, id: shape.id, name: shape.name, color: shape.color, locked: shape.locked, groupOperation: "group" }));
+        replacements.set(shape.id, canonicalizeShape({ ...result.group, id: shape.id, name: shape.name, color: shape.color, locked: shape.locked, groupOperation: "group", pinnedSizes: shape.pinnedSizes, pinnedSelections: shape.pinnedSelections }));
       }
       if (replacements.size === 0) return;
       if (projectInfoRef.current.projectId !== sourceProjectId || projectShapesFingerprint(shapesRef.current) !== sourceFingerprint) return;
