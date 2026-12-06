@@ -418,6 +418,7 @@ export const shapeSettingSchema = {
   archPartRoofAngle: { type: "number", description: "Dormer or roof chimney only: the roof's pitch in degrees (25 to 58), so its underside fits the roof." },
   archPartWall: { type: "number", description: "Building part only: how thick the wall or roof is, in mm (0.8 to 30): how deep its cutout reaches." },
   archPartClearance: { type: "number", description: "Building part only: the glue gap in mm (0 to 2, default 0.2) around it: a wall's texture is kept away from under it by that much more." },
+  archPartTextBothSides: { type: "boolean", description: "Hanging sign only: its text on both sides of the board, readable from either way along the street; it still prints flat on its side without supports (default false)." },
   archPartBevel: { type: "boolean", description: "Building part only: sills and ledges sloped at 45 degrees underneath so they print without supports (default true)." },
   archPartPose: { type: "string", enum: ["mount", "print"], description: "Building part only: mount (default) lies on its back, the face glued on, and layerling_place_on_face sets it onto a wall or roof upright; print lies as it prints best where that differs (a hanging sign on its side, a roof chimney on its cap)." },
   archPartCutout: { type: "boolean", description: "Read only: the shape is the cutout of a building part (a hole for its light, under its dormer or for its flue), made in the editor with Add the cutout." },

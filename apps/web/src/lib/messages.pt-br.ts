@@ -3480,6 +3480,8 @@ export const MESSAGES_PT_BR: Partial<Record<MessageKey, string>> = {
   "archPart.hollow": "Chaminé oca (para fumaça)",
   "archPart.smokeDia": "Largura do duto de fumaça",
   "archPart.text": "Texto da placa",
+  "archPart.textBothSides": "Texto dos dois lados",
+  "archPart.textBothSidesHint": "Legível dos dois sentidos da rua; continua imprimindo deitado de lado sem suportes.",
   "archPart.roofAngle": "Inclinação do telhado",
   "archPart.wall": "Espessura da parede (para o recorte)",
   "archPart.clearance": "Folga para cola",

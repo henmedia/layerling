@@ -3442,6 +3442,8 @@ export const MESSAGES_ZH_CN: Partial<Record<MessageKey, string>> = {
   "archPart.hollow": "空心烟囱（可冒烟）",
   "archPart.smokeDia": "烟道宽度",
   "archPart.text": "招牌文字",
+  "archPart.textBothSides": "两面都有文字",
+  "archPart.textBothSidesHint": "从街道两个方向都能读到；仍然侧放平躺打印，无需支撑。",
   "archPart.roofAngle": "屋顶坡度",
   "archPart.wall": "墙厚（用于开孔）",
   "archPart.clearance": "胶缝",

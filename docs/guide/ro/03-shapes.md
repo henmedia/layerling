@@ -337,6 +337,7 @@ Uși, ferestre, vitrine, lucarne, coșuri de fum, garguie și firme pentru o cas
 - {{ui:archPart.width}} și {{ui:archPart.height}} reconstruiesc elementul la acea mărime, așa că arcele și cărămizile își păstrează forma. Tragerea de mânere doar îl întinde.
 - Rândurile de dedesubt arată ce are acest element: {{ui:archPart.relief}}, împărțirea lui (șprosuri, panouri, scânduri), {{ui:archPart.arch}}, {{ui:archPart.roofAngle}} pentru o lucarnă, {{ui:archPart.text}} pentru o firmă, {{ui:archPart.hollow}} cu {{ui:archPart.smokeDia}} pentru un generator de fum și {{ui:archPart.openPanes}} pentru a pune folie transparentă din spate.
 - {{ui:archPart.bevel}}: glafurile și cornișele sunt înclinate dedesubt, așa că elementul se printează fără suporturi.
+- {{ui:archPart.textBothSides}} (firme suspendate): textul apare pe ambele fețe ale plăcii și se citește din ambele direcții ale străzii. Firma se imprimă în continuare culcată pe o parte, fără suporturi.
 
 Un element nou stă culcat pe spate, pe partea care se lipește: așa se și printează cel mai bine. Mută-l peste un perete și se așază vertical pe perete, așa cum orice formă nouă se așază pe fața de sub cursor; un element pe care îl ai deja ajunge acolo cu [[C]]. O lucarnă se așază la fel pe un acoperiș înclinat. O firmă suspendată și un coș de fum oferă și {{ui:archPart.posePrint}} sub {{ui:archPart.pose}}.
 

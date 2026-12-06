@@ -337,6 +337,7 @@ Dörrar, fönster, butiksfasader, takkupor, skorstenar, vattenkastare och skylta
 - {{ui:archPart.width}} och {{ui:archPart.height}} bygger delen på nytt i den storleken, så valv och tegel behåller sin form. Att dra i handtagen sträcker den bara.
 - Raderna under visar vad den här delen har: {{ui:archPart.relief}}, dess indelning (spröjsar, speglar, brädor), {{ui:archPart.arch}}, {{ui:archPart.roofAngle}} för en takkupa, {{ui:archPart.text}} för en skylt, {{ui:archPart.hollow}} med {{ui:archPart.smokeDia}} för en rökgenerator, och {{ui:archPart.openPanes}} för att sätta in klar plastfilm bakifrån.
 - {{ui:archPart.bevel}}: fönsterbänkar och lister är sneda undertill, så delen skrivs ut utan stöd.
+- {{ui:archPart.textBothSides}} (hängskyltar): texten står på båda sidor av skylten och kan läsas från båda hållen längs gatan. Skylten skrivs fortfarande ut platt på sidan utan stöd.
 
 En ny del ligger på rygg, på sidan som limmas fast: så skrivs den också ut bäst. För den över en vägg så landar den upprätt på väggen, precis som varje ny form landar på ytan under pekaren; en del du redan har flyttar du dit med [[C]]. En takkupa landar på samma sätt på ett lutande tak. En hängande skylt och en skorsten erbjuder också {{ui:archPart.posePrint}} under {{ui:archPart.pose}}.
 

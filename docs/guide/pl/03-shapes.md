@@ -337,6 +337,7 @@ Drzwi, okna, witryny sklepowe, lukarny, kominy, gargulce i szyldy do makiety dom
 - {{ui:archPart.width}} i {{ui:archPart.height}} budują element od nowa w tym rozmiarze, więc łuki i cegły zachowują kształt. Ciągnięcie za uchwyty tylko go rozciąga.
 - Wiersze poniżej pokazują, co ma ten element: {{ui:archPart.relief}}, jego podział (szprosy, płyciny, deski), {{ui:archPart.arch}}, {{ui:archPart.roofAngle}} przy lukarnie, {{ui:archPart.text}} przy szyldzie, {{ui:archPart.hollow}} z {{ui:archPart.smokeDia}} dla wytwornicy dymu oraz {{ui:archPart.openPanes}}, aby od tyłu włożyć przezroczystą folię.
 - {{ui:archPart.bevel}}: parapety i gzymsy są od spodu skośne, więc element drukuje się bez podpór.
+- {{ui:archPart.textBothSides}} (szyldy wiszące): tekst jest po obu stronach tablicy i da się go przeczytać z obu kierunków ulicy. Szyld nadal drukuje się płasko na boku bez podpór.
 
 Nowy element leży na plecach, na stronie, którą się przykleja: tak też najlepiej się drukuje. Przesuń go nad ścianę, a stanie na niej pionowo, tak jak każdy nowy kształt ląduje na powierzchni pod kursorem; element, który już masz, przeniesiesz tam klawiszem [[C]]. Lukarna tak samo ląduje na skośnym dachu. Szyld wiszący i komin oferują w polu {{ui:archPart.pose}} także {{ui:archPart.posePrint}}.
 

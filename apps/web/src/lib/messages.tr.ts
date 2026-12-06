@@ -3474,6 +3474,8 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "archPart.hollow": "İçi boş baca (duman için)",
   "archPart.smokeDia": "Duman kanalı genişliği",
   "archPart.text": "Tabela yazısı",
+  "archPart.textBothSides": "Her iki yüzde yazı",
+  "archPart.textBothSidesHint": "Sokağın iki yönünden de okunur; yine yan yatırılarak desteksiz basılır.",
   "archPart.roofAngle": "Çatı eğimi",
   "archPart.wall": "Duvar kalınlığı (kesim için)",
   "archPart.clearance": "Yapıştırma boşluğu",

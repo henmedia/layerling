@@ -337,6 +337,7 @@ Puertas, ventanas, escaparates, buhardillas, chimeneas, gárgolas y letreros par
 - {{ui:archPart.width}} y {{ui:archPart.height}} construyen la pieza de nuevo con ese tamaño, así los arcos y los ladrillos mantienen su forma. Tirar de los tiradores solo la estira.
 - Las filas de debajo muestran lo que tiene esta pieza: {{ui:archPart.relief}}, sus divisiones (parteluces, cuarterones, tablas), {{ui:archPart.arch}}, {{ui:archPart.roofAngle}} en una buhardilla, {{ui:archPart.text}} en un letrero, {{ui:archPart.hollow}} con {{ui:archPart.smokeDia}} para un generador de humo, y {{ui:archPart.openPanes}} para poner lámina transparente por detrás.
 - {{ui:archPart.bevel}}: los alféizares y cornisas están inclinados por debajo, así la pieza se imprime sin soportes.
+- {{ui:archPart.textBothSides}} (letreros colgantes): el texto aparece en ambas caras del letrero y se lee desde los dos sentidos de la calle. El letrero sigue imprimiéndose plano de costado sin soportes.
 
 Una pieza nueva está tumbada de espaldas, sobre el lado que se pega: así es también como mejor se imprime. Pásala sobre una pared y se coloca en ella de pie, igual que toda forma nueva se coloca en la cara bajo el puntero; una pieza que ya tienes llega allí con [[C]]. Una buhardilla se coloca igual sobre un tejado inclinado. Un letrero colgante y una chimenea ofrecen también {{ui:archPart.posePrint}} en {{ui:archPart.pose}}.
 

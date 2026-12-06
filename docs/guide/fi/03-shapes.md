@@ -337,6 +337,7 @@ Ovet, ikkunat, liikkeiden julkisivut, kattolyhdyt, savupiiput, vesisylkijät ja 
 - {{ui:archPart.width}} ja {{ui:archPart.height}} rakentavat osan uudelleen siinä koossa, joten kaaret ja tiilet säilyttävät muotonsa. Kahvoista vetäminen vain venyttää sitä.
 - Alla olevat rivit näyttävät, mitä tässä osassa on: {{ui:archPart.relief}}, sen jako (ikkunapuitteet, peilit, laudat), {{ui:archPart.arch}}, kattolyhdyn {{ui:archPart.roofAngle}}, kyltin {{ui:archPart.text}}, savugeneraattoria varten {{ui:archPart.hollow}} ja {{ui:archPart.smokeDia}} sekä {{ui:archPart.openPanes}}, jotta voit asettaa kirkkaan kalvon paikalleen takaa.
 - {{ui:archPart.bevel}}: ikkunalaudat ja listat ovat alta viistoja, joten osa tulostuu ilman tukia.
+- {{ui:archPart.textBothSides}} (riippukyltit): teksti on kyltin molemmilla puolilla ja luettavissa kadun kummastakin suunnasta. Kyltti tulostuu silti kyljellään ilman tukia.
 
 Uusi osa makaa selällään, sillä puolella, joka liimataan kiinni: niin se myös tulostuu parhaiten. Vie se seinän päälle, niin se asettuu seinälle pystyyn, kuten jokainen uusi muoto asettuu osoittimen alla olevalle pinnalle; jo olemassa olevan osan viet sinne näppäimellä [[C]]. Kattolyhty asettuu samalla tavalla viistolle katolle. Riippuva kyltti ja savupiippu tarjoavat kohdassa {{ui:archPart.pose}} myös vaihtoehdon {{ui:archPart.posePrint}}.
 

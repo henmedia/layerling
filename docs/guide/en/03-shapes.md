@@ -337,6 +337,7 @@ Doors, windows, shop fronts, dormers, chimneys, gargoyles and signs for a model 
 - {{ui:archPart.width}} and {{ui:archPart.height}} build the part anew at that size, so arches and bricks keep their shape. Pulling at the handles only stretches it.
 - The rows below show what this part has: {{ui:archPart.relief}}, its divisions (muntins, panels, planks), {{ui:archPart.arch}}, {{ui:archPart.roofAngle}} for a dormer, {{ui:archPart.text}} for a sign, {{ui:archPart.hollow}} with its {{ui:archPart.smokeDia}} for a smoke generator, and {{ui:archPart.openPanes}} to put clear film in from behind.
 - {{ui:archPart.bevel}}: sills and ledges are sloped underneath, so the part prints without supports.
+- {{ui:archPart.textBothSides}} (hanging signs): the text stands on both sides of the board, readable from either way along the street. The sign still prints flat on its side without supports.
 
 A new part lies on its back, the side that is glued on: that is also how it prints best. Move it over a wall and it lands on the wall upright, as every new shape lands on the face under the pointer; a part you already have goes there with [[C]]. A dormer lands on a sloped roof the same way. A hanging sign and a chimney also offer {{ui:archPart.posePrint}} under {{ui:archPart.pose}}.
 

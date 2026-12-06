@@ -337,6 +337,7 @@ Portas, janelas, montras, trapeiras, chaminés, gárgulas e tabuletas para uma c
 - {{ui:archPart.width}} e {{ui:archPart.height}} constroem a peça de novo nesse tamanho, por isso os arcos e os tijolos mantêm a forma. Puxar as pegas apenas a estica.
 - As linhas abaixo mostram o que esta peça tem: {{ui:archPart.relief}}, as suas divisões (pinázios, almofadas, tábuas), {{ui:archPart.arch}}, {{ui:archPart.roofAngle}} para uma trapeira, {{ui:archPart.text}} para uma tabuleta, {{ui:archPart.hollow}} com {{ui:archPart.smokeDia}} para um gerador de fumo, e {{ui:archPart.openPanes}} para colocar película transparente por trás.
 - {{ui:archPart.bevel}}: os peitoris e as cornijas são inclinados por baixo, por isso a peça imprime sem suportes.
+- {{ui:archPart.textBothSides}} (tabuletas suspensas): o texto fica nos dois lados da tabuleta e lê-se de ambos os sentidos da rua. A tabuleta continua a imprimir deitada de lado sem suportes.
 
 Uma peça nova está deitada de costas, sobre o lado que se cola: é também assim que imprime melhor. Passa-a por cima de uma parede e ela pousa de pé na parede, tal como qualquer forma nova pousa na face por baixo do ponteiro; uma peça que já tens vai para lá com [[C]]. Uma trapeira pousa da mesma forma num telhado inclinado. Uma tabuleta suspensa e uma chaminé também oferecem {{ui:archPart.posePrint}} em {{ui:archPart.pose}}.
 

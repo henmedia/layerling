@@ -3477,6 +3477,8 @@ export const MESSAGES_FR: Partial<Record<MessageKey, string>> = {
   "archPart.hollow": "Cheminée creuse (pour la fumée)",
   "archPart.smokeDia": "Largeur du conduit",
   "archPart.text": "Texte de l'enseigne",
+  "archPart.textBothSides": "Texte des deux côtés",
+  "archPart.textBothSidesHint": "Lisible dans les deux sens de la rue ; s'imprime toujours à plat sur le côté sans supports.",
   "archPart.roofAngle": "Pente du toit",
   "archPart.wall": "Épaisseur du mur (pour la découpe)",
   "archPart.clearance": "Jeu pour la colle",

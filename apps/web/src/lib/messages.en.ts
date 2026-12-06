@@ -3491,6 +3491,8 @@ export const MESSAGES_EN = {
   "archPart.hollow": "Hollow chimney (for smoke)",
   "archPart.smokeDia": "Flue width",
   "archPart.text": "Sign text",
+  "archPart.textBothSides": "Text on both sides",
+  "archPart.textBothSidesHint": "Readable from both ways along the street; it still prints flat on its side without supports.",
   "archPart.roofAngle": "Roof pitch",
   "archPart.wall": "Wall thickness (for the cutout)",
   "archPart.clearance": "Glue gap",

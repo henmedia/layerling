@@ -337,6 +337,7 @@ Bir maket ev veya model demiryolu düzeni için kapılar, pencereler, dükkân c
 - {{ui:archPart.width}} ve {{ui:archPart.height}} parçayı o boyutta yeniden oluşturur, böylece kemerler ve tuğlalar biçimlerini korur. Tutamaçlardan çekmek onu yalnızca uzatır.
 - Alttaki satırlar bu parçada nelerin olduğunu gösterir: {{ui:archPart.relief}}, bölmeleri (kayıtlar, tablalar, tahtalar), {{ui:archPart.arch}}, çatı penceresi için {{ui:archPart.roofAngle}}, tabela için {{ui:archPart.text}}, duman jeneratörü için {{ui:archPart.hollow}} ile {{ui:archPart.smokeDia}} ve arkadan şeffaf film yerleştirmek için {{ui:archPart.openPanes}}.
 - {{ui:archPart.bevel}}: pencere denizlikleri ve silmeler alttan eğimlidir, böylece parça desteksiz yazdırılır.
+- {{ui:archPart.textBothSides}} (asma tabelalar): yazı tabelanın iki yüzünde de yer alır, sokağın iki yönünden okunur. Tabela yine yan yatırılarak desteksiz basılır.
 
 Yeni bir parça sırtüstü, yapıştırılan yüzü üzerinde yatar: en iyi yazdırıldığı konum da budur. Onu bir duvarın üzerine getirdiğinizde duvara dik olarak oturur; tıpkı her yeni şeklin işaretçinin altındaki yüzeye oturması gibi. Zaten var olan bir parçayı oraya [[C]] ile taşırsınız. Bir çatı penceresi de eğimli bir çatıya aynı şekilde oturur. Asılı bir tabela ve bir baca, {{ui:archPart.pose}} altında {{ui:archPart.posePrint}} seçeneğini de sunar.
 

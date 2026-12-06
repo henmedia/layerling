@@ -342,6 +342,7 @@ Døre, vinduer, butiksfacader, kviste, skorstene, gargoiler og skilte til et mod
 - {{ui:archPart.width}} og {{ui:archPart.height}} bygger delen igen i den størrelse, så buer og mursten beholder deres form. At trække i håndtagene strækker den kun.
 - Rækkerne nedenunder viser, hvad netop denne del har: {{ui:archPart.relief}}, dens inddeling (sprosser, fyldinger, brædder), {{ui:archPart.arch}}, {{ui:archPart.roofAngle}} for en kvist, {{ui:archPart.text}} for et skilt, {{ui:archPart.hollow}} med {{ui:archPart.smokeDia}} til en røggenerator og {{ui:archPart.openPanes}} til at sætte klar folie i bagfra.
 - {{ui:archPart.bevel}}: vindueskarme og gesimser er skrå forneden, så delen printes uden støtte.
+- {{ui:archPart.textBothSides}} (hængeskilte): teksten står på begge sider af skiltet og kan læses fra begge retninger på gaden. Skiltet printes stadig fladt på siden uden støtte.
 
 En ny del ligger på ryggen, på den side der limes på: sådan printes den også bedst. Før den hen over en væg, så lander den oprejst på væggen, ligesom enhver ny form lander på fladen under markøren; en del du allerede har, flytter du derhen med [[C]]. En kvist lander på samme måde på et skråt tag. Et hængeskilt og en skorsten tilbyder også {{ui:archPart.posePrint}} under {{ui:archPart.pose}}.
 
