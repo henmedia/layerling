@@ -221,7 +221,9 @@ As outras configurações são iguais nos dois casos:
 - **{{ui:toolInsert.clearance}}:** a folga entre uma ferramenta e a parede da cavidade dela, de 0 a 5 mm. Com 0,5 mm, a ferramenta entra e sai fácil, sem ficar solta. Ferramentas mais próximas uma da outra que o dobro dessa folga dividem a mesma cavidade.
 - **{{ui:toolInsert.pocketDepth}}:** a profundidade das cavidades, de 1 a 120 mm. Todas as cavidades têm a mesma profundidade; cerca de metade da espessura da ferramenta mais grossa a segura bem e ainda deixa fácil pegá-la.
 - **{{ui:toolInsert.floor}}:** o que sobra embaixo das cavidades, a partir de 0,6 mm.
+- **{{ui:toolInsert.chamfer}}:** chanfra a 45° as bordas de cima das cavidades, de 0 a 5 mm, para a ferramenta entrar com mais facilidade. Com 0 a borda fica reta. O chanfro é feito em degraus de 0,2 mm, uma camada de impressão cada, e nunca atravessa a lateral do organizador.
 - **{{ui:toolInsert.gripDiameter}}:** a largura dos rebaixos para os dedos, de 8 a 50 mm. Clique na imagem {{ui:toolInsert.view.pockets}} para colocar um rebaixo redondo com a profundidade das cavidades, para um dedo entrar embaixo da ferramenta - de preferência atravessado sobre uma haste, metade ao lado dela. Arraste um rebaixo para movê-lo e clique nele de novo para removê-lo; pode haver até 24.
+- **{{ui:toolInsert.gripShape}}:** {{ui:toolInsert.gripShape.straight}} desce reto com o fundo plano; {{ui:toolInsert.gripShape.round}} escava o rebaixo como uma tigela até o fundo das cavidades, mais confortável para o dedo.
 
 Em {{ui:toolInsert.base}} você escolhe para que serve o organizador:
 

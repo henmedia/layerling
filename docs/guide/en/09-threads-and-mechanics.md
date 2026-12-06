@@ -221,7 +221,9 @@ The other settings are the same for both:
 - **{{ui:toolInsert.clearance}}:** the gap between a tool and the wall of its pocket, 0 to 5 mm. With 0.5 mm a tool goes in and out easily without sliding about. Tools that lie closer together than twice this gap share one pocket.
 - **{{ui:toolInsert.pocketDepth}}:** how deep the pockets go, 1 to 120 mm. All pockets are equally deep; about half the thickness of the thickest tool holds it well and still leaves it easy to take hold of.
 - **{{ui:toolInsert.floor}}:** what stays under the pockets, from 0.6 mm.
+- **{{ui:toolInsert.chamfer}}:** bevels the pockets' top edges at 45°, 0 to 5 mm, so a tool drops in more easily. 0 leaves a square edge. The bevel is built in steps of 0.2 mm, one print layer each, and never cuts through the side of the insert.
 - **{{ui:toolInsert.gripDiameter}}:** the width of the grip recesses, 8 to 50 mm. Click in the {{ui:toolInsert.view.pockets}} picture to set a round recess as deep as the pockets, so a finger gets under the tool - best across a shaft, half beside it. Drag a recess to move it, click it again to remove it; there can be up to 24.
+- **{{ui:toolInsert.gripShape}}:** {{ui:toolInsert.gripShape.straight}} goes straight down with a flat bottom; {{ui:toolInsert.gripShape.round}} hollows the recess out like a bowl down to the pockets' floor, which is gentler on the finger.
 
 Under {{ui:toolInsert.base}} you choose what the insert is for:
 

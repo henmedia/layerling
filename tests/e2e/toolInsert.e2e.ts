@@ -137,6 +137,65 @@ describe("the tool insert as a group", () => {
     expect(extent(insert).height).toBeCloseTo(10, 3);
   });
 
+  it("hollows a round grip recess down to the pockets' floor: half an ellipsoid as wide as set", async () => {
+    const outline = outlineOf(sheet(120, 70, bar), 1);
+    const plain = settings({ clearance: 1, pocketDepth: 8, floor: 2, rim: 10, cornerRadius: 0, gripDiameter: 20 });
+    const round = { ...plain, gripShape: "round" as const, grips: [{ id: "a", x: 60, y: 45 }] };
+    const without = await toolInsertShape(outline, plain, LIMIT);
+    const insert = await toolInsertShape(outline, round, LIMIT);
+    const grips = (insert.groupedShapes ?? []).slice(2);
+    expect(grips).toHaveLength(1);
+    // Its middle at the top, 10 mm deep, its bottom on the pockets' floor 8 mm down.
+    expect(grips[0]).toMatchObject({ name: "Grip recess", kind: "sphere", hole: true, width: 20, depth: 20, height: 16, elevation: 2 });
+    // About half of the half ellipsoid lies outside the pocket: 2/3 x π x 10 x 10 x 8, halved.
+    const taken = meshVolume(without.importedMesh!.positions) - meshVolume(insert.importedMesh!.positions);
+    const half = ((2 / 3) * Math.PI * 10 * 10 * 8) / 2;
+    expect(taken).toBeGreaterThan(half * 0.75);
+    expect(taken).toBeLessThan(half * 1.25);
+    // Less than the straight recess takes, and no deeper than the pockets: the floor stays whole.
+    expect(taken).toBeLessThan((Math.PI * 10 * 10 * 8) / 2);
+    expect(extent(insert).height).toBeCloseTo(10, 3);
+  });
+
+  it("bevels the pockets' rims: a body of its own round their tops, as wide as the bevel, taking a wedge along the rim", async () => {
+    const outline = outlineOf(sheet(120, 70, bar), 1);
+    const plain = settings({ clearance: 1, pocketDepth: 8, floor: 2, rim: 5, cornerRadius: 0 });
+    const without = await toolInsertShape(outline, plain, LIMIT);
+    const insert = await toolInsertShape(outline, { ...plain, chamfer: 1.5 }, LIMIT);
+    const [tray, pockets, bevel, ...rest] = insert.groupedShapes ?? [];
+    expect(tray.name).toBe("Insert tray");
+    expect(rest).toHaveLength(0);
+    expect(bevel).toMatchObject({ name: "Insert pocket bevel", kind: "mesh", hole: true });
+    // From 1.5 mm under the top to a little above it, 1.5 mm wider all round than the pocket.
+    expect(bevel.elevation).toBeCloseTo(10 - 1.5, 6);
+    expect(bevel.height).toBeCloseTo(1.5 + 0.2, 3);
+    expect(bevel.width - pockets.width).toBeCloseTo(3, 1);
+    expect(bevel.depth! - pockets.depth!).toBeCloseTo(3, 1);
+    // A wedge of 1.5 x 1.5 mm, halved, along the pocket's rim (the bar's 62 x 22 mm), in steps of a print layer that reach
+    // the bevel's line at their tops: a little more than the smooth wedge.
+    const taken = meshVolume(without.importedMesh!.positions) - meshVolume(insert.importedMesh!.positions);
+    const wedge = 2 * (62 + 22) * (1.5 * 1.5) / 2;
+    expect(taken).toBeGreaterThan(wedge * 0.9);
+    expect(taken).toBeLessThan(wedge * 1.4);
+    const size = extent(insert);
+    expect(size.width).toBeCloseTo(without.width, 3);
+    expect(size.height).toBeCloseTo(10, 3);
+  });
+
+  it("keeps the bevel inside the insert's sides and no deeper than the pockets", async () => {
+    const outline = outlineOf(sheet(120, 70, bar), 1);
+    // A rim of 1 mm leaves 0.2 mm above the thinnest wall of 0.8 mm: the bevel is that much at most.
+    const narrow = await toolInsertShape(outline, settings({ clearance: 1, pocketDepth: 8, floor: 2, rim: 1, cornerRadius: 0, chamfer: 3 }), LIMIT);
+    const bevel = narrow.groupedShapes![2];
+    expect(bevel.name).toBe("Insert pocket bevel");
+    expect(bevel.height).toBeLessThan(0.2 + 0.2 + 0.05);
+    const size = extent(narrow);
+    expect(size.width).toBeCloseTo(narrow.groupedShapes![0].width, 3);
+    // Pockets 2 mm deep take a bevel of 2 mm at most, however much is set.
+    const shallow = await toolInsertShape(outline, settings({ clearance: 1, pocketDepth: 2, floor: 2, rim: 10, cornerRadius: 0, chamfer: 5 }), LIMIT);
+    expect(shallow.groupedShapes![2].height).toBeCloseTo(2 + 0.2, 3);
+  });
+
   it("rounds the block's corners, and makes it exactly as wide and deep as set", async () => {
     const outline = outlineOf(sheet(120, 70, bar), 0.5);
     const insert = await toolInsertShape(outline, settings({ fixedSize: true, width: 100, depth: 50, cornerRadius: 6, pocketDepth: 6, floor: 3 }), LIMIT);

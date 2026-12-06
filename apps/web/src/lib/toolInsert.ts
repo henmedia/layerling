@@ -18,14 +18,18 @@ import type { SketchPoint, SketchProfile, SketchSegment } from "@/types/layerlin
  * few points with curves between them, as a person would draw it (pictureTrace).
  *
  * The tray is a box with rounded corners, as large as the pockets and a rim need or of a size typed in to
- * fit a drawer, or a Gridfinity bin filled to its top with as many cells as the pockets take. Grip recesses
- * are round holes set at the pockets' edges, as deep as the pockets, to get a finger under the tool.
+ * fit a drawer, or a Gridfinity bin filled to its top with as many cells as the pockets take. The pockets' rims may
+ * be bevelled, so a tool drops in more easily. Grip recesses are round holes set at the pockets' edges, as deep as
+ * the pockets, to get a finger under the tool: straight down, or a round hollow.
  */
 
 /** The tray the pockets are cut into: a plain box, or a Gridfinity bin filled to the top. */
 export type ToolInsertBase = "box" | "gridfinity";
 /** A grip recess: where its middle lies, in mm from the picture's left and top edge. */
 export type ToolInsertGrip = { id: string; x: number; y: number };
+/** A grip recess straight down with a flat bottom, or a round hollow that runs down to the pocket's floor. */
+export type ToolInsertGripShape = "straight" | "round";
+export const TOOL_INSERT_GRIP_SHAPES: readonly ToolInsertGripShape[] = ["straight", "round"];
 
 export type ToolInsertSettings = {
   base: ToolInsertBase;
@@ -37,6 +41,8 @@ export type ToolInsertSettings = {
   pocketDepth: number;
   /** The material left under the pockets, in mm; a Gridfinity bin has at least this above its feet. */
   floor: number;
+  /** How far the pockets' rims are bevelled at 45°, in mm: the pockets this much wider all round at the top. 0: square. */
+  chamfer: number;
   /** The rim round the pockets, in mm, for a box that takes its size from them and as the least for a bin. */
   rim: number;
   /** A box of the width and depth typed in, the pockets in its middle, instead of one sized by its pockets. */
@@ -47,6 +53,7 @@ export type ToolInsertSettings = {
   cornerRadius: number;
   /** How wide a grip recess is, in mm. */
   gripDiameter: number;
+  gripShape: ToolInsertGripShape;
   grips: ToolInsertGrip[];
 };
 
@@ -56,6 +63,7 @@ export const MIN_TOOL_INSERT_POCKET_DEPTH = 1;
 export const MAX_TOOL_INSERT_POCKET_DEPTH = 120;
 export const MIN_TOOL_INSERT_FLOOR = 0.6;
 export const MAX_TOOL_INSERT_FLOOR = 20;
+export const MAX_TOOL_INSERT_CHAMFER = 5;
 export const MIN_TOOL_INSERT_RIM = 1;
 export const MAX_TOOL_INSERT_RIM = 50;
 export const MIN_TOOL_INSERT_SIZE = 10;
@@ -73,12 +81,14 @@ export const TOOL_INSERT_DEFAULTS: ToolInsertSettings = {
   clearance: 0.5,
   pocketDepth: 10,
   floor: 2,
+  chamfer: 0,
   rim: 4,
   fixedSize: false,
   width: 150,
   depth: 100,
   cornerRadius: 2,
   gripDiameter: 22,
+  gripShape: "straight",
   grips: [],
 };
 
@@ -95,12 +105,14 @@ export function normalizeToolInsertSettings(input: Partial<ToolInsertSettings> |
     clearance: hundredth(within(input?.clearance, MIN_TOOL_INSERT_CLEARANCE, MAX_TOOL_INSERT_CLEARANCE, base.clearance)),
     pocketDepth: hundredth(within(input?.pocketDepth, MIN_TOOL_INSERT_POCKET_DEPTH, MAX_TOOL_INSERT_POCKET_DEPTH, base.pocketDepth)),
     floor: hundredth(within(input?.floor, MIN_TOOL_INSERT_FLOOR, MAX_TOOL_INSERT_FLOOR, base.floor)),
+    chamfer: hundredth(within(input?.chamfer, 0, MAX_TOOL_INSERT_CHAMFER, base.chamfer)),
     rim: hundredth(within(input?.rim, MIN_TOOL_INSERT_RIM, MAX_TOOL_INSERT_RIM, base.rim)),
     fixedSize: input?.fixedSize === true,
     width: hundredth(within(input?.width, MIN_TOOL_INSERT_SIZE, MAX_TOOL_INSERT_SIZE, base.width)),
     depth: hundredth(within(input?.depth, MIN_TOOL_INSERT_SIZE, MAX_TOOL_INSERT_SIZE, base.depth)),
     cornerRadius: hundredth(within(input?.cornerRadius, 0, MAX_TOOL_INSERT_CORNER_RADIUS, base.cornerRadius)),
     gripDiameter: hundredth(within(input?.gripDiameter, MIN_TOOL_INSERT_GRIP, MAX_TOOL_INSERT_GRIP, base.gripDiameter)),
+    gripShape: input?.gripShape === "round" ? "round" : "straight",
     grips: grips
       .filter((grip) => grip && Number.isFinite(grip.x) && Number.isFinite(grip.y))
       .slice(0, MAX_TOOL_INSERT_GRIPS)
@@ -496,6 +508,15 @@ export function toolInsertPlan(input: ToolInsertSettings, box: PocketBox | null)
   const depth = hundredth(Math.max(MIN_TOOL_INSERT_SIZE, spanY + 2 * settings.rim));
   const tooLarge = width > MAX_TOOL_INSERT_SIZE || depth > MAX_TOOL_INSERT_SIZE;
   return { width, depth, height, cells: null, centre, least, problem: !box ? "empty" : tooLarge ? "tooLarge" : null };
+}
+
+/**
+ * The bevel round the pockets' rims as it is built, in mm: as set, but no deeper than the pockets and leaving the
+ * thinnest wall between the pockets and the insert's sides, so it never cuts through a side.
+ */
+export function toolInsertChamfer(settings: ToolInsertSettings, plan: ToolInsertPlan, pocketDepth: number) {
+  const room = Math.min(plan.width - plan.least.width, plan.depth - plan.least.depth) / 2;
+  return hundredth(Math.max(0, Math.min(settings.chamfer, pocketDepth, room)));
 }
 
 /** The grip recesses that reach into the insert, each as the middle of its round on the insert, in mm from the insert's middle. */

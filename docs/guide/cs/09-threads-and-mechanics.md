@@ -221,7 +221,9 @@ Ostatní nastavení jsou pro obojí stejná:
 - **{{ui:toolInsert.clearance}}:** mezera mezi nástrojem a stěnou jeho lůžka, 0 až 5 mm. S 0,5 mm jde nástroj snadno dovnitř i ven a přitom se neposouvá. Nástroje, které leží blíž u sebe než dvojnásobek této mezery, mají jedno společné lůžko.
 - **{{ui:toolInsert.pocketDepth}}:** jak hluboká lůžka jsou, 1 až 120 mm. Všechna lůžka jsou stejně hluboká; asi polovina tloušťky nejtlustšího nástroje ho dobře drží a přitom se dá ještě snadno uchopit.
 - **{{ui:toolInsert.floor}}:** co zůstane pod lůžky, od 0,6 mm.
+- **{{ui:toolInsert.chamfer}}:** srazí horní hrany lůžek pod úhlem 45°, 0 až 5 mm, aby nástroj snáz zapadl. Při 0 zůstane hrana ostrá. Sražení vzniká po krocích 0,2 mm, po jedné tiskové vrstvě, a nikdy neprořízne bok vložky.
 - **{{ui:toolInsert.gripDiameter}}:** šířka prohlubní pro prsty, 8 až 50 mm. Kliknutím do obrázku {{ui:toolInsert.view.pockets}} vložíte kulatou prohlubeň hlubokou jako lůžka, aby se prst dostal pod nástroj - nejlépe napříč přes dřík, napůl vedle něj. Tažením prohlubeň posunete, dalším kliknutím na ni ji odstraníte; může jich být až 24.
+- **{{ui:toolInsert.gripShape}}:** {{ui:toolInsert.gripShape.straight}} jde svisle dolů a má rovné dno; {{ui:toolInsert.gripShape.round}} vyhloubí prohlubeň jako misku až ke dnu lůžek, což je příjemnější pro prst.
 
 V poli {{ui:toolInsert.base}} zvolíte, k čemu vložka je:
 

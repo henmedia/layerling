@@ -221,7 +221,9 @@ Celelalte setări sunt la fel pentru amândouă:
 - **{{ui:toolInsert.clearance}}:** spațiul dintre o sculă și peretele locașului ei, de la 0 la 5 mm. Cu 0,5 mm, o sculă intră și iese ușor, fără să alunece încoace și încolo. Sculele care stau mai aproape una de alta decât de două ori acest spațiu împart un locaș.
 - **{{ui:toolInsert.pocketDepth}}:** cât de adânci sunt locașurile, de la 1 la 120 mm. Toate locașurile sunt la fel de adânci; cam jumătate din grosimea celei mai groase scule o ține bine și o lasă totuși ușor de apucat.
 - **{{ui:toolInsert.floor}}:** ce rămâne sub locașuri, de la 0,6 mm.
+- **{{ui:toolInsert.chamfer}}:** teșește la 45° marginile de sus ale locașurilor, de la 0 la 5 mm, ca unealta să intre mai ușor. Cu 0 marginea rămâne dreaptă. Teșitura se face în trepte de 0,2 mm, câte un strat de imprimare fiecare, și nu taie niciodată prin peretele inserției.
 - **{{ui:toolInsert.gripDiameter}}:** lățimea scobiturilor pentru deget, de la 8 la 50 mm. Fă clic în imaginea {{ui:toolInsert.view.pockets}} ca să pui o scobitură rotundă, la fel de adâncă precum locașurile, astfel încât un deget să ajungă sub sculă - cel mai bine de-a curmezișul unei tije, pe jumătate lângă ea. Trage o scobitură ca s-o muți, fă din nou clic pe ea ca s-o scoți; pot fi până la 24.
+- **{{ui:toolInsert.gripShape}}:** {{ui:toolInsert.gripShape.straight}} coboară vertical, cu fundul plat; {{ui:toolInsert.gripShape.round}} scobește adâncitura ca pe un bol până la fundul locașurilor, mai blând cu degetul.
 
 La {{ui:toolInsert.base}} alegi pentru ce este inserția:
 

@@ -221,7 +221,9 @@ De övriga inställningarna är desamma för båda:
 - **{{ui:toolInsert.clearance}}:** mellanrummet mellan ett verktyg och väggen i dess ficka, 0 till 5 mm. Med 0,5 mm går ett verktyg lätt att lägga i och ta upp utan att det glider omkring. Verktyg som ligger närmare varandra än två gånger detta mellanrum delar på en ficka.
 - **{{ui:toolInsert.pocketDepth}}:** hur djupa fickorna är, 1 till 120 mm. Alla fickor är lika djupa; ungefär halva tjockleken på det tjockaste verktyget håller det bra och gör det ändå lätt att ta tag i.
 - **{{ui:toolInsert.floor}}:** det som blir kvar under fickorna, från 0,6 mm.
+- **{{ui:toolInsert.chamfer}}:** fasar fickornas överkanter i 45°, 0 till 5 mm, så att verktyget lättare faller på plats. Med 0 blir kanten rak. Fasen byggs i steg om 0,2 mm, ett utskriftslager vardera, och skär aldrig igenom insatsens sida.
 - **{{ui:toolInsert.gripDiameter}}:** greppurtagens bredd, 8 till 50 mm. Klicka i bilden {{ui:toolInsert.view.pockets}} för att sätta en rund fördjupning som är lika djup som fickorna, så att ett finger kommer in under verktyget – bäst tvärs över ett skaft, till hälften bredvid. Dra ett greppurtag för att flytta det, klicka på det igen för att ta bort det; det kan finnas upp till 24.
+- **{{ui:toolInsert.gripShape}}:** {{ui:toolInsert.gripShape.straight}} går rakt ner med plan botten; {{ui:toolInsert.gripShape.round}} holkar ur greppet som en skål ner till fickornas botten, skönare för fingret.
 
 Under {{ui:toolInsert.base}} väljer du vad insatsen är till för:
 

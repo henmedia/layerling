@@ -221,7 +221,9 @@ Tetapan lain adalah sama untuk kedua-duanya:
 - **{{ui:toolInsert.clearance}}:** ruang antara alat dan dinding lekuknya, 0 hingga 5 mm. Dengan 0.5 mm, alat masuk dan keluar dengan mudah tanpa bergelongsor. Alat yang terletak lebih dekat antara satu sama lain daripada dua kali ruang ini berkongsi satu lekuk.
 - **{{ui:toolInsert.pocketDepth}}:** kedalaman lekuk, 1 hingga 120 mm. Semua lekuk sama dalam; kira-kira separuh ketebalan alat yang paling tebal memegangnya dengan baik dan masih memudahkan ia dipegang.
 - **{{ui:toolInsert.floor}}:** apa yang tinggal di bawah lekuk, dari 0.6 mm.
+- **{{ui:toolInsert.chamfer}}:** menyerongkan tepi atas poket pada 45°, 0 hingga 5 mm, supaya alat lebih mudah masuk. Dengan 0 tepinya kekal tegak. Serong dibina dalam anak tangga 0.2 mm, satu lapisan cetakan setiap satu, dan tidak pernah memotong menembusi sisi sisipan.
 - **{{ui:toolInsert.gripDiameter}}:** lebar lekuk jari, 8 hingga 50 mm. Klik dalam gambar {{ui:toolInsert.view.pockets}} untuk meletakkan lekuk bulat sedalam lekuk alat, supaya jari dapat masuk di bawah alat - paling baik melintang di atas batang, separuh di sebelahnya. Seret lekuk untuk mengalihkannya, klik sekali lagi untuk membuangnya; boleh ada sehingga 24.
+- **{{ui:toolInsert.gripShape}}:** {{ui:toolInsert.gripShape.straight}} turun tegak dengan dasar rata; {{ui:toolInsert.gripShape.round}} mengorek lekuk seperti mangkuk hingga ke dasar poket, yang lebih selesa untuk jari.
 
 Di bawah {{ui:toolInsert.base}} anda memilih untuk apa sisipan itu:
 

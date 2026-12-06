@@ -26,6 +26,7 @@ import type { RasterPixels } from "@/lib/rasterTrace";
 import {
   defaultToolSensitivity,
   MAX_DRAWING_WIDTH,
+  MAX_TOOL_INSERT_CHAMFER,
   MAX_TOOL_INSERT_CLEARANCE,
   MAX_TOOL_INSERT_CORNER_RADIUS,
   MAX_TOOL_INSERT_FLOOR,
@@ -44,6 +45,7 @@ import {
   pocketOutline,
   pocketPathData,
   TOOL_INSERT_DEFAULTS,
+  TOOL_INSERT_GRIP_SHAPES,
   toolField,
   toolInsertPlan,
   type PocketOutline,
@@ -441,7 +443,19 @@ export function ToolInsertPanel({ workspace, onClose, onCreate }: {
         <EdgeModifierSlider label={t("toolInsert.clearance")} value={settings.clearance} min={MIN_TOOL_INSERT_CLEARANCE} max={MAX_TOOL_INSERT_CLEARANCE} step={0.1} workspace={workspace} length disabled={busy} onChange={(value) => change({ clearance: value })} />
         <EdgeModifierSlider label={t("toolInsert.pocketDepth")} value={settings.pocketDepth} min={MIN_TOOL_INSERT_POCKET_DEPTH} max={MAX_TOOL_INSERT_POCKET_DEPTH} step={0.5} coarse={{ step: 0.5, max: 50 }} workspace={workspace} length disabled={busy} onChange={(value) => change({ pocketDepth: value })} />
         <EdgeModifierSlider label={t("toolInsert.floor")} value={settings.floor} min={MIN_TOOL_INSERT_FLOOR} max={MAX_TOOL_INSERT_FLOOR} step={0.2} coarse={{ step: 0.2, max: 6 }} workspace={workspace} length disabled={busy} onChange={(value) => change({ floor: value })} />
+        <EdgeModifierSlider label={t("toolInsert.chamfer")} value={settings.chamfer} min={0} max={MAX_TOOL_INSERT_CHAMFER} step={0.1} workspace={workspace} length disabled={busy} onChange={(value) => change({ chamfer: value })} />
+        <small className="qr-code-note">{t("toolInsert.chamferHint")}</small>
         <EdgeModifierSlider label={t("toolInsert.gripDiameter")} value={settings.gripDiameter} min={MIN_TOOL_INSERT_GRIP} max={MAX_TOOL_INSERT_GRIP} step={1} workspace={workspace} length disabled={busy} onChange={(value) => change({ gripDiameter: value })} />
+        <div className="edge-modifier-field shell-openings" role="radiogroup" aria-label={t("toolInsert.gripShape")}>
+          <span>{t("toolInsert.gripShape")}</span>
+          <div className="shell-opening-options">
+            {TOOL_INSERT_GRIP_SHAPES.map((option) => (
+              <button key={option} type="button" role="radio" aria-checked={settings.gripShape === option} className={settings.gripShape === option ? "active" : ""} disabled={busy} data-testid={`tool-insert-grip-${option}`} onClick={() => change({ gripShape: option })}>
+                {t(`toolInsert.gripShape.${option}`)}
+              </button>
+            ))}
+          </div>
+        </div>
         {settings.grips.length ? (
           <button className="tool-insert-clear" type="button" disabled={busy} onClick={() => change({ grips: [] })}>
             {t("toolInsert.gripsClear", { count: settings.grips.length })}

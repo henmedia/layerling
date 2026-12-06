@@ -222,7 +222,9 @@ Le altre impostazioni sono uguali in entrambi i casi:
 - **{{ui:toolInsert.clearance}}:** il gioco tra un attrezzo e la parete della sua sede, da 0 a 5 mm. Con 0,5 mm un attrezzo entra ed esce facilmente senza muoversi. Gli attrezzi più vicini tra loro del doppio di questo gioco condividono una sola sede.
 - **{{ui:toolInsert.pocketDepth}}:** quanto sono profonde le sedi, da 1 a 120 mm. Tutte le sedi hanno la stessa profondità; circa metà dello spessore dell'attrezzo più spesso lo tiene bene e lo lascia facile da afferrare.
 - **{{ui:toolInsert.floor}}:** ciò che resta sotto le sedi, a partire da 0,6 mm.
+- **{{ui:toolInsert.chamfer}}:** smussa a 45° i bordi superiori delle sedi, da 0 a 5 mm, così l'utensile entra più facilmente. Con 0 lo spigolo resta vivo. Lo smusso è fatto a gradini di 0,2 mm, uno strato di stampa ciascuno, e non attraversa mai il fianco dell'inserto.
 - **{{ui:toolInsert.gripDiameter}}:** la larghezza degli incavi per le dita, da 8 a 50 mm. Fai clic nell'immagine {{ui:toolInsert.view.pockets}} per mettere un incavo rotondo profondo quanto le sedi, così un dito arriva sotto l'attrezzo - meglio di traverso su un gambo, per metà di fianco. Trascina un incavo per spostarlo, fai di nuovo clic su di esso per toglierlo; possono essercene fino a 24.
+- **{{ui:toolInsert.gripShape}}:** {{ui:toolInsert.gripShape.straight}} scende in verticale con il fondo piatto; {{ui:toolInsert.gripShape.round}} scava l'incavo come una ciotola fino al fondo delle sedi, più comodo per il dito.
 
 In {{ui:toolInsert.base}} scegli a che cosa serve l'inserto:
 

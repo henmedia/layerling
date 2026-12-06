@@ -221,7 +221,9 @@ Diğer ayarlar ikisinde de aynıdır:
 - **{{ui:toolInsert.clearance}}:** bir aletle yuvasının duvarı arasındaki boşluk, 0 ile 5 mm arası. 0,5 mm ile alet kaymadan kolayca girip çıkar. Birbirine bu boşluğun iki katından daha yakın duran aletler aynı yuvayı paylaşır.
 - **{{ui:toolInsert.pocketDepth}}:** yuvaların derinliği, 1 ile 120 mm arası. Bütün yuvalar aynı derinliktedir; en kalın aletin kalınlığının yaklaşık yarısı onu iyi tutar ve yine de kolayca kavranmasını sağlar.
 - **{{ui:toolInsert.floor}}:** yuvaların altında kalan kısım, 0,6 mm'den başlar.
+- **{{ui:toolInsert.chamfer}}:** ceplerin üst kenarlarına 45° pah kırar, 0 ile 5 mm arası, böylece alet yerine daha kolay oturur. 0 ile kenar düz kalır. Pah 0,2 mm'lik basamaklarla, her biri bir baskı katmanı olarak yapılır ve hiçbir zaman ekin yanını delmez.
 - **{{ui:toolInsert.gripDiameter}}:** parmak oyuklarının genişliği, 8 ile 50 mm arası. Yuvalar kadar derin yuvarlak bir oyuk koymak için {{ui:toolInsert.view.pockets}} resmine tıklayın; böylece bir parmak aletin altına girer - en iyisi bir sapın üzerine çapraz, yarısı sapın yanında. Bir oyuğu taşımak için sürükleyin, kaldırmak için yeniden tıklayın; en fazla 24 tane olabilir.
+- **{{ui:toolInsert.gripShape}}:** {{ui:toolInsert.gripShape.straight}} düz aşağı iner ve tabanı düzdür; {{ui:toolInsert.gripShape.round}} oyuğu bir kase gibi cep tabanına kadar oyar, bu parmak için daha rahattır.
 
 {{ui:toolInsert.base}} altında yuvanın ne için olduğunu seçersiniz:
 

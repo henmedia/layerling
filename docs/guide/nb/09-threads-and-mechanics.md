@@ -221,7 +221,9 @@ De andre innstillingene er de samme for begge:
 - **{{ui:toolInsert.clearance}}:** avstanden mellom et verktøy og veggen i lommen, fra 0 til 5 mm. Med 0,5 mm går et verktøy lett inn og ut uten å skli rundt. Verktøy som ligger nærmere hverandre enn to ganger denne avstanden, deler én lomme.
 - **{{ui:toolInsert.pocketDepth}}:** hvor dype lommene er, fra 1 til 120 mm. Alle lommene er like dype; omtrent halve tykkelsen til det tykkeste verktøyet holder det godt og gjør det likevel lett å ta tak i.
 - **{{ui:toolInsert.floor}}:** det som blir igjen under lommene, fra 0,6 mm.
+- **{{ui:toolInsert.chamfer}}:** faser lommenes øvre kanter i 45°, 0 til 5 mm, så verktøyet lettere faller på plass. Med 0 blir kanten rett. Fasen bygges i trinn på 0,2 mm, ett utskriftslag hver, og skjærer aldri gjennom innsatsens side.
 - **{{ui:toolInsert.gripDiameter}}:** bredden på fingergrepene, fra 8 til 50 mm. Klikk i bildet {{ui:toolInsert.view.pockets}} for å sette en rund fordypning like dyp som lommene, slik at en finger kommer under verktøyet – helst på tvers av et skaft, halvt ved siden av det. Dra et fingergrep for å flytte det, og klikk på det igjen for å fjerne det; det kan være opptil 24.
+- **{{ui:toolInsert.gripShape}}:** {{ui:toolInsert.gripShape.straight}} går rett ned med flat bunn; {{ui:toolInsert.gripShape.round}} huler grepet ut som en skål ned til lommenes bunn, noe som er behageligere for fingeren.
 
 Under {{ui:toolInsert.base}} velger du hva innsatsen skal brukes til:
 

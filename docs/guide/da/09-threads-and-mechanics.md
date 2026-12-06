@@ -221,7 +221,9 @@ De øvrige indstillinger er ens for begge:
 - **{{ui:toolInsert.clearance}}:** afstanden mellem et værktøj og væggen i dets lomme, 0 til 5 mm. Med 0,5 mm er et værktøj let at lægge i og tage op, uden at det ligger og glider. Værktøj, der ligger tættere på hinanden end to gange denne afstand, deler én lomme.
 - **{{ui:toolInsert.pocketDepth}}:** hvor dybe lommerne er, 1 til 120 mm. Alle lommer er lige dybe; cirka halvdelen af det tykkeste værktøjs tykkelse holder det godt og gør det stadig let at få fat i.
 - **{{ui:toolInsert.floor}}:** det, der bliver stående under lommerne, fra 0,6 mm.
+- **{{ui:toolInsert.chamfer}}:** affaser lommernes øverste kanter i 45°, 0 til 5 mm, så et værktøj lettere falder på plads. Med 0 forbliver kanten lige. Affasningen bygges i trin på 0,2 mm, ét printlag hver, og skærer aldrig gennem indsatsens side.
 - **{{ui:toolInsert.gripDiameter}}:** fingergrebenes bredde, 8 til 50 mm. Klik i billedet {{ui:toolInsert.view.pockets}} for at sætte en rund fordybning, der er lige så dyb som lommerne, så en finger kan komme ind under værktøjet - bedst på tværs af et skaft, halvt ved siden af. Træk i et fingergreb for at flytte det, klik på det igen for at fjerne det; der kan være op til 24.
+- **{{ui:toolInsert.gripShape}}:** {{ui:toolInsert.gripShape.straight}} går lodret ned med en flad bund; {{ui:toolInsert.gripShape.round}} huler grebet ud som en skål ned til lommernes bund, hvilket er rarere for fingeren.
 
 Under {{ui:toolInsert.base}} vælger du, hvad indsatsen er til:
 

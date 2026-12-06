@@ -221,7 +221,9 @@ Muut asetukset ovat samat molemmille:
 - **{{ui:toolInsert.clearance}}:** rako työkalun ja sen taskun seinämän välissä, 0–5 mm. 0,5 mm:n raolla työkalun saa helposti paikalleen ja pois, eikä se liu'u ympäriinsä. Työkalut, jotka ovat toisiaan lähempänä kuin kaksi kertaa tämä rako, jakavat yhden taskun.
 - **{{ui:toolInsert.pocketDepth}}:** kuinka syviä taskut ovat, 1–120 mm. Kaikki taskut ovat yhtä syviä; noin puolet paksuimman työkalun paksuudesta pitää sen hyvin paikallaan, ja siihen on silti helppo tarttua.
 - **{{ui:toolInsert.floor}}:** se, mitä taskujen alle jää, vähintään 0,6 mm.
+- **{{ui:toolInsert.chamfer}}:** viistää taskujen yläreunat 45°:n kulmaan, 0–5 mm, jotta työkalu putoaa paikalleen helpommin. Arvolla 0 reuna jää suoraksi. Viiste tehdään 0,2 mm:n portain, yksi tulostuskerros kerrallaan, eikä se koskaan leikkaa alustan kyljen läpi.
 - **{{ui:toolInsert.gripDiameter}}:** sormikolojen leveys, 8–50 mm. Napsauta näkymän {{ui:toolInsert.view.pockets}} kuvaa lisätäksesi pyöreän, taskujen syvyisen kolon, jotta sormi pääsee työkalun alle – parhaiten varren poikki, puoliksi sen vieressä. Siirrä koloa vetämällä ja poista se napsauttamalla sitä uudelleen; koloja voi olla enintään 24.
+- **{{ui:toolInsert.gripShape}}:** {{ui:toolInsert.gripShape.straight}} menee suoraan alas tasaisella pohjalla; {{ui:toolInsert.gripShape.round}} kovertaa kolon kulhon tavoin taskujen pohjaan asti, mikä on sormelle mukavampi.
 
 Kohdassa {{ui:toolInsert.base}} valitset, mihin sisäosa tulee:
 

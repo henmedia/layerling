@@ -221,7 +221,9 @@ Los demás ajustes son iguales en los dos casos:
 - **{{ui:toolInsert.clearance}}:** la holgura entre una herramienta y la pared de su alojamiento, de 0 a 5 mm. Con 0,5 mm, una herramienta entra y sale con facilidad sin bailar. Las herramientas que están más juntas que el doble de esta holgura comparten un alojamiento.
 - **{{ui:toolInsert.pocketDepth}}:** la profundidad de los alojamientos, de 1 a 120 mm. Todos los alojamientos tienen la misma profundidad; más o menos la mitad del grosor de la herramienta más gruesa la sujeta bien y deja que se coja con facilidad.
 - **{{ui:toolInsert.floor}}:** lo que queda debajo de los alojamientos, desde 0,6 mm.
+- **{{ui:toolInsert.chamfer}}:** achaflana a 45° los bordes superiores de los alojamientos, de 0 a 5 mm, para que la herramienta entre con más facilidad. Con 0 el borde queda recto. El chaflán se hace en escalones de 0,2 mm, una capa de impresión cada uno, y nunca atraviesa el lateral del organizador.
 - **{{ui:toolInsert.gripDiameter}}:** la anchura de los huecos para los dedos, de 8 a 50 mm. Haz clic en la imagen {{ui:toolInsert.view.pockets}} para poner un hueco redondo tan profundo como los alojamientos, para que un dedo llegue debajo de la herramienta - lo mejor es atravesado sobre un vástago, con la mitad al lado. Arrastra un hueco para moverlo y haz clic otra vez en él para quitarlo; puede haber hasta 24.
+- **{{ui:toolInsert.gripShape}}:** {{ui:toolInsert.gripShape.straight}} baja en vertical con el fondo plano; {{ui:toolInsert.gripShape.round}} vacía el hueco como un cuenco hasta el fondo de los alojamientos, más agradable para el dedo.
 
 En {{ui:toolInsert.base}} eliges para qué es el organizador:
 

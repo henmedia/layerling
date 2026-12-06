@@ -221,7 +221,9 @@ De overige instellingen zijn voor beide gelijk:
 - **{{ui:toolInsert.clearance}}:** de ruimte tussen een stuk gereedschap en de wand van zijn uitsparing, 0 tot 5 mm. Met 0,5 mm gaat gereedschap er makkelijk in en uit zonder te schuiven. Gereedschap dat dichter bij elkaar ligt dan twee keer deze ruimte, deelt één uitsparing.
 - **{{ui:toolInsert.pocketDepth}}:** hoe diep de uitsparingen zijn, 1 tot 120 mm. Alle uitsparingen zijn even diep; ongeveer de halve dikte van het dikste gereedschap houdt het goed vast en laat het toch makkelijk vastpakken.
 - **{{ui:toolInsert.floor}}:** wat er onder de uitsparingen blijft staan, vanaf 0,6 mm.
+- **{{ui:toolInsert.chamfer}}:** schuint de bovenranden van de uitsparingen onder 45° af, 0 tot 5 mm, zodat gereedschap er makkelijker in valt. Met 0 blijft de rand recht. De afschuining wordt in treden van 0,2 mm gebouwd, één printlaag per trede, en snijdt nooit door de zijkant van de inleg.
 - **{{ui:toolInsert.gripDiameter}}:** de breedte van de greepuitsparingen, 8 tot 50 mm. Klik in de afbeelding {{ui:toolInsert.view.pockets}} om een ronde uitsparing te zetten die even diep is als de uitsparingen voor het gereedschap, zodat je met een vinger onder het gereedschap komt - het best dwars over een steel, voor de helft ernaast. Sleep een greepuitsparing om ze te verplaatsen, klik er nog eens op om ze te verwijderen; er kunnen er tot 24 zijn.
+- **{{ui:toolInsert.gripShape}}:** {{ui:toolInsert.gripShape.straight}} gaat recht naar beneden met een vlakke bodem; {{ui:toolInsert.gripShape.round}} holt de uitsparing als een kommetje uit tot op de bodem van de uitsparingen, prettiger voor de vinger.
 
 Onder {{ui:toolInsert.base}} kies je waar de inleg voor is:
 

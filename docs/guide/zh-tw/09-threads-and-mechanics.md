@@ -219,7 +219,9 @@ G 規格是符合 ISO 228-1 的平行惠氏管螺紋，常見於水、瓦斯、�
 - **{{ui:toolInsert.clearance}}：** 工具與凹槽壁之間的間隙，0 到 5 mm。設為 0.5 mm 時，工具容易放入與取出，又不會滑來滑去。彼此距離小於這個間隙兩倍的工具會共用一個凹槽。
 - **{{ui:toolInsert.pocketDepth}}：** 凹槽有多深，1 到 120 mm。所有凹槽一樣深；深度約為最厚工具厚度的一半時，工具放得穩，又容易拿起。
 - **{{ui:toolInsert.floor}}：** 凹槽下方保留的厚度，最小 0.6 mm。
+- **{{ui:toolInsert.chamfer}}：** 將凹槽上緣倒成 45° 斜角（0–5 mm），工具更容易放進去。設為 0 時保持直角邊。倒角以 0.2 mm 的階梯生成，每階一層列印層，絕不會切穿內襯的側面。
 - **{{ui:toolInsert.gripDiameter}}：** 指槽的寬度，8 到 50 mm。在 {{ui:toolInsert.view.pockets}} 圖片上點擊，可放置一個與凹槽同深的圓形指槽，讓手指能伸到工具下面——最好橫跨在工具的柄上，一半落在柄的旁邊。拖曳指槽可移動它，再點擊一次即可移除；最多可以有 24 個。
+- **{{ui:toolInsert.gripShape}}：** {{ui:toolInsert.gripShape.straight}}垂直向下、底部平整；{{ui:toolInsert.gripShape.round}}把指槽像碗一樣挖到凹槽底部，手指更舒服。
 
 在 {{ui:toolInsert.base}} 下選擇內襯的用途：
 

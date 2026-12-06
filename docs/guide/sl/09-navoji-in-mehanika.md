@@ -221,7 +221,9 @@ Druge nastavitve so za oboje enake:
 - **{{ui:toolInsert.clearance}}:** reža med orodjem in steno njegovega ležišča, 0 do 5 mm. Z 0,5 mm gre orodje zlahka noter in ven, pa vendar ne drsi sem in tja. Orodja, ki ležijo bliže skupaj kot dvakratnik te reže, si delijo eno ležišče.
 - **{{ui:toolInsert.pocketDepth}}:** kako globoka so ležišča, 1 do 120 mm. Vsa ležišča so enako globoka; približno polovica debeline najdebelejšega orodja ga dobro drži, pa ga je še vedno lahko prijeti.
 - **{{ui:toolInsert.floor}}:** kar ostane pod ležišči, od 0,6 mm naprej.
+- **{{ui:toolInsert.chamfer}}:** posname zgornje robove ležišč pod 45°, od 0 do 5 mm, da orodje laže pade na mesto. Pri 0 ostane rob raven. Posnetje nastane v stopnicah po 0,2 mm, po en tiskalni sloj, in nikoli ne prereže stranice vložka.
 - **{{ui:toolInsert.gripDiameter}}:** širina vdolbin za prste, 8 do 50 mm. Klikni v sliko {{ui:toolInsert.view.pockets}}, da postaviš okroglo vdolbino, globoko kot ležišča, da prst pride pod orodje - najbolje počez čez steblo, napol ob njem. Povleci vdolbino, da jo premakneš, klikni jo znova, da jo odstraniš; lahko jih je do 24.
+- **{{ui:toolInsert.gripShape}}:** {{ui:toolInsert.gripShape.straight}} gre navpično navzdol z ravnim dnom; {{ui:toolInsert.gripShape.round}} izdolbe vdolbino kot skodelico do dna ležišč, kar je prijetnejše za prst.
 
 Pod {{ui:toolInsert.base}} izbereš, za kaj je vložek:
 

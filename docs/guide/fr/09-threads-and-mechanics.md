@@ -221,7 +221,9 @@ Les autres réglages sont les mêmes dans les deux cas :
 - **{{ui:toolInsert.clearance}} :** le jeu entre un outil et la paroi de son logement, de 0 à 5 mm. Avec 0,5 mm, un outil entre et sort facilement sans glisser. Les outils plus proches l'un de l'autre que deux fois ce jeu partagent un même logement.
 - **{{ui:toolInsert.pocketDepth}} :** la profondeur des logements, de 1 à 120 mm. Tous les logements ont la même profondeur ; environ la moitié de l'épaisseur de l'outil le plus épais le tient bien et le laisse facile à saisir.
 - **{{ui:toolInsert.floor}} :** ce qui reste sous les logements, à partir de 0,6 mm.
+- **{{ui:toolInsert.chamfer}} :** chanfreine à 45° les bords supérieurs des logements, de 0 à 5 mm, pour que l'outil s'y glisse plus facilement. Avec 0, l'arête reste vive. Le chanfrein est fait par marches de 0,2 mm, une couche d'impression chacune, et ne traverse jamais le côté du range-outils.
 - **{{ui:toolInsert.gripDiameter}} :** la largeur des encoches pour les doigts, de 8 à 50 mm. Cliquez dans l'image {{ui:toolInsert.view.pockets}} pour placer une encoche ronde aussi profonde que les logements, afin qu'un doigt passe sous l'outil - de préférence en travers d'une tige, à moitié à côté. Faites glisser une encoche pour la déplacer, cliquez de nouveau dessus pour la supprimer ; il peut y en avoir jusqu'à 24.
+- **{{ui:toolInsert.gripShape}} :** {{ui:toolInsert.gripShape.straight}} descend tout droit avec un fond plat ; {{ui:toolInsert.gripShape.round}} creuse l'encoche comme un bol jusqu'au fond des logements, plus doux pour le doigt.
 
 Sous {{ui:toolInsert.base}}, vous choisissez à quoi sert le range-outils :
 

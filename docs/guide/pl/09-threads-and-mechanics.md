@@ -221,7 +221,9 @@ Pozostałe ustawienia są takie same w obu przypadkach:
 - **{{ui:toolInsert.clearance}}:** odstęp między narzędziem a ścianką jego gniazda, od 0 do 5 mm. Przy 0,5 mm narzędzie łatwo wchodzi i wychodzi, a mimo to się nie przesuwa. Narzędzia leżące bliżej siebie niż dwukrotność tego odstępu mają wspólne gniazdo.
 - **{{ui:toolInsert.pocketDepth}}:** jak głębokie są gniazda, od 1 do 120 mm. Wszystkie gniazda są jednakowo głębokie; mniej więcej połowa grubości najgrubszego narzędzia dobrze je trzyma, a nadal łatwo je chwycić.
 - **{{ui:toolInsert.floor}}:** to, co zostaje pod gniazdami, od 0,6 mm.
+- **{{ui:toolInsert.chamfer}}:** fazuje górne krawędzie gniazd pod kątem 45°, od 0 do 5 mm, by narzędzie łatwiej wpadało. Przy 0 krawędź zostaje prosta. Faza powstaje w stopniach po 0,2 mm, po jednej warstwie wydruku, i nigdy nie przecina boku wkładki.
 - **{{ui:toolInsert.gripDiameter}}:** szerokość wgłębień na palec, od 8 do 50 mm. Kliknij w obraz {{ui:toolInsert.view.pockets}}, aby dodać okrągłe wgłębienie tak głębokie jak gniazda, żeby palec wszedł pod narzędzie - najlepiej w poprzek trzonu, w połowie obok niego. Przeciągnij wgłębienie, aby je przesunąć, kliknij je ponownie, aby je usunąć; może ich być do 24.
+- **{{ui:toolInsert.gripShape}}:** {{ui:toolInsert.gripShape.straight}} idzie pionowo w dół z płaskim dnem; {{ui:toolInsert.gripShape.round}} wydrąża wgłębienie jak miseczkę aż do dna gniazd, co jest wygodniejsze dla palca.
 
 W polu {{ui:toolInsert.base}} wybierasz, do czego jest wkładka:
 

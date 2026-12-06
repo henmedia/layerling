@@ -221,7 +221,9 @@ Die übrigen Einstellungen sind für beides gleich:
 - **{{ui:toolInsert.clearance}}:** der Abstand zwischen einem Werkzeug und der Wand seiner Mulde, 0 bis 5 mm. Mit 0,5 mm geht ein Werkzeug leicht hinein und heraus, ohne zu rutschen. Werkzeuge, die enger beieinander liegen als das Doppelte dieses Abstands, teilen sich eine Mulde.
 - **{{ui:toolInsert.pocketDepth}}:** wie tief die Mulden sind, 1 bis 120 mm. Alle Mulden sind gleich tief; etwa die halbe Dicke des dicksten Werkzeugs hält es gut, und es lässt sich noch leicht greifen.
 - **{{ui:toolInsert.floor}}:** was unter den Mulden stehen bleibt, ab 0,6 mm.
+- **{{ui:toolInsert.chamfer}}:** schrägt die oberen Kanten der Mulden um 45° ab, 0 bis 5 mm, damit ein Werkzeug leichter hineinfällt. Mit 0 bleibt die Kante gerade. Die Fase entsteht in Stufen von 0,2 mm, je eine Druckschicht, und schneidet nie durch die Seite der Einlage.
 - **{{ui:toolInsert.gripDiameter}}:** die Breite der Griffmulden, 8 bis 50 mm. Klicke in das Bild {{ui:toolInsert.view.pockets}}, um eine runde Mulde zu setzen, die so tief ist wie die Mulden der Werkzeuge - so kommt ein Finger unter das Werkzeug. Am besten sitzt sie quer über einem Schaft, zur Hälfte daneben. Ziehen verschiebt eine Griffmulde, ein Klick darauf entfernt sie wieder; bis zu 24 sind möglich.
+- **{{ui:toolInsert.gripShape}}:** {{ui:toolInsert.gripShape.straight}} geht senkrecht nach unten und hat einen flachen Boden; {{ui:toolInsert.gripShape.round}} höhlt die Griffmulde wie eine Schale bis zum Boden der Mulden aus. Das ist angenehmer für den Finger.
 
 Unter {{ui:toolInsert.base}} wählst du, wofür die Einlage ist:
 

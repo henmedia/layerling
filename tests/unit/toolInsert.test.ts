@@ -12,6 +12,7 @@ import {
   svgUnitInMm,
   TOOL_INSERT_DEFAULTS,
   toolField,
+  toolInsertChamfer,
   toolInsertGripPlaces,
   toolInsertPlan,
   type ToolPicture,
@@ -167,6 +168,13 @@ describe("normalizeToolInsertSettings", () => {
     expect(normalizeToolInsertSettings({ base: "drawer" as never }).base).toBe("box");
   });
 
+  it("takes a bevel of 0 to 5 mm and a grip recess straight or round, straight and square unless set", () => {
+    expect(TOOL_INSERT_DEFAULTS).toMatchObject({ chamfer: 0, gripShape: "straight" });
+    expect(normalizeToolInsertSettings({ chamfer: 1.234, gripShape: "round" })).toMatchObject({ chamfer: 1.23, gripShape: "round" });
+    expect(normalizeToolInsertSettings({ chamfer: 9, gripShape: "oval" as never })).toMatchObject({ chamfer: 5, gripShape: "straight" });
+    expect(normalizeToolInsertSettings({ chamfer: -1 }).chamfer).toBe(0);
+  });
+
   it("keeps the grips that have a place, each with a name", () => {
     const { grips } = normalizeToolInsertSettings({ grips: [{ id: "a", x: 10.004, y: 20 }, { id: "", x: 1, y: 2 }, { id: "c", x: Number.NaN, y: 3 }] });
     expect(grips).toEqual([{ id: "a", x: 10, y: 20 }, { id: "grip-2", x: 1, y: 2 }]);
@@ -201,6 +209,19 @@ describe("toolInsertPlan", () => {
     expect(toolInsertPlan({ ...TOOL_INSERT_DEFAULTS, base: "gridfinity" }, { minX: 0, minY: 0, maxX: 260, maxY: 30 }).problem).toBe("tooLarge");
     expect(toolInsertPlan({ ...TOOL_INSERT_DEFAULTS, base: "gridfinity" }, { minX: 0, minY: 0, maxX: 249, maxY: 30 }).problem).toBeNull();
     expect(toolInsertPlan(TOOL_INSERT_DEFAULTS, null).problem).toBe("empty");
+  });
+
+  it("bevels the pockets as set, but no deeper than they are and never through the insert's side", () => {
+    // A rim of 5 mm leaves 4.2 mm beside the thinnest wall of 0.8 mm.
+    const settings = { ...TOOL_INSERT_DEFAULTS, rim: 5, chamfer: 1.5 };
+    const plan = toolInsertPlan(settings, box);
+    expect(toolInsertChamfer(settings, plan, 10)).toBe(1.5);
+    expect(toolInsertChamfer(settings, plan, 1)).toBe(1);
+    expect(toolInsertChamfer({ ...settings, chamfer: 5 }, plan, 10)).toBe(4.2);
+    expect(toolInsertChamfer({ ...settings, chamfer: 0 }, plan, 10)).toBe(0);
+    // A box of a set size just as large as the pockets need leaves no room for a bevel.
+    const tight = { ...TOOL_INSERT_DEFAULTS, fixedSize: true, width: 63.6, depth: 40, chamfer: 2 };
+    expect(toolInsertChamfer(tight, toolInsertPlan(tight, box), 10)).toBe(0);
   });
 
   it("places the grips from the insert's middle and drops one that does not reach it", () => {
