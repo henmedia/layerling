@@ -6,6 +6,10 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+### Hollow
+
+- **A floor of its own (Discussion #2466, @strelniece):** Hollow made the floor as thick as the walls. **Own floor thickness** under Floor sets it apart, thicker or thinner, measured from the underside to the inside of the floor. A thicker floor fills the inside from the bottom up, round boxes included; a thinner one moves the inside down, and no wall gets thinner than the floor. Dividers, shelf ledges, shaped pockets and finger scoops stand on the new floor, and it is kept when the body is hollowed again or resized. Not with the bottom open, stacking or a Gridfinity floor, which set the floor themselves. MCP: `layerling_hollow_object` takes `floor`.
+
 ### Lid
 
 - **Click bumps with a finger notch on every side (Discussion #2378, @Zwinks):** With 2 or 4 finger notches, or one on a box with only one straight side to spare, the click bumps were all left out and the lid said there was no room. A bump whose spot is behind a notch now moves along its side, the way the outline runs, until its dimple clears the notch, so a lid with four notches keeps four bumps. A box with one notch now keeps its front bump as well (it was left out before).

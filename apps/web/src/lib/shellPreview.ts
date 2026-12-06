@@ -27,6 +27,8 @@ export type ShellPreviewSettings = {
   shelfSlope?: boolean;
   shelfCount?: number;
   shelfSpacing?: number;
+  /** A floor of its own (#2466); null or left out for one as thick as the wall. */
+  floor?: number | null;
   /** Voronoi cells cut through the wall (Discussion #1880); null or left out for a closed wall. */
   openWall?: unknown;
 };
@@ -55,6 +57,7 @@ export function shellPreviewKey(fingerprint: string, settings: ShellPreviewSetti
     settings.shelfCount ?? 1,
     settings.shelfSpacing ?? null,
     settings.openWall ?? null,
+    settings.floor ?? null,
   ]);
 }
 

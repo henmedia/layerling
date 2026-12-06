@@ -1113,6 +1113,8 @@ export type EdgeTreatmentFeature = {
   shellShelfCount?: number;
   /** Only with `shellShelfCount`: how far in mm the top of each ledge lies above the top of the one below it. */
   shellShelfSpacing?: number;
+  /** Only for "shell" with the bottom closed (#2466): the floor's thickness in mm, measured from the underside of the body to the inside of the floor; missing means as thick as the wall. Not with `shellStack` or `shellGrid`, which set the floor themselves. */
+  shellFloor?: number;
   /** Only for "offset": the faces moved inward, the body shrunk; missing means grown. */
   offsetShrink?: boolean;
   /** Only for "offset" (#1057): only the sides moved, flat tops and bottoms kept at their heights; missing means every face. */
