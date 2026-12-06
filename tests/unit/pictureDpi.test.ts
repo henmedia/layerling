@@ -17,15 +17,18 @@ function jfifJpeg(width: number, units: number, density: number) {
 }
 
 /** A JPG whose resolution is in its EXIF block (little endian), as 600 dots per inch or per centimetre by `unit`. */
-function exifJpeg(width: number, resolution: number, unit: number) {
+function exifJpeg(width: number, resolution: number, unit: number, options: { orientation?: number; xmp?: boolean; height?: number } = {}) {
   const le16 = (value: number) => [value & 255, value >> 8];
   const le32 = (value: number) => [value & 255, (value >> 8) & 255, (value >> 16) & 255, (value >>> 24) & 255];
-  const tiff = [0x49, 0x49, 0x2a, 0, ...le32(8), ...le16(2),
-    ...le16(0x011a), ...le16(5), ...le32(1), ...le32(38),
+  const tiff = [0x49, 0x49, 0x2a, 0, ...le32(8), ...le16(3),
+    ...le16(0x011a), ...le16(5), ...le32(1), ...le32(50),
     ...le16(0x0128), ...le16(3), ...le32(1), ...le16(unit), 0, 0,
+    ...le16(0x0112), ...le16(3), ...le32(1), ...le16(options.orientation ?? 1), 0, 0,
     ...le32(0), ...le32(resolution), ...le32(1)];
+  const xmp = options.xmp ? [0xff, 0xe1, 0, 9, ...[..."http://"].map((c) => c.charCodeAt(0))] : [];
+  const height = options.height ?? 100;
   const exif = [0x45, 0x78, 0x69, 0x66, 0, 0, ...tiff];
-  const bytes = [0xff, 0xd8, 0xff, 0xe1, 0, exif.length + 2, ...exif, 0xff, 0xc0, 0, 11, 8, 0, 100, width >> 8, width & 255, 1, 1, 0x11, 0];
+  const bytes = [0xff, 0xd8, 0xff, 0xe1, 0, exif.length + 2, ...exif, ...xmp, 0xff, 0xc0, 0, 11, 8, height >> 8, height & 255, width >> 8, width & 255, 1, 1, 0x11, 0];
   return new Uint8Array(bytes).buffer;
 }
 
@@ -43,9 +46,17 @@ describe("the size a picture has on paper", () => {
     expect(pictureWidthOnPaper(exifJpeg(1200, 118, 3))).toBeGreaterThan(95);
   });
 
+  it("keeps the EXIF resolution when an XMP block follows, and swaps the sides of a picture the browser turns", () => {
+    expect(pictureWidthOnPaper(exifJpeg(2480, 300, 2, { xmp: true }))).toBeCloseTo(209.97, 1);
+    // 3508 x 2480 px with Orientation 6 is drawn 2480 wide
+    expect(pictureWidthOnPaper(exifJpeg(3508, 300, 2, { orientation: 6, height: 2480 }))).toBeCloseTo(209.97, 1);
+    expect(pictureWidthOnPaper(exifJpeg(3508, 300, 2, { orientation: 1, height: 2480 }))).toBeCloseTo(297.0, 0);
+  });
+
   it("takes 72 and 96 dpi, no resolution and a size out of range for no information", () => {
     expect(pictureWidthOnPaper(png(2480, 2835))).toBeNull(); // 72 dpi
     expect(pictureWidthOnPaper(png(2480, 3780))).toBeNull(); // 96 dpi
+    expect(pictureWidthOnPaper(png(2480, 5669))).toBeNull(); // 144 dpi, a Retina screenshot
     expect(pictureWidthOnPaper(png(2480, null))).toBeNull();
     expect(pictureWidthOnPaper(jfifJpeg(2480, 0, 300))).toBeNull(); // JFIF says "aspect ratio only"
     expect(pictureWidthOnPaper(png(20, 11811))).toBeNull(); // 1.7 mm

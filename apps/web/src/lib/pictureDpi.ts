@@ -7,7 +7,8 @@
 export type PictureHeader = { width: number; dpi: number | null };
 
 /** Resolutions programs write as a default, not as a measure of the picture. */
-const DEFAULT_DPI = new Set([72, 96]);
+// 120, 144 and 192 are the screens of Windows at 125, 150 and 200 % and of a Retina Mac.
+const DEFAULT_DPI = new Set([72, 96, 120, 144, 192]);
 const MIN_DPI = 50;
 const MAX_DPI = 2400;
 const INCH_MM = 25.4;
@@ -73,9 +74,28 @@ function exifDpi(view: DataView, start: number, end: number): number | null {
   return unit === 2 ? resolution : null;
 }
 
+/** EXIF Orientation (1 to 8) of the EXIF block; 1 when it says none. Browsers draw 5 to 8 turned by a quarter. */
+function exifOrientation(view: DataView, start: number, end: number): number {
+  if (end - start < 14 || view.getUint32(start) !== 0x45786966 || view.getUint16(start + 4) !== 0) return 1;
+  const tiff = start + 6;
+  const little = view.getUint16(tiff) === 0x4949;
+  if (!little && view.getUint16(tiff) !== 0x4d4d) return 1;
+  const first = tiff + view.getUint32(tiff + 4, little);
+  if (first + 2 > end) return 1;
+  const count = view.getUint16(first, little);
+  for (let index = 0; index < count; index += 1) {
+    const entry = first + 2 + index * 12;
+    if (entry + 12 > end) break;
+    if (view.getUint16(entry, little) === 0x0112) return view.getUint16(entry + 8, little);
+  }
+  return 1;
+}
+
 function jpegHeader(view: DataView): PictureHeader | null {
   if (view.byteLength < 4 || view.getUint16(0) !== 0xffd8) return null;
   let width = 0;
+  let height = 0;
+  let turned = false;
   let jfif: number | null = null;
   let exif: number | null = null;
   let offset = 2;
@@ -99,16 +119,22 @@ function jpegHeader(view: DataView): PictureHeader | null {
       if (units === 1) jfif = density;
       else if (units === 2) jfif = density * INCH_MM / 10;
     } else if (marker === 0xe1) {
-      exif = exifDpi(view, body, end);
+      // A later APP1 (XMP) must not wipe what the EXIF one gave.
+      exif = exifDpi(view, body, end) ?? exif;
+      turned = turned || exifOrientation(view, body, end) >= 5;
     } else if (marker >= 0xc0 && marker <= 0xcf && marker !== 0xc4 && marker !== 0xc8 && marker !== 0xcc) {
-      if (body + 5 <= view.byteLength) width = view.getUint16(body + 3);
+      if (body + 5 <= view.byteLength) {
+        height = view.getUint16(body + 1);
+        width = view.getUint16(body + 3);
+      }
       break;
     }
     if (length < 2) break;
     offset += 2 + length;
   }
   if (!width) return null;
-  return { width, dpi: usableDpi(exif) ?? usableDpi(jfif) };
+  // The browser draws the picture turned by a quarter for Orientation 5 to 8, so its width is the file's height.
+  return { width: turned && height > 0 ? height : width, dpi: usableDpi(exif) ?? usableDpi(jfif) };
 }
 
 /** The pixel width and the resolution a PNG or JPG file declares; null when its header cannot be read. */

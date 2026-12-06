@@ -185,10 +185,12 @@ export async function iconSourceFromFile(file: File, part?: RasterPart): Promise
  * background every pixel that is not transparent, whatever its colour - a logo of black text round a
  * light blue shape keeps its text (Discussion #1199) - otherwise the part that is not its background.
  */
-export function importedPictureTrace(pixels: RasterPixels, width = PICTURE_IMPORT_WIDTH) {
+export function importedPictureTrace(pixels: RasterPixels, paperWidth: number | null = null) {
+  // With a width on paper the outline keeps its place and size in the picture; without one it is PICTURE_IMPORT_WIDTH wide.
+  const size = paperWidth === null ? { width: PICTURE_IMPORT_WIDTH } : { paperWidth };
   return traceRaster(pixels, pictureHasTransparentEdge(pixels)
-    ? { byOpacity: true, width }
-    : { part: pictureShapePart(pixels), width });
+    ? { byOpacity: true, ...size }
+    : { part: pictureShapePart(pixels), ...size });
 }
 
 /** The width a picture has on paper, from the resolution its file declares (a scan does); null for one that says nothing. */
@@ -207,6 +209,5 @@ async function pictureSizeFromFile(source: Blob | string) {
  * resolution that means something (an Epson scan at 300 dpi, Discussion #2457), else PICTURE_IMPORT_WIDTH.
  */
 export async function importedPictureSvg(source: Blob | string) {
-  const width = (await pictureSizeFromFile(source)) ?? PICTURE_IMPORT_WIDTH;
-  return importedPictureTrace(await picturePixels(source), width).svg;
+  return importedPictureTrace(await picturePixels(source), await pictureSizeFromFile(source)).svg;
 }
