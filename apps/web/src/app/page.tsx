@@ -4585,7 +4585,12 @@ function Dashboard({
   useEffect(() => {
     if (!selecting || selectionDeletePending) return;
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") endSelecting();
+      if (event.key !== "Escape" || event.defaultPrevented) return;
+      // An Escape that closed a dialog or a menu opened while selecting (a new folder, a card's menu) leaves the selection
+      // as it is: the dialog's own handler closed it on the way here (Antigravity, round 21). The target stays inside the
+      // dialog even when the dialog is already gone from the page.
+      if (event.target instanceof Element && event.target.closest('[role="dialog"], [role="menu"], [aria-modal="true"]')) return;
+      endSelecting();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);

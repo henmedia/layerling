@@ -1068,7 +1068,7 @@ function NoteText({
 }
 
 /** One coordinate of a reference point, typed in the workspace's unit; Enter or leaving the field applies it. */
-function PointCoordinateField({ label, value, workspace, onCommit }: {
+export function PointCoordinateField({ label, value, workspace, onCommit }: {
   label: string;
   value: number;
   workspace: WorkplaneWorkspaceSettings;
@@ -1076,7 +1076,15 @@ function PointCoordinateField({ label, value, workspace, onCommit }: {
 }) {
   const shown = formatMeasurementNumber(millimetersToDisplay(value, workspace), workspace.accuracy);
   const [draft, setDraft] = useState<string | null>(null);
+  // Escape leaves the field: its blur runs at once, with the text typed still in this render's draft, and must not hand
+  // it on (it set the value Escape was meant to cancel; Antigravity, round 21).
+  const cancelledRef = useRef(false);
   const commit = () => {
+    if (cancelledRef.current) {
+      cancelledRef.current = false;
+      setDraft(null);
+      return;
+    }
     const parsed = parseMeasurementInput(draft ?? shown);
     if (Number.isFinite(parsed)) onCommit(displayToMillimeters(parsed, workspace));
     setDraft(null);
@@ -1086,9 +1094,11 @@ function PointCoordinateField({ label, value, workspace, onCommit }: {
       <span>{label}</span>
       <input
         type="text"
-        inputMode="decimal"
+        // A coordinate may be below zero: the decimal keypad of a phone has no minus sign.
+        inputMode="text"
         value={draft ?? shown}
         onFocus={(event) => {
+          cancelledRef.current = false;
           setDraft(shown);
           event.currentTarget.select();
         }}
@@ -1102,6 +1112,7 @@ function PointCoordinateField({ label, value, workspace, onCommit }: {
           } else if (event.key === "Escape") {
             event.preventDefault();
             event.stopPropagation();
+            cancelledRef.current = true;
             setDraft(null);
             event.currentTarget.blur();
           }

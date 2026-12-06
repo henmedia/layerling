@@ -11030,7 +11030,11 @@ export function WorkplaneViewport({
             ref={hostRef}
             onDragOver={(event) => {
               event.preventDefault();
-              event.dataTransfer.dropEffect = "copy";
+              // Only shapes from the library and the own shapes are taken here. A file from the computer showed the copy
+              // cursor and then nothing happened (Antigravity, round 21): it shows that it cannot be dropped instead.
+              const types = Array.from(event.dataTransfer.types);
+              const ours = types.includes("application/x-layerling-shape") || types.includes("application/x-layerling-my-shape");
+              event.dataTransfer.dropEffect = ours || !types.includes("Files") ? "copy" : "none";
             }}
             onDrop={handleDrop}
             onPointerDown={pickOnly ? pickOnlyPointer.onPointerDown : handlePointerDown}

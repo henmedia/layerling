@@ -644,6 +644,8 @@ type BooleanAutomationResult = {
   error?: string;
 };
 const SHARED_CLIPBOARD_STORAGE_KEY = "layerling.clipboard";
+/** The hidden nodes with the scene as text (data-codex-state, data-codex-summary): while developing only. */
+const DEBUG_STATE_NODES = process.env.NODE_ENV !== "production";
 const SYSTEM_CLIPBOARD_PREFIX = "LAYERLING/1\n";
 /** How long Ctrl+V waits for the browser's paste event before pasting as the Paste button does (#1548), in ms. */
 const PASTE_EVENT_WAIT_MS = 250;
@@ -5298,18 +5300,23 @@ export function LayerlingEditor({
       })
       .join("");
   }, [activeSketchWorkplane, editingSketchShapeId, revolveReferenceWorkplane, revolveSketchFront, shapes, sketchActive, sketchMirrorAbout, sketchShowPartEdges]);
+  // The scene as text in two hidden nodes, for looking at the editor while developing it. Only there: in the built app no
+  // one reads them, and at 300 bodies they cost about 1.7 ms and 160 KB of text written into the page on every change of
+  // the scene, a drag's included (Antigravity, round 21).
   const debugState = useMemo(
     () =>
-      JSON.stringify({
-        notice,
-        selectedIds,
-        shapeCount: shapes.length,
-        shapes: shapes.map(debugShapeSummary),
-      }),
+      DEBUG_STATE_NODES
+        ? JSON.stringify({
+            notice,
+            selectedIds,
+            shapeCount: shapes.length,
+            shapes: shapes.map(debugShapeSummary),
+          })
+        : "",
     [notice, selectedIds, shapes],
   );
   const compactDebugState = useMemo(
-    () => `notice=${notice};selected=${selectedIds.length};count=${shapes.length};${shapes.map(compactShapeSummary).join(";")}`,
+    () => (DEBUG_STATE_NODES ? `notice=${notice};selected=${selectedIds.length};count=${shapes.length};${shapes.map(compactShapeSummary).join(";")}` : ""),
     [notice, selectedIds, shapes],
   );
 
@@ -10441,10 +10448,12 @@ export function LayerlingEditor({
         });
       }
     }
-    const grouped = await groupedWithMagnets(bodyTargets, { posts: [...posts, ...(hinge ? [hinge.knuckles] : []), ...(latch ? [latch.body] : []), ...boltLabels, ...(screwThread ? [screwThread] : []), ...(bayonet ? [bayonet.lugs] : []), ...(tether ? [tether.bead] : [])], pockets }, (shapes) => buildGroupedShapeOffThread(shapes, workspaceSettingsRef.current.booleanTriangleLimit, geometryAbortRef.current?.signal));
+    // The box's pins go on the group made of it and the lid's parts, not on the box inside it (Discussion #2464).
+    const grouped = await groupedWithMagnets(bodyTargets.map((shape) => (shape.pinnedSizes || shape.pinnedSelections ? { ...shape, pinnedSizes: undefined, pinnedSelections: undefined } : shape)), { posts: [...posts, ...(hinge ? [hinge.knuckles] : []), ...(latch ? [latch.body] : []), ...boltLabels, ...(screwThread ? [screwThread] : []), ...(bayonet ? [bayonet.lugs] : []), ...(tether ? [tether.bead] : [])], pockets }, (shapes) => buildGroupedShapeOffThread(shapes, workspaceSettingsRef.current.booleanTriangleLimit, geometryAbortRef.current?.signal));
     if (changed()) return fail(t("lid.error.changed"));
     if (!grouped.group) return fail(grouped.failureNotice || t(screw ? "lid.error.screwKernel" : bayonet ? "lid.error.bayonetKernel" : slide ? "lid.error.slideKernel" : hinge ? "lid.error.hingeKernel" : result.magnets ? "lid.error.magnetsKernel" : "lid.error.cutsKernel"));
-    const body = canonicalizeShape({ ...grouped.group, groupOperation: "group", name: targets.find((shape) => !shape.hole)?.name ?? grouped.group.name });
+    const boxPins = targets.find((shape) => !shape.hole);
+    const body = canonicalizeShape({ ...grouped.group, groupOperation: "group", name: boxPins?.name ?? grouped.group.name, pinnedSizes: boxPins?.pinnedSizes });
     const consumed = new Set(targets.map((shape) => shape.id));
     const remaining = shapesRef.current.filter((shape) => !consumed.has(shape.id));
     const pin = options.hingePin.toLocaleString(numberLocale());
@@ -22679,12 +22688,21 @@ export function LayerlingEditor({
         shapeKinds[kind] = (shapeKinds[kind] ?? 0) + 1;
       });
       let webgl = "";
+      let probe: WebGLRenderingContext | null = null;
       try {
-        const gl = document.createElement("canvas").getContext("webgl");
-        const debug = gl?.getExtension("WEBGL_debug_renderer_info");
-        webgl = gl ? String(gl.getParameter(debug ? debug.UNMASKED_RENDERER_WEBGL : gl.RENDERER)) : "no WebGL";
+        probe = document.createElement("canvas").getContext("webgl");
+        const debug = probe?.getExtension("WEBGL_debug_renderer_info");
+        webgl = probe ? String(probe.getParameter(debug ? debug.UNMASKED_RENDERER_WEBGL : probe.RENDERER)) : "no WebGL";
       } catch {
         webgl = "unknown";
+      } finally {
+        // The context asked only for the graphics card's name is given up at once: browsers keep a handful, and one left to
+        // the garbage collector could cost the view its own (Antigravity, round 21).
+        try {
+          probe?.getExtension("WEBGL_lose_context")?.loseContext();
+        } catch {
+          // gone already
+        }
       }
       const workplane = placementWorkplaneRef.current;
       const lastMcpError = lastMcpErrorRef.current;
@@ -23387,7 +23405,8 @@ export function LayerlingEditor({
       if (editorKeysHeld()) return;
 
       // A slider in a tool window keeps no Escape of its own: the cascade below closes the window (Antigravity, round 20).
-      const escapeOnSlider = event.key === "Escape" && event.target instanceof HTMLInputElement && event.target.type === "range";
+      // Nor does a checkbox or an option button there (round 21); a button was never held here.
+      const escapeOnSlider = event.key === "Escape" && event.target instanceof HTMLInputElement && ["range", "checkbox", "radio"].includes(event.target.type);
       if (isTypingTarget(event.target) && !escapeOnSlider) {
         if (isNonTextControl(event.target) && shortcut && !event.altKey && (key === "z" || key === "y")) {
           event.preventDefault();
@@ -25765,12 +25784,16 @@ export function LayerlingEditor({
           </button>
         </p>
       ) : null}
-      <pre data-codex-state hidden>
-        {debugState}
-      </pre>
-      <pre data-codex-summary hidden>
-        {compactDebugState}
-      </pre>
+      {DEBUG_STATE_NODES ? (
+        <>
+          <pre data-codex-state hidden>
+            {debugState}
+          </pre>
+          <pre data-codex-summary hidden>
+            {compactDebugState}
+          </pre>
+        </>
+      ) : null}
     </div>
   );
 }
