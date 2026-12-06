@@ -202,7 +202,7 @@ import { offersSurfaceTextureMask, SURFACE_TEXTURE_LABELS, surfacePatternColor, 
 import { LIMITS as VASE_LIMITS, MATERIALS as VASE_MATERIALS, floorLayout, isPicturePattern as isVasePicturePattern, isReliefPattern as isVaseReliefPattern, lidSafeZoneTo, type VaseChoiceKey, type VaseNumberKey } from "@/lib/vase/vase-geometry.mjs";
 import { isComputedPattern } from "@/lib/vase/vase-computed-patterns.mjs";
 import { OWN_TEXT_LENGTH, normalizeOwnPicture } from "@/lib/vase/vase-own-picture.mjs";
-import { VASE_PURPOSE_PROFILES, normalizeVaseSettings, vasePurposeChoice, vaseSettingsInFrame, type VaseSettings } from "@/lib/vaseSettings";
+import { VASE_PURPOSE_PROFILES, normalizeVaseSettings, vaseFeetCountPatch, vasePurposeChoice, vaseSettingsInFrame, type VaseSettings } from "@/lib/vaseSettings";
 import { applyVaseChange, beginVaseDraft, endVaseDraft, usePendingVase } from "@/lib/vaseDraft";
 import { vaseSettingsWithTextPicture } from "@/lib/vaseRelief";
 import { IconOptionSelector } from "@/components/workplane/IconOptionSelector";
@@ -2748,9 +2748,8 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
       if (vase.lamp !== "puck" && vase.lamp !== "sockel") properties.push(floor(range("footHeight", "prop.vaseFootHeight", 1, "vase.footHeightHint")));
     }
     // The recesses for feet stand like the drain holes (Discussion #2440): on a circle of a chosen diameter, starting at
-    // a chosen angle. While the start angle is still the one half a step round, a new count keeps it there.
-    const feetHalfStep = vase.rubberFeet > 0 && Math.abs(vase.rubberFootStartAngle - 180 / vase.rubberFeet) < 1e-6;
-    properties.push(floor({ id: "vase.rubberFeet", label: t("prop.vaseRubberFeet"), value: vase.rubberFeet, min: limits("rubberFeet")[0], max: limits("rubberFeet")[1], step: 1, onChange: (value) => setVase(feetHalfStep && value > 0 ? { rubberFeet: value, rubberFootStartAngle: 180 / Math.max(3, Math.round(value)) } : { rubberFeet: value }) }));
+    // a chosen angle. While nobody has set one, a new count keeps them half a step round (vaseFeetCountPatch).
+    properties.push(floor({ id: "vase.rubberFeet", label: t("prop.vaseRubberFeet"), value: vase.rubberFeet, min: limits("rubberFeet")[0], max: limits("rubberFeet")[1], step: 1, onChange: (value) => setVase(vaseFeetCountPatch(vase, value)) }));
     if (vase.rubberFeet > 0) {
       properties.push(
         floor(range("rubberFootDiameter", "prop.vaseRubberFootDiameter", 0.5)),

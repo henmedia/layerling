@@ -62,6 +62,19 @@ export function vaseSettingsChanges(settings: unknown): Partial<VaseSettings> {
   return changes as Partial<VaseSettings>;
 }
 
+/**
+ * A new count of recesses for feet, with the start angle that goes with it: as long as nobody has set an angle of
+ * their own, the recesses stay half a step round, where they stood before an angle could be set (#2440). A vase
+ * without recesses has the default angle, which is half a step for four of them only.
+ */
+export function vaseFeetCountPatch(before: unknown, rubberFeet: number): Partial<VaseSettings> {
+  const had = normalizeVaseSettings(before);
+  const unset = had.rubberFeet > 0 ? 180 / had.rubberFeet : DEFAULTS.rubberFootStartAngle;
+  if (Math.abs(had.rubberFootStartAngle - unset) > 1e-6) return { rubberFeet };
+  const count = Math.round(rubberFeet);
+  return { rubberFeet, rubberFootStartAngle: count > 0 ? 180 / Math.max(3, count) : DEFAULTS.rubberFootStartAngle };
+}
+
 /** Settings sent as an object or as the JSON text the scene reports; anything else is none. */
 export function parseVaseSettingsInput(value: unknown): Record<string, unknown> | undefined {
   if (value && typeof value === "object" && !Array.isArray(value)) return value as Record<string, unknown>;

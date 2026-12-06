@@ -6,6 +6,10 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+### Plant pot
+
+- **Recesses for feet placed like the drain holes (Discussion #2440, @sealyons; PR #2480, @marcus040473):** The recesses always sat near the rim, half a step round. **Foot center diameter** now sets the circle through their middles (0 keeps them near the rim) and **Foot start angle** where the first one sits, counted like the drain holes. The recess diameter starts at 2 mm instead of 5 mm, for small pegs. The print check says when the recesses stand too close, when the foot circle reaches beyond the bottom, and when a drain hole runs into a recess and is left out. As long as no angle of one's own is set, a new number of recesses keeps them half a step round. Designs saved before keep their recesses where they were.
+
 ### Tape measure
 
 - **Holes and rims on a part full of holes (Discussion #2464, @BigToyBox):** On a filament spool, two discs full of hexagon holes, the tape measure caught the rim of the hub only with the pointer dead on it, and the middle of a hexagon hole hardly at all. The corners of the holes in the disc behind, hidden by the front one, took the click: corners and edges a body hides are now left out. A hexagon, square or other regular polygon hole offers its centre too, a flat wall of a hole no longer offers its own, and what is seen through a small hole, or a corner deep down behind the rim of a wide one, no longer takes the click from it. Measured on that spool, the centre of a hexagon hole is caught from a few pixels off 194 times in 200 instead of 102, and the rim of the hub all round as one whole circle. Checking what a body hides now looks at its surfaces only, not at the points of its edge lines: 4 ms per pointer move on that spool instead of 8 (60 with hidden points left out the old way).

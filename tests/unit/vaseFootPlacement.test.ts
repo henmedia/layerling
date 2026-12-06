@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { floorLayout, normalizeParams } from "@/lib/vase/vase-geometry.mjs";
 import { vaseNote } from "@/lib/vaseNotes";
-import { vaseSettingsChanges } from "@/lib/vaseSettings";
+import { vaseSettingsFromRequest } from "@/lib/vaseRelief";
+import { normalizeVaseSettings, vaseFeetCountPatch, vaseSettingsChanges } from "@/lib/vaseSettings";
 
 /*
  * The recesses for feet placed like the drain holes (Discussion #2440): on a circle of a chosen diameter through their
@@ -36,6 +37,22 @@ describe("vase foot placement", () => {
     expect(degrees(recesses({ ...pot, rubberFeet: 3, rubberFootStartAngle: 0 })[0])).toBeCloseTo(0, 6);
     // Whoever sets the recesses also keeps their start angle, so it is not read as an old setting.
     expect(vaseSettingsChanges({ rubberFeet: 4, rubberFootStartAngle: 45 })).toMatchObject({ rubberFeet: 4, rubberFootStartAngle: 45 });
+  });
+
+  it("keeps a new count half a step round until an angle is set, from no recesses too", () => {
+    const none = normalizeVaseSettings({});
+    for (const count of [3, 4, 6]) {
+      expect(vaseFeetCountPatch(none, count).rubberFootStartAngle).toBeCloseTo(180 / count, 6);
+      expect(normalizeVaseSettings(vaseSettingsFromRequest({ rubberFeet: count }, none)).rubberFootStartAngle).toBeCloseTo(180 / count, 6);
+    }
+    // Down to none and up again: still half a step.
+    const six = normalizeVaseSettings({ ...none, ...vaseFeetCountPatch(none, 6) });
+    const gone = normalizeVaseSettings({ ...six, ...vaseFeetCountPatch(six, 0) });
+    expect(vaseFeetCountPatch(gone, 3).rubberFootStartAngle).toBeCloseTo(60, 6);
+    // An angle of one's own stays, in the panel and for a request.
+    const own = normalizeVaseSettings({ rubberFeet: 4, rubberFootStartAngle: 10 });
+    expect(vaseFeetCountPatch(own, 6)).toEqual({ rubberFeet: 6 });
+    expect(normalizeVaseSettings(vaseSettingsFromRequest({ rubberFeet: 6 }, own)).rubberFootStartAngle).toBe(10);
   });
 
   it("allows recesses smaller than 5 mm", () => {
