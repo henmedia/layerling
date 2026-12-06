@@ -841,6 +841,7 @@ export const MESSAGES_FR: Partial<Record<MessageKey, string>> = {
   "cable.foundStraight": "Chemin trouvé : {length} mm, droit, paroi la plus mince {wall} mm.",
   "cable.tight": "Une courbe est plus serrée que demandé : le corps n'a pas la place pour une plus douce à cet endroit. Réduire « Plus petite courbe », ou choisir une autre entrée ou sortie, aide.",
   "cable.thin": "La paroi est plus mince que demandé à un endroit.",
+  "cable.looseHoles": "Il contourne les perçages qui entrent dans le corps mais ne sont pas encore groupés avec lui.",
   "cable.error.needsBody": "Sélectionnez un corps pour le passage de câble.",
   "cable.error.missed": "Ce n'était pas sur le corps sélectionné. Cliquez sur sa surface.",
   "cable.error.noBody": "Le corps n'a pas pu être lu.",

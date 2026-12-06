@@ -859,6 +859,7 @@ export const MESSAGES_AR: Partial<Record<MessageKey, string>> = {
   "cable.foundStraight": "وُجد الطريق: {length} مم، مستقيم، أرق جدار {wall} مم.",
   "cable.tight": "أحد الانحناءات أضيق من المطلوب: لا مكان في الجسم هناك لانحناء ألطف. يساعد تصغير أصغر انحناء، أو مدخل أو مخرج آخر.",
   "cable.thin": "الجدار أرق من المطلوب في موضع واحد.",
+  "cable.looseHoles": "تلتف القناة حول الثقوب التي تمتد داخل الجسم ولم تُجمَّع معه بعد.",
   "cable.error.needsBody": "اختر جسمًا واحدًا لقناة الكابل.",
   "cable.error.missed": "لم يكن ذلك على الجسم المحدد. انقر على سطحه.",
   "cable.error.noBody": "تعذّرت قراءة الجسم.",

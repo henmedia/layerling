@@ -3,7 +3,9 @@
  * lead (Facebook question about a deer with LEDs). The tool finds the way itself:
  *
  * 1. The body is cut into a grid of little cubes; a cube is inside when a ray up through its column crosses the
- *    surface an odd number of times below it.
+ *    surface an odd number of times below it. A hole that is not yet grouped with the body but reaches into it (a bore
+ *    for an axle, Discussion #2454) is taken out of the grid the same way, so the channel goes round it and not
+ *    through it.
  * 2. Every inside cube learns how far it is from the hull (an exact Euclidean distance transform on the grid).
  * 3. The cheapest walk from cube to cube, where a cube near the hull costs more: the walk keeps to the middle, and
  *    cubes closer to the hull than the channel's radius and its wall are not walked at all.
@@ -69,6 +71,8 @@ export type CableChannelPath = {
   /** Where the tube starts (just outside the entry) and its own axes in the world: +X runs in, -Z is the first bend. */
   start: Vec3;
   axes: { x: Vec3; y: Vec3; z: Vec3 };
+  /** How many holes of their own (not yet grouped with the body) reach into it: the channel goes round them. */
+  holes: number;
 };
 
 export type CableChannelResult = CableChannelPath | { ok: false; error: CableChannelError };
@@ -114,10 +118,15 @@ export type CableGrid = {
   inside: Uint8Array;
   /** Distance from each cube's middle to the hull in mm (0 outside). */
   distance: Float32Array;
+  /** How many of the holes given took cubes out of the body. */
+  holes: number;
 };
 
-/** The body as a grid: inside or not, and how far from the hull. `triangles` are nine numbers each, in the world. */
-export function cableGrid(triangles: ArrayLike<number>, finest = GRID_FINEST): CableGrid | null {
+/**
+ * The body as a grid: inside or not, and how far from the hull. `triangles` are nine numbers each, in the world.
+ * `holes` are the triangles of holes that will cut the body once grouped with it: their cubes count as outside.
+ */
+export function cableGrid(triangles: ArrayLike<number>, finest = GRID_FINEST, holes: readonly ArrayLike<number>[] = []): CableGrid | null {
   if (triangles.length < 9) return null;
   const min: Vec3 = [Infinity, Infinity, Infinity], max: Vec3 = [-Infinity, -Infinity, -Infinity];
   for (let i = 0; i < triangles.length; i += 1) {
@@ -131,12 +140,22 @@ export function cableGrid(triangles: ArrayLike<number>, finest = GRID_FINEST): C
   // One empty cube all round, so every inside cube has an outside one to measure against.
   const origin: Vec3 = [min[0] - step, min[1] - step, min[2] - step];
   const n: [number, number, number] = [0, 1, 2].map((axis) => Math.ceil((max[axis] - min[axis]) / step) + 2) as [number, number, number];
-  const [nx, ny, nz] = n;
-  const inside = new Uint8Array(nx * ny * nz);
-  // Each column (x, z) collects the heights where it crosses the surface; the triangles are sorted into the columns
-  // their shadow covers first. A hair's breadth off the cube's middle, so a column never runs along an edge.
+  const inside = new Uint8Array(n[0] * n[1] * n[2]);
+  fillColumns(triangles, origin, step, n, inside, 1);
+  let reaching = 0;
+  for (const hole of holes) if (fillColumns(hole, origin, step, n, inside, 0) > 0) reaching += 1;
+  return { origin, step, n, inside, distance: distanceToHull(inside, n, step), holes: reaching };
+}
+
+/**
+ * Sets every cube between the surface's crossings in each column (x, z) to `value`: 1 to fill a body in, 0 to take a
+ * hole out of it. The triangles are sorted into the columns their shadow covers first. A hair's breadth off the cube's
+ * middle, so a column never runs along an edge. Returns how many cubes changed.
+ */
+function fillColumns(triangles: ArrayLike<number>, origin: Vec3, step: number, [nx, ny, nz]: [number, number, number], inside: Uint8Array, value: 0 | 1) {
   const crossings: number[][] = Array.from({ length: nx * nz }, () => []);
   const jitter = step * 1.3e-4;
+  let changed = 0;
   for (let t = 0; t + 8 < triangles.length; t += 9) {
     const ax = triangles[t], ay = triangles[t + 1], az = triangles[t + 2];
     const bx = triangles[t + 3], by = triangles[t + 4], bz = triangles[t + 5];
@@ -165,10 +184,14 @@ export function cableGrid(triangles: ArrayLike<number>, finest = GRID_FINEST): C
     for (let pair = 0; pair + 1 < ys.length; pair += 2) {
       const j0 = Math.max(0, Math.ceil((ys[pair] - origin[1]) / step - 0.5));
       const j1 = Math.min(ny - 1, Math.floor((ys[pair + 1] - origin[1]) / step - 0.5));
-      for (let j = j0; j <= j1; j += 1) inside[(i * ny + j) * nz + k] = 1;
+      for (let j = j0; j <= j1; j += 1) {
+        const index = (i * ny + j) * nz + k;
+        if (inside[index] !== value) changed += 1;
+        inside[index] = value;
+      }
     }
   });
-  return { origin, step, n, inside, distance: distanceToHull(inside, n, step) };
+  return changed;
 }
 
 /**
@@ -546,6 +569,7 @@ function buildChain(grid: CableGrid, entry: CableEnd, exit: CableEnd, options: C
     thin: minWall < options.minWall - Math.max(0.05, grid.step * 0.25),
     start,
     axes: { x: tangent0, y: yAxis, z: zAxis },
+    holes: grid.holes ?? 0,
   };
 }
 

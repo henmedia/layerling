@@ -807,6 +807,7 @@ export const MESSAGES_ZH_TW: Partial<Record<MessageKey, string>> = {
   "cable.foundStraight": "已找到路徑：{length} mm，筆直，最薄的壁 {wall} mm。",
   "cable.tight": "有一個彎比要求的更急：主體在那裡沒有空間放更平緩的彎。調小最小彎曲，或換個入口或出口會有幫助。",
   "cable.thin": "有一處的壁比要求的更薄。",
+  "cable.looseHoles": "它會繞開伸入主體但尚未與其組合的孔。",
   "cable.error.needsBody": "請為線材通道選擇一個主體。",
   "cable.error.missed": "點擊的位置不在所選主體上。請點擊它的表面。",
   "cable.error.noBody": "無法讀取該主體。",

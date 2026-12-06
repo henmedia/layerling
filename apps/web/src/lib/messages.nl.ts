@@ -850,6 +850,7 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "cable.foundStraight": "Weg gevonden: {length} mm, recht, dunste wand {wall} mm.",
   "cable.tight": "Een bocht is krapper dan gevraagd: de vorm heeft daar geen ruimte voor een zachtere. Een kleinere waarde bij Kleinste bocht, of een andere in- of uitgang, helpt.",
   "cable.thin": "De wand is op één plek dunner dan gevraagd.",
+  "cable.looseHoles": "Hij gaat om de gaten heen die in het lichaam reiken maar er nog niet mee gegroepeerd zijn.",
   "cable.error.needsBody": "Selecteer één vorm voor het kabelkanaal.",
   "cable.error.missed": "Dat was niet op de geselecteerde vorm. Klik op het oppervlak ervan.",
   "cable.error.noBody": "De vorm kon niet worden gelezen.",

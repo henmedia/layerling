@@ -839,6 +839,7 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "cable.foundStraight": "Reitti löytyi: pituus {length} mm, suora, ohuin seinämä {wall} mm.",
   "cable.tight": "Yksi mutka on toivottua tiukempi: kappaleessa ei ole siinä kohtaa tilaa loivemmalle mutkalle. Pienempi arvo asetukselle ”Pienin mutka” tai toinen sisäänmeno tai ulostulo auttaa.",
   "cable.thin": "Seinämä on yhdessä kohdassa toivottua ohuempi.",
+  "cable.looseHoles": "Se kiertää reiät, jotka ulottuvat kappaleeseen mutta joita ei ole vielä ryhmitelty sen kanssa.",
   "cable.error.needsBody": "Valitse yksi kappale kaapelikanavaa varten.",
   "cable.error.missed": "Napsautus ei osunut valittuun kappaleeseen. Napsauta sen pintaa.",
   "cable.error.noBody": "Kappaletta ei voitu lukea.",

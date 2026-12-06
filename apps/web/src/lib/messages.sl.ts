@@ -688,6 +688,7 @@ export const MESSAGES_SL: Partial<Record<MessageKey, string>> = {
   "cable.foundStraight": "Pot najdena: {length} mm, ravna, najtanjša stena {wall} mm.",
   "cable.tight": "En lok je ožji od želenega: telo tam nima prostora za blažjega. Pomaga manjša vrednost pri Najmanjši lok ali drug vhod ali izhod.",
   "cable.thin": "Stena je na enem mestu tanjša od želene.",
+  "cable.looseHoles": "Obide luknje, ki segajo v telo, a še niso združene z njim.",
   "cable.error.needsBody": "Izberi eno telo za kabelski kanal.",
   "cable.error.missed": "To ni bilo na izbranem telesu. Klikni na njegovo površino.",
   "cable.error.noBody": "Telesa ni bilo mogoče prebrati.",

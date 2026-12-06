@@ -851,6 +851,7 @@ export const MESSAGES_EN = {
   "cable.foundStraight": "Way found: {length} mm, straight, thinnest wall {wall} mm.",
   "cable.tight": "A bend is tighter than asked: the body has no room for a gentler one there. A smaller value for Smallest bend, or another entry or exit, helps.",
   "cable.thin": "The wall is thinner than asked in one place.",
+  "cable.looseHoles": "It goes round the holes that reach into the body but are not grouped with it yet.",
   "cable.error.needsBody": "Select one body for the cable channel.",
   "cable.error.missed": "That was not on the selected body. Click on its surface.",
   "cable.error.noBody": "The body could not be read.",

@@ -850,6 +850,7 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "cable.foundStraight": "Weg gefunden: {length} mm, gerade, dünnste Wand {wall} mm.",
   "cable.tight": "Ein Bogen ist enger als gewünscht: Der Körper hat dort keinen Platz für einen sanfteren. Ein kleinerer Wert bei „Kleinster Bogen“ oder ein anderer Eingang oder Ausgang hilft.",
   "cable.thin": "Die Wand ist an einer Stelle dünner als gewünscht.",
+  "cable.looseHoles": "Er geht um die Aussparungen herum, die in den Körper reichen, aber noch nicht mit ihm gruppiert sind.",
   "cable.error.needsBody": "Wähle einen Körper für den Kabelkanal aus.",
   "cable.error.missed": "Das war nicht auf dem ausgewählten Körper. Klicke auf seine Oberfläche.",
   "cable.error.noBody": "Der Körper ließ sich nicht lesen.",

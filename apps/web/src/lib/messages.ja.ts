@@ -847,6 +847,7 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "cable.foundStraight": "道が見つかりました：長さ{length} mm、まっすぐ、いちばんうすい壁{wall} mm。",
   "cable.tight": "指定よりきつい曲げがあります。そこにはゆるやかに曲げる場所がありません。「いちばん小さい曲げ」の値を小さくするか、入口や出口を変えてください。",
   "cable.thin": "1か所、壁が指定よりうすくなっています。",
+  "cable.looseHoles": "本体に入り込んでいて、まだグループ化されていない穴は避けて通ります。",
   "cable.error.needsBody": "ケーブルの通り道を作るボディを1つ選んでください。",
   "cable.error.missed": "選んだボディの上ではありません。ボディの表面をクリックしてください。",
   "cable.error.noBody": "ボディを読み取れませんでした。",
