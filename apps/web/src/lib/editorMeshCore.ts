@@ -1561,7 +1561,65 @@ function signatureMapsDiffer(a: Map<string, number>, b: Map<string, number>) {
   return false;
 }
 
+/**
+ * The triangles on the grid of `tolerance`, each with its three corners in one order, nine numbers a triangle, and the
+ * triangles in one order too: two lists of the same triangles, in any order and starting at any corner, come out alike.
+ * Null where a corner is not a finite number, which the texts below compare as they always did.
+ */
+function sortedGridTriangles(count: number, corner: (triangle: number, index: number) => number, tolerance: number) {
+  const grid = new Float64Array(count * 9);
+  const point = (at: number, a: number, b: number) => grid[at + a] - grid[at + b] || grid[at + a + 1] - grid[at + b + 1] || grid[at + a + 2] - grid[at + b + 2];
+  const swap = (at: number, a: number, b: number) => {
+    for (let k = 0; k < 3; k += 1) {
+      const kept = grid[at + a + k];
+      grid[at + a + k] = grid[at + b + k];
+      grid[at + b + k] = kept;
+    }
+  };
+  for (let triangle = 0; triangle < count; triangle += 1) {
+    const at = triangle * 9;
+    for (let index = 0; index < 9; index += 1) {
+      // As quantizedPointKey: `+ 0` makes -0 the 0 its text was.
+      const value = Math.round(corner(triangle, index) / tolerance) + 0;
+      if (!Number.isFinite(value)) return null;
+      grid[at + index] = value;
+    }
+    if (point(at, 0, 3) > 0) swap(at, 0, 3);
+    if (point(at, 3, 6) > 0) swap(at, 3, 6);
+    if (point(at, 0, 3) > 0) swap(at, 0, 3);
+  }
+  const order = new Uint32Array(count);
+  for (let triangle = 0; triangle < count; triangle += 1) order[triangle] = triangle;
+  order.sort((a, b) => {
+    const at = a * 9, bt = b * 9;
+    for (let index = 0; index < 9; index += 1) {
+      const step = grid[at + index] - grid[bt + index];
+      if (step !== 0) return step;
+    }
+    return 0;
+  });
+  return { grid, order };
+}
+
 export function positionsDifferFromMeshData(positions: number[], mesh: MeshData, tolerance = 0.0005) {
+  if (Math.floor(positions.length / 9) !== mesh.faces.length) {
+    return true;
+  }
+  // Numbers on the grid, sorted, instead of a text per corner and per triangle in two maps: the same answer, without
+  // four texts and three lists for every triangle.
+  const count = mesh.faces.length;
+  const ours = sortedGridTriangles(count, (triangle, index) => positions[triangle * 9 + index], tolerance);
+  const theirs = sortedGridTriangles(count, (triangle, index) => mesh.vertices[mesh.faces[triangle][Math.floor(index / 3)]][index % 3], tolerance);
+  if (!ours || !theirs) return signatureMapsDiffer(positionsSignatureMap(positions, tolerance), meshSignatureMap(mesh, tolerance));
+  for (let rank = 0; rank < count; rank += 1) {
+    const a = ours.order[rank] * 9, b = theirs.order[rank] * 9;
+    for (let index = 0; index < 9; index += 1) if (ours.grid[a + index] !== theirs.grid[b + index]) return true;
+  }
+  return false;
+}
+
+/** The comparison as it was, by a text per triangle; kept for a list with a corner that is not a number, and for the tests. */
+export function positionsDifferFromMeshDataByText(positions: number[], mesh: MeshData, tolerance = 0.0005) {
   if (Math.floor(positions.length / 9) !== mesh.faces.length) {
     return true;
   }
