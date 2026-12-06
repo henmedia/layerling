@@ -109,7 +109,12 @@ export function normalizeToolInsertSettings(input: Partial<ToolInsertSettings> |
 }
 
 /** A picture of tools seen straight from above and true to scale: a sheet read out of a photo, or a drawing. */
-export type ToolPicture = { pixels: RasterPixels; pixelsPerMm: number };
+export type ToolPicture = {
+  pixels: RasterPixels;
+  pixelsPerMm: number;
+  /** Pixels of a sheet the photo did not show (#2427), 1 each: paper, never tool, and left out when the paper is measured. */
+  outside?: Uint8Array;
+};
 
 /** How far a colour must lie from the paper's to count as tool at a sensitivity, 0 to 1. */
 const LOWEST_DIFFERENCE = 0.02;
@@ -123,7 +128,7 @@ const CLOSED_GAP = 0.75;
 const DISTANCE_SLOPE = 40;
 
 /** How much every pixel differs from the paper, 0 to 1, the paper's light evened out; and which pixels the paper's are. */
-function paperDifference({ width, height, data }: RasterPixels) {
+function paperDifference({ width, height, data }: RasterPixels, outside?: Uint8Array) {
   const count = width * height;
   const colour = new Float32Array(count * 3);
   const light = new Float32Array(count);
@@ -134,17 +139,19 @@ function paperDifference({ width, height, data }: RasterPixels) {
     for (let channel = 0; channel < 3; channel += 1) colour[index * 3 + channel] = data[at + channel] * opacity + 255 * (1 - opacity);
     light[index] = 0.2126 * colour[index * 3] + 0.7152 * colour[index * 3 + 1] + 0.0722 * colour[index * 3 + 2];
   }
+  // Pixels the photo did not show have no light of their own: they take no part in measuring the paper.
+  const shown = (index: number) => !outside?.[index];
   // The paper is the lighter part. Its light as a plane - brighter towards the lamp - fitted to its pixels.
-  let level = splitLevel(light);
+  let level = splitLevel(outside ? light.filter((_, index) => shown(index)) : light);
   let lightest = 0;
-  for (let index = 0; index < count; index += 1) lightest = Math.max(lightest, light[index]);
+  for (let index = 0; index < count; index += 1) if (shown(index)) lightest = Math.max(lightest, light[index]);
   // A picture that is paper all over splits somewhere in the paper's own grain: everything light is paper then.
   if (lightest - level < 12) level = lightest - 24;
   const sums = [0, 0, 0, 0, 0, 0, 0, 0, 0];
   for (let y = 0; y < height; y += 2) {
     for (let x = 0; x < width; x += 2) {
       const value = light[y * width + x];
-      if (value <= level) continue;
+      if (value <= level || !shown(y * width + x)) continue;
       sums[0] += 1; sums[1] += x; sums[2] += y; sums[3] += x * x; sums[4] += x * y; sums[5] += y * y;
       sums[6] += value; sums[7] += value * x; sums[8] += value * y;
     }
@@ -167,7 +174,7 @@ function paperDifference({ width, height, data }: RasterPixels) {
   for (let y = 0; y < height; y += 2) {
     for (let x = 0; x < width; x += 2) {
       const index = y * width + x;
-      if (light[index] <= level) continue;
+      if (light[index] <= level || !shown(index)) continue;
       const gain = gainAt(x, y);
       for (let channel = 0; channel < 3; channel += 1) paper[channel] += colour[index * 3 + channel] / gain;
       papers += 1;
@@ -178,6 +185,7 @@ function paperDifference({ width, height, data }: RasterPixels) {
   for (let y = 0; y < height; y += 1) {
     for (let x = 0; x < width; x += 1) {
       const index = y * width + x;
+      if (!shown(index)) continue;
       const gain = gainAt(x, y);
       let most = 0;
       for (let channel = 0; channel < 3; channel += 1) most = Math.max(most, Math.abs(colour[index * 3 + channel] / gain - paper[channel]));
@@ -192,9 +200,9 @@ function paperDifference({ width, height, data }: RasterPixels) {
  * picture's colours split into paper and tool, so the soft shadow beside a tool stays paper.
  */
 export function defaultToolSensitivity(picture: ToolPicture) {
-  const difference = paperDifference(picture.pixels);
-  const levels = new Float32Array(difference.length);
-  for (let index = 0; index < difference.length; index += 1) levels[index] = difference[index] * 255;
+  const difference = paperDifference(picture.pixels, picture.outside);
+  const levels: number[] = [];
+  for (let index = 0; index < difference.length; index += 1) if (!picture.outside?.[index]) levels.push(difference[index] * 255);
   const start = Math.min(HIGHEST_DIFFERENCE, Math.max(0.08, splitLevel(levels) / 255 / 2));
   return Math.round(100 * (1 - (start - LOWEST_DIFFERENCE) / (HIGHEST_DIFFERENCE - LOWEST_DIFFERENCE)));
 }
@@ -322,7 +330,7 @@ export type ToolField = {
  */
 export function toolField(picture: ToolPicture, sensitivity: number): ToolField {
   const { pixels, pixelsPerMm } = picture;
-  const difference = paperDifference(pixels);
+  const difference = paperDifference(pixels, picture.outside);
   const limit = differenceAt(sensitivity);
   const pad = Math.ceil((MAX_TOOL_INSERT_CLEARANCE + CLOSED_GAP) * pixelsPerMm) + 4;
   const width = pixels.width + 2 * pad;

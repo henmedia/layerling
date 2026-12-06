@@ -25,6 +25,7 @@ import {
   MIN_TOOL_INSERT_POCKET_DEPTH,
   MIN_TOOL_INSERT_RIM,
   MIN_TOOL_INSERT_SIZE,
+  defaultToolSensitivity,
   pocketOutline,
   TOOL_INSERT_DEFAULTS,
   toolField,
@@ -42,7 +43,7 @@ const PAPER: Colour = [244, 244, 240];
 const TOOL: Colour = [30, 30, 34];
 
 /** A photo of an A4 sheet lying crosswise on a table, seen at `corners`, with a bar of 100 x 30 mm on it, 60 mm from the left and 50 mm from the top. */
-function photo(width: number, height: number, corners: PaperCorners, table: Colour = TABLE) {
+function photo(width: number, height: number, corners: PaperCorners, table: Colour = TABLE, paper: Colour = PAPER) {
   const toSheet = projectionBetween(corners, [{ x: 0, y: 0 }, { x: 297, y: 0 }, { x: 297, y: 210 }, { x: 0, y: 210 }])!;
   const data = new Uint8ClampedArray(width * height * 4);
   for (let y = 0; y < height; y += 1) {
@@ -53,7 +54,7 @@ function photo(width: number, height: number, corners: PaperCorners, table: Colo
           const spot = projected(toSheet, { x: x + (sx + 0.5) / 3, y: y + (sy + 0.5) / 3 });
           const onSheet = spot.x >= 0 && spot.x <= 297 && spot.y >= 0 && spot.y <= 210;
           const onTool = spot.x >= 60 && spot.x <= 160 && spot.y >= 50 && spot.y <= 80;
-          const colour = onTool ? TOOL : onSheet ? PAPER : table;
+          const colour = onTool ? TOOL : onSheet ? paper : table;
           colour.forEach((value, channel) => { sum[channel] += value / 9; });
         }
       }
@@ -103,6 +104,22 @@ describe("toolPhotoSheet", () => {
     expect(Math.abs(box!.maxX - box!.minX - 100)).toBeLessThan(1);
     // Corners that cross make no sheet.
     expect(toolPhotoSheet(pale, { format: "a4" }, [SLANTED[0], SLANTED[2], SLANTED[1], SLANTED[3]]).picture).toBeNull();
+  });
+
+  it("finds only the tool on a sheet the photo cut off, also on dim and warm paper (#2427, Antigravity)", () => {
+    // The photo ends at x = 620: the sheet's bottom right corner (706.8, 458.1) and part of its right side lie outside.
+    const warm: Colour = [195, 185, 165];
+    const sheet = toolPhotoSheet(photo(620, 560, SLANTED, TABLE, warm), { format: "a4" }, SLANTED);
+    const picture = sheet.picture!;
+    expect(picture.outside?.some((value) => value === 1)).toBe(true);
+    const { rings, box } = pocketOutline(toolField(picture, defaultToolSensitivity(picture)), 0);
+    expect(rings).toHaveLength(1);
+    expect(Math.abs(box!.maxX - box!.minX - 100)).toBeLessThan(1);
+    expect(Math.abs(box!.maxY - box!.minY - 30)).toBeLessThan(1);
+    // The part beyond the photo shows the paper's colour, not white and not the table.
+    const { width, height, data } = picture.pixels;
+    const corner = ((height - 1) * width + width - 1) * 4;
+    [...data.slice(corner, corner + 3)].forEach((value, channel) => expect(Math.abs(value - warm[channel])).toBeLessThan(6));
   });
 
   it("says so when it finds no sheet, and offers a frame to drag onto it", () => {
@@ -202,7 +219,7 @@ describe("layerling_create_tool_insert", () => {
     expect(properties.paperWidth).toMatchObject({ minimum: MIN_PAPER_SIDE, maximum: MAX_PAPER_SIDE });
     expect(properties.paperHeight).toMatchObject({ minimum: MIN_PAPER_SIDE, maximum: MAX_PAPER_SIDE });
     expect(properties.corners).toMatchObject({ type: "array", minItems: 4, maxItems: 4 });
-    expect(properties.corners.items).toMatchObject({ type: "array", minItems: 2, maxItems: 2, items: { type: "number" } });
+    expect(properties.corners.items).toMatchObject({ type: "array", minItems: 2, maxItems: 2, items: { type: "number", minimum: -1, maximum: 2 } });
     expect(properties.drawingWidth).toMatchObject({ minimum: MIN_DRAWING_WIDTH, maximum: MAX_DRAWING_WIDTH });
   });
 

@@ -456,6 +456,11 @@ export type FlatPaper = {
   /** The part of the sheet the picture shows, in mm: the sheet without the strip left out along its edges. */
   width: number;
   height: number;
+  /**
+   * The pixels of the sheet the photo does not show (a corner it cut off, #2427), 1 each, or none when it shows it
+   * all. They carry the colour of the paper beside them, for the eye; the tools are looked for only outside them.
+   */
+  outside?: Uint8Array;
 };
 
 /** The longer side of a sheet's picture, in pixels at most: what the tracer takes. */
@@ -483,15 +488,18 @@ export function flatPaper(pixels: RasterPixels, corners: PaperCorners, size: { w
   const width = Math.max(1, Math.round(shown.width * pixelsPerMm));
   const height = Math.max(1, Math.round(shown.height * pixelsPerMm));
   const data = new Uint8ClampedArray(width * height * 4);
+  const outside = new Uint8Array(width * height);
+  let anyOutside = false;
   const source = pixels.data;
   for (let row = 0; row < height; row += 1) {
     for (let column = 0; column < width; column += 1) {
       const spot = projected(matrix, { x: margin + (column + 0.5) / pixelsPerMm, y: margin + (row + 0.5) / pixelsPerMm });
       const at = (row * width + column) * 4;
-      // A part of the sheet the photo does not show (a corner dragged past its edge, #2427) is blank paper:
+      // A part of the sheet the photo does not show (a corner dragged past its edge, #2427) is marked, not read:
       // the photo's edge drawn out over it would put the table in as a tool.
       if (!(spot.x >= 0 && spot.y >= 0 && spot.x <= pixels.width && spot.y <= pixels.height)) {
-        data.fill(255, at, at + 4);
+        outside[row * width + column] = 1;
+        anyOutside = true;
         continue;
       }
       // Pixel centres lie at the half: the photo's pixel (0, 0) covers 0 to 1.
@@ -510,5 +518,28 @@ export function flatPaper(pixels: RasterPixels, corners: PaperCorners, size: { w
       }
     }
   }
-  return { pixels: { width, height, data }, pixelsPerMm, width: shown.width, height: shown.height };
+  if (anyOutside) fillWithPaper(data, outside);
+  return { pixels: { width, height, data }, pixelsPerMm, width: shown.width, height: shown.height, ...(anyOutside ? { outside } : {}) };
+}
+
+/**
+ * The pixels marked outside painted in the colour of the paper the picture shows: the lighter part of the rest,
+ * so the part of the sheet beyond the photo looks like the sheet and not like a hole in it.
+ */
+function fillWithPaper(data: Uint8ClampedArray, outside: Uint8Array) {
+  const light = (index: number) => 0.2126 * data[index * 4] + 0.7152 * data[index * 4 + 1] + 0.0722 * data[index * 4 + 2];
+  const shown: number[] = [];
+  for (let index = 0; index < outside.length; index += 1) if (!outside[index]) shown.push(light(index));
+  const level = shown.length ? splitLevel(shown) : 0;
+  const sum = [0, 0, 0];
+  let count = 0;
+  for (let index = 0; index < outside.length; index += 1) {
+    if (outside[index] || light(index) <= level) continue;
+    for (let channel = 0; channel < 3; channel += 1) sum[channel] += data[index * 4 + channel];
+    count += 1;
+  }
+  const paper = count ? sum.map((value) => Math.round(value / count)) : [255, 255, 255];
+  for (let index = 0; index < outside.length; index += 1) {
+    if (outside[index]) data.set([paper[0], paper[1], paper[2], 255], index * 4);
+  }
 }

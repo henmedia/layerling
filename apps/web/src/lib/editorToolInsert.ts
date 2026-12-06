@@ -50,7 +50,7 @@ export function toolPhotoSheet(photo: RasterPixels, paper: { format?: PaperForma
   const used = corners ?? found ?? fallbackPaperCorners(photo);
   const size = paperSizeInPicture(used, paperSides(paper.format ?? DEFAULT_PAPER_FORMAT, paper));
   const flat = paperCornersUsable(used) ? flatPaper(photo, used, size) : null;
-  return { corners: used, found: Boolean(corners ?? found), picture: flat ? { pixels: flat.pixels, pixelsPerMm: flat.pixelsPerMm } : null, size };
+  return { corners: used, found: Boolean(corners ?? found), picture: flat ? { pixels: flat.pixels, pixelsPerMm: flat.pixelsPerMm, ...(flat.outside ? { outside: flat.outside } : {}) } : null, size };
 }
 
 /** A drawing read from an SVG file: its outlines as a sketch, and how wide they are as the file states its units, in mm. */

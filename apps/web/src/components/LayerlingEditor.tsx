@@ -63,7 +63,7 @@ import { IconTagPanel } from "@/components/workplane/IconTagPanel";
 import { QrCodePanel } from "@/components/workplane/QrCodePanel";
 import { ToolInsertPanel } from "@/components/workplane/ToolInsertPanel";
 import { TOOL_PHOTO_SIDE, toolDrawingFromSvg, toolDrawingPicture, toolInsertShape, toolPhotoSheet } from "@/lib/editorToolInsert";
-import { MAX_PAPER_SIDE, MIN_PAPER_SIDE, PAPER_CORNER_REACH, PAPER_FORMAT_IDS, normalizePaperFormat, paperCornerReach, type PaperCorners } from "@/lib/paperPhoto";
+import { MAX_PAPER_SIDE, MIN_PAPER_SIDE, PAPER_FORMAT_IDS, normalizePaperFormat, type PaperCorners } from "@/lib/paperPhoto";
 import {
   defaultToolSensitivity,
   MAX_DRAWING_WIDTH,
@@ -19092,10 +19092,10 @@ export function LayerlingEditor({
           let corners: PaperCorners | null = null;
           if (params.corners !== undefined) {
             const given = Array.isArray(params.corners) ? params.corners : [];
-            // A corner the photo cut off lies outside 0 to 1, as far past the edge as the window lets it be dragged (#2427).
-            const reach = paperCornerReach(photo);
-            const points = given.map((entry) => (Array.isArray(entry) && entry.length === 2 && inRange(entry[0], -reach / photo.width, 1 + reach / photo.width) && inRange(entry[1], -reach / photo.height, 1 + reach / photo.height) ? { x: (entry[0] as number) * photo.width, y: (entry[1] as number) * photo.height } : null));
-            if (points.length !== 4 || points.some((point) => !point)) throw new Error(`corners must be four [x, y] pairs as shares of the photo's width and height, 0 to 1 inside the photo; a corner the photo cut off may lie up to ${Math.round(PAPER_CORNER_REACH * 100)}% of the photo's longer side past its edge: top left, top right, bottom right, bottom left`);
+            // A corner the photo cut off lies outside 0 to 1 (#2427): as far as a whole photo past the edge, so the corners
+            // the answer gives back, found outside the photo, are taken again.
+            const points = given.map((entry) => (Array.isArray(entry) && entry.length === 2 && entry.every((value) => inRange(value, -1, 2)) ? { x: (entry[0] as number) * photo.width, y: (entry[1] as number) * photo.height } : null));
+            if (points.length !== 4 || points.some((point) => !point)) throw new Error("corners must be four [x, y] pairs as shares of the photo's width and height, 0 to 1 inside the photo; a corner the photo cut off may lie outside, from -1 to 2: top left, top right, bottom right, bottom left");
             corners = points as PaperCorners;
           }
           const read = toolPhotoSheet(photo, { format, width: params.paperWidth as number | undefined, height: params.paperHeight as number | undefined }, corners);

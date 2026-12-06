@@ -212,7 +212,7 @@ describe("flatPaper", () => {
     expect(dark / flat.pixelsPerMm ** 2).toBeCloseTo(tool.width * tool.height, -2);
   });
 
-  it("reads the part of a sheet the photo cut off as blank paper, not as the table at the photo's edge (#2427)", () => {
+  it("marks the part of a sheet the photo cut off and paints it as paper, not as the table at the photo's edge (#2427)", () => {
     const tool = { x: 60, y: 50, width: 160, height: 30 };
     // The photo ends at x = 680: the sheet's bottom right corner (706.8, 458.1) lies outside it, its right side partly too.
     const source = photo(680, 560, SLANTED, A4_CROSSWISE, tool);
@@ -230,9 +230,11 @@ describe("flatPaper", () => {
     // Only the tool is dark: no strip of table drawn out over the part beyond the photo's edge.
     expect(right / flat.pixelsPerMm + 3).toBeCloseTo(tool.x + tool.width, 0);
     expect(dark / flat.pixelsPerMm ** 2).toBeCloseTo(tool.width * tool.height, -2);
-    // The sheet's bottom right, which the photo does not show, is white.
-    const corner = ((flat.pixels.height - 1) * flat.pixels.width + flat.pixels.width - 1) * 4;
-    expect([...flat.pixels.data.slice(corner, corner + 4)]).toEqual([255, 255, 255, 255]);
+    // The sheet's bottom right, which the photo does not show, is marked and carries the paper's colour.
+    const last = flat.pixels.height * flat.pixels.width - 1;
+    expect(flat.outside?.[last]).toBe(1);
+    expect(flat.outside?.[0]).toBe(0);
+    expect([...flat.pixels.data.slice(last * 4, last * 4 + 4)]).toEqual([...PAPER, 255]);
   });
 
   it("reads nothing out of corners that make no sheet", () => {

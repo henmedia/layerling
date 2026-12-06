@@ -220,14 +220,24 @@ export function ToolInsertPanel({ workspace, onClose, onCreate }: {
   const shownCorners = dragged?.corners ?? corners;
   const photo = source?.kind === "photo" ? source.photo : null;
   const handle = photo ? Math.max(photo.width, photo.height) / 40 : 0;
-  // Room round the photo: a corner of the sheet the photo cut off is dragged out to where it lies (#2427).
+  // Room round the photo: a corner of the sheet the photo cut off is dragged out to where it lies (#2427). A corner
+  // found further out widens the room to it, so it can still be seen and grabbed; the view keeps that room while a
+  // corner is dragged, as it is taken from the corners set, not the one moving.
   const reach = photo ? paperCornerReach(photo) : 0;
+  const room = photo
+    ? {
+        left: Math.min(-reach, ...(corners ?? []).map((corner) => corner.x)),
+        top: Math.min(-reach, ...(corners ?? []).map((corner) => corner.y)),
+        right: Math.max(photo.width + reach, ...(corners ?? []).map((corner) => corner.x)),
+        bottom: Math.max(photo.height + reach, ...(corners ?? []).map((corner) => corner.y)),
+      }
+    : null;
   const moveCorner = (event: React.PointerEvent) => {
-    if (!dragged || !photo) return;
+    if (!dragged || !photo || !room) return;
     const spot = pointerIn(sheetRef.current, event);
     if (!spot) return;
     const next = [...dragged.corners] as PaperCorners;
-    next[dragged.index] = { x: Math.min(photo.width + reach, Math.max(-reach, spot.x)), y: Math.min(photo.height + reach, Math.max(-reach, spot.y)) };
+    next[dragged.index] = { x: Math.min(room.right, Math.max(room.left, spot.x)), y: Math.min(room.bottom, Math.max(room.top, spot.y)) };
     setDragged({ index: dragged.index, corners: next });
   };
   const dropCorner = () => {
@@ -352,16 +362,17 @@ export function ToolInsertPanel({ workspace, onClose, onCreate }: {
           </div>
         ) : null}
         <div className="icon-tag-preview tool-insert-preview" aria-label={t("toolInsert.preview")}>
-          {showSheet && photo && shownCorners ? (
+          {showSheet && photo && shownCorners && room ? (
             <svg
               ref={sheetRef}
-              viewBox={`${-reach} ${-reach} ${photo.width + 2 * reach} ${photo.height + 2 * reach}`}
+              // The room for the corners, and half a handle more, so a handle at its edge is seen whole.
+              viewBox={`${room.left - handle} ${room.top - handle} ${room.right - room.left + 2 * handle} ${room.bottom - room.top + 2 * handle}`}
               data-testid="tool-insert-sheet"
               onPointerMove={moveCorner}
               onPointerUp={dropCorner}
               onPointerCancel={dropCorner}
             >
-              <rect x={-reach} y={-reach} width={photo.width + 2 * reach} height={photo.height + 2 * reach} fill="#9aa1a8" opacity={0.35} />
+              <rect x={room.left - handle} y={room.top - handle} width={room.right - room.left + 2 * handle} height={room.bottom - room.top + 2 * handle} fill="#9aa1a8" opacity={0.35} />
               {source?.kind === "photo" && source.url ? <image href={source.url} x={0} y={0} width={photo.width} height={photo.height} preserveAspectRatio="none" /> : null}
               <polygon className="tool-insert-sheet-edge" points={shownCorners.map((corner) => `${corner.x},${corner.y}`).join(" ")} />
               {shownCorners.map((corner, index) => (

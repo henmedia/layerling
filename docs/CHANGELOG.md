@@ -8,7 +8,7 @@ code still carries it - so a lower number further down is older, not newer.
 
 ### Tool insert
 
-- **A corner of the sheet that the photo cut off can be set where it lies (Discussion #2427, @9ballrider):** The view with the sheet showed only the photo, and a corner could not be dragged past its edge. A corner the photo cut off, found outside it or meant to be there, could not be grabbed or set, so the sheet was read out skewed and the pockets came out the wrong size. The view now leaves room round the photo, 15% of its longer side, and the corners can be dragged into it. The part of the sheet the photo does not show is read as blank paper; before, the photo's edge was drawn out over it and a dark table came in as a tool. `layerling_create_tool_insert` takes such corners too, below 0 or above 1.
+- **A corner of the sheet that the photo cut off can be set where it lies (Discussion #2427, @9ballrider):** The view with the sheet showed only the photo, and a corner could not be dragged past its edge. A corner the photo cut off, found outside it or meant to be there, could not be grabbed or set, so the sheet was read out skewed and the pockets came out the wrong size. The view now leaves room round the photo, 15% of its longer side and more where a corner was found further out, and the corners can be dragged into it. The part of the sheet the photo does not show is left out when the paper and the tools are measured and is shown in the paper's colour; before, the photo's edge was drawn out over it and a dark table came in as a tool. `layerling_create_tool_insert` takes such corners too (-1 to 2), also the ones its answer gives back.
 
 ### Gridfinity
 
