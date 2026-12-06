@@ -207,6 +207,11 @@
   font: 500 11px/1 var(--font-ui);
 }
 
+/* The line under the text field while writing can run over two lines. */
+.note-card > .note-hint {
+  line-height: 1.35;
+}
+
 /* Solange das Werkzeug an ist, sagt der Zeiger, dass der naechste Klick eine
    Notiz setzt. */
 .workplane-wrap.note-mode .three-workplane-host,

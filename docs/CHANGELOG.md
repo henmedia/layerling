@@ -26,6 +26,10 @@ code still carries it - so a lower number further down is older, not newer.
 
 - **Fold the whole ribbon at once, hover hints off only on the workplane (Discussion #2459, @SteveThomas-US):** Keeping the ribbon short meant setting **Always folded** for each group by itself. **Fold all** above the list of groups under Settings → Ribbon now folds every group into its one button in one click, and each opens under the mouse; once all are folded the button reads **Unfold all** and lets them fold only when the window has no room again. **Hover hints** switched off took the labels away everywhere, the ribbon's too. Below it, **Off only on the workplane** keeps them in the ribbon, the view bar, the view cube and the windows and takes them away only over the 3D view, the sketch and the second view. Texts in all 27 languages; guide chapter 2 in every language.
 
+### Notes
+
+- **A note says how to start a new line (Discussion #2463, @BigToyBox):** In a note, Shift+Enter starts a new line, while Enter keeps the text and closes the field. Nothing in the note said so, and a list of parts was padded out with spaces instead. While you write, a line under the field now reads "Enter keeps the note, Shift+Enter starts a new line." (in all 22 complete languages).
+
 ## 1.193.0
 
 

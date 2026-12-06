@@ -6266,6 +6266,7 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "status.groupOnePartLeft": "Nur ein Teil übrig - es bleibt einzeln",
   "status.groupNoPartsLeft": "Keine Teile mehr übrig",
   "note.placeholder": "Notiz schreiben ...",
+  "note.enterHint": "Eingabe übernimmt die Notiz, Umschalt+Eingabe beginnt eine neue Zeile.",
   "note.move": "Ziehen zum Verschieben, klicken zum Öffnen",
   "note.detach": "Vom Objekt lösen",
   "note.free": "Auf der Arbeitsebene",

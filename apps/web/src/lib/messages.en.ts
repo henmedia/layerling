@@ -6267,6 +6267,7 @@ export const MESSAGES_EN = {
   "status.groupOnePartLeft": "Only one part left - it stays on its own",
   "status.groupNoPartsLeft": "No parts left",
   "note.placeholder": "Write a note ...",
+  "note.enterHint": "Enter keeps the note, Shift+Enter starts a new line.",
   "note.move": "Drag to move, click to open",
   "note.detach": "Release from object",
   "note.free": "On the workplane",

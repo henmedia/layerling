@@ -6353,6 +6353,7 @@ export const MESSAGES_AR: Partial<Record<MessageKey, string>> = {
   "status.groupOnePartLeft": "بقي جزء واحد فقط - فيبقى مستقلًا",
   "status.groupNoPartsLeft": "لم يبقَ أي جزء",
   "note.placeholder": "اكتب ملاحظة ...",
+  "note.enterHint": "Enter يحفظ الملاحظة، وShift+Enter يبدأ سطرًا جديدًا.",
   "note.move": "اسحب للتحريك، انقر للفتح",
   "note.detach": "تحرير من الجسم",
   "note.free": "على سطح العمل",

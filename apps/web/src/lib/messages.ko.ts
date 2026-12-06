@@ -6247,6 +6247,7 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "status.groupOnePartLeft": "파트가 하나만 남아 단독 개체로 유지됩니다",
   "status.groupNoPartsLeft": "남은 파트가 없습니다",
   "note.placeholder": "메모를 입력하세요 ...",
+  "note.enterHint": "Enter 키로 메모를 확정하고, Shift+Enter 키로 줄을 바꿉니다.",
   "note.move": "드래그하여 이동, 클릭하여 열기",
   "note.detach": "개체에서 분리",
   "note.free": "작업 평면 위",

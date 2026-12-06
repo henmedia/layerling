@@ -4773,6 +4773,7 @@ export const MESSAGES_SL: Partial<Record<MessageKey, string>> = {
   "status.groupOnePartLeft": "Ostal je samo en del – ostane samostojen",
   "status.groupNoPartsLeft": "Ni več delov",
   "note.placeholder": "Napiši opombo ...",
+  "note.enterHint": "Enter obdrži opombo, Shift+Enter začne novo vrstico.",
   "note.move": "Povleci za premik, klikni za odpiranje",
   "note.detach": "Odveži od objekta",
   "note.free": "Na delovni ravnini",

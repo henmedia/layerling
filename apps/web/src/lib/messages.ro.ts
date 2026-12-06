@@ -6247,6 +6247,7 @@ export const MESSAGES_RO: Partial<Record<MessageKey, string>> = {
   "status.groupOnePartLeft": "A rămas o singură piesă - rămâne de sine stătătoare",
   "status.groupNoPartsLeft": "Nu a mai rămas nicio piesă",
   "note.placeholder": "Scrie o notă ...",
+  "note.enterHint": "Enter păstrează notița, Shift+Enter începe un rând nou.",
   "note.move": "Trage pentru a muta, fă clic pentru a deschide",
   "note.detach": "Eliberează de obiect",
   "note.free": "Pe planul de lucru",

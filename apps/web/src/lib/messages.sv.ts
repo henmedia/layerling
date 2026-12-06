@@ -6338,6 +6338,7 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "status.groupOnePartLeft": "Bara en del kvar – den står kvar för sig själv",
   "status.groupNoPartsLeft": "Inga delar kvar",
   "note.placeholder": "Skriv en anteckning …",
+  "note.enterHint": "Enter behåller anteckningen, Skift+Enter ger en ny rad.",
   "note.move": "Dra för att flytta, klicka för att öppna",
   "note.detach": "Frigör från objekt",
   "note.free": "På arbetsytan",

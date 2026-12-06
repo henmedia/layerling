@@ -6255,6 +6255,7 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "status.groupOnePartLeft": "パーツが1つだけ残りました。単独のオブジェクトになります",
   "status.groupNoPartsLeft": "パーツが残っていません",
   "note.placeholder": "メモを書く ...",
+  "note.enterHint": "Enter でメモを確定、Shift+Enter で改行します。",
   "note.move": "ドラッグで移動、クリックで開く",
   "note.detach": "オブジェクトから切り離す",
   "note.free": "作業平面上",

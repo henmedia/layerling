@@ -6242,6 +6242,7 @@ export const MESSAGES_CS: Record<MessageKey, string> = {
   "status.groupOnePartLeft": "Zůstala jen jedna část; zůstává samostatná",
   "status.groupNoPartsLeft": "Nezůstala žádná část",
   "note.placeholder": "Napište poznámku…",
+  "note.enterHint": "Enter potvrdí poznámku, Shift+Enter začne nový řádek.",
   "note.move": "Tažením přesuňte, kliknutím otevřete",
   "note.detach": "Odpojit od objektu",
   "note.free": "Na pracovní rovině",

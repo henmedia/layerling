@@ -6267,6 +6267,7 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "status.groupOnePartLeft": "Nog maar één deel over - dat blijft los staan",
   "status.groupNoPartsLeft": "Geen delen meer over",
   "note.placeholder": "Schrijf een notitie ...",
+  "note.enterHint": "Enter bewaart de notitie, Shift+Enter begint een nieuwe regel.",
   "note.move": "Sleep om te verplaatsen, klik om te openen",
   "note.detach": "Losmaken van object",
   "note.free": "Op het werkvlak",

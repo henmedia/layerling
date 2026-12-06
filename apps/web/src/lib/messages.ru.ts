@@ -6259,6 +6259,7 @@ export const MESSAGES_RU: Partial<Record<MessageKey, string>> = {
   "status.groupOnePartLeft": "Осталась только одна деталь — она станет самостоятельной",
   "status.groupNoPartsLeft": "Деталей не осталось",
   "note.placeholder": "Напишите заметку…",
+  "note.enterHint": "Enter сохраняет заметку, Shift+Enter начинает новую строку.",
   "note.move": "Перетащите, чтобы переместить; щёлкните, чтобы открыть",
   "note.detach": "Открепить от объекта",
   "note.free": "На рабочей плоскости",

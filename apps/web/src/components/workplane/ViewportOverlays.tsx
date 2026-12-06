@@ -1252,6 +1252,7 @@ export function NoteOverlay({
                   }}
                   onChange={(text) => onTextChange(note.id, text)}
                 />
+                {editingId === note.id ? <span className="note-hint">{t("note.enterHint")}</span> : null}
                 {note.reply ? (
                   <div className="note-reply">
                     <span className="note-reply-label">{t("note.reply")}</span>

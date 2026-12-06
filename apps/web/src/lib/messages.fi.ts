@@ -6247,6 +6247,7 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "status.groupOnePartLeft": "Vain yksi osa jäljellä – se jää yksinään",
   "status.groupNoPartsLeft": "Ei osia jäljellä",
   "note.placeholder": "Kirjoita muistiinpano …",
+  "note.enterHint": "Enter säilyttää muistiinpanon, Shift+Enter aloittaa uuden rivin.",
   "note.move": "Siirrä vetämällä, avaa napsauttamalla",
   "note.detach": "Irrota kohteesta",
   "note.free": "Työtasolla",

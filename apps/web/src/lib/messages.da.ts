@@ -5964,6 +5964,7 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "status.groupOnePartLeft": "Kun én del tilbage – den forbliver alene",
   "status.groupNoPartsLeft": "Ingen dele tilbage",
   "note.placeholder": "Skriv en note …",
+  "note.enterHint": "Enter beholder noten, Shift+Enter starter en ny linje.",
   "note.move": "Træk for at flytte, klik for at åbne",
   "note.detach": "Frigør fra objektet",
   "note.free": "På arbejdsplanet",

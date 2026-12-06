@@ -6255,6 +6255,7 @@ export const MESSAGES_ZH_CN: Partial<Record<MessageKey, string>> = {
   "status.groupOnePartLeft": "只剩一个部件，它将独立保留",
   "status.groupNoPartsLeft": "没有剩余部件",
   "note.placeholder": "写一条便签 ...",
+  "note.enterHint": "Enter 确认便签，Shift+Enter 换行。",
   "note.move": "拖动可移动，单击可打开",
   "note.detach": "从对象上解除",
   "note.free": "位于工作平面",

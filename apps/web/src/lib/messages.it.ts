@@ -6328,6 +6328,7 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "status.groupOnePartLeft": "È rimasta una sola parte: rimane separata",
   "status.groupNoPartsLeft": "Non è rimasta alcuna parte",
   "note.placeholder": "Scrivi una nota ...",
+  "note.enterHint": "Invio conferma la nota, Maiusc+Invio inizia una nuova riga.",
   "note.move": "Trascina per spostare, fai clic per aprire",
   "note.detach": "Scollega dall'oggetto",
   "note.free": "Sul piano di lavoro",

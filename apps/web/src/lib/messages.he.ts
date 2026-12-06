@@ -6263,6 +6263,7 @@ export const MESSAGES_HE: Partial<Record<MessageKey, string>> = {
   "status.groupOnePartLeft": "נשאר רק חלק אחד - הוא נשאר לבד",
   "status.groupNoPartsLeft": "לא נשארו חלקים",
   "note.placeholder": "כתיבת הערה...",
+  "note.enterHint": "Enter שומר את ההערה, Shift+Enter מתחיל שורה חדשה.",
   "note.move": "גרירה להזזה, לחיצה לפתיחה",
   "note.detach": "שחרור מהגוף",
   "note.free": "על מישור העבודה",
