@@ -2699,14 +2699,40 @@ export function buildGroupDisplayMesh(shape: WorkplaneShape): NonNullable<Workpl
   // Manifold's triangulation can depend on operand order, especially for coplanar/coincident faces.
   // Use a canonical order so selecting the same solids in a different order cannot change the displayed
   // boundary mesh. This order is only for the derived display mesh; saved child order is untouched.
-  const canonicalParts = displayMergeSolids(parts).sort((left, right) => left.id.localeCompare(right.id));
+  const solids = displayMergeSolids(parts);
+  if (!solids) return null;
+  const canonicalParts = solids.sort((left, right) => left.id.localeCompare(right.id));
   const merged = manifoldUnionMeshShapeWithRuntime(canonicalParts, IMPORTED_FALLBACK_BOOLEAN_TRIANGLE_LIMIT, canonicalParts, { requireImported: false }, runtime);
   return merged?.importedMesh ?? null;
 }
 
-/** The solids a merged group is drawn from: its parts, with the plain groups among them opened, at any depth. */
-function displayMergeSolids(parts: WorkplaneShape[]): WorkplaneShape[] {
-  return parts.flatMap((part) => (part.groupedShapes?.length ? displayMergeSolids(restoreGroupedChildren(part)) : [part]));
+/**
+ * The solids a merged group is drawn from: its parts, with the plain groups among them opened, at any depth; or null
+ * where an inner group cannot be opened as it is drawn. A group stretched unevenly shears a part turned at a slant in it,
+ * as it is drawn and exported, but opened, the part keeps its shape (Antigravity, round 1): such a group keeps its parts.
+ */
+function displayMergeSolids(parts: WorkplaneShape[]): WorkplaneShape[] | null {
+  const solids: WorkplaneShape[] = [];
+  for (const part of parts) {
+    if (!part.groupedShapes?.length) {
+      solids.push(part);
+      continue;
+    }
+    if (shearsItsParts(part)) return null;
+    const opened = displayMergeSolids(restoreGroupedChildren(part));
+    if (!opened) return null;
+    solids.push(...opened);
+  }
+  return solids;
+}
+
+function shearsItsParts(group: WorkplaneShape): boolean {
+  const children = group.groupedShapes ?? [];
+  const [sx, sy, sz] = groupedContentScale(group, localGroupBounds(children));
+  const even = (a: number, b: number) => Math.abs(a - b) <= 1e-6 * Math.max(1, Math.abs(a), Math.abs(b));
+  if (even(sx, sy) && even(sy, sz)) return false;
+  const square = (axis: readonly number[]) => axis.filter((value) => Math.abs(value) > 1e-6).length === 1;
+  return children.some((child) => !groupPartAxes(child).every(square));
 }
 
 /** All parts of a bundle with the bundles in it opened too, so their holes and solids count as the bundle's own. */
@@ -3348,7 +3374,7 @@ function mergedMeshShape(selection: WorkplaneShape[], groupChildren?: WorkplaneS
  */
 function newPlainGroup(selection: WorkplaneShape[]): WorkplaneShape | null {
   const group = groupedShape(selection);
-  return group && groupDisplayMergeable(group) ? { ...group, multicolor: false } : group;
+  return group && groupDisplayMergeable({ ...group, multicolor: false }) ? { ...group, multicolor: false } : group;
 }
 
 export function groupedShape(selection: WorkplaneShape[]): WorkplaneShape | null {

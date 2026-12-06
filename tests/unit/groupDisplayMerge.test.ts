@@ -100,6 +100,36 @@ describe("display-only group merge", () => {
     expect(groupDisplayMergeable(hidden)).toBe(false);
   });
 
+  it("shows the parts of a group with a group in it while Multicolor is on, which takes its colours from them (Antigravity, round 1)", async () => {
+    const inner = await buildGroupedShapeFromSelection([solid("m1", 0, 0), solid("m2", 10, 0, "box", "#0000ff")], 100_000);
+    const nested = await buildGroupedShapeFromSelection([inner.group!, solid("m3", 20, 0, "box", "#00ff00")], 100_000);
+    expect(groupDisplayMergeable({ ...nested.group!, multicolor: true })).toBe(false);
+    expect(groupDisplayMergeable({ ...nested.group!, multicolor: undefined })).toBe(false);
+    expect(groupDisplayMergeable({ ...nested.group!, multicolor: false })).toBe(true);
+  });
+
+  it("keeps the parts of an unevenly stretched group in it with a part turned at a slant, which it shears (Antigravity, round 1)", async () => {
+    const slanted = { ...solid("s1", 0, 0), rotation: 45 } as WorkplaneShape;
+    const inner = (await buildGroupedShapeFromSelection([slanted, solid("s2", 20, 0)], 100_000)).group!;
+    const stretched = { ...inner, width: (inner.width ?? 10) * 2, size: (inner.size ?? 10) * 2 };
+    const outer = (await buildGroupedShapeFromSelection([stretched, solid("s3", 60, 0)], 100_000)).group!;
+    expect(buildGroupDisplayMesh({ ...outer, multicolor: false })).toBeNull();
+
+    const square = (await buildGroupedShapeFromSelection([solid("q1", 0, 0), solid("q2", 20, 0)], 100_000)).group!;
+    const squareStretched = { ...square, width: (square.width ?? 10) * 2, size: (square.size ?? 10) * 2 };
+    const squareOuter = (await buildGroupedShapeFromSelection([squareStretched, solid("q3", 60, 0)], 100_000)).group!;
+    expect(buildGroupDisplayMesh({ ...squareOuter, multicolor: false })).toBeTruthy();
+  });
+
+  it("merges a group with a group in it once, not again when the inner group is merged too (Antigravity, round 1)", async () => {
+    const contentOf = (object: THREE.Object3D) => object.children.find((child) => child.userData.groupedShapeContent);
+    const inner = await buildGroupedShapeFromSelection([solid("o1", 0, 0), solid("o2", 10, 0)], 100_000);
+    const outer = { ...(await buildGroupedShapeFromSelection([inner.group!, solid("o3", 20, 0)], 100_000)).group!, id: "once-outer" };
+    expect(contentOf(createShapeObject(outer, false, undefined, false))).toBeTruthy();
+    flushGroupDisplayMerges();
+    expect(contentOf(createShapeObject(outer, false, undefined, false))).toBeFalsy();
+  });
+
   it("leaves a group saved before in its parts' colours", async () => {
     const result = await buildGroupedShapeFromSelection([solid("a", 0, 0), solid("b", 5, 5, "box", "#0000ff")], 100_000);
     const saved = { ...result.group!, multicolor: undefined };

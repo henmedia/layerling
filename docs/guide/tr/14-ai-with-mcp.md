@@ -185,7 +185,7 @@ Yapay zekâ, düzenleyicideki kendi kullanımınızla aynı yol üzerinden sizin
 | `layerling_set_section_view` | içine bakmak için görünümü bir düzlem boyunca kesip açar (yalnızca görünüm, hiçbir şey kesilmez) |
 | `layerling_measurements` | şerit metrenin ölçümlerini gösterir veya gizler ve uzunluklarıyla listeler, [[Q]] gibi seçimin etrafındaki boyutları gizler veya gösterir ve bunlardan biri için bir uzunluk girer; bu da sonundaki gövdeyi sayısına tıklanmış gibi taşır |
 | `layerling_measure_angle` | açıölçer gibi bir açıyı ölçer: üç noktanın köşesinde veya iki düz yüzey arasında, ve bunu görünümde gösterir |
-| `layerling_saved_view` | mevcut görünümü 7, 8, 9 veya 0 tuşuna kaydeder ve Shift+tuş ve ilgili tuş gibi ona geri döner (yalnızca görünüm); ayrıca yeni tasarımların başlangıç görünümünü ayarlar |
+| `layerling_saved_view` | mevcut görünümü 7, 8, 9 veya 0 tuşuna kaydeder ve Shift+tuş ve ilgili tuş gibi ona geri döner (yalnızca görünüm); ayrıca yeni tasarımların başlangıç görünümünü ayarlar; frame ile verilen nesneler veya görünen tüm nesneler görünümü dolduracak şekilde yakınlaştırır, F gibi |
 | `layerling_build_plates` | baskı tablalarını listeler, ekler, adlandırır, sıralar ve kaldırır; tabla çubuğu gibi nesneleri bir tablaya taşır ve tablalar üzerine yerleştirir |
 | `layerling_clear_history` | Geçmiş görünümündeki "Geçmişi sil" düğmesi gibi her geri alma adımını kalıcı olarak siler; `confirm: true` gerektirir |
 | `layerling_delete_history_steps` | Geçmiş görünümü listesindeki bir adımın yanındaki çöp kutusu gibi geçmişin tekil durumlarını kalıcı olarak siler, ancak geçerli olanı asla silmez; `steps` ve `confirm: true` gerektirir |
