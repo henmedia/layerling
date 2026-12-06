@@ -1,6 +1,23 @@
 [
   {
     "topic": {
+      "ar": "نظام الجدار",
+      "de": "Wall-System",
+      "en": "Wall-System"
+    },
+    "title": {
+      "ar": "نظام الجدار: متوافق مع IKEA Skådis، بأنواع خطافات وحامل بطاقة",
+      "de": "Wall-System: kompatibel mit IKEA Skådis, mit Hakenarten, Etikettenhalter und Grifföffnungen",
+      "en": "Wall-System: IKEA Skådis compatible, with hook styles, label holder and grip notches"
+    },
+    "body": {
+      "ar": "صارت قطع الألواح المثقبة (الخطاف والصندوق والكوب واللوحة) في قسم خاص بها في مكتبة الأشكال باسم «Wall-System»، وهي متوافقة مع ألواح IKEA Skådis (layerling غير مرتبط بـ IKEA). للخطاف الآن أنواع: خطاف J وخطاف مزدوج وشوكة ورف ولوحة دبابيس، بأطوال وسماكات يمكن ضبطها، ويمكن تدوير حواف الخطافات.\n\nوللصندوق حامل بطاقة ينزلق من الأعلى وقطعة جديدة «بطاقة» تناسبه، وللصندوق والكوب تجاويف للإصبع على اليسار والأمام واليمين.",
+      "de": "Die Teile für Lochwände (Haken, Box, Becher und Platte) haben in der Formenbibliothek einen eigenen Abschnitt, „Wall-System“, und sind kompatibel mit IKEA-Skådis-Lochwänden (layerling steht in keiner Verbindung zu IKEA). Der Haken gibt es jetzt als J-Haken, Doppelhaken, Gabel, Ablage und Stiftleiste mit einstellbaren Längen und Stärken, und die Kanten der Haken lassen sich abrunden.\n\nDie Box hat einen von oben einschiebbaren Etikettenhalter und ein neues Teil „Etikett“, das dazu passt; Box und Becher bekommen Grifföffnungen links, vorn und rechts.",
+      "en": "The parts for pegboards (hook, box, cup and board) have a section of their own in the shape library, Wall-System, and they are compatible with IKEA Skådis pegboards (layerling is not affiliated with IKEA). The hook now comes as a J hook, double hook, fork, shelf and pin rack, with arm lengths and thicknesses you set, and the hooks' edges can be rounded.\n\nThe box has a label holder that slides in from the top and a new part, Label, that fits it; the box and the cup get grip notches left, front and right."
+    }
+  },
+  {
+    "topic": {
       "ar": "إطار صورة",
       "de": "Bilderrahmen",
       "en": "Picture frame"
@@ -31,23 +48,6 @@
       "ar": "صارت الجيوب في حشوة الأدوات تُشطف حوافها العلوية (من 0 إلى 5 مم) فتسقط الأداة فيها بسهولة أكبر، ويمكن جعل المسكة مستديرة بدل المستقيمة. أما الصورة الكبيرة التي يُنقر فيها على الزوايا والمساكات فتُعرض الآن شبه بحجم النافذة بزر في ركن المعاينة.\n\nوهناك أيضًا «تنعيم الحدود» لحواف مسننة من صورة خشنة، و«يُخرج جيبًا» لاستبعاد بقعة أو ظل تعرّفه البرنامج كأداة. الإعدادات الافتراضية كما كانت.",
       "de": "Die Taschen der Werkzeugeinlage lassen sich jetzt an der oberen Kante abfasen (0 bis 5 mm), damit ein Werkzeug leichter hineinfällt, und die Griffmulde kann rund statt gerade sein. Das Bild, in dem man die Ecken des Blatts und die Griffmulden setzt, zeigt ein Knopf an der Vorschau fast fenstergroß.\n\nNeu sind auch „Umrisse glätten“ für ausgefranste Kanten aus einem rauen Foto und „Nimmt eine Tasche heraus“, um einen Fleck oder Schatten wegzulassen, den layerling für ein Werkzeug hielt. Die Voreinstellungen bleiben wie bisher.",
       "en": "The pockets of the Tool insert can now be bevelled along their top edge (0 to 5 mm), so a tool drops in more easily, and the grip recess can be round instead of straight. A button on the preview shows the picture, where you set the sheet's corners and the grip recesses, almost as large as the window.\n\nAlso new: Smooth the outlines for ragged edges from a rough photo, and Takes a pocket out to leave out a speck or a shadow that was taken for a tool. The defaults stay as they were."
-    }
-  },
-  {
-    "topic": {
-      "ar": "نظام الجدار",
-      "de": "Wall-System",
-      "en": "Wall-System"
-    },
-    "title": {
-      "ar": "نظام الجدار: أنواع خطافات وحامل بطاقة",
-      "de": "Wall-System: Hakenarten, Etikettenhalter und Grifföffnungen",
-      "en": "Wall-System: hook styles, label holder and grip notches"
-    },
-    "body": {
-      "ar": "صارت قطع لوح الخطافات (الخطاف والصندوق والكوب واللوحة) في قسم خاص بها في مكتبة الأشكال باسم «Wall-System». للخطاف الآن أنواع: خطاف J وخطاف مزدوج وشوكة ورف ولوحة دبابيس، بأطوال وسماكات يمكن ضبطها، ويمكن تدوير حواف الخطافات.\n\nوللصندوق حامل بطاقة ينزلق من الأعلى وقطعة جديدة «بطاقة» تناسبه، وللصندوق والكوب تجاويف للإصبع على اليسار والأمام واليمين. ولم تعد أسماء العلامات التجارية تظهر في الواجهة.",
-      "de": "Die Teile für die Lochwand (Haken, Box, Becher und Platte) haben in der Formenbibliothek einen eigenen Abschnitt, „Wall-System“. Der Haken gibt es jetzt als J-Haken, Doppelhaken, Gabel, Ablage und Stiftleiste mit einstellbaren Längen und Stärken, und die Kanten der Haken lassen sich abrunden.\n\nDie Box hat einen von oben einschiebbaren Etikettenhalter und ein neues Teil „Etikett“, das dazu passt; Box und Becher bekommen Grifföffnungen links, vorn und rechts. Markennamen stehen nicht mehr in der Oberfläche.",
-      "en": "The parts for the pegboard (hook, box, cup and board) have a section of their own in the shape library, Wall-System. The hook now comes as a J hook, double hook, fork, shelf and pin rack, with arm lengths and thicknesses you set, and the hooks' edges can be rounded.\n\nThe box has a label holder that slides in from the top and a new part, Label, that fits it; the box and the cup get grip notches left, front and right. No trademark is named in the interface any more."
     }
   },
   {

@@ -95,7 +95,7 @@ describe("the list in the settings window", () => {
     act(() => box("Cookie cutter").click());
     expect([...readRibbonHidden()]).toEqual(["cookieCutter"]);
     expect(box("Cookie cutter").checked).toBe(false);
-    const showAll = [...container.querySelectorAll("button")].find((button) => !button.closest("a") && button.className === "make-default-button")!;
+    const showAll = [...container.querySelectorAll("button")].find((button) => button.textContent?.trim() === "Show all")!;
     expect(showAll.disabled).toBe(false);
     act(() => showAll.click());
     expect(readRibbonHidden().size).toBe(0);
