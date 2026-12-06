@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { floorLayout, normalizeParams } from "@/lib/vase/vase-geometry.mjs";
+import { buildVase, floorLayout, normalizeParams } from "@/lib/vase/vase-geometry.mjs";
 import { vaseNote } from "@/lib/vaseNotes";
 import { vaseSettingsFromRequest } from "@/lib/vaseRelief";
 import { normalizeVaseSettings, vaseFeetCountPatch, vaseSettingsChanges } from "@/lib/vaseSettings";
@@ -53,6 +53,34 @@ describe("vase foot placement", () => {
     const own = normalizeVaseSettings({ rubberFeet: 4, rubberFootStartAngle: 10 });
     expect(vaseFeetCountPatch(own, 6)).toEqual({ rubberFeet: 6 });
     expect(normalizeVaseSettings(vaseSettingsFromRequest({ rubberFeet: 6 }, own)).rubberFootStartAngle).toBe(10);
+  });
+
+  it("takes the angle for the eight recesses it builds, not for more", () => {
+    const many = normalizeVaseSettings(vaseSettingsFromRequest({ rubberFeet: 10 }, {}));
+    expect(many).toMatchObject({ rubberFeet: 8, rubberFootStartAngle: 22.5 });
+    expect(vaseFeetCountPatch(many, 4).rubberFootStartAngle).toBe(45);
+  });
+
+  it("keeps recesses and leg sockets off the hole for the lamp socket", () => {
+    const shade = { ...pot, purpose: "lampe", lamp: "haengend", lampHole: 41, rubberFootDiameter: 10 };
+    for (const ring of [20, 50, 54]) {
+      const settings = { ...shade, rubberFeet: 4, rubberFootRingDiameter: ring };
+      expect(recesses(settings)).toHaveLength(0);
+      expect(layout(settings).notes).toContain("Nur 0 Mulden für Gummifüße passen in den Boden.");
+      expect(() => buildVase(settings)).not.toThrow();
+    }
+    expect(recesses({ ...shade, rubberFeet: 4, rubberFootRingDiameter: 80 })).toHaveLength(4);
+    expect(() => buildVase({ ...shade, diameter: 60, rubberFeet: 4 })).not.toThrow();
+    expect(() => buildVase({ ...shade, diameter: 60, legMode: "stecken" })).not.toThrow();
+  });
+
+  it("says only that there are no recesses with a docked saucer or without a bottom", () => {
+    for (const settings of [{ saucerMode: "andock" }, { bottom: 0 }, { lamp: "puck" }]) {
+      const result = layout({ ...pot, ...settings, rubberFeet: 8, rubberFootDiameter: 12, rubberFootRingDiameter: 400 });
+      expect(result.blind.filter((hole) => hole.kind === "mulde")).toHaveLength(0);
+      expect(result.notes.filter((note) => /Fußkreis|^Nur \d+ Mulden/.test(note))).toEqual([]);
+      expect(result.notes.filter((note) => /keine (Mulden|Buchsen und Mulden)/.test(note))).toHaveLength(1);
+    }
   });
 
   it("allows recesses smaller than 5 mm", () => {

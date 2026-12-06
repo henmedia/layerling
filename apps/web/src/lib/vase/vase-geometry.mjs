@@ -1791,6 +1791,11 @@ export function floorLayout(input) {
   const open = hollow && (lamp === 'puck' || lamp === 'sockel' || lamp === 'wand' || (lamp === 'keine' && p.bottom === 0))
   const foot = hollow && !open ? Math.min(p.footHeight, p.height * 0.4) : 0
   const blind = []
+  // The hole for the lamp socket is made further down: sockets and recesses keep off it from the start.
+  const socketHole = lamp === 'haengend' || lamp === 'stehend' ? { cx: 0, cy: 0, r: p.lampHole / 2 } : null
+  const offSocket = (c) => !socketHole || apart(socketHole, c, 2)
+  // A bowl docked under the pot takes the bottom for itself, so it is known before the recesses for feet.
+  const dockable = p.saucerMode === 'andock' && hollow && lamp === 'keine' && !open && foot === 0 && p.legMode === 'keine' ? dockLayout(p, shape.rimAt) : null
   // Plug-in legs: sockets only in a hollow bottom without a foot (in the slicer's vase mode the bottom is thin).
   const legs = []
   if (p.legMode !== 'keine') {
@@ -1817,14 +1822,18 @@ export function floorLayout(input) {
         let h = null
         for (let f = 1; f >= 0.3 && !h; f -= 0.1) {
           const c = { kind: 'buchse', cx: leg.x * f, cy: leg.y * f, r: peg.r + p.fitClearance, depth: peg.length + 0.6 }
-          if (circleFits(c, shape.rimAt, 1.5) && blind.every((b) => apart(b, c, 2))) h = c
+          if (circleFits(c, shape.rimAt, 1.5) && offSocket(c) && blind.every((b) => apart(b, c, 2))) h = c
         }
         if (h) { blind.push(h); leg.x = h.cx; leg.y = h.cy; leg.socket = true } else { leg.socket = false; dropped++ }
       }
       if (dropped) notes.push(`${dropped === 1 ? 'Eine Buchse passt' : `${dropped} Buchsen passen`} nicht in den Boden – ${dropped === 1 ? 'dieses Bein entfällt' : 'diese Beine entfallen'}. Weniger oder dünnere Beine wählen.`)
     }
   }
-  if (p.rubberFeet > 0 && p.legMode === 'keine' && foot === 0) {
+  if (p.rubberFeet > 0 && p.legMode === 'keine' && foot === 0 && open) {
+    notes.push(lamp === 'puck' ? 'Ohne Boden (über einem LED-Puck) gibt es keine Buchsen und Mulden.' : 'Ohne Boden gibt es keine Buchsen und Mulden.')
+  } else if (p.rubberFeet > 0 && dockable) {
+    notes.push('Mit angedockter Schale gibt es keine Mulden für Gummifüße.')
+  } else if (p.rubberFeet > 0 && p.legMode === 'keine' && foot === 0) {
     // The recesses stand evenly round, the first at the start angle (Discussion #2440). On a set foot circle they all
     // sit at its radius; at 0 each one sits as near the rim as the bottom allows there, as before.
     const fr = p.rubberFootDiameter / 2 + p.fitClearance
@@ -1843,6 +1852,7 @@ export function floorLayout(input) {
       }
       const c = { kind: 'mulde', cx: r * Math.cos(a), cy: r * Math.sin(a), r: fr, depth: p.rubberFootDepth }
       if (!circleFits(c, shape.rimAt, 1.5)) { outside = true; continue }
+      if (!offSocket(c)) continue
       if (!blind.every((b) => apart(b, c, 2))) { tooClose = true; continue }
       blind.push(c)
     }
@@ -1859,13 +1869,9 @@ export function floorLayout(input) {
     if (open) notes.push('Ohne Boden gibt es keine angedockte Schale.')
     else if (foot > 0 || p.legMode !== 'keine') notes.push('Die angedockte Schale sitzt direkt unter dem Boden – ohne hohlen Fuß und ohne Beine. Dort einen Untersetzer wählen.')
     else {
-      dock = dockLayout(p, shape.rimAt)
+      dock = dockable
       if (!dock) notes.push('Der Boden ist zu klein für eine angedockte Schale – die Schale niedriger oder den Topf unten breiter wählen.')
       else {
-        if (blind.length) {
-          blind.length = 0
-          notes.push('Mit angedockter Schale gibt es keine Mulden für Gummifüße.')
-        }
         for (const point of dock.points) blind.push({ kind: 'andock', cx: point.cx, cy: point.cy, r: dock.pin.r, depth: dock.pin.depth })
       }
     }
