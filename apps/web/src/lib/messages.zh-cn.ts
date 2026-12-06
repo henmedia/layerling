@@ -807,6 +807,7 @@ export const MESSAGES_ZH_CN: Partial<Record<MessageKey, string>> = {
   "cable.foundStraight": "已找到路径：{length} mm，笔直，最薄的壁 {wall} mm。",
   "cable.tight": "有一个弯比要求的更急：主体在那里没有空间放更平缓的弯。调小最小弯曲，或换个入口或出口会有帮助。",
   "cable.thin": "有一处的壁比要求的更薄。",
+  "cable.looseHoles": "它会绕开伸入主体但尚未与其组合的孔。",
   "cable.error.needsBody": "请为线缆通道选择一个主体。",
   "cable.error.missed": "点击的位置不在所选主体上。请点击它的表面。",
   "cable.error.noBody": "无法读取该主体。",

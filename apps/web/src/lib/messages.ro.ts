@@ -839,6 +839,7 @@ export const MESSAGES_RO: Partial<Record<MessageKey, string>> = {
   "cable.foundStraight": "Drum găsit: {length} mm, drept, cel mai subțire perete {wall} mm.",
   "cable.tight": "O curbă este mai strânsă decât ai cerut: corpul nu are loc acolo pentru una mai lină. O valoare mai mică pentru Cea mai mică curbă, sau altă intrare ori ieșire, ajută.",
   "cable.thin": "Peretele este mai subțire decât ai cerut într-un loc.",
+  "cable.looseHoles": "Ocolește găurile care intră în corp, dar nu sunt încă grupate cu el.",
   "cable.error.needsBody": "Selectează un corp pentru canalul de cablu.",
   "cable.error.missed": "Acolo nu era corpul selectat. Fă clic pe suprafața lui.",
   "cable.error.noBody": "Corpul nu a putut fi citit.",

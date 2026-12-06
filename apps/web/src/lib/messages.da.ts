@@ -120,6 +120,7 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "cable.foundStraight": "Vej fundet: {length} mm, lige, tyndeste væg {wall} mm.",
   "cable.tight": "En bøjning er skarpere end ønsket: emnet har ikke plads til en blødere der. En mindre værdi ved Mindste bøjning eller en anden ind- eller udgang hjælper.",
   "cable.thin": "Væggen er tyndere end ønsket ét sted.",
+  "cable.looseHoles": "Den går uden om hullerne, der rækker ind i legemet, men endnu ikke er grupperet med det.",
   "cable.error.needsBody": "Vælg ét emne til kabelkanalen.",
   "cable.error.missed": "Det var ikke på det valgte emne. Klik på dets overflade.",
   "cable.error.noBody": "Emnet kunne ikke læses.",

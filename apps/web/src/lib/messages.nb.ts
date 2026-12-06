@@ -839,6 +839,7 @@ export const MESSAGES_NB: Partial<Record<MessageKey, string>> = {
   "cable.foundStraight": "Vei funnet: {length} mm, rett, tynneste vegg {wall} mm.",
   "cable.tight": "En bøy er krappere enn ønsket: legemet har ikke plass til en mykere der. En lavere verdi for «Minste bøy», eller en annen inngang eller utgang, hjelper.",
   "cable.thin": "Veggen er tynnere enn ønsket på ett sted.",
+  "cable.looseHoles": "Den går rundt hullene som når inn i legemet, men ennå ikke er gruppert med det.",
   "cable.error.needsBody": "Velg ett legeme til kabelkanalen.",
   "cable.error.missed": "Det var ikke på det valgte legemet. Klikk på overflaten.",
   "cable.error.noBody": "Legemet kunne ikke leses.",

@@ -10992,12 +10992,26 @@ export function LayerlingEditor({
     setLidTool((current) => current && !current.busy && !(selectedIds.length === current.targetIds.length && current.targetIds.every((id) => selectedIds.includes(id))) ? null : current);
   }, [selectedIds]);
 
-  /** The search for a cable channel through `target`; the body's grid is kept while the body stays as it is. */
+  /**
+   * The search for a cable channel through `target`; the body's grid is kept while the body stays as it is. Holes of
+   * their own that reach into the body (a bore for an axle not yet grouped with it, Discussion #2454) are taken out of
+   * the grid, so the channel goes round them instead of through them.
+   */
   const searchCableChannel = useCallback(async (target: WorkplaneShape, entry: CableEnd, exit: CableEnd, options: CableChannelOptions): Promise<CableChannelResult> => {
-    const key = projectShapesFingerprint([target]);
+    const body = meshAabb(target);
+    const looseHoles = shapesRef.current.filter((shape) => {
+      if (!shape.hole || shape.hidden || shape.id === target.id) return false;
+      const box = meshAabb(shape);
+      return box.minX < body.maxX && box.maxX > body.minX && box.minY < body.maxY && box.maxY > body.minY && box.minZ < body.maxZ && box.maxZ > body.minZ;
+    });
+    const key = projectShapesFingerprint([target, ...looseHoles]);
     let grid = cableGridRef.current?.key === key ? cableGridRef.current.grid : null;
     if (!grid) {
-      grid = cableGrid(await faceReadPositionsOffThread(target, geometryAbortRef.current?.signal));
+      const holeTriangles = looseHoles.map((hole) => {
+        const mesh = meshForShape(hole);
+        return mesh.faces.flatMap((face) => face.flatMap((index) => mesh.vertices[index]));
+      });
+      grid = cableGrid(await faceReadPositionsOffThread(target, geometryAbortRef.current?.signal), undefined, holeTriangles);
       cableGridRef.current = { key, grid };
     }
     return grid ? findCableChannel(grid, entry, exit, options) : { ok: false, error: "noBody" };
@@ -11121,7 +11135,7 @@ export function LayerlingEditor({
     : cableSearch.working
       ? { state: "working" }
       : cableSearch.result?.ok
-        ? { state: "found", length: cableSearch.result.length, minBend: cableSearch.result.minBend, minWall: cableSearch.result.minWall, tight: cableSearch.result.tight, thin: cableSearch.result.thin }
+        ? { state: "found", length: cableSearch.result.length, minBend: cableSearch.result.minBend, minWall: cableSearch.result.minWall, tight: cableSearch.result.tight, thin: cableSearch.result.thin, holes: cableSearch.result.holes }
         : cableSearch.result
           ? { state: "error", message: cableErrorMessage(cableSearch.result.error) }
           : { state: "idle" };
@@ -19807,6 +19821,7 @@ export function LayerlingEditor({
           chain: result.segments.map((segment) => ({ length: round(segment.length), bendAngle: round(segment.bendAngle), bendRadius: round(segment.bendRadius), roll: round(segment.roll) })),
           tight: result.tight,
           thin: result.thin,
+          holesAround: result.holes,
           entry: { x: round(entry.point[0]), y: round(entry.point[1]), z: round(entry.point[2]) },
           exit: { x: round(exit.point[0]), y: round(exit.point[1]), z: round(exit.point[2]) },
           diameter: options.diameter,

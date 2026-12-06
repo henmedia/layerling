@@ -845,6 +845,7 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "cable.foundStraight": "Väg hittad: {length} mm, rak, tunnaste vägg {wall} mm.",
   "cable.tight": "En böj är snävare än önskat: kroppen har inte plats för en mjukare där. Ett lägre värde för Minsta böjradie, eller en annan ingång eller utgång, hjälper.",
   "cable.thin": "Väggen är tunnare än önskat på ett ställe.",
+  "cable.looseHoles": "Den går runt hålen som når in i kroppen men ännu inte är grupperade med den.",
   "cable.error.needsBody": "Markera en kropp för kabelkanalen.",
   "cable.error.missed": "Det där var inte på den markerade kroppen. Klicka på dess yta.",
   "cable.error.noBody": "Kroppen kunde inte läsas.",

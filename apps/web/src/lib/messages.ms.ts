@@ -839,6 +839,7 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "cable.foundStraight": "Laluan ditemui: {length} mm, lurus, dinding paling nipis {wall} mm.",
   "cable.tight": "Satu selekoh lebih ketat daripada yang diminta: badan tidak mempunyai ruang untuk selekoh yang lebih lembut di situ. Nilai Selekoh terkecil yang lebih rendah, atau titik masuk atau keluar yang lain, boleh membantu.",
   "cable.thin": "Dinding lebih nipis daripada yang diminta di suatu tempat.",
+  "cable.looseHoles": "Ia mengelilingi lubang yang masuk ke dalam badan tetapi belum dikumpulkan dengannya.",
   "cable.error.needsBody": "Pilih satu badan untuk saluran kabel.",
   "cable.error.missed": "Titik itu bukan pada badan yang dipilih. Klik pada permukaannya.",
   "cable.error.noBody": "Badan tidak dapat dibaca.",

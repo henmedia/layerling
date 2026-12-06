@@ -839,6 +839,7 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "cable.foundStraight": "Yol bulundu: {length} mm, düz, en ince duvar {wall} mm.",
   "cable.tight": "Bir kıvrım istenenden daha dar: gövdede daha yumuşak bir dönüş için yer yok. En dar kıvrım değerini düşürmek veya giriş ya da çıkışı değiştirmek yardımcı olur.",
   "cable.thin": "Duvar bir noktada istenenden daha ince.",
+  "cable.looseHoles": "Gövdeye uzanan ama henüz onunla gruplanmamış deliklerin etrafından dolaşır.",
   "cable.error.needsBody": "Kablo kanalı için bir gövde seçin.",
   "cable.error.missed": "Seçili gövdenin üzerine tıklanmadı. Yüzeyine tıklayın.",
   "cable.error.noBody": "Gövde okunamadı.",

@@ -82,6 +82,15 @@ describe("the cable channel's panel", () => {
     expect(text(tight.panel)).toContain("A bend is tighter than asked");
   });
 
+  it("says when the way goes round holes that are not grouped with the body yet (Discussion #2454)", () => {
+    const plain = mount({ entrySet: true, exitSet: true, result: { state: "found", length: 60, minBend: 25, minWall: 3, tight: false, thin: false } });
+    expect(text(plain.panel)).not.toContain("goes round the holes");
+    act(() => root?.unmount());
+    const round = mount({ entrySet: true, exitSet: true, result: { state: "found", length: 72, minBend: 25, minWall: 2.5, tight: false, thin: false, holes: 1 } });
+    expect(text(round.panel)).toContain("It goes round the holes that reach into the body but are not grouped with it yet.");
+    expect(round.panel.querySelector(".cable-channel-status.warning")).toBeNull();
+  });
+
   it("shows why no channel could be found", () => {
     const { panel } = mount({ entrySet: true, exitSet: true, result: { state: "error", message: "No way found that keeps the wall." } });
     expect(panel.querySelector("[role=alert]")!.textContent).toBe("No way found that keeps the wall.");

@@ -855,6 +855,7 @@ export const MESSAGES_HE: Partial<Record<MessageKey, string>> = {
   "cable.foundStraight": "נמצאה דרך: {length} מ״מ, ישרה, הדופן הדקה ביותר {wall} מ״מ.",
   "cable.tight": "כיפוף צר יותר מהמבוקש: לגוף אין שם מקום לכיפוף עדין יותר. ערך קטן יותר ל«כיפוף מינימלי», או כניסה או יציאה אחרת, יעזרו.",
   "cable.thin": "הדופן דקה מהמבוקש במקום אחד.",
+  "cable.looseHoles": "התעלה עוקפת חורים שנכנסים לגוף אך עדיין לא קובצו איתו.",
   "cable.error.needsBody": "יש לבחור גוף אחד לתעלת הכבל.",
   "cable.error.missed": "זה לא היה על הגוף הנבחר. יש ללחוץ על פני השטח שלו.",
   "cable.error.noBody": "לא ניתן היה לקרוא את הגוף.",

@@ -845,6 +845,7 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "cable.foundStraight": "Út megtalálva: {length} mm, egyenes, legvékonyabb fal {wall} mm.",
   "cable.tight": "Egy kanyar szorosabb a kértnél: a testben ott nincs hely enyhébbre. A Legkisebb kanyar kisebb értéke vagy másik bemenet vagy kimenet segít.",
   "cable.thin": "A fal egy helyen vékonyabb a kértnél.",
+  "cable.looseHoles": "Megkerüli azokat a furatokat, amelyek belenyúlnak a testbe, de még nincsenek vele csoportosítva.",
   "cable.error.needsBody": "Jelölj ki egy testet a kábelcsatornához.",
   "cable.error.missed": "Ez nem a kijelölt testen volt. Kattints a felületére.",
   "cable.error.noBody": "A testet nem sikerült beolvasni.",

@@ -816,6 +816,7 @@ export const MESSAGES_PL: Partial<Record<MessageKey, string>> = {
   "cable.foundStraight": "Droga znaleziona: {length} mm, prosta, najcieńsza ścianka {wall} mm.",
   "cable.tight": "Jeden łuk jest ciaśniejszy niż żądany: bryła nie ma tam miejsca na łagodniejszy. Pomoże mniejsza wartość „Najmniejszy łuk” albo inne wejście lub wyjście.",
   "cable.thin": "W jednym miejscu ścianka jest cieńsza niż żądana.",
+  "cable.looseHoles": "Omija otwory, które sięgają w głąb bryły, ale nie są jeszcze z nią zgrupowane.",
   "cable.error.needsBody": "Zaznacz jedną bryłę na kanał na kabel.",
   "cable.error.missed": "To nie było na zaznaczonej bryle. Kliknij na jej powierzchnię.",
   "cable.error.noBody": "Nie udało się odczytać bryły.",

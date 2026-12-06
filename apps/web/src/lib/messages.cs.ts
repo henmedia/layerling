@@ -1052,6 +1052,7 @@ export const MESSAGES_CS: Record<MessageKey, string> = {
   "cable.foundStraight": "Cesta nalezena: {length} mm, rovná, nejtenčí stěna {wall} mm.",
   "cable.tight": "Jeden oblouk je ostřejší, než je žádáno: těleso tam nemá místo pro mírnější. Pomůže menší hodnota u Nejmenší oblouk nebo jiný vstup či výstup.",
   "cable.thin": "Stěna je na jednom místě tenčí, než je žádáno.",
+  "cable.looseHoles": "Obchází díry, které zasahují do tělesa, ale ještě s ním nejsou seskupené.",
   "cable.error.needsBody": "Vyberte pro kabelový kanál jedno těleso.",
   "cable.error.missed": "To nebylo na vybraném tělese. Klikněte na jeho povrch.",
   "cable.error.noBody": "Těleso se nepodařilo načíst.",

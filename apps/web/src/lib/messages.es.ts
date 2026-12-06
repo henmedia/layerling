@@ -853,6 +853,7 @@ export const MESSAGES_ES: Partial<Record<MessageKey, string>> = {
   "cable.foundStraight": "Camino encontrado: {length} mm, recto, pared más fina {wall} mm.",
   "cable.tight": "Una curva es más cerrada de lo pedido: el cuerpo no tiene sitio para una más suave ahí. Ayuda bajar «Curva más pequeña» o poner otra entrada o salida.",
   "cable.thin": "La pared es más fina de lo pedido en un punto.",
+  "cable.looseHoles": "Rodea los huecos que entran en el cuerpo pero aún no están agrupados con él.",
   "cable.error.needsBody": "Selecciona un cuerpo para el canal para cable.",
   "cable.error.missed": "Eso no estaba en el cuerpo seleccionado. Haz clic en su superficie.",
   "cable.error.noBody": "No se pudo leer el cuerpo.",

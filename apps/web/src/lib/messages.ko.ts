@@ -839,6 +839,7 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "cable.foundStraight": "경로를 찾았습니다: 직선 길이 {length} mm, 가장 얇은 벽 {wall} mm.",
   "cable.tight": "한 구간의 굽힘이 설정값보다 급합니다. 바디 내부에 더 완만하게 굽힐 공간이 없습니다. 최소 굽힘 반경을 줄이거나 입구·출구 위치를 바꾸면 도움이 됩니다.",
   "cable.thin": "한 구간에서 벽이 설정값보다 얇습니다.",
+  "cable.looseHoles": "본체 안으로 들어오지만 아직 그룹으로 묶이지 않은 구멍은 돌아서 지나갑니다.",
   "cable.error.needsBody": "케이블 통로를 만들 바디를 하나 선택하세요.",
   "cable.error.missed": "선택한 바디 위가 아닙니다. 바디 표면을 클릭하세요.",
   "cable.error.noBody": "바디를 읽을 수 없습니다.",

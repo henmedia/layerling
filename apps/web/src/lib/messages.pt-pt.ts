@@ -839,6 +839,7 @@ export const MESSAGES_PT_PT: Partial<Record<MessageKey, string>> = {
   "cable.foundStraight": "Trajeto encontrado: {length} mm, reto, com espessura mínima da parede de {wall} mm.",
   "cable.tight": "Uma curva tem um raio inferior ao pedido: não há espaço no sólido para uma curva mais suave nesse local. Reduz o valor de Raio mínimo de curvatura ou escolhe outra entrada ou saída.",
   "cable.thin": "A parede é mais fina do que o pedido num dos locais.",
+  "cable.looseHoles": "Contorna os furos que entram no corpo mas ainda não estão agrupados com ele.",
   "cable.error.needsBody": "Seleciona um sólido para criar o canal para cabos.",
   "cable.error.missed": "Esse ponto não pertence ao sólido selecionado. Clica na sua superfície.",
   "cable.error.noBody": "Não foi possível ler o sólido.",
