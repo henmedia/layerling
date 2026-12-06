@@ -25,8 +25,8 @@ import {
   type FileBackupMeta,
   type FileBackupSettings,
 } from "@/lib/fileBackupRules";
-import { LYL_THUMBNAIL_FILE } from "@/lib/lylProject";
-import { FILE_STUCK_MS, fileStuckMs, withinTime, type LylFileHandle } from "@/lib/lylFileAccess";
+import { LYL_MEDIA_TYPE, LYL_THUMBNAIL_FILE } from "@/lib/lylProject";
+import { FILE_STUCK_MS, fileStuckMs, isPickerCancelled, withinTime, type LylFileHandle } from "@/lib/lylFileAccess";
 import { rememberFolderBackup } from "@/lib/backupState";
 
 const DB_NAME = "layerling-file-backups";
@@ -428,6 +428,32 @@ export async function chooseBackupFolder(): Promise<string | null> {
   rememberFolderBackup(null);
   changed(true);
   return folder.name;
+}
+
+type OpenPickerWindow = { showOpenFilePicker?: (options: Record<string, unknown>) => Promise<LylFileHandle[]> };
+
+/**
+ * "Restore backup" opens its file dialog in the backup folder, where the hourly ZIPs and the copies of the designs are
+ * (Discussion #2462). Starting the dialog there needs no right of its own, so nothing is asked. "unavailable" without a
+ * folder, in a browser without this dialog (Firefox, Safari) or when the dialog cannot open: the caller then shows its
+ * usual file choice, as before. null when the dialog was closed without a choice.
+ */
+export async function pickBackupFromFolder(): Promise<File | null | "unavailable"> {
+  const picker = typeof window === "undefined" ? undefined : (window as OpenPickerWindow).showOpenFilePicker;
+  if (typeof picker !== "function") return "unavailable";
+  const folder = await storedFolder();
+  if (!folder) return "unavailable";
+  try {
+    const [handle] = await picker.call(window, {
+      startIn: folder,
+      multiple: false,
+      types: [{ description: "layerling backup", accept: { "application/zip": [".zip"], [LYL_MEDIA_TYPE]: [".lyl"] } }],
+    });
+    return handle ? await handle.getFile() : null;
+  } catch (error) {
+    if (isPickerCancelled(error)) return null;
+    return "unavailable";
+  }
 }
 
 /** Stops copying into the folder; what is in it stays. */
