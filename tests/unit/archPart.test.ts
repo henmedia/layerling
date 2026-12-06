@@ -9,6 +9,8 @@ import {
   archPartOffers,
   archPartOutlines,
   archPartParams,
+  archPartPieceCount,
+  archPartPieces,
   archPartTriangles,
   unionArchPartShells,
 } from "@/lib/archPartShape";
@@ -373,5 +375,37 @@ describe("building parts (archPart)", () => {
       expect(MCP_SHAPE_SETTING_KEYS as readonly string[]).toContain(key);
       expect(schema[key], key).toBeDefined();
     }
+  });
+
+  it("takes a part apart into one piece per colour, together as large as the joined part (#2465)", () => {
+    for (const id of ["saloon_schwingtuer", "rundbogenfenster", "nasenschild_zunft", "satteldachgaube"]) {
+      const shape = part({ archPartModel: id });
+      const sized = { ...shape, ...archPartNaturalSize(shape) };
+      const pieces = archPartPieces(sized);
+      expect(pieces.length, id).toBe(archPartPieceCount(shape));
+      expect(pieces.length, id).toBeGreaterThan(1);
+      expect(new Set(pieces.map((piece) => piece.color)).size, id).toBe(pieces.length);
+      const joined = bounds(archPartTriangles(sized, false));
+      const lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity];
+      for (const piece of pieces) {
+        expect(piece.color, id).toMatch(/^#[0-9a-f]{6}$/);
+        expect(piece.positions.length % 9, id).toBe(0);
+        const box = bounds(piece.positions);
+        for (let k = 0; k < 3; k += 1) {
+          lo[k] = Math.min(lo[k], box.lo[k]);
+          hi[k] = Math.max(hi[k], box.hi[k]);
+        }
+      }
+      for (let k = 0; k < 3; k += 1) {
+        expect(lo[k], `${id} min ${k}`).toBeCloseTo(joined.lo[k], 2);
+        expect(hi[k], `${id} max ${k}`).toBeCloseTo(joined.hi[k], 2);
+      }
+    }
+  });
+
+  it("keeps a cutout in one piece", () => {
+    const shape = part({ archPartModel: "rundbogenfenster", archPartLightHole: true, archPartCutout: true });
+    expect(archPartPieceCount(shape)).toBe(1);
+    expect(archPartPieces({ ...shape, ...archPartNaturalSize(shape) })).toEqual([]);
   });
 });
