@@ -23,7 +23,7 @@ code still carries it - so a lower number further down is older, not newer.
 
 ### Gridfinity
 
-- **Gridfinity: Keep the drawer size, so a change of padding moves the border across instead of resizing the plate (Discussion #2242, Joepic9):** A baseplate's padding rows get a switch **Keep the drawer size**, off by default. With it on, a change of one side's padding is taken from or given to the opposite side, so **Drawer width** and **Drawer depth** stay as they are: with 10 mm at the back and 30 mm at the front, 21 mm typed at the back leaves 19 mm at the front, and with **Half cells in the padding (21 mm)** the row of half cells moves to the back. Each side keeps between 0 and 41 mm, so a side changes only as far as the opposite one can give or take, and padding does not move onto a side with the GridFlock puzzle, nor off a side the puzzle would then take, as that would change the plate's size. The switch is not saved with the plate. Texts in every language; guide chapter 9 in 27 languages. Tests in `gridfinityGeometry.test.ts` and `gridfinityPaddingPanel.e2e.ts`. Contributed by @mlugo-apx.
+- **Gridfinity: Keep the drawer size, so a change of padding moves the border across instead of resizing the plate (PR #2445, @mlugo-apx, Discussion #2242, Joepic9):** A baseplate's padding rows get a switch **Keep the drawer size**, off by default. With it on, a change of one side's padding is taken from or given to the opposite side, so **Drawer width** and **Drawer depth** stay as they are: with 10 mm at the back and 30 mm at the front, 21 mm typed at the back leaves 19 mm at the front, and with **Half cells in the padding (21 mm)** the row of half cells moves to the back. Each side keeps between 0 and 41 mm, so a side changes only as far as the opposite one can give or take, and padding does not move onto a side with the GridFlock puzzle, nor off a side the puzzle would then take, as that would change the plate's size. The switch is not saved with the plate. Texts in every language; guide chapter 9 in 27 languages. Tests in `gridfinityGeometry.test.ts` and `gridfinityPaddingPanel.e2e.ts`. Contributed by @mlugo-apx.
 
 ### Sizes
 
@@ -55,7 +55,7 @@ code still carries it - so a lower number further down is older, not newer.
 
 ### FAQ
 
-- **FAQ: my settings do not stick for new designs:** A new question in the guide: changes in the settings window apply to the design that is open; **Save as default for new designs** at the bottom keeps them for every new design and every STL or 3MF file you open, and on layerling.com the default lives in the browser's storage, so clearing it takes it away.
+- **FAQ: my settings do not stick for new designs (Discussion #2452, @HWP-VB):** A new question in the guide: changes in the settings window apply to the design that is open; **Save as default for new designs** at the bottom keeps them for every new design and every STL or 3MF file you open, and on layerling.com the default lives in the browser's storage, so clearing it takes it away.
 
 ### Arabic
 
