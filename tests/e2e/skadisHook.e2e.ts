@@ -72,3 +72,24 @@ describe("a Skådis bin in the editor's kernel", () => {
     expect(volume(result.group!)).toBeCloseTo(drawn / 6 - 10 * 10 * 2, 0);
   });
 });
+
+describe("a Wall-System slot back in the editor's kernel (Discussion #2449)", () => {
+  it("is the slotted plate Manifold builds, and a recess in its front takes only the material in front of the slots", async () => {
+    const asset = libraryShapeAssets.find((entry) => entry.id === "skadisRail")!;
+    const rail = { ...makeShapeFromAsset(asset, { x: 0, z: 0 }), id: "rail", elevation: 0 } as WorkplaneShape;
+    const front = rail.depth! / 2;
+    // A recess 10 x 10 mm, 1 mm into the front; 1.5 mm stand in front of the slots, so it does not reach them.
+    const hole = { id: "hole", name: "hole", kind: "box", color: "#999999", x: 0, z: front, elevation: 40, size: 10, width: 10, depth: 2, height: 10, rotation: 0, hole: true } as unknown as WorkplaneShape;
+    const result = await buildGroupedShapeFromSelection([rail, hole], 250_000);
+    expect(result.group?.importedMesh).toBeTruthy();
+    const positions = createSkadisGeometry(rail).getAttribute("position").array as Float32Array;
+    let drawn = 0;
+    for (let i = 0; i < positions.length; i += 9) {
+      const [ax, ay, az, bx, by, bz, cx, cy, cz] = positions.slice(i, i + 9);
+      drawn += ax * (by * cz - bz * cy) - ay * (bx * cz - bz * cx) + az * (bx * cy - by * cx);
+    }
+    // The slots are cut: the plate holds far less than its box.
+    expect(drawn / 6).toBeLessThan(rail.width * rail.height * rail.depth! * 0.6);
+    expect(volume(result.group!)).toBeCloseTo(drawn / 6 - 10 * 10 * 1, 0);
+  });
+});

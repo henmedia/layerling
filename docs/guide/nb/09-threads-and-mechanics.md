@@ -261,6 +261,12 @@ Kasse og kopp får flere kroker når de blir større: trukket bredere får de en
 
 Tavlen har spor på 5 × 15 mm i kolonner med 20 mm mellomrom, annenhver kolonne 20 mm høyere, og sporene i en kolonne med 40 mm mellomrom, som på vanlige hullplater, så kroker til dem fra butikken og fra biblioteket passer i den. Bredde og høyde tilhører tavlen; sporene fyller den, sentrert, minst 7,5 mm fra kanten. {{ui:prop.skadisBoard}} er 5 mm, som på vanlige hullplater. {{ui:prop.skadisScrewHoles}} setter et forsenket hull for en 4 mm skrue i hvert hjørne, der en kolonne ikke har noe spor, med en rund avstandskloss bak som holder tavlen unna veggen; {{ui:prop.skadisSpacer}} er 8 mm inntil du endrer verdien: krokene når omtrent 4 mm bak tavlen og trenger plass der. {{ui:prop.skadisClearance}} gjør sporene så mye større per side, fordi utskrevne hull blir litt mindre. En tavle som er større enn utskriftsplaten, kan deles med verktøyet {{ui:editor.tool.split}}. Skriv ut tavlen liggende på forsiden, med avstandsklossene opp.
 
+### Sporbakside og knapp
+
+{{ui:shape.skadisRail}} og {{ui:shape.skadisRailPeg}} er for den andre vanlige typen vegg, med 25 mm-rutenett, der deler skyves ned over runde knapper i stedet for å henges i hull. Baksiden er en plate med loddrette spor i baksiden, 25 mm fra hverandre og sentrert, så mange som bredden rommer; linjen under bredden sier hvor mange. Hvert spor er åpent oppe, 15,3 mm bredt på baksiden, utvider seg i 45° til 20,3 mm og er 5 mm dypt, med et rundt stopp 12,5 mm over underkanten. {{ui:prop.skadisRailDepth}} er platens tykkelse, minst 6,5 mm. Sett det den skal holde mot forsiden og grupper de to, som med kroken.
+
+{{ui:shape.skadisRailPeg}} har én størrelse, 20 mm bred og 4,8 mm høy, med et forsenket hull for en 4 mm-skrue: skru den fast på en vegg eller en planke, eller bruk knappene på en slik vegg. Skriv ut baksiden liggende på forsiden med sporene opp og knappen stående på halsen; ingen av dem trenger støtte.
+
 ## Hengsel
 
 Formen {{ui:shape.hinge}} skrives ut i ett stykke og kan beveges etterpå (print-in-place): to blader som ligger åpne og flatt på utskriftsplaten, med vekslende hengselledd på én akse mellom seg. Pinnen hører til det bakre bladet og går med spillerom gjennom hengselleddene på det fremre. Du stiller inn {{ui:prop.hingeLength}}, {{ui:prop.hingeOpenWidth}} og {{ui:prop.hingeKnuckleDiameter}}, i tillegg til antall {{ui:prop.hingeKnuckles}} (oddetall, slik at pinnen holdes i begge ender), {{ui:prop.hingePinDiameter}} og {{ui:prop.hingeLeafThickness}}.

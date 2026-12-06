@@ -120,6 +120,9 @@ export const SHAPE_KEYWORDS: Readonly<Record<string, readonly string[]>> = {
   skadisBin: ["skadis", "skådis", "ikea", "nordic", "wall-system", "wall system", "pegboard", "bin", "box", "tray", "shelf", "kiste", "schale", "kasten", "ablage", "behälter", "skapa"],
   skadisCup: ["skadis", "skådis", "ikea", "nordic", "wall-system", "wall system", "pegboard", "cup", "round", "holder", "pen", "spray", "becher", "rund", "halter", "stifte", "köcher", "dose"],
   skadisBoard: ["skadis", "skådis", "ikea", "nordic", "wall-system", "wall system", "pegboard", "peg board", "board", "panel", "lochwand", "lochplatte", "platte", "wand", "skrädda", "skraedda"],
+  // The slot back and its peg, for walls on a 25 mm grid whose parts slide down onto round pegs.
+  skadisRail: ["wall-system", "wall system", "slot", "slots", "rail", "back", "multiboard", "multiconnect", "grid wall", "25 mm", "schlitz", "schiene", "rückwand", "wandsystem"],
+  skadisRailPeg: ["wall-system", "wall system", "slot", "peg", "connector", "snap", "mushroom", "multiboard", "multiconnect", "knopf", "zapfen", "wandhalter", "schraube"],
   dovetail: ["queue d'aronde", "schwalbenschwanz", "trapezoid", "trapèze"],
   bentTube: ["tube courbé", "tube plié", "gebogenes rohr", "rohrbogen"],
   counterbore: ["lamage", "senkbohrung", "zylindersenkung", "drill point", "bohrerspitze", "slotted hole", "langloch", "chamfer", "fase", "chanfrein"],

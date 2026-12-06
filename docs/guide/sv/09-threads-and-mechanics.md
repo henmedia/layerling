@@ -261,6 +261,12 @@ Låda och mugg får fler krokar när de blir större: dras de bredare får de en
 
 Tavlan har slitsar på 5 × 15 mm i kolumner med 20 mm mellanrum, varannan kolumn 20 mm högre, och slitsarna i en kolumn med 40 mm mellanrum, som på vanliga hålväggar, så krokar för dem från butiken och från biblioteket passar i den. Bredd och höjd är tavlans; slitsarna fyller den, centrerade, minst 7,5 mm från kanten. {{ui:prop.skadisBoard}} är 5 mm, som på vanliga hålväggar. {{ui:prop.skadisScrewHoles}} sätter ett försänkt hål för en 4 mm-skruv i varje hörn, där en kolumn saknar slits, med en rund distans bakom som håller tavlan ut från väggen; {{ui:prop.skadisSpacer}} är 8 mm om du inte ändrar värdet: krokarna når ungefär 4 mm bakom tavlan och behöver plats där. {{ui:prop.skadisClearance}} gör slitsarna så mycket större per sida, eftersom utskrivna hål blir lite mindre. En tavla som är större än skrivarens platta kan delas med verktyget {{ui:editor.tool.split}}. Skriv ut tavlan liggande på framsidan, med distanserna uppåt.
 
+### Spårbaksida och knapp
+
+{{ui:shape.skadisRail}} och {{ui:shape.skadisRailPeg}} är för den andra vanliga sortens vägg, med 25 mm-rutnät, där delar skjuts ned över runda knappar i stället för att hakas i hål. Baksidan är en platta med lodräta spår i baksidan, 25 mm isär och centrerade, så många som bredden rymmer; raden under bredden säger hur många. Varje spår är öppet upptill, 15,3 mm brett på baksidan, vidgas i 45° till 20,3 mm och är 5 mm djupt, med ett runt stopp 12,5 mm över underkanten. {{ui:prop.skadisRailDepth}} är plattans tjocklek, minst 6,5 mm. Sätt det den ska hålla mot framsidan och gruppera de två, som med kroken.
+
+{{ui:shape.skadisRailPeg}} har en storlek, 20 mm bred och 4,8 mm hög, med ett försänkt hål för en 4 mm-skruv: skruva fast den på en vägg eller en planka, eller använd knapparna på en sådan vägg. Skriv ut baksidan liggande på framsidan med spåren uppåt och knappen stående på halsen; ingen av dem behöver stöd.
+
 ## Gångjärn
 
 {{ui:shape.hinge}} skrivs ut i ett stycke och går att röra efteråt (print-in-place): två blad som ligger utbredda plant på plattan, med varannat ledstycke (knoge) på en gemensam axel däremellan. Sprinten hör till det bakre bladet och löper med spel genom det främres leder. Du ställer in {{ui:prop.hingeLength}}, {{ui:prop.hingeOpenWidth}} och {{ui:prop.hingeKnuckleDiameter}}, samt antalet {{ui:prop.hingeKnuckles}} (udda, så att sprinten hålls i båda ändar), {{ui:prop.hingePinDiameter}} och {{ui:prop.hingeLeafThickness}}.
