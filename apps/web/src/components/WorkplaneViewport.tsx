@@ -1189,7 +1189,7 @@ function syncPinnedSizeOverlay(
   setOverlay: Dispatch<SetStateAction<PinnedSizeOverlayState | null>>,
 ) {
   if (!state) return;
-  const next = shapes.some((shape) => pinnedSizesOf(shape).length > 0) ? computePinnedSizeOverlay(state, shapes, selectedIds, accuracy, workplane) : null;
+  const next = shapes.some((shape) => pinnedSizesOf(shape).length > 0) ? computePinnedSizeOverlay(state, shapes, accuracy, workplane) : null;
   if (JSON.stringify(overlayRef.current) === JSON.stringify(next)) return;
   overlayRef.current = next;
   setOverlay(next);

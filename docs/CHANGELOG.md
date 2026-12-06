@@ -6,6 +6,14 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+### Wall-System
+
+- **Wall-System: hook styles, round edges, a label holder and grip notches on the pegboard parts (PR #2447, @marcus040473, Discussion #1427, @MickyP63):** The Nordic Hook, Box, Cup and Board now have a library section of their own, Wall-System, and no trademark is named in the interface any more: the pegboard is described by its measures, 5 × 15 mm slots on a 40 mm grid, about 5 mm thick; internal ids and `skadis` as a search word stay, so existing designs and MCP clients keep working. **Hook style:** Standard (the plate as before), J hook, Double hook, Fork, Shelf and Pin rack, with arm length (5 to 150 mm), arm thickness (2 to 15 mm), tip height (0 to 100 mm), J opening (2 to 150 mm) and fork gap (2 to 80 mm). **Round edges** (0 by default) round the hooks, lips, pegs and arms, at most 1.5 mm, so the hooks still pass the slot and catch; **inner corners** now also work on the Box and Cup. **Box:** a slide-in label holder on the front with 45° undersides, so it prints upright without supports, and a new part **Label**, a flat tag that fits it and can carry text. **Box and Cup:** grip notches left, front and right with a shared width and depth (the front one is left out while the label holder is on). The Cup's back plate now ends 2.5 mm beside the outermost hooks.
+
+### Picture frame
+
+- **Picture frame, a new shape (PR #2451, @marcus040473, Discussion #2448):** In the shape library under Decorative: a frame for a picture of the size you enter. **Outline:** rectangle, rounded corners, an arch on top or an oval. **Nine profiles:** flat, sloping inwards, rising inwards, cove, half-round, ogee, steps, flat band with bead and channel, with moulding width, height, relief depth and broken edges. **Five outer edges:** plain, waves, scallops, pearls and zigzag, the count rounded so the pattern closes evenly. **Rabbet** deep enough for clips, backing, photo, mat and glass (none, film, acrylic 1 or 2 mm, glass 2 or 3 mm); a moulding too low or too narrow for it is built higher or wider, and a mat widens the opening by its border. A line under the picture size says what glass, mat and backing are cut to. The frame lies face up and prints without supports; dragging its box stretches it. Saved in `.lyl`, offered through MCP (`create_shape` and `update_object` with a `pictureFrame` object), guide chapter 03 in all languages. A frame larger than the bed is cut with Split; dovetails for that, clips, a stand and surfaces are planned.
+
 ### Tool insert
 
 - **A corner of the sheet that the photo cut off can be set where it lies (Discussion #2427, @9ballrider):** The view with the sheet showed only the photo, and a corner could not be dragged past its edge. A corner the photo cut off, found outside it or meant to be there, could not be grabbed or set, so the sheet was read out skewed and the pockets came out the wrong size. The view now leaves room round the photo, 15% of its longer side and more where a corner was found further out, and the corners can be dragged into it. The part of the sheet the photo does not show is left out when the paper and the tools are measured and is shown in the paper's colour; before, the photo's edge was drawn out over it and a dark table came in as a tool. `layerling_create_tool_insert` takes such corners too (-1 to 2), also the ones its answer gives back.
@@ -16,6 +24,10 @@ code still carries it - so a lower number further down is older, not newer.
 ### Gridfinity
 
 - **Gridfinity: Keep the drawer size, so a change of padding moves the border across instead of resizing the plate (Discussion #2242, Joepic9):** A baseplate's padding rows get a switch **Keep the drawer size**, off by default. With it on, a change of one side's padding is taken from or given to the opposite side, so **Drawer width** and **Drawer depth** stay as they are: with 10 mm at the back and 30 mm at the front, 21 mm typed at the back leaves 19 mm at the front, and with **Half cells in the padding (21 mm)** the row of half cells moves to the back. Each side keeps between 0 and 41 mm, so a side changes only as far as the opposite one can give or take, and padding does not move onto a side with the GridFlock puzzle, nor off a side the puzzle would then take, as that would change the plate's size. The switch is not saved with the plate. Texts in every language; guide chapter 9 in 27 languages. Tests in `gridfinityGeometry.test.ts` and `gridfinityPaddingPanel.e2e.ts`. Contributed by @mlugo-apx.
+
+### Sizes
+
+- **Pinned sizes (Discussion #2458, @BigToyBox):** Showing one size of a body meant going into the dimensions ribbon. Beside each size of a selected body sits a small pin now: click it and the size stays on screen when the body is not selected, follows the body when you change it and is saved with the design. Click the number of a pinned size to select its body, the orange pin to let the size go; Q hides pinned sizes as well. A pin is display only, so a locked body and a body held by another selection take one; a body outside the view or behind the camera draws none, and the pin keeps clear of long numbers.
 
 ### Splitting
 
@@ -36,6 +48,18 @@ code still carries it - so a lower number further down is older, not newer.
 ### Notes
 
 - **A note says how to start a new line (Discussion #2463, @BigToyBox):** In a note, Shift+Enter starts a new line, while Enter keeps the text and closes the field. Nothing in the note said so, and a list of parts was padded out with spaces instead. While you write, a line under the field now reads "Enter keeps the note, Shift+Enter starts a new line." (in all 22 complete languages).
+
+### Align
+
+- **Align: the Size mode switch no longer sits half under the tool rail:** With a mouse the switch started under the rail of two buttons; it now starts beside it.
+
+### FAQ
+
+- **FAQ: my settings do not stick for new designs:** A new question in the guide: changes in the settings window apply to the design that is open; **Save as default for new designs** at the bottom keeps them for every new design and every STL or 3MF file you open, and on layerling.com the default lives in the browser's storage, so clearing it takes it away.
+
+### Arabic
+
+- **Arabic for 1.182.0 to 1.193.0 (PR #2456, by @sevagjb):** The release notes of 1.182.0 to 1.193.0 in Arabic with their topic names, corrections to the interface texts that follow the glossary (pin, bolt, solid, workplane, outline, grip recess; "round" no longer written as the word for rotate; new terms for open wall, grip notch and mat), the new chapter 19 in the guide, glossary terms in chapters 2, 3, 4, 5, 6, 9, 12, 14 and the FAQ, and the README's server section.
 
 ## 1.193.0
 

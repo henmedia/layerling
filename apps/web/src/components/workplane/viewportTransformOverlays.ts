@@ -853,7 +853,6 @@ export type PinnedSizeOverlayState = { width: number; height: number; marks: Pin
 export function computePinnedSizeOverlay(
   state: ThreeState,
   shapes: WorkplaneShape[],
-  selectedIds: string[],
   accuracy: MeasurementAccuracy,
   workplane: PlacementWorkplane,
 ): PinnedSizeOverlayState | null {

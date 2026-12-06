@@ -1,6 +1,57 @@
 [
   {
     "topic": {
+      "ar": "الأشكال",
+      "de": "Formen",
+      "en": "Shapes"
+    },
+    "title": {
+      "ar": "نظام الجدار: أنواع خطافات وحامل بطاقة",
+      "de": "Wall-System: Hakenarten, Etikettenhalter und Grifföffnungen",
+      "en": "Wall-System: hook styles, label holder and grip notches"
+    },
+    "body": {
+      "ar": "صارت قطع لوح الخطافات (الخطاف والصندوق والكوب واللوحة) في قسم خاص بها في مكتبة الأشكال باسم «Wall-System». للخطاف الآن أنواع: خطاف J وخطاف مزدوج وشوكة ورف ولوحة دبابيس، بأطوال وسماكات يمكن ضبطها، ويمكن تدوير حواف الخطافات.\n\nوللصندوق حامل بطاقة ينزلق من الأعلى وقطعة جديدة «بطاقة» تناسبه، وللصندوق والكوب تجاويف للإصبع على اليسار والأمام واليمين. ولم تعد أسماء العلامات التجارية تظهر في الواجهة.",
+      "de": "Die Teile für die Lochwand (Haken, Box, Becher und Platte) haben in der Formenbibliothek einen eigenen Abschnitt, „Wall-System“. Der Haken gibt es jetzt als J-Haken, Doppelhaken, Gabel, Ablage und Stiftleiste mit einstellbaren Längen und Stärken, und die Kanten der Haken lassen sich abrunden.\n\nDie Box hat einen von oben einschiebbaren Etikettenhalter und ein neues Teil „Etikett“, das dazu passt; Box und Becher bekommen Grifföffnungen links, vorn und rechts. Markennamen stehen nicht mehr in der Oberfläche.",
+      "en": "The parts for the pegboard (hook, box, cup and board) have a section of their own in the shape library, Wall-System. The hook now comes as a J hook, double hook, fork, shelf and pin rack, with arm lengths and thicknesses you set, and the hooks' edges can be rounded.\n\nThe box has a label holder that slides in from the top and a new part, Label, that fits it; the box and the cup get grip notches left, front and right. No trademark is named in the interface any more."
+    }
+  },
+  {
+    "topic": {
+      "ar": "الأشكال",
+      "de": "Formen",
+      "en": "Shapes"
+    },
+    "title": {
+      "ar": "إطار صورة",
+      "de": "Bilderrahmen",
+      "en": "Picture frame"
+    },
+    "body": {
+      "ar": "في مكتبة الأشكال، ضمن الزخرفية، شكل جديد: إطار لصورة بالمقاس الذي تكتبه. اختر الحد الخارجي (مستطيل أو زوايا مستديرة أو قوس أو بيضوي) وواحدًا من تسعة مقاطع، ثم حافة خارجية مثل الأمواج أو اللآلئ. والتجويف الخلفي يتسع للصورة والزجاج والإطار الداخلي والظهر، وسطر تحت مقاس الصورة يقول بأي مقاس يُقص الزجاج والظهر.\n\nيُطبع الإطار مستلقيًا من دون دعامات. وللإطار الأكبر من السرير استخدم «تقسيم».",
+      "de": "In der Formenbibliothek unter Dekoratives gibt es einen neuen Körper: einen Rahmen für ein Bild in der Größe, die du eingibst. Du wählst den Umriss (Rechteck, abgerundete Ecken, Bogen oder Oval) und eines von neun Profilen, dazu eine Außenkante wie Wellen oder Perlen. Der Falz nimmt Bild, Glas, Passepartout und Rückwand auf, und eine Zeile unter der Bildgröße sagt, auf welches Maß Glas und Rückwand zuzuschneiden sind.\n\nDer Rahmen liegt beim Druck flach und braucht keine Stützen. Ist er größer als das Druckbett, hilft „Teilen“.",
+      "en": "There is a new shape in the shape library under Decorative: a frame for a picture of the size you enter. You pick the outline (rectangle, rounded corners, arch or oval) and one of nine profiles, and an outer edge such as waves or pearls. The rabbet takes the picture, glass, mat and backing, and a line under the picture size says what glass and backing are cut to.\n\nThe frame prints lying flat without supports. If it is larger than the bed, Split helps."
+    }
+  },
+  {
+    "topic": {
+      "ar": "حشوة أدوات",
+      "de": "Werkzeugeinlage",
+      "en": "Tool insert"
+    },
+    "title": {
+      "ar": "حشوة أدوات: حواف مشطوفة ومساكات مستديرة",
+      "de": "Werkzeugeinlage: Fase an den Taschen und runde Griffmulden",
+      "en": "Tool insert: bevelled pockets and round grip recesses"
+    },
+    "body": {
+      "ar": "صارت الجيوب في حشوة الأدوات تُشطف حوافها العلوية (من 0 إلى 5 مم) فتسقط الأداة فيها بسهولة أكبر، ويمكن جعل المسكة مستديرة بدل المستقيمة. أما الصورة الكبيرة التي يُنقر فيها على الزوايا والمساكات فتُعرض الآن شبه بحجم النافذة بزر في ركن المعاينة.\n\nوهناك أيضًا «تنعيم الحدود» لحواف مسننة من صورة خشنة، و«يُخرج جيبًا» لاستبعاد بقعة أو ظل تعرّفه البرنامج كأداة. الإعدادات الافتراضية كما كانت.",
+      "de": "Die Taschen der Werkzeugeinlage lassen sich jetzt an der oberen Kante abfasen (0 bis 5 mm), damit ein Werkzeug leichter hineinfällt, und die Griffmulde kann rund statt gerade sein. Das Bild, in dem man die Ecken des Blatts und die Griffmulden setzt, zeigt ein Knopf an der Vorschau fast fenstergroß.\n\nNeu sind auch „Umrisse glätten“ für ausgefranste Kanten aus einem rauen Foto und „Nimmt eine Tasche heraus“, um einen Fleck oder Schatten wegzulassen, den layerling für ein Werkzeug hielt. Die Voreinstellungen bleiben wie bisher.",
+      "en": "The pockets of the Tool insert can now be bevelled along their top edge (0 to 5 mm), so a tool drops in more easily, and the grip recess can be round instead of straight. A button on the preview shows the picture, where you set the sheet's corners and the grip recesses, almost as large as the window.\n\nAlso new: Smooth the outlines for ragged edges from a rough photo, and Takes a pocket out to leave out a speck or a shadow that was taken for a tool. The defaults stay as they were."
+    }
+  },
+  {
+    "topic": {
       "ar": "Gridfinity",
       "de": "Gridfinity",
       "en": "Gridfinity"
@@ -17,6 +68,23 @@
     },
     "guide": {
       "section": "gridfinity"
+    }
+  },
+  {
+    "topic": {
+      "ar": "المقاسات",
+      "de": "Maße",
+      "en": "Sizes"
+    },
+    "title": {
+      "ar": "تثبيت المقاسات على الشاشة",
+      "de": "Maße auf dem Bildschirm anheften",
+      "en": "Pin sizes to the screen"
+    },
+    "body": {
+      "ar": "بجانب كل مقاس لجسم محدد يوجد الآن دبوس صغير. انقر عليه فيبقى المقاس ظاهرًا على الشاشة حتى عندما لا يكون الجسم محددًا، ويتبع الجسم عند تغييره، ويُحفظ مع التصميم.\n\nانقر رقم مقاس مثبّت لتحديد جسمه، أو الدبوس البرتقالي لإلغاء التثبيت. والمفتاح Q يخفي المقاسات المثبّتة أيضًا.",
+      "de": "Neben jedem Maß eines gewählten Körpers sitzt jetzt eine kleine Nadel. Ein Klick darauf, und das Maß bleibt auf dem Bildschirm, auch wenn der Körper nicht gewählt ist, folgt dem Körper bei einer Änderung und wird mit dem Entwurf gespeichert.\n\nEin Klick auf die Zahl eines angehefteten Maßes wählt seinen Körper, die orange Nadel lässt das Maß wieder los. Q blendet auch angeheftete Maße aus.",
+      "en": "Beside each size of a selected body there is now a small pin. Click it and the size stays on screen when the body is not selected, follows the body when you change it, and is saved with the design.\n\nClick the number of a pinned size to select its body, or the orange pin to let the size go. Q hides pinned sizes as well."
     }
   },
   {
@@ -85,23 +153,6 @@
       "ar": "في الإعدادات تحت «الشريط» يطوي «طيّ الكل» كل مجموعة في زرها الواحد دفعة واحدة، فيبقى الشريط قصيرًا حتى في نافذة عريضة، وتُفتح كل مجموعة تحت الفأرة.\n\nوعند إيقاف «تلميحات المرور» يمكنك الآن إيقافها فوق مساحة العمل فقط: يحتفظ الشريط وشريط العرض والنوافذ بتلميحاتها.",
       "de": "In den Einstellungen unter „Menüband“ klappt „Alle einklappen“ jede Gruppe auf einmal in ihren einen Knopf ein. So bleibt das Menüband auch im breiten Fenster kurz, und jede Gruppe öffnet sich unter der Maus.\n\nSind die „Hinweise beim Überfahren“ aus, lassen sie sich jetzt nur auf der Arbeitsfläche ausschalten: Menüband, Ansichtsleiste und Fenster behalten ihre Hinweise.",
       "en": "In the settings under Ribbon, Fold all folds every group into its one button at once. The ribbon stays short even in a wide window, and each group opens under the mouse.\n\nWith Hover hints off, they can now be switched off only on the workplane: the ribbon, the view bar and the windows keep their hints."
-    }
-  },
-  {
-    "topic": {
-      "ar": "حشوة أدوات",
-      "de": "Werkzeugeinlage",
-      "en": "Tool insert"
-    },
-    "title": {
-      "ar": "حشوة أدوات: حواف مشطوفة ومساكات مستديرة",
-      "de": "Werkzeugeinlage: Fase an den Taschen und runde Griffmulden",
-      "en": "Tool insert: bevelled pockets and round grip recesses"
-    },
-    "body": {
-      "ar": "صارت الجيوب في حشوة الأدوات تُشطف حوافها العلوية (من 0 إلى 5 مم) فتسقط الأداة فيها بسهولة أكبر، ويمكن جعل المسكة مستديرة بدل المستقيمة. أما الصورة الكبيرة التي يُنقر فيها على الزوايا والمساكات فتُعرض الآن شبه بحجم النافذة بزر في ركن المعاينة.\n\nوهناك أيضًا «تنعيم الحدود» لحواف مسننة من صورة خشنة، و«يُخرج جيبًا» لاستبعاد بقعة أو ظل تعرّفه البرنامج كأداة. الإعدادات الافتراضية كما كانت.",
-      "de": "Die Taschen der Werkzeugeinlage lassen sich jetzt an der oberen Kante abfasen (0 bis 5 mm), damit ein Werkzeug leichter hineinfällt, und die Griffmulde kann rund statt gerade sein. Das Bild, in dem man die Ecken des Blatts und die Griffmulden setzt, zeigt ein Knopf an der Vorschau fast fenstergroß.\n\nNeu sind auch „Umrisse glätten“ für ausgefranste Kanten aus einem rauen Foto und „Nimmt eine Tasche heraus“, um einen Fleck oder Schatten wegzulassen, den layerling für ein Werkzeug hielt. Die Voreinstellungen bleiben wie bisher.",
-      "en": "The pockets of the Tool insert can now be bevelled along their top edge (0 to 5 mm), so a tool drops in more easily, and the grip recess can be round instead of straight. A button on the preview shows the picture, where you set the sheet's corners and the grip recesses, almost as large as the window.\n\nAlso new: Smooth the outlines for ragged edges from a rough photo, and Takes a pocket out to leave out a speck or a shadow that was taken for a tool. The defaults stay as they were."
     }
   }
 ]
