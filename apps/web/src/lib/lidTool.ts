@@ -520,6 +520,8 @@ const BUMP_MIN_SIDE = 12;
 const BUMP_TWO_FROM = 80;
 /** How many bumps go round a lip or rim without straight sides (a round pot). */
 const BUMP_ROUND_COUNT = 4;
+/** How far from the end of a straight side a bump moved off a finger notch stays, in mm: short of where the corner starts to turn. */
+const BUMP_SIDE_KEEP = 3;
 /** How far inside the lip or rim a bump's cut-off back lies, in mm, so it does not lie in the lip's or rim's own face. */
 const FACE_HAIR = 0.05;
 /** How many sides a bump's and a dimple's ball has round. */
@@ -1647,8 +1649,8 @@ function straightened(polygon: readonly Point[], tolerance = 0.02): Point[] {
  * the pot. An outline without straight sides gets BUMP_ROUND_COUNT evenly round its largest contour, the first at its front
  * (the least y, in the middle across).
  */
-export function clickBumpPlaces(polygons: readonly (readonly Point[])[]): { point: Point; outward: Point }[] {
-  const places: { point: Point; outward: Point }[] = [];
+export function clickBumpPlaces(polygons: readonly (readonly Point[])[]): { point: Point; outward: Point; along: Point; reach: number }[] {
+  const places: { point: Point; outward: Point; along: Point; reach: number }[] = [];
   const sharp = (20 * Math.PI) / 180;
   const turn = (from: number, to: number) => Math.abs(Math.atan2(Math.sin(to - from), Math.cos(to - from)));
   const edgesOf = (points: readonly Point[]) => points.map((from, index) => {
@@ -1664,7 +1666,8 @@ export function clickBumpPlaces(polygons: readonly (readonly Point[])[]): { poin
       const ends = (other: (typeof edges)[number]) => turn(other.angle, edge.angle) >= sharp || other.length <= edge.length / 3;
       if (edge.length < BUMP_MIN_SIDE || !ends(edges[(index - 1 + edges.length) % edges.length]) || !ends(edges[(index + 1) % edges.length])) return;
       for (const along of edge.length > BUMP_TWO_FROM ? [0.25, 0.75] : [0.5]) {
-        places.push({ point: [edge.from[0] + along * (edge.to[0] - edge.from[0]), edge.from[1] + along * (edge.to[1] - edge.from[1])], outward: outwardOf(edge.angle) });
+        // `along` runs on in the outline's direction, `reach` is how far the side goes on that way (for moving a bump).
+        places.push({ point: [edge.from[0] + along * (edge.to[0] - edge.from[0]), edge.from[1] + along * (edge.to[1] - edge.from[1])], outward: outwardOf(edge.angle), along: [Math.cos(edge.angle), Math.sin(edge.angle)], reach: (1 - along) * edge.length });
       }
     });
   }
@@ -1695,7 +1698,7 @@ export function clickBumpPlaces(polygons: readonly (readonly Point[])[]): { poin
     for (const [index, edge] of edges.entries()) {
       if (distance <= edge.length || index === edges.length - 1) {
         const along = edge.length > 1e-9 ? Math.min(1, distance / edge.length) : 0;
-        places.push({ point: [edge.from[0] + along * (edge.to[0] - edge.from[0]), edge.from[1] + along * (edge.to[1] - edge.from[1])], outward: outwardOf(edge.angle) });
+        places.push({ point: [edge.from[0] + along * (edge.to[0] - edge.from[0]), edge.from[1] + along * (edge.to[1] - edge.from[1])], outward: outwardOf(edge.angle), along: [Math.cos(edge.angle), Math.sin(edge.angle)], reach: 0 });
         break;
       }
       distance -= edge.length;
@@ -5192,16 +5195,25 @@ function lidForStandingSolid(runtime: ManifoldToplevel, body: ManifoldSolid, giv
       const besideNotch = notch ? middle - dimpleReach < notch.high && middle + dimpleReach > notch.low : false;
       const centres: Point[] = [];
       for (const face of faces) {
-        for (const { point, outward } of clickBumpPlaces(face.contour.toPolygons() as Point[][])) {
+        for (const { point, outward, along, reach: sideReach } of clickBumpPlaces(face.contour.toPolygons() as Point[][])) {
           // The lid turns on the hinge's side, so none goes there.
           if (options.hinge && outward[0] * hingeWay[0] + outward[1] * hingeWay[1] > Math.SQRT1_2) continue;
           const way = onLip ? outward : [-outward[0], -outward[1]];
-          const centre: Point = [point[0] + way[0] * inward, point[1] + way[1] * inward];
-          const room = keep(created, keep(created, runtime.CrossSection.circle(dimpleReach, BUMP_SIDES)).translate([centre[0], centre[1]]));
-          if (face.others && keep(created, room.intersect(face.others)).area() > 1e-3) continue;
-          // A dimple in the wall behind a finger notch would leave less of it than either keeps.
-          if (clearOfNotch && besideNotch && keep(created, room.intersect(clearOfNotch)).area() > 1e-3) continue;
-          centres.push(centre);
+          const clear = (spot: Point) => {
+            const centre: Point = [spot[0] + way[0] * inward, spot[1] + way[1] * inward];
+            const room = keep(created, keep(created, runtime.CrossSection.circle(dimpleReach, BUMP_SIDES)).translate([centre[0], centre[1]]));
+            if (face.others && keep(created, room.intersect(face.others)).area() > 1e-3) return null;
+            // A dimple in the wall behind a finger notch would leave less of it than either keeps.
+            if (clearOfNotch && besideNotch && keep(created, room.intersect(clearOfNotch)).area() > 1e-3) return null;
+            return centre;
+          };
+          let centre = clear(point);
+          // A notch in the middle of this side: the bump moves along the side, the way the outline runs, to just clear of the
+          // notch, so a lid with a notch in every side still has a bump on every side (Discussion #2378).
+          for (let shift = 1; !centre && clearOfNotch && besideNotch && shift <= sideReach - BUMP_SIDE_KEEP; shift += 0.5) {
+            centre = clear([point[0] + along[0] * shift, point[1] + along[1] * shift]);
+          }
+          if (centre) centres.push(centre);
         }
       }
       if (!centres.length) return { error: { code: "clickBumpsNoRoom" } };

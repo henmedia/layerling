@@ -6,6 +6,10 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+### Lid
+
+- **Click bumps with a finger notch on every side (Discussion #2378, @Zwinks):** With 2 or 4 finger notches, or one on a box with only one straight side to spare, the click bumps were all left out and the lid said there was no room. A bump whose spot is behind a notch now moves along its side, the way the outline runs, until its dimple clears the notch, so a lid with four notches keeps four bumps. A box with one notch now keeps its front bump as well (it was left out before).
+
 ### Building parts
 
 - **Separate Parts takes a building part apart (PR #2472, @marcus040473, Discussion #2465, @kelskyg-design):** Select a door, window, shop front or sign and click Separate Parts (inspector, right-click menu or MCP `separate_parts`): the part comes apart into its pieces, one body per colour, such as frame, door leaf, panels, muntins, glass, sign and letters. Each piece stays exactly where it was, so you can colour it or texture it on its own, put a hinge on a door or print the letters in another filament. The pieces are plain meshes and do not keep the part's settings, so set the size first.
