@@ -116,6 +116,8 @@ export function setManifoldAssetBase(base: string) {
 }
 
 export function getManifoldRuntime() {
+  // Loaded or loading already: no new import of manifold.js on every boolean (Antigravity, round 20).
+  if (manifoldRuntimePromise) return manifoldRuntimePromise;
   const assetBase = manifoldAssetBaseOverride ?? (typeof window === "undefined" ? "/" : new URL(".", window.location.href).href);
   const manifoldScriptUrl = new URL("manifold.js", assetBase).href;
   const runtimeModule = import(/* webpackIgnore: true */ manifoldScriptUrl).then((module) => (module as { default: typeof manifoldModule }).default);

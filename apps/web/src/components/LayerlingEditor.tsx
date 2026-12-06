@@ -5902,8 +5902,16 @@ export function LayerlingEditor({
   /** The arrow keys' last step in the 3D editor; a run of presses is one step of the history (#370). */
   const keyRunRef = useRef<KeyRun | null>(null);
 
+  // The selection and the notes as last drawn, read by commitShapes instead of taken as its dependencies: with them, every
+  // click that selected something made commitShapes anew, and with it the many callbacks and effects built on it
+  // (Antigravity, round 20). They hold what the closure held, the values of the last render.
+  const renderedSelectionRef = useRef(selectedIds);
+  renderedSelectionRef.current = selectedIds;
+  const renderedNotesRef = useRef(notes);
+  renderedNotesRef.current = notes;
+
   const commitShapes = useCallback(
-    (next: WorkplaneShape[], nextSelection: string | string[] | null = selectedIds, message?: string, keyRunKey?: string, amendNewest = false) => {
+    (next: WorkplaneShape[], nextSelection: string | string[] | null = renderedSelectionRef.current, message?: string, keyRunKey?: string, amendNewest = false) => {
       // Solange der Verlaufsblick offen ist, zeigt die Flaeche nicht den
       // Entwurf. Eine Aenderung, die jetzt noch durchkaeme - ueber einen
       // Umweg, den die Leiste nicht kennt -, traefe etwas, das keiner sieht.
@@ -5938,7 +5946,7 @@ export function LayerlingEditor({
       notesRef.current = nextNotes;
       setShapes(canonicalNext);
       setSelectedIds(validSelection);
-      if (nextNotes !== notes) setNotes(nextNotes);
+      if (nextNotes !== renderedNotesRef.current) setNotes(nextNotes);
       const now = Date.now();
       const currentIndex = historyIndexRef.current;
       // `amendNewest` finishes the newest step instead of adding one, so Undo takes both back together.
@@ -5959,7 +5967,7 @@ export function LayerlingEditor({
         syncProjectShapes(canonicalNext);
       }
     },
-    [appendHistorySnapshot, notes, selectedIds, setOpenGroupLevels, syncProjectShapes],
+    [appendHistorySnapshot, setOpenGroupLevels, syncProjectShapes],
   );
 
   // Several build plates side by side (Discussion #456): the bar, the active plate and what its buttons do.
