@@ -8,8 +8,11 @@ import {
   archPartNaturalSize,
   archPartOffers,
   archPartOutlines,
+  archPartParams,
   archPartTriangles,
+  unionArchPartShells,
 } from "@/lib/archPartShape";
+import { buildScene, COL } from "@/lib/archParts/engine";
 import {
   archPartCutoutShape,
   archPartModelPatch,
@@ -33,10 +36,12 @@ import { SURFACE_TEXTURE_MAX_EXCEPT_REGIONS } from "@/lib/surfaceTexture";
 import { creatableShapeKinds, shapeSettingSchema } from "../../scripts/layerling-mcp-tools.mjs";
 import type { WorkplaneShape } from "@/types/layerling";
 
+let manifold: Awaited<ReturnType<typeof manifoldModule>>;
+
 beforeAll(async () => {
-  const runtime = await manifoldModule();
-  runtime.setup();
-  rememberManifoldRuntime(runtime);
+  manifold = await manifoldModule();
+  manifold.setup();
+  rememberManifoldRuntime(manifold);
 });
 
 function part(overrides: Partial<WorkplaneShape> = {}): WorkplaneShape {
@@ -80,6 +85,42 @@ function plateTriangles() {
 }
 
 const plate: WorkplaneShape = { id: "plate", name: "Wall", kind: "box", color: "#aaaaaa", x: 0, z: 0, elevation: 0, rotation: 0, width: 100, depth: 100, height: 5, size: 100 };
+
+/** The bay window built with these settings, its closed pieces as kernel solids. */
+function bayWindow(panes: number, windowEmpty: boolean) {
+  const model = ARCH_PART_MODELS.find((entry) => entry.id === "erker")!;
+  const params = { ...archPartParams({ archPartModel: "erker" }), panes, windowEmpty };
+  const mb = buildScene(model, params, true, false).part;
+  const triangles = new Map<number, number[]>();
+  mb.stlPieces.forEach((piece, index) => {
+    if (piece < 0) return;
+    if (!triangles.has(piece)) triangles.set(piece, []);
+    triangles.get(piece)!.push(index);
+  });
+  const solids = [...triangles.values()].map((list) => {
+    const points: number[] = [], corners: number[] = [], seen = new Map<string, number>();
+    let lowY = Infinity, highY = -Infinity;
+    for (const index of list) {
+      for (let k = 0; k < 3; k += 1) {
+        const p = mb.stlTris[index].slice(k * 3, k * 3 + 3);
+        lowY = Math.min(lowY, p[1]);
+        highY = Math.max(highY, p[1]);
+        const key = p.map((value) => value.toFixed(5)).join(",");
+        if (!seen.has(key)) {
+          seen.set(key, points.length / 3);
+          points.push(...p);
+        }
+        corners.push(seen.get(key)!);
+      }
+    }
+    const solid = manifold.Manifold.ofMesh(new manifold.Mesh({ numProp: 3, vertProperties: Float32Array.from(points), triVerts: Uint32Array.from(corners) }));
+    return { solid, frame: mb.stlColors[list[0]] === COL.frame, height: highY - lowY };
+  });
+  // As the engine sizes its muntins: a share of the frame, which is a share of the part's smaller side.
+  const barW = Math.max(0.75, Math.max(1.4, Math.min(params.w, params.h) * 0.1) * 0.42);
+  const crossBars = solids.filter((entry) => entry.frame && Math.abs(entry.height - barW) < 1e-3);
+  return { solids, crossBars, frameCount: solids.filter((entry) => entry.frame).length };
+}
 
 describe("building parts (archPart)", () => {
   it("builds every part of the catalogue in both poses, the mount pose glued on at y = 0", () => {
@@ -305,6 +346,23 @@ describe("building parts (archPart)", () => {
     expect(() => mcpArchPartFields({ archPartText: "x".repeat(25) })).toThrow(/archPartText/);
     expect(mcpNamesArchPartFields({ archPartRelief: 2 })).toBe(true);
     expect(mcpNamesArchPartFields({ width: 2 })).toBe(false);
+  });
+
+  it("gives all three windows of the bay the same muntins, joined to the frame (Issue #2467)", () => {
+    for (const windowEmpty of [false, true]) {
+      const none = bayWindow(0, windowEmpty), one = bayWindow(1, windowEmpty), two = bayWindow(2, windowEmpty);
+      // Each row adds a cross bar to each of the three windows, and the first a middle post too; none leaves no bar.
+      expect(none.crossBars, `windowEmpty ${windowEmpty}`).toHaveLength(0);
+      expect(one.frameCount - none.frameCount, `windowEmpty ${windowEmpty}`).toBe(6);
+      expect(two.frameCount - none.frameCount, `windowEmpty ${windowEmpty}`).toBe(9);
+      expect(two.crossBars, `windowEmpty ${windowEmpty}`).toHaveLength(6);
+      if (!windowEmpty) continue;
+      // With the windows open, every cross bar meets the frame at both ends as well as the middle post: three places.
+      for (const bar of two.crossBars) {
+        const others = manifold.Manifold.union(two.solids.filter((entry) => entry !== bar).map((entry) => entry.solid));
+        expect(bar.solid.intersect(others).decompose()).toHaveLength(3);
+      }
+    }
   });
 
   it("offers every part and setting to an assistant", () => {
