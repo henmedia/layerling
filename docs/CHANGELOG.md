@@ -6,6 +6,14 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+### Surface textures
+
+- **Copy and paste a texture with Alt+C and Alt+V (PR #2484, @marcus040473, Discussion #2333, @jwv2d7r4kn-star):** Alt+C copies the selected body's texture, Alt+V pastes it onto every selected body that can take it, without opening the texture card; one undo takes the whole paste back. A body with a texture keeps the faces and further texture groups its own had, a body without one gets it all over. Both are also in the right-click menu and the command search.
+
+### Cable channel
+
+- **Goes round holes that are not grouped yet (PR #2486, @marcus040473, Discussion #2454, @Tournesol01):** The tool read only the selected body, so a channel could run right through a hole placed over it but not yet grouped with it. Visible holes that reach into the body now count: the channel keeps its wall to them and goes round them, and the window says so. A hidden hole is left out.
+
 ### Groups
 
 - **No line across a flat top shared with a group in the group (Mike G, by email):** A box in a group of its own, grouped with a wedge whose top lies flush with the box's, showed the box's edge as a line across the shared top, although the export was one clean body. A group was drawn as one merged body only when none of its parts was a group itself. Plain groups inside a group are now opened into their parts for the merged view at any depth, so a group of groups shows as one body too and starts in one colour like a group of plain solids. With Multicolor on, a group of groups shows its parts in their colours, as before. A group with a hole, a bundle, a hidden or locked part or an imported mesh inside still shows its parts, and so does a group stretched unevenly with a part turned at a slant in it. Tests in `groupDisplayMerge.test.ts` and `groupColors.test.ts`.
@@ -30,6 +38,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 ### Building parts
 
+- **Hanging signs with text on both sides (PR #2487, @marcus040473, Discussion #2477, @A01732):** **Text on both sides** puts the raised panel and lettering on the back of the Heraldic Shield, Tavern Bracket and Western Timber Gallows too, readable from the other way along the street, not mirrored. Arm, wall plate and a rim round the board reach back as far as the lettering, so the sign still lies flat on its side to print without supports. MCP: `archPartTextBothSides`.
+- **Gothic gabled portal comes apart whole (PR #2488, @marcus040473):** Separate Parts left out a few triangles of the portal's trim piece, a flat sheet without volume along the foot of the outer arch step. The sheet is no longer built.
 - **Separate Parts takes a building part apart (PR #2472, @marcus040473, Discussion #2465, @kelskyg-design):** Select a door, window, shop front or sign and click Separate Parts (inspector, right-click menu or MCP `separate_parts`): the part comes apart into its pieces, one body per colour, such as frame, door leaf, panels, muntins, glass, sign and letters. Each piece stays exactly where it was, so you can colour it or texture it on its own, put a hinge on a door or print the letters in another filament. The pieces are plain meshes and do not keep the part's settings, so set the size first.
 - **Bay window: muntin rows reach all three windows (PR #2473, @marcus040473, Issue #2467, @kelskyg-design):** The Three-Sided Angled Bay Window drew its muntin rows only in the front window. All three windows now get the same muntins, Muntin Rows = 0 gives a single pane in every window, and with open panes every bar runs into the corner posts so none floats.
 
@@ -77,6 +87,7 @@ code still carries it - so a lower number further down is older, not newer.
 
 ### Wall-System
 
+- **Slot Back and Slot Peg for walls on a 25 mm grid (PR #2485, @marcus040473, Discussion #2449, @Aeroponic1):** For walls whose parts slide down onto round pegs. The Slot Back is a plate with upright slots in its back face, 25 mm apart and centred, as many as its width holds, 6.5 to 50 mm thick; draw a holder on its front and group it. The Slot Peg is the matching peg with a countersunk hole for a 4 mm screw. The measures are those of the openly published slot many such walls use; a test print against a real wall is still outstanding. MCP: `skadisPart` takes `rail` and `railPeg`.
 - **Wall-System: hook styles, round edges, a label holder and grip notches on the pegboard parts (PR #2447, @marcus040473, Discussion #1427, @MickyP63):** The Nordic Hook, Box, Cup and Board now have a library section of their own, Wall-System, and they are compatible with IKEA Skådis pegboards (layerling is not affiliated with IKEA); the interface itself describes the pegboard by its measures, 5 × 15 mm slots on a 40 mm grid, about 5 mm thick; internal ids and `skadis` as a search word stay, so existing designs and MCP clients keep working. **Hook style:** Standard (the plate as before), J hook, Double hook, Fork, Shelf and Pin rack, with arm length (5 to 150 mm), arm thickness (2 to 15 mm), tip height (0 to 100 mm), J opening (2 to 150 mm) and fork gap (2 to 80 mm). **Round edges** (0 by default) round the hooks, lips, pegs and arms, at most 1.5 mm, so the hooks still pass the slot and catch; **inner corners** now also work on the Box and Cup. **Box:** a slide-in label holder on the front with 45° undersides, so it prints upright without supports, and a new part **Label**, a flat tag that fits it and can carry text. **Box and Cup:** grip notches left, front and right with a shared width and depth (the front one is left out while the label holder is on). The Cup's back plate now ends 2.5 mm beside the outermost hooks.
 
 ### Picture frame
