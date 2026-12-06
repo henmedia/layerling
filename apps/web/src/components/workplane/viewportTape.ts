@@ -829,7 +829,7 @@ export function pickModelTapeCandidate(
     // Only the hole's own body: a corner of another body that happens to lie as far from the axis still counts.
     const rival = (entry: { candidate: TapeCandidate }) => inView(entry)
       && !(ownRimOut && entry.candidate.attachment?.shapeId === centre.candidate.attachment?.shapeId
-        && onTapeRimWall(new THREE.Vector3(entry.candidate.x, entry.candidate.y, entry.candidate.z), rim, rim.screenRadius < reachOfCentre));
+        && onTapeRimWall(new THREE.Vector3(entry.candidate.x, entry.candidate.y, entry.candidate.z), rim, rim.screenRadius <= reachOfCentre / 2));
     const vertexDistance = vertexCandidates.find(rival)?.distance ?? Infinity;
     const edgeDistance = Math.min(Infinity, ...edgeCandidates.filter(rival).map((entry) => entry.pointerDistance ?? entry.distance));
     if (centre.distance <= vertexDistance && centre.distance <= edgeDistance) return centre.candidate;

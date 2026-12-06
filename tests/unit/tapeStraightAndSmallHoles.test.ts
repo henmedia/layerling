@@ -210,6 +210,34 @@ describe("the centre of a hole that is small on the screen (Discussion #2464)", 
     expect(picked?.edge).toBeDefined();
   });
 
+  it("keeps the near rim of a wide through hole seen at a slant, not its far rim's middle (Antigravity, round 2)", () => {
+    const outline = new THREE.Shape([new THREE.Vector2(-40, -40), new THREE.Vector2(40, -40), new THREE.Vector2(40, 40), new THREE.Vector2(-40, 40)]);
+    const hole = new THREE.Path();
+    hole.absarc(0, 0, 8, 0, Math.PI * 2, true);
+    outline.holes.push(hole);
+    const positions = Array.from(new THREE.ExtrudeGeometry(outline, { depth: 4, bevelEnabled: false, curveSegments: 32 }).rotateX(-Math.PI / 2).getAttribute("position").array);
+    const plate = {
+      id: "plate", name: "Plate", kind: "mesh", color: "#d41721", x: 0, z: 0, elevation: 0, size: 80, width: 80, depth: 80, height: 4, rotation: 0,
+      importedMesh: { positions, baseWidth: 80, baseDepth: 80, baseHeight: 4, triangleCount: positions.length / 9, sourceFormat: "json" },
+    } as WorkplaneShape;
+    const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 5000);
+    camera.position.set(0, 4 + 220 * Math.tan(THREE.MathUtils.degToRad(28)), 220);
+    camera.lookAt(0, 4, 0);
+    const state = stateFor([plate], camera, false);
+    const middle = screenOf(state, new THREE.Vector3(0, 4, 0));
+    const side = screenOf(state, new THREE.Vector3(8, 4, 0));
+    expect(Math.hypot(side.x - middle.x, side.y - middle.y)).toBeGreaterThan(14);
+    // On the near rim, where the far rim's middle lies close by on the screen.
+    for (const x of [0, 3, -5]) {
+      const rimPoint = new THREE.Vector3(x, 4, Math.sqrt(64 - x * x));
+      const at = screenOf(state, rimPoint);
+      const near = tapeCentresNear(state, ["plate"], at.x, at.y);
+      const picked = pickModelTapeCandidate(state, ["plate"], at.x, at.y, null, null, false, false, true, near.snap);
+      expect(picked?.centre).toBeUndefined();
+      expect(picked?.edge).toBeDefined();
+    }
+  });
+
   it("as the second point too, hole to hole", () => {
     const { state, centre } = plateScene();
     const at = screenOf(state, centre);
