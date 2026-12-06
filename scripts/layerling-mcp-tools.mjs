@@ -1508,7 +1508,7 @@ export const tools = [
   },
   {
     name: "layerling_separate_parts",
-    description: "Separate one disconnected multi-part object into independent objects. An extruded sketch body comes apart by its outlines instead: one exact body per outer outline (with the holes inside it), overlapping outlines included, each keeping its own sketch.",
+    description: "Separate one disconnected multi-part object into independent objects. An extruded sketch body comes apart by its outlines instead: one exact body per outer outline (with the holes inside it), overlapping outlines included, each keeping its own sketch. A building part (kind archPart) comes apart into its pieces, one mesh per colour of the catalogue (frame, door leaf, panels, glass, sign, letters), each in that colour and where it lay, so pieces can be recoloured, textured, hinged or printed in another filament; its settings do not come along.",
     inputSchema: {
       ...editorTargetSchema,
       properties: {

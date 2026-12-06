@@ -344,6 +344,8 @@ Előbb helyezd el az elemeket, utána add meg a fal felületi mintáját: a tég
 
 A {{ui:archPart.addCutout}} az elem mellé teszi lyukként azt a nyílást, amely mögé tartozik: a lámpához az üvegek mögötti nyílásokat, a tetőablak alatti nyílást, az üreges kémény füstcsatornáját a tetőn át. A {{ui:archPart.wall}} adja meg, milyen mélyre ér. Csoportosítsd a fallal vagy a tetővel, és átmegy rajta.
 
+{{ui:inspector.separateParts}} szétszedi az épületelemet darabjaira, színenként egy testre: keret, ajtószárny, betétek, üveg, cégér és betűk. Minden darab ott marad, ahol volt, annak a színében, ami, így átfestheted, saját textúrát adhatsz neki, zsanért tehetsz egy ajtóra, vagy más filamentből nyomtathatod az üveget és a betűket. A darabok ott, ahol össze voltak kötve, még átfedik egymást, így együtt újra kiadják az elemet. A szétszedett elem elveszti a beállításait: előbb állítsd be a méretét.
+
 ### Lépésről lépésre: téglafal ablakkal
 
 1. Tegyél be egy {{ui:shape.box}} alakzatot falnak, és adj neki például 100 × 4 × 70 mm méretet.

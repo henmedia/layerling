@@ -350,6 +350,7 @@ import { surfaceTextureCardStaysOpen } from "@/lib/inspectorCards";
 import { mcpPictureFrameSettings, pictureFrameSettingsPatch } from "@/lib/pictureFrameEdit";
 import { pictureFrameNaturalSize } from "@/lib/pictureFrameShape";
 import { normalizePictureFrameSettings } from "@/lib/pictureFrame/frameSettings";
+import { archPartPieceCount, archPartPieces } from "@/lib/archPartShape";
 import { archPartCutoutShape, mcpArchPartPatch, mcpNamesArchPartFields, withArchPartRegions } from "@/lib/archPartWall";
 import { canChangeSurfaceTexture, canTextureSurface, isSurfacePatternBundle, offersSurfaceTexture, offersSurfaceTextureMask, rememberPatternColor, sceneWithSurfaceBody, shapeUnderSurfaceTexture, surfaceTextureEntry, surfaceTextureGoldShape, surfacePatternLabel, surfacePatternPartOf, surfacePatternPartWay, surfaceTextureResultShape, surfaceTextureInput, surfaceTextureMaskOf, surfaceTextureMasksFor, surfaceTextureLayersToMake, surfaceTextureLayerPlaced, mergedSurfaceTextureOutcome, textureSurfaceOffThread } from "@/lib/surfaceTextureShape";
 import { vaseSettingsFromRequest } from "@/lib/vaseRelief";
@@ -2820,6 +2821,9 @@ function separablePartCount(shape: WorkplaneShape) {
   // every change of a setting held the editor up for a third of a second.
   if (shape.kind === "vase" && !shape.importedMesh) return 1;
   if (shape.groupedShapes?.length && !shape.importedMesh) return shape.groupedShapes.length;
+  // A building part comes apart into its pieces, one per colour of the catalogue (#2465), not by the loose bodies of
+  // its joined mesh (it has one).
+  if (shape.kind === "archPart" && !shape.importedMesh) return archPartPieceCount(shape);
   if (!shape.importedMesh) {
     // Text stands in for itself until its font has loaded, so it is counted each time.
     const known = shape.kind === "text" ? undefined : builtPartCounts.find((entry) => sameShapeApartFromPlacement(entry.shape, shape));
@@ -2844,7 +2848,37 @@ function separateShapeParts(shape: WorkplaneShape) {
     const restored = restoreGroupedChildren(shape);
     return restored.length > 1 ? restored : [];
   }
+  if (shape.kind === "archPart" && !shape.importedMesh) return separateArchPartPieces(shape);
   return separateMeshParts(shape);
+}
+
+/**
+ * A building part taken apart into its pieces (Discussion #2465): every colour of the catalogue - frame, door leaf,
+ * glass, sign, letters - becomes a mesh of its own in that colour, where it lay in the part, so a door can get a hinge,
+ * a sign its own colour and the stone a texture of its own. Each piece goes through a stand-in mesh with the part's own
+ * box and placement, so it lands exactly where the part drew it.
+ */
+function separateArchPartPieces(shape: WorkplaneShape) {
+  const pieces = archPartPieces(shape);
+  if (pieces.length < 2) return [];
+  const width = shapeWidth(shape), depth = shapeDepth(shape);
+  return pieces
+    .map((piece, index) => {
+      const standIn: WorkplaneShape = {
+        ...shape,
+        kind: "mesh",
+        importedMesh: { positions: Array.from(piece.positions), baseWidth: width, baseDepth: depth, baseHeight: shape.height, triangleCount: piece.positions.length / 9, sourceFormat: "json" },
+        edgeTreatments: undefined,
+        edgeTreatmentHistory: undefined,
+        edgeResizeMode: undefined,
+        cadBrep: undefined,
+        cadDisplayEdges: undefined,
+      };
+      const mesh = meshForShape(standIn);
+      const part = meshComponentShape(shape, mesh, mesh.faces.map((_, face) => face), index, pieces.length);
+      return part ? canonicalizeShape({ ...part, color: piece.color }) : null;
+    })
+    .filter((part): part is WorkplaneShape => Boolean(part));
 }
 
 /**

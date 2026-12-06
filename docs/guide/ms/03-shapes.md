@@ -344,6 +344,8 @@ Letakkan bahagian dahulu, kemudian berikan dinding tekstur permukaannya: bata, b
 
 {{ui:archPart.addCutout}} meletakkan bukaan yang sepatutnya berada di belakang bahagian di sebelahnya, sebagai lubang: bukaan di belakang kaca tingkap untuk lampu, bukaan di bawah tingkap loteng, serombong cerobong berongga yang menembusi bumbung. {{ui:archPart.wall}} menentukan sedalam mana ia sampai. Kumpulkan ia dengan dinding atau bumbung dan ia akan menembusinya.
 
+{{ui:inspector.separateParts}} meleraikan bahagian bangunan kepada kepingannya, satu jasad bagi setiap warna: bingkai, daun pintu, panel, kaca, papan tanda dan huruf. Setiap kepingan kekal di tempatnya, dalam warna apa ia, jadi anda boleh mewarnakannya, memberinya tekstur sendiri, memasang engsel pada pintu atau mencetak kaca dan huruf dengan filamen lain. Kepingan masih bertindih di tempat ia bercantum, jadi bersama-sama ia menjadi bahagian itu semula. Bahagian yang dileraikan kehilangan tetapannya: tetapkan saiznya dahulu.
+
 ### Langkah demi langkah: dinding bata dengan tingkap
 
 1. Masukkan {{ui:shape.box}} sebagai dinding dan berikan saiz, contohnya, 100 × 4 × 70 mm.

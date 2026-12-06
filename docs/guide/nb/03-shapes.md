@@ -344,6 +344,8 @@ Plasser delene først, og gi så veggen overflatestrukturen sin: murstein, stein
 
 {{ui:archPart.addCutout}} legger åpningen som hører til bak delen, ved siden av den som et hull: åpningene bak rutene for en lampe, åpningen under en ark, røykkanalen i en hul skorstein gjennom taket. {{ui:archPart.wall}} bestemmer hvor dypt det går. Grupper det med veggen eller taket, så går det gjennom.
 
+{{ui:inspector.separateParts}} deler en bygningsdel opp i bitene sine, ett legeme per farge: karm, dørblad, fyllinger, glass, skilt og bokstaver. Hver bit blir der den var, i fargen til det den er, så du kan male den, gi den sin egen tekstur, sette et hengsel på en dør eller skrive ut glass og bokstaver i et annet filament. Bitene overlapper fortsatt der de var satt sammen, så sammen blir de delen igjen. En oppdelt del mister innstillingene sine: still inn størrelsen først.
+
 ### Steg for steg: en mursteinsvegg med vindu
 
 1. Sett inn en {{ui:shape.box}} som vegg, og gi den for eksempel 100 × 4 × 70 mm.
