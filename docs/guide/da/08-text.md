@@ -167,6 +167,8 @@ Vælg {{ui:shape.qrCode}} i formbiblioteket. Et vindue åbner sig; markøren st�
 - **{{ui:qrCode.quietZone}}:** scannere har brug for en tom kant på fire moduler rundt om koden. På en plade hører kanten til pladen; slå den kun fra, hvis pladen sidder på en større lys flade. Koden alene har ingen egen kant: lad pladsen rundt om den være fri.
 - **Højder:** kodens højde, på en plade kodehøjden eller graveringsdybden, og pladetykkelsen.
 
+Til en Wi-Fi-kode, så gæster kommer på netværket med en scanning, skriver du netværket i {{ui:qrCode.text}} sådan: `WIFI:T:WPA;S:name;P:password;;`, med netværkets navn efter S: og adgangskoden efter P:. WPA dækker også WPA2 og WPA3; til et åbent netværk skriver du `T:nopass` og udelader P:-delen. Indeholder navnet eller adgangskoden `\`, `;`, `,`, `:` eller `"`, sættes en omvendt skråstreg foran tegnet.
+
 Forhåndsvisningen viser koden, som den bliver bygget. {{ui:qrCode.ok}} sætter den midt på pladen.
 
 Koden er et legeme som alle andre: flyt den, drej den, skalér den (hold bredde og dybde ens, ellers bliver koden forvrænget), gruppér den, eller gør den til et hul og gruppér den ind i en egen del for at gravere den dér. Skalering skalerer hele koden; hvert modul forbliver kvadratisk.

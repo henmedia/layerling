@@ -166,6 +166,8 @@ Pilih {{ui:shape.qrCode}} dalam pustaka bentuk. Satu tetingkap terbuka; kursor s
 - **{{ui:qrCode.quietZone}}:** pengimbas memerlukan pinggir kosong selebar empat modul di sekeliling kod. Pada plat, pinggir ini ialah sebahagian daripada plat; matikannya hanya jika plat diletakkan di atas permukaan cerah yang lebih besar. Kod sahaja tidak mempunyai pinggirnya sendiri: biarkan ruang di sekelilingnya kosong.
 - **Ketinggian:** ketinggian kod, atau pada plat iaitu ketinggian kod atau kedalaman ukiran, dan ketebalan plat.
 
+Untuk kod Wi-Fi yang membolehkan tetamu menyertai rangkaian dengan satu imbasan, taip rangkaian dalam {{ui:qrCode.text}} begini: `WIFI:T:WPA;S:name;P:password;;`, dengan nama rangkaian selepas S: dan kata laluannya selepas P:. WPA juga merangkumi WPA2 dan WPA3; untuk rangkaian terbuka tulis `T:nopass` dan tinggalkan bahagian P:. Jika nama atau kata laluan mengandungi `\`, `;`, `,`, `:` atau `"`, letakkan garis miring terbalik di hadapan aksara itu.
+
 Pratonton menunjukkan kod sebagaimana ia akan dibina. {{ui:qrCode.ok}} meletakkannya di tengah-tengah plat.
 
 Kod ini ialah jasad seperti jasad lain: alihkannya, putarkannya, skalakannya (kekalkan lebar dan kedalaman sama, jika tidak kod akan diregangkan), kumpulkannya, atau jadikannya lubang dan kumpulkannya ke dalam bahagian anda sendiri untuk mengukirnya di situ. Menskalakannya akan menskalakan keseluruhan kod; setiap modul kekal berbentuk segi empat sama.

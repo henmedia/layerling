@@ -166,6 +166,8 @@ Valitse muotokirjastosta {{ui:shape.qrCode}}. Ikkuna avautuu, ja kohdistin on jo
 - **{{ui:qrCode.quietZone}}:** skannerit tarvitsevat koodin ympärille neljän moduulin levyisen tyhjän reunuksen. Laatalla reunus on osa laattaa; kytke se pois päältä vain, jos laatta tulee suuremman vaalean pinnan päälle. Pelkässä koodissa ei ole omaa reunusta: jätä tilaa vapaaksi sen ympärille.
 - **Korkeudet:** koodin korkeus, tai laatalla koodin korkeus tai kaiverrussyvyys sekä laatan paksuus.
 
+Wi-Fi-koodiin, jolla vieraat pääsevät verkkoon skannaamalla, kirjoita verkko kenttään {{ui:qrCode.text}} näin: `WIFI:T:WPA;S:name;P:password;;`, S: jälkeen verkon nimi ja P: jälkeen sen salasana. WPA tarkoittaa myös WPA2:ta ja WPA3:a; avoimelle verkolle kirjoita `T:nopass` ja jätä P:-osa pois. Jos nimessä tai salasanassa on `\`, `;`, `,`, `:` tai `"`, kirjoita merkin eteen kenoviiva.
+
 Esikatselu näyttää koodin sellaisena kuin se rakennetaan. Painike {{ui:qrCode.ok}} asettaa sen tulostusalustan keskelle.
 
 Koodi on kappale siinä missä muutkin: siirrä sitä, kierrä sitä, skaalaa sitä (pidä leveys ja syvyys samassa suhteessa, muuten koodi venyy), ryhmitä se tai tee siitä reikä ja ryhmitä se omaan osaasi kaivertaaksesi sen siihen. Skaalaaminen skaalaa koko koodin; jokainen moduuli pysyy neliönä.

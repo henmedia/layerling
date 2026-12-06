@@ -166,6 +166,8 @@ Choose {{ui:shape.qrCode}} in the shape library. A window opens; the cursor is a
 - **{{ui:qrCode.quietZone}}:** scanners need an empty rim four modules wide round the code. On a plate the rim is part of the plate; switch it off only if the plate sits on a larger light surface. The code alone has no rim of its own: leave the room free round it.
 - **Heights:** the height of the code, or on a plate the code height or engraving depth, and the plate thickness.
 
+For a Wi-Fi code that lets guests join your network with a scan, type the network into {{ui:qrCode.text}} like this: `WIFI:T:WPA;S:name;P:password;;`, with your network's name after S: and its password after P:. WPA also stands for WPA2 and WPA3; for an open network write `T:nopass` and leave out the P: part. If the name or the password contains `\`, `;`, `,`, `:` or `"`, put a backslash in front of that character.
+
 The preview shows the code as it will be built. {{ui:qrCode.ok}} puts it in the middle of the plate.
 
 The code is a body like any other: move it, turn it, scale it (keep width and depth the same, or the code is stretched), group it, or make it a hole and group it into a part of your own to engrave it there. Scaling it scales the whole code; each module stays square.

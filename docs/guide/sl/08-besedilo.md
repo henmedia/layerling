@@ -166,6 +166,8 @@ V knjižnici oblik izberi {{ui:shape.qrCode}}. Odpre se okno; kazalec je že v p
 - **{{ui:qrCode.quietZone}}:** čitalniki potrebujejo okoli kode prazen rob širine štirih modulov. Na plošči je rob del plošče; izklopi ga le, če plošča leži na večji svetli površini. Koda sama nima svojega roba: prostor okoli nje pusti prazen.
 - **Višine:** višina kode, na plošči višina kode ali globina gravure, in debelina plošče.
 
+Za kodo Wi-Fi, s katero se gostje s skeniranjem povežejo v omrežje, vpiši omrežje v {{ui:qrCode.text}} takole: `WIFI:T:WPA;S:name;P:password;;`, za S: ime omrežja in za P: njegovo geslo. WPA velja tudi za WPA2 in WPA3; za odprto omrežje napiši `T:nopass` in izpusti del P:. Če ime ali geslo vsebuje `\`, `;`, `,`, `:` ali `"`, pred ta znak postavi poševnico nazaj.
+
 Predogled pokaže kodo, kot bo zgrajena. {{ui:qrCode.ok}} jo postavi na sredino plošče.
 
 Koda je telo kot vsako drugo: premakni jo, zavrti, povečaj (širino in globino ohrani enaki, sicer se koda popači), združi jo, ali jo spremeni v luknjo in jo združi v svoj del, da jo tam vgraviraš. Povečava poveča celo kodo; vsak modul ostane kvadraten.

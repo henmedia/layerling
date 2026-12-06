@@ -166,6 +166,8 @@ Escolha {{ui:shape.qrCode}} na biblioteca de formas. Uma janela se abre; o curso
 - **{{ui:qrCode.quietZone}}:** leitores precisam de uma borda vazia com largura de quatro módulos em volta do código. Em uma placa, essa borda faz parte da placa; só a desative se a placa for ficar apoiada sobre uma superfície clara maior. O código sozinho não tem borda própria: deixe esse espaço livre em volta dele.
 - **Alturas:** a altura do código ou, em uma placa, a altura do código ou profundidade da gravação, e a espessura da placa.
 
+Para um código de Wi-Fi que deixa os convidados entrarem na rede com uma leitura, digite a rede em {{ui:qrCode.text}} assim: `WIFI:T:WPA;S:name;P:password;;`, com o nome da rede depois de S: e a senha depois de P:. WPA vale também para WPA2 e WPA3; para uma rede aberta escreva `T:nopass` e deixe de fora a parte P:. Se o nome ou a senha tiver `\`, `;`, `,`, `:` ou `"`, coloque uma barra invertida antes desse caractere.
+
 A prévia mostra o código como será construído. {{ui:qrCode.ok}} coloca o código no meio da mesa.
 
 O código é um corpo como qualquer outro: mova, gire, redimensione (mantenha largura e profundidade iguais, senão o código fica esticado), agrupe ou transforme em buraco e agrupe em uma peça sua para gravá-lo nela. Redimensionar altera o código inteiro; cada módulo continua quadrado.

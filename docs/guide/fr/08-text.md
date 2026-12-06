@@ -164,6 +164,8 @@ Choisissez {{ui:shape.qrCode}} dans la bibliothèque de formes. Une fenêtre s'o
 - **{{ui:qrCode.quietZone}} :** les lecteurs ont besoin d'une marge vide de quatre modules autour du code. Sur une plaque, la marge fait partie de la plaque ; ne la désactivez que si la plaque repose sur une surface claire plus grande. Le code seul n'a pas de marge à lui : laissez la place libre autour.
 - **Hauteurs :** la hauteur du code, ou sur une plaque la hauteur du code ou la profondeur de gravure, et l'épaisseur de la plaque.
 
+Pour un code Wi-Fi qui permet aux invités de rejoindre le réseau en le scannant, saisissez le réseau dans {{ui:qrCode.text}} ainsi : `WIFI:T:WPA;S:name;P:password;;`, avec le nom du réseau après S: et son mot de passe après P:. WPA vaut aussi pour WPA2 et WPA3 ; pour un réseau ouvert, écrivez `T:nopass` et omettez la partie P:. Si le nom ou le mot de passe contient `\`, `;`, `,`, `:` ou `"`, placez une barre oblique inverse devant ce caractère.
+
 L'aperçu montre le code tel qu'il sera construit. {{ui:qrCode.ok}} le place au milieu du plateau.
 
 Le code est un corps comme un autre : déplacez-le, tournez-le, redimensionnez-le (gardez la largeur et la profondeur égales, sinon le code est déformé), groupez-le, ou faites-en un trou et groupez-le dans une pièce à vous pour l'y graver. Le redimensionner redimensionne tout le code ; chaque module reste carré.

@@ -166,6 +166,8 @@ QR kodu, bir metni veya web adresini telefon kamerasının okuyabileceği bir de
 - **{{ui:qrCode.quietZone}}:** tarayıcılar kodun etrafında dört modül genişliğinde boş bir kenarlığa ihtiyaç duyar. Plakalı seçenekte bu kenarlık plakanın bir parçasıdır; yalnızca plaka daha büyük ve açık renkli bir yüzeyin üzerinde duruyorsa bunu kapatın. Tek başına kodun kendi kenarlığı yoktur: etrafındaki alanı boş bırakın.
 - **Yükseklikler:** kodun yüksekliği veya plakalı seçenekte kod yüksekliği ya da oyma derinliği ve plaka kalınlığı.
 
+Misafirlerin tarayarak ağa bağlandığı bir Wi-Fi kodu için ağı {{ui:qrCode.text}} alanına şöyle yazın: `WIFI:T:WPA;S:name;P:password;;`; S: sonrasına ağın adını, P: sonrasına şifresini yazın. WPA, WPA2 ve WPA3 için de geçerlidir; açık bir ağ için `T:nopass` yazın ve P: kısmını çıkarın. Ad veya şifre `\`, `;`, `,`, `:` ya da `"` içeriyorsa, bu karakterin önüne ters eğik çizgi koyun.
+
 Önizleme, kodun oluşturulacağı hâlini gösterir. {{ui:qrCode.ok}} düğmesi onu baskı tablasının ortasına yerleştirir.
 
 Kod da diğer herhangi bir gövde gibidir: taşıyın, döndürün, ölçeklendirin (genişlik ve derinliği aynı tutun, yoksa kod esner), gruplayın veya kendi parçanızın içine oymak için onu bir delik yapıp parçayla gruplayın. Ölçeklendirdiğinizde tüm kod ölçeklenir; her modül kare kalır.

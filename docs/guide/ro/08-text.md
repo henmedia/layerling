@@ -166,6 +166,8 @@ Alege {{ui:shape.qrCode}} în biblioteca de forme. Se deschide o fereastră; cur
 - **{{ui:qrCode.quietZone}}:** scanerele au nevoie de un chenar gol lat de patru module în jurul codului. Pe o placă, chenarul face parte din placă; dezactivează-l doar dacă placa stă pe o suprafață deschisă mai mare. Codul singur nu are chenar propriu: lasă loc liber în jurul lui.
 - **Înălțimile:** înălțimea codului sau, pe o placă, înălțimea codului ori adâncimea gravării, și grosimea plăcii.
 
+Pentru un cod Wi-Fi cu care oaspeții intră în rețea scanându-l, scrie rețeaua în {{ui:qrCode.text}} așa: `WIFI:T:WPA;S:name;P:password;;`, cu numele rețelei după S: și parola după P:. WPA înseamnă și WPA2 și WPA3; pentru o rețea deschisă scrie `T:nopass` și lasă deoparte partea P:. Dacă numele sau parola conține `\`, `;`, `,`, `:` sau `"`, pune o bară inversă înaintea acelui caracter.
+
 Previzualizarea arată codul așa cum va fi construit. {{ui:qrCode.ok}} îl pune în mijlocul platformei.
 
 Codul este un corp ca oricare altul: mută-l, rotește-l, scalează-l (păstrează lățimea și adâncimea egale, altfel codul se deformează), grupează-l sau fă-l gaură și grupează-l într-o piesă proprie ca să-l gravezi acolo. Scalarea lui scalează întregul cod; fiecare modul rămâne pătrat.

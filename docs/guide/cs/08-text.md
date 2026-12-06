@@ -161,6 +161,8 @@ V knihovně tvarů zvolte {{ui:shape.qrCode}}. Otevře se okno; kurzor už stoj�
 - **{{ui:qrCode.quietZone}}:** skenery potřebují kolem kódu prázdný okraj široký čtyři moduly. Na destičce je okraj součástí destičky; vypněte ho jen tehdy, když destička leží na větší světlé ploše. Samotný kód nemá vlastní okraj: nechte místo kolem něj volné.
 - **Výšky:** výška kódu, na destičce výška kódu nebo hloubka rytí, a tloušťka destičky.
 
+Pro kód Wi-Fi, kterým se hosté připojí k síti naskenováním, napište síť do {{ui:qrCode.text}} takto: `WIFI:T:WPA;S:name;P:password;;`, za S: název sítě a za P: její heslo. WPA platí i pro WPA2 a WPA3; pro otevřenou síť napište `T:nopass` a část P: vynechte. Obsahuje-li název nebo heslo `\`, `;`, `,`, `:` nebo `"`, napište před tento znak zpětné lomítko.
+
 Náhled ukazuje kód tak, jak bude vytvořen. {{ui:qrCode.ok}} ho postaví doprostřed podložky.
 
 Kód je těleso jako každé jiné: posuňte ho, otočte, změňte velikost (šířku a hloubku nechte stejné, jinak se kód zdeformuje), slučte ho, nebo z něj udělejte otvor a slučte ho s vlastním dílem, abyste ho do něj vyryli. Změna velikosti mění celý kód; každý modul zůstane čtvercový.

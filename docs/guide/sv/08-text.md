@@ -166,6 +166,8 @@ Välj {{ui:shape.qrCode}} i formbiblioteket. Ett fönster öppnas med markören 
 - **{{ui:qrCode.quietZone}}:** skannrar behöver en tom marginal på fyra moduler runt koden. På en platta ingår marginalen i plattan; stäng bara av den om plattan ska stå på en större ljus yta. Själva koden ensam har ingen egen marginal: lämna då utrymmet fritt runtomkring.
 - **Höjder:** höjden på koden, eller på en platta kodens höjd respektive gravyrdjup och plattans tjocklek.
 
+För en Wi-Fi-kod som låter gäster ansluta till nätverket med en skanning skriver du nätverket i {{ui:qrCode.text}} så här: `WIFI:T:WPA;S:name;P:password;;`, med nätverkets namn efter S: och lösenordet efter P:. WPA gäller även WPA2 och WPA3; för ett öppet nätverk skriver du `T:nopass` och utelämnar P:-delen. Innehåller namnet eller lösenordet `\`, `;`, `,`, `:` eller `"`, sätter du ett omvänt snedstreck framför tecknet.
+
 Förhandsvisningen visar koden precis som den byggs. {{ui:qrCode.ok}} placerar den mitt på plattan.
 
 Koden är en kropp som vilken annan: flytta, vrid, skala (behåll samma bredd och djup så koden inte tänjs), gruppera, eller gör den till ett hål och gruppera den i en egen del för att gravera in den där. Skalar du den skalas hela koden så att varje modul förblir kvadratisk.

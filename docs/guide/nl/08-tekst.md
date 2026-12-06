@@ -163,6 +163,8 @@ Kies {{ui:shape.qrCode}} in de vormenbibliotheek. Er opent een venster; de curso
 - **{{ui:qrCode.quietZone}}:** scanners hebben rond de code een lege rand van vier modules nodig. Op een plaat hoort de rand bij de plaat; zet hem alleen uit als de plaat op een groter licht vlak zit. De code alleen heeft geen eigen rand: laat de ruimte eromheen vrij.
 - **Hoogtes:** de hoogte van de code, op een plaat de codehoogte of graveerdiepte, en de plaatdikte.
 
+Voor een wifi-code waarmee gasten door te scannen op het netwerk komen, typ je het netwerk zo in {{ui:qrCode.text}}: `WIFI:T:WPA;S:name;P:password;;`, met de naam van het netwerk na S: en het wachtwoord na P:. WPA geldt ook voor WPA2 en WPA3; voor een open netwerk schrijf je `T:nopass` en laat je het deel P: weg. Staat in de naam of het wachtwoord `\`, `;`, `,`, `:` of `"`, zet dan een backslash voor dat teken.
+
 Het voorbeeld toont de code zoals hij gebouwd wordt. {{ui:qrCode.ok}} zet hem in het midden van de plaat.
 
 De code is een lichaam als elk ander: verschuif hem, draai hem, schaal hem (houd breedte en diepte gelijk, anders wordt de code vervormd), groepeer hem, of maak er een gat van en groepeer hem in een eigen onderdeel om hem daar te graveren. Schalen schaalt de hele code; elke module blijft vierkant.

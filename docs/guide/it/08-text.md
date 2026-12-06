@@ -164,6 +164,8 @@ Scegli {{ui:shape.qrCode}} nella libreria delle forme. Si apre una finestra con 
 - **{{ui:qrCode.quietZone}}:** gli scanner hanno bisogno di un bordo vuoto largo quattro moduli attorno al codice. Su una piastra, il bordo fa parte della piastra; disattivalo solo se la piastra poggia su una superficie chiara più grande. Il codice semplice non ha un bordo proprio: lascia libero lo spazio attorno.
 - **Altezze:** altezza del codice oppure, se è applicato a una piastra, altezza del rilievo o profondità dell’incisione e spessore della piastra.
 
+Per un codice Wi-Fi che fa entrare gli ospiti nella rete con una scansione, scrivi la rete in {{ui:qrCode.text}} così: `WIFI:T:WPA;S:name;P:password;;`, con il nome della rete dopo S: e la password dopo P:. WPA vale anche per WPA2 e WPA3; per una rete aperta scrivi `T:nopass` e ometti la parte P:. Se il nome o la password contengono `\`, `;`, `,`, `:` o `"`, metti una barra rovesciata davanti a quel carattere.
+
 L’anteprima mostra il codice così come verrà creato. {{ui:qrCode.ok}} lo posiziona al centro della piastra.
 
 Il codice è un corpo come qualsiasi altro: puoi spostarlo, ruotarlo, ridimensionarlo (mantieni uguali larghezza e profondità, altrimenti il codice si deforma), raggrupparlo oppure trasformarlo in un foro e raggrupparlo con un tuo pezzo per inciderlo. Quando ridimensioni il codice, si ridimensiona l’intero motivo e ogni modulo resta quadrato.

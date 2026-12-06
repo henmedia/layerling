@@ -166,6 +166,8 @@ Wybierz {{ui:shape.qrCode}} w bibliotece kształtów. Otworzy się okno; kursor 
 - **{{ui:qrCode.quietZone}}:** skanery potrzebują wokół kodu pustego marginesu o szerokości czterech modułów. Na płytce margines jest częścią płytki; wyłącz go tylko wtedy, gdy płytka leży na większej jasnej powierzchni. Sam kod nie ma własnego marginesu: zostaw wokół niego wolne miejsce.
 - **Wysokości:** wysokość kodu, na płytce wysokość kodu lub głębokość grawerunku, oraz grubość płytki.
 
+Aby zrobić kod Wi-Fi, po zeskanowaniu którego goście łączą się z siecią, wpisz sieć w {{ui:qrCode.text}} tak: `WIFI:T:WPA;S:name;P:password;;`, z nazwą sieci po S: i hasłem po P:. WPA oznacza też WPA2 i WPA3; dla sieci otwartej wpisz `T:nopass` i pomiń część P:. Jeśli nazwa lub hasło zawiera `\`, `;`, `,`, `:` lub `"`, postaw przed tym znakiem ukośnik wsteczny.
+
 Podgląd pokazuje kod tak, jak zostanie zbudowany. {{ui:qrCode.ok}} stawia go na środku stołu.
 
 Kod jest bryłą jak każda inna: przesuwaj go, obracaj, skaluj (szerokość i głębokość zostaw równe, inaczej kod się zniekształci), grupuj, albo zamień go w otwór i zgrupuj z własną częścią, żeby go w niej wygrawerować. Skalowanie skaluje cały kod; każdy moduł pozostaje kwadratowy.

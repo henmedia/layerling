@@ -166,6 +166,8 @@ Válaszd az alakzatkönyvtárban a {{ui:shape.qrCode}} elemet. Megnyílik egy ab
 - **{{ui:qrCode.quietZone}}:** a szkennereknek négy modul széles üres szegély kell a kód körül. Lapon a szegély a lap része; csak akkor kapcsold ki, ha a lap egy nagyobb világos felületen ül. A lap nélküli kódnak nincs saját szegélye: hagyd szabadon körülötte a helyet.
 - **Magasságok:** a kód magassága, lapon a kód magassága vagy a gravírozás mélysége, és a lap vastagsága.
 
+Wi-Fi-kódhoz, amellyel a vendégek beolvasással csatlakoznak a hálózathoz, írd be a hálózatot a(z) {{ui:qrCode.text}} mezőbe így: `WIFI:T:WPA;S:name;P:password;;`, az S: után a hálózat nevével, a P: után a jelszóval. A WPA a WPA2-t és a WPA3-at is jelenti; nyílt hálózatnál írd be: `T:nopass`, és hagyd el a P: részt. Ha a név vagy a jelszó tartalmaz `\`, `;`, `,`, `:` vagy `"` karaktert, tegyél elé fordított perjelet.
+
 Az előnézet úgy mutatja a kódot, ahogy megépül. Az {{ui:qrCode.ok}} a tárgyasztal közepére teszi.
 
 A kód olyan test, mint bármelyik másik: mozgasd, forgasd, méretezd (a szélesség és a mélység maradjon egyforma, különben a kód torzul), csoportosítsd, vagy tedd üreggé, és csoportosítsd egy saját alkatrészbe, hogy oda gravírozd. A méretezés az egész kódot méretezi; minden modul négyzet marad.

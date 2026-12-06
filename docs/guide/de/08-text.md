@@ -166,6 +166,8 @@ Wähle in der Formenbibliothek {{ui:shape.qrCode}}. Ein Fenster öffnet sich; de
 - **{{ui:qrCode.quietZone}}:** Scanner brauchen um den Code einen leeren Rand von vier Modulen. Auf einer Platte gehört der Rand zur Platte; schalte ihn nur ab, wenn die Platte auf einer größeren hellen Fläche sitzt. Der Code allein hat keinen eigenen Rand: Lass den Platz rundherum frei.
 - **Höhen:** die Höhe des Codes, auf einer Platte die Codehöhe oder Gravurtiefe, und die Plattendicke.
 
+Für einen WLAN-Code, mit dem Gäste per Scan ins Netz kommen, schreibst du das Netz so in {{ui:qrCode.text}}: `WIFI:T:WPA;S:Name;P:Passwort;;`, hinter S: der Name des Netzes, hinter P: sein Passwort. WPA steht auch für WPA2 und WPA3; für ein offenes Netz schreibst du `T:nopass` und lässt den Teil P: weg. Enthält der Name oder das Passwort `\`, `;`, `,`, `:` oder `"`, kommt vor dieses Zeichen ein Backslash.
+
 Die Vorschau zeigt den Code, wie er gebaut wird. {{ui:qrCode.ok}} stellt ihn in die Mitte der Platte.
 
 Der Code ist ein Körper wie jeder andere: Verschiebe ihn, drehe ihn, skaliere ihn (Breite und Tiefe gleich lassen, sonst wird der Code verzerrt), gruppiere ihn, oder mach ihn zur Aussparung und gruppiere ihn in ein eigenes Teil, um ihn dort einzugravieren. Skalieren skaliert den ganzen Code; jedes Modul bleibt quadratisch.
