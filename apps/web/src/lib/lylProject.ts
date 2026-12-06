@@ -1,7 +1,7 @@
 import { checkedTypefaceData, customFontName, isCustomFontId, repairedTypefaceData, textCharacters, typefaceSubset } from "@/lib/customFonts";
 import { normalizeFlushLayer } from "@/lib/flushLayers";
 import { customFontEntry, registerCustomFont } from "@/lib/textFonts";
-import { strFromU8, strToU8, unzip } from "fflate";
+import { Inflate, strFromU8, strToU8, unzip } from "fflate";
 import { boundedProjectZip, forgetDeflatedProjectEntries } from "@/lib/boundedProjectZip";
 import { editorHistoryEntry, forgetStringSignatures, hydrateEditorHistoryState, type EditorHistoryEntry } from "@/lib/editorHistory";
 import { normalizePlacementWorkplane, placementWorkplaneIsBase, type PlacementWorkplane } from "@/lib/placementWorkplane";
@@ -10,6 +10,8 @@ import { normalizeProjectAsset, sha256Hex } from "@/lib/projectAssets";
 import { canonicalizeShape } from "@/lib/workplaneShapes";
 import { curvedTextMovedOver } from "@/lib/textGeometry";
 import { normalizeSketchStroke, SKETCH_STROKE_JOINS } from "@/lib/sketchStroke";
+import { SURFACE_TEXTURE_DEFAULTS } from "@/lib/surfaceTexture";
+import { KERNING_LETTERS } from "@/lib/textKerning";
 import { isTextEdgeSide, normalizeTextEdge } from "@/lib/textEdge";
 import { normalizeTagBack } from "@/lib/tagBack";
 import { isTextKeyring } from "@/lib/textGeometry";
@@ -23,6 +25,7 @@ import {
 } from "@/lib/projectAttachments";
 import { normalizeQrSettings } from "@/lib/qrCode";
 import { FAN_ORDER, MAX_FAN_CLEARANCE, MAX_FAN_REACH } from "@/lib/fans";
+import { FOLDING_HANDLE_LIMITS, FOLDING_HANDLE_MOUNTS } from "@/lib/foldingHandle";
 import { pattiesSettingsProblem } from "@/lib/pattiesPattern";
 import { MAX_SBC_BUTTON_REACH, MAX_SBC_CLEARANCE, MAX_SBC_REACH, MAX_SBC_UP_REACH, MIN_SBC_UP_REACH, SBC_BOARD_ORDER } from "@/lib/sbcBoards";
 import { importedShapeFromStl, stlReadBeforeZUp, type StlReadOptions } from "@/lib/stlImport";
@@ -42,7 +45,7 @@ import { isThreadProfile } from "@/lib/threadProfiles";
 import { PORT_PROFILES } from "@/lib/portGeometry";
 import { normalizePaintStroke, PAINT_MAX_STROKES } from "@/lib/paint";
 import { MAX_GEAR_TEETH, MIN_GEAR_TEETH } from "@/lib/gearGeometry";
-import { GRIDFINITY_LABEL_FONTS, GRIDFINITY_LABEL_TEXT_KEYS, MAX_GRIDFINITY_LABEL_TEXT_LENGTH, MAX_GRIDFINITY_OUTLINE_POINTS } from "@/lib/gridfinityGeometry";
+import { GRIDFINITY_LABEL_FONTS, GRIDFINITY_LABEL_TEXT_KEYS, MAX_GRIDFINITY_LABEL_TEXT_LENGTH, MAX_GRIDFINITY_OUTLINE_POINTS, withoutStaleBaseplateMagnets } from "@/lib/gridfinityGeometry";
 import type { PortProfile } from "@/types/layerling";
 import { normalizeSnapGrid, normalizeWorkspaceSettings } from "@/lib/workplaneSettings";
 import type { CadDisplayEdge, GridSize, ProjectAsset, ProjectAssetSourceFormat, ProjectAttachment, SketchOperation, SketchRevolveSettings, WorkplaneNote, WorkplaneShape, WorkplaneWorkspaceSettings } from "@/types/layerling";
@@ -79,7 +82,7 @@ export const LYL_FILE_TYPES_FORMAT_VERSION = 4;
 export const LYL_SETTING_PICTURES_FORMAT_VERSION = 5;
 export const LYL_NEWEST_READABLE_FORMAT_VERSION = LYL_SETTING_PICTURES_FORMAT_VERSION;
 export const LYL_OLDEST_READABLE_FORMAT_VERSION = 1;
-export const LYL_CREATED_WITH_VERSION = "1.188.0";
+export const LYL_CREATED_WITH_VERSION = "1.194.0";
 export const LYL_MEDIA_TYPE = "application/vnd.layerling.project+zip";
 
 export const LYL_LIMITS = {
@@ -97,7 +100,7 @@ export const LYL_LIMITS = {
 
 const SHAPE_KINDS = new Set([
   "box", "roundedBox", "cylinder", "slot", "ellipse", "sphere", "sketch", "scribble", "cone", "pyramid", "roof", "text", "roundRoof",
-  "halfSphere", "paraboloid", "curvedCone", "torus", "tube", "bentTube", "star", "heart", "crescent", "sector", "gear", "hirth", "pulley", "patties", "honeycomb", "hinge", "knurl", "dovetail", "screwBoss", "snapFit", "latch", "rib", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "teardrop", "port", "loft", "vase", "thread", "spring", "gridfinity", "ring", "wedge", "cove", "polygon", "icosahedron", "ruler", "mesh",
+  "halfSphere", "paraboloid", "curvedCone", "torus", "tube", "bentTube", "star", "heart", "crescent", "sector", "gear", "hirth", "pulley", "patties", "honeycomb", "hinge", "knurl", "dovetail", "skadis", "screwBoss", "snapFit", "latch", "rib", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "teardrop", "port", "loft", "vase", "thread", "spring", "gridfinity", "ring", "wedge", "cove", "archPart", "pictureFrame", "polygon", "icosahedron", "ruler", "mesh",
 ]);
 
 const FEATURE_TYPES = new Set([
@@ -182,15 +185,17 @@ export type LylFontV1 = { id: string; name: string; typeface: unknown };
 const LYL_MAX_FONTS = 64;
 
 /**
- * The letters each font of one's own needs in these states: every character of every text, of the text on a tag's
- * back and of every Gridfinity bin's shelves that use it, in every undo state, so going back in the history
- * still finds its letters.
+ * The letters each font of one's own needs in these states: A to Z and a to z, on which its letters are sized and spaced,
+ * and every character of every text, of the text on a tag's back, of a text stuck on a body and of every Gridfinity bin's
+ * shelves that use it, in every undo state, so going back in the history still finds its letters.
  */
 function embeddedFonts(states: WorkplaneShape[][]): LylFontV1[] {
   const characters = new Map<string, Set<string>>();
   const use = (font: string, texts: string[]) => {
-    const used = characters.get(font) ?? new Set<string>();
     const glyphs = customFontEntry(font)?.data.glyphs as Record<string, unknown> | undefined;
+    // Many texts are sized or spaced on the font's H, and kerning measures its usual distance on all its Latin letters: on
+    // a computer without the font, Sans's would stand in.
+    const used = characters.get(font) ?? new Set(KERNING_LETTERS);
     texts.forEach((text) => textCharacters(text.trim() || " ", glyphs).forEach((character) => used.add(character)));
     characters.set(font, used);
   };
@@ -199,9 +204,16 @@ function embeddedFonts(states: WorkplaneShape[][]): LylFontV1[] {
     // The text on a tag's back has a font of its own, or the tag's: its letters travel with the design as well, also where
     // the same font is on both sides (the letters of both are kept).
     if (shape.textBack && isCustomFontId(shape.textBack.font)) use(shape.textBack.font, [shape.textBack.text]);
-    // A bin's letters (#1308) and the H their size is measured on: without it they would come out another size elsewhere.
+    // A layered sketch or icon tag keeps the text of its back in its sketch.
+    if (shape.sketchProfile?.back && isCustomFontId(shape.sketchProfile.back.font)) use(shape.sketchProfile.back.font, [shape.sketchProfile.back.text]);
+    // A text stuck on a body, on the texture's first layer or a further one: changing the texture draws its letters anew.
+    // A file written by hand may hold anything here; a value that is no text is drawn as the default, as in the panel.
+    for (const texture of [shape.surfaceTexture, ...(Array.isArray(shape.surfaceTextureLayers) ? shape.surfaceTextureLayers : [])]) {
+      if (texture?.pattern === "text" && isCustomFontId(texture.textFont)) use(texture.textFont, [typeof texture.textContent === "string" ? texture.textContent : SURFACE_TEXTURE_DEFAULTS.textContent]);
+    }
+    // A bin's letters (#1308).
     if (isCustomFontId(shape.gridfinityLabelFont) && shape.kind === "gridfinity") {
-      use(shape.gridfinityLabelFont, ["H", ...Object.values(GRIDFINITY_LABEL_TEXT_KEYS).map((key) => shape[key] ?? ""), ...(shape.gridfinityCompartmentLabels ?? []).map((label) => label.text ?? "")]);
+      use(shape.gridfinityLabelFont, [...Object.values(GRIDFINITY_LABEL_TEXT_KEYS).map((key) => shape[key] ?? ""), ...(shape.gridfinityCompartmentLabels ?? []).map((label) => label.text ?? "")]);
     }
     shape.groupedShapes?.forEach(visit);
     // The body as it was before a fillet or chamfer: taking the edges back, or changing them, builds its text again.
@@ -263,8 +275,8 @@ export type LylProjectDocumentV1 = {
   /** The files kept with the design (#820), in the order they are listed; a version 3 package only. */
   attachments?: LylAttachmentV3[];
   /**
-   * Fonts of one's own the texts and Gridfinity bins' letters use (#customFonts): only the letters
-   * they use, as outlines in the three.js typeface format - never the font file. Older readers pass
+   * Fonts of one's own the texts and Gridfinity bins' letters use (#customFonts): only A to Z, a to z and
+   * the other letters they use, as outlines in the three.js typeface format - never the font file. Older readers pass
    * over them and draw those texts in the default font; 1.145.0 refuses a bin in such a font.
    */
   fonts?: LylFontV1[];
@@ -1446,6 +1458,57 @@ function inspectZipBeforeExpansion(bytes: Uint8Array) {
   if (!hasProject) throw new Error(".lyl package is missing project.json");
 }
 
+/**
+ * The files of a package (checked by inspectZipBeforeExpansion first), unpacked without trusting the sizes its directory
+ * gives. fflate writes no more than the size given into the file, but it inflates the whole stream behind it to find
+ * its end: an entry that says 100 bytes in front of a stream of hundreds of gigabytes keeps the thread busy for an hour.
+ * Here each stream is fed in small pieces and given up as soon as it yields more than its entry says. For the server,
+ * where one upload would otherwise hold every other request: in the browser the packages are unpacked by fflate's
+ * workers, and a file only hurts the page that opened it.
+ */
+function unzipBounded(bytes: Uint8Array): ArchiveFiles {
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  let eocd = bytes.byteLength - 22;
+  while (eocd >= 0 && view.getUint32(eocd, true) !== 0x06054b50) eocd -= 1;
+  if (eocd < 0) throw new Error(".lyl package is missing its ZIP directory");
+  const entryCount = view.getUint16(eocd + 10, true);
+  let offset = view.getUint32(eocd + 16, true);
+  const files: ArchiveFiles = {};
+  for (let index = 0; index < entryCount; index += 1) {
+    const method = view.getUint16(offset + 10, true);
+    const packed = view.getUint32(offset + 20, true);
+    const expanded = view.getUint32(offset + 24, true);
+    const nameLength = view.getUint16(offset + 28, true);
+    const local = view.getUint32(offset + 42, true);
+    const name = strFromU8(bytes.subarray(offset + 46, offset + 46 + nameLength));
+    offset += 46 + nameLength + view.getUint16(offset + 30, true) + view.getUint16(offset + 32, true);
+    if (local + 30 > bytes.byteLength || view.getUint32(local, true) !== 0x04034b50) throw new Error(`'${name}' is damaged`);
+    const start = local + 30 + view.getUint16(local + 26, true) + view.getUint16(local + 28, true);
+    if (start + packed > bytes.byteLength) throw new Error(`'${name}' is damaged`);
+    const data = bytes.subarray(start, start + packed);
+    if (method === 0) {
+      // Stored as it is: it must be as long as the directory says, or its limits would be checked on a size it is not
+      // (Antigravity, round 21, review round 1).
+      if (packed !== expanded) throw new Error(`'${name}' holds more than its directory says`);
+      files[name] = data.slice();
+      continue;
+    }
+    const out = new Uint8Array(expanded);
+    let filled = 0;
+    const inflater = new Inflate((chunk) => {
+      if (filled + chunk.byteLength > expanded) throw new Error(`'${name}' holds more than its directory says`);
+      out.set(chunk, filled);
+      filled += chunk.byteLength;
+    });
+    // 16 KB of a stream inflate to at most about 17 MB: no piece runs long before it is checked.
+    const piece = 16 * 1024;
+    for (let at = 0; at < data.byteLength; at += piece) inflater.push(data.subarray(at, Math.min(data.byteLength, at + piece)), at + piece >= data.byteLength);
+    if (data.byteLength === 0) inflater.push(new Uint8Array(0), true);
+    files[name] = filled === expanded ? out : out.subarray(0, filled);
+  }
+  return files;
+}
+
 function objectRecord(value: unknown, label: string): Record<string, unknown> {
   if (!value || typeof value !== "object" || Array.isArray(value)) throw new Error(`${label} must be an object`);
   return value as Record<string, unknown>;
@@ -1667,6 +1730,11 @@ function validateShapeDefinition(definition: Record<string, unknown>, label: str
     const problem = pattiesSettingsProblem(definition.patties);
     if (problem) throw new Error(`${label}.patties${problem}`);
   }
+  // A picture frame's settings (Discussion #2448): an object; each value is brought within its limits when the frame is
+  // built (lib/pictureFrame/frameSettings), so only what is not an object at all is refused.
+  if (definition.pictureFrame !== undefined && (definition.pictureFrame === null || typeof definition.pictureFrame !== "object" || Array.isArray(definition.pictureFrame))) {
+    throw new Error(`${label}.pictureFrame must be an object of frame settings`);
+  }
   // A QR code's settings (#553): a text and known choices. Old projects have none.
   if (definition.qrCode !== undefined && !normalizeQrSettings(definition.qrCode)) {
     throw new Error(`${label}.qrCode must hold the code's text`);
@@ -1707,6 +1775,19 @@ function validateShapeDefinition(definition: Record<string, unknown>, label: str
       const value = fan[key];
       if (value !== undefined && (typeof value !== "number" || !Number.isFinite(value) || value < 0 || value > MAX_FAN_REACH)) {
         throw new Error(`${label}.fan.${key} is outside the supported range`);
+      }
+    }
+  }
+  // A folding handle's settings (Discussion #1897): a known mount and every measure within its limits. Old projects have none.
+  if (definition.foldingHandle !== undefined) {
+    const handle = definition.foldingHandle as Record<string, unknown> | null;
+    if (!handle || typeof handle !== "object" || !FOLDING_HANDLE_MOUNTS.includes(handle.mount as never)) {
+      throw new Error(`${label}.foldingHandle.mount must be one of ${FOLDING_HANDLE_MOUNTS.join(", ")}`);
+    }
+    for (const [key, limits] of Object.entries(FOLDING_HANDLE_LIMITS)) {
+      const value = handle[key];
+      if (typeof value !== "number" || !Number.isFinite(value) || value < limits.min || value > limits.max) {
+        throw new Error(`${label}.foldingHandle.${key} is outside the supported range`);
       }
     }
   }
@@ -2147,6 +2228,12 @@ function validateShapeDefinition(definition: Record<string, unknown>, label: str
         throw new Error(`${label}.gridfinityPuzzleSides must list back, front, left or right at most once each`);
       }
     }
+    if (definition.gridfinityStrip !== undefined) {
+      const strip = definition.gridfinityStrip;
+      if (!strip || typeof strip !== "object" || Array.isArray(strip) || Object.entries(strip).some(([side, places]) => !["back", "front", "left", "right"].includes(side) || !Array.isArray(places) || places.length > 64 || places.some((place) => typeof place !== "number" || !Number.isFinite(place) || Math.abs(place) > 1e6))) {
+        throw new Error(`${label}.gridfinityStrip must give back, front, left or right each a list of at most 64 places`);
+      }
+    }
     if (definition.gridfinityOpenings !== undefined) {
       if (!Array.isArray(definition.gridfinityOpenings)) throw new Error(`${label}.gridfinityOpenings must be an array`);
       const openings = definition.gridfinityOpenings as unknown[];
@@ -2186,11 +2273,45 @@ function validateShapeDefinition(definition: Record<string, unknown>, label: str
       // The opening angle may fold the leaf down below lying flat (#1259).
       if ((key !== "hingeAngle" && value < 0) || Math.abs(value) > 1e6) throw new Error(`${label}.${key} is outside the supported range`);
     }
+    for (const key of ["hingeTeardrop", "hingePinTight"] as const) {
+      if (definition[key] !== undefined && typeof definition[key] !== "boolean") throw new Error(`${label}.${key} must be true or false`);
+    }
   }
   if (kind === "torus" && definition.torusTubeRatio !== undefined) {
     // Up to 1, not 0.5: a design from before #981 carries its height as the tube, and that may have been taller than the hole allowed.
     const ratio = finiteNumber(definition.torusTubeRatio, `${label}.torusTubeRatio`);
     if (ratio <= 0 || ratio > 1) throw new Error(`${label}.torusTubeRatio is outside the supported range`);
+  }
+  if (kind === "torus" && definition.torusAngle !== undefined) {
+    const angle = finiteNumber(definition.torusAngle, `${label}.torusAngle`);
+    if (angle < 1 || angle > 360) throw new Error(`${label}.torusAngle is outside the supported range`);
+  }
+  if (kind === "cylinder" && definition.cylinderAngle !== undefined) {
+    const angle = finiteNumber(definition.cylinderAngle, `${label}.cylinderAngle`);
+    if (angle < 1 || angle > 360) throw new Error(`${label}.cylinderAngle is outside the supported range`);
+  }
+  if ((kind === "box" || kind === "roundedBox") && definition.boxFrame !== undefined && typeof definition.boxFrame !== "boolean") {
+    throw new Error(`${label}.boxFrame must be true or false`);
+  }
+  for (const field of ["boxFrameInnerOwn", "boxFrameInnerEach"] as const) {
+    if ((kind === "box" || kind === "roundedBox") && definition[field] !== undefined && typeof definition[field] !== "boolean") {
+      throw new Error(`${label}.${field} must be true or false`);
+    }
+  }
+  for (const field of ["boxFrameX", "boxFrameY", "boxFrameZ", "boxFrameInnerRadius", "boxFrameInnerTop", "boxFrameInnerFront", "boxFrameInnerSide"] as const) {
+    if ((kind === "box" || kind === "roundedBox") && definition[field] !== undefined && finiteNumber(definition[field], `${label}.${field}`) < 0) {
+      throw new Error(`${label}.${field} must not be below 0`);
+    }
+  }
+  if (kind === "torus" && definition.torusRingAngle !== undefined) {
+    const angle = finiteNumber(definition.torusRingAngle, `${label}.torusRingAngle`);
+    if (angle < 1 || angle > 360) throw new Error(`${label}.torusRingAngle is outside the supported range`);
+  }
+  if (kind === "torus" && definition.torusWall !== undefined && finiteNumber(definition.torusWall, `${label}.torusWall`) < 0) {
+    throw new Error(`${label}.torusWall must not be below 0`);
+  }
+  if (kind === "torus" && definition.torusHollow !== undefined && typeof definition.torusHollow !== "boolean") {
+    throw new Error(`${label}.torusHollow must be true or false`);
   }
   // A cove's radius (lib/coveGeometry): any size above 0; one the sides do not allow is brought within them when the body is built.
   if (kind === "cove" && definition.coveRadius !== undefined && finiteNumber(definition.coveRadius, `${label}.coveRadius`) <= 0) {
@@ -2198,6 +2319,20 @@ function validateShapeDefinition(definition: Record<string, unknown>, label: str
   }
   if (kind === "cove" && definition.coveLand !== undefined && finiteNumber(definition.coveLand, `${label}.coveLand`) < 0) {
     throw new Error(`${label}.coveLand must not be below 0`);
+  }
+  if (kind === "archPart") {
+    // Lenient on purpose: the generator brings every value within its limits itself (lib/archPartShape); only nonsense is refused.
+    for (const key of ["archPartWidth", "archPartHeight", "archPartRelief", "archPartPanes", "archPartArch", "archPartSmokeDia", "archPartRoofAngle", "archPartWall", "archPartClearance"]) {
+      if (definition[key] === undefined) continue;
+      if (Math.abs(finiteNumber(definition[key], `${label}.${key}`)) > 1e6) throw new Error(`${label}.${key} is outside the supported range`);
+    }
+    for (const key of ["archPartModel", "archPartText"]) {
+      if (definition[key] !== undefined && (typeof definition[key] !== "string" || (definition[key] as string).length > 200)) throw new Error(`${label}.${key} must be a short text`);
+    }
+    if (definition.archPartPose !== undefined && definition.archPartPose !== "mount" && definition.archPartPose !== "print") throw new Error(`${label}.archPartPose must be mount or print`);
+    for (const key of ["archPartOpenPanes", "archPartLightHole", "archPartHollow", "archPartBevel", "archPartCutout", "archPartSmoothTexture"]) {
+      if (definition[key] !== undefined && typeof definition[key] !== "boolean") throw new Error(`${label}.${key} must be true or false`);
+    }
   }
   if (kind === "slot" && definition.slotEndRatio !== undefined) {
     const ratio = finiteNumber(definition.slotEndRatio, `${label}.slotEndRatio`);
@@ -2255,6 +2390,34 @@ function validateShapeDefinition(definition: Record<string, unknown>, label: str
       if (definition[key] === undefined) continue;
       const value = finiteNumber(definition[key], `${label}.${key}`);
       if (value < 0 || value > 1e6) throw new Error(`${label}.${key} is outside the supported range`);
+    }
+  }
+  if (kind === "skadis") {
+    // Lenient as the dovetail's: the geometry clamps the room, the roundings and the holder itself; only nonsense is
+    // refused. A design saved before them has none of them: sharp corners and edges and no holder, as it was.
+    if (definition.skadisHookStyle !== undefined && !["standard", "j", "double", "fork", "shelf", "pins"].includes(definition.skadisHookStyle as string)) {
+      throw new Error(`${label}.skadisHookStyle must be standard, j, double, fork, shelf or pins`);
+    }
+    for (const key of ["skadisClearance", "skadisFillet", "skadisRound", "skadisArm", "skadisArmThickness", "skadisTip", "skadisOpening", "skadisForkGap"] as const) {
+      if (definition[key] === undefined) continue;
+      const value = finiteNumber(definition[key], `${label}.${key}`);
+      if (value < 0 || value > 1e6) throw new Error(`${label}.${key} is outside the supported range`);
+    }
+  }
+  if (kind === "skadis") {
+    // The bin, cup and board beside the hook; lenient the same way, the geometry clamps the values.
+    if (definition.skadisPart !== undefined && !["hook", "bin", "cup", "board", "label"].includes(definition.skadisPart as string)) {
+      throw new Error(`${label}.skadisPart must be hook, bin, cup, board or label`);
+    }
+    for (const key of ["skadisWall", "skadisFloor", "skadisCornerRadius", "skadisBoard", "skadisLabelWidth", "skadisLabelHeight", "skadisLabelThickness", "skadisNotchWidth", "skadisNotchDepth"] as const) {
+      if (definition[key] === undefined) continue;
+      const value = finiteNumber(definition[key], `${label}.${key}`);
+      if (value < 0 || value > 1e6) throw new Error(`${label}.${key} is outside the supported range`);
+    }
+    if (definition.skadisScrewHoles !== undefined && typeof definition.skadisScrewHoles !== "boolean") throw new Error(`${label}.skadisScrewHoles must be true or false`);
+    // The label holder and the grip notches: a design saved before them has none, off as it was.
+    for (const key of ["skadisLabel", "skadisNotchLeft", "skadisNotchFront", "skadisNotchRight"] as const) {
+      if (definition[key] !== undefined && typeof definition[key] !== "boolean") throw new Error(`${label}.${key} must be true or false`);
     }
   }
   if (kind === "honeycomb") {
@@ -2739,13 +2902,13 @@ async function restoreShapeFromNode(
   restoring.delete(nodeId);
   // Curved text saved before #2196 had a box symmetric about its circle's centre: it opens with a box of its own
   // letters, the letters where they were. The design's fonts are registered before its shapes are restored.
-  return curvedTextMovedOver(canonicalizeShape({
+  return curvedTextMovedOver(canonicalizeShape(withoutStaleBaseplateMagnets({
     ...(definition as WorkplaneShape),
     ...(importedMesh ? { importedMesh } : {}),
     ...(groupedShapes ? { groupedShapes } : {}),
     ...(edgeTreatmentHistory ? { edgeTreatmentHistory } : {}),
     ...(cadBrepRecord ? { cadBrep: archiveBrepText(files, cadBrepRecord) } : {}),
-  }));
+  })));
 }
 
 async function restoreV1(document: LylProjectDocumentV1, assetById: Map<string, LylAssetRecordV1>, files: ArchiveFiles, options: ImportLylOptions) {
@@ -2848,7 +3011,7 @@ function migrateV0(raw: Record<string, unknown>): LylRestoredProject {
     raw.placementWorkplane,
     placementElevation,
   );
-  const hydrated = hydrateEditorHistoryState(shapes.map(canonicalizeShape), historyRaw, requestedIndex, "unlimited", [], placementWorkplane);
+  const hydrated = hydrateEditorHistoryState(shapes.map((shape) => canonicalizeShape(withoutStaleBaseplateMagnets(shape))), historyRaw?.map((entry) => ({ ...entry, shapes: entry.shapes?.map(withoutStaleBaseplateMagnets) })), requestedIndex, "unlimited", [], placementWorkplane);
   const now = Date.now();
   return {
     sourceProjectId: typeof project.id === "string" ? project.id : undefined,
@@ -2967,12 +3130,14 @@ function unzipOnly(bytes: Uint8Array, paths: Set<string>) {
   });
 }
 
-async function readPackagedLyl(bytes: Uint8Array, currentStateOnly = false) {
+async function readPackagedLyl(bytes: Uint8Array, currentStateOnly = false, bounded = false) {
   inspectZipBeforeExpansion(bytes);
   let files: ArchiveFiles;
   let raw: unknown;
   try {
-    if (currentStateOnly) {
+    if (bounded) {
+      files = unzipBounded(bytes);
+    } else if (currentStateOnly) {
       // project.json first: it says which files the current state needs, and only those are unpacked.
       files = await unzipOnly(bytes, new Set(["project.json"]));
     } else {
@@ -3002,11 +3167,15 @@ async function readPackagedLyl(bytes: Uint8Array, currentStateOnly = false) {
   }
 }
 
-export async function inspectLylProjectPackage(input: ArrayBuffer | Uint8Array): Promise<LylProjectPackageSummary> {
-  const bytes = projectInputBytes(input);
+/**
+ * `bounded` (the server, on an upload): the package is read as it is, without a copy of it, and unpacked by
+ * unzipBounded, which stops at the sizes its directory gives.
+ */
+export async function inspectLylProjectPackage(input: ArrayBuffer | Uint8Array, options: { bounded?: boolean } = {}): Promise<LylProjectPackageSummary> {
+  const bytes = options.bounded && input instanceof Uint8Array && input.byteLength ? input : projectInputBytes(input);
   const prefix = strFromU8(bytes.subarray(0, Math.min(bytes.length, 64))).trimStart();
   if (prefix.startsWith("{")) throw new Error("Shared storage accepts packaged .lyl files, not legacy JSON projects");
-  const { validated } = await readPackagedLyl(bytes);
+  const { validated } = await readPackagedLyl(bytes, false, options.bounded);
   return {
     projectName: validated.document.metadata.projectName,
     createdAt: Date.parse(validated.document.metadata.createdAt),

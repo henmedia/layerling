@@ -84,7 +84,10 @@ export function buildHoneycombHoles(
   const holes: THREE.Vector2[][] = [];
 
   for (let j = -maxJ; j <= maxJ; j += 1) {
-    for (let i = -maxI; i <= maxI; i += 1) {
+    // Each row j is shifted by half a cell per row (v2x), so i runs round -j/2: with i fixed round 0, a long narrow
+    // plate lost every cell more than about maxI rows from the middle (20 x 160 mm stopped at 67 mm from it).
+    const iShift = Math.round(-0.5 * j);
+    for (let i = iShift - maxI; i <= iShift + maxI; i += 1) {
       const cx = i * v1x + j * v2x;
       const cz = i * v1z + j * v2z;
 

@@ -16,7 +16,7 @@ Mehr dazu: [Wo deine Entwürfe liegen](chapter:dateien-und-speichern#wo-deine-en
 
 ### Meine Entwürfe sind weg. Was ist passiert?
 
-Entwürfe liegen in einem Browser auf einem Rechner. Sie sind weg, wenn die Daten des Browsers für die Seite gelöscht wurden, und in einem anderen Browser oder auf einem anderen Rechner erscheinen sie nicht. Safari auf Mac, iPhone und iPad löscht die Daten einer Seite nach sieben Tagen ohne Besuch, außer layerling ist als App installiert. Hast du eine Sicherung, holt {{ui:dashboard.restoreBackup}} auf der Startseite die Entwürfe zurück, mit Ordnern und Bildern.
+Entwürfe liegen in einem Browser auf einem Rechner. Sie sind weg, wenn die Daten des Browsers für die Seite gelöscht wurden, und in einem anderen Browser oder auf einem anderen Rechner erscheinen sie nicht. Safari auf Mac, iPhone und iPad löscht die Daten einer Seite nach sieben Tagen ohne Besuch, außer layerling ist als App installiert. Hast du eine Sicherung, holt {{ui:dashboard.restoreBackup}} auf der Startseite die Entwürfe zurück, mit Ordnern und Bildern. Steht die Karte eines Entwurfs noch da, sein Inhalt aber fehlt, öffnet layerling ihn nicht leer, damit nichts darübergespeichert wird; hol ihn mit {{ui:dashboard.restoreBackup}} oder {{ui:backups.title}} zurück. Haben Entwürfe ihren Inhalt verloren, nennt {{ui:dashboard.backupAll}} sie vor dem Sichern, und der Sicherungsordner bleibt, wie er ist, damit eine ältere Sicherung, die sie noch enthält, nicht überschrieben wird.
 
 Mehr dazu: [Deine Daten, deine Sicherung](chapter:dateien-und-speichern#deine-daten-deine-sicherung)
 
@@ -25,6 +25,18 @@ Mehr dazu: [Deine Daten, deine Sicherung](chapter:dateien-und-speichern#deine-da
 {{ui:dashboard.backupAll}} auf der Startseite packt alle Entwürfe in eine ZIP-Datei. Daneben hebt layerling von jedem Entwurf selbst frühere Fassungen auf, und in Chrome und Edge kann es jede davon als .lyl-Datei in einen Ordner deiner Wahl schreiben. Die Fassungen im Browser gehen mit den Daten des Browsers verloren, sie ersetzen also weder die ZIP-Datei noch den Ordner.
 
 Mehr dazu: [Frühere Fassungen](chapter:dateien-und-speichern#fruehere-fassungen)
+
+### Wie sichere ich auf iPhone oder iPad in einen Ordner?
+
+Auf iPhone und iPad gibt {{ui:dashboard.backupAll}} die ZIP-Datei an das Teilen-Menü. Wähle dort „In Dateien sichern“ und einen Ordner, etwa auf dem iPad oder in iCloud Drive. Dauert das Packen länger, öffnet erst ein Tipp auf {{ui:status.backupShareNow}} in der Meldung das Menü, denn Safari verlangt dafür einen frischen Tipp. Schließt du das Menü, ohne zu sichern, bietet die Meldung {{ui:status.saveAsDownload}} an. Als Download fragt Safari „… auf layerling.com laden?“; gemeint ist: von layerling.com herunterladen.
+
+Mehr dazu: [Sichern und Weitergeben](chapter:dateien-und-speichern#sichern-und-weitergeben)
+
+### Dateien aus Dropbox fehlen in layerling auf dem iPad. Was tun?
+
+layerling sieht nur, was die Dateien-App zeigt, denn das Dateifenster auf dem iPad ist das des Systems. Fehlen dort Ordner oder Dateien, obwohl die Dropbox-App sie zeigt, öffne Dropbox auf dem iPad, gehe zu Account → Settings → Files und wähle „Convert all to classic integration“. Öffne danach die Dateien-App und sieh dir Dropbox noch einmal an.
+
+Mehr dazu: [Sichern und Weitergeben](chapter:dateien-und-speichern#sichern-und-weitergeben)
 
 ### Welche Sicherungs-ZIPs muss ich aufheben?
 
@@ -43,6 +55,12 @@ Mehr dazu: [Sichern und Weitergeben](chapter:dateien-und-speichern#sichern-und-w
 Die Entwürfe in diesem Browser werden gelöscht, ebenso die früheren Fassungen, die layerling dort aufgehoben hat. Eine ZIP-Datei aus {{ui:dashboard.backupAll}}, deine .lyl-Dateien und ein Sicherungsordner auf deiner Festplatte bleiben unberührt. Also erst sichern, dann löschen.
 
 Mehr dazu: [Deine Daten, deine Sicherung](chapter:dateien-und-speichern#deine-daten-deine-sicherung)
+
+### Meine Einstellungen gelten nicht für neue Entwürfe. Was tun?
+
+Änderungen im Einstellungsfenster gelten für den offenen Entwurf. Damit jeder neue Entwurf und jede geöffnete STL- oder 3MF-Datei damit beginnt, drücke unten im Einstellungsfenster {{ui:workspace.makeDefault}}; der Knopf zeigt dann {{ui:workspace.defaultSaved}}. {{ui:inspector.saveDefaults}} in den Eigenschaften einer Form merkt nur Größe, Einstellungen und Farbe dieser Formart. Eine .lyl-Datei bringt ihre eigenen Einstellungen mit; {{ui:workspace.useMyDefault}} gibt so einem Entwurf deine. Auf layerling.com liegt die Vorgabe im Speicher des Browsers: Löscht er seine Daten, auch beim Schließen, ist sie weg.
+
+Mehr dazu: [Das Einstellungsfenster](chapter:ansicht-und-arbeitsebene#das-einstellungsfenster)
 
 ### Wie komme ich zu einem früheren Stand zurück?
 
@@ -66,7 +84,7 @@ Mehr dazu: [Sichern und Weitergeben](chapter:dateien-und-speichern#sichern-und-w
 
 ### Gibt es eine App zum Herunterladen?
 
-layerling wird aus dem Browser heraus installiert: Es hat dann ein eigenes Symbol und ein eigenes Fenster und startet ohne Netz. Ein Installationsprogramm zum Herunterladen gibt es nicht, und das Original gibt es nur auf layerling.com. **Lade kein „layerling“-Installationsprogramm von einer anderen Seite herunter und führe keines aus:** Es stammt nicht von layerling und kann Schadsoftware enthalten. Für eine eigene Kopie gibt es einen Schnellstart für Windows und ein Docker-Image.
+layerling wird aus dem Browser heraus installiert: Es hat dann ein eigenes Symbol und ein eigenes Fenster und startet ohne Netz. Ein Installationsprogramm zum Herunterladen gibt es nicht, und es wird auch keines für Windows, macOS, iOS, iPadOS, Linux oder ein anderes System geben: Die Browser-Version läuft schon auf fast jeder Plattform, für jedes System müsste bei jedem Update eine eigene Version neu gebaut werden, das kostet Geld, und Apps für Apple-Geräte lassen sich nur auf Apple-Geräten bauen. Solche Versionen brächten weder bei der Geschwindigkeit noch bei der Sicherheit oder sonst irgendeinen Vorteil, eher das Gegenteil: Sie brächten zusätzlichen Ballast mit, weil jede einen eigenen Webserver mitliefern müsste. Das Original gibt es nur auf layerling.com. **Lade kein „layerling“-Installationsprogramm für irgendein System von einer anderen Seite herunter und führe keines aus:** Es stammt nicht von layerling und kann Schadsoftware enthalten. Um auf der sicheren Seite zu sein, beziehe layerling immer nur von layerling.com. Für eine eigene Kopie gibt es einen Schnellstart für Windows und ein Docker-Image.
 
 Mehr dazu: [Als App installieren](chapter:offline-und-installieren#als-app-installieren) und [Selbst betreiben](chapter:offline-und-installieren#selbst-betreiben)
 
@@ -99,6 +117,12 @@ Mehr dazu: [Die Ansichtsleiste](chapter:ansicht-und-arbeitsebene#die-ansichtslei
 Klicke in Chrome oder Edge in den Einstellungen unter {{ui:workspace.controls}} auf {{ui:workspace.spaceMouseConnect}} und wähle das Gerät; das ist nur einmal nötig. Manche 3D-Mäuse findet der Browser auch als Spielcontroller: Dann nimmt layerling die Maus auf, sobald du die Kappe bewegst, ohne diesen Klick. Eine verkehrte Richtung hakst du unter dem Knopf an; beide Wege merken sich ihre Haken getrennt. Die Zusatztasten der Maus werden nicht ausgewertet.
 
 Mehr dazu: [Sich bewegen](chapter:ansicht-und-arbeitsebene#sich-bewegen)
+
+### Ein Klick auf Oben im Ansichtswürfel dreht meinen ganzen Entwurf. Warum?
+
+Oben dreht die Ansicht immer so, dass die Vorderseite der Platte unten liegt. Hast du vorher von hinten oder von der Seite geschaut, schwenkt der Entwurf dafür herum. Soll die Ansicht so gedreht bleiben, wie sie steht, öffne die Einstellungen und schalte unter {{ui:workspace.appearance}} {{ui:workspace.viewCubeKeepsTurn}} ein: Oben und Unten, auch die Tasten [[5]] und [[6]], schauen dann gerade hinunter oder hinauf und behalten die Drehung, auf die nächste Vierteldrehung gerundet.
+
+Mehr dazu: [Darstellung: die Ansicht](chapter:ansicht-und-arbeitsebene#darstellung-die-ansicht)
 
 ## KI
 
@@ -134,7 +158,7 @@ Mehr dazu: [Antigravity](chapter:ki-mit-mcp#antigravity)
 
 ### Wie bekommt meine eigene Kopie Updates?
 
-Startest du sie über die Verknüpfung „Start layerling“, holt sie bei jedem Start die neueste Version, samt MCP-Server. Wurde sie anders gestartet, etwa von der KI mit `npm run dev`, bleibt sie, wie sie ist: Starte sie dann künftig über die Verknüpfung, oder bitte die KI, layerling zu aktualisieren (`git pull` und `npm install`) und neu zu starten. Starte danach auch den KI-Client neu, damit er neue Werkzeuge sieht. Läuft layerling noch, öffnet die Verknüpfung es nur wieder: Schließe zuerst das Fenster „layerling server“. Das Fenster, das die Verknüpfung öffnet, sagt, ob es aktualisiert hat oder warum es das Update übersprungen hat, etwa weil Dateien im Ordner geändert wurden. Die ZIP-Datei aus den Versionshinweisen brauchst du nicht.
+Startest du sie über die Verknüpfung „Start layerling“, holt sie bei jedem Start die neueste Version, samt MCP-Server. Wurde sie anders gestartet, etwa von der KI mit `npm run dev`, bleibt sie, wie sie ist: Starte sie dann künftig über die Verknüpfung, oder bitte die KI, layerling zu aktualisieren (`git pull` und `npm install`) und neu zu starten. Starte danach auch den KI-Client neu, damit er neue Werkzeuge sieht. Läuft layerling noch, öffnet die Verknüpfung es nur wieder: Schließe zuerst das Fenster „layerling server“. Das Fenster, das die Verknüpfung öffnet, sagt, ob es aktualisiert hat oder warum es das Update übersprungen hat, etwa weil Dateien im Ordner geändert wurden. Willst du die Version behalten und nicht aktualisieren, lege im layerling-Ordner eine leere Datei namens no-update.txt an; löschst du sie, kommen die Updates wieder. Die ZIP-Datei aus den Versionshinweisen brauchst du nicht.
 
 Mehr dazu: [Einrichten](chapter:ki-mit-mcp#einrichten)
 
@@ -166,7 +190,7 @@ Mehr dazu: [Deine Daten, deine Sicherung](chapter:dateien-und-speichern#deine-da
 
 ### Der Entwurf wird nicht gespeichert, obwohl der Speicher fast leer ist. Was nun?
 
-Dann ist der Speicher des Browsers für layerling.com beschädigt: Er lehnt jedes Schreiben ab, obwohl Platz frei ist, und weder das Löschen von Entwürfen noch ein Update hilft. Sichere zuerst deine Entwürfe: diesen über den Export als .lyl, die anderen mit {{ui:dashboard.backupAll}} auf der Startseite. Lösche dann in den Einstellungen des Browsers die Websitedaten von layerling.com (in Chrome unter `chrome://settings/content/all`; das gilt auch für die installierte App), öffne layerling wieder und hole alles mit {{ui:dashboard.restoreBackup}} zurück. Kommt die Meldung wieder, sieh nach, wie viel Platz auf der Festplatte noch frei ist.
+Dann ist der Speicher des Browsers für layerling.com beschädigt: Er lehnt jedes Schreiben ab, obwohl Platz frei ist, und weder das Löschen von Entwürfen noch ein Update hilft. Sichere zuerst deine Entwürfe: diesen über den Export als .lyl, die anderen mit {{ui:dashboard.backupAll}} auf der Startseite. Lösche dann in den Einstellungen des Browsers die Websitedaten von layerling.com (in Chrome unter `chrome://settings/content/all`; das gilt auch für die installierte App), öffne layerling wieder und hole alles mit {{ui:dashboard.restoreBackup}} zurück. Kommt die Meldung wieder, sieh nach, wie viel Platz auf der Festplatte noch frei ist. Die rote Meldung lässt sich mit dem Pfeil oben rechts zu einem schmalen Streifen zuklappen und an ihrer Titelleiste verschieben.
 
 Mehr dazu: [Deine Daten, deine Sicherung](chapter:dateien-und-speichern#deine-daten-deine-sicherung)
 
@@ -178,7 +202,7 @@ Mehr dazu: [Sichern und Weitergeben](chapter:dateien-und-speichern#sichern-und-w
 
 ### Mein Entwurf ist zu groß zum Speichern. Was nun?
 
-Sein Verlauf und seine Netze brauchen zusammen zu viel Platz. layerling hat es schon mit weniger Verlaufsschritten versucht, bevor es das meldet. Lösche den Verlauf in der Verlaufsansicht, vereinfache die schwersten importierten Netze, oder speichere eine .lyl nur mit dem aktuellen Stand. Der rote Hinweis dazu im Editor hat den Knopf {{ui:historyView.delete}}, du musst die Verlaufsansicht dafür nicht öffnen. Sagt die Meldung, dass ein Objekt zu groß ist, dann ist ein einzelnes Netz oder eine importierte Datei mehr, als eine Projektdatei fassen kann: Dann steht nicht der Verlauf im Weg, und es hilft nur, dieses Netz zu vereinfachen oder das Objekt herauszunehmen.
+Sein Verlauf und seine Netze brauchen zusammen zu viel Platz. Das Limit liegt bei 64 MB für die Projektdaten als reiner Text, vor dem Packen; es ist nicht die Größe der Datei auf der Platte, die gepackt bis 512 MB groß sein darf. Der Text muss in einem Stück in den Browser-Tab gelesen und zu Objekten gemacht werden, das braucht ein Mehrfaches seiner Größe an Speicher, und ein Tab bekommt nur wenige GB, egal wie viel RAM der Rechner hat. layerling hat es schon mit weniger Verlaufsschritten versucht, bevor es das meldet. Lösche den Verlauf in der Verlaufsansicht, vereinfache die schwersten importierten Netze, oder speichere eine .lyl nur mit dem aktuellen Stand. Der rote Hinweis dazu im Editor hat den Knopf {{ui:historyView.delete}}, du musst die Verlaufsansicht dafür nicht öffnen. Sagt die Meldung, dass ein Objekt zu groß ist, dann ist ein einzelnes Netz oder eine importierte Datei mehr, als eine Projektdatei fassen kann: Dann steht nicht der Verlauf im Weg, und es hilft nur, dieses Netz zu vereinfachen oder das Objekt herauszunehmen.
 
 Mehr dazu: [Sichern und Weitergeben](chapter:dateien-und-speichern#sichern-und-weitergeben) und [Ein importiertes Netz vereinfachen](chapter:dateien-und-speichern#ein-importiertes-netz-vereinfachen)
 
@@ -238,7 +262,19 @@ Eine SVG in mehreren Farben kommt als ein Körper je Farbe herein, deshalb läss
 
 Mehr dazu: [Füllung und Silhouette](chapter:skizzen#fuellung-und-silhouette)
 
+### Wie mache ich ein hohles importiertes Modell massiv?
+
+Ein Modell, das mit Wand und leerem Innenraum exportiert wurde, besteht aus zwei Oberflächen: der äußeren und der inneren Schale. Wähle es aus und klicke auf {{ui:inspector.separateParts}} (auch im Menü per Rechtsklick): Die innere Schale wird zu einem eigenen Körper. Wähle sie aus und lösche sie, dann bleibt die äußere Schale als massiver Körper übrig. Ein Schnitt ist nicht nötig.
+
+Mehr dazu: [Teile trennen](chapter:koerper-und-aussparungen#teile-trennen)
+
 ## Verrunden und Fasen
+
+### Wie runde ich die Ecken einer Box oder Platte ab?
+
+Für ein neues Teil nimm {{ui:shape.roundedBox}} aus {{ui:library.section.basic}} statt der {{ui:shape.box}}. {{ui:prop.cornerFillet}} in den Eigenschaften oder der Punkt am Modell stellt den Radius der vier senkrechten Ecken ein, und sie bleiben rund, wenn du die Größe änderst. {{ui:prop.topBottomFillet}} rundet auch die Kanten oben und unten; für eine flache Platte lass es auf 0. Bei einem Körper, den es schon gibt: wähle ihn, klicke {{ui:editor.tool.fillet}}, dann {{ui:edge.verticalEdges}}, stelle die Größe ein und klicke {{ui:edge.apply}}.
+
+Mehr dazu: [Kanten fasen und verrunden](chapter:kanten-und-aushoehlen#kanten-fasen-und-verrunden)
 
 ### Warum lässt sich eine Verrundung nicht anwenden?
 
@@ -267,6 +303,12 @@ Mehr dazu: [Ein importiertes Netz exakt machen](chapter:dateien-und-speichern#ei
 Eine Gruppe, deren Größe geändert wird, streckt alles in ihr, als wäre es auf Gummi gezeichnet. Wähle in den Einstellungen der Gruppe unter {{ui:inspector.groupResize}} den Punkt {{ui:inspector.groupResizeKeepParts}}: Teile, die über die ganze Gruppe reichen, werden gestreckt, Löcher und kleine Teile behalten ihre Größe und ihren Abstand zur näheren Seite.
 
 Mehr dazu: [Größe ändern: Aussparungen und kleine Teile behalten](chapter:koerper-und-aussparungen#groesse-aendern-aussparungen-und-kleine-teile-behalten)
+
+### Warum bleibt mein Zylinder rund, wenn ich an einer Seite ziehe?
+
+Ein Zylinder hat nur einen Durchmesser, darum ändert jeder Griff beide Seiten zugleich, ob {{ui:inspector.keepProportions}} an ist oder nicht. Für ein Oval wähle den Zylinder und klicke in seinen Eigenschaften auf {{ui:inspector.makeEllipse}}: Er wird zur {{ui:shape.ellipse}}, derselbe Körper, deren Länge und Breite du dann einzeln einstellst. Ein Zylinder mit Fase, Verrundung oder Wand oder ein gedrehter oder gruppierter lässt sich so nicht umwandeln; nimm dafür gleich die {{ui:shape.ellipse}}.
+
+Mehr dazu: [Die Einstellungen der Form](chapter:formen#die-einstellungen-der-form)
 
 ### Warum klappt das Gruppieren nicht, oder warum hat das Ergebnis Lücken?
 
@@ -316,6 +358,18 @@ Wähle mindestens drei Teile aus, drücke [[L]] ({{ui:editor.tool.align}}) und k
 
 Mehr dazu: [Gleiche Abstände](chapter:auswaehlen-und-anordnen#gleiche-abstaende)
 
+### Wie mache ich den Boden eines ausgehöhlten Körpers dicker als die Wände?
+
+{{ui:editor.tool.hollow}} gibt Wänden und Boden dieselbe Dicke. Höhle den Körper zuerst aus, wähle ihn dann aus und öffne {{ui:faceTool.title}} in der Gruppe {{ui:editor.section.mirrorPattern}}, klicke auf die Innenseite des Bodens, wähle {{ui:faceTool.direction.out}}, lass {{ui:faceTool.inset}} auf 0 und stelle {{ui:faceTool.depth}} auf die zusätzliche Dicke ein, zum Beispiel 2 mm für einen 4 mm dicken Boden unter 2 mm Wänden. Klicke dann auf {{ui:faceTool.apply}}. Die Außenmaße bleiben, wie sie sind.
+
+Mehr dazu: [Eine Fläche heraus- oder hineinziehen](chapter:auswaehlen-und-anordnen#eine-flaeche-heraus-oder-hineinziehen)
+
+### Warum liegen die Kopien eines Kreismusters so weit auseinander?
+
+Ein Kreismuster dreht die Kopien um einen Mittelpunkt, und der Abstand des Teils zu diesem Mittelpunkt ist der Radius. Ohne gesetzten Drehpunkt ist der Mittelpunkt die Mitte der Platte, ein Teil abseits der Mitte bekommt also einen weiten Kreis. Für einen engen Ring setze {{ui:array.centerX}} und {{ui:array.centerY}} im Muster auf die eigene Position des Teils, oder klicke vor dem Öffnen des Musters mit {{ui:editor.tool.rotationPivot}} eine Fläche des Teils an.
+
+Mehr dazu: [Muster: Reihe und Kreis](chapter:auswaehlen-und-anordnen#muster-reihe-und-kreis)
+
 ## Drucken und Export
 
 ### STL, 3MF, OBJ oder STEP: Was nehme ich?
@@ -326,7 +380,7 @@ Mehr dazu: [Exportieren](chapter:dateien-und-speichern#exportieren)
 
 ### Wie kommen meine Farben in den Slicer?
 
-Exportiere 3MF. Jeder Körper behält seine Farbe, und ein Körper, der in mehreren Farben bemalt ist, trägt die Bemalung auf seinen Flächen. Bambu Studio und OrcaSlicer fragen beim Öffnen, wie die Farben deinen Filamenten zugeordnet werden. In einer Datei mit mehr als einer Farbe ist zusätzlich jede Fläche mit dem Filament ihrer Farbe bemalt, damit auch OrcaSlicer und die darauf aufbauenden Slicer die Farben übernehmen. Das Exportfenster zeigt die Farben unter {{ui:export.colors.title}}, nummeriert in der Reihenfolge, in der der Slicer daraus die Filamente 1, 2, 3 … macht: Kommen im Druck Farben vertauscht heraus, sieh nach, welches Filament jede Nummer bekommen hat. Zwei fast gleiche Farben werden trotzdem zwei Filamente; {{ui:export.colors.merge}} macht eine daraus.
+Exportiere 3MF. Jeder Körper behält seine Farbe, und ein Körper, der in mehreren Farben bemalt ist, trägt die Bemalung auf seinen Flächen. Bambu Studio und OrcaSlicer fragen beim Öffnen, wie die Farben deinen Filamenten zugeordnet werden. Jeder Körper kommt mit dem Filament seiner Farbe an, das du im Slicer ändern kannst; bei einem Körper mit mehreren Farben sind zusätzlich die Flächen mit ihren Filamenten bemalt, damit auch OrcaSlicer und die darauf aufbauenden Slicer diese Farben übernehmen. Das Exportfenster zeigt die Farben unter {{ui:export.colors.title}}, nummeriert in der Reihenfolge, in der der Slicer daraus die Filamente 1, 2, 3 … macht: Kommen im Druck Farben vertauscht heraus, sieh nach, welches Filament jede Nummer bekommen hat. Zwei fast gleiche Farben werden trotzdem zwei Filamente; {{ui:export.colors.merge}} macht eine daraus.
 Zwei beliebige andere legst du unter {{ui:export.colors.combine}} zusammen: Wähle die Farbe, die wegfällt, und die, zu der sie wird. So verschwindet auch eine Farbe, die du fast überall übermalt hast und deren letzte Krümel trotzdem ein eigenes Filament wurden.
 
 Übernimmt dein Slicer, zum Beispiel Creality Print, die Farben einzelner Körper nicht, wähle alle Teile aus, klicke {{ui:editor.tool.group}}, schalte {{ui:inspector.multicolor}} ein ([[Shift+M]]) und exportiere noch einmal als 3MF.
@@ -352,6 +406,14 @@ Ein waagerecht liegendes Loch muss oben überbrückt werden, und dort hängt das
 Mehr dazu: [Tropfenbohrung](chapter:gewinde-und-mechanik#tropfenbohrung)
 
 ## Rund um layerling
+
+### Wie wird layerling gebaut, und was kostet das?
+
+layerling wird Vollzeit und jeden Tag gemeinsam mit KI-Agenten entwickelt. Ein Agent baut eine Änderung, andere sehen sie unabhängig an, suchen Fehler und testen sie, und danach geht sie zur Korrektur zurück an den ersten. Das läuft in vielen Runden hin und her, und jede Runde dauert lange, weil jeder Schritt gründlich geprüft wird, bevor etwas veröffentlicht wird. Module, die andere zu layerling beigesteuert haben, durchlaufen genau dieselben Prüfungen, ebenso Meldungen und Pull Requests von Nutzern: Die KI arbeitet an allem mit.
+
+layerling ist kostenlos, braucht kein Konto und bleibt es auch. Kostenlos zu entwickeln ist es nicht: Die KI-Agenten dahinter kosten jeden Monat viel Geld, und layerling ist ein Vollzeitjob, der auch den Lebensunterhalt tragen muss. Eine [kleine Spende](support:) hilft, das alles zu bezahlen: die KI-Arbeit, den Server und die Arbeitszeit des Entwicklers.
+
+Mehr dazu: [Selbst betreiben](chapter:offline-und-installieren#selbst-betreiben)
 
 ### Ist layerling kostenlos, und darf ich verkaufen, was ich damit entwerfe?
 

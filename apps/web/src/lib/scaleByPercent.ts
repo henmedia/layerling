@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { quaternionForShape } from "@/lib/geometryRotation";
+import { pulleySizedPatch } from "@/lib/pulleyGeometry";
 import { starSettingsForSize } from "@/lib/starGeometry";
 import { textFontsLoaded } from "@/lib/textFonts";
 import { curvedTextPatch } from "@/lib/textGeometry";
@@ -31,6 +32,11 @@ export function footprintFollowerPatch(shape: WorkplaneShape, scaleX: number, sc
     if (shape.topWidth !== undefined && shape.topWidth > 0) patch.topWidth = shape.topWidth * scaleX;
     if (shape.topDepth !== undefined && shape.topDepth > 0) patch.topDepth = shape.topDepth * scaleZ;
   }
+  // An open box frame (boxFrame.ts) keeps its bars when the box is scaled: its openings follow the box's own sides.
+  if ((shape.kind === "box" || shape.kind === "roundedBox") && shape.boxFrame) {
+    if (shape.boxFrameX) patch.boxFrameX = shape.boxFrameX * scaleX;
+    if (shape.boxFrameY) patch.boxFrameY = shape.boxFrameY * scaleZ;
+  }
   if (shape.extrudeTopOffsetX) patch.extrudeTopOffsetX = shape.extrudeTopOffsetX * scaleX;
   if (shape.extrudeTopOffsetZ) patch.extrudeTopOffsetZ = shape.extrudeTopOffsetZ * scaleZ;
   return patch;
@@ -47,7 +53,8 @@ export function scaledHorizontalShapePatch(shape: WorkplaneShape, scaleX: number
     ...footprintFollowerPatch(shape, scaleX, scaleZ),
   };
   if (shape.kind === "cone") {
-    patch.baseRadius = width / 2;
+    // A cone on its tip (base radius 0, from MCP or a script) stays on its tip: its top radius follows the width.
+    patch.baseRadius = shape.baseRadius === 0 ? 0 : width / 2;
   }
   if (shape.kind === "star") {
     Object.assign(patch, starSettingsForSize({ ...shape, width: shapeWidth(shape), depth: shapeDepth(shape) }, width, depth));
@@ -122,15 +129,18 @@ export function scaleShapesByPercent(
     const centre = new THREE.Vector3(shape.x, (shape.elevation ?? 0) + shape.height / 2, shape.z);
     const next = from.clone().add(centre.sub(from).multiplyScalar(factor));
     const height = shape.height * factor;
+    // A GT2 pulley (Discussion #1319) is its teeth and belt width: its box set alone went back to what they make.
+    // The bottom stays where the scale puts it, whatever height the belt width then gives.
     patches.push({
       id: shape.id,
-      patch: {
+      patch: pulleySizedPatch(shape, {
         ...scaledHorizontalShapePatch(shape, factor, factor),
+        ...((shape.kind === "box" || shape.kind === "roundedBox") && shape.boxFrame && shape.boxFrameZ ? { boxFrameZ: shape.boxFrameZ * factor } : {}),
         height,
         x: cleanNearZero(next.x, 0.0005),
         z: cleanNearZero(next.z, 0.0005),
         elevation: cleanNearZero(next.y - height / 2, 0.0005),
-      },
+      }),
     });
   }
   return { ok: true, patches };

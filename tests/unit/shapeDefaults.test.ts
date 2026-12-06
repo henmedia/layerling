@@ -119,6 +119,9 @@ describe("what is saved as default comes back in a new shape", () => {
     ["latch", { latchWidth: 30 }],
     ["snapFit", { snapFitUndercut: 1.5 }],
     ["knurl", { knurlCount: 40 }],
+    ["pulley", { boreForm: "d", boreFlat: 4.5, boreClearance: 0.2 }],
+    ["gear", { boreForm: "doubleD", boreFlat: 3, boreClearance: 0.1 }],
+    ["hirth", { boreForm: "d", boreFlat: 4.5 }],
   ])("%s keeps %o", (kind, patch) => {
     const made = roundTrip(kind, patch);
     for (const [key, value] of Object.entries(patch)) expect(made[key], `${kind}.${key}`).toEqual(value);

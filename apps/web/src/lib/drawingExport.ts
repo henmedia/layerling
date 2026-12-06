@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { drawingInfoText, type DrawingInfo, type DrawingPrintPaper } from "@/lib/drawingInfo";
 import { GridWelder } from "@/lib/gridWeld";
 import { drawingRotation, projectDrawingMeshes, type DrawingMesh, type DrawingPoint, type DrawingPoint3, type DrawingProjection } from "@/lib/drawingProjection";
-import { dimensionRoom, drawingDimensionPrimitives, resolveDrawingDimensions, sheetTextWidth, type ResolvedDrawingDimension } from "@/lib/drawingDimensions";
+import { dimensionRoom, drawingDimensionPrimitives, HALF_WIDTH_KANA, resolveDrawingDimensions, sheetTextWidth, WIDE_SHEET_LETTER, type ResolvedDrawingDimension } from "@/lib/drawingDimensions";
 
 export type DrawingHole = { center: DrawingPoint; diameter: number };
 type Stroke = { kind: "line"; a: DrawingPoint; b: DrawingPoint; width: number; dash?: number[] };
@@ -480,25 +480,97 @@ function pdfText(value: string) {
   }).join("");
 }
 
-/** Direct vector PDF download, using the same millimetre primitives as SVG: one page per sheet of `pages`. */
-export function drawingToPdf(drawing: GeneratedDrawing): Uint8Array {
+/**
+ * The East Asian PDF fonts: the standard CJK fonts of PDF readers (Adobe's Japan1, GB1, CNS1 and Korea1 character
+ * collections), named and not embedded, so the reader supplies the letters as it does for Helvetica.
+ */
+type EastAsianFont = "ja" | "zh-cn" | "zh-tw" | "ko";
+const EAST_ASIAN_FONTS: Record<EastAsianFont, { name: string; encoding: string; ordering: string; supplement: number; widths: string; descriptor: string }> = {
+  "ja": { name: "HeiseiKakuGo-W5", encoding: "UniJIS-UCS2-H", ordering: "Japan1", supplement: 2, widths: " /W [231 632 500]", descriptor: "/Flags 4 /FontBBox [-92 -250 1010 922] /ItalicAngle 0 /Ascent 752 /Descent -221 /CapHeight 737 /StemV 114" },
+  "zh-cn": { name: "STSong-Light", encoding: "UniGB-UCS2-H", ordering: "GB1", supplement: 2, widths: "", descriptor: "/Flags 6 /FontBBox [-25 -254 1000 880] /ItalicAngle 0 /Ascent 752 /Descent -271 /CapHeight 737 /StemV 58" },
+  "zh-tw": { name: "MSung-Light", encoding: "UniCNS-UCS2-H", ordering: "CNS1", supplement: 1, widths: "", descriptor: "/Flags 6 /FontBBox [-160 -249 1015 888] /ItalicAngle 0 /Ascent 752 /Descent -271 /CapHeight 737 /StemV 58" },
+  "ko": { name: "HYGothic-Medium", encoding: "UniKS-UCS2-H", ordering: "Korea1", supplement: 1, widths: "", descriptor: "/Flags 4 /FontBBox [-6 -145 1003 880] /ItalicAngle 0 /Ascent 752 /Descent -271 /CapHeight 737 /StemV 58" },
+};
+const EAST_ASIAN_ORDER: EastAsianFont[] = ["ja", "zh-cn", "zh-tw", "ko"];
+const HANGUL = /[\u1100-\u11ff\u3131-\u318e\ua960-\ua97f\uac00-\ud7a3\ud7b0-\ud7ff\uffa0-\uffdc]/u;
+const KANA = /[\u3041-\u30ff\u31f0-\u31ff\u32d0-\u32fe\uff61-\uff9f]/u;
+
+/**
+ * The East Asian font a letter is written in, or null for Helvetica. Hangul is Korean and kana Japanese whatever the
+ * interface language; the Han letters and punctuation the scripts share follow the interface language, since a
+ * Chinese 图 and a Japanese 図 come from different fonts (Japanese where the language says nothing).
+ */
+function eastAsianFont(c: string, language: string | undefined): EastAsianFont | null {
+  if (HANGUL.test(c)) return "ko";
+  if (KANA.test(c)) return "ja";
+  if (!WIDE_SHEET_LETTER.test(c) && !HALF_WIDTH_KANA.test(c)) return null;
+  return language === "zh-cn" || language === "zh-tw" || language === "ko" ? language : "ja";
+}
+
+/** UCS-2 codes as a hex string, for the UCS2 encodings of the East Asian fonts. */
+const ucs2Hex = (value: string) => `<${[...value].map((c) => c.charCodeAt(0).toString(16).toUpperCase().padStart(4, "0")).join("")}>`;
+
+/**
+ * A line of text as runs of Helvetica (/F1) and the East Asian fonts (/F2 ...): those letters cannot be written in
+ * WinAnsi, so they go in their own font.
+ */
+function pdfTextRuns(value: string, size: string, language: string | undefined, fontKey: (font: EastAsianFont) => string) {
+  const runs: Array<{ font: EastAsianFont | null; text: string }> = [];
+  for (const c of value) {
+    const font = eastAsianFont(c, language);
+    const last = runs[runs.length - 1];
+    if (last && last.font === font) last.text += c;
+    else runs.push({ font, text: c });
+  }
+  return runs.map((run) => run.font ? `/${fontKey(run.font)} ${size} Tf ${ucs2Hex(run.text)} Tj` : `/F1 ${size} Tf (${pdfText(run.text)}) Tj`).join(" ");
+}
+
+/**
+ * A document information string: plain when every letter is printable Latin-1 (where PDFDocEncoding and WinAnsi
+ * agree), otherwise UTF-16BE, so Cyrillic, Greek, Polish, East Asian titles and dashes or quotes stay readable.
+ */
+function pdfInfoText(value: string) {
+  if ([...value].every((c) => { const code = c.codePointAt(0)!; return (code >= 32 && code <= 126) || (code >= 160 && code <= 255); })) return `(${pdfText(value)})`;
+  return `<FEFF${[...value].map((c) => c.charCodeAt(0) < 32 ? "" : [...Array(c.length).keys()].map((i) => c.charCodeAt(i).toString(16).toUpperCase().padStart(4, "0")).join("")).join("")}>`;
+}
+
+/**
+ * Direct vector PDF download, using the same millimetre primitives as SVG: one page per sheet of `pages`.
+ * `language`, the interface language, picks the font of the Han letters (Japanese, Simplified or Traditional Chinese, Korean).
+ */
+export function drawingToPdf(drawing: GeneratedDrawing, language?: string): Uint8Array {
   const pt = 72 / 25.4;
   const n = (mm: number) => number(mm * pt);
   const sheets = drawing.pages.length ? drawing.pages : [drawing];
+  // Only the East Asian fonts a sheet has letters of, so other PDFs stay as they were.
+  const used = new Set<EastAsianFont>();
+  for (const sheet of sheets) for (const p of sheet.primitives) if (p.kind === "text") for (const c of p.text) { const font = eastAsianFont(c, language); if (font) used.add(font); }
+  const fontsUsed = EAST_ASIAN_ORDER.filter((font) => used.has(font));
+  const fontKey = (font: EastAsianFont) => `F${2 + fontsUsed.indexOf(font)}`;
   const streams = sheets.map((sheet) => sheet.primitives.map((p) => p.kind === "line"
     ? `${n(p.width)} w [${(p.dash ?? []).map(n).join(" ")}] 0 d ${n(p.a[0])} ${n(sheet.height - p.a[1])} m ${n(p.b[0])} ${n(sheet.height - p.b[1])} l S`
-    : `BT /F1 ${n(p.size)} Tf 1 0 0 1 ${n(p.at[0] - (p.anchor === "middle" ? textWidth(p.text) * p.size / 2 : 0))} ${n(sheet.height - p.at[1])} Tm (${pdfText(p.text)}) Tj ET`).join("\n") + "\n");
-  // 1 catalog, 2 pages, 3 font, 4 info, then a page and its content for each sheet.
+    : `BT 1 0 0 1 ${n(p.at[0] - (p.anchor === "middle" ? textWidth(p.text) * p.size / 2 : 0))} ${n(sheet.height - p.at[1])} Tm ${pdfTextRuns(p.text, n(p.size), language, fontKey)} ET`).join("\n") + "\n");
+  // 1 catalog, 2 pages, 3 font, 4 info, then a page and its content for each sheet, then three for each East Asian font.
   const pageId = (index: number) => 5 + index * 2;
+  const fontId = (index: number) => pageId(sheets.length) + index * 3;
+  const fonts = ["/F1 3 0 R", ...fontsUsed.map((font, index) => `/${fontKey(font)} ${fontId(index)} 0 R`)].join(" ");
   const objects = [
     "<< /Type /Catalog /Pages 2 0 R /ViewerPreferences << /PrintScaling /None >> >>",
     `<< /Type /Pages /Kids [${sheets.map((_, index) => `${pageId(index)} 0 R`).join(" ")}] /Count ${sheets.length} >>`,
     "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>",
-    `<< /Title (${pdfText(drawing.title)}) /Creator (Layerling) >>`,
+    `<< /Title ${pdfInfoText(drawing.title)} /Creator (Layerling) >>`,
     ...sheets.flatMap((sheet, index) => [
-      `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${n(sheet.width)} ${n(sheet.height)}] /Resources << /Font << /F1 3 0 R >> >> /Contents ${pageId(index) + 1} 0 R >>`,
+      `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${n(sheet.width)} ${n(sheet.height)}] /Resources << /Font << ${fonts} >> >> /Contents ${pageId(index) + 1} 0 R >>`,
       `<< /Length ${streams[index]!.length} >>\nstream\n${streams[index]}endstream`,
     ]),
+    ...fontsUsed.flatMap((key, index) => {
+      const font = EAST_ASIAN_FONTS[key];
+      return [
+        `<< /Type /Font /Subtype /Type0 /BaseFont /${font.name}-${font.encoding} /Encoding /${font.encoding} /DescendantFonts [${fontId(index) + 1} 0 R] >>`,
+        `<< /Type /Font /Subtype /CIDFontType0 /BaseFont /${font.name} /CIDSystemInfo << /Registry (Adobe) /Ordering (${font.ordering}) /Supplement ${font.supplement} >> /FontDescriptor ${fontId(index) + 2} 0 R /DW 1000${font.widths} >>`,
+        `<< /Type /FontDescriptor /FontName /${font.name} ${font.descriptor} >>`,
+      ];
+    }),
   ];
   let output = "%PDF-1.4\n";
   const offsets = [0];

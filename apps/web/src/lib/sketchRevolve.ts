@@ -1,6 +1,7 @@
 import type { ManifoldToplevel } from "manifold-3d";
 import type { SketchPoint, SketchProfile, SketchRevolveSettings, SketchSegment } from "@/types/layerling";
 import { MAX_HIGH_RESOLUTION_SIDES } from "@/lib/workplaneSettings";
+import { walkClosesRing } from "@/lib/sketchRingClosed";
 
 export const DEFAULT_SKETCH_REVOLVE_SETTINGS: SketchRevolveSettings = {
   startAngle: 0,
@@ -91,7 +92,7 @@ function orderedPaths(profile: SketchProfile): OrderedPath[] {
       currentId = to.id;
       if (currentId === startId) break;
     }
-    if (steps.length > 0) paths.push({ steps, closed: currentId === startId && steps.length >= 3 });
+    if (steps.length > 0) paths.push({ steps, closed: currentId === startId && walkClosesRing(steps) });
   }
   return paths;
 }
@@ -113,7 +114,7 @@ function samplePath(path: OrderedPath, quality: number) {
     const forward = segment.startId === from.id;
     const firstControl = forward ? from.handleOut : from.handleIn;
     const secondControl = forward ? to.handleIn : to.handleOut;
-    if (segment.kind !== "line" && firstControl && secondControl) {
+    if ((segment.kind ?? "line") !== "line" && firstControl && secondControl) {
       for (let index = 1; index <= curveSamples; index += 1) {
         sampled.push(cubicPoint(from, firstControl, secondControl, to, index / curveSamples));
       }

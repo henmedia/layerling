@@ -1000,11 +1000,14 @@ function drawingBoard(api) {
       selected = null
     }
   })
-  new ResizeObserver(() => { if (view) render() }).observe(svg)
+  // Kept, so dispose() lets it go: an observer left watching the board kept the whole editor alive with each new one.
+  const resizeWatch = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(() => { if (view && !disposed) render() })
+  resizeWatch?.observe(svg)
 
   /** The board goes: the photo with it (its object URL released), and a photo still loading is not taken. */
   function dispose() {
     disposed = true
+    resizeWatch?.disconnect()
     if (photo) URL.revokeObjectURL(photo.href)
     photo = null
     photoPixels = null

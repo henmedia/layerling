@@ -56,8 +56,11 @@ export function projectDrawingMeshes(meshes: readonly DrawingMesh[], rotation: D
   const points: THREE.Vector3[] = [];
   const indices: number[] = [];
   // Which mesh a triangle is from, by its corners: the BVH reorders the triangles, but keeps each one whole. Only a
-  // precise view asks for it.
-  const triangleSource = precise ? new Map<string, number>() : null;
+  // precise view asks for it, and with one mesh every triangle is from that. With more the three corners are
+  // numbered in a flat table, not written out as a text and a Map entry each (that was most of the setup of a
+  // precise view of 200,000 triangles); a later triangle on the same corners takes the place, as in the Map.
+  const triangleNumbers = precise && meshes.length > 1 ? new GridWelder(triangleCount) : null;
+  const triangleSource = triangleNumbers ? new Int32Array(triangleCount) : null;
   // Corners and edges in flat tables, not a text and a Map entry each: that setup was five sixths of the time of a
   // view of 200,000 triangles. Corners at the same place (to 1/100000 mm) are one, numbered as they first come.
   const welder = new GridWelder(vertexCount);
@@ -107,7 +110,7 @@ export function projectDrawingMeshes(meshes: readonly DrawingMesh[], rotation: D
       faceNz[faceIndex] = nz;
       faceCount += 1;
       indices.push(a, b, c);
-      triangleSource?.set(`${a},${b},${c}`, source);
+      if (triangleNumbers) triangleSource![triangleNumbers.id(a, b, c)] = source;
       for (let side = 0; side < 3; side += 1) {
         const start = side === 0 ? a : side === 1 ? b : c;
         const end = side === 0 ? b : side === 1 ? c : a;
@@ -179,7 +182,8 @@ export function projectDrawingMeshes(meshes: readonly DrawingMesh[], rotation: D
     const seenAt = (x: number, y: number) => {
       ray.origin.set(x - center[0], y - center[1], top);
       const face = bvh.raycastFirst(ray, THREE.DoubleSide)?.face;
-      return face ? triangleSource?.get(`${face.a},${face.b},${face.c}`) ?? null : null;
+      if (!face || !precise) return null;
+      return triangleNumbers ? triangleSource![triangleNumbers.id(face.a, face.b, face.c)] : 0;
     };
     const sideOffset = Math.max(tolerance * 20, 0.005);
     const emit = (a: THREE.Vector3, b: THREE.Vector3, source: number, isHidden: boolean, sides?: [number | null, number | null]) => {

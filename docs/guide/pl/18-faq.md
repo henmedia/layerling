@@ -16,7 +16,7 @@ Więcej: [Gdzie mieszkają Twoje projekty](chapter:files-and-saving#gdzie-mieszk
 
 ### Moje projekty zniknęły. Co się stało?
 
-Projekty są w jednej przeglądarce na jednym komputerze. Znikają, gdy wyczyszczono dane przeglądarki dla tej strony, i nie pojawiają się w innej przeglądarce ani na innym komputerze. Safari na Macu, iPhonie i iPadzie usuwa dane strony po siedmiu dniach bez odwiedzin, chyba że layerling jest zainstalowany jako aplikacja. Jeśli masz kopię zapasową, {{ui:dashboard.restoreBackup}} na stronie startowej przywraca projekty razem z folderami i obrazami.
+Projekty są w jednej przeglądarce na jednym komputerze. Znikają, gdy wyczyszczono dane przeglądarki dla tej strony, i nie pojawiają się w innej przeglądarce ani na innym komputerze. Safari na Macu, iPhonie i iPadzie usuwa dane strony po siedmiu dniach bez odwiedzin, chyba że layerling jest zainstalowany jako aplikacja. Jeśli masz kopię zapasową, {{ui:dashboard.restoreBackup}} na stronie startowej przywraca projekty razem z folderami i obrazami. Jeśli karta projektu nadal jest, ale jego zawartość zniknęła, layerling nie otwiera go pustego, żeby nic go nie nadpisało; przywróć go przez {{ui:dashboard.restoreBackup}} lub {{ui:backups.title}}. Jeśli projekty straciły zawartość, {{ui:dashboard.backupAll}} wymienia je przed utworzeniem kopii, a folder kopii zapasowych zostaje bez zmian, aby starsza kopia, która je jeszcze zawiera, nie została nadpisana.
 
 Więcej: [Twoje projekty, twoja kopia](chapter:files-and-saving#twoje-projekty-twoja-kopia)
 
@@ -25,6 +25,18 @@ Więcej: [Twoje projekty, twoja kopia](chapter:files-and-saving#twoje-projekty-t
 {{ui:dashboard.backupAll}} na stronie startowej pakuje wszystkie projekty do jednego pliku ZIP. Poza tym layerling sam przechowuje wcześniejsze wersje każdego projektu, a w Chrome i Edge może zapisywać każdą z nich jako plik .lyl w wybranym przez Ciebie folderze. Wersje przechowywane w przeglądarce znikają razem z danymi przeglądarki, więc nie zastępują pliku ZIP ani folderu.
 
 Więcej: [Wcześniejsze wersje](chapter:files-and-saving#wczesniejsze-wersje)
+
+### Jak zrobić kopię zapasową do folderu na iPhonie lub iPadzie?
+
+Na iPhonie i iPadzie {{ui:dashboard.backupAll}} przekazuje plik ZIP do menu udostępniania. Wybierz tam „Zachowaj w Plikach” i folder, na przykład na iPadzie lub w iCloud Drive. Jeśli pakowanie trwa dłużej, menu otwiera dopiero stuknięcie {{ui:status.backupShareNow}} w komunikacie, bo Safari wymaga do tego świeżego stuknięcia. Jeśli zamkniesz menu bez zapisania, komunikat zaproponuje {{ui:status.saveAsDownload}}. Przy pobieraniu Safari pyta, czy pobrać plik „na layerling.com”; chodzi o pobranie z layerling.com.
+
+Więcej: [Kopie zapasowe i przekazywanie](chapter:files-and-saving#backing-up-and-passing-on)
+
+### Plików z Dropboksa brakuje w layerling na iPadzie. Co zrobić?
+
+layerling widzi tylko to, co pokazuje aplikacja Pliki, bo okno plików na iPadzie jest oknem systemu. Jeśli brakuje tam folderów lub plików, choć aplikacja Dropbox je pokazuje, otwórz Dropbox na iPadzie, wejdź w Account → Settings → Files i wybierz „Convert all to classic integration”. Potem otwórz Pliki i sprawdź Dropbox jeszcze raz.
+
+Więcej: [Kopie zapasowe i przekazywanie](chapter:files-and-saving#backing-up-and-passing-on)
 
 ### Które pliki ZIP z kopią zapasową muszę zachować?
 
@@ -43,6 +55,12 @@ Więcej: [Kopie zapasowe i przekazywanie](chapter:files-and-saving#kopie-zapasow
 Projekty zapisane w tej przeglądarce zostaną usunięte, a także wcześniejsze wersje, które layerling tam przechowywał. Plik ZIP z {{ui:dashboard.backupAll}}, Twoje pliki .lyl i folder kopii na dysku pozostają nietknięte. Najpierw zrób kopię, potem czyść.
 
 Więcej: [Twoje projekty, twoja kopia](chapter:files-and-saving#twoje-projekty-twoja-kopia)
+
+### Moje ustawienia nie zostają dla nowych projektów. Co robić?
+
+Zmiany w oknie ustawień dotyczą otwartego projektu. Aby każdy nowy projekt i każdy otwierany plik STL lub 3MF zaczynał się z nimi, naciśnij {{ui:workspace.makeDefault}} na dole okna ustawień; przycisk pokaże wtedy {{ui:workspace.defaultSaved}}. {{ui:inspector.saveDefaults}} we właściwościach kształtu zapamiętuje tylko rozmiar, ustawienia i kolor tego rodzaju kształtu. Plik .lyl ma własne ustawienia; {{ui:workspace.useMyDefault}} nadaje takiemu projektowi twoje. Na layerling.com ustawienia domyślne są w pamięci przeglądarki, więc wyczyszczenie danych przeglądarki, także przy zamykaniu, je usuwa.
+
+Więcej: [Okno ustawień](chapter:view-and-workplane#okno-ustawien)
 
 ### Jak wrócić do wcześniejszego stanu?
 
@@ -66,7 +84,7 @@ Więcej: [Kopie zapasowe i przekazywanie](chapter:files-and-saving#kopie-zapasow
 
 ### Czy jest aplikacja do pobrania?
 
-layerling instaluje się z przeglądarki: ma wtedy własną ikonę i własne okno i uruchamia się bez sieci. Nie ma instalatora do pobrania, a oryginał jest tylko na layerling.com. **Nie pobieraj ani nie uruchamiaj instalatora „layerling” z żadnej innej strony:** nie pochodzi od layerlinga i może zawierać złośliwe oprogramowanie. Do uruchomienia własnej kopii służy szybki start dla Windows i obraz Docker.
+layerling instaluje się z przeglądarki: ma wtedy własną ikonę i własne okno i uruchamia się bez sieci. Nie ma instalatora do pobrania i nie będzie go ani dla Windows, macOS, iOS, iPadOS, Linuksa, ani dla żadnego innego systemu: wersja w przeglądarce działa już prawie na każdej platformie, wersję dla każdego systemu trzeba by budować od nowa przy każdej aktualizacji, to kosztuje, a aplikacje na urządzenia Apple można budować tylko na urządzeniach Apple. Takie wersje nie przyniosłyby żadnej korzyści pod względem wydajności, bezpieczeństwa ani niczego innego, raczej przeciwnie: wnosiłyby dodatkowy balast, bo każda musiałaby dostarczać własny serwer WWW. Oryginał jest tylko na layerling.com. **Nie pobieraj ani nie uruchamiaj instalatora „layerling” dla żadnego systemu z żadnej innej strony:** nie pochodzi od layerlinga i może zawierać złośliwe oprogramowanie. Dla bezpieczeństwa pobieraj layerling zawsze tylko z layerling.com. Do uruchomienia własnej kopii służy szybki start dla Windows i obraz Docker.
 
 Więcej: [Instalacja jako aplikacja](chapter:offline-and-install#instalacja-jako-aplikacja) i [Własna instalacja](chapter:offline-and-install#wlasna-instalacja)
 
@@ -99,6 +117,12 @@ Więcej: [Pasek widoku](chapter:view-and-workplane#the-view-bar)
 W Chrome lub Edge otwórz ustawienia, w sekcji {{ui:workspace.controls}} kliknij {{ui:workspace.spaceMouseConnect}} i wybierz urządzenie; wystarczy to zrobić raz. Niektóre myszy 3D przeglądarka znajduje także jako kontroler do gier: layerling używa wtedy takiej myszy, gdy tylko poruszysz kapslem, bez tego kliknięcia. Kierunek działający odwrotnie zaznacz pod przyciskiem; oba sposoby pamiętają zaznaczenia osobno. Dodatkowe przyciski myszy nie są używane.
 
 Więcej: [Poruszanie się](chapter:view-and-workplane#moving-around)
+
+### Kliknięcie Góra na kostce widoku obraca cały mój projekt. Dlaczego?
+
+Góra zawsze obraca widok tak, żeby przód płyty był na dole. Jeśli wcześniej patrzyłeś z tyłu albo z boku, projekt obraca się, żeby tam dojść. Aby widok został obrócony tak, jak stoi, otwórz ustawienia i w sekcji {{ui:workspace.appearance}} włącz {{ui:workspace.viewCubeKeepsTurn}}: Góra i Dół oraz klawisze [[5]] i [[6]] patrzą wtedy prosto w dół lub w górę i zachowują obrót, zaokrąglony do najbliższej ćwiartki obrotu.
+
+Więcej: [Wygląd: widok](chapter:view-and-workplane#appearance-the-view)
 
 ## AI
 
@@ -134,7 +158,7 @@ Więcej: [Antigravity](chapter:ai-with-mcp#antigravity)
 
 ### Jak moja własna kopia dostaje aktualizacje?
 
-Jeśli uruchamiasz ją skrótem „Start layerling”, przy każdym starcie pobiera najnowszą wersję, razem z serwerem MCP. Jeśli została uruchomiona inaczej, na przykład przez AI poleceniem `npm run dev`, zostaje taka, jaka jest: uruchamiaj ją odtąd skrótem albo poproś AI, żeby zaktualizowała layerling (`git pull` i `npm install`) i uruchomiła go ponownie. Potem uruchom ponownie także klienta AI, żeby widział nowe narzędzia. Dopóki layerling działa, skrót tylko otwiera go ponownie: najpierw zamknij okno „layerling server”. Okno otwierane przez skrót mówi, czy zaktualizował, czy dlaczego pominął aktualizację, na przykład bo pliki w folderze zostały zmienione. Plik zip z informacji o wydaniu nie jest potrzebny.
+Jeśli uruchamiasz ją skrótem „Start layerling”, przy każdym starcie pobiera najnowszą wersję, razem z serwerem MCP. Jeśli została uruchomiona inaczej, na przykład przez AI poleceniem `npm run dev`, zostaje taka, jaka jest: uruchamiaj ją odtąd skrótem albo poproś AI, żeby zaktualizowała layerling (`git pull` i `npm install`) i uruchomiła go ponownie. Potem uruchom ponownie także klienta AI, żeby widział nowe narzędzia. Dopóki layerling działa, skrót tylko otwiera go ponownie: najpierw zamknij okno „layerling server”. Okno otwierane przez skrót mówi, czy zaktualizował, czy dlaczego pominął aktualizację, na przykład bo pliki w folderze zostały zmienione. Jeśli chcesz zostawić wersję bez zmian i pominąć aktualizację, utwórz w folderze layerling pusty plik o nazwie no-update.txt; usuń go, aby aktualizacje wróciły. Plik zip z informacji o wydaniu nie jest potrzebny.
 
 Więcej: [Konfiguracja](chapter:ai-with-mcp#konfiguracja)
 
@@ -166,7 +190,7 @@ Więcej: [Twoje projekty, twoja kopia](chapter:files-and-saving#twoje-projekty-t
 
 ### Projekt się nie zapisuje, chociaż pamięć jest prawie pusta. Co teraz?
 
-Wtedy pamięć przeglądarki dla layerling.com jest uszkodzona: odrzuca każdy zapis, choć jest miejsce, i nie pomaga ani usuwanie projektów, ani aktualizacja. Najpierw zabezpiecz projekty: ten, eksportując go jako .lyl, pozostałe przyciskiem {{ui:dashboard.backupAll}} na stronie startowej. Potem usuń dane witryny layerling.com w ustawieniach przeglądarki (w Chrome w `chrome://settings/content/all`; dotyczy to też zainstalowanej aplikacji), otwórz layerling ponownie i przywróć wszystko przyciskiem {{ui:dashboard.restoreBackup}}. Jeśli komunikat wróci, sprawdź, ile wolnego miejsca zostało na dysku.
+Wtedy pamięć przeglądarki dla layerling.com jest uszkodzona: odrzuca każdy zapis, choć jest miejsce, i nie pomaga ani usuwanie projektów, ani aktualizacja. Najpierw zabezpiecz projekty: ten, eksportując go jako .lyl, pozostałe przyciskiem {{ui:dashboard.backupAll}} na stronie startowej. Potem usuń dane witryny layerling.com w ustawieniach przeglądarki (w Chrome w `chrome://settings/content/all`; dotyczy to też zainstalowanej aplikacji), otwórz layerling ponownie i przywróć wszystko przyciskiem {{ui:dashboard.restoreBackup}}. Jeśli komunikat wróci, sprawdź, ile wolnego miejsca zostało na dysku. Czerwony komunikat można zwinąć do małego paska strzałką w prawym górnym rogu i przesunąć za jego pasek tytułu.
 
 Więcej: [Twoje projekty, twoja kopia](chapter:files-and-saving#twoje-projekty-twoja-kopia)
 
@@ -238,7 +262,19 @@ Wielokolorowy SVG wchodzi jako jedna bryła na każdy kolor, więc jego wypełni
 
 Więcej: [Import](chapter:files-and-saving#import)
 
+### Jak zrobić z pustego w środku zaimportowanego modelu bryłę pełną?
+
+Model wyeksportowany ze ścianką i pustym wnętrzem składa się z dwóch powierzchni: zewnętrznej i wewnętrznej powłoki. Zaznacz go i kliknij {{ui:inspector.separateParts}} (jest też w menu pod prawym przyciskiem myszy): wewnętrzna powłoka staje się osobną bryłą. Zaznacz ją i usuń, a zewnętrzna powłoka zostanie jako bryła pełna. Cięcie nie jest potrzebne.
+
+Więcej: [Rozdzielanie części](chapter:solids-and-holes#rozdzielanie-czesci)
+
 ## Zaokrąglenia i fazki
+
+### Jak zaokrąglić narożniki pudełka albo płytki?
+
+Do nowej części weź {{ui:shape.roundedBox}} z {{ui:library.section.basic}} zamiast {{ui:shape.box}}. {{ui:prop.cornerFillet}} we właściwościach albo punkt na modelu ustawia promień czterech pionowych narożników, a te zostają okrągłe, gdy zmieniasz rozmiar. {{ui:prop.topBottomFillet}} zaokrągla też krawędzie u góry i u dołu; dla płaskiej płytki zostaw 0. W bryle, która już istnieje: zaznacz ją, kliknij {{ui:editor.tool.fillet}}, potem {{ui:edge.verticalEdges}}, ustaw rozmiar i kliknij {{ui:edge.apply}}.
+
+Więcej: [Fazowanie i zaokrąglanie krawędzi](chapter:edges-and-hollowing#fazowanie-i-zaokraglanie-krawedzi)
 
 ### Dlaczego nie można zastosować zaokrąglenia?
 
@@ -260,6 +296,12 @@ STL, OBJ i 3MF zawierają tylko trójkąty, a narzędzia krawędzi działają na
 
 Więcej: [Zamiana zaimportowanej siatki na dokładną bryłę](chapter:files-and-saving#zamiana-zaimportowanej-siatki-na-dokladna-bryle)
 
+### Dlaczego kopie szyku kołowego leżą tak daleko od siebie?
+
+Szyk kołowy obraca kopie wokół środka, a odległość elementu od tego środka to promień. Jeśli nie ustawisz punktu obrotu, środkiem jest środek płyty. Element stojący z dala od środka dostaje więc duży okrąg. Dla ciasnego pierścienia ustaw {{ui:array.centerX}} i {{ui:array.centerY}} w szyku na własne położenie elementu albo przed otwarciem szyku kliknij ścianę elementu narzędziem {{ui:editor.tool.rotationPivot}}.
+
+Więcej: [Szyki: rząd i okrąg](chapter:select-and-arrange#szyki-rzad-i-okrag)
+
 ## Grupy, otwory i wymiary
 
 ### Dlaczego otwory robią się owalne, gdy rozciągam grupę?
@@ -267,6 +309,12 @@ Więcej: [Zamiana zaimportowanej siatki na dokładną bryłę](chapter:files-and
 Grupa, której zmieniasz rozmiar, rozciąga wszystko, co w niej jest, jakby było narysowane na gumie. W ustawieniach grupy, w polu {{ui:inspector.groupResize}}, wybierz {{ui:inspector.groupResizeKeepParts}}: części sięgające przez całą grupę się rozciągają, a otwory i małe części zachowują rozmiar i odległość od bliższego boku.
 
 Więcej: [Zmiana rozmiaru grupy: otwory i małe części zostają](chapter:solids-and-holes#zmiana-rozmiaru-grupy-otwory-i-male-czesci-zostaja)
+
+### Dlaczego mój walec zostaje okrągły, gdy ciągnę za jeden bok?
+
+Walec ma jedną średnicę, więc każdy uchwyt zmienia oba boki naraz, niezależnie od tego, czy {{ui:inspector.keepProportions}} jest włączone. Aby uzyskać owal, zaznacz walec i kliknij {{ui:inspector.makeEllipse}} w jego właściwościach: staje się {{ui:shape.ellipse}}, tą samą bryłą, której długość i szerokość ustawiasz potem osobno. Walca z fazą, zaokrągleniem lub ścianką ani obróconego czy zgrupowanego nie da się tak zmienić; w takim przypadku od razu użyj {{ui:shape.ellipse}}.
+
+Więcej: [Ustawienia kształtu](chapter:shapes#ustawienia-ksztaltu)
 
 ### Dlaczego grupowanie się nie udaje albo dlaczego wynik ma luki?
 
@@ -316,6 +364,12 @@ Zaznacz co najmniej trzy części, naciśnij [[L]] ({{ui:editor.tool.align}}) i 
 
 Więcej: [Równe odstępy](chapter:select-and-arrange#rowne-odstepy)
 
+### Jak zrobić dno wydrążonej bryły grubsze niż jej ściany?
+
+{{ui:editor.tool.hollow}} nadaje ścianom i dnu tę samą grubość. Najpierw wydrąż bryłę, potem zaznacz ją i otwórz {{ui:faceTool.title}} w grupie {{ui:editor.section.mirrorPattern}}, kliknij wnętrze dna, wybierz {{ui:faceTool.direction.out}}, zostaw {{ui:faceTool.inset}} na 0 i ustaw {{ui:faceTool.depth}} na dodatkową grubość, na przykład 2 mm dla dna o grubości 4 mm pod ściankami o grubości 2 mm. Potem kliknij {{ui:faceTool.apply}}. Wymiary zewnętrzne pozostają bez zmian.
+
+Więcej: [Wypychanie ściany na zewnątrz lub do środka](chapter:select-and-arrange#wypychanie-sciany-na-zewnatrz-lub-do-srodka)
+
 ## Druk i eksport
 
 ### STL, 3MF, OBJ czy STEP: co wybrać?
@@ -326,7 +380,7 @@ Więcej: [Eksport](chapter:files-and-saving#eksport)
 
 ### Jak przenieść moje kolory do slicera?
 
-Wyeksportuj 3MF. Każda bryła zachowuje swój kolor, a bryła pomalowana w kilku kolorach ma te kolory na swoich powierzchniach. Bambu Studio i OrcaSlicer pytają przy otwieraniu, jak przypisać kolory do Twoich filamentów. W pliku z więcej niż jednym kolorem każda ściana jest też pomalowana filamentem swojego koloru, dzięki czemu kolory przejmują także OrcaSlicer i slicery na nim oparte. Okno eksportu pokazuje kolory w sekcji {{ui:export.colors.title}}, ponumerowane w kolejności, w jakiej slicer zrobi z nich filamenty 1, 2, 3 …: jeśli na wydruku kolory wyjdą zamienione, sprawdź, jaki filament dostał każdy numer. Dwa prawie takie same kolory to nadal dwa filamenty; {{ui:export.colors.merge}} łączy je w jeden.
+Wyeksportuj 3MF. Każda bryła zachowuje swój kolor, a bryła pomalowana w kilku kolorach ma te kolory na swoich powierzchniach. Bambu Studio i OrcaSlicer pytają przy otwieraniu, jak przypisać kolory do Twoich filamentów. Każda bryła trafia do slicera z filamentem swojego koloru, który możesz tam zmienić; bryła w kilku kolorach ma też ściany pomalowane ich filamentami, dzięki czemu te kolory przejmują także OrcaSlicer i slicery na nim oparte. Okno eksportu pokazuje kolory w sekcji {{ui:export.colors.title}}, ponumerowane w kolejności, w jakiej slicer zrobi z nich filamenty 1, 2, 3 …: jeśli na wydruku kolory wyjdą zamienione, sprawdź, jaki filament dostał każdy numer. Dwa prawie takie same kolory to nadal dwa filamenty; {{ui:export.colors.merge}} łączy je w jeden.
 Dowolne dwa inne połączysz w {{ui:export.colors.combine}}: wybierz kolor, który znika, i ten, którym się stanie. Tak znika też kolor zamalowany prawie wszędzie, którego ostatnie okruchy i tak stawały się osobnym filamentem.
 
 Jeśli twój slicer, na przykład Creality Print, nie przejmuje kolorów osobnych brył, zaznacz wszystkie części, kliknij {{ui:editor.tool.group}}, włącz {{ui:inspector.multicolor}} ([[Shift+M]]) i wyeksportuj ponownie do 3MF.
@@ -352,6 +406,14 @@ Poziomy otwór trzeba u góry przerzucić mostem i właśnie tam filament zwisa.
 Więcej: [Otwór łezkowy](chapter:threads-and-mechanics#otwor-lezkowy)
 
 ## O layerlingu
+
+### Jak powstaje layerling i ile kosztuje?
+
+layerling jest rozwijany na pełny etat, codziennie, razem z agentami AI. Jeden agent buduje zmianę, inni agenci oglądają ją niezależnie, szukają błędów i ją testują, a potem wraca do pierwszego, żeby ją poprawił. Tak toczy się to tam i z powrotem przez wiele rund, a każda runda trwa długo, bo każdy krok jest porządnie sprawdzany, zanim cokolwiek wyjdzie na zewnątrz. Moduły, które inni wnieśli do layerlinga, przechodzą dokładnie te same kontrole, tak samo jak zgłoszenia i pull requesty od użytkowników: nad wszystkim pracuje AI.
+
+layerling jest darmowy, nie wymaga konta i takim pozostanie. Jego tworzenie darmowe nie jest: agenci AI, którzy za nim stoją, kosztują co miesiąc dużo pieniędzy, a layerling to praca na pełny etat, która musi też zapewniać utrzymanie. [Drobna wpłata](support:) pomaga to wszystko pokryć: pracę AI, serwer i czas dewelopera.
+
+Więcej: [Własna instalacja](chapter:offline-and-install#wlasna-instalacja)
 
 ### Czy layerling jest darmowy i czy mogę sprzedawać to, co w nim zaprojektuję?
 

@@ -159,7 +159,9 @@ export function screwBossPlan(shape: ScrewBossFields): ScrewBossPlan {
   const base = Math.sqrt(radius * radius - gussetHalf * gussetHalf);
   const spreadOk = asked < 2 || 2 * Math.asin(gussetHalf / radius) < (2 * Math.PI) / asked - 0.05;
   const gussets = asked >= 1 && reach - base >= 0.5 && spreadOk ? asked : 0;
-  const gussetHeight = clamp(finite(shape.screwBossGussetHeight) ? shape.screwBossGussetHeight : height * 0.6, 0.5, Math.max(0.5, height - 0.4));
+  // Under the post's top, also on the lowest post (0.5 mm), where the 0.5 mm floor of a gusset put its top on the post's
+  // top and left a band of the wall with no area; from 0.6 mm up nothing changes (Antigravity, round 20).
+  const gussetHeight = Math.min(clamp(finite(shape.screwBossGussetHeight) ? shape.screwBossGussetHeight : height * 0.6, 0.5, Math.max(0.5, height - 0.4)), height - 0.1);
   return {
     fastener,
     size,

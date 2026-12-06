@@ -206,6 +206,31 @@ describe("STEP export round-trip (real OCCT kernel)", () => {
     }
   });
 
+  it("exports teardrop bores and a tight pin of one's own with the display mesh's volume (Discussion #2405)", async () => {
+    const { hingePlan, hingeTriangles } = await import("@/lib/hingeGeometry");
+    const volume = (fields: Parameters<typeof hingeTriangles>[0]) => hingeTriangles(fields).reduce(
+      (sum, [a, b, c]) => sum + (a[0] * (b[1] * c[2] - b[2] * c[1]) - a[1] * (b[0] * c[2] - b[2] * c[0]) + a[2] * (b[0] * c[1] - b[1] * c[0])) / 6,
+      0,
+    );
+    const cases = [
+      { width: 40, depth: 40, height: 8 },
+      { width: 40, depth: 40, height: 8, hingeAngle: 120, hingeLeafStyle: "raised" as const },
+      { width: 40, depth: 40, height: 8, hingeStyle: "pinless", hingePinTight: true, hingePinDiameter: 1.75, hingeAngle: -40, mirrorX: true },
+      { width: 40, depth: 40, height: 8, hingePinDiameter: 5, hingeClearance: 0.3, hingeStyle: "liftOff" },
+    ];
+    for (const fields of cases) {
+      const drawn = { ...fields, hingeTeardrop: true, sides: 384 };
+      const hinge = shape({ kind: "hinge", name: "Hinge", size: fields.width, rotation: 30, x: 12, z: -7, elevation: 3, ...drawn });
+      const { blob, exportedCount, skipped } = await exportShapesToStep([hinge]);
+      expect(skipped).toEqual([]);
+      expect(exportedCount).toBe(1);
+      // Close enough that one point left uncut, or the pin cut along with it, would show: a point over one knuckle.
+      const plan = hingePlan(drawn);
+      const point = (plan.tipB - plan.boreRadius / Math.SQRT2) ** 2 * plan.knuckleLength;
+      expect(Math.abs(await reimportVolume(blob) - volume(drawn)), JSON.stringify(fields)).toBeLessThan(point / 4);
+    }
+  });
+
   it("exports box + cylinder + sphere as exact B-Rep with conserved volume", async () => {
     const box = shape({ kind: "box", name: "Box", x: -30, width: 10, depth: 6, height: 4 });
     const cyl = shape({ kind: "cylinder", name: "Cyl", x: 0, width: 8, depth: 8, height: 12 });
@@ -301,7 +326,8 @@ describe("STEP export round-trip (real OCCT kernel)", () => {
 
   it("skips non-exact shapes with descriptive reasons but still exports the rest", async () => {
     const box = shape({ kind: "box", name: "Box", width: 8, depth: 8, height: 8 });
-    const vase = shape({ kind: "vase", name: "Vase", width: 8, depth: 8, height: 8 });
+    // A vase with grooves is not turned the same all round: it has no exact body (a plain one has, #1007).
+    const vase = shape({ kind: "vase", name: "Vase", width: 8, depth: 8, height: 8, vase: { effect: "rillen" } });
     const meshNoBrep = shape({ kind: "mesh", name: "RawMesh" });
 
     const { exportedCount, skipped } = await exportShapesToStep([box, vase, meshNoBrep]);
@@ -731,7 +757,14 @@ describe("STEP export round-trip (real OCCT kernel)", () => {
   });
 
   it("throws when there is nothing exact to export", async () => {
-    await expect(exportShapesToStep([shape({ kind: "vase", name: "Vase" })])).rejects.toThrow(/No exportable B-Rep solids/i);
+    await expect(exportShapesToStep([shape({ kind: "vase", name: "Vase", vase: { effect: "rillen" } })])).rejects.toThrow(/No exportable B-Rep solids/i);
+  });
+
+  it("exports a plain round vase as its turned body (Discussion #1007)", async () => {
+    const vase = shape({ kind: "vase", name: "Vase", width: 60, depth: 60, height: 80, vase: { body: "hohl", profile: "bauchig" } });
+    const { exportedCount, skipped } = await exportShapesToStep([vase]);
+    expect(exportedCount).toBe(1);
+    expect(skipped).toEqual([]);
   });
 });
 

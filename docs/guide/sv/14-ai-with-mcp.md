@@ -99,7 +99,7 @@ AI:n arbetar med samma funktioner som du, via samma väg som din användning i r
 | `layerling_shape_settings` | ger inställningarna för en eller flera sorters former, med enheter och gränser; AI:n slår upp dem innan den ställer in dem |
 | `layerling_create_shape` | skapar en form: låda, cylinder, text (även längs båge), gänga, kugghjul, skisskropp och alla de andra |
 | `layerling_import_file` | importerar en fil som importfönstret gör: en färgad OBJ eller 3MF som en kropp per färg, en 3MF med flera objekt som en kropp per objekt |
-| `layerling_add_font` | lägger till ett eget typsnitt för text från en TrueType-, OpenType- eller WOFF-fil; det stannar i webbläsaren och en design behåller bara de bokstäver den använder |
+| `layerling_add_font` | lägger till ett eget typsnitt för text från en TrueType-, OpenType- eller WOFF-fil; det stannar i webbläsaren och en design behåller bara A till Z, a till z och de andra bokstäver den använder |
 | `layerling_list_fonts` | listar de inbyggda typsnitten och dina egna typsnitt, med id och namn |
 | `layerling_import_mesh` | tar in ett triangelnät i designen |
 | `layerling_update_object` | ändrar mått, position, färg, namn, solid eller hål och allt annat som utgör formen, inklusive en texts bokstavskant |
@@ -148,8 +148,10 @@ AI:n arbetar med samma funktioner som du, via samma väg som din användning i r
 | `layerling_text_block` | gör ett textblock: en text blir den första av flera rader, var och en egen text under den ovanför, vänster-, mitt- eller högerjusterad, varje rad lika stor eller mindre |
 | `layerling_layer_icon` | gör om en SVG-ikon (filens text, eller en extruderad skisskropp) till en ikonskylt i lager för flerfärgsutskrift – ikonen, bredare kanter, en platta utan hål – eller bygger om en med ny bredd eller nya lager; med ett antal fylls plattan med kopior; `flush` sänker lagren i det understa så att alla färger slutar i en plan yta (true, false eller ett djup på 0,2 till 5 mm) |
 | `layerling_create_qr_code` | gör en QR-kod av en text eller webbadress, som {{ui:shape.qrCode}} i formbiblioteket – enbart koden, upphöjd på en platta eller graverad, med felkorrigering, bredd, höjd, fri zon och som hål vid behov; varnar när en modul hamnar under 0,8 mm |
+| `layerling_create_tool_insert` | skapar en insats med fickor formade efter verktyg, som {{ui:shape.toolInsert}} i formbiblioteket – från ett foto av verktygen på ett pappersark (A4, Letter och andra storlekar, eller med arkets hörn angivna) eller från en SVG-ritning, med utrymmet runt verktygen, fickornas djup, botten, greppurtag, och som block för en låda eller utdragslåda eller som Gridfinity-låda |
 | `layerling_create_sbc_board` | placerar ett SBC-kort i verklig storlek, som {{ui:shape.sbcBoard}} i formbiblioteket – Raspberry Pi 5, 4, 3 B+, Zero 2 W eller BIGTREETECH Pi, med sina hål och kontakter, spelrummet runt kantkontakterna, positionen och som hål för att skära ut ett chassi |
 | `layerling_create_fan` | placerar en fläkt i verklig storlek, som {{ui:shape.fan}} i formbiblioteket – 5015 radialfläkten eller 30 x 10 axialfläkten; inlopp, utlopp och skruvhål kan nå ut för att skära genom en vägg |
+| `layerling_create_folding_handle` | placerar ett fällbart bärhandtag, som {{ui:shape.foldingHandle}} i formbiblioteket: färdigmonterat utskrivet med fästen och tappar, på en yta eller försänkt i ett eget tråg |
 | `layerling_reference_image` | lägger till en referensbild från en bild, som {{ui:import.referenceImage}} gör, eller flyttar, vrider, kalibrerar (två punkter i bilden och deras verkliga avstånd), tonar ned eller låser en – ett hjälpmedel som aldrig exporteras eller skrivs ut; `trace` gör dess mörka eller ljusa del till en skisskropp som står på den |
 | `layerling_measure_section` | mäter på ett snittplan mellan två punkter som fäster mot konturen – väggtjocklek, mellanrum, passningar |
 | `layerling_show_overhangs` | slår på eller av överhängsskrafferingen, ställer in vinkeln och anger för varje kropp den yta som skulle behöva stöd |
@@ -169,7 +171,7 @@ AI:n arbetar med samma funktioner som du, via samma väg som din användning i r
 | `layerling_remove_notes` | tar bort anteckningar efter id |
 | `layerling_inspect_errors` | visar det senaste meddelandet och det senaste felet, plus sessionens meddelanden och fel |
 | `layerling_wrap_around_cylinder` | sveper en kropp som ligger plant, till exempel en SVG eller text, runt en cylinder, utåt eller inåt som en gravyr |
-| `layerling_take_rotation_as_zero` | använder ett vridet näts nuvarande läge som 0: kroppen står kvar, dess vinklar är 0 |
+| `layerling_take_rotation_as_zero` | använder ett vridet näts nuvarande läge som 0: kroppen står kvar, dess vinklar är 0; en vanlig grupp grupperas om där den står, dess delar behåller sina mått |
 | `layerling_texture_surface` | lägger en ytstruktur på en kropp: spår, lättring, bikaka eller knoppar, för grepp eller för utseendet, och ändrar eller tar bort den senare |
 | `layerling_simplify_mesh` | minskar antalet trianglar i ett importerat nät, till en andel i procent eller till ett antal trianglar |
 | `layerling_make_exact` | gör om ett importerat nät till en exakt CAD-kropp: plan, cylindrar, koner, sfärer och torusar blir riktiga ytor, så att kanter rundas av rent och STEP bär dem vidare |

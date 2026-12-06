@@ -60,14 +60,14 @@ Vlastní písmo zůstává **v tomto prohlížeči na tomto počítači**. Jinde
 
 ### Předávání projektů s vlastními písmy
 
-Projekt **neukládá soubor písma**, jen obrysy použitých znaků včetně těch v historii. Pro „Hello“ se přenesou H, e, l a o. Platí to pro úložiště prohlížeče, server, `.lyl` i {{ui:myShapes.title}}.
+Projekt **neukládá soubor písma**, jen obrysy písmen od A do Z a od a do z, podle nichž se měří velikost a rozestupy písma, a ostatních použitých znaků včetně těch v historii. Pro „Čaj 2“ se přenesou latinská písmena, Č a 2. Platí to pro úložiště prohlížeče, server, `.lyl` i {{ui:myShapes.title}}.
 
 - **Projekt se všude zobrazí správně**, i bez nainstalovaného písma. Texty lze přesouvat, otáčet, měnit velikost i zaoblovat.
 - **Nové znaky potřebují písmo.** Pokud někdo zadá znak, jehož obrys projekt neobsahuje, použije se Sans. V {{ui:prop.font}} je písmo označené {{ui:font.fromDesign}}. Přidání původního souboru obnoví všechny znaky.
 - **Exporty přenášejí geometrii.** STL, 3MF, OBJ, STEP a SVG obsahují tělesa či obrysy, nikoli písmo.
 - **Starší verze Layerlingu** vlastní písma neznají a takový text zobrazují v Multilanguage.
 
-**Licence:** Písmo je autorské dílo a jeho licence určuje povolené použití. Vložené obrysy jednotlivých znaků se přenášejí podobně jako v PDF a většina licencí to umožňuje. Některá komerční písma ale zakazují i sdílení jednotlivých znaků. Před zveřejněním projektu licenci ověřte. Volná písma, například z Google Fonts převážně pod SIL Open Font License, takové předávání běžně umožňují. Samotný výtisk či STL už obsahuje pouze geometrii, nikoli soubor písma.
+**Licence:** Písmo je autorské dílo a jeho licence určuje povolené použití. Vložené obrysy jednotlivých znaků se přenášejí podobně jako v PDF a většina licencí to umožňuje. Návrh vždy nese A až Z a a až z, kdežto PDF obvykle jen použité znaky. Některá komerční písma ale zakazují i sdílení jednotlivých znaků. Před zveřejněním projektu licenci ověřte. Volná písma, například z Google Fonts převážně pod SIL Open Font License, takové předávání běžně umožňují. Samotný výtisk či STL už obsahuje pouze geometrii, nikoli soubor písma.
 
 ## Vystouplý nebo zahloubený nápis
 
@@ -160,6 +160,8 @@ V knihovně tvarů zvolte {{ui:shape.qrCode}}. Otevře se okno; kurzor už stoj�
 - **{{ui:qrCode.sizeBy}}:** zadejte {{ui:qrCode.sizeBy.width}} celého kódu (nejprve 40 mm) nebo velikost jednoho modulu; druhé číslo je uvedeno pod ním. Moduly menší než 0,8 mm dostanou varování. Je to orientační pravidlo pro trysku 0,4 mm, ne záruka: roli hraje tiskárna, materiál, barvy i telefon.
 - **{{ui:qrCode.quietZone}}:** skenery potřebují kolem kódu prázdný okraj široký čtyři moduly. Na destičce je okraj součástí destičky; vypněte ho jen tehdy, když destička leží na větší světlé ploše. Samotný kód nemá vlastní okraj: nechte místo kolem něj volné.
 - **Výšky:** výška kódu, na destičce výška kódu nebo hloubka rytí, a tloušťka destičky.
+
+Pro kód Wi-Fi, kterým se hosté připojí k síti naskenováním, napište síť do {{ui:qrCode.text}} takto: `WIFI:T:WPA;S:name;P:password;;`, za S: název sítě a za P: její heslo. WPA platí i pro WPA2 a WPA3; pro otevřenou síť napište `T:nopass` a část P: vynechte. Obsahuje-li název nebo heslo `\`, `;`, `,`, `:` nebo `"`, napište před tento znak zpětné lomítko.
 
 Náhled ukazuje kód tak, jak bude vytvořen. {{ui:qrCode.ok}} ho postaví doprostřed podložky.
 

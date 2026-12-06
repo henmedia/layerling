@@ -315,6 +315,8 @@ export function cleanAttachmentName(name: string) {
   if (cleaned.length <= ATTACHMENT_LIMITS.nameLength) return cleaned;
   const dot = cleaned.lastIndexOf(".");
   const extension = dot > 0 ? cleaned.slice(dot) : "";
+  // An "extension" as long as the whole limit is none a type goes by: the name is simply cut.
+  if (extension.length >= ATTACHMENT_LIMITS.nameLength) return cleaned.slice(0, ATTACHMENT_LIMITS.nameLength).trimEnd();
   return cleaned.slice(0, ATTACHMENT_LIMITS.nameLength - extension.length).trimEnd() + extension;
 }
 

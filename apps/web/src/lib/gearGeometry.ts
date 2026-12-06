@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { toCreasedNormals } from "@/lib/creasedNormals";
+import { shaftBore, shaftBoreRing, type ShaftBore, type ShaftBoreFields } from "@/lib/shaftBore";
 import type { GearProfile, GearType, WorkplaneShape } from "@/types/layerling";
 
 export const DEFAULT_GEAR_TEETH = 12;
@@ -1362,6 +1363,19 @@ export function gearCenterHoleLimits(width: number, depth: number, toothSize?: n
   return { min: 0, max };
 }
 
+/**
+ * The gear's bore as it is cut (Discussion #2436): the centre hole within its limits, round or with the flats of a
+ * motor shaft, its clearance on top as far as the limit allows; null without one. Ring gears and racks have none.
+ */
+export function gearShaftBore(shape: { centerHoleSize?: number; toothSize?: number } & ShaftBoreFields, width: number, depth: number, profile?: GearHoleLimitsOptions): ShaftBore | null {
+  const type = normalizeGearType(profile?.gearType);
+  if (type === "internal" || type === "rack") return null;
+  // The tooth size as the gear has it, as the centre hole's limits have always been taken from.
+  const toothSize = normalizeGearToothSize(shape.toothSize, width, depth);
+  const diameter = normalizeGearCenterHoleSize(shape.centerHoleSize, width, depth, toothSize, profile);
+  return shaftBore(diameter, shape, gearCenterHoleLimits(width, depth, toothSize, profile).max);
+}
+
 export function normalizeGearCenterHoleSize(value: number | undefined, width: number, depth: number, toothSize?: number, profile?: GearHoleLimitsOptions) {
   const limits = gearCenterHoleLimits(width, depth, toothSize, profile);
   const outerRadius = Math.max(0.005, Math.min(width, depth) / 2);
@@ -1465,7 +1479,7 @@ type GearGeometryOptions = {
   gearPressureAngle?: number;
   gearBacklash?: number;
   gearRim?: number;
-};
+} & ShaftBoreFields;
 
 /**
  * How far a helical gear's teeth turn from foot to top, in radians. Straight teeth take the
@@ -1499,6 +1513,9 @@ export function createGearGeometry({
   gearPressureAngle,
   gearBacklash,
   gearRim,
+  boreForm,
+  boreFlat,
+  boreClearance,
 }: GearGeometryOptions) {
   const safeWidth = Math.max(0.01, width);
   const safeDepth = Math.max(0.01, depth);
@@ -1532,12 +1549,14 @@ export function createGearGeometry({
     // Face by face where that closes up, which it does but for a mishap of rounding; slab by slab otherwise.
     return slantedRackGeometry(measures, safeHeight, travel, herringboneRingRack) ?? loftOutlineSlabs(slantedRackSlabs(measures, safeHeight, travel, herringboneRingRack));
   }
-  const toothSize = normalizeGearToothSize(requestedToothSize, safeWidth, safeDepth);
   const profile: GearOutlineOptions = { teeth, toothSize: requestedToothSize, toothWidth: requestedToothWidth, gearProfile, gearPressureAngle, gearBacklash };
   const corners = gearOutlineCorners(safeWidth, safeDepth, profile);
   const involute = involuteOutlineStretch(safeWidth, safeDepth, profile);
-  const centerHoleSize = normalizeGearCenterHoleSize(requestedCenterHoleSize, safeWidth, safeDepth, toothSize, { ...profile, gearType: requestedType });
-  const hasCenterHole = centerHoleSize > 0;
+  // Round, or with the flats of a motor shaft (Discussion #2436), the clearance included.
+  const bore = gearShaftBore({ centerHoleSize: requestedCenterHoleSize, toothSize: requestedToothSize, boreForm, boreFlat, boreClearance }, safeWidth, safeDepth, { ...profile, gearType: requestedType });
+  const hasCenterHole = bore !== null;
+  // A bore with flats is straight and its own ring: it does not turn with the teeth, and its corners are not theirs.
+  const shapedBore = bore?.flat ? bore : null;
   const gearType = normalizeGearType(requestedType);
   const helixQuality = normalizeGearHelixQuality(requestedHelixQuality);
   const outlineCount = corners.length;
@@ -1550,8 +1569,8 @@ export function createGearGeometry({
     ? gearHelixTwist(safeWidth, safeDepth, safeHeight, { ...profile, helixAngle: requestedHelixAngle })
     : spiralBevel ? gearHelixTwist(safeWidth, safeDepth, safeHeight, { ...profile, helixAngle: requestedBevelHelixAngle }) : 0;
   const topScale = gearType === "bevel" ? BEVEL_GEAR_TOP_SCALE : 1;
-  const boreX = centerHoleSize / 2;
-  const boreZ = centerHoleSize / 2;
+  const boreX = bore?.radius ?? 0;
+  const boreZ = bore?.radius ?? 0;
   const positions: number[] = [];
   const indices: number[] = [];
 
@@ -1610,7 +1629,7 @@ export function createGearGeometry({
       const outerNextTop = outerIndex(ring + 1, next);
       indices.push(outerBottom, outerTop, outerNextTop, outerBottom, outerNextTop, outerNextBottom);
 
-      if (hasCenterHole) {
+      if (hasCenterHole && !shapedBore) {
         const innerBottom = innerIndex(ring, point);
         const innerNextBottom = innerIndex(ring, next);
         const innerTop = innerIndex(ring + 1, point);
@@ -1621,15 +1640,29 @@ export function createGearGeometry({
   }
 
   const topRing = ringCount - 1;
+  // A bore with flats: its ring at the foot and at the top, after all the rings, and its straight wall between them.
+  const shapedRing = shapedBore ? shaftBoreRing(shapedBore, (2 * Math.PI) / Math.max(48, outlineCount)) : [];
+  const shapedBottom = positions.length / 3;
+  const shapedTop = shapedBottom + shapedRing.length;
+  if (shapedBore) {
+    for (const y of [0, safeHeight]) for (const point of shapedRing) positions.push(point.x, y, point.z);
+    shapedRing.forEach((_, point) => {
+      const next = (point + 1) % shapedRing.length;
+      indices.push(shapedBottom + point, shapedBottom + next, shapedTop + next, shapedBottom + point, shapedTop + next, shapedTop + point);
+    });
+  }
   // Involute teeth have many corners close together, some straight above each other below
   // the base circle: a fan of spokes from the bore would fold over or lose its area there,
   // and the edge lines drew every spoke. Each end is filled as an outline with a hole.
-  if (involute) {
+  // A bore with flats is filled round the same way.
+  if (involute || shapedBore) {
     for (const [ring, up] of [[0, false], [topRing, true]] as const) {
       const at = (index: number) => new THREE.Vector2(positions[index * 3], positions[index * 3 + 2]);
       const contour = Array.from({ length: outlineCount }, (_, point) => at(outerIndex(ring, point)));
-      const hole = hasCenterHole ? Array.from({ length: outlineCount }, (_, point) => at(innerIndex(ring, point))) : null;
-      const vertex = (index: number) => (index < outlineCount ? outerIndex(ring, index) : innerIndex(ring, index - outlineCount));
+      const holeCount = shapedBore ? shapedRing.length : outlineCount;
+      const holeIndex = (point: number) => (shapedBore ? (ring === 0 ? shapedBottom : shapedTop) + point : innerIndex(ring, point));
+      const hole = hasCenterHole ? Array.from({ length: holeCount }, (_, point) => at(holeIndex(point))) : null;
+      const vertex = (index: number) => (index < outlineCount ? outerIndex(ring, index) : holeIndex(index - outlineCount));
       for (const [a, b, c] of THREE.ShapeUtils.triangulateShape(contour, hole ? [hole] : [])) {
         const pa = a < outlineCount ? contour[a] : hole![a - outlineCount];
         const pb = b < outlineCount ? contour[b] : hole![b - outlineCount];
@@ -1640,7 +1673,7 @@ export function createGearGeometry({
       }
     }
   }
-  for (let point = 0; point < outlineCount && !involute; point += 1) {
+  for (let point = 0; point < outlineCount && !involute && !shapedBore; point += 1) {
     const next = (point + 1) % outlineCount;
     const bottomOuter = outerIndex(0, point);
     const bottomOuterNext = outerIndex(0, next);

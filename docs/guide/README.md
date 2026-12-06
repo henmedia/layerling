@@ -1,9 +1,9 @@
 # The user guide
 
 The guide at [layerling.com/guide](https://layerling.com/guide/index.html) (English),
-[layerling.com/anleitung](https://layerling.com/anleitung/index.html) (German) and in sixteen more languages (Arabic,
-Brazilian Portuguese, Czech, Danish, Dutch, French, Hungarian, Italian, Polish, Portuguese (Portugal), Russian, Simplified Chinese, Slovenian, Spanish, Swedish, Traditional Chinese) is written here and built into plain static pages;
-the four interface languages without a guide of their own (Hebrew, Japanese, Malay, Turkish) show the English one. It ships with the program: `npm run export` and `npm run dev` build it, nothing else to deploy. The build
+[layerling.com/anleitung](https://layerling.com/anleitung/index.html) (German) and in twenty-five more languages (Arabic,
+Brazilian Portuguese, Czech, Danish, Dutch, Finnish, French, Hebrew, Hungarian, Italian, Japanese, Korean, Malay, Norwegian, Polish, Portuguese (Portugal), Romanian, Russian, Simplified Chinese, Slovenian, Spanish, Swedish, Thai, Traditional Chinese, Turkish) is written here and built into plain static pages;
+all twenty-seven interface languages have a guide of their own. It ships with the program: `npm run export` and `npm run dev` build it, nothing else to deploy. The build
 also writes a `search-index.json` per language (one entry per section of every chapter), which the search box in the
 header of each page reads; nothing to maintain, a new chapter or heading is in it with the next build.
 

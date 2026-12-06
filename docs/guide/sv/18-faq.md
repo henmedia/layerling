@@ -16,7 +16,7 @@ Mer: [Var dina designer bor](chapter:files-and-saving#var-dina-designer-bor)
 
 ### Mina designer är borta. Vad har hänt?
 
-Designer finns i en webbläsare på en dator. De är borta om webbläsarens data för sidan har rensats, och de syns inte i en annan webbläsare eller på en annan dator. Safari på Mac, iPhone och iPad raderar en sidas data efter sju dagar utan besök, om inte layerling är installerat som app. Har du en säkerhetskopia hämtar {{ui:dashboard.restoreBackup}} på startsidan tillbaka designerna, med deras mappar och bilder.
+Designer finns i en webbläsare på en dator. De är borta om webbläsarens data för sidan har rensats, och de syns inte i en annan webbläsare eller på en annan dator. Safari på Mac, iPhone och iPad raderar en sidas data efter sju dagar utan besök, om inte layerling är installerat som app. Har du en säkerhetskopia hämtar {{ui:dashboard.restoreBackup}} på startsidan tillbaka designerna, med deras mappar och bilder. Om ett designs kort finns kvar men innehållet är borta öppnar layerling det inte tomt, så att inget sparas över det; hämta tillbaka det med {{ui:dashboard.restoreBackup}} eller {{ui:backups.title}}. Har designer förlorat sitt innehåll nämner {{ui:dashboard.backupAll}} dem före säkerhetskopieringen, och säkerhetskopiemappen lämnas som den är, så att en äldre säkerhetskopia som fortfarande har dem inte skrivs över.
 
 Mer: [Dina designer, din säkerhetskopia](chapter:files-and-saving#dina-designer-din-saekerhetskopia)
 
@@ -25,6 +25,18 @@ Mer: [Dina designer, din säkerhetskopia](chapter:files-and-saving#dina-designer
 {{ui:dashboard.backupAll}} på startsidan packar alla designer i en enda ZIP-fil. Dessutom sparar layerling självt tidigare versioner av varje design, och i Chrome och Edge kan det skriva var och en av dem som en .lyl-fil i en mapp som du väljer. Versionerna i webbläsaren försvinner när webbläsarens data försvinner, så de ersätter varken ZIP-filen eller mappen.
 
 Mer: [Tidigare versioner](chapter:files-and-saving#tidigare-versioner)
+
+### Hur säkerhetskopierar jag till en mapp på iPhone eller iPad?
+
+På iPhone och iPad lämnar {{ui:dashboard.backupAll}} ZIP-filen till delningsmenyn. Välj ”Spara i Filer” där och en mapp, till exempel på iPaden eller i iCloud Drive. Tar packningen längre tid öppnar först ett tryck på {{ui:status.backupShareNow}} i meddelandet menyn, eftersom Safari kräver ett nytt tryck för det. Stänger du menyn utan att spara erbjuder meddelandet {{ui:status.saveAsDownload}}. Som nedladdning frågar Safari om filen ska laddas ned ”på layerling.com”; det betyder: från layerling.com.
+
+Mer: [Säkerhetskopiera och dela](chapter:files-and-saving#backing-up-and-passing-on)
+
+### Filer från Dropbox saknas i layerling på en iPad. Vad göra?
+
+layerling ser bara det som appen Filer visar, eftersom fönstret för filer på en iPad är systemets. Saknas mappar eller filer där fast Dropbox-appen visar dem, öppna Dropbox på iPaden, gå till Account → Settings → Files och välj ”Convert all to classic integration”. Öppna sedan Filer och titta på Dropbox igen.
+
+Mer: [Säkerhetskopiera och dela](chapter:files-and-saving#backing-up-and-passing-on)
 
 ### Vilka säkerhetskopior i ZIP behöver jag spara?
 
@@ -43,6 +55,12 @@ Mer: [Säkerhetskopiera och dela](chapter:files-and-saving#saekerhetskopiera-och
 Designerna som finns i den webbläsaren tas bort, och även de tidigare versioner som layerling sparade där. En ZIP-fil från {{ui:dashboard.backupAll}}, dina .lyl-filer och en säkerhetskopieringsmapp på din hårddisk påverkas inte. Säkerhetskopiera först och rensa sedan.
 
 Mer: [Dina designer, din säkerhetskopia](chapter:files-and-saving#dina-designer-din-saekerhetskopia)
+
+### Mina inställningar följer inte med till nya designer. Vad gör jag?
+
+Ändringar i inställningsfönstret gäller designen som är öppen. För att varje ny design, och varje STL- eller 3MF-fil du öppnar, ska börja med dem trycker du på {{ui:workspace.makeDefault}} längst ner i inställningsfönstret; knappen visar sedan {{ui:workspace.defaultSaved}}. {{ui:inspector.saveDefaults}} i en forms egenskaper sparar bara storlek, inställningar och färg för den sortens form. En .lyl-fil har med sig sina egna inställningar; {{ui:workspace.useMyDefault}} ger en sådan design dina. På layerling.com ligger standarden i webbläsarens lagring, så om webbläsarens data rensas, även när den stängs, försvinner den.
+
+Mer: [Inställningsfönstret](chapter:view-and-workplane#instaellningsfoenstret)
 
 ### Hur kommer jag tillbaka till ett tidigare läge?
 
@@ -66,7 +84,7 @@ Mer: [Säkerhetskopiera och dela](chapter:files-and-saving#saekerhetskopiera-och
 
 ### Finns det en app att ladda ner?
 
-layerling installeras från webbläsaren: då får det en egen ikon och ett eget fönster och startar utan nätverk. Det finns inget installationsprogram att ladda ner, och originalet finns bara på layerling.com. **Ladda inte ner och kör inte ett installationsprogram för ”layerling” från någon annan webbplats:** det kommer inte från layerling och kan innehålla skadlig kod. Vill du köra en egen kopia finns det en snabbstart för Windows och en Docker-avbildning.
+layerling installeras från webbläsaren: då får det en egen ikon och ett eget fönster och startar utan nätverk. Det finns inget installationsprogram att ladda ner, och det kommer inte heller något för Windows, macOS, iOS, iPadOS, Linux eller något annat system: webbläsarversionen fungerar redan på nästan alla plattformar, en version för varje system skulle behöva byggas om vid varje uppdatering, det kostar pengar, och appar för Apple-enheter kan bara byggas på Apple-enheter. Sådana versioner skulle inte ge några fördelar i prestanda, säkerhet eller något annat, snarare tvärtom: de skulle ge extra ballast, eftersom var och en måste leverera sin egen webbserver. Originalet finns bara på layerling.com. **Ladda inte ner och kör inte ett installationsprogram för ”layerling” för något system från någon annan webbplats:** det kommer inte från layerling och kan innehålla skadlig kod. För säkerhets skull ska du alltid hämta layerling bara från layerling.com. Vill du köra en egen kopia finns det en snabbstart för Windows och en Docker-avbildning.
 
 Mer: [Installera som app](chapter:offline-and-install#installera-som-app) och [Köra själv](chapter:offline-and-install#koera-sjaelv)
 
@@ -99,6 +117,12 @@ Mer: [Vyfältet](chapter:view-and-workplane#the-view-bar)
 Öppna inställningarna i Chrome eller Edge, klicka under {{ui:workspace.controls}} på {{ui:workspace.spaceMouseConnect}} och välj enheten; det behövs bara en gång. Vissa 3D-möss hittar webbläsaren också som en spelkontroll: då tar layerling musen i bruk så fort du rör på hatten, utan det klicket. En omvänd riktning bockar du för under knappen; de två sätten minns sina bockar var för sig. Musens extra knappar används inte.
 
 Mer: [Förflytta sig i vyn](chapter:view-and-workplane#moving-around)
+
+### Ett klick på Ovan på vykuben vrider hela min design. Varför?
+
+Ovan vrider alltid vyn så att plattans framsida hamnar nederst. Tittade du innan bakifrån eller från sidan svänger designen runt för att komma dit. Vill du att vyn ska stå kvar vriden som den är, öppna inställningarna och slå på {{ui:workspace.viewCubeKeepsTurn}} under {{ui:workspace.appearance}}: Ovan och Under, och tangenterna [[5]] och [[6]], tittar då rakt ned eller upp och behåller vridningen, avrundad till närmaste kvarts varv.
+
+Mer: [Utseende: vyn](chapter:view-and-workplane#appearance-the-view)
 
 ## AI
 
@@ -134,7 +158,7 @@ Mer: [Antigravity](chapter:ai-with-mcp#antigravity)
 
 ### Hur får min egen kopia uppdateringar?
 
-Startar du den med genvägen "Start layerling" hämtar den den senaste versionen varje gång den startar, MCP-servern inräknad. Har den startats på annat sätt, till exempel av AI:n med `npm run dev`, förblir den som den är: starta den med genvägen från och med nu, eller be AI:n uppdatera layerling (`git pull` och `npm install`) och starta den igen. Starta sedan om AI-klienten också, så att den ser nya verktyg. Medan layerling fortfarande körs öppnar genvägen det bara igen: stäng först fönstret "layerling server". Fönstret som genvägen öppnar säger om det uppdaterade eller varför uppdateringen hoppades över, till exempel för att filer i mappen ändrats. Du behöver inte zip-filen från versionsinformationen.
+Startar du den med genvägen "Start layerling" hämtar den den senaste versionen varje gång den startar, MCP-servern inräknad. Har den startats på annat sätt, till exempel av AI:n med `npm run dev`, förblir den som den är: starta den med genvägen från och med nu, eller be AI:n uppdatera layerling (`git pull` och `npm install`) och starta den igen. Starta sedan om AI-klienten också, så att den ser nya verktyg. Medan layerling fortfarande körs öppnar genvägen det bara igen: stäng först fönstret "layerling server". Fönstret som genvägen öppnar säger om det uppdaterade eller varför uppdateringen hoppades över, till exempel för att filer i mappen ändrats. Vill du behålla versionen som den är och hoppa över uppdateringen, skapa en tom fil med namnet no-update.txt i layerling-mappen; ta bort den för att få uppdateringar igen. Du behöver inte zip-filen från versionsinformationen.
 
 Mer: [Ställa in](chapter:ai-with-mcp#staella-in)
 
@@ -166,7 +190,7 @@ Mer: [Dina designer, din säkerhetskopia](chapter:files-and-saving#dina-designer
 
 ### Designen sparas inte, fast lagringen är nästan tom. Vad gör jag nu?
 
-Då är webbläsarens lagring för layerling.com skadad: den vägrar varje skrivning fast det finns plats, och varken att ta bort designer eller en uppdatering hjälper. Spara först dina designer: den här genom att exportera som .lyl, de andra med {{ui:dashboard.backupAll}} på startsidan. Ta sedan bort webbplatsdata för layerling.com i webbläsarens inställningar (i Chrome under `chrome://settings/content/all`; det gäller även den installerade appen), öppna layerling igen och hämta tillbaka allt med {{ui:dashboard.restoreBackup}}. Kommer meddelandet tillbaka, kontrollera hur mycket ledigt utrymme som finns kvar på disken.
+Då är webbläsarens lagring för layerling.com skadad: den vägrar varje skrivning fast det finns plats, och varken att ta bort designer eller en uppdatering hjälper. Spara först dina designer: den här genom att exportera som .lyl, de andra med {{ui:dashboard.backupAll}} på startsidan. Ta sedan bort webbplatsdata för layerling.com i webbläsarens inställningar (i Chrome under `chrome://settings/content/all`; det gäller även den installerade appen), öppna layerling igen och hämta tillbaka allt med {{ui:dashboard.restoreBackup}}. Kommer meddelandet tillbaka, kontrollera hur mycket ledigt utrymme som finns kvar på disken. Den röda notisen kan fällas ihop till en liten remsa med pilen uppe till höger och flyttas i titelraden.
 
 Mer: [Dina designer, din säkerhetskopia](chapter:files-and-saving#dina-designer-din-saekerhetskopia)
 
@@ -238,7 +262,19 @@ En SVG i flera färger kommer in som en kropp per färg, så dess fyllning går 
 
 Mer: [Importera](chapter:files-and-saving#importera)
 
+### Hur gör jag en ihålig importerad modell massiv?
+
+En modell som exporterats med vägg och tomt inre består av två ytor: det yttre och det inre skalet. Markera den och klicka på {{ui:inspector.separateParts}} (finns också i menyn med högerklick): det inre skalet blir en egen kropp. Markera det och radera det, så finns det yttre skalet kvar som en massiv kropp. Du behöver inte skära.
+
+Mer: [Dela upp delar](chapter:solids-and-holes#dela-upp-delar)
+
 ## Avrundningar och fasningar
+
+### Hur rundar jag av hörnen på en låda eller platta?
+
+För en ny del tar du {{ui:shape.roundedBox}} från {{ui:library.section.basic}} i stället för {{ui:shape.box}}. {{ui:prop.cornerFillet}} i egenskaperna, eller punkten på modellen, ställer in radien för de fyra stående hörnen, och de förblir runda när du ändrar storleken. {{ui:prop.topBottomFillet}} rundar även kanterna upptill och nedtill; låt den stå på 0 för en platt platta. På en kropp som redan finns: markera den, klicka på {{ui:editor.tool.fillet}}, sedan på {{ui:edge.verticalEdges}}, ställ in storleken och klicka på {{ui:edge.apply}}.
+
+Mer: [Fasa och avrunda kanter](chapter:edges-and-hollowing#fasa-och-avrunda-kanter)
 
 ### Varför går en avrundning inte att använda?
 
@@ -260,6 +296,12 @@ STL, OBJ och 3MF innehåller bara trianglar, och kantverktygen fungerar på mesh
 
 Mer: [Göra en importerad mesh exakt](chapter:files-and-saving#goera-en-importerad-mesh-exakt)
 
+### Varför ligger kopiorna i ett cirkelmönster så långt från varandra?
+
+Ett cirkelmönster vrider kopiorna runt en mittpunkt, och delens avstånd till mittpunkten är radien. Har du inte angett någon rotationspunkt är mittpunkten mitt på plattan. En del som står vid sidan om mitten får därför en stor cirkel. För en tät ring sätter du {{ui:array.centerX}} och {{ui:array.centerY}} i mönstret till delens egen position, eller klickar på en yta på delen med {{ui:editor.tool.rotationPivot}} innan du öppnar mönstret.
+
+Mer: [Mönster: rad och cirkel](chapter:select-and-arrange#moenster-rad-och-cirkel)
+
 ## Grupper, hål och storlekar
 
 ### Varför blir hål ovala när jag sträcker ut en grupp?
@@ -267,6 +309,12 @@ Mer: [Göra en importerad mesh exakt](chapter:files-and-saving#goera-en-importer
 En grupp som får ny storlek sträcker ut allt i den, som om det vore ritat på gummi. Välj {{ui:inspector.groupResizeKeepParts}} under {{ui:inspector.groupResize}} i gruppens inställningar: delar som sträcker sig tvärs över gruppen sträcks ut, och hål och små delar behåller sin storlek och sitt avstånd till den närmaste sidan.
 
 Mer: [Ändra storlek på en grupp: behålla hål och små delar](chapter:solids-and-holes#aendra-storlek-pa-en-grupp-behalla-hal-och-sma-delar)
+
+### Varför förblir min cylinder rund när jag drar i en sida?
+
+En cylinder har bara en diameter, så varje handtag ändrar båda sidorna samtidigt, oavsett om {{ui:inspector.keepProportions}} är på eller av. För en oval markerar du cylindern och klickar på {{ui:inspector.makeEllipse}} i dess egenskaper: den blir en {{ui:shape.ellipse}}, samma kropp, vars längd och bredd du sedan ställer in var för sig. En cylinder med fas, avrundning eller vägg, eller en vriden eller grupperad, kan inte ändras så; ta {{ui:shape.ellipse}} från början för dem.
+
+Mer: [Formens inställningar](chapter:shapes#formens-instaellningar)
 
 ### Varför misslyckas grupperingen, eller varför har resultatet glipor?
 
@@ -316,6 +364,12 @@ Markera tre eller fler delar, tryck på [[L]] ({{ui:editor.tool.align}}) och kli
 
 Mer: [Lika mellanrum](chapter:select-and-arrange#lika-mellanrum)
 
+### Hur gör jag botten på en urholkad kropp tjockare än väggarna?
+
+{{ui:editor.tool.hollow}} ger väggarna och botten samma tjocklek. Urholka först kroppen, markera den sedan och öppna {{ui:faceTool.title}} i gruppen {{ui:editor.section.mirrorPattern}}, klicka på insidan av botten, välj {{ui:faceTool.direction.out}}, låt {{ui:faceTool.inset}} stå på 0 och ställ in {{ui:faceTool.depth}} på den extra tjockleken, till exempel 2 mm för en 4 mm tjock botten under 2 mm tjocka väggar. Klicka sedan på {{ui:faceTool.apply}}. Yttermåtten förblir som de är.
+
+Mer: [Dra ut eller trycka in en yta](chapter:select-and-arrange#dra-ut-eller-trycka-in-en-yta)
+
 ## Utskrift och export
 
 ### STL, 3MF, OBJ eller STEP: vilken ska jag välja?
@@ -326,7 +380,7 @@ Mer: [Exportera](chapter:files-and-saving#exportera)
 
 ### Hur får jag in mina färger i slicern?
 
-Exportera 3MF. Varje kropp behåller sin färg, och en kropp som är målad i flera färger har målningen på sina ytor. Bambu Studio och OrcaSlicer frågar vid öppning hur färgerna ska fördelas på dina filament. En fil med mer än en färg har också varje yta målad med sin färgs filament, så att även OrcaSlicer och slicers som bygger på den tar med färgerna. Exportfönstret visar färgerna under {{ui:export.colors.title}}, numrerade i den ordning slicern gör dem till filament 1, 2, 3 …: kommer färgerna ombytta i utskriften, kontrollera vilket filament varje nummer fick. Två nästan likadana färger blir ändå två filament; {{ui:export.colors.merge}} gör dem till en.
+Exportera 3MF. Varje kropp behåller sin färg, och en kropp som är målad i flera färger har målningen på sina ytor. Bambu Studio och OrcaSlicer frågar vid öppning hur färgerna ska fördelas på dina filament. Varje kropp kommer in med sin färgs filament, som du kan ändra i slicern; en kropp i flera färger har också sina ytor målade med sina filament, så att även OrcaSlicer och slicers som bygger på den tar med de färgerna. Exportfönstret visar färgerna under {{ui:export.colors.title}}, numrerade i den ordning slicern gör dem till filament 1, 2, 3 …: kommer färgerna ombytta i utskriften, kontrollera vilket filament varje nummer fick. Två nästan likadana färger blir ändå två filament; {{ui:export.colors.merge}} gör dem till en.
 Två valfria andra slår du ihop under {{ui:export.colors.combine}}: välj färgen som försvinner och den den blir. Så försvinner också en färg som du har målat över nästan överallt men vars sista fläckar ändå blev ett eget filament.
 
 Om din slicer, till exempel Creality Print, inte tar över färgerna från separata kroppar, markera alla delar, klicka på {{ui:editor.tool.group}}, slå på {{ui:inspector.multicolor}} ([[Shift+M]]) och exportera 3MF igen.
@@ -352,6 +406,14 @@ Ett liggande hål måste överbryggas upptill, och där hänger filamentet ned. 
 Mer: [Dropphål](chapter:threads-and-mechanics#dropphal)
 
 ## Om layerling
+
+### Hur byggs layerling, och vad kostar det?
+
+layerling utvecklas på heltid, varje dag, tillsammans med AI-agenter. En agent bygger en ändring, andra agenter granskar den oberoende av varandra, försöker hitta fel och testar den, och sedan går den tillbaka till den första för att rättas. Det går fram och tillbaka genom många varv, och varje varv tar lång tid, eftersom varje steg kontrolleras ordentligt innan något går ut. Moduler som andra har bidragit med till layerling går igenom exakt samma kontroller, och det gör även rapporter och pull requests från användare: AI:n arbetar med allt detta.
+
+layerling är gratis, kräver inget konto och kommer att förbli gratis. Att göra det är däremot inte gratis: AI-agenterna bakom kostar mycket pengar varje månad, och layerling är ett heltidsjobb som också måste gå att leva på. En [liten donation](support:) hjälper till att betala för allt detta: AI-arbetet, servern och utvecklarens tid.
+
+Mer: [Köra själv](chapter:offline-and-install#koera-sjaelv)
 
 ### Är layerling gratis, och får jag sälja det jag designar med det?
 

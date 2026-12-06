@@ -122,7 +122,7 @@ function outlineEdges(points: SketchPoint[], segments: SketchSegment[]) {
     if (!start || !end) return;
     connected.add(start.id);
     connected.add(end.id);
-    if (segment.kind === "line" || !start.handleOut || !end.handleIn) {
+    if ((segment.kind ?? "line") === "line" || !start.handleOut || !end.handleIn) {
       edges.push(edge(start, end));
       return;
     }

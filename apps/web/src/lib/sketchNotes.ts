@@ -43,8 +43,11 @@ export function sketchNoteFrame(
   operation: SketchOperation,
   profile: SketchProfile,
   revolveSettings?: Partial<SketchRevolveSettings>,
+  /** How much the sketch was scaled since the body was built: the sketch is opened at that size, so the frame is too. */
+  scale?: Size,
 ): SketchNoteFrame {
-  const size = builtSize(body);
+  const built0 = builtSize(body);
+  const size: Size = scale ? [built0[0] * scale[0], built0[1] * scale[1], built0[2] * scale[2]] : built0;
   if (operation !== "revolve") return { kind: "plane", anchor: sketchBodyAnchor(body), size };
   // A drawn line turns as the band its stroke makes; without the runtime the outline stands in.
   const runtime = profile.stroke ? loadedManifoldRuntime() : null;

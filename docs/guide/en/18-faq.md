@@ -16,7 +16,7 @@ More: [Where your designs live](chapter:files-and-saving#where-your-designs-live
 
 ### My designs are gone. What happened?
 
-Designs live in one browser on one computer. They are gone when the browser's data for the page was cleared, and they do not show in another browser or on another computer. Safari on Mac, iPhone and iPad deletes a page's data after seven days without a visit, unless layerling is installed as an app. If you have a backup, {{ui:dashboard.restoreBackup}} on the start page brings the designs back, with their folders and pictures.
+Designs live in one browser on one computer. They are gone when the browser's data for the page was cleared, and they do not show in another browser or on another computer. Safari on Mac, iPhone and iPad deletes a page's data after seven days without a visit, unless layerling is installed as an app. If you have a backup, {{ui:dashboard.restoreBackup}} on the start page brings the designs back, with their folders and pictures. If a design's card is still there but its content is gone, layerling does not open it empty, so nothing is saved over it; bring it back with {{ui:dashboard.restoreBackup}} or {{ui:backups.title}}. If designs have lost their content, {{ui:dashboard.backupAll}} names them before it backs up, and the backup folder is left as it is, so an older backup that still holds them is not written over.
 
 More: [Your designs, your backup](chapter:files-and-saving#your-designs-your-backup)
 
@@ -25,6 +25,18 @@ More: [Your designs, your backup](chapter:files-and-saving#your-designs-your-bac
 {{ui:dashboard.backupAll}} on the start page packs all designs into one ZIP file. Besides that, layerling keeps earlier versions of each design by itself, and in Chrome and Edge it can write each of them into a folder you choose, as a .lyl file. The versions kept in the browser go when the browser's data goes, so they do not replace the ZIP or the folder.
 
 More: [Earlier versions](chapter:files-and-saving#earlier-versions)
+
+### How do I back up into a folder on an iPhone or iPad?
+
+On an iPhone or iPad, {{ui:dashboard.backupAll}} hands the ZIP file to the share menu. Choose "Save to Files" there and a folder, on the iPad or in iCloud Drive for example. If packing takes longer, a tap on {{ui:status.backupShareNow}} in the message opens the menu, since Safari wants a fresh tap for it. If you close the menu without saving, the message offers {{ui:status.saveAsDownload}}. As a download, Safari asks "Do you want to download … on layerling.com?"; it means downloading from layerling.com.
+
+More: [Backing up and passing on](chapter:files-and-saving#backing-up-and-passing-on)
+
+### Files from Dropbox are missing in layerling on an iPad. What now?
+
+layerling only sees what the Files app shows, because the file window on an iPad is the one of the system. If folders or files are missing there although the Dropbox app shows them, open Dropbox on the iPad, go to Account → Settings → Files and choose “Convert all to classic integration”. Then open Files and look at Dropbox again.
+
+More: [Backing up and passing on](chapter:files-and-saving#backing-up-and-passing-on)
 
 ### Which backup ZIPs do I need to keep?
 
@@ -43,6 +55,12 @@ More: [Backing up and passing on](chapter:files-and-saving#backing-up-and-passin
 The designs stored in that browser are deleted, and so are the earlier versions layerling kept there. A ZIP from {{ui:dashboard.backupAll}}, your .lyl files and a backup folder on your disk are not touched. Back up first, then clear.
 
 More: [Your designs, your backup](chapter:files-and-saving#your-designs-your-backup)
+
+### My settings do not stick for new designs. What do I do?
+
+Changes in the settings window apply to the design that is open. To start every new design with them, and every STL or 3MF file you open, press {{ui:workspace.makeDefault}} at the bottom of the settings window; the button then shows {{ui:workspace.defaultSaved}}. {{ui:inspector.saveDefaults}} in a shape's properties keeps only the size, settings and colour of that kind of shape. A .lyl file brings its own settings; {{ui:workspace.useMyDefault}} gives such a design yours. On layerling.com the default is kept in the browser's storage, so clearing the browser's data, also when it closes, takes it away.
+
+More: [The settings window](chapter:view-and-workplane#the-settings-window)
 
 ### How do I get back to an earlier state?
 
@@ -66,7 +84,7 @@ More: [Backing up and passing on](chapter:files-and-saving#backing-up-and-passin
 
 ### Is there an app to download?
 
-layerling installs from the browser: it then has an icon and a window of its own and starts without a network. There is no installer to download, and the original is only at layerling.com. **Do not download or run a "layerling" installer from any other site:** it does not come from layerling and may contain malware. To run your own copy there is a quick start for Windows and a Docker image.
+layerling installs from the browser: it then has an icon and a window of its own and starts without a network. There is no installer to download, and there will be none for Windows, macOS, iOS, iPadOS, Linux or any other system: the browser version already runs on almost every platform, a version for each system would have to be built again with every update and costs money, and apps for Apple devices can only be built on Apple hardware. Such versions would bring no advantage in performance, security or anything else; if anything, the opposite: they would bring extra ballast, because each one would have to ship its own web server. The original is only at layerling.com. **Do not download or run a "layerling" installer for any system from any other site:** it does not come from layerling and may contain malware. To be on the safe side, always get layerling only from layerling.com. To run your own copy there is a quick start for Windows and a Docker image.
 
 More: [Installing as an app](chapter:offline-and-install#installing-as-an-app) and [Running it yourself](chapter:offline-and-install#running-it-yourself)
 
@@ -99,6 +117,12 @@ More: [The view bar](chapter:view-and-workplane#the-view-bar)
 In Chrome or Edge, open the settings and under {{ui:workspace.controls}} click {{ui:workspace.spaceMouseConnect}}, then choose the device; this is needed only once. The browser also finds some 3D mice as a game controller: layerling then takes such a mouse up as soon as you move the cap, without that click. A direction that feels the wrong way round you tick under the button; both ways keep their ticked directions apart. The extra buttons of the mouse are not used.
 
 More: [Moving around](chapter:view-and-workplane#moving-around)
+
+### Clicking Top on the view cube spins my whole design. Why?
+
+Top always turns the view so the front of the plate is at the bottom. If you were looking from the back or a side, the design swings round to get there. To keep the view turned as it stands, open the settings and under {{ui:workspace.appearance}} switch on {{ui:workspace.viewCubeKeepsTurn}}: Top and Bottom, and the keys [[5]] and [[6]], then look straight down or up and keep the turn, rounded to the nearest quarter turn.
+
+More: [Appearance: the view](chapter:view-and-workplane#appearance-the-view)
 
 ## AI
 
@@ -134,7 +158,7 @@ More: [Antigravity](chapter:ai-with-mcp#antigravity)
 
 ### How does my own copy get updates?
 
-If you start it with the "Start layerling" shortcut, it fetches the newest version each time it starts, the MCP server included. If it was started another way, for example by the AI with `npm run dev`, it stays as it is: start it with the shortcut from then on, or ask the AI to update layerling (`git pull` and `npm install`) and start it again. Restart the AI client afterwards so it sees new tools. While layerling is still running, the shortcut only opens it again: close the "layerling server" window first. The window that the shortcut opens says whether it updated, or why it skipped the update, for example because files in the folder were changed. You do not need the zip from the release notes.
+If you start it with the "Start layerling" shortcut, it fetches the newest version each time it starts, the MCP server included. If it was started another way, for example by the AI with `npm run dev`, it stays as it is: start it with the shortcut from then on, or ask the AI to update layerling (`git pull` and `npm install`) and start it again. Restart the AI client afterwards so it sees new tools. While layerling is still running, the shortcut only opens it again: close the "layerling server" window first. The window that the shortcut opens says whether it updated, or why it skipped the update, for example because files in the folder were changed. To keep the version as it is and skip the update, create an empty file named no-update.txt in the layerling folder; delete it to get updates again. You do not need the zip from the release notes.
 
 More: [Setting up](chapter:ai-with-mcp#setting-up)
 
@@ -166,7 +190,7 @@ More: [Your designs, your backup](chapter:files-and-saving#your-designs-your-bac
 
 ### The design is not saved, although the storage is nearly empty. What now?
 
-Then the browser's storage for layerling.com is damaged: it refuses every write although there is room, and neither deleting designs nor an update helps. Keep your designs first: this one with the export as .lyl, the others with {{ui:dashboard.backupAll}} on the start page. Then delete the site data of layerling.com in the browser's settings (in Chrome under `chrome://settings/content/all`; that also covers the installed app), open layerling again and bring everything back with {{ui:dashboard.restoreBackup}}. If the message comes back, check how much free space is left on the disk.
+Then the browser's storage for layerling.com is damaged: it refuses every write although there is room, and neither deleting designs nor an update helps. Keep your designs first: this one with the export as .lyl, the others with {{ui:dashboard.backupAll}} on the start page. Then delete the site data of layerling.com in the browser's settings (in Chrome under `chrome://settings/content/all`; that also covers the installed app), open layerling again and bring everything back with {{ui:dashboard.restoreBackup}}. If the message comes back, check how much free space is left on the disk. The red note can be folded to a small strip with the arrow at its top right, and moved by its title bar.
 
 More: [Your designs, your backup](chapter:files-and-saving#your-designs-your-backup)
 
@@ -178,7 +202,7 @@ More: [Backing up and passing on](chapter:files-and-saving#backing-up-and-passin
 
 ### My design is too large to save. What now?
 
-Its history and its meshes take too much room together. layerling has already tried with fewer history steps before it says so. Delete the history in the history view, simplify the heaviest imported meshes, or save a .lyl with the current state only. The red note about it in the editor has the button {{ui:historyView.delete}}, so you need not open the history view for it. If the message says that one object is too big, a single mesh or an imported file is more than a project file can hold: then the history is not in the way, and only simplifying that mesh or taking the object out helps.
+Its history and its meshes take too much room together. The limit is 64 MB for the project's data as plain text, before it is packed; it is not the size of the file on disk, which can be up to 512 MB packed. The text has to be read into the browser tab in one piece and turned into objects, which takes a multiple of its size in memory, and a tab only gets a few GB however much RAM the computer has. layerling has already tried with fewer history steps before it says so. Delete the history in the history view, simplify the heaviest imported meshes, or save a .lyl with the current state only. The red note about it in the editor has the button {{ui:historyView.delete}}, so you need not open the history view for it. If the message says that one object is too big, a single mesh or an imported file is more than a project file can hold: then the history is not in the way, and only simplifying that mesh or taking the object out helps.
 
 More: [Backing up and passing on](chapter:files-and-saving#backing-up-and-passing-on) and [Simplifying an imported mesh](chapter:files-and-saving#simplifying-an-imported-mesh)
 
@@ -238,7 +262,19 @@ An SVG in several colours comes in as one body per colour, so its fill cannot be
 
 More: [Fill and silhouette](chapter:sketches#fill-and-silhouette)
 
+### How do I make a hollow imported model solid?
+
+A model exported with a wall and an empty inside consists of two surfaces: the outer shell and the inner one. Select it and click {{ui:inspector.separateParts}} (also in the right-click menu): the inner shell becomes a body of its own. Select it and delete it, and the outer shell stays as a solid body. No cut is needed.
+
+More: [Separating parts](chapter:solids-and-holes#separating-parts)
+
 ## Fillets and chamfers
+
+### How do I round the corners of a box or plate?
+
+For a new part, take {{ui:shape.roundedBox}} from {{ui:library.section.basic}} instead of the {{ui:shape.box}}. {{ui:prop.cornerFillet}} in its properties, or the dot on the model, sets the radius of the four upright corners, and they stay round when you change the size. {{ui:prop.topBottomFillet}} rounds the top and bottom edges too; leave it at 0 for a flat plate. On a body that already exists, select it, click {{ui:editor.tool.fillet}}, then {{ui:edge.verticalEdges}}, set the size and click {{ui:edge.apply}}.
+
+More: [Chamfering and filleting edges](chapter:edges-and-hollowing#chamfering-and-filleting-edges)
 
 ### Why can a fillet not be applied?
 
@@ -267,6 +303,12 @@ More: [Making an imported mesh exact](chapter:files-and-saving#making-an-importe
 A group that is resized stretches everything in it, as if it were drawn on rubber. Choose {{ui:inspector.groupResizeKeepParts}} under {{ui:inspector.groupResize}} in the group's settings: parts that reach across the group stretch, and holes and small parts keep their size and their distance to the nearer side.
 
 More: [Resizing a group: keeping holes and small parts](chapter:solids-and-holes#resizing-a-group-keeping-holes-and-small-parts)
+
+### Why does my cylinder stay round when I pull one side?
+
+A cylinder has one diameter, so every handle changes both sides together, whether {{ui:inspector.keepProportions}} is on or off. For an oval, select the cylinder and click {{ui:inspector.makeEllipse}} in its properties: it becomes an {{ui:shape.ellipse}}, the same body, whose length and width you then set one by one. A cylinder with a chamfer, a fillet or a wall, or a turned or grouped one, cannot be changed this way; take the {{ui:shape.ellipse}} from the start for those.
+
+More: [The shape's settings](chapter:shapes#the-shape-s-settings)
 
 ### Why does grouping fail, or why does the result have gaps?
 
@@ -316,6 +358,18 @@ Select three or more parts, press [[L]] ({{ui:editor.tool.align}}) and click the
 
 More: [Equal gaps](chapter:select-and-arrange#equal-gaps)
 
+### How do I make the floor of a hollowed body thicker than its walls?
+
+{{ui:editor.tool.hollow}} gives the walls and the floor the same thickness. Hollow the body first, then select it and open {{ui:faceTool.title}} in the {{ui:editor.section.mirrorPattern}} group, click the inside of the floor, choose {{ui:faceTool.direction.out}}, leave {{ui:faceTool.inset}} at 0 and set {{ui:faceTool.depth}} to the extra thickness, for example 2 mm for a 4 mm floor under 2 mm walls. Then click {{ui:faceTool.apply}}. The outside size stays as it is.
+
+More: [Pushing a face out or in](chapter:select-and-arrange#pushing-a-face-out-or-in)
+
+### Why are the copies of a circle pattern so far apart?
+
+A circle pattern turns the copies around a centre, and the distance from the part to that centre is the radius. Unless you set a rotation pivot, the centre is the middle of the plate. A part that stands away from the middle therefore gets a wide circle. For a tight ring set {{ui:array.centerX}} and {{ui:array.centerY}} in the pattern to the part's own position, or click a face of the part with {{ui:editor.tool.rotationPivot}} before opening the pattern.
+
+More: [Patterns: row and circle](chapter:select-and-arrange#patterns-row-and-circle)
+
 ## Printing and export
 
 ### STL, 3MF, OBJ or STEP: which one?
@@ -326,7 +380,7 @@ More: [Exporting](chapter:files-and-saving#exporting)
 
 ### How do my colours get into the slicer?
 
-Export 3MF. Every body keeps its colour, and a body painted in several colours carries the paint on its faces. Bambu Studio and OrcaSlicer ask on opening how the colours map to your filaments. A file with more than one colour also has every face painted with its colour's filament, so OrcaSlicer and the slicers built on it take the colours as well. The export window lists the colours under {{ui:export.colors.title}}, numbered in the order the slicer makes them filaments 1, 2, 3 …: if colours come out swapped in the print, check which filament each number got. Two colours that look nearly alike still become two filaments; {{ui:export.colors.merge}} makes them one.
+Export 3MF. Every body keeps its colour, and a body painted in several colours carries the paint on its faces. Bambu Studio and OrcaSlicer ask on opening how the colours map to your filaments. Each body comes in on the filament of its colour, which you can change in the slicer; a body of several colours also has its faces painted with their filaments, so OrcaSlicer and the slicers built on it take those colours as well. The export window lists the colours under {{ui:export.colors.title}}, numbered in the order the slicer makes them filaments 1, 2, 3 …: if colours come out swapped in the print, check which filament each number got. Two colours that look nearly alike still become two filaments; {{ui:export.colors.merge}} makes them one.
 Any other two go together under {{ui:export.colors.combine}}: pick the colour that goes and the one it becomes. That also clears a colour you painted over almost everywhere, whose last few specks still made a filament of their own.
 
 If your slicer, such as Creality Print, does not take over the colours of separate bodies, select all parts, click {{ui:editor.tool.group}}, switch {{ui:inspector.multicolor}} on ([[Shift+M]]) and export 3MF again.
@@ -352,6 +406,14 @@ A hole lying level has to be bridged over its top, and the filament droops there
 More: [Teardrop hole](chapter:threads-and-mechanics#teardrop-hole)
 
 ## About layerling
+
+### How is layerling built, and what does it cost?
+
+layerling is developed full time, every day, together with AI agents. An agent builds a change, other agents look at it independently, try to find mistakes and test it, and then it goes back to the first one to be corrected. That goes back and forth through many rounds, and every round takes a long time, because each step is checked properly before anything goes out. Modules that others have contributed to layerling go through exactly the same checks, and so do reports and pull requests from users: the AI works on all of it.
+
+layerling is free, needs no account and will stay free. It is not free to make: the AI agents behind it cost a lot of money every month, and layerling is a full-time job that has to earn a living as well. A [small donation](support:) helps to pay for all of it: the AI work, the server and the developer's time.
+
+More: [Running it yourself](chapter:offline-and-install#running-it-yourself)
 
 ### Is layerling free, and may I sell what I design with it?
 

@@ -44,7 +44,7 @@ function localMesh(source: WorkplaneShape) {
     : source.kind === "roundRoof" ? createBooleanRoundRoofGeometry(width, source.height, depth, 64)
       : source.kind === "wedge" ? wedgeGeometry(width, source.height, depth)
         : source.kind === "tube" || source.kind === "ring" ? createBooleanHollowCylinderGeometry(width, source.height, depth, source.bevel ?? 4, 256)
-          : source.kind === "roundedBox" ? createRoundedBoxGeometry({ width, depth, height: source.height, topBottomFillet: source.topBottomFillet ?? 0 })
+          : source.kind === "roundedBox" ? createRoundedBoxGeometry({ width, depth, height: source.height, cornerFillet: source.cornerFillet, topBottomFillet: source.topBottomFillet ?? 0, bottomFillet: source.bottomFillet })
             : createPrismGeometry(width, source.height, depth, source.kind === "polygon" ? source.sides ?? 6 : 256);
   const flat = geometry.index ? geometry.toNonIndexed() : geometry;
   flat.computeBoundingBox();
@@ -277,9 +277,13 @@ describe("slope along: exact bodies", () => {
       expect(faces.length).toBeLessThan(40);
       const types = faces.map((face) => cad.surfaceType(face));
       expect(types.filter((type) => type !== "plane" && type !== "cylinder").length).toBeGreaterThan(0);
-      // The round over the high end's corner is a true round here and a squeezed one on the display: up to 0.24 mm apart.
+      // The round over the high end's edge is a true round here: it meets the slope r / tan(half the edge's angle)
+      // from the edge, further than r where the slope makes the edge sharper than a right angle. The display slopes
+      // the box's upright round, which leaves the top r from the wall, so its highest point lies higher: 0.27 mm for
+      // 2 mm and 0.41 mm for 3 mm at this slope, whatever the corner radius (0.69 mm for 5 mm, 1.34 mm for 3 mm down to 12).
       const bounds = trueBounds(solid);
-      bounds.forEach((value, index) => expect(Math.abs(value - expected.bounds[index])).toBeLessThan(index === 4 ? 0.3 : 0.05));
+      bounds.forEach((value, index) => expect(Math.abs(value - expected.bounds[index])).toBeLessThan(index === 4 ? 0.45 : 0.05));
+      expect(bounds[4]).toBeLessThan(expected.bounds[4]);
     }
   });
 

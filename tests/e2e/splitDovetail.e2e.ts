@@ -195,16 +195,29 @@ describe("a dovetail in a box split across the middle", () => {
   it("cuts a wider groove for a larger clearance", async () => {
     const created: ManifoldSolid[] = [];
     const volumes = [];
-    for (const clearance of [0.1, 0.4]) {
+    for (const clearance of [0.2, 0.5]) {
       const result = await splitShapeByPlane(shape, plane, options({ kind: "dovetail", clearance }));
       volumes.push(solidOf(result.parts![0], created).volume());
     }
-    // Both flanks 0.3 mm further out square to themselves, all the 60 mm along, over the groove's slanted height.
+    // From 0.2 mm up the end play is the full 0.3 mm in both, so the groove is equally deep. Both flanks 0.3 mm further out square to themselves, all the 60 mm along, over the groove's slanted height.
     const radians = (dovetail.dovetailAngle * Math.PI) / 180;
     const flank = dovetailGrooveDepth(dovetail) / Math.cos(radians);
     const expected = 2 * 0.3 * flank * 60;
     expect(volumes[0] - volumes[1]).toBeGreaterThan(expected * 0.9);
     expect(volumes[0] - volumes[1]).toBeLessThan(expected * 1.2);
+    dispose(created);
+  });
+  it("leaves no gap at all at clearance 0 with square ends (Discussion #2387)", async () => {
+    const created: ManifoldSolid[] = [];
+    const parts = async (clearance: number) => {
+      const result = await splitShapeByPlane(shape, plane, options({ kind: "dovetail", clearance, dovetailChamfers: false }));
+      return result.parts!.reduce((sum, part) => sum + solidOf(part, created).volume(), 0);
+    };
+    const whole = solidOf(shape, created).volume();
+    const closed = await parts(0);
+    const play = await parts(0.2);
+    expect(Math.abs(closed - whole) / whole).toBeLessThan(1e-4);
+    expect(whole - play).toBeGreaterThan(50);
     dispose(created);
   });
 });
@@ -587,4 +600,5 @@ describe("when no dovetail fits", () => {
     expect(withConnectorsNote("Split 1 object into 2 bodies", "dovetail", { placed: 1, faces: 1, tooSmall: 0, tooThin: 0 })).toBe("Split 1 object into 2 bodies. 1 dovetail holds the halves together: slide them into each other from the side.");
     expect(withConnectorsNote("Split 2 objects into 4 bodies", "dovetail", { placed: 3, faces: 2, tooSmall: 0, tooThin: 0 })).toContain("3 dovetails hold the halves together");
   });
+
 });

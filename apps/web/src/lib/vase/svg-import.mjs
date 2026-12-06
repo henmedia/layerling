@@ -287,6 +287,9 @@ export function readSvg(text) {
     }
     if (shapes) {
       for (const sh of shapes) raw.push({ ...sh, m: m2 })
+      // A shape written with its own closing tag (<path ...></path>) is a level as well, or that tag would end the group
+      // round it: the group's transform would be lost for every shape after it.
+      if (!selfClose) stack.push(m2)
       continue
     }
     // Group or unknown container: its transform applies to everything inside it.

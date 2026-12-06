@@ -15,9 +15,11 @@ export type ShapeLibrarySectionId =
   | "enclosure"
   | "mechanics"
   | "systems"
+  | "wallSystem"
   | "lettering"
   | "decorative"
   | "helpers"
+  | "architecture"
   | "other";
 
 /**
@@ -29,13 +31,16 @@ export const SHAPE_LIBRARY_SECTIONS: readonly { id: Exclude<ShapeLibrarySectionI
   { id: "basic", shapes: ["box", "roundedBox", "cylinder", "slot", "ellipse", "polygon", "wedge", "cove", "sphere", "cone", "curvedCone", "pyramid", "roof", "round-roof", "half-sphere", "paraboloid", "torus", "sector"] },
   { id: "vessels", shapes: ["loft", "tube", "bentTube", "vase", "planter", "lampshade"] },
   { id: "holes", shapes: ["counterbore", "countersink", "teardrop", "port", "threadInsert", "magnetPocket"] },
-  { id: "connections", shapes: ["thread", "finishingWasher", "hinge", "dovetail"] },
+  { id: "connections", shapes: ["thread", "finishingWasher", "hinge", "foldingHandle", "dovetail"] },
   { id: "enclosure", shapes: ["screwBoss", "snapFit", "latch", "rib"] },
   { id: "mechanics", shapes: ["spring", "gear", "hirth", "pulley"] },
-  { id: "systems", shapes: ["gridfinity", "sbcBoard", "fan"] },
+  { id: "systems", shapes: ["gridfinity", "toolInsert", "sbcBoard", "fan"] },
+  // The hook, the box, the cup and the board for pegboards with 5 × 15 mm slots: one kind (`skadis`), one section.
+  { id: "wallSystem", shapes: ["skadis", "skadisBin", "skadisCup", "skadisBoard"] },
   { id: "lettering", shapes: ["text", "nameTag", "iconTag", "qrCode"] },
-  { id: "decorative", shapes: ["star", "heart", "crescent", "knurl", "patties"] },
+  { id: "decorative", shapes: ["star", "heart", "crescent", "knurl", "patties", "pictureFrame"] },
   { id: "helpers", shapes: ["ruler"] },
+  { id: "architecture", shapes: ["archPart-cottage", "archPart-brick", "archPart-victorian", "archPart-industrial", "archPart-western", "archPart-gothic", "archPart-signs", "archPart", "archPart-roof"] },
 ];
 
 export const SHAPE_LIBRARY_SECTION_LABELS: Record<ShapeLibrarySectionId, MessageKey> = {
@@ -46,9 +51,11 @@ export const SHAPE_LIBRARY_SECTION_LABELS: Record<ShapeLibrarySectionId, Message
   enclosure: "library.section.enclosure",
   mechanics: "library.section.mechanics",
   systems: "library.section.systems",
+  wallSystem: "library.section.wallSystem",
   lettering: "library.section.lettering",
   decorative: "library.section.decorative",
   helpers: "library.section.helpers",
+  architecture: "library.section.architecture",
   other: "library.section.other",
 };
 

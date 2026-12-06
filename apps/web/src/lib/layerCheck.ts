@@ -1,6 +1,6 @@
 import type { CrossSection, ManifoldToplevel, Mat4, Rect } from "manifold-3d";
 import type { ClearanceBox, ClearanceVec3 } from "@/lib/clearanceCheck";
-import { clearanceSourceShapes } from "@/lib/clearanceCheck";
+import { clearanceCheckShapes } from "@/lib/clearanceCheck";
 import { disposeManifold, shapeToManifoldSolid } from "@/lib/editorBooleans";
 import { getManifoldRuntime } from "@/lib/editorMeshCore";
 import { sortFindings, type Finding, type FindingKind, type FindingLevel, type FindingRegion, type FindingUnit } from "@/lib/findings";
@@ -276,7 +276,9 @@ export function checkLayersOfSolid(
     if (z0 < -OVERHANG_PLATE_TOLERANCE) {
       for (const piece of up.decompose().map(keep)) {
         const box = piece.boundingBox();
-        if (box.min[2] >= -OVERHANG_PLATE_TOLERANCE) continue;
+        // The hollow inside a closed body comes out as a part of its own, turned inside out: it is no part that lies in the
+        // bed, and would be a second, empty finding for the body that holds it.
+        if (box.min[2] >= -OVERHANG_PLATE_TOLERANCE || piece.volume() <= 0) continue;
         const cut = keep(piece.slice(0));
         add({
           kind: "inBed", level: "problem", areaMm2: cut.area(), value: -box.min[2], unit: "mm",
@@ -541,7 +543,7 @@ export function checkLayersOfSolid(
 /** The bodies among `source` (visible, no holes or rulers), checked layer by layer; the design does not change. */
 export async function checkLayers(source: readonly WorkplaneShape[], given: Partial<LayerCheckOptions> = {}, hooks: LayerCheckHooks = {}): Promise<LayerCheckResult> {
   const options = normalizeLayerCheckOptions(given);
-  const shapes = clearanceSourceShapes(source);
+  const shapes = await clearanceCheckShapes(source);
   const empty: LayerCheckResult = {
     layerHeight: options.layerHeight, coarsened: false, layers: [], outlines: [], findings: [], box: null, minimumWallMm: layerCheckMinimumWall(options), unchecked: [], millis: 0, triangles: 0,
   };

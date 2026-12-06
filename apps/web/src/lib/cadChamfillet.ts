@@ -1,4 +1,5 @@
 import type { OcctKernel, ShapeHandle, Vec3 } from "occt-wasm";
+import { chamferDistAngleFromSharedFaces } from "@/lib/cadChamferReference";
 import { edgeFaceMap } from "@/lib/cadEdgeFaces";
 import { isCadModifierWasmMemoryFault } from "@/lib/cadModifierRuntime";
 import { orientedFaceNormal } from "@/lib/cadShell";
@@ -282,7 +283,7 @@ export function chamfilletSolid(
     const chamferDist = amount * 0.5;
     const chamferedSolid = Math.abs(safeAngle - 45) < 0.001
       ? cad.chamfer(solid, edges, chamferDist)
-      : cad.chamferDistAngle(solid, edges, chamferDist, safeAngle);
+      : chamferDistAngleFromSharedFaces(cad, solid, edges, chamferDist, safeAngle);
     chamfered = chamferedSolid;
 
     const tolerance = Math.max(1e-4, chamferDist * 1e-3);

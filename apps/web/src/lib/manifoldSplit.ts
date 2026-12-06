@@ -1,7 +1,7 @@
 import type { ManifoldToplevel, Mat4 } from "manifold-3d";
 import { BREAKAWAY_BASE, breakawayNubSize, breakawayNubSpan, breakawayPlateSize, breakawaySocketDiameter } from "@/lib/breakawayBase";
 import {
-  CONNECTOR_END_PLAY,
+  connectorEndPlay,
   CONNECTOR_FLOOR_SKIN,
   CONNECTOR_WALL,
   alongTongues,
@@ -464,7 +464,7 @@ function applySplitLips(runtime: ManifoldToplevel, positive: ManifoldSolid, nega
     created.push(moved);
     return moved;
   };
-  const height = options.depth - CONNECTOR_END_PLAY;
+  const height = options.depth - connectorEndPlay(options.clearance);
   const stands: ManifoldSolid[] = [];
   const recesses: ManifoldSolid[] = [];
   for (const lip of plan.lips ?? []) {

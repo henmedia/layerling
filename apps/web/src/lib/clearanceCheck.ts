@@ -1,11 +1,12 @@
 import type { ManifoldToplevel } from "manifold-3d";
 import * as THREE from "three";
 import { MeshBVH } from "three-mesh-bvh";
-import { disposeManifold, shapeToManifoldSolid, visibleExportShapes } from "@/lib/editorBooleans";
-import { getManifoldRuntime } from "@/lib/editorMeshCore";
+import { disposeManifold, exportBodiesWithLooseHoles, shapeToManifoldSolid, visibleExportShapes } from "@/lib/editorBooleans";
+import { getManifoldRuntime, type MeshData } from "@/lib/editorMeshCore";
 import { t } from "@/lib/i18n";
 import type { ManifoldSolid } from "@/lib/manifoldSplit";
 import { printerPlayStart } from "@/lib/printerPlay";
+import { displayShapeName } from "@/lib/shapeCatalog";
 import { supportRibHolds } from "@/lib/supportRibMark";
 import { isNonSolidShape } from "@/lib/workplaneShapes";
 import type { WorkplaneShape } from "@/types/layerling";
@@ -174,6 +175,42 @@ export function clearanceSourceShapes(source: readonly WorkplaneShape[]) {
   return visibleExportShapes(source).visible.filter((shape) => !shape.hole && !isNonSolidShape(shape));
 }
 
+/**
+ * The bodies the clearance, print and layer checks measure: those of clearanceSourceShapes, with the holes left
+ * ungrouped cut out of them as the export cuts them (#203). Without such a hole they are those bodies as they are.
+ * A cut body goes on as its cut mesh, under its own id and name, still a support rib or on a breakaway base; one cut
+ * away entirely drops out, and one whose cut fails stays whole, as in the export.
+ */
+export async function clearanceCheckShapes(source: readonly WorkplaneShape[]): Promise<WorkplaneShape[]> {
+  const { visible } = visibleExportShapes(source);
+  const solids = visible.filter((shape) => !shape.hole && !isNonSolidShape(shape));
+  if (!solids.length || !visible.some((shape) => shape.hole && !isNonSolidShape(shape))) return solids;
+  const { solids: kept, meshes, cut } = await exportBodiesWithLooseHoles(visible);
+  return kept.map((shape, index) => (cut[index] ? cutBodyShape(shape, meshes[index]) ?? shape : shape));
+}
+
+function cutBodyShape(shape: WorkplaneShape, mesh: MeshData): WorkplaneShape | null {
+  const positions = new Float32Array(mesh.faces.length * 9);
+  let offset = 0;
+  for (const face of mesh.faces) {
+    for (const index of face) {
+      const vertex = mesh.vertices[index];
+      if (!vertex) return null;
+      positions[offset++] = vertex[0];
+      positions[offset++] = vertex[1];
+      positions[offset++] = vertex[2];
+    }
+  }
+  // The name as the checks show the body (a box keeps its translated name, not the mesh's).
+  const made = clearanceMeshShape(shape.id, displayShapeName(shape), shape.color, positions);
+  if (!made) return null;
+  return {
+    ...made,
+    ...(shape.supportRibFor ? { supportRibFor: shape.supportRibFor } : {}),
+    ...(shape.breakawayBase ? { breakawayBase: shape.breakawayBase } : {}),
+  };
+}
+
 /** `geometry` is built the first time a pair near enough needs it: parts far from every other never get their tree. */
 type Part = ClearancePart & { solid: ManifoldSolid; geometry: THREE.BufferGeometry | null };
 
@@ -249,7 +286,7 @@ export function separateParts(runtime: ManifoldToplevel, solid: ManifoldSolid, c
  */
 export async function checkClearance(source: readonly WorkplaneShape[], given: Partial<ClearanceOptions> = {}, partLabel: (n: number) => string = (n) => t("clearance.part", { number: n })): Promise<ClearanceResult> {
   const options = normalizeClearanceOptions(given);
-  const shapes = clearanceSourceShapes(source);
+  const shapes = await clearanceCheckShapes(source);
   const empty: ClearanceResult = { parts: [], overlaps: [], touching: [], tight: [], fine: [], clearCount: 0, unchecked: [], tooFew: true };
   if (!shapes.length) return empty;
   const runtime = await getManifoldRuntime();

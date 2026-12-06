@@ -376,6 +376,10 @@ export function createThreeScene(host: HTMLDivElement): ThreeState {
   renderer.domElement.addEventListener("wheel", countWheelNotch, { passive: true, capture: true });
   renderer.domElement.addEventListener("wheel", endWheelNotch, { passive: true });
   renderer.domElement.addEventListener("pointerdown", requestRender);
+  // A lost context (the GPU reset, the machine slept, a tab put away on an iPad) is kept by three.js itself, which
+  // prevents the loss's default and uploads everything again once it is back; the view only draws on a change, so it
+  // stays blank after that until something moves. The restored context asks for a frame.
+  renderer.domElement.addEventListener("webglcontextrestored", requestRender);
   const ownWindow = renderer.domElement.ownerDocument.defaultView;
   ownWindow?.addEventListener("pointermove", releaseLostCameraDrags, { capture: true });
   ownWindow?.addEventListener("blur", releaseAllCameraDrags);
@@ -393,6 +397,7 @@ export function createThreeScene(host: HTMLDivElement): ThreeState {
     renderer.domElement.removeEventListener("contextmenu", preventContextMenu);
     renderer.domElement.removeEventListener("wheel", requestRender);
     renderer.domElement.removeEventListener("pointerdown", requestRender);
+    renderer.domElement.removeEventListener("webglcontextrestored", requestRender);
     SAFARI_GESTURES.forEach((name) => renderer.domElement.removeEventListener(name, preventSafariGesture));
   };
   rebuildWorkplane(state, DEFAULT_WORKSPACE);
@@ -1272,7 +1277,7 @@ export type SplitConnectorMarks = {
   tongues?: ReadonlyArray<{ foot: ReadonlyArray<readonly [number, number, number]>; top: ReadonlyArray<readonly [number, number, number]>; rise: readonly [number, number, number] }>;
 };
 
-export function syncSplitPlane(state: ThreeState | null, plane: ModelSplitPlane | null, handleActive = false, selectedIds: readonly string[] = [], connectorMarks: SplitConnectorMarks | null = null, stretchLength: number | null = null) {
+export function syncSplitPlane(state: ThreeState | null, plane: ModelSplitPlane | null, handleActive = false, selectedIds: readonly string[] = [], connectorMarks: SplitConnectorMarks | null = null, stretchLength: number | null = null, stretchFlipped = false) {
   if (!state) return;
   disposeChildren(state.splitLayer);
   if (!plane) {
@@ -1337,31 +1342,43 @@ export function syncSplitPlane(state: ThreeState | null, plane: ModelSplitPlane 
   const evenly = Boolean(plane.others?.length);
   const normalLength = Math.max(8, size * 0.18);
   const headLength = Math.max(2.5, normalLength * 0.18);
-  const normalGuide = new THREE.ArrowHelper(
-    new THREE.Vector3(0, 0, 1),
-    new THREE.Vector3(0, 0, -normalLength / 2),
-    normalLength,
-    handleActive ? 0xff9a2e : 0xb35f07,
-    headLength,
-    Math.max(1.5, normalLength * 0.1),
-  );
-  [normalGuide.line.material, normalGuide.cone.material].forEach((material) => {
-    (Array.isArray(material) ? material : [material]).forEach((entry) => {
-      entry.depthTest = false;
-    });
-  });
-  normalGuide.renderOrder = 903;
-  if (!evenly) root.add(normalGuide);
+  // The arrow (Issue #2429): the orange of the other handles, with a light halo all round as the rotate arrows have, so it
+  // reads on red, grey and white alike. Drawn as bodies, not as a one-pixel line, so the halo has something to surround.
+  const shaftLength = normalLength - headLength;
+  const coneWidth = Math.max(2.2, normalLength * 0.14);
+  // Stretch turned round (Discussion #2428): the arrow points to the side that moves, behind the plane.
+  const side = stretchFlipped ? -1 : 1;
+  // Made only where they are shown: with the planes spread evenly they were built and dropped on every update.
+  if (!evenly) {
+    const normalGuide = new THREE.Group();
+    const arrowParts = (color: string, grow: number, order: number) => {
+      const material = new THREE.MeshBasicMaterial({ color, transparent: true, depthTest: false, depthWrite: false });
+      const shaft = new THREE.Mesh(new THREE.CylinderGeometry(Math.max(0.3, normalLength * 0.018) + grow, Math.max(0.3, normalLength * 0.018) + grow, shaftLength, 12), material);
+      shaft.rotation.x = Math.PI / 2;
+      shaft.position.set(0, 0, -normalLength / 2 + shaftLength / 2);
+      const cone = new THREE.Mesh(new THREE.ConeGeometry(coneWidth / 2 + grow, headLength + grow, 16), material);
+      cone.rotation.x = Math.PI / 2;
+      cone.position.set(0, 0, normalLength / 2 - headLength / 2);
+      shaft.renderOrder = order;
+      cone.renderOrder = order;
+      shaft.raycast = () => {};
+      cone.raycast = () => {};
+      return [shaft, cone];
+    };
+    normalGuide.add(...arrowParts("#fffcf7", Math.max(0.5, normalLength * 0.022), 902.5), ...arrowParts(handleActive ? "#f0973a" : "#d3710c", 0, 903));
+    if (stretchFlipped) normalGuide.rotation.x = Math.PI;
+    root.add(normalGuide);
 
-  // The cone alone is a small target; this invisible ball around it takes the
-  // pointer for dragging the plane along its normal.
-  const handleHit = new THREE.Mesh(
-    new THREE.SphereGeometry(headLength, 12, 8),
-    new THREE.MeshBasicMaterial({ visible: false }),
-  );
-  handleHit.position.set(0, 0, normalLength / 2 - headLength / 2);
-  handleHit.userData.splitPlaneHandle = true;
-  if (!evenly) root.add(handleHit);
+    // The cone alone is a small target; this invisible ball around it takes the
+    // pointer for dragging the plane along its normal.
+    const handleHit = new THREE.Mesh(
+      new THREE.SphereGeometry(headLength * 1.5, 12, 8),
+      new THREE.MeshBasicMaterial({ visible: false }),
+    );
+    handleHit.position.set(0, 0, side * (normalLength / 2 - headLength / 2));
+    handleHit.userData.splitPlaneHandle = true;
+    root.add(handleHit);
+  }
 
   // Stretch (Discussion #2235): a second, dashed outline on the arrow's side, as far from the plane as the length. Made
   // longer, the moved side's cut ends up there and the gap between the two is filled; made shorter, the slice between
@@ -1369,7 +1386,7 @@ export function syncSplitPlane(state: ThreeState | null, plane: ModelSplitPlane 
   if (stretchLength !== null && Math.abs(stretchLength) >= 0.001) {
     const end = new THREE.Group();
     end.name = "SplitStretchEnd";
-    end.position.set(0, 0, Math.abs(stretchLength));
+    end.position.set(0, 0, side * Math.abs(stretchLength));
     const endFill = new THREE.Mesh(
       surface.geometry,
       new THREE.MeshBasicMaterial({ color: "#d07313", transparent: true, opacity: 0.1, side: THREE.DoubleSide, depthWrite: false }),
@@ -1561,6 +1578,8 @@ export function syncSplitPlane(state: ThreeState | null, plane: ModelSplitPlane 
     });
     state.splitLayer.add(marks);
   }
+  // The layer was rebuilt: its matrices are current at once, or a pointer move before the next frame would pick the arrow at the origin.
+  state.splitLayer.updateMatrixWorld(true);
   state.splitLayer.visible = true;
   state.needsRender = true;
 }

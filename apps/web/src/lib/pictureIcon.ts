@@ -1,3 +1,4 @@
+import { pictureWidthOnPaper } from "@/lib/pictureDpi";
 import { MAX_RASTER_TRACE_SIDE, traceRaster, type RasterPart, type RasterPixels } from "@/lib/rasterTrace";
 
 /*
@@ -63,8 +64,8 @@ async function pictureElement(source: Blob | string): Promise<HTMLImageElement> 
   }
 }
 
-/** The pixels of a PNG or JPG, drawn by the browser no larger than the tracer takes them. */
-export async function picturePixels(source: Blob | string): Promise<RasterPixels> {
+/** The pixels of a PNG or JPG, drawn by the browser no larger than the tracer takes them, or than `maxSide` pixels along its longer side. */
+export async function picturePixels(source: Blob | string, maxSide = MAX_RASTER_TRACE_SIDE): Promise<RasterPixels> {
   let bitmap: CanvasImageSource & { width: number; height: number; close?: () => void };
   try {
     bitmap = await createImageBitmap(typeof source === "string" ? dataUrlBlob(source) : source);
@@ -72,7 +73,7 @@ export async function picturePixels(source: Blob | string): Promise<RasterPixels
     // Firefox does not make a bitmap of an SVG file (#1661); an image element reads it.
     bitmap = await pictureElement(source);
   }
-  const factor = Math.min(1, MAX_RASTER_TRACE_SIDE / Math.max(bitmap.width, bitmap.height, 1));
+  const factor = Math.min(1, maxSide / Math.max(bitmap.width, bitmap.height, 1));
   const width = Math.max(1, Math.round(bitmap.width * factor));
   const height = Math.max(1, Math.round(bitmap.height * factor));
   const canvas = document.createElement("canvas");
@@ -184,13 +185,29 @@ export async function iconSourceFromFile(file: File, part?: RasterPart): Promise
  * background every pixel that is not transparent, whatever its colour - a logo of black text round a
  * light blue shape keeps its text (Discussion #1199) - otherwise the part that is not its background.
  */
-export function importedPictureTrace(pixels: RasterPixels) {
+export function importedPictureTrace(pixels: RasterPixels, paperWidth: number | null = null) {
+  // With a width on paper the outline keeps its place and size in the picture; without one it is PICTURE_IMPORT_WIDTH wide.
+  const size = paperWidth === null ? { width: PICTURE_IMPORT_WIDTH } : { paperWidth };
   return traceRaster(pixels, pictureHasTransparentEdge(pixels)
-    ? { byOpacity: true, width: PICTURE_IMPORT_WIDTH }
-    : { part: pictureShapePart(pixels), width: PICTURE_IMPORT_WIDTH });
+    ? { byOpacity: true, ...size }
+    : { part: pictureShapePart(pixels), ...size });
 }
 
-/** A picture as the SVG the import builds (`importedPictureTrace`). */
+/** The width a picture has on paper, from the resolution its file declares (a scan does); null for one that says nothing. */
+async function pictureSizeFromFile(source: Blob | string) {
+  try {
+    const blob = typeof source === "string" ? dataUrlBlob(source) : source;
+    // The header sits in the first bytes; a JPG with a big thumbnail ahead of its size needs more.
+    return pictureWidthOnPaper(await blob.slice(0, 1 << 20).arrayBuffer());
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * A picture as the SVG the import builds (`importedPictureTrace`): as wide as the file says it is on paper when it carries a
+ * resolution that means something (an Epson scan at 300 dpi, Discussion #2457), else PICTURE_IMPORT_WIDTH.
+ */
 export async function importedPictureSvg(source: Blob | string) {
-  return importedPictureTrace(await picturePixels(source)).svg;
+  return importedPictureTrace(await picturePixels(source), await pictureSizeFromFile(source)).svg;
 }

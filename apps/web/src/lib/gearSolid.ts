@@ -1,4 +1,5 @@
 import type { OcctKernel, ShapeHandle } from "occt-wasm";
+import { shaftBoreCutter } from "@/lib/shaftBoreSolid";
 import type { CadModifierHelicalGearPart } from "@/lib/cadModifierTypes";
 
 /*
@@ -69,8 +70,8 @@ export function helicalGearPartSolid(cad: OcctKernel, part: CadModifierHelicalGe
     solid = cad.generalTransform(solid, [stretch.x, 0, 0, 0, 0, 1, 0, 0, 0, 0, stretch.z, 0]);
   }
   if (boreRadius > 0) {
-    // A cylinder past both ends, stood up on y like the rest.
-    const bore = cad.transform(cad.translate(cad.makeCylinder(boreRadius, height + 2), 0, 0, -1), Z_TO_Y_UP);
+    // Round, or with the flats of a motor shaft (Discussion #2436), stood up on y like the rest.
+    const bore = shaftBoreCutter(cad, boreRadius, part.boreFlat, height);
     const cut = cad.cut(solid, bore);
     const solids = cad.isSolid(cut) ? [cut] : cad.getSubShapes(cut, "solid");
     if (solids.length !== 1) throw new Error(`The gear with its bore came out as ${solids.length} solids`);

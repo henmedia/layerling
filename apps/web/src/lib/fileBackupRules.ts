@@ -3,9 +3,10 @@
  * the settings, which backups go when there are too many, the names of the copies in a backup folder, and when the
  * notices about backing up grow more urgent.
  *
- * Two kinds of backup are kept: the file as it was on the disk just before Save wrote over it ("overwrite"), and a
- * state of the design taken every few minutes while it is worked on ("snapshot"). Neither replaces a backup on
- * another drive: they live in the same browser, or the folder chosen for them, on the same computer.
+ * Three things are kept, all of them by themselves: the file as it was on the disk just before Save wrote over it
+ * ("overwrite"), a state of the design taken every few minutes while it is worked on ("snapshot"), and, once an
+ * hour, all designs together in one ZIP in the backup folder ("full backup"). None replaces a backup on another
+ * drive: they live in the same browser, or the folder chosen for them, on the same computer.
  */
 
 import { strFromU8, strToU8, unzipSync } from "fflate";
@@ -31,19 +32,18 @@ export type FileBackupMeta = {
 };
 
 export type FileBackupSettings = {
-  /** How many earlier versions of a file Save keeps; 0 keeps none. */
-  overwriteCount: number;
-  /** Minutes between snapshots of a design being worked on; 0 takes none. */
+  /** Minutes between snapshots of a design being worked on. They cannot be switched off. */
   snapshotMinutes: number;
   /** Days without "Back up all" before the reminders grow louder; 0 never reminds. */
   reminderDays: number;
 };
 
-export const FILE_BACKUP_COUNT_OPTIONS = [0, 1, 3, 5, 10, 20] as const;
-export const SNAPSHOT_MINUTE_OPTIONS = [0, 10, 30] as const;
+/** Earlier versions of a file that Save keeps, for every file and without a setting: one, the previous one - each save replaces it. */
+export const OVERWRITE_COUNT = 1;
+export const SNAPSHOT_MINUTE_OPTIONS = [2, 5, 10, 15, 30] as const;
 export const REMINDER_DAY_OPTIONS = [0, 3, 7, 14] as const;
-/** Snapshots kept per design. */
-export const SNAPSHOT_COUNT = 6;
+/** Snapshots kept per design: one, like the recovery file of a word processor - each new one replaces the one before. */
+export const SNAPSHOT_COUNT = 1;
 /** All backups of this browser together stay under this; the oldest snapshots go first. */
 export const BACKUP_STORE_LIMIT_BYTES = 500 * 1024 * 1024;
 /** Days after which an old backup, or none with several designs, makes the notice on the start page urgent. */
@@ -53,7 +53,12 @@ export const URGENT_DESIGN_COUNT = 3;
 
 export const DAY_MS = 24 * 60 * 60 * 1000;
 
-export const DEFAULT_FILE_BACKUP_SETTINGS: FileBackupSettings = { overwriteCount: 5, snapshotMinutes: 10, reminderDays: 7 };
+/** All designs together go into the backup folder this often - when one of them changed since the last time. */
+export const FULL_BACKUP_INTERVAL_MS = 60 * 60 * 1000;
+/** Full backups kept in the backup folder, the oldest replaced first: one broken run never replaces the only good copy. */
+export const FULL_BACKUP_KEEP = 3;
+
+export const DEFAULT_FILE_BACKUP_SETTINGS: FileBackupSettings = { snapshotMinutes: 10, reminderDays: 7 };
 
 function option(value: unknown, options: readonly number[], fallback: number): number {
   return typeof value === "number" && options.includes(value) ? value : fallback;
@@ -62,15 +67,14 @@ function option(value: unknown, options: readonly number[], fallback: number): n
 export function normalizeFileBackupSettings(raw: unknown): FileBackupSettings {
   const value = raw && typeof raw === "object" ? (raw as Record<string, unknown>) : {};
   return {
-    overwriteCount: option(value.overwriteCount, FILE_BACKUP_COUNT_OPTIONS, DEFAULT_FILE_BACKUP_SETTINGS.overwriteCount),
     snapshotMinutes: option(value.snapshotMinutes, SNAPSHOT_MINUTE_OPTIONS, DEFAULT_FILE_BACKUP_SETTINGS.snapshotMinutes),
     reminderDays: option(value.reminderDays, REMINDER_DAY_OPTIONS, DEFAULT_FILE_BACKUP_SETTINGS.reminderDays),
   };
 }
 
 /** How many backups a group keeps. */
-export function backupsKeptFor(kind: FileBackupKind, settings: FileBackupSettings) {
-  return kind === "overwrite" ? settings.overwriteCount : SNAPSHOT_COUNT;
+export function backupsKeptFor(kind: FileBackupKind) {
+  return kind === "overwrite" ? OVERWRITE_COUNT : SNAPSHOT_COUNT;
 }
 
 /**
@@ -78,9 +82,9 @@ export function backupsKeptFor(kind: FileBackupKind, settings: FileBackupSetting
  * all of them together are larger than `limitBytes`, the oldest anywhere - snapshots before files written over.
  * The one just added always stays.
  */
-export function backupsToDrop(records: readonly FileBackupMeta[], added: FileBackupMeta, settings: FileBackupSettings, limitBytes = BACKUP_STORE_LIMIT_BYTES): string[] {
+export function backupsToDrop(records: readonly FileBackupMeta[], added: FileBackupMeta, limitBytes = BACKUP_STORE_LIMIT_BYTES): string[] {
   const drop = new Set<string>();
-  const keep = Math.max(1, backupsKeptFor(added.kind, settings));
+  const keep = Math.max(1, backupsKeptFor(added.kind));
   const group = records
     .filter((record) => record.groupKey === added.groupKey && record.kind === added.kind)
     .sort((a, b) => b.createdAt - a.createdAt);
@@ -125,17 +129,67 @@ export function folderBackupName(name: string, date: Date, kind: FileBackupKind)
 
 const escapeRegExp = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
+/** The pattern of one design's copies of one kind in the backup folder, its time stamp caught. */
+function folderBackupPattern(name: string, kind: FileBackupKind) {
+  return new RegExp(`^${escapeRegExp(backupNameStem(name))} (\\d{4}-\\d{2}-\\d{2} \\d{2}-\\d{2}-\\d{2})${kind === "snapshot" ? " auto" : ""}\\.lyl$`);
+}
+
+/** Whether a file in the backup folder is one of this design's copies of this kind. */
+export function isFolderBackupOf(fileName: string, name: string, kind: FileBackupKind) {
+  return folderBackupPattern(name, kind).test(fileName);
+}
+
 /**
  * The copies of one design and kind in the backup folder that go, oldest first, so that `keep` stay. Only names
- * this very pattern made count: anything else in the folder is never touched.
+ * this very pattern made count: anything else in the folder is never touched. An empty file (`empty`, left by a
+ * write that failed or never finished) is no copy: it neither keeps a place nor is removed here, so it never pushes
+ * a good copy out (review of #2396).
  */
-export function folderBackupsToRemove(fileNames: readonly string[], name: string, kind: FileBackupKind, keep: number) {
-  const pattern = new RegExp(`^${escapeRegExp(backupNameStem(name))} (\\d{4}-\\d{2}-\\d{2} \\d{2}-\\d{2}-\\d{2})${kind === "snapshot" ? " auto" : ""}\\.lyl$`);
+export function folderBackupsToRemove(fileNames: readonly string[], name: string, kind: FileBackupKind, keep: number, empty: ReadonlySet<string> = new Set()) {
+  const pattern = folderBackupPattern(name, kind);
   const ours = fileNames
+    .filter((fileName) => !empty.has(fileName))
     .map((fileName) => ({ fileName, stamp: pattern.exec(fileName)?.[1] }))
     .filter((entry): entry is { fileName: string; stamp: string } => Boolean(entry.stamp))
     .sort((a, b) => b.stamp.localeCompare(a.stamp));
   return ours.slice(Math.max(0, keep)).map((entry) => entry.fileName);
+}
+
+/** The copy of all designs in the backup folder: "layerling backup 2026-11-11 20-31-05.zip". */
+export function fullBackupFolderName(date: Date) {
+  return `layerling backup ${backupStamp(date)}.zip`;
+}
+
+const FULL_BACKUP_NAME = /^layerling backup (\d{4}-\d{2}-\d{2} \d{2}-\d{2}-\d{2})\.zip$/;
+
+/** Whether a file in the backup folder is one of the full backups this page makes. */
+export function isFullBackupFolderName(fileName: string) {
+  return FULL_BACKUP_NAME.test(fileName);
+}
+
+/**
+ * The full backups in the backup folder that go, oldest first, so that `keep` stay. Other files are never touched.
+ * An empty file (`empty`) is no backup: it neither keeps a place nor is removed here (review of #2396).
+ */
+export function fullBackupsToRemove(fileNames: readonly string[], keep = FULL_BACKUP_KEEP, empty: ReadonlySet<string> = new Set()) {
+  const ours = fileNames
+    .filter((fileName) => !empty.has(fileName))
+    .map((fileName) => ({ fileName, stamp: FULL_BACKUP_NAME.exec(fileName)?.[1] }))
+    .filter((entry): entry is { fileName: string; stamp: string } => Boolean(entry.stamp))
+    .sort((a, b) => b.stamp.localeCompare(a.stamp));
+  return ours.slice(Math.max(0, keep)).map((entry) => entry.fileName);
+}
+
+/**
+ * Whether the designs go into the backup folder now: there are designs, and either no full backup was made yet or
+ * the last one is an hour old and a design changed since. A quiet hour makes no new copy, so the copies kept are
+ * not pushed out by ones that say the same.
+ */
+export function fullBackupDue(options: { lastFullBackup: number | null; designs: ReadonlyArray<{ updatedAt: number }>; now: number }) {
+  const { lastFullBackup, designs, now } = options;
+  if (designs.length === 0) return false;
+  if (lastFullBackup === null) return true;
+  return now - lastFullBackup >= FULL_BACKUP_INTERVAL_MS && designs.some((design) => design.updatedAt > lastFullBackup);
 }
 
 /** Whole days between two moments, never below zero. */

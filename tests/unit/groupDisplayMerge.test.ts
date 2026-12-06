@@ -2,7 +2,7 @@ import manifoldModule, { type ManifoldToplevel } from "manifold-3d";
 import * as THREE from "three";
 import { beforeAll, describe, expect, it } from "vitest";
 import { buildGroupDisplayMesh, buildGroupedShapeFromSelection } from "@/lib/editorBooleans";
-import { createShapeObject, flushGroupDisplayMerges, shapeGeometrySignature } from "@/components/workplane/viewportShapeObjects";
+import { createShapeObject, flushGroupDisplayMerges, forgetGroupDisplayMeshes, shapeGeometrySignature } from "@/components/workplane/viewportShapeObjects";
 import { groupShowsPartColors } from "@/lib/groupColors";
 import { rememberManifoldRuntime } from "@/lib/manifoldHandle";
 import type { WorkplaneShape } from "@/types/layerling";
@@ -102,6 +102,24 @@ describe("display-only group merge", () => {
     expect(contentOf(createShapeObject(stretched, false, undefined, false))).toBeTruthy();
     flushGroupDisplayMerges();
     expect(contentOf(createShapeObject(stretched, false, undefined, false))).toBeFalsy();
+  });
+
+  it("lets go of the merged bodies of a design left for another, but keeps those of groups the new one has (Antigravity, 04.12.2026)", async () => {
+    const contentOf = (object: THREE.Object3D) => object.children.find((child) => child.userData.groupedShapeContent);
+    const made = async (id: string) => ({ ...(await buildGroupedShapeFromSelection([solid(`${id}-a`, 0, 0), solid(`${id}-b`, 5, 5)], 100_000)).group!, id });
+    const left = await made("left-group");
+    const kept = await made("kept-group");
+    const waiting = await made("waiting-group");
+    createShapeObject(left, false, undefined, false);
+    createShapeObject(kept, false, undefined, false);
+    flushGroupDisplayMerges();
+    // A merge the new design asked for before it was loaded stays asked for.
+    createShapeObject(waiting, false, undefined, false);
+    forgetGroupDisplayMeshes([kept, waiting]);
+    expect(contentOf(createShapeObject(kept, false, undefined, false))).toBeFalsy();
+    expect(contentOf(createShapeObject(left, false, undefined, false))).toBeTruthy();
+    flushGroupDisplayMerges();
+    expect(contentOf(createShapeObject(waiting, false, undefined, false))).toBeFalsy();
   });
 
   it("works out the part colours before it shows the merged body with them", async () => {

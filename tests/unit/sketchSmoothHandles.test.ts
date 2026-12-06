@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { sketchPrimitiveGeometry } from "@/lib/sketchPrimitives";
-import { alignedSmoothHandles, withSegmentHandles, withSmoothHandlesAfterRemoval, withSmoothSketchHandles } from "@/lib/sketchSmoothHandles";
+import { alignedSmoothHandles, orderedSketchPaths, sketchWithPointMode, withSegmentHandles, withSmoothHandlesAfterRemoval, withSmoothSketchHandles } from "@/lib/sketchSmoothHandles";
 import { sketchProfileWithoutPoint } from "@/lib/sketchPointRemoval";
 import type { SketchProfile } from "@/types/layerling";
 
@@ -130,5 +130,84 @@ describe("deleting a point of a smooth outline (forum, 621213)", () => {
     for (const id of ["d", "e", "f"]) expect(of(after, id)).toEqual(of(dragged, id));
     expect(of(after, "a")?.handleOut).not.toEqual(of(dragged, "a")?.handleOut);
     expect(of(after, "c")?.handleIn).not.toEqual(of(dragged, "c")?.handleIn);
+  });
+});
+
+describe("construction lines beside the outline", () => {
+  const l = (): SketchProfile => {
+    const spots = [[0, 0], [40, 0], [40, 20], [20, 20], [20, 40], [0, 40]];
+    const points = spots.map(([x, z], index) => ({ id: `p${index}`, x, z }));
+    return { points, segments: points.map((point, index) => ({ id: `s${index}`, kind: "line" as const, startId: point.id, endId: points[(index + 1) % points.length].id })) };
+  };
+  const helped = (): SketchProfile => {
+    const base = l();
+    return {
+      points: [...base.points, { id: "c", x: 30, z: 30 }],
+      segments: [...base.segments, { id: "cs", kind: "line", startId: "p3", endId: "c", construction: true }],
+    };
+  };
+  const walked = (profile: SketchProfile) => orderedSketchPaths(profile).map((path) => ({ closed: path.closed, steps: path.steps.map((step) => step.segment.id).join(",") }));
+
+  it("walks the outline closed with a construction line at one of its corners, and the line as a path of its own", () => {
+    expect(walked(helped())).toEqual([{ closed: true, steps: "s0,s1,s2,s3,s4,s5" }, { closed: false, steps: "cs" }]);
+    // Without a construction line nothing is walked differently.
+    expect(walked(l())).toEqual([{ closed: true, steps: "s0,s1,s2,s3,s4,s5" }]);
+  });
+
+  it("still walks a closed loop of construction lines as closed", () => {
+    const loop = l();
+    loop.segments = loop.segments.map((segment) => ({ ...segment, construction: true }));
+    expect(walked(loop)).toEqual([{ closed: true, steps: "s0,s1,s2,s3,s4,s5" }]);
+  });
+
+  it("makes a corner smooth along the outline and leaves the construction line straight", () => {
+    const next = sketchWithPointMode(helped(), "p3", "smooth")!;
+    const plain = sketchWithPointMode(l(), "p3", "smooth")!;
+    expect(next.segments.find((segment) => segment.id === "cs")).toEqual({ id: "cs", kind: "line", startId: "p3", endId: "c", construction: true });
+    expect(next.points.find((point) => point.id === "c")).toEqual({ id: "c", x: 30, z: 30 });
+    // The corner gets the handles it gets without the construction line: along its two neighbours on the outline.
+    expect(next.points.filter((point) => point.id !== "c")).toEqual(plain.points);
+    expect(next.segments.filter((segment) => segment.id !== "cs")).toEqual(plain.segments);
+    // And back to a corner.
+    const corner = sketchWithPointMode(next, "p3", "corner")!;
+    expect(corner.segments.filter((segment) => segment.startId === "p3" || segment.endId === "p3").every((segment) => segment.kind === "line")).toBe(true);
+  });
+
+  it("still smooths a curved path of construction lines, and its points still take a mode", () => {
+    const path: SketchProfile = {
+      points: [{ id: "a", x: 0, z: 0 }, { id: "b", x: 20, z: 20 }, { id: "c", x: 40, z: 0 }],
+      segments: [
+        { id: "ab", kind: "smooth", startId: "a", endId: "b", construction: true },
+        { id: "bc", kind: "smooth", startId: "b", endId: "c", construction: true },
+      ],
+    };
+    const solid: SketchProfile = { ...path, segments: path.segments.map(({ construction: _c, ...segment }) => segment) };
+    expect(withSmoothSketchHandles(path).points).toEqual(withSmoothSketchHandles(solid).points);
+    const straight: SketchProfile = { ...path, segments: path.segments.map((segment) => ({ ...segment, kind: "line" as const })) };
+    const smooth = sketchWithPointMode(straight, "b", "smooth")!;
+    expect(smooth.segments.map((segment) => segment.kind)).toEqual(["bezier", "bezier"]);
+    expect(smooth.segments.every((segment) => segment.construction)).toBe(true);
+    expect(smooth.points.find((point) => point.id === "b")).toMatchObject({ mode: "smooth", handleIn: { x: 20 - 40 / 6, z: 20 }, handleOut: { x: 20 + 40 / 6, z: 20 } });
+  });
+
+  it("does not let a smooth construction curve lay the handles of an outline curve again", () => {
+    // A smooth outline, and a smooth construction curve that starts at one of its points.
+    const ids = ["a", "b", "c", "d"];
+    const spots = [[0, 0], [30, 0], [30, 30], [0, 30]];
+    const outline = withSmoothSketchHandles({
+      points: ids.map((id, index) => ({ id, x: spots[index][0], z: spots[index][1] })),
+      segments: ids.map((id, index) => ({ id: `s${index}`, startId: id, endId: ids[(index + 1) % 4], kind: "smooth" as const })),
+    });
+    const next = withSmoothSketchHandles({
+      points: [...outline.points, { id: "e", x: 60, z: 10 }, { id: "f", x: 80, z: -10 }],
+      segments: [
+        ...outline.segments,
+        { id: "be", startId: "b", endId: "e", kind: "smooth", construction: true },
+        { id: "ef", startId: "e", endId: "f", kind: "smooth", construction: true },
+      ],
+    });
+    expect(next.points.slice(0, 4)).toEqual(outline.points);
+    expect(next.points.find((point) => point.id === "e")).toMatchObject({ mode: "smooth" });
+    expect(next.points.find((point) => point.id === "e")?.handleOut).toBeDefined();
   });
 });

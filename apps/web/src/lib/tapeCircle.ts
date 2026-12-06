@@ -120,6 +120,58 @@ export function axisLockedPoint(from: THREE.Vector3, target: THREE.Vector3, plan
   return bestPoint ?? target.clone();
 }
 
+const TAPE_MAIN_AXES = [new THREE.Vector3(1, 0, 0), new THREE.Vector3(0, 1, 0), new THREE.Vector3(0, 0, 1)] as const;
+/** How far, in mm, a point may lie off the straight line through the first point and still count as on it. */
+export const TAPE_AXIS_TOLERANCE = 1e-3;
+
+/**
+ * The points of an edge that lie straight along a main axis from `from` (Discussion #2464): where the line through
+ * `from` along X, Y or Z meets the segment, so that a measurement to there reads along that one axis only. A segment
+ * that runs along the axis, and the point `from` itself, give none. `amount` is how far along the segment, 0 to 1.
+ */
+export function axisPointsOnSegment(from: THREE.Vector3, a: THREE.Vector3, b: THREE.Vector3) {
+  const found: Array<{ point: THREE.Vector3; amount: number }> = [];
+  const along = b.clone().sub(a);
+  const length = along.length();
+  if (length < 1e-9) return found;
+  along.divideScalar(length);
+  const offset = from.clone().sub(a);
+  for (const axis of TAPE_MAIN_AXES) {
+    const cos = axis.dot(along);
+    if (Math.abs(cos) > 0.9999) continue;
+    // The nearest points of the axis line (from + s axis) and of the segment's line (a + t along).
+    const onAxis = axis.dot(offset);
+    const onSegment = along.dot(offset);
+    const denominator = 1 - cos * cos;
+    const s = (cos * onSegment - onAxis) / denominator;
+    const t = (onSegment - cos * onAxis) / denominator;
+    if (t < -TAPE_AXIS_TOLERANCE || t > length + TAPE_AXIS_TOLERANCE || Math.abs(s) <= TAPE_AXIS_TOLERANCE) continue;
+    const amount = Math.min(1, Math.max(0, t / length));
+    const point = a.clone().addScaledVector(along, amount * length);
+    if (point.distanceTo(from.clone().addScaledVector(axis, s)) > TAPE_AXIS_TOLERANCE) continue;
+    found.push({ point, amount });
+  }
+  return found;
+}
+
+/**
+ * The points of a plane that lie straight along a main axis from `from` (Discussion #2464): where the lines through
+ * `from` along X, Y and Z cross it. An axis that runs along the plane, and a plane through `from` itself, give none.
+ */
+export function axisPointsOnPlane(from: THREE.Vector3, planePoint: THREE.Vector3, planeNormal: THREE.Vector3) {
+  const normal = planeNormal.clone().normalize();
+  const gap = planePoint.clone().sub(from).dot(normal);
+  const found: THREE.Vector3[] = [];
+  for (const axis of TAPE_MAIN_AXES) {
+    const cos = axis.dot(normal);
+    if (Math.abs(cos) < 1e-6) continue;
+    const s = gap / cos;
+    if (Math.abs(s) <= TAPE_AXIS_TOLERANCE) continue;
+    found.push(from.clone().addScaledVector(axis, s));
+  }
+  return found;
+}
+
 
 /**
  * How far the body at one end of a measurement moves when a length is typed for it: along the
@@ -208,4 +260,169 @@ export function closedRoundEdge(points: readonly THREE.Vector3[]) {
  */
 export function cornerOnRoundEdge(corner: THREE.Vector3, edge: { points: readonly THREE.Vector3[]; tolerance: number }) {
   return edge.points.some((point) => point.distanceTo(corner) <= edge.tolerance);
+}
+
+/** A closed outline of equal straight sides at equal angles, such as the rim of a hexagon hole (Discussion #2464). */
+export type RegularPolygonLoop = { center: THREE.Vector3; radius: number; inner: number; normal: THREE.Vector3; sides: number };
+
+/** Most sides an outline may have to count as a polygon here: more is drawn as a circle anyway. */
+const POLYGON_MAX_SIDES = 12;
+
+/**
+ * The regular polygons among straight edges (Discussion #2464): the rims of hexagon or square holes and of prisms. A
+ * corner of one has three edges, two of the rim and one along the wall, so the edges are not chained round it, and its
+ * middle was never offered. Found by walking from corner to corner, each side as long as the first and turned by the
+ * same angle in the same plane, until the walk comes back to where it started. A side may be made of several pieces in
+ * a line, and a piece in line with a side may go on past its corner, as where a mesh's edges run from one hole's side
+ * to the next one's: the walk takes a side as far as its length and no further.
+ */
+export function regularPolygonLoops(paths: readonly (readonly THREE.Vector3[])[]): RegularPolygonLoop[] {
+  const raw: Array<[THREE.Vector3, THREE.Vector3]> = [];
+  const bounds = new THREE.Box3();
+  for (const path of paths) {
+    for (let index = 0; index + 1 < path.length; index += 1) {
+      if (path[index].distanceToSquared(path[index + 1]) < 1e-12) continue;
+      raw.push([path[index], path[index + 1]]);
+      bounds.expandByPoint(path[index]).expandByPoint(path[index + 1]);
+    }
+  }
+  if (raw.length < 3) return [];
+  const tolerance = Math.max(1e-6, bounds.getSize(new THREE.Vector3()).length() * 1e-5);
+  // The ends of the pieces welded into corners once, each with the corners it has a piece to: a walk then looks a
+  // corner's pieces up by number, not by searching round a point (a spool's 14,000 pieces took a second, #2464).
+  // Cells much wider than the tolerance, keyed by number: a point looks into a neighbouring cell only when it lies
+  // within the tolerance of its border, so nearly always into its own alone.
+  const cell = tolerance * 20;
+  const grid = new Map<number, number[]>();
+  const vertices: THREE.Vector3[] = [];
+  const cellKey = (x: number, y: number, z: number) => ((x + 0x8000) * 0x10000 + (y + 0x8000)) * 0x10000 + (z + 0x8000);
+  const reach = (value: number) => {
+    const at = Math.round(value / cell);
+    const off = value - at * cell;
+    return [at, off < tolerance - cell / 2 ? -1 : off > cell / 2 - tolerance ? 1 : 0] as const;
+  };
+  const weld = (point: THREE.Vector3) => {
+    const [cx, sx] = reach(point.x);
+    const [cy, sy] = reach(point.y);
+    const [cz, sz] = reach(point.z);
+    for (const dx of sx ? [0, sx] : [0]) for (const dy of sy ? [0, sy] : [0]) for (const dz of sz ? [0, sz] : [0]) {
+      const near = grid.get(cellKey(cx + dx, cy + dy, cz + dz));
+      if (!near) continue;
+      for (const id of near) if (vertices[id].distanceTo(point) <= tolerance) return id;
+    }
+    const id = vertices.length;
+    vertices.push(point);
+    const key = cellKey(cx, cy, cz);
+    const list = grid.get(key);
+    if (list) list.push(id);
+    else grid.set(key, [id]);
+    return id;
+  };
+  const neighbours: number[][] = [];
+  const pieceOf = new Map<number, number>();
+  const pieces: Array<[number, number]> = [];
+  const pairKey = (a: number, b: number) => Math.min(a, b) * 0x200000 + Math.max(a, b);
+  for (const [a, b] of raw) {
+    const from = weld(a);
+    const to = weld(b);
+    if (from === to || pieceOf.has(pairKey(from, to))) continue;
+    pieceOf.set(pairKey(from, to), pieces.length);
+    pieces.push([from, to]);
+    (neighbours[from] ??= []).push(to);
+    (neighbours[to] ??= []).push(from);
+  }
+  const inLine = (from: number, to: number, heading: THREE.Vector3) => vertices[to].clone().sub(vertices[from]).normalize().dot(heading) > 1 - 1e-6;
+  /** The corners a straight run from `from` along `heading` reaches, nearest first, up to `limit` away. */
+  const corners = (from: number, heading: THREE.Vector3, limit: number) => {
+    const reached: number[] = [];
+    let at = from;
+    for (let step = 0; step < 16; step += 1) {
+      let next = -1;
+      for (const point of neighbours[at] ?? []) {
+        if (!inLine(at, point, heading) || vertices[point].distanceTo(vertices[from]) > limit + tolerance) continue;
+        // The shortest step, so no corner on the way is passed by.
+        if (next < 0 || vertices[point].distanceTo(vertices[at]) < vertices[next].distanceTo(vertices[at])) next = point;
+      }
+      if (next < 0) break;
+      reached.push(next);
+      at = next;
+    }
+    return reached;
+  };
+  /** The corners up to where a side of `length` from `from` along `heading` ends, or null when no run goes exactly that far. */
+  const side = (from: number, heading: THREE.Vector3, length: number) => {
+    const reached = corners(from, heading, length);
+    const end = reached.findIndex((point) => Math.abs(vertices[point].distanceTo(vertices[from]) - length) <= Math.max(tolerance, length * 0.01));
+    return end < 0 ? null : reached.slice(0, end + 1);
+  };
+
+  const loops: RegularPolygonLoop[] = [];
+  // Found loops by where their middle lies, to tell a new one from one found again from another of its sides. Two
+  // around one middle are different loops when their size, sides or plane differ: a hexagon nut and its hole, a plate
+  // and a square hole in its middle.
+  const byCentre = new Map<string, RegularPolygonLoop[]>();
+  const centreCell = tolerance * 20;
+  const centreKey = (point: THREE.Vector3, dx = 0, dy = 0, dz = 0) => `${Math.round(point.x / centreCell) + dx},${Math.round(point.y / centreCell) + dy},${Math.round(point.z / centreCell) + dz}`;
+  const known = (loop: RegularPolygonLoop) => {
+    for (let dx = -1; dx <= 1; dx += 1) for (let dy = -1; dy <= 1; dy += 1) for (let dz = -1; dz <= 1; dz += 1) {
+      if (byCentre.get(centreKey(loop.center, dx, dy, dz))?.some((other) => other.sides === loop.sides
+        && other.center.distanceTo(loop.center) <= tolerance * 10
+        && Math.abs(other.radius - loop.radius) <= Math.max(tolerance, loop.radius * 0.01)
+        && Math.abs(other.normal.dot(loop.normal)) > 0.999)) return true;
+    }
+    return false;
+  };
+  // The pieces of each found loop, with its plane: a walk from one of them in that plane only finds that loop again.
+  // A piece may also be the side of another loop in another plane, as the rim of a square hole is of its wall.
+  // The plane is kept with its side as seen along the piece from its lower-numbered end: two loops side by side in one
+  // plane share a piece but lie on opposite sides of it, as the middle cell of a honeycomb does with each round it.
+  const used = new Map<number, THREE.Vector3[]>();
+  const sided = (from: number, to: number, normal: THREE.Vector3) => (from < to ? normal : normal.clone().negate());
+  const usedIn = (piece: number, normal: THREE.Vector3) => used.get(piece)?.some((other) => other.dot(normal) > 0.999) ?? false;
+  for (let index = 0; index < pieces.length; index += 1) {
+    const [start, toward] = pieces[index];
+    const heading = vertices[toward].clone().sub(vertices[start]).normalize();
+    // The first side is as long as the run from the start to one of the corners along it.
+    const firstRun = corners(start, heading, Infinity).slice(0, 4);
+    for (let reach = 0; reach < firstRun.length; reach += 1) {
+      const second = firstRun[reach];
+      const length = vertices[second].distanceTo(vertices[start]);
+      for (const third of neighbours[second] ?? []) {
+        const onward = vertices[third].clone().sub(vertices[second]).normalize();
+        const turn = Math.acos(THREE.MathUtils.clamp(heading.dot(onward), -1, 1));
+        const count = Math.round((2 * Math.PI) / turn);
+        if (count < 3 || count > POLYGON_MAX_SIDES || Math.abs(turn - (2 * Math.PI) / count) > 0.01) continue;
+        const normal = heading.clone().cross(onward).normalize();
+        if (usedIn(index, sided(start, toward, normal))) continue;
+        const path = [start, ...firstRun.slice(0, reach + 1)];
+        const sideEnds = [start, second];
+        const direction = heading.clone();
+        let closed = false;
+        for (let at = 1; at < count; at += 1) {
+          direction.applyAxisAngle(normal, turn);
+          const run = side(path[path.length - 1], direction, length);
+          if (!run) break;
+          const end = run[run.length - 1];
+          path.push(...run);
+          if (at === count - 1) closed = vertices[end].distanceTo(vertices[start]) <= Math.max(tolerance, length * 0.01);
+          else sideEnds.push(end);
+        }
+        if (!closed) continue;
+        const points = sideEnds.map((id) => vertices[id]);
+        const center = points.reduce((sum, point) => sum.add(point), new THREE.Vector3()).multiplyScalar(1 / points.length);
+        const radius = center.distanceTo(points[0]);
+        if (!points.every((point) => Math.abs(center.distanceTo(point) - radius) <= Math.max(tolerance, radius * 0.005))) continue;
+        const loop = { center, radius, inner: radius * Math.cos(Math.PI / count), normal, sides: count };
+        for (let at = 0; at + 1 < path.length; at += 1) {
+          const piece = pieceOf.get(pairKey(path[at], path[at + 1]));
+          if (piece !== undefined) (used.get(piece) ?? used.set(piece, []).get(piece)!).push(sided(path[at], path[at + 1], normal));
+        }
+        if (known(loop)) continue;
+        loops.push(loop);
+        const key = centreKey(center);
+        (byCentre.get(key) ?? byCentre.set(key, []).get(key)!).push(loop);
+      }
+    }
+  }
+  return loops;
 }

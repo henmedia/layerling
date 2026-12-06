@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from "vitest";
 import { scaleSvgText } from "@/lib/svgScale";
+import { importedShapeFromSvgWithReport } from "@/lib/svgImport";
 import { readImportSvgWidth, setImportSvgWidth, takeImportSvgWidth } from "@/lib/importPreferences";
 
 const SVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><rect x="0" y="0" width="10" height="10"/><circle cx="5" cy="5" r="2"/></svg>';
@@ -23,6 +24,65 @@ describe("an SVG scaled to a width typed at the import (#448)", () => {
     expect(scaleSvgText(SVG, 0)).toBe(SVG);
     expect(scaleSvgText(SVG, Number.NaN)).toBe(SVG);
     expect(scaleSvgText("not an svg", 2)).toBe("not an svg");
+  });
+});
+
+describe("a scaled SVG that keeps its place on the page (#258)", () => {
+  const RECT = '<rect x="60" y="40" width="20" height="10"/>';
+  const svg = (attributes: string) => `<svg xmlns="http://www.w3.org/2000/svg" ${attributes}>${RECT}</svg>`;
+  /** The size of the drawing and how far it lies from where a centred one lies, read by the import itself. */
+  const placed = (text: string) => {
+    const centred = importedShapeFromSvgWithReport("a.svg", text).shape;
+    const kept = importedShapeFromSvgWithReport("a.svg", text, { keepPagePosition: true });
+    return { width: kept.shape.width, depth: kept.shape.depth, dx: kept.shape.x - centred.x, dz: kept.shape.z - centred.z, pageKept: kept.pageKept };
+  };
+
+  it.each([
+    ["a viewBox", 'viewBox="0 0 100 100"'],
+    ["a width and a height without a unit", 'width="100" height="100"'],
+    ["a width and a height in pixels", 'width="100px" height="100px"'],
+    ["a viewBox and a size in millimetres", 'width="50mm" height="50mm" viewBox="0 0 100 100"'],
+    ["a viewBox and a width of 100 %", 'width="100%" height="100%" viewBox="0 0 100 100"'],
+    ["a viewBox and its own way to fit it", 'x="5" y="5" preserveAspectRatio="xMinYMin meet" width="200" height="100" viewBox="0 0 100 100"'],
+  ])("grows the page with the drawing: %s", (_name, attributes) => {
+    const before = placed(svg(attributes));
+    expect([before.width, before.depth, before.dx, before.dz]).toEqual([20, 10, 20, -5]);
+    const after = placed(scaleSvgText(svg(attributes), 2));
+    // Twice the size, once, and twice as far from the middle of the page; it used to land at 90 and 40.
+    expect(after.width).toBeCloseTo(40, 6);
+    expect(after.depth).toBeCloseTo(20, 6);
+    expect(after.dx).toBeCloseTo(40, 6);
+    expect(after.dz).toBeCloseTo(-10, 6);
+    expect(after.pageKept).toBe(true);
+  });
+
+  it("scales a page that does not start at zero from its own corner", () => {
+    const before = placed(svg('viewBox="20 10 100 100"'));
+    const scaled = scaleSvgText(svg('viewBox="20 10 100 100"'), 1.5);
+    expect(scaled).toContain('viewBox="30 15 150 150"');
+    const after = placed(scaled);
+    expect(after.dx).toBeCloseTo(before.dx * 1.5, 6);
+    expect(after.dz).toBeCloseTo(before.dz * 1.5, 6);
+  });
+
+  it("keeps the unit of a size and leaves a share of the window alone", () => {
+    expect(scaleSvgText(svg('width="50mm" height="2.5in"'), 2)).toContain('width="100mm" height="5in"');
+    expect(scaleSvgText(svg('width="100%" height="auto"'), 2)).toContain('width="100%" height="auto"');
+    // A drawing without a page has none afterwards either, and is still drawn larger.
+    const bare = placed(scaleSvgText(svg('width="100%"'), 2));
+    expect([bare.width, bare.depth, bare.dx, bare.dz, bare.pageKept]).toEqual([40, 20, 0, 0, false]);
+  });
+
+  it("still reads a drawing whose document type declares entities", () => {
+    const source = `<?xml version="1.0"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd" [
+<!ENTITY ns_ai "http://ns.adobe.com/AdobeIllustrator/10.0/">
+]>
+<svg xmlns:i="&ns_ai;" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">${RECT}</svg>`;
+    const scaled = scaleSvgText(source, 2);
+    expect(scaled).not.toBe(source);
+    const after = placed(scaled);
+    expect([after.width, after.depth, after.dx, after.dz]).toEqual([40, 20, 40, -10]);
   });
 });
 

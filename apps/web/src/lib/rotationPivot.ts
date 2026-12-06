@@ -89,6 +89,8 @@ export function planarFaceCentroid(positions: ArrayLike<number>, hitTriangle: nu
     cy += area * (positions[o + 1] + positions[o + 4] + positions[o + 7]) / 3;
     cz += area * (positions[o + 2] + positions[o + 5] + positions[o + 8]) / 3;
   });
+  // No triangle found in the hit one's own plane (a sliver of a chamfer): no middle, not a NaN pivot.
+  if (!(weight > 0)) return null;
   return { x: cx / weight, y: cy / weight, z: cz / weight };
 }
 
@@ -176,7 +178,8 @@ export function planarFaceTriangles(positions: ArrayLike<number>, hitTriangle: n
   const coords: number[] = [];
   const planar: number[] = [];
   const corners: number[] = [];
-  let seed = 0;
+  // The hit triangle's place among the plane's triangles; -1 while it is not one of them.
+  let seed = -1;
   for (let triangle = 0; triangle < triangleCount; triangle += 1) {
     if (!coplanar(triangle)) continue;
     if (triangle === hitTriangle) seed = planar.length;
@@ -217,6 +220,9 @@ export function planarFaceTriangles(positions: ArrayLike<number>, hitTriangle: n
   // plane round it. Where they make one fan at every corner, what it reached hangs together over edges; when another
   // triangle of the plane meets its box, the plane's other triangles are sorted against it, for those a T-junction joins
   // to it.
+  // The plane fitted round the hit triangle left that triangle itself out: grown from another one, the face would be a
+  // stranger's of the same plane, or nothing at all. The hit triangle stands for the face then, on its own plane.
+  if (seed < 0) return { triangles: [hitTriangle], areas };
   const cornerCount = coords.length / 3;
   const { roundStart, round } = trianglesAtCorners(corners, cornerCount);
   const coordOf = (id: number, axis: number) => coords[id * 3 + axis];
@@ -762,7 +768,9 @@ export function heightPatchKeepingBase(shape: WorkplaneShape, patch: Partial<Wor
   if (typeof height !== "number" || !Number.isFinite(height) || height === shape.height) return patch;
   if ("x" in patch || "z" in patch || "elevation" in patch) return patch;
   if (!shapeIsTurned(shape)) return patch;
-  const up = new THREE.Vector3(0, mirrorSign(shape.mirrorY), 0).applyQuaternion(quaternionForShape(shape));
+  // A mirrored body is mirrored about its own middle, so it fills the same room and its base is still the face below
+  // along the turned up axis; the mirror must not turn that axis round.
+  const up = new THREE.Vector3(0, 1, 0).applyQuaternion(quaternionForShape(shape));
   const side = keep === "top" ? 1 : -1;
   const kept = new THREE.Vector3(shape.x, (shape.elevation ?? 0) + shape.height / 2, shape.z).addScaledVector(up, side * shape.height / 2);
   const centre = kept.addScaledVector(up, -side * height / 2);

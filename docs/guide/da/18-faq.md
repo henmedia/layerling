@@ -16,7 +16,7 @@ Mere: [Hvor dine designs bor](chapter:files-and-saving#hvor-dine-designs-bor)
 
 ### Mine designs er væk. Hvad er der sket?
 
-Designs ligger i én browser på én computer. De er væk, hvis browserens data for siden er blevet slettet, og de vises ikke i en anden browser eller på en anden computer. Safari på Mac, iPhone og iPad sletter en sides data efter syv dage uden besøg, medmindre layerling er installeret som app. Har du en sikkerhedskopi, henter {{ui:dashboard.restoreBackup}} på startsiden dine designs tilbage, med deres mapper og billeder.
+Designs ligger i én browser på én computer. De er væk, hvis browserens data for siden er blevet slettet, og de vises ikke i en anden browser eller på en anden computer. Safari på Mac, iPhone og iPad sletter en sides data efter syv dage uden besøg, medmindre layerling er installeret som app. Har du en sikkerhedskopi, henter {{ui:dashboard.restoreBackup}} på startsiden dine designs tilbage, med deres mapper og billeder. Står et designs kort der stadig, men indholdet mangler, åbner layerling det ikke tomt, så intet gemmes oven i det; hent det tilbage med {{ui:dashboard.restoreBackup}} eller {{ui:backups.title}}. Har designs mistet deres indhold, nævner {{ui:dashboard.backupAll}} dem før sikkerhedskopien, og sikkerhedskopimappen forbliver, som den er, så en ældre sikkerhedskopi, der stadig har dem, ikke overskrives.
 
 Mere: [Dine designs, din sikkerhedskopi](chapter:files-and-saving#dine-designs-din-sikkerhedskopi)
 
@@ -25,6 +25,18 @@ Mere: [Dine designs, din sikkerhedskopi](chapter:files-and-saving#dine-designs-d
 {{ui:dashboard.backupAll}} på startsiden pakker alle designs i én ZIP-fil. Derudover gemmer layerling selv tidligere versioner af hvert design, og i Chrome og Edge kan det skrive hver af dem som en .lyl-fil i en mappe, du vælger. Versionerne i browseren forsvinder, når browserens data forsvinder, så de erstatter hverken ZIP-filen eller mappen.
 
 Mere: [Tidligere versioner](chapter:files-and-saving#tidligere-versioner)
+
+### Hvordan sikkerhedskopierer jeg til en mappe på iPhone eller iPad?
+
+På iPhone og iPad giver {{ui:dashboard.backupAll}} ZIP-filen videre til delingsmenuen. Vælg "Gem i Filer" dér og en mappe, for eksempel på iPad'en eller i iCloud Drive. Tager pakningen længere tid, åbner først et tryk på {{ui:status.backupShareNow}} i beskeden menuen, for Safari kræver et nyt tryk til det. Lukker du menuen uden at gemme, tilbyder beskeden {{ui:status.saveAsDownload}}. Som download spørger Safari, om filen skal hentes "på layerling.com"; det betyder: fra layerling.com.
+
+Mere: [Sikkerhedskopiér og giv videre](chapter:files-and-saving#backing-up-and-passing-on)
+
+### Filer fra Dropbox mangler i layerling på en iPad. Hvad gør jeg?
+
+layerling ser kun det, appen Filer viser, fordi filvinduet på en iPad er systemets. Mangler der mapper eller filer dér, selv om Dropbox-appen viser dem, så åbn Dropbox på iPad'en, gå til Account → Settings → Files og vælg „Convert all to classic integration“. Åbn derefter Filer og se på Dropbox igen.
+
+Mere: [Sikkerhedskopiér og giv videre](chapter:files-and-saving#backing-up-and-passing-on)
 
 ### Hvilke backup-ZIP-filer skal jeg gemme?
 
@@ -43,6 +55,12 @@ Mere: [Sikkerhedskopiér og giv videre](chapter:files-and-saving#sikkerhedskopie
 De designs, der er gemt i den browser, slettes, og det samme gør de tidligere versioner, som layerling gemte dér. En ZIP-fil fra {{ui:dashboard.backupAll}}, dine .lyl-filer og en mappe til sikkerhedskopier på dit drev bliver ikke rørt. Tag først en sikkerhedskopi, og slet så.
 
 Mere: [Dine designs, din sikkerhedskopi](chapter:files-and-saving#dine-designs-din-sikkerhedskopi)
+
+### Mine indstillinger bliver ikke ved nye designs. Hvad gør jeg?
+
+Ændringer i indstillingsvinduet gælder det design, der er åbent. For at hvert nyt design og hver STL- eller 3MF-fil, du åbner, starter med dem, skal du trykke på {{ui:workspace.makeDefault}} nederst i indstillingsvinduet; knappen viser derefter {{ui:workspace.defaultSaved}}. {{ui:inspector.saveDefaults}} i en forms egenskaber gemmer kun størrelse, indstillinger og farve for den slags form. En .lyl-fil har sine egne indstillinger med; {{ui:workspace.useMyDefault}} giver et sådant design dine. På layerling.com ligger standarden i browserens lager, så hvis browserens data ryddes, også når den lukkes, forsvinder den.
+
+Mere: [Indstillingsvinduet](chapter:view-and-workplane#indstillingsvinduet)
 
 ### Hvordan kommer jeg tilbage til en tidligere tilstand?
 
@@ -66,7 +84,7 @@ Mere: [Sikkerhedskopiér og giv videre](chapter:files-and-saving#sikkerhedskopie
 
 ### Er der en app, jeg kan downloade?
 
-layerling installeres fra browseren: så får det sit eget ikon og vindue og starter uden netværk. Der er intet installationsprogram at downloade, og originalen findes kun på layerling.com. **Download eller kør ikke et "layerling"-installationsprogram fra et andet websted:** det kommer ikke fra layerling og kan indeholde malware. Vil du køre din egen kopi, er der en hurtig start til Windows og et Docker-image.
+layerling installeres fra browseren: så får det sit eget ikon og vindue og starter uden netværk. Der er intet installationsprogram at downloade, og der kommer heller ikke et til Windows, macOS, iOS, iPadOS, Linux eller noget andet system: browserversionen kører allerede på næsten alle platforme, en version til hvert system skulle bygges forfra ved hver opdatering og koster penge, og apps til Apple-enheder kan kun bygges på Apple-enheder. Sådanne versioner ville ikke give nogen fordel i hastighed, sikkerhed eller andet, snarere det modsatte: de ville medføre ekstra ballast, fordi hver af dem skulle levere sin egen webserver. Originalen findes kun på layerling.com. **Download eller kør ikke et "layerling"-installationsprogram til noget system fra et andet websted:** det kommer ikke fra layerling og kan indeholde malware. For at være på den sikre side skal du altid kun hente layerling fra layerling.com. Vil du køre din egen kopi, er der en hurtig start til Windows og et Docker-image.
 
 Mere: [Installér som app](chapter:offline-and-install#installer-som-app) og [Kør det selv](chapter:offline-and-install#k-r-det-selv)
 
@@ -99,6 +117,12 @@ Mere: [Visningsbjælken](chapter:view-and-workplane#the-view-bar)
 I Chrome eller Edge åbner du indstillingerne, klikker under {{ui:workspace.controls}} på {{ui:workspace.spaceMouseConnect}} og vælger enheden; det skal kun gøres én gang. Nogle 3D-mus finder browseren også som en spilcontroller: så tager layerling musen i brug, så snart du flytter hætten, uden det klik. Føles en retning forkert, sætter du kryds ved den under knappen; de to måder husker deres krydser hver for sig. Musens ekstra knapper bruges ikke.
 
 Mere: [Bevæge dig rundt](chapter:view-and-workplane#moving-around)
+
+### Et klik på Top på visningsterningen drejer hele mit design rundt. Hvorfor?
+
+Top drejer altid visningen, så pladens forside er nederst. Kiggede du før bagfra eller fra siden, svinger designet rundt for at komme dertil. Vil du beholde visningen drejet, som den står, så åbn indstillingerne og slå {{ui:workspace.viewCubeKeepsTurn}} til under {{ui:workspace.appearance}}: Top og Bund, og tasterne [[5]] og [[6]], ser så lige ned eller op og beholder drejningen, afrundet til nærmeste kvarte omgang.
+
+Mere: [Udseende: visningen](chapter:view-and-workplane#appearance-the-view)
 
 ## AI
 
@@ -134,7 +158,7 @@ Mere: [Antigravity](chapter:ai-with-mcp#antigravity)
 
 ### Hvordan får min egen kopi opdateringer?
 
-Starter du den med genvejen "Start layerling", henter den den nyeste version, hver gang den starter, MCP-serveren med. Er den startet på en anden måde, for eksempel af AI'en med `npm run dev`, forbliver den, som den er: start den fremover med genvejen, eller bed AI'en om at opdatere layerling (`git pull` og `npm install`) og starte den igen. Genstart bagefter også AI-klienten, så den ser nye værktøjer. Kører layerling stadig, åbner genvejen det bare igen: luk først vinduet "layerling server". Vinduet, som genvejen åbner, fortæller, om det opdaterede, eller hvorfor det sprang opdateringen over, for eksempel fordi filer i mappen er ændret. Du skal ikke bruge zip-filen fra udgivelsesnoterne.
+Starter du den med genvejen "Start layerling", henter den den nyeste version, hver gang den starter, MCP-serveren med. Er den startet på en anden måde, for eksempel af AI'en med `npm run dev`, forbliver den, som den er: start den fremover med genvejen, eller bed AI'en om at opdatere layerling (`git pull` og `npm install`) og starte den igen. Genstart bagefter også AI-klienten, så den ser nye værktøjer. Kører layerling stadig, åbner genvejen det bare igen: luk først vinduet "layerling server". Vinduet, som genvejen åbner, fortæller, om det opdaterede, eller hvorfor det sprang opdateringen over, for eksempel fordi filer i mappen er ændret. Vil du beholde versionen og springe opdateringen over, så opret en tom fil med navnet no-update.txt i layerling-mappen; slet den, så kommer opdateringerne igen. Du skal ikke bruge zip-filen fra udgivelsesnoterne.
 
 Mere: [Opsætning](chapter:ai-with-mcp#ops-tning)
 
@@ -166,7 +190,7 @@ Mere: [Dine designs, din sikkerhedskopi](chapter:files-and-saving#dine-designs-d
 
 ### Designet bliver ikke gemt, selv om lageret næsten er tomt. Hvad nu?
 
-Så er browserens lager for layerling.com beskadiget: det afviser enhver skrivning, selv om der er plads, og hverken at slette designs eller en opdatering hjælper. Gem først dine designs: dette ved at eksportere som .lyl, de andre med {{ui:dashboard.backupAll}} på startsiden. Slet så webstedsdata for layerling.com i browserens indstillinger (i Chrome under `chrome://settings/content/all`; det gælder også den installerede app), åbn layerling igen, og hent det hele tilbage med {{ui:dashboard.restoreBackup}}. Kommer beskeden igen, så tjek, hvor meget ledig plads der er tilbage på disken.
+Så er browserens lager for layerling.com beskadiget: det afviser enhver skrivning, selv om der er plads, og hverken at slette designs eller en opdatering hjælper. Gem først dine designs: dette ved at eksportere som .lyl, de andre med {{ui:dashboard.backupAll}} på startsiden. Slet så webstedsdata for layerling.com i browserens indstillinger (i Chrome under `chrome://settings/content/all`; det gælder også den installerede app), åbn layerling igen, og hent det hele tilbage med {{ui:dashboard.restoreBackup}}. Kommer beskeden igen, så tjek, hvor meget ledig plads der er tilbage på disken. Den røde besked kan foldes sammen til en lille stribe med pilen øverst til højre og flyttes i sin titellinje.
 
 Mere: [Dine designs, din sikkerhedskopi](chapter:files-and-saving#dine-designs-din-sikkerhedskopi)
 
@@ -238,7 +262,19 @@ En SVG i flere farver kommer ind som ét legeme pr. farve, så dens fyld kan ikk
 
 Mere: [Import](chapter:files-and-saving#import)
 
+### Hvordan gør jeg en hul importeret model massiv?
+
+En model, der er eksporteret med væg og tomt indre, består af to overflader: den ydre og den indre skal. Markér den, og klik på {{ui:inspector.separateParts}} (findes også i menuen med højreklik): Den indre skal bliver til et selvstændigt legeme. Markér den og slet den, så er den ydre skal tilbage som et massivt legeme. Der skal ikke skæres.
+
+Mere: [Adskil dele](chapter:solids-and-holes#adskil-dele)
+
 ## Rundinger og faser
+
+### Hvordan runder jeg hjørnerne på en kasse eller plade?
+
+Til en ny del tager du {{ui:shape.roundedBox}} fra {{ui:library.section.basic}} i stedet for {{ui:shape.box}}. {{ui:prop.cornerFillet}} i egenskaberne, eller prikken på modellen, sætter radius på de fire lodrette hjørner, og de forbliver runde, når du ændrer størrelsen. {{ui:prop.topBottomFillet}} runder også kanterne foroven og forneden; lad den stå på 0 til en flad plade. På et legeme, der allerede findes: vælg det, klik {{ui:editor.tool.fillet}}, derefter {{ui:edge.verticalEdges}}, sæt størrelsen og klik {{ui:edge.apply}}.
+
+Mere: [Fasning og runding af kanter](chapter:edges-and-hollowing#fasning-og-runding-af-kanter)
 
 ### Hvorfor kan en runding ikke anvendes?
 
@@ -260,6 +296,12 @@ STL, OBJ og 3MF indeholder kun trekanter, og kantværktøjerne virker på mesh m
 
 Mere: [Gør et importeret mesh eksakt](chapter:files-and-saving#g-r-et-importeret-mesh-eksakt)
 
+### Hvorfor ligger kopierne i et cirkelmønster så langt fra hinanden?
+
+Et cirkelmønster drejer kopierne rundt om et centrum, og delens afstand til centrum er radius. Har du ikke sat et rotationspunkt, er centrum midten af pladen. En del uden for midten får derfor en stor cirkel. For en tæt ring sætter du {{ui:array.centerX}} og {{ui:array.centerY}} i mønsteret til delens egen position, eller du klikker på en flade af delen med {{ui:editor.tool.rotationPivot}}, før du åbner mønsteret.
+
+Mere: [Mønstre: række og cirkel](chapter:select-and-arrange#m-nstre-r-kke-og-cirkel)
+
 ## Grupper, huller og størrelser
 
 ### Hvorfor bliver huller ovale, når jeg strækker en gruppe?
@@ -267,6 +309,12 @@ Mere: [Gør et importeret mesh eksakt](chapter:files-and-saving#g-r-et-importere
 En gruppe, der ændres i størrelse, strækker alt i den, som om det var tegnet på gummi. Vælg {{ui:inspector.groupResizeKeepParts}} under {{ui:inspector.groupResize}} i gruppens indstillinger: dele, der når tværs over gruppen, strækkes, og huller og små dele beholder deres størrelse og deres afstand til den nærmeste side.
 
 Mere: [Ændre størrelse på en gruppe: huller og små dele bevares](chapter:solids-and-holes#ndre-st-rrelse-pa-en-gruppe-huller-og-sma-dele-bevares)
+
+### Hvorfor forbliver min cylinder rund, når jeg trækker i én side?
+
+En cylinder har kun én diameter, så hvert håndtag ændrer begge sider på én gang, uanset om {{ui:inspector.keepProportions}} er slået til. Vil du have en oval, så vælg cylinderen og klik på {{ui:inspector.makeEllipse}} i dens egenskaber: den bliver til en {{ui:shape.ellipse}}, det samme legeme, hvis længde og bredde du derefter indstiller hver for sig. En cylinder med affasning, runding eller væg, eller en drejet eller grupperet cylinder, kan ikke ændres sådan; brug {{ui:shape.ellipse}} fra starten i de tilfælde.
+
+Mere: [Formens indstillinger](chapter:shapes#formens-indstillinger)
 
 ### Hvorfor mislykkes gruppering, eller hvorfor har resultatet sprækker?
 
@@ -316,6 +364,12 @@ Markér tre eller flere dele, tryk [[L]] ({{ui:editor.tool.align}}), og klik på
 
 Mere: [Lige store mellemrum](chapter:select-and-arrange#lige-store-mellemrum)
 
+### Hvordan gør jeg bunden af et udhulet legeme tykkere end væggene?
+
+{{ui:editor.tool.hollow}} giver væggene og bunden samme tykkelse. Hul først legemet ud, vælg det derefter og åbn {{ui:faceTool.title}} i gruppen {{ui:editor.section.mirrorPattern}}, klik på indersiden af bunden, vælg {{ui:faceTool.direction.out}}, lad {{ui:faceTool.inset}} stå på 0 og sæt {{ui:faceTool.depth}} til den ekstra tykkelse, for eksempel 2 mm til en 4 mm tyk bund under 2 mm tykke vægge. Klik derefter på {{ui:faceTool.apply}}. Ydermålene forbliver, som de er.
+
+Mere: [Skub en flade ud eller ind](chapter:select-and-arrange#skub-en-flade-ud-eller-ind)
+
 ## Print og eksport
 
 ### STL, 3MF, OBJ eller STEP: hvilken skal jeg vælge?
@@ -326,7 +380,7 @@ Mere: [Eksport](chapter:files-and-saving#eksport)
 
 ### Hvordan får jeg mine farver ind i sliceren?
 
-Eksportér 3MF. Hvert legeme beholder sin farve, og et legeme, der er malet i flere farver, har malingen på sine flader. Bambu Studio og OrcaSlicer spørger ved åbning, hvordan farverne skal mappes til dine filamenter. En fil med mere end én farve har også hver flade malet med sin farves filament, så OrcaSlicer og de slicere, der bygger på den, også får farverne med. Eksportvinduet viser farverne under {{ui:export.colors.title}}, nummereret i den rækkefølge, sliceren gør dem til filament 1, 2, 3 …: kommer farverne byttet om i printet, så tjek hvilket filament hvert nummer fik. To næsten ens farver bliver stadig to filamenter; {{ui:export.colors.merge}} gør dem til én.
+Eksportér 3MF. Hvert legeme beholder sin farve, og et legeme, der er malet i flere farver, har malingen på sine flader. Bambu Studio og OrcaSlicer spørger ved åbning, hvordan farverne skal mappes til dine filamenter. Hvert legeme kommer ind med sin farves filament, som du kan ændre i sliceren; et legeme i flere farver har også sine flader malet med deres filamenter, så OrcaSlicer og de slicere, der bygger på den, også får de farver med. Eksportvinduet viser farverne under {{ui:export.colors.title}}, nummereret i den rækkefølge, sliceren gør dem til filament 1, 2, 3 …: kommer farverne byttet om i printet, så tjek hvilket filament hvert nummer fik. To næsten ens farver bliver stadig to filamenter; {{ui:export.colors.merge}} gør dem til én.
 To vilkårlige andre lægger du sammen under {{ui:export.colors.combine}}: vælg den farve, der forsvinder, og den, den bliver til. Så forsvinder også en farve, du har malet over næsten overalt, men hvis sidste små pletter stadig blev et filament for sig.
 
 Hvis din slicer, f.eks. Creality Print, ikke overtager farverne fra separate emner, så vælg alle dele, klik på {{ui:editor.tool.group}}, slå {{ui:inspector.multicolor}} til ([[Shift+M]]), og eksportér 3MF igen.
@@ -352,6 +406,14 @@ Et vandret hul skal bygge bro foroven, og dér hænger filamentet ned. Et hul me
 Læs mere: [Dråbehul](chapter:threads-and-mechanics#drabehul)
 
 ## Om layerling
+
+### Hvordan bygges layerling, og hvad koster det?
+
+layerling udvikles på fuld tid, hver dag, sammen med AI-agenter. En agent bygger en ændring, andre agenter ser uafhængigt på den, forsøger at finde fejl og tester den, og så går den tilbage til den første til rettelse. Det går frem og tilbage gennem mange runder, og hver runde tager lang tid, fordi hvert trin bliver tjekket ordentligt, før noget går ud. Moduler, som andre har bidraget med til layerling, gennemgår nøjagtig de samme tjek, og det samme gør indberetninger og pull requests fra brugere: AI'en arbejder på det hele.
+
+layerling er gratis, kræver ingen konto og vil forblive gratis. Det er ikke gratis at lave: de AI-agenter, der står bag, koster mange penge hver måned, og layerling er et fuldtidsarbejde, som også skal kunne give et udkomme. En [lille donation](support:) hjælper med at betale for det hele: AI-arbejdet, serveren og udviklerens tid.
+
+Mere: [Kør det selv](chapter:offline-and-install#k-r-det-selv)
 
 ### Er layerling gratis, og må jeg sælge det, jeg designer med det?
 

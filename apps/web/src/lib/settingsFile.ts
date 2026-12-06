@@ -1,5 +1,6 @@
 import { normalizeAppThemePreference, type AppThemePreference } from "@/lib/appTheme";
 import { CUSTOM_SHORTCUTS_STORAGE_KEY, normalizeCustomShortcuts, type CustomShortcuts } from "@/lib/customShortcuts";
+import { FAVORITE_TOOLS_STORAGE_KEY, normalizeFavoriteTools, type FavoriteTools } from "@/lib/favoriteTools";
 import { normalizePrinterPlay, PRINTER_PLAYS_STORAGE_KEY } from "@/lib/printerPlay";
 import { normalizeRibbonHidden, RIBBON_HIDDEN_STORAGE_KEY } from "@/lib/ribbonHidden";
 import { normalizeRibbonOrder, RIBBON_ORDER_STORAGE_KEY } from "@/lib/ribbonOrder";
@@ -11,6 +12,7 @@ import { normalizeToolbarSize, TOOLBAR_SIZE_STORAGE_KEY, type ToolbarSize } from
 import { normalizeViewCubePosition, VIEW_CUBE_POSITION_STORAGE_KEY, type ViewCubePosition } from "@/lib/viewCubePosition";
 import { normalizeWorkspaceProfiles, readWorkspaceProfiles, type WorkspaceProfile } from "@/lib/workspaceProfiles";
 import { APP_THEME_STORAGE_KEY } from "@/lib/appTheme";
+import { CONFIRM_TAB_CLOSE_STORAGE_KEY, normalizeConfirmTabClose } from "@/lib/confirmTabClose";
 import { DEFAULT_SNAP_GRID, normalizeSnapGrid, normalizeWorkspaceSettings } from "@/lib/workplaneSettings";
 import type { GridSize, WorkplaneWorkspaceSettings } from "@/types/layerling";
 
@@ -45,8 +47,12 @@ export type BrowserSettings = {
   ribbonToolOrder?: Record<string, string[]>;
   /** How each group folds (Discussion #1551); read only from a file that has it. */
   ribbonFold?: Record<string, string>;
+  /** The favourites and their bar (Discussion #2327); read only from a file that has them. */
+  favoriteTools?: FavoriteTools;
   /** Whether the view bar is shown and whether the measuring tools have a bar of their own (#2073). */
   viewBars?: { viewBar: boolean; measureBar: boolean };
+  /** "Ask before closing the tab" of this browser (Discussion #2450); only when it chose, read only from a file that has it. */
+  confirmTabClose?: boolean;
   /** The named workspace profiles (#850); read only from a file that has them. */
   workspaceProfiles?: WorkspaceProfile[];
 };
@@ -127,7 +133,14 @@ export function readBrowserSettings(storage: Pick<Storage, "getItem"> | null): B
   } catch {
     ribbonFold = {};
   }
+  let favoriteTools: FavoriteTools;
+  try {
+    favoriteTools = normalizeFavoriteTools(JSON.parse(readText(storage, FAVORITE_TOOLS_STORAGE_KEY) ?? "null"));
+  } catch {
+    favoriteTools = normalizeFavoriteTools(null);
+  }
   const workspaceProfiles = readWorkspaceProfiles(storage);
+  const confirmTabClose = normalizeConfirmTabClose(readText(storage, CONFIRM_TAB_CLOSE_STORAGE_KEY));
   return {
     theme: normalizeAppThemePreference(readText(storage, APP_THEME_STORAGE_KEY)),
     toolbarSize: normalizeToolbarSize(readText(storage, TOOLBAR_SIZE_STORAGE_KEY)),
@@ -140,7 +153,9 @@ export function readBrowserSettings(storage: Pick<Storage, "getItem"> | null): B
     ribbonToolOrder: { ...ribbonToolOrder } as Record<string, string[]>,
     ribbonFold: { ...ribbonFold },
     viewBars: { ...normalizeViewBars(viewBars) },
+    favoriteTools,
     ...(workspaceProfiles.length ? { workspaceProfiles } : {}),
+    ...(confirmTabClose === null ? {} : { confirmTabClose }),
   };
 }
 
@@ -202,6 +217,8 @@ export function parseSettingsFile(text: string): SettingsFile | null {
       ...("ribbonFold" in browser ? { ribbonFold: { ...normalizeRibbonFold(browser.ribbonFold) } } : {}),
       ...("workspaceProfiles" in browser ? { workspaceProfiles: normalizeWorkspaceProfiles(browser.workspaceProfiles) } : {}),
       ...("viewBars" in browser ? { viewBars: { ...normalizeViewBars(browser.viewBars) } } : {}),
+      ...("favoriteTools" in browser ? { favoriteTools: normalizeFavoriteTools(browser.favoriteTools) } : {}),
+      ...(typeof browser.confirmTabClose === "boolean" ? { confirmTabClose: browser.confirmTabClose } : {}),
     },
   };
 }

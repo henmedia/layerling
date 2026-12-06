@@ -534,12 +534,141 @@ describe("a handle: a pull tab or a finger notch (real Manifold kernel, #1230)",
       if ("error" in hinged) throw new Error(JSON.stringify(hinged.error));
       created.push(hinged.lid, hinged.hinge!.knuckles, hinged.handle!.notch!);
       expect(hinged.handle!.notch!.boundingBox().max[2]).toBeLessThan(-18.8 + 1e-3);
-      // With click bumps, the front's is left out: its dimple would thin the wall the notch keeps.
+      // With click bumps, the front's moves along the side off the notch: its dimple would thin the wall the notch keeps.
       const both = lidForSolid(kernel, body, normalizeLidOptions({ ...PLUG, clickBumps: true, handle: "notch" }));
       if ("error" in both) throw new Error(JSON.stringify(both.error));
       created.push(both.lid, both.clickBumps!.dimples, both.handle!.notch!);
-      expect(both.clickBumps!.count).toBe(3);
-      expect(both.clickBumps!.dimples.boundingBox().max[2]).toBeLessThan(10);
+      expect(both.clickBumps!.count).toBe(4);
+      const touching = both.clickBumps!.dimples.intersect(both.handle!.notch!);
+      created.push(touching);
+      expect(touching.volume()).toBeCloseTo(0, 6);
+    } finally {
+      dispose(created);
+    }
+  });
+
+  it("keeps a click bump on every side with a finger notch in every side, moved along it off the notch (Discussion #2378)", async () => {
+    const kernel = await runtime();
+    const created: Solid[] = [];
+    try {
+      const body = openBox(kernel, created, 50, 50);
+      for (const notches of [1, 2, 4]) {
+        const result = lidForSolid(kernel, body, normalizeLidOptions({ ...PLUG, clickBumps: true, handle: "notch", notches }));
+        if ("error" in result) throw new Error(`${notches} notches: ${JSON.stringify(result.error)}`);
+        created.push(result.lid, result.clickBumps!.dimples, result.handle!.notch!);
+        // One bump on every side, moved off the notch where the notch is in the middle.
+        expect(result.clickBumps!.count, `${notches} notches`).toBe(4);
+        expect(result.clickBumps!.dimples.status()).toBe("NoError");
+      }
+    } finally {
+      dispose(created);
+    }
+  });
+
+  it("cuts two finger notches, front and back, or four, one in every side, for a tight lid (Discussion #2378)", async () => {
+    expect(normalizeLidOptions().notches).toBe(1);
+    expect(normalizeLidOptions({ notches: 4 }).notches).toBe(4);
+    expect(normalizeLidOptions({ notches: "2" }).notches).toBe(2);
+    expect(normalizeLidOptions({ notches: 3 }).notches).toBe(1);
+    const kernel = await runtime();
+    const created: Solid[] = [];
+    try {
+      const body = openBox(kernel, created);
+      const one = lidForSolid(kernel, body, normalizeLidOptions({ ...PLUG, handle: "notch" }));
+      const two = lidForSolid(kernel, body, normalizeLidOptions({ ...PLUG, handle: "notch", notches: 2 }));
+      const four = lidForSolid(kernel, body, normalizeLidOptions({ ...PLUG, handle: "notch", notches: 4 }));
+      for (const result of [one, two, four]) {
+        if ("error" in result) throw new Error(JSON.stringify(result.error));
+        created.push(result.lid, result.handle!.notch!);
+        expect(result.handle!.notch!.status()).toBe("NoError");
+      }
+      if ("error" in one || "error" in two || "error" in four) return;
+      // Each notch takes as much as the one at the front: two take twice as much, four four times on a square's sides,
+      // and on this box's longer and shorter sides alike, since each is 16 mm wide and as deep as the wall allows.
+      const volume = one.handle!.notch!.volume();
+      expect(two.handle!.notch!.volume()).toBeCloseTo(2 * volume, 3);
+      expect(four.handle!.notch!.volume()).toBeCloseTo(4 * volume, 3);
+      expect(two.handle!.notch!.decompose().length).toBe(2);
+      expect(four.handle!.notch!.decompose().length).toBe(4);
+      const cutTwo = body.subtract(two.handle!.notch!);
+      const cutFour = body.subtract(four.handle!.notch!);
+      created.push(cutTwo, cutFour);
+      // Two: front (+z) and back (-z), not the sides; each leaves 0.8 mm of the wall.
+      expect(solidAt(kernel, cutTwo, [0, 29, 19.5], created)).toBe(false);
+      expect(solidAt(kernel, cutTwo, [0, 29, -19.5], created)).toBe(false);
+      expect(solidAt(kernel, cutTwo, [0, 29, -18.7], created)).toBe(true);
+      expect(solidAt(kernel, cutTwo, [29.5, 29, 0], created)).toBe(true);
+      expect(solidAt(kernel, cutTwo, [-29.5, 29, 0], created)).toBe(true);
+      // Four: the right (+x) and the left (-x) as well.
+      for (const point of [[0, 29, 19.5], [0, 29, -19.5], [29.5, 29, 0], [-29.5, 29, 0]] as [number, number, number][]) {
+        expect(solidAt(kernel, cutFour, point, created)).toBe(false);
+      }
+      expect(solidAt(kernel, cutFour, [28.7, 29, 0], created)).toBe(true);
+      expect(cutFour.decompose().length).toBe(1);
+      // A lid on a hinge opens only opposite it, so it keeps one notch there.
+      const hinged = lidForSolid(kernel, body, normalizeLidOptions({ ...PLUG, hinge: true, handle: "notch", notches: 4 }));
+      if ("error" in hinged) throw new Error(JSON.stringify(hinged.error));
+      created.push(hinged.lid, hinged.hinge!.knuckles, hinged.handle!.notch!);
+      expect(hinged.handle!.notch!.decompose().length).toBe(1);
+      expect(hinged.handle!.notch!.boundingBox().min[2]).toBeGreaterThan(18.8 - 1e-3);
+      // Click bumps go in the middle of each side, where the four notches are: a dimple there would thin the walls the
+      // notches keep, so each bump moves along its side until it is clear of the notch (Discussion #2378).
+      const bumped = lidForSolid(kernel, body, normalizeLidOptions({ ...PLUG, clickBumps: true, handle: "notch", notches: 4 }));
+      if ("error" in bumped) throw new Error(JSON.stringify(bumped.error));
+      created.push(bumped.lid, bumped.clickBumps!.dimples, bumped.handle!.notch!);
+      expect(bumped.clickBumps!.count).toBe(4);
+    } finally {
+      dispose(created);
+    }
+  });
+
+  it("makes four finger notches narrower on a small body so they keep apart, and refuses them where even that fails (Discussion #2378)", async () => {
+    const kernel = await runtime();
+    const created: Solid[] = [];
+    // A round pot `across` wide, 30 high, with a 2 mm wall and floor, open at the top.
+    const pot = (across: number) => {
+      const outer = kernel.Manifold.cylinder(30, across / 2, across / 2, 96).rotate([-90, 0, 0]);
+      const cavity = kernel.Manifold.cylinder(30, across / 2 - 2, across / 2 - 2, 96).rotate([-90, 0, 0]).translate([0, 2, 0]);
+      const body = outer.subtract(cavity);
+      created.push(outer, cavity, body);
+      return body;
+    };
+    const four = normalizeLidOptions({ ...PLUG, handle: "notch", notches: 4 });
+    try {
+      // Pots of 25 and 22 mm and a 20 mm box with 5 mm walls used to get one merged cut, or a groove all the way round:
+      // now each keeps four notches, every one narrower than 16 mm, with the wall whole between them.
+      for (const body of [pot(25), pot(22), openBox(kernel, created, 20, 20, 5)]) {
+        const result = lidForSolid(kernel, body, four);
+        if ("error" in result) throw new Error(JSON.stringify(result.error));
+        const notch = result.handle!.notch!;
+        const pieces = notch.decompose();
+        const cut = body.subtract(notch);
+        created.push(result.lid, notch, cut, ...pieces);
+        expect(pieces.length).toBe(4);
+        for (const piece of pieces) {
+          const box = piece.boundingBox();
+          expect(Math.max(box.max[0] - box.min[0], box.max[2] - box.min[2])).toBeLessThan(16 - 0.5);
+        }
+        expect(cut.decompose().length).toBe(1);
+        // The wall at the corners, between two notches, keeps its full height.
+        const rim = body.boundingBox().max[1];
+        const corner = (body.boundingBox().max[0] - 1) / Math.SQRT2;
+        expect(solidAt(kernel, cut, [corner, rim - 1, corner], created)).toBe(true);
+      }
+      // A wide body keeps its full 16 mm notches.
+      const wide = lidForSolid(kernel, pot(40), four);
+      if ("error" in wide) throw new Error(JSON.stringify(wide.error));
+      created.push(wide.lid, wide.handle!.notch!);
+      const front = wide.handle!.notch!.decompose().map((piece) => (created.push(piece), piece.boundingBox()));
+      expect(Math.max(...front.map((box) => Math.max(box.max[0] - box.min[0], box.max[2] - box.min[2])))).toBeCloseTo(16, 1);
+      // A 16 mm pot has no room for four notches even at 10 mm wide; one or two still fit.
+      expect(lidForSolid(kernel, pot(16), four)).toEqual({ error: { code: "handleNotchesTouch" } });
+      for (const notches of [1, 2]) {
+        const fewer = lidForSolid(kernel, pot(16), normalizeLidOptions({ ...PLUG, handle: "notch", notches }));
+        if ("error" in fewer) throw new Error(JSON.stringify(fewer.error));
+        created.push(fewer.lid, fewer.handle!.notch!);
+        expect(fewer.handle!.notch!.decompose().length).toBe(notches);
+      }
     } finally {
       dispose(created);
     }

@@ -86,4 +86,10 @@ describe("a free name for an attachment whose name is at the length limit", () =
     const numbered = ["2", "3", "4", "5", "6", "7", "8", "9", "1"].map((number) => cleanAttachmentName(`${number}${odd.slice(1)}`));
     expect(() => freeAttachmentName(countedList([odd, ...numbered]), odd)).not.toThrow();
   });
+
+  it("keeps a name with an extension longer than the limit within the limit", () => {
+    const name = `a.${"x".repeat(ATTACHMENT_LIMITS.nameLength + 30)}`;
+    expect(cleanAttachmentName(name).length).toBe(ATTACHMENT_LIMITS.nameLength);
+    expect(cleanAttachmentName(`notes.${"y".repeat(ATTACHMENT_LIMITS.nameLength - 1)}`).length).toBeLessThanOrEqual(ATTACHMENT_LIMITS.nameLength);
+  });
 });

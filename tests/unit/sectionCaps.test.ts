@@ -76,6 +76,25 @@ describe("the hatch on the cut face (#446)", () => {
     expect(sectionHatchTurned([cube, truffle, seed])).toEqual([false, true, false]);
   });
 
+  it("turns the hatch of a solid shaft in a thin sleeve, whose filled ring is smaller than the shaft", () => {
+    const body = (...loops: SectionLoop[]) => ({ cap: sectionCapMesh(loops), loops });
+    // A sleeve 30 wide with a wall of 1 around a shaft of 28: the ring holds 116 mm2, the shaft 784.
+    const sleeve = body(square(0, 0, 30), square(1, 1, 28));
+    const shaft = body(square(1, 1, 28));
+    expect(sectionCapArea(sleeve.cap)).toBeLessThan(sectionCapArea(shaft.cap));
+    expect(sectionHatchTurned([sleeve, shaft])).toEqual([false, true]);
+    expect(sectionHatchTurned([shaft, sleeve])).toEqual([true, false]);
+    // A pipe in a pipe with a core: each one in turns against the one around it.
+    const inner = body(square(3, 3, 24), square(4, 4, 22));
+    const core = body(square(5, 5, 20));
+    expect(sectionHatchTurned([sleeve, inner, core])).toEqual([false, true, false]);
+    // Two bodies side by side, and one cut into two islands beside a third, stay as they are.
+    const islands = body(square(0, 0, 10), square(40, 0, 10));
+    expect(sectionHatchTurned([islands, body(square(20, 0, 12))])).toEqual([false, false]);
+    // Two solid bodies that overlap: the smaller counts as inside the larger, never the other way round.
+    expect(sectionHatchTurned([body(square(0, 0, 30)), body(square(20, 20, 20))])).toEqual([false, false]);
+  });
+
   it("draws a tile that wraps without a seam", () => {
     const size = 16;
     const texels = sectionHatchTexels(size);

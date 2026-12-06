@@ -24,6 +24,10 @@ import type { ManifoldSolid } from "@/lib/editorMeshCore";
  * the open side, the play behind the box's face, and the tray is pulled out there. Such a tray can carry a knob or a
  * grip bar in the middle of that wall to pull it out by. Either widens at 45 degrees from a narrow neck at the wall to
  * its full size, so it prints without supports on the tray as it stands, and fingers get behind it.
+ *
+ * A box closed at the top and open at one side only (Discussion #2256) gets its tray as a drawer in the same way, which
+ * slides in at that side under the top. The underside of the top is found as the floor is, and the tray's wall ends a
+ * little below it instead of where a lid's lip would begin, since no lid goes on.
  */
 
 export const SHELL_INSERT_PLATE = 0.8;
@@ -38,6 +42,11 @@ export const SHELL_INSERT_WALL = 1.2;
  * are not lowered: the lid's lips stand beside them.
  */
 export const SHELL_INSERT_LID_ROOM = 4.5;
+/**
+ * How far below the underside of a box's closed top a drawer's wall ends, in mm: room for the tray to slide in under a
+ * top that is printed as a bridge and may sag a little.
+ */
+export const SHELL_INSERT_ROOF_ROOM = 1;
 /** The insert's own wall stands at least this high over its plate, in mm; lower, it is left out. */
 const MIN_INSERT_WALL_HEIGHT = 2;
 /** A tray without dividers is at least this high in all, in mm: its plate and the least of a wall. */
@@ -82,7 +91,7 @@ export function shellInsertKnobReach(size: number): number {
 export type ShellInsertError = "notOpen" | "noDividers" | "tooSmall" | "knobClosed" | "knobNoRoom";
 /** The side of the box a tray is pulled out at, as the box stands in the scene: the front is towards +z. */
 export type ShellInsertSide = "front" | "back" | "left" | "right";
-export type ShellInsertResult = { insert: ManifoldSolid; plate: number; height: number; play: number; rim: number; side: ShellInsertSide | null; knob: number } | { error: ShellInsertError };
+export type ShellInsertResult = { insert: ManifoldSolid; plate: number; height: number; play: number; rim: number; side: ShellInsertSide | null; knob: number; roofed: boolean } | { error: ShellInsertError };
 
 const SCENE_TO_UP: Mat4 = [1, 0, 0, 0, 0, 0, 1, 0, 0, -1, 0, 0, 0, 0, 0, 1];
 const UP_TO_SCENE: Mat4 = [1, 0, 0, 0, 0, 0, -1, 0, 0, 1, 0, 0, 0, 0, 0, 1];
@@ -107,7 +116,8 @@ type Kept = { delete?: () => void };
  * stands `height` high over where the tray lies (unset: up to `lidRoom` below the rim), and it lies `seat` above the
  * box's floor, on a shelf ledge whose top is that high, or on the floor itself. A box open at one side as well is
  * closed there by the tray's own wall; `knob` puts a knob or a grip bar of `knobSize` on that wall, and is refused in a
- * box that is closed all round, where it would stand in the box's wall.
+ * box that is closed all round, where it would stand in the box's wall. A box closed at the top and open at one side
+ * only takes a plain tray as well, which stands up to `SHELL_INSERT_ROOF_ROOM` below the top's underside (`roofed`).
  */
 export function shellInsertForSolids(runtime: ManifoldToplevel, divided: ManifoldSolid, smooth: ManifoldSolid, options: { play?: number; plate?: number; also?: ManifoldSolid | null; wall?: number; lidRoom?: number; plain?: boolean; height?: number; seat?: number; knob?: ShellInsertKnobKind; knobSize?: number } = {}): ShellInsertResult {
   const play = Math.min(MAX_SHELL_INSERT_PLAY, Math.max(MIN_SHELL_INSERT_PLAY, options.play ?? SHELL_INSERT_PLAY));
@@ -152,11 +162,39 @@ export function shellInsertForSolids(runtime: ManifoldToplevel, divided: Manifol
       sideOpen = true;
       atRim = openingAt(rim);
     }
+    // A box closed at the top and open at a side only (Discussion #2256): halfway up its walls do not close round its
+    // inside, which the hull of them does, and `ceiling` is the top's underside, the highest height at which it is still
+    // open. The tray then goes in at the side below it, not from above. A box closed all round, whose walls close round
+    // its inside halfway up as well, has no way in.
+    let ceiling = rim;
+    let roofed = false;
+    if (plain && atRim.area() < MIN_AREA) {
+      // Halfway up first; a floor thicker than half the box (#2466) fills that height, so then every 2 mm down from the
+      // rim: no inside a tray fits into is lower than that.
+      const heights = [(bottom + top) / 2];
+      for (let height = rim - 1; height > bottom; height -= 2) heights.push(height);
+      const start = heights.find((height) => {
+        const across = keep(box.slice(height));
+        return keep(filled(across).subtract(across)).area() < MIN_AREA && openingAt(height).area() >= MIN_AREA;
+      });
+      if (start !== undefined) {
+        let below = start;
+        let above = rim;
+        while (above - below > FOUND) {
+          const middle = (above + below) / 2;
+          if (openingAt(middle).area() >= MIN_AREA) below = middle;
+          else above = middle;
+        }
+        roofed = true;
+        ceiling = below;
+        atRim = openingAt(ceiling);
+      }
+    }
     if (atRim.area() < MIN_AREA) return { error: "notOpen" };
     if (options.knob && !sideOpen) return { error: "knobClosed" };
     // The floor: the lowest height at which the box is open, found between the bottom and the rim.
     let closed = bottom;
-    let open = rim;
+    let open = ceiling;
     while (open - closed > FOUND) {
       const middle = (open + closed) / 2;
       if (openingAt(middle).area() >= MIN_AREA) open = middle;
@@ -170,8 +208,9 @@ export function shellInsertForSolids(runtime: ManifoldToplevel, divided: Manifol
     let wallTop: number;
     let section: CrossSection | null = null;
     if (plain) {
-      // A tray has no dividers to take its height from: as high as it is set, and no higher than where a lid's lip begins.
-      const room = Math.round((top - lidRoom) * 1000) / 1000;
+      // A tray has no dividers to take its height from: as high as it is set, and no higher than where a lid's lip begins,
+      // or under a closed top a little below its underside.
+      const room = Math.round((roofed ? ceiling - SHELL_INSERT_ROOF_ROOM : top - lidRoom) * 1000) / 1000;
       wallTop = options.height !== undefined && options.height > 0 ? Math.min(room, floor + options.height) : room;
       if (wall <= 0 || wallTop - floor - plate < MIN_INSERT_WALL_HEIGHT) return { error: "tooSmall" };
     } else {
@@ -199,19 +238,25 @@ export function shellInsertForSolids(runtime: ManifoldToplevel, divided: Manifol
     // The insert's own wall round the compartments: up to the room a lid's lip needs below the box's rim, no higher than
     // the dividers, and not at all where that leaves too little. The dividers stand on above it as high as they are, so
     // the lid's lips go down beside them and each compartment is closed from its neighbours as with fixed dividers.
-    const rimTop = Math.min(wallTop, Math.round((top - lidRoom) * 1000) / 1000);
+    const rimTop = Math.min(wallTop, Math.round((roofed ? ceiling - SHELL_INSERT_ROOF_ROOM : top - lidRoom) * 1000) / 1000);
     const rimmed = wall > 0 && rimTop - floor - plate >= MIN_INSERT_WALL_HEIGHT;
     if (rimmed && rimTop < wallTop - 0.05) steps.add(rimTop);
     const heights = [...steps].sort((a, b) => b - a);
     // From the rim down: what is open at a height and at every height above it, so what goes down into the box.
-    let free = atRim;
-    if (wallTop < rim) free = keep(free.intersect(openingAt(wallTop - FOUND)));
-    // A tray that rests on a ledge passes every ledge above it on its way in: the whole way down is looked at.
-    if (plain) for (let z = rim - TRAY_WAY_STEP; z > floor + plate; z -= TRAY_WAY_STEP) free = keep(free.intersect(openingAt(z)));
+    // Under a closed top the tray slides in at the side, so only the heights it stands at count: rounded edges where the
+    // top meets the walls, above its wall, do not narrow it.
+    let free = roofed ? openingAt(wallTop - FOUND) : atRim;
+    if (!roofed && wallTop < rim) free = keep(free.intersect(openingAt(wallTop - FOUND)));
+    // A tray that rests on a ledge passes every ledge above it on its way in: the way down to each height is looked at
+    // as well. Only the way above a height narrows what stands there, so a box that is wider at the top than lower down
+    // keeps its tray as wide as it is up there, and a ledge below a height does not narrow it.
     const levels: { z: number; free: CrossSection }[] = [];
+    let passed = roofed ? wallTop : rim;
     for (const z of heights) {
+      if (plain) for (let at = passed - TRAY_WAY_STEP; at > Math.max(z, floor + plate); at -= TRAY_WAY_STEP) free = keep(free.intersect(openingAt(at)));
       free = keep(free.intersect(openingAt(z)));
       levels.push({ z, free });
+      passed = Math.min(passed, z);
     }
     // Slabs from each height up to the one above it, each with the outline that is free at its own foot.
     const slabs: ManifoldSolid[] = [];
@@ -259,7 +304,8 @@ export function shellInsertForSolids(runtime: ManifoldToplevel, divided: Manifol
         let body: ManifoldSolid;
         if (options.knob === "bar") {
           // A bar: the whole section, both halves, drawn out along the wall. It leaves the corners of the tray free.
-          const width = Math.max(knobSize, Math.min(knobSize * KNOB_BAR_WIDTH, along - 2 * (wall + 2)));
+          // Never wider than the tray itself, or its ends would reach into the box's side walls and the tray would not go in.
+          const width = Math.min(along, Math.max(knobSize, Math.min(knobSize * KNOB_BAR_WIDTH, along - 2 * (wall + 2))));
           const whole = keep(new runtime.CrossSection([[...profile.map(([across, out]) => [out, across] as [number, number]), ...profile.slice(1, -1).reverse().map(([across, out]) => [out, -across] as [number, number])].reverse()], "Positive"));
           // Drawn out along z, then turned so that it runs along x, stands up along y and points out along +z.
           body = keep(keep(keep(whole.extrude(width)).translate([0, 0, -width / 2])).rotate([0, -90, 0]));
@@ -279,7 +325,7 @@ export function shellInsertForSolids(runtime: ManifoldToplevel, divided: Manifol
     if (!pieces.length || pieces[0].volume() < 1) return { error: "tooSmall" };
     const insert = pieces[0].transform(UP_TO_SCENE);
     // `rim`: how high the insert's own wall stands over the box's floor; 0 without one.
-    return { insert, plate, height: wallTop - floor, play, rim: rimmed ? rimTop - floor : 0, side, knob: knobSize };
+    return { insert, plate, height: wallTop - floor, play, rim: rimmed ? rimTop - floor : 0, side, knob: knobSize, roofed };
   } finally {
     Array.from(new Set(created)).forEach((value) => value.delete?.());
   }

@@ -8,7 +8,7 @@ export function pathWire(cad: OcctKernel, path: OrderedCadSketchPath) {
     const forward = segment.startId === from.id;
     const first = forward ? from.handleOut : from.handleIn;
     const second = forward ? to.handleIn : to.handleOut;
-    if (segment.kind !== "line" && first && second) {
+    if ((segment.kind ?? "line") !== "line" && first && second) {
       // A rounded corner is a circle: build it as one (a cylinder wall), not as a free-form curve.
       const middle = circularArcMidpoint(from, first, second, to);
       if (middle) return cad.makeArcEdge({ x: from.x, y: 0, z: from.z }, { x: middle.x, y: 0, z: middle.z }, { x: to.x, y: 0, z: to.z });

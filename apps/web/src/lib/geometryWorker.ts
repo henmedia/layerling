@@ -17,12 +17,14 @@ import type { HeightColourPlan } from "@/lib/threemfImport";
 import type { MeshExportFile, MeshExportFormat } from "@/lib/meshExportFile";
 import type { ModelSplitPlane } from "@/lib/modelSplit";
 import type { SplitConnectorOptions } from "@/lib/splitConnectors";
+import { meshOffsetPositions, type MeshOffsetResult } from "@/lib/meshOffset";
+import { openWallPositions, type OpenWallResult, type ShellOpenWall } from "@/lib/shellOpenWall";
 import { simplifyTrianglePositions, type SimplifiedMesh, type SimplifyOptions } from "@/lib/meshSimplify";
 import { importedShapesFromObj, type ObjImportResult } from "@/lib/objImport";
 import { importedShapeFromStl, type MeshPlacement, type StlReadOptions } from "@/lib/stlImport";
 import { importedShapesFromStepFile, type StepFileImport } from "@/lib/stepFileImport";
 import type { StepExportResult } from "@/lib/stepExport";
-import type { WorkplaneShape } from "@/types/layerling";
+import type { ShellSide, WorkplaneShape } from "@/types/layerling";
 
 /**
  * Grouping, cutting and splitting in workers/geometry.worker.ts, so the editor does not freeze
@@ -515,12 +517,12 @@ export async function exportShapesToStepOffThread(shapes: readonly WorkplaneShap
  * the file had been picked. A design with text in it is written on the page, where the fonts are; so is one the
  * worker fails on, so an export never goes wrong only because it was moved.
  */
-export async function meshExportFileOffThread(shapes: readonly WorkplaneShape[], format: MeshExportFormat, title: string): Promise<MeshExportFile> {
-  const onPage = async () => (await import("@/lib/meshExportFile")).meshExportFile([...shapes], format, title);
+export async function meshExportFileOffThread(shapes: readonly WorkplaneShape[], format: MeshExportFormat, title: string, thumbnail?: Uint8Array): Promise<MeshExportFile> {
+  const onPage = async () => (await import("@/lib/meshExportFile")).meshExportFile([...shapes], format, title, thumbnail);
   if (containsText(shapes)) return onPage();
   const timedOut = new Error(t("status.computeTimedOut"));
   try {
-    return await runGeometryTask<MeshExportFile>("meshExport", { shapes: [...shapes], format, title }, onPage, () => {
+    return await runGeometryTask<MeshExportFile>("meshExport", { shapes: [...shapes], format, title, thumbnail }, onPage, () => {
       throw timedOut;
     });
   } catch (error) {
@@ -558,6 +560,26 @@ export function simplifyTrianglePositionsOffThread(positions: ArrayLike<number>,
   return runGeometryTask("simplify", { positions: Array.isArray(positions) ? positions : Array.from(positions), target, options }, () => simplifyTrianglePositions(positions, target, options), () => {
     throw new Error(t("status.computeTimedOut"));
   }, signal, true);
+}
+
+/**
+ * A mesh body grown or shrunk by rolling a ball over it (meshOffsetPositions in lib/meshOffset.ts, Issue #1562), off the
+ * page: up to a few seconds for a few thousand triangles.
+ */
+export function meshOffsetPositionsOffThread(shape: WorkplaneShape, distance: number, shrink: boolean): Promise<MeshOffsetResult> {
+  return runGeometryTask<MeshOffsetResult>("meshOffset", { shape, distance, shrink }, () => meshOffsetPositions(shape, distance, shrink), () => {
+    throw new Error(t("status.computeTimedOut"));
+  });
+}
+
+/**
+ * A hollowed body with Voronoi cells cut through its wall (openWallPositions in lib/shellOpenWall.ts, Discussion #1880),
+ * off the page: a second or two for a few hundred cells.
+ */
+export function openWallPositionsOffThread(outer: WorkplaneShape, hollowed: WorkplaneShape, settings: ShellOpenWall, wall: number, openSides: ShellSide[]): Promise<OpenWallResult> {
+  return runGeometryTask<OpenWallResult>("openWall", { outer, hollowed, settings, wall, openSides }, () => openWallPositions(outer, hollowed, settings, wall, openSides), () => {
+    throw new Error(t("status.computeTimedOut"));
+  });
 }
 
 /** The mesh the worker keeps for the simplify panel: the list it was read from, and the key it is kept under. */

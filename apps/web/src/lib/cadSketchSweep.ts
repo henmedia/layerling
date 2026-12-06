@@ -1,7 +1,7 @@
 import type { OcctKernel, ShapeHandle } from "occt-wasm";
 import { SweepLaw, SweepMode, TransitionMode } from "occt-wasm";
 import { cadSketchRegions, orderedCadSketchPaths, type CadSketchRegion, type OrderedCadSketchPath, type OrderedCadSketchStep } from "@/lib/sketchCadProfile";
-import { circularArcMidpoint } from "@/lib/sketchCircularArc";
+import { circularArcCenter, circularArcMidpoint } from "@/lib/sketchCircularArc";
 import { isConstructionSegment } from "@/lib/sketchConstruction";
 import { pathWire } from "@/lib/sketchCadWire";
 import type { SketchProfile, SweepAnchor } from "@/types/layerling";
@@ -48,11 +48,83 @@ function pathStartingAt(path: OrderedCadSketchPath, pointId: string): OrderedCad
   return { ...path, points, steps };
 }
 
+/** The values a cubic Bezier curve turns round at between its ends, along one axis. */
+function bezierTurns(p0: number, p1: number, p2: number, p3: number): number[] {
+  // The derivative, a t^2 + 2 b t + c, is zero there.
+  const a = p3 - 3 * p2 + 3 * p1 - p0;
+  const b = p2 - 2 * p1 + p0;
+  const c = p1 - p0;
+  const scale = Math.max(Math.abs(a), Math.abs(b), Math.abs(c));
+  if (!(scale > 0)) return [];
+  const roots: number[] = [];
+  if (Math.abs(a) < 1e-12 * scale) {
+    if (Math.abs(b) > 1e-12 * scale) roots.push(-c / (2 * b));
+  } else {
+    const under = b * b - a * c;
+    if (under >= 0) roots.push((-b - Math.sqrt(under)) / a, (-b + Math.sqrt(under)) / a);
+  }
+  return roots.filter((t) => t > 0 && t < 1).map((t) => {
+    const u = 1 - t;
+    return u * u * u * p0 + 3 * u * u * t * p1 + 3 * u * t * t * p2 + t * t * t * p3;
+  });
+}
+
+/** The outermost points of the circle a round side is built as, where the arc from its start over its middle to its end passes them. */
+function arcTurns(from: Plane, middle: Plane, to: Plane, centre: Plane): Plane[] {
+  const radius = Math.hypot(from.x - centre.x, from.z - centre.z);
+  const angle = (point: Plane) => Math.atan2(point.z - centre.z, point.x - centre.x);
+  const start = angle(from);
+  // Half the arc is less than half a turn, so the side its middle lies on is the way it runs.
+  const way = (from.x - centre.x) * (middle.z - centre.z) - (from.z - centre.z) * (middle.x - centre.x) >= 0 ? 1 : -1;
+  const along = (value: number) => (((way * (value - start)) % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
+  const sweep = along(angle(to));
+  return [0, 1, 2, 3]
+    .map((quarter) => (quarter * Math.PI) / 2)
+    .filter((quarter) => along(quarter) < sweep)
+    .map((quarter) => ({ x: centre.x + radius * Math.cos(quarter), z: centre.z + radius * Math.sin(quarter) }));
+}
+
+/** How far the cross-section reaches, as the body is built from it (see sectionEdges): its curves count with their outermost points, not only with their ends (#400). */
 function profileBounds(regions: CadSketchRegion[]) {
-  const points = regions.flatMap((region) => [region.outer, ...region.holes].flatMap((path) => path.points));
-  const xs = points.map((point) => point.x);
-  const zs = points.map((point) => point.z);
-  return { minX: Math.min(...xs), maxX: Math.max(...xs), minZ: Math.min(...zs), maxZ: Math.max(...zs) };
+  let minX = Infinity;
+  let maxX = -Infinity;
+  let minZ = Infinity;
+  let maxZ = -Infinity;
+  const includeX = (x: number) => {
+    minX = Math.min(minX, x);
+    maxX = Math.max(maxX, x);
+  };
+  const includeZ = (z: number) => {
+    minZ = Math.min(minZ, z);
+    maxZ = Math.max(maxZ, z);
+  };
+  for (const region of regions) {
+    for (const path of [region.outer, ...region.holes]) {
+      for (const point of path.points) {
+        includeX(point.x);
+        includeZ(point.z);
+      }
+      for (const { segment, from, to } of path.steps) {
+        const forward = segment.startId === from.id;
+        const first = forward ? from.handleOut : from.handleIn;
+        const second = forward ? to.handleIn : to.handleOut;
+        // A side without both handles is built as a straight line: its ends are all of it.
+        if ((segment.kind ?? "line") === "line" || !first || !second) continue;
+        const middle = circularArcMidpoint(from, first, second, to);
+        const centre = middle && circularArcCenter(from, first, second, to);
+        if (middle && centre) {
+          for (const point of arcTurns(from, middle, to, centre)) {
+            includeX(point.x);
+            includeZ(point.z);
+          }
+          continue;
+        }
+        bezierTurns(from.x, first.x, second.x, to.x).forEach(includeX);
+        bezierTurns(from.z, first.z, second.z, to.z).forEach(includeZ);
+      }
+    }
+  }
+  return { minX, maxX, minZ, maxZ };
 }
 
 /** The x in the sketch that runs along the path: the middle of the cross-section, or its left or right edge. */
@@ -105,7 +177,7 @@ const SMOOTH_TURN = 1e-3;
 
 function isCurved({ segment, from, to }: OrderedCadSketchStep) {
   const forward = segment.startId === from.id;
-  return segment.kind !== "line" && Boolean(forward ? from.handleOut && to.handleIn : from.handleIn && to.handleOut);
+  return (segment.kind ?? "line") !== "line" && Boolean(forward ? from.handleOut && to.handleIn : from.handleIn && to.handleOut);
 }
 
 /** How far the path turns at each point between two of its pieces, in radians. */
@@ -128,7 +200,7 @@ function stepDirection({ segment, from, to }: OrderedCadSketchStep): Plane {
   const forward = segment.startId === from.id;
   const first = forward ? from.handleOut : from.handleIn;
   const second = forward ? to.handleIn : to.handleOut;
-  const candidates: Plane[] = segment.kind !== "line" && first && second ? [first, second, to] : [to];
+  const candidates: Plane[] = (segment.kind ?? "line") !== "line" && first && second ? [first, second, to] : [to];
   for (const target of candidates) {
     const dx = target.x - from.x;
     const dz = target.z - from.z;
@@ -151,7 +223,7 @@ function sectionEdges(cad: OcctKernel, outline: OrderedCadSketchPath, start: Pla
     const forward = segment.startId === from.id;
     const first = forward ? from.handleOut : from.handleIn;
     const second = forward ? to.handleIn : to.handleOut;
-    if (segment.kind !== "line" && first && second) {
+    if ((segment.kind ?? "line") !== "line" && first && second) {
       const middle = circularArcMidpoint(from, first, second, to);
       if (middle) return cad.makeArcEdge(map(from), map(middle), map(to));
       return cad.makeBezierEdge([map(from), map(first), map(second), map(to)]);

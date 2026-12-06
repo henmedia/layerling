@@ -2,15 +2,19 @@
 
 import { GuideHelpLink } from "@/components/GuideHelpLink";
 import { FocusModeBar } from "@/components/workplane/FocusModeBar";
+import { FavoriteContextMenu, FavoritesFloatingBar, FavoritesRibbonGroup, TOUCH_HOLD_MS, TOUCH_SLOP, type FavoriteItem, type FavoriteMenuState } from "@/components/workplane/FavoritesBar";
+import { setFavoriteToolLabels, useFavoriteTools } from "@/lib/favoriteTools";
 import { ProjectNameField } from "@/components/workplane/ProjectNameField";
 import { comboLabel } from "@/lib/keyNames";
 import { pressedKey } from "@/lib/keyPressed";
+import { editorKeysHeld } from "@/lib/editorKeyTargets";
+import { markEscapeHandled } from "@/lib/escapeHandled";
 import { FOCUS_MODE_CHANGE_EVENT, FOCUS_MODE_SHORTCUT } from "@/lib/focusMode";
 import { ShapeMenuPanel } from "@/components/workplane/ShapeMenuPanel";
 import { ShapeLibraryList } from "@/components/workplane/ShapeLibraryList";
 import { AlertTriangle, PanelLeft, ArchiveRestore, ArrowDownToLine, ArrowLeftRight, BookmarkPlus, ArrowUpFromLine, BookOpen, Check, CircleHelp, Percent, Circle as CircleIcon, Eye, EyeOff, Hexagon as HexagonIcon, ListTree, Maximize2, Minimize2, Palette, Pentagon as PentagonIcon, Pin, PinOff, Rotate3d, Route as RouteIcon, ScanEye, Search, Sparkles, Square as SquareIcon, Star as StarIcon, Triangle as TriangleIcon, X } from "lucide-react";
 import { OPEN_FILE_BACKUPS_EVENT } from "@/lib/fileBackups";
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent } from "react";
 import { createPortal } from "react-dom";
 import { useWheelField } from "@/lib/useWheelField";
 import { wheelNextValue } from "@/lib/wheelValueStep";
@@ -44,7 +48,8 @@ import { createHoverOpener, type HoverOpener } from "@/lib/hoverOpen";
 
 
 /** Die Befehle der Suche, die im Verlaufsblick wach bleiben: sie aendern nichts am Entwurf. */
-export const HISTORY_VIEW_COMMANDS = new Set(["history", "export", "guide", "shortcuts"]);
+// Attachments open read-only in the history view (attachmentsLocked), as their File button does.
+export const HISTORY_VIEW_COMMANDS = new Set(["history", "export", "attachments", "guide", "shortcuts"]);
 export type ToolbarMode = "geometry" | "sketch";
 
 export const sketchReferenceIcons = {
@@ -174,6 +179,8 @@ export const MODIFY_SECTIONS = [
 type ModifySection = (typeof MODIFY_SECTIONS)[number][0];
 /** Library entries that open a tool on the selected body instead of adding a shape. */
 const LIBRARY_TOOL_IDS: ReadonlySet<string> = new Set(["threadInsert", "magnetPocket"]);
+/** Up to this many favourites in the ribbon, their group folds last; more fold first (Discussion #2327). */
+export const FAVORITES_FOLD_LAST = 6;
 
 const MODIFY_SECTION_ICONS: Record<ModifySection, ComponentType> = {
   pattern: ToolbarMirrorIcon,
@@ -251,6 +258,7 @@ export function SecondaryToolbar({
   canAlign,
   canModifySelection,
   canEdgeModify,
+  canOffset,
   edgeModifierKind,
   canGroup,
   canIntersect,
@@ -446,6 +454,8 @@ export function SecondaryToolbar({
   /** Something is selected and none of it is locked: the Modify and Arrange tools may act on it. */
   canModifySelection: boolean;
   canEdgeModify: boolean;
+  /** One body or several that Offset can take, each on its own. */
+  canOffset: boolean;
   edgeModifierKind: CadModifierKind | null;
   canGroup: boolean;
   canIntersect: boolean;
@@ -829,7 +839,8 @@ export function SecondaryToolbar({
       }
       return;
     }
-    onAddShape({ ...shape, name: shapeAssetLabel(shape) });
+    // A building part keeps the plain name: it is then called after the part it is, not after its style's tile.
+    onAddShape({ ...shape, name: shape.kind === "archPart" ? shape.name : shapeAssetLabel(shape) });
     closeShapesAfterPick();
   };
   const addSketchShapeFromMenu = (primitive: SketchPrimitive) => {
@@ -847,6 +858,17 @@ export function SecondaryToolbar({
   const simpleMode = useSimpleMode();
   // Buttons and groups taken out of the ribbon in the settings (#1519); the command search and the keys still have them.
   const ribbonHidden = useRibbonHidden();
+  // Favourites (Discussion #2327): tools of any group, gathered in a group of their own or in a bar over the view.
+  const favorites = useFavoriteTools();
+  const [favoriteMenu, setFavoriteMenu] = useState<FavoriteMenuState | null>(null);
+  const closeFavoriteMenu = useCallback(() => setFavoriteMenu(null), []);
+  /** A finger held on a button or a shape: let go without moving, it opens the favourites menu as a right click does. */
+  const longPressRef = useRef<{ pointerId: number; x: number; y: number; timer: number; held: boolean; moved: boolean; target: HTMLElement } | null>(null);
+  /** Set by a long press that opened the menu: the tap that ends it neither clicks the button nor puts the shape in. */
+  const longPressFiredRef = useRef(false);
+  // On a touch screen a shape is put in with a tap; draggable, an iPad's long press started its own drag and cancelled the
+  // press that opens the favourites menu (as for the favourites' slots).
+  const [coarsePointer] = useState(() => typeof window !== "undefined" && typeof window.matchMedia === "function" && window.matchMedia("(pointer: coarse)").matches);
   // The order of the groups set in the settings (#1519, #1502): every section carries its place as a CSS order, and the two
   // wrappers of the groups lay their sections out as if they were not there (globals.css), so a group can move anywhere.
   const ribbonOrder = useRibbonOrder();
@@ -921,6 +943,8 @@ export function SecondaryToolbar({
     // bar) is not worth keeping here.
     const openOnShortcut = (event: KeyboardEvent) => {
       if (!(event.ctrlKey || event.metaKey) || event.shiftKey || event.altKey || pressedKey(event) !== "k") return;
+      // Not over a dialog that holds the keys, nor behind the start page (Antigravity, round 20).
+      if (editorKeysHeld()) return;
       event.preventDefault();
       openPaletteRef.current();
     };
@@ -962,7 +986,9 @@ export function SecondaryToolbar({
     if (!shapesOpen) return;
     // Pinned open, a click elsewhere is the click that puts the shape, and Esc cancels the placing: neither closes the panel.
     const closeOnPointerDown = (event: PointerEvent) => {
-      if (!shapesPinnedRef.current && !shapesMenuRef.current?.contains(event.target as Node)) setShapesOpen(false);
+      // The favourite "Add shape" toggles the panel itself: closed here, its click would only open it again.
+      const onFavorite = event.target instanceof Element && event.target.closest('[data-favorite-slot="shapes-panel"]');
+      if (!shapesPinnedRef.current && !onFavorite && !shapesMenuRef.current?.contains(event.target as Node)) setShapesOpen(false);
     };
     const closeOnEscape = (event: KeyboardEvent) => {
       // An Esc that takes back what an input method is composing in the shape search is not one for the panel.
@@ -981,17 +1007,20 @@ export function SecondaryToolbar({
     const closeOnPointerDown = (event: PointerEvent) => {
       if (!visibilityMenuRef.current?.contains(event.target as Node)) setVisibilityOpen(false);
     };
+    // Ahead of the editor, which would otherwise take the selection away with the same key (Antigravity, round 20).
     const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setVisibilityOpen(false);
+      if (event.key !== "Escape" || event.isComposing) return;
+      markEscapeHandled(event);
+      setVisibilityOpen(false);
     };
     const closeOnViewportChange = () => setVisibilityOpen(false);
     window.addEventListener("pointerdown", closeOnPointerDown);
-    window.addEventListener("keydown", closeOnEscape);
+    window.addEventListener("keydown", closeOnEscape, true);
     window.addEventListener("resize", closeOnViewportChange);
     window.addEventListener("scroll", closeOnViewportChange, true);
     return () => {
       window.removeEventListener("pointerdown", closeOnPointerDown);
-      window.removeEventListener("keydown", closeOnEscape);
+      window.removeEventListener("keydown", closeOnEscape, true);
       window.removeEventListener("resize", closeOnViewportChange);
       window.removeEventListener("scroll", closeOnViewportChange, true);
     };
@@ -1091,7 +1120,7 @@ export function SecondaryToolbar({
     { id: "hollow", section: "edges", label: t("editor.tool.hollow"), icon: ToolbarHollowIcon, action: onHollow, enabled: canEdgeModify, active: hollowActive, needs: need("oneBody") },
     { id: "lid", section: "edges", label: t("editor.tool.lid"), icon: ToolbarLidIcon, action: onLid, enabled: canLid || lidActive, active: lidActive, needs: need("solid") },
     { id: "cableChannel", section: "edges", label: t("editor.tool.cableChannel"), icon: ToolbarCableChannelIcon, action: onCableChannel, enabled: canCableChannel || cableChannelActive, active: cableChannelActive, needs: need("oneSolid") },
-    { id: "offset", section: "edges", label: t("editor.tool.offset"), icon: ToolbarOffsetIcon, action: onOffset, enabled: canEdgeModify, active: offsetActive, needs: need("oneBody") },
+    { id: "offset", section: "edges", label: t("editor.tool.offset"), icon: ToolbarOffsetIcon, action: onOffset, enabled: canOffset, active: offsetActive, needs: need("body") },
     { id: "deleteFace", section: "edges", label: t("editor.tool.deleteFace"), icon: ToolbarDeleteFaceIcon, action: onDeleteFace, enabled: canEdgeModify, active: deleteFaceActive, needs: need("oneBody") },
     { id: "simplify", section: "surface", label: t("editor.tool.simplify"), icon: ToolbarSimplifyIcon, action: onSimplify, enabled: canSimplify, active: simplifyActive, needs: need("mesh") },
     { id: "makeExact", section: "surface", label: t("editor.tool.makeExact"), icon: ToolbarMakeExactIcon, action: onMakeExact, enabled: canMakeExact && !makeExactBusy, active: makeExactBusy, needs: need("exactMesh") },
@@ -1123,10 +1152,11 @@ export function SecondaryToolbar({
         className="shape-menu-item"
         key={shape.id}
         type="button"
+        data-favorite-id={LIBRARY_TOOL_IDS.has(shape.id) ? undefined : `shape-${shape.id}`}
         title={shapeAssetMenuLabel(shape).replace(/\s+/g, " ")}
         aria-label={shapeAssetMenuLabel(shape).replace(/\s+/g, " ")}
         style={{ "--shape-default-color": shapeAssetColor(shape, shapeCustomizations[shape.kind]) } as CSSProperties}
-        draggable={!LIBRARY_TOOL_IDS.has(shape.id)}
+        draggable={!coarsePointer && !LIBRARY_TOOL_IDS.has(shape.id)}
         disabled={LIBRARY_TOOL_IDS.has(shape.id) && !canHolePattern && !threadInsertActive}
         onClick={() => {
           if (suppressNextShapeClickRef.current) {
@@ -1146,6 +1176,10 @@ export function SecondaryToolbar({
           }
           const start = touchShapeStartRef.current;
           touchShapeStartRef.current = null;
+          // A long press opens the favourites menu instead (Discussion #2327).
+          if (longPressFiredRef.current) {
+            return;
+          }
           if (!start || start.id !== shape.id || Math.hypot(event.clientX - start.x, event.clientY - start.y) > 8) {
             return;
           }
@@ -1198,12 +1232,12 @@ export function SecondaryToolbar({
   }
 
   /** `inFold`: the copy on a folded group's button, which leaves the tool's name for MCP and tests to the one in the group. */
-  function toolButton(tool: ToolbarTool, inFold: boolean) {
+  function toolButton(tool: ToolbarTool, inFold: boolean, inFavorites = false, badge?: { className: string; node: ReactNode }) {
     const { id, icon: Icon, action, label } = tool;
     // Im Verlaufsblick schlaeft jedes Werkzeug ausser dem, das ihn beendet -
     // wirklich, nicht nur im Aussehen: eine Auswahl aus der Zeit davor darf
     // kein Loeschen freischalten, waehrend die Flaeche etwas anderes zeigt.
-    const enabled = tool.enabled && (!historyViewActive || id === "history");
+    const enabled = tool.enabled && (!historyViewActive || HISTORY_VIEW_COMMANDS.has(id));
     const active = "active" in tool && Boolean(tool.active);
     const missing = missingForTool({ id, enabled, needs: "needs" in tool ? tool.needs : undefined }, historyViewActive, selectionFacts);
     const hint = missing ?? ("hint" in tool && tool.hint ? tool.hint : null);
@@ -1213,10 +1247,11 @@ export function SecondaryToolbar({
     // by hovering it (a donor's mail, 29.10.2026).
     return (
       <button
-        className={`toolbar-icon ${enabled ? "" : "disabled"} ${active ? "active" : ""}`}
+        className={`toolbar-icon ${enabled ? "" : "disabled"} ${active ? "active" : ""}${badge ? ` ${badge.className}` : ""}`}
         key={id}
-        data-layerling-tool={inFold ? undefined : id}
+        data-layerling-tool={inFold || inFavorites ? undefined : id}
         data-collapse-action={inFold ? true : undefined}
+        data-favorite-id={id}
         aria-label={label}
         title={`${hint ? `${label}: ${hint}` : label}${COMMAND_SHORTCUTS[id] ? ` (${comboLabel(COMMAND_SHORTCUTS[id])})` : ""}`}
         onPointerEnter={onHover}
@@ -1225,6 +1260,7 @@ export function SecondaryToolbar({
         aria-disabled={enabled ? undefined : true}
       >
         <Icon />
+        {badge?.node}
       </button>
     );
   }
@@ -1420,14 +1456,14 @@ export function SecondaryToolbar({
   const renderFileButton = (tool: { id: string }) => {
     if (tool.id === "import") {
       return (
-        <button key="import" className="action-icon-button" aria-label={t("editor.import")} title={`${t("editor.import")} (${comboLabel(COMMAND_SHORTCUTS.import)})`} onClick={() => onTopPanel("import")} disabled={historyViewActive}>
+        <button key="import" className="action-icon-button" data-favorite-id="import" aria-label={t("editor.import")} title={`${t("editor.import")} (${comboLabel(COMMAND_SHORTCUTS.import)})`} onClick={() => onTopPanel("import")} disabled={historyViewActive}>
             <ToolbarImportIcon />
           </button>
       );
     }
     if (tool.id === "export") {
       return (
-        <button key="export" className="action-icon-button" aria-label={t("editor.export")} title={`${t("editor.export")} (${comboLabel(COMMAND_SHORTCUTS.export)})`} onClick={() => onTopPanel("export")}>
+        <button key="export" className="action-icon-button" data-favorite-id="export" aria-label={t("editor.export")} title={`${t("editor.export")} (${comboLabel(COMMAND_SHORTCUTS.export)})`} onClick={() => onTopPanel("export")}>
             <ToolbarVectorExportIcon />
           </button>
       );
@@ -1436,6 +1472,7 @@ export function SecondaryToolbar({
     return (
       <button
             key="attachments"
+            data-favorite-id="attachments"
             className={`action-icon-button ${attachmentCount > 0 ? "has-attachments" : ""}`}
             aria-label={attachmentsLabel}
             title={attachmentsLabel}
@@ -1471,8 +1508,118 @@ export function SecondaryToolbar({
   ].filter((group) => group.tools.length > 0);
   setRibbonLayout(layoutGroups.sort((one, other) => ribbonOrder.indexOf(one.group as (typeof ribbonOrder)[number]) - ribbonOrder.indexOf(other.group as (typeof ribbonOrder)[number])));
 
+  // Favourites (Discussion #2327). Every button of the 3D ribbon can be one, and so can a shape of the library: a
+  // favourite is drawn here by the same function as in its own group, so it is greyed out with the same hint, and taken
+  // out of its group (#1519) it stays among the favourites. Only what the editor offers now is shown.
+  const favoriteSources = new Map<string, { tool: ToolbarTool; group: string }>();
+  leftTools.slice(0, 4).forEach((tool) => favoriteSources.set(tool.id, { tool, group: "clipboard" }));
+  leftTools.slice(4).forEach((tool) => favoriteSources.set(tool.id, { tool, group: "history" }));
+  visibilityTools.forEach((tool) => favoriteSources.set(tool.id, { tool, group: "visibility" }));
+  combineTools.forEach((tool) => favoriteSources.set(tool.id, { tool, group: "combine" }));
+  modifyGroups.forEach((entry) => entry.tools.forEach((tool) => favoriteSources.set(tool.id, { tool, group: entry.group })));
+  arrangeTools.forEach((tool) => favoriteSources.set(tool.id, { tool, group: "arrange" }));
+  const fileFavorite = (id: string, label: string, icon: typeof ToolbarImportIcon, panel: TopPanel) => {
+    if (fileToolsShipped.some((tool) => tool.id === id)) favoriteSources.set(id, { tool: { id, label, icon, action: () => onTopPanel(panel), enabled: true }, group: "manage" });
+  };
+  fileFavorite("import", t("editor.import"), ToolbarImportIcon, "import");
+  fileFavorite("export", t("editor.export"), ToolbarVectorExportIcon, "export");
+  fileFavorite("attachments", attachmentsLabel, ToolbarAttachmentsIcon, "attachments");
+  favoriteSources.set("shapes-panel", { tool: { id: "shapes-panel", label: t("editor.addShape"), icon: ToolbarShapeAddIcon, action: toggleShapesPanel, enabled: true, active: shapesOpen }, group: "shapes" });
+  // Named also while the mode or profile hides them, so the settings' list never shows a bare id.
+  const favoriteLabels: Record<string, string> = { import: t("editor.import") };
+  favoriteSources.forEach(({ tool }, id) => { favoriteLabels[id] = tool.label; });
+  libraryShapeAssets.forEach((shape) => {
+    if (!LIBRARY_TOOL_IDS.has(shape.id)) favoriteLabels[`shape-${shape.id}`] = shapeAssetMenuLabel(shape).replace(/\s+/g, " ");
+  });
+  setFavoriteToolLabels(favoriteLabels);
+  const favoriteItems: FavoriteItem[] = toolbarMode === "geometry" ? favorites.ids.flatMap((id): FavoriteItem[] => {
+    const source = favoriteSources.get(id);
+    // As in their groups: Clipboard follows the profile, Visibility is there unless the simple mode hides the whole
+    // group, File and Shapes are listed above as offered.
+    const shown = availableInRibbon(id) || (source?.group === "clipboard" && profileToolVisible(profile, id, true))
+      || (source?.group === "visibility" && !simpleMode) || source?.group === "manage" || source?.group === "shapes";
+    // The clip shows its dot here too while the design has attachments.
+    const badge = id === "attachments" && attachmentCount > 0 ? { className: "has-attachments", node: <span className="attachments-indicator" aria-hidden="true" /> } : undefined;
+    if (source) return shown ? [{ id, label: source.tool.label, group: source.group, node: toolButton(source.tool, false, true, badge) }] : [];
+    const shape = id.startsWith("shape-") ? shownShapeAssets.find((entry) => `shape-${entry.id}` === id && !LIBRARY_TOOL_IDS.has(entry.id)) : undefined;
+    if (!shape) return [];
+    const label = favoriteLabels[id];
+    return [{
+      id,
+      label,
+      group: "shapes",
+      node: (
+        <button
+          className={`toolbar-icon favorite-shape-button ${historyViewActive ? "disabled" : ""}`}
+          type="button"
+          data-favorite-id={id}
+          aria-label={label}
+          title={historyViewActive ? `${label}: ${t("editor.needs.historyView")}` : label}
+          aria-disabled={historyViewActive ? true : undefined}
+          onClick={historyViewActive ? undefined : () => addShapeFromMenu(shape)}
+        >
+          <img src={shape.menuIcon} alt="" draggable={false} />
+        </button>
+      ),
+    }];
+  }) : [];
+  const onToolbarContextMenu = (event: ReactMouseEvent) => {
+    if (toolbarMode !== "geometry" || !(event.target instanceof Element)) return;
+    const target = event.target.closest<HTMLElement>("[data-favorite-id]");
+    const id = target?.dataset.favoriteId;
+    if (!target || !id) return;
+    event.preventDefault();
+    event.stopPropagation();
+    // Android Chrome sends a context menu while the finger still lies on a favourite: the long press opens the menu
+    // once the finger is let go, and a favourite held to be moved must not get a menu over the bar in between.
+    if (longPressRef.current || longPressFiredRef.current) return;
+    setFavoriteMenu({ id, label: favoriteLabels[id] ?? target.getAttribute("aria-label") ?? id, x: event.clientX, y: event.clientY, inBar: Boolean(target.closest("[data-favorite-slot]")) });
+  };
+
+  const endLongPress = () => {
+    if (longPressRef.current) window.clearTimeout(longPressRef.current.timer);
+    longPressRef.current = null;
+  };
+  const longPressHandlers = {
+    onPointerDownCapture: (event: ReactPointerEvent) => {
+      endLongPress();
+      if (event.pointerType !== "touch" || toolbarMode !== "geometry" || !(event.target instanceof Element)) return;
+      const target = event.target.closest<HTMLElement>("[data-favorite-id]");
+      if (!target) return;
+      const press = { pointerId: event.pointerId, x: event.clientX, y: event.clientY, timer: 0, held: false, moved: false, target };
+      press.timer = window.setTimeout(() => { press.held = true; }, TOUCH_HOLD_MS);
+      longPressRef.current = press;
+    },
+    onPointerMoveCapture: (event: ReactPointerEvent) => {
+      const press = longPressRef.current;
+      if (!press || press.pointerId !== event.pointerId || Math.hypot(event.clientX - press.x, event.clientY - press.y) <= TOUCH_SLOP) return;
+      if (press.held) press.moved = true;
+      else endLongPress();
+    },
+    onPointerUpCapture: (event: ReactPointerEvent) => {
+      const press = longPressRef.current;
+      if (!press || press.pointerId !== event.pointerId) return;
+      endLongPress();
+      if (!press.held || press.moved) return;
+      const id = press.target.dataset.favoriteId;
+      if (!id) return;
+      longPressFiredRef.current = true;
+      window.setTimeout(() => { longPressFiredRef.current = false; }, 400);
+      setFavoriteMenu({ id, label: favoriteLabels[id] ?? press.target.getAttribute("aria-label") ?? id, x: press.x, y: press.y, inBar: Boolean(press.target.closest("[data-favorite-slot]")) });
+    },
+    onPointerCancelCapture: endLongPress,
+    onClickCapture: (event: ReactMouseEvent) => {
+      if (!longPressFiredRef.current) return;
+      longPressFiredRef.current = false;
+      event.preventDefault();
+      event.stopPropagation();
+    },
+  };
+
   return (
-    <div className="secondary-toolbar">
+    <div className="secondary-toolbar" onContextMenu={onToolbarContextMenu} {...longPressHandlers}>
+      {favoriteMenu ? <FavoriteContextMenu menu={favoriteMenu} favorites={favorites} onClose={closeFavoriteMenu} /> : null}
+      {favorites.floating && favoriteItems.length > 0 ? <FavoritesFloatingBar items={favoriteItems} favorites={favorites} anchor={toolbarContentRef.current} /> : null}
       {paletteOpen ? <CommandPalette commands={buildPaletteCommands()} onClose={() => setPaletteOpen(false)} /> : null}
       <div ref={toolbarContentRef} className={`toolbar-mode-content ${toolbarMode}${ribbonPinned && !simpleMode ? " ribbon-pinned" : ""}`}>
         {toolbarMode === "geometry" ? (
@@ -1501,6 +1648,7 @@ export function SecondaryToolbar({
               className={`shape-menu-trigger ${shapesOpen ? "active" : ""}`}
               aria-label={t("editor.addShape")}
               aria-expanded={shapesOpen}
+              data-favorite-id="shapes-panel"
               onClick={toggleShapesFromButton}
             >
               <ToolbarShapeAddIcon />
@@ -1685,6 +1833,16 @@ export function SecondaryToolbar({
           {fileShown.map(renderFileButton)}
         </div>
       </div>
+      ) : null}
+      {!favorites.floating && favoriteItems.length > 0 ? (
+        <FavoritesRibbonGroup
+          items={favoriteItems}
+          foldBox={collapseBox(t("favorites.title"), StarIcon)}
+          // Beside File wherever File stands. A few favourites are the last group to fold, as they hold what is used most;
+          // a long row of them folds first (before File's 1; 0 would mean never), or it would push every other group into
+          // its button.
+          sectionProps={{ ...foldProps("favorites", favoriteItems.length <= FAVORITES_FOLD_LAST ? 20 : 0.5), style: { order: sectionOrder.manage } }}
+        />
       ) : null}
           </>
         ) : (

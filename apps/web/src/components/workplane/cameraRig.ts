@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import type { ThreeState } from "@/components/workplane/ViewportOverlays";
 import { orthographicFramingZoom, perspectiveFramingDistance } from "@/lib/cameraFraming";
-import { orbitOffsetByDrag, poleDirectionKeepingTurn, viewCubeAngles, viewFaceDirection, type ViewCubeFace } from "@/lib/viewCubeDrag";
+import { orbitOffsetByDrag, poleDirectionKeepingTurn, viewCubeAngles, viewCubeYawNear, viewFaceDirection, type ViewCubeFace } from "@/lib/viewCubeDrag";
 import { cameraTurn, cameraTurnOffset, pivotSlide, pivotSlidePoint, prefersReducedMotion, type CameraTurn } from "@/lib/viewCubeTransition";
 import { readStartView, type DesignView } from "@/lib/designView";
 import { zoomDistanceScale } from "@/lib/workplaneSettings";
@@ -323,7 +323,10 @@ export function syncViewCube(state: CameraRig, cube: HTMLDivElement | null) {
   }
 
   const { pitch, yaw } = viewCubeAngles(state.camera.position.clone().sub(state.controls.target));
-  cube.style.transform = `rotateX(${-pitch}deg) rotateY(${-yaw}deg)`;
+  // Turned past the back, the cube goes on the short way rather than spinning round once (Discussion #2325).
+  const shown = viewCubeYawNear(yaw, cube.dataset.yaw === undefined ? undefined : Number(cube.dataset.yaw));
+  cube.dataset.yaw = String(shown);
+  cube.style.transform = `rotateX(${-pitch}deg) rotateY(${-shown}deg)`;
 }
 
 /** A zoom step of the buttons or the + and - keys: the flat view enlarges, the normal view moves closer to its pivot. */

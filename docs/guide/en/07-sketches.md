@@ -44,8 +44,10 @@ Click a third point the arc runs through.
 Click a point and drag in the direction the line should carry on, as with the pen tool in Illustrator or Inkscape.
 => The further you drag, the more it bends.
 => The stretch to the new point bends along while you drag, so you see what you get.
+=> After you let go, the dashed line to the pointer bends too: it shows the next stretch as a click would draw it.
 > Coming from Tinkercad and just want to click points? Take the {{ui:sketch.smooth}}.
 > The first stretch only bends at its start if you drag at the first point too. Just clicked, the line leaves that point straight; to bend it later, select the point with {{ui:sketch.select}} and drag its handle.
+> A point you only click pulls nothing: between two clicked points the line stays straight, as in Tinkercad. Its handles are still shown, so you can bend it later.
 :::
 
 ::: icon=smooth {{ui:sketch.smooth}} | [[3]]
@@ -249,8 +251,8 @@ A construction line helps you place points without becoming part of the body. It
 - Switch on {{ui:sketch.construction}} in the {{ui:sketch.group.draw}} group. New lines, those typed by measure too, are then construction lines. The button switches back to normal lines.
 - A line you have drawn already becomes a construction line when you click it and choose {{ui:sketch.makeConstruction}}. {{ui:sketch.makeSolid}} makes it a normal line again.
 - New points snap to where a construction line crosses another line, a blue ring shows it, and to the ends of the construction line. That is how you put a corner on a middle, at a fixed distance from an edge or on a crossing, without calculating.
-- New points also snap to the middle of every straight line of the sketch, to the centre of every circle and rounded corner, and to the middles of the sides of a body shown underneath (#624). A point that is being dragged ignores the middle of its own lines.
-- A selection you drag snaps with its middle (#1236): the centre of a circle or the middle of a rectangle lands on the ends, corners and middles of the other lines, on the centres of circles, where construction lines cross and on the corners of a body underneath; a blue ring shows where. A shape dragged in from {{ui:sketch.addShape}} lands with its middle on these points too. Hold [[Alt]] to keep to the grid only.
+- New points also snap to the middle of every straight line of the sketch, to the centre of every circle and rounded corner, and to the middles of the sides of a body shown underneath. A point that is being dragged ignores the middle of its own lines.
+- A selection you drag snaps with its middle: the centre of a circle or the middle of a rectangle lands on the ends, corners and middles of the other lines, on the centres of circles, where construction lines cross and on the corners of a body underneath; a blue ring shows where. A shape dragged in from {{ui:sketch.addShape}} lands with its middle on these points too. Hold [[Alt]] to keep to the grid only.
 - {{ui:sketch.fromMiddle}} in the {{ui:sketch.group.draw}} group draws a line from its middle: click the middle first, then the end, and the line runs the same length to the other side. The middle becomes a point of its own. Click the button again to draw normal lines.
 - A construction line does not cut the outline apart where it crosses it. When revolving it may lie to the right of the axis too.
 
@@ -276,7 +278,7 @@ A sketch with several outlines makes one body, and outlines that overlap merge i
 
 When revolving, you draw half the cross-section **to the left of the axis** shown in the sketch. Next to it you see a 3D preview of the revolve. It shows at once what the body will look like. You can turn, shift and zoom it with the mouse; the small button in its top right corner, or a double click on it, brings back the first view. The outline must be closed, or you build an open line as a stroke, see below. At the end click {{ui:sketch.finishRevolve}}. The other bodies of the design are shown from the front, in the same view as the profile, with the axis standing at the middle: draw the profile next to them or above them. The body stands where you drew it, and the horizontal line through the middle of the sketch is the ground: a profile drawn above it gives a body that stands higher, and its lowest point is the foot of the body. For a bigger radius, move the profile further from the axis, past the edge of the plate if need be: the plate grows with the sketch, its grid follows when you let go, and the minus button zooms out until all of it fits.
 
-A revolved body is an exact body, like an extruded one: it takes chamfers and fillets, and you can hollow it, for a cup or a vase. A body revolved with an older layerling is a mesh; open {{ui:inspector.editSketch}} and finish it again to make it exact. A profile that reaches across the axis cannot be built exactly and becomes a mesh, as before.
+A revolved body is an exact body, like an extruded one: it takes chamfers and fillets, and you can hollow it, for a cup or a vase. A body revolved with an older layerling is a mesh; open {{ui:inspector.editSketch}} and finish it again to make it exact. A profile that reaches across the axis cannot be built exactly and becomes a mesh, as before. If you scale a revolved body in the 3D editor, round or in height, its sketch takes the new size: the profile is scaled across the axis and in height from its foot, so the body stays as large as you made it when you edit the sketch again. A scaling the profile cannot follow, an oval one for example, leaves the body as it stands, and a notice says so.
 
 **Smoother round faces: {{ui:prop.revolveSmoothness}}.** An exact revolved body is cut into small flat facets for the view, the export and the print, and on a large pot they can show on the print. Select the body and set {{ui:prop.revolveSmoothness}} in the properties panel to {{ui:prop.revolveSmoothnessFine}} or {{ui:prop.revolveSmoothnessExtraFine}}: the round faces are cut finer, at the cost of more triangles and a slower design. A helix or a mesh revolve has {{ui:prop.sides}} for this instead.
 

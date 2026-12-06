@@ -23,6 +23,7 @@ import {
   type SurfaceTextureCarbonWeave,
   type SurfaceTextureBrickBond,
   type SurfaceTextureSidingBoards,
+  type SurfaceTextureRoofType,
   type SurfaceTextureTimberBracing,
   type SurfaceTextureBarkType,
   type SurfaceTextureCrackStart,
@@ -148,6 +149,8 @@ export const SURFACE_TEXTURE_LABELS: {
   brickBond: Record<SurfaceTextureBrickBond, MessageKey>;
   brickBondHint: Record<SurfaceTextureBrickBond, MessageKey>;
   sidingBoards: Record<SurfaceTextureSidingBoards, MessageKey>;
+  roofType: Record<SurfaceTextureRoofType, MessageKey>;
+  roofTypeHint: Record<SurfaceTextureRoofType, MessageKey>;
   timberBracing: Record<SurfaceTextureTimberBracing, MessageKey>;
   timberBracingHint: Record<SurfaceTextureTimberBracing, MessageKey>;
   barkType: Record<SurfaceTextureBarkType, MessageKey>;
@@ -173,6 +176,7 @@ export const SURFACE_TEXTURE_LABELS: {
     siding: "surfaceTexture.siding",
     timber: "surfaceTexture.timber",
     stones: "surfaceTexture.stones",
+    roof: "surfaceTexture.roof",
     squares: "surfaceTexture.squares",
     triangles: "surfaceTexture.triangles",
     knit: "surfaceTexture.knit",
@@ -214,6 +218,8 @@ export const SURFACE_TEXTURE_LABELS: {
     flemish: "surfaceTexture.bondFlemishHint",
   },
   sidingBoards: { level: "surfaceTexture.sidingLevel", upright: "surfaceTexture.sidingUpright" },
+  roofType: { shingles: "surfaceTexture.roofShingles", shakes: "surfaceTexture.roofShakes", slate: "surfaceTexture.roofSlate", tiles: "surfaceTexture.roofTiles", beaver: "surfaceTexture.roofBeaver", metal: "surfaceTexture.roofMetal" },
+  roofTypeHint: { shingles: "surfaceTexture.roofShinglesHint", shakes: "surfaceTexture.roofShakesHint", slate: "surfaceTexture.roofSlateHint", tiles: "surfaceTexture.roofTilesHint", beaver: "surfaceTexture.roofBeaverHint", metal: "surfaceTexture.roofMetalHint" },
   timberBracing: { none: "surfaceTexture.timberNone", braces: "surfaceTexture.timberBraces", cross: "surfaceTexture.timberCross", knee: "surfaceTexture.timberKnee", mixed: "surfaceTexture.timberMixed" },
   timberBracingHint: {
     none: "surfaceTexture.timberNoneHint",
@@ -246,6 +252,10 @@ export const SURFACE_TEXTURE_LABELS: {
     folds: "surfaceTexture.imageFolds",
     fingerprint: "surfaceTexture.imageFingerprint",
     rosettes: "surfaceTexture.imageRosettes",
+    spiral: "surfaceTexture.imageSpiral",
+    dartboard: "surfaceTexture.imageDartboard",
+    circles: "surfaceTexture.imageCircles",
+    treeRings: "surfaceTexture.imageTreeRings",
     own: "surfaceTexture.imageOwn",
   },
   tiling: { repeat: "surfaceTexture.tilingRepeat", mirror: "surfaceTexture.tilingMirror", kaleidoscope: "surfaceTexture.tilingKaleidoscope", staggered: "surfaceTexture.tilingStaggered", once: "surfaceTexture.tilingOnce" },
@@ -574,6 +584,8 @@ export function surfaceTexturedShape(shape: WorkplaneShape, positions: ArrayLike
     ...(more.length ? { surfaceTextureLayers: more } : {}),
     locked: false,
     hidden: shape.hidden,
+    pinnedSizes: shape.pinnedSizes,
+    pinnedSelections: shape.pinnedSelections,
   });
   // The body under the relief is kept as a fillet keeps the body before it, with the frame the
   // textured body stands in: moved, turned or scaled later, the body comes back the same way.
@@ -615,7 +627,7 @@ export function surfacePatternBundle(
   if (!way || shape.hole || positions.length < 9 || part.length < 9) return null;
   // The body: raised, the very body as it was (still a box, still its own settings); cut in, the textured mesh.
   const body = way === "outward"
-    ? canonicalizeShape({ ...shape, id: createLocalId(shape.kind), locked: false, hidden: false })
+    ? canonicalizeShape({ ...shape, id: createLocalId(shape.kind), locked: false, hidden: false, pinnedSizes: undefined, pinnedSelections: undefined })
     : canonicalizeShape({ id: createLocalId("mesh"), name: shape.name, kind: "mesh", color: shape.color, rotation: 0, rotationX: 0, rotationZ: 0, ...placedMesh(positions), locked: false, hidden: false });
   const pattern = canonicalizeShape({ id: createLocalId("mesh"), name: look.patternName, kind: "mesh", color: look.color, rotation: 0, rotationX: 0, rotationZ: 0, ...placedMesh(part), locked: false, hidden: false });
   const group = groupedShape([body, pattern]);
@@ -630,6 +642,8 @@ export function surfacePatternBundle(
     ...(more.length ? { surfaceTextureLayers: more } : {}),
     locked: false,
     hidden: shape.hidden,
+    pinnedSizes: shape.pinnedSizes,
+    pinnedSelections: shape.pinnedSelections,
   });
   return canonicalizeShape({
     ...bundle,

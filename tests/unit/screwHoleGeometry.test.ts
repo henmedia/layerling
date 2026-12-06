@@ -124,4 +124,42 @@ describe("screw holes", () => {
       expect(geometry.boundingBox?.max.x).toBeCloseTo(3.3, 2);
     });
   });
+
+  describe("holes thinner than their pocket or shaft (Antigravity round 15)", () => {
+    it("keeps a counterbore and a countersink of any small height inside that height", () => {
+      for (const kind of ["counterbore", "countersink", "doubleCountersink"] as const) {
+        for (let step = 1; step <= 40; step += 1) {
+          const height = step / 100;
+          const profile = screwHoleProfile({ kind, width: 6.4, height, screwHoleShaft: 3.4 });
+          profile.forEach((point, index) => {
+            expect(point.y, `${kind} ${height}`).toBeGreaterThanOrEqual(0);
+            expect(point.y, `${kind} ${height}`).toBeLessThanOrEqual(height);
+            if (index > 0) expect(point.y, `${kind} ${height}`).toBeGreaterThanOrEqual(profile[index - 1].y);
+          });
+          // The shaft and the pocket or cone both keep a height of their own.
+          if (kind !== "doubleCountersink") expect(profile[1].y, `${kind} ${height}`).toBeGreaterThan(0);
+          if (kind !== "doubleCountersink") expect(profile[1].y, `${kind} ${height}`).toBeLessThan(height);
+          const geometry = createScrewHoleGeometry({ kind, width: 6.4, depth: 6.4, height, screwHoleShaft: 3.4 });
+          geometry.computeBoundingBox();
+          expect(geometry.boundingBox!.min.y, `${kind} ${height}`).toBeGreaterThanOrEqual(-1e-6);
+          expect(geometry.boundingBox!.max.y, `${kind} ${height}`).toBeLessThanOrEqual(height + 1e-6);
+        }
+      }
+      // 0.05 mm: the pocket's step lay 0.05 mm below the bottom, the countersink's rim 0.15 mm above the top.
+      expect(screwHoleProfile({ kind: "counterbore", width: 6.4, height: 0.05, screwHoleShaft: 3.4 })[1].y).toBeCloseTo(0.0125, 9);
+      expect(screwHoleProfile({ kind: "countersink", width: 6.4, height: 0.05, screwHoleShaft: 3.4 }).at(-1)!.y).toBe(0.05);
+    });
+
+    it("leaves every hole that had room as it was", () => {
+      expect(normalizeScrewHoleHeadDepth(undefined, 0.14)).toBe(0.1);
+      expect(normalizeScrewHoleHeadDepth(0.05, 0.2)).toBe(0.1);
+      expect(normalizeScrewHoleHeadDepth(undefined, 0.3)).toBe(0.1);
+      expect(normalizeScrewHoleHeadDepth(undefined, 12)).toBe(3.2);
+      expect(normalizeScrewHoleHeadDepth(20, 12)).toBe(11.8);
+      // The countersink's cone at 0.25 mm and above: what the full 0.2 mm of shaft leaves.
+      expect(screwHoleProfile({ kind: "countersink", width: 6.6, height: 0.25, screwHoleShaft: 3.4 })[1].y).toBeCloseTo(0.2, 12);
+      expect(screwHoleProfile({ kind: "countersink", width: 6.6, height: 1, screwHoleShaft: 3.4 })[1].y).toBeCloseTo(0.2, 12);
+      expect(screwHoleProfile({ kind: "countersink", width: 6.6, height: 8, screwHoleShaft: 3.4 })[1].y).toBeCloseTo(6.4, 9);
+    });
+  });
 });

@@ -156,7 +156,8 @@ function writeObj(meshes: readonly ObjExportMesh[], line: (text: string) => void
 export function exportMeshesToObj(meshes: readonly ObjExportMesh[]) {
   const lines: string[] = [];
   writeObj(meshes, (text) => lines.push(text));
-  return lines.join("\n");
+  // Ended with a line break: without one Bambu Studio's reader dropped the last triangle (Issue #2435).
+  return `${lines.join("\n")}\n`;
 }
 
 /**
@@ -170,5 +171,6 @@ export function exportMeshesToObjBytes(meshes: readonly ObjExportMesh[]): Uint8A
     chunks.write(first ? text : `\n${text}`);
     first = false;
   });
+  chunks.write("\n");
   return chunks.bytes();
 }

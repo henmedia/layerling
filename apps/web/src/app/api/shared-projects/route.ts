@@ -676,9 +676,15 @@ async function renameFolder(root: string, folder: string, name: string) {
   if (wanted === current) throw new RequestFailure("That folder is already called that", 409);
   const target = path.join(path.dirname(folder), wanted);
   // A file system that ignores case reports the folder itself as being in the
-  // way when only the spelling of the name changes. That one is allowed.
+  // way when only the spelling of the name changes. That one is allowed. One
+  // that minds case may hold a second folder of exactly that name, which
+  // rename() would replace if it is empty - so the parent's own listing decides.
   const sameFolderInOtherCase = wanted.toLowerCase() === current.toLowerCase();
-  if (!sameFolderInOtherCase && await fs.stat(target).then(() => true, () => false)) {
+  if (sameFolderInOtherCase) {
+    if ((await fs.readdir(path.dirname(folder))).includes(wanted)) {
+      throw new RequestFailure("A folder of that name is already there", 409);
+    }
+  } else if (await fs.stat(target).then(() => true, () => false)) {
     throw new RequestFailure("A folder of that name is already there", 409);
   }
   await fs.rename(folder, target);
@@ -855,14 +861,25 @@ async function copyProject(root: string, folder: string, requestedName: string, 
 
     const copyPath = path.join(folder, copyFileName);
     copyLock = await acquireLock(copyPath);
-    // COPYFILE_EXCL rather than asking first: between a question and a write
-    // somebody else could take the name.
-    await fs.copyFile(filePath, copyPath, fsConstants.COPYFILE_EXCL).catch((error: unknown) => {
-      if ((error as NodeJS.ErrnoException).code === "EEXIST") {
-        throw new RequestFailure("A project of that name is already in that folder", 409);
-      }
-      throw error;
-    });
+    if (await fs.lstat(copyPath).then(() => true, () => false)) {
+      throw new RequestFailure("A project of that name is already in that folder", 409);
+    }
+    // Copied beside it under a hidden name and put in place in one step, as an upload is: a list read while a large
+    // design is being copied does not show half of it. The name is held by the lock; a file of that name made from
+    // outside meanwhile is still not overwritten (link fails on it, where rename would replace it).
+    const copyTemporary = path.join(folder, `.${copyFileName}.${randomUUID()}.tmp`);
+    try {
+      await fs.copyFile(filePath, copyTemporary, fsConstants.COPYFILE_EXCL);
+      await fs.link(copyTemporary, copyPath).catch(async (error: unknown) => {
+        if ((error as NodeJS.ErrnoException).code === "EEXIST") {
+          throw new RequestFailure("A project of that name is already in that folder", 409);
+        }
+        // A file system without hard links: the lock keeps the name.
+        await fs.rename(copyTemporary, copyPath);
+      });
+    } finally {
+      await fs.unlink(copyTemporary).catch(() => undefined);
+    }
 
     const copyStat = await fs.stat(copyPath);
     const copyRevision = revisionForStat(copyStat);
@@ -1150,7 +1167,7 @@ export async function POST(request: Request) {
 
     const { projectBytes: bytes, thumbnailBytes, description } = await sharedProjectRequestBytes(request, requestLimit);
     if (bytes.byteLength > LYL_LIMITS.archiveBytes) return NextResponse.json({ error: ".lyl file exceeds the shared storage size limit" }, { status: 413 });
-    const summary = await inspectLylProjectPackage(bytes);
+    const summary = await inspectLylProjectPackage(bytes, { bounded: true });
     const fileName = safeProjectFileName(requestUrl.searchParams.get("fileName") ?? summary.projectName);
     const filePath = path.join(folder, fileName);
     temporaryPath = path.join(folder, `.${fileName}.${randomUUID()}.tmp`);

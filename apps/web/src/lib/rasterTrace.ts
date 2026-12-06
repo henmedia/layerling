@@ -30,6 +30,8 @@ export type RasterTraceOptions = {
   maxSegments?: number;
   /** How wide the outline comes out, in the SVG's units, its height in proportion. One pixel one unit by default. */
   width?: number;
+  /** The whole picture comes out this wide (its page), the outline where it lies in it: one pixel is then paperWidth / the picture's pixel width. Ahead of `width`. */
+  paperWidth?: number;
 };
 
 export type RasterTrace = {
@@ -356,18 +358,20 @@ function pinchedApart(ring: Point[]): Point[][] {
   });
   const rings: Point[][] = [];
   const path: Point[] = [];
-  const seen = new Map<string, number>();
+  // Corners passed by x, then y: no text per corner (Antigravity, 04.12.2026). A map takes 0 and -0 as one, as the text did.
+  const seen = new Map<number, Map<number, number>>();
   for (const point of points) {
-    const key = `${point.x},${point.y}`;
-    const at = seen.get(key);
+    const row = seen.get(point.x);
+    const at = row?.get(point.y);
     if (at === undefined) {
-      seen.set(key, path.length);
+      if (row) row.set(point.y, path.length);
+      else seen.set(point.x, new Map([[point.y, path.length]]));
       path.push(point);
       continue;
     }
     // Back at a corner passed before: the loop since then is a ring of its own.
     const loop = path.splice(at + 1);
-    loop.forEach((corner) => seen.delete(`${corner.x},${corner.y}`));
+    loop.forEach((corner) => seen.get(corner.x)?.delete(corner.y));
     if (loop.length >= 2) rings.push([path[at], ...loop]);
   }
   if (path.length >= 3) rings.push(path);
@@ -424,7 +428,9 @@ export function traceRasterRings(source: RasterPixels, options: RasterTraceOptio
 export function traceRaster(source: RasterPixels, options: RasterTraceOptions = {}): RasterTrace {
   const { rings: lines, width, height } = traceRasterRings(source, options);
   let unit = 1;
-  if (options.width !== undefined) {
+  if (options.paperWidth !== undefined && width > 0) {
+    unit = options.paperWidth / width;
+  } else if (options.width !== undefined) {
     let minX = Number.POSITIVE_INFINITY;
     let maxX = Number.NEGATIVE_INFINITY;
     for (const point of lines.flat()) {

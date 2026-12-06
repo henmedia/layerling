@@ -562,7 +562,10 @@ function boundsOf(positions: number[], count: number, transform?: (point: Vec3) 
  * shape's width, depth and height when it is made; a changed parameter keeps a stretch the handles gave it.
  */
 export function bentTubeNaturalDimensions(shape: BentTubeShapeFields) {
-  const mesh = buildBentTubeMesh(bentTubeSettings(shape));
+  return naturalDimensionsOf(buildBentTubeMesh(bentTubeSettings(shape)));
+}
+
+function naturalDimensionsOf(mesh: BentTubeMesh) {
   const { min, max } = boundsOf(mesh.positions, mesh.outerVertexCount);
   const width = max[0] - min[0];
   const height = max[1] - min[1];
@@ -670,19 +673,31 @@ export function bentTubeSelfIntersects(shape: BentTubeShapeFields) {
   // round it. Every section is checked: only the first 800 were before, which let a long tube
   // cross its own start unreported.
   const size = radius * 2;
-  const cubes = new Map<string, number[]>();
+  // A cube is a number within the stations' box and one cube round it, not a text: 27 texts per section before
+  // (Antigravity, 04.12.2026; the same answer).
+  const low = [Infinity, Infinity, Infinity], high = [-Infinity, -Infinity, -Infinity];
+  for (const station of stations) {
+    for (let axis = 0; axis < 3; axis += 1) {
+      const at = Math.floor(station.point[axis] / size);
+      if (at < low[axis]) low[axis] = at;
+      if (at > high[axis]) high[axis] = at;
+    }
+  }
+  const spanY = high[1] - low[1] + 3, spanZ = high[2] - low[2] + 3;
+  const cubeKey = (x: number, y: number, z: number) => ((x - low[0] + 1) * spanY + (y - low[1] + 1)) * spanZ + (z - low[2] + 1);
+  const cubes = new Map<number, number[]>();
   for (let index = 0; index < stations.length; index += 1) {
     const [x, y, z] = stations[index].point.map((value) => Math.floor(value / size));
     for (let dx = -1; dx <= 1; dx += 1) {
       for (let dy = -1; dy <= 1; dy += 1) {
         for (let dz = -1; dz <= 1; dz += 1) {
-          for (const other of cubes.get(`${x + dx},${y + dy},${z + dz}`) ?? []) {
+          for (const other of cubes.get(cubeKey(x + dx, y + dy, z + dz)) ?? []) {
             if (sectionsOverlap(stations[other], stations[index], radius)) return true;
           }
         }
       }
     }
-    const key = `${x},${y},${z}`;
+    const key = cubeKey(x, y, z);
     const cube = cubes.get(key);
     if (cube) cube.push(index);
     else cubes.set(key, [index]);
@@ -731,9 +746,8 @@ type Placement = Pick<WorkplaneShape, "x" | "z" | "elevation" | "width" | "depth
  * baked, and then the position is the centre of the rotated body's bounds -
  * that case is measured the same way here.
  */
-function startOffset(shape: Placement & BentTubeShapeFields, fitted: { width: number; depth: number; height: number }) {
-  const settings = bentTubeSettings(shape);
-  const mesh = buildBentTubeMesh(settings);
+function startOffset(shape: Placement & BentTubeShapeFields, fitted: { width: number; depth: number; height: number }, meshFor: (fields: BentTubeShapeFields) => BentTubeMesh = (fields) => buildBentTubeMesh(bentTubeSettings(fields))) {
+  const mesh = meshFor(shape);
   const toLocal = localFrame(mesh, fitted.width, fitted.depth, fitted.height);
   const source = shape.parametricSource;
   const baked = Boolean(source);
@@ -773,8 +787,20 @@ function startOffset(shape: Placement & BentTubeShapeFields, fitted: { width: nu
 export function bentTubeParameterPatch(shape: Placement & BentTubeShapeFields, changes: BentTubeShapeFields): Partial<WorkplaneShape> {
   const current = normalizedBentTubeFields(shape);
   const nextFields = normalizedBentTubeFields({ ...current, ...changes });
-  const naturalNow = bentTubeNaturalDimensions(current);
-  const natural = bentTubeNaturalDimensions(nextFields);
+  // Each tube built once: its size and where it starts were worked out from two builds of the same settings each.
+  const built = new Map<string, BentTubeMesh>();
+  const meshFor = (fields: BentTubeShapeFields) => {
+    const settings = bentTubeSettings(fields);
+    const key = JSON.stringify(settings);
+    let mesh = built.get(key);
+    if (!mesh) {
+      mesh = buildBentTubeMesh(settings);
+      built.set(key, mesh);
+    }
+    return mesh;
+  };
+  const naturalNow = naturalDimensionsOf(meshFor(current));
+  const natural = naturalDimensionsOf(meshFor(nextFields));
   // A tube pulled larger or smaller by its handles keeps that stretch: the new size is the new natural size by the
   // factor it had before, so changing the inner profile or the wall does not put it back to its natural size (#737).
   const stretch = (now: number, natural0: number) => (now > 0 && natural0 > 0 && Number.isFinite(now / natural0) ? now / natural0 : 1);
@@ -783,8 +809,8 @@ export function bentTubeParameterPatch(shape: Placement & BentTubeShapeFields, c
     depth: natural.depth * stretch(shape.depth, naturalNow.depth),
     height: natural.height * stretch(shape.height, naturalNow.height),
   };
-  const beforeStart = startOffset(shape, { width: shape.width, depth: shape.depth, height: shape.height });
-  const afterStart = startOffset({ ...shape, ...nextFields }, stretched);
+  const beforeStart = startOffset(shape, { width: shape.width, depth: shape.depth, height: shape.height }, meshFor);
+  const afterStart = startOffset({ ...shape, ...nextFields }, stretched, meshFor);
   const before = beforeStart.offset;
   const after = afterStart.offset;
   // The start's height: the body's floor, half its height up to its centre, and the start's offset from that centre.

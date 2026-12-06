@@ -7,6 +7,8 @@ summary: Start layerling als een gewoon programma, ook zonder netwerk, en lees h
 
 layerling kun je installeren als een gewoon programma. Het krijgt dan een eigen pictogram en een eigen venster, zonder adresbalk. Na het eerste bezoek start het zelfs **zonder internet**. Je ontwerpen blijven op je computer. Installeren loont: de app start sneller, omdat ze niet elke keer opnieuw geladen hoeft te worden, werkt zonder internet en ontlast de server. Je verliest niets, want layerling meldt je nog steeds wanneer er een nieuwe versie is. Dat beschermt ook je ontwerpen: Safari op de Mac, iPhone en iPad wist de opgeslagen gegevens van een website die zeven dagen niet is bezocht, maar niet die van een geïnstalleerde app.
 
+De eerste keer slaat layerling zijn offline kopie (ongeveer 100 MB) op de achtergrond op. Zodra die klaar is, meldt een kaart rechtsonder {{ui:offlineReady.title}}. Wacht daarop voordat je de verbinding voor het eerst verbreekt.
+
 Op de startpagina verschijnt een hint met {{ui:installHint.install}} als je browser dat kan. Anders:
 
 - **Chrome en Edge:** Klik op het installatiepictogram rechts in de adresbalk, of kies "Installeren als app" in het browsermenu.
@@ -29,6 +31,8 @@ Is layerling in meerdere tabbladen open, dan letten ze op elkaar: draait een and
 ## Taal en weergave
 
 De taal kies je rechtsboven in de taallijst. Het kleurenschema ernaast biedt {{ui:theme.short.system}} (volgt het besturingssysteem), {{ui:theme.short.light}}, {{ui:theme.short.dark}} en {{ui:theme.short.graphite}}, een neutraal donkergrijs.
+
+Heb je er maar een paar nodig, dan houdt {{ui:common.languageChoose}} onderaan de lijst alleen de aangevinkte over; {{ui:common.languageShowAll}} haalt ze allemaal terug.
 
 ## Zelf draaien
 

@@ -29,6 +29,12 @@ export type MovablePanelOptions = {
    * a click from a drag by how far the pointer went.
    */
   handleIgnores?: string;
+  /**
+   * How far the pointer may go, in pixels, before a press on the handle becomes a move. A handle that is a button itself
+   * names the slop it still takes as a click: the camera bar's fold button folded on a press that wandered a few pixels
+   * while the bar also moved and kept that spot (Antigravity, 04.12.2026). By default any movement is a move.
+   */
+  dragSlop?: number;
   /** The whole panel stays inside the area, not only its title bar - for a bar of buttons, where a hidden button is lost. */
   keepInside?: boolean;
   /**
@@ -50,6 +56,12 @@ export type MovablePanelOptions = {
    * down it shrank to its title bar, and the next tool opened there as a strip of one line (Discussion #2158).
    */
   keptHeight?: (panel: HTMLElement) => number;
+  /**
+   * A moved panel is put back inside whenever its area or the panel itself changes size, not only the window: the
+   * favourites bar ran out of the view when the focus mode ended (the view grew shorter, the window did not), when the
+   * controls were made larger and when it unfolded near an edge (Discussion #2327).
+   */
+  watchSize?: boolean;
 };
 
 /** Where the panel stands in its area, and what that means for its own offset parent. */
@@ -71,15 +83,17 @@ export const PANEL_MOVED_EVENT = "layerling:panel-moved";
  * docks it again. Spread `handleProps` on the title bar, put `panelRef` and
  * `style` on the panel.
  */
-export function useMovablePanel<T extends HTMLElement = HTMLDivElement>(storageKey: string, { floatingStyle, dockedAt, area, handleIgnores = NOT_A_HANDLE, keepInside = false, below, fitUsualSpot = false, keptHeight }: MovablePanelOptions = {}) {
+export function useMovablePanel<T extends HTMLElement = HTMLDivElement>(storageKey: string, { floatingStyle, dockedAt, area, handleIgnores = NOT_A_HANDLE, dragSlop = 0, keepInside = false, below, fitUsualSpot = false, keptHeight, watchSize = false }: MovablePanelOptions = {}) {
   const panelRef = useRef<T>(null);
   const [placement, setPlacement] = useState<Placement | null>(null);
   const placementRef = useRef(placement);
   placementRef.current = placement;
-  const dragRef = useRef<{ pointerId: number; startX: number; startY: number; left: number; top: number } | null>(null);
+  const dragRef = useRef<{ pointerId: number; startX: number; startY: number; left: number; top: number; moved?: boolean } | null>(null);
   /** The spot the panel was dragged away from, when it was docked. */
   const dockRef = useRef<PanelPosition | null>(null);
   const [dragging, setDragging] = useState(false);
+  // Moved by the pointer in this drag: a click on the handle (to fold the panel) moves nothing.
+  const [dragMoved, setDragMoved] = useState(false);
   const areaRef = useRef(area);
   areaRef.current = area;
   const belowRef = useRef(below);
@@ -200,18 +214,29 @@ export function useMovablePanel<T extends HTMLElement = HTMLDivElement>(storageK
   // the control size, or when its groups no longer fold - so the title bar stays below it (#1525).
   useEffect(() => {
     const onResize = () => {
-      if (placementRef.current) setPlacement(place(wantedRef.current ?? placementRef.current.position));
+      const current = placementRef.current;
+      if (!current) return;
+      const next = place(wantedRef.current ?? current.position);
+      // A window dragged larger or smaller sends many of these; where nothing changed, the panel is not set again.
+      if (
+        next && next.position.left === current.position.left && next.position.top === current.position.top &&
+        next.origin.left === current.origin.left && next.origin.top === current.origin.top && next.scale === current.scale &&
+        next.areaHeight === current.areaHeight && next.keptHeight === current.keptHeight
+      ) return;
+      setPlacement(next);
     };
     window.addEventListener("resize", onResize);
     const panel = panelRef.current;
     const bar = panel ? belowRef.current?.(panel) : null;
-    const observer = bar && typeof ResizeObserver !== "undefined" ? new ResizeObserver(onResize) : null;
-    if (bar) observer?.observe(bar);
+    const watched = [bar, ...(watchSize && panel ? [panel, areaRef.current?.(panel) ?? (panel.offsetParent instanceof HTMLElement ? panel.offsetParent : null)] : [])]
+      .filter((element): element is HTMLElement => Boolean(element));
+    const observer = watched.length > 0 && typeof ResizeObserver !== "undefined" ? new ResizeObserver(onResize) : null;
+    watched.forEach((element) => observer?.observe(element));
     return () => {
       window.removeEventListener("resize", onResize);
       observer?.disconnect();
     };
-  }, [place]);
+  }, [place, watchSize]);
 
   // This panel moved: tell the others, after the page has laid it out at its new spot.
   useLayoutEffect(() => {
@@ -277,16 +302,24 @@ export function useMovablePanel<T extends HTMLElement = HTMLDivElement>(storageK
   const onPointerMove = useCallback((event: PointerEvent<HTMLElement>) => {
     const drag = dragRef.current;
     if (!drag || drag.pointerId !== event.pointerId) return;
+    if (!drag.moved) {
+      if (Math.hypot(event.clientX - drag.startX, event.clientY - drag.startY) <= dragSlop) return;
+      drag.moved = true;
+      setDragMoved(true);
+    }
     announceRef.current = true;
     setPlacement(place({ left: drag.left + event.clientX - drag.startX, top: drag.top + event.clientY - drag.startY }));
-  }, [place]);
+  }, [place, dragSlop]);
 
   const endDrag = useCallback((event: PointerEvent<HTMLElement>) => {
     const drag = dragRef.current;
     if (!drag || drag.pointerId !== event.pointerId) return;
     dragRef.current = null;
     setDragging(false);
+    setDragMoved(false);
     if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId);
+    // A click moved nothing: where the panel stands (perhaps put there by the page, not the user) is not kept as chosen.
+    if (!drag.moved) return;
     const dropped = placementRef.current?.position;
     if (!dropped) return;
     const measured = measure();
@@ -312,6 +345,13 @@ export function useMovablePanel<T extends HTMLElement = HTMLDivElement>(storageK
     store(null);
   }, [store, handleIgnores]);
 
+  /** Back to where the stylesheet puts the panel, keeping what is remembered (a pull the panel's owner made for now). */
+  const release = useCallback(() => {
+    wantedRef.current = null;
+    announceRef.current = placementRef.current !== null;
+    setPlacement(null);
+  }, []);
+
   const style: CSSProperties | undefined = placement
     ? {
         ...floatingStyle,
@@ -328,8 +368,11 @@ export function useMovablePanel<T extends HTMLElement = HTMLDivElement>(storageK
     /** True once the panel has been moved away from where the stylesheet puts it. */
     moved: placement !== null,
     dragging,
+    /** True while a drag has really moved the panel. */
+    dragMoved,
     currentPosition,
     moveTo,
+    release,
     keepPosition,
     handleProps: { onPointerDown, onPointerMove, onPointerUp: endDrag, onPointerCancel: endDrag, onDoubleClick },
   };

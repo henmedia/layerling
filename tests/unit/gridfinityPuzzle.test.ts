@@ -21,6 +21,7 @@ import {
   gridfinityTriangles,
   gridfinityUnits,
 } from "@/lib/gridfinityGeometry";
+import { segmentSegmentDistance } from "@/lib/holePattern";
 import { exportLylProject, importLylProject } from "@/lib/lylProject";
 import { rememberManifoldRuntime } from "@/lib/manifoldHandle";
 import { mcpGridfinityPatch } from "@/lib/mcpShapeSettings";
@@ -53,9 +54,9 @@ beforeAll(async () => {
   rememberManifoldRuntime(runtime);
 });
 
-/** A mesh as a Manifold, moved dx along x. */
-function solidOf(triangles: Triangle[], dx = 0) {
-  const positions = triangles.flat().flatMap(([x, y, z]) => [x + dx, y, z]);
+/** A mesh as a Manifold, moved dx along x and dz along z. */
+function solidOf(triangles: Triangle[], dx = 0, dz = 0) {
+  const positions = triangles.flat().flatMap(([x, y, z]) => [x + dx, y, z + dz]);
   const mesh = new runtime.Mesh({ numProp: 3, vertProperties: new Float32Array(positions), triVerts: new Uint32Array(positions.length / 3).map((_, k) => k) });
   mesh.merge();
   return new runtime.Manifold(mesh);
@@ -227,6 +228,55 @@ describe("gridfinity baseplate split joined by the GridFlock puzzle", () => {
     expect(gridfinityPlateSplitsWithClips({ ...shape, gridfinityClipNotches: true })).toBe(true);
     expect(piecesOf({ ...shape, gridfinityClipNotches: true, gridfinityClipCount: 3 }, { width: 180, depth: 180 }).map((piece) => piece.gridfinityClipCount)).toEqual([3, 3]);
   });
+
+  it("joins the pieces of a staggered split at every T, the halves of a tab or socket on the two pieces whose seam ends there making a whole one", () => {
+    // 6 x 6 units on a bed of 180 mm: 2 x 2 pieces meeting at the middle, or staggered, the right column cut 4 + 2 (with
+    // the tabs and fingers its smaller piece is a little larger that way round than 2 + 4).
+    const shape = shapeOf({ width: 252, depth: 252, gridfinityPuzzle: true });
+    expect(gridfinityPlateSplit(shape, { width: 180, depth: 180 }, true)!.map((piece) => piece.count)).toEqual([{ x: 3, z: 3 }, { x: 3, z: 4 }, { x: 3, z: 3 }, { x: 3, z: 2 }]);
+    // Each piece's mesh lies around its body, which is off its box's middle by the tabs and fingers its box takes in.
+    const placed = (staggered: boolean) => gridfinityPlatePieces(shape, gridfinityPlateSplit(shape, { width: 180, depth: 180 }, staggered)!, "Gridfinity", ids(), () => []).map((piece) => {
+      const { offset } = gridfinityPlan(piece);
+      const at = gridfinityPlateToWorld({ x: offset.x, z: offset.z }, piece);
+      return solidOf(gridfinityLabelledTriangles(runtime, piece) as Triangle[], at.x, at.z);
+    });
+    const fewest = placed(false);
+    const staggered = placed(true);
+    expect(staggered.map((solid) => solid.decompose().length)).toEqual([1, 1, 1, 1]);
+    // No piece reaches into another but by the sliver where the drawn curves of a tab and its socket touch.
+    for (const [a, b] of [[0, 1], [0, 2], [0, 3], [1, 2], [1, 3], [2, 3]]) expect(staggered[a].intersect(staggered[b]).volume()).toBeLessThan(0.15);
+    // Joined they are one plate with as much in it as the plate split straight, whose seams are as long: no socket without
+    // its tab at a T.
+    const joined = runtime.Manifold.union(staggered);
+    expect(joined.decompose()).toHaveLength(1);
+    expect(joined.volume()).toBeCloseTo(runtime.Manifold.union(fewest).volume(), 2);
+  });
+
+  it("keeps a plate's magnet holes on every piece, clear of the puzzle, as closed meshes (Discussion #2236)", () => {
+    const shape = shapeOf({ width: 252, depth: 84, height: 8.6, gridfinityPuzzle: true, gridfinityMagnets: true });
+    const pieces = piecesOf(shape, { width: 180, depth: 180 });
+    expect(pieces.map((piece) => [piece.gridfinityMagnets, piece.height])).toEqual([[true, 8.6], [true, 8.6]]);
+    const plates: Array<Record<string, unknown>> = [...pieces];
+    for (const sides of [["right"], ["back", "right"], ALL]) plates.push(puzzled({ width: 126, depth: 84, height: 8.6, gridfinityMagnets: true, gridfinityPuzzleSides: sides }));
+    for (const fields of plates) {
+      const plan = gridfinityPlan(fields);
+      const label = JSON.stringify(Object.fromEntries(Object.entries(fields).filter(([key]) => key.startsWith("gridfinity") || key === "width")));
+      expect(plan.magnetHoles, label).toHaveLength(24);
+      // The puzzle's parts are drawn with the shape's z as their -y: no side of one comes within 0.5 mm of a hole's edge.
+      const { fills, cuts, adds } = gridfinityPuzzleParts(plan);
+      const nearest = Math.min(...[...fills, ...cuts, ...adds].flatMap(({ outline }) => outline.flatMap(([ax, ay], k) => plan.magnetHoles.map((hole) => {
+        const [bx, by] = outline[(k + 1) % outline.length];
+        // The hole's middle as a segment of no length.
+        const at = { u: hole.x, v: -hole.z };
+        return segmentSegmentDistance(at, at, { u: ax, v: ay }, { u: bx, v: by });
+      }))));
+      expect(nearest - 3.25, label).toBeGreaterThan(0.5);
+      const geometry = createGridfinityGeometry(fields);
+      expect(edgeProblems(geometry, false), label).toBe(0);
+      expect(edgeProblems(geometry, true), label).toBe(0);
+      geometry.dispose();
+    }
+  }, 20_000);
 
   it("leaves room on the bed for the tabs, so a plate that fits in halves without them may take thirds", () => {
     const bed = { width: 126.5, depth: 126.5 };

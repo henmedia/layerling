@@ -19,7 +19,7 @@ const MAX_VOLUME_CHANGE = 1e-3;
  * the triangle cut then does it as before.
  */
 export function solidWrapBender(runtime: ManifoldToplevel): CylinderWrapBender {
-  return ({ vertices, faces, step, first, last, innerRadius, bend }) => {
+  return ({ vertices, faces, step, first, last, innerRadius, bend, fullCircle }) => {
     const created: unknown[] = [];
     const keep = <T>(value: T) => {
       created.push(value);
@@ -64,7 +64,16 @@ export function solidWrapBender(runtime: ManifoldToplevel): CylinderWrapBender {
         point[1] = y;
         point[2] = z;
       })));
-      const volume = bent.reduce((sum, strip) => sum + strip.volume(), 0);
+      let volume = bent.reduce((sum, strip) => sum + strip.volume(), 0);
+      // Once around (Discussion #2383), the last strip runs a hair into the first, and joined that overlap counts once.
+      // A band with thick ends lost more than the allowed share to it and fell back to the open cut (Antigravity).
+      // The overlap (a ten-thousandth of the length) is less than a strip, but the strip at each end may be a sliver
+      // narrower than it, cut where the body ends just past a cut: two strips at each end hold it.
+      if (fullCircle && bent.length > 3) {
+        const head = keep(runtime.Manifold.union(bent.slice(0, 2)));
+        const tail = keep(runtime.Manifold.union(bent.slice(-2)));
+        volume -= keep(head.intersect(tail)).volume();
+      }
       const joined = keep(runtime.Manifold.union(bent));
       const body = keep(joined.simplify(Math.min(MAX_TOLERANCE_MM, Math.max(0.1, innerRadius) * TOLERANCE_PER_RADIUS)));
       if (body.status() !== "NoError" || body.isEmpty() || !(volume > 0) || Math.abs(body.volume() - volume) > volume * MAX_VOLUME_CHANGE) return null;

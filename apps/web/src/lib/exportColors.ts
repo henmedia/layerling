@@ -5,6 +5,7 @@
  * order and points out the pairs that are nearly alike.
  */
 import type { WorkplaneShape } from "@/types/layerling";
+import { groupShowsPartColors } from "@/lib/groupColors";
 
 /** "#RRGGBB" in capitals, as the 3MF file writes it; null for anything else. */
 export function exportColorKey(color: string | undefined | null) {
@@ -45,18 +46,27 @@ export function similarColorPairs(colors: readonly string[], limit = SIMILAR_COL
   return pairs;
 }
 
-/** How many bodies, parts and paint strokes carry each colour: the one used more is the one two similar colours become. */
+/**
+ * How many bodies, parts and paint strokes carry each colour: the one used more is the one two similar colours become.
+ * Counted on what the file holds: hidden bodies, holes and reference images bring no colour into it, in a group neither.
+ */
 export function colorUses(shapes: readonly WorkplaneShape[]) {
   const uses = new Map<string, number>();
   const add = (color: string | undefined | null) => {
     const key = exportColorKey(color);
     if (key) uses.set(key, (uses.get(key) ?? 0) + 1);
   };
+  // As exportColorOrder goes: a group that shows its parts' colours brings those, one in a single colour only its own
+  // (Antigravity round 3, 04.12.2026: a part colour the group hides counted, and so did a bundle's unused own colour).
   const walk = (shape: WorkplaneShape) => {
+    if (shape.hidden || shape.hole || shape.imagePlate) return;
+    if (groupShowsPartColors(shape)) {
+      shape.groupedShapes!.forEach(walk);
+      return;
+    }
     add(shape.color);
     if (shape.gridfinityLabelColor) add(shape.gridfinityLabelColor);
     shape.paint?.forEach((stroke) => add(stroke.color));
-    shape.groupedShapes?.forEach(walk);
   };
   shapes.forEach(walk);
   return uses;
@@ -64,25 +74,37 @@ export function colorUses(shapes: readonly WorkplaneShape[]) {
 
 /**
  * The design with one colour turned into another: bodies and parts of groups, the letters of a Gridfinity bin and
- * paint strokes, all the way down. What does not change keeps its object, so nothing else is redrawn.
+ * paint strokes, all the way down. What does not change keeps its object, so nothing else is redrawn. With `only`,
+ * just the bodies it lets through change: those the export takes, and none that is locked or hidden.
  */
-export function shapesWithColorReplaced(shapes: readonly WorkplaneShape[], from: string, to: string): WorkplaneShape[] {
+export function shapesWithColorReplaced(shapes: readonly WorkplaneShape[], from: string, to: string, only?: (shape: WorkplaneShape) => boolean): WorkplaneShape[] {
   const source = exportColorKey(from);
   if (!source) return [...shapes];
   const same = (color: string | undefined | null) => exportColorKey(color) === source;
+  // Only what the file takes changes, as exportColorOrder goes: a colour a hidden part, a hole or a group's unshown own
+  // colour carries is no filament, and changing it only changed the design behind the user's back (Antigravity round 3).
   const change = (shape: WorkplaneShape): WorkplaneShape => {
+    if (shape.hidden || shape.hole || shape.imagePlate) return shape;
+    if (groupShowsPartColors(shape)) {
+      const parts = shape.groupedShapes!.map(change);
+      if (parts.every((part, index) => part === shape.groupedShapes![index])) return shape;
+      // The group's own colour is the export's fallback for a face no part claims: it goes along with its parts.
+      return { ...shape, ...(same(shape.color) ? { color: to } : {}), groupedShapes: parts };
+    }
     let next = shape;
     const patch = (fields: Partial<WorkplaneShape>) => { next = { ...next, ...fields }; };
     if (same(shape.color)) patch({ color: to });
     if (same(shape.gridfinityLabelColor)) patch({ gridfinityLabelColor: to });
     if (shape.paint?.some((stroke) => same(stroke.color))) patch({ paint: shape.paint.map((stroke) => (same(stroke.color) ? { ...stroke, color: to } : stroke)) });
-    if (shape.groupedShapes?.length) {
-      const parts = shape.groupedShapes.map(change);
-      if (parts.some((part, index) => part !== shape.groupedShapes![index])) patch({ groupedShapes: parts });
-    }
     return next;
   };
-  return shapes.map(change);
+  return shapes.map((shape) => (!only || only(shape) ? change(shape) : shape));
+}
+
+/** The bodies whose colours the export window may change: those of `targets` the file takes that are not locked. */
+export function exportColorScope(targets: readonly WorkplaneShape[]) {
+  const ids = new Set(targets.filter((shape) => !shape.locked && !shape.hidden && !shape.hole && !shape.imagePlate).map((shape) => shape.id));
+  return (shape: WorkplaneShape) => ids.has(shape.id);
 }
 
 /** What the AI bridge's 3MF export says about the colours: the filaments in order and the pairs nearly alike. */
@@ -92,7 +114,16 @@ export function exportColorsAnswer(colors: readonly string[]) {
 }
 
 /** Of two similar colours, the one both become: the one more bodies, parts and strokes carry, else the first. */
-export function mergedColorTarget(shapes: readonly WorkplaneShape[], a: string, b: string) {
+export function mergedColorTarget(shapes: readonly WorkplaneShape[], a: string, b: string, changeable?: readonly WorkplaneShape[]) {
   const uses = colorUses(shapes);
-  return (uses.get(exportColorKey(b) ?? "") ?? 0) > (uses.get(exportColorKey(a) ?? "") ?? 0) ? { from: a, to: b } : { from: b, to: a };
+  const count = (map: Map<string, number>, color: string) => map.get(exportColorKey(color) ?? "") ?? 0;
+  if (changeable) {
+    // A colour some locked body carries cannot be given up there: when only one of the two is held so, the other one
+    // becomes it, whatever the counts say (Antigravity, 04.12.2026).
+    const can = colorUses(changeable);
+    const fixedA = count(uses, a) > count(can, a);
+    const fixedB = count(uses, b) > count(can, b);
+    if (fixedA !== fixedB) return fixedA ? { from: b, to: a } : { from: a, to: b };
+  }
+  return count(uses, b) > count(uses, a) ? { from: a, to: b } : { from: b, to: a };
 }

@@ -63,7 +63,7 @@ Egy saját betűtípus **ebben a böngészőben, ezen a számítógépen** marad
 
 ### Saját betűtípusos tervek továbbadása
 
-Egy terv **nem tárolja a betűtípusfájlt**, csak a szövegeiben használt betűk körvonalait, az előzmények korábbi lépéseiben lévőkét is. Ha egy szövegben „Szia” áll, csak az S, a z, az i és az a utazik vele. Ez minden mentési módra érvényes: a böngészőben, a saját szervereden, `.lyl` fájlként és a {{ui:myShapes.title}} között is.
+Egy terv **nem tárolja a betűtípusfájlt**, csak az A-tól Z-ig és a-tól z-ig terjedő betűk körvonalait, amelyek alapján a betűi méretét és térközét mérik, valamint a szövegeiben használt többi karakterét, az előzmények korábbi lépéseiben lévőkét is. Ha egy szövegben „Tűz 2” áll, a latin betűk, az ű és a 2 utazik vele. Ez minden mentési módra érvényes: a böngészőben, a saját szervereden, `.lyl` fájlként és a {{ui:myShapes.title}} között is.
 
 Tehát:
 
@@ -72,7 +72,7 @@ Tehát:
 - **Az exportok csak geometriát tartalmaznak.** Az STL, a 3MF, az OBJ, a STEP és az SVG testeket és körvonalakat tartalmaz, betűtípust nem.
 - **A régebbi layerling-verziók** még nem ismerik a saját betűtípusokat, és az ilyen szövegeket Multilanguage betűtípussal rajzolják.
 
-**Licencek:** A betűtípusokat szerzői jog védi, és a licencük mondja meg, mit tehetsz velük. A beágyazott betűkörvonalak ugyanazok, amelyeket a PDF-fájlok is magukkal visznek egy betűtípusból, és a legtöbb licenc ezt megengedi. Egyes kereskedelmi betűtípusok viszont még egyes betűk továbbadását is tiltják. Mielőtt egy saját betűtípusos tervet továbbadsz vagy közzéteszel, nézd meg a betűtípus licencét. Az ingyenes betűtípusok, például a Google Fonts betűtípusai (többnyire SIL Open Font License alatt), gond nélkül továbbadhatók. Egy kinyomtatott alkatrésznél vagy egy exportált STL-nél ez nem számít: ezekben már nincs betűtípus, csak geometria.
+**Licencek:** A betűtípusokat szerzői jog védi, és a licencük mondja meg, mit tehetsz velük. A beágyazott betűkörvonalak ugyanazok, amelyeket a PDF-fájlok is magukkal visznek egy betűtípusból, és a legtöbb licenc ezt megengedi. A terv mindig viszi az A–Z és a–z betűket, a PDF viszont általában csak a használt betűket tartja meg. Egyes kereskedelmi betűtípusok viszont még egyes betűk továbbadását is tiltják. Mielőtt egy saját betűtípusos tervet továbbadsz vagy közzéteszel, nézd meg a betűtípus licencét. Az ingyenes betűtípusok, például a Google Fonts betűtípusai (többnyire SIL Open Font License alatt), gond nélkül továbbadhatók. Egy kinyomtatott alkatrésznél vagy egy exportált STL-nél ez nem számít: ezekben már nincs betűtípus, csak geometria.
 
 ## Kiemelt vagy bemélyített
 
@@ -165,6 +165,8 @@ Válaszd az alakzatkönyvtárban a {{ui:shape.qrCode}} elemet. Megnyílik egy ab
 - **{{ui:qrCode.sizeBy}}:** írd be az egész kód {{ui:qrCode.sizeBy.width}} értékét (először 40 mm) vagy egy modul méretét; a másik szám alatta látható. A 0,8 mm alatti modulok figyelmeztetést kapnak. Ez ökölszabály egy 0,4 mm-es fúvókához, nem garancia: a nyomtató, az anyag, a színek és a telefon is számít.
 - **{{ui:qrCode.quietZone}}:** a szkennereknek négy modul széles üres szegély kell a kód körül. Lapon a szegély a lap része; csak akkor kapcsold ki, ha a lap egy nagyobb világos felületen ül. A lap nélküli kódnak nincs saját szegélye: hagyd szabadon körülötte a helyet.
 - **Magasságok:** a kód magassága, lapon a kód magassága vagy a gravírozás mélysége, és a lap vastagsága.
+
+Wi-Fi-kódhoz, amellyel a vendégek beolvasással csatlakoznak a hálózathoz, írd be a hálózatot a(z) {{ui:qrCode.text}} mezőbe így: `WIFI:T:WPA;S:name;P:password;;`, az S: után a hálózat nevével, a P: után a jelszóval. A WPA a WPA2-t és a WPA3-at is jelenti; nyílt hálózatnál írd be: `T:nopass`, és hagyd el a P: részt. Ha a név vagy a jelszó tartalmaz `\`, `;`, `,`, `:` vagy `"` karaktert, tegyél elé fordított perjelet.
 
 Az előnézet úgy mutatja a kódot, ahogy megépül. Az {{ui:qrCode.ok}} a tárgyasztal közepére teszi.
 

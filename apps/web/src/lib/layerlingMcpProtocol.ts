@@ -78,6 +78,8 @@ export type LayerlingMcpShapeSummary = {
   textBack?: TagBack;
   textBackFill?: boolean;
   transparent?: boolean;
+  /** The material look in the 3D view (Discussion #1529), when the object has one. */
+  finish?: WorkplaneShape["finish"];
   multicolor?: boolean;
   /** The id of the body a lid or an insert was made for. */
   lidFor?: string;
@@ -88,6 +90,7 @@ export type LayerlingMcpShapeSummary = {
   qrCode?: WorkplaneShape["qrCode"];
   sbcBoard?: WorkplaneShape["sbcBoard"];
   fan?: WorkplaneShape["fan"];
+  foldingHandle?: WorkplaneShape["foldingHandle"];
   /** A surface texture: its settings, the masks as a count, and whether it can still be changed. */
   surfaceTexture?: Record<string, unknown> & { masks: number; changeable: boolean };
   surfaceTextureLayers?: { pattern: unknown; faces: number; region?: number }[];
@@ -212,8 +215,10 @@ export type LayerlingMcpCommandName =
   | "text_block"
   | "layer_icon"
   | "create_qr_code"
+  | "create_tool_insert"
   | "create_sbc_board"
   | "create_fan"
+  | "create_folding_handle"
   | "reference_image"
   | "set_section_view"
   | "set_history_view"

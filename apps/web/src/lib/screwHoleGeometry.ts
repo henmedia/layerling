@@ -65,7 +65,10 @@ export function normalizeScrewHoleShaft(value: number | undefined, headWidth: nu
 
 export function normalizeScrewHoleHeadDepth(value: number | undefined, height: number) {
   const requested = Number.isFinite(value) ? (value as number) : DEFAULT_SCREW_HOLE_HEAD_DEPTH;
-  return clamp(requested, 0.1, Math.max(0.1, height - MIN_SHAFT_LENGTH));
+  // A hole of 0.1 mm or less has no room for a pocket of 0.1 mm: the step lay at or below the bottom, and the body
+  // reached out of its own height. There the pocket is three quarters of the hole, so a quarter of it stays shaft.
+  const least = Math.min(0.1, Math.max(0.01, height) * 0.75);
+  return clamp(requested, least, Math.max(least, height - MIN_SHAFT_LENGTH));
 }
 
 /**
@@ -219,8 +222,10 @@ function flushScrewHoleProfile({ kind, width, height, screwHoleShaft, screwHoleH
       { r: headRadius, y: safeHeight },
     ];
   }
-  // The cone is as deep as its angle needs, but leaves some shaft; a shallow hole opens more steeply.
-  const coneDepth = Math.min(countersinkDepth(width, shaftRadius * 2, screwHoleAngle ?? DEFAULT_SCREW_HOLE_ANGLE), safeHeight - MIN_SHAFT_LENGTH);
+  // The cone is as deep as its angle needs, but leaves some shaft; a shallow hole opens more steeply. In a hole of
+  // less than 0.25 mm that shaft is four fifths of it: less the full 0.2 mm, the cone had no depth or a negative
+  // one, and the rim then stood above the hole's own height.
+  const coneDepth = Math.min(countersinkDepth(width, shaftRadius * 2, screwHoleAngle ?? DEFAULT_SCREW_HOLE_ANGLE), Math.max(safeHeight - MIN_SHAFT_LENGTH, safeHeight * 0.2));
   return [
     { r: shaftRadius, y: 0 },
     { r: shaftRadius, y: safeHeight - coneDepth },

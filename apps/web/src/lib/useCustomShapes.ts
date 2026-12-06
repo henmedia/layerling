@@ -391,8 +391,11 @@ export function useCustomShapes(options: CustomShapesOptions) {
     }
     const zipped = packBackup(entries);
     const buffer = zipped.buffer.slice(zipped.byteOffset, zipped.byteOffset + zipped.byteLength) as ArrayBuffer;
-    await writeBackupTarget(target, new Blob([buffer], { type: "application/zip" }), downloadBlob);
-    setNotice(t("status.myShapesBackedUp", { count }));
+    await writeBackupTarget(target, new Blob([buffer], { type: "application/zip" }), async (name, blob) => {
+      await downloadBlob(name, blob);
+      return true;
+    });
+    setNotice(t(count === 1 ? "status.myShapesBackedUpOne" : "status.myShapesBackedUp", { count }));
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   /**

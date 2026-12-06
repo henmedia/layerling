@@ -7,6 +7,8 @@ summary: layerling zaženi kot običajen program, tudi brez omrežja – in kako
 
 layerling je mogoče namestiti kot običajen program. Potem dobi lastno ikono in lastno okno brez naslovne vrstice. Po prvem obisku se zažene tudi **brez interneta**. Tvoji načrti pri tem ostanejo na tvojem računalniku. Namestitev se splača: aplikacija se zažene hitreje, ker je ni treba vsakič znova naložiti, deluje brez interneta in razbremeni strežnik. Nič ne izgubite, saj vam layerling še naprej sporoči, ko izide nova različica. To varuje tudi tvoje načrte: Safari na Macu, iPhonu in iPadu izbriše shranjene podatke spletnega mesta, ki ga sedem dni nisi obiskal, podatkov nameščene aplikacije pa ne.
 
+Prvič layerling v ozadju shrani svojo kopijo za delo brez povezave (približno 100 MB). Ko je končana, kartica spodaj desno sporoči {{ui:offlineReady.title}}. Počakaj nanjo, preden prvič prekineš povezavo.
+
 Na začetni strani se za to pokaže opomba z {{ui:installHint.install}}, če tvoj brskalnik to zna. Sicer:
 
 - **Chrome in Edge:** Klikni ikono za namestitev desno v naslovni vrstici ali v meniju brskalnika izberi »Namesti kot aplikacijo«.
@@ -29,6 +31,8 @@ Na layerling.com in na drugih spletnih strežnikih odprta stran posodobitev opaz
 ## Jezik in videz
 
 Jezik izbereš zgoraj desno, na seznamu jezikov. Barvna shema ob njem ponuja {{ui:theme.short.system}} (sledi operacijskemu sistemu), {{ui:theme.short.light}}, {{ui:theme.short.dark}} in {{ui:theme.short.graphite}}, nevtralno temno sivo.
+
+Če potrebuješ le nekaj jezikov, {{ui:common.languageChoose}} na koncu seznama ohrani samo označene; {{ui:common.languageShowAll}} jih vrne vse.
 
 ## Lastno upravljanje
 

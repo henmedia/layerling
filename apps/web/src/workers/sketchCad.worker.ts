@@ -49,7 +49,15 @@ function post(message: SketchCadBuildResponse, transfer: Transferable[] = []) {
 // The first thing the page hears: which build this worker is from (lib/buildStamp.ts).
 self.postMessage(buildMessage());
 
-self.onmessage = async (event: MessageEvent<SketchCadBuildRequest>) => {
+// One request after the other, as in the geometry and CAD modifier workers: two that came while the kernel loaded both
+// woke up with the same kernel, and when the first took it down after a memory fault, the second failed on it instead
+// of being built on a fresh one (Antigravity).
+let requestChain: Promise<void> = Promise.resolve();
+self.onmessage = (event: MessageEvent<SketchCadBuildRequest>) => {
+  requestChain = requestChain.then(() => handleRequest(event)).catch(() => undefined);
+};
+
+async function handleRequest(event: MessageEvent<SketchCadBuildRequest>) {
   const request = event.data;
   let cad: OcctKernel | null = null;
   try {
@@ -129,6 +137,6 @@ self.onmessage = async (event: MessageEvent<SketchCadBuildRequest>) => {
       // The arena may already have reset after a kernel error.
     }
   }
-};
+}
 
 export {};

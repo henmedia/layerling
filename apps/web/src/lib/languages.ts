@@ -16,7 +16,7 @@
  * (Čeština, Dansk, Deutsch, Français, ...); then the others, by the name in their own script.
  * A new language goes in at its place, not at the end.
  */
-export const LANGUAGES = ["en", "ms", "cs", "da", "de", "es", "fr", "it", "hu", "nl", "pl", "pt-pt", "pt-br", "sl", "sv", "tr", "ru", "he", "ar", "ja", "zh-cn", "zh-tw"] as const;
+export const LANGUAGES = ["en", "ms", "cs", "da", "de", "es", "fr", "it", "hu", "nl", "nb", "pl", "pt-pt", "pt-br", "ro", "sl", "fi", "sv", "tr", "ru", "he", "ar", "th", "ko", "ja", "zh-cn", "zh-tw"] as const;
 export type Language = (typeof LANGUAGES)[number];
 export const DEFAULT_LANGUAGE: Language = "en";
 
@@ -209,6 +209,43 @@ export const LANGUAGE_INFO: Readonly<Record<Language, LanguageInfo>> = {
       printButton: "Cetak",
     },
   },
+  th: {
+    name: "ไทย",
+    htmlLang: "th",
+    numberLocale: "th-TH",
+    quotes: ["“", "”"],
+    guideDir: "guide-th",
+    communityUrl: GITHUB_DISCUSSIONS,
+    readme: "README.md",
+    quickstartAnchor: "windows-quickstart",
+    legal: { imprint: "Imprint", privacy: "Privacy Policy" },
+    keyNames: { RightClick: "คลิกขวา", MiddleClick: "คลิกกลาง" },
+    asciiUmlauts: false,
+    complete: false,
+    guide: {
+      site: "คู่มือผู้ใช้ layerling",
+      home: "คู่มือผู้ใช้",
+      openEditor: "เปิดตัวแก้ไข",
+      backToEditor: "กลับไปที่ตัวแก้ไข",
+      editorElsewhere: "ตัวแก้ไขเปิดอยู่แล้วในอีกแท็บหนึ่ง กรุณาสลับไปที่แท็บนั้น",
+      chapters: "บท",
+      onThisPage: "ในหน้านี้",
+      previous: "บทก่อนหน้า",
+      next: "บทถัดไป",
+      overviewLead: "ทุกสิ่งที่ layerling ทำได้ ทีละขั้นตอน",
+      sourceNote: "คู่มือนี้อัปเดตไปพร้อมกับโปรแกรม หากมีส่วนที่ขาดหายหรือผิดพลาด แจ้งให้เราทราบได้ใน",
+      forum: "การสนทนา",
+      notTranslated: "บทนี้ยังไม่ได้แปลเป็นภาษาของคุณ จึงแสดงเป็นภาษาอังกฤษ",
+      languageMenu: "ภาษา",
+      search: "ค้นหาในคู่มือ",
+      searchNothing: "ไม่พบรายการที่ตรงกัน",
+      printAll: "คู่มือทั้งหมด สำหรับพิมพ์",
+      printAllTitle: "คู่มือทั้งหมดในหน้าเดียว",
+      printAllLead: "ทุกบทต่อกัน สำหรับพิมพ์หรือบันทึกเป็น PDF: กด Ctrl+P แล้วปิด \"Headers and footers\" ในการตั้งค่าการพิมพ์ หากต้องการพิมพ์เพียงบางส่วน ให้เลือกหมายเลขหน้าที่นั่น",
+      printContents: "สารบัญ",
+      printButton: "พิมพ์",
+    },
+  },
   de: {
     name: "Deutsch",
     htmlLang: "de",
@@ -299,6 +336,47 @@ export const LANGUAGE_INFO: Readonly<Record<Language, LanguageInfo>> = {
       printAllLead: "Todos los capítulos seguidos, para imprimir o guardar como PDF: pulsa Ctrl+P y desactiva «Encabezados y pies de página» en las opciones de impresión. Para imprimir solo una parte, elige allí los números de página.",
       printContents: "Índice",
       printButton: "Imprimir",
+    },
+  },
+  // Norwegian Bokmål: the whole interface and the 18 chapters of the guide. Informal "du" like the German "du". Not marked
+  // complete on purpose, like Finnish: sentences added later show in English until the Norwegian ones follow, so a release never
+  // waits for them. The README stays English, so readme and quickstartAnchor point at the English one.
+  nb: {
+    name: "Norsk bokmål",
+    htmlLang: "nb",
+    numberLocale: "nb-NO",
+    quotes: ["«", "»"],
+    guideDir: "veiledning",
+    communityUrl: GITHUB_DISCUSSIONS,
+    readme: "README.md",
+    quickstartAnchor: "windows-quickstart",
+    legal: { imprint: "Utgiverinformasjon", privacy: "Personvern" },
+    // Norwegian keyboards label the keys in English; only the mouse actions get Norwegian names.
+    keyNames: { Click: "Klikk", RightClick: "Høyreklikk", MiddleClick: "Midtklikk", Drag: "Dra" },
+    asciiUmlauts: false,
+    complete: false,
+    guide: {
+      site: "layerling brukerveiledning",
+      home: "Brukerveiledning",
+      openEditor: "Åpne editoren",
+      backToEditor: "Tilbake til editoren",
+      editorElsewhere: "Editoren er allerede åpen i en annen fane - bare bytt til den.",
+      chapters: "Kapitler",
+      onThisPage: "På denne siden",
+      previous: "Forrige kapittel",
+      next: "Neste kapittel",
+      overviewLead: "Alt layerling kan gjøre, steg for steg. Bildene er tatt fra det kjørende programmet og fornyes med hver versjon.",
+      sourceNote: "Denne veiledningen vokser sammen med programmet. Mangler det noe eller er noe feil, si fra i",
+      forum: "diskusjonene",
+      notTranslated: "Dette kapittelet er ikke oversatt til norsk ennå. Den engelske teksten følger.",
+      languageMenu: "Språk",
+      search: "Søk i veiledningen",
+      searchNothing: "Fant ingenting.",
+      printAll: "Hele veiledningen til utskrift",
+      printAllTitle: "Hele veiledningen på én side",
+      printAllLead: "Alle kapitlene etter hverandre, til utskrift eller lagring som PDF: trykk Ctrl+P og slå av «Topptekst og bunntekst» i utskriftsinnstillingene. Vil du skrive ut bare en del, velger du sidetallene der.",
+      printContents: "Innhold",
+      printButton: "Skriv ut",
     },
   },
   nl: {
@@ -579,6 +657,89 @@ export const LANGUAGE_INFO: Readonly<Record<Language, LanguageInfo>> = {
       printButton: "Imprimir",
     },
   },
+  // Finnish: the whole interface and the 18 chapters of the guide. Informal "sinä" form like the German "du". Not marked complete
+  // on purpose, like Korean: sentences added later show in English until the Finnish ones follow, so a release never waits for
+  // them. The README stays English, so readme and quickstartAnchor point at the English one.
+  fi: {
+    name: "Suomi",
+    htmlLang: "fi",
+    numberLocale: "fi-FI",
+    // Finnish quotation marks: the same mark on both sides.
+    quotes: ["”", "”"],
+    guideDir: "opas",
+    communityUrl: GITHUB_DISCUSSIONS,
+    readme: "README.md",
+    quickstartAnchor: "windows-quickstart",
+    legal: { imprint: "Yhteystiedot", privacy: "Tietosuoja" },
+    // Finnish keyboards label the keys in English; only the mouse actions get Finnish names.
+    keyNames: { Click: "Napsautus", RightClick: "Oikea napsautus", MiddleClick: "Keskinapsautus", Drag: "Vedä" },
+    asciiUmlauts: false,
+    complete: false,
+    guide: {
+      site: "layerlingin käyttöopas",
+      home: "Käyttöopas",
+      openEditor: "Avaa editori",
+      backToEditor: "Takaisin editoriin",
+      editorElsewhere: "Editori on jo auki toisessa välilehdessä - siirry vain sinne.",
+      chapters: "Luvut",
+      onThisPage: "Tällä sivulla",
+      previous: "Edellinen luku",
+      next: "Seuraava luku",
+      overviewLead: "Kaikki mitä layerling osaa, askel askeleelta. Kuvat on otettu käynnissä olevasta ohjelmasta ja ne uusitaan jokaisen version mukana.",
+      sourceNote: "Tämä opas kasvaa ohjelman mukana. Jos jotain puuttuu tai on väärin, kerro siitä",
+      forum: "keskusteluissa",
+      notTranslated: "Tätä lukua ei ole vielä käännetty suomeksi. Alla on englanninkielinen teksti.",
+      languageMenu: "Kieli",
+      search: "Hae oppaasta",
+      searchNothing: "Mitään ei löytynyt.",
+      printAll: "Koko opas tulostettavaksi",
+      printAllTitle: "Koko opas yhdellä sivulla",
+      printAllLead: "Kaikki luvut peräkkäin tulostettavaksi tai tallennettavaksi PDF-tiedostona: paina Ctrl+P ja poista tulostusasetuksista käytöstä \"Ylä- ja alatunnisteet\". Jos haluat tulostaa vain osan, valitse siellä sivunumerot.",
+      printContents: "Sisältö",
+      printButton: "Tulosta",
+    },
+  },
+  // Romanian: the whole interface and the 18 chapters of the guide. Informal "tu", like the German "du". Not marked complete
+  // on purpose, like Finnish and Norwegian: sentences added later show in English until the Romanian ones follow, so a release
+  // never waits for them. The README stays English, so readme and quickstartAnchor point at the English one.
+  ro: {
+    name: "Română",
+    htmlLang: "ro",
+    numberLocale: "ro-RO",
+    quotes: ["„", "”"],
+    guideDir: "ghid",
+    communityUrl: GITHUB_DISCUSSIONS,
+    readme: "README.md",
+    quickstartAnchor: "windows-quickstart",
+    legal: { imprint: "Informații legale", privacy: "Confidențialitate" },
+    // Romanian keyboards label the keys in English; only the mouse actions get Romanian names.
+    keyNames: { Click: "Clic", RightClick: "Clic dreapta", MiddleClick: "Clic mijloc", Drag: "Trage" },
+    asciiUmlauts: false,
+    complete: false,
+    guide: {
+      site: "Ghidul de utilizare layerling",
+      home: "Ghid de utilizare",
+      openEditor: "Deschide editorul",
+      backToEditor: "Înapoi la editor",
+      editorElsewhere: "Editorul este deja deschis într-o altă filă - treci la ea.",
+      chapters: "Capitole",
+      onThisPage: "Pe această pagină",
+      previous: "Capitolul anterior",
+      next: "Capitolul următor",
+      overviewLead: "Tot ce poate face layerling, pas cu pas. Imaginile sunt luate din programul în funcțiune și se înnoiesc la fiecare versiune.",
+      sourceNote: "Acest ghid crește odată cu programul. Dacă lipsește ceva sau ceva nu este corect, spune-ne în",
+      forum: "discuții",
+      notTranslated: "Acest capitol nu este încă tradus în română. Urmează textul în engleză.",
+      languageMenu: "Limbă",
+      search: "Caută în ghid",
+      searchNothing: "Nu s-a găsit nimic.",
+      printAll: "Ghidul complet, pentru tipărit",
+      printAllTitle: "Întregul ghid pe o singură pagină",
+      printAllLead: "Toate capitolele unul după altul, pentru tipărit sau salvat ca PDF: apasă Ctrl+P și dezactivează „Antete și subsoluri” în setările de tipărire. Dacă vrei să tipărești doar o parte, alege acolo numerele paginilor.",
+      printContents: "Cuprins",
+      printButton: "Tipărește",
+    },
+  },
   sl: {
     name: "Slovenščina",
     htmlLang: "sl",
@@ -801,6 +962,8 @@ export const LANGUAGE_INFO: Readonly<Record<Language, LanguageInfo>> = {
   }, 
   // Hebrew: modern Israeli Hebrew, with the 3D-printing and CAD words Israeli makers use. Buttons
   // are in the infinitive, the way Hebrew software speaks; the layout is not mirrored, as with Arabic.
+  // The whole interface and the 18 chapters of the guide (they build under madrich) are there; not marked complete on
+  // purpose, so a release never waits for it.
   he: {
     name: "עברית",
     htmlLang: "he",
@@ -879,8 +1042,50 @@ export const LANGUAGE_INFO: Readonly<Record<Language, LanguageInfo>> = {
       printButton: "طباعة",
     },
   },
+  // Korean: the whole interface, the 18 chapters of the guide and a README of its own. Polite formal register (합쇼체) for
+  // sentences, short noun phrases on buttons, Tinkercad's and Fusion's Korean CAD terms. Not marked complete on purpose, like
+  // Japanese: sentences added later show in English until the Korean ones follow, so a release never waits for them.
+  ko: {
+    name: "한국어",
+    htmlLang: "ko",
+    numberLocale: "ko-KR",
+    quotes: ["“", "”"],
+    guideDir: "guide-ko",
+    communityUrl: GITHUB_DISCUSSIONS,
+    readme: "README.ko.md",
+    quickstartAnchor: "windows-quickstart",
+    legal: { imprint: "운영자 정보", privacy: "개인정보 처리방침" },
+    // Korean keyboards label the keys in English; only the mouse actions get Korean names.
+    keyNames: { Click: "클릭", RightClick: "오른쪽 클릭", MiddleClick: "가운데 클릭", Drag: "드래그" },
+    asciiUmlauts: false,
+    complete: false,
+    guide: {
+      site: "layerling 사용자 가이드",
+      home: "사용자 가이드",
+      openEditor: "편집기 열기",
+      backToEditor: "편집기로 돌아가기",
+      editorElsewhere: "편집기가 이미 다른 탭에서 열려 있습니다. 해당 탭으로 전환하세요.",
+      chapters: "장",
+      onThisPage: "이 페이지의 내용",
+      previous: "이전 장",
+      next: "다음 장",
+      overviewLead: "layerling으로 할 수 있는 모든 것을 단계별로 설명합니다. 이미지는 실행 중인 프로그램에서 가져온 것이며 버전이 나올 때마다 새로 갱신됩니다.",
+      sourceNote: "이 가이드는 프로그램과 함께 성장합니다. 빠진 내용이나 잘못된 부분이 있으면 다음 공간에 알려 주세요:",
+      forum: "토론",
+      notTranslated: "이 장은 아직 한국어로 번역되지 않았습니다. 아래에 영어 원문이 이어집니다.",
+      languageMenu: "언어",
+      search: "가이드 검색",
+      searchNothing: "검색 결과가 없습니다.",
+      printAll: "전체 가이드 인쇄용",
+      printAllTitle: "전체 가이드를 한 페이지에",
+      printAllLead: "모든 장을 차례로 모았습니다. 인쇄하거나 PDF로 저장할 수 있습니다. Ctrl+P를 누르고 인쇄 설정에서 \"머리글 및 바닥글\"을 끄세요. 일부만 인쇄하려면 그곳에서 페이지 번호를 선택하세요.",
+      printContents: "목차",
+      printButton: "인쇄",
+    },
+  },
   // Japanese: written for upper primary school children and their teachers, with Tinkercad's
-  // Japanese terms where Tinkercad has one. The guide is not translated yet; the README is.
+  // Japanese terms where Tinkercad has one. The whole interface, the 18 chapters of the guide and the README are there;
+  // not marked complete on purpose, so a release never waits for it.
   ja: {
     name: "日本語",
     htmlLang: "ja",

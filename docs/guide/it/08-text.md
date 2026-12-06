@@ -61,7 +61,7 @@ Un font personalizzato resta **in questo browser e su questo computer**. Un altr
 
 ### Condividere progetti che usano font personalizzati
 
-Un progetto **non contiene il file del font**, ma solo i contorni delle lettere usate nei testi, compresi quelli registrati nei passaggi precedenti della cronologia. Se un testo dice “Hello”, vengono conservate solo le lettere H, e, l e o. Vale per qualsiasi modalità di salvataggio: nel browser, sul tuo server, come file `.lyl` e in {{ui:myShapes.title}}.
+Un progetto **non contiene il file del font**, ma solo i contorni delle lettere dalla A alla Z e dalla a alla z, su cui si misurano dimensioni e spaziatura del testo, e degli altri caratteri usati nei testi, compresi quelli registrati nei passaggi precedenti della cronologia. Se un testo dice “Città 2”, vengono conservate le lettere latine, la à e il 2. Vale per qualsiasi modalità di salvataggio: nel browser, sul tuo server, come file `.lyl` e in {{ui:myShapes.title}}.
 
 Di conseguenza:
 
@@ -70,7 +70,7 @@ Di conseguenza:
 - **Le esportazioni contengono solo la geometria.** I file STL, 3MF, OBJ, STEP e SVG contengono corpi e contorni, non il font.
 - **Le versioni precedenti di layerling** non supportano ancora i font personalizzati e visualizzano questi testi usando Multilingua.
 
-**Licenze:** i font sono protetti dal diritto d’autore e la relativa licenza stabilisce come possono essere usati. I contorni delle lettere incorporati nei progetti sono simili a quelli inclusi nei file PDF, pratica consentita dalla maggior parte delle licenze. Alcuni font commerciali, però, vietano la condivisione anche di singole lettere. Prima di condividere o pubblicare un progetto che usa un font personalizzato, controllane la licenza. I font gratuiti, come quelli di Google Fonts (perlopiù rilasciati con licenza SIL Open Font License), si possono condividere liberamente. Per un pezzo stampato o un file STL esportato non ci sono problemi: non contengono più il font, ma solo la geometria.
+**Licenze:** i font sono protetti dal diritto d’autore e la relativa licenza stabilisce come possono essere usati. I contorni delle lettere incorporati nei progetti sono simili a quelli inclusi nei file PDF, pratica consentita dalla maggior parte delle licenze. Un progetto porta sempre con sé dalla A alla Z e dalla a alla z, mentre un PDF di solito conserva solo le lettere usate. Alcuni font commerciali, però, vietano la condivisione anche di singole lettere. Prima di condividere o pubblicare un progetto che usa un font personalizzato, controllane la licenza. I font gratuiti, come quelli di Google Fonts (perlopiù rilasciati con licenza SIL Open Font License), si possono condividere liberamente. Per un pezzo stampato o un file STL esportato non ci sono problemi: non contengono più il font, ma solo la geometria.
 
 ## Testo in rilievo o inciso
 
@@ -163,6 +163,8 @@ Scegli {{ui:shape.qrCode}} nella libreria delle forme. Si apre una finestra con 
 - **{{ui:qrCode.sizeBy}}:** inserisci {{ui:qrCode.sizeBy.width}}, cioè la larghezza totale del codice (inizialmente 40 mm), oppure la dimensione di un singolo modulo; l’altro valore compare sotto. Se i moduli sono più piccoli di 0,8 mm, appare un avviso. È una regola pratica per un ugello da 0,4 mm, non una garanzia: stampante, materiale, colori e telefono influiscono tutti sul risultato.
 - **{{ui:qrCode.quietZone}}:** gli scanner hanno bisogno di un bordo vuoto largo quattro moduli attorno al codice. Su una piastra, il bordo fa parte della piastra; disattivalo solo se la piastra poggia su una superficie chiara più grande. Il codice semplice non ha un bordo proprio: lascia libero lo spazio attorno.
 - **Altezze:** altezza del codice oppure, se è applicato a una piastra, altezza del rilievo o profondità dell’incisione e spessore della piastra.
+
+Per un codice Wi-Fi che fa entrare gli ospiti nella rete con una scansione, scrivi la rete in {{ui:qrCode.text}} così: `WIFI:T:WPA;S:name;P:password;;`, con il nome della rete dopo S: e la password dopo P:. WPA vale anche per WPA2 e WPA3; per una rete aperta scrivi `T:nopass` e ometti la parte P:. Se il nome o la password contengono `\`, `;`, `,`, `:` o `"`, metti una barra rovesciata davanti a quel carattere.
 
 L’anteprima mostra il codice così come verrà creato. {{ui:qrCode.ok}} lo posiziona al centro della piastra.
 

@@ -503,7 +503,8 @@ scenes["open-group"] = async (ctx) => {
 scenes["align"] = async (ctx) => {
   await freshEditor(ctx);
   const a = await create(ctx, { kind: "box", x: -20, z: -10, width: 30, depth: 20, height: 15, color: BLUE });
-  const b = await create(ctx, { kind: "cylinder", x: 25, z: 15, width: 24, depth: 24, height: 25, color: ORANGE });
+  // A box, not a cylinder: the outline of a selected cylinder is drawn as many thin lines and looks striped in the picture.
+  const b = await create(ctx, { kind: "box", x: 25, z: 15, width: 24, depth: 24, height: 25, color: ORANGE });
   await select(ctx, [a, b]);
   await ctx.click(ctx.t("editor.tool.align"));
   await ctx.wait(1200);
@@ -683,4 +684,20 @@ scenes["edge-lines"] = async (ctx) => {
   await select(ctx, []);
   await quiet(ctx);
   await ctx.shot("edge-lines");
+};
+
+scenes["motor-shaft-bore"] = async (ctx) => {
+  await freshEditor(ctx);
+  const pulley = await create(ctx, { kind: "pulley", x: 0, z: 0, color: ORANGE });
+  await select(ctx, [pulley]);
+  // A pulley is small beside the grid: zoom in so its toothed rim and bore can be seen.
+  for (let step = 0; step < 3; step += 1) await ctx.click(ctx.t("camera.zoomIn"));
+  await ctx.wait(1500);
+  // The shaft list names the motors in every language alike (NEMA 17, 28BYJ-48 ...), so the entry is found by its name.
+  await ctx.chooseOption("NEMA 17");
+  await ctx.wait(1000);
+  // The bore settings lie further down the property panel: bring them into the picture.
+  await ctx.evaluate(`(() => { const select = [...document.querySelectorAll("select")].find((s) => [...s.options].some((o) => o.textContent.includes("NEMA 17"))); select?.scrollIntoView({ block: "center" }); return true; })()`);
+  await quiet(ctx, 1500);
+  await ctx.shot("motor-shaft-bore");
 };

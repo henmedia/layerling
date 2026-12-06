@@ -82,6 +82,10 @@ describe("a mirrored cone in the STEP export", () => {
     ["a truncated cone on its small end, tipped two ways", { mirrorY: true, topRadius: 4, rotationX: 30, rotationZ: 20, rotation: 40 }],
     ["a cone mirrored left to right and front to back, which is the same cone", { mirrorX: true, mirrorZ: true, rotationX: 30 }],
     ["a cone as it stands", { rotationX: 30 }],
+    // Drawn on its tip with a base radius of 0 (set by a script): it went out as a full cylinder of the width.
+    ["a cone with a base radius of 0, on its tip", { baseRadius: 0, topRadius: 10 }],
+    ["a cone with a base radius of 0 and a top narrower than its width, tipped", { baseRadius: 0, topRadius: 6, rotationX: 30, x: 4 }],
+    ["a cone with a base radius of 0 mirrored top to bottom, its tip up again", { baseRadius: 0, topRadius: 10, mirrorY: true, rotationZ: 20 }],
   ])("writes %s as the editor draws it", async (_name, fields) => {
     const target = cone(fields);
     const step = await exported([target]);

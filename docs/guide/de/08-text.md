@@ -63,7 +63,7 @@ Eine eigene Schrift bleibt **in diesem Browser auf diesem Computer**. Ein andere
 
 ### Entwürfe mit eigener Schrift weitergeben
 
-Ein Entwurf speichert **nicht die Schriftdatei**, sondern nur die Umrisse der Buchstaben, die seine Texte benutzen, auch die aus früheren Schritten im Verlauf. Steht in einem Text „Hallo“, reisen nur H, a, l und o mit. Das gilt für jede Art, wie ein Entwurf gespeichert wird: im Browser, auf dem eigenen Server, als `.lyl`-Datei und in {{ui:myShapes.title}}.
+Ein Entwurf speichert **nicht die Schriftdatei**, sondern nur die Umrisse von A bis Z und a bis z, an denen seine Buchstaben bemessen und gesetzt werden, und der übrigen Zeichen, die seine Texte benutzen, auch die aus früheren Schritten im Verlauf. Steht in einem Text „Grüße 2“, reisen die lateinischen Buchstaben, ü, ß und 2 mit. Das gilt für jede Art, wie ein Entwurf gespeichert wird: im Browser, auf dem eigenen Server, als `.lyl`-Datei und in {{ui:myShapes.title}}.
 
 Daraus folgt:
 
@@ -72,7 +72,7 @@ Daraus folgt:
 - **Exporte enthalten nur Geometrie.** STL, 3MF, OBJ, STEP und SVG enthalten Körper und Umrisse, keine Schrift.
 - **Ältere layerling-Versionen** kennen eigene Schriften noch nicht und zeichnen solche Texte in Multilanguage.
 
-**Lizenzen:** Schriften sind urheberrechtlich geschützt, und ihre Lizenz regelt, was du damit tun darfst. Die eingebetteten Buchstabenumrisse sind dasselbe, was PDF-Dateien von einer Schrift mitnehmen, und das erlauben die meisten Lizenzen. Manche kaufbaren Schriften verbieten aber jede Weitergabe, auch einzelner Buchstaben. Bevor du einen Entwurf mit eigener Schrift weitergibst oder veröffentlichst, prüfe deshalb die Lizenz der Schrift. Freie Schriften wie die von Google Fonts (meist unter der SIL Open Font License) darfst du ohne Bedenken weitergeben. Für ein gedrucktes Teil oder eine exportierte STL spielt das keine Rolle: Die enthalten keine Schrift mehr, nur noch Geometrie.
+**Lizenzen:** Schriften sind urheberrechtlich geschützt, und ihre Lizenz regelt, was du damit tun darfst. Die eingebetteten Buchstabenumrisse sind dasselbe, was PDF-Dateien von einer Schrift mitnehmen, und das erlauben die meisten Lizenzen. Ein Design nimmt immer A bis Z und a bis z mit, ein PDF meist nur die benutzten Buchstaben. Manche kaufbaren Schriften verbieten aber jede Weitergabe, auch einzelner Buchstaben. Bevor du einen Entwurf mit eigener Schrift weitergibst oder veröffentlichst, prüfe deshalb die Lizenz der Schrift. Freie Schriften wie die von Google Fonts (meist unter der SIL Open Font License) darfst du ohne Bedenken weitergeben. Für ein gedrucktes Teil oder eine exportierte STL spielt das keine Rolle: Die enthalten keine Schrift mehr, nur noch Geometrie.
 
 ## Erhaben oder vertieft
 
@@ -165,6 +165,8 @@ Wähle in der Formenbibliothek {{ui:shape.qrCode}}. Ein Fenster öffnet sich; de
 - **{{ui:qrCode.sizeBy}}:** Tippe die {{ui:qrCode.sizeBy.width}} des ganzen Codes ein (zuerst 40 mm) oder die Größe eines Moduls; die andere Zahl steht darunter. Module unter 0,8 mm bekommen eine Warnung. Das ist eine Faustregel für eine 0,4-mm-Düse, keine Garantie: Drucker, Material, Farben und das Handy spielen alle mit.
 - **{{ui:qrCode.quietZone}}:** Scanner brauchen um den Code einen leeren Rand von vier Modulen. Auf einer Platte gehört der Rand zur Platte; schalte ihn nur ab, wenn die Platte auf einer größeren hellen Fläche sitzt. Der Code allein hat keinen eigenen Rand: Lass den Platz rundherum frei.
 - **Höhen:** die Höhe des Codes, auf einer Platte die Codehöhe oder Gravurtiefe, und die Plattendicke.
+
+Für einen WLAN-Code, mit dem Gäste per Scan ins Netz kommen, schreibst du das Netz so in {{ui:qrCode.text}}: `WIFI:T:WPA;S:Name;P:Passwort;;`, hinter S: der Name des Netzes, hinter P: sein Passwort. WPA steht auch für WPA2 und WPA3; für ein offenes Netz schreibst du `T:nopass` und lässt den Teil P: weg. Enthält der Name oder das Passwort `\`, `;`, `,`, `:` oder `"`, kommt vor dieses Zeichen ein Backslash.
 
 Die Vorschau zeigt den Code, wie er gebaut wird. {{ui:qrCode.ok}} stellt ihn in die Mitte der Platte.
 

@@ -32,6 +32,7 @@ export function normalizeCornerRelief(value: number | undefined): number | undef
 /** Whether the shape can have corner relief as it stands - and so whether the panel offers it. */
 export function shapeTakesCornerRelief(shape: WorkplaneShape) {
   return shape.kind === "box"
+    && !shape.boxFrame
     && Boolean(shape.hole)
     && !((shape.radius ?? 0) > 0)
     && !shape.imagePlate

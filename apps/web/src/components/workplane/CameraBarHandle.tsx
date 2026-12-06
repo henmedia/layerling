@@ -10,14 +10,16 @@ import type { MovablePanelOptions, useMovablePanel } from "@/lib/useMovablePanel
  * The view bar (once the camera bar) moves by its first button, which also folds it away: a click folds, a drag moves, a double click puts
  * the bar back where the stylesheet has it. It stays inside the editor area whole, so none of its buttons is lost.
  */
+/** How far the pointer may wander over the fold button and still count as a click. */
+const CLICK_SLOP = 4;
+
 export const CAMERA_BAR_PANEL: MovablePanelOptions = {
   area: (panel) => panel.closest<HTMLElement>(".workplane-stage, .sketch-workspace-stage"),
   handleIgnores: "a, input, select, textarea",
   keepInside: true,
+  // A press the fold button takes as a click moves nothing.
+  dragSlop: CLICK_SLOP,
 };
-
-/** How far the pointer may wander over the fold button and still count as a click. */
-const CLICK_SLOP = 4;
 
 /** How long the pointer may be off a bar opened by hovering before it folds again, so a short slip does not fold it. */
 const PEEK_FOLD_DELAY_MS = 400;

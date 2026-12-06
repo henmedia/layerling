@@ -315,3 +315,12 @@ export function backupDifference(here: { content: string; revision: number }, ba
   if (here.content === backup.content) return "same";
   return backup.modifiedAt > here.revision ? "newerInBackup" : "newerHere";
 }
+
+/**
+ * The designs whose card counts shapes while this browser holds nothing for them (#2411): a backup would keep them
+ * empty. A design without shapes on its card is not one of them, as a new design may not be stored yet.
+ */
+export function designsWithoutStoredContent<T extends { id: string; shapes: number }>(designs: readonly T[], storedIds: Iterable<string>): T[] {
+  const stored = new Set(storedIds);
+  return designs.filter((design) => design.shapes > 0 && !stored.has(design.id));
+}

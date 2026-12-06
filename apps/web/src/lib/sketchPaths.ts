@@ -1,5 +1,6 @@
 import { isConstructionSegment } from "@/lib/sketchConstruction";
 import { nestOutlines } from "@/lib/sketchContainment";
+import { walkClosesRing } from "@/lib/sketchRingClosed";
 import type { SketchPoint, SketchProfile, SketchSegment } from "@/types/layerling";
 
 export type PathStep = { segment: SketchSegment; from: SketchPoint; to: SketchPoint };
@@ -48,7 +49,7 @@ export function orderedPaths(profile: SketchProfile): DisplayPath[] {
       if (currentId === startId) break;
       points.push(to);
     }
-    paths.push({ id: seed.id, points, steps, closed: currentId === startId && steps.length >= 3 });
+    paths.push({ id: seed.id, points, steps, closed: currentId === startId && walkClosesRing(steps) });
   }
   return paths;
 }
@@ -75,7 +76,7 @@ export function pathEdges(paths: DisplayPath[]) {
   paths.forEach((path) => {
     path.steps.forEach((step) => {
       const controls = curveControls(step);
-      if (step.segment.kind === "line" || !controls.first || !controls.second) {
+      if ((step.segment.kind ?? "line") === "line" || !controls.first || !controls.second) {
         edges.push({ from: step.from, to: step.to });
         return;
       }

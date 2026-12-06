@@ -8,8 +8,8 @@ import { weldFlatOnGrid } from "@/lib/gridWeld";
 import { numberLocale } from "@/lib/i18n";
 import { sphereTessellation } from "@/lib/sphereTessellation";
 import { torusTessellation } from "@/lib/torusTessellation";
-import { torusBaseGeometry } from "@/lib/torusGeometry";
-import { torusRadii, torusTubeRatio } from "@/lib/torusShape";
+import { torusBaseGeometry, torusSectionGeometry } from "@/lib/torusGeometry";
+import { normalizeTorusAngle, torusCavityRadius, torusIsFullSolid, torusRadii, torusTubeRatio } from "@/lib/torusShape";
 import { createGearGeometry } from "@/lib/gearGeometry";
 import { createHirthGeometry } from "@/lib/hirthGeometry";
 import { createPattiesGeometry } from "@/lib/pattiesGeometry";
@@ -20,8 +20,11 @@ import { createHeartGeometry } from "@/lib/heartGeometry";
 import { createCrescentGeometry } from "@/lib/crescentGeometry";
 import { createSectorGeometry } from "@/lib/sectorGeometry";
 import { createCoveGeometry } from "@/lib/coveGeometry";
+import { createArchPartGeometry } from "@/lib/archPartShape";
+import { createPictureFrameGeometry } from "@/lib/pictureFrameShape";
 import { createSlotGeometry } from "@/lib/slotGeometry";
 import { createDovetailGeometry } from "@/lib/dovetailGeometry";
+import { createSkadisGeometry } from "@/lib/skadisGeometry";
 import { createLoftGeometry } from "@/lib/loftGeometry";
 import { createHingeGeometry } from "@/lib/hingeGeometry";
 import { createGridfinityGeometry, gridfinityLabelTextGiven } from "@/lib/gridfinityGeometry";
@@ -34,8 +37,11 @@ import { createPortGeometry } from "@/lib/portGeometry";
 import { createScrewHoleGeometry } from "@/lib/screwHoleGeometry";
 import { shapeDrillPointAngle, shapeDrillPointLength } from "@/lib/drillPoint";
 import { createCornerReliefBoxGeometry, shapeCornerReliefDiameter } from "@/lib/cornerRelief";
+import { shapeBoxFrame } from "@/lib/boxFrame";
+import { createBoxFrameWithEndsGeometry } from "@/lib/boxFrameEnds";
+import { shapeCylinderSlice } from "@/lib/cylinderAngle";
 import { createHoneycombGeometry } from "@/lib/honeycombGeometry";
-import { createRoundedBoxGeometry } from "@/lib/roundedBoxGeometry";
+import { createRoundedBoxGeometry, DEFAULT_ROUNDED_BOX_QUALITY } from "@/lib/roundedBoxGeometry";
 import { createBentTubeGeometry } from "@/lib/bentTubeGeometry";
 import { createPrismGeometry } from "@/lib/prismGeometry";
 import { polygonFlatAngle } from "@/lib/regularPolygonFootprint";
@@ -52,7 +58,7 @@ import { roundSideCount } from "@/lib/roundSideCount";
 import { createThreadGeometry } from "@/lib/threadGeometry";
 import { createSpringGeometry } from "@/lib/springGeometry";
 import { textDisplayGeometry } from "@/lib/textFill";
-import { rememberManifoldRuntime, setManifoldLoader } from "@/lib/manifoldHandle";
+import { loadedManifoldRuntime, rememberManifoldRuntime, setManifoldLoader } from "@/lib/manifoldHandle";
 import { meshForTwist, twistBandCount } from "@/lib/heightSlices";
 import { groupedContentScale, groupedPartSizeScale, scaleGroupedVertices } from "@/lib/groupScale";
 import { quaternionForShape } from "@/lib/geometryRotation";
@@ -110,6 +116,8 @@ export function setManifoldAssetBase(base: string) {
 }
 
 export function getManifoldRuntime() {
+  // Loaded or loading already: no new import of manifold.js on every boolean (Antigravity, round 20).
+  if (manifoldRuntimePromise) return manifoldRuntimePromise;
   const assetBase = manifoldAssetBaseOverride ?? (typeof window === "undefined" ? "/" : new URL(".", window.location.href).href);
   const manifoldScriptUrl = new URL("manifold.js", assetBase).href;
   const runtimeModule = import(/* webpackIgnore: true */ manifoldScriptUrl).then((module) => (module as { default: typeof manifoldModule }).default);
@@ -408,10 +416,15 @@ function createBooleanWedgeGeometry(width: number, height: number, depth: number
   return geometry;
 }
 
-function createBooleanTorusGeometry(width: number, height: number, depth: number, shape: Pick<WorkplaneShape, "sides" | "steps" | "torusTubeRatio">) {
+function createBooleanTorusGeometry(width: number, height: number, depth: number, shape: Pick<WorkplaneShape, "sides" | "steps" | "torusTubeRatio" | "torusAngle" | "torusRingAngle" | "torusHollow" | "torusWall">) {
   const { tubeRadius, majorRadius, outerDiameter, verticalScale } = torusRadii(width, depth, height, torusTubeRatio({ ...shape, width, depth, height }));
   const { ringSides, tubeSteps } = torusTessellation(shape, width, depth, height);
-  const geometry = torusBaseGeometry(majorRadius, tubeRadius, tubeSteps, ringSides);
+  const angle = normalizeTorusAngle(shape.torusAngle);
+  const cavity = torusCavityRadius(tubeRadius, shape.torusHollow, shape.torusWall);
+  const ringAngle = normalizeTorusAngle(shape.torusRingAngle);
+  const geometry = torusIsFullSolid(angle, cavity, ringAngle)
+    ? torusBaseGeometry(majorRadius, tubeRadius, tubeSteps, ringSides)
+    : torusSectionGeometry(majorRadius, tubeRadius, cavity, angle, tubeSteps, ringSides, ringAngle);
   geometry.scale(width / Math.max(0.001, outerDiameter), verticalScale, depth / Math.max(0.001, outerDiameter));
   return geometry;
 }
@@ -434,7 +447,10 @@ function geometryMeshForShape(shape: WorkplaneShape): MeshData | null {
         // A box hole with corner relief (Discussion #2296) is its outline pushed up, a circle on each corner.
         : shapeCornerReliefDiameter(shape) > 0
           ? createCornerReliefBoxGeometry(width, height, depth, shapeCornerReliefDiameter(shape))
-          : new THREE.BoxGeometry(width, height, depth);
+          // An open frame: an opening cut through the box in all three directions.
+          : shapeBoxFrame(shape)
+            ? createBoxFrameWithEndsGeometry(width, height, depth, shapeBoxFrame(shape)!)
+            : new THREE.BoxGeometry(width, height, depth);
       break;
     case "ruler":
       // Reines Messwerkzeug, keine echte Formgeometrie - derselbe schlichte
@@ -447,6 +463,11 @@ function geometryMeshForShape(shape: WorkplaneShape): MeshData | null {
       break;
     case "cylinder":
     case "ellipse":
+      // A slice of a cylinder is the sector of that angle (from twelve o'clock clockwise).
+      if (shapeCylinderSlice(shape) !== undefined) {
+        geometry = createSectorGeometry({ width, depth, height, sectorAngle: shapeCylinderSlice(shape) });
+        break;
+      }
       // A cylinder set as a hole may end in a drill point below its bottom (Discussion #621).
       geometry = createPrismGeometry(width, height, depth, roundSideCount(shape.sides, width, depth), shape.segments ?? 1, shapeDrillPointLength(shape));
       break;
@@ -586,6 +607,8 @@ function geometryMeshForShape(shape: WorkplaneShape): MeshData | null {
         hingeConeSize: shape.hingeConeSize,
         hingeStyle: shape.hingeStyle,
         hingeSnapGrip: shape.hingeSnapGrip,
+        hingeTeardrop: shape.hingeTeardrop,
+        hingePinTight: shape.hingePinTight,
         hingePinDiameter: shape.hingePinDiameter,
         hingeLeafThickness: shape.hingeLeafThickness,
         hingeClearance: shape.hingeClearance,
@@ -620,6 +643,7 @@ function geometryMeshForShape(shape: WorkplaneShape): MeshData | null {
         gridfinityPuzzle: shape.gridfinityPuzzle,
         gridfinityPuzzleSides: shape.gridfinityPuzzleSides,
         gridfinityPuzzleFit: shape.gridfinityPuzzleFit,
+        gridfinityStrip: shape.gridfinityStrip,
         gridfinityLabelBack: shape.gridfinityLabelBack,
         gridfinityLabelFront: shape.gridfinityLabelFront,
         gridfinityLabelLeft: shape.gridfinityLabelLeft,
@@ -694,6 +718,37 @@ function geometryMeshForShape(shape: WorkplaneShape): MeshData | null {
         hole: shape.hole,
       });
       break;
+    case "skadis":
+      geometry = createSkadisGeometry({
+        width,
+        depth,
+        height,
+        skadisClearance: shape.skadisClearance,
+        skadisFillet: shape.skadisFillet,
+        skadisRound: shape.skadisRound,
+        skadisHookStyle: shape.skadisHookStyle,
+        skadisArm: shape.skadisArm,
+        skadisArmThickness: shape.skadisArmThickness,
+        skadisTip: shape.skadisTip,
+        skadisOpening: shape.skadisOpening,
+        skadisForkGap: shape.skadisForkGap,
+        skadisPart: shape.skadisPart,
+        skadisWall: shape.skadisWall,
+        skadisFloor: shape.skadisFloor,
+        skadisCornerRadius: shape.skadisCornerRadius,
+        skadisBoard: shape.skadisBoard,
+        skadisScrewHoles: shape.skadisScrewHoles,
+        skadisLabel: shape.skadisLabel,
+        skadisLabelWidth: shape.skadisLabelWidth,
+        skadisLabelHeight: shape.skadisLabelHeight,
+        skadisLabelThickness: shape.skadisLabelThickness,
+        skadisNotchLeft: shape.skadisNotchLeft,
+        skadisNotchFront: shape.skadisNotchFront,
+        skadisNotchRight: shape.skadisNotchRight,
+        skadisNotchWidth: shape.skadisNotchWidth,
+        skadisNotchDepth: shape.skadisNotchDepth,
+      });
+      break;
     case "gear":
       geometry = createGearGeometry({
         width,
@@ -703,6 +758,9 @@ function geometryMeshForShape(shape: WorkplaneShape): MeshData | null {
         toothSize: shape.toothSize,
         toothWidth: shape.toothWidth,
         centerHoleSize: shape.centerHoleSize,
+        boreForm: shape.boreForm,
+        boreFlat: shape.boreFlat,
+        boreClearance: shape.boreClearance,
         gearType: shape.gearType,
         gearRim: shape.gearRim,
         helixAngle: shape.helixAngle,
@@ -748,6 +806,11 @@ function geometryMeshForShape(shape: WorkplaneShape): MeshData | null {
       });
       break;
     case "roundedBox":
+      // Made a frame: the frame's bars, its outer upright corners rounded.
+      if (shapeBoxFrame(shape)) {
+        geometry = createBoxFrameWithEndsGeometry(width, height, depth, shapeBoxFrame(shape)!, shape.roundedBoxQuality ?? DEFAULT_ROUNDED_BOX_QUALITY);
+        break;
+      }
       geometry = createRoundedBoxGeometry({
         width,
         depth,
@@ -810,6 +873,13 @@ function geometryMeshForShape(shape: WorkplaneShape): MeshData | null {
       break;
     case "cove":
       geometry = createCoveGeometry(width, height, depth, shape.coveRadius, shape.coveLand);
+      break;
+    case "archPart":
+      // As a body for the other tools: the pieces joined, without the open bits the kernel could not take.
+      geometry = createArchPartGeometry(shape, false);
+      break;
+    case "pictureFrame":
+      geometry = createPictureFrameGeometry(shape);
       break;
     case "polygon":
       geometry = (shape.cornerFillet ?? 0) > 0
@@ -881,7 +951,12 @@ export function meshForShape(shape: WorkplaneShape): MeshData {
   }
 
   if (shape.groupedShapes?.length) {
-    return transformMesh(groupedContentMesh(shape), shape);
+    // A bundle's holes are not part of its body (they cut nothing of it), but its taper or twist still runs over the
+    // whole bundle, holes included, as the view draws its parts.
+    const frame = bundleLeavesOutHoles(shape) && (shapeHasTaper(shape) || shapeHasExtrudeDeform(shape))
+      ? deformFrameOf(groupedContentMesh(shape, true).vertices)
+      : undefined;
+    return transformMesh(groupedContentMesh(shape), shape, frame);
   }
 
   const cached = cachedUnplacedMesh(shape);
@@ -903,8 +978,54 @@ export function meshForShape(shape: WorkplaneShape): MeshData {
   return transformMesh(raw, shape);
 }
 
-/** A group's parts in its own frame, stretched to its size, before its own taper, twist and placement (transformMesh). */
-export function groupedContentMesh(shape: WorkplaneShape): MeshData {
+/**
+ * Whether the body of a solid bundle leaves its holes out: they cut nothing of it (the export writes its parts on
+ * their own), so a cut, a hull or an intersection with the bundle must not take them for solid. A bundle that is a
+ * hole itself keeps its holes, and one of holes only keeps them too, rather than coming out as no body at all.
+ */
+function bundleLeavesOutHoles(shape: WorkplaneShape): boolean {
+  if (shape.hole || shape.groupOperation !== "bundle") return false;
+  const shown = (shape.groupedShapes ?? []).filter((child) => !child.hidden);
+  return shown.some((child) => child.hole) && shown.some((child) => !child.hole);
+}
+
+/**
+ * A body as its frame takes it: a bundle with its holes, a bundle inside it too, as its box and the selection frame
+ * show it. Aligning, dropping and snapping measure this, so a hole that reaches past a bundle's solids still counts.
+ */
+function framingMeshForShape(shape: WorkplaneShape): MeshData {
+  if (!(shape.kind === "mesh" && shape.importedMesh) && shape.groupedShapes?.length) return transformMesh(groupedContentMesh(shape, true), shape);
+  return meshForShape(shape);
+}
+
+/** The parts groupedContentMesh takes: the visible ones, a solid bundle's holes left out unless `withHoles`. */
+function groupedContentChildren(shape: WorkplaneShape, withHoles: boolean) {
+  const leaveOutHoles = !withHoles && bundleLeavesOutHoles(shape);
+  return (shape.groupedShapes ?? []).filter((child) => !child.hidden && !(leaveOutHoles && child.hole));
+}
+
+/**
+ * Where each part's vertices lie in groupedContentMesh (and so in the group's own mesh, which keeps their order): the
+ * parts in that order, threads last, each with its range. A sketch shows each part's outline from it (#778).
+ */
+export function groupedContentRanges(shape: WorkplaneShape): { child: WorkplaneShape; start: number; end: number }[] {
+  const stretch = groupedContentScale(shape, localGroupBounds(shape.groupedShapes ?? []));
+  const children = groupedContentChildren(shape, false);
+  const ordered = [...children.filter((child) => child.kind !== "thread"), ...children.filter((child) => child.kind === "thread")];
+  let start = 0;
+  return ordered.map((child) => {
+    const count = meshForShape(child.kind === "thread" ? groupedThreadAtStretch(child, stretch) : child).vertices.length;
+    const range = { child, start, end: start + count };
+    start += count;
+    return range;
+  });
+}
+
+/**
+ * A group's parts in its own frame, stretched to its size, before its own taper, twist and placement (transformMesh).
+ * A solid bundle's holes are left out, unless `withHoles` asks for the whole frame (its box, its taper's extent).
+ */
+export function groupedContentMesh(shape: WorkplaneShape, withHoles = false): MeshData {
   const vertices: Vec3[] = [];
   const faces: [number, number, number][] = [];
   const children = shape.groupedShapes ?? [];
@@ -912,9 +1033,9 @@ export function groupedContentMesh(shape: WorkplaneShape): MeshData {
   // A thread is not stretched with the group: it is built again at the size the stretch gives it, as Ungroup builds
   // it, so its turns keep their shape instead of coming out squeezed or pulled (Discussion #1066).
   const rebuilt: MeshData[] = [];
-  children.filter((child) => !child.hidden).forEach((child) => {
+  groupedContentChildren(shape, withHoles).forEach((child) => {
     if (child.kind === "thread") rebuilt.push(meshForShape(groupedThreadAtStretch(child, stretch)));
-    else appendMeshData(vertices, faces, meshForShape(child));
+    else appendMeshData(vertices, faces, withHoles ? framingMeshForShape(child) : meshForShape(child));
   });
   // Without the stretch, split, export and alignment would see a resized
   // group at the size it had when it was grouped.
@@ -966,6 +1087,8 @@ function cachedUnplacedMesh(shape: WorkplaneShape) {
 }
 
 function rememberUnplacedMesh(shape: WorkplaneShape, mesh: MeshData) {
+  // A building part built before the kernel arrived is its pieces as they are, not yet one body: built again then.
+  if (shape.kind === "archPart" && !loadedManifoldRuntime()) return;
   if (shape.kind === "text" || (lettered(shape) && !textFontsLoaded()) || mesh.vertices.length > MAX_UNPLACED_MESH_VERTICES) return;
   unplacedMeshCache.push({ shape: { ...shape }, mesh: { name: mesh.name, vertices: mesh.vertices, faces: mesh.faces.map(([a, b, c]) => [a, b, c]) }, fontRevision: customFontRevision(shape.gridfinityLabelFont) });
   let vertexCount = unplacedMeshCache.reduce((sum, entry) => sum + entry.mesh.vertices.length, 0);
@@ -1184,7 +1307,7 @@ export function forEachShapeWorldPoint(shape: WorkplaneShape, visit: (x: number,
   for (let index = 0; index < vertices.length; index += 1) visit(vertices[index][0], vertices[index][1], vertices[index][2]);
 }
 
-function importedMeshForShape(shape: WorkplaneShape): MeshData {
+function importedMeshForShape(shape: WorkplaneShape, frame?: DeformFrame): MeshData {
   const mesh = shape.importedMesh;
   if (!mesh || mesh.positions.length < 9) {
     return transformMesh(boxMesh(shape), shape);
@@ -1201,7 +1324,21 @@ function importedMeshForShape(shape: WorkplaneShape): MeshData {
     faces.push([i, i + 1, i + 2]);
   }
 
-  return transformMesh({ name: sanitizeName(shape.name), vertices, faces }, shape);
+  return transformMesh({ name: sanitizeName(shape.name), vertices, faces }, shape, frame);
+}
+
+/** An imported mesh that is one piece of a whole, deformed in the frame of that whole (see importedMeshDeformFrame). */
+export function importedPieceMesh(shape: WorkplaneShape, frame?: DeformFrame): MeshData {
+  return importedMeshForShape(shape, frame);
+}
+
+/** The frame taper and twist work in for an imported mesh as it lies (before the deformation). */
+export function importedMeshDeformFrame(shape: WorkplaneShape): DeformFrame | undefined {
+  if (!shape.importedMesh || shape.importedMesh.positions.length < 9) return undefined;
+  const positions = resizedImportedMeshPositions(shape);
+  const vertices: Vec3[] = [];
+  for (let i = 0; i < positions.length; i += 3) vertices.push([positions[i], positions[i + 1], positions[i + 2]]);
+  return deformFrameOf(vertices);
 }
 
 /** Tausender trennen, in der gerade eingestellten Sprache. */
@@ -1282,7 +1419,7 @@ function aabbOfShape(shape: WorkplaneShape, ofVertices: boolean): Cuboid {
     minZ = turned.minZ + shape.z;
     maxZ = turned.maxZ + shape.z;
   } else if (!forEachImportedMeshWorldPoint(shape, widen)) {
-    const mesh = meshForShape(shape);
+    const mesh = framingMeshForShape(shape);
     if (mesh.vertices.length === 0) {
       return shapeAabb(shape);
     }
@@ -1424,7 +1561,65 @@ function signatureMapsDiffer(a: Map<string, number>, b: Map<string, number>) {
   return false;
 }
 
+/**
+ * The triangles on the grid of `tolerance`, each with its three corners in one order, nine numbers a triangle, and the
+ * triangles in one order too: two lists of the same triangles, in any order and starting at any corner, come out alike.
+ * Null where a corner is not a finite number, which the texts below compare as they always did.
+ */
+function sortedGridTriangles(count: number, corner: (triangle: number, index: number) => number, tolerance: number) {
+  const grid = new Float64Array(count * 9);
+  const point = (at: number, a: number, b: number) => grid[at + a] - grid[at + b] || grid[at + a + 1] - grid[at + b + 1] || grid[at + a + 2] - grid[at + b + 2];
+  const swap = (at: number, a: number, b: number) => {
+    for (let k = 0; k < 3; k += 1) {
+      const kept = grid[at + a + k];
+      grid[at + a + k] = grid[at + b + k];
+      grid[at + b + k] = kept;
+    }
+  };
+  for (let triangle = 0; triangle < count; triangle += 1) {
+    const at = triangle * 9;
+    for (let index = 0; index < 9; index += 1) {
+      // As quantizedPointKey: `+ 0` makes -0 the 0 its text was.
+      const value = Math.round(corner(triangle, index) / tolerance) + 0;
+      if (!Number.isFinite(value)) return null;
+      grid[at + index] = value;
+    }
+    if (point(at, 0, 3) > 0) swap(at, 0, 3);
+    if (point(at, 3, 6) > 0) swap(at, 3, 6);
+    if (point(at, 0, 3) > 0) swap(at, 0, 3);
+  }
+  const order = new Uint32Array(count);
+  for (let triangle = 0; triangle < count; triangle += 1) order[triangle] = triangle;
+  order.sort((a, b) => {
+    const at = a * 9, bt = b * 9;
+    for (let index = 0; index < 9; index += 1) {
+      const step = grid[at + index] - grid[bt + index];
+      if (step !== 0) return step;
+    }
+    return 0;
+  });
+  return { grid, order };
+}
+
 export function positionsDifferFromMeshData(positions: number[], mesh: MeshData, tolerance = 0.0005) {
+  if (Math.floor(positions.length / 9) !== mesh.faces.length) {
+    return true;
+  }
+  // Numbers on the grid, sorted, instead of a text per corner and per triangle in two maps: the same answer, without
+  // four texts and three lists for every triangle.
+  const count = mesh.faces.length;
+  const ours = sortedGridTriangles(count, (triangle, index) => positions[triangle * 9 + index], tolerance);
+  const theirs = sortedGridTriangles(count, (triangle, index) => mesh.vertices[mesh.faces[triangle][Math.floor(index / 3)]][index % 3], tolerance);
+  if (!ours || !theirs) return signatureMapsDiffer(positionsSignatureMap(positions, tolerance), meshSignatureMap(mesh, tolerance));
+  for (let rank = 0; rank < count; rank += 1) {
+    const a = ours.order[rank] * 9, b = theirs.order[rank] * 9;
+    for (let index = 0; index < 9; index += 1) if (ours.grid[a + index] !== theirs.grid[b + index]) return true;
+  }
+  return false;
+}
+
+/** The comparison as it was, by a text per triangle; kept for a list with a corner that is not a number, and for the tests. */
+export function positionsDifferFromMeshDataByText(positions: number[], mesh: MeshData, tolerance = 0.0005) {
   if (Math.floor(positions.length / 9) !== mesh.faces.length) {
     return true;
   }

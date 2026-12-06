@@ -63,7 +63,7 @@ Lastna pisava ostane **v tem brskalniku na tem računalniku**. Drug brskalnik al
 
 ### Posredovanje načrtov z lastno pisavo
 
-Načrt **ne shrani datoteke pisave**, ampak samo obrise črk, ki jih njegova besedila uporabljajo, tudi tiste iz prejšnjih korakov v zgodovini. Če v besedilu piše »Hallo«, potujejo zraven samo H, a, l in o. To velja za vsak način, kako je načrt shranjen: v brskalniku, na lastnem strežniku, kot datoteka `.lyl` in v {{ui:myShapes.title}}.
+Načrt **ne shrani datoteke pisave**, ampak samo obrise od A do Z in od a do z, po katerih se merijo velikost in razmiki njegovih črk, ter obrise drugih znakov, ki jih njegova besedila uporabljajo, tudi tiste iz prejšnjih korakov v zgodovini. Če v besedilu piše »Čaj 2«, potujejo zraven latinične črke, Č in 2. To velja za vsak način, kako je načrt shranjen: v brskalniku, na lastnem strežniku, kot datoteka `.lyl` in v {{ui:myShapes.title}}.
 
 Iz tega sledi:
 
@@ -72,7 +72,7 @@ Iz tega sledi:
 - **Izvozi vsebujejo samo geometrijo.** STL, 3MF, OBJ, STEP in SVG vsebujejo telesa in obrise, ne pisave.
 - **Starejše različice programa layerling** lastnih pisav še ne poznajo in taka besedila narišejo v Multilanguage.
 
-**Licence:** Pisave so zaščitene z avtorskimi pravicami in njihova licenca ureja, kaj smeš z njimi početi. Vdelani obrisi črk so isto, kar datoteke PDF vzamejo od pisave, in to večina licenc dovoljuje. Nekatere pisave, ki jih lahko kupiš, pa prepovedujejo vsako posredovanje, tudi posameznih črk. Preden načrt z lastno pisavo posreduješ ali objaviš, zato preveri licenco pisave. Proste pisave, kot so tiste iz Google Fonts (običajno pod licenco SIL Open Font License), smeš brez pomislekov posredovati. Za natisnjen del ali izvožen STL to ni pomembno: v njem ni več pisave, samo še geometrija.
+**Licence:** Pisave so zaščitene z avtorskimi pravicami in njihova licenca ureja, kaj smeš z njimi početi. Vdelani obrisi črk so isto, kar datoteke PDF vzamejo od pisave, in to večina licenc dovoljuje. Zasnova vedno nosi A do Z in a do z, PDF pa običajno obdrži le uporabljene črke. Nekatere pisave, ki jih lahko kupiš, pa prepovedujejo vsako posredovanje, tudi posameznih črk. Preden načrt z lastno pisavo posreduješ ali objaviš, zato preveri licenco pisave. Proste pisave, kot so tiste iz Google Fonts (običajno pod licenco SIL Open Font License), smeš brez pomislekov posredovati. Za natisnjen del ali izvožen STL to ni pomembno: v njem ni več pisave, samo še geometrija.
 
 ## Dvignjeno ali vdolbeno
 
@@ -165,6 +165,8 @@ V knjižnici oblik izberi {{ui:shape.qrCode}}. Odpre se okno; kazalec je že v p
 - **{{ui:qrCode.sizeBy}}:** vnesi {{ui:qrCode.sizeBy.width}} cele kode (najprej 40 mm) ali velikost enega modula; drugo število je zapisano spodaj. Moduli, manjši od 0,8 mm, dobijo opozorilo. To je okvirno pravilo za šobo 0,4 mm, ne zagotovilo: vlogo igrajo tiskalnik, material, barve in telefon.
 - **{{ui:qrCode.quietZone}}:** čitalniki potrebujejo okoli kode prazen rob širine štirih modulov. Na plošči je rob del plošče; izklopi ga le, če plošča leži na večji svetli površini. Koda sama nima svojega roba: prostor okoli nje pusti prazen.
 - **Višine:** višina kode, na plošči višina kode ali globina gravure, in debelina plošče.
+
+Za kodo Wi-Fi, s katero se gostje s skeniranjem povežejo v omrežje, vpiši omrežje v {{ui:qrCode.text}} takole: `WIFI:T:WPA;S:name;P:password;;`, za S: ime omrežja in za P: njegovo geslo. WPA velja tudi za WPA2 in WPA3; za odprto omrežje napiši `T:nopass` in izpusti del P:. Če ime ali geslo vsebuje `\`, `;`, `,`, `:` ali `"`, pred ta znak postavi poševnico nazaj.
 
 Predogled pokaže kodo, kot bo zgrajena. {{ui:qrCode.ok}} jo postavi na sredino plošče.
 

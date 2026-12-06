@@ -16,7 +16,7 @@ Más información: [Dónde se guardan tus diseños](chapter:files-and-saving#don
 
 ### Mis diseños han desaparecido. ¿Qué ha pasado?
 
-Los diseños están en un solo navegador de un solo ordenador. Desaparecen si se han borrado los datos que el navegador guardaba de la página, y no aparecen en otro navegador ni en otro ordenador. Safari en Mac, iPhone y iPad borra los datos de una página después de siete días sin visitarla, a menos que layerling esté instalado como aplicación. Si tienes una copia de seguridad, {{ui:dashboard.restoreBackup}} en la página de inicio recupera los diseños, con sus carpetas e imágenes.
+Los diseños están en un solo navegador de un solo ordenador. Desaparecen si se han borrado los datos que el navegador guardaba de la página, y no aparecen en otro navegador ni en otro ordenador. Safari en Mac, iPhone y iPad borra los datos de una página después de siete días sin visitarla, a menos que layerling esté instalado como aplicación. Si tienes una copia de seguridad, {{ui:dashboard.restoreBackup}} en la página de inicio recupera los diseños, con sus carpetas e imágenes. Si la tarjeta de un diseño sigue ahí pero su contenido ha desaparecido, layerling no lo abre vacío, para que no se guarde nada encima; recupéralo con {{ui:dashboard.restoreBackup}} o {{ui:backups.title}}. Si hay diseños que perdieron su contenido, {{ui:dashboard.backupAll}} los nombra antes de hacer la copia, y la carpeta de copias se queda como está, para no sobrescribir una copia anterior que aún los contiene.
 
 Más información: [Tus diseños, tu copia de seguridad](chapter:files-and-saving#tus-disenos-tu-copia-de-seguridad)
 
@@ -25,6 +25,18 @@ Más información: [Tus diseños, tu copia de seguridad](chapter:files-and-savin
 {{ui:dashboard.backupAll}} en la página de inicio reúne todos los diseños en un archivo ZIP. Además, layerling conserva por sí solo versiones anteriores de cada diseño, y en Chrome y Edge puede escribir cada una de ellas como archivo .lyl en una carpeta que tú elijas. Las versiones guardadas en el navegador se pierden cuando se pierden los datos del navegador, así que no sustituyen ni al ZIP ni a la carpeta.
 
 Más información: [Versiones anteriores](chapter:files-and-saving#versiones-anteriores)
+
+### ¿Cómo hago una copia de seguridad en una carpeta en iPhone o iPad?
+
+En iPhone y iPad, {{ui:dashboard.backupAll}} pasa el archivo ZIP al menú de compartir. Elige allí «Guardar en Archivos» y una carpeta, por ejemplo en el iPad o en iCloud Drive. Si empaquetar tarda más, un toque en {{ui:status.backupShareNow}} en el mensaje abre el menú, porque Safari exige un toque reciente. Si cierras el menú sin guardar, el mensaje ofrece {{ui:status.saveAsDownload}}. Como descarga, Safari pregunta si quieres descargar el archivo «en layerling.com»; quiere decir: desde layerling.com.
+
+Más información: [Hacer copias de seguridad y compartir](chapter:files-and-saving#backing-up-and-passing-on)
+
+### Faltan archivos de Dropbox en layerling en un iPad. ¿Qué hago?
+
+layerling solo ve lo que muestra la app Archivos, porque la ventana de archivos de un iPad es la del sistema. Si allí faltan carpetas o archivos aunque la app de Dropbox los muestre, abre Dropbox en el iPad, ve a Account → Settings → Files y elige «Convert all to classic integration». Después abre Archivos y mira Dropbox otra vez.
+
+Más información: [Hacer copias de seguridad y compartir](chapter:files-and-saving#backing-up-and-passing-on)
 
 ### ¿Qué ZIP de copia de seguridad tengo que guardar?
 
@@ -43,6 +55,12 @@ Más información: [Hacer copias de seguridad y compartir](chapter:files-and-sav
 Se eliminan los diseños guardados en ese navegador, y también las versiones anteriores que layerling conservaba allí. Un ZIP de {{ui:dashboard.backupAll}}, tus archivos .lyl y una carpeta de copias de seguridad en tu disco no se tocan. Primero haz la copia de seguridad y después borra.
 
 Más información: [Tus diseños, tu copia de seguridad](chapter:files-and-saving#tus-disenos-tu-copia-de-seguridad)
+
+### Mis ajustes no se mantienen en los diseños nuevos. ¿Qué hago?
+
+Los cambios en la ventana de ajustes se aplican al diseño abierto. Para que cada diseño nuevo, y cada archivo STL o 3MF que abras, empiece con ellos, pulsa {{ui:workspace.makeDefault}} abajo en la ventana de ajustes; el botón muestra entonces {{ui:workspace.defaultSaved}}. {{ui:inspector.saveDefaults}} en las propiedades de una forma solo guarda el tamaño, los ajustes y el color de ese tipo de forma. Un archivo .lyl trae sus propios ajustes; {{ui:workspace.useMyDefault}} le da a ese diseño los tuyos. En layerling.com el valor por defecto se guarda en el almacenamiento del navegador, así que borrar los datos del navegador, también al cerrarlo, lo elimina.
+
+Más información: [La ventana de ajustes](chapter:view-and-workplane#la-ventana-de-ajustes)
 
 ### ¿Cómo vuelvo a un estado anterior?
 
@@ -66,7 +84,7 @@ Más información: [Hacer copias de seguridad y compartir](chapter:files-and-sav
 
 ### ¿Hay una aplicación para descargar?
 
-layerling se instala desde el navegador: entonces tiene su propio icono y su propia ventana y arranca sin red. No hay ningún instalador para descargar, y el original solo está en layerling.com. **No descargues ni ejecutes un instalador de "layerling" desde ningún otro sitio:** no procede de layerling y puede contener software malicioso. Para tener tu propia copia hay un inicio rápido para Windows y una imagen de Docker.
+layerling se instala desde el navegador: entonces tiene su propio icono y su propia ventana y arranca sin red. No hay ningún instalador para descargar, y tampoco lo habrá para Windows, macOS, iOS, iPadOS, Linux ni ningún otro sistema: la versión del navegador ya funciona en casi todas las plataformas, habría que volver a compilar una versión para cada sistema con cada actualización, cuesta dinero y las aplicaciones para dispositivos Apple solo se pueden compilar en dispositivos Apple. Esas versiones no aportarían ninguna ventaja en rendimiento, seguridad ni en nada más; más bien lo contrario: traerían lastre adicional, porque cada una tendría que incluir su propio servidor web. El original solo está en layerling.com. **No descargues ni ejecutes un instalador de "layerling" para ningún sistema desde ningún otro sitio:** no procede de layerling y puede contener software malicioso. Para estar seguro, obtén layerling siempre solo en layerling.com. Para tener tu propia copia hay un inicio rápido para Windows y una imagen de Docker.
 
 Más información: [Instalar como aplicación](chapter:offline-and-install#instalar-como-aplicacion) y [Alojarlo tú mismo](chapter:offline-and-install#alojarlo-tu-mismo)
 
@@ -99,6 +117,12 @@ Más información: [La barra de vista](chapter:view-and-workplane#the-view-bar)
 En Chrome o Edge, abre los ajustes, haz clic dentro de {{ui:workspace.controls}} en {{ui:workspace.spaceMouseConnect}} y elige el dispositivo; solo hace falta una vez. A algunos ratones 3D el navegador también los encuentra como un mando de juego: layerling usa entonces el ratón en cuanto mueves la tapa, sin ese clic. Una dirección que va al revés se marca debajo del botón; cada una de las dos formas guarda sus marcas por separado. Los botones adicionales del ratón no se usan.
 
 Más información: [Moverse por la escena](chapter:view-and-workplane#moving-around)
+
+### Al hacer clic en Superior en el cubo de vista, todo mi diseño gira. ¿Por qué?
+
+Superior siempre gira la vista para que el frente de la placa quede abajo. Si antes mirabas desde atrás o desde un lado, el diseño da la vuelta para llegar ahí. Para que la vista se quede girada como está, abre los ajustes y en {{ui:workspace.appearance}} activa {{ui:workspace.viewCubeKeepsTurn}}: Superior e Inferior, y las teclas [[5]] y [[6]], miran entonces recto hacia abajo o hacia arriba y mantienen el giro, redondeado al cuarto de vuelta más cercano.
+
+Más información: [Aspecto: la vista](chapter:view-and-workplane#appearance-the-view)
 
 ## IA
 
@@ -134,7 +158,7 @@ Más información: [Antigravity](chapter:ai-with-mcp#antigravity)
 
 ### ¿Cómo se actualiza mi propia copia?
 
-Si la inicias con el acceso directo "Start layerling", descarga la versión más reciente cada vez que arranca, incluido el servidor MCP. Si se inició de otra forma, por ejemplo la IA con `npm run dev`, se queda como está: a partir de entonces inicíala con el acceso directo, o pide a la IA que actualice layerling (`git pull` y `npm install`) y lo vuelva a iniciar. Después reinicia también el cliente de IA para que vea las herramientas nuevas. Mientras layerling sigue en marcha, el acceso directo solo lo vuelve a abrir: cierra primero la ventana "layerling server". La ventana que abre el acceso directo dice si se actualizó o por qué se saltó la actualización, por ejemplo porque se cambiaron archivos de la carpeta. No necesitas el zip de las notas de la versión.
+Si la inicias con el acceso directo "Start layerling", descarga la versión más reciente cada vez que arranca, incluido el servidor MCP. Si se inició de otra forma, por ejemplo la IA con `npm run dev`, se queda como está: a partir de entonces inicíala con el acceso directo, o pide a la IA que actualice layerling (`git pull` y `npm install`) y lo vuelva a iniciar. Después reinicia también el cliente de IA para que vea las herramientas nuevas. Mientras layerling sigue en marcha, el acceso directo solo lo vuelve a abrir: cierra primero la ventana "layerling server". La ventana que abre el acceso directo dice si se actualizó o por qué se saltó la actualización, por ejemplo porque se cambiaron archivos de la carpeta. Si quieres conservar la versión y no actualizar, crea en la carpeta de layerling un archivo vacío llamado no-update.txt; bórralo para volver a recibir actualizaciones. No necesitas el zip de las notas de la versión.
 
 Más información: [Configuración](chapter:ai-with-mcp#configuracion)
 
@@ -166,7 +190,7 @@ Más información: [Tus diseños, tu copia de seguridad](chapter:files-and-savin
 
 ### El diseño no se guarda, aunque el almacenamiento está casi vacío. ¿Y ahora qué?
 
-Entonces el almacenamiento del navegador para layerling.com está dañado: rechaza cualquier escritura aunque haya sitio, y no sirve ni eliminar diseños ni actualizar. Pon primero tus diseños a salvo: este exportando como .lyl, los demás con {{ui:dashboard.backupAll}} en la página de inicio. Después elimina los datos del sitio layerling.com en la configuración del navegador (en Chrome en `chrome://settings/content/all`; esto incluye la app instalada), abre layerling de nuevo y recupéralo todo con {{ui:dashboard.restoreBackup}}. Si el mensaje vuelve, comprueba cuánto espacio libre queda en el disco.
+Entonces el almacenamiento del navegador para layerling.com está dañado: rechaza cualquier escritura aunque haya sitio, y no sirve ni eliminar diseños ni actualizar. Pon primero tus diseños a salvo: este exportando como .lyl, los demás con {{ui:dashboard.backupAll}} en la página de inicio. Después elimina los datos del sitio layerling.com en la configuración del navegador (en Chrome en `chrome://settings/content/all`; esto incluye la app instalada), abre layerling de nuevo y recupéralo todo con {{ui:dashboard.restoreBackup}}. Si el mensaje vuelve, comprueba cuánto espacio libre queda en el disco. El aviso rojo se puede plegar a una tira pequeña con la flecha de arriba a la derecha y mover desde su barra de título.
 
 Más información: [Tus diseños, tu copia de seguridad](chapter:files-and-saving#tus-disenos-tu-copia-de-seguridad)
 
@@ -238,7 +262,19 @@ Un SVG de varios colores entra como un cuerpo por color, así que su relleno no 
 
 Más información: [Importar](chapter:files-and-saving#importar)
 
+### ¿Cómo hago macizo un modelo importado hueco?
+
+Un modelo exportado con pared e interior vacío consta de dos superficies: la cáscara exterior y la interior. Selecciónalo y haz clic en {{ui:inspector.separateParts}} (también está en el menú del clic derecho): la cáscara interior se convierte en un cuerpo propio. Selecciónala y bórrala, y la cáscara exterior queda como cuerpo macizo. No hace falta cortar.
+
+Más información: [Separar piezas](chapter:solids-and-holes#separar-piezas)
+
 ## Redondeos y chaflanes
+
+### ¿Cómo redondeo las esquinas de una caja o una placa?
+
+Para una pieza nueva, toma {{ui:shape.roundedBox}} de {{ui:library.section.basic}} en lugar de {{ui:shape.box}}. {{ui:prop.cornerFillet}} en sus propiedades, o el punto sobre el modelo, fija el radio de las cuatro esquinas verticales, y siguen redondas cuando cambias el tamaño. {{ui:prop.topBottomFillet}} redondea también las aristas de arriba y de abajo; déjalo en 0 para una placa plana. En un cuerpo que ya existe, selecciónalo, haz clic en {{ui:editor.tool.fillet}}, luego en {{ui:edge.verticalEdges}}, ajusta el tamaño y haz clic en {{ui:edge.apply}}.
+
+Más información: [Achaflanar y redondear aristas](chapter:edges-and-hollowing#achaflanar-y-redondear-aristas)
 
 ### ¿Por qué no se puede aplicar un redondeo?
 
@@ -260,6 +296,12 @@ STL, OBJ y 3MF solo traen triángulos, y las herramientas de aristas trabajan co
 
 Más información: [Hacer exacta una malla importada](chapter:files-and-saving#hacer-exacta-una-malla-importada)
 
+### ¿Por qué las copias de un patrón circular quedan tan separadas?
+
+Un patrón circular gira las copias alrededor de un centro, y la distancia de la pieza a ese centro es el radio. Si no fijas un punto de giro, el centro es el medio de la placa. Una pieza alejada del medio obtiene por eso un círculo grande. Para un anillo ajustado pon {{ui:array.centerX}} y {{ui:array.centerY}} del patrón en la posición de la propia pieza, o haz clic en una cara de la pieza con {{ui:editor.tool.rotationPivot}} antes de abrir el patrón.
+
+Más: [Patrones: fila y círculo](chapter:select-and-arrange#patrones-fila-y-circulo)
+
 ## Grupos, orificios y medidas
 
 ### ¿Por qué los orificios se vuelven ovalados cuando estiro un grupo?
@@ -267,6 +309,12 @@ Más información: [Hacer exacta una malla importada](chapter:files-and-saving#h
 Un grupo al que se le cambia el tamaño estira todo lo que contiene, como si estuviera dibujado sobre goma. En los ajustes del grupo, elige {{ui:inspector.groupResizeKeepParts}} en {{ui:inspector.groupResize}}: las piezas que atraviesan el grupo de lado a lado se estiran, y los orificios y las piezas pequeñas conservan su tamaño y su distancia al lado más cercano.
 
 Más información: [Cambiar el tamaño de un grupo: mantener orificios y piezas pequeñas](chapter:solids-and-holes#cambiar-el-tamano-de-un-grupo-mantener-orificios-y-piezas-pequenas)
+
+### ¿Por qué mi cilindro sigue redondo cuando tiro de un lado?
+
+Un cilindro tiene un solo diámetro, así que cada tirador cambia los dos lados a la vez, esté {{ui:inspector.keepProportions}} activado o no. Para un óvalo, selecciona el cilindro y haz clic en {{ui:inspector.makeEllipse}} en sus propiedades: se convierte en una {{ui:shape.ellipse}}, el mismo cuerpo, cuyo largo y ancho ajustas luego por separado. Un cilindro con chaflán, redondeo o pared, o uno girado o agrupado, no se puede cambiar así; para esos usa la {{ui:shape.ellipse}} desde el principio.
+
+Más información: [Los ajustes de la forma](chapter:shapes#los-ajustes-de-la-forma)
 
 ### ¿Por qué falla la agrupación, o por qué el resultado tiene huecos?
 
@@ -316,6 +364,12 @@ Selecciona tres piezas o más, pulsa [[L]] ({{ui:editor.tool.align}}) y haz clic
 
 Más información: [Espaciado igual](chapter:select-and-arrange#espaciado-igual)
 
+### ¿Cómo hago que el fondo de un cuerpo vaciado sea más grueso que sus paredes?
+
+{{ui:editor.tool.hollow}} da a las paredes y al fondo el mismo grosor. Primero vacía el cuerpo, luego selecciónalo y abre {{ui:faceTool.title}} en el grupo {{ui:editor.section.mirrorPattern}}, haz clic en el interior del fondo, elige {{ui:faceTool.direction.out}}, deja {{ui:faceTool.inset}} en 0 y pon {{ui:faceTool.depth}} en el grosor adicional, por ejemplo 2 mm para un fondo de 4 mm bajo paredes de 2 mm. Después haz clic en {{ui:faceTool.apply}}. El tamaño exterior se mantiene como estaba.
+
+Más información: [Empujar una cara hacia fuera o hacia dentro](chapter:select-and-arrange#empujar-una-cara-hacia-fuera-o-hacia-dentro)
+
 ## Impresión y exportación
 
 ### STL, 3MF, OBJ o STEP: ¿cuál elijo?
@@ -326,7 +380,7 @@ Más información: [Exportar](chapter:files-and-saving#exportar)
 
 ### ¿Cómo llegan mis colores al laminador?
 
-Exporta en 3MF. Cada cuerpo conserva su color, y un cuerpo pintado de varios colores lleva la pintura en sus caras. Al abrirlo, Bambu Studio y OrcaSlicer preguntan cómo se asignan los colores a tus filamentos. Un archivo con más de un color tiene además cada cara pintada con el filamento de su color, de modo que OrcaSlicer y los laminadores basados en él también toman los colores. La ventana de exportación muestra los colores en {{ui:export.colors.title}}, numerados en el orden en que el laminador los convierte en los filamentos 1, 2, 3 …: si en la impresión salen colores cambiados, mira qué filamento recibió cada número. Dos colores casi iguales siguen siendo dos filamentos; {{ui:export.colors.merge}} los une en uno.
+Exporta en 3MF. Cada cuerpo conserva su color, y un cuerpo pintado de varios colores lleva la pintura en sus caras. Al abrirlo, Bambu Studio y OrcaSlicer preguntan cómo se asignan los colores a tus filamentos. Cada cuerpo llega con el filamento de su color, que puedes cambiar en el laminador; un cuerpo de varios colores tiene además sus caras pintadas con sus filamentos, de modo que OrcaSlicer y los laminadores basados en él también toman esos colores. La ventana de exportación muestra los colores en {{ui:export.colors.title}}, numerados en el orden en que el laminador los convierte en los filamentos 1, 2, 3 …: si en la impresión salen colores cambiados, mira qué filamento recibió cada número. Dos colores casi iguales siguen siendo dos filamentos; {{ui:export.colors.merge}} los une en uno.
 Otros dos cualesquiera se unen en {{ui:export.colors.combine}}: elige el color que desaparece y el color en que se convierte. Así también desaparece un color que pintaste encima casi en todas partes y cuyos últimos restos seguían siendo un filamento propio.
 
 Si tu laminador, por ejemplo Creality Print, no toma los colores de cuerpos separados, selecciona todas las piezas, haz clic en {{ui:editor.tool.group}}, activa {{ui:inspector.multicolor}} ([[Shift+M]]) y vuelve a exportar en 3MF.
@@ -352,6 +406,14 @@ Un agujero tumbado tiene que puentearse por arriba, y ahí el filamento se descu
 Más información: [Orificio en lágrima](chapter:threads-and-mechanics#orificio-en-lagrima)
 
 ## Sobre layerling
+
+### ¿Cómo se desarrolla layerling y cuánto cuesta?
+
+layerling se desarrolla a tiempo completo, todos los días, junto con agentes de IA. Un agente construye un cambio, otros agentes lo revisan de forma independiente, intentan encontrar errores y lo prueban, y después vuelve al primero para que lo corrija. Eso va y viene durante muchas rondas, y cada ronda lleva mucho tiempo, porque cada paso se comprueba a fondo antes de que salga nada. Los módulos que otras personas han aportado a layerling pasan exactamente por las mismas comprobaciones, y lo mismo ocurre con los informes y las pull requests de los usuarios: la IA trabaja en todo ello.
+
+layerling es gratuito, no necesita cuenta y seguirá siendo gratuito. Hacerlo no es gratis: los agentes de IA que hay detrás cuestan mucho dinero cada mes, y layerling es un trabajo a tiempo completo que también tiene que dar para vivir. Una [pequeña donación](support:) ayuda a pagar todo eso: el trabajo de la IA, el servidor y el tiempo del desarrollador.
+
+Más información: [Alojarlo tú mismo](chapter:offline-and-install#alojarlo-tu-mismo)
 
 ### ¿Es gratis layerling? ¿Puedo vender lo que diseño con él?
 

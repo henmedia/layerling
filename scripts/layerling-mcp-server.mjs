@@ -4,7 +4,7 @@ import { mkdir, readFile, rename, rm, stat, writeFile } from "node:fs/promises";
 import { basename, dirname, resolve as resolvePath } from "node:path";
 import { creatableShapeKinds, lookupSettingSchema, tools } from "./layerling-mcp-tools.mjs";
 import { flattenShapeSettings, lookupShapeSettings, unknownShapeSettings } from "./layerling-mcp-shape-settings.mjs";
-import { isLocalBridgeUrl, openEditorAndWait } from "./layerling-mcp-open.mjs";
+import { isLocalBridgeUrl, openEditorAndWait, singleOpening } from "./layerling-mcp-open.mjs";
 import { createNotesSeen, notesWaitMs, waitForNotes } from "./layerling-mcp-notes-wait.mjs";
 
 const DEFAULT_BASE_URL = "http://127.0.0.1:3000";
@@ -16,6 +16,8 @@ const accessToken = (process.env.LAYERLING_MCP_TOKEN || "").trim();
 // With no editor open, a tool that needs one starts the browser itself - on this computer only.
 // LAYERLING_MCP_OPEN_EDITOR=0 leaves that to the user.
 const openEditorAutomatically = process.env.LAYERLING_MCP_OPEN_EDITOR !== "0" && isLocalBridgeUrl(baseUrl);
+// Calls that come in side by side with no editor open share the one tab opened for the first of them.
+const openEditorOnce = singleOpening(() => openEditorAndWait({ baseUrl, listEditors: bridgeGet }));
 
 function bridgeUrl() {
   return new URL(MCP_ROUTE, baseUrl);
@@ -57,7 +59,7 @@ async function bridgeCommand(action, args = {}, defaultTimeoutMs = 15000) {
   if (!targetNumber && !targetId) {
     let { editors = [] } = await bridgeGet();
     if (editors.length === 0 && openEditorAutomatically) {
-      editors = (await openEditorAndWait({ baseUrl, listEditors: bridgeGet })).editors;
+      editors = (await openEditorOnce()).editors;
     }
     if (editors.length === 1) {
       targetNumber = editors[0].editorNumber;
@@ -254,10 +256,14 @@ async function callTool(name, args) {
       return bridgeCommand("reference_image", args, 60000);
     case "layerling_create_qr_code":
       return bridgeCommand("create_qr_code", args, 60000);
+    case "layerling_create_tool_insert":
+      return bridgeCommand("create_tool_insert", args, 120000);
     case "layerling_create_sbc_board":
       return bridgeCommand("create_sbc_board", args, 60000);
     case "layerling_create_fan":
       return bridgeCommand("create_fan", args, 60000);
+    case "layerling_create_folding_handle":
+      return bridgeCommand("create_folding_handle", args, 60000);
     case "layerling_measure_section":
       return bridgeCommand("measure_section", args, 30000);
     case "layerling_show_overhangs":
@@ -333,10 +339,20 @@ async function callTool(name, args) {
       const { path: outputPath, ...rest } = args || {};
       const data = await bridgeCommand("export_mesh", rest, 180000);
       if (typeof outputPath !== "string" || !outputPath.trim()) return data;
-      const { base64, ...summary } = data;
+      const { base64, ...summary } = data || {};
+      if (typeof base64 !== "string") throw new Error("The editor sent no file to write");
       const target = resolvePath(outputPath.trim());
       await mkdir(dirname(target), { recursive: true });
-      await writeFile(target, Buffer.from(base64, "base64"));
+      // Written beside it first and then put in its place, as save_project does: a file cut short never takes the place
+      // of the one there was.
+      const temporary = `${target}.${process.pid}.tmp`;
+      try {
+        await writeFile(temporary, Buffer.from(base64, "base64"));
+        await rename(temporary, target);
+      } catch (error) {
+        await rm(temporary, { force: true }).catch(() => undefined);
+        throw new Error(`Could not write ${target}: ${error instanceof Error ? error.message : String(error)}`);
+      }
       return { ...summary, path: target };
     }
     case "layerling_save_project": {
@@ -480,18 +496,25 @@ async function handleMessage(message) {
 }
 
 let buffer = "";
+function handleLine(line) {
+  const trimmed = line.trim();
+  if (!trimmed) return;
+  try {
+    void handleMessage(JSON.parse(trimmed));
+  } catch (error) {
+    sendError(null, -32700, error instanceof Error ? error.message : String(error));
+  }
+}
 process.stdin.setEncoding("utf8");
 process.stdin.on("data", (chunk) => {
   buffer += chunk;
   const lines = buffer.split(/\r?\n/);
   buffer = lines.pop() || "";
-  lines.forEach((line) => {
-    const trimmed = line.trim();
-    if (!trimmed) return;
-    try {
-      void handleMessage(JSON.parse(trimmed));
-    } catch (error) {
-      sendError(null, -32700, error instanceof Error ? error.message : String(error));
-    }
-  });
+  lines.forEach(handleLine);
+});
+// A last message without a line break after it is still answered when the input ends.
+process.stdin.on("end", () => {
+  const rest = buffer;
+  buffer = "";
+  handleLine(rest);
 });

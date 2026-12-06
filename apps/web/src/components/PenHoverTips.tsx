@@ -23,7 +23,8 @@ function runsAsInstalledApp() {
  * While the bubble is in charge of a control its title is held back, or the browser's tooltip would
  * come up as well.
  */
-export function PenHoverTips() {
+/** `skip`: controls that get no bubble, as the hover hints are off over them (the workplane, Discussion #2459). */
+export function PenHoverTips({ skip }: { skip?: (element: Element) => boolean } = {}) {
   const [tip, setTip] = useState<Tip | null>(null);
 
   useEffect(() => {
@@ -48,7 +49,7 @@ export function PenHoverTips() {
     const move = (event: PointerEvent) => {
       if (!hoverTipFor(event.pointerType, place) || event.buttons !== 0) return;
       const found = hoverTitled(event.target);
-      if (!found) {
+      if (!found || skip?.(found.element)) {
         if (current) hide();
         return;
       }
@@ -88,7 +89,7 @@ export function PenHoverTips() {
       window.removeEventListener("blur", hide);
       document.removeEventListener("pointerleave", hide);
     };
-  }, []);
+  }, [skip]);
 
   // A long name runs over several lines: its place is worked out again with the height it really has,
   // before it is painted, so a tall bubble at the top of the window goes below its control (#1333).

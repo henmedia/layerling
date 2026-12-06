@@ -16,11 +16,13 @@ type Entry = { id: number; edge: ShapeHandle };
 
 /** The smooth chains the picked edges belong to: the picked ones of each, and the others it runs on along. */
 export function pickedEdgeChains(edges: CadModifierEdge[], pickedIds: readonly number[]) {
+  // Edges without a polyline (a cone's tip) are left out of the list, so an id is not its index (Runde 17).
+  const edgeById = new Map(edges.map((edge) => [edge.id, edge]));
   const picked = new Set(pickedIds);
   const done = new Set<number>();
   const chains: { picked: number[]; others: number[] }[] = [];
   for (const id of pickedIds) {
-    const start = edges[id];
+    const start = edgeById.get(id);
     if (done.has(id) || !start) continue;
     const owner = start.owner ?? 0;
     const own = edges.filter((edge) => (edge.owner ?? 0) === owner && edge.points.length >= 6);

@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, LoaderCircle, MousePointerClick, X } from "lucide-react";
+import { ArrowLeftRight, Check, LoaderCircle, MousePointerClick, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useWheelField } from "@/lib/useWheelField";
 import { wheelBaseStep, wheelNextValue } from "@/lib/wheelValueStep";
@@ -195,6 +195,9 @@ export function SplitPanel({
   connectorPreview,
   mode = "split",
   stretch = 10,
+  stretchFlipped = false,
+  onStretchFlip = () => undefined,
+  workplaneAlignable = true,
   pieces = 2,
   onPiecesChange = () => undefined,
   onModeChange = () => undefined,
@@ -227,6 +230,14 @@ export function SplitPanel({
   mode?: SplitMode;
   /** How much longer the bodies get at the plane in Stretch, in mm; minus makes them shorter. */
   stretch?: number;
+  /** Stretch moves the part behind the plane, against the arrow as it first stood (Discussion #2428). */
+  stretchFlipped?: boolean;
+  onStretchFlip?: () => void;
+  /**
+   * The workplane is moved or turned (Discussion #2428): only then does "Align to workplane" do something X, Y and Z do
+   * not, so only then is it shown.
+   */
+  workplaneAlignable?: boolean;
   /** How many pieces Split cuts into (Discussion #2244): 2 is the one plane, more spreads the planes evenly. */
   pieces?: number;
   onPiecesChange?: (pieces: number) => void;
@@ -345,16 +356,19 @@ export function SplitPanel({
         </div>
       </fieldset>
 
-      <fieldset className="split-axis-control split-workplane-control" disabled={busy}>
-        <legend>{t("split.workplane")}</legend>
-        <div>
-          {SPLIT_WORKPLANE_DIRECTIONS.map(({ direction, label, hint }) => (
-            <button type="button" key={direction} title={t(hint)} onClick={() => onAlignToWorkplane(direction)}>
-              {t(label)}
-            </button>
-          ))}
-        </div>
-      </fieldset>
+      {/* On the plate's own workplane the row did what X, Y and Z do (Discussion #2428): shown only for a workplane of one's own. */}
+      {workplaneAlignable ? (
+        <fieldset className="split-axis-control split-workplane-control" disabled={busy}>
+          <legend>{t("split.workplane")}</legend>
+          <div>
+            {SPLIT_WORKPLANE_DIRECTIONS.map(({ direction, label, hint }) => (
+              <button type="button" key={direction} title={t(hint)} onClick={() => onAlignToWorkplane(direction)}>
+                {t(label)}
+              </button>
+            ))}
+          </div>
+        </fieldset>
+      ) : null}
 
       <div className="split-position-control">
         <span>
@@ -457,6 +471,18 @@ export function SplitPanel({
       </>) : null}
 
       {mode === "stretch" ? (<>
+        {/* Which side moves (Discussion #2428): the arrow turns round and the other side moves, the other way. */}
+        <button
+          type="button"
+          className={`split-position-pick split-stretch-flip ${stretchFlipped ? "active" : ""}`}
+          aria-pressed={stretchFlipped}
+          title={t("split.stretchFlipHint")}
+          disabled={busy}
+          onClick={onStretchFlip}
+        >
+          <ArrowLeftRight size={17} aria-hidden="true" />
+          <span>{t("split.stretchFlip")}</span>
+        </button>
         <EdgeModifierSlider
           label={t("split.stretchLength")}
           value={stretch}

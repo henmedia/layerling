@@ -37,6 +37,9 @@
  * - A natural stone wall: refined evenly, finer at the stones' edges, then
  *   cut along every stone's outline and the rounding of its edge (see
  *   stoneCuts); another seed, other stones.
+ * - A roof (for model buildings, see surfaceTextureRoof.ts): shingles, shakes,
+ *   slate, pantiles, beaver tails or a metal roof, laid in courses from the
+ *   eave up the slope of every face; refined evenly, finer at the butts.
  * - Knitting, rope, basket weave, carbon (twill), grain and an image (a grey
  *   height map, see surfaceTextureImages.ts): refined evenly, finer where the
  *   value jumps; round the axis a weave and carbon are cut along their bands too.
@@ -92,6 +95,7 @@ import {
 import { crackEdgeNear, crackFillBody, crackNetwork, crackValue, surfaceFillBody, surfaceIndex, type CrackNetwork, type CrackSurfaceIndex } from "@/lib/surfaceTextureCracks";
 import { SURFACE_IMAGE_OUTLINE_UNITS } from "@/lib/surfaceImageOutline";
 import { nearestSurfacePoint, unfoldSurface } from "@/lib/surfaceTextureUnfold";
+import { ROOF_KINDS, roofFit, roofValue } from "@/lib/surfaceTextureRoof";
 import { BARK_KINDS, BARK_STARTS, BARK_WOOD, barkValue, WOOD_CUTS, WOOD_KINDS, WOOD_RINGS, woodFrame, woodValue, type WoodFrame } from "@/lib/surfaceTextureWood";
 import { nearestOnOutline, outlineAngle, outlineRing, prismOutline, type SurfaceOutline } from "@/lib/surfaceTextureOutline";
 import {
@@ -101,13 +105,14 @@ import {
   ownImageKey,
   sampleGreyImage,
   SURFACE_TEXTURE_IMAGE_PRESETS,
+  SURFACE_TEXTURE_ROUND_IMAGES,
   SURFACE_TEXTURE_IMAGE_TILE,
   surfaceTexturePresetImage,
   type GreyImage,
   type SurfaceTextureOwnImage,
 } from "@/lib/surfaceTextureImages";
 
-export const SURFACE_TEXTURE_PATTERNS = ["grooves", "knurl", "honeycomb", "bumps", "cells", "hammered", "topographic", "bricks", "siding", "timber", "stones", "squares", "triangles", "knit", "rope", "weave", "bark", "wood", "carbon", "grain", "image", "cracks", "text"] as const;
+export const SURFACE_TEXTURE_PATTERNS = ["grooves", "knurl", "honeycomb", "bumps", "cells", "hammered", "topographic", "bricks", "siding", "timber", "stones", "roof", "squares", "triangles", "knit", "rope", "weave", "bark", "wood", "carbon", "grain", "image", "cracks", "text"] as const;
 export type SurfaceTexturePattern = (typeof SURFACE_TEXTURE_PATTERNS)[number];
 /** Cross-section of a groove or joint: round (cosine), pointed (V) or flat (a flat floor with steep flanks). */
 /** round: a soft bell; pointed: a V (a cone on a bump); flat: a flat floor or top; dome: a half circle (half a ball on a bump). */
@@ -154,6 +159,13 @@ export type SurfaceTextureBrickBond = (typeof SURFACE_TEXTURE_BRICK_BONDS)[numbe
 /** Siding: the boards lie level, one above the other, or stand upright, side by side. */
 export const SURFACE_TEXTURE_SIDING_BOARDS = ["level", "upright"] as const;
 export type SurfaceTextureSidingBoards = (typeof SURFACE_TEXTURE_SIDING_BOARDS)[number];
+
+/**
+ * A roof's covering: asphalt shingles, wooden shakes, slate, clay pantiles, beaver-tail tiles or a standing-seam metal
+ * roof (Discussion #2333, see surfaceTextureRoof.ts).
+ */
+export const SURFACE_TEXTURE_ROOF_TYPES = ROOF_KINDS;
+export type SurfaceTextureRoofType = (typeof SURFACE_TEXTURE_ROOF_TYPES)[number];
 
 /**
  * Half-timbering: what the panels between the posts hold - nothing, braces (a diagonal in every field, leaning towards
@@ -367,10 +379,16 @@ export function normalizeSurfaceTextureRegion(input: unknown): SurfaceTextureReg
   return { normal: [normal[0] / length, normal[1] / length, normal[2] / length], points: ring };
 }
 
-/** Regions others take (see SurfaceTextureSettings.exceptRegions): each one usable, at most SURFACE_TEXTURE_MAX_FACES. */
+/**
+ * At most this many regions left smooth (SurfaceTextureSettings.exceptRegions): the later layers' and the outlines of
+ * the architectural parts on a wall (archPartWall.ts), several per door or window.
+ */
+export const SURFACE_TEXTURE_MAX_EXCEPT_REGIONS = 512;
+
+/** Regions others take (see SurfaceTextureSettings.exceptRegions): each one usable, at most SURFACE_TEXTURE_MAX_EXCEPT_REGIONS. */
 function normalizeSurfaceTextureRegions(input: unknown): SurfaceTextureRegion[] {
   if (!Array.isArray(input)) return [];
-  return input.slice(0, SURFACE_TEXTURE_MAX_FACES).map(normalizeSurfaceTextureRegion).filter((region): region is SurfaceTextureRegion => region !== null);
+  return input.slice(0, SURFACE_TEXTURE_MAX_EXCEPT_REGIONS).map(normalizeSurfaceTextureRegion).filter((region): region is SurfaceTextureRegion => region !== null);
 }
 
 export type SurfaceTextureSettings = {
@@ -530,6 +548,16 @@ export type SurfaceTextureSettings = {
   /** Natural stone wall: the mortar joint's width, mm. The seed lays the stones out anew. */
   stoneJoint: number;
   /**
+   * Roof: its covering. The spacing is a course's height (what a piece shows of itself), up the slope; a metal roof's
+   * the distance between two seams. The courses begin at the body's lowest point, the eave, and run level along it.
+   * The seed lays shakes and slates out anew.
+   */
+  roofType: SurfaceTextureRoofType;
+  /** Roof: a piece's width, mm (0: the covering's own, a share of the course's height); a metal roof's panel width. */
+  roofWidth: number;
+  /** Roof: the joint between two pieces of a course, mm (0: none). Pantiles and metal have none. */
+  roofGap: number;
+  /**
    * Squares and triangles: the gap between two of them, mm, from side to side (the spacing is a square's or a triangle's
    * side). Size and gap stay as set; round a body the gap is rounded so that a whole number goes round (see fitTiles).
    * Triangles stand in rows, pointing up and down in turn.
@@ -639,6 +667,9 @@ export const SURFACE_TEXTURE_DEFAULTS: Readonly<SurfaceTextureSettings> = Object
   stoneVary: 0.5,
   stoneRound: 0.5,
   stoneJoint: 0.8,
+  roofType: "shingles",
+  roofWidth: 0,
+  roofGap: 0.3,
   tileGap: 2,
   tileFromBottom: false,
   barkType: "oak",
@@ -697,6 +728,8 @@ export const SURFACE_TEXTURE_LIMITS: Record<NumberKey, [number, number]> = {
   stoneVary: [0, 1],
   stoneRound: [0, 1],
   stoneJoint: [0.1, 10],
+  roofWidth: [0, 200],
+  roofGap: [0, 5],
   tileGap: [0.2, 50],
   ringWidth: [0.3, 20],
   woodKnots: [0, 12],
@@ -719,6 +752,7 @@ const CHOICES = {
   carbonWeave: SURFACE_TEXTURE_CARBON_WEAVES,
   brickBond: SURFACE_TEXTURE_BRICK_BONDS,
   sidingBoards: SURFACE_TEXTURE_SIDING_BOARDS,
+  roofType: SURFACE_TEXTURE_ROOF_TYPES,
   timberBracing: SURFACE_TEXTURE_TIMBER_BRACINGS,
   barkType: SURFACE_TEXTURE_BARK_TYPES,
   woodType: SURFACE_TEXTURE_WOOD_TYPES,
@@ -763,8 +797,22 @@ const RUN_OUT_STEPS = 4;
 const CORNER_STEPS = 4;
 /** Where a weave's stakes are cut across (see weaveCuts): shares of the stake's half width from its middle. */
 const WEAVE_STAKE_PLACES = [0.4, 0.7, 0.87, 0.95, 0.99];
-/** Where its weavers' bands are cut along: shares of the band's half height from its middle (its joints too). */
-const WEAVE_BAND_PLACES = [0.4, 0.7, 0.9];
+/**
+ * Where its weavers' bands are cut along: shares of the band's half height from its middle (its joints too). The two
+ * closest to the joint hold the step there to a narrow band of even width: from 0.9 on, the points of the grid left
+ * between the last cut and the joint (on a box's long walls the grid runs aslant) each sloped down to it on their own,
+ * in teeth (Discussion #2281).
+ */
+const WEAVE_BAND_PLACES = [0.4, 0.7, 0.9, 0.97, 0.99];
+/** How many of those a weave is cut at when all of them would go beyond the triangle budget (see weaveCuts). */
+const WEAVE_BAND_FIRST = 3;
+/**
+ * About how many times its grid's triangles a weave round the axis has once cut at its stakes and the bands' first
+ * places (see weaveCuts). A grid that would go beyond the budget so is made coarser first: with half the budget, as
+ * honeycomb takes, the cuts of a large box went beyond it, were all left out, and its stakes, joints and rim came out
+ * in teeth over the grid (Discussion #2281).
+ */
+const WEAVE_CUT_GROWTH = 2.7;
 /** How far past the fade the distance to a smooth edge is known: the longest triangle on a straight face reaching into it. */
 const FADE_BEYOND = 10;
 /**
@@ -785,6 +833,20 @@ export const SURFACE_TEXTURE_PREVIEW_TRIANGLES = 200_000;
 
 /** Cut along their cell borders (see sliceCells; bricks: sliceBricks; squares and triangles: sliceTiles; half-timbering: sliceTimber). */
 const CELL_PATTERNS: readonly SurfaceTexturePattern[] = ["honeycomb", "bumps", "cells", "bricks", "timber", "squares", "triangles"];
+/** A face looks straight along an axis when its normal lies within 2 degrees of it (as a box's sides do). */
+const STRAIGHT_FLAT = 0.9994;
+/**
+ * Bricks, half-timbering, stone walls, squares and triangles all round (Discussion #1204): a face leaning up to 30 degrees
+ * off an axis counts as that axis' flat face too. On a slightly bent wall (a model railway's, its outside a row of
+ * narrow faces each turned a little further) only the faces within 2 degrees of the axis were cut along the joints; the
+ * others were refined and took the pattern's value at their points, and the joints there came out ragged, doubled and
+ * broken off. Now they are cut as the straight ones, seen along the axis - the bricks there a little longer, by 1/cos
+ * of the lean (15 % at 30 degrees) - and the pattern there is that axis' projection alone (see wallWeights).
+ */
+const LEANING_FLAT = Math.cos(Math.PI / 6);
+/** The patterns whose joints and edges are cut along straight lines in the plane, which a leaning face takes too (see LEANING_FLAT). */
+const WALL_PATTERNS: readonly SurfaceTexturePattern[] = ["bricks", "timber", "stones", "squares", "triangles"];
+
 /** Tiles of one size with one gap in a grid (see fitTiles, tileValue and sliceTiles). */
 const TILE_PATTERNS: readonly SurfaceTexturePattern[] = ["squares", "triangles"];
 /**
@@ -902,6 +964,9 @@ export const SURFACE_TEXTURE_STARTERS: Partial<Record<SurfaceTexturePattern, Par
   // A panel about a metre wide and beams of 20 cm at 1:87; a corner post on both sides of a corner, as on a house.
   timber: { spacing: 12, depth: 0.8, direction: "outward", keepEdges: false },
   stones: { spacing: 8, depth: 0.8, direction: "outward", keepEdges: false },
+  // Courses of about 22 cm at 1:87, standing out, up to the ridge and the corners; faces up to 10 degrees from level stay
+  // smooth (a flat roof or a box's top), so a gentle roof of 15 degrees gets it as a steep one does.
+  roof: { spacing: 2.5, depth: 0.5, direction: "outward", keepEdges: false, topFree: 10 },
   // Squares and triangles stand out as tiles with steep walls (see TILE_WALL), sizes a 0.4 mm nozzle draws in whole lines.
   squares: { spacing: 4, depth: 0.6, profile: "flat", direction: "outward" },
   triangles: { spacing: 6, depth: 0.6, profile: "flat", direction: "outward" },
@@ -1354,8 +1419,21 @@ function rope(u: number, v: number, cellU: number, s: SurfaceTextureSettings) {
  */
 function weave(u: number, v: number, S: number, s: SurfaceTextureSettings) {
   const rowH = (2 / 3) * S;
+  // On a joint between two rows (where weaveCuts puts a line of points) the lower of the two rows' edges, whichever row
+  // the point's rounding puts it in: a point there took one row's edge or the other's by a rounding grain, and the joint
+  // came out as a sawtooth along the long walls of a box (Discussion #2281).
+  const k = Math.round(v / rowH);
+  if (Math.abs(v - k * rowH) <= WEAVE_JOINT * S) return Math.min(weaveRow(u, k - 1, 0.5 * rowH, S, s), weaveRow(u, k, -0.5 * rowH, S, s));
   const j = Math.floor(v / rowH);
-  const y = v - (j + 0.5) * rowH;
+  return weaveRow(u, j, v - (j + 0.5) * rowH, S, s);
+}
+
+/** A point this close to a weave's joint (a share of the spacing) lies on it (see weave). */
+const WEAVE_JOINT = 1e-5;
+
+/** A weave's value in row `j`, `y` from the row's middle (see weave). */
+function weaveRow(u: number, j: number, y: number, S: number, s: SurfaceTextureSettings) {
+  const rowH = (2 / 3) * S;
   const over = 0.5 + 0.5 * Math.cos((Math.PI * u) / S + Math.PI * j);
   const band = 0.45 + 0.55 * surfaceFalloff(Math.abs((2 * y) / rowH), s.profile);
   const weaver = (0.25 + 0.75 * over) * band;
@@ -2185,6 +2263,8 @@ export type SurfaceTextureLayout = {
    * the body's bottom, so a whole board stands on it and the top one is cut, as on a house.
    */
   sidingRows?: { axis: number; origin: number };
+  /** Roof: the eave's height (the body's lowest z), where the first course begins, and where it begins along y on a level face. */
+  roofEave?: { z: number; y: number };
   /** Bricks flat or all round: per axis x, y, z a brick's length as fitted to the body's size along it, and where they begin. */
   brickAxes?: { origin: number; cell: number }[];
   /**
@@ -2616,7 +2696,7 @@ function beadValue(c: number, along: number, length: number, s: SurfaceTextureSe
  * rings, folded over one in rows), a border, or nothing (null: sharp).
  */
 function capEdgeMode(s: SurfaceTextureSettings, layout: SurfaceTextureLayout): "over" | "fold" | "bead" | null {
-  if (!layout.flatCaps || stuckOn(s) || s.pattern === "cracks" || s.pattern === "grain" || s.pattern === "wood") return null;
+  if (!layout.flatCaps || stuckOn(s) || s.pattern === "cracks" || s.pattern === "grain" || s.pattern === "wood" || s.pattern === "roof") return null;
   const canRunOver = RING_PATTERNS.includes(s.pattern) && (!layout.outline || layout.outline.ringable);
   if (s.capEdge === "bead") return "bead";
   if (!canRunOver || s.capEdge === "sharp") return null;
@@ -2685,6 +2765,10 @@ function patternValue(u: number, v: number, s: SurfaceTextureSettings, layout: S
     case "bark":
       return barkValue(s.barkType, u, v, layout.cell, layout.around, s.seed);
     case "image":
+      // A round image on a face seen along the axis: a tile's middle on the face's middle (Discussion #2309).
+      if (axis >= 0 && s.imageTiling !== "once" && (SURFACE_TEXTURE_ROUND_IMAGES as readonly string[]).includes(s.image)) {
+        return imageValue(u - layout.center[0] + layout.cell / 2, v - layout.center[1] + (layout.tileHeight || layout.cell) / 2, s, layout);
+      }
       return imageValue(u, v, s, layout);
     default:
       return 0;
@@ -2753,6 +2837,47 @@ function beadOver(value: number, [bead, keep]: [number, number]) {
 /** Under a border round a rim the pattern fades out between these shares of its half width (see surfaceTextureBeadAt). */
 const BEAD_KEEP = [0.5, 1.15];
 
+/**
+ * All round, patterns whose look has a direction (grooves, knurling, siding, knitting, rope, weave, carbon): on a face
+ * that leans to one side, as a pyramid's or a roof's do, the projection along the axis is laid the way the side
+ * projection it leans towards is. Seen from above alone, u ran along x on every face, so below about 45 degrees of
+ * slope - where the view from above weighs more than the view from the side - the grooves ran down the front and back
+ * but across the left and right (discussion #1543). Patterns fitted to the body's edges (bricks, timber, stones, tiles)
+ * and patterns without a direction keep the plain view from above.
+ */
+const LEANING_PATTERNS: readonly SurfaceTexturePattern[] = ["grooves", "knurl", "siding", "knit", "rope", "weave", "carbon"];
+
+/** How much a point counts as leaning, from its normal's share across the axis: none on a level top, all from about 6 degrees of slope on. */
+const LEAN_FROM = 0.03, LEAN_FULL = 0.1;
+
+function leanBlend(across: number) {
+  const t = clamp((across - LEAN_FROM) / (LEAN_FULL - LEAN_FROM), 0, 1);
+  return t * t * (3 - 2 * t);
+}
+
+/** The axes (u, v) the all-round projection along axis `k` uses (see surfaceTextureValueAt). */
+function projectionAxes(k: number): [number, number] {
+  return k === 0 ? [1, 2] : k === 1 ? [0, 2] : [0, 1];
+}
+
+/**
+ * The pattern seen along the axis `ax` on a leaning point: for each side `k` across the axis, the side projection's (u, v)
+ * with the axis' coordinate (height on that side) replaced by the distance towards the middle across the plane, so up the
+ * slope is up the side; weighted between the two sides by the normal as the projections are.
+ */
+function leaningValue(pos: number[], normal: number[], ax: number, uAxis: number, s: SurfaceTextureSettings, layout: SurfaceTextureLayout) {
+  let sum = 0, weight = 0;
+  for (const k of projectionAxes(ax)) {
+    const w = normal[k] ** 4;
+    if (w === 0) continue;
+    const toMiddle = -Math.sign(normal[k]) * pos[k];
+    const [u, v] = projectionAxes(k).map((i) => (i === ax ? toMiddle : pos[i]));
+    sum += w * patternValue(u, v, s, layout, uAxis, planeKey(pos[ax]));
+    weight += w;
+  }
+  return weight > 0 ? sum / weight : 0;
+}
+
 /** Pattern value 0 to 1 at a point with its normal. */
 export function surfaceTextureValueAt(x: number, y: number, z: number, nx: number, ny: number, nz: number, s: SurfaceTextureSettings, layout: SurfaceTextureLayout) {
   // Cracks lie on the surface itself, not in a projection.
@@ -2760,6 +2885,8 @@ export function surfaceTextureValueAt(x: number, y: number, z: number, nx: numbe
   // Grain is noise in space: no projection. So is wood, a piece cut from a trunk.
   if (s.pattern === "grain") return grain(x, y, z, s.spacing, s.seed);
   if (s.pattern === "wood") return layout.wood ? woodValue(s.woodType, layout.wood, x, y, z, s.ringWidth, s.woodWobble, s.seed, [nx, ny, nz]) : 0;
+  // A roof is laid up the slope of every face, whichever way it looks (see roofAt).
+  if (s.pattern === "roof") return roofAt(x, y, z, nx, ny, nz, s, layout);
   // A log with bark shows the annual rings of its wood on its ends, less deep than the bark.
   if (s.pattern === "bark" && layout.wood && Math.abs([nx, ny, nz][AXIS_INDEX[s.axis]]) > 0.7) {
     return BARK_END_DEPTH * woodValue(BARK_WOOD[s.barkType], layout.wood, x, y, z, s.ringWidth, 0.5, s.seed, [nx, ny, nz]);
@@ -2784,19 +2911,76 @@ export function surfaceTextureValueAt(x: number, y: number, z: number, nx: numbe
     return patternValue(...turnOnFace(pos[i1], pos[i2], s, layout), s, layout, i1, planeKey(pos[AXIS_INDEX[s.axis]]));
   }
   // All round: three projections, weighted by the normal; the one along the axis turned (see faceTurn).
-  const wx = nx ** 4, wy = ny ** 4, wz = nz ** 4;
+  const nl = Math.hypot(nx, ny, nz) || 1;
+  const [wx, wy, wz] = WALL_PATTERNS.includes(s.pattern) ? wallWeights(nx / nl, ny / nl, nz / nl) : [nx ** 4, ny ** 4, nz ** 4];
   const sum = wx + wy + wz || 1;
   const ax = AXIS_INDEX[s.axis];
-  const along = (k: number, u: number, v: number, uAxis: number) => (k === ax ? patternValue(...turnOnFace(u, v, s, layout), s, layout, uAxis, planeKey(pos[k])) : patternValue(u, v, s, layout, uAxis, planeKey(pos[k])));
+  const normal = [nx, ny, nz];
+  const along = (k: number, u: number, v: number, uAxis: number) => {
+    const face = allRoundFace(pos[k], normal[k] / nl);
+    if (k !== ax) return patternValue(u, v, s, layout, uAxis, face);
+    const flat = patternValue(...turnOnFace(u, v, s, layout), s, layout, uAxis, face);
+    const lean = LEANING_PATTERNS.includes(s.pattern) ? leanBlend(Math.hypot(...acrossAxes(s.axis).map((i) => normal[i]))) : 0;
+    return lean > 0 ? (1 - lean) * flat + lean * leaningValue(pos, normal, ax, uAxis, s, layout) : flat;
+  };
   // Seen along z, a top or bottom: its bricks fitted of its own (see SurfaceTextureLayout.capBricks).
   // A projection without weight is not asked for (on a box's face two of three).
   return ((wx > 0 ? wx * along(0, y, z, 1) : 0) + (wy > 0 ? wy * along(1, x, z, 0) : 0) + (wz > 0 ? wz * along(2, x, y, 3) : 0)) / sum;
+}
+
+/**
+ * A wall pattern's weights of the three projections all round: none for an axis the normal leans more than 60 degrees
+ * from (|n| below a half), so on a face leaning up to 30 degrees off an axis that axis' projection is alone, as the face is
+ * cut (see LEANING_FLAT); between those cones the projections blend, evenly where the normal leans as far from all three.
+ */
+function wallWeights(nx: number, ny: number, nz: number): [number, number, number] {
+  const w = (n: number) => Math.max(0, Math.abs(n) - 0.5) ** 2;
+  return [w(nx), w(ny), w(nz)];
+}
+
+/** Faces whose normal leans less than this from straight up or down (about 11 degrees) are level: their courses run along x. */
+const ROOF_LEVEL = 0.2;
+
+/**
+ * A roof at a point with its normal: courses from the eave (the body's lowest point) up the slope of the face, level
+ * along it, so every side of a gable or hip roof has its butts at the bottom. Up the slope is the height over the
+ * slope's sine (the normal's share across z); along it, the distance level across the normal - or round the axis when
+ * the pattern goes round a body standing upright (a tower's cone roof, a round hut), with a whole number of pieces round.
+ */
+function roofAt(x: number, y: number, z: number, nx: number, ny: number, _nz: number, s: SurfaceTextureSettings, layout: SurfaceTextureLayout) {
+  const eave = layout.roofEave ?? { z: 0, y: 0 };
+  const across = Math.hypot(nx, ny);
+  const projection = s.projection === "auto" ? layout.projection : s.projection;
+  const round = projection === "cylinder" && s.axis === "z";
+  let u: number, v: number;
+  if (across < ROOF_LEVEL) {
+    u = x;
+    v = y - eave.y;
+  } else {
+    u = round ? aroundAngle(layout, x, y) * layout.radius : (-ny * x + nx * y) / across;
+    v = (z - eave.z) / across;
+  }
+  const { W, count } = roofFit(s.roofType, s.spacing, s.roofWidth, round && across >= ROOF_LEVEL ? 2 * Math.PI * layout.radius : null);
+  const value = roofValue(s.roofType, u, v, s.spacing, W, s.roofGap, count, s.seed);
+  return s.direction === "inward" ? 1 - value : value;
 }
 
 /** A face seen along an axis, told apart from the others seen that way by where it lies along it (to a thousandth of a mm). */
 function planeKey(at: number) {
   return Math.round(at * 1000);
 }
+
+/**
+ * All round, the face a point lies on seen along an axis (see planeKey), `n` the share of its normal along it: a straight
+ * face by where it lies, a leaning one (see LEANING_FLAT) by the side it faces alone - its points lie at many places
+ * along the axis, and the head joints a border leaves as stubs are told by face (see brickJointsOff).
+ */
+function allRoundFace(at: number, n: number) {
+  return Math.abs(n) >= STRAIGHT_FLAT ? planeKey(at) : n >= 0 ? LEANING_FACE : -LEANING_FACE;
+}
+
+/** The face key of a leaning face (see allRoundFace): beyond any place a straight face's key stands for. */
+const LEANING_FACE = Number.MAX_SAFE_INTEGER;
 
 /** Round the axis: 1 on a wall facing away from it, -1 on one facing it (a cup's inside). */
 function wallSide(pos: number[], normal: number[], s: SurfaceTextureSettings, layout: SurfaceTextureLayout) {
@@ -2822,7 +3006,8 @@ function brickFrame(x: number, y: number, z: number, nx: number, ny: number, nz:
     return { u: pos[i1], v: pos[i2], axis: i1, face: planeKey(pos[AXIS_INDEX[s.axis]]) };
   }
   const k = Math.abs(nx) >= Math.abs(ny) && Math.abs(nx) >= Math.abs(nz) ? 0 : Math.abs(ny) >= Math.abs(nz) ? 1 : 2;
-  return k === 0 ? { u: y, v: z, axis: 1, face: planeKey(x) } : k === 1 ? { u: x, v: z, axis: 0, face: planeKey(y) } : { u: x, v: y, axis: 3, face: planeKey(z) };
+  const face = allRoundFace(pos[k], normal[k] / (Math.hypot(nx, ny, nz) || 1));
+  return k === 0 ? { u: y, v: z, axis: 1, face } : k === 1 ? { u: x, v: z, axis: 0, face } : { u: x, v: y, axis: 3, face };
 }
 
 /**
@@ -3055,6 +3240,7 @@ export function makeSurfaceTextureLayout(base: SurfaceBase, asked: SurfaceTextur
     const rows = s.projection === "cylinder" ? AXIS_INDEX[s.axis] : s.projection === "allRound" ? 2 : acrossAxes(s.axis)[1];
     layout.sidingRows = { axis: rows, origin: base.min[rows] };
   }
+  if (s.pattern === "roof") layout.roofEave = { z: base.min[2], y: base.min[1] };
   if (tilePattern(s)) fitTiles(base, s, kept, layout);
   if (s.pattern === "timber") fitTimber(base, s, kept, layout);
   if (s.pattern === "stones") fitStones(base, s, kept, layout);
@@ -3387,9 +3573,10 @@ function sidesAlongAxes(outline: SurfaceOutline) {
 /**
  * All round: the input faces that look straight along an axis (|normal| within 2 degrees of it, like a box's sides),
  * by axis (0, 1, 2) - there the pattern is that axis' flat projection alone and can be cut like a flat one. 255 for the
- * rest and for faces that stay smooth; null when no face is straight.
+ * rest and for faces that stay smooth; null when no face is straight. `within`: the least share of the normal along the
+ * axis - a wall pattern takes faces leaning further too (see LEANING_FLAT).
  */
-function straightFaces(base: SurfaceBase, smoothFace: Uint8Array) {
+function straightFaces(base: SurfaceBase, smoothFace: Uint8Array, within = STRAIGHT_FLAT) {
   const v = base.vertices, I = base.indices;
   const axisOf = new Uint8Array(I.length / 3).fill(255);
   let any = false;
@@ -3399,7 +3586,7 @@ function straightFaces(base: SurfaceBase, smoothFace: Uint8Array) {
     const l = Math.hypot(n[0], n[1], n[2]);
     if (l === 0) continue;
     for (let k = 0; k < 3; k += 1) {
-      if (Math.abs(n[k]) / l >= 0.9994) {
+      if (Math.abs(n[k]) / l >= within) {
         axisOf[t / 3] = k;
         any = true;
       }
@@ -3518,11 +3705,16 @@ function onceJumpsAlong(U: Float64Array, V: Float64Array, a: number, b: number, 
  * Grooves and knurling cut in round a body (a cylinder, along an angular body's outline) end at a border with a short
  * wall too (see BORDER_WALL), as on the straight faces of a body all round: faded out over the fade, a V groove's end
  * was a ramp of two twisted halves, and came out as a crooked arrow. So does an image cut in: its dark places ran out
- * at the rim over the grid's triangles, in notches with teeth along their top.
+ * at the rim over the grid's triangles, in notches with teeth along their top. Honeycomb, cells and a weave pressed in
+ * likewise (see WALLED_ROUND): their row of cells cut by a box's top rim faded out over the grid's triangles, in broken
+ * pieces along the rim and round its rounded corners (Discussion #2281).
  */
 function endsInWall(s: SurfaceTextureSettings) {
-  return !standsOut(s) && s.projection === "cylinder" && (striped(s) || s.pattern === "image");
+  return !standsOut(s) && s.projection === "cylinder" && (striped(s) || s.pattern === "image" || WALLED_ROUND.includes(s.pattern));
 }
+
+/** Patterns cut along their joints round a body that end at a border with a wall when pressed in (see endsInWall). */
+const WALLED_ROUND: readonly SurfaceTexturePattern[] = ["honeycomb", "cells", "weave"];
 
 /** Grooves and knurling around a cylinder or flat are cut into strips along the grooves (see sliceStripes). */
 function stripesAreCut(s: SurfaceTextureSettings) {
@@ -3543,6 +3735,7 @@ function patternExtras(s: SurfaceTextureSettings, layout: SurfaceTextureLayout) 
   if (tilePattern(s)) return [s.tileGap, s.tileFromBottom, layout.tiles ?? null];
   if (s.pattern === "timber") return [s.timberHeight, s.timberBeam, s.timberRails, s.timberBracing, s.timberGrain, s.patternPart, layout.timber ?? null];
   if (s.pattern === "stones") return [s.seed, s.stoneVary, s.stoneRound, s.stoneJoint, layout.stones?.ranges ?? null];
+  if (s.pattern === "roof") return [s.roofType, s.roofWidth, s.roofGap, s.seed, s.direction === "inward", layout.roofEave ?? null];
   if (s.pattern === "bark") return [s.barkType, s.seed, s.ringWidth];
   if (s.pattern === "wood") return [s.woodType, s.woodCut, s.ringWidth, s.woodKnots, s.woodWobble, s.seed];
   if (s.pattern === "image") return [s.image === "own" && s.imageOwn ? ownImageKey(s.imageOwn) : s.image, s.tileHeight, s.imageTurn, s.imageInvert, s.imageBlur, s.imageTiling];
@@ -3564,6 +3757,8 @@ function targetEdge(s: SurfaceTextureSettings) {
   // refined after (see refineFlanks). Finer, the estimate of the budget counted a box's straight faces too, which are cut
   // and not refined, and called a box's top coarser than asked.
   if (tilePattern(s)) return Math.min(s.spacing, s.tileGap) / 2;
+  // A roof: the narrower of a course and a piece, its butts and joints refined after (see refineFlanks).
+  if (s.pattern === "roof") return Math.min(s.spacing, roofFit(s.roofType, s.spacing, s.roofWidth, null).W) / (1.5 * steps);
   const narrow = s.width < 0.35 && s.pattern !== "grain" && s.pattern !== "bricks" && s.pattern !== "bark" && s.pattern !== "wood" ? 0.65 : 1;
   // Knitting: a stitch has two loops of about a quarter of its width each; a rope's strands, the weave's rows and a carbon
   // band's edges are narrower than the spacing too (round the axis those are cut along, see carbonCuts).
@@ -6682,12 +6877,21 @@ export function createSurfaceTextureSession(positions: ArrayLike<number>) {
       return d - turn * Math.round(d / turn);
     };
     const across = WEAVE_STAKE_PLACES.flatMap((t) => [t * r, S - t * r]);
-    let out = soundOr(mesh, sliceByField(mesh, U, du, S, across, sides(mesh)));
-    v = out.vertices;
+    const stakes = soundOr(mesh, sliceByField(mesh, U, du, S, across, sides(mesh)));
+    v = stakes.vertices;
     const V = Float64Array.from({ length: v.length / 3 }, (_, i) => v[i * 3 + ax]);
-    const along = [0, ...WEAVE_BAND_PLACES.flatMap((t) => [rowH * (0.5 - 0.5 * t), rowH * (0.5 + 0.5 * t)])];
-    out = soundOr(out, sliceByField(out, V, (i, j) => V[j] - V[i], rowH, along, sides(out)));
-    return out.indices.length / 3 > maxTriangles ? mesh : out;
+    const rows = (places: readonly number[]) => {
+      const along = [0, ...places.flatMap((t) => [rowH * (0.5 - 0.5 * t), rowH * (0.5 + 0.5 * t)])];
+      return soundOr(stakes, sliceByField(stakes, V, (i, j) => V[j] - V[i], rowH, along, sides(stakes)));
+    };
+    // Every place within the budget; else the bands' first places alone, as they were cut before; else the stakes alone
+    // (over the budget all cuts were left out before, and the stakes and joints came out in teeth over the grid).
+    const fits = (m: SurfaceMesh) => m.indices.length / 3 <= maxTriangles;
+    const full = rows(WEAVE_BAND_PLACES);
+    if (fits(full)) return full;
+    const fewer = rows(WEAVE_BAND_PLACES.slice(0, WEAVE_BAND_FIRST));
+    if (fits(fewer)) return fewer;
+    return fits(stakes) ? stakes : mesh;
   }
 
   /**
@@ -7040,7 +7244,7 @@ export function createSurfaceTextureSession(positions: ArrayLike<number>) {
     const cutsFlat = stripes || stones || CELL_PATTERNS.includes(s.pattern);
     // Around a cylinder, a picked top or bottom lies flat (see SurfaceTextureLayout.flatCaps): cut like a straight face.
     const caps = layout.flatCaps ? capFaces(base, smooth.faces, AXIS_INDEX[s.axis]) : null;
-    const straight = s.projection === "allRound" && cutsFlat ? straightFaces(base, smooth.faces) : cutsFlat ? caps : null;
+    const straight = s.projection === "allRound" && cutsFlat ? straightFaces(base, smooth.faces, WALL_PATTERNS.includes(s.pattern) ? LEANING_FLAT : STRAIGHT_FLAT) : cutsFlat ? caps : null;
     // Faces the pattern is not cut into round the axis: those staying smooth and the flat top and bottom.
     const roundSkip = caps ? Uint8Array.from(smooth.faces, (sm, f) => (sm || caps[f] !== 255 ? 1 : 0)) : smooth.faces;
     // Each axis' straight faces as flat ones: turned (faceTurn) only on those seen along the body's axis.
@@ -7349,6 +7553,13 @@ export function createSurfaceTextureSession(positions: ArrayLike<number>) {
       // Halving takes up to four times the triangles in one pass: when the budget stopped it half way, the grid would be
       // uneven and the pattern neither cut nor refined. Rather a little coarser all over.
       for (let tries = 0; mesh.limited && tries < 8; tries += 1) {
+        edge *= 1.25;
+        raised = true;
+        mesh = even(edge);
+      }
+      // A weave round the axis: coarser still where its cuts would not fit in (see WEAVE_CUT_GROWTH).
+      const weaveCut = s.pattern === "weave" && s.projection === "cylinder";
+      for (let tries = 0; weaveCut && !mesh.limited && (mesh.indices.length / 3) * WEAVE_CUT_GROWTH > maxTriangles && tries < 8; tries += 1) {
         edge *= 1.25;
         raised = true;
         mesh = even(edge);

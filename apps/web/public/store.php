@@ -1058,8 +1058,17 @@ function handle_rename_folder(string $root, string $folder, string $name): void
     $target = $parent . DIRECTORY_SEPARATOR . $name;
     // A file system that ignores case reports the folder itself as being in
     // the way when only the spelling of the name changes. That one is allowed.
-    $sameFolderInOtherCase = strcasecmp($name, $current) === 0;
-    if (!$sameFolderInOtherCase && (is_dir($target) || regular_file_stat($target) !== null)) {
+    // One that minds case may hold a second folder of exactly that name, which
+    // rename() would replace if it is empty - so the parent's own listing
+    // decides. Umlauts count too ("Über" and "über").
+    $sameFolderInOtherCase = function_exists('mb_strtolower')
+        ? mb_strtolower($name, 'UTF-8') === mb_strtolower($current, 'UTF-8')
+        : strcasecmp($name, $current) === 0;
+    if ($sameFolderInOtherCase) {
+        if (in_array($name, scandir($parent) ?: [], true)) {
+            fail('A folder of that name is already there', 409);
+        }
+    } elseif (is_dir($target) || regular_file_stat($target) !== null) {
         fail('A folder of that name is already there', 409);
     }
     if (!@rename($folder, $target)) {
@@ -1768,7 +1777,11 @@ function handle_copy(string $root, string $folder, string $requestedName): void
     if (regular_file_stat($copyPath) !== null || is_dir($copyPath)) {
         fail('A project of that name is already in that folder', 409);
     }
-    if (!@copy($filePath, $copyPath)) {
+    // Copied beside it under a hidden name and put in place in one step, as a save is: a list read while a large
+    // design is being copied does not show half of it, and a copy that breaks off (a full disk) leaves nothing behind.
+    $copyTemporary = $folder . DIRECTORY_SEPARATOR . '.' . $copyFileName . '.' . bin2hex(random_bytes(8)) . '.tmp';
+    if (!@copy($filePath, $copyTemporary) || !@rename($copyTemporary, $copyPath)) {
+        @unlink($copyTemporary);
         fail('The project could not be duplicated', 500);
     }
 

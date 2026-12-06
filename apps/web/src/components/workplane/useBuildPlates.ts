@@ -20,6 +20,7 @@ import {
 import { normalizePlateNames, MAX_BUILD_PLATES } from "@/lib/buildPlateNames";
 import { placementWorkplaneIsBase, type PlacementPoint, type PlacementWorkplane } from "@/lib/placementWorkplane";
 import type { BedOverhang } from "@/lib/printBed";
+import { isNonSolidShape } from "@/lib/workplaneShapes";
 import type { GridSize, WorkplaneShape, WorkplaneWorkspaceSettings } from "@/types/layerling";
 import type { PlateBarPlate } from "@/components/workplane/PlateBar";
 
@@ -185,9 +186,12 @@ export function useBuildPlates({
     const selection = only ? [...only] : selectedIdsRef.current;
     const ids = new Set(selection.length ? selection : shapesRef.current.map((shape) => shape.id));
     const packed = packOntoPlates(workspaceNow, shapesRef.current, ids, { round: roundPlate });
-    const moved = ids.size - packed.leftOver.length;
+    // Only solid, unlocked bodies are packed: notes, rulers and locked bodies stay and are not counted as moved.
+    const packable = shapesRef.current.filter((shape) => ids.has(shape.id) && !isNonSolidShape(shape) && !shape.locked).length;
+    const moved = packable - packed.leftOver.length;
     if (moved <= 0) {
-      setNotice(t("status.platesArrangeNothing"), true);
+      const onlyLocked = packable === 0 && shapesRef.current.some((shape) => ids.has(shape.id) && !isNonSolidShape(shape) && shape.locked);
+      setNotice(t(onlyLocked ? "status.objectLocked" : "status.platesArrangeNothing"), true);
       return { arranged: 0, plates: plateCount(workspaceNow), leftOver: packed.leftOver };
     }
     const names = Array.from({ length: packed.plateCount }, (_, index) => plateName(workspaceNow, index));

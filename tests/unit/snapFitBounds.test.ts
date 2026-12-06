@@ -95,6 +95,19 @@ describe("the snap-fit in its box (#2161)", () => {
     expect(plan.limited.thickness && plan.limited.undercut).toBe(true);
   });
 
+  it("keeps the fillet on the arm's back below the top of a hook only 1 mm high", () => {
+    for (const height of [1, 1.2, 1.5]) {
+      const plan = snapFitPlan({ width: 8, depth: 9, height, snapFitPart: "hook" });
+      expect(plan.foot + plan.fillet).toBeLessThan(height);
+      for (const point of snapFitHookOutline(plan)) {
+        expect(point.v).toBeGreaterThanOrEqual(-TOLERANCE);
+        expect(point.v).toBeLessThanOrEqual(height + TOLERANCE);
+      }
+    }
+    // A hook of the usual size keeps its fillet as it was.
+    expect(snapFitPlan(NEW).fillet).toBe(0.8);
+  });
+
   it("limits the catch alone to its box", () => {
     const plan = expectInBox({ width: 8, depth: 1, height: 1.6, snapFitPart: "catch", snapFitUndercut: 5 });
     expect(plan.undercut).toBe(1);

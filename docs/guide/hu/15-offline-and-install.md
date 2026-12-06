@@ -7,6 +7,8 @@ summary: Indítsd a layerlinget úgy, mint egy normál programot, akár hálóza
 
 A layerling úgy telepíthető, mint egy normál program. Ilyenkor saját ikont és saját ablakot kap, címsor nélkül. Az első látogatás után **internet nélkül** is elindul. A terveid a számítógépeden maradnak. Érdemes telepíteni: az alkalmazás gyorsabban indul, mert nem kell minden alkalommal újra letölteni, internet nélkül is működik, és tehermentesíti a szervert. Semmit nem veszítesz, mert a layerling továbbra is jelzi, ha új verzió jelent meg. Ez a terveidet is védi: a Safari Macen, iPhone-on és iPaden törli annak a weboldalnak a mentett adatait, amelyet hét napig nem látogattak, a telepített alkalmazásét viszont nem.
 
+Első alkalommal a layerling a háttérben elmenti az offline másolatát (kb. 100 MB). Amint kész, egy kártya jobbra lent jelzi: {{ui:offlineReady.title}}. Várd meg, mielőtt először bontod a kapcsolatot.
+
 A kezdőlapon megjelenik egy {{ui:installHint.install}} feliratú jelzés, ha a böngésződ képes rá. Különben:
 
 - **Chrome és Edge:** Kattints a címsor jobb oldalán lévő telepítés ikonra, vagy válaszd a böngésző menüjében az alkalmazásként való telepítést.
@@ -29,6 +31,8 @@ Ha a layerling több lapon is nyitva van, figyelnek egymásra: ha egy másik lap
 ## Nyelv és megjelenés
 
 A nyelvet a jobb felső sarokban lévő nyelvlistában választod ki. A mellette lévő színséma a {{ui:theme.short.system}} (az operációs rendszert követi), a {{ui:theme.short.light}}, a {{ui:theme.short.dark}} és a {{ui:theme.short.graphite}}, egy semleges sötétszürke lehetőséget kínálja.
+
+Ha csak néhányra van szükséged, a lista végén a {{ui:common.languageChoose}} csak a bejelölteket tartja meg; a {{ui:common.languageShowAll}} mindet visszahozza.
 
 ## Saját üzemeltetés
 

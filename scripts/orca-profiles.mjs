@@ -266,9 +266,16 @@ export function orcaCheckout(given) {
     const result = spawnSync("git", args, { cwd, stdio: "inherit" });
     if (result.status !== 0) throw new Error(`git ${args.join(" ")} failed`);
   };
-  run(["clone", "--depth", "1", "--filter=blob:none", "--sparse", ORCA_REPOSITORY, work]);
-  run(["sparse-checkout", "set", "resources/profiles"], work);
-  return { root: work, cleanup: () => rmSync(work, { recursive: true, force: true }) };
+  const cleanup = () => rmSync(work, { recursive: true, force: true });
+  try {
+    run(["clone", "--depth", "1", "--filter=blob:none", "--sparse", ORCA_REPOSITORY, work]);
+    run(["sparse-checkout", "set", "resources/profiles"], work);
+  } catch (error) {
+    // A clone that failed leaves no half checkout behind in the temp folder.
+    cleanup();
+    throw error;
+  }
+  return { root: work, cleanup };
 }
 
 export function listJson(directory) {

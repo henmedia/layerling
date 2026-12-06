@@ -13,9 +13,9 @@ describe("what layerling may promise about working offline (#571)", () => {
     expect(serviceWorkerCanRun(true, true, false)).toBe(false);
   });
 
-  it("is what the install card, the offline tile and the registration all ask", () => {
+  it("is what the install card and the registration both ask", () => {
     const root = join(process.cwd(), "apps", "web", "src");
-    for (const file of ["components/InstallAppHint.tsx", "components/ServiceWorkerRegistration.tsx", "app/page.tsx"]) {
+    for (const file of ["components/InstallAppHint.tsx", "components/ServiceWorkerRegistration.tsx"]) {
       expect(readFileSync(join(root, file), "utf8"), `${file} must ask lib/offlineSupport`).toMatch(/[oO]fflineAvailable/);
     }
   });

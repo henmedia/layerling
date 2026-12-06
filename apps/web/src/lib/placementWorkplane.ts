@@ -20,6 +20,19 @@ export const REVOLVE_REFERENCE_WORKPLANE: PlacementWorkplane = {
   xAxis: { x: 1, y: 0, z: 0 },
   zAxis: { x: 0, y: -1, z: 0 },
 };
+
+/**
+ * The front reference plane for an upright revolve sketch, centred on the body's axis in x/z while keeping the ground
+ * at y = 0 (Discussion #2344): when a revolved body has been moved (for instance after combining designs), the other
+ * bodies are projected relative to its axis instead of the world origin.
+ */
+export function revolveReferenceWorkplaneFor(axis?: { x: number; z: number } | null): PlacementWorkplane {
+  if (!axis || (Math.abs(axis.x) < 1e-9 && Math.abs(axis.z) < 1e-9)) return REVOLVE_REFERENCE_WORKPLANE;
+  return {
+    ...REVOLVE_REFERENCE_WORKPLANE,
+    origin: { x: axis.x, y: 0, z: axis.z },
+  };
+}
 /**
  * Whether a revolved body stands with its axis upright (#525). Such a body was drawn on a horizontal plane, and when its
  * sketch is opened again to edit it, the other bodies are shown from the front like while drawing it. The workplane the
@@ -272,6 +285,34 @@ export function placementPatchForNewShape(
   };
 }
 
+/**
+ * placementPatchForNewShape for a shape asked for on the base plate at a height and with a turn of the caller's
+ * own (MCP create_shape with elevation or rotation): it lies in its rest turn (`turnX`, the roof's) with its
+ * foot at `elevation` and its middle over `at`, then is tilted about the plate's Z axis by `rotationZ` and
+ * turned about the upright by `rotation`, both through its middle. With `turnX` 0 the angles come back as given.
+ */
+export function restingPatchWithOwnTurn(
+  shape: Pick<WorkplaneShape, "height"> & Partial<Pick<WorkplaneShape, "depth">>,
+  at: { x: number; z: number },
+  elevation: number,
+  turnX: number,
+  rotation = 0,
+  rotationZ = 0,
+): Pick<WorkplaneShape, "x" | "z" | "elevation" | "rotation" | "rotationX" | "rotationZ"> {
+  const laid = placementPatchForNewShape(shape, horizontalPlacementWorkplane(elevation), { x: at.x, y: elevation, z: at.z }, false, turnX);
+  const radians = THREE.MathUtils.degToRad;
+  const rest = new THREE.Quaternion().setFromEuler(new THREE.Euler(radians(laid.rotationX ?? 0), radians(laid.rotation), radians(laid.rotationZ ?? 0), "XYZ"));
+  // The caller's turn comes after the rest turn, so it is about the plate's axes, not the lying shape's own.
+  const own = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, radians(rotation), radians(rotationZ), "XYZ"));
+  const euler = new THREE.Euler().setFromQuaternion(own.multiply(rest), "XYZ");
+  return {
+    ...laid,
+    rotation: clean(THREE.MathUtils.radToDeg(euler.y)),
+    rotationX: clean(THREE.MathUtils.radToDeg(euler.x)),
+    rotationZ: clean(THREE.MathUtils.radToDeg(euler.z)),
+  };
+}
+
 export function translationToWorkplane(
   workplane: PlacementWorkplane,
   worldVertices: PlacementPoint[],
@@ -312,6 +353,13 @@ export function placementWorkplaneIsBase(workplane: PlacementWorkplane) {
     && Math.abs(workplane.normal.x) < 1e-6
     && Math.abs(workplane.normal.y - 1) < 1e-6
     && Math.abs(workplane.normal.z) < 1e-6
+    // Turned about the upright axis it is a plane of its own: aligning runs along its axes, and undo has to bring it back.
+    && Math.abs(workplane.xAxis.x - 1) < 1e-6
+    && Math.abs(workplane.xAxis.y) < 1e-6
+    && Math.abs(workplane.xAxis.z) < 1e-6
+    && Math.abs(workplane.zAxis.x) < 1e-6
+    && Math.abs(workplane.zAxis.y) < 1e-6
+    && Math.abs(workplane.zAxis.z - 1) < 1e-6
   );
 }
 

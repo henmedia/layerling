@@ -2,6 +2,8 @@
 
 import { Plus, Printer, Search, X } from "lucide-react";
 import { Fragment, useEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
+import { useModalDialog } from "@/lib/useModalDialog";
+import { isSaveShortcut } from "@/lib/keyPressed";
 import { createPortal } from "react-dom";
 import { useMovablePanel } from "@/lib/useMovablePanel";
 import { t, type MessageKey } from "@/lib/i18n";
@@ -49,6 +51,7 @@ const SHORTCUT_GROUPS: ShortcutGroup[] = [
       { combos: ["Ctrl+A"], label: "shortcuts.selectAll" },
       { combos: ["Shift+Click"], label: "shortcuts.addToSelection" },
       { combos: ["RightClick"], label: "shortcuts.contextMenu" },
+      { combos: ["RightClick"], label: "shortcuts.favoriteMenu" },
     ],
   },
   {
@@ -661,6 +664,8 @@ export function ShortcutsModal({ sketchMode, onClose }: { sketchMode: boolean; o
   // Moved by its title bar like every panel, and remembered where it stood.
   const movable = useMovablePanel<HTMLDivElement>("layerling.editor.shortcutsPosition", { floatingStyle: { position: "absolute", margin: 0 } });
   const cardRef = movable.panelRef;
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useModalDialog(dialogRef, { onEscape: onClose, ownEscapeInside: true });
 
   // Ready to type into the search - except on a touch screen, where focusing it would pop up the keyboard.
   useEffect(() => {
@@ -670,6 +675,7 @@ export function ShortcutsModal({ sketchMode, onClose }: { sketchMode: boolean; o
 
   return (
     <div
+      ref={dialogRef}
       className="workspace-modal shortcuts-modal"
       data-compact={modeGroups.length <= 2 ? "true" : undefined}
       role="dialog"
@@ -679,6 +685,8 @@ export function ShortcutsModal({ sketchMode, onClose }: { sketchMode: boolean; o
       // this dialog is open every key it sees stops here, so reading about a
       // shortcut never triggers it.
       onKeyDown={(event) => {
+        // Saving stays with the editor; stopped here, the browser would offer to save the web page.
+        if (isSaveShortcut(event)) return;
         event.stopPropagation();
         if (event.key === "Escape") {
           event.preventDefault();

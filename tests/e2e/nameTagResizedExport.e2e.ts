@@ -59,14 +59,15 @@ async function bodiesIn3mf(shapes: WorkplaneShape[]): Promise<Body[]> {
   const bytes = exportMeshesTo3mf(separated.meshes.map((mesh, index) => ({ ...mesh, name: solids[separated.quellen[index]].name, color: solids[separated.quellen[index]].color })));
   const model = strFromU8(unzipSync(bytes)["3D/3dmodel.model"]);
   expect(model).not.toMatch(/transform=|<components/);
-  const colors = [...model.matchAll(/<base [^>]*displaycolor="([^"]+)"/g)].map((match) => match[1].toLowerCase());
+  // Every colour has a colour group of its own, and an object points at the group of its colour (#2332).
+  const colors = new Map([...model.matchAll(/<m:colorgroup id="(\d+)"><m:color color="(#[0-9A-Fa-f]{6})"\/>/g)].map((match) => [match[1], match[2].toLowerCase()]));
   const built = [...model.matchAll(/<item objectid="(\d+)"\/>/g)].map((match) => match[1]);
-  const objects = [...model.matchAll(/<object id="(\d+)"[^>]* pindex="(\d+)">(.*?)<\/object>/g)];
+  const objects = [...model.matchAll(/<object id="(\d+)"[^>]* pid="(\d+)" pindex="0">(.*?)<\/object>/g)];
   expect(built).toEqual(objects.map((match) => match[1]));
-  return objects.map(([, , pindex, mesh]) => {
+  return objects.map(([, , pid, mesh]) => {
     const vertices = [...mesh.matchAll(/<vertex x="([^"]+)" y="([^"]+)" z="([^"]+)"\/>/g)].map((match) => zUpToLayerling([Number(match[1]), Number(match[2]), Number(match[3])]));
     const faces = [...mesh.matchAll(/<triangle v1="(\d+)" v2="(\d+)" v3="(\d+)"/g)].map((match) => [Number(match[1]), Number(match[2]), Number(match[3])] as [number, number, number]);
-    return { color: colors[Number(pindex)], box: meshBounds(vertices)!, volume: Math.abs(closedMeshVolume(vertices, faces)) };
+    return { color: colors.get(pid), box: meshBounds(vertices)!, volume: Math.abs(closedMeshVolume(vertices, faces)) };
   });
 }
 

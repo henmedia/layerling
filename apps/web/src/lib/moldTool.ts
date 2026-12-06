@@ -1097,15 +1097,44 @@ function unionOf(runtime: ManifoldToplevel, created: { delete?: () => void }[], 
   return parts.length === 1 ? parts[0] : keep(created, runtime.Manifold.union(parts));
 }
 
-/** The master's top surface seen from above: the highest point of it over each cell of a grid `cell` mm wide. */
-function heightMap(solid: ManifoldSolid, cell: number, ox = 0, oy = 0) {
-  const heights = new Map<string, number>();
-  topOverCells(solid, cell, ox, oy, (i, j, z) => {
-    const key = `${i},${j}`;
-    const current = heights.get(key);
-    if (current === undefined || z > current) heights.set(key, z);
-  });
-  return heights;
+/**
+ * The master's top surface seen from above: the highest point of it over each cell of a grid `cell` mm wide, the cells in
+ * the order they were first met. A cell is a number, not a text (Antigravity, 04.12.2026: a fine master gave hundreds of
+ * thousands of texts, each split again for its neighbours): `span` rows of j per i, from one below the lowest j the
+ * master reaches to one above the highest, so a neighbour's number is never another cell's. A solid's map is kept for
+ * the next ask with the same cell: the automatic vents and the openings both look for the air traps of one cavity.
+ */
+type HeightMap = { heights: Map<number, number>; key: (i: number, j: number) => number; cellOf: (key: number) => [number, number] };
+const heightMapsOf = new WeakMap<object, Map<number, HeightMap>>();
+
+function heightMap(solid: ManifoldSolid, cell: number): HeightMap {
+  const kept = heightMapsOf.get(solid)?.get(cell);
+  if (kept) return kept;
+  const mesh = solid.getMesh();
+  let low = Number.POSITIVE_INFINITY, high = Number.NEGATIVE_INFINITY;
+  for (let offset = 1; offset < mesh.vertProperties.length; offset += mesh.numProp) {
+    const j = Math.floor(mesh.vertProperties[offset] / cell);
+    if (j < low) low = j;
+    if (j > high) high = j;
+  }
+  const base = Number.isFinite(low) ? low - 1 : 0;
+  const span = Number.isFinite(high) ? high - low + 3 : 1;
+  const key = (i: number, j: number) => i * span + (j - base);
+  const cellOf = (at: number): [number, number] => {
+    const i = Math.floor(at / span);
+    return [i, at - i * span + base];
+  };
+  const heights = new Map<number, number>();
+  topOverCells(solid, cell, 0, 0, (i, j, z) => {
+    const at = key(i, j);
+    const current = heights.get(at);
+    if (current === undefined || z > current) heights.set(at, z);
+  }, undefined, undefined, mesh);
+  const map = { heights, key, cellOf };
+  const maps = heightMapsOf.get(solid) ?? new Map<number, HeightMap>();
+  maps.set(cell, map);
+  heightMapsOf.set(solid, maps);
+  return map;
 }
 
 /**
@@ -1113,8 +1142,8 @@ function heightMap(solid: ManifoldSolid, cell: number, ox = 0, oy = 0) {
  * each corner in its cell and for each cell whose middle a face lies over, with the face's height there. With `iMax`
  * and `jMax` only the cells from 0 to there are gone through under a face (the corners still come as they are).
  */
-function topOverCells(solid: ManifoldSolid, cell: number, ox: number, oy: number, put: (i: number, j: number, z: number) => void, iMax?: number, jMax?: number) {
-  const mesh = solid.getMesh();
+function topOverCells(solid: ManifoldSolid, cell: number, ox: number, oy: number, put: (i: number, j: number, z: number) => void, iMax?: number, jMax?: number, read?: ReturnType<ManifoldSolid["getMesh"]>) {
+  const mesh = read ?? solid.getMesh();
   const at = (index: number) => {
     const offset = mesh.triVerts[index] * mesh.numProp;
     return [mesh.vertProperties[offset] - ox, mesh.vertProperties[offset + 1] - oy, mesh.vertProperties[offset + 2]];
@@ -1152,21 +1181,21 @@ function topOverCells(solid: ManifoldSolid, cell: number, ox: number, oy: number
  * surface (within 0.2 mm) that nothing higher touches, each at the middle of its patch. A patch over `above` only.
  */
 function airTraps(solid: ManifoldSolid, cell: number, above: number) {
-  const heights = heightMap(solid, cell);
-  const seen = new Set<string>();
+  const { heights, key: keyOf, cellOf } = heightMap(solid, cell);
+  const seen = new Set<number>();
   const traps: [number, number, number][] = [];
   const order = [...heights.entries()].sort((a, b) => b[1] - a[1]);
   for (const [start, level] of order) {
     if (seen.has(start) || level <= above) continue;
-    const patch: string[] = [start];
+    const patch: number[] = [start];
     const inPatch = new Set(patch);
     seen.add(start);
     let trapped = true;
     for (let index = 0; index < patch.length; index += 1) {
-      const [i, j] = patch[index].split(",").map(Number);
+      const [i, j] = cellOf(patch[index]);
       for (let di = -1; di <= 1; di += 1) {
         for (let dj = -1; dj <= 1; dj += 1) {
-          const key = `${i + di},${j + dj}`;
+          const key = keyOf(i + di, j + dj);
           const z = heights.get(key);
           if (z === undefined || inPatch.has(key)) continue;
           if (z > level + 0.2) trapped = false;
@@ -1179,12 +1208,12 @@ function airTraps(solid: ManifoldSolid, cell: number, above: number) {
       }
     }
     if (!trapped) continue;
-    const cells = patch.map((key) => key.split(",").map(Number));
+    const cells = patch.map(cellOf);
     const mx = cells.reduce((sum, [i]) => sum + i, 0) / cells.length;
     const my = cells.reduce((sum, [, j]) => sum + j, 0) / cells.length;
     // The patch's cell nearest its middle, so the vent stands on it even when the patch is a ring.
     const [i, j] = cells.reduce((best, here) => (Math.hypot(here[0] - mx, here[1] - my) < Math.hypot(best[0] - mx, best[1] - my) ? here : best));
-    traps.push([(i + 0.5) * cell, (j + 0.5) * cell, heights.get(`${i},${j}`) ?? level]);
+    traps.push([(i + 0.5) * cell, (j + 0.5) * cell, heights.get(keyOf(i, j)) ?? level]);
   }
   return traps;
 }

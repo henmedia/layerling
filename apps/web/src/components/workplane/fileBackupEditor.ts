@@ -18,8 +18,6 @@ const NOTHING: OverwriteBackupOutcome = { kept: false, failed: false, folder: "n
  * has nothing to keep, and a file the same as its newest backup is not kept twice.
  */
 export async function backupFileBeforeOverwrite(handle: LylFileHandle, design: { projectId: string | null; projectName: string }): Promise<OverwriteBackupOutcome> {
-  const settings = readFileBackupSettings();
-  if (settings.overwriteCount <= 0) return NOTHING;
   let bytes: Uint8Array;
   try {
     const file = await withinTime(handle.getFile(), FILE_STUCK_MS);
@@ -32,7 +30,7 @@ export async function backupFileBeforeOverwrite(handle: LylFileHandle, design: {
   try {
     // Longer than the folder copy inside it may take, so a folder that is away is told apart from a failed backup.
     const result = await withinTime(
-      addFileBackup({ kind: "overwrite", bytes, projectId: design.projectId, projectName: design.projectName, fileName: handle.name, fileHandle: handle, settings }),
+      addFileBackup({ kind: "overwrite", bytes, projectId: design.projectId, projectName: design.projectName, fileName: handle.name, fileHandle: handle }),
       2 * fileStuckMs(bytes.byteLength),
     );
     return { kept: Boolean(result.backup), failed: false, folder: result.folder };

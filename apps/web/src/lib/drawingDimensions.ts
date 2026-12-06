@@ -39,9 +39,17 @@ const THIN = 0.13;
 export const formatDimension = (n: number) => (Math.abs(n) < 0.005 ? 0 : n).toFixed(2);
 
 // Helvetica advance widths (in ems) keep centered captions consistent in PDF/SVG.
+/**
+ * East Asian wide letters, a full em wide; written in the PDF with an East Asian font. Includes every Hangul range
+ * `drawingExport` sends to the Korean font (vowel and final jamo, extended jamo, half-width jamo), whose /DW is 1000.
+ */
+export const WIDE_SHEET_LETTER = /[\u1100-\u11ff\u2e80-\u303e\u3041-\u33ff\u3400-\u4dbf\u4e00-\u9fff\ua960-\ua97f\uac00-\ud7a3\ud7b0-\ud7ff\uf900-\ufaff\ufe30-\ufe4f\uff01-\uff60\uffa0-\uffdc\uffe0-\uffe6]/u;
+/** Half-width katakana, half an em wide, also from the Japanese font. */
+export const HALF_WIDTH_KANA = /[\uff61-\uff9f]/u;
+
 export function sheetTextWidth(value: string): number {
   const widths = [278,278,355,556,556,889,667,191,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,278,278,584,584,584,556,1015,667,667,722,722,667,611,778,722,278,500,667,556,833,722,778,667,778,722,667,611,722,667,944,667,667,611,278,278,278,469,556,333,556,556,500,556,556,278,556,556,222,222,500,222,833,556,556,556,556,333,500,278,556,500,722,500,500,500,334,260,334,584];
-  return [...value].reduce((sum, c) => sum + (c === "—" ? 1000 : c === "·" ? 278 : c === "Ø" ? 778 : widths[c.charCodeAt(0) - 32] ?? 556) / 1000, 0);
+  return [...value].reduce((sum, c) => sum + (c === "—" || WIDE_SHEET_LETTER.test(c) ? 1000 : HALF_WIDTH_KANA.test(c) ? 500 : c === "·" ? 278 : c === "Ø" ? 778 : widths[c.charCodeAt(0) - 32] ?? 556) / 1000, 0);
 }
 
 /** A point of the view's own frame in the stored frame, and back. */
@@ -169,7 +177,12 @@ export function resolveDrawingDimensions(
     const target = targets.get(dimension.view);
     let entry: ResolvedDrawingDimension | null = null;
     if (target && dimension.kind === "diameter") {
-      const bore = target.bores.find((candidate) => Math.hypot(candidate.center[0] - dimension.a[0], candidate.center[1] - dimension.a[1]) <= DIMENSION_SNAP_TOLERANCE);
+      // Several bores round one centre (a counterbore, a countersink): the one whose diameter `at` keeps; 0, as saved
+      // before, is the first.
+      const round = target.bores.filter((candidate) => Math.hypot(candidate.center[0] - dimension.a[0], candidate.center[1] - dimension.a[1]) <= DIMENSION_SNAP_TOLERANCE);
+      const bore = dimension.at > 0 && round.length > 1
+        ? round.reduce((best, candidate) => (Math.abs(candidate.diameter - dimension.at) < Math.abs(best.diameter - dimension.at) ? candidate : best))
+        : round[0];
       if (bore) entry = { ...dimension, a: bore.center, value: bore.diameter };
     } else if (target) {
       const all = [...target.points, ...target.bores.map((bore) => bore.center)];
@@ -200,7 +213,8 @@ export function drawingDimensionPrimitives(projection: Pick<DrawingProjection, "
     line(tip, [tip[0] + dx * 2 + dy * 0.7, tip[1] + dy * 2 - dx * 0.7]);
   };
   const { kind, a, b, at } = dimension;
-  const value = dimension.value ?? dimensionValue(dimension);
+  // A bore's dimension not resolved yet (the preview while it is placed) measures the diameter `at` keeps.
+  const value = dimension.value ?? dimensionValue(dimension, kind === "diameter" ? at : 0);
   if (value === null || value === undefined) return out;
   const label = (kind === "diameter" ? "Ø " : "") + formatDimension(value);
   const labelWidth = sheetTextWidth(label) * TEXT_SIZE;

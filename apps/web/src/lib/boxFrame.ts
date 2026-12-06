@@ -1,0 +1,365 @@
+import * as THREE from "three";
+import { normalizeCornerFillet, normalizeCornerFillets, normalizeEndFillets, normalizeRoundedBoxQuality, DEFAULT_ROUNDED_BOX_CORNER_FILLET, DEFAULT_ROUNDED_BOX_TOP_BOTTOM_FILLET } from "@/lib/roundedBoxGeometry";
+import { shapeHasAlongDeform } from "@/lib/slopeAlong";
+import { shapeDepth, shapeHasShapeDeform, shapeWidth } from "@/lib/workplaneShapes";
+import type { WorkplaneShape } from "@/types/layerling";
+
+/**
+ * A box as an open frame, its edges only: an opening cut right through it in all three directions. The opening is
+ * given as the inner block the three cuts share - its size across (x, the box's width), along (y, its length) and up
+ * (z, its height). From above the cut is x by y, from the front x by z, from the side y by z; what stays is the twelve
+ * bars along the edges, each as thick as the box less the opening, halved. An opening of 0 in one direction leaves
+ * out the two cuts that need it: with z at 0 only the cut from above stays, a square tube; with all three at 0 the
+ * box is solid.
+ * A Rounded box can be a frame too: its corners round the four upright outer edges (`radii`, in the order back left,
+ * back right, front right, front left, as roundedBoxGeometry's CORNER_SIGNS) and its rounded top and bottom the outer
+ * edges round the top and the bottom (`ends`, [top, bottom]); every opening stays at least that far from the sides,
+ * the top and the bottom, so a rounding never reaches into an opening.
+ */
+export type BoxFrame = {
+  x: number;
+  y: number;
+  z: number;
+  radii?: [number, number, number, number];
+  innerRadii?: [number, number, number, number];
+  /** The rounding of the corners of the openings from the front (x by z) and from the side (y by z), round each opening. */
+  sideRadii?: [number, number];
+  ends?: [number, number];
+};
+
+/** An explicit opening up (boxFrameZ) follows the box's height, as the two across follow its footprint; nothing else changes. */
+export function boxFrameHeightFollowerPatch(shape: WorkplaneShape, height: number): Partial<WorkplaneShape> {
+  if ((shape.kind !== "box" && shape.kind !== "roundedBox") || !shape.boxFrame || !shape.boxFrameZ || !(shape.height > 0)) return {};
+  return { boxFrameZ: (shape.boxFrameZ * height) / shape.height };
+}
+
+/** The bars a box gets when it is first made a frame. */
+export const DEFAULT_BOX_FRAME_BAR = 2;
+/** The thinnest bar the frame leaves; an opening starts at 0 (no cut that way). */
+const MIN_BOX_FRAME_BAR = 0.1;
+const MIN_BOX_FRAME_OPENING = 0;
+
+/** The rounding of a Rounded box's four upright corners, or undefined where there is none. */
+export function shapeBoxFrameRadii(shape: WorkplaneShape): [number, number, number, number] | undefined {
+  if (shape.kind !== "roundedBox") return undefined;
+  const largest = Math.min(shapeWidth(shape), shapeDepth(shape)) / 2;
+  // Each corner its own only with a flat top and bottom, as the Rounded box itself.
+  const radii = (shapeBoxFrameEnds(shape) ? undefined : normalizeCornerFillets(shape.cornerFillets, largest))
+    ?? (Array(4).fill(normalizeCornerFillet(shape.cornerFillet ?? DEFAULT_ROUNDED_BOX_CORNER_FILLET, largest)) as [number, number, number, number]);
+  return radii.some((radius) => radius > 1e-4) ? [...radii] as [number, number, number, number] : undefined;
+}
+
+/** A Rounded box's rounding of the top and of the bottom edges, [top, bottom], or undefined where both are flat. */
+export function shapeBoxFrameEnds(shape: WorkplaneShape): [number, number] | undefined {
+  if (shape.kind !== "roundedBox") return undefined;
+  const ends = normalizeEndFillets(shape.topBottomFillet ?? DEFAULT_ROUNDED_BOX_TOP_BOTTOM_FILLET, shape.bottomFillet, shape.height);
+  return ends.some((fillet) => fillet > 1e-4) ? ends : undefined;
+}
+
+/** How far the openings across stay from the sides at least: the largest rounding of a corner, the top or the bottom. */
+function boxFrameRadius(shape: WorkplaneShape) {
+  return Math.max(0, ...(shapeBoxFrameRadii(shape) ?? [0]), ...(shapeBoxFrameEnds(shape) ?? [0]));
+}
+
+/** How far the opening up stays from the top and the bottom at least: the larger of their roundings. */
+function boxFrameEndRadius(shape: WorkplaneShape) {
+  return Math.max(0, ...(shapeBoxFrameEnds(shape) ?? [0]));
+}
+
+/**
+ * Whether the box can be a frame: a plain box or a Rounded box, not bent, sloped or tapered, whose frame the exact
+ * body builds too. A Rounded box drawn with flat chamfers (quality 1), or with a top or bottom rounded further than
+ * half its narrower side (drawn as part of an ellipse, the kernel's round is a circle), stays solid.
+ */
+export function shapeTakesBoxFrame(shape: WorkplaneShape) {
+  const ends = shapeBoxFrameEnds(shape);
+  const exactRounded = shape.kind === "roundedBox"
+    && !(ends && Math.max(...ends) > Math.min(shapeWidth(shape), shapeDepth(shape)) / 2 + 1e-6)
+    && !(normalizeRoundedBoxQuality(shape.roundedBoxQuality) === 1 && (ends || shapeBoxFrameRadii(shape)));
+  return (shape.kind === "box" || exactRounded)
+    && !((shape.radius ?? 0) > 0)
+    && !shape.imagePlate
+    && !shape.importedMesh
+    && !shape.cadBrep
+    && !shape.groupedShapes?.length
+    && !shapeHasShapeDeform(shape)
+    && !shapeHasAlongDeform(shape)
+    // Too thin for an opening and two bars: the exact body could not be built.
+    && Math.min(shapeWidth(shape), shapeDepth(shape), shape.height) >= 0.1 + 2 * MIN_BOX_FRAME_BAR;
+}
+
+/** The largest opening a side of `size` can have, a thin bar left on either side, at least as thick as `radius`. */
+export function maxBoxFrameOpening(size: number, radius = 0) {
+  return Math.max(MIN_BOX_FRAME_OPENING, size - 2 * Math.max(MIN_BOX_FRAME_BAR, radius));
+}
+
+/** An opening in its range, 0 for none that way; without one of its own it leaves the default bars. */
+export function normalizeBoxFrameOpening(value: number | undefined, size: number, radius = 0) {
+  const opening = typeof value === "number" && Number.isFinite(value) && value >= 0 ? value : size - 2 * DEFAULT_BOX_FRAME_BAR;
+  return Math.min(maxBoxFrameOpening(size, radius), Math.max(MIN_BOX_FRAME_OPENING, opening));
+}
+
+/** The rounding an opening keeps clear of: across (x and y) the corners, top and bottom; up (z) the top and bottom. */
+export function boxFrameOpeningRadius(shape: WorkplaneShape, id: "boxFrameX" | "boxFrameY" | "boxFrameZ") {
+  return id === "boxFrameZ" ? boxFrameEndRadius(shape) : boxFrameRadius(shape);
+}
+
+/** The opening the box is built with, or null while it is a solid box. */
+export function shapeBoxFrame(shape: WorkplaneShape): BoxFrame | null {
+  if (!shape.boxFrame || !shapeTakesBoxFrame(shape)) return null;
+  const radius = boxFrameRadius(shape);
+  const radii = shapeBoxFrameRadii(shape);
+  const frame: BoxFrame = {
+    x: normalizeBoxFrameOpening(shape.boxFrameX, shapeWidth(shape), radius),
+    y: normalizeBoxFrameOpening(shape.boxFrameY, shapeDepth(shape), radius),
+    z: normalizeBoxFrameOpening(shape.boxFrameZ, shape.height, boxFrameEndRadius(shape)),
+    ...(radii ? { radii } : {}),
+    ...(shapeBoxFrameEnds(shape) ? { ends: shapeBoxFrameEnds(shape) } : {}),
+  };
+  const innerRadii = boxFrameInnerRadii(shape, frame);
+  const sideRadii = boxFrameSideRadii(shape, frame);
+  return { ...frame, ...(innerRadii ? { innerRadii } : {}), ...(sideRadii ? { sideRadii } : {}) };
+}
+
+/**
+ * The rounding of the four upright corners of the opening from above, in the order of `radii`: like the outside
+ * corners unless boxFrameInnerOwn gives them one of their own, each at most half the opening's narrower side.
+ * Undefined where none is rounded, or there is no opening from above (x or y at 0).
+ */
+export function boxFrameInnerRadii(shape: WorkplaneShape, frame: Pick<BoxFrame, "x" | "y" | "radii">): [number, number, number, number] | undefined {
+  if (!(frame.x > 0 && frame.y > 0)) return undefined;
+  const largest = maxBoxFrameInnerRadius(frame);
+  const own = shape.boxFrameInnerOwn ? boxFrameOwnOpeningRadius(shape, "top") : undefined;
+  const radii = (frame.radii ?? [0, 0, 0, 0]).map((outside) => Math.min(largest, own ?? outside)) as [number, number, number, number];
+  return radii.some((radius) => radius > 1e-4) ? radii : undefined;
+}
+
+/**
+ * The rounding of the corners of the openings from the front and from the side, [front, side]: like the outside
+ * corners (the largest of them) unless boxFrameInnerOwn gives one of their own, the same as the opening from above;
+ * each at most half its opening's narrower side. Undefined where none is rounded.
+ */
+export function boxFrameSideRadii(shape: WorkplaneShape, frame: Pick<BoxFrame, "x" | "y" | "z" | "radii">): [number, number] | undefined {
+  const outside = Math.max(0, ...(frame.radii ?? [0]));
+  const wanted = (which: "front" | "side") => (shape.boxFrameInnerOwn ? boxFrameOwnOpeningRadius(shape, which) : outside);
+  const front = frame.x > 0 && frame.z > 0 ? Math.min(wanted("front"), Math.min(frame.x, frame.z) / 2) : 0;
+  const side = frame.y > 0 && frame.z > 0 ? Math.min(wanted("side"), Math.min(frame.y, frame.z) / 2) : 0;
+  return front > 1e-4 || side > 1e-4 ? [front, side] : undefined;
+}
+
+/**
+ * An opening's own corner rounding while boxFrameInnerOwn is on: the one for all three (boxFrameInnerRadius), or with
+ * boxFrameInnerEach the opening's own - from above (top and bottom faces), the front (front and back), the side (left
+ * and right) - starting from the one for all three.
+ */
+export function boxFrameOwnOpeningRadius(shape: WorkplaneShape, which: "top" | "front" | "side") {
+  const all = Math.max(0, shape.boxFrameInnerRadius ?? 0);
+  if (!shape.boxFrameInnerEach) return all;
+  const value = which === "top" ? shape.boxFrameInnerTop : which === "front" ? shape.boxFrameInnerFront : shape.boxFrameInnerSide;
+  return typeof value === "number" && Number.isFinite(value) ? Math.max(0, value) : all;
+}
+
+/** The largest rounding the opening from above can have at its corners: half its narrower side. */
+export function maxBoxFrameInnerRadius(frame: Pick<BoxFrame, "x" | "y">) {
+  return Math.max(0, Math.min(frame.x, frame.y) / 2);
+}
+
+/** The largest rounding any opening's corners can have: half the narrower side of the largest one, 0 without any. */
+export function maxBoxFrameOpeningCornerRadius(frame: Pick<BoxFrame, "x" | "y" | "z">) {
+  const halves = [[frame.x, frame.y], [frame.x, frame.z], [frame.y, frame.z]].filter(([a, b]) => a > 0 && b > 0).map(([a, b]) => Math.min(a, b) / 2);
+  return Math.max(0, ...halves);
+}
+
+/**
+ * The frame as a closed mesh round the middle, `width` along x, `height` along y (up), `depth` along z. The box is
+ * split into three by three by three blocks by the opening's faces; a block stays where it lies in the middle in at
+ * most one direction (a corner or a bar), and its faces are drawn where it meets a block taken out or the outside.
+ * A block on an outer upright corner of a Rounded box is rounded there, as its footprint seen from above.
+ */
+/**
+ * How many steps a corner arc of a frame has. A Rounded box's Quality sets it as the box's own outline does
+ * (roundedBoxGeometry.ts): Quality steps a quarter with flat ends, twice that with rounded ends (and 1 at Quality 1);
+ * a plain Box (no Quality) keeps the count from the radius.
+ */
+export function boxFrameArcSteps(radius: number, frame: Pick<BoxFrame, "ends">, roundedBoxQuality?: number): number {
+  if (roundedBoxQuality === undefined) return Math.max(4, Math.ceil(radius * 2));
+  const quality = normalizeRoundedBoxQuality(roundedBoxQuality);
+  return frame.ends ? (quality === 1 ? 1 : quality * 2) : quality;
+}
+
+export function createBoxFrameGeometry(width: number, height: number, depth: number, frame: BoxFrame, roundedBoxQuality?: number): THREE.BufferGeometry {
+  const arcSteps = (radius: number) => boxFrameArcSteps(radius, frame, roundedBoxQuality);
+  // The slabs along one direction: three with the opening's in the middle, or one whole slab where the opening is 0,
+  // so no face is drawn inside the body where a cut of no width would be.
+  type Slab = { from: number; to: number; middle: boolean };
+  const slabs = (size: number, opening: number): Slab[] => opening > 0
+    ? [{ from: -size / 2, to: -opening / 2, middle: false }, { from: -opening / 2, to: opening / 2, middle: true }, { from: opening / 2, to: size / 2, middle: false }]
+    : [{ from: -size / 2, to: size / 2, middle: false }];
+  const xs = slabs(width, frame.x);
+  const ys = slabs(height, frame.z);
+  const zs = slabs(depth, frame.y);
+  const solid = (i: number, j: number, k: number) => {
+    if (i < 0 || j < 0 || k < 0 || i >= xs.length || j >= ys.length || k >= zs.length) return false;
+    return (xs[i].middle ? 1 : 0) + (ys[j].middle ? 1 : 0) + (zs[k].middle ? 1 : 0) <= 1;
+  };
+  const positions: number[] = [];
+  const normals: number[] = [];
+  type V = [number, number, number];
+  // A triangle facing `outward`: turned round if it was wound the other way.
+  const triangle = (a: V, b: V, c: V, na: V, nb: V, nc: V, outward: V) => {
+    const u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]];
+    const v = [c[0] - a[0], c[1] - a[1], c[2] - a[2]];
+    const facing = (u[1] * v[2] - u[2] * v[1]) * outward[0] + (u[2] * v[0] - u[0] * v[2]) * outward[1] + (u[0] * v[1] - u[1] * v[0]) * outward[2];
+    const order: Array<[V, V]> = facing >= 0 ? [[a, na], [b, nb], [c, nc]] : [[a, na], [c, nc], [b, nb]];
+    for (const [point, normal] of order) {
+      positions.push(...point);
+      normals.push(...normal);
+    }
+  };
+  const radii = frame.radii ?? [0, 0, 0, 0];
+  const corners = [{ sx: -1, sz: -1, start: Math.PI }, { sx: 1, sz: -1, start: 1.5 * Math.PI }, { sx: 1, sz: 1, start: 0 }, { sx: -1, sz: 1, start: 0.5 * Math.PI }];
+  type Edge = { a: [number, number]; b: [number, number]; side?: [number, number]; na: [number, number]; nb: [number, number]; covered?: boolean };
+  // The opening from above, and the rounding of its corners: in each of its corners, at a height the cuts from the
+  // front and the side leave alone, a sliver stays between the two sides and the arc.
+  const inner = frame.innerRadii;
+  const centreI = xs.findIndex((slab) => slab.middle);
+  const centreK = zs.findIndex((slab) => slab.middle);
+  const roundedCentre = (i: number, j: number, k: number) => Boolean(inner) && i === centreI && k === centreK && j >= 0 && j < ys.length && !ys[j].middle;
+  const cornerIndex = (sx: number, sz: number) => (sz < 0 ? (sx < 0 ? 0 : 1) : (sx > 0 ? 2 : 3));
+  // A side facing the opening from above is split where the slivers in its two corners end; those ends have no wall.
+  const splitAtSlivers = (edge: Edge, i: number, j: number, k: number): Edge[] => {
+    if (!edge.side || !inner) return [edge];
+    const [dx, dz] = edge.side;
+    if (!roundedCentre(i + dx, j, k + dz)) return [edge];
+    const alongZ = dx !== 0;
+    const half = alongZ ? frame.y / 2 : frame.x / 2;
+    const low = -half + (alongZ ? inner[cornerIndex(-dx, -1)] : inner[cornerIndex(-1, -dz)]);
+    const high = half - (alongZ ? inner[cornerIndex(-dx, 1)] : inner[cornerIndex(1, -dz)]);
+    const at = (point: [number, number]) => (alongZ ? point[1] : point[0]);
+    const from = at(edge.a);
+    const to = at(edge.b);
+    const cuts = [low, high].filter((value) => value > Math.min(from, to) + 1e-9 && value < Math.max(from, to) - 1e-9).sort((p, q) => (to > from ? p - q : q - p));
+    const values = [from, ...cuts, to];
+    const point = (value: number): [number, number] => (alongZ ? [edge.a[0], value] : [value, edge.a[1]]);
+    const pieces: Edge[] = [];
+    for (let n = 0; n + 1 < values.length; n += 1) {
+      if (Math.abs(values[n + 1] - values[n]) < 1e-9) continue;
+      const middle = (values[n] + values[n + 1]) / 2;
+      pieces.push({ ...edge, a: point(values[n]), b: point(values[n + 1]), covered: middle < low || middle > high });
+    }
+    return pieces;
+  };
+  for (let i = 0; i < xs.length; i += 1) {
+    for (let j = 0; j < ys.length; j += 1) {
+      for (let k = 0; k < zs.length; k += 1) {
+        if (!solid(i, j, k)) continue;
+        const [x0, x1, y0, y1, z0, z1] = [xs[i].from, xs[i].to, ys[j].from, ys[j].to, zs[k].from, zs[k].to];
+        // The footprint seen from above, corner by corner; an outer corner of the box with a rounding becomes an arc.
+        const outline: Array<{ point: [number, number]; normal?: [number, number] }> = [];
+        corners.forEach((corner, index) => {
+          const px = corner.sx < 0 ? x0 : x1;
+          const pz = corner.sz < 0 ? z0 : z1;
+          const onBoxCorner = Math.abs(px - corner.sx * width / 2) < 1e-9 && Math.abs(pz - corner.sz * depth / 2) < 1e-9;
+          const radius = onBoxCorner ? Math.min(radii[index], x1 - x0, z1 - z0) : 0;
+          if (radius <= 1e-6) {
+            outline.push({ point: [px, pz] });
+            return;
+          }
+          const cx = px - corner.sx * radius;
+          const cz = pz - corner.sz * radius;
+          const steps = arcSteps(radius);
+          for (let step = 0; step <= steps; step += 1) {
+            const angle = corner.start + (step / steps) * (Math.PI / 2);
+            outline.push({ point: [cx + radius * Math.cos(angle), cz + radius * Math.sin(angle)], normal: [Math.cos(angle), Math.sin(angle)] });
+          }
+        });
+        const edges: Edge[] = [];
+        for (let at = 0; at < outline.length; at += 1) {
+          const from = outline[at];
+          const to = outline[(at + 1) % outline.length];
+          if (Math.hypot(to.point[0] - from.point[0], to.point[1] - from.point[1]) < 1e-9) continue;
+          if (from.normal && to.normal && Math.abs(from.normal[0] * to.normal[1] - from.normal[1] * to.normal[0]) > 1e-9) {
+            edges.push({ a: from.point, b: to.point, na: from.normal, nb: to.normal });
+            continue;
+          }
+          // A straight side: which of the four it lies on.
+          const mx = (from.point[0] + to.point[0]) / 2;
+          const mz = (from.point[1] + to.point[1]) / 2;
+          const side: [number, number] = Math.abs(from.point[0] - to.point[0]) < 1e-9
+            ? [mx > (x0 + x1) / 2 ? 1 : -1, 0]
+            : [0, mz > (z0 + z1) / 2 ? 1 : -1];
+          edges.push(...splitAtSlivers({ a: from.point, b: to.point, side, na: side, nb: side }, i, j, k));
+        }
+        for (const edge of edges) {
+          if (edge.covered) continue;
+          if (edge.side) {
+            const [dx, dz] = edge.side;
+            if (solid(i + dx, j, k + dz)) continue;
+          }
+          const a0: V = [edge.a[0], y0, edge.a[1]];
+          const a1: V = [edge.a[0], y1, edge.a[1]];
+          const b0: V = [edge.b[0], y0, edge.b[1]];
+          const b1: V = [edge.b[0], y1, edge.b[1]];
+          const na: V = [edge.na[0], 0, edge.na[1]];
+          const nb: V = [edge.nb[0], 0, edge.nb[1]];
+          const outward: V = [(edge.na[0] + edge.nb[0]) / 2, 0, (edge.na[1] + edge.nb[1]) / 2];
+          triangle(a0, b0, b1, na, nb, nb, outward);
+          triangle(a0, b1, a1, na, nb, na, outward);
+        }
+        // Top and bottom: a fan from the middle of the footprint, which is convex.
+        const mid: [number, number] = [(x0 + x1) / 2, (z0 + z1) / 2];
+        for (const [y, up, neighbour] of [[y1, 1, j + 1], [y0, -1, j - 1]] as const) {
+          if (solid(i, neighbour, k)) continue;
+          const n: V = [0, up, 0];
+          for (const edge of edges) {
+            triangle([mid[0], y, mid[1]], [edge.a[0], y, edge.a[1]], [edge.b[0], y, edge.b[1]], n, n, n, n);
+          }
+        }
+      }
+    }
+  }
+  // The slivers in the corners of the opening from above: the arc faces into the opening, the top and bottom are
+  // drawn where the opening's corner ends (the box's top or bottom, or a cut from the front and the side).
+  if (inner && centreI >= 0 && centreK >= 0) {
+    for (let j = 0; j < ys.length; j += 1) {
+      if (!roundedCentre(centreI, j, centreK)) continue;
+      const [y0, y1] = [ys[j].from, ys[j].to];
+      corners.forEach((corner, index) => {
+        const radius = inner[index];
+        if (!(radius > 1e-6)) return;
+        const { sx, sz } = corner;
+        const px = sx * frame.x / 2;
+        const pz = sz * frame.y / 2;
+        const cx = px - sx * radius;
+        const cz = pz - sz * radius;
+        const start = sx > 0 ? 0 : Math.PI;
+        const sweep = (sz > 0 ? Math.PI / 2 : -Math.PI / 2) * (sx > 0 ? 1 : -1);
+        const steps = arcSteps(radius);
+        const arc: Array<[number, number]> = [];
+        for (let step = 0; step <= steps; step += 1) {
+          const angle = start + (step / steps) * sweep;
+          arc.push([cx + radius * Math.cos(angle), cz + radius * Math.sin(angle)]);
+        }
+        for (let n = 0; n + 1 < arc.length; n += 1) {
+          const [a, b] = [arc[n], arc[n + 1]];
+          const na: V = [(cx - a[0]) / radius, 0, (cz - a[1]) / radius];
+          const nb: V = [(cx - b[0]) / radius, 0, (cz - b[1]) / radius];
+          const outward: V = [(na[0] + nb[0]) / 2, 0, (na[2] + nb[2]) / 2];
+          triangle([a[0], y0, a[1]], [b[0], y0, b[1]], [b[0], y1, b[1]], na, nb, nb, outward);
+          triangle([a[0], y0, a[1]], [b[0], y1, b[1]], [a[0], y1, a[1]], na, nb, na, outward);
+        }
+        for (const [y, up, neighbour] of [[y1, 1, j + 1], [y0, -1, j - 1]] as const) {
+          if (roundedCentre(centreI, neighbour, centreK)) continue;
+          const n: V = [0, up, 0];
+          for (let m = 0; m + 1 < arc.length; m += 1) {
+            triangle([px, y, pz], [arc[m][0], y, arc[m][1]], [arc[m + 1][0], y, arc[m + 1][1]], n, n, n, n);
+          }
+        }
+      });
+    }
+  }
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
+  geometry.setAttribute("normal", new THREE.Float32BufferAttribute(normals, 3));
+  return geometry;
+}

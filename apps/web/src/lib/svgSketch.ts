@@ -317,7 +317,7 @@ export function withoutSliverRings(profile: SketchProfile): SketchProfile | null
  * cross. Only for a sketch of straight lines, as a traced picture is: curves would come back as lines.
  */
 export function untangledSketchProfile(runtime: ManifoldToplevel, profile: SketchProfile): { profile: SketchProfile; area: number } | null {
-  if (!profile.segments.length || profile.segments.some((segment) => segment.kind !== "line")) return null;
+  if (!profile.segments.length || profile.segments.some((segment) => (segment.kind ?? "line") !== "line")) return null;
   const byId = new Map(profile.points.map((point) => [point.id, point]));
   const next = new Map(profile.segments.map((segment) => [segment.startId, segment.endId]));
   const seen = new Set<string>();

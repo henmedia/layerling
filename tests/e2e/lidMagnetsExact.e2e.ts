@@ -90,24 +90,23 @@ describe("lid magnets: posts the CAD kernel takes exactly", () => {
         }
 
         // Grouped as the editor groups them (the box's own hole kept to the box, so it leaves the posts whole), the box
-        // goes to STEP with nothing left out: the walls and every piece of the posts, each with the pockets cut out of
-        // it (a mesh post would be skipped, the pockets then open).
+        // goes to STEP with nothing left out: the walls and every piece of the posts, joined into one body as the group
+        // shows (#2372), with the pockets cut out of it (a mesh post would be skipped, the pockets then open).
         const grouped = await groupedWithMagnets(targets, result.magnets!, (shapes) => editorBooleans.buildGroupedShapeFromSelection(shapes, 250_000));
         expect(grouped.group).not.toBeNull();
         const { blob, exportedCount, skipped } = await exportShapesToStep([grouped.group!]);
         expect(skipped).toEqual([]);
-        expect(exportedCount).toBe(1 + posts.length);
+        expect(exportedCount).toBe(1);
         const read = await brep.importSTEP(blob);
         if (!read.ok) throw new Error("STEP not read back");
         const measured = brep.measureVolume(read.value);
         if (!measured.ok) throw new Error("no volume");
         const drill = runtime.Manifold.union(pockets.map(solid));
         created.push(drill);
-        const expected = [walls, ...posts.map(solid)].reduce((sum, part) => {
-          const cut = part.subtract(drill);
-          created.push(cut);
-          return sum + cut.volume();
-        }, 0);
+        const joined = runtime.Manifold.union([walls, ...posts.map(solid)]);
+        const cut = joined.subtract(drill);
+        created.push(joined, cut);
+        const expected = cut.volume();
         expect(Math.abs(measured.value - expected) / expected).toBeLessThan(0.005);
       } finally {
         Array.from(new Set(created)).forEach((value) => value.delete?.());

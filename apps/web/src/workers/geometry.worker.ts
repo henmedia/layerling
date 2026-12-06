@@ -11,11 +11,13 @@ import { overhangFigures } from "@/lib/overhangFigures";
 import { checkLayers, type LayerCheckOptions } from "@/lib/layerCheck";
 import { buildGroupedShapeFromSelection, exportSolidVolume, faceReadPositions, previewSplitConnectors, splitShapeIfCrossed, splitShapeIntoHeightBands } from "@/lib/editorBooleans";
 import { getManifoldRuntime, setManifoldAssetBase } from "@/lib/editorMeshCore";
-import { packValue, packedTransfer, unpackValue } from "@/lib/geometryTransfer";
+import { packValue, packedTransfer, unpackValue, viewTransfer } from "@/lib/geometryTransfer";
 import { resultMeshes, type GeometryWorkerRequest, type GeometryWorkerResponse } from "@/lib/geometryWorkerTypes";
 import type { HeightColourPlan } from "@/lib/threemfImport";
 import { meshExportFile, type MeshExportFormat } from "@/lib/meshExportFile";
 import { prepareImportedMeshDisplay } from "@/lib/importedMeshDisplay";
+import { meshOffsetPositions } from "@/lib/meshOffset";
+import { openWallPositions, type ShellOpenWall } from "@/lib/shellOpenWall";
 import { forgetSimplifySources, simplifyKeptSource, simplifyTrianglePositions, type SimplifyOptions } from "@/lib/meshSimplify";
 import { importedShapesFromObj } from "@/lib/objImport";
 import { importedShapeFromStl, type MeshPlacement, type StlReadOptions } from "@/lib/stlImport";
@@ -23,7 +25,7 @@ import { importedShapesFromStepFile } from "@/lib/stepFileImport";
 import { setLanguage } from "@/lib/i18n";
 import type { ModelSplitPlane } from "@/lib/modelSplit";
 import type { SplitConnectorOptions } from "@/lib/splitConnectors";
-import type { WorkplaneShape } from "@/types/layerling";
+import type { ShellSide, WorkplaneShape } from "@/types/layerling";
 
 /**
  * Groups, cuts, splits, makes flexi links and lids and reads STL and OBJ files off the page, so the editor keeps moving while Manifold works
@@ -37,7 +39,18 @@ function post(message: GeometryWorkerResponse, transfer: Transferable[] = []) {
 // The first thing the page hears: which build this worker is from (lib/buildStamp.ts).
 self.postMessage(buildMessage());
 
-self.onmessage = async (event: MessageEvent<GeometryWorkerRequest>) => {
+/*
+ * One request after the other. The handler awaits (a runtime that loads, the STEP kernel), and a second request run in
+ * between would share the kernel's arena with the first: a STEP export's checkpoint and release could take the import's
+ * shapes along, and forgetting a kept mould master could delete it under a check still reading it.
+ */
+let queue: Promise<void> = Promise.resolve();
+self.onmessage = (event: MessageEvent<GeometryWorkerRequest>) => {
+  // A request that fails past its own catch (an answer that cannot be sent) must not stop the ones after it.
+  queue = queue.then(() => handleRequest(event)).catch(() => undefined);
+};
+
+async function handleRequest(event: MessageEvent<GeometryWorkerRequest>) {
   const request = event.data;
   try {
     setManifoldAssetBase(request.assetBase);
@@ -120,8 +133,8 @@ self.onmessage = async (event: MessageEvent<GeometryWorkerRequest>) => {
       const { blob, exportedCount, skipped } = await exportShapesToStep(shapes);
       result = { text: await blob.text(), exportedCount, skipped };
     } else if (request.task === "meshExport") {
-      const { shapes, format, title } = args as { shapes: WorkplaneShape[]; format: MeshExportFormat; title: string };
-      result = await meshExportFile(shapes, format, title);
+      const { shapes, format, title, thumbnail } = args as { shapes: WorkplaneShape[]; format: MeshExportFormat; title: string; thumbnail?: Uint8Array };
+      result = await meshExportFile(shapes, format, title, thumbnail);
     } else if (request.task === "estimate") {
       const { source } = args as { source: WorkplaneShape[] };
       result = await exportSolidVolume(source);
@@ -129,6 +142,12 @@ self.onmessage = async (event: MessageEvent<GeometryWorkerRequest>) => {
       const { positions, sourceKey, target, options } = args as { positions?: number[]; sourceKey?: number; target: number; options?: SimplifyOptions };
       // The panel's mesh is read once and kept under its key: the next count comes without the positions.
       result = sourceKey !== undefined ? await simplifyKeptSource(sourceKey, positions, target, options) : await simplifyTrianglePositions(positions ?? [], target, options);
+    } else if (request.task === "meshOffset") {
+      const { shape, distance, shrink } = args as { shape: WorkplaneShape; distance: number; shrink: boolean };
+      result = await meshOffsetPositions(shape, distance, shrink);
+    } else if (request.task === "openWall") {
+      const { outer, hollowed, settings, wall, openSides } = args as { outer: WorkplaneShape; hollowed: WorkplaneShape; settings: ShellOpenWall; wall: number; openSides: ShellSide[] };
+      result = await openWallPositions(outer, hollowed, settings, wall, openSides);
     } else if (request.task === "simplifyForget") {
       forgetSimplifySources();
       result = null;
@@ -151,6 +170,9 @@ self.onmessage = async (event: MessageEvent<GeometryWorkerRequest>) => {
       transfer.push(...prepared.transfer);
       return prepared.display;
     });
+    // A file's bytes or a face read's positions are handed over, not copied: made for this answer and kept nowhere here,
+    // unlike what other tasks give back (a simplified mesh stays kept under its key for the next count).
+    if (request.task === "meshExport" || request.task === "face") transfer.push(...viewTransfer(result, transfer));
     post({ requestId: request.requestId, ok: true, payload: packed.value, buffers: packed.buffers, displays }, transfer);
   } catch (error) {
     post({
@@ -160,4 +182,4 @@ self.onmessage = async (event: MessageEvent<GeometryWorkerRequest>) => {
       name: error instanceof Error ? error.name : "Error",
     });
   }
-};
+}

@@ -13,6 +13,10 @@ type Vec = { x: number; y: number; z: number };
  * new shape dropped there would, keeping only its own turn about its up axis - so its edges run
  * along the face's edges instead of standing askew after a shortest turn. Only the angles and
  * the place of each part change: nothing is baked.
+ *
+ * A lead turned upside down on purpose, such as a lid flipped to print on its top (Discussion
+ * #2388), stays upside down: its top, which now faces down, is the side that goes onto the face.
+ * A part that is only tilted or lies on its side still stands upright again, as before.
  */
 export function carriedOntoFace(
   shapes: readonly WorkplaneShape[],
@@ -27,11 +31,21 @@ export function carriedOntoFace(
   if (!moving.length) return patches;
   const lead = moving.find((shape) => shape.id === leadId) ?? moving[0];
   // The lead as it would stand before its resting turn: a roof's "up" is its corner, not its polygon axis (#1956).
-  const leadTurn = quaternionForShape(lead).multiply(restingTurn(lead).invert());
+  const standing = quaternionForShape(lead).multiply(restingTurn(lead).invert());
+  // The way the face's frame points: a part resting on a face has its own up axis along it.
+  const faceFrame = target.workplane ? placementWorkplaneQuaternion(target.workplane) : frameFacing(target.normal);
+  const faceUp = new THREE.Vector3(0, 1, 0).applyQuaternion(faceFrame).normalize();
+  const standingUp = new THREE.Vector3(0, 1, 0).applyQuaternion(standing).normalize();
+  // Upside down on purpose: the frame is counted from the top, turned half about the part's own X axis. Only on a face
+  // that is level or leans at most 45 degrees from level: on a steeper wall or an underside a part rests on its
+  // underside, so carrying it again turns it over no more (repeat carries stay put). A part already lying top-down
+  // on such a slope counts as flipped too, because its up axis is then only 45 degrees from straight down.
+  const flipped = faceUp.y >= Math.SQRT1_2 - 1e-6 && (upsideDown(standing) || standingUp.dot(faceUp) < -1 + 1e-3);
+  const leadTurn = flipped ? standing.multiply(HALF_TURN_X) : standing;
   const up = new THREE.Vector3(0, 1, 0).applyQuaternion(leadTurn).normalize();
   // The lead's own spin about its up axis, measured against the frame a face facing `up` has.
   const spin = frameFacing(up).invert().multiply(leadTurn);
-  const wanted = (target.workplane ? placementWorkplaneQuaternion(target.workplane) : frameFacing(target.normal)).multiply(spin);
+  const wanted = faceFrame.clone().multiply(spin);
   const turn = wanted.multiply(leadTurn.clone().invert()).normalize();
   const turned = Math.abs(Math.abs(turn.w) - 1) > 1e-12;
 
@@ -66,6 +80,16 @@ export function carriedOntoFace(
     });
   });
   return patches;
+}
+
+const HALF_TURN_X = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), Math.PI);
+
+/**
+ * Whether a part stands upside down: its own up axis points closer to straight down than to the side
+ * (more than 135 degrees from up). A part on its side, as it lies after being set on a wall, is not.
+ */
+export function upsideDown(turn: THREE.Quaternion) {
+  return new THREE.Vector3(0, 1, 0).applyQuaternion(turn).y < -Math.SQRT1_2 - 1e-6;
 }
 
 /**

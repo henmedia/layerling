@@ -1,0 +1,430 @@
+---
+title: Soalan lazim
+summary: Jawapan ringkas bagi perkara yang paling kerap ditanya tentang penyimpanan, model besar, fillet, AI dan pencetakan, setiap satunya dengan pautan ke penjelasan penuh.
+contents: questions
+---
+
+Setiap jawapan adalah ringkas dan diakhiri dengan bahagian dalam panduan ini yang menjelaskannya secara terperinci. Kotak carian di bahagian atas mencari soalan mengikut mana-mana perkataan di dalamnya.
+
+## Penyimpanan dan sandaran
+
+### Di manakah reka bentuk saya disimpan, dan adakah terdapat awan?
+
+Di dalam pelayar pada komputer anda sendiri. Tiada akaun dan tiada awan, dan tiada apa yang dimuat naik; setiap perubahan disimpan sendiri. Sesiapa yang menjalankan layerling pada pelayan mereka sendiri juga boleh menyimpan reka bentuk dalam folder kongsi di sana.
+
+Lagi: [Tempat reka bentuk anda disimpan](chapter:files-and-saving#where-your-designs-live)
+
+### Reka bentuk saya telah hilang. Apa yang berlaku?
+
+Reka bentuk disimpan dalam satu pelayar pada satu komputer. Ia akan hilang apabila data pelayar untuk halaman tersebut dibersihkan, dan ia tidak dipaparkan dalam pelayar lain atau pada komputer lain. Safari pada Mac, iPhone dan iPad memadamkan data halaman selepas tujuh hari tanpa lawatan, melainkan layerling dipasang sebagai aplikasi. Jika anda mempunyai sandaran, {{ui:dashboard.restoreBackup}} pada halaman mula mengembalikan reka bentuk bersama folder dan gambarnya. Jika kad reka bentuk masih ada tetapi kandungannya tiada, layerling tidak membukanya secara kosong, jadi tiada apa yang disimpan menindihnya; kembalikannya dengan {{ui:dashboard.restoreBackup}} atau {{ui:backups.title}}. Jika reka bentuk kehilangan kandungannya, {{ui:dashboard.backupAll}} menamakannya sebelum membuat backup, dan folder backup dibiarkan seperti sedia ada, supaya backup lebih lama yang masih memegangnya tidak ditulis ganti.
+
+Lagi: [Reka bentuk anda, sandaran anda](chapter:files-and-saving#your-designs-your-backup)
+
+### Bagaimanakah cara membuat sandaran semua sekali, termasuk secara automatik ke dalam folder?
+
+{{ui:dashboard.backupAll}} pada halaman mula membungkus semua reka bentuk ke dalam satu fail ZIP. Selain itu, layerling menyimpan versi terdahulu bagi setiap reka bentuk secara automatik, dan dalam Chrome serta Edge ia boleh menulis setiap satunya ke dalam folder yang anda pilih sebagai fail .lyl. Versi yang disimpan dalam pelayar akan hilang apabila data pelayar dipadamkan, jadi ia tidak menggantikan fail ZIP atau folder tersebut.
+
+Lagi: [Versi terdahulu](chapter:files-and-saving#earlier-versions)
+
+### Bagaimanakah cara membuat sandaran ke dalam folder pada iPhone atau iPad?
+
+Pada iPhone atau iPad, {{ui:dashboard.backupAll}} menghantar fail ZIP ke menu kongsi. Pilih "Save to Files" (Simpan ke Fail) di situ dan pilih satu folder, contohnya pada iPad atau dalam iCloud Drive. Jika proses pembungkusan mengambil masa lebih lama, ketik pada {{ui:status.backupShareNow}} dalam mesej untuk membuka menu tersebut, kerana Safari memerlukan ketikan baharu untuknya. Jika anda menutup menu tanpa menyimpan, mesej itu menawarkan {{ui:status.saveAsDownload}}. Sebagai muat turun, Safari akan bertanya "Do you want to download … on layerling.com?"; ini bermaksud memuat turun dari layerling.com.
+
+Lagi: [Membuat sandaran dan memindahkan fail](chapter:files-and-saving#backing-up-and-passing-on)
+
+### Fail daripada Dropbox tiada dalam layerling pada iPad. Apa yang perlu dilakukan?
+
+layerling hanya melihat apa yang dipaparkan oleh aplikasi Files, kerana tetingkap fail pada iPad ialah tetingkap sistem. Jika folder atau fail tiada di situ walaupun aplikasi Dropbox memaparkannya, buka Dropbox pada iPad, pergi ke Account → Settings → Files dan pilih “Convert all to classic integration”. Kemudian buka Files dan lihat Dropbox semula.
+
+Lagi: [Membuat sandaran dan memindahkan fail](chapter:files-and-saving#backing-up-and-passing-on)
+
+### Fail ZIP sandaran yang manakah perlu saya simpan?
+
+Setiap fail ZIP daripada {{ui:dashboard.backupAll}} mengandungi semua reka bentuk pelayar ini pada waktu tersebut, bersama folder dan bentuk tersuai anda, jadi yang paling baharu sahaja sudah memadai untuk mengembalikan segala-galanya. Fail ZIP yang lebih lama hanya diperlukan untuk reka bentuk yang telah anda padamkan selepas itu atau untuk keadaan reka bentuk yang lebih lama. Menyimpan beberapa salinan terkini dan satu bagi setiap bulan sudah mencukupi.
+
+Lagi: [Membuat sandaran dan memindahkan fail](chapter:files-and-saving#backing-up-and-passing-on)
+
+### Bagaimanakah cara membawa reka bentuk ke komputer atau pelayar lain?
+
+Simpannya sebagai fail .lyl daripada tetingkap eksport dan buka fail itu pada komputer lain dari halaman mula. Untuk semua reka bentuk sekaligus, gunakan {{ui:dashboard.backupAll}} di sini dan {{ui:dashboard.restoreBackup}} di sana; reka bentuk yang sedia ada tidak akan ditambah dua kali. Jika sandaran mempunyai versi yang lebih baharu bagi reka bentuk yang sudah ada, anda akan ditanya: {{ui:backupDiffers.replace}} atau {{ui:backupDiffers.copy}}. Dengan cara itu dua komputer kekal selaras: {{ui:dashboard.backupAll}} pada satu komputer, {{ui:dashboard.restoreBackup}} pada komputer yang satu lagi.
+
+Lagi: [Membuat sandaran dan memindahkan fail](chapter:files-and-saving#backing-up-and-passing-on)
+
+### Apakah yang berlaku apabila saya membersihkan data pelayar?
+
+Reka bentuk yang disimpan dalam pelayar tersebut akan dipadamkan, begitu juga versi terdahulu yang disimpan oleh layerling di sana. Fail ZIP daripada {{ui:dashboard.backupAll}}, fail .lyl anda dan folder sandaran pada cakera anda tidak disentuh. Buat sandaran dahulu, baru bersihkan.
+
+Lagi: [Reka bentuk anda, sandaran anda](chapter:files-and-saving#your-designs-your-backup)
+
+### Tetapan saya tidak kekal untuk reka bentuk baharu. Apa perlu saya buat?
+
+Perubahan dalam tetingkap tetapan terpakai pada reka bentuk yang terbuka. Supaya setiap reka bentuk baharu, dan setiap fail STL atau 3MF yang anda buka, bermula dengannya, tekan {{ui:workspace.makeDefault}} di bahagian bawah tetingkap tetapan; butang itu kemudian menunjukkan {{ui:workspace.defaultSaved}}. {{ui:inspector.saveDefaults}} dalam sifat sesuatu bentuk hanya menyimpan saiz, tetapan dan warna jenis bentuk itu. Fail .lyl membawa tetapannya sendiri; {{ui:workspace.useMyDefault}} memberi reka bentuk sebegitu tetapan anda. Di layerling.com, lalai disimpan dalam storan pelayar, jadi mengosongkan data pelayar, juga semasa ditutup, akan membuangnya.
+
+Lagi: [Tetingkap tetapan](chapter:view-and-workplane#tetingkap-tetapan)
+
+### Bagaimanakah cara kembali ke keadaan yang lebih awal?
+
+Buat asal mengundurkan langkah demi langkah. Paparan sejarah menunjukkan setiap langkah dengan peluncur tanpa mengubah reka bentuk, dan boleh mencipta reka bentuk baharu daripada mana-mana langkah tersebut. Untuk keadaan daripada awal hari ini atau minggu lepas, senarai versi terdahulu membuka versi lama sebagai reka bentuk baharu dan membiarkan reka bentuk semasa seperti sedia ada.
+
+Lagi: [Melihat ke belakang: paparan sejarah](chapter:select-and-arrange#looking-back-the-history-view) dan [Versi terdahulu](chapter:files-and-saving#earlier-versions)
+
+### Bolehkah STL dan 3MF terus masuk ke dalam folder projek saya? Dan bagaimanakah cara mendapatkan muat turun semula?
+
+Dalam Chrome dan Edge, eksport pertama bagi sesuatu reka bentuk akan bertanya tempat untuk disimpan, dan eksport seterusnya menulis terus ke dalam fail yang sama tanpa bertanya. Firefox dan Safari sentiasa memuat turun. Jika anda mahukan muat turun setiap kali, hidupkan {{ui:workspace.stlAsDownload}} dalam tetapan.
+
+Lagi: [Mengeksport](chapter:files-and-saving#exporting)
+
+### Dialog simpan tertutup dan tiada fail terhasil. Mengapa?
+
+Pelayar melaporkan dialog yang tidak dapat digunakannya dengan cara yang sama seperti dialog yang anda batalkan, dan fail yang disekat oleh pengimbas virus juga tidak dapat ditulis. Mesej di bahagian atas kemudian menawarkan {{ui:status.saveAsDownload}}, yang meletakkan fail tersebut ke dalam folder muat turun anda. Untuk melangkau dialog itu selama-lamanya, hidupkan {{ui:workspace.lylAsDownload}} dan {{ui:workspace.stlAsDownload}} dalam tetapan.
+
+Lagi: [Membuat sandaran dan memindahkan fail](chapter:files-and-saving#backing-up-and-passing-on)
+
+## Pemasangan dan kemas kini
+
+### Adakah terdapat aplikasi untuk dimuat turun?
+
+layerling dipasang terus daripada pelayar: ia kemudiannya mempunyai ikon dan tetingkapnya sendiri serta boleh dimulakan tanpa rangkaian. Tiada pemasang untuk dimuat turun, dan tidak akan ada untuk Windows, macOS, iOS, iPadOS, Linux atau mana-mana sistem lain: versi pelayar sudah berjalan pada hampir semua platform, versi untuk setiap sistem perlu dibina semula pada setiap kemas kini dan melibatkan kos, manakala aplikasi untuk peranti Apple hanya boleh dibina pada perkakasan Apple. Versi sedemikian tidak membawa sebarang kelebihan dari segi prestasi, keselamatan atau apa-apa lagi; sebaliknya, ia hanya menambah beban kerana setiap satunya perlu menyertakan pelayan webnya sendiri. Versi asal hanya terdapat di layerling.com. **Jangan muat turun atau jalankan pemasang "layerling" untuk mana-mana sistem daripada mana-mana laman lain:** ia bukan daripada layerling dan mungkin mengandungi perisian hasad. Untuk langkah selamat, sentiasa dapatkan layerling hanya daripada layerling.com. Untuk menjalankan salinan anda sendiri, terdapat permulaan pantas untuk Windows dan imej Docker.
+
+Lagi: [Memasang sebagai aplikasi](chapter:offline-and-install#installing-as-an-app) dan [Menjalankannya sendiri](chapter:offline-and-install#running-it-yourself)
+
+### Adakah layerling berfungsi tanpa internet?
+
+Ya, selepas lawatan pertama ia boleh dimulakan tanpa rangkaian, dan paling baik dipasang sebagai aplikasi. Satu sahaja perkara yang dimuatkan hanya apabila ia diperlukan buat kali pertama: kernel CAD untuk eksport STEP pertama, sekitar 22 MB.
+
+Lagi: [Memasang sebagai aplikasi](chapter:offline-and-install#installing-as-an-app)
+
+### Bagaimanakah cara mendapatkan kemas kini?
+
+Secara automatik. Halaman yang terbuka akan mengesan versi baharu dan memaparkan kad dengan perkara baharu; {{ui:newVersion.reload}} menyimpan reka bentuk yang terbuka terlebih dahulu dan kemudian memuatkan versi baharu. Halaman mula juga memaparkan versi yang lebih baharu.
+
+Lagi: [Kemas kini](chapter:offline-and-install#updates)
+
+### Pelayar dan tablet manakah yang berfungsi?
+
+Chrome, Edge, Firefox dan Safari, pada komputer, tablet atau telefon; paparan 3D memerlukan WebGL. Beberapa perkara hanya boleh dilakukan oleh Chrome dan Edge: menulis ke dalam fail dan folder anda sendiri, folder sandaran dan membuka fail .lyl dengan klik dua kali. Pada tablet, jari melakukan perkara yang sama seperti butang kiri tetikus. Brave juga boleh menulis ke dalam fail anda sendiri dan folder sandaran sebaik sahaja anda membuka `brave://flags`, menetapkan **File System Access API** kepada Enabled dan melancarkan semula Brave; ia dimatikan di situ pada mulanya.
+
+Lagi: [Jari dan stilus](chapter:tablet-and-touch#fingers-and-a-stylus)
+
+### Mengapakah bar paparan saya berada dalam dua lajur?
+
+Kerana paparan 3D tidak cukup tinggi untuknya dalam satu lajur; dalam dua lajur, tiada satu pun butangnya yang terkeluar di bawah tepi bawah. Kawalan yang lebih besar ({{ui:workspace.toolbarSize}}) memerlukan lebih banyak ketinggian: dalam satu lajur, bar tersebut memerlukan tetingkap pelayar setinggi kira-kira 1030 px dengan kawalan sederhana dan kira-kira 1430 px dengan kawalan besar. Dengan {{ui:workspace.measureBar}} dihidupkan, bar itu lebih pendek sebanyak tiga butang dan kekal dalam satu lajur daripada kira-kira 920 px dengan kawalan sederhana dan kira-kira 1270 px dengan kawalan besar.
+
+Lagi: [Bar paparan](chapter:view-and-workplane#the-view-bar)
+
+### Tetikus 3D saya tidak dikesan atau berpusing ke arah yang salah. Apa yang boleh saya lakukan?
+
+Dalam Chrome atau Edge, buka tetapan dan di bawah {{ui:workspace.controls}} klik {{ui:workspace.spaceMouseConnect}}, kemudian pilih peranti tersebut; ini hanya perlu dilakukan sekali. Pelayar juga mengesan sesetengah tetikus 3D sebagai pengawal permainan: layerling akan mengambil tetikus tersebut sebaik sahaja anda menggerakkan tudungnya, tanpa klik itu. Arah yang terasa terbalik boleh anda tandakan di bawah butang tersebut; kedua-dua cara itu menyimpan tanda arahnya secara berasingan. Butang tambahan pada tetikus tidak digunakan.
+
+Lagi: [Bergerak di sekitar paparan](chapter:view-and-workplane#moving-around)
+
+### Mengklik Top pada kiub paparan memutarkan keseluruhan reka bentuk saya. Mengapa?
+
+Top sentiasa memutarkan paparan supaya bahagian hadapan plat berada di bahagian bawah. Jika anda melihat dari belakang atau sisi, reka bentuk akan berpusing untuk mencapai kedudukan itu. Untuk mengekalkan paparan berpusing seperti sedia ada, buka tetapan dan di bawah {{ui:workspace.appearance}} hidupkan {{ui:workspace.viewCubeKeepsTurn}}: Top dan Bottom, serta kekunci [[5]] dan [[6]], kemudian melihat terus ke bawah atau ke atas sambil mengekalkan putaran, dibundarkan kepada suku pusingan terdekat.
+
+Lagi: [Penampilan: paparan](chapter:view-and-workplane#appearance-the-view)
+
+## AI
+
+### Apakah cara paling mudah untuk menyediakan AI?
+
+Berikan AI yang boleh bekerja pada komputer anda alamat `https://github.com/henmedia/layerling` dan minta ia menyediakan layerling bersama pelayan MCP untuk anda. Ia memerlukan program seperti tab Code dalam aplikasi Claude, Claude Code, Codex, Antigravity atau Grok Build. Untuk Windows dan Mac, panduan ini juga menyertakan langkah demi langkah.
+
+Lagi: [Langkah demi langkah untuk pemula](chapter:ai-with-mcp#step-by-step-for-beginners)
+
+### Mengapakah AI tidak dapat mencapai layerling.com?
+
+Jambatan antara AI dan editor hanya wujud dalam salinan layerling yang dijalankan pada komputer anda sendiri. Pada layerling.com ia sentiasa dimatikan, dan sembang dalam pelayar tidak boleh memasang apa-apa. Jadi AI memerlukan layerling dimulakan secara setempat dan program yang menyokong MCP.
+
+Lagi: [Menyediakan AI](chapter:ai-with-mcp#setting-up)
+
+### Adakah aplikasi yang dipasang itu salinan setempat?
+
+Tidak jika anda memasangnya daripada layerling.com: ia masih merupakan layerling.com dalam tetingkapnya sendiri, walaupun ia juga boleh dimulakan tanpa internet. Salinan setempat mempunyai pelayan kecil yang berjalan pada komputer anda, dan AI berkomunikasi dengan editor melaluinya menggunakan MCP; aplikasi web tidak mempunyai pelayan sedemikian. Selepas permulaan pantas, salinan anda sendiri berjalan di `http://127.0.0.1:3000/`.
+
+Lagi: [Menyediakan AI](chapter:ai-with-mcp#setting-up)
+
+### AI manakah yang berfungsi, dan berapakah kosnya?
+
+Mana-mana program yang menyokong MCP; panduan ini menerangkan Claude, Codex, Antigravity dan Grok Build. Sembang pada laman web atau dalam aplikasi telefon tidak dapat mencapai layerling, kerana ia tidak dapat memulakan apa-apa pada komputer anda. layerling sendiri tidak mengenakan sebarang bayaran. Kos AI bergantung kepada penyedianya: sebagai contoh, tab Code dalam aplikasi Claude adalah sebahagian daripada pelan berbayar Claude.
+
+Lagi: [Menyediakan AI](chapter:ai-with-mcp#setting-up)
+
+### Gemini CLI tidak lagi berfungsi – apa sekarang?
+
+Sejak Jun 2026 Google tidak lagi membenarkan akaun peribadi menggunakan Gemini CLI. Gunakan Google Antigravity sebagai ganti, sama ada aplikasi atau alat baris perintahnya `agy`: ia menemui kemahiran layerling dalam folder projek dengan sendiri, dan pelayan MCP dimasukkan ke dalam konfigurasi globalnya.
+
+Lagi: [Antigravity](chapter:ai-with-mcp#antigravity)
+
+### Bagaimanakah salinan saya sendiri mendapat kemas kini?
+
+Jika anda memulakannya dengan pintasan "Start layerling", ia mengambil versi terbaharu setiap kali dimulakan, termasuk pelayan MCP. Jika ia dimulakan dengan cara lain, contohnya oleh AI dengan `npm run dev`, ia kekal seperti sedia ada: mulakannya dengan pintasan itu selepas ini, atau minta AI mengemas kini layerling (`git pull` dan `npm install`) dan memulakannya semula. Mulakan semula klien AI selepas itu supaya ia melihat alat baharu. Semasa layerling masih berjalan, pintasan itu hanya membukanya semula: tutup tetingkap "layerling server" terlebih dahulu. Tetingkap yang dibuka oleh pintasan itu menyatakan sama ada ia telah dikemas kini, atau mengapa ia melangkau kemas kini, contohnya kerana fail dalam folder telah diubah. Untuk mengekalkan versi sedia ada dan melangkau kemas kini, cipta fail kosong bernama no-update.txt dalam folder layerling; padamkannya untuk mendapat kemas kini semula. Anda tidak memerlukan fail zip daripada nota keluaran.
+
+Lagi: [Menyediakan AI](chapter:ai-with-mcp#setting-up)
+
+### Data manakah yang dihantar kepada penyedia AI?
+
+Apa yang dibaca oleh AI: objek dalam reka bentuk yang terbuka dan gambar paparan yang diambilnya. Ia dihantar kepada penyedia program AI anda sama seperti perkara lain yang anda taip di sana. Jambatan itu sendiri berjalan pada komputer anda, dan tanpa AI tiada apa yang keluar daripadanya.
+
+Lagi: [Apa yang AI boleh lakukan](chapter:ai-with-mcp#what-the-ai-can-do)
+
+## Memori, kelajuan dan sejarah
+
+### Mengapakah layerling menjadi perlahan dengan fail STL saya?
+
+STL ialah mesh segi tiga, dan yang terlalu besar menjadikan editor lebih perlahan, mengambil banyak memori dan melambatkan penyimpanan. layerling memaklumkan hal ini selepas import bermula daripada 400,000 segi tiga dalam satu mesh, atau satu juta dalam keseluruhan reka bentuk. Permudahkan mesh dahulu, import bahagian yang anda perlukan sahaja, atau bina bahagian itu daripada bentuk layerling sendiri.
+
+Lagi: [Mesh besar](chapter:files-and-saving#large-meshes)
+
+### Mengapakah terdapat langkah yang hilang daripada sejarah saya?
+
+Dua perkara memendekkannya. Tetapan {{ui:workspace.savedHistory}} menyimpan 100 langkah bagi setiap reka bentuk melainkan anda menukarnya, dan langkah yang lebih lama akan digugurkan. Selain itu, apabila reka bentuk terlalu besar untuk disimpan bersama keseluruhan sejarahnya, layerling menyimpannya dengan separuh daripada langkah tersebut, kemudian separuh lagi, dan memaklumkan kepada anda. Reka bentuk itu sendiri sentiasa disimpan sepenuhnya.
+
+Lagi: [Sejarah tersimpan](chapter:view-and-workplane#saved-history)
+
+### Apa yang perlu saya lakukan apabila storan pelayar penuh?
+
+Jangan tutup atau muat semula tab: perubahan terbaharu anda hanya berada di situ. Simpan salinan dahulu dengan eksport sebagai .lyl. Kemudian buat ruang: padamkan langkah dalam paparan sejarah, buang reka bentuk yang tidak lagi diperlukan, atau buat sandaran dan padamkannya.
+
+Lagi: [Reka bentuk anda, sandaran anda](chapter:files-and-saving#your-designs-your-backup)
+
+### Reka bentuk tidak disimpan, walaupun storan hampir kosong. Apa sekarang?
+
+Jika begitu, storan pelayar untuk layerling.com telah rosak: ia menolak setiap penulisan walaupun masih ada ruang, dan memadamkan reka bentuk mahupun kemas kini tidak membantu. Simpan reka bentuk anda dahulu: yang ini dengan eksport sebagai .lyl, dan yang lain dengan {{ui:dashboard.backupAll}} pada halaman mula. Kemudian padamkan data tapak layerling.com dalam tetapan pelayar (dalam Chrome di bawah `chrome://settings/content/all`; itu turut merangkumi aplikasi yang dipasang), buka layerling semula dan kembalikan semua dengan {{ui:dashboard.restoreBackup}}. Jika mesej itu muncul semula, semak baki ruang kosong pada cakera. Nota merah boleh dilipat menjadi jalur kecil dengan anak panah di bahagian atas kanan, dan dialihkan melalui bar tajuknya.
+
+Lagi: [Reka bentuk anda, sandaran anda](chapter:files-and-saving#your-designs-your-backup)
+
+### Berapa besarkah sesuatu reka bentuk boleh jadi?
+
+Tiada satu angka tunggal; ia bergantung kepada tempat reka bentuk disimpan. Dalam pelayar, pelayar yang menetapkan hadnya, bukan layerling: Chrome dan Edge membenarkan sesuatu laman menggunakan sehingga 60 % daripada cakera, biasanya berbilang gigabait untuk semua reka bentuk anda bersama. Satu reka bentuk, sebagai .lyl atau disimpan sekaligus, boleh bersaiz sehingga 512 MB dalam keadaan mampat dan 1 GB dalam keadaan tidak mampat, dan satu mesh yang diimport sehingga kira-kira 3.3 juta segi tiga. Dengan storan pelayan pada pelayan anda sendiri, hadnya ialah 512 MB bagi setiap reka bentuk. Perkara yang menjadikan reka bentuk besar kebanyakannya ialah sejarahnya, kerana setiap langkah menyimpan meshnya.
+
+Lagi: [Membuat sandaran dan memindahkan fail](chapter:files-and-saving#backing-up-and-passing-on)
+
+### Reka bentuk saya terlalu besar untuk disimpan. Apa sekarang?
+
+Sejarah dan meshnya bersama-sama mengambil terlalu banyak ruang. Hadnya ialah 64 MB untuk data projek sebagai teks biasa, sebelum ia dimampatkan; ia bukan saiz fail pada cakera, yang boleh mencecah sehingga 512 MB dalam keadaan mampat. Teks tersebut perlu dibaca ke dalam tab pelayar sekaligus dan ditukarkan kepada objek, yang menggunakan berganda-ganda memorinya daripada saiz asalnya, sedangkan satu tab hanya mendapat beberapa GB walau berapa banyak pun RAM yang ada pada komputer. layerling telah pun mencuba dengan bilangan langkah sejarah yang lebih sedikit sebelum memaklumkan hal ini. Padamkan sejarah dalam paparan sejarah, permudahkan mesh yang paling berat diimport, atau simpan fail .lyl dengan keadaan semasa sahaja. Nota merah tentangnya dalam editor mempunyai butang {{ui:historyView.delete}}, jadi anda tidak perlu membuka paparan sejarah untuk itu. Jika mesej menyatakan bahawa satu objek terlalu besar, satu mesh tunggal atau fail yang diimport melebihi kapasiti yang boleh ditampung oleh fail projek: dalam hal ini sejarah bukan puncanya, dan hanya mempermudahkan mesh tersebut atau mengeluarkan objek itu yang dapat membantu.
+
+Lagi: [Membuat sandaran dan memindahkan fail](chapter:files-and-saving#backing-up-and-passing-on) dan [Mempermudah mesh yang diimport](chapter:files-and-saving#simplifying-an-imported-mesh)
+
+### Pelayar kehabisan memori. Apa yang membantu?
+
+Ini berlaku dengan mesh yang mempunyai jutaan segi tiga, apabila satu langkah memerlukan lebih banyak memori daripada yang diperuntukkan kepada satu tab pelayar. Kurangkan bilangan segi tiga bagi mesh yang diimport dengan {{ui:editor.tool.simplify}}, tutup tab lain dan cuba lagi. Sejarah yang lebih pendek turut membantu apabila ia berlaku semasa menyimpan. Nota merah dalam editor menawarkan {{ui:historyView.delete}} untuk tujuan itu.
+
+Lagi: [Mesh besar](chapter:files-and-saving#large-meshes)
+
+### Reka bentuk dibuka dengan sangat perlahan atau tidak dapat dibuka langsung. Apa yang boleh saya lakukan?
+
+Kebiasaannya sejarah langkah buat asalnya telah menjadi sangat besar. {{ui:dashboard.openWithoutHistory}} dalam menu reka bentuk pada halaman mula hanya membaca keadaan semasa; ia memadamkan langkah-langkah terdahulu selama-lamanya, jadi buat sandaran reka bentuk itu dahulu jika anda mahu menyimpannya. Versi terdahulu daripada sandaran dibuka sebagai reka bentuk baharu.
+
+Lagi: [Membuat sandaran dan memindahkan fail](chapter:files-and-saving#backing-up-and-passing-on)
+
+### layerling tersangkut-sangkut. Tetapan manakah yang membantu?
+
+{{ui:workspace.fastMode}} dalam tetapan mematikan bayang-bayang, garis tepi pada semua jasad dan inersia kamera, serta melukis paparan pada resolusi skrin sahaja. Semak sama ada pelayar menggunakan kad grafik: `chrome://gpu` atau `edge://gpu` sepatutnya memaparkan "Hardware accelerated" di sebelah WebGL. Mesh yang diimport bersaiz besar ialah punca lazim yang satu lagi.
+
+Lagi: [Apabila layerling terasa perlahan](chapter:view-and-workplane#when-layerling-feels-slow)
+
+### Editor terhenti atau mengira untuk masa yang lama. Tunggu atau muat semula?
+
+Tunggu dahulu. Potongan, kumpulan dan kerja tepi dikira di latar belakang, dan {{ui:status.computing}} dipaparkan semasa ia berjalan; tugas yang panjang seperti pengosongan akan berhenti sendiri dengan satu mesej dan tidak mengubah apa-apa. Jika kernel CAD terpaksa dimulakan semula, mesej itu akan memaklumkannya dan tiada muat semula diperlukan. Memuat semula adalah selamat, kerana setiap perubahan disimpan sendiri, dengan satu pengecualian: semasa notis merah {{ui:notice.designNotSavedTitle}} dipaparkan, eksport fail .lyl terlebih dahulu.
+
+Lagi: [Apabila layerling terasa perlahan](chapter:view-and-workplane#when-layerling-feels-slow)
+
+### Paparan 3D kekal kosong, atau mesej menyatakan ia tidak dapat dimulakan. Apa sekarang?
+
+Pelayar tidak dapat memulakan WebGL, yang melukis paparan 3D. Puncanya terletak pada pelayar atau pemacu grafik, bukan pada reka bentuk anda, dan reka bentuk yang anda simpan tidak dipadamkan. Tutup tab lain dengan kandungan 3D dan mulakan semula pelayar, hidupkan pecutan perkakasan, benarkan WebGL jika tetapan privasi atau sambungan menyekatnya, serta kemas kini pelayar dan pemacu grafik. Pelayar lain ialah ujian yang pantas.
+
+Lagi: [Apabila layerling terasa perlahan](chapter:view-and-workplane#when-layerling-feels-slow)
+
+## Model yang diimport
+
+### "Ringkaskan jejaring" atau "Jadikan tepat": yang mana satu?
+
+{{ui:editor.tool.simplify}} mengekalkan sebahagian daripada segi tiga, supaya model yang berat menjadi lebih ringan; ia kekal sebagai mesh. {{ui:editor.tool.makeExact}} membina semula model yang terdiri daripada satah, silinder, kon dan sfera sebagai badan CAD sebenar, supaya fillet dan chamfer mengikut tepi yang kemas dan eksport STEP membawa muka yang sebenar. Ia menyokong sehingga 400,000 segi tiga; figura atau imbasan kekal sebagai mesh. Bagi bahagian teknikal yang besar: ringkaskan dahulu dengan {{ui:simplify.keepEdges}} dihidupkan, kemudian jadikannya tepat.
+
+Lagi: [Meringkaskan mesh yang diimport](chapter:files-and-saving#simplifying-an-imported-mesh) dan [Menjadikan mesh yang diimport tepat](chapter:files-and-saving#making-an-imported-mesh-exact)
+
+### Mengapa pemotongan gagal, atau mengapa mesh saya "tidak kedap air"?
+
+Sesuatu badan hanya boleh dipotong apabila permukaannya tertutup. Jika mesh yang diimport mempunyai celah, layerling menamakan bahagian itu dan bilangan tepi terbuka lalu mengabaikannya. Lubang kecil akan ditutup sendiri; lubang yang lebih besar perlu dibaiki dalam program asal model tersebut atau dalam alat pembaikan mesh. Pemeriksaan cetakan menunjukkan badan mana yang terbuka.
+
+Lagi: [Memeriksa cetakan](chapter:printing#checking-the-print)
+
+### Bagaimanakah cara mengimport SVG dengan betul?
+
+SVG masuk sebagai badan lakaran setinggi 4 mm, dan titik-titiknya boleh diubah dalam mod lakaran. Taipkan lebar dalam milimeter ke dalam tetingkap import sebelum mengimport; tanpa nombor, ia mengekalkan saiznya sendiri. Garis luar yang bersilang dengan dirinya sendiri tidak boleh menjadi pepejal lalu dikecualikan dan dikira: cantumkan bahagian yang bertindih dan tutup garis luar dalam program lukisan, kemudian import semula. Garis luar yang tidak dapat dibina menjadi badan tepat akan memasukkan SVG sebagai mesh, dan editor akan memaklumkannya: mesh tidak mempunyai tetapan isi dan tiada {{ui:nameTag.makeLayers}}.
+
+Lagi: [Mengimport](chapter:files-and-saving#importing)
+
+### Bagaimanakah cara mendapatkan garis luar atau siluet SVG yang mempunyai beberapa warna?
+
+SVG yang mempunyai beberapa warna masuk sebagai satu badan bagi setiap warna, jadi isinya tidak boleh ditetapkan untuk kesemuanya sekaligus. Pilih semua bahagiannya dan klik {{ui:camera.sketchFromOutline}} pada bar paparan: garis luar gabungannya yang dilihat dari atas menjadi satu lakaran baharu, dan {{ui:sketch.finishSketch}} menjadikannya satu badan. Dalam sifatnya, {{ui:prop.sketchSilhouette}} meninggalkan lubang-lubangnya, dan {{ui:prop.sketchFill}} {{ui:prop.sketchFill.outside}} menukarkannya menjadi garis luar sahaja. Bahagian warna asal kekal seperti sedia ada.
+
+Lagi: [Isi dan siluet](chapter:sketches#fill-and-silhouette)
+
+### Bagaimanakah cara menjadikan model import yang berongga sebagai pepejal?
+
+Model yang dieksport dengan dinding dan bahagian dalam yang kosong terdiri daripada dua permukaan: cangkerang luar dan cangkerang dalam. Pilih model itu dan klik {{ui:inspector.separateParts}} (juga terdapat dalam menu klik kanan): cangkerang dalam menjadi badan tersendiri. Pilih dan padamkannya, dan cangkerang luar kekal sebagai badan pepejal. Tiada pemotongan diperlukan.
+
+Lagi: [Mengasingkan bahagian](chapter:solids-and-holes#separating-parts)
+
+## Fillet dan chamfer
+
+### Bagaimanakah cara membulatkan bucu kotak atau plat?
+
+Untuk bahagian baharu, ambil {{ui:shape.roundedBox}} daripada {{ui:library.section.basic}} dan bukannya {{ui:shape.box}}. {{ui:prop.cornerFillet}} dalam sifatnya, atau titik pada model, menetapkan jejari keempat-empat bucu menegak, dan bucu itu kekal bulat apabila anda menukar saiz. {{ui:prop.topBottomFillet}} membulatkan tepi atas dan bawah juga; biarkan pada 0 untuk plat rata. Pada badan yang sedia ada, pilihnya, klik {{ui:editor.tool.fillet}}, kemudian {{ui:edge.verticalEdges}}, tetapkan saiz dan klik {{ui:edge.apply}}.
+
+Lagi: [Membuat chamfer dan fillet pada tepi](chapter:edges-and-hollowing#chamfering-and-filleting-edges)
+
+### Mengapa fillet tidak dapat digunakan?
+
+Kebiasaannya ia terlalu besar untuk tempat tersebut: ia akan melanggar muka bersebelahan, atau tepi itu membengkok lebih ketat daripada jejarinya. Kurangkan satu atau dua milimeter selalunya memadai, dan pada sudut tajam fillet memerlukan lebih banyak ruang daripada yang ditunjukkan oleh jejarinya. Jika tepi-tepi tidak dapat dibulatkan bersama-sama, ambil lebih sedikit pada satu masa; tepi yang menghalang dilukis dengan warna merah. {{ui:edge.findLargest}} mencari saiz tersebut untuk anda.
+
+Untuk tepi luar ada juga cara lain: bina bentuk ringkas dengan garis luar dan saiz yang sama, seperti kotak atau kapsul, buat chamfer atau fillet padanya, letakkannya tepat di atas bahagian anda, pilih kedua-duanya dan klik {{ui:editor.tool.intersect}}. Hanya bahagian yang dikongsi kedua-duanya kekal, jadi bahagian anda mendapat tepi yang sama. Cara ini hanya boleh membuang bahan.
+
+Lagi: [Membuat chamfer dan fillet pada tepi](chapter:edges-and-hollowing#chamfering-and-filleting-edges)
+
+### Mengapa fillet saya hilang selepas saya mengubah lakaran?
+
+Selepas {{ui:inspector.editSketch}}, badan dibina semula dan mempunyai tepi baharu. layerling meletakkan semula fillet dan chamfer pada tepi yang berada di kedudukan tepi lama, selagi badan itu mempunyai bilangan tepi yang sama seperti sebelumnya. Jika bucu bertambah atau berkurang, ciri itu ditinggalkan dan mesej menyatakan bilangannya. Buat asal mengembalikan semuanya.
+
+Lagi: [Membina badan daripadanya](chapter:sketches#making-a-body-from-it)
+
+### Mengapa saya tidak dapat memilih sesetengah tepi model yang diimport?
+
+STL, OBJ dan 3MF hanya membawa segi tiga, dan alat tepi berfungsi pada mesh sehingga 4,000 segi tiga. {{ui:editor.tool.makeExact}} menukarkan bahagian teknikal menjadi badan CAD sebenar, yang mana lubang bulat mempunyai satu rim bulat yang boleh diikuti oleh fillet. Fail STEP membawa geometri tepat dari awal lagi.
+
+Lagi: [Menjadikan mesh yang diimport tepat](chapter:files-and-saving#making-an-imported-mesh-exact)
+
+## Kumpulan, lubang dan saiz
+
+### Mengapa lubang menjadi bujur apabila saya meregangkan kumpulan?
+
+Kumpulan yang diubah saiz meregangkan segala-galanya di dalamnya, seolah-olah dilukis di atas getah. Pilih {{ui:inspector.groupResizeKeepParts}} di bawah {{ui:inspector.groupResize}} dalam tetapan kumpulan: bahagian yang merentangi kumpulan akan meregang, manakala lubang dan bahagian kecil mengekalkan saiznya serta jaraknya ke sisi yang lebih hampir.
+
+Lagi: [Mengubah saiz kumpulan: mengekalkan lubang dan bahagian kecil](chapter:solids-and-holes#resizing-a-group-keeping-holes-and-small-parts)
+
+### Mengapa silinder saya kekal bulat apabila saya menarik satu sisi?
+
+Silinder mempunyai satu diameter, jadi setiap pemegang mengubah kedua-dua sisi bersama-sama, sama ada {{ui:inspector.keepProportions}} dihidupkan atau dimatikan. Untuk bentuk bujur, pilih silinder dan klik {{ui:inspector.makeEllipse}} dalam sifatnya: ia menjadi {{ui:shape.ellipse}}, badan yang sama, yang panjang dan lebarnya kemudian boleh anda tetapkan satu demi satu. Silinder yang mempunyai chamfer, fillet atau dinding, atau yang telah diputar atau dikumpulkan, tidak boleh diubah dengan cara ini; gunakan {{ui:shape.ellipse}} dari awal untuk keadaan tersebut.
+
+Lagi: [Tetapan bentuk](chapter:shapes#the-shape-s-settings)
+
+### Mengapa pengumpulan gagal, atau mengapa hasilnya mempunyai celah?
+
+Sama ada satu bahagian tidak tertutup, yang dinamakan dalam mesej, atau dua bahagian hampir bertemu tanpa benar-benar bersentuhan. Nyahkumpulkan, jajarkan bahagian-bahagian itu dengan tepat atau ubah sedikit saiz atau kedudukannya, kemudian kumpulkan semula. Mesh yang sangat padat melebihi had untuk memotong mesh yang diimport tidak akan dicantumkan sama sekali.
+
+Lagi: [Mengumpulkan](chapter:solids-and-holes#grouping)
+
+### Mengapa satu bahagian hilang apabila saya mengumpulkannya?
+
+Dalam satu kumpulan, lubang memotong setiap pepejal di dalamnya yang disentuhnya. Bahagian yang sepatutnya berada di dalam lubang, contohnya sesendal di dalam lubang gerekan, turut terpotong jika anda mengumpulkan semuanya dalam satu langkah. Leraikan kumpulan itu semula dengan [[Ctrl]]+[[Shift]]+[[G]], kumpulkan badan bersama lubangnya dahulu, kemudian pilih kumpulan tersebut bersama bahagian itu dan kumpulkan sekali lagi. Lubang dalam kumpulan pertama itu kemudiannya hanya memotong apa yang ada di dalamnya.
+
+Lagi: [Mengumpulkan](chapter:solids-and-holes#grouping)
+
+### Bagaimanakah cara mengubah satu bahagian di dalam kumpulan?
+
+Pilih kumpulan itu dan tekan [[E]], atau klik dua kali padanya. Bahagian-bahagiannya kemudian terletak secara berasingan dan boleh diubah; apabila selesai, kumpulan dibina semula. Fillet dan chamfer yang dikenakan pada keseluruhan kumpulan akan hilang apabila ia dibina semula.
+
+Lagi: [Mengedit kumpulan](chapter:solids-and-holes#editing-a-group)
+
+### Bagaimanakah cara mendapatkan semula satu bahagian daripada keadaan terdahulu?
+
+Buka paparan sejarah, gerakkan peluncur ke keadaan yang masih mempunyai bahagian itu, klik bahagian tersebut dan pilih {{ui:historyView.bringBack}}. Satu salinan akan masuk ke dalam reka bentuk semasa sebagaimana keadaan dan kedudukannya dahulu, dengan masa tertera pada namanya.
+
+Lagi: [Melihat semula: paparan sejarah](chapter:select-and-arrange#looking-back-the-history-view)
+
+### Bagaimanakah cara meletakkan lubang di tengah-tengah segi tiga?
+
+{{ui:editor.tool.align}} memusatkan mengikut kotak di sekeliling bentuk. Pada segi tiga, titik tengah kotak tersebut bukanlah titik yang sama jaraknya dari ketiga-tiga bucu, iaitu tempat aci atau skru sepatutnya berada. Bagi {{ui:shape.polygon}} dengan tiga sisi yang sama panjang, pusatkan lubang dengan {{ui:editor.tool.align}} dari kiri ke kanan dan hadapan ke belakang, kemudian gerakkannya sebanyak {{ui:prop.length}} dibahagi dengan 6 ke arah sisi rata yang selari dengan {{ui:prop.width}}. Lakukan ini sebelum anda memutar segi tiga itu. Ketiga-tiga sisi adalah sama panjang apabila {{ui:prop.length}} bersamaan {{ui:prop.width}} darab 0.866: dengan lebar 30 mm, panjangnya ialah 25.98 mm, dan lubang digerakkan sejauh 4.33 mm.
+
+Lagi: [Meletakkan dan melaraskan bentuk](chapter:shapes#adding-a-shape)
+
+### Berapakah ketinggian badan daripada lakaran, dan bagaimanakah cara mengubahnya?
+
+Tiada langkah berasingan untuk menarik garis luar ke atas. {{ui:sketch.extrude}} hanya menentukan bentuk yang akan terhasil daripada garis luar, dan {{ui:sketch.finishSketch}} kemudian membina badan setinggi 10 mm. Pilihnya dan ubah {{ui:prop.height}} dalam sifatnya, sama seperti bentuk lain.
+
+Lagi: [Membina badan daripadanya](chapter:sketches#making-a-body-from-it)
+
+### Bagaimanakah cara mendapatkan sempadan di sekeliling nama, seperti ofset dalam LightBurn?
+
+Pilih teks dan klik {{ui:nameTag.makeLayers}} di bahagian atas tetapannya: huruf kekal di atas, dan di bawahnya terletak lapisan yang lebih lebar dalam warnanya sendiri. Tetapkan sejauh mana setiap lapisan menjangkau melepasi huruf, buang lapisan dengan **–**, tandakan {{ui:nameTag.noHoles}} untuk bahagian belakang tanpa bukaan, dan tambahkan {{ui:nameTag.keyring}} jika perlu. Untuk badan lain, {{ui:editor.tool.offset}} dengan {{ui:offset.sideways}} ditandakan hanya membesarkan garis luar dan mengekalkan ketinggian.
+
+Lagi: [Lapisan dan tag nama](chapter:text#layers-and-name-tags)
+
+### Bagaimanakah cara mendapatkan jarak yang sama antara bahagian saya?
+
+Pilih tiga atau lebih bahagian, tekan [[L]] ({{ui:editor.tool.align}}) dan klik titik lebih lebar yang mempunyai palang di kedua-dua sisinya, di sebelah titik tengah satu baris. Jarak antara tepi bersebelahan akan menjadi sama di semua tempat, walaupun saiz bahagian berbeza; bahagian pertama dan terakhir kekal di tempatnya. Jika kotak rata tempat bahagian itu berdiri turut dipilih dan lebih panjang dalam arah tersebut daripada kesemuanya, jurang ke tepi kotak itu juga menjadi sama. Untuk mengulang satu bahagian pada jarak yang anda taipkan, gunakan {{ui:editor.tool.array}}.
+
+Lagi: [Jurang sekata](chapter:select-and-arrange#equal-gaps)
+
+### Bagaimanakah cara menjadikan lantai badan yang dironggakkan lebih tebal daripada dindingnya?
+
+{{ui:editor.tool.hollow}} memberikan ketebalan yang sama kepada dinding dan lantai. Ronggakkan badan itu dahulu, kemudian pilihnya dan buka {{ui:faceTool.title}} dalam kumpulan {{ui:editor.section.mirrorPattern}}, klik bahagian dalam lantai, pilih {{ui:faceTool.direction.out}}, biarkan {{ui:faceTool.inset}} pada 0 dan tetapkan {{ui:faceTool.depth}} kepada ketebalan tambahan, contohnya 2 mm untuk lantai 4 mm di bawah dinding 2 mm. Kemudian klik {{ui:faceTool.apply}}. Saiz luar kekal seperti sedia ada.
+
+Lagi: [Menolak muka keluar atau ke dalam](chapter:select-and-arrange#pushing-a-face-out-or-in)
+
+### Mengapa salinan corak bulatan begitu berjauhan antara satu sama lain?
+
+Corak bulatan memutarkan salinan mengelilingi satu pusat, dan jarak dari bahagian ke pusat itu ialah jejarinya. Melainkan anda menetapkan pangsi putaran, pusat tersebut ialah bahagian tengah Platform. Oleh itu, bahagian yang berada jauh dari tengah akan menghasilkan bulatan yang besar. Untuk gelang yang rapat, tetapkan {{ui:array.centerX}} dan {{ui:array.centerY}} dalam corak kepada kedudukan bahagian itu sendiri, atau klik satu muka bahagian tersebut dengan {{ui:editor.tool.rotationPivot}} sebelum membuka corak.
+
+Lagi: [Corak: baris dan bulatan](chapter:select-and-arrange#patterns-row-and-circle)
+
+## Pencetakan dan eksport
+
+### STL, 3MF, OBJ atau STEP: yang mana satu?
+
+Untuk pencetak, pilih 3MF atau STL. 3MF mengekalkan setiap badan sebagai satu bahagian dengan nama dan warnanya; STL ialah satu mesh dalam satu warna. OBJ turut membawa warna. STEP adalah untuk program CAD lain: ia menyimpan geometri tepat bersama fillet dan chamfer.
+
+Lagi: [Mengeksport](chapter:files-and-saving#exporting)
+
+### Bagaimanakah warna saya masuk ke dalam slicer?
+
+Eksport 3MF. Setiap badan mengekalkan warnanya, dan badan yang dicat dengan beberapa warna membawa cat itu pada mukanya. Bambu Studio dan OrcaSlicer akan bertanya semasa dibuka tentang cara warna dipetakan kepada filamen anda. Setiap badan masuk pada filamen warnanya, yang boleh anda tukar dalam slicer; badan berbilang warna juga mempunyai muka yang dicat dengan filamen masing-masing, jadi OrcaSlicer dan slicer yang dibina berasaskannya turut mengambil warna tersebut. Tetingkap eksport menyenaraikan warna di bawah {{ui:export.colors.title}}, bernombor mengikut susunan slicer menjadikannya filamen 1, 2, 3 …: jika warna tertukar dalam cetakan, semak filamen mana yang diterima oleh setiap nombor. Dua warna yang kelihatan hampir serupa masih menjadi dua filamen; {{ui:export.colors.merge}} menjadikannya satu.
+Mana-mana dua warna lain boleh disatukan di bawah {{ui:export.colors.combine}}: pilih warna yang mahu diganti dan warna yang menjadi gantinya. Ini juga membersihkan warna yang hampir seluruhnya telah anda cat semula, yang beberapa titik terakhirnya masih menghasilkan filamen tersendiri.
+
+Jika slicer anda, seperti Creality Print, tidak mengambil alih warna badan berasingan, pilih semua bahagian, klik {{ui:editor.tool.group}}, hidupkan {{ui:inspector.multicolor}} ([[Shift+M]]) dan eksport 3MF semula.
+
+Lagi: [Mengecat dalam beberapa warna](chapter:shapes#painting-in-several-colours)
+
+### Bahagian saya tidak muat antara satu sama lain. Berapakah kelegaan yang diperlukan?
+
+Biasanya 0.2 hingga 0.4 mm, bergantung pada pencetak. Ujian padanan mengukurnya: cetak plat kecil dengan tujuh lubang, cari lubang paling ketat yang masih membolehkan pin berpusing di dalamnya, dan masukkan nilai itu sebagai kelonggaran pencetak anda. Penutup, sambungan dovetail dan ulir baharu kemudian akan bermula daripadanya.
+
+Lagi: [Kelonggaran pencetak anda: ujian padanan](chapter:printing#your-printer-s-play-the-fit-test)
+
+### Mengapa layerling menyatakan sesuatu bahagian tidak muat pada pencetak?
+
+Bahagian itu terkeluar melepasi tepi Platform atau lebih tinggi daripada kemampuan binaan pencetak yang anda pilih. Ini hanyalah petunjuk dan boleh ditutup. Pilih pencetak anda dalam tetapan, atau potong bahagian yang terlalu besar dengan {{ui:editor.tool.split}}.
+
+Lagi: [Apabila sesuatu tidak muat](chapter:printing#when-something-does-not-fit)
+
+### Mengapa lubang di sisi cetakan mengendur di bahagian atasnya?
+
+Lubang yang terletak mendatar perlu dijambatani di bahagian atasnya, dan filamen mengendur di situ. Lubang yang mempunyai puncak runcing di atas mengelakkan perkara itu, kerana setiap lapisan bertumpu pada lapisan di bawahnya. Untuk satu lubang, tambahkan bentuk {{ui:shape.teardrop}}, jadikannya lubang dan kumpulkan bersama bahagian tersebut. Untuk banyak lubang, buka {{ui:holePattern.title}} dan pilih {{ui:holePattern.form.teardrop}} sebagai {{ui:holePattern.form}}.
+
+Lagi: [Lubang titisan](chapter:threads-and-mechanics#teardrop-hole)
+
+## Mengenai layerling
+
+### Bagaimanakah layerling dibina, dan berapakah kosnya?
+
+layerling dibangunkan sepenuh masa, setiap hari, bersama ejen AI. Satu ejen membina sesuatu perubahan, ejen lain melihatnya secara bebas, cuba mencari kesilapan dan mengujinya, kemudian ia dikembalikan kepada ejen pertama untuk dibetulkan. Itu berulang-alik melalui banyak pusingan, dan setiap pusingan mengambil masa yang lama, kerana setiap langkah disemak dengan betul sebelum apa-apa dikeluarkan. Modul yang disumbangkan oleh orang lain kepada layerling melalui semakan yang sama sepenuhnya, begitu juga laporan dan pull request daripada pengguna: AI mengusahakan semuanya.
+
+layerling percuma, tidak memerlukan akaun dan akan kekal percuma. Namun membinanya tidak percuma: ejen AI di sebaliknya menelan banyak wang setiap bulan, dan layerling ialah kerja sepenuh masa yang perlu menyara hidup juga. [Sumbangan kecil](support:) membantu membayar semuanya: kerja AI, pelayan dan masa pembangun.
+
+Lagi: [Menjalankannya sendiri](chapter:offline-and-install#running-it-yourself)
+
+### Adakah layerling percuma, dan bolehkah saya menjual hasil yang saya reka dengannya?
+
+layerling ialah perisian percuma di bawah lesen AGPL-3.0, tanpa akaun. Lesen tersebut adalah berkaitan program ini: sesiapa yang mengubah layerling dan menawarkannya kepada orang lain melalui rangkaian perlu menawarkan kod sumbernya juga. Ia tidak menetapkan sebarang syarat untuk model yang anda hasilkan. Fon dan model yang anda import mengekalkan lesen masing-masing.
+
+Jika anda ingin menyokong projek ini, [sumbangan kecil](support:) membantu menampung kos pelayan dan pembangunan. Ia bersifat sukarela, dan tiada apa dalam layerling bergantung padanya.
+
+Lagi: [Menjalankannya sendiri](chapter:offline-and-install#running-it-yourself)
+
+### Bagaimanakah cara melaporkan pepijat atau membuat permintaan?
+
+{{ui:editor.bugReport}} di bahagian footer menyimpan fail ZIP bersama reka bentuk serta teks ringkas mengenai versi dan pelayar; tiada maklumat peribadi di dalamnya. Lampirkannya di forum atau dalam perbincangan di GitHub. Soalan dan cadangan amat dialu-alukan di kedua-duanya.
+
+Lagi: [Melaporkan pepijat](chapter:files-and-saving#reporting-a-bug) dan [Bantuan dan maklum balas](chapter:offline-and-install#help-and-feedback)

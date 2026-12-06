@@ -3,7 +3,7 @@ import type { PreparedImportedMeshDisplay } from "@/lib/importedMeshDisplay";
 import type { WorkplaneShape } from "@/types/layerling";
 
 /** What the page asks the geometry worker (workers/geometry.worker.ts) to work out. */
-export type GeometryTask = "group" | "split" | "splitConnectors" | "stl" | "obj" | "step" | "stepExport" | "meshExport" | "estimate" | "simplify" | "simplifyForget" | "face" | "flexi" | "lid" | "lidTop" | "lidRooms" | "boltSplit" | "heightBands" | "mold" | "moldCheck" | "moldCheckForget" | "clearance" | "printCheck" | "layerCheck" | "overhangFigures" | "warm";
+export type GeometryTask = "group" | "split" | "splitConnectors" | "stl" | "obj" | "step" | "stepExport" | "meshExport" | "estimate" | "simplify" | "simplifyForget" | "meshOffset" | "openWall" | "face" | "flexi" | "lid" | "lidTop" | "lidRooms" | "boltSplit" | "heightBands" | "mold" | "moldCheck" | "moldCheckForget" | "clearance" | "printCheck" | "layerCheck" | "overhangFigures" | "warm";
 
 export interface GeometryWorkerRequest {
   requestId: number;
@@ -50,5 +50,7 @@ export function resultMeshes(task: GeometryTask, result: unknown): Array<Importe
   // A simplified mesh becomes a body with exactly these positions and no normals of its own.
   // (A mesh the worker no longer keeps is answered with `missing` and no positions.)
   if (task === "simplify") return (result as { positions?: number[] }).positions ? [{ positions: (result as { positions: number[] }).positions } as ImportedMesh] : [];
+  // A mesh offset (Issue #1562) is not listed: its world positions are moved into the body's own frame on the page, so a
+  // display prepared here for them would never be found.
   return [];
 }

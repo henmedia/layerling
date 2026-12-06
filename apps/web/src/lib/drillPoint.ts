@@ -1,4 +1,5 @@
 import { countersinkDepth, normalizeScrewHoleShaft } from "@/lib/screwHoleGeometry";
+import { shapeCylinderSlice } from "@/lib/cylinderAngle";
 import { shapeDepth, shapeHasShapeDeform, shapeWidth } from "@/lib/workplaneShapes";
 import type { WorkplaneShape } from "@/types/layerling";
 
@@ -48,6 +49,8 @@ export function drillPointLength(diameter: number, angle: number) {
  */
 export function shapeTakesDrillPoint(shape: WorkplaneShape) {
   // A slotted screw hole (Discussion #1531) keeps a flat bottom: a drill leaves no slot.
+  // A slice of a cylinder is no drilled hole: a drill leaves a round one.
+  if (shapeCylinderSlice(shape) !== undefined) return false;
   return DRILL_POINT_KINDS.has(shape.kind) && Boolean(shape.hole) && !(shape.kind !== "cylinder" && shape.screwHoleSlot) && !shape.importedMesh && !shape.groupedShapes?.length && !shapeHasShapeDeform(shape);
 }
 

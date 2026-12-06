@@ -32,6 +32,7 @@ import { savedViewForKey } from "@/lib/designView";
 import { viewFaceForKey } from "@/lib/viewCubeDrag";
 import { ZOOM_STEP_IN, ZOOM_STEP_OUT } from "@/lib/workplaneSettings";
 import { timedCameraDamping } from "@/lib/cameraInertia";
+import { onTheWorkplane, suppressHoverHints } from "@/lib/hoverHints";
 
 /**
  * A second view of the design in a window of its own: the same scene, seen through a camera of
@@ -116,6 +117,10 @@ export function useSecondViewSupported() {
 
 type SecondViewWindowProps = {
   popup: Window;
+  /** Off takes the browser's hover hints away in this window as well (Discussion #2400). */
+  showHoverHints?: boolean;
+  /** Hover hints off only over the view itself (Discussion #2459). */
+  hoverHintsOffOnWorkplaneOnly?: boolean;
   /** The 3D view whose scene the window draws. */
   threeRef: RefObject<ThreeState | null>;
   /** The design, whose four saved views (7, 8, 9, 0) this window shares with the 3D view. */
@@ -126,7 +131,7 @@ type SecondViewWindowProps = {
   onClosed: () => void;
 };
 
-export function SecondViewWindow({ popup, threeRef, projectId, getSelectedIds, onClosed }: SecondViewWindowProps) {
+export function SecondViewWindow({ popup, showHoverHints = true, hoverHintsOffOnWorkplaneOnly = false, threeRef, projectId, getSelectedIds, onClosed }: SecondViewWindowProps) {
   const [container, setContainer] = useState<HTMLElement | null>(null);
   const hostRef = useRef<HTMLDivElement | null>(null);
   const cubeRef = useRef<HTMLDivElement | null>(null);
@@ -146,6 +151,11 @@ export function SecondViewWindow({ popup, threeRef, projectId, getSelectedIds, o
     noticeTimerRef.current = window.setTimeout(() => setNotice(null), 2500);
   }, []);
   useEffect(() => () => window.clearTimeout(noticeTimerRef.current), []);
+  // The container's own document: the window's page is replaced when /view.html has loaded.
+  useEffect(
+    () => (!container || showHoverHints ? undefined : suppressHoverHints(container.ownerDocument, hoverHintsOffOnWorkplaneOnly ? onTheWorkplane : undefined)),
+    [container, showHoverHints, hoverHintsOffOnWorkplaneOnly],
+  );
   const getRig = useCallback(() => rigRef.current, []);
   const closeTimerRef = useRef(0);
   const [orthographic, setOrthographic] = useState(false);
@@ -364,6 +374,8 @@ export function SecondViewWindow({ popup, threeRef, projectId, getSelectedIds, o
     canvas.addEventListener("pointerup", resetMouseButtons);
     canvas.addEventListener("pointercancel", resetMouseButtons);
     canvas.addEventListener("contextmenu", preventContextMenu);
+    // three.js keeps a lost context and uploads everything again once it is back; this view draws only on a change.
+    canvas.addEventListener("webglcontextrestored", requestRender);
     // A window just opened may not have its size yet: the view follows its box, not the resize event.
     // The window's own observer, as the box is on its page.
     const resizeObserver = new (popup as Window & typeof globalThis).ResizeObserver(resize);
@@ -413,6 +425,7 @@ export function SecondViewWindow({ popup, threeRef, projectId, getSelectedIds, o
       canvas.removeEventListener("pointerup", resetMouseButtons);
       canvas.removeEventListener("pointercancel", resetMouseButtons);
       canvas.removeEventListener("contextmenu", preventContextMenu);
+      canvas.removeEventListener("webglcontextrestored", requestRender);
       resizeObserver.disconnect();
       popup.removeEventListener("keydown", handleKeyDown);
       controls.dispose();
