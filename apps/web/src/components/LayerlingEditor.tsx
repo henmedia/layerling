@@ -7967,6 +7967,8 @@ export function LayerlingEditor({
         : t(result.reason === "tooSmall" ? "scalePercent.errorTooSmall" : "scalePercent.errorTooLarge", { name: result.name ?? "" });
       return { ok: false as const, message };
     }
+    // Only parts of one size, each on its own: nothing to change, and no undo step for it.
+    if (result.patches.length === 0) return { ok: true as const, count: 0, skipped: ids.length };
     const byId = new Map(result.patches.map((entry) => [entry.id, entry.patch]));
     const next = shapesRef.current.map((shape) => {
       const patch = byId.get(shape.id);

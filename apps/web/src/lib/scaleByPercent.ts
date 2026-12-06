@@ -119,12 +119,20 @@ export function scaleShapesByPercent(
   const together = worldBoxOfShapes(shapes);
   const patches: Array<{ id: string; patch: Partial<WorkplaneShape> }> = [];
   for (const shape of shapes) {
-    // A part of one size (the Slot Peg) is not scaled: scaled on its own it stays, in a layout it moves with it.
+    // A part of one size (the Slot Peg) is not scaled: on its own it stays, in a layout it moves with it, its underside
+    // as far above the layout's bottom as the scale says, so it never ends up under the plate.
     if (hasFixedSize(shape)) {
-      if (mode === "each") continue;
-      const bottom = together.getCenter(new THREE.Vector3()).setY(together.min.y);
-      const moved = bottom.clone().add(new THREE.Vector3(shape.x, (shape.elevation ?? 0) + shape.height / 2, shape.z).sub(bottom).multiplyScalar(factor));
-      patches.push({ id: shape.id, patch: { x: cleanNearZero(moved.x, 0.0005), z: cleanNearZero(moved.z, 0.0005), elevation: cleanNearZero(moved.y - shape.height / 2, 0.0005) } });
+      if (mode === "each" || shapes.length === 1) continue;
+      const middle = together.getCenter(new THREE.Vector3());
+      const bottom = worldBoxOfShapes([shape]).min.y;
+      patches.push({
+        id: shape.id,
+        patch: {
+          x: cleanNearZero(middle.x + (shape.x - middle.x) * factor, 0.0005),
+          z: cleanNearZero(middle.z + (shape.z - middle.z) * factor, 0.0005),
+          elevation: cleanNearZero((shape.elevation ?? 0) + together.min.y + (bottom - together.min.y) * factor - bottom, 0.0005),
+        },
+      });
       continue;
     }
     const sizes = [shapeWidth(shape), shapeDepth(shape), shape.height].map((size) => size * factor);

@@ -1,3 +1,4 @@
+import { restoreGroupedChildren } from "@/lib/editorBooleans";
 import { scaleShapesByPercent } from "@/lib/scaleByPercent";
 import { sizedShapesForSelection } from "@/lib/alignSize";
 import type { WorkplaneShape } from "@/types/layerling";
@@ -209,7 +210,25 @@ describe("the Slot Peg beside parts that are resized", () => {
     const both = scaleShapesByPercent([peg, box], 200, "together", () => 1000);
     const moved = both.ok ? both.patches.find((entry) => entry.id === "peg")!.patch : {};
     expect(Object.keys(moved).sort()).toEqual(["elevation", "x", "z"]);
-    expect(moved.elevation).toBeCloseTo(22.4, 6);
+    // 10 mm above the bottom of the layout becomes 20 mm: what sat on a face stays on it.
+    expect(moved.elevation).toBeCloseTo(20, 6);
+  });
+
+  it("stays on its own in the usual mode too, and never goes under the plate", () => {
+    const onPlate = { ...peg, elevation: 0 };
+    for (const percent of [50, 200]) {
+      const alone = scaleShapesByPercent([onPlate], percent, "together", () => 1000);
+      expect(alone.ok && alone.patches).toEqual([]);
+    }
+    const both = scaleShapesByPercent([onPlate, box], 50, "together", () => 1000);
+    expect(both.ok && both.patches.find((entry) => entry.id === "peg")!.patch.elevation).toBeCloseTo(0, 6);
+  });
+
+  it("comes out of a stretched group at its own size, in the middle the group gave it", () => {
+    const group = { ...base, id: "group", kind: "box", width: 40, depth: 40, height: 9.6, size: 40, groupedShapes: [{ ...peg, elevation: 0 }], groupedBounds: undefined } as unknown as WorkplaneShape;
+    const [part] = restoreGroupedChildren(group);
+    expect([part.width, part.depth, part.height]).toEqual([20, 20, 4.8]);
+    expect(part.elevation! + part.height / 2).toBeCloseTo(4.8, 6);
   });
 
   it("is left where it is by a size alignment", () => {
