@@ -117,6 +117,13 @@ describe("a floor of its own in a hollowed body with the real OCCT kernel (Discu
     expect(Date.now() - started).toBeLessThan(10000);
   });
 
+  it("refuses a floor that would fill the whole inside of a closed cone", () => {
+    const solid = yUp(kernel.makeCone(20, 0, 30));
+    const hollow = shellSolid(kernel, solid, 2, "none");
+    expect(() => shellFloorSolid(kernel, solid, hollow, 2, shellMaxFloor(30, 2, "none"), "none")).toThrow(FLOOR_TOO_THICK_MESSAGE);
+    expect(kernel.isValid(shellFloorSolid(kernel, solid, hollow, 2, 10, "none"))).toBe(true);
+  });
+
   it("normalizes the setting", () => {
     expect(normalizeShellFloor(undefined, 2)).toBeNull();
     expect(normalizeShellFloor(2, 2)).toBeNull();

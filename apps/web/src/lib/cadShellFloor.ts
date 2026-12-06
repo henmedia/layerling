@@ -56,6 +56,8 @@ export function shellFloorSolid(kernel: OcctKernel, original: ShapeHandle, body:
     const grew = solids.length === 1 && cad.isValid(solids[0]) ? cad.getVolume(solids[0]) - cad.getVolume(body) : 0;
     const found = (floor > wall ? grew > 0 : grew < 0) ? solids[0] : null;
     if (!found) throw new Error(FLOOR_FAILED_MESSAGE);
+    // A floor up to past the highest point of the inside (a closed cone, a pointed top) fills it all: no hollow left.
+    if (floor > wall && cad.getVolume(found) >= cad.getVolume(original) - 1e-3) throw new Error(FLOOR_TOO_THICK_MESSAGE);
     result = found;
     return result;
   } finally {
