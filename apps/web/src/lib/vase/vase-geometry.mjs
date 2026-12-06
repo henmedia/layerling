@@ -221,6 +221,12 @@ export const DEFAULTS = Object.freeze({
   rubberFeet: 0,
   rubberFootDiameter: 10,
   rubberFootDepth: 1.5,
+  // Where the recesses for feet sit (Discussion #2440), in the same way as the drain holes: the circle through their
+  // middles (mm; 0: each recess as near the rim as the bottom allows, as before) and the angle the first of them
+  // starts at (degrees, counterclockwise seen from above, 0 = to the right). Settings saved before keep the
+  // recesses half a step round, between the places of a start angle of 0.
+  rubberFootRingDiameter: 0,
+  rubberFootStartAngle: 45,
   // Legs: none, plug-in (sockets in the bottom), integral (one object) or stand (a frame).
   legMode: 'keine',
   legCount: 3,
@@ -438,8 +444,10 @@ export const LIMITS = {
   floorSlope: [0, 8],
   footHeight: [0, 80],
   rubberFeet: [0, 8],
-  rubberFootDiameter: [5, 20],
+  rubberFootDiameter: [2, 20],
   rubberFootDepth: [0.4, 4],
+  rubberFootRingDiameter: [0, 400],
+  rubberFootStartAngle: [0, 359],
   legCount: [3, 8],
   legHeight: [4, 200],
   legDiameter: [6, 40],
@@ -564,6 +572,8 @@ export function normalizeParams(input = {}) {
   // One spoke alone carries nothing: none, or two and more.
   if (p.lampSpokes === 1) p.lampSpokes = 2
   if (p.rubberFeet > 0 && p.rubberFeet < 3) p.rubberFeet = 3
+  // Recesses saved without a start angle (before Discussion #2440) stay half a step round, where they always were.
+  if (input && typeof input === 'object' && input.rubberFeet !== undefined && input.rubberFootStartAngle === undefined && p.rubberFeet > 0) p.rubberFootStartAngle = 180 / p.rubberFeet
   if (!LEG_MODES[p.legMode]) p.legMode = DEFAULTS.legMode
   if (!LEG_SHAPES[p.legShape]) p.legShape = DEFAULTS.legShape
   if (!SAUCER_MODES[p.saucerMode]) p.saucerMode = DEFAULTS.saucerMode
@@ -1815,17 +1825,31 @@ export function floorLayout(input) {
     }
   }
   if (p.rubberFeet > 0 && p.legMode === 'keine' && foot === 0) {
+    // The recesses stand evenly round, the first at the start angle (Discussion #2440). On a set foot circle they all
+    // sit at its radius; at 0 each one sits as near the rim as the bottom allows there, as before.
+    const fr = p.rubberFootDiameter / 2 + p.fitClearance
+    const set = p.rubberFootRingDiameter > 0
+    const start = (p.rubberFootStartAngle * Math.PI) / 180
+    const before = blind.length
+    let tooClose = false, outside = false
     for (let k = 0; k < p.rubberFeet; k++) {
-      const a = (2 * Math.PI * k) / p.rubberFeet + Math.PI / p.rubberFeet
-      const fr = p.rubberFootDiameter / 2 + p.fitClearance
-      const reach = (fr + 2) / Math.max(5, shape.outerAt(a, 0))
-      let rim = Infinity
-      for (let s = -4; s <= 4; s++) rim = Math.min(rim, shape.rimAt(a + (reach * s) / 4))
-      const r = Math.max(0, rim - fr - Math.max(3, rim * 0.08))
+      const a = (2 * Math.PI * k) / p.rubberFeet + start
+      let r = p.rubberFootRingDiameter / 2
+      if (!set) {
+        const reach = (fr + 2) / Math.max(5, shape.outerAt(a, 0))
+        let rim = Infinity
+        for (let s = -4; s <= 4; s++) rim = Math.min(rim, shape.rimAt(a + (reach * s) / 4))
+        r = Math.max(0, rim - fr - Math.max(3, rim * 0.08))
+      }
       const c = { kind: 'mulde', cx: r * Math.cos(a), cy: r * Math.sin(a), r: fr, depth: p.rubberFootDepth }
-      if (circleFits(c, shape.rimAt, 1.5) && blind.every((b) => apart(b, c, 2))) blind.push(c)
+      if (!circleFits(c, shape.rimAt, 1.5)) { outside = true; continue }
+      if (!blind.every((b) => apart(b, c, 2))) { tooClose = true; continue }
+      blind.push(c)
     }
-    if (blind.length < p.rubberFeet) notes.push(`Nur ${blind.length} Mulden für Gummifüße passen in den Boden.`)
+    const made = blind.length - before
+    if (made < p.rubberFeet) notes.push(`Nur ${made} Mulden für Gummifüße passen in den Boden.`)
+    if (set && tooClose) notes.push(`Auf dem Fußkreis stehen die Mulden zu dicht – den Fußkreis größer oder weniger Mulden wählen (mindestens ${fmtMm(Math.ceil((2 * fr + 2) / Math.sin(Math.PI / p.rubberFeet)))} mm).`)
+    if (set && outside) notes.push('Der Fußkreis reicht über den Boden hinaus – den Fußkreis kleiner wählen.')
     if (!hollow) notes.push('Mulden für Gummifüße: die Vase normal drucken, nicht im Slicer-Vasenmodus (dort ist der Boden nur wenige Schichten dick).')
   }
   // A bowl docked under the pot: three bosses in the bowl carry the pot; their pins (or the magnets) sit in recesses
@@ -1929,18 +1953,25 @@ export function floorLayout(input) {
     }
     // Why holes are left out, each said once: the middle and the ring run into each other, the holes on the ring stand
     // too close, or the ring reaches beyond the bottom.
-    let tooClose = false, overMiddle = false, outside = false
-    if (middle && circleFits(middle, floorAt, 1.2) && blind.every((b) => apart(b, middle, 2))) drains.push(middle)
+    // A hole that runs into a recess for a foot is left out as well (Discussion #2440): the recesses are placed first.
+    let tooClose = false, overMiddle = false, outside = false, overFoot = false
+    const clear = (c) => {
+      const hit = blind.find((b) => !apart(b, c, 2))
+      if (hit?.kind === 'mulde') overFoot = true
+      return !hit
+    }
+    if (middle && circleFits(middle, floorAt, 1.2) && clear(middle)) drains.push(middle)
     for (const c of around) {
       if (!circleFits(c, floorAt, 1.2)) { outside = true; continue }
       if (drains.some((b) => b === middle && !apart(b, c, 2))) { overMiddle = true; continue }
       if (drains.some((b) => b !== middle && !apart(b, c, 2))) { tooClose = true; continue }
-      if (blind.every((b) => apart(b, c, 2))) drains.push(c)
+      if (clear(c)) drains.push(c)
     }
     if (drains.length < p.drainHoles) notes.push(drains.length ? `Nur ${drains.length} Ablauflöcher passen in den Boden.` : 'Kein Ablaufloch passt in den Boden – kleiner wählen.')
     if (set && overMiddle) notes.push(`Die Löcher auf dem Lochkreis laufen in das Mittelloch – den Lochkreis mindestens ${fmtMm(Math.ceil(2 * (middle.r + r + 2)))} mm groß wählen.`)
     if (set && tooClose) notes.push(`Auf dem Lochkreis stehen die Löcher zu dicht – den Lochkreis größer oder weniger Löcher wählen (mindestens ${fmtMm(Math.ceil((2 * r + 2) / Math.sin(Math.PI / Math.max(2, ring))))} mm).`)
     if (set && outside) notes.push('Der Lochkreis reicht über den Boden hinaus – den Lochkreis kleiner wählen.')
+    if (overFoot) notes.push('Ein Ablaufloch läuft in eine Mulde für Gummifüße und entfällt – Lochkreis, Fußkreis oder einen der Startwinkel anders wählen.')
     slope = Math.min(p.floorSlope, Math.max(0, floor - 1.2))
     if (p.floorSlope > slope + 1e-9) notes.push(`Gefälle auf ${slope.toFixed(1).replace('.', ',')} mm begrenzt (Boden ${floor.toFixed(1).replace('.', ',')} mm).`)
   } else if (!hollow && p.drainHoles > 0) notes.push('Ablauflöcher gibt es nur bei einer hohlen Vase.')

@@ -9,7 +9,7 @@ export type VaseNumberKey =
   | "sectionZoneFrom" | "sectionZoneTo" | "sectionZoneFade"
   | "section2Sides" | "section2Round" | "section2Waves" | "section2WaveAmp" | "section2From" | "section2To"
   | "waveAmplitude" | "waveCount" | "zoneFrom" | "zoneTo" | "zoneFade" | "wall" | "bottom" | "rimEdgeSize" | "baseEdgeSize"
-  | "drainHoles" | "drainDiameter" | "drainCenterDiameter" | "drainRingDiameter" | "drainStartAngle" | "floorSlope" | "footHeight" | "rubberFeet" | "rubberFootDiameter" | "rubberFootDepth"
+  | "drainHoles" | "drainDiameter" | "drainCenterDiameter" | "drainRingDiameter" | "drainStartAngle" | "floorSlope" | "footHeight" | "rubberFeet" | "rubberFootDiameter" | "rubberFootDepth" | "rubberFootRingDiameter" | "rubberFootStartAngle"
   | "legCount" | "legHeight" | "legDiameter" | "legSplay" | "legInset" | "fitClearance"
   | "saucerGap" | "saucerHeight" | "saucerWall" | "saucerRise" | "magnetDiameter" | "magnetHeight" | "insertWall" | "insertStandoff" | "reservoirHeight" | "tubeDiameter" | "frogHole"
   | "lidClearance" | "lidThickness" | "lidDepth" | "threadPitch" | "lidHeight"

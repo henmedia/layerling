@@ -282,6 +282,33 @@ describe("a vase in its settings", () => {
     expect(rangeNamed(card(single.panel), "Center hole diameter")).toBeDefined();
   });
 
+  it("places the recesses for feet like the drain holes: their circle and start angle, smaller recesses (Discussion #2440)", () => {
+    const pot = { purpose: "topf", body: "hohl", profile: "topfKlassik", saucerMode: "keine" };
+    const card = (target: HTMLElement) => {
+      const button = header(target, "Bottom and wall");
+      if (button.getAttribute("aria-expanded") !== "true") act(() => button.click());
+      return button.closest<HTMLElement>(".property-card")!;
+    };
+    // Without recesses there is nothing to place.
+    const none = mount({ vase: { ...normalizeVaseSettings({}), ...pot } });
+    expect(rangeNamed(card(none.panel), "Foot center diameter")).toBeUndefined();
+    const { panel, calls } = mount({ vase: normalizeVaseSettings({ ...pot, rubberFeet: 4 }) });
+    for (const name of ["Recess diameter", "Recess depth", "Foot center diameter", "Foot start angle"]) expect(rangeNamed(card(panel), name), name).toBeDefined();
+    // Settings without a start angle keep the recesses half a step round.
+    const angle = rangeNamed(card(panel), "Foot start angle")!.querySelector<HTMLInputElement>("input[type=range]")!;
+    expect(angle.value).toBe("45");
+    expect(rangeNamed(card(panel), "Recess diameter")!.querySelector<HTMLInputElement>("input[type=range]")!.min).toBe("2");
+    // While the start angle is still half a step round, a new count keeps it there.
+    type(rangeNamed(card(panel), "Recesses for feet")!.querySelector<HTMLInputElement>("input:not([type=range])")!, "3");
+    expect(calls.updates.at(-1)?.vase).toMatchObject({ rubberFeet: 3, rubberFootStartAngle: 60 });
+    type(rangeNamed(card(panel), "Foot center diameter")!.querySelector<HTMLInputElement>("input:not([type=range])")!, "80");
+    expect(calls.updates.at(-1)?.vase).toMatchObject({ rubberFootRingDiameter: 80 });
+    // A start angle of one's own stays when the count changes.
+    const own = mount({ vase: normalizeVaseSettings({ ...pot, rubberFeet: 4, rubberFootStartAngle: 10 }) });
+    type(rangeNamed(card(own.panel), "Recesses for feet")!.querySelector<HTMLInputElement>("input:not([type=range])")!, "5");
+    expect(own.calls.updates.at(-1)?.vase).toMatchObject({ rubberFeet: 5, rubberFootStartAngle: 10 });
+  });
+
   it("gives a plant pot a card of its own: drainage, saucer, inner pot and wall mount, and puts the parts together", () => {
     const pot = { purpose: "topf", body: "hohl", profile: "topfKlassik", drainHoles: 3, saucerMode: "schale" };
     const { panel, calls } = mount({ vase: { ...normalizeVaseSettings({}), ...pot } });
