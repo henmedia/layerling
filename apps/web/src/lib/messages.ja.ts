@@ -4195,7 +4195,7 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "prop.driveSizePhillips": "十字のはしからはしまでの幅。",
   "prop.driveSizeSlot": "溝の長さ。幅は長さの5分の1です。",
   "prop.driveSizeRobertson": "四角穴の二面幅（2番・赤は2.84 mm）。",
-  "prop.washerSize": "ワッシャー",
+  "prop.washerSize": "ワッシャーサイズ",
   "prop.washerSizeHint": "このねじサイズのワッシャーの外径・内径・厚さを ISO 7089 に合わせて設定します。",
   "prop.screwHoleSize": "ねじサイズ",
   "prop.screwHoleSizeCounterboreHint": "このサイズの六角穴付きボルトに合わせて、軸径・頭部径・深さを設定します。通し穴は ISO 273（中級）、座ぐりは DIN 974-1。長さはそのままです。",

@@ -4275,7 +4275,7 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "prop.driveSizePhillips": "Spännvidden på krysset från spets till spets.",
   "prop.driveSizeSlot": "Spårets längd; bredden är en femtedel av den.",
   "prop.driveSizeRobertson": "Nyckelvidd på fyrkanten (#2, röd, är 2,84 mm).",
-  "prop.washerSize": "Bricka",
+  "prop.washerSize": "Brickstorlek",
   "prop.washerSizeHint": "Ställer in ytter- och innerdiameter samt tjocklek för en bricka till den här skruvstorleken, enligt ISO 7089.",
   "prop.screwHoleSize": "Skruvstorlek",
   "prop.screwHoleSizeCounterboreHint": "Ställer in skaft, skalldiameter och djup för en insexskruv med cylindrisk skalle i den här storleken: frigående hål enligt ISO 273, medel, och planförsänkning enligt DIN 974-1. Längden behålls.",

@@ -4155,7 +4155,7 @@ export const MESSAGES_ZH_TW: Partial<Record<MessageKey, string>> = {
   "prop.driveSizePhillips": "十字從尖端到尖端的跨度。",
   "prop.driveSizeSlot": "一字槽的長度；寬度為長度的五分之一。",
   "prop.driveSizeRobertson": "方孔的對邊寬度（2 號紅色為 2.84 公釐）。",
-  "prop.washerSize": "墊圈",
+  "prop.washerSize": "墊圈規格",
   "prop.washerSizeHint": "依 ISO 7089 為此螺絲規格設定墊圈的外徑、內徑和厚度。",
   "prop.screwHoleSize": "螺絲規格",
   "prop.screwHoleSizeCounterboreHint": "依此規格的內六角圓柱頭螺絲設定軸徑、頭部直徑和深度：通孔依 ISO 273 中等，沉孔依 DIN 974-1。長度不變。",

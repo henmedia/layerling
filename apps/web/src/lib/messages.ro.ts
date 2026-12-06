@@ -4187,7 +4187,7 @@ export const MESSAGES_RO: Partial<Record<MessageKey, string>> = {
   "prop.driveSizePhillips": "Deschiderea crucii de la vârf la vârf.",
   "prop.driveSizeSlot": "Lungimea fantei; lățimea ei este o cincime din aceasta.",
   "prop.driveSizeRobertson": "Pe laturile plate ale pătratului (#2, roșu, este 2,84 mm).",
-  "prop.washerSize": "Șaibă",
+  "prop.washerSize": "Mărimea șaibei",
   "prop.washerSizeHint": "Setează diametrul exterior și interior și grosimea unei șaibe pentru această mărime de șurub, conform ISO 7089.",
   "prop.screwHoleSize": "Mărimea șurubului",
   "prop.screwHoleSizeCounterboreHint": "Setează tija, diametrul capului și adâncimea pentru un șurub cu cap cilindric cu locaș hexagonal de această mărime: gaură de trecere conform ISO 273, medie, lamaj conform DIN 974-1. Lungimea rămâne.",

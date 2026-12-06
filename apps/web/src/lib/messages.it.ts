@@ -4268,7 +4268,7 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "prop.driveSizePhillips": "Larghezza della croce da punta a punta.",
   "prop.driveSizeSlot": "Lunghezza del taglio; la larghezza è un quinto della lunghezza.",
   "prop.driveSizeRobertson": "Larghezza tra le facce dell'impronta quadra (la n. 2, rossa, misura 2,84 mm).",
-  "prop.washerSize": "Rondella",
+  "prop.washerSize": "Misura della rondella",
   "prop.washerSizeHint": "Imposta diametro esterno e interno e spessore della rondella per questa misura di vite, secondo ISO 7089.",
   "prop.screwHoleSize": "Misura della vite",
   "prop.screwHoleSizeCounterboreHint": "Imposta diametro del gambo, diametro e profondità della testa per una vite a brugola di questa misura: foro di passaggio medio secondo ISO 273, lamatura secondo DIN 974-1. La lunghezza resta invariata.",

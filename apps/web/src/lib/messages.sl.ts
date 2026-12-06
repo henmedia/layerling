@@ -2848,7 +2848,7 @@ export const MESSAGES_SL: Partial<Record<MessageKey, string>> = {
   "prop.driveSizePhillips": "Razpon križa od konice do konice.",
   "prop.driveSizeSlot": "Dolžina zareze; njena širina je petina dolžine.",
   "prop.driveSizeRobertson": "Razdalja med ploskvama kvadrata (št. 2, rdeč, meri 2,84 mm).",
-  "prop.washerSize": "Podložka",
+  "prop.washerSize": "Velikost podložke",
   "prop.washerSizeHint": "Nastavi zunanji in notranji premer ter debelino podložke za to velikost vijaka po ISO 7089.",
   "prop.screwHoleSize": "Velikost vijaka",
   "prop.screwHoleSizeCounterboreHint": "Nastavi steblo, premer in globino glave za vijak s cilindrično glavo te velikosti: prehodna luknja po ISO 273, srednja, poglobitev po DIN 974-1. Dolžina ostane.",

@@ -4187,7 +4187,7 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "prop.driveSizePhillips": "Ristin kärkiväli kärjestä kärkeen.",
   "prop.driveSizeSlot": "Uran pituus; leveys on siitä viidesosa.",
   "prop.driveSizeRobertson": "Neliön avainväli (#2, punainen, on 2,84 mm).",
-  "prop.washerSize": "Aluslevy",
+  "prop.washerSize": "Aluslevyn koko",
   "prop.washerSizeHint": "Asettaa tämänkokoiselle ruuville sopivan aluslevyn ulko- ja sisähalkaisijan sekä paksuuden standardin ISO 7089 mukaan.",
   "prop.screwHoleSize": "Ruuvikoko",
   "prop.screwHoleSizeCounterboreHint": "Asettaa tämänkokoisen kuusiokoloruuvin varren sekä kannan halkaisijan ja syvyyden: läpikulkureikä standardin ISO 273 keskisarjan mukaan ja tasaupotus standardin DIN 974-1 mukaan. Pituus pysyy ennallaan.",

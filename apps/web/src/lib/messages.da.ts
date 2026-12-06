@@ -4604,7 +4604,7 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "prop.driveSizePhillips": "Korsets spændvidde fra spids til spids.",
   "prop.driveSizeSlot": "Kærvens længde; bredden er en femtedel af den.",
   "prop.driveSizeRobertson": "Firkantens nøglevidde (nr. 2, rød, er 2,84 mm).",
-  "prop.washerSize": "Spændeskive",
+  "prop.washerSize": "Spændeskivestørrelse",
   "prop.washerSizeHint": "Sætter yder- og inderdiameter og tykkelse på en spændeskive til denne skruestørrelse efter ISO 7089.",
   "prop.screwHoleSize": "Skruestørrelse",
   "prop.screwHoleSizeCounterboreHint": "Sætter skaft, hoveddiameter og dybde til en unbrakoskrue i denne størrelse: frigangshul efter ISO 273, middel, forsænkning efter DIN 974-1. Længden bliver.",

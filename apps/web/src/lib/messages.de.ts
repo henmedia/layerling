@@ -4203,7 +4203,7 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "prop.driveSizePhillips": "Spannweite des Kreuzes von Spitze zu Spitze.",
   "prop.driveSizeSlot": "Länge des Schlitzes; seine Breite ist ein Fünftel davon.",
   "prop.driveSizeRobertson": "Schlüsselweite des Vierkants (Nr. 2, rot, misst 2,84 mm).",
-  "prop.washerSize": "Unterlegscheibe",
+  "prop.washerSize": "Unterlegscheibengröße",
   "prop.washerSizeHint": "Setzt Außen- und Innendurchmesser und Dicke einer Unterlegscheibe für diese Schraubengröße nach ISO 7089.",
   "prop.screwHoleSize": "Schraubengröße",
   "prop.screwHoleSizeCounterboreHint": "Setzt Schaft, Kopfdurchmesser und Tiefe für eine Zylinderkopfschraube dieser Größe: Durchgangsbohrung nach ISO 273, mittel, Senkung nach DIN 974-1. Die Länge bleibt.",

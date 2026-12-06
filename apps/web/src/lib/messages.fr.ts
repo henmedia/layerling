@@ -4190,7 +4190,7 @@ export const MESSAGES_FR: Partial<Record<MessageKey, string>> = {
   "prop.driveSizePhillips": "Envergure de la croix d'une pointe à l'autre.",
   "prop.driveSizeSlot": "Longueur de la fente ; sa largeur en est le cinquième.",
   "prop.driveSizeRobertson": "Surplat du carré (le n° 2, rouge, mesure 2,84 mm).",
-  "prop.washerSize": "Rondelle",
+  "prop.washerSize": "Taille de rondelle",
   "prop.washerSizeHint": "Règle les diamètres extérieur et intérieur et l'épaisseur d'une rondelle pour cette taille de vis, selon ISO 7089.",
   "prop.screwHoleSize": "Taille de vis",
   "prop.screwHoleSizeCounterboreHint": "Règle le fût, le diamètre et la profondeur de la tête pour une vis à tête cylindrique de cette taille : trou de passage ISO 273, moyen, lamage DIN 974-1. La longueur reste.",

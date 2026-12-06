@@ -4187,7 +4187,7 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "prop.driveSizePhillips": "십자(+) 끝에서 끝까지의 길이입니다.",
   "prop.driveSizeSlot": "일자(-) 홈의 길이입니다. 너비는 길이의 5분의 1입니다.",
   "prop.driveSizeRobertson": "사각 소켓의 맞변 거리입니다(#2 빨간색은 2.84 mm).",
-  "prop.washerSize": "와셔",
+  "prop.washerSize": "와셔 규격",
   "prop.washerSizeHint": "ISO 7089 규격에 따라 해당 나사 크기에 맞는 와셔의 바깥지름, 안지름 및 두께를 설정합니다.",
   "prop.screwHoleSize": "나사 규격",
   "prop.screwHoleSizeCounterboreHint": "해당 규격의 육각 소켓 볼트에 맞게 몸통, 머리 지름 및 깊이를 설정합니다. 관통 구멍은 ISO 273 보통급, 카운터보어는 DIN 974-1 규격을 따르며 길이는 유지됩니다.",

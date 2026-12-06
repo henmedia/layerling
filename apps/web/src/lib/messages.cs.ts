@@ -4266,7 +4266,7 @@ export const MESSAGES_CS: Record<MessageKey, string> = {
   "prop.driveSizePhillips": "Rozpětí kříže od špičky ke špičce.",
   "prop.driveSizeSlot": "Délka drážky; její šířka je pětina délky.",
   "prop.driveSizeRobertson": "Rozměr čtyřhranu přes plochy (č. 2, červený, měří 2,84 mm).",
-  "prop.washerSize": "Podložka",
+  "prop.washerSize": "Velikost podložky",
   "prop.washerSizeHint": "Nastaví vnější a vnitřní průměr a tloušťku podložky pro tuto velikost šroubu podle ISO 7089.",
   "prop.screwHoleSize": "Velikost šroubu",
   "prop.screwHoleSizeCounterboreHint": "Nastaví dřík, průměr a hloubku hlavy pro šroub s válcovou hlavou této velikosti: průchozí díra podle ISO 273, střední, zahloubení podle DIN 974-1. Délka zůstane.",

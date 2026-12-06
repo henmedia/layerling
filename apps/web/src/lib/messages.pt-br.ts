@@ -4193,7 +4193,7 @@ export const MESSAGES_PT_BR: Partial<Record<MessageKey, string>> = {
   "prop.driveSizePhillips": "Envergadura da cruz de ponta a ponta.",
   "prop.driveSizeSlot": "Comprimento da fenda; a largura é um quinto dele.",
   "prop.driveSizeRobertson": "Medida entre faces do quadrado (o nº 2, vermelho, mede 2,84 mm).",
-  "prop.washerSize": "Arruela",
+  "prop.washerSize": "Tamanho da arruela",
   "prop.washerSizeHint": "Define os diâmetros externo e interno e a espessura de uma arruela para este tamanho de parafuso, conforme a ISO 7089.",
   "prop.screwHoleSize": "Tamanho do parafuso",
   "prop.screwHoleSizeCounterboreHint": "Define haste, diâmetro e profundidade da cabeça para um parafuso de cabeça cilíndrica deste tamanho: furo passante ISO 273, médio, rebaixo DIN 974-1. O comprimento fica.",

@@ -4187,7 +4187,7 @@ export const MESSAGES_NB: Partial<Record<MessageKey, string>> = {
   "prop.driveSizePhillips": "Bredden på krysset fra spiss til spiss.",
   "prop.driveSizeSlot": "Lengden på sporet; bredden er en femtedel av den.",
   "prop.driveSizeRobertson": "Nøkkelvidden til firkantsporet (#2, rød, er 2,84 mm).",
-  "prop.washerSize": "Skive",
+  "prop.washerSize": "Skivestørrelse",
   "prop.washerSizeHint": "Angir ytre og indre diameter samt tykkelsen på en skive for denne skruestørrelsen, etter ISO 7089.",
   "prop.screwHoleSize": "Skruestørrelse",
   "prop.screwHoleSizeCounterboreHint": "Angir skaft, hodediameter og dybde for en sylinderhodeskrue i denne størrelsen: gjennomgangshull etter ISO 273, middels, plansenking etter DIN 974-1. Lengden forblir uendret.",

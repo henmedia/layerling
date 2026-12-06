@@ -4290,7 +4290,7 @@ export const MESSAGES_AR: Partial<Record<MessageKey, string>> = {
   "prop.driveSizePhillips": "امتداد الصليب من طرف إلى طرف.",
   "prop.driveSizeSlot": "طول الشق؛ عرضه خُمس طوله.",
   "prop.driveSizeRobertson": "عرض المربع بين الوجهين المتقابلين (رقم 2، الأحمر، 2.84 مم).",
-  "prop.washerSize": "حلقة",
+  "prop.washerSize": "مقاس الحلقة",
   "prop.washerSizeHint": "يضبط القطر الخارجي والداخلي وسماكة الحلقة لمقاس هذا البرغي وفق ISO 7089.",
   "prop.screwHoleSize": "مقاس البرغي",
   "prop.screwHoleSizeCounterboreHint": "يضبط الساق وقطر الرأس وعمقه لبرغي برأس أسطواني بهذا المقاس: ثقب خلوص وفق ISO 273، متوسط، وثقب متدرج وفق DIN 974-1. يبقى الطول.",

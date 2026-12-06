@@ -4203,7 +4203,7 @@ export const MESSAGES_HE: Partial<Record<MessageKey, string>> = {
   "prop.driveSizePhillips": "רוחב הצלב מקצה לקצה.",
   "prop.driveSizeSlot": "אורך החריץ; הרוחב שלו חמישית ממנו.",
   "prop.driveSizeRobertson": "המפתח של הריבוע (#2, אדום, הוא 2.84 מ״מ).",
-  "prop.washerSize": "דסקית",
+  "prop.washerSize": "גודל הדסקית",
   "prop.washerSizeHint": "קובע את הקוטר החיצוני והפנימי ואת העובי של דסקית לגודל הבורג הזה, לפי ISO 7089.",
   "prop.screwHoleSize": "גודל הבורג",
   "prop.screwHoleSizeCounterboreHint": "קובע גוף, קוטר ראש ועומק לבורג אלן בגודל הזה: חור מעבר לפי ISO 273, בינוני, שקיעה לפי DIN 974-1. האורך נשאר.",

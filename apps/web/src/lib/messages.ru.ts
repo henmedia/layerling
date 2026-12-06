@@ -4199,7 +4199,7 @@ export const MESSAGES_RU: Partial<Record<MessageKey, string>> = {
   "prop.driveSizePhillips": "Размах креста от конца до конца.",
   "prop.driveSizeSlot": "Длина шлица; его ширина — пятая часть длины.",
   "prop.driveSizeRobertson": "Размер квадрата под ключ (№ 2, красный, — 2,84 мм).",
-  "prop.washerSize": "Шайба",
+  "prop.washerSize": "Размер шайбы",
   "prop.washerSizeHint": "Задаёт наружный и внутренний диаметр и толщину шайбы для этого размера винта по ISO 7089.",
   "prop.screwHoleSize": "Размер винта",
   "prop.screwHoleSizeCounterboreHint": "Задаёт стержень, диаметр и глубину головки для винта с цилиндрической головкой этого размера: отверстие под крепёж по ISO 273, среднее, цековка по DIN 974-1. Длина сохраняется.",

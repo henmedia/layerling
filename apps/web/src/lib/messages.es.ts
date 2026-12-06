@@ -4283,7 +4283,7 @@ export const MESSAGES_ES: Partial<Record<MessageKey, string>> = {
   "prop.driveSizePhillips": "Anchura de la cruz de punta a punta.",
   "prop.driveSizeSlot": "Longitud de la ranura; su anchura es una quinta parte.",
   "prop.driveSizeRobertson": "Medida entre caras del cuadrado (el n.º 2, rojo, mide 2,84 mm).",
-  "prop.washerSize": "Arandela",
+  "prop.washerSize": "Tamaño de arandela",
   "prop.washerSizeHint": "Ajusta el diámetro exterior, el interior y el grosor de una arandela para este tamaño de tornillo, según ISO 7089.",
   "prop.screwHoleSize": "Tamaño de tornillo",
   "prop.screwHoleSizeCounterboreHint": "Ajusta el vástago, el diámetro y la profundidad de la cabeza para un tornillo de cabeza cilíndrica de este tamaño: agujero pasante ISO 273, medio, avellanado cilíndrico DIN 974-1. La longitud se mantiene.",

@@ -4204,7 +4204,7 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "prop.driveSizePhillips": "Spanwijdte van het kruis van punt tot punt.",
   "prop.driveSizeSlot": "Lengte van de sleuf; de breedte is een vijfde daarvan.",
   "prop.driveSizeRobertson": "Sleutelwijdte van het vierkant (nr. 2, rood, is 2,84 mm).",
-  "prop.washerSize": "Sluitring",
+  "prop.washerSize": "Sluitringmaat",
   "prop.washerSizeHint": "Zet buiten- en binnendiameter en dikte van een sluitring voor deze schroefmaat volgens ISO 7089.",
   "prop.screwHoleSize": "Schroefmaat",
   "prop.screwHoleSizeCounterboreHint": "Zet schacht, kopdiameter en diepte voor een cilinderkopschroef van deze maat: doorlaatgat ISO 273, middel, verzinking DIN 974-1. De lengte blijft.",

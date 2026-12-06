@@ -4169,7 +4169,7 @@ export const MESSAGES_PL: Partial<Record<MessageKey, string>> = {
   "prop.driveSizePhillips": "Rozpiętość krzyża od końca do końca.",
   "prop.driveSizeSlot": "Długość rowka; jego szerokość to jedna piąta długości.",
   "prop.driveSizeRobertson": "Rozmiar kwadratu między ściankami (nr 2, czerwony, ma 2,84 mm).",
-  "prop.washerSize": "Podkładka",
+  "prop.washerSize": "Rozmiar podkładki",
   "prop.washerSizeHint": "Ustawia średnicę zewnętrzną, wewnętrzną i grubość podkładki dla tego rozmiaru śruby według ISO 7089.",
   "prop.screwHoleSize": "Rozmiar śruby",
   "prop.screwHoleSizeCounterboreHint": "Ustawia trzpień, średnicę i głębokość łba dla śruby z łbem walcowym tego rozmiaru: otwór przelotowy wg ISO 273, średni, pogłębienie wg DIN 974-1. Długość zostaje.",
