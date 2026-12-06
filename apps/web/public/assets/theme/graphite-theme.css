@@ -8985,6 +8985,42 @@ html[data-theme="dark"]:where([data-palette="graphite"]) .qr-code-panel small.qr
   color: #ff8a70;
 }
 
+:where(html[data-theme="dark"][data-palette="graphite"]) .top-action-body .tool-insert-enlarge {
+  color: #3f3f3f;
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid #dddddd;
+}
+
+:where(html[data-theme="dark"][data-palette="graphite"]) .top-action-body .tool-insert-enlarge:hover {
+  border-color: #d07210;
+}
+
+:where(html[data-theme="dark"][data-palette="graphite"]) .tool-insert-shown-large {
+  color: #686868;
+}
+
+:where(html[data-theme="dark"][data-palette="graphite"]) .tool-insert-large {
+  color: var(--foreground);
+  background: #fcfcfc;
+  border: 1px solid #dddddd;
+  box-shadow: 0 18px 48px rgba(35, 35, 35, 0.28);
+}
+
+:where(html[data-theme="dark"][data-palette="graphite"]) .tool-insert-large-bar small {
+  color: #686868;
+}
+
+:where(html[data-theme="dark"][data-palette="graphite"]) .tool-insert-large-bar > button {
+  color: #3f3f3f;
+  background: #fff;
+  border: 1px solid #dddddd;
+}
+
+:where(html[data-theme="dark"][data-palette="graphite"]) .tool-insert-large-picture {
+  background: #fff;
+  border: 1px solid #dddddd;
+}
+
 :where(html[data-theme="dark"][data-palette="graphite"]) .tool-insert-paper select {
   color: #3f3f3f;
   background: #fff;
@@ -9015,8 +9051,22 @@ html[data-theme="dark"]:where([data-palette="graphite"]) .qr-code-panel small.qr
   stroke: #d07210;
 }
 
+:where(html[data-theme="dark"][data-palette="graphite"]) .tool-insert-pocket.dropped {
+  fill: rgba(120, 120, 120, 0.12);
+  stroke: #8a8f96;
+}
+
 :where(html[data-theme="dark"][data-palette="graphite"]) .tool-insert-grip {
   fill: rgba(47, 111, 179, 0.3);
+  stroke: #2f6fb3;
+}
+
+:where(html[data-theme="dark"][data-palette="graphite"]) .tool-insert-grip-middle {
+  fill: #2f6fb3;
+}
+
+:where(html[data-theme="dark"][data-palette="graphite"]) .tool-insert-grip-ghost {
+  fill: rgba(47, 111, 179, 0.12);
   stroke: #2f6fb3;
 }
 
@@ -9025,6 +9075,23 @@ html[data-theme="dark"]:where([data-palette="graphite"]) .qr-code-panel small.qr
 }
 
 html[data-theme="dark"]:where([data-palette="graphite"]) .tool-insert-paper select {
+  color: #cbcbcb;
+  background: #2d2d2d;
+  border-color: #4d4d4d;
+}
+
+html[data-theme="dark"]:where([data-palette="graphite"]) .tool-insert-large {
+  background: #262626;
+  border-color: #4d4d4d;
+}
+
+html[data-theme="dark"]:where([data-palette="graphite"]) .tool-insert-large-bar small,
+html[data-theme="dark"]:where([data-palette="graphite"]) .tool-insert-shown-large {
+  color: #a7a7a7;
+}
+
+html[data-theme="dark"]:where([data-palette="graphite"]) .top-action-body .tool-insert-enlarge,
+html[data-theme="dark"]:where([data-palette="graphite"]) .tool-insert-large-bar > button {
   color: #cbcbcb;
   background: #2d2d2d;
   border-color: #4d4d4d;
@@ -9988,6 +10055,53 @@ html[data-theme="dark"]:where([data-palette="graphite"]) .shape-inspector-header
 html[data-theme="dark"]:where([data-palette="graphite"]) .shape-inspector-header.movable .inspector-header-actions .inspector-header-icon.active:hover {
   color: #ffffff;
   background: #b85f08;
+}
+
+:where(html[data-theme="dark"][data-palette="graphite"]) .pinned-size-guides marker path {
+  fill: rgba(33, 33, 33, 0.88);
+}
+
+html[data-theme="dark"]:where([data-palette="graphite"]) .pinned-size-guides .dimension-extension,
+html[data-theme="dark"]:where([data-palette="graphite"]) .pinned-size-guides .dimension-line {
+  stroke: rgba(231, 231, 231, 0.88);
+}
+
+html[data-theme="dark"]:where([data-palette="graphite"]) .pinned-size-guides marker path {
+  fill: rgba(231, 231, 231, 0.88);
+}
+
+:where(html[data-theme="dark"][data-palette="graphite"]) .dimension-pin {
+  background: rgba(255, 255, 255, 0.94);
+  border: 1px solid rgba(227, 227, 227, 0.86);
+  color: #595959;
+  box-shadow: 0 1px 4px rgba(44, 44, 44, 0.09);
+}
+
+:where(html[data-theme="dark"][data-palette="graphite"]) .dimension-pin svg {
+  fill: currentColor;
+}
+
+:where(html[data-theme="dark"][data-palette="graphite"]) .dimension-pin:hover,
+:where(html[data-theme="dark"][data-palette="graphite"]) .dimension-pin:focus-visible {
+  color: #e17709;
+  outline: none;
+}
+
+:where(html[data-theme="dark"][data-palette="graphite"]) .dimension-pin.pinned {
+  color: #fff;
+  background: #e17709;
+  border-color: #b45a00;
+}
+
+html[data-theme="dark"]:where([data-palette="graphite"]) .dimension-pin:not(.pinned) {
+  background: rgba(43, 43, 43, 0.94);
+  border-color: rgba(92, 92, 92, 0.7);
+  color: #c8c8c8;
+}
+
+html[data-theme="dark"]:where([data-palette="graphite"]) .dimension-pin:not(.pinned):hover,
+html[data-theme="dark"]:where([data-palette="graphite"]) .dimension-pin:not(.pinned):focus-visible {
+  color: #e17709;
 }
 
 :where(html[data-theme="dark"][data-palette="graphite"]) .dashboard-welcome-hide {

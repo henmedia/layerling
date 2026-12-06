@@ -5,13 +5,16 @@ import {
   drawingExtent,
   drawingPicture,
   normalizeToolInsertSettings,
+  pocketContains,
   pocketOutline,
   pocketPathData,
   pocketRingPoints,
   pocketSketchProfile,
+  pocketsWithout,
   svgUnitInMm,
   TOOL_INSERT_DEFAULTS,
   toolField,
+  toolInsertChamfer,
   toolInsertGripPlaces,
   toolInsertPlan,
   type ToolPicture,
@@ -119,6 +122,47 @@ describe("toolField and pocketOutline", () => {
     pocketRingPoints(rings[0]).forEach(({ x, y }) => expect(Math.abs(Math.hypot(x - 40, y - 30) - 20)).toBeLessThan(0.5));
   });
 
+  it("smooths a ragged edge into a straight one, without cutting into the tool (#2427)", () => {
+    // The bar, its top edge ragged: a notch of 1 mm deep and 1.5 mm wide every 3 mm, as a poorly lit photo leaves it.
+    const ragged = sheet(120, 70, (x, y) => (inBox(x, y, 30, 25, 60, 20) && !(x > 33 && x < 87 && y < 26 && x % 3 < 1.5) ? STEEL : null));
+    const field = toolField(ragged, 60);
+    const topOf = (smoothing: number) => {
+      const { rings } = pocketOutline(field, 0, smoothing);
+      expect(rings).toHaveLength(1);
+      return pocketRingPoints(rings[0]).filter(({ x, y }) => x > 36 && x < 84 && y < 35).map(({ y }) => y);
+    };
+    const rough = topOf(0);
+    expect(Math.max(...rough) - Math.min(...rough)).toBeGreaterThan(0.7);
+    const smooth = topOf(2);
+    expect(Math.max(...smooth) - Math.min(...smooth)).toBeLessThan(0.3);
+    expect(Math.max(...smooth)).toBeLessThan(25.3);
+    // Every spot of the tool lies inside the smoothed pocket: it only grows.
+    const { rings } = pocketOutline(field, 0, 2);
+    for (let x = 30.3; x < 90; x += 0.7) for (const y of [25.3, 35, 44.7]) expect(pocketContains(rings[0], { x, y })).toBe(true);
+  });
+
+  it("smooths every pocket on its own, so two tools near each other keep a pocket each", () => {
+    const two = sheet(120, 70, (x, y) => (inBox(x, y, 10, 10, 40, 15) || inBox(x, y, 10, 31, 40, 15) ? STEEL : null));
+    const field = toolField(two, 60);
+    expect(pocketOutline(field, 1, 5).rings).toHaveLength(2);
+    // A straight tool is left as it is.
+    const plain = pocketOutline(field, 1, 0).box!;
+    const smoothed = pocketOutline(field, 1, 5).box!;
+    expect(Math.abs(smoothed.minX - plain.minX) + Math.abs(smoothed.maxY - plain.maxY)).toBeLessThan(0.3);
+  });
+
+  it("takes out the pockets a spot lies in, and keeps the rest", () => {
+    const picture = sheet(120, 70, (x, y) => (inBox(x, y, 30, 25, 60, 20) || inBox(x, y, 100, 10, 6, 6) ? STEEL : null));
+    const outline = pocketOutline(toolField(picture, 60), 0.5);
+    expect(outline.rings).toHaveLength(2);
+    expect(pocketsWithout(outline, [])).toBe(outline);
+    const kept = pocketsWithout(outline, [{ x: 103, y: 13 }]);
+    expect(kept.rings).toHaveLength(1);
+    expect(kept.box!.maxX).toBeLessThan(91);
+    // A spot on the paper takes nothing out.
+    expect(pocketsWithout(outline, [{ x: 10, y: 60 }]).rings).toHaveLength(2);
+  });
+
   it("leaves out specks and takes a coloured tool as well as a dark one", () => {
     const picture = sheet(120, 70, (x, y) => (inBox(x, y, 30, 25, 60, 20) ? [200, 40, 30] : inBox(x, y, 100, 10, 2, 2) ? STEEL : null));
     const { rings, box } = pocketOutline(toolField(picture, defaultToolSensitivity(picture)), 0);
@@ -167,6 +211,13 @@ describe("normalizeToolInsertSettings", () => {
     expect(normalizeToolInsertSettings({ base: "drawer" as never }).base).toBe("box");
   });
 
+  it("takes a bevel of 0 to 5 mm and a grip recess straight or round, straight and square unless set", () => {
+    expect(TOOL_INSERT_DEFAULTS).toMatchObject({ chamfer: 0, gripShape: "straight" });
+    expect(normalizeToolInsertSettings({ chamfer: 1.234, gripShape: "round" })).toMatchObject({ chamfer: 1.23, gripShape: "round" });
+    expect(normalizeToolInsertSettings({ chamfer: 9, gripShape: "oval" as never })).toMatchObject({ chamfer: 5, gripShape: "straight" });
+    expect(normalizeToolInsertSettings({ chamfer: -1 }).chamfer).toBe(0);
+  });
+
   it("keeps the grips that have a place, each with a name", () => {
     const { grips } = normalizeToolInsertSettings({ grips: [{ id: "a", x: 10.004, y: 20 }, { id: "", x: 1, y: 2 }, { id: "c", x: Number.NaN, y: 3 }] });
     expect(grips).toEqual([{ id: "a", x: 10, y: 20 }, { id: "grip-2", x: 1, y: 2 }]);
@@ -201,6 +252,19 @@ describe("toolInsertPlan", () => {
     expect(toolInsertPlan({ ...TOOL_INSERT_DEFAULTS, base: "gridfinity" }, { minX: 0, minY: 0, maxX: 260, maxY: 30 }).problem).toBe("tooLarge");
     expect(toolInsertPlan({ ...TOOL_INSERT_DEFAULTS, base: "gridfinity" }, { minX: 0, minY: 0, maxX: 249, maxY: 30 }).problem).toBeNull();
     expect(toolInsertPlan(TOOL_INSERT_DEFAULTS, null).problem).toBe("empty");
+  });
+
+  it("bevels the pockets as set, but no deeper than they are and never through the insert's side", () => {
+    // A rim of 5 mm leaves 4.2 mm beside the thinnest wall of 0.8 mm.
+    const settings = { ...TOOL_INSERT_DEFAULTS, rim: 5, chamfer: 1.5 };
+    const plan = toolInsertPlan(settings, box);
+    expect(toolInsertChamfer(settings, plan, 10)).toBe(1.5);
+    expect(toolInsertChamfer(settings, plan, 1)).toBe(1);
+    expect(toolInsertChamfer({ ...settings, chamfer: 5 }, plan, 10)).toBe(4.2);
+    expect(toolInsertChamfer({ ...settings, chamfer: 0 }, plan, 10)).toBe(0);
+    // A box of a set size just as large as the pockets need leaves no room for a bevel.
+    const tight = { ...TOOL_INSERT_DEFAULTS, fixedSize: true, width: 63.6, depth: 40, chamfer: 2 };
+    expect(toolInsertChamfer(tight, toolInsertPlan(tight, box), 10)).toBe(0);
   });
 
   it("places the grips from the insert's middle and drops one that does not reach it", () => {

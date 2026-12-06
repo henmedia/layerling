@@ -214,14 +214,19 @@ Fotóhoz tedd a szerszámokat egy papírlapra egy sötétebb asztalon, úgy, aho
 
 A {{ui:toolInsert.view}} alatt a {{ui:toolInsert.view.sheet}} a fotót mutatja, kerettel a papírlap körül. Ha a keret egyik sarka nincs a helyén, vagy a program nem talált papírlapot, húzd a négy sarkot a papírlap sarkaira. A fotóról lemaradt sarkot a fotó körüli szürke szegélybe húzhatod, oda, ahol valójában van; a lapnak a fotón nem látszó része üres papírnak számít. A {{ui:toolInsert.view.pockets}} a kiegyenesített papírlapot mutatja a rárajzolt fészkekkel. Az {{ui:toolInsert.sensitivity}} azt állítja be, mennyi számít a fotóból szerszámnak: növeld, ha egy világos vagy fényes szerszámnak csak egy részét ismeri fel, és csökkentsd, ha az árnyékok is belekerülnek. Az apró foltok kimaradnak, a szerszámban lévő lyuk pedig, például egy csillagkulcs gyűrűjének a közepe, kitöltődik, így a szerszám egyetlen fészekben fekszik.
 
+Ha valamit szerszámnak vett, ami nem az - egy foltot, árnyékot, jelet a papíron -, válaszd a {{ui:toolInsert.clickMode}} alatt a {{ui:toolInsert.clickMode.pocket}} lehetőséget, és kattints a fészkébe: szaggatott vonallal rajzolódik, és kimarad a betétből. Egy második kattintás visszahozza. A kép jobb felső sarkában lévő gomb ({{ui:toolInsert.enlarge}}) nagyban mutatja a képet a szerkesztő fölött, hogy a sarkokat és az ujjmélyedéseket pontosan helyezhesd el; ugyanez a gomb vagy az Escape ismét kicsivé teszi.
+
 SVG-fájlnál minden zárt körvonal egy szerszám. A {{ui:toolInsert.drawingWidth}} azt adja meg, milyen széles az egész rajz mm-ben; kezdetben az SVG saját mérete áll ott.
 
 A többi beállítás mindkettőnél ugyanaz:
 
 - **{{ui:toolInsert.clearance}}:** a hézag a szerszám és a fészke fala között, 0 és 5 mm között. 0,5 mm-rel a szerszám könnyen betehető és kivehető, de nem csúszkál. Azok a szerszámok, amelyek e hézag kétszeresénél közelebb fekszenek egymáshoz, közös fészket kapnak.
+- **{{ui:toolInsert.smoothing}}:** simítja a fészkek körvonalait, 0 és 5 mm között. Az ennek kétszeresénél keskenyebb horpadások és fogazott lépcsők kitöltődnek, így a fotón lévő durva él tiszta, egyenes fészket ad. A fészkek csak nőnek, így minden szerszám továbbra is belefér; a kétszeresnél keskenyebb rés, például egy villáskulcs pofái, szintén kitöltődik. 0 meghagyja a körvonalakat úgy, ahogy találta.
 - **{{ui:toolInsert.pocketDepth}}:** milyen mélyek a fészkek, 1 és 120 mm között. Minden fészek egyformán mély; a legvastagabb szerszám vastagságának nagyjából a fele jól megtartja, és még könnyen megfogható marad.
 - **{{ui:toolInsert.floor}}:** ami a fészkek alatt megmarad, legalább 0,6 mm.
-- **{{ui:toolInsert.gripDiameter}}:** az ujjmélyedések szélessége, 8 és 50 mm között. Kattints a {{ui:toolInsert.view.pockets}} képbe, és egy kerek mélyedés kerül oda, amely olyan mély, mint a fészkek, hogy az ujjad a szerszám alá férjen - a legjobb helye keresztben egy száron, félig mellette. Az ujjmélyedést húzással áthelyezheted, újabb kattintással eltávolíthatod; legfeljebb 24 lehet.
+- **{{ui:toolInsert.chamfer}}:** 45°-ban letöri a fészkek felső éleit, 0–5 mm-ig, így a szerszám könnyebben a helyére csúszik. 0 esetén az él egyenes marad. A letörés 0,2 mm-es lépcsőkben készül, lépcsőnként egy nyomtatási réteg, és sosem vágja át a betét oldalát.
+- **{{ui:toolInsert.gripDiameter}}:** az ujjmélyedések szélessége, 8 és 50 mm között. Kattints a {{ui:toolInsert.view.pockets}} képbe, és egy kerek mélyedés kerül oda, amely olyan mély, mint a fészkek, hogy az ujjad a szerszám alá férjen - a legjobb helye keresztben egy száron, félig mellette. Az ujjmélyedést húzással áthelyezheted, újabb kattintással eltávolíthatod; legfeljebb 24 lehet. Egy pont jelöli minden mélyedés közepét, és egy szaggatott kör mutatja, hová tesz a következő kattintás egyet.
+- **{{ui:toolInsert.gripShape}}:** A {{ui:toolInsert.gripShape.straight}} függőlegesen megy le, lapos aljjal; a {{ui:toolInsert.gripShape.round}} tálszerűen vájja ki a mélyedést a fészkek aljáig, ami kíméletesebb az ujjnak.
 
 A {{ui:toolInsert.base}} alatt választod ki, mihez készül a betét:
 

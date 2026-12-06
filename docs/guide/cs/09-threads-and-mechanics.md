@@ -214,14 +214,19 @@ Pro fotografii položte nástroje na list papíru na tmavším stole tak, jak ma
 
 {{ui:toolInsert.view.sheet}} u volby {{ui:toolInsert.view}} ukáže fotografii s rámečkem kolem listu. Pokud některý roh rámečku nesedí nebo list nebyl nalezen, přetáhněte čtyři rohy na rohy listu. Roh, který fotka ořízla, můžete vytáhnout do šedého okraje kolem fotky, tam, kde leží; část listu, kterou fotka neukazuje, se bere jako prázdný papír. {{ui:toolInsert.view.pockets}} ukáže narovnaný list se zakreslenými lůžky. {{ui:toolInsert.sensitivity}} určuje, kolik z fotografie se počítá jako nástroj: zvyšte ji, když se světlý nebo lesklý nástroj zachytí jen zčásti, a snižte ji, když se přiberou i stíny. Drobné skvrnky se vynechají a otvor v nástroji, třeba oko očkového klíče, se vyplní, takže nástroj leží v jednom lůžku.
 
+Pokud bylo za nástroj vzato něco, co nástrojem není - skvrna, stín, značka na papíře -, zvolte pod {{ui:toolInsert.clickMode}} možnost {{ui:toolInsert.clickMode.pocket}} a klikněte do jeho lůžka: vykreslí se čárkovaně a do vložky se nedostane. Druhé kliknutí ho vrátí. Tlačítko v pravém horním rohu obrázku ({{ui:toolInsert.enlarge}}) ukáže obrázek velký přes editor, abyste mohli přesně nastavit rohy a prohlubně pro prsty; totéž tlačítko nebo Escape ho opět zmenší.
+
 U souboru SVG je každý uzavřený obrys jedním nástrojem. {{ui:toolInsert.drawingWidth}} určuje, jak široká je celá kresba v mm; na začátku je tam vlastní velikost souboru SVG.
 
 Ostatní nastavení jsou pro obojí stejná:
 
 - **{{ui:toolInsert.clearance}}:** mezera mezi nástrojem a stěnou jeho lůžka, 0 až 5 mm. S 0,5 mm jde nástroj snadno dovnitř i ven a přitom se neposouvá. Nástroje, které leží blíž u sebe než dvojnásobek této mezery, mají jedno společné lůžko.
+- **{{ui:toolInsert.smoothing}}:** vyhladí obrysy lůžek, 0 až 5 mm. Důlky a zubaté schůdky užší než dvojnásobek této hodnoty se vyplní, takže hrubý okraj na fotce dá čisté, rovné lůžko. Lůžka se jen zvětšují, každý nástroj tedy dál pasuje; vyplní se i mezera užší než dvojnásobek, třeba čelisti klíče. 0 ponechá obrysy, jak byly nalezeny.
 - **{{ui:toolInsert.pocketDepth}}:** jak hluboká lůžka jsou, 1 až 120 mm. Všechna lůžka jsou stejně hluboká; asi polovina tloušťky nejtlustšího nástroje ho dobře drží a přitom se dá ještě snadno uchopit.
 - **{{ui:toolInsert.floor}}:** co zůstane pod lůžky, od 0,6 mm.
-- **{{ui:toolInsert.gripDiameter}}:** šířka prohlubní pro prsty, 8 až 50 mm. Kliknutím do obrázku {{ui:toolInsert.view.pockets}} vložíte kulatou prohlubeň hlubokou jako lůžka, aby se prst dostal pod nástroj - nejlépe napříč přes dřík, napůl vedle něj. Tažením prohlubeň posunete, dalším kliknutím na ni ji odstraníte; může jich být až 24.
+- **{{ui:toolInsert.chamfer}}:** srazí horní hrany lůžek pod úhlem 45°, 0 až 5 mm, aby nástroj snáz zapadl. Při 0 zůstane hrana ostrá. Sražení vzniká po krocích 0,2 mm, po jedné tiskové vrstvě, a nikdy neprořízne bok vložky.
+- **{{ui:toolInsert.gripDiameter}}:** šířka prohlubní pro prsty, 8 až 50 mm. Kliknutím do obrázku {{ui:toolInsert.view.pockets}} vložíte kulatou prohlubeň hlubokou jako lůžka, aby se prst dostal pod nástroj - nejlépe napříč přes dřík, napůl vedle něj. Tažením prohlubeň posunete, dalším kliknutím na ni ji odstraníte; může jich být až 24. Tečka označuje střed každé prohlubně a čárkovaný kruh ukazuje, kam další kliknutí jednu přidá.
+- **{{ui:toolInsert.gripShape}}:** {{ui:toolInsert.gripShape.straight}} jde svisle dolů a má rovné dno; {{ui:toolInsert.gripShape.round}} vyhloubí prohlubeň jako misku až ke dnu lůžek, což je příjemnější pro prst.
 
 V poli {{ui:toolInsert.base}} zvolíte, k čemu vložka je:
 

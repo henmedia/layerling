@@ -214,14 +214,19 @@ Til et foto lægger du værktøjet på et ark papir på et mørkere bord, sådan
 
 {{ui:toolInsert.view.sheet}} under {{ui:toolInsert.view}} viser fotoet med en ramme om arket. Sidder et hjørne af rammen forkert, eller blev der ikke fundet noget ark, så træk de fire hjørner hen på arkets hjørner. Et hjørne, som billedet har skåret af, kan trækkes ud i den grå kant rundt om billedet, hen hvor det ligger; den del af arket, som billedet ikke viser, regnes som blankt papir. {{ui:toolInsert.view.pockets}} viser arket rettet op, med lommerne tegnet ind. {{ui:toolInsert.sensitivity}} bestemmer, hvor meget af fotoet der tæller som værktøj: sæt den op, når et lyst eller blankt værktøj kun bliver fundet delvist, og ned, når skygger kommer med. Små pletter udelades, og et hul i et værktøj, som øjet i en ringnøgle, fyldes ud, så værktøjet ligger i én lomme.
 
+Hvis noget, der ikke er et værktøj, blev taget for et - en plet, en skygge, et mærke på papiret - så vælg {{ui:toolInsert.clickMode.pocket}} under {{ui:toolInsert.clickMode}} og klik i dets lomme: den tegnes stiplet og kommer ikke med i indsatsen. Et nyt klik henter den tilbage. Knappen i billedets øverste højre hjørne ({{ui:toolInsert.enlarge}}) viser billedet stort over editoren, så du kan sætte hjørnerne og fingergrebene præcist; samme knap eller Escape gør det lille igen.
+
 I en SVG-fil er hvert lukket omrids et værktøj. {{ui:toolInsert.drawingWidth}} bestemmer, hvor bred hele tegningen er i mm; den starter på SVG-filens egen størrelse.
 
 De øvrige indstillinger er ens for begge:
 
 - **{{ui:toolInsert.clearance}}:** afstanden mellem et værktøj og væggen i dets lomme, 0 til 5 mm. Med 0,5 mm er et værktøj let at lægge i og tage op, uden at det ligger og glider. Værktøj, der ligger tættere på hinanden end to gange denne afstand, deler én lomme.
+- **{{ui:toolInsert.smoothing}}:** udglatter lommernes omrids, 0 til 5 mm. Buler og takkede trin, der er smallere end det dobbelte, udfyldes, så en ru kant i fotoet giver en ren, lige lomme. Lommerne bliver kun større, så hvert værktøj passer stadig; et mellemrum smallere end det dobbelte, fx kæberne på en gaffelnøgle, udfyldes også. 0 beholder omridsene, som de blev fundet.
 - **{{ui:toolInsert.pocketDepth}}:** hvor dybe lommerne er, 1 til 120 mm. Alle lommer er lige dybe; cirka halvdelen af det tykkeste værktøjs tykkelse holder det godt og gør det stadig let at få fat i.
 - **{{ui:toolInsert.floor}}:** det, der bliver stående under lommerne, fra 0,6 mm.
-- **{{ui:toolInsert.gripDiameter}}:** fingergrebenes bredde, 8 til 50 mm. Klik i billedet {{ui:toolInsert.view.pockets}} for at sætte en rund fordybning, der er lige så dyb som lommerne, så en finger kan komme ind under værktøjet - bedst på tværs af et skaft, halvt ved siden af. Træk i et fingergreb for at flytte det, klik på det igen for at fjerne det; der kan være op til 24.
+- **{{ui:toolInsert.chamfer}}:** affaser lommernes øverste kanter i 45°, 0 til 5 mm, så et værktøj lettere falder på plads. Med 0 forbliver kanten lige. Affasningen bygges i trin på 0,2 mm, ét printlag hver, og skærer aldrig gennem indsatsens side.
+- **{{ui:toolInsert.gripDiameter}}:** fingergrebenes bredde, 8 til 50 mm. Klik i billedet {{ui:toolInsert.view.pockets}} for at sætte en rund fordybning, der er lige så dyb som lommerne, så en finger kan komme ind under værktøjet - bedst på tværs af et skaft, halvt ved siden af. Træk i et fingergreb for at flytte det, klik på det igen for at fjerne det; der kan være op til 24. En prik markerer midten af hvert greb, og en stiplet cirkel viser, hvor det næste klik sætter et.
+- **{{ui:toolInsert.gripShape}}:** {{ui:toolInsert.gripShape.straight}} går lodret ned med en flad bund; {{ui:toolInsert.gripShape.round}} huler grebet ud som en skål ned til lommernes bund, hvilket er rarere for fingeren.
 
 Under {{ui:toolInsert.base}} vælger du, hvad indsatsen er til:
 

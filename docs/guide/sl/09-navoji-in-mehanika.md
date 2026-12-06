@@ -214,14 +214,19 @@ Za fotografijo položi orodja na list papirja na temnejši mizi, tako kot naj le
 
 {{ui:toolInsert.view.sheet}} pod {{ui:toolInsert.view}} pokaže fotografijo z okvirom okoli lista. Če kateri vogal okvira ni na mestu ali lista ni bilo mogoče najti, povleci štiri vogale na vogale lista. Vogal, ki ga je fotografija odrezala, lahko povlečete v sivi rob okoli fotografije, tja, kjer leži; del lista, ki ga fotografija ne kaže, šteje kot prazen papir. {{ui:toolInsert.view.pockets}} pokaže poravnan list z vrisanimi ležišči. {{ui:toolInsert.sensitivity}} določa, koliko fotografije šteje za orodje: zvišaj jo, če svetlo ali svetleče orodje ni zajeto v celoti, in znižaj jo, če so zajete tudi sence. Drobne pike se izpustijo, luknja v orodju, na primer oko obročnega ključa, pa se zapolni, tako da orodje leži v enem ležišču.
 
+Če je bilo za orodje vzeto nekaj, kar ni orodje - madež, senca, oznaka na papirju -, izberite {{ui:toolInsert.clickMode.pocket}} pod {{ui:toolInsert.clickMode}} in kliknite v njegovo ležišče: nariše se črtkano in ostane zunaj vložka. Drugi klik ga vrne. Gumb v zgornjem desnem kotu slike ({{ui:toolInsert.enlarge}}) pokaže sliko veliko nad urejevalnikom, da lahko natančno postavite vogale in vdolbine za prste; isti gumb ali Escape jo spet pomanjša.
+
 Pri datoteki SVG je vsak sklenjen obris eno orodje. {{ui:toolInsert.drawingWidth}} določa, kako široka je cela risba v mm; na začetku je tam lastna velikost datoteke SVG.
 
 Druge nastavitve so za oboje enake:
 
 - **{{ui:toolInsert.clearance}}:** reža med orodjem in steno njegovega ležišča, 0 do 5 mm. Z 0,5 mm gre orodje zlahka noter in ven, pa vendar ne drsi sem in tja. Orodja, ki ležijo bliže skupaj kot dvakratnik te reže, si delijo eno ležišče.
+- **{{ui:toolInsert.smoothing}}:** zgladi obrise ležišč, od 0 do 5 mm. Vdolbine in nazobčane stopničke, ožje od dvakratnika, se zapolnijo, zato hrapav rob na fotografiji da čisto, ravno ležišče. Ležišča se le povečajo, zato vsako orodje še vedno pristane; zapolni se tudi reža, ožja od dvakratnika, na primer čeljusti viličastega ključa. 0 pusti obrise, kot so bili najdeni.
 - **{{ui:toolInsert.pocketDepth}}:** kako globoka so ležišča, 1 do 120 mm. Vsa ležišča so enako globoka; približno polovica debeline najdebelejšega orodja ga dobro drži, pa ga je še vedno lahko prijeti.
 - **{{ui:toolInsert.floor}}:** kar ostane pod ležišči, od 0,6 mm naprej.
-- **{{ui:toolInsert.gripDiameter}}:** širina vdolbin za prste, 8 do 50 mm. Klikni v sliko {{ui:toolInsert.view.pockets}}, da postaviš okroglo vdolbino, globoko kot ležišča, da prst pride pod orodje - najbolje počez čez steblo, napol ob njem. Povleci vdolbino, da jo premakneš, klikni jo znova, da jo odstraniš; lahko jih je do 24.
+- **{{ui:toolInsert.chamfer}}:** posname zgornje robove ležišč pod 45°, od 0 do 5 mm, da orodje laže pade na mesto. Pri 0 ostane rob raven. Posnetje nastane v stopnicah po 0,2 mm, po en tiskalni sloj, in nikoli ne prereže stranice vložka.
+- **{{ui:toolInsert.gripDiameter}}:** širina vdolbin za prste, 8 do 50 mm. Klikni v sliko {{ui:toolInsert.view.pockets}}, da postaviš okroglo vdolbino, globoko kot ležišča, da prst pride pod orodje - najbolje počez čez steblo, napol ob njem. Povleci vdolbino, da jo premakneš, klikni jo znova, da jo odstraniš; lahko jih je do 24. Pika označuje sredino vsake vdolbine, črtkan krog pa kaže, kam jo bo postavil naslednji klik.
+- **{{ui:toolInsert.gripShape}}:** {{ui:toolInsert.gripShape.straight}} gre navpično navzdol z ravnim dnom; {{ui:toolInsert.gripShape.round}} izdolbe vdolbino kot skodelico do dna ležišč, kar je prijetnejše za prst.
 
 Pod {{ui:toolInsert.base}} izbereš, za kaj je vložek:
 

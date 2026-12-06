@@ -214,14 +214,19 @@ Pentru o fotografie, pune sculele pe o foaie de hârtie, pe o masă mai închis�
 
 {{ui:toolInsert.view.sheet}} la {{ui:toolInsert.view}} arată fotografia cu un cadru în jurul foii. Dacă un colț al cadrului nu se potrivește sau nu a fost găsită nicio foaie, trage cele patru colțuri pe colțurile foii. Un colț pe care fotografia l-a tăiat poate fi tras în marginea gri din jurul fotografiei, acolo unde se află; partea foii pe care fotografia nu o arată contează ca hârtie albă. {{ui:toolInsert.view.pockets}} arată foaia îndreptată, cu locașurile desenate pe ea. {{ui:toolInsert.sensitivity}} stabilește cât din fotografie contează drept sculă: mărește-o când o sculă deschisă la culoare sau lucioasă este găsită doar în parte, micșoreaz-o când sunt luate și umbre. Petele mici sunt lăsate deoparte, iar o gaură dintr-o sculă, ca ochiul unei chei inelare, este umplută, astfel încât scula stă într-un singur locaș.
 
+Dacă ceva ce nu e sculă a fost luat drept sculă - o pată, o umbră, un semn pe hârtie -, alege {{ui:toolInsert.clickMode.pocket}} la {{ui:toolInsert.clickMode}} și fă clic în locașul lui: este desenat punctat și lăsat afară din inserție. Un al doilea clic îl pune înapoi. Butonul din colțul dreapta sus al imaginii ({{ui:toolInsert.enlarge}}) arată imaginea mare peste editor, ca să așezi exact colțurile și scobiturile pentru deget; același buton sau Escape o face din nou mică.
+
 Pentru un fișier SVG, fiecare contur închis este o sculă. {{ui:toolInsert.drawingWidth}} stabilește cât de lat este tot desenul, în mm; pornește de la mărimea proprie a fișierului SVG.
 
 Celelalte setări sunt la fel pentru amândouă:
 
 - **{{ui:toolInsert.clearance}}:** spațiul dintre o sculă și peretele locașului ei, de la 0 la 5 mm. Cu 0,5 mm, o sculă intră și iese ușor, fără să alunece încoace și încolo. Sculele care stau mai aproape una de alta decât de două ori acest spațiu împart un locaș.
+- **{{ui:toolInsert.smoothing}}:** netezește contururile locașurilor, de la 0 la 5 mm. Adânciturile și treptele zimțate mai înguste decât dublul valorii sunt umplute, așa că o margine aspră din fotografie dă un locaș curat și drept. Locașurile doar cresc, așa că fiecare sculă încape în continuare; o deschidere mai îngustă decât dublul, ca fălcile unei chei fixe, este umplută și ea. 0 păstrează contururile așa cum au fost găsite.
 - **{{ui:toolInsert.pocketDepth}}:** cât de adânci sunt locașurile, de la 1 la 120 mm. Toate locașurile sunt la fel de adânci; cam jumătate din grosimea celei mai groase scule o ține bine și o lasă totuși ușor de apucat.
 - **{{ui:toolInsert.floor}}:** ce rămâne sub locașuri, de la 0,6 mm.
-- **{{ui:toolInsert.gripDiameter}}:** lățimea scobiturilor pentru deget, de la 8 la 50 mm. Fă clic în imaginea {{ui:toolInsert.view.pockets}} ca să pui o scobitură rotundă, la fel de adâncă precum locașurile, astfel încât un deget să ajungă sub sculă - cel mai bine de-a curmezișul unei tije, pe jumătate lângă ea. Trage o scobitură ca s-o muți, fă din nou clic pe ea ca s-o scoți; pot fi până la 24.
+- **{{ui:toolInsert.chamfer}}:** teșește la 45° marginile de sus ale locașurilor, de la 0 la 5 mm, ca unealta să intre mai ușor. Cu 0 marginea rămâne dreaptă. Teșitura se face în trepte de 0,2 mm, câte un strat de imprimare fiecare, și nu taie niciodată prin peretele inserției.
+- **{{ui:toolInsert.gripDiameter}}:** lățimea scobiturilor pentru deget, de la 8 la 50 mm. Fă clic în imaginea {{ui:toolInsert.view.pockets}} ca să pui o scobitură rotundă, la fel de adâncă precum locașurile, astfel încât un deget să ajungă sub sculă - cel mai bine de-a curmezișul unei tije, pe jumătate lângă ea. Trage o scobitură ca s-o muți, fă din nou clic pe ea ca s-o scoți; pot fi până la 24. Un punct marchează mijlocul fiecărei scobituri, iar un cerc punctat arată unde următorul clic pune una.
+- **{{ui:toolInsert.gripShape}}:** {{ui:toolInsert.gripShape.straight}} coboară vertical, cu fundul plat; {{ui:toolInsert.gripShape.round}} scobește adâncitura ca pe un bol până la fundul locașurilor, mai blând cu degetul.
 
 La {{ui:toolInsert.base}} alegi pentru ce este inserția:
 

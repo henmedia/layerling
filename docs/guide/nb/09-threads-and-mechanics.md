@@ -214,14 +214,19 @@ For et foto legger du verktøyene på et papirark på et mørkere bord, slik de 
 
 {{ui:toolInsert.view.sheet}} under {{ui:toolInsert.view}} viser bildet med en ramme rundt arket. Hvis et hjørne av rammen sitter feil, eller hvis det ikke ble funnet noe ark, drar du de fire hjørnene til hjørnene av arket. Et hjørne som bildet har kuttet bort, kan dras ut i den grå kanten rundt bildet, dit det ligger; den delen av arket som bildet ikke viser, regnes som blankt papir. {{ui:toolInsert.view.pockets}} viser arket rettet opp, med lommene tegnet inn. {{ui:toolInsert.sensitivity}} bestemmer hvor mye av bildet som regnes som verktøy: øk den når et lyst eller blankt verktøy bare blir funnet delvis, og senk den når skygger blir tatt med. Små flekker utelates, og et hull i et verktøy, som øyet på en ringnøkkel, fylles, slik at verktøyet ligger i én lomme.
 
+Hvis noe som ikke er et verktøy, ble tatt for et - en flekk, en skygge, et merke på papiret - velger du {{ui:toolInsert.clickMode.pocket}} under {{ui:toolInsert.clickMode}} og klikker i lommen: den tegnes stiplet og blir ikke med i innsatsen. Et nytt klikk setter den tilbake. Knappen i bildets øvre høyre hjørne ({{ui:toolInsert.enlarge}}) viser bildet stort over editoren, så du kan sette hjørnene og fingergrepene nøyaktig; samme knapp eller Escape gjør det lite igjen.
+
 For en SVG-fil er hvert lukket omriss et verktøy. {{ui:toolInsert.drawingWidth}} angir hvor bred hele tegningen er i mm; den starter på SVG-filens egen størrelse.
 
 De andre innstillingene er de samme for begge:
 
 - **{{ui:toolInsert.clearance}}:** avstanden mellom et verktøy og veggen i lommen, fra 0 til 5 mm. Med 0,5 mm går et verktøy lett inn og ut uten å skli rundt. Verktøy som ligger nærmere hverandre enn to ganger denne avstanden, deler én lomme.
+- **{{ui:toolInsert.smoothing}}:** glatter lommenes omriss, 0 til 5 mm. Bulker og hakkete trinn smalere enn det dobbelte fylles, så en ru kant i bildet gir en ren, rett lomme. Lommene blir bare større, så hvert verktøy passer fortsatt; en åpning smalere enn det dobbelte, som kjevene på en fastnøkkel, fylles også. 0 beholder omrissene slik de ble funnet.
 - **{{ui:toolInsert.pocketDepth}}:** hvor dype lommene er, fra 1 til 120 mm. Alle lommene er like dype; omtrent halve tykkelsen til det tykkeste verktøyet holder det godt og gjør det likevel lett å ta tak i.
 - **{{ui:toolInsert.floor}}:** det som blir igjen under lommene, fra 0,6 mm.
-- **{{ui:toolInsert.gripDiameter}}:** bredden på fingergrepene, fra 8 til 50 mm. Klikk i bildet {{ui:toolInsert.view.pockets}} for å sette en rund fordypning like dyp som lommene, slik at en finger kommer under verktøyet – helst på tvers av et skaft, halvt ved siden av det. Dra et fingergrep for å flytte det, og klikk på det igjen for å fjerne det; det kan være opptil 24.
+- **{{ui:toolInsert.chamfer}}:** faser lommenes øvre kanter i 45°, 0 til 5 mm, så verktøyet lettere faller på plass. Med 0 blir kanten rett. Fasen bygges i trinn på 0,2 mm, ett utskriftslag hver, og skjærer aldri gjennom innsatsens side.
+- **{{ui:toolInsert.gripDiameter}}:** bredden på fingergrepene, fra 8 til 50 mm. Klikk i bildet {{ui:toolInsert.view.pockets}} for å sette en rund fordypning like dyp som lommene, slik at en finger kommer under verktøyet – helst på tvers av et skaft, halvt ved siden av det. Dra et fingergrep for å flytte det, og klikk på det igjen for å fjerne det; det kan være opptil 24. En prikk markerer midten av hvert grep, og en stiplet sirkel viser hvor neste klikk setter et.
+- **{{ui:toolInsert.gripShape}}:** {{ui:toolInsert.gripShape.straight}} går rett ned med flat bunn; {{ui:toolInsert.gripShape.round}} huler grepet ut som en skål ned til lommenes bunn, noe som er behageligere for fingeren.
 
 Under {{ui:toolInsert.base}} velger du hva innsatsen skal brukes til:
 

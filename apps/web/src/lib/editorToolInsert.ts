@@ -1,3 +1,5 @@
+import { clearanceMeshShape } from "@/lib/clearanceCheck";
+import { getManifoldRuntime } from "@/lib/editorMeshCore";
 import { buildGroupedShapeOffThread } from "@/lib/geometryWorker";
 import { cadShapeFromSketchProfile } from "@/lib/editorSketchCad";
 import { gridfinityShapePatch } from "@/lib/gridfinityGeometry";
@@ -7,6 +9,7 @@ import { DEFAULT_PAPER_FORMAT, fallbackPaperCorners, findPaperCorners, flatPaper
 import type { RasterPixels } from "@/lib/rasterTrace";
 import { makeShapeFromAsset, toolbarShapeAssets } from "@/lib/shapeCatalog";
 import { sketchProfileFromSvg } from "@/lib/svgSketch";
+import { pocketBevelPositions } from "@/lib/toolInsertBevel";
 import {
   drawingExtent,
   drawingPicture,
@@ -15,6 +18,7 @@ import {
   normalizeToolInsertSettings,
   pocketSketchProfile,
   svgUnitInMm,
+  toolInsertChamfer,
   toolInsertGripPlaces,
   toolInsertPlan,
   type PocketOutline,
@@ -88,9 +92,10 @@ export function toolInsertProblemText(plan: ToolInsertPlan) {
 /**
  * A tool insert as a new shape, standing on the middle of the plate: the tray - a box with rounded corners
  * or a Gridfinity bin without a lip, filled to its top - with the pockets cut into its top as one extruded
- * sketch and the grip recesses as round holes, all in one group. Opened, the group shows the tray, the
- * pockets' sketch and the recesses, each to be changed on its own. Throws with a sentence when the pockets
- * do not fit the tray.
+ * sketch, the bevel round their rims as a body of its own, and the grip recesses as round holes (a cylinder
+ * straight down, or half an ellipsoid down to the pockets' floor for a round hollow), all in one group.
+ * Opened, the group shows the tray, the pockets' sketch, the bevel and the recesses, each to be changed on its
+ * own. Throws with a sentence when the pockets do not fit the tray.
  */
 export async function toolInsertShape(outline: PocketOutline, input: ToolInsertSettings, triangleLimit: number, signal?: AbortSignal): Promise<WorkplaneShape> {
   const settings = normalizeToolInsertSettings(input);
@@ -118,13 +123,21 @@ export async function toolInsertShape(outline: PocketOutline, input: ToolInsertS
   const pocketBody = await cadShapeFromSketchProfile(pocketSketchProfile(outline, plan.centre, createLocalId), depth + POCKET_OVERSHOOT);
   // The sketch is measured from the insert's middle, so the body stands where the kernel built it.
   const pocket = canonicalizeShape({ ...pocketBody, id: createLocalId("tool-insert-pocket"), name: "Insert pockets", color: TOOL_INSERT_COLOR, hole: true, elevation: plan.height - depth });
+  const chamfer = toolInsertChamfer(settings, plan, depth);
+  const bevelPositions = chamfer > 0 ? pocketBevelPositions(await getManifoldRuntime(), outline, plan.centre, chamfer, POCKET_OVERSHOOT) : null;
+  const bevelBody = bevelPositions ? clearanceMeshShape(createLocalId("tool-insert-bevel"), "Insert pocket bevel", TOOL_INSERT_COLOR, bevelPositions) : null;
+  const bevel = bevelBody ? [canonicalizeShape({ ...bevelBody, hole: true, elevation: plan.height - chamfer })] : [];
+  // A round hollow is the lower half of an ellipsoid as wide as the recess, its middle at the top and its bottom on the pockets' floor.
+  const round = settings.gripShape === "round";
   const grips = toolInsertGripPlaces(settings, plan).map((grip) => canonicalizeShape({
-    ...makeShapeFromAsset(asset("cylinder"), { x: grip.x, z: grip.z, elevation: plan.height - depth }, { width: settings.gripDiameter, depth: settings.gripDiameter, height: depth + POCKET_OVERSHOOT }),
+    ...(round
+      ? makeShapeFromAsset(asset("sphere"), { x: grip.x, z: grip.z, elevation: plan.height - depth }, { width: settings.gripDiameter, depth: settings.gripDiameter, height: 2 * depth })
+      : makeShapeFromAsset(asset("cylinder"), { x: grip.x, z: grip.z, elevation: plan.height - depth }, { width: settings.gripDiameter, depth: settings.gripDiameter, height: depth + POCKET_OVERSHOOT })),
     id: createLocalId("tool-insert-grip"),
     name: "Grip recess",
     hole: true,
   }));
-  const result = await buildGroupedShapeOffThread([tray, pocket, ...grips], triangleLimit, signal);
+  const result = await buildGroupedShapeOffThread([tray, pocket, ...bevel, ...grips], triangleLimit, signal);
   if (!result.group) throw new Error(result.failureNotice || t("toolInsert.failed"));
   // Named in English as the editor names what it makes; the object list shows it translated.
   return canonicalizeShape({ ...result.group, id: createLocalId("tool-insert"), name: "Tool insert", color: TOOL_INSERT_COLOR, groupOperation: "group", x: 0, z: 0, elevation: 0 });

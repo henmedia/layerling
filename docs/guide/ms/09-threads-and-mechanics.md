@@ -214,14 +214,19 @@ Untuk foto, letakkan alat di atas sehelai kertas di atas meja yang lebih gelap, 
 
 {{ui:toolInsert.view.sheet}} di bawah {{ui:toolInsert.view}} menunjukkan foto dengan bingkai di sekeliling kertas. Jika satu sudut bingkai tersasar, atau tiada kertas dijumpai, seret keempat-empat sudut ke sudut kertas. Penjuru yang terpotong daripada foto boleh diseret keluar ke sempadan kelabu di sekeliling foto, ke tempat ia sebenarnya berada; bahagian helaian yang tidak ditunjukkan foto dikira sebagai kertas kosong. {{ui:toolInsert.view.pockets}} menunjukkan kertas yang telah diluruskan dengan lekuk dilukis di atasnya. {{ui:toolInsert.sensitivity}} menetapkan berapa banyak foto yang dikira sebagai alat: naikkannya apabila alat yang cerah atau berkilat hanya dikesan sebahagian, turunkannya apabila bayang-bayang turut diambil. Bintik kecil ditinggalkan, dan lubang pada alat, seperti mata sepana gelang, diisi, supaya alat terletak dalam satu lekuk.
 
+Jika sesuatu yang bukan perkakas disangka perkakas - tompok, bayang, tanda pada kertas - pilih {{ui:toolInsert.clickMode.pocket}} di bawah {{ui:toolInsert.clickMode}} dan klik dalam poketnya: ia dilukis bergaris putus-putus dan tidak dimasukkan ke dalam sisipan. Klik kedua mengembalikannya. Butang di penjuru kanan atas gambar ({{ui:toolInsert.enlarge}}) menunjukkan gambar besar di atas editor, supaya bucu dan lekuk pegangan dapat diletakkan dengan tepat; butang yang sama atau Escape mengecilkannya semula.
+
 Untuk fail SVG, setiap garis luar yang tertutup ialah satu alat. {{ui:toolInsert.drawingWidth}} menetapkan lebar seluruh lukisan dalam mm; ia bermula dengan saiz SVG itu sendiri.
 
 Tetapan lain adalah sama untuk kedua-duanya:
 
 - **{{ui:toolInsert.clearance}}:** ruang antara alat dan dinding lekuknya, 0 hingga 5 mm. Dengan 0.5 mm, alat masuk dan keluar dengan mudah tanpa bergelongsor. Alat yang terletak lebih dekat antara satu sama lain daripada dua kali ruang ini berkongsi satu lekuk.
+- **{{ui:toolInsert.smoothing}}:** melicinkan garis luar poket, 0 hingga 5 mm. Lekuk dan anak tangga bergerigi yang lebih sempit daripada dua kali nilai ini diisi, jadi tepi kasar dalam foto memberi poket yang kemas dan lurus. Poket hanya membesar, jadi setiap perkakas masih muat; celah yang lebih sempit daripada dua kali nilai itu, seperti rahang sepana, turut diisi. 0 mengekalkan garis luar seperti yang ditemui.
 - **{{ui:toolInsert.pocketDepth}}:** kedalaman lekuk, 1 hingga 120 mm. Semua lekuk sama dalam; kira-kira separuh ketebalan alat yang paling tebal memegangnya dengan baik dan masih memudahkan ia dipegang.
 - **{{ui:toolInsert.floor}}:** apa yang tinggal di bawah lekuk, dari 0.6 mm.
-- **{{ui:toolInsert.gripDiameter}}:** lebar lekuk jari, 8 hingga 50 mm. Klik dalam gambar {{ui:toolInsert.view.pockets}} untuk meletakkan lekuk bulat sedalam lekuk alat, supaya jari dapat masuk di bawah alat - paling baik melintang di atas batang, separuh di sebelahnya. Seret lekuk untuk mengalihkannya, klik sekali lagi untuk membuangnya; boleh ada sehingga 24.
+- **{{ui:toolInsert.chamfer}}:** menyerongkan tepi atas poket pada 45°, 0 hingga 5 mm, supaya alat lebih mudah masuk. Dengan 0 tepinya kekal tegak. Serong dibina dalam anak tangga 0.2 mm, satu lapisan cetakan setiap satu, dan tidak pernah memotong menembusi sisi sisipan.
+- **{{ui:toolInsert.gripDiameter}}:** lebar lekuk jari, 8 hingga 50 mm. Klik dalam gambar {{ui:toolInsert.view.pockets}} untuk meletakkan lekuk bulat sedalam lekuk alat, supaya jari dapat masuk di bawah alat - paling baik melintang di atas batang, separuh di sebelahnya. Seret lekuk untuk mengalihkannya, klik sekali lagi untuk membuangnya; boleh ada sehingga 24. Satu titik menandakan tengah setiap lekuk, dan bulatan putus-putus menunjukkan tempat klik seterusnya meletakkan satu.
+- **{{ui:toolInsert.gripShape}}:** {{ui:toolInsert.gripShape.straight}} turun tegak dengan dasar rata; {{ui:toolInsert.gripShape.round}} mengorek lekuk seperti mangkuk hingga ke dasar poket, yang lebih selesa untuk jari.
 
 Di bawah {{ui:toolInsert.base}} anda memilih untuk apa sisipan itu:
 

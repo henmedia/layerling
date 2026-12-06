@@ -214,14 +214,19 @@ For a photo, lay the tools on a sheet of paper on a darker table, the way they s
 
 {{ui:toolInsert.view.sheet}} under {{ui:toolInsert.view}} shows the photo with a frame round the sheet. If a corner of the frame is off, or no sheet was found, drag the four corners onto the corners of the sheet. A corner the photo cut off can be dragged out into the grey border round the photo, to where it lies; the part of the sheet the photo does not show counts as blank paper. {{ui:toolInsert.view.pockets}} shows the straightened sheet with the pockets drawn on it. {{ui:toolInsert.sensitivity}} sets how much of the photo counts as tool: raise it when a light or shiny tool is missed in part, lower it when shadows are taken along. Small specks are left out, and a hole in a tool, like the eye of a ring spanner, is filled, so the tool lies in one pocket.
 
+If something that is no tool was taken for one - a speck, a shadow, a mark on the paper - choose {{ui:toolInsert.clickMode.pocket}} under {{ui:toolInsert.clickMode}} and click in its pocket: it is drawn dashed and left out of the insert. A second click puts it back. The button at the picture's top right corner ({{ui:toolInsert.enlarge}}) shows the picture large over the editor, to set the corners and the grip recesses exactly; the same button or Escape makes it small again.
+
 For an SVG file, every closed outline is a tool. {{ui:toolInsert.drawingWidth}} sets how wide the whole drawing is in mm; it starts at the SVG's own size.
 
 The other settings are the same for both:
 
 - **{{ui:toolInsert.clearance}}:** the gap between a tool and the wall of its pocket, 0 to 5 mm. With 0.5 mm a tool goes in and out easily without sliding about. Tools that lie closer together than twice this gap share one pocket.
+- **{{ui:toolInsert.smoothing}}:** smooths the pockets' outlines, 0 to 5 mm. Dents and ragged steps narrower than twice this are filled, so a rough edge in the photo gives a clean, straight pocket. The pockets only grow, so every tool still fits; a gap narrower than twice the value, like the jaws of a spanner, is filled as well. 0 keeps the outlines as found.
 - **{{ui:toolInsert.pocketDepth}}:** how deep the pockets go, 1 to 120 mm. All pockets are equally deep; about half the thickness of the thickest tool holds it well and still leaves it easy to take hold of.
 - **{{ui:toolInsert.floor}}:** what stays under the pockets, from 0.6 mm.
-- **{{ui:toolInsert.gripDiameter}}:** the width of the grip recesses, 8 to 50 mm. Click in the {{ui:toolInsert.view.pockets}} picture to set a round recess as deep as the pockets, so a finger gets under the tool - best across a shaft, half beside it. Drag a recess to move it, click it again to remove it; there can be up to 24.
+- **{{ui:toolInsert.chamfer}}:** bevels the pockets' top edges at 45°, 0 to 5 mm, so a tool drops in more easily. 0 leaves a square edge. The bevel is built in steps of 0.2 mm, one print layer each, and never cuts through the side of the insert.
+- **{{ui:toolInsert.gripDiameter}}:** the width of the grip recesses, 8 to 50 mm. Click in the {{ui:toolInsert.view.pockets}} picture to set a round recess as deep as the pockets, so a finger gets under the tool - best across a shaft, half beside it. Drag a recess to move it, click it again to remove it; there can be up to 24. A dot marks each recess's middle, and a dashed circle shows where the next click sets one.
+- **{{ui:toolInsert.gripShape}}:** {{ui:toolInsert.gripShape.straight}} goes straight down with a flat bottom; {{ui:toolInsert.gripShape.round}} hollows the recess out like a bowl down to the pockets' floor, which is gentler on the finger.
 
 Under {{ui:toolInsert.base}} you choose what the insert is for:
 

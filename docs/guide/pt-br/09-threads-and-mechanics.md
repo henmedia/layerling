@@ -214,14 +214,19 @@ Para uma foto, coloque as ferramentas sobre uma folha de papel em uma mesa mais 
 
 {{ui:toolInsert.view.sheet}} em {{ui:toolInsert.view}} mostra a foto com uma moldura em volta da folha. Se um canto da moldura estiver fora do lugar, ou se nenhuma folha foi encontrada, arraste os quatro cantos até os cantos da folha. Um canto que a foto cortou pode ser arrastado para a borda cinza em volta da foto, até onde ele está; a parte da folha que a foto não mostra conta como papel em branco. {{ui:toolInsert.view.pockets}} mostra a folha endireitada com as cavidades desenhadas nela. {{ui:toolInsert.sensitivity}} define quanto da foto conta como ferramenta: aumente quando uma ferramenta clara ou brilhante for reconhecida só em parte, diminua quando sombras entrarem junto. Manchas pequenas ficam de fora, e um furo em uma ferramenta, como o olho de uma chave estrela, é preenchido, então a ferramenta fica em uma só cavidade.
 
+Se algo que não é ferramenta foi tomado por uma - uma mancha, uma sombra, uma marca no papel -, escolha {{ui:toolInsert.clickMode.pocket}} em {{ui:toolInsert.clickMode}} e clique na cavidade dele: ela é desenhada tracejada e fica fora do organizador. Um segundo clique a traz de volta. O botão no canto superior direito da imagem ({{ui:toolInsert.enlarge}}) mostra a imagem grande sobre o editor, para posicionar com precisão os cantos e os rebaixos para os dedos; o mesmo botão ou Esc a deixa pequena de novo.
+
 Em um arquivo SVG, cada contorno fechado é uma ferramenta. {{ui:toolInsert.drawingWidth}} define a largura do desenho inteiro em mm; ela começa com o tamanho do próprio SVG.
 
 As outras configurações são iguais nos dois casos:
 
 - **{{ui:toolInsert.clearance}}:** a folga entre uma ferramenta e a parede da cavidade dela, de 0 a 5 mm. Com 0,5 mm, a ferramenta entra e sai fácil, sem ficar solta. Ferramentas mais próximas uma da outra que o dobro dessa folga dividem a mesma cavidade.
+- **{{ui:toolInsert.smoothing}}:** suaviza os contornos das cavidades, de 0 a 5 mm. Amassados e degraus serrilhados mais estreitos que o dobro são preenchidos, então uma borda áspera na foto dá uma cavidade limpa e reta. As cavidades só crescem, então toda ferramenta continua cabendo; uma fresta mais estreita que o dobro, como a boca de uma chave fixa, também é preenchida. 0 mantém os contornos como encontrados.
 - **{{ui:toolInsert.pocketDepth}}:** a profundidade das cavidades, de 1 a 120 mm. Todas as cavidades têm a mesma profundidade; cerca de metade da espessura da ferramenta mais grossa a segura bem e ainda deixa fácil pegá-la.
 - **{{ui:toolInsert.floor}}:** o que sobra embaixo das cavidades, a partir de 0,6 mm.
-- **{{ui:toolInsert.gripDiameter}}:** a largura dos rebaixos para os dedos, de 8 a 50 mm. Clique na imagem {{ui:toolInsert.view.pockets}} para colocar um rebaixo redondo com a profundidade das cavidades, para um dedo entrar embaixo da ferramenta - de preferência atravessado sobre uma haste, metade ao lado dela. Arraste um rebaixo para movê-lo e clique nele de novo para removê-lo; pode haver até 24.
+- **{{ui:toolInsert.chamfer}}:** chanfra a 45° as bordas de cima das cavidades, de 0 a 5 mm, para a ferramenta entrar com mais facilidade. Com 0 a borda fica reta. O chanfro é feito em degraus de 0,2 mm, uma camada de impressão cada, e nunca atravessa a lateral do organizador.
+- **{{ui:toolInsert.gripDiameter}}:** a largura dos rebaixos para os dedos, de 8 a 50 mm. Clique na imagem {{ui:toolInsert.view.pockets}} para colocar um rebaixo redondo com a profundidade das cavidades, para um dedo entrar embaixo da ferramenta - de preferência atravessado sobre uma haste, metade ao lado dela. Arraste um rebaixo para movê-lo e clique nele de novo para removê-lo; pode haver até 24. Um ponto marca o centro de cada rebaixo, e um círculo tracejado mostra onde o próximo clique coloca um.
+- **{{ui:toolInsert.gripShape}}:** {{ui:toolInsert.gripShape.straight}} desce reto com o fundo plano; {{ui:toolInsert.gripShape.round}} escava o rebaixo como uma tigela até o fundo das cavidades, mais confortável para o dedo.
 
 Em {{ui:toolInsert.base}} você escolhe para que serve o organizador:
 
