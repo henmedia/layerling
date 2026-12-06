@@ -27,7 +27,7 @@ import { type ThreeState, type RotationHandleSide, type RotationHandleSides, syn
 import { MIN_SHAPE_SIZE, RENDER_LAYER_PREVIEWS, clamp, selectionFrameForShapes, shapeResourceId } from "./viewportShapeObjects";
 import { shapeCornerReliefDiameter } from "@/lib/cornerRelief";
 import { keepsRoundFootprint } from "@/lib/workplaneShapes";
-import { pinnedSizesOf, type PinnedSizeAxis } from "@/lib/pinnedSizes";
+import { pinnableBoreDiameter, pinnedSizesOf, type PinnedSizeAxis } from "@/lib/pinnedSizes";
 
 /** World-space offset from the height handle to the lift handle, as a fraction of selection height. */
 export const LIFT_HANDLE_HEIGHT_OFFSET_FRACTION = 0.30;
@@ -828,6 +828,7 @@ export function syncTransformOverlay(
     dimensions: dimensionMarks,
     alwaysVisibleDimensionKeys,
     pinnedDimensionKeys,
+    boreMark: frame.singleShape && selectedIds.length === 1 ? boreDimensionMark("inner-bore", frame.singleShape, frame, accuracy, state.camera.position, project) : null,
     rotationWheel: rotationWheels.y,
     rotationWheels,
     rotationPlaneCenters,
@@ -839,6 +840,37 @@ export function syncTransformOverlay(
     updateTransformOverlayDom(state, next);
   }
   updateTransformOverlayIfChanged(overlayRef, setOverlay, next);
+}
+
+/**
+ * The bore of a round tube or ring as a size across its top (Discussion #2458, BigToyBox): the line runs through the middle of
+ * the opening, its number on the side facing the camera. Null for any other body, and for one lying on its side, whose top is not the opening.
+ */
+function boreDimensionMark(
+  key: string,
+  shape: WorkplaneShape,
+  frame: NonNullable<ReturnType<typeof selectionFrameForShapes>>,
+  accuracy: MeasurementAccuracy,
+  cameraPosition: THREE.Vector3,
+  project: (point: THREE.Vector3) => { x: number; y: number; visible?: boolean },
+): DimensionMark | null {
+  const bore = frame.lying ? null : pinnableBoreDiameter(shape);
+  if (bore === null) return null;
+  const zAxis = frame.zAxis.clone().normalize();
+  const centreX = (frame.min.x + frame.max.x) / 2;
+  const centreZ = (frame.min.z + frame.max.z) / 2;
+  const nearSide = cameraPosition.clone().sub(frame.center).dot(zAxis) >= 0;
+  const mark = makeDimensionMark(
+    key,
+    "inner-bore",
+    "width",
+    formatMeasure(bore, accuracy),
+    framePoint(frame, centreX - bore / 2, frame.max.y, centreZ),
+    framePoint(frame, centreX + bore / 2, frame.max.y, centreZ),
+    zAxis.multiplyScalar(nearSide ? 1 : -1),
+    project,
+  );
+  return [mark.labelX, mark.labelY].every(Number.isFinite) ? mark : null;
 }
 
 /** One pinned size of a body that is not selected (Discussion #2458): the rails and the number, with the body it belongs to. */
@@ -884,12 +916,15 @@ export function computePinnedSizeOverlay(
     const rightSide = cameraView.dot(xAxis) >= 0;
     const footprintY = workplaneFootprintY(frame, workplane);
     const circular = !frame.lying && Boolean(frame.singleShape && keepsRoundFootprint(frame.singleShape));
-    const add = (pinAxis: PinnedSizeAxis, label: number, from: THREE.Vector3, to: THREE.Vector3, outward: THREE.Vector3) => {
+    const add = (pinAxis: Exclude<PinnedSizeAxis, "inner">, label: number, from: THREE.Vector3, to: THREE.Vector3, outward: THREE.Vector3) => {
       const mark = makeDimensionMark(`pinned-${shape.id}-${pinAxis}`, `pinned-${pinAxis}`, pinAxis, formatMeasure(label, accuracy), from, to, outward, project);
       if ([mark.labelX, mark.labelY].every(Number.isFinite)) marks.push({ ...mark, shapeId: shape.id, pinAxis });
     };
     for (const axis of pinnedSizesOf(shape)) {
-      if (axis === "width") {
+      if (axis === "inner") {
+        const bore = boreDimensionMark(`pinned-${shape.id}-inner`, shape, frame, accuracy, state.camera.position, project);
+        if (bore) marks.push({ ...bore, shapeId: shape.id, pinAxis: "inner" });
+      } else if (axis === "width") {
         const z = nearSide ? frame.max.z : frame.min.z;
         add("width", frame.width, framePoint(frame, frame.min.x, footprintY, z), framePoint(frame, frame.max.x, footprintY, z), zAxis.clone().multiplyScalar(nearSide ? 1 : -1));
       } else if (axis === "depth" && !circular) {

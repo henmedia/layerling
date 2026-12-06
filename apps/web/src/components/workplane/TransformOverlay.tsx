@@ -129,7 +129,10 @@ export function TransformOverlay({
   const marks = measureKey
     ? (box.dimensions[measureKey] ?? [])
     : [...new Set([...box.alwaysVisibleDimensionKeys, ...box.pinnedDimensionKeys])].flatMap((key) => (box.dimensions[key] ?? []).filter((mark) => !mark.labelOnly));
-  const visibleMarks = (hideDimensionMarks ? [] : marks).filter((mark) => mark.key !== editingDimension?.key && !editingCorner?.entries.some((entry) => entry.key === mark.key));
+  const sizeMarks = (hideDimensionMarks ? [] : marks).filter((mark) => mark.key !== editingDimension?.key && !editingCorner?.entries.some((entry) => entry.key === mark.key));
+  // The bore of a round tube or ring stands with the other sizes, and stays when it is pinned (Discussion #2458).
+  const boreShown = Boolean(box.boreMark && !hideDimensionMarks && (pinnedAxes?.includes("inner") || (!measureKey && sizeMarks.length > 0)));
+  const visibleMarks = boreShown && box.boreMark ? [...sizeMarks, box.boreMark] : sizeMarks;
   const handleMeasureKey = (handle: TransformOverlayState["handles"][number]) => measureKeyForHandle(handle.kind, handle.key, box);
   // The field on the right that belongs to the number being typed beside the body (Discussion #2219).
   const editedFields = editingDimension
@@ -288,17 +291,18 @@ export function TransformOverlay({
           data-axis={sizeDimensionAxis(mark.axis)}
           type="button"
           style={overlayPoint(keepVisible, mark.labelX, mark.labelY)}
-          disabled={locked || sizeLocked}
+          disabled={(locked || sizeLocked) && mark.handleKey !== "inner-bore"}
           onPointerDown={(event) => event.stopPropagation()}
-          onPointerEnter={() => setLinkedFields("hover", linkedFieldsForMeasure(mark.axis))}
+          onPointerEnter={() => setLinkedFields("hover", mark.handleKey === "inner-bore" ? [] : linkedFieldsForMeasure(mark.axis))}
           onPointerLeave={() => setLinkedFields("hover", [])}
-          onClick={() => { if (accept(mark.key)) onBeginDimensionEdit(mark); }}
+          onClick={() => { if (mark.handleKey !== "inner-bore" && accept(mark.key)) onBeginDimensionEdit(mark); }}
         >
           {mark.label}
         </button>
       ))}
       {onTogglePin ? visibleMarks.filter((mark) => mark.axis === "width" || mark.axis === "depth" || mark.axis === "height").map((mark) => {
-        const pinned = pinnedAxes?.includes(mark.axis as PinnedSizeAxis) ?? false;
+        const pinAxis = (mark.handleKey === "inner-bore" ? "inner" : mark.axis) as PinnedSizeAxis;
+        const pinned = pinnedAxes?.includes(pinAxis) ?? false;
         return (
           <button
             key={`${mark.key}-pin`}
@@ -310,9 +314,9 @@ export function TransformOverlay({
             aria-label={pinned ? t("transform.unpinSize") : t("transform.pinSize")}
             style={{ ...overlayPoint(keepVisible, mark.labelX, mark.labelY), "--pin-shift": `${pinShiftPx(mark.label)}px` } as CSSProperties}
             onPointerDown={(event) => event.stopPropagation()}
-            onPointerEnter={() => setLinkedFields("hover", linkedFieldsForMeasure(mark.axis))}
+            onPointerEnter={() => setLinkedFields("hover", mark.handleKey === "inner-bore" ? [] : linkedFieldsForMeasure(mark.axis))}
             onPointerLeave={() => setLinkedFields("hover", [])}
-            onClick={() => onTogglePin(mark.axis as PinnedSizeAxis)}
+            onClick={() => onTogglePin(pinAxis)}
           >
             <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M9.5 1.5l5 5-1.6.6-2.3 2.3.3 3.1-1 1-3-3-4 4-.9-.9 4-4-3-3 1-1 3.1.3 2.3-2.3z" /></svg>
           </button>

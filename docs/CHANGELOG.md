@@ -64,6 +64,7 @@ code still carries it - so a lower number further down is older, not newer.
 ### Sizes
 
 - **Pinned sizes (Discussion #2458, @BigToyBox):** Showing one size of a body meant going into the dimensions ribbon. Beside each size of a selected body sits a small pin now: click it and the size stays on screen when the body is not selected, follows the body when you change it and is saved with the design. Click the number of a pinned size to select its body, the orange pin to let the size go; Q hides pinned sizes as well. A pin is display only, so a locked body and a body held by another selection take one; a body outside the view or behind the camera draws none, and the pin keeps clear of long numbers.
+- **The inner diameter of a tube or ring can be pinned (Discussion #2458, @BigToyBox):** A round tube or ring shows its inner diameter across the opening beside its other sizes, with a pin like theirs: pinned, the bore stays on screen when the tube is not selected and follows it when the wall or the width changes. An oval tube has no one diameter and shows none.
 
 ### Splitting
 

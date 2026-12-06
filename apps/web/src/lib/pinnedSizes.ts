@@ -1,9 +1,19 @@
 import type { WorkplaneShape } from "@/types/layerling";
+import { tubeInnerDiameter } from "@/lib/tubeDiameters";
 
-/** The three sizes of a body that can be pinned on screen (Discussion #2458). */
-export type PinnedSizeAxis = "width" | "depth" | "height";
+/** The sizes of a body that can be pinned on screen (Discussion #2458): its three sizes, and the bore of a round tube or ring. */
+export type PinnedSizeAxis = "width" | "depth" | "height" | "inner";
 
-export const PINNED_SIZE_AXES: readonly PinnedSizeAxis[] = ["width", "depth", "height"];
+export const PINNED_SIZE_AXES: readonly PinnedSizeAxis[] = ["width", "depth", "height", "inner"];
+
+/** The bore of a round tube or ring, in mm; null for any other body (an oval tube has no one diameter). */
+export function pinnableBoreDiameter(shape: Pick<WorkplaneShape, "kind" | "width" | "depth" | "size" | "bevel">): number | null {
+  if (shape.kind !== "tube" && shape.kind !== "ring") return null;
+  const width = shape.width ?? shape.size;
+  const depth = shape.depth ?? shape.size;
+  if (!Number.isFinite(width) || !Number.isFinite(depth) || Math.abs(width - depth) >= 0.01) return null;
+  return tubeInnerDiameter(width, shape.bevel ?? 4);
+}
 
 /** The pinned sizes of a body in a fixed order; anything else a saved file may hold is dropped. */
 export function pinnedSizesOf(shape: Pick<WorkplaneShape, "pinnedSizes"> | null | undefined): PinnedSizeAxis[] {
