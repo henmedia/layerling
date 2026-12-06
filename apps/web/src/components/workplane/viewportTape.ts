@@ -308,10 +308,19 @@ export function tapeRimOpen(body: THREE.Object3D, rim: TapeRim) {
     const found = raycaster.intersectObject(body, true).filter((entry) => entry.object instanceof THREE.Mesh).map((entry) => entry.distance).sort((a, b) => a - b);
     return found.filter((distance, index) => index === 0 || distance - found[index - 1] > 1e-4);
   };
-  const along = distances(rim.center.clone().addScaledVector(rim.normal, -0.05), rim.normal);
-  const back = distances(rim.center.clone().addScaledVector(rim.normal, 0.05), rim.normal.clone().negate());
-  if ((along[0] ?? Infinity) <= 0.1 || (back[0] ?? Infinity) <= 0.1) return false;
-  return along.length % 2 === 0;
+  const openAt = (point: THREE.Vector3) => {
+    const along = distances(point.clone().addScaledVector(rim.normal, -0.05), rim.normal);
+    const back = distances(point.clone().addScaledVector(rim.normal, 0.05), rim.normal.clone().negate());
+    if ((along[0] ?? Infinity) <= 0.1 || (back[0] ?? Infinity) <= 0.1) return false;
+    return along.length % 2 === 0;
+  };
+  if (!openAt(rim.center)) return false;
+  // Open all the way out to near the rim, too: round a smaller hole in its middle, the face of a nut or of a plate
+  // with a square hole is filled, though its middle is open (Discussion #2464).
+  const across = new THREE.Vector3(1, 0, 0).cross(rim.normal);
+  if (across.lengthSq() < 1e-6) across.set(0, 1, 0).cross(rim.normal);
+  across.normalize().multiplyScalar((rim.inner ?? rim.radius) * 0.85);
+  return [0, 1, 2].every((step) => openAt(rim.center.clone().add(across.clone().applyAxisAngle(rim.normal, (step * 2 * Math.PI) / 3))));
 }
 
 /**
@@ -398,6 +407,8 @@ export function tapeCentresNear(state: ThreeState, shapeIds: string[], clientX: 
   };
   const notClipped = (point: THREE.Vector3) => !state.sectionPlane || state.sectionPlane.distanceToPoint(point) >= -0.001;
   const cameraPosition = state.camera.getWorldPosition(new THREE.Vector3());
+  // Depth along the view direction: in a flat (orthographic) view the distance from the camera grows sideways too.
+  const viewDirection = state.camera.getWorldDirection(new THREE.Vector3());
   type Found = { point: THREE.Vector3; kind: TapeCentreKind; shapeId: string; normal: THREE.Vector3 | null; distance: number; depth: number; rim?: TapeCentreRim };
 
   // The rims around or near the pointer, the nearest first; of two the same distance away, the one in front.
@@ -416,11 +427,12 @@ export function tapeCentresNear(state: ThreeState, shapeIds: string[], clientX: 
         const distance = Math.hypot(pointerX - centre.x, pointerY - centre.y);
         const screenRadius = Math.hypot(side.x - centre.x, side.y - centre.y);
         if (distance > screenRadius + edgeReach) return;
-        rims.push({ rim, target, distance, depth: rim.center.distanceTo(cameraPosition), screenRadius: tapeRimNarrowestOnScreen({ ...rim, radius: rim.inner ?? rim.radius }, centre, screenOf) ?? screenRadius });
+        rims.push({ rim, target, distance, depth: rim.center.clone().sub(cameraPosition).dot(viewDirection), screenRadius: tapeRimNarrowestOnScreen({ ...rim, radius: rim.inner ?? rim.radius }, centre, screenOf) ?? screenRadius });
       });
     });
   });
-  rims.sort((a, b) => Math.round(a.distance) - Math.round(b.distance) || a.depth - b.depth);
+  // Of two round one middle in one plane, the smaller: the hole in a nut, not the nut's own outline.
+  rims.sort((a, b) => Math.round(a.distance) - Math.round(b.distance) || a.depth - b.depth || a.rim.radius - b.rim.radius);
   // The rims at the two ends of one hole, seen along it, lie round almost the same pixel: the one in front goes first,
   // whichever rounds a pixel nearer to the pointer (Discussion #2464).
   const coaxial = (a: TapeRim, b: TapeRim) => {

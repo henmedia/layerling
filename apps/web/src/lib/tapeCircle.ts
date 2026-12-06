@@ -374,8 +374,11 @@ export function regularPolygonLoops(paths: readonly (readonly THREE.Vector3[])[]
   };
   // The pieces of each found loop, with its plane: a walk from one of them in that plane only finds that loop again.
   // A piece may also be the side of another loop in another plane, as the rim of a square hole is of its wall.
+  // The plane is kept with its side as seen along the piece from its lower-numbered end: two loops side by side in one
+  // plane share a piece but lie on opposite sides of it, as the middle cell of a honeycomb does with each round it.
   const used = new Map<number, THREE.Vector3[]>();
-  const usedIn = (piece: number, normal: THREE.Vector3) => used.get(piece)?.some((other) => Math.abs(other.dot(normal)) > 0.999) ?? false;
+  const sided = (from: number, to: number, normal: THREE.Vector3) => (from < to ? normal : normal.clone().negate());
+  const usedIn = (piece: number, normal: THREE.Vector3) => used.get(piece)?.some((other) => other.dot(normal) > 0.999) ?? false;
   for (let index = 0; index < pieces.length; index += 1) {
     const [start, toward] = pieces[index];
     const heading = vertices[toward].clone().sub(vertices[start]).normalize();
@@ -390,7 +393,7 @@ export function regularPolygonLoops(paths: readonly (readonly THREE.Vector3[])[]
         const count = Math.round((2 * Math.PI) / turn);
         if (count < 3 || count > POLYGON_MAX_SIDES || Math.abs(turn - (2 * Math.PI) / count) > 0.01) continue;
         const normal = heading.clone().cross(onward).normalize();
-        if (usedIn(index, normal)) continue;
+        if (usedIn(index, sided(start, toward, normal))) continue;
         const path = [start, ...firstRun.slice(0, reach + 1)];
         const sideEnds = [start, second];
         const direction = heading.clone();
@@ -412,7 +415,7 @@ export function regularPolygonLoops(paths: readonly (readonly THREE.Vector3[])[]
         const loop = { center, radius, inner: radius * Math.cos(Math.PI / count), normal, sides: count };
         for (let at = 0; at + 1 < path.length; at += 1) {
           const piece = pieceOf.get(pairKey(path[at], path[at + 1]));
-          if (piece !== undefined) (used.get(piece) ?? used.set(piece, []).get(piece)!).push(normal);
+          if (piece !== undefined) (used.get(piece) ?? used.set(piece, []).get(piece)!).push(sided(path[at], path[at + 1], normal));
         }
         if (known(loop)) continue;
         loops.push(loop);

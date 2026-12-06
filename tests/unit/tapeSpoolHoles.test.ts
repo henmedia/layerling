@@ -1,7 +1,8 @@
 import * as THREE from "three";
 import { describe, expect, it } from "vitest";
 import { createShapeObject } from "@/components/workplane/viewportShapeObjects";
-import { pickModelTapeCandidate, tapeCentresNear } from "@/components/workplane/viewportTape";
+import { pickModelTapeCandidate, tapeCentresNear, tapeRimOpen } from "@/components/workplane/viewportTape";
+import { RENDER_LAYER_SHAPES } from "@/components/workplane/viewportPicking";
 import type { ThreeState } from "@/components/workplane/ViewportOverlays";
 import { regularPolygonLoops } from "@/lib/tapeCircle";
 import type { WorkplaneShape } from "@/types/layerling";
@@ -148,6 +149,42 @@ describe("regular polygons among straight edges (Discussion #2464)", () => {
       expect(loop.center.x).toBeCloseTo(4.5, 6);
       expect(loop.center.y).toBeCloseTo(4.5, 6);
     }
+  });
+
+  it("finds the middle cell of a honeycomb and the middle square of a cross, whose sides all belong to a neighbour too", () => {
+    const cell = (cx: number, cy: number) => Array.from({ length: 6 }, (_, index) => {
+      const angle = (index / 6) * Math.PI * 2;
+      return new THREE.Vector3(cx + 2 * Math.cos(angle), cy + 2 * Math.sin(angle), 0);
+    });
+    const middles: Array<[number, number]> = [[0, 0], ...Array.from({ length: 6 }, (_, index) => {
+      const angle = Math.PI / 6 + (index / 6) * Math.PI * 2;
+      return [2 * Math.sqrt(3) * Math.cos(angle), 2 * Math.sqrt(3) * Math.sin(angle)] as [number, number];
+    })];
+    // The middle cell last, so its neighbours are walked first.
+    const honeycomb = regularPolygonLoops([...middles.slice(1), middles[0]].flatMap(([x, y]) => sides(cell(x, y))));
+    expect(honeycomb).toHaveLength(7);
+    expect(honeycomb.some((loop) => loop.center.length() < 1e-6)).toBe(true);
+    const square = (cx: number, cy: number) => [[0, 0], [2, 0], [2, 2], [0, 2]].map(([x, y]) => new THREE.Vector3(cx + x, cy + y, 0));
+    const cross = regularPolygonLoops([[0, 2], [2, 0], [4, 2], [2, 4], [2, 2]].flatMap(([x, y]) => sides(square(x, y))));
+    expect(cross).toHaveLength(5);
+  });
+
+  it("counts a nut's outline as filled and only its hole as open", () => {
+    const outline = new THREE.Shape();
+    const hole = new THREE.Path();
+    for (let index = 0; index <= 6; index += 1) {
+      const angle = (index / 6) * Math.PI * 2;
+      if (index === 0) { outline.moveTo(10, 0); hole.moveTo(4, 0); }
+      else { outline.lineTo(10 * Math.cos(angle), 10 * Math.sin(angle)); hole.lineTo(4 * Math.cos(angle), 4 * Math.sin(angle)); }
+    }
+    outline.holes.push(hole);
+    const mesh = new THREE.Mesh(new THREE.ExtrudeGeometry(outline, { depth: 5, bevelEnabled: false }), new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }));
+    mesh.layers.set(RENDER_LAYER_SHAPES);
+    mesh.updateMatrixWorld(true);
+    const up = new THREE.Vector3(0, 0, 1);
+    const top = new THREE.Vector3(0, 0, 5);
+    expect(tapeRimOpen(mesh, { center: top, radius: 4, inner: 4 * Math.cos(Math.PI / 6), normal: up })).toBe(true);
+    expect(tapeRimOpen(mesh, { center: top, radius: 10, inner: 10 * Math.cos(Math.PI / 6), normal: up })).toBe(false);
   });
 
   it("goes through the edges of a spool full of hexagon holes quickly", () => {
