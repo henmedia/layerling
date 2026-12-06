@@ -11075,7 +11075,13 @@ export function LayerlingEditor({
     });
   }, []);
 
-  // Both ends set: the search runs, and again a moment after an end or a setting changes.
+  // What the open cable channel search reads: its body and the holes of their own.
+  const cableSceneKey = useMemo(
+    () => (cableTool ? projectShapesFingerprint(shapes.filter((shape) => shape.id === cableTool.targetId || (shape.hole && !shape.hidden))) : ""),
+    [cableTool?.targetId, Boolean(cableTool), shapes],
+  );
+
+  // Both ends set: the search runs, and again a moment after an end, a setting, the body or a hole changes.
   useEffect(() => {
     if (!cableTool) {
       setCableSearch(null);
@@ -11102,7 +11108,7 @@ export function LayerlingEditor({
       window.clearTimeout(timer);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [cableTool?.targetId, cableTool?.entry, cableTool?.exit, cableTool?.picking, cableTool?.diameter, cableTool?.minBend, cableTool?.minWall, Boolean(cableTool), searchCableChannel]);
+  }, [cableTool?.targetId, cableTool?.entry, cableTool?.exit, cableTool?.picking, cableTool?.diameter, cableTool?.minBend, cableTool?.minWall, Boolean(cableTool), searchCableChannel, cableSceneKey]);
 
   const applyCableTool = useCallback(() => {
     const path = cableSearch?.result;
@@ -15758,10 +15764,12 @@ export function LayerlingEditor({
    * is computed on its worker; when the body changed meanwhile, the result is for something else and is dropped.
    */
   const makeSurfaceTexture = useCallback(async (current: WorkplaneShape, settings: SurfaceTextureSettings, layers: readonly SurfaceTextureSettings[] = []): Promise<SurfaceTextureMade | string> => {
+    // A texture makes the body again: not one that is locked or keeps its shape, nor a group holding such a part.
+    if (bodyLocked(current)) return t("status.objectLocked");
     // A texture is changed by making it again on the body under it, where the textured body stands now.
     const under = canChangeSurfaceTexture(current) ? shapeUnderSurfaceTexture(current) : null;
     if (!under && !canTextureSurface(current)) {
-      return t(bodyLocked(current) ? "status.objectLocked" : current.surfaceTexture ? "status.alreadyTextured" : "status.selectOneToTexture");
+      return t(current.surfaceTexture ? "status.alreadyTextured" : "status.selectOneToTexture");
     }
     const source = under ?? current;
     setNotice(t("status.surfaceTexturing"));
@@ -15885,7 +15893,7 @@ export function LayerlingEditor({
       setNotice(t("inspector.surfacePasteNone"));
       return;
     }
-    const targets = selectedShapes.filter((shape) => canChangeSurfaceTexture(shape) || canTextureSurface(shape));
+    const targets = selectedShapes.filter((shape) => !bodyLocked(shape) && (canChangeSurfaceTexture(shape) || canTextureSurface(shape)));
     if (!targets.length) {
       setNotice(t(selectedShapes.some(bodyLocked) ? "status.objectLocked" : "status.surfacePasteNoBody"));
       return;
@@ -15917,7 +15925,7 @@ export function LayerlingEditor({
     }
     const pattern = surfacePatternLabel(copied.pattern);
     const done = ids.length === 1 ? message : t("status.surfacePastedMany", { pattern, count: ids.length });
-    commitShapes(scene, ids, failed && ids.length < targets.length ? `${done}. ${t("status.surfacePasteSomeFailed", { count: targets.length - ids.length })}` : done);
+    commitShapes(scene, ids, ids.length < selectedShapes.length ? `${done}. ${t("status.surfacePasteSomeFailed", { count: selectedShapes.length - ids.length })}` : done);
   }, [commitShapes, makeSurfaceTexture, selectedShapes]);
 
 

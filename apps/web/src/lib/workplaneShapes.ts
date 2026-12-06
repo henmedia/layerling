@@ -1,3 +1,4 @@
+import { SKADIS_RAIL_PEG_DIAMETER, SKADIS_RAIL_PEG_HEIGHT } from "@/lib/skadisGeometry";
 import { createLocalId } from "@/lib/localIds";
 import { repairClampedMeshBase } from "@/lib/importedMeshBase";
 import { fieldFormulasEqual } from "@/lib/fieldFormulas";
@@ -617,6 +618,11 @@ export function keepsRoundFootprint(shape: Pick<WorkplaneShape, "kind" | "gearTy
   return shape.kind === "cylinder" || shape.kind === "star" || shape.kind === "knurl" || shape.kind === "hirth" || shape.kind === "pulley" || shape.kind === "finishingWasher";
 }
 
+/** A part whose size its geometry sets alone: no size handles, and another size does not stick. */
+export function hasFixedSize(shape: Pick<WorkplaneShape, "kind" | "skadisPart"> | null | undefined) {
+  return shape?.kind === "skadis" && shape.skadisPart === "railPeg";
+}
+
 export function canonicalizeShape(unrepaired: WorkplaneShape): WorkplaneShape {
   const shape = repairClampedMeshBase(unrepaired);
   const next: WorkplaneShape = {
@@ -654,6 +660,10 @@ export function canonicalizeShape(unrepaired: WorkplaneShape): WorkplaneShape {
     const footprint = gridfinityFootprintPatch(next);
     Object.assign(next, footprint);
     next.size = resizedShapeSize(footprint.width, footprint.depth);
+  }
+  // The Wall-System's Slot Peg has one size, the slots' own, whatever asks for another.
+  if (hasFixedSize(shape)) {
+    Object.assign(next, { width: SKADIS_RAIL_PEG_DIAMETER, depth: SKADIS_RAIL_PEG_DIAMETER, height: SKADIS_RAIL_PEG_HEIGHT, size: SKADIS_RAIL_PEG_DIAMETER });
   }
   // A GT2 pulley (Discussion #1319): the teeth, the belt width, the flanges and the hub set its box.
   if (shape.kind === "pulley") Object.assign(next, pulleyFootprint(next));

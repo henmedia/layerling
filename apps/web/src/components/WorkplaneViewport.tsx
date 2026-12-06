@@ -95,7 +95,7 @@ import { useSpaceMouse } from "@/components/workplane/useSpaceMouse";
 import { canBeginShapeDrag, handleDimensionLimit, heightHandleLimit, typedDimensionLimit, DEFAULT_SNAP_GRID, effectiveViewSettings, normalizeSnapGrid, normalizeWorkspaceSettings, readWorkspaceDefault, saveShapeDefaultsForNewDesigns, saveWorkspaceDefault, customSnapGridLabel, snapGridForShortcut, snapGridForUnits, snapGridOptions, snapGridStep as snapStep, workplaneSettingsFingerprint, workspaceForUnits, workspaceHydrationSyncDecision, zoomDistanceScale, ZOOM_STEP_IN, ZOOM_STEP_OUT } from "@/lib/workplaneSettings";
 import { withShapeDefaults } from "@/lib/shapeDefaults";
 import { WORKPLANE_LINE_ELEVATION } from "@/lib/workplaneGrid";
-import { cleanNearZero, cleanRotationDegrees, isNonSolidShape, keepsRoundFootprint, resizedShapeSize, shapeDepth, shapeHasTaper, shapeWidth, shapeWithParametricSource } from "@/lib/workplaneShapes";
+import { hasFixedSize, cleanNearZero, cleanRotationDegrees, isNonSolidShape, keepsRoundFootprint, resizedShapeSize, shapeDepth, shapeHasTaper, shapeWidth, shapeWithParametricSource } from "@/lib/workplaneShapes";
 import type { LayerlingMcpViewFace } from "@/lib/layerlingMcpProtocol";
 import { ownHeightSidePressed, ownSideForMark } from "@/lib/dimensionSides";
 import { SelectionCounter } from "@/components/workplane/SelectionCounter";
@@ -2175,7 +2175,10 @@ export function WorkplaneViewport({
   );
   // Lock shape (#1277): the selection moves and turns, but its size handles stay away.
   const selectionSizeLocked = useMemo(
-    () => selectedIds.some((id) => holdsShapeLock(shapes.find((shape) => shape.id === id))),
+    () => selectedIds.some((id) => {
+      const shape = shapes.find((entry) => entry.id === id);
+      return holdsShapeLock(shape) || hasFixedSize(shape);
+    }),
     [selectedIds, shapes],
   );
   // The lone selected body is the one whose sizes can be pinned from the labels beside it (Discussion #2458).

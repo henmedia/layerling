@@ -142,6 +142,25 @@ describe("finding a cable channel", () => {
     expect(result).toEqual({ ok: false, error: "noWay" });
   });
 
+  it("takes the overlap of a grouped hole's parts out too", () => {
+    const block = boxTriangles(0, 0, 0, 80, 30, 30);
+    // Two boxes across the whole way, overlapping in the middle, as one hole's triangles.
+    const hole = [...boxTriangles(0, -2, -3, 6, 34, 30), ...boxTriangles(0, -2, 3, 6, 34, 30)];
+    const grid = cableGrid(block, undefined, [hole])!;
+    expect(sampleDistance(grid, [0, 15, 0])).toBe(0);
+    expect(grid.holes).toBe(1);
+    expect(findCableChannel(grid, { point: [-40, 15, 0], normal: [-1, 0, 0] }, { point: [40, 15, 0], normal: [1, 0, 0] }, { diameter: 4 })).toEqual({ ok: false, error: "noWay" });
+  });
+
+  it("does not jump over a hole at an end with its straight lead", () => {
+    const block = boxTriangles(0, 0, 0, 60, 30, 30);
+    for (const depth of [3, 8]) {
+      const hole = boxTriangles(-30 + depth / 2 - 1, 10, 0, depth + 2, 10, 10);
+      const grid = cableGrid(block, undefined, [hole])!;
+      expect(findCableChannel(grid, { point: [-30, 15, 0], normal: [-1, 0, 0] }, { point: [30, 15, 0], normal: [1, 0, 0] }, { diameter: 4 })).toEqual({ ok: false, error: "endTooThin" });
+    }
+  });
+
   it("finds no way through a wall thinner than the channel and its walls", () => {
     const plate = boxTriangles(0, 0, 0, 80, 4, 40);
     const result = findCableChannel(plate, { point: [-40, 2, 0], normal: [-1, 0, 0] }, { point: [40, 2, 0], normal: [1, 0, 0] }, { diameter: 5 });

@@ -120,6 +120,8 @@ export type CableGrid = {
   distance: Float32Array;
   /** How many of the holes given took cubes out of the body. */
   holes: number;
+  /** The cubes those holes took, 1 each. */
+  taken?: Uint8Array;
 };
 
 /**
@@ -142,18 +144,21 @@ export function cableGrid(triangles: ArrayLike<number>, finest = GRID_FINEST, ho
   const n: [number, number, number] = [0, 1, 2].map((axis) => Math.ceil((max[axis] - min[axis]) / step) + 2) as [number, number, number];
   const inside = new Uint8Array(n[0] * n[1] * n[2]);
   fillColumns(triangles, origin, step, n, inside, 1);
+  const taken = holes.length ? new Uint8Array(inside.length) : undefined;
   let reaching = 0;
-  for (const hole of holes) if (fillColumns(hole, origin, step, n, inside, 0) > 0) reaching += 1;
-  return { origin, step, n, inside, distance: distanceToHull(inside, n, step), holes: reaching };
+  for (const hole of holes) if (fillColumns(hole, origin, step, n, inside, 0, taken) > 0) reaching += 1;
+  return { origin, step, n, inside, distance: distanceToHull(inside, n, step), holes: reaching, taken };
 }
 
 /**
- * Sets every cube between the surface's crossings in each column (x, z) to `value`: 1 to fill a body in, 0 to take a
- * hole out of it. The triangles are sorted into the columns their shadow covers first. A hair's breadth off the cube's
- * middle, so a column never runs along an edge. Returns how many cubes changed.
+ * Sets every cube inside the surface, column (x, z) by column, to `value`: 1 to fill a body in, 0 to take a hole out of
+ * it, marking in `taken` what was taken. A body's cubes lie between every other crossing. A hole's lie wherever the
+ * crossings have not led out again (the winding), so the parts of a grouped hole that overlap, whose triangles come side
+ * by side, stay one hole. The triangles are sorted into the columns their shadow covers first. A hair's breadth off the
+ * cube's middle, so a column never runs along an edge. Returns how many cubes changed.
  */
-function fillColumns(triangles: ArrayLike<number>, origin: Vec3, step: number, [nx, ny, nz]: [number, number, number], inside: Uint8Array, value: 0 | 1) {
-  const crossings: number[][] = Array.from({ length: nx * nz }, () => []);
+function fillColumns(triangles: ArrayLike<number>, origin: Vec3, step: number, [nx, ny, nz]: [number, number, number], inside: Uint8Array, value: 0 | 1, taken?: Uint8Array) {
+  const crossings: { y: number; way: number }[][] = Array.from({ length: nx * nz }, () => []);
   const jitter = step * 1.3e-4;
   let changed = 0;
   for (let t = 0; t + 8 < triangles.length; t += 9) {
@@ -173,20 +178,26 @@ function fillColumns(triangles: ArrayLike<number>, origin: Vec3, step: number, [
         const u = ((px - ax) * (cz - az) - (cx - ax) * (pz - az)) / det;
         const v = ((bx - ax) * (pz - az) - (px - ax) * (bz - az)) / det;
         if (u < 0 || v < 0 || u + v > 1) continue;
-        crossings[i * nz + k].push(ay + u * (by - ay) + v * (cy - ay));
+        crossings[i * nz + k].push({ y: ay + u * (by - ay) + v * (cy - ay), way: det > 0 ? 1 : -1 });
       }
     }
   }
   crossings.forEach((ys, column) => {
     if (ys.length < 2) return;
-    ys.sort((a, b) => a - b);
+    ys.sort((a, b) => a.y - b.y);
     const i = Math.floor(column / nz), k = column % nz;
-    for (let pair = 0; pair + 1 < ys.length; pair += 2) {
-      const j0 = Math.max(0, Math.ceil((ys[pair] - origin[1]) / step - 0.5));
-      const j1 = Math.min(ny - 1, Math.floor((ys[pair + 1] - origin[1]) / step - 0.5));
+    let winding = 0;
+    for (let at = 0; at + 1 < ys.length; at += 1) {
+      winding += ys[at].way;
+      if (value === 1 ? at % 2 !== 0 : winding === 0) continue;
+      const j0 = Math.max(0, Math.ceil((ys[at].y - origin[1]) / step - 0.5));
+      const j1 = Math.min(ny - 1, Math.floor((ys[at + 1].y - origin[1]) / step - 0.5));
       for (let j = j0; j <= j1; j += 1) {
         const index = (i * ny + j) * nz + k;
-        if (inside[index] !== value) changed += 1;
+        if (inside[index] !== value) {
+          changed += 1;
+          if (taken) taken[index] = 1;
+        }
         inside[index] = value;
       }
     }
@@ -257,6 +268,27 @@ export function sampleDistance(grid: CableGrid, point: Vec3) {
 function insideAt(grid: CableGrid, point: Vec3) {
   const index = cubeAt(grid, point);
   return index >= 0 && grid.inside[index] === 1;
+}
+
+/**
+ * Whether the straight lead from `a` to `b` runs through a hole of its own: along its middle and round it at the
+ * channel's radius. The walk starts at the lead's inner end, so nothing else looks at this piece.
+ */
+function leadHitsHole(grid: CableGrid, a: Vec3, b: Vec3, radius: number) {
+  const { taken } = grid;
+  if (!taken) return false;
+  const along = unit(sub(b, a));
+  const side = unit(cross(along, Math.abs(along[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0]));
+  const rim = Array.from({ length: 8 }, (_, q) => mul(rotate(side, along, (q * Math.PI) / 4), radius));
+  const count = Math.max(2, Math.ceil(len(sub(b, a)) / (grid.step * 0.5)));
+  for (let q = 0; q <= count; q += 1) {
+    const middle = add(a, mul(sub(b, a), q / count));
+    for (const offset of [[0, 0, 0] as Vec3, ...rim]) {
+      const index = cubeAt(grid, add(middle, offset));
+      if (index >= 0 && taken[index]) return true;
+    }
+  }
+  return false;
 }
 
 /** The material across the channel at `point`: eight rays square to `tangent`, out to where the body ends, less the radius. */
@@ -433,6 +465,7 @@ function solveWithLead(grid: CableGrid, entry: CableEnd, exit: CableEnd, options
   const t0 = add(exit.point, mul(outward, -lead));
   const from = cubeAt(grid, s0), to = cubeAt(grid, t0);
   if (from < 0 || to < 0 || sampleDistance(grid, s0) < need || sampleDistance(grid, t0) < need) return { ok: false, error: "endTooThin" };
+  if (leadHitsHole(grid, entry.point, s0, radius) || leadHitsHole(grid, exit.point, t0, radius)) return { ok: false, error: "endTooThin" };
   // The walk depends only on the lead; the ways of straightening it are tried on the same walk.
   if (!walks.has(lead)) walks.set(lead, cheapestWalk(grid, from, to, radius, need, walks));
   const walk = walks.get(lead)!;

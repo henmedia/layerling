@@ -9,10 +9,11 @@ code still carries it - so a lower number further down is older, not newer.
 ### Surface textures
 
 - **Copy and paste a texture with Alt+C and Alt+V (PR #2484, @marcus040473, Discussion #2333, @jwv2d7r4kn-star):** Alt+C copies the selected body's texture, Alt+V pastes it onto every selected body that can take it, without opening the texture card; one undo takes the whole paste back. A body with a texture keeps the faces and further texture groups its own had, a body without one gets it all over. Both are also in the right-click menu and the command search.
+- **A body that keeps its shape gets no texture:** With **Lock shape** on, or a group holding such a part, the texture card's Apply and the paste still remade the body and the lock was gone. Both now leave it as it is and say it is locked.
 
 ### Cable channel
 
-- **Goes round holes that are not grouped yet (PR #2486, @marcus040473, Discussion #2454, @Tournesol01):** The tool read only the selected body, so a channel could run right through a hole placed over it but not yet grouped with it. Visible holes that reach into the body now count: the channel keeps its wall to them and goes round them, and the window says so. A hidden hole is left out.
+- **Goes round holes that are not grouped yet (PR #2486, @marcus040473, Discussion #2454, @Tournesol01):** The tool read only the selected body, so a channel could run right through a hole placed over it but not yet grouped with it. Visible holes that reach into the body now count: the channel keeps its wall to them and goes round them, and the window says so; a hole right at the entry or the exit is not jumped over. A hidden hole is left out. The way is also looked for again when the body or a hole changes while the window is open (undo, an assistant).
 
 ### Groups
 

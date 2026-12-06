@@ -1,3 +1,5 @@
+import type { WorkplaneShape } from "@/types/layerling";
+import { canonicalizeShape, hasFixedSize } from "@/lib/workplaneShapes";
 import { beforeAll, describe, expect, it } from "vitest";
 import manifoldModule from "manifold-3d";
 import * as THREE from "three";
@@ -182,5 +184,14 @@ describe("Wall-System slot back and peg (Discussion #2449)", () => {
       expect(guideSectionForShape(shape)).toBe("skadis");
       expect(displayShapeName(shape)).toBe(shapeAssetLabel(libraryShapeAssets.find((asset) => asset.name === shape.name)!));
     }
+  });
+});
+
+describe("the Slot Peg's one size", () => {
+  it("does not take another size, so the stored box stays the geometry's", () => {
+    const peg = canonicalizeShape({ id: "peg", name: "Peg", kind: "skadis", skadisPart: "railPeg", color: "#888888", x: 0, z: 0, elevation: 0, rotation: 0, width: 50, depth: 40, height: 20, size: 50 } as WorkplaneShape);
+    expect([peg.width, peg.depth, peg.height, peg.size]).toEqual([20, 20, 4.8, 20]);
+    expect(hasFixedSize(peg)).toBe(true);
+    expect(hasFixedSize({ kind: "skadis", skadisPart: "rail" })).toBe(false);
   });
 });
