@@ -32,7 +32,7 @@ import { ALIGN_PLATE_ID } from "@/lib/alignDistribute";
 import { MoveDimensionOverlay } from "@/components/workplane/MoveDimensionOverlay";
 import { OriginDimensionOverlay } from "@/components/workplane/OriginDimensionOverlay";
 import { PinnedSizeOverlay } from "@/components/workplane/PinnedSizeOverlay";
-import { pinnedSizesOf, togglePinnedSizePatch, type PinnedSizeAxis } from "@/lib/pinnedSizes";
+import { groupedShapesWithPartPin, pinnedSizesOf, selectionPinKey, selectionPinnedAxes, toggleSelectionPinChanges, togglePinnedSizePatch, type PinnedSizeAxis } from "@/lib/pinnedSizes";
 import { SnapGridPointerMenu } from "@/components/workplane/SnapGridMenu";
 import { SelectionInspector, ShapeInspector, SnapGridControl, TagSideViewContext, type IconTagControls, type QrCodeControls, type ReferenceImageControls, type SbcBoardControls, type FanControls, type FoldingHandleControls, type ShapeInspectorUpdateOptions, type TextLayerPatch } from "@/components/workplane/ShapeInspector";
 import type { NameTagStack } from "@/lib/nameTag";
@@ -140,7 +140,7 @@ import { RENDER_LAYER_HELPERS, setObjectRenderLayer, type PointCardOffset, type 
 import { MIN_SHAPE_SIZE, RENDER_LAYER_PREVIEWS, overhangUniforms, setEdgeLineStyle, setStrongHoles, setTextureLookShape, setRulerInchScale, MODIFIER_EDGE_DEPTH_PULL, clamp, selectionFrameForShapes, refreshFrozenObjectMatrix, updateShapeObjectTransform, applySectionClipping, rebuildShapes, rebuildModifierEdges, setModifierEdgeHover, rebuildSelectionHelpers, cadFacePickLayerMesh, syncCadFaceLayer, syncBentTubeSegment, TRANSPARENT_SOLID_OPACITY, createShapeObject, onGroupDisplayReady, tagsShownTurnedNow, suspendTagTurn, turnTagsShown, shownShapes } from "./workplane/viewportShapeObjects";
 import { movePivotToDepthUnder, WorkspaceSettings, createThreeScene, rebuildWorkplane, showWorkplanePlates, syncWorkplaneHoverPreview, syncShapeWorkplanePreview, updateSectionPlaneHelper, syncSplitPlane, type SplitConnectorMarks, disposeViewportScene } from "./workplane/viewportScene";
 import { pointInsideOutline } from "@/lib/screenHull";
-import { isNonTextControl, isTypingTarget, modalHoldsKeys } from "@/lib/editorKeyTargets";
+import { editorKeysHeld, isNonTextControl, isTypingTarget } from "@/lib/editorKeyTargets";
 import { liftHandleOffset, screenAngle, framePoint, selectionFrameCorners, workplaneFootprintY, syncTransformOverlay, syncAlignOverlay, syncMirrorOverlay, syncLayFlatHover, computePinnedSizeOverlay, type PinnedSizeOverlayState } from "./workplane/viewportTransformOverlays";
 import { ShellWallsOverlay, syncShellWallsOverlay, type ShellWallsOverlayState, type ShellWallsSource } from "./workplane/ShellWallsOverlay";
 import type { ShellWallsPick } from "./workplane/ShellWallsPlan";
@@ -215,6 +215,12 @@ type WorkplaneViewportProps = {
   /** The workplane tool's click starts "Sketch from face" instead (#2127). */
   faceSketchPick?: boolean;
   onToggleFaceSketchTool?: () => void;
+  /**
+   * Filled with what Escape does in the view (puts down the workplane, the tape measure, the protractor, the corner
+   * ruler or the section view; true when it did). The editor calls it at the end of its own Escape keys, after its tool
+   * windows and modes and before the selection goes, so a tool window in front is closed first (Antigravity, round 20).
+   */
+  viewEscapeRef?: MutableRefObject<(() => boolean) | null>;
   /** "Sketch from outline" (Discussion #2127): the selected objects' outline seen straight onto the workplane as a new sketch. */
   onSketchFromOutline?: () => void;
   onSketchFromFace?: (workplane: PlacementWorkplane, shapeId: string | null, point: [number, number, number] | null) => void;
@@ -272,6 +278,10 @@ type WorkplaneViewportProps = {
   onCancelInteraction?: () => void;
   onEditSketch?: () => void;
   onOpenGroup?: (id: string) => void;
+  /** Opens a closed group and selects one of its parts: a click on a size pinned on a part inside it (Discussion #2464). */
+  onOpenGroupPart?: (groupId: string, partId: string) => void;
+  /** Pins or lets go sizes of several bodies, or of a part inside a closed group, as one step (Discussion #2464). */
+  onUpdatePins?: (changes: readonly { id: string; patch: Pick<WorkplaneShape, "pinnedSizes" | "pinnedSelections" | "groupedShapes"> }[]) => void;
   /** For a hollowed box, its lid or its insert: the box's name and what opens Hollow and the Lid tool on it (ShapeInspector). */
   boxActions?: { part: "box" | "lid" | "insert"; bodyName: string; hasLid: boolean; onHollow?: () => void; onLid?: () => void } | null;
   /** Curved text (#2196): moves its circle's centre onto the middle of the body it lies on. */
@@ -1188,7 +1198,7 @@ function syncPinnedSizeOverlay(
   setOverlay: Dispatch<SetStateAction<PinnedSizeOverlayState | null>>,
 ) {
   if (!state) return;
-  const next = shapes.some((shape) => pinnedSizesOf(shape).length > 0) ? computePinnedSizeOverlay(state, shapes, accuracy, workplane) : null;
+  const next = computePinnedSizeOverlay(state, shapes, accuracy, workplane);
   if (JSON.stringify(overlayRef.current) === JSON.stringify(next)) return;
   overlayRef.current = next;
   setOverlay(next);
@@ -1962,6 +1972,7 @@ export function WorkplaneViewport({
   workplaneMode,
   faceSketchPick = false,
   onToggleFaceSketchTool,
+  viewEscapeRef,
   onSketchFromOutline,
   onSketchFromFace,
   initialSnap,
@@ -1998,6 +2009,8 @@ export function WorkplaneViewport({
   onCancelInteraction,
   onEditSketch,
   onOpenGroup,
+  onOpenGroupPart,
+  onUpdatePins,
   boxActions,
   onCentreTextOnCircle,
   onHullKeepHolesChange,
@@ -2754,7 +2767,10 @@ export function WorkplaneViewport({
       onPaintResizeRef.current?.(factor);
     };
     const onKey = (event: KeyboardEvent) => {
-      if ((event.key !== "[" && event.key !== "]") || event.ctrlKey || event.metaKey || !sized() || isTypingTarget(event.target)) return;
+      // AltGr, which writes [ and ] on German and many other keyboards, comes to the page as Ctrl+Alt on Windows: only a
+      // Ctrl without Alt is the browser's (Antigravity, round 20).
+      if ((event.key !== "[" && event.key !== "]") || (event.ctrlKey && !event.altKey) || event.metaKey || !sized() || isTypingTarget(event.target)) return;
+      if (editorKeysHeld()) return;
       event.preventDefault();
       onPaintResizeRef.current?.(event.key === "]" ? 1.15 : 1 / 1.15);
     };
@@ -2818,7 +2834,7 @@ export function WorkplaneViewport({
     if (!magnetDrafting) return;
     const onKey = (event: KeyboardEvent) => {
       const draft = paintMagnetRef.current;
-      if (!draft || isTypingTarget(event.target)) return;
+      if (!draft || isTypingTarget(event.target) || editorKeysHeld()) return;
       if (event.key === "Enter" && draft.anchors.length >= 3) {
         event.preventDefault();
         event.stopPropagation();
@@ -5156,11 +5172,13 @@ export function WorkplaneViewport({
       const selectedShapeIds = selectedIdsRef.current.filter((id) => shapesRef.current.some((shape) => shape.id === id && !shape.hidden));
       const visibleShapeIds = shapesRef.current.filter((shape) => !shape.hidden).map((shape) => shape.id);
       const measuresWholeEdge = wholeEdges && !activeStartPoint && !ignoredPointId;
+      // A corner or an edge a body hides is left out: on a part full of holes, the corners of the holes in a wall behind
+      // took the click from the rim in front (Discussion #2464).
       // The middle of the face under the pointer and of a round edge near it (Discussion #610), each with its mark;
       // while Shift holds the second point square or straight, that wins and the centres stay out of the way.
       const pickOn = (shapeIds: string[]) => {
         const near = shiftKey && startWorld ? null : tapeCentresNear(state, shapeIds, clientX, clientY);
-        return { centres: near, candidate: pickModelTapeCandidate(state, shapeIds, clientX, clientY, startWorld, startNormal, shiftKey, false, measuresWholeEdge, near?.snap ?? null) };
+        return { centres: near, candidate: pickModelTapeCandidate(state, shapeIds, clientX, clientY, startWorld, startNormal, shiftKey, true, measuresWholeEdge, near?.snap ?? null) };
       };
       // The selected bodies come first. Where the pointer finds nothing on them, the other bodies count too, so a
       // point over a body that is not selected lands on it, not on the plate under it (Discussion #2123).
@@ -10153,10 +10171,53 @@ export function WorkplaneViewport({
     [removeTapeSegment, resolveTapeCandidate, selectTapeCandidate],
   );
 
+  // Escape puts down the view's own tools: the workplane, the tape measure, the protractor, the corner ruler and the
+  // section view. The editor asks for it at the end of its Escape keys (viewEscapeRef): run from here, in the window's
+  // own order the editor often came first and took the selection away as well, and a tool window in front stayed open
+  // while the view's tool behind it went (Antigravity, round 20).
+  const escapeViewToolRef = useRef<() => boolean>(() => false);
+  escapeViewToolRef.current = () => {
+    if (workplaneModeRef.current && faceSketchPickRef.current) {
+      onToggleFaceSketchToolRef.current?.();
+    } else if (workplaneModeRef.current) {
+      // Wie ein Klick ins Leere: zurueck auf die Grundplatte, so steht es in der Anleitung (#108).
+      resetPlacementWorkplane();
+    } else if (tapeToolsOpen || tapeModeRef.current || tapeDeleteModeRef.current || tapeMoveModeRef.current) {
+      setTapeActive(false);
+      leaveTapeSubModes();
+      tapePointDragRef.current = null;
+      setTapeToolsOpen(false);
+    } else if (protractorOpenRef.current) {
+      setProtractorActive(false);
+    } else if (cornerRulerModeRef.current) {
+      cornerRulerModeRef.current = false;
+      setCornerRulerMode(false);
+    } else if (sectionMeasureModeRef.current) {
+      setSectionMeasureMode(false);
+    } else if (sectionViewOpenRef.current) {
+      setSectionViewOpen(false);
+    } else {
+      return false;
+    }
+    return true;
+  };
+  useEffect(() => {
+    if (!viewEscapeRef) return;
+    viewEscapeRef.current = () => {
+      // A drag in progress keeps the key for the handler below, which cancels the drag.
+      if (transformRef.current || dragRef.current || marqueeRef.current || gridfinityDividerDragRef.current) return false;
+      return escapeViewToolRef.current();
+    };
+    return () => {
+      viewEscapeRef.current = null;
+    };
+  }, [viewEscapeRef]);
+
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
-      // An open dialog holds the keys: the view behind it is not turned and nothing in it is moved.
-      if (modalHoldsKeys()) return;
+      // An open dialog holds the keys: the view behind it is not turned and nothing in it is moved. Nor behind the start
+      // page, where the editor waits mounted (Antigravity, round 20).
+      if (editorKeysHeld()) return;
       // Shift turns the digit into "!" and the like on most layouts, so the
       // view comes from the key's position then.
       const shortcutView = !event.ctrlKey && !event.metaKey && !event.altKey
@@ -10176,32 +10237,6 @@ export function WorkplaneViewport({
         event.preventDefault();
         markEscapeHandled(event);
         cancelActiveDragRef.current();
-      } else if (event.key === "Escape" && workplaneModeRef.current && faceSketchPickRef.current) {
-        event.preventDefault();
-        onToggleFaceSketchToolRef.current?.();
-      } else if (event.key === "Escape" && workplaneModeRef.current) {
-        event.preventDefault();
-        // Wie ein Klick ins Leere: zurueck auf die Grundplatte, so steht es in der Anleitung (#108).
-        resetPlacementWorkplane();
-      } else if (event.key === "Escape" && (tapeToolsOpen || tapeModeRef.current || tapeDeleteModeRef.current || tapeMoveModeRef.current)) {
-        event.preventDefault();
-        setTapeActive(false);
-        leaveTapeSubModes();
-        tapePointDragRef.current = null;
-        setTapeToolsOpen(false);
-      } else if (event.key === "Escape" && protractorOpenRef.current) {
-        event.preventDefault();
-        setProtractorActive(false);
-      } else if (event.key === "Escape" && cornerRulerModeRef.current) {
-        event.preventDefault();
-        cornerRulerModeRef.current = false;
-        setCornerRulerMode(false);
-      } else if (event.key === "Escape" && sectionMeasureModeRef.current) {
-        event.preventDefault();
-        setSectionMeasureMode(false);
-      } else if (event.key === "Escape" && sectionViewOpenRef.current) {
-        event.preventDefault();
-        setSectionViewOpen(false);
       } else if (shortcutView) {
         event.preventDefault();
         setViewCubeFace(shortcutView);
@@ -11045,18 +11080,34 @@ export function WorkplaneViewport({
           {!workplaneMode && !splitActive && !dimensionsHidden && detail.dimensions && pinnedSizeOverlay ? (
             <PinnedSizeOverlay
               // The lone selected body's own overlay shows its pinned sizes, as long as that overlay is up.
-              overlay={{ ...pinnedSizeOverlay, marks: pinnedSizeOverlay.marks.filter((mark) => !(transformOverlayShown && selectedIds.length === 1 && selectedIds[0] === mark.shapeId)) }}
-              onSelect={(shapeId) => onSelectShape(shapeId)}
-              onUnpin={(shapeId, axis) => {
-                const shape = shapesRef.current.find((entry) => entry.id === shapeId);
-                if (shape) onUpdateShape(shapeId, togglePinnedSizePatch(shape, axis));
+              // So does a selection of several bodies for its overall size (Discussion #2464).
+              overlay={{ ...pinnedSizeOverlay, marks: pinnedSizeOverlay.marks.filter((mark) => !(transformOverlayShown && (mark.selectionIds
+                ? selectionPinKey(mark.selectionIds) === selectionPinKey(selectedIds)
+                : !mark.partPath && selectedIds.length === 1 && selectedIds[0] === mark.shapeId))) }}
+              onSelect={(mark) => {
+                if (mark.selectionIds) onSelectShape(mark.selectionIds);
+                else if (mark.partPath && onOpenGroupPart) onOpenGroupPart(mark.shapeId, mark.partPath[0]);
+                else onSelectShape(mark.shapeId);
+              }}
+              onUnpin={(mark) => {
+                const shape = shapesRef.current.find((entry) => entry.id === mark.shapeId);
+                if (!shape) return;
+                if (mark.selectionIds) {
+                  // The bodies still standing find the pin they were given, also one made for more of them.
+                  if (onUpdatePins && mark.pinAxis !== "inner") onUpdatePins(toggleSelectionPinChanges(shapesRef.current, mark.selectionIds, mark.pinAxis));
+                } else if (mark.partPath) {
+                  const groupedShapes = groupedShapesWithPartPin(shape, mark.partPath, mark.pinAxis);
+                  if (groupedShapes && onUpdatePins) onUpdatePins([{ id: shape.id, patch: { groupedShapes } }]);
+                } else {
+                  onUpdateShape(mark.shapeId, togglePinnedSizePatch(shape, mark.pinAxis));
+                }
               }}
             />
           ) : null}
           {transformOverlayShown && transformOverlay ? (
             <TransformOverlay
               // Q leaves out what shows by itself; a handle pointed at still shows its size.
-              box={dimensionsHidden || !detail.dimensions ? { ...transformOverlay, alwaysVisibleDimensionKeys: [], pinnedDimensionKeys: [] } : transformOverlay}
+              box={dimensionsHidden || !detail.dimensions ? { ...transformOverlay, alwaysVisibleDimensionKeys: [], pinnedDimensionKeys: [], boreMark: null } : transformOverlay}
               measureKey={pinnedMeasureKey ?? hoverMeasureKey}
               editingDimension={editingDimension}
               editingCorner={editingCorner}
@@ -11081,8 +11132,13 @@ export function WorkplaneViewport({
               onHoverMeasure={setHoverMeasureKey}
               onPinMeasure={setPinnedMeasureKey}
               onBeginDimensionEdit={beginDimensionEdit}
-              pinnedAxes={selectedPinTarget ? pinnedSizesOf(selectedPinTarget) : undefined}
-              onTogglePin={selectedPinTarget ? (axis: PinnedSizeAxis) => onUpdateShape(selectedPinTarget.id, togglePinnedSizePatch(selectedPinTarget, axis)) : undefined}
+              pinnedAxes={selectedPinTarget ? pinnedSizesOf(selectedPinTarget) : selectedIds.length > 1 && onUpdatePins ? selectionPinnedAxes(shapes, selectedIds) : undefined}
+              onTogglePin={selectedPinTarget
+                ? (axis: PinnedSizeAxis) => onUpdateShape(selectedPinTarget.id, togglePinnedSizePatch(selectedPinTarget, axis))
+                // The overall size of several bodies (Discussion #2464).
+                : selectedIds.length > 1 && onUpdatePins
+                  ? (axis: PinnedSizeAxis) => { if (axis !== "inner") onUpdatePins(toggleSelectionPinChanges(shapesRef.current, selectedIds, axis)); }
+                  : undefined}
               onBeginLiftEdit={beginLiftEdit}
               onBeginCornerEdit={beginCornerEdit}
               onEditingCornerChange={(axis, value) => setEditingCorner((current) => (current ? { entries: current.entries.map((entry) => (entry.axis === axis ? { ...entry, value } : entry)) } : current))}

@@ -344,6 +344,8 @@ Place d'abord les éléments, puis donne au mur sa texture de surface : briques,
 
 {{ui:archPart.addCutout}} pose à côté de l'élément l'ouverture qui va derrière lui, comme un trou : les ouvertures derrière les vitres pour une lumière, l'ouverture sous une lucarne, le conduit d'une cheminée creuse à travers le toit. {{ui:archPart.wall}} règle sa profondeur. Groupe-la avec le mur ou le toit et elle le traverse.
 
+{{ui:inspector.separateParts}} décompose une pièce en ses éléments, un corps par couleur : cadre, battant, panneaux, vitre, enseigne et lettres. Chaque élément reste à sa place, dans la couleur de ce qu'il est : vous pouvez le recolorer, lui donner sa propre texture, mettre une charnière à une porte ou imprimer la vitre et les lettres dans un autre filament. Les éléments se chevauchent encore là où ils étaient joints, et ensemble ils redonnent la pièce. Une pièce décomposée perd ses réglages : réglez d'abord sa taille.
+
 ### Pas à pas : un mur de briques avec une fenêtre
 
 1. Ajoute une {{ui:shape.box}} comme mur et donne-lui par exemple 100 × 4 × 70 mm.

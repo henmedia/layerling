@@ -953,25 +953,44 @@ export function stepColorForKernel(color: string): [number, number, number, numb
 
 export async function exportShapesToStep(shapes: WorkplaneShape[]): Promise<StepExportResult> {
   const brep = await loadBrepWithOcct();
-
-  const skipped: SkippedShape[] = [];
-  const parts = (await buildScope(brep, shapes, skipped, { until: performance.now() + EXACT_EXPORT_BUDGET_MS })).map((part) => ({ shape: toCadZUp(brep, part.solid), name: part.name, color: part.color }));
-
-  if (parts.length === 0) {
-    // Der Aufrufer uebersetzt diesen Fall; der Text hier ist nur fuer Protokolle.
-    throw new StepExportEmptyError();
-  }
-
-  // The kernel's own document rather than brepjs's exportAssemblySTEP, which takes colours only as whole hex steps.
-  const kernel = brep.getKernel();
-  const doc = kernel.createXCAFDocument(parts.map((part) => ({ shape: part.shape.wrapped, name: part.name, color: stepColorForKernel(part.color) })));
+  // Everything the export makes in the kernel - the bodies, the holes, the cuts and joins, the turned copies - goes
+  // when the file is written. brepjs lets its shapes go only when the page's garbage collector finds them, which the
+  // kernel's own memory does not prompt, so a few large exports in a row kept every body of each in the kernel
+  // (Antigravity). The kernel's ids only count up, so a shape brepjs lets go of later finds its slot already empty.
+  // Only in a worker, which runs one job after another: on the page, the awaits below let other work make kernel
+  // shapes in between, and those would go too.
+  const occt = typeof window === "undefined" ? occtKernel() : null;
+  const mark = occt?.checkpoint();
   let step: string;
+  let exportedCount: number;
+  const skipped: SkippedShape[] = [];
   try {
-    step = kernel.writeXCAFToSTEP(doc, { unit: "MM" });
+    const parts = (await buildScope(brep, shapes, skipped, { until: performance.now() + EXACT_EXPORT_BUDGET_MS })).map((part) => ({ shape: toCadZUp(brep, part.solid), name: part.name, color: part.color }));
+
+    if (parts.length === 0) {
+      // Der Aufrufer uebersetzt diesen Fall; der Text hier ist nur fuer Protokolle.
+      throw new StepExportEmptyError();
+    }
+    exportedCount = parts.length;
+
+    // The kernel's own document rather than brepjs's exportAssemblySTEP, which takes colours only as whole hex steps.
+    const kernel = brep.getKernel();
+    const doc = kernel.createXCAFDocument(parts.map((part) => ({ shape: part.shape.wrapped, name: part.name, color: stepColorForKernel(part.color) })));
+    try {
+      step = kernel.writeXCAFToSTEP(doc, { unit: "MM" });
+    } finally {
+      doc.delete();
+    }
   } finally {
-    doc.delete();
+    if (occt && mark !== undefined && occtKernel() === occt) {
+      try {
+        occt.releaseSince(mark);
+      } catch {
+        // A kernel that broke during the export was dropped there; the error that stopped it is the one to report.
+      }
+    }
   }
   if (!step) throw new Error("STEP export failed: Failed to write STEP file");
 
-  return { blob: new Blob([step], { type: "application/STEP" }), exportedCount: parts.length, skipped };
+  return { blob: new Blob([step], { type: "application/STEP" }), exportedCount, skipped };
 }

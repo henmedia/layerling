@@ -532,6 +532,71 @@ export function archPartTriangles(shape: ArchPartFields & Sized, withOpen = true
   return stretched(joined, stretchOf(build.natural, shape));
 }
 
+/** A piece of a part as "Separate parts" takes it out: all of the part in one colour of the catalogue. */
+export type ArchPartPiece = {
+  /** The catalogue's colour as #rrggbb. */
+  color: string;
+  /** Nine numbers per triangle, in the frame and at the size of the part's box (as archPartTriangles). */
+  positions: Float32Array;
+};
+
+const hexOfColor = (r: number, g: number, b: number) =>
+  `#${[r, g, b].map((value) => Math.round(Math.min(1, Math.max(0, value)) * 255).toString(16).padStart(2, "0")).join("")}`;
+
+/** The part's triangles sorted by their colour in the catalogue, in the order the colours first appear. */
+function trianglesByColor(build: ArchPartBuild) {
+  const groups = new Map<string, number[]>();
+  for (let t = 0; t < build.pieces.length; t += 1) {
+    const key = hexOfColor(build.colors[t * 3], build.colors[t * 3 + 1], build.colors[t * 3 + 2]);
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key)!.push(t);
+  }
+  return groups;
+}
+
+/**
+ * How many pieces "Separate parts" takes the part into: one per colour of the catalogue (the frame, the door leaf, the
+ * panes, the glass, the sign, its letters). The cutout is one piece.
+ */
+export function archPartPieceCount(fields: ArchPartFields) {
+  if (fields.archPartCutout) return 1;
+  // Before the kernel has loaded the pieces cannot be made closed: one piece, and ask for the kernel.
+  if (!loadedManifoldRuntime()) {
+    try {
+      requestManifoldRuntime();
+    } catch {
+      // Where the kernel cannot be fetched (a unit test), it stays one piece.
+    }
+    return 1;
+  }
+  return trianglesByColor(archPartBuild(fields)).size;
+}
+
+/**
+ * The part taken apart into its pieces (Discussion #2465): the generator paints each piece of a part in the colour of
+ * what it is - frame, door leaf, panel, muntins, glass, sign, letters - so every colour becomes a body of its own, its
+ * pieces joined by the kernel. The pieces overlap where they were glued into one another, as they did in the joined
+ * part, so laid together they are the part again; each can then be painted, textured, hinged or printed in its own
+ * filament. Empty for a cutout, a part of one colour, or while the kernel has not loaded (the pieces would not be closed
+ * bodies yet).
+ */
+export function archPartPieces(shape: ArchPartFields & Sized): ArchPartPiece[] {
+  if (shape.archPartCutout || !loadedManifoldRuntime()) return [];
+  const build = archPartBuild(shape);
+  const groups = trianglesByColor(build);
+  if (groups.size < 2) return [];
+  const stretch = stretchOf(build.natural, shape);
+  const pieces: ArchPartPiece[] = [];
+  for (const [color, triangles] of groups) {
+    const positions = picked(build.positions, triangles);
+    const pieceOf = Int32Array.from(triangles, (t) => build.pieces[t]);
+    // In the mount pose what runs on below the plane glued on goes, as for the joined part.
+    const joined = joinedPositions(positions, pieceOf, false, build.toLocal !== null);
+    if (joined.length >= 9) pieces.push({ color, positions: stretched(joined, stretch) });
+  }
+  return pieces.length > 1 ? pieces : [];
+}
+
 /** Whether the kernel joins the part when it is built now (for cache keys, see manifoldRevision). */
 export function archPartKernelRevision() {
   return manifoldRevision();

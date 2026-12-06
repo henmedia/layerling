@@ -44,11 +44,12 @@ export function createBoxFrameWithEndsGeometry(width: number, height: number, de
     base.dispose();
     const reach = Math.max(width, depth, height) + 2;
     const middle = height / 2;
-    // From above: a rounded outline pushed up where the opening's corners are rounded, else a box.
+    // From above: a rounded outline pushed up where the opening's corners are rounded, else a box. The cube before it
+    // is moved is a Manifold of its own and goes too (Antigravity round 20).
     if (frame.x > 0 && frame.y > 0) {
       const cutter = frame.innerRadii?.some((radius) => radius > 1e-6)
         ? roundedPrism(runtime, keep, frame.x, frame.y, frame.innerRadii, reach, arcSteps)
-        : keep(runtime.Manifold.cube([frame.x, reach, frame.y], true).translate([0, middle, 0]));
+        : keep(keep(runtime.Manifold.cube([frame.x, reach, frame.y], true)).translate([0, middle, 0]));
       body = keep(body.subtract(cutter));
     }
     const [front, side] = frame.sideRadii ?? [0, 0];
@@ -56,13 +57,13 @@ export function createBoxFrameWithEndsGeometry(width: number, height: number, de
     if (frame.x > 0 && frame.z > 0) {
       const cutter = front > 1e-6
         ? keep(keep(keep(new runtime.CrossSection([sectionOf(frame.x, frame.z, [front, front, front, front], arcSteps)])).extrude(reach)).translate([0, middle, -reach / 2]))
-        : keep(runtime.Manifold.cube([frame.x, frame.z, reach], true).translate([0, middle, 0]));
+        : keep(keep(runtime.Manifold.cube([frame.x, frame.z, reach], true)).translate([0, middle, 0]));
       body = keep(body.subtract(cutter));
     }
     if (frame.y > 0 && frame.z > 0) {
       const cutter = side > 1e-6
         ? keep(keep(keep(keep(new runtime.CrossSection([sectionOf(frame.y, frame.z, [side, side, side, side], arcSteps)])).extrude(reach)).rotate([0, 90, 0])).translate([-reach / 2, middle, 0]))
-        : keep(runtime.Manifold.cube([reach, frame.z, frame.y], true).translate([0, middle, 0]));
+        : keep(keep(runtime.Manifold.cube([reach, frame.z, frame.y], true)).translate([0, middle, 0]));
       body = keep(body.subtract(cutter));
     }
     const mesh = body.getMesh();

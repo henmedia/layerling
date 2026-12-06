@@ -1341,36 +1341,39 @@ export function syncSplitPlane(state: ThreeState | null, plane: ModelSplitPlane 
   // reads on red, grey and white alike. Drawn as bodies, not as a one-pixel line, so the halo has something to surround.
   const shaftLength = normalLength - headLength;
   const coneWidth = Math.max(2.2, normalLength * 0.14);
-  const normalGuide = new THREE.Group();
-  const arrowParts = (color: string, grow: number, order: number) => {
-    const material = new THREE.MeshBasicMaterial({ color, transparent: true, depthTest: false, depthWrite: false });
-    const shaft = new THREE.Mesh(new THREE.CylinderGeometry(Math.max(0.3, normalLength * 0.018) + grow, Math.max(0.3, normalLength * 0.018) + grow, shaftLength, 12), material);
-    shaft.rotation.x = Math.PI / 2;
-    shaft.position.set(0, 0, -normalLength / 2 + shaftLength / 2);
-    const cone = new THREE.Mesh(new THREE.ConeGeometry(coneWidth / 2 + grow, headLength + grow, 16), material);
-    cone.rotation.x = Math.PI / 2;
-    cone.position.set(0, 0, normalLength / 2 - headLength / 2);
-    shaft.renderOrder = order;
-    cone.renderOrder = order;
-    shaft.raycast = () => {};
-    cone.raycast = () => {};
-    return [shaft, cone];
-  };
-  normalGuide.add(...arrowParts("#fffcf7", Math.max(0.5, normalLength * 0.022), 902.5), ...arrowParts(handleActive ? "#f0973a" : "#d3710c", 0, 903));
   // Stretch turned round (Discussion #2428): the arrow points to the side that moves, behind the plane.
   const side = stretchFlipped ? -1 : 1;
-  if (stretchFlipped) normalGuide.rotation.x = Math.PI;
-  if (!evenly) root.add(normalGuide);
+  // Made only where they are shown: with the planes spread evenly they were built and dropped on every update.
+  if (!evenly) {
+    const normalGuide = new THREE.Group();
+    const arrowParts = (color: string, grow: number, order: number) => {
+      const material = new THREE.MeshBasicMaterial({ color, transparent: true, depthTest: false, depthWrite: false });
+      const shaft = new THREE.Mesh(new THREE.CylinderGeometry(Math.max(0.3, normalLength * 0.018) + grow, Math.max(0.3, normalLength * 0.018) + grow, shaftLength, 12), material);
+      shaft.rotation.x = Math.PI / 2;
+      shaft.position.set(0, 0, -normalLength / 2 + shaftLength / 2);
+      const cone = new THREE.Mesh(new THREE.ConeGeometry(coneWidth / 2 + grow, headLength + grow, 16), material);
+      cone.rotation.x = Math.PI / 2;
+      cone.position.set(0, 0, normalLength / 2 - headLength / 2);
+      shaft.renderOrder = order;
+      cone.renderOrder = order;
+      shaft.raycast = () => {};
+      cone.raycast = () => {};
+      return [shaft, cone];
+    };
+    normalGuide.add(...arrowParts("#fffcf7", Math.max(0.5, normalLength * 0.022), 902.5), ...arrowParts(handleActive ? "#f0973a" : "#d3710c", 0, 903));
+    if (stretchFlipped) normalGuide.rotation.x = Math.PI;
+    root.add(normalGuide);
 
-  // The cone alone is a small target; this invisible ball around it takes the
-  // pointer for dragging the plane along its normal.
-  const handleHit = new THREE.Mesh(
-    new THREE.SphereGeometry(headLength * 1.5, 12, 8),
-    new THREE.MeshBasicMaterial({ visible: false }),
-  );
-  handleHit.position.set(0, 0, side * (normalLength / 2 - headLength / 2));
-  handleHit.userData.splitPlaneHandle = true;
-  if (!evenly) root.add(handleHit);
+    // The cone alone is a small target; this invisible ball around it takes the
+    // pointer for dragging the plane along its normal.
+    const handleHit = new THREE.Mesh(
+      new THREE.SphereGeometry(headLength * 1.5, 12, 8),
+      new THREE.MeshBasicMaterial({ visible: false }),
+    );
+    handleHit.position.set(0, 0, side * (normalLength / 2 - headLength / 2));
+    handleHit.userData.splitPlaneHandle = true;
+    root.add(handleHit);
+  }
 
   // Stretch (Discussion #2235): a second, dashed outline on the arrow's side, as far from the plane as the length. Made
   // longer, the moved side's cut ends up there and the gap between the two is filled; made shorter, the slice between

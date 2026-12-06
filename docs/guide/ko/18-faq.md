@@ -104,7 +104,7 @@ layerling은 브라우저에서 바로 설치합니다. 설치하면 전용 아�
 
 컴퓨터, 태블릿, 스마트폰의 Chrome, Edge, Firefox, Safari에서 작동하며 3D 보기에는 WebGL이 필요합니다. 사용자 파일과 폴더에 직접 쓰기, 백업 폴더, 더블클릭으로 .lyl 파일 열기 등 일부 기능은 Chrome과 Edge에서만 지원됩니다. 태블릿에서는 손가락 터치가 마우스 왼쪽 버튼과 같은 역할을 합니다. Brave에서도 `brave://flags`를 열어 **File System Access API**를 Enabled로 설정하고 다시 실행하면 파일 및 백업 폴더 쓰기 기능을 사용할 수 있습니다(기본값은 꺼져 있습니다).
 
-자세히 보기: [손가락과 스타일러스](chapter:tablet-and-touch#fingers-and-stylus)
+자세히 보기: [손가락과 스타일러스](chapter:tablet-and-touch#fingers-and-a-stylus)
 
 ### 보기 막대가 왜 두 줄로 나오나요?
 

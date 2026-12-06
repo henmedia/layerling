@@ -1113,6 +1113,8 @@ export type EdgeTreatmentFeature = {
   shellShelfCount?: number;
   /** Only with `shellShelfCount`: how far in mm the top of each ledge lies above the top of the one below it. */
   shellShelfSpacing?: number;
+  /** Only for "shell" with the bottom closed (#2466): the floor's thickness in mm, measured from the underside of the body to the inside of the floor; missing means as thick as the wall. Not with `shellStack` or `shellGrid`, which set the floor themselves. */
+  shellFloor?: number;
   /** Only for "offset": the faces moved inward, the body shrunk; missing means grown. */
   offsetShrink?: boolean;
   /** Only for "offset" (#1057): only the sides moved, flat tops and bottoms kept at their heights; missing means every face. */
@@ -2209,7 +2211,12 @@ export type WorkplaneShape = {
   /** Drawn see-through in its own colour, like the usual "Transparent". Display only - a solid stays a solid. */
   transparent?: boolean;
   /** Sizes pinned on screen (Discussion #2458): they stay visible, and follow the body, when it is not selected. Display only. */
-  pinnedSizes?: Array<"width" | "depth" | "height">;
+  pinnedSizes?: Array<"width" | "depth" | "height" | "inner">;
+  /**
+   * Overall sizes of several bodies pinned on screen together (Discussion #2464): each member keeps the entry, under a
+   * key made of the members' ids, so that it is drawn while two or more of them stand in the scene. Display only.
+   */
+  pinnedSelections?: Array<{ key: string; ids: string[]; axes: Array<"width" | "depth" | "height"> }>;
   /**
    * A material look in the 3D view (Discussion #1529): matte, glossy, metal, brushed metal, wood or stone. Display only,
    * like `transparent` - the body and every export stay as they are. Left out, the body is drawn as it always was.

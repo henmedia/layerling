@@ -38,6 +38,9 @@ export function ShellPanel({
   targetName,
   thickness,
   maxThickness,
+  floor = null,
+  maxFloor = 0,
+  onFloorChange,
   openings,
   edges,
   stack,
@@ -98,6 +101,12 @@ export function ShellPanel({
   targetName: string;
   thickness: number;
   maxThickness: number;
+  /** A floor of its own in mm (#2466), or null for one as thick as the wall. */
+  floor?: number | null;
+  /** The thickest floor the body allows. */
+  maxFloor?: number;
+  /** Left out where the floor cannot be set (the bottom open, a stacking foot or a Gridfinity floor). */
+  onFloorChange?: (value: number | null) => void;
   openings: ShellOpenings;
   edges: ShellEdges;
   /** The height in mm of the collar and the groove that let one box stand on the next; 0 for none. */
@@ -352,6 +361,38 @@ export function ShellPanel({
           </div>
           <span className="shell-openings-summary">{openSides.length === 0 ? t("shell.sidesNone") : t("shell.sidesHint")}</span>
         </div>
+
+        {/* A floor thicker or thinner than the wall (Discussion #2466). */}
+        {onFloorChange ? (
+          <div className="edge-modifier-field shell-openings shell-floor" role="group" aria-label={t("shell.floor")} data-testid="shell-floor">
+            <span>{t("shell.floor")}</span>
+            <div className="shell-opening-options">
+              <button
+                type="button"
+                aria-pressed={floor !== null}
+                className={floor !== null ? "active" : ""}
+                disabled={busy}
+                onClick={() => onFloorChange(floor !== null ? null : Math.max(MIN_WALL, Math.min(Math.max(MIN_WALL, maxFloor), Number((thickness * 2).toFixed(1)))))}
+              >
+                {t("shell.floorOwn")}
+              </button>
+            </div>
+            {floor !== null ? (
+              <EdgeModifierSlider
+                label={t("shell.floorThickness")}
+                value={Math.min(floor, Math.max(MIN_WALL, maxFloor))}
+                min={MIN_WALL}
+                max={Math.max(MIN_WALL, maxFloor)}
+                step={WALL_STEP}
+                workspace={workspace}
+                length
+                disabled={busy}
+                onChange={onFloorChange}
+              />
+            ) : null}
+            <span className="shell-openings-summary">{floor !== null ? t("shell.floorHint") : t("shell.floorOffHint")}</span>
+          </div>
+        ) : null}
       </>
 
       {drawerOffered ? (

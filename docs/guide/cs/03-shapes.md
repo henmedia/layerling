@@ -340,6 +340,8 @@ Nejdřív rozmísti díly, potom dej stěně texturu povrchu: cihly, kameny, prk
 
 {{ui:archPart.addCutout}} položí vedle dílu otvor, který patří za něj, jako díru: otvory za skly pro světlo, otvor pod vikýřem, kouřovod dutého komína skrz střechu. {{ui:archPart.wall}} určuje, jak hluboko sahá. Seskup ho se stěnou nebo střechou a projde jimi.
 
+{{ui:inspector.separateParts}} rozloží stavební díl na jeho kusy, jedno těleso na každou barvu: rám, křídlo dveří, výplně, sklo, štít a písmena. Každý kus zůstane, kde byl, v barvě toho, čím je, takže ho můžeš přebarvit, dát mu vlastní texturu, přidat dveřím pant nebo vytisknout sklo a písmena jiným filamentem. Kusy se stále překrývají tam, kde byly spojené, takže dohromady jsou opět dílem. Rozložený díl ztratí svá nastavení: nejdřív nastav velikost.
+
 ### Krok za krokem: cihlová stěna s oknem
 
 1. Vlož {{ui:shape.box}} jako stěnu a nastav mu třeba 100 × 4 × 70 mm.

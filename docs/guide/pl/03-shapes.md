@@ -344,6 +344,8 @@ Najpierw rozmieść elementy, potem nadaj ścianie fakturę powierzchni: cegły,
 
 {{ui:archPart.addCutout}} kładzie obok elementu otwór, który należy za nim, jako otwór do wycięcia: otwory za szybami na lampkę, otwór pod lukarną, przewód dymowy pustego komina przez dach. {{ui:archPart.wall}} określa, jak głęboko sięga. Zgrupuj go ze ścianą lub dachem, a przejdzie na wylot.
 
+{{ui:inspector.separateParts}} rozkłada element budynku na części, jedną bryłę na każdy kolor: ramę, skrzydło drzwi, płyciny, szybę, szyld i litery. Każda część zostaje na swoim miejscu, w kolorze tego, czym jest, więc możesz ją przemalować, nadać jej własną teksturę, dodać zawias do drzwi albo wydrukować szybę i litery innym filamentem. Części nadal na siebie zachodzą tam, gdzie były połączone, więc razem znów tworzą element. Rozłożony element traci swoje ustawienia: najpierw ustaw rozmiar.
+
 ### Krok po kroku: ceglana ściana z oknem
 
 1. Wstaw {{ui:shape.box}} jako ścianę i nadaj mu na przykład 100 × 4 × 70 mm.

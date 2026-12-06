@@ -83,20 +83,21 @@ function releaseMade(kernel: OcctKernel, made: ShapeHandle[], keep: ShapeHandle 
 }
 
 /**
- * The hollowed `solid` with the ledge round the inside of its wall. `wall` is the wall thickness it was hollowed with.
+ * The hollowed `solid` with the ledge round the inside of its wall. `wall` is the wall thickness it was hollowed with,
+ * `floor` the floor's (#2466), the height measured from the inside of it.
  * With `slope` the underside falls at 45 degrees to the wall instead of lying flat.
  * Throws an error with one of the messages above where it cannot be done; the caller shows it.
  */
-export function shellShelfSolid(kernel: OcctKernel, solid: ShapeHandle, width: number, height: number, wall: number, slope = false): ShapeHandle {
+export function shellShelfSolid(kernel: OcctKernel, solid: ShapeHandle, width: number, height: number, wall: number, slope = false, floor = wall): ShapeHandle {
   const made: ShapeHandle[] = [];
   const cad = tracking(kernel, made);
   let result: ShapeHandle | null = null;
   try {
     const ledge = clampShellShelfWidth(width);
     const box = cad.getBoundingBox(solid);
-    const top = clampShellShelfHeight(height) + box.ymin + wall;
+    const top = clampShellShelfHeight(height) + box.ymin + floor;
     const low = top - shellShelfDrop(ledge, slope);
-    if (top > box.ymax - SHELL_SHELF_RIM_GAP || low < box.ymin + wall) throw new Error(SHELF_HEIGHT_MESSAGE);
+    if (top > box.ymax - SHELL_SHELF_RIM_GAP || low < box.ymin + floor) throw new Error(SHELF_HEIGHT_MESSAGE);
     const rim = rimFaces(cad, solid, box.ymax - 0.3);
     if (!rim || rim.length === 0 || rim.every(({ openings }) => openings.length === 0)) throw new Error(SHELF_NEEDS_TOP_MESSAGE);
     result = withLedges(cad, solid, ledgeRings(cad, made, solid, ledge, top, low, wall, slope));
@@ -110,12 +111,12 @@ export function shellShelfSolid(kernel: OcctKernel, solid: ShapeHandle, width: n
  * The hollowed `solid` with a ledge at each of `levels` (Discussion #2065), from the lowest up, each built as above.
  * Throws as `shellShelfSolid` does, for the first ledge that cannot be made.
  */
-export function shellShelvesSolid(kernel: OcctKernel, solid: ShapeHandle, levels: { width: number; height: number }[], wall: number, slope = false): ShapeHandle {
+export function shellShelvesSolid(kernel: OcctKernel, solid: ShapeHandle, levels: { width: number; height: number }[], wall: number, slope = false, floor = wall): ShapeHandle {
   let body = solid;
   for (const level of levels) {
     let next: ShapeHandle;
     try {
-      next = shellShelfSolid(kernel, body, level.width, level.height, wall, slope);
+      next = shellShelfSolid(kernel, body, level.width, level.height, wall, slope, floor);
     } finally {
       // The bodies made on the way are this function's own; the one it was given stays the caller's.
       if (body !== solid) kernel.release(body);
@@ -138,13 +139,13 @@ const SIDE_FLAT = 1e-4;
  * open at the top, and what lies beyond the open sides is cut off. The part of the ring along the closed end lies out
  * there in full, so nothing of it is left across the opening.
  */
-export function shellSideShelvesSolid(kernel: OcctKernel, solid: ShapeHandle, levels: { width: number; height: number }[], wall: number, slope: boolean, sides: readonly ShellSide[]): ShapeHandle {
+export function shellSideShelvesSolid(kernel: OcctKernel, solid: ShapeHandle, levels: { width: number; height: number }[], wall: number, slope: boolean, sides: readonly ShellSide[], floorThickness = wall): ShapeHandle {
   const made: ShapeHandle[] = [];
   const cad = tracking(kernel, made);
   let result: ShapeHandle | null = null;
   try {
     const box = cad.getBoundingBox(solid);
-    const floor = box.ymin + wall;
+    const floor = box.ymin + floorThickness;
     const ceiling = box.ymax - wall;
     // Far enough out that the ring's part along the closed end clears the opening.
     const out = Math.max(...levels.map((level) => clampShellShelfWidth(level.width))) + 1;

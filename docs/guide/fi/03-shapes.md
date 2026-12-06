@@ -344,6 +344,8 @@ Aseta osat ensin ja anna sitten seinälle sen pintakuviointi: tiilet, kivet, lau
 
 {{ui:archPart.addCutout}} asettaa osan viereen reikänä aukon, joka kuuluu osan taakse: ikkunalasien takana olevat aukot valoa varten, kattolyhdyn alla olevan aukon, onton savupiipun hormin katon läpi. {{ui:archPart.wall}} määrää, kuinka syvälle se ulottuu. Ryhmitä se seinän tai katon kanssa, niin se menee läpi.
 
+{{ui:inspector.separateParts}} jakaa rakennusosan paloiksi, yksi kappale kutakin väriä kohti: karmi, ovilehti, peilit, lasi, kyltti ja kirjaimet. Jokainen pala jää paikalleen ja saa sen värin, mitä se on, joten voit maalata sen, antaa sille oman pintakuvion, lisätä oveen saranan tai tulostaa lasin ja kirjaimet toisella filamentilla. Palat menevät yhä päällekkäin siellä, missä ne olivat kiinni, joten yhdessä ne ovat taas osa. Jaettu osa menettää asetuksensa: aseta koko ensin.
+
 ### Vaihe vaiheelta: tiiliseinä, jossa on ikkuna
 
 1. Lisää {{ui:shape.box}} seinäksi ja anna sille esimerkiksi mitat 100 × 4 × 70 mm.

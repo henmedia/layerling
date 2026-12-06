@@ -344,6 +344,8 @@ Place the parts first, then give the wall its surface texture: bricks, stones, b
 
 {{ui:archPart.addCutout}} lays the opening that belongs behind the part beside it, as a hole: the openings behind the panes for a light, the opening under a dormer, the flue of a hollow chimney down through the roof. {{ui:archPart.wall}} sets how deep it reaches. Group it with the wall or the roof and it cuts through.
 
+{{ui:inspector.separateParts}} takes a part apart into its pieces, one body for each colour: frame, door leaf, panels, glass, sign and letters. Every piece stays where it was, in the colour of what it is, so you can paint it, give it a texture of its own, put a hinge on a door, or print the glass and the letters in another filament. The pieces still overlap where they were joined, so together they are the part again. A part taken apart loses its settings: set its size first.
+
 ### Step by step: a brick wall with a window
 
 1. Put in a {{ui:shape.box}} as the wall and make it, for example, 100 × 4 × 70 mm.

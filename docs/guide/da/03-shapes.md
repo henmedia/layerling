@@ -349,6 +349,8 @@ Placér delene først, og giv så væggen dens overflademønster: mursten, sten,
 
 {{ui:archPart.addCutout}} lægger åbningen, der hører bag delen, ved siden af den som et hul: åbningerne bag ruderne til en lampe, åbningen under en kvist, røgkanalen i en hul skorsten gennem taget. {{ui:archPart.wall}} bestemmer, hvor dybt det går. Gruppér det med væggen eller taget, så går det igennem.
 
+{{ui:inspector.separateParts}} skiller en bygningsdel ad i sine stykker, ét legeme pr. farve: karm, dørblad, fyldinger, glas, skilt og bogstaver. Hvert stykke bliver, hvor det var, i farven på det, det er, så du kan male det, give det sin egen tekstur, sætte et hængsel på en dør eller printe glas og bogstaver i et andet filament. Stykkerne overlapper stadig, hvor de var samlet, så tilsammen er de delen igen. En adskilt del mister sine indstillinger: indstil størrelsen først.
+
 ### Trin for trin: en murstensvæg med et vindue
 
 1. Sæt en {{ui:shape.box}} ind som væg, og giv den for eksempel 100 × 4 × 70 mm.

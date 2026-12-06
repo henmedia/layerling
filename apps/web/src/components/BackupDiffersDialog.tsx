@@ -5,7 +5,9 @@ import { GuideHelpLink } from "@/components/GuideHelpLink";
 import { t } from "@/lib/i18n";
 import { useLanguage } from "@/lib/useLanguage";
 import type { BackupDiffersChoice } from "@/lib/projectBackup";
+import { useModalDialog } from "@/lib/useModalDialog";
 import { useMovablePanel } from "@/lib/useMovablePanel";
+import { useRef } from "react";
 
 /**
  * Asked at the end of a restore: designs of the backup that are already here, with a newer version in the backup. The
@@ -15,12 +17,16 @@ import { useMovablePanel } from "@/lib/useMovablePanel";
 export function BackupDiffersDialog({ names, onAnswer }: { names: string[]; onAnswer: (choice: BackupDiffersChoice) => void }) {
   useLanguage();
   const movable = useMovablePanel<HTMLDivElement>("layerling.dashboard.backupDiffersPosition");
+  // Escape answers as the X does; the window takes the focus, so that Escape and Tab reach it.
+  const dialogRef = useRef<HTMLElement>(null);
+  useModalDialog(dialogRef, { onEscape: () => onAnswer("skip"), focusOnOpen: movable.panelRef });
   return (
-    <section className="dashboard-confirm-overlay" role="dialog" aria-modal="true" aria-labelledby="backup-differs-title">
+    <section ref={dialogRef} className="dashboard-confirm-overlay" role="dialog" aria-modal="true" aria-labelledby="backup-differs-title">
       <div
         ref={movable.panelRef}
         className={`dashboard-confirm-dialog backup-differs-dialog ${movable.moved ? "floating" : ""} ${movable.dragging ? "moving" : ""}`}
         style={movable.style}
+        tabIndex={-1}
       >
         <header className="movable" title={t("panel.moveHint")} {...movable.handleProps}>
           <strong id="backup-differs-title">{t("backupDiffers.title")}</strong>

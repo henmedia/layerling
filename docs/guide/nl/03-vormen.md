@@ -340,6 +340,8 @@ Zet eerst de bouwdelen, geef dan de muur zijn oppervlak: bakstenen, stenen, plan
 
 {{ui:archPart.addCutout}} legt de opening die achter het bouwdeel hoort er als uitsparing naast: de openingen achter de ruiten voor een lampje, de opening onder een dakkapel, het rookkanaal van een holle schoorsteen door het dak. {{ui:archPart.wall}} bepaalt hoe diep ze reikt. Groepeer ze met de muur of het dak, dan gaat ze erdoorheen.
 
+{{ui:inspector.separateParts}} haalt een bouwdeel uit elkaar in zijn stukken, één lichaam per kleur: kozijn, deurblad, panelen, glas, uithangbord en letters. Elk stuk blijft waar het was, in de kleur van wat het is, zodat je het kunt verven, een eigen textuur kunt geven, een deur een scharnier kunt geven of glas en letters in ander filament kunt printen. De stukken overlappen nog waar ze verbonden waren, dus samen vormen ze weer het bouwdeel. Een uit elkaar gehaald bouwdeel verliest zijn instellingen: stel eerst de maat in.
+
 ### Stap voor stap: een bakstenen muur met een raam
 
 1. Zet een {{ui:shape.box}} neer als muur en geef het bijvoorbeeld 100 × 4 × 70 mm.

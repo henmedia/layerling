@@ -30,6 +30,8 @@ export type RasterTraceOptions = {
   maxSegments?: number;
   /** How wide the outline comes out, in the SVG's units, its height in proportion. One pixel one unit by default. */
   width?: number;
+  /** The whole picture comes out this wide (its page), the outline where it lies in it: one pixel is then paperWidth / the picture's pixel width. Ahead of `width`. */
+  paperWidth?: number;
 };
 
 export type RasterTrace = {
@@ -426,7 +428,9 @@ export function traceRasterRings(source: RasterPixels, options: RasterTraceOptio
 export function traceRaster(source: RasterPixels, options: RasterTraceOptions = {}): RasterTrace {
   const { rings: lines, width, height } = traceRasterRings(source, options);
   let unit = 1;
-  if (options.width !== undefined) {
+  if (options.paperWidth !== undefined && width > 0) {
+    unit = options.paperWidth / width;
+  } else if (options.width !== undefined) {
     let minX = Number.POSITIVE_INFINITY;
     let maxX = Number.NEGATIVE_INFINITY;
     for (const point of lines.flat()) {

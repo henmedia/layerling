@@ -534,12 +534,32 @@ describe("a handle: a pull tab or a finger notch (real Manifold kernel, #1230)",
       if ("error" in hinged) throw new Error(JSON.stringify(hinged.error));
       created.push(hinged.lid, hinged.hinge!.knuckles, hinged.handle!.notch!);
       expect(hinged.handle!.notch!.boundingBox().max[2]).toBeLessThan(-18.8 + 1e-3);
-      // With click bumps, the front's is left out: its dimple would thin the wall the notch keeps.
+      // With click bumps, the front's moves along the side off the notch: its dimple would thin the wall the notch keeps.
       const both = lidForSolid(kernel, body, normalizeLidOptions({ ...PLUG, clickBumps: true, handle: "notch" }));
       if ("error" in both) throw new Error(JSON.stringify(both.error));
       created.push(both.lid, both.clickBumps!.dimples, both.handle!.notch!);
-      expect(both.clickBumps!.count).toBe(3);
-      expect(both.clickBumps!.dimples.boundingBox().max[2]).toBeLessThan(10);
+      expect(both.clickBumps!.count).toBe(4);
+      const touching = both.clickBumps!.dimples.intersect(both.handle!.notch!);
+      created.push(touching);
+      expect(touching.volume()).toBeCloseTo(0, 6);
+    } finally {
+      dispose(created);
+    }
+  });
+
+  it("keeps a click bump on every side with a finger notch in every side, moved along it off the notch (Discussion #2378)", async () => {
+    const kernel = await runtime();
+    const created: Solid[] = [];
+    try {
+      const body = openBox(kernel, created, 50, 50);
+      for (const notches of [1, 2, 4]) {
+        const result = lidForSolid(kernel, body, normalizeLidOptions({ ...PLUG, clickBumps: true, handle: "notch", notches }));
+        if ("error" in result) throw new Error(`${notches} notches: ${JSON.stringify(result.error)}`);
+        created.push(result.lid, result.clickBumps!.dimples, result.handle!.notch!);
+        // One bump on every side, moved off the notch where the notch is in the middle.
+        expect(result.clickBumps!.count, `${notches} notches`).toBe(4);
+        expect(result.clickBumps!.dimples.status()).toBe("NoError");
+      }
     } finally {
       dispose(created);
     }
@@ -591,10 +611,12 @@ describe("a handle: a pull tab or a finger notch (real Manifold kernel, #1230)",
       created.push(hinged.lid, hinged.hinge!.knuckles, hinged.handle!.notch!);
       expect(hinged.handle!.notch!.decompose().length).toBe(1);
       expect(hinged.handle!.notch!.boundingBox().min[2]).toBeGreaterThan(18.8 - 1e-3);
-      // Click bumps go in the middle of each side, where the four notches are: their dimples would thin the walls the
-      // notches keep, so none is left and the bumps are refused.
+      // Click bumps go in the middle of each side, where the four notches are: a dimple there would thin the walls the
+      // notches keep, so each bump moves along its side until it is clear of the notch (Discussion #2378).
       const bumped = lidForSolid(kernel, body, normalizeLidOptions({ ...PLUG, clickBumps: true, handle: "notch", notches: 4 }));
-      expect("error" in bumped ? bumped.error : null).toEqual({ code: "clickBumpsNoRoom" });
+      if ("error" in bumped) throw new Error(JSON.stringify(bumped.error));
+      created.push(bumped.lid, bumped.clickBumps!.dimples, bumped.handle!.notch!);
+      expect(bumped.clickBumps!.count).toBe(4);
     } finally {
       dispose(created);
     }
