@@ -4,7 +4,7 @@ import { createRoot, type Root } from "react-dom/client";
 import { afterEach, describe, expect, it } from "vitest";
 import { SurfaceTextureCard } from "@/components/workplane/ShapeInspector";
 import { normalizeSurfaceTexture, SURFACE_TEXTURE_DEFAULTS, type SurfaceTextureSettings } from "@/lib/surfaceTexture";
-import { copiedSurfaceTexture, forgetSurfaceTexture, pastedSurfaceTexture, rememberSurfaceTexture, surfaceTextureStart } from "@/lib/surfaceTextureMemory";
+import { copiedSurfaceTexture, forgetSurfaceTexture, onSurfaceTextureRemembered, pastedSurfaceTexture, rememberSurfaceTexture, surfaceTextureClipboardKey, surfaceTexturePasteLayers, surfaceTextureStart } from "@/lib/surfaceTextureMemory";
 import { DEFAULT_WORKPLANE_WORKSPACE } from "@/lib/workplaneSettings";
 import { canonicalizeShape } from "@/lib/workplaneShapes";
 import type { WorkplaneShape } from "@/types/layerling";
@@ -156,9 +156,63 @@ describe("copying a surface texture onto a textured body", () => {
     expect(made.faces).toEqual([top]);
   });
 
+  it("lets the Paste button work at once when a texture is copied from a key while the card is open", () => {
+    const card = cardFor(textured("k1", { pattern: "knurl" }));
+    expect(card.paste.disabled).toBe(true);
+    act(() => rememberSurfaceTexture(normalizeSurfaceTexture({ pattern: "bricks" })));
+    expect(card.paste.disabled).toBe(false);
+  });
+
   it("has nothing to paste while no texture was copied or made", () => {
     const card = cardFor(textured("r3", { pattern: "knurl" }));
     expect(card.paste.disabled).toBe(true);
     expect(card.made).toHaveLength(0);
   });
+});
+
+// Discussion #2333: pasting from a key or the menu at the pointer, onto bodies with or without a texture of their own.
+describe("pasting a copied texture without the card", () => {
+  afterEach(() => forgetSurfaceTexture());
+  const side = { at: [1, 0, 0.5] as [number, number, number], normal: [1, 0, 0] as [number, number, number] };
+
+  it("gives a body without a texture the copied one on all its faces", () => {
+    const copied = normalizeSurfaceTexture({ pattern: "roof", spacing: 8, faces: [top], masks: [{ mode: "exclude", planes: [1, 0, 0, 5] }] });
+    const layers = surfaceTexturePasteLayers({}, copied);
+    expect(layers).toHaveLength(1);
+    expect(layers[0]).toMatchObject({ pattern: "roof", spacing: 8, faces: [], exceptFaces: [], region: null, masks: [] });
+  });
+
+  it("keeps a textured body's place and its further layers", () => {
+    const own = normalizeSurfaceTexture({ pattern: "knurl", faces: [side] });
+    const more = normalizeSurfaceTexture({ pattern: "grooves", faces: [top] });
+    const layers = surfaceTexturePasteLayers({ surfaceTexture: own, surfaceTextureLayers: [more] }, normalizeSurfaceTexture({ pattern: "bricks", depth: 0.7 }));
+    expect(layers.map((layer) => layer.pattern)).toEqual(["bricks", "grooves"]);
+    expect(layers[0].faces).toEqual([side]);
+    expect(layers[0].depth).toBe(0.7);
+    expect(layers[1].faces).toEqual([top]);
+  });
+
+  it("tells who listens when another texture is copied, and stops when asked", () => {
+    const heard: (string | undefined)[] = [];
+    const stop = onSurfaceTextureRemembered(() => heard.push(copiedSurfaceTexture()?.pattern));
+    rememberSurfaceTexture(normalizeSurfaceTexture({ pattern: "bark" }));
+    forgetSurfaceTexture();
+    stop();
+    rememberSurfaceTexture(normalizeSurfaceTexture({ pattern: "wood" }));
+    expect(heard).toEqual(["bark", undefined]);
+  });
+
+  it("reads Alt+C and Alt+V, also by the key's place, and nothing else", () => {
+    const press = (over: Partial<KeyboardEvent>) => ({ key: "", code: "", ctrlKey: false, metaKey: false, altKey: true, shiftKey: false, ...over }) as KeyboardEvent;
+    expect(surfaceTextureClipboardKey(press({ key: "c", code: "KeyC" }))).toBe("copy");
+    expect(surfaceTextureClipboardKey(press({ key: "v", code: "KeyV" }))).toBe("paste");
+    // Option+C on a Mac writes "ç", Option+V "√".
+    expect(surfaceTextureClipboardKey(press({ key: "ç", code: "KeyC" }))).toBe("copy");
+    expect(surfaceTextureClipboardKey(press({ key: "√", code: "KeyV" }))).toBe("paste");
+    expect(surfaceTextureClipboardKey(press({ key: "v", code: "KeyV", altKey: false }))).toBeNull();
+    expect(surfaceTextureClipboardKey(press({ key: "v", code: "KeyV", ctrlKey: true }))).toBeNull();
+    expect(surfaceTextureClipboardKey(press({ key: "V", code: "KeyV", shiftKey: true }))).toBeNull();
+    expect(surfaceTextureClipboardKey(press({ key: "x", code: "KeyX" }))).toBeNull();
+  });
+
 });

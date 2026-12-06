@@ -63,6 +63,8 @@ const SHORTCUT_GROUPS: ShortcutGroup[] = [
       { combos: ["Ctrl+V"], label: "shortcuts.paste" },
       { combos: ["Ctrl+Shift+V"], label: "shortcuts.pasteHere" },
       { combos: ["Ctrl+D"], label: "shortcuts.duplicate" },
+      { combos: ["Alt+C"], label: "shortcuts.copyTexture" },
+      { combos: ["Alt+V"], label: "shortcuts.pasteTexture" },
     ],
   },
   {
