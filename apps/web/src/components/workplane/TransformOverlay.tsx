@@ -131,7 +131,7 @@ export function TransformOverlay({
     : [...new Set([...box.alwaysVisibleDimensionKeys, ...box.pinnedDimensionKeys])].flatMap((key) => (box.dimensions[key] ?? []).filter((mark) => !mark.labelOnly));
   const sizeMarks = (hideDimensionMarks ? [] : marks).filter((mark) => mark.key !== editingDimension?.key && !editingCorner?.entries.some((entry) => entry.key === mark.key));
   // The bore of a round tube or ring stands with the other sizes, and stays when it is pinned (Discussion #2458).
-  const boreShown = Boolean(box.boreMark && !hideDimensionMarks && (pinnedAxes?.includes("inner") || (!measureKey && sizeMarks.length > 0)));
+  const boreShown = Boolean(box.boreMark && !hideDimensionMarks && (pinnedAxes?.includes("inner") || sizeMarks.some((mark) => mark.axis === "width")));
   const visibleMarks = boreShown && box.boreMark ? [...sizeMarks, box.boreMark] : sizeMarks;
   const handleMeasureKey = (handle: TransformOverlayState["handles"][number]) => measureKeyForHandle(handle.kind, handle.key, box);
   // The field on the right that belongs to the number being typed beside the body (Discussion #2219).
@@ -287,7 +287,7 @@ export function TransformOverlay({
       {visibleMarks.map((mark) => (
         <button
           key={`${mark.key}-label`}
-          className={armed === mark.key ? "dimension-label armed" : "dimension-label"}
+          className={`${armed === mark.key ? "dimension-label armed" : "dimension-label"}${mark.handleKey === "inner-bore" ? " bore" : ""}`}
           data-axis={sizeDimensionAxis(mark.axis)}
           type="button"
           style={overlayPoint(keepVisible, mark.labelX, mark.labelY)}

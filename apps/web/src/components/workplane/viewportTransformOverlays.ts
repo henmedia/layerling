@@ -814,7 +814,7 @@ export function syncTransformOverlay(
   // The sizes pinned on the lone selected body (Discussion #2458) stay on screen, like the always-visible ones.
   const pinnedAxes = frame.singleShape && selectedIds.length === 1 ? pinnedSizesOf(frame.singleShape) : [];
   const pinnedDimensionKeys = pinnedAxes
-    .filter((axis) => !(isCircularFootprint && axis === "depth"))
+    .filter((axis) => axis !== "inner" && !(isCircularFootprint && axis === "depth"))
     .map((axis) => (axis === "width" ? widthMidHandleKey : axis === "depth" ? depthMidHandleKey : heightHandleKey));
 
   const next = {
@@ -844,7 +844,7 @@ export function syncTransformOverlay(
 
 /**
  * The bore of a round tube or ring as a size across its top (Discussion #2458, BigToyBox): the line runs through the middle of
- * the opening, its number on the side facing the camera. Null for any other body, and for one lying on its side, whose top is not the opening.
+ * the opening, its number on the far side, clear of the width's on the near one. Null for any other body, and for one lying on its side, whose top is not the opening.
  */
 function boreDimensionMark(
   key: string,
@@ -867,7 +867,7 @@ function boreDimensionMark(
     formatMeasure(bore, accuracy),
     framePoint(frame, centreX - bore / 2, frame.max.y, centreZ),
     framePoint(frame, centreX + bore / 2, frame.max.y, centreZ),
-    zAxis.multiplyScalar(nearSide ? 1 : -1),
+    zAxis.multiplyScalar(nearSide ? -1 : 1),
     project,
   );
   return [mark.labelX, mark.labelY].every(Number.isFinite) ? mark : null;

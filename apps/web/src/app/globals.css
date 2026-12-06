@@ -10418,7 +10418,8 @@ html:is([data-pointer="touch"], [data-pointer="pen"]) :has(> input[type="range"]
   stroke-width: 2.4;
 }
 
-.transform-overlay.locked .dimension-label:disabled {
+.transform-overlay.locked .dimension-label:disabled,
+.transform-overlay .dimension-label.bore {
   cursor: default;
 }
 
