@@ -665,7 +665,7 @@ export function ShortcutsModal({ sketchMode, onClose }: { sketchMode: boolean; o
   const movable = useMovablePanel<HTMLDivElement>("layerling.editor.shortcutsPosition", { floatingStyle: { position: "absolute", margin: 0 } });
   const cardRef = movable.panelRef;
   const dialogRef = useRef<HTMLDivElement>(null);
-  useModalDialog(dialogRef, { onEscape: onClose });
+  useModalDialog(dialogRef, { onEscape: onClose, ownEscapeInside: true });
 
   // Ready to type into the search - except on a touch screen, where focusing it would pop up the keyboard.
   useEffect(() => {

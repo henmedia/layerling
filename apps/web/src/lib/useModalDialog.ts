@@ -55,11 +55,17 @@ export function keepTabInDialog(container: HTMLElement, event: { key: string; sh
 
 export function useModalDialog(
   dialogRef: RefObject<HTMLElement | null>,
-  options: { onEscape?: () => void; focusOnOpen?: RefObject<HTMLElement | null> } = {},
+  options: {
+    onEscape?: () => void;
+    focusOnOpen?: RefObject<HTMLElement | null>;
+    /** The dialog closes on Escape itself where the focus is inside it: `onEscape` then answers only a key from outside. */
+    ownEscapeInside?: boolean;
+  } = {},
 ) {
   const onEscapeRef = useRef(options.onEscape);
   onEscapeRef.current = options.onEscape;
   const focusOnOpen = options.focusOnOpen;
+  const ownEscapeInside = options.ownEscapeInside === true;
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -80,11 +86,15 @@ export function useModalDialog(
     };
     // Escape in the bubble phase: a dialog's own Escape, where the focus is inside it, comes first and stops it there;
     // from the page's body (Antigravity, round 20, review round 2) it reaches only this one.
+    // React may listen on the document too (the App Router hydrates the whole document), so a control inside that only
+    // stopped the key still reached here: with `ownEscapeInside` a key from inside is left to the dialog altogether
+    // (Antigravity, round 20, review round 3). Stopped here, so a listener on the window does not answer it as well.
     const onEscapeKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape" && onEscapeRef.current && !event.defaultPrevented && !event.isComposing && onTop()) {
-        event.preventDefault();
-        onEscapeRef.current();
-      }
+      if (event.key !== "Escape" || !onEscapeRef.current || event.defaultPrevented || event.isComposing || !onTop()) return;
+      if (ownEscapeInside && event.target instanceof Node && dialog.contains(event.target)) return;
+      event.preventDefault();
+      event.stopPropagation();
+      onEscapeRef.current();
     };
     document.addEventListener("keydown", onTab, true);
     document.addEventListener("keydown", onEscapeKey);

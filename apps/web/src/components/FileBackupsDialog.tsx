@@ -55,7 +55,7 @@ export function FileBackupsDialog({ scope, onOpen, onClose }: {
   const movable = useMovablePanel<HTMLDivElement>("layerling.fileBackupsPosition", { floatingStyle: { position: "absolute", margin: 0 } });
   const cardRef = movable.panelRef;
   const dialogRef = useRef<HTMLDivElement>(null);
-  useModalDialog(dialogRef, { onEscape: onClose });
+  useModalDialog(dialogRef, { onEscape: onClose, ownEscapeInside: true });
   const [backups, setBackups] = useState<FileBackupMeta[] | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [problem, setProblem] = useState("");

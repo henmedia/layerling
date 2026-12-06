@@ -54,7 +54,7 @@ export function AttachmentViewer({ attachment, onClose }: { attachment: ProjectA
   const movable = useMovablePanel<HTMLDivElement>("layerling.editor.attachmentViewerPosition", { floatingStyle: { position: "absolute", margin: 0 } });
   const cardRef = movable.panelRef;
   const dialogRef = useRef<HTMLDivElement>(null);
-  useModalDialog(dialogRef, { onEscape: onClose });
+  useModalDialog(dialogRef, { onEscape: onClose, ownEscapeInside: true });
 
   // The card takes the focus, so that Escape and the arrow keys (to scroll) reach it straight away.
   useEffect(() => {
