@@ -27,6 +27,10 @@ code still carries it - so a lower number further down is older, not newer.
 
 - **The Tube's washer list says Washer size (Discussion #2476, @BigToyBox):** In English the list read just "Washer", which looked like the shape's name; it now says "Washer size".
 
+### 3D mouse
+
+- **The 3D mouse no longer moves the view while another program is in front (Issue #2474, @uninteressant2026):** The browser hands the page everything the mouse does, also while a modelling program next to layerling is in front, so the view moved with it. layerling now moves only in the window that has the focus and lets go of the cap when it loses it.
+
 ### Development
 
 - **CAD kernel occt-wasm 5.25.0 (from 5.24.1):** adds `castRays`, which layerling does not use yet; nothing else changes.
