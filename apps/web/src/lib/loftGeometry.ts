@@ -168,7 +168,9 @@ export function loftWallLimits(measures: LoftWallMeasures) {
   const top = Math.min(between, sectionReach(measures.topOutline, measures.topWidth, measures.topDepth, measures.topSides));
   // An end too small for any wall leaves the transition solid, both ends: a hollow one would have a wall of nothing
   // there (Antigravity, round 20, review round 2).
-  if (bottom <= MIN_LOFT_OPENING || top <= MIN_LOFT_OPENING) return { bottom: 0, top: 0 };
+  // The top's wall is never thinner than MIN_LOFT_TOP_WALL (its slider starts there): a top with less room than that
+  // beside its opening is too small as well (Antigravity, round 21).
+  if (bottom <= MIN_LOFT_OPENING || top < MIN_LOFT_OPENING + MIN_LOFT_TOP_WALL) return { bottom: 0, top: 0 };
   return { bottom: bottom - MIN_LOFT_OPENING, top: top - MIN_LOFT_OPENING };
 }
 

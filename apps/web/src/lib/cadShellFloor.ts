@@ -2,6 +2,7 @@ import type { OcctKernel, ShapeHandle } from "occt-wasm";
 import type { ShellEdges, ShellOpenings } from "@/types/layerling";
 import { tracking } from "@/lib/cadLid";
 import { shellSolid } from "@/lib/cadShell";
+import { isKernelMemoryFault } from "@/lib/kernelFault";
 import { FLOOR_FAILED_MESSAGE, FLOOR_NEEDS_BOTTOM_MESSAGE, FLOOR_TOO_THICK_MESSAGE, SHELL_FLOOR_ROOM, shellFloorApplies } from "@/lib/shellFloor";
 import { shellOpenSides } from "@/lib/shellLimits";
 
@@ -43,7 +44,9 @@ export function shellFloorSolid(kernel: OcctKernel, original: ShapeHandle, body:
       let thin: ShapeHandle;
       try {
         thin = shellSolid(cad, original, floor, openings, edges);
-      } catch {
+      } catch (error) {
+        // A fault in the kernel's memory must reach the worker, which starts a fresh kernel; anything else is the floor failing.
+        if (isKernelMemoryFault(error)) throw error;
         throw new Error(FLOOR_FAILED_MESSAGE);
       }
       // The inside moved down, as the body before less the hollowed one, both moved down; within the inside of the
