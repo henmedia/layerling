@@ -6,6 +6,10 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+### Gridfinity
+
+- **Gridfinity: trays that stack, with Stacking rim (Discussion #2399, markstarnes):** A Gridfinity tray had a flat bottom and no lip, so trays put on top of each other slid off. **Stacking rim**, under the tray's height, gives it a bin's stacking lip on top and a hollow foot underneath. The lip is part of the height, which is then at least 11.4 mm. Up to 4.75 mm from the underside the foot's outside is the Gridfinity foot, and the wall, at most 1.4 mm, follows it inside down to the floor, so the foot is no thicker than the wall. A tray of the same size, or a bin of that size, stands in its lip and it in theirs; in a baseplate it stands only at one unit's size, 41.5 x 41.5 mm. The foot runs on under an open side, where the 1.2 mm floor's edge is 2.15 mm in, so a tray open at the front stacks on a closed one. The tray's dividers and label shelves stop under the lip, the lip takes **Lip chamfer** as a bin's does, and there are no finger scoops: the foot's slope does their job. With all four sides switched open the switch is greyed out. The exact body for STEP and the edge tool has it too. MCP: `layerling_create_shape` and `layerling_update_object` take `gridfinityTrayRim`.
+
 ### Rotating
 
 - **Rotation arrows that stay with the plate:** The curved arrows turn with the shape, so on a tilted body "up" was no longer up, which is hard to follow for someone used to other editors (a post in the Facebook group). A new setting **Rotation arrows stay with the plate**, off unless set, lets them turn about the axes of the plate or of a placed workplane, round the box the selection takes there; a number typed at an arrow then turns by that many degrees. The size handles stay with the shape, so a slanted body is not distorted. Texts and guide in every language.

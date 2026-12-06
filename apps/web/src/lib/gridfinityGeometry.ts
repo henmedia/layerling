@@ -196,6 +196,17 @@ export { MIN_GRIDFINITY_LABEL_TEXT_SIZE, GRIDFINITY_LABEL_FONTS } from "@/lib/sh
  * scoops, shelves and open sides are built as a bin's, and its dividers and
  * shelves run up to the top, as nothing stacks on it.
  *
+ * A tray with the stacking rim (Discussion #2399) has the bin's lip within its
+ * height and stands on a hollow foot: from y = 0 to 4.75 its wall's outside is
+ * a foot of the tray's size, the bin's foot profile, and its inside follows the
+ * foot down to the floor on the plate, set in by the wall's thickness square to
+ * the slopes, so the foot is no thicker than the wall. A tray of the same size
+ * stands in the lip with its foot, as bins stack. The foot runs all round, also
+ * under an open side, where only the floor and the foot's chamfer under it are
+ * left, so an open tray stands on a closed one too. It takes no finger scoops:
+ * the foot's slope does their job; nor, while the floor lies in the foot, does
+ * a compartment's floor round into its walls.
+ *
  * A bin's outer corners can be rounded less than the specification's 3.75 mm,
  * down to square (#856), so bins side by side in a drawer leave only their
  * 0.5 mm gaps where four of them meet. Only the outer wall above the feet takes
@@ -224,8 +235,13 @@ export const GRIDFINITY_BIN_RADIUS = 3.75;
 export const GRIDFINITY_BASEPLATE_RADIUS = 4;
 /** The bin's wall unless it is set: not in the specification. */
 export const DEFAULT_GRIDFINITY_WALL_THICKNESS = 0.95;
-/** The thinnest wall: two lines of a 0.4 mm nozzle. The thickest is where the walls meet. */
+/** The thinnest wall: two lines of a 0.4 mm nozzle. The thickest is where the walls meet, or MAX_GRIDFINITY_TRAY_RIM_WALL. */
 export const MIN_GRIDFINITY_WALL_THICKNESS = 0.8;
+/**
+ * The thickest wall of a tray with the stacking rim (Discussion #2399): its foot's inside, set in by 1.4 sqrt 2 across the
+ * lower slope, stays 3.73 mm in at the floor, within the corners' 3.75 mm, so its corners stay round all the way down.
+ */
+const MAX_GRIDFINITY_TRAY_RIM_WALL = 1.4;
 export const GRIDFINITY_FLOOR = 1.2;
 export const GRIDFINITY_MAGNET_DIAMETER = 6.5;
 export const GRIDFINITY_MAGNET_DEPTH = 2.4;
@@ -308,6 +324,8 @@ export const MIN_GRIDFINITY_TRAY_SIZE = 10;
 export const MAX_GRIDFINITY_TRAY_SIZE = MAX_GRIDFINITY_UNITS * GRIDFINITY_GRID;
 /** A tray's height: at least the 1.2 mm floor and a wall above it, at most the 20 height units of the tallest bin. */
 export const MIN_GRIDFINITY_TRAY_HEIGHT = 3;
+/** A tray with the stacking rim, as tall as a bin of one unit with the lip: the lip's support leaves the wall over the foot's top (Discussion #2399). */
+const MIN_GRIDFINITY_TRAY_RIM_HEIGHT = GRIDFINITY_HEIGHT_UNIT + GRIDFINITY_LIP_HEIGHT;
 export const MAX_GRIDFINITY_TRAY_HEIGHT = MAX_GRIDFINITY_HEIGHT_UNITS * GRIDFINITY_HEIGHT_UNIT;
 /** A new tray's size, and the height a baseplate turned into a tray gets. */
 export const DEFAULT_GRIDFINITY_TRAY_SIZE = { width: 80, depth: 40, height: 20 };
@@ -365,7 +383,7 @@ const OPENING_CORNER_CLEAR = 0.01;
 const OPENING_CORNER_GIVE = 0.5;
 /** An opening this close to the full wall or to the floor (mm) opens it fully, so no sliver of wall is left beside it. */
 const OPENING_SNAP = 0.5;
-/** An opening's bottom this close to the ledge and the dividers' top (mm) moves off it, so their faces never meet. */
+/** An opening's bottom this close to the ledge, the dividers' top or a bend of a rim tray's foot (mm) moves off it, so their faces never meet. */
 const OPENING_LEDGE_CLEAR = 0.05;
 /** The narrowest compartment: the kernel's cut fails below about 5.6 mm and leaves slivers up to 5.65. */
 export const MIN_GRIDFINITY_COMPARTMENT = 6;
@@ -379,7 +397,7 @@ export const MAX_GRIDFINITY_COMPARTMENT_PARTS = 6;
 export const MIN_GRIDFINITY_DIVIDER_HEIGHT = 3;
 /** A divider height (#1560) this close under the full height, or over it, is the full height, so the dividers never stop a hair under the top. */
 const DIVIDER_HEIGHT_SNAP = 0.1;
-/** Dividers set lower whose top lands this close (mm) to a wall label's land, the lip support's foot or a tray's shelf lowered for a text stand on it: just off them the exact body has edges shorter than 0.01 mm. */
+/** Dividers set lower whose top lands this close (mm) to a wall label's land, the lip support's foot, a tray's shelf lowered for a text or a bend of a rim tray's foot stand on it: just off them the exact body has edges shorter than 0.01 mm. */
 const DIVIDER_CREASE_SNAP = 0.011;
 
 /** Section of a foot, a socket or the wall: inset from the outline, at a height. */
@@ -389,6 +407,10 @@ export type GridfinityStep = [inset: number, y: number];
 export const GRIDFINITY_FOOT: GridfinityStep[] = [[2.95, 0], [2.15, 0.8], [2.15, 2.6], [0, 4.75]];
 /** The baseplate's socket, inset from the 42 mm cell: a 0.35 band, then 0.7 at 45 degrees, 1.8 straight, 2.15 at 45 degrees. */
 export const GRIDFINITY_SOCKET: GridfinityStep[] = [[2.85, 0], [2.85, 0.35], [2.15, 1.05], [2.15, 2.85], [0, 5]];
+/** A rim foot's inner face rises over its outer one by the wall's thickness times this on the 45 degree slopes (Discussion #2399). */
+const FOOT_RISE = Math.SQRT2 - 1;
+/** A floor this close to a bend of the rim foot is taken as on it, so no step of the wall is shorter than 0.01 mm. */
+const FOOT_CREASE_SNAP = 0.01;
 
 /**
  * The floor a baseplate stands on: with magnet holes the floor a hollowed box gets with them (Discussion #1693), else
@@ -446,6 +468,7 @@ export type GridfinityShapeFields = Pick<WorkplaneShape, "width" | "height"> & {
   gridfinitySwallowtail?: boolean;
   gridfinitySwallowtailClearance?: number;
   gridfinitySwallowtailCorners?: boolean;
+  gridfinityTrayRim?: boolean;
   gridfinityClipNotches?: boolean;
   gridfinityClipCount?: number;
   gridfinityHalfCells?: boolean;
@@ -528,9 +551,9 @@ export function normalizeGridfinityType(value?: string): GridfinityType {
   return value === "baseplate" || value === "tray" ? value : "bin";
 }
 
-/** Where the body's walls start (#837): on a bin's feet, or on y = 0 for a tray. A baseplate's is never read. */
-function gridfinityBase(type: GridfinityType) {
-  return type === "tray" ? 0 : GRIDFINITY_FOOT_HEIGHT;
+/** Where the body's walls start (#837): on a bin's feet or a tray's rim foot, or on y = 0 for a flat tray. A baseplate's is never read. */
+function gridfinityBase(type: GridfinityType, rim: boolean) {
+  return type === "tray" && !rim ? 0 : GRIDFINITY_FOOT_HEIGHT;
 }
 
 /** The lowest floor, measured from the underside: the 1.2 mm floor on the feet, or on a tray's flat bottom. */
@@ -538,22 +561,71 @@ function floorMinHeight(type: GridfinityType) {
   return type === "tray" ? GRIDFINITY_FLOOR : MIN_GRIDFINITY_FLOOR_HEIGHT;
 }
 
-/** Where the label shelves and dividers stop: 0.85 mm under the top, clear of a stacked bin's feet, or at a tray's top. */
-function gridfinityDividerTop(type: GridfinityType, top: number) {
-  return type === "tray" ? top : top - LABEL_DROP;
+/** Where the label shelves and dividers stop: 0.85 mm under the top, clear of a stacked bin's feet, or at the top of a tray without the lip. */
+function gridfinityDividerTop(type: GridfinityType, top: number, lip: boolean) {
+  return type === "tray" && !lip ? top : top - LABEL_DROP;
 }
 
-/** A label shelf's top: the dividers' full top, or 0.4 mm lower on a tray where it carries a text, so its letters end level with the tray's top (#1501). */
+/** A label shelf's top: the dividers' full top, or 0.4 mm lower on a tray without the lip where it carries a text, so its letters end level with the tray's top (#1501). */
 function labelTop(plan: GridfinityPlan, lettered: boolean) {
-  return lettered && plan.type === "tray" ? plan.dividerTop - GRIDFINITY_LABEL_TEXT_HEIGHT : plan.dividerTop;
+  return lettered && plan.type === "tray" && !plan.lip ? plan.dividerTop - GRIDFINITY_LABEL_TEXT_HEIGHT : plan.dividerTop;
 }
 
-/** A tray's box (#837): its width, depth and height in mm as they are, kept to the tray's limits. */
-function gridfinityTraySize(shape: Pick<GridfinityShapeFields, "width" | "depth" | "height">) {
+/** Whether a tray can take the stacking rim (Discussion #2399): a side not switched open, to carry the lip. */
+export function gridfinityTrayRimFits(shape: GridfinityShapeFields) {
+  return LABEL_WALLS.some((wall) => shape[GRIDFINITY_OPEN_WALL_KEYS[wall]] !== true);
+}
+
+/** Whether a tray with the rim has a side open, which Manifold takes off its closed drawing. */
+export function gridfinityRimOpen(plan: GridfinityPlan) {
+  return plan.rim && LABEL_WALLS.some((wall) => plan.open[wall]);
+}
+
+/** Whether a tray has the stacking rim. */
+function gridfinityHasTrayRim(shape: GridfinityShapeFields) {
+  return normalizeGridfinityType(shape.gridfinityType) === "tray" && shape.gridfinityTrayRim === true && gridfinityTrayRimFits(shape);
+}
+
+/**
+ * The rim foot's inside from the foot's top down to the floor (Discussion #2399): the outer foot set in by the wall's
+ * thickness square to it, so by t on its straight part and t sqrt 2 across its slopes, whose bends rise by t (sqrt 2 - 1).
+ */
+function rimInnerFoot(wallThickness: number, floor: number): GridfinityStep[] {
+  const [, [straight, lower], [, upper], [, high]] = GRIDFINITY_FOOT.map(([inset, y]): GridfinityStep => [inset + wallThickness, y + wallThickness * FOOT_RISE]);
+  const top: GridfinityStep = [wallThickness, high];
+  // On the upper slope the inside is set in by as much again as the floor lies under the foot's top.
+  if (floor > upper + FOOT_CREASE_SNAP) return [top, [wallThickness + high - floor, floor]];
+  if (floor >= upper - FOOT_CREASE_SNAP) return [top, [straight, floor]];
+  if (floor >= lower - FOOT_CREASE_SNAP) return [top, [straight, upper], [straight, floor]];
+  return [top, [straight, upper], [straight, lower], [straight + lower - floor, floor]];
+}
+
+/** The top of a rim foot's inside, its wall's thickness times FOOT_RISE over the foot's 4.75 mm. */
+function rimFootTop(wallThickness: number) {
+  return GRIDFINITY_FOOT_HEIGHT + wallThickness * FOOT_RISE;
+}
+
+/** Whether a tray's floor lies in its rim foot, where the inside narrows and a compartment's floor is not rounded. */
+export function gridfinityFloorInRimFoot(plan: { rim: boolean; floor: number; wallThickness: number }) {
+  return plan.rim && plan.floor < rimFootTop(plan.wallThickness) - FOOT_CREASE_SNAP;
+}
+
+/** The heights where a rim foot's faces bend, outside and inside: a divider's top or a notch's bottom just off one leaves the exact body edges shorter than 0.01 mm. */
+function rimFootCreases(wallThickness: number) {
+  return GRIDFINITY_FOOT.slice(2).flatMap(([, y]) => [y, y + wallThickness * FOOT_RISE]);
+}
+
+/** The lowest a tray can be (#837): 3 mm, or with the stacking rim as tall as a bin of one unit. */
+export function gridfinityTrayMinHeight(shape: GridfinityShapeFields) {
+  return gridfinityHasTrayRim(shape) ? MIN_GRIDFINITY_TRAY_RIM_HEIGHT : MIN_GRIDFINITY_TRAY_HEIGHT;
+}
+
+/** A tray's box (#837): its width, depth and height in mm as they are, kept to the tray's limits; with the rim at least its lowest height. */
+function gridfinityTraySize(shape: GridfinityShapeFields) {
   return {
     width: clampLabel(shape.width, DEFAULT_GRIDFINITY_TRAY_SIZE.width, MIN_GRIDFINITY_TRAY_SIZE, MAX_GRIDFINITY_BED_REACH),
     depth: clampLabel(shape.depth ?? shape.width, DEFAULT_GRIDFINITY_TRAY_SIZE.depth, MIN_GRIDFINITY_TRAY_SIZE, MAX_GRIDFINITY_BED_REACH),
-    height: clampLabel(shape.height, DEFAULT_GRIDFINITY_TRAY_SIZE.height, MIN_GRIDFINITY_TRAY_HEIGHT, MAX_GRIDFINITY_TRAY_HEIGHT),
+    height: clampLabel(shape.height, DEFAULT_GRIDFINITY_TRAY_SIZE.height, gridfinityTrayMinHeight(shape), MAX_GRIDFINITY_TRAY_HEIGHT),
   };
 }
 
@@ -681,7 +753,7 @@ export function gridfinityShapePatch(shape: GridfinityShapeFields, next: { type?
   const dropBox = { ...(outlined ? { gridfinityOutline: undefined } : {}), ...(strip ? { gridfinityStrip: undefined } : {}) };
   if (type === "tray") {
     const box = { width: shape.width, depth: shape.depth ?? shape.width, height: currentType === "baseplate" ? DEFAULT_GRIDFINITY_TRAY_SIZE.height : shape.height };
-    return { gridfinityType: type, gridfinityLip: lip, ...(next.halfGrid !== undefined ? { gridfinityHalfGrid: halfGrid } : {}), ...dropBox, ...gridfinityTraySize(box) };
+    return { gridfinityType: type, gridfinityLip: lip, ...(next.halfGrid !== undefined ? { gridfinityHalfGrid: halfGrid } : {}), ...dropBox, ...gridfinityTraySize({ ...shape, ...box, gridfinityType: type }) };
   }
   const grid = { gridfinityType: type, gridfinityHalfGrid: halfGrid, gridfinityLargePlate: largePlate };
   const pitch = gridfinityPitch(grid);
@@ -1228,7 +1300,9 @@ function gridfinityPlanOf(shape: GridfinityShapeFields) {
   // A strip of a split plate's padding (Discussion #2236) has no cells: its size is its own, its joins where the parts next to it have theirs.
   const strip = gridfinityIsStrip(shape) ? normalizeGridfinityStrip(shape.gridfinityStrip) ?? null : null;
   const count = outline ? { x: new Set(outlineCells.map((c) => c.x)).size, z: new Set(outlineCells.map((c) => c.z)).size, y: 1 } : gridfinityUnits(shape);
-  const lip = type === "bin" && shape.gridfinityLip !== false;
+  // A tray with the stacking rim (Discussion #2399) has the bin's lip and stands on a foot.
+  const rim = gridfinityHasTrayRim(shape);
+  const lip = rim || (type === "bin" && shape.gridfinityLip !== false);
   const magnets = (type === "bin" || (type === "baseplate" && !outline)) && Boolean(shape.gridfinityMagnets);
   const pitch = gridfinityPitch(shape);
   const padding = outline ? NO_GRIDFINITY_PADDING : gridfinityPadding(shape);
@@ -1304,9 +1378,9 @@ function gridfinityPlanOf(shape: GridfinityShapeFields) {
         ]
       : cells.map((cell) => ({ x: cell.x + (cell.i % 2 === 0 ? -1 : 1) * halfOffset, z: cell.z + (cell.j % 2 === 0 ? -1 : 1) * halfOffset }))
     : [];
-  const top = tray ? size.height : count.y * GRIDFINITY_HEIGHT_UNIT;
-  const base = gridfinityBase(type);
-  const dividerTop = gridfinityDividerTop(type, top);
+  const top = tray ? size.height - (rim ? GRIDFINITY_LIP_HEIGHT : 0) : count.y * GRIDFINITY_HEIGHT_UNIT;
+  const base = gridfinityBase(type, rim);
+  const dividerTop = gridfinityDividerTop(type, top, lip);
   // The wall's inside face, set in from the outline; the outside never changes. Walls that leave an inside narrower
   // than MIN_GRIDFINITY_INSIDE make the bin solid: the floor goes up to the highest a stacked bin clears.
   // A bin open on every side has no wall to set, nor walls left to meet; a side opened only partly keeps one (#455).
@@ -1314,12 +1388,14 @@ function gridfinityPlanOf(shape: GridfinityShapeFields) {
   // To 0.01 mm: a chamfer of a millionth of a millimetre left the exact body's cut with no solid.
   const lipChamfer = lip ? Math.round(clampLabel(shape.gridfinityLipChamfer, 0, 0, MAX_GRIDFINITY_LIP_CHAMFER) * 100) / 100 : 0;
   const closedSide = LABEL_WALLS.some((wall) => shape[GRIDFINITY_OPEN_WALL_KEYS[wall]] !== true);
-  const walled = closedSide || partlyOpen(shape, { type, top, lip, size, openings, lipChamfer });
-  const wallThickness = type !== "baseplate" && walled ? clampLabel(shape.gridfinityWallThickness, DEFAULT_GRIDFINITY_WALL_THICKNESS, MIN_GRIDFINITY_WALL_THICKNESS, wallMaxThickness(size)) : DEFAULT_GRIDFINITY_WALL_THICKNESS;
+  const walled = closedSide || partlyOpen(shape, { type, rim, top, lip, size, openings, lipChamfer });
+  const wallThickness = type !== "baseplate" && walled ? clampLabel(shape.gridfinityWallThickness, DEFAULT_GRIDFINITY_WALL_THICKNESS, MIN_GRIDFINITY_WALL_THICKNESS, wallMaxThickness(size, rim)) : DEFAULT_GRIDFINITY_WALL_THICKNESS;
   // Only a side switched shut makes walls meet: a bin switched open on all four sides never goes solid, as a wall too
   // thick for its opening leaves that side open in full.
   const solid = type !== "baseplate" && closedSide && Math.min(size.width, size.depth) / 2 - wallThickness < MIN_GRIDFINITY_INSIDE / 2;
-  const floor = solid ? floorMaxHeight({ type, top, lip, wallThickness }) : floorHeight(shape.gridfinityFloorHeight, { type, top, lip, wallThickness });
+  const setFloor = solid ? floorMaxHeight({ type, top, lip, wallThickness }) : floorHeight(shape.gridfinityFloorHeight, { type, top, lip, wallThickness });
+  // A floor this close to a bend of a rim foot's outside lies on it, or the exact body has edges shorter than 0.01 mm there.
+  const floor = rim ? GRIDFINITY_FOOT.slice(2).map(([, y]) => y).find((y) => Math.abs(setFloor - y) < FOOT_CREASE_SNAP) ?? setFloor : setFloor;
   // Any bin but a solid block can be open on a side (#682), with no wall there above the floor.
   const fits = openFits({ type, top, lip, floor });
   // A side switched open is open in full, or partly with a notch cut out of its wall (#455); shelves and scoops follow the switch.
@@ -1330,11 +1406,11 @@ function gridfinityPlanOf(shape: GridfinityShapeFields) {
   const divided = ([["gridfinityCompartmentsX", size.width], ["gridfinityCompartmentsZ", size.depth]] as const).some(([key, length]) => Number.isFinite(shape[key]) && Math.round(shape[key] as number) > 1 && compartmentsFit(length - 2 * wallThickness, thickness) > 1);
   const setTop = divided ? gridfinityDividerHeightTop(shape.gridfinityDividerHeight, floor, dividerTop) : dividerTop;
   // A tray's shelves with a text stand 0.4 mm lower (#1501), so their top and land are creases too.
-  const lettered = tray && gridfinityLabelTextGiven(shape) ? [dividerTop - GRIDFINITY_LABEL_TEXT_HEIGHT, dividerTop - GRIDFINITY_LABEL_TEXT_HEIGHT - LABEL_LAND] : [];
-  const dividerHeightTop = [dividerTop - LABEL_LAND, ...(lip ? [top - (LIP[0][0] - wallThickness)] : []), ...lettered].find((y) => setTop < dividerTop && y - floor >= MIN_GRIDFINITY_DIVIDER_HEIGHT - 1e-9 && Math.abs(setTop - y) < DIVIDER_CREASE_SNAP) ?? setTop;
-  const { open, notches } = openingStates({ switched, openings, size, top, dividerTop, dividerHeightTop, lip, floor, wallThickness, lipChamfer, solid });
+  const lettered = tray && !lip && gridfinityLabelTextGiven(shape) ? [dividerTop - GRIDFINITY_LABEL_TEXT_HEIGHT, dividerTop - GRIDFINITY_LABEL_TEXT_HEIGHT - LABEL_LAND] : [];
+  const dividerHeightTop = [dividerTop - LABEL_LAND, ...(lip ? [top - (LIP[0][0] - wallThickness)] : []), ...lettered, ...(rim ? rimFootCreases(wallThickness) : [])].find((y) => setTop < dividerTop && y - floor >= MIN_GRIDFINITY_DIVIDER_HEIGHT - 1e-9 && Math.abs(setTop - y) < DIVIDER_CREASE_SNAP) ?? setTop;
+  const { open, notches } = openingStates({ switched, openings, size, rim, top, dividerTop, dividerHeightTop, lip, floor, wallThickness, lipChamfer, solid });
   // A bin with a finger scoop has every inner floor edge rounded, and the scoop is the rounding made large on its wall.
-  const scooped = scoopFits({ type, top, lip, floor, wallThickness }) && LABEL_WALLS.some((wall) => shape[GRIDFINITY_SCOOP_WALL_KEYS[wall]] === true && !switched[wall]);
+  const scooped = scoopFits({ type, top, lip, floor, wallThickness, rim }) && LABEL_WALLS.some((wall) => shape[GRIDFINITY_SCOOP_WALL_KEYS[wall]] === true && !switched[wall]);
   const innerRadius = gridfinityInnerRadius(wallThickness);
   const floorRounding = scooped ? innerRadius : 0;
   // The notches' corners, seen from outside the wall: each takes as much of the size as it has room for (gridfinityOpeningCorners).
@@ -1359,7 +1435,7 @@ function gridfinityPlanOf(shape: GridfinityShapeFields) {
   const offset = { x: (puzzleReach.left - puzzleReach.right) / 2, z: (puzzleReach.back - puzzleReach.front) / 2 };
   // A strip's sides with joins meet the next strip or plate, so the corners beside them are square; the drawer's keep their rounding.
   const stripJoined = strip ? Object.fromEntries(PUZZLE_SIDES.map((side) => [side, strip[side] !== undefined])) as Record<GridfinityWall, boolean> : null;
-  return { type, count, lip, magnets, strip, stripJoined, plateFloor: type === "baseplate" ? gridfinityPlateFloor(swallowtail, magnets) : 0, halfGrid: pitch !== GRIDFINITY_GRID, largePlate: type === "baseplate" && shape.gridfinityLargePlate === true, swallowtail, pockets, clipNotches, clips, halfCells, puzzle, puzzleFit, box, offset, pitch, size, cells, outline, magnetHoles, top, base, dividerTop, dividerHeightTop, floor, floorRounding, open, switched, notches, openingCorner, openingCornerSize, padding, growth, centre, cornerRadius, wallRadius, lipChamfer: filled ? 0 : lipChamfer, wallThickness, innerRadius, solid, filled, reach: gridfinityOpenReach(wallThickness) };
+  return { type, rim, count, lip, magnets, strip, stripJoined, plateFloor: type === "baseplate" ? gridfinityPlateFloor(swallowtail, magnets) : 0, halfGrid: pitch !== GRIDFINITY_GRID, largePlate: type === "baseplate" && shape.gridfinityLargePlate === true, swallowtail, pockets, clipNotches, clips, halfCells, puzzle, puzzleFit, box, offset, pitch, size, cells, outline, magnetHoles, top, base, dividerTop, dividerHeightTop, floor, floorRounding, open, switched, notches, openingCorner, openingCornerSize, padding, growth, centre, cornerRadius, wallRadius, lipChamfer: filled ? 0 : lipChamfer, wallThickness, innerRadius, solid, filled, reach: gridfinityOpenReach(wallThickness) };
 }
 
 /** Half a Swallowtail pocket (#1061): its side of the plate and the middle of that side's cell edge, in the plate's x and z. */
@@ -2198,7 +2274,7 @@ function openingTop({ top, lip, lipChamfer }: { top: number; lip: boolean; lipCh
  * neighbours, and a side whose straight part has no room for the narrowest opening is open in full. A bin built solid
  * takes no notch.
  */
-function openingStates(plan: { switched: Record<GridfinityWall, boolean>; openings: GridfinityOpening[]; size: { width: number; depth: number }; top: number; dividerTop: number; dividerHeightTop: number; lip: boolean; floor: number; wallThickness: number; lipChamfer: number; solid: boolean }) {
+function openingStates(plan: { switched: Record<GridfinityWall, boolean>; openings: GridfinityOpening[]; size: { width: number; depth: number }; rim: boolean; top: number; dividerTop: number; dividerHeightTop: number; lip: boolean; floor: number; wallThickness: number; lipChamfer: number; solid: boolean }) {
   const corner = Math.max(GRIDFINITY_BIN_RADIUS, plan.wallThickness);
   const shut: Record<GridfinityWall, boolean> = { back: false, front: false, left: false, right: false };
   const straight = (side: GridfinityWall, open: Record<GridfinityWall, boolean>) => {
@@ -2222,8 +2298,8 @@ function openingStates(plan: { switched: Record<GridfinityWall, boolean>; openin
     const height = openingTop(plan);
     const bottom = height - clamp(depth, MIN_GRIDFINITY_OPENING_DEPTH, Math.max(MIN_GRIDFINITY_OPENING_DEPTH, height - plan.floor));
     if (bottom <= plan.floor + OPENING_SNAP) return plan.floor;
-    // Off the ledge, and off the top of dividers set lower (#1560).
-    const at = [plan.dividerTop, plan.dividerHeightTop].find((top) => Math.abs(bottom - top) < OPENING_LEDGE_CLEAR);
+    // Off the ledge, off the top of dividers set lower (#1560), and off the bends of a rim's foot (Discussion #2399).
+    const at = [plan.dividerTop, plan.dividerHeightTop, ...(plan.rim ? rimFootCreases(plan.wallThickness) : [])].find((top) => Math.abs(bottom - top) < OPENING_LEDGE_CLEAR);
     if (at === undefined) return openingRound(bottom);
     return Math.max(plan.floor, openingRound(bottom < at - 1e-9 ? at - OPENING_LEDGE_CLEAR : at + OPENING_LEDGE_CLEAR));
   };
@@ -2244,13 +2320,13 @@ function openingStates(plan: { switched: Record<GridfinityWall, boolean>; openin
  * Whether a bin switched open on every side still has a wall, a side opened only partly: judged with the wall's own
  * 0.95 mm, as the wall's setting is what this decides.
  */
-function partlyOpen(shape: GridfinityShapeFields, plan: { type: GridfinityType; top: number; lip: boolean; size: { width: number; depth: number }; openings: GridfinityOpening[]; lipChamfer: number }) {
+function partlyOpen(shape: GridfinityShapeFields, plan: { type: GridfinityType; rim: boolean; top: number; lip: boolean; size: { width: number; depth: number }; openings: GridfinityOpening[]; lipChamfer: number }) {
   if (plan.type === "baseplate" || plan.openings.length === 0) return false;
   const wallThickness = DEFAULT_GRIDFINITY_WALL_THICKNESS;
   const floor = floorHeight(shape.gridfinityFloorHeight, { ...plan, wallThickness });
   if (!openFits({ ...plan, floor })) return false;
   const switched = Object.fromEntries(LABEL_WALLS.map((wall) => [wall, shape[GRIDFINITY_OPEN_WALL_KEYS[wall]] === true])) as Record<GridfinityWall, boolean>;
-  const dividerTop = gridfinityDividerTop(plan.type, plan.top);
+  const dividerTop = gridfinityDividerTop(plan.type, plan.top, plan.lip);
   return openingStates({ ...plan, dividerTop, dividerHeightTop: dividerTop, switched, floor, wallThickness, solid: false }).notches.length > 0;
 }
 
@@ -2259,9 +2335,9 @@ function gridfinityInnerRadius(wallThickness: number) {
   return Math.max(0, GRIDFINITY_BIN_RADIUS - wallThickness);
 }
 
-/** The thickest wall a bin of this size takes: where its walls meet. */
-function wallMaxThickness(size: { width: number; depth: number }) {
-  return Math.max(MIN_GRIDFINITY_WALL_THICKNESS, Math.min(size.width, size.depth) / 2);
+/** The thickest wall a bin of this size takes: where its walls meet, or 1.4 mm on a tray with the rim. */
+function wallMaxThickness(size: { width: number; depth: number }, rim: boolean) {
+  return rim ? MAX_GRIDFINITY_TRAY_RIM_WALL : Math.max(MIN_GRIDFINITY_WALL_THICKNESS, Math.min(size.width, size.depth) / 2);
 }
 
 export type GridfinityPlan = ReturnType<typeof gridfinityPlan>;
@@ -2346,7 +2422,8 @@ export function gridfinityFloorFits(shape: GridfinityShapeFields) {
 
 /** The thickest wall the bin takes, for its slider. */
 export function gridfinityWallMaxThickness(shape: GridfinityShapeFields) {
-  return wallMaxThickness(gridfinityPlan(shape).size);
+  const plan = gridfinityPlan(shape);
+  return wallMaxThickness(plan.size, plan.rim);
 }
 
 /** The bin's wall thickness as it is built. */
@@ -2778,9 +2855,9 @@ function scoopDepth(plan: { type: GridfinityType; top: number; lip: boolean; flo
   return floorMaxHeight(plan) - plan.floor;
 }
 
-/** Whether a scoop of the smallest radius fits under the lip's support, or under the top without the lip. */
-function scoopFits(plan: { type: GridfinityType; top: number; lip: boolean; floor: number; wallThickness: number }) {
-  return plan.type !== "baseplate" && scoopDepth(plan) - SCOOP_WALL_ABOVE >= MIN_GRIDFINITY_SCOOP_RADIUS;
+/** Whether a scoop of the smallest radius fits under the lip's support, or under the top without the lip; not on a tray with the rim, whose foot's slope stands in for it (Discussion #2399). */
+function scoopFits(plan: { type: GridfinityType; top: number; lip: boolean; floor: number; wallThickness: number; rim: boolean }) {
+  return plan.type !== "baseplate" && !plan.rim && scoopDepth(plan) - SCOOP_WALL_ABOVE >= MIN_GRIDFINITY_SCOOP_RADIUS;
 }
 
 /**
@@ -3446,7 +3523,7 @@ export function gridfinityCompartmentPieces(shape: GridfinityShapeFields): Gridf
     top: compartments.top,
     floor: plan.floor,
     thickness: compartments.thickness,
-    floorRounding: plan.innerRadius,
+    floorRounding: gridfinityFloorInRimFoot(plan) ? 0 : plan.innerRadius,
     reach: plan.reach,
     cells: compartments.cells.map((cell) => ({
       column: cell.column,
@@ -3606,7 +3683,9 @@ export function gridfinityDividerBound(plan: GridfinityPlan, pieces: GridfinityC
   const clear = pieces.cells.reduce((rest, { centre, inside, onWall }) => rest
     - span(centre.x - inside.hx, centre.x + inside.hx, hx) * span(centre.z - inside.hz, centre.z + inside.hz, hz)
     + inner.filter(([a, b]) => !onWall[a] && !onWall[b]).length * corner, 4 * (hx - lean) * (hz - lean));
-  return area * (Math.min(pieces.top, support) - plan.floor) + clear * lean;
+  // In a rim's foot the inside narrows: counted from the foot's top.
+  const from = gridfinityFloorInRimFoot(plan) ? rimFootTop(plan.wallThickness) : plan.floor;
+  return area * (Math.min(pieces.top, support) - from) + clear * lean;
 }
 
 /**
@@ -4142,10 +4221,10 @@ export function gridfinityCompartmentSplitsEqual(a: readonly GridfinityCompartme
   return a.every((split, i) => split.column === b[i].column && split.row === b[i].row && split.x === b[i].x && split.z === b[i].z && gridfinityDividerPositionsEqual(split.positionsX, b[i].positionsX) && gridfinityDividerPositionsEqual(split.positionsZ, b[i].positionsZ));
 }
 
-/** Whether the bin has pieces joined to it, label shelves, finger scoops or dividers, or a side opened partly, or the plate is fitted into an outline or has Swallowtail pockets, clip notches or half cells in its padding: all need Manifold for the display mesh. */
+/** Whether the bin has pieces joined to it, label shelves, finger scoops or dividers, or a side opened partly or on a tray with the rim, or the plate is fitted into an outline or has Swallowtail pockets, clip notches or half cells in its padding: all need Manifold for the display mesh. */
 export function gridfinityHasPieces(shape: GridfinityShapeFields) {
   const plan = gridfinityPlan(shape);
-  return Boolean(gridfinityLabelPieces(shape) || gridfinityScoopPieces(shape) || gridfinityCompartments(shape) || plan.notches.length > 0 || plan.outline || plan.pockets.length > 0 || (plan.overhang && (plan.overhang.mode === "ring" || plan.overhang.chamfer > 0)) || plan.clips.length > 0 || plan.halfCells.length > 0 || gridfinityHasPuzzle(plan));
+  return Boolean(gridfinityLabelPieces(shape) || gridfinityScoopPieces(shape) || gridfinityCompartments(shape) || plan.notches.length > 0 || gridfinityRimOpen(plan) || plan.outline || plan.pockets.length > 0 || (plan.overhang && (plan.overhang.mode === "ring" || plan.overhang.chamfer > 0)) || plan.clips.length > 0 || plan.halfCells.length > 0 || gridfinityHasPuzzle(plan));
 }
 
 /** The highest a bin's overhang can be chamfered (mm), 0 for a bin without overhang. */
@@ -4350,6 +4429,8 @@ export function gridfinityWallProfile(plan: GridfinityPlan, floorRounding = plan
   const wallThickness = plan.wallThickness;
   // The wall down to the floor, with the floor's edge rounded along a quarter circle when there is a rounding.
   const toFloor = (): GridfinityStep[] => {
+    // A tray's rim foot (Discussion #2399): the inside runs down it to the floor.
+    if (gridfinityFloorInRimFoot(plan)) return rimInnerFoot(wallThickness, floor);
     if (floorRounding <= 0) return [[wallThickness, floor]];
     const r = floorRounding;
     return Array.from({ length: CORNER_STEPS + 1 }, (_, k): GridfinityStep => {
@@ -4690,9 +4771,10 @@ export function gridfinityTriangles(shape: GridfinityShapeFields) {
 
   if (plan.type !== "baseplate") {
     const wall = gridfinityWallProfile(plan);
-    const opened = LABEL_WALLS.some((side) => plan.open[side]);
+    // A tray with the rim (Discussion #2399) is drawn closed here, on its foot: Manifold takes its open sides off.
+    const opened = !plan.rim && LABEL_WALLS.some((side) => plan.open[side]);
     if (opened) openBin(wall);
-    else sweepWall(outline, wallOutline, wall);
+    else sweepWall(outline, wallOutline, plan.rim ? [...GRIDFINITY_FOOT.slice(0, -1), ...wall] : wall);
     if (cornered) {
       wallCorners(bandTop, -1);
       wallCorners(wall[1][1], 1);
@@ -4700,8 +4782,9 @@ export function gridfinityTriangles(shape: GridfinityShapeFields) {
     const [floorInset, floorY] = wall[wall.length - 1];
     // A floor rounded as far as the inner corners' radius has corners of no radius, whose points coincide.
     if (!opened) cap(distinctPoints(outline(floorInset)), [], floorY, 1);
-    // A tray's flat bottom, on the very points the wall starts on.
-    if (plan.type === "tray") cap(distinctPoints(opened ? openOutline(0) : outline(0)), [], plan.base, -1);
+    // A tray's flat bottom, on the very points the wall starts on, or the rim foot's bottom.
+    if (plan.rim) cap(distinctPoints(outline(GRIDFINITY_FOOT[0][0])), [], 0, -1);
+    else if (plan.type === "tray") cap(distinctPoints(opened ? openOutline(0) : outline(0)), [], plan.base, -1);
     cells.forEach((cell) => {
       sweep((inset) => cellOf(cell, inset), GRIDFINITY_FOOT, 1);
       ring(cellOf(cell, 0), cellBox(cell), GRIDFINITY_FOOT_HEIGHT, -1);
@@ -4904,7 +4987,9 @@ function gridfinityInnerLabelledTriangles(runtime: ManifoldToplevel, shape: Grid
   // A bin with dividers has its scoops in its compartments.
   const scoopPieces = compartments ? null : gridfinityScoopPieces(shape);
   const { notches } = plan;
-  if (!pieces && !scoopPieces && !compartments && notches.length === 0) return base;
+  const opened = gridfinityRimOpen(plan);
+  const inFoot = gridfinityFloorInRimFoot(plan);
+  if (!pieces && !scoopPieces && !compartments && notches.length === 0 && !opened) return base;
   const { Manifold } = runtime;
   const made: Array<{ delete: () => void }> = [];
   const keep = <T extends { delete: () => void }>(value: T) => {
@@ -4912,7 +4997,42 @@ function gridfinityInnerLabelledTriangles(runtime: ManifoldToplevel, shape: Grid
     return value;
   };
   try {
-    const bin = keep(manifoldOfTriangles(runtime, base));
+    // A ruled loft through steps of the outline as the mesh draws it, centred on (cx, cz). Its rings match point for point
+    // and every face between two is flat, so it is written as one closed mesh: the sides, and a fan over each end.
+    const lofted = (cx: number, cz: number, hx: number, hz: number, steps: GridfinityStep[], open?: Record<GridfinityWall, boolean>) => {
+      const rings = steps.map(([inset, y]) => distinctPoints(roundedLoop(cx, cz, hx, hz, GRIDFINITY_BIN_RADIUS, inset, [], [], open)).map((p): Vec3 => [p.x, y, p.z]));
+      const triangles: Vec3[][] = [];
+      // Wound so the face points along `want`: out from the middle on the sides, down and up at the ends.
+      const face = (a: Vec3, b: Vec3, c: Vec3, want: Vec3) => {
+        const [ux, uy, uz, vx, vy, vz] = [b[0] - a[0], b[1] - a[1], b[2] - a[2], c[0] - a[0], c[1] - a[1], c[2] - a[2]];
+        triangles.push((uy * vz - uz * vy) * want[0] + (uz * vx - ux * vz) * want[1] + (ux * vy - uy * vx) * want[2] >= 0 ? [a, b, c] : [a, c, b]);
+      };
+      rings.slice(1).forEach((upper, n) => rings[n].forEach((a, k) => {
+        const [b, c, d] = [rings[n][(k + 1) % upper.length], upper[(k + 1) % upper.length], upper[k]];
+        const out: Vec3 = [a[0] + b[0] - 2 * cx, 0, a[2] + b[2] - 2 * cz];
+        face(a, b, c, out);
+        face(a, c, d, out);
+      }));
+      const fan = (loop: Vec3[], up: number) => loop.forEach((a, k) => face([cx, loop[0][1], cz], a, loop[(k + 1) % loop.length], [0, up, 0]));
+      fan(rings[0], -1);
+      fan(rings[rings.length - 1], 1);
+      return keep(manifoldOfTriangles(runtime, triangles));
+    };
+    // A tray with the rim (Discussion #2399): its inside, from the floor up the foot and over the lip's top (the wall's
+    // second step, its third with a chamfer), run out through the open sides as the exact body's cutter is; `into` the
+    // wall and `under` the floor by as much.
+    const rimWall = plan.rim && (opened || inFoot) ? gridfinityWallProfile(plan) : null;
+    const lipTop = plan.lipChamfer > 0 ? 2 : 1;
+    const rimInside = (wall: GridfinityStep[], into: number, under: number) => {
+      const inner = wall.slice(lipTop).reverse().map(([inset, y]): GridfinityStep => [inset - into, y]);
+      const [[lowInset, floorY], [topInset, topY]] = [inner[0], inner[inner.length - 1]];
+      const grown = gridfinityOpenGrown(plan.size.width / 2, plan.size.depth / 2, plan.open, plan.reach);
+      const below: GridfinityStep[] = under > 0 ? [[lowInset, floorY - under]] : [];
+      return lofted(grown.x, grown.z, grown.hx, grown.hz, [...below, ...inner, [topInset, topY + LABEL_INSIDE_OVERLAP]]);
+    };
+    // With a side open, its foot and its wall, square at the open side's corners as a bin's, less that inside.
+    const rimBlock = rimWall && opened ? keep(Manifold.union([lofted(0, 0, plan.size.width / 2, plan.size.depth / 2, GRIDFINITY_FOOT), lofted(0, 0, plan.size.width / 2, plan.size.depth / 2, rimWall.slice(0, lipTop + 1), plan.open)])) : null;
+    const bin = rimBlock && rimWall ? keep(rimBlock.subtract(rimInside(rimWall, 0, 0))) : keep(manifoldOfTriangles(runtime, base));
     // The shelves, the scoops and the dividers are cut to the same inside, from the floor up past the highest of them.
     const { floor, inside: { hx, hz, radius } } = pieces ?? scoopPieces ?? { floor: compartments?.floor ?? gridfinityPlan(shape).floor, inside: { ...labelInside(gridfinityPlan(shape)), radius: gridfinityPlan(shape).innerRadius } };
     const y0 = floor - LABEL_INSIDE_OVERLAP;
@@ -4928,7 +5048,9 @@ function gridfinityInnerLabelledTriangles(runtime: ManifoldToplevel, shape: Grid
     // Through an open side the inside runs out as the exact body's cutter does, and every piece is cut off at the outline (#682).
     const { open, size, reach } = gridfinityPlan(shape);
     const grown = gridfinityOpenGrown(hx, hz, open, reach);
-    const inside = keep(Manifold.hull([[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([sx, sz]) => post(grown.x + sx * (grown.hx - radius), grown.z + sz * (grown.hz - radius), r))));
+    // A rim's foot narrows it down to a floor in the foot: the pieces are cut to the rim's inside then, 0.05 mm into the
+    // wall as the inside here, and into the floor unless a side is open, where the floor's edge stands back on the foot.
+    const inside = rimWall && inFoot ? rimInside(rimWall, LABEL_INSIDE_OVERLAP, opened ? 0 : LABEL_INSIDE_OVERLAP) : keep(Manifold.hull([[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([sx, sz]) => post(grown.x + sx * (grown.hx - radius), grown.z + sz * (grown.hz - radius), r))));
     const trim = LABEL_WALLS.some((wall) => open[wall]) ? keep(Manifold.cube([size.width - 2 * LABEL_OPEN_TRIM, 4 * size.height, size.depth - 2 * LABEL_OPEN_TRIM], true)) : null;
     const profileOf = (of: GridfinityLabelPieces) => (p: GridfinityLabelProfile) => {
       const { start, end } = gridfinityLabelProfileEnds(of, p);
@@ -4955,11 +5077,17 @@ function gridfinityInnerLabelledTriangles(runtime: ManifoldToplevel, shape: Grid
       // One ball and one post shared by all compartments, moved to each one's corners: a divider drag draws the bin again at every step.
       const ball = r > 0 ? keep(Manifold.sphere(r, LABEL_CIRCLE_SEGMENTS)) : null;
       const column = r > 0 ? keep(keep(Manifold.cylinder(reach, r, r, LABEL_CIRCLE_SEGMENTS)).rotate([-90, 0, 0])) : null;
+      // A floor in a rim's foot is not rounded, but the corners keep the inner wall's rounding: one post of
+      // that radius, shared too, from as far under the floor as the inside it is cut from reaches.
+      const rc = c.cells[0].inside.radius;
+      const pillar = r === 0 && rc > 0 ? keep(keep(Manifold.cylinder(reach + LABEL_INSIDE_OVERLAP, rc, rc, LABEL_CIRCLE_SEGMENTS)).rotate([-90, 0, 0])) : null;
       const cutters = c.cells.map((cell) => {
         const grown = gridfinityOpenGrown(cell.inside.hx, cell.inside.hz, cell.open, c.reach);
         const corners = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([sx, sz]): Vec3 => [grown.x + sx * (grown.hx - r), c.floor + r, grown.z + sz * (grown.hz - r)]);
         // Square inner corners (a wall of 3.75 mm or more) have no rounding: the hull of the corners' points.
-        const cutter = keep(ball && column ? Manifold.hull([...corners.map((at) => keep(ball.translate(at))), ...corners.map((at) => keep(column.translate(at)))]) : Manifold.hull([...corners, ...corners.map(([x, y, z]): Vec3 => [x, y + reach, z])]));
+        const cutter = keep(ball && column ? Manifold.hull([...corners.map((at) => keep(ball.translate(at))), ...corners.map((at) => keep(column.translate(at)))])
+          : pillar ? Manifold.hull([[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([sx, sz]) => keep(pillar.translate([grown.x + sx * (grown.hx - rc), c.floor - LABEL_INSIDE_OVERLAP, grown.z + sz * (grown.hz - rc)]))))
+          : Manifold.hull([...corners, ...corners.map(([x, y, z]): Vec3 => [x, y + reach, z])]));
         const scooped = cell.scoops ? keep(cutter.subtract(keep(Manifold.union(cell.scoops.scoops.map((scoop) => scoopPrism(cell.scoops!, scoop)))))) : cutter;
         return keep(scooped.translate([cell.centre.x, 0, cell.centre.z]));
       });
@@ -4986,7 +5114,9 @@ function gridfinityInnerLabelledTriangles(runtime: ManifoldToplevel, shape: Grid
       ...(compartments ? [dividers(compartments), ...compartmentLabels(compartments)] : []),
     ].map((part) => {
       const kept = keep(keep(part.intersect(inside)).translate(LABEL_MESH_NUDGE));
-      return trim ? keep(kept.intersect(trim)) : kept;
+      // Under an open side a rim's floor stands back on its foot: the pieces are cut to the foot there too.
+      const footed = rimBlock && inFoot ? keep(kept.intersect(rimBlock)) : kept;
+      return trim ? keep(footed.intersect(trim)) : footed;
     });
     // A side opened partly has its notch's section cut out along it, as the exact body has (#455).
     const opening = gridfinityOpeningInside(plan, compartments);
@@ -5015,7 +5145,7 @@ function gridfinityInnerLabelledTriangles(runtime: ManifoldToplevel, shape: Grid
     const result = keep(lettered.simplify(LABEL_SLIVER));
     return result.status() === "NoError" ? trianglesOfManifold(result) : base;
   } catch {
-    // The bin is drawn without its shelves, scoops and notches rather than not at all.
+    // The bin is drawn without its shelves, scoops and notches, a rim tray closed, rather than not at all.
     return base;
   } finally {
     new Set(made).forEach((value) => value.delete());

@@ -400,6 +400,7 @@ export type CadModifierGridfinityPart = {
   gridfinityLargePlate?: boolean;
   gridfinitySwallowtail?: boolean;
   gridfinitySwallowtailCorners?: boolean;
+  gridfinityTrayRim?: boolean;
   gridfinityClipNotches?: boolean;
   gridfinityHalfCells?: boolean;
   gridfinityPuzzle?: boolean;

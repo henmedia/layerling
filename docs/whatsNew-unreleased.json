@@ -177,5 +177,22 @@
       "de": "Die Drehpfeile drehen sich mit dem Körper, bei einem gekippten zeigen sie nicht mehr so wie die Platte.\n\nIn den Einstellungen gibt es jetzt „Drehpfeile an der Platte ausrichten“: Die Pfeile drehen um die Achsen der Platte, und eine an einem Pfeil eingegebene Zahl dreht den Körper um so viel weiter. Die Maß-Anfasser bleiben am Körper. Aus, bis du es einschaltest.",
       "ar": "تدور الأسهم المنحنية مع الشكل، فعلى جسم مائل لا تعود تشير كما يشير اللوح.\n\nفي الإعدادات الآن «أسهم الدوران تبقى مع اللوح»: تدور الأسهم حول محاور اللوح، والرقم المكتوب عند سهم يدير الشكل بهذا المقدار. مقابض القياس تبقى مع الشكل. معطّل ما لم تفعّله."
     }
+  },
+  {
+    "topic": {
+      "de": "Gridfinity",
+      "en": "Gridfinity"
+    },
+    "title": {
+      "de": "Gridfinity: Schalen zum Stapeln",
+      "en": "Gridfinity: trays that stack"
+    },
+    "body": {
+      "de": "Unter der Höhe einer Schale gibt es jetzt den Schalter „Stapelbar“. Damit bekommt sie den Stapelrand eines Behälters und einen hohlen Fuß, sodass eine Schale oder ein Behälter gleicher Größe in ihrem Rand steht und nicht rutscht.\n\nDer Fuß ist nur so dick wie die Wand, und er läuft auch unter einer offenen Seite weiter, sodass eine vorne offene Schale auf einer geschlossenen steht.",
+      "en": "Below a tray's height there is a switch, \"Stacking rim\". It gives the tray a bin's stacking lip and a hollow foot, so a tray or bin of its size stands in its lip and does not slide.\n\nThe foot is only as thick as the wall, and it runs on under an open side, so a tray open at the front stands on a closed one."
+    },
+    "guide": {
+      "section": "gridfinity"
+    }
   }
 ]

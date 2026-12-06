@@ -1902,6 +1902,7 @@ export function cadModifierGridfinityForShape(shape: WorkplaneShape): CadModifie
     gridfinityLargePlate: plan.largePlate,
     gridfinitySwallowtail: plan.swallowtail,
     gridfinitySwallowtailCorners: shape.gridfinitySwallowtailCorners,
+    gridfinityTrayRim: shape.gridfinityTrayRim,
     gridfinityClipNotches: plan.clipNotches,
     gridfinityHalfCells: plan.halfCells.length > 0,
     gridfinityPuzzle: shape.gridfinityPuzzle,

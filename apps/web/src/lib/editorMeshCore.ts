@@ -638,6 +638,7 @@ function geometryMeshForShape(shape: WorkplaneShape): MeshData | null {
         gridfinityLargePlate: shape.gridfinityLargePlate,
         gridfinitySwallowtail: shape.gridfinitySwallowtail,
         gridfinitySwallowtailCorners: shape.gridfinitySwallowtailCorners,
+        gridfinityTrayRim: shape.gridfinityTrayRim,
         gridfinityClipNotches: shape.gridfinityClipNotches,
         gridfinityHalfCells: shape.gridfinityHalfCells,
         gridfinityPuzzle: shape.gridfinityPuzzle,

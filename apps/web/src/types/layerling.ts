@@ -376,6 +376,8 @@ export type ShapeCustomization = {
   gridfinitySwallowtailClearance?: number;
   /** Gridfinity baseplate with Swallowtail: pockets only under the first and last cell of each side (Discussion #1859); missing means under every cell. */
   gridfinitySwallowtailCorners?: boolean;
+  /** Gridfinity tray: Stacking rim (Discussion #2399), the bin's stacking lip on top and a hollow foot under it, so trays of one size stack on each other; missing means a flat tray. */
+  gridfinityTrayRim?: boolean;
   /** Gridfinity bin: a label shelf along the back wall. */
   gridfinityLabelBack?: boolean;
   /** Gridfinity bin: a label shelf along the front wall. */
@@ -1563,6 +1565,8 @@ export type WorkplaneShape = {
   gridfinitySwallowtailClearance?: number;
   /** Gridfinity baseplate with Swallowtail: pockets only under the first and last cell of each side (Discussion #1859); missing means under every cell. */
   gridfinitySwallowtailCorners?: boolean;
+  /** Gridfinity tray: Stacking rim (Discussion #2399), the bin's stacking lip on top and a hollow foot under it, so trays of one size stack on each other; missing means a flat tray. */
+  gridfinityTrayRim?: boolean;
   /** Gridfinity bin: a label shelf along the back wall. */
   gridfinityLabelBack?: boolean;
   /** Gridfinity bin: a label shelf along the front wall. */

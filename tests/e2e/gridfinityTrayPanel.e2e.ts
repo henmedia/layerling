@@ -12,7 +12,7 @@ import type { WorkplaneShape } from "@/types/layerling";
 /**
  * A Gridfinity tray in its settings (#837): Tray under Type, its size in mm in place of the grid units, the bin's
  * wall, floor, open sides, shelves and scoops, and none of the lip, magnets, half-size grid, drawer or padding; its
- * floor starts at 1.2 mm.
+ * floor starts at 1.2 mm. With Stacking rim (Discussion #2399) it has the lip and its chamfer, and a height from 11.4 mm.
  */
 beforeAll(() => {
   // jsdom lays nothing out; the panel only scrolls itself back to the top.
@@ -46,6 +46,7 @@ const rowNamed = (panel: HTMLElement, name: string) => [...panel.querySelectorAl
 const field = (panel: HTMLElement, name: string) => rowNamed(panel, name)!.querySelector<HTMLInputElement>("input:not([type=range])")!;
 const slider = (panel: HTMLElement, name: string) => rowNamed(panel, name)!.querySelector<HTMLInputElement>("input[type=range]")!;
 const names = (panel: HTMLElement) => [...panel.querySelectorAll(".range-property-name, .check-property span, label")].map((node) => node.textContent?.trim() ?? "");
+const toggleNamed = (panel: HTMLElement, name: string) => [...panel.querySelectorAll<HTMLLabelElement>("label.check-property")].find((row) => row.textContent === name);
 const typeSelect = (panel: HTMLElement) => [...panel.querySelectorAll<HTMLSelectElement>("select")].find((select) => [...select.options].some((option) => option.value === "baseplate"))!;
 
 function type(input: HTMLInputElement, value: string) {
@@ -113,6 +114,34 @@ describe("a Gridfinity tray in its settings", () => {
     type(field(mount(tray, (patch) => updates.push(patch)), "Width"), "92.5");
     expect(updates).toHaveLength(1);
     expect(updates[0]).toMatchObject({ width: 92.5 });
+  });
+
+  it("offers Stacking rim after the height, off, and with it on the lip's chamfer, a height from 11.4 mm and a wall to 1.4 mm (Discussion #2399)", () => {
+    const flat = mount(tray);
+    const toggle = toggleNamed(flat, "Stacking rim")!;
+    expect(toggle.querySelector("input")!.checked).toBe(false);
+    expect(rowNamed(flat, "Height")!.compareDocumentPosition(toggle) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(flat.textContent).toContain("so the tray stands in the lip of a tray or bin of its size");
+    const panel = mount({ ...tray, gridfinityTrayRim: true });
+    expect(toggleNamed(panel, "Stacking rim")!.querySelector("input")!.checked).toBe(true);
+    expect(panel.textContent).toContain("on a hollow foot with the stacking lip on top");
+    expect([slider(panel, "Height").min, slider(panel, "Wall thickness").max]).toEqual(["11.4", "1.4"]);
+    const text = names(panel).join("|");
+    expect(text).toContain("Lip chamfer");
+    // The foot's slope does a finger scoop's job, at any floor.
+    expect(text).not.toContain("Finger scoop at the front");
+    expect(names(mount({ ...tray, gridfinityTrayRim: true, gridfinityFloorHeight: 6 })).join("|")).not.toContain("Finger scoop at the front");
+  });
+
+  it("switches the rim on or off in one change, and not with all four sides open, saying why", () => {
+    const updates: Partial<WorkplaneShape>[] = [];
+    const panel = mount(tray, (patch) => updates.push(patch));
+    act(() => toggleNamed(panel, "Stacking rim")!.querySelector("input")!.click());
+    expect(updates).toEqual([{ gridfinityTrayRim: true }]);
+    const open = mount({ ...tray, gridfinityTrayRim: true, gridfinityOpenFront: true, gridfinityOpenBack: true, gridfinityOpenLeft: true, gridfinityOpenRight: true });
+    const input = toggleNamed(open, "Stacking rim")!.querySelector("input")!;
+    expect([input.checked, input.disabled]).toEqual([false, true]);
+    expect(open.textContent).toContain("Not with all four sides switched open: the lip needs a side left closed.");
   });
 
   it("turns a bin into a tray in one change that keeps its box", () => {
