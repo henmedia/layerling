@@ -337,6 +337,7 @@ Portas, janelas, fachadas de loja, águas-furtadas, chaminés, gárgulas e placa
 - {{ui:archPart.width}} e {{ui:archPart.height}} constroem a peça de novo nesse tamanho, então arcos e tijolos mantêm a forma. Puxar as alças só a estica.
 - As linhas abaixo mostram o que esta peça tem: {{ui:archPart.relief}}, suas divisões (travessas, almofadas, tábuas), {{ui:archPart.arch}}, {{ui:archPart.roofAngle}} para uma água-furtada, {{ui:archPart.text}} para uma placa, {{ui:archPart.hollow}} com {{ui:archPart.smokeDia}} para um gerador de fumaça, e {{ui:archPart.openPanes}} para colocar filme transparente por trás.
 - {{ui:archPart.bevel}}: peitoris e cornijas são inclinados por baixo, então a peça imprime sem suportes.
+- {{ui:archPart.textBothSides}} (placas penduradas): o texto fica nos dois lados da placa e pode ser lido dos dois sentidos da rua. A placa continua imprimindo deitada de lado sem suportes.
 
 Uma peça nova fica deitada de costas, sobre o lado que é colado: é também assim que ela imprime melhor. Passe-a sobre uma parede e ela pousa em pé na parede, como toda forma nova pousa na face sob o ponteiro; uma peça que você já tem vai para lá com [[C]]. Uma água-furtada pousa do mesmo jeito sobre um telhado inclinado. Uma placa pendurada e uma chaminé também oferecem {{ui:archPart.posePrint}} em {{ui:archPart.pose}}.
 

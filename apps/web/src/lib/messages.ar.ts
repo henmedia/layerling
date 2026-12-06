@@ -3577,6 +3577,8 @@ export const MESSAGES_AR: Partial<Record<MessageKey, string>> = {
   "archPart.hollow": "مدخنة مجوفة (للدخان)",
   "archPart.smokeDia": "عرض أنبوب الدخان",
   "archPart.text": "نص اللافتة",
+  "archPart.textBothSides": "النص على الجانبين",
+  "archPart.textBothSidesHint": "يُقرأ من جهتي الشارع، ويُطبع مع ذلك مسطحًا على جانبه دون دعامات.",
   "archPart.roofAngle": "ميل السقف",
   "archPart.wall": "سماكة الجدار (للفتحة)",
   "archPart.clearance": "فجوة للغراء",

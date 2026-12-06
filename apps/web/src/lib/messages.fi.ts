@@ -3474,6 +3474,8 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "archPart.hollow": "Ontto savupiippu (savulle)",
   "archPart.smokeDia": "Savuhormin leveys",
   "archPart.text": "Kyltin teksti",
+  "archPart.textBothSides": "Teksti molemmin puolin",
+  "archPart.textBothSidesHint": "Luettavissa kadun kummastakin suunnasta; tulostuu silti kyljellään ilman tukia.",
   "archPart.roofAngle": "Katon kaltevuus",
   "archPart.wall": "Seinän paksuus (aukkoa varten)",
   "archPart.clearance": "Liimarako",

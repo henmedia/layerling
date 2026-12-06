@@ -3474,6 +3474,8 @@ export const MESSAGES_TH: Partial<Record<MessageKey, string>> = {
   "archPart.hollow": "ปล่องไฟกลวง (สำหรับควัน)",
   "archPart.smokeDia": "ความกว้างท่อควัน",
   "archPart.text": "ข้อความบนป้าย",
+  "archPart.textBothSides": "ข้อความทั้งสองด้าน",
+  "archPart.textBothSidesHint": "อ่านได้จากทั้งสองทิศทางของถนน และยังพิมพ์นอนตะแคงได้โดยไม่ต้องใช้ซัพพอร์ต",
   "archPart.roofAngle": "ความชันหลังคา",
   "archPart.wall": "ความหนาผนัง (สำหรับช่องเจาะ)",
   "archPart.clearance": "ช่องว่างสำหรับกาว",

@@ -78,6 +78,8 @@ export type ArchPartParams = {
   chimneyHollow: boolean;
   smokeDia: number;
   signText?: string;
+  /** Hanging signs: the text on both sides of the board, readable from either way along the street. */
+  signBothSides?: boolean;
   roofAngle: number;
   clearance: number;
   brickDepth: number;
@@ -868,8 +870,9 @@ function parseStroke(seg: string): number[] | null {
   return tokens.length >= 4 ? tokens : null;
 }
 
-// Extrudes 3D block lettering in XY (z0..z1), or readable on the +X side for hanging signs.
-function addText3D(mb: MeshBuilder, rawText: string, cx: number, cy: number, maxW: number, capH: number, z0: number, z1: number, color: Color, sidePlaneX: [number, number] | null = null) {
+// Extrudes 3D block lettering in XY (z0..z1), or for hanging signs in the (z, y) plane between sidePlaneX: readable on
+// the +X side, or with fromBack on the -X side (the back of a sign with text on both sides).
+function addText3D(mb: MeshBuilder, rawText: string, cx: number, cy: number, maxW: number, capH: number, z0: number, z1: number, color: Color, sidePlaneX: [number, number] | null = null, fromBack = false) {
   const txt = String(rawText || "").toUpperCase().trim();
   if (!txt) return;
   const chars = [...txt];
@@ -878,7 +881,8 @@ function addText3D(mb: MeshBuilder, rawText: string, cx: number, cy: number, max
   const scaleX = Math.min(capH / 6.0, maxW / Math.max(1, totalU));
   const scaleY = Math.min(capH / 6.0, scaleX * 1.28);
   const drawW = totalU * scaleX;
-  const dir = sidePlaneX === null ? 1 : -1;
+  // Seen from +X the text runs towards -z, seen from -X towards +z.
+  const dir = sidePlaneX === null || fromBack ? 1 : -1;
   const startX = cx - dir * drawW * 0.5;
   const baseY = cy - 3.0 * scaleY;
   const strokeR = Math.max(0.24, Math.min(scaleX, scaleY) * 0.42);
@@ -3539,10 +3543,19 @@ export function buildScene(model: ArchPartModel, p: ArchPartParams, glueMode: bo
     case "western_haengeschild": {
       const reach = W; // The width setting controls how far the sign reaches out.
       const armHalfT = 0.9, plateOutX = 2.7;
-      // The whole back lies flush in the plane x = -armHalfT, so on the print bed it rests fully on Z = 0 without supports.
-      part.signSideMinX = -armHalfT;
+      // How far the board's inner panel and its lettering stand out of the board, per model.
+      const panelRise = model.id === "nasenschild_wappen" ? 0.35 : 0.3;
+      const textTop = model.id === "nasenschild_zunft" ? 0.9 : 0.95;
+      // With text on both sides (Discussion #2477) the back gets the same panel and lettering, readable from the other
+      // way along the street. The arm, the wall plate and a rim round the board then reach back as far as the lettering,
+      // so the part still lies flat on its side to print: the back lettering and the rim rest on the plate, and the
+      // panel between them is a short bridge.
+      const both = Boolean(p.signBothSides);
+      const backX = -armHalfT - (both ? textTop : 0);
+      // The whole back lies flush in the plane x = backX, so on the print bed it rests fully on Z = 0 without supports.
+      part.signSideMinX = backX;
       const plateCol = model.id === "western_haengeschild" ? COL.leaf : COL.metal;
-      part.addBox(-armHalfT, plateOutX, 0, H, zBackWall, 1.35, plateCol);
+      part.addBox(backX, plateOutX, 0, H, zBackWall, 1.35, plateCol);
       // Two decorative screw heads on the wall fixing plate.
       for (const by of [H * 0.14, H * 0.90]) {
         part.addBox(plateOutX - 1.3, plateOutX - 0.3, by - 0.5, by + 0.5, 1.35, 1.85, COL.gold);
@@ -3550,21 +3563,21 @@ export function buildScene(model: ArchPartModel, p: ArchPartParams, glueMode: bo
 
       const barY = H * 0.84;
       if (model.id === "western_haengeschild") {
-        // An angular Western timber gallows with a 45° brace (all flush from -armHalfT).
-        part.addBox(-armHalfT, armHalfT, barY - 2.2, barY + 0.4, 0, reach, COL.leaf);
-        part.addExtrudedX([[0, barY - reach * 0.52], [reach * 0.52, barY - 2.2], [0, barY - 2.2]], -armHalfT, armHalfT, COL.trim);
-        part.addBox(-armHalfT, armHalfT + 0.3, barY - 2.4, barY + 0.6, reach - 2.4, reach - 0.6, COL.metal);
+        // An angular Western timber gallows with a 45° brace (all flush from backX).
+        part.addBox(backX, armHalfT, barY - 2.2, barY + 0.4, 0, reach, COL.leaf);
+        part.addExtrudedX([[0, barY - reach * 0.52], [reach * 0.52, barY - 2.2], [0, barY - 2.2]], backX, armHalfT, COL.trim);
+        part.addBox(backX, armHalfT + 0.3, barY - 2.4, barY + 0.6, reach - 2.4, reach - 0.6, COL.metal);
       } else {
-        // A wrought-iron bracket arm with a diagonal strut and decorative scrolls (all flush from -armHalfT).
-        part.addBox(-armHalfT, armHalfT, barY - 1.3, barY, 0, reach, COL.metal);
-        part.addExtrudedX([[0, H * 0.36], [reach * 0.62, barY - 1.3], [reach * 0.52, barY - 1.3], [0, H * 0.44]], -armHalfT, armHalfT * 0.85, COL.metal);
+        // A wrought-iron bracket arm with a diagonal strut and decorative scrolls (all flush from backX).
+        part.addBox(backX, armHalfT, barY - 1.3, barY, 0, reach, COL.metal);
+        part.addExtrudedX([[0, H * 0.36], [reach * 0.62, barY - 1.3], [reach * 0.52, barY - 1.3], [0, H * 0.44]], backX, armHalfT * 0.85, COL.metal);
         const curls = Math.max(1, panes);
         for (let c = 0; c < curls; c++) {
           const cz = 3.6 + c * 4.2, cy = barY + 1.8;
-          if (cz + 1.8 < reach) part.addExtrudedX(circleLoop(cz, cy, 1.5, 14), -armHalfT, armHalfT * 0.8, COL.metal);
+          if (cz + 1.8 < reach) part.addExtrudedX(circleLoop(cz, cy, 1.5, 14), backX, armHalfT * 0.8, COL.metal);
         }
         // A lance tip at the front of the iron arm.
-        part.addExtrudedX([[reach, barY - 1.8], [reach + 2.4, barY - 0.65], [reach, barY + 0.5]], -armHalfT, armHalfT * 0.85, COL.gold);
+        part.addExtrudedX([[reach, barY - 1.8], [reach + 2.4, barY - 0.65], [reach, barY + 0.5]], backX, armHalfT * 0.85, COL.gold);
       }
 
       // A sign hanging from two strong eyes, with the chosen 3D text readable.
@@ -3572,40 +3585,56 @@ export function buildScene(model: ArchPartModel, p: ArchPartParams, glueMode: bo
       const sY1 = barY - (model.id === "western_haengeschild" ? 3.2 : 2.3);
       const sY0 = Math.max(1.0, H * 0.08);
       for (const rz of [sZ0 + (sZ1 - sZ0) * 0.22, sZ0 + (sZ1 - sZ0) * 0.78]) {
-        part.addBox(-armHalfT, armHalfT * 0.8, sY1 - 0.4, barY, rz - 0.65, rz + 0.65, COL.metal);
+        part.addBox(backX, armHalfT * 0.8, sY1 - 0.4, barY, rz - 0.65, rz + 0.65, COL.metal);
       }
 
+      // The board's outline, its raised inner panel, and its lettering: on the front (+X), and with both sides on the back.
+      let board: Loop, inner: Loop, boardCol: Color, panelCol: Color, textCol: Color, text: { cz: number; cy: number; maxW: number; capH: number };
       if (model.id === "nasenschild_wappen") {
         // A classic heraldic shield (tapering to a point at the bottom).
         const midZ = (sZ0 + sZ1) * 0.5;
-        const shieldZY = [
+        board = [
           [sZ0, sY1], [sZ1, sY1],
           [sZ1, sY0 + (sY1 - sY0) * 0.36],
           [midZ, sY0],
           [sZ0, sY0 + (sY1 - sY0) * 0.36]
         ];
-        part.addExtrudedX(shieldZY, -armHalfT, armHalfT, COL.panel);
-        const inShield = shieldZY.map(([z, y]) => [midZ + (z - midZ) * 0.84, (sY0 + sY1) * 0.52 + (y - (sY0 + sY1) * 0.52) * 0.84]);
-        part.addExtrudedX(inShield, armHalfT, armHalfT + 0.35, COL.frame);
-        addText3D(part, signText, midZ, sY0 + (sY1 - sY0) * 0.58, (sZ1 - sZ0) * 0.72, (sY1 - sY0) * 0.30, 0, 0, COL.gold, [armHalfT + 0.35, armHalfT + 0.95]);
+        boardCol = COL.panel;
+        inner = board.map(([z, y]) => [midZ + (z - midZ) * 0.84, (sY0 + sY1) * 0.52 + (y - (sY0 + sY1) * 0.52) * 0.84]);
+        panelCol = COL.frame; textCol = COL.gold;
+        text = { cz: midZ, cy: sY0 + (sY1 - sY0) * 0.58, maxW: (sZ1 - sZ0) * 0.72, capH: (sY1 - sY0) * 0.30 };
       } else if (model.id === "nasenschild_zunft") {
         // A curved tavern board with a round arch on top (in the style of "Ye Old Shambles Tavern").
         const midZ = (sZ0 + sZ1) * 0.5;
-        const tavZY = [[sZ0, sY0], [sZ1, sY0], [sZ1, sY1 - 1.6], [midZ + (sZ1 - sZ0) * 0.25, sY1], [midZ - (sZ1 - sZ0) * 0.25, sY1], [sZ0, sY1 - 1.6]];
-        part.addExtrudedX(tavZY, -armHalfT, armHalfT, COL.metal);
-        const inTav = tavZY.map(([z, y]) => [midZ + (z - midZ) * 0.86, (sY0 + sY1) * 0.5 + (y - (sY0 + sY1) * 0.5) * 0.84]);
-        part.addExtrudedX(inTav, armHalfT, armHalfT + 0.3, COL.panel);
-        addText3D(part, signText, midZ, (sY0 + sY1) * 0.50, (sZ1 - sZ0) * 0.78, (sY1 - sY0) * 0.32, 0, 0, COL.gold, [armHalfT + 0.3, armHalfT + 0.9]);
+        board = [[sZ0, sY0], [sZ1, sY0], [sZ1, sY1 - 1.6], [midZ + (sZ1 - sZ0) * 0.25, sY1], [midZ - (sZ1 - sZ0) * 0.25, sY1], [sZ0, sY1 - 1.6]];
+        boardCol = COL.metal;
+        inner = board.map(([z, y]) => [midZ + (z - midZ) * 0.86, (sY0 + sY1) * 0.5 + (y - (sY0 + sY1) * 0.5) * 0.84]);
+        panelCol = COL.panel; textCol = COL.gold;
+        text = { cz: midZ, cy: (sY0 + sY1) * 0.50, maxW: (sZ1 - sZ0) * 0.78, capH: (sY1 - sY0) * 0.32 };
       } else {
         // A rustic Western plank sign.
-        part.addBox(-armHalfT, armHalfT, sY0, sY1, sZ0, sZ1, COL.panel);
-        part.addBox(armHalfT, armHalfT + 0.3, sY0 + 0.8, sY1 - 0.8, sZ0 + 0.8, sZ1 - 0.8, COL.leaf);
-        addText3D(part, signText, (sZ0 + sZ1) * 0.5, (sY0 + sY1) * 0.5, (sZ1 - sZ0) * 0.80, (sY1 - sY0) * 0.42, 0, 0, COL.frame, [armHalfT + 0.3, armHalfT + 0.95]);
+        board = rectLoop(sZ0, sZ1, sY0, sY1);
+        boardCol = COL.panel;
+        inner = rectLoop(sZ0 + 0.8, sZ1 - 0.8, sY0 + 0.8, sY1 - 0.8);
+        panelCol = COL.leaf; textCol = COL.frame;
+        text = { cz: (sZ0 + sZ1) * 0.5, cy: (sY0 + sY1) * 0.5, maxW: (sZ1 - sZ0) * 0.80, capH: (sY1 - sY0) * 0.42 };
+      }
+      part.addExtrudedX(board, -armHalfT, armHalfT, boardCol);
+      part.addExtrudedX(inner, armHalfT, armHalfT + panelRise, panelCol);
+      addText3D(part, signText, text.cz, text.cy, text.maxW, text.capH, 0, 0, textCol, [armHalfT + panelRise, armHalfT + textTop]);
+      if (both) {
+        part.addExtrudedX(inner, -armHalfT - panelRise, -armHalfT, panelCol);
+        addText3D(part, signText, text.cz, text.cy, text.maxW, text.capH, 0, 0, textCol, [backX, -armHalfT - panelRise], true);
+        // The rim between the board's edge and its panel, one piece per edge, as deep as the lettering.
+        for (let i = 0; i < board.length; i++) {
+          const j = (i + 1) % board.length;
+          part.addExtrudedX([board[i], board[j], inner[j], inner[i]], backX, -armHalfT, boardCol);
+        }
       }
 
       // In the masonry, only the narrow wall fixing plate is left free of stones.
-      footprints2D.push(rectLoop(-armHalfT, plateOutX, 0, H));
-      wallHoleLoop = rectLoop(-armHalfT, plateOutX, 0, H);
+      footprints2D.push(rectLoop(backX, plateOutX, 0, H));
+      wallHoleLoop = rectLoop(backX, plateOutX, 0, H);
       break;
     }
 

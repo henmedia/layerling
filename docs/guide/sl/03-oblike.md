@@ -337,6 +337,7 @@ Vrata, okna, izložbe, strešne frčade, dimniki, bruhalniki in izveski za model
 - {{ui:archPart.width}} in {{ui:archPart.height}} zgradita del na novo v tej velikosti, zato loki in opeke ohranijo obliko. Vlečenje ročic ga le raztegne.
 - Vrstice spodaj kažejo, kaj ima ta del: {{ui:archPart.relief}}, njegovo razdelitev (prečke, polnila, deske), {{ui:archPart.arch}}, {{ui:archPart.roofAngle}} pri frčadi, {{ui:archPart.text}} pri izvesku, {{ui:archPart.hollow}} z {{ui:archPart.smokeDia}} za generator dima in {{ui:archPart.openPanes}}, da od zadaj vstaviš prozorno folijo.
 - {{ui:archPart.bevel}}: okenske police in venci so spodaj poševni, zato se del natisne brez podpor.
+- {{ui:archPart.textBothSides}} (viseči napisi): besedilo je na obeh straneh table in berljivo iz obeh smeri ulice. Napis se še vedno natisne ležeče na boku brez podpor.
 
 Nov del leži na hrbtu, na strani, ki se prilepi: tako se tudi najbolje natisne. Pelji ga nad steno in pristane na njej pokonci, tako kot vsaka nova oblika pristane na ploskvi pod kazalcem; del, ki ga že imaš, tja preneseš s [[C]]. Frčada enako pristane na poševni strehi. Izvesek in dimnik pod {{ui:archPart.pose}} ponujata tudi {{ui:archPart.posePrint}}.
 

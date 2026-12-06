@@ -333,6 +333,7 @@ Porte, finestre, vetrine, abbaini, camini, doccioni e insegne per una casa in mi
 - {{ui:archPart.width}} e {{ui:archPart.height}} ricostruiscono l'elemento a quella misura, così archi e mattoni mantengono la forma. Trascinare le maniglie lo stira soltanto.
 - Le righe sotto mostrano ciò che ha questo elemento: {{ui:archPart.relief}}, le suddivisioni (traversini, pannelli, assi), {{ui:archPart.arch}}, {{ui:archPart.roofAngle}} per un abbaino, {{ui:archPart.text}} per un'insegna, {{ui:archPart.hollow}} con {{ui:archPart.smokeDia}} per un generatore di fumo, e {{ui:archPart.openPanes}} per inserire da dietro una pellicola trasparente.
 - {{ui:archPart.bevel}}: davanzali e cornici sono inclinati sotto, così l'elemento si stampa senza supporti.
+- {{ui:archPart.textBothSides}} (insegne a bandiera): il testo è su entrambe le facce dell'insegna, leggibile da entrambe le direzioni della strada. L'insegna si stampa ancora piatta sul fianco senza supporti.
 
 Un elemento nuovo è sdraiato sul dorso, il lato che si incolla: è anche il modo in cui si stampa meglio. Passalo sopra un muro e vi si posa in piedi, come ogni forma nuova si posa sulla faccia sotto il puntatore; un elemento che hai già ci arriva con [[C]]. Un abbaino si posa allo stesso modo su un tetto inclinato. Un'insegna sporgente e un camino offrono anche {{ui:archPart.posePrint}} in {{ui:archPart.pose}}.
 

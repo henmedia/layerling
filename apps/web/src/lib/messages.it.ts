@@ -3555,6 +3555,8 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "archPart.hollow": "Camino cavo (per il fumo)",
   "archPart.smokeDia": "Larghezza della canna fumaria",
   "archPart.text": "Testo dell'insegna",
+  "archPart.textBothSides": "Testo su entrambi i lati",
+  "archPart.textBothSidesHint": "Leggibile da entrambe le direzioni della strada; si stampa ancora piatto sul fianco senza supporti.",
   "archPart.roofAngle": "Pendenza del tetto",
   "archPart.wall": "Spessore del muro (per l'apertura)",
   "archPart.clearance": "Gioco per la colla",

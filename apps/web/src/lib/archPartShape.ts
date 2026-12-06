@@ -110,6 +110,7 @@ export type ArchPartFields = Pick<
   | "archPartHollow"
   | "archPartSmokeDia"
   | "archPartText"
+  | "archPartTextBothSides"
   | "archPartRoofAngle"
   | "archPartWall"
   | "archPartClearance"
@@ -130,6 +131,7 @@ export const ARCH_PART_FIELD_KEYS = [
   "archPartHollow",
   "archPartSmokeDia",
   "archPartText",
+  "archPartTextBothSides",
   "archPartRoofAngle",
   "archPartWall",
   "archPartClearance",
@@ -171,6 +173,7 @@ export function archPartParams(fields: ArchPartFields): ArchPartParams {
     chimneyHollow: fields.archPartHollow !== false,
     smokeDia: clampTo(fields.archPartSmokeDia, ARCH_PART_LIMITS.smokeDia, ARCH_PART_DEFAULTS.smokeDia),
     signText: normalizeArchPartText(fields.archPartText) ?? model.defaultText,
+    signBothSides: model.mount === "wallSign" && fields.archPartTextBothSides === true,
     roofAngle: clampTo(fields.archPartRoofAngle, ARCH_PART_LIMITS.roofAngle, d.roofAngle),
     clearance: clampTo(fields.archPartClearance, ARCH_PART_LIMITS.clearance, ARCH_PART_DEFAULTS.clearance),
     brickDepth: ARCH_PART_DEFAULTS.brickDepth,
@@ -187,6 +190,8 @@ export function archPartOffers(model: ArchPartModel) {
     lightHole: Boolean(model.hasGlass),
     chimney: Boolean(model.isChimney),
     text: Boolean(model.hasSign),
+    /** A hanging sign, seen from both ways along the street: its text on both sides of the board. */
+    textBothSides: model.mount === "wallSign",
     roof: model.mount === "roof",
     /** A cutout to make: a light behind its panes, an opening under a dormer, or a flue down through the roof. */
     cutout: Boolean(model.hasGlass) || model.mount === "roof",

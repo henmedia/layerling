@@ -237,7 +237,7 @@ const MCP_ARCH_PART_NUMBERS = {
   archPartWall: ARCH_PART_LIMITS.wall,
   archPartClearance: ARCH_PART_LIMITS.clearance,
 } as const;
-const MCP_ARCH_PART_SWITCHES = ["archPartOpenPanes", "archPartLightHole", "archPartHollow", "archPartBevel", "archPartSmoothTexture"] as const;
+const MCP_ARCH_PART_SWITCHES = ["archPartOpenPanes", "archPartLightHole", "archPartHollow", "archPartBevel", "archPartSmoothTexture", "archPartTextBothSides"] as const;
 
 /** The building part's settings an assistant asked for (create_shape, update_object), checked; an Error says what is wrong. */
 export function mcpArchPartFields(params: Record<string, unknown>): Partial<WorkplaneShape> {

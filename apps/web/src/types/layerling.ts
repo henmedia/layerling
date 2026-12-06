@@ -1812,6 +1812,8 @@ export type WorkplaneShape = {
   archPartSmokeDia?: number;
   /** Raised letters on a sign or shop front. */
   archPartText?: string;
+  /** A hanging sign's text on both sides of its board, readable from either way along the street (missing: front only). */
+  archPartTextBothSides?: boolean;
   /** The roof's pitch in degrees (25 to 58), for dormers and roof chimneys. */
   archPartRoofAngle?: number;
   /** The wall's (or the roof's) thickness, mm: how deep the cutout for the light or the flue goes. */

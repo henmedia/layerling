@@ -3490,6 +3490,8 @@ export const MESSAGES_HE: Partial<Record<MessageKey, string>> = {
   "archPart.hollow": "ארובה חלולה (לעשן)",
   "archPart.smokeDia": "רוחב צינור העשן",
   "archPart.text": "טקסט השלט",
+  "archPart.textBothSides": "טקסט משני הצדדים",
+  "archPart.textBothSidesHint": "קריא משני כיווני הרחוב; עדיין מודפס שטוח על צדו ללא תמיכות.",
   "archPart.roofAngle": "שיפוע הגג",
   "archPart.wall": "עובי הקיר (לפתח)",
   "archPart.clearance": "מרווח הדבקה",

@@ -2529,6 +2529,8 @@ export const MESSAGES_SL: Partial<Record<MessageKey, string>> = {
   "archPart.hollow": "Votel dimnik (za dim)",
   "archPart.smokeDia": "Širina dimne cevi",
   "archPart.text": "Besedilo na izvesku",
+  "archPart.textBothSides": "Besedilo na obeh straneh",
+  "archPart.textBothSidesHint": "Berljivo iz obeh smeri ulice; še vedno se natisne ležeče na boku brez podpor.",
   "archPart.roofAngle": "Naklon strehe",
   "archPart.wall": "Debelina stene (za izrez)",
   "archPart.clearance": "Reža za lepilo",

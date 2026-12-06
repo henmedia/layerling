@@ -337,6 +337,7 @@ Portes, fenêtres, devantures, lucarnes, cheminées, gargouilles et enseignes po
 - {{ui:archPart.width}} et {{ui:archPart.height}} reconstruisent l'élément à cette taille : les arcs et les briques gardent leur forme. Tirer sur les poignées ne fait que l'étirer.
 - Les lignes en dessous montrent ce que cet élément possède : {{ui:archPart.relief}}, ses divisions (petits-bois, panneaux, planches), {{ui:archPart.arch}}, {{ui:archPart.roofAngle}} pour une lucarne, {{ui:archPart.text}} pour une enseigne, {{ui:archPart.hollow}} avec {{ui:archPart.smokeDia}} pour un générateur de fumée, et {{ui:archPart.openPanes}} pour glisser un film transparent par l'arrière.
 - {{ui:archPart.bevel}} : les appuis et corniches sont inclinés en dessous, l'élément s'imprime donc sans supports.
+- {{ui:archPart.textBothSides}} (enseignes suspendues) : le texte figure sur les deux faces du panneau, lisible dans les deux sens de la rue. L'enseigne s'imprime toujours à plat sur le côté sans supports.
 
 Un nouvel élément est couché sur le dos, le côté qui se colle : c'est aussi ainsi qu'il s'imprime le mieux. Passe-le au-dessus d'un mur et il s'y pose debout, comme toute nouvelle forme se pose sur la face sous le pointeur ; un élément déjà présent s'y déplace avec [[C]]. Une lucarne se pose de la même façon sur un toit en pente. Une enseigne suspendue et une cheminée proposent aussi {{ui:archPart.posePrint}} sous {{ui:archPart.pose}}.
 

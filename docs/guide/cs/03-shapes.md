@@ -333,6 +333,7 @@ Dveře, okna, výlohy, vikýře, komíny, chrliče a vývěsní štíty pro mode
 - {{ui:archPart.width}} a {{ui:archPart.height}} postaví díl znovu v této velikosti, takže oblouky a cihly si zachovají tvar. Tažení za úchyty ho jen roztáhne.
 - Řádky pod tím ukazují, co tento díl má: {{ui:archPart.relief}}, jeho dělení (příčky, kazety, prkna), {{ui:archPart.arch}}, {{ui:archPart.roofAngle}} u vikýře, {{ui:archPart.text}} u štítu, {{ui:archPart.hollow}} s {{ui:archPart.smokeDia}} pro vyvíječ kouře a {{ui:archPart.openPanes}} pro vložení průhledné fólie zezadu.
 - {{ui:archPart.bevel}}: parapety a římsy jsou zespodu zkosené, takže se díl tiskne bez podpor.
+- {{ui:archPart.textBothSides}} (vývěsní štíty): text je na obou stranách desky a je čitelný z obou směrů ulice. Štít se stále tiskne naplocho na boku bez podpor.
 
 Nový díl leží na zádech, na straně, která se lepí: tak se také nejlépe tiskne. Přejeď s ním nad stěnu a postaví se na ni svisle, tak jako každý nový tvar přistane na ploše pod ukazatelem; díl, který už máš, tam přesuneš klávesou [[C]]. Vikýř přistane stejně na šikmé střeše. Vývěsní štít a komín nabízejí v poli {{ui:archPart.pose}} také {{ui:archPart.posePrint}}.
 

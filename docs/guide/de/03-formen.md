@@ -338,6 +338,7 @@ Türen, Fenster, Ladenfronten, Gauben, Kamine, Wasserspeier und Schilder für ei
 - {{ui:archPart.width}} und {{ui:archPart.height}} bauen das Teil in dieser Größe neu, so behalten Bögen und Steine ihre Form. Ziehen an den Anfassern streckt es nur.
 - Die Zeilen darunter zeigen, was dieses Teil hat: {{ui:archPart.relief}}, seine Teilung (Sprossen, Kassetten, Bretter), {{ui:archPart.arch}}, {{ui:archPart.roofAngle}} bei einer Gaube, {{ui:archPart.text}} bei einem Schild, {{ui:archPart.hollow}} mit {{ui:archPart.smokeDia}} für einen Rauchgenerator und {{ui:archPart.openPanes}}, um von hinten Klarsichtfolie einzusetzen.
 - {{ui:archPart.bevel}}: Fensterbänke und Simse sind unten schräg, so druckt das Teil ohne Stützen.
+- {{ui:archPart.textBothSides}} (Aushängeschilder): Der Text steht auf beiden Seiten der Tafel und ist aus beiden Richtungen der Straße lesbar. Das Schild druckt weiter flach auf der Seite ohne Stützen.
 
 Ein neues Bauteil liegt auf dem Rücken, der Seite, die angeklebt wird: So druckt es auch am besten. Fährst du damit über eine Wand, landet es aufrecht auf ihr, wie jede neue Form auf der Fläche unter dem Zeiger landet; ein Teil, das schon da ist, bringst du mit [[C]] dorthin. Eine Gaube landet genauso auf einem schrägen Dach. Ein Aushängeschild und ein Kamin bieten unter {{ui:archPart.pose}} auch {{ui:archPart.posePrint}}.
 

@@ -1340,6 +1340,7 @@ function archPartProperties(shape: WorkplaneShape, onUpdate: ShapeInspectorUpdat
       maxLength: ARCH_PART_MAX_TEXT,
       onChange: (value: string) => set({ archPartText: value }),
     }] : []),
+    ...(offers.textBothSides ? [toggle("archPartTextBothSides", t("archPart.textBothSides"), params.signBothSides === true, t("archPart.textBothSidesHint"))] : []),
     ...(offers.glass ? [toggle("archPartOpenPanes", t("archPart.openPanes"), params.windowEmpty)] : []),
     ...(offers.lightHole ? [toggle("archPartLightHole", t("archPart.lightHole"), params.lightHole)] : []),
     ...(offers.chimney ? [toggle("archPartHollow", t("archPart.hollow"), params.chimneyHollow)] : []),

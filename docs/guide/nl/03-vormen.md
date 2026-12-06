@@ -333,6 +333,7 @@ Deuren, ramen, winkelpuien, dakkapellen, schoorstenen, waterspuwers en uithangbo
 - {{ui:archPart.width}} en {{ui:archPart.height}} bouwen het deel opnieuw in die maat, zo houden bogen en stenen hun vorm. Aan de grepen trekken rekt het alleen uit.
 - De regels daaronder tonen wat dit deel heeft: {{ui:archPart.relief}}, de indeling (roeden, panelen, planken), {{ui:archPart.arch}}, {{ui:archPart.roofAngle}} bij een dakkapel, {{ui:archPart.text}} bij een bord, {{ui:archPart.hollow}} met {{ui:archPart.smokeDia}} voor een rookgenerator, en {{ui:archPart.openPanes}} om van achteren doorzichtige folie te plaatsen.
 - {{ui:archPart.bevel}}: vensterbanken en lijsten zijn onderaan schuin, zo print het deel zonder steun.
+- {{ui:archPart.textBothSides}} (uithangborden): de tekst staat aan beide kanten van het bord en is vanuit beide richtingen van de straat leesbaar. Het bord print nog steeds plat op de zijkant zonder steun.
 
 Een nieuw bouwdeel ligt op zijn rug, de kant die wordt vastgelijmd: zo print het ook het best. Beweeg je het over een muur, dan landt het rechtop op de muur, zoals elke nieuwe vorm op het vlak onder de aanwijzer landt; een deel dat er al is breng je er met [[C]] heen. Een dakkapel landt zo ook op een schuin dak. Een uithangbord en een schoorsteen bieden onder {{ui:archPart.pose}} ook {{ui:archPart.posePrint}}.
 

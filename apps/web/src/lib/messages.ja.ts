@@ -3482,6 +3482,8 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "archPart.hollow": "中空の煙突（煙用）",
   "archPart.smokeDia": "煙道の幅",
   "archPart.text": "看板の文字",
+  "archPart.textBothSides": "両面に文字",
+  "archPart.textBothSidesHint": "通りのどちら側からも読めます。今まで通り横向きに寝かせてサポートなしで印刷できます。",
   "archPart.roofAngle": "屋根の勾配",
   "archPart.wall": "壁の厚さ（切り抜き用）",
   "archPart.clearance": "接着のすき間",

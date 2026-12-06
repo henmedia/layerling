@@ -337,6 +337,7 @@ Ajtók, ablakok, kirakatok, tetőablakok, kémények, vízköpők és cégérek 
 - Az {{ui:archPart.width}} és a {{ui:archPart.height}} újraépíti az elemet abban a méretben, így az ívek és a téglák megtartják alakjukat. A fogantyúk húzása csak megnyújtja.
 - Az alatta lévő sorok azt mutatják, mi van ennél az elemnél: {{ui:archPart.relief}}, a felosztása (osztók, betétek, deszkák), {{ui:archPart.arch}}, tetőablaknál {{ui:archPart.roofAngle}}, cégérnél {{ui:archPart.text}}, füstgenerátorhoz {{ui:archPart.hollow}} és {{ui:archPart.smokeDia}}, valamint {{ui:archPart.openPanes}}, hogy hátulról átlátszó fóliát tehess bele.
 - {{ui:archPart.bevel}}: az ablakpárkányok és a párkányok alul ferdék, így az elem támasz nélkül nyomtatható.
+- {{ui:archPart.textBothSides}} (cégérek): a szöveg a tábla mindkét oldalán ott van, az utca mindkét irányából olvasható. A cégér továbbra is az oldalán fekve, támasz nélkül nyomtatható.
 
 Egy új elem a hátán fekszik, azon az oldalon, amelyet felragasztasz: így nyomtatható a legjobban is. Vidd egy fal fölé, és függőlegesen áll rá a falra, ahogy minden új alakzat a mutató alatti felületre kerül; egy meglévő elemet a [[C]] billentyűvel viszel oda. A tetőablak ugyanígy kerül a ferde tetőre. A függő cégér és a kémény a {{ui:archPart.pose}} mezőben {{ui:archPart.posePrint}} lehetőséget is kínál.
 

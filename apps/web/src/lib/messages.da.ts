@@ -3947,6 +3947,8 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "archPart.hollow": "Hul skorsten (til røg)",
   "archPart.smokeDia": "Røgkanalens bredde",
   "archPart.text": "Tekst på skiltet",
+  "archPart.textBothSides": "Tekst på begge sider",
+  "archPart.textBothSidesHint": "Kan læses fra begge retninger på gaden; printes stadig fladt på siden uden support.",
   "archPart.roofAngle": "Taghældning",
   "archPart.wall": "Vægtykkelse (til udsparingen)",
   "archPart.clearance": "Limspalte",

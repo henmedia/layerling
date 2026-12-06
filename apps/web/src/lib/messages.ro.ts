@@ -3474,6 +3474,8 @@ export const MESSAGES_RO: Partial<Record<MessageKey, string>> = {
   "archPart.hollow": "Coș gol (pentru fum)",
   "archPart.smokeDia": "Lățimea canalului de fum",
   "archPart.text": "Textul firmei",
+  "archPart.textBothSides": "Text pe ambele părți",
+  "archPart.textBothSidesHint": "Se citește din ambele direcții ale străzii; se imprimă în continuare culcat pe o parte, fără suporturi.",
   "archPart.roofAngle": "Panta acoperișului",
   "archPart.wall": "Grosimea peretelui (pentru decupaj)",
   "archPart.clearance": "Spațiu pentru adeziv",
