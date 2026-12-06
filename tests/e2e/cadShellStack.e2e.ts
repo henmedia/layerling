@@ -171,4 +171,18 @@ describe("stacking a hollowed box with the real OCCT kernel", () => {
     const above = kernel.translate(stacked, 0, 17, 0);
     expect(kernel.getVolume(kernel.common(stacked, above))).toBeLessThan(1e-6);
   });
+  it("leaves the grip off a side too short for it instead of hanging on a box 4 mm across", () => {
+    // A box 4.4 mm across (x) and 30 deep: the front leaves no half millimetre of grip between its 2 mm ends.
+    const solid = yUp(kernel.makeBox(4.4, 30, 20));
+    const original = kernel.translate(solid, -2.2, 0, 15);
+    const hollow = shellSolid(kernel, original, 0.8, "top");
+    const plain = shellStackSolid(kernel, hollow, 3, 0.8, original);
+    const front = shellStackSolid(kernel, hollow, 3, 0.8, original, { grip: 20 });
+    expect(kernel.isValid(front)).toBe(true);
+    expect(kernel.getVolume(front)).toBeCloseTo(kernel.getVolume(plain), 3);
+    // A side long enough keeps its grip, the short one is left out.
+    const both = shellStackSolid(kernel, hollow, 3, 0.8, original, { grip: 20, gripSides: ["front", "right"] });
+    expect(kernel.getSubShapes(both, "solid")).toHaveLength(1);
+    expect(kernel.getVolume(both)).toBeLessThan(kernel.getVolume(plain) - 1);
+  });
 });

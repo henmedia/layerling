@@ -2,7 +2,9 @@
 
 import { GuideHelpLink } from "@/components/GuideHelpLink";
 import { BookOpen, X } from "lucide-react";
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
+import { useModalDialog } from "@/lib/useModalDialog";
+import { isSaveShortcut } from "@/lib/keyPressed";
 import { useMovablePanel } from "@/lib/useMovablePanel";
 import { guideHref, type GuideChapter } from "@/lib/guideLinks";
 import { t, type MessageKey } from "@/lib/i18n";
@@ -127,6 +129,8 @@ export function GuideModal({ onClose, sharedStore = false, sketchMode = false }:
   // Moved by its title bar like every panel, and remembered where it stood.
   const movable = useMovablePanel<HTMLDivElement>("layerling.editor.guidePosition", { floatingStyle: { position: "absolute", margin: 0 } });
   const cardRef = movable.panelRef;
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useModalDialog(dialogRef, { onEscape: onClose, ownEscapeInside: true });
 
   useEffect(() => {
     cardRef.current?.focus();
@@ -134,6 +138,7 @@ export function GuideModal({ onClose, sharedStore = false, sketchMode = false }:
 
   return (
     <div
+      ref={dialogRef}
       className="workspace-modal shortcuts-modal guide-modal"
       role="dialog"
       aria-modal="true"
@@ -141,6 +146,8 @@ export function GuideModal({ onClose, sharedStore = false, sketchMode = false }:
       // Editor and viewport both listen for keys on the window; while this is
       // open, reading about a tool must not also operate it.
       onKeyDown={(event) => {
+        // Saving stays with the editor; stopped here, the browser would offer to save the web page.
+        if (isSaveShortcut(event)) return;
         event.stopPropagation();
         if (event.key === "Escape") {
           event.preventDefault();

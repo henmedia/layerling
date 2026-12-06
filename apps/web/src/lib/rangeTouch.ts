@@ -149,6 +149,15 @@ export function installRangeTouch() {
       const pointerId = event.pointerId;
       input.dispatchEvent(pointerCopy("pointerdown", event));
       if (mouse) setSliderValue(input, rangeValueAt(geometry, event.clientX, step));
+      // The bar lets a finger scroll the panel up and down (touch-action: pan-y in globals.css), and the browser then
+      // takes the touch away from a knob being dragged as soon as the finger strays a little up or down (pointercancel).
+      // While a finger holds the knob its moves are kept from scrolling (Antigravity, round 21). The touch-action itself
+      // cannot do that: the browser reads it once, as the finger lands.
+      const holdScroll = (touchEvent: TouchEvent) => {
+        if (touchEvent.cancelable) touchEvent.preventDefault();
+      };
+      const touch = event.pointerType === "touch";
+      if (touch) window.addEventListener("touchmove", holdScroll, { capture: true, passive: false });
       const move = (moveEvent: PointerEvent) => {
         if (moveEvent.pointerId !== pointerId) return;
         moveEvent.preventDefault();
@@ -159,6 +168,7 @@ export function installRangeTouch() {
         window.removeEventListener("pointermove", move, true);
         window.removeEventListener("pointerup", end, true);
         window.removeEventListener("pointercancel", end, true);
+        if (touch) window.removeEventListener("touchmove", holdScroll, true);
         input.dispatchEvent(new Event("change", { bubbles: true }));
         input.dispatchEvent(pointerCopy(endEvent.type, endEvent));
       };

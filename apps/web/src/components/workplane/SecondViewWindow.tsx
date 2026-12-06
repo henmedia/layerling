@@ -374,6 +374,8 @@ export function SecondViewWindow({ popup, showHoverHints = true, hoverHintsOffOn
     canvas.addEventListener("pointerup", resetMouseButtons);
     canvas.addEventListener("pointercancel", resetMouseButtons);
     canvas.addEventListener("contextmenu", preventContextMenu);
+    // three.js keeps a lost context and uploads everything again once it is back; this view draws only on a change.
+    canvas.addEventListener("webglcontextrestored", requestRender);
     // A window just opened may not have its size yet: the view follows its box, not the resize event.
     // The window's own observer, as the box is on its page.
     const resizeObserver = new (popup as Window & typeof globalThis).ResizeObserver(resize);
@@ -423,6 +425,7 @@ export function SecondViewWindow({ popup, showHoverHints = true, hoverHintsOffOn
       canvas.removeEventListener("pointerup", resetMouseButtons);
       canvas.removeEventListener("pointercancel", resetMouseButtons);
       canvas.removeEventListener("contextmenu", preventContextMenu);
+      canvas.removeEventListener("webglcontextrestored", requestRender);
       resizeObserver.disconnect();
       popup.removeEventListener("keydown", handleKeyDown);
       controls.dispose();

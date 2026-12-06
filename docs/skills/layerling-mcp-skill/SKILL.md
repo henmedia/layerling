@@ -136,7 +136,7 @@ Changing and placing
 Combining and cutting
 - `group_objects`, `ungroup_objects`, `boolean_cut`, `intersect_objects`, `hull_objects`, `bundle_objects` (hold together without merging).
 - `open_group` / `close_group`, `add_to_group` / `take_out_of_group`.
-- `separate_parts`, `split_objects` (cut in two with a plane, with dowels, plugs or a dovetail, or with `pieces` into up to 10 pieces of the same length), `split_bolt` (a printed screw split for printing), `cut_out` (one solid out of another so they fit, or with `keepBoth` cut in two in place along it), `punch` (an outline through another body), `offset_object`.
+- `separate_parts` (a building part comes apart into one mesh per colour: frame, leaf, glass, sign, letters), `split_objects` (cut in two with a plane, with dowels, plugs or a dovetail, or with `pieces` into up to 10 pieces of the same length), `split_bolt` (a printed screw split for printing), `cut_out` (one solid out of another so they fit, or with `keepBoth` cut in two in place along it), `punch` (an outline through another body), `offset_object`.
 
 Body features
 - `list_edges`, `apply_edge_treatment`, `change_edge_treatment` - chamfer, fillet, chamfillet.

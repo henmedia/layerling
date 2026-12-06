@@ -334,14 +334,23 @@ export async function addFileBackup(input: FileBackupInput): Promise<FileBackupR
     return { backup: null, folder: await copyIntoBackupFolder(folderName, input.kind, input.bytes, at, keep) };
   }
   const drop = backupsToDrop([...all, meta], meta);
-  await transact([META, BYTES], "readwrite", (transaction) => {
-    transaction.objectStore(META).put(meta);
-    transaction.objectStore(BYTES).put(new Blob([input.bytes as unknown as ArrayBuffer]), meta.id);
-    drop.forEach((id) => {
-      transaction.objectStore(META).delete(id);
-      transaction.objectStore(BYTES).delete(id);
+  try {
+    await transact([META, BYTES], "readwrite", (transaction) => {
+      transaction.objectStore(META).put(meta);
+      transaction.objectStore(BYTES).put(new Blob([input.bytes as unknown as ArrayBuffer]), meta.id);
+      drop.forEach((id) => {
+        transaction.objectStore(META).delete(id);
+        transaction.objectStore(BYTES).delete(id);
+      });
     });
-  });
+  } catch (error) {
+    // The browser would not keep it - its storage full, most often: the backup folder still gets its copy, so a full
+    // disk does not take that one too. Older backups are not cleared to make room: with the disk full, the browser may
+    // have lost designs whose only good state is such a backup (Issue #2411). Without the folder copy it stays failed.
+    const folder = await copyIntoBackupFolder(folderName, input.kind, input.bytes, at, keep);
+    if (folder === "written") return { backup: null, folder };
+    throw error;
+  }
   changed();
   const folder = await copyIntoBackupFolder(folderName, input.kind, input.bytes, at, keep);
   return { backup: meta, folder };

@@ -1303,6 +1303,31 @@ export class MeshBuilder {
     }
   }
 
+  /** Extrudes an outline in the floor plan (x, z) upward from y0 to y1, as one closed piece. */
+  addExtrudedY(planXZ: readonly Pt[], y0: number, y1: number, color: Color, recordStl = true) {
+    if (planXZ.length < 3 || y1 - y0 < 1e-5) return;
+    this.primitive(() => this.extrudedYNow(planXZ, y0, y1, color, recordStl));
+  }
+
+  private extrudedYNow(planXZ: readonly Pt[], y0: number, y1: number, color: Color, recordStl: boolean) {
+    // (x, -z) is counter-clockwise seen from above, so the faces at y1 look up.
+    const pts = ensureCCW2D(planXZ.map(([x, z]) => [x, -z] as Pt)), tris = this.triangulate2D(pts);
+    const map3 = (u: number, v: number, w: number): Vec3 => [u, w, -v];
+    for (const [i0, i1, i2] of tris) {
+      const a = pts[i0], b = pts[i1], c = pts[i2];
+      this.addTri(...map3(a[0], a[1], y1), ...map3(b[0], b[1], y1), ...map3(c[0], c[1], y1), color, recordStl);
+      this.addTri(...map3(a[0], a[1], y0), ...map3(c[0], c[1], y0), ...map3(b[0], b[1], y0), color, recordStl);
+    }
+    const n = pts.length;
+    for (let i = 0; i < n; i++) {
+      const a = pts[i], b = pts[(i + 1) % n];
+      this.addQuad(map3(a[0], a[1], y1), map3(a[0], a[1], y0), map3(b[0], b[1], y0), map3(b[0], b[1], y1), color, recordStl);
+      this.addEdge(map3(a[0], a[1], y1), map3(b[0], b[1], y1));
+      this.addEdge(map3(a[0], a[1], y0), map3(b[0], b[1], y0));
+      this.addEdge(map3(a[0], a[1], y0), map3(a[0], a[1], y1));
+    }
+  }
+
   addExtrudedX(polyZY: readonly Pt[], x0: number, x1: number, color: Color, recordStl = true, withEdges = true) {
     if (polyZY.length < 3 || x1 - x0 < 1e-5) return;
     this.primitive(() => this.extrudedXNow(polyZY, x0, x1, color, recordStl, withEdges));
@@ -2053,7 +2078,8 @@ export function buildScene(model: ArchPartModel, p: ArchPartParams, glueMode: bo
           const i0 = [potIn[i][0], H - 1.2, potIn[i][1]], i1 = [potIn[j][0], H - 1.2, potIn[j][1]];
           const i0T = [potIn[i][0], H + 1.4, potIn[i][1]], i1T = [potIn[j][0], H + 1.4, potIn[j][1]];
           part.addQuad(o0, o1, o1T, o0T, COL.klinker);
-          part.addQuad(i1, i0, i0T, i1T, COL.klinkerDark);
+          // One colour with the rest of the pot: Separate Parts sorts by colour and must not tear the closed pot in two.
+          part.addQuad(i1, i0, i0T, i1T, COL.klinker);
           part.addQuad(i0T, o0T, o1T, i1T, COL.klinker);
           // Closed underneath too, so the pot is a closed body that joins the chimney's head.
           part.addQuad(i1, o1, o0, i0, COL.klinker);
@@ -2063,7 +2089,7 @@ export function buildScene(model: ArchPartModel, p: ArchPartParams, glueMode: bo
         for (let i = 0; i < 16; i++) {
           const j = (i + 1) % 16;
           part.addQuad([potLoop[i][0], H - 1.2, potLoop[i][1]], [potLoop[j][0], H - 1.2, potLoop[j][1]], [potLoop[j][0], H + 1.4, potLoop[j][1]], [potLoop[i][0], H + 1.4, potLoop[i][1]], COL.klinker);
-          part.addTri(0, H + 1.4, zHole, potLoop[j][0], H + 1.4, potLoop[j][1], potLoop[i][0], H + 1.4, potLoop[i][1], COL.metal);
+          part.addTri(0, H + 1.4, zHole, potLoop[j][0], H + 1.4, potLoop[j][1], potLoop[i][0], H + 1.4, potLoop[i][1], COL.klinker);
           part.addTri(0, H - 1.2, zHole, potLoop[i][0], H - 1.2, potLoop[i][1], potLoop[j][0], H - 1.2, potLoop[j][1], COL.klinker);
         }
       }
@@ -3880,11 +3906,11 @@ export function buildScene(model: ArchPartModel, p: ArchPartParams, glueMode: bo
         addPlanFrustum(1.02, 1.02, corbelH * 0.65, corbelH, 0, COL.trim);
         footprints2D.push(rectLoop(-hw * 1.02, hw * 1.02, corbelH * 0.65, corbelH));
       }
+      const postW = Math.max(1.5, frameW * 0.85);
       if (!winEmpty) addPlanFrustum(0.98, 0.98, bodyY0, bodyY1, zBackWall, COL.frame);
       else {
         addPlanFrustum(0.98, 0.98, bodyY0, winY0, zBackWall, COL.frame);
         addPlanFrustum(0.98, 0.98, winY1, bodyY1, zBackWall, COL.frame);
-        const postW = Math.max(1.5, frameW * 0.85);
         part.addBox(-hw * 0.98, -hw * 0.98 + postW, winY0, winY1, zBackWall, postW, COL.frame);
         part.addBox(hw * 0.98 - postW, hw * 0.98, winY0, winY1, zBackWall, postW, COL.frame);
         part.addBox(-frontHW * 0.98, -frontHW * 0.98 + postW, winY0, winY1, proj * 0.98 - postW, proj * 0.98, COL.frame);
@@ -3895,23 +3921,32 @@ export function buildScene(model: ArchPartModel, p: ArchPartParams, glueMode: bo
       const fz = proj * 0.98, fw = frontHW * 0.78;
       if (fw > 1.5 && winY1 - winY0 > 3) {
         if (!winEmpty) part.addBox(-fw, fw, winY0, winY1, fz - 0.2, fz + 0.25, COL.glass);
-        addMuntinGrid(part, -fw - 0.3, fw + 0.3, winY0 - 0.2, winY1 + 0.2, winEmpty ? fz - 0.9 : fz + 0.25, fz + 0.7, 2, Math.max(1, panes + 1), barW, COL.frame);
+        // The same muntins in all three windows (Issue #2467): no rows leaves one pane without the middle post, and
+        // with the windows open the bars run into the corner posts, so none of them floats.
+        const fx = winEmpty ? frontHW * 0.98 - postW * 0.5 : fw + 0.3;
+        addMuntinGrid(part, -fx, fx, winY0 - 0.2, winY1 + 0.2, winEmpty ? fz - 0.9 : fz + 0.25, fz + 0.7, panes >= 1 ? 2 : 1, Math.max(1, panes + 1), barW, COL.frame);
         part.addBox(-fw, fw, bodyY0 + 1.2, spandrelY - 1.4, fz, fz + 0.45, COL.panel);
       }
       const basePlan = planAt(0.98);
       for (const [i0, i1] of [[0, 1], [2, 3]]) {
+        // n points into the bay, so the glass lies just outside the wall and the bars stand out of it.
         const a = basePlan[i0], b = basePlan[i1], dx = b[0] - a[0], dz = b[1] - a[1], len = Math.hypot(dx, dz), nx = dz / len, nz = -dx / len;
-        const p0x = a[0] + dx * 0.14, p0z = a[1] + dz * 0.14, p1x = a[0] + dx * 0.86, p1z = a[1] + dz * 0.86;
-        if (!winEmpty) part.addQuad([p0x + nx * 0.2, winY0, p0z + nz * 0.2], [p1x + nx * 0.2, winY0, p1z + nz * 0.2], [p1x + nx * 0.2, winY1, p1z + nz * 0.2], [p0x + nx * 0.2, winY1, p0z + nz * 0.2], COL.glass);
-        const ym = (winY0 + winY1) * 0.5, dIn = -0.6, dOut = 0.45;
-        const q0 = [p0x + nx * dOut, ym - barW * 0.5, p0z + nz * dOut], q1 = [p1x + nx * dOut, ym - barW * 0.5, p1z + nz * dOut];
-        const q2 = [p1x + nx * dOut, ym + barW * 0.5, p1z + nz * dOut], q3 = [p0x + nx * dOut, ym + barW * 0.5, p0z + nz * dOut];
-        const r0 = [p0x + nx * dIn, ym - barW * 0.5, p0z + nz * dIn], r1 = [p1x + nx * dIn, ym - barW * 0.5, p1z + nz * dIn];
-        const r2 = [p1x + nx * dIn, ym + barW * 0.5, p1z + nz * dIn], r3 = [p0x + nx * dIn, ym + barW * 0.5, p0z + nz * dIn];
-        part.addQuad(q0, q1, q2, q3, COL.frame); part.addQuad(r1, r0, r3, r2, COL.frame);
-        part.addQuad(q3, q2, r2, r3, COL.frame); part.addQuad(r0, r1, q1, q0, COL.frame);
-        // Its two ends, so the bar is a closed body.
-        part.addQuad(q0, q3, r3, r0, COL.frame); part.addQuad(q1, r1, r2, q2, COL.frame);
+        const at = (t: number, d: number): Pt => [a[0] + dx * t + nx * d, a[1] + dz * t + nz * d];
+        if (!winEmpty) {
+          const g0 = at(0.14, -0.25), g1 = at(0.86, -0.25);
+          part.addExtrudedY([g0, g1, at(0.86, 0.2), at(0.14, 0.2)], winY0, winY1, COL.glass);
+        }
+        // The side bars span the glass like the front ones do, or run corner to corner into the posts when the windows are open.
+        const tPad = 0.3 / len, t0 = winEmpty ? 0 : 0.14 - tPad, t1 = winEmpty ? 1 : 0.86 + tPad, dIn = 0.45, dOut = -0.6;
+        const rows = Math.max(1, panes + 1);
+        for (let j = 1; j < rows; j++) {
+          const y = winY0 + ((winY1 - winY0) * j) / rows;
+          part.addExtrudedY([at(t0, dOut), at(t1, dOut), at(t1, dIn), at(t0, dIn)], y - barW * 0.5, y + barW * 0.5, COL.frame);
+        }
+        if (panes >= 1) {
+          const tw = (barW * 0.5) / len;
+          part.addExtrudedY([at(0.5 - tw, dOut), at(0.5 + tw, dOut), at(0.5 + tw, dIn), at(0.5 - tw, dIn)], winY0 - 0.2, winY1 + 0.2, COL.frame);
+        }
       }
       addPlanFrustum(1.08, 1.08, bodyY1, bodyY1 + 1.1, 0, COL.trim);
       const rBase = planAt(1.1), apex = [0, H, 0], vR = rBase.map(([x, z]) => [x, bodyY1 + 1.1, z]);

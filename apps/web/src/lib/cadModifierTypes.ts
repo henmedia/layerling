@@ -599,6 +599,8 @@ export type CadModifierWorkerRequest =
       // Only for "shell" of a transition whose ends differ: its inside from end to end (loftShellCavity).
       shellLoftCavity?: CadModifierProfilePart;
       shellEdges?: ShellEdges;
+      // Only for "shell" with the bottom closed (#2466): the floor this thick (mm) instead of `amount`.
+      shellFloor?: number;
       // Only for "shell" with the top open: the collar round the top and the groove under the wall, this high (mm).
       shellStack?: number;
       shellStackFoot?: { hollow?: boolean; grip?: number; gripDepth?: number };
