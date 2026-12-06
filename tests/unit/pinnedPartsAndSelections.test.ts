@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { describe, expect, it } from "vitest";
 import { computePinnedSizeOverlay } from "@/components/workplane/viewportTransformOverlays";
+import { partsResourceKey } from "@/components/workplane/viewportShapeObjects";
 import type { ThreeState } from "@/components/workplane/ViewportOverlays";
 import {
   groupHasPinnedParts,
@@ -68,6 +69,26 @@ describe("the overall size of several bodies pinned together (Discussion #2464)"
     // A copy keeps the entry, but is no member of it.
     const copy = { ...pinned[0], id: "a-copy", x: 200 };
     expect(livePinnedSelections([...pinned, copy])).toEqual([{ key: "a|b|c", ids: ["a", "b", "c"], axes: ["width"] }]);
+  });
+
+  it("finds the pin of the bodies still standing when one of them is deleted or hidden, and does not make it twice", () => {
+    const pinned = apply(shapes, toggleSelectionPinChanges(shapes, ["a", "b", "c"], "width"));
+    for (const left of [pinned.filter((shape) => shape.id !== "c"), pinned.map((shape) => (shape.id === "c" ? { ...shape, hidden: true } : shape))]) {
+      expect(selectionPinnedAxes(left, ["a", "b"])).toEqual(["width"]);
+      const both = apply(left, toggleSelectionPinChanges(left, ["b", "a"], "height"));
+      expect(livePinnedSelections(both)).toEqual([{ key: "a|b|c", ids: ["a", "b"], axes: ["width", "height"] }]);
+      const none = apply(both, toggleSelectionPinChanges(apply(both, toggleSelectionPinChanges(both, ["a", "b"], "width")), ["a", "b"], "height"));
+      expect(livePinnedSelections(none)).toEqual([]);
+    }
+  });
+});
+
+describe("the parts of a group alike but for their pins (Discussion #2464)", () => {
+  it("count as the same parts for the group's coloured mesh", () => {
+    const parts = [box("a", 0, { color: "#ff0000" }), box("b", 20)];
+    const pinned = parts.map((part, index) => (index === 0 ? { ...part, pinnedSizes: ["width"] } : part)) as WorkplaneShape[];
+    expect(partsResourceKey(pinned)).toBe(partsResourceKey(parts));
+    expect(partsResourceKey([...parts.slice(0, 1), { ...parts[1], color: "#00ff00" }])).not.toBe(partsResourceKey(parts));
   });
 });
 

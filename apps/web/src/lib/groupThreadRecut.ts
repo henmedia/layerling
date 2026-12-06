@@ -112,6 +112,9 @@ export function placeRecutGroup(recut: WorkplaneShape, original: WorkplaneShape)
     groupOperation: original.groupOperation,
     multicolor: original.multicolor,
     groupResize: original.groupResize,
+    // Pinned sizes stay on the group cut again (Discussions #2458, #2464).
+    pinnedSizes: original.pinnedSizes,
+    pinnedSelections: original.pinnedSelections,
     edgeResizeMode: original.edgeResizeMode,
     formulas: original.formulas,
     supportRibFor: original.supportRibFor,

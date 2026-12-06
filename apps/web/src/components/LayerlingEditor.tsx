@@ -15271,6 +15271,9 @@ export function LayerlingEditor({
       transparent: original.transparent,
       hidden: original.hidden,
       groupResize: original.groupResize,
+      // Its pinned sizes, and the overall sizes it shares with other bodies, stay too (Discussions #2458, #2464).
+      pinnedSizes: original.pinnedSizes,
+      pinnedSelections: original.pinnedSelections,
       // Multicolor switched on or off stays so after Done; a group cut into one body lost it and turned one colour (#1323).
       ...(typeof original.multicolor === "boolean" ? { multicolor: original.multicolor } : {}),
       // A name tag, icon tag, QR code, SBC board or fan stays one, with its card (Discussion #1692).

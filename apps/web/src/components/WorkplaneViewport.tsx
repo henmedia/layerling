@@ -32,7 +32,7 @@ import { ALIGN_PLATE_ID } from "@/lib/alignDistribute";
 import { MoveDimensionOverlay } from "@/components/workplane/MoveDimensionOverlay";
 import { OriginDimensionOverlay } from "@/components/workplane/OriginDimensionOverlay";
 import { PinnedSizeOverlay } from "@/components/workplane/PinnedSizeOverlay";
-import { groupedShapesWithPartPin, pinnedSelectionsOf, pinnedSizesOf, selectionPinKey, selectionPinnedAxes, toggleSelectionPinChanges, togglePinnedSizePatch, type PinnedSizeAxis } from "@/lib/pinnedSizes";
+import { groupedShapesWithPartPin, pinnedSizesOf, selectionPinKey, selectionPinnedAxes, toggleSelectionPinChanges, togglePinnedSizePatch, type PinnedSizeAxis } from "@/lib/pinnedSizes";
 import { SnapGridPointerMenu } from "@/components/workplane/SnapGridMenu";
 import { SelectionInspector, ShapeInspector, SnapGridControl, TagSideViewContext, type IconTagControls, type QrCodeControls, type ReferenceImageControls, type SbcBoardControls, type FanControls, type FoldingHandleControls, type ShapeInspectorUpdateOptions, type TextLayerPatch } from "@/components/workplane/ShapeInspector";
 import type { NameTagStack } from "@/lib/nameTag";
@@ -11081,8 +11081,8 @@ export function WorkplaneViewport({
             <PinnedSizeOverlay
               // The lone selected body's own overlay shows its pinned sizes, as long as that overlay is up.
               // So does a selection of several bodies for its overall size (Discussion #2464).
-              overlay={{ ...pinnedSizeOverlay, marks: pinnedSizeOverlay.marks.filter((mark) => !(transformOverlayShown && (mark.selectionKey
-                ? mark.selectionKey === selectionPinKey(selectedIds)
+              overlay={{ ...pinnedSizeOverlay, marks: pinnedSizeOverlay.marks.filter((mark) => !(transformOverlayShown && (mark.selectionIds
+                ? selectionPinKey(mark.selectionIds) === selectionPinKey(selectedIds)
                 : !mark.partPath && selectedIds.length === 1 && selectedIds[0] === mark.shapeId))) }}
               onSelect={(mark) => {
                 if (mark.selectionIds) onSelectShape(mark.selectionIds);
@@ -11092,10 +11092,9 @@ export function WorkplaneViewport({
               onUnpin={(mark) => {
                 const shape = shapesRef.current.find((entry) => entry.id === mark.shapeId);
                 if (!shape) return;
-                if (mark.selectionKey) {
-                  // The pin belongs to the selection as it was made: its key holds every body, standing or not.
-                  const entry = pinnedSelectionsOf(shape).find((candidate) => candidate.key === mark.selectionKey);
-                  if (entry && onUpdatePins && mark.pinAxis !== "inner") onUpdatePins(toggleSelectionPinChanges(shapesRef.current, entry.ids, mark.pinAxis));
+                if (mark.selectionIds) {
+                  // The bodies still standing find the pin they were given, also one made for more of them.
+                  if (onUpdatePins && mark.pinAxis !== "inner") onUpdatePins(toggleSelectionPinChanges(shapesRef.current, mark.selectionIds, mark.pinAxis));
                 } else if (mark.partPath) {
                   const groupedShapes = groupedShapesWithPartPin(shape, mark.partPath, mark.pinAxis);
                   if (groupedShapes && onUpdatePins) onUpdatePins([{ id: shape.id, patch: { groupedShapes } }]);
