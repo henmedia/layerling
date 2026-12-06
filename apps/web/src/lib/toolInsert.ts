@@ -1,4 +1,4 @@
-import { GRIDFINITY_CLEARANCE, GRIDFINITY_FOOT_HEIGHT, GRIDFINITY_GRID, GRIDFINITY_HEIGHT_UNIT, MAX_GRIDFINITY_HEIGHT_UNITS, MAX_GRIDFINITY_UNITS } from "@/lib/gridfinityGeometry";
+import { GRIDFINITY_BIN_RADIUS, GRIDFINITY_CLEARANCE, GRIDFINITY_FOOT_HEIGHT, GRIDFINITY_GRID, GRIDFINITY_HEIGHT_UNIT, MAX_GRIDFINITY_HEIGHT_UNITS, MAX_GRIDFINITY_UNITS } from "@/lib/gridfinityGeometry";
 import { splitLevel } from "@/lib/paperPhoto";
 import { preparePicture, tracePicture, traceRange, type TraceNode, type TracePoint } from "@/lib/pictureTrace";
 import type { RasterPixels } from "@/lib/rasterTrace";
@@ -440,7 +440,7 @@ function closedPocketDistance(field: ToolField, line: number, reach: number) {
   const stack = new Int32Array(distance.length);
   const margin = Math.ceil(reach) + 2;
   for (let start = 0; start < distance.length; start += 1) {
-    if (seen[start] || out[start] > 0) continue;
+    if (seen[start] || distance[start] - line > 0) continue;
     // One pocket: its pixels, joined side by side, and the box round them.
     let top = 0;
     let size = 0;
@@ -456,7 +456,8 @@ function closedPocketDistance(field: ToolField, line: number, reach: number) {
       const y = (index - x) / width;
       minX = Math.min(minX, x); maxX = Math.max(maxX, x); minY = Math.min(minY, y); maxY = Math.max(maxY, y);
       const visit = (next: number) => {
-        if (seen[next] || out[next] > 0) return;
+        // Read from the distances: `out` already holds the dents the closing of an earlier pocket filled.
+        if (seen[next] || distance[next] - line > 0) return;
         seen[next] = 1;
         stack[top++] = next;
       };
@@ -617,7 +618,15 @@ export function toolInsertPlan(input: ToolInsertSettings, box: PocketBox | null)
  */
 export function toolInsertChamfer(settings: ToolInsertSettings, plan: ToolInsertPlan, pocketDepth: number) {
   const room = Math.min(plan.width - plan.least.width, plan.depth - plan.least.depth) / 2;
-  return hundredth(Math.max(0, Math.min(settings.chamfer, pocketDepth, room)));
+  // A rounded corner of the insert leaves less wall than the straight sides do beside the pockets' corner: the box
+  // round the pockets stands (width - least) / 2 + the wall in from each side, the corner's round turns away from there.
+  const radius = plan.cells ? GRIDFINITY_BIN_RADIUS : Math.min(settings.cornerRadius, plan.width / 2, plan.depth / 2);
+  const inX = (plan.width - plan.least.width) / 2 + MIN_TOOL_INSERT_WALL;
+  const inY = (plan.depth - plan.least.depth) / 2 + MIN_TOOL_INSERT_WALL;
+  const dx = radius - inX;
+  const dy = radius - inY;
+  const corner = dx > 0 && dy > 0 ? radius - Math.hypot(dx, dy) - MIN_TOOL_INSERT_WALL : Infinity;
+  return hundredth(Math.max(0, Math.min(settings.chamfer, pocketDepth, room, corner)));
 }
 
 /** The grip recesses that reach into the insert, each as the middle of its round on the insert, in mm from the insert's middle. */

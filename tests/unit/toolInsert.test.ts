@@ -267,6 +267,18 @@ describe("toolInsertPlan", () => {
     expect(toolInsertChamfer(tight, toolInsertPlan(tight, box), 10)).toBe(0);
   });
 
+  it("leaves the thinnest wall at a rounded corner of the insert too", () => {
+    // The pockets' box stands 3 mm in from each side; the corner's round of 6 mm turns away 3 * sqrt(2) mm from there.
+    const round = { ...TOOL_INSERT_DEFAULTS, rim: 3, cornerRadius: 6, chamfer: 2.2 };
+    const bevel = toolInsertChamfer(round, toolInsertPlan(round, box), 10);
+    expect(bevel).toBeCloseTo(6 - 3 * Math.SQRT2 - 0.8, 2);
+    // A square corner or a round that stays clear of the pockets' box takes nothing off.
+    const square = { ...round, cornerRadius: 0 };
+    expect(toolInsertChamfer(square, toolInsertPlan(square, box), 10)).toBe(2.2);
+    const slight = { ...round, cornerRadius: 2 };
+    expect(toolInsertChamfer(slight, toolInsertPlan(slight, box), 10)).toBe(2.2);
+  });
+
   it("places the grips from the insert's middle and drops one that does not reach it", () => {
     const settings = { ...TOOL_INSERT_DEFAULTS, rim: 5, gripDiameter: 20, grips: [{ id: "a", x: 60, y: 24 }, { id: "b", x: 200, y: 35 }] };
     const plan = toolInsertPlan(settings, box);

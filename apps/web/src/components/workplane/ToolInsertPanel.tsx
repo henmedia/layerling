@@ -300,8 +300,14 @@ export function ToolInsertPanel({ workspace, onClose, onCreate }: {
     if (!ring) return;
     const inside = dropped.filter((point) => pocketContains(ring, point));
     setError("");
-    setDropped(inside.length ? dropped.filter((point) => !inside.includes(point)) : [...dropped, { x: Math.round(spot.x * 10) / 10, y: Math.round(spot.y * 10) / 10 }]);
+    // The spot as clicked, not rounded: a rounded one can fall just outside the pocket it was meant for.
+    setDropped(inside.length ? dropped.filter((point) => !inside.includes(point)) : [...dropped, { x: spot.x, y: spot.y }]);
   };
+  // The spots are positions in the picture in mm: a new scale or a sheet read from other corners puts every pocket
+  // elsewhere, so a spot kept from before could take out another pocket.
+  useEffect(() => {
+    setDropped((current) => (current.length ? [] : current));
+  }, [format, customWidth, customHeight, drawingWidth, corners]);
   const addGrip = (event: React.PointerEvent) => {
     if (busy) return;
     const spot = pointerIn(pocketsRef.current, event);
