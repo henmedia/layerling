@@ -2692,15 +2692,21 @@ async function manifoldUnionMeshShape(
 export function buildGroupDisplayMesh(shape: WorkplaneShape): NonNullable<WorkplaneShape["importedMesh"]> | null {
   const runtime = loadedManifoldRuntime();
   const parts = shape.groupedShapes;
-  // Plain, visible, solid primitives only. Bundles, nested groups, holes and imported meshes retain the existing
-  // renderer rather than risking a misleading partial merge.
+  // Plain, visible, solid primitives and plain groups of them only. Bundles, holes and imported meshes retain the
+  // existing renderer rather than risking a misleading partial merge. A plain group inside is opened into its
+  // solids, so they merge with the parts beside them.
   if (!runtime || !parts || !groupDisplayMergeable(shape)) return null;
   // Manifold's triangulation can depend on operand order, especially for coplanar/coincident faces.
   // Use a canonical order so selecting the same solids in a different order cannot change the displayed
   // boundary mesh. This order is only for the derived display mesh; saved child order is untouched.
-  const canonicalParts = [...parts].sort((left, right) => left.id.localeCompare(right.id));
+  const canonicalParts = displayMergeSolids(parts).sort((left, right) => left.id.localeCompare(right.id));
   const merged = manifoldUnionMeshShapeWithRuntime(canonicalParts, IMPORTED_FALLBACK_BOOLEAN_TRIANGLE_LIMIT, canonicalParts, { requireImported: false }, runtime);
   return merged?.importedMesh ?? null;
+}
+
+/** The solids a merged group is drawn from: its parts, with the plain groups among them opened, at any depth. */
+function displayMergeSolids(parts: WorkplaneShape[]): WorkplaneShape[] {
+  return parts.flatMap((part) => (part.groupedShapes?.length ? displayMergeSolids(restoreGroupedChildren(part)) : [part]));
 }
 
 /** All parts of a bundle with the bundles in it opened too, so their holes and solids count as the bundle's own. */

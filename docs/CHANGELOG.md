@@ -6,6 +6,10 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+### Groups
+
+- **No line across a flat top shared with a group in the group (Mike G, by email):** A box in a group of its own, grouped with a wedge whose top lies flush with the box's, showed the box's edge as a line across the shared top, although the export was one clean body. A group was drawn as one merged body only when none of its parts was a group itself. Plain groups inside a group are now opened into their parts for the merged view at any depth, so a group of groups shows as one body too and starts in one colour like a group of plain solids; Multicolor brings the colours back. A group with a hole, a bundle, a hidden or locked part or an imported mesh inside still shows its parts. Tests in `groupDisplayMerge.test.ts` and `groupColors.test.ts`.
+
 ### Plant pot
 
 - **Recesses for feet placed like the drain holes (Discussion #2440, @sealyons; PR #2480, @marcus040473):** The recesses always sat near the rim, half a step round. **Foot center diameter** now sets the circle through their middles (0 keeps them near the rim) and **Foot start angle** where the first one sits, counted like the drain holes. The recess diameter starts at 2 mm instead of 5 mm, for small pegs. The print check says when the recesses stand too close, when the foot circle reaches beyond the bottom, and when a drain hole runs into a recess and is left out. As long as no angle of one's own is set, a new number of recesses keeps them half a step round. Designs saved before keep their recesses where they were.

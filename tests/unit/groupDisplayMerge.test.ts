@@ -3,7 +3,7 @@ import * as THREE from "three";
 import { beforeAll, describe, expect, it } from "vitest";
 import { buildGroupDisplayMesh, buildGroupedShapeFromSelection } from "@/lib/editorBooleans";
 import { createShapeObject, flushGroupDisplayMerges, forgetGroupDisplayMeshes, shapeGeometrySignature } from "@/components/workplane/viewportShapeObjects";
-import { groupShowsPartColors } from "@/lib/groupColors";
+import { groupDisplayMergeable, groupShowsPartColors } from "@/lib/groupColors";
 import { rememberManifoldRuntime } from "@/lib/manifoldHandle";
 import type { WorkplaneShape } from "@/types/layerling";
 
@@ -71,6 +71,33 @@ describe("display-only group merge", () => {
     // Equal bounds alone can hide different triangle splits at shared/coplanar faces. The canonical
     // operand order must produce the same triangle positions as well.
     expect(reverseMesh!.positions).toEqual(firstMesh!.positions);
+  });
+
+  it("merges a group with a group in it, so a box in the inner group draws no edge across the top it shares (Mike G)", async () => {
+    const inner = await buildGroupedShapeFromSelection([solid("a", 0, 0), solid("b", 10, 0)], 100_000);
+    const nested = await buildGroupedShapeFromSelection([inner.group!, solid("c", 20, 0)], 100_000);
+    expect(groupDisplayMergeable(nested.group!)).toBe(true);
+    expect(nested.group?.multicolor).toBe(false);
+    const nestedMesh = buildGroupDisplayMesh(nested.group!);
+    expect(nestedMesh).toBeTruthy();
+
+    // The same three boxes in one plain group: the merged body is the same, with no seam left by the inner group.
+    const flat = await buildGroupedShapeFromSelection([solid("a", 0, 0), solid("b", 10, 0), solid("c", 20, 0)], 100_000);
+    const flatMesh = buildGroupDisplayMesh(flat.group!);
+    expect(nestedMesh!.positions).toEqual(flatMesh!.positions);
+    const span = bounds(nestedMesh!);
+    expect(span.max[0] - span.min[0]).toBeCloseTo(30, 3);
+  });
+
+  it("still shows the parts of a group with a hole, a bundle or a hidden part inside a group in it", async () => {
+    const withHole = await buildGroupedShapeFromSelection([solid("a", 0, 0), solid("b", 10, 0)], 100_000);
+    const innerHole = { ...withHole.group!, groupedShapes: [withHole.group!.groupedShapes![0], { ...withHole.group!.groupedShapes![1], hole: true }] };
+    const outer = { ...withHole.group!, id: "outer", groupedShapes: [innerHole, solid("c", 20, 0)] };
+    expect(groupDisplayMergeable(outer)).toBe(false);
+    const bundle = { ...outer, groupedShapes: [{ ...withHole.group!, groupOperation: "bundle" as const }, solid("c", 20, 0)] };
+    expect(groupDisplayMergeable(bundle)).toBe(false);
+    const hidden = { ...outer, groupedShapes: [{ ...withHole.group!, groupedShapes: [withHole.group!.groupedShapes![0], { ...withHole.group!.groupedShapes![1], hidden: true }] }, solid("c", 20, 0)] };
+    expect(groupDisplayMergeable(hidden)).toBe(false);
   });
 
   it("leaves a group saved before in its parts' colours", async () => {

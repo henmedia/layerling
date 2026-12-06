@@ -82,12 +82,18 @@ describe("groupDisplayMergeable", () => {
     expect(groupDisplayMergeable(shape({ kind: "mesh", groupedShapes: parts, groupOperation: "group" }))).toBe(true);
   });
 
-  it("leaves bundles, hulls, cut groups, holes and nested groups as their parts", () => {
+  it("merges a plain group with plain groups in it (Mike G), but not one with a bundle or hole in a group in it", () => {
+    expect(groupDisplayMergeable(shape({ kind: "mesh", groupedShapes: [parts[0], shape({ id: "c", kind: "mesh", groupedShapes: parts })] }))).toBe(true);
+    expect(groupDisplayMergeable(shape({ kind: "mesh", groupedShapes: [parts[0], shape({ id: "c", kind: "mesh", groupedShapes: parts, groupOperation: "bundle" })] }))).toBe(false);
+    expect(groupDisplayMergeable(shape({ kind: "mesh", groupedShapes: [parts[0], shape({ id: "c", kind: "mesh", groupedShapes: [parts[0], { ...parts[1], hole: true }] })] }))).toBe(false);
+    expect(groupDisplayMergeable(shape({ kind: "mesh", groupedShapes: [parts[0], shape({ id: "c", kind: "mesh", groupedShapes: parts, importedMesh: cutMesh })] }))).toBe(false);
+  });
+
+  it("leaves bundles, hulls, cut groups and holes as their parts", () => {
     expect(groupDisplayMergeable(shape({ kind: "mesh", groupedShapes: parts, groupOperation: "bundle" }))).toBe(false);
     expect(groupDisplayMergeable(shape({ kind: "mesh", groupedShapes: parts, groupOperation: "hull" }))).toBe(false);
     expect(groupDisplayMergeable(shape({ kind: "mesh", groupedShapes: parts, importedMesh: cutMesh }))).toBe(false);
     expect(groupDisplayMergeable(shape({ kind: "mesh", groupedShapes: [parts[0], { ...parts[1], hole: true }] }))).toBe(false);
-    expect(groupDisplayMergeable(shape({ kind: "mesh", groupedShapes: [parts[0], shape({ id: "c", kind: "mesh", groupedShapes: parts })] }))).toBe(false);
   });
 
   it("leaves a tapered group as its parts, and its colours as they were (#1029)", () => {
