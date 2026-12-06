@@ -174,6 +174,11 @@ export function useSpaceMouse(threeRef: RefObject<ThreeState | null>) {
       // With the mouse on WebHID the loop stops; it starts again when that mouse goes (onDisconnect).
       if (devices.size) return;
       padFrame = requestAnimationFrame(padPoll);
+      // Not read while another program is in front (Issue #2474).
+      if (!document.hasFocus()) {
+        axes = SPACE_MOUSE_REST;
+        return;
+      }
       axes = readSpaceMouseGamepad(pad.axes);
       if (!frame && spaceMouseMoving(axes)) {
         last = performance.now();
@@ -203,6 +208,9 @@ export function useSpaceMouse(threeRef: RefObject<ThreeState | null>) {
     // A window that loses the focus lets go of the cap at once, or the view would keep the last position it was held at.
     const onBlur = () => {
       axes = SPACE_MOUSE_REST;
+      smoothed = SPACE_MOUSE_REST;
+      cancelAnimationFrame(frame);
+      frame = 0;
     };
     window.addEventListener("blur", onBlur);
     window.addEventListener(SPACE_MOUSE_EVENT, scan);
