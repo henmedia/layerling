@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { describe, expect, it } from "vitest";
 import { createShapeObject } from "@/components/workplane/viewportShapeObjects";
+import { RENDER_LAYER_SHAPES } from "@/components/workplane/viewportPicking";
 import { pickModelTapeCandidate, tapeCentreOwnRimReach, tapeCentresNear } from "@/components/workplane/viewportTape";
 import type { ThreeState } from "@/components/workplane/ViewportOverlays";
 import { axisPointsOnPlane, axisPointsOnSegment } from "@/lib/tapeCircle";
@@ -161,6 +162,52 @@ describe("the centre of a hole that is small on the screen (Discussion #2464)", 
         expect(new THREE.Vector3(picked!.x, picked!.y, picked!.z).distanceTo(centre)).toBeLessThan(1e-3);
       }
     }
+  });
+
+  it("leaves a corner of another body that lies as far from the hole's axis (Antigravity, round 1)", () => {
+    const { state, centre } = plateScene();
+    const post = new THREE.Mesh(new THREE.BoxGeometry(4, 4, 4), new THREE.MeshBasicMaterial());
+    post.position.set(centre.x + 1.5 + 2, 30, centre.z);
+    post.layers.set(RENDER_LAYER_SHAPES);
+    post.userData.shapeId = "post";
+    const edges = new THREE.LineSegments(new THREE.EdgesGeometry(post.geometry));
+    post.add(edges);
+    state.shapeLayer.add(post);
+    (state as unknown as { shapeRecords: Map<string, { object: THREE.Object3D }> }).shapeRecords.set("post", { object: post });
+    state.shapeLayer.updateMatrixWorld(true);
+    const corner = new THREE.Vector3(centre.x + 1.5, 32, centre.z + 2);
+    const at = screenOf(state, corner);
+    const near = tapeCentresNear(state, ["plate", "post"], at.x, at.y);
+    const picked = pickModelTapeCandidate(state, ["plate", "post"], at.x, at.y, null, null, false, false, false, near.snap);
+    expect(picked?.attachment?.shapeId).toBe("post");
+    expect(picked?.centre).toBeUndefined();
+  });
+
+  it("keeps the rim of a large hole seen at a slant for its diameter, on its narrow side too (Antigravity, round 1)", () => {
+    const outline = new THREE.Shape([new THREE.Vector2(-40, -40), new THREE.Vector2(40, -40), new THREE.Vector2(40, 40), new THREE.Vector2(-40, 40)]);
+    const hole = new THREE.Path();
+    hole.absarc(0, 0, 8, 0, Math.PI * 2, true);
+    outline.holes.push(hole);
+    const positions = Array.from(new THREE.ExtrudeGeometry(outline, { depth: 6, bevelEnabled: false, curveSegments: 32 }).rotateX(-Math.PI / 2).getAttribute("position").array);
+    const plate = {
+      id: "plate", name: "Plate", kind: "mesh", color: "#d41721", x: 0, z: 0, elevation: 0, size: 80, width: 80, depth: 80, height: 6, rotation: 0,
+      importedMesh: { positions, baseWidth: 80, baseDepth: 80, baseHeight: 6, triangleCount: positions.length / 9, sourceFormat: "json" },
+    } as WorkplaneShape;
+    // Low, at about 25 degrees: the hole is a flat ellipse, its near rim close to the middle.
+    const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 5000);
+    camera.position.set(0, 6 + 220 * Math.tan(THREE.MathUtils.degToRad(25)), 220);
+    camera.lookAt(0, 6, 0);
+    const state = stateFor([plate], camera, false);
+    const nearRim = new THREE.Vector3(0, 6, 8);
+    const at = screenOf(state, nearRim);
+    const middle = screenOf(state, new THREE.Vector3(0, 6, 0));
+    expect(Math.hypot(at.x - middle.x, at.y - middle.y)).toBeLessThan(14);
+    const near = tapeCentresNear(state, ["plate"], at.x, at.y);
+    expect(near.snap?.rim).toBeDefined();
+    expect(near.snap!.rim!.screenRadius).toBeLessThan(Math.hypot(at.x - middle.x, at.y - middle.y) + 0.5);
+    const picked = pickModelTapeCandidate(state, ["plate"], at.x, at.y, null, null, false, false, true, near.snap);
+    expect(picked?.centre).toBeUndefined();
+    expect(picked?.edge).toBeDefined();
   });
 
   it("as the second point too, hole to hole", () => {
