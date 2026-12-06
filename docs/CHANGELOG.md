@@ -6,6 +6,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+## 1.194.0
+
 ### Wall-System
 
 - **Wall-System: hook styles, round edges, a label holder and grip notches on the pegboard parts (PR #2447, @marcus040473, Discussion #1427, @MickyP63):** The Nordic Hook, Box, Cup and Board now have a library section of their own, Wall-System, and they are compatible with IKEA Skådis pegboards (layerling is not affiliated with IKEA); the interface itself describes the pegboard by its measures, 5 × 15 mm slots on a 40 mm grid, about 5 mm thick; internal ids and `skadis` as a search word stay, so existing designs and MCP clients keep working. **Hook style:** Standard (the plate as before), J hook, Double hook, Fork, Shelf and Pin rack, with arm length (5 to 150 mm), arm thickness (2 to 15 mm), tip height (0 to 100 mm), J opening (2 to 150 mm) and fork gap (2 to 80 mm). **Round edges** (0 by default) round the hooks, lips, pegs and arms, at most 1.5 mm, so the hooks still pass the slot and catch; **inner corners** now also work on the Box and Cup. **Box:** a slide-in label holder on the front with 45° undersides, so it prints upright without supports, and a new part **Label**, a flat tag that fits it and can carry text. **Box and Cup:** grip notches left, front and right with a shared width and depth (the front one is left out while the label holder is on). The Cup's back plate now ends 2.5 mm beside the outermost hooks.

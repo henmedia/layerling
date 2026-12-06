@@ -1,5 +1,186 @@
 [
   {
+    "version": "1.194.0",
+    "items": [
+      {
+        "topic": {
+          "ar": "نظام الجدار",
+          "de": "Wall-System",
+          "en": "Wall-System"
+        },
+        "title": {
+          "ar": "نظام الجدار: متوافق مع IKEA Skådis، بأنواع خطافات وحامل بطاقة",
+          "de": "Wall-System: kompatibel mit IKEA Skådis, mit Hakenarten, Etikettenhalter und Grifföffnungen",
+          "en": "Wall-System: IKEA Skådis compatible, with hook styles, label holder and grip notches"
+        },
+        "body": {
+          "ar": "صارت قطع الألواح المثقبة (الخطاف والصندوق والكوب واللوحة) في قسم خاص بها في مكتبة الأشكال باسم «Wall-System»، وهي متوافقة مع ألواح IKEA Skådis (layerling غير مرتبط بـ IKEA). للخطاف الآن أنواع: خطاف J وخطاف مزدوج وشوكة ورف ولوحة دبابيس، بأطوال وسماكات يمكن ضبطها، ويمكن تدوير حواف الخطافات.\n\nوللصندوق حامل بطاقة ينزلق من الأعلى وقطعة جديدة «بطاقة» تناسبه، وللصندوق والكوب تجاويف للإصبع على اليسار والأمام واليمين.",
+          "de": "Die Teile für Lochwände (Haken, Box, Becher und Platte) haben in der Formenbibliothek einen eigenen Abschnitt, „Wall-System“, und sind kompatibel mit IKEA-Skådis-Lochwänden (layerling steht in keiner Verbindung zu IKEA). Der Haken gibt es jetzt als J-Haken, Doppelhaken, Gabel, Ablage und Stiftleiste mit einstellbaren Längen und Stärken, und die Kanten der Haken lassen sich abrunden.\n\nDie Box hat einen von oben einschiebbaren Etikettenhalter und ein neues Teil „Etikett“, das dazu passt; Box und Becher bekommen Grifföffnungen links, vorn und rechts.",
+          "en": "The parts for pegboards (hook, box, cup and board) have a section of their own in the shape library, Wall-System, and they are compatible with IKEA Skådis pegboards (layerling is not affiliated with IKEA). The hook now comes as a J hook, double hook, fork, shelf and pin rack, with arm lengths and thicknesses you set, and the hooks' edges can be rounded.\n\nThe box has a label holder that slides in from the top and a new part, Label, that fits it; the box and the cup get grip notches left, front and right."
+        }
+      },
+      {
+        "topic": {
+          "ar": "إطار صورة",
+          "de": "Bilderrahmen",
+          "en": "Picture frame"
+        },
+        "title": {
+          "ar": "إطار صورة",
+          "de": "Bilderrahmen",
+          "en": "Picture frame"
+        },
+        "body": {
+          "ar": "في مكتبة الأشكال، ضمن الزخرفية، شكل جديد: إطار لصورة بالمقاس الذي تكتبه. اختر الحد الخارجي (مستطيل أو زوايا مستديرة أو قوس أو بيضوي) وواحدًا من تسعة مقاطع، ثم حافة خارجية مثل الأمواج أو اللآلئ. والتجويف الخلفي يتسع للصورة والزجاج والإطار الداخلي والظهر، وسطر تحت مقاس الصورة يقول بأي مقاس يُقص الزجاج والظهر.\n\nيُطبع الإطار مستلقيًا من دون دعامات. وللإطار الأكبر من السرير استخدم «تقسيم».",
+          "de": "In der Formenbibliothek unter Dekoratives gibt es einen neuen Körper: einen Rahmen für ein Bild in der Größe, die du eingibst. Du wählst den Umriss (Rechteck, abgerundete Ecken, Bogen oder Oval) und eines von neun Profilen, dazu eine Außenkante wie Wellen oder Perlen. Der Falz nimmt Bild, Glas, Passepartout und Rückwand auf, und eine Zeile unter der Bildgröße sagt, auf welches Maß Glas und Rückwand zuzuschneiden sind.\n\nDer Rahmen liegt beim Druck flach und braucht keine Stützen. Ist er größer als das Druckbett, hilft „Teilen“.",
+          "en": "There is a new shape in the shape library under Decorative: a frame for a picture of the size you enter. You pick the outline (rectangle, rounded corners, arch or oval) and one of nine profiles, and an outer edge such as waves or pearls. The rabbet takes the picture, glass, mat and backing, and a line under the picture size says what glass and backing are cut to.\n\nThe frame prints lying flat without supports. If it is larger than the bed, Split helps."
+        }
+      },
+      {
+        "topic": {
+          "ar": "حشوة أدوات",
+          "de": "Werkzeugeinlage",
+          "en": "Tool insert"
+        },
+        "title": {
+          "ar": "حشوة أدوات: حواف مشطوفة ومساكات مستديرة",
+          "de": "Werkzeugeinlage: Fase an den Taschen und runde Griffmulden",
+          "en": "Tool insert: bevelled pockets and round grip recesses"
+        },
+        "body": {
+          "ar": "صارت الجيوب في حشوة الأدوات تُشطف حوافها العلوية (من 0 إلى 5 مم) فتسقط الأداة فيها بسهولة أكبر، ويمكن جعل المسكة مستديرة بدل المستقيمة. أما الصورة الكبيرة التي يُنقر فيها على الزوايا والمساكات فتُعرض الآن شبه بحجم النافذة بزر في ركن المعاينة.\n\nوهناك أيضًا «تنعيم الحدود» لحواف مسننة من صورة خشنة، و«يُخرج جيبًا» لاستبعاد بقعة أو ظل تعرّفه البرنامج كأداة. الإعدادات الافتراضية كما كانت.",
+          "de": "Die Taschen der Werkzeugeinlage lassen sich jetzt an der oberen Kante abfasen (0 bis 5 mm), damit ein Werkzeug leichter hineinfällt, und die Griffmulde kann rund statt gerade sein. Das Bild, in dem man die Ecken des Blatts und die Griffmulden setzt, zeigt ein Knopf an der Vorschau fast fenstergroß.\n\nNeu sind auch „Umrisse glätten“ für ausgefranste Kanten aus einem rauen Foto und „Nimmt eine Tasche heraus“, um einen Fleck oder Schatten wegzulassen, den layerling für ein Werkzeug hielt. Die Voreinstellungen bleiben wie bisher.",
+          "en": "The pockets of the Tool insert can now be bevelled along their top edge (0 to 5 mm), so a tool drops in more easily, and the grip recess can be round instead of straight. A button on the preview shows the picture, where you set the sheet's corners and the grip recesses, almost as large as the window.\n\nAlso new: Smooth the outlines for ragged edges from a rough photo, and Takes a pocket out to leave out a speck or a shadow that was taken for a tool. The defaults stay as they were."
+        }
+      },
+      {
+        "topic": {
+          "ar": "Gridfinity",
+          "de": "Gridfinity",
+          "en": "Gridfinity"
+        },
+        "title": {
+          "ar": "Gridfinity: انقل الحاشية واحتفظ بمقاس الدرج",
+          "de": "Gridfinity: Ausgleich verschieben, Schubladengröße beibehalten",
+          "en": "Gridfinity: move the padding, keep the drawer size"
+        },
+        "body": {
+          "ar": "تحت أسطر الحاشية في لوح الأساس يوجد مفتاح «الحفاظ على مقاس الدرج». عند تشغيله يُؤخذ تغيير حاشية جانب من الجانب المقابل أو يُعطى له، فيبقى «عرض الدرج» و«عمق الدرج» كما هما.\n\nمع 10 مم في الخلف و30 مم في الأمام، تترك 21 مم في الخلف 19 مم في الأمام، ومع «خلايا نصفية في الحاشية (21 مم)» ينتقل صف الخلايا النصفية إلى الخلف.",
+          "de": "Unter den Ausgleichszeilen einer Bodenplatte gibt es den Schalter „Schubladengröße beibehalten“. Ist er eingeschaltet, wird eine Änderung am Ausgleich einer Seite von der gegenüberliegenden Seite genommen oder ihr gegeben, sodass Schubladenbreite und Schubladentiefe bleiben, wie sie sind.\n\nBei 10 mm hinten und 30 mm vorne bleiben vorne 19 mm, wenn du hinten 21 mm eintippst, und mit „Halbe Zellen im Ausgleich (21 mm)“ wandert die Reihe halber Zellen nach hinten.",
+          "en": "Below a baseplate's padding rows there is a switch, \"Keep the drawer size\". With it on, a change of one side's padding is taken from or given to the opposite side, so Drawer width and Drawer depth stay as they are.\n\nWith 10 mm at the back and 30 mm at the front, 21 mm at the back leaves 19 mm at the front, and with \"Half cells in the padding (21 mm)\" the row of half cells moves to the back."
+        },
+        "guide": {
+          "section": "gridfinity"
+        }
+      },
+      {
+        "topic": {
+          "ar": "القياس",
+          "de": "Messen",
+          "en": "Measuring"
+        },
+        "title": {
+          "ar": "شريط القياس: مركز الثقب الصغير والقياس المستقيم بين الأجزاء",
+          "de": "Maßband: Mitte kleiner Bohrungen und gerade Messungen zwischen Teilen",
+          "en": "Tape measure: the centre of small holes, straight measurements between parts"
+        },
+        "body": {
+          "ar": "صار مركز الثقب الصغير يُلتقط دون تكبير العرض، مثل ثقب برغي 3 مم في قطعة كبيرة تُرى كاملة. من قبل كانت الحافة تفوز في كل مكان تقريبًا داخل الثقب. أما الحافة نفسها، لقياس القطر، فتُنقر بعد تكبير قليل.\n\nوعند وضع النقطة الثانية، تلتقط الآن أيضًا على خط مستقيم من النقطة الأولى على امتداد X أو Y أو Z، على حافة جزء آخر أو وجهه، حين يقترب المؤشر من ذلك الموضع: من طرف جزء إلى طرف جزء آخر يُقرأ القياس على محور واحد. والزاوية الأقرب إلى المؤشر تفوز كما كانت.",
+          "de": "Die Mitte einer kleinen Bohrung rastet jetzt ein, ohne dass du hineinzoomen musst, etwa bei einer 3-mm-Schraubenbohrung in einem großen Teil in der Gesamtansicht. Bisher gewann fast überall in der Bohrung ihr Rand. Den Rand selbst, für den Durchmesser, klickst du nach etwas Hineinzoomen an.\n\nBeim zweiten Punkt rastet das Maßband jetzt auch gerade entlang X, Y oder Z vom ersten Punkt aus ein, auf einer Kante oder Fläche eines anderen Teils, wenn der Zeiger dieser Stelle nahe kommt: Vom Ende eines Teils zum Ende eines anderen zeigt die Messung dann nur eine Achse. Eine Ecke näher am Zeiger gewinnt wie bisher.",
+          "en": "The centre of a small hole now catches without zooming in, such as a 3 mm bolt hole in a large part seen whole. Before, its rim won almost everywhere inside the hole. To click the rim itself, for the diameter, zoom in a little.\n\nWhile you place the second point, the tape measure now also snaps straight along X, Y or Z from the first one, onto an edge or a face of another part, when the pointer comes near that spot: from the end of one part to the end of another, the measurement reads along one axis. A corner nearer the pointer still wins."
+        },
+        "guide": {
+          "section": "tapeMeasure"
+        }
+      },
+      {
+        "topic": {
+          "ar": "المقاسات",
+          "de": "Maße",
+          "en": "Sizes"
+        },
+        "title": {
+          "ar": "تثبيت المقاسات على الشاشة",
+          "de": "Maße auf dem Bildschirm anheften",
+          "en": "Pin sizes to the screen"
+        },
+        "body": {
+          "ar": "بجانب كل مقاس لجسم محدد يوجد الآن دبوس صغير. انقر عليه فيبقى المقاس ظاهرًا على الشاشة حتى عندما لا يكون الجسم محددًا، ويتبع الجسم عند تغييره، ويُحفظ مع التصميم.\n\nانقر رقم مقاس مثبّت لتحديد جسمه، أو الدبوس البرتقالي لإلغاء التثبيت. والمفتاح Q يخفي المقاسات المثبّتة أيضًا.",
+          "de": "Neben jedem Maß eines gewählten Körpers sitzt jetzt eine kleine Nadel. Ein Klick darauf, und das Maß bleibt auf dem Bildschirm, auch wenn der Körper nicht gewählt ist, folgt dem Körper bei einer Änderung und wird mit dem Entwurf gespeichert.\n\nEin Klick auf die Zahl eines angehefteten Maßes wählt seinen Körper, die orange Nadel lässt das Maß wieder los. Q blendet auch angeheftete Maße aus.",
+          "en": "Beside each size of a selected body there is now a small pin. Click it and the size stays on screen when the body is not selected, follows the body when you change it, and is saved with the design.\n\nClick the number of a pinned size to select its body, or the orange pin to let the size go. Q hides pinned sizes as well."
+        }
+      },
+      {
+        "topic": {
+          "ar": "التقسيم",
+          "de": "Teilen",
+          "en": "Splitting"
+        },
+        "title": {
+          "ar": "«مدّ» في الاتجاه الآخر",
+          "de": "Strecken in die andere Richtung",
+          "en": "Stretch in the other direction"
+        },
+        "body": {
+          "ar": "كان «مدّ» يحرّك دائمًا الجزء الواقع على جهة السهم، وكان السهم يشير دائمًا على امتداد المحور، فلم يكن يمكن إطالة المكعب إلا إلى اليمين. صار تحت «مدّ» الآن «اعكس الاتجاه»: يدور السهم ويتحرك الجزء الموجود على الجانب الآخر من المستوى في الاتجاه المعاكس.\n\nوصار سطر «محاذاة مع سطح العمل» لا يظهر الآن إلا عندما يكون سطح العمل منقولًا أو مُدارًا. فعلى اللوح الأساسي كان يفعل ما تفعله X وY وZ.",
+          "de": "Beim Strecken rückte bisher immer der Teil auf der Pfeilseite, und der Pfeil zeigte immer in Achsrichtung. Ein Würfel ließ sich so nur nach rechts verlängern. Jetzt gibt es unter „Strecken“ den Knopf „Richtung umkehren“: Der Pfeil dreht sich um, und der Teil auf der anderen Seite der Ebene rückt in die andere Richtung.\n\nDie Reihe „An Arbeitsebene ausrichten“ erscheint nur noch, wenn die Arbeitsebene verschoben oder gedreht ist. Auf der Grundplatte tat sie dasselbe wie X, Y und Z.",
+          "en": "Stretch always moved the part on the arrow's side, and the arrow always pointed along the axis, so a cube could only be made longer to the right. Under Stretch there is now Flip direction: the arrow turns round and the part on the other side of the plane moves the other way.\n\nThe row Align to workplane now only shows when the workplane is moved or turned. On the base plate it did the same as X, Y and Z."
+        }
+      },
+      {
+        "topic": {
+          "ar": "النسخ الاحتياطية",
+          "de": "Sicherung",
+          "en": "Backups"
+        },
+        "title": {
+          "ar": "لا نسخة احتياطية تكتب فوق التصاميم المفقودة",
+          "de": "Keine Sicherung überschreibt verlorene Entwürfe",
+          "en": "No backup writes over lost designs"
+        },
+        "body": {
+          "ar": "عندما كان المتصفح قد فقد محتوى تصاميم بينما ما زالت بطاقاتها تعدّ أشكالًا، كانت تدخل في كل نسخة احتياطية فارغة. ثم كانت النسخة الاحتياطية كل ساعة إلى مجلد النسخ الاحتياطية تزيح النسخ الأقدم السليمة بعد ثلاث ساعات.\n\nأما الآن فيُترك مجلد النسخ الاحتياطية كما هو، وتقول الصفحة الرئيسية ذلك. ويذكر «نسخ احتياطي للكل» هذه التصاميم أولًا ويحذّر من حفظ النسخة فوق نسخة أقدم. والاستعادة تذكر التصاميم التي كانت فارغة أصلًا في النسخة الاحتياطية.",
+          "de": "Hatte der Browser den Inhalt von Entwürfen verloren, während ihre Karten noch Formen zählten, kamen sie bisher leer in jede Sicherung. Die stündliche Sicherung in den Sicherungsordner verdrängte so nach drei Stunden die guten älteren Sicherungen.\n\nJetzt bleibt der Sicherungsordner dann, wie er ist, und die Startseite sagt es. „Alle sichern“ nennt solche Entwürfe vorher und warnt davor, die Sicherung über eine ältere zu speichern. Beim Wiederherstellen nennt die Meldung Entwürfe, die schon in der Sicherung leer waren.",
+          "en": "When the browser had lost the content of designs while their cards still counted shapes, they went into every backup empty. The hourly backup into the backup folder then pushed the good older backups out after three hours.\n\nNow the backup folder is left as it is, and the start page says so. Back up all names such designs first and warns not to save the backup over an older one. A restore names designs that were already empty in the backup."
+        }
+      },
+      {
+        "topic": {
+          "ar": "الصفحة الرئيسية",
+          "de": "Startseite",
+          "en": "Start page"
+        },
+        "title": {
+          "ar": "الإعدادات في الصفحة الرئيسية",
+          "de": "Einstellungen auf der Startseite",
+          "en": "Settings on the start page"
+        },
+        "body": {
+          "ar": "في أعلى الصفحة الرئيسية، بجانب السمة واللغة، صار زر «الإعدادات» يفتح نافذة الإعدادات من دون تصميم مفتوح. ما تغيّره هناك هو إعدادك الافتراضي للتصاميم الجديدة؛ والنسخ الاحتياطية وإعدادات المتصفح الأخرى هي نفسها كما في التصميم.\n\nوصار «السؤال قبل إغلاق علامة التبويب» يسري الآن على المتصفح كله بدل تصميم واحد. وصار التذييل أقصر وفيه رابط إلى اختصارات لوحة المفاتيح.",
+          "de": "Oben auf der Startseite, neben Farbschema und Sprache, öffnet „Einstellungen“ jetzt das Einstellungsfenster, ohne dass ein Entwurf offen sein muss. Was du dort änderst, gilt als Vorgabe für neue Entwürfe; die Sicherungen und die anderen Einstellungen des Browsers sind dieselben wie im Entwurf.\n\n„Vor dem Schließen des Tabs fragen“ gilt jetzt für den ganzen Browser statt für einen einzelnen Entwurf. Die Fußleiste ist kürzer und hat einen Link zu den Tastenkürzeln.",
+          "en": "At the top of the start page, beside the theme and the language, Settings now opens the settings window without a design open. What you change there is your default for new designs; the backups and the other settings of the browser are the same as in a design.\n\nAsk before closing the tab now holds for the whole browser instead of one design. The footer is shorter and has a link to the keyboard shortcuts."
+        }
+      },
+      {
+        "topic": {
+          "ar": "الشريط",
+          "de": "Menüband",
+          "en": "Ribbon"
+        },
+        "title": {
+          "ar": "طيّ الشريط كله بنقرة",
+          "de": "Das ganze Menüband auf einmal einklappen",
+          "en": "Fold the whole ribbon at once"
+        },
+        "body": {
+          "ar": "في الإعدادات تحت «الشريط» يطوي «طيّ الكل» كل مجموعة في زرها الواحد دفعة واحدة، فيبقى الشريط قصيرًا حتى في نافذة عريضة، وتُفتح كل مجموعة تحت الفأرة.\n\nوعند إيقاف «تلميحات المرور» يمكنك الآن إيقافها فوق مساحة العمل فقط: يحتفظ الشريط وشريط العرض والنوافذ بتلميحاتها.",
+          "de": "In den Einstellungen unter „Menüband“ klappt „Alle einklappen“ jede Gruppe auf einmal in ihren einen Knopf ein. So bleibt das Menüband auch im breiten Fenster kurz, und jede Gruppe öffnet sich unter der Maus.\n\nSind die „Hinweise beim Überfahren“ aus, lassen sie sich jetzt nur auf der Arbeitsfläche ausschalten: Menüband, Ansichtsleiste und Fenster behalten ihre Hinweise.",
+          "en": "In the settings under Ribbon, Fold all folds every group into its one button at once. The ribbon stays short even in a wide window, and each group opens under the mouse.\n\nWith Hover hints off, they can now be switched off only on the workplane: the ribbon, the view bar and the windows keep their hints."
+        }
+      }
+    ]
+  },
+  {
     "version": "1.193.0",
     "items": [
       {
