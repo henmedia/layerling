@@ -346,6 +346,8 @@ Najprej postavi dele, nato steni daj površinski vzorec: opeke, kamni, deske in 
 
 {{ui:archPart.addCutout}} položi poleg dela odprtino, ki sodi za njim, kot luknjo: odprtine za stekli za luč, odprtino pod frčado, dimno cev votlega dimnika skozi streho. {{ui:archPart.wall}} določa, kako globoko seže. Združi jo s steno ali streho in gre skoznjo.
 
+{{ui:inspector.separateParts}} razstavi gradbeni del na njegove kose, eno telo za vsako barvo: okvir, vratno krilo, polnila, steklo, napis in črke. Vsak kos ostane, kjer je bil, v barvi tega, kar je, zato ga lahko prebarvaš, mu daš lastno teksturo, vratom dodaš tečaj ali steklo in črke natisneš z drugim filamentom. Kosi se še prekrivajo, kjer so bili spojeni, zato skupaj spet tvorijo del. Razstavljen del izgubi svoje nastavitve: najprej nastavi velikost.
+
 ### Korak za korakom: opečna stena z oknom
 
 1. Vstavi {{ui:shape.box}} kot steno in mu daj na primer 100 × 4 × 70 mm.

@@ -346,6 +346,8 @@ Posicione as peças primeiro e depois dê à parede sua textura de superfície: 
 
 {{ui:archPart.addCutout}} coloca ao lado da peça, como furo, a abertura que fica atrás dela: as aberturas atrás dos vidros para uma luz, a abertura sob uma água-furtada, o duto de uma chaminé oca atravessando o telhado. {{ui:archPart.wall}} define até onde ela vai. Agrupe-a com a parede ou o telhado e ela os atravessa.
 
+{{ui:inspector.separateParts}} separa uma peça em suas partes, um corpo por cor: moldura, folha da porta, painéis, vidro, placa e letras. Cada parte fica onde estava, na cor do que é, então você pode pintá-la, dar a ela uma textura própria, colocar uma dobradiça numa porta ou imprimir o vidro e as letras em outro filamento. As partes ainda se sobrepõem onde estavam unidas, então juntas formam a peça de novo. Uma peça separada perde suas configurações: defina o tamanho antes.
+
 ### Passo a passo: uma parede de tijolos com janela
 
 1. Insira uma {{ui:shape.box}} como parede e dê a ela, por exemplo, 100 × 4 × 70 mm.

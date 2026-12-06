@@ -24,6 +24,23 @@ export function modalHoldsKeys() {
 }
 
 /**
+ * Whether the editor is the page in front. It stays mounted behind the start page (`.editor-stage` without `active`),
+ * and its listeners sit on the window: without this, Delete, Ctrl+Z or a tool's letter pressed on the start page went
+ * to the design hidden behind it and changed it (Antigravity, round 20). Outside the app's page, where there is no
+ * stage (tests, a lone editor), the editor is in front.
+ */
+export function editorStageActive() {
+  if (typeof document === "undefined") return true;
+  const stage = document.querySelector(".editor-stage");
+  return !stage || stage.classList.contains("active");
+}
+
+/** The editor's keys are not its own now: a dialog holds them, or the start page is in front of the editor. */
+export function editorKeysHeld() {
+  return modalHoldsKeys() || !editorStageActive();
+}
+
+/**
  * Alt on its own belongs to the editor: it copies while dragging and lets a drag go free of snapping. Firefox
  * opens its menu bar when Alt is let go, and Chrome on Windows moves the focus to its menu, so the editor lost the
  * keys in the middle of the work (#2302). Typing fields keep the key as the browser has it; F10 still opens the menu.

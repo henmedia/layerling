@@ -346,6 +346,8 @@ Placera delarna först och ge sedan väggen dess ytmönster: tegel, sten, brädo
 
 {{ui:archPart.addCutout}} lägger öppningen som hör hemma bakom delen bredvid den, som ett hål: öppningarna bakom rutorna för en lampa, öppningen under en takkupa, rökkanalen i en ihålig skorsten genom taket. {{ui:archPart.wall}} anger hur djupt det når. Gruppera det med väggen eller taket så går det igenom.
 
+{{ui:inspector.separateParts}} delar upp en byggdel i sina bitar, en kropp per färg: karm, dörrblad, speglar, glas, skylt och bokstäver. Varje bit stannar där den var, i färgen på det den är, så att du kan måla den, ge den en egen textur, sätta ett gångjärn på en dörr eller skriva ut glas och bokstäver i ett annat filament. Bitarna överlappar fortfarande där de satt ihop, så tillsammans blir de delen igen. En uppdelad del förlorar sina inställningar: ställ in storleken först.
+
 ### Steg för steg: en tegelvägg med ett fönster
 
 1. Lägg in en {{ui:shape.box}} som vägg och ge den till exempel 100 × 4 × 70 mm.

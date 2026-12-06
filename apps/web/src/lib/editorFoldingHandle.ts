@@ -106,5 +106,7 @@ export function regeneratedFoldingHandleShape(old: WorkplaneShape, settings: Fol
     hole: old.hole,
     locked: old.locked,
     hidden: old.hidden,
+    pinnedSizes: old.pinnedSizes,
+    pinnedSelections: old.pinnedSelections,
   });
 }

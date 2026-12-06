@@ -977,12 +977,17 @@ function armSolids(runtime: ManifoldToplevel, options: SkadisGeometryOptions, pl
   }
   // The side view in (z, y): the strip into the plate, the arm along the bottom, and its end.
   const strip = Math.max(0.01, plan.plate * 0.9);
+  const armRound = Math.min(round, t * 0.45);
   const rect = (z0: number, y0: number, z1: number, y1: number): Ring => [[z0, y0], [z1, y0], [z1, y1], [z0, y1]];
-  const rings: Ring[] = [rect(front - strip, 0, front, height - 0.01)];
+  // The strip reaches further back than it stays, so the rounding below rounds its far corners, which the clip then cuts
+  // off: on a plate thinner than the rounding those corners lay in front of the plate and left a notch under the arm
+  // where it leaves the plate (Antigravity, round 20). Behind the plate the clip at front - strip takes it back.
+  const back = front - strip - 2 * armRound;
+  const rings: Ring[] = [rect(back, 0, front, height - 0.01)];
   if (arm.style === "j") {
     const outer = arm.inner + t;
     const bend = end - outer;
-    rings.push(rect(front - strip, 0, bend + 0.01, t));
+    rings.push(rect(back, 0, bend + 0.01, t));
     const sector: Ring = [];
     for (let step = 0; step <= 24; step += 1) {
       const angle = -Math.PI / 2 + (step / 24) * (Math.PI / 2);
@@ -995,12 +1000,11 @@ function armSolids(runtime: ManifoldToplevel, options: SkadisGeometryOptions, pl
     rings.push(sector);
     if (arm.tip > 1e-6) rings.push(rect(bend + arm.inner, outer - 0.01, end, outer + arm.tip));
   } else {
-    rings.push(rect(front - strip, 0, end, t));
+    rings.push(rect(back, 0, end, t));
     if (arm.style !== "fork" && arm.tip > 1e-6) rings.push(rect(end - t, 0, end, t + arm.tip));
   }
   let section = keep(CrossSection.union(rings.map((ring) => keep(new CrossSection([ring], "NonZero")))));
   if (fillet > STOP_TOLERANCE) section = keep(keep(section.offset(fillet, "Round", 2, 32)).offset(-fillet, "Round", 2, 32));
-  const armRound = Math.min(round, t * 0.45);
   if (armRound > STOP_TOLERANCE) section = keep(keep(section.offset(-armRound, "Round", 2, 32)).offset(armRound, "Round", 2, 32));
   section = keep(section.intersect(keep(new CrossSection([rect(front - strip, 0, end + 1, height)], "Positive"))));
   // Turned so that its x is the body's -z: extruded along the body's x.

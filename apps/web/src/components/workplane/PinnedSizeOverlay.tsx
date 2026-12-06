@@ -1,9 +1,9 @@
 "use client";
 
 import type { CSSProperties } from "react";
-import type { PinnedSizeOverlayState } from "@/components/workplane/viewportTransformOverlays";
+import type { PinnedSizeMark, PinnedSizeOverlayState } from "@/components/workplane/viewportTransformOverlays";
 import { sizeDimensionAxis } from "@/lib/dimensionAxisColors";
-import { pinShiftPx, type PinnedSizeAxis } from "@/lib/pinnedSizes";
+import { pinShiftPx } from "@/lib/pinnedSizes";
 import { t } from "@/lib/i18n";
 
 /**
@@ -16,8 +16,8 @@ export function PinnedSizeOverlay({
   onUnpin,
 }: {
   overlay: PinnedSizeOverlayState;
-  onSelect: (shapeId: string) => void;
-  onUnpin: (shapeId: string, axis: PinnedSizeAxis) => void;
+  onSelect: (mark: PinnedSizeMark) => void;
+  onUnpin: (mark: PinnedSizeMark) => void;
 }) {
   const place = (x: number, y: number) => ({ "--overlay-x": `${x}px`, "--overlay-y": `${y}px` }) as CSSProperties;
   return (
@@ -44,7 +44,7 @@ export function PinnedSizeOverlay({
             type="button"
             style={place(mark.labelX, mark.labelY)}
             onPointerDown={(event) => event.stopPropagation()}
-            onClick={() => onSelect(mark.shapeId)}
+            onClick={() => onSelect(mark)}
           >
             {mark.label}
           </button>
@@ -57,7 +57,7 @@ export function PinnedSizeOverlay({
             aria-label={t("transform.unpinSize")}
             style={{ ...place(mark.labelX, mark.labelY), "--pin-shift": `${pinShiftPx(mark.label)}px` } as CSSProperties}
             onPointerDown={(event) => event.stopPropagation()}
-            onClick={() => onUnpin(mark.shapeId, mark.pinAxis)}
+            onClick={() => onUnpin(mark)}
           >
             <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M9.5 1.5l5 5-1.6.6-2.3 2.3.3 3.1-1 1-3-3-4 4-.9-.9 4-4-3-3 1-1 3.1.3 2.3-2.3z" /></svg>
           </button>

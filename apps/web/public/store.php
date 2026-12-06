@@ -1777,7 +1777,11 @@ function handle_copy(string $root, string $folder, string $requestedName): void
     if (regular_file_stat($copyPath) !== null || is_dir($copyPath)) {
         fail('A project of that name is already in that folder', 409);
     }
-    if (!@copy($filePath, $copyPath)) {
+    // Copied beside it under a hidden name and put in place in one step, as a save is: a list read while a large
+    // design is being copied does not show half of it, and a copy that breaks off (a full disk) leaves nothing behind.
+    $copyTemporary = $folder . DIRECTORY_SEPARATOR . '.' . $copyFileName . '.' . bin2hex(random_bytes(8)) . '.tmp';
+    if (!@copy($filePath, $copyTemporary) || !@rename($copyTemporary, $copyPath)) {
+        @unlink($copyTemporary);
         fail('The project could not be duplicated', 500);
     }
 

@@ -346,6 +346,8 @@ Yeni bir parça sırtüstü, yapıştırılan yüzü üzerinde yatar: en iyi yaz
 
 {{ui:archPart.addCutout}}, parçanın arkasına ait olan açıklığı bir delik olarak parçanın yanına koyar: ışık için camların arkasındaki açıklıklar, bir çatı penceresinin altındaki açıklık, içi boş bir bacanın çatıdan geçen duman kanalı. {{ui:archPart.wall}} ne kadar derine ulaştığını belirler. Onu duvarla veya çatıyla gruplayın, içinden geçer.
 
+{{ui:inspector.separateParts}} bir yapı parçasını parçalarına ayırır, her renk için bir gövde: kasa, kapı kanadı, paneller, cam, tabela ve harfler. Her parça olduğu yerde, neyse onun renginde kalır; böylece onu boyayabilir, ona kendi dokusunu verebilir, bir kapıya menteşe takabilir ya da camı ve harfleri başka bir filamentle basabilirsin. Parçalar birleştikleri yerde hâlâ üst üste biner, yani bir araya gelince yine parçayı oluştururlar. Ayrılmış bir parça ayarlarını kaybeder: önce boyutunu ayarla.
+
 ### Adım adım: pencereli bir tuğla duvar
 
 1. Duvar olarak bir {{ui:shape.box}} ekleyin ve ona örneğin 100 × 4 × 70 mm ölçü verin.

@@ -24,7 +24,8 @@ if /i "%~1"=="--updated" goto start
 rem Is layerling already running? A second server would share the build folder with
 rem the first and break it, and so would updating under a running server (#102).
 rem 0 = layerling answers on port 3000, 2 = something else holds the port, 1 = it is free.
-powershell -NoProfile -Command "try { if ((New-Object Net.WebClient).DownloadString('http://127.0.0.1:3000/manifest.webmanifest') -match 'layerling') { exit 0 } else { exit 2 } } catch { try { (New-Object Net.Sockets.TcpClient('127.0.0.1', 3000)).Close(); exit 2 } catch { exit 1 } }"
+rem The answer is awaited 15 s at most, not the 100 s of WebClient, for a program that takes the connection and says nothing.
+powershell -NoProfile -Command "try { $r = [Net.WebRequest]::Create('http://127.0.0.1:3000/manifest.webmanifest'); $r.Timeout = 15000; $r.ReadWriteTimeout = 15000; $a = $r.GetResponse(); try { $m = (New-Object IO.StreamReader($a.GetResponseStream())).ReadToEnd() } finally { $a.Close() }; if ($m -match 'layerling') { exit 0 } else { exit 2 } } catch { try { (New-Object Net.Sockets.TcpClient('127.0.0.1', 3000)).Close(); exit 2 } catch { exit 1 } }"
 if errorlevel 2 (
   echo Port 3000 is taken by another program, so layerling cannot start there.
   echo Close that program and start layerling again.
@@ -84,6 +85,13 @@ rem starting this script afresh: no line is read from the file after the update.
     if errorlevel 1 (
       for /f "usebackq delims=" %%v in (`node -p "require('./package.json').version"`) do echo layerling was updated from %OLDVER% to %%v. Installing dependencies...
       call npm install --no-save
+      if errorlevel 1 (
+        rem The update is already in place, so the next start finds nothing new and would not install again.
+        echo The dependencies for the new version could not be installed - check your internet connection,
+        echo then run "npm install" in this folder once and start layerling again.
+        pause
+        exit /b 1
+      )
     ) else (
       echo layerling is up to date - version %OLDVER%.
     )

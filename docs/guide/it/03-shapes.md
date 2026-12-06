@@ -342,6 +342,8 @@ Posiziona prima gli elementi, poi dai al muro la sua trama di superficie: matton
 
 {{ui:archPart.addCutout}} mette accanto all'elemento, come foro, l'apertura che va dietro di esso: le aperture dietro i vetri per una luce, l'apertura sotto un abbaino, la canna di un camino cavo attraverso il tetto. {{ui:archPart.wall}} ne stabilisce la profondità. Raggruppala con il muro o il tetto e lo attraversa.
 
+{{ui:inspector.separateParts}} scompone un pezzo nelle sue parti, un corpo per colore: telaio, anta, pannelli, vetro, insegna e lettere. Ogni parte resta dov'era, nel colore di ciò che è, così puoi ricolorarla, darle una texture propria, mettere una cerniera a una porta o stampare vetro e lettere in un altro filamento. Le parti si sovrappongono ancora dove erano unite, così insieme ridanno il pezzo. Un pezzo scomposto perde le sue impostazioni: imposta prima la dimensione.
+
 ### Passo per passo: un muro di mattoni con una finestra
 
 1. Inserisci un {{ui:shape.box}} come muro e dagli per esempio 100 × 4 × 70 mm.

@@ -1068,7 +1068,7 @@ function NoteText({
 }
 
 /** One coordinate of a reference point, typed in the workspace's unit; Enter or leaving the field applies it. */
-function PointCoordinateField({ label, value, workspace, onCommit }: {
+export function PointCoordinateField({ label, value, workspace, onCommit }: {
   label: string;
   value: number;
   workspace: WorkplaneWorkspaceSettings;
@@ -1076,7 +1076,15 @@ function PointCoordinateField({ label, value, workspace, onCommit }: {
 }) {
   const shown = formatMeasurementNumber(millimetersToDisplay(value, workspace), workspace.accuracy);
   const [draft, setDraft] = useState<string | null>(null);
+  // Escape leaves the field: its blur runs at once, with the text typed still in this render's draft, and must not hand
+  // it on (it set the value Escape was meant to cancel; Antigravity, round 21).
+  const cancelledRef = useRef(false);
   const commit = () => {
+    if (cancelledRef.current) {
+      cancelledRef.current = false;
+      setDraft(null);
+      return;
+    }
     const parsed = parseMeasurementInput(draft ?? shown);
     if (Number.isFinite(parsed)) onCommit(displayToMillimeters(parsed, workspace));
     setDraft(null);
@@ -1086,9 +1094,11 @@ function PointCoordinateField({ label, value, workspace, onCommit }: {
       <span>{label}</span>
       <input
         type="text"
-        inputMode="decimal"
+        // A coordinate may be below zero: the decimal keypad of a phone has no minus sign.
+        inputMode="text"
         value={draft ?? shown}
         onFocus={(event) => {
+          cancelledRef.current = false;
           setDraft(shown);
           event.currentTarget.select();
         }}
@@ -1102,6 +1112,7 @@ function PointCoordinateField({ label, value, workspace, onCommit }: {
           } else if (event.key === "Escape") {
             event.preventDefault();
             event.stopPropagation();
+            cancelledRef.current = true;
             setDraft(null);
             event.currentTarget.blur();
           }
@@ -2002,7 +2013,13 @@ export function worldPointHidden(point: THREE.Vector3, state: ThreeState, ignore
   const along = point.clone().sub(raycaster.ray.origin).dot(raycaster.ray.direction);
   const savedFar = raycaster.far;
   raycaster.far = Math.max(0, along - 0.5);
-  const hit = raycaster.intersectObjects(state.shapeLayer.children, true).some((entry) => entry.object instanceof THREE.Mesh
+  // Only the bodies' surfaces can hide a point: their edge lines are left out of the ray, as testing a ray against
+  // every point of a dense mesh's lines took most of the time (Discussion #2464).
+  const surfaces: THREE.Object3D[] = [];
+  state.shapeLayer.traverseVisible((object) => {
+    if (object instanceof THREE.Mesh) surfaces.push(object);
+  });
+  const hit = raycaster.intersectObjects(surfaces, false).some((entry) => entry.object instanceof THREE.Mesh
     && entry.object.visible
     && !(entry.object.material as THREE.Material).transparent
     && (!state.sectionPlane || state.sectionPlane.distanceToPoint(entry.point) >= -0.001)
@@ -2629,9 +2646,10 @@ function disposeSharedShapeGeometry(geometry: THREE.BufferGeometry) {
   geometry.dispose();
 }
 
-export function trimSharedShapeGeometryCache() {
+/** `keep`: a geometry just put in and not yet taken by its mesh, which must not go first. */
+export function trimSharedShapeGeometryCache(keep?: string) {
   while (sharedShapeGeometryCache.size > MAX_SHARED_SHAPE_GEOMETRIES) {
-    const removable = [...sharedShapeGeometryCache.entries()].find(([, entry]) => entry.users === 0);
+    const removable = [...sharedShapeGeometryCache.entries()].find(([key, entry]) => entry.users === 0 && key !== keep);
     if (!removable) return;
     const [key, entry] = removable;
     sharedShapeGeometryCache.delete(key);

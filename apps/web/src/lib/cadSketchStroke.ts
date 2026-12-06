@@ -180,8 +180,11 @@ function topRims(cad: OcctKernel, solid: ShapeHandle, height: number) {
     const box = cad.getBoundingBox(face, false);
     if (Math.abs(box.ymin - height) > TOP_TOLERANCE || Math.abs(box.ymax - height) > TOP_TOLERANCE) continue;
     // The outer wire of a flat face reaches furthest; the holes in it lie inside.
-    const wires = cad.getSubShapes(face, "wire").map((wire) => cad.getSubShapes(wire, "edge")).filter((edges) => edges.length);
-    wires.sort((a, b) => spread(b) - spread(a));
+    // Each wire's reach measured once, not in every comparison of the sort (a plate with many holes asked it thousands of times).
+    const wires = cad.getSubShapes(face, "wire").map((wire) => cad.getSubShapes(wire, "edge")).filter((edges) => edges.length)
+      .map((edges) => ({ edges, reach: spread(edges) }))
+      .sort((a, b) => b.reach - a.reach)
+      .map((entry) => entry.edges);
     if (wires.length) outer.push(...wires[0]);
     wires.slice(1).forEach((edges) => inner.push(...edges));
   }

@@ -347,6 +347,8 @@ Setz zuerst die Bauteile, dann gib der Wand ihre Oberfläche: Ziegel, Steine, Br
 
 {{ui:archPart.addCutout}} legt die Öffnung, die hinter das Bauteil gehört, als Aussparung daneben: die Öffnungen hinter den Scheiben für ein Licht, die Öffnung unter einer Gaube, das Rauchrohr eines hohlen Kamins durch das Dach. {{ui:archPart.wall}} legt fest, wie tief sie reicht. Gruppiere sie mit der Wand oder dem Dach, dann geht sie hindurch.
 
+{{ui:inspector.separateParts}} zerlegt ein Bauteil in seine Stücke, einen Körper je Farbe: Rahmen, Türflügel, Füllungen, Glas, Schild und Buchstaben. Jedes Stück bleibt, wo es war, in der Farbe dessen, was es ist. So kannst du es umfärben, ihm eine eigene Textur geben, eine Tür mit Scharnier versehen oder Glas und Buchstaben in einem anderen Filament drucken. Die Stücke überlappen sich noch, wo sie verbunden waren, und ergeben zusammen wieder das Bauteil. Ein zerlegtes Bauteil verliert seine Einstellungen: stelle zuerst die Größe ein.
+
 ### Schritt für Schritt: eine Ziegelwand mit Fenster
 
 1. Setz einen {{ui:shape.box}} als Wand ein und gib ihm zum Beispiel 100 × 4 × 70 mm.

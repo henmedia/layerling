@@ -115,5 +115,19 @@ describe("the import of a picture on a transparent background (Discussion #1199)
     const blackOnWhite = importedPictureTrace(picture(60, 60, (x, y) => (inDisc(x, y) ? BLACK : WHITE)));
     expect(blackOnWhite.rings).toBe(1);
   });
+
+  it("keeps a scan's size and place when the picture's width on paper is given (#2457)", () => {
+    // A small square in the middle of a page 100 px wide; the page is 210 mm wide, so a pixel is 2.1 mm.
+    const page = picture(100, 100, (x, y) => (x >= 40 && x < 60 && y >= 40 && y < 60 ? BLACK : WHITE));
+    const onPaper = importedPictureTrace(page, 210);
+    expect(onPaper.svg).toContain('width="210"');
+    const numbers = [...(/d="([^"]*)"/.exec(onPaper.svg)?.[1] ?? "").matchAll(/(-?\d+(?:\.\d+)?) (-?\d+(?:\.\d+)?)/g)].map((match) => [Number(match[1]), Number(match[2])]);
+    const xs = numbers.map(([x]) => x);
+    expect(Math.max(...xs) - Math.min(...xs)).toBeCloseTo(42, 0);
+    expect(Math.min(...xs)).toBeCloseTo(84, 0);
+    // Without it the outline is 50 mm wide, as before.
+    const fifty = [...(/d="([^"]*)"/.exec(importedPictureTrace(page).svg)?.[1] ?? "").matchAll(/(-?\d+(?:\.\d+)?) /g)].map((match) => Number(match[1]));
+    expect(Math.max(...fifty) - Math.min(...fifty)).toBeCloseTo(50, 0);
+  });
 });
 

@@ -1029,12 +1029,20 @@ function searchForm(strings, language) {
 
 export const THEME_SCRIPT = `try{var t=localStorage.getItem("layerling.theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;else if(t==="graphite"){document.documentElement.dataset.theme="dark";document.documentElement.dataset.palette="graphite"}}catch(e){}`;
 
+/** The alternates with the English page as x-default too, the one for every language not among them (Antigravity). */
+export function withDefaultLanguage(alternates) {
+  const english = alternates[GUIDE_LANGUAGES.en.htmlLang];
+  return english ? { ...alternates, "x-default": english } : alternates;
+}
+
 function pageShell({ language, title, description, path, alternates, chapters, current, body, languageLinks, footer, englishPath, noindex = false, bodyClass = "" }) {
   const strings = GUIDE_LANGUAGES[language];
   const nav = chapters
     .map((chapter) => `<li><a href="/${strings.dir}/${chapter.slug}.html"${chapter.slug === current ? ' aria-current="page"' : ""}>${escapeHtml(chapter.title)}</a></li>`)
     .join("");
-  const alternateLinks = Object.entries(alternates)
+  // A page kept out of search (one showing English text, the print page) names no other languages: its canonical is
+  // the English page, and alternates on it would contradict that (Antigravity).
+  const alternateLinks = englishPath || noindex ? "" : Object.entries(withDefaultLanguage(alternates))
     .map(([code, href]) => `<link rel="alternate" hreflang="${code}" href="${SITE}${href}">`)
     .join("\n    ");
   return `<!doctype html>
@@ -1161,6 +1169,24 @@ export function effectiveChapters(language, chaptersByLanguage) {
   return merged.sort((a, b) => a.number.localeCompare(b.number));
 }
 
+/**
+ * Links into a section of a chapter (chapter:slug#id) whose section is not there: the heading was renamed, or a
+ * translation spelled the id differently (ko/18-faq.md had #fingers-and-stylus). The link then only opens the top of
+ * the page. Checked against the ids the pages really carry, the English ones and former ones included (Antigravity).
+ */
+export function brokenSectionLinks(language, renderedPages) {
+  const { dir } = GUIDE_LANGUAGES[language];
+  const broken = [];
+  const linkPattern = new RegExp(` href="/${dir}/([\\w-]+)\\.html#([^"]+)"`, "g");
+  for (const { file, html } of renderedPages.values()) {
+    for (const [, slug, anchor] of html.matchAll(linkPattern)) {
+      const target = renderedPages.get(slug);
+      if (target && !target.html.includes(` id="${anchor}"`)) broken.push(`${language}/${file}: link to ${slug}#${anchor} finds no such section`);
+    }
+  }
+  return broken;
+}
+
 export async function buildGuide({ log = console.log } = {}) {
   const result = { pages: [], warnings: [] };
   const shortcutGroups = await readShortcutGroups();
@@ -1222,6 +1248,8 @@ export async function buildGuide({ log = console.log } = {}) {
 
     const searchIndex = [];
     const printable = [];
+    // Each page's rendered text by its slug, for checking the links into sections once all pages of the language are there.
+    const renderedPages = new Map();
     for (const [position, chapter] of chapters.entries()) {
       const context = {
         language,
@@ -1277,11 +1305,13 @@ export async function buildGuide({ log = console.log } = {}) {
       });
       await writeFile(join(outputRoot, `${chapter.slug}.html`), page);
       printable.push({ chapter, html: rendered.html });
+      renderedPages.set(chapter.slug, { file: chapter.file, html: rendered.html });
       searchIndex.push(...searchEntries({ title: chapter.title, summary: chapter.summary, html: rendered.html, path }));
       // A page that only shows English text is no page of its own for a search engine.
       if (!chapter.fallback) result.pages.push({ path, alternates });
     }
 
+    result.warnings.push(...brokenSectionLinks(language, renderedPages));
     await writeFile(join(outputRoot, PRINT_ALL_PAGE), renderPrintAll({ language, chapters, printable, footer, languageLinks: LANGUAGE_CODES.map((code) => ({ code, name: LANGUAGE_INFO[code].name, htmlLang: GUIDE_LANGUAGES[code].htmlLang, href: `/${GUIDE_LANGUAGES[code].dir}/${PRINT_ALL_PAGE}` })) }));
 
     const cards = chapters
@@ -1305,7 +1335,7 @@ export async function buildGuide({ log = console.log } = {}) {
 
   const urls = [{ path: "/", alternates: {} }, ...result.pages];
   const entry = ({ path, alternates }) => {
-    const links = Object.entries(alternates).map(([code, href]) => `\n    <xhtml:link rel="alternate" hreflang="${code}" href="${SITE}${href}"/>`).join("");
+    const links = Object.entries(withDefaultLanguage(alternates)).map(([code, href]) => `\n    <xhtml:link rel="alternate" hreflang="${code}" href="${SITE}${href}"/>`).join("");
     return `  <url>\n    <loc>${SITE}${path}</loc>${links}\n  </url>`;
   };
   await writeFile(

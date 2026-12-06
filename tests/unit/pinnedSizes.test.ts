@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { pinShiftPx, pinnedSizesOf, togglePinnedSizePatch } from "@/lib/pinnedSizes";
+import { pinShiftPx, pinnableBoreDiameter, pinnedSizesOf, togglePinnedSizePatch } from "@/lib/pinnedSizes";
 import { patchFitsShapeLock } from "@/lib/shapeLock";
 
 describe("pinned sizes (Discussion #2458)", () => {
@@ -27,5 +27,15 @@ describe("pinned sizes (Discussion #2458)", () => {
   it("keeps the pin clear of a long number", () => {
     expect(pinShiftPx("20.00")).toBeGreaterThanOrEqual(26);
     expect(pinShiftPx("1234.56")).toBeGreaterThan(pinShiftPx("20.00"));
+  });
+
+  it("pins the bore of a round tube or ring, and of nothing else", () => {
+    expect(pinnableBoreDiameter({ kind: "tube", size: 34, width: 34, depth: 34, bevel: 6 } as never)).toBeCloseTo(22);
+    expect(pinnableBoreDiameter({ kind: "ring", size: 20, bevel: 4 } as never)).toBeCloseTo(12);
+    expect(pinnableBoreDiameter({ kind: "tube", size: 34, width: 40, depth: 30, bevel: 6 } as never)).toBeNull();
+    expect(pinnableBoreDiameter({ kind: "cylinder", size: 34, width: 34, depth: 34 } as never)).toBeNull();
+    expect(pinnableBoreDiameter({ kind: "tube", size: 34, width: 34, depth: 34, bevel: 6, taperTopWidth: 0.5, taperTopDepth: 0.5 } as never)).toBeNull();
+    expect(pinnedSizesOf({ pinnedSizes: ["inner", "height"] })).toEqual(["height", "inner"]);
+    expect(togglePinnedSizePatch({ pinnedSizes: ["width"] }, "inner").pinnedSizes).toEqual(["width", "inner"]);
   });
 });

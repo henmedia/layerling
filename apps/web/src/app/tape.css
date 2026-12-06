@@ -13,9 +13,11 @@
   pointer-events: none;
 }
 
+/* Slim, like the pinned sizes (Discussion #2464): the measurements stay on screen while designing, so they must not
+   stand in the way. Points and the middle mark grow while the tape measure is open, to be grabbed. */
 .tape-segment {
-  stroke: #5a3917;
-  stroke-width: 2;
+  stroke: rgba(33, 27, 20, 0.88);
+  stroke-width: 1.25;
   vector-effect: non-scaling-stroke;
   pointer-events: none;
   transition: stroke 120ms ease, stroke-width 120ms ease;
@@ -23,8 +25,8 @@
 
 /* A halo under the line, so it reads on the workplane and on bodies of any colour. */
 .tape-segment-casing {
-  stroke: rgba(255, 255, 255, 0.75);
-  stroke-width: 5;
+  stroke: rgba(255, 255, 255, 0.6);
+  stroke-width: 3;
   stroke-linecap: round;
   stroke-linejoin: round;
   vector-effect: non-scaling-stroke;
@@ -32,7 +34,7 @@
 }
 
 .tape-segment-group.hovered .tape-segment {
-  stroke-width: 3;
+  stroke-width: 2;
 }
 
 .tape-segment-hit {
@@ -52,9 +54,17 @@
 }
 
 .tape-point {
+  r: 3px;
+  stroke-width: 1.5;
   pointer-events: all;
   cursor: pointer;
   transition: fill 120ms ease, stroke 120ms ease, filter 120ms ease;
+}
+
+.tape-overlay.active .tape-point,
+.tape-overlay.delete-mode .tape-point {
+  r: 5px;
+  stroke-width: 2.4;
 }
 
 .tape-overlay.move-mode .tape-point {
@@ -171,16 +181,16 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
-  min-width: 46px;
-  padding: 5px 9px;
+  gap: 5px;
+  min-width: 40px;
+  padding: 4px 6px;
   color: #3a2816;
-  background: rgba(255, 255, 255, 0.96);
-  border: 1px solid rgba(224, 208, 190, 0.96);
-  border-radius: 999px;
-  box-shadow: 0 1px 4px rgba(58, 40, 20, 0.12);
-  font-size: 13px;
-  font-weight: 600;
+  background: rgba(255, 255, 255, 0.94);
+  border: 1px solid rgba(235, 228, 220, 0.86);
+  border-radius: 3px;
+  box-shadow: 0 1px 4px rgba(58, 40, 20, 0.09);
+  font-size: 12.5px;
+  font-weight: 500;
   line-height: 1;
   text-align: center;
   white-space: nowrap;
@@ -321,15 +331,21 @@
 .tape-mark {
   position: absolute;
   z-index: 3;
-  width: 11px;
-  height: 11px;
+  width: 7px;
+  height: 7px;
   padding: 0;
   background: linear-gradient(to bottom, #ffffff 50%, #b66108 50%);
-  border: 2px solid #b66108;
+  border: 1.5px solid #b66108;
   border-radius: 999px;
   cursor: pointer;
   pointer-events: auto;
   transform: translate(-50%, -50%);
+}
+
+.tape-overlay.active .tape-mark {
+  width: 11px;
+  height: 11px;
+  border-width: 2px;
 }
 
 /* A finger needs more to aim at than the mark shows. */
@@ -349,11 +365,11 @@
 
 /* Dark and graphite: the brown line vanished on the dark workplane. */
 html[data-theme="dark"] .tape-segment {
-  stroke: #f2a65a;
+  stroke: rgba(240, 232, 222, 0.88);
 }
 
 html[data-theme="dark"] .tape-segment-casing {
-  stroke: rgba(0, 0, 0, 0.6);
+  stroke: rgba(0, 0, 0, 0.4);
 }
 
 html[data-theme="dark"] .tape-tip {

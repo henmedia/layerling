@@ -45,21 +45,27 @@ export function importedShapeFromTriangleSoup(
   sourceFormat: NonNullable<WorkplaneShape["importedMesh"]>["sourceFormat"] = "stl",
   placement: MeshPlacement = {},
 ): WorkplaneShape {
-  const geometry = new THREE.BufferGeometry();
-  geometry.setAttribute("position", new THREE.Float32BufferAttribute(rawPositions, 3));
+  // Each number as it was kept in a Float32 buffer before (the box, the positions and normals are worked out from
+  // those), now without making the buffer and a geometry round it: one copy of the mesh less while a file is read.
+  const f32 = Math.fround;
+  const count = rawPositions.length / 3;
   // Normals are kept only when the file brought its own (an OBJ's smooth ones). Without, each triangle's flat
   // normal used to be worked out here and stored with the mesh: as many numbers again as the positions, in
   // memory, in every fingerprint and in the saved design, for what the view works out by itself from the
   // positions (buildImportedMeshGeometry, putGeometryOnBase).
-  if (rawNormals?.length === rawPositions.length) {
-    geometry.setAttribute("normal", new THREE.Float32BufferAttribute(rawNormals, 3));
+  const withNormals = rawNormals?.length === rawPositions.length;
+  // As Box3.setFromBufferAttribute: Math.min and Math.max, so a corner that is not a number makes the box none.
+  let minX = Infinity, minY = Infinity, minZ = Infinity, maxX = -Infinity, maxY = -Infinity, maxZ = -Infinity;
+  for (let i = 0; i < count; i += 1) {
+    const x = f32(rawPositions[i * 3]), y = f32(rawPositions[i * 3 + 1]), z = f32(rawPositions[i * 3 + 2]);
+    minX = Math.min(minX, x);
+    minY = Math.min(minY, y);
+    minZ = Math.min(minZ, z);
+    maxX = Math.max(maxX, x);
+    maxY = Math.max(maxY, y);
+    maxZ = Math.max(maxZ, z);
   }
-  geometry.computeBoundingBox();
-
-  const box = geometry.boundingBox;
-  if (!box) {
-    throw new Error("STL has no readable geometry");
-  }
+  const box = new THREE.Box3(new THREE.Vector3(minX, minY, minZ), new THREE.Vector3(maxX, maxY, maxZ));
 
   const size = new THREE.Vector3();
   const center = new THREE.Vector3();
@@ -72,22 +78,20 @@ export function importedShapeFromTriangleSoup(
   }
 
   const scale = 1;
-  const position = geometry.getAttribute("position");
-  const normal = geometry.getAttribute("normal");
   const positions: number[] = [];
   const normals: number[] = [];
 
-  for (let i = 0; i < position.count; i += 1) {
-    positions.push((position.getX(i) - center.x) * scale, (position.getY(i) - box.min.y) * scale, (position.getZ(i) - center.z) * scale);
-    if (normal) {
-      normals.push(normal.getX(i), normal.getY(i), normal.getZ(i));
+  for (let i = 0; i < count; i += 1) {
+    positions.push((f32(rawPositions[i * 3]) - center.x) * scale, (f32(rawPositions[i * 3 + 1]) - box.min.y) * scale, (f32(rawPositions[i * 3 + 2]) - center.z) * scale);
+    if (withNormals) {
+      normals.push(f32(rawNormals![i * 3]), f32(rawNormals![i * 3 + 1]), f32(rawNormals![i * 3 + 2]));
     }
   }
 
   const width = reportedMeshExtent(size.x * scale);
   const height = reportedMeshExtent(size.y * scale);
   const depth = reportedMeshExtent(size.z * scale);
-  const triangleCount = Math.floor(position.count / 3);
+  const triangleCount = Math.floor(count / 3);
 
   return {
     id: createLocalId("uploaded-mesh"),
@@ -130,7 +134,8 @@ export type StlReadOptions = { yUp?: boolean; keepPosition?: boolean; color?: st
 
 export function importedShapeFromStl(fileName: string, buffer: ArrayBuffer, options: StlReadOptions = {}): WorkplaneShape {
   const rawGeometry = stlLoader.parse(buffer);
-  const geometry = rawGeometry.index ? rawGeometry.toNonIndexed() : rawGeometry.clone();
+  // Only read: the loader's own geometry, not a copy of it.
+  const geometry = rawGeometry.index ? rawGeometry.toNonIndexed() : rawGeometry;
   const position = geometry.getAttribute("position");
   const rawPositions: number[] = [];
   const usesLayerlingYUp = options.yUp === true || stlUsesLayerlingYUp(buffer);
@@ -139,6 +144,8 @@ export function importedShapeFromStl(fileName: string, buffer: ArrayBuffer, opti
     const sourcePosition: [number, number, number] = [position.getX(i), position.getY(i), position.getZ(i)];
     rawPositions.push(...(usesLayerlingYUp ? sourcePosition : zUpToLayerling(sourcePosition)));
   }
+  if (geometry !== rawGeometry) geometry.dispose();
+  rawGeometry.dispose();
 
   // The file's facet normals are left out: many programs write 0 0 0 or stale ones, and the
   // triangles' own order gives the same direction for a sound file (#988), as Tinkercad and Cura do.

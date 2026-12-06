@@ -18,6 +18,8 @@ import {
   type FavoriteTools,
 } from "@/lib/favoriteTools";
 import { t } from "@/lib/i18n";
+import { markEscapeHandled } from "@/lib/escapeHandled";
+import { moveMenuFocus } from "@/lib/menuKeys";
 import { capturePointer } from "@/lib/pointerCapture";
 import { useMovablePanel, type MovablePanelOptions } from "@/lib/useMovablePanel";
 
@@ -421,6 +423,9 @@ export type FavoriteMenuState = { id: string; label: string; x: number; y: numbe
 export function FavoriteContextMenu({ menu, favorites, onClose }: { menu: FavoriteMenuState; favorites: FavoriteTools; onClose: () => void }) {
   const ref = useRef<HTMLDivElement>(null);
   const [spot, setSpot] = useState({ left: menu.x, top: menu.y });
+  // The button right-clicked (or whatever had the focus) gets it back when Escape closes the menu. Read as the menu is
+  // first drawn, before it takes the focus (an effect run twice would read the menu's own entry).
+  const [before] = useState(() => (typeof document !== "undefined" && document.activeElement instanceof HTMLElement && document.activeElement !== document.body ? document.activeElement : null));
   useLayoutEffect(() => {
     const box = ref.current?.getBoundingClientRect();
     if (!box) return;
@@ -433,21 +438,26 @@ export function FavoriteContextMenu({ menu, favorites, onClose }: { menu: Favori
     const closeOutside = (event: PointerEvent) => {
       if (!ref.current?.contains(event.target as Node)) onClose();
     };
+    // Ahead of the editor (capture), which would otherwise take the selection away with the same key (Antigravity, round 21).
     const closeOnKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") onClose();
+      if (event.key !== "Escape" || event.isComposing) return;
+      event.preventDefault();
+      markEscapeHandled(event);
+      if (before?.isConnected && ref.current?.contains(document.activeElement)) before.focus({ preventScroll: true });
+      onClose();
     };
     window.addEventListener("pointerdown", closeOutside, true);
-    window.addEventListener("keydown", closeOnKey);
+    window.addEventListener("keydown", closeOnKey, true);
     window.addEventListener("resize", onClose);
     window.addEventListener("blur", onClose);
-    ref.current?.querySelector<HTMLButtonElement>("button")?.focus();
+    ref.current?.querySelector<HTMLButtonElement>("button:not(:disabled)")?.focus();
     return () => {
       window.removeEventListener("pointerdown", closeOutside, true);
-      window.removeEventListener("keydown", closeOnKey);
+      window.removeEventListener("keydown", closeOnKey, true);
       window.removeEventListener("resize", onClose);
       window.removeEventListener("blur", onClose);
     };
-  }, [onClose]);
+  }, [before, onClose]);
   const isFavorite = favorites.ids.includes(menu.id);
   const index = favorites.ids.indexOf(menu.id);
   const upright = favorites.floating && favoriteColumns(favorites.columns, favorites.ids.length) === 1;
@@ -462,7 +472,7 @@ export function FavoriteContextMenu({ menu, favorites, onClose }: { menu: Favori
     </button>
   );
   return createPortal(
-    <div ref={ref} className="favorite-context-menu" role="menu" aria-label={menu.label} style={{ left: spot.left, top: spot.top }} onContextMenu={(event) => event.preventDefault()}>
+    <div ref={ref} className="favorite-context-menu" role="menu" aria-label={menu.label} style={{ left: spot.left, top: spot.top }} onContextMenu={(event) => event.preventDefault()} onKeyDown={(event) => moveMenuFocus(ref.current, event)}>
       <div className="favorite-context-menu-title">{menu.label}</div>
       {isFavorite
         ? entry(t("favorites.remove"), <StarOff size={16} aria-hidden="true" />, () => setFavoriteTool(menu.id, false))

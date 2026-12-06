@@ -145,7 +145,7 @@ function groupDisplayKey(shape: WorkplaneShape) {
 }
 
 function partColorsReady(mesh: GroupDisplayMesh, parts: WorkplaneShape[] | undefined) {
-  return !parts || mesh.triangleCount > PART_COLOR_TRIANGLE_LIMIT || Boolean(partColoredGeometryCache.get(mesh)?.has(parts));
+  return !parts || mesh.triangleCount > PART_COLOR_TRIANGLE_LIMIT || Boolean(partColoredGeometryCache.get(mesh)?.has(partsResourceKey(parts)));
 }
 
 function scheduleGroupMerge(shape: WorkplaneShape, key: string) {
@@ -713,6 +713,50 @@ export function nestedSignatures(children: WorkplaneShape[] | undefined, own: (c
   return `[${children.map((child) => `${JSON.stringify(own(child))}${signature(child)}`).join(",")}]`;
 }
 
+/** Pins are display only (Discussions #2458, #2464): parts that differ in nothing else are the same parts here. */
+const PART_KEY_SKIPPED_FIELDS = new Set(["pinnedSizes", "pinnedSelections"]);
+const partsResourceKeys = new WeakMap<object, number>();
+const partsResourceKeysByContent = new Map<number, number>();
+
+/** A 53-bit hash of a text (cyrb53): two different lists of parts all but never share one. */
+function contentHash(text: string) {
+  let h1 = 0xdeadbeef;
+  let h2 = 0x41c6ce57;
+  for (let index = 0; index < text.length; index += 1) {
+    const code = text.charCodeAt(index);
+    h1 = Math.imul(h1 ^ code, 2654435761);
+    h2 = Math.imul(h2 ^ code, 1597334677);
+  }
+  h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+  h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+  return 4294967296 * (2097151 & h2) + (h1 >>> 0);
+}
+
+/**
+ * A number for a group's parts that stays the same for parts alike in all but their pins: letting go of a size pinned
+ * on a part inside a closed group hands the group a new list of parts, and its coloured mesh was built again for that.
+ * A mesh of a part stands in by its own number, so the list is not written out in full.
+ */
+export function partsResourceKey(parts: readonly WorkplaneShape[] | null | undefined) {
+  if (!parts) return 0;
+  const known = partsResourceKeys.get(parts);
+  if (known) return known;
+  const content = JSON.stringify(parts, (key, value) => {
+    if (PART_KEY_SKIPPED_FIELDS.has(key)) return undefined;
+    if (key === "importedMesh" && value && typeof value === "object") return `#${shapeResourceId(value)}`;
+    return value;
+  });
+  // Kept by a hash, so a long list of parts is not held on to after it has gone.
+  const hash = contentHash(content);
+  let id = partsResourceKeysByContent.get(hash);
+  if (!id) {
+    id = shapeResourceId({});
+    partsResourceKeysByContent.set(hash, id);
+  }
+  partsResourceKeys.set(parts, id);
+  return id;
+}
+
 export function shapeResourceId(value: object | null | undefined) {
   if (!value) return 0;
   const existing = shapeResourceIds.get(value);
@@ -822,7 +866,7 @@ export function shapeGeometrySignature(shape: WorkplaneShape): string {
       // A group drawn as separate parts is built again when the kernel has loaded and when its merged body is ready.
       displayMerge: groupDisplayMergeable(shape) ? [manifoldRevision(), groupDisplayRoundOf(shape)] : 0,
       // Changing Multicolor changes whether the merged mesh needs vertex colours, so the viewport object must be rebuilt.
-      partColors: groupShowsPartColors(shape) ? shapeResourceId(shape.groupedShapes) : 0,
+      partColors: groupShowsPartColors(shape) ? partsResourceKey(shape.groupedShapes) : 0,
       taper,
       deform,
     }) + nestedSignatures(
@@ -837,7 +881,7 @@ export function shapeGeometrySignature(shape: WorkplaneShape): string {
       kind: "mesh",
       mesh: shapeResourceId(shape.importedMesh),
       // A cut group in its parts' colours carries them in the geometry.
-      partColors: !shape.hole && groupShowsPartColors(shape) ? shapeResourceId(shape.groupedShapes) : 0,
+      partColors: !shape.hole && groupShowsPartColors(shape) ? partsResourceKey(shape.groupedShapes) : 0,
       taper,
       deform,
       preserve: preservesEdgeTreatmentSize(shape)
@@ -2136,6 +2180,8 @@ export function sharedShapeGeometry(key: string, create: () => THREE.BufferGeome
   geometry.userData.cached = true;
   geometry.userData.sharedShapeGeometryKey = key;
   sharedShapeGeometryCache.set(key, { geometry, users: 0 });
+  // Trimmed here too: a deformed body draws a copy and never takes the shared one, so nothing else trimmed after it.
+  trimSharedShapeGeometryCache(key);
   return geometry;
 }
 
@@ -3643,8 +3689,8 @@ export function getPreservedImportedMeshGeometry(shape: WorkplaneShape) {
   return geometry;
 }
 
-// Per mesh and per set of parts; a moved or resized group reuses the colours.
-export const partColoredGeometryCache = new WeakMap<object, WeakMap<object, THREE.BufferGeometry | null>>();
+// Per mesh and per set of parts; a moved or resized group reuses the colours, and so do parts alike but for their pins.
+export const partColoredGeometryCache = new WeakMap<object, Map<number, THREE.BufferGeometry | null>>();
 export const PART_COLOR_TRIANGLE_LIMIT = 300_000;
 export const PART_COLOR_PROBE_DIRECTION = new THREE.Vector3(0.5774, 0.5773, 0.5775).normalize();
 
@@ -3659,12 +3705,13 @@ export function getPartColoredMeshGeometry(shape: WorkplaneShape): THREE.BufferG
   if (!mesh || !parts?.length || mesh.triangleCount > PART_COLOR_TRIANGLE_LIMIT) return null;
   let byParts = partColoredGeometryCache.get(mesh);
   if (!byParts) {
-    byParts = new WeakMap();
+    byParts = new Map();
     partColoredGeometryCache.set(mesh, byParts);
   }
-  if (byParts.has(parts)) return byParts.get(parts) ?? null;
+  const key = partsResourceKey(parts);
+  if (byParts.has(key)) return byParts.get(key) ?? null;
   const geometry = buildPartColoredMeshGeometry(mesh, parts);
-  byParts.set(parts, geometry);
+  byParts.set(key, geometry);
   return geometry;
 }
 

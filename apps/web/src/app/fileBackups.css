@@ -1,6 +1,19 @@
 /* The automatic backups: "Earlier versions", the louder backup notice and the card about whose job a backup is. */
 
+/* Over the whole window and above the tool panels: opened from the export
+   window, which stays open (z-index 44), the dialog lay under it. Below the
+   editor's status line (50), so its notices stay clickable. */
+.file-backups-modal {
+  position: fixed;
+  z-index: 49;
+}
+
+/* A grid, so the list gets the height left under the header and scrolls; as a
+   plain block with height: auto the long list was cut off with no scrollbar (#2411). */
 .file-backups-card {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
   width: 640px;
   height: auto;
   max-height: min(560px, 100%);

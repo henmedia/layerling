@@ -346,6 +346,8 @@ Coloca primero las piezas y luego da a la pared su textura de superficie: ladril
 
 {{ui:archPart.addCutout}} deja junto a la pieza, como hueco, la abertura que va detrás de ella: las aberturas tras los cristales para una luz, la abertura bajo una buhardilla, el conducto de una chimenea hueca a través del tejado. {{ui:archPart.wall}} fija su profundidad. Agrúpala con la pared o el tejado y la atraviesa.
 
+{{ui:inspector.separateParts}} divide una pieza en sus partes, un cuerpo por color: marco, hoja de puerta, paneles, vidrio, letrero y letras. Cada parte queda donde estaba, en el color de lo que es, así que puedes pintarla, darle su propia textura, poner una bisagra a una puerta o imprimir el vidrio y las letras en otro filamento. Las partes siguen solapándose donde estaban unidas, así que juntas vuelven a ser la pieza. Una pieza dividida pierde sus ajustes: fija primero su tamaño.
+
 ### Paso a paso: una pared de ladrillo con una ventana
 
 1. Añade una {{ui:shape.box}} como pared y dale, por ejemplo, 100 × 4 × 70 mm.
