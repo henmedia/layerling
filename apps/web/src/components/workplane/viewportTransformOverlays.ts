@@ -345,6 +345,7 @@ export function syncTransformOverlay(
 ) {
   if (selectedIds.length < 1) {
     syncTransformGuideWorldLines(state, null, theme);
+    boreNumberOwner = "";
     if (overlayRef.current) {
       overlayRef.current = null;
       setOverlay(null);
@@ -356,6 +357,7 @@ export function syncTransformOverlay(
   const frame = selectionFrameForShapes(shapes, selectedIds, activeWorkplane);
   if (!frame) {
     syncTransformGuideWorldLines(state, null, theme);
+    boreNumberOwner = "";
     if (overlayRef.current) {
       overlayRef.current = null;
       setOverlay(null);
@@ -376,6 +378,7 @@ export function syncTransformOverlay(
   }));
   if (!selectionIntersectsView && !keepVisibleDuringInteraction) {
     syncTransformGuideWorldLines(state, null, theme);
+    boreNumberOwner = "";
     if (overlayRef.current) {
       overlayRef.current = null;
       setOverlay(null);
