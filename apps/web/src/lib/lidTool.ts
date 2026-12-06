@@ -5192,26 +5192,30 @@ function lidForStandingSolid(runtime: ManifoldToplevel, body: ManifoldSolid, giv
           : [{ contour: round(-options.gap), others: null }];
       const clearOfNotch = notch ? keep(created, notch.area.offset(NOTCH_SKIN, "Round", 2, 48)) : null;
       const dimpleReach = BUMP_RADIUS + DIMPLE_PLAY;
-      const besideNotch = notch ? middle - dimpleReach < notch.high && middle + dimpleReach > notch.low : false;
+      const besideNotch = notch ? middle - dimpleReach < notch.high + NOTCH_SKIN && middle + dimpleReach > notch.low - NOTCH_SKIN : false;
       const centres: Point[] = [];
       for (const face of faces) {
         for (const { point, outward, along, reach: sideReach } of clickBumpPlaces(face.contour.toPolygons() as Point[][])) {
           // The lid turns on the hinge's side, so none goes there.
           if (options.hinge && outward[0] * hingeWay[0] + outward[1] * hingeWay[1] > Math.SQRT1_2) continue;
           const way = onLip ? outward : [-outward[0], -outward[1]];
-          const clear = (spot: Point) => {
+          // `null` where it cannot go; `"notch"` where only a finger notch is in the way.
+          const clear = (spot: Point): Point | null | "notch" => {
             const centre: Point = [spot[0] + way[0] * inward, spot[1] + way[1] * inward];
             const room = keep(created, keep(created, runtime.CrossSection.circle(dimpleReach, BUMP_SIDES)).translate([centre[0], centre[1]]));
             if (face.others && keep(created, room.intersect(face.others)).area() > 1e-3) return null;
             // A dimple in the wall behind a finger notch would leave less of it than either keeps.
-            if (clearOfNotch && besideNotch && keep(created, room.intersect(clearOfNotch)).area() > 1e-3) return null;
+            if (clearOfNotch && besideNotch && keep(created, room.intersect(clearOfNotch)).area() > 1e-3) return "notch";
             return centre;
           };
-          let centre = clear(point);
+          let found = clear(point);
+          let centre: Point | null = found === "notch" || found === null ? null : found;
           // A notch in the middle of this side: the bump moves along the side, the way the outline runs, to just clear of the
           // notch, so a lid with a notch in every side still has a bump on every side (Discussion #2378).
-          for (let shift = 1; !centre && clearOfNotch && besideNotch && shift <= sideReach - BUMP_SIDE_KEEP; shift += 0.5) {
-            centre = clear([point[0] + along[0] * shift, point[1] + along[1] * shift]);
+          for (let shift = 1; found === "notch" && !centre && shift <= sideReach - BUMP_SIDE_KEEP; shift += 0.5) {
+            const moved = clear([point[0] + along[0] * shift, point[1] + along[1] * shift]);
+            // Not onto a bump that is there already.
+            if (moved && moved !== "notch" && centres.every((other) => Math.hypot(other[0] - moved[0], other[1] - moved[1]) >= 2 * dimpleReach + 0.5)) centre = moved;
           }
           if (centre) centres.push(centre);
         }
