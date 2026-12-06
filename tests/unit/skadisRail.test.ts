@@ -1,0 +1,186 @@
+import { beforeAll, describe, expect, it } from "vitest";
+import manifoldModule from "manifold-3d";
+import * as THREE from "three";
+import {
+  createSkadisGeometry,
+  MIN_SKADIS_RAIL_DEPTH,
+  normalizeSkadisPart,
+  normalizeSkadisRailDepth,
+  railPegHalfProfile,
+  railSlotHalfProfile,
+  SKADIS_PART_START,
+  SKADIS_RAIL_PEG_DIAMETER,
+  SKADIS_RAIL_PEG_HEIGHT,
+  SKADIS_RAIL_PITCH,
+  SKADIS_RAIL_SLOT_DEPTH,
+  SKADIS_RAIL_SLOT_HEAD,
+  SKADIS_RAIL_SLOT_NECK,
+  SKADIS_RAIL_STOP,
+  skadisNeedsKernel,
+  skadisPartWithoutHooks,
+  skadisRailSlots,
+} from "@/lib/skadisGeometry";
+import { rememberManifoldRuntime } from "@/lib/manifoldHandle";
+import { displayShapeName, libraryShapeAssets, makeShapeFromAsset, shapeAssetLabel } from "@/lib/shapeCatalog";
+import { guideSectionForShape } from "@/lib/guideLinks";
+
+/** Directed half-edges without a partner on a 1e-4 mm grid: holes in the surface. */
+function openEdges(geometry: THREE.BufferGeometry) {
+  const p = geometry.getAttribute("position").array as Float32Array;
+  const key = (at: number) => `${Math.round(p[at] * 1e4)},${Math.round(p[at + 1] * 1e4)},${Math.round(p[at + 2] * 1e4)}`;
+  const count = new Map<string, number>();
+  for (let at = 0; at < p.length; at += 9) {
+    const corners = [key(at), key(at + 3), key(at + 6)];
+    if (new Set(corners).size < 3) continue;
+    for (let i = 0; i < 3; i += 1) {
+      const edge = `${corners[i]}|${corners[(i + 1) % 3]}`;
+      count.set(edge, (count.get(edge) ?? 0) + 1);
+    }
+  }
+  let open = 0;
+  for (const [edge, n] of count) {
+    const [from, to] = edge.split("|");
+    if ((count.get(`${to}|${from}`) ?? 0) !== n) open += 1;
+  }
+  return open;
+}
+
+function signedVolume(geometry: THREE.BufferGeometry) {
+  const p = geometry.getAttribute("position").array as Float32Array;
+  let volume = 0;
+  for (let at = 0; at < p.length; at += 9) {
+    const a = new THREE.Vector3(p[at], p[at + 1], p[at + 2]);
+    const b = new THREE.Vector3(p[at + 3], p[at + 4], p[at + 5]);
+    const c = new THREE.Vector3(p[at + 6], p[at + 7], p[at + 8]);
+    volume += a.dot(b.cross(c)) / 6;
+  }
+  return volume;
+}
+
+/** The half width of a half profile at a depth (or height), read off its outer edge. */
+function halfWidthAt(profile: Array<[number, number]>, at: number) {
+  const outer = profile.filter(([x]) => x > 0);
+  for (let i = 0; i + 1 < outer.length; i += 1) {
+    const [x0, y0] = outer[i];
+    const [x1, y1] = outer[i + 1];
+    if (at >= y0 - 1e-9 && at <= y1 + 1e-9) return y1 - y0 < 1e-9 ? Math.min(x0, x1) : x0 + ((at - y0) / (y1 - y0)) * (x1 - x0);
+  }
+  return 0;
+}
+
+/** Triangles whose three corners lie on the plane z = at: the faces lying in the back face. */
+function backFaceArea(geometry: THREE.BufferGeometry, at: number) {
+  const p = geometry.getAttribute("position").array as Float32Array;
+  let area = 0;
+  for (let i = 0; i < p.length; i += 9) {
+    if ([p[i + 2], p[i + 5], p[i + 8]].every((z) => Math.abs(z - at) < 1e-4)) {
+      const a = new THREE.Vector3(p[i], p[i + 1], 0);
+      const b = new THREE.Vector3(p[i + 3], p[i + 4], 0);
+      const c = new THREE.Vector3(p[i + 6], p[i + 7], 0);
+      area += b.sub(a).cross(c.sub(a)).length() / 2;
+    }
+  }
+  return area;
+}
+
+describe("Wall-System slot back and peg (Discussion #2449)", () => {
+  beforeAll(async () => {
+    const runtime = await manifoldModule();
+    runtime.setup();
+    rememberManifoldRuntime(runtime);
+  });
+
+  it("puts its slots 25 mm apart and centred, as many as the width holds with a rim beside them", () => {
+    expect(skadisRailSlots(75)).toEqual([-25, 0, 25]);
+    expect(skadisRailSlots(100)).toEqual([-37.5, -12.5, 12.5, 37.5]);
+    expect(skadisRailSlots(10)).toEqual([0]);
+    for (const width of [24.3, 50, 75, 99, 250]) {
+      const slots = skadisRailSlots(width);
+      for (let i = 1; i < slots.length; i += 1) expect(slots[i] - slots[i - 1]).toBeCloseTo(SKADIS_RAIL_PITCH);
+      expect(slots[0] + slots[slots.length - 1]).toBeCloseTo(0);
+      expect(slots[slots.length - 1] + SKADIS_RAIL_SLOT_HEAD / 2).toBeLessThanOrEqual(Math.max(width, 24.3) / 2 - 2 + 1e-9);
+    }
+  });
+
+  it("lets the peg slide into the slot with room on every side, and keeps its head from coming out at the front", () => {
+    const slot = railSlotHalfProfile();
+    const peg = railPegHalfProfile();
+    expect(SKADIS_RAIL_PEG_HEIGHT).toBeLessThan(SKADIS_RAIL_SLOT_DEPTH);
+    // The peg stands on the wall, where the back face lies: its height above the wall is the depth in the slot.
+    for (let h = 0; h <= SKADIS_RAIL_PEG_HEIGHT; h += 0.05) {
+      expect(halfWidthAt(slot, h) - halfWidthAt(peg, h), `at ${h.toFixed(2)} mm`).toBeGreaterThanOrEqual(0.1);
+    }
+    // The head is wider than the slot's mouth.
+    expect(SKADIS_RAIL_PEG_DIAMETER).toBeGreaterThan(SKADIS_RAIL_SLOT_NECK + 4);
+    // The slot widens at 45 degrees, so it prints without supports lying on its back.
+    const [, , [nx, nd], [hx, hd]] = slot;
+    expect(hx - nx).toBeCloseTo(hd - nd);
+  });
+
+  it("builds the slot back as a closed body that fills its box, its slots cut into the back face", () => {
+    const width = 75;
+    const height = 75;
+    const depth = 6.5;
+    const geometry = createSkadisGeometry({ width, height, depth, skadisPart: "rail" });
+    expect(openEdges(geometry)).toBe(0);
+    const box = geometry.boundingBox!;
+    expect(box.max.x - box.min.x).toBeCloseTo(width, 3);
+    expect(box.min.y).toBeCloseTo(0);
+    expect(box.max.y).toBeCloseTo(height);
+    expect(box.min.z).toBeCloseTo(-depth / 2);
+    expect(box.max.z).toBeCloseTo(depth / 2);
+    // The plate less three slots: their cross-section run from the stop to the top, and half a turned one below it.
+    // Narrow for 1.288 mm, widening at 45 degrees by 2.5 mm a side, wide for the rest of the 5 mm.
+    const neck = SKADIS_RAIL_SLOT_NECK / 2;
+    const head = SKADIS_RAIL_SLOT_HEAD / 2;
+    const narrow = 1.288;
+    const widening = head - neck;
+    const wide = SKADIS_RAIL_SLOT_DEPTH - narrow - widening;
+    const slotArea = 2 * (neck * narrow + ((neck + head) / 2) * widening + head * wide);
+    const turned = Math.PI * (neck * neck * narrow + (widening / 3) * (neck * neck + neck * head + head * head) + head * head * wide);
+    const expected = width * height * depth - 3 * (slotArea * (height - SKADIS_RAIL_STOP) + turned / 2);
+    expect(signedVolume(geometry) / expected).toBeCloseTo(1, 2);
+    // The back face keeps the plate less the slots' mouths.
+    const mouths = 3 * SKADIS_RAIL_SLOT_NECK * (height - SKADIS_RAIL_STOP) + 3 * (Math.PI * (SKADIS_RAIL_SLOT_NECK / 2) ** 2) / 2;
+    expect(backFaceArea(geometry, -depth / 2) / (width * height - mouths)).toBeCloseTo(1, 2);
+  });
+
+  it("builds the peg in its one size, standing on its neck with a hole for the screw", () => {
+    const geometry = createSkadisGeometry({ width: 80, height: 30, depth: 50, skadisPart: "railPeg" });
+    expect(openEdges(geometry)).toBe(0);
+    const box = geometry.boundingBox!;
+    expect(box.max.x - box.min.x).toBeCloseTo(SKADIS_RAIL_PEG_DIAMETER, 1);
+    expect(box.max.z - box.min.z).toBeCloseTo(SKADIS_RAIL_PEG_DIAMETER, 1);
+    expect(box.min.y).toBeCloseTo(0);
+    expect(box.max.y).toBeCloseTo(SKADIS_RAIL_PEG_HEIGHT);
+    const solid = Math.PI * (7.5 ** 2 * 1.3 + (2.5 / 3) * (7.5 ** 2 + 7.5 * 10 + 10 ** 2) + 10 ** 2 * 1);
+    const volume = signedVolume(geometry);
+    expect(volume).toBeLessThan(solid - Math.PI * 2.25 ** 2 * SKADIS_RAIL_PEG_HEIGHT);
+    expect(volume).toBeGreaterThan(solid * 0.75);
+  });
+
+  it("is a part without hooks, built by Manifold, with a thickness of at least the slot and something in front", () => {
+    expect(normalizeSkadisPart("rail")).toBe("rail");
+    expect(normalizeSkadisPart("railPeg")).toBe("railPeg");
+    expect(skadisPartWithoutHooks("rail")).toBe(true);
+    expect(skadisPartWithoutHooks("railPeg")).toBe(true);
+    expect(skadisPartWithoutHooks("bin")).toBe(false);
+    expect(skadisNeedsKernel("rail")).toBe(true);
+    expect(normalizeSkadisRailDepth(2)).toBe(MIN_SKADIS_RAIL_DEPTH);
+    expect(normalizeSkadisRailDepth(undefined)).toBe(SKADIS_PART_START.rail.holder);
+    expect(MIN_SKADIS_RAIL_DEPTH).toBeGreaterThan(SKADIS_RAIL_SLOT_DEPTH);
+  });
+
+  it("comes from the library after the board, in its own size, and opens the Wall-System guide", () => {
+    const make = (id: string) => makeShapeFromAsset(libraryShapeAssets.find((asset) => asset.id === id)!, { x: 0, z: 0 });
+    const rail = make("skadisRail");
+    expect(rail).toMatchObject({ kind: "skadis", skadisPart: "rail", width: 75, height: 75, depth: 6.5 });
+    expect(rail.skadisFillet).toBeUndefined();
+    const peg = make("skadisRailPeg");
+    expect(peg).toMatchObject({ kind: "skadis", skadisPart: "railPeg", width: 20, height: 4.8, depth: 20 });
+    for (const shape of [rail, peg]) {
+      expect(guideSectionForShape(shape)).toBe("skadis");
+      expect(displayShapeName(shape)).toBe(shapeAssetLabel(libraryShapeAssets.find((asset) => asset.name === shape.name)!));
+    }
+  });
+});

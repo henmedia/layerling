@@ -971,6 +971,31 @@ describe("palette icons of the Nordic Hook and the tools beside the shapes", () 
     });
   });
 
+  it("renders the Slot Back from behind, its three slots open at the top, and the Slot Peg on its neck", async () => {
+    const runtime = await manifoldModule();
+    runtime.setup();
+    rememberManifoldRuntime(runtime);
+    const { createSkadisGeometry } = await import("@/lib/skadisGeometry");
+    const rail = createSkadisGeometry({ width: 75, height: 75, depth: 8, skadisPart: "rail" });
+    render({
+      name: "apps/web/public/assets/editor/shape-icons-gray/skadisRail.png",
+      height: 75,
+      lay: false,
+      azimuth: 215,
+      elevation: 28,
+      build: () => rail,
+    });
+    const peg = createSkadisGeometry({ width: 20, height: 4.8, depth: 20, skadisPart: "railPeg" });
+    render({
+      name: "apps/web/public/assets/editor/shape-icons-gray/skadisRailPeg.png",
+      height: 4.8,
+      lay: false,
+      azimuth: 35,
+      elevation: 40,
+      build: () => peg,
+    });
+  });
+
   it("renders the magnet pocket: a block with the pocket and its glue well, the magnet above it", async () => {
     const runtime = await manifoldModule();
     runtime.setup();

@@ -261,6 +261,12 @@ Takoj za njim so v knjižnici še trije vnosi. {{ui:shape.skadisBin}} je zgoraj 
 
 Plošča ima reže 5 × 15 mm v stolpcih na 20 mm, vsak drugi stolpec 20 mm višje, reže v stolpcu pa na 40 mm, kot pri običajnih luknjastih ploščah, zato nanjo pašejo kavlji zanje iz trgovine in iz knjižnice. Širina in višina sta meri plošče; reže jo zapolnijo, sredinsko, najmanj 7,5 mm od roba. {{ui:prop.skadisBoard}} je 5 mm, kot pri običajnih luknjastih ploščah. {{ui:prop.skadisScrewHoles}} doda v vsak vogal, kjer stolpec nima reže, vgreznjeno luknjo za vijak 4 mm, za njo pa okrogel distančnik, ki drži ploščo stran od stene; {{ui:prop.skadisSpacer}} je 8 mm, če vrednosti ne spremenite: kavlji segajo približno 4 mm za ploščo in tam potrebujejo prostor. {{ui:prop.skadisClearance}} poveča reže za toliko na vsako stran, ker natisnjene luknje pridejo nekoliko manjše. Ploščo, večjo od podloge vašega tiskalnika, lahko razdelite z orodjem {{ui:editor.tool.split}}. Natisnite ploščo ležečo na sprednji strani, z distančniki navzgor.
 
+### Hrbet z utori in gumb
+
+{{ui:shape.skadisRail}} in {{ui:shape.skadisRailPeg}} sta za drugo pogosto vrsto stene z mrežo 25 mm, na kateri se deli nasunejo na okrogle gumbe, namesto da bi jih obesili v luknje. Hrbet je plošča z navpičnimi utori v zadnji ploskvi, 25 mm narazen in sredinsko, kolikor jih gre v širino; vrstica pod širino pove, koliko. Vsak utor je zgoraj odprt, na zadnji strani širok 15,3 mm, pod 45° se razširi na 20,3 mm in je globok 5 mm, z okroglim omejevalom 12,5 mm nad spodnjim robom. {{ui:prop.skadisRailDepth}} je debelina plošče, vsaj 6,5 mm. Kar naj drži, postavite ob sprednjo stran in oboje združite v skupino, kot pri kljuki.
+
+{{ui:shape.skadisRailPeg}} ima eno velikost, 20 mm premera in 4,8 mm višine, s pogreznjeno luknjo za vijak 4 mm: privijte ga na steno ali desko ali uporabite gumbe takšne stene. Hrbet tiskajte ležeč na sprednji strani z utori navzgor, gumb pa stoječ na vratu; nobeden ne potrebuje podpor.
+
 ## Tečaj
 
 {{ui:shape.hinge}} se natisne v enem kosu in se potem premika (print-in-place): dva lista, ki odprta ležita ravno na plošči, vmes izmenični členi na osi. Zatič spada k zadnjemu listu in teče z zračnostjo skozi člene sprednjega. Nastaviš {{ui:prop.hingeLength}}, {{ui:prop.hingeOpenWidth}} in {{ui:prop.hingeKnuckleDiameter}}, poleg tega število {{ui:prop.hingeKnuckles}} (liho, da zatič drži na obeh koncih), {{ui:prop.hingePinDiameter}} in {{ui:prop.hingeLeafThickness}}.

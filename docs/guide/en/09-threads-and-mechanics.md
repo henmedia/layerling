@@ -261,6 +261,12 @@ Bin and cup grow their hooks with them: drawn wider, they get another column of 
 
 The board has slots 5 × 15 mm in columns 20 mm apart, every second column 20 mm higher, and the slots of a column 40 mm apart, as on common pegboards, so hooks for them from the shop and from the library fit it. Width and height are the board's; the slots fill it, centred, at least 7.5 mm from the edge. {{ui:prop.skadisBoard}} is 5 mm, as on common pegboards. {{ui:prop.skadisScrewHoles}} puts a countersunk hole for a 4 mm screw in each corner, where a column has no slot, with a round boss behind it that holds the board {{ui:prop.skadisSpacer}} off the wall, 8 mm unless you change it: the hooks reach about 4 mm behind the board and need room there. {{ui:prop.skadisClearance}} makes the slots that much larger per side, because printed holes come out a little smaller. A board larger than your printer's plate can be split with the {{ui:editor.tool.split}} tool. Print the board lying on its front, the bosses up.
 
+### Slot back and peg
+
+The {{ui:shape.skadisRail}} and the {{ui:shape.skadisRailPeg}} are for the other common kind of wall, on a 25 mm grid, where parts slide down onto round pegs instead of hooking into slots. The back is a plate with upright slots in its back face, 25 mm apart and centred, as many as its width holds; the line under the width says how many. Each slot is open at the top, 15.3 mm wide at the back face, widens at 45° to 20.3 mm and is 5 mm deep, with a round stop 12.5 mm above the bottom edge. {{ui:prop.skadisRailDepth}} is the plate's thickness, at least 6.5 mm. Put what it should hold against its front and group the two, as with the hook.
+
+The {{ui:shape.skadisRailPeg}} has one size, 20 mm across and 4.8 mm tall, with a countersunk hole for a 4 mm screw: screw it to a wall or a plank, or use the pegs of such a wall. Print the back lying on its front, the slots facing up, and the peg standing on its neck; neither needs supports.
+
 ## Hinge
 
 The {{ui:shape.hinge}} prints in one piece and moves afterwards (print-in-place): two leaves lying open flat on the plate, with alternating knuckles on one axis between them. The pin belongs to the back leaf and runs with play through the knuckles of the front one. You set the {{ui:prop.hingeLength}}, the {{ui:prop.hingeOpenWidth}} and the {{ui:prop.hingeKnuckleDiameter}}, plus the number of {{ui:prop.hingeKnuckles}} (odd, so the pin is held at both ends), the {{ui:prop.hingePinDiameter}} and the {{ui:prop.hingeLeafThickness}}.

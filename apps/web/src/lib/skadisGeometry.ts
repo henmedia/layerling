@@ -549,8 +549,8 @@ export type SkadisExtraKey = "skadisLabel" | "skadisLabelWidth" | "skadisLabelHe
  * board without slots), and the viewport draws them again once it is there (manifoldRevision in the cache key).
  */
 
-export type SkadisPart = "hook" | "bin" | "cup" | "board" | "label";
-export const SKADIS_PARTS: readonly SkadisPart[] = ["hook", "bin", "cup", "board", "label"];
+export type SkadisPart = "hook" | "bin" | "cup" | "board" | "label" | "rail" | "railPeg";
+export const SKADIS_PARTS: readonly SkadisPart[] = ["hook", "bin", "cup", "board", "label", "rail", "railPeg"];
 
 export function normalizeSkadisPart(value?: string | null): SkadisPart {
   return SKADIS_PARTS.includes(value as SkadisPart) ? (value as SkadisPart) : "hook";
@@ -587,6 +587,9 @@ export const SKADIS_PART_START: Record<Exclude<SkadisPart, "hook">, { width: num
   // The label for the label holder of a new bin: as wide and as high as its pocket takes (skadisLabelPlan), 1 mm thick,
   // lying flat, its height the shape's depth and its thickness the shape's height.
   label: { width: 64, height: 1, holder: 15 },
+  // A slot back with three slots, and the peg in its one fixed size (its height is how far it stands off the wall).
+  rail: { width: 75, height: 75, holder: 6.5 },
+  railPeg: { width: 20, height: 4.8, holder: 20 },
 };
 
 export function normalizeSkadisWall(value?: number) {
@@ -643,6 +646,8 @@ export function skadisMinimumSize(part: SkadisPart, wall?: number) {
   if (part === "hook") return { width: MIN_SKADIS_WIDTH, height: MIN_SKADIS_HEIGHT };
   if (part === "board") return { width: 30, height: 30 };
   if (part === "label") return { width: MIN_SKADIS_LABEL, height: MIN_SKADIS_LABEL_THICKNESS };
+  if (part === "rail") return { width: MIN_SKADIS_RAIL_WIDTH, height: MIN_SKADIS_RAIL_HEIGHT };
+  if (part === "railPeg") return { width: SKADIS_RAIL_PEG_DIAMETER, height: SKADIS_RAIL_PEG_HEIGHT };
   const across = 2 * normalizeSkadisWall(wall) + 1;
   return { width: Math.max(MIN_SKADIS_WIDTH, across), height: MIN_SKADIS_HEIGHT };
 }
@@ -684,6 +689,78 @@ export function skadisBoardLayout(width: number, height: number, clearance?: num
     }
   }
   return { slots, screws: [...found.values()] };
+}
+
+/*
+ * The slot back and its peg (Discussion #2449): the other common way to hang things on a wall, with parts that slide
+ * down onto round pegs instead of hooking into slots. The back is a plate with upright slots in its back face, 25 mm
+ * apart and centred, as many as its width holds; each is open at the top and ends in a round stop at the bottom. A
+ * slot is narrow at the back face (15.3 mm) and widens 45° to 20.3 mm deeper in, 5 mm deep in all, so the peg's head
+ * goes in from above and cannot come out towards the front. These are the measures of the openly published slot that
+ * many grid walls use, on the 25 mm grid of their boards, so their pegs fit as well as this peg does.
+ *
+ * The peg is that head on a short neck: 20 mm across, 1 mm straight, narrowing 45° to the 15 mm neck, 4.8 mm tall in
+ * all, with a countersunk hole for a 4 mm screw. Screwed to a wall or a plank it carries any slot back; it is printed
+ * standing on its neck. With 0.2 mm less height than the slot is deep and 0.15 mm room on each side, the back lies
+ * flat against the wall.
+ *
+ * Something to hold is drawn on the back's front and combined with it, as with the hook plate. The slots have fixed
+ * measures, so drawing the back bigger gives more slots, not wider ones.
+ */
+/** The slot: its width at the back face and deep inside, how deep it stays narrow, and its whole depth. */
+export const SKADIS_RAIL_SLOT_NECK = 15.3;
+export const SKADIS_RAIL_SLOT_HEAD = 20.3;
+const RAIL_SLOT_NECK_DEPTH = 1.288;
+export const SKADIS_RAIL_SLOT_DEPTH = 5;
+/** The distance between the slots: the grid of the boards they hang on. */
+export const SKADIS_RAIL_PITCH = 25;
+/** How far the centre of a slot's round stop lies above the back's bottom edge. */
+export const SKADIS_RAIL_STOP = 12.5;
+/** The least material in front of the slots and beside the outermost ones. */
+export const SKADIS_RAIL_FRONT = 1.5;
+const RAIL_SIDE = 2;
+export const MIN_SKADIS_RAIL_WIDTH = SKADIS_RAIL_SLOT_HEAD + 2 * RAIL_SIDE;
+export const MIN_SKADIS_RAIL_HEIGHT = 25;
+export const MIN_SKADIS_RAIL_DEPTH = SKADIS_RAIL_SLOT_DEPTH + SKADIS_RAIL_FRONT;
+export const MAX_SKADIS_RAIL_DEPTH = 50;
+/** The peg: its head's and neck's diameters, the head's straight part, and its height. */
+export const SKADIS_RAIL_PEG_DIAMETER = 20;
+export const SKADIS_RAIL_PEG_NECK = 15;
+const RAIL_PEG_HEAD = 1;
+export const SKADIS_RAIL_PEG_HEIGHT = 4.8;
+
+export function normalizeSkadisRailDepth(value?: number) {
+  return clamp(Number.isFinite(value) ? (value as number) : SKADIS_PART_START.rail.holder, MIN_SKADIS_RAIL_DEPTH, MAX_SKADIS_RAIL_DEPTH);
+}
+
+/** The centres of a slot back's slots across its width: 25 mm apart, centred, as many as fit with a rim beside them. */
+export function skadisRailSlots(width: number) {
+  const room = Math.max(MIN_SKADIS_RAIL_WIDTH, width) - 2 * RAIL_SIDE - SKADIS_RAIL_SLOT_HEAD;
+  const count = Math.max(1, Math.floor(room / SKADIS_RAIL_PITCH + 1e-9) + 1);
+  return Array.from({ length: count }, (_, index) => (index - (count - 1) / 2) * SKADIS_RAIL_PITCH);
+}
+
+/** Where the round stop of every slot lies: 12.5 mm above the bottom, or in the middle of a back lower than 25 mm. */
+export function skadisRailStop(height: number) {
+  return Math.min(SKADIS_RAIL_STOP, Math.max(MIN_SKADIS_RAIL_HEIGHT, height) / 2);
+}
+
+/**
+ * Half the slot's cross-section, from its axis outwards, as (half width, depth into the back). It starts 1 mm behind
+ * the back face so that the cut leaves no skin there.
+ */
+export function railSlotHalfProfile(): Ring {
+  const neck = SKADIS_RAIL_SLOT_NECK / 2;
+  const head = SKADIS_RAIL_SLOT_HEAD / 2;
+  return [[0, -1], [neck, -1], [neck, RAIL_SLOT_NECK_DEPTH], [head, RAIL_SLOT_NECK_DEPTH + (head - neck)], [head, SKADIS_RAIL_SLOT_DEPTH], [0, SKADIS_RAIL_SLOT_DEPTH]];
+}
+
+/** Half the peg's cross-section, from its axis outwards, as (radius, height above the wall). */
+export function railPegHalfProfile(): Ring {
+  const neck = SKADIS_RAIL_PEG_NECK / 2;
+  const head = SKADIS_RAIL_PEG_DIAMETER / 2;
+  const top = SKADIS_RAIL_PEG_HEIGHT;
+  return [[0, 0], [neck, 0], [neck, top - RAIL_PEG_HEAD - (head - neck)], [head, top - RAIL_PEG_HEAD], [head, top], [0, top]];
 }
 
 /*
@@ -834,21 +911,34 @@ function ellipse(cx: number, cy: number, rx: number, ry: number, steps = 96): Ri
 
 type Solid = ReturnType<ManifoldToplevel["Manifold"]["cube"]>;
 
+/** Whether the part has no hooks on its back: the board, the label, and the slot back and its peg. */
+export function skadisPartWithoutHooks(part?: string | null) {
+  const value = normalizeSkadisPart(part);
+  return value === "board" || value === "label" || value === "rail" || value === "railPeg";
+}
+
 /** The parts' fields, held inside their ranges, and where their back lies. */
 function skadisPartPlan(options: SkadisGeometryOptions) {
   const part = normalizeSkadisPart(options.skadisPart);
   const wall = normalizeSkadisWall(options.skadisWall);
   const minimum = skadisMinimumSize(part, wall);
-  const width = Math.max(minimum.width, options.width);
-  const height = Math.max(minimum.height, options.height);
+  // The peg has one size; the slot back grows from its least.
+  const width = part === "railPeg" ? minimum.width : Math.max(minimum.width, options.width);
+  const height = part === "railPeg" ? minimum.height : Math.max(minimum.height, options.height);
   const gap = normalizeSkadisClearance(options.skadisClearance);
   const floor = Math.min(normalizeSkadisFloor(options.skadisFloor, part), Math.max(0, height - 1));
   const corner = normalizeSkadisCornerRadius(options.skadisCornerRadius);
   const holder = skadisHolderDepth(options.depth ?? 0, gap);
-  const depth = part === "board" ? Math.max(normalizeSkadisBoard(options.skadisBoard), options.depth ?? 0) : part === "label" ? Math.max(MIN_SKADIS_LABEL, options.depth ?? 0) : holder + skadisHookDepth(gap);
+  const depth = part === "board" ? Math.max(normalizeSkadisBoard(options.skadisBoard), options.depth ?? 0)
+    : part === "label" ? Math.max(MIN_SKADIS_LABEL, options.depth ?? 0)
+      : part === "rail" ? normalizeSkadisRailDepth(options.depth)
+        : part === "railPeg" ? SKADIS_RAIL_PEG_DIAMETER
+          : holder + skadisHookDepth(gap);
   const front = depth / 2;
-  const fillet = part === "board" || part === "label" ? 0 : normalizeSkadisFillet(options.skadisFillet, gap);
-  const round = part === "board" || part === "label" ? 0 : normalizeSkadisRound(options.skadisRound, gap);
+  // Only the parts with hooks round them; the board, the label and the slot back with its peg keep their edges.
+  const hooked = !skadisPartWithoutHooks(part);
+  const fillet = hooked ? normalizeSkadisFillet(options.skadisFillet, gap) : 0;
+  const round = hooked ? normalizeSkadisRound(options.skadisRound, gap) : 0;
   return { part, wall, width, height, gap, floor, corner, holder, depth, front, plateBack: front - holder, fillet, round };
 }
 
@@ -860,7 +950,11 @@ function skadisPlainBoxes(options: SkadisGeometryOptions): SkadisBox[] {
     const board = normalizeSkadisBoard(options.skadisBoard);
     return [{ x0: -width / 2, x1: width / 2, y0: 0, y1: height, z0: front - board, z1: front }];
   }
-  if (plan.part === "label") return [{ x0: -width / 2, x1: width / 2, y0: 0, y1: height, z0: -front, z1: front }];
+  if (plan.part === "label" || plan.part === "rail") return [{ x0: -width / 2, x1: width / 2, y0: 0, y1: height, z0: -front, z1: front }];
+  if (plan.part === "railPeg") {
+    const neck = SKADIS_RAIL_PEG_NECK / 2;
+    return [{ x0: -neck, x1: neck, y0: 0, y1: height, z0: -neck, z1: neck }];
+  }
   const floor = Math.max(plan.floor, 0);
   const boxes: SkadisBox[] = [
     { x0: -width / 2, x1: width / 2, y0: 0, y1: height, z0: plateBack, z1: plateBack + wall },
@@ -1056,6 +1150,9 @@ function skadisPartSolid(runtime: ManifoldToplevel, options: SkadisGeometryOptio
 
   if (plan.part === "label") return keep(keep(Manifold.cube([width, height, plan.depth])).translate([-width / 2, 0, -plan.depth / 2]));
 
+  if (plan.part === "rail") return skadisRailSolid(runtime, width, height, plan.depth, keep);
+  if (plan.part === "railPeg") return skadisRailPegSolid(runtime, keep);
+
   if (plan.part === "board") {
     const board = normalizeSkadisBoard(options.skadisBoard);
     const spacer = skadisSpacer({ depth: plan.depth, skadisBoard: board, skadisScrewHoles: options.skadisScrewHoles });
@@ -1138,6 +1235,48 @@ function skadisPartSolid(runtime: ManifoldToplevel, options: SkadisGeometryOptio
   return keep(Manifold.union([body, ...hooks()]));
 }
 
+/** A ring counter-clockwise, as Manifold wants its outlines. */
+function counterClockwise(ring: Ring): Ring {
+  const area = ring.reduce((sum, [x, y], index) => {
+    const [nx, ny] = ring[(index + 1) % ring.length];
+    return sum + x * ny - nx * y;
+  }, 0);
+  return area < 0 ? [...ring].reverse() : ring;
+}
+
+/**
+ * The slot back: a plate whose back face lies at -depth / 2, with its slots cut into that face. Each slot is its
+ * cross-section run straight from the round stop up through the top edge, and the same cross-section turned round the
+ * stop's centre for the round end the peg rests in.
+ */
+function skadisRailSolid(runtime: ManifoldToplevel, width: number, height: number, depth: number, keep: Keep): Solid {
+  const { Manifold } = runtime;
+  const back = -depth / 2;
+  const plate = keep(keep(Manifold.cube([width, height, depth])).translate([-width / 2, 0, back]));
+  const half = railSlotHalfProfile();
+  // The whole cross-section as (x, -depth into the back), so that it lies along +z after the turn below.
+  const section = counterClockwise([...half, ...half.slice().reverse().map(([x, d]): [number, number] => [-x, d])].map(([x, d]) => [x, -d]));
+  const stop = skadisRailStop(height);
+  const cuts = skadisRailSlots(width).flatMap((x) => [
+    keep(keep(keep(Manifold.extrude([section], height - stop + 1)).rotate([-90, 0, 0])).translate([x, stop, back])),
+    keep(keep(Manifold.revolve([counterClockwise(half)], 64)).translate([x, stop, back])),
+  ]);
+  return keep(plate.subtract(keep(Manifold.union(cuts))));
+}
+
+/** The peg standing on its neck, its axis along y, with a countersunk hole for a 4 mm screw from the head. */
+function skadisRailPegSolid(runtime: ManifoldToplevel, keep: Keep): Solid {
+  const { Manifold } = runtime;
+  const top = SKADIS_RAIL_PEG_HEIGHT;
+  const sink = (SKADIS_SCREW_HEAD - SKADIS_SCREW_HOLE) / 2;
+  const peg = keep(Manifold.revolve([counterClockwise(railPegHalfProfile())], 64));
+  const hole = keep(Manifold.union([
+    keep(keep(Manifold.cylinder(top + 2, SKADIS_SCREW_HOLE / 2, SKADIS_SCREW_HOLE / 2, 32)).translate([0, 0, -1])),
+    keep(keep(Manifold.cylinder(sink + 0.01, SKADIS_SCREW_HOLE / 2, SKADIS_SCREW_HEAD / 2 + 0.01, 32)).translate([0, 0, top - sink])),
+  ]));
+  return keep(keep(peg.subtract(hole)).rotate([-90, 0, 0]));
+}
+
 function geometryFromSolid(solid: Solid) {
   const mesh = solid.getMesh();
   const positions: number[] = [];
@@ -1157,7 +1296,7 @@ function skadisPlainGeometry(options: SkadisGeometryOptions) {
     const body = skadisBody(options);
     return boxesToGeometry(body.boxes, body.fillets);
   }
-  if (plan.part === "label") return boxesToGeometry(skadisPlainBoxes(options));
+  if (skadisPartWithoutHooks(plan.part) && plan.part !== "board") return boxesToGeometry(skadisPlainBoxes(options));
   return boxesToGeometry(skadisPlainBoxes(options), skadisHookFillets(plan.width, plan.height, plan.plateBack, plan.gap, plan.fillet));
 }
 

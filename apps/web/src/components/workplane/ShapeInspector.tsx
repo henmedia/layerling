@@ -293,6 +293,13 @@ import {
   MAX_SKADIS_NOTCH_DEPTH,
   SKADIS_LABEL_PLAY,
   SKADIS_LABEL_LIP,
+  MAX_SKADIS_RAIL_DEPTH,
+  MIN_SKADIS_RAIL_DEPTH,
+  MIN_SKADIS_RAIL_HEIGHT,
+  MIN_SKADIS_RAIL_WIDTH,
+  normalizeSkadisRailDepth,
+  skadisPartWithoutHooks,
+  skadisRailSlots,
 } from "@/lib/skadisGeometry";
 import { MAX_DOVETAIL_CLEARANCE, maxDovetailNeckWidth, normalizeDovetailClearance, normalizeDovetailNeckWidth } from "@/lib/dovetailGeometry";
 import { DEFAULT_SKETCH_STROKE, MAX_SKETCH_STROKE_WIDTH, MIN_SKETCH_STROKE_EDGE, MIN_SKETCH_STROKE_WIDTH, normalizeSketchStroke, SKETCH_STROKE_JOINS } from "@/lib/sketchStroke";
@@ -1518,12 +1525,12 @@ const MOTIF_CHOICE = "motif:";
  */
 function skadisPartChoice(shape: WorkplaneShape, onUpdate: ShapeInspectorUpdate): ShapePropertyConfig {
   const part = normalizeSkadisPart(shape.skadisPart);
-  const labels: Record<SkadisPart, MessageKey> = { hook: "skadis.partHook", bin: "skadis.partBin", cup: "skadis.partCup", board: "skadis.partBoard", label: "skadis.partLabel" };
+  const labels: Record<SkadisPart, MessageKey> = { hook: "skadis.partHook", bin: "skadis.partBin", cup: "skadis.partCup", board: "skadis.partBoard", label: "skadis.partLabel", rail: "skadis.partRail", railPeg: "skadis.partRailPeg" };
   return {
     type: "select",
     id: "skadisPart",
     label: t("prop.skadisPart"),
-    hint: t("skadis.fitsHint"),
+    hint: t(part === "rail" || part === "railPeg" ? "skadis.railFitsHint" : "skadis.fitsHint"),
     value: part,
     options: (Object.keys(labels) as SkadisPart[]).map((value) => ({ value, label: t(labels[value]) })),
     onChange: (value) => {
@@ -1536,7 +1543,7 @@ function skadisPartChoice(shape: WorkplaneShape, onUpdate: ShapeInspectorUpdate)
         return;
       }
       const start = SKADIS_PART_START[next];
-      const nextDepth = next === "board" || next === "label" ? start.holder : skadisDepthForHolder(start.holder, clearance);
+      const nextDepth = skadisPartWithoutHooks(next) ? start.holder : skadisDepthForHolder(start.holder, clearance);
       const holds = next === "bin" || next === "cup";
       onUpdate({
         skadisPart: next,
@@ -1636,6 +1643,31 @@ function skadisPartProperties(
       { id: "width", label: t("prop.skadisLabelWidth"), value: width, min: MIN_SKADIS_LABEL, max: MAX_SKADIS_LABEL, step: 0.5, hint: t("skadis.labelPartHint", { lip: SKADIS_LABEL_LIP }), onChange: setWidth },
       { id: "skadisLabelPartHeight", label: t("prop.skadisLabelHeight"), value: depth, min: MIN_SKADIS_LABEL, max: MAX_SKADIS_LABEL, step: 0.5, onChange: (value) => onUpdate({ depth: Math.max(MIN_SKADIS_LABEL, value) }, { resizeAxis: "depth" }) },
       { id: "height", label: t("prop.skadisLabelThickness"), value: shape.height, min: MIN_SKADIS_LABEL_THICKNESS, max: MAX_SKADIS_LABEL_THICKNESS, step: 0.1, onChange: setHeight },
+    ];
+  }
+
+  if (part === "railPeg") {
+    // The peg has one size, the slots' own; only the part can be chosen.
+    return [skadisPartChoice(shape, onUpdate)];
+  }
+
+  if (part === "rail") {
+    // The slot back: its size, which gives the number of slots, and its thickness (the shape's depth).
+    const slots = skadisRailSlots(width).length;
+    return [
+      skadisPartChoice(shape, onUpdate),
+      { id: "width", label: t("prop.width"), value: width, min: MIN_SKADIS_RAIL_WIDTH, max: 1000, hint: t("skadis.railLayoutHint", { slots }), onChange: setWidth },
+      { id: "height", label: t("prop.height"), value: shape.height, min: MIN_SKADIS_RAIL_HEIGHT, max: 1000, onChange: setHeight },
+      {
+        id: "skadisRailDepth",
+        label: t("prop.skadisRailDepth"),
+        value: normalizeSkadisRailDepth(depth),
+        min: MIN_SKADIS_RAIL_DEPTH,
+        max: MAX_SKADIS_RAIL_DEPTH,
+        step: 0.5,
+        hint: t("skadis.railDepthHint", { min: MIN_SKADIS_RAIL_DEPTH }),
+        onChange: (value) => onUpdate({ depth: normalizeSkadisRailDepth(value) }, { resizeAxis: "depth" }),
+      },
     ];
   }
 

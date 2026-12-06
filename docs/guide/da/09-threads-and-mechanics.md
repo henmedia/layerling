@@ -261,6 +261,12 @@ Kasse og krus får flere kroge, når de bliver større: trukket bredere får de 
 
 Tavlen har slidser på 5 × 15 mm i søjler med 20 mm imellem, hver anden søjle 20 mm højere, og slidserne i en søjle med 40 mm imellem, som på almindelige hulplader, så kroge til dem fra butikken og fra biblioteket passer i den. Bredde og højde er tavlens; slidserne fylder den ud, centreret, mindst 7,5 mm fra kanten. {{ui:prop.skadisBoard}} er 5 mm, som på almindelige hulplader. {{ui:prop.skadisScrewHoles}} sætter et undersænket hul til en 4 mm-skrue i hvert hjørne, hvor en søjle ikke har nogen slids, med en rund afstandsklods bagved, der holder tavlen væk fra væggen; {{ui:prop.skadisSpacer}} er 8 mm, medmindre du ændrer værdien: krogene rækker ca. 4 mm ind bag tavlen og skal have plads dér. {{ui:prop.skadisClearance}} gør slidserne så meget større pr. side, fordi printede huller bliver lidt mindre. En tavle, der er større end din printers plade, kan deles med værktøjet {{ui:editor.tool.split}}. Print tavlen liggende på forsiden med afstandsklodserne opad.
 
+### Rillebagside og knap
+
+{{ui:shape.skadisRail}} og {{ui:shape.skadisRailPeg}} er til den anden udbredte slags væg, med 25 mm-gitter, hvor dele skubbes ned over runde knapper i stedet for at hænge i huller. Bagsiden er en plade med lodrette riller i bagsiden, 25 mm fra hinanden og centreret, så mange som bredden rummer; linjen under bredden siger hvor mange. Hver rille er åben foroven, 15,3 mm bred på bagsiden, udvider sig i 45° til 20,3 mm og er 5 mm dyb, med et rundt stop 12,5 mm over underkanten. {{ui:prop.skadisRailDepth}} er pladens tykkelse, mindst 6,5 mm. Sæt det, den skal holde, mod forsiden og gruppér de to, som med krogen.
+
+{{ui:shape.skadisRailPeg}} har én størrelse, 20 mm bred og 4,8 mm høj, med et forsænket hul til en 4 mm-skrue: skru den på en væg eller en planke, eller brug knapperne på sådan en væg. Print bagsiden liggende på forsiden med rillerne opad og knappen stående på halsen; ingen af dem skal have støtte.
+
 ## Hængsel
 
 {{ui:shape.hinge}} printer i ét stykke og bevæger sig bagefter (print-in-place): to blade der ligger åbne fladt på pladen, med skiftende led på én akse mellem dem. Pinden hører til det bagerste blad og løber med spil gennem det forreste blads led. Du sætter {{ui:prop.hingeLength}}, {{ui:prop.hingeOpenWidth}} og {{ui:prop.hingeKnuckleDiameter}}, plus antallet af {{ui:prop.hingeKnuckles}} (ulige, så pinden holdes i begge ender), {{ui:prop.hingePinDiameter}} og {{ui:prop.hingeLeafThickness}}.
