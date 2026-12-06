@@ -4,6 +4,7 @@ import { rememberManifoldRuntime } from "@/lib/manifoldHandle";
 import {
   ARCH_PART_LIBRARY_ENTRIES,
   ARCH_PART_MODELS,
+  archPartBuild,
   archPartModelText,
   archPartNaturalSize,
   archPartOffers,
@@ -409,7 +410,7 @@ describe("building parts (archPart)", () => {
     expect(archPartPieces({ ...shape, ...archPartNaturalSize(shape) })).toEqual([]);
   });
   it("does not tear a closed shell open when it takes the chimney pot and the bay window glass apart (#2472)", () => {
-    for (const [id, extra] of [["cottage_aussenkamin", { archPartHollow: true }], ["cottage_aussenkamin", { archPartHollow: false }], ["erker", { archPartOpenPanes: false }]] as const) {
+    for (const [id, extra] of [["cottage_aussenkamin", { archPartHollow: true }], ["cottage_aussenkamin", { archPartHollow: false }], ["erker", { archPartOpenPanes: false }], ["gotik_portal_wimperg", {}]] as const) {
       const shape = part({ archPartModel: id, ...extra });
       const sized = { ...shape, ...archPartNaturalSize(shape) };
       for (const piece of archPartPieces(sized)) {
@@ -418,6 +419,16 @@ describe("building parts (archPart)", () => {
         const solid = new manifold.Manifold(mesh);
         expect(solid.status(), `${id} ${piece.color}`).toBe("NoError");
         expect(solid.volume(), `${id} ${piece.color}`).toBeGreaterThan(0);
+      }
+    }
+  });
+  it("builds every part of the catalogue from closed bodies only, so Separate Parts loses no piece (#2472)", () => {
+    for (const model of ARCH_PART_MODELS) {
+      for (const pose of ["mount", "print"] as const) {
+        const build = archPartBuild({ archPartModel: model.id, archPartPose: pose });
+        const joined = unionArchPartShells(manifold, build.positions, build.pieces);
+        expect(joined, `${model.id} ${pose}`).not.toBeNull();
+        expect(joined!.open, `${model.id} ${pose}`).toEqual([]);
       }
     }
   });
