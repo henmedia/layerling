@@ -57,6 +57,8 @@ export function vaseSettingsChanges(settings: unknown): Partial<VaseSettings> {
     changes.drainCenterDiameter = full.drainCenterDiameter;
     changes.drainStartAngle = full.drainStartAngle;
   }
+  // The same for the recesses for feet (#2440): without a start angle they read as saved before and sit half a step round.
+  if ("rubberFeet" in changes) changes.rubberFootStartAngle = full.rubberFootStartAngle;
   return changes as Partial<VaseSettings>;
 }
 
