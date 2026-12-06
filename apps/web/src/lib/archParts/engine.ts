@@ -1542,7 +1542,13 @@ export function addFittedArchMuntins(mb: MeshBuilder, spIn: ArchSpec, spOut: Arc
 function addArchRingFrame(mb: MeshBuilder, innerLoop: readonly Pt[], outerLoop: readonly Pt[], z0: number, z1: number, color: Color) {
   for (let i = 0; i < innerLoop.length; i++) {
     const j = (i + 1) % innerLoop.length;
-    mb.addExtrudedZ([innerLoop[i], outerLoop[i], outerLoop[j], innerLoop[j]], z0, z1, color, true, 0.95);
+    const quad: Pt[] = [innerLoop[i], outerLoop[i], outerLoop[j], innerLoop[j]];
+    // Where both arches stand on the same line (the Gothic portal's outer step), the segment along that line has no
+    // area: extruded it would only be a flat sheet that is not a closed body, which Separate Parts has to leave out.
+    let area2 = 0;
+    for (let k = 0; k < 4; k++) area2 += quad[k][0] * quad[(k + 1) % 4][1] - quad[(k + 1) % 4][0] * quad[k][1];
+    if (Math.abs(area2) < 1e-9) continue;
+    mb.addExtrudedZ(quad, z0, z1, color, true, 0.95);
   }
 }
 
