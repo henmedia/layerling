@@ -5,10 +5,12 @@ import {
   drawingExtent,
   drawingPicture,
   normalizeToolInsertSettings,
+  pocketContains,
   pocketOutline,
   pocketPathData,
   pocketRingPoints,
   pocketSketchProfile,
+  pocketsWithout,
   svgUnitInMm,
   TOOL_INSERT_DEFAULTS,
   toolField,
@@ -118,6 +120,47 @@ describe("toolField and pocketOutline", () => {
     expect(Math.abs(box!.maxX - box!.minX - 40)).toBeLessThan(0.5);
     // A full round: every point of the line lies at the ring's outer edge, none in its hole or its slit.
     pocketRingPoints(rings[0]).forEach(({ x, y }) => expect(Math.abs(Math.hypot(x - 40, y - 30) - 20)).toBeLessThan(0.5));
+  });
+
+  it("smooths a ragged edge into a straight one, without cutting into the tool (#2427)", () => {
+    // The bar, its top edge ragged: a notch of 1 mm deep and 1.5 mm wide every 3 mm, as a poorly lit photo leaves it.
+    const ragged = sheet(120, 70, (x, y) => (inBox(x, y, 30, 25, 60, 20) && !(x > 33 && x < 87 && y < 26 && x % 3 < 1.5) ? STEEL : null));
+    const field = toolField(ragged, 60);
+    const topOf = (smoothing: number) => {
+      const { rings } = pocketOutline(field, 0, smoothing);
+      expect(rings).toHaveLength(1);
+      return pocketRingPoints(rings[0]).filter(({ x, y }) => x > 36 && x < 84 && y < 35).map(({ y }) => y);
+    };
+    const rough = topOf(0);
+    expect(Math.max(...rough) - Math.min(...rough)).toBeGreaterThan(0.7);
+    const smooth = topOf(2);
+    expect(Math.max(...smooth) - Math.min(...smooth)).toBeLessThan(0.3);
+    expect(Math.max(...smooth)).toBeLessThan(25.3);
+    // Every spot of the tool lies inside the smoothed pocket: it only grows.
+    const { rings } = pocketOutline(field, 0, 2);
+    for (let x = 30.3; x < 90; x += 0.7) for (const y of [25.3, 35, 44.7]) expect(pocketContains(rings[0], { x, y })).toBe(true);
+  });
+
+  it("smooths every pocket on its own, so two tools near each other keep a pocket each", () => {
+    const two = sheet(120, 70, (x, y) => (inBox(x, y, 10, 10, 40, 15) || inBox(x, y, 10, 31, 40, 15) ? STEEL : null));
+    const field = toolField(two, 60);
+    expect(pocketOutline(field, 1, 5).rings).toHaveLength(2);
+    // A straight tool is left as it is.
+    const plain = pocketOutline(field, 1, 0).box!;
+    const smoothed = pocketOutline(field, 1, 5).box!;
+    expect(Math.abs(smoothed.minX - plain.minX) + Math.abs(smoothed.maxY - plain.maxY)).toBeLessThan(0.3);
+  });
+
+  it("takes out the pockets a spot lies in, and keeps the rest", () => {
+    const picture = sheet(120, 70, (x, y) => (inBox(x, y, 30, 25, 60, 20) || inBox(x, y, 100, 10, 6, 6) ? STEEL : null));
+    const outline = pocketOutline(toolField(picture, 60), 0.5);
+    expect(outline.rings).toHaveLength(2);
+    expect(pocketsWithout(outline, [])).toBe(outline);
+    const kept = pocketsWithout(outline, [{ x: 103, y: 13 }]);
+    expect(kept.rings).toHaveLength(1);
+    expect(kept.box!.maxX).toBeLessThan(91);
+    // A spot on the paper takes nothing out.
+    expect(pocketsWithout(outline, [{ x: 10, y: 60 }]).rings).toHaveLength(2);
   });
 
   it("leaves out specks and takes a coloured tool as well as a dark one", () => {

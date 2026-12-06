@@ -14,8 +14,9 @@ import type { SketchPoint, SketchProfile, SketchSegment } from "@/types/layerlin
  * (a lamp at one side makes the far side of the sheet darker), and counts as tool from a set distance on;
  * specks are dropped, narrow gaps closed and holes filled, since a pocket has no islands. From that the
  * distance of every pixel to the tools' edge is worked out once. The pocket's outline is then the line at
- * the distance of the clearance - growing a shape evenly all round is exactly that - and is traced into
- * few points with curves between them, as a person would draw it (pictureTrace).
+ * the distance of the clearance - growing a shape evenly all round is exactly that - may be smoothed, its dents
+ * and ragged steps filled, and is traced into few points with curves between them, as a person would draw it
+ * (pictureTrace). A pocket found where there is no tool - a speck, a shadow - can be taken out.
  *
  * The tray is a box with rounded corners, as large as the pockets and a rim need or of a size typed in to
  * fit a drawer, or a Gridfinity bin filled to its top with as many cells as the pockets take. The pockets' rims may
@@ -37,6 +38,12 @@ export type ToolInsertSettings = {
   sensitivity: number;
   /** The room round each tool, in mm. */
   clearance: number;
+  /**
+   * How much the pockets' outlines are smoothed, in mm: dents and notches narrower than twice this are filled, as a
+   * ball of this radius rolled round the outside would leave them (#2427). A ragged edge in a photo becomes a clean,
+   * straight one; the pockets only grow, so a tool still fits. 0: as found.
+   */
+  smoothing: number;
   /** How deep the pockets are, in mm. */
   pocketDepth: number;
   /** The material left under the pockets, in mm; a Gridfinity bin has at least this above its feet. */
@@ -59,6 +66,7 @@ export type ToolInsertSettings = {
 
 export const MIN_TOOL_INSERT_CLEARANCE = 0;
 export const MAX_TOOL_INSERT_CLEARANCE = 5;
+export const MAX_TOOL_INSERT_SMOOTHING = 5;
 export const MIN_TOOL_INSERT_POCKET_DEPTH = 1;
 export const MAX_TOOL_INSERT_POCKET_DEPTH = 120;
 export const MIN_TOOL_INSERT_FLOOR = 0.6;
@@ -79,6 +87,7 @@ export const TOOL_INSERT_DEFAULTS: ToolInsertSettings = {
   base: "box",
   sensitivity: 60,
   clearance: 0.5,
+  smoothing: 0,
   pocketDepth: 10,
   floor: 2,
   chamfer: 0,
@@ -103,6 +112,7 @@ export function normalizeToolInsertSettings(input: Partial<ToolInsertSettings> |
     base: input?.base === "gridfinity" ? "gridfinity" : "box",
     sensitivity: Math.round(within(input?.sensitivity, 0, 100, base.sensitivity)),
     clearance: hundredth(within(input?.clearance, MIN_TOOL_INSERT_CLEARANCE, MAX_TOOL_INSERT_CLEARANCE, base.clearance)),
+    smoothing: hundredth(within(input?.smoothing, 0, MAX_TOOL_INSERT_SMOOTHING, base.smoothing)),
     pocketDepth: hundredth(within(input?.pocketDepth, MIN_TOOL_INSERT_POCKET_DEPTH, MAX_TOOL_INSERT_POCKET_DEPTH, base.pocketDepth)),
     floor: hundredth(within(input?.floor, MIN_TOOL_INSERT_FLOOR, MAX_TOOL_INSERT_FLOOR, base.floor)),
     chamfer: hundredth(within(input?.chamfer, 0, MAX_TOOL_INSERT_CHAMFER, base.chamfer)),
@@ -344,7 +354,8 @@ export function toolField(picture: ToolPicture, sensitivity: number): ToolField 
   const { pixels, pixelsPerMm } = picture;
   const difference = paperDifference(pixels, picture.outside);
   const limit = differenceAt(sensitivity);
-  const pad = Math.ceil((MAX_TOOL_INSERT_CLEARANCE + CLOSED_GAP) * pixelsPerMm) + 4;
+  // Room for the largest clearance and the smoothing round it, so a pocket at the picture's edge is still found whole.
+  const pad = Math.ceil((MAX_TOOL_INSERT_CLEARANCE + MAX_TOOL_INSERT_SMOOTHING + CLOSED_GAP) * pixelsPerMm) + 4;
   const width = pixels.width + 2 * pad;
   const height = pixels.height + 2 * pad;
   let tools = new Uint8Array(width * height);
@@ -415,17 +426,84 @@ function boxOfRings(rings: readonly PocketRing[]): PocketBox | null {
 }
 
 /**
- * The pockets for the tools at a clearance: the line that far from the tools' edge, traced into corners and
- * curves. The field is handed to the tracer as a grey picture, dark inside the line, its greys telling
- * where between two pixels the line runs.
+ * How far every pixel lies outside the pockets at `line` pixels from the tools, in pixels (below zero inside), each
+ * pocket closed with a ball of `reach` pixels: grown by it and set back by as much, so what the growing filled - a
+ * dent, a notch, the ragged steps of an edge - stays filled. Every pocket is closed on its own, so two pockets near
+ * each other are not joined; and the result is never less than the pocket, so a tool still fits.
  */
-export function pocketOutline(field: ToolField, clearance: number): PocketOutline {
+function closedPocketDistance(field: ToolField, line: number, reach: number) {
+  const { width, height, distance } = field;
+  const out = new Float32Array(distance.length);
+  for (let index = 0; index < distance.length; index += 1) out[index] = distance[index] - line;
+  if (reach < 0.5) return out;
+  const seen = new Uint8Array(distance.length);
+  const stack = new Int32Array(distance.length);
+  const margin = Math.ceil(reach) + 2;
+  for (let start = 0; start < distance.length; start += 1) {
+    if (seen[start] || out[start] > 0) continue;
+    // One pocket: its pixels, joined side by side, and the box round them.
+    let top = 0;
+    let size = 0;
+    stack[top++] = start;
+    seen[start] = 1;
+    let minX = width;
+    let minY = height;
+    let maxX = 0;
+    let maxY = 0;
+    while (size < top) {
+      const index = stack[size++];
+      const x = index % width;
+      const y = (index - x) / width;
+      minX = Math.min(minX, x); maxX = Math.max(maxX, x); minY = Math.min(minY, y); maxY = Math.max(maxY, y);
+      const visit = (next: number) => {
+        if (seen[next] || out[next] > 0) return;
+        seen[next] = 1;
+        stack[top++] = next;
+      };
+      if (x > 0) visit(index - 1);
+      if (x < width - 1) visit(index + 1);
+      if (y > 0) visit(index - width);
+      if (y < height - 1) visit(index + width);
+    }
+    const left = Math.max(0, minX - margin);
+    const upper = Math.max(0, minY - margin);
+    const cropWidth = Math.min(width, maxX + margin + 1) - left;
+    const cropHeight = Math.min(height, maxY + margin + 1) - upper;
+    const pocket = new Uint8Array(cropWidth * cropHeight);
+    for (let entry = 0; entry < size; entry += 1) {
+      const index = stack[entry];
+      const x = index % width;
+      pocket[((index - x) / width - upper) * cropWidth + x - left] = 1;
+    }
+    const grown = distanceToMarked(pocket, cropWidth, cropHeight);
+    const beyond = new Uint8Array(pocket.length);
+    for (let index = 0; index < beyond.length; index += 1) beyond[index] = grown[index] > reach ? 1 : 0;
+    const back = distanceToMarked(beyond, cropWidth, cropHeight);
+    for (let y = 0; y < cropHeight; y += 1) {
+      for (let x = 0; x < cropWidth; x += 1) {
+        // The closed pocket's edge lies `reach` in from the grown one's, half a pixel from the middles either side.
+        const index = (y + upper) * width + x + left;
+        out[index] = Math.min(out[index], reach + 0.5 - back[y * cropWidth + x]);
+      }
+    }
+  }
+  return out;
+}
+
+/**
+ * The pockets for the tools at a clearance: the line that far from the tools' edge, smoothed by `smoothing` mm,
+ * traced into corners and curves. The field is handed to the tracer as a grey picture, dark inside the line, its
+ * greys telling where between two pixels the line runs.
+ */
+export function pocketOutline(field: ToolField, clearance: number, smoothing = 0): PocketOutline {
   if (field.area <= 0) return { rings: [], box: null };
   const { width, height, pad, pixelsPerMm } = field;
   const line = Math.min(MAX_TOOL_INSERT_CLEARANCE, Math.max(0, clearance)) * pixelsPerMm;
+  const reach = Math.min(MAX_TOOL_INSERT_SMOOTHING, Math.max(0, smoothing)) * pixelsPerMm;
+  const outside = closedPocketDistance(field, line, reach);
   const data = new Uint8ClampedArray(width * height * 4);
-  for (let index = 0; index < field.distance.length; index += 1) {
-    const grey = 127.5 + (field.distance[index] - line) * DISTANCE_SLOPE;
+  for (let index = 0; index < outside.length; index += 1) {
+    const grey = 127.5 + outside[index] * DISTANCE_SLOPE;
     data[index * 4] = grey;
     data[index * 4 + 1] = grey;
     data[index * 4 + 2] = grey;
@@ -458,6 +536,29 @@ export function pocketPathData(outline: Pick<PocketOutline, "rings">) {
     });
     return `${parts.join("")}Z`;
   }).join("");
+}
+
+/** Whether a spot lies inside a pocket's outline, in mm of the picture. */
+export function pocketContains(ring: PocketRing, spot: TracePoint) {
+  const points = pocketRingPoints(ring);
+  let inside = false;
+  for (let index = 0, last = points.length - 1; index < points.length; last = index, index += 1) {
+    const a = points[index];
+    const b = points[last];
+    if ((a.y > spot.y) !== (b.y > spot.y) && spot.x < ((b.x - a.x) * (spot.y - a.y)) / (b.y - a.y) + a.x) inside = !inside;
+  }
+  return inside;
+}
+
+/**
+ * The pockets without those taken out (#2427): a pocket with one of the spots in it is left out - a speck, a shadow or a
+ * mark on the paper that was taken for a tool. Spots, not the pockets themselves, are kept, so a pocket stays out when
+ * the outlines are found again at another clearance.
+ */
+export function pocketsWithout(outline: PocketOutline, spots: readonly TracePoint[]): PocketOutline {
+  if (!spots.length) return outline;
+  const rings = outline.rings.filter((ring) => !spots.some((spot) => pocketContains(ring, spot)));
+  return rings.length === outline.rings.length ? outline : { rings, box: boxOfRings(rings) };
 }
 
 /** Why an insert cannot be made as it is set: no tool found, the typed size too small, or more than a bin takes. */

@@ -71,6 +71,7 @@ import {
   MAX_TOOL_INSERT_CORNER_RADIUS,
   MAX_TOOL_INSERT_FLOOR,
   MAX_TOOL_INSERT_CHAMFER,
+  MAX_TOOL_INSERT_SMOOTHING,
   MAX_TOOL_INSERT_GRIP,
   MAX_TOOL_INSERT_GRIPS,
   MAX_TOOL_INSERT_POCKET_DEPTH,
@@ -19067,7 +19068,7 @@ export function LayerlingEditor({
         const inRange = (value: unknown, min: number, max: number) => typeof value === "number" && Number.isFinite(value) && value >= min && value <= max;
         const ranges: Array<[keyof typeof params & string, number, number]> = [
           ["sensitivity", 0, 100], ["clearance", MIN_TOOL_INSERT_CLEARANCE, MAX_TOOL_INSERT_CLEARANCE], ["pocketDepth", MIN_TOOL_INSERT_POCKET_DEPTH, MAX_TOOL_INSERT_POCKET_DEPTH],
-          ["floor", MIN_TOOL_INSERT_FLOOR, MAX_TOOL_INSERT_FLOOR], ["chamfer", 0, MAX_TOOL_INSERT_CHAMFER], ["rim", MIN_TOOL_INSERT_RIM, MAX_TOOL_INSERT_RIM], ["width", MIN_TOOL_INSERT_SIZE, MAX_TOOL_INSERT_SIZE], ["depth", MIN_TOOL_INSERT_SIZE, MAX_TOOL_INSERT_SIZE],
+          ["floor", MIN_TOOL_INSERT_FLOOR, MAX_TOOL_INSERT_FLOOR], ["chamfer", 0, MAX_TOOL_INSERT_CHAMFER], ["smoothing", 0, MAX_TOOL_INSERT_SMOOTHING], ["rim", MIN_TOOL_INSERT_RIM, MAX_TOOL_INSERT_RIM], ["width", MIN_TOOL_INSERT_SIZE, MAX_TOOL_INSERT_SIZE], ["depth", MIN_TOOL_INSERT_SIZE, MAX_TOOL_INSERT_SIZE],
           ["cornerRadius", 0, MAX_TOOL_INSERT_CORNER_RADIUS], ["gripDiameter", MIN_TOOL_INSERT_GRIP, MAX_TOOL_INSERT_GRIP], ["drawingWidth", MIN_DRAWING_WIDTH, MAX_DRAWING_WIDTH],
           ["paperWidth", MIN_PAPER_SIDE, MAX_PAPER_SIDE], ["paperHeight", MIN_PAPER_SIDE, MAX_PAPER_SIDE],
         ];
@@ -19116,13 +19117,14 @@ export function LayerlingEditor({
           ...(typeof params.pocketDepth === "number" ? { pocketDepth: params.pocketDepth } : {}),
           ...(typeof params.floor === "number" ? { floor: params.floor } : {}),
           ...(typeof params.chamfer === "number" ? { chamfer: params.chamfer } : {}),
+          ...(typeof params.smoothing === "number" ? { smoothing: params.smoothing } : {}),
           ...(typeof params.rim === "number" ? { rim: params.rim } : {}),
           ...(typeof params.width === "number" && typeof params.depth === "number" ? { fixedSize: true, width: params.width, depth: params.depth } : {}),
           ...(typeof params.cornerRadius === "number" ? { cornerRadius: params.cornerRadius } : {}),
           ...(typeof params.gripDiameter === "number" ? { gripDiameter: params.gripDiameter } : {}),
           ...(params.gripShape === "round" ? { gripShape: "round" as const } : {}),
         });
-        const outline = pocketOutline(toolField(picture, draft.sensitivity), draft.clearance);
+        const outline = pocketOutline(toolField(picture, draft.sensitivity), draft.clearance, draft.smoothing);
         const plan = toolInsertPlan(draft, outline.box);
         // Grips are given from the insert's middle, as the finished body is measured; the picture counts from its corner.
         const grips = params.grips === undefined ? [] : Array.isArray(params.grips) ? params.grips : null;

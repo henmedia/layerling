@@ -214,15 +214,18 @@ Do zdjęcia połóż narzędzia na kartce papieru na ciemniejszym stole, tak jak
 
 {{ui:toolInsert.view.sheet}} w polu {{ui:toolInsert.view}} pokazuje zdjęcie z ramką wokół kartki. Jeśli któryś róg ramki się nie zgadza albo nie znaleziono kartki, przeciągnij cztery rogi na rogi kartki. Róg, który zdjęcie ucięło, można przeciągnąć na szary margines wokół zdjęcia, tam, gdzie leży; część kartki, której zdjęcie nie pokazuje, liczy się jako pusty papier. {{ui:toolInsert.view.pockets}} pokazuje wyprostowaną kartkę z narysowanymi gniazdami. {{ui:toolInsert.sensitivity}} ustala, ile ze zdjęcia liczy się jako narzędzie: zwiększ ją, gdy jasne lub błyszczące narzędzie jest uchwycone tylko częściowo, a zmniejsz, gdy łapią się też cienie. Drobne plamki są pomijane, a otwór w narzędziu, na przykład oczko klucza oczkowego, jest wypełniany, więc narzędzie leży w jednym gnieździe.
 
+Jeśli coś, co nie jest narzędziem, zostało za nie wzięte - plama, cień, znak na papierze - wybierz {{ui:toolInsert.clickMode.pocket}} w {{ui:toolInsert.clickMode}} i kliknij w jego gniazdo: zostanie narysowane linią przerywaną i pominięte we wkładce. Drugie kliknięcie je przywraca. Przycisk w prawym górnym rogu obrazu ({{ui:toolInsert.enlarge}}) pokazuje obraz w dużym rozmiarze nad edytorem, aby dokładnie ustawić narożniki i wgłębienia na palec; ten sam przycisk lub Escape znów go zmniejsza.
+
 W pliku SVG każdy zamknięty kontur to jedno narzędzie. {{ui:toolInsert.drawingWidth}} ustala, jak szeroki jest cały rysunek w mm; na początku jest tam własny rozmiar pliku SVG.
 
 Pozostałe ustawienia są takie same w obu przypadkach:
 
 - **{{ui:toolInsert.clearance}}:** odstęp między narzędziem a ścianką jego gniazda, od 0 do 5 mm. Przy 0,5 mm narzędzie łatwo wchodzi i wychodzi, a mimo to się nie przesuwa. Narzędzia leżące bliżej siebie niż dwukrotność tego odstępu mają wspólne gniazdo.
+- **{{ui:toolInsert.smoothing}}:** wygładza obrysy gniazd, od 0 do 5 mm. Wgniecenia i postrzępione schodki węższe niż dwukrotność tej wartości są wypełniane, więc szorstka krawędź na zdjęciu daje czyste, proste gniazdo. Gniazda tylko rosną, więc każde narzędzie nadal się zmieści; szczelina węższa niż dwukrotność, jak szczęki klucza płaskiego, też zostaje wypełniona. 0 zostawia obrysy takie, jak znaleziono.
 - **{{ui:toolInsert.pocketDepth}}:** jak głębokie są gniazda, od 1 do 120 mm. Wszystkie gniazda są jednakowo głębokie; mniej więcej połowa grubości najgrubszego narzędzia dobrze je trzyma, a nadal łatwo je chwycić.
 - **{{ui:toolInsert.floor}}:** to, co zostaje pod gniazdami, od 0,6 mm.
 - **{{ui:toolInsert.chamfer}}:** fazuje górne krawędzie gniazd pod kątem 45°, od 0 do 5 mm, by narzędzie łatwiej wpadało. Przy 0 krawędź zostaje prosta. Faza powstaje w stopniach po 0,2 mm, po jednej warstwie wydruku, i nigdy nie przecina boku wkładki.
-- **{{ui:toolInsert.gripDiameter}}:** szerokość wgłębień na palec, od 8 do 50 mm. Kliknij w obraz {{ui:toolInsert.view.pockets}}, aby dodać okrągłe wgłębienie tak głębokie jak gniazda, żeby palec wszedł pod narzędzie - najlepiej w poprzek trzonu, w połowie obok niego. Przeciągnij wgłębienie, aby je przesunąć, kliknij je ponownie, aby je usunąć; może ich być do 24.
+- **{{ui:toolInsert.gripDiameter}}:** szerokość wgłębień na palec, od 8 do 50 mm. Kliknij w obraz {{ui:toolInsert.view.pockets}}, aby dodać okrągłe wgłębienie tak głębokie jak gniazda, żeby palec wszedł pod narzędzie - najlepiej w poprzek trzonu, w połowie obok niego. Przeciągnij wgłębienie, aby je przesunąć, kliknij je ponownie, aby je usunąć; może ich być do 24. Kropka oznacza środek każdego wgłębienia, a przerywany okrąg pokazuje, gdzie następne kliknięcie je doda.
 - **{{ui:toolInsert.gripShape}}:** {{ui:toolInsert.gripShape.straight}} idzie pionowo w dół z płaskim dnem; {{ui:toolInsert.gripShape.round}} wydrąża wgłębienie jak miseczkę aż do dna gniazd, co jest wygodniejsze dla palca.
 
 W polu {{ui:toolInsert.base}} wybierasz, do czego jest wkładka:

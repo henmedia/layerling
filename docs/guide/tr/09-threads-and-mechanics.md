@@ -214,15 +214,18 @@ Fotoğraf için aletleri daha koyu bir masanın üzerindeki bir kâğıda, yuvad
 
 {{ui:toolInsert.view}} altındaki {{ui:toolInsert.view.sheet}}, fotoğrafı kâğıdın çevresinde bir çerçeveyle gösterir. Çerçevenin bir köşesi kaymışsa ya da hiç kâğıt bulunmadıysa, dört köşeyi kâğıdın köşelerine sürükleyin. Fotoğrafın dışında kalan bir köşe, fotoğrafın çevresindeki gri kenara, bulunduğu yere sürüklenebilir; kâğıdın fotoğrafta görünmeyen kısmı boş kâğıt sayılır. {{ui:toolInsert.view.pockets}}, düzeltilmiş kâğıdı üzerine çizilmiş yuvalarla gösterir. {{ui:toolInsert.sensitivity}}, fotoğrafın ne kadarının alet sayılacağını belirler: açık renkli ya da parlak bir alet kısmen kaçırılıyorsa artırın, gölgeler de alınıyorsa azaltın. Küçük lekeler dışarıda kalır ve bir aletteki delik, örneğin bir yıldız anahtarın gözü, doldurulur; böylece alet tek bir yuvada durur.
 
+Alet olmayan bir şey alet sanıldıysa - bir leke, bir gölge, kâğıttaki bir iz - {{ui:toolInsert.clickMode}} altında {{ui:toolInsert.clickMode.pocket}} seçeneğini seçin ve onun cebine tıklayın: cep kesikli çizilir ve tepsiye alınmaz. İkinci tıklama geri getirir. Resmin sağ üst köşesindeki düğme ({{ui:toolInsert.enlarge}}) resmi düzenleyicinin üzerinde büyük gösterir; böylece köşeleri ve tutma oyuklarını tam yerine koyabilirsiniz. Aynı düğme ya da Escape onu yeniden küçültür.
+
 Bir SVG dosyasında her kapalı dış hat bir alettir. {{ui:toolInsert.drawingWidth}}, çizimin tamamının mm cinsinden genişliğini belirler; SVG'nin kendi boyutuyla başlar.
 
 Diğer ayarlar ikisinde de aynıdır:
 
 - **{{ui:toolInsert.clearance}}:** bir aletle yuvasının duvarı arasındaki boşluk, 0 ile 5 mm arası. 0,5 mm ile alet kaymadan kolayca girip çıkar. Birbirine bu boşluğun iki katından daha yakın duran aletler aynı yuvayı paylaşır.
+- **{{ui:toolInsert.smoothing}}:** ceplerin hatlarını yumuşatır, 0 ile 5 mm arası. Bu değerin iki katından dar çukurlar ve tırtıklı basamaklar doldurulur; böylece fotoğraftaki pürüzlü bir kenar temiz, düz bir cep verir. Cepler yalnızca büyür, bu yüzden her alet yine sığar; değerin iki katından dar bir aralık, örneğin bir açık ağız anahtarın ağzı, de doldurulur. 0 hatları bulunduğu gibi bırakır.
 - **{{ui:toolInsert.pocketDepth}}:** yuvaların derinliği, 1 ile 120 mm arası. Bütün yuvalar aynı derinliktedir; en kalın aletin kalınlığının yaklaşık yarısı onu iyi tutar ve yine de kolayca kavranmasını sağlar.
 - **{{ui:toolInsert.floor}}:** yuvaların altında kalan kısım, 0,6 mm'den başlar.
 - **{{ui:toolInsert.chamfer}}:** ceplerin üst kenarlarına 45° pah kırar, 0 ile 5 mm arası, böylece alet yerine daha kolay oturur. 0 ile kenar düz kalır. Pah 0,2 mm'lik basamaklarla, her biri bir baskı katmanı olarak yapılır ve hiçbir zaman ekin yanını delmez.
-- **{{ui:toolInsert.gripDiameter}}:** parmak oyuklarının genişliği, 8 ile 50 mm arası. Yuvalar kadar derin yuvarlak bir oyuk koymak için {{ui:toolInsert.view.pockets}} resmine tıklayın; böylece bir parmak aletin altına girer - en iyisi bir sapın üzerine çapraz, yarısı sapın yanında. Bir oyuğu taşımak için sürükleyin, kaldırmak için yeniden tıklayın; en fazla 24 tane olabilir.
+- **{{ui:toolInsert.gripDiameter}}:** parmak oyuklarının genişliği, 8 ile 50 mm arası. Yuvalar kadar derin yuvarlak bir oyuk koymak için {{ui:toolInsert.view.pockets}} resmine tıklayın; böylece bir parmak aletin altına girer - en iyisi bir sapın üzerine çapraz, yarısı sapın yanında. Bir oyuğu taşımak için sürükleyin, kaldırmak için yeniden tıklayın; en fazla 24 tane olabilir. Bir nokta her oyuğun ortasını gösterir, kesikli bir daire de sonraki tıklamanın nereye oyuk koyacağını gösterir.
 - **{{ui:toolInsert.gripShape}}:** {{ui:toolInsert.gripShape.straight}} düz aşağı iner ve tabanı düzdür; {{ui:toolInsert.gripShape.round}} oyuğu bir kase gibi cep tabanına kadar oyar, bu parmak için daha rahattır.
 
 {{ui:toolInsert.base}} altında yuvanın ne için olduğunu seçersiniz:

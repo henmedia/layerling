@@ -214,15 +214,18 @@ Valokuvaa varten aseta työkalut paperiarkille tummemmalle pöydälle siihen ase
 
 Kohdan {{ui:toolInsert.view}} valinta {{ui:toolInsert.view.sheet}} näyttää valokuvan ja arkin ympärillä kehyksen. Jos kehyksen kulma on väärässä kohdassa tai arkkia ei löytynyt, vedä neljä kulmaa arkin kulmiin. Kulman, jonka kuva on rajannut pois, voi vetää kuvan ympärillä olevaan harmaaseen reunaan, sinne missä se on; arkin osa, jota kuva ei näytä, lasketaan tyhjäksi paperiksi. Valinta {{ui:toolInsert.view.pockets}} näyttää oikaistun arkin, johon taskut on piirretty. Asetus {{ui:toolInsert.sensitivity}} määrää, kuinka suuri osa kuvasta lasketaan työkaluksi: nosta sitä, kun vaalea tai kiiltävä työkalu löytyy vain osittain, ja laske sitä, kun varjot tulevat mukaan. Pienet täplät jätetään pois, ja työkalussa oleva reikä, kuten silmukka-avaimen silmä, täytetään, joten työkalu on yhdessä taskussa.
 
+Jos jokin, mikä ei ole työkalu, tulkittiin työkaluksi - tahra, varjo tai merkki paperissa -, valitse kohdassa {{ui:toolInsert.clickMode}} {{ui:toolInsert.clickMode.pocket}} ja napsauta sen taskua: se piirretään katkoviivalla eikä tule mukaan sisäosaan. Toinen napsautus palauttaa sen. Kuvan oikean yläkulman painike ({{ui:toolInsert.enlarge}}) näyttää kuvan suurena editorin päällä, jotta kulmat ja sormikolot voi asettaa tarkasti; sama painike tai Escape pienentää sen taas.
+
 SVG-tiedostossa jokainen suljettu ääriviiva on työkalu. Asetus {{ui:toolInsert.drawingWidth}} määrää koko piirroksen leveyden millimetreinä; aluksi se on SVG-tiedoston oma koko.
 
 Muut asetukset ovat samat molemmille:
 
 - **{{ui:toolInsert.clearance}}:** rako työkalun ja sen taskun seinämän välissä, 0–5 mm. 0,5 mm:n raolla työkalun saa helposti paikalleen ja pois, eikä se liu'u ympäriinsä. Työkalut, jotka ovat toisiaan lähempänä kuin kaksi kertaa tämä rako, jakavat yhden taskun.
+- **{{ui:toolInsert.smoothing}}:** tasoittaa taskujen ääriviivat, 0–5 mm. Tätä kaksinkertaista kapeammat kolot ja rosoiset portaat täytetään, joten kuvan karkeasta reunasta tulee siisti, suora tasku. Taskut vain kasvavat, joten jokainen työkalu mahtuu yhä; myös arvon kaksinkertaista kapeampi rako, kuten kiintoavaimen leuat, täytetään. 0 jättää ääriviivat sellaisiksi kuin ne löytyivät.
 - **{{ui:toolInsert.pocketDepth}}:** kuinka syviä taskut ovat, 1–120 mm. Kaikki taskut ovat yhtä syviä; noin puolet paksuimman työkalun paksuudesta pitää sen hyvin paikallaan, ja siihen on silti helppo tarttua.
 - **{{ui:toolInsert.floor}}:** se, mitä taskujen alle jää, vähintään 0,6 mm.
 - **{{ui:toolInsert.chamfer}}:** viistää taskujen yläreunat 45°:n kulmaan, 0–5 mm, jotta työkalu putoaa paikalleen helpommin. Arvolla 0 reuna jää suoraksi. Viiste tehdään 0,2 mm:n portain, yksi tulostuskerros kerrallaan, eikä se koskaan leikkaa alustan kyljen läpi.
-- **{{ui:toolInsert.gripDiameter}}:** sormikolojen leveys, 8–50 mm. Napsauta näkymän {{ui:toolInsert.view.pockets}} kuvaa lisätäksesi pyöreän, taskujen syvyisen kolon, jotta sormi pääsee työkalun alle – parhaiten varren poikki, puoliksi sen vieressä. Siirrä koloa vetämällä ja poista se napsauttamalla sitä uudelleen; koloja voi olla enintään 24.
+- **{{ui:toolInsert.gripDiameter}}:** sormikolojen leveys, 8–50 mm. Napsauta näkymän {{ui:toolInsert.view.pockets}} kuvaa lisätäksesi pyöreän, taskujen syvyisen kolon, jotta sormi pääsee työkalun alle – parhaiten varren poikki, puoliksi sen vieressä. Siirrä koloa vetämällä ja poista se napsauttamalla sitä uudelleen; koloja voi olla enintään 24. Piste merkitsee kunkin kolon keskikohdan, ja katkoviivainen ympyrä näyttää, mihin seuraava napsautus asettaa kolon.
 - **{{ui:toolInsert.gripShape}}:** {{ui:toolInsert.gripShape.straight}} menee suoraan alas tasaisella pohjalla; {{ui:toolInsert.gripShape.round}} kovertaa kolon kulhon tavoin taskujen pohjaan asti, mikä on sormelle mukavampi.
 
 Kohdassa {{ui:toolInsert.base}} valitset, mihin sisäosa tulee:
