@@ -23,6 +23,10 @@ code still carries it - so a lower number further down is older, not newer.
 
 - **Earlier versions scrolls again (#2411, danynos):** With more versions than fit, the list in the "Earlier versions" window was cut off at the bottom with no scrollbar, and the footer went with it. The list now scrolls under the window's header. Opened from the export window in the editor, the window also lay partly under the export window, which covered its scrollbar, buttons and footer; it now opens above it.
 
+### Tube
+
+- **The Tube's washer list says Washer size (Discussion #2476, @BigToyBox):** In English the list read just "Washer", which looked like the shape's name; it now says "Washer size".
+
 ### Development
 
 - **CAD kernel occt-wasm 5.25.0 (from 5.24.1):** adds `castRays`, which layerling does not use yet; nothing else changes.

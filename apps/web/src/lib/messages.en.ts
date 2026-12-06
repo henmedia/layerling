@@ -4204,7 +4204,7 @@ export const MESSAGES_EN = {
   "prop.driveSizePhillips": "Span of the cross from tip to tip.",
   "prop.driveSizeSlot": "Length of the slot; its width is a fifth of it.",
   "prop.driveSizeRobertson": "Across the flats of the square (#2, red, is 2.84 mm).",
-  "prop.washerSize": "Washer",
+  "prop.washerSize": "Washer size",
   "prop.washerSizeHint": "Sets the outer and inner diameter and the thickness of a washer for this screw size, to ISO 7089.",
   "prop.screwHoleSize": "Screw size",
   "prop.screwHoleSizeCounterboreHint": "Sets shaft, head diameter and depth for a socket head cap screw of this size: clearance hole to ISO 273, medium, counterbore to DIN 974-1. The length stays.",
