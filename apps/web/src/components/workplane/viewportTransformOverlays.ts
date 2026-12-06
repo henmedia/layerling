@@ -828,7 +828,18 @@ export function syncTransformOverlay(
     dimensions: dimensionMarks,
     alwaysVisibleDimensionKeys,
     pinnedDimensionKeys,
-    boreMark: frame.singleShape && selectedIds.length === 1 ? boreDimensionMark("inner-bore", frame.singleShape, frame, accuracy, state.camera.position, { x: rotationSides.x === "right" ? -1 : 1, z: rotationSides.z === "near" ? -1 : 1 }, project) : null,
+    boreMark: boreMarkClearOfChrome(
+      frame.singleShape && selectedIds.length === 1 ? boreDimensionMark("inner-bore", frame.singleShape, frame, accuracy, state.camera.position, { x: rotationSides.x === "right" ? -1 : 1, z: rotationSides.z === "near" ? -1 : 1 }, project) : null,
+      [
+        ...handles.map((handle) => ({ x: handle.x, y: handle.y, halfWidth: 16, halfHeight: 16 })),
+        ...rotateHandles.map((handle) => ({ x: handle.x, y: handle.y, halfWidth: 24, halfHeight: 24 })),
+        ...slideHandles.map((handle) => ({ x: handle.x, y: handle.y, halfWidth: 20, halfHeight: 20 })),
+        // The sizes that stand with it: the always-visible and pinned ones.
+        ...[...new Set([...alwaysVisibleDimensionKeys, ...pinnedDimensionKeys])].flatMap((key) => dimensionMarks[key] ?? []).map((mark) => ({ x: mark.labelX, y: mark.labelY, halfWidth: 58, halfHeight: 16 })),
+      ],
+      rect.width,
+      rect.height,
+    ),
     rotationWheel: rotationWheels.y,
     rotationWheels,
     rotationPlaneCenters,
@@ -875,6 +886,34 @@ function boreDimensionMark(
     project,
   );
   return [mark.labelX, mark.labelY].every(Number.isFinite) ? mark : null;
+}
+
+/**
+ * The bore's number and pin, moved off the handles and sizes of the selected body: its place is the same point the slide and lift arrows
+ * start from, and which of them stand near depends on the view, so no fixed side stays clear. The rails stay on the bore; only the number moves,
+ * to the nearest of a few places round it that touches none of them.
+ */
+function boreMarkClearOfChrome(
+  mark: DimensionMark | null,
+  obstacles: Array<{ x: number; y: number; halfWidth: number; halfHeight: number }>,
+  width: number,
+  height: number,
+): DimensionMark | null {
+  if (!mark) return null;
+  // The number and, to the right of it, its pin.
+  const hits = (x: number, y: number) =>
+    x - 28 < 0 || x + 44 > width || y - 16 < 0 || y + 16 > height
+    || obstacles.some((box) => Math.abs(box.x - (x + 8)) < box.halfWidth + 36 && Math.abs(box.y - y) < box.halfHeight + 16);
+  if (!hits(mark.labelX, mark.labelY)) return mark;
+  for (const distance of [34, 60, 90, 130]) {
+    for (let step = 0; step < 8; step += 1) {
+      const angle = (step * Math.PI) / 4;
+      const x = mark.labelX + Math.cos(angle) * distance;
+      const y = mark.labelY + Math.sin(angle) * distance;
+      if (!hits(x, y)) return { ...mark, labelX: x, labelY: y };
+    }
+  }
+  return mark;
 }
 
 /** One pinned size of a body that is not selected (Discussion #2458): the rails and the number, with the body it belongs to. */
