@@ -6,7 +6,7 @@ import { shellSolid } from "@/lib/cadShell";
 import { shellFloorSolid } from "@/lib/cadShellFloor";
 import { shellDividersSolid } from "@/lib/cadShellGrid";
 import { shellShelfSolid } from "@/lib/cadShellShelf";
-import { FLOOR_NEEDS_BOTTOM_MESSAGE, FLOOR_TOO_THICK_MESSAGE, normalizeShellFloor, shellMaxFloor } from "@/lib/shellFloor";
+import { FLOOR_FAILED_MESSAGE, FLOOR_NEEDS_BOTTOM_MESSAGE, FLOOR_TOO_THICK_MESSAGE, normalizeShellFloor, shellMaxFloor } from "@/lib/shellFloor";
 
 const ROTATE_Z_TO_Y: number[] = [1, 0, 0, 0, 0, 0, 1, 0, 0, -1, 0, 0];
 
@@ -107,6 +107,16 @@ describe("a floor of its own in a hollowed body with the real OCCT kernel (Discu
     expect(() => shellFloorSolid(kernel, solid, hollow, 2, 4, "top-bottom")).toThrow(FLOOR_NEEDS_BOTTOM_MESSAGE);
   });
 
+  it("refuses a box rounded outside by exactly the wall at once, without hanging", () => {
+    // Hollowed, such a box has inner edges of no length that no boolean takes (dividers and shelves neither).
+    const box = kernel.makeBox(40, 30, 40);
+    const solid = yUp(kernel.fillet(box, kernel.getSubShapes(box, "edge"), 2));
+    const hollow = shellSolid(kernel, solid, 2, "top");
+    const started = Date.now();
+    expect(() => shellFloorSolid(kernel, solid, hollow, 2, 5, "top")).toThrow(FLOOR_FAILED_MESSAGE);
+    expect(Date.now() - started).toBeLessThan(10000);
+  });
+
   it("normalizes the setting", () => {
     expect(normalizeShellFloor(undefined, 2)).toBeNull();
     expect(normalizeShellFloor(2, 2)).toBeNull();
@@ -115,5 +125,7 @@ describe("a floor of its own in a hollowed body with the real OCCT kernel (Discu
     expect(normalizeShellFloor(4, 2, "bottom")).toBeNull();
     expect(shellMaxFloor(20, 2, "top")).toBe(19);
     expect(shellMaxFloor(20, 2, "none")).toBe(17);
+    // Rounded down, so the slider's end can be built (20.125 high: 19.12, not 19.13).
+    expect(shellMaxFloor(20.125, 2, "top")).toBe(19.12);
   });
 });

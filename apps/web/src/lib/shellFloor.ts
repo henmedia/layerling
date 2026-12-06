@@ -33,5 +33,6 @@ export function normalizeShellFloor(floor: number | null | undefined, wall: numb
 /** The thickest floor the panel offers for a body this high: the inside keeps a millimetre, and a closed top its wall. */
 export function shellMaxFloor(height: number, wall: number, openings: ShellOpenings) {
   const topOpen = shellOpenSides(openings).includes("top");
-  return Math.max(MIN_SHELL_FLOOR, Number((height - SHELL_FLOOR_ROOM - (topOpen ? 0 : wall)).toFixed(2)));
+  // Rounded down, so the slider's own end is always a floor that can be built.
+  return Math.max(MIN_SHELL_FLOOR, Math.floor((height - SHELL_FLOOR_ROOM - (topOpen ? 0 : wall)) * 100 + 1e-6) / 100);
 }
