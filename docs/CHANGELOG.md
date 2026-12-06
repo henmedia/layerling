@@ -9,6 +9,7 @@ code still carries it - so a lower number further down is older, not newer.
 ### Plant pot
 
 - **Recesses for feet placed like the drain holes (Discussion #2440, @sealyons; PR #2480, @marcus040473):** The recesses always sat near the rim, half a step round. **Foot center diameter** now sets the circle through their middles (0 keeps them near the rim) and **Foot start angle** where the first one sits, counted like the drain holes. The recess diameter starts at 2 mm instead of 5 mm, for small pegs. The print check says when the recesses stand too close, when the foot circle reaches beyond the bottom, and when a drain hole runs into a recess and is left out. As long as no angle of one's own is set, a new number of recesses keeps them half a step round. Designs saved before keep their recesses where they were.
+- **Lampshade with recesses for feet or plug-in legs (#2480):** A recess or leg socket that ran into the hole for the lamp socket could stop the vase from building. Both now keep off that hole, and the print check says which are left out.
 
 ### Tape measure
 
