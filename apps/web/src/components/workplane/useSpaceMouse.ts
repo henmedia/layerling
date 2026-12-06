@@ -144,13 +144,18 @@ export function useSpaceMouse(threeRef: RefObject<ThreeState | null>) {
     };
     const attach = async (device: HidDevice) => {
       if (disposed || devices.has(device) || !isSpaceMouse(device)) return;
+      const openingHere = !device.opened;
       try {
-        if (!device.opened) await device.open();
+        if (openingHere) await device.open();
       } catch {
         // Held by another program, or unplugged meanwhile: the next scan tries again.
         return;
       }
-      if (disposed) return;
+      // Gone while it opened: closed again, as the clean-up would have done, unless it was open before.
+      if (disposed) {
+        if (openingHere) void device.close().catch(() => {});
+        return;
+      }
       devices.add(device);
       // WebHID has the mouse now: the game controller's frame loop has nothing left to read.
       cancelAnimationFrame(padFrame);

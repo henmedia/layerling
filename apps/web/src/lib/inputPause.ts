@@ -44,6 +44,9 @@ export function waitForInputPause(quietMs = INPUT_PAUSE_MS, maxMs = INPUT_PAUSE_
       resolve();
     };
     function check() {
+      // Called by the timer and by visibilitychange: one timer at a time, so none runs on after the end.
+      if (timer !== undefined) clearTimeout(timer);
+      timer = undefined;
       const current = now();
       const quietFor = current - lastInputAt;
       const waited = current - startedAt;

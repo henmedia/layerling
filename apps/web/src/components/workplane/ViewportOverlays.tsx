@@ -2629,9 +2629,10 @@ function disposeSharedShapeGeometry(geometry: THREE.BufferGeometry) {
   geometry.dispose();
 }
 
-export function trimSharedShapeGeometryCache() {
+/** `keep`: a geometry just put in and not yet taken by its mesh, which must not go first. */
+export function trimSharedShapeGeometryCache(keep?: string) {
   while (sharedShapeGeometryCache.size > MAX_SHARED_SHAPE_GEOMETRIES) {
-    const removable = [...sharedShapeGeometryCache.entries()].find(([, entry]) => entry.users === 0);
+    const removable = [...sharedShapeGeometryCache.entries()].find(([key, entry]) => entry.users === 0 && key !== keep);
     if (!removable) return;
     const [key, entry] = removable;
     sharedShapeGeometryCache.delete(key);

@@ -2136,6 +2136,8 @@ export function sharedShapeGeometry(key: string, create: () => THREE.BufferGeome
   geometry.userData.cached = true;
   geometry.userData.sharedShapeGeometryKey = key;
   sharedShapeGeometryCache.set(key, { geometry, users: 0 });
+  // Trimmed here too: a deformed body draws a copy and never takes the shared one, so nothing else trimmed after it.
+  trimSharedShapeGeometryCache(key);
   return geometry;
 }
 
