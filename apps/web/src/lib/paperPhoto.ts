@@ -363,6 +363,17 @@ export function findPaperCorners(pixels: RasterPixels): PaperCorners | null {
   return orderedCorners(corners);
 }
 
+/**
+ * How far past the photo's edge a corner of the sheet may be dragged, as a share of the photo's longer side: a
+ * sheet photographed with a corner cut off still gets that corner where it lies (#2427).
+ */
+export const PAPER_CORNER_REACH = 0.15;
+
+/** The room round a photo in which its sheet's corners may lie, in the photo's pixels. */
+export function paperCornerReach({ width, height }: Pick<RasterPixels, "width" | "height">) {
+  return Math.round(PAPER_CORNER_REACH * Math.max(width, height));
+}
+
 /** Corners for a picture in which no sheet was found: a frame a little inside the picture, to be moved by hand. */
 export function fallbackPaperCorners({ width, height }: Pick<RasterPixels, "width" | "height">): PaperCorners {
   const inset = 0.1 * Math.min(width, height);
@@ -476,6 +487,13 @@ export function flatPaper(pixels: RasterPixels, corners: PaperCorners, size: { w
   for (let row = 0; row < height; row += 1) {
     for (let column = 0; column < width; column += 1) {
       const spot = projected(matrix, { x: margin + (column + 0.5) / pixelsPerMm, y: margin + (row + 0.5) / pixelsPerMm });
+      const at = (row * width + column) * 4;
+      // A part of the sheet the photo does not show (a corner dragged past its edge, #2427) is blank paper:
+      // the photo's edge drawn out over it would put the table in as a tool.
+      if (!(spot.x >= 0 && spot.y >= 0 && spot.x <= pixels.width && spot.y <= pixels.height)) {
+        data.fill(255, at, at + 4);
+        continue;
+      }
       // Pixel centres lie at the half: the photo's pixel (0, 0) covers 0 to 1.
       const x = Math.min(pixels.width - 1, Math.max(0, spot.x - 0.5));
       const y = Math.min(pixels.height - 1, Math.max(0, spot.y - 0.5));
@@ -485,7 +503,6 @@ export function flatPaper(pixels: RasterPixels, corners: PaperCorners, size: { w
       const bottom = Math.min(pixels.height - 1, top + 1);
       const shareX = x - left;
       const shareY = y - top;
-      const at = (row * width + column) * 4;
       for (let channel = 0; channel < 4; channel += 1) {
         const upper = source[(top * pixels.width + left) * 4 + channel] * (1 - shareX) + source[(top * pixels.width + right) * 4 + channel] * shareX;
         const lower = source[(bottom * pixels.width + left) * 4 + channel] * (1 - shareX) + source[(bottom * pixels.width + right) * 4 + channel] * shareX;

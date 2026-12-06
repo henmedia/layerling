@@ -202,7 +202,7 @@ describe("layerling_create_tool_insert", () => {
     expect(properties.paperWidth).toMatchObject({ minimum: MIN_PAPER_SIDE, maximum: MAX_PAPER_SIDE });
     expect(properties.paperHeight).toMatchObject({ minimum: MIN_PAPER_SIDE, maximum: MAX_PAPER_SIDE });
     expect(properties.corners).toMatchObject({ type: "array", minItems: 4, maxItems: 4 });
-    expect(properties.corners.items).toMatchObject({ type: "array", minItems: 2, maxItems: 2, items: { type: "number", minimum: 0, maximum: 1 } });
+    expect(properties.corners.items).toMatchObject({ type: "array", minItems: 2, maxItems: 2, items: { type: "number" } });
     expect(properties.drawingWidth).toMatchObject({ minimum: MIN_DRAWING_WIDTH, maximum: MAX_DRAWING_WIDTH });
   });
 

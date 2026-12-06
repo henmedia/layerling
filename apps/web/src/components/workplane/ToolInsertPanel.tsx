@@ -15,6 +15,7 @@ import {
   PAPER_FORMAT_IDS,
   PAPER_FORMAT_NAMES,
   PAPER_FORMATS,
+  paperCornerReach,
   uprightPaperCorners,
   type PaperCorners,
   type PaperFormat,
@@ -219,12 +220,14 @@ export function ToolInsertPanel({ workspace, onClose, onCreate }: {
   const shownCorners = dragged?.corners ?? corners;
   const photo = source?.kind === "photo" ? source.photo : null;
   const handle = photo ? Math.max(photo.width, photo.height) / 40 : 0;
+  // Room round the photo: a corner of the sheet the photo cut off is dragged out to where it lies (#2427).
+  const reach = photo ? paperCornerReach(photo) : 0;
   const moveCorner = (event: React.PointerEvent) => {
     if (!dragged || !photo) return;
     const spot = pointerIn(sheetRef.current, event);
     if (!spot) return;
     const next = [...dragged.corners] as PaperCorners;
-    next[dragged.index] = { x: Math.min(photo.width, Math.max(0, spot.x)), y: Math.min(photo.height, Math.max(0, spot.y)) };
+    next[dragged.index] = { x: Math.min(photo.width + reach, Math.max(-reach, spot.x)), y: Math.min(photo.height + reach, Math.max(-reach, spot.y)) };
     setDragged({ index: dragged.index, corners: next });
   };
   const dropCorner = () => {
@@ -352,12 +355,13 @@ export function ToolInsertPanel({ workspace, onClose, onCreate }: {
           {showSheet && photo && shownCorners ? (
             <svg
               ref={sheetRef}
-              viewBox={`0 0 ${photo.width} ${photo.height}`}
+              viewBox={`${-reach} ${-reach} ${photo.width + 2 * reach} ${photo.height + 2 * reach}`}
               data-testid="tool-insert-sheet"
               onPointerMove={moveCorner}
               onPointerUp={dropCorner}
               onPointerCancel={dropCorner}
             >
+              <rect x={-reach} y={-reach} width={photo.width + 2 * reach} height={photo.height + 2 * reach} fill="#9aa1a8" opacity={0.35} />
               {source?.kind === "photo" && source.url ? <image href={source.url} x={0} y={0} width={photo.width} height={photo.height} preserveAspectRatio="none" /> : null}
               <polygon className="tool-insert-sheet-edge" points={shownCorners.map((corner) => `${corner.x},${corner.y}`).join(" ")} />
               {shownCorners.map((corner, index) => (

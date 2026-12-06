@@ -6,6 +6,10 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+### Tool insert
+
+- **A corner of the sheet that the photo cut off can be set where it lies (Discussion #2427, @9ballrider):** The view with the sheet showed only the photo, and a corner could not be dragged past its edge. A corner the photo cut off, found outside it or meant to be there, could not be grabbed or set, so the sheet was read out skewed and the pockets came out the wrong size. The view now leaves room round the photo, 15% of its longer side, and the corners can be dragged into it. The part of the sheet the photo does not show is read as blank paper; before, the photo's edge was drawn out over it and a dark table came in as a tool. `layerling_create_tool_insert` takes such corners too, below 0 or above 1.
+
 ### Gridfinity
 
 - **Gridfinity: Keep the drawer size, so a change of padding moves the border across instead of resizing the plate (Discussion #2242, Joepic9):** A baseplate's padding rows get a switch **Keep the drawer size**, off by default. With it on, a change of one side's padding is taken from or given to the opposite side, so **Drawer width** and **Drawer depth** stay as they are: with 10 mm at the back and 30 mm at the front, 21 mm typed at the back leaves 19 mm at the front, and with **Half cells in the padding (21 mm)** the row of half cells moves to the back. Each side keeps between 0 and 41 mm, so a side changes only as far as the opposite one can give or take, and padding does not move onto a side with the GridFlock puzzle, nor off a side the puzzle would then take, as that would change the plate's size. The switch is not saved with the plate. Texts in every language; guide chapter 9 in 27 languages. Tests in `gridfinityGeometry.test.ts` and `gridfinityPaddingPanel.e2e.ts`. Contributed by @mlugo-apx.
