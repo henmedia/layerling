@@ -8,7 +8,7 @@ import * as THREE from "three";
 import type { MeasurementAccuracy } from "@/types/layerling";
 import { pointerReach } from "@/lib/pointerReach";
 import { outwardFaceNormal } from "@/lib/layFlat";
-import { axisLockedPoint, circleOfEdgePoints, closedRoundEdge, cornerOnRoundEdge, perpendicularFootOnPlane, perpendicularFootOnSegment, perpendicularPointsOnCircle, pointAcrossCircle, roundEdgeMeasure } from "@/lib/tapeCircle";
+import { axisLockedPoint, axisPointsOnPlane, axisPointsOnSegment, circleOfEdgePoints, closedRoundEdge, cornerOnRoundEdge, perpendicularFootOnPlane, perpendicularFootOnSegment, perpendicularPointsOnCircle, pointAcrossCircle, roundEdgeMeasure } from "@/lib/tapeCircle";
 import { planarFaces } from "@/lib/faceCentre";
 import { wallThicknessAt } from "@/lib/tapeThickness";
 import { aimPickRay, RENDER_LAYER_SHAPES } from "@/components/workplane/viewportPicking";
@@ -154,6 +154,20 @@ export function surfaceHitWorldNormal(state: ThreeState, hit: THREE.Intersection
   return normal ? new THREE.Vector3(normal.x, normal.y, normal.z).normalize() : null;
 }
 
+/** Whether a point lies on the surface of a mesh, at a face with this normal, and not where the section view cuts away. */
+export function tapePointOnSurface(state: ThreeState, object: THREE.Object3D, point: THREE.Vector3, normal: THREE.Vector3) {
+  const raycaster = new THREE.Raycaster();
+  raycaster.layers.set(RENDER_LAYER_SHAPES);
+  const notClipped = (at: THREE.Vector3) => !state.sectionPlane || state.sectionPlane.distanceToPoint(at) >= -0.001;
+  const unit = normal.clone().normalize();
+  for (const sign of [1, -1]) {
+    raycaster.set(point.clone().addScaledVector(unit, 0.05 * sign), unit.clone().multiplyScalar(-sign));
+    const hit = raycaster.intersectObject(object, false).find((entry) => entry.distance <= 0.1 && notClipped(entry.point));
+    if (hit) return true;
+  }
+  return false;
+}
+
 /**
  * When the first point of a measurement has been placed, the foot of the perpendicular onto the
  * hovered face (or along the first face's normal across a bore) catches the pointer when it comes
@@ -173,15 +187,7 @@ export function snapSurfacePerpendicularPoint(
   const raycaster = new THREE.Raycaster();
   raycaster.layers.set(RENDER_LAYER_SHAPES);
   const notClipped = (point: THREE.Vector3) => !state.sectionPlane || state.sectionPlane.distanceToPoint(point) >= -0.001;
-  const pointLiesOnMesh = (point: THREE.Vector3, normal: THREE.Vector3) => {
-    const unit = normal.clone().normalize();
-    for (const sign of [1, -1]) {
-      raycaster.set(point.clone().addScaledVector(unit, 0.05 * sign), unit.clone().multiplyScalar(-sign));
-      const hit = raycaster.intersectObject(surfaceHit.object, false).find((entry) => entry.distance <= 0.1 && notClipped(entry.point));
-      if (hit) return true;
-    }
-    return false;
-  };
+  const pointLiesOnMesh = (point: THREE.Vector3, normal: THREE.Vector3) => tapePointOnSurface(state, surfaceHit.object, point, normal);
 
   const candidates: THREE.Vector3[] = [];
   if (startNormal && startNormal.lengthSq() > 1e-12) {
@@ -302,7 +308,30 @@ export function tapeRimOpen(body: THREE.Object3D, rim: TapeRim) {
   return along.length % 2 === 0;
 }
 
-export type TapeCentreSnap = { candidate: TapeCandidate; distance: number };
+/**
+ * The round edge a centre is the middle of, with its radius on the screen: the rim of the hole or of the cylinder, so
+ * that the pick can tell its own edges from the others (Discussion #2464).
+ */
+export type TapeCentreRim = { center: THREE.Vector3; normal: THREE.Vector3; radius: number; screenRadius: number };
+export type TapeCentreSnap = { candidate: TapeCandidate; distance: number; rim?: TapeCentreRim };
+
+/**
+ * How near the middle, in pixels, the pointer has to be for a centre to win over the edges of its own rim (Discussion
+ * #2464). Over half the radius it always does, as before. A hole that is small on the screen - a 3 mm bolt hole in a
+ * large part, seen whole - is all rim: everywhere in it the rim was nearer than the middle, so the rim won and the
+ * middle was caught only by zooming far in. The smaller the hole on the screen, the further out the middle wins, up to
+ * the whole reach of a centre; the rim of a larger one keeps its click, for its diameter.
+ */
+export function tapeCentreOwnRimReach(screenRadius: number, reach: number) {
+  return Math.min(reach, Math.max(screenRadius / 2, reach - screenRadius));
+}
+
+/** Whether a point lies on the round wall a rim belongs to: as far from its axis as the rim, at any height along it. */
+export function onTapeRimWall(point: THREE.Vector3, rim: Pick<TapeCentreRim, "center" | "normal" | "radius">) {
+  const offset = point.clone().sub(rim.center);
+  const radial = offset.addScaledVector(rim.normal, -offset.dot(rim.normal)).length();
+  return Math.abs(radial - rim.radius) <= Math.max(1e-3, rim.radius * 0.1);
+}
 
 /**
  * The centres the tape measure offers near the pointer (Discussion #610): the middle of the flat face under it - the
@@ -334,11 +363,11 @@ export function tapeCentresNear(state: ThreeState, shapeIds: string[], clientX: 
   };
   const notClipped = (point: THREE.Vector3) => !state.sectionPlane || state.sectionPlane.distanceToPoint(point) >= -0.001;
   const cameraPosition = state.camera.getWorldPosition(new THREE.Vector3());
-  type Found = { point: THREE.Vector3; kind: TapeCentreKind; shapeId: string; normal: THREE.Vector3 | null; distance: number; depth: number };
+  type Found = { point: THREE.Vector3; kind: TapeCentreKind; shapeId: string; normal: THREE.Vector3 | null; distance: number; depth: number; rim?: TapeCentreRim };
 
   // The rims around or near the pointer, the nearest first; of two the same distance away, the one in front.
   const cameraRight = new THREE.Vector3().setFromMatrixColumn(state.camera.matrixWorld, 0).normalize();
-  const rims: Array<{ rim: TapeRim; target: THREE.Object3D; distance: number; depth: number }> = [];
+  const rims: Array<{ rim: TapeRim; target: THREE.Object3D; distance: number; depth: number; screenRadius: number }> = [];
   targets.forEach((target) => {
     target.traverse((child) => {
       if (!(child instanceof THREE.Line) || !child.visible) return;
@@ -350,12 +379,29 @@ export function tapeCentresNear(state: ThreeState, shapeIds: string[], clientX: 
         const side = screenOf(rim.center.clone().addScaledVector(cameraRight, rim.radius));
         if (!centre || !side) return;
         const distance = Math.hypot(pointerX - centre.x, pointerY - centre.y);
-        if (distance > Math.hypot(side.x - centre.x, side.y - centre.y) + edgeReach) return;
-        rims.push({ rim, target, distance, depth: rim.center.distanceTo(cameraPosition) });
+        const screenRadius = Math.hypot(side.x - centre.x, side.y - centre.y);
+        if (distance > screenRadius + edgeReach) return;
+        rims.push({ rim, target, distance, depth: rim.center.distanceTo(cameraPosition), screenRadius });
       });
     });
   });
   rims.sort((a, b) => Math.round(a.distance) - Math.round(b.distance) || a.depth - b.depth);
+  // The rims at the two ends of one hole, seen along it, lie round almost the same pixel: the one in front goes first,
+  // whichever rounds a pixel nearer to the pointer (Discussion #2464).
+  const coaxial = (a: TapeRim, b: TapeRim) => {
+    if (Math.abs(a.radius - b.radius) > Math.max(1e-3, a.radius * 0.02) || Math.abs(a.normal.dot(b.normal)) < 0.9999) return false;
+    const offset = b.center.clone().sub(a.center);
+    return offset.addScaledVector(a.normal, -offset.dot(a.normal)).length() <= Math.max(1e-3, a.radius * 0.02);
+  };
+  if (rims.length > 1) {
+    const first = rims[0];
+    const front = rims.reduce((best, entry) => (entry.target === first.target && coaxial(first.rim, entry.rim)
+      && Math.abs(entry.distance - first.distance) <= 2 && entry.depth < best.depth ? entry : best), first);
+    if (front !== first) {
+      rims.splice(rims.indexOf(front), 1);
+      rims.unshift(front);
+    }
+  }
   let rimFound: Found | null = null;
   for (const entry of rims.slice(0, 4)) {
     if (worldPointHidden(entry.rim.center, state)) continue;
@@ -367,6 +413,7 @@ export function tapeCentresNear(state: ThreeState, shapeIds: string[], clientX: 
       normal: entry.rim.normal,
       distance: entry.distance,
       depth: entry.depth,
+      rim: { center: entry.rim.center, normal: entry.rim.normal, radius: entry.rim.radius, screenRadius: entry.screenRadius },
     };
     break;
   }
@@ -399,7 +446,7 @@ export function tapeCentresNear(state: ThreeState, shapeIds: string[], clientX: 
   // The top of a cylinder has its middle twice, as a face and as a rim: shown once, a hole's first.
   const found: Found[] = [];
   if (faceFound && rimFound && faceFound.point.distanceTo(rimFound.point) <= 1e-3) {
-    found.push(rimFound.kind === "hole" ? rimFound : { ...faceFound, distance: Math.min(faceFound.distance, rimFound.distance) });
+    found.push(rimFound.kind === "hole" ? rimFound : { ...faceFound, distance: Math.min(faceFound.distance, rimFound.distance), rim: rimFound.rim });
   } else {
     if (faceFound) found.push(faceFound);
     if (rimFound) found.push(rimFound);
@@ -415,6 +462,7 @@ export function tapeCentresNear(state: ThreeState, shapeIds: string[], clientX: 
     offers,
     snap: {
       distance: nearest.distance,
+      ...(nearest.rim ? { rim: nearest.rim } : {}),
       candidate: {
         x: nearest.point.x,
         y: nearest.point.y,
@@ -433,6 +481,31 @@ export function sameTapeCentres(a: readonly TapeCentre[] | undefined, b: readonl
   const second = b ?? [];
   return first.length === second.length && first.every((centre, index) => centre.kind === second[index].kind
     && Math.hypot(centre.x - second[index].x, centre.y - second[index].y, centre.z - second[index].z) < 0.0001);
+}
+
+/**
+ * The points of the face under the pointer that lie straight along X, Y or Z from the first point of a measurement and
+ * within `reach` pixels of the pointer (Discussion #2464), as points on that body, nearest first.
+ */
+function straightOnFace(state: ThreeState, targets: THREE.Object3D[], clientX: number, clientY: number, startWorld: THREE.Vector3, reach: number) {
+  const notClipped = (point: THREE.Vector3) => !state.sectionPlane || state.sectionPlane.distanceToPoint(point) >= -0.001;
+  aimPickRay(state, clientX, clientY, RENDER_LAYER_SHAPES);
+  const hit = state.raycaster.intersectObjects(targets, true).find((entry) => entry.object instanceof THREE.Mesh && notClipped(entry.point));
+  const normal = hit ? surfaceHitWorldNormal(state, hit) : null;
+  if (!hit || !normal) return [];
+  const rect = state.renderer.domElement.getBoundingClientRect();
+  const shapeId = hit.object.userData.shapeId as string;
+  const surfaceNormal: [number, number, number] = [normal.x, normal.y, normal.z];
+  const found: Array<{ distance: number; candidate: TapeCandidate }> = [];
+  for (const point of axisPointsOnPlane(startWorld, hit.point, normal)) {
+    if (!notClipped(point)) continue;
+    const projected = point.clone().project(state.camera);
+    const distance = Math.hypot(clientX - rect.left - ((projected.x + 1) / 2) * rect.width, clientY - rect.top - ((1 - projected.y) / 2) * rect.height);
+    if (distance > reach || !tapePointOnSurface(state, hit.object, point, normal)) continue;
+    const attachment = tapeAttachmentFromWorld(state, shapeId, point);
+    if (attachment) found.push({ distance, candidate: { x: point.x, y: point.y, z: point.z, attachment, surfaceNormal } });
+  }
+  return found.sort((a, b) => a.distance - b.distance);
 }
 
 export function pickModelTapeCandidate(
@@ -467,6 +540,9 @@ export function pickModelTapeCandidate(
   targets.forEach((target) => target.updateWorldMatrix(true, true));
   const vertexCandidates: Array<{ distance: number; candidate: TapeCandidate }> = [];
   const edgeCandidates: Array<{ distance: number; perpendicular?: boolean; pointerDistance?: number; candidate: TapeCandidate; round?: ReturnType<typeof closedRoundEdge> }> = [];
+  // The second point straight along X, Y or Z from the first, on an edge near the pointer (Discussion #2464).
+  const straightOnEdges: Array<{ distance: number; candidate: TapeCandidate }> = [];
+  const straightAlong = Boolean(startWorld) && !shiftKey;
   const projected = new THREE.Vector3();
   // A corner or an edge the section view has cut away is not drawn, so no point goes there either: the pick goes on to
   // what is seen, as for faces (Antigravity on Discussion #2123).
@@ -608,6 +684,40 @@ export function pickModelTapeCandidate(
             }
           }
 
+          // Straight along an axis from the first point (Discussion #2464). Not on a round edge, where the point would
+          // then go onto the true circle, off the straight line.
+          if (straightAlong && !circle) {
+            for (let index = 0; index + 1 < worldPoints.length; index += 1) {
+              for (const found of axisPointsOnSegment(startWorld, worldPoints[index], worldPoints[index + 1])) {
+                if (!notClipped(found.point)) continue;
+                projected.copy(found.point).project(state.camera);
+                const screenDistance = Math.hypot(pointerX - ((projected.x + 1) / 2) * rect.width, pointerY - ((1 - projected.y) / 2) * rect.height);
+                if (screenDistance > perpReach) continue;
+                const normalizedA = normalizedPoints[index];
+                const normalizedB = normalizedPoints[index + 1];
+                straightOnEdges.push({
+                  distance: screenDistance,
+                  candidate: {
+                    x: found.point.x,
+                    y: found.point.y,
+                    z: found.point.z,
+                    attachment: {
+                      shapeId,
+                      kind: "edge",
+                      topologyKey: target.userData.tapeTopologyKey as string | undefined,
+                      normalized: [
+                        normalizedA[0] + (normalizedB[0] - normalizedA[0]) * found.amount,
+                        normalizedA[1] + (normalizedB[1] - normalizedA[1]) * found.amount,
+                        normalizedA[2] + (normalizedB[2] - normalizedA[2]) * found.amount,
+                      ],
+                    },
+                    edge,
+                  },
+                });
+              }
+            }
+          }
+
           if (bestPerp) {
             snappedPerpendicular = true;
             edgeCandidates.push({
@@ -676,9 +786,29 @@ export function pickModelTapeCandidate(
   if (shiftKey && edgeCandidates[0]?.perpendicular && inView(edgeCandidates[0])) return edgeCandidates[0].candidate;
   const vertex = vertexCandidates.find(inView);
   // A centre wins over a corner or an edge farther from the pointer: in a small hole the rim lies close round its middle.
+  // Near enough the middle of a hole that is small on the screen, its own rim and wall are left out of that: they lie
+  // all round it, nearer than the middle almost everywhere in it (Discussion #2464).
   if (centre) {
-    const edgeDistance = Math.min(Infinity, ...edgeCandidates.filter(inView).map((entry) => entry.pointerDistance ?? entry.distance));
-    if (centre.distance <= (vertex?.distance ?? Infinity) && centre.distance <= edgeDistance) return centre.candidate;
+    const rim = centre.rim;
+    const ownRimOut = rim && centre.distance <= tapeCentreOwnRimReach(rim.screenRadius, pointerReach(TAPE_CENTRE_SNAP_PIXELS));
+    const rival = (entry: { candidate: TapeCandidate }) => inView(entry)
+      && !(ownRimOut && onTapeRimWall(new THREE.Vector3(entry.candidate.x, entry.candidate.y, entry.candidate.z), rim));
+    const vertexDistance = vertexCandidates.find(rival)?.distance ?? Infinity;
+    const edgeDistance = Math.min(Infinity, ...edgeCandidates.filter(rival).map((entry) => entry.pointerDistance ?? entry.distance));
+    if (centre.distance <= vertexDistance && centre.distance <= edgeDistance) return centre.candidate;
+  }
+  // The second point straight along X, Y or Z from the first, on an edge or on the face under the pointer, when the
+  // pointer comes near that point (Discussion #2464): from the end of one part to the end of another, the measurement
+  // reads along that axis alone. A corner nearer to the pointer still wins, so a slanted measurement corner to corner
+  // stays, and so does a right angle onto an edge that is nearer.
+  if (straightAlong && startWorld) {
+    const straight = [...straightOnEdges, ...straightOnFace(state, targets, clientX, clientY, startWorld, perpReach)]
+      .filter(inView)
+      .sort((a, b) => a.distance - b.distance)[0];
+    const square = edgeCandidates.find((entry) => entry.perpendicular && inView(entry));
+    if (straight && straight.distance < (vertex?.distance ?? Infinity) && straight.distance <= (square ? square.pointerDistance ?? square.distance : Infinity)) {
+      return straight.candidate;
+    }
   }
   if (vertex) {
     // A corner that only sits on a round rim within reach (the end of a cylinder's side line) gives way to the rim.

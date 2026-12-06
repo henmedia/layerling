@@ -154,5 +154,25 @@
       "de": "In den Einstellungen unter „Menüband“ klappt „Alle einklappen“ jede Gruppe auf einmal in ihren einen Knopf ein. So bleibt das Menüband auch im breiten Fenster kurz, und jede Gruppe öffnet sich unter der Maus.\n\nSind die „Hinweise beim Überfahren“ aus, lassen sie sich jetzt nur auf der Arbeitsfläche ausschalten: Menüband, Ansichtsleiste und Fenster behalten ihre Hinweise.",
       "en": "In the settings under Ribbon, Fold all folds every group into its one button at once. The ribbon stays short even in a wide window, and each group opens under the mouse.\n\nWith Hover hints off, they can now be switched off only on the workplane: the ribbon, the view bar and the windows keep their hints."
     }
+  },
+  {
+    "topic": {
+      "ar": "القياس",
+      "de": "Messen",
+      "en": "Measuring"
+    },
+    "title": {
+      "ar": "شريط القياس: مركز الثقب الصغير والقياس المستقيم بين الأجزاء",
+      "de": "Maßband: Mitte kleiner Bohrungen und gerade Messungen zwischen Teilen",
+      "en": "Tape measure: the centre of small holes, straight measurements between parts"
+    },
+    "body": {
+      "ar": "صار مركز الثقب الصغير يُلتقط دون تكبير العرض، مثل ثقب برغي 3 مم في قطعة كبيرة تُرى كاملة. من قبل كانت الحافة تفوز في كل مكان تقريبًا داخل الثقب. أما الحافة نفسها، لقياس القطر، فتُنقر بعد تكبير قليل.\n\nوعند وضع النقطة الثانية، تلتقط الآن أيضًا على خط مستقيم من النقطة الأولى على امتداد X أو Y أو Z، على حافة جزء آخر أو وجهه، حين يقترب المؤشر من ذلك الموضع: من طرف جزء إلى طرف جزء آخر يُقرأ القياس على محور واحد. والزاوية الأقرب إلى المؤشر تفوز كما كانت.",
+      "de": "Die Mitte einer kleinen Bohrung rastet jetzt ein, ohne dass du hineinzoomen musst, etwa bei einer 3-mm-Schraubenbohrung in einem großen Teil in der Gesamtansicht. Bisher gewann fast überall in der Bohrung ihr Rand. Den Rand selbst, für den Durchmesser, klickst du nach etwas Hineinzoomen an.\n\nBeim zweiten Punkt rastet das Maßband jetzt auch gerade entlang X, Y oder Z vom ersten Punkt aus ein, auf einer Kante oder Fläche eines anderen Teils, wenn der Zeiger dieser Stelle nahe kommt: Vom Ende eines Teils zum Ende eines anderen zeigt die Messung dann nur eine Achse. Eine Ecke näher am Zeiger gewinnt wie bisher.",
+      "en": "The centre of a small hole now catches without zooming in, such as a 3 mm bolt hole in a large part seen whole. Before, its rim won almost everywhere inside the hole. To click the rim itself, for the diameter, zoom in a little.\n\nWhile you place the second point, the tape measure now also snaps straight along X, Y or Z from the first one, onto an edge or a face of another part, when the pointer comes near that spot: from the end of one part to the end of another, the measurement reads along one axis. A corner nearer the pointer still wins."
+    },
+    "guide": {
+      "section": "tapeMeasure"
+    }
   }
 ]

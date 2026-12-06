@@ -120,6 +120,58 @@ export function axisLockedPoint(from: THREE.Vector3, target: THREE.Vector3, plan
   return bestPoint ?? target.clone();
 }
 
+const TAPE_MAIN_AXES = [new THREE.Vector3(1, 0, 0), new THREE.Vector3(0, 1, 0), new THREE.Vector3(0, 0, 1)] as const;
+/** How far, in mm, a point may lie off the straight line through the first point and still count as on it. */
+export const TAPE_AXIS_TOLERANCE = 1e-3;
+
+/**
+ * The points of an edge that lie straight along a main axis from `from` (Discussion #2464): where the line through
+ * `from` along X, Y or Z meets the segment, so that a measurement to there reads along that one axis only. A segment
+ * that runs along the axis, and the point `from` itself, give none. `amount` is how far along the segment, 0 to 1.
+ */
+export function axisPointsOnSegment(from: THREE.Vector3, a: THREE.Vector3, b: THREE.Vector3) {
+  const found: Array<{ point: THREE.Vector3; amount: number }> = [];
+  const along = b.clone().sub(a);
+  const length = along.length();
+  if (length < 1e-9) return found;
+  along.divideScalar(length);
+  const offset = from.clone().sub(a);
+  for (const axis of TAPE_MAIN_AXES) {
+    const cos = axis.dot(along);
+    if (Math.abs(cos) > 0.9999) continue;
+    // The nearest points of the axis line (from + s axis) and of the segment's line (a + t along).
+    const onAxis = axis.dot(offset);
+    const onSegment = along.dot(offset);
+    const denominator = 1 - cos * cos;
+    const s = (cos * onSegment - onAxis) / denominator;
+    const t = (onSegment - cos * onAxis) / denominator;
+    if (t < -TAPE_AXIS_TOLERANCE || t > length + TAPE_AXIS_TOLERANCE || Math.abs(s) <= TAPE_AXIS_TOLERANCE) continue;
+    const amount = Math.min(1, Math.max(0, t / length));
+    const point = a.clone().addScaledVector(along, amount * length);
+    if (point.distanceTo(from.clone().addScaledVector(axis, s)) > TAPE_AXIS_TOLERANCE) continue;
+    found.push({ point, amount });
+  }
+  return found;
+}
+
+/**
+ * The points of a plane that lie straight along a main axis from `from` (Discussion #2464): where the lines through
+ * `from` along X, Y and Z cross it. An axis that runs along the plane, and a plane through `from` itself, give none.
+ */
+export function axisPointsOnPlane(from: THREE.Vector3, planePoint: THREE.Vector3, planeNormal: THREE.Vector3) {
+  const normal = planeNormal.clone().normalize();
+  const gap = planePoint.clone().sub(from).dot(normal);
+  const found: THREE.Vector3[] = [];
+  for (const axis of TAPE_MAIN_AXES) {
+    const cos = axis.dot(normal);
+    if (Math.abs(cos) < 1e-6) continue;
+    const s = gap / cos;
+    if (Math.abs(s) <= TAPE_AXIS_TOLERANCE) continue;
+    found.push(from.clone().addScaledVector(axis, s));
+  }
+  return found;
+}
+
 
 /**
  * How far the body at one end of a measurement moves when a length is typed for it: along the
