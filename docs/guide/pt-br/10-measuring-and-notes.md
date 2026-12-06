@@ -66,6 +66,7 @@ Nas configurações, em {{ui:workspace.appearance}}, há duas chaves para dimens
 - {{ui:workspace.showOriginDimensions}} mostra as distâncias da seleção até a origem da mesa, inclusive com vários sólidos selecionados.
 
 Com {{ui:workspace.dimensionsAlwaysVisible}}, as dimensões ficam visíveis o tempo todo. Um sólido que não está apoiado no plano de trabalho também mostra a altura acima dele; clique no número para digitar uma nova.
+Ao lado de cada medida de um corpo selecionado há um pequeno alfinete. Clique nele e a medida continua visível mesmo quando o corpo não está selecionado, acompanha o corpo quando você o altera e é salva com o projeto. Um clique no número de uma medida fixada seleciona o corpo dela; um clique no alfinete laranja solta a medida. [[Q]] também oculta as medidas fixadas.
 Com {{ui:workspace.dimensionAxisColors}}, cada caixa assume a cor do seu eixo, como as alças fazem: vermelho para X, verde para Y e azul para Z. Assim, em uma peça pequena, você vê de relance qual número é qual.
 
 Para ficar um momento sem elas, pressione [[Q]]: os tamanhos e as distâncias ao redor da seleção desaparecem, deixando fácil enxergar a peça que você está movendo. [[Q]] de novo os traz de volta. Uma alça para a qual você aponta ainda mostra a medida dela.

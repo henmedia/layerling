@@ -66,6 +66,7 @@ Dalam tetapan di bawah {{ui:workspace.appearance}} terdapat dua suis untuk dimen
 - {{ui:workspace.showOriginDimensions}} memaparkan jarak pilihan ke titik asal plat, termasuk apabila beberapa jasad dipilih.
 
 Dengan {{ui:workspace.dimensionsAlwaysVisible}}, dimensi kekal kelihatan secara kekal. Jasad yang tidak berada di atas satah kerja turut memaparkan ketinggiannya di atasnya; klik nombor itu untuk menaip nilai baharu.
+Di sebelah setiap dimensi jasad yang dipilih terdapat pin kecil. Klik padanya dan dimensi itu kekal di skrin walaupun jasad tidak dipilih, mengikut jasad apabila anda mengubahnya, dan disimpan bersama reka bentuk. Klik nombor dimensi yang disematkan untuk memilih jasadnya, atau pin oren untuk melepaskan dimensi itu. [[Q]] turut menyembunyikan dimensi yang disematkan.
 Dengan {{ui:workspace.dimensionAxisColors}}, setiap kotak mengambil warna paksinya, sebagaimana pemegang: merah untuk X, hijau untuk Y dan biru untuk Z. Jadi pada bahagian yang kecil, anda nampak sepintas lalu nombor mana untuk paksi yang mana.
 
 Untuk seketika tanpa kesemuanya, tekan [[Q]]: saiz dan jarak di sekeliling pilihan menghilang, supaya bahagian yang anda gerakkan mudah dilihat. [[Q]] sekali lagi memaparkannya semula. Pemegang yang anda tuding masih memaparkan saiznya.

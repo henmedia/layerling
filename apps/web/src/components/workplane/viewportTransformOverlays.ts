@@ -27,6 +27,7 @@ import { type ThreeState, type RotationHandleSide, type RotationHandleSides, syn
 import { MIN_SHAPE_SIZE, RENDER_LAYER_PREVIEWS, clamp, selectionFrameForShapes, shapeResourceId } from "./viewportShapeObjects";
 import { shapeCornerReliefDiameter } from "@/lib/cornerRelief";
 import { keepsRoundFootprint } from "@/lib/workplaneShapes";
+import { pinnedSizesOf, type PinnedSizeAxis } from "@/lib/pinnedSizes";
 
 /** World-space offset from the height handle to the lift handle, as a fraction of selection height. */
 export const LIFT_HANDLE_HEIGHT_OFFSET_FRACTION = 0.30;
@@ -810,6 +811,11 @@ export function syncTransformOverlay(
   const alwaysVisibleDimensionKeys = dimensionsAlwaysVisible
     ? alwaysVisibleDimensionKeysFor(isCircularFootprint, lift.elevation, { width: widthMidHandleKey, depth: depthMidHandleKey, height: heightHandleKey, lift: liftHandleKey })
     : [];
+  // The sizes pinned on the lone selected body (Discussion #2458) stay on screen, like the always-visible ones.
+  const pinnedAxes = frame.singleShape && selectedIds.length === 1 ? pinnedSizesOf(frame.singleShape) : [];
+  const pinnedDimensionKeys = pinnedAxes
+    .filter((axis) => !(isCircularFootprint && axis === "depth"))
+    .map((axis) => (axis === "width" ? widthMidHandleKey : axis === "depth" ? depthMidHandleKey : heightHandleKey));
 
   const next = {
     id: frame.ids.join("|"),
@@ -821,6 +827,7 @@ export function syncTransformOverlay(
     slideHandles,
     dimensions: dimensionMarks,
     alwaysVisibleDimensionKeys,
+    pinnedDimensionKeys,
     rotationWheel: rotationWheels.y,
     rotationWheels,
     rotationPlaneCenters,
@@ -832,6 +839,72 @@ export function syncTransformOverlay(
     updateTransformOverlayDom(state, next);
   }
   updateTransformOverlayIfChanged(overlayRef, setOverlay, next);
+}
+
+/** One pinned size of a body that is not selected (Discussion #2458): the rails and the number, with the body it belongs to. */
+export type PinnedSizeMark = DimensionMark & { shapeId: string; pinAxis: PinnedSizeAxis };
+
+export type PinnedSizeOverlayState = { width: number; height: number; marks: PinnedSizeMark[] };
+
+/**
+ * The pinned sizes of every body that has some, except the lone selected one, whose own marks show them (see
+ * pinnedDimensionKeys). Each size stands on the side facing the camera, as the always-visible ones do.
+ */
+export function computePinnedSizeOverlay(
+  state: ThreeState,
+  shapes: WorkplaneShape[],
+  selectedIds: string[],
+  accuracy: MeasurementAccuracy,
+  workplane: PlacementWorkplane,
+): PinnedSizeOverlayState | null {
+  const pinned = shapes.filter((shape) => !shape.hidden && pinnedSizesOf(shape).length > 0 && !(selectedIds.length === 1 && selectedIds[0] === shape.id));
+  if (pinned.length === 0) return null;
+  const rect = state.renderer.domElement.getBoundingClientRect();
+  state.camera.updateMatrixWorld();
+  const flatView = state.camera instanceof THREE.OrthographicCamera;
+  const project = (point: THREE.Vector3) => {
+    const cameraSpace = point.clone().applyMatrix4(state.camera.matrixWorldInverse);
+    const projected = cameraSpace.clone().applyMatrix4(state.camera.projectionMatrix);
+    return transformOverlayScreenPoint(projected, flatView ? -1 : cameraSpace.z, rect.width, rect.height);
+  };
+  const marks: PinnedSizeMark[] = [];
+  for (const shape of pinned) {
+    const frame = selectionFrameForShapes(shapes, [shape.id], workplane);
+    if (!frame) continue;
+    const xAxis = frame.xAxis.clone().normalize();
+    const zAxis = frame.zAxis.clone().normalize();
+    const cameraView = state.camera.position.clone().sub(frame.center);
+    const nearSide = cameraView.dot(zAxis) >= 0;
+    const rightSide = cameraView.dot(xAxis) >= 0;
+    const footprintY = workplaneFootprintY(frame, workplane);
+    const circular = !frame.lying && Boolean(frame.singleShape && keepsRoundFootprint(frame.singleShape));
+    const add = (pinAxis: PinnedSizeAxis, label: number, from: THREE.Vector3, to: THREE.Vector3, outward: THREE.Vector3) => {
+      const mark = makeDimensionMark(`pinned-${shape.id}-${pinAxis}`, `pinned-${pinAxis}`, pinAxis, formatMeasure(label, accuracy), from, to, outward, project);
+      if ([mark.labelX, mark.labelY].every(Number.isFinite)) marks.push({ ...mark, shapeId: shape.id, pinAxis });
+    };
+    for (const axis of pinnedSizesOf(shape)) {
+      if (axis === "width") {
+        const z = nearSide ? frame.max.z : frame.min.z;
+        add("width", frame.width, framePoint(frame, frame.min.x, footprintY, z), framePoint(frame, frame.max.x, footprintY, z), zAxis.clone().multiplyScalar(nearSide ? 1 : -1));
+      } else if (axis === "depth" && !circular) {
+        const x = rightSide ? frame.max.x : frame.min.x;
+        add("depth", frame.depth, framePoint(frame, x, footprintY, frame.max.z), framePoint(frame, x, footprintY, frame.min.z), xAxis.clone().multiplyScalar(rightSide ? 1 : -1));
+      } else if (axis === "height") {
+        // The vertical edge standing furthest right on the screen, outside the body, as the selected body's height does.
+        let edge: { low: THREE.Vector3; high: THREE.Vector3; outward: THREE.Vector3; screenX: number } | null = null;
+        for (const [cornerX, cornerZ] of [[frame.min.x, frame.min.z], [frame.max.x, frame.min.z], [frame.max.x, frame.max.z], [frame.min.x, frame.max.z]]) {
+          const low = framePoint(frame, cornerX, frame.min.y, cornerZ);
+          const high = framePoint(frame, cornerX, frame.max.y, cornerZ);
+          const screenX = project(low.clone().lerp(high, 0.5)).x;
+          if (edge && screenX <= edge.screenX) continue;
+          const outward = xAxis.clone().multiplyScalar(Math.sign(cornerX)).addScaledVector(zAxis, Math.sign(cornerZ));
+          edge = { low, high, outward: outward.lengthSq() > 1e-9 ? outward.normalize() : xAxis.clone(), screenX };
+        }
+        if (edge) add("height", frame.height, edge.low, edge.high, edge.outward);
+      }
+    }
+  }
+  return marks.length > 0 ? { width: rect.width, height: rect.height, marks } : null;
 }
 
 // The exact box of a drawn surface, kept until it moves or changes: the align overlay asks for

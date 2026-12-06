@@ -21633,3 +21633,83 @@ html[data-theme="dark"] .shape-inspector-header.movable .inspector-header-action
 .dashboard-trademark .dashboard-legal-dot {
   margin: 0 6px;
 }
+
+/* Pinned sizes (Discussion #2458): sizes that stay on screen and follow their body. */
+.pinned-size-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+}
+
+.pinned-size-guides {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.pinned-size-guides .dimension-line {
+  marker-start: url("#pinned-dimension-arrow");
+  marker-end: url("#pinned-dimension-arrow");
+}
+
+.pinned-size-guides marker path {
+  fill: rgba(33, 27, 20, 0.88);
+}
+
+html[data-theme="dark"] .pinned-size-guides .dimension-extension,
+html[data-theme="dark"] .pinned-size-guides .dimension-line {
+  stroke: rgba(240, 232, 222, 0.88);
+}
+
+html[data-theme="dark"] .pinned-size-guides marker path {
+  fill: rgba(240, 232, 222, 0.88);
+}
+
+.dimension-pin {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 11;
+  display: grid;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  place-items: center;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.94);
+  border: 1px solid rgba(235, 228, 220, 0.86);
+  color: #6b5a47;
+  cursor: pointer;
+  pointer-events: auto;
+  /* Beside the number's box, on its right. */
+  transform: translate3d(var(--overlay-x, 0), var(--overlay-y, 0), 0) translate(calc(-50% + 36px), -50%);
+  will-change: transform;
+  box-shadow: 0 1px 4px rgba(58, 40, 20, 0.09);
+}
+
+.dimension-pin svg {
+  width: 13px;
+  height: 13px;
+  fill: currentColor;
+}
+
+.dimension-pin:hover,
+.dimension-pin:focus-visible {
+  color: #e17709;
+  outline: none;
+}
+
+.dimension-pin.pinned {
+  color: #fff;
+  background: #e17709;
+  border-color: #b45a00;
+}
+
+html[data-theme="dark"] .dimension-pin:not(.pinned) {
+  background: rgba(44, 38, 32, 0.94);
+  border-color: rgba(120, 104, 88, 0.7);
+  color: #d8c9b8;
+}

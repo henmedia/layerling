@@ -66,6 +66,7 @@ Nas definições, em {{ui:workspace.appearance}}, existem dois interruptores par
 - {{ui:workspace.showOriginDimensions}} mostra as distâncias da seleção à origem da mesa, também com vários corpos selecionados.
 
 Com {{ui:workspace.dimensionsAlwaysVisible}} as cotas mantêm-se permanentemente visíveis. Um corpo que não assente no plano de trabalho mostra também a sua altura acima dele; clica no número para escreveres uma nova.
+Ao lado de cada medida de um corpo selecionado há um pequeno alfinete. Clique nele e a medida continua visível mesmo quando o corpo não está selecionado, acompanha o corpo quando o altera e é guardada com o projeto. Um clique no número de uma medida fixada seleciona o respetivo corpo; um clique no alfinete laranja solta a medida. [[Q]] também oculta as medidas fixadas.
 Com {{ui:workspace.dimensionAxisColors}} cada caixa assume a cor do seu eixo, tal como as pegas: vermelho para X, verde para Y e azul para Z. Assim, numa peça pequena vês num relance qual é qual.
 
 Para ficares sem elas por um momento, prime [[Q]]: os tamanhos e as distâncias em redor da seleção desaparecem, para que uma peça que moves seja fácil de ver. Premir [[Q]] outra vez volta a mostrá-los. Uma pega para a qual apontes continua a mostrar a sua medida.

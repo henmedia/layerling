@@ -66,6 +66,7 @@ Under {{ui:workspace.appearance}} i inställningarna finns två reglage för dir
 - {{ui:workspace.showOriginDimensions}} visar markeringens avstånd till plattans origo, även när flera kroppar är markerade.
 
 Med {{ui:workspace.dimensionsAlwaysVisible}} förblir måtten synliga hela tiden. En kropp som inte står på arbetsytan visar också sin höjd ovanför den; klicka på siffran för att skriva in ett nytt mått.
+Bredvid varje mått på en markerad kropp sitter en liten nål. Klicka på den, så blir måttet kvar, även när kroppen inte är markerad, följer kroppen när du ändrar den och sparas med utkastet. Ett klick på siffran i ett fäst mått markerar kroppen, ett klick på den orangea nålen lossar måttet. [[Q]] döljer även fästa mått.
 Med {{ui:workspace.dimensionAxisColors}} tar varje måttruta sin axels färg precis som handtagen: rött för X, grönt för Y och blått för Z. På en liten del ser du då direkt vilket mått som är vilket.
 
 För en stund utan dem trycker du [[Q]]: måtten och avstånden kring markeringen försvinner så att delen du flyttar syns tydligt. Tryck [[Q]] igen för att få tillbaka dem. Handtag du pekar på visar fortfarande sina mått.

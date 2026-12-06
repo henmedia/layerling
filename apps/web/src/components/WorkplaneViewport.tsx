@@ -31,6 +31,8 @@ import { AlignOverlay, MirrorOverlay, type AlignOverlayState, type MirrorOverlay
 import { ALIGN_PLATE_ID } from "@/lib/alignDistribute";
 import { MoveDimensionOverlay } from "@/components/workplane/MoveDimensionOverlay";
 import { OriginDimensionOverlay } from "@/components/workplane/OriginDimensionOverlay";
+import { PinnedSizeOverlay } from "@/components/workplane/PinnedSizeOverlay";
+import { pinnedSizesOf, togglePinnedSizePatch, type PinnedSizeAxis } from "@/lib/pinnedSizes";
 import { SnapGridPointerMenu } from "@/components/workplane/SnapGridMenu";
 import { SelectionInspector, ShapeInspector, SnapGridControl, TagSideViewContext, type IconTagControls, type QrCodeControls, type ReferenceImageControls, type SbcBoardControls, type FanControls, type FoldingHandleControls, type ShapeInspectorUpdateOptions, type TextLayerPatch } from "@/components/workplane/ShapeInspector";
 import type { NameTagStack } from "@/lib/nameTag";
@@ -139,7 +141,7 @@ import { MIN_SHAPE_SIZE, RENDER_LAYER_PREVIEWS, overhangUniforms, setEdgeLineSty
 import { movePivotToDepthUnder, WorkspaceSettings, createThreeScene, rebuildWorkplane, showWorkplanePlates, syncWorkplaneHoverPreview, syncShapeWorkplanePreview, updateSectionPlaneHelper, syncSplitPlane, type SplitConnectorMarks, disposeViewportScene } from "./workplane/viewportScene";
 import { pointInsideOutline } from "@/lib/screenHull";
 import { isNonTextControl, isTypingTarget, modalHoldsKeys } from "@/lib/editorKeyTargets";
-import { liftHandleOffset, screenAngle, framePoint, selectionFrameCorners, workplaneFootprintY, syncTransformOverlay, syncAlignOverlay, syncMirrorOverlay, syncLayFlatHover } from "./workplane/viewportTransformOverlays";
+import { liftHandleOffset, screenAngle, framePoint, selectionFrameCorners, workplaneFootprintY, syncTransformOverlay, syncAlignOverlay, syncMirrorOverlay, syncLayFlatHover, computePinnedSizeOverlay, type PinnedSizeOverlayState } from "./workplane/viewportTransformOverlays";
 import { ShellWallsOverlay, syncShellWallsOverlay, type ShellWallsOverlayState, type ShellWallsSource } from "./workplane/ShellWallsOverlay";
 import type { ShellWallsPick } from "./workplane/ShellWallsPlan";
 import { endGridfinityDividerDrag, GridfinityDividersOverlay, syncGridfinityDividersOverlay, type GridfinityDividerDrag, type GridfinityDividersOverlayState } from "./workplane/GridfinityDividersOverlay";
@@ -1176,6 +1178,23 @@ function syncOriginDimensionOverlay(
   setOverlay(next);
 }
 
+/** The pinned sizes of bodies that are not selected (Discussion #2458), kept in step with the camera and the bodies. */
+function syncPinnedSizeOverlay(
+  state: ThreeState | null,
+  shapes: WorkplaneShape[],
+  selectedIds: string[],
+  workplane: PlacementWorkplane,
+  accuracy: MeasurementAccuracy,
+  overlayRef: MutableRefObject<PinnedSizeOverlayState | null>,
+  setOverlay: Dispatch<SetStateAction<PinnedSizeOverlayState | null>>,
+) {
+  if (!state) return;
+  const next = shapes.some((shape) => pinnedSizesOf(shape).length > 0) ? computePinnedSizeOverlay(state, shapes, selectedIds, accuracy, workplane) : null;
+  if (JSON.stringify(overlayRef.current) === JSON.stringify(next)) return;
+  overlayRef.current = next;
+  setOverlay(next);
+}
+
 const WORLD_X_AXIS = new THREE.Vector3(1, 0, 0);
 const WORLD_Y_AXIS = new THREE.Vector3(0, 1, 0);
 const WORLD_Z_AXIS = new THREE.Vector3(0, 0, 1);
@@ -2144,6 +2163,11 @@ export function WorkplaneViewport({
     () => selectedIds.some((id) => holdsShapeLock(shapes.find((shape) => shape.id === id))),
     [selectedIds, shapes],
   );
+  // The lone selected body is the one whose sizes can be pinned from the labels beside it (Discussion #2458).
+  const selectedPinTarget = useMemo(
+    () => (selectedIds.length === 1 ? shapes.find((shape) => shape.id === selectedIds[0]) ?? null : null),
+    [selectedIds, shapes],
+  );
   const suppressNextRotationEditRef = useRef(false);
   const [activeRotationWheel, setActiveRotationWheel] = useState(false);
   const [activeTransformKind, setActiveTransformKind] = useState<TransformHandleKind | null>(null);
@@ -2233,6 +2257,7 @@ export function WorkplaneViewport({
   const [moveDimensionOverlay, setMoveDimensionOverlay] = useState<MoveDimensionOverlayState | null>(null);
   const [moveDimensionsEnabled, setMoveDimensionsEnabled] = useState(true);
   const [originDimensionOverlay, setOriginDimensionOverlay] = useState<OriginDimensionOverlayData | null>(null);
+  const [pinnedSizeOverlay, setPinnedSizeOverlay] = useState<PinnedSizeOverlayState | null>(null);
   const [originDimensionsEnabled, setOriginDimensionsEnabled] = useState(true);
   const [startInPerspective, setStartInPerspective] = useState(true);
   const [hasStartView, setHasStartView] = useState(() => readStartView() !== null);
@@ -2448,6 +2473,7 @@ export function WorkplaneViewport({
   const moveDimensionOverlayRef = useRef<MoveDimensionOverlayState | null>(null);
   const moveDimensionsEnabledRef = useRef(true);
   const originDimensionOverlayRef = useRef<OriginDimensionOverlayData | null>(null);
+  const pinnedSizeOverlayRef = useRef<PinnedSizeOverlayState | null>(null);
   const originDimensionsEnabledRef = useRef(true);
   const marqueeRef = useRef<MarqueeState | null>(null);
   const transformRef = useRef<TransformDragState | null>(null);
@@ -3512,6 +3538,7 @@ export function WorkplaneViewport({
         originDimensionOverlayRef,
         setOriginDimensionOverlay,
       );
+      syncPinnedSizeOverlay(threeRef.current, shapes, selectedIdsRef.current, placementWorkplaneRef.current, workspaceRef.current.accuracy, pinnedSizeOverlayRef, setPinnedSizeOverlay);
       threeRef.current.needsRender = true;
     }
   }, [shapes, drawRound]);
@@ -3611,6 +3638,7 @@ export function WorkplaneViewport({
         originDimensionOverlayRef,
         setOriginDimensionOverlay,
       );
+      syncPinnedSizeOverlay(threeRef.current, shapesRef.current, selectedIds, placementWorkplaneRef.current, workspaceRef.current.accuracy, pinnedSizeOverlayRef, setPinnedSizeOverlay);
       threeRef.current.needsRender = true;
     }
   }, [clearMoveDimensions, selectedIds]);
@@ -4378,6 +4406,7 @@ export function WorkplaneViewport({
           originDimensionOverlayRef,
           setOriginDimensionOverlay,
         );
+        syncPinnedSizeOverlay(state, previewShapes, selectedIdsRef.current, placementWorkplaneRef.current, workspaceRef.current.accuracy, pinnedSizeOverlayRef, setPinnedSizeOverlay);
         state.lastOverlaySync = now;
       }
       const renderStart = performance.now();
@@ -11014,10 +11043,20 @@ export function WorkplaneViewport({
           {!workplaneMode && !splitActive && originDimensionsEnabled && !dimensionsHidden && detail.distances && originDimensionOverlay ? (
             <OriginDimensionOverlay overlay={originDimensionOverlay} />
           ) : null}
+          {!workplaneMode && !splitActive && !dimensionsHidden && detail.dimensions && pinnedSizeOverlay ? (
+            <PinnedSizeOverlay
+              overlay={pinnedSizeOverlay}
+              onSelect={(shapeId) => onSelectShape(shapeId)}
+              onUnpin={(shapeId, axis) => {
+                const shape = shapesRef.current.find((entry) => entry.id === shapeId);
+                if (shape && onSelectionUpdateShapes) onSelectionUpdateShapes([{ id: shapeId, patch: togglePinnedSizePatch(shape, axis) }]);
+              }}
+            />
+          ) : null}
           {transformOverlayShown && transformOverlay ? (
             <TransformOverlay
               // Q leaves out what shows by itself; a handle pointed at still shows its size.
-              box={dimensionsHidden || !detail.dimensions ? { ...transformOverlay, alwaysVisibleDimensionKeys: [] } : transformOverlay}
+              box={dimensionsHidden || !detail.dimensions ? { ...transformOverlay, alwaysVisibleDimensionKeys: [], pinnedDimensionKeys: [] } : transformOverlay}
               measureKey={pinnedMeasureKey ?? hoverMeasureKey}
               editingDimension={editingDimension}
               editingCorner={editingCorner}
@@ -11042,6 +11081,8 @@ export function WorkplaneViewport({
               onHoverMeasure={setHoverMeasureKey}
               onPinMeasure={setPinnedMeasureKey}
               onBeginDimensionEdit={beginDimensionEdit}
+              pinnedAxes={selectedPinTarget ? pinnedSizesOf(selectedPinTarget) : undefined}
+              onTogglePin={selectedPinTarget && onSelectionUpdateShapes ? (axis: PinnedSizeAxis) => onSelectionUpdateShapes([{ id: selectedPinTarget.id, patch: togglePinnedSizePatch(selectedPinTarget, axis) }]) : undefined}
               onBeginLiftEdit={beginLiftEdit}
               onBeginCornerEdit={beginCornerEdit}
               onEditingCornerChange={(axis, value) => setEditingCorner((current) => (current ? { entries: current.entries.map((entry) => (entry.axis === axis ? { ...entry, value } : entry)) } : current))}

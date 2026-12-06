@@ -20,6 +20,7 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "theme.short.graphite": "Grafit",
 
   "aria.originDimensions": "Avstånd till origo",
+  "aria.pinnedSizes": "Fästa mått",
   "aria.moveDimensions": "Förflyttningsmått",
   "aria.axisMovement": "{axis}-förflyttning",
   "aria.tapeMeasurements": "Måttbandsmätningar",
@@ -1810,6 +1811,8 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "shortcuts.rotate": "Rotera 45°",
   "transform.rotateHandle": "Dra för att rotera",
   "transform.cornerWidth": "Bredd",
+  "transform.pinSize": "Fäst måttet: det blir kvar, även när kroppen inte är markerad",
+  "transform.unpinSize": "Lossa måttet",
   "transform.cornerDepth": "Djup",
   "transform.resize": "Ändra storlek",
   "transform.height": "Höjd",

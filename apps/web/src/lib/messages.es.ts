@@ -27,6 +27,7 @@ export const MESSAGES_ES: Partial<Record<MessageKey, string>> = {
   "theme.short.graphite": "Grafito",
 
   "aria.originDimensions": "Distancias al origen",
+  "aria.pinnedSizes": "Medidas fijadas",
   "aria.moveDimensions": "Medidas del desplazamiento",
   "aria.axisMovement": "Desplazamiento en {axis}",
   "aria.tapeMeasurements": "Mediciones de la cinta métrica",
@@ -1818,6 +1819,8 @@ export const MESSAGES_ES: Partial<Record<MessageKey, string>> = {
   "shortcuts.rotate": "Girar 45°",
   "transform.rotateHandle": "Arrastra para girar",
   "transform.cornerWidth": "Anchura",
+  "transform.pinSize": "Fijar esta medida: sigue visible aunque el cuerpo no esté seleccionado",
+  "transform.unpinSize": "Soltar esta medida",
   "transform.cornerDepth": "Profundidad",
   "transform.resize": "Cambiar tamaño",
   "transform.height": "Altura",

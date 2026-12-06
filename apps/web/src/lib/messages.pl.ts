@@ -31,6 +31,7 @@ export const MESSAGES_PL: Partial<Record<MessageKey, string>> = {
   "theme.short.graphite": "Grafitowy",
 
   "aria.originDimensions": "Odległości od punktu zerowego",
+  "aria.pinnedSizes": "Przypięte wymiary",
   "aria.moveDimensions": "Wymiary przesunięcia",
   "aria.axisMovement": "Ruch w osi {axis}",
   "aria.tapeMeasurements": "Pomiary narzędziem Zmierz",
@@ -1704,6 +1705,8 @@ export const MESSAGES_PL: Partial<Record<MessageKey, string>> = {
   "shortcuts.rotate": "Obróć o 45°",
   "transform.rotateHandle": "Przeciągnij, aby obrócić",
   "transform.cornerWidth": "Szerokość",
+  "transform.pinSize": "Przypnij ten wymiar: pozostaje widoczny, także gdy bryła nie jest zaznaczona",
+  "transform.unpinSize": "Odepnij ten wymiar",
   "transform.cornerDepth": "Głębokość",
   "transform.resize": "Zmień rozmiar",
   "transform.height": "Wysokość",

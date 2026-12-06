@@ -66,6 +66,7 @@ Următorul clic după un unghi terminat începe unul nou, iar {{ui:camera.protra
 - {{ui:workspace.showOriginDimensions}} arată distanțele selecției față de originea platformei, și cu mai multe corpuri selectate.
 
 Cu {{ui:workspace.dimensionsAlwaysVisible}}, dimensiunile rămân vizibile permanent. Un corp care nu stă pe planul de lucru își arată și înălțimea deasupra lui; fă clic pe număr ca să scrii una nouă.
+Lângă fiecare cotă a unui corp selectat se află un mic ac. Faceți clic pe el și cota rămâne pe ecran chiar și când corpul nu este selectat, urmează corpul când îl modificați și se salvează odată cu proiectul. Un clic pe numărul unei cote fixate selectează corpul ei, un clic pe acul portocaliu eliberează cota. [[Q]] ascunde și cotele fixate.
 Cu {{ui:workspace.dimensionAxisColors}}, fiecare casetă ia culoarea axei ei, ca mânerele: roșu pentru X, verde pentru Y și albastru pentru Z. Astfel, pe o piesă mică vezi dintr-o privire care număr care este.
 
 Pentru un moment fără ele, apasă [[Q]]: dimensiunile și distanțele din jurul selecției dispar, așa că o piesă pe care o muți se vede ușor. [[Q]] din nou le aduce înapoi. Un mâner pe care ții cursorul își arată în continuare dimensiunea.

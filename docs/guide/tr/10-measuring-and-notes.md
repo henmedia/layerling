@@ -66,6 +66,7 @@ Ayarlarda {{ui:workspace.appearance}} altında canlı boyutlar için iki anahtar
 - {{ui:workspace.showOriginDimensions}} seçimin tablanın başlangıç noktasına olan uzaklıklarını gösterir; birden fazla gövde seçildiğinde de çalışır.
 
 {{ui:workspace.dimensionsAlwaysVisible}} ile boyutlar kalıcı olarak görünür kalır. Çalışma düzlemi üzerinde durmayan bir gövde, düzlemin ne kadar yukarısında olduğunu da gösterir; yeni bir değer yazmak için sayıya tıklayın.
+Seçili bir gövdenin her ölçüsünün yanında küçük bir raptiye bulunur. Üzerine tıklarsanız ölçü, gövde seçili olmasa da ekranda kalır, gövdeyi değiştirdiğinizde onu izler ve tasarımla birlikte kaydedilir. Sabitlenmiş bir ölçünün sayısına tıklamak gövdesini seçer, turuncu raptiyeye tıklamak ölçüyü bırakır. [[Q]] sabitlenmiş ölçüleri de gizler.
 {{ui:workspace.dimensionAxisColors}} ile her kutu, tıpkı tutamaçlar gibi kendi ekseninin rengini alır: X için kırmızı, Y için yeşil ve Z için mavi. Böylece küçük bir parçada hangi sayının hangi eksene ait olduğunu bir bakışta görürsünüz.
 
 Bunlar olmadan kısa bir süre çalışmak için [[Q]] tuşuna basın: seçimin etrafındaki boyutlar ve uzaklıklar kaybolur, böylece taşıdığınız parça kolayca görülür. Tekrar [[Q]] tuşuna basmak onları geri getirir. İmleci üzerine getirdiğiniz bir tutamaç yine boyutunu gösterir.

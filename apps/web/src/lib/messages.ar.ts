@@ -33,6 +33,7 @@ export const MESSAGES_AR: Partial<Record<MessageKey, string>> = {
   "theme.short.graphite": "غرافيت",
 
   "aria.originDimensions": "المسافات إلى نقطة الأصل",
+  "aria.pinnedSizes": "القياسات المثبتة",
   "aria.moveDimensions": "أبعاد الحركة",
   "aria.axisMovement": "الحركة على المحور {axis}",
   "aria.tapeMeasurements": "قياسات شريط القياس",
@@ -1825,6 +1826,8 @@ export const MESSAGES_AR: Partial<Record<MessageKey, string>> = {
   "shortcuts.rotate": "التدوير بـ 45 درجة",
   "transform.rotateHandle": "اسحب للتدوير",
   "transform.cornerWidth": "العرض",
+  "transform.pinSize": "تثبيت هذا القياس: يبقى ظاهرًا حتى عندما لا يكون الجسم محددًا",
+  "transform.unpinSize": "إلغاء تثبيت هذا القياس",
   "transform.cornerDepth": "العمق",
   "transform.resize": "تغيير الحجم",
   "transform.height": "الارتفاع",

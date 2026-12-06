@@ -24,6 +24,7 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "theme.short.graphite": "Grafiet",
 
   "aria.originDimensions": "Afstanden tot de oorsprong",
+  "aria.pinnedSizes": "Vastgezette maten",
   "aria.moveDimensions": "Verplaatsingsmaten",
   "aria.axisMovement": "Verplaatsing {axis}",
   "aria.tapeMeasurements": "Metingen met het meetlint",
@@ -1738,6 +1739,8 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "shortcuts.rotate": "45° draaien",
   "transform.rotateHandle": "Sleep om te draaien",
   "transform.cornerWidth": "Breedte",
+  "transform.pinSize": "Maat vastzetten: hij blijft zichtbaar, ook als het lichaam niet geselecteerd is",
+  "transform.unpinSize": "Maat losmaken",
   "transform.cornerDepth": "Diepte",
   "transform.resize": "Formaat wijzigen",
   "transform.height": "Hoogte",

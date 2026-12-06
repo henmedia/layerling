@@ -24,6 +24,7 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "theme.short.graphite": "Graphit",
 
   "aria.originDimensions": "Abstände zum Nullpunkt",
+  "aria.pinnedSizes": "Angeheftete Maße",
   "aria.moveDimensions": "Maße beim Verschieben",
   "aria.axisMovement": "{axis}-Bewegung",
   "aria.tapeMeasurements": "Maßband-Messungen",
@@ -1738,6 +1739,8 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "shortcuts.rotate": "Um 45° drehen",
   "transform.rotateHandle": "Ziehen zum Drehen",
   "transform.cornerWidth": "Breite",
+  "transform.pinSize": "Maß anheften: es bleibt sichtbar, auch wenn der Körper nicht gewählt ist",
+  "transform.unpinSize": "Maß lösen",
   "transform.cornerDepth": "Tiefe",
   "transform.resize": "Größe ändern",
   "transform.height": "Höhe",

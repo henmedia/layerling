@@ -2208,6 +2208,8 @@ export type WorkplaneShape = {
   hidden?: boolean;
   /** Drawn see-through in its own colour, like the usual "Transparent". Display only - a solid stays a solid. */
   transparent?: boolean;
+  /** Sizes pinned on screen (Discussion #2458): they stay visible, and follow the body, when it is not selected. Display only. */
+  pinnedSizes?: Array<"width" | "depth" | "height">;
   /**
    * A material look in the 3D view (Discussion #1529): matte, glossy, metal, brushed metal, wood or stone. Display only,
    * like `transparent` - the body and every export stay as they are. Left out, the body is drawn as it always was.

@@ -66,6 +66,7 @@ Asetusten kohdassa {{ui:workspace.appearance}} on kaksi kytkintä reaaliaikaisil
 - {{ui:workspace.showOriginDimensions}} näyttää valinnan etäisyydet alustan origoon, myös silloin kun useampi kappale on valittuna.
 
 Asetuksella {{ui:workspace.dimensionsAlwaysVisible}} mitat pysyvät näkyvissä pysyvästi. Kappale, joka ei seiso työtasolla, näyttää myös korkeutensa sen yläpuolella; napsauta lukua kirjoittaaksesi uuden.
+Valitun kappaleen jokaisen mitan vieressä on pieni nasta. Napsauta sitä, niin mitta pysyy näkyvissä, vaikka kappale ei olisi valittuna, seuraa kappaletta, kun muutat sitä, ja tallentuu suunnitelman mukana. Kiinnitetyn mitan numeron napsautus valitsee sen kappaleen, oranssin nastan napsautus vapauttaa mitan. [[Q]] piilottaa myös kiinnitetyt mitat.
 Asetuksella {{ui:workspace.dimensionAxisColors}} kukin kenttä saa akselinsa värin kahvojen tapaan: punaisen X:lle, vihreän Y:lle ja sinisen Z:lle. Näin näet pienessäkin osassa yhdellä silmäyksellä, mikä luku on mikäkin.
 
 Jos haluat olla hetken ilman niitä, paina [[Q]]: valinnan ympärillä olevat mitat ja etäisyydet katoavat, joten siirtämäsi osa näkyy selvästi. Toinen [[Q]] tuo ne takaisin. Osoittamasi kahva näyttää silti mittansa.

@@ -240,6 +240,7 @@ export const MESSAGES_CS: Record<MessageKey, string> = {
   "theme.short.graphite": "Grafitový",
 
   "aria.originDimensions": "Vzdálenosti od počátku souřadnic",
+  "aria.pinnedSizes": "Připnuté rozměry",
   "aria.moveDimensions": "Rozměry posunu",
   "aria.axisMovement": "Posun v ose {axis}",
   "aria.tapeMeasurements": "Měření vzdáleností",
@@ -1935,6 +1936,8 @@ export const MESSAGES_CS: Record<MessageKey, string> = {
   "shortcuts.rotate": "Otočit o 45°",
   "transform.rotateHandle": "Táhnout pro otáčení",
   "transform.cornerWidth": "Šířka",
+  "transform.pinSize": "Připnout tento rozměr: zůstane na obrazovce, i když těleso není vybrané",
+  "transform.unpinSize": "Odepnout tento rozměr",
   "transform.cornerDepth": "Hloubka",
   "transform.resize": "Změnit rozměry",
   "transform.height": "Výška",

@@ -25,6 +25,7 @@ export const MESSAGES_EN = {
   "theme.short.graphite": "Graphite",
 
   "aria.originDimensions": "Distances to origin",
+  "aria.pinnedSizes": "Pinned sizes",
   "aria.moveDimensions": "Movement dimensions",
   "aria.axisMovement": "{axis} movement",
   "aria.tapeMeasurements": "Tape measurements",
@@ -1739,6 +1740,8 @@ export const MESSAGES_EN = {
   "shortcuts.rotate": "Rotate by 45°",
   "transform.rotateHandle": "Drag to rotate",
   "transform.cornerWidth": "Width",
+  "transform.pinSize": "Pin this size: it stays on screen, also when the body is not selected",
+  "transform.unpinSize": "Unpin this size",
   "transform.cornerDepth": "Depth",
   "transform.resize": "Resize",
   "transform.height": "Height",
