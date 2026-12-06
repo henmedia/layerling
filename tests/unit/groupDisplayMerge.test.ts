@@ -108,7 +108,7 @@ describe("display-only group merge", () => {
     expect(groupDisplayMergeable({ ...nested.group!, multicolor: false })).toBe(true);
   });
 
-  it("keeps the parts of an unevenly stretched group in it with a part turned at a slant, which it shears (Antigravity, round 1)", async () => {
+  it("keeps the parts of a resized group in it, whose parts' meshes it stretches (Antigravity, rounds 1 and 2)", async () => {
     const slanted = { ...solid("s1", 0, 0), rotation: 45 } as WorkplaneShape;
     const inner = (await buildGroupedShapeFromSelection([slanted, solid("s2", 20, 0)], 100_000)).group!;
     const stretched = { ...inner, width: (inner.width ?? 10) * 2, size: (inner.size ?? 10) * 2 };
@@ -118,7 +118,14 @@ describe("display-only group merge", () => {
     const square = (await buildGroupedShapeFromSelection([solid("q1", 0, 0), solid("q2", 20, 0)], 100_000)).group!;
     const squareStretched = { ...square, width: (square.width ?? 10) * 2, size: (square.size ?? 10) * 2 };
     const squareOuter = (await buildGroupedShapeFromSelection([squareStretched, solid("q3", 60, 0)], 100_000)).group!;
-    expect(buildGroupDisplayMesh({ ...squareOuter, multicolor: false })).toBeTruthy();
+    // Resized at all, a group stretches its parts' meshes, rounding and walls included: opened, they keep their measures (round 2).
+    expect(buildGroupDisplayMesh({ ...squareOuter, multicolor: false })).toBeNull();
+    const rounded = (await buildGroupedShapeFromSelection([solid("r1", 0, 0, "roundedBox"), solid("r2", 20, 0)], 100_000)).group!;
+    const doubled = { ...rounded, width: (rounded.width ?? 10) * 2, size: (rounded.size ?? 10) * 2, depth: (rounded.depth ?? 10) * 2, height: rounded.height * 2 };
+    const roundedOuter = (await buildGroupedShapeFromSelection([doubled, solid("r3", 80, 0)], 100_000)).group!;
+    expect(buildGroupDisplayMesh({ ...roundedOuter, multicolor: false })).toBeNull();
+    const kept = (await buildGroupedShapeFromSelection([rounded, solid("r4", 40, 0)], 100_000)).group!;
+    expect(buildGroupDisplayMesh({ ...kept, multicolor: false })).toBeTruthy();
   });
 
   it("merges a group with a group in it once, not again when the inner group is merged too (Antigravity, round 1)", async () => {

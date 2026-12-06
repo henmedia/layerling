@@ -2708,8 +2708,9 @@ export function buildGroupDisplayMesh(shape: WorkplaneShape): NonNullable<Workpl
 
 /**
  * The solids a merged group is drawn from: its parts, with the plain groups among them opened, at any depth; or null
- * where an inner group cannot be opened as it is drawn. A group stretched unevenly shears a part turned at a slant in it,
- * as it is drawn and exported, but opened, the part keeps its shape (Antigravity, round 1): such a group keeps its parts.
+ * where an inner group cannot be opened as it is drawn. A group resized after it was made stretches its parts' meshes,
+ * as it is drawn and exported; opened, a part takes the new size by its own measures instead, keeping its rounding,
+ * wall and twist and an upright shape at a slant (Antigravity, rounds 1 and 2): such a group keeps its parts.
  */
 function displayMergeSolids(parts: WorkplaneShape[]): WorkplaneShape[] | null {
   const solids: WorkplaneShape[] = [];
@@ -2718,7 +2719,7 @@ function displayMergeSolids(parts: WorkplaneShape[]): WorkplaneShape[] | null {
       solids.push(part);
       continue;
     }
-    if (shearsItsParts(part)) return null;
+    if (groupIsResized(part)) return null;
     const opened = displayMergeSolids(restoreGroupedChildren(part));
     if (!opened) return null;
     solids.push(...opened);
@@ -2726,13 +2727,9 @@ function displayMergeSolids(parts: WorkplaneShape[]): WorkplaneShape[] | null {
   return solids;
 }
 
-function shearsItsParts(group: WorkplaneShape): boolean {
-  const children = group.groupedShapes ?? [];
-  const [sx, sy, sz] = groupedContentScale(group, localGroupBounds(children));
-  const even = (a: number, b: number) => Math.abs(a - b) <= 1e-6 * Math.max(1, Math.abs(a), Math.abs(b));
-  if (even(sx, sy) && even(sy, sz)) return false;
-  const square = (axis: readonly number[]) => axis.filter((value) => Math.abs(value) > 1e-6).length === 1;
-  return children.some((child) => !groupPartAxes(child).every(square));
+function groupIsResized(group: WorkplaneShape): boolean {
+  const scale = groupedContentScale(group, localGroupBounds(group.groupedShapes ?? []));
+  return scale.some((value) => Math.abs(value - 1) > 1e-6);
 }
 
 /** All parts of a bundle with the bundles in it opened too, so their holes and solids count as the bundle's own. */
