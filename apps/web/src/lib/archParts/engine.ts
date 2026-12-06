@@ -2078,7 +2078,8 @@ export function buildScene(model: ArchPartModel, p: ArchPartParams, glueMode: bo
           const i0 = [potIn[i][0], H - 1.2, potIn[i][1]], i1 = [potIn[j][0], H - 1.2, potIn[j][1]];
           const i0T = [potIn[i][0], H + 1.4, potIn[i][1]], i1T = [potIn[j][0], H + 1.4, potIn[j][1]];
           part.addQuad(o0, o1, o1T, o0T, COL.klinker);
-          part.addQuad(i1, i0, i0T, i1T, COL.klinkerDark);
+          // One colour with the rest of the pot: Separate Parts sorts by colour and must not tear the closed pot in two.
+          part.addQuad(i1, i0, i0T, i1T, COL.klinker);
           part.addQuad(i0T, o0T, o1T, i1T, COL.klinker);
           // Closed underneath too, so the pot is a closed body that joins the chimney's head.
           part.addQuad(i1, o1, o0, i0, COL.klinker);
@@ -2088,7 +2089,7 @@ export function buildScene(model: ArchPartModel, p: ArchPartParams, glueMode: bo
         for (let i = 0; i < 16; i++) {
           const j = (i + 1) % 16;
           part.addQuad([potLoop[i][0], H - 1.2, potLoop[i][1]], [potLoop[j][0], H - 1.2, potLoop[j][1]], [potLoop[j][0], H + 1.4, potLoop[j][1]], [potLoop[i][0], H + 1.4, potLoop[i][1]], COL.klinker);
-          part.addTri(0, H + 1.4, zHole, potLoop[j][0], H + 1.4, potLoop[j][1], potLoop[i][0], H + 1.4, potLoop[i][1], COL.metal);
+          part.addTri(0, H + 1.4, zHole, potLoop[j][0], H + 1.4, potLoop[j][1], potLoop[i][0], H + 1.4, potLoop[i][1], COL.klinker);
           part.addTri(0, H - 1.2, zHole, potLoop[i][0], H - 1.2, potLoop[i][1], potLoop[j][0], H - 1.2, potLoop[j][1], COL.klinker);
         }
       }
@@ -3933,7 +3934,7 @@ export function buildScene(model: ArchPartModel, p: ArchPartParams, glueMode: bo
         const at = (t: number, d: number): Pt => [a[0] + dx * t + nx * d, a[1] + dz * t + nz * d];
         if (!winEmpty) {
           const g0 = at(0.14, -0.25), g1 = at(0.86, -0.25);
-          part.addQuad([g0[0], winY0, g0[1]], [g1[0], winY0, g1[1]], [g1[0], winY1, g1[1]], [g0[0], winY1, g0[1]], COL.glass);
+          part.addExtrudedY([g0, g1, at(0.86, 0.2), at(0.14, 0.2)], winY0, winY1, COL.glass);
         }
         // The side bars span the glass like the front ones do, or run corner to corner into the posts when the windows are open.
         const tPad = 0.3 / len, t0 = winEmpty ? 0 : 0.14 - tPad, t1 = winEmpty ? 1 : 0.86 + tPad, dIn = 0.45, dOut = -0.6;

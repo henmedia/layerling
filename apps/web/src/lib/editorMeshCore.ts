@@ -1305,7 +1305,7 @@ export function forEachShapeWorldPoint(shape: WorkplaneShape, visit: (x: number,
   for (let index = 0; index < vertices.length; index += 1) visit(vertices[index][0], vertices[index][1], vertices[index][2]);
 }
 
-function importedMeshForShape(shape: WorkplaneShape): MeshData {
+function importedMeshForShape(shape: WorkplaneShape, frame?: DeformFrame): MeshData {
   const mesh = shape.importedMesh;
   if (!mesh || mesh.positions.length < 9) {
     return transformMesh(boxMesh(shape), shape);
@@ -1322,7 +1322,21 @@ function importedMeshForShape(shape: WorkplaneShape): MeshData {
     faces.push([i, i + 1, i + 2]);
   }
 
-  return transformMesh({ name: sanitizeName(shape.name), vertices, faces }, shape);
+  return transformMesh({ name: sanitizeName(shape.name), vertices, faces }, shape, frame);
+}
+
+/** An imported mesh that is one piece of a whole, deformed in the frame of that whole (see importedMeshDeformFrame). */
+export function importedPieceMesh(shape: WorkplaneShape, frame?: DeformFrame): MeshData {
+  return importedMeshForShape(shape, frame);
+}
+
+/** The frame taper and twist work in for an imported mesh as it lies (before the deformation). */
+export function importedMeshDeformFrame(shape: WorkplaneShape): DeformFrame | undefined {
+  if (!shape.importedMesh || shape.importedMesh.positions.length < 9) return undefined;
+  const positions = resizedImportedMeshPositions(shape);
+  const vertices: Vec3[] = [];
+  for (let i = 0; i < positions.length; i += 3) vertices.push([positions[i], positions[i + 1], positions[i + 2]]);
+  return deformFrameOf(vertices);
 }
 
 /** Tausender trennen, in der gerade eingestellten Sprache. */

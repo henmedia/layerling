@@ -104,7 +104,7 @@ import { portWithScrewHolesGroup } from "@/lib/editorPortScrewHoles";
 import { DEFAULT_SBC_BOARD, MAX_SBC_BUTTON_REACH, MAX_SBC_CLEARANCE, MAX_SBC_REACH, MAX_SBC_UP_REACH, MIN_SBC_UP_REACH, SBC_BOARD_ORDER, type SbcBoardSettings, type SbcBoardType } from "@/lib/sbcBoards";
 import { DEFAULT_QR_WIDTH, MAX_QR_HEIGHT, MAX_QR_WIDTH, MIN_QR_HEIGHT, MIN_QR_WIDTH, QR_BYTE_CAPACITY, QR_ERROR_CORRECTIONS, QR_STYLES, normalizeQrSettings, qrByteLength, qrMatrix, qrModuleSize, qrModuleTooSmall, qrTextFits, type QrCodeSettings, type QrErrorCorrection, type QrStyle } from "@/lib/qrCode";
 import { iconSourceFromFile, PICTURE_FILE_ACCEPT, picturePixels, type IconSource } from "@/lib/pictureIcon";
-import { loadedManifoldRuntime, onManifoldReady } from "@/lib/manifoldHandle";
+import { loadedManifoldRuntime, manifoldRevision, onManifoldReady } from "@/lib/manifoldHandle";
 import { canApplySketchCornerTreatment } from "@/lib/sketchFilletChamfer";
 import { SKETCH_POLYGON_DEFAULT_SIDES, SKETCH_STAR_DEFAULT_INNER_PERCENT, sketchPrimitiveGeometry, sketchPrimitiveStartSize } from "@/lib/sketchPrimitives";
 import { cloneSketchProfile, orderedSketchPaths, sketchWithPointMode, withSmoothHandlesAfterRemoval, withSmoothSketchHandles } from "@/lib/sketchSmoothHandles";
@@ -213,7 +213,7 @@ import { WhatsNewWindow } from "./workplane/WhatsNewWindow";
 import { InteractiveHelp } from "./InteractiveHelp";
 import { ShapeContextMenu, type ShapeContextMenuItem } from "./workplane/ShapeContextMenu";
 import { nextSelectionTransparency } from "@/lib/selectionTransparency";
-import { canonicalizeShape, cloneWorkplaneShapeTreeWithFreshIds, normalizeGroupResize, cleanNearZero, cleanRotationDegrees, isNonSolidShape, meshYawDegrees, preservesEdgeTreatmentSize, serializeShapesForSync, shapeDepth, shapeExtrudeDeformPatch, shapeHasShapeDeform, shapeTaperPatch, resizedShapeSize, shapeTransformShouldRemainEditable, shapeWidth, shapeWithParametricSource, patchTouchesBodyParameters, withHoleMode, workplaneShapesEqual, shellNeedingRebuild, shellRebuildEntry, hollowStretchSincePicture, shellRebuildReference, edgeTreatmentsAfterShell } from "@/lib/workplaneShapes";
+import { canonicalizeShape, cloneWorkplaneShapeTreeWithFreshIds, normalizeGroupResize, cleanNearZero, cleanRotationDegrees, isNonSolidShape, meshYawDegrees, preservesEdgeTreatmentSize, serializeShapesForSync, shapeDepth, shapeExtrudeDeformPatch, shapeHasShapeDeform, shapeHasTaper, shapeHasExtrudeDeform, shapeTaperPatch, resizedShapeSize, shapeTransformShouldRemainEditable, shapeWidth, shapeWithParametricSource, patchTouchesBodyParameters, withHoleMode, workplaneShapesEqual, shellNeedingRebuild, shellRebuildEntry, hollowStretchSincePicture, shellRebuildReference, edgeTreatmentsAfterShell } from "@/lib/workplaneShapes";
 import { normalizeRibStyle, ribFootSwitch, ribGussetWallKeepingPlace, ribLengthKeepingPatch, ribThicknessOnFootPatch } from "@/lib/rib";
 import { pasteCenteringShift, pasteNudged } from "@/lib/pasteCentering";
 import { faceWorkplaneCenteringShift, workplaneCenteringOffset } from "@/lib/workplaneCentering";
@@ -372,7 +372,7 @@ import { FACE_SKETCH_DEPTH, MAX_SECTION_SKETCH_SEGMENTS, outlineSketchProfile, s
 import { workplaneOutlineLoops } from "@/lib/outlineSketch";
 import { FOOTPRINT_CUT_HEIGHT, footprintCutOffset, projectSectionPoint, SECTION_VIEW_FACE, sectionSvgDocument, sliceMeshContours } from "@/lib/sectionSvg";
 import type { AlignAxis, AlignHandleStatus, AlignSpread, AlignTarget, EdgeTreatmentFeature, EdgeTreatmentHistoryEntry, GridSize, ParametricSource, ProjectAsset, ProjectAttachment, ShapeAsset, ShapeCustomization, ShapeKind, SketchImage, SketchOperation, SketchPoint, SketchProfile, SketchRevolveSettings, SketchSegment, ShellEdges, ShellOpenings, ShellSide, SweepAnchor, WorkplaneNote, WorkplaneShape, WorkplaneWorkspaceSettings } from "@/types/layerling";
-import { type MeshData, type Cuboid, type ShapeUpdatePatch, type ManifoldSolid, MIN_SHAPE_DIMENSION, resetManifoldRuntime, cleanModelDimension, getManifoldRuntime, meshForShape, forEachShapeWorldPoint, importedMeshWorldPositions, meshReachAlong, formatTriangleCount, boundsForShapes, boundsForCuboids, meshAabb, boundsForPositions, quantizedPointKey, sameShapeApartFromPlacement } from "@/lib/editorMeshCore";
+import { type MeshData, type Cuboid, type ShapeUpdatePatch, type ManifoldSolid, MIN_SHAPE_DIMENSION, resetManifoldRuntime, cleanModelDimension, getManifoldRuntime, meshForShape, importedMeshDeformFrame, importedPieceMesh, forEachShapeWorldPoint, importedMeshWorldPositions, meshReachAlong, formatTriangleCount, boundsForShapes, boundsForCuboids, meshAabb, boundsForPositions, quantizedPointKey, sameShapeApartFromPlacement } from "@/lib/editorMeshCore";
 import { meshPartCount, meshPartCountOfPositions } from "@/lib/meshPartCount";
 import { meshOffsetPositionsOffThread, openWallPositionsOffThread, overhangFiguresOffThread, splitBoltOffThread } from "@/lib/geometryWorker";
 import { DEFAULT_SHELL_OPEN_WALL, SHELL_OPEN_WALL_MAX_CELLS, normalizeShellOpenWall, type ShellOpenWall } from "@/lib/shellOpenWall";
@@ -2864,6 +2864,17 @@ function separateArchPartPieces(shape: WorkplaneShape) {
   const pieces = archPartPieces(shape);
   if (pieces.length < 2) return [];
   const width = shapeWidth(shape), depth = shapeDepth(shape);
+  // Taper and twist work over the whole part, not over each piece on its own: the frame comes from all pieces together.
+  let wholeFrame: ReturnType<typeof importedMeshDeformFrame>;
+  if (shapeHasTaper(shape) || shapeHasExtrudeDeform(shape)) {
+    const all = new Float32Array(pieces.reduce((sum, piece) => sum + piece.positions.length, 0));
+    let at = 0;
+    for (const piece of pieces) {
+      all.set(piece.positions, at);
+      at += piece.positions.length;
+    }
+    wholeFrame = importedMeshDeformFrame({ ...shape, kind: "mesh", importedMesh: { positions: Array.from(all), baseWidth: width, baseDepth: depth, baseHeight: shape.height, triangleCount: all.length / 9, sourceFormat: "json" } });
+  }
   return pieces
     .map((piece, index) => {
       const standIn: WorkplaneShape = {
@@ -2876,7 +2887,7 @@ function separateArchPartPieces(shape: WorkplaneShape) {
         cadBrep: undefined,
         cadDisplayEdges: undefined,
       };
-      const mesh = meshForShape(standIn);
+      const mesh = importedPieceMesh(standIn, wholeFrame);
       const part = meshComponentShape(shape, mesh, mesh.faces.map((_, face) => face), index, pieces.length);
       return part ? canonicalizeShape({ ...part, color: piece.color }) : null;
     })
@@ -4817,9 +4828,13 @@ export function LayerlingEditor({
   const selectedEdgeFeatureCount = useMemo(() => selectedShape ? edgeTreatmentFeatureCount(selectedShape) : 0, [selectedShape]);
   const selectedReversibleEdgeFeatureCount = useMemo(() => selectedShape ? reversibleEdgeTreatmentCount(selectedShape) : 0, [selectedShape]);
   const selectedEdgeHistoryOptions = useMemo(() => selectedShape ? edgeTreatmentHistoryOptions(selectedShape) : [], [selectedShape]);
+  // A building part counts its pieces once the kernel has loaded.
+  const [partsKernelRevision, setPartsKernelRevision] = useState(() => manifoldRevision());
+  useEffect(() => onManifoldReady(() => setPartsKernelRevision(manifoldRevision())), []);
   const canSeparateSelectedParts = useMemo(
     () => selectedShapes.length === 1 && Boolean(selectedShape && selectedShape.groupOperation !== "bundle" && (separatesBySketch(selectedShape) || separablePartCount(selectedShape) > 1)),
-    [selectedShape, selectedShapes.length],
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [selectedShape, selectedShapes.length, partsKernelRevision],
   );
   // A bundle has no loose bodies to split off: "Separate Parts" takes it apart, as Ctrl+Shift+G does.
   const selectedIsSingleBundle = selectedShapes.length === 1 && selectedShape?.groupOperation === "bundle" && Boolean(selectedShape.groupedShapes?.length);

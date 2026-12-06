@@ -560,6 +560,15 @@ function trianglesByColor(build: ArchPartBuild) {
  */
 export function archPartPieceCount(fields: ArchPartFields) {
   if (fields.archPartCutout) return 1;
+  // Before the kernel has loaded the pieces cannot be made closed: one piece, and ask for the kernel.
+  if (!loadedManifoldRuntime()) {
+    try {
+      requestManifoldRuntime();
+    } catch {
+      // Where the kernel cannot be fetched (a unit test), it stays one piece.
+    }
+    return 1;
+  }
   return trianglesByColor(archPartBuild(fields)).size;
 }
 

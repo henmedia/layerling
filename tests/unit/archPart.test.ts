@@ -408,4 +408,17 @@ describe("building parts (archPart)", () => {
     expect(archPartPieceCount(shape)).toBe(1);
     expect(archPartPieces({ ...shape, ...archPartNaturalSize(shape) })).toEqual([]);
   });
+  it("does not tear a closed shell open when it takes the chimney pot and the bay window glass apart (#2472)", () => {
+    for (const [id, extra] of [["cottage_aussenkamin", { archPartHollow: true }], ["cottage_aussenkamin", { archPartHollow: false }], ["erker", { archPartOpenPanes: false }]] as const) {
+      const shape = part({ archPartModel: id, ...extra });
+      const sized = { ...shape, ...archPartNaturalSize(shape) };
+      for (const piece of archPartPieces(sized)) {
+        const mesh = new manifold.Mesh({ numProp: 3, vertProperties: piece.positions, triVerts: Uint32Array.from({ length: piece.positions.length / 3 }, (_, i) => i) });
+        mesh.merge();
+        const solid = new manifold.Manifold(mesh);
+        expect(solid.status(), `${id} ${piece.color}`).toBe("NoError");
+        expect(solid.volume(), `${id} ${piece.color}`).toBeGreaterThan(0);
+      }
+    }
+  });
 });
