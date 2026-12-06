@@ -1252,7 +1252,6 @@ export function NoteOverlay({
                   }}
                   onChange={(text) => onTextChange(note.id, text)}
                 />
-                {editingId === note.id ? <span className="note-hint">{t("note.enterHint")}</span> : null}
                 {note.reply ? (
                   <div className="note-reply">
                     <span className="note-reply-label">{t("note.reply")}</span>
@@ -1274,6 +1273,8 @@ export function NoteOverlay({
                     <button type="button" className="note-action danger" onClick={() => onRemove(note.id)}>{t("common.delete")}</button>
                   </span>
                 </div>
+                {/* Last in the card: when the field loses focus and the line goes, nothing above it moves out from under a click. */}
+                {editingId === note.id ? <span className="note-hint">{t("note.enterHint")}</span> : null}
               </div>
             ) : null}
           </div>
