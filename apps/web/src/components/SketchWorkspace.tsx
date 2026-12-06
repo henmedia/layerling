@@ -8,6 +8,7 @@ import { AlignCenterHorizontal, AlignCenterVertical, AlignEndHorizontal, AlignEn
 import { bezierClickPreviewPath, displayedHandle, handleAtOffset, handleOffset, isDegenerateHandle } from "@/lib/sketchBezierHandles";
 import { curveStretches } from "@/lib/sketchCurveThroughPoints";
 import { markEscapeHandled } from "@/lib/escapeHandled";
+import { editorKeysHeld } from "@/lib/editorKeyTargets";
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type Dispatch, type SetStateAction, type FocusEvent as ReactFocusEvent, type KeyboardEvent as ReactKeyboardEvent, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent, type WheelEvent as ReactWheelEvent } from "react";
 import { SnapGridControl } from "@/components/workplane/ShapeInspector";
 import { SnapGridPointerMenu } from "@/components/workplane/SnapGridMenu";
@@ -929,11 +930,15 @@ export function SketchWorkspace({
   }, [tool]);
   useEffect(() => {
     if (arcPicks.length === 0) return;
+    // Only the ends clicked so far go, ahead of the editor, which would otherwise put the tool down too (#664,
+    // Antigravity, round 20).
     const cancel = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setArcPicks([]);
+      if (event.key !== "Escape" || editorKeysHeld()) return;
+      markEscapeHandled(event);
+      setArcPicks([]);
     };
-    window.addEventListener("keydown", cancel);
-    return () => window.removeEventListener("keydown", cancel);
+    window.addEventListener("keydown", cancel, true);
+    return () => window.removeEventListener("keydown", cancel, true);
   }, [arcPicks.length]);
   const pickArcPoint = (spot: SketchArcEnd) => {
     if (arcPicks.length < 2) {
@@ -1226,6 +1231,7 @@ export function SketchWorkspace({
   useEffect(() => {
     if (!cropMode && !calibration && !tracing) return;
     const onKey = (event: KeyboardEvent) => {
+      if (editorKeysHeld()) return;
       // Cut away and the magnetic lasso: Enter closes the line laid, Escape throws it away before it leaves Trace.
       if (event.key === "Enter" && traceDraftLength >= 3) {
         event.preventDefault();
@@ -1293,7 +1299,7 @@ export function SketchWorkspace({
   useEffect(() => {
     if (!mirrorOpen) return;
     const onKey = (event: KeyboardEvent) => {
-      if (event.key !== "Escape") return;
+      if (event.key !== "Escape" || editorKeysHeld()) return;
       markEscapeHandled(event);
       if (mirrorPicking) setMirrorPicking(false);
       else setMirrorOpen(false);
@@ -1314,7 +1320,7 @@ export function SketchWorkspace({
   useEffect(() => {
     if (!relatePicking) return;
     const onKey = (event: KeyboardEvent) => {
-      if (event.key !== "Escape") return;
+      if (event.key !== "Escape" || editorKeysHeld()) return;
       markEscapeHandled(event);
       setRelatePicking(null);
     };
@@ -2288,6 +2294,8 @@ export function SketchWorkspace({
       }
       const target = event.target;
       if (target instanceof HTMLElement && (target.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName))) return;
+      // A dialog holds the keys, and behind the start page the sketch is not worked on (Antigravity, round 20).
+      if (editorKeysHeld()) return;
       // As in the 3D view: with nothing selected, Ctrl+arrows slide the sketch that way, a tenth of the
       // view a press (Shift: half).
       const panStep = !selected && !selectedHandle && !pointerAction ? viewArrowStep(event)?.pan : undefined;
@@ -2316,7 +2324,10 @@ export function SketchWorkspace({
         chooseSnap(nextSnap);
         return;
       }
-      if (event.ctrlKey || event.metaKey || event.altKey) return;
+      if (event.ctrlKey || event.metaKey) return;
+      // Alt only makes an arrow's step finer (below); every other key with Alt is not the sketch's. The arrows returned
+      // here with Alt before they got there, so the fine step never came (Antigravity, round 20).
+      if (event.altKey && !ARROW_KEYS.has(event.key)) return;
       if (typingLength) {
         event.preventDefault();
         const pointer = hoverRef.current;

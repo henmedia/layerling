@@ -387,7 +387,7 @@ import { cloneAsGroupChild, meshDataToManifoldMesh, shapeToManifoldSolid, splitS
 import { handleViewArrowKey } from "@/lib/viewArrowKeys";
 import { createKeyRepeatBatch } from "@/lib/keyRepeatBatch";
 import { shapeAxisKeyHeld } from "@/lib/shapeAxisKey";
-import { escapeWasHandled } from "@/lib/escapeHandled";
+import { escapeWasHandled, markEscapeHandled } from "@/lib/escapeHandled";
 import { handleSketchEditorKey } from "@/lib/sketchEditorKeys";
 import { sketchEscapeAction } from "@/lib/sketchEscape";
 import { booleanAutomationScene } from "@/lib/editorAutomation";
@@ -399,8 +399,9 @@ import { drawingLabelsInLanguage } from "@/lib/drawingLabels";
 import { DEFAULT_TEXT_BLOCK_GAP, offersTextBlock, TEXT_BLOCK_ALIGNS, textBlockFor, textBlockLines, type TextBlockAlign, type TextBlockOptions } from "@/lib/textBlock";
 import { offersTextLayers, textLayerStack, layeredTextShape, nameTagSource, nameTagsFor, offersIconLayers, iconLayerStack, iconTagArea, layeredIconShape, iconTagCopies, svgIconArea, iconTagFromSvg, recoloredTagLayers, keyringTabShape, keyringTabTag, keyringTabAt, keyringTabPlace, textFreeKeyring, textFreeKeyringPlace, iconFreeKeyring, iconFreeKeyringPlace } from "@/lib/editorTextTags";
 import { groupMarksOf } from "@/lib/groupMarks";
-import { isNonTextControl, isTypingTarget, keepAltFromBrowser, modalHoldsKeys } from "@/lib/editorKeyTargets";
+import { editorKeysHeld, isNonTextControl, isTypingTarget, keepAltFromBrowser } from "@/lib/editorKeyTargets";
 import { isFocusModeKey, useFocusMode } from "@/lib/focusMode";
+import { customShortcutRecording } from "@/lib/customShortcuts";
 import { DEFAULT_KEYRING_DIAMETER } from "@/lib/textGeometry";
 import { TopPanel, DirectExportFormat, SvgExportView, DxfExportView, ViewImageOptions, LylHistoryLimit, LylExportTarget, TopActionPanel, type ExportDestination } from "./workplane/TopActionPanel";
 import { createEmbedHostLink, type EmbedHost, type EmbedHostLink } from "@/lib/embedHost";
@@ -3637,7 +3638,7 @@ export function LayerlingEditor({
   useEffect(() => {
     // Shift+F1 from anywhere in the editor, also while a field has the focus.
     const onKey = (event: KeyboardEvent) => {
-      if (event.key !== "F1" || !event.shiftKey || event.ctrlKey || event.metaKey || event.altKey) return;
+      if (event.key !== "F1" || !event.shiftKey || event.ctrlKey || event.metaKey || event.altKey || editorKeysHeld()) return;
       event.preventDefault();
       toggleInteractiveHelp();
     };
@@ -4023,6 +4024,9 @@ export function LayerlingEditor({
     // Ctrl+Shift+F, before the view's own F (which looks at the selection) and also in a field, where it types nothing.
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.defaultPrevented || event.repeat || !isFocusModeKey(event)) return;
+      // Not while the shortcut list waits for a key to set (it says when the key is taken), behind a dialog or behind
+      // the start page (Antigravity, round 20).
+      if (customShortcutRecording() || editorKeysHeld()) return;
       event.preventDefault();
       event.stopPropagation();
       setFocusModeRef.current();
@@ -8846,6 +8850,7 @@ export function LayerlingEditor({
   useEffect(() => {
     if (!splitSession) return;
     const onKeyDown = (event: KeyboardEvent) => {
+      if (editorKeysHeld()) return;
       if (event.key === "Escape") {
         event.preventDefault();
         event.stopImmediatePropagation();
@@ -12106,8 +12111,11 @@ export function LayerlingEditor({
   useEffect(() => {
     if (!edgeModifier) return;
     const onKeyDown = (event: KeyboardEvent) => {
+      if (editorKeysHeld()) return;
       if (event.key === "Escape") {
         event.preventDefault();
+        // Only the edge tool goes down; the selection stays for the next key (Antigravity, round 20).
+        markEscapeHandled(event);
         cancelEdgeModifier();
       } else if (event.key === "Enter" && edgeModifier.preview && edgeModifier.selectedEdgeIds.length > 0 && !edgeModifier.busy && !edgeModifier.error) {
         const target = event.target instanceof HTMLElement ? event.target : null;
@@ -23341,8 +23349,9 @@ export function LayerlingEditor({
         }
       }
 
-      // An open dialog holds every other key: the design behind it is not worked on (saving above still goes).
-      if (modalHoldsKeys()) return;
+      // An open dialog holds every other key: the design behind it is not worked on (saving above still goes). Nor is
+      // the design behind the start page, where the editor waits mounted (Antigravity, round 20).
+      if (editorKeysHeld()) return;
 
       if (isTypingTarget(event.target)) {
         if (isNonTextControl(event.target) && shortcut && !event.altKey && (key === "z" || key === "y")) {
@@ -23538,6 +23547,42 @@ export function LayerlingEditor({
         if (scalePercentTool) {
           setScalePercentTool(null);
           setScalePercentError(null);
+          return;
+        }
+        // The tool windows with a Cancel button go down as with it, and Align, Mirror and Select multiple end, before
+        // the selection goes: Escape took the selection away from behind the open window (Antigravity, round 20).
+        const panelCancel = lidTool ? () => setLidTool(null)
+          : moldTool ? () => setMoldTool(null)
+          : shellTool ? () => setShellTool(null)
+          : cableTool ? () => setCableTool(null)
+          : cutOutTool ? () => setCutOutTool(null)
+          : punchTool ? () => setPunchTool(null)
+          : flexiTool ? () => setFlexiTool(null)
+          : cookieCutterTool ? () => setCookieCutterTool(null)
+          : threadInsertTool ? closeThreadInsert
+          : layerCheckTool ? closeLayerCheck
+          : fontManagerOpen ? () => setFontManagerOpen(false)
+          : topPanel ? () => setTopPanel(null)
+          : null;
+        if (panelCancel) {
+          event.preventDefault();
+          panelCancel();
+          return;
+        }
+        if (alignMode) {
+          setAlignMode(false);
+          setAlignAnchorId(null);
+          setAlignPreview(null);
+          return;
+        }
+        if (mirrorMode) {
+          setMirrorMode(false);
+          setMirrorPreviewAxis(null);
+          return;
+        }
+        if (multiSelect) {
+          setMultiSelect(false);
+          setNotice(t("status.selectMultipleEnd"));
           return;
         }
         setSelectedIds([]);
@@ -23774,6 +23819,8 @@ export function LayerlingEditor({
     closeHistoryView,
     closeClearanceCheck,
     closePrintCheck,
+    lidTool, moldTool, shellTool, cableTool, cutOutTool, punchTool, flexiTool, cookieCutterTool, threadInsertTool,
+    closeThreadInsert, layerCheckTool, closeLayerCheck, fontManagerOpen, topPanel, alignMode, mirrorMode, multiSelect,
     historyView.openPickedGroup,
     historyViewIndex,
     stepHistoryView,
@@ -23918,14 +23965,7 @@ export function LayerlingEditor({
     setMultiSelect(false);
     setNotice(t("status.selectMultipleEnd"));
   }, [setNotice]);
-  useEffect(() => {
-    if (!multiSelect) return;
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") endMultiSelect();
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [multiSelect, endMultiSelect]);
+  // Escape ends Select multiple in the editor's Escape keys, ahead of the selection (Antigravity, round 20).
 
   const shapeContextMenuItems = (): ShapeContextMenuItem[] => {
     if (!shapeContextMenu) return [];

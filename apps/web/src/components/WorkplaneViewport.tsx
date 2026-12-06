@@ -4,7 +4,7 @@ import { polygonCornerDragPatch } from "@/lib/roundedPolygonGeometry";
 import { holdsShapeLock } from "@/lib/shapeLock";
 import type { TextBlockOptions } from "@/lib/textBlock";
 import type { SurfaceTextureFace, SurfaceTextureRegion, SurfaceTextureSettings } from "@/lib/surfaceTexture";
-import { markEscapeHandled } from "@/lib/escapeHandled";
+import { escapeWasHandled, markEscapeHandled } from "@/lib/escapeHandled";
 import { ArrowDownToLine, Check, SquareDashedMousePointer, ChevronLeft, Crosshair, Cuboid, Download, Eye, EyeOff, FlipHorizontal, GripVertical, Home, Layers, Minus, Move, MousePointer2, PanelsTopLeft, Pointer, ScanEye, PencilLine, PictureInPicture2, Plus, PointerOff, Rotate3d, RotateCcw, RotateCw, Ruler, RulerDimensionLine, Scaling, Scan, Slice, Spline, Trash2, X } from "lucide-react";
 import { loadTouchHandleMode, nextTouchHandleMode, saveTouchHandleMode, touchModeMovesBody, type TouchHandleMode, type TransformHandleMode } from "@/lib/touchHandleMode";
 import { gridfinitySizeLabelArrows } from "@/lib/gridfinitySizeLabel";
@@ -140,7 +140,7 @@ import { RENDER_LAYER_HELPERS, setObjectRenderLayer, type PointCardOffset, type 
 import { MIN_SHAPE_SIZE, RENDER_LAYER_PREVIEWS, overhangUniforms, setEdgeLineStyle, setStrongHoles, setTextureLookShape, setRulerInchScale, MODIFIER_EDGE_DEPTH_PULL, clamp, selectionFrameForShapes, refreshFrozenObjectMatrix, updateShapeObjectTransform, applySectionClipping, rebuildShapes, rebuildModifierEdges, setModifierEdgeHover, rebuildSelectionHelpers, cadFacePickLayerMesh, syncCadFaceLayer, syncBentTubeSegment, TRANSPARENT_SOLID_OPACITY, createShapeObject, onGroupDisplayReady, tagsShownTurnedNow, suspendTagTurn, turnTagsShown, shownShapes } from "./workplane/viewportShapeObjects";
 import { movePivotToDepthUnder, WorkspaceSettings, createThreeScene, rebuildWorkplane, showWorkplanePlates, syncWorkplaneHoverPreview, syncShapeWorkplanePreview, updateSectionPlaneHelper, syncSplitPlane, type SplitConnectorMarks, disposeViewportScene } from "./workplane/viewportScene";
 import { pointInsideOutline } from "@/lib/screenHull";
-import { isNonTextControl, isTypingTarget, modalHoldsKeys } from "@/lib/editorKeyTargets";
+import { editorKeysHeld, isNonTextControl, isTypingTarget } from "@/lib/editorKeyTargets";
 import { liftHandleOffset, screenAngle, framePoint, selectionFrameCorners, workplaneFootprintY, syncTransformOverlay, syncAlignOverlay, syncMirrorOverlay, syncLayFlatHover, computePinnedSizeOverlay, type PinnedSizeOverlayState } from "./workplane/viewportTransformOverlays";
 import { ShellWallsOverlay, syncShellWallsOverlay, type ShellWallsOverlayState, type ShellWallsSource } from "./workplane/ShellWallsOverlay";
 import type { ShellWallsPick } from "./workplane/ShellWallsPlan";
@@ -2754,7 +2754,10 @@ export function WorkplaneViewport({
       onPaintResizeRef.current?.(factor);
     };
     const onKey = (event: KeyboardEvent) => {
-      if ((event.key !== "[" && event.key !== "]") || event.ctrlKey || event.metaKey || !sized() || isTypingTarget(event.target)) return;
+      // AltGr, which writes [ and ] on German and many other keyboards, comes to the page as Ctrl+Alt on Windows: only a
+      // Ctrl without Alt is the browser's (Antigravity, round 20).
+      if ((event.key !== "[" && event.key !== "]") || (event.ctrlKey && !event.altKey) || event.metaKey || !sized() || isTypingTarget(event.target)) return;
+      if (editorKeysHeld()) return;
       event.preventDefault();
       onPaintResizeRef.current?.(event.key === "]" ? 1.15 : 1 / 1.15);
     };
@@ -2818,7 +2821,7 @@ export function WorkplaneViewport({
     if (!magnetDrafting) return;
     const onKey = (event: KeyboardEvent) => {
       const draft = paintMagnetRef.current;
-      if (!draft || isTypingTarget(event.target)) return;
+      if (!draft || isTypingTarget(event.target) || editorKeysHeld()) return;
       if (event.key === "Enter" && draft.anchors.length >= 3) {
         event.preventDefault();
         event.stopPropagation();
@@ -10153,10 +10156,55 @@ export function WorkplaneViewport({
     [removeTapeSegment, resolveTapeCandidate, selectTapeCandidate],
   );
 
+  // Escape puts down the view's own tools: the workplane, the tape measure, the protractor, the corner ruler and the
+  // section view. It runs before the editor, in the capture phase, and marks the key as used: in the window's own order
+  // the editor often came first and took the selection away as well (Antigravity, round 20). A drag in progress keeps
+  // the key for the handler below, which cancels the drag.
+  const escapeViewToolRef = useRef<() => boolean>(() => false);
+  escapeViewToolRef.current = () => {
+    if (workplaneModeRef.current && faceSketchPickRef.current) {
+      onToggleFaceSketchToolRef.current?.();
+    } else if (workplaneModeRef.current) {
+      // Wie ein Klick ins Leere: zurueck auf die Grundplatte, so steht es in der Anleitung (#108).
+      resetPlacementWorkplane();
+    } else if (tapeToolsOpen || tapeModeRef.current || tapeDeleteModeRef.current || tapeMoveModeRef.current) {
+      setTapeActive(false);
+      leaveTapeSubModes();
+      tapePointDragRef.current = null;
+      setTapeToolsOpen(false);
+    } else if (protractorOpenRef.current) {
+      setProtractorActive(false);
+    } else if (cornerRulerModeRef.current) {
+      cornerRulerModeRef.current = false;
+      setCornerRulerMode(false);
+    } else if (sectionMeasureModeRef.current) {
+      setSectionMeasureMode(false);
+    } else if (sectionViewOpenRef.current) {
+      setSectionViewOpen(false);
+    } else {
+      return false;
+    }
+    return true;
+  };
+  useEffect(() => {
+    const onEscape = (event: KeyboardEvent) => {
+      if (event.key !== "Escape" || event.isComposing || escapeWasHandled(event) || editorKeysHeld()) return;
+      const sliderTarget = event.target instanceof HTMLInputElement && event.target.type === "range";
+      if (!sliderTarget && isTypingTarget(event.target)) return;
+      if (transformRef.current || dragRef.current || marqueeRef.current || gridfinityDividerDragRef.current) return;
+      if (!escapeViewToolRef.current()) return;
+      event.preventDefault();
+      markEscapeHandled(event);
+    };
+    window.addEventListener("keydown", onEscape, true);
+    return () => window.removeEventListener("keydown", onEscape, true);
+  }, []);
+
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
-      // An open dialog holds the keys: the view behind it is not turned and nothing in it is moved.
-      if (modalHoldsKeys()) return;
+      // An open dialog holds the keys: the view behind it is not turned and nothing in it is moved. Nor behind the start
+      // page, where the editor waits mounted (Antigravity, round 20).
+      if (editorKeysHeld()) return;
       // Shift turns the digit into "!" and the like on most layouts, so the
       // view comes from the key's position then.
       const shortcutView = !event.ctrlKey && !event.metaKey && !event.altKey
@@ -10176,32 +10224,6 @@ export function WorkplaneViewport({
         event.preventDefault();
         markEscapeHandled(event);
         cancelActiveDragRef.current();
-      } else if (event.key === "Escape" && workplaneModeRef.current && faceSketchPickRef.current) {
-        event.preventDefault();
-        onToggleFaceSketchToolRef.current?.();
-      } else if (event.key === "Escape" && workplaneModeRef.current) {
-        event.preventDefault();
-        // Wie ein Klick ins Leere: zurueck auf die Grundplatte, so steht es in der Anleitung (#108).
-        resetPlacementWorkplane();
-      } else if (event.key === "Escape" && (tapeToolsOpen || tapeModeRef.current || tapeDeleteModeRef.current || tapeMoveModeRef.current)) {
-        event.preventDefault();
-        setTapeActive(false);
-        leaveTapeSubModes();
-        tapePointDragRef.current = null;
-        setTapeToolsOpen(false);
-      } else if (event.key === "Escape" && protractorOpenRef.current) {
-        event.preventDefault();
-        setProtractorActive(false);
-      } else if (event.key === "Escape" && cornerRulerModeRef.current) {
-        event.preventDefault();
-        cornerRulerModeRef.current = false;
-        setCornerRulerMode(false);
-      } else if (event.key === "Escape" && sectionMeasureModeRef.current) {
-        event.preventDefault();
-        setSectionMeasureMode(false);
-      } else if (event.key === "Escape" && sectionViewOpenRef.current) {
-        event.preventDefault();
-        setSectionViewOpen(false);
       } else if (shortcutView) {
         event.preventDefault();
         setViewCubeFace(shortcutView);
@@ -11056,7 +11078,7 @@ export function WorkplaneViewport({
           {transformOverlayShown && transformOverlay ? (
             <TransformOverlay
               // Q leaves out what shows by itself; a handle pointed at still shows its size.
-              box={dimensionsHidden || !detail.dimensions ? { ...transformOverlay, alwaysVisibleDimensionKeys: [], pinnedDimensionKeys: [] } : transformOverlay}
+              box={dimensionsHidden || !detail.dimensions ? { ...transformOverlay, alwaysVisibleDimensionKeys: [], pinnedDimensionKeys: [], boreMark: null } : transformOverlay}
               measureKey={pinnedMeasureKey ?? hoverMeasureKey}
               editingDimension={editingDimension}
               editingCorner={editingCorner}
