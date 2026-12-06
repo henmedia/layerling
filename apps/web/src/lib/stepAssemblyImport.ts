@@ -1,5 +1,6 @@
 import type { WorkplaneShape } from "@/types/layerling";
-import { loadBrepWithOcct, occtKernel } from "@/lib/brepKernel";
+import { dropOcctKernel, loadBrepWithOcct, occtKernel } from "@/lib/brepKernel";
+import { isKernelMemoryFault } from "@/lib/kernelFault";
 import { normalizeHexColor, placeColoredParts, type ColoredPart } from "@/lib/coloredImport";
 import { stepBodyColors } from "@/lib/stepColors";
 import { importedShapeFromTriangleSoup } from "@/lib/stlImport";
@@ -205,6 +206,12 @@ export async function importedStepFileWithXcaf(fileName: string, buffer: ArrayBu
     handles.forEach((handle) => {
       try { kernel.release(handle); } catch { /* already released with its document */ }
     });
-    doc.close();
+    // Closing must not hide the error that stopped the read, nor lose parts already read; a kernel it finds broken
+    // is dropped, so the next read starts a fresh one (Antigravity).
+    try {
+      doc.close();
+    } catch (error) {
+      if (isKernelMemoryFault(error)) dropOcctKernel();
+    }
   }
 }
