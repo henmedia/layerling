@@ -6,6 +6,11 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+### Tape measure
+
+- **Holes and rims on a part full of holes (Discussion #2464, @BigToyBox):** On a filament spool, two discs full of hexagon holes, the tape measure caught the rim of the hub only with the pointer dead on it, and the middle of a hexagon hole hardly at all. The corners of the holes in the disc behind, hidden by the front one, took the click: corners and edges a body hides are now left out. A hexagon, square or other regular polygon hole offers its centre too, a flat wall of a hole no longer offers its own, and what is seen through a small hole, or a corner deep down behind the rim of a wide one, no longer takes the click from it. Measured on that spool, the centre of a hexagon hole is caught from a few pixels off 194 times in 200 instead of 102, and the rim of the hub all round as one whole circle. Checking what a body hides now looks at its surfaces only, not at the points of its edge lines: 4 ms per pointer move on that spool instead of 8 (60 with hidden points left out the old way).
+- **Slim measurements (Discussion #2464, @BigToyBox):** Measurements were drawn with a thick line on a white halo, big points and round labels, orange in the dark theme, and stood in the way while designing. They are now drawn like pinned sizes: a thin line, small points and a small square label. The points grow while the tape measure is open, to be grabbed.
+
 ### Hollow
 
 - **A floor of its own (Discussion #2466, @strelniece):** Hollow made the floor as thick as the walls. **Own floor thickness** under Floor sets it apart, thicker or thinner, measured from the underside to the inside of the floor. A thicker floor fills the inside from the bottom up, round boxes included; a thinner one moves the inside down, and no wall gets thinner than the floor. Dividers, shelf ledges, shaped pockets and finger scoops stand on the new floor, and it is kept when the body is hollowed again or resized. Not with the bottom open, stacking or a Gridfinity floor, which set the floor themselves. MCP: `layerling_hollow_object` takes `floor`.

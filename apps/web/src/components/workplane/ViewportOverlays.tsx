@@ -2002,7 +2002,13 @@ export function worldPointHidden(point: THREE.Vector3, state: ThreeState, ignore
   const along = point.clone().sub(raycaster.ray.origin).dot(raycaster.ray.direction);
   const savedFar = raycaster.far;
   raycaster.far = Math.max(0, along - 0.5);
-  const hit = raycaster.intersectObjects(state.shapeLayer.children, true).some((entry) => entry.object instanceof THREE.Mesh
+  // Only the bodies' surfaces can hide a point: their edge lines are left out of the ray, as testing a ray against
+  // every point of a dense mesh's lines took most of the time (Discussion #2464).
+  const surfaces: THREE.Object3D[] = [];
+  state.shapeLayer.traverseVisible((object) => {
+    if (object instanceof THREE.Mesh) surfaces.push(object);
+  });
+  const hit = raycaster.intersectObjects(surfaces, false).some((entry) => entry.object instanceof THREE.Mesh
     && entry.object.visible
     && !(entry.object.material as THREE.Material).transparent
     && (!state.sectionPlane || state.sectionPlane.distanceToPoint(entry.point) >= -0.001)

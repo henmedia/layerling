@@ -1,0 +1,157 @@
+import * as THREE from "three";
+import { describe, expect, it } from "vitest";
+import { createShapeObject } from "@/components/workplane/viewportShapeObjects";
+import { pickModelTapeCandidate, tapeCentresNear } from "@/components/workplane/viewportTape";
+import type { ThreeState } from "@/components/workplane/ViewportOverlays";
+import { regularPolygonLoops } from "@/lib/tapeCircle";
+import type { WorkplaneShape } from "@/types/layerling";
+
+/*
+ * Discussion #2464, after 1.194.0: on a filament spool - two discs full of hexagon holes on a hub - the tape measure
+ * caught the rim of the hub only with the pointer dead on it, and the middle of a hexagon hole hardly at all. The
+ * corners of the holes in the disc behind, hidden by the front one, took the click, a hexagon hole had no middle on
+ * offer, and the flat walls of a hole, seen through it, had theirs.
+ */
+
+const SIZE = 800;
+const HEX = 3;
+const HUB = 27.5;
+
+function hexagon(cx: number, cy: number) {
+  const path = new THREE.Path();
+  for (let index = 0; index <= 6; index += 1) {
+    const angle = (index / 6) * Math.PI * 2;
+    if (index === 0) path.moveTo(cx + HEX * Math.cos(angle), cy + HEX * Math.sin(angle));
+    else path.lineTo(cx + HEX * Math.cos(angle), cy + HEX * Math.sin(angle));
+  }
+  return path;
+}
+
+/** The hexagon holes' middles, in rings round the hub, in the disc's own plane. */
+const HOLE_CENTRES = [40, 52, 64].flatMap((ring) => Array.from({ length: Math.round(ring / 2.2) }, (_, index) => {
+  const angle = (index / Math.round(ring / 2.2)) * Math.PI * 2;
+  return [ring * Math.cos(angle), ring * Math.sin(angle)] as const;
+}));
+
+/** One disc, 5 thick and 160 wide, with the hub hole and the hexagon holes, lying flat at height `base`. */
+function disc(base: number) {
+  const outline = new THREE.Shape();
+  outline.absarc(0, 0, 80, 0, Math.PI * 2, false);
+  const hub = new THREE.Path();
+  hub.absarc(0, 0, HUB, 0, Math.PI * 2, true);
+  outline.holes.push(hub, ...HOLE_CENTRES.map(([x, y]) => hexagon(x, y)));
+  return new THREE.ExtrudeGeometry(outline, { depth: 5, bevelEnabled: false, curveSegments: 48 }).rotateX(-Math.PI / 2).translate(0, base, 0);
+}
+
+function spool() {
+  const positions = [...disc(0).getAttribute("position").array, ...disc(58).getAttribute("position").array];
+  const shape = {
+    id: "spool", name: "Spool", kind: "mesh", color: "#f7e65a", x: 0, z: 0, elevation: 0, size: 160, width: 160, depth: 160, height: 63, rotation: 0,
+    importedMesh: { positions, baseWidth: 160, baseDepth: 160, baseHeight: 63, triangleCount: positions.length / 9, sourceFormat: "json" },
+  } as WorkplaneShape;
+  const object = createShapeObject(shape, false);
+  const shapeLayer = new THREE.Group();
+  shapeLayer.add(object);
+  shapeLayer.updateMatrixWorld(true);
+  // From above and to the side, as the spool is looked at: the holes of the lower disc show between those of the top one.
+  const camera = new THREE.PerspectiveCamera(35, 1, 0.1, 5000);
+  camera.position.set(120, 330, 160);
+  camera.lookAt(0, 30, 0);
+  camera.updateMatrixWorld(true);
+  const state = {
+    renderer: { domElement: { getBoundingClientRect: () => ({ left: 0, top: 0, width: SIZE, height: SIZE }) } },
+    pointer: new THREE.Vector2(),
+    raycaster: new THREE.Raycaster(),
+    camera,
+    scene: new THREE.Scene(),
+    shapeLayer,
+    shapeRecords: new Map([[shape.id, { object }]]),
+    sectionPlane: null,
+  } as unknown as ThreeState;
+  return state;
+}
+
+function screenOf(state: ThreeState, point: THREE.Vector3) {
+  const projected = point.clone().project(state.camera);
+  return { x: ((projected.x + 1) / 2) * SIZE, y: ((1 - projected.y) / 2) * SIZE };
+}
+
+/** As the editor picks: the centres near the pointer, then the point, leaving out what a body hides. */
+function pick(state: ThreeState, x: number, y: number, wholeEdges: boolean) {
+  const near = tapeCentresNear(state, ["spool"], x, y);
+  return pickModelTapeCandidate(state, ["spool"], x, y, null, null, false, true, wholeEdges, near.snap);
+}
+
+describe("regular polygons among straight edges (Discussion #2464)", () => {
+  const corners = (count: number, radius: number, z = 0) => Array.from({ length: count }, (_, index) => {
+    const angle = (index / count) * Math.PI * 2;
+    return new THREE.Vector3(radius * Math.cos(angle) + 10, radius * Math.sin(angle) - 4, z);
+  });
+  const sides = (points: THREE.Vector3[]) => points.map((point, index) => [point, points[(index + 1) % points.length]]);
+
+  it("finds a hexagon whose sides are separate edges, with the wall's edges at its corners", () => {
+    const top = corners(6, 3);
+    const bottom = corners(6, 3, -5);
+    const paths = [...sides(top), ...sides(bottom), ...top.map((point, index) => [point, bottom[index]])];
+    const loops = regularPolygonLoops(paths);
+    expect(loops).toHaveLength(2);
+    for (const loop of loops) {
+      expect(loop.sides).toBe(6);
+      expect(loop.radius).toBeCloseTo(3, 6);
+      expect(loop.inner).toBeCloseTo(3 * Math.cos(Math.PI / 6), 6);
+      expect(loop.center.x).toBeCloseTo(10, 6);
+      expect(loop.center.y).toBeCloseTo(-4, 6);
+      expect(Math.abs(loop.normal.z)).toBeCloseTo(1, 6);
+    }
+  });
+
+  it("finds a square, but not a rectangle, an open outline or one with sides of different lengths", () => {
+    expect(regularPolygonLoops(sides(corners(4, 5)))).toHaveLength(1);
+    const rectangle = [new THREE.Vector3(0, 0, 0), new THREE.Vector3(8, 0, 0), new THREE.Vector3(8, 4, 0), new THREE.Vector3(0, 4, 0)];
+    expect(regularPolygonLoops(sides(rectangle))).toHaveLength(0);
+    expect(regularPolygonLoops(sides(corners(6, 3)).slice(0, 5))).toHaveLength(0);
+    const uneven = corners(6, 3);
+    uneven[2].multiplyScalar(1.1);
+    expect(regularPolygonLoops(sides(uneven))).toHaveLength(0);
+  });
+});
+
+describe("the tape measure on a spool full of hexagon holes (Discussion #2464)", () => {
+  it("catches the middle of a hexagon hole in the front disc from a few pixels off, whole edges or not", () => {
+    const state = spool();
+    let caught = 0;
+    let tried = 0;
+    for (const [x, y] of HOLE_CENTRES) {
+      const centre = new THREE.Vector3(x, 63, -y);
+      const at = screenOf(state, centre);
+      for (const [dx, dy] of [[0, 0], [2, 1], [-2, 2], [1, -2]]) {
+        for (const wholeEdges of [false, true]) {
+          const picked = pick(state, at.x + dx, at.y + dy, wholeEdges);
+          tried += 1;
+          if (picked?.centre === "hole" && new THREE.Vector3(picked.x, picked.y, picked.z).distanceTo(centre) < 1e-3) caught += 1;
+        }
+      }
+    }
+    expect(caught / tried).toBeGreaterThan(0.98);
+  });
+
+  it("catches the rim of the hub from inside and outside it, all round, as one whole circle", () => {
+    const state = spool();
+    const middle = screenOf(state, new THREE.Vector3(0, 63, 0));
+    for (let step = 0; step < 12; step += 1) {
+      const angle = (step / 12) * Math.PI * 2;
+      const rim = screenOf(state, new THREE.Vector3(HUB * Math.cos(angle), 63, -HUB * Math.sin(angle)));
+      const away = { x: rim.x - middle.x, y: rim.y - middle.y };
+      const length = Math.hypot(away.x, away.y);
+      for (const offset of [-2, 0, 2, 5]) {
+        const picked = pick(state, rim.x + (away.x / length) * offset, rim.y + (away.y / length) * offset, true);
+        expect(picked?.attachment?.kind).toBe("edge");
+        // Inside the hub, its rims further down show too, under the pointer.
+        expect(offset < 0 ? [0, 5, 58, 63].some((y) => Math.abs(picked!.y - y) < 1e-3) : Math.abs(picked!.y - 63) < 1e-3).toBe(true);
+        expect(Math.hypot(picked!.x, picked!.z)).toBeCloseTo(HUB, 0);
+        // The whole rim, one closed circle, so a click measures it all.
+        expect(picked!.edge!.normalizedPoints.length).toBeGreaterThan(40);
+      }
+    }
+  });
+});

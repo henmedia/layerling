@@ -261,3 +261,108 @@ export function closedRoundEdge(points: readonly THREE.Vector3[]) {
 export function cornerOnRoundEdge(corner: THREE.Vector3, edge: { points: readonly THREE.Vector3[]; tolerance: number }) {
   return edge.points.some((point) => point.distanceTo(corner) <= edge.tolerance);
 }
+
+/** A closed outline of equal straight sides at equal angles, such as the rim of a hexagon hole (Discussion #2464). */
+export type RegularPolygonLoop = { center: THREE.Vector3; radius: number; inner: number; normal: THREE.Vector3; sides: number };
+
+/** Most sides an outline may have to count as a polygon here: more is drawn as a circle anyway. */
+const POLYGON_MAX_SIDES = 12;
+
+/**
+ * The regular polygons among straight edges (Discussion #2464): the rims of hexagon or square holes and of prisms. A
+ * corner of one has three edges, two of the rim and one along the wall, so the edges are not chained round it, and its
+ * middle was never offered. Found by walking from corner to corner, each side as long as the first and turned by the
+ * same angle in the same plane, until the walk comes back to where it started. A side may be made of several pieces in
+ * a line, and a piece in line with a side may go on past its corner, as where a mesh's edges run from one hole's side
+ * to the next one's: the walk takes a side as far as its length and no further.
+ */
+export function regularPolygonLoops(paths: readonly (readonly THREE.Vector3[])[]): RegularPolygonLoop[] {
+  const pieces: Array<[THREE.Vector3, THREE.Vector3]> = [];
+  const bounds = new THREE.Box3();
+  for (const path of paths) {
+    for (let index = 0; index + 1 < path.length; index += 1) {
+      if (path[index].distanceToSquared(path[index + 1]) < 1e-12) continue;
+      pieces.push([path[index], path[index + 1]]);
+      bounds.expandByPoint(path[index]).expandByPoint(path[index + 1]);
+    }
+  }
+  if (pieces.length < 3) return [];
+  const tolerance = Math.max(1e-6, bounds.getSize(new THREE.Vector3()).length() * 1e-5);
+  const cell = tolerance * 4;
+  const ends = new Map<string, number[]>();
+  pieces.forEach(([a, b], index) => [a, b].forEach((point) => {
+    const key = `${Math.round(point.x / cell)},${Math.round(point.y / cell)},${Math.round(point.z / cell)}`;
+    const list = ends.get(key);
+    if (list) list.push(index);
+    else ends.set(key, [index]);
+  }));
+  /** The far ends of the pieces that start at a point, as directions and points. */
+  const outOf = (point: THREE.Vector3) => {
+    const found: THREE.Vector3[] = [];
+    const cx = Math.round(point.x / cell);
+    const cy = Math.round(point.y / cell);
+    const cz = Math.round(point.z / cell);
+    for (let dx = -1; dx <= 1; dx += 1) for (let dy = -1; dy <= 1; dy += 1) for (let dz = -1; dz <= 1; dz += 1) {
+      ends.get(`${cx + dx},${cy + dy},${cz + dz}`)?.forEach((index) => {
+        const [a, b] = pieces[index];
+        if (a.distanceTo(point) <= tolerance) found.push(b);
+        else if (b.distanceTo(point) <= tolerance) found.push(a);
+      });
+    }
+    return found;
+  };
+  const inLine = (from: THREE.Vector3, to: THREE.Vector3, heading: THREE.Vector3) => to.clone().sub(from).normalize().dot(heading) > 1 - 1e-6;
+  /** The corners a straight run from `from` along `heading` reaches, nearest first, up to `limit` away. */
+  const corners = (from: THREE.Vector3, heading: THREE.Vector3, limit: number) => {
+    const reached: THREE.Vector3[] = [];
+    let at = from;
+    for (let step = 0; step < 16; step += 1) {
+      const onward = outOf(at).filter((point) => inLine(at, point, heading) && point.distanceTo(from) <= limit + tolerance);
+      if (onward.length === 0) break;
+      // The shortest step, so no corner on the way is passed by.
+      at = onward.reduce((best, point) => (point.distanceTo(at) < best.distanceTo(at) ? point : best));
+      reached.push(at);
+    }
+    return reached;
+  };
+  /** Where a side of `length` from `from` along `heading` ends, or null when no run of pieces goes exactly that far. */
+  const sideEnd = (from: THREE.Vector3, heading: THREE.Vector3, length: number) => corners(from, heading, length)
+    .find((point) => Math.abs(point.distanceTo(from) - length) <= Math.max(tolerance, length * 0.01)) ?? null;
+
+  const loops: RegularPolygonLoop[] = [];
+  const known = (center: THREE.Vector3) => loops.some((loop) => loop.center.distanceTo(center) <= tolerance * 10);
+  for (const [start, toward] of pieces) {
+    const heading = toward.clone().sub(start).normalize();
+    // The first side is as long as the run from the start to one of the corners along it.
+    for (const second of corners(start, heading, Infinity).slice(0, 4)) {
+      const length = second.distanceTo(start);
+      let done = false;
+      for (const third of outOf(second)) {
+        const onward = third.clone().sub(second).normalize();
+        const turn = Math.acos(THREE.MathUtils.clamp(heading.dot(onward), -1, 1));
+        const count = Math.round((2 * Math.PI) / turn);
+        if (count < 3 || count > POLYGON_MAX_SIDES || Math.abs(turn - (2 * Math.PI) / count) > 0.01) continue;
+        const normal = heading.clone().cross(onward).normalize();
+        const points = [start, second];
+        const direction = heading.clone();
+        let closed = false;
+        for (let side = 1; side < count; side += 1) {
+          direction.applyAxisAngle(normal, turn);
+          const end = sideEnd(points[points.length - 1], direction, length);
+          if (!end) break;
+          if (side === count - 1) closed = end.distanceTo(start) <= Math.max(tolerance, length * 0.01);
+          else points.push(end);
+        }
+        if (!closed) continue;
+        const center = points.reduce((sum, point) => sum.add(point), new THREE.Vector3()).multiplyScalar(1 / points.length);
+        const radius = center.distanceTo(points[0]);
+        if (!points.every((point) => Math.abs(center.distanceTo(point) - radius) <= Math.max(tolerance, radius * 0.005))) continue;
+        if (!known(center)) loops.push({ center, radius, inner: radius * Math.cos(Math.PI / count), normal, sides: count });
+        done = true;
+        break;
+      }
+      if (done) break;
+    }
+  }
+  return loops;
+}
