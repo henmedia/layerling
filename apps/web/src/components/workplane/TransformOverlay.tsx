@@ -44,7 +44,7 @@ export {
   type TransformOverlayState,
 } from "@/components/workplane/transformOverlayTypes";
 import { sizeDimensionAxis } from "@/lib/dimensionAxisColors";
-import type { PinnedSizeAxis } from "@/lib/pinnedSizes";
+import { pinShiftPx, type PinnedSizeAxis } from "@/lib/pinnedSizes";
 import { selectWholeValue } from "@/lib/numberField";
 import { focusLinkedField, isHandleClick, linkedFieldsForHandle, linkedFieldsForMeasure, linkedFieldsForRotateHandle, setLinkedFields, type LinkedFieldId } from "@/lib/linkedInspectorFields";
 import { angleBadgePoint } from "@/lib/rotateArrowSpacing";
@@ -297,7 +297,7 @@ export function TransformOverlay({
           {mark.label}
         </button>
       ))}
-      {onTogglePin && !sizeLocked ? visibleMarks.filter((mark) => mark.axis === "width" || mark.axis === "depth" || mark.axis === "height").map((mark) => {
+      {onTogglePin ? visibleMarks.filter((mark) => mark.axis === "width" || mark.axis === "depth" || mark.axis === "height").map((mark) => {
         const pinned = pinnedAxes?.includes(mark.axis as PinnedSizeAxis) ?? false;
         return (
           <button
@@ -308,7 +308,7 @@ export function TransformOverlay({
             aria-pressed={pinned}
             title={pinned ? t("transform.unpinSize") : t("transform.pinSize")}
             aria-label={pinned ? t("transform.unpinSize") : t("transform.pinSize")}
-            style={overlayPoint(keepVisible, mark.labelX, mark.labelY)}
+            style={{ ...overlayPoint(keepVisible, mark.labelX, mark.labelY), "--pin-shift": `${pinShiftPx(mark.label)}px` } as CSSProperties}
             onPointerDown={(event) => event.stopPropagation()}
             onPointerEnter={() => setLinkedFields("hover", linkedFieldsForMeasure(mark.axis))}
             onPointerLeave={() => setLinkedFields("hover", [])}

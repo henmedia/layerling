@@ -9771,6 +9771,7 @@ html[data-theme="dark"] .dimension-input.ruler-coordinate-input {
 
 .transform-overlay.hide-selection-chrome .transform-guides,
 .transform-overlay.hide-selection-chrome .dimension-label,
+.transform-overlay.hide-selection-chrome .dimension-pin,
 .transform-overlay.hide-selection-chrome .transform-handle,
 .transform-overlay.hide-selection-chrome .rotate-handle,
 .transform-overlay.hide-selection-chrome .slide-handle {
@@ -21684,8 +21685,8 @@ html[data-theme="dark"] .pinned-size-guides marker path {
   color: #6b5a47;
   cursor: pointer;
   pointer-events: auto;
-  /* Beside the number's box, on its right. */
-  transform: translate3d(var(--overlay-x, 0), var(--overlay-y, 0), 0) translate(calc(-50% + 36px), -50%);
+  /* Beside the number's box, on its right; --pin-shift follows the width of the number. */
+  transform: translate3d(var(--overlay-x, 0), var(--overlay-y, 0), 0) translate(calc(-50% + var(--pin-shift, 36px)), -50%);
   will-change: transform;
   box-shadow: 0 1px 4px rgba(58, 40, 20, 0.09);
 }
@@ -21712,4 +21713,9 @@ html[data-theme="dark"] .dimension-pin:not(.pinned) {
   background: rgba(44, 38, 32, 0.94);
   border-color: rgba(120, 104, 88, 0.7);
   color: #d8c9b8;
+}
+
+html[data-theme="dark"] .dimension-pin:not(.pinned):hover,
+html[data-theme="dark"] .dimension-pin:not(.pinned):focus-visible {
+  color: #e17709;
 }

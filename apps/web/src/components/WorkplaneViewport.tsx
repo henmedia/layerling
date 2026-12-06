@@ -11045,11 +11045,12 @@ export function WorkplaneViewport({
           ) : null}
           {!workplaneMode && !splitActive && !dimensionsHidden && detail.dimensions && pinnedSizeOverlay ? (
             <PinnedSizeOverlay
-              overlay={pinnedSizeOverlay}
+              // The lone selected body's own overlay shows its pinned sizes, as long as that overlay is up.
+              overlay={{ ...pinnedSizeOverlay, marks: pinnedSizeOverlay.marks.filter((mark) => !(transformOverlayShown && selectedIds.length === 1 && selectedIds[0] === mark.shapeId)) }}
               onSelect={(shapeId) => onSelectShape(shapeId)}
               onUnpin={(shapeId, axis) => {
                 const shape = shapesRef.current.find((entry) => entry.id === shapeId);
-                if (shape && onSelectionUpdateShapes) onSelectionUpdateShapes([{ id: shapeId, patch: togglePinnedSizePatch(shape, axis) }]);
+                if (shape) onUpdateShape(shapeId, togglePinnedSizePatch(shape, axis));
               }}
             />
           ) : null}
@@ -11082,7 +11083,7 @@ export function WorkplaneViewport({
               onPinMeasure={setPinnedMeasureKey}
               onBeginDimensionEdit={beginDimensionEdit}
               pinnedAxes={selectedPinTarget ? pinnedSizesOf(selectedPinTarget) : undefined}
-              onTogglePin={selectedPinTarget && onSelectionUpdateShapes ? (axis: PinnedSizeAxis) => onSelectionUpdateShapes([{ id: selectedPinTarget.id, patch: togglePinnedSizePatch(selectedPinTarget, axis) }]) : undefined}
+              onTogglePin={selectedPinTarget ? (axis: PinnedSizeAxis) => onUpdateShape(selectedPinTarget.id, togglePinnedSizePatch(selectedPinTarget, axis)) : undefined}
               onBeginLiftEdit={beginLiftEdit}
               onBeginCornerEdit={beginCornerEdit}
               onEditingCornerChange={(axis, value) => setEditingCorner((current) => (current ? { entries: current.entries.map((entry) => (entry.axis === axis ? { ...entry, value } : entry)) } : current))}

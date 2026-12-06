@@ -847,8 +847,8 @@ export type PinnedSizeMark = DimensionMark & { shapeId: string; pinAxis: PinnedS
 export type PinnedSizeOverlayState = { width: number; height: number; marks: PinnedSizeMark[] };
 
 /**
- * The pinned sizes of every body that has some, except the lone selected one, whose own marks show them (see
- * pinnedDimensionKeys). Each size stands on the side facing the camera, as the always-visible ones do.
+ * The pinned sizes of every body that has some. The lone selected body's own overlay shows them too (see
+ * pinnedDimensionKeys), so the viewport leaves its marks out while that overlay is up. Each size stands on the side facing the camera, as the always-visible ones do.
  */
 export function computePinnedSizeOverlay(
   state: ThreeState,
@@ -857,7 +857,7 @@ export function computePinnedSizeOverlay(
   accuracy: MeasurementAccuracy,
   workplane: PlacementWorkplane,
 ): PinnedSizeOverlayState | null {
-  const pinned = shapes.filter((shape) => !shape.hidden && pinnedSizesOf(shape).length > 0 && !(selectedIds.length === 1 && selectedIds[0] === shape.id));
+  const pinned = shapes.filter((shape) => !shape.hidden && pinnedSizesOf(shape).length > 0);
   if (pinned.length === 0) return null;
   const rect = state.renderer.domElement.getBoundingClientRect();
   state.camera.updateMatrixWorld();
@@ -871,6 +871,13 @@ export function computePinnedSizeOverlay(
   for (const shape of pinned) {
     const frame = selectionFrameForShapes(shapes, [shape.id], workplane);
     if (!frame) continue;
+    // A body outside the view, or behind the camera, has no marks: they would land mirrored on the screen.
+    const viewProjection = new THREE.Matrix4().multiplyMatrices(state.camera.projectionMatrix, state.camera.matrixWorldInverse);
+    const inView = transformBoundsIntersectClipVolume(selectionFrameCorners(frame).map((corner) => {
+      const clip = new THREE.Vector4(corner.x, corner.y, corner.z, 1).applyMatrix4(viewProjection);
+      return { x: clip.x, y: clip.y, z: clip.z, w: clip.w };
+    }));
+    if (!inView) continue;
     const xAxis = frame.xAxis.clone().normalize();
     const zAxis = frame.zAxis.clone().normalize();
     const cameraView = state.camera.position.clone().sub(frame.center);

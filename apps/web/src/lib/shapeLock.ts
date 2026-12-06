@@ -21,6 +21,8 @@ export const SHAPE_LOCK_PATCH_KEYS = new Set([
   "transparent",
   // A material look is display only, like see-through (Discussion #1529).
   "finish",
+  // Pinned sizes are display only as well (Discussion #2458).
+  "pinnedSizes",
   "x",
   "z",
   "elevation",

@@ -3,7 +3,7 @@
 import type { CSSProperties } from "react";
 import type { PinnedSizeOverlayState } from "@/components/workplane/viewportTransformOverlays";
 import { sizeDimensionAxis } from "@/lib/dimensionAxisColors";
-import type { PinnedSizeAxis } from "@/lib/pinnedSizes";
+import { pinShiftPx, type PinnedSizeAxis } from "@/lib/pinnedSizes";
 import { t } from "@/lib/i18n";
 
 /**
@@ -55,7 +55,7 @@ export function PinnedSizeOverlay({
             aria-pressed="true"
             title={t("transform.unpinSize")}
             aria-label={t("transform.unpinSize")}
-            style={place(mark.labelX, mark.labelY)}
+            style={{ ...place(mark.labelX, mark.labelY), "--pin-shift": `${pinShiftPx(mark.label)}px` } as CSSProperties}
             onPointerDown={(event) => event.stopPropagation()}
             onClick={() => onUnpin(mark.shapeId, mark.pinAxis)}
           >
