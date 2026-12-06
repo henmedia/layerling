@@ -5905,6 +5905,8 @@ export function LayerlingEditor({
   // The selection and the notes as last drawn, read by commitShapes instead of taken as its dependencies: with them, every
   // click that selected something made commitShapes anew, and with it the many callbacks and effects built on it
   // (Antigravity, round 20). They hold what the closure held, the values of the last render.
+  // What Escape does in the view, filled by WorkplaneViewport and asked at the end of the Escape keys below.
+  const viewEscapeRef = useRef<(() => boolean) | null>(null);
   const renderedSelectionRef = useRef(selectedIds);
   renderedSelectionRef.current = selectedIds;
   const renderedNotesRef = useRef(notes);
@@ -23361,7 +23363,9 @@ export function LayerlingEditor({
       // the design behind the start page, where the editor waits mounted (Antigravity, round 20).
       if (editorKeysHeld()) return;
 
-      if (isTypingTarget(event.target)) {
+      // A slider in a tool window keeps no Escape of its own: the cascade below closes the window (Antigravity, round 20).
+      const escapeOnSlider = event.key === "Escape" && event.target instanceof HTMLInputElement && event.target.type === "range";
+      if (isTypingTarget(event.target) && !escapeOnSlider) {
         if (isNonTextControl(event.target) && shortcut && !event.altKey && (key === "z" || key === "y")) {
           event.preventDefault();
           (event.target as HTMLElement).blur();
@@ -23591,6 +23595,12 @@ export function LayerlingEditor({
         if (multiSelect) {
           setMultiSelect(false);
           setNotice(t("status.selectMultipleEnd"));
+          return;
+        }
+        // Then the view's own tools behind them - the workplane, the tape measure, the protractor, the corner ruler, the
+        // section view - and only then the selection (Antigravity, round 20).
+        if (viewEscapeRef.current?.()) {
+          event.preventDefault();
           return;
         }
         setSelectedIds([]);
@@ -24567,6 +24577,7 @@ export function LayerlingEditor({
           workplaneMode={workplaneMode}
           faceSketchPick={faceSketchPick}
           onToggleFaceSketchTool={activateFaceSketchTool}
+          viewEscapeRef={viewEscapeRef}
           onSketchFromOutline={() => void sketchFromOutline()}
           onSketchFromFace={(workplane, shapeId, point) => void sketchFromFace(workplane, shapeId, point)}
           initialSnap={snapGrid}

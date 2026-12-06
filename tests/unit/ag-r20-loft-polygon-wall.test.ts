@@ -34,6 +34,15 @@ describe("transition wall on a polygon end", () => {
     expect(measures.wall).toBeCloseTo(apothem(20, 20, 3) - 0.4, 6);
   });
 
+  it("a square end keeps its wall beside a triangle at the other end (Antigravity round 20, review round 1)", () => {
+    const measures = normalizeLoftMeasures({ bottomOutline: "rectangle", bottomWidth: 40, bottomDepth: 40, topOutline: "polygon", topSides: 3, topWidth: 20, topDepth: 20, wall: 8, topWall: 2 });
+    expect(measures.wall).toBe(8);
+    expect(measures.topWall).toBe(2);
+    const thick = normalizeLoftMeasures({ bottomOutline: "rectangle", bottomWidth: 40, bottomDepth: 40, topOutline: "polygon", topSides: 3, topWidth: 20, topDepth: 20, wall: 9 });
+    expect(thick.wall).toBe(9);
+    expect(thick.topWall).toBeCloseTo(apothem(20, 20, 3) - 0.4, 6);
+  });
+
   it("round and rectangular ends keep the limit they had", () => {
     expect(maxLoftWall({ bottomWidth: 20, bottomDepth: 30, topWidth: 40, topDepth: 40, bottomOutline: "rectangle", topOutline: "round" })).toBeCloseTo(9.6, 9);
     expect(maxLoftWall({ bottomWidth: 20, bottomDepth: 30, topWidth: 40, topDepth: 40 })).toBeCloseTo(9.6, 9);

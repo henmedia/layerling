@@ -151,15 +151,28 @@ function sectionReach(outline: LoftOutline | undefined, width: number, depth: nu
   return Math.min(half, polygonApothem(points, middle));
 }
 
-/** The thickest wall that still leaves every opening. */
-export function maxLoftWall(measures: Pick<LoftMeasures, "bottomWidth" | "bottomDepth" | "topWidth" | "topDepth">
-  & Partial<Pick<LoftMeasures, "bottomOutline" | "topOutline" | "bottomSides" | "topSides">> & { middles?: LoftMiddle[] }) {
-  const reaches = [
-    sectionReach(measures.bottomOutline, measures.bottomWidth, measures.bottomDepth, measures.bottomSides),
-    sectionReach(measures.topOutline, measures.topWidth, measures.topDepth, measures.topSides),
-    ...(measures.middles ?? []).map((middle) => sectionReach(middle.outline, middle.width, middle.depth, middle.sides)),
-  ];
-  return Math.max(0, Math.min(...reaches) - MIN_LOFT_OPENING);
+type LoftWallMeasures = Pick<LoftMeasures, "bottomWidth" | "bottomDepth" | "topWidth" | "topDepth">
+  & Partial<Pick<LoftMeasures, "bottomOutline" | "topOutline" | "bottomSides" | "topSides">> & { middles?: LoftMiddle[] };
+
+/**
+ * The thickest wall at the bottom and at the top that still leaves every opening. Both stay under half the smallest
+ * size of all sections, as they always did; a polygon end limits its own wall further, to its inner radius, and a
+ * polygon in between both walls, as the wall there lies between them. So a round or square end keeps the wall it had
+ * beside a triangle at the other end (Antigravity, round 20).
+ */
+export function loftWallLimits(measures: LoftWallMeasures) {
+  const middles = measures.middles ?? [];
+  const halves = Math.min(measures.bottomWidth, measures.bottomDepth, measures.topWidth, measures.topDepth, ...middles.flatMap((middle) => [middle.width, middle.depth])) / 2;
+  const between = Math.min(halves, ...middles.map((middle) => sectionReach(middle.outline, middle.width, middle.depth, middle.sides)));
+  const bottom = Math.min(between, sectionReach(measures.bottomOutline, measures.bottomWidth, measures.bottomDepth, measures.bottomSides));
+  const top = Math.min(between, sectionReach(measures.topOutline, measures.topWidth, measures.topDepth, measures.topSides));
+  return { bottom: Math.max(0, bottom - MIN_LOFT_OPENING), top: Math.max(0, top - MIN_LOFT_OPENING) };
+}
+
+/** The thickest wall that still leaves every opening at both ends. */
+export function maxLoftWall(measures: LoftWallMeasures) {
+  const limits = loftWallLimits(measures);
+  return Math.min(limits.bottom, limits.top);
 }
 
 /**
@@ -246,10 +259,11 @@ export function normalizeLoftMeasures(raw: Partial<LoftMeasures>): LoftMeasures 
   const topOutline = normalizeLoftOutline(raw.topOutline, DEFAULT_LOFT.topOutline);
   const bottomSides = normalizeLoftSides(raw.bottomSides, DEFAULT_LOFT.bottomSides);
   const topSides = normalizeLoftSides(raw.topSides, DEFAULT_LOFT.topSides);
-  const wallLimit = maxLoftWall({ ...sizes, bottomOutline, topOutline, bottomSides, topSides, middles });
-  const wall = Math.min(wallLimit, Math.max(0, finite(raw.wall, 0)));
-  // Both walls stay under the same limit, so a section in between, whose wall lies between them, keeps its opening too.
-  const topWall = wall > 0 ? Math.min(wallLimit, Math.max(MIN_LOFT_TOP_WALL, finite(raw.topWall, wall))) : 0;
+  const limits = loftWallLimits({ ...sizes, bottomOutline, topOutline, bottomSides, topSides, middles });
+  const wall = Math.min(limits.bottom, Math.max(0, finite(raw.wall, 0)));
+  // Both walls stay under the limit of every section in between, so one there, whose wall lies between them, keeps its
+  // opening too.
+  const topWall = wall > 0 ? Math.min(limits.top, Math.max(MIN_LOFT_TOP_WALL, finite(raw.topWall, wall))) : 0;
   return {
     bottomOutline,
     topOutline,

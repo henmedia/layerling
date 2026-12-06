@@ -67,10 +67,12 @@ export function useModalDialog(
     const before = document.activeElement instanceof HTMLElement && document.activeElement !== document.body ? document.activeElement : null;
     // A question that does not take the focus itself gets it, so its keys reach it.
     if (focusOnOpen && !dialog.contains(document.activeElement)) focusOnOpen.current?.focus({ preventScroll: true });
+    // On the document, not the dialog: after a click on the dimmed page round it the focus is on the body, and a key
+    // there never reached the dialog (Antigravity, round 20). Only the dialog on top answers: one opened over this one
+    // keeps its own keys.
     const onKeyDown = (event: KeyboardEvent) => {
-      // A dialog opened inside this one keeps its own keys.
-      const target = event.target instanceof Element ? event.target.closest("[aria-modal=\"true\"]") : null;
-      if (target && target !== dialog) return;
+      const open = document.querySelectorAll("[aria-modal=\"true\"]");
+      if (open[open.length - 1] !== dialog) return;
       if (event.key === "Tab") {
         keepTabInDialog(dialog, event);
         return;
@@ -80,9 +82,10 @@ export function useModalDialog(
         onEscapeRef.current();
       }
     };
-    dialog.addEventListener("keydown", onKeyDown);
+    // In the capture phase: the dialogs that handle their own keys stop them from going on to the document.
+    document.addEventListener("keydown", onKeyDown, true);
     return () => {
-      dialog.removeEventListener("keydown", onKeyDown);
+      document.removeEventListener("keydown", onKeyDown, true);
       // Back where the focus was, if that is still on the page and nothing else took it meanwhile.
       const now = document.activeElement;
       if (before && before.isConnected && (!now || now === document.body || dialog.contains(now))) {

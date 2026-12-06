@@ -103,6 +103,22 @@ describe("useModalDialog", () => {
     expect(document.activeElement).toBe(opener);
   });
 
+  it("answers Escape and holds Tab also when the focus fell to the page's body (review round 1)", () => {
+    const host = document.createElement("div");
+    document.body.append(host);
+    const root = createRoot(host);
+    const onEscape = vi.fn();
+    act(() => root.render(createElement(Dialog, { onEscape })));
+    (document.activeElement as HTMLElement).blur();
+    expect(document.activeElement).toBe(document.body);
+    const tab = new KeyboardEvent("keydown", { key: "Tab", bubbles: true, cancelable: true });
+    document.body.dispatchEvent(tab);
+    expect(tab.defaultPrevented).toBe(true);
+    document.body.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
+    expect(onEscape).toHaveBeenCalledTimes(1);
+    act(() => root.unmount());
+  });
+
   it("leaves Escape alone for a dialog that handles it itself", () => {
     const host = document.createElement("div");
     document.body.append(host);
