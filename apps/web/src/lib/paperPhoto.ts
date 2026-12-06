@@ -403,14 +403,15 @@ export function findPaperCorners(pixels: RasterPixels): PaperCorners | null {
   if (!rough) return null;
   // Each side again, through the edge points that lie along it: the outline's corners follow single pixels.
   // Twice, the second time along the sides found the first time: a bump on the outline (where a mat's grid line
-  // meets the sheet) can tilt a side of the outline so far that it misses part of the sheet's edge.
-  const refit = (around: readonly PaperPoint[]) => {
+  // meets the sheet) pushes a side of the outline out by up to the line's width, so the first time the points are
+  // taken from a wider band, and the second time from a narrow one round the side found then.
+  const refit = (around: readonly PaperPoint[], wide: boolean) => {
     const lines = around.map((from, index) => {
       const to = around[(index + 1) % 4];
       const length = distance(from, to);
       if (length < 8) return null;
       const along = { x: (to.x - from.x) / length, y: (to.y - from.y) / length };
-      const reach = Math.max(2, 0.01 * length);
+      const reach = Math.max(2, 0.01 * length, wide ? Math.min(0.1 * length, 2 * stroke) : 0);
       const near = edge.filter((point) => {
         const run = (point.x - from.x) * along.x + (point.y - from.y) * along.y;
         const off = Math.abs((point.x - from.x) * along.y - (point.y - from.y) * along.x);
@@ -428,7 +429,7 @@ export function findPaperCorners(pixels: RasterPixels): PaperCorners | null {
       return point && distance(point, corner) <= Math.max(4, 0.05 * Math.max(width, height)) ? point : around[index];
     });
   };
-  const corners = refit(refit(rough));
+  const corners = refit(refit(rough, true), false);
   return orderedCorners(corners);
 }
 

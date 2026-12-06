@@ -156,6 +156,13 @@ describe("findPaperCorners", () => {
     // about its width; the sheet is still found, not the mat.
     const grazed = findPaperCorners(photo(800, 600, UPRIGHT, { width: 210, height: 297 }, undefined, cuttingMat(30, 3)))!;
     grazed.forEach((corner, index) => expect(off(corner, UPRIGHT[index])).toBeLessThan(6));
+    // Wider lines at every offset against the sheet: a bump where one meets a side must not tilt that side
+    // (Antigravity on #2427: up to 23 px before the first fit took its points from a wider band).
+    [0, 6, 12, 18, 24].forEach((shift) => {
+      const mat = cuttingMat(30, 5);
+      const found = findPaperCorners(photo(800, 560, SLANTED, A4_CROSSWISE, undefined, (x, y) => mat(x + shift, y + shift)))!;
+      found.forEach((corner, index) => expect(off(corner, SLANTED[index])).toBeLessThan(6));
+    });
   });
 
   it("finds nothing in a picture that is dark all over", () => {
