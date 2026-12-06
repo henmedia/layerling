@@ -7024,7 +7024,7 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "shell.pockets": "Sede sagomata",
   "shell.pocketPart": "Pezzo per la sede",
   "shell.pocketMake": "Sede sagomata per questo pezzo",
-  "shell.pocketsCount": "Sedi sagomate: {count}",
+  "shell.pocketsCount": "Sedi sagomate: {count} / {max}",
   "shell.pocketFill": "Altezza del riempimento",
   "shell.pocketFillHint": "Con le sedi sagomate la scatola è riempita fino a questa altezza sopra il fondo; all’altezza piena, la parte superiore è una faccia piana con le sedi.",
   "shell.pocketDepth": "Profondità dell’ultima sede",
@@ -7319,6 +7319,7 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "status.boltSplitNoPins": "{name} diviso per il lungo: due metà senza spine di centraggio (non c’è spazio).",
   "status.shellPocketTilted": "La scatola deve stare piatta sul piano di lavoro per una sede sagomata.",
   "status.shellPocketFull": "Una scatola accetta al massimo {count} sedi sagomate.",
+  "status.shellPocketsCut": "Create {made} sedi sagomate su {total} per {name}: una scatola ne accetta al massimo {count}, le altre sono state lasciate fuori.",
   "status.shellPocketOutside": "Il pezzo non si trova sopra l’interno della scatola, o non ha un contorno visto dall’alto. Spostalo prima sopra la scatola.",
   "status.shellPocketMade": "Sede sagomata creata per {name}. La scatola è riempita, con la sede tagliata dentro.",
   // Patties, the pattern plate.

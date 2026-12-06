@@ -7021,7 +7021,7 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "shell.pockets": "Formrum",
   "shell.pocketPart": "Del til formrummet",
   "shell.pocketMake": "Formrum til denne del",
-  "shell.pocketsCount": "Formrum: {count}",
+  "shell.pocketsCount": "Formrum: {count} / {max}",
   "shell.pocketFill": "Fyldhøjde",
   "shell.pocketFillHint": "Med formrum er kassen fyldt så højt over bunden; ved fuld højde er oversiden én flade med rummene i.",
   "shell.pocketDepth": "Dybde på det sidste formrum",
@@ -7316,6 +7316,7 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "status.boltSplitNoPins": "{name} delt på langs: to halvdele uden styrestifter (der er ikke plads til dem).",
   "status.shellPocketTilted": "Kassen skal ligge fladt på arbejdsplanet for et formrum.",
   "status.shellPocketFull": "En kasse kan højst have {count} formrum.",
+  "status.shellPocketsCut": "Lavede {made} af {total} formrum til {name}: en kasse kan højst have {count}, resten blev udeladt.",
   "status.shellPocketOutside": "Delen ligger ikke over kassens indre eller har intet omrids set oppefra. Flyt den først ind over kassen.",
   "status.shellPocketMade": "Formrum lavet til {name}. Kassen er fyldt, og rummet er skåret i den.",
   // Patties, the pattern plate.

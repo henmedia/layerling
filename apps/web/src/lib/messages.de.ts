@@ -7046,7 +7046,7 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "shell.pockets": "Formfach",
   "shell.pocketPart": "Teil für das Formfach",
   "shell.pocketMake": "Formfach für dieses Teil",
-  "shell.pocketsCount": "Formfächer: {count}",
+  "shell.pocketsCount": "Formfächer: {count} / {max}",
   "shell.pocketFill": "Füllhöhe",
   "shell.pocketFillHint": "Mit Formfächern ist die Box so hoch über ihrem Boden gefüllt; bei voller Höhe ist ihre Oberseite eine glatte Fläche mit den Fächern darin.",
   "shell.pocketDepth": "Tiefe des letzten Formfachs",
@@ -7341,6 +7341,7 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "status.boltSplitNoPins": "{name} längs geteilt: zwei Hälften, ohne Zentrierstifte (dafür ist kein Platz).",
   "status.shellPocketTilted": "Die Box muss für ein Formfach flach auf der Arbeitsebene liegen.",
   "status.shellPocketFull": "Eine Box nimmt höchstens {count} Formfächer.",
+  "status.shellPocketsCut": "{made} von {total} Formfächern für {name} gemacht: Eine Box nimmt höchstens {count}, der Rest blieb weg.",
   "status.shellPocketOutside": "Das Teil liegt nicht über dem Inneren der Box oder hat von oben keinen Umriss. Schieb es zuerst über die Box.",
   "status.shellPocketMade": "Formfach für {name} gemacht. Die Box ist gefüllt, das Fach ist hineingeschnitten.",
   // Patties, the pattern plate.

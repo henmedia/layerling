@@ -7025,7 +7025,7 @@ export const MESSAGES_SL: Partial<Record<MessageKey, string>> = {
   "shell.pockets": "Oblikovano ležišče",
   "shell.pocketPart": "Del za ležišče",
   "shell.pocketMake": "Oblikovano ležišče za ta del",
-  "shell.pocketsCount": "Oblikovana ležišča: {count}",
+  "shell.pocketsCount": "Oblikovana ležišča: {count} / {max}",
   "shell.pocketFill": "Višina polnila",
   "shell.pocketFillHint": "Z oblikovanimi ležišči je škatla zapolnjena do te višine nad dnom; pri polni višini je njen vrh ena ravna ploskev z ležišči.",
   "shell.pocketDepth": "Globina zadnjega ležišča",
@@ -7320,6 +7320,7 @@ export const MESSAGES_SL: Partial<Record<MessageKey, string>> = {
   "status.boltSplitNoPins": "{name} razdeljeno po dolžini: dve polovici brez centrirnih zatičev (zanje ni prostora).",
   "status.shellPocketTilted": "Škatla mora za oblikovano ležišče ležati plosko na delovni ravnini.",
   "status.shellPocketFull": "Škatla sprejme največ {count} oblikovanih ležišč.",
+  "status.shellPocketsCut": "Za {name} je narejenih {made} od {total} oblikovanih ležišč: škatla sprejme največ {count}, preostala so izpuščena.",
   "status.shellPocketOutside": "Del ne leži nad notranjostjo škatle ali od zgoraj nima obrisa. Najprej ga premaknite nad škatlo.",
   "status.shellPocketMade": "Oblikovano ležišče za {name} je narejeno. Škatla je zapolnjena, ležišče je izrezano vanjo.",
   // Patties, the pattern plate.

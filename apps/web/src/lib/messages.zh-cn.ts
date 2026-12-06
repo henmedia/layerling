@@ -7028,7 +7028,7 @@ export const MESSAGES_ZH_CN: Partial<Record<MessageKey, string>> = {
   "shell.pockets": "仿形槽",
   "shell.pocketPart": "用于仿形槽的零件",
   "shell.pocketMake": "为这个零件做仿形槽",
-  "shell.pocketsCount": "仿形槽：{count}",
+  "shell.pocketsCount": "仿形槽：{count} / {max}",
   "shell.pocketFill": "填充高度",
   "shell.pocketFillHint": "有仿形槽时，盒子在底面以上填充到这个高度；填满时，顶面是一个带槽的平面。",
   "shell.pocketDepth": "最后一个槽的深度",
@@ -7323,6 +7323,7 @@ export const MESSAGES_ZH_CN: Partial<Record<MessageKey, string>> = {
   "status.boltSplitNoPins": "{name} 已纵向剖分：两半，无定位销（没有空间）。",
   "status.shellPocketTilted": "做仿形槽时，盒子必须平放在工作平面上。",
   "status.shellPocketFull": "一个盒子最多可有 {count} 个仿形槽。",
+  "status.shellPocketsCut": "已为 {name} 做出 {total} 个仿形槽中的 {made} 个：一个盒子最多可有 {count} 个，其余未做。",
   "status.shellPocketOutside": "零件不在盒子内部的上方，或者从上方看没有轮廓。请先把它移到盒子上方。",
   "status.shellPocketMade": "已为 {name} 做出仿形槽。盒子已填实，槽已切入其中。",
   // Patties, the pattern plate.

@@ -7023,7 +7023,7 @@ export const MESSAGES_FR: Partial<Record<MessageKey, string>> = {
   "shell.pockets": "Logement en forme",
   "shell.pocketPart": "Pièce pour le logement",
   "shell.pocketMake": "Logement en forme pour cette pièce",
-  "shell.pocketsCount": "Logements en forme : {count}",
+  "shell.pocketsCount": "Logements en forme : {count} / {max}",
   "shell.pocketFill": "Hauteur de remplissage",
   "shell.pocketFillHint": "Avec des logements en forme, la boîte est remplie jusqu’à cette hauteur au-dessus de son fond ; à pleine hauteur, son dessus est une face plane avec les logements.",
   "shell.pocketDepth": "Profondeur du dernier logement",
@@ -7318,6 +7318,7 @@ export const MESSAGES_FR: Partial<Record<MessageKey, string>> = {
   "status.boltSplitNoPins": "{name} coupé dans la longueur : deux moitiés, sans pions de centrage (pas de place).",
   "status.shellPocketTilted": "La boîte doit être à plat sur le plan de travail pour un logement en forme.",
   "status.shellPocketFull": "Une boîte accepte au plus {count} logements en forme.",
+  "status.shellPocketsCut": "{made} logements en forme sur {total} créés pour {name} : une boîte en accepte au plus {count}, le reste a été laissé de côté.",
   "status.shellPocketOutside": "La pièce n’est pas au-dessus de l’intérieur de la boîte, ou n’a pas de contour vue de dessus. Placez-la d’abord au-dessus de la boîte.",
   "status.shellPocketMade": "Logement en forme créé pour {name}. La boîte est remplie, le logement y est découpé.",
   // Patties, the pattern plate.

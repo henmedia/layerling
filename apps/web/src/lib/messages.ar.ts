@@ -7055,7 +7055,7 @@ export const MESSAGES_AR: Partial<Record<MessageKey, string>> = {
   "shell.pockets": "جيب مشكّل",
   "shell.pocketPart": "القطعة للجيب المشكّل",
   "shell.pocketMake": "جيب مشكّل لهذه القطعة",
-  "shell.pocketsCount": "الجيوب المشكّلة: {count}",
+  "shell.pocketsCount": "الجيوب المشكّلة: {count} / {max}",
   "shell.pocketFill": "ارتفاع الحشو",
   "shell.pocketFillHint": "مع الجيوب المشكّلة تُملأ العلبة بهذا الارتفاع فوق أرضيتها؛ وعند الارتفاع الكامل يصبح أعلاها وجهًا مسطحًا واحدًا فيه الجيوب.",
   "shell.pocketDepth": "عمق آخر جيب",
@@ -7350,6 +7350,7 @@ export const MESSAGES_AR: Partial<Record<MessageKey, string>> = {
   "status.boltSplitNoPins": "تم تقسيم {name} طوليًا: نصفان بلا دبابيس توسيط (لا مكان لها).",
   "status.shellPocketTilted": "يجب أن تكون العلبة مسطحة على مستوى العمل لإنشاء حجرة مشكّلة.",
   "status.shellPocketFull": "تتسع العلبة لما لا يزيد على {count} حجرات مشكّلة.",
+  "status.shellPocketsCut": "تم إنشاء {made} من {total} جيوب مشكّلة لـ{name}: تتسع العلبة لـ{count} على الأكثر، وتُرك الباقي.",
   "status.shellPocketOutside": "القطعة لا تقع فوق داخل العلبة، أو ليس لها محيط من الأعلى. حرّكها فوق العلبة أولًا.",
   "status.shellPocketMade": "تم إنشاء حجرة مشكّلة لـ {name}. العلبة مملوءة والحجرة مقصوصة فيها.",
   // Patties, the pattern plate.

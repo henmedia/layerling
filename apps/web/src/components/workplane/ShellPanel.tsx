@@ -614,14 +614,14 @@ export function ShellPanel({
                   {pocketParts.map((part) => <option key={part.id} value={part.id}>{part.name}</option>)}
                 </select>
                 <div className="shell-walls-actions">
-                  <button type="button" disabled={busy || (dividers?.pockets?.length ?? 0) >= MAX_SHELL_POCKETS} data-testid="shell-pocket-add" onClick={() => onAddPocket(pocketParts.some((part) => part.id === pocketPart) ? pocketPart! : pocketParts[0].id)}>
+                  <button type="button" disabled={busy || (dividers?.pockets?.length ?? 0) >= MAX_SHELL_POCKETS} title={(dividers?.pockets?.length ?? 0) >= MAX_SHELL_POCKETS ? t("status.shellPocketFull", { count: MAX_SHELL_POCKETS }) : undefined} data-testid="shell-pocket-add" onClick={() => onAddPocket(pocketParts.some((part) => part.id === pocketPart) ? pocketPart! : pocketParts[0].id)}>
                     {t("shell.pocketMake")}
                   </button>
                 </div>
               </div>
             ) : null}
             {dividers?.pockets?.length ? (<>
-              <span className="shell-openings-summary">{t("shell.pocketsCount", { count: dividers.pockets.length })}</span>
+              <span className="shell-openings-summary">{t("shell.pocketsCount", { count: dividers.pockets.length, max: MAX_SHELL_POCKETS })}</span>
               <EdgeModifierSlider
                 label={t("shell.pocketFill")}
                 value={Math.min(dividers.pocketFill ?? dividerFullHeight, dividerFullHeight)}

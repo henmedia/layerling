@@ -7034,7 +7034,7 @@ export const MESSAGES_RU: Partial<Record<MessageKey, string>> = {
   "shell.pockets": "Ложемент",
   "shell.pocketPart": "Деталь для ложемента",
   "shell.pocketMake": "Ложемент для этой детали",
-  "shell.pocketsCount": "Ложементы: {count}",
+  "shell.pocketsCount": "Ложементы: {count} / {max}",
   "shell.pocketFill": "Высота заполнения",
   "shell.pocketFillHint": "С ложементами коробка заполнена на эту высоту над дном; при полной высоте её верх — одна плоская грань с ложементами.",
   "shell.pocketDepth": "Глубина последнего ложемента",
@@ -7329,6 +7329,7 @@ export const MESSAGES_RU: Partial<Record<MessageKey, string>> = {
   "status.boltSplitNoPins": "{name} разрезано вдоль: две половины без центрирующих штифтов (для них нет места).",
   "status.shellPocketTilted": "Для ложемента коробка должна лежать плоско на рабочей плоскости.",
   "status.shellPocketFull": "В коробке может быть не больше {count} ложементов.",
+  "status.shellPocketsCut": "Для «{name}» сделано {made} ложементов из {total}: в коробке может быть не больше {count}, остальные пропущены.",
   "status.shellPocketOutside": "Деталь не лежит над внутренней частью коробки или не имеет контура при виде сверху. Сначала переместите её над коробку.",
   "status.shellPocketMade": "Ложемент для «{name}» создан. Коробка заполнена, ложемент вырезан в ней.",
   // Patties, the pattern plate.

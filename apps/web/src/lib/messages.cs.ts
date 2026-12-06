@@ -7046,7 +7046,7 @@ export const MESSAGES_CS: Record<MessageKey, string> = {
   "shell.pockets": "Tvarové lůžko",
   "shell.pocketPart": "Díl pro lůžko",
   "shell.pocketMake": "Tvarové lůžko pro tento díl",
-  "shell.pocketsCount": "Tvarová lůžka: {count}",
+  "shell.pocketsCount": "Tvarová lůžka: {count} / {max}",
   "shell.pocketFill": "Výška výplně",
   "shell.pocketFillHint": "S tvarovými lůžky je krabička vyplněná do této výšky nad dnem; při plné výšce je její vršek jedna rovná plocha s lůžky.",
   "shell.pocketDepth": "Hloubka posledního lůžka",
@@ -7341,6 +7341,7 @@ export const MESSAGES_CS: Record<MessageKey, string> = {
   "status.boltSplitNoPins": "{name} rozděleno podélně: dvě poloviny bez středicích kolíků (není pro ně místo).",
   "status.shellPocketTilted": "Krabička musí pro tvarové lůžko ležet naplocho na pracovní rovině.",
   "status.shellPocketFull": "Krabička pojme nejvýše {count} tvarových lůžek.",
+  "status.shellPocketsCut": "Pro {name} vzniklo {made} z {total} tvarových lůžek: krabička pojme nejvýše {count}, zbytek se vynechal.",
   "status.shellPocketOutside": "Díl neleží nad vnitřkem krabičky nebo nemá při pohledu shora obrys. Nejdřív ho přesuňte nad krabičku.",
   "status.shellPocketMade": "Tvarové lůžko pro {name} vytvořeno. Krabička je vyplněná a lůžko je v ní vyříznuté.",
   // Patties, the pattern plate.

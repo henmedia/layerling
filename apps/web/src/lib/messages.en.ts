@@ -7047,7 +7047,7 @@ export const MESSAGES_EN = {
   "shell.pockets": "Shaped pocket",
   "shell.pocketPart": "Part for the shaped pocket",
   "shell.pocketMake": "Shaped pocket for this part",
-  "shell.pocketsCount": "Shaped pockets: {count}",
+  "shell.pocketsCount": "Shaped pockets: {count} / {max}",
   "shell.pocketFill": "Filling height",
   "shell.pocketFillHint": "With shaped pockets the box is filled this high above its floor; at the full height its top is one flat face with the pockets in it.",
   "shell.pocketDepth": "Depth of the last pocket",
@@ -7342,6 +7342,7 @@ export const MESSAGES_EN = {
   "status.boltSplitNoPins": "{name} split lengthwise: two halves, without centring pins (there is no room for them).",
   "status.shellPocketTilted": "The box has to lie flat on the workplane for a shaped pocket.",
   "status.shellPocketFull": "A box takes at most {count} shaped pockets.",
+  "status.shellPocketsCut": "Made {made} of {total} shaped pockets for {name}: a box takes at most {count}, the rest were left out.",
   "status.shellPocketOutside": "The part does not lie over the inside of the box, or has no outline from above. Move it over the box first.",
   "status.shellPocketMade": "Made a shaped pocket for {name}. The box is filled, with the pocket cut into it.",
   // Patties, the pattern plate.

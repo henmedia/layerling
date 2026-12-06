@@ -15766,14 +15766,20 @@ export function LayerlingEditor({
     try {
       const { loops } = await silhouetteLoops([withHoleMode(part, false)]);
       const own = gridfinityOutlineToPlate(loops.map((loop) => loop.map(([x, z]) => ({ x, z }))), target).map((loop) => loop.map((point) => ({ x: point.x + width / 2, z: point.z + depth / 2 })));
-      const outlines = shellPocketOutlines(await getManifoldRuntime(), own, 0.3, { width, depth }).slice(0, MAX_SHELL_POCKETS - had.length);
+      const allOutlines = shellPocketOutlines(await getManifoldRuntime(), own, 0.3, { width, depth });
+      const outlines = allOutlines.slice(0, MAX_SHELL_POCKETS - had.length);
       if (outlines.length === 0) {
         setNotice(t("status.shellPocketOutside"));
         return;
       }
       const pocketDepth = Math.max(1, Math.round(part.height * 10) / 10);
       setShellTool((current) => current ? { ...current, dividers: { ...(current.dividers ?? { x: 0, z: 0 }), pockets: [...(current.dividers?.pockets ?? []), ...outlines.map((points) => ({ points, depth: pocketDepth }))] }, error: null } : current);
-      setNotice(t("status.shellPocketMade", { name: displayShapeName(part) }));
+      // A part of several outlines can run past the limit: say that pockets were left out, not that all were made (#2466).
+      if (outlines.length < allOutlines.length) {
+        setNotice(t("status.shellPocketsCut", { made: outlines.length, total: allOutlines.length, name: displayShapeName(part), count: MAX_SHELL_POCKETS }), true);
+      } else {
+        setNotice(t("status.shellPocketMade", { name: displayShapeName(part) }));
+      }
     } catch (error) {
       setNotice(error instanceof Error ? localizedError(error.message) : t("status.shellPocketOutside"), true);
     }

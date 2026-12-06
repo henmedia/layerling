@@ -7049,7 +7049,7 @@ export const MESSAGES_ES: Partial<Record<MessageKey, string>> = {
   "shell.pockets": "Hueco con forma",
   "shell.pocketPart": "Pieza para el hueco",
   "shell.pocketMake": "Hueco con forma para esta pieza",
-  "shell.pocketsCount": "Huecos con forma: {count}",
+  "shell.pocketsCount": "Huecos con forma: {count} / {max}",
   "shell.pocketFill": "Altura del relleno",
   "shell.pocketFillHint": "Con huecos con forma, la caja se rellena hasta esta altura sobre su fondo; a la altura completa, su parte superior es una cara plana con los huecos.",
   "shell.pocketDepth": "Profundidad del último hueco",
@@ -7344,6 +7344,7 @@ export const MESSAGES_ES: Partial<Record<MessageKey, string>> = {
   "status.boltSplitNoPins": "{name} dividido a lo largo: dos mitades sin pasadores de centrado (no hay sitio para ellos).",
   "status.shellPocketTilted": "La caja tiene que estar plana sobre el plano de trabajo para un hueco con forma.",
   "status.shellPocketFull": "Una caja admite como máximo {count} huecos con forma.",
+  "status.shellPocketsCut": "Se crearon {made} de {total} huecos con forma para {name}: una caja admite como máximo {count}, el resto quedó fuera.",
   "status.shellPocketOutside": "La pieza no está sobre el interior de la caja, o no tiene contorno vista desde arriba. Muévela primero sobre la caja.",
   "status.shellPocketMade": "Hueco con forma creado para {name}. La caja está rellena, con el hueco cortado en ella.",
   // Patties, the pattern plate.

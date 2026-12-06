@@ -7041,7 +7041,7 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "shell.pockets": "Formfack",
   "shell.pocketPart": "Del för formfacket",
   "shell.pocketMake": "Formfack för den här delen",
-  "shell.pocketsCount": "Formfack: {count}",
+  "shell.pocketsCount": "Formfack: {count} / {max}",
   "shell.pocketFill": "Fyllnadshöjd",
   "shell.pocketFillHint": "Med formfack fylls lådan så högt över botten; vid full höjd är ovansidan en plan yta med facken i.",
   "shell.pocketDepth": "Djup på det senaste formfacket",
@@ -7336,6 +7336,7 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "status.boltSplitNoPins": "{name} delad på längden: två halvor utan styrpinnar (det finns ingen plats för dem).",
   "status.shellPocketTilted": "Lådan måste ligga plant på arbetsplanet för ett formfack.",
   "status.shellPocketFull": "En låda tar högst {count} formfack.",
+  "status.shellPocketsCut": "Gjorde {made} av {total} formfack för {name}: en låda tar högst {count}, resten utelämnades.",
   "status.shellPocketOutside": "Delen ligger inte över lådans insida eller har ingen kontur uppifrån. Flytta den över lådan först.",
   "status.shellPocketMade": "Formfack skapat för {name}. Lådan är fylld, med facket utskuret.",
   // Patties, the pattern plate.

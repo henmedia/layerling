@@ -7047,7 +7047,7 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "shell.pockets": "Vormvak",
   "shell.pocketPart": "Onderdeel voor het vormvak",
   "shell.pocketMake": "Vormvak voor dit onderdeel",
-  "shell.pocketsCount": "Vormvakken: {count}",
+  "shell.pocketsCount": "Vormvakken: {count} / {max}",
   "shell.pocketFill": "Vulhoogte",
   "shell.pocketFillHint": "Met vormvakken is de doos zo hoog boven de bodem gevuld; bij de volle hoogte is de bovenkant één vlak met de vakken erin.",
   "shell.pocketDepth": "Diepte van het laatste vormvak",
@@ -7342,6 +7342,7 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "status.boltSplitNoPins": "{name} in de lengte gedeeld: twee helften, zonder centreerpennen (er is geen plaats voor).",
   "status.shellPocketTilted": "De doos moet plat op het werkvlak liggen voor een vormvak.",
   "status.shellPocketFull": "Een doos kan hoogstens {count} vormvakken hebben.",
+  "status.shellPocketsCut": "{made} van {total} vormvakken voor {name} gemaakt: een doos kan hoogstens {count} hebben, de rest is weggelaten.",
   "status.shellPocketOutside": "Het onderdeel ligt niet boven de binnenkant van de doos of heeft van boven geen omtrek. Schuif het eerst boven de doos.",
   "status.shellPocketMade": "Vormvak voor {name} gemaakt. De doos is gevuld, het vak is erin gesneden.",
   // Patties, the pattern plate.

@@ -7052,7 +7052,7 @@ export const MESSAGES_PL: Partial<Record<MessageKey, string>> = {
   "shell.pockets": "Gniazdo na część",
   "shell.pocketPart": "Część do gniazda",
   "shell.pocketMake": "Gniazdo na tę część",
-  "shell.pocketsCount": "Gniazda: {count}",
+  "shell.pocketsCount": "Gniazda: {count} / {max}",
   "shell.pocketFill": "Wysokość wypełnienia",
   "shell.pocketFillHint": "Z gniazdami pudełko jest wypełnione do tej wysokości nad dnem; przy pełnej wysokości jego góra jest jedną płaską powierzchnią z gniazdami.",
   "shell.pocketDepth": "Głębokość ostatniego gniazda",
@@ -7347,6 +7347,7 @@ export const MESSAGES_PL: Partial<Record<MessageKey, string>> = {
   "status.boltSplitNoPins": "{name} podzielone wzdłuż: dwie połowy bez kołków ustalających (nie ma na nie miejsca).",
   "status.shellPocketTilted": "Pudełko musi leżeć płasko na płaszczyźnie roboczej, aby zrobić gniazdo.",
   "status.shellPocketFull": "Pudełko mieści najwyżej {count} gniazd.",
+  "status.shellPocketsCut": "Wykonano {made} z {total} gniazd dla {name}: pudełko mieści najwyżej {count}, resztę pominięto.",
   "status.shellPocketOutside": "Część nie leży nad wnętrzem pudełka albo nie ma obrysu z góry. Najpierw przesuń ją nad pudełko.",
   "status.shellPocketMade": "Utworzono gniazdo na {name}. Pudełko jest wypełnione, a gniazdo w nim wycięte.",
   // Patties, the pattern plate.
