@@ -28,7 +28,7 @@ const TOOL: Colour = [30, 30, 34];
  * `corners`, and `tool` (mm on the sheet) lies on it. Every pixel is the average of 3 x 3 spots, so the
  * edges are as soft as a camera's.
  */
-function photo(width: number, height: number, corners: PaperCorners, size: { width: number; height: number }, tool?: { x: number; y: number; width: number; height: number }, table: Colour = TABLE) {
+function photo(width: number, height: number, corners: PaperCorners, size: { width: number; height: number }, tool?: { x: number; y: number; width: number; height: number }, table: Colour | ((x: number, y: number) => Colour) = TABLE) {
   const toSheet = projectionBetween(corners, [{ x: 0, y: 0 }, { x: size.width, y: 0 }, { x: size.width, y: size.height }, { x: 0, y: size.height }])!;
   const data = new Uint8ClampedArray(width * height * 4);
   for (let y = 0; y < height; y += 1) {
@@ -39,7 +39,7 @@ function photo(width: number, height: number, corners: PaperCorners, size: { wid
           const spot = projected(toSheet, { x: x + (sx + 0.5) / 3, y: y + (sy + 0.5) / 3 });
           const onSheet = spot.x >= 0 && spot.x <= size.width && spot.y >= 0 && spot.y <= size.height;
           const onTool = tool && spot.x >= tool.x && spot.x <= tool.x + tool.width && spot.y >= tool.y && spot.y <= tool.y + tool.height;
-          const colour = onTool ? TOOL : onSheet ? PAPER : table;
+          const colour = onTool ? TOOL : onSheet ? PAPER : typeof table === "function" ? table(x + (sx + 0.5) / 3, y + (sy + 0.5) / 3) : table;
           colour.forEach((value, channel) => { sum[channel] += value / 9; });
         }
       }
@@ -52,6 +52,9 @@ function photo(width: number, height: number, corners: PaperCorners, size: { wid
 const SLANTED: PaperCorners = [{ x: 148.3, y: 92.6 }, { x: 655.2, y: 71.4 }, { x: 706.8, y: 458.1 }, { x: 96.7, y: 489.5 }];
 const UPRIGHT: PaperCorners = [{ x: 240.4, y: 60.2 }, { x: 560.7, y: 75.9 }, { x: 585.3, y: 548.6 }, { x: 212.8, y: 531.1 }];
 const A4_CROSSWISE = { width: 297, height: 210 };
+
+/** A green cutting mat with light grid lines `line` pixels wide every `step` pixels, as under the sheet in #2427. */
+const cuttingMat = (step: number, line: number) => (x: number, y: number): Colour => (x % step < line || y % step < line ? [222, 228, 220] : [38, 66, 52]);
 
 const off = (a: PaperPoint, b: PaperPoint) => Math.hypot(a.x - b.x, a.y - b.y);
 
@@ -137,6 +140,22 @@ describe("findPaperCorners", () => {
   it("does not take a light table of another colour for paper", () => {
     const found = findPaperCorners(photo(800, 560, SLANTED, A4_CROSSWISE, undefined, [235, 205, 120]))!;
     found.forEach((corner, index) => expect(off(corner, SLANTED[index])).toBeLessThan(0.8));
+  });
+
+  it("is not thrown off by the light grid lines of a cutting mat that run up to the sheet (#2427)", () => {
+    [[30, 2], [24, 3], [40, 4]].forEach(([step, line]) => {
+      const found = findPaperCorners(photo(800, 560, SLANTED, A4_CROSSWISE, { x: 60, y: 50, width: 160, height: 30 }, cuttingMat(step, line)))!;
+      expect(found).not.toBeNull();
+      found.forEach((corner, index) => expect(off(corner, SLANTED[index])).toBeLessThan(1.5));
+    });
+    [[25, 3], [36, 2], [44, 4]].forEach(([step, line]) => {
+      const found = findPaperCorners(photo(800, 600, UPRIGHT, { width: 210, height: 297 }, undefined, cuttingMat(step, line)))!;
+      found.forEach((corner, index) => expect(off(corner, UPRIGHT[index])).toBeLessThan(2));
+    });
+    // A grid line that runs right along a side, touching it, is as light as the sheet and pulls that side out by
+    // about its width; the sheet is still found, not the mat.
+    const grazed = findPaperCorners(photo(800, 600, UPRIGHT, { width: 210, height: 297 }, undefined, cuttingMat(30, 3)))!;
+    grazed.forEach((corner, index) => expect(off(corner, UPRIGHT[index])).toBeLessThan(6));
   });
 
   it("finds nothing in a picture that is dark all over", () => {

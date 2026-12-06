@@ -75,6 +75,11 @@ const MIN_PAPER_SHARE = 0.04;
 const HULL_SLACK = 0.75;
 /** How much of a side, from either end, is left out when its line is laid again: corners are often bent or covered. */
 const SIDE_END_SHARE = 0.08;
+/**
+ * Light strokes thinner than this share of the picture's longer side are not paper: the grid lines of a cutting
+ * mat that run up to the sheet would join it, and the sheet's outline would take in the whole mat (#2427).
+ */
+const STROKE_SHARE = 0.006;
 
 const distance = (a: PaperPoint, b: PaperPoint) => Math.hypot(a.x - b.x, a.y - b.y);
 const cross = (o: PaperPoint, a: PaperPoint, b: PaperPoint) => (a.x - o.x) * (b.y - o.y) - (a.y - o.y) * (b.x - o.x);
@@ -135,15 +140,63 @@ export function splitLevel(field: ArrayLike<number>) {
   return split;
 }
 
-/** The largest patch of joined pixels above the level: 1 where a pixel belongs to it, and how many do. */
-function largestPatch(field: Float32Array, width: number, height: number, level: number) {
+/**
+ * How many pixels of a mask are set in the square of `radius` round each pixel; outside the picture every pixel
+ * counts as `outside` (1 or 0).
+ */
+function squareCounts(mask: Uint8Array, width: number, height: number, radius: number, outside: number) {
+  const stride = width + 1;
+  const sums = new Float64Array(stride * (height + 1));
+  for (let y = 0; y < height; y += 1) {
+    let row = 0;
+    for (let x = 0; x < width; x += 1) {
+      row += mask[y * width + x];
+      sums[(y + 1) * stride + x + 1] = sums[y * stride + x + 1] + row;
+    }
+  }
+  const side = 2 * radius + 1;
+  const counts = new Float64Array(width * height);
+  for (let y = 0; y < height; y += 1) {
+    const top = Math.max(0, y - radius);
+    const bottom = Math.min(height, y + radius + 1);
+    for (let x = 0; x < width; x += 1) {
+      const left = Math.max(0, x - radius);
+      const right = Math.min(width, x + radius + 1);
+      const inside = sums[bottom * stride + right] - sums[top * stride + right] - sums[bottom * stride + left] + sums[top * stride + left];
+      counts[y * width + x] = inside + outside * (side * side - (bottom - top) * (right - left));
+    }
+  }
+  return counts;
+}
+
+/**
+ * The pixels above the level without the light strokes thinner than a square of `radius` (an opening): what is
+ * left is every square of that size that fits wholly into the light, so a stroke is gone and a sheet keeps its
+ * straight sides. The picture's border counts as light, so a sheet that runs out of the photo keeps its edge there.
+ */
+function withoutThinStrokes(field: Float32Array, width: number, height: number, level: number, radius: number) {
+  const light = new Uint8Array(width * height);
+  for (let index = 0; index < light.length; index += 1) light[index] = field[index] > level ? 1 : 0;
+  if (radius < 1) return light;
+  const full = (2 * radius + 1) ** 2;
+  const fits = squareCounts(light, width, height, radius, 1);
+  const core = new Uint8Array(light.length);
+  for (let index = 0; index < core.length; index += 1) core[index] = fits[index] >= full - 0.5 ? 1 : 0;
+  const reached = squareCounts(core, width, height, radius, 0);
+  const kept = new Uint8Array(light.length);
+  for (let index = 0; index < kept.length; index += 1) kept[index] = reached[index] > 0.5 && light[index] ? 1 : 0;
+  return kept;
+}
+
+/** The largest patch of joined pixels set in a mask: 1 where a pixel belongs to it, and how many do. */
+function largestPatch(mask: Uint8Array, width: number, height: number) {
   const labels = new Int32Array(width * height);
   const stack = new Int32Array(width * height);
   let best = 0;
   let bestSize = 0;
   let label = 0;
   for (let start = 0; start < labels.length; start += 1) {
-    if (labels[start] !== 0 || field[start] <= level) continue;
+    if (labels[start] !== 0 || !mask[start]) continue;
     label += 1;
     let size = 0;
     let top = 0;
@@ -154,10 +207,10 @@ function largestPatch(field: Float32Array, width: number, height: number, level:
       size += 1;
       const x = index % width;
       const y = (index - x) / width;
-      if (x > 0 && labels[index - 1] === 0 && field[index - 1] > level) { labels[index - 1] = label; stack[top++] = index - 1; }
-      if (x < width - 1 && labels[index + 1] === 0 && field[index + 1] > level) { labels[index + 1] = label; stack[top++] = index + 1; }
-      if (y > 0 && labels[index - width] === 0 && field[index - width] > level) { labels[index - width] = label; stack[top++] = index - width; }
-      if (y < height - 1 && labels[index + width] === 0 && field[index + width] > level) { labels[index + width] = label; stack[top++] = index + width; }
+      if (x > 0 && labels[index - 1] === 0 && mask[index - 1]) { labels[index - 1] = label; stack[top++] = index - 1; }
+      if (x < width - 1 && labels[index + 1] === 0 && mask[index + 1]) { labels[index + 1] = label; stack[top++] = index + 1; }
+      if (y > 0 && labels[index - width] === 0 && mask[index - width]) { labels[index - width] = label; stack[top++] = index - width; }
+      if (y < height - 1 && labels[index + width] === 0 && mask[index + width]) { labels[index + width] = label; stack[top++] = index + width; }
     }
     if (size > bestSize) {
       bestSize = size;
@@ -221,17 +274,27 @@ export function convexOutline(points: readonly PaperPoint[]): PaperPoint[] {
     return chain;
   };
   const hull = [...half(sorted), ...half([...sorted].reverse())];
-  // Points that barely leave the line through their neighbours are steps of the pixels, not corners.
-  let outline = hull;
-  for (let round = 0; round < 4 && outline.length > 4; round += 1) {
-    const kept = outline.filter((point, index) => {
-      const before = outline[(index + outline.length - 1) % outline.length];
-      const after = outline[(index + 1) % outline.length];
-      const length = distance(before, after);
-      return length < 1e-9 || Math.abs(cross(before, after, point)) / length > HULL_SLACK;
-    });
-    if (kept.length === outline.length || kept.length < 4) break;
-    outline = kept;
+  // Points that barely leave the line through their neighbours are steps of the pixels, not corners. They go one
+  // at a time, the flattest first: dropped all at once, two steps right by a corner would take the corner with them.
+  const outline = [...hull];
+  const offLine = (index: number) => {
+    const before = outline[(index + outline.length - 1) % outline.length];
+    const after = outline[(index + 1) % outline.length];
+    const length = distance(before, after);
+    return length < 1e-9 ? 0 : Math.abs(cross(before, after, outline[index])) / length;
+  };
+  while (outline.length > 4) {
+    let flattest = -1;
+    let least = HULL_SLACK;
+    for (let index = 0; index < outline.length; index += 1) {
+      const off = offLine(index);
+      if (off <= least) {
+        least = off;
+        flattest = index;
+      }
+    }
+    if (flattest < 0) break;
+    outline.splice(flattest, 1);
   }
   return outline;
 }
@@ -332,34 +395,40 @@ export function findPaperCorners(pixels: RasterPixels): PaperCorners | null {
   if (width < 8 || height < 8) return null;
   const field = whiteness(pixels);
   const level = splitLevel(field);
-  const { patch, size } = largestPatch(field, width, height, level);
+  const stroke = Math.max(1, Math.round(STROKE_SHARE * Math.max(width, height)));
+  const { patch, size } = largestPatch(withoutThinStrokes(field, width, height, level, stroke), width, height);
   if (size < MIN_PAPER_SHARE * width * height) return null;
   const edge = edgePoints(patch, field, width, height, level);
   const rough = fourSided(convexOutline(edge));
   if (!rough) return null;
   // Each side again, through the edge points that lie along it: the outline's corners follow single pixels.
-  const lines = rough.map((from, index) => {
-    const to = rough[(index + 1) % 4];
-    const length = distance(from, to);
-    if (length < 8) return null;
-    const along = { x: (to.x - from.x) / length, y: (to.y - from.y) / length };
-    const reach = Math.max(2, 0.01 * length);
-    const near = edge.filter((point) => {
-      const run = (point.x - from.x) * along.x + (point.y - from.y) * along.y;
-      const off = Math.abs((point.x - from.x) * along.y - (point.y - from.y) * along.x);
-      // A side that lies on the picture's border is not the sheet's edge: it stays as the outline has it.
-      return off <= reach && run >= SIDE_END_SHARE * length && run <= (1 - SIDE_END_SHARE) * length;
+  // Twice, the second time along the sides found the first time: a bump on the outline (where a mat's grid line
+  // meets the sheet) can tilt a side of the outline so far that it misses part of the sheet's edge.
+  const refit = (around: readonly PaperPoint[]) => {
+    const lines = around.map((from, index) => {
+      const to = around[(index + 1) % 4];
+      const length = distance(from, to);
+      if (length < 8) return null;
+      const along = { x: (to.x - from.x) / length, y: (to.y - from.y) / length };
+      const reach = Math.max(2, 0.01 * length);
+      const near = edge.filter((point) => {
+        const run = (point.x - from.x) * along.x + (point.y - from.y) * along.y;
+        const off = Math.abs((point.x - from.x) * along.y - (point.y - from.y) * along.x);
+        // A side that lies on the picture's border is not the sheet's edge: it stays as the outline has it.
+        return off <= reach && run >= SIDE_END_SHARE * length && run <= (1 - SIDE_END_SHARE) * length;
+      });
+      return fittedLine(near);
     });
-    return fittedLine(near);
-  });
-  const corners = rough.map((corner, index) => {
-    const arriving = lines[(index + 3) % 4];
-    const leaving = lines[index];
-    if (!arriving || !leaving) return corner;
-    const point = meeting(arriving.on, { x: arriving.on.x + arriving.along.x, y: arriving.on.y + arriving.along.y }, leaving.on, { x: leaving.on.x + leaving.along.x, y: leaving.on.y + leaving.along.y });
-    // A corner the lines throw far off (two sides nearly in line) stays where the outline has it.
-    return point && distance(point, corner) <= Math.max(4, 0.05 * Math.max(width, height)) ? point : corner;
-  });
+    return rough.map((corner, index) => {
+      const arriving = lines[(index + 3) % 4];
+      const leaving = lines[index];
+      if (!arriving || !leaving) return around[index];
+      const point = meeting(arriving.on, { x: arriving.on.x + arriving.along.x, y: arriving.on.y + arriving.along.y }, leaving.on, { x: leaving.on.x + leaving.along.x, y: leaving.on.y + leaving.along.y });
+      // A corner the lines throw far off (two sides nearly in line) stays where the outline has it.
+      return point && distance(point, corner) <= Math.max(4, 0.05 * Math.max(width, height)) ? point : around[index];
+    });
+  };
+  const corners = refit(refit(rough));
   return orderedCorners(corners);
 }
 
