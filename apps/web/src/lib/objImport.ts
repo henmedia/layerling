@@ -43,10 +43,12 @@ function projectedFace(points: readonly THREE.Vector3[], normal: THREE.Vector3) 
 function triangulateFace(points: readonly THREE.Vector3[]) {
   if (points.length === 3) return [[0, 1, 2] as const];
 
+  // A polygon with no area or one that cannot be triangulated is left out, as a flat triangle adds nothing either: one such
+  // face no longer stops the whole import; a file with nothing readable left still says so (Antigravity, round 20).
   const polygonNormal = faceNormal(points);
-  if (polygonNormal.lengthSq() <= 1e-20) throw new Error("OBJ contains a degenerate polygon face");
+  if (polygonNormal.lengthSq() <= 1e-20) return [];
   const triangles = THREE.ShapeUtils.triangulateShape(projectedFace(points, polygonNormal), []);
-  if (!triangles.length) throw new Error("OBJ contains a polygon face that could not be triangulated");
+  if (!triangles.length) return [];
 
   return triangles.map(([a, b, c]) => {
     const triangleNormal = new THREE.Vector3()
@@ -299,8 +301,10 @@ function parseObjParts(source: string, materialColors: ReadonlyMap<string, strin
         : undefined;
       return { vertexIndex, normalIndex };
     });
-    if (refs.length > 3 && refs[0].vertexIndex === refs[refs.length - 1].vertexIndex) refs.pop();
-    if (refs.length < 3) throw new Error("OBJ contains a degenerate face");
+    // A corner named twice in a row, also last and first, is one corner; a face left with fewer than three is skipped.
+    const corners = refs.filter((ref, index) => ref.vertexIndex !== refs[(index + refs.length - 1) % refs.length].vertexIndex);
+    if (corners.length < 3) return;
+    refs.splice(0, refs.length, ...corners);
 
     const vertexColor = vertexColors[refs[0].vertexIndex];
     const key = vertexColor ? `rgb:${vertexColor}` : material !== undefined ? `mtl:${material}` : "";

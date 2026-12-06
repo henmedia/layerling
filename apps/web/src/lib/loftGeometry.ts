@@ -138,10 +138,28 @@ export function normalizeLoftCorner(value: unknown, width: number, depth: number
   return Math.min(Math.min(width, depth) / 2, Math.max(0, finite(value, 0)));
 }
 
+/**
+ * How far in a wall can go on one section before its opening closes: half its smaller size, and for a regular polygon its
+ * inner radius, which is less (a triangle's is about half of that). insetSection shrinks a polygon by its inner radius, so
+ * a thicker wall left only a pinhole there (Antigravity, round 20).
+ */
+function sectionReach(outline: LoftOutline | undefined, width: number, depth: number, sides: number | undefined) {
+  const half = Math.min(width, depth) / 2;
+  if (outline !== "polygon" || sides === undefined) return half;
+  const points = polygonPoints({ outline, width, depth, sides, corner: 0, cx: 0, cz: 0 });
+  const middle = sectionMiddle({ outline, width, depth, sides, corner: 0, cx: 0, cz: 0 });
+  return Math.min(half, polygonApothem(points, middle));
+}
+
 /** The thickest wall that still leaves every opening. */
-export function maxLoftWall(measures: Pick<LoftMeasures, "bottomWidth" | "bottomDepth" | "topWidth" | "topDepth"> & { middles?: LoftMiddle[] }) {
-  const middles = (measures.middles ?? []).flatMap((middle) => [middle.width, middle.depth]);
-  return Math.max(0, Math.min(measures.bottomWidth, measures.bottomDepth, measures.topWidth, measures.topDepth, ...middles) / 2 - MIN_LOFT_OPENING);
+export function maxLoftWall(measures: Pick<LoftMeasures, "bottomWidth" | "bottomDepth" | "topWidth" | "topDepth">
+  & Partial<Pick<LoftMeasures, "bottomOutline" | "topOutline" | "bottomSides" | "topSides">> & { middles?: LoftMiddle[] }) {
+  const reaches = [
+    sectionReach(measures.bottomOutline, measures.bottomWidth, measures.bottomDepth, measures.bottomSides),
+    sectionReach(measures.topOutline, measures.topWidth, measures.topDepth, measures.topSides),
+    ...(measures.middles ?? []).map((middle) => sectionReach(middle.outline, middle.width, middle.depth, middle.sides)),
+  ];
+  return Math.max(0, Math.min(...reaches) - MIN_LOFT_OPENING);
 }
 
 /**
@@ -224,18 +242,22 @@ export function normalizeLoftMeasures(raw: Partial<LoftMeasures>): LoftMeasures 
   const topDepth = Math.max(MIN_LOFT_SIZE, finite(raw.topDepth, DEFAULT_LOFT.topDepth));
   const sizes = { bottomWidth, bottomDepth, topWidth, topDepth };
   const middles = normalizeLoftMiddles(raw.middles);
-  const wallLimit = maxLoftWall({ ...sizes, middles });
+  const bottomOutline = normalizeLoftOutline(raw.bottomOutline, DEFAULT_LOFT.bottomOutline);
+  const topOutline = normalizeLoftOutline(raw.topOutline, DEFAULT_LOFT.topOutline);
+  const bottomSides = normalizeLoftSides(raw.bottomSides, DEFAULT_LOFT.bottomSides);
+  const topSides = normalizeLoftSides(raw.topSides, DEFAULT_LOFT.topSides);
+  const wallLimit = maxLoftWall({ ...sizes, bottomOutline, topOutline, bottomSides, topSides, middles });
   const wall = Math.min(wallLimit, Math.max(0, finite(raw.wall, 0)));
   // Both walls stay under the same limit, so a section in between, whose wall lies between them, keeps its opening too.
   const topWall = wall > 0 ? Math.min(wallLimit, Math.max(MIN_LOFT_TOP_WALL, finite(raw.topWall, wall))) : 0;
   return {
-    bottomOutline: normalizeLoftOutline(raw.bottomOutline, DEFAULT_LOFT.bottomOutline),
-    topOutline: normalizeLoftOutline(raw.topOutline, DEFAULT_LOFT.topOutline),
+    bottomOutline,
+    topOutline,
     ...sizes,
     bottomCorner: normalizeLoftCorner(raw.bottomCorner ?? DEFAULT_LOFT.bottomCorner, bottomWidth, bottomDepth),
     topCorner: normalizeLoftCorner(raw.topCorner ?? DEFAULT_LOFT.topCorner, topWidth, topDepth),
-    bottomSides: normalizeLoftSides(raw.bottomSides, DEFAULT_LOFT.bottomSides),
-    topSides: normalizeLoftSides(raw.topSides, DEFAULT_LOFT.topSides),
+    bottomSides,
+    topSides,
     offsetX: finite(raw.offsetX, 0),
     offsetZ: finite(raw.offsetZ, 0),
     wall,
@@ -602,17 +624,21 @@ function uniqueAngles(angles: number[]) {
   return out;
 }
 
+/** The nearest any side of a polygon comes to its middle. */
+function polygonApothem(points: Point[], middle: Point) {
+  return Math.min(...points.map((point, index) => {
+    const next = points[(index + 1) % points.length];
+    const length = Math.hypot(next.x - point.x, next.z - point.z);
+    return Math.abs((next.x - point.x) * (middle.z - point.z) - (next.z - point.z) * (middle.x - point.x)) / length;
+  }));
+}
+
 /** The section shrunk inwards by the wall: the opening of a tube. */
 function insetSection(section: LoftSection, wall: number): LoftSection {
   if (section.outline === "polygon") {
     // A regular polygon shrinks evenly: every side moves in by the wall when the apothem does.
-    const points = polygonPoints(section);
+    const apothem = polygonApothem(polygonPoints(section), sectionMiddle(section));
     const middle = sectionMiddle(section);
-    const apothem = Math.min(...points.map((point, index) => {
-      const next = points[(index + 1) % points.length];
-      const length = Math.hypot(next.x - point.x, next.z - point.z);
-      return Math.abs((next.x - point.x) * (middle.z - point.z) - (next.z - point.z) * (middle.x - point.x)) / length;
-    }));
     const scale = Math.max(0.01, (apothem - wall) / apothem);
     return {
       ...section,
