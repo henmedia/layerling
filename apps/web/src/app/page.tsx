@@ -105,7 +105,7 @@ import { parseSettingsFile, settingsFileText } from "@/lib/settingsFile";
 import { CUSTOM_SHAPES_FOLDER } from "@/lib/customShapesServer";
 import { backupNoteState, readLastFolderBackup, readLastFullBackup, rememberFolderBackup, rememberFullBackup } from "@/lib/backupState";
 import { FileBackupsDialog, type FileBackupsScope } from "@/components/FileBackupsDialog";
-import { addFileBackup, allowBackupFolder, backupFolderState, backupFolderSupported, backupFolderWritable, chooseBackupFolder, FILE_BACKUP_SETTINGS_EVENT, FILE_BACKUPS_CHANGED_EVENT, readFileBackupSettings, writeFullBackupIntoFolder, type BackupFolderState } from "@/lib/fileBackups";
+import { addFileBackup, allowBackupFolder, backupFolderState, backupFolderSupported, backupFolderWritable, chooseBackupFolder, FILE_BACKUP_SETTINGS_EVENT, FILE_BACKUPS_CHANGED_EVENT, pickBackupFromFolder, readFileBackupSettings, writeFullBackupIntoFolder, type BackupFolderState } from "@/lib/fileBackups";
 import { backupUrgency, BACKUP_STORE_LIMIT_BYTES, daysBetween, DEFAULT_FILE_BACKUP_SETTINGS, FULL_BACKUP_INTERVAL_MS, fullBackupDue } from "@/lib/fileBackupRules";
 import { backupDoneKey, backupShareFile, downloadBackup, pngDataUrl, shareBackupFile, type BackupShareResult, projectThumbnailBlob, projectThumbnailPngBytes, serverCustomShapesBackupEntries, writeServerBackup } from "@/lib/backupDownload";
 import { customShapesBackupEntries, restoreCustomShapesFromBackup } from "@/lib/myShapes";
@@ -3579,6 +3579,17 @@ export default function Home() {
   );
   openLaunchedFileRef.current = (file, handle) => importFilesFromDashboard([file], handle);
 
+  // "Restore backup" opens in the backup folder where the browser can (Discussion #2462); without a folder, or in
+  // Firefox and Safari, the usual file choice opens, as before.
+  const restoreBackupFromFolder = useCallback(async () => {
+    const picked = await pickBackupFromFolder().catch(() => "unavailable" as const);
+    if (picked === "unavailable") {
+      backupRestoreInputRef.current?.click();
+      return;
+    }
+    if (picked) await importFilesFromDashboard([picked]);
+  }, [importFilesFromDashboard]);
+
   /** Chrome and Edge: a file dialog that hands over the file's place, so Save can write back into it (#251). */
   const pickDashboardImport = async () => {
     if (lylFileAccessSupported()) {
@@ -3987,7 +3998,7 @@ export default function Home() {
           onBackupProjects={(designIds) => void oneBackupAtATime(() => backupProjects({ designIds }))}
           onBackupFolder={(folderId) => void oneBackupAtATime(() => backupProjects({ folderId }))}
           onBackupAllServer={() => void oneBackupAtATime(() => backupAllServerDesigns())}
-          onRestoreBackup={() => backupRestoreInputRef.current?.click()}
+          onRestoreBackup={() => void restoreBackupFromFolder()}
           openingSharedKey={openingSharedKey}
           onOpenSharedProject={(project) => void openSharedProject(project)}
           onOpenProject={openEditor}
