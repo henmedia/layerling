@@ -844,8 +844,11 @@ export function pickModelTapeCandidate(
     // What lies behind the rim is seen through the hole: its wall, its far end and whatever lies beyond. On a part full
     // of holes, the corners and edges of the holes in a wall behind took the click from the middle of the hole in front
     // (a spool's hexagon holes, Discussion #2464).
-    const cameraPosition = state.camera.getWorldPosition(new THREE.Vector3());
-    const behindRim = (point: THREE.Vector3) => rim !== undefined && point.clone().sub(rim.center).dot(rim.center.clone().sub(cameraPosition).normalize()) > Math.max(1e-3, rim.radius * 0.1);
+    // Along the line of sight to the rim; in a flat (orthographic) view that is the view direction everywhere.
+    const sight = rim && (state.camera instanceof THREE.OrthographicCamera
+      ? state.camera.getWorldDirection(new THREE.Vector3())
+      : rim.center.clone().sub(state.camera.getWorldPosition(new THREE.Vector3())).normalize());
+    const behindRim = (point: THREE.Vector3) => rim !== undefined && sight !== undefined && point.clone().sub(rim.center).dot(sight) > Math.max(1e-3, rim.radius * 0.1);
     const rival = (entry: { candidate: TapeCandidate }) => {
       if (!inView(entry)) return false;
       if (!ownRimOut) return true;
@@ -876,10 +879,15 @@ export function pickModelTapeCandidate(
   // the rim of a wide hole, the corners of what is seen through it, deep down, took the click from the rim the pointer
   // was on (Discussion #2464).
   if (vertex) {
+    // Depth along the view direction: the distance from the camera grows sideways too, and in a flat (orthographic)
+    // view a point off to the side would seem farther back than one nearer the middle that lies behind it.
     const cameraPosition = state.camera.getWorldPosition(new THREE.Vector3());
-    const depthOf = (entry: { candidate: TapeCandidate }) => cameraPosition.distanceTo(new THREE.Vector3(entry.candidate.x, entry.candidate.y, entry.candidate.z));
+    const viewDirection = state.camera.getWorldDirection(new THREE.Vector3());
+    const depthOf = (entry: { candidate: TapeCandidate }) => new THREE.Vector3(entry.candidate.x, entry.candidate.y, entry.candidate.z).sub(cameraPosition).dot(viewDirection);
     const vertexDepth = depthOf(vertex);
-    const inFront = edgeCandidates.find((entry) => (entry.distance < vertex.distance || entry.distance <= pointerReach(4))
+    // How far from the pointer the edge itself is: a right angle onto an edge counts its foot as nearby, though the
+    // pointer may be well off it, and a corner right under the pointer keeps the click then.
+    const inFront = edgeCandidates.find((entry) => ((entry.pointerDistance ?? entry.distance) < vertex.distance || (entry.pointerDistance ?? entry.distance) <= pointerReach(4))
       && vertexDepth - depthOf(entry) > Math.max(1, depthOf(entry) * 0.02) && inView(entry));
     if (inFront) return inFront.candidate;
   }

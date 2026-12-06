@@ -114,6 +114,55 @@ describe("regular polygons among straight edges (Discussion #2464)", () => {
     uneven[2].multiplyScalar(1.1);
     expect(regularPolygonLoops(sides(uneven))).toHaveLength(0);
   });
+
+  it("keeps two loops round one middle apart: a hexagon nut and its hole, a plate and a square hole in it", () => {
+    const nut = regularPolygonLoops([...sides(corners(6, 10)), ...sides(corners(6, 4))]);
+    expect(nut.map((loop) => loop.radius).sort((a, b) => a - b)).toEqual([expect.closeTo(4, 6), expect.closeTo(10, 6)]);
+    // Two squares across each other round one middle, in planes at a right angle.
+    const flat = sides(corners(4, 5));
+    const upright = sides(corners(4, 5).map((point) => new THREE.Vector3(10, point.y, point.x - 10)));
+    expect(regularPolygonLoops([...flat, ...upright])).toHaveLength(2);
+  });
+
+  it("finds the rim of a square hole as deep as it is wide, whose rim edges are also the sides of its square walls", () => {
+    const top = corners(4, 5);
+    const bottom = top.map((point) => point.clone().setZ(-5 * Math.SQRT2));
+    const loops = regularPolygonLoops([...sides(top), ...sides(bottom), ...top.map((point, index) => [point, bottom[index]])]);
+    expect(loops.filter((loop) => Math.abs(loop.normal.z) > 0.999)).toHaveLength(2);
+    expect(loops).toHaveLength(6);
+  });
+
+  it("finds the square hole of a plate from its mesh edges", () => {
+    const outline = new THREE.Shape();
+    outline.moveTo(0, 0).lineTo(30, 0).lineTo(30, 30).lineTo(0, 30).lineTo(0, 0);
+    const hole = new THREE.Path();
+    hole.moveTo(2, 2).lineTo(2, 7).lineTo(7, 7).lineTo(7, 2).lineTo(2, 2);
+    outline.holes.push(hole);
+    const edges = new THREE.EdgesGeometry(new THREE.ExtrudeGeometry(outline, { depth: 5, bevelEnabled: false }), 20);
+    const array = edges.getAttribute("position").array;
+    const paths: THREE.Vector3[][] = [];
+    for (let at = 0; at + 5 < array.length; at += 6) paths.push([new THREE.Vector3(array[at], array[at + 1], array[at + 2]), new THREE.Vector3(array[at + 3], array[at + 4], array[at + 5])]);
+    const holes = regularPolygonLoops(paths).filter((loop) => Math.abs(loop.normal.z) > 0.999 && loop.radius < 4);
+    expect(holes).toHaveLength(2);
+    for (const loop of holes) {
+      expect(loop.center.x).toBeCloseTo(4.5, 6);
+      expect(loop.center.y).toBeCloseTo(4.5, 6);
+    }
+  });
+
+  it("goes through the edges of a spool full of hexagon holes quickly", () => {
+    const paths: THREE.Vector3[][] = [];
+    for (const base of [0, 58]) {
+      const array = new THREE.EdgesGeometry(disc(base), 20).getAttribute("position").array;
+      for (let at = 0; at + 5 < array.length; at += 6) paths.push([new THREE.Vector3(array[at], array[at + 1], array[at + 2]), new THREE.Vector3(array[at + 3], array[at + 4], array[at + 5])]);
+    }
+    const started = performance.now();
+    const loops = regularPolygonLoops(paths);
+    const took = performance.now() - started;
+    // Each hexagon hole's two rims in each disc.
+    expect(loops.filter((loop) => loop.sides === 6)).toHaveLength(HOLE_CENTRES.length * 4);
+    expect(took).toBeLessThan(400);
+  });
 });
 
 describe("the tape measure on a spool full of hexagon holes (Discussion #2464)", () => {

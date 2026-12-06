@@ -61,7 +61,8 @@
   transition: fill 120ms ease, stroke 120ms ease, filter 120ms ease;
 }
 
-.tape-overlay.active .tape-point {
+.tape-overlay.active .tape-point,
+.tape-overlay.delete-mode .tape-point {
   r: 5px;
   stroke-width: 2.4;
 }
