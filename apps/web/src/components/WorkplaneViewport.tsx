@@ -1182,7 +1182,6 @@ function syncOriginDimensionOverlay(
 function syncPinnedSizeOverlay(
   state: ThreeState | null,
   shapes: WorkplaneShape[],
-  selectedIds: string[],
   workplane: PlacementWorkplane,
   accuracy: MeasurementAccuracy,
   overlayRef: MutableRefObject<PinnedSizeOverlayState | null>,
@@ -3538,7 +3537,7 @@ export function WorkplaneViewport({
         originDimensionOverlayRef,
         setOriginDimensionOverlay,
       );
-      syncPinnedSizeOverlay(threeRef.current, shapes, selectedIdsRef.current, placementWorkplaneRef.current, workspaceRef.current.accuracy, pinnedSizeOverlayRef, setPinnedSizeOverlay);
+      syncPinnedSizeOverlay(threeRef.current, shapes, placementWorkplaneRef.current, workspaceRef.current.accuracy, pinnedSizeOverlayRef, setPinnedSizeOverlay);
       threeRef.current.needsRender = true;
     }
   }, [shapes, drawRound]);
@@ -3638,7 +3637,7 @@ export function WorkplaneViewport({
         originDimensionOverlayRef,
         setOriginDimensionOverlay,
       );
-      syncPinnedSizeOverlay(threeRef.current, shapesRef.current, selectedIds, placementWorkplaneRef.current, workspaceRef.current.accuracy, pinnedSizeOverlayRef, setPinnedSizeOverlay);
+      syncPinnedSizeOverlay(threeRef.current, shapesRef.current, placementWorkplaneRef.current, workspaceRef.current.accuracy, pinnedSizeOverlayRef, setPinnedSizeOverlay);
       threeRef.current.needsRender = true;
     }
   }, [clearMoveDimensions, selectedIds]);
@@ -4406,7 +4405,7 @@ export function WorkplaneViewport({
           originDimensionOverlayRef,
           setOriginDimensionOverlay,
         );
-        syncPinnedSizeOverlay(state, previewShapes, selectedIdsRef.current, placementWorkplaneRef.current, workspaceRef.current.accuracy, pinnedSizeOverlayRef, setPinnedSizeOverlay);
+        syncPinnedSizeOverlay(state, previewShapes, placementWorkplaneRef.current, workspaceRef.current.accuracy, pinnedSizeOverlayRef, setPinnedSizeOverlay);
         state.lastOverlaySync = now;
       }
       const renderStart = performance.now();
