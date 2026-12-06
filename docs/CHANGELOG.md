@@ -11,6 +11,10 @@ code still carries it - so a lower number further down is older, not newer.
 - **Separate Parts takes a building part apart (PR #2472, @marcus040473, Discussion #2465, @kelskyg-design):** Select a door, window, shop front or sign and click Separate Parts (inspector, right-click menu or MCP `separate_parts`): the part comes apart into its pieces, one body per colour, such as frame, door leaf, panels, muntins, glass, sign and letters. Each piece stays exactly where it was, so you can colour it or texture it on its own, put a hinge on a door or print the letters in another filament. The pieces are plain meshes and do not keep the part's settings, so set the size first.
 - **Bay window: muntin rows reach all three windows (PR #2473, @marcus040473, Issue #2467, @kelskyg-design):** The Three-Sided Angled Bay Window drew its muntin rows only in the front window. All three windows now get the same muntins, Muntin Rows = 0 gives a single pane in every window, and with open panes every bar runs into the corner posts so none floats.
 
+### Backups
+
+- **Earlier versions scrolls again (#2411, danynos):** With more versions than fit, the list in the "Earlier versions" window was cut off at the bottom with no scrollbar, and the footer went with it. The list now scrolls under the window's header.
+
 ### Development
 
 - **CAD kernel occt-wasm 5.25.0 (from 5.24.1):** adds `castRays`, which layerling does not use yet; nothing else changes.
