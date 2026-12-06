@@ -1,3 +1,5 @@
+import { scaleShapesByPercent } from "@/lib/scaleByPercent";
+import { sizedShapesForSelection } from "@/lib/alignSize";
 import type { WorkplaneShape } from "@/types/layerling";
 import { canonicalizeShape, hasFixedSize } from "@/lib/workplaneShapes";
 import { beforeAll, describe, expect, it } from "vitest";
@@ -193,5 +195,25 @@ describe("the Slot Peg's one size", () => {
     expect([peg.width, peg.depth, peg.height, peg.size]).toEqual([20, 20, 4.8, 20]);
     expect(hasFixedSize(peg)).toBe(true);
     expect(hasFixedSize({ kind: "skadis", skadisPart: "rail" })).toBe(false);
+  });
+});
+
+describe("the Slot Peg beside parts that are resized", () => {
+  const base = { name: "P", color: "#888888", x: 0, z: 0, elevation: 0, rotation: 0 };
+  const peg = { ...base, id: "peg", kind: "skadis", skadisPart: "railPeg", width: 20, depth: 20, height: 4.8, size: 20, elevation: 10 } as WorkplaneShape;
+  const box = { ...base, id: "box", kind: "box", width: 60, depth: 60, height: 20, size: 60 } as WorkplaneShape;
+
+  it("is not scaled by percent: alone it stays, in a layout it only moves", () => {
+    const alone = scaleShapesByPercent([peg], 200, "each", () => 1000);
+    expect(alone.ok && alone.patches).toEqual([]);
+    const both = scaleShapesByPercent([peg, box], 200, "together", () => 1000);
+    const moved = both.ok ? both.patches.find((entry) => entry.id === "peg")!.patch : {};
+    expect(Object.keys(moved).sort()).toEqual(["elevation", "x", "z"]);
+    expect(moved.elevation).toBeCloseTo(22.4, 6);
+  });
+
+  it("is left where it is by a size alignment", () => {
+    const result = sizedShapesForSelection([peg, box], ["peg", "box"], [peg, box], "box", "x", "middle");
+    expect(result.nextShapes[0]).toBe(peg);
   });
 });

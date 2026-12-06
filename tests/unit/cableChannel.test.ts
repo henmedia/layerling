@@ -161,6 +161,14 @@ describe("finding a cable channel", () => {
     }
   });
 
+  it("sees a small hole anywhere across a wide lead", () => {
+    const block = boxTriangles(0, 0, 0, 60, 30, 30);
+    const entry = { point: [-30, 15, 0] as Vec3, normal: [-1, 0, 0] as Vec3 };
+    const exit = { point: [30, 15, 0] as Vec3, normal: [1, 0, 0] as Vec3 };
+    const grid = cableGrid(block, undefined, [boxTriangles(-27, 14, 3, 2, 2, 4)])!;
+    expect(findCableChannel(grid, entry, exit, { diameter: 12, minWall: 1.5 })).toEqual({ ok: false, error: "endTooThin" });
+  });
+
   it("finds no way through a wall thinner than the channel and its walls", () => {
     const plate = boxTriangles(0, 0, 0, 80, 4, 40);
     const result = findCableChannel(plate, { point: [-40, 2, 0], normal: [-1, 0, 0] }, { point: [40, 2, 0], normal: [1, 0, 0] }, { diameter: 5 });

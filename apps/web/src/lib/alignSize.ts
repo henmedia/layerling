@@ -6,7 +6,7 @@ import { pulleySizedPatch } from "@/lib/pulleyGeometry";
 import { quaternionForShape } from "@/lib/geometryRotation";
 import { scaledHorizontalShapePatch } from "@/lib/scaleByPercent";
 import { bodyLocked } from "@/lib/shapeLock";
-import { canonicalizeShape, cleanNearZero, keepsRoundFootprint, shapeDepth, shapeWidth } from "@/lib/workplaneShapes";
+import { canonicalizeShape, cleanNearZero, hasFixedSize, keepsRoundFootprint, shapeDepth, shapeWidth } from "@/lib/workplaneShapes";
 import type { AlignAxis, AlignTarget, WorkplaneShape } from "@/types/layerling";
 
 /**
@@ -271,7 +271,7 @@ export function sizedShapesForSelection(
   let skipped = 0;
 
   const nextShapes = shapes.map((shape) => {
-    if (!selected.has(shape.id) || bodyLocked(shape) || shape.id === anchorId) return shape;
+    if (!selected.has(shape.id) || bodyLocked(shape) || hasFixedSize(shape) || shape.id === anchorId) return shape;
     const bounds = boundsById.get(shape.id);
     if (!bounds || matches(bounds, reference, axis, target)) return shape;
     const wanted = wantedRange(bounds, reference, axis, target);
@@ -302,7 +302,7 @@ export function sizeAlignmentState(selection: WorkplaneShape[], anchorId: string
     return !bounds || shape.id === anchorId || matches(bounds, reference, axis, target);
   });
   const wouldChange = selection.some((shape) => {
-    if (bodyLocked(shape) || shape.id === anchorId) return false;
+    if (bodyLocked(shape) || hasFixedSize(shape) || shape.id === anchorId) return false;
     const bounds = boundsById.get(shape.id);
     if (!bounds || matches(bounds, reference, axis, target)) return false;
     const wanted = wantedRange(bounds, reference, axis, target);

@@ -4,7 +4,7 @@ import { pulleySizedPatch } from "@/lib/pulleyGeometry";
 import { starSettingsForSize } from "@/lib/starGeometry";
 import { textFontsLoaded } from "@/lib/textFonts";
 import { curvedTextPatch } from "@/lib/textGeometry";
-import { cleanNearZero, resizedShapeSize, shapeDepth, shapeHasTaper, shapeTaperDimensions, shapeWidth } from "@/lib/workplaneShapes";
+import { cleanNearZero, hasFixedSize, resizedShapeSize, shapeDepth, shapeHasTaper, shapeTaperDimensions, shapeWidth } from "@/lib/workplaneShapes";
 import type { WorkplaneShape } from "@/types/layerling";
 
 const MIN_SIZE = 0.01;
@@ -119,6 +119,14 @@ export function scaleShapesByPercent(
   const together = worldBoxOfShapes(shapes);
   const patches: Array<{ id: string; patch: Partial<WorkplaneShape> }> = [];
   for (const shape of shapes) {
+    // A part of one size (the Slot Peg) is not scaled: scaled on its own it stays, in a layout it moves with it.
+    if (hasFixedSize(shape)) {
+      if (mode === "each") continue;
+      const bottom = together.getCenter(new THREE.Vector3()).setY(together.min.y);
+      const moved = bottom.clone().add(new THREE.Vector3(shape.x, (shape.elevation ?? 0) + shape.height / 2, shape.z).sub(bottom).multiplyScalar(factor));
+      patches.push({ id: shape.id, patch: { x: cleanNearZero(moved.x, 0.0005), z: cleanNearZero(moved.z, 0.0005), elevation: cleanNearZero(moved.y - shape.height / 2, 0.0005) } });
+      continue;
+    }
     const sizes = [shapeWidth(shape), shapeDepth(shape), shape.height].map((size) => size * factor);
     if (sizes.some((size) => size < MIN_SIZE)) return { ok: false, reason: "tooSmall", name: shape.name };
     if (sizes.some((size) => size > maxSize(shape) + 1e-9)) return { ok: false, reason: "tooLarge", name: shape.name };

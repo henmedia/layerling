@@ -271,22 +271,24 @@ function insideAt(grid: CableGrid, point: Vec3) {
 }
 
 /**
- * Whether the straight lead from `a` to `b` runs through a hole of its own: along its middle and round it at the
- * channel's radius. The walk starts at the lead's inner end, so nothing else looks at this piece.
+ * Whether the straight lead from `a` to `b` runs through a hole of its own: whether a cube such a hole took lies within
+ * the channel's radius of it. The walk starts at the lead's inner end, so nothing else looks at this piece.
  */
 function leadHitsHole(grid: CableGrid, a: Vec3, b: Vec3, radius: number) {
-  const { taken } = grid;
+  const { taken, n: [nx, ny, nz], origin, step } = grid;
   if (!taken) return false;
-  const along = unit(sub(b, a));
-  const side = unit(cross(along, Math.abs(along[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0]));
-  const rim = Array.from({ length: 8 }, (_, q) => mul(rotate(side, along, (q * Math.PI) / 4), radius));
-  const count = Math.max(2, Math.ceil(len(sub(b, a)) / (grid.step * 0.5)));
-  for (let q = 0; q <= count; q += 1) {
-    const middle = add(a, mul(sub(b, a), q / count));
-    for (const offset of [[0, 0, 0] as Vec3, ...rim]) {
-      const index = cubeAt(grid, add(middle, offset));
-      if (index >= 0 && taken[index]) return true;
-    }
+  const along = sub(b, a);
+  const square = dot(along, along);
+  const [from, to] = [0, 1].map((end) => [0, 1, 2].map((axis) => {
+    const edge = end === 0 ? Math.min(a[axis], b[axis]) - radius : Math.max(a[axis], b[axis]) + radius;
+    return Math.max(0, Math.min([nx, ny, nz][axis] - 1, Math.floor((edge - origin[axis]) / step)));
+  }));
+  for (let i = from[0]; i <= to[0]; i += 1) for (let j = from[1]; j <= to[1]; j += 1) for (let k = from[2]; k <= to[2]; k += 1) {
+    const index = (i * ny + j) * nz + k;
+    if (!taken[index]) continue;
+    const centre = cubeCentre(grid, index);
+    const share = Math.max(0, Math.min(1, dot(sub(centre, a), along) / square));
+    if (len(sub(centre, add(a, mul(along, share)))) <= radius) return true;
   }
   return false;
 }
