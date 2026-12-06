@@ -4745,7 +4745,7 @@ function SketchStrokePanel({
   );
 }
 
-function SketchImageRange({
+export function SketchImageRange({
   label,
   value,
   min,
@@ -4780,7 +4780,11 @@ function SketchImageRange({
   const commit = () => {
     const parsed = isLength ? parseLengthMm(draft) : parseMeasurementInput(draft);
     const value = clamp(Number.isFinite(parsed) ? parsed : shownValue, min, Math.max(max, typedMax));
-    onChange(whole ? Math.round(value) : value);
+    const next = whole ? Math.round(value) : value;
+    onChange(next);
+    // Something that is no number leaves the value as it was, and the field shows it again: the value not changing, the
+    // effect above would leave the typed text standing (Antigravity, round 21).
+    setDraft(formatValue(next, accuracy));
   };
   const position = ((safeValue - min) / Math.max(0.001, max - min)) * 100;
   return (

@@ -8090,7 +8090,7 @@ function MakeLayersButton({ disabled, onLayerText }: { disabled: boolean; onLaye
  * A measure in a narrow table cell (#215): a text field read as the other measure fields are, in
  * the chosen unit, set on Enter or on leaving it; the arrow keys step it by a tenth at once.
  */
-function CompactMeasureField({ label, value, min, max, workspace, disabled, onChange, onInteractionActiveChange }: {
+export function CompactMeasureField({ label, value, min, max, workspace, disabled, onChange, onInteractionActiveChange }: {
   label: string;
   value: number;
   min: number;
@@ -8104,9 +8104,16 @@ function CompactMeasureField({ label, value, min, max, workspace, disabled, onCh
   const step = displayStepFromMillimeters(0.1, workspace);
   const shown = formatPropertyNumber(millimetersToDisplay(value, workspace), workspace.accuracy, step);
   const [draft, setDraft] = useState<string | null>(null);
+  // Escape leaves the field: its blur runs at once, with the text typed still in this render's draft, and must not hand it on.
+  const cancelledRef = useRef(false);
   const set = (display: number) => onChange(clamp(displayToMillimeters(display, workspace), min, max));
   const commit = () => {
     holdInteraction(false);
+    if (cancelledRef.current) {
+      cancelledRef.current = false;
+      setDraft(null);
+      return;
+    }
     if (draft === null) return;
     setDraft(null);
     const parsed = parseMeasurementInput(draft);
@@ -8122,6 +8129,7 @@ function CompactMeasureField({ label, value, min, max, workspace, disabled, onCh
       value={draft ?? shown}
       disabled={disabled}
       onFocus={(event) => {
+        cancelledRef.current = false;
         holdInteraction(true);
         setDraft(shown);
         selectWholeValue(event.currentTarget);
@@ -8132,7 +8140,9 @@ function CompactMeasureField({ label, value, min, max, workspace, disabled, onCh
         if (event.key === "Enter") {
           event.currentTarget.blur();
         } else if (event.key === "Escape") {
-          setDraft(shown);
+          event.preventDefault();
+          cancelledRef.current = true;
+          setDraft(null);
           event.currentTarget.blur();
         } else if (event.key === "ArrowUp" || event.key === "ArrowDown") {
           event.preventDefault();
@@ -11695,7 +11705,7 @@ function GroupHolesCard({
   );
 }
 
-function RangeProperty({
+export function RangeProperty({
   id,
   label,
   value,
@@ -11768,6 +11778,8 @@ function RangeProperty({
   const shownFormula = formulaMatchesValue(formula, controlValue) ? formula : undefined;
   const openingDraft = () => (mixed ? "" : shownFormula ?? formatShown(controlValue));
   const openedWithRef = useRef<string | null>(null);
+  // Escape leaves the field: its blur runs at once, with the text typed still in this render's draft, and must not hand it on.
+  const cancelledRef = useRef(false);
   const commitDraft = () => {
     // Leaving the field untouched keeps the exact value, not its rounded reading - and its formula.
     if (draft === (openedWithRef.current ?? formatShown(controlValue))) {
@@ -11785,17 +11797,18 @@ function RangeProperty({
     const next = RELATIVE_SIZE_PROPERTY_IDS.has(id)
       ? resolveMeasurementInput(draft, controlValue)
       : parseMeasurementInput(draft);
-    // With different values, something that is no number changes nothing: the shown one is only the first part's.
-    if (mixed && !Number.isFinite(next)) {
+    // Something that is no number changes nothing, and keeps the calculation the value was set from (Antigravity, round 21):
+    // it set the shown value again and cleared the formula. With different values the shown one is only the first part's.
+    const nextModelValue = Number.isFinite(next) ? toModelValue(acrossGap(next, controlValue)) : Number.NaN;
+    if (!Number.isFinite(nextModelValue)) {
       setEditing(false);
       holdInteraction(false);
       return;
     }
-    const finiteNext = Number.isFinite(next) ? acrossGap(next, controlValue) : controlValue;
-    const nextModelValue = toModelValue(finiteNext);
     // The formula rides along with the value it set, in the same change; a plain number clears it.
-    onFormula?.(Number.isFinite(next) ? formulaToRemember(draft) : null);
-    onChange(fullTurn ? signedDegrees(nextModelValue) : freePosition ? clamp(nextModelValue, -POSITION_TYPED_LIMIT, POSITION_TYPED_LIMIT) : allowsAboveSliderMax ? Math.max(min, nextModelValue) : clamp(nextModelValue, min, max));
+    onFormula?.(formulaToRemember(draft));
+    // A size typed beyond the slider stops where a typed position does (100 m, #425): only a guard against a typo such as 1e9.
+    onChange(fullTurn ? signedDegrees(nextModelValue) : freePosition ? clamp(nextModelValue, -POSITION_TYPED_LIMIT, POSITION_TYPED_LIMIT) : allowsAboveSliderMax ? clamp(nextModelValue, min, Math.max(max, POSITION_TYPED_LIMIT)) : clamp(nextModelValue, min, max));
     onFormula?.(undefined);
     setEditing(false);
     holdInteraction(false);
@@ -11960,6 +11973,7 @@ function RangeProperty({
             title={shownFormula ? `= ${shownFormula}` : undefined}
             data-formula={shownFormula ? "" : undefined}
             onFocus={(event) => {
+              cancelledRef.current = false;
               holdInteraction(true);
               const opening = openingDraft();
               openedWithRef.current = opening;
@@ -11973,6 +11987,10 @@ function RangeProperty({
             }}
             onBlur={() => {
               keepSelectedRef.current = false;
+              if (cancelledRef.current) {
+                cancelledRef.current = false;
+                return;
+              }
               commitDraft();
             }}
             onKeyDown={(event) => {
@@ -11984,8 +12002,14 @@ function RangeProperty({
                 if (event.altKey) withCenterKeptOnce(leave);
                 else leave();
               } else if (event.key === "Escape") {
+                // Escape leaves the field with its value as it was: it stayed in the field, still taking keys, which changed
+                // the hidden draft and were handed on when it was left later (Antigravity, round 21).
+                event.preventDefault();
+                cancelledRef.current = true;
                 setDraft(openingDraft());
                 setEditing(false);
+                holdInteraction(false);
+                event.currentTarget.blur();
               } else if ((event.key === "ArrowUp" || event.key === "ArrowDown") && !disabled && editing && !event.metaKey) {
                 event.preventDefault();
                 stepFieldValue(event.key === "ArrowUp" ? 1 : -1, { shift: event.shiftKey, ctrl: event.ctrlKey, alt: event.altKey });
