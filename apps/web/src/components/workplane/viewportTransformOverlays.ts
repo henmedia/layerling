@@ -828,7 +828,7 @@ export function syncTransformOverlay(
     dimensions: dimensionMarks,
     alwaysVisibleDimensionKeys,
     pinnedDimensionKeys,
-    boreMark: frame.singleShape && selectedIds.length === 1 ? boreDimensionMark("inner-bore", frame.singleShape, frame, accuracy, state.camera.position, rotationSides.z === "near" ? "far" : "near", project) : null,
+    boreMark: frame.singleShape && selectedIds.length === 1 ? boreDimensionMark("inner-bore", frame.singleShape, frame, accuracy, state.camera.position, { x: rotationSides.x === "right" ? -1 : 1, z: rotationSides.z === "near" ? -1 : 1 }, project) : null,
     rotationWheel: rotationWheels.y,
     rotationWheels,
     rotationPlaneCenters,
@@ -843,8 +843,9 @@ export function syncTransformOverlay(
 }
 
 /**
- * The bore of a round tube or ring as a size across its top (Discussion #2458, BigToyBox): the line runs through the middle of
- * the opening on the face the camera sees, its number on the side named, which the callers keep clear of the rotate handle. Null for any other body, and for one lying on its side, whose top is not the opening.
+ * The bore of a round tube or ring as a size across its top (Discussion #2458, BigToyBox): the line runs across the opening on a
+ * diagonal, on the face the camera sees, its number off towards the corner named: the slide arrows and the lift arrow lie along the
+ * axes and the rotate handles at the middle of the sides, so a diagonal keeps clear of them. Null for any other body, and for one lying on its side, whose top is not the opening.
  */
 function boreDimensionMark(
   key: string,
@@ -852,11 +853,12 @@ function boreDimensionMark(
   frame: NonNullable<ReturnType<typeof selectionFrameForShapes>>,
   accuracy: MeasurementAccuracy,
   cameraPosition: THREE.Vector3,
-  side: "near" | "far",
+  corner: { x: 1 | -1; z: 1 | -1 },
   project: (point: THREE.Vector3) => { x: number; y: number; visible?: boolean },
 ): DimensionMark | null {
   const bore = frame.lying ? null : pinnableBoreDiameter(shape);
   if (bore === null) return null;
+  const xAxis = frame.xAxis.clone().normalize();
   const zAxis = frame.zAxis.clone().normalize();
   const centreX = (frame.min.x + frame.max.x) / 2;
   const centreZ = (frame.min.z + frame.max.z) / 2;
@@ -867,9 +869,9 @@ function boreDimensionMark(
     "inner-bore",
     "width",
     formatMeasure(bore, accuracy),
-    framePoint(frame, centreX - bore / 2, boreY, centreZ),
-    framePoint(frame, centreX + bore / 2, boreY, centreZ),
-    zAxis.multiplyScalar(side === "near" ? 1 : -1),
+    framePoint(frame, centreX - (bore / 2) * Math.SQRT1_2 * -corner.z, boreY, centreZ - (bore / 2) * Math.SQRT1_2 * corner.x),
+    framePoint(frame, centreX + (bore / 2) * Math.SQRT1_2 * -corner.z, boreY, centreZ + (bore / 2) * Math.SQRT1_2 * corner.x),
+    xAxis.multiplyScalar(corner.x).addScaledVector(zAxis, corner.z),
     project,
   );
   return [mark.labelX, mark.labelY].every(Number.isFinite) ? mark : null;
@@ -924,7 +926,7 @@ export function computePinnedSizeOverlay(
     };
     for (const axis of pinnedSizesOf(shape)) {
       if (axis === "inner") {
-        const bore = boreDimensionMark(`pinned-${shape.id}-inner`, shape, frame, accuracy, state.camera.position, nearSide ? "far" : "near", project);
+        const bore = boreDimensionMark(`pinned-${shape.id}-inner`, shape, frame, accuracy, state.camera.position, { x: 1, z: nearSide ? -1 : 1 }, project);
         if (bore) marks.push({ ...bore, shapeId: shape.id, pinAxis: "inner" });
       } else if (axis === "width") {
         const z = nearSide ? frame.max.z : frame.min.z;
