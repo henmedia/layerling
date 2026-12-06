@@ -11094,7 +11094,7 @@ export function WorkplaneViewport({
                 if (!shape) return;
                 if (mark.selectionIds) {
                   // The bodies still standing find the pin they were given, also one made for more of them.
-                  if (onUpdatePins && mark.pinAxis !== "inner") onUpdatePins(toggleSelectionPinChanges(shapesRef.current, mark.selectionIds, mark.pinAxis));
+                  if (onUpdatePins && mark.pinAxis !== "inner") onUpdatePins(toggleSelectionPinChanges(shapesRef.current, mark.selectionIds, mark.pinAxis, mark.selectionKey));
                 } else if (mark.partPath) {
                   const groupedShapes = groupedShapesWithPartPin(shape, mark.partPath, mark.pinAxis);
                   if (groupedShapes && onUpdatePins) onUpdatePins([{ id: shape.id, patch: { groupedShapes } }]);

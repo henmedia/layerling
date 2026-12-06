@@ -64,52 +64,63 @@ export function pinnedSelectionsOf(shape: Pick<WorkplaneShape, "pinnedSelections
 }
 
 /**
- * The entry of a selection of several bodies: the one under its key, or one made for more bodies of which these are
- * the ones still standing (shown) in the design, so a pin outlives a deleted or hidden body and is not made twice.
+ * The entries of a selection of several bodies: the one under its key, and those made for more bodies of which these
+ * are the ones still standing (shown) in the design, so a pin outlives a deleted or hidden body and is not made twice.
  */
-function selectionPinEntry(shapes: readonly WorkplaneShape[], ids: readonly string[]): PinnedSelection | null {
+function selectionPinEntries(shapes: readonly WorkplaneShape[], ids: readonly string[]): PinnedSelection[] {
   const members = [...new Set(ids)];
-  if (members.length < 2) return null;
+  if (members.length < 2) return [];
   const key = selectionPinKey(members);
   const present = new Set(shapes.filter((shape) => !shape.hidden).map((shape) => shape.id));
-  let wider: PinnedSelection | null = null;
+  const found = new Map<string, PinnedSelection>();
   for (const id of members) {
     for (const entry of pinnedSelectionsOf(shapes.find((shape) => shape.id === id))) {
-      if (entry.key === key) return entry;
+      if (found.has(entry.key)) continue;
       const standing = entry.ids.filter((member) => present.has(member));
-      if (!wider && standing.length === members.length && members.every((member) => standing.includes(member))) wider = entry;
+      if (entry.key === key || (standing.length === members.length && members.every((member) => standing.includes(member)))) found.set(entry.key, entry);
     }
   }
-  return wider;
+  // The selection's own entry first: a size pinned anew goes there.
+  return [...found.values()].sort((x, y) => Number(y.key === key) - Number(x.key === key));
 }
 
-/** The sizes pinned on a selection of several bodies. */
+/** The sizes pinned on a selection of several bodies, from all its entries. */
 export function selectionPinnedAxes(shapes: readonly WorkplaneShape[], ids: readonly string[]): PinnedSelectionAxis[] {
-  return selectionPinEntry(shapes, ids)?.axes ?? [];
+  const axes = new Set(selectionPinEntries(shapes, ids).flatMap((entry) => entry.axes));
+  return SELECTION_AXES.filter((axis) => axes.has(axis));
 }
 
 /**
  * The changes that pin one size of a selection of several bodies, or let it go again: each body gets the same entry,
- * so that it outlives any one of them being deleted, and the whole goes as one step of the history.
+ * so that it outlives any one of them being deleted, and the whole goes as one step of the history. With a key, only
+ * that entry changes (the pin of one mark on screen); without, a size let go goes from every entry of the selection.
  */
 export function toggleSelectionPinChanges(
   shapes: readonly WorkplaneShape[],
   ids: readonly string[],
   axis: PinnedSelectionAxis,
+  targetKey?: string,
 ): Array<{ id: string; patch: Pick<WorkplaneShape, "pinnedSelections"> }> {
   const members = [...new Set(ids)];
   if (members.length < 2) return [];
-  const entry = selectionPinEntry(shapes, members);
-  // An entry made for more bodies keeps its key and its bodies, the hidden or deleted ones among them.
-  const key = entry?.key ?? selectionPinKey(members);
-  const entryIds = entry?.ids ?? [...members].sort();
-  const current = entry?.axes ?? [];
-  const axes = current.includes(axis) ? current.filter((each) => each !== axis) : SELECTION_AXES.filter((each) => each === axis || current.includes(each));
-  return entryIds.flatMap((id) => {
+  const all = selectionPinEntries(shapes, members);
+  const entries = targetKey ? all.filter((entry) => entry.key === targetKey) : all;
+  if (targetKey && entries.length === 0) return [];
+  const updated = new Map<string, PinnedSelection>();
+  if (entries.some((entry) => entry.axes.includes(axis))) {
+    for (const entry of entries) if (entry.axes.includes(axis)) updated.set(entry.key, { ...entry, axes: entry.axes.filter((each) => each !== axis) });
+  } else {
+    // An entry made for more bodies keeps its key and its bodies, the hidden or deleted ones among them.
+    const entry = entries[0] ?? { key: selectionPinKey(members), ids: [...members].sort(), axes: [] };
+    updated.set(entry.key, { ...entry, axes: SELECTION_AXES.filter((each) => each === axis || entry.axes.includes(each)) });
+  }
+  const touched = new Set([...updated.values()].flatMap((entry) => entry.ids));
+  return [...touched].flatMap((id) => {
     const shape = shapes.find((candidate) => candidate.id === id);
     if (!shape) return [];
-    const others = pinnedSelectionsOf(shape).filter((each) => each.key !== key);
-    const next = axes.length > 0 ? [...others, { key, ids: entryIds, axes }] : others;
+    const others = pinnedSelectionsOf(shape).filter((each) => !updated.has(each.key));
+    const own = [...updated.values()].filter((entry) => entry.axes.length > 0 && entry.ids.includes(id));
+    const next = [...others, ...own];
     return [{ id, patch: { pinnedSelections: next.length > 0 ? next : undefined } }];
   });
 }

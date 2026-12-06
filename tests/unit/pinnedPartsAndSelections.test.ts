@@ -83,6 +83,25 @@ describe("the overall size of several bodies pinned together (Discussion #2464)"
   });
 });
 
+describe("two pins of the same standing bodies (Discussion #2464)", () => {
+  const shapes = [box("a", -30), box("b", 0), box("c", 30)];
+
+  it("lets go of the one whose pin was clicked, and of all from the selection's own pin", () => {
+    let state = apply(shapes, toggleSelectionPinChanges(shapes, ["a", "b"], "width"));
+    state = apply(state, toggleSelectionPinChanges(state, ["a", "b", "c"], "depth"));
+    state = state.map((shape) => (shape.id === "c" ? { ...shape, hidden: true } : shape));
+    expect(selectionPinnedAxes(state, ["a", "b"])).toEqual(["width", "depth"]);
+    const clicked = apply(state, toggleSelectionPinChanges(state, ["a", "b"], "depth", "a|b|c"));
+    expect(livePinnedSelections(clicked)).toEqual([{ key: "a|b", ids: ["a", "b"], axes: ["width"] }]);
+    const fromOverlay = apply(state, toggleSelectionPinChanges(state, ["a", "b"], "width"));
+    expect(livePinnedSelections(fromOverlay)).toEqual([{ key: "a|b|c", ids: ["a", "b"], axes: ["depth"] }]);
+    // A size pinned anew goes to the entry it has, not to a new one.
+    const again = apply(fromOverlay, toggleSelectionPinChanges(fromOverlay, ["a", "b"], "height"));
+    expect(selectionPinnedAxes(again, ["a", "b"])).toEqual(["depth", "height"]);
+    expect(livePinnedSelections(again)).toHaveLength(1);
+  });
+});
+
 describe("the parts of a group alike but for their pins (Discussion #2464)", () => {
   it("count as the same parts for the group's coloured mesh", () => {
     const parts = [box("a", 0, { color: "#ff0000" }), box("b", 20)];
