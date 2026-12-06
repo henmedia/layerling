@@ -1,7 +1,9 @@
 "use client";
 
 import { X } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { useModalDialog } from "@/lib/useModalDialog";
+import { isSaveShortcut } from "@/lib/keyPressed";
 import { GuideHelpLink } from "@/components/GuideHelpLink";
 import { MarkdownView } from "@/components/workplane/MarkdownView";
 import { t } from "@/lib/i18n";
@@ -51,6 +53,8 @@ export function AttachmentViewer({ attachment, onClose }: { attachment: ProjectA
   const blocks = useMemo(() => (view === "markdown" ? parseMarkdown(text) : null), [text, view]);
   const movable = useMovablePanel<HTMLDivElement>("layerling.editor.attachmentViewerPosition", { floatingStyle: { position: "absolute", margin: 0 } });
   const cardRef = movable.panelRef;
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useModalDialog(dialogRef);
 
   // The card takes the focus, so that Escape and the arrow keys (to scroll) reach it straight away.
   useEffect(() => {
@@ -59,6 +63,7 @@ export function AttachmentViewer({ attachment, onClose }: { attachment: ProjectA
 
   return (
     <div
+      ref={dialogRef}
       className="workspace-modal shortcuts-modal attachment-viewer"
       role="dialog"
       aria-modal="true"
@@ -66,6 +71,8 @@ export function AttachmentViewer({ attachment, onClose }: { attachment: ProjectA
       // Editor and viewport both listen for keys on the window; while a file is being read, its keys
       // must not also move or delete parts of the design.
       onKeyDown={(event) => {
+        // Saving stays with the editor; stopped here, the browser would offer to save the web page.
+        if (isSaveShortcut(event)) return;
         event.stopPropagation();
         if (event.key === "Escape") {
           event.preventDefault();

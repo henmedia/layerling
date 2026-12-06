@@ -6,6 +6,8 @@ import type { GuideSection } from "@/lib/guideLinks";
 import { MAX_OVERHANG_ANGLE, MIN_OVERHANG_ANGLE } from "@/lib/overhangLimits";
 import { ArchiveRestore, ArrowDownWideNarrow, Box as BoxIcon, ChevronDown, ChevronUp, Download, GripVertical, Grid3X3, History, MousePointer2, Palette, PanelTop, Plus, RotateCcw, Ruler, Search, Trash2, X, type LucideIcon } from "lucide-react";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useModalDialog } from "@/lib/useModalDialog";
+import { isSaveShortcut } from "@/lib/keyPressed";
 import { useSettingsSearch } from "@/lib/useSettingsSearch";
 import { useMovablePanel } from "@/lib/useMovablePanel";
 import { SpaceMouseSetting } from "@/components/workplane/SpaceMouseSetting";
@@ -845,6 +847,9 @@ export function WorkspaceSettingsModal({
     patchWorkspace({ historyLimit: next });
   };
 
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useModalDialog(dialogRef);
+
   // The window takes the focus when it opens, so its keys are its own from the first one on.
   useEffect(() => {
     movable.panelRef.current?.focus();
@@ -854,6 +859,7 @@ export function WorkspaceSettingsModal({
 
   return (
     <div
+      ref={dialogRef}
       className="workspace-modal"
       role="dialog"
       aria-modal="true"
@@ -862,7 +868,7 @@ export function WorkspaceSettingsModal({
       // design behind them, and Escape closes the settings (in the search field it empties the search first).
       onKeyDown={(event) => {
         // Saving stays with the editor.
-        if ((event.ctrlKey || event.metaKey) && !event.shiftKey && !event.altKey && event.key.toLowerCase() === "s") return;
+        if (isSaveShortcut(event)) return;
         event.stopPropagation();
         if (event.key === "Escape" && !event.nativeEvent.isComposing) {
           event.preventDefault();

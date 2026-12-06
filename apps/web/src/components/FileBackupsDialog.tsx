@@ -1,6 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useModalDialog } from "@/lib/useModalDialog";
+import { isSaveShortcut } from "@/lib/keyPressed";
 import { Download, FolderOpen, History, Trash2, X } from "lucide-react";
 import { GuideHelpLink } from "@/components/GuideHelpLink";
 import { formatFileSize } from "@/lib/formatFileSize";
@@ -52,6 +54,8 @@ export function FileBackupsDialog({ scope, onOpen, onClose }: {
   const language = useLanguage();
   const movable = useMovablePanel<HTMLDivElement>("layerling.fileBackupsPosition", { floatingStyle: { position: "absolute", margin: 0 } });
   const cardRef = movable.panelRef;
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useModalDialog(dialogRef);
   const [backups, setBackups] = useState<FileBackupMeta[] | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [problem, setProblem] = useState("");
@@ -108,11 +112,14 @@ export function FileBackupsDialog({ scope, onOpen, onClose }: {
 
   return (
     <div
+      ref={dialogRef}
       className="workspace-modal file-backups-modal"
       role="dialog"
       aria-modal="true"
       aria-label={t("backups.title")}
       onKeyDown={(event) => {
+        // Saving stays with the editor; stopped here, the browser would offer to save the web page.
+        if (isSaveShortcut(event)) return;
         event.stopPropagation();
         if (event.key === "Escape") {
           event.preventDefault();
