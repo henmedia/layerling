@@ -7055,7 +7055,7 @@ export const MESSAGES_AR: Partial<Record<MessageKey, string>> = {
   "shell.pockets": "جيب مشكّل",
   "shell.pocketPart": "القطعة للجيب المشكّل",
   "shell.pocketMake": "جيب مشكّل لهذه القطعة",
-  "shell.pocketsCount": "الجيوب المشكّلة: {count} / {max}",
+  "shell.pocketsCount": "الجيوب المشكّلة: {count} من {max}",
   "shell.pocketFill": "ارتفاع الحشو",
   "shell.pocketFillHint": "مع الجيوب المشكّلة تُملأ العلبة بهذا الارتفاع فوق أرضيتها؛ وعند الارتفاع الكامل يصبح أعلاها وجهًا مسطحًا واحدًا فيه الجيوب.",
   "shell.pocketDepth": "عمق آخر جيب",

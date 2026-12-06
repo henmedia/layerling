@@ -7036,7 +7036,7 @@ export const MESSAGES_HE: Partial<Record<MessageKey, string>> = {
   "shell.pockets": "כיס בצורת החלק",
   "shell.pocketPart": "חלק עבור הכיס בצורת החלק",
   "shell.pocketMake": "כיס בצורת החלק הזה",
-  "shell.pocketsCount": "כיסים בצורת חלק: {count} / {max}",
+  "shell.pocketsCount": "כיסים בצורת חלק: {count} מתוך {max}",
   "shell.pocketFill": "גובה המילוי",
   "shell.pocketFillHint": "עם כיסים בצורת חלק, הקופסה מתמלאת עד הגובה הזה מעל הרצפה שלה; בגובה המלא החלק העליון שלה הוא פאה שטוחה אחת ובה הכיסים.",
   "shell.pocketDepth": "עומק הכיס האחרון",
