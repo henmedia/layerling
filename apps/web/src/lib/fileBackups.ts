@@ -12,7 +12,6 @@ import {
   BACKUP_STORE_LIMIT_BYTES,
   backupsKeptFor,
   backupsToDrop,
-  designContentOf,
   folderBackupName,
   folderBackupsToRemove,
   fullBackupFolderName,
@@ -28,6 +27,7 @@ import {
 import { LYL_MEDIA_TYPE, LYL_THUMBNAIL_FILE } from "@/lib/lylProject";
 import { FILE_STUCK_MS, fileStuckMs, isPickerCancelled, withinTime, type LylFileHandle } from "@/lib/lylFileAccess";
 import { rememberFolderBackup } from "@/lib/backupState";
+import { designContentOffThread } from "@/lib/designContentOffThread";
 
 const DB_NAME = "layerling-file-backups";
 const DB_VERSION = 1;
@@ -311,7 +311,7 @@ export async function addFileBackup(input: FileBackupInput): Promise<FileBackupR
     ? await groupKeyForFile((input.fileHandle as ComparableHandle | null | undefined) ?? null, fileName)
     : snapshotGroupKey(input.projectId ?? "");
   // The design, not the bytes: a save writes a new picture and time even when nothing else changed.
-  const hash = await sha256(input.bytes.byteLength <= CONTENT_COMPARE_LIMIT ? designContentOf(input.bytes) : input.bytes);
+  const hash = await sha256(input.bytes.byteLength <= CONTENT_COMPARE_LIMIT ? await designContentOffThread(input.bytes) : input.bytes);
   const all = await listFileBackups();
   const newest = newestInGroup(all, groupKey, input.kind);
   if (newest && newest.hash === hash) return { backup: null, folder: "none" };
