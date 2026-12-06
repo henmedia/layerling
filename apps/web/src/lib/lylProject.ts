@@ -1487,6 +1487,9 @@ function unzipBounded(bytes: Uint8Array): ArchiveFiles {
     if (start + packed > bytes.byteLength) throw new Error(`'${name}' is damaged`);
     const data = bytes.subarray(start, start + packed);
     if (method === 0) {
+      // Stored as it is: it must be as long as the directory says, or its limits would be checked on a size it is not
+      // (Antigravity, round 21, review round 1).
+      if (packed !== expanded) throw new Error(`'${name}' holds more than its directory says`);
       files[name] = data.slice();
       continue;
     }

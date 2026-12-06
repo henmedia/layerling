@@ -66,6 +66,24 @@ describe("unpacking an upload on the server (point 16)", () => {
     broken.fill(0xff, start + Math.floor(packed / 2), start + packed);
     await expect(inspectLylProjectPackage(broken, { bounded: true })).rejects.toThrow();
   });
+
+  it("refuses a stored entry longer than its directory says (review round 1)", async () => {
+    const zip = zipSync({ "project.json": strToU8("{}"), "assets/a.bin": [new Uint8Array(524_288), { level: 0 }] });
+    const view = new DataView(zip.buffer, zip.byteOffset, zip.byteLength);
+    // Every directory entry of assets/a.bin now claims 10 bytes expanded.
+    const count = view.getUint16(zip.byteLength - 22 + 10, true);
+    let at = view.getUint32(zip.byteLength - 22 + 16, true);
+    for (let i = 0; i < count; i += 1) {
+      const nameLength = view.getUint16(at + 28, true);
+      const name = new TextDecoder().decode(zip.subarray(at + 46, at + 46 + nameLength));
+      if (name === "assets/a.bin") {
+        view.setUint32(at + 24, 10, true);
+        view.setUint32(view.getUint32(at + 42, true) + 22, 10, true);
+      }
+      at += 46 + nameLength + view.getUint16(at + 30, true) + view.getUint16(at + 32, true);
+    }
+    await expect(inspectLylProjectPackage(zip, { bounded: true })).rejects.toThrow(/holds more than its directory says/);
+  });
 });
 
 describe("thumbnail uploads (point 20)", () => {

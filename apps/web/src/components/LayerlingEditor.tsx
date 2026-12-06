@@ -23428,6 +23428,8 @@ export function LayerlingEditor({
       // Rueckgaengig - wuerde das Projekt aendern, waehrend es etwas anderes zeigt.
       if (historyViewIndex !== null) {
         if (event.key === "Escape") {
+          // An Escape that closed a menu (language, theme, a favourite's) leaves the history view open, as in the editor.
+          if (escapeWasHandled(event)) return;
           event.preventDefault();
           closeHistoryView();
         } else if (event.key === "ArrowLeft" || event.key === "ArrowDown") {
