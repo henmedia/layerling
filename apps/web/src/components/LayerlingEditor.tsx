@@ -10452,8 +10452,8 @@ export function LayerlingEditor({
     const grouped = await groupedWithMagnets(bodyTargets.map((shape) => (shape.pinnedSizes || shape.pinnedSelections ? { ...shape, pinnedSizes: undefined, pinnedSelections: undefined } : shape)), { posts: [...posts, ...(hinge ? [hinge.knuckles] : []), ...(latch ? [latch.body] : []), ...boltLabels, ...(screwThread ? [screwThread] : []), ...(bayonet ? [bayonet.lugs] : []), ...(tether ? [tether.bead] : [])], pockets }, (shapes) => buildGroupedShapeOffThread(shapes, workspaceSettingsRef.current.booleanTriangleLimit, geometryAbortRef.current?.signal));
     if (changed()) return fail(t("lid.error.changed"));
     if (!grouped.group) return fail(grouped.failureNotice || t(screw ? "lid.error.screwKernel" : bayonet ? "lid.error.bayonetKernel" : slide ? "lid.error.slideKernel" : hinge ? "lid.error.hingeKernel" : result.magnets ? "lid.error.magnetsKernel" : "lid.error.cutsKernel"));
-    const boxPins = targets.find((shape) => !shape.hole);
-    const body = canonicalizeShape({ ...grouped.group, groupOperation: "group", name: boxPins?.name ?? grouped.group.name, pinnedSizes: boxPins?.pinnedSizes });
+    const boxSource = targets.find((shape) => !shape.hole);
+    const body = canonicalizeShape({ ...grouped.group, groupOperation: "group", name: boxSource?.name ?? grouped.group.name, pinnedSizes: boxSource?.pinnedSizes });
     const consumed = new Set(targets.map((shape) => shape.id));
     const remaining = shapesRef.current.filter((shape) => !consumed.has(shape.id));
     const pin = options.hingePin.toLocaleString(numberLocale());
