@@ -68,6 +68,7 @@ I innstillingene under {{ui:workspace.appearance}} finnes det to brytere for lø
 
 Med {{ui:workspace.dimensionsAlwaysVisible}} forblir målene synlige hele tiden. Et legeme som ikke står på arbeidsplanet, viser også høyden sin over det; klikk på tallet for å skrive inn en ny høyde.
 Ved siden av hvert mål på et valgt legeme sitter en liten nål. Klikk på den, så blir målet stående, også når legemet ikke er valgt, følger legemet når du endrer det, og lagres med utkastet. Et klikk på tallet i et festet mål velger legemet, et klikk på den oransje nålen løsner målet igjen. [[Q]] skjuler også festede mål.
+Et rundt rør eller en ring viser også den indre diameteren over åpningen, med en egen nål. Når flere legemer er valgt, fester nålene ved målene på boksen rundt dem den samlede størrelsen: den blir på skjermen så lenge to eller flere av dem står i designet. Et mål festet på en del inne i en gruppe, for eksempel diameteren på et hull, blir på skjermen når du lukker gruppen; klikk på tallet for å åpne gruppen med den delen valgt.
 Med {{ui:workspace.dimensionAxisColors}} får hver rute fargen til sin akse, slik håndtakene har: rød for X, grønn for Y og blå for Z. På en liten del ser du dermed med ett blikk hvilket tall som hører til hvilken akse.
 
 Vil du være uten dem et øyeblikk, trykker du på [[Q]]: størrelsene og avstandene rundt utvalget forsvinner, slik at en del du flytter blir lett å se. [[Q]] på nytt henter dem frem igjen. Et håndtak du peker på, viser fortsatt størrelsen sin.

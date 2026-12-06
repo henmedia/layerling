@@ -68,6 +68,7 @@ A beállításokban a {{ui:workspace.appearance}} alatt két kapcsoló van az é
 
 A {{ui:workspace.dimensionsAlwaysVisible}} beállítással a méretek állandóan láthatók maradnak. Ha egy test nem a munkasíkon áll, a fölötte lévő magassága is látszik; a számra kattintva újat írhatsz be.
 A kijelölt test minden mérete mellett egy kis gombostű van. Kattintson rá, és a méret a képernyőn marad akkor is, ha a test nincs kijelölve, követi a testet, ha módosítja, és a tervvel együtt mentődik. A kitűzött méret számára kattintva kijelöli a testét, a narancssárga gombostűre kattintva pedig elengedi a méretet. A [[Q]] a kitűzött méreteket is elrejti.
+Egy kerek cső vagy gyűrű a belső átmérőjét is mutatja a nyíláson át, saját rajzszöggel. Több test kijelölésekor a körülöttük lévő doboz méretei melletti rajzszögek a teljes méretét rögzítik: addig marad a képernyőn, amíg kettő vagy több közülük a tervben van. Egy csoporton belüli alkatrészre rögzített méret, például egy furat átmérője, a csoport bezárása után is a képernyőn marad; a számára kattintva a csoport megnyílik, és az az alkatrész lesz kijelölve.
 A {{ui:workspace.dimensionAxisColors}} beállítással minden mező a tengelye színét kapja, mint a fogantyúk: X piros, Y zöld, Z kék. Így egy kis alkatrésznél is egy pillantással látod, melyik szám melyik.
 
 Ha egy pillanatra zavarnak, nyomd meg a [[Q]] billentyűt: a kijelölés körüli méretek és távolságok eltűnnek, így jól látszik a mozgatott alkatrész. Újabb [[Q]] visszahozza őket. Az a fogantyú, amelyre mutatsz, így is megmutatja a méretét.

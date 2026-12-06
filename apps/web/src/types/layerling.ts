@@ -2213,6 +2213,11 @@ export type WorkplaneShape = {
   /** Sizes pinned on screen (Discussion #2458): they stay visible, and follow the body, when it is not selected. Display only. */
   pinnedSizes?: Array<"width" | "depth" | "height" | "inner">;
   /**
+   * Overall sizes of several bodies pinned on screen together (Discussion #2464): each member keeps the entry, under a
+   * key made of the members' ids, so that it is drawn while two or more of them stand in the scene. Display only.
+   */
+  pinnedSelections?: Array<{ key: string; ids: string[]; axes: Array<"width" | "depth" | "height"> }>;
+  /**
    * A material look in the 3D view (Discussion #1529): matte, glossy, metal, brushed metal, wood or stone. Display only,
    * like `transparent` - the body and every export stay as they are. Left out, the body is drawn as it always was.
    */

@@ -7859,6 +7859,17 @@ export function LayerlingEditor({
     [commitShapes, refuseLockedSelection, selectedIds, shapes, refuseBodyLockedSelection],
   );
 
+  // Pinned sizes (Discussions #2458, #2464) are display only: a locked body takes them too, and several bodies, or a
+  // part inside a closed group, change in one step of the history. A group's parts change only in their pins.
+  const updatePins = useCallback((changes: readonly { id: string; patch: Pick<WorkplaneShape, "pinnedSizes" | "pinnedSelections" | "groupedShapes"> }[]) => {
+    const byId = new Map(changes.map((change) => [change.id, change.patch]));
+    const next = shapesRef.current.map((shape) => {
+      const patch = byId.get(shape.id);
+      return patch ? { ...shape, ...patch } : shape;
+    });
+    if (changes.length > 0) commitShapes(next, selectedIdsRef.current);
+  }, [commitShapes]);
+
   const deleteSelected = useCallback(() => {
     if (!hasSelection) {
       setNotice(t("status.selectShapeFirst"));
@@ -24614,6 +24625,8 @@ export function LayerlingEditor({
           onCancelInteraction={cancelInteraction}
           onEditSketch={beginSketchEdit}
           onOpenGroup={selectedShapes.length === 1 && canEditGroup(selectedShape) ? openGroupForEditing : undefined}
+          onOpenGroupPart={openGroupPartForEditing}
+          onUpdatePins={updatePins}
           boxActions={boxActions}
           onCentreTextOnCircle={centreCurvedTextOnBody}
           onHullKeepHolesChange={(id, keepHoles) => void setHullKeepHoles(id, keepHoles)}

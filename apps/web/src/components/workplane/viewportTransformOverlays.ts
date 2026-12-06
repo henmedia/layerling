@@ -27,7 +27,8 @@ import { type ThreeState, type RotationHandleSide, type RotationHandleSides, syn
 import { MIN_SHAPE_SIZE, RENDER_LAYER_PREVIEWS, clamp, selectionFrameForShapes, shapeResourceId } from "./viewportShapeObjects";
 import { shapeCornerReliefDiameter } from "@/lib/cornerRelief";
 import { keepsRoundFootprint } from "@/lib/workplaneShapes";
-import { pinShiftPx, pinnableBoreDiameter, pinnedSizesOf, type PinnedSizeAxis } from "@/lib/pinnedSizes";
+import { groupHasPinnedParts, livePinnedSelections, pinShiftPx, pinnableBoreDiameter, pinnedSizesOf, selectionPinnedAxes, type PinnedSizeAxis } from "@/lib/pinnedSizes";
+import { restoreGroupedChildren } from "@/lib/editorBooleans";
 
 /** World-space offset from the height handle to the lift handle, as a fraction of selection height. */
 export const LIFT_HANDLE_HEIGHT_OFFSET_FRACTION = 0.30;
@@ -814,8 +815,11 @@ export function syncTransformOverlay(
   const alwaysVisibleDimensionKeys = dimensionsAlwaysVisible
     ? alwaysVisibleDimensionKeysFor(isCircularFootprint, lift.elevation, { width: widthMidHandleKey, depth: depthMidHandleKey, height: heightHandleKey, lift: liftHandleKey })
     : [];
-  // The sizes pinned on the lone selected body (Discussion #2458) stay on screen, like the always-visible ones.
-  const pinnedAxes = frame.singleShape && selectedIds.length === 1 ? pinnedSizesOf(frame.singleShape) : [];
+  // The sizes pinned on the lone selected body (Discussion #2458), or on the box round several (Discussion #2464), stay
+  // on screen, like the always-visible ones.
+  const pinnedAxes: PinnedSizeAxis[] = frame.singleShape && selectedIds.length === 1
+    ? pinnedSizesOf(frame.singleShape)
+    : selectedIds.length > 1 ? selectionPinnedAxes(shapes, selectedIds) : [];
   const pinnedDimensionKeys = pinnedAxes
     .filter((axis) => axis !== "inner" && !(isCircularFootprint && axis === "depth"))
     .map((axis) => (axis === "width" ? widthMidHandleKey : axis === "depth" ? depthMidHandleKey : heightHandleKey));
@@ -936,14 +940,49 @@ function boreMarkClearOfChrome(
   return mark;
 }
 
-/** One pinned size of a body that is not selected (Discussion #2458): the rails and the number, with the body it belongs to. */
-export type PinnedSizeMark = DimensionMark & { shapeId: string; pinAxis: PinnedSizeAxis };
+/**
+ * One pinned size of a body that is not selected (Discussion #2458): the rails and the number, with the body it belongs
+ * to. A part inside a closed group carries the ids from the group down to it (Discussion #2464), and the overall size of
+ * several bodies their ids.
+ */
+export type PinnedSizeMark = DimensionMark & { shapeId: string; pinAxis: PinnedSizeAxis; partPath?: string[]; selectionIds?: string[]; selectionKey?: string };
 
 export type PinnedSizeOverlayState = { width: number; height: number; marks: PinnedSizeMark[] };
 
+/** The parts of a closed group as they stand in the world, kept while the group stays as it is: drawn on every frame. */
+const restoredPartsCache = new WeakMap<WorkplaneShape, WorkplaneShape[]>();
+
+function restoredParts(group: WorkplaneShape) {
+  const cached = restoredPartsCache.get(group);
+  if (cached) return cached;
+  // A hidden group's own flag is not handed down: restoreGroupedChildren stamps it on every part.
+  const parts = restoreGroupedChildren(group.hidden ? { ...group, hidden: false } : group);
+  restoredPartsCache.set(group, parts);
+  return parts;
+}
+
 /**
- * The pinned sizes of every body that has some. The lone selected body's own overlay shows them too (see
- * pinnedDimensionKeys), so the viewport leaves its marks out while that overlay is up. Each size stands on the side facing the camera, as the always-visible ones do.
+ * The parts with pinned sizes inside a closed group, however deep, as they stand in the world, with the ids from the
+ * group down to each. The parts restored into the world get new ids, so the path takes those the group keeps.
+ */
+function pinnedGroupParts(group: WorkplaneShape, kept: WorkplaneShape = group, path: string[] = []): Array<{ part: WorkplaneShape; parts: WorkplaneShape[]; path: string[] }> {
+  if (!groupHasPinnedParts(kept)) return [];
+  const parts = restoredParts(group);
+  return parts.flatMap((part, index) => {
+    const original = kept.groupedShapes?.[index];
+    // A part hidden in the group is no part of its body.
+    if (!original || part.hidden) return [];
+    const at = [...path, original.id];
+    const own = pinnedSizesOf(original).length > 0 ? [{ part, parts, path: at }] : [];
+    return [...own, ...(original.groupedShapes?.length ? pinnedGroupParts(part, original, at) : [])];
+  });
+}
+
+/**
+ * The pinned sizes of every body that has some, of the parts inside closed groups that have some (Discussion #2464),
+ * and the overall sizes pinned on selections of several bodies. The selected body's or selection's own overlay shows
+ * them too (see pinnedDimensionKeys), so the viewport leaves its marks out while that overlay is up. Each size stands
+ * on the side facing the camera, as the always-visible ones do.
  */
 export function computePinnedSizeOverlay(
   state: ThreeState,
@@ -951,8 +990,11 @@ export function computePinnedSizeOverlay(
   accuracy: MeasurementAccuracy,
   workplane: PlacementWorkplane,
 ): PinnedSizeOverlayState | null {
-  const pinned = shapes.filter((shape) => !shape.hidden && pinnedSizesOf(shape).length > 0);
-  if (pinned.length === 0) return null;
+  const visible = shapes.filter((shape) => !shape.hidden);
+  const pinned = visible.filter((shape) => pinnedSizesOf(shape).length > 0);
+  const groups = visible.filter((shape) => shape.groupedShapes?.length && groupHasPinnedParts(shape));
+  const selections = livePinnedSelections(shapes);
+  if (pinned.length === 0 && groups.length === 0 && selections.length === 0) return null;
   const rect = state.renderer.domElement.getBoundingClientRect();
   state.camera.updateMatrixWorld();
   const flatView = state.camera instanceof THREE.OrthographicCamera;
@@ -961,32 +1003,32 @@ export function computePinnedSizeOverlay(
     const projected = cameraSpace.clone().applyMatrix4(state.camera.projectionMatrix);
     return transformOverlayScreenPoint(projected, flatView ? -1 : cameraSpace.z, rect.width, rect.height);
   };
+  const viewProjection = new THREE.Matrix4().multiplyMatrices(state.camera.projectionMatrix, state.camera.matrixWorldInverse);
   const marks: PinnedSizeMark[] = [];
-  for (const shape of pinned) {
-    const frame = selectionFrameForShapes(shapes, [shape.id], workplane);
-    if (!frame) continue;
+  const addFrame = (key: string, frame: SelectionFrame, axes: readonly PinnedSizeAxis[], owner: Pick<PinnedSizeMark, "shapeId" | "partPath" | "selectionIds" | "selectionKey">) => {
     // A body outside the view, or behind the camera, has no marks: they would land mirrored on the screen.
-    const viewProjection = new THREE.Matrix4().multiplyMatrices(state.camera.projectionMatrix, state.camera.matrixWorldInverse);
     const inView = transformBoundsIntersectClipVolume(selectionFrameCorners(frame).map((corner) => {
       const clip = new THREE.Vector4(corner.x, corner.y, corner.z, 1).applyMatrix4(viewProjection);
       return { x: clip.x, y: clip.y, z: clip.z, w: clip.w };
     }));
-    if (!inView) continue;
+    if (!inView) return;
     const xAxis = frame.xAxis.clone().normalize();
     const zAxis = frame.zAxis.clone().normalize();
     const cameraView = state.camera.position.clone().sub(frame.center);
     const nearSide = cameraView.dot(zAxis) >= 0;
     const rightSide = cameraView.dot(xAxis) >= 0;
-    const footprintY = workplaneFootprintY(frame, workplane);
+    // A part inside a group is mostly inside its body, a hole all the way: its width and depth stand on the face the
+    // camera sees, top or bottom, where its outline shows, not on the plate deep down (Discussion #2464).
+    const footprintY = owner.partPath ? (cameraView.dot(frame.yAxis.clone().normalize()) >= 0 ? frame.max.y : frame.min.y) : workplaneFootprintY(frame, workplane);
     const circular = !frame.lying && Boolean(frame.singleShape && keepsRoundFootprint(frame.singleShape));
     const add = (pinAxis: Exclude<PinnedSizeAxis, "inner">, label: number, from: THREE.Vector3, to: THREE.Vector3, outward: THREE.Vector3) => {
-      const mark = makeDimensionMark(`pinned-${shape.id}-${pinAxis}`, `pinned-${pinAxis}`, pinAxis, formatMeasure(label, accuracy), from, to, outward, project);
-      if ([mark.labelX, mark.labelY].every(Number.isFinite)) marks.push({ ...mark, shapeId: shape.id, pinAxis });
+      const mark = makeDimensionMark(`${key}-${pinAxis}`, `pinned-${pinAxis}`, pinAxis, formatMeasure(label, accuracy), from, to, outward, project);
+      if ([mark.labelX, mark.labelY].every(Number.isFinite)) marks.push({ ...mark, ...owner, pinAxis });
     };
-    for (const axis of pinnedSizesOf(shape)) {
+    for (const axis of axes) {
       if (axis === "inner") {
-        const bore = boreDimensionMark(`pinned-${shape.id}-inner`, shape, frame, accuracy, state.camera.position, { x: 1, z: nearSide ? -1 : 1 }, project);
-        if (bore) marks.push({ ...bore, shapeId: shape.id, pinAxis: "inner" });
+        const bore = frame.singleShape ? boreDimensionMark(`${key}-inner`, frame.singleShape, frame, accuracy, state.camera.position, { x: 1, z: nearSide ? -1 : 1 }, project) : null;
+        if (bore) marks.push({ ...bore, ...owner, pinAxis: "inner" });
       } else if (axis === "width") {
         const z = nearSide ? frame.max.z : frame.min.z;
         add("width", frame.width, framePoint(frame, frame.min.x, footprintY, z), framePoint(frame, frame.max.x, footprintY, z), zAxis.clone().multiplyScalar(nearSide ? 1 : -1));
@@ -1007,6 +1049,22 @@ export function computePinnedSizeOverlay(
         if (edge) add("height", frame.height, edge.low, edge.high, edge.outward);
       }
     }
+  };
+  for (const shape of pinned) {
+    const frame = selectionFrameForShapes(shapes, [shape.id], workplane);
+    if (frame) addFrame(`pinned-${shape.id}`, frame, pinnedSizesOf(shape), { shapeId: shape.id });
+  }
+  // The parts of a closed group keep their pinned sizes, a hole's diameter among them (Discussion #2464).
+  for (const group of groups) {
+    for (const { part, parts, path } of pinnedGroupParts(group)) {
+      const frame = selectionFrameForShapes(parts, [part.id], workplane);
+      if (frame) addFrame(`pinned-${group.id}-${path.join("-")}`, frame, pinnedSizesOf(part), { shapeId: group.id, partPath: path });
+    }
+  }
+  // The box round several bodies whose overall size was pinned while they were selected together (Discussion #2464).
+  for (const selection of selections) {
+    const frame = selectionFrameForShapes(shapes, selection.ids, workplane);
+    if (frame) addFrame(`pinned-selection-${selection.key}`, frame, selection.axes, { shapeId: selection.ids[0], selectionIds: selection.ids, selectionKey: selection.key });
   }
   return marks.length > 0 ? { width: rect.width, height: rect.height, marks } : null;
 }

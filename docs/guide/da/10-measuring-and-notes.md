@@ -72,6 +72,7 @@ Under {{ui:workspace.appearance}} i indstillingerne er der to kontakter for leve
 
 Med {{ui:workspace.dimensionsAlwaysVisible}} bliver dimensionerne permanent synlige. Et legeme, der ikke står på arbejdsplanet, viser også sin højde over det; klik på tallet for at skrive en ny.
 Ved siden af hvert mål på et valgt legeme sidder en lille nål. Klik på den, så bliver målet synligt, også når legemet ikke er valgt, følger legemet ved hver ændring og gemmes med udkastet. Et klik på tallet i et fastgjort mål vælger legemet, et klik på den orange nål frigør målet igen. [[Q]] skjuler også fastgjorte mål.
+Et rundt rør eller en ring viser også sin indvendige diameter hen over åbningen, med sin egen nål. Når flere legemer er valgt, fastgør nålene ved målene på kassen omkring dem dens samlede størrelse: den bliver på skærmen, så længe to eller flere af dem står i designet. Et mål fastgjort på en del inde i en gruppe, for eksempel diameteren på et hul, bliver på skærmen, når du lukker gruppen; klik på tallet for at åbne gruppen med den del valgt.
 Med {{ui:workspace.dimensionAxisColors}} får hvert felt farven på sin akse, ligesom håndtagene: rød for X, grøn for Y og blå for Z. Så ser du også på en lille del med det samme, hvilket tal der er hvilket.
 
 Står de i vejen et øjeblik, så tryk [[Q]]: målene og afstandene omkring markeringen forsvinder, så en del du flytter er nem at se. [[Q]] igen henter dem tilbage. Et håndtag du peger på viser stadig sit mål.

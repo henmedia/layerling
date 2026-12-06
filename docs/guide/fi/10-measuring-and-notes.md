@@ -68,6 +68,7 @@ Asetusten kohdassa {{ui:workspace.appearance}} on kaksi kytkintä reaaliaikaisil
 
 Asetuksella {{ui:workspace.dimensionsAlwaysVisible}} mitat pysyvät näkyvissä pysyvästi. Kappale, joka ei seiso työtasolla, näyttää myös korkeutensa sen yläpuolella; napsauta lukua kirjoittaaksesi uuden.
 Valitun kappaleen jokaisen mitan vieressä on pieni nasta. Napsauta sitä, niin mitta pysyy näkyvissä, vaikka kappale ei olisi valittuna, seuraa kappaletta, kun muutat sitä, ja tallentuu suunnitelman mukana. Kiinnitetyn mitan numeron napsautus valitsee sen kappaleen, oranssin nastan napsautus vapauttaa mitan. [[Q]] piilottaa myös kiinnitetyt mitat.
+Pyöreä putki tai rengas näyttää myös sisähalkaisijansa aukon poikki, omalla nastallaan. Kun useita kappaleita on valittuna, niitä ympäröivän laatikon mittojen vieressä olevat nastat kiinnittävät sen kokonaiskoon: se pysyy näkyvissä niin kauan kuin kaksi tai useampi niistä on mallissa. Ryhmän sisällä olevaan osaan kiinnitetty mitta, esimerkiksi reiän halkaisija, pysyy näkyvissä, kun suljet ryhmän; numeroa napsauttamalla ryhmä avautuu se osa valittuna.
 Asetuksella {{ui:workspace.dimensionAxisColors}} kukin kenttä saa akselinsa värin kahvojen tapaan: punaisen X:lle, vihreän Y:lle ja sinisen Z:lle. Näin näet pienessäkin osassa yhdellä silmäyksellä, mikä luku on mikäkin.
 
 Jos haluat olla hetken ilman niitä, paina [[Q]]: valinnan ympärillä olevat mitat ja etäisyydet katoavat, joten siirtämäsi osa näkyy selvästi. Toinen [[Q]] tuo ne takaisin. Osoittamasi kahva näyttää silti mittansa.

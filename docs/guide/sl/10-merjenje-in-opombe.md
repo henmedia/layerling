@@ -68,6 +68,7 @@ V nastavitvah pod {{ui:workspace.appearance}} sta dve stikali za tekoče mere:
 
 Z {{ui:workspace.dimensionsAlwaysVisible}} mere ostanejo trajno vidne. Če telo ne stoji na delovni ravnini, je prikazana tudi njegova višina nad njo; klikni številko, da vneseš novo.
 Ob vsaki meri izbranega telesa je majhen žebljiček. Kliknite nanj in mera ostane na zaslonu, tudi ko telo ni izbrano, sledi telesu, ko ga spremenite, in se shrani z osnutkom. Klik na število pripete mere izbere njeno telo, klik na oranžni žebljiček pa mero spet odpne. [[Q]] skrije tudi pripete mere.
+Okrogla cev ali obroč prikaže tudi notranji premer čez odprtino, z lastno bucko. Ko je izbranih več teles, bucke ob merah okvirja okoli njih pripnejo njegovo skupno velikost: ostane na zaslonu, dokler sta v načrtu dve ali več od njih. Mera, pripeta na del v skupini, na primer premer luknje, ostane na zaslonu, ko skupino zapreš; klik na njeno število odpre skupino s tem delom izbranim.
 Z {{ui:workspace.dimensionAxisColors}} dobi vsako polje barvo svoje osi, kot ročaji: rdečo za X, zeleno za Y in modro za Z. Tako tudi pri majhnem delu na prvi pogled vidiš, katero število je katero.
 
 Če vas za trenutek motijo, pritisnite [[Q]]: mere in razdalje okoli izbora izginejo, zato je del, ki ga premikate, dobro viden. Ponovni [[Q]] jih vrne. Ročica, na katero pokažete, svojo mero vseeno pokaže.

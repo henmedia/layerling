@@ -68,6 +68,7 @@ Under {{ui:workspace.appearance}} i inställningarna finns två reglage för dir
 
 Med {{ui:workspace.dimensionsAlwaysVisible}} förblir måtten synliga hela tiden. En kropp som inte står på arbetsytan visar också sin höjd ovanför den; klicka på siffran för att skriva in ett nytt mått.
 Bredvid varje mått på en markerad kropp sitter en liten nål. Klicka på den, så blir måttet kvar, även när kroppen inte är markerad, följer kroppen när du ändrar den och sparas med utkastet. Ett klick på siffran i ett fäst mått markerar kroppen, ett klick på den orangea nålen lossar måttet. [[Q]] döljer även fästa mått.
+Ett runt rör eller en ring visar också sin innerdiameter tvärs över öppningen, med en egen nål. Med flera kroppar markerade fäster nålarna vid måtten på lådan runt dem dess totala storlek: den stannar på skärmen så länge två eller fler av dem står i designen. Ett mått fäst på en del inuti en grupp, till exempel diametern på ett hål, stannar på skärmen när du stänger gruppen; klicka på talet för att öppna gruppen med den delen markerad.
 Med {{ui:workspace.dimensionAxisColors}} tar varje måttruta sin axels färg precis som handtagen: rött för X, grönt för Y och blått för Z. På en liten del ser du då direkt vilket mått som är vilket.
 
 För en stund utan dem trycker du [[Q]]: måtten och avstånden kring markeringen försvinner så att delen du flyttar syns tydligt. Tryck [[Q]] igen för att få tillbaka dem. Handtag du pekar på visar fortfarande sina mått.
