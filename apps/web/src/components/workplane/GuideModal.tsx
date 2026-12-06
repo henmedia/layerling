@@ -130,7 +130,7 @@ export function GuideModal({ onClose, sharedStore = false, sketchMode = false }:
   const movable = useMovablePanel<HTMLDivElement>("layerling.editor.guidePosition", { floatingStyle: { position: "absolute", margin: 0 } });
   const cardRef = movable.panelRef;
   const dialogRef = useRef<HTMLDivElement>(null);
-  useModalDialog(dialogRef);
+  useModalDialog(dialogRef, { onEscape: onClose });
 
   useEffect(() => {
     cardRef.current?.focus();

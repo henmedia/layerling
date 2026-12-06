@@ -43,6 +43,12 @@ describe("transition wall on a polygon end", () => {
     expect(thick.topWall).toBeCloseTo(apothem(20, 20, 3) - 0.4, 6);
   });
 
+  it("an end too small for a wall leaves the transition solid (review round 2)", () => {
+    const measures = normalizeLoftMeasures({ bottomOutline: "rectangle", bottomWidth: 40, bottomDepth: 40, topOutline: "polygon", topSides: 3, topWidth: 1.2, topDepth: 1.2, wall: 0.2 });
+    expect(measures.wall).toBe(0);
+    expect(measures.topWall).toBe(0);
+  });
+
   it("round and rectangular ends keep the limit they had", () => {
     expect(maxLoftWall({ bottomWidth: 20, bottomDepth: 30, topWidth: 40, topDepth: 40, bottomOutline: "rectangle", topOutline: "round" })).toBeCloseTo(9.6, 9);
     expect(maxLoftWall({ bottomWidth: 20, bottomDepth: 30, topWidth: 40, topDepth: 40 })).toBeCloseTo(9.6, 9);

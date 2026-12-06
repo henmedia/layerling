@@ -166,7 +166,10 @@ export function loftWallLimits(measures: LoftWallMeasures) {
   const between = Math.min(halves, ...middles.map((middle) => sectionReach(middle.outline, middle.width, middle.depth, middle.sides)));
   const bottom = Math.min(between, sectionReach(measures.bottomOutline, measures.bottomWidth, measures.bottomDepth, measures.bottomSides));
   const top = Math.min(between, sectionReach(measures.topOutline, measures.topWidth, measures.topDepth, measures.topSides));
-  return { bottom: Math.max(0, bottom - MIN_LOFT_OPENING), top: Math.max(0, top - MIN_LOFT_OPENING) };
+  // An end too small for any wall leaves the transition solid, both ends: a hollow one would have a wall of nothing
+  // there (Antigravity, round 20, review round 2).
+  if (bottom <= MIN_LOFT_OPENING || top <= MIN_LOFT_OPENING) return { bottom: 0, top: 0 };
+  return { bottom: bottom - MIN_LOFT_OPENING, top: top - MIN_LOFT_OPENING };
 }
 
 /** The thickest wall that still leaves every opening at both ends. */

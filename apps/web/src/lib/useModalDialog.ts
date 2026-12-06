@@ -5,8 +5,8 @@ import { useEffect, useRef, type RefObject } from "react";
 /**
  * What a dialog marked aria-modal owes the keyboard: Tab and Shift+Tab go round inside it and never reach the page
  * behind (from there Escape no longer closed it), the focus goes back where it was when the dialog closes (it fell
- * to the page's body), and, for a dialog that has no Escape of its own, Escape answers it as its X does. A dialog
- * that already closes on Escape keeps its own handling: pass no `onEscape` then, so nothing runs twice.
+ * to the page's body), and Escape answers it as its X does: where the focus is inside a dialog that closes on Escape
+ * itself, its own handling runs and stops the key, so `onEscape` only answers what reaches the document.
  */
 
 const FOCUSABLE = [
@@ -70,22 +70,27 @@ export function useModalDialog(
     // On the document, not the dialog: after a click on the dimmed page round it the focus is on the body, and a key
     // there never reached the dialog (Antigravity, round 20). Only the dialog on top answers: one opened over this one
     // keeps its own keys.
-    const onKeyDown = (event: KeyboardEvent) => {
+    const onTop = () => {
       const open = document.querySelectorAll("[aria-modal=\"true\"]");
-      if (open[open.length - 1] !== dialog) return;
-      if (event.key === "Tab") {
-        keepTabInDialog(dialog, event);
-        return;
-      }
-      if (event.key === "Escape" && onEscapeRef.current && !event.defaultPrevented && !event.isComposing) {
+      return open[open.length - 1] === dialog;
+    };
+    // Tab in the capture phase: the dialogs that handle their own keys stop them from going on to the document.
+    const onTab = (event: KeyboardEvent) => {
+      if (event.key === "Tab" && onTop()) keepTabInDialog(dialog, event);
+    };
+    // Escape in the bubble phase: a dialog's own Escape, where the focus is inside it, comes first and stops it there;
+    // from the page's body (Antigravity, round 20, review round 2) it reaches only this one.
+    const onEscapeKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape" && onEscapeRef.current && !event.defaultPrevented && !event.isComposing && onTop()) {
         event.preventDefault();
         onEscapeRef.current();
       }
     };
-    // In the capture phase: the dialogs that handle their own keys stop them from going on to the document.
-    document.addEventListener("keydown", onKeyDown, true);
+    document.addEventListener("keydown", onTab, true);
+    document.addEventListener("keydown", onEscapeKey);
     return () => {
-      document.removeEventListener("keydown", onKeyDown, true);
+      document.removeEventListener("keydown", onTab, true);
+      document.removeEventListener("keydown", onEscapeKey);
       // Back where the focus was, if that is still on the page and nothing else took it meanwhile.
       const now = document.activeElement;
       if (before && before.isConnected && (!now || now === document.body || dialog.contains(now))) {

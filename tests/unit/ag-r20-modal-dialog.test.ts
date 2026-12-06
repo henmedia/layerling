@@ -119,6 +119,25 @@ describe("useModalDialog", () => {
     act(() => root.unmount());
   });
 
+  it("a dialog's own Escape inside it comes first, the hook answers only from the body (review round 2)", () => {
+    const host = document.createElement("div");
+    document.body.append(host);
+    const root = createRoot(host);
+    const onEscape = vi.fn();
+    function OwnEscape() {
+      const ref = useRef<HTMLDivElement>(null);
+      useModalDialog(ref, { onEscape });
+      return createElement("div", { ref, "aria-modal": "true", onKeyDown: (event: { key: string; stopPropagation: () => void }) => { event.stopPropagation(); } },
+        createElement("button", { id: "inside" }, "ok"));
+    }
+    act(() => root.render(createElement(OwnEscape)));
+    document.getElementById("inside")!.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
+    expect(onEscape).toHaveBeenCalledTimes(0);
+    document.body.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
+    expect(onEscape).toHaveBeenCalledTimes(1);
+    act(() => root.unmount());
+  });
+
   it("leaves Escape alone for a dialog that handles it itself", () => {
     const host = document.createElement("div");
     document.body.append(host);

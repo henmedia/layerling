@@ -848,7 +848,7 @@ export function WorkspaceSettingsModal({
   };
 
   const dialogRef = useRef<HTMLDivElement>(null);
-  useModalDialog(dialogRef);
+  useModalDialog(dialogRef, { onEscape: onClose });
 
   // The window takes the focus when it opens, so its keys are its own from the first one on.
   useEffect(() => {
