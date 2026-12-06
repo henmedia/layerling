@@ -82,8 +82,10 @@ describe("groupDisplayMergeable", () => {
     expect(groupDisplayMergeable(shape({ kind: "mesh", groupedShapes: parts, groupOperation: "group" }))).toBe(true);
   });
 
-  it("merges a plain group with plain groups in it (Mike G), but not one with a bundle or hole in a group in it", () => {
-    expect(groupDisplayMergeable(shape({ kind: "mesh", groupedShapes: [parts[0], shape({ id: "c", kind: "mesh", groupedShapes: parts })] }))).toBe(true);
+  it("merges a plain group in one colour with plain groups in it (Mike G), but not one with a bundle or hole in a group in it", () => {
+    expect(groupDisplayMergeable(shape({ kind: "mesh", multicolor: false, groupedShapes: [parts[0], shape({ id: "c", kind: "mesh", groupedShapes: parts })] }))).toBe(true);
+    // With Multicolor on (or a group saved before), the group keeps its parts.
+    expect(groupDisplayMergeable(shape({ kind: "mesh", groupedShapes: [parts[0], shape({ id: "c", kind: "mesh", groupedShapes: parts })] }))).toBe(false);
     expect(groupDisplayMergeable(shape({ kind: "mesh", groupedShapes: [parts[0], shape({ id: "c", kind: "mesh", groupedShapes: parts, groupOperation: "bundle" })] }))).toBe(false);
     expect(groupDisplayMergeable(shape({ kind: "mesh", groupedShapes: [parts[0], shape({ id: "c", kind: "mesh", groupedShapes: [parts[0], { ...parts[1], hole: true }] })] }))).toBe(false);
     expect(groupDisplayMergeable(shape({ kind: "mesh", groupedShapes: [parts[0], shape({ id: "c", kind: "mesh", groupedShapes: parts, importedMesh: cutMesh })] }))).toBe(false);

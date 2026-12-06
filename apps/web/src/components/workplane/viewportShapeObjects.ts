@@ -137,11 +137,25 @@ function groupDisplayRoundOf(shape: WorkplaneShape) {
 function groupDisplayKey(shape: WorkplaneShape) {
   return JSON.stringify({
     width: shapeWidth(shape), depth: shapeDepth(shape), height: shape.height,
-    children: (shape.groupedShapes ?? []).map((child) => ({
-      id: child.id, hidden: child.hidden, width: shapeWidth(child), depth: shapeDepth(child), height: child.height,
-      transform: shapeTransformSignature(child), geometry: shapeGeometrySignature(child),
-    })),
+    children: (shape.groupedShapes ?? []).map(groupDisplayKeyPart),
   });
+}
+
+/**
+ * A part as the merged body depends on it. A group among the parts is described by its own parts, not by its drawing
+ * signature, which changes when it is merged itself: the outer group was merged a second time on every load (Antigravity, round 1).
+ */
+function groupDisplayKeyPart(child: WorkplaneShape): unknown {
+  const placed = {
+    id: child.id, hidden: child.hidden, width: shapeWidth(child), depth: shapeDepth(child), height: child.height,
+    transform: shapeTransformSignature(child),
+  };
+  if (!child.groupedShapes?.length || child.importedMesh) return { ...placed, geometry: shapeGeometrySignature(child) };
+  return {
+    ...placed,
+    group: [child.groupOperation, child.hole, child.locked, child.groupedBaseWidth, child.groupedBaseHeight, child.groupedBaseDepth, shapeHasShapeDeform(child)],
+    children: child.groupedShapes.map(groupDisplayKeyPart),
+  };
 }
 
 function partColorsReady(mesh: GroupDisplayMesh, parts: WorkplaneShape[] | undefined) {

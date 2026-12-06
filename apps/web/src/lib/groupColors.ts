@@ -23,7 +23,7 @@ export function groupShowsPartColors(shape: WorkplaneShape): boolean {
  * group of plain, visible, unlocked solids, or of plain groups made of such solids. Bundles, hulls, lofts,
  * holes, imported meshes and a tapered or deformed group, at any depth, keep showing their parts. A group
  * made from now on starts with Multicolor off when this holds; a saved one keeps the colours it showed (#1029).
- * A group with a group in it used to show its parts always, so a box grouped into another group drew its
+ * A group with groups in it is merged only while it shows one colour. It used to show its parts always, so a box grouped into another group drew its
  * edge across the top it shares with a wedge beside it (Mike G, object grouping bug).
  */
 export function groupDisplayMergeable(shape: WorkplaneShape): boolean {
@@ -31,6 +31,9 @@ export function groupDisplayMergeable(shape: WorkplaneShape): boolean {
   if (!parts || parts.length < 2 || shape.hole || shape.importedMesh) return false;
   if (shape.groupOperation && shape.groupOperation !== "group") return false;
   if (shapeHasShapeDeform(shape)) return false;
+  // With Multicolor on, the merged body takes its colours from its parts as they are drawn, and a group among them may
+  // itself be drawn merged, in white vertex colours: such a group keeps showing its parts (Antigravity, round 1).
+  if (groupShowsPartColors(shape) && parts.some((part) => part.groupedShapes?.length)) return false;
   return parts.every(mergeablePart);
 }
 
