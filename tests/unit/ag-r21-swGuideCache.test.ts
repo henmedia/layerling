@@ -166,6 +166,17 @@ describe("the guide in the offline copy (Antigravity, round 21)", () => {
     expect(client.network).toEqual(["/guide/shapes.html"]);
   });
 
+  it("keeps three versions besides the guide when no list was kept yet (review round 1)", async () => {
+    const client = browser(site());
+    client.stores.set("layerling-v1", new Map([["/", "<app v1>"]]));
+    client.stores.set("layerling-v2", new Map([["/", "<app v2>"]]));
+    await client.install("v3");
+    expect(client.stores.has("layerling-v1")).toBe(true);
+    expect(client.stores.has("layerling-guide")).toBe(true);
+    const versions = await client.stores.get("layerling-meta")!.get("/__layerling-versions");
+    expect(JSON.parse(versions!)).toEqual(["layerling-v1", "layerling-v2", "layerling-v3"]);
+  });
+
   it("does not take over when a file cannot be stored, as cache.addAll did", async () => {
     const server = site();
     const client = browser(server);

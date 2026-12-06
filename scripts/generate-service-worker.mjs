@@ -187,9 +187,10 @@ self.addEventListener("activate", (event) => {
     // No list yet: the copies already here belong to the version before this
     // one, written by a service worker that did not keep a list.
     if (!Array.isArray(versions)) {
-      versions = (await caches.keys()).filter((name) => name.startsWith("layerling-") && name !== META_CACHE && name !== FONT_CACHE && name !== CACHE);
+      versions = (await caches.keys()).filter((name) => name.startsWith("layerling-") && name !== META_CACHE && name !== FONT_CACHE && name !== GUIDE_CACHE && name !== CACHE);
     }
-    versions = [...versions.filter((name) => name !== CACHE), CACHE].slice(-KEEP_VERSIONS);
+    // The guide's cache is no version: it must never take one of the slots kept.
+    versions = [...versions.filter((name) => name !== CACHE && name !== GUIDE_CACHE), CACHE].slice(-KEEP_VERSIONS);
     await meta.put(VERSIONS_KEY, new Response(JSON.stringify(versions), { headers: { "content-type": "application/json" } }));
     const keep = new Set([...versions, META_CACHE, FONT_CACHE, GUIDE_CACHE]);
     const names = await caches.keys();
