@@ -415,6 +415,7 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "shared.newFolderSuggestion": "Ny mapp",
   "shared.folderName": "Mappnamn",
   "shared.createFolder": "Skapa",
+  "shared.createAndMove": "Skapa och flytta",
   "shared.renameFolderTitle": "Byt namn på mapp",
   "shared.renameFolderCancel": "Avbryt namnbyte",
   "shared.deleteFolderTitle": "Ta bort mapp",

@@ -36,7 +36,7 @@ Sikkerhedskopierne i browseren forsvinder med browserens data. Derfor erstatter 
 
 Med snesevis af designs er én liste ikke nok. På startsiden laver {{ui:shared.newFolder}} en mappe til denne browsers designs; et klik på mappen åbner den. Mapper kan indeholde mapper.
 
-- **Ind i en mappe:** træk et design over på mappen, eller vælg {{ui:shared.moveTo}} i designets menu, som lister alle mapper. Et nyt design, og en fil du åbner eller importerer, lavet mens en mappe er åben, lander i den mappe.
+- **Ind i en mappe:** træk et design over på mappen, eller vælg {{ui:shared.moveTo}} i designets menu, som lister alle mapper. {{ui:shared.newFolder}} nederst i det vindue opretter en mappe og lægger designet direkte i den. Et nyt design, og en fil du åbner eller importerer, lavet mens en mappe er åben, lander i den mappe.
 - **Ud igen:** den første flise i en mappe, `..`, og linjen under fanerne fører tilbage; du kan også slippe et design på dem. En mappe der trækkes over på en anden mappe, kommer ind i den.
 - **Omdøb og slet** ligger i mappens menu. At slette en mappe sletter intet design: hvad der lå i den, rykker op ét niveau.
 - **Et billede til en mappe:** begynd navnet med en emoji, f.eks. `💡 Idéer`. Mappen viser så emojien stort i stedet for mappeikonet, og resten som navn. Da emojien er en del af navnet, følger den med overalt, hvor mappen kommer hen; omdøb mappen for at ændre eller fjerne den. Det gælder også mapperne på en server.

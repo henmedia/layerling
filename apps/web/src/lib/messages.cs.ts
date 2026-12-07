@@ -628,6 +628,7 @@ export const MESSAGES_CS: Record<MessageKey, string> = {
   "shared.newFolderSuggestion": "Nová složka",
   "shared.folderName": "Název složky",
   "shared.createFolder": "Vytvořit",
+  "shared.createAndMove": "Vytvořit a přesunout",
   "shared.renameFolderTitle": "Přejmenovat složku",
   "shared.renameFolderCancel": "Zrušit přejmenování",
   "shared.deleteFolderTitle": "Smazat složku",

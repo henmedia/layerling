@@ -411,6 +411,7 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "shared.newFolderSuggestion": "Yeni klasör",
   "shared.folderName": "Klasör adı",
   "shared.createFolder": "Oluştur",
+  "shared.createAndMove": "Oluştur ve taşı",
   "shared.renameFolderTitle": "Klasörü yeniden adlandır",
   "shared.renameFolderCancel": "Yeniden adlandırmayı iptal et",
   "shared.deleteFolderTitle": "Klasörü sil",

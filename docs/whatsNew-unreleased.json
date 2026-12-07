@@ -177,5 +177,22 @@
       "de": "Die Drehpfeile drehen sich mit dem Körper, bei einem gekippten zeigen sie nicht mehr so wie die Platte.\n\nIn den Einstellungen gibt es jetzt „Drehpfeile an der Platte ausrichten“: Die Pfeile drehen um die Achsen der Platte, und eine an einem Pfeil eingegebene Zahl dreht den Körper um so viel weiter. Die Maß-Anfasser bleiben am Körper. Aus, bis du es einschaltest.",
       "ar": "تدور الأسهم المنحنية مع الشكل، فعلى جسم مائل لا تعود تشير كما يشير اللوح.\n\nفي الإعدادات الآن «أسهم الدوران تبقى مع اللوح»: تدور الأسهم حول محاور اللوح، والرقم المكتوب عند سهم يدير الشكل بهذا المقدار. مقابض القياس تبقى مع الشكل. معطّل ما لم تفعّله."
     }
+  },
+  {
+    "topic": {
+      "en": "Start page",
+      "de": "Startseite",
+      "ar": "صفحة البداية"
+    },
+    "title": {
+      "en": "A new folder right where you move a design",
+      "de": "Neuer Ordner direkt beim Verschieben",
+      "ar": "مجلد جديد مباشرة عند نقل التصميم"
+    },
+    "body": {
+      "en": "Choose \"Move to\" for a design, and the folder you want is not there yet: \"New folder\" at the bottom of the window makes it and puts the design straight into it.",
+      "de": "Du wählst bei einem Entwurf „Verschieben nach“, und den passenden Ordner gibt es noch nicht: „Neuer Ordner“ unten im Fenster legt ihn an und schiebt den Entwurf gleich hinein.",
+      "ar": "تختار «نقل إلى» لتصميم والمجلد المطلوب غير موجود بعد: «مجلد جديد» في أسفل النافذة ينشئه وينقل التصميم إليه مباشرة."
+    }
   }
 ]

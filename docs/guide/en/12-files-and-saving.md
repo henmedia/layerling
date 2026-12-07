@@ -37,7 +37,7 @@ The backups in the browser go when the browser's data is cleared. That is why th
 
 With dozens of designs a single list is not enough. On the start page, {{ui:shared.newFolder}} makes a folder for the designs of this browser; a click on the folder opens it. Folders can hold folders.
 
-- **Into a folder:** drag a design onto the folder, or choose {{ui:shared.moveTo}} in the design's menu, which lists every folder. A new design, and a file you open or import, made while a folder is open lands in that folder.
+- **Into a folder:** drag a design onto the folder, or choose {{ui:shared.moveTo}} in the design's menu, which lists every folder. {{ui:shared.newFolder}} at the bottom of that window makes a folder and puts the design straight into it. A new design, and a file you open or import, made while a folder is open lands in that folder.
 - **Out again:** the first tile in a folder, `..`, and the line under the tabs lead back; you can drop a design on them too. A folder dragged onto another folder goes inside it.
 - **Rename and delete** are in the folder's menu. Deleting a folder deletes no design: what was in it moves one level up.
 - **A picture for a folder:** start its name with an emoji, such as `💡 Ideas`. The folder then shows the emoji big in place of the folder icon, and the rest as its name. As the emoji is part of the name, it goes wherever the folder goes; rename the folder to change it or take it off. This works for the folders on a server too.

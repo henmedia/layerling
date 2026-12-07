@@ -6,6 +6,10 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+### Start page
+
+- **A new folder straight from “Move to” (Discussion #2502, @PabloJonesUK):** Sorting designs, a folder often only comes to mind in the move window, which listed just the folders already there. It now has **New folder** at the bottom: the folder is made where the page stands and the design goes straight into it, for designs in the browser and on the server. Texts and guide in every language.
+
 ### Rotating
 
 - **Rotation arrows that stay with the plate:** The curved arrows turn with the shape, so on a tilted body "up" was no longer up, which is hard to follow for someone used to other editors (a post in the Facebook group). A new setting **Rotation arrows stay with the plate**, off unless set, lets them turn about the axes of the plate or of a placed workplane, round the box the selection takes there; a number typed at an arrow then turns by that many degrees. The size handles stay with the shape, so a slanted body is not distorted. Texts and guide in every language.

@@ -37,7 +37,7 @@ As cópias de segurança no navegador desaparecem quando os dados do navegador s
 
 Com dezenas de projetos, uma única lista não chega. Na página inicial, {{ui:shared.newFolder}} cria uma pasta para os projetos deste navegador; um clique na pasta abre-a. As pastas podem conter outras pastas.
 
-- **Para dentro de uma pasta:** arrasta um projeto para cima da pasta ou escolhe {{ui:shared.moveTo}} no menu do projeto, que lista todas as pastas. Um novo projeto, bem como um ficheiro que abras ou importes enquanto uma pasta está aberta, fica dentro dessa pasta.
+- **Para dentro de uma pasta:** arrasta um projeto para cima da pasta ou escolhe {{ui:shared.moveTo}} no menu do projeto, que lista todas as pastas. {{ui:shared.newFolder}}, no fundo dessa janela, cria uma pasta e coloca logo o design nela. Um novo projeto, bem como um ficheiro que abras ou importes enquanto uma pasta está aberta, fica dentro dessa pasta.
 - **Voltar a sair:** o primeiro mosaico numa pasta, `..`, e a linha por baixo dos separadores levam-te de volta; também podes largar um projeto sobre eles. Uma pasta arrastada para cima de outra pasta entra dentro dela.
 - **Mudar o nome e eliminar** encontram-se no menu da pasta. Eliminar uma pasta não elimina nenhum projeto: o que estava lá dentro sobe um nível.
 - **Uma imagem para uma pasta:** começa o seu nome com um emoji, como `💡 Ideias`. A pasta passa a mostrar o emoji em grande no lugar do ícone de pasta e o resto como o seu nome. Como o emoji faz parte do nome, acompanha a pasta para onde quer que ela vá; muda o nome da pasta para o alterar ou retirar. Isto também funciona para as pastas num servidor.

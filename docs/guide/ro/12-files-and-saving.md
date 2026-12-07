@@ -36,7 +36,7 @@ Copiile de rezervă din browser dispar când datele browserului sunt șterse. De
 
 Cu zeci de proiecte, o singură listă nu mai este suficientă. Pe pagina de start, {{ui:shared.newFolder}} creează un dosar pentru proiectele acestui browser; un clic pe dosar îl deschide. Dosarele pot conține dosare.
 
-- **Într-un dosar:** trage un proiect peste dosar sau alege {{ui:shared.moveTo}} în meniul proiectului, care listează toate dosarele. Un proiect nou, precum și un fișier pe care îl deschizi sau îl imporți, create cât timp un dosar este deschis, ajung în acel dosar.
+- **Într-un dosar:** trage un proiect peste dosar sau alege {{ui:shared.moveTo}} în meniul proiectului, care listează toate dosarele. {{ui:shared.newFolder}} din josul acelei ferestre creează un dosar și pune direct designul în el. Un proiect nou, precum și un fișier pe care îl deschizi sau îl imporți, create cât timp un dosar este deschis, ajung în acel dosar.
 - **Din nou afară:** prima plăcuță dintr-un dosar, `..`, și rândul de sub file te duc înapoi; poți lăsa un proiect și peste ele. Un dosar tras peste alt dosar intră în el.
 - **Redenumirea și ștergerea** se află în meniul dosarului. Ștergerea unui dosar nu șterge niciun proiect: ceea ce era în el urcă un nivel.
 - **O imagine pentru un dosar:** începe numele lui cu un emoji, de exemplu `💡 Ideas`. Dosarul arată atunci emoji-ul mare în locul pictogramei de dosar, iar restul ca nume. Deoarece emoji-ul face parte din nume, el merge oriunde merge dosarul; redenumește dosarul ca să-l schimbi sau să-l scoți. Asta funcționează și pentru dosarele de pe un server.

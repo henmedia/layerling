@@ -411,6 +411,7 @@ export const MESSAGES_NB: Partial<Record<MessageKey, string>> = {
   "shared.newFolderSuggestion": "Ny mappe",
   "shared.folderName": "Mappenavn",
   "shared.createFolder": "Opprett",
+  "shared.createAndMove": "Opprett og flytt",
   "shared.renameFolderTitle": "Gi mappe nytt navn",
   "shared.renameFolderCancel": "Avbryt navnebytte",
   "shared.deleteFolderTitle": "Slett mappe",

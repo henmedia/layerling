@@ -2810,6 +2810,14 @@ html[data-theme="dark"] .announcement-body li::marker {
   background: #ffffff;
 }
 
+/* "New folder" at the foot of a move dialog (Discussion #2502), apart from Cancel. */
+.dashboard-confirm-actions button.dashboard-move-new-folder {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-inline-end: auto;
+}
+
 .dashboard-confirm-delete {
   color: #ffffff;
   border: 1px solid #c82031;

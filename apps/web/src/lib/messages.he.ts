@@ -427,6 +427,7 @@ export const MESSAGES_HE: Partial<Record<MessageKey, string>> = {
   "shared.newFolderSuggestion": "תיקייה חדשה",
   "shared.folderName": "שם התיקייה",
   "shared.createFolder": "יצירה",
+  "shared.createAndMove": "יצירה והעברה",
   "shared.renameFolderTitle": "שינוי שם התיקייה",
   "shared.renameFolderCancel": "ביטול שינוי השם",
   "shared.deleteFolderTitle": "מחיקת התיקייה",

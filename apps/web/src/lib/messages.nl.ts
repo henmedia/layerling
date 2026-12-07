@@ -419,6 +419,7 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "shared.newFolderSuggestion": "Nieuwe map",
   "shared.folderName": "Mapnaam",
   "shared.createFolder": "Maken",
+  "shared.createAndMove": "Maken en verplaatsen",
   "shared.renameFolderTitle": "Map hernoemen",
   "shared.renameFolderCancel": "Hernoemen annuleren",
   "shared.deleteFolderTitle": "Map verwijderen",

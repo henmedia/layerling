@@ -36,7 +36,7 @@ Zálohy v prohlížeči zmizí s daty prohlížeče. Proto nenahrazují {{ui:das
 
 Při desítkách projektů jeden seznam nestačí. Na úvodní stránce vytvoří {{ui:shared.newFolder}} složku pro projekty tohoto prohlížeče; kliknutím na složku ji otevřete. Složky mohou obsahovat další složky.
 
-- **Do složky:** přetáhněte projekt na složku nebo v nabídce projektu zvolte {{ui:shared.moveTo}}, kde jsou všechny složky. Nový projekt i soubor, který otevřete nebo importujete, se uloží do právě otevřené složky.
+- **Do složky:** přetáhněte projekt na složku nebo v nabídce projektu zvolte {{ui:shared.moveTo}}, kde jsou všechny složky. {{ui:shared.newFolder}} dole v tomto okně vytvoří složku a návrh do ní rovnou přesune. Nový projekt i soubor, který otevřete nebo importujete, se uloží do právě otevřené složky.
 - **Zase ven:** první dlaždice ve složce, `..`, a řádek pod záložkami vedou zpět; i na ně lze projekt přetáhnout. Složka přetažená na jinou složku se do ní vloží.
 - **Přejmenovat a smazat** najdete v nabídce složky. Smazáním složky se nesmaže žádný projekt: její obsah se posune o úroveň výš.
 - **Obrázek pro složku:** začněte její název emoji, například `💡 Nápady`. Složka pak místo ikony složky ukáže emoji ve velkém a zbytek jako název. Protože emoji je součástí názvu, jde se složkou všude; pro změnu nebo odstranění složku přejmenujte. Platí to i pro složky na serveru.

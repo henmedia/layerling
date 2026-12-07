@@ -411,6 +411,7 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "shared.newFolderSuggestion": "Uusi kansio",
   "shared.folderName": "Kansion nimi",
   "shared.createFolder": "Luo",
+  "shared.createAndMove": "Luo ja siirrä",
   "shared.renameFolderTitle": "Nimeä kansio uudelleen",
   "shared.renameFolderCancel": "Peruuta uudelleennimeäminen",
   "shared.deleteFolderTitle": "Poista kansio",

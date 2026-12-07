@@ -419,6 +419,7 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "shared.newFolderSuggestion": "Neuer Ordner",
   "shared.folderName": "Ordnername",
   "shared.createFolder": "Anlegen",
+  "shared.createAndMove": "Anlegen und verschieben",
   "shared.renameFolderTitle": "Ordner umbenennen",
   "shared.renameFolderCancel": "Umbenennen abbrechen",
   "shared.deleteFolderTitle": "Ordner löschen",

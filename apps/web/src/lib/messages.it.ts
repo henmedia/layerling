@@ -415,6 +415,7 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "shared.newFolderSuggestion": "Nuova cartella",
   "shared.folderName": "Nome della cartella",
   "shared.createFolder": "Crea",
+  "shared.createAndMove": "Crea e sposta",
   "shared.renameFolderTitle": "Rinomina cartella",
   "shared.renameFolderCancel": "Annulla la rinomina",
   "shared.deleteFolderTitle": "Elimina cartella",

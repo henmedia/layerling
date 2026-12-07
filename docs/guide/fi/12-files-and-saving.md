@@ -36,7 +36,7 @@ Selaimessa olevat varmuuskopiot katoavat, kun selaimen tiedot tyhjennetään. Si
 
 Kymmenien suunnitelmien kanssa pelkkä yksi luettelo ei riitä. Aloitussivulla painike {{ui:shared.newFolder}} luo kansion tämän selaimen suunnitelmille; kansion napsautus avaa sen. Kansioiden sisällä voi olla kansioita.
 
-- **Kansioon:** vedä suunnitelma kansion päälle tai valitse suunnitelman valikosta {{ui:shared.moveTo}}, joka luettelee kaikki kansiot. Uusi suunnitelma sekä avaamasi tai tuomasi tiedosto, jotka tehdään kansion ollessa auki, päätyvät kyseiseen kansioon.
+- **Kansioon:** vedä suunnitelma kansion päälle tai valitse suunnitelman valikosta {{ui:shared.moveTo}}, joka luettelee kaikki kansiot. {{ui:shared.newFolder}} ikkunan alareunassa luo kansion ja siirtää mallin suoraan siihen. Uusi suunnitelma sekä avaamasi tai tuomasi tiedosto, jotka tehdään kansion ollessa auki, päätyvät kyseiseen kansioon.
 - **Takaisin pois:** kansion ensimmäinen ruutu `..` sekä välilehtien alla oleva rivi vievät takaisin; voit pudottaa suunnitelman myös niihin. Toisen kansion päälle vedetty kansio siirtyy sen sisään.
 - **Nimeäminen uudelleen ja poistaminen** ovat kansion valikossa. Kansion poistaminen ei poista suunnitelmia: kaikki siinä ollut siirtyy yhden tason ylöspäin.
 - **Kuva kansiolle:** aloita sen nimi emojilla, esimerkiksi `💡 Ideat`. Kansio näyttää silloin emojin isona kansiokuvakkeen tilalla ja loppuosan nimenään. Koska emoji on osa nimeä, se kulkee mukana kaikkialle minne kansiokin menee; muuta tai poista se nimeämällä kansio uudelleen. Tämä toimii myös palvelimen kansioissa.

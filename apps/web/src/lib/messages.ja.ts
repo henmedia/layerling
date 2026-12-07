@@ -419,6 +419,7 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "shared.newFolderSuggestion": "新しいフォルダー",
   "shared.folderName": "フォルダー名",
   "shared.createFolder": "作成",
+  "shared.createAndMove": "作成して移動",
   "shared.renameFolderTitle": "フォルダー名を変更",
   "shared.renameFolderCancel": "名前の変更をキャンセル",
   "shared.deleteFolderTitle": "フォルダーを削除",

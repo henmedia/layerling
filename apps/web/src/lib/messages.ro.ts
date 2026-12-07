@@ -411,6 +411,7 @@ export const MESSAGES_RO: Partial<Record<MessageKey, string>> = {
   "shared.newFolderSuggestion": "Dosar nou",
   "shared.folderName": "Numele dosarului",
   "shared.createFolder": "Creează",
+  "shared.createAndMove": "Creează și mută",
   "shared.renameFolderTitle": "Redenumește dosarul",
   "shared.renameFolderCancel": "Anulează redenumirea",
   "shared.deleteFolderTitle": "Șterge dosarul",

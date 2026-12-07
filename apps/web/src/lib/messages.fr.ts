@@ -413,6 +413,7 @@ export const MESSAGES_FR: Partial<Record<MessageKey, string>> = {
   "shared.newFolderSuggestion": "Nouveau dossier",
   "shared.folderName": "Nom du dossier",
   "shared.createFolder": "Créer",
+  "shared.createAndMove": "Créer et déplacer",
   "shared.renameFolderTitle": "Renommer le dossier",
   "shared.renameFolderCancel": "Annuler le changement de nom",
   "shared.deleteFolderTitle": "Supprimer le dossier",

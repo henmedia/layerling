@@ -36,7 +36,7 @@ Kopie w przeglądarce znikają razem z jej danymi. Dlatego nie zastępują {{ui:
 
 Przy kilkudziesięciu projektach jedna lista nie wystarcza. Na stronie startowej {{ui:shared.newFolder}} tworzy folder na projekty z tej przeglądarki, a kliknięcie folderu go otwiera. Foldery mogą zawierać foldery.
 
-- **Do folderu:** przeciągnij projekt na folder albo wybierz {{ui:shared.moveTo}} w menu projektu, które pokazuje wszystkie foldery. Nowy projekt, a także plik otwarty albo zaimportowany, gdy folder jest otwarty, trafia do tego folderu.
+- **Do folderu:** przeciągnij projekt na folder albo wybierz {{ui:shared.moveTo}} w menu projektu, które pokazuje wszystkie foldery. {{ui:shared.newFolder}} na dole tego okna tworzy folder i od razu wkłada do niego projekt. Nowy projekt, a także plik otwarty albo zaimportowany, gdy folder jest otwarty, trafia do tego folderu.
 - **Z powrotem:** pierwszy kafelek w folderze, `..`, oraz wiersz pod kartami prowadzą z powrotem. Na nie też możesz upuścić projekt. Folder przeciągnięty na inny folder trafia do jego wnętrza.
 - **Zmiana nazwy i usuwanie** są w menu folderu. Usunięcie folderu nie usuwa żadnego projektu: jego zawartość przenosi się poziom wyżej.
 - **Obrazek dla folderu:** zacznij jego nazwę od emoji, np. `💡 Pomysły`. Folder pokaże wtedy emoji w dużym rozmiarze zamiast ikony folderu, a resztę jako nazwę. Ponieważ emoji jest częścią nazwy, wędruje wszędzie razem z folderem; aby je zmienić lub usunąć, zmień nazwę folderu. Działa to także dla folderów na serwerze.

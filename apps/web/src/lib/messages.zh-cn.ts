@@ -419,6 +419,7 @@ export const MESSAGES_ZH_CN: Partial<Record<MessageKey, string>> = {
   "shared.newFolderSuggestion": "新建文件夹",
   "shared.folderName": "文件夹名称",
   "shared.createFolder": "创建",
+  "shared.createAndMove": "新建并移动",
   "shared.renameFolderTitle": "重命名文件夹",
   "shared.renameFolderCancel": "取消重命名",
   "shared.deleteFolderTitle": "删除文件夹",

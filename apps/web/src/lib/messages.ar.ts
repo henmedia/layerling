@@ -428,6 +428,7 @@ export const MESSAGES_AR: Partial<Record<MessageKey, string>> = {
   "shared.newFolderSuggestion": "مجلد جديد",
   "shared.folderName": "اسم المجلد",
   "shared.createFolder": "إنشاء",
+  "shared.createAndMove": "إنشاء ونقل",
   "shared.renameFolderTitle": "إعادة تسمية المجلد",
   "shared.renameFolderCancel": "إلغاء إعادة التسمية",
   "shared.deleteFolderTitle": "حذف المجلد",

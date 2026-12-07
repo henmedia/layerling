@@ -411,6 +411,7 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "shared.newFolderSuggestion": "Folder baharu",
   "shared.folderName": "Nama folder",
   "shared.createFolder": "Cipta",
+  "shared.createAndMove": "Cipta dan pindah",
   "shared.renameFolderTitle": "Namakan semula folder",
   "shared.renameFolderCancel": "Batalkan penamaan semula",
   "shared.deleteFolderTitle": "Padam folder",

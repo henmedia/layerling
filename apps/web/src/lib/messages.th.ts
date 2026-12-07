@@ -411,6 +411,7 @@ export const MESSAGES_TH: Partial<Record<MessageKey, string>> = {
   "shared.newFolderSuggestion": "โฟลเดอร์ใหม่",
   "shared.folderName": "ชื่อโฟลเดอร์",
   "shared.createFolder": "สร้าง",
+  "shared.createAndMove": "สร้างและย้าย",
   "shared.renameFolderTitle": "เปลี่ยนชื่อโฟลเดอร์",
   "shared.renameFolderCancel": "ยกเลิกการเปลี่ยนชื่อ",
   "shared.deleteFolderTitle": "ลบโฟลเดอร์",

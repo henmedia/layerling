@@ -417,6 +417,7 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "shared.newFolderSuggestion": "Új mappa",
   "shared.folderName": "Mappa neve",
   "shared.createFolder": "Létrehozás",
+  "shared.createAndMove": "Létrehozás és áthelyezés",
   "shared.renameFolderTitle": "Mappa átnevezése",
   "shared.renameFolderCancel": "Az átnevezés megszakítása",
   "shared.deleteFolderTitle": "Mappa törlése",

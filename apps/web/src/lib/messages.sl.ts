@@ -403,6 +403,7 @@ export const MESSAGES_SL: Partial<Record<MessageKey, string>> = {
   "shared.newFolderSuggestion": "Nova mapa",
   "shared.folderName": "Ime mape",
   "shared.createFolder": "Ustvari",
+  "shared.createAndMove": "Ustvari in premakni",
   "shared.renameFolderTitle": "Preimenuj mapo",
   "shared.renameFolderCancel": "Prekliči preimenovanje",
   "shared.deleteFolderTitle": "Izbriši mapo",

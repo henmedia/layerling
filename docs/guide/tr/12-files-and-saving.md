@@ -37,7 +37,7 @@ Tarayıcıdaki yedekler, tarayıcının verileri temizlendiğinde silinir. Bu ne
 
 Onlarca tasarım olduğunda tek bir liste yeterli olmaz. Başlangıç sayfasında {{ui:shared.newFolder}}, bu tarayıcının tasarımları için bir klasör oluşturur; klasöre tıklamak onu açar. Klasörler başka klasörleri barındırabilir.
 
-- **Klasörün içine:** bir tasarımı klasörün üzerine sürükleyin veya tasarımın menüsünde tüm klasörleri listeleyen {{ui:shared.moveTo}} seçeneğini belirleyin. Bir klasör açıkken oluşturulan yeni bir tasarım ve açtığınız veya içe aktardığınız bir dosya o klasörün içine düşer.
+- **Klasörün içine:** bir tasarımı klasörün üzerine sürükleyin veya tasarımın menüsünde tüm klasörleri listeleyen {{ui:shared.moveTo}} seçeneğini belirleyin. O pencerenin altındaki {{ui:shared.newFolder}} bir klasör oluşturur ve tasarımı doğrudan içine koyar. Bir klasör açıkken oluşturulan yeni bir tasarım ve açtığınız veya içe aktardığınız bir dosya o klasörün içine düşer.
 - **Tekrar dışarı:** bir klasörün içindeki ilk kutucuk olan `..` ve sekmelerin altındaki satır geri götürür; bir tasarımı bunların üzerine de bırakabilirsiniz. Başka bir klasörün üzerine sürüklenen bir klasör onun içine girer.
 - **Yeniden adlandır ve sil** seçenekleri klasörün menüsündedir. Bir klasörü silmek hiçbir tasarımı silmez: içindekiler bir üst düzeye taşınır.
 - **Bir klasör için simge:** adını bir emoji ile başlatın, örneğin `💡 Fikirler`. Klasör o zaman klasör simgesi yerine emojiyi büyük olarak gösterir ve geri kalanını adı olarak kullanır. Emoji adın bir parçası olduğundan, klasör nereye giderse oraya gider; değiştirmek veya kaldırmak için klasörü yeniden adlandırın. Bu, sunucudaki klasörler için de geçerlidir.

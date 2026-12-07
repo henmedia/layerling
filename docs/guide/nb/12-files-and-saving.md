@@ -36,7 +36,7 @@ Sikkerhetskopiene i nettleseren blir borte når nettleserens data slettes. Derfo
 
 Med flere titalls design strekker én enkelt liste ikke til. På startsiden oppretter {{ui:shared.newFolder}} en mappe for designene i denne nettleseren; et klikk på mappen åpner den. Mapper kan inneholde mapper.
 
-- **Inn i en mappe:** dra et design over på mappen, eller velg {{ui:shared.moveTo}} i designets meny, som lister opp alle mappene. Et nytt design, eller en fil du åpner eller importerer mens en mappe er åpen, havner i den mappen.
+- **Inn i en mappe:** dra et design over på mappen, eller velg {{ui:shared.moveTo}} i designets meny, som lister opp alle mappene. {{ui:shared.newFolder}} nederst i det vinduet lager en mappe og legger designet rett inn i den. Et nytt design, eller en fil du åpner eller importerer mens en mappe er åpen, havner i den mappen.
 - **Ut igjen:** den første ruten i en mappe, `..`, og linjen under fanene leder tilbake; du kan slippe et design på dem også. En mappe som dras over på en annen mappe, havner inni den.
 - **Gi nytt navn og slett** ligger i mappens meny. Sletter du en mappe, slettes ingen design: alt som lå i den, flyttes ett nivå opp.
 - **Et bilde til en mappe:** start navnet med en emoji, for eksempel `💡 Ideer`. Mappen viser da emojien stort i stedet for mappeikonet, og resten som navnet sitt. Siden emojien er en del av navnet, følger den med overalt der mappen går; gi mappen nytt navn for å endre eller fjerne den. Dette virker for mappene på en server også.

@@ -424,6 +424,7 @@ export const MESSAGES_RU: Partial<Record<MessageKey, string>> = {
   "shared.newFolderSuggestion": "Новая папка",
   "shared.folderName": "Имя папки",
   "shared.createFolder": "Создать",
+  "shared.createAndMove": "Создать и переместить",
   "shared.renameFolderTitle": "Переименовать папку",
   "shared.renameFolderCancel": "Отменить переименование",
   "shared.deleteFolderTitle": "Удалить папку",

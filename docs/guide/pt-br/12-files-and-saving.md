@@ -36,7 +36,7 @@ Os backups no navegador somem quando os dados do navegador são limpos. Por isso
 
 Com dezenas de projetos, uma lista única não basta. Na página inicial, {{ui:shared.newFolder}} cria uma pasta para os projetos deste navegador; um clique na pasta a abre. Pastas podem conter pastas.
 
-- **Para dentro de uma pasta:** arraste um projeto sobre a pasta, ou escolha {{ui:shared.moveTo}} no menu do projeto, que lista todas as pastas. Um projeto novo, e um arquivo aberto ou importado, criado enquanto uma pasta está aberta vai parar nessa pasta.
+- **Para dentro de uma pasta:** arraste um projeto sobre a pasta, ou escolha {{ui:shared.moveTo}} no menu do projeto, que lista todas as pastas. {{ui:shared.newFolder}}, no rodapé dessa janela, cria uma pasta e já coloca o design nela. Um projeto novo, e um arquivo aberto ou importado, criado enquanto uma pasta está aberta vai parar nessa pasta.
 - **Para fora de novo:** o primeiro bloco em uma pasta, `..`, e a linha abaixo das abas levam de volta; você também pode soltar um projeto neles. Uma pasta arrastada sobre outra vai para dentro dela.
 - **Renomear e excluir** ficam no menu da pasta. Excluir uma pasta não exclui nenhum projeto: o que estava nela sobe um nível.
 - **Uma imagem para a pasta:** comece o nome dela com um emoji, como `💡 Ideias`. A pasta então mostra o emoji grande no lugar do ícone de pasta, e o resto como nome. Como o emoji faz parte do nome, ele vai para onde a pasta for; renomeie a pasta para trocá-lo ou tirá-lo. Isso também funciona para as pastas em um servidor.

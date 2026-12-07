@@ -1996,6 +1996,15 @@ export default function Home() {
     const target = folderId ? designFolders.find((folder) => folder.id === folderId) : null;
     setDashboardNotice(target ? t("notice.movedToFolder", { name: project.name, folder: target.name }) : t("notice.movedToRoot", { name: project.name }));
   };
+  // From the move dialog (Discussion #2502): the folder is made where the page stands and the design goes into it.
+  const moveDesignToNewFolder = (projectId: string, name: string) => {
+    const project = projects.find((entry) => entry.id === projectId);
+    if (!project || !name.trim()) return;
+    const folderId = createLocalId("folder");
+    setDesignFolders((current) => createDesignFolder(current, name, openFolderId, folderId, Date.now()));
+    setProjects((current) => moveDesignsToFolder(current, [projectId], folderId));
+    setDashboardNotice(t("notice.movedToFolder", { name: project.name, folder: name.trim() }));
+  };
   const moveFolder = (folderId: string, targetId: string | null) => {
     setDesignFolders((current) => moveDesignFolder(current, folderId, targetId));
   };
@@ -3031,6 +3040,12 @@ export default function Home() {
   // For "New folder" on the start page, set up above this point.
   const createStoreFolderRef = useRef(createStoreFolder);
   createStoreFolderRef.current = createStoreFolder;
+
+  // The same for a design on the server; a folder the server refuses leaves the design where it is.
+  const moveSharedProjectToNewFolder = useCallback(async (sharedProject: SharedProject, name: string) => {
+    const target = joinStorePath(sharedPathRef.current, name.trim());
+    if (await createStoreFolder(name)) await moveSharedProject(sharedProject, target);
+  }, [createStoreFolder, moveSharedProject]);
 
   /**
    * Renaming a folder on the server. Everything inside travels with it, so the
@@ -4164,6 +4179,7 @@ export default function Home() {
           onRenameFolder={renameFolder}
           onDeleteFolder={deleteFolder}
           onMoveDesign={moveDesign}
+          onMoveDesignToNewFolder={moveDesignToNewFolder}
           onMoveFolder={moveFolder}
           query={query}
           sharedFolders={sharedFolders}
@@ -4174,6 +4190,7 @@ export default function Home() {
           onDeleteStoreFolder={(folderPath, recursive) => void deleteStoreFolder(folderPath, recursive)}
           onOpenStoreFolder={openStoreFolder}
           onMoveSharedProject={(project, targetPath) => void moveSharedProject(project, targetPath)}
+          onMoveSharedProjectToNewFolder={(project, name) => void moveSharedProjectToNewFolder(project, name)}
           onSendProjectToServer={(projectId) => void sendProjectToServer(projectId)}
           onTakeSharedProjectIntoBrowser={(project) => void takeSharedProjectIntoBrowser(project)}
           sharedProjectsEnabled={sharedProjectsEnabled}
@@ -4454,6 +4471,7 @@ function Dashboard({
   onRenameFolder,
   onDeleteFolder,
   onMoveDesign,
+  onMoveDesignToNewFolder,
   onMoveFolder,
   query,
   sharedFolders,
@@ -4464,6 +4482,7 @@ function Dashboard({
   onDeleteStoreFolder,
   onOpenStoreFolder,
   onMoveSharedProject,
+  onMoveSharedProjectToNewFolder,
   onSendProjectToServer,
   onTakeSharedProjectIntoBrowser,
   sharedProjectsEnabled,
@@ -4538,6 +4557,7 @@ function Dashboard({
   onRenameFolder: (folderId: string, name: string) => void;
   onDeleteFolder: (folderId: string) => void;
   onMoveDesign: (projectId: string, folderId: string | null) => void;
+  onMoveDesignToNewFolder: (projectId: string, name: string) => void;
   onMoveFolder: (folderId: string, targetId: string | null) => void;
   query: string;
   sharedFolders: SharedFolder[];
@@ -4548,6 +4568,7 @@ function Dashboard({
   onDeleteStoreFolder: (folderPath: string, recursive: boolean) => void;
   onOpenStoreFolder: (path: string) => void;
   onMoveSharedProject: (project: SharedProject, targetPath: string) => void;
+  onMoveSharedProjectToNewFolder: (project: SharedProject, name: string) => void;
   onSendProjectToServer: (projectId: string) => void;
   onTakeSharedProjectIntoBrowser: (project: SharedProject) => void;
   sharedProjectsEnabled: boolean;
@@ -6266,6 +6287,7 @@ function Dashboard({
           <div className="dashboard-confirm-dialog">
             <header>
               <strong id="move-project-title">{t("shared.moveToTitle", { name: projectPendingMove.name })}</strong>
+              <GuideHelpLink chapter="files" section="designFolders" iconSize={16} />
               <button type="button" aria-label={t("shared.moveToCancel")} onClick={() => setProjectPendingMoveKey(null)}>
                 <X size={18} />
               </button>
@@ -6303,11 +6325,16 @@ function Dashboard({
             ) : (
               <p>{t("shared.moveNoTargets")}</p>
             )}
-            <div className="dashboard-confirm-actions">
-              <button className="dashboard-confirm-cancel" type="button" onClick={() => setProjectPendingMoveKey(null)}>
-                {t("confirm.cancel")}
-              </button>
-            </div>
+            <MoveDialogFoot
+              suggestName={() => suggestStoreFolderName(t("shared.newFolderSuggestion"), sharedFolders.map((folder) => folder.name))}
+              problemOf={(name) => storeFolderNameProblem(name, sharedFolders.map((folder) => folder.name))}
+              messageOf={folderProblemText}
+              onCreate={(name) => {
+                onMoveSharedProjectToNewFolder(projectPendingMove, name);
+                setProjectPendingMoveKey(null);
+              }}
+              onCancel={() => setProjectPendingMoveKey(null)}
+            />
           </div>
         </section>
       ) : null}
@@ -6435,6 +6462,7 @@ function Dashboard({
           <div className="dashboard-confirm-dialog">
             <header>
               <strong id="move-design-title">{t("shared.moveToTitle", { name: designPendingMove.name })}</strong>
+              <GuideHelpLink chapter="files" section="designFolders" iconSize={16} />
               <button type="button" aria-label={t("shared.moveToCancel")} onClick={() => setDesignPendingMoveId(null)}>
                 <X size={18} />
               </button>
@@ -6465,11 +6493,16 @@ function Dashboard({
             ) : (
               <p>{t("dashboard.moveNoFolders")}</p>
             )}
-            <div className="dashboard-confirm-actions">
-              <button className="dashboard-confirm-cancel" type="button" onClick={() => setDesignPendingMoveId(null)}>
-                {t("confirm.cancel")}
-              </button>
-            </div>
+            <MoveDialogFoot
+              suggestName={() => suggestDesignFolderName(designFolders, t("shared.newFolderSuggestion"), openFolderId)}
+              problemOf={(name) => designFolderNameProblem(designFolders, name, openFolderId)}
+              messageOf={folderProblemText}
+              onCreate={(name) => {
+                onMoveDesignToNewFolder(designPendingMove.id, name);
+                setDesignPendingMoveId(null);
+              }}
+              onCancel={() => setDesignPendingMoveId(null)}
+            />
           </div>
         </section>
       ) : null}
@@ -6527,6 +6560,64 @@ function Dashboard({
       ) : null}
 
     </main>
+  );
+}
+
+/** The foot of a move dialog (Discussion #2502): a folder that is not there yet is made here, and the design goes straight into it. */
+function MoveDialogFoot({ suggestName, problemOf, messageOf, onCreate, onCancel }: {
+  suggestName: () => string;
+  problemOf: (name: string) => ReturnType<typeof storeFolderNameProblem>;
+  messageOf: (problem: ReturnType<typeof storeFolderNameProblem>) => string;
+  onCreate: (name: string) => void;
+  onCancel: () => void;
+}) {
+  const [name, setName] = useState<string | null>(null);
+  const cancel = (
+    <button className="dashboard-confirm-cancel" type="button" onClick={onCancel}>
+      {t("confirm.cancel")}
+    </button>
+  );
+  if (name === null) {
+    return (
+      <div className="dashboard-confirm-actions">
+        <button className="dashboard-confirm-cancel dashboard-move-new-folder" type="button" onClick={() => setName(suggestName())}>
+          <FolderPlus size={17} />
+          <span>{t("shared.newFolder")}</span>
+        </button>
+        {cancel}
+      </div>
+    );
+  }
+  const problem = problemOf(name);
+  const message = messageOf(problem);
+  return (
+    <form
+      className="dashboard-rename-dialog"
+      onSubmit={(event) => {
+        event.preventDefault();
+        if (!problem) onCreate(name.trim());
+      }}
+    >
+      <label>
+        <span>{t("shared.folderName")}</span>
+        <input
+          autoFocus
+          maxLength={80}
+          value={name}
+          onChange={(event) => setName(event.currentTarget.value)}
+          onFocus={(event) => event.currentTarget.select()}
+          aria-invalid={problem && problem !== "empty" ? true : undefined}
+          aria-describedby={message ? "move-folder-problem" : undefined}
+        />
+        {message ? <span className="dashboard-dialog-problem" id="move-folder-problem" role="status">{message}</span> : null}
+      </label>
+      <div className="dashboard-confirm-actions">
+        {cancel}
+        <button className="dashboard-confirm-save" type="submit" disabled={Boolean(problem)}>
+          {t("shared.createAndMove")}
+        </button>
+      </div>
+    </form>
   );
 }
 

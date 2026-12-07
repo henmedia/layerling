@@ -411,6 +411,7 @@ export const MESSAGES_PT_PT: Partial<Record<MessageKey, string>> = {
   "shared.newFolderSuggestion": "Nova pasta",
   "shared.folderName": "Nome da pasta",
   "shared.createFolder": "Criar",
+  "shared.createAndMove": "Criar e mover",
   "shared.renameFolderTitle": "Mudar o nome da pasta",
   "shared.renameFolderCancel": "Cancelar alteração do nome",
   "shared.deleteFolderTitle": "Eliminar pasta",

@@ -411,6 +411,7 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "shared.newFolderSuggestion": "새 폴더",
   "shared.folderName": "폴더 이름",
   "shared.createFolder": "만들기",
+  "shared.createAndMove": "만들고 이동",
   "shared.renameFolderTitle": "폴더 이름 바꾸기",
   "shared.renameFolderCancel": "이름 바꾸기 취소",
   "shared.deleteFolderTitle": "폴더 삭제",

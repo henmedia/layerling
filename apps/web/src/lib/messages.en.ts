@@ -420,6 +420,7 @@ export const MESSAGES_EN = {
   "shared.newFolderSuggestion": "New folder",
   "shared.folderName": "Folder name",
   "shared.createFolder": "Create",
+  "shared.createAndMove": "Create and move",
   "shared.renameFolderTitle": "Rename folder",
   "shared.renameFolderCancel": "Cancel renaming",
   "shared.deleteFolderTitle": "Delete folder",
