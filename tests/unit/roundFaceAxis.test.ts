@@ -287,16 +287,17 @@ describe("the round end of a capsule (Discussion #2497)", () => {
     };
     // Stretched cylinders only: a squashed prism of six or seven sides is taken for round as it was before the round part
     // was looked for, by the whole face, not by a part of it.
-    for (const [segments, stretch] of [[32, 1.5], [48, 1.5], [64, 2]] as const) {
+    for (const [segments, stretch] of [[32, 1.5], [48, 1.5], [64, 2], [20, 2], [24, 2], [32, 2.5], [48, 3], [64, 4]] as const) {
       const { positions, sides } = walls(new THREE.CylinderGeometry(10, 10, 10, segments).rotateY(Math.PI / 6).scale(stretch, 1, 1));
       const hits = sides.filter((triangle) => roundFaceTriangles(positions, triangle));
       expect(hits, `${segments} sides stretched ${stretch}`).toEqual([]);
     }
-    for (const chamfer of [2.5, 2.8, 3, 3.2, 3.5]) {
-      const c = chamfer;
-      const outline: [number, number][] = [[-20 + c, -5], [20 - c, -5], [20, -5 + c], [20, 5 - c], [20 - c, 5], [-20 + c, 5], [-20, 5 - c], [-20, -5 + c], [-20 + c, -5]];
+    // Even chamfers only, the second number along the short side: uneven ones are taken for round as they were before the
+    // round part was looked for, by the whole face, not by a part of it.
+    for (const [c, d] of [[2.5, 2.5], [2.8, 2.8], [3, 3], [3.2, 3.2], [3.5, 3.5]]) {
+      const outline: [number, number][] = [[-20 + c, -5], [20 - c, -5], [20, -5 + d], [20, 5 - d], [20 - c, 5], [-20 + c, 5], [-20, 5 - d], [-20, -5 + d], [-20 + c, -5]];
       const positions = strips(outline, 10);
-      for (let side = 0; side < 8; side += 1) expect(roundFaceTriangles(positions, sideTriangle(side)), `chamfer ${c}, side ${side}`).toBeNull();
+      for (let side = 0; side < 8; side += 1) expect(roundFaceTriangles(positions, sideTriangle(side)), `chamfer ${c} x ${d}, side ${side}`).toBeNull();
     }
   });
 
@@ -315,7 +316,8 @@ describe("the round end of a capsule (Discussion #2497)", () => {
       }
       expect(missed, `sides ${sides}`).toBe(0);
     }
-    for (const turns of [[1, 29, 29, 29, 29, 29, 29, 1], [0.5, 0.5, 0.5, 0.5, 29, 29, 29, 29, 29, 29, 2, 2]]) {
+    // Facets of uneven width, as a tessellation cuts them, also where a notch splits one next to the straight side.
+    for (const turns of [[1, 178 / 6, 178 / 6, 178 / 6, 178 / 6, 178 / 6, 178 / 6, 1], [0.5, 0.5, 0.5, 0.5, 29, 29, 29, 29, 29, 29, 2, 2], [31, 10, 10, 29, 29, 29, 29, 13], [20, 5, 5, 30, 30, 30, 30, 15, 15]]) {
       const end: [number, number][] = [[10, -10]];
       let angle = -90;
       for (const turn of turns) {
@@ -328,6 +330,22 @@ describe("the round end of a capsule (Discussion #2497)", () => {
         expect(found, `turns ${turns.join(",")}, side ${side}`).not.toBeNull();
         expect(found!.axis.point.x).toBeCloseTo(10, 3);
       }
+    }
+  });
+
+  it("finds a rounded corner of uneven facets between two straight sides", () => {
+    const corner: [number, number][] = [[10, 0]];
+    let angle = 0;
+    for (const turn of [32, 8, 25, 25]) {
+      angle += turn;
+      corner.push([10 * Math.cos((angle * Math.PI) / 180), 10 * Math.sin((angle * Math.PI) / 180)]);
+    }
+    const positions = strips([[10, -20], ...corner, [-20, 10]], 10);
+    for (let side = 1; side <= 4; side += 1) {
+      const found = roundFaceTriangles(positions, sideTriangle(side));
+      expect(found, `side ${side}`).not.toBeNull();
+      expect(found!.axis.point.x).toBeCloseTo(0, 3);
+      expect(found!.axis.point.y).toBeCloseTo(0, 3);
     }
   });
 

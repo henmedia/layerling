@@ -186,7 +186,7 @@ function roundFaceFromGraph(graph: RoundFaceGraph, positions: ArrayLike<number>,
    * their normals turn against how wide they are across the axis gives the radius the face has there: on a round part
    * the same at every seam, whether its facets are wide or narrow, but far larger where a flat face runs on. From the
    * strip clicked on, strips are taken in across seams of about the radius at its own seam that curves most, so the
-   * far end of a capsule, past its straight sides, is not taken along; what is left out has to run on without a bend.
+   * far end of a capsule, past its straight sides, is not taken along; what is left out has to run on as a tangent.
    */
   const roundPartOf = (triangles: number[], axis: Vec) => {
     const inFace = new Set(triangles);
@@ -227,7 +227,8 @@ function roundFaceFromGraph(graph: RoundFaceGraph, positions: ArrayLike<number>,
     if (members.length < 3) return null;
     // The seams between strips, with the radius the face has there.
     const seams = members.map(() => new Map<number, number>());
-    const turns = members.map(() => new Map<number, number>());
+    // A corner the two strips of a seam share, by where its numbers start in `positions`.
+    const seamCorners = members.map(() => new Map<number, number>());
     members.forEach((list, strip) => {
       for (const triangle of list) {
         for (let corner = 0; corner < 3; corner += 1) {
@@ -241,8 +242,8 @@ function roundFaceFromGraph(graph: RoundFaceGraph, positions: ArrayLike<number>,
             const radius = turn > 1e-9 ? (widths[strip] + widths[other]) / (4 * Math.sin(turn / 2)) : Infinity;
             seams[strip].set(other, radius);
             seams[other].set(strip, radius);
-            turns[strip].set(other, turn);
-            turns[other].set(strip, turn);
+            seamCorners[strip].set(other, triangle * 9 + corner * 3);
+            seamCorners[other].set(strip, triangle * 9 + corner * 3);
           }
         }
       }
@@ -267,22 +268,34 @@ function roundFaceFromGraph(graph: RoundFaceGraph, positions: ArrayLike<number>,
       });
     }
     if (taken.size === members.length) return null;
-    // What is left out must run on from the round part without a bend, as a straight side touches its end: there the
-    // normal turns about half as far as between two facets of the round part. Round an ellipse, a squashed prism or a
-    // box with chamfered edges the face turns on as before, and a piece of it is no round face (Antigravity on #2497).
-    for (const strip of taken) {
-      let inner = 0;
-      turns[strip].forEach((turn, other) => {
-        if (taken.has(other)) inner = Math.max(inner, turn);
-      });
-      if (!(inner > 0)) return null;
-      for (const [other, turn] of turns[strip]) {
-        if (!taken.has(other) && turn > inner * TANGENT_SHARE) return null;
-      }
-    }
     const part = [...taken].flatMap((strip) => members[strip]);
     const refined = leastNormalDirection(normals, areas, part, axis);
-    return refined ? asRound(part, refined) : null;
+    const found = refined ? asRound(part, refined) : null;
+    if (!found) return null;
+    // What is left out must run on from the round part as a tangent, as a straight side touches the end of a capsule:
+    // at the corner the two share, its normal points straight away from the axis. Beside a piece of an ellipse the next
+    // facet is a chord of a flatter curve and leans off by a part of a facet's turn; a chamfer at another angle leans
+    // off further (Antigravity on #2497).
+    const { point: centre, direction, radius } = found.axis;
+    for (const strip of taken) {
+      for (const [other, at] of seamCorners[strip]) {
+        if (taken.has(other)) continue;
+        const dx = positions[at] - centre.x;
+        const dy = positions[at + 1] - centre.y;
+        const dz = positions[at + 2] - centre.z;
+        const along = dx * direction.x + dy * direction.y + dz * direction.z;
+        const out = normalize({ x: dx - along * direction.x, y: dy - along * direction.y, z: dz - along * direction.z });
+        const normal = stripNormals[other];
+        const lean = normal.x * direction.x + normal.y * direction.y + normal.z * direction.z;
+        const across = normalize({ x: normal.x - lean * direction.x, y: normal.y - lean * direction.y, z: normal.z - lean * direction.z });
+        if (!out || !across) return null;
+        const off = Math.acos(Math.min(1, Math.abs(out.x * across.x + out.y * across.y + out.z * across.z)));
+        // Half the turn of the facet beside it, on the circle found: how far a chord leans off a tangent.
+        const halfFacet = Math.asin(Math.min(1, widths[strip] / (2 * radius)));
+        if (off > Math.max(TANGENT_FLOOR, Math.min(halfFacet * TANGENT_SLACK, TANGENT_CAP))) return null;
+      }
+    }
+    return found;
   };
 
   const fromSeed = (first: number) => {
@@ -371,10 +384,14 @@ function widestFacetSpan(positions: ArrayLike<number>, normals: Float64Array, tr
 const SEAM_RADIUS_SPREAD = 1.3;
 
 /**
- * Where a flat face runs on from a round part without a bend, its normal turns from the last facet half as far as one
- * facet turns from the next; past this share of it the face bends on and is not left out.
+ * How far the normal of a face left out beside a round part may lean off the way straight out from its axis, as a share
+ * of half the turn of the facet beside it: a straight side runs on as a tangent, at nothing, while the next facet of an
+ * ellipse leans off as a chord does. Never more than TANGENT_CAP: beside the coarse facets at the tip of an ellipse a
+ * lean of a degree is a small share of them. TANGENT_FLOOR covers the rounding of float32 positions.
  */
-const TANGENT_SHARE = 0.75;
+const TANGENT_SLACK = 0.15;
+const TANGENT_CAP = (0.1 * Math.PI) / 180;
+const TANGENT_FLOOR = (0.02 * Math.PI) / 180;
 
 /**
  * Triangles turned less than this from each other are one strip when the round part is looked for. Tighter than
