@@ -381,6 +381,8 @@ type WorkplaneViewportProps = {
   /** Turns a shape fresh from the library into what it places - a name tag's layers (#215) - for the ghost that follows the pointer too. */
   prepareNewShape?: (asset: ShapeAsset, shape: WorkplaneShape) => WorkplaneShape;
   onUpdateShape: (id: string, patch: ShapeUpdatePatch) => void;
+  /** Several shapes from one move of a handle, the same as onUpdateShape for each in turn; without it, it is that. */
+  onUpdateShapeBatch?: (changes: readonly { id: string; patch: ShapeUpdatePatch }[]) => void;
   onDuplicateShapeAt?: (id: string, position: { x: number; z: number }) => void;
   /** A drag begun with Alt held: copies of these shapes land this far from them, the shapes themselves stay. */
   /**
@@ -2069,6 +2071,7 @@ export function WorkplaneViewport({
   pasteAtPointer,
   prepareNewShape,
   onUpdateShape,
+  onUpdateShapeBatch,
   onDuplicateShapeAt,
   onDuplicateShapesMoved,
   onDuplicateShapesRotated,
@@ -5860,6 +5863,12 @@ export function WorkplaneViewport({
     );
   }, []);
 
+  /** The shapes one move of a handle changes, given in one go (Antigravity, round 22); in turn where the editor takes no batch. */
+  const updateShapeBatch = useCallback((changes: readonly { id: string; patch: ShapeUpdatePatch }[]) => {
+    if (onUpdateShapeBatch) onUpdateShapeBatch(changes);
+    else changes.forEach(({ id, patch }) => onUpdateShape(id, patch));
+  }, [onUpdateShape, onUpdateShapeBatch]);
+
   const updateTransform = useCallback(
     (clientX: number, clientY: number, shiftKey = false, altKey = false) => {
       const transform = transformRef.current;
@@ -5935,12 +5944,10 @@ export function WorkplaneViewport({
         );
         // The same height as at the last move, within one step of the grid: nothing to give the shapes again.
         if (!heightDragHasNewHeight(transform, nextFrameHeight)) return true;
-        transform.items.forEach((item) => {
-          onUpdateShape(
-            item.id,
-            resizeShapeAlongFrameNormal(item.startShape, transform.selectionFrame, nextFrameHeight, resizingFromBottom),
-          );
-        });
+        updateShapeBatch(transform.items.map((item) => ({
+          id: item.id,
+          patch: resizeShapeAlongFrameNormal(item.startShape, transform.selectionFrame, nextFrameHeight, resizingFromBottom),
+        })));
         return true;
       }
 
@@ -5958,7 +5965,7 @@ export function WorkplaneViewport({
         const delta = transform.alongShape
           ? snapValue(rawDelta, step)
           : liftDeltaOnGrid(liftGeometryForFrame(transform.selectionFrame, placementWorkplaneRef.current).low, rawDelta, step);
-        transform.items.forEach((item, index) => {
+        updateShapeBatch(transform.items.map((item, index) => {
           const nextCenter = item.startCenter.clone().addScaledVector(axis, delta);
           const place = {
             x: cleanNearZero(nextCenter.x, 0.0005),
@@ -5969,8 +5976,8 @@ export function WorkplaneViewport({
             ),
           };
           if (index === 0 && transform.duplicate) transform.duplicate.last = place;
-          onUpdateShape(item.id, place);
-        });
+          return { id: item.id, patch: place };
+        }));
         if (state && !transform.duplicate && moveDimensionsEnabledRef.current) {
           const session = moveDimensionSessionRef.current?.lift
             ? moveDimensionSessionRef.current
@@ -6030,7 +6037,7 @@ export function WorkplaneViewport({
         }
         // On a flat workplane the height is not touched, so it does not pick up a rounding rest.
         const rises = Math.abs(axis.y) > 1e-9;
-        transform.items.forEach((item, index) => {
+        updateShapeBatch(transform.items.map((item, index) => {
           const nextCenter = item.startCenter.clone().addScaledVector(axis, delta);
           const elevation = rises
             ? cleanNearZero(clamp(nextCenter.y - item.startShape.height / 2, MIN_ELEVATION, MAX_ELEVATION), 0.0005)
@@ -6039,8 +6046,8 @@ export function WorkplaneViewport({
           if (index === 0 && transform.duplicate) {
             transform.duplicate.last = { ...place, elevation: elevation ?? item.startShape.elevation ?? 0 };
           }
-          onUpdateShape(item.id, elevation === undefined ? place : { ...place, elevation });
-        });
+          return { id: item.id, patch: elevation === undefined ? place : { ...place, elevation } };
+        }));
         const session = moveDimensionSessionRef.current;
         if (state && session && !session.lift && !session.keyboard) {
           session.deltaX = axis.x * delta;
@@ -6098,7 +6105,7 @@ export function WorkplaneViewport({
           const next = resizeShapeFromFrameHandle(transform, worldPoint, transform.handleKey, shiftKey || proportionLockRef.current, altKey, step, maxSize, freeAxes);
           onUpdateShape(transform.id, next);
         } else {
-          resizeSelectionFromHandle(transform, worldPoint, transform.handleKey, shiftKey || proportionLockRef.current, altKey, step, maxSize, freeAxes).forEach(({ id, patch }) => onUpdateShape(id, patch));
+          updateShapeBatch(resizeSelectionFromHandle(transform, worldPoint, transform.handleKey, shiftKey || proportionLockRef.current, altKey, step, maxSize, freeAxes));
         }
         return true;
       }
@@ -6183,7 +6190,7 @@ export function WorkplaneViewport({
         });
       }
       if (transform.duplicate && Math.abs(delta) <= 0.0005) transform.duplicate.rotated = undefined;
-      transform.items.forEach((item) => {
+      updateShapeBatch(transform.items.map((item) => {
         const nextQuaternion = rotationDelta.clone().multiply(item.startQuaternion);
         const patch: Partial<WorkplaneShape> = rotationPatchFromQuaternion(nextQuaternion);
         if (transform.customPivot) {
@@ -6203,11 +6210,11 @@ export function WorkplaneViewport({
         }
         // A turn that ends back at 0° makes no copy, as a body drag that ends where it began (#2403).
         if (transform.duplicate && Math.abs(delta) > 0.0005) (transform.duplicate.rotated ??= {})[item.id] = patch;
-        onUpdateShape(item.id, patch);
-      });
+        return { id: item.id, patch };
+      }));
       return true;
     },
-    [onUpdateShape, toPlanePoint, toRawPlanePoint],
+    [onUpdateShape, toPlanePoint, toRawPlanePoint, updateShapeBatch],
   );
 
   const suppressLiftEditAfterDrag = useCallback(() => {

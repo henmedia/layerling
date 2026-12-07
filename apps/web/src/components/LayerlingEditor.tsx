@@ -191,6 +191,7 @@ import { historyStateNameSuffix, requestHistoryStepList } from "./workplane/hist
 import { useHistoryViewPicking } from "./workplane/useHistoryViewPicking";
 import { ShapeContextMenu, type ShapeContextMenuItem } from "./workplane/ShapeContextMenu";
 import { nextSelectionTransparency } from "@/lib/selectionTransparency";
+import { shapesWithPatchesInTurn } from "@/lib/shapePatchesInTurn";
 import { canonicalizeShape, cloneWorkplaneShapeTreeWithFreshIds, normalizeGroupResize, cleanNearZero, cleanRotationDegrees, isNonSolidShape, meshYawDegrees, preservesEdgeTreatmentSize, serializeShapesForSync, shapeDepth, shapeExtrudeDeformPatch, shapeHasShapeDeform, shapeHasTaper, shapeHasExtrudeDeform, shapeTaperPatch, resizedShapeSize, shapeTransformShouldRemainEditable, shapeWidth, shapeWithParametricSource, patchTouchesBodyParameters, withHoleMode, workplaneShapesEqual, shellNeedingRebuild, shellRebuildEntry, hollowStretchSincePicture, shellRebuildReference, edgeTreatmentsAfterShell } from "@/lib/workplaneShapes";
 import { normalizeRibStyle, ribFootSwitch, ribGussetWallKeepingPlace, ribLengthKeepingPatch, ribThicknessOnFootPatch } from "@/lib/rib";
 import { pasteCenteringShift, pasteNudged } from "@/lib/pasteCentering";
@@ -7893,6 +7894,54 @@ export function LayerlingEditor({
     [commitShapes, scheduleRevolveShapeUpdate, scheduleSketchFillUpdate, selectedIds, setNotice, shapes],
   );
   writeOwnPivotRef.current = (shapeId, value) => updateShape(shapeId, { rotationPivot: value });
+
+  /**
+   * Several shapes from one move of a handle of the 3D view (lift, slide, height, size, turn): during the drag the
+   * same as updateShape for each of them in turn, but the list of shapes is gone through once, not once for every
+   * shape that moves (Antigravity, round 22: 150 of 400 bodies made 150 passes and 150 copies of the list on every
+   * move of the pointer). Outside a drag, or with a change that does more than set the shape (a turned or filled
+   * sketch body), each goes through updateShape as before.
+   */
+  const updateShapeBatch = useCallback(
+    (changes: readonly { id: string; patch: ShapeUpdatePatch }[]) => {
+      if (!projectInteractionActiveRef.current || changes.some(({ patch }) => patch.sketchRevolve || patch.sketchProfile)) {
+        changes.forEach(({ id, patch }) => updateShape(id, patch));
+        return;
+      }
+      const shapeById = changes.length > 1 ? new Map(shapesRef.current.map((shape) => [shape.id, shape])) : null;
+      const patchesById = new Map<string, { patch: Partial<WorkplaneShape>; bakeTransform: boolean }[]>();
+      changes.forEach(({ id, patch }) => {
+        // The same refusals as updateShape, for each shape in turn.
+        const patchTarget = shapeById ? shapeById.get(id) : shapesRef.current.find((shape) => shape.id === id);
+        if (patchTarget?.locked && patch.locked !== false && Object.keys(patch).some((key) => !LOCKED_SHAPE_PATCH_KEYS.has(key))) {
+          setNotice(t("status.objectLocked"));
+          return;
+        }
+        if (patchTarget?.shapeLocked && !patchFitsShapeLock(patch)) {
+          setNotice(t("status.shapeLockRefused"));
+          return;
+        }
+        const list = patchesById.get(id);
+        const entry = { patch: cleanShapePatch(patch), bakeTransform: Boolean(patch.bakeTransform) };
+        if (list) list.push(entry);
+        else patchesById.set(id, [entry]);
+      });
+      if (patchesById.size === 0) return;
+      setShapes((current) => {
+        const { changed, next } = shapesWithPatchesInTurn(
+          current,
+          patchesById,
+          (shape, { patch, bakeTransform }) => shapeWithInspectorPatch(shape, patch, bakeTransform),
+          workplaneShapesEqual,
+        );
+        if (!changed) return current;
+        interactionHistoryChangedRef.current = true;
+        shapesRef.current = next;
+        return next;
+      });
+    },
+    [setNotice, updateShape],
+  );
 
   /** Changes to several shapes in one undo step, from the panel of a selection - "Fit module" for two gears (#645). */
   const updateShapesTogether = useCallback(
@@ -24937,6 +24986,7 @@ export function LayerlingEditor({
           pasteAtPointer={pasteAtPointerRef}
           prepareNewShape={prepareNewShape}
           onUpdateShape={updateShape}
+          onUpdateShapeBatch={updateShapeBatch}
           onDuplicateShapeAt={duplicateShapeAt}
           onDuplicateShapesMoved={duplicateShapesMoved}
           onDuplicateShapesRotated={duplicateShapesRotated}
