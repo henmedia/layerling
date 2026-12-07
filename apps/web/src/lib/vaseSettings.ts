@@ -21,10 +21,18 @@ export function normalizeVaseSettings(input: unknown): VaseSettings {
  * what the vase's settings say, so nothing coarse is saved, undone to or exported.
  */
 const draftBuilds = new Set<string>();
+let draftBuildChanges = 0;
 
 export function setVaseDraftBuild(id: string, on: boolean) {
+  if (on ? draftBuilds.has(id) : !draftBuilds.has(id)) return;
   if (on) draftBuilds.add(id);
   else draftBuilds.delete(id);
+  draftBuildChanges += 1;
+}
+
+/** Goes up whenever a vase starts or stops being built coarse: the 3D view then looks at its vases again. */
+export function vaseDraftBuildChangeCount() {
+  return draftBuildChanges;
 }
 
 export function vaseDraftBuild(id: string | undefined) {

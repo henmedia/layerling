@@ -9665,6 +9665,18 @@ export function WorkplaneViewport({
     setSecondViewWindow(openSecondViewWindow());
   }, [secondViewWindow]);
   const closeSecondView = useCallback(() => setSecondViewWindow(null), []);
+  // The window opens in the click, its code comes after (Antigravity round 22). Put away or left while that code is
+  // still on its way, nothing in the window would close it, so it is closed here; once the code is there, the window
+  // closes itself first and keeps its place (SecondViewWindow's own timer runs before the second turn of this one).
+  useEffect(() => {
+    if (!secondViewWindow) return;
+    const popup = secondViewWindow;
+    return () => {
+      window.setTimeout(() => window.setTimeout(() => {
+        if (!popup.closed) popup.close();
+      }));
+    };
+  }, [secondViewWindow]);
   const getSelectedIds = useCallback(() => selectedIdsRef.current, []);
 
   const toggleProjection = useCallback(() => {

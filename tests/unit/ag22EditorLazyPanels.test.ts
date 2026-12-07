@@ -71,7 +71,7 @@ describe("what the editor loads with itself (Antigravity round 22)", () => {
   it("leaves the panels and windows shown only while open, and the writers and readers of files, to when they are used", () => {
     const later = [
       "components/SketchWorkspace.tsx",
-      "components/workplane/SketchSettings.tsx",
+      "components/workplane/WorkspaceSettingsModal.tsx",
       "components/workplane/TopActionPanel.tsx",
       "components/workplane/ObjectListPanel.tsx",
       "components/workplane/LidPanel.tsx",
@@ -98,6 +98,7 @@ describe("what the editor loads with itself (Antigravity round 22)", () => {
       "lib/modelImport.ts",
       "lib/svgExport.ts",
       "lib/threemfExport.ts",
+      "lib/projectBackup.ts",
     ];
     const loaded = later.filter((file) => modules.has(normalize(join(SRC, file)))).map((file) => chain(normalize(join(SRC, file))));
     expect(loaded).toEqual([]);

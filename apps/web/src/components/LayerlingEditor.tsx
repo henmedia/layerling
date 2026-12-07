@@ -13,6 +13,9 @@ import { useSelectionSets } from "@/components/workplane/useSelectionSets";
 import { readSelectionSets } from "@/lib/selectionSets";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { lazyPanel, loadProgramPart } from "@/lib/lazyPanel";
+// Mounted the whole time a sketch is drawn, listening for its window to be asked for; small, and the window itself
+// loads when first opened (Antigravity round 22, review round 1).
+import { SketchSettings } from "@/components/workplane/SketchSettings";
 import { flushSync } from "react-dom";
 import { SAVED_VIEW_KEYS } from "@/lib/designView";
 import * as THREE from "three";
@@ -424,7 +427,6 @@ const PrintCheckPanel = lazyPanel(() => import("./workplane/PrintCheckPanel").th
 const SplitPanel = lazyPanel(() => import("./workplane/SplitPanel").then((module) => module.SplitPanel));
 const AttachmentViewer = lazyPanel(() => import("./workplane/AttachmentViewer").then((module) => module.AttachmentViewer));
 const GuideModal = lazyPanel(() => import("./workplane/GuideModal").then((module) => module.GuideModal));
-const SketchSettings = lazyPanel(() => import("./workplane/SketchSettings").then((module) => module.SketchSettings));
 const FileBackupsDialog = lazyPanel(() => import("@/components/FileBackupsDialog").then((module) => module.FileBackupsDialog));
 const HistoryViewOverlay = lazyPanel(() => import("./workplane/HistoryViewOverlay").then((module) => module.HistoryViewOverlay));
 const ShortcutsModal = lazyPanel(() => import("./workplane/ShortcutsModal").then((module) => module.ShortcutsModal));

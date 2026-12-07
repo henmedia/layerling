@@ -229,6 +229,8 @@ let japaneseLevel2Done = false;
 const chinesePromises = new Map<ChineseFile, Promise<void>>();
 const chineseDone = new Set<ChineseFile>();
 let japaneseRevision = 0;
+/** Counts every change to the letters of any font (one's own or the Japanese face), for whoever draws text. */
+let fontChanges = 0;
 
 export function japaneseTypefaceLoaded() {
   return japaneseFont !== null;
@@ -260,6 +262,7 @@ export function loadJapaneseTypeface(): Promise<void> {
       for (const font of new Set(Object.values(loadedFonts ?? {}))) lend(font, borrowed, data.resolution);
       for (const entry of customFonts.values()) if (entry.font) lend(entry.font, borrowed, data.resolution);
       japaneseRevision += 1;
+      fontChanges += 1;
       customFontListeners.forEach((listener) => listener());
     })
     .catch((error) => {
@@ -281,6 +284,7 @@ function lendEverywhere(data: FontData) {
   for (const font of new Set(Object.values(loadedFonts ?? {}))) lend(font, borrowed, data.resolution);
   for (const entry of customFonts.values()) if (entry.font) lend(entry.font, borrowed, data.resolution);
   japaneseRevision += 1;
+  fontChanges += 1;
   customFontListeners.forEach((listener) => listener());
 }
 
@@ -368,6 +372,7 @@ export function registerCustomFont(typeface: CustomTypeface, complete: boolean) 
     data = { ...existing.data, glyphs: { ...(existing.data.glyphs as object), ...(typeface.data.glyphs as object) } } as FontData;
   }
   customFonts.set(typeface.id, { id: typeface.id, name: existing?.complete ? existing.name : typeface.name, data, complete, font: null, revision: (existing?.revision ?? 0) + 1 });
+  fontChanges += 1;
   customFontListeners.forEach((listener) => listener());
 }
 
@@ -386,6 +391,11 @@ export function customFontEntry(id: string) {
 /** Changes whenever a font's letters change - a font of one's own, or the Japanese face arriving for all - so cached text shapes are drawn again. */
 export function customFontRevision(id: string | undefined) {
   return (id ? customFonts.get(id)?.revision ?? 0 : 0) + japaneseRevision * 1000;
+}
+
+/** Goes up whenever customFontRevision may give another number for any font: the 3D view then looks at its texts again. */
+export function fontChangeCount() {
+  return fontChanges;
 }
 
 /** The display name of a text's font: a built-in name, a font of one's own, or null when it is missing. */

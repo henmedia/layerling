@@ -17,6 +17,7 @@ import type { ThreeState } from "@/components/workplane/ViewportOverlays";
 import { buildGroupedShapeFromSelection } from "@/lib/editorBooleans";
 import { rememberManifoldRuntime } from "@/lib/manifoldHandle";
 import { canonicalizeShape } from "@/lib/workplaneShapes";
+import { setVaseDraftBuild } from "@/lib/vaseSettings";
 import type { WorkplaneShape } from "@/types/layerling";
 
 /*
@@ -107,6 +108,13 @@ describe("rebuildShapes passes over bodies left as they were", () => {
     rebuild("merged bodies let go");
     shapes = shapes.map((shape) => (shape.id === "box" ? { ...shape, x: 5 } : shape));
     rebuild("one body moved");
+    // A vase built coarse while its panel is held, and fine again when it is let go with nothing changed (review round 1).
+    shapes = [...shapes, canonicalizeShape(part("vase", 90, "vase", "#aa8844", { height: 40, width: 30, depth: 30 }))];
+    rebuild("vase added");
+    setVaseDraftBuild("vase", true);
+    rebuild("vase coarse");
+    setVaseDraftBuild("vase", false);
+    rebuild("vase fine again");
     shapes = shapes.map((shape) => (shape.id === "sphere" ? { ...shape, hidden: true } : shape));
     rebuild("one body hidden");
     expect(state.shapeRecords.has("sphere")).toBe(false);

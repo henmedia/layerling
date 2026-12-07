@@ -42,7 +42,7 @@ import type { PlacementPoint, PlacementWorkplane } from "@/lib/placementWorkplan
 import { mcpShapeSummary } from "@/lib/editorMcpSummary";
 import { dedupeProjectAssets } from "@/lib/projectAssets";
 import { displayShapeName } from "@/lib/shapeCatalog";
-import { packBackup, unpackBackup } from "@/lib/projectBackup";
+import { loadProgramPart } from "@/lib/lazyPanel";
 import { dropBackupTarget, pickBackupTarget, writeBackupTarget } from "@/lib/lylFileAccess";
 import { CUSTOM_SHAPE_FOLDER_DEPTH, FOLDER_PATH_SEPARATOR, folderAncestry, folderPathName, joinFolderPath, parentFolderPath } from "@/lib/customShapeFolders";
 import { storeFolderNameProblem } from "@/lib/storeFolderName";
@@ -389,6 +389,8 @@ export function useCustomShapes(options: CustomShapesOptions) {
       setNotice(t("status.myShapesNoneToBackUp"));
       return;
     }
+    // The ZIP code loads when a backup is made, not with the editor (Antigravity round 22, review round 1).
+    const { packBackup } = await loadProgramPart(() => import("@/lib/projectBackup"));
     const zipped = packBackup(entries);
     const buffer = zipped.buffer.slice(zipped.byteOffset, zipped.byteOffset + zipped.byteLength) as ArrayBuffer;
     await writeBackupTarget(target, new Blob([buffer], { type: "application/zip" }), async (name, blob) => {
@@ -434,7 +436,9 @@ export function useCustomShapes(options: CustomShapesOptions) {
         added += fromBackup.added;
         skipped += fromBackup.skipped;
         await refreshMyShapes();
-        const loose = fromBackup.added + fromBackup.skipped + fromBackup.unlisted.length > 0 ? fromBackup.unlisted : unpackBackup(bytes);
+        const loose = fromBackup.added + fromBackup.skipped + fromBackup.unlisted.length > 0
+          ? fromBackup.unlisted
+          : (await loadProgramPart(() => import("@/lib/projectBackup"))).unpackBackup(bytes);
         if (loose.length === 0 && fromBackup.added + fromBackup.skipped === 0) failures.push(file.name);
         for (const entry of loose) {
           try {
