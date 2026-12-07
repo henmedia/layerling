@@ -546,6 +546,10 @@ export type ShapeCustomization = {
   /** Skådis bin and cup: the grip notches' width and how deep they reach down from the rim, in mm (20 and 15). */
   skadisNotchWidth?: number;
   skadisNotchDepth?: number;
+  /** Skådis board: a 45° chamfer of this many mm round the slots' front edges, for boards printed face down; 0 none. */
+  skadisSlotChamfer?: number;
+  /** Skådis board: cut into pieces with dovetail joints that each fit a print bed of this many mm; 0 or unset not. */
+  skadisSplitBed?: number;
   /** Skådis bin and cup: the floor's thickness in mm; a cup without one (0) is a ring open at the bottom. */
   skadisFloor?: number;
   /** Skådis bin: the radius of its two front corners; Skådis board: of its four corners, in mm. */
@@ -1761,6 +1765,10 @@ export type WorkplaneShape = {
   /** Skådis bin and cup: the grip notches' width and how deep they reach down from the rim, in mm (20 and 15). */
   skadisNotchWidth?: number;
   skadisNotchDepth?: number;
+  /** Skådis board: a 45° chamfer of this many mm round the slots' front edges, for boards printed face down; 0 none. */
+  skadisSlotChamfer?: number;
+  /** Skådis board: cut into pieces with dovetail joints that each fit a print bed of this many mm; 0 or unset not. */
+  skadisSplitBed?: number;
   /** Skådis bin and cup: the floor's thickness in mm; a cup without one (0) is a ring open at the bottom. */
   skadisFloor?: number;
   /** Skådis bin: the radius of its two front corners; Skådis board: of its four corners, in mm. */

@@ -317,6 +317,8 @@ export const settingKinds = {
   skadisNotchRight: ["skadis"],
   skadisNotchWidth: ["skadis"],
   skadisNotchDepth: ["skadis"],
+  skadisSlotChamfer: ["skadis"],
+  skadisSplitBed: ["skadis"],
   portProfile: ["port"],
   portClearance: ["port"],
   polygonFlat: ["polygon", "roof"],

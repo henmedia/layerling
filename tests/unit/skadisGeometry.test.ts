@@ -60,6 +60,7 @@ import {
   skadisSpacer,
 } from "@/lib/skadisGeometry";
 import { rememberManifoldRuntime } from "@/lib/manifoldHandle";
+import { DEFAULT_SKADIS_SPLIT_BED, MAX_SKADIS_SLOT_CHAMFER, MAX_SKADIS_SPLIT_BED, MIN_SKADIS_SPLIT_BED, normalizeSkadisSlotChamfer, normalizeSkadisSplitBed, SKADIS_JOINT_PLAY, skadisBoardPieces, skadisJointRing } from "@/lib/skadisGeometry";
 import type { WorkplaneShape } from "@/types/layerling";
 import { displayShapeName, libraryShapeAssets, makeShapeFromAsset, shapeAssetLabel, toolbarShapeAssets } from "@/lib/shapeCatalog";
 import { SHAPE_LIBRARY_SECTIONS } from "@/lib/shapeLibrarySections";
@@ -775,5 +776,131 @@ describe("Nordic Box label holder, label and grip notches", () => {
     expect(skadisNotches(bin({ skadisNotchFront: true, skadisLabel: true }))).toEqual([]);
     expect(positions(createSkadisGeometry(bin({ skadisNotchFront: true, skadisLabel: true })))).toEqual(positions(createSkadisGeometry(bin({ skadisLabel: true }))));
     expect(skadisNotches(bin({ skadisNotchFront: true, skadisNotchWidth: 500 }))[0].width).toBeCloseTo(80 - 10 - 2, 6);
+  });
+});
+
+describe("Nordic Board split for a print bed and chamfered slots (Discussion #2478)", () => {
+  beforeAll(async () => {
+    const runtime = await manifoldModule();
+    runtime.setup();
+    rememberManifoldRuntime(runtime);
+  });
+
+  const depth = DEFAULT_SKADIS_BOARD + DEFAULT_SKADIS_SPACER;
+  const board = (extra: Partial<WorkplaneShape> = {}) => ({ width: 600, height: 400, depth, skadisPart: "board" as const, skadisClearance: DEFAULT_SKADIS_CLEARANCE, ...extra });
+
+  /** How many separate bodies the geometry holds: triangles joined by shared corners. */
+  const bodies = (geometry: THREE.BufferGeometry) => {
+    const p = geometry.getAttribute("position").array as Float32Array;
+    const parent = new Map<string, string>();
+    const find = (key: string): string => {
+      let root = key;
+      while (parent.get(root) !== root) root = parent.get(root)!;
+      parent.set(key, root);
+      return root;
+    };
+    const key = (at: number) => `${Math.round(p[at] * 1e3)},${Math.round(p[at + 1] * 1e3)},${Math.round(p[at + 2] * 1e3)}`;
+    for (let at = 0; at < p.length; at += 9) {
+      const corners = [key(at), key(at + 3), key(at + 6)];
+      corners.forEach((corner) => { if (!parent.has(corner)) parent.set(corner, corner); });
+      parent.set(find(corners[1]), find(corners[0]));
+      parent.set(find(corners[2]), find(corners[0]));
+    }
+    return new Set([...parent.keys()].map(find)).size;
+  };
+
+  it("keeps the board whole without a bed, or when it fits the bed", () => {
+    expect(normalizeSkadisSplitBed(undefined)).toBe(0);
+    expect(normalizeSkadisSplitBed(0)).toBe(0);
+    expect(normalizeSkadisSplitBed(20)).toBe(MIN_SKADIS_SPLIT_BED);
+    expect(normalizeSkadisSplitBed(5000)).toBe(MAX_SKADIS_SPLIT_BED);
+    expect(skadisBoardPieces(600, 400, 0).pieces).toHaveLength(1);
+    expect(skadisBoardPieces(250, 250, 256).pieces).toHaveLength(1);
+  });
+
+  it("cuts between the slots into pieces that fit the bed with their tongues, every neighbour joined", () => {
+    const split = skadisBoardPieces(600, 400, DEFAULT_SKADIS_SPLIT_BED, DEFAULT_SKADIS_CLEARANCE);
+    expect(split.cutsX).toHaveLength(2);
+    expect(split.cutsY).toHaveLength(1);
+    expect(split.pieces).toHaveLength(6);
+    expect(split.largest.width).toBeLessThanOrEqual(DEFAULT_SKADIS_SPLIT_BED);
+    expect(split.largest.height).toBeLessThanOrEqual(DEFAULT_SKADIS_SPLIT_BED);
+    const layout = skadisBoardLayout(600, 400, DEFAULT_SKADIS_CLEARANCE);
+    const slotWidth = SKADIS_SLOT_WIDTH + 2 * DEFAULT_SKADIS_CLEARANCE;
+    const slotHeight = 15 + 2 * DEFAULT_SKADIS_CLEARANCE;
+    // No cut runs through a slot.
+    for (const slot of layout.slots) {
+      for (const cut of split.cutsX) expect(Math.abs(slot.x - cut)).toBeGreaterThan(slotWidth / 2 + 1);
+      for (const cut of split.cutsY) expect(Math.abs(slot.y - cut)).toBeGreaterThan(slotHeight / 2 + 1);
+    }
+    // No tongue, with its play, comes near a slot or a screw boss.
+    for (const joint of split.joints) {
+      const ring = skadisJointRing(joint, SKADIS_JOINT_PLAY);
+      const xs = ring.map(([x]) => x);
+      const ys = ring.map(([, y]) => y);
+      const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
+      for (const slot of layout.slots) {
+        const apart = slot.x + slotWidth / 2 < x0 || slot.x - slotWidth / 2 > x1 || slot.y + slotHeight / 2 < y0 || slot.y - slotHeight / 2 > y1;
+        expect(apart).toBe(true);
+      }
+      for (const screw of layout.screws) expect(Math.hypot(Math.max(x0 - screw.x, 0, screw.x - x1), Math.max(y0 - screw.y, 0, screw.y - y1))).toBeGreaterThan(SKADIS_BOSS_DIAMETER / 2);
+    }
+    // Every two pieces side by side share at least one joint.
+    for (const a of split.pieces) {
+      for (const b of split.pieces) {
+        const right = Math.abs(a.x1 - b.x0) < 1e-6 && a.y0 === b.y0;
+        const above = Math.abs(a.y1 - b.y0) < 1e-6 && a.x0 === b.x0;
+        if (right) expect(split.joints.some((joint) => joint.axis === "x" && Math.abs(joint.at - a.x1) < 1e-6 && joint.along > a.y0 && joint.along < a.y1)).toBe(true);
+        if (above) expect(split.joints.some((joint) => joint.axis === "y" && Math.abs(joint.at - a.y1) < 1e-6 && joint.along > a.x0 && joint.along < a.x1)).toBe(true);
+      }
+    }
+  });
+
+  it("builds the pieces as closed bodies in place, with play between them, as big as the whole board", () => {
+    const whole = createSkadisGeometry(board());
+    const geometry = createSkadisGeometry(board({ skadisSplitBed: DEFAULT_SKADIS_SPLIT_BED }));
+    expect(openEdges(geometry)).toBe(0);
+    expect(bodies(geometry)).toBe(6);
+    const box = geometry.boundingBox!;
+    expect(box.max.x - box.min.x).toBeCloseTo(600, 1);
+    expect(box.max.y - box.min.y).toBeCloseTo(400, 1);
+    // The play takes a little: 0.2 mm along every cut and round every tongue, through the board.
+    const lost = signedVolume(whole) - signedVolume(geometry);
+    expect(lost).toBeGreaterThan(0);
+    expect(lost).toBeLessThan((2 * 400 + 600 + 6 * 40) * 2 * SKADIS_JOINT_PLAY * DEFAULT_SKADIS_BOARD * 1.2);
+  });
+
+  it("chamfers the slots' front edges by the given size, held to half the board", () => {
+    expect(normalizeSkadisSlotChamfer(undefined)).toBe(0);
+    expect(normalizeSkadisSlotChamfer(9)).toBe(MAX_SKADIS_SLOT_CHAMFER);
+    expect(normalizeSkadisSlotChamfer(2, 3)).toBe(1.5);
+    const shape = { width: 120, height: 100, depth, skadisPart: "board" as const, skadisClearance: 0 };
+    const plain = createSkadisGeometry(shape);
+    const chamfered = createSkadisGeometry({ ...shape, skadisSlotChamfer: 1 });
+    expect(openEdges(chamfered)).toBe(0);
+    const layout = skadisBoardLayout(120, 100, 0);
+    // Each slot loses a ring of a right triangle, 1 mm a side, along its edge (the round ends a little more inside).
+    const perimeter = 2 * (SKADIS_SLOT_HEIGHT - SKADIS_SLOT_WIDTH) + Math.PI * SKADIS_SLOT_WIDTH;
+    const expected = layout.slots.length * perimeter * 0.5;
+    const lost = signedVolume(plain) - signedVolume(chamfered);
+    expect(lost).toBeGreaterThan(expected * 0.9);
+    expect(lost).toBeLessThan(expected * 1.3);
+    // The back face keeps its slots as they were: nothing is wider there.
+    expect(chamfered.boundingBox!.max.z).toBeCloseTo(plain.boundingBox!.max.z, 3);
+  });
+
+  it("splits and chamfers together", () => {
+    const geometry = createSkadisGeometry(board({ width: 300, height: 300, skadisSplitBed: 200, skadisSlotChamfer: 0.8 }));
+    expect(openEdges(geometry)).toBe(0);
+    expect(bodies(geometry)).toBe(4);
+  });
+
+  it("comes from the library with the split and chamfer only for the board", () => {
+    const asset = libraryShapeAssets.find((entry) => entry.id === "skadisBoard")!;
+    const shape = makeShapeFromAsset(asset, { x: 0, z: 0 }, { skadisSplitBed: 256, skadisSlotChamfer: 0.6 });
+    expect(shape).toMatchObject({ skadisSplitBed: 256, skadisSlotChamfer: 0.6 });
+    const plain = makeShapeFromAsset(asset, { x: 0, z: 0 });
+    expect(plain.skadisSplitBed).toBeUndefined();
+    expect(plain.skadisSlotChamfer).toBeUndefined();
   });
 });
