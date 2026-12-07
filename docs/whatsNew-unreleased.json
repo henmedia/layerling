@@ -15,5 +15,22 @@
       "de": "Auf der Startseite erreichten Entf, Strg+Z oder der Buchstabe eines Werkzeugs noch den zuletzt geöffneten Entwurf dahinter und änderten ihn unbemerkt. Jetzt wirken die Tasten des Editors nur, solange er vorne ist.\n\nEscape legt Maßband, Schnittansicht oder ein Werkzeugfenster weg und lässt die Auswahl stehen, Strg+S speichert auch aus der Anleitung und den anderen Fenstern, und [ und ] stellen die Pinselgröße auch mit AltGr ein.",
       "ar": "في الصفحة الرئيسية كانت مفاتيح Delete وCtrl+Z وحرف الأداة تصل إلى آخر تصميم مفتوح خلفها وتغيّره دون أن تراه. الآن تعمل مفاتيح المحرر فقط حين يكون في الأمام.\n\nيُغلق Escape شريط القياس أو عرض المقطع أو نافذة أداة ويُبقي تحديدك، ويحفظ Ctrl+S من الدليل والنوافذ الأخرى أيضًا، ويضبط [ و ] حجم الفرشاة مع AltGr كذلك."
     }
+  },
+  {
+    "topic": {
+      "en": "Speed",
+      "de": "Tempo",
+      "ar": "السرعة"
+    },
+    "title": {
+      "en": "Large STL files: quicker in and out, with far less memory",
+      "de": "Große STL-Dateien: schneller rein und raus, mit viel weniger Speicher",
+      "ar": "ملفات STL الكبيرة: استيراد وتصدير أسرع وبذاكرة أقل بكثير"
+    },
+    "body": {
+      "en": "This is about single steps with very large imported meshes, not layerling as a whole.\n\nExporting imported meshes as STL needed about half a gigabyte of memory for 500,000 triangles and a whole gigabyte for a million. It now needs roughly a third of that and is three to four times quicker (500,000 triangles: 0.5 s before, 0.12 s now). The file is exactly the same. This holds for meshes that stand apart with no hole among them; everything else is exported as before.\n\nImporting a large STL is about twice as quick and needs less than half the memory while it is read.",
+      "de": "Es geht um einzelne Schritte mit sehr großen importierten Netzen, nicht um layerling insgesamt.\n\nDer STL-Export importierter Netze brauchte bei 500.000 Dreiecken etwa ein halbes Gigabyte Speicher, bei einer Million ein ganzes. Jetzt ist es rund ein Drittel davon, und der Export ist drei- bis viermal so schnell (500.000 Dreiecke: vorher 0,5 s, jetzt 0,12 s). Die Datei ist genau dieselbe. Das gilt für Netze, die einzeln stehen und kein Loch dabei haben; alles andere wird wie bisher exportiert.\n\nDer Import einer großen STL ist etwa doppelt so schnell und braucht beim Einlesen weniger als die Hälfte des Speichers.",
+      "ar": "يتعلق هذا بخطوات منفردة مع شبكات مستوردة كبيرة جدًا، وليس بـ layerling ككل.\n\nكان تصدير الشبكات المستوردة بصيغة STL يحتاج إلى نحو نصف غيغابايت من الذاكرة لـ 500,000 مثلث وغيغابايت كامل لمليون مثلث. الآن يحتاج إلى نحو ثلث ذلك وهو أسرع بثلاث إلى أربع مرات (500,000 مثلث: 0.5 ثانية سابقًا، 0.12 ثانية الآن). الملف هو نفسه تمامًا. ينطبق ذلك على الشبكات المنفصلة عن بعضها دون ثقب بينها؛ وكل ما عدا ذلك يُصدَّر كما كان.\n\nاستيراد ملف STL كبير أسرع بنحو الضعف ويحتاج إلى أقل من نصف الذاكرة أثناء القراءة."
+    }
   }
 ]

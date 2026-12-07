@@ -1,11 +1,13 @@
 import * as THREE from "three";
 import { disposeBoundsTree } from "three-mesh-bvh";
 import { colorSeparatedExportMeshes, exportBodiesWithLooseHoles, exportColorOrder, exportFaceColors, multicolorExportSolids, resolvedExportColor, unionOverlappingExportMeshes } from "@/lib/editorBooleans";
-import type { MeshData } from "@/lib/editorMeshCore";
+import { importedMeshWorldPositions, type MeshData } from "@/lib/editorMeshCore";
+import { overlappingExportClusters, type ExportBounds } from "@/lib/exportUnion";
 import { exportMeshesToObjBytes } from "@/lib/objExport";
 import { paintedExportFaceColors } from "@/lib/paintMesh";
-import { exportMeshesToStl } from "@/lib/stlExport";
+import { exportMeshesToStl, exportTriangleSoupsToStl, type StlExportSoup } from "@/lib/stlExport";
 import { exportMeshesTo3mfAsync } from "@/lib/threemfExport";
+import { isNonSolidShape, mirroredAxisCount } from "@/lib/workplaneShapes";
 import type { WorkplaneShape } from "@/types/layerling";
 
 export type MeshExportFormat = "stl" | "3mf" | "obj";
@@ -33,6 +35,60 @@ export type MeshExportFile = {
  * (meshExportFileOffThread in lib/geometryWorker.ts): on the page it held the editor for seconds on a large design.
  */
 export async function meshExportFile(shapes: readonly WorkplaneShape[], format: MeshExportFormat, title: string, thumbnail?: Uint8Array): Promise<MeshExportFile> {
+  return (format === "stl" ? importedMeshesStlFile(shapes) : null) ?? joinedMeshExportFile(shapes, format, title, thumbnail);
+}
+
+/** As meshBounds reads them off a mesh's corners: a corner that is not a number is left out, none at all gives null. */
+function soupBounds(positions: Float64Array): ExportBounds | null {
+  let minX = Number.POSITIVE_INFINITY, minY = Number.POSITIVE_INFINITY, minZ = Number.POSITIVE_INFINITY;
+  let maxX = Number.NEGATIVE_INFINITY, maxY = Number.NEGATIVE_INFINITY, maxZ = Number.NEGATIVE_INFINITY;
+  for (let at = 0; at < positions.length; at += 3) {
+    const x = positions[at], y = positions[at + 1], z = positions[at + 2];
+    if (!Number.isFinite(x) || !Number.isFinite(y) || !Number.isFinite(z)) continue;
+    minX = Math.min(minX, x);
+    minY = Math.min(minY, y);
+    minZ = Math.min(minZ, z);
+    maxX = Math.max(maxX, x);
+    maxY = Math.max(maxY, y);
+    maxZ = Math.max(maxZ, z);
+  }
+  if (![minX, minY, minZ, maxX, maxY, maxZ].every(Number.isFinite)) return null;
+  return { minX, minY, minZ, maxX, maxY, maxZ };
+}
+
+/**
+ * The STL of bodies that are all imported meshes standing apart, with no hole among them: nothing is cut and
+ * nothing joined, so the file is their triangles as they stand in the world. Written straight off their numbers,
+ * it is byte for byte the file the long way writes (meshExportFile.test.ts holds the two together), without that
+ * way's array for every corner and every triangle: for a mesh of half a million triangles those took half a
+ * gigabyte while the file was made. Null for anything else: a hole, a body that is no plain imported mesh (or one
+ * with a taper, a twist or a slope, which move its corners first), or bodies that touch.
+ */
+export function importedMeshesStlFile(shapes: readonly WorkplaneShape[]): MeshExportFile | null {
+  const bodies = shapes.filter((shape) => !isNonSolidShape(shape));
+  if (bodies.length === 0 || bodies.some((shape) => shape.hole)) return null;
+  const soups: StlExportSoup[] = [];
+  const bounds: Array<ExportBounds | null> = [];
+  for (const shape of bodies) {
+    if ((shape.importedMesh?.positions.length ?? 0) % 9 !== 0) return null;
+    const positions = importedMeshWorldPositions(shape);
+    if (!positions) return null;
+    soups.push({ positions, reversed: mirroredAxisCount(shape) % 2 === 1 });
+    bounds.push(soupBounds(positions));
+  }
+  if (overlappingExportClusters(bounds).some((cluster) => cluster.length > 1)) return null;
+  return {
+    bytes: new Uint8Array(exportTriangleSoupsToStl(soups)),
+    bodies: soups.length,
+    triangles: soups.reduce((total, soup) => total + soup.positions.length / 9, 0),
+    merged: 0,
+    failed: 0,
+    splinters: 0,
+  };
+}
+
+/** The long way, for every format and every body: see meshExportFile. */
+export async function joinedMeshExportFile(shapes: readonly WorkplaneShape[], format: MeshExportFormat, title: string, thumbnail?: Uint8Array): Promise<MeshExportFile> {
   const { solids: cutSolids, meshes, cut: wasCut, holeCutsFailed } = await exportBodiesWithLooseHoles(shapes, { painted: format !== "stl" });
   const joined = await (format === "stl" ? unionOverlappingExportMeshes(cutSolids, meshes, wasCut) : colorSeparatedExportMeshes(cutSolids, meshes, wasCut));
   const partFaceColors = (mesh: MeshData, sourceIndex: number) => {

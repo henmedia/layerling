@@ -2,7 +2,6 @@ import * as THREE from "three";
 import { STLLoader } from "three/examples/jsm/loaders/STLLoader.js";
 import { reportedMeshExtent } from "@/lib/importedMeshBase";
 import { createLocalId } from "@/lib/localIds";
-import { zUpToLayerling } from "@/lib/meshCoordinates";
 import type { WorkplaneShape } from "@/types/layerling";
 
 const stlLoader = new STLLoader();
@@ -40,8 +39,8 @@ export type MeshPlacement = { keepPosition?: boolean; /** The colour of a body w
 
 export function importedShapeFromTriangleSoup(
   fileName: string,
-  rawPositions: number[],
-  rawNormals: number[] | undefined,
+  rawPositions: ArrayLike<number>,
+  rawNormals: ArrayLike<number> | undefined,
   sourceFormat: NonNullable<WorkplaneShape["importedMesh"]>["sourceFormat"] = "stl",
   placement: MeshPlacement = {},
 ): WorkplaneShape {
@@ -78,13 +77,19 @@ export function importedShapeFromTriangleSoup(
   }
 
   const scale = 1;
-  const positions: number[] = [];
-  const normals: number[] = [];
+  // Made at their full length: a list that grows as it is filled is copied over and over on the way, and ends with
+  // room for up to half as many numbers again that it never gives back.
+  const positions = new Array<number>(count * 3);
+  const normals = new Array<number>(withNormals ? count * 3 : 0);
 
   for (let i = 0; i < count; i += 1) {
-    positions.push((f32(rawPositions[i * 3]) - center.x) * scale, (f32(rawPositions[i * 3 + 1]) - box.min.y) * scale, (f32(rawPositions[i * 3 + 2]) - center.z) * scale);
+    positions[i * 3] = (f32(rawPositions[i * 3]) - center.x) * scale;
+    positions[i * 3 + 1] = (f32(rawPositions[i * 3 + 1]) - box.min.y) * scale;
+    positions[i * 3 + 2] = (f32(rawPositions[i * 3 + 2]) - center.z) * scale;
     if (withNormals) {
-      normals.push(f32(rawNormals![i * 3]), f32(rawNormals![i * 3 + 1]), f32(rawNormals![i * 3 + 2]));
+      normals[i * 3] = f32(rawNormals![i * 3]);
+      normals[i * 3 + 1] = f32(rawNormals![i * 3 + 1]);
+      normals[i * 3 + 2] = f32(rawNormals![i * 3 + 2]);
     }
   }
 
@@ -137,12 +142,17 @@ export function importedShapeFromStl(fileName: string, buffer: ArrayBuffer, opti
   // Only read: the loader's own geometry, not a copy of it.
   const geometry = rawGeometry.index ? rawGeometry.toNonIndexed() : rawGeometry;
   const position = geometry.getAttribute("position");
-  const rawPositions: number[] = [];
+  // The file's numbers are Float32, and turning them Z-up only changes their places and a sign: a Float32 list holds
+  // them as they are, in half the room of a plain list and without that list's growing.
+  const rawPositions = new Float32Array(position.count * 3);
   const usesLayerlingYUp = options.yUp === true || stlUsesLayerlingYUp(buffer);
 
   for (let i = 0; i < position.count; i += 1) {
-    const sourcePosition: [number, number, number] = [position.getX(i), position.getY(i), position.getZ(i)];
-    rawPositions.push(...(usesLayerlingYUp ? sourcePosition : zUpToLayerling(sourcePosition)));
+    const x = position.getX(i), y = position.getY(i), z = position.getZ(i);
+    rawPositions[i * 3] = x;
+    // zUpToLayerling: x, z, -y.
+    rawPositions[i * 3 + 1] = usesLayerlingYUp ? y : z;
+    rawPositions[i * 3 + 2] = usesLayerlingYUp ? z : -y;
   }
   if (geometry !== rawGeometry) geometry.dispose();
   rawGeometry.dispose();
