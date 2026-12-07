@@ -102,6 +102,7 @@ export const GUIDE_SECTIONS = {
   patties: { chapter: "shapes", "pt-br": "patties-uma-placa-com-padrao", de: "patties-eine-musterplatte", en: "patties-a-pattern-plate", nl: "patties-een-patroonplaat", fr: "patties-une-plaque-a-motif", ru: "patties-plastina-s-uzorom", cs: "patties-deska-se-vzorem", sl: "patties-plosca-z-vzorcem", es: "patties-una-placa-con-patron", sv: "patties-en-moensterplatta" },
   // The heading is "Wall-System" in every language.
   pictureFrame: { chapter: "shapes", en: "a-picture-frame", cs: "ramecek-na-obrazky", da: "en-billedramme", de: "ein-bilderrahmen", es: "un-marco-de-fotos", fi: "kuvakehys", fr: "un-cadre-photo", hu: "egy-kepkeret", it: "una-cornice", ms: "bingkai-gambar", nb: "en-bilderamme", nl: "een-fotolijst", pl: "ramka-na-zdjecie", "pt-br": "um-porta-retrato", "pt-pt": "uma-moldura", ro: "o-rama-foto", ru: "ramka-dlya-foto", sl: "okvir-za-sliko", sv: "en-tavelram", tr: "bir-resim-cercevesi" },
+  windowFrame: { chapter: "shapes", en: "a-window-frame", cs: "okenni-ram", da: "en-vinduesramme", de: "ein-fensterrahmen", es: "un-marco-de-ventana", fi: "ikkunankehys", fr: "un-cadre-de-fenetre", hu: "ablakkeret", it: "un-telaio-di-finestra", ms: "bingkai-tingkap", nb: "en-vindusramme", nl: "een-raamkozijn", pl: "rama-okienna", "pt-br": "um-caixilho-de-janela", "pt-pt": "um-caixilho-de-janela", ro: "o-rama-de-fereastra", ru: "okonnaya-rama", sl: "okenski-okvir", sv: "en-foensterram", tr: "bir-pencere-cercevesi" },
   skadis: { chapter: "threads", "pt-br": "wall-system", de: "wall-system", en: "wall-system", nl: "wall-system", ru: "wall-system", cs: "wall-system", sl: "wall-system", hu: "wall-system", es: "wall-system", sv: "wall-system" },
   gridfinity: { chapter: "threads", "pt-br": "gridfinity", de: "gridfinity", en: "gridfinity", nl: "gridfinity", ru: "gridfinity", cs: "gridfinity", sl: "gridfinity", hu: "gridfinity", es: "gridfinity", sv: "gridfinity" },
   hinge: { chapter: "threads", "pt-br": "dobradica", de: "scharnier", en: "hinge", nl: "scharnier", ru: "petlya", cs: "pant", sl: "tecaj", hu: "zsaner", es: "bisagra", sv: "gangjaern" },
@@ -265,6 +266,8 @@ export function guideSectionForShape(shape: GuideShape): GuideSection {
       return "patties";
     case "pictureFrame":
       return "pictureFrame";
+    case "windowFrame":
+      return "windowFrame";
     case "honeycomb":
       // No longer a shape of its own: the hole pattern tool took its place (#223).
       return "holePattern";

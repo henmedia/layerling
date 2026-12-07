@@ -1098,6 +1098,10 @@ export function workplaneShapesEqual(a: WorkplaneShape, b: WorkplaneShape) {
     a.archPartCutout === b.archPartCutout &&
     a.archPartSmoothTexture === b.archPartSmoothTexture &&
     pictureFrameSettingsEqual(a.pictureFrame, b.pictureFrame) &&
+    a.windowFrameColumns === b.windowFrameColumns &&
+    a.windowFrameRows === b.windowFrameRows &&
+    a.windowFrameBorder === b.windowFrameBorder &&
+    a.windowFrameDivider === b.windowFrameDivider &&
     a.torusTubeRatio === b.torusTubeRatio &&
     a.torusAngle === b.torusAngle &&
     a.torusRingAngle === b.torusRingAngle &&

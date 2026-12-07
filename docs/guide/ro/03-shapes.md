@@ -361,3 +361,14 @@ Așază întâi elementele, apoi dă-i peretelui textura de suprafață: cărăm
 4. Pentru o lumină în casă, setează {{ui:archPart.wall}} la grosimea peretelui (aici 4 mm) și fă clic pe {{ui:archPart.addCutout}}. Selectează peretele și decupajul și fă clic pe {{ui:editor.tool.group}} ([[Ctrl]]+[[G]]): acum peretele are deschiderea din spatele geamurilor.
 5. Selectează peretele, deschide {{ui:inspector.surfaceTexture}} și alege {{ui:surfaceTexture.bricks}}. Cărămizile se opresc în jurul ferestrei, iar ea păstrează un pat neted pe care să fie lipită.
 6. Printează fereastra culcată pe spate, așa cum stă un element nou, și lipește-o pe patul ei. Sau printeaz-o împreună cu peretele, cu peretele culcat pe spate: glafurile înclinate nu au nevoie de suporturi.
+
+### O ramă de fereastră
+
+{{ui:shape.windowFrame}} este o ramă plată cu ochiuri de aceeași mărime, la milimetru: o fereastră de birou la scara N, un șir de ferestre de fabrică, o fereastră cu șprosuri. O găsești la {{ui:library.section.architecture}}. {{ui:prop.width}} și {{ui:windowFrame.windowHeight}} sunt dimensiunile exterioare ale ferestrei, {{ui:windowFrame.depth}} grosimea ei. Stă culcată pe spate, așa cum se imprimă.
+
+- {{ui:windowFrame.columns}} și {{ui:windowFrame.rows}}: 3 și 1 sunt trei ochiuri unul lângă altul, 1 și 3 trei ochiuri unul peste altul, 2 și 3 o fereastră cu șase geamuri.
+- {{ui:windowFrame.border}} este lățimea din jurul ochiurilor, {{ui:windowFrame.divider}} lățimea barelor dintre ele.
+
+Ochiurile își împart ce rămâne și sunt toate la fel de mari. Rândul de sub {{ui:windowFrame.divider}} dă lumina fiecărui ochi. Când numerele nu lasă loc, spune câte ochiuri încap, iar rama rămâne plină până când încap. Avertizează și când o margine sau o bară e mai subțire de 0,4 mm, o linie a unei duze obișnuite. Marginea și barele își păstrează lățimea când schimbi mărimea mai târziu, tastând sau cu mânerele.
+
+Exemplu: 18 × 8 mm cu 3 ochiuri unul lângă altul, o margine de 1 mm și montanți de 0,8 mm dau ochiuri de 4,8 × 6 mm.

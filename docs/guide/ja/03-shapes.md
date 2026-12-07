@@ -361,3 +361,14 @@ layerling でのパーツ作りは、どれもシェイプから始まります�
 4. 家の中に明かりを入れるなら、{{ui:archPart.wall}}を壁の厚さ（ここでは 4 mm）にして、{{ui:archPart.addCutout}}をクリックします。壁と切り抜きを選んで{{ui:editor.tool.group}}（[[Ctrl]]+[[G]]）をクリックすると、壁の窓ガラスのうしろに開口ができます。
 5. 壁を選び、{{ui:inspector.surfaceTexture}}を開いて{{ui:surfaceTexture.bricks}}を選びます。レンガは窓のまわりで止まり、窓をはりつけるためのなめらかな台が残ります。
 6. 窓は新しいパーツと同じようにあおむけで印刷し、台の上に接着します。または、壁をあおむけに寝かせて、窓を壁といっしょに印刷します。ななめの窓台にサポートはいりません。
+
+### 窓枠
+
+{{ui:shape.windowFrame}} は、同じ大きさの開口を持つ平らな枠で、ミリ単位で寸法を決められます。N ゲージの事務所の窓、工場の窓の列、桟の入った窓などに使えます。{{ui:library.section.architecture}} にあります。{{ui:prop.width}} と {{ui:windowFrame.windowHeight}} が窓の外寸、{{ui:windowFrame.depth}} がその厚さです。印刷するときと同じく、背を下にして置かれます。
+
+- {{ui:windowFrame.columns}} と {{ui:windowFrame.rows}}：3 と 1 で横に 3 つ、1 と 3 で縦に 3 つ、2 と 3 で 6 枚ガラスの窓になります。
+- {{ui:windowFrame.border}} は開口のまわりの幅、{{ui:windowFrame.divider}} は開口のあいだの桟の幅です。
+
+開口は残りを分け合い、すべて同じ大きさになります。{{ui:windowFrame.divider}} の下の行に各開口の内寸が出ます。数値に余裕がないときは、いくつ入るかを示し、入るまで枠は閉じたままです。縁や桟が 0.4 mm（一般的なノズルの 1 本の線）より細いときも警告します。あとで入力やハンドルで大きさを変えても、縁と桟の幅は変わりません。
+
+例：18 × 8 mm、横に 3 つの開口、縁 1 mm、桟 0.8 mm なら、開口は 4.8 × 6 mm です。

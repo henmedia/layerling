@@ -361,3 +361,14 @@ Letakkan bahagian dahulu, kemudian berikan dinding tekstur permukaannya: bata, b
 4. Untuk lampu di dalam rumah, tetapkan {{ui:archPart.wall}} kepada ketebalan dinding (4 mm di sini) dan klik {{ui:archPart.addCutout}}. Pilih dinding dan potongan itu, kemudian klik {{ui:editor.tool.group}} ([[Ctrl]]+[[G]]): kini dinding mempunyai bukaan di belakang kaca tingkap.
 5. Pilih dinding, buka {{ui:inspector.surfaceTexture}} dan pilih {{ui:surfaceTexture.bricks}}. Bata berhenti di sekeliling tingkap, dan tingkap kekal dengan alas licin untuk dilekatkan.
 6. Cetak tingkap dalam keadaan terbaring di atas belakangnya, seperti bahagian baharu terletak, dan lekatkan pada alasnya. Atau cetak ia bersama dinding, dengan dinding terbaring di atas belakangnya: ambang tingkap yang condong tidak memerlukan penyokong.
+
+### Bingkai tingkap
+
+{{ui:shape.windowFrame}} ialah bingkai rata dengan bukaan yang sama saiz, tepat hingga milimeter: tingkap pejabat dalam skala N, sebaris tingkap kilang, tingkap berjeriji. Anda menemuinya di bawah {{ui:library.section.architecture}}. {{ui:prop.width}} dan {{ui:windowFrame.windowHeight}} ialah ukuran luar tingkap, {{ui:windowFrame.depth}} ketebalannya. Ia berbaring telentang, seperti ia dicetak.
+
+- {{ui:windowFrame.columns}} dan {{ui:windowFrame.rows}}: 3 dan 1 ialah tiga bukaan sebelah-menyebelah, 1 dan 3 tiga bukaan atas-bawah, 2 dan 3 tingkap enam kaca.
+- {{ui:windowFrame.border}} ialah lebar di sekeliling bukaan, {{ui:windowFrame.divider}} lebar palang di antaranya.
+
+Bukaan berkongsi baki ruang dan semuanya sama saiz. Baris di bawah {{ui:windowFrame.divider}} memberi ukuran bersih setiap bukaan. Jika nombor tidak meninggalkan ruang, ia memberitahu berapa bukaan yang muat, dan bingkai kekal tertutup sehingga ia muat. Ia juga memberi amaran apabila tepi atau palang lebih nipis daripada 0.4 mm, satu garisan muncung biasa. Tepi dan palang kekal lebarnya apabila anda menukar saiz kemudian, ditaip atau dengan pemegang.
+
+Contoh: 18 × 8 mm dengan 3 bukaan sebelah-menyebelah, tepi 1 mm dan pemisah 0.8 mm memberi bukaan 4.8 × 6 mm.

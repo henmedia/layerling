@@ -357,3 +357,14 @@ layerling 里的每个零件都从一个形状开始。用这些形状，你可�
 4. 若要在房屋里装灯，把 {{ui:archPart.wall}} 设为墙的厚度（这里是 4 mm），然后点击 {{ui:archPart.addCutout}}。选中墙和开孔，点击 {{ui:editor.tool.group}}（[[Ctrl]]+[[G]]）：现在墙上就有了玻璃后面的开口。
 5. 选中墙，打开 {{ui:inspector.surfaceTexture}}，选择 {{ui:surfaceTexture.bricks}}。砖块会在窗户周围停下，窗户保留一块平滑的底面用于粘贴。
 6. 让窗户背面朝下打印，就像新部件躺着的样子，然后把它粘到底面上。也可以让墙背面朝下，把窗户和墙一起打印：倾斜的窗台不需要支撑。
+
+### 窗框
+
+{{ui:shape.windowFrame}} 是带有同样大小开口的平板窗框，尺寸精确到毫米：N 比例的办公室窗、一排厂房窗、带窗棂的窗。它在 {{ui:library.section.architecture}} 下。{{ui:prop.width}} 和 {{ui:windowFrame.windowHeight}} 是窗的外形尺寸，{{ui:windowFrame.depth}} 是厚度。它像打印时那样背面朝下平躺。
+
+- {{ui:windowFrame.columns}} 和 {{ui:windowFrame.rows}}：3 和 1 是并排三个开口，1 和 3 是上下三个开口，2 和 3 是六格玻璃的窗。
+- {{ui:windowFrame.border}} 是开口四周的宽度，{{ui:windowFrame.divider}} 是开口之间窗棂的宽度。
+
+开口平分剩下的空间，大小全都一样。{{ui:windowFrame.divider}} 下方的一行给出每个开口的净尺寸。数字放不下时，它会说明能放几个，窗框在放得下之前保持封闭。边框或窗棂细于 0.4 mm（常见喷嘴的一条线）时也会提醒。之后用输入或手柄改变尺寸时，边框和窗棂的宽度保持不变。
+
+例：18 × 8 mm，并排 3 个开口，边框 1 mm，窗棂 0.8 mm，得到 4.8 × 6 mm 的开口。

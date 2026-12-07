@@ -361,3 +361,14 @@ layerling의 모든 파트는 도형에서 시작합니다. 도형을 조합하�
 4. 집 안에 조명을 넣으려면 {{ui:archPart.wall}}을 벽 두께(여기서는 4 mm)로 설정하고 {{ui:archPart.addCutout}}를 클릭합니다. 벽과 절개부를 선택하고 {{ui:editor.tool.group}}([[Ctrl]]+[[G]])를 클릭하면 벽에 유리창 뒤의 개구부가 생깁니다.
 5. 벽을 선택하고 {{ui:inspector.surfaceTexture}}를 열어 {{ui:surfaceTexture.bricks}}을 고릅니다. 벽돌은 창문 둘레에서 멈추고, 창문을 붙일 매끄러운 바닥이 남습니다.
 6. 창문은 새 부품이 놓인 그대로 등을 대고 눕혀 출력한 뒤 그 바닥에 붙입니다. 또는 벽을 등을 대고 눕힌 채 창문을 벽과 함께 출력할 수도 있습니다. 경사진 창턱에는 서포트가 필요 없습니다.
+
+### 창틀
+
+{{ui:shape.windowFrame}}은 같은 크기의 개구부가 있는 평평한 틀로, 밀리미터 단위로 맞출 수 있습니다. N 스케일의 사무실 창, 공장 창 한 줄, 살이 있는 창에 씁니다. {{ui:library.section.architecture}}에 있습니다. {{ui:prop.width}}와 {{ui:windowFrame.windowHeight}}는 창의 바깥 치수, {{ui:windowFrame.depth}}는 두께입니다. 출력할 때처럼 등을 대고 눕습니다.
+
+- {{ui:windowFrame.columns}}와 {{ui:windowFrame.rows}}: 3과 1은 나란히 세 개, 1과 3은 위아래로 세 개, 2와 3은 유리 여섯 장짜리 창입니다.
+- {{ui:windowFrame.border}}는 개구부 둘레의 폭, {{ui:windowFrame.divider}}은 그 사이 살의 폭입니다.
+
+개구부는 남는 공간을 나눠 모두 같은 크기가 됩니다. {{ui:windowFrame.divider}} 아래 줄에 각 개구부의 안치수가 나옵니다. 숫자에 여유가 없으면 몇 개가 들어가는지 알려 주고, 들어갈 때까지 틀은 막힌 채로 있습니다. 테두리나 살이 0.4 mm(일반 노즐의 한 줄)보다 얇아도 경고합니다. 나중에 입력이나 핸들로 크기를 바꿔도 테두리와 살의 폭은 그대로입니다.
+
+예: 18 × 8 mm에 나란히 개구부 3개, 테두리 1 mm, 살 0.8 mm이면 개구부는 4.8 × 6 mm입니다.

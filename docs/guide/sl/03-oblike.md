@@ -361,3 +361,14 @@ Najprej postavi dele, nato steni daj površinski vzorec: opeke, kamni, deske in 
 4. Za luč v hiši nastavi {{ui:archPart.wall}} na debelino stene (tukaj 4 mm) in klikni {{ui:archPart.addCutout}}. Izberi steno in izrez ter klikni {{ui:editor.tool.group}} ([[Ctrl]]+[[G]]): zdaj ima stena odprtino za stekli.
 5. Izberi steno, odpri {{ui:inspector.surfaceTexture}} in izberi {{ui:surfaceTexture.bricks}}. Opeke se končajo okoli okna, ki obdrži gladko podlago za lepljenje.
 6. Natisni okno na hrbtu, tako kot leži nov del, in ga prilepi na njegovo podlago. Ali pa ga natisni skupaj s steno, ki pri tem leži na hrbtu: poševne okenske police ne potrebujejo podpor.
+
+### Okenski okvir
+
+{{ui:shape.windowFrame}} je ploščat okvir z enako velikimi odprtinami, natančen na milimeter: pisarniško okno v merilu N, vrsta tovarniških oken, okno s prečkami. Najdeš ga pod {{ui:library.section.architecture}}. {{ui:prop.width}} in {{ui:windowFrame.windowHeight}} sta zunanji meri okna, {{ui:windowFrame.depth}} njegova debelina. Leži na hrbtu, tako kot se natisne.
+
+- {{ui:windowFrame.columns}} in {{ui:windowFrame.rows}}: 3 in 1 so tri odprtine druga ob drugi, 1 in 3 tri odprtine druga nad drugo, 2 in 3 okno s šestimi stekli.
+- {{ui:windowFrame.border}} je širina okoli odprtin, {{ui:windowFrame.divider}} širina prečk med njimi.
+
+Odprtine si razdelijo, kar ostane, in so vse enako velike. Vrstica pod {{ui:windowFrame.divider}} pove svetlo mero vsake odprtine. Če številke ne pustijo prostora, pove, koliko odprtin gre, in okvir ostane zaprt, dokler ne gredo. Opozori tudi, ko je rob ali prečka tanjša od 0,4 mm, ene linije običajne šobe. Rob in prečke obdržijo širino, ko pozneje spremeniš velikost, vtipkano ali z ročaji.
+
+Primer: 18 × 8 mm s 3 odprtinami drugo ob drugi, robom 1 mm in prečkami 0,8 mm da odprtine 4,8 × 6 mm.

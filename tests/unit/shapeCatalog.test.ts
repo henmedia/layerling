@@ -41,7 +41,7 @@ describe("shape catalog", () => {
     expect(kinds).toContain("heart");
     expect(kinds).toContain("crescent");
 
-    // Star, heart and crescent close the list with the pattern plate and the picture frame, just before the ruler.
+    // Star, heart and crescent close the list with the pattern plate, the picture frame and the window frame, just before the ruler.
     const starIndex = kinds.indexOf("star");
     const heartIndex = kinds.indexOf("heart");
     const crescentIndex = kinds.indexOf("crescent");
@@ -51,7 +51,8 @@ describe("shape catalog", () => {
     expect(crescentIndex).toBe(heartIndex + 1);
     expect(pattiesIndex).toBe(crescentIndex + 1);
     expect(kinds.indexOf("pictureFrame")).toBe(pattiesIndex + 1);
-    expect(rulerIndex).toBe(pattiesIndex + 2);
+    expect(kinds.indexOf("windowFrame")).toBe(pattiesIndex + 2);
+    expect(rulerIndex).toBe(pattiesIndex + 3);
     expect(rulerIndex).toBe(kinds.length - 1);
   });
 

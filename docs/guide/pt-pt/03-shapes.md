@@ -361,3 +361,14 @@ Coloca primeiro as peças e depois dá à parede a sua textura de superfície: t
 4. Para uma luz dentro da casa, define {{ui:archPart.wall}} com a espessura da parede (aqui 4 mm) e clica em {{ui:archPart.addCutout}}. Seleciona a parede e o recorte e clica em {{ui:editor.tool.group}} ([[Ctrl]]+[[G]]): agora a parede tem a abertura atrás dos vidros.
 5. Seleciona a parede, abre {{ui:inspector.surfaceTexture}} e escolhe {{ui:surfaceTexture.bricks}}. Os tijolos param à volta da janela, e esta mantém uma base lisa onde ser colada.
 6. Imprime a janela deitada de costas, como fica uma peça nova, e cola-a na sua base. Ou imprime-a juntamente com a parede, com a parede deitada de costas: os peitoris inclinados não precisam de suportes.
+
+### Um caixilho de janela
+
+{{ui:shape.windowFrame}} é um caixilho plano com vãos do mesmo tamanho, ao milímetro: uma janela de escritório à escala N, uma fila de janelas de fábrica, uma janela com pinázios. Está em {{ui:library.section.architecture}}. {{ui:prop.width}} e {{ui:windowFrame.windowHeight}} são a medida exterior da janela, {{ui:windowFrame.depth}} a espessura. Fica deitado de costas, tal como é impresso.
+
+- {{ui:windowFrame.columns}} e {{ui:windowFrame.rows}}: 3 e 1 são três vãos lado a lado, 1 e 3 três vãos uns sobre os outros, 2 e 3 uma janela de seis vidros.
+- {{ui:windowFrame.border}} é a largura à volta dos vãos, {{ui:windowFrame.divider}} a das barras entre eles.
+
+Os vãos repartem o que sobra e têm todos o mesmo tamanho. A linha sob {{ui:windowFrame.divider}} indica a medida livre de cada vão. Se os números não deixam espaço, indica quantos vãos cabem, e o caixilho fica fechado até caberem. Também avisa quando um rebordo ou barra tem menos de 0,4 mm, uma linha de um bico comum. Rebordo e barras mantêm a largura quando muda o tamanho mais tarde, escrito ou com as pegas.
+
+Exemplo: 18 × 8 mm com 3 vãos lado a lado, rebordo de 1 mm e divisórias de 0,8 mm dão vãos de 4,8 × 6 mm.

@@ -361,3 +361,14 @@ Coloca primero las piezas y luego da a la pared su textura de superficie: ladril
 4. Para una luz dentro de la casa, pon {{ui:archPart.wall}} al grosor de la pared (aquí 4 mm) y haz clic en {{ui:archPart.addCutout}}. Selecciona la pared y el hueco y haz clic en {{ui:editor.tool.group}} ([[Ctrl]]+[[G]]): ahora la pared tiene la abertura detrás de los cristales.
 5. Selecciona la pared, abre {{ui:inspector.surfaceTexture}} y elige {{ui:surfaceTexture.bricks}}. Los ladrillos se detienen alrededor de la ventana, y esta conserva un lecho liso donde pegarla.
 6. Imprime la ventana tumbada de espaldas, como queda una pieza nueva, y pégala sobre su lecho. O imprímela junto con la pared, con la pared tumbada de espaldas: los alféizares inclinados no necesitan soportes.
+
+### Un marco de ventana
+
+{{ui:shape.windowFrame}} es un marco plano con huecos del mismo tamaño, al milímetro: una ventana de oficina en escala N, una fila de ventanas de fábrica, una ventana con cuarterones. Está en {{ui:library.section.architecture}}. {{ui:prop.width}} y {{ui:windowFrame.windowHeight}} son la medida exterior de la ventana, {{ui:windowFrame.depth}} su grosor. Queda tumbado boca arriba, como se imprime.
+
+- {{ui:windowFrame.columns}} y {{ui:windowFrame.rows}}: 3 y 1 son tres huecos uno al lado del otro, 1 y 3 tres huecos uno encima del otro, 2 y 3 una ventana de seis cristales.
+- {{ui:windowFrame.border}} es el ancho alrededor de los huecos, {{ui:windowFrame.divider}} el de las barras entre ellos.
+
+Los huecos se reparten lo que queda y tienen todos el mismo tamaño. La línea bajo {{ui:windowFrame.divider}} da la medida de luz de cada hueco. Si los números no dejan sitio, dice cuántos huecos caben, y el marco queda cerrado hasta que quepan. También avisa cuando un borde o una barra mide menos de 0,4 mm, una línea de una boquilla normal. Borde y barras conservan su ancho cuando cambias el tamaño después, escribiendo o con los tiradores.
+
+Ejemplo: 18 × 8 mm con 3 huecos uno al lado del otro, un borde de 1 mm y parteluces de 0,8 mm dan huecos de 4,8 × 6 mm.

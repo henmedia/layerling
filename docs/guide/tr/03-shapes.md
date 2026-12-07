@@ -361,3 +361,14 @@ Yeni bir parça sırtüstü, yapıştırılan yüzü üzerinde yatar: en iyi yaz
 4. Evin içinde bir ışık için {{ui:archPart.wall}} değerini duvarın kalınlığına (burada 4 mm) ayarlayın ve {{ui:archPart.addCutout}} öğesine tıklayın. Duvarı ve kesimi seçip {{ui:editor.tool.group}} ([[Ctrl]]+[[G]]) öğesine tıklayın: duvarda artık camların arkasındaki açıklık var.
 5. Duvarı seçin, {{ui:inspector.surfaceTexture}} kartını açın ve {{ui:surfaceTexture.bricks}} seçeneğini seçin. Tuğlalar pencerenin çevresinde durur ve pencerenin yapıştırılacağı pürüzsüz bir yatak kalır.
 6. Pencereyi, yeni bir parçanın yattığı gibi sırtüstü yazdırın ve yatağına yapıştırın. Ya da duvar sırtüstü yatarken onu duvarla birlikte yazdırın: eğimli denizlikler destek gerektirmez.
+
+### Bir pencere çerçevesi
+
+{{ui:shape.windowFrame}}, aynı boyda açıklıkları olan, milimetresine kadar ölçülü düz bir çerçevedir: N ölçeğinde bir ofis penceresi, bir sıra fabrika penceresi, kayıtlı bir pencere. {{ui:library.section.architecture}} altında bulunur. {{ui:prop.width}} ve {{ui:windowFrame.windowHeight}} pencerenin dış ölçüsü, {{ui:windowFrame.depth}} kalınlığıdır. Basıldığı gibi sırtüstü yatar.
+
+- {{ui:windowFrame.columns}} ve {{ui:windowFrame.rows}}: 3 ve 1 yan yana üç açıklık, 1 ve 3 üst üste üç açıklık, 2 ve 3 altı camlı bir penceredir.
+- {{ui:windowFrame.border}} açıklıkların çevresindeki genişlik, {{ui:windowFrame.divider}} aralarındaki çıtaların genişliğidir.
+
+Açıklıklar kalanı paylaşır ve hepsi aynı boydadır. {{ui:windowFrame.divider}} altındaki satır her açıklığın net ölçüsünü verir. Sayılar yer bırakmazsa kaç açıklığın sığdığını söyler ve çerçeve, sığana kadar kapalı kalır. Bir kenar veya çıta 0,4 mm'den, yani yaygın bir nozülün tek çizgisinden inceyse de uyarır. Kenar ve çıtalar, boyutu sonradan yazarak ya da tutamaçlarla değiştirdiğinde genişliklerini korur.
+
+Örnek: yan yana 3 açıklıklı, 1 mm kenarlı ve 0,8 mm kayıtlı 18 × 8 mm'lik bir çerçeve 4,8 × 6 mm açıklıklar verir.

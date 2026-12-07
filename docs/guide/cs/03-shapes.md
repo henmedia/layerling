@@ -357,3 +357,14 @@ Nejdřív rozmísti díly, potom dej stěně texturu povrchu: cihly, kameny, prk
 4. Pro světlo uvnitř domu nastav {{ui:archPart.wall}} na tloušťku stěny (tady 4 mm) a klikni na {{ui:archPart.addCutout}}. Vyber stěnu a výřez a klikni na {{ui:editor.tool.group}} ([[Ctrl]]+[[G]]): stěna teď má otvor za skly.
 5. Vyber stěnu, otevři {{ui:inspector.surfaceTexture}} a zvol {{ui:surfaceTexture.bricks}}. Cihly končí kolem okna a okno si ponechá hladké lůžko k přilepení.
 6. Vytiskni okno na zádech, tak jak leží nový díl, a přilep ho na jeho lůžko. Nebo ho vytiskni se stěnou, která přitom leží na zádech: šikmé parapety nepotřebují podpory.
+
+### Okenní rám
+
+{{ui:shape.windowFrame}} je plochý rám s otvory stejné velikosti, na milimetr přesně: kancelářské okno ve velikosti N, řada továrních oken, okno s příčkami. Najdeš ho v {{ui:library.section.architecture}}. {{ui:prop.width}} a {{ui:windowFrame.windowHeight}} jsou vnější rozměry okna, {{ui:windowFrame.depth}} jeho tloušťka. Leží na zádech, tak jak se tiskne.
+
+- {{ui:windowFrame.columns}} a {{ui:windowFrame.rows}}: 3 a 1 jsou tři otvory vedle sebe, 1 a 3 tři otvory nad sebou, 2 a 3 okno se šesti tabulkami.
+- {{ui:windowFrame.border}} je šířka kolem otvorů, {{ui:windowFrame.divider}} šířka příček mezi nimi.
+
+Otvory si dělí, co zbývá, a jsou všechny stejně velké. Řádek pod {{ui:windowFrame.divider}} udává světlost každého otvoru. Když čísla nenechají místo, řekne, kolik otvorů se vejde, a rám zůstane plný, dokud se nevejdou. Varuje také, když je okraj nebo příčka tenčí než 0,4 mm, jedna linka běžné trysky. Okraj a příčky si šířku ponechají, když později změníš velikost, zadáním nebo úchyty.
+
+Příklad: 18 × 8 mm se 3 otvory vedle sebe, okrajem 1 mm a příčkami 0,8 mm dává otvory 4,8 × 6 mm.

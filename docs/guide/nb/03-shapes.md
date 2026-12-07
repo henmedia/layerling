@@ -361,3 +361,14 @@ Plasser delene først, og gi så veggen overflatestrukturen sin: murstein, stein
 4. For en lampe inne i huset setter du {{ui:archPart.wall}} til veggens tykkelse (her 4 mm) og klikker på {{ui:archPart.addCutout}}. Velg veggen og utskjæringen, og klikk på {{ui:editor.tool.group}} ([[Ctrl]]+[[G]]): nå har veggen åpningen bak rutene.
 5. Velg veggen, åpne {{ui:inspector.surfaceTexture}} og velg {{ui:surfaceTexture.bricks}}. Mursteinene stopper rundt vinduet, og det beholder et glatt leie å limes på.
 6. Skriv ut vinduet på ryggen, slik en ny del ligger, og lim det på leiet sitt. Eller skriv det ut sammen med veggen, mens veggen ligger på ryggen: de skrå vinduskarmene trenger ingen støtte.
+
+### En vindusramme
+
+{{ui:shape.windowFrame}} er en flat ramme med like store åpninger, målt på millimeteren: et kontorvindu i skala N, en rekke fabrikkvinduer, et vindu med sprosser. Du finner den under {{ui:library.section.architecture}}. {{ui:prop.width}} og {{ui:windowFrame.windowHeight}} er vinduets yttermål, {{ui:windowFrame.depth}} tykkelsen. Den ligger på ryggen, slik den skrives ut.
+
+- {{ui:windowFrame.columns}} og {{ui:windowFrame.rows}}: 3 og 1 er tre åpninger side om side, 1 og 3 tre åpninger over hverandre, 2 og 3 et vindu med seks ruter.
+- {{ui:windowFrame.border}} er bredden rundt åpningene, {{ui:windowFrame.divider}} bredden på sprossene mellom dem.
+
+Åpningene deler det som er igjen og er like store. Linjen under {{ui:windowFrame.divider}} viser lysåpningen for hver åpning. Er det ikke plass, sier den hvor mange åpninger som får plass, og rammen forblir lukket til de får plass. Den advarer også når en kant eller sprosse er tynnere enn 0,4 mm, én linje fra en vanlig dyse. Kant og sprosser beholder bredden når du endrer størrelsen senere, skrevet inn eller med håndtakene.
+
+Eksempel: 18 × 8 mm med 3 åpninger side om side, 1 mm kant og 0,8 mm sprosser gir åpninger på 4,8 × 6 mm.

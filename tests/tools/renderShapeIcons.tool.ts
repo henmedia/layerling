@@ -36,6 +36,7 @@ import { createPattiesGeometry } from "@/lib/pattiesGeometry";
 import { createFinishingWasherGeometry } from "@/lib/finishingWasherGeometry";
 import { ARCH_PART_DEFAULT_MODEL, ARCH_PART_LIBRARY_ENTRIES, archPartNaturalSize, createArchPartGeometry } from "@/lib/archPartShape";
 import { createPictureFrameGeometry, pictureFrameNaturalSize } from "@/lib/pictureFrameShape";
+import { createWindowFrameGeometry } from "@/lib/windowFrameGeometry";
 import manifoldModule from "manifold-3d";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { rememberManifoldRuntime } from "@/lib/manifoldHandle";
@@ -1098,6 +1099,26 @@ describe("palette icon of the picture frame", () => {
     const flat = geometry.index ? geometry.toNonIndexed() : geometry;
     render({
       name: "apps/web/public/assets/editor/shape-icons-gray/pictureFrame.png",
+      height: box.max.y - box.min.y,
+      lay: false,
+      azimuth: 25,
+      elevation: 18,
+      build: () => flat,
+    });
+  });
+});
+
+describe("palette icon of the window frame", () => {
+  it("renders a frame of two by three openings upright, its face towards the viewer", () => {
+    const geometry = createWindowFrameGeometry({ width: 20, depth: 26, height: 2.4, windowFrameColumns: 2, windowFrameRows: 3, windowFrameBorder: 2, windowFrameDivider: 1.4 });
+    // Built lying on its back (the window's top towards -z): stood up, the face looks at the viewer.
+    geometry.rotateX(Math.PI / 2);
+    geometry.computeBoundingBox();
+    const box = geometry.boundingBox!;
+    geometry.translate(0, -box.min.y, 0);
+    const flat = geometry.index ? geometry.toNonIndexed() : geometry;
+    render({
+      name: "apps/web/public/assets/editor/shape-icons-gray/windowFrame.png",
       height: box.max.y - box.min.y,
       lay: false,
       azimuth: 25,
