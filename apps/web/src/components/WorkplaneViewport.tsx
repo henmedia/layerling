@@ -6946,13 +6946,15 @@ export function WorkplaneViewport({
         ? selectionFrameForShapes(shapesRef.current, selectedIdsRef.current, placementWorkplaneRef.current, true)
         : null;
       onInteractionActiveChange?.(true);
-      selectedIdsRef.current.forEach((id) => {
+      // A hidden body picked in the object list is not turned, as at a drag of the arrow.
+      const turned = selectedIdsRef.current.filter((id) => !shapesRef.current.find((entry) => entry.id === id)?.hidden);
+      turned.forEach((id) => {
         const shape = shapesRef.current.find((entry) => entry.id === id);
         const rotationPatch = rotationPatchForAxis(edit.axis, value);
         if (plate && shape) {
           const delta = new THREE.Quaternion().setFromAxisAngle(rotationAxisVectorForFrame(edit.handleKey, plate), THREE.MathUtils.degToRad(value));
           // Several bodies turn as one, round the middle of their box, as at a drag of the arrow.
-          const centre = pivot ?? (selectedIdsRef.current.length > 1 ? plate.center : null);
+          const centre = pivot ?? (turned.length > 1 ? plate.center : null);
           if (value !== 0) onUpdateShape(id, { ...rotatedGeometryShapePatch(shape, delta, centre), bakeTransform: true });
           return;
         }
