@@ -1,5 +1,5 @@
 import { strToU8, zip, zipSync } from "fflate";
-import { layerlingToZUp, type MeshPoint } from "@/lib/meshCoordinates";
+import type { MeshPoint } from "@/lib/meshCoordinates";
 import { weldExportBody, type ExportSoup } from "@/lib/objExport";
 import { TextChunks } from "@/lib/textChunks";
 
