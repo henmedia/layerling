@@ -26,7 +26,7 @@ import { guideHref } from "@/lib/guideLinks";
 import { largeMeshWarningTriangles, largestMeshToSimplify } from "@/lib/largeMeshes";
 import { exactOfferFitsOffThread, exactResultIsLighter, inExactOfferRange } from "@/lib/makeExactOffer";
 import { isObjectListOrder, moveShapeBefore, sortObjectList } from "@/lib/objectListSearch";
-import { arrangeInList, filedAs, freeListFolderName, keepListFolders, normalizeListFolderName, renamedListFolder, replaceInFolders, withListFolder } from "@/lib/listFolders";
+import { arrangeInList, filedAs, filedAsItIs, freeListFolderName, keepListFolders, normalizeListFolderName, renamedListFolder, replaceInFolders, withListFolder } from "@/lib/listFolders";
 import { shapesOfSameColor } from "@/lib/selectSameColor";
 import { useLanguage } from "@/lib/useLanguage";
 import { loftShapePatch, normalizeLoftMiddles, type LoftMeasures } from "@/lib/loftGeometry";
@@ -15850,7 +15850,7 @@ export function LayerlingEditor({
     const groupIds = new Set(groups.map((shape) => shape.id));
     // A group with a fillet or chamfer is one mesh with the history of its features: they are taken back first (#514).
     const tookEdgesBack = groups.some((shape) => !shape.groupedShapes?.length);
-    const restored = groups.flatMap((group) => (allLevels ? ungroupAllLevels : ungroupedParts)(group).map((part) => filedAs(part, group.listFolder ?? part.listFolder)));
+    const restored = groups.flatMap((group) => (allLevels ? ungroupAllLevels : ungroupedParts)(group).map((part) => (group.listFolder ? filedAs(part, group.listFolder) : filedAsItIs(part))));
     commitShapes(
       [...shapes.filter((shape) => !groupIds.has(shape.id)), ...restored],
       restored.map((shape) => shape.id),
@@ -20114,7 +20114,7 @@ export function LayerlingEditor({
         if (groups.some((shape) => groupHeld(shape))) throw new Error("Unlock the groups before ungrouping them");
         const groupIds = new Set(groups.map((shape) => shape.id));
         // A group with a fillet or chamfer is one mesh; its edge features are taken back first (#514).
-        const restored = groups.flatMap((group) => (params.allLevels === true ? ungroupAllLevels : ungroupedParts)(group).map((part) => filedAs(part, group.listFolder ?? part.listFolder)));
+        const restored = groups.flatMap((group) => (params.allLevels === true ? ungroupAllLevels : ungroupedParts)(group).map((part) => (group.listFolder ? filedAs(part, group.listFolder) : filedAsItIs(part))));
         commitShapes([...currentShapes().filter((shape) => !groupIds.has(shape.id)), ...restored], restored.map((shape) => shape.id), groups.length === 1 ? t("status.mcpUngroupedOne") : t("status.mcpUngroupedMany", { count: groups.length }));
         return { objects: restored.map(mcpShapeSummary) };
       }

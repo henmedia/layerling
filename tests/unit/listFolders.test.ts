@@ -179,6 +179,11 @@ describe("dragging to the end of a folder", () => {
     };
     drag(55);
     drag(65);
+    // Let go on the lower half of the last one itself: it stays.
+    const own = list.querySelector('li[data-shape-id="c"] > .outliner-row-main > .outliner-drag-handle')!;
+    for (const type of ["pointerdown", "pointerup"]) act(() => { own.dispatchEvent(new MouseEvent(type, { bubbles: true, button: 0, clientY: 55 })); });
+    expect(calls.filter(([name]) => name === "arrange").at(-1)).toEqual(["arrange", ["c"], "c", "F"]);
+    calls.pop();
     expect(calls.filter(([name]) => name === "arrange")).toEqual([["arrange", ["b"], "d", "F"], ["arrange", ["b"], "d", undefined]]);
   });
 });

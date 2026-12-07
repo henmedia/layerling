@@ -39,6 +39,12 @@ export function filedAs<T extends WorkplaneShape>(shape: T, folder: string | und
   return filed;
 }
 
+/** A part taken out of a group in no folder stays as the group remembers it, what its own parts remember included. */
+export function filedAsItIs<T extends WorkplaneShape>(shape: T): T {
+  filedByTool.add(shape);
+  return shape;
+}
+
 /** The list with each cut object replaced by its pieces, every piece in the folder of the object it came from. */
 export function replaceInFolders(shapes: readonly WorkplaneShape[], replacements: ReadonlyMap<string, WorkplaneShape[]>): WorkplaneShape[] {
   return shapes.flatMap((shape) => replacements.get(shape.id)?.map((piece) => filedAs(piece, shape.listFolder)) ?? [shape]);

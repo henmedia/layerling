@@ -484,7 +484,9 @@ export function ObjectListPanel({
       if (dragged.folder !== undefined && (row.isFolder !== undefined || row.takesParts) && y < row.bottom) return { before: row.id, folder: row.folder };
       if (row.isFolder !== undefined && y < row.bottom) return { intoFolder: row.isFolder };
       if (row.takesParts && y < row.bottom) return { into: row.id ?? "" };
-      if (row.folderEnd !== undefined && row.folder !== undefined && row.id !== dragged.id && y < row.folderEnd) {
+      if (row.folderEnd !== undefined && row.folder !== undefined && y < row.folderEnd) {
+        // Let go on itself, the last one stays where it is.
+        if (row.id === dragged.id) return { before: row.id, folder: row.folder };
         return { before: afterListFolder(shapes, row.folder, [dragged.id]), folder: row.folder, after: row.id ?? undefined };
       }
     }
@@ -544,12 +546,15 @@ export function ObjectListPanel({
       // Out of the group, then into the folder dropped on - or out of the group's folder.
       const folderTo = "intoFolder" in target ? target.intoFolder : target.folder;
       const before = "intoFolder" in target ? afterListFolder(shapes, target.intoFolder, [id]) : target.before;
-      const groupFolder = shapes.find((shape) => shape.id === fromGroup)?.listFolder;
+      const group = shapes.find((shape) => shape.id === fromGroup);
+      const groupFolder = group?.listFolder;
+      // A group of objects from several folders remembers them; the part goes where it is dropped all the same.
+      const partFolder = group?.groupedShapes?.find((part) => part.id === id)?.listFolder;
       void onTakeOutOfGroup(fromGroup, id, before).then((outcome) => {
         const loose = outcome.ok ? outcome.partIds?.[0] : undefined;
         // A group left with one part is that part now: in front of the group is in front of it.
         const place = before === fromGroup ? (outcome.ok ? outcome.partIds?.[1] : undefined) ?? before : before;
-        if (loose && (folderTo || groupFolder)) folders?.onArrange([loose], place, folderTo, true);
+        if (loose && (folderTo || groupFolder || partFolder)) folders?.onArrange([loose], place, folderTo, true);
       });
       return;
     }
